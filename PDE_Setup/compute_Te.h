@@ -1,0 +1,79 @@
+//==================================================================================================
+//
+// Purpose: compute electron temperature using quasi-stationary solution
+//
+//==================================================================================================
+//
+// Author: Jens Chluba
+// first implementation: June  2011
+// last modification   : April 2013
+//
+//==================================================================================================
+
+#ifndef COMPUTE_TE_H
+#define COMPUTE_TE_H
+
+//==================================================================================================
+void compute_Te_eq_and_Integrals(const vector<double> &xarr, 
+                                 const vector<double> &yarr,
+                                 double Tg, double &G31, double &DG31, 
+                                 double &I4, double &DI4, double &Teq);
+
+void compute_Te_eq_and_Integrals(const vector<double> &xarr, 
+                                 const vector<double> &yarr,
+                                 const vector<double> Int_li,
+                                 const vector<double> xi_x,
+                                 double Tg, double &G31, double &DG31, double &DG21,
+                                 double &I4, double &DI4, double &Teq);
+
+void compute_TDC_BR_Integrals(const vector<double> &xarr, 
+                              const vector<double> &yarr,
+                              const vector<double> &exp_mx,
+                              const vector<double> &n_plx,
+                              const vector<double> &K_x,
+                              double Tg, double Te, 
+                              double &drho_dtau, 
+                              double &drho_dtau_drho_e);
+
+void compute_TDC_BR_C_Integrals(const vector<double> &xarr, 
+                                const vector<double> &yarr,
+                                const vector<double> &exp_mx,
+                                const vector<double> &n_plx,
+                                const vector<double> &K_x,
+                                double Tg, double Te, 
+                                double &drho_dtau);
+
+//==================================================================================================
+// 
+// Compute numerical derivative with respect to rho
+//
+//==================================================================================================
+double compute_TDC_BR(const vector<double> &xarr, 
+                      const vector<double> &yarr,
+                      double phi, vars_PDE_def &DEF);
+
+double compute_TDC_BR(const vector<double> &xarr, 
+                      const vector<double> &yarr,
+                      const vector<double> Int_li,
+                      double phi, vars_PDE_def &DEF);
+
+double compute_TDC_BR_drho(const vector<double> &xarr, 
+                           const vector<double> &yarr,
+                           vars_PDE_def &DEF);
+
+double compute_TDC_BR_drho(const vector<double> &xarr, 
+                           const vector<double> &yarr,
+                           const vector<double> Int_li,
+                           vars_PDE_def &DEF);
+
+void compute_TDC_BR_drho(const vector<double> &xarr, 
+                         const vector<double> &yarr,
+                         vars_PDE_def &DEF, 
+                         double &HDCBR, double &dHDCBR_drho);
+#endif
+//==================================================================================================
+//==================================================================================================
+
+
+
+

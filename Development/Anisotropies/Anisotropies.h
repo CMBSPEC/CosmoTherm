@@ -1,0 +1,128 @@
+//==================================================================================================
+// Author: Jens Chluba (Oct 2011)
+// Last modification: Oct 2011
+// CITA, University of Toronto
+// All rights reserved.
+//==================================================================================================
+
+#ifndef ANISOTROPIES_H
+#define ANISOTROPIES_H
+
+#include <iostream>
+#include <cmath>
+#include <string>
+
+#include "Cosmos.h"
+#include "physical_consts.h"
+
+using namespace std;
+
+//==================================================================================================
+struct Anisotropy_z_data
+{    
+    double zv;
+    double Hz, a;
+    double Hc, kappa;
+    double R, dtau_deta, sig_s2;
+    double eta, deta_dz;
+    
+    double rho_dm, rho_b;
+    double rho_g, rho_Nu;
+    
+    double Psi_m_Phi;
+};
+
+struct Anisotropy_z_data_ODE_Solver
+{    
+    double kv;
+    Anisotropy_z_data Az;
+};
+
+class Anisotropies
+{
+
+private:
+    
+    double nS, n_run;
+    int index_Nu;
+    int index_gamma;
+    int index_gamma_P;
+    int n_Nu, n_gamma, n_gamma_P;
+    
+    int mem_index_eta;
+    int mem_index_kD;
+
+    void define_initial_conditions_adiabatic(double z, double ktau, double *y, int neq);
+    void define_initial_conditions_isobaryon(double z, double ktau, double *y, int neq);
+    void define_initial_conditions_isoCDM(double z, double ktau, double *y, int neq);
+    void define_initial_conditions_isoNu(double z, double ktau, double *y, int neq);
+    void define_initial_conditions_isoNuv(double z, double ktau, double *y, int neq);
+    void define_initial_conditions(double z, double kv, double *y, int neq);
+    
+public:
+
+    //==============================================================================================
+    // Constructors and Destructors
+    //==============================================================================================
+    Anisotropies();
+    Anisotropies(double nS, double n_run, Cosmos &cosm);
+    
+    ~Anisotropies();
+    
+    void set_perturbation_mode(int mode); // mode == 0..2
+    string define_name(string add);
+
+    //==============================================================================================
+    // some cosmological functions
+    //==============================================================================================
+    Cosmos *cosm;
+    double P_zeta(double k);
+    //
+    double Phi_f(double z, double k);
+    double Theta0_f(double z, double k);
+    double Theta1_f(double z, double k);
+    double Theta2_f(double z, double k);
+    //
+    double Get_nS(){ return nS; }
+    double Get_nrun(){ return n_run; }
+    void Set_nS(double val){ nS=val; return; }
+    void Set_nrun(double val){ n_run=val; return; }
+    
+    double eta_spl(double z);
+    double kD_spl(double z);
+        
+    //==============================================================================================
+    // solver modes
+    //==============================================================================================
+    void update_Anisotropy_z_data(double z, Anisotropy_z_data &Az);
+    
+    void compute_jacobian(int *neq, double *z, double *y, double *f, int col, 
+                          double kv, Anisotropy_z_data &Az);
+    
+    void ODEdef_anisotropies(int *neq, double *z, double *y, double *f, int col, 
+                             double kv, Anisotropy_z_data &Az);
+    
+    void solve_anisotropy(string path, double zs, double ze, double k_Mpc, 
+                          int n_gamma=4, int n_Nu=4);
+    
+    void solve_anisotropy(string path, double zs, double ze, 
+                          double k_inv_Mpc_min, double k_inv_Mpc_max, 
+                          int nk=2, int n_gamma=4, int n_Nu=4);
+    
+    void solve_anisotropy_fast(string path, double zs, double ze, 
+                               double k_inv_Mpc_min, double k_inv_Mpc_max,
+                               string &end,
+                               int nk=2, int n_gamma=4, int n_Nu=4);
+    
+    void compute_approximations(string path, double zs, double ze);
+    
+    //==============================================================================================
+    void compute_mu_y_rho(double zmuy, double Ax, double &mu, double &y, double &Drho_rho);
+    
+    void compute_mu_y_estimates(double zmuy, double nS_l, double nS_u, double Ax);
+};
+
+#endif
+
+//==================================================================================================
+//==================================================================================================

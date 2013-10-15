@@ -1,0 +1,373 @@
+//==================================================================================================
+//
+// Purpose: compute electron temperature using quasi-stationary solution
+//
+//==================================================================================================
+//
+// Author: Jens Chluba
+// first implementation: June  2011
+// last modification   : April 2013
+//
+//==================================================================================================
+
+#include <iostream>
+#include <string>
+#include <fstream>
+#include <cmath>
+#include <vector>
+
+#include "physical_consts.h"
+#include "routines.h"
+#include "Cosmos.h"
+#include "Gaunt_factors.h"
+#include "define_PDE.h"
+#include "Integration_routines.h"
+#include "compute_Te.h"
+
+using namespace std;
+
+//==================================================================================================
+// accuracy for integrator
+//==================================================================================================
+double epsrel_Te_Ints=1.0e-6;
+
+//==================================================================================================
+//
+// to compute the integrals over the solution for the photon field
+//
+//==================================================================================================
+bool Te_Ints_splines_are_set=0;
+int Te_Ints_memindex;
+
+//==================================================================================================
+//
+// integrand for escape integral
+//
+//==================================================================================================
+double Dn_func_Te_Ints(double x)
+{ return calc_spline_JC(x, Te_Ints_memindex); }
+
+//==================================================================================================
+double DG31_integral(double logx)
+{
+    double x=exp(logx);
+    double Dn=Dn_func_Te_Ints(x);
+    return pow(x, 4)*Dn;
+}
+
+//==================================================================================================
+double DI4_integral(double logx)
+{
+    double x=exp(logx);
+    double exp_mx=exp(-x), dum=(1.0+exp_mx)/(1.0-exp_mx);
+    double Dn=Dn_func_Te_Ints(x);
+    return pow(x, 5)*Dn*dum;
+}
+
+//==================================================================================================
+void compute_Te_eq_and_Integrals(const vector<double> &xarr, 
+                                 const vector<double> &yarr,
+                                 double Tg, double &G31, double &DG31, 
+                                 double &I4, double &DI4, double &Teq)
+{
+    int np=xarr.size();
+    
+    //==============================================================================================
+    // Set the splines required for integral
+    //==============================================================================================
+    if(!Te_Ints_splines_are_set)
+    {
+        Te_Ints_memindex=calc_spline_coeffies_JC(np, &xarr[0], &yarr[0], "Dn");
+        Te_Ints_splines_are_set=1;        
+    }
+    else update_spline_coeffies_JC(Te_Ints_memindex, np, &xarr[0], &yarr[0]);
+    
+    //==============================================================================================
+    // Integrals
+    //==============================================================================================
+    double xmin=log(max(1.0e-4, xarr[0])), xmax=log(xarr[np-1]);
+    double epsrel=epsrel_Te_Ints, epsabs=1.0e-20;
+
+    double G31_pl=6.493939402266829;
+    double I4_pl =25.975757609067315;
+    DG31=Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, DG31_integral);
+    DI4 =Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, DI4_integral);
+    
+    G31=G31_pl+DG31;
+    I4=I4_pl+DI4;
+    Teq=0.25*I4/G31*Tg;
+    
+    return;
+}
+
+//==================================================================================================
+void compute_Te_eq_and_Integrals(const vector<double> &xarr, 
+                                 const vector<double> &yarr,
+                                 const vector<double> Int_li,
+                                 const vector<double> xi_x,
+                                 double Tg, double &G31, double &DG31, double &DG21,
+                                 double &I4, double &DI4, double &Teq)
+{
+    double D1=0.0;
+    double D2=0.0;
+    double D3=0.0;
+
+#ifdef OPENMP_ACTIVATED    
+#pragma omp parallel for default(shared) reduction(+:D1, D2)
+#endif	
+    for(int k=1; k<(int)xarr.size()-1; k++)
+    {
+        double x3=pow(xarr[k], 3);
+        double dum=yarr[k]*Int_li[k]*x3;
+        D1+=dum;
+        D2 +=dum*xarr[k]*xi_x[k];
+        D3+=dum/xarr[k];
+    }
+    
+    DG31=D1;
+    DI4 =D2;
+    DG21=D3;
+    
+    double G31_pl=6.493939402266829;
+    double I4_pl =25.975757609067315;
+
+    G31=G31_pl+DG31;
+    I4=I4_pl+DI4;
+    Teq=Tg*(1.0+DI4/I4)/(1.0+DG31/G31);
+    
+    return;
+}
+
+//==================================================================================================
+//
+// integrand for escape integral
+//
+//==================================================================================================
+double Dn_func_TDC_BR_Ints(double logx)
+{ 
+    double x=exp(logx);
+    return x*calc_spline_JC(x, Te_Ints_memindex); 
+}
+
+//==================================================================================================
+void compute_TDC_BR_Integrals(const vector<double> &xarr, 
+                              const vector<double> &yarr,
+                              const vector<double> &exp_mx,
+                              const vector<double> &n_plx,
+                              const vector<double> &K_x,
+                              double Tg, double Te, 
+                              double &drho_dtau, 
+                              double &drho_dtau_drho_e)
+{
+    int np=xarr.size();
+    vector<double> Fwork(np, 0.0);
+    double phi=Tg/Te;
+    
+    for(int k=0; k<np; k++) 
+        Fwork[k]=K_x[k]*( 1.0 - (n_plx[k]+yarr[k])*( pow(exp_mx[k], -phi)-1.0 ) ); 
+    
+    //for(int k=0; k<np; k++) cout << k << " " << Fwork[k] << endl;
+    //wait_f_r("HH");
+    
+    //==============================================================================================
+    // Set the splines required for integral
+    //==============================================================================================
+    if(!Te_Ints_splines_are_set)
+    {
+        Te_Ints_memindex=calc_spline_coeffies_JC(np, &xarr[0], &Fwork[0], "Dn");
+        Te_Ints_splines_are_set=1;        
+    }
+    else update_spline_coeffies_JC(Te_Ints_memindex, np, &xarr[0], &Fwork[0]);
+    
+    //==============================================================================================
+    // Integrals
+    //==============================================================================================
+    double xmin=log(max(1.0e-4, xarr[0])), xmax=log(xarr[np-1]);
+    double epsrel=epsrel_Te_Ints, epsabs=1.0e-20;
+    drho_dtau=Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, Dn_func_TDC_BR_Ints);
+
+    //==============================================================================================
+    // second Integral
+    //==============================================================================================
+    for(int k=0; k<np; k++) 
+        Fwork[k]=K_x[k]*(n_plx[k]+yarr[k])*pow(exp_mx[k], -phi)*xarr[k]*phi*phi; 
+
+    //==============================================================================================
+    // Set the splines required for integral
+    //==============================================================================================
+    if(!Te_Ints_splines_are_set)
+    {
+        Te_Ints_memindex=calc_spline_coeffies_JC(np, &xarr[0], &Fwork[0], "Dn");
+        Te_Ints_splines_are_set=1;        
+    }
+    else update_spline_coeffies_JC(Te_Ints_memindex, np, &xarr[0], &Fwork[0]);
+
+    drho_dtau_drho_e=Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, 
+                                                        epsabs, Dn_func_TDC_BR_Ints);
+    
+    return;
+}
+
+//==================================================================================================
+void compute_TDC_BR_C_Integrals(const vector<double> &xarr, 
+                                const vector<double> &yarr,
+                                const vector<double> &exp_mx,
+                                const vector<double> &n_plx,
+                                const vector<double> &K_x,
+                                double Tg, double Te, 
+                                double &drho_dtau)
+{
+    int np=xarr.size();
+    vector<double> Fwork(np, 0.0);
+    double phi=Tg/Te, Th_e=const_kb_mec2*Te;
+    
+    for(int k=0; k<np; k++) 
+    {
+        double nx=n_plx[k]+yarr[k], x=xarr[k];
+        Fwork[k]=Th_e*pow(x, 3)*(x*nx*(1.0+nx)-nx)-K_x[k]*( 1.0 - nx*(pow(exp_mx[k], -phi)-1.0) ); 
+    }
+    
+    //==============================================================================================
+    // Set the splines required for integral
+    //==============================================================================================
+    if(!Te_Ints_splines_are_set)
+    {
+        Te_Ints_memindex=calc_spline_coeffies_JC(np, &xarr[0], &Fwork[0], "Dn");
+        Te_Ints_splines_are_set=1;        
+    }
+    else update_spline_coeffies_JC(Te_Ints_memindex, np, &xarr[0], &Fwork[0]);
+    
+    //==============================================================================================
+    // Integrals
+    //==============================================================================================
+    double xmin=log(max(1.0e-4, xarr[0])), xmax=log(xarr[np-1]);
+    double epsrel=epsrel_Te_Ints, epsabs=1.0e-20;
+    drho_dtau=Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, Dn_func_TDC_BR_Ints);
+    
+    return;
+}
+
+
+//==================================================================================================
+// 
+// Compute numerical derivative with respect to rho
+//
+//==================================================================================================
+double compute_TDC_BR(const vector<double> &xarr, 
+                    const vector<double> &yarr,
+                    double phi,
+                    vars_PDE_def &DEF)
+{
+    int np=xarr.size();
+    vector<double> Fwork(np, 0.0);
+    
+    //==============================================================================================
+    for(int k=0; k<np; k++) 
+    {
+        double nx=DEF.n_plx[k]+yarr[k], x=xarr[k];
+        double exp_mx_phi=pow(DEF.exp_mx[k], phi);
+        
+        double K_x=DEF.Gaunt(x, DEF.exp_mx[k], exp_mx_phi, DEF.Tg, 
+                             DEF.Te, DEF.Np, DEF.NHeII, DEF.NHeIII);
+        
+        Fwork[k]=K_x*( 1.0 - nx*(1.0/exp_mx_phi-1.0) ); 
+    }
+    
+    //==============================================================================================
+    // Set the splines required for integral
+    //==============================================================================================
+    if(!Te_Ints_splines_are_set)
+    {
+        Te_Ints_memindex=calc_spline_coeffies_JC(np, &xarr[0], &Fwork[0], "compute_TDC_BR");
+        Te_Ints_splines_are_set=1;        
+    }
+    else update_spline_coeffies_JC(Te_Ints_memindex, np, &xarr[0], &Fwork[0]);
+    
+    //==============================================================================================
+    // Integrals
+    //==============================================================================================
+    double xmin=log(max(1.0e-4, xarr[0])), xmax=log(xarr[np-1]);
+    double epsrel=epsrel_Te_Ints, epsabs=1.0e-20;
+    
+    return Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, Dn_func_TDC_BR_Ints);
+}
+
+//==================================================================================================
+double compute_TDC_BR(const vector<double> &xarr, 
+                      const vector<double> &yarr,
+                      const vector<double> Int_li,
+                      double phi,
+                      vars_PDE_def &DEF)
+{
+    double r=0.0;
+    
+#ifdef OPENMP_ACTIVATED    
+#pragma omp parallel for default(shared) reduction(+:r)	
+#endif	
+    for(int k=1; k<(int)xarr.size()-1; k++)
+    {
+        double x=xarr[k], exp_mx_phi=pow(DEF.exp_mx[k], phi);
+        
+        double dF=one_minus_exp_mx((1.0-phi)*x)/ DEF.one_m_exp_mx[k];
+        dF+=one_minus_exp_mx(-phi*x)*yarr[k];
+        
+        double K_x=DEF.Gaunt(x, DEF.exp_mx[k], exp_mx_phi, DEF.Tg, 
+                             DEF.Te, DEF.Np, DEF.NHeII, DEF.NHeIII);
+
+        r+=K_x*dF*Int_li[k];
+    }
+
+    return r;
+}
+
+//==================================================================================================
+double compute_TDC_BR_drho(const vector<double> &xarr, 
+                           const vector<double> &yarr,
+                           vars_PDE_def &DEF)
+{
+    double drho=DEF.Te/DEF.Tg*1.0e-8;
+    double phi=DEF.Tg/(DEF.Te+drho*DEF.Tg);
+    double dHDCBR_drho=compute_TDC_BR(xarr, yarr, phi, DEF);
+    
+    phi=DEF.Tg/(DEF.Te-drho*DEF.Tg);
+    dHDCBR_drho-=compute_TDC_BR(xarr, yarr, phi, DEF);
+    dHDCBR_drho/=2.0*drho;
+    
+    return dHDCBR_drho;
+}
+
+//==================================================================================================
+double compute_TDC_BR_drho(const vector<double> &xarr, 
+                           const vector<double> &yarr,
+                           const vector<double> Int_li,
+                           vars_PDE_def &DEF)
+{
+    double drho=DEF.Te/DEF.Tg*1.0e-8;
+    double phi=DEF.Tg/(DEF.Te+drho*DEF.Tg);
+    double dHDCBR_drho=compute_TDC_BR(xarr, yarr, Int_li, phi, DEF);
+    
+    phi=DEF.Tg/(DEF.Te-drho*DEF.Tg);
+    dHDCBR_drho-=compute_TDC_BR(xarr, yarr, Int_li, phi, DEF);
+    dHDCBR_drho/=2.0*drho;
+    
+    return dHDCBR_drho;
+}
+
+//==================================================================================================
+void compute_TDC_BR_drho(const vector<double> &xarr, 
+                         const vector<double> &yarr,
+                         vars_PDE_def &DEF, 
+                         double &HDCBR, double &dHDCBR_drho)
+{
+    dHDCBR_drho=compute_TDC_BR_drho(xarr, yarr, DEF);
+    HDCBR=compute_TDC_BR(xarr, yarr, DEF.phi, DEF);
+    
+    return;
+}
+
+//==================================================================================================
+//==================================================================================================
+
+
+
+
