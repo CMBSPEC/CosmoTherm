@@ -126,7 +126,6 @@ void init_PDE_Solver(vector<double> &xarr, int nODE,
     tols.abs.resize(np, 0.0);
     
     //for(int i=0; i<np-1; i++) tols.abs[i]=1.0e-16/(exp(xarr[i])-1.0);
-    //
     //tols.abs[0]=tols.abs[np-2]=1.0e-10;
     tols.rel[np-1]=1.0e-4;
     tols.abs[np-1]=1.0e-20;
@@ -138,7 +137,19 @@ void init_PDE_Solver(vector<double> &xarr, int nODE,
             tols.rel[i]=1.0e-4;
             tols.abs[i]=1.0e-20/(exp(xarr[i])-1.0);
         }
-    }
+
+        if(xarr[i]>1.0e-4 && xarr[i]<1.0e-3)
+        {
+            tols.rel[i]=1.0e-3;
+            tols.abs[i]=1.0e-20/(exp(xarr[i])-1.0);
+        }
+
+ /*       if(xarr[i]>80.0 && xarr[i]<100.0)
+        {
+            tols.rel[i]=1.0e-3;
+            tols.abs[i]=1.0e-20/(exp(xarr[i])-1.0);
+        }
+*/    }
     
     return;
 }
@@ -256,14 +267,14 @@ void output_solution(ofstream &ofile, double zout, double Tg, double Te,
     ofile << " mug, mue, K_x\n#" << endl;
     
     for(int i=0; i<(int)xarr.size(); i++)
-    { 
+    {
         double x=xarr[i], exp_x=exp(-x);
         double npl_x=exp_x/(1.0-exp_x);
         double G_x=x*npl_x/(1.0-exp_x);
         double DT_T=def_PDE_thermalization_Get_Tg_fac()-1.0;
-        
-        ofile << x 
-              << " " << yarr[i]*pow(x, 3) << " " << (yarr[i]+npl_x)*pow(x, 3) 
+
+        ofile << x
+              << " " << yarr[i]*pow(x, 3) << " " << (yarr[i]+npl_x)*pow(x, 3)
               << " " << yarr[i]/npl_x     
               << " " << compute_Tg_x(x, yarr[i], def_PDE_thermalization_Get_Tg_fac())-1.0 
               << " " << 2.699e+8*yarr[i]*pow(x, 3)  
@@ -289,7 +300,75 @@ void output_solution(int output_count, string path, string endname,
     
     output_solution(ofile, zout, Tg, Te, xarr, yarr);
     
-//    wait_f_r();
+    //wait_f_r();
+    
+    return;
+}
+
+//==================================================================================================
+void output_solution_with_analytics(int output_count, string path, string endname,
+                                    double zout, double Tg, double Te,
+                                    vector<double> &xarr, vector<double> &yarr, Cosmos &cosm)
+{
+    //if(zout>5.0e+5) return;
+    
+    //zout = 5.9992078782410836e+06;
+    //zout = 4.8081056113527121e+05;
+    
+    string fname=path+"./temp/Sol/Sol_ana.w_match.DK"+int_to_string(output_count, 6)+endname;
+    ofstream ofile(fname.c_str());
+    ofile.precision(16);
+    
+    ofile << "# spectral distortion at z= " << scientific << zout << endl;
+    ofile << "# columns are: x, mu_num, mu_num_Te, mu_0, mu_1, ";
+    ofile << "\n#" << endl;
+    
+    double xc=compute_xc(Tg,
+                         def_PDE_thermalization_Get_Np(),
+                         def_PDE_thermalization_Get_NHeII(),
+                         def_PDE_thermalization_Get_NHeIII());
+
+    cout << kappa_integral_O1(zout, cosm) << " " << xc << " " << zout << endl;
+    cout << kappa_integral_O1_log_only(zout, cosm) << " " << xc << " " << zout << endl;
+    
+    double DN_N=def_PDE_thermalization_Get_DG21_G21();
+    double DE_E=def_PDE_thermalization_Get_DG31_G31();
+    double DelTeffN=def_PDE_thermalization_Get_DTg_eff_Num()/def_PDE_thermalization_Get_Tg();
+
+    double mu_norm=(3.0*DE_E-4.0*DN_N)/2.1419;
+    
+    cout << mu_norm << endl;
+    
+    //wait_f_r();
+    
+    for(int i=0; i<(int)xarr.size(); i++)
+    {
+        double x=xarr[i];
+        ofile << x
+        << " " << compute_mu(x, yarr[i], Tg, Tg)
+        << " " << compute_mu(x, yarr[i], Tg, Te)
+        << " " << compute_mu(x, yarr[i]+temperature_shift(x, DelTeffN), Tg*(1.0+DelTeffN), Te)/mu_norm
+        << " " << mu_sol_O0(1.0, x, zout, cosm)
+        << " " << mu_sol_O1_log_only(1.0, x, zout, cosm)
+        << " " << mu_sol_O1(1.0, x, zout, cosm)
+        << " " << mu_sol_Khatri(1.0, x, zout, cosm)
+        << " " <<  D_em_func(x, xc, Tg,
+                             def_PDE_thermalization_Get_Np(),
+                             def_PDE_thermalization_Get_NHeII(),
+                             def_PDE_thermalization_Get_NHeIII())
+        << " " <<  D_em_func(x, compute_xc(Tg,
+                                           def_PDE_thermalization_Get_Np(),
+                                           def_PDE_thermalization_Get_NHeII(),
+                                           def_PDE_thermalization_Get_NHeIII(), 0.5), Tg,
+                             def_PDE_thermalization_Get_Np(),
+                             def_PDE_thermalization_Get_NHeII(),
+                             def_PDE_thermalization_Get_NHeIII())
+        << endl;
+    }
+    
+    ofile.close();
+    
+    wait_f_r();
     
     return;
 }
@@ -299,6 +378,7 @@ void output_Greens(string path, string endname,
                    double zs, double zh, double ze,
                    double Tg, double Te, double Tz,
                    double Tgin, double Tglast, double Teff, double TeffN,
+                   double J_bb,
                    vector<double> &xarr, vector<double> &yarr)
 {
     string fname=path+"./Dn_0"+endname;
@@ -311,10 +391,10 @@ void output_Greens(string path, string endname,
     
     double T0=Tz/(1.0+ze);
 
-    ofile << "# below zh || ze || Drho/rho || Te || Tg || Tz || Tgin || Tglast || Teff || TeffN || T0 " << endl;
+    ofile << "# below zh || ze || Drho/rho || Te || Tg || Tz || Tgin || Tglast || Teff || TeffN || T0 || J_bb" << endl;
     ofile << "# " << zh << " " << ze << " " << compute_Drho_rho(ze, zs)
           << " " << Te << " " << Tg << " " << Tz
-          << " " << Tgin << " " << Tglast << " " << Teff << " " << TeffN << " " << T0 << "\n#" << endl;
+          << " " << Tgin << " " << Tglast << " " << Teff << " " << TeffN << " " << T0 << " " << J_bb << "\n#" << endl;
     
     double fac=2.0*const_h/const_cl/const_cl/pow(const_h_kb/T0, 3)*1.0e+26/1.0e+3; // ~ 2.701e+8
     
@@ -369,6 +449,172 @@ void output_fz_functions(ofstream &file, double zs, double ze, Cosmos &cosm)
     zarr.clear();
     
     cout << " Done. " << endl << endl; 
+    
+    return;
+}
+
+//==================================================================================================
+//
+// xcritical frequencies
+//
+//==================================================================================================
+void output_xc_functions(ofstream &file, double zs, double ze, Cosmos &cosm)
+{
+    int np=100;
+    vector<double> zarr(np);
+    init_xarr(ze, zs, &zarr[0], np, 1, 0);
+    
+    cout << "\n Computing some redshift dependent functions. " << endl;
+    
+    for(int k=0; k<np; k++)
+    {
+        double xc=compute_xc(cosm.TCMB(zarr[k]), cosm.Np(zarr[k]), cosm.NHeII(zarr[k]), cosm.NHeIII(zarr[k]));
+        double xcstar=compute_xc(cosm.TCMB(zarr[k]), cosm.Np(zarr[k]), cosm.NHeII(zarr[k]), cosm.NHeIII(zarr[k]), 0.5);
+        double xc_dc=8.599e-3*sqrt(zarr[k]/2.0e+6);
+        //double xc_br=1.182e-3*pow(zarr[k]/2.0e+6, -0.692);
+        double xc_br=1.231e-3*pow(zarr[k]/2.0e+6, -0.672);
+        double xc_dc_rel=8.599e-3*sqrt(zarr[k]/2.0e+6)/sqrt(1.0+14.16*const_kb_mec2*cosm.TCMB(zarr[k])-xc_dc/2.0);
+        double xctot=sqrt(xc_dc_rel*xc_dc_rel+xc_br*xc_br);
+        
+        file << zarr[k]
+             << " " << xc << " " << xcstar << " " << xc_dc << " " << xc_br << " " << xc_dc_rel << " " << xctot
+             << " " << fabs(compute_dlnxc_nr_dy(zarr[k], cosm))/xc/2.0
+             << " " << fabs(compute_dlnxc_dy(zarr[k], cosm))/xc/2.0
+             << " " << fabs(compute_dlnxc_dy(zarr[k], cosm))/2.0
+             << " " << -0.7769*xc << " " << compute_dlnxc_dy(zarr[k], cosm)/2.0
+             << endl;
+        
+        cout << zarr[k] << endl;
+    }
+    
+    zarr.clear();
+    
+    cout << " Done. " << endl << endl;
+    
+    return;
+}
+
+//==================================================================================================
+//
+// emission integral
+//
+//==================================================================================================
+void output_Imu_integral(ofstream &file, double zs, double ze, Cosmos &cosm)
+{
+    int np=50;
+    vector<double> zarr(np);
+    init_xarr(ze, zs, &zarr[0], np, 1, 0);
+    
+    cout << "\n Computing some redshift dependent functions. " << endl;
+    
+    for(int k=0; k<np; k++)
+    {
+        double z=zarr[k];
+        
+        double DImu_O0_no=DImu_integral_O0_no_norm(z, cosm);
+        double DImu_O0=DImu_integral_O0(z, cosm);
+        double DImu_O1=DImu_integral_O1(z, cosm);
+        double DImu_O1_log_only=DImu_integral_O1_log_only(z, cosm);
+
+        file << z
+             << " " << DImu_O0_no*100.0 << " " << DImu_O0*100.0
+             << " " << DImu_O1_log_only*100.0 << " " << DImu_O1*100.0
+             << endl;
+    }
+    
+    zarr.clear();
+    
+    cout << " Done. " << endl << endl;
+    
+    return;
+}
+
+//==================================================================================================
+//
+// visibility function
+//
+//==================================================================================================
+void output_tau_mu_functions(ofstream &file, double zs, double ze, Cosmos &cosm)
+{
+    int np=100;
+    vector<double> zarr(np);
+    init_xarr(ze, zs, &zarr[0], np, 1, 0);
+    
+    cout << "\n Computing some redshift dependent functions. " << endl;
+    
+    double zmudc=Get_zmu_DC(cosm);
+    
+    for(int k=0; k<np; k++)
+    {
+        double xc=compute_xc(cosm.TCMB(zarr[k]), cosm.Np(zarr[k]), cosm.NHeII(zarr[k]), cosm.NHeIII(zarr[k]));
+        double tauDC=pow(zarr[k]/zmudc, 2.5);
+        double tauDC_num=tau_mu_Int_DC(zarr[k], cosm, 1.0);
+        
+        double DtauDC=Dtau_mu_Int_DC(zarr[k], cosm, 1.0);
+        double tau_O0=tau_mu_Int_O0(zarr[k], cosm, 1.0);
+        double tau_O1_log_only=tau_mu_Int_O1_log_only(zarr[k], cosm, 1.0);
+        double tau_O1=tau_mu_Int_O1(zarr[k], cosm, 1.0);
+        double tau_Khatri=tau_mu_Int_Khatri(zarr[k], cosm, 1.0);
+
+        file << zarr[k] << " " << xc
+        //<< " " << Int_Energy_mu0(xc) << " " << -1.1106 + 0.494*xc
+        //<< " " << Int_Energy_mu1_log(xc) << " " << -(1.212 - 1.111*log(xc))
+        //<< " " << Int_Energy_mu1_Dmu(xc) << " " << -(1.212 - 1.111*log(xc))
+        //<< " " << Int_Energy_mu1_Dem(zarr[k], cosm)/3.0 << " " << -(1.212 - 1.111*log(xc))
+        //
+        << " " << tauDC << " " << tauDC_num
+        << " " << DtauDC
+        << " " << tau_O0
+        << " " << tau_O1_log_only
+        << " " << tau_O1
+        << " " << tau_Khatri
+        //
+        << " " << (exp(-DtauDC)-1.0)*100.0
+        << " " << (exp(-(DtauDC+tau_O0))-1.0)*100.0
+        << " " << (exp(-(DtauDC+tau_O1_log_only))-1.0)*100.0
+        << " " << (exp(-(DtauDC+tau_O1))-1.0)*100.0
+        << " " << (exp(-(DtauDC+tau_Khatri))-1.0)*100.0
+        //
+        << " " << exp(-tauDC)
+        << " " << exp(-DtauDC-tauDC)
+        << " " << exp(-(DtauDC+tau_O0+tauDC))
+        << " " << exp(-(DtauDC+tau_O1_log_only+tauDC))
+        << " " << exp(-(DtauDC+tau_O1+tauDC))
+        << " " << exp(-(DtauDC+tau_Khatri+tauDC))
+        << endl;
+    }
+    
+    zarr.clear();
+    
+    cout << " Done. " << endl << endl;
+    
+    return;
+}
+
+//==================================================================================================
+void output_Normalization_constant(ofstream &file, double zs, double ze, Cosmos &cosm)
+{
+    int np=500;
+    vector<double> zarr(np);
+    init_xarr(ze, zs, &zarr[0], np, 1, 0);
+    
+    cout << "\n Computing some redshift dependent functions. " << endl;
+    
+    for(int k=0; k<np; k++)
+    {
+        double xc=compute_xc(cosm.TCMB(zarr[k]), cosm.Np(zarr[k]), cosm.NHeII(zarr[k]), cosm.NHeIII(zarr[k]));
+        double z=zarr[k];
+        
+        file << z << " " << xc
+             << " " << A_standard(z, cosm) << " " << A_standard_approx(z, cosm)
+             << " " << A_standard_plus_log(z, cosm) << " " << A_standard_plus_log_approx(z, cosm)
+             << " " << A_all(z, cosm) << " " << A_all_approx(z, cosm)
+             << endl;
+    }
+    
+    zarr.clear();
+    
+    cout << " Done. " << endl << endl;
     
     return;
 }
@@ -440,11 +686,10 @@ void Solve_Thermalization_Problem(double xmin, double xmax,
     //==============================================================================================
     int output_count=0;
     double dz_z=3.0e-3, Drho_rho=1.0e+300;
-    int n_sub=10;
     
     bool solve_g_eng=1;
     bool output_rho =0;
-    bool output_spec=0;
+    bool output_spec=1;
     int output_step_spec=1;
 
     //==============================================================================================
@@ -562,6 +807,60 @@ void Solve_Thermalization_Problem(double xmin, double xmax,
     }
 
     //==============================================================================================
+    // output critical frequency
+    //==============================================================================================
+/*    fname=path+"xc.all"+exten;
+    ofstream xc_file;
+    xc_file.open(fname.c_str());
+    xc_file.precision(16);
+    cout << fname << endl;
+    output_xc_functions(xc_file, 5e+7, 5e+4, cosm);
+    xc_file.close();
+    //exit(0);
+*/
+    //==============================================================================================
+    // output Imu-integral
+    //==============================================================================================
+/*    fname=path+"Imu.nr"+exten;
+    ofstream xc_file;
+    xc_file.open(fname.c_str());
+    xc_file.precision(16);
+    cout << fname << endl;
+    output_Imu_integral(xc_file, 5e+7, 5e+4, cosm);
+    xc_file.close();
+//    exit(0);
+*/
+    
+    cout << cosm.Get_O_r() << " " << cosm.Get_H0() << endl;
+
+    //==============================================================================================
+    // output visibility
+    //==============================================================================================
+    fname=path+"Vis.nr_no_match.DC_IV"+exten;
+    //fname=path+"Vis.nr_match.w_dxc_term"+exten;
+    //fname=path+"Vis.nr_match.DK"+exten;
+    //fname=path+"Vis.nr_match.DK.w_dxc_term"+exten;
+    ofstream xc_file;
+    xc_file.open(fname.c_str());
+    xc_file.precision(16);
+    cout << fname << endl;
+    output_tau_mu_functions(xc_file, 1e+7, 5e+4, cosm);
+    xc_file.close();
+    exit(0);
+/*  */
+    //==============================================================================================
+    // output Imu-integral
+/*    //==============================================================================================
+    fname=path+"A_norm"+exten;
+    ofstream xc_file;
+    xc_file.open(fname.c_str());
+    xc_file.precision(16);
+    cout << fname << endl;
+    output_Normalization_constant(xc_file, 5e+7, 5e+4, cosm);
+    xc_file.close();
+    exit(0);
+*/
+    //==============================================================================================
     // find index with x~10 and compute mu at x~10
     //==============================================================================================
     double Tz0=cosm.TCMB(zs);
@@ -572,16 +871,21 @@ void Solve_Thermalization_Problem(double xmin, double xmax,
     while(SPDE_D.xarr[index_x10]*Tg0/Te0>=10.0);
     //
     double mu_x10=compute_mu(SPDE_D.xarr[index_x10], Sz.y[index_x10], Tg0, Te0);
-
-    output_solution(output_count++, temp_path, exten, zs, Tg0, Te0, SPDE_D.xarr, Sz.y);
+    // use estimated value of mu0 instead of == 0
+    if(Te_mode==3 || Te_mode==7){ mu_x10=1.401*Drho_rho; cout << " estimated mu== " << mu_x10 << endl; }
 
     //==============================================================================================
-    // find index with x~2 and compute G(x) [used as criterion to shift temperature]
+    // find index with x~5 and compute G(x) [used as criterion to shift temperature]
     //==============================================================================================
-    int index_x2=SPDE_D.yarr.size()-1;
-    do index_x2--;
-    while(SPDE_D.xarr[index_x2]*Tg0/Te0>=2.0);
-    double Gv2=SPDE_D.xarr[index_x2]*exp(-SPDE_D.xarr[index_x2])/pow(1.0-exp(-SPDE_D.xarr[index_x2]), 2);
+    int index_x5=SPDE_D.yarr.size()-1;
+    do index_x5--;
+    while(SPDE_D.xarr[index_x5]*Tg0/Te0>=5.0);
+    double Gv5=SPDE_D.xarr[index_x5]*exp(-SPDE_D.xarr[index_x5])/pow(1.0-exp(-SPDE_D.xarr[index_x5]), 2);
+
+    //==============================================================================================
+    // output initial condition
+    //==============================================================================================
+    if(output_spec) output_solution(output_count++, temp_path, exten, zs, Tg0, Te0, SPDE_D.xarr, Sz.y);
 
     //==============================================================================================
 	// save initial temperature and temperature difference
@@ -595,34 +899,25 @@ void Solve_Thermalization_Problem(double xmin, double xmax,
     //==============================================================================================
 	// the main run
     //==============================================================================================
-    int message_injection=0, last_reset=0;
+    int message_injection=0, last_reset=0, count_10=0;
     double zin=zs, zout=zs, dz, dzh=Get_def_PDE_Data().dzh;
-    double dz_z_curr=dz_z, dsig_zh=fabs(dzh/z_h);
+    double dz_z_curr=dz_z, dsig_zh=fabs(dzh/z_h), Dz_fac=1.0;
+    double eps_thresh=0.1, z_old=zs;
     do
     {
-        dz_z_curr=dz_z;
-        
+        // start with smaller steps initally
+        if(zout>zs*min(0.98, 1.0 - 2*dz_z))
+        {
+            dz_z_curr=dz_z/20.0;
+        }
+
         //================================================================================
         // if there is some quasi-instantaneous energy release: resolve well in z
         //================================================================================
         if(Te_mode==3 || Te_mode==7)
         {
-            if(zout>zs*min(0.98, 1.0 - 2*dz_z))
-            {
-                dz_z_curr=dz_z/20.0;
-            }
             // to make sure one is not missing the peak of heating
-            else if(fabs(zout-z_h)<=2*dz_z*z_h) dz_z_curr=dsig_zh;
-            //
-            else if(zout>1.0e+7) dz_z_curr=dz_z/10.0;
-            else if(zout>9.0e+6) dz_z_curr=dz_z/9.0;
-            else if(zout>8.0e+6) dz_z_curr=dz_z/8.0;
-            else if(zout>7.0e+6) dz_z_curr=dz_z/7.0;
-            else if(zout>6.0e+6) dz_z_curr=dz_z/6.0;
-            else if(zout>5.0e+6) dz_z_curr=dz_z/5.0;
-            else if(zout>4.0e+6) dz_z_curr=dz_z/4.0;
-            else if(zout>3.0e+6) dz_z_curr=dz_z/3.0;
-            else if(zout>2.0e+6) dz_z_curr=dz_z/2.0;
+            if(fabs(zout-z_h)<=1.3*dz_z*z_h) dz_z_curr=dsig_zh;
             
             if(fabs(zout-z_h)<=3.0*dzh)
             {
@@ -642,42 +937,59 @@ void Solve_Thermalization_Problem(double xmin, double xmax,
         }
         
         //================================================================================
+        // check if the difference between Te and Tg becomes large. If so, shift to new
+        // reference blackbody and restart calculation
+        //================================================================================
+        double DTgcurr=def_PDE_thermalization_Get_DTg_eff_Num()/(1.0+zin);
+        double eps=fabs(DTgcurr*(1.0+zin)/def_PDE_thermalization_Get_Tg()*Gv5/(1.0e-50+SPDE_D.yarr[index_x5]));
+        
+        //================================================================================
+        // check if a smaller / large step-size is better
+        //================================================================================
+        if(zin<zs*0.9999)
+        {
+            double deps_dz=eps/(zin-z_old);
+            double dz_est=-eps_thresh/fabs(deps_dz);
+            Dz_fac=max(min(dz_est/dz, 1.5), 0.5);
+            if(Dz_fac<1.1 && Dz_fac>0.9) Dz_fac=1.0;
+            
+            if(show_messages>=2) cout << " estimate " << dz_est << " " << dz << " " << Dz_fac << endl;
+        }
+        
+        dz_z_curr=max(min(dz_z_curr*Dz_fac, 0.05), 1.0e-6);
+        
+        if(last_reset==0 && zs>5.0e+4 && zin!=zs)
+        {
+        	if(show_messages>=1) cout << " Eps = " << fabs(eps) << endl;
+        	
+        	if(zin>=5.0e+4 && fabs(eps)>=eps_thresh)
+            {
+                reset_CMB_temperature(SPDE_D.xarr, Sz, tols, ODE_Solver_info_PDE, 1);
+                z_old=zin;
+            }
+            else if(zin<5.0e+4 && zin>1.0e+4)
+            {
+                reset_CMB_temperature(SPDE_D.xarr, Sz, tols, ODE_Solver_info_PDE, 1);
+                Tglast=def_PDE_thermalization_Get_Tg()/(1.0+zin);
+                if(count_10==5) last_reset=1;
+                z_old=zin;
+                count_10++;
+            }
+            else if(zin<1.0e+4) last_reset=2;
+        }
+        
+        //================================================================================
         // set step-size
         //================================================================================
         dz=-dz_z_curr*zin;
         zout=max(ze, zin+dz);
-        //
-        double Dzm=fabs(dz)*0.25;    // maximal and minimal set;
-        double Dzl=fabs(dz)/n_sub;   // usually enough to just use dz
         
-        //================================================================================
-        // check if the difference between Te and Tg becomes large. If so, shift to new
-        // reference blackbody and restart calculation
-        //================================================================================
-        // double DTgcurr=(def_PDE_thermalization_Get_Tg_eff()-def_PDE_thermalization_Get_Tg())/(1.0+zin);
-        //double DTgcurr=(def_PDE_thermalization_Get_Tg_eff_Num()-def_PDE_thermalization_Get_Tg())/(1.0+zin);
-        double DTgcurr=def_PDE_thermalization_Get_DTg_eff_Num()/(1.0+zin);
-        double eps=fabs(DTgcurr*(1.0+zin)/def_PDE_thermalization_Get_Tg()*Gv2/(1.0e-50+SPDE_D.yarr[index_x2]));
-        
+        double Dzm=fabs(dz);      // maximal and minimal set;
+        double Dzl=fabs(dz)/30;   // usually enough to just use dz
+
         if(show_messages>=2)
             cout << " dz_z_curr = " << dz_z_curr << " dz_z = " << dz_z
                  << " Dzm = " << Dzm << " Dzl = " << Dzl << " dsig_zh= " << dsig_zh << endl;
-        
-        if(last_reset==0 && zs>5.0e+4 && zin!=zs)
-        {
-        	if(show_messages>=2) cout << " Eps = " << fabs(eps) << endl;
-        	
-        	if(zin>=5.0e+4 && fabs(eps)>=1.0e-3)
-            {
-                reset_CMB_temperature(SPDE_D.xarr, Sz, tols, ODE_Solver_info_PDE, 1);
-            }
-            else if(zin<5.0e+4)
-            {
-                reset_CMB_temperature(SPDE_D.xarr, Sz, tols, ODE_Solver_info_PDE, 1);
-                Tglast=def_PDE_thermalization_Get_Tg()/(1.0+zin);
-                last_reset=1;
-            }
-        }
         
         //================================================================================
         // do time-step
@@ -741,8 +1053,10 @@ void Solve_Thermalization_Problem(double xmin, double xmax,
         // write spectral distortion
         //================================================================================
         if(output_spec && !(output_count%output_step_spec))
-            
+        {
             output_solution(output_count, temp_path, exten, zout, Tg, Te, SPDE_D.xarr, Sz.y);
+            output_solution_with_analytics(output_count, temp_path, exten, zout, Tg, Te, SPDE_D.xarr, Sz.y, cosm);
+        }
 
         //================================================================================
         // output to grace (JPEG)
@@ -785,6 +1099,9 @@ void Solve_Thermalization_Problem(double xmin, double xmax,
                                  Tgin*(1.0+zout), Tglast*(1.0+zout),
                                  def_PDE_thermalization_Get_Tg_eff(),
                                  def_PDE_thermalization_Get_Tg_eff_Num(),
+                                 // distortion visibility function
+                                 //def_PDE_thermalization_Get_DG31_G31()/Drho_rho,
+                                 def_PDE_thermalization_Get_Drho_rho_d()/Drho_rho,
                                  SPDE_D.xarr, Sz.y);
     
     //==============================================================================================

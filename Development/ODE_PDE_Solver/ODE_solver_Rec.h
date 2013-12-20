@@ -10,9 +10,11 @@
 // Author: Jens Chluba with contributions from Geoff Vasil at CITA
 //
 // First implementation: 12/01/2010
-// Last modification   : 03/01/2012
+// Last modification   : 15/10/2013
 //==================================================================================================
-// 03/01/2012: modified PDE + ODE solver to allow additional OAEs. 
+// 15/10/2013: added adaptive stepsize control to PDE+ODE+ADE routine
+//
+// 03/01/2012: modified PDE + ODE solver to allow additional OAEs.
 //             
 // 28/06/2011: added option that allows to solve PDE+ODE systems, where the boundary conditions
 //             are communicated as algebraic equations;
@@ -185,6 +187,10 @@ namespace ODE_solver_Rec
     // boundary conditions are assumed to be given as algebraic equations in the setup routines.  
     // This is the assumes structure: bc, 1, 2, ..., nPDE-3, nPDE-2, bc, nODE, nOAE. 
     //
+    //==============================================================================================
+    // Oct 15th, 2013: added adaptive step-size control; Dz_in < Dz < Dz_max will be ensured;
+    // to use this option make sure that NOT all relative errors are == 0
+    // if this option is not required just set Dz_in==Dz_max (error control will have no effect)
     //==============================================================================================
     int ODE_Solver_Solve_history_PDE_ODE_OAE(double zs, double zend,
                                              double Dz_in, double Dz_max,

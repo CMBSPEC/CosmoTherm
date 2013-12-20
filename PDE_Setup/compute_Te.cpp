@@ -30,6 +30,7 @@ using namespace std;
 // accuracy for integrator
 //==================================================================================================
 double epsrel_Te_Ints=1.0e-6;
+int indbuf_low=2, indbuf_high=3;
 
 //==================================================================================================
 //
@@ -85,7 +86,7 @@ void compute_Te_eq_and_Integrals(const vector<double> &xarr,
     //==============================================================================================
     // Integrals
     //==============================================================================================
-    double xmin=log(max(1.0e-4, xarr[0])), xmax=log(xarr[np-1]);
+    double xmin=log(max(1.0e-6, xarr[indbuf_low])), xmax=log(xarr[np-indbuf_high]);
     double epsrel=epsrel_Te_Ints, epsabs=1.0e-20;
 
     double G31_pl=6.493939402266829;
@@ -115,12 +116,12 @@ void compute_Te_eq_and_Integrals(const vector<double> &xarr,
 #ifdef OPENMP_ACTIVATED    
 #pragma omp parallel for default(shared) reduction(+:D1, D2)
 #endif	
-    for(int k=1; k<(int)xarr.size()-1; k++)
+    for(int k=indbuf_low; k<(int)xarr.size()-indbuf_high; k++)
     {
         double x3=pow(xarr[k], 3);
         double dum=yarr[k]*Int_li[k]*x3;
         D1+=dum;
-        D2 +=dum*xarr[k]*xi_x[k];
+        D2+=dum*xarr[k]*xi_x[k];
         D3+=dum/xarr[k];
     }
     
@@ -163,11 +164,8 @@ void compute_TDC_BR_Integrals(const vector<double> &xarr,
     vector<double> Fwork(np, 0.0);
     double phi=Tg/Te;
     
-    for(int k=0; k<np; k++) 
+    for(int k=0; k<np; k++)
         Fwork[k]=K_x[k]*( 1.0 - (n_plx[k]+yarr[k])*( pow(exp_mx[k], -phi)-1.0 ) ); 
-    
-    //for(int k=0; k<np; k++) cout << k << " " << Fwork[k] << endl;
-    //wait_f_r("HH");
     
     //==============================================================================================
     // Set the splines required for integral
@@ -182,14 +180,14 @@ void compute_TDC_BR_Integrals(const vector<double> &xarr,
     //==============================================================================================
     // Integrals
     //==============================================================================================
-    double xmin=log(max(1.0e-4, xarr[0])), xmax=log(xarr[np-1]);
+    double xmin=log(max(1.0e-6, xarr[indbuf_low])), xmax=log(xarr[np-indbuf_high]);
     double epsrel=epsrel_Te_Ints, epsabs=1.0e-20;
     drho_dtau=Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, Dn_func_TDC_BR_Ints);
 
     //==============================================================================================
     // second Integral
     //==============================================================================================
-    for(int k=0; k<np; k++) 
+    for(int k=0; k<np; k++)
         Fwork[k]=K_x[k]*(n_plx[k]+yarr[k])*pow(exp_mx[k], -phi)*xarr[k]*phi*phi; 
 
     //==============================================================================================
@@ -240,7 +238,7 @@ void compute_TDC_BR_C_Integrals(const vector<double> &xarr,
     //==============================================================================================
     // Integrals
     //==============================================================================================
-    double xmin=log(max(1.0e-4, xarr[0])), xmax=log(xarr[np-1]);
+    double xmin=log(max(1.0e-6, xarr[indbuf_low])), xmax=log(xarr[np-indbuf_high]);
     double epsrel=epsrel_Te_Ints, epsabs=1.0e-20;
     drho_dtau=Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, Dn_func_TDC_BR_Ints);
     
@@ -286,7 +284,7 @@ double compute_TDC_BR(const vector<double> &xarr,
     //==============================================================================================
     // Integrals
     //==============================================================================================
-    double xmin=log(max(1.0e-4, xarr[0])), xmax=log(xarr[np-1]);
+    double xmin=log(max(1.0e-6, xarr[indbuf_low])), xmax=log(xarr[np-indbuf_high]);
     double epsrel=epsrel_Te_Ints, epsabs=1.0e-20;
     
     return Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, Dn_func_TDC_BR_Ints);
@@ -304,7 +302,7 @@ double compute_TDC_BR(const vector<double> &xarr,
 #ifdef OPENMP_ACTIVATED    
 #pragma omp parallel for default(shared) reduction(+:r)	
 #endif	
-    for(int k=1; k<(int)xarr.size()-1; k++)
+    for(int k=indbuf_low; k<(int)xarr.size()-indbuf_high; k++)
     {
         double x=xarr[k], exp_mx_phi=pow(DEF.exp_mx[k], phi);
         

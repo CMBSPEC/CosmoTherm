@@ -9,7 +9,8 @@
 // last modification   : Oct  2013
 //
 //==================================================================================================
-// Oct 8th 2013: included switches for relativistic corrections to Gaunt-factors
+// Oct 29th 2013: implemented separate nr and relativistic Gaunt-factors
+// Oct  8th 2013: included switches for relativistic corrections to Gaunt-factors
 
 #include <iostream>
 #include <string>
@@ -40,7 +41,21 @@ const double Gaunt_kappa_br=1.0/(2.0*PI)/sqrt(6.0*PI)*pow(const_lambdac, 3.0)*co
 // only Double Compton emission
 //
 //==================================================================================================
-double Gaunt_fac_DC(double x, double exp_mx, double exp_mx_phi, 
+double Gaunt_fac_DC_nr(double x, double exp_mx, double exp_mx_phi,
+                       double Tg, double Te,
+                       double Np, double NHeII, double NHeIII)
+{
+    double Th_g=const_kb_mec2*Tg;
+    
+    //==============================================================================================
+    // normal DC Gaunt factor
+    //==============================================================================================
+    double G0=25.97575760907;
+    double H =exp_mx;
+    return Gaunt_kappa_dc*Th_g*Th_g*G0*H;
+}
+
+double Gaunt_fac_DC(double x, double exp_mx, double exp_mx_phi,
                     double Tg, double Te, 
                     double Np, double NHeII, double NHeIII)
 {
@@ -51,7 +66,8 @@ double Gaunt_fac_DC(double x, double exp_mx, double exp_mx_phi,
     // Gaunt DC factors according to Burigana 1991
     //==============================================================================================
     double G0=25.97575760907;
-    double H =sqrt(exp_mx);
+//    double H =sqrt(exp_mx);
+    double H =exp_mx;
     
     //==============================================================================================
     // Gaunt DC factors according to Chluba & Sunyaev 2011
@@ -75,7 +91,21 @@ double Gaunt_fac_DC(double x, double exp_mx, double exp_mx_phi,
 // only Bremsstrahlung
 //
 //==================================================================================================
-double Gaunt_fac_BR(double x, double exp_mx, double exp_mx_phi, 
+double Gaunt_fac_BR_nr(double x, double exp_mx, double exp_mx_phi,
+                       double Tg, double Te,
+                       double Np, double NHeII, double NHeIII)
+{
+    double phi=Tg/Te;
+    double xe=x*Tg/Te;
+    double Th_e=const_kb_mec2*Te;
+    
+    // BR Gaunt factors like Burigana
+    double G0=Gaunt_nr(1, xe, Th_e)*(Np+NHeII)+4.0*Gaunt_nr(2, xe, Th_e)*NHeIII;
+    
+    return Gaunt_kappa_br*G0*exp_mx_phi*pow(phi, -3)*pow(Th_e,-3.5);
+}
+
+double Gaunt_fac_BR(double x, double exp_mx, double exp_mx_phi,
                     double Tg, double Te, 
                     double Np, double NHeII, double NHeIII)
 {
@@ -97,12 +127,20 @@ double Gaunt_fac_BR(double x, double exp_mx, double exp_mx_phi,
 // Double Compton + Bremsstrahlung
 //
 //==================================================================================================
-double Gaunt_fac_DC_BR(double x, double exp_mx, double exp_mx_phi, 
+double Gaunt_fac_DC_BR_nr(double x, double exp_mx, double exp_mx_phi,
+                          double Tg, double Te,
+                          double Np, double NHeII, double NHeIII)
+{
+    return Gaunt_fac_DC_nr(x, exp_mx, exp_mx_phi, Tg, Te, Np, NHeII, NHeIII)
+          +Gaunt_fac_BR(x, exp_mx, exp_mx_phi, Tg, Te, Np, NHeII, NHeIII);
+}
+
+double Gaunt_fac_DC_BR(double x, double exp_mx, double exp_mx_phi,
                        double Tg, double Te, 
                        double Np, double NHeII, double NHeIII)
 {
     return Gaunt_fac_DC(x, exp_mx, exp_mx_phi, Tg, Te, Np, NHeII, NHeIII)
-          +Gaunt_fac_BR(x, exp_mx, exp_mx_phi, Tg, Te, Np, NHeII, NHeIII); 
+          +Gaunt_fac_BR(x, exp_mx, exp_mx_phi, Tg, Te, Np, NHeII, NHeIII);
 }
 
 //==================================================================================================

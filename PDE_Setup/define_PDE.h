@@ -21,6 +21,7 @@
 // 14.10.2013: - added function to get temperature different from number integral
 //             - replaced all rho-1 --> Drho terms
 // 15.10.2013: added yg-function + fixed bugs for y-function
+// 16.10.2013: added DG31_G31 and density access functions
 
 #ifndef DEFINE_PDE_H
 #define DEFINE_PDE_H
@@ -92,12 +93,19 @@ double def_PDE_thermalization_Get_Tg_fac();
 double def_PDE_thermalization_Get_Tg_eff();
 double def_PDE_thermalization_Get_Tg_eff_Num();
 double def_PDE_thermalization_Get_DTg_eff_Num(); // JC mod Oct 14th, 2013
-double def_PDE_thermalization_Get_DG21_G21();
+double def_PDE_thermalization_Get_DG21_G21();    // fractional number density in current distortion
+double def_PDE_thermalization_Get_DG31_G31();    // fractional energy density in current distortion
+double def_PDE_thermalization_Get_Drho_rho_d();  // fractional energy density in current distortion ONLY
+double def_PDE_thermalization_Get_mueff();       // effective chemical potential mu=(3 DE_E-4DN_N)/kappa^c
 double def_PDE_thermalization_Get_ye();          // == int The * Ne sigT c dt
 double def_PDE_thermalization_Get_Dye();         // == int (The-Thg) * Ne sigT c dt
 double def_PDE_thermalization_Get_yg();          // == int Thg * Ne sigT c dt
 double def_PDE_thermalization_Get_dyg_dlnz();    // == Thg * Ne sigT c / H
 double def_PDE_thermalization_Get_Drhoe();
+
+double def_PDE_thermalization_Get_Np();          // access densities
+double def_PDE_thermalization_Get_NHeII();
+double def_PDE_thermalization_Get_NHeIII();
 
 vector<double> & def_PDE_thermalization_Get_Kx();
 

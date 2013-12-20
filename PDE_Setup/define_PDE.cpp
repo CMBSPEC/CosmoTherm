@@ -21,6 +21,7 @@
 // 14.10.2013: - added function to get temperature different from number integral
 //             - replaced all rho-1 --> Drho terms
 // 15.10.2013: added yg-function + fixed bugs for y-function
+// 16.10.2013: added DG31_G31 and density access functions
 
 #include <iostream>
 #include <string>
@@ -433,14 +434,14 @@ double def_PDE_thermalization_Get_Tg_fac()
 { return def_PDE_thermalization_Vars.Tg_fac; }
 
 double def_PDE_thermalization_Get_Tg_eff()
-{return def_PDE_thermalization_Vars.Tg*pow(1.0+def_PDE_thermalization_Vars.DG31/6.493939402266829, 0.25);}
+{return def_PDE_thermalization_Vars.Tg*pow(1.0+def_PDE_thermalization_Get_DG31_G31(), 0.25);}
 
 double def_PDE_thermalization_Get_Tg_eff_Num()
-{return def_PDE_thermalization_Vars.Tg*pow(1.0+def_PDE_thermalization_Vars.DG21/2.404113806319189, 0.25);}
+{return def_PDE_thermalization_Vars.Tg*pow(1.0+def_PDE_thermalization_Get_DG21_G21(), 0.25);}
 
 double def_PDE_thermalization_Get_DTg_eff_Num() // JC mod Oct 14th, 2013
 {
-    double del=def_PDE_thermalization_Vars.DG21/2.404113806319189;
+    double del=def_PDE_thermalization_Get_DG21_G21();
     
     if(fabs(del) < 1.0e-4)
         return 0.25*def_PDE_thermalization_Vars.Tg*del*( 1.0-del*(3.0/8.0-del*(7.0/32.0-77.0/512.0*del)) );
@@ -448,8 +449,17 @@ double def_PDE_thermalization_Get_DTg_eff_Num() // JC mod Oct 14th, 2013
     return def_PDE_thermalization_Vars.Tg*(pow(1.0+del, 0.25)-1.0);
 }
 
-double def_PDE_thermalization_Get_DG21_G21()
+double def_PDE_thermalization_Get_DG21_G21()        // fractional number density in current distortion
 {return def_PDE_thermalization_Vars.DG21/2.404113806319189;}
+
+double def_PDE_thermalization_Get_DG31_G31()        // fractional energy density in current distortion
+{return def_PDE_thermalization_Vars.DG31/6.493939402266829;}
+
+double def_PDE_thermalization_Get_Drho_rho_d()      // fractional energy density in current distortion ONLY
+{return (3.0*def_PDE_thermalization_Get_DG31_G31()-4.0*def_PDE_thermalization_Get_DG21_G21())/3.0;}
+
+double def_PDE_thermalization_Get_mueff()           // effective chemical potential mu=(3 DE_E-4DN_N)/kappa^c
+{return (3.0*def_PDE_thermalization_Get_DG31_G31()-4.0*def_PDE_thermalization_Get_DG21_G21())/2.141851504502378;}
 
 //==================================================================================================
 // y-parameters
@@ -468,6 +478,10 @@ double def_PDE_thermalization_Get_dyg_dlnz()        // == Thg * Ne sigT c / H
 
 double def_PDE_thermalization_Get_Drhoe()
 { return def_PDE_thermalization_Vars.Drho; } // JC mod Oct 14th, 2013: this is more accurate
+
+double def_PDE_thermalization_Get_Np() { return def_PDE_thermalization_Vars.Np; }
+double def_PDE_thermalization_Get_NHeII(){ return def_PDE_thermalization_Vars.NHeII; }
+double def_PDE_thermalization_Get_NHeIII(){ return def_PDE_thermalization_Vars.NHeIII; }
 
 vector<double> & def_PDE_thermalization_Get_Kx()
 { return def_PDE_thermalization_Vars.K_x; }
@@ -823,14 +837,16 @@ void PDE_CODE_def(int neq, double z,
         def_drho_dz_f(z, xi, yi, *DEF, PDE_D, f[neq-1]);
 
         //==========================================================================================
-        // boundary conditions
+        // boundary conditions (blackbody at Te)
         //==========================================================================================
         double xlp=xi[0], exp_mx=DEF->exp_mx[0], exp_mxe=exp(-xlp*DEF->phi);
         double y_lower=exp_mxe*one_minus_exp_mx(-xlp*DEF->Dphi)
                               /one_minus_exp_mx(xlp)/one_minus_exp_mx(xlp*DEF->phi);
         //
         xlp=xi[xi.size()-1]; exp_mx=DEF->exp_mx[xi.size()-1]; exp_mxe=exp(-xlp*DEF->phi);
-        double y_upper=( exp_mxe-exp_mx )/(1.0-exp_mx)/(1.0-exp_mxe);
+        //double y_upper=( exp_mxe-exp_mx )/(1.0-exp_mx)/(1.0-exp_mxe);
+        double y_upper=exp_mxe*one_minus_exp_mx(-xlp*DEF->Dphi)
+                              /one_minus_exp_mx(xlp)/one_minus_exp_mx(xlp*DEF->phi);
         
         //==========================================================================================
         // lower bound
@@ -1010,9 +1026,9 @@ void PDE_CODE_def(int neq, double z,
     }
     
     //==============================================================================================
-    // include distortions into temperature equation
+    // include effect of distortions into temperature equation
     //==============================================================================================    
-    if(DEF->include_distortion && col!=neq-1 && col!=-1 && col!=0 && col!=neq-2)
+    if(DEF->include_distortion && col>=2 && col<neq-2) // modified Dec 3rd, 2013
     {
         f[neq-1]=pow(xi[col], 4)*(DEF->xi_x[col]-4.0/xi[col]*DEF->rho);
         
@@ -1021,7 +1037,7 @@ void PDE_CODE_def(int neq, double z,
         
         f[neq-1]*=DEF->kappa_g_h*PDE_D.LG.Int_li[col];
     }
-    
+
     return;
 }
 

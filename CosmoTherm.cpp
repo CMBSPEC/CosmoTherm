@@ -265,13 +265,11 @@ int main(int narg, char *args[])
             
             int nzp=40;
             vector<double> zsarr(nzp);
-            vector<double> Jarr(nzp);
             init_xarr(parameters.zend, parameters.zstart, &zsarr[0], nzp, 1, 0);
             
             for(int k=nzis; k<nzie; k++)
             {
                 parameters.zend=200.0;
-//                parameters.zend=zsarr[k]*0.98;
                 parameters.zstart=zsarr[k]*1.02; // start heating a bit before injection redshift
                 parameters.z_h=zsarr[k];         // heating redshift
                 
@@ -284,23 +282,8 @@ int main(int narg, char *args[])
                                              parameters.z_h,
                                              parameters.npts, cosmos,
                                              parameters.path, addnm, results);
-                
-                cout << " " << parameters.zstart << " " << results[0] << endl;
-                
-                Jarr[k]=results[0];
             }
-            
-            //===============================================================================
-            // output spectral distortion visibility function
-            //===============================================================================
-            string name=parameters.path+"J_func."+label+parameters.addname;
-            ofstream ofile(name.c_str());
-            ofile.precision(10);
-            
-            for(int k=nzis; k<nzie; k++) ofile << zsarr[k] << " " << Jarr[k] << endl;
-            
-            ofile.close();
-       }
+        }
 
         else if(parameters.Te_mode==6)
         {

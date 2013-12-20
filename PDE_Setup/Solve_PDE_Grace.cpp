@@ -52,8 +52,8 @@ void prepare_Grace(bool write_to_disk)
 //	GracePrintf("view ymin 0.56");
 //	GracePrintf("view ymax 0.94");
 
-    GracePrintf("world xmax 100.0");
-	GracePrintf("world xmin 0.01");
+    GracePrintf("world xmax 150.0");
+	GracePrintf("world xmin 0.5");
     GracePrintf("world ymax  4.00001e-9");
 	GracePrintf("world ymin -1.0e-8");
     
@@ -121,8 +121,8 @@ void prepare_Grace(bool write_to_disk)
 	GracePrintf("yaxis tick major 2.0e-8");
 	GracePrintf("yaxis tick minor 1.0e-8");
 */    
-    GracePrintf("world xmax 100.0");
-	GracePrintf("world xmin 0.0005");
+    GracePrintf("world xmax 150.0");
+	GracePrintf("world xmin 0.0001");
 	GracePrintf("world ymax  9.0e-8");
 	GracePrintf("world ymin -6.00001e-8");
     
@@ -147,6 +147,7 @@ void output_Grace(double zout, bool write_to_disk,
 	GracePrintf("KILL G0.S0");
 	GracePrintf("KILL G0.S1");
 	GracePrintf("KILL G0.S2");
+	GracePrintf("KILL G0.S3");
 	//
 	GracePrintf("G0.s0 LINEWIDTH 1");
 	GracePrintf("G0.s0 on");
@@ -155,14 +156,19 @@ void output_Grace(double zout, bool write_to_disk,
 	GracePrintf("G0.s1 LINESTYLE 2");
 	GracePrintf("G0.s1 on");
 	//
-	GracePrintf("G0.s2 COLOR 3");
+	GracePrintf("G0.s2 COLOR 2");
 	GracePrintf("G0.s2 LINESTYLE 3");
 	GracePrintf("G0.s2 on");
+	//
+	GracePrintf("G0.s3 COLOR 4");
+	GracePrintf("G0.s3 LINESTYLE 4");
+	GracePrintf("G0.s3 on");
 	
 	//===============================================================
 	GracePrintf("KILL G1.S0");
 	GracePrintf("KILL G1.S1");
 	GracePrintf("KILL G1.S2");
+	GracePrintf("KILL G1.S3");
 	//
 	GracePrintf("G1.s0 LINEWIDTH 1");
 	GracePrintf("G1.s0 on");
@@ -171,7 +177,7 @@ void output_Grace(double zout, bool write_to_disk,
 	GracePrintf("G1.s1 LINESTYLE 2");
 	GracePrintf("G1.s1 on");
 	//
-	GracePrintf("G1.s2 COLOR 3");
+	GracePrintf("G1.s2 COLOR 2");
 	GracePrintf("G1.s2 LINESTYLE 3");
 	GracePrintf("G1.s2 on");
 
@@ -185,6 +191,43 @@ void output_Grace(double zout, bool write_to_disk,
     //==============================================================================================
     double DelTeffN=def_PDE_thermalization_Get_DTg_eff_Num()/def_PDE_thermalization_Get_Tg();
 
+    //==============================================================================================
+    // find index with x~5 and compute G(x) [used as criterion to shift temperature]
+    //==============================================================================================
+    int index_x5=yarr.size()-2;
+//    do index_x5--;
+//    while(xarr[index_x5]>=1.0);
+    double xref=xarr[index_x5];
+    double munorm=compute_mu(xref,
+                             yarr[index_x5]+temperature_shift(xref, DelTeffN),
+                             def_PDE_thermalization_Get_Tg()*(1.0+DelTeffN),
+                             def_PDE_thermalization_Get_Te());
+
+    //double xc=8.599e-3*sqrt(zout/2.0e+6);
+    double xc=compute_xc(def_PDE_thermalization_Get_Tg(),
+                         def_PDE_thermalization_Get_Np(),
+                         def_PDE_thermalization_Get_NHeII(),
+                         def_PDE_thermalization_Get_NHeIII());
+
+    double normfac0=exp(-xc/xref);
+    
+    double dlogmudy_a=-0.7769*xc;
+//    double dlogmudy_a=-(0.7769-0.1007)*xc;
+    double Aa=1.0-(1.091-log(xc))*dlogmudy_a;
+    double normfaca=Aa*exp(-xc/xref)+dlogmudy_a*log(xref/xc)*exp(-xc/xref);
+    
+    //double dlogmudy_b=1.1106/2.1419/4.0*dlogmudy_a;
+    //double Ab=1.0-(1.091-log(xc))*dlogmudy_b;
+    //double normfacb=Ab*exp(-xc/xref)+dlogmudy_b*log(xref/xc)*exp(-xc/xref);
+    
+    //double dlogmudy_b=-0.7769*xc;
+    //double Ab=-2.19229*(1.0-0.8364256*xc*log(xc))/xc*dlogmudy_b;
+    //double normfacb=Ab*exp(-xc/xref)+dlogmudy_b*log(xref/xc)*exp(-xc/xref);
+
+    double dlogmudy_b=-0.7769*xc/1.7;
+    double Ab=1.0+0.336*pow(xc, 0.598);
+    double normfacb=Ab*exp(-xc/xref)+dlogmudy_b*log(xref/xc)*exp(-xc/xref)+D_mu_func(xref, xc)*dlogmudy_b;
+    
 	//===============================================================
 	for (int i = 0; i < (int)xarr.size(); i++) 
 	{
@@ -193,18 +236,39 @@ void output_Grace(double zout, bool write_to_disk,
         double DTg_Tg=compute_Tg_x(xxx, yarr[i], def_PDE_thermalization_Get_Tg_fac())-1.0;
 //        double DTg_Tg=compute_DTg_x(xxx, yarr[i], def_PDE_thermalization_Get_Tg_fac()); // JC mod Oct 14th, 2013: different though!
 //		double mu=log(1.0/(n_pl+yarr[i])+1.0)-xxx;
-		double Dnu=yarr[i]*pow(xxx, 3);        
+//		double Dnu=yarr[i]*pow(xxx, 3);
 //        double DI_em=xxx*K[i]*( 1.0 - (n_pl+yarr[i])*(pow(exp_x, -phi)-1.0) );
         
         //===============================================================
         // shift by number conservation
         //===============================================================
-        double Dnueff=temperature_shift(xxx, DelTeffN)*pow(xxx, 3); // JC mod Oct 13th, 2013
+        //double Dnueff=temperature_shift(xxx, DelTeffN)*pow(xxx, 3); // JC mod Oct 13th, 2013
+        
+        double mucorr=compute_mu(xxx,
+                                 yarr[i]+temperature_shift(xxx, DelTeffN),
+                                 def_PDE_thermalization_Get_Tg()*(1.0+DelTeffN),
+                                 def_PDE_thermalization_Get_Te());
+        
+        double muappr0=munorm*exp(-xc/xxx)/normfac0;
+        //
+        double muappr1a=munorm*exp(-xc/xxx)/normfaca;
+        muappr1a*=Aa+dlogmudy_a*log(xxx/xc);
+        //
+        double muappr1b=munorm*exp(-xc/xxx)/normfacb;
+        muappr1b*=Ab+dlogmudy_b*log(xxx/xc);
+        muappr1b+=D_mu_func(xxx, xc)*dlogmudy_b*munorm/normfacb;
         
 		GracePrintf("G1.s0 point %10.16f, %10.16f", xxx, DTg_Tg);
 		//GracePrintf("G0.s0 point %10.16f, %10.16f", xxx, mu);
-		GracePrintf("G0.s0 point %10.16f, %10.16f", xxx, Dnu+Dnueff);
-		GracePrintf("G0.s1 point %10.16f, %10.16f", xxx, Dnu);
+		
+//        GracePrintf("G0.s0 point %10.16f, %10.16f", xxx, Dnu+Dnueff);
+//		  GracePrintf("G0.s1 point %10.16f, %10.16f", xxx, Dnu);
+
+        GracePrintf("G0.s0 point %10.16f, %10.16f", xxx, mucorr);
+		GracePrintf("G0.s1 point %10.16f, %10.16f", xxx, muappr0);
+		GracePrintf("G0.s2 point %10.16f, %10.16f", xxx, muappr1a);
+		GracePrintf("G0.s3 point %10.16f, %10.16f", xxx, muappr1b);
+
 //		GracePrintf("G0.s0 point %10.16f, %10.16f", xxx, K[i]);
 //		GracePrintf("G0.s0 point %10.16f, %10.16f", xxx, DI_em*1.0e+20);
         

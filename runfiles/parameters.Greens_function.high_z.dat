@@ -1,5 +1,5 @@
-2000
-6.0e+6
+12000
+5.0e+5
 5.0e+4
 
 1.0e-5
@@ -12,7 +12,7 @@
 0.0
 0.0
 0.71
-3.04
+3.046
 1.14
 
 8
@@ -21,7 +21,9 @@
 0
 
 ./outputs.Greens.rel_test/
-.mu_era.nr_all.lowres.40.dat
+.mu_era.nr_all.lowres.40.tests.dat
+
+.mu_era.nr_all.lowres.40.4.8e5.new.dat
 
 //=============================================================================================
 // the above parameters are (default values are given as examples)

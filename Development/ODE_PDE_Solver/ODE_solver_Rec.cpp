@@ -10,9 +10,11 @@
 // Author: Jens Chluba with contributions from Geoff Vasil at CITA
 //
 // First implementation: 12/01/2010
-// Last modification   : 03/01/2012
+// Last modification   : 15/10/2013
 //==================================================================================================
-// 03/01/2012: modified PDE + ODE solver to allow additional OAEs. 
+// 15/10/2013: added adaptive stepsize control to PDE+ODE+ADE routine
+//
+// 03/01/2012: modified PDE + ODE solver to allow additional OAEs.
 //             
 // 28/06/2011: added option that allows to solve PDE+ODE systems, where the boundary conditions
 //             are communicated as algebraic equations;
@@ -3219,6 +3221,10 @@ namespace ODE_solver_Rec
     // This is the assumes structure: bc, 1, 2, ..., nPDE-3, nPDE-2, bc, nODE, nOAE. 
     //
     //==============================================================================================
+    // Oct 15th, 2013: added adaptive step-size control; Dz_in < Dz < Dz_max will be ensured;
+    // to use this option make sure that NOT all relative errors are == 0
+    // if this option is not required just set Dz_in==Dz_max (error control will have no effect)
+    //==============================================================================================
     int ODE_Solver_Solve_history_PDE_ODE_OAE(double zs, double zend,
                                              double Dz_in, double Dz_max,
                                              ODE_solver_Solution &Sz, 
@@ -3251,6 +3257,7 @@ namespace ODE_solver_Rec
         double Dz_z=max(Dz_in/zs, ODE_Solver_info.Dz_z_last), Dz_z_max;
         int LAerror=0;
         int maxorder=5;
+        int messflag=0;
         
         if(zs!=0.0) Dz_z_max=fabs((zend-zs)/zs);
         else Dz_z_max=fabs(zend-zs);
@@ -3300,6 +3307,25 @@ namespace ODE_solver_Rec
             }
             else if(LAerror==0)
             {
+                //--------------------------------------------------------
+                // estimate error and next possible stepsize
+                //--------------------------------------------------------
+                ODE_Solver_estimate_error_and_next_possible_step_size(ODE_Solver_info.order,
+                                                                      zin, zout, zend, Dz_z,
+                                                                      Dz_z_max, ODE_Solver_info,
+                                                                      *ODE_Solver_info.Snewptr,
+                                                                      *ODE_Solver_info.Snptr,
+                                                                      *ODE_Solver_info.Snm1ptr,
+                                                                      *ODE_Solver_info.Snm2ptr,
+                                                                      *ODE_Solver_info.Snm3ptr,
+                                                                      *ODE_Solver_info.Snm4ptr,
+                                                                      *ODE_Solver_info.Snm5ptr,
+                                                                      messflag);
+
+                Dz_z=max(Dz_z, Dz_in/zout);
+                
+                //cout << Dz_in << " " << Dz_z*zout << " " << Dz_max << endl;
+                
                 //--------------------------------------------------------
                 // accepting the current step
                 //--------------------------------------------------------
