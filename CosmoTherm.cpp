@@ -11,6 +11,7 @@
 // last modification: June 2011
 //
 //==================================================================================================
+// 19/12/2013 added runmode for Greens function of frequency injection
 
 //==================================================================================================
 // Standards
@@ -200,7 +201,7 @@ int main(int narg, char *args[])
     {
         print_message(" Starting thermalization computation");
         
-        if(parameters.Te_mode<=5 || parameters.Te_mode>8)
+        if(parameters.Te_mode<=5 || parameters.Te_mode>9)
         {
             if(parameters.Te_mode==7) parameters.Te_mode=6;
             
@@ -285,6 +286,27 @@ int main(int narg, char *args[])
             }
         }
 
+        //===================================================================================
+        //
+        // do delta-function injection in nu and z for specified case
+        //
+        // added 19.12.2013
+        //===================================================================================
+        else if(parameters.Te_mode==9)
+        {
+            parameters.zend=200.0;
+
+            string addnm=parameters.addname;
+            vector<double> results;
+
+            Solve_Thermalization_Problem(parameters.xmin, parameters.xmax,
+                                         parameters.zstart, parameters.zend,
+                                         parameters.Te_mode, parameters.f_ann,
+                                         parameters.z_h,
+                                         parameters.npts, cosmos,
+                                         parameters.path, addnm, results);
+        }
+
         else if(parameters.Te_mode==6)
         {
             int lmax=10;
@@ -323,6 +345,110 @@ int main(int narg, char *args[])
                                              parameters.path, parameters.addname);
         }            
     }
+    //===================================================================================
+    //
+    // do delta-function injection in nu and z Greens function
+    //
+    // added 19.12.2013
+    //===================================================================================
+    else if(mode=="Greens_nu")
+    {
+        parameters.zend=200.0;
+        parameters.Te_mode=9;
+        parameters.f_ann=-1.0e-8;
+        
+        string addnm=parameters.addname;
+        vector<double> results;
+        
+        //int nx0=10;
+        //double x0arr[10]={0.001, 0.005, 0.01, 0.05, 0.1, 0.5, 1.0, 3.6, 5.0, 10.0};
+        //string x0starr[10]={".x0_0.001", ".x0_0.005", ".x0_0.01", ".x0_0.05", ".x0_0.1",
+        //                    ".x0_0.5", ".x0_1.0", ".x0_3.6", ".x0_5.0", ".x0_10.0"};
+        
+        int nx0=30;
+        double x0arr[30];
+        init_xarr(1.0e-3, 15.0, &x0arr[0], nx0, 1, 0);
+        //init_xarr(1.0e-4, 1.0e-2, &x0arr[0], nx0, 1, 0);
+        //init_xarr(1.0e-3, 15.0, &x0arr[0], nx0, 1, 0);
+        //init_xarr(3.5, 3.9, &x0arr[0], nx0, 1, 0);
+        //init_xarr(0.03, 0.04, &x0arr[0], nx0, 1, 0);
+        
+        ofstream ofile((parameters.path+"Jfunc_x0"+addnm).c_str());
+        ofile.precision(16);
+        
+        for(int k=nx0-1; k>=0; k--)
+        {
+            results.clear();
+            //string addnmk=x0starr[k]+addnm;
+            string addnmk=int_to_string(k)+addnm;
+            double xlow=parameters.xmin, xup=parameters.xmax;
+            
+            /*if(parameters.zstart<=5.0e+4)
+             {
+             double yest=4.84e-11*pow(parameters.zstart, 2);
+             double fac=2.0*sqrt(log(2.0)*yest);
+             xlow=max(parameters.xmin, x0arr[k]*exp(-10.0*fac));
+             xup=min(parameters.xmax, x0arr[k]*exp(10.0*fac));
+             }
+             */
+            Solve_Thermalization_Problem(xlow, xup,
+                                         parameters.zstart, parameters.zend,
+                                         parameters.Te_mode, parameters.f_ann,
+                                         x0arr[k],
+                                         parameters.npts, cosmos,
+                                         parameters.path, addnmk, results);
+            
+            ofile << scientific << x0arr[k] << " " << results[1] << " " << results[2]
+                                            << " " << results[3] << " " << results[4]
+                                            << " " << results[2]/results[1]
+                                            << " " << 1.401*x0arr[k]*0.3702*results[3] << endl;
+        }
+        
+        ofile.close();
+    }
+    else if(mode=="Greens_nu_z")
+    {
+        parameters.zend=200.0;
+        parameters.Te_mode=9;
+        parameters.f_ann=-1.0e-7;
+        
+        string addnm=parameters.addname;
+        vector<double> results;
+        
+        int nx0=14;
+        double zarr[14]={5.0e+3, 1.0e+4, 2.0e+4, 3.0e+4, 4.0e+4, 5.0e+4,
+                         6.0e+4, 7.0e+4, 8.0e+4, 9.0e+4, 1.0e+5, 1.5e+5,
+                         2.0e+5, 3.0e+5};
+        
+        string zstarr[14]={".zi_5.0e+3", ".zi_1.0e+4", ".zi_2.0e+4", ".zi_3.0e+4", ".zi_4.0e+4", ".zi_5.0e+4",
+                           ".zi_6.0e+4", ".zi_7.0e+4", ".zi_8.0e+4", ".zi_9.0e+4", ".zi_1.0e+5", ".zi_1.5e+5",
+                           ".zi_2.0e+5", ".zi_3.0e+5"};
+        
+        ofstream ofile((parameters.path+"Jfunc_x0"+addnm).c_str());
+        ofile.precision(16);
+        
+        for(int k=0; k<nx0; k++)
+        //for(int k=11; k<12; k++)
+        //for(int k=1; k<2; k++)
+        {
+            results.clear();
+            string addnmk=zstarr[k]+addnm;
+            double xlow=parameters.xmin, xup=parameters.xmax;
+            
+            Solve_Thermalization_Problem(xlow, xup,
+                                         zarr[k], parameters.zend,
+                                         parameters.Te_mode, parameters.f_ann,
+                                         parameters.z_h,
+                                         parameters.npts, cosmos,
+                                         parameters.path, addnmk, results);
+            
+            ofile << scientific << zarr[k] << " " << results[1] << " " << results[2]
+                                           << " " << results[3] << " " << results[4]
+                                           << " " << results[2]/results[1] << endl;
+        }
+        
+        ofile.close();
+    }
     else if(mode=="Aniso_sing")
     {
         print_message(" Starting perturbation computation");
@@ -338,12 +464,16 @@ int main(int narg, char *args[])
         
         Aniso.set_perturbation_mode(parameters.pertmode);
 
+        cout << parameters.path << endl;
+        wait_f_r();
+        
 //        Aniso.solve_anisotropy(parameters.path, parameters.zstart, parameters.zend, 0.1, 12, 25);
 //        Aniso.solve_anisotropy(parameters.path, parameters.zstart, parameters.zend, 0.1, 80, 80);
 //        Aniso.solve_anisotropy(parameters.path, parameters.zstart, parameters.zend, 2.154, 12, 25);
 //        Aniso.solve_anisotropy(parameters.path, parameters.zstart, parameters.zend, 0.05, 12, 25);
-        Aniso.solve_anisotropy(parameters.path, parameters.zstart, parameters.zend, 1.0e+5, 12, 25);
-    }    
+//        Aniso.solve_anisotropy(parameters.path, parameters.zstart, parameters.zend, 1.0e+5, 12, 25);
+        Aniso.solve_anisotropy(parameters.path, parameters.zstart, parameters.zend, 1.0e+2, 12, 25);
+    }
     else if(mode=="Aniso" || mode=="Aniso_fast")
     {
         print_message(" Starting perturbation computation");

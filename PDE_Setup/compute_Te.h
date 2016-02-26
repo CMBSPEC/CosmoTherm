@@ -14,12 +14,20 @@
 #define COMPUTE_TE_H
 
 //==================================================================================================
-void compute_Te_eq_and_Integrals(const vector<double> &xarr, 
+void compute_Te_eq_and_Integrals(const vector<double> &xarr,
                                  const vector<double> &yarr,
-                                 double Tg, double &G31, double &DG31, 
+                                 double Tg,
+                                 double &G21, double &DG21,
+                                 double &G31, double &DG31,
                                  double &I4, double &DI4, double &Teq);
 
-void compute_Te_eq_and_Integrals(const vector<double> &xarr, 
+void compute_DGi_Integrals(const vector<double> &xarr,
+                           const vector<double> &yarr,
+                           const vector<double> Int_li,
+                           double &G31, double &DG31,
+                           double &G21, double &DG21);
+
+void compute_Te_eq_and_Integrals(const vector<double> &xarr,
                                  const vector<double> &yarr,
                                  const vector<double> Int_li,
                                  const vector<double> xi_x,

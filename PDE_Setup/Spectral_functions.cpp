@@ -1,0 +1,74 @@
+//==================================================================================================
+//
+// Purpose: provide simple spectral functions like G, Y, M that appear often
+//
+//==================================================================================================
+//
+// Author: Jens Chluba
+// first implementation: June 2015
+// last modification   : June 2015
+//
+//==================================================================================================
+
+#include <iostream>
+#include <string>
+#include <fstream>
+#include <cmath>
+#include <vector>
+
+#include "physical_consts.h"
+#include "Spectral_functions.h"
+
+using namespace std;
+
+//==================================================================================================
+//
+// set initial data and functions
+//
+//==================================================================================================
+double one_minus_exp_mx(double x)
+{
+    //==============================================================================================
+    // for small x use series expansion for 1-exp(-x)
+    //==============================================================================================
+    if(x<=0.001) return x*(1.0+(-0.5+(1.0/6+(-1.0/24+(1.0/120-1.0/720*x)*x)*x)*x)*x);
+    else return 1.0-exp(-x);
+}
+
+//==================================================================================================
+double nbb_func(double x){ return exp(-x)/one_minus_exp_mx(x); }
+
+double nG_func(double x){ return x*exp(-x)/pow(one_minus_exp_mx(x), 2); }
+
+double nY_func(double x){ return nG_func(x)*(x*(1.0+exp(-x))/one_minus_exp_mx(x)-4.0); }
+
+double nM_func(double x){ return nG_func(x)*(alpha_mu-1.0/x); }
+
+//==================================================================================================
+double temperature_shift_pre(double x, double DelT) // == npl[x/(1+DelT)]-npl[(x)]
+{
+    double gh=one_minus_exp_mx(x);
+    double G=x*exp(-x)/gh/gh;
+    return G*DelT*(1.0+DelT*(0.5*x*(1.0+exp(-x))/gh-1.0));
+}
+
+double temperature_shift(double xs, double DelT) // == npl[xs*(1+DelT)]-npl[(xs)]
+{
+    double gh=one_minus_exp_mx(xs);
+    double Gs=xs*exp(-xs)/gh/gh;
+    return -Gs*DelT*(1.0-0.5*DelT*xs*(1.0+exp(-xs))/gh);
+}
+
+//==================================================================================================
+//
+// various spectral functions
+//
+//==================================================================================================
+double G_func(double x){ return pow(x, 4)*exp(-x)/pow(one_minus_exp_mx(x), 2); }
+
+double Y_func(double x){ return G_func(x)*(x*(1.0+exp(-x))/one_minus_exp_mx(x)-4.0); }
+
+double M_func(double x){ return G_func(x)*(alpha_mu-1.0/x); }
+
+//==================================================================================================
+//==================================================================================================

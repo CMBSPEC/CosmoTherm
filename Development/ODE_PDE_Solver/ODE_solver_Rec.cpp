@@ -1208,7 +1208,7 @@ namespace ODE_solver_Rec
         // even if higher order is used just go with fourth order
         // for error check (added June 15)
         //--------------------------------------------------------        
-        int loc_order=(int) min(max(order, 1), 4);
+        int loc_order=(int) min(max(order, 1), 3);
         
         //--------------------------------------------------------
         // S contains best approximation to order 'order'

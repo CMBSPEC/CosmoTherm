@@ -1,0 +1,58 @@
+2000
+1e+4
+1e+2
+
+1.0e-4
+1.0e+4
+
+0.24
+2.725	
+0.26
+0.044
+0.0
+0.0
+0.71
+3.04
+1.14
+
+10
+0.96
+0.0
+0
+
+./outputs/
+run_A.l_10
+
+//=============================================================================================
+// the above parameters are (default values are given as examples)
+//=============================================================================================
+
+2000      == number of points in log k
+1e+14     == starting redshift
+200       == ending redshift
+
+1.0e-5    == kmin in Mpc^-1
+2.0e+2    == kmax in Mpc^-1
+
+0.24      == Yp
+2.725     == T0	
+0.2678    == Omega_m
+0.0444    == Omega_b
+0.7322    == Omega_L  (if <=0 it will be computed from the other variables)
+0.0       == Omega_k
+0.71      == h100
+3.04      == N_nu
+1.14      == Recfast++ fudge factor (usually leave unchanged)
+
+10        == max number of multipoles (l_max for neutrino == l_max for photon)
+                         
+0.96      == n_S
+
+0.0       == n_run
+
+./outputs/ == path for output
+run_A.l_10 == addition to name of files at the beginning
+
+//=============================================================================================
+//=============================================================================================
+

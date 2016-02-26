@@ -21,6 +21,7 @@
 #include "Cosmos.h"
 #include "Gaunt_factors.h"
 #include "define_PDE.h"
+#include "Spectral_functions.h"
 #include "Integration_routines.h"
 #include "compute_Te.h"
 
@@ -49,6 +50,14 @@ double Dn_func_Te_Ints(double x)
 { return calc_spline_JC(x, Te_Ints_memindex); }
 
 //==================================================================================================
+double DG21_integral(double logx)
+{
+    double x=exp(logx);
+    double Dn=Dn_func_Te_Ints(x);
+    return pow(x, 3)*Dn;
+}
+
+//==================================================================================================
 double DG31_integral(double logx)
 {
     double x=exp(logx);
@@ -68,7 +77,9 @@ double DI4_integral(double logx)
 //==================================================================================================
 void compute_Te_eq_and_Integrals(const vector<double> &xarr, 
                                  const vector<double> &yarr,
-                                 double Tg, double &G31, double &DG31, 
+                                 double Tg,
+                                 double &G21, double &DG21,
+                                 double &G31, double &DG31,
                                  double &I4, double &DI4, double &Teq)
 {
     int np=xarr.size();
@@ -89,14 +100,44 @@ void compute_Te_eq_and_Integrals(const vector<double> &xarr,
     double xmin=log(max(1.0e-6, xarr[indbuf_low])), xmax=log(xarr[np-indbuf_high]);
     double epsrel=epsrel_Te_Ints, epsabs=1.0e-20;
 
-    double G31_pl=6.493939402266829;
-    double I4_pl =25.975757609067315;
+    DG21=Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, DG21_integral);
     DG31=Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, DG31_integral);
     DI4 =Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, DI4_integral);
     
-    G31=G31_pl+DG31;
-    I4=I4_pl+DI4;
+    G21=G21_Int_pl+DG21;
+    G31=G31_Int_pl+DG31;
+    I4=I4_Int_pl+DI4;
     Teq=0.25*I4/G31*Tg;
+    
+    return;
+}
+
+//==================================================================================================
+void compute_DGi_Integrals(const vector<double> &xarr,
+                           const vector<double> &yarr,
+                           const vector<double> Int_li,
+                           double &G31, double &DG31,
+                           double &G21, double &DG21)
+{
+    double D1=0.0;
+    double D2=0.0;
+    
+#ifdef OPENMP_ACTIVATED
+#pragma omp parallel for default(shared) reduction(+:D1, D2)
+#endif
+    for(int k=indbuf_low; k<(int)xarr.size()-indbuf_high; k++)
+    {
+        double x3=pow(xarr[k], 3);
+        double dum=yarr[k]*Int_li[k]*x3;
+        D1+=dum;
+        D2+=dum/xarr[k];
+    }
+    
+    DG31=D1;
+    DG21=D2;
+    
+    G21=G21_Int_pl+DG21;
+    G31=G31_Int_pl+DG31;
     
     return;
 }
@@ -129,11 +170,8 @@ void compute_Te_eq_and_Integrals(const vector<double> &xarr,
     DI4 =D2;
     DG21=D3;
     
-    double G31_pl=6.493939402266829;
-    double I4_pl =25.975757609067315;
-
-    G31=G31_pl+DG31;
-    I4=I4_pl+DI4;
+    G31=G31_Int_pl+DG31;
+    I4=I4_Int_pl+DI4;
     Teq=Tg*(1.0+DI4/I4)/(1.0+DG31/G31);
     
     return;

@@ -374,12 +374,24 @@ void Anisotropies::define_initial_conditions_isoNuv(double z, double ktau, doubl
     return;
 }
 
+void Anisotropies::define_initial_conditions_initial_velocity(double z, double ktau, double *y, int neq)
+{
+    y[4]+=1.0;
+    y[index_gamma+1]+=1.0;
+   
+    return;
+}
+
 //==================================================================================================
 void Anisotropies::define_initial_conditions(double z, double ktau, double *y, int neq)
 {
     Amplitude=1.0;
     
     for(int k=0; k<neq; k++) y[k]=0;
+    
+    // test some initial velocity perturbation
+    //define_initial_conditions_initial_velocity(z, ktau, y, neq);
+    //return;
     
     if(pert_mode==0) define_initial_conditions_adiabatic(z, ktau, y, neq);
     else if(pert_mode==1) define_initial_conditions_isobaryon(z, ktau, y, neq);
@@ -881,6 +893,9 @@ void Anisotropies::ODEdef_anisotropies(int *neq, double *z, double *y, double *f
         //==========================================================================================
         f[3]=-3.0*f[0]-kv*vt_b;
         f[4]=kv*Psi-Az.Hc*vt_b+kv*Az.sig_s2*delta_b+Az.dtau_deta/Az.R*(vt_b-3.0*Theta1);
+        
+        // add a velocity driving term and see what happens...
+        //if(Az.zv<1.0e+4) f[4]+=Az.dtau_deta/Az.R*1.0e+0*cos(Az.eta*kv);
         
         //==========================================================================================
         // Neutrino moments (massless) 

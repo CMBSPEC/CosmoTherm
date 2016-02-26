@@ -1,9 +1,31 @@
 //========================================================================================
 // Author: Jens Chluba (May 2003)
-// Last modification: Oct 2010
+// Last modification: June 2015
 // CITA, University of Toronto
 // All rights reserved.
 //========================================================================================
+
+//========================================================================================
+// 05.06.2015
+//========================================================================================
+// y-parameter of photon and electron temperature
+//========================================================================================
+
+//========================================================================================
+// 15.10.2011
+//========================================================================================
+// added simple routines that are needed to describe acoustic damping of modes
+//========================================================================================
+
+//========================================================================================
+// 28.05.2008
+//========================================================================================
+// Set the variable fac_mHemH in "physical_consts.h" to take into
+// account the fact that the helium mass is not 4*mH (Wong et al 2008)
+// However, we only changed those variables that are important for the
+// recombination computations.
+//========================================================================================
+
 #include <iostream>
 #include <iomanip>
 #include <string>
@@ -17,6 +39,12 @@
 #include "Integration_routines.h"
 
 using namespace std;
+
+//========================================================================================
+// pointer for GSL integrals (avoid type-casting)
+//========================================================================================
+Cosmos *GSL_cosmosptr=NULL;
+Cosmos *GSL_cosmosptr_search=NULL;
 
 //========================================================================================
 // level of communication
@@ -576,6 +604,27 @@ double Cosmos :: k_D(double z) // 'damping wavenumber'
     return sqrt(1.0/r);
 }
 
+//====================================================================================
+double dk_lambda_GSL(double logz, void *p)
+{
+    Cosmos *c =(Cosmos *) p;
+    double z1=exp(logz), z=z1-1.0;
+    double tau_d=c->dtau_deta(z);
+    return z1*const_cl/c->H(z)/tau_d; // == int dt / Ne sigT a^2
+}
+
+double Cosmos :: k_lambda(double z) // 'damping wavenumber' for magnetic stuff
+{
+    double epsInt=1.0e-7, epsabs=0.0;
+    double a=log(z+1.0), b=log(1.0e+16), r=0.0;
+    void *p=this;
+    
+    r=Integrate_using_Patterson_adaptive(a, b, epsInt, epsabs, dk_lambda_GSL, p);
+    
+    return sqrt(1.0/r);
+}
+
+//====================================================================================
 double Cosmos :: dkm2_D_deta(double z) // eta-derivative of 1/kD^2
 {
     double R=R_bg(z);
@@ -622,6 +671,218 @@ double Cosmos :: k_eq()
     double a0_aeq=Get_O_m()/Get_O_r()-1.0;
     
     return sqrt(2.0*Get_O_m()*a0_aeq)*Get_H0()/const_cl;
+}
+
+//========================================================================================
+// y-parameters
+//========================================================================================
+double dy_gamma_GSL(double logz, void *p)
+{
+    double z1=exp(logz), z=z1-1.0;
+    double dtau_dt=1.0/GSL_cosmosptr->t_eg(z);
+    double Thg=GSL_cosmosptr->ThetaCMB(z);
+    return -z1*Thg*dtau_dt*GSL_cosmosptr->dt_dz(z1-1.0);
+}
+
+double Cosmos :: y_gamma(double zlow, double zup)
+{
+    GSL_cosmosptr=this;
+    double epsInt=1.0e-5, epsabs=0.0;
+    double a=log(zlow+1.0), b=log(zup+1.0), r=0.0;
+    
+    r=Integrate_gk_GSL(6, a, b, epsInt, epsabs, dy_gamma_GSL);
+    
+    //GSL_cosmosptr=NULL;
+    return r;
+}
+
+double dy_elect_GSL(double logz, void *p)
+{
+    double z1=exp(logz), z=z1-1.0;
+    double dtau_dt=1.0/GSL_cosmosptr->t_eg(z);
+    double The=GSL_cosmosptr->ThetaCMB(z)*GSL_cosmosptr->Te_Tg(z);
+    return -z1*The*dtau_dt*GSL_cosmosptr->dt_dz(z1-1.0);
+}
+
+double Cosmos :: y_elect(double zlow, double zup)
+{
+    GSL_cosmosptr=this;
+    double epsInt=1.0e-5, epsabs=0.0;
+    double a=log(zlow+1.0), b=log(zup+1.0), r=0.0;
+    
+    r=Integrate_gk_GSL(6, a, b, epsInt, epsabs, dy_elect_GSL);
+    
+    GSL_cosmosptr=NULL;
+    return r;
+}
+
+//==================================================================================================
+// y-parameter has certain value
+//==================================================================================================
+double func_compute_y(double *lz, void *p)
+{
+    double *d=((double *)p);
+    double z=exp(*lz);
+    double G=GSL_cosmosptr_search->y_gamma(0.0, z)/d[0];
+
+    return G-1.0;
+}
+
+double Cosmos :: compute_z_for_given_y(double y_val)
+{
+    GSL_cosmosptr_search=this;
+    double d[]={y_val};
+    void *p=&d;
+    double lz1=log(1.0), lz2=log(1.0e+6), lzacc=1.0e-8;
+    
+    double r=exp(find_root_brent(func_compute_y, p, lz1, lz2, lzacc));
+    
+    GSL_cosmosptr_search=NULL;
+    return r;
+}
+
+//========================================================================================
+// free-free optical depth
+//========================================================================================
+double dtau_ff_GSL(double logz, void *p)
+{
+    double z1=exp(logz), z=z1-1.0;
+    double x=GSL_cosmosptr->Get_power();
+    
+    double Thg=GSL_cosmosptr->ThetaCMB(z);
+    double Np=GSL_cosmosptr->Np(z), NHeII=GSL_cosmosptr->NHeII(z), NHeIII=GSL_cosmosptr->NHeIII(z);
+    double gff=( x<0.37 ? sqrt(3.0)/PI*log(2.25/x) : 1.0);
+    double KBR=const_alpha/TWOPI*pow(const_lambdac, 3)/sqrt(3.0*TWOPI)/pow(Thg, 3.5)*gff*(Np+NHeII+4.0*NHeIII);
+    double dtau_dt=1.0/GSL_cosmosptr->t_eg(z);
+    
+    return -z1*dtau_dt*GSL_cosmosptr->dt_dz(z1-1.0)*KBR*(1.0-exp(-x))/pow(x, 3);
+}
+
+double glob_ygzs;
+double dtau_ff_GSL_e(double logz, void *p)
+{
+    double z1=exp(logz), z=z1-1.0;
+    double x=GSL_cosmosptr->Get_power();
+    
+    double Thg=GSL_cosmosptr->ThetaCMB(z);
+    double The=Thg*GSL_cosmosptr->Te_Tg(z);
+    double Np=GSL_cosmosptr->Np(z), NHeII=GSL_cosmosptr->NHeII(z), NHeIII=GSL_cosmosptr->NHeIII(z);
+    //double yg=GSL_cosmosptr->y_gamma(z, glob_ygzs);
+    //double xe=x*Thg/The*exp(yg);
+    double xe=x*Thg/The;
+    
+    //if(z<=10.0){ Np=Ne=GSL_cosmosptr->NH(z); The=GSL_cosmosptr->ThetaCMB(3600.0); }
+    
+    //double gff=( xe<0.37 ? sqrt(3.0)/PI*log( 2.25/xe ) : 1.0);                    // Hu1995
+    double gff=1.0+log(1.0+exp(sqrt(3.0)/PI*( log(2.25/xe)+0.5*log(The) )+1.425));  // Draine 2011
+    //double gff2=1.0+log(1.0+exp(sqrt(3.0)/PI*( log(1.125/xe)+0.5*log(The) )+1.425));// Draine 2011
+    //double gffN=(Np+NHeII)*gff+4.0*NHeIII*gff2;
+    
+    double KBR=const_alpha/TWOPI*pow(const_lambdac, 3)/sqrt(3.0*TWOPI)/pow(The, 3.5)*gff*(Np+NHeII+4.0*NHeIII);
+    //double KBR=const_alpha/TWOPI*pow(const_lambdac, 3)/sqrt(3.0*TWOPI)/pow(The, 3.5)*gffN;
+    double dtau_dt=1.0/GSL_cosmosptr->t_eg(z);
+    
+    //return -z1*dtau_dt*GSL_cosmosptr->dt_dz(z1-1.0)*KBR/pow(xe, 2);
+    return -z1*dtau_dt*GSL_cosmosptr->dt_dz(z1-1.0)*KBR*(1.0-exp(-xe))/pow(xe, 3);
+}
+
+double Cosmos :: tau_ff(double x, double z)
+{
+    GSL_cosmosptr=this;
+    power=x;
+    glob_ygzs=z;
+    double epsInt=1.0e-5, epsabs=0.0;
+    double a=log(1.0), b=log(z+1.0), r=0.0;
+    
+    r=Integrate_gk_GSL(6, a, b, epsInt, epsabs, dtau_ff_GSL_e);
+    
+    GSL_cosmosptr=NULL;
+    return r;
+}
+
+//==================================================================================================
+// absorption frequency
+//==================================================================================================
+double func_compute_x_abs(double *lxabs, void *p)
+{
+    double *d=((double *)p);
+    double x=exp(*lxabs);
+    double G=GSL_cosmosptr_search->tau_ff(x, d[0])+1.2e-21*pow(1.0+d[0], 3)*exp(-2.0*x)/x/x;
+    
+    //double sr2yg=sqrt(2.0*GSL_cosmosptr_search->y_gamma(0.0, d[0]));
+    //double F=Dawson_Int(sr2yg);
+    //double G=0*GSL_cosmosptr_search->tau_ff(x, d[0])+1.9e-6*(sr2yg-F)/x/x;
+    
+    return G/d[1]-1.0;
+}
+
+double Cosmos :: compute_x_abs(double z, double val)
+{
+    GSL_cosmosptr_search=this;
+    double d[]={z, val};
+    void *p=&d;
+    double lx1=log(1.0e-10), lx2=log(1.0), lxacc=1.0e-8;
+    
+    double r=exp(find_root_brent(func_compute_x_abs, p, lx1, lx2, lxacc));
+    
+    GSL_cosmosptr_search=NULL;
+    return r;
+}
+
+//==================================================================================================
+// absorption + 2y
+//==================================================================================================
+double func_compute_x_h_low(double *lxabs, void *p)
+{
+    double *d=((double *)p);
+    double x=exp(*lxabs);
+    //double G=GSL_cosmosptr_search->tau_ff(x, d[0])+1.2e-21*pow(1.0+d[0], 3)*exp(-2.0*x)/x/x;
+    double Gt=GSL_cosmosptr_search->tau_ff(x, d[0]);
+    double Gy=GSL_cosmosptr_search->y_gamma(0.0, d[0]);
+    
+    return 2.0*Gy/Gt-1.0;
+}
+
+double Cosmos :: compute_x_h_low(double z)
+{
+    GSL_cosmosptr_search=this;
+    double d[]={z};
+    void *p=&d;
+    double lx1=log(1.0e-10), lx2=log(1.0), lxacc=1.0e-8;
+    
+    double r=exp(find_root_brent(func_compute_x_h_low, p, lx1, lx2, lxacc));
+    
+    GSL_cosmosptr_search=NULL;
+    return r;
+}
+
+//==================================================================================================
+// heating at high frequencies
+//==================================================================================================
+double func_compute_x_h_high(double *lxi, void *p)
+{
+    double *d=((double *)p);
+    double x=exp(*lxi);
+    double y=GSL_cosmosptr_search->y_gamma(0.0, d[0]);
+    double alpha=(3.0-2.0/(1.0+x))/sqrt(1.0+x*y);
+    double beta=1.0/(1.0+x*x*y/(1.0+x*y));
+//    double alpha=(3.0-2.0*exp(-x))/sqrt(1.0+x*y);
+//    double beta=1.0/(1.0+x*y*( 1.0-exp(-x) ));
+    
+    return exp(y*(alpha+beta))/(1.0+x*y)-1.0;
+}
+
+double Cosmos :: compute_x_h_high(double z)
+{
+    GSL_cosmosptr_search=this;
+    double d[]={z};
+    void *p=&d;
+    double lx1=log(1.0e-10), lx2=log(100.0), lxacc=1.0e-8;
+    
+    double r=exp(find_root_brent(func_compute_x_h_high, p, lx1, lx2, lxacc));
+    
+    GSL_cosmosptr_search=NULL;
+    return r;
 }
 
 //====================================================================================

@@ -3,6 +3,9 @@
 //======================================================================
 #include <grace_np.h>
 
+//string print_sel="mu";
+string print_sel="DIx";
+
 //===================================================================
 // grace output
 //===================================================================
@@ -43,8 +46,8 @@ void prepare_Grace(bool write_to_disk)
 	//===============================================================
 	// Send some initialization commands to Grace 
 	//===============================================================
-	GracePrintf("world xmax 201.0");
-	GracePrintf("world xmin 0.000099");
+	GracePrintf("world xmax 150.0");
+	GracePrintf("world xmin 0.0001");
 	GracePrintf("world ymax  2.0e-3");
 	GracePrintf("world ymin -1.5e-3");
 	GracePrintf("view xmin 0.18");
@@ -52,10 +55,14 @@ void prepare_Grace(bool write_to_disk)
 //	GracePrintf("view ymin 0.56");
 //	GracePrintf("view ymax 0.94");
 
-    GracePrintf("world xmax 150.0");
-	GracePrintf("world xmin 0.5");
+    if(print_sel=="mu")
+    {
+        GracePrintf("world xmax 150.0");
+        GracePrintf("world xmin 0.5");
+    }
+
     GracePrintf("world ymax  4.00001e-9");
-	GracePrintf("world ymin -1.0e-8");
+    GracePrintf("world ymin -1.0e-8");
     
 	GracePrintf("XAXES SCALE LOGARITHMIC");
 	GracePrintf("YAXES SCALE NORMAL");
@@ -98,8 +105,8 @@ void prepare_Grace(bool write_to_disk)
 	//===============================================================
 	// normal setting
 	//===============================================================
-	GracePrintf("world xmax 201.0");
-	GracePrintf("world xmin 0.000099");
+	GracePrintf("world xmax 150.0");
+	GracePrintf("world xmin 0.0001");
 	GracePrintf("world ymax  2.0e-3");
 	GracePrintf("world ymin -1.5e-3");
     
@@ -189,7 +196,7 @@ void output_Grace(double zout, bool write_to_disk,
     //==============================================================================================
     // effective temperature with respect to photon number
     //==============================================================================================
-    double DelTeffN=def_PDE_thermalization_Get_DTg_eff_Num()/def_PDE_thermalization_Get_Tg();
+    double DelTeffN=def_PDE_thermalization_Get_DTg_eff_N()/def_PDE_thermalization_Get_Tg();
 
     //==============================================================================================
     // find index with x~5 and compute G(x) [used as criterion to shift temperature]
@@ -228,6 +235,8 @@ void output_Grace(double zout, bool write_to_disk,
     double Ab=1.0+0.336*pow(xc, 0.598);
     double normfacb=Ab*exp(-xc/xref)+dlogmudy_b*log(xref/xc)*exp(-xc/xref)+D_mu_func(xref, xc)*dlogmudy_b;
     
+    int mem=calc_spline_coeffies_JC((int)xarr.size(), &xarr[0], &yarr[0], "spec");
+
 	//===============================================================
 	for (int i = 0; i < (int)xarr.size(); i++) 
 	{
@@ -235,8 +244,6 @@ void output_Grace(double zout, bool write_to_disk,
 //		double exp_x=exp(-xxx), n_pl=exp_x/(1.0-exp_x);
         double DTg_Tg=compute_Tg_x(xxx, yarr[i], def_PDE_thermalization_Get_Tg_fac())-1.0;
 //        double DTg_Tg=compute_DTg_x(xxx, yarr[i], def_PDE_thermalization_Get_Tg_fac()); // JC mod Oct 14th, 2013: different though!
-//		double mu=log(1.0/(n_pl+yarr[i])+1.0)-xxx;
-//		double Dnu=yarr[i]*pow(xxx, 3);
 //        double DI_em=xxx*K[i]*( 1.0 - (n_pl+yarr[i])*(pow(exp_x, -phi)-1.0) );
         
         //===============================================================
@@ -244,42 +251,74 @@ void output_Grace(double zout, bool write_to_disk,
         //===============================================================
         //double Dnueff=temperature_shift(xxx, DelTeffN)*pow(xxx, 3); // JC mod Oct 13th, 2013
         
-        double mucorr=compute_mu(xxx,
-                                 yarr[i]+temperature_shift(xxx, DelTeffN),
-                                 def_PDE_thermalization_Get_Tg()*(1.0+DelTeffN),
-                                 def_PDE_thermalization_Get_Te());
+        if(print_sel=="mu")
+        {
+            double mucorr=compute_mu(xxx,
+                                     yarr[i]+temperature_shift(xxx, DelTeffN),
+                                     def_PDE_thermalization_Get_Tg()*(1.0+DelTeffN),
+                                     def_PDE_thermalization_Get_Te());
+            
+            double muappr0=munorm*exp(-xc/xxx)/normfac0;
+            //
+            double muappr1a=munorm*exp(-xc/xxx)/normfaca;
+            muappr1a*=Aa+dlogmudy_a*log(xxx/xc);
+            //
+            double muappr1b=munorm*exp(-xc/xxx)/normfacb;
+            muappr1b*=Ab+dlogmudy_b*log(xxx/xc);
+            muappr1b+=D_mu_func(xxx, xc)*dlogmudy_b*munorm/normfacb;
+            
+            //double mu=log(1.0/(n_pl+yarr[i])+1.0)-xxx;
+            //GracePrintf("G0.s0 point %10.40f, %10.40f", xxx, mu);
+            
+            GracePrintf("G0.s0 point %10.40f, %10.40f", xxx, mucorr);
+            GracePrintf("G0.s1 point %10.40f, %10.40f", xxx, muappr0);
+            GracePrintf("G0.s2 point %10.40f, %10.40f", xxx, muappr1a);
+            GracePrintf("G0.s3 point %10.40f, %10.40f", xxx, muappr1b);
+        }
         
-        double muappr0=munorm*exp(-xc/xxx)/normfac0;
-        //
-        double muappr1a=munorm*exp(-xc/xxx)/normfaca;
-        muappr1a*=Aa+dlogmudy_a*log(xxx/xc);
-        //
-        double muappr1b=munorm*exp(-xc/xxx)/normfacb;
-        muappr1b*=Ab+dlogmudy_b*log(xxx/xc);
-        muappr1b+=D_mu_func(xxx, xc)*dlogmudy_b*munorm/normfacb;
-        
-		GracePrintf("G1.s0 point %10.16f, %10.16f", xxx, DTg_Tg);
-		//GracePrintf("G0.s0 point %10.16f, %10.16f", xxx, mu);
+		GracePrintf("G1.s0 point %10.40f, %10.40f", xxx, DTg_Tg);
 		
-//        GracePrintf("G0.s0 point %10.16f, %10.16f", xxx, Dnu+Dnueff);
-//		  GracePrintf("G0.s1 point %10.16f, %10.16f", xxx, Dnu);
+		if(print_sel=="DIx")
+        {
+            double Dnu=yarr[i]*pow(xxx, 3);
+            if(Te_mode==90) // still does not make sense...
+            {
+                double DTref_Tgin=def_PDE_thermalization_Get_DT_Tg_shift_tot();
+                double xs=xxx, x=xs/(1.0+DTref_Tgin);
+ 
+                // interpolate spectrum Dn(x) --> Dn(x*)
+                if(x<xarr[0]) yarr[i]=yarr[0];
+                else if(x>xarr[xarr.size()-1]) Dnu=yarr[xarr.size()-1];
+                else Dnu=calc_spline_JC(x, mem);
+                Dnu*=pow(xxx, 3);
+                
+                // the solver treats the temperature part separately. Thus, shift back.
+                Dnu+=temperature_shift(xs, -DTref_Tgin/(1.0+DTref_Tgin))*pow(xxx, 3);
+            }
+            
+            //GracePrintf("G0.s0 point %10.40f, %10.40f", xxx, Dnu+Dnueff);
+            GracePrintf("G0.s1 point %10.40f, %10.40f", xxx, Dnu);
+        }
 
-        GracePrintf("G0.s0 point %10.16f, %10.16f", xxx, mucorr);
-		GracePrintf("G0.s1 point %10.16f, %10.16f", xxx, muappr0);
-		GracePrintf("G0.s2 point %10.16f, %10.16f", xxx, muappr1a);
-		GracePrintf("G0.s3 point %10.16f, %10.16f", xxx, muappr1b);
-
-//		GracePrintf("G0.s0 point %10.16f, %10.16f", xxx, K[i]);
-//		GracePrintf("G0.s0 point %10.16f, %10.16f", xxx, DI_em*1.0e+20);
+//		GracePrintf("G0.s0 point %10.40f, %10.40f", xxx, K[i]);
+//		GracePrintf("G0.s0 point %10.40f, %10.40f", xxx, DI_em*1.0e+20);
         
 //        double xe=xxx, exp_xe=exp(-xe), n_ple=exp_xe/(1.0-exp_xe);
 //        yt=pow(xe, 3)*Dye*n_ple*xe/(1.0-exp_xe)*(xe*(1.0+exp_xe)/(1.0-exp_xe)-4.0);        
 //		yt=yarr[i]/n_pl;        
-//		GracePrintf("g0.s1 point %10.16f, %10.16f", xxx, yt);
+//		GracePrintf("g0.s1 point %10.40f, %10.40f", xxx, yt);
         
 //        yt=pow(xe, 3)*superposition_of_bb(xxx, 1.0, Dye);
-//		GracePrintf("g0.s2 point %10.16f, %10.16f", xxx, yt);
+//		GracePrintf("g0.s2 point %10.40f, %10.40f", xxx, yt);
     }
+
+    free_spline_JC(mem);
+
+    //cout.precision(16);
+    //cout << def_PDE_thermalization_Get_Tgin()/2.726-1.0 << " "
+    //<< def_PDE_thermalization_Get_DT_Tg_shift() << " "
+    //<< def_PDE_thermalization_Get_Tg()/(1.0+zout)/def_PDE_thermalization_Get_Tgin()-1.0 << endl;
+    //wait_f_r();
 
     string command, dumstr;
     
@@ -353,6 +392,16 @@ void output_Grace(double zout, bool write_to_disk,
         dumstr= strTb.str();
         command+="\\1n\\0\\srun\\N = " + dumstr + " )\"";
     }        
+    else if(Te_mode==9)
+    {
+        command="TITLE \"Photon injection problem";
+        strT << def_PDE_thermalization_Get_x0();
+        strTb << def_PDE_thermalization_Get_DN_N_i();
+        dumstr= strT.str();
+        command+=" ( \\1x\\0\\s0\\0\\N = " + dumstr + " / ";
+        dumstr= strTb.str();
+        command+="\\xD\\1N\\0/\\1N\\0\\N = " + dumstr + " )\"";
+    }
 	GracePrintf(command.c_str());
     
 	std::ostringstream strs;
@@ -370,7 +419,7 @@ void output_Grace(double zout, bool write_to_disk,
 	std::ostringstream strs4;
 	strs4.flush();
     strs4.width(3);
-    strs4 << scientific << def_PDE_thermalization_Get_Tg_eff()/DEF->Tz-1.0;
+    strs4 << scientific << def_PDE_thermalization_Get_Tg_eff_rho()/DEF->Tz-1.0;
 	dumstr=strs4.str();
     command+="\\xD\\1T\\s\\0eff\\N / \\1T\\s\\1z\\N\\0 = "+dumstr+"   ||   ";
     

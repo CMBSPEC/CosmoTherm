@@ -81,7 +81,7 @@ void Solve_Thermalization_Problem_CKS(double xmin, double xmax,
     sources[2]=path_f+"/Modules/SE.dat";
     sources[3]=path_f+"/Modules/SYSZ.dat";
     sources[4]=path_f+"/Modules/Sea.dat";
-    sources[5]=path_f+"/Modules/yg1.dat";
+    sources[5]=path_f+"/Modules/out1.dat";
     load_source_functions(Axi, sources);
 */    
     //==============================================================================================
@@ -206,7 +206,8 @@ void Solve_Thermalization_Problem_CKS(double xmin, double xmax,
         double y_upper=Sz.y[Sz.y.size()-2];
         double ye=def_PDE_thermalization_Get_ye();
         double Dye=def_PDE_thermalization_Get_Dye();
-                            
+        double yg=def_PDE_thermalization_Get_yg();
+        
         //================================================================================
         if(show_messages>=3) 
             cout << " " << zs << " --> " << zout << " # " << output_count 
@@ -218,7 +219,7 @@ void Solve_Thermalization_Problem_CKS(double xmin, double xmax,
         //================================================================================
         if(output_rho)
         {
-            double Tg_eff=def_PDE_thermalization_Get_Tg_eff();
+            double Tg_eff=def_PDE_thermalization_Get_Tg_eff_rho();
             
             rho_file << zout 
                      << " " << Te 
@@ -241,7 +242,7 @@ void Solve_Thermalization_Problem_CKS(double xmin, double xmax,
         //================================================================================
         if(output_spec && !(output_count%output_step_spec))
             
-            output_solution(output_count, temp_path, exten, zout, Te, Tg, SPDE_D.xarr, Sz.y);            
+            output_solution(output_count, temp_path, exten, zout, yg, Te, Tg, SPDE_D.xarr, Sz.y);
 
         //================================================================================
         // output to grace (JPEG)
@@ -271,7 +272,7 @@ void Solve_Thermalization_Problem_CKS(double xmin, double xmax,
     Dn_file.open(fname.c_str());
     Dn_file.precision(16);
     
-    output_solution(Dn_file, zout, Te, Tg, SPDE_D.xarr, Sz.y);            
+    output_solution(Dn_file, zout, def_PDE_thermalization_Get_yg(), Te, Tg, SPDE_D.xarr, Sz.y);
 
     wait_f_r();
     

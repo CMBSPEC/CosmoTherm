@@ -34,14 +34,15 @@ struct vars_PDE_def
     double Hz, Ne, NH, NHe, t_cos;
     double Np, NHI;
     double NHeI, NHeII, NHeIII;
-    double Tz, Tg, Te, rho, phi, rho_old;
+    double Tz, Tg, Te, Tg_in, Tg_N_in, Tg_rho_in, rho, phi, rho_old;
+    double DTg_Tz_in, DTg_N_Tz_in, DTg_rho_Tz_in;
     double Drho, Dphi;
     double ye, Dye, ye_temp, Dye_temp, yg, yg_temp;
-    double G31, DG31, DG21, I4, DI4;
+    double G31, DG31, G21, DG21, I4, DI4;
     double H_DCBR, dH_DCBR_drho, rho_eq;
     double tau_C, alpha_h, kappa_g_h, dyg_dlnz;
     double Th_g, Th_e, Th_z;
-    double Tg_fac;
+    double Tg_fac, DT_Tg_shift_tot;
     double zs, ze, zdum;
     //
     vector<double> exp_mx;
@@ -61,6 +62,7 @@ struct vars_PDE_def
     double f_ann, f_delta;
     double f_X, Gamma_X;
     double z_h, nS, nrun, sig_h, t_h, dzh;
+    double xinj, DN_N_in, Drho_rho_in;
     int Te_mode;
     bool include_distortion, include_H_DCBR, include_dH_DCBR;
     bool include_Hubble;
@@ -78,10 +80,6 @@ struct vars_PDE_def
 };
 
 //==================================================================================================
-double one_minus_exp_mx(double x);
-double temperature_shift(double x, double DelT); // == npl[xs*(1+DelT)]-npl[(xs)]
-
-//==================================================================================================
 //
 // access to PDE data
 //
@@ -90,9 +88,9 @@ double def_PDE_thermalization_Get_Te();
 double def_PDE_thermalization_Get_Tz();
 double def_PDE_thermalization_Get_Tg();
 double def_PDE_thermalization_Get_Tg_fac();
-double def_PDE_thermalization_Get_Tg_eff();
-double def_PDE_thermalization_Get_Tg_eff_Num();
-double def_PDE_thermalization_Get_DTg_eff_Num(); // JC mod Oct 14th, 2013
+double def_PDE_thermalization_Get_Tg_eff_rho();
+double def_PDE_thermalization_Get_Tg_eff_N();
+double def_PDE_thermalization_Get_DTg_eff_N();   // JC mod Oct 14th, 2013
 double def_PDE_thermalization_Get_DG21_G21();    // fractional number density in current distortion
 double def_PDE_thermalization_Get_DG31_G31();    // fractional energy density in current distortion
 double def_PDE_thermalization_Get_Drho_rho_d();  // fractional energy density in current distortion ONLY
@@ -107,6 +105,17 @@ double def_PDE_thermalization_Get_Np();          // access densities
 double def_PDE_thermalization_Get_NHeII();
 double def_PDE_thermalization_Get_NHeIII();
 
+double def_PDE_thermalization_Get_DN_N_i();      // initial energy and number densities of photons
+double def_PDE_thermalization_Get_Drho_rho_i();
+double def_PDE_thermalization_Get_Tg_i();
+double def_PDE_thermalization_Get_Tg_rho_i();
+double def_PDE_thermalization_Get_Tg_N_i();
+double def_PDE_thermalization_Get_DTg_Tz_i();
+double def_PDE_thermalization_Get_DTg_rho_Tz_i();
+double def_PDE_thermalization_Get_DTg_N_Tz_i();
+double def_PDE_thermalization_Get_DT_Tg_shift_tot();
+double def_PDE_thermalization_Get_x0();
+
 vector<double> & def_PDE_thermalization_Get_Kx();
 
 const vars_PDE_def& Get_def_PDE_Data();
@@ -119,6 +128,9 @@ const vars_PDE_def& Get_def_PDE_Data();
 void update_ye(double z, double Dz);
 double compute_Drho_rho(double ze, double z);
 double compute_DHz_Hz(double ze, double z);
+void update_DGi_Integrals(const vector<double> &xarr,
+                          const vector<double> &yarr,
+                          const vector<double> Int_li);
 
 //==================================================================================================
 //
@@ -131,10 +143,10 @@ double compute_DHz_Hz(double ze, double z);
 //==================================================================================================
 void initialze_PDE_def_vars(int mode, 
                             const vector<double> &xa, 
-                            vector<double> &ya, 
+                            vector<double> &ya,
                             Cosmos &cosm, double zs, double ze, 
                             int Te_mode, double f_ann, double z_h,
-                            double Drho_rho, int mem_index, bool Sac_on,
+                            double &Drho_rho, int mem_index, bool Sac_on,
                             bool show_mess=1);
 
 void reinitialze_PDE_def_vars(const vector<double> &xa,
@@ -147,6 +159,18 @@ void PDE_CODE_def(int neq, double z,
                   double Drho,
                   PDE_Stepper_Data &PDE_D,
                   double *f, int col);
+
+//==================================================================================================
+//
+// PDE setup with Drho not coupling back on photons (useful for photon injection calculations)
+//
+//==================================================================================================
+void PDE_CODE_def_no_Drho(int neq, double z,
+                          const vector<double> &xi,
+                          vector<double> &yi,
+                          double Drho,
+                          PDE_Stepper_Data &PDE_D,
+                          double *f, int col);
 
 //==================================================================================================
 //

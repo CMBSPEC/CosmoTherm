@@ -114,6 +114,8 @@ OBJSPDE = ./PDE_Setup/Solve_PDE.o \
         ./PDE_Setup/define_PDE.o \
         ./PDE_Setup/compute_Te.o \
         ./PDE_Setup/analytic_solutions.o \
+        ./PDE_Setup/Greens_function_nu.o \
+        ./PDE_Setup/Spectral_functions.o \
         ./PDE_Setup/Gaunt_factors.o
 
 OBJS = $(OBJSRecfast++) $(OBJSDEV) $(OBJSPDE)

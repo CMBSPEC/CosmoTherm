@@ -57,6 +57,7 @@ private:
     void define_initial_conditions_isoCDM(double z, double ktau, double *y, int neq);
     void define_initial_conditions_isoNu(double z, double ktau, double *y, int neq);
     void define_initial_conditions_isoNuv(double z, double ktau, double *y, int neq);
+    void define_initial_conditions_initial_velocity(double z, double ktau, double *y, int neq);
     void define_initial_conditions(double z, double kv, double *y, int neq);
     
 public:

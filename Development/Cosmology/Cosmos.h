@@ -1,6 +1,6 @@
 //========================================================================================
 // Author: Jens Chluba (May 2003)
-// Last modification: Oct 2010
+// Last modification: June 2015
 // CITA, University of Toronto
 // All rights reserved.
 //========================================================================================
@@ -14,6 +14,12 @@
 #include "physical_consts.h"
 
 using namespace std;
+
+//========================================================================================
+// 05.06.2015
+//========================================================================================
+// y-parameter of photon and electron temperature
+//========================================================================================
 
 //========================================================================================
 // 15.10.2011
@@ -392,10 +398,22 @@ public:
     
     double dtau_deta(double z){ return const_sigT*Ne(z)/(1.0+z); }                    // 'dtau_deta'
     double k_D(double z);                                                             // 'damping wavenumber'
+    double k_lambda(double z);                                                        // 'damping wavenumber' for magnetic stuff
     double dkm2_D_deta(double z);                                                     // eta-derivative of 1/kD^2
     double dkm2_D_dz(double z);                                                       // z-derivative of 1/kD^2
     double k_mfp(double z){ return const_sigT*Ne(z)/(1.0+z); }                        // scale of comoving 'mean free path'
     double k_eq();                                                                    // k_eq=(2 Om H0^2 a0/aeq)^0.5
+
+    //====================================================================================
+    // y-parameters
+    //====================================================================================
+    double y_gamma(double zlow, double zup);
+    double y_elect(double zlow, double zup);
+    double tau_ff(double x, double z);
+    double compute_z_for_given_y(double y_val);
+    double compute_x_abs(double z, double val=1.0);
+    double compute_x_h_low(double z);
+    double compute_x_h_high(double z);
 };
 
 #endif
