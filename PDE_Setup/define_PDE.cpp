@@ -674,12 +674,15 @@ void add_emission_e_scat(double z, vars_PDE_def &V,
         Ci[k]+= D_x * xi_T * (4.0/x+V.dlnxi_dx[k]);
         Di[k]+=-D_x * V.Dphi * V.chi_x[k] * (4.0/x-V.xi_x[k]);
         
-        double xin=1.0e+4;
-        double DN_N=6.0e-5/xin/alpha_rho_pl;
-        double xh=xin/(1.0+xin*V.yg), w=xh*V.Th_g;
-        double gDC=1.0/(1.0+21.0/5.0*w+84.0/25.0*w*w-2041.0/875.0*w*w*w+9663.0/4375.0*w*w*w*w);
-        
-        Di[k]+=kappa_emission*const_kappa_dc*V.Th_g*V.Th_g*G21_Int_pl*pow(xh, 2)*gDC*DN_N/pow(x, 3);
+        //-------------------------------------------------------------
+        // some testing for DC emission from high frequency photons...
+        //-------------------------------------------------------------
+        //double xin=1.0e+4;
+        //double DN_N=6.0e-5/xin/alpha_rho_pl;
+        //double xh=xin/(1.0+xin*V.yg), w=xh*V.Th_g;
+        //double gDC=1.0/(1.0+21.0/5.0*w+84.0/25.0*w*w-2041.0/875.0*w*w*w+9663.0/4375.0*w*w*w*w);
+        //
+        //Di[k]+=kappa_emission*const_kappa_dc*V.Th_g*V.Th_g*G21_Int_pl*pow(xh, 2)*gDC*DN_N/pow(x, 3);
     }       
     
     return;
