@@ -58,6 +58,7 @@ cleanallDEV:
 	rm -f $(DEV_DIR)/Compton_Kernel/*.o $(DEV_DIR)/Compton_Kernel/*~
 	rm -f $(DEV_DIR)/Bremsstrahlung/*.o $(DEV_DIR)/Bremsstrahlung/*~
 	cd $(DEV_DIR)/Cosmology/Recfast++/; make tidy;
+	cd $(DEV_DIR)/Atomic_Source_term/; make clean;
 
 tidy:
 	make cleanallDEV

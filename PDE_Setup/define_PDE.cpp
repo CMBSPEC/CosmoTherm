@@ -14,6 +14,7 @@
 // last modification   : June  2015
 ///
 //==================================================================================================
+// 01.03.2016: adiabatic cooling term used Xe=NH/Nb instead of Ne/NH, which made a tiny difference
 // 31.05.2015: changed T_eff_Num --> T_eff_N and fixed bug with respect to this definition
 // 11.07.2011: cleaned code up and checked the whole implementation again.
 // 03.04.2012: added runmode that starts with mu=const
@@ -278,7 +279,8 @@ void initialze_PDE_def_vars(int mode,
              << " DN/N= " << DEF->DN_N_in << " Drho/rho= " << Drho_rho << endl;
     }
     
-    DEF->nS=f_ann;
+    DEF->nS  =f_ann;
+    DEF->nrun=z_h;
     
     DEF->zs=zs;
     DEF->ze=ze;    

@@ -1,9 +1,12 @@
 //==================================================================================================
-// Author Jens Chluba July 2010
 //
-// first implementation: July 2010
-// last modification: June 2011;
+// Author Jens Chluba July 2010
+// last modification:  Aug 2012
+//
 //==================================================================================================
+// 27.06.2011: added PDE setup for integro-differential equation systems
+// 24.02.2011: added PDE solver with Integral part as correction 
+// 01.02.2011: added possibility to take integral part over +/-2 off-diags into account
 
 #ifndef PDE_SOLVER_H
 #define PDE_SOLVER_H
@@ -75,6 +78,7 @@ struct PDE_Stepper_Data
     vector<double> *Gip_ptr; 
 };
 
+//==================================================================================================
 void init_PDE_Stepper_Data(PDE_Stepper_Data &PDE_D, int npts);
 void reset_PDE_solver_variables();
 
@@ -82,8 +86,8 @@ void reset_PDE_solver_variables();
 void setup_Lagrange_interpolation_coefficients_O1(PDE_Stepper_Data &PDE_D, vector<double> &xarr);
 void setup_Lagrange_interpolation_coefficients_O2(PDE_Stepper_Data &PDE_D, vector<double> &xarr);
 
-void Step_PDE_O1(double zs, double ze, const vector<double> &xi, vector<double> &yi, double yi_low, 
-                 double yi_up, PDE_Stepper_Data &PDE_D,
+void Step_PDE_O1(double zs, double ze, const vector<double> &xi, vector<double> &yi, 
+                 double yi_low, double yi_up, PDE_Stepper_Data &PDE_D,
                  void (*func)(double z, const vector<double> &xi, vector<double> &Ai, 
                               vector<double> &Bi, vector<double> &Ci, vector<double> &Di));
 
@@ -114,7 +118,7 @@ void Step_PDE_O2t_Int(double theta, int it_max, double zs, double ze,
                                         vector<double> &corr_v));
 
 //==================================================================================================
-// PDE solver with coupled ODE (at the moment only one)
+// PDE setup for coupled ODE problem (at the moment only one PDE)
 // added 27.06.2011
 //==================================================================================================
 void setup_Lagrange_interpolation_coefficients_O2_CODE(PDE_Stepper_Data &PDE_D, 

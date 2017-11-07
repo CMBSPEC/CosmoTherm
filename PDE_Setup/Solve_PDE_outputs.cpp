@@ -490,7 +490,8 @@ double ktd_func(double B0, double nB)
 
 //==================================================================================================
 //double ztd_func(double nB){ return 1068.0-1.0; }
-double ztd_func(double nB){ return 1040.0-1.0; }
+//double ztd_func(double nB){ return 1040.0-1.0; }
+double ztd_func(double nB){ return 820.0-1.0; }
 
 double dQ_turb_early(double z, double Bdiff, double nB, Cosmos &cosm)
 {
@@ -529,11 +530,11 @@ double dQ_turb(double z, double B0, double nB, Cosmos &cosm)
     
     return rg/pow(1.0+log( (1.0+ztd)/(1.0+z) )/m/tautd, m+1)/tautd; // == rho^-4 dQb/dln z
 
-    return m*rg/pow(1.0+log( (1.0+ztd)/(1.0+z) )/m/tautd, m+1)/tautd; // == rho^-4 dQb/dln z
+    //return m*rg/pow(1.0+log( (1.0+ztd)/(1.0+z) )/m/tautd, m+1)/tautd; // == rho^-4 dQb/dln z
 
-    return rg/pow(1.0+log( (1.0+ztd)/(1.0+z) )/m, m+1); // == rho^-4 dQb/dln z
+    //return rg/pow(1.0+log( (1.0+ztd)/(1.0+z) )/m, m+1); // == rho^-4 dQb/dln z
     
-    return m*rg/pow(1.0+log( (1.0+ztd)/(1.0+z) ), m+1); // == rho^-4 dQb/dln z
+    //return m*rg/pow(1.0+log( (1.0+ztd)/(1.0+z) ), m+1); // == rho^-4 dQb/dln z
 }
 
 double dQ_turb_estimate(double z, double B0, double nB, Cosmos &cosm)
@@ -557,6 +558,7 @@ double dQ_turb_estimate(double z, double B0, double nB, Cosmos &cosm)
 double dQ_dlnz_mag(double z, double B0, double nB, Cosmos &cosm)
 {
     //return dQ_turb_estimate(z, B0, nB, cosm);
+    return dQ_fs(z, B0, nB, cosm);
     
     double ztd=ztd_func(nB);
     
@@ -634,14 +636,23 @@ void output_kD_redshifts(ofstream &file, double ze, double zs, Cosmos &cosm)
 
         file << zarr[k] << " " << kD*const_Mpc << " " << klam*const_Mpc
                         << " " << const_Mpc*NesigTa/(sqrt(1.5*cosm.R_bg(zarr[k])))
-                        << " " << const_Mpc*NesigTa/(sqrt(cosm.R_bg(zarr[k])))
+                        << " " << const_Mpc*NesigTa/(sqrt(cosm.R_bg(zarr[k])))  // /sqrt(cosm.R_bg(zarr[k])/(1.0+cosm.R_bg(zarr[k])))
                         << " " << const_Mpc*NesigTa;
         
-        file << " " << dQ_dlnz_mag(zarr[k], 1.0, -2.9, cosm) << " ";
-        file << " " << dQ_dlnz_mag(zarr[k], 1.0, -2.5, cosm) << " ";
-        file << " " << dQ_dlnz_mag(zarr[k], 1.0, -2.0, cosm) << " ";
-        file << " " << dQ_dlnz_mag(zarr[k], 1.0, -1.0, cosm) << " ";
-        file << " " << dQ_dlnz_mag(zarr[k], 1.0,  0.0, cosm) << " ";
+        //file << " " << dQ_dlnz_mag(zarr[k], 1.0, -2.9, cosm) << " ";
+        //file << " " << dQ_dlnz_mag(zarr[k], 1.0, -2.5, cosm) << " ";
+        //file << " " << dQ_dlnz_mag(zarr[k], 1.0, -2.0, cosm) << " ";
+        //file << " " << dQ_dlnz_mag(zarr[k], 1.0, -1.0, cosm) << " ";
+        //file << " " << dQ_dlnz_mag(zarr[k], 1.0,  0.0, cosm) << " ";
+        //file << " " << dQ_dlnz_mag(zarr[k], 1.0,  1.0, cosm) << " ";
+        //file << " " << dQ_fs      (zarr[k], 1.0, -2.99, cosm) << " ";
+        //file << " " << dQ_dlnz_mag(zarr[k], 1.0, -2.99, cosm) << " ";
+
+        file << " " << dQ_dlnz_mag(zarr[k], 1.0, -2.9, cosm)/dQ_dlnz_mag(1.0e+3, 1.0, -2.9, cosm) << " ";
+        file << " " << dQ_dlnz_mag(zarr[k], 1.0, -2.5, cosm)/dQ_dlnz_mag(1.0e+3, 1.0, -2.5, cosm) << " ";
+        file << " " << dQ_dlnz_mag(zarr[k], 1.0, -2.0, cosm)/dQ_dlnz_mag(1.0e+3, 1.0, -2.0, cosm) << " ";
+        file << " " << dQ_dlnz_mag(zarr[k], 1.0, -1.0, cosm)/dQ_dlnz_mag(1.0e+3, 1.0, -1.0, cosm) << " ";
+        file << " " << dQ_dlnz_mag(zarr[k], 1.0,  0.0, cosm)/dQ_dlnz_mag(1.0e+3, 1.0,  0.0, cosm) << " ";
 
         file << endl;
         
@@ -732,15 +743,17 @@ void output_special_functions(Cosmos &cosm, string &path, string &addname)
     //==============================================================================================
     // output Regimes
     //==============================================================================================
-    fname=path+"tau_ff.full_scatt_II"+exten;
+    //fname=path+"tau_ff.full_scatt_II"+exten;
+    //fname=path+"dQB_dlnz_new_klam.dat"+exten;
+    fname=path+"dQB_dlnz_test_ztd.dat"+exten;
     xc_file.open(fname.c_str());
     xc_file.precision(16);
     cout << fname << endl;
     //output_Regimes(xc_file, 1e+7, 1.0, cosm);
     //output_Regimes(xc_file, 1e+7, 3.0e+5, cosm);
     //output_tau_ff_redshifts(xc_file, 10.0, 1.0e+3, cosm);
-    //output_kD_redshifts(xc_file, 400.0, 1.0e+4, cosm);
-    output_rB_redshifts(xc_file, 400.0, 5.0e+6, cosm);
+    output_kD_redshifts(xc_file, 100.0, 1.0e+4, cosm);
+    //output_rB_redshifts(xc_file, 400.0, 5.0e+6, cosm);
     xc_file.close();
     exit(0);
 

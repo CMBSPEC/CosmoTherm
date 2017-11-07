@@ -175,6 +175,7 @@ void Solve_Thermalization_Problem_CKS(double xmin, double xmax,
 	// the main run
     //==============================================================================================
     double zin=zs, zout, dz;
+    double T0=cosm.TCMB(0);
     do
     {
         //================================================================================
@@ -242,7 +243,7 @@ void Solve_Thermalization_Problem_CKS(double xmin, double xmax,
         //================================================================================
         if(output_spec && !(output_count%output_step_spec))
             
-            output_solution(output_count, temp_path, exten, zout, yg, Te, Tg, SPDE_D.xarr, Sz.y);
+            output_solution(output_count, temp_path, exten, zout, yg, T0, Te, Tg, SPDE_D.xarr, Sz.y);
 
         //================================================================================
         // output to grace (JPEG)
@@ -272,7 +273,7 @@ void Solve_Thermalization_Problem_CKS(double xmin, double xmax,
     Dn_file.open(fname.c_str());
     Dn_file.precision(16);
     
-    output_solution(Dn_file, zout, def_PDE_thermalization_Get_yg(), Te, Tg, SPDE_D.xarr, Sz.y);
+    output_solution(Dn_file, zout, def_PDE_thermalization_Get_yg(), T0, Te, Tg, SPDE_D.xarr, Sz.y);
 
     wait_f_r();
     

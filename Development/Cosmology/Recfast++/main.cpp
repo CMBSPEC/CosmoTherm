@@ -15,10 +15,17 @@
 
 #include "recombination.Recfast.h"
 #include "cosmology.Recfast.h"
+#include "constants.Recfast.h"
 
 using namespace std;
 
 bool verbose=1;
+
+//========================================================================================
+// define default HI A2s1s two-photon decay rate. Added to allow changing it globally.
+// (added 23.07.2014 JC)
+//========================================================================================
+double RECFAST_atomic_constants::RF_Lam2s1sH = 8.22458;  // Recfast++ default value
 
 //========================================================================================
 void show_cosmological_parameters(vector<double> &param)
@@ -151,7 +158,7 @@ int main(int narg, char *args[])
     //====================================================================================
     Xe_frac(&params[0], &zarr[0], &Xe_H[0], &Xe_He[0], &Xe[0], &TM[0]);
     
-    string oname="./output/Xe_Recfast";
+    string oname="./outputs/Xe_Recfast";
     if(params[12]!=0.0) oname+=".DM_annihilations";
     if(params[13]==1) oname+=".Rec_corrs_CT2010";
     oname+=".dat";

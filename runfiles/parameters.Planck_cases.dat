@@ -1,4 +1,4 @@
-5000
+8000
 2.0e+7
 2.0e+2
 
@@ -16,12 +16,12 @@
 1.14
 
 0
--1.0e-8
-1.0e-3
+0.9645
+0.0
 0
 
 ./outputs.Planck/
-.no_heating_II.dat
+.no_heating_z1000_highres.dat
 
 //=============================================================================================
 // the above parameters are (default values are given as examples)
@@ -69,7 +69,7 @@
                         Te-runmode 2: z_X which determines lifetime of particle 
                         			  by Gamma_X=1/t(z_X)
                         Te-runmode 3: heating redshift z_h
-                        Te-runmode 4: parameter is ignored
+                        Te-runmode 4: interpreted as nrun
                         Te-runmode 5: parameter is ignored
                         Te-runmode 6: parameter is ignored
                         Te-runmode 7: parameter is ignored

@@ -1,21 +1,23 @@
-//==================================================================================================
-// Author: Jens Chluba 
+//====================================================================================================================
+// Author: Jens Chluba
 //
 // first implementation: June 2005
-// last change: May 2011
-//==================================================================================================
-// May 2011: Support for electric quadrupole lines were added.
-//==================================================================================================
-
+// last change         : Aug  2014
+//====================================================================================================================
+// 04.08.2014: added recombination rate setup that avoids l-by-l setup with recursions (does not work well yet...)
+// 01.08.2014: fixed bug for transition data when quadrupole lines are activated
+// July 2014: tidied up the code; checked verbosity and recombination rates communication;
+// May  2011: Support for electric quadrupole lines were added.
+//====================================================================================================================
 
 #ifndef ATOM_H
 #define ATOM_H
 
-//--------------------------------------------------------------------------------------------------
-// Here the class Atom is defined. It consists of a collection of all the levels and their 
+//====================================================================================================================
+// Here the class Atom is defined. It consists of a collection of all the levels and their
 // transistion probabilities at a given temperature T. Photoionization cross-sections are 
 // included for hydrogenic Atoms
-//--------------------------------------------------------------------------------------------------
+//====================================================================================================================
 #include <vector>
 
 #include "Rec_Phot_BB.h"
@@ -24,7 +26,7 @@
 
 using namespace std;
 
-//==================================================================================================
+//====================================================================================================================
 struct Transition_Data_A                                     
 {
     unsigned short np, lp, jp; // transition (nn, ll) --> (np, lp)
@@ -39,48 +41,48 @@ struct Transition_Data_B
     double DJij;                   // to save spectral distortions
 };
 
-//==================================================================================================
+//====================================================================================================================
 class Electron_Level
 {
     private:
-        int nn, ll;                                                // quantum numbers (n, l)
-        double gw;                                                 // statistical weight of level (n, l)
-        int nmax;                                                  // maximal upper quantum number to calculate transitions
+        int nn, ll;                                    // quantum numbers (n, l)
+        double gw;                                     // statistical weight of level (n, l)
+        int nmax;                                      // maximal upper quantum number to calculate transitions
         
-        int Z;                                                     // charge of the hydrogenic atom
-        double Np;                                                 // effective number of protons in the nucleus (Np=M_nucleus/mp)
-        double mu_red;                                             // reduced mass in units of me
+        int Z;                                         // charge of the hydrogenic atom
+        double Np;                                     // effective number of protons in the nucleus (Np=M_nucleus/mp)
+        double mu_red;                                 // reduced mass in units of me
         
-        int mess_flag;                                             // for level of message output
-        int Recombination_flag;                                    // 0: no Recombination rates required
-                                                                   // 1: Storey & Hummer
-                                                                   // 2: Karzas & Latter 
+        int mess_flag;                                 // for level of message output
+        int Recombination_flag;                        // 0: no Recombination rates required
+                                                       // 1: Storey & Hummer
+                                                       // 2: Karzas & Latter
         
-        double Dnu;                                                // transition frequency to ground state
-        double DE;                                                 // energy difference to ground state
-        double nuion;                                              // ionisation frequency in Hz
-        double Eion;                                               // ionisation energy in eV
-        double Eion_ergs;                                          // ionisation energy in ergs
-        double A;                                                  // total Einstein A coefficient;
-        double AE2;                                                // total Einstein A coefficient for quadrupole lines;
+        double Dnu;                                    // transition frequency to ground state
+        double DE;                                     // energy difference to ground state
+        double nuion;                                  // ionisation frequency in Hz
+        double Eion;                                   // ionisation energy in eV
+        double Eion_ergs;                              // ionisation energy in ergs
+        double A;                                      // total Einstein A coefficient;
+        double AE2;                                    // total Einstein A coefficient for quadrupole lines;
         double Gamma;
         double Gamma_Q_E2;
         
-        Transition_Data_A ZERO_Data;                               // contains all the transition data up to nn-1 (i.e. downwards).
-        vector<Transition_Data_A> A_values_down_lm1;               // The data is ordered with respect to n
+        Transition_Data_A ZERO_Data;                   // contains all the transition data up to nn-1 (i.e. downwards)
+        vector<Transition_Data_A> A_values_down_lm1;   // The data is ordered with respect to n
         vector<Transition_Data_A> A_values_down_lp1; 
         
         // arrays for quadrupole lines
-        vector<Transition_Data_A> A_values_down_lm2;               // The data is ordered with respect to n
+        vector<Transition_Data_A> A_values_down_lm2;   // The data is ordered with respect to n
         vector<Transition_Data_A> A_values_down_lmp;               
         vector<Transition_Data_A> A_values_down_lp2; 
     
-        vector<Transition_Data_B>  B_values;                       // contains partial upward transition data up to level nmax.
+        vector<Transition_Data_B>  B_values;           // contains partial upward transition data up to level nmax.
 
         void display_Trans_Data(Transition_Data_A &v);
         void display_Trans_Data(Transition_Data_B &v);
         
-        void calculate_transition_Data();                          // calculates all the dipole transitions up to n=nmax
+        void calculate_transition_Data();              // calculates all the dipole transitions up to n=nmax
         void calculate_transition_to_level(int n, int l);
         void calculate_DQ_transition_to_level(int n);
         double calculate_A_tot();
@@ -97,28 +99,38 @@ class Electron_Level
         // for photoionization and recombination rate from/to the level (nn, ll)
         Rec_Phot_BB_SH Interaction_with_Photons_SH;     
         Rec_Phot_BB_SH_QSP Interaction_with_Photons_SH_QSP;     
+        Rec_Phot_BB_SH_QSP_II Interaction_with_Photons_SH_QSP_II;
 
         bool Atom_activate_Quadrupole_lines;
 
     public:
-        //==========================================================================================
+        //============================================================================================================
         // Konstructors and Destructors
-        //==========================================================================================
+        //============================================================================================================
         Electron_Level(){}
         Electron_Level(int n, int l, int nm, int Z, double Np, int Rec_flag=0, int mflag=1);   
         ~Electron_Level();
         void init(int n, int l, int nm, int Z, double Np, int Rec_flag=0, int mflag=1);        
         
-        //==========================================================================================
+        //============================================================================================================
         // Konstructor with quadrupole line support
-        //==========================================================================================
+        //============================================================================================================
         Electron_Level(int n, int l, int nm, int Z, double Np, bool Qlines_on, 
                        int Rec_flag=0, int mflag=1);   
     
         void init(int n, int l, int nm, int Z, double Np, bool Qlines_on, 
                   int Rec_flag=0, int mflag=1);        
             
-        //==========================================================================================
+        //============================================================================================================
+        // Konstructor with quadrupole line support and new recombination rate setup
+        //============================================================================================================
+        Electron_Level(int n, int l, int nm, int Z, double Np, bool Qlines_on,
+                       vector<double> &lgxi, vector<double> &lggaunt, int mflag=1);
+    
+        void init(int n, int l, int nm, int Z, double Np, bool Qlines_on,
+                  vector<double> &lgxi, vector<double> &lggaunt, int mflag=1);
+    
+        //============================================================================================================
         double DE_ul(int nu, int nl){return Z*Z*const_EH_inf*mu_red*(1.0/nl/nl-1.0/nu/nu); }           // in eV
         double nu_ul(int nu, int nl){ return Z*Z*const_EH_inf_Hz*mu_red*(1.0/nl/nl-1.0/nu/nu); }       // in Hz
         double E_ion(int n){return Z*Z*const_EH_inf*mu_red/n/n; }                                      // in eV
@@ -146,9 +158,9 @@ class Electron_Level
         
         double temp[5];                                   // to save some information
         
-        //==========================================================================================
+        //============================================================================================================
         // functions with fast access to transition data
-        //==========================================================================================
+        //============================================================================================================
         int Get_n_down_all() const { return A_values_down_lm1.size()+A_values_down_lp1.size()
                                            +A_values_down_lm2.size()+A_values_down_lmp.size()
                                            +A_values_down_lp2.size(); }
@@ -174,8 +186,10 @@ class Electron_Level
         double Get_gwp(const int &np, const int &lp) const { return 2.0*(2.0*lp+1.0); }     
         double Get_nu21(const int &np, const int &lp) const;
         double Get_lambda21(const int &np, const int &lp) const;
-        double Get_f21(const int &np, const int &lp) const { return Get_A21(np, lp)*pow(Get_lambda21(np, lp), 2)/(2.0*FOURPI*const_PIe2_mec); }
-        double Get_f12(const int &np, const int &lp) const { return Get_A21(np, lp)*pow(Get_lambda21(np, lp), 2)/(2.0*FOURPI*const_PIe2_mec)*(2.0*ll+1.0)/(2.0*lp+1.0); }
+        double Get_f21(const int &np, const int &lp) const
+        { return Get_A21(np, lp)*pow(Get_lambda21(np, lp), 2)/(2.0*FOURPI*const_PIe2_mec); }
+        double Get_f12(const int &np, const int &lp) const
+        { return Get_A21(np, lp)*pow(Get_lambda21(np, lp), 2)/(2.0*FOURPI*const_PIe2_mec)*(2.0*ll+1.0)/(2.0*lp+1.0); }
         
         int Get_n_up() const { return B_values.size(); }
         int Get_B_data_np(const unsigned int &i){ return B_values[i].np; }
@@ -185,9 +199,9 @@ class Electron_Level
         void Set_B_data_DJij(const unsigned int &i, const double &x){ B_values[i].DJij=x; return; }
         void display_all_upward_Trans_Data();
 
-        //==========================================================================================
+        //============================================================================================================
         // access to photoionization and recombination rates
-        //==========================================================================================
+        //============================================================================================================
         void clear_Interaction_w_photons();
         double Get_nu_ionization();
         
@@ -195,52 +209,54 @@ class Electron_Level
         double R_c_nl(double T_g, double rho=1.0);                          // in cm^3/sec
         double dR_c_nl_dTe(double T_g, double rho=1.0);                     // in cm^3/sec
         
-        //==========================================================================================
+        //============================================================================================================
         // Gaunt-factor and photoionisation cross section
-        //==========================================================================================
+        //============================================================================================================
         double sig_phot_ion_nuc();
         double sig_phot_ion(double nu);
         double g_phot_ion(double nu);
+        double sig_phot_ion_lim(double nu);
+        double g_phot_ion_lim(double nu);
         double phi_phot_ion(double nu);                                     // ionization profile
         double phi_phot_rec(double nu, double Tg, int ind_flg=1);           // recombination profile
 };
 
-//==================================================================================================
+//====================================================================================================================
 class Atomic_Shell
     {
     private:
-        int nn;                                                    // quantum numbers n
-        int nmax;                                                  // maximal upper quantum number to calculate transitions
-        int Z;                                                     // charge of the hydrogenic atom
-        double Np;                                                 // effective number of protons in the nucleus (Np=M_nucleus/mp)
+        int nn;                                        // quantum numbers n
+        int nmax;                                      // maximal upper quantum number to calculate transitions
+        int Z;                                         // charge of the hydrogenic atom
+        double Np;                                     // effective number of protons in the nucleus (Np=M_nucleus/mp)
         
-        int mess_flag;                                             // for level of message output
+        int mess_flag;                                 // for level of message output
         
         void create_Electron_Levels(bool Qlines_on, int Rec_flag);
         bool Atom_activate_Quadrupole_lines;
         
     public:
-        //==========================================================================================
+        //============================================================================================================
         // Konstructors and Destructors
-        //==========================================================================================
+        //============================================================================================================
         Atomic_Shell(){}
         Atomic_Shell(int n, int nm, int Z, double Np, int Rec_flag=0, int mflag=1);
         ~Atomic_Shell();
         void init(int n, int nm, int Z, double Np, int Rec_flag=0, int mflag=1);
 
-        //==========================================================================================
+        //============================================================================================================
         // Konstructor with quadrupole line support
-        //==========================================================================================
+        //============================================================================================================
         Atomic_Shell(int n, int nm, int Z, double Np, bool Qlines_on, int Rec_flag=0, int mflag=1);
         void init(int n, int nm, int Z, double Np, bool Qlines_on, int Rec_flag=0, int mflag=1);
-        
-        int Get_n(){ return nn;} 
+
+        int Get_n(){ return nn;}
         int Get_nmax(){ return nmax;}
         int Get_Z() const{ return Z; } 
         double Get_Np() const{ return Np; } 
         
-                                                                   // all the dipole transitions and their properties are stored 
-        vector<Electron_Level> Angular_Momentum_Level;             // contains electron levels in the shell nn
+                                                       // all the dipole transitions and their properties are stored
+        vector<Electron_Level> Angular_Momentum_Level; // contains electron levels in the shell nn
         
         // for access to the transition data...
         void display_all_level();
@@ -248,15 +264,15 @@ class Atomic_Shell
         void display_general_data_of_level(unsigned int i);
     };
 
-//==================================================================================================
+//====================================================================================================================
 class Atom
     {
     private:
         
-        unsigned int nShells;                                     // number of full shells. Each shell has l=0..n 
-        int Z;                                                    // charge of the hydrogenic atom
-        double Np;                                                // effective number of protons in the nucleus (Np=M_nucleus/mp)
-        int mess_flag;                                            // for level of message output
+        unsigned int nShells;                          // number of full shells. Each shell has l=0..n
+        int Z;                                         // charge of the hydrogenic atom
+        double Np;                                     // effective number of protons in the nucleus (Np=M_nucleus/mp)
+        int mess_flag;                                 // for level of message output
         
         struct Level_nl
         {
@@ -271,21 +287,21 @@ class Atom
        
     public:
         
-        //==========================================================================================
+        //============================================================================================================
         // Konstructors and Destructors
-        //==========================================================================================
+        //============================================================================================================
         Atom();
         Atom(int nS, int Z, double Np, int Rec_flag=0, int mflag=1);
         ~Atom();
         void init(int nS, int Z, double Np, int Rec_flag=0, int mflag=1);
 
-        //==========================================================================================
+        //============================================================================================================
         // Konstructor with quadrupole line support
-        //==========================================================================================
+        //============================================================================================================
         Atom(int nS, int Z, double Np, bool Qlines_on, int Rec_flag=0, int mflag=1);
         void init(int nS, int Z, double Np, bool Qlines_on, int Rec_flag=0, int mflag=1);
         
-        //==========================================================================================
+        //============================================================================================================
         vector<Atomic_Shell> Shell;                  // contains the full atomic shells up to nShell
                                                      // comment: Shell[0] is empty!!!
         
@@ -307,13 +323,13 @@ class Atom
         void display_general_data_of_Shell(unsigned int i);
     };
 
-//==================================================================================================
+//====================================================================================================================
 class Gas_of_Atoms : public Atom
     {
     private:
-        double T;                                                // temperature of the gas
-        double N;                                                // number density of nuclei of the specific atom 
-                                                                 // (includes ionized atoms...)
+        double T;                                             // temperature of the gas
+        double N;                                             // number density of nuclei of the specific atom
+                                                              // (includes ionized atoms...)
         
         // all the populations of levels X=N_nl/N; 
         // N is the total number of nuclei of the specific atom (includes ionized atoms...)
@@ -336,24 +352,27 @@ class Gas_of_Atoms : public Atom
         Voigtprofile_Dawson& HI_nD1s_profile(int n);
         const Voigtprofile_Dawson& HI_nD1s_profile(int n) const;
         
-        double compute_sigma_tot_nu_1s(double nu, double Tm);           // total cross section for photon interacting with the 1s-state (JC 01.03.2011)
-        double compute_sigma_tot_nu_shell(int n, double nu, double Tm); // total cross section for photon interacting with shell n (JC 09.03.2011)
+        // total cross section for photon interacting with the 1s-state (JC 01.03.2011)
+        double compute_sigma_tot_nu_1s(double nu, double Tm);
+        // total cross section for photon interacting with shell n (JC 09.03.2011)
+        double compute_sigma_tot_nu_shell(int n, double nu, double Tm);
 
-        //==========================================================================================
+        //============================================================================================================
         // Konstructors and Destructors
-        //------------------------------------------------------------------------------------------
+        //============================================================================================================
         // Rec_flag: 0 no recombination rates
         // Rec_flag: 1 Storey & Hummer with interpolation (very fast; avoids long recursions for high levels)
         // Rec_flag: 2 Storey & Hummer
-        //==========================================================================================
+        // Rec_flag: 3 Storey & Hummer with interpolation improved (even faster than setup==1)
+        //============================================================================================================
         Gas_of_Atoms();
         Gas_of_Atoms(int nS, int Z, double Np, int Rec_flag=0, int mflag=1);
         ~Gas_of_Atoms();
         void init(int nS, int Z, double Np, int Rec_flag=0, int mflag=1); 
         
-        //==========================================================================================
+        //============================================================================================================
         // Konstructor that adds quadrupole lines
-        //==========================================================================================
+        //============================================================================================================
         Gas_of_Atoms(int nS, int Z, double Np, bool Qlines_on, int Rec_flag=0, int mflag=1);
         void init(int nS, int Z, double Np, bool Qlines_on, int Rec_flag=0, int mflag=1); 
         
@@ -400,9 +419,9 @@ class Gas_of_Atoms : public Atom
         double R_rec_tot_BB(int nlow);            // total recombination rate from nlow upwards   (precalculated)
         double R_phot_tot_BB(int nlow);           // total photoionization rate from nlow upwards (precalculated)
         
-        //============================================================================================
+        //============================================================================================================
         // Saha-relations with continuum
-        //============================================================================================
+        //============================================================================================================
         double Ni_NeNc_LTE(unsigned int n, unsigned int l, double TM);
         double Ni_NeNc_LTE(unsigned int i, double TM);
         
@@ -414,3 +433,7 @@ class Gas_of_Atoms : public Atom
     };
 
 #endif
+
+//====================================================================================================================
+//====================================================================================================================
+

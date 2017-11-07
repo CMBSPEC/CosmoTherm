@@ -15,6 +15,7 @@
 // Author: Jens Chluba with contributions from Geoff Vasil at CITA
 // Date: 12/01/2010
 //==================================================================================================
+// 16.02.2017: added brute force solution for moderate matrix via Gaussian elimination [JC]
 
 #include <cstdlib>
 #include <cmath>
@@ -283,7 +284,7 @@ void ODE_solver_jac(int neq, int col, double z, double Dz, double *y, double *r)
     // r[i] is reset here
     // y[i] should contain the solution at z
     //===========================================================================   
-    double y0=y[col], Dyj=y[col]*1.0e-10;
+    double y0=y[col], Dyj=y[col]*1.0e-12;
     
     vector<double> fp2(neq), fp1(neq), fm1(neq), fm2(neq);
     
@@ -699,7 +700,7 @@ int ODE_Solver_estimate_error_and_next_possible_step_size(int order, const doubl
     // estimate errors
     //--------------------------------------------------------
     double power, fac=1.0e+10, dum;
-    int mflag=0, max_err_time=-1;
+    int mflag=0;
     //--------------------------------------------------------
     if(order<=1) power=1.0;
     else power=1.0/order;
@@ -707,15 +708,15 @@ int ODE_Solver_estimate_error_and_next_possible_step_size(int order, const doubl
     //--------------------------------------------------------
     dum=ODE_Solver_error_check(z, tol, ODE_Solver_info.abs_vector[0], S.y[0], 
                                ODE_Solver_info.Stemp.y[0], mflag, "1");
-    if(fac>dum){ fac=dum; max_err_time=0; }
+    if(fac>dum){ fac=dum; }
     //
     dum=ODE_Solver_error_check(z, tol, ODE_Solver_info.abs_vector[1], S.y[1], 
                                ODE_Solver_info.Stemp.y[1], mflag, "2");
-    if(fac>dum){ fac=dum; max_err_time=1; }
+    if(fac>dum){ fac=dum; }
     //
     dum=ODE_Solver_error_check(z, tol, ODE_Solver_info.abs_vector[2], S.y[2], 
                                ODE_Solver_info.Stemp.y[2], mflag, "3");
-    if(fac>dum){ fac=dum; max_err_time=2; }
+    if(fac>dum){ fac=dum; }
 
     //--------------------------------------------------------
     // change step-size; 
@@ -784,16 +785,52 @@ int ODE_Solver_estimate_error_and_next_possible_step_size(int order, const doubl
 }
 
 //==================================================================================================
+// brute force solution of A*x == b for moderate matrix (e.g., 3x3 matrix) via Gaussian elimination
+// (added 16.02.2017 JC)
+//==================================================================================================
+void ODE_Solver_Solve_LA_system_Gaussian(vector<double > &A, vector<double > &b, vector<double > &x,
+                                         int verbose=0)
+{
+    int neq=b.size();
+    // elimiated elements below diagonal
+    for(int cdel=0; cdel<neq; cdel++)
+    {
+        double p=A[cdel+neq*cdel];
+        for(int c=cdel; c<neq; c++) A[c+neq*cdel]/=p;
+        b[cdel]/=p;
+        
+        for(int r=1+cdel; r<neq; r++)
+        {
+            p=A[cdel+neq*r];
+            for(int c=cdel; c<neq; c++) A[c+neq*r]-=p*A[c+neq*cdel];
+            b[r]-=p*b[cdel];
+        }
+    }
+
+    // solve by backward substitution
+    for(int r=neq-1; r>=0; r--)
+    {
+        x[r]=b[r];
+        for(int c=r+1; c<neq; c++) x[r]-=x[c]*A[c+r*neq];
+    }
+    
+    return;
+}
+
+//==================================================================================================
 // Solving the Matrix Equation
 //==================================================================================================
 void ODE_Solver_Solve_LA_system(vector<double > &A, vector<double > &b, vector<double > &x, 
                                 double tol, int verbose=0)
 {
+    // 16.02.2017 JC
+    if(b.size()<=10){ ODE_Solver_Solve_LA_system_Gaussian(A, b, x, verbose); return; }
+    
     // solve linear equation A*x=b
-    int ifail=0, maxit = 500;                   // Maximum iterations
+    int ifail=0, maxit = 5000;                  // Maximum iterations
     
     for(unsigned int i=0; i<x.size(); i++) x[i]=0.0; // reset x-vector
-            
+    
     ifail = BiCGSTAB_JC(A, x, b, maxit, tol);   // Solve linear system
     
     if(verbose>0 && ifail!=0)
@@ -883,7 +920,7 @@ int ODE_Solver_compute_new_Solution(int order, const double zout, const double r
             if(!(Jac_loops%5))
             { 
                 tolJac/=2.0; 
-                cout << " RECFAST++: Tightening Jac error setting at it-# " << Jac_loops << endl; 
+                cout << " RECFAST++: Tightening Jac error setting at it-# " << Jac_loops << " t= " << zin << endl;
             }
             
             if(Jac_loops>25) 
@@ -911,7 +948,7 @@ int ODE_Solver_compute_new_Solution(int order, const double zout, const double r
 
 int ODE_Solver_Solve_history(double zs, double zend, ODE_solver_Solution &Sz)
 {   
-    double zout=zs, zin=zs, Dz_z_old;
+    double zout=zs, zin=zs;
     double tolSol=1.0e-8;
     double Dz_z=max(1.0e-8, ODE_Solver_info.Dz_z_last), Dz_z_max=10.0/zs;
     int redo_run=0, LAerror=0;
@@ -942,8 +979,7 @@ int ODE_Solver_Solve_history(double zs, double zend, ODE_solver_Solution &Sz)
             // estimate error and next possible stepsize
             //--------------------------------------------------------
             redo_run=0;
-            Dz_z_old=Dz_z;
-            redo_run=ODE_Solver_estimate_error_and_next_possible_step_size(ODE_Solver_info.order, 
+            redo_run=ODE_Solver_estimate_error_and_next_possible_step_size(ODE_Solver_info.order,
                                                                            zin, zout, zend, Dz_z, 
                                                                            Dz_z_max, tolSol, 
                                                                            *ODE_Solver_info.Snewptr, 

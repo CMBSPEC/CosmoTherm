@@ -11,7 +11,8 @@ string print_sel="DIx";
 //===================================================================
 void prepare_Grace(bool write_to_disk)
 {
-	if (GraceOpen(2048) == -1) 
+	//if (GraceOpen(2048) == -1)
+    if (GraceOpenVA("xmgrace", 2048, "-geometry", "2880x15000", "-nosafe", "-noask", NULL) == -1)
 	{
 		cerr << " can't run grace " << endl; 
 		exit(-1);

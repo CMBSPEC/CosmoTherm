@@ -1,7 +1,8 @@
 #===============================================================================
 # choose c++ compiler
 #===============================================================================
-CC= g++
+#CC= g++
+CC= g++-mp-6
 
 #===============================================================================
 # compiler flags
@@ -31,8 +32,8 @@ LIBSGSL = -L$(GSL_LIB_PATH) -l$(GSL) -lgslcblas
 # and set them accordingly.
 #===============================================================================
 #USE_OPENMP   = -D OPENMP_ACTIVATED
-#LIBOPENMI    = -lgomp
 #CXXFLAGS    += -fopenmp
+LIBOPENMI    = -lgomp
 
 #===============================================================================
 # grace lib (for outputs with xmgrace from the diffusion modules)
@@ -118,17 +119,23 @@ OBJSPDE = ./PDE_Setup/Solve_PDE.o \
         ./PDE_Setup/Spectral_functions.o \
         ./PDE_Setup/Gaunt_factors.o
 
-OBJS = $(OBJSRecfast++) $(OBJSDEV) $(OBJSPDE)
+OBJSSOURCE = $(DEV_DIR)/Atomic_Source_term/Collisional_cross_sections.o \
+			 $(DEV_DIR)/Atomic_Source_term/LA_solver.o \
+             $(DEV_DIR)/Atomic_Source_term/Atomic_Source_term.o \
+             $(DEV_DIR)/Atomic_Source_term/Transition_matrix_setup_Thermalization.o \
+             ./PDE_Setup/define_PDE_Atomic_Source_term.o
+
+OBJS = $(OBJSRecfast++) $(OBJSSOURCE) $(OBJSDEV) $(OBJSPDE)
 
 #===============================================================================
 # program 
 #===============================================================================
 
-all: Recfast++ CosmoTherm CosmoThermlib
+all: Recfast++ Sourcetermlib CosmoThermlib CosmoTherm 
 
 lib: CosmoThermlib
 
-bin: Recfast++ CosmoTherm
+bin: Recfast++ Sourcetermlib CosmoTherm
 
 CosmoTherm:  $(OBJS) CosmoTherm.o
 	   @echo "\n Linking CosmoTherm binary\n"
@@ -139,7 +146,7 @@ CosmoThermlib: $(OBJS) CosmoTherm.o
 	     ar rvs ./libCosmoTherm.a $?
 
 Recfast++: 
-	cd $(DEV_DIR)/Cosmology/Recfast++; make;
+	cd $(DEV_DIR)/Cosmology/Recfast++; make CC=$(CC);
 
 convertAniso: Recfast++ $(OBJS) convert_Anisotropy_output.o
 	   @echo "\n Linking convert_Anisotropy_output binary\n"
@@ -149,6 +156,11 @@ Analyticmu: Recfast++ $(OBJS) Analytic_approx_mu.o
 	   @echo "\n Linking Analytic_approx_mu binary\n"
 	   $(CC) $(LXXFLAGS) $(OBJS) Analytic_approx_mu.o $(LIBS) -o Analytic_approx_mu
 
+Sourcetermlib:
+		@echo "\ncreating source_term object files..."
+		cd $(DEV_DIR)/Atomic_Source_term/; make lib CCC=$(CC) CC=$(CC) CXXFLAGS='-Wall -pedantic -O3 -fopenmp';
+		@echo "done...";
+		
 #===============================================================================
 # rules
 #===============================================================================
@@ -164,6 +176,7 @@ INC_PATH = -I$(DEV_DIR)/Definitions \
        -I$(DEV_DIR)/ODE_PDE_Solver \
        -I$(DEV_DIR)/Compton_Kernel \
        -I$(DEV_DIR)/Bremsstrahlung \
+       -I$(DEV_DIR)/Atomic_Source_term \
        -I./PDE_Setup \
 	   -I$(GSL_INC_PATH) -I$(GR_INC_PATH) -I.
 

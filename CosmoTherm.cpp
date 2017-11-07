@@ -32,6 +32,8 @@
 #include "routines.h"
 #include "Cosmos.h"
 #include "Anisotropies.h"
+#include "constants.Recfast.h"
+double RECFAST_atomic_constants::RF_Lam2s1sH = 8.22458; // Recfast++ default value (old value)
 
 //==================================================================================================
 // Thermalization problem setup
@@ -727,10 +729,13 @@ int main(int narg, char *args[])
     else if(mode=="Approx")
     {
         print_message(" Starting computation for heating approximations");
-        parameters.path+=parameters.addname;
+        parameters.path+="dQdz"+parameters.addname;
         double nS=parameters.f_ann;
         double n_run=parameters.z_h;
 
+        cout << parameters.path << endl;
+        wait_f_r();
+        
         Anisotropies Aniso(nS, n_run, cosmos);
         Aniso.compute_approximations(parameters.path, parameters.zstart, parameters.zend);
     }    

@@ -63,6 +63,43 @@ double q_dot_acoustic(double z, double Xp, double ZHe, double Tg, double Hz, dou
 }
 
 //==================================================================================================
+//
+// CKS 2012 approximations for the heating rate for Planck 2015 amplitude
+//
+//==================================================================================================
+double P_zeta(double k, double k0, double nS, double nrun)
+{ return 2.207e-9*pow(k/k0, nS-1.0+0.5*nrun*log(k/k0)); }
+
+double dQdz_dlnk_func_int(double logk, void *p)
+{
+    double *d=(double *)p;
+    double kD=d[0], k=exp(logk);
+    double dkDm2_dz=d[1];
+    double D2=d[2];
+    
+    double P_back=P_zeta(k, d[3], d[4], d[5]);
+    return 2.0*D2*P_back*2.0*k*k*dkDm2_dz*exp(-2.0*pow(k/kD, 2));
+}
+
+double q_dot_acoustic_CKS(double zh, double k0, double nS, double nrun, double Hz, double Tg)
+{
+    const vars_PDE_def *DEF=&def_PDE_thermalization_Vars;
+
+    double kD=DEF->C->k_D(zh);
+    double epsrel=1.0e-4, epsabs=1.0e-20;
+    double R_Nu=DEF->C->R_Nu(1.0e+16);
+    
+    double data[6]={kD*const_Mpc, DEF->C->dkm2_D_dz(zh)/const_Mpc/const_Mpc,
+                    pow(1.0+4.0/15.0*R_Nu, -2), k0, nS, nrun};
+    void *p=(void *)data;
+    
+    double xmin=log(0.12), xmax=log(4.0*kD*const_Mpc);
+    double r=Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, dQdz_dlnk_func_int, p);
+    
+    return Hz*(1.0+zh)*compute_rho_g(Tg)*r;  // == dE/dt
+}
+
+//==================================================================================================
 double q_dot_loaded(double z, double Xp, double ZHe, double Tg, double Hz, int mem_i)
 { 
     double rho_g_t=compute_rho_g(Tg);
@@ -89,25 +126,32 @@ double dDrho_rho_dz_int(double logzp1)
     double NH=DEF->C->NH(z);
     double Xp=DEF->C->Xp(z);
     double ZHe=1.0-DEF->C->NHeI(z)/DEF->C->NHe(z);
-    double Qdot=0.0;
+    double Qdot=0.0, rg=compute_rho_g(Tz);
         
-    if(DEF->include_Hubble) Qdot+=-1.5*const_kb_mec2*Tz*NH*(1.0+DEF->C->fHe()+DEF->C->Xe(z))*Hz;
+    //if(z<=1.0e+3) return 0;
     
+    //############################################################################################
+    // BUG fixed 01.03.2016: the convention in cosmology object is Xe(z)=Ne/Nb for some reason...
+    //if(DEF->include_Hubble) Qdot+=-1.5*const_kb_mec2*Tz*NH*(1.0+DEF->C->fHe()+DEF->C->Xe(z))*Hz;
+    //############################################################################################
+    if(DEF->include_Hubble) Qdot+=-1.5*const_kb_mec2*Tz*NH*(1.0+DEF->C->fHe()+DEF->C->Ne(z)/NH)*Hz;
+
     if(DEF->Te_mode==1) Qdot+=q_dot_annihilation(z, NH, Xp, ZHe, DEF->f_ann);
     
     else if(DEF->Te_mode==2) Qdot+=q_dot_decay(DEF->C->t(z), NH, Xp, ZHe, DEF->f_X, DEF->Gamma_X);
     
     else if(DEF->Te_mode==3) Qdot+=q_dot_delta(DEF->C->t(z),Xp,ZHe,DEF->f_delta,DEF->t_h,DEF->sig_h);
 
-    else if(DEF->Te_mode==4) Qdot+=q_dot_acoustic(z, Xp, ZHe, Tz, Hz, DEF->nS);
+    //else if(DEF->Te_mode==4) Qdot+=q_dot_acoustic(z, Xp, ZHe, Tz, Hz, DEF->nS);
+    else if(DEF->Te_mode==4) Qdot+=q_dot_acoustic_CKS(z, 0.05, DEF->nS, DEF->nrun, Hz, Tz);
     
     else if(DEF->Te_mode==5) Qdot+=q_dot_loaded(z, Xp, ZHe, Tz, Hz, DEF->mem_index);
 
     else if(DEF->Te_mode==6) Qdot=0.0;
 
-    else if(DEF->Te_mode==7) Qdot=q_dot_delta_full_z(z, DEF->f_delta, DEF->z_h, DEF->sig_h, Hz, compute_rho_g(Tz));
+    else if(DEF->Te_mode==7) Qdot=q_dot_delta_full_z(z, DEF->f_delta, DEF->z_h, DEF->sig_h, Hz, rg);
     
-    return Qdot/Hz/compute_rho_g(Tz);
+    return Qdot/Hz/rg;
 }
 
 //==================================================================================================
@@ -188,6 +232,8 @@ double compute_heating_term(double z, vars_PDE_def &DEF, double alpha_h_star, do
     
     double Q_dot=0.0;
     
+    //if(z<=1.0e+3){ DEF.include_Hubble=0; return 0; }
+    
     //==========================================================================================
     if(DEF.Te_mode==1) 
         Q_dot=q_dot_annihilation(z, DEF.NH, DEF.Np/DEF.NH, 1.0-DEF.NHeI/DEF.NHe, DEF.f_ann);
@@ -204,7 +250,8 @@ double compute_heating_term(double z, vars_PDE_def &DEF, double alpha_h_star, do
 
     //==========================================================================================
     else if(DEF.Te_mode==4) 
-        Q_dot=q_dot_acoustic(z, DEF.Np/DEF.NH, 1.0-DEF.NHeI/DEF.NHe, DEF.Tg, DEF.Hz, DEF.nS);
+        //Q_dot=q_dot_acoustic(z, DEF.Np/DEF.NH, 1.0-DEF.NHeI/DEF.NHe, DEF.Tg, DEF.Hz, DEF.nS);
+        Q_dot=q_dot_acoustic_CKS(z, 0.05, DEF.nS, DEF.nrun, DEF.Hz, DEF.Tg);
     
     //==========================================================================================
     else if(DEF.Te_mode==5) 

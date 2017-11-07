@@ -1,8 +1,14 @@
 //========================================================================================
 // Author: Jens Chluba (May 2003)
-// Last modification: June 2015
+// Last modification: July 2015
 // CITA, University of Toronto
 // All rights reserved.
+//========================================================================================
+
+//========================================================================================
+// 22.07.2015
+//========================================================================================
+// fixed Saha populations for helium (not used before...)
 //========================================================================================
 
 //========================================================================================
@@ -31,6 +37,7 @@
 #include <string>
 #include <fstream>
 #include <cmath>
+#include <stdlib.h>
 
 #include "Cosmos.h"
 #include "recombination.Recfast.h"
@@ -108,7 +115,7 @@ Cosmos :: Cosmos(const double h, const double T0, const double Yp,
                  const double zstart, const double zend, 
                  const int n_Xe_pts, const double Nnu)
 { 
-    spline_memory_allocated=0;
+    spline_memory_allocated=0; 
     init(h, T0, Yp, densities, zstart, zend, n_Xe_pts, Nnu); 
 }
 
@@ -610,7 +617,9 @@ double dk_lambda_GSL(double logz, void *p)
     Cosmos *c =(Cosmos *) p;
     double z1=exp(logz), z=z1-1.0;
     double tau_d=c->dtau_deta(z);
-    return z1*const_cl/c->H(z)/tau_d; // == int dt / Ne sigT a^2
+    //double R=c->R_bg(z);
+    //if(z>3000) return z1*const_cl/c->H(z)/tau_d*R/(1.0+R); // == int dt / Ne sigT a^2 x R/(1+R)
+    return z1*const_cl/c->H(z)/tau_d;           // == int dt / Ne sigT a^2
 }
 
 double Cosmos :: k_lambda(double z) // 'damping wavenumber' for magnetic stuff
@@ -716,15 +725,15 @@ double Cosmos :: y_elect(double zlow, double zup)
     return r;
 }
 
-//==================================================================================================
+//========================================================================================
 // y-parameter has certain value
-//==================================================================================================
+//========================================================================================
 double func_compute_y(double *lz, void *p)
 {
     double *d=((double *)p);
     double z=exp(*lz);
     double G=GSL_cosmosptr_search->y_gamma(0.0, z)/d[0];
-
+    
     return G-1.0;
 }
 
@@ -800,9 +809,9 @@ double Cosmos :: tau_ff(double x, double z)
     return r;
 }
 
-//==================================================================================================
+//========================================================================================
 // absorption frequency
-//==================================================================================================
+//========================================================================================
 double func_compute_x_abs(double *lxabs, void *p)
 {
     double *d=((double *)p);
@@ -829,9 +838,9 @@ double Cosmos :: compute_x_abs(double z, double val)
     return r;
 }
 
-//==================================================================================================
+//========================================================================================
 // absorption + 2y
-//==================================================================================================
+//========================================================================================
 double func_compute_x_h_low(double *lxabs, void *p)
 {
     double *d=((double *)p);
@@ -856,9 +865,9 @@ double Cosmos :: compute_x_h_low(double z)
     return r;
 }
 
-//==================================================================================================
+//========================================================================================
 // heating at high frequencies
-//==================================================================================================
+//========================================================================================
 double func_compute_x_h_high(double *lxi, void *p)
 {
     double *d=((double *)p);
@@ -866,8 +875,8 @@ double func_compute_x_h_high(double *lxi, void *p)
     double y=GSL_cosmosptr_search->y_gamma(0.0, d[0]);
     double alpha=(3.0-2.0/(1.0+x))/sqrt(1.0+x*y);
     double beta=1.0/(1.0+x*x*y/(1.0+x*y));
-//    double alpha=(3.0-2.0*exp(-x))/sqrt(1.0+x*y);
-//    double beta=1.0/(1.0+x*y*( 1.0-exp(-x) ));
+    //    double alpha=(3.0-2.0*exp(-x))/sqrt(1.0+x*y);
+    //    double beta=1.0/(1.0+x*y*( 1.0-exp(-x) ));
     
     return exp(y*(alpha+beta))/(1.0+x*y)-1.0;
 }
@@ -885,5 +894,5 @@ double Cosmos :: compute_x_h_high(double z)
     return r;
 }
 
-//====================================================================================
-//====================================================================================
+//========================================================================================
+//========================================================================================

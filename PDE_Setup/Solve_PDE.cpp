@@ -68,6 +68,14 @@ int show_messages=0;
 #endif
 
 //==================================================================================================
+// for atomic source term
+//==================================================================================================
+#include "define_PDE_Atomic_Source_term.h"
+bool include_Atomic_Source_term=0;
+int nShells=10;
+bool do_bb=1, do_fb=0;
+
+//==================================================================================================
 //
 // structure to communicate solution
 //
@@ -308,7 +316,8 @@ double Solve_global_energetics(double zs, double ze, Cosmos &cosm, string path, 
 // to output solution for spectrum
 //
 //==================================================================================================
-void output_solution(ofstream &ofile, double zout, double yg, double Tg, double Te,
+void output_solution(ofstream &ofile, double zout, double yg,
+                     double T0, double Tg, double Te,
                      vector<double> &xarr, vector<double> &yarr)
 {
     vector<double> K=def_PDE_thermalization_Get_Kx();
@@ -319,6 +328,8 @@ void output_solution(ofstream &ofile, double zout, double yg, double Tg, double 
     ofile << " DI [1e-26 W m^-2 s^-1 Hz^-1 sr^-1], DI_CMB [1e-26 W m^-2 s^-1 Hz^-1 sr^-1],";
     ofile << " mug, mue, K_x\n#" << endl;
     
+    double fac=2.0*const_h/const_cl/const_cl/pow(const_h_kb/T0, 3)*1.0e+26/1.0e+3; // ~ 2.701e+8
+
     for(int i=0; i<(int)xarr.size(); i++)
     {
         double x=xarr[i], exp_x=exp(-x);
@@ -330,8 +341,8 @@ void output_solution(ofstream &ofile, double zout, double yg, double Tg, double 
               << " " << yarr[i]*pow(x, 3) << " " << (yarr[i]+npl_x)*pow(x, 3)
               << " " << yarr[i]/npl_x     
               << " " << compute_Tg_x(x, yarr[i], def_PDE_thermalization_Get_Tg_fac())-1.0 
-              << " " << 2.699e+8*yarr[i]*pow(x, 3)  
-              << " " << 2.699e+8*(yarr[i]+G_x*DT_T)*pow(x, 3)  
+              << " " << fac*yarr[i]*pow(x, 3)
+              << " " << fac*(yarr[i]+G_x*DT_T)*pow(x, 3)
               << " " << compute_mu(x, yarr[i], Tg, Tg)
               << " " << compute_mu(x, yarr[i], Tg, Te)
               << " " << K[i] << endl;
@@ -344,14 +355,15 @@ void output_solution(ofstream &ofile, double zout, double yg, double Tg, double 
 
 //==================================================================================================
 void output_solution(int output_count, string path, string endname, 
-                     double zout, double yg, double Tg, double Te,
+                     double zout, double yg,
+                     double T0, double Tg, double Te,
                      vector<double> &xarr, vector<double> &yarr)
 {
     string fname=path+"./temp/Sol/sol."+int_to_string(output_count, 6)+endname;
     ofstream ofile(fname.c_str());
     ofile.precision(16);
     
-    output_solution(ofile, zout, yg, Tg, Te, xarr, yarr);
+    output_solution(ofile, zout, yg, T0, Tg, Te, xarr, yarr);
     
     //wait_f_r();
     
@@ -361,7 +373,7 @@ void output_solution(int output_count, string path, string endname,
 //==================================================================================================
 void output_Greens(string path, string endname,
                    double zs, double zh, double ze,
-                   double Tg, double Te, double Tz,
+                   double T0, double Tg, double Te, double Tz,
                    double Teff, double TeffN,
                    double J_bb,
                    vector<double> &xarr, vector<double> &yarr)
@@ -373,8 +385,6 @@ void output_Greens(string path, string endname,
     ofile << "# spectral distortion at z= " << scientific << ze << endl;
     ofile << "# columns are: x, nu [GHz], x^3*Dn_x, (T-TCMB)/TCMB, ";
     ofile << " DI [1e-26 W m^-2 s^-1 Hz^-1 sr^-1], mug\n#" << endl;
-    
-    double T0=Tz/(1.0+ze);
 
     ofile << "# below zh || ze || Drho/rho || Te || Tg || Tz || Teff || TeffN || T0 || J_bb" << endl;
     ofile << "# " << zh << " " << ze << " " << compute_Drho_rho(ze, zs)
@@ -404,7 +414,7 @@ void output_Greens(string path, string endname,
 //==================================================================================================
 void output_Greens_nu(string path, string endname,
                       double zs, double x0, double ze,
-                      double Tg, double Te, double Tz,
+                      double T0, double Tg, double Te, double Tz,
                       double Teff, double TeffN,
                       double J_bb, double Drho_rho_in,
                       vector<double> &xarr, vector<double> &yarr)
@@ -417,7 +427,6 @@ void output_Greens_nu(string path, string endname,
     ofile << "# columns are: x, nu [GHz], x^3*Dn_x, (T-TCMB)/TCMB, ";
     ofile << " DI [1e-26 W m^-2 s^-1 Hz^-1 sr^-1], mug\n#" << endl;
     
-    double T0=Tz/(1.0+ze);
     double DN_N_in=def_PDE_thermalization_Get_DN_N_i();
     
     ofile << "# below x0 || ze || Drho/rho || Te || Tg || Tz || Teff || TeffN || T0 || J_bb "
@@ -656,6 +665,7 @@ void Solve_Thermalization_Problem(double xmin, double xmax,
     //==============================================================================================
     // find index with x~10 and compute mu at x~10
     //==============================================================================================
+    double T0=cosm.TCMB(0);
     double Tz0=cosm.TCMB(zs);
     double Tg0=Tz0*def_PDE_thermalization_Get_Tg_fac(), Te0=(1.0+Sz.y.back())*Tg0;
     //
@@ -678,7 +688,7 @@ void Solve_Thermalization_Problem(double xmin, double xmax,
     //==============================================================================================
     // output initial condition
     //==============================================================================================
-    if(output_spec) output_solution(output_count++, temp_path, exten, zs, 0, Tg0, Te0, SPDE_D.xarr, Sz.y);
+    if(output_spec) output_solution(output_count++, temp_path, exten, zs, 0, T0, Tg0, Te0, SPDE_D.xarr, Sz.y);
 
     //================================================================================
     // output to grace (JPEG)
@@ -829,6 +839,16 @@ void Solve_Thermalization_Problem(double xmin, double xmax,
         double yg=def_PDE_thermalization_Get_yg();
         
         //================================================================================
+        // compute atomic source term
+        //================================================================================
+        if(include_Atomic_Source_term)
+        {
+            vector<double> dnx_dt;
+            compute_source_terms_atomic(cosm, nShells, SPDE_D.xarr, SPDE_D.yarr,
+                                        Tg, Te, do_bb, do_fb, dnx_dt);
+        }
+        
+        //================================================================================
         if(show_messages>=3) 
             cout << " " << zs << " --> " << zout << " # " << output_count 
                  << " " << y_lower << " " << y_upper 
@@ -887,7 +907,7 @@ void Solve_Thermalization_Problem(double xmin, double xmax,
         //================================================================================
         if(output_spec && !(output_count%output_step_spec))
         {
-            output_solution(output_count, temp_path, exten, zout, yg, Tg, Te, SPDE_D.xarr, Sz.y);
+            output_solution(output_count, temp_path, exten, zout, yg, T0, Tg, Te, SPDE_D.xarr, Sz.y);
             output_solution_with_analytics(output_count, temp_path, exten, zout, Tg, Te, SPDE_D.xarr, Sz.y, cosm);
         }
 
@@ -919,7 +939,7 @@ void Solve_Thermalization_Problem(double xmin, double xmax,
     Dn_file.open(fname.c_str());
     Dn_file.precision(16);
     
-    output_solution(Dn_file, zout, def_PDE_thermalization_Get_yg(), Tg, Te, SPDE_D.xarr, Sz.y);
+    output_solution(Dn_file, zout, def_PDE_thermalization_Get_yg(), T0, Tg, Te, SPDE_D.xarr, Sz.y);
 
     //==============================================================================================
     // pass back some info
@@ -929,7 +949,7 @@ void Solve_Thermalization_Problem(double xmin, double xmax,
 
     //==============================================================================================
     if(Te_mode==7) output_Greens(path, exten, zs, z_h, zout,
-                                 Tg, Te, cosm.TCMB(zout),
+                                 T0, Tg, Te, cosm.TCMB(zout),
                                  def_PDE_thermalization_Get_Tg_eff_rho(),
                                  def_PDE_thermalization_Get_Tg_eff_N(),
                                  // distortion visibility function
@@ -942,7 +962,7 @@ void Solve_Thermalization_Problem(double xmin, double xmax,
     {
         double x0=z_h;
         output_Greens_nu(path, exten, zs, x0, zout,
-                         Tg, Te, cosm.TCMB(zout),
+                         T0, Tg, Te, cosm.TCMB(zout),
                          def_PDE_thermalization_Get_Tg_eff_rho(),
                          def_PDE_thermalization_Get_Tg_eff_N(),
                          // distortion visibility function

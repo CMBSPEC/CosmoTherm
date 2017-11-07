@@ -1,19 +1,15 @@
 //========================================================================================
 // Author: Jens Chluba (May 2003)
-// Last modification: June 2015
+// Last modification: July 2015
 // CITA, University of Toronto
 // All rights reserved.
 //========================================================================================
-#ifndef COSMOS_H
-#define COSMOS_H
 
-#include <iostream>
-#include <cmath>
-#include <string>
-
-#include "physical_consts.h"
-
-using namespace std;
+//========================================================================================
+// 22.07.2015
+//========================================================================================
+// fixed Saha populations for helium (not used before...)
+//========================================================================================
 
 //========================================================================================
 // 05.06.2015
@@ -36,6 +32,19 @@ using namespace std;
 // recombination computations.
 //========================================================================================
 
+#ifndef COSMOS_H
+#define COSMOS_H
+
+#include <iostream>
+#include <cmath>
+#include <string>
+#include <vector>
+
+#include "physical_consts.h"
+
+using namespace std;
+
+//========================================================================================
 class Cosmos
 {
 
@@ -113,14 +122,14 @@ private:
     double calc_spline_log(double z, int memindex);
     //====================================================================================
 
-    double RF_hPlanck, RF_kBoltz, RF_mElect; // local physical constants        
+    double RF_hPlanck, RF_kBoltz, RF_mElect; // local physical constants     
     
 public:
 
     double zs, ze;
 
     //====================================================================================
-    //Konstructors and Destructors
+    // Konstructors and Destructors
     //====================================================================================
     Cosmos();
     Cosmos(const double h100, const double T0, const double Yp, 
@@ -136,7 +145,8 @@ public:
               const double Nnu=3.04);
     
     void init_splines();
-
+    
+    //====================================================================================
     void display_cosmology();
     void dump_cosmology(string filename);
 
@@ -244,7 +254,7 @@ public:
     //====================================================================================
     // 30.06.2009
     //====================================================================================
-    double SahaBoltz_HeII(double T)
+    double SahaBoltz_HeIII(double T)
     {
         // HeII ionization energy in [J] --> nu = 1.315817072 10^16 Hz
         //double RF_EionHeII =8.7186944e-18;        
@@ -252,15 +262,27 @@ public:
 
         double c1 = 2.0*PI*RF_mElect*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
         double NHm3=NH(Ttoz(T))*1.0e+6;
-        double g = 4.0*pow(c1, 1.5)*exp(-RF_EionHeII/(RF_kBoltz*T))/NHm3, d=1.0-g;
+        double g = pow(c1, 1.5)*exp(-RF_EionHeII/(RF_kBoltz*T))/NHm3, d=1.0+fHe()-g;
+        double Xe= 0.5*(d + sqrt(d*d + 4.0*g*(1.0+2.0*fHe())));
+        
+        return Xe;
+    }
+
+    double SahaBoltz_HeII(double T)
+    {
+        double RF_EionHeI  =3.93933e-18;         // HeI ionization energy in [J]
+        
+        double c1 = 2.0*PI*RF_mElect*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
+        double NHm3=NH(Ttoz(T))*1.0e+6;
+        double g = 4.0*pow(c1, 1.5)*exp(-RF_EionHeI/(RF_kBoltz*T))/NHm3, d=1.0-g;
         double Xe= 0.5*(d + sqrt(d*d + 4.0*g*(1.0+fHe())));
         
         return Xe;
     }
-    
-    double SahaBoltz_HeI1s(double T)
+
+    double SahaBoltz_HeI1s(double T)             // Xp ~ 0
     {
-        double RF_EionHeI  =3.93933e-18;         // HeI ionization energy in [J]       
+        double RF_EionHeI  =3.93933e-18;         // HeI ionization energy in [J]
         
         double c1 = 2.0*PI*RF_mElect*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
         double NHm3=NH(Ttoz(T))*1.0e+6;
@@ -340,7 +362,7 @@ public:
     // Hubble parameter 
     //====================================================================================
     double H(double z);
-
+    
     //====================================================================================
     // different derivatives 
     //====================================================================================
@@ -369,7 +391,7 @@ public:
     //====================================================================================
     // Integral^zh_z (1+z)^pow |dt_dz| dz 
     //====================================================================================
-    double E_Int(double zh, double z, double pow);      
+    double E_Int(double zh, double z, double pow);
     
     //====================================================================================
     // functions to compute energy release caused by acoustic damping (added 15.10.2011)

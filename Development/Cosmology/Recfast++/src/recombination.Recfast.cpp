@@ -9,6 +9,7 @@
 // In this module the solution to the RECFAST ODE-system is computed. 
 // Different driver routines are provided. 
 //========================================================================================
+// 22 July 2015: fixed Saha-equation for HeI (was not used...)
 
 #include <stdio.h>
 #include <iostream>
@@ -51,7 +52,7 @@ double SahaBoltz_HeIII(double nH, double fHe, double T)
 double SahaBoltz_HeII(double nH, double fHe, double T)
 {
     double c1 = 2.0*RF_PI*RF_mElect*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
-    double g = 4.0*pow(c1, 1.5)*exp(-RF_EionHeII/(RF_kBoltz*T))/nH, d=1.0-g;
+    double g = 4.0*pow(c1, 1.5)*exp(-RF_EionHeI/(RF_kBoltz*T))/nH, d=1.0-g;
     double Xe= 0.5*(d + sqrt(d*d + 4.0*g*(1.0+fHe)));
     
     return Xe;

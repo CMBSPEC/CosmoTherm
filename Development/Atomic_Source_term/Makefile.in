@@ -1,0 +1,127 @@
+#===============================================================================
+# compiler selection
+#===============================================================================
+#OPENMPVAR = -D NOOPENMP
+#LIBOPENMP =
+
+OPENMPVAR = -fopenmp
+LIBOPENMP = -lgomp
+
+#CCC= g++
+#CC= g++
+#C= gcc
+
+CCC= g++-mp-6
+CC= g++-mp-6
+C= gcc-mp-6
+
+#===============================================================================
+# GSL lib
+#===============================================================================
+GSL=gsl
+#GSL_INC_PATH = /usr/local/include/
+#GSL_LIB_PATH = /usr/local/lib/
+GSL_INC_PATH = /opt/local/include/
+GSL_LIB_PATH = /opt/local/lib/
+
+GSL_LIB = $(GSL_LIB_PATH)/lib$(GSL).a 
+LIB_GSL = $(GSL)
+LIBSGSL= -L$(GSL_LIB_PATH) -l$(LIB_GSL) -lgslcblas
+
+ifeq ($(RUNSCINET),yes)
+    GSL          = gsl
+    GSL_INC_PATH = $(SCINET_GSL_INC)
+    GSL_LIB_PATH = $(SCINET_GSL_LIB)
+    LIBSGSL = -L$(GSL_LIB_PATH) -l$(GSL) -lgslcblas
+endif
+
+ifeq ($(RUNSCINET),yes)
+    LIBOPENMP = -lgomp
+    CCC= g++
+endif
+
+#===============================================================================
+LIBS = $(LIBOPENMP) $(LIBSGSL) -lm
+
+#===============================================================================
+# compiler flags
+#===============================================================================
+CXXFLAGS = -Wall -pedantic -O3 $(OPENMPVAR)
+
+#===============================================================================
+# linker flags [useful for debugging...]
+#===============================================================================
+#LXXFLAGS = -pg -v
+#LXXFLAGS = -v
+
+#===============================================================================
+# object files
+#===============================================================================
+
+OBJSDEV = $(DEV_DIR)/Simple_routines/File.o \
+	   $(DEV_DIR)/Simple_routines/routines.o \
+	   $(DEV_DIR)/Integration/Patterson.o \
+	   $(DEV_DIR)/Integration/Integration_routines.GSL.o \
+	   $(DEV_DIR)/Integration/Chebyshev_Int.o \
+	   $(DEV_DIR)/Line_profiles/Voigtprofiles.o \
+	   $(DEV_DIR)/Hydrogenic/Oscillator_strength.o \
+	   $(DEV_DIR)/Hydrogenic/Photoionization_cross_section.o \
+	   $(DEV_DIR)/Hydrogenic/Rec_Phot_BB.o \
+	   $(DEV_DIR)/Hydrogenic/Atom.o \
+	   $(DEV_DIR)/Hydrogenic/Recombination_Integrals.o \
+	   $(DEV_DIR)/Hydrogenic/Quadrupole_lines_HI.o
+
+OBJSCosmos = $(DEV_DIR)/Cosmology/Recfast++/src/recombination.Recfast.o \
+		$(DEV_DIR)/Cosmology/Recfast++/src/ODE_solver.Recfast.o \
+		$(DEV_DIR)/Cosmology/Recfast++/src/cosmology.Recfast.o \
+		$(DEV_DIR)/Cosmology/Recfast++/src/evalode.Recfast.o \
+		$(DEV_DIR)/Cosmology/Recfast++/src/DM_annihilation.Recfast.o \
+		$(DEV_DIR)/Cosmology/Recfast++/src/Rec_corrs_CT.Recfast.o \
+	    $(DEV_DIR)/Cosmology/Cosmos.o
+
+OBJSSOURCE = ./Collisional_cross_sections.o ./LA_solver.o \
+             ./Atomic_Source_term.o ./Transition_matrix_setup_Thermalization.o
+
+OBJS = $(OBJSDEV) $(OBJSCosmos) $(OBJSSOURCE)
+
+#===============================================================================
+# programs
+#===============================================================================
+
+all: Recfast++ lib Source_term
+
+lib: $(OBJSSOURCE)
+		@echo "created source_term object files..."
+
+Source_term: $(OBJS) main_Source_term.o
+		@echo "Linking..."
+		$(CCC) $(LXXFLAGS) $(OBJS) main_Source_term.o $(LIBS) -o Source_term
+
+Recfast++:
+	cd $(DEV_DIR)/Cosmology/Recfast++; make CC=$(CC) CXXFLAGS='$(CXXFLAGS)';
+
+#===============================================================================
+# rules
+#===============================================================================
+
+INC_PATH = -I$(DEV_DIR)/Definitions -I$(DEV_DIR)/Integration \
+	   -I$(DEV_DIR)/Hydrogenic -I$(DEV_DIR)/Line_profiles \
+	   -I$(DEV_DIR)/Simple_routines \
+       -I$(DEV_DIR)/Cosmology \
+       -I$(DEV_DIR)/Cosmology/Recfast++/include \
+	   -I$(GSL_INC_PATH) -I.
+
+.cpp.o:
+	@echo "Erzeuge Objektfile $@"
+	$(CCC) $(CXXFLAGS) $(INC_PATH) -c $< -o $@
+	
+.cc.o:
+	@echo "Erzeuge Objektfile $@"
+	$(CC) $(CXXFLAGS) $(INC_PATH) -c $< -o $@ 
+
+.c.o:
+	@echo "Erzeuge Objektfile $@"
+	$(C) $(CXXFLAGS) $(INC_PATH) -c $< -o $@
+
+#===============================================================================
+#===============================================================================

@@ -1,15 +1,22 @@
-//=====================================================================================
+//==================================================================================================
+//
 // Author Jens Chluba July 2010
-//=====================================================================================
+// last modification:  Aug 2012
+//
+//==================================================================================================
+// 27.06.2011: added PDE setup for integro-differential equation systems
+// 24.02.2011: added PDE solver with Integral part as correction 
+// 01.02.2011: added possibility to take integral part over +/-2 off-diags into account
 
-//=====================================================================================
+//==================================================================================================
 //
 // Purpose: Solve linear (!) parabolic differential equation of the form
 //
 // du/dt = A(x,t) d^2u/dx^2 + B(x,t) du/dx + C(x,t) u + D(x,t)
 //
 // The mesh of grid-points given by xi[...] is not assumed to be uniform.
-//=====================================================================================
+//
+//==================================================================================================
 
 #include <iostream>
 #include <string>
@@ -22,11 +29,13 @@
 
 using namespace std;
 
-//=====================================================================================
+int define_PDEsolver_verbosity=0;
+
+//==================================================================================================
 //
 // global structure
 //
-//=====================================================================================
+//==================================================================================================
 struct previous_solution_info
 {
     vector<double> Fsol;
@@ -36,7 +45,7 @@ struct previous_solution_info
 
 bool PDE_solver_initial_call_of_solver=0;
 
-//=====================================================================================
+//==================================================================================================
 void init_PDE_Stepper_Data(PDE_Stepper_Data &PDE_D, int npts)
 {
     PDE_D.ptr=NULL;
@@ -76,11 +85,11 @@ void init_PDE_Stepper_Data(PDE_Stepper_Data &PDE_D, int npts)
     return;
 }
 
-//=====================================================================================
+//==================================================================================================
 //
 // reset solver
 //
-//=====================================================================================
+//==================================================================================================
 void reset_PDE_solver_variables()
 {
     PDE_solver_initial_call_of_solver=0;
@@ -101,19 +110,17 @@ double dli_dx_xj(int i, int j, double *xarr, int np)
     }
     else if(i<j) 
     {
-        dl_dx=1.0;
+        dl_dx=1.0/(xarr[i]-xarr[j]);
         for(int k=0; k<i; k++)    dl_dx*=(xarr[j]-xarr[k])/(xarr[i]-xarr[k]);
         for(int k=i+1; k<j; k++)  dl_dx*=(xarr[j]-xarr[k])/(xarr[i]-xarr[k]);
         for(int k=j+1; k<np; k++) dl_dx*=(xarr[j]-xarr[k])/(xarr[i]-xarr[k]);
-        dl_dx/=(xarr[i]-xarr[j]);
     }
     else 
     {
-        dl_dx=1.0;
+        dl_dx=1.0/(xarr[i]-xarr[j]);
         for(int k=0; k<j; k++)    dl_dx*=(xarr[j]-xarr[k])/(xarr[i]-xarr[k]);
         for(int k=j+1; k<i; k++)  dl_dx*=(xarr[j]-xarr[k])/(xarr[i]-xarr[k]);
         for(int k=i+1; k<np; k++) dl_dx*=(xarr[j]-xarr[k])/(xarr[i]-xarr[k]);
-        dl_dx/=(xarr[i]-xarr[j]);
     }
     
     return dl_dx;
@@ -125,98 +132,71 @@ double dli_dx_xj(int i, int j, double *xarr, int np)
 double d2li_d2x_xj(int i, int j, double *xarr, int np)
 {
     double d2l_d2x=0.0, dum;
-    double ai[4], bi[4];
     
     if(i==j) 
     {
-        if(np==5)
+        for(int k=0; k<i; k++)
         {
-            for(int m=0, t=0; m<np; m++) 
-                if(m!=i) ai[t++]=xarr[i]-xarr[m];
-
-            double dum1=(ai[0]*ai[1]+ai[0]*ai[2]+ai[1]*ai[2])/ai[3]/ai[2]/ai[1]/ai[0];
-            double dum2=(ai[0]+ai[1])/ai[2]/ai[1]/ai[0];
-            double dum =(1.0/ai[0])/ai[1];
-            dum+=dum2;
-            d2l_d2x=(dum+dum1)*2.0;
-        }
-        else 
-        {
-            for(int k=0; k<i; k++)
-            {
-                dum=0.0;
-                
-                for(int m=0; m<k; m++) dum+=1.0/(xarr[i]-xarr[m]);
-                for(int m=k+1; m<i; m++) dum+=1.0/(xarr[i]-xarr[m]);
-                for(int m=i+1; m<np; m++) dum+=1.0/(xarr[i]-xarr[m]);
-                
-                d2l_d2x+=1.0/(xarr[i]-xarr[k])*dum;
-            }
+            dum=0.0;
             
-            for(int k=i+1; k<np; k++)
-            {
-                dum=0.0;
-                
-                for(int m=0; m<i; m++) dum+=1.0/(xarr[i]-xarr[m]);
-                for(int m=i+1; m<k; m++) dum+=1.0/(xarr[i]-xarr[m]);
-                for(int m=k+1; m<np; m++) dum+=1.0/(xarr[i]-xarr[m]);
-                
-                d2l_d2x+=1.0/(xarr[i]-xarr[k])*dum;
-            }
+            for(int m=0; m<k; m++) dum+=1.0/(xarr[i]-xarr[m]);
+            for(int m=k+1; m<i; m++) dum+=1.0/(xarr[i]-xarr[m]);
+            for(int m=i+1; m<np; m++) dum+=1.0/(xarr[i]-xarr[m]);
+            
+            d2l_d2x+=1.0/(xarr[i]-xarr[k])*dum;
+        }
+        
+        for(int k=i+1; k<np; k++)
+        {
+            dum=0.0;
+            
+            for(int m=0; m<i; m++) dum+=1.0/(xarr[i]-xarr[m]);
+            for(int m=i+1; m<k; m++) dum+=1.0/(xarr[i]-xarr[m]);
+            for(int m=k+1; m<np; m++) dum+=1.0/(xarr[i]-xarr[m]);
+            
+            d2l_d2x+=1.0/(xarr[i]-xarr[k])*dum;
         }
     }
     else 
     {
-        if(np==5)
+        for(int m=0; m<np; m++) 
         {
-            for(int m=0, t=0; m<np; m++) 
-                if(m!=i && m!=j) 
-                {
-                    ai[t]  =xarr[i]-xarr[m];
-                    bi[t++]=xarr[j]-xarr[m];
-                }
-            
-            double denom=(xarr[i]-xarr[j])*ai[0]*ai[1]*ai[2];
-            dum=bi[0]*bi[1]+bi[1]*bi[2]+bi[0]*bi[2];
-            
-            d2l_d2x=dum*2.0/denom;
-        }
-        else 
-        {
-            for(int m=0; m<np; m++) 
+            if(m!=i && m!=j)
             {
-                if(m!=i && m!=j)
-                {
-                    dum=1.0;
-                    for(int k=0; k<np; k++) if(k!=i && k!=j && k!=m) 
-                        dum*=(xarr[j]-xarr[k])/(xarr[i]-xarr[k]);
-                    d2l_d2x+=dum/(xarr[i]-xarr[m]);
-                }
+                dum=1.0;
+                for(int k=0; k<np; k++) 
+                    if(k!=i && k!=j && k!=m) dum*=(xarr[j]-xarr[k])/(xarr[i]-xarr[k]);
+                d2l_d2x+=dum/(xarr[i]-xarr[m]);
             }
-            
-            d2l_d2x*=2.0/(xarr[i]-xarr[j]);            
         }
+        
+        d2l_d2x*=2.0/(xarr[i]-xarr[j]);
     }
     
     return d2l_d2x;
 }
 
-//=====================================================================================
+//--------------------------------------------------------------------------------------------------
+void print_mess_PDE(string mess)
+{
+    if(define_PDEsolver_verbosity>0) cout << mess << endl;   
+    return;
+}
+
+//==================================================================================================
 //
 // 1. order scheme
 //
-//=====================================================================================
+//==================================================================================================
 
 //-------------------------------------------------------------------------------------
 // precompute coefficients
 //-------------------------------------------------------------------------------------
-void setup_Lagrange_interpolation_coefficients_O1(PDE_Stepper_Data &PDE_D, 
-                                                  vector<double> &xarr)
+void setup_Lagrange_interpolation_coefficients_O1(PDE_Stepper_Data &PDE_D, vector<double> &xarr)
 {
     int np=xarr.size();
     
-    cout << "\n setup_Lagrange_interpolation_coefficients_O1::"
-         << " setting up grid " << endl;
+    print_mess_PDE("\n setup_Lagrange_interpolation_coefficients_O1:: setting up grid ");
     
     PDE_D.LG.dli_dx.clear();
     PDE_D.LG.d2li_d2x.clear();
@@ -244,7 +224,7 @@ void setup_Lagrange_interpolation_coefficients_O1(PDE_Stepper_Data &PDE_D,
             PDE_D.LG.d2li_d2x[i][j]=d2li_d2x_xj(j, 1, &xarr[i-1], 3);
         }
     
-    cout << " setup_Lagrange_interpolation_coefficients_O1:: done\n" << endl;
+    print_mess_PDE(" setup_Lagrange_interpolation_coefficients_O1:: done ");
 
     return;
 }
@@ -257,9 +237,7 @@ void compute_lambda_i_01(double dz, int i, vector<double> &Ai,
                          vector<double> &Bi, vector<double> &Ci, 
                          PDE_Stepper_Data &PDE_D, double *lambda)
 {       
-    for(int j=0; j<3; j++) 
-        lambda[j]=PDE_D.LG.d2li_d2x[i][j]*Ai[i]+PDE_D.LG.dli_dx[i][j]*Bi[i];
-    
+    for(int j=0; j<3; j++) lambda[j]=PDE_D.LG.d2li_d2x[i][j]*Ai[i]+PDE_D.LG.dli_dx[i][j]*Bi[i];
     lambda[1]+=Ci[i];
     for(int j=0; j<3; j++) lambda[j]*=-dz;
     lambda[1]+=1.0;
@@ -316,22 +294,20 @@ void Step_PDE_O1(double zs, double ze, const vector<double> &xi, vector<double> 
 }
 
 
-//=====================================================================================
+//==================================================================================================
 //
 // 2. order scheme (in spacial derivative)
 //
-//=====================================================================================
+//==================================================================================================
 
 //-------------------------------------------------------------------------------------
 // precompute coefficients
 //-------------------------------------------------------------------------------------
-void setup_Lagrange_interpolation_coefficients_O2(PDE_Stepper_Data &PDE_D, 
-                                                  vector<double> &xarr)
+void setup_Lagrange_interpolation_coefficients_O2(PDE_Stepper_Data &PDE_D, vector<double> &xarr)
 {
     int np=xarr.size();
 
-    cout << "\n setup_Lagrange_interpolation_coefficients_O2::"
-         << " setting up grid " << endl;
+    print_mess_PDE("\n setup_Lagrange_interpolation_coefficients_O2:: setting up grid ");
     
     PDE_D.LG.dli_dx.clear();
     PDE_D.LG.d2li_d2x.clear();
@@ -379,7 +355,7 @@ void setup_Lagrange_interpolation_coefficients_O2(PDE_Stepper_Data &PDE_D,
             PDE_D.LG.d2li_d2x[i][j]=d2li_d2x_xj(j, 2, &xarr[i-2], 5);
         }
 
-    cout << " setup_Lagrange_interpolation_coefficients_O2:: done\n" << endl;
+    print_mess_PDE(" setup_Lagrange_interpolation_coefficients_O2:: done ");
 
     return;
 }
@@ -434,21 +410,30 @@ void Step_PDE_O2t(double theta, double zs, double ze,
     // compute all matrix elements
     //=================================================================================
     int i=1;
-    compute_lambda_i_02(dz*theta, i, 1, *PDE_D.Ai_ptr, *PDE_D.Bi_ptr, *PDE_D.Ci_ptr , PDE_D, PDE_D.lambda [i]);
-    compute_lambda_i_02(dz*kap  , i, 1, *PDE_D.Aip_ptr,*PDE_D.Bip_ptr,*PDE_D.Cip_ptr, PDE_D, PDE_D.lambdap[i]); 
+    compute_lambda_i_02(dz*theta, i, 1, *PDE_D.Ai_ptr, *PDE_D.Bi_ptr, 
+                        *PDE_D.Ci_ptr , PDE_D, PDE_D.lambda [i]);
+    
+    compute_lambda_i_02(dz*kap  , i, 1, *PDE_D.Aip_ptr,*PDE_D.Bip_ptr,
+                        *PDE_D.Cip_ptr, PDE_D, PDE_D.lambdap[i]); 
     
 #ifdef OPENMP_ACTIVATED    
 #pragma omp parallel for default(shared)	
 #endif	
     for(i=2; i<npxi-2; i++)
     {
-        compute_lambda_i_02(dz*theta, i, 2, *PDE_D.Ai_ptr, *PDE_D.Bi_ptr, *PDE_D.Ci_ptr , PDE_D, PDE_D.lambda [i]);
-        compute_lambda_i_02(dz*kap  , i, 2, *PDE_D.Aip_ptr,*PDE_D.Bip_ptr,*PDE_D.Cip_ptr, PDE_D, PDE_D.lambdap[i]); 
+        compute_lambda_i_02(dz*theta, i, 2, *PDE_D.Ai_ptr, *PDE_D.Bi_ptr, 
+                            *PDE_D.Ci_ptr , PDE_D, PDE_D.lambda [i]);
+        
+        compute_lambda_i_02(dz*kap  , i, 2, *PDE_D.Aip_ptr,*PDE_D.Bip_ptr,
+                            *PDE_D.Cip_ptr, PDE_D, PDE_D.lambdap[i]); 
     }
     
     i=npxi-2;
-    compute_lambda_i_02(dz*theta, i, 3, *PDE_D.Ai_ptr, *PDE_D.Bi_ptr, *PDE_D.Ci_ptr , PDE_D, PDE_D.lambda [i]);
-    compute_lambda_i_02(dz*kap  , i, 3, *PDE_D.Aip_ptr,*PDE_D.Bip_ptr,*PDE_D.Cip_ptr, PDE_D, PDE_D.lambdap[i]); 
+    compute_lambda_i_02(dz*theta, i, 3, *PDE_D.Ai_ptr, *PDE_D.Bi_ptr, 
+                        *PDE_D.Ci_ptr , PDE_D, PDE_D.lambda [i]);
+    
+    compute_lambda_i_02(dz*kap  , i, 3, *PDE_D.Aip_ptr,*PDE_D.Bip_ptr,
+                        *PDE_D.Cip_ptr, PDE_D, PDE_D.lambdap[i]); 
 
     //================================================================================= 
     // initialize all b-vectors with common parts
@@ -465,7 +450,7 @@ void Step_PDE_O2t(double theta, double zs, double ze,
 
     i=2;
     PDE_D.bi[i]-=PDE_D.lambda[i][0]*yi_low; // JC changed sign 28.02.2011
-    
+
 #ifdef OPENMP_ACTIVATED    
 #pragma omp parallel for default(shared)	
 #endif	
@@ -473,15 +458,15 @@ void Step_PDE_O2t(double theta, double zs, double ze,
     {
         for(int m=0; m<5; m++) PDE_D.bi[i]+=PDE_D.lambdap[i][m]*eta*yi[i+m-2];
     }
-        
+
     i=npxi-3;
     PDE_D.bi[i]-=PDE_D.lambda[i][4]*yi_up;
-
+    
     i=npxi-2;
     for(int m=0; m<5; m++) PDE_D.bi[i]+=PDE_D.lambdap[i][m]*eta*yi[i+m-3];
     PDE_D.bi[i]-=PDE_D.lambda[i][4]*yi_up;
     //================================================================================= 
-
+    
     //================================================================================= 
     // compute Ui* and bi*
     //================================================================================= 
@@ -515,7 +500,7 @@ void Step_PDE_O2t(double theta, double zs, double ze,
     // 3. intereor point
     //=================================================================================  
     i=3;
-    //    
+    //
     dum1=PDE_D.lambda[i][1]-PDE_D.lambda[i][0]*PDE_D.Ui[i-2];
     dum2=PDE_D.lambda[i][2]-PDE_D.lambda[i][0]*PDE_D.Vi[i-2];
     //
@@ -639,11 +624,11 @@ void Step_PDE_O2t(double theta, double zs, double ze,
 
 
 
-//=====================================================================================
+//==================================================================================================
 //
 // 2. order scheme with correction from integral
 //
-//=====================================================================================
+//==================================================================================================
 
 //-------------------------------------------------------------------------------------
 // precompute coefficients
@@ -653,8 +638,7 @@ void setup_Lagrange_interpolation_coefficients_O2_Int(PDE_Stepper_Data &PDE_D,
 {
     int np=xarr.size();
     
-    cout << "\n setup_Lagrange_interpolation_coefficients_O2_Int::"
-         << " setting up grid " << endl;
+    print_mess_PDE("\n setup_Lagrange_interpolation_coefficients_O2_Int:: setting up grid ");
     
     PDE_D.LG.dli_dx.clear();
     PDE_D.LG.d2li_d2x.clear();
@@ -704,16 +688,16 @@ void setup_Lagrange_interpolation_coefficients_O2_Int(PDE_Stepper_Data &PDE_D,
             PDE_D.LG.d2li_d2x[i][j]=d2li_d2x_xj(j, 2, &xarr[i-2], 5);
         }
     
-    cout << " setup_Lagrange_interpolation_coefficients_O2_Int:: done\n" << endl;
+    print_mess_PDE(" setup_Lagrange_interpolation_coefficients_O2_Int:: done ");
     
     return;
 }
 
-//=====================================================================================
+//==================================================================================================
 //
 // 2. order scheme with correction from integral; Iterative scheme
 //
-//=====================================================================================
+//==================================================================================================
 
 void Step_PDE_O2t_Int(double theta, int it_max, double zs, double ze, 
                       const vector<double> &xi, vector<double> &yi, 
@@ -749,21 +733,30 @@ void Step_PDE_O2t_Int(double theta, int it_max, double zs, double ze,
     // compute all matrix elements
     //=================================================================================
     int i=1;
-    compute_lambda_i_02(dz*theta, i, 1, *PDE_D.Ai_ptr, *PDE_D.Bi_ptr, *PDE_D.Ci_ptr , PDE_D, PDE_D.lambda [i]);
-    compute_lambda_i_02(dz*kap  , i, 1, *PDE_D.Aip_ptr,*PDE_D.Bip_ptr,*PDE_D.Cip_ptr, PDE_D, PDE_D.lambdap[i]); 
+    compute_lambda_i_02(dz*theta, i, 1, *PDE_D.Ai_ptr, *PDE_D.Bi_ptr, 
+                        *PDE_D.Ci_ptr , PDE_D, PDE_D.lambda [i]);
+    
+    compute_lambda_i_02(dz*kap  , i, 1, *PDE_D.Aip_ptr,*PDE_D.Bip_ptr,
+                        *PDE_D.Cip_ptr, PDE_D, PDE_D.lambdap[i]); 
     
 #ifdef OPENMP_ACTIVATED    
 #pragma omp parallel for default(shared)	
 #endif	
     for(i=2; i<npxi-2; i++)
     {
-        compute_lambda_i_02(dz*theta, i, 2, *PDE_D.Ai_ptr, *PDE_D.Bi_ptr, *PDE_D.Ci_ptr , PDE_D, PDE_D.lambda [i]);
-        compute_lambda_i_02(dz*kap  , i, 2, *PDE_D.Aip_ptr,*PDE_D.Bip_ptr,*PDE_D.Cip_ptr, PDE_D, PDE_D.lambdap[i]); 
+        compute_lambda_i_02(dz*theta, i, 2, *PDE_D.Ai_ptr, *PDE_D.Bi_ptr, 
+                            *PDE_D.Ci_ptr , PDE_D, PDE_D.lambda [i]);
+        
+        compute_lambda_i_02(dz*kap  , i, 2, *PDE_D.Aip_ptr,*PDE_D.Bip_ptr,
+                            *PDE_D.Cip_ptr, PDE_D, PDE_D.lambdap[i]); 
     }
     
     i=npxi-2;
-    compute_lambda_i_02(dz*theta, i, 3, *PDE_D.Ai_ptr, *PDE_D.Bi_ptr, *PDE_D.Ci_ptr , PDE_D, PDE_D.lambda [i]);
-    compute_lambda_i_02(dz*kap  , i, 3, *PDE_D.Aip_ptr,*PDE_D.Bip_ptr,*PDE_D.Cip_ptr, PDE_D, PDE_D.lambdap[i]); 
+    compute_lambda_i_02(dz*theta, i, 3, *PDE_D.Ai_ptr, *PDE_D.Bi_ptr, 
+                        *PDE_D.Ci_ptr , PDE_D, PDE_D.lambda [i]);
+    
+    compute_lambda_i_02(dz*kap  , i, 3, *PDE_D.Aip_ptr,*PDE_D.Bip_ptr,
+                        *PDE_D.Cip_ptr, PDE_D, PDE_D.lambdap[i]); 
     
     //=================================================================================
     // compute Ui* and bi*
@@ -1095,8 +1088,7 @@ void setup_Lagrange_interpolation_coefficients_O2_CODE(PDE_Stepper_Data &PDE_D,
 {
     int np=xarr.size();
     
-    cout << "\n setup_Lagrange_interpolation_coefficients_O2_CODE::"
-         << " setting up grid " << endl;
+    print_mess_PDE("\n setup_Lagrange_interpolation_coefficients_O2_CODE:: setting up grid ");
     
     PDE_D.LG.dli_dx.clear();
     PDE_D.LG.d2li_d2x.clear();
@@ -1196,7 +1188,7 @@ void setup_Lagrange_interpolation_coefficients_O2_CODE(PDE_Stepper_Data &PDE_D,
         for(ix-=4; ix<np-2; ix++) PDE_D.LG.Int_li[ix]+=0.5*(xarr[ix+1]-xarr[ix]);
     }
 
-    cout << " setup_Lagrange_interpolation_coefficients_O2_CODE:: done\n" << endl;
+    print_mess_PDE(" setup_Lagrange_interpolation_coefficients_O2_CODE:: done ");
     
     return;
 }
@@ -1250,11 +1242,7 @@ void compute_derivatives(const vector<double> &yi,
     {
         ddy[0]+=PDE_D.LG.d2li_d2x[0][j]*Ai[1]*yi[j];
         dy [0]+=PDE_D.LG.dli_dx  [0][j]*Bi[1]*yi[j];
-    }
 
-    //==========================================================================
-    for(int j=0; j<5; j++)
-    {
         ddy[1]+=PDE_D.LG.d2li_d2x[1][j]*Ai[1]*yi[j];
         dy [1]+=PDE_D.LG.dli_dx  [1][j]*Bi[1]*yi[j];
     }
@@ -1263,31 +1251,21 @@ void compute_derivatives(const vector<double> &yi,
     // derivatives close to upper boundaries
     //==========================================================================
     int i=yi.size()-1;
-    dy[i]=ddy[i]=0.0; i--;
     dy[i]=ddy[i]=0.0;
+    dy[i-1]=ddy[i-1]=0.0;
     
     //==========================================================================
     for(int j=0; j<5; j++)
     {
-        ddy[i]+=PDE_D.LG.d2li_d2x[i][j]*Ai[i]*yi[i-3+j];
-        dy [i]+=PDE_D.LG.dli_dx  [i][j]*Bi[i]*yi[i-3+j];
-    }
-    i++;
-
-    
-    //==========================================================================
-    // upper boundary point
-    //==========================================================================
-    for(int j=0; j<5; j++)
-    {
-        ddy[i]+=PDE_D.LG.d2li_d2x[i][j]*Ai[i]*yi[i-4+j];
-        dy [i]+=PDE_D.LG.dli_dx  [i][j]*Bi[i]*yi[i-4+j];
+        ddy[i-1]+=PDE_D.LG.d2li_d2x[i-1][j]*Ai[i-1]*yi[i-4+j];
+        dy [i-1]+=PDE_D.LG.dli_dx  [i-1][j]*Bi[i-1]*yi[i-4+j];
+        ddy[i]  +=PDE_D.LG.d2li_d2x[i][j]*Ai[i]*yi[i-4+j];
+        dy [i]  +=PDE_D.LG.dli_dx  [i][j]*Bi[i]*yi[i-4+j];
     }
     //==========================================================================
 
     return;
 }
 
-//=====================================================================================
-//=====================================================================================
-
+//==================================================================================================
+//==================================================================================================

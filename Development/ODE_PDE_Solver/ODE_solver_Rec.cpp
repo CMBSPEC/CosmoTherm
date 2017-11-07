@@ -2965,10 +2965,10 @@ namespace ODE_solver_Rec
     // performed by user, but here the structure is saved. 
     //
     //===================================================================================
-    void ODE_solver_compute_Jacobian_Matrix_PDE_ODE_OAE(double z, double Dz, 
-                                                        int neq, double *y, 
-                                                        ODE_solver_matrix &Jac, 
-                                                        ODE_Solver_data &SD, int mess=0)
+    void ODE_solver_compute_Jacobian_Matrix_PDE_ODE_OAE_full(double z, double Dz,
+                                                             int neq, double *y,
+                                                             ODE_solver_matrix &Jac,
+                                                             ODE_Solver_data &SD, int mess=0)
     {
         //===============================================================================
         // z is the current redshift
@@ -3045,6 +3045,50 @@ namespace ODE_solver_Rec
         return;
     }        
     
+    //===================================================================================
+    void ODE_solver_compute_Jacobian_Matrix_PDE_ODE_OAE(double z, double Dz,
+                                                        int neq, double *y,
+                                                        ODE_solver_matrix &Jac,
+                                                        ODE_Solver_data &SD, int mess=0)
+    {
+        if(Jac.A.size()==0)
+        {
+            ODE_solver_compute_Jacobian_Matrix_PDE_ODE_OAE_full(z, Dz, neq, y, Jac, SD, mess);
+            return;
+        }
+        
+        //===============================================================================
+        // z is the current redshift
+        // y[] should contain the solution for which the jacobian is needed
+        // Jac[] should have dimension neq*neq
+        //===============================================================================
+        if(mess==1) cout << " entering Jacobinan update using previous structure. " << endl;
+        
+        //===============================================================================
+        // this vector will be used to store the jacobian after calls of f_i(X)
+        //===============================================================================
+        unsigned int i=0;
+        vector<double> Jij(neq);
+        
+        //===============================================================================
+        // fill Matrix with values
+        //===============================================================================
+        for(int J=0; J<neq; J++)
+        {
+            ODE_solver_jac_user(neq, J, z, Dz, y, &Jij[0], SD);
+            
+            for(; i<Jac.A.size() && J==Jac.col[i]; i++) Jac.A[i]=Jij[Jac.row[i]];
+        }
+    
+        if(mess==1) cout << " Number of non-zero elements = " << Jac.A.size()
+                         << ". Full matrix has " << neq*neq << " elements " << endl;
+        
+        if((int)Jac.diags.size()!=neq)
+            cout << " Hmmm. That should not happen... " << endl;
+        
+        return;
+    }
+
     //===================================================================================
     //
     // setting up the equation system for matrix solver
@@ -3134,14 +3178,21 @@ namespace ODE_solver_Rec
 /*            ODE_Solver_Solve_LA_system_PDE_ODE(*ODE_Solver_info.Jacobian_ptr, 
                                                  ODE_Solver_info.F, 
                                                  ODE_Solver_info.dY, mess);
-            
-*/            ODE_Solver_Solve_LA_system_PDE_ODE_OAE(*ODE_Solver_info.Jacobian_ptr,
+*/
+            ODE_Solver_Solve_LA_system_PDE_ODE_OAE(*ODE_Solver_info.Jacobian_ptr,
                                                      ODE_Solver_info.F, 
                                                      ODE_Solver_info.dY, 
                                                      ODE_Solver_info.index_ODE,
                                                      mess);
 /*
-            ODE_Solver_Solve_LA_system_GSL(*ODE_Solver_info.Jacobian_ptr, 
+            ODE_Solver_Solve_LA_system(*ODE_Solver_info.Jacobian_ptr,
+                                       ODE_Solver_info.F,
+                                       ODE_Solver_info.dY, 1.0e-6, 1);
+            
+            wait_f_r();
+*/
+/*
+            ODE_Solver_Solve_LA_system_GSL(*ODE_Solver_info.Jacobian_ptr,
                                            ODE_Solver_info.F, 
                                            ODE_Solver_info.dY, 1.0e-7, 1);
 */            
