@@ -81,6 +81,9 @@ void prepare_Grace(bool write_to_disk)
 	GracePrintf("yaxis tick major 2.0e-9");
 	GracePrintf("yaxis tick minor 1.0e-9");    
 
+    GracePrintf("yaxis ticklabel format general");
+    GracePrintf("yaxis ticklabel prec 5");
+
 	//===============================================================
 	// Send some initialization commands to Grace 
 	//===============================================================
@@ -116,6 +119,31 @@ void prepare_Grace(bool write_to_disk)
 	GracePrintf("yaxis tick major 10");
 	GracePrintf("yaxis tick minor 1");
 
+    GracePrintf("xaxis ticklabel format power");
+    GracePrintf("xaxis ticklabel prec 0");
+    
+    GracePrintf("xaxis tick major color 7");
+    GracePrintf("xaxis tick major linewidth 1.0");
+    GracePrintf("xaxis tick major linestyle 1");
+    GracePrintf("xaxis tick major grid on");
+
+    GracePrintf("xaxis tick minor color 7");
+    GracePrintf("xaxis tick minor linewidth 1.0");
+    GracePrintf("xaxis tick minor linestyle 3");
+    GracePrintf("xaxis tick minor grid on");
+
+    GracePrintf("yaxis ticklabel format general");
+    GracePrintf("yaxis ticklabel prec 5");
+    GracePrintf("yaxis tick major color 7");
+    GracePrintf("yaxis tick major linewidth 1.0");
+    GracePrintf("yaxis tick major linestyle 1");
+    GracePrintf("yaxis tick major grid on");
+    
+    GracePrintf("yaxis tick minor color 7");
+    GracePrintf("yaxis tick minor linewidth 1.0");
+    GracePrintf("yaxis tick minor linestyle 3");
+    GracePrintf("yaxis tick minor grid on");
+
 	//===============================================================
 	// setting for movie
 	//===============================================================    
@@ -138,7 +166,7 @@ void prepare_Grace(bool write_to_disk)
 	GracePrintf("xaxis tick minor 1");
 	GracePrintf("yaxis tick major 2.0e-8");
 	GracePrintf("yaxis tick minor 1.0e-8");    
-    
+
 	return;
 }
 
@@ -161,15 +189,18 @@ void output_Grace(double zout, bool write_to_disk,
 	GracePrintf("G0.s0 on");
 	//
 	GracePrintf("G0.s1 COLOR 1");
-	GracePrintf("G0.s1 LINESTYLE 2");
+	GracePrintf("G0.s1 LINESTYLE 1");
+    GracePrintf("G0.s1 LINEWIDTH 1");
 	GracePrintf("G0.s1 on");
 	//
 	GracePrintf("G0.s2 COLOR 2");
 	GracePrintf("G0.s2 LINESTYLE 3");
+    GracePrintf("G0.s2 LINEWIDTH 1");
 	GracePrintf("G0.s2 on");
 	//
 	GracePrintf("G0.s3 COLOR 4");
 	GracePrintf("G0.s3 LINESTYLE 4");
+    GracePrintf("G0.s3 LINEWIDTH 1");
 	GracePrintf("G0.s3 on");
 	
 	//===============================================================
@@ -182,7 +213,7 @@ void output_Grace(double zout, bool write_to_disk,
 	GracePrintf("G1.s0 on");
 	//
 	GracePrintf("G1.s1 COLOR 1");
-	GracePrintf("G1.s1 LINESTYLE 2");
+	GracePrintf("G1.s1 LINESTYLE 1");
 	GracePrintf("G1.s1 on");
 	//
 	GracePrintf("G1.s2 COLOR 2");
