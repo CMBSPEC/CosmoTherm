@@ -939,12 +939,13 @@ void PDE_CODE_def(int neq, double z,
         // boundary conditions (blackbody at Te)
         //
         //==========================================================================================
-        double xlp=xi[0], exp_mx=DEF->exp_mx[0], exp_mxe=exp(-xlp*DEF->phi);
+        double xlp=xi[0], exp_mxe=exp(-xlp*DEF->phi);
+        //means: y =( exp_mxe-exp_mx )/(1.0-exp_mx)/(1.0-exp_mxe);
         double y_lower=exp_mxe*one_minus_exp_mx(-xlp*DEF->Dphi)
                               /one_minus_exp_mx(xlp)/one_minus_exp_mx(xlp*DEF->phi);
         //
-        xlp=xi[xi.size()-1]; exp_mx=DEF->exp_mx[xi.size()-1]; exp_mxe=exp(-xlp*DEF->phi);
-        //double y_upper=( exp_mxe-exp_mx )/(1.0-exp_mx)/(1.0-exp_mxe);
+        xlp=xi[xi.size()-1]; exp_mxe=exp(-xlp*DEF->phi);
+        //means: y =( exp_mxe-exp_mx )/(1.0-exp_mx)/(1.0-exp_mxe);
         double y_upper=exp_mxe*one_minus_exp_mx(-xlp*DEF->Dphi)
                               /one_minus_exp_mx(xlp)/one_minus_exp_mx(xlp*DEF->phi);
         

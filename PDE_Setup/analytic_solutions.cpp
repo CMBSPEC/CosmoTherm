@@ -605,7 +605,7 @@ double mu_sol_O1(double mu0, double x, double z, Cosmos &cosm, double fac)
     if(mu0==0) A=0.0;
     
     double expmxi=exp(-xi), logterm=log(1.0/xi)*expmxi;
-    double Dmu=0, Dem=0, DK=0, DT=0, DCS;
+    double Dmu=0, Dem=0, DK=0, DT=0, DCS=0;
     Dmu=D_mu_func(x, xc);
     if(Dem_on) Dem=D_em_func(x, xc, cosm.TCMB(z), cosm.Np(z), cosm.NHeII(z), cosm.NHeIII(z));
     if(DK_on) DK=D_K_func(x, xc, cosm.TCMB(z), cosm.Np(z), cosm.NHeII(z), cosm.NHeIII(z));

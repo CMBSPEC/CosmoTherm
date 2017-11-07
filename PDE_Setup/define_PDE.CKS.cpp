@@ -474,21 +474,21 @@ void PDE_CODE_def_CKS(int neq, double z,
             f[1]=PDE_D.Ai[1]*PDE_D.LG.d2li_d2x[1][col]
             +PDE_D.Bi[1]*PDE_D.LG.dli_dx  [1][col];
             
-            for(int k=2; k<=col+2; k++)
-                f[k]=PDE_D.Ai[k]*PDE_D.LG.d2li_d2x[k][2-(k-col)]
-                +PDE_D.Bi[k]*PDE_D.LG.dli_dx  [k][2-(k-col)];
-                
-                f[col]+=PDE_D.Ci[col];
-                }
+        for(int k=2; k<=col+2; k++)
+            f[k]=PDE_D.Ai[k]*PDE_D.LG.d2li_d2x[k][2-(k-col)]
+            +PDE_D.Bi[k]*PDE_D.LG.dli_dx  [k][2-(k-col)];
+        
+        f[col]+=PDE_D.Ci[col];
+    }
     //==============================================================================================
     else if(4<col && col<neq-6)
     {
         for(int k=col-2; k<=col+2; k++)
             f[k]=PDE_D.Ai[k]*PDE_D.LG.d2li_d2x[k][2-(k-col)]
             +PDE_D.Bi[k]*PDE_D.LG.dli_dx  [k][2-(k-col)];
-            
-            f[col]+=PDE_D.Ci[col];
-            }
+        
+        f[col]+=PDE_D.Ci[col];
+    }
     //==============================================================================================
     else if(neq-6<=col && col<=neq-3)
     {
@@ -609,8 +609,8 @@ void PDE_CODE_def_CKS(int neq, double z,
         
         if(DEF->include_H_DCBR)
             f[neq-1]+=-DEF->K_x[col]*one_minus_exp_mx(-DEF->phi*xi[col])/DEF->Th_g;
-            
-            f[neq-1]*=DEF->kappa_g_h*PDE_D.LG.Int_li[col];
+        
+        f[neq-1]*=DEF->kappa_g_h*PDE_D.LG.Int_li[col];
     }
     
     return;

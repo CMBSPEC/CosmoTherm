@@ -856,7 +856,7 @@ void Solve_Thermalization_Problem(double xmin, double xmax,
                  << scientific
                  << "\n Teff = " << def_PDE_thermalization_Get_Tg_eff_rho()
                  << " TeffN = " << def_PDE_thermalization_Get_Tg_eff_N()
-                 << " Tgin0 = " << Tgin0
+                 << " Tgin0 = " << Tgin0 << " Tglast0 " << Tglast0
                  << " Tz0  = " << Tz/(1.0+zout)
                  << "\n DTgin0 = " << DTgin0 << " DTgcurr0 = " << DTgcurr0
                  << endl;
