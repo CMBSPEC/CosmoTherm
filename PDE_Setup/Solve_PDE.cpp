@@ -810,8 +810,7 @@ void Solve_Thermalization_Problem(double xmin, double xmax,
         zout=max(ze, zin+dz);
         
         //double Dzm=fabs(dz)/4.0;      // maximal and minimal step;
-        //double Dzm=fabs(dz)/1.0;      // maximal and minimal step;
-        double Dzm=min(fabs(dz)*5.0, fabs(zin-ze));      // maximal and minimal step;
+        double Dzm=fabs(dz)/1.0;      // maximal and minimal step;
         double Dzl=fabs(dz)/80.0;     // usually enough to just use dz
 
         if(show_messages>=2)

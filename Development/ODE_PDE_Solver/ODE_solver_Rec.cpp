@@ -3418,15 +3418,6 @@ namespace ODE_solver_Rec
         else ODE_Solver_info.direction=-1;
         
         //===========================================================================
-        // check if interpolation is enough
-        //===========================================================================
-        if(ODE_Solver_info.direction*zend>ODE_Solver_info.direction*ODE_Solver_info.Snptr->z)
-        {
-            Interpolate_solution(ODE_Solver_info, zend, Sz);
-            return 0;
-        }
-        
-        //===========================================================================
         // setup
         //===========================================================================
         double zout=zs, zin=zs;
@@ -3533,6 +3524,10 @@ namespace ODE_solver_Rec
         // if run was accepted then Snptr contains new solution!!!
         //===========================================================================
         ODE_Solver_info.Dz_z_last=Dz_z;
+        //
+        Sz.z=ODE_Solver_info.Snptr->z;
+        Sz.y=ODE_Solver_info.Snptr->y;
+        Sz.dy=ODE_Solver_info.Snptr->dy;
         
         return 0;
     }
