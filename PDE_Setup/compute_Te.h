@@ -1,12 +1,12 @@
 //==================================================================================================
 //
-// Purpose: compute electron temperature using quasi-stationary solution
+// Purpose: compute integrals Gij and Ik as well as the Compton equilibrium electron temperature
 //
 //==================================================================================================
 //
 // Author: Jens Chluba
 // first implementation: June  2011
-// last modification   : April 2013
+// last modification   : Nov   2017
 //
 //==================================================================================================
 
@@ -58,26 +58,34 @@ void compute_TDC_BR_C_Integrals(const vector<double> &xarr,
 //==================================================================================================
 double compute_TDC_BR(const vector<double> &xarr, 
                       const vector<double> &yarr,
-                      double phi, vars_PDE_def &DEF);
+                      double phi, const vars_PDE_def &DEF);
 
 double compute_TDC_BR(const vector<double> &xarr, 
                       const vector<double> &yarr,
                       const vector<double> Int_li,
-                      double phi, vars_PDE_def &DEF);
+                      double phi, const vars_PDE_def &DEF);
 
 double compute_TDC_BR_drho(const vector<double> &xarr, 
                            const vector<double> &yarr,
-                           vars_PDE_def &DEF);
+                           const vars_PDE_def &DEF);
 
 double compute_TDC_BR_drho(const vector<double> &xarr, 
                            const vector<double> &yarr,
                            const vector<double> Int_li,
-                           vars_PDE_def &DEF);
+                           const vars_PDE_def &DEF);
 
 void compute_TDC_BR_drho(const vector<double> &xarr, 
                          const vector<double> &yarr,
-                         vars_PDE_def &DEF, 
+                         const vars_PDE_def &DEF,
                          double &HDCBR, double &dHDCBR_drho);
+
+//==================================================================================================
+// emission integral derivative with respect to rho assuming (rho - 1) << 1
+//==================================================================================================
+double compute_TDC_BR_drho_linearized(const vector<double> &xarr,
+                                      const vector<double> &yarr,
+                                      const vector<double> Int_li,
+                                      const vars_PDE_def &DEF);
 #endif
 //==================================================================================================
 //==================================================================================================

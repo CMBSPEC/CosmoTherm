@@ -214,8 +214,8 @@ namespace ODE_solver_Rec
     //  
     // This routine was adapted from the IML++ http://math.nist.gov/iml++/
     //===================================================================================
-    int BiCGSTAB_JC(const ODE_solver_matrix &Jac, vector<double> &x, 
-                    const vector<double> &b, int &max_iter, double &tol)
+    int BiCGSTAB_JC(const ODE_solver_matrix &Jac, const vector<double> &b,
+                    vector<double> &x, int &max_iter, double &tol)
     {
         int neq=b.size();
         double resid;
@@ -316,7 +316,123 @@ namespace ODE_solver_Rec
         tol = resid;
         return 1;
     }
-    
+
+    //===================================================================================
+    // improved version with better error check
+    //===================================================================================
+    int BiCGSTAB_JC_II(const ODE_solver_matrix &Jac, const vector<double> &b,
+                       vector<double> &x, int &max_iter, double &tol)
+    {
+        int neq=b.size();
+        double resid;
+        double rho_1=1.0, rho_2=1.0, alpha=1.0, beta=1.0, omega=1.0;
+        //
+        vector<double> p(neq), phat(neq), s(neq), shat(neq);
+        vector<double> t(neq), v(neq), r(neq), rtilde(neq);
+        vector<double> invdiag(neq), xold;
+        
+        //------------------------------------------------------
+        // this is to precondition the Matrix (i.e. A=M*Atilde)
+        // here simply the inverse diagonal elements are used
+        //------------------------------------------------------
+        Get_inverse_diags(neq, Jac, invdiag);
+        
+        double normb = norm(b);
+
+        //for(unsigned int i=0; i<x.size(); i++) cout << b[i] << " " << x[i] << " norm " << normb << endl;
+        //wait_f_r();
+
+        // trivial equation A * x = 0
+        if(normb==0.0){ for(int i=0; i<neq; i++) x[i]=0.0; max_iter=0; return 5; }
+        
+        //------------------------------------------------------
+        // r = b - A*x
+        //------------------------------------------------------
+        A_times_b_is_c(Jac, x, r);
+        for(int i=0; i<neq; i++) r[i]=b[i]-r[i];
+        rtilde = r;
+        xold = x;
+        
+        if ((resid = norm(r) / normb) <= tol)
+        {
+            tol = resid;
+            max_iter = 0;
+            return 0;
+        }
+        
+        for (int k = 1; k <= max_iter; k++)
+        {
+            rho_1 = dot(rtilde, r);
+            if (rho_1 == 0) { tol = norm(r) / normb; return 2; }
+            
+            if (k == 1) p = r;
+            else
+            {
+                beta = (rho_1/rho_2) * (alpha/omega);
+                for(int i=0; i<neq; i++) p[i] = r[i] + beta * (p[i] - omega * v[i]);
+            }
+            //------------------------------------------------------
+            // preconditioning phat
+            //------------------------------------------------------
+            for(int i=0; i<neq; i++) phat[i]=invdiag[i]*p[i];
+            
+            //------------------------------------------------------
+            // v = A * phat;
+            //------------------------------------------------------
+            A_times_b_is_c(Jac, phat, v);
+            
+            alpha = rho_1 / dot(rtilde, v);
+            for(int i=0; i<neq; i++) s[i] = r[i] - alpha * v[i];
+            
+            //------------------------------------------------------
+            // preconditioning shat
+            //------------------------------------------------------
+            for(int i=0; i<neq; i++) shat[i]=invdiag[i]*s[i];
+            
+            //------------------------------------------------------
+            // t = A * shat;
+            //------------------------------------------------------
+            A_times_b_is_c(Jac, shat, t);
+            
+            omega = dot(t,s) / dot(t,t);
+            //
+            for(int i=0; i<neq; i++) x[i] += alpha * phat[i] + omega * shat[i];
+            for(int i=0; i<neq; i++) r[i] = s[i] - omega * t[i];
+            
+            rho_2 = rho_1;
+            
+            //------------------------------------------------------
+            // check result
+            //------------------------------------------------------
+            bool iterate_again=0;
+            resid=0.0;
+            for(int i=0; i<neq; i++)
+            {
+                double dx=abs((x[i]-xold[i])/(1.0e-300+x[i]));
+                resid+=dx*dx;
+                if(dx>tol){ iterate_again=1; break; }
+            }
+            resid=sqrt(resid)/neq;
+            
+            //------------------------------------------------------
+            // return result if converged
+            //------------------------------------------------------
+            if(!iterate_again)
+            {
+                tol = resid;
+                max_iter = k;
+                return 0;
+            }
+            
+            if (omega == 0) { tol = norm(r) / normb; return 3; }
+            
+            xold = x;
+        }
+        
+        tol = resid;
+        return 1;
+    }
+
     //===================================================================================
     // Solving the Matrix Equation A*x == b for x using GSL
     //===================================================================================
@@ -367,12 +483,13 @@ namespace ODE_solver_Rec
                                    double tol, 
                                    int verbose=0)
     {
-        int ifail=0, maxit = 5000;                       // Maximum iterations
+        int ifail=0, maxit = 50000;                       // Maximum iterations
         
-        for(unsigned int i=0; i<x.size(); i++) x[i]=0.0; // reset x-vector
+        //for(unsigned int i=0; i<x.size(); i++) x[i]=0.0; // reset x-vector
         
-        ifail = BiCGSTAB_JC(Jac, x, b, maxit, tol);      // Solve linear system
-        
+        //ifail = BiCGSTAB_JC(Jac, b, x, maxit, tol);      // Solve linear system
+        ifail = BiCGSTAB_JC_II(Jac, b, x, maxit, tol);      // Solve linear system
+
         if(verbose>0 && ifail!=0)
         {
             cout << endl << endl;
@@ -384,6 +501,8 @@ namespace ODE_solver_Rec
             
             if(isnan_loc(tol)) ifail=10;
         }
+        
+        cout << " average tolerance achieved  : " << tol << " with " << maxit << " iterations" << endl;
         
         return ifail;
     }    
@@ -414,7 +533,7 @@ namespace ODE_solver_Rec
     // right hand side of the differential equation system dX/dz = g(z, X)
     //===================================================================================
     void ODE_solver_f(int neq, double z, double *y, double *f, 
-                      ODE_Solver_data &SD)
+                      const ODE_Solver_data &SD)
     {
         //==================================================================
         // evaluate the rhs of system  dy/dz == g(t,y)
@@ -424,7 +543,7 @@ namespace ODE_solver_Rec
     }
     
     void ODE_solver_f_col(int neq, double z, double *y, double *f, 
-                          int col, ODE_Solver_data &SD)
+                          int col, const ODE_Solver_data &SD)
     {
         //==================================================================
         // evaluate the rhs of system  dy/dz == g(t,y)
@@ -1035,7 +1154,7 @@ namespace ODE_solver_Rec
     //===================================================================================
     // Gear's corrector (implicit)
     //===================================================================================
-    double ODE_Solver_compute_ynp1(int order, ODE_solver_Solution &Snp1_new, 
+    double ODE_Solver_compute_ynp1(int order, ODE_solver_Solution &Snp1_new,
                                    const ODE_solver_Solution &Snp1_guess, 
                                    const ODE_solver_Solution &Sn, 
                                    const ODE_solver_Solution &Snm1, 
@@ -1074,12 +1193,12 @@ namespace ODE_solver_Rec
         a0=ODE_Solver_alp0(a1, a2, a3, a4, a5); 
         delta=ODE_Solver_delta0(rho[0], rho[1], rho[2], rho[3], rho[4], a1, a2, a3, a4, a5);
         //
-#ifdef OPENMP_ACTIVATED_ODE    
-#pragma omp parallel for default(shared)	
-#endif	
+#ifdef OPENMP_ACTIVATED_ODE
+#pragma omp parallel for default(shared)
+#endif
         for(int i=0; i<neq; i++) Snp1_new.y[i]=Dznp1*delta*Snp1_guess.dy[i]+a0*Sn.y[i]+a1*Snm1.y[i]
-                                               +a2*Snm2.y[i]+a3*Snm3.y[i]+a4*Snm4.y[i]+a5*Snm5.y[i];    
-        
+                                               +a2*Snm2.y[i]+a3*Snm3.y[i]+a4*Snm4.y[i]+a5*Snm5.y[i];
+
         return delta;   
     }
     
@@ -3178,16 +3297,16 @@ namespace ODE_solver_Rec
                                                  ODE_Solver_info.dY, mess);
 */
             ODE_Solver_Solve_LA_system_PDE_ODE_OAE(*ODE_Solver_info.Jacobian_ptr,
-                                                     ODE_Solver_info.F, 
-                                                     ODE_Solver_info.dY, 
-                                                     ODE_Solver_info.index_ODE,
-                                                     mess);
+                                                   ODE_Solver_info.F,
+                                                   ODE_Solver_info.dY,
+                                                   ODE_Solver_info.index_ODE,
+                                                   mess);
 /*
             ODE_Solver_Solve_LA_system(*ODE_Solver_info.Jacobian_ptr,
                                        ODE_Solver_info.F,
-                                       ODE_Solver_info.dY, 1.0e-6, 1);
+                                       ODE_Solver_info.dY, 1.0e-8, 1);
             
-            wait_f_r();
+//            wait_f_r();
 */
 /*
             ODE_Solver_Solve_LA_system_GSL(*ODE_Solver_info.Jacobian_ptr,
@@ -3258,6 +3377,44 @@ namespace ODE_solver_Rec
     }
     
     //==============================================================================================
+    // to interpolate solution
+    //==============================================================================================
+    void Interpolate_solution(const ODE_Solver_data &ODE_Solver_info,
+                              double zend, ODE_solver_Solution &Sz)
+    {
+        //==========================================================================================
+        // if run was accepted and did not overshoot then Snptr already contains the new solution
+        //==========================================================================================
+        if(zend==ODE_Solver_info.Snptr->z)
+        {
+            Sz.z=ODE_Solver_info.Snptr->z;
+            Sz.y=ODE_Solver_info.Snptr->y;
+            Sz.dy=ODE_Solver_info.Snptr->dy;
+            
+            cout << " no interpolation " << endl;
+        }
+        else // need to interpolate, which can be done using extrapolation routine
+        {
+            Sz.z=zend;
+            ODE_Solver_extrapolate_ynp1(ODE_Solver_info.order, Sz,
+                                        *ODE_Solver_info.Snptr,
+                                        *ODE_Solver_info.Snm1ptr,
+                                        *ODE_Solver_info.Snm2ptr,
+                                        *ODE_Solver_info.Snm3ptr,
+                                        *ODE_Solver_info.Snm4ptr,
+                                        *ODE_Solver_info.Snm5ptr);
+            
+            // also obtain derivatives
+            ODE_solver_f(Sz.y.size(), zend, &Sz.y[0], &Sz.dy[0], ODE_Solver_info);
+            
+            cout << " using interpolation" << endl;
+            cout << ODE_Solver_info.Snptr->z << " " << zend << " " << ODE_Solver_info.Snm1ptr->z << endl;
+        }
+
+        return;
+    }
+
+    //==============================================================================================
     // This routine has can only be called after the setup was done 
     // (ODE_Solver_set_up_solution_and_memory)
     //
@@ -3270,6 +3427,7 @@ namespace ODE_solver_Rec
     // This is the assumes structure: bc, 1, 2, ..., nPDE-3, nPDE-2, bc, nODE, nOAE. 
     //
     //==============================================================================================
+    // Nov       2017: also allow overshooting when zlim = zs+/-Dz_max is beyond zend [JC]
     // Oct 15th, 2013: added adaptive step-size control; Dz_in < Dz < Dz_max will be ensured;
     // to use this option make sure that NOT all relative errors are == 0
     // if this option is not required just set Dz_in==Dz_max (error control will have no effect)
@@ -3287,7 +3445,6 @@ namespace ODE_solver_Rec
                  << endl;
             exit(0);
         }
-        
         //===========================================================================
         // storing number of PDEs
         //===========================================================================
@@ -3300,6 +3457,15 @@ namespace ODE_solver_Rec
         else ODE_Solver_info.direction=-1;
         
         //===========================================================================
+        // check if interpolation is enough
+        //===========================================================================
+        if(ODE_Solver_info.direction*zend>ODE_Solver_info.direction*ODE_Solver_info.Snptr->z)
+        {
+            Interpolate_solution(ODE_Solver_info, zend, Sz);
+            return 0;
+        }
+        
+        //===========================================================================
         // setup
         //===========================================================================
         double zout=zs, zin=zs;
@@ -3308,8 +3474,20 @@ namespace ODE_solver_Rec
         int maxorder=5;
         int messflag=0;
         
-        if(zs!=0.0) Dz_z_max=fabs((zend-zs)/zs);
-        else Dz_z_max=fabs(zend-zs);
+        //===========================================================================
+        // check if overshooting is required
+        //===========================================================================
+        //double zlim=zend;
+        double zlim=zs-ODE_Solver_info.direction*Dz_max;
+        // no overshooting in this case
+        if(ODE_Solver_info.direction*zlim>ODE_Solver_info.direction*zend) zlim=zend;
+        cout << zend << " zlim = " << zlim << endl;
+
+        //===========================================================================
+        // set initial step-size
+        //===========================================================================
+        if(zs!=0.0) Dz_z_max=fabs((zlim-zs)/zs);
+        else Dz_z_max=fabs(zlim-zs);
         
         if(Dz_max!=0.0 && zs!=0.0) Dz_z_max=Dz_max/zs;
         
@@ -3325,15 +3503,15 @@ namespace ODE_solver_Rec
         do{ 
             if(ODE_Solver_info.direction==1) 
             {
-                if(zin<0.0) zout=max(zin*(1.0+Dz_z), zend); 
-                else if(zin>ODE_Solver_info.tolSol) zout=max(zin*(1.0-Dz_z), zend); 
-                else zout=max(-ODE_Solver_info.tolSol, zend); 
+                if(zin<0.0) zout=max(zin*(1.0+Dz_z), zlim);
+                else if(zin>ODE_Solver_info.tolSol) zout=max(zin*(1.0-Dz_z), zlim);
+                else zout=max(-ODE_Solver_info.tolSol, zlim);
             }
             else
             {
-                if(zin<-ODE_Solver_info.tolSol) zout=min(zin*(1.0-Dz_z), zend); 
-                else if(zin>0.0) zout=min(zin*(1.0+Dz_z), zend); 
-                else zout=min(ODE_Solver_info.tolSol, zend); 
+                if(zin<-ODE_Solver_info.tolSol) zout=min(zin*(1.0-Dz_z), zlim);
+                else if(zin>0.0) zout=min(zin*(1.0+Dz_z), zlim);
+                else zout=min(ODE_Solver_info.tolSol, zlim);
             }
             
             LAerror=ODE_Solver_compute_new_Solution_PDE_ODE_OAE(ODE_Solver_info.order, zout,
@@ -3360,7 +3538,7 @@ namespace ODE_solver_Rec
                 // estimate error and next possible stepsize
                 //--------------------------------------------------------
                 ODE_Solver_estimate_error_and_next_possible_step_size(ODE_Solver_info.order,
-                                                                      zin, zout, zend, Dz_z,
+                                                                      zin, zout, zlim, Dz_z,
                                                                       Dz_z_max, ODE_Solver_info,
                                                                       *ODE_Solver_info.Snewptr,
                                                                       *ODE_Solver_info.Snptr,
@@ -3372,8 +3550,6 @@ namespace ODE_solver_Rec
                                                                       messflag);
 
                 Dz_z=max(Dz_z, Dz_in/zout);
-                
-                //cout << Dz_in << " " << Dz_z*zout << " " << Dz_max << endl;
                 
                 //--------------------------------------------------------
                 // accepting the current step
@@ -3400,19 +3576,17 @@ namespace ODE_solver_Rec
             else{ cout << " Unknown error in LA-solver accurred: " << LAerror << endl; exit(1); }
         }       
         while(ODE_Solver_info.direction*zout>ODE_Solver_info.direction*zend);
-        
+
         //===========================================================================
         // if run was accepted then Snptr contains new solution!!!
         //===========================================================================
         ODE_Solver_info.Dz_z_last=Dz_z;
-        //
-        Sz.z=ODE_Solver_info.Snptr->z;
-        Sz.y=ODE_Solver_info.Snptr->y;
-        Sz.dy=ODE_Solver_info.Snptr->dy;
+        
+        //===========================================================================
+        // interpolate solution if needed at zend < zout
+        //===========================================================================
+        Interpolate_solution(ODE_Solver_info, zend, Sz);
         
         return 0;
     }
 }
-
-
-

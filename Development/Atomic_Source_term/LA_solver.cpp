@@ -386,7 +386,7 @@ int BiCGSTAB_JC_II(const Sparse_Matrix &Jac, const vector<double> &b,
             resid+=dx*dx;
             if(dx>tol){ iterate_again=1; break; }
         }
-        resid=sqrt(resid);
+        resid=sqrt(resid)/neq;
         
         //------------------------------------------------------
         // return result if converged

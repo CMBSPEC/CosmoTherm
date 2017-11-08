@@ -71,7 +71,7 @@ int show_messages=0;
 // for atomic source term
 //==================================================================================================
 #include "define_PDE_Atomic_Source_term.h"
-bool include_Atomic_Source_term=1;
+bool include_Atomic_Source_term=0;
 int nShells=10;
 bool do_bb=0, do_fb=1;
 
@@ -506,6 +506,7 @@ void reset_CMB_temperature(const vector<double> &xa,
     //==============================================================================================
     Sz.y[Sz.y.size()-1]=def_PDE_thermalization_Get_Drhoe();
     
+    clear_SolverData(ODE_Solver_info_PDE); // ???
     ODE_Solver_info_PDE.Snewptr=NULL;
     ODE_Solver_set_up_solution_and_memory(Sz, tols, ODE_Solver_info_PDE, fcn_jac_PDE, 0);
 
@@ -804,11 +805,13 @@ void Solve_Thermalization_Problem(double xmin, double xmax,
         //================================================================================
         // set step-size
         //================================================================================
-        if(zout<1.0e+5) dz_z_curr=0.001;
+        if(include_Atomic_Source_term && zout<1.0e+5) dz_z_curr=0.001;
         dz=-dz_z_curr*zin;
         zout=max(ze, zin+dz);
         
-        double Dzm=fabs(dz)/4.0;      // maximal and minimal set;
+        //double Dzm=fabs(dz)/4.0;      // maximal and minimal step;
+        //double Dzm=fabs(dz)/1.0;      // maximal and minimal step;
+        double Dzm=min(fabs(dz)*5.0, fabs(zin-ze));      // maximal and minimal step;
         double Dzl=fabs(dz)/80.0;     // usually enough to just use dz
 
         if(show_messages>=2)
@@ -1038,9 +1041,10 @@ void Solve_Thermalization_Problem(double xmin, double xmax,
     //==============================================================================================
 	// reset global pointers
     //==============================================================================================
+    clear_SolverData(ODE_Solver_info_PDE);
     SPDE_ptr=NULL;
     PDE_ptr=NULL;
-    
+
     return;
 }
 

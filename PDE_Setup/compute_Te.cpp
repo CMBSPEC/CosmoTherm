@@ -1,12 +1,12 @@
 //==================================================================================================
 //
-// Purpose: compute electron temperature using quasi-stationary solution
+// Purpose: compute integrals Gij and Ik as well as the Compton equilibrium electron temperature
 //
 //==================================================================================================
 //
 // Author: Jens Chluba
 // first implementation: June  2011
-// last modification   : April 2013
+// last modification   : Nov   2017
 //
 //==================================================================================================
 
@@ -69,9 +69,8 @@ double DG31_integral(double logx)
 double DI4_integral(double logx)
 {
     double x=exp(logx);
-    double exp_mx=exp(-x), dum=(1.0+exp_mx)/(1.0-exp_mx);
     double Dn=Dn_func_Te_Ints(x);
-    return pow(x, 5)*Dn*dum;
+    return pow(x, 5)*Dn*one_plus_2_np(x);
 }
 
 //==================================================================================================
@@ -122,9 +121,6 @@ void compute_DGi_Integrals(const vector<double> &xarr,
     double D1=0.0;
     double D2=0.0;
     
-#ifdef OPENMP_ACTIVATED
-#pragma omp parallel for default(shared) reduction(+:D1, D2)
-#endif
     for(int k=indbuf_low; k<(int)xarr.size()-indbuf_high; k++)
     {
         double x3=pow(xarr[k], 3);
@@ -154,9 +150,6 @@ void compute_Te_eq_and_Integrals(const vector<double> &xarr,
     double D2=0.0;
     double D3=0.0;
 
-#ifdef OPENMP_ACTIVATED    
-#pragma omp parallel for default(shared) reduction(+:D1, D2)
-#endif	
     for(int k=indbuf_low; k<(int)xarr.size()-indbuf_high; k++)
     {
         double x3=pow(xarr[k], 3);
@@ -179,7 +172,7 @@ void compute_Te_eq_and_Integrals(const vector<double> &xarr,
 
 //==================================================================================================
 //
-// integrand for escape integral
+// integrand for emission integral in terms of energy density (== int x^3 * dn_dtau dx)
 //
 //==================================================================================================
 double Dn_func_TDC_BR_Ints(double logx)
@@ -238,7 +231,7 @@ void compute_TDC_BR_Integrals(const vector<double> &xarr,
     }
     else update_spline_coeffies_JC(Te_Ints_memindex, np, &xarr[0], &Fwork[0]);
 
-    drho_dtau_drho_e=Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, 
+    drho_dtau_drho_e=Integrate_using_Patterson_adaptive(xmin, xmax, epsrel,
                                                         epsabs, Dn_func_TDC_BR_Ints);
     
     return;
@@ -292,7 +285,7 @@ void compute_TDC_BR_C_Integrals(const vector<double> &xarr,
 double compute_TDC_BR(const vector<double> &xarr, 
                     const vector<double> &yarr,
                     double phi,
-                    vars_PDE_def &DEF)
+                    const vars_PDE_def &DEF)
 {
     int np=xarr.size();
     vector<double> Fwork(np, 0.0);
@@ -333,13 +326,10 @@ double compute_TDC_BR(const vector<double> &xarr,
                       const vector<double> &yarr,
                       const vector<double> Int_li,
                       double phi,
-                      vars_PDE_def &DEF)
+                      const vars_PDE_def &DEF)
 {
     double r=0.0;
     
-#ifdef OPENMP_ACTIVATED    
-#pragma omp parallel for default(shared) reduction(+:r)	
-#endif	
     for(int k=indbuf_low; k<(int)xarr.size()-indbuf_high; k++)
     {
         double x=xarr[k], exp_mx_phi=pow(DEF.exp_mx[k], phi);
@@ -359,7 +349,7 @@ double compute_TDC_BR(const vector<double> &xarr,
 //==================================================================================================
 double compute_TDC_BR_drho(const vector<double> &xarr, 
                            const vector<double> &yarr,
-                           vars_PDE_def &DEF)
+                           const vars_PDE_def &DEF)
 {
     double drho=DEF.Te/DEF.Tg*1.0e-8;
     double phi=DEF.Tg/(DEF.Te+drho*DEF.Tg);
@@ -376,7 +366,7 @@ double compute_TDC_BR_drho(const vector<double> &xarr,
 double compute_TDC_BR_drho(const vector<double> &xarr, 
                            const vector<double> &yarr,
                            const vector<double> Int_li,
-                           vars_PDE_def &DEF)
+                           const vars_PDE_def &DEF)
 {
     double drho=DEF.Te/DEF.Tg*1.0e-8;
     double phi=DEF.Tg/(DEF.Te+drho*DEF.Tg);
@@ -392,7 +382,7 @@ double compute_TDC_BR_drho(const vector<double> &xarr,
 //==================================================================================================
 void compute_TDC_BR_drho(const vector<double> &xarr, 
                          const vector<double> &yarr,
-                         vars_PDE_def &DEF, 
+                         const vars_PDE_def &DEF,
                          double &HDCBR, double &dHDCBR_drho)
 {
     dHDCBR_drho=compute_TDC_BR_drho(xarr, yarr, DEF);
@@ -400,6 +390,30 @@ void compute_TDC_BR_drho(const vector<double> &xarr,
     
     return;
 }
+
+//==================================================================================================
+// emission integral derivative with respect to rho assuming (rho - 1) << 1
+//==================================================================================================
+double compute_TDC_BR_drho_linearized(const vector<double> &xarr,
+                                      const vector<double> &yarr,
+                                      const vector<double> Int_li,
+                                      const vars_PDE_def &DEF)
+{
+    double dHDCBR_drho=0.0;
+    
+    for(int k=indbuf_low; k<(int)xarr.size()-indbuf_high; k++)
+    {
+        double x=xarr[k];
+        double dF=x/DEF.one_m_exp_mx[k];
+        double K_x=DEF.Gaunt(x, DEF.exp_mx[k], DEF.exp_mx[k],
+                             DEF.Tg, DEF.Tg, DEF.Np, DEF.NHeII, DEF.NHeIII);
+        
+        dHDCBR_drho+=K_x*dF*Int_li[k];
+    }
+
+    return dHDCBR_drho;
+}
+
 
 //==================================================================================================
 //==================================================================================================

@@ -15,9 +15,11 @@
 
 //==================================================================================================
 double one_minus_exp_mx(double x);                   // == 1-exp(-x)
+double one_plus_2_np(double x);                      // == 1 + 2 np  == xi(x) in CosmoTherm paper
+double m_np_1_plus_np(double x);                     // == -np(1+np) == zeta(x) in CosmoTherm paper
 
 double nbb_func(double x);                           // == 1/(exp(x)-1)
-double nG_func(double x);                            // == x exp(x)/(exp(x)-1)^2
+double nG_func(double x);                            // == x exp(x)/(exp(x)-1)^2 == - x * zeta(x)
 double nY_func(double x);                            // == nG(x)(x coth(x/2)-4)
 double nM_func(double x);                            // == nG(x)(0.4561-1/x)
 

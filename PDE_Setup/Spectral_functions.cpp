@@ -23,10 +23,10 @@ using namespace std;
 
 //==================================================================================================
 //
-// set initial data and functions
+// spectral functions
 //
 //==================================================================================================
-double one_minus_exp_mx(double x)
+double one_minus_exp_mx(double x) // == 1 - exp(-x)
 {
     //==============================================================================================
     // for small x use series expansion for 1-exp(-x)
@@ -35,6 +35,13 @@ double one_minus_exp_mx(double x)
     else return 1.0-exp(-x);
 }
 
+double one_plus_2_np(double x)   // == 1 + 2 np  == xi(x) in CosmoTherm paper
+{ return (1.0+exp(-x))/one_minus_exp_mx(x); }
+
+double m_np_1_plus_np(double x)  // == -np(1+np) == zeta(x) in CosmoTherm paper
+{ return -exp(-x)/pow(one_minus_exp_mx(x), 2); }
+    
+    
 //==================================================================================================
 double nbb_func(double x){ return exp(-x)/one_minus_exp_mx(x); }
 

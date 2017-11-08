@@ -856,6 +856,9 @@ void def_d2rho_dz_drho(double z,
     {
         double dHDCBR=compute_TDC_BR_drho(xi, yi, PDE_D.LG.Int_li, DEF)/(4.0*DEF.G31*DEF.Th_g);
 
+        //double dte=compute_TDC_BR_drho_linearized(xi, yi, PDE_D.LG.Int_li, DEF)/(4.0*DEF.G31*DEF.Th_g);
+        //cout << " " << dHDCBR << " " << dte << endl;
+        
         drho_dz+=-L_C*dHDCBR;
     }
     
