@@ -3375,44 +3375,6 @@ namespace ODE_solver_Rec
         
         return 0;
     }
-    
-    //==============================================================================================
-    // to interpolate solution
-    //==============================================================================================
-    void Interpolate_solution(const ODE_Solver_data &ODE_Solver_info,
-                              double zend, ODE_solver_Solution &Sz)
-    {
-        //==========================================================================================
-        // if run was accepted and did not overshoot then Snptr already contains the new solution
-        //==========================================================================================
-        if(zend==ODE_Solver_info.Snptr->z)
-        {
-            Sz.z=ODE_Solver_info.Snptr->z;
-            Sz.y=ODE_Solver_info.Snptr->y;
-            Sz.dy=ODE_Solver_info.Snptr->dy;
-            
-            cout << " no interpolation " << endl;
-        }
-        else // need to interpolate, which can be done using extrapolation routine
-        {
-            Sz.z=zend;
-            ODE_Solver_extrapolate_ynp1(ODE_Solver_info.order, Sz,
-                                        *ODE_Solver_info.Snptr,
-                                        *ODE_Solver_info.Snm1ptr,
-                                        *ODE_Solver_info.Snm2ptr,
-                                        *ODE_Solver_info.Snm3ptr,
-                                        *ODE_Solver_info.Snm4ptr,
-                                        *ODE_Solver_info.Snm5ptr);
-            
-            // also obtain derivatives
-            ODE_solver_f(Sz.y.size(), zend, &Sz.y[0], &Sz.dy[0], ODE_Solver_info);
-            
-            cout << " using interpolation" << endl;
-            cout << ODE_Solver_info.Snptr->z << " " << zend << " " << ODE_Solver_info.Snm1ptr->z << endl;
-        }
-
-        return;
-    }
 
     //==============================================================================================
     // This routine has can only be called after the setup was done 
@@ -3427,7 +3389,6 @@ namespace ODE_solver_Rec
     // This is the assumes structure: bc, 1, 2, ..., nPDE-3, nPDE-2, bc, nODE, nOAE. 
     //
     //==============================================================================================
-    // Nov       2017: also allow overshooting when zlim = zs+/-Dz_max is beyond zend [JC]
     // Oct 15th, 2013: added adaptive step-size control; Dz_in < Dz < Dz_max will be ensured;
     // to use this option make sure that NOT all relative errors are == 0
     // if this option is not required just set Dz_in==Dz_max (error control will have no effect)
@@ -3475,19 +3436,10 @@ namespace ODE_solver_Rec
         int messflag=0;
         
         //===========================================================================
-        // check if overshooting is required
-        //===========================================================================
-        //double zlim=zend;
-        double zlim=zs-ODE_Solver_info.direction*Dz_max;
-        // no overshooting in this case
-        if(ODE_Solver_info.direction*zlim>ODE_Solver_info.direction*zend) zlim=zend;
-        cout << zend << " zlim = " << zlim << endl;
-
-        //===========================================================================
         // set initial step-size
         //===========================================================================
-        if(zs!=0.0) Dz_z_max=fabs((zlim-zs)/zs);
-        else Dz_z_max=fabs(zlim-zs);
+        if(zs!=0.0) Dz_z_max=fabs((zend-zs)/zs);
+        else Dz_z_max=fabs(zend-zs);
         
         if(Dz_max!=0.0 && zs!=0.0) Dz_z_max=Dz_max/zs;
         
@@ -3503,15 +3455,15 @@ namespace ODE_solver_Rec
         do{ 
             if(ODE_Solver_info.direction==1) 
             {
-                if(zin<0.0) zout=max(zin*(1.0+Dz_z), zlim);
-                else if(zin>ODE_Solver_info.tolSol) zout=max(zin*(1.0-Dz_z), zlim);
-                else zout=max(-ODE_Solver_info.tolSol, zlim);
+                if(zin<0.0) zout=max(zin*(1.0+Dz_z), zend);
+                else if(zin>ODE_Solver_info.tolSol) zout=max(zin*(1.0-Dz_z), zend);
+                else zout=max(-ODE_Solver_info.tolSol, zend);
             }
             else
             {
-                if(zin<-ODE_Solver_info.tolSol) zout=min(zin*(1.0-Dz_z), zlim);
-                else if(zin>0.0) zout=min(zin*(1.0+Dz_z), zlim);
-                else zout=min(ODE_Solver_info.tolSol, zlim);
+                if(zin<-ODE_Solver_info.tolSol) zout=min(zin*(1.0-Dz_z), zend);
+                else if(zin>0.0) zout=min(zin*(1.0+Dz_z), zend);
+                else zout=min(ODE_Solver_info.tolSol, zend);
             }
             
             LAerror=ODE_Solver_compute_new_Solution_PDE_ODE_OAE(ODE_Solver_info.order, zout,
@@ -3538,7 +3490,7 @@ namespace ODE_solver_Rec
                 // estimate error and next possible stepsize
                 //--------------------------------------------------------
                 ODE_Solver_estimate_error_and_next_possible_step_size(ODE_Solver_info.order,
-                                                                      zin, zout, zlim, Dz_z,
+                                                                      zin, zout, zend, Dz_z,
                                                                       Dz_z_max, ODE_Solver_info,
                                                                       *ODE_Solver_info.Snewptr,
                                                                       *ODE_Solver_info.Snptr,
@@ -3581,11 +3533,6 @@ namespace ODE_solver_Rec
         // if run was accepted then Snptr contains new solution!!!
         //===========================================================================
         ODE_Solver_info.Dz_z_last=Dz_z;
-        
-        //===========================================================================
-        // interpolate solution if needed at zend < zout
-        //===========================================================================
-        Interpolate_solution(ODE_Solver_info, zend, Sz);
         
         return 0;
     }
