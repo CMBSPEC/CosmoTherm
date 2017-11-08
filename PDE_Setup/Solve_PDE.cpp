@@ -71,9 +71,9 @@ int show_messages=0;
 // for atomic source term
 //==================================================================================================
 #include "define_PDE_Atomic_Source_term.h"
-bool include_Atomic_Source_term=0;
+bool include_Atomic_Source_term=1;
 int nShells=10;
-bool do_bb=1, do_fb=0;
+bool do_bb=0, do_fb=1;
 
 //==================================================================================================
 //
@@ -286,9 +286,10 @@ double Solve_global_energetics(double zs, double ze, Cosmos &cosm, string path, 
         //================================================================================
         // do time-step
         //================================================================================
-        ODE_Solver_Solve_history(zin, zout, 1.0e-8*zin, 5.0e-5*zin, Sz_e, ODE_Solver_info_PDE_e);
+        // comment JC: might have do do finer resolution for Greens function cases
+        ODE_Solver_Solve_history(zin, zout, 1.0e-8*zin, 0.001*zin, Sz_e, ODE_Solver_info_PDE_e);
         
-//        cout << zout << " " << Sz_e.y[0] << " " << Sz_e.y[1] << " " << Sz_e.y[2] << endl;
+        //cout << zout << " " << Sz_e.y[0] << " " << Sz_e.y[1] << " " << Sz_e.y[2] << endl;
         
         ofile << zout 
               << " " << fabs(Sz_e.y[0])
@@ -720,7 +721,8 @@ void Solve_Thermalization_Problem(double xmin, double xmax,
         // start with smaller steps initally
         if(zout>zs*min(0.98, 1.0 - 2*dz_z) && Te_mode!=9)
         {
-            dz_z_curr=dz_z/20.0;
+            //dz_z_curr=dz_z/20.0; // very safe. This was used previously
+            dz_z_curr=dz_z/2.0;
         }
 
         //================================================================================
@@ -802,6 +804,7 @@ void Solve_Thermalization_Problem(double xmin, double xmax,
         //================================================================================
         // set step-size
         //================================================================================
+        if(zout<1.0e+5) dz_z_curr=0.001;
         dz=-dz_z_curr*zin;
         zout=max(ze, zin+dz);
         
@@ -827,8 +830,9 @@ void Solve_Thermalization_Problem(double xmin, double xmax,
         // approximate update for ye-parameter & Gi integrals
         //================================================================================
         update_ye(zout, dz);
-        update_DGi_Integrals(SPDE_D.xarr, SPDE_D.yarr, PDE_D.LG.Int_li);
-        
+        update_DGi_Integrals(SPDE_D.xarr, Sz.y, PDE_D.LG.Int_li); // bug ???
+        //update_DGi_Integrals(SPDE_D.xarr, SPDE_D.yarr, PDE_D.LG.Int_li);
+
         //================================================================================
         double Tz=cosm.TCMB(zout);
         double Tg=def_PDE_thermalization_Get_Tg(), Te=(1.0+Sz.y.back())*Tg;
@@ -837,16 +841,6 @@ void Solve_Thermalization_Problem(double xmin, double xmax,
         double ye=def_PDE_thermalization_Get_ye();
         double Dye=def_PDE_thermalization_Get_Dye();
         double yg=def_PDE_thermalization_Get_yg();
-        
-        //================================================================================
-        // compute atomic source term
-        //================================================================================
-        if(include_Atomic_Source_term)
-        {
-            vector<double> dnx_dt;
-            compute_source_terms_atomic(cosm, nShells, SPDE_D.xarr, SPDE_D.yarr,
-                                        Tg, Te, do_bb, do_fb, dnx_dt);
-        }
         
         //================================================================================
         if(show_messages>=3) 
@@ -924,6 +918,28 @@ void Solve_Thermalization_Problem(double xmin, double xmax,
         output_count++;
         
         if(show_messages>=2) cout << endl;
+        
+        //================================================================================
+        // compute atomic source term and add it as simple correction
+        //================================================================================
+        if(include_Atomic_Source_term && zin<1.0e+5)
+        {
+            vector<double> dnx_dz(SPDE_D.xarr.size());
+            
+            compute_source_terms_atomic(zout, cosm, nShells, SPDE_D.xarr, Sz.y,
+                                        Tg, Te, do_bb, do_fb, dnx_dz);
+            
+            //for(int k=0; k<(int)Sz.y.size(); k++)
+            //    if(SPDE_D.xarr[k]<10.0 && SPDE_D.xarr[k]>0.1)
+            //        cout << Sz.y[k] << " " << SPDE_D.yarr[k] << " "
+            //             << (zout-zin)*dnx_dz[k] << " "
+            //             << Sz.y[k] + (zout-zin)*dnx_dz[k] << endl;
+            
+            //for(int k=0; k<(int)Sz.y.size(); k++) Sz.y[k]+=(zout-zin)*dnx_dz[k];
+            
+            //ODE_Solver_info_PDE.Snewptr=NULL;
+            //ODE_Solver_set_up_solution_and_memory(Sz, tols, ODE_Solver_info_PDE, fcn_jac_PDE, 0);
+        }
 
         zin=zout;
     }

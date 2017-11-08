@@ -19,12 +19,12 @@
 
 using namespace std;
 
-void compute_source_terms_atomic(const Cosmos &cosm, int nShells,
+void compute_source_terms_atomic(double z, Cosmos &cosm, int nShells,
                                  const vector<double> &xarr,
                                  const vector<double> &Dnarr,
                                  double Tg, double Te,
                                  bool do_bb, bool do_fb,
-                                 vector<double> &dnx_dt);
+                                 vector<double> &dnx_dz);
 
 #endif
 //==================================================================================================

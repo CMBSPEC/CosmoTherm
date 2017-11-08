@@ -1,6 +1,7 @@
 //====================================================================================================================
 //
 // The code computes plasma emissivities given a spectral distortion from a blackbody at the electron temperature
+// All outputs are in units Ne Nc c sigT.
 //
 // Author: Jens Chluba and Abir Sarkar
 // The University of Manchester
@@ -33,6 +34,10 @@
 #include "Atom.h"
 #include "Transition_matrix_setup_Thermalization.h"
 #include "LA_solver.h"
+
+//====================================================================================================================
+void Set_do_Nnu();    // return N_nu=<2 nu^2/c^2 * dnx_dt>_bin
+void unSet_do_Nnu();  // return <dnx_dt>_bin
 
 double one_m_expmx(double x);
 

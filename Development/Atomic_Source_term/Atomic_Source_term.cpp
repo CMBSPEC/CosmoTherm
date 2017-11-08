@@ -1,6 +1,7 @@
 //====================================================================================================================
 //
-// The code computes plasma emissivities given a spectral distortion from a blackbody at the electron temperature
+// The code computes plasma emissivities given a spectral distortion from a blackbody at the electron temperature.
+// All outputs are in units Ne Nc c sigT.
 //
 // Author: Jens Chluba and Abir Sarkar
 // The University of Manchester
@@ -37,8 +38,8 @@
 //====================================================================================================================
 // settings for code
 //====================================================================================================================
-bool do_Nnu=1;                       // return N_nu=2 nu^2/c^2 * n_x instead of occupation number n_x
-bool stim_emission=1;                // if factor (1+n_bb) is present or taken out; default == 1
+bool do_Nnu=1;                      // return N_nu=<2 nu^2/c^2 * dnx_dt>_bin instead of occupation number <dnx_dt>_bin
+bool stim_emission=1;               // if factor (1+n_bb) is present or taken out; default == 1
 int verbosity_Atomic_Source_term=0;
 
 //====================================================================================================================
@@ -50,6 +51,10 @@ double eps_fb=1.0e-6;              // define width of free-bound emission profil
 
 //====================================================================================================================
 using namespace std;
+
+//====================================================================================================================
+void Set_do_Nnu(){ do_Nnu=1; return; }   // return N_nu=<2 nu^2/c^2 * dnx_dt>_bin
+void unSet_do_Nnu(){ do_Nnu=0; return; } // return <dnx_dt>_bin
 
 //====================================================================================================================
 // locate frequency bin
@@ -130,7 +135,7 @@ void compute_conductances_bb(int n, int np, int bin, double qe, double (*Dn_n_fp
     double stim=(stim_emission ? 1.0/one_m_expmx(x21) : 1.0);              // == (1+nij) or 1
     double mu21=mu_func(x21, Dn_n_fptr);
     if(!do_Nnu) stim*=pow(const_cl/HIAtom.Level(1).nu_ul(np, n), 2)/(2.0*FOURPI);  // conversion to occupation #
-
+    
     double q_nplp_gwp=exp(const_h_kb*HIAtom.Level(np, 0).Get_nu_ion()/Tg);
     
     for(int l=0; l<n; l++)
