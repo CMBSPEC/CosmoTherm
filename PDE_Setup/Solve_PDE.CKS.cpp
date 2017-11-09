@@ -76,23 +76,23 @@ void Solve_Thermalization_Problem_CKS(double xmin, double xmax,
     string path_f=THERMALIZEPATH;
 
 /*    vector<string> sources(6);
-    sources[0]=path_f+"/Modules/Sac.dat";
-    sources[1]=path_f+"/Modules/SH.dat";
-    sources[2]=path_f+"/Modules/SE.dat";
-    sources[3]=path_f+"/Modules/SYSZ.dat";
-    sources[4]=path_f+"/Modules/Sea.dat";
-    sources[5]=path_f+"/Modules/out1.dat";
+    sources[0]=path_f+"/Modules/Dissipation_Sources/Sac.dat";
+    sources[1]=path_f+"/Modules/Dissipation_Sources/SH.dat";
+    sources[2]=path_f+"/Modules/Dissipation_Sources/SE.dat";
+    sources[3]=path_f+"/Modules/Dissipation_Sources/SYSZ.dat";
+    sources[4]=path_f+"/Modules/Dissipation_Sources/Sea.dat";
+    sources[5]=path_f+"/Modules/Dissipation_Sources/out1.dat";
     load_source_functions(Axi, sources);
 */    
     //==============================================================================================
     // load source terms according to CKS2012
     //==============================================================================================
-//    load_source_functions_all(Axi, path_f+"/Modules/Sources.nS_0.96.nrun_0.dat");
-//    load_source_functions_all(Axi, path_f+"/Modules/Sources.nS_0.96.nrun_m0.0336.dat");
-//    load_source_functions_all(Axi, path_f+"/Modules/Sources.nS_0.96.nrun_m0.0265.dat");
-//    load_source_functions_all(Axi, path_f+"/Modules/Sources.nS_1.027.nrun_m0.034.dat");
-//    load_source_functions_all(Axi, path_f+"/Modules/Sources.nS_1.027.nrun_m0.01.dat");
-//    load_source_functions_all(Axi, path_f+"/Modules/Sources.nS_1.1.nrun_m0.0513.dat");
+//    load_source_functions_all(Axi, path_f+"/Modules/Dissipation_Sources/Sources.nS_0.96.nrun_0.dat");
+//    load_source_functions_all(Axi, path_f+"/Modules/Dissipation_Sources/Sources.nS_0.96.nrun_m0.0336.dat");
+//    load_source_functions_all(Axi, path_f+"/Modules/Dissipation_Sources/Sources.nS_0.96.nrun_m0.0265.dat");
+//    load_source_functions_all(Axi, path_f+"/Modules/Dissipation_Sources/Sources.nS_1.027.nrun_m0.034.dat");
+//    load_source_functions_all(Axi, path_f+"/Modules/Dissipation_Sources/Sources.nS_1.027.nrun_m0.01.dat");
+//    load_source_functions_all(Axi, path_f+"/Modules/Dissipation_Sources/Sources.nS_1.1.nrun_m0.0513.dat");
 
     load_source_functions_all(Axi, source_file);
 

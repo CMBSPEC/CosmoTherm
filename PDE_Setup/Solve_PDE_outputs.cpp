@@ -1,5 +1,155 @@
 //==================================================================================================
 //
+// to output solution for spectrum
+//
+//==================================================================================================
+void output_solution(ofstream &ofile, double zout, double yg,
+                     double T0, double Tg, double Te,
+                     vector<double> &xarr, vector<double> &yarr)
+{
+    vector<double> K=def_PDE_thermalization_Get_Kx();
+    
+    ofile << "# spectral distortion at z= " << scientific << zout << endl;
+    ofile << "# and                    yg= " << scientific << yg << endl;
+    ofile << "# columns are: x, x^3*Dn_x, x^3*n_x, Dn_x/nPl_x, (T-TCMB)/TCMB, ";
+    ofile << " DI [1e-26 W m^-2 s^-1 Hz^-1 sr^-1], DI_CMB [1e-26 W m^-2 s^-1 Hz^-1 sr^-1],";
+    ofile << " mug, mue, K_x\n#" << endl;
+    
+    double fac=2.0*const_h/const_cl/const_cl/pow(const_h_kb/T0, 3)*1.0e+26/1.0e+3; // ~ 2.701e+8
+    
+    for(int i=0; i<(int)xarr.size(); i++)
+    {
+        double x=xarr[i];
+        double npl_x=nbb_func(x);
+        double G_x=nG_func(x);
+        double DT_T=def_PDE_thermalization_Get_Tg_fac()-1.0;
+        
+        ofile << x
+        << " " << yarr[i]*pow(x, 3) << " " << (yarr[i]+npl_x)*pow(x, 3)
+        << " " << yarr[i]/npl_x
+        << " " << compute_Tg_x(x, yarr[i], def_PDE_thermalization_Get_Tg_fac())-1.0
+        << " " << fac*yarr[i]*pow(x, 3)
+        << " " << fac*(yarr[i]+G_x*DT_T)*pow(x, 3)
+        << " " << compute_mu(x, yarr[i], Tg, Tg)
+        << " " << compute_mu(x, yarr[i], Tg, Te)
+        << " " << K[i] << endl;
+    }
+    
+    ofile.close();
+    
+    return;
+}
+
+//==================================================================================================
+void output_solution(int output_count, string path, string endname,
+                     double zout, double yg,
+                     double T0, double Tg, double Te,
+                     vector<double> &xarr, vector<double> &yarr)
+{
+    string fname=path+"./temp/Sol/sol."+int_to_string(output_count, 6)+endname;
+    ofstream ofile(fname.c_str());
+    ofile.precision(16);
+    
+    output_solution(ofile, zout, yg, T0, Tg, Te, xarr, yarr);
+    
+    //wait_f_r();
+    
+    return;
+}
+
+//==================================================================================================
+void output_Greens(string path, string endname,
+                   double zs, double zh, double ze,
+                   double T0, double Tg, double Te, double Tz,
+                   double Teff, double TeffN,
+                   double J_bb,
+                   vector<double> &xarr, vector<double> &yarr)
+{
+    string fname=path+"./Dn_0"+endname;
+    ofstream ofile(fname.c_str());
+    ofile.precision(16);
+    
+    ofile << "# spectral distortion at z= " << scientific << ze << endl;
+    ofile << "# columns are: x, nu [GHz], x^3*Dn_x, (T-TCMB)/TCMB, ";
+    ofile << " DI [1e-26 W m^-2 s^-1 Hz^-1 sr^-1], mug\n#" << endl;
+    
+    ofile << "# below zh || ze || Drho/rho || Te || Tg || Tz || Teff || TeffN || T0 || J_bb" << endl;
+    ofile << "# " << zh << " " << ze << " " << compute_Drho_rho(ze, zs)
+    << " " << Te << " " << Tg << " " << Tz
+    << " " << Teff << " " << TeffN << " " << T0 << " " << J_bb << "\n#" << endl;
+    
+    double fac=2.0*const_h/const_cl/const_cl/pow(const_h_kb/T0, 3)*1.0e+26/1.0e+3; // ~ 2.701e+8
+    
+    for(int i=0; i<(int)xarr.size(); i++)
+    {
+        double x=xarr[i], nuGHz=x/(const_h_kb/T0)/1.0e+9;
+        
+        if(!(x<1.0e-3 || x>40.0))
+            ofile << scientific << x << " "
+            << nuGHz << " " << yarr[i]*pow(x, 3) << " "
+            << compute_Tg_x(x, yarr[i], def_PDE_thermalization_Get_Tg_fac())-1.0 << " "
+            << fac*yarr[i]*pow(x, 3) << " "
+            << compute_mu(x, yarr[i], Tg, Tg) << " "
+            << endl;
+    }
+    
+    ofile.close();
+    
+    return;
+}
+
+//==================================================================================================
+void output_Greens_nu(string path, string endname,
+                      double zs, double x0, double ze,
+                      double T0, double Tg, double Te, double Tz,
+                      double Teff, double TeffN,
+                      double J_bb, double Drho_rho_in,
+                      vector<double> &xarr, vector<double> &yarr)
+{
+    string fname=path+"./Dn_0"+endname;
+    ofstream ofile(fname.c_str());
+    ofile.precision(8);
+    
+    ofile << "# spectral distortion at z= " << scientific << ze << endl;
+    ofile << "# columns are: x, nu [GHz], x^3*Dn_x, (T-TCMB)/TCMB, ";
+    ofile << " DI [1e-26 W m^-2 s^-1 Hz^-1 sr^-1], mug\n#" << endl;
+    
+    double DN_N_in=def_PDE_thermalization_Get_DN_N_i();
+    
+    ofile << "# below x0 || ze || Drho/rho || Te || Tg || Tz || Teff || TeffN || T0 || J_bb "
+    << "|| DN_N_in || Drho_rho_in" << endl;
+    ofile << "# " << x0 << " " << ze << " " << compute_Drho_rho(ze, zs)
+    << " " << Te << " " << Tg << " " << Tz
+    << " " << Teff << " " << TeffN << " " << T0 << " " << J_bb
+    << " " << DN_N_in << " " << Drho_rho_in << "\n#" << endl;
+    
+    double fac=2.0*const_h/const_cl/const_cl/pow(const_h_kb/T0, 3)*1.0e+26/1.0e+3; // ~ 2.701e+8
+    double norm=DN_N_in;
+    
+    for(int i=0; i<(int)xarr.size(); i++)
+    {
+        double x=xarr[i], nuGHz=x/(const_h_kb/T0)/1.0e+9;
+        
+        if(!(x<1.0e-3 || x>40.0))
+            ofile << scientific << x << " "
+            << nuGHz << " " << yarr[i]/norm*pow(x, 3) << " "
+            << yarr[i]/norm/x0*pow(x, 3) << " "
+            << (compute_Tg_x(x, yarr[i], def_PDE_thermalization_Get_Tg_fac())-1.0)/norm << " "
+            << (compute_Tg_x(x, yarr[i], def_PDE_thermalization_Get_Tg_fac())-1.0)/norm/x0 << " "
+            << fac*yarr[i]/norm*pow(x, 3) << " "
+            << fac*yarr[i]/norm/x0*pow(x, 3) << " "
+            << compute_mu(x, yarr[i], Tg, Tg)/norm << " "
+            << compute_mu(x, yarr[i], Tg, Tg)/norm/x0 << " "
+            << endl;
+    }
+    
+    ofile.close();
+    
+    return;
+}
+
+//==================================================================================================
+//
 // to outputs for approximiations and special functions
 //
 //==================================================================================================

@@ -9,6 +9,7 @@
 // last modification   : Nov   2017
 //
 //==================================================================================================
+// Nov 8 2017: added linearized version for BR + DC emission integral
 
 #include <iostream>
 #include <string>

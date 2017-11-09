@@ -59,6 +59,9 @@ struct define_PDE_runflags
 
 define_PDE_runflags def_run={1, 1};  // default setting
 
+//--------------------------------------------------------------------------------------------------
+// these are settings for temperature evolution equation
+//--------------------------------------------------------------------------------------------------
 bool include_distortion=1;
 bool include_H_DCBR=1;
 bool include_dH_DCBR=1;
