@@ -6,9 +6,10 @@
 //
 // Author: Jens Chluba
 // first implementation: June 2011
-// last modification   : Oct  2013
+// last modification   : Nov  2017
 //
 //==================================================================================================
+// 09.11.2017: added general control of run parameters
 // 03.04.2012: added runmode that starts with mu=const
 // 08.04.2013: added possibility to reset reference temperature
 // 14.10.2013: changed step-size setting and update function for temperature shift
@@ -17,6 +18,21 @@
 #define Solve_PDE_H
 
 #include "Cosmos.h"
+
+//==================================================================================================
+//
+// General control of runs
+//
+//==================================================================================================
+void Set_verbosity_PDE_Solver(int v);
+void Silence_PDE_Solver();
+void Do_careful_initial_part();        // if set, then the inital 0.02 of redshift range are sampled
+                                       // very finely. This can be required for high accuracy
+
+void No_careful_initial_part();
+
+void Do_temperature_shift();
+void No_temperature_shift();
 
 //==================================================================================================
 //

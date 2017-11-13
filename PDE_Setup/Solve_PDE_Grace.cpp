@@ -7,6 +7,27 @@
 string print_sel="DIx";
 
 //===================================================================
+// set x and y axis label and tick sizes
+//===================================================================
+void set_axis_label_fonts(string focused_graph,
+                          string sizelabel,
+                          string size_ticklabel)
+{
+    string command ="FOCUS "+focused_graph;
+    GracePrintf(command.c_str());
+    command ="YAXIS LABEL CHAR SIZE "+sizelabel;
+    GracePrintf(command.c_str());
+    command ="YAXIS TICKLABEL CHAR SIZE "+size_ticklabel;
+    GracePrintf(command.c_str());
+    command ="XAXIS LABEL CHAR SIZE "+sizelabel;
+    GracePrintf(command.c_str());
+    command ="XAXIS TICKLABEL CHAR SIZE "+size_ticklabel;
+    GracePrintf(command.c_str());
+
+    return;
+}
+
+//===================================================================
 // grace output
 //===================================================================
 void prepare_Grace(bool write_to_disk)
@@ -31,28 +52,23 @@ void prepare_Grace(bool write_to_disk)
         GracePrintf("DEVICE \"JPEG\" OP \"quality:100\"");
     }
     
-    GracePrintf("ARRANGE(2, 1, 0.1, 0.1, 0.25)");
+    GracePrintf("ARRANGE(2, 1, 0.1, 0.1, 0.08)");
 
 	//===============================================================
-	// Send some initialization commands to Grace 
+	// Send some initialization commands to Grace [G0]
 	//===============================================================
     GracePrintf("FOCUS G0");
-	GracePrintf("XAXIS LABEL \"\\1x\"");
+    set_axis_label_fonts("G0", "1.0", "1.0");
+//    GracePrintf("XAXIS LABEL \"\\1x\"");
+    GracePrintf("XAXIS LABEL \" \"");
 	GracePrintf("YAXIS LABEL \"\\1x\\S\\03\\N \\xD\\1n\\s\\1x\"");
-	GracePrintf("YAXIS LABEL CHAR SIZE 0.9");
-	GracePrintf("YAXIS TICKLABEL CHAR SIZE 0.95");
-	GracePrintf("XAXIS LABEL CHAR SIZE 0.9");
-	GracePrintf("XAXIS TICKLABEL CHAR SIZE 0.95");
-    
-	//===============================================================
-	// Send some initialization commands to Grace 
-	//===============================================================
+
 	GracePrintf("world xmax 150.0");
 	GracePrintf("world xmin 0.0001");
 	GracePrintf("world ymax  2.0e-3");
 	GracePrintf("world ymin -1.5e-3");
 	GracePrintf("view xmin 0.18");
-	GracePrintf("view xmax 1.25");
+	GracePrintf("view xmax 1.3");
 //	GracePrintf("view ymin 0.56");
 //	GracePrintf("view ymax 0.94");
 
@@ -69,7 +85,7 @@ void prepare_Grace(bool write_to_disk)
 	GracePrintf("YAXES SCALE NORMAL");
 	//GracePrintf("YAXES SCALE LOGARITHMIC");
 	GracePrintf("TITLE SIZE 1.0");
-	GracePrintf("SUBTITLE SIZE 0.88");
+	GracePrintf("SUBTITLE SIZE 0.95");
 	
 	GracePrintf("xaxis tick major 10");
 	GracePrintf("xaxis tick minor 1");
@@ -81,25 +97,22 @@ void prepare_Grace(bool write_to_disk)
 	GracePrintf("yaxis tick major 2.0e-9");
 	GracePrintf("yaxis tick minor 1.0e-9");    
 
-    GracePrintf("yaxis ticklabel format general");
-    GracePrintf("yaxis ticklabel prec 5");
+    GracePrintf("xaxis ticklabel format power");
+    GracePrintf("xaxis ticklabel prec 0");
+    GracePrintf("xaxis ticklabel off");
+    GracePrintf("yaxis ticklabel format scientific");
+    GracePrintf("yaxis ticklabel prec 1");
 
 	//===============================================================
-	// Send some initialization commands to Grace 
+	// Send some initialization commands to Grace [G1]
 	//===============================================================
     GracePrintf("FOCUS G1");
 	GracePrintf("XAXIS LABEL \"\\1x\"");
 	GracePrintf("YAXIS LABEL \"\\xD\\1T\\s\\xg\\N /\\1T\\s\\xg\"");
-	GracePrintf("YAXIS LABEL CHAR SIZE 0.9");
-	GracePrintf("YAXIS TICKLABEL CHAR SIZE 0.95");
-	GracePrintf("XAXIS LABEL CHAR SIZE 0.9");
-	GracePrintf("XAXIS TICKLABEL CHAR SIZE 0.95");
-    
-	//===============================================================
-	// Send some initialization commands to Grace 
-	//===============================================================
+    set_axis_label_fonts("G1", "1.0", "1.0");
+
 	GracePrintf("view xmin 0.18");
-	GracePrintf("view xmax 1.25");
+	GracePrintf("view xmax 1.3");
 
 	GracePrintf("XAXES SCALE LOGARITHMIC");
 	GracePrintf("YAXES SCALE NORMAL");
@@ -132,8 +145,9 @@ void prepare_Grace(bool write_to_disk)
     GracePrintf("xaxis tick minor linestyle 3");
     GracePrintf("xaxis tick minor grid on");
 
-    GracePrintf("yaxis ticklabel format general");
-    GracePrintf("yaxis ticklabel prec 5");
+    GracePrintf("yaxis ticklabel format scientific");
+    GracePrintf("yaxis ticklabel prec 1");
+
     GracePrintf("yaxis tick major color 7");
     GracePrintf("yaxis tick major linewidth 1.0");
     GracePrintf("yaxis tick major linestyle 1");
@@ -147,16 +161,6 @@ void prepare_Grace(bool write_to_disk)
 	//===============================================================
 	// setting for movie
 	//===============================================================    
-/*    GracePrintf("world xmax 50.0");
-	GracePrintf("world xmin 0.0001");
-	GracePrintf("world ymax  4.0e-8");
-	GracePrintf("world ymin -4.0e-8");
-
-    GracePrintf("xaxis tick major 10");
-	GracePrintf("xaxis tick minor 1");
-	GracePrintf("yaxis tick major 2.0e-8");
-	GracePrintf("yaxis tick minor 1.0e-8");
-*/    
     GracePrintf("world xmax 150.0");
 	GracePrintf("world xmin 0.0001");
 	GracePrintf("world ymax  9.0e-8");
@@ -361,22 +365,26 @@ void output_Grace(double zout, bool write_to_disk,
         GracePrintf(command.c_str());
     }
     
-	GracePrintf("FOCUS G0");
-
-    std::ostringstream strT, strTb;
-    strT.width(3);
+    //---------------------------------------------------------------------------------
+    // Title (just for Graph 0)
+    //---------------------------------------------------------------------------------
+    GracePrintf("FOCUS G0");
     
-    if(Te_mode==0) command="TITLE \"No energy injection\"";
+    std::ostringstream strT, strTb;
+    strT.precision(3);
+    strTb.precision(3);
+    
+    if(Te_mode==0) command="TITLE \"\\4No energy injection\"";
     else if(Te_mode==1) 
     {
-        command="TITLE \"Annihilating particles";
+        command="TITLE \"\\4Annihilating particle";
         strT << DEF->f_ann;
         dumstr= strT.str();
         command+=" ( \\1f\\0\\sann\\N = " + dumstr + " )\"";
     }        
     else if(Te_mode==2) 
     {
-        command="TITLE \"Decaying particles";
+        command="TITLE \"\\4Decaying particle";
         strT << 1.0/DEF->Gamma_X;
         strTb << DEF->f_ann;
         dumstr= strT.str();
@@ -386,7 +394,7 @@ void output_Grace(double zout, bool write_to_disk,
     }        
     else if(Te_mode==3)
     {
-        command="TITLE \"Quasi-instantaneous energy release";
+        command="TITLE \"\\4Quasi-instantaneous energy release";
         strT << DEF->f_ann;
         strTb << DEF->z_h;
         dumstr= strT.str();
@@ -396,7 +404,7 @@ void output_Grace(double zout, bool write_to_disk,
     }        
     else if(Te_mode==4)
     {
-        command="TITLE \"Dissipation of acoustic modes (Hu1994)";
+        command="TITLE \"\\4Dissipation of acoustic modes (Hu1994)";
         strT << DEF->f_ann;
         strTb << DEF->z_h;
         dumstr= strT.str();
@@ -406,7 +414,7 @@ void output_Grace(double zout, bool write_to_disk,
     }        
     else if(Te_mode==5)
     {
-        command="TITLE \"Specified heating rate for electrons";
+        command="TITLE \"\\4Specified heating rate for electrons";
         strT << DEF->f_ann;
         strTb << DEF->z_h;
         dumstr= strT.str();
@@ -416,7 +424,7 @@ void output_Grace(double zout, bool write_to_disk,
     }        
     else if(Te_mode==6)
     {
-        command="TITLE \"Dissipation of acoustic modes (CKS2012)";
+        command="TITLE \"\\4Dissipation of acoustic modes (CKS2012)";
         strT << DEF->nS;
         strTb << DEF->nrun;
         dumstr= strT.str();
@@ -426,7 +434,7 @@ void output_Grace(double zout, bool write_to_disk,
     }        
     else if(Te_mode==9)
     {
-        command="TITLE \"Photon injection problem";
+        command="TITLE \"\\4Photon injection problem";
         strT << def_PDE_thermalization_Get_x0();
         strTb << def_PDE_thermalization_Get_DN_N_i();
         dumstr= strT.str();
@@ -436,30 +444,30 @@ void output_Grace(double zout, bool write_to_disk,
     }
 	GracePrintf(command.c_str());
     
-	std::ostringstream strs;
-	strs.width(3);
+    //---------------------------------------------------------------------------------
+    // show redshift and other info as subtitle
+    //---------------------------------------------------------------------------------
+    std::ostringstream strs;
+	strs.precision(3);
 	strs << scientific << zout;
 	dumstr= strs.str();
     command="SUBTITLE \"\\1z\\0 = "+dumstr+"   ||   ";
 
-	std::ostringstream strs2;
-	strs2.width(3);
-    strs2 << scientific << DEF->Te/DEF->Tg-1.0;
-	dumstr=strs2.str();
+	strs.str("");
+    strs << scientific << DEF->Te/DEF->Tg-1.0;
+	dumstr=strs.str();
     command+="\\xD\\1T\\s\\0e\\N / \\1T\\s\\xg\\N\\0 = "+dumstr+"   ||   ";
 
-	std::ostringstream strs4;
-	strs4.flush();
-    strs4.width(3);
-    strs4 << scientific << def_PDE_thermalization_Get_Tg_eff_rho()/DEF->Tz-1.0;
-	dumstr=strs4.str();
+    strs.str("");
+    strs << scientific << def_PDE_thermalization_Get_Tg_eff_rho()/DEF->Tz-1.0;
+	dumstr=strs.str();
     command+="\\xD\\1T\\s\\0eff\\N / \\1T\\s\\1z\\N\\0 = "+dumstr+"   ||   ";
     
-	std::ostringstream strs3;
-	strs3.width(3);
-    strs3 << scientific << DEF->ye;
-	dumstr=strs3.str();
+    strs.str("");
+    strs << scientific << DEF->ye;
+	dumstr=strs.str();
     command+="\\1y\\s\\0e\\N = "+dumstr+"\"";
+    //---------------------------------------------------------------------------------
 
 	GracePrintf(command.c_str());
     GracePrintf("AUTOSCALE YAXES");

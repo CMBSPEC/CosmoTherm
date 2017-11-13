@@ -94,6 +94,7 @@ namespace ODE_solver_Rec
         int index_ODE, index_OAE;
         // to pass on parameters for the setup
         void *p;
+        int max_it;  // for iterative solution of full matrix problem
     };
     
     //==============================================================================================

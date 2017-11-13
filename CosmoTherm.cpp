@@ -207,6 +207,9 @@ int main(int narg, char *args[])
         {
             if(parameters.Te_mode==7) parameters.Te_mode=6;
             
+            No_careful_initial_part();  // Do not run extra finely at the beginning
+            No_temperature_shift();
+            
             Solve_Thermalization_Problem(parameters.xmin, parameters.xmax, 
                                          parameters.zstart, parameters.zend,
                                          parameters.Te_mode, parameters.f_ann,

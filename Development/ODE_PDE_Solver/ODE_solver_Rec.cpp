@@ -1013,6 +1013,7 @@ namespace ODE_solver_Rec
         //  
         ODE_Solver_info.n_up=0;
         ODE_Solver_info.n_down=0;
+        ODE_Solver_info.max_it=0;
         
         //===============================================================================
         // Copy absolute & relative accuracies
@@ -3288,40 +3289,53 @@ namespace ODE_solver_Rec
                                                            &ODE_Solver_info.Sguessptr->y[0], 
                                                            *ODE_Solver_info.Jacobian_ptr,
                                                            ODE_Solver_info); 
-            
-            //--------------------------------------------------------
-            // solve equation for dY
-            //--------------------------------------------------------
-/*            ODE_Solver_Solve_LA_system_PDE_ODE(*ODE_Solver_info.Jacobian_ptr, 
-                                                 ODE_Solver_info.F, 
-                                                 ODE_Solver_info.dY, mess);
-*/
-            ODE_Solver_Solve_LA_system_PDE_ODE_OAE(*ODE_Solver_info.Jacobian_ptr,
+
+            for(int it=0; it<=ODE_Solver_info.max_it; it++)
+            {
+                //--------------------------------------------------------
+                // solve equation for dY
+                //--------------------------------------------------------
+/*                ODE_Solver_Solve_LA_system_PDE_ODE(*ODE_Solver_info.Jacobian_ptr,
                                                    ODE_Solver_info.F,
-                                                   ODE_Solver_info.dY,
-                                                   ODE_Solver_info.index_ODE,
-                                                   mess);
-/*
-            ODE_Solver_Solve_LA_system(*ODE_Solver_info.Jacobian_ptr,
-                                       ODE_Solver_info.F,
-                                       ODE_Solver_info.dY, 1.0e-8, 1);
-            
-//            wait_f_r();
+                                                   ODE_Solver_info.dY, mess);
 */
+                ODE_Solver_Solve_LA_system_PDE_ODE_OAE(*ODE_Solver_info.Jacobian_ptr,
+                                                       ODE_Solver_info.F,
+                                                       ODE_Solver_info.dY,
+                                                       ODE_Solver_info.index_ODE,
+                                                       mess);
 /*
-            ODE_Solver_Solve_LA_system_GSL(*ODE_Solver_info.Jacobian_ptr,
-                                           ODE_Solver_info.F, 
-                                           ODE_Solver_info.dY, 1.0e-7, 1);
-*/            
-            //--------------------------------------------------------
-            // update current solution
-            //--------------------------------------------------------
-#ifdef OPENMP_ACTIVATED_ODE    
-#pragma omp parallel for default(shared)	
-#endif	
-            for(int i=0; i<neq; i++) 
-                ODE_Solver_info.Sguessptr->y[i]+=ODE_Solver_info.dY[i];
-            
+                ODE_Solver_Solve_LA_system(*ODE_Solver_info.Jacobian_ptr,
+                                           ODE_Solver_info.F,
+                                           ODE_Solver_info.dY, 1.0e-8, 1);
+
+//              wait_f_r();
+*/ /*
+                ODE_Solver_Solve_LA_system_GSL(*ODE_Solver_info.Jacobian_ptr,
+                                               ODE_Solver_info.F,
+                                               ODE_Solver_info.dY, 1.0e-7, 1);
+*/
+                //--------------------------------------------------------
+                // add correction from full matrix and solve again
+                //--------------------------------------------------------
+                if(it<ODE_Solver_info.max_it)
+                {
+                    // compute db = - del M dY [this is like f(dY)]
+                    //ODE_Solver_info.fcn_col_ptr(&neq, &zout,
+                    //                            &ODE_Solver_info.dY[0],
+                    //                            &ODE_Solver_info.F[0], -2);
+                }
+                
+                //--------------------------------------------------------
+                // update current solution
+                //--------------------------------------------------------
+#ifdef OPENMP_ACTIVATED_ODE
+#pragma omp parallel for default(shared)
+#endif
+                for(int i=0; i<neq; i++)
+                    ODE_Solver_info.Sguessptr->y[i]+=ODE_Solver_info.dY[i];
+                
+            }
             //--------------------------------------------------------
             // check convergence of iteration
             //--------------------------------------------------------

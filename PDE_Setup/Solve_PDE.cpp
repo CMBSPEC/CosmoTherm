@@ -65,6 +65,39 @@ using namespace ODE_solver_Rec;
 int show_messages=0;
 
 //==================================================================================================
+//
+// General control of runs
+//
+//==================================================================================================
+void Set_verbosity_PDE_Solver(int v){ show_messages=v; return; }
+void Silence_PDE_Solver(){ show_messages=0; return; }
+
+//--------------------------------------------------------------------------------------------------
+// run parameters for solver
+//--------------------------------------------------------------------------------------------------
+struct Run_parameters_PDE
+{
+    bool do_temperature_shift; // default == 1
+    double eps_thresh;         // default == 0.5, threshold for temperature shifting
+    int em_mode;               // default == 0, mode< 0: emission off;
+                               //               mode==0: DC+BR; mode==1: DC; mode==2: BR;
+    bool do_fine_start;        // default == 0
+};
+
+Run_parameters_PDE RP={0, 0.5, 0};
+
+void Do_careful_initial_part()         // if set, then the inital 0.02 of redshift range are sampled
+                                       // very finely. This can be required for high accuracy
+{
+    RP.do_fine_start=0;
+    return;
+}
+void No_careful_initial_part(){ RP.do_fine_start=0; return; }
+
+void Do_temperature_shift(){ RP.do_temperature_shift=1; return; }
+void No_temperature_shift(){ RP.do_temperature_shift=0; return; }
+
+//==================================================================================================
 // different modules for this part of the code
 //==================================================================================================
 #include "./Solve_PDE_setup_grid.cpp"
@@ -190,7 +223,8 @@ void init_PDE_Solver(vector<double> &xarr, int nODE,
     for(int i=10; i<np-10; i++)
     {
         tols.rel[i]=1.0e-4;
-        tols.abs[i]=1.0e-20*nbb_func(xarr[i]);
+        tols.abs[i]=1.0e-10*nbb_func(xarr[i]);
+        //tols.abs[i]=1.0e-20*nbb_func(xarr[i]);
 
 /*        if(xarr[i]>0.1 && xarr[i]<15.0)
         {
@@ -389,25 +423,22 @@ void Solve_Thermalization_Problem(double xmin, double xmax,
     //==============================================================================================
     // general variables
     //==============================================================================================
-    int em_mode=0; // mode< 0: emission off; mode==0: DC+BR; mode==1: DC; mode==2: BR;    
-    
-    //==============================================================================================
     int output_count=0;
-    double dz_z=3.0e-3, Drho_rho=1.0e+300;
+    const double dz_z=3.0e-3; double Drho_rho=1.0e+300;
     
-    bool solve_g_eng=1;
-    bool output_rho =0;
-    bool output_spec=0;
-    int output_step_spec=20;
-    bool do_temperature_shift=1;
+    bool solve_g_eng=1;         // solve overall energy release energetics first or not. Below, this
+                                // is automatically deactivated for Te_mode==6 and Te_mode==9.
+    bool output_rho =0;         // overall rho_gamma and also f(z) functions
+    bool output_spec=0;         // output spectrum to file
+    int output_step_spec=20;    // defines steps between outputs to limit file number
     
     //==============================================================================================
 	// output for Grace
     //==============================================================================================
 #ifdef GRACE_DEFINED
-	bool out_put_GRACE=1;
-    bool write_to_disk_GRACE=0;
-	int GR_output_step=1;
+	bool out_put_GRACE=1;       // to show movie or not
+    bool write_to_disk_GRACE=0; // write files to disk to create movie afterwards
+	int GR_output_step=1;       // how many steps are shown in movie
 #endif
     
     //==============================================================================================
@@ -465,7 +496,7 @@ void Solve_Thermalization_Problem(double xmin, double xmax,
     //==============================================================================================
     if(solve_g_eng)
     {
-        initialze_PDE_def_vars(em_mode, SPDE_D.xarr, SPDE_D.yarr, cosm, 
+        initialze_PDE_def_vars(RP.em_mode, SPDE_D.xarr, SPDE_D.yarr, cosm,
                                zs, ze, Te_mode, f_ann, z_h, Drho_rho, mem, 0, 0);
         
         Drho_rho=Solve_global_energetics(zs, ze, cosm, exten, temp_path);
@@ -474,7 +505,7 @@ void Solve_Thermalization_Problem(double xmin, double xmax,
     //==============================================================================================
     // Setup initial variables for PDE setup routine; here also the initial spectrum is computed
     //==============================================================================================
-    initialze_PDE_def_vars(em_mode, SPDE_D.xarr, SPDE_D.yarr, cosm, 
+    initialze_PDE_def_vars(RP.em_mode, SPDE_D.xarr, SPDE_D.yarr, cosm,
                            zs, ze, Te_mode, f_ann, z_h, Drho_rho, mem, 0, 1);
   
     //==============================================================================================
@@ -534,7 +565,7 @@ void Solve_Thermalization_Problem(double xmin, double xmax,
     if(Te_mode==3 || Te_mode==7){ mu_x10=1.401*Drho_rho; cout << " estimated mu== " << mu_x10 << endl; }
 
     //==============================================================================================
-    // find index with x~5 and compute G(x) [used as criterion to shift temperature]
+    // find index with x~5 and compute G(x=5) [used as criterion to shift temperature]
     //==============================================================================================
     int index_x5=SPDE_D.yarr.size()-1;
     do index_x5--;
@@ -544,11 +575,12 @@ void Solve_Thermalization_Problem(double xmin, double xmax,
     //==============================================================================================
     // output initial condition
     //==============================================================================================
-    if(output_spec) output_solution(output_count++, temp_path, exten, zs, 0, T0, Tg0, Te0, SPDE_D.xarr, Sz.y);
+    if(output_spec)
+        output_solution(output_count++, temp_path, exten, zs, 0, T0, Tg0, Te0, SPDE_D.xarr, Sz.y);
 
-    //================================================================================
+    //==============================================================================================
     // output to grace (JPEG)
-    //================================================================================
+    //==============================================================================================
 #ifdef GRACE_DEFINED
     if (!(output_count%GR_output_step) && out_put_GRACE && GraceIsOpen())
     
@@ -570,16 +602,17 @@ void Solve_Thermalization_Problem(double xmin, double xmax,
     int message_injection=0, last_reset=0, count_T_reset=0;
     double zin=zs, zout=zs, dz, dzh=Get_def_PDE_Data().dzh;
     double dz_z_curr=dz_z, dsig_zh=fabs(dzh/z_h), Dz_fac=1.0;
-    double eps_thresh=0.5, z_old=zs;
+    double z_old=zs;
     do
     {
-        // start with smaller steps initally
-        if(zout>zs*min(0.98, 1.0 - 2*dz_z) && Te_mode!=9)
+        //================================================================================
+        // start with smaller steps initally [if wanted / needed]
+        //================================================================================
+        if(RP.do_fine_start && zout>zs*min(0.98, 1.0 - 2*dz_z) && Te_mode!=9)
         {
             //dz_z_curr=dz_z/20.0; // very safe. This was used previously
-            dz_z_curr=dz_z/2.0;
+            dz_z_curr=dz_z/5.0;
         }
-
         //================================================================================
         // if there is some quasi-instantaneous energy release: resolve well in z
         //================================================================================
@@ -612,6 +645,11 @@ void Solve_Thermalization_Problem(double xmin, double xmax,
             dz_z_curr=max(0.1*def_PDE_thermalization_Get_yg(), 1.0e-3)/def_PDE_thermalization_Get_dyg_dlnz();
         
         //================================================================================
+        // sample finely around Helium recombination era
+        //================================================================================
+        //if(zout<=2000.0 && zout>=1000.0) dz_z_curr=min(dz_z_curr, 0.005);
+                                          
+        //================================================================================
         // check if the difference between Te and Tg becomes large. If so, shift to new
         // reference blackbody and restart calculation
         //================================================================================
@@ -624,23 +662,23 @@ void Solve_Thermalization_Problem(double xmin, double xmax,
         if(zin<zs*0.9999 && Te_mode!=9)
         {
             double deps_dz=eps/(zin-z_old);
-            double dz_est=-eps_thresh/fabs(deps_dz);
+            double dz_est=-RP.eps_thresh/fabs(deps_dz);
             Dz_fac=max(min(dz_est/dz, 1.5), 0.5);
             if(Dz_fac<1.1 && Dz_fac>0.9) Dz_fac=1.0;
             
             if(show_messages>=2) cout << " estimated Dz " << dz_est << " " << dz << " " << Dz_fac << endl;
         }
         
-        dz_z_curr=max(min(dz_z_curr*Dz_fac, 0.05), 1.0e-6);
+        dz_z_curr=max(min(dz_z_curr*Dz_fac, 0.05), dz_z); // for 0.1 there is noise around z~2x10^3?
         
         //================================================================================
         // remove temperature shift
         //================================================================================
-        if(last_reset==0 && zs>5.0e+4 && zin!=zs && do_temperature_shift)
+        if(last_reset==0 && zs>5.0e+4 && zin!=zs && RP.do_temperature_shift)
         {
         	if(show_messages>=1) cout << " Eps = " << fabs(eps) << endl;
         	
-        	if(zin>=5.0e+4 && fabs(eps)>=eps_thresh)
+        	if(zin>=8.0e+4 && fabs(eps)>=RP.eps_thresh)
             {
                 reset_CMB_temperature(SPDE_D.xarr, Sz, tols, ODE_Solver_info_PDE, 1);
                 z_old=zin;
@@ -652,11 +690,11 @@ void Solve_Thermalization_Problem(double xmin, double xmax,
                 if(count_T_reset++ == 5) last_reset=1;
                 z_old=zin;
             }
-            else if(zin<1.0e+4) last_reset=2;
+            else if(zin<=5.0e+4) last_reset=2;
         }
         
         //================================================================================
-        // set step-size
+        // set final step-size
         //================================================================================
         if(include_Atomic_Source_term && zout<1.0e+5) dz_z_curr=0.001;
         dz=-dz_z_curr*zin;
@@ -685,7 +723,7 @@ void Solve_Thermalization_Problem(double xmin, double xmax,
         // approximate update for ye-parameter & Gi integrals
         //================================================================================
         update_ye(zout, dz);
-        update_DGi_Integrals(SPDE_D.xarr, Sz.y, PDE_D.LG.Int_li); // bug ???
+        update_DGi_Integrals(SPDE_D.xarr, Sz.y, PDE_D.LG.Int_li); // bug ??? [JC Nov 2017]
         //update_DGi_Integrals(SPDE_D.xarr, SPDE_D.yarr, PDE_D.LG.Int_li);
 
         //================================================================================
