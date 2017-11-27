@@ -72,6 +72,18 @@ void compute_source_term_dc(const all_z_dep_vars &D,
                             const vector<double> &xarr,
                             double (*Dn_n_fptr)(double),
                             vector<double> &dnx_dt);
+
+//====================================================================================================================
+//
+// compute bin-averaged cross section
+//
+//====================================================================================================================
+void compute_cross_sections_atomic(double Tg, double Te,
+                                   Gas_of_Atoms &HIAtom,
+                                   const vector<double> &xarr,
+                                   bool do_bb, bool do_fb,
+                                   vector<double> &sigma);
+
 #endif
 //====================================================================================================================
 //====================================================================================================================

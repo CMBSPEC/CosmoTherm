@@ -41,6 +41,17 @@
 #include "Spectral_functions.h"
 #include "Integration_routines.h"
 
+//==================================================================================================
+// for atomic source term
+//==================================================================================================
+#include "define_PDE_Atomic_Source_term.h"
+extern bool include_Atomic_Source_term;
+extern int nShells;
+extern bool do_bb, do_fb;
+
+int Atomic_approx=2;
+double z_crit_atomic=1.0e+7;
+
 using namespace std;
 
 //==================================================================================================
@@ -725,6 +736,33 @@ void add_emission_e_scat_linearized(double z, vars_PDE_def &V,
 
 //==================================================================================================
 //
+// photon emission and absorption term from atomic transitions
+//
+//==================================================================================================
+void add_photon_emission_atomic(double z, vars_PDE_def &V,
+                                const vector<double> &xi,
+                                vector<double> &Ci, vector<double> &Di)
+{
+    double kappa_emission=-V.tau_C/V.Hz/(1.0+z);
+    
+    vector<double> sigma(xi.size());
+    //compute_sigma_atomic(z, *(V.C), nShells, xi, V.Tg, V.Te, do_bb, do_fb, sigma, 1);
+    compute_sigmaLyc_atomic(z, *(V.C), nShells, xi, V.Tg, V.Te, sigma, 1);
+    
+    for(int k=0; k<(int)xi.size(); k++)
+    {
+        double x=xi[k];
+        double D_x=kappa_emission*sigma[k]*V.NH;
+        
+        Ci[k]+= D_x * one_minus_exp_mx(-V.phi*x);
+        Di[k]+= D_x * one_minus_exp_mx(-V.Dphi*x) / V.one_m_exp_mx[k];
+    }
+    
+    return;
+}
+
+//==================================================================================================
+//
 // Define PDE for thermalization problem
 //
 //==================================================================================================
@@ -751,6 +789,12 @@ void def_thermalization(double z, const vector<double> &xi,
         add_emission_e_scat(z, def_PDE_thermalization_Vars, xi, Ai, Bi, Ci, Di);
 //        add_emission_e_scat_linearized(z, def_PDE_thermalization_Vars, xi, Ai, Bi, Ci, Di);
 
+    //==============================================================================================
+    // add effect of atomic transitions purely using Ne NH c sig_at [1-n {exp(xe)-1} ] term
+    //==============================================================================================
+    if(include_Atomic_Source_term && Atomic_approx==1 && z < z_crit_atomic)
+        add_photon_emission_atomic(z, def_PDE_thermalization_Vars, xi, Ci, Di);
+    
     return;
 }
 
@@ -807,6 +851,13 @@ void def_drho_dz_f(double z,
     {
         double HDCBR=compute_TDC_BR(xi, yi, PDE_D.LG.Int_li, DEF.phi, DEF)/(4.0*DEF.G31*DEF.Th_g);
 
+        if(include_Atomic_Source_term==1 && Atomic_approx==1 && z < z_crit_atomic)
+        {
+            double Hatomic=compute_T_atomic(z, xi, yi, PDE_D.LG.Int_li, DEF.phi, nShells, DEF);
+            cout << HDCBR << " " << Hatomic << endl;
+            HDCBR+=Hatomic;
+        }
+
         drho_dz+=-L_C*HDCBR;
     }
     
@@ -821,7 +872,7 @@ void def_drho_dz_f(double z,
 //==================================================================================================
 // derivative of the temperature equation with respect to rho_e
 //==================================================================================================
-void def_d2rho_dz_drho(double z, 
+void def_d2rho_dz_drho(double z,
                        const vector<double> &xi, 
                        const vector<double> &yi,
                        vars_PDE_def &DEF, 
@@ -903,13 +954,13 @@ void PDE_CODE_def(int neq, double z,
     //==============================================================================================
     // reset everything in jacobian mode 
     //==============================================================================================
-    if(col!=-1) for(int i=0; i<neq; i++) f[i]=0.0;
+    if(col>=0) for(int i=0; i<neq; i++) f[i]=0.0;
     
     //==============================================================================================
     // choose with type of boundary condition 
     //==============================================================================================
     bool l_bound_D=0;
-    bool u_bound_D=0;
+    bool u_bound_D=(z>1200.0 ? 0 : 1); // use derivative extrapolation at low z [JC, Nov 2017]
     double fac_dphi_phi=0.0;
     
     //==============================================================================================
@@ -936,6 +987,19 @@ void PDE_CODE_def(int neq, double z,
         } 
         
         //==========================================================================================
+        // add atomic emission and absorption term
+        //==========================================================================================
+        if(include_Atomic_Source_term && Atomic_approx==2 && z<z_crit_atomic)
+        {
+            cout << " adding atomic transistions " << endl;
+            vector<double> dnx_dz(xi.size());
+            compute_source_terms_atomic(z, *(DEF->C), nShells, xi, yi,
+                                        DEF->Tg, DEF->Te, do_bb, do_fb, dnx_dz);
+            
+            for(int i=1; i<(int)xi.size()-1; i++) f[i]+=dnx_dz[i];
+        }
+
+        //==========================================================================================
         // ODE for Drho 
         //==========================================================================================
         def_drho_dz_f(z, xi, yi, *DEF, PDE_D, f[neq-1]);
@@ -954,7 +1018,10 @@ void PDE_CODE_def(int neq, double z,
         //means: y =( exp_mxe-exp_mx )/(1.0-exp_mx)/(1.0-exp_mxe);
         double y_upper=exp_mxe*one_minus_exp_mx(-xlp*DEF->Dphi)
                               /one_minus_exp_mx(xlp)/one_minus_exp_mx(xlp*DEF->phi);
-        
+        // use derivative to smoothly extrapolate
+        y_upper=yi[xi.size()-2]+(yi[xi.size()-2]-yi[xi.size()-3])
+                               *(xi[xi.size()-1]-xi[xi.size()-2])/(xi[xi.size()-2]-xi[xi.size()-3]);
+
         //==========================================================================================
         // lower bound
         //==========================================================================================
@@ -984,8 +1051,26 @@ void PDE_CODE_def(int neq, double z,
         //==========================================================================================
         //==========================================================================================
     }
-
     //==============================================================================================
+    //
+    // f correction evaluation mode. This includes Integral equation parts that would make the
+    // Jacobian matrix dense but can be treated as a perturbation.
+    //
+    //==============================================================================================
+/*    if(col==-2)
+    {
+        cout << " correction evaluation " << endl;
+        for(int i=0; i<neq; i++) f[i]=0.0;
+        
+        if(include_Atomic_Source_term && z<z_crit_atomic)
+        {
+            vector<double> dnx_dz(xi.size());
+            
+            cout << xi.size() << " " << neq << endl;
+            compute_source_terms_atomic(z, *(DEF->C), nShells, xi, yi, DEF->Tg, DEF->Te, do_bb, do_fb, dnx_dz);
+        }
+    }
+*/    //==============================================================================================
     //
     // jacobian evaluation mode
     //

@@ -45,7 +45,7 @@ int verbosity_Atomic_Source_term=0;
 //====================================================================================================================
 // tuning parameters for free-bound transistions
 //====================================================================================================================
-double thresh_fac=30.0;            // free-bound cross section maximally up to this times the threshold
+double thresh_fac=50.0;            // free-bound cross section maximally up to this times the threshold
 
 double eps_fb=1.0e-6;              // define width of free-bound emission profile based on exponential cutoff
 
@@ -77,6 +77,7 @@ double one_m_expmx(double x)
 
 //====================================================================================================================
 double mu_func(double x, double (*Dn_n_fptr)(double)){ return -Dn_n_fptr(x)*one_m_expmx(x); }
+double Dn_n_m_one(double x){ return -1.0; }
 
 //====================================================================================================================
 //
@@ -216,7 +217,7 @@ void compute_G_res_fb_serial(Gas_of_Atoms &HIAtom, double Tg, double (*Dn_n_fptr
         f_mu21[kE]=mu_func(x, Dn_n_fptr);
         Garr[kE]=0.0; // reset
     }
-
+    
     for(int n=1; n<=nShells; n++)
     {
         double nu_nnp=HIAtom.Level(n, 0).Get_nu_ion();
@@ -545,6 +546,75 @@ void compute_source_term_dc(const all_z_dep_vars &D,
         
         dnx_dt[k]=-Dnu*sigma_i/D.NH*stim*gdc/pow(x, 3)*Dn_n_fptr(x);
         dnx_dt[k]/=const_sigT;
+    }
+    
+    return;
+}
+
+//====================================================================================================================
+//
+// compute bin-averaged cross section
+//
+//====================================================================================================================
+void compute_cross_sections_atomic(double Tg, double Te,
+                                   Gas_of_Atoms &HIAtom,
+                                   const vector<double> &xarr,
+                                   bool do_bb, bool do_fb,
+                                   vector<double> &sigma)
+{
+    //================================================================================================
+    // Total Number of equations = nshells*(nshells+1)/2
+    //================================================================================================
+    int neq=HIAtom.Get_total_number_of_Levels();
+    int nShells=HIAtom.Get_nShells();
+    double numin=min(HIAtom.Level(nShells, 0).Get_nu_ion(), HIAtom.Level(0).nu_ul(nShells, nShells-1))*0.95;
+    //double numax=HIAtom.Level(0).Get_nu_ion()*thresh_fac; // thresh_fac ~ 20 or 30
+    double numax=HIAtom.Level(0).Get_nu_ion()*1.0e+4; // thresh_fac ~ 20 or 30
+    vector<double> b0(neq, 0.0);
+
+    //================================================================================================
+    // start computations
+    //================================================================================================
+    if(verbosity_Atomic_Source_term>0) cout << " Computing cross section for Te= " << Te << endl;
+
+    //================================================================================================
+    // compute emission term dn_dt_atomic for given x=hnu/kT values
+    //================================================================================================
+    int nx=xarr.size(), ixmin=nx;
+    // select frequencies to compute things at
+    vector<double> nuarr;
+    for(int k=0; k<nx; k++)
+    {
+        double nu=xarr[k]*Tg/const_h_kb;
+        
+        if(nu>=numin)
+        {
+            if(nu>numax) break;
+            nuarr.push_back(nu);
+            if(ixmin>k) ixmin=k; // save lowest index for later output part
+        }
+    }
+    
+    if(verbosity_Atomic_Source_term>0) cout << " computing sigma at " << nuarr.size() << " frequencies." << endl;
+    
+    //================================================================================================
+    // get emission in bins
+    //================================================================================================
+    vector<double> Garrbb(nuarr.size(), 0.0);
+    if(do_bb) compute_G_res_bb(HIAtom, Te, Dn_n_m_one, nuarr, Garrbb, b0);
+    
+    vector<double> Garrfb(nuarr.size(), 0.0);
+    if(do_fb) compute_G_res_fb(HIAtom, Te, Dn_n_m_one, nuarr, Garrfb, b0);
+    
+    //================================================================================================
+    // return result
+    //================================================================================================
+    for(int k=0; k<nx; k++) sigma[k]=0.0;
+    
+    for(int m=0; m<(int)nuarr.size(); m++)
+    {
+        sigma[ixmin+m]=(Garrbb[m]+Garrfb[m])/const_sigT;  // in units of sigma_T
+        //cout << nuarr[m] << " " << sigma[ixmin+m] << endl;
     }
     
     return;

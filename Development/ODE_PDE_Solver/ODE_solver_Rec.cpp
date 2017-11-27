@@ -3223,17 +3223,19 @@ namespace ODE_solver_Rec
                                                     const ODE_solver_Solution &Snm4, 
                                                     const ODE_solver_Solution &Snm5)
     {
-        //==============================================================
+        //===============================================================================
         double zin=Sn.z, Dz=zout-zin, delta=0;
         int neq=Sn.y.size(), converged=0;
         
-        //==============================================================
+        //===============================================================================
         int Jac_loops=0, Jac_loops_max=10;
         int mess=verbosity_ODE_solver;
         
-        //==============================================================
-        // set initial values for iteration: extrapolate from z--> zout
-        //==============================================================
+        //===============================================================================
+        // set initial values for iteration: extrapolate from z --> zout to get yguess.
+        // This is only based on previous solutions of the problem & does not depend on
+        // whether one is dealing with ODE, PDE or OAE.
+        //===============================================================================
         ODE_Solver_info.Sguessptr->z=Snew->z=zout;
         ODE_Solver_extrapolate_ynp1(order, *ODE_Solver_info.Sguessptr, 
                                     Sn, Snm1, Snm2, Snm3, Snm4, Snm5); 
@@ -3241,40 +3243,43 @@ namespace ODE_solver_Rec
         do{
             Jac_loops++;
             
-            //--------------------------------------------------------
+            //---------------------------------------------------------------------------
             // redshift z==zn --> compute f_i(yguess, z)
-            //--------------------------------------------------------
-            ODE_solver_f(neq, zout, 
+            //---------------------------------------------------------------------------
+            ODE_solver_f(neq, zout,
                          &ODE_Solver_info.Sguessptr->y[0], 
                          &ODE_Solver_info.Sguessptr->dy[0],
                          ODE_Solver_info);
             
-            //--------------------------------------------------------
+            //---------------------------------------------------------------------------
             // after calling this function, ynew will contain y(yguess)
             // delta is the coefficient in front of h f(y); it depends 
-            // on the order that is used to compute things
-            //--------------------------------------------------------
-            delta=ODE_Solver_compute_ynp1(order, *Snew, *ODE_Solver_info.Sguessptr, 
-                                          Sn, Snm1, Snm2, Snm3, Snm4, Snm5);
+            // on the order that is used to compute things.
+            //---------------------------------------------------------------------------
+            // This is like evaluatinf Eq. (2) of CVD 2010 (1003.4928)
+            // using the initial guess. Generally Snew.y != yguess, so
+            // system has to be solved next.
+            //---------------------------------------------------------------------------
+            delta=ODE_Solver_compute_ynp1(order, *Snew,
+                                          *ODE_Solver_info.Sguessptr,
+                                          Sn, Snm1, Snm2,
+                                          Snm3, Snm4, Snm5);
             
-            //--------------------------------------------------------
+            //---------------------------------------------------------------------------
             // this is rhs of J_F Dx = -F for PDE + ODE parts
-            //--------------------------------------------------------
-#ifdef OPENMP_ACTIVATED_ODE    
-#pragma omp parallel for default(shared)	
-#endif	
-            for(int i=0; i<ODE_Solver_info.index_OAE; i++) 
+            //---------------------------------------------------------------------------
+            for(int i=0; i<ODE_Solver_info.index_OAE; i++)
                 ODE_Solver_info.F[i]=Snew->y[i]-ODE_Solver_info.Sguessptr->y[i]; 
             
-            //--------------------------------------------------------
+            //---------------------------------------------------------------------------
             // OAE part
-            //--------------------------------------------------------
-            for(int i=ODE_Solver_info.index_OAE; i<neq; i++) 
+            //---------------------------------------------------------------------------
+            for(int i=ODE_Solver_info.index_OAE; i<neq; i++)
                 ODE_Solver_info.F[i]=-ODE_Solver_info.Sguessptr->dy[i]; 
 
-            //--------------------------------------------------------
+            //---------------------------------------------------------------------------
             // convert the boundary conditions of the PDE
-            //--------------------------------------------------------
+            //---------------------------------------------------------------------------
             if(ODE_Solver_info.nPDE>2)
             {
                 ODE_Solver_info.F[0]=-ODE_Solver_info.Sguessptr->dy[0];
@@ -3282,63 +3287,57 @@ namespace ODE_solver_Rec
                 ODE_Solver_info.F[ui]=-ODE_Solver_info.Sguessptr->dy[ui];
             }    
 
-            //--------------------------------------------------------
+            //---------------------------------------------------------------------------
             // compute Jacobian
-            //--------------------------------------------------------
-            ODE_solver_compute_Jacobian_Matrix_PDE_ODE_OAE(zout, Dz*delta, neq, 
+            //---------------------------------------------------------------------------
+            ODE_solver_compute_Jacobian_Matrix_PDE_ODE_OAE(zout, Dz*delta, neq,
                                                            &ODE_Solver_info.Sguessptr->y[0], 
                                                            *ODE_Solver_info.Jacobian_ptr,
                                                            ODE_Solver_info); 
 
             for(int it=0; it<=ODE_Solver_info.max_it; it++)
             {
-                //--------------------------------------------------------
+                //-----------------------------------------------------------------------
                 // solve equation for dY
-                //--------------------------------------------------------
-/*                ODE_Solver_Solve_LA_system_PDE_ODE(*ODE_Solver_info.Jacobian_ptr,
-                                                   ODE_Solver_info.F,
-                                                   ODE_Solver_info.dY, mess);
-*/
+                //-----------------------------------------------------------------------
                 ODE_Solver_Solve_LA_system_PDE_ODE_OAE(*ODE_Solver_info.Jacobian_ptr,
                                                        ODE_Solver_info.F,
                                                        ODE_Solver_info.dY,
-                                                       ODE_Solver_info.index_ODE,
-                                                       mess);
+                                                       ODE_Solver_info.index_ODE, mess);
 /*
                 ODE_Solver_Solve_LA_system(*ODE_Solver_info.Jacobian_ptr,
                                            ODE_Solver_info.F,
                                            ODE_Solver_info.dY, 1.0e-8, 1);
-
-//              wait_f_r();
 */ /*
                 ODE_Solver_Solve_LA_system_GSL(*ODE_Solver_info.Jacobian_ptr,
                                                ODE_Solver_info.F,
                                                ODE_Solver_info.dY, 1.0e-7, 1);
 */
-                //--------------------------------------------------------
-                // add correction from full matrix and solve again
-                //--------------------------------------------------------
-                if(it<ODE_Solver_info.max_it)
-                {
-                    // compute db = - del M dY [this is like f(dY)]
-                    //ODE_Solver_info.fcn_col_ptr(&neq, &zout,
-                    //                            &ODE_Solver_info.dY[0],
-                    //                            &ODE_Solver_info.F[0], -2);
-                }
-                
-                //--------------------------------------------------------
+//                wait_f_r();
+                //-----------------------------------------------------------------------
                 // update current solution
-                //--------------------------------------------------------
+                //-----------------------------------------------------------------------
 #ifdef OPENMP_ACTIVATED_ODE
 #pragma omp parallel for default(shared)
 #endif
                 for(int i=0; i<neq; i++)
                     ODE_Solver_info.Sguessptr->y[i]+=ODE_Solver_info.dY[i];
-                
+
+                //-----------------------------------------------------------------------
+                // add correction from full matrix and solve again
+                //-----------------------------------------------------------------------
+                if(it<ODE_Solver_info.max_it)
+                {
+                    // compute delta fb(Y^(0))
+                    //ODE_Solver_info.fcn_col_ptr(&neq, &zout,
+                    //                            &ODE_Solver_info.Sguessptr->y[0],
+                    //                            &ODE_Solver_info.F[0], -2);
+                }
             }
-            //--------------------------------------------------------
+            
+            //---------------------------------------------------------------------------
             // check convergence of iteration
-            //--------------------------------------------------------
+            //---------------------------------------------------------------------------
             converged=1;
             
             for(int k=0; k<neq; k++) 
@@ -3379,9 +3378,9 @@ namespace ODE_solver_Rec
                          << " by Dz= " << zin-zout 
                          << " or Dz/z= " << zin/zout-1.0 << endl;
         
-        //--------------------------------------------------------
+        //===============================================================================
         // swap variables, so that Snew contains new solution
-        //--------------------------------------------------------
+        //===============================================================================
         ODE_Solver_info.Sptr=Snew;
         Snew=ODE_Solver_info.Sguessptr;
         ODE_Solver_info.Sguessptr=ODE_Solver_info.Sptr;

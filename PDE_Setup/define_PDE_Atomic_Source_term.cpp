@@ -105,7 +105,8 @@ void compute_source_terms_atomic(double z, Cosmos &cosm, int nShells,
                                  const vector<double> &Dnarr,
                                  double Tg, double Te,
                                  bool do_bb, bool do_fb,
-                                 vector<double> &dnx_dz)
+                                 vector<double> &dnx_dz,
+                                 bool do_output)
 {
     //==============================================================================================
     // Atomic species
@@ -158,6 +159,8 @@ void compute_source_terms_atomic(double z, Cosmos &cosm, int nShells,
     //==============================================================================================
     // compute the source term
     //==============================================================================================
+    for(int k=0; k<It_Data.nxe-1; k++) It_Data.dn_dt_HI[k]=It_Data.dn_dt_HeII[k]=0.0;
+
     // HI contribution
     compute_source_terms_atomic(It_Data.D, HIA, It_Data.xea, It_Data.biHI, MatHI,
                                 do_bb, do_fb, Dn_n_function, It_Data.dn_dt_HI);
@@ -168,7 +171,7 @@ void compute_source_terms_atomic(double z, Cosmos &cosm, int nShells,
     //============================================================================================
     // output to file
     //============================================================================================
-    output_spectral_data_tests(It_Data);
+    if(do_output) output_spectral_data_tests(It_Data);
     
     //==============================================================================================
     // convert source term
@@ -187,6 +190,223 @@ void compute_source_terms_atomic(double z, Cosmos &cosm, int nShells,
     dnx_dz.back()=0.0;
     
     return;
+}
+
+//====================================================================================================================
+//
+// output cross section to file
+//
+//====================================================================================================================
+void output_cross_section_data_tests(double z, const vector<double> &xarr, vector<double> &sigma)
+{
+    string filename = "./outputs/cross_section_data.dat";
+    
+    ofstream ofile(filename.c_str());
+    ofile.precision(6);
+    ofile << "# nu| E [eV] | <sigma_at> at z =" << z << endl;
+    
+    for(int k=0; k<(int)xarr.size(); k++)
+    {
+        ofile << scientific << xarr[k] << " ";
+        // sigma/sigT = (Np/NH sig_HI + NHeII/NH sig_HeII)/sigT
+        ofile << scientific << sigma[k] << " ";
+        ofile << endl;
+    }
+    
+    ofile.close();
+    
+    //wait_f_r();
+    
+    return;
+}
+
+//==================================================================================================
+void compute_sigma_atomic(double z, Cosmos &cosm, int nShells,
+                          const vector<double> &xarr,
+                          double Tg, double Te,
+                          bool do_bb, bool do_fb,
+                          vector<double> &sigma,
+                          bool do_output)
+{
+    //==============================================================================================
+    // Atomic species
+    //==============================================================================================
+    if(!Atoms_are_initialized)
+    {
+        HIA.init(nShells, 1, 1.0, 0, 1, 0);
+        HeIIA.init(nShells, 2, const_malpha_mp, 0, 1, 0);
+        
+        It_Data.biHI.resize(HIA.Get_total_number_of_Levels());
+        It_Data.biHeII.resize(HeIIA.Get_total_number_of_Levels());
+        
+        Set_l_changing_cols(); Set_n_changing_cols(); Set_i_changing_cols();
+        unSet_do_Nnu();
+        Atoms_are_initialized=1;
+    }
+    
+    //==============================================================================================
+    // set up interpolation functions
+    //==============================================================================================
+    if(It_Data.xea.size()==0)
+    {
+        It_Data.xea=xarr; It_Data.dn_n=xarr;
+        It_Data.nxe=xarr.size();
+        It_Data.dn_dt_HI.resize(It_Data.nxe); It_Data.dn_dt_HeII.resize(It_Data.nxe);
+        It_Data.istart=0;
+    }
+
+    //==============================================================================================
+    // redshift dependent info
+    //==============================================================================================
+    It_Data.D.NH=cosm.NH(z); It_Data.D.Ne=cosm.Ne(z); It_Data.D.Np=cosm.Np(z);
+    It_Data.D.NHeII=cosm.NHeII(z); It_Data.D.NHeIII=cosm.NHeIII(z);
+    
+    //==============================================================================================
+    // compute the source term
+    //==============================================================================================
+    for(int k=0; k<(int)xarr.size()-1; k++) It_Data.dn_dt_HI[k]=It_Data.dn_dt_HeII[k]=0.0;
+    
+    // HI contribution
+    compute_cross_sections_atomic(Tg, Te, HIA, xarr, do_bb, do_fb, It_Data.dn_dt_HI);
+    // HeII contribution
+    compute_cross_sections_atomic(Tg, Te, HeIIA, xarr, do_bb, do_fb, It_Data.dn_dt_HeII);
+    
+    //==============================================================================================
+    // convert source term
+    //==============================================================================================
+    // routine returns everything in units <sigma>_bin/sigT, so one has a factor of 1/Dnu
+    //----------------------------------------------------------------------------------------------
+    for(int k=0; k<(int)xarr.size()-1; k++)
+    {
+        double Dnu=(xarr[k+1]-xarr[k])*Tg/const_h_kb;
+        sigma[k]=(It_Data.D.Np*It_Data.dn_dt_HI[k]+It_Data.D.NHeIII*It_Data.dn_dt_HeII[k]);
+        sigma[k]/=It_Data.D.NH * Dnu;
+        
+        cout << HIA.Level(0).sig_phot_ion_nuc()/const_sigT/Dnu << endl;
+        
+        sigma[k]=HIA.Level(0).sig_phot_ion_nuc()/const_sigT/Dnu;
+    }
+    sigma.back()=0.0;
+    
+    //============================================================================================
+    // output to file
+    //============================================================================================
+    if(do_output) output_cross_section_data_tests(z, xarr, sigma);
+    
+    return;
+}
+
+//==================================================================================================
+void compute_sigmaLyc_atomic(double z, Cosmos &cosm, int nShells,
+                             const vector<double> &xarr,
+                             double Tg, double Te,
+                             vector<double> &sigma,
+                             bool do_output)
+{
+    //==============================================================================================
+    // Atomic species
+    //==============================================================================================
+    if(!Atoms_are_initialized)
+    {
+        HIA.init(nShells, 1, 1.0, 0, 1, 0);
+        HeIIA.init(nShells, 2, const_malpha_mp, 0, 1, 0);
+        
+        It_Data.biHI.resize(HIA.Get_total_number_of_Levels());
+        It_Data.biHeII.resize(HeIIA.Get_total_number_of_Levels());
+        
+        Set_l_changing_cols(); Set_n_changing_cols(); Set_i_changing_cols();
+        unSet_do_Nnu();
+        Atoms_are_initialized=1;
+    }
+    
+    //==============================================================================================
+    // set up interpolation functions
+    //==============================================================================================
+    if(It_Data.xea.size()==0)
+    {
+        It_Data.xea=xarr; It_Data.dn_n=xarr;
+        It_Data.nxe=xarr.size();
+        It_Data.dn_dt_HI.resize(It_Data.nxe); It_Data.dn_dt_HeII.resize(It_Data.nxe);
+        It_Data.istart=0;
+    }
+    
+    //==============================================================================================
+    // redshift dependent info
+    //==============================================================================================
+    It_Data.D.NH=cosm.NH(z); It_Data.D.Ne=cosm.Ne(z); It_Data.D.Np=cosm.Np(z);
+    It_Data.D.NHeII=cosm.NHeII(z); It_Data.D.NHeIII=cosm.NHeIII(z);
+    
+    //==============================================================================================
+    // compute the source term
+    //==============================================================================================
+    for(int k=0; k<(int)xarr.size()-1; k++) It_Data.dn_dt_HI[k]=It_Data.dn_dt_HeII[k]=0.0;
+    
+    //==============================================================================================
+    // return Ly-c cross section for given NHI1s and NHeIII1s
+    //==============================================================================================
+    for(int k=0; k<(int)xarr.size(); k++)
+    {
+        double nu=xarr[k]*Tg/const_h_kb;
+        double XHI1s=cosm.X1s(z);
+        sigma[k]=HIA.Level(0).sig_phot_ion(nu)*exp(-xarr[k]*Tg/Te)*XHI1s/(const_sigT*It_Data.D.Ne);
+        // helium II
+        //sigma[k]+=HIA.Level(0).sig_phot_ion(nu)*XHI1s/(const_sigT*It_Data.D.Ne);
+    }
+    
+    //============================================================================================
+    // output to file
+    //============================================================================================
+    if(do_output) output_cross_section_data_tests(z, xarr, sigma);
+    
+    return;
+}
+
+//==================================================================================================
+double compute_T_atomic(double z,
+                        const vector<double> &xarr,
+                        const vector<double> &yarr,
+                        const vector<double> Int_li,
+                        double phi, int nShells,
+                        const vars_PDE_def &DEF)
+{
+    double r=0.0;
+
+    vector<double> sigma(xarr.size());
+    //compute_sigma_atomic(z, *(V.C), nShells, xi, DEF.Tg, DEF.Te, do_bb, do_fb, sigma, 1);
+    compute_sigmaLyc_atomic(z, *(DEF.C), nShells, xarr, DEF.Tg, DEF.Te, sigma, 1);
+
+    for(int k=5; k<(int)xarr.size()-5; k++)
+    {
+        double x=xarr[k];
+        
+        double dF=one_m_expmx((1.0-phi)*x)/ DEF.one_m_exp_mx[k];
+        dF+=one_m_expmx(-phi*x)*yarr[k];
+        
+        double K_x=sigma[k]*DEF.NH*pow(x, 3);
+        
+        r+=K_x*dF*Int_li[k];
+    }
+    
+    return r;
+}
+
+//==================================================================================================
+double compute_T_atomic_drho(double z,
+                             const vector<double> &xarr,
+                             const vector<double> &yarr,
+                             const vector<double> Int_li,
+                             int nShells,
+                             const vars_PDE_def &DEF)
+{
+    double drho=DEF.Te/DEF.Tg*1.0e-8;
+    double phi=DEF.Tg/(DEF.Te+drho*DEF.Tg);
+    double dHatomic_drho=compute_T_atomic(z, xarr, yarr, Int_li, phi, nShells, DEF);
+    
+    phi=DEF.Tg/(DEF.Te-drho*DEF.Tg);
+    dHatomic_drho-=compute_T_atomic(z, xarr, yarr, Int_li, phi, nShells, DEF);
+    dHatomic_drho/=2.0*drho;
+    
+    return dHatomic_drho;
 }
 
 //==================================================================================================

@@ -6,7 +6,7 @@
 //
 // Author: Jens Chluba
 // first implementation: June 2015
-// last modification   : June 2015
+// last modification   : Nov  2017
 //
 //==================================================================================================
 
@@ -43,9 +43,9 @@ double m_np_1_plus_np(double x)  // == -np(1+np) == zeta(x) in CosmoTherm paper
     
     
 //==================================================================================================
-double nbb_func(double x){ return exp(-x)/one_minus_exp_mx(x); }
+double nbb_func(double x){ return exp(-x)/one_minus_exp_mx(x); }          // == 1/[exp(x)-1]
 
-double nG_func(double x){ return x*exp(-x)/pow(one_minus_exp_mx(x), 2); }
+double nG_func(double x){ return x*exp(-x)/pow(one_minus_exp_mx(x), 2); } // == -np(1+np)
 
 double nY_func(double x){ return nG_func(x)*(x*(1.0+exp(-x))/one_minus_exp_mx(x)-4.0); }
 

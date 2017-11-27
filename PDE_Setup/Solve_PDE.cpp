@@ -48,7 +48,7 @@
 //==================================================================================================
 #include "define_PDE_Atomic_Source_term.h"
 bool include_Atomic_Source_term=0;
-int nShells=10;
+int nShells=3;
 bool do_bb=0, do_fb=1;
 
 //==================================================================================================
@@ -429,7 +429,7 @@ void Solve_Thermalization_Problem(double xmin, double xmax,
     bool solve_g_eng=1;         // solve overall energy release energetics first or not. Below, this
                                 // is automatically deactivated for Te_mode==6 and Te_mode==9.
     bool output_rho =0;         // overall rho_gamma and also f(z) functions
-    bool output_spec=0;         // output spectrum to file
+    bool output_spec=0;         // output spectrum to file (folder ./temp/Sol/)
     int output_step_spec=20;    // defines steps between outputs to limit file number
     
     //==============================================================================================
@@ -437,7 +437,7 @@ void Solve_Thermalization_Problem(double xmin, double xmax,
     //==============================================================================================
 #ifdef GRACE_DEFINED
 	bool out_put_GRACE=1;       // to show movie or not
-    bool write_to_disk_GRACE=0; // write files to disk to create movie afterwards
+    bool write_to_disk_GRACE=0; // write files to disk (in ./temp/JPEG/) to create movie afterwards
 	int GR_output_step=1;       // how many steps are shown in movie
 #endif
     
@@ -696,7 +696,7 @@ void Solve_Thermalization_Problem(double xmin, double xmax,
         //================================================================================
         // set final step-size
         //================================================================================
-        if(include_Atomic_Source_term && zout<1.0e+5) dz_z_curr=0.001;
+        //if(include_Atomic_Source_term && zout<1.0e+5) dz_z_curr=0.001;
         dz=-dz_z_curr*zin;
         zout=max(ze, zin+dz);
         
@@ -737,7 +737,7 @@ void Solve_Thermalization_Problem(double xmin, double xmax,
         
         //================================================================================
         if(show_messages>=3) 
-            cout << " " << zs << " --> " << zout << " # " << output_count 
+            cout << " " << zs << " --> " << zout << " # " << output_count
                  << " " << y_lower << " " << y_upper 
                  << " " << Sz.y.back() << " " << Te
                  << scientific
@@ -776,7 +776,9 @@ void Solve_Thermalization_Problem(double xmin, double xmax,
                      << " " << Te 
                      << " " << Te/Tg-1.0 << " " << fabs(Te/Tg-1.0) 
                      << " " << Tg_eff 
-                     << " " << Tg_eff/Tg-1.0 << " " << fabs(Tg_eff/Tg-1.0) 
+                     << " " << Tg_eff/Tg-1.0 << " " << fabs(Tg_eff/Tg-1.0)
+                     << " " << cosm.Xe(zout) << " " << cosm.X1s(zout)
+                     << " " << cosm.NH(zout)*cosm.Xe(zout)*cosm.Xp(zout)*exp(57887.5/(1.0+zout))/(1.08591e+16*pow(1.0+zout, 1.5))
                      << endl;
 
             rho_z_file << zout
@@ -814,25 +816,13 @@ void Solve_Thermalization_Problem(double xmin, double xmax,
         if(show_messages>=2) cout << endl;
         
         //================================================================================
-        // compute atomic source term and add it as simple correction
+        // compute atomic source term and write output to file
         //================================================================================
-        if(include_Atomic_Source_term && zin<1.0e+5)
+        if(include_Atomic_Source_term && zin<1.0e+6)
         {
             vector<double> dnx_dz(SPDE_D.xarr.size());
-            
             compute_source_terms_atomic(zout, cosm, nShells, SPDE_D.xarr, Sz.y,
-                                        Tg, Te, do_bb, do_fb, dnx_dz);
-            
-            //for(int k=0; k<(int)Sz.y.size(); k++)
-            //    if(SPDE_D.xarr[k]<10.0 && SPDE_D.xarr[k]>0.1)
-            //        cout << Sz.y[k] << " " << SPDE_D.yarr[k] << " "
-            //             << (zout-zin)*dnx_dz[k] << " "
-            //             << Sz.y[k] + (zout-zin)*dnx_dz[k] << endl;
-            
-            //for(int k=0; k<(int)Sz.y.size(); k++) Sz.y[k]+=(zout-zin)*dnx_dz[k];
-            
-            //ODE_Solver_info_PDE.Snewptr=NULL;
-            //ODE_Solver_set_up_solution_and_memory(Sz, tols, ODE_Solver_info_PDE, fcn_jac_PDE, 0);
+                                        Tg, Te, do_bb, do_fb, dnx_dz, 1);
         }
 
         zin=zout;
@@ -917,7 +907,7 @@ void Solve_Thermalization_Problem(double xmin, double xmax,
     //==============================================================================================
 	// wait before shutting everything down
     //==============================================================================================
-    //wait_f_r(zout);
+    wait_f_r(" reached final redshift ");
     
     //==============================================================================================
 	// Flush the output buffer and close Grace 

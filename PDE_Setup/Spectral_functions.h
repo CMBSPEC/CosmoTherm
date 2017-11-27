@@ -6,7 +6,7 @@
 //
 // Author: Jens Chluba
 // first implementation: June 2015
-// last modification   : June 2015
+// last modification   : Nov  2017
 //
 //==================================================================================================
 

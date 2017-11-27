@@ -295,7 +295,7 @@ public:
     
     double XHe1s(double z)
     { 
-        if(z>=zsRe) return 0.0; 
+        //if(z>=zsRe) return 0.0;
         if(z>=3500.0) return SahaBoltz_HeI1s(TCMB(z));
         return fHe()-calc_spline_log(z, memindex_XeHe); 
     }
@@ -317,7 +317,7 @@ public:
 
     double X1s(double z)
     { 
-        if(z>=zsRe) return 0.0; 
+        //if(z>=zsRe) return 0.0;
         if(z>=3500.0) return SahaBoltz_HI1s(TCMB(z));
         return 1.0-calc_spline_log(z, memindex_XeH);
     }

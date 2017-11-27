@@ -1,14 +1,16 @@
-//======================================================================
+//==================================================================================================
 // support for grace
-//======================================================================
+//==================================================================================================
 #include <grace_np.h>
 
 //string print_sel="mu";
 string print_sel="DIx";
 
-//===================================================================
+bool remove_DT=1;
+
+//==================================================================================================
 // set x and y axis label and tick sizes
-//===================================================================
+//==================================================================================================
 void set_axis_label_fonts(string focused_graph,
                           string sizelabel,
                           string size_ticklabel)
@@ -24,12 +26,21 @@ void set_axis_label_fonts(string focused_graph,
     command ="XAXIS TICKLABEL CHAR SIZE "+size_ticklabel;
     GracePrintf(command.c_str());
 
+    command ="XAXIS LABEL PLACE SPEC";
+    GracePrintf(command.c_str());
+    command ="XAXIS LABEL PLACE 0.000000, 0.06500";
+    GracePrintf(command.c_str());
+    command ="YAXIS LABEL PLACE SPEC";
+    GracePrintf(command.c_str());
+    command ="YAXIS LABEL PLACE 0.000000, 0.15000";
+    GracePrintf(command.c_str());
+
     return;
 }
 
-//===================================================================
+//==================================================================================================
 // grace output
-//===================================================================
+//==================================================================================================
 void prepare_Grace(bool write_to_disk)
 {
 	//if (GraceOpen(2048) == -1)
@@ -39,7 +50,8 @@ void prepare_Grace(bool write_to_disk)
 		exit(-1);
 	}
 	
-    GracePrintf("PAGE SIZE 800, 600");
+    //GracePrintf("PAGE SIZE 800, 600");
+    GracePrintf("PAGE SIZE 915, 692");
     
 	//===============================================================
 	// Set output device 
@@ -52,30 +64,35 @@ void prepare_Grace(bool write_to_disk)
         GracePrintf("DEVICE \"JPEG\" OP \"quality:100\"");
     }
     
-    GracePrintf("ARRANGE(2, 1, 0.1, 0.1, 0.08)");
+    GracePrintf("ARRANGE(2, 1, 0.12, 0.1, 0.08)");
 
 	//===============================================================
 	// Send some initialization commands to Grace [G0]
 	//===============================================================
+    GracePrintf("LEGEND 0.2, 0.87");
+    GracePrintf("LEGEND CHAR SIZE 1.1");
+    
     GracePrintf("FOCUS G0");
-    set_axis_label_fonts("G0", "1.0", "1.0");
+    set_axis_label_fonts("G0", "1.2", "1.0");
 //    GracePrintf("XAXIS LABEL \"\\1x\"");
+//    GracePrintf("YAXIS LABEL \"\\1x\\S\\03\\N \\xD\\1n\\s\\1x\"");
     GracePrintf("XAXIS LABEL \" \"");
-	GracePrintf("YAXIS LABEL \"\\1x\\S\\03\\N \\xD\\1n\\s\\1x\"");
+    GracePrintf("YAXIS LABEL \"\\xD\\1I\\s\\1x\\N\\4 [ Jy/sr ]\"");
 
 	GracePrintf("world xmax 150.0");
 	GracePrintf("world xmin 0.0001");
 	GracePrintf("world ymax  2.0e-3");
 	GracePrintf("world ymin -1.5e-3");
 	GracePrintf("view xmin 0.18");
-	GracePrintf("view xmax 1.3");
-//	GracePrintf("view ymin 0.56");
-//	GracePrintf("view ymax 0.94");
+	GracePrintf("view xmax 1.28");
+    GracePrintf("view ymin 0.51");
+    GracePrintf("view ymax 0.89");
 
     if(print_sel=="mu")
     {
         GracePrintf("world xmax 150.0");
         GracePrintf("world xmin 0.5");
+        GracePrintf("YAXIS LABEL \"\\xm\\1\\sx\"");
     }
 
     GracePrintf("world ymax  4.00001e-9");
@@ -84,7 +101,7 @@ void prepare_Grace(bool write_to_disk)
 	GracePrintf("XAXES SCALE LOGARITHMIC");
 	GracePrintf("YAXES SCALE NORMAL");
 	//GracePrintf("YAXES SCALE LOGARITHMIC");
-	GracePrintf("TITLE SIZE 1.0");
+	GracePrintf("TITLE SIZE 1.2");
 	GracePrintf("SUBTITLE SIZE 0.95");
 	
 	GracePrintf("xaxis tick major 10");
@@ -109,15 +126,17 @@ void prepare_Grace(bool write_to_disk)
     GracePrintf("FOCUS G1");
 	GracePrintf("XAXIS LABEL \"\\1x\"");
 	GracePrintf("YAXIS LABEL \"\\xD\\1T\\s\\xg\\N /\\1T\\s\\xg\"");
-    set_axis_label_fonts("G1", "1.0", "1.0");
+    set_axis_label_fonts("G1", "1.2", "1.0");
 
 	GracePrintf("view xmin 0.18");
-	GracePrintf("view xmax 1.3");
+	GracePrintf("view xmax 1.28");
+    GracePrintf("view ymin 0.09");
+    GracePrintf("view ymax 0.47");
 
 	GracePrintf("XAXES SCALE LOGARITHMIC");
 	GracePrintf("YAXES SCALE NORMAL");
 	//GracePrintf("YAXES SCALE LOGARITHMIC");
-	GracePrintf("TITLE SIZE 1");    
+	GracePrintf("TITLE SIZE 1.2");
 
 	//===============================================================
 	// normal setting
@@ -175,30 +194,35 @@ void prepare_Grace(bool write_to_disk)
 }
 
 
-//===================================================================
+//==================================================================================================
 // output figure
-//===================================================================
+//==================================================================================================
 void output_Grace(double zout, bool write_to_disk,
                   vector<double> &xarr, vector<double> &yarr,
                   string exten, int output_count, 
                   int Te_mode, string path)
 {
-	//===============================================================
+    //==============================================================================================
+    // preparations for G0
+    //==============================================================================================
 	GracePrintf("KILL G0.S0");
 	GracePrintf("KILL G0.S1");
 	GracePrintf("KILL G0.S2");
 	GracePrintf("KILL G0.S3");
 	//
-	GracePrintf("G0.s0 LINEWIDTH 1");
+	GracePrintf("G0.s0 LINEWIDTH 1.5");
+    GracePrintf("G0.s0 LINESTYLE 1");
 	GracePrintf("G0.s0 on");
+    if(print_sel=="DIx") GracePrintf("G0.s0 LEGEND \"\\4Total Signal\"");
 	//
-	GracePrintf("G0.s1 COLOR 1");
-	GracePrintf("G0.s1 LINESTYLE 1");
+	GracePrintf("G0.s1 COLOR 2");
+	GracePrintf("G0.s1 LINESTYLE 3");
     GracePrintf("G0.s1 LINEWIDTH 1");
 	GracePrintf("G0.s1 on");
+    if(print_sel=="DIx") GracePrintf("G0.s1 LEGEND \"\\4Temperature removed\"");
 	//
 	GracePrintf("G0.s2 COLOR 2");
-	GracePrintf("G0.s2 LINESTYLE 3");
+	GracePrintf("G0.s2 LINESTYLE 2");
     GracePrintf("G0.s2 LINEWIDTH 1");
 	GracePrintf("G0.s2 on");
 	//
@@ -207,13 +231,15 @@ void output_Grace(double zout, bool write_to_disk,
     GracePrintf("G0.s3 LINEWIDTH 1");
 	GracePrintf("G0.s3 on");
 	
-	//===============================================================
+    //==============================================================================================
+    // preparations for G1
+    //==============================================================================================
 	GracePrintf("KILL G1.S0");
 	GracePrintf("KILL G1.S1");
 	GracePrintf("KILL G1.S2");
 	GracePrintf("KILL G1.S3");
 	//
-	GracePrintf("G1.s0 LINEWIDTH 1");
+	GracePrintf("G1.s0 LINEWIDTH 1.5");
 	GracePrintf("G1.s0 on");
 	//
 	GracePrintf("G1.s1 COLOR 1");
@@ -224,13 +250,12 @@ void output_Grace(double zout, bool write_to_disk,
 	GracePrintf("G1.s2 LINESTYLE 3");
 	GracePrintf("G1.s2 on");
 
+    //==============================================================================================
     vector<double> K=def_PDE_thermalization_Get_Kx();
     const vars_PDE_def *DEF=&Get_def_PDE_Data();
     
-//    double phi=Tg/Te;
-    
     //==============================================================================================
-    // effective temperature with respect to photon number
+    // effective temperature shift with respect to photon number
     //==============================================================================================
     double DelTeffN=def_PDE_thermalization_Get_DTg_eff_N()/def_PDE_thermalization_Get_Tg();
 
@@ -246,6 +271,9 @@ void output_Grace(double zout, bool write_to_disk,
                              def_PDE_thermalization_Get_Tg()*(1.0+DelTeffN),
                              def_PDE_thermalization_Get_Te());
 
+    //==============================================================================================
+    // approximations for mu following C13 (arXiv:1312.6030)
+    //==============================================================================================
     //double xc=8.599e-3*sqrt(zout/2.0e+6);
     double xc=compute_xc(def_PDE_thermalization_Get_Tg(),
                          def_PDE_thermalization_Get_Np(),
@@ -270,23 +298,28 @@ void output_Grace(double zout, bool write_to_disk,
     double dlogmudy_b=-0.7769*xc/1.7;
     double Ab=1.0+0.336*pow(xc, 0.598);
     double normfacb=Ab*exp(-xc/xref)+dlogmudy_b*log(xref/xc)*exp(-xc/xref)+D_mu_func(xref, xc)*dlogmudy_b;
-    
+
+    //==============================================================================================
+    // main output
+    //==============================================================================================
     int mem=calc_spline_coeffies_JC((int)xarr.size(), &xarr[0], &yarr[0], "spec");
 
-	//===============================================================
-	for (int i = 0; i < (int)xarr.size(); i++) 
+    for (int i = 0; i < (int)xarr.size(); i++)
 	{
 		double xxx=xarr[i];
-//		double exp_x=exp(-xxx), n_pl=exp_x/(1.0-exp_x);
+        
+        //==========================================================================================
+        // temperature part
+        //==========================================================================================
         double DTg_Tg=compute_Tg_x(xxx, yarr[i], def_PDE_thermalization_Get_Tg_fac())-1.0;
-//        double DTg_Tg=compute_DTg_x(xxx, yarr[i], def_PDE_thermalization_Get_Tg_fac()); // JC mod Oct 14th, 2013: different though!
-//        double DI_em=xxx*K[i]*( 1.0 - (n_pl+yarr[i])*(pow(exp_x, -phi)-1.0) );
+        //------------------------------------------------------------------------------------------
+        // JC mod Oct 14th, 2013: slightly different though!
+        //------------------------------------------------------------------------------------------
+        //double DTg_Tg=compute_DTg_x(xxx, yarr[i], def_PDE_thermalization_Get_Tg_fac());
+        //------------------------------------------------------------------------------------------
+        GracePrintf("G1.s0 point %10.40f, %10.40f", xxx, DTg_Tg);
         
-        //===============================================================
-        // shift by number conservation
-        //===============================================================
-        //double Dnueff=temperature_shift(xxx, DelTeffN)*pow(xxx, 3); // JC mod Oct 13th, 2013
-        
+        //==========================================================================================
         if(print_sel=="mu")
         {
             double mucorr=compute_mu(xxx,
@@ -312,13 +345,14 @@ void output_Grace(double zout, bool write_to_disk,
             GracePrintf("G0.s3 point %10.40f, %10.40f", xxx, muappr1b);
         }
         
-		GracePrintf("G1.s0 point %10.40f, %10.40f", xxx, DTg_Tg);
-		
+        //==========================================================================================
 		if(print_sel=="DIx")
         {
             double Dnu=yarr[i]*pow(xxx, 3);
-            if(Te_mode==90) // still does not make sense...
+            if(Te_mode==9)
             {
+                cout << " output_Grace::This still does not make sense... please Check!" << endl;
+                
                 double DTref_Tgin=def_PDE_thermalization_Get_DT_Tg_shift_tot();
                 double xs=xxx, x=xs/(1.0+DTref_Tgin);
  
@@ -326,35 +360,40 @@ void output_Grace(double zout, bool write_to_disk,
                 if(x<xarr[0]) yarr[i]=yarr[0];
                 else if(x>xarr[xarr.size()-1]) Dnu=yarr[xarr.size()-1];
                 else Dnu=calc_spline_JC(x, mem);
-                Dnu*=pow(xxx, 3);
+                Dnu*=pow(xxx, 3)*270.0e+6; // 270e+6 is conversion to Jy/sr
                 
                 // the solver treats the temperature part separately. Thus, shift back.
                 Dnu+=temperature_shift(xs, -DTref_Tgin/(1.0+DTref_Tgin))*pow(xxx, 3);
             }
             
-            //GracePrintf("G0.s0 point %10.40f, %10.40f", xxx, Dnu+Dnueff);
-            GracePrintf("G0.s1 point %10.40f, %10.40f", xxx, Dnu);
+            //======================================================================================
+            // shift by number conservation if requested [JC mod Oct 13th, 2013]
+            //======================================================================================
+            double Dnueff=(remove_DT ? temperature_shift(xxx, DelTeffN)*pow(xxx, 3) : 0.0);
+            
+            GracePrintf("G0.s0 point %10.40f, %10.40f", xxx, Dnu);
+            if(remove_DT) GracePrintf("G0.s1 point %10.40f, %10.40f", xxx, Dnu+Dnueff);
         }
 
-//		GracePrintf("G0.s0 point %10.40f, %10.40f", xxx, K[i]);
-//		GracePrintf("G0.s0 point %10.40f, %10.40f", xxx, DI_em*1.0e+20);
+        //==========================================================================================
+        // other outputs if wanted...
+        //==========================================================================================
+        //GracePrintf("G0.s0 point %10.40f, %10.40f", xxx, K[i]);
         
-//        double xe=xxx, exp_xe=exp(-xe), n_ple=exp_xe/(1.0-exp_xe);
-//        yt=pow(xe, 3)*Dye*n_ple*xe/(1.0-exp_xe)*(xe*(1.0+exp_xe)/(1.0-exp_xe)-4.0);        
-//		yt=yarr[i]/n_pl;        
-//		GracePrintf("g0.s1 point %10.40f, %10.40f", xxx, yt);
+        // double exp_x=exp(-xxx), n_pl=exp_x/(1.0-exp_x);
+        // double DI_em=xxx*K[i]*( 1.0 - (n_pl+yarr[i])*(pow(exp_x, -Tg/Te)-1.0) );
+        //GracePrintf("G0.s0 point %10.40f, %10.40f", xxx, DI_em*1.0e+20);
         
-//        yt=pow(xe, 3)*superposition_of_bb(xxx, 1.0, Dye);
-//		GracePrintf("g0.s2 point %10.40f, %10.40f", xxx, yt);
+        //double xe=xxx, exp_xe=exp(-xe), n_ple=exp_xe/(1.0-exp_xe);
+        //yt=pow(xe, 3)*Dye*n_ple*xe/(1.0-exp_xe)*(xe*(1.0+exp_xe)/(1.0-exp_xe)-4.0);
+        //yt=yarr[i]/n_pl;
+        //GracePrintf("g0.s1 point %10.40f, %10.40f", xxx, yt);
+        
+        //yt=pow(xe, 3)*superposition_of_bb(xxx, 1.0, Dye);
+        //GracePrintf("g0.s2 point %10.40f, %10.40f", xxx, yt);
     }
 
     free_spline_JC(mem);
-
-    //cout.precision(16);
-    //cout << def_PDE_thermalization_Get_Tgin()/2.726-1.0 << " "
-    //<< def_PDE_thermalization_Get_DT_Tg_shift() << " "
-    //<< def_PDE_thermalization_Get_Tg()/(1.0+zout)/def_PDE_thermalization_Get_Tgin()-1.0 << endl;
-    //wait_f_r();
 
     string command, dumstr;
     
@@ -365,9 +404,9 @@ void output_Grace(double zout, bool write_to_disk,
         GracePrintf(command.c_str());
     }
     
-    //---------------------------------------------------------------------------------
-    // Title (just for Graph 0)
-    //---------------------------------------------------------------------------------
+    //==============================================================================================
+    // Title with redshift info (just for Graph 0)
+    //==============================================================================================
     GracePrintf("FOCUS G0");
     
     std::ostringstream strT, strTb;
@@ -444,9 +483,9 @@ void output_Grace(double zout, bool write_to_disk,
     }
 	GracePrintf(command.c_str());
     
-    //---------------------------------------------------------------------------------
+    //==============================================================================================
     // show redshift and other info as subtitle
-    //---------------------------------------------------------------------------------
+    //==============================================================================================
     std::ostringstream strs;
 	strs.precision(3);
 	strs << scientific << zout;
@@ -467,7 +506,7 @@ void output_Grace(double zout, bool write_to_disk,
     strs << scientific << DEF->ye;
 	dumstr=strs.str();
     command+="\\1y\\s\\0e\\N = "+dumstr+"\"";
-    //---------------------------------------------------------------------------------
+    //==============================================================================================
 
 	GracePrintf(command.c_str());
     GracePrintf("AUTOSCALE YAXES");
@@ -483,4 +522,5 @@ void output_Grace(double zout, bool write_to_disk,
 	return;
 }			
 
-
+//==================================================================================================
+//==================================================================================================
