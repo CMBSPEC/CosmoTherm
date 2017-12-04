@@ -486,7 +486,7 @@ int Cosmos :: calc_coeff_X_spline(int M, double zstart, double zend)
     //====================================================================================
     // XHe1s
     //====================================================================================
-    for(int j=0, i=M-1; i>=0; i--, j++) YGSL[j]=log(Xe_He[i]);
+    for(int j=0, i=M-1; i>=0; i--, j++) YGSL[j]=log(max(Xe_He[i], 1.0e-20));
     if(!spline_memory_allocated) 
         memindex_XeHe=calc_spline_coeffies_JC(M, zGSL, YGSL, 
                                               "Cosmos :: calc_coeff_X_spline: Xe_He");
@@ -659,6 +659,7 @@ double Cosmos :: E_Int(double zh, double z, double pow)
 
 //========================================================================================
 // Saha equations and solutions [restructured Dec 2017, JC]
+// main assumption: only ground-state is signifantly populated
 //========================================================================================
 double Cosmos :: SahaBoltz_HeIII(double T)
 {
@@ -686,53 +687,35 @@ double Cosmos :: SahaBoltz_HeII(double T)
     return Xe;
 }
 
-double Cosmos :: SahaBoltz_HeI(double T)
-{
-    double RF_EionHeI  =3.93933e-18;         // HeI ionization energy in [J]
-    
-    double c1 = 2.0*PI*RF_mElect*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
-    double NHm3=NH(Ttoz(T))*1.0e+6;
-    double g = 4.0*pow(c1, 1.5)*exp(-RF_EionHeI/(RF_kBoltz*T))/NHm3, d=1.0-g;
-    double Xe= 0.5*(d + sqrt(d*d + 4.0*g*(1.0+fHe())));
-    
-    return Xe;
-}
-
-double Cosmos :: SahaBoltz_HI(double T)
-{
-    double RF_EionHeI  =3.93933e-18;         // HeI ionization energy in [J]
-    
-    double c1 = 2.0*PI*RF_mElect*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
-    double NHm3=NH(Ttoz(T))*1.0e+6;
-    double g = 4.0*pow(c1, 1.5)*exp(-RF_EionHeI/(RF_kBoltz*T))/NHm3, d=1.0-g;
-    double Xe= 0.5*(d + sqrt(d*d + 4.0*g*(1.0+fHe())));
-    
-    return Xe;
-}
-
 //========================================================================================
-double Cosmos :: SahaBoltz_HeII1s(double T)             // Xp ~ 0
+// these solutions just assume that Xe is given
+//========================================================================================
+double Cosmos :: SahaBoltz_HeII1s(double T)
 {
     double RF_EionHeI  =3.93933e-18;         // HeI ionization energy in [J]
+    double RF_EionHeII =4.0*const_EH_inf_ergs*1.0e-7/(1.0+const_me_malp);
     
     double c1 = 2.0*PI*RF_mElect*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
     double NHm3=NH(Ttoz(T))*1.0e+6;
-    double g = 4.0*pow(c1, 1.5)*exp(-RF_EionHeI/(RF_kBoltz*T))/NHm3;
+    double gHeI  = 4.0*pow(c1, 1.5)*exp(-RF_EionHeI /(RF_kBoltz*T))/NHm3;
+    double gHeII =     pow(c1, 1.5)*exp(-RF_EionHeII/(RF_kBoltz*T))/NHm3;
     double Xe=Xe_Seager(Ttoz(T));
-    double XHeI1s=Xe*(1.0+2.0*fHe()-Xe)/(2.0*Xe+g);
+    double XHeI1s=fHe()*gHeI*Xe/(gHeI*(Xe+gHeII)+Xe*Xe);
     
     return XHeI1s;
 }
 
-double Cosmos :: SahaBoltz_HeI1s(double T)             // Xp ~ 0
+double Cosmos :: SahaBoltz_HeI1s(double T)
 {
     double RF_EionHeI  =3.93933e-18;         // HeI ionization energy in [J]
-    
+    double RF_EionHeII =4.0*const_EH_inf_ergs*1.0e-7/(1.0+const_me_malp);
+
     double c1 = 2.0*PI*RF_mElect*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
     double NHm3=NH(Ttoz(T))*1.0e+6;
-    double g = 4.0*pow(c1, 1.5)*exp(-RF_EionHeI/(RF_kBoltz*T))/NHm3;
+    double gHeI  = 4.0*pow(c1, 1.5)*exp(-RF_EionHeI /(RF_kBoltz*T))/NHm3;
+    double gHeII =     pow(c1, 1.5)*exp(-RF_EionHeII/(RF_kBoltz*T))/NHm3;
     double Xe=Xe_Seager(Ttoz(T));
-    double XHeI1s=Xe*(1.0+2.0*fHe()-Xe)/(2.0*Xe+g);
+    double XHeI1s=fHe()*Xe*Xe/(gHeI*(Xe+gHeII)+Xe*Xe);
     
     return XHeI1s;
 }
@@ -755,9 +738,8 @@ double Cosmos :: SahaBoltz_HI1s(double T)
 //========================================================================================
 double Cosmos :: XHeII1s(double z)
 {
-    //if(z>=zsRe) return 0.0;
     if(z>=3500.0) return SahaBoltz_HeII1s(TCMB(z));
-    return fHe()-calc_spline_log(z, memindex_XeHe);
+    return calc_spline_log(z, memindex_XeHe);         // assumption hardly any NHeIII left
 }
 
 double Cosmos :: XHeI1s(double z)
@@ -773,27 +755,13 @@ double Cosmos :: X1s(double z)
 }
 
 //========================================================================================
-// helium nuclei
+// helium nuclei (assumption: only ground-state is signifantly populated)
 //========================================================================================
-double Cosmos :: NHeII(double z)
-{
-  // it is assumed that NHeIII << NHeI & NHeII
-  if(z<=4000) return Ne(z)-Np(z);
-
-  // it is assumed that NHeI << NHeII & NHeIII
-  return 2.0*fHe()*NH(z)+Np(z)-Ne(z);
-}
-
 double Cosmos :: NHeIII(double z)
-{
-  if(z<=4000) return 0.0;
+{ return z>=3500.0 ? (fHe()-XHeI1s(z)-XHeII1s(z))*NH(z) : 1.0e-20*NH(z); }
 
-  // it is assumed that NHeI << NHeII & NHeIII
-  return Ne(z)-Np(z)-fHe()*NH(z);
-}
-
-double Cosmos :: NHeI(double z)
-{ return fHe()*NH(z)-NHeII(z)-NHeIII(z); }
+double Cosmos :: NHeII(double z){ return XHeII1s(z)*NH(z); }
+double Cosmos :: NHeI(double z){ return XHeI1s(z)*NH(z); }
 
 //========================================================================================
 // compute Recfast system with a given initial solution at low z

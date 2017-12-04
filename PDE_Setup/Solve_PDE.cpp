@@ -428,7 +428,7 @@ void Solve_Thermalization_Problem(double xmin, double xmax,
     
     bool solve_g_eng=1;         // solve overall energy release energetics first or not. Below, this
                                 // is automatically deactivated for Te_mode==6 and Te_mode==9.
-    bool output_rho =0;         // overall rho_gamma and also f(z) functions
+    bool output_rho =1;         // overall rho_gamma and also f(z) functions
     bool output_spec=0;         // output spectrum to file (folder ./temp/Sol/)
     int output_step_spec=20;    // defines steps between outputs to limit file number
     

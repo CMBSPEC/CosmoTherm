@@ -321,10 +321,8 @@ public:
     //====================================================================================
     // 30.06.2009 & Dec 2017 [JC]
     //====================================================================================
-    double SahaBoltz_HeIII(double T);
-    double SahaBoltz_HeII(double T);
-    double SahaBoltz_HeI(double T);
-    double SahaBoltz_HI(double T);
+    double SahaBoltz_HeIII(double T);  // Xe^Saha during HeIII --> HeII recombination
+    double SahaBoltz_HeII(double T);   // Xe^Saha during HeII  --> HeI  recombination
 
     double SahaBoltz_HeII1s(double T);
     double SahaBoltz_HeI1s(double T);

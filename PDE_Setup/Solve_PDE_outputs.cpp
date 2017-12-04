@@ -249,6 +249,9 @@ void output_fz_functions(ofstream &file, double zs, double ze, Cosmos &cosm)
              << " " << Tz << " " << Teff/Tz-1.0 << " " << fabs(Teff/Tz-1.0)
              << " " << Te_Rec/Tz-1.0 << " " << fabs(Te_Rec/Tz-1.0) 
              << " " << cosm.N1s(zarr[k])/NH << " " << cosm.NHeI(zarr[k])/NH
+             << " " << cosm.NHeII(zarr[k])/NH << " " << cosm.NHeIII(zarr[k])/NH
+             << " " << cosm.Xe(zarr[k]) << " " << cosm.X1s(zarr[k])
+             << " " << cosm.XHeI1s(zarr[k]) << " " << cosm.XHeII1s(zarr[k])
              << endl;
     }
     
