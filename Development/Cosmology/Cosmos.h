@@ -1,9 +1,12 @@
 //========================================================================================
 // Author: Jens Chluba (May 2003)
-// Last modification: July 2015
+// Last modification: Dec 2017
 // CITA, University of Toronto
 // All rights reserved.
 //========================================================================================
+// 04.12.2017: restructured Saha solution parts
+// 16.05.2017: added sigT(z) to explicitly account for variations of fundamental constants
+// 06.05.2017: added several useful cosmology functions [JC & Luke Hart]
 
 //========================================================================================
 // 22.07.2015
@@ -12,9 +15,21 @@
 //========================================================================================
 
 //========================================================================================
-// 05.06.2015
+// 20.10.2014
 //========================================================================================
 // y-parameter of photon and electron temperature
+//========================================================================================
+
+//========================================================================================
+// 18.06.2012
+//========================================================================================
+// added possibility to set Hubble factor using external function pointer
+//========================================================================================
+
+//========================================================================================
+// 08.06.2012
+//========================================================================================
+// added possibility to load Hubble factor from some external table
 //========================================================================================
 
 //========================================================================================
@@ -43,6 +58,39 @@
 #include "physical_consts.h"
 
 using namespace std;
+
+//========================================================================================
+// first added 08.06.2012
+//========================================================================================
+class Hubble
+{
+    
+private:
+    
+    int mem_index_Hz;
+    double zmax, zmin;
+    double (* ext_Hptr)(const double *);
+
+    bool loaded;
+    bool pointer;
+    
+public:
+
+    Hubble();
+    Hubble(const vector<double> &z, const vector<double> &Hz);
+    Hubble(double (* Hptr)(const double *));
+    ~Hubble();
+    
+    void init(const vector<double> &z, const vector<double> &Hz);
+    void init(const double *z, const double *Hz, const int nz);
+    void init(double (*Hptr)(const double *));
+    void clear();
+    
+    bool check_limits(double z);
+    
+    double H(double z);
+};
+
 
 //========================================================================================
 class Cosmos
@@ -108,7 +156,7 @@ private:
     int calc_coeff_X_spline(int M, double zstart, double zend);
     
     int n_Xe;
-    int memindex_Xe; 
+    int memindex_Xe;
     int memindex_dXe; 
     int memindex_XeH; 
     int memindex_dXeH; 
@@ -124,27 +172,46 @@ private:
 
     double RF_hPlanck, RF_kBoltz, RF_mElect; // local physical constants     
     
+    //====================================================================================
+    // to load an external hubble function from a table (08.06.2012)
+    //====================================================================================
+    Hubble loaded_Hz;
+    
+    //====================================================================================
+    // to set models for varying consts [JC]
+    //====================================================================================
+    double ascale, mscale, pval;
+
 public:
 
     double zs, ze;
 
     //====================================================================================
     // Konstructors and Destructors
+    //------------------------------------------------------------------------------------
+    // The array densities[] has to contain the densities and parameters:
+    // O_T, O_mh2, O_bh2, O_L, fudge [==1.14], fDM_annihilation and CR_correction
     //====================================================================================
     Cosmos();
-    Cosmos(const double h100, const double T0, const double Yp, 
+    Cosmos(const double h100, const double T0, const double Yp,
            const double densities[7], const double zstart, 
-           const double zend, const int n_Xe_pts, 
-           const double Nnu=3.04);
+           const double zend, const double Nnu=3.046);
     
     ~Cosmos();
 
     void init(const double h100, const double T0, const double Yp, 
               const double densities[7], const double zstart, 
-              const double zend, const int n_Xe_pts, 
-              const double Nnu=3.04);
+              const double zend, const double Nnu=3.046);
     
     void init_splines();
+    
+    //====================================================================================
+    // to load an external hubble function from a table (08.06.2012)
+    //====================================================================================
+    void init_Hubble(const vector<double> &z, const vector<double> &Hz);
+    void init_Hubble(const double *z, const double *Hz, const int nz);
+    void init_Hubble(double (* Hptr)(const double *));
+    void clear_Hubble(){ loaded_Hz.clear(); }
     
     //====================================================================================
     void display_cosmology();
@@ -210,7 +277,7 @@ public:
     //====================================================================================
     // Xe & X1s
     //====================================================================================
-    double Xe(double z)                // this is Ne/Nb/[Ne(inf)/Nb(inf)] ~ Ne/Nb/(1-Yp/2)
+    double Xe_b(double z)              // this is Ne/Nb/[Ne(inf)/Nb(inf)] ~ Ne/Nb/(1-Yp/2)
     { 
         if(z>=zsRe) return 1.0; 
         // --- Xe (1-Y_p/2) =ne/nb ! but in recombination Xe=ne/nh 
@@ -252,80 +319,26 @@ public:
     } 
 
     //====================================================================================
-    // 30.06.2009
+    // 30.06.2009 & Dec 2017 [JC]
     //====================================================================================
-    double SahaBoltz_HeIII(double T)
-    {
-        // HeII ionization energy in [J] --> nu = 1.315817072 10^16 Hz
-        //double RF_EionHeII =8.7186944e-18;        
-        double RF_EionHeII =4.0*const_EH_inf_ergs*1.0e-7/(1.0+const_me_malp);  
+    double SahaBoltz_HeIII(double T);
+    double SahaBoltz_HeII(double T);
+    double SahaBoltz_HeI(double T);
+    double SahaBoltz_HI(double T);
 
-        double c1 = 2.0*PI*RF_mElect*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
-        double NHm3=NH(Ttoz(T))*1.0e+6;
-        double g = pow(c1, 1.5)*exp(-RF_EionHeII/(RF_kBoltz*T))/NHm3, d=1.0+fHe()-g;
-        double Xe= 0.5*(d + sqrt(d*d + 4.0*g*(1.0+2.0*fHe())));
-        
-        return Xe;
-    }
-
-    double SahaBoltz_HeII(double T)
-    {
-        double RF_EionHeI  =3.93933e-18;         // HeI ionization energy in [J]
-        
-        double c1 = 2.0*PI*RF_mElect*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
-        double NHm3=NH(Ttoz(T))*1.0e+6;
-        double g = 4.0*pow(c1, 1.5)*exp(-RF_EionHeI/(RF_kBoltz*T))/NHm3, d=1.0-g;
-        double Xe= 0.5*(d + sqrt(d*d + 4.0*g*(1.0+fHe())));
-        
-        return Xe;
-    }
-
-    double SahaBoltz_HeI1s(double T)             // Xp ~ 0
-    {
-        double RF_EionHeI  =3.93933e-18;         // HeI ionization energy in [J]
-        
-        double c1 = 2.0*PI*RF_mElect*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
-        double NHm3=NH(Ttoz(T))*1.0e+6;
-        double g = 4.0*pow(c1, 1.5)*exp(-RF_EionHeI/(RF_kBoltz*T))/NHm3;
-        double Xe=Xe_Seager(Ttoz(T));
-        double XHeI1s=Xe*(1.0+2.0*fHe()-Xe)/(2.0*Xe+g);
-        
-        return XHeI1s;
-    }
+    double SahaBoltz_HeII1s(double T);
+    double SahaBoltz_HeI1s(double T);
+    double SahaBoltz_HI1s(double T);
     
-    double XHe1s(double z)
-    { 
-        //if(z>=zsRe) return 0.0;
-        if(z>=3500.0) return SahaBoltz_HeI1s(TCMB(z));
-        return fHe()-calc_spline_log(z, memindex_XeHe); 
-    }
+    double XHeII1s(double z);
+    double XHeI1s(double z);
+    double X1s(double z);
     
-    double SahaBoltz_HI1s(double T)
-    {
-        // HeI ionization energy in [J] 
-        //double RF_EionHI   =2.17869e-18;               
-        double RF_EionHI   =const_EH_inf_ergs*1.0e-7/(1.0+const_me_mp);
-        
-        double c1 = 2.0*PI*RF_mElect*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
-        double NHm3=NH(Ttoz(T))*1.0e+6;
-        double g = pow(c1, 1.5)*exp(-RF_EionHI/(RF_kBoltz*T))/NHm3;
-        double Xe=Xe_Seager(Ttoz(T));
-        double X1s=Xe/(Xe+g);
-        
-        return X1s;
-    }
-
-    double X1s(double z)
-    { 
-        //if(z>=zsRe) return 0.0;
-        if(z>=3500.0) return SahaBoltz_HI1s(TCMB(z));
-        return 1.0-calc_spline_log(z, memindex_XeH);
-    }
-
     //====================================================================================
     // (approximate) free proton fraction from Recfast
     //====================================================================================
-    double Xp(double z){ return 1.0-X1s(z);}          
+    double Xe(double z){ return Xe_Seager(z); }                                   // Ne/NH
+    double Xp(double z){ return 1.0-X1s(z);}
     
     //====================================================================================
     // Te_Tg from Recfast
@@ -338,8 +351,10 @@ public:
     // different number densities
     //====================================================================================
     double Nb(double z){return Nb0*pow(1.0+z,3);}                                   // Nb==rho_b/mH
-    double Ne(double z){return Xe(z)*(1.0-Y_p/2.0*(2.0-1.0/fac_mHemH))*Nb(z);}
+    double Ne(double z){return Xe_b(z)*(1.0-Y_p/2.0*(2.0-1.0/fac_mHemH))*Nb(z);}
     double N1s(double z){return X1s(z)*NH(z);}
+    double NHeI1s(double z){return XHeI1s(z)*NH(z);}
+    double NHeII1s(double z){return XHeII1s(z)*NH(z);}
     double NH(double z){return (1.0-Y_p)*Nb(z); }                                   // number density of hydrogen nuclei 1/cm^3
     double Np(double z){return Xp(z)*NH(z); }                                       // number density of free protons    1/cm^3
     //
@@ -382,11 +397,19 @@ public:
     //====================================================================================
     // times for energy exchange
     //====================================================================================
-    double t_eg(double z){ return 1.0/(const_sigT*const_cl*Ne(z));}                   // 1/(sigT ne c) 
-    double t_C(double z){ return t_eg(z);}                                            // 1/(sigT ne c) 
+    double t_eg(double z){ return 1.0/(sigT(z)*const_cl*Ne(z));}                      // 1/(sigT ne c)
+    double t_C(double z){ return t_eg(z);}                                            // 1/(sigT ne c)
     double t_K(double z){return t_eg(z)/(4.0*ThetaCMB(z));}                           // 1/(4 Theta sigT ne c)
     double dtau_C_dz(double z){ return dt_dz(z)/t_eg(z);}                             // dtau_C/dz 
     double t_ep(double z);                                                            // Spitzer formula
+    double tau_C(double z);                                                           // Thomson optical depth
+    double g_visi(double z);                                                          // Thomson visibility fcn (LH 2017)
+    //-----------------------------------------------------------------------------------
+    // 16.05.2017: JC
+    //-----------------------------------------------------------------------------------
+    double sigT(double z);                                                            // to allow Thomson cross sec to vary
+    void reset_sigT_function();                                                       // sigT(z)=sigT_0=const
+    void set_sigT_function(double aS, double mS, double p);                           // to set models for varying consts
 
     //====================================================================================
     // Integral^zh_z (1+z)^pow |dt_dz| dz 
@@ -394,7 +417,7 @@ public:
     double E_Int(double zh, double z, double pow);
     
     //====================================================================================
-    // functions to compute energy release caused by acoustic damping (added 15.10.2011)
+    // functions to compute energy release caused by acoustic damping (added 06.05.2017, JC)
     //====================================================================================
     double eta(double z){ return const_cl*E_Int(1.0e+16, z, 1); }                     // conformal time
     double deta_dz(double z){ return -const_cl/H(z); }                                // d eta/ dz 
@@ -418,16 +441,16 @@ public:
     double r_s(double z);                                                             // 'sound horizon'
     double Nnu_func(double Rnu){ return 11.0/7.0*pow(22.0, 1.0/3.0)*Rnu/(1.0-Rnu); }  // 'Neff'
     
-    double dtau_deta(double z){ return const_sigT*Ne(z)/(1.0+z); }                    // 'dtau_deta'
+    double dtau_deta(double z){ return sigT(z)*Ne(z)/(1.0+z); }                       // 'dtau_deta'
     double k_D(double z);                                                             // 'damping wavenumber'
-    double k_lambda(double z);                                                        // 'damping wavenumber' for magnetic stuff
+    double k_lambda(double z);                                                        // 'damping wavenumber' for magnetic heating
     double dkm2_D_deta(double z);                                                     // eta-derivative of 1/kD^2
     double dkm2_D_dz(double z);                                                       // z-derivative of 1/kD^2
-    double k_mfp(double z){ return const_sigT*Ne(z)/(1.0+z); }                        // scale of comoving 'mean free path'
+    double k_mfp(double z){ return sigT(z)*Ne(z)/(1.0+z); }                           // scale of comoving 'mean free path'
     double k_eq();                                                                    // k_eq=(2 Om H0^2 a0/aeq)^0.5
 
     //====================================================================================
-    // y-parameters
+    // y-parameters && free-free functions
     //====================================================================================
     double y_gamma(double zlow, double zup);
     double y_elect(double zlow, double zup);

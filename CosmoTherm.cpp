@@ -8,9 +8,10 @@
 //
 // Author: Jens Chluba
 // first implementation: June 2011
-// last modification: June 2011
+// last modification: Dec 2017
 //
 //==================================================================================================
+// 04/12/2017 updated cosmology object, Recfast++ and physical constants file
 // 19/12/2013 added runmode for Greens function of frequency injection
 
 //==================================================================================================
@@ -32,6 +33,11 @@
 #include "routines.h"
 #include "Cosmos.h"
 #include "Anisotropies.h"
+
+double const_HI_A2s_1s = const_HI_A2s_1s_0;                                  // initial setting of the values
+double const_sigT      = const_sigT_0;
+double const_HeI_A2s_1s = const_HeI_A2s_1s_0;
+
 #include "constants.Recfast.h"
 double RECFAST_atomic_constants::RF_Lam2s1sH = 8.22458; // Recfast++ default value (old value)
 

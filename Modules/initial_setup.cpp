@@ -76,8 +76,7 @@ void set_cosmology(Parameters_form_initfile &inparams, Cosmos &cosmos, double fD
     //==============================================================================================
     // for the interpolation function for Xe in Cosmos class
     //==============================================================================================
-    int n_Xe=10000;
-    double dens[7]; 
+    double dens[7];
     //==============================================================================================
     
     if(show_Thermalize_mess>=2) print_message(" Initializing cosmology object ");
@@ -94,7 +93,7 @@ void set_cosmology(Parameters_form_initfile &inparams, Cosmos &cosmos, double fD
     // initializing cosmos object...
     //==============================================================================================
     cosmos.init(inparams.h100, inparams.To, inparams.YP, dens, 
-                inparams.zstart, 1.0e-10, n_Xe, inparams.Nnu);
+                inparams.zstart, 1.0e-10, inparams.Nnu);
     
     cosmos.init_splines();
     

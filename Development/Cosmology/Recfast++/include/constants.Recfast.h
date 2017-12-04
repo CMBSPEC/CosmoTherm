@@ -1,10 +1,12 @@
 //========================================================================================================
-// Author: Jens Chluba
-// Last modification: Oct 2010
+// Author: Jens Chluba & Luke Hart
+// First implementation: Oct 2010
 // CITA, University of Toronto
 // All rights reserved.
 //========================================================================================================
-// 22.07.2015: added HeI ionization energy
+// 05.12.2016: added parameter to include ~(1+z)^p variations
+// 01.12.2016: added parameters for variation of alpha and me [LH]
+// 10.10.2014: added magnetic field heating parameters
 // 23.07.2014: added possiblity to explicitly set HI A2s1s rate
 
 #ifndef RECFAST_CONSTANTS_H
@@ -72,12 +74,14 @@ namespace RECFAST_atomic_constants
     // two-photon transition rates
     //====================================================================================================  
     // hydrogen
-    //const double RF_Lam2s1sH=8.2206;  // H 2s-1s two photon rate in [s^-1] from Labzowsky 2005 
+    //const double RF_Lam2s1sH=8.2206;  // H 2s-1s two photon rate in [s^-1] from Labzowsky 2005
     //const double RF_Lam2s1sH=8.22458; // H 2s-1s two photon rate in [s^-1]
     extern double RF_Lam2s1sH;
     
-    // helium
-    //const double RF_Lam2s1sHe=52.607; // HeI 2s-1s two photon rate in [s^-1] from Labzowsky 2005 
+    //====================================================================================================
+    // helium 2gamma rate
+    //====================================================================================================
+    //const double RF_Lam2s1sHe=52.607; // HeI 2s-1s two photon rate in [s^-1] from Labzowsky 2005
     const double RF_Lam2s1sHe=51.3;     // HeI 2s-1s two photon rate in [s^-1] 
     
     //====================================================================================================  

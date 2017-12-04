@@ -2,6 +2,8 @@
 // Author Jens Chluba May 2008
 // comment: I checked NIST and updated all the constants that I found
 //-------------------------------------------------------------------------------------------------------
+// 23.07.2014: added possiblity to explicitly set HI A2s1s rate
+
 #ifndef PHYSICAL_CONSTS_H
 #define PHYSICAL_CONSTS_H
 
@@ -11,8 +13,9 @@
 //-------------------------------------------------------------------------------------------------------
 // atomic data for HI
 //-------------------------------------------------------------------------------------------------------
-//const double const_HI_A2s_1s = 8.22458;         // Hydrogen 2s decay rate (old Recfast value)
-const double const_HI_A2s_1s = 8.2206;            // Hydrogen 2s decay rate (Labzowsky et al. 2005)
+//const double const_HI_A2s_1s_0 = 8.22458;       // Hydrogen 2s decay rate (old Recfast value)
+const double const_HI_A2s_1s_0 =8.2206;           // Hydrogen 2s decay rate (Labzowsky et al. 2005)
+extern double const_HI_A2s_1s;                    // used as globally accessable variable
 
 //-------------------------------------------------------------------------------------------------------
 // atomic data for DI
@@ -22,7 +25,8 @@ const double const_DI_A2s_1s = const_HI_A2s_1s;   // Deuterium 2s decay rate
 //-------------------------------------------------------------------------------------------------------
 // atomic data for Helium I
 //-------------------------------------------------------------------------------------------------------
-const double const_HeI_A2s_1s = 51.3 ;            // HeI 2s-1s two photon rate in [s^-1] ( Drake (1969) )
+const double const_HeI_A2s_1s_0 = 51.3 ;          // HeI 2s-1s two photon rate in [s^-1] ( Drake (1969) )
+extern double const_HeI_A2s_1s;                   // used as globally accessible variable
 //const double const_HeI_A2s_1s = 50.94;          // HeI 2s-1s two photon rate in [s^-1] ( Eric Switzer / Drake 1986 ) --> small difference with normal value
 const double const_HeI_A23s_1s = 4.02e-9;         // HeI 2^3 s-1^1 s two photon rate in [s^-1] Drake (1969)
 const double const_HeI_A23s_1s_M1 = 1.272426e-4;  // HeI 2^3 s-1^1 s (M1-transition) in [s^-1] Lach & Pachucki (2001)
@@ -30,7 +34,8 @@ const double const_HeI_A23s_1s_M1 = 1.272426e-4;  // HeI 2^3 s-1^1 s (M1-transit
 //-------------------------------------------------------------------------------------------------------
 // atomic data for Helium II
 //-------------------------------------------------------------------------------------------------------
-const double const_HeII_A2s_1s = 526.5;           // Helium II 2s-1s two-photon decay rate
+//const double const_HeII_A2s_1s = 526.5;         // Helium II 2s-1s two-photon decay rate (Recfast value)
+const double const_HeII_A2s_1s = 526.57;          // Helium II 2s-1s two-photon decay rate
 
 //-------------------------------------------------------------------------------------------------------
 // most fundamental constants
@@ -103,7 +108,8 @@ const double const_R_me    = 2.8179402894e-13;        // cm | NIST 2008, error 2
 const double const_lambdac = 2.4263102175e-10;        // cm | NIST 2008, error 1.4e-9, old: 2.426310215e-10;
 
 const double const_aRad    = 4.0*const_sigB/const_cl;                             // erg cm^-3 K^-4
-const double const_sigT    = 8.0*PI/3.0*const_R_me*const_R_me;                    // cm^2
+const double const_sigT_0  = 8.0*PI/3.0*const_R_me*const_R_me;                    // cm^2
+extern double const_sigT;                             // Variable const_sigT set in the CosmoRec.cpp
 const double const_PIe2_mec= 3.0/8.0*const_sigT*const_cl/const_R_me;              // cm^2/sec 
 
 //-------------------------------------------------------------------------------------------------------

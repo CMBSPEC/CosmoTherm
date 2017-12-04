@@ -18,6 +18,8 @@ OBJS = ./src/cosmology.Recfast.o \
 	   ./src/recombination.Recfast.o \
 	   ./src/ODE_solver.Recfast.o \
 	   ./src/DM_annihilation.Recfast.o \
+	   ./src/Magnetic_fields.Recfast.o \
+	   ./src/Variation_constants.Recfast.o \
 	   ./src/Rec_corrs_CT.Recfast.o
 
 #===============================================================================
@@ -28,6 +30,12 @@ all: Recfast++
 Recfast++:  $(OBJS) main.o 
 			 @echo "Linking..."
 			 $(CC) $(LXXFLAGS) $(OBJS) main.o -o Recfast++
+
+pub:
+	make -f Makefile.pub all
+
+pubtar:
+	make -f Makefile.pub tarball
 
 clean:
 	rm -f ./src/*.o

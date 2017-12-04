@@ -1,9 +1,13 @@
 //========================================================================================
-// Author: Jens Chluba
-// Last modification: Oct 2010
+// Author: Jens Chluba & Luke Hart
+// First implementation: Oct 2010
 // CITA, University of Toronto
 // All rights reserved.
 //========================================================================================
+// March   2017: added control over photoionization evaluation [JC]
+// Oct-Dec 2016: added effects for variations of alpha and me/mp
+// Oct 11  2014: added switch that allows to change T=TR instead of T=TM for beta_ion
+// Oct 10  2014: added heating by magnetic fields
 
 //========================================================================================
 // This module contains the evaluation of the RECFAST ODE-system. The code is based on the
@@ -18,16 +22,26 @@
 #include "constants.Recfast.h"
 #include "evalode.Recfast.h"
 #include "DM_annihilation.Recfast.h"
+#include "Magnetic_fields.Recfast.h"
+#include "Variation_constants.Recfast.h"
 
 using namespace std;
 using namespace RECFAST_physical_constants; // defined in constants.Recfast.h
 using namespace RECFAST_atomic_constants;   // defined in constants.Recfast.h
 
 //========================================================================================
+// Photo-ionization with T=Te (Recfast default, although incorrect) or T=Tg (phys.correct)
+//========================================================================================
+bool RF_eval_ion_Tr=0;
+void Set_Te_eval(){ RF_eval_ion_Tr=0; return; }
+void Set_Tr_eval(){ RF_eval_ion_Tr=1; return; }
+void Set_default(){ Set_Te_eval(); return; }
+bool Get_T_eval(){ return RF_eval_ion_Tr; }
+
+//========================================================================================
 // Global Variables; defined in cosmology.Recfast.h
 //========================================================================================
 extern struct Input input;
-
 
 //========================================================================================
 // Boltzmann factor
@@ -45,7 +59,6 @@ double SahaBoltz(double gi, double gc, double ne, double E_ion, double T)
     return (ne * gi/(2.0*gc) * pow(c1, 1.5) * pow(T, -1.5) 
                * exp(min(680.0, E_ion/(RF_kBoltz*T))) );
 }
-
 
 //========================================================================================
 // case B recombination rate for Hydrogen (in m^3 / s)
@@ -66,12 +79,14 @@ double alphaHe_func(double TM)
   return a1/(sqrt_TMT0*pow(1.0+sqrt_TMT0, 1.0-a2)*pow(1.0+sqrt_TMT1, 1.0+a2));
 }
 
-
 //========================================================================================
 // evaluation of Recfast-system
 //========================================================================================
 void evaluate_Recfast_System(double z, double y[], double fvec[], int n)
 {
+    //====================================================================================
+    // standard variables
+    //====================================================================================
     double xe, xp, xHep, nH1, nHe1;
     double TR, TM, Comp;
     double Hz;
@@ -113,44 +128,77 @@ void evaluate_Recfast_System(double z, double y[], double fvec[], int n)
     Comp = 8.0*RF_sigmaT*RF_aRad*pow(TR, 4)/(3.0*Hz*(1.0+z)*RF_mElect*RF_cLight);
     
     //====================================================================================
+    // added variables to include variation of fundamental constants (Oct-Dec 2016, LH)
+    //====================================================================================
+    Variables_Fund_Consts VCD=Variables_Fund_Consts();
+    Set_var_const_scale_factors(z, VCD);
+
+    // rescale local variables
+    double A2s1sH=RF_Lam2s1sH*VCD.fA2g, A2s1sHe=RF_Lam2s1sHe*VCD.fA2g;
+    double lambda21H=RF_LyalphaH/VCD.fl, lambda21He=RF_LyalphaHe/VCD.fl;
+    double TMeval=TM/VCD.fT, TReval=TR/VCD.fT;
+    Comp*=VCD.fC;
+
+    //====================================================================================
     // Boltzmann and detailed balance factors
     //====================================================================================
-    SHe = SahaBoltz(1.0, 2.0, 1.0, RF_EionHe2s, TM);
-    BHe = Boltzmann(1.0, 1.0, RF_E2s1sHe, TM);
-    //
-    SH  = SahaBoltz(2.0, 1.0, 1.0, RF_EionH2s, TM);
-    BH  = Boltzmann(1.0, 1.0, RF_E2s1sH,  TM);
+    SHe = SahaBoltz(1.0, 2.0, 1.0, RF_EionHe2s, TMeval);
+    BHe = Boltzmann(1.0, 1.0, RF_E2s1sHe, TMeval);
+    
+    SH  = SahaBoltz(2.0, 1.0, 1.0, RF_EionH2s, TMeval);
+    BH  = Boltzmann(1.0, 1.0, RF_E2s1sH,  TMeval);
     
     //====================================================================================
     // For HeI, the energy levels of 2s and 2p are different,
     // so that a boltzmann factor remains.
     //====================================================================================
-    BHe2p2s = 1.0/Boltzmann(1.0, 1.0, RF_E2p2sHe, TM);
+    BHe2p2s = 1.0/Boltzmann(1.0, 1.0, RF_E2p2sHe, TMeval);
     
     //====================================================================================
     // H recombination coefficient + fugde-factor
     //====================================================================================
-    alphaH = alphaH_func(TM);
+    alphaH = alphaH_func(TMeval);
     alphaH*= input.F;
     betaH  = alphaH/SH;
-    
+
     //====================================================================================
     // He recombination coefficient 
     //====================================================================================
-    alphaHe = alphaHe_func(TM);
+    alphaHe = alphaHe_func(TMeval);
     betaHe  = alphaHe/SHe;
+
+    //====================================================================================
+    // photo-ionization rates should be evaluated at T=TR!
+    //====================================================================================
+    if(RF_eval_ion_Tr)
+    {
+        SH  = SahaBoltz(2.0, 1.0, 1.0, RF_EionH2s, TReval);
+        BH  = Boltzmann(1.0, 1.0, RF_E2s1sH,  TReval);
+        betaH  = alphaH_func(TReval)*input.F/SH;
+
+        SHe = SahaBoltz(1.0, 2.0, 1.0, RF_EionHe2s, TReval);
+        BHe = Boltzmann(1.0, 1.0, RF_E2s1sHe, TReval);
+        betaHe  = alphaHe_func(TReval)/SHe;
+    }
     
     //====================================================================================
-    // tau-Sobolev for helium and hydrogen
+    // Explicit rescalings for photo-ionization and recombination coefficients (added LH)
     //====================================================================================
-    KHe = pow(RF_LyalphaHe, 3)/(Hz*8.0*RF_PI);
-    KH  = pow(RF_LyalphaH , 3)/(Hz*8.0*RF_PI);
+    alphaH*=VCD.fAp; alphaHe*=VCD.fAp;
+    betaH *=VCD.fBp; betaHe *=VCD.fBp;
+
+    //====================================================================================
+    // Sobolev-terms for helium and hydrogen
+    // Ki = tauS/(A1g NH1); this is related to A1g_eff = PS A1g
+    //====================================================================================
+    KHe = pow(lambda21He, 3)/(Hz*8.0*RF_PI);
+    KH  = pow(lambda21H , 3)/(Hz*8.0*RF_PI);
     
     //====================================================================================
     // Inhibition factors for HeI & HI
     //====================================================================================
-    CHe = (1.0+KHe*RF_Lam2s1sHe*nHe1*BHe2p2s)/(1.0+KHe*(RF_Lam2s1sHe+betaHe)*nHe1*BHe2p2s);
-    CH  = (1.0+KH *RF_Lam2s1sH *nH1         )/(1.0+KH *(RF_Lam2s1sH +betaH )*nH1         );
+    CHe = (1.0+KHe*A2s1sHe*nHe1*BHe2p2s)/(1.0+KHe*(A2s1sHe+betaHe)*nHe1*BHe2p2s);
+    CH  = (1.0+KH *A2s1sH *nH1         )/(1.0+KH *(A2s1sH +betaH )*nH1         );
     
     //====================================================================================
     // derivatives; 1 == He, 2 == H,  3 == TM 
@@ -164,7 +212,16 @@ void evaluate_Recfast_System(double z, double y[], double fvec[], int n)
     //====================================================================================
     if(input.fDM!=0.0) 
         evaluate_DM_annihilation_terms(z, Hz, fHe, xp, xHep, CHe, CH, input.fDM, fvec);
-        
+    
+    //====================================================================================
+    // add terms due to magnetic field heating
+    //====================================================================================
+    if(Get_B0_PMF()!=0.0)
+        evaluate_magnetic_field_heating_RF(z, Hz, fHe, nHTot, xp, xHep,
+                                           TM, nHTot/(1.0-input.YP),
+                                           Get_B0_PMF(), Get_nB_PMF(),
+                                           Get_kD_PMF(), fvec);
+
     return;
 }
 
@@ -191,3 +248,6 @@ void fcn_rescaled(int *neq, double *z, double *y, double *f)
     f[1]*=fcn_rescaled_fac;
     return;
 }
+
+//========================================================================================
+//========================================================================================
