@@ -34,7 +34,7 @@
 #include "Cosmos.h"
 #include "Anisotropies.h"
 
-double const_HI_A2s_1s = const_HI_A2s_1s_0;                                  // initial setting of the values
+double const_HI_A2s_1s = const_HI_A2s_1s_0;                         // initial setting of the values
 double const_sigT      = const_sigT_0;
 double const_HeI_A2s_1s = const_HeI_A2s_1s_0;
 

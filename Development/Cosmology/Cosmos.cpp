@@ -736,6 +736,40 @@ double Cosmos :: SahaBoltz_HI1s(double T)
 }
 
 //========================================================================================
+// correction to Saha problem:
+// full equation: Xe == gH/(gH+Xe) + fHe*gHeI*(2.0*gHeII+Xe)/(gHeI*(gHeII+Xe)+Xe*Xe)
+// zeroth order solution is given by Seager solution. Then correction is obtained here
+//========================================================================================
+double Cosmos :: XeSaha_corr(double z)
+{
+    if(z<3000.0) return 0.0;
+    
+    double T=TCMB(z);
+    double RF_EionHI   =const_EH_inf_ergs*1.0e-7/(1.0+const_me_mp);
+    double RF_EionHeI  =3.93933e-18;         // HeI ionization energy in [J]
+    double RF_EionHeII =4.0*const_EH_inf_ergs*1.0e-7/(1.0+const_me_malp);
+
+    double c1 = 2.0*PI*RF_mElect*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
+    double NHm3=NH(z)*1.0e+6;
+    
+    double gHI   =     pow(c1, 1.5)*exp(-RF_EionHI  /(RF_kBoltz*T))/NHm3;
+    double gHeI  = 4.0*pow(c1, 1.5)*exp(-RF_EionHeI /(RF_kBoltz*T))/NHm3;
+    double gHeII =     pow(c1, 1.5)*exp(-RF_EionHeII/(RF_kBoltz*T))/NHm3;
+    
+    double Xe=Xe_Seager(z);  // this is Xe^(0)
+    
+    // compute correction terms
+    double h1=gHI/(gHI+Xe);
+    double h2=fHe()*gHeI*(2.0*gHeII+Xe)/(gHeI*(gHeII+Xe)+Xe*Xe);
+    double D1=Xe-h1-h2;
+    
+    double g1=h1/(gHI+Xe);
+    double g2=fHe()*gHeI*(gHeI*gHeII+(4.0*gHeII+Xe)*Xe)/pow(gHeI*(gHeII+Xe)+Xe*Xe, 2);
+    
+    return D1*(1.0-(g1+g2)*(1.0-(g1+g2)));
+}
+
+//========================================================================================
 double Cosmos :: XHeII1s(double z)
 {
     if(z>=3500.0) return SahaBoltz_HeII1s(TCMB(z));

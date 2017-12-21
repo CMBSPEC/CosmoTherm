@@ -331,7 +331,8 @@ public:
     double XHeII1s(double z);
     double XHeI1s(double z);
     double X1s(double z);
-    
+    double XeSaha_corr(double z);     // correction to Saha problem
+
     //====================================================================================
     // (approximate) free proton fraction from Recfast
     //====================================================================================

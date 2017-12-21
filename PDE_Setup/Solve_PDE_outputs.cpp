@@ -252,6 +252,7 @@ void output_fz_functions(ofstream &file, double zs, double ze, Cosmos &cosm)
              << " " << cosm.NHeII(zarr[k])/NH << " " << cosm.NHeIII(zarr[k])/NH
              << " " << cosm.Xe(zarr[k]) << " " << cosm.X1s(zarr[k])
              << " " << cosm.XHeI1s(zarr[k]) << " " << cosm.XHeII1s(zarr[k])
+             << " " << cosm.XeSaha_corr(zarr[k]) << " " << cosm.Xe(zarr[k]) + cosm.XeSaha_corr(zarr[k])
              << endl;
     }
     
