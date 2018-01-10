@@ -424,13 +424,13 @@ void Solve_Thermalization_Problem(double xmin, double xmax,
     // general variables
     //==============================================================================================
     int output_count=0;
-    const double dz_z=3.0e-3; double Drho_rho=1.0e+300;
+    const double dz_z=3.0e-4; double Drho_rho=1.0e+300;
     
     bool solve_g_eng=1;         // solve overall energy release energetics first or not. Below, this
                                 // is automatically deactivated for Te_mode==6 and Te_mode==9.
     bool output_rho =1;         // overall rho_gamma and also f(z) functions
-    bool output_spec=0;         // output spectrum to file (folder ./temp/Sol/)
-    int output_step_spec=20;    // defines steps between outputs to limit file number
+    bool output_spec=1;         // output spectrum to file (folder ./temp/Sol/)
+    int output_step_spec=1;    // defines steps between outputs to limit file number
     
     //==============================================================================================
 	// output for Grace

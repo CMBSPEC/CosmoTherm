@@ -39,6 +39,11 @@
 //====================================================================================================================
 #include "Cosmos.h"
 #include "constants.Recfast.h"
+
+double const_HI_A2s_1s = const_HI_A2s_1s_0;                         // initial setting of the values
+double const_sigT      = const_sigT_0;
+double const_HeI_A2s_1s = const_HeI_A2s_1s_0;
+
 double RECFAST_atomic_constants::RF_Lam2s1sH = 8.22458; // Recfast++ default value (old value)
 
 //====================================================================================================================
@@ -170,9 +175,9 @@ int main(int narg, char *args[])
     double h100=0.71, T0=2.725, Yp=0.24, Neff=3.046;
     double zstart=1.0e+7, zend=1.0;
     double Om0=0.26, Omb=0.044, OmL=0.0, Omk=0.0;
-    double Omegas[7]={Om0+OmL+Omk, Om0*h100*h100, Omb*h100*h100, OmL, 1.14, 0, 0};
+    double Omegas[7]={Om0+OmL+Omk, Om0*h100*h100, Omb*h100*h100, OmL, 1.14, 0, 1};
     
-    Cosmos cosm(h100, T0, Yp, Omegas, zstart, zend, 50000, Neff);
+    Cosmos cosm(h100, T0, Yp, Omegas, zstart, zend, Neff);
     cosm.init_splines();
 
     //================================================================================================

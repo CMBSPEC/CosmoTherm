@@ -1,6 +1,6 @@
-4000
+5000
 5.0e+6
-2.0e+2
+1.0e+6
 
 1.0e-5
 1.0e+2
@@ -21,7 +21,7 @@
 0
 
 ./outputs.Atomic/
-.dat
+.I.dat
 
 //=============================================================================================
 // the above parameters are (default values are given as examples)

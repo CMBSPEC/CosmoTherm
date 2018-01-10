@@ -49,9 +49,16 @@ extern bool include_Atomic_Source_term;
 extern int nShells;
 extern bool do_bb, do_fb;
 
-int Atomic_approx=2;
+int Atomic_approx=0;
 double z_crit_atomic=1.0e+7;
 
+//==================================================================================================
+// Compton scattering Kernel corrections
+//==================================================================================================
+#include "Compton_Kernel.h"
+bool include_Kernel=0;
+
+//==================================================================================================
 using namespace std;
 
 //==================================================================================================
@@ -925,7 +932,12 @@ void def_d2rho_dz_drho(double z,
 }
 
 //==================================================================================================
-void PDE_CODE_def(int neq, double z, 
+void electron_kernel_corr_func(double z, const vars_PDE_def &V,
+                               const vector<double> &xi, const vector<double> &yi,
+                               double xKmin, double xKmax,
+                               vector<double> &corr_v);
+
+void PDE_CODE_def(int neq, double z,
                   const vector<double> &xi, 
                   vector<double> &yi, 
                   double Drho,
@@ -999,6 +1011,29 @@ void PDE_CODE_def(int neq, double z,
             for(int i=1; i<(int)xi.size()-1; i++) f[i]+=dnx_dz[i];
         }
 
+        //==========================================================================================
+        // add Compton Kernel corrections
+        //==========================================================================================
+        if(include_Kernel && def_run.escattering && z<4.8e+6 && z>1.0e+5)
+        {
+            double xKmin=0.0001, xKmax=50.0;
+            vector<double> corr_v(xi.size());
+            electron_kernel_corr_func(z, *DEF, xi, yi, xKmin, xKmax, corr_v);
+            
+            //add_electron_scattering(z, *DEF, xi, PDE_D.Ai, PDE_D.Bi, PDE_D.Ci, PDE_D.Di);
+            
+            int sel=1000;
+            cout << corr_v[sel] << " " << PDE_D.ddyi[sel]+PDE_D.dyi[sel]+PDE_D.Ci[sel]*yi[sel]+PDE_D.Di[sel] << endl;
+            
+            // add Kernel description and remove Kompaneetz terms
+            for(int i=1; i<(int)xi.size()-1; i++)
+                if(xi[i]>xKmin && xi[i]<xKmax)
+                    f[i]+=corr_v[i]; //-(PDE_D.ddyi[i]+PDE_D.dyi[i]+PDE_D.Ci[i]*yi[i]+PDE_D.Di[i]);
+
+            // restore state of A, B, C, D arrays
+            //def_thermalization(z, xi, PDE_D.Ai, PDE_D.Bi, PDE_D.Ci, PDE_D.Di);
+        }
+            
         //==========================================================================================
         // ODE for Drho 
         //==========================================================================================
@@ -1410,6 +1445,13 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col)
 //
 //==================================================================================================
 #include "./define_PDE.nu.cpp"
+
+//==================================================================================================
+//
+// to include Kernel corrections to Compton scattering
+//
+//==================================================================================================
+#include "./define_PDE.Kernel.cpp"
 
 //==================================================================================================
 //==================================================================================================
