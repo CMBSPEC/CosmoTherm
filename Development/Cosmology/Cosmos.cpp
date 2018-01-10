@@ -792,7 +792,7 @@ double Cosmos :: X1s(double z)
 // helium nuclei (assumption: only ground-state is signifantly populated)
 //========================================================================================
 double Cosmos :: NHeIII(double z)
-{ return z>=3500.0 ? (fHe()-XHeI1s(z)-XHeII1s(z))*NH(z) : 1.0e-20*NH(z); }
+{ return (z>=3500.0 ? (fHe()-XHeI1s(z)-XHeII1s(z))*NH(z) : 1.0e-20*NH(z)); }
 
 double Cosmos :: NHeII(double z){ return XHeII1s(z)*NH(z); }
 double Cosmos :: NHeI(double z){ return XHeI1s(z)*NH(z); }

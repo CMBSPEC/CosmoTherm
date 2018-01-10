@@ -4,6 +4,7 @@
 // CITA, University of Toronto
 // All rights reserved.
 //========================================================================================
+// 10.01.2018: added DTe-function for high redshifts
 // 04.12.2017: restructured Saha solution parts
 // 16.05.2017: added sigT(z) to explicitly account for variations of fundamental constants
 // 06.05.2017: added several useful cosmology functions [JC & Luke Hart]
@@ -342,9 +343,13 @@ public:
     //====================================================================================
     // Te_Tg from Recfast
     //====================================================================================
-    double Te_Tg(double z){ if(z>=zsRe) return 1.0; return calc_spline(z, memindex_rho); } 
-    double Te(double z){return TCMB(z)*Te_Tg(z);} 
-    double dTe_dz(double z); 
+    double Te_Tg(double z){ return z>=zsRe ? 1.0/(1.0+1.0/kappa_cool(z)):calc_spline(z, memindex_rho); }
+    double Te(double z){return TCMB(z)*Te_Tg(z);}
+    double dTe_dz(double z);
+    // added 10.01.2018 [JC]
+    double Ntot(double z){ return NH(z)*(1.0+fHe()+Xe(z)); } // Ntot = Ne + Np + NHI + helium
+    double kappa_cool(double z){ return 8.0/3.0*sigT(z)*const_cl/H(z)*rho_g_1_cm3(z)*Ne(z)/Ntot(z); }
+    double DTe_high(double z){return -TCMB(z)/(1.0+kappa_cool(z));}
 
     //====================================================================================
     // different number densities

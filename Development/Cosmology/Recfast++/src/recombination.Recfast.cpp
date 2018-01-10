@@ -4,6 +4,7 @@
 // CITA, University of Toronto
 // All rights reserved.
 //========================================================================================
+// 10.01.2018: compute better high-z Te solution (JC)
 // 03.04.2017: added switches using Saha and changed redshift grid (JC)
 // 04.01.2017: added new routines for separate H and HeI correction functions (LH)
 // 05.12.2016: added dependence of Saha_HeIII on fundamental constants
@@ -127,6 +128,17 @@ void Set_input_variables(double params[14])
 }
 
 //========================================================================================
+// compute quasi-stationary Te temperature (with sigT rescaling...)
+//========================================================================================
+double Te_QS(double z, double Xe, double fC=1.0)
+{
+    double TR=TCMB(z), Hz=H_z(z);
+    double Comp=8.0*RF_sigmaT*RF_aRad*pow(TR, 4)/(3.0*Hz*RF_mElect*RF_cLight);
+    double kappa_cool=Comp*fC*Xe/(1.0+Xe+input.fHe);
+    return TR*(1.0-1.0/(1.0+kappa_cool));
+}
+
+//========================================================================================
 // compute ionization history like in Recfast-module
 //========================================================================================
 int Xe_frac(double params[14], double *zarr, double *Xe_H, double *Xe_He, double *Xe, 
@@ -150,6 +162,7 @@ int Xe_frac(double params[14], double *zarr, double *Xe_H, double *Xe_He, double
     //====================================================================================
     Set_input_variables(params);
     double fHe=input.fHe, Xe_Saha, Saha_eps_I=5.0e-4, Saha_eps_II=1.0e-5;
+    zc_HeIII*=2.726/input.To; zc_HeIIIS*=2.726/input.To; zc_HeII*=2.726/input.To;
     
     //====================================================================================
     // inclusion of fundamental constants [04.12.16: added JC]
@@ -172,17 +185,18 @@ int Xe_frac(double params[14], double *zarr, double *Xe_H, double *Xe_He, double
     {
         for (j=0; z>=zend+Dz; z-=Dz, j++)
         {
+            Set_var_const_scale_factors(z, VC_Data);
             zarr[j] = z;
             Xe_H[j] = 1.0;
             Xe_He[j]= fHe;
-            TM[j]   = input.To*(1.0+zarr[j]);
             Xe[j]   = 1.0+2.0*fHe;
             dXe[j]  = 0.0;
             dX_H[j] = 0.0;
-            
+            // 10.01.2018: compute better high-z Te solution [JC]
+            TM[j]   = Te_QS(z, Xe[j], VC_Data.fC);
+
             // check Saha value
-            Set_var_const_scale_factors(zarr[j], VC_Data);
-            Xe_Saha = SahaBoltz_HeIII(NH(zarr[j])*VC_Data.fAp/VC_Data.fBp, fHe, TM[j]/VC_Data.fT);
+            Xe_Saha = SahaBoltz_HeIII(NH(z)*VC_Data.fAp/VC_Data.fBp, fHe, TM[j]/VC_Data.fT);
             if(fabs(Xe[j]/Xe_Saha-1.0)>=Saha_eps_I){ zend = z; break; }
         }
     }
@@ -195,16 +209,17 @@ int Xe_frac(double params[14], double *zarr, double *Xe_H, double *Xe_He, double
     {
         for (; z>=zend+Dz; z-=Dz, j++)
         {
+            Set_var_const_scale_factors(z, VC_Data);
             zarr[j] = z;
             Xe_H[j] = 1.0;
             Xe_He[j]= fHe;
-            TM[j]   = input.To*(1.0+zarr[j]);
-            // 05.12.16: T--> T/fT and nH --> nH/(aS mS)^3 [added JC]
-            Set_var_const_scale_factors(zarr[j], VC_Data);
-            Xe[j]   = SahaBoltz_HeIII(NH(zarr[j])*VC_Data.fAp/VC_Data.fBp, fHe, TM[j]/VC_Data.fT);
+            // 05.12.2016: T--> T/fT and nH --> nH/(aS mS)^3 [added JC]
+            Xe[j]   = SahaBoltz_HeIII(NH(z)*VC_Data.fAp/VC_Data.fBp, fHe, TM[j]/VC_Data.fT);
             dXe[j]   = 0.0;
             dX_H[j]   = 0.0;
-            
+            // 10.01.2018: compute better high-z Te solution [JC]
+            TM[j]   = Te_QS(z, Xe[j], VC_Data.fC);
+
             // check Saha value
             if(fabs(Xe[j]/(1.0+fHe)-1.0)<=Saha_eps_II){ zend = z; break; }
         }
@@ -219,30 +234,33 @@ int Xe_frac(double params[14], double *zarr, double *Xe_H, double *Xe_He, double
     {
         for (; z>=zend+Dz; z-=Dz, j++)
         {
+            Set_var_const_scale_factors(z, VC_Data);
             zarr[j] = z;
             Xe_H[j] = 1.0;
             Xe_He[j]= fHe;
-            TM[j]   = input.To*(1.0+zarr[j]);
             Xe[j]   = 1.0+fHe;
             dXe[j]   = 0.0;
             dX_H[j]   = 0.0;
-            
+            // 10.01.2018: compute better high-z Te solution [JC]
+            TM[j]   = Te_QS(z, Xe[j], VC_Data.fC);
+
             // check Saha value
-            Set_var_const_scale_factors(zarr[j], VC_Data);
-            Xe_Saha = SahaBoltz_HeII(NH(zarr[j])*VC_Data.fAp/VC_Data.fBp, fHe, TM[j]/VC_Data.fT);
+            Xe_Saha = SahaBoltz_HeII(NH(z)*VC_Data.fAp/VC_Data.fBp, fHe, TM[j]/VC_Data.fT);
             if(fabs(Xe[j]/Xe_Saha-1.0)>=Saha_eps_I){ zend = z; break; }
         }
     }
 
     z=zend;
+    Set_var_const_scale_factors(z, VC_Data);
     zarr[j] = z;
     Xe_H[j] = 1.0;
     Xe_He[j]= fHe;
-    TM[j]   = input.To*(1.0+zarr[j]);
     Xe[j]   = 1.0+fHe;
     dXe[j]   = 0.0;
     dX_H[j]   = 0.0;
-    
+    // 10.01.2018: compute better high-z Te solution [JC]
+    TM[j]   = Te_QS(z, Xe[j], VC_Data.fC);
+
     //====================================================================================
     // reading recombination correction as given by Chluba & Thomas 2010
     //====================================================================================
