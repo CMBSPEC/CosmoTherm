@@ -77,6 +77,9 @@ struct define_PDE_runflags
 
 define_PDE_runflags def_run={1, 1};  // default setting
 
+// use derivative extrapolation for upper boundary condition at low z [JC, Nov 2017]
+bool derivative_extrapolation=0;
+
 //--------------------------------------------------------------------------------------------------
 // these are settings for temperature evolution equation
 //--------------------------------------------------------------------------------------------------
@@ -972,7 +975,7 @@ void PDE_CODE_def(int neq, double z,
     // choose with type of boundary condition 
     //==============================================================================================
     bool l_bound_D=0;
-    bool u_bound_D=(z>1200.0 ? 0 : 1); // use derivative extrapolation at low z [JC, Nov 2017]
+    bool u_bound_D=(z>1200.0 ? 0 : derivative_extrapolation);
     double fac_dphi_phi=0.0;
     
     //==============================================================================================

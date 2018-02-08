@@ -7,6 +7,7 @@
 //          'id-string = entry entry2' the read functions currently only account for the first entry.
 //
 //====================================================================================================================
+
 #ifndef PARSER_H
 #define PARSER_H
 
@@ -27,12 +28,12 @@ int parser_free(struct file_content &pfc);
 
 // generic read of types like int, long int, double etc
 template <class T>
-int parser_read(const struct file_content &pfc, string var_id, T &val, int &found, bool show_entry=0);
+int parser_read(const struct file_content &pfc, string var_id, T &val, bool &found, bool show_entry=0);
 
 // specific read of types
-int parser_read_int(const struct file_content &pfc, string var_id, int &val, int &found, bool show_entry=0);
-int parser_read_double(const struct file_content &pfc, string var_id, double &val, int &found, bool show_entry=0);
-int parser_read_string(const struct file_content &pfc, string var_id, string &val, int &found, bool show_entry=0);
+int parser_read_int(const struct file_content &pfc, string var_id, int &val, bool &found, bool show_entry=0);
+int parser_read_double(const struct file_content &pfc, string var_id, double &val, bool &found, bool show_entry=0);
+int parser_read_string(const struct file_content &pfc, string var_id, string &val, bool &found, bool show_entry=0);
 
 #endif
 

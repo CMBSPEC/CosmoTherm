@@ -35,7 +35,7 @@ void read_entries_from_parameter_file(ifstream &paramfile, double *param,
 }
 
 //==================================================================================================
-void set_startup_data(double params[14], Parameters_form_initfile &inparams)
+void convert_startup_data(double params[14], Parameters_form_initfile &inp)
 {
     //==============================================================================================
     // params has to contain 11 parameters in the following sequence: 
@@ -43,24 +43,24 @@ void set_startup_data(double params[14], Parameters_form_initfile &inparams)
     // if the fudge factor ==0.0 --> will use standard value 1.14
     //==============================================================================================
     
-    inparams.npts=(int)params[0];
-    inparams.zstart=params[1];
-    inparams.zend=params[2];
-    inparams.xmin=params[3];
-    inparams.xmax=params[4];
-    inparams.YP=params[5];
-    inparams.To=params[6];
-    inparams.Omega0=params[7];
-    inparams.OmegaB=params[8];
-    inparams.OmegaL=params[9];
-    inparams.OmegaK=params[10];
-    inparams.h100 = params[11];
-    inparams.Nnu  = params[12];
-    if(params[13]==0.0) inparams.F=1.14;
-    else    inparams.F=params[13];
+    inp.npts=(int)params[0];
+    inp.zstart=params[1];
+    inp.zend=params[2];
+    inp.xmin=params[3];
+    inp.xmax=params[4];
+    inp.YP=params[5];
+    inp.To=params[6];
+    inp.Omega0=params[7];
+    inp.OmegaB=params[8];
+    inp.OmegaL=params[9];
+    inp.OmegaK=params[10];
+    inp.h100 = params[11];
+    inp.Nnu  = params[12];
+    if(params[13]==0.0) inp.F=1.14;
+    else    inp.F=params[13];
     
-    inparams.H0 = params[11]*100.0*1.0e+5/const_Mpc;
-    inparams.fHe=cosmos.fHe(params[5]);
+    inp.H0 = params[11]*100.0*1.0e+5/const_Mpc;
+    inp.fHe=cosmos.fHe(params[5]);
     
     return;
 }
@@ -71,7 +71,7 @@ void set_startup_data(double params[14], Parameters_form_initfile &inparams)
 // set cosmology object
 //
 //==================================================================================================
-void set_cosmology(Parameters_form_initfile &inparams, Cosmos &cosmos, double fDM_ann, int CR_corr)
+void set_cosmology(Parameters_form_initfile &inp, Cosmos &cosmos, double fDM_ann, int CR_corr)
 {
     //==============================================================================================
     // for the interpolation function for Xe in Cosmos class
@@ -81,19 +81,18 @@ void set_cosmology(Parameters_form_initfile &inparams, Cosmos &cosmos, double fD
     
     if(show_Thermalize_mess>=2) print_message(" Initializing cosmology object ");
     
-    dens[0]=inparams.Omega0+inparams.OmegaL+inparams.OmegaK; 
-    dens[1]=inparams.Omega0*pow(inparams.h100, 2);
-    dens[2]=inparams.OmegaB*pow(inparams.h100, 2);
-    dens[3]=inparams.OmegaL;
-    dens[4]=inparams.F;
+    dens[0]=inp.Omega0+inp.OmegaL+inp.OmegaK;
+    dens[1]=inp.Omega0*pow(inp.h100, 2);
+    dens[2]=inp.OmegaB*pow(inp.h100, 2);
+    dens[3]=inp.OmegaL;
+    dens[4]=inp.F;
     dens[5]=fDM_ann;
     dens[6]=CR_corr;
     
     //==============================================================================================
     // initializing cosmos object...
     //==============================================================================================
-    cosmos.init(inparams.h100, inparams.To, inparams.YP, dens, 
-                inparams.zstart, 1.0e-10, inparams.Nnu);
+    cosmos.init(inp.h100, inp.To, inp.YP, dens, inp.zstart, 1.0e-10, inp.Nnu);
     
     cosmos.init_splines();
     
@@ -108,8 +107,8 @@ void set_cosmology(Parameters_form_initfile &inparams, Cosmos &cosmos, double fD
 // setting the startup parameters according to param[12]
 //
 //==================================================================================================
-void set_startup_data(string filename, double param[14], 
-                      Parameters_form_initfile &inparams, 
+void set_startup_data(string filename,
+                      Parameters_form_initfile &inp,
                       Cosmos &cos, int wait=0)
 {
     if(show_Thermalize_mess>=0) cout << endl;
@@ -117,76 +116,75 @@ void set_startup_data(string filename, double param[14],
     //==============================================================================================
     // compute Omega_L according to Omega_K
     //==============================================================================================
-    if(param[9]<=0.0) param[9]=1.0-param[7]-param[10]-cos.calc_Orel(param[6], param[12], param[11]);
+    if(inp.OmegaL<=0.0)
+        inp.OmegaL=1.0-inp.Omega0-inp.OmegaK-cos.calc_Orel(inp.To, inp.Nnu, inp.h100);
     
     if(show_Thermalize_mess>=1)
     {
         if(filename!="") cout << " Using parameters corresponding to " << filename << endl;
-        cout << "\n zs: " << param[1] << "\t ze: " << param[2] << "\t nzpts: " 
-             << (int)param[0] << endl;
-        cout << " Y_p: " << param[5] << "\t TCMB: " << param[6] << endl;
-        cout << " OmegaM: " << param[7] << "\t OmegaB: " << param[8] 
-             << "\n OmegaL: " << param[9] << "\t OmegaK: " << param[10] 
-             << "\t Omega_rel: " << cos.calc_Orel(param[6], param[12], param[11]) 
-             << " Nnu= " << param[12] << endl;
-        cout << " Hubble constant in units of 100 km s-1 Mpc-1: " << param[11] << endl;
-        cout << " Fudge factor for H recombination: " << param[13] << endl;
+        cout << "\n zs: " << inp.zstart << "\t ze: " << inp.zend << "\t nzpts: "
+             << inp.npts << endl;
+        cout << " Y_p: " << inp.YP << "\t TCMB: " << inp.To << endl;
+        cout << " OmegaM: " << inp.Omega0 << "\t OmegaB: " << inp.OmegaB
+             << "\n OmegaL: " << inp.OmegaL << "\t OmegaK: " << inp.OmegaK
+             << "\t Omega_rel: " << cos.calc_Orel(inp.To, inp.Nnu, inp.h100)
+             << " Nnu= " << inp.Nnu << endl;
+        cout << " Hubble constant in units of 100 km s-1 Mpc-1: " << inp.h100 << endl;
+        cout << " Fudge factor for H recombination: " << inp.F << endl;
     }
             
-    set_startup_data(param, inparams);
-    
     if(show_Thermalize_mess>=0)
     {
-        cout << "\n output-path: " << inparams.path << endl;
-        cout << " addname    : " << inparams.addname << endl;
+        cout << "\n output-path: " << inp.path << endl;
+        cout << " addname    : " << inp.addname << endl;
     }
     
-    set_cosmology(inparams, cos, inparams.Te_mode==1 ? inparams.f_ann : 0, 1); 
+    set_cosmology(inp, cos, inp.Te_mode==1 ? inp.f_ann : 0, 1);
 
     print_message(" Te-mode ");
     
-    if(inparams.Te_mode==0) 
+    if(inp.Te_mode==0)
     {
         if(show_Thermalize_mess>=0) 
             cout << " No external heating is included into computation." << endl;
             
-        inparams.f_ann=inparams.z_h=0.0;
+        inp.f_ann=inp.z_h=0.0;
     }            
-    else if(inparams.Te_mode==1) 
+    else if(inp.Te_mode==1)
     {
         if(show_Thermalize_mess>=0) 
         {
             cout << " Heating by annihilating particles."
-                 << "\n Injection efficiency f_ann = " << inparams.f_ann << " eV s^-1"  << endl;
+                 << "\n Injection efficiency f_ann = " << inp.f_ann << " eV s^-1"  << endl;
             
-            if(inparams.f_ann>1.0e-23)
+            if(inp.f_ann>1.0e-23)
                 cout << " You are exceeding the recommended values by a lot."
                      << " No garantee for results can be given...." << endl;
         }
         
-        inparams.z_h=0.0;
+        inp.z_h=0.0;
     }            
-    else if(inparams.Te_mode==2) 
+    else if(inp.Te_mode==2)
     {
         if(show_Thermalize_mess>=0) 
         {
             cout << " Heating by decaying particles."
-                 << "\n Effective lifetime of particle 1/Gamma_X = " << cos.t(inparams.z_h) 
+                 << "\n Effective lifetime of particle 1/Gamma_X = " << cos.t(inp.z_h)
                  << " sec " << endl;
-            cout << " Assumed efficiency parameter f_X = " << inparams.f_ann << " eV" << endl;
+            cout << " Assumed efficiency parameter f_X = " << inp.f_ann << " eV" << endl;
 
-            if(inparams.f_ann/inparams.z_h>160.0)
+            if(inp.f_ann/inp.z_h>160.0)
                 cout << " You are exceeding the recommended values by a lot."
                      << " No garantee for results can be given...." << endl;
         }
     }                
-    else if(inparams.Te_mode==3) 
+    else if(inp.Te_mode==3)
     {
         if(show_Thermalize_mess>=0) 
         {
             cout << " Quasi-instantaneous heating."
-                 << "\n Injection occurs at z_h = " << inparams.z_h << endl;
-            cout << " Assumed efficiency parameter f_delta = " << inparams.f_ann << endl;
+                 << "\n Injection occurs at z_h = " << inp.z_h << endl;
+            cout << " Assumed efficiency parameter f_delta = " << inp.f_ann << endl;
         }
     }                
     
@@ -199,7 +197,7 @@ void set_startup_data(string filename, double param[14],
 
 //==================================================================================================
 void read_startup_data(string filename, 
-                       Parameters_form_initfile &inparams, 
+                       Parameters_form_initfile &inp,
                        Cosmos &cos, int wait=0)
 {
     ifstream paramfile(filename.c_str());
@@ -211,43 +209,135 @@ void read_startup_data(string filename,
     }
     
     double param[14];
-    read_entries_from_parameter_file(paramfile, param, inparams.path, inparams.addname, 
-                                     inparams.Te_mode, inparams.f_ann, inparams.z_h, 
-                                     inparams.pertmode);
+    read_entries_from_parameter_file(paramfile, param, inp.path, inp.addname,
+                                     inp.Te_mode, inp.f_ann, inp.z_h,
+                                     inp.pertmode);
     
     paramfile.close();
     
-    set_startup_data(filename, param, inparams, cos, wait);
+    convert_startup_data(param, inp);
+    
+    set_startup_data(filename, inp, cos, wait);
     
     return;
 }   
 
 //==================================================================================================
 void read_startup_data_parser(string filename,
-                              Parameters_form_initfile &inparams,
+                              Parameters_form_initfile &inp,
                               Cosmos &cos, int wait=0)
 {
-    file_content pfc;
-    parser_read_file(filename, pfc);
+    //==============================================================================================
+    // set default values
+    //==============================================================================================
+    inp.npts=2000;
+    inp.zstart=1.0e+6;
+    inp.zend=200.0;
+    inp.xmin=1.0e-5;
+    inp.xmax=1.0e+2;
+    // cosmology
+    inp.YP=0.24;
+    inp.To=2.726;
+    inp.Omega0=0.26;
+    inp.OmegaB=0.044;
+    inp.OmegaL=0.0;
+    inp.OmegaK=0.0;
+    inp.h100=0.71;
+    inp.Nnu=3.046;
+    inp.F=1.14;
+    // runmode specific
+    inp.Te_mode=0;
+    inp.path="./";
+    inp.addname=".dat";
+    inp.f_ann=0;
+    inp.z_h=1.0;
+    inp.pertmode=0;
     
-    int ival, found;
+    //==============================================================================================
+    // read values (if given) from file
+    //==============================================================================================
+    int ival;
+    bool found, show_params=1;
     double dval;
     string sval;
     
-    parser_read(pfc, "testing", dval, found, 1);
+    file_content pfc;
+    parser_read_file(filename, pfc, 0);
     
-    parser_read(pfc, "notest", ival, found, 1);
+    //==============================================================================================
+    // frequency grid setup and solver settings
+    //==============================================================================================
+    parser_read(pfc, "npts", ival, found, show_params);
+    if(found) inp.npts=ival;
+
+    parser_read(pfc, "zstart", dval, found, show_params);
+    if(found) inp.zstart=dval;
+
+    parser_read(pfc, "zend", dval, found, show_params);
+    if(found) inp.zend=dval;
+
+    parser_read(pfc, "xmin", dval, found, show_params);
+    if(found) inp.xmin=dval;
+
+    parser_read(pfc, "xmax", dval, found, show_params);
+    if(found) inp.xmax=dval;
+
+    parser_read(pfc, "Heating runmode", ival, found, show_params);
+    if(found) inp.Te_mode=ival;
+
+    parser_read(pfc, "efficiency parameter", dval, found, show_params);
+    if(found) inp.f_ann=dval;
+
+    parser_read(pfc, "time-scale parameter", dval, found, show_params);
+    if(found) inp.z_h=dval;
+
+    parser_read(pfc, "anisotropy mode", ival, found, show_params);
+    if(found) inp.pertmode=ival;
+
+    //==============================================================================================
+    // cosmological parameters
+    //==============================================================================================
+    parser_read(pfc, "Yp", dval, found, show_params);
+    if(found) inp.YP=dval;
+    inp.fHe=cosmos.fHe(inp.YP);
+
+    parser_read(pfc, "T0", dval, found, show_params);
+    if(found) inp.To=dval;
+
+    parser_read(pfc, "Omega_m", dval, found, show_params);
+    if(found) inp.Omega0=dval;
+
+    parser_read(pfc, "Omega_b", dval, found, show_params);
+    if(found) inp.OmegaB=dval;
+
+    parser_read(pfc, "Omega_L", dval, found, show_params);
+    if(found) inp.OmegaL=dval;
+
+    parser_read(pfc, "Omega_k", dval, found, show_params);
+    if(found) inp.OmegaK=dval;
+
+    parser_read(pfc, "h100", dval, found, show_params);
+    if(found) inp.h100=dval;
+    inp.H0 = inp.h100*100.0*1.0e+5/const_Mpc;  // 1.0e+5 km --> cm
+
+    parser_read(pfc, "N_eff", dval, found, show_params);
+    if(found) inp.Nnu=dval;
+
+    //==============================================================================================
+    // file names and output path
+    //==============================================================================================
+    parser_read(pfc, "path for output", sval, found, show_params);
+    if(found) inp.path=sval;
+
+    parser_read(pfc, "addition to filename at end", sval, found, show_params);
+    if(found) inp.addname=sval;
+
+    parser_free(pfc);
     
-    parser_read(pfc, "yyy", sval, found, 1);
-    
-    exit(0);
-    
-    //double param[14];
-    //read_entries_from_parameter_file(paramfile, param, inparams.path, inparams.addname,
-    //                                 inparams.Te_mode, inparams.f_ann, inparams.z_h,
-    //                                 inparams.pertmode);
-    
-    //set_startup_data(filename, param, inparams, cos, wait);
+    //==============================================================================================
+    // set parameters
+    //==============================================================================================
+    set_startup_data(filename, inp, cos, wait);
     
     return;
 }

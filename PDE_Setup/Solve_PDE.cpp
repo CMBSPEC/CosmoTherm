@@ -403,6 +403,88 @@ void reset_CMB_temperature(const vector<double> &xa,
 
 //==================================================================================================
 //
+// step-size control
+//
+//==================================================================================================
+int glob_message_injection=0;
+
+double set_dz_step(double zs, double zin, double zlast_Tshift, double dz_z, double dz, double zout,
+                   int Te_mode, double eps, double eps_thresh,
+                   double z_h, double dsig_zh, double dzh, bool do_fine_start)
+{
+    double dz_z_curr=dz_z;
+    
+    //================================================================================
+    // start with smaller steps initally [if wanted / needed]
+    //================================================================================
+    if(do_fine_start && zout>zs*min(0.98, 1.0 - 2*dz_z) && Te_mode!=9)
+    {
+        //dz_z_curr=dz_z/20.0; // very safe. This was used previously
+        dz_z_curr=dz_z/5.0;
+    }
+    
+    //================================================================================
+    // if there is some quasi-instantaneous energy release: resolve well in z
+    //================================================================================
+    if(Te_mode==3 || Te_mode==7)
+    {
+        // to make sure one is not missing the peak of heating
+        if(fabs(zout-z_h)<=1.3*dz_z*z_h) dz_z_curr=dsig_zh;
+        
+        if(fabs(zout-z_h)<=3.0*dzh)
+        {
+            dz_z_curr=dsig_zh/20.0;
+            
+            if(glob_message_injection==0 && fabs(zout-z_h)<=3.0*dzh)
+            {
+                cout << " beginning of energy injection epoch" << endl << endl;
+                glob_message_injection=1;
+            }
+        }
+        else if(glob_message_injection==1)
+        {
+            cout << " end of energy injection epoch" << endl << endl;
+            glob_message_injection=2;
+        }
+    }
+    
+    //================================================================================
+    // sample finely at the initial stages for delta(x-x0) injection. This criterion
+    // is based on the y-parameter.
+    //================================================================================
+    if(Te_mode==9)
+        dz_z_curr=max(0.1*def_PDE_thermalization_Get_yg(), 1.0e-3)/def_PDE_thermalization_Get_dyg_dlnz();
+    
+    //================================================================================
+    // sample finely around Helium recombination era
+    //================================================================================
+    if(include_Atomic_Source_term && zout<=2000.0 && zout>=1000.0)
+        dz_z_curr=min(dz_z_curr, 0.005);
+ 
+    //================================================================================
+    // check if a smaller / larger step-size is better. This uses the dependence on
+    // the speed at which the temperature shift increases as criterion
+    //================================================================================
+    double Dz_fac=1.0;
+    if(zin<zs*0.9999 && Te_mode!=9 && zin!=zlast_Tshift)
+    {
+        double deps_dz=eps/(zin-zlast_Tshift);
+        double dz_est=-eps_thresh/fabs(deps_dz);
+        Dz_fac=max(min(dz_est/dz, 1.5), 0.5);
+        if(Dz_fac<1.1 && Dz_fac>0.9) Dz_fac=1.0;
+        
+        if(show_messages>=2) cout << " estimated Dz " << dz_est << " " << dz << " " << Dz_fac << endl;
+    }
+    
+    dz_z_curr=max(min(dz_z_curr*Dz_fac, 0.05), dz_z); // for 0.1 there is noise around z~2x10^3?
+    
+    //if(include_Atomic_Source_term && zout<1.0e+5) dz_z_curr=0.001;
+
+    return dz_z_curr;
+}
+
+//==================================================================================================
+//
 // call solver to get solutions at different redshifts
 //
 // Te_mode==0: no extra heating;   mode==1: DM annihilation; 
@@ -429,8 +511,8 @@ void Solve_Thermalization_Problem(double xmin, double xmax,
     bool solve_g_eng=1;         // solve overall energy release energetics first or not. Below, this
                                 // is automatically deactivated for Te_mode==6 and Te_mode==9.
     bool output_rho =1;         // overall rho_gamma and also f(z) functions
-    bool output_spec=1;         // output spectrum to file (folder ./temp/Sol/)
-    int output_step_spec=1;    // defines steps between outputs to limit file number
+    bool output_spec=0;         // output spectrum to file (folder ./temp/Sol/)
+    int output_step_spec=1;     // defines steps between outputs to limit file number
     
     //==============================================================================================
 	// output for Grace
@@ -599,104 +681,50 @@ void Solve_Thermalization_Problem(double xmin, double xmax,
     //==============================================================================================
 	// the main run
     //==============================================================================================
-    int message_injection=0, last_reset=0, count_T_reset=0;
+    int last_reset=0, count_T_reset=0;
     double zin=zs, zout=zs, dz, dzh=Get_def_PDE_Data().dzh;
-    double dz_z_curr=dz_z, dsig_zh=fabs(dzh/z_h), Dz_fac=1.0;
-    double z_old=zs;
+    double dz_z_curr=dz_z, dsig_zh=fabs(dzh/z_h);
+    double z_last_Tshift=zs;
     do
     {
-        //================================================================================
-        // start with smaller steps initally [if wanted / needed]
-        //================================================================================
-        if(RP.do_fine_start && zout>zs*min(0.98, 1.0 - 2*dz_z) && Te_mode!=9)
-        {
-            //dz_z_curr=dz_z/20.0; // very safe. This was used previously
-            dz_z_curr=dz_z/5.0;
-        }
-        //================================================================================
-        // if there is some quasi-instantaneous energy release: resolve well in z
-        //================================================================================
-        if(Te_mode==3 || Te_mode==7)
-        {
-            // to make sure one is not missing the peak of heating
-            if(fabs(zout-z_h)<=1.3*dz_z*z_h) dz_z_curr=dsig_zh;
-            
-            if(fabs(zout-z_h)<=3.0*dzh)
-            {
-                dz_z_curr=dsig_zh/20.0;
-                
-                if(message_injection==0 && fabs(zout-z_h)<=3.0*dzh)
-                {
-                    cout << " beginning of energy injection epoch" << endl << endl;
-                    message_injection=1;
-                }
-            }
-            else if(message_injection==1)
-            {
-                cout << " end of energy injection epoch" << endl << endl;
-                message_injection=2;
-            }
-        }
-
-        //================================================================================
-        // sample finely at the initial stages for delta(x-x0) injection
-        //================================================================================
-        if(Te_mode==9)
-            dz_z_curr=max(0.1*def_PDE_thermalization_Get_yg(), 1.0e-3)/def_PDE_thermalization_Get_dyg_dlnz();
-        
-        //================================================================================
-        // sample finely around Helium recombination era
-        //================================================================================
-        //if(zout<=2000.0 && zout>=1000.0) dz_z_curr=min(dz_z_curr, 0.005);
-                                          
         //================================================================================
         // check if the difference between Te and Tg becomes large. If so, shift to new
         // reference blackbody and restart calculation
         //================================================================================
         double DTgcurr0=def_PDE_thermalization_Get_DTg_eff_N()/(1.0+zin);
         double eps=fabs(DTgcurr0*(1.0+zin)/def_PDE_thermalization_Get_Tg()*Gv5/(1.0e-50+SPDE_D.yarr[index_x5]));
-
-        //================================================================================
-        // check if a smaller / large step-size is better
-        //================================================================================
-        if(zin<zs*0.9999 && Te_mode!=9)
-        {
-            double deps_dz=eps/(zin-z_old);
-            double dz_est=-RP.eps_thresh/fabs(deps_dz);
-            Dz_fac=max(min(dz_est/dz, 1.5), 0.5);
-            if(Dz_fac<1.1 && Dz_fac>0.9) Dz_fac=1.0;
-            
-            if(show_messages>=2) cout << " estimated Dz " << dz_est << " " << dz << " " << Dz_fac << endl;
-        }
-        
-        dz_z_curr=max(min(dz_z_curr*Dz_fac, 0.05), dz_z); // for 0.1 there is noise around z~2x10^3?
         
         //================================================================================
-        // remove temperature shift
+        // remove temperature shift if deemed best
         //================================================================================
         if(last_reset==0 && zs>5.0e+4 && zin!=zs && RP.do_temperature_shift)
         {
-        	if(show_messages>=1) cout << " Eps = " << fabs(eps) << endl;
-        	
-        	if(zin>=8.0e+4 && fabs(eps)>=RP.eps_thresh)
+            if(show_messages>=1) cout << " eps = " << fabs(eps) << endl;
+            
+            if(zin>=8.0e+4 && fabs(eps)>=RP.eps_thresh)
             {
                 reset_CMB_temperature(SPDE_D.xarr, Sz, tols, ODE_Solver_info_PDE, 1);
-                z_old=zin;
+                z_last_Tshift=zin;
             }
             else if(zin<8.0e+4 && zin>5.0e+4)
             {
                 reset_CMB_temperature(SPDE_D.xarr, Sz, tols, ODE_Solver_info_PDE, 1);
                 Tglast0=def_PDE_thermalization_Get_Tg()/(1.0+zin);
                 if(count_T_reset++ == 5) last_reset=1;
-                z_old=zin;
+                z_last_Tshift=zin;
             }
             else if(zin<=5.0e+4) last_reset=2;
         }
-        
+
         //================================================================================
-        // set final step-size
+        // find optimal dz
         //================================================================================
-        //if(include_Atomic_Source_term && zout<1.0e+5) dz_z_curr=0.001;
+        dz_z_curr=set_dz_step(zs, zin, z_last_Tshift, dz_z, dz, zout, Te_mode,
+                              eps, RP.eps_thresh, z_h, dsig_zh, dzh, RP.do_fine_start);
+
+        //================================================================================
+        // set redshift variables
+        //================================================================================
         dz=-dz_z_curr*zin;
         zout=max(ze, zin+dz);
         

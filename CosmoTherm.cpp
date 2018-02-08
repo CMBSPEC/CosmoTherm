@@ -307,6 +307,9 @@ int main(int narg, char *args[])
         //===================================================================================
         else if(parameters.Te_mode==9)
         {
+            Do_careful_initial_part();  // Do not run extra finely at the beginning
+            No_temperature_shift();
+
             parameters.zend=200.0;
 
             string addnm=parameters.addname;

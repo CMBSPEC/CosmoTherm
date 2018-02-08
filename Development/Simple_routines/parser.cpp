@@ -54,7 +54,7 @@ int parser_free(struct file_content &pfc)
 
 //====================================================================================================================
 template <class T>
-int parser_read(const struct file_content &pfc, string var_id, T &val, int &found, bool show_entry)
+int parser_read(const struct file_content &pfc, string var_id, T &val, bool &found, bool show_entry)
 {
     found = 0;
     
@@ -81,13 +81,13 @@ int parser_read(const struct file_content &pfc, string var_id, T &val, int &foun
     return 0;
 }
 
-int parser_read_int(const struct file_content &pfc, string var_id, int &val, int &found, bool show_entry)
+int parser_read_int(const struct file_content &pfc, string var_id, int &val, bool &found, bool show_entry)
 { return parser_read(pfc, var_id, val, found, show_entry); }
 
-int parser_read_double(const struct file_content &pfc, string var_id, double &val, int &found, bool show_entry)
+int parser_read_double(const struct file_content &pfc, string var_id, double &val, bool &found, bool show_entry)
 { return parser_read(pfc, var_id, val, found, show_entry); }
 
-int parser_read_string(const struct file_content &pfc, string var_id, string &val, int &found, bool show_entry)
+int parser_read_string(const struct file_content &pfc, string var_id, string &val, bool &found, bool show_entry)
 { return parser_read(pfc, var_id, val, found, show_entry    ); }
 
 //====================================================================================================================

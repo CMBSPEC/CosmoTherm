@@ -140,9 +140,9 @@ lib: CosmoThermlib
 
 bin: Recfast++ Sourcetermlib CosmoTherm
 
-CosmoTherm:  $(OBJS) CosmoTherm.o
+CosmoTherm:  libCosmoTherm.a CosmoTherm.o
 	   @echo "\n Linking CosmoTherm binary\n"
-	   $(CC) $(LXXFLAGS) $(OBJS) CosmoTherm.o $(LIBS) -o CosmoTherm
+	   $(CC) $(LXXFLAGS) CosmoTherm.o $(LIBS) -L. -lCosmoTherm -o CosmoTherm
 
 CosmoThermlib: $(OBJS) CosmoTherm.o
 	     @echo "\n Creating CosmoTherm library\n"

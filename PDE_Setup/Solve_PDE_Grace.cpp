@@ -349,9 +349,10 @@ void output_Grace(double zout, bool write_to_disk,
 		if(print_sel=="DIx")
         {
             double Dnu=yarr[i]*pow(xxx, 3);
+            
             if(Te_mode==9)
             {
-                cout << " output_Grace::This still does not make sense... please Check!" << endl;
+                //JC: This still does not make 100% sense... please Check again!
                 
                 double DTref_Tgin=def_PDE_thermalization_Get_DT_Tg_shift_tot();
                 double xs=xxx, x=xs/(1.0+DTref_Tgin);
@@ -427,7 +428,7 @@ void output_Grace(double zout, bool write_to_disk,
         strT << 1.0/DEF->Gamma_X;
         strTb << DEF->f_ann;
         dumstr= strT.str();
-        command+=" ( \\1t\\0\\sX\\N = " + dumstr + " / ";
+        command+=" ( \\1t\\0\\sX\\N = " + dumstr + " and ";
         dumstr= strTb.str();
         command+="\\1f\\0\\sX\\N = " + dumstr + " )\"";
     }        
@@ -437,7 +438,7 @@ void output_Grace(double zout, bool write_to_disk,
         strT << DEF->f_ann;
         strTb << DEF->z_h;
         dumstr= strT.str();
-        command+=" ( \\1f\\0\\s\\xd\\0\\N = " + dumstr + " / ";
+        command+=" ( \\1f\\0\\s\\xd\\0\\N = " + dumstr + " and ";
         dumstr= strTb.str();
         command+="\\1z\\0\\sh\\N = " + dumstr + " )\"";
     }        
@@ -447,7 +448,7 @@ void output_Grace(double zout, bool write_to_disk,
         strT << DEF->f_ann;
         strTb << DEF->z_h;
         dumstr= strT.str();
-        command+=" ( \\1f\\0\\s\\xd\\0\\N = " + dumstr + " / ";
+        command+=" ( \\1f\\0\\s\\xd\\0\\N = " + dumstr + " and ";
         dumstr= strTb.str();
         command+="\\1z\\0\\sh\\N = " + dumstr + " )\"";
     }        
@@ -457,7 +458,7 @@ void output_Grace(double zout, bool write_to_disk,
         strT << DEF->f_ann;
         strTb << DEF->z_h;
         dumstr= strT.str();
-        command+=" ( \\1f\\0\\s\\xd\\0\\N = " + dumstr + " / ";
+        command+=" ( \\1f\\0\\s\\xd\\0\\N = " + dumstr + " and ";
         dumstr= strTb.str();
         command+="\\1z\\0\\sh\\N = " + dumstr + " )\"";
     }        
@@ -467,7 +468,7 @@ void output_Grace(double zout, bool write_to_disk,
         strT << DEF->nS;
         strTb << DEF->nrun;
         dumstr= strT.str();
-        command+=" ( \\1n\\0\\sS\\0\\N = " + dumstr + " / ";
+        command+=" ( \\1n\\0\\sS\\0\\N = " + dumstr + " and ";
         dumstr= strTb.str();
         command+="\\1n\\0\\srun\\N = " + dumstr + " )\"";
     }        
@@ -477,7 +478,7 @@ void output_Grace(double zout, bool write_to_disk,
         strT << def_PDE_thermalization_Get_x0();
         strTb << def_PDE_thermalization_Get_DN_N_i();
         dumstr= strT.str();
-        command+=" ( \\1x\\0\\s0\\0\\N = " + dumstr + " / ";
+        command+=" ( \\1x\\0\\s0\\0\\N = " + dumstr + " and ";
         dumstr= strTb.str();
         command+="\\xD\\1N\\0/\\1N\\0\\N = " + dumstr + " )\"";
     }
