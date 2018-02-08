@@ -203,7 +203,7 @@ void read_startup_data(string filename,
                        Cosmos &cos, int wait=0)
 {
     ifstream paramfile(filename.c_str());
-    
+
     if(!paramfile)
     { 
         cerr << " read_startup_data :: Error opening parameter file. Exiting. " << endl; 
@@ -221,6 +221,36 @@ void read_startup_data(string filename,
     
     return;
 }   
+
+//==================================================================================================
+void read_startup_data_parser(string filename,
+                              Parameters_form_initfile &inparams,
+                              Cosmos &cos, int wait=0)
+{
+    file_content pfc;
+    parser_read_file(filename, pfc);
+    
+    int ival, found;
+    double dval;
+    string sval;
+    
+    parser_read(pfc, "testing", dval, found, 1);
+    
+    parser_read(pfc, "notest", ival, found, 1);
+    
+    parser_read(pfc, "yyy", sval, found, 1);
+    
+    exit(0);
+    
+    //double param[14];
+    //read_entries_from_parameter_file(paramfile, param, inparams.path, inparams.addname,
+    //                                 inparams.Te_mode, inparams.f_ann, inparams.z_h,
+    //                                 inparams.pertmode);
+    
+    //set_startup_data(filename, param, inparams, cos, wait);
+    
+    return;
+}
 
 //==================================================================================================
 //

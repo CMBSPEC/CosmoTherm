@@ -31,6 +31,7 @@
 // required libs
 //==================================================================================================
 #include "routines.h"
+#include "parser.h"
 #include "Cosmos.h"
 #include "Anisotropies.h"
 
@@ -203,8 +204,9 @@ int main(int narg, char *args[])
      
     print_message(" Entering CosmoTherm v1.0");
     
-    read_startup_data(filename, parameters, cosmos);
-    
+    //read_startup_data(filename, parameters, cosmos);
+    read_startup_data_parser(filename, parameters, cosmos);
+
     if(mode=="")
     {
         print_message(" Starting thermalization computation");
