@@ -130,10 +130,7 @@ int parser_read_type(struct file_content *pfc, char *name, void *value, int *pos
 
     // search parameter
     index=0;
-    while ((index < pfc->size) && (strcmp(pfc->name[index],name) != 0)) index++;
-
-    // if everything proceeded normally, return with 'found' flag equal to true
-    *position = index;
+    while ((index < pfc->size) && (strcmp(pfc->name[index], name) != 0)) index++;
 
     // if parameter not found, return with 'found' flag still equal to false
     if (index == pfc->size) return _SUCCESS_;
@@ -147,6 +144,9 @@ int parser_read_type(struct file_content *pfc, char *name, void *value, int *pos
     // associated with this parameter in the file_content structure
     *found = _TRUE_;
     pfc->read[index] = _TRUE_;
+
+    // return position if requested
+    *position = index;
 
     // if everything proceeded normally, return with 'found' flag equal to true
     return _SUCCESS_;
@@ -178,17 +178,12 @@ int parser_read_string(struct file_content *pfc, char *name, FileArg *value, int
 }
 
 //====================================================================================================================
-int parser_read_list_of_doubles(struct file_content *pfc, char *name, int *size, double **pointer_to_list, int *found)
+int parser_read_list_common_part(struct file_content *pfc, char *name, int *size, int *found)
 {
-    int index;
-    int i;
-    
+    int index, i;
     char *string;
     char *substring;
-    FileArg string_with_one_value;
-    
-    double *list;
-    
+
     // intialize the 'found' flag to false
     *found = _FALSE_;
     
@@ -211,13 +206,24 @@ int parser_read_list_of_doubles(struct file_content *pfc, char *name, int *size,
     } while(substring != NULL);
     
     *size = i;
-    
+
+    return index;
+}
+
+//====================================================================================================================
+int parser_read_list_of_doubles(struct file_content *pfc, char *name, int *size, double **pointer_to_list, int *found)
+{
+    int index=parser_read_list_common_part(pfc, name, size, found);
+    char *string, *substring;
+    FileArg string_with_one_value;
+    double *list;
+
     // free and re-allocate array of values
     list=(double *)malloc(*size*sizeof(double));
     *pointer_to_list = list;
     
     // read one double between each comas
-    i = 0;
+    int i = 0;
     string = pfc->value[index];
     do {
         i ++;
@@ -232,6 +238,44 @@ int parser_read_list_of_doubles(struct file_content *pfc, char *name, int *size,
         sscanf(string_with_one_value,"%lg",&(list[i-1]));
         string = substring+1;
     } while(substring != NULL);
+
+    // if parameter read correctly, set 'found' flag to true, as well as the flag
+    // associated with this parameter in the file_content structure
+    *found = _TRUE_;
+    pfc->read[index] = _TRUE_;
+
+    // if everything proceeded normally, return with 'found' flag equal to true
+    return _SUCCESS_;
+}
+
+//====================================================================================================================
+int parser_read_list_of_integers(struct file_content *pfc, char *name, int *size, int **pointer_to_list, int *found)
+{
+    int index=parser_read_list_common_part(pfc, name, size, found);
+    char *string, *substring;
+    FileArg string_with_one_value;
+    int *list;
+
+    // free and re-allocate array of values
+    list=(int *)malloc(*size*sizeof(int));
+    *pointer_to_list = list;
+    
+    // read one integer between each comas
+    int i = 0;
+    string = pfc->value[index];
+    do {
+        i ++;
+        substring = strchr(string,',');
+        if (substring == NULL) {
+            strcpy(string_with_one_value,string);
+        }
+        else {
+            strncpy(string_with_one_value,string,(substring-string));
+            string_with_one_value[substring-string]='\0';
+        }
+        sscanf(string_with_one_value,"%d",&(list[i-1]));
+        string = substring+1;
+    } while(substring != NULL);
     
     // if parameter read correctly, set 'found' flag to true, as well as the flag
     // associated with this parameter in the file_content structure
@@ -243,135 +287,43 @@ int parser_read_list_of_doubles(struct file_content *pfc, char *name, int *size,
 }
 
 //====================================================================================================================
-int parser_read_list_of_integers(struct file_content *pfc, char *name, int *size, int **pointer_to_list, int *found)
-{
-  int index;
-  int i;
-
-  char *string;
-  char *substring;
-  FileArg string_with_one_value;
-
-  int *list;
-
-  // intialize the 'found' flag to false
-  *found = _FALSE_;
-
-  // search parameter
-  index=0;
-  while ((index < pfc->size) && (strcmp(pfc->name[index],name) != 0))
-    index++;
-
-  // if parameter not found, return with 'found' flag still equal to false
-  if (index == pfc->size)
-    return _SUCCESS_;
-
-  // count number of comas and compute size = number of comas + 1
-  i = 0;
-  string = pfc->value[index];
-  do {
-    i ++;
-    substring = strchr(string,',');
-    string = substring+1;
-  } while(substring != NULL);
-
-  *size = i;
-
-  // free and re-allocate array of values
-  list=(int *)malloc(*size*sizeof(int));
-  *pointer_to_list = list;
-
-  // read one integer between each comas
-  i = 0;
-  string = pfc->value[index];
-  do {
-    i ++;
-    substring = strchr(string,',');
-    if (substring == NULL) {
-      strcpy(string_with_one_value,string);
-    }
-    else {
-      strncpy(string_with_one_value,string,(substring-string));
-      string_with_one_value[substring-string]='\0';
-    }
-    sscanf(string_with_one_value,"%d",&(list[i-1]));
-    string = substring+1;
-  } while(substring != NULL);
-
-  // if parameter read correctly, set 'found' flag to true, as well as the flag
-  // associated with this parameter in the file_content structure
-  *found = _TRUE_;
-  pfc->read[index] = _TRUE_;
-
-  // if everything proceeded normally, return with 'found' flag equal to true
-  return _SUCCESS_;
-}
-
-//====================================================================================================================
 int parser_read_list_of_strings(struct file_content *pfc, char *name, int *size, char **pointer_to_list, int *found)
 {
-  int index;
-  int i;
-
-  char *string;
-  char *substring;
-  FileArg string_with_one_value;
-
-  char *list;
-
-  // intialize the 'found' flag to false
-  *found = _FALSE_;
-
-  // search parameter
-  index=0;
-  while ((index < pfc->size) && (strcmp(pfc->name[index],name) != 0))
-    index++;
-
-  // if parameter not found, return with 'found' flag still equal to false
-  if (index == pfc->size)
-    return _SUCCESS_;
-
-  // count number of comas and compute size = number of comas + 1
-  i = 0;
-  string = pfc->value[index];
-  do {
-    i ++;
-    substring = strchr(string,',');
-    string = substring+1;
-  } while(substring != NULL);
-
-  *size = i;
-
-  // free and re-allocate array of values
-  list=(char *)malloc(*size*sizeof(FileArg));
-  *pointer_to_list = list;
-
-  // read one string between each comas
-  i = 0;
-  string = pfc->value[index];
-  do {
-    i ++;
-    substring = strchr(string,',');
-    if (substring == NULL) {
-      strcpy(string_with_one_value,string);
-    }
-    else {
-      strncpy(string_with_one_value,string,(substring-string));
-      string_with_one_value[substring-string]='\0';
-    }
-    strcpy(list+(i-1)*_ARGUMENT_LENGTH_MAX_,string_with_one_value);
-    //Insert EOL character:
-    *(list+i*_ARGUMENT_LENGTH_MAX_-1) = '\n';
-    string = substring+1;
-  } while(substring != NULL);
+    int index=parser_read_list_common_part(pfc, name, size, found);
+    char *string, *substring;
+    FileArg string_with_one_value;
+    char *list;
     
-  // if parameter read correctly, set 'found' flag to true, as well as the flag
-  // associated with this parameter in the file_content structure
-  *found = _TRUE_;
-  pfc->read[index] = _TRUE_;
- 
-  // if everything proceeded normally, return with 'found' flag equal to true
-  return _SUCCESS_;
+    // free and re-allocate array of values
+    list=(char *)malloc(*size*sizeof(FileArg));
+    *pointer_to_list = list;
+    
+    // read one string between each comas
+    int i = 0;
+    string = pfc->value[index];
+    do {
+        i ++;
+        substring = strchr(string,',');
+        if (substring == NULL) {
+            strcpy(string_with_one_value,string);
+        }
+        else {
+            strncpy(string_with_one_value,string,(substring-string));
+            string_with_one_value[substring-string]='\0';
+        }
+        strcpy(list+(i-1)*_ARGUMENT_LENGTH_MAX_,string_with_one_value);
+        //Insert EOL character:
+        *(list+i*_ARGUMENT_LENGTH_MAX_-1) = '\n';
+        string = substring+1;
+    } while(substring != NULL);
+    
+    // if parameter read correctly, set 'found' flag to true, as well as the flag
+    // associated with this parameter in the file_content structure
+    *found = _TRUE_;
+    pfc->read[index] = _TRUE_;
+    
+    // if everything proceeded normally, return with 'found' flag equal to true
+    return _SUCCESS_;
 }
 
 //====================================================================================================================

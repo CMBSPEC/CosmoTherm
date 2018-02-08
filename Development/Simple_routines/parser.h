@@ -1,15 +1,15 @@
 //====================================================================================================================
 //
-// taken from Class and adabted by Boris Bolliet
+// taken from Class and adapted by Boris Bolliet
 //
 //====================================================================================================================
 #ifndef __PARSER__
 #define __PARSER__
 
-#define _TRUE_ 1    // < integer associated to true statement
-#define _FALSE_ 0   // < integer associated to false statement
-#define _SUCCESS_ 0 // < integer returned after successful call of a function
-#define _FAILURE_ 1 // < integer returned after failure in a function
+#define _TRUE_ 1                    // < integer associated to true statement
+#define _FALSE_ 0                   // < integer associated to false statement
+#define _SUCCESS_ 0                 // < integer returned after successful call of a function
+#define _FAILURE_ 1                 // < integer returned after failure in a function
 
 #define _LINE_LENGTH_MAX_ 1024     // < size of the string read in each line of the file (extra characters omitted)
 #define _ARGUMENT_LENGTH_MAX_ 1024 // < maximum size of each argument (name or value), including the final null character
@@ -26,9 +26,9 @@ typedef char FileArg[_ARGUMENT_LENGTH_MAX_];
 struct file_content {
   char *filename;
   int size;
-  FileArg *name;  // < list of (size) names
-  FileArg *value; // < list of (size) values
-  short *read;    // < set to _TRUE_ if this parameter is effectively read
+  FileArg *name;              // < list of (size) names
+  FileArg *value;             // < list of (size) values
+  short *read;                // < set to _TRUE_ if this parameter is effectively read
 };
 
 //====================================================================================================================
