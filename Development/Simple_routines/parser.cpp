@@ -1,7 +1,7 @@
 //====================================================================================================================
 //
-// taken from Class and adapted by Boris Bolliet
-//
+// taken from Class and adapted by Boris Bolliet & Jens Chluba (Feb 2018)
+    //
 //====================================================================================================================
 
 //====================================================================================================================
@@ -15,114 +15,114 @@
 //====================================================================================================================
 int parser_read_file(char *filename, struct file_content *pfc)
 {
-  FILE *inputfile;
-  char line[_LINE_LENGTH_MAX_];
-  int counter;
-  int is_data;
-  FileArg name;
-  FileArg value;
-
-  inputfile=fopen(filename,"r");
- 
-  counter = 0;
-  while (fgets(line,_LINE_LENGTH_MAX_,inputfile) != NULL) {
-    parser_read_line(line,&is_data,name,value);
-    if (is_data == _TRUE_) counter++;
-  }
-
-  parser_init(pfc,counter,filename);
-
-  rewind(inputfile);
-
-  counter = 0;
-  while (fgets(line,_LINE_LENGTH_MAX_,inputfile) != NULL) {
-   parser_read_line(line,&is_data,name,value);
-    if (is_data == _TRUE_) {
-      strcpy(pfc->name[counter],name);
-      strcpy(pfc->value[counter],value);
-      pfc->read[counter]=_FALSE_;
-      counter++;
+    FILE *inputfile;
+    char line[_LINE_LENGTH_MAX_];
+    int counter;
+    int is_data;
+    FileArg name;
+    FileArg value;
+    
+    inputfile=fopen(filename,"r");
+    
+    counter = 0;
+    while (fgets(line,_LINE_LENGTH_MAX_,inputfile) != NULL) {
+        parser_read_line(line,&is_data,name,value);
+        if (is_data == _TRUE_) counter++;
     }
-  }
-
-  fclose(inputfile);
-
-  return _SUCCESS_;
+    
+    parser_init(pfc,counter,filename);
+    
+    rewind(inputfile);
+    
+    counter = 0;
+    while (fgets(line,_LINE_LENGTH_MAX_,inputfile) != NULL) {
+        parser_read_line(line,&is_data,name,value);
+        if (is_data == _TRUE_) {
+            strcpy(pfc->name[counter],name);
+            strcpy(pfc->value[counter],value);
+            pfc->read[counter]=_FALSE_;
+            counter++;
+        }
+    }
+    
+    fclose(inputfile);
+    
+    return _SUCCESS_;
 }
 
 //====================================================================================================================
 int parser_init(struct file_content *pfc, int size, char *filename)
 {
-  if (size > 0) {
-    pfc->size=size;
-    pfc->filename=(char *)malloc((strlen(filename)+1)*sizeof(char));
-    strcpy(pfc->filename,filename);
-    pfc->name=(FileArg *)malloc(size*sizeof(FileArg));
-    pfc->value=(FileArg *)malloc(size*sizeof(FileArg));
-    pfc->read=(short *)malloc(size*sizeof(short));
-  }
-
-  return _SUCCESS_;
+    if (size > 0) {
+        pfc->size=size;
+        pfc->filename=(char *)malloc((strlen(filename)+1)*sizeof(char));
+        strcpy(pfc->filename,filename);
+        pfc->name=(FileArg *)malloc(size*sizeof(FileArg));
+        pfc->value=(FileArg *)malloc(size*sizeof(FileArg));
+        pfc->read=(short *)malloc(size*sizeof(short));
+    }
+    
+    return _SUCCESS_;
 }
 
 //====================================================================================================================
 int parser_free(struct file_content *pfc)
 {
-  if (pfc->size > 0) {
-    free(pfc->name);
-    free(pfc->value);
-    free(pfc->read);
-    free(pfc->filename);
-  }
-
-  return _SUCCESS_;
+    if (pfc->size > 0) {
+        free(pfc->name);
+        free(pfc->value);
+        free(pfc->read);
+        free(pfc->filename);
+    }
+    
+    return _SUCCESS_;
 }
 
 //====================================================================================================================
 int parser_read_line(char *line, int *is_data, char *name, char *value)
 {
-  char *phash;
-  char *pequal;
-  char *left;
-  char *right;
-
-  // check that there is an '='
-  pequal=strchr(line,'=');
-  if (pequal == NULL) {*is_data = _FALSE_; return _SUCCESS_;}
-
-  // if yes, check that there is not an '#' before the '='
-  phash=strchr(line,'#');
-  if ((phash != NULL) && (phash-pequal<2)) {*is_data = _FALSE_; return _SUCCESS_;}
-
-  // get the name, i.e. the block before the '='
-  left=line;
-  while (left[0]==' ') left++;
-
-  right=pequal-1;
-  while (right[0]==' ') right--;
-
-  if (right-left < 0) {*is_data = _FALSE_; return _SUCCESS_;}
-
-  strncpy(name,left,right-left+1);
-  name[right-left+1]='\0';
-
-  // get the value, i.e. the block after the '='
-  left = pequal+1;
-  while (left[0]==' ') left++;
-
-  if (phash == NULL) right = line+strlen(line)-1;
-  else right = phash-1;
-
-  while (right[0]<=' ') right--;
-
-  if (right-left < 0) {*is_data = _FALSE_; return _SUCCESS_;}
-
-  strncpy(value,left,right-left+1);
-  value[right-left+1]='\0';
-
-  *is_data = _TRUE_;
-
-  return _SUCCESS_;
+    char *phash;
+    char *pequal;
+    char *left;
+    char *right;
+    
+    // check that there is an '='
+    pequal=strchr(line,'=');
+    if (pequal == NULL) {*is_data = _FALSE_; return _SUCCESS_;}
+    
+    // if yes, check that there is not an '#' before the '='
+    phash=strchr(line,'#');
+    if ((phash != NULL) && (phash-pequal<2)) {*is_data = _FALSE_; return _SUCCESS_;}
+    
+    // get the name, i.e. the block before the '='
+    left=line;
+    while (left[0]==' ') left++;
+    
+    right=pequal-1;
+    while (right[0]==' ') right--;
+    
+    if (right-left < 0) {*is_data = _FALSE_; return _SUCCESS_;}
+    
+    strncpy(name,left,right-left+1);
+    name[right-left+1]='\0';
+    
+    // get the value, i.e. the block after the '='
+    left = pequal+1;
+    while (left[0]==' ') left++;
+    
+    if (phash == NULL) right = line+strlen(line)-1;
+    else right = phash-1;
+    
+    while (right[0]<=' ') right--;
+    
+    if (right-left < 0) {*is_data = _FALSE_; return _SUCCESS_;}
+    
+    strncpy(value,left,right-left+1);
+    value[right-left+1]='\0';
+    
+    *is_data = _TRUE_;
+    
+    return _SUCCESS_;
 }
 
 //====================================================================================================================
