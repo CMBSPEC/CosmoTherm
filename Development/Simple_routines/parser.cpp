@@ -1,10 +1,15 @@
 //====================================================================================================================
+//
+// taken from Class and adapted by Boris Bolliet
+//
+//====================================================================================================================
+
+//====================================================================================================================
 // Standards
 //====================================================================================================================
 #include <stdio.h>
 #include <cstdlib>
 #include <string.h>
-
 #include "parser.h"
 
 //====================================================================================================================
@@ -167,7 +172,6 @@ int parser_read_double(struct file_content *pfc, char *name, double *value, int 
 
 int parser_read_double_and_position(struct file_content *pfc, char *name, double *value, int *position, int *found)
 {
-    *position=0;
     return parser_read_type(pfc, name, (void *)value, position, found, 'd');
 }
 
@@ -180,7 +184,6 @@ int parser_read_string(struct file_content *pfc, char *name, FileArg *value, int
 //====================================================================================================================
 int parser_read_list_common_part(struct file_content *pfc, char *name, int *size, int *found)
 {
-    int index, i;
     char *string;
     char *substring;
 
@@ -188,16 +191,14 @@ int parser_read_list_common_part(struct file_content *pfc, char *name, int *size
     *found = _FALSE_;
     
     // search parameter
-    index=0;
-    while ((index < pfc->size) && (strcmp(pfc->name[index],name) != 0))
-        index++;
+    int index=0;
+    while ((index < pfc->size) && (strcmp(pfc->name[index],name) != 0)) index++;
     
     // if parameter not found, return with 'found' flag still equal to false
-    if (index == pfc->size)
-        return _SUCCESS_;
+    if (index == pfc->size) return _SUCCESS_;
     
     // count number of comas and compute size = number of comas + 1
-    i = 0;
+    int i = 0;
     string = pfc->value[index];
     do {
         i ++;
