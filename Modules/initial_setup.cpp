@@ -84,9 +84,7 @@ void set_cosmology(Parameters_form_initfile &inp, Cosmos &cosmos, double fDM_ann
     cosmos.init(inp.cosm_pars);
     cosmos.init_splines();
     
-    if(show_Thermalize_mess>=-2) cosmos.display_cosmology();
-    
-    exit(0);
+    if(show_Thermalize_mess>=2) cosmos.display_cosmology();
     
     return;
 }

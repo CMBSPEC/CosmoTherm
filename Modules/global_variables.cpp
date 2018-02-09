@@ -30,21 +30,23 @@ struct Parameters_form_initfile {
     //----------------------------------------------------------------------------------------------
     // This structure contains:
     //----------------------------------------------------------------------------------------------
-    // double zstart, zend           // initialization of redshift dependent function interpolations
+    // initialization of redshift dependent function interpolations:
     //
+    // double zstart, zend
+    //----------------------------------------------------------------------------------------------
     // the usual cosmological parameters:
     //
     // double h100, T0, Yp, Nnu;
     // double Omega_m, Omega_b;      // Omega_m == Omega_cdm + Omega_b
     // double Omega_L, Omega_k;      // if Omega_L <= 0 set internally assuming Omega_tot=1
-    //
+    //----------------------------------------------------------------------------------------------
     // recombination specific:
     //
     // double fudge;                 // old recfast recombination fudge factor [not used really]
     // double fDM_annihilation;      // DM annihilation efficiency
     // bool CR_correction;           // switch to include CosmoRec correction functions
     //----------------------------------------------------------------------------------------------
-    Cosmos::parameters cosm_pars;
+    Cosmos::parameters cosm_pars;    // defaults initially according to Cosmos-object settings
     
 };
 

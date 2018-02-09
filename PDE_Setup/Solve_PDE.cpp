@@ -682,7 +682,7 @@ void Solve_Thermalization_Problem(double xmin, double xmax,
 	// the main run
     //==============================================================================================
     int last_reset=0, count_T_reset=0;
-    double zin=zs, zout=zs, dz, dzh=Get_def_PDE_Data().dzh;
+    double zin=zs, zout=zs, dz=0.0, dzh=Get_def_PDE_Data().dzh;
     double dz_z_curr=dz_z, dsig_zh=fabs(dzh/z_h);
     double z_last_Tshift=zs;
     do
