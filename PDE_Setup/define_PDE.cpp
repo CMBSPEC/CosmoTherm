@@ -77,7 +77,9 @@ struct define_PDE_runflags
 
 define_PDE_runflags def_run={1, 1};  // default setting
 
+//--------------------------------------------------------------------------------------------------
 // use derivative extrapolation for upper boundary condition at low z [JC, Nov 2017]
+//--------------------------------------------------------------------------------------------------
 bool derivative_extrapolation=0;
 
 //--------------------------------------------------------------------------------------------------
