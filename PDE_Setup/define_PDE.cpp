@@ -420,9 +420,9 @@ void initialze_PDE_def_vars(int mode,
 }
 
 //==================================================================================================
-void reinitialze_PDE_def_vars(const vector<double> &xa,
-                              vector<double> &ya, double zrein,
-                              bool show_mess)
+void reinitialize_PDE_def_vars(const vector<double> &xa,
+                               vector<double> &ya, double zrein,
+                               bool show_mess)
 {
     vars_PDE_def *DEF=&def_PDE_thermalization_Vars;
     

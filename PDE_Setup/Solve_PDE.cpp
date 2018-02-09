@@ -387,7 +387,7 @@ void reset_CMB_temperature(const vector<double> &xa,
     //==============================================================================================
     // shift reference spectrum from Tg-->Te
     //==============================================================================================
-    reinitialze_PDE_def_vars(xa, Sz.y, Sz.z, show_mess);
+    reinitialize_PDE_def_vars(xa, Sz.y, Sz.z, show_mess);
     
     //==============================================================================================
     // Setup ODE solver

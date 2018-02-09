@@ -149,9 +149,9 @@ void initialze_PDE_def_vars(int mode,
                             double &Drho_rho, int mem_index, bool Sac_on,
                             bool show_mess=1);
 
-void reinitialze_PDE_def_vars(const vector<double> &xa,
-                              vector<double> &ya, double zrein,
-                              bool show_mess);
+void reinitialize_PDE_def_vars(const vector<double> &xa,
+                               vector<double> &ya, double zrein,
+                               bool show_mess);
 
 void PDE_CODE_def(int neq, double z,
                   const vector<double> &xi, 
