@@ -48,19 +48,19 @@ void convert_startup_data(double params[14], Parameters_form_initfile &inp)
     inp.zend=params[2];
     inp.xmin=params[3];
     inp.xmax=params[4];
-    inp.YP=params[5];
-    inp.To=params[6];
-    inp.Omega0=params[7];
-    inp.OmegaB=params[8];
-    inp.OmegaL=params[9];
-    inp.OmegaK=params[10];
-    inp.h100 = params[11];
-    inp.Nnu  = params[12];
-    if(params[13]==0.0) inp.F=1.14;
-    else    inp.F=params[13];
-    
-    inp.H0 = params[11]*100.0*1.0e+5/const_Mpc;
-    inp.fHe=cosmos.fHe(params[5]);
+    // cosmological parameters
+    inp.cosm_pars.zstart=inp.zstart;
+    inp.cosm_pars.zend=inp.zend;
+    inp.cosm_pars.Yp=params[5];
+    inp.cosm_pars.T0=params[6];
+    inp.cosm_pars.Omega_m=params[7];
+    inp.cosm_pars.Omega_b=params[8];
+    inp.cosm_pars.Omega_L=params[9];
+    inp.cosm_pars.Omega_k=params[10];
+    inp.cosm_pars.h100 = params[11];
+    inp.cosm_pars.Nnu  = params[12];
+    if(params[13]==0.0) inp.cosm_pars.fudge=1.14;
+    else    inp.cosm_pars.fudge=params[13];
     
     return;
 }
@@ -71,32 +71,22 @@ void convert_startup_data(double params[14], Parameters_form_initfile &inp)
 // set cosmology object
 //
 //==================================================================================================
-void set_cosmology(Parameters_form_initfile &inp, Cosmos &cosmos, double fDM_ann, int CR_corr)
+void set_cosmology(Parameters_form_initfile &inp, Cosmos &cosmos, double fDM_ann, bool CR_corr)
 {
-    //==============================================================================================
-    // for the interpolation function for Xe in Cosmos class
-    //==============================================================================================
-    double dens[7];
-    //==============================================================================================
-    
     if(show_Thermalize_mess>=2) print_message(" Initializing cosmology object ");
-    
-    dens[0]=inp.Omega0+inp.OmegaL+inp.OmegaK;
-    dens[1]=inp.Omega0*pow(inp.h100, 2);
-    dens[2]=inp.OmegaB*pow(inp.h100, 2);
-    dens[3]=inp.OmegaL;
-    dens[4]=inp.F;
-    dens[5]=fDM_ann;
-    dens[6]=CR_corr;
     
     //==============================================================================================
     // initializing cosmos object...
     //==============================================================================================
-    cosmos.init(inp.h100, inp.To, inp.YP, dens, inp.zstart, 1.0e-10, inp.Nnu);
-    
+    inp.cosm_pars.fDM_annihilation=fDM_ann;
+    inp.cosm_pars.CR_correction=CR_corr;
+
+    cosmos.init(inp.cosm_pars);
     cosmos.init_splines();
     
-    if(show_Thermalize_mess>=2) cosmos.display_cosmology();
+    if(show_Thermalize_mess>=-2) cosmos.display_cosmology();
+    
+    exit(0);
     
     return;
 }
@@ -113,24 +103,17 @@ void set_startup_data(string filename,
 {
     if(show_Thermalize_mess>=0) cout << endl;
     
-    //==============================================================================================
-    // compute Omega_L according to Omega_K
-    //==============================================================================================
-    if(inp.OmegaL<=0.0)
-        inp.OmegaL=1.0-inp.Omega0-inp.OmegaK-cos.calc_Orel(inp.To, inp.Nnu, inp.h100);
-    
     if(show_Thermalize_mess>=1)
     {
         if(filename!="") cout << " Using parameters corresponding to " << filename << endl;
-        cout << "\n zs: " << inp.zstart << "\t ze: " << inp.zend << "\t nzpts: "
-             << inp.npts << endl;
-        cout << " Y_p: " << inp.YP << "\t TCMB: " << inp.To << endl;
-        cout << " OmegaM: " << inp.Omega0 << "\t OmegaB: " << inp.OmegaB
-             << "\n OmegaL: " << inp.OmegaL << "\t OmegaK: " << inp.OmegaK
-             << "\t Omega_rel: " << cos.calc_Orel(inp.To, inp.Nnu, inp.h100)
-             << " Nnu= " << inp.Nnu << endl;
-        cout << " Hubble constant in units of 100 km s-1 Mpc-1: " << inp.h100 << endl;
-        cout << " Fudge factor for H recombination: " << inp.F << endl;
+        cout << "\n zs: " << inp.zstart << "\t ze: " << inp.zend << "\t nzpts: " << inp.npts << endl;
+        cout << " Y_p: " << inp.cosm_pars.Yp << "\t TCMB: " << inp.cosm_pars.T0 << endl;
+        cout << " Omega_m: " << inp.cosm_pars.Omega_m << "\t Omega_b: " << inp.cosm_pars.Omega_b
+             << "\n Omega_sL: " << inp.cosm_pars.Omega_L << "\t Omega_k: " << inp.cosm_pars.Omega_k
+             << "\t Omega_rel: " << cos.calc_Orel(inp.cosm_pars.T0, inp.cosm_pars.Nnu, inp.cosm_pars.h100)
+             << " Nnu= " << inp.cosm_pars.Nnu << endl;
+        cout << " Hubble constant in units of 100 km s-1 Mpc-1: " << inp.cosm_pars.h100 << endl;
+        cout << " Fudge factor for H recombination: " << inp.cosm_pars.fudge << endl;
     }
             
     if(show_Thermalize_mess>=0)
@@ -236,15 +219,18 @@ void read_startup_data_parser(string filename,
     inp.xmin=1.0e-5;
     inp.xmax=1.0e+2;
     // cosmology
-    inp.YP=0.24;
-    inp.To=2.726;
-    inp.Omega0=0.26;
-    inp.OmegaB=0.044;
-    inp.OmegaL=0.0;
-    inp.OmegaK=0.0;
-    inp.h100=0.71;
-    inp.Nnu=3.046;
-    inp.F=1.14;
+    inp.cosm_pars.zstart=inp.zstart;
+    inp.cosm_pars.zend=inp.zend;
+    inp.xmin=1.0e-5;
+    inp.cosm_pars.Yp=0.24;
+    inp.cosm_pars.T0=2.726;
+    inp.cosm_pars.Omega_m=0.26;
+    inp.cosm_pars.Omega_b=0.044;
+    inp.cosm_pars.Omega_L=0.0;
+    inp.cosm_pars.Omega_k=0.0;
+    inp.cosm_pars.h100=0.71;
+    inp.cosm_pars.Nnu=3.046;
+    inp.cosm_pars.fudge=1.14;
     // runmode specific
     inp.Te_mode=0;
     inp.path="./";
@@ -271,10 +257,10 @@ void read_startup_data_parser(string filename,
     if(found) inp.npts=ival;
 
     parser_read(pfc, "zstart", dval, found, show_params);
-    if(found) inp.zstart=dval;
+    if(found) inp.zstart=inp.cosm_pars.zstart=dval;
 
     parser_read(pfc, "zend", dval, found, show_params);
-    if(found) inp.zend=dval;
+    if(found) inp.zend=inp.cosm_pars.zend=dval;
 
     parser_read(pfc, "xmin", dval, found, show_params);
     if(found) inp.xmin=dval;
@@ -298,30 +284,28 @@ void read_startup_data_parser(string filename,
     // cosmological parameters
     //==============================================================================================
     parser_read(pfc, "Yp", dval, found, show_params);
-    if(found) inp.YP=dval;
-    inp.fHe=cosmos.fHe(inp.YP);
+    if(found) inp.cosm_pars.Yp=dval;
 
     parser_read(pfc, "T0", dval, found, show_params);
-    if(found) inp.To=dval;
+    if(found) inp.cosm_pars.T0=dval;
 
     parser_read(pfc, "Omega_m", dval, found, show_params);
-    if(found) inp.Omega0=dval;
+    if(found) inp.cosm_pars.Omega_m=dval;
 
     parser_read(pfc, "Omega_b", dval, found, show_params);
-    if(found) inp.OmegaB=dval;
+    if(found) inp.cosm_pars.Omega_b=dval;
 
     parser_read(pfc, "Omega_L", dval, found, show_params);
-    if(found) inp.OmegaL=dval;
+    if(found) inp.cosm_pars.Omega_L=dval;
 
     parser_read(pfc, "Omega_k", dval, found, show_params);
-    if(found) inp.OmegaK=dval;
+    if(found) inp.cosm_pars.Omega_k=dval;
 
     parser_read(pfc, "h100", dval, found, show_params);
-    if(found) inp.h100=dval;
-    inp.H0 = inp.h100*100.0*1.0e+5/const_Mpc;  // 1.0e+5 km --> cm
+    if(found) inp.cosm_pars.h100=dval;
 
     parser_read(pfc, "N_eff", dval, found, show_params);
-    if(found) inp.Nnu=dval;
+    if(found) inp.cosm_pars.Nnu=dval;
 
     //==============================================================================================
     // file names and output path
@@ -342,37 +326,6 @@ void read_startup_data_parser(string filename,
     return;
 }
 
-//==================================================================================================
-//
-// memory setup
-//
-//==================================================================================================
-
-//==================================================================================================
-// initialization of array dimensions
-//==================================================================================================
-void set_array_dimensions_and_parameters(int wait=0)
-{
-    //==============================================================================================
-    
-    if(wait==1) wait_f_r();
-    
-    return;
-}
-
-//==================================================================================================
-void allocate()
-{
-
-    return;
-}
-
-//==================================================================================================
-void deallocate()
-{
-    
-    return;
-}
 //==================================================================================================
 //==================================================================================================
 

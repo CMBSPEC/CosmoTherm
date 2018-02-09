@@ -7,26 +7,45 @@ int show_Thermalize_mess=3;
 // for passing on the data about cosmology and initial parameters
 //==================================================================================================
 struct Parameters_form_initfile {
+
+    //==============================================================================================
+    // CosmoTherm variables
+    //==============================================================================================
+    string path, addname;
+
+    //==============================================================================================
+    // PDE solver variables
+    //==============================================================================================
     int npts;
-    double YP;
-    double fHe;
-    double To;
-    double Nnu;
-    double Omega0;    /* Omega matter    */
-    double OmegaB;    /* Omega Baryons   */
-    double OmegaK;    /* Omega Curvature */
-    double OmegaL;    /* Omega Lambda    */
     double zstart;
     double zend;
-    double F;
-    double H0;
-    double h100;
     double xmin, xmax;
     int Te_mode;
     double f_ann;
     double z_h;
-    string path, addname;
     int pertmode;
+    
+    //==============================================================================================
+    // cosmological parameter structure as defined in Cosmos.h --> Class Cosmos
+    //----------------------------------------------------------------------------------------------
+    // This structure contains:
+    //----------------------------------------------------------------------------------------------
+    // double zstart, zend           // initialization of redshift dependent function interpolations
+    //
+    // the usual cosmological parameters:
+    //
+    // double h100, T0, Yp, Nnu;
+    // double Omega_m, Omega_b;      // Omega_m == Omega_cdm + Omega_b
+    // double Omega_L, Omega_k;      // if Omega_L <= 0 set internally assuming Omega_tot=1
+    //
+    // recombination specific:
+    //
+    // double fudge;                 // old recfast recombination fudge factor [not used really]
+    // double fDM_annihilation;      // DM annihilation efficiency
+    // bool CR_correction;           // switch to include CosmoRec correction functions
+    //----------------------------------------------------------------------------------------------
+    Cosmos::parameters cosm_pars;
+    
 };
 
 Parameters_form_initfile parameters;

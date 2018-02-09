@@ -1,9 +1,9 @@
 //========================================================================================
 // Author: Jens Chluba (May 2003)
-// Last modification: Dec 2017
 // CITA, University of Toronto
 // All rights reserved.
 //========================================================================================
+// 09.02.2018: initialization parameters now passed on as structure [JC]
 // 10.01.2018: added DTe-function for high redshifts
 // 04.12.2017: restructured Saha solution parts
 // 16.05.2017: added sigT(z) to explicitly account for variations of fundamental constants
@@ -115,9 +115,9 @@ private:
     double O_bh2;                               // baryon energy density 
     double O_L;                                 // cosmological constant
     double fudge;                               // Recfast fudge factor
-    double fDM_annihilation;
-    int CR_correction; 
-    
+    double fDM_annihilation;                    // DM annihilation efficiency
+    bool CR_correction;                         // include CosmoRec correction functions
+
     //====================================================================================
     // dependent consts
     //====================================================================================
@@ -147,7 +147,7 @@ private:
     int recombination_history(int nzpts, double zs, double ze, double *zarr, double *Xe_H, 
                               double *Xe_He, double *Xe, double *TM);
     
-    int recombination_history(int nzpts, double zs, double ze, double *zarr, 
+    int recombination_history(int nzpts, double zs, double ze, double *zarr,
                               double *Xe_H, double *Xe_He, double *Xe, 
                               double *dXe, double *dX_H, double *TM);
 
@@ -185,24 +185,56 @@ private:
 
 public:
 
+    //====================================================================================
+    // structure to communicate parameters. Default values are set
+    //====================================================================================
+    struct parameters
+    {
+        //================================================================================
+        // initialization of redshift dependent function interpolations
+        //================================================================================
+        double zstart, zend;
+        
+        //================================================================================
+        // usual cosmological parameters
+        //================================================================================
+        double h100, T0, Yp, Nnu;
+        double Omega_m, Omega_b; // Omega_m == Omega_cdm + Omega_b
+        double Omega_L, Omega_k; // if Omega_L <= 0 set internally assuming Omega_tot=1
+        
+        //================================================================================
+        // recombination specific
+        //================================================================================
+        double fudge;                 // old recfast recombination fudge factor
+        double fDM_annihilation;      // DM annihilation efficiency
+        bool CR_correction;           // switch to include CosmoRec correction functions
+        
+        //================================================================================
+        // default values set through constructor
+        //================================================================================
+        parameters()
+        {
+            zstart=1.0e+6; zend=0.0;
+            h100=0.71; T0=2.726; Yp=0.24, Nnu=3.046;
+            Omega_m=0.26, Omega_b=0.044, Omega_L=0.0; Omega_k=0.0;
+            fudge=1.14; fDM_annihilation=0; CR_correction=1;
+        }
+    };
+
+    //====================================================================================
+    // variables directly accessible
+    //====================================================================================
     double zs, ze;
 
     //====================================================================================
     // Konstructors and Destructors
-    //------------------------------------------------------------------------------------
-    // The array densities[] has to contain the densities and parameters:
-    // O_T, O_mh2, O_bh2, O_L, fudge [==1.14], fDM_annihilation and CR_correction
     //====================================================================================
     Cosmos();
-    Cosmos(const double h100, const double T0, const double Yp,
-           const double densities[7], const double zstart, 
-           const double zend, const double Nnu=3.046);
+    Cosmos(const parameters &pars);
     
     ~Cosmos();
 
-    void init(const double h100, const double T0, const double Yp, 
-              const double densities[7], const double zstart, 
-              const double zend, const double Nnu=3.046);
+    void init(const parameters &pars);
     
     void init_splines();
     

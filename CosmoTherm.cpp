@@ -547,7 +547,7 @@ int main(int narg, char *args[])
 
         for(int k=0; k<nNnu; k++)
         {
-            parameters.Nnu=cosmos.Nnu_func(Rnu[k]);
+            parameters.cosm_pars.Nnu=cosmos.Nnu_func(Rnu[k]);
             set_cosmology(parameters, cosmos, 0, 1);
             
             Anisotropies Aniso(nS, n_run, cosmos);

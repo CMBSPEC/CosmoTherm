@@ -1,9 +1,10 @@
 //========================================================================================
 // Author: Jens Chluba (May 2003)
-// Last modification: Dec 2017
 // CITA, University of Toronto
 // All rights reserved.
 //========================================================================================
+// 09.02.2018: initialization parameters now passed on as structure [JC]
+// 10.01.2018: added DTe-function for high redshifts
 // 04.12.2017: restructured Saha solution parts
 // 16.05.2017: added sigT(z) to explicitly account for variations of fundamental constants
 // 06.05.2017: added several useful cosmology functions [JC & Luke Hart]
@@ -200,30 +201,30 @@ double Hubble :: H(double z)
 
 //========================================================================================
 // Konstructors and Destructors
-//----------------------------------------------------------------------------------------
-// The array densities[] has to contain the densities and parameters:
-// O_T, O_mh2, O_bh2, O_L, fudge [==1.14], fDM_annihilation and CR_correction
 //========================================================================================
-void Cosmos :: init(const double h, const double T0, const double Yp,
-                    const double densities[7], 
-                    const double zstart, const double zend,
-                    const double Nnuval)
+void Cosmos :: init(const parameters &pars)
 {
-    h100=h; T_CMB0=T0; Y_p=Yp; Nnu=Nnuval;
-    O_T=densities[0]; O_mh2=densities[1]; O_bh2=densities[2]; O_L=densities[3];
-    O_T+=calc_Orel(T0, Nnu, h100);
+    h100=pars.h100; T_CMB0=pars.T0; Y_p=pars.Yp; Nnu=pars.Nnu;
+    
+    O_m=pars.Omega_m; O_b=pars.Omega_b; O_L=pars.Omega_L, O_k=pars.Omega_k;
+
+    //====================================================================================
+    // compute Omega_L assuming Omega_tot=1.0 if requested
+    //====================================================================================
+    if(O_L<=0.0) O_L=1.0-O_m-O_k-calc_Orel(T_CMB0, Nnu, h100);
+    
     set_initials(Nnu);
     
-    fudge=densities[4];
+    fudge=pars.fudge;
     if(fudge==0.0) fudge=1.14;
     
-    fDM_annihilation=densities[5];
-    CR_correction=(int)densities[6]; 
+    fDM_annihilation=pars.fDM_annihilation;
+    CR_correction=pars.CR_correction;
 
     //====================================================================================
     // for Xe-spline interpolations...
     //====================================================================================
-    zs=zstart; ze=zend;
+    zs=pars.zstart; ze=pars.zend;
     
     calc_dependent_consts();
  
@@ -267,13 +268,10 @@ void Cosmos :: init_Hubble(double (* Hptr)(const double *))
 
 //========================================================================================
 Cosmos :: Cosmos(){ spline_memory_allocated=0; reset_sigT_function(); }
-Cosmos :: Cosmos(const double h, const double T0, const double Yp, 
-                 const double densities[7], 
-                 const double zstart, const double zend, 
-                 const double Nnu)
+Cosmos :: Cosmos(const parameters &pars)
 { 
     spline_memory_allocated=0; 
-    init(h, T0, Yp, densities, zstart, zend, Nnu);
+    init(pars);
 }
 
 Cosmos :: ~Cosmos(){}
@@ -313,13 +311,16 @@ void Cosmos :: calc_dependent_consts()
 
     rho_g_gr=rho_g/const_me_gr;
     
+    // relativistic contributions
     O_g=rho_g/rho_c; O_gh2=O_g*h2;
     O_rel=O_g*g_rel; O_relh2=O_rel*h2;
+    // matter contributions
+    O_mh2=O_m*h2; O_bh2=O_b*h2;
     z_eq=O_mh2/O_relh2 -1.0;                     //  4.199628e+4/g_rel*pow(T27,-4)*O_mh2;
-
-    O_m=O_mh2/h2; O_b=O_bh2/h2;
+    // total and curvature
+    O_T=O_m+O_L+O_k+O_rel;
     O_Th2=O_T*h2; O_Lh2=O_L*h2;
-    O_k=1.0-O_T; O_kh2=O_k*h2;
+    O_kh2=O_k*h2;
 
     //====================================================================================
     // 28.05.2008
@@ -369,7 +370,7 @@ int Cosmos :: recombination_history(int nzpts, double zstart, double zend,
     param[10]=Nnu;
     param[11]=fudge;
     param[12]=fDM_annihilation;
-    param[13]=CR_correction;
+    param[13]=(CR_correction ? 1 : 0);
 
     if(Cosmos_mess_flag>=2)
     {
@@ -379,8 +380,8 @@ int Cosmos :: recombination_history(int nzpts, double zstart, double zend,
         cout << " zs: " << param[1] << "\t ze: " << param[2] 
              << "\t nzpts: " << (int)param[0] << endl;
         cout << " Y_p: " << param[3] << "\t TCMB: " << param[4] << endl;
-        cout << " OmegaM: " << param[5] << "\t OmegaB: " << param[6] 
-             << "\n OmegaL: " << param[7] << "\t OmegaK: " << param[8] << endl;
+        cout << " Omega_m: " << param[5] << "\t Omega_b: " << param[6]
+             << "\n Omega_L: " << param[7] << "\t Omega_k: " << param[8] << endl;
         cout << " Omega_gamma h2: " << O_gh2 << "\t Omega_rel h2: " << O_relh2 
              << " Nnu= " << Nnu << endl;
         cout << " Hubble constant in units of 100 km s-1 Mpc-1: " << param[9] << endl;
@@ -551,13 +552,13 @@ void Cosmos :: display_cosmology()
 
     cout << " zs: " << zs << "\t\t ze: " << ze << endl;
     cout << " Y_p: " << Y_p << "\t\t fHe: " << fHe() << "\t\t TCMB: " << T_CMB0 << endl;
-    cout << " OmegaM   : " << O_m   << "\t OmegaB   : " << O_b 
-         << "\t OmegaL   : " << O_L   << "\t OmegaK   : " << O_k << endl;
-    cout << " OmegaM h2: " << O_mh2 << "\t OmegaB h2: " << O_bh2 
-         << "\t OmegaL h2: " << O_Lh2 << "\t OmegaK h2: " << O_kh2 << endl;
+    cout << " Omega_m   : " << O_m   << "\t Omega_b   : " << O_b
+         << "\t Omega_L   : " << O_L   << "\t Omega_k   : " << O_k << endl;
+    cout << " Omega_m h2: " << O_mh2 << "\t Omega_b h2: " << O_bh2
+         << "\t Omega_L h2: " << O_Lh2 << "\t Omega_k h2: " << O_kh2 << endl;
     cout << " Omega_gamma h2: " << O_gh2 << "\t Omega_rel h2: " << O_relh2 
          << "\t Nnu= " << Nnu << endl;
-    cout << " Hubble constant in units of 100 km s-1 Mpc-1: " << h100 
+    cout << " Hubble constant in units of 100 km s^-1 Mpc^-1: " << h100
          << " 1Mpc= " << const_Mpc << " cm " << endl;
     cout << " radiation-matter equality redshift z_eq: " << z_eq << endl;
 
@@ -565,7 +566,7 @@ void Cosmos :: display_cosmology()
          << "--------------------------------------------*" << endl;
     cout << "*------------------------------------------------"
          << "------------------------------------------*\n" << endl;
-
+    
     return;
 }
 
@@ -578,13 +579,13 @@ void Cosmos :: dump_cosmology(string filename)
     
     f << " zs: " << zs << "\t ze: " << ze << endl;
     f << " Y_p: " << Y_p << "\t fHe: " << fHe() << "\t TCMB: " << T_CMB0 << endl;
-    f << " OmegaM   : " << O_m   << "\t OmegaB   : " << O_b 
-      << "\t OmegaL   : " << O_L   << "\t OmegaK   : " << O_k << endl;
-    f << " OmegaM h2: " << O_mh2 << "\t OmegaB h2: " << O_bh2 
-      << "\t OmegaL h2: " << O_Lh2 << "\t OmegaK h2: " << O_kh2 << endl;
+    f << " Omega_m   : " << O_m   << "\t Omega_b   : " << O_b
+      << "\t Omega_L   : " << O_L   << "\t Omega_k   : " << O_k << endl;
+    f << " Omega_m h2: " << O_mh2 << "\t Omega_b h2: " << O_bh2
+      << "\t Omega_L h2: " << O_Lh2 << "\t Omega_k h2: " << O_kh2 << endl;
     f << " Omega_gamma h2: " << O_gh2 << "\t Omega_rel h2: " << O_relh2 
       << "\t Nnu= " << Nnu << endl;
-    f << " Hubble constant in units of 100 km s-1 Mpc-1: " << h100 
+    f << " Hubble constant in units of 100 km s^-1 Mpc^-1: " << h100
       << " 1Mpc= " << const_Mpc << " cm " << endl;
     f << " radiation-matter equality redshift z_eq: " << z_eq << endl;
 
@@ -832,8 +833,8 @@ int Cosmos :: recombine_using_Recfast_system(int nzpts, double zi, double ze, do
         cout << " zs: " << param[1] << "\t ze: " << param[2] 
              << "\t nzpts: " << (int)param[0] << endl;
         cout << " Y_p: " << param[3] << "\t TCMB: " << param[4] << endl;
-        cout << " OmegaM: " << param[5] << "\t OmegaB: " << param[6] 
-             << "\n OmegaL: " << param[7] << "\t OmegaK: " << param[8] << endl;
+        cout << " Omega_m: " << param[5] << "\t Omega_b: " << param[6]
+             << "\n Omega_L: " << param[7] << "\t Omega_k: " << param[8] << endl;
         cout << " Omega_gamma h2: " << O_gh2 << "\t Omega_rel h2: " << O_relh2 
              << " Nnu= " << Nnu << endl;
         cout << " Hubble constant in units of 100 km s-1 Mpc-1: " << param[9] << endl;
