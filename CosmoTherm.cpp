@@ -181,6 +181,9 @@ int find_best_fit(vector<double> &av, vector<double> &bv, vector<double> &cv, do
 //==================================================================================================
 int main(int narg, char *args[])
 {
+    //===================================================================================
+    // preparing all arguments
+    //===================================================================================
     string filename=args[narg-1], mode="", ending;
     
     int nzp=30, nzis=0, nzie=nzp;
@@ -204,17 +207,24 @@ int main(int narg, char *args[])
      
     print_message(" Entering CosmoTherm v1.0");
     
+    //===================================================================================
+    // reading input data. For any empty entry, default values will be set
+    // [see ./Modules/initial_setup.cpp --> read_startup_data_parser()]
+    //===================================================================================
     //read_startup_data(filename, parameters, cosmos);
     read_startup_data_parser(filename, parameters, cosmos);
 
+    //===================================================================================
+    //
+    // all default modes for heating and photon injection rate problems.
+    //
+    //===================================================================================
     if(mode=="")
     {
         print_message(" Starting thermalization computation");
         
         if(parameters.Te_mode<=5 || parameters.Te_mode>9)
         {
-            if(parameters.Te_mode==7) parameters.Te_mode=6;
-            
             No_careful_initial_part();  // Do not run extra finely at the beginning
             No_temperature_shift();
             
@@ -226,6 +236,54 @@ int main(int narg, char *args[])
                                          parameters.path, parameters.addname);
         }
         
+        //===================================================================================
+        //
+        // acousting heating cases using CKS 2012 with simplified heating treatement
+        //
+        //===================================================================================
+        else if(parameters.Te_mode==6)
+        {
+            int lmax=10;
+            double nS=parameters.f_ann;
+            double n_run=parameters.z_h;
+            Anisotropies Aniso(nS, n_run, cosmos);
+            
+            Aniso.set_perturbation_mode(parameters.pertmode);
+            
+            //Aniso.compute_mu_y_estimates(5.0e+4, 0.7, 1.3, 2.4e-9);
+            //exit(0);
+            
+            //===========================================================================
+            // first compute the anistropies and heating rates
+            //===========================================================================
+            string path_f=THERMALIZEPATH;
+            Aniso.solve_anisotropy_fast(path_f+"./temp/Source", 1.0e+14, 20.0,
+                                        1.0e-4, 1.0e+0, ending, 200, lmax, lmax);
+            
+            //===========================================================================
+            // estimates for final mu, y and Drho/rho
+            //===========================================================================
+            double mu, y, Drho_rho;
+            Aniso.compute_mu_y_rho(5.0e+4, 2.4e-9, mu, y, Drho_rho);
+            
+            write_info(parameters, cosmos, mu, y, Drho_rho, nS, n_run);
+            
+            //===========================================================================
+            // thermalization calculation
+            //===========================================================================
+            Solve_Thermalization_Problem_CKS(parameters.xmin, parameters.xmax,
+                                             parameters.zstart, parameters.zend,
+                                             nS, n_run, 2.4e-9,
+                                             path_f+"./temp/Source.sources.z.Dod.fast.dat",
+                                             parameters.npts, cosmos,
+                                             parameters.path, parameters.addname);
+        }
+
+        //===================================================================================
+        //
+        // initialize with mu set to const and compute visibility function
+        //
+        //===================================================================================
         else if(parameters.Te_mode==7)
         {
             parameters.Te_mode=6;
@@ -269,7 +327,7 @@ int main(int narg, char *args[])
         
         //===================================================================================
         //
-        // do delta-function injections
+        // do delta-function energy injections
         //
         // added 06.04.2013
         //===================================================================================
@@ -322,45 +380,8 @@ int main(int narg, char *args[])
                                          parameters.npts, cosmos,
                                          parameters.path, addnm, results);
         }
-
-        else if(parameters.Te_mode==6)
-        {
-            int lmax=10;
-            double nS=parameters.f_ann;
-            double n_run=parameters.z_h;
-            Anisotropies Aniso(nS, n_run, cosmos);
-            
-            Aniso.set_perturbation_mode(parameters.pertmode);
-
-            //Aniso.compute_mu_y_estimates(5.0e+4, 0.7, 1.3, 2.4e-9);
-            //exit(0);
-            
-            //===========================================================================
-            // first compute the anistropies and heating rates
-            //===========================================================================
-            string path_f=THERMALIZEPATH;
-            Aniso.solve_anisotropy_fast(path_f+"./temp/Source", 1.0e+14, 20.0, 
-                                        1.0e-4, 1.0e+0, ending, 200, lmax, lmax);        
-            
-            //===========================================================================
-            // estimates for final mu, y and Drho/rho
-            //===========================================================================
-            double mu, y, Drho_rho;
-            Aniso.compute_mu_y_rho(5.0e+4, 2.4e-9, mu, y, Drho_rho);
-            
-            write_info(parameters, cosmos, mu, y, Drho_rho, nS, n_run);
-            
-            //===========================================================================
-            // thermalization calculation
-            //===========================================================================
-            Solve_Thermalization_Problem_CKS(parameters.xmin, parameters.xmax, 
-                                             parameters.zstart, parameters.zend,
-                                             nS, n_run, 2.4e-9, 
-                                             path_f+"./temp/Source.sources.z.Dod.fast.dat",
-                                             parameters.npts, cosmos,
-                                             parameters.path, parameters.addname);
-        }            
     }
+    
     //===================================================================================
     //
     // do delta-function injection in nu and z Greens function
@@ -422,6 +443,7 @@ int main(int narg, char *args[])
         
         ofile.close();
     }
+    
     else if(mode=="Greens_nu_z")
     {
         parameters.zend=200.0;
@@ -465,6 +487,7 @@ int main(int narg, char *args[])
         
         ofile.close();
     }
+    
     else if(mode=="Aniso_sing")
     {
         print_message(" Starting perturbation computation");
@@ -490,6 +513,7 @@ int main(int narg, char *args[])
 //        Aniso.solve_anisotropy(parameters.path, parameters.zstart, parameters.zend, 1.0e+5, 12, 25);
         Aniso.solve_anisotropy(parameters.path, parameters.zstart, parameters.zend, 1.0e+2, 12, 25);
     }
+    
     else if(mode=="Aniso" || mode=="Aniso_fast")
     {
         print_message(" Starting perturbation computation");
@@ -515,7 +539,8 @@ int main(int narg, char *args[])
                                         parameters.zstart, parameters.zend, 
                                         parameters.xmin, parameters.xmax, ending,
                                         parameters.npts, lmax, lmax);
-    }    
+    }
+    
     else if(mode=="Aniso_ampl")
     {
         print_message(" Starting perturbation computation for mode amplitude");
