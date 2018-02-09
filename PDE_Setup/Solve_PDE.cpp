@@ -408,12 +408,11 @@ void reset_CMB_temperature(const vector<double> &xa,
 //==================================================================================================
 int glob_message_injection=0;
 
-double set_dz_step(double zs, double zin, double zlast_Tshift, double dz_z, double dz, double zout,
+double set_dz_step(double zs, double zin, double zlast_Tshift, double dz_z, double dz_z_curr,
+                   double dz, double zout,
                    int Te_mode, double eps, double eps_thresh,
                    double z_h, double dsig_zh, double dzh, bool do_fine_start)
 {
-    double dz_z_curr=dz_z;
-    
     //================================================================================
     // start with smaller steps initally [if wanted / needed]
     //================================================================================
@@ -719,7 +718,7 @@ void Solve_Thermalization_Problem(double xmin, double xmax,
         //================================================================================
         // find optimal dz
         //================================================================================
-        dz_z_curr=set_dz_step(zs, zin, z_last_Tshift, dz_z, dz, zout, Te_mode,
+        dz_z_curr=set_dz_step(zs, zin, z_last_Tshift, dz_z, dz_z_curr, dz, zout, Te_mode,
                               eps, RP.eps_thresh, z_h, dsig_zh, dzh, RP.do_fine_start);
 
         //================================================================================
