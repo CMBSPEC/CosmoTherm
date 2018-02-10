@@ -20,7 +20,7 @@ void set_cosmology(Cosmos::parameters &cosm_pars, Cosmos &cosmos, double fDM_ann
     if(show_Thermalize_mess>=2) print_message(" Initializing cosmology object ");
     
     //==============================================================================================
-    // initializing cosmos object...
+    // initializing cosmos object
     //==============================================================================================
     cosm_pars.fDM_annihilation=fDM_ann;
     cosm_pars.CR_correction=CR_corr;
@@ -330,5 +330,3 @@ void read_startup_data(string filename,
 
 //==================================================================================================
 //==================================================================================================
-
-

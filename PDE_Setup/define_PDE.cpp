@@ -432,32 +432,35 @@ void reinitialize_PDE_def_vars(const vector<double> &xa,
     double Tz=DEF->Tz, Tg_old=DEF->Tg, Teff=def_PDE_thermalization_Get_Tg_eff_N();
     double DTref_Tg=def_PDE_thermalization_Get_DTg_eff_N()/Tg_old;
 
-    // rescale temperature Tg --> Tg* = Teff_Num (number conservation)
+    // rescale temperature Tg --> Tg* = Teff_Num (set by number conservation)
     double Tref=Teff;
     
     DEF->Tg_fac=Tref/Tz;
     DEF->Tg=Tref;
-    DEF->DT_Tg_shift_tot=DEF->DT_Tg_shift_tot+DTref_Tg+DEF->DT_Tg_shift_tot*DTref_Tg; // Tg*/Tgin=(1+D)=(1+D1)*(1+D2)
+    DEF->DT_Tg_shift_tot+=DTref_Tg + DEF->DT_Tg_shift_tot*DTref_Tg;  // Tg*/Tgin=(1+D)=(1+D1)*(1+D2)
     
     //==============================================================================================
-    // shift spectrum from one blackbody to the other
+    // shift spectrum from one blackbody to the other. This means Dn(x) == n(x)-npl(x) has to be
+    // replaced by Dn'(x) = n(x)-npl(x') == Dn(x) - [npl(x')-npl(x)], where x'=x/(1+DT_T). However,
+    // then one still needs to transform from x to x' coordinates to keep the solution in the same
+    // range of the x-array, which afterwards is interpreted as x'-array. This is done as a second
+    // step using interpolation of the old Dn'(x) tables to finally obtain Dn'(x').
     //==============================================================================================
-    // shift first and then remap to new x coordinate
+    // 1) shift temperature of reference blackbody
     for(int i=0; i<(int)xa.size(); i++) ya[i]+=-temperature_shift_pre(xa[i], DTref_Tg);
     
+    // 2) prepare interpolation and then do a shift on the x-array
     int mem=calc_spline_coeffies_JC((int)xa.size(), &xa[0], &ya[0], "spec");
     
     for(int i=0; i<(int)xa.size(); i++)
     {
-        // remember that in the new coordinates x represents x*
-        double xs=xa[i], x=xs*Tref/Tg_old;
+        // remember that in the new coordinates x now represents x' = x/(1+DT_T) or x = x' (1+DT_T)
+        double xp=xa[i], x=xp*Tref/Tg_old;
         
-        // interpolate spectrum Dn(x) --> Dn(x*)
+        // interpolate spectrum Dn(x) --> Dn(x') [which does nothing but shift the x-axis]
         if(x<xa[0]) ya[i]=ya[0];
         else if(x>xa[xa.size()-1]) ya[i]=ya[xa.size()-1];
         else ya[i]=calc_spline_JC(x, mem);
-        
-        //ya[i]+=temperature_shift(xs, DTref_Tg); // JC mod Oct 14th, 2013
     }
     
     free_spline_JC(mem);

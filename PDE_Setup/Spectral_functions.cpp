@@ -40,7 +40,7 @@ double one_plus_2_np(double x)   // == 1 + 2 np  == xi(x) in CosmoTherm paper
 
 double m_np_1_plus_np(double x)  // == -np(1+np) == zeta(x) in CosmoTherm paper
 { return -exp(-x)/pow(one_minus_exp_mx(x), 2); }
-    
+
     
 //==================================================================================================
 double nbb_func(double x){ return exp(-x)/one_minus_exp_mx(x); }          // == 1/[exp(x)-1]
@@ -52,18 +52,18 @@ double nY_func(double x){ return nG_func(x)*(x*(1.0+exp(-x))/one_minus_exp_mx(x)
 double nM_func(double x){ return nG_func(x)*(alpha_mu-1.0/x); }
 
 //==================================================================================================
-double temperature_shift_pre(double x, double DelT) // == npl[x/(1+DelT)]-npl[(x)]
+double temperature_shift_pre(double x, double DelT) // == npl[x /(1+DelT)]-npl[(x )]
 {
     double gh=one_minus_exp_mx(x);
     double G=x*exp(-x)/gh/gh;
     return G*DelT*(1.0+DelT*(0.5*x*(1.0+exp(-x))/gh-1.0));
 }
 
-double temperature_shift(double xs, double DelT) // == npl[xs*(1+DelT)]-npl[(xs)]
+double temperature_shift(double xp, double DelT) // == npl[xp*(1+DelT)]-npl[(xp)]
 {
-    double gh=one_minus_exp_mx(xs);
-    double Gs=xs*exp(-xs)/gh/gh;
-    return -Gs*DelT*(1.0-0.5*DelT*xs*(1.0+exp(-xs))/gh);
+    double gh=one_minus_exp_mx(xp);
+    double Gs=xp*exp(-xp)/gh/gh;
+    return -Gs*DelT*(1.0-0.5*DelT*xp*(1.0+exp(-xp))/gh);
 }
 
 //==================================================================================================

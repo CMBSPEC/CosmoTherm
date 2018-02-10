@@ -23,8 +23,8 @@ double nG_func(double x);                            // == x exp(x)/(exp(x)-1)^2
 double nY_func(double x);                            // == nG(x)(x coth(x/2)-4)
 double nM_func(double x);                            // == nG(x)(0.4561-1/x)
 
-double temperature_shift_pre(double x, double DelT); // == npl[xs/(1+DelT)]-npl[(xs)]
-double temperature_shift(double x, double DelT);     // == npl[xs*(1+DelT)]-npl[(xs)]
+double temperature_shift_pre(double x, double DelT); // == npl[x /(1+DelT)]-npl[(x )]
+double temperature_shift(double xp, double DelT);    // == npl[xp*(1+DelT)]-npl[(xp)]
 
 double G_func(double x);                             // == x^4 exp(x)/(exp(x)-1)^2
 double Y_func(double x);                             // == G(x)(x coth(x/2)-4)
