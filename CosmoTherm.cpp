@@ -11,6 +11,7 @@
 // last modification: Dec 2017
 //
 //==================================================================================================
+// 11/02/2018 moved some of the global CosmoTherm function to files in Modules to tidiness [JC]
 // 04/12/2017 updated cosmology object, Recfast++ and physical constants file
 // 19/12/2013 added runmode for Greens function of frequency injection
 
@@ -54,137 +55,24 @@ using namespace std;
 
 //==================================================================================================
 // these are several Module (i.e. plugin) that are directly loaded when compiling. If there are 
-// changes to these files one should type "make clean" before "make"
+// changes to these files one should usually type "make clean" before "make"
 //==================================================================================================
 #include "./Modules/global_variables.cpp"
 #include "./Modules/global_functions.cpp"
 #include "./Modules/initial_setup.cpp"
-
-//==================================================================================================
-void write_info(Parameters_form_initfile &p, Cosmos &cosmos, 
-                double mu, double y, double Drho_rho,
-                double nS, double n_run)
-{
-    string filename=p.path+"info"+p.addname;
-    
-    cosmos.dump_cosmology(filename);
-    
-    ofstream ofile(filename.c_str(), ios_base::app);
-    ofile.precision(6);
-    
-    ofile << endl;
-    
-    ofile << " mu= " << mu << "\n y= " << y << "\n Drho/rho= " << Drho_rho << endl; 
-    ofile << " nS= " << nS << "\n nrun= " << n_run << endl; 
-    
-    ofile.close();
-    
-    return;
-}
-
-//==================================================================================================
-#include "gsl/gsl_multimin.h"
-
-struct minimizer_Data
-{
-    vector<double> Sol, cosv, sinv;
-};
-
-double f_chisq(const gsl_vector *v, void *params)
-{
-    double A1=gsl_vector_get(v, 0);
-    double A2=gsl_vector_get(v, 1);
-    
-    minimizer_Data *p = (minimizer_Data *)params;
-    
-    double residual=0.0;
-    for(int k=0; k<(int)p->Sol.size(); k++)
-        residual+=pow( p->Sol[k] - A1*p->cosv[k] - A2*p->sinv[k], 2);
-    
-    return residual;
-}
-
-//--------------------------------------------------------------------------------------------------
-int find_best_fit(vector<double> &av, vector<double> &bv, vector<double> &cv, double &Ac, double &As)
-{
-    minimizer_Data MinData;
-    
-    MinData.Sol=av;
-    MinData.cosv=bv;
-    MinData.sinv=cv;
-    
-    const gsl_multimin_fminimizer_type *T = gsl_multimin_fminimizer_nmsimplex2;
-    gsl_multimin_fminimizer *s = NULL;
-    gsl_vector *ss, *x;
-    gsl_multimin_function minex_func;
-    
-    size_t iter = 0;
-    int status;
-    double size;
-    
-    /* estimate total amplitude */
-    double residual=0.0;
-    for(int k=0; k<(int)MinData.Sol.size(); k++)
-        residual+=pow(MinData.Sol[k], 2);
-    
-    residual=sqrt(residual/MinData.Sol.size());
-    
-    /* Starting point */
-    x = gsl_vector_alloc (2);
-    gsl_vector_set (x, 0, residual);
-    gsl_vector_set (x, 1, residual);
-    
-    /* Set initial step sizes to 1 */
-    ss = gsl_vector_alloc (2);
-    gsl_vector_set (ss, 0, 0.002);
-    gsl_vector_set (ss, 1, 0.002);
-    
-    /* Initialize method and iterate */
-    minex_func.n = 2;
-    minex_func.f = f_chisq;
-    minex_func.params = (void *) &MinData;
-    
-    s = gsl_multimin_fminimizer_alloc (T, minex_func.n);
-    gsl_multimin_fminimizer_set (s, &minex_func, x, ss);
-    
-    do
-    {
-        iter++;
-        status = gsl_multimin_fminimizer_iterate(s);
-        
-        if(status) break;
-        
-        size = gsl_multimin_fminimizer_size (s);
-        status = gsl_multimin_test_size (size, residual*1.0e-3);
-        
-        if (status == GSL_SUCCESS)
-        {
-            printf (" converged to minimum\n");
-        }
-    }
-    while (status == GSL_CONTINUE && iter < 10000);
-    
-    Ac=gsl_vector_get (s->x, 0);
-    As=gsl_vector_get (s->x, 1);
-    
-    gsl_vector_free(x);
-    gsl_vector_free(ss);
-    gsl_multimin_fminimizer_free (s);
-    
-    return status;
-}
+#include "./Modules/functions_Aniso_runmodes.cpp"
 
 //==================================================================================================
 //
-// main call of CosmoTherm. Here parameters are handled.
+// main call of CosmoTherm. Here parameters and runmodes are handled.
 //
 //==================================================================================================
 int main(int narg, char *args[])
 {
-    //===================================================================================
+    //=======================================================================================
     // preparing all arguments
-    //===================================================================================
-    string filename=args[narg-1], mode="", ending;
+    //=======================================================================================
+    string filename=args[narg-1], mode="default", ending;
     
     int nzp=30, nzis=0, nzie=nzp;
     string label="";
@@ -205,21 +93,24 @@ int main(int narg, char *args[])
     }
     else{ cerr << " Too many/few parameters " << endl; exit(1); }
      
+    //=======================================================================================
+    // entering main runs now
+    //=======================================================================================
     print_message(" Entering CosmoTherm v1.0");
     
-    //===================================================================================
+    //=======================================================================================
     // reading input data. For any empty entry, default values will be set
     // [see ./Modules/initial_setup.cpp --> read_startup_data_parser()]
-    //===================================================================================
-    //read_startup_data(filename, parameters, cosmos);
+    //=======================================================================================
+    //read_startup_data_old(filename, parameters, cosmos);
     read_startup_data_parser(filename, parameters, cosmos);
 
-    //===================================================================================
+    //=======================================================================================
     //
     // all default modes for heating and photon injection rate problems.
     //
-    //===================================================================================
-    if(mode=="")
+    //=======================================================================================
+    if(mode=="default")
     {
         print_message(" Starting thermalization computation");
         
@@ -382,12 +273,12 @@ int main(int narg, char *args[])
         }
     }
     
-    //===================================================================================
+    //=======================================================================================
     //
     // do delta-function injection in nu and z Greens function
     //
     // added 19.12.2013
-    //===================================================================================
+    //=======================================================================================
     else if(mode=="Greens_nu")
     {
         parameters.zend=200.0;
@@ -438,12 +329,14 @@ int main(int narg, char *args[])
             ofile << scientific << x0arr[k] << " " << results[1] << " " << results[2]
                                             << " " << results[3] << " " << results[4]
                                             << " " << results[2]/results[1]
-                                            << " " << 1.401*x0arr[k]*0.3702*results[3] << endl;
+                                            << " " << 1.401*x0arr[k]*0.3702*results[3]
+                                            << endl;
         }
         
         ofile.close();
     }
     
+    //=======================================================================================
     else if(mode=="Greens_nu_z")
     {
         parameters.zend=200.0;
@@ -458,8 +351,9 @@ int main(int narg, char *args[])
                          6.0e+4, 7.0e+4, 8.0e+4, 9.0e+4, 1.0e+5, 1.5e+5,
                          2.0e+5, 3.0e+5};
         
-        string zstarr[14]={".zi_5.0e+3", ".zi_1.0e+4", ".zi_2.0e+4", ".zi_3.0e+4", ".zi_4.0e+4", ".zi_5.0e+4",
-                           ".zi_6.0e+4", ".zi_7.0e+4", ".zi_8.0e+4", ".zi_9.0e+4", ".zi_1.0e+5", ".zi_1.5e+5",
+        string zstarr[14]={".zi_5.0e+3", ".zi_1.0e+4", ".zi_2.0e+4", ".zi_3.0e+4",
+                           ".zi_4.0e+4", ".zi_5.0e+4", ".zi_6.0e+4", ".zi_7.0e+4",
+                           ".zi_8.0e+4", ".zi_9.0e+4", ".zi_1.0e+5", ".zi_1.5e+5",
                            ".zi_2.0e+5", ".zi_3.0e+5"};
         
         ofstream ofile((parameters.path+"Jfunc_x0"+addnm).c_str());
@@ -488,6 +382,12 @@ int main(int narg, char *args[])
         ofile.close();
     }
     
+    //=======================================================================================
+    //
+    // runmodes that include the anisotropy modules. These are usually related to
+    // computing the acoustic heating rates accurately
+    //
+    //=======================================================================================
     else if(mode=="Aniso_sing")
     {
         print_message(" Starting perturbation computation");
@@ -506,14 +406,10 @@ int main(int narg, char *args[])
         cout << parameters.path << endl;
         wait_f_r();
         
-//        Aniso.solve_anisotropy(parameters.path, parameters.zstart, parameters.zend, 0.1, 12, 25);
-//        Aniso.solve_anisotropy(parameters.path, parameters.zstart, parameters.zend, 0.1, 80, 80);
-//        Aniso.solve_anisotropy(parameters.path, parameters.zstart, parameters.zend, 2.154, 12, 25);
-//        Aniso.solve_anisotropy(parameters.path, parameters.zstart, parameters.zend, 0.05, 12, 25);
-//        Aniso.solve_anisotropy(parameters.path, parameters.zstart, parameters.zend, 1.0e+5, 12, 25);
         Aniso.solve_anisotropy(parameters.path, parameters.zstart, parameters.zend, 1.0e+2, 12, 25);
     }
     
+    //=======================================================================================
     else if(mode=="Aniso" || mode=="Aniso_fast")
     {
         print_message(" Starting perturbation computation");
@@ -541,6 +437,7 @@ int main(int narg, char *args[])
                                         parameters.npts, lmax, lmax);
     }
     
+    //=======================================================================================
     else if(mode=="Aniso_ampl")
     {
         print_message(" Starting perturbation computation for mode amplitude");
@@ -636,6 +533,7 @@ int main(int narg, char *args[])
         
     }
 
+    //=======================================================================================
     else if(mode=="Aniso_regs")
     {
         print_message(" Starting perturbation computation for different k-ranges");
@@ -764,7 +662,8 @@ int main(int narg, char *args[])
         
         ofile.close();
     }
-    
+
+    //=======================================================================================
     else if(mode=="Approx")
     {
         print_message(" Starting computation for heating approximations");
