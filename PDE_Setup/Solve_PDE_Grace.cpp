@@ -251,13 +251,13 @@ void output_Grace(double zout, bool write_to_disk,
 	GracePrintf("G1.s2 on");
 
     //==============================================================================================
-    vector<double> K=def_PDE_thermalization_Get_Kx();
-    const vars_PDE_def *DEF=&Get_def_PDE_Data();
-    
+    vector<double> K=define_PDE::Get_Kx();
+    const inputs_PDE_def inputs=Get_inputs_PDE_Data();
+
     //==============================================================================================
     // effective temperature shift with respect to photon number
     //==============================================================================================
-    double DelTeffN=def_PDE_thermalization_Get_DTg_eff_N()/def_PDE_thermalization_Get_Tg();
+    double DelTeffN=define_PDE::Get_DTg_eff_N()/define_PDE::Get_Tg();
 
     //==============================================================================================
     // find index with x~5 and compute G(x) [used as criterion to shift temperature]
@@ -268,17 +268,17 @@ void output_Grace(double zout, bool write_to_disk,
     double xref=xarr[index_x5];
     double munorm=compute_mu(xref,
                              yarr[index_x5]+temperature_shift(xref, DelTeffN),
-                             def_PDE_thermalization_Get_Tg()*(1.0+DelTeffN),
-                             def_PDE_thermalization_Get_Te());
+                             define_PDE::Get_Tg()*(1.0+DelTeffN),
+                             define_PDE::Get_Te());
 
     //==============================================================================================
     // approximations for mu following C13 (arXiv:1312.6030)
     //==============================================================================================
     //double xc=8.599e-3*sqrt(zout/2.0e+6);
-    double xc=compute_xc(def_PDE_thermalization_Get_Tg(),
-                         def_PDE_thermalization_Get_Np(),
-                         def_PDE_thermalization_Get_NHeII(),
-                         def_PDE_thermalization_Get_NHeIII());
+    double xc=compute_xc(define_PDE::Get_Tg(),
+                         define_PDE::Get_Np(),
+                         define_PDE::Get_NHeII(),
+                         define_PDE::Get_NHeIII());
 
     double normfac0=exp(-xc/xref);
     
@@ -311,11 +311,11 @@ void output_Grace(double zout, bool write_to_disk,
         //==========================================================================================
         // temperature part
         //==========================================================================================
-        double DTg_Tg=compute_Tg_x(xxx, yarr[i], def_PDE_thermalization_Get_Tg_fac())-1.0;
+        double DTg_Tg=compute_Tg_x(xxx, yarr[i], define_PDE::Get_Tg_fac())-1.0;
         //------------------------------------------------------------------------------------------
         // JC mod Oct 14th, 2013: slightly different though!
         //------------------------------------------------------------------------------------------
-        //double DTg_Tg=compute_DTg_x(xxx, yarr[i], def_PDE_thermalization_Get_Tg_fac());
+        //double DTg_Tg=compute_DTg_x(xxx, yarr[i], define_PDE::Get_Tg_fac());
         //------------------------------------------------------------------------------------------
         GracePrintf("G1.s0 point %10.40f, %10.40f", xxx, DTg_Tg);
         
@@ -324,8 +324,8 @@ void output_Grace(double zout, bool write_to_disk,
         {
             double mucorr=compute_mu(xxx,
                                      yarr[i]+temperature_shift(xxx, DelTeffN),
-                                     def_PDE_thermalization_Get_Tg()*(1.0+DelTeffN),
-                                     def_PDE_thermalization_Get_Te());
+                                     define_PDE::Get_Tg()*(1.0+DelTeffN),
+                                     define_PDE::Get_Te());
             
             double muappr0=munorm*exp(-xc/xxx)/normfac0;
             //
@@ -354,7 +354,7 @@ void output_Grace(double zout, bool write_to_disk,
             {
                 //JC: This still does not make 100% sense... please Check again!
                 
-                double DTref_Tgin=def_PDE_thermalization_Get_DT_Tg_shift_tot();
+                double DTref_Tgin=define_PDE::Get_DT_Tg_shift_tot();
                 double xs=xxx, x=xs/(1.0+DTref_Tgin);
  
                 // interpolate spectrum Dn(x) --> Dn(x*)
@@ -418,15 +418,15 @@ void output_Grace(double zout, bool write_to_disk,
     else if(Te_mode==1) 
     {
         command="TITLE \"\\4Annihilating particle";
-        strT << DEF->f_ann;
+        strT << inputs.f_ann;
         dumstr= strT.str();
         command+=" ( \\1f\\0\\sann\\N = " + dumstr + " )\"";
     }        
     else if(Te_mode==2) 
     {
         command="TITLE \"\\4Decaying particle";
-        strT << 1.0/DEF->Gamma_X;
-        strTb << DEF->f_ann;
+        strT << 1.0/inputs.Gamma_X;
+        strTb << inputs.f_X;
         dumstr= strT.str();
         command+=" ( \\1t\\0\\sX\\N = " + dumstr + " and ";
         dumstr= strTb.str();
@@ -435,8 +435,8 @@ void output_Grace(double zout, bool write_to_disk,
     else if(Te_mode==3)
     {
         command="TITLE \"\\4Quasi-instantaneous energy release";
-        strT << DEF->f_ann;
-        strTb << DEF->z_h;
+        strT << inputs.f_h;
+        strTb << inputs.z_h;
         dumstr= strT.str();
         command+=" ( \\1f\\0\\s\\xd\\0\\N = " + dumstr + " and ";
         dumstr= strTb.str();
@@ -445,8 +445,8 @@ void output_Grace(double zout, bool write_to_disk,
     else if(Te_mode==4)
     {
         command="TITLE \"\\4Dissipation of acoustic modes (Hu1994)";
-        strT << DEF->f_ann;
-        strTb << DEF->z_h;
+        strT << inputs.f_ann;  // JC check
+        strTb << inputs.z_h;   // JC check
         dumstr= strT.str();
         command+=" ( \\1f\\0\\s\\xd\\0\\N = " + dumstr + " and ";
         dumstr= strTb.str();
@@ -455,8 +455,8 @@ void output_Grace(double zout, bool write_to_disk,
     else if(Te_mode==5)
     {
         command="TITLE \"\\4Specified heating rate for electrons";
-        strT << DEF->f_ann;
-        strTb << DEF->z_h;
+        strT << inputs.f_ann;  // JC check
+        strTb << inputs.z_h;   // JC check
         dumstr= strT.str();
         command+=" ( \\1f\\0\\s\\xd\\0\\N = " + dumstr + " and ";
         dumstr= strTb.str();
@@ -465,8 +465,8 @@ void output_Grace(double zout, bool write_to_disk,
     else if(Te_mode==6)
     {
         command="TITLE \"\\4Dissipation of acoustic modes (CKS2012)";
-        strT << DEF->nS;
-        strTb << DEF->nrun;
+        strT << inputs.nS;
+        strTb << inputs.nrun;
         dumstr= strT.str();
         command+=" ( \\1n\\0\\sS\\0\\N = " + dumstr + " and ";
         dumstr= strTb.str();
@@ -475,8 +475,8 @@ void output_Grace(double zout, bool write_to_disk,
     else if(Te_mode==9)
     {
         command="TITLE \"\\4Photon injection problem";
-        strT << def_PDE_thermalization_Get_x0();
-        strTb << def_PDE_thermalization_Get_DN_N_i();
+        strT << inputs.xinj;
+        strTb << inputs.DN_N_inj;
         dumstr= strT.str();
         command+=" ( \\1x\\0\\s0\\0\\N = " + dumstr + " and ";
         dumstr= strTb.str();
@@ -494,17 +494,17 @@ void output_Grace(double zout, bool write_to_disk,
     command="SUBTITLE \"\\1z\\0 = "+dumstr+"   ||   ";
 
 	strs.str("");
-    strs << scientific << DEF->Te/DEF->Tg-1.0;
+    strs << scientific << define_PDE::Get_Drhoe(); // == Te/Tg-1
 	dumstr=strs.str();
     command+="\\xD\\1T\\s\\0e\\N / \\1T\\s\\xg\\N\\0 = "+dumstr+"   ||   ";
 
     strs.str("");
-    strs << scientific << def_PDE_thermalization_Get_Tg_eff_rho()/DEF->Tz-1.0;
+    strs << scientific << define_PDE::Get_Tg_eff_rho()/define_PDE::Get_Tz()-1.0;
 	dumstr=strs.str();
     command+="\\xD\\1T\\s\\0eff\\N / \\1T\\s\\1z\\N\\0 = "+dumstr+"   ||   ";
     
     strs.str("");
-    strs << scientific << DEF->ye;
+    strs << scientific << define_PDE::Get_ye();
 	dumstr=strs.str();
     command+="\\1y\\s\\0e\\N = "+dumstr+"\"";
     //==============================================================================================

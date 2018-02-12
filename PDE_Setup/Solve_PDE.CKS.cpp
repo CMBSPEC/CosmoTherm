@@ -38,6 +38,8 @@ void Solve_Thermalization_Problem_CKS(double xmin, double xmax,
                                       int npts, Cosmos &cosm, 
                                       string &path, string &addname)
 {
+    inputs_PDE_def startup;
+
     //==============================================================================================
     // general variables
     //==============================================================================================
@@ -117,8 +119,7 @@ void Solve_Thermalization_Problem_CKS(double xmin, double xmax,
     //==============================================================================================
     if(solve_g_eng)
     {
-        initialze_PDE_def_vars(em_mode, SPDE_D.xarr, SPDE_D.yarr, cosm, 
-                               zs, ze, 0, 0, 0, Drho_rho, 0, 1, 0);
+        initialze_PDE_def_vars(em_mode, SPDE_D.xarr, SPDE_D.yarr, cosm, startup, Drho_rho, 1, 0);
         
         Drho_rho=Solve_global_energetics(zs, ze, cosm, exten, temp_path);
     }
@@ -133,7 +134,7 @@ void Solve_Thermalization_Problem_CKS(double xmin, double xmax,
     //==============================================================================================
     Sz.z=zs;
     for(int i=0; i<(int)SPDE_D.yarr.size(); i++) Sz.y[i]=SPDE_D.yarr[i];
-    Sz.y[Sz.y.size()-1]=def_PDE_thermalization_Get_Drhoe();
+    Sz.y[Sz.y.size()-1]=define_PDE::Get_Drhoe();
     
     ODE_Solver_info_PDE.Snewptr=NULL;
     ODE_Solver_set_up_solution_and_memory(Sz, tols, ODE_Solver_info_PDE, fcn_jac_PDE_CKS, 0);
@@ -202,12 +203,12 @@ void Solve_Thermalization_Problem_CKS(double xmin, double xmax,
         
         //================================================================================
         double Tz=cosm.TCMB(zout);
-        double Tg=Tz*def_PDE_thermalization_Get_Tg_fac(), Te=(1.0+Sz.y.back())*Tg;
+        double Tg=Tz*define_PDE::Get_Tg_fac(), Te=(1.0+Sz.y.back())*Tg;
         double y_lower=Sz.y[0];
         double y_upper=Sz.y[Sz.y.size()-2];
-        double ye=def_PDE_thermalization_Get_ye();
-        double Dye=def_PDE_thermalization_Get_Dye();
-        double yg=def_PDE_thermalization_Get_yg();
+        double ye=define_PDE::Get_ye();
+        double Dye=define_PDE::Get_Dye();
+        double yg=define_PDE::Get_yg();
         
         //================================================================================
         if(show_messages>=3) 
@@ -220,7 +221,7 @@ void Solve_Thermalization_Problem_CKS(double xmin, double xmax,
         //================================================================================
         if(output_rho)
         {
-            double Tg_eff=def_PDE_thermalization_Get_Tg_eff_rho();
+            double Tg_eff=define_PDE::Get_Tg_eff_rho();
             
             rho_file << zout 
                      << " " << Te 
@@ -266,14 +267,14 @@ void Solve_Thermalization_Problem_CKS(double xmin, double xmax,
     //==============================================================================================
 	// do last output
     //==============================================================================================
-    double Tg=cosm.TCMB(zout)*def_PDE_thermalization_Get_Tg_fac(), Te=(1.0+Sz.y.back())*Tg;
+    double Tg=cosm.TCMB(zout)*define_PDE::Get_Tg_fac(), Te=(1.0+Sz.y.back())*Tg;
 
     ofstream Dn_file;
     fname=path+"Dn"+exten;
     Dn_file.open(fname.c_str());
     Dn_file.precision(16);
     
-    output_solution(Dn_file, zout, def_PDE_thermalization_Get_yg(), T0, Te, Tg, SPDE_D.xarr, Sz.y);
+    output_solution(Dn_file, zout, define_PDE::Get_yg(), T0, Te, Tg, SPDE_D.xarr, Sz.y);
 
     wait_f_r();
     

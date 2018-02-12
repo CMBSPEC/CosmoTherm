@@ -47,8 +47,8 @@ void set_startup_data(string filename,
     
     if(show_Thermalize_mess>=1)
     {
-        if(filename!="") cout << " Using parameters corresponding to " << filename << endl;
-        cout << "\n zs: " << inp.zstart << "\t ze: " << inp.zend << "\t nzpts: " << inp.npts << endl;
+        if(filename!="") cout << " Using cosmological parameters corresponding to " << filename << endl;
+        cout << "\n zs: " << inp.cosm_pars.zstart << "\t ze: " << inp.cosm_pars.zend << endl;
         cout << " Y_p: " << inp.cosm_pars.Yp << "\t TCMB: " << inp.cosm_pars.T0 << endl;
         cout << " Omega_m: " << inp.cosm_pars.Omega_m << "\t Omega_b: " << inp.cosm_pars.Omega_b
              << "\n Omega_sL: " << inp.cosm_pars.Omega_L << "\t Omega_k: " << inp.cosm_pars.Omega_k
@@ -65,59 +65,86 @@ void set_startup_data(string filename,
     }
 
     //==============================================================================================
+    // setting cosmology object using cosmology parameters
+    //==============================================================================================
+    set_cosmology(inp.cosm_pars, cos, (inp.SPDE_pars.heating_mode==1 ? inp.SPDE_pars.f_ann : 0), 1);
+
+    //==============================================================================================
     // determine heating mode and give message
     //==============================================================================================
     print_message(" Heating-mode ");
     
-    if(inp.Te_mode==0)
+    if(show_Thermalize_mess>=0)
     {
-        if(show_Thermalize_mess>=0) 
-            cout << " No external heating is included into computation." << endl;
-            
-        inp.f_ann=inp.z_h=0.0;
-    }            
-    else if(inp.Te_mode==1)
-    {
-        if(show_Thermalize_mess>=0) 
+        if(inp.SPDE_pars.heating_mode==0)
+        {
+            if(show_Thermalize_mess>=0)
+                cout << " No external heating is included into computation." << endl;
+        }
+        else if(inp.SPDE_pars.heating_mode==1)
         {
             cout << " Heating by annihilating particles."
-                 << "\n Injection efficiency f_ann = " << inp.f_ann << " eV s^-1"  << endl;
+                 << "\n Injection efficiency f_ann = " << inp.SPDE_pars.f_ann << " eV s^-1"  << endl;
             
-            if(inp.f_ann>1.0e-23)
-                cout << " You are exceeding the recommended values by a lot."
-                     << " No garantee for results can be given...." << endl;
+            if(inp.SPDE_pars.f_ann>1.0e-23)
+                cout << " Warning: You are exceeding the Planck limit from CMB." << endl;
         }
-        
-        inp.z_h=0.0;
-    }            
-    else if(inp.Te_mode==2)
-    {
-        if(show_Thermalize_mess>=0) 
+        else if(inp.SPDE_pars.heating_mode==2)
         {
             cout << " Heating by decaying particles."
-                 << "\n Effective lifetime of particle 1/Gamma_X = " << cos.t(inp.z_h)
-                 << " sec " << endl;
-            cout << " Assumed efficiency parameter f_X = " << inp.f_ann << " eV" << endl;
-
-            if(inp.f_ann/inp.z_h>160.0)
+                 << "\n Effective lifetime of particle 1/Gamma_X = " << cos.t(inp.SPDE_pars.z_X)
+                 << " sec (or z_X = " << inp.SPDE_pars.z_X << ")" << endl;
+            cout << " Assumed efficiency parameter f_X = " << inp.SPDE_pars.f_X << " eV"
+                 << " or f_X/z_X= " << inp.SPDE_pars.f_X/inp.SPDE_pars.z_X << endl;
+            
+            if(inp.SPDE_pars.f_X/inp.SPDE_pars.z_X>160.0)
                 cout << " You are exceeding the recommended values by a lot."
                      << " No garantee for results can be given...." << endl;
         }
-    }                
-    else if(inp.Te_mode==3)
-    {
-        if(show_Thermalize_mess>=0) 
+        else if(inp.SPDE_pars.heating_mode==3)
         {
             cout << " Quasi-instantaneous heating."
-                 << "\n Injection occurs at z_h = " << inp.z_h << endl;
-            cout << " Assumed efficiency parameter f_delta = " << inp.f_ann << endl;
+                 << "\n Injection occurs at z_h = " << inp.SPDE_pars.z_h << endl;
+            cout << " Assumed efficiency parameter f_h = " << inp.SPDE_pars.f_h << endl;
         }
-    }                
-
-    //==============================================================================================
-    // setting cosmology object using cosmology parameters
-    //==============================================================================================
-    set_cosmology(inp.cosm_pars, cos, inp.Te_mode==1 ? inp.f_ann : 0, 1);
+        else if(inp.SPDE_pars.heating_mode==4)
+        {
+            cout << " Damping of accousting modes with power spectrum parameters "
+                 << "\n A0 = " << inp.SPDE_pars.A0 << " k0 = " << inp.SPDE_pars.k0 << endl;
+            cout << " nS = " << inp.SPDE_pars.nS << " nrun = " << inp.SPDE_pars.nrun << endl;
+        }
+        else if(inp.SPDE_pars.heating_mode==5)
+        {
+            cout << " Loading external heating function from file = "
+                 << inp.SPDE_pars.heating_file_name << endl;
+        }
+        else if(inp.SPDE_pars.heating_mode==6)
+        {
+            cout << " Damping of accousting modes using detailed CKS2012 with power spectrum parameters "
+                 << "\n A0 = " << inp.SPDE_pars.A0 << " k0 = " << inp.SPDE_pars.k0 << endl;
+            cout << " nS = " << inp.SPDE_pars.nS << " nrun = " << inp.SPDE_pars.nrun << endl;
+            cerr << " after all the reworking, this mode still has to be checked... " << endl;
+            exit(1);
+        }
+        else if(inp.SPDE_pars.heating_mode==7)
+        {
+            cout << " Initializing with constant mu."
+                 << "\n Injection occurs at z_in = " << inp.SPDE_pars.zs << endl;
+            cout << " Assumed initial mu = " << inp.SPDE_pars.mu_in << endl;
+        }
+        else if(inp.SPDE_pars.heating_mode==8)
+        {
+            cout << " Quasi-instantaneous heating at several redshifts starting at"
+                 << " z_h = " << inp.SPDE_pars.z_h << endl;
+            cout << " Assumed efficiency parameter f_h = " << inp.SPDE_pars.f_h << endl;
+        }
+        else if(inp.SPDE_pars.heating_mode==9)
+        {
+            cout << " Photon injection problem with"
+                 << " xinj = " << inp.SPDE_pars.xinj << endl;
+            cout << " and DN/N_inj = " << inp.SPDE_pars.DN_N_inj << endl;
+        }
+    }
     
     if(show_Thermalize_mess>=0) cout << endl;
     
@@ -134,15 +161,12 @@ void read_startup_data_parser(string filename,
     //==============================================================================================
     // set default values
     //==============================================================================================
-    inp.npts=2000;
-    inp.zstart=1.0e+6;
-    inp.zend=200.0;
-    inp.xmin=1.0e-5;
-    inp.xmax=1.0e+2;
+    inp.path="./";
+    inp.addname=".dat";
+    inp.pertmode=0;
+    inp.lmax=10; inp.kpts=10; inp.kmin=1.0; inp.kmax=10.0;
+    
     // cosmology
-    inp.cosm_pars.zstart=inp.zstart;
-    inp.cosm_pars.zend=inp.zend;
-    inp.xmin=1.0e-5;
     inp.cosm_pars.Yp=0.24;
     inp.cosm_pars.T0=2.726;
     inp.cosm_pars.Omega_m=0.26;
@@ -152,14 +176,15 @@ void read_startup_data_parser(string filename,
     inp.cosm_pars.h100=0.71;
     inp.cosm_pars.Nnu=3.046;
     inp.cosm_pars.fudge=1.14;
-    // runmode specific
-    inp.Te_mode=0;
-    inp.path="./";
-    inp.addname=".dat";
-    inp.f_ann=0;
-    inp.z_h=1.0;
-    inp.pertmode=0;
     
+    // solve_PDE parameters
+    inp.SPDE_pars.heating_mode=0;
+    inp.SPDE_pars.npts=2000;
+    inp.SPDE_pars.zs=1.0e+7;
+    inp.SPDE_pars.ze=200.0;
+    inp.SPDE_pars.xmin=1.0e-5;
+    inp.SPDE_pars.xmax=1.0e+2;
+
     //==============================================================================================
     // read values (if given) from file
     //==============================================================================================
@@ -172,34 +197,28 @@ void read_startup_data_parser(string filename,
     parser_read_file(filename, pfc, 0);
     
     //==============================================================================================
-    // frequency grid setup and solver settings
+    // CosmoTherm specific variables
     //==============================================================================================
-    parser_read(pfc, "npts", ival, found, show_params);
-    if(found) inp.npts=ival;
-
-    parser_read(pfc, "zstart", dval, found, show_params);
-    if(found) inp.zstart=inp.cosm_pars.zstart=dval;
-
-    parser_read(pfc, "zend", dval, found, show_params);
-    if(found) inp.zend=inp.cosm_pars.zend=dval;
-
-    parser_read(pfc, "xmin", dval, found, show_params);
-    if(found) inp.xmin=dval;
-
-    parser_read(pfc, "xmax", dval, found, show_params);
-    if(found) inp.xmax=dval;
-
-    parser_read(pfc, "Heating runmode", ival, found, show_params);
-    if(found) inp.Te_mode=ival;
-
-    parser_read(pfc, "efficiency parameter", dval, found, show_params);
-    if(found) inp.f_ann=dval;
-
-    parser_read(pfc, "time-scale parameter", dval, found, show_params);
-    if(found) inp.z_h=dval;
-
+    parser_read(pfc, "path for output", sval, found, show_params);
+    if(found) inp.path=sval;
+    
+    parser_read(pfc, "addition to filename at end", sval, found, show_params);
+    if(found) inp.addname=sval;
+    
     parser_read(pfc, "anisotropy mode", ival, found, show_params);
     if(found) inp.pertmode=ival;
+
+    parser_read(pfc, "anisotropy lmax", ival, found, show_params);
+    if(found) inp.lmax=ival;
+
+    parser_read(pfc, "anisotropy kpts", ival, found, show_params);
+    if(found) inp.kpts=ival;
+    
+    parser_read(pfc, "kmin in Mpc^-1", dval, found, show_params);
+    if(found) inp.kmin=dval;
+
+    parser_read(pfc, "kmax in Mpc^-1", dval, found, show_params);
+    if(found) inp.kmax=dval;
 
     //==============================================================================================
     // cosmological parameters
@@ -229,20 +248,131 @@ void read_startup_data_parser(string filename,
     if(found) inp.cosm_pars.Nnu=dval;
 
     //==============================================================================================
-    // file names and output path
+    // frequency grid setup and solver settings
     //==============================================================================================
-    parser_read(pfc, "path for output", sval, found, show_params);
-    if(found) inp.path=sval;
+    parser_read(pfc, "npts", ival, found, show_params);
+    if(found) inp.SPDE_pars.npts=ival;
+    
+    parser_read(pfc, "zstart", dval, found, show_params);
+    if(found) inp.SPDE_pars.zs=dval;
+    
+    parser_read(pfc, "zend", dval, found, show_params);
+    if(found) inp.SPDE_pars.ze=dval;
+    
+    parser_read(pfc, "xmin", dval, found, show_params);
+    if(found) inp.SPDE_pars.xmin=dval;
+    
+    parser_read(pfc, "xmax", dval, found, show_params);
+    if(found) inp.SPDE_pars.xmax=dval;
+    
+    parser_read(pfc, "Heating mode", ival, found, show_params);
+    if(found) inp.SPDE_pars.heating_mode=ival;
+    
+    //---------------------------------------------------------------------------------------------
+    // annihilation cases
+    //---------------------------------------------------------------------------------------------
+    if(inp.SPDE_pars.heating_mode==1)
+    {
+        parser_read(pfc, "f_ann", dval, found, show_params);
+        if(found) inp.SPDE_pars.f_ann=dval;
+    }
+    
+    //---------------------------------------------------------------------------------------------
+    // decaying particle cases
+    //---------------------------------------------------------------------------------------------
+    if(inp.SPDE_pars.heating_mode==2)
+    {
+        parser_read(pfc, "f_X", dval, found, show_params);
+        if(found) inp.SPDE_pars.f_X=dval;
+        
+        parser_read(pfc, "z_X", dval, found, show_params);
+        if(found) inp.SPDE_pars.z_X=dval;
+    }
+    
+    //---------------------------------------------------------------------------------------------
+    // delta-function energy release around heating redshift z_h
+    //---------------------------------------------------------------------------------------------
+    if(inp.SPDE_pars.heating_mode==3 || inp.SPDE_pars.heating_mode==8)
+    {
+        parser_read(pfc, "f_h", dval, found, show_params);
+        if(found) inp.SPDE_pars.f_h=dval;
+        
+        parser_read(pfc, "z_h", dval, found, show_params);
+        if(found) inp.SPDE_pars.z_h=dval;
+    }
 
-    parser_read(pfc, "addition to filename at end", sval, found, show_params);
-    if(found) inp.addname=sval;
+    //---------------------------------------------------------------------------------------------
+    // acoustic heating cases using approximations
+    //---------------------------------------------------------------------------------------------
+    if(inp.SPDE_pars.heating_mode==4 || inp.SPDE_pars.heating_mode==6)
+    {
+        parser_read(pfc, "amplitude of scalar perturbation A0", dval, found, show_params);
+        if(found) inp.SPDE_pars.A0=dval;
+        
+        parser_read(pfc, "pivot scale k0", dval, found, show_params);
+        if(found) inp.SPDE_pars.k0=dval;
+        
+        parser_read(pfc, "spectral index nS", dval, found, show_params);
+        if(found) inp.SPDE_pars.nS=dval;
+        
+        parser_read(pfc, "running of spectral index nrun", dval, found, show_params);
+        if(found) inp.SPDE_pars.nrun=dval;
+    }
+    
+    //---------------------------------------------------------------------------------------------
+    // file for external heating rate
+    //---------------------------------------------------------------------------------------------
+    if(inp.SPDE_pars.heating_mode==5)
+    {
+        parser_read(pfc, "file with heating rate", sval, found, show_params);
+        if(found) inp.SPDE_pars.heating_file_name=sval;
+    }
 
+    //---------------------------------------------------------------------------------------------
+    // constant initialization for mu
+    //---------------------------------------------------------------------------------------------
+    if(inp.SPDE_pars.heating_mode==7)
+    {
+        parser_read(pfc, "initial mu-parameter", dval, found, show_params);
+        if(found) inp.SPDE_pars.mu_in=dval;
+    }
+
+    //---------------------------------------------------------------------------------------------
+    // photon injection problems
+    //---------------------------------------------------------------------------------------------
+    if(inp.SPDE_pars.heating_mode==9)
+    {
+        parser_read(pfc, "injection frequency xinj", dval, found, show_params);
+        if(found) inp.SPDE_pars.xinj=dval;
+        
+        parser_read(pfc, "fractional DN/N around xinj", dval, found, show_params);
+        if(found) inp.SPDE_pars.DN_N_inj=dval;
+    }
+
+    //==============================================================================================
+    // copy all parameters that are common and could have changed in startup
+    //==============================================================================================
+    inp.SPDE_pars.path=inp.path;
+    inp.SPDE_pars.addname=inp.addname;
+
+    inp.cosm_pars.zstart=inp.SPDE_pars.zs;
+    inp.cosm_pars.zend=inp.SPDE_pars.ze;
+
+    //==============================================================================================
+    // cleanup
+    //==============================================================================================
     parser_free(pfc);
     
     //==============================================================================================
     // set parameters
     //==============================================================================================
     set_startup_data(filename, inp, cos, wait);
+    
+    //==============================================================================================
+    // to check parameters if needed
+    //==============================================================================================
+    //inp.SPDE_pars.show_Solve_PDE_pars();
+    //exit(0);
     
     return;
 }

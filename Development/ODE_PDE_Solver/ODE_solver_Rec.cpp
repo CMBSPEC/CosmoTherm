@@ -2985,7 +2985,7 @@ namespace ODE_solver_Rec
         }        
         
         //===============================================================================
-        // Upper left corner is easy, but lower left corner is a bit more tricky...
+        // Upper left corner is easy, but lower right corner is a bit more tricky...
         //
         // x x o x x         |      nPDE - 8
         //   x x o x x       |      nPDE - 7

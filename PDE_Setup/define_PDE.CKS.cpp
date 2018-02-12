@@ -108,7 +108,7 @@ void initialze_PDE_def_vars_CKS(int mode, const vector<double> &xa, Cosmos &cosm
     //==============================================================================================
     // set pointer to Cosmos object
     //==============================================================================================
-    DEF.C=&cosm;
+    DEF.cosm=&cosm;
     
     //==============================================================================================
     // set exp(-x) and n_lp(x)
@@ -177,17 +177,17 @@ void initialze_PDE_def_vars_CKS(int mode,
     //==============================================================================================
     // parameters for energy injection
     //==============================================================================================
-    DEF->zs=zs;
-    DEF->ze=ze;    
-    DEF->nS=nS;
-    DEF->nrun=n_run;    
+    DEF->inputs.zs=zs;
+    DEF->inputs.ze=ze;
+    DEF->inputs.nS=nS;
+    DEF->inputs.nrun=n_run;
     
     //==============================================================================================
     // compute the initial spectrum and temperature
     //==============================================================================================
     double Drho_rho_est=compute_Drho_rho(ze, zs);
     if(Drho_rho==1.0e+300) Drho_rho=Drho_rho_est;
-    double Tz=DEF->C->TCMB(zs), Teff=Tz*pow(1.0-Drho_rho, 0.25), Te;
+    double Tz=DEF->cosm->TCMB(zs), Teff=Tz*pow(1.0-Drho_rho, 0.25), Te;
     
     if(rescale_Tg)
     {

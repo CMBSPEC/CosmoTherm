@@ -372,8 +372,8 @@ double compute_T_atomic(double z,
     double r=0.0;
 
     vector<double> sigma(xarr.size());
-    //compute_sigma_atomic(z, *(V.C), nShells, xi, DEF.Tg, DEF.Te, do_bb, do_fb, sigma, 1);
-    compute_sigmaLyc_atomic(z, *(DEF.C), nShells, xarr, DEF.Tg, DEF.Te, sigma, 1);
+    //compute_sigma_atomic(z, *(V.cosm), nShells, xi, DEF.Tg, DEF.Te, do_bb, do_fb, sigma, 1);
+    compute_sigmaLyc_atomic(z, *(DEF.cosm), nShells, xarr, DEF.Tg, DEF.Te, sigma, 1);
 
     for(int k=5; k<(int)xarr.size()-5; k++)
     {

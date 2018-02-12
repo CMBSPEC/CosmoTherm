@@ -104,7 +104,12 @@ int main(int narg, char *args[])
     //=======================================================================================
     //read_startup_data_old(filename, parameters, cosmos);
     read_startup_data_parser(filename, parameters, cosmos);
-
+    
+    //=======================================================================================
+    // general local variables
+    //=======================================================================================
+    double zstart=parameters.SPDE_pars.zs, zend=parameters.SPDE_pars.ze;
+    
     //=======================================================================================
     //
     // all default modes for heating and photon injection rate problems.
@@ -114,17 +119,12 @@ int main(int narg, char *args[])
     {
         print_message(" Starting thermalization computation");
         
-        if(parameters.Te_mode<=5 || parameters.Te_mode>9)
+        if(parameters.SPDE_pars.heating_mode<=5 || parameters.SPDE_pars.heating_mode>9)
         {
             No_careful_initial_part();  // Do not run extra finely at the beginning
             No_temperature_shift();
             
-            Solve_Thermalization_Problem(parameters.xmin, parameters.xmax, 
-                                         parameters.zstart, parameters.zend,
-                                         parameters.Te_mode, parameters.f_ann,
-                                         parameters.z_h,
-                                         parameters.npts, cosmos,
-                                         parameters.path, parameters.addname);
+            Solve_Thermalization_Problem(parameters.SPDE_pars, cosmos);
         }
         
         //===================================================================================
@@ -132,11 +132,11 @@ int main(int narg, char *args[])
         // acousting heating cases using CKS 2012 with simplified heating treatement
         //
         //===================================================================================
-        else if(parameters.Te_mode==6)
+        else if(parameters.SPDE_pars.heating_mode==6)
         {
             int lmax=10;
-            double nS=parameters.f_ann;
-            double n_run=parameters.z_h;
+            double nS=parameters.SPDE_pars.nS;
+            double n_run=parameters.SPDE_pars.nrun;
             Anisotropies Aniso(nS, n_run, cosmos);
             
             Aniso.set_perturbation_mode(parameters.pertmode);
@@ -162,11 +162,12 @@ int main(int narg, char *args[])
             //===========================================================================
             // thermalization calculation
             //===========================================================================
-            Solve_Thermalization_Problem_CKS(parameters.xmin, parameters.xmax,
-                                             parameters.zstart, parameters.zend,
+            Solve_Thermalization_Problem_CKS(parameters.SPDE_pars.xmin,
+                                             parameters.SPDE_pars.xmax,
+                                             zstart, zend,
                                              nS, n_run, 2.4e-9,
                                              path_f+"./temp/Source.sources.z.Dod.fast.dat",
-                                             parameters.npts, cosmos,
+                                             parameters.SPDE_pars.npts, cosmos,
                                              parameters.path, parameters.addname);
         }
 
@@ -175,9 +176,9 @@ int main(int narg, char *args[])
         // initialize with mu set to const and compute visibility function
         //
         //===================================================================================
-        else if(parameters.Te_mode==7)
+        else if(parameters.SPDE_pars.heating_mode==7)
         {
-            parameters.Te_mode=6;
+            parameters.SPDE_pars.heating_mode=6;
 
             int nzp=30;
             vector<double> zsarr(nzp);
@@ -186,20 +187,15 @@ int main(int narg, char *args[])
             
             for(int k=nzis; k<nzie; k++)
             {
-                parameters.zend=2.0e+4;
-                parameters.zend=zsarr[k]*0.98;
-                parameters.zstart=zsarr[k];
-                string addnm=".k_"+int_to_string(k, 2)+parameters.addname;
+                parameters.SPDE_pars.ze=2.0e+4;
+                parameters.SPDE_pars.ze=zsarr[k]*0.98;
+                parameters.SPDE_pars.zs=zsarr[k];
+                parameters.SPDE_pars.addname=".k_"+int_to_string(k, 2)+parameters.addname;
+
                 vector<double> results;
+                Solve_Thermalization_Problem(parameters.SPDE_pars, cosmos, results);
                 
-				Solve_Thermalization_Problem(parameters.xmin, parameters.xmax,
-                                             parameters.zstart, parameters.zend,
-                                             parameters.Te_mode, parameters.f_ann,
-                                             parameters.z_h,
-                                             parameters.npts, cosmos,
-                                             parameters.path, addnm, results);
-                
-                cout << parameters.zstart << " " << results[0] << endl;
+                cout << parameters.SPDE_pars.ze << " " << results[0] << endl;
                 
                 Jarr[k]=results[0];
             }
@@ -222,29 +218,23 @@ int main(int narg, char *args[])
         //
         // added 06.04.2013
         //===================================================================================
-        else if(parameters.Te_mode==8)
+        else if(parameters.SPDE_pars.heating_mode==8)
         {
-            parameters.Te_mode=7;
+            parameters.SPDE_pars.heating_mode=7;
             
             int nzp=40;
             vector<double> zsarr(nzp);
-            init_xarr(parameters.zend, parameters.zstart, &zsarr[0], nzp, 1, 0);
+            init_xarr(zend, zstart, &zsarr[0], nzp, 1, 0);
             
             for(int k=nzis; k<nzie; k++)
             {
-                parameters.zend=200.0;
-                parameters.zstart=zsarr[k]*1.02; // start heating a bit before injection redshift
-                parameters.z_h=zsarr[k];         // heating redshift
+                parameters.SPDE_pars.ze=200.0;
+                parameters.SPDE_pars.zs=zsarr[k]*1.02; // start heating a bit before injection redshift
+                parameters.SPDE_pars.z_h=zsarr[k];     // heating redshift
                 
-                string addnm=".k_"+int_to_string(k, 3)+parameters.addname;
-                vector<double> results;
+                parameters.SPDE_pars.addname=".k_"+int_to_string(k, 3)+parameters.addname;
                 
-				Solve_Thermalization_Problem(parameters.xmin, parameters.xmax,
-                                             parameters.zstart, parameters.zend,
-                                             parameters.Te_mode, parameters.f_ann,
-                                             parameters.z_h,
-                                             parameters.npts, cosmos,
-                                             parameters.path, addnm, results);
+                Solve_Thermalization_Problem(parameters.SPDE_pars, cosmos);
             }
         }
 
@@ -254,22 +244,16 @@ int main(int narg, char *args[])
         //
         // added 19.12.2013
         //===================================================================================
-        else if(parameters.Te_mode==9)
+        else if(parameters.SPDE_pars.heating_mode==9)
         {
             Do_careful_initial_part();  // Do not run extra finely at the beginning
             No_temperature_shift();
 
-            parameters.zend=200.0;
+            parameters.SPDE_pars.ze=200.0;
 
-            string addnm=parameters.addname;
-            vector<double> results;
-
-            Solve_Thermalization_Problem(parameters.xmin, parameters.xmax,
-                                         parameters.zstart, parameters.zend,
-                                         parameters.Te_mode, parameters.f_ann,
-                                         parameters.z_h,
-                                         parameters.npts, cosmos,
-                                         parameters.path, addnm, results);
+            parameters.SPDE_pars.addname=parameters.addname;
+ 
+            Solve_Thermalization_Problem(parameters.SPDE_pars, cosmos);
         }
     }
     
@@ -281,12 +265,11 @@ int main(int narg, char *args[])
     //=======================================================================================
     else if(mode=="Greens_nu")
     {
-        parameters.zend=200.0;
-        parameters.Te_mode=9;
-        parameters.f_ann=-1.0e-8;
+        parameters.SPDE_pars.heating_mode=9;
+        parameters.SPDE_pars.ze=200.0;
+        parameters.SPDE_pars.DN_N_inj=-1.0e-8;
         
         string addnm=parameters.addname;
-        vector<double> results;
         
         //int nx0=10;
         //double x0arr[10]={0.001, 0.005, 0.01, 0.05, 0.1, 0.5, 1.0, 3.6, 5.0, 10.0};
@@ -304,27 +287,30 @@ int main(int narg, char *args[])
         ofstream ofile((parameters.path+"Jfunc_x0"+addnm).c_str());
         ofile.precision(16);
         
+        // save initial values for x-range
+        double xmin=parameters.SPDE_pars.xmin, xmax=parameters.SPDE_pars.xmax;
+        
         for(int k=nx0-1; k>=0; k--)
         {
-            results.clear();
+            vector<double> results;
             //string addnmk=x0starr[k]+addnm;
-            string addnmk=int_to_string(k)+addnm;
-            double xlow=parameters.xmin, xup=parameters.xmax;
+            parameters.SPDE_pars.addname=int_to_string(k)+addnm;
+            double xlow=xmin, xup=xmax;
             
-            /*if(parameters.zstart<=5.0e+4)
+            /*if(zstart<=5.0e+4)
              {
-             double yest=4.84e-11*pow(parameters.zstart, 2);
+             double yest=4.84e-11*pow(zstart, 2);
              double fac=2.0*sqrt(log(2.0)*yest);
              xlow=max(parameters.xmin, x0arr[k]*exp(-10.0*fac));
              xup=min(parameters.xmax, x0arr[k]*exp(10.0*fac));
              }
              */
-            Solve_Thermalization_Problem(xlow, xup,
-                                         parameters.zstart, parameters.zend,
-                                         parameters.Te_mode, parameters.f_ann,
-                                         x0arr[k],
-                                         parameters.npts, cosmos,
-                                         parameters.path, addnmk, results);
+            
+            // to allow varying frequency range
+            parameters.SPDE_pars.xmin=xlow;
+            parameters.SPDE_pars.xmax=xup;
+            parameters.SPDE_pars.xinj=x0arr[k];
+            Solve_Thermalization_Problem(parameters.SPDE_pars, cosmos, results);
             
             ofile << scientific << x0arr[k] << " " << results[1] << " " << results[2]
                                             << " " << results[3] << " " << results[4]
@@ -339,10 +325,10 @@ int main(int narg, char *args[])
     //=======================================================================================
     else if(mode=="Greens_nu_z")
     {
-        parameters.zend=200.0;
-        parameters.Te_mode=9;
-        parameters.f_ann=-1.0e-7;
-        
+        parameters.SPDE_pars.heating_mode=9;
+        parameters.SPDE_pars.ze=200.0;
+        parameters.SPDE_pars.DN_N_inj=-1.0e-7;
+
         string addnm=parameters.addname;
         vector<double> results;
         
@@ -360,19 +346,12 @@ int main(int narg, char *args[])
         ofile.precision(16);
         
         for(int k=0; k<nx0; k++)
-        //for(int k=11; k<12; k++)
-        //for(int k=1; k<2; k++)
         {
             results.clear();
-            string addnmk=zstarr[k]+addnm;
-            double xlow=parameters.xmin, xup=parameters.xmax;
+            parameters.SPDE_pars.addname=zstarr[k]+addnm;
             
-            Solve_Thermalization_Problem(xlow, xup,
-                                         zarr[k], parameters.zend,
-                                         parameters.Te_mode, parameters.f_ann,
-                                         parameters.z_h,
-                                         parameters.npts, cosmos,
-                                         parameters.path, addnmk, results);
+            parameters.SPDE_pars.zs=zarr[k];
+            Solve_Thermalization_Problem(parameters.SPDE_pars, cosmos, results);
             
             ofile << scientific << zarr[k] << " " << results[1] << " " << results[2]
                                            << " " << results[3] << " " << results[4]
@@ -393,20 +372,19 @@ int main(int narg, char *args[])
         print_message(" Starting perturbation computation");
         
         parameters.path+=parameters.addname;
-        int lmax=parameters.Te_mode;
-        double nS=parameters.f_ann;
-        double n_run=parameters.z_h;
+        int lmax=parameters.lmax;
+        double nS=parameters.SPDE_pars.nS;
+        double n_run=parameters.SPDE_pars.nrun;
         
         cout << lmax << " " << nS << " " << n_run << endl;
-        
+        cout << parameters.path << endl;
+        wait_f_r();
+
         Anisotropies Aniso(nS, n_run, cosmos);
         
         Aniso.set_perturbation_mode(parameters.pertmode);
-
-        cout << parameters.path << endl;
-        wait_f_r();
         
-        Aniso.solve_anisotropy(parameters.path, parameters.zstart, parameters.zend, 1.0e+2, 12, 25);
+        Aniso.solve_anisotropy(parameters.path, zstart, zend, 1.0e+2, 12, 25);
     }
     
     //=======================================================================================
@@ -415,10 +393,10 @@ int main(int narg, char *args[])
         print_message(" Starting perturbation computation");
 
         parameters.path+=parameters.addname;
-        int lmax=parameters.Te_mode;
-        double nS=parameters.f_ann;
-        double n_run=parameters.z_h;
-        
+        int lmax=parameters.lmax;
+        double nS=parameters.SPDE_pars.nS;
+        double n_run=parameters.SPDE_pars.nrun;
+
         cout << " lmax= " << lmax << " nS= " << nS << " nrun= " << n_run << endl << endl;
         cout << " pert_mode = " << parameters.pertmode << endl << endl;
         
@@ -427,14 +405,14 @@ int main(int narg, char *args[])
         Aniso.set_perturbation_mode(parameters.pertmode);
 
         if(mode=="Aniso")   Aniso.solve_anisotropy(parameters.path, 
-                                                   parameters.zstart, parameters.zend, 
-                                                   parameters.xmin, parameters.xmax, 
-                                                   parameters.npts, lmax, lmax);
+                                                   zstart, zend,
+                                                   parameters.kmin, parameters.kmax,
+                                                   parameters.kpts, lmax, lmax);
         else 
             Aniso.solve_anisotropy_fast(parameters.path, 
-                                        parameters.zstart, parameters.zend, 
-                                        parameters.xmin, parameters.xmax, ending,
-                                        parameters.npts, lmax, lmax);
+                                        zstart, zend,
+                                        parameters.kmin, parameters.kmax, ending,
+                                        parameters.kpts, lmax, lmax);
     }
     
     //=======================================================================================
@@ -443,9 +421,8 @@ int main(int narg, char *args[])
         print_message(" Starting perturbation computation for mode amplitude");
         
         parameters.path+=parameters.addname;
-        // int lmax=parameters.Te_mode;
-        double nS=parameters.f_ann;
-        double n_run=parameters.z_h;
+        double nS=parameters.SPDE_pars.nS;
+        double n_run=parameters.SPDE_pars.nrun;
         double kref=10.0;
 
         int nNnu=20;
@@ -476,7 +453,7 @@ int main(int narg, char *args[])
             Aniso.set_perturbation_mode(parameters.pertmode);
             
             parameters.path=path+"."+int_to_string(k, 3);
-            Aniso.solve_anisotropy(parameters.path, parameters.zstart, parameters.zend, kref, 12, 25);
+            Aniso.solve_anisotropy(parameters.path, zstart, zend, kref, 12, 25);
             
             //========================================================================================
             // load solution
@@ -539,10 +516,10 @@ int main(int narg, char *args[])
         print_message(" Starting perturbation computation for different k-ranges");
         
         parameters.path+=parameters.addname;
-        int lmax=parameters.Te_mode;
-        double nS=parameters.f_ann;
-        double n_run=parameters.z_h;
-        
+        int lmax=parameters.lmax;
+        double nS=parameters.SPDE_pars.nS;
+        double n_run=parameters.SPDE_pars.nrun;
+
         cout << " lmax= " << lmax << " nS= " << nS << " nrun= " << n_run << endl;
         cout << " pert_mode = " << parameters.pertmode << endl << endl;
         
@@ -557,7 +534,7 @@ int main(int narg, char *args[])
         for(int r=0; r<nreg; r++)
         {
             Aniso.solve_anisotropy_fast(parameters.path+".reg"+int_to_string(r),
-                                        parameters.zstart, parameters.zend,
+                                        zstart, zend,
                                         kmin, kmin*10, ending, 
                                         nkp, lmax, lmax);
         
@@ -668,14 +645,14 @@ int main(int narg, char *args[])
     {
         print_message(" Starting computation for heating approximations");
         parameters.path+="dQdz"+parameters.addname;
-        double nS=parameters.f_ann;
-        double n_run=parameters.z_h;
+        double nS=parameters.SPDE_pars.nS;
+        double n_run=parameters.SPDE_pars.nrun;
 
         cout << parameters.path << endl;
         wait_f_r();
         
         Anisotropies Aniso(nS, n_run, cosmos);
-        Aniso.compute_approximations(parameters.path, parameters.zstart, parameters.zend);
+        Aniso.compute_approximations(parameters.path, zstart, zend);
     }    
     
     free_all_splines_JC();

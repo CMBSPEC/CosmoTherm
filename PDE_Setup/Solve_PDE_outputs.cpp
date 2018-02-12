@@ -7,7 +7,7 @@ void output_solution(ofstream &ofile, double zout, double yg,
                      double T0, double Tg, double Te,
                      vector<double> &xarr, vector<double> &yarr)
 {
-    vector<double> K=def_PDE_thermalization_Get_Kx();
+    vector<double> K=define_PDE::Get_Kx();
     
     ofile << "# spectral distortion at z= " << scientific << zout << endl;
     ofile << "# and                    yg= " << scientific << yg << endl;
@@ -22,12 +22,12 @@ void output_solution(ofstream &ofile, double zout, double yg,
         double x=xarr[i];
         double npl_x=nbb_func(x);
         double G_x=nG_func(x);
-        double DT_T=def_PDE_thermalization_Get_Tg_fac()-1.0;
+        double DT_T=define_PDE::Get_Tg_fac()-1.0;
         
         ofile << x
         << " " << yarr[i]*pow(x, 3) << " " << (yarr[i]+npl_x)*pow(x, 3)
         << " " << yarr[i]/npl_x
-        << " " << compute_Tg_x(x, yarr[i], def_PDE_thermalization_Get_Tg_fac())-1.0
+        << " " << compute_Tg_x(x, yarr[i], define_PDE::Get_Tg_fac())-1.0
         << " " << fac*yarr[i]*pow(x, 3)
         << " " << fac*(yarr[i]+G_x*DT_T)*pow(x, 3)
         << " " << compute_mu(x, yarr[i], Tg, Tg)
@@ -87,7 +87,7 @@ void output_Greens(string path, string endname,
         if(!(x<1.0e-3 || x>40.0))
             ofile << scientific << x << " "
             << nuGHz << " " << yarr[i]*pow(x, 3) << " "
-            << compute_Tg_x(x, yarr[i], def_PDE_thermalization_Get_Tg_fac())-1.0 << " "
+            << compute_Tg_x(x, yarr[i], define_PDE::Get_Tg_fac())-1.0 << " "
             << fac*yarr[i]*pow(x, 3) << " "
             << compute_mu(x, yarr[i], Tg, Tg) << " "
             << endl;
@@ -114,7 +114,7 @@ void output_Greens_nu(string path, string endname,
     ofile << "# columns are: x, nu [GHz], x^3*Dn_x, (T-TCMB)/TCMB, ";
     ofile << " DI [1e-26 W m^-2 s^-1 Hz^-1 sr^-1], mug\n#" << endl;
     
-    double DN_N_in=def_PDE_thermalization_Get_DN_N_i();
+    double DN_N_in=Get_inputs_PDE_Data().DN_N_inj;
     
     ofile << "# below x0 || ze || Drho/rho || Te || Tg || Tz || Teff || TeffN || T0 || J_bb "
     << "|| DN_N_in || Drho_rho_in" << endl;
@@ -134,8 +134,8 @@ void output_Greens_nu(string path, string endname,
             ofile << scientific << x << " "
             << nuGHz << " " << yarr[i]/norm*pow(x, 3) << " "
             << yarr[i]/norm/x0*pow(x, 3) << " "
-            << (compute_Tg_x(x, yarr[i], def_PDE_thermalization_Get_Tg_fac())-1.0)/norm << " "
-            << (compute_Tg_x(x, yarr[i], def_PDE_thermalization_Get_Tg_fac())-1.0)/norm/x0 << " "
+            << (compute_Tg_x(x, yarr[i], define_PDE::Get_Tg_fac())-1.0)/norm << " "
+            << (compute_Tg_x(x, yarr[i], define_PDE::Get_Tg_fac())-1.0)/norm/x0 << " "
             << fac*yarr[i]/norm*pow(x, 3) << " "
             << fac*yarr[i]/norm/x0*pow(x, 3) << " "
             << compute_mu(x, yarr[i], Tg, Tg)/norm << " "
@@ -173,16 +173,16 @@ void output_solution_with_analytics(int output_count, string path, string endnam
     ofile << "\n#" << endl;
     
     double xc=compute_xc(Tg,
-                         def_PDE_thermalization_Get_Np(),
-                         def_PDE_thermalization_Get_NHeII(),
-                         def_PDE_thermalization_Get_NHeIII());
+                         define_PDE::Get_Np(),
+                         define_PDE::Get_NHeII(),
+                         define_PDE::Get_NHeIII());
 
     cout << kappa_integral_O1(zout, cosm) << " " << xc << " " << zout << endl;
     cout << kappa_integral_O1_log_only(zout, cosm) << " " << xc << " " << zout << endl;
     
-    double DN_N=def_PDE_thermalization_Get_DG21_G21();
-    double DE_E=def_PDE_thermalization_Get_DG31_G31();
-    double DelTeffN=def_PDE_thermalization_Get_DTg_eff_N()/def_PDE_thermalization_Get_Tg();
+    double DN_N=define_PDE::Get_DG21_G21();
+    double DE_E=define_PDE::Get_DG31_G31();
+    double DelTeffN=define_PDE::Get_DTg_eff_N()/define_PDE::Get_Tg();
 
     double mu_norm=(3.0*DE_E-4.0*DN_N)/2.1419;
     
@@ -202,16 +202,16 @@ void output_solution_with_analytics(int output_count, string path, string endnam
         << " " << mu_sol_O1(1.0, x, zout, cosm)
         << " " << mu_sol_Khatri(1.0, x, zout, cosm)
         << " " <<  D_em_func(x, xc, Tg,
-                             def_PDE_thermalization_Get_Np(),
-                             def_PDE_thermalization_Get_NHeII(),
-                             def_PDE_thermalization_Get_NHeIII())
+                             define_PDE::Get_Np(),
+                             define_PDE::Get_NHeII(),
+                             define_PDE::Get_NHeIII())
         << " " <<  D_em_func(x, compute_xc(Tg,
-                                           def_PDE_thermalization_Get_Np(),
-                                           def_PDE_thermalization_Get_NHeII(),
-                                           def_PDE_thermalization_Get_NHeIII(), 0.5), Tg,
-                             def_PDE_thermalization_Get_Np(),
-                             def_PDE_thermalization_Get_NHeII(),
-                             def_PDE_thermalization_Get_NHeIII())
+                                           define_PDE::Get_Np(),
+                                           define_PDE::Get_NHeII(),
+                                           define_PDE::Get_NHeIII(), 0.5), Tg,
+                             define_PDE::Get_Np(),
+                             define_PDE::Get_NHeII(),
+                             define_PDE::Get_NHeIII())
         << endl;
     }
     
