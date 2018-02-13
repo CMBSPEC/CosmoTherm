@@ -102,7 +102,6 @@ int main(int narg, char *args[])
     // reading input data. For any empty entry, default values will be set
     // [see ./CosmoTherm_Plugins/initial_setup.cpp --> read_startup_data_parser()]
     //=======================================================================================
-    //read_startup_data_old(filename, parameters, cosmos);
     read_startup_data_parser(filename, parameters, cosmos);
     
     //=======================================================================================
@@ -134,7 +133,7 @@ int main(int narg, char *args[])
         //===================================================================================
         else if(parameters.SPDE_pars.heating_mode==6)
         {
-            int lmax=20;
+            int lmax=10;
             double nS=parameters.SPDE_pars.nS;
             double n_run=parameters.SPDE_pars.nrun;
             Anisotropies Aniso(nS, n_run, cosmos);
