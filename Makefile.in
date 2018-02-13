@@ -123,13 +123,13 @@ OBJSSOURCE = ./Atomic_Source_Module/Collisional_cross_sections.o \
              ./Atomic_Source_Module/Transition_matrix_setup_Thermalization.o \
              ./Thermalization_Module/define_PDE_Atomic_Source_term.o
 
-OBJS = $(OBJSRecfast++) $(OBJSANISO) $(OBJSSOURCE) $(OBJSDEV) $(OBJSPDE)
+OBJS = $(OBJSRecfast++) $(OBJSDEV) $(OBJSPDE) $(OBJSANISO) $(OBJSSOURCE)
 
 #===============================================================================
 # program 
 #===============================================================================
 
-all: Recfast++ Sourcetermlib CosmoThermlib CosmoTherm 
+all: Recfast++ CosmoThermlib Sourcetermlib CosmoTherm 
 
 lib: CosmoThermlib
 
