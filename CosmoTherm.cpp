@@ -134,7 +134,7 @@ int main(int narg, char *args[])
         //===================================================================================
         else if(parameters.SPDE_pars.heating_mode==6)
         {
-            int lmax=10;
+            int lmax=20;
             double nS=parameters.SPDE_pars.nS;
             double n_run=parameters.SPDE_pars.nrun;
             Anisotropies Aniso(nS, n_run, cosmos);
