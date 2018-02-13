@@ -11,7 +11,7 @@
 // last modification: Dec 2017
 //
 //==================================================================================================
-// 11/02/2018 moved some of the global CosmoTherm function to files in Modules to tidiness [JC]
+// 11/02/2018 moved some of the global CosmoTherm function to files in CosmoTherm_Plugins [JC]
 // 04/12/2017 updated cosmology object, Recfast++ and physical constants file
 // 19/12/2013 added runmode for Greens function of frequency injection
 
@@ -57,10 +57,10 @@ using namespace std;
 // these are several Module (i.e. plugin) that are directly loaded when compiling. If there are 
 // changes to these files one should usually type "make clean" before "make"
 //==================================================================================================
-#include "./Modules/global_variables.cpp"
-#include "./Modules/global_functions.cpp"
-#include "./Modules/initial_setup.cpp"
-#include "./Modules/functions_Aniso_runmodes.cpp"
+#include "./CosmoTherm_Plugins/global_variables.cpp"
+#include "./CosmoTherm_Plugins/global_functions.cpp"
+#include "./CosmoTherm_Plugins/initial_setup.cpp"
+#include "./CosmoTherm_Plugins/functions_Aniso_runmodes.cpp"
 
 //==================================================================================================
 //
@@ -100,7 +100,7 @@ int main(int narg, char *args[])
     
     //=======================================================================================
     // reading input data. For any empty entry, default values will be set
-    // [see ./Modules/initial_setup.cpp --> read_startup_data_parser()]
+    // [see ./CosmoTherm_Plugins/initial_setup.cpp --> read_startup_data_parser()]
     //=======================================================================================
     //read_startup_data_old(filename, parameters, cosmos);
     read_startup_data_parser(filename, parameters, cosmos);

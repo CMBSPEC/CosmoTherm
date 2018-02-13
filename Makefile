@@ -1,9 +1,9 @@
 #============================================================================================
 # definitions
 #============================================================================================
-DEV_DIR = ./Development
+TOOLS_DIR = ./Tools
 
-MAKE_COMMAND = make -f Makefile.in
+MAKE_COMMAND = make -f Makefile.in TOOLS_DIR=$(TOOLS_DIR)
 
 #============================================================================================
 # rules
@@ -34,31 +34,31 @@ pubtar:
 #============================================================================================
 clean:
 	rm -f *.o
-	rm -f ./Modules/*.o 
+	rm -f ./CosmoTherm_Plugins/*.o 
 
 cleanPDE:
-	rm -f ./PDE_Setup/*.o ./PDE_Setup/*~
+	rm -f ./Thermalization_Module/*.o ./Thermalization_Module/*~
 
 cleanall:
 	rm -f *.o *~ CosmoTherm libCosmoTherm.a
-	rm -f ./Modules/*.o ./Modules/*~
+	rm -f ./CosmoTherm_Plugins/*.o ./CosmoTherm_Plugins/*~
 	make cleanPDE
+	rm -f ./Anisotropy_Module/*.o ./Anisotropy_Module/*.~
+	cd ./Atomic_Source_Module/; make clean;
 
 cleanallDEV:
 	make cleanall
-	rm -f $(DEV_DIR)/*.o $(DEV_DIR)/*.~
-	rm -f $(DEV_DIR)/Definitions/*.o $(DEV_DIR)/Definitions/*.~
-	rm -f $(DEV_DIR)/Simple_routines/*.o $(DEV_DIR)/Simple_routines/*.~
-	rm -f $(DEV_DIR)/Cosmology/*.o $(DEV_DIR)/Cosmology/*.~
-	rm -f $(DEV_DIR)/Anisotropies/*.o $(DEV_DIR)/Anisotropies/*.~
-	rm -f $(DEV_DIR)/Hydrogenic/*.o $(DEV_DIR)/Hydrogenic/*~
-	rm -f $(DEV_DIR)/Line_profiles/*.o $(DEV_DIR)/Line_profiles/*~
-	rm -f $(DEV_DIR)/Integration/*.o $(DEV_DIR)/Integration/*~
-	rm -f $(DEV_DIR)/ODE_PDE_Solver/*.o $(DEV_DIR)/ODE_PDE_Solver/*~
-	rm -f $(DEV_DIR)/Compton_Kernel/*.o $(DEV_DIR)/Compton_Kernel/*~
-	rm -f $(DEV_DIR)/Bremsstrahlung/*.o $(DEV_DIR)/Bremsstrahlung/*~
-	cd $(DEV_DIR)/Cosmology/Recfast++/; make tidy;
-	cd $(DEV_DIR)/Atomic_Source_term/; make clean;
+	rm -f $(TOOLS_DIR)/*.o $(TOOLS_DIR)/*.~
+	rm -f $(TOOLS_DIR)/Definitions/*.o $(TOOLS_DIR)/Definitions/*.~
+	rm -f $(TOOLS_DIR)/Simple_routines/*.o $(TOOLS_DIR)/Simple_routines/*.~
+	rm -f $(TOOLS_DIR)/Cosmology/*.o $(TOOLS_DIR)/Cosmology/*.~
+	rm -f $(TOOLS_DIR)/Hydrogenic/*.o $(TOOLS_DIR)/Hydrogenic/*~
+	rm -f $(TOOLS_DIR)/Line_profiles/*.o $(TOOLS_DIR)/Line_profiles/*~
+	rm -f $(TOOLS_DIR)/Integration/*.o $(TOOLS_DIR)/Integration/*~
+	rm -f $(TOOLS_DIR)/ODE_PDE_Solver/*.o $(TOOLS_DIR)/ODE_PDE_Solver/*~
+	rm -f $(TOOLS_DIR)/Compton_Kernel/*.o $(TOOLS_DIR)/Compton_Kernel/*~
+	rm -f $(TOOLS_DIR)/Bremsstrahlung/*.o $(TOOLS_DIR)/Bremsstrahlung/*~
+	cd $(TOOLS_DIR)/Cosmology/Recfast++/; make tidy;
 
 tidy:
 	make cleanallDEV

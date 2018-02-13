@@ -58,12 +58,6 @@ LIBSGR  = -L$(GR_LIB_PATH)  -l$(GR)
 #===============================================================================
 #===============================================================================
 
-
-#===============================================================================
-# directory Development-libs
-#===============================================================================
-DEV_DIR = ./Development
-
 #===============================================================================
 # passing the CosmoRec path on to the compiler
 #===============================================================================
@@ -78,57 +72,58 @@ LIBS    = $(LIBSGSL) $(LIBSGR) $(LIBOPENMI) -lm
 #===============================================================================
 # Recfast++ object files
 #===============================================================================
-OBJSRecfast++ = $(DEV_DIR)/Cosmology/Recfast++/src/recombination.Recfast.o \
-		$(DEV_DIR)/Cosmology/Recfast++/src/ODE_solver.Recfast.o \
-		$(DEV_DIR)/Cosmology/Recfast++/src/cosmology.Recfast.o \
-		$(DEV_DIR)/Cosmology/Recfast++/src/evalode.Recfast.o \
-		$(DEV_DIR)/Cosmology/Recfast++/src/DM_annihilation.Recfast.o \
-		$(DEV_DIR)/Cosmology/Recfast++/src/Magnetic_fields.Recfast.o \
-		$(DEV_DIR)/Cosmology/Recfast++/src/Rec_corrs_CT.Recfast.o \
-        $(DEV_DIR)/Cosmology/Recfast++/src/Variation_constants.Recfast.o
+OBJSRecfast++ = $(TOOLS_DIR)/Cosmology/Recfast++/src/recombination.Recfast.o \
+		$(TOOLS_DIR)/Cosmology/Recfast++/src/ODE_solver.Recfast.o \
+		$(TOOLS_DIR)/Cosmology/Recfast++/src/cosmology.Recfast.o \
+		$(TOOLS_DIR)/Cosmology/Recfast++/src/evalode.Recfast.o \
+		$(TOOLS_DIR)/Cosmology/Recfast++/src/DM_annihilation.Recfast.o \
+		$(TOOLS_DIR)/Cosmology/Recfast++/src/Magnetic_fields.Recfast.o \
+		$(TOOLS_DIR)/Cosmology/Recfast++/src/Rec_corrs_CT.Recfast.o \
+        $(TOOLS_DIR)/Cosmology/Recfast++/src/Variation_constants.Recfast.o
 
 #===============================================================================
 # object files
 #===============================================================================
-OBJSDEV = $(DEV_DIR)/Simple_routines/File.o \
-	   $(DEV_DIR)/Simple_routines/routines.o \
-	   $(DEV_DIR)/Simple_routines/parser.o \
-	   $(DEV_DIR)/Cosmology/Cosmos.o \
-	   $(DEV_DIR)/Anisotropies/Anisotropies.o \
-	   $(DEV_DIR)/Integration/Patterson.o \
-	   $(DEV_DIR)/Integration/Integration_routines.GSL.o \
-	   $(DEV_DIR)/Integration/Chebyshev_Int.o \
-       $(DEV_DIR)/ODE_PDE_Solver/ODE_solver_Rec.o \
-	   $(DEV_DIR)/ODE_PDE_Solver/PDE_solver.o \
-	   $(DEV_DIR)/Line_profiles/Voigtprofiles.o \
-	   $(DEV_DIR)/Line_profiles/HI_matrix_elements.o \
-	   $(DEV_DIR)/Line_profiles/Raman_profiles.o \
-	   $(DEV_DIR)/Line_profiles/nsnd_2gamma_profiles.o \
-	   $(DEV_DIR)/Line_profiles/HI_Transition_Data.o \
-	   $(DEV_DIR)/Hydrogenic/Oscillator_strength.o \
-	   $(DEV_DIR)/Hydrogenic/Photoionization_cross_section.o \
-	   $(DEV_DIR)/Hydrogenic/Rec_Phot_BB.o \
-	   $(DEV_DIR)/Hydrogenic/Atom.o \
-	   $(DEV_DIR)/Hydrogenic/Recombination_Integrals.o \
-	   $(DEV_DIR)/Hydrogenic/Quadrupole_lines_HI.o \
-	   $(DEV_DIR)/Compton_Kernel/Compton_Kernel.o \
-	   $(DEV_DIR)/Bremsstrahlung/Bremsstrahlung.o 
+OBJSDEV = $(TOOLS_DIR)/Simple_routines/File.o \
+	   $(TOOLS_DIR)/Simple_routines/routines.o \
+	   $(TOOLS_DIR)/Simple_routines/parser.o \
+	   $(TOOLS_DIR)/Cosmology/Cosmos.o \
+	   $(TOOLS_DIR)/Integration/Patterson.o \
+	   $(TOOLS_DIR)/Integration/Integration_routines.GSL.o \
+	   $(TOOLS_DIR)/Integration/Chebyshev_Int.o \
+       $(TOOLS_DIR)/ODE_PDE_Solver/ODE_solver_Rec.o \
+	   $(TOOLS_DIR)/ODE_PDE_Solver/PDE_solver.o \
+	   $(TOOLS_DIR)/Line_profiles/Voigtprofiles.o \
+	   $(TOOLS_DIR)/Line_profiles/HI_matrix_elements.o \
+	   $(TOOLS_DIR)/Line_profiles/Raman_profiles.o \
+	   $(TOOLS_DIR)/Line_profiles/nsnd_2gamma_profiles.o \
+	   $(TOOLS_DIR)/Line_profiles/HI_Transition_Data.o \
+	   $(TOOLS_DIR)/Hydrogenic/Oscillator_strength.o \
+	   $(TOOLS_DIR)/Hydrogenic/Photoionization_cross_section.o \
+	   $(TOOLS_DIR)/Hydrogenic/Rec_Phot_BB.o \
+	   $(TOOLS_DIR)/Hydrogenic/Atom.o \
+	   $(TOOLS_DIR)/Hydrogenic/Recombination_Integrals.o \
+	   $(TOOLS_DIR)/Hydrogenic/Quadrupole_lines_HI.o \
+	   $(TOOLS_DIR)/Compton_Kernel/Compton_Kernel.o \
+	   $(TOOLS_DIR)/Bremsstrahlung/Bremsstrahlung.o 
        
-OBJSPDE = ./PDE_Setup/Solve_PDE.o \
-        ./PDE_Setup/define_PDE.o \
-        ./PDE_Setup/compute_Te.o \
-        ./PDE_Setup/analytic_solutions.o \
-        ./PDE_Setup/Greens_function_nu.o \
-        ./PDE_Setup/Spectral_functions.o \
-        ./PDE_Setup/Gaunt_factors.o
+OBJSPDE = ./Thermalization_Module/Solve_PDE.o \
+        ./Thermalization_Module/define_PDE.o \
+        ./Thermalization_Module/compute_Te.o \
+        ./Thermalization_Module/analytic_solutions.o \
+        ./Thermalization_Module/Greens_function_nu.o \
+        ./Thermalization_Module/Spectral_functions.o \
+        ./Thermalization_Module/Gaunt_factors.o
 
-OBJSSOURCE = $(DEV_DIR)/Atomic_Source_term/Collisional_cross_sections.o \
-			 $(DEV_DIR)/Atomic_Source_term/LA_solver.o \
-             $(DEV_DIR)/Atomic_Source_term/Atomic_Source_term.o \
-             $(DEV_DIR)/Atomic_Source_term/Transition_matrix_setup_Thermalization.o \
-             ./PDE_Setup/define_PDE_Atomic_Source_term.o
+OBJSANISO = ./Anisotropy_Module/Anisotropies.o
 
-OBJS = $(OBJSRecfast++) $(OBJSSOURCE) $(OBJSDEV) $(OBJSPDE)
+OBJSSOURCE = ./Atomic_Source_Module/Collisional_cross_sections.o \
+			 ./Atomic_Source_Module/LA_solver.o \
+             ./Atomic_Source_Module/Atomic_Source_term.o \
+             ./Atomic_Source_Module/Transition_matrix_setup_Thermalization.o \
+             ./Thermalization_Module/define_PDE_Atomic_Source_term.o
+
+OBJS = $(OBJSRecfast++) $(OBJSANISO) $(OBJSSOURCE) $(OBJSDEV) $(OBJSPDE)
 
 #===============================================================================
 # program 
@@ -149,7 +144,7 @@ CosmoThermlib: $(OBJS) CosmoTherm.o
 	     ar rvs ./libCosmoTherm.a $?
 
 Recfast++: 
-	cd $(DEV_DIR)/Cosmology/Recfast++; make CC=$(CC);
+	cd $(TOOLS_DIR)/Cosmology/Recfast++; make CC=$(CC);
 
 convertAniso: Recfast++ $(OBJS) convert_Anisotropy_output.o
 	   @echo "\n Linking convert_Anisotropy_output binary\n"
@@ -161,26 +156,27 @@ Analyticmu: Recfast++ $(OBJS) Analytic_approx_mu.o
 
 Sourcetermlib:
 		@echo "\ncreating source_term object files..."
-		cd $(DEV_DIR)/Atomic_Source_term/; make lib CCC=$(CC) CC=$(CC) CXXFLAGS='-Wall -pedantic -O3 -fopenmp';
+		cd ./Atomic_Source_Module/; \
+		make lib CCC=$(CC) CC=$(CC) CXXFLAGS='-Wall -pedantic -O3 -fopenmp' DEV_DIR=.$(TOOLS_DIR)
 		@echo "done...";
 		
 #===============================================================================
 # rules
 #===============================================================================
 
-INC_PATH = -I$(DEV_DIR)/Definitions \
-	   -I$(DEV_DIR)/Integration \
-       -I$(DEV_DIR)/Cosmology \
-	   -I$(DEV_DIR)/Cosmology/Recfast++/include \
-       -I$(DEV_DIR)/Anisotropies \
-	   -I$(DEV_DIR)/Hydrogenic \
-       -I$(DEV_DIR)/Line_profiles \
-	   -I$(DEV_DIR)/Simple_routines \
-       -I$(DEV_DIR)/ODE_PDE_Solver \
-       -I$(DEV_DIR)/Compton_Kernel \
-       -I$(DEV_DIR)/Bremsstrahlung \
-       -I$(DEV_DIR)/Atomic_Source_term \
-       -I./PDE_Setup \
+INC_PATH = -I$(TOOLS_DIR)/Definitions \
+	   -I$(TOOLS_DIR)/Integration \
+       -I$(TOOLS_DIR)/Cosmology \
+	   -I$(TOOLS_DIR)/Cosmology/Recfast++/include \
+	   -I$(TOOLS_DIR)/Hydrogenic \
+       -I$(TOOLS_DIR)/Line_profiles \
+	   -I$(TOOLS_DIR)/Simple_routines \
+       -I$(TOOLS_DIR)/ODE_PDE_Solver \
+       -I$(TOOLS_DIR)/Compton_Kernel \
+       -I$(TOOLS_DIR)/Bremsstrahlung \
+       -I./Thermalization_Module \
+       -I./Anisotropy_Module \
+       -I./Atomic_Source_Module \
 	   -I$(GSL_INC_PATH) -I$(GR_INC_PATH) -I.
 
 .cpp.o:
