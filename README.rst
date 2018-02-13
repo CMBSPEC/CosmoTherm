@@ -1,0 +1,57 @@
+
+==============================================
+CosmoTherm (Development version, 2018) 
+==============================================
+
+:Author: Jens Chluba (JBCA)
+
+A c++ code for solving several cosmological thermalisation scenarios.
+
+Compiling CosmoTherm and getting started
+-----------------------------------
+
+- Change in makefile:
+
+The makefile is called Makefile.in
+
+May need to be modified, as follows:
+
+CC=Chose your CC compiler (not clang if you use openmp) for instance, g++.
+
+- Prerequisites:
+
+GSL Library, https://www.gnu.org/software/gsl/
+
+XMGrace is optional, for continuous plotting of the solutions.
+(download at http://plasma-gate.weizmann.ac.il/Grace/) 
+
+- To compile:
+
+   $ make tidy
+
+   $ make
+
+
+Running CosmoTherm
+-----------------------------------
+
+Examples of input parameter files are in the runfiles subdirectory.
+
+The file called parameters.ini is an explanatory input parameter file.
+
+- To run CosmoTherm :
+
+   $  ./CosmoTherm runfiles/parameters.ini
+   
+(The default computation takes ~ thirty seconds.)
+
+
+Output and Plotting
+-----------------------------------
+
+The name of the output directory has to be set in the runfile and created before running the code. 
+ 
+ 
+   
+   
+   
