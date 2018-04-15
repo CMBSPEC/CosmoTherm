@@ -359,6 +359,16 @@ int BiCGSTAB_JC_II(const Sparse_Matrix &Jac, const vector<double> &b,
         for(int i=0; i<neq; i++) s[i] = r[i] - alpha * v[i];
 
         //------------------------------------------------------
+        // check if solution is already good...
+        //------------------------------------------------------
+        if ((resid = norm(s)/normb) < tol)
+        {
+            for(int i=0; i<neq; i++) x[i] += alpha * phat[i];
+            tol = resid;
+            return 0;
+        }
+
+        //------------------------------------------------------
         // preconditioning shat
         //------------------------------------------------------
         for(int i=0; i<neq; i++) shat[i]=invdiag[i]*s[i];
@@ -421,10 +431,10 @@ int Solver_Solve_LA_system_GSL(const Sparse_Matrix &M,
     
     vector<double> a_data(npxi*npxi, 0.0), bicopy(npxi);
     
-    for(int r=0; r<(int)M.col.size(); r++)
+    for(unsigned long int i=0; i<M.A.size(); i++) // go through all entries
     {
-        int ind=M.col[r]+npxi*M.row[r];
-        a_data[ind]=M.A[r];
+        int ind=M.col[i]+npxi*M.row[i];
+        a_data[ind]=M.A[i];
     }
 
     for(int r=0; r<(int)bi.size(); r++) bicopy[r]=bi[r];
@@ -462,7 +472,8 @@ int Solver_Solve_LA_system_BCG(const Sparse_Matrix &Jac,
     //for(unsigned int i=0; i<x.size(); i++) x[i]=1.0; // reset x-vector
     
     ifail = BiCGSTAB_JC_II(Jac, b, x, maxit, tol);      // Solve linear system
-    
+    //ifail = BiCGSTAB_JC(Jac, b, x, maxit, tol);      // Solve linear system
+
     if(verbose>0 && ifail!=0)
     {
         cout << endl << endl;
@@ -488,6 +499,9 @@ int Solve_LA_system(const Sparse_Matrix &Jac,
                     vector<double > &x,
                     double tol, int verbose)
 {
+    //LA_solver::show_col_entries(0, Jac, b);
+    //LA_solver::show_whole_matrix(Jac, b);
+    
     //return LA_solver::Solver_Solve_LA_system_GSL(Jac, b, x, tol, verbose);
     return LA_solver::Solver_Solve_LA_system_BCG(Jac, b, x, tol, verbose);
 }

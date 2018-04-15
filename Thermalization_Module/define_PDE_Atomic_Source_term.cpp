@@ -28,6 +28,8 @@ using namespace std;
 // Gobal variables
 //==================================================================================================
 bool Atoms_are_initialized=0;
+bool Lyn_esc=1, Lyc_esc=1;
+
 Gas_of_Atoms HIA, HeIIA;
 
 // workspace for LA routine
@@ -79,8 +81,8 @@ void output_spectral_data_tests(Interpolation_data &ID)
     vector<double> dn_dt_dc(ID.nxe, 0.0);
     
     // BR and DC contributions
-    compute_source_term_ff(ID.D, ID.xea, Dn_n_function, dn_dt_ff);
-    compute_source_term_dc(ID.D, ID.xea, Dn_n_function, dn_dt_dc);
+    compute_source_term_ff(ID.D, Dn_n_function, ID.xea, dn_dt_ff);
+    compute_source_term_dc(ID.D, Dn_n_function, ID.xea, dn_dt_dc);
     
     for(int k=0; k<(int)ID.xea.size(); k++)
     {
@@ -143,6 +145,7 @@ void compute_source_terms_atomic(double z, Cosmos &cosm, int nShells,
         double x=xarr[k], xe=xarr[k]*Tg/Te;
         double Dnbb_nbb=-one_m_expmx(x-xe)/one_m_expmx(x), expmxe=exp(-xe);
         It_Data.xea[k]=xe;
+        // conversion to Dn/npl for npl(Te)
         It_Data.dn_n[k]=(Dnarr[k]*one_m_expmx(xe)+Dnbb_nbb*expmxe)/expmxe; // == (Dn+npl-nple)/nple
     }
     
@@ -152,22 +155,32 @@ void compute_source_terms_atomic(double z, Cosmos &cosm, int nShells,
     //==============================================================================================
     // redshift dependent info
     //==============================================================================================
-    It_Data.D.z=z; It_Data.D.Tg=Tg; It_Data.D.Te=Te;
-    It_Data.D.NH=cosm.NH(z); It_Data.D.Ne=cosm.Ne(z); It_Data.D.Np=cosm.Np(z);
-    It_Data.D.NHeII=cosm.NHeII(z); It_Data.D.NHeIII=cosm.NHeIII(z);
-    
+    // Tg == Te since B_nu(Te) is used as reference
+    all_z_dep_vars P=It_Data.D;
+    P.z=z; P.Tg=Te; P.TCMB=cosm.TCMB(z); P.Te=Te;
+    P.NH=cosm.NH(z); P.Ne=cosm.Ne(z); P.Np=cosm.Np(z);
+    P.NHeII=cosm.NHeII(z); P.NHeIII=cosm.NHeIII(z);
+    P.Hz=cosm.H(z);
+
     //==============================================================================================
     // compute the source term
     //==============================================================================================
     for(int k=0; k<It_Data.nxe-1; k++) It_Data.dn_dt_HI[k]=It_Data.dn_dt_HeII[k]=0.0;
 
     // HI contribution
-    compute_source_terms_atomic(It_Data.D, HIA, It_Data.xea, It_Data.biHI, MatHI,
-                                do_bb, do_fb, Dn_n_function, It_Data.dn_dt_HI);
-    // HeII contribution
-    compute_source_terms_atomic(It_Data.D, HeIIA, It_Data.xea, It_Data.biHeII, MatHeII,
-                                do_bb, do_fb, Dn_n_function, It_Data.dn_dt_HeII);
+    P.N1s_eq=P.Ne*P.Np*fi_eq(1, 0, P.Te, HIA);
+    P.N1s=(z<3350 ? cosm.N1s(z) : P.N1s_eq);
+    compute_source_terms_atomic(Lyn_esc, Lyc_esc, P, HIA, It_Data.xea, It_Data.biHI,
+                                MatHI, Dn_n_function, do_bb, do_fb, It_Data.dn_dt_HI);
+    //compute_source_term_Lyc_eq(P, HIA, It_Data.xea, Dn_n_function, It_Data.dn_dt_HI);
     
+    // HeII contribution
+    P.N1s_eq=P.Ne*P.NHeIII*fi_eq(1, 0, P.Te, HeIIA);
+    P.N1s=P.N1s_eq; // no real HeII sol used at this point
+    compute_source_terms_atomic(Lyn_esc, Lyc_esc, P, HeIIA, It_Data.xea, It_Data.biHeII,
+                                MatHeII, Dn_n_function, do_bb, do_fb, It_Data.dn_dt_HeII);
+    //compute_source_term_Lyc_eq(P, HeIIA, It_Data.xea, Dn_n_function, It_Data.dn_dt_HeII);
+
     //============================================================================================
     // output to file
     //============================================================================================
@@ -180,12 +193,12 @@ void compute_source_terms_atomic(double z, Cosmos &cosm, int nShells,
     // Also need dn_dt --> dn_dz giving --> -a/H with a=1/(1+z)
     // Then finally, because the code returns <dnx_dt>_bin one has a factor of 1/Dnu
     //----------------------------------------------------------------------------------------------
-    double fac=-It_Data.D.Ne*const_cl*const_sigT/cosm.H(z)/(1.0+z);
+    double fac=-P.Ne*const_cl*const_sigT/cosm.H(z)/(1.0+z);
     
     for(int k=0; k<It_Data.nxe-1; k++)
     {
         double Dnu=(It_Data.xea[k+1]-It_Data.xea[k])*Te/const_h_kb;
-        dnx_dz[k]=fac*(It_Data.D.Np*It_Data.dn_dt_HI[k]+It_Data.D.NHeIII*It_Data.dn_dt_HeII[k])/Dnu;
+        dnx_dz[k]=fac*(P.Np*It_Data.dn_dt_HI[k]+P.NHeIII*It_Data.dn_dt_HeII[k])/Dnu;
     }
     dnx_dz.back()=0.0;
     

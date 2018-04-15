@@ -49,8 +49,8 @@ extern bool include_Atomic_Source_term;
 extern int nShells;
 extern bool do_bb, do_fb;
 
-int Atomic_approx=0;
-double z_crit_atomic=1.0e+7;
+int Atomic_approx=2;
+double z_crit_atomic=1.0e+5;
 
 //==================================================================================================
 // Compton scattering Kernel corrections

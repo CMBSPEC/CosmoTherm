@@ -467,8 +467,8 @@ double set_dz_step(double zs, double zin, double zlast_Tshift, double dz_z, doub
     //================================================================================
     // sample finely around Helium recombination era
     //================================================================================
-    if(include_Atomic_Source_term && zout<=2000.0 && zout>=1000.0)
-        dz_z_curr=min(dz_z_curr, 0.005);
+    //if(include_Atomic_Source_term && zout<=1.0e+4 && zout>=1.0e+3)
+    //    dz_z_curr=min(dz_z_curr, 0.005);
  
     //================================================================================
     // check if a smaller / larger step-size is better. This uses the dependence on
@@ -487,7 +487,7 @@ double set_dz_step(double zs, double zin, double zlast_Tshift, double dz_z, doub
     
     dz_z_curr=max(min(dz_z_curr*Dz_fac, 0.05), dz_z); // for 0.1 there is noise around z~2x10^3?
     
-    //if(include_Atomic_Source_term && zout<1.0e+5) dz_z_curr=0.001;
+    if(include_Atomic_Source_term && zout<2.0e+4) dz_z_curr=0.005;
 
     return dz_z_curr;
 }
@@ -525,7 +525,7 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
     bool solve_g_eng=1;         // solve overall energy release energetics first or not. Below, this
                                 // is automatically deactivated for hmode==6 and hmode==9.
     bool output_rho =1;         // overall rho_gamma and also f(z) functions
-    bool output_spec=0;         // output spectrum to file (folder ./temp/Sol/)
+    bool output_spec=1;         // output spectrum to file (folder ./temp/Sol/)
     int output_step_spec=1;     // defines steps between outputs to limit file number
     
     //==============================================================================================
@@ -682,8 +682,8 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
     //==============================================================================================
 #ifdef GRACE_DEFINED
     if (!(output_count%GR_output_step) && out_put_GRACE && GraceIsOpen())
-    
-    output_Grace(zs, write_to_disk_GRACE, SPDE_D.xarr, Sz.y, exten, output_count, hmode, temp_path);
+        
+        output_Grace(zs, write_to_disk_GRACE, SPDE_D.xarr, Sz.y, exten, output_count, hmode, temp_path);
 #endif
 
     //==============================================================================================

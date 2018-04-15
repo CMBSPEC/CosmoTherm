@@ -122,7 +122,9 @@ int main(int narg, char *args[])
         {
             No_careful_initial_part();  // Do not run extra finely at the beginning
             No_temperature_shift();
-            
+
+            Do_careful_initial_part();  // Do not run extra finely at the beginning
+
             Solve_Thermalization_Problem(parameters.SPDE_pars, cosmos);
         }
         

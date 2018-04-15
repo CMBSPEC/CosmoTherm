@@ -1,4 +1,4 @@
-DEV_DIR = ../../Development
+DEV_DIR = ./Development
 
 #RUNSCINET = yes
 RUNSCINET =
@@ -27,3 +27,9 @@ cleanallDEV:
 	cd $(DEV_DIR)/Cosmology/Recfast++/; make tidy;
 
 tidy: cleanallDEV
+
+wipeDS:
+	find . -type f -name \.DS_Store -print | xargs rm
+
+plugin:
+	make -f Makefile.plugin all
