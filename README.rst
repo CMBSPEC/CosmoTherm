@@ -1,14 +1,15 @@
-
-==============================================
+====================================================================================================
 CosmoTherm (Development version, 2018) 
-==============================================
+====================================================================================================
 
-:Author: Jens Chluba (JBCA)
+:Main author: Jens Chluba (JBCA) 
 
-A c++ code for solving several cosmological thermalisation scenarios.
+:With contributions from: Boris Bolliet (JBCA) 
+
+A c++ code for solving several cosmological thermalization scenarios.
 
 Compiling CosmoTherm and getting started
------------------------------------
+----------------------------------------------------------------------------------------------------
 
 - Change in makefile:
 
@@ -33,7 +34,7 @@ XMGrace is optional, for continuous plotting of the solutions.
 
 
 Running CosmoTherm
------------------------------------
+----------------------------------------------------------------------------------------------------
 
 Examples of input parameter files are in the runfiles subdirectory.
 
@@ -47,11 +48,9 @@ The file called parameters.ini is an explanatory input parameter file.
 
 
 Output and Plotting
------------------------------------
+----------------------------------------------------------------------------------------------------
 
 The name of the output directory has to be set in the runfile and created before running the code. 
  
- 
-   
-   
-   
+====================================================================================================
+====================================================================================================
