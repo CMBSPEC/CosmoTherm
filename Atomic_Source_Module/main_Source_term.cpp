@@ -37,6 +37,15 @@
 #include "Atomic_Source_term.h"
 
 //====================================================================================================================
+// for xmgrace output
+//====================================================================================================================
+#ifdef GRACE_DEFINED
+#include "./Grace_functions.cpp"
+bool out_put_GRACE=1;       // to show movie or not
+int GR_output_step=1;       // how many steps are shown in movie
+#endif
+
+//====================================================================================================================
 // cosmology object
 //====================================================================================================================
 #include "Cosmos.h"
@@ -56,22 +65,22 @@ int verbosity=0;
 bool output_spec=0;
 bool fbb=1, ffb=1;
 
-bool add_ff_eff=0;
+bool add_ff_eff=1;
 bool add_e_scat=1;
 
 //====================================================================================================================
 // distortion mode settings
 //====================================================================================================================
-int nz=1200;                            // this defines the nu-resolution
+int nz=800;                            // this defines the nu-resolution
 double zmin=7.0e+2, zmax=3.0e+5, zin=2.0e+5;
 double xmin=1.0e-4, xmax=150.0;
 
-int nShells=20;
+int nShells=50;
 int distortion_mode=2; // ==0: just LCDM DT/T; ==1: y-distortion; ==2: mu-distortion
 //double Dr_r_0=6.0e-5; // , xc=0.01;
 double Dr_r_0=4.0e-5; // , xc=0.01;
 //double Dr_r_0=1.0e-10; // , xc=0.01;
-string ending="_II";
+string ending="_III";
 
 //====================================================================================================================
 // escape probability and ground-state treatment
@@ -182,15 +191,12 @@ double Dn_n_f(double x)
 //====================================================================================================================
 // approximate effect of electron scattering
 //====================================================================================================================
-double DI_sc_low_z_nu_bin_approx_II(double DIi, double xi, double xl, double xu, double yg)
+double DI_sc_bin_approx_Intensity(double DIi, double xi, double dxi, double dum, double xl, double xu, double yg)
 {
-    double A=DIi/xi;
-    //cout << yg << endl;
-
     //double alpha=1.0, beta=1.0;  // CS solution with simulated scattering
     //double alpha=3.0, beta=1.0;  // ZS solution
     double f=exp(-xi)*(1.0+xi*xi/2.0), alpha=(3.0-2.0*f)/sqrt(1.0+xi*yg), beta=1.0+xi*yg*(1.0-f);
-    
+
     double a=-log(xi)-alpha*yg+log(1.0+xi*yg), gamma=yg/beta;
     
     double zl=(a-2.0*gamma+log(xl))/(2.0*sqrt(gamma));
@@ -198,39 +204,61 @@ double DI_sc_low_z_nu_bin_approx_II(double DIi, double xi, double xl, double xu,
     double zu=(a-2.0*gamma+log(xu))/(2.0*sqrt(gamma));
     double Eu=erf_JC(zu);
     
-    return A*(Eu-El)*exp(-a+gamma)/2.0;
+    return DIi * (exp(-a+gamma)/xi) * (Eu-El)/2.0 * dxi/(xu-xl);
 }
 
-void add_effect_of_electron_scattering(double xi, double dx, double DIi, double yg,
-                                       int index, int inumin, int inumax,
-                                       vector<double> &SDarr)
+//====================================================================================================================
+// discretized in number
+//====================================================================================================================
+double DI_sc_bin_approx_Number(double DIi, double xi, double dxi, double xj, double xl, double xu, double yg)
+{
+    //double alpha=1.0, beta=1.0;  // CS solution with simulated scattering
+    //double alpha=3.0, beta=1.0;  // ZS solution
+    double f=exp(-xi)*(1.0+xi*xi/2.0), alpha=(3.0-2.0*f)/sqrt(1.0+xi*yg), beta=1.0+xi*yg*(1.0-f);
+    
+    double xif=xi*exp(alpha*yg)/(1.0+xi*yg), gamma=yg/beta;
+    double zl=log(xif/xl)/(2.0*sqrt(gamma)), zu=log(xif/xu)/(2.0*sqrt(gamma));
+    double El=erf_JC(zl), Eu=erf_JC(zu);
+    
+    return DIi * (xj/xi) * (El-Eu)/2.0 * dxi/(xu-xl);
+}
+
+//====================================================================================================================
+void add_effect_of_electron_scattering(double DIi, int index, double yg,
+                                       const vector<double> &xarr,
+                                       int inumin, int inumax, vector<double> &SDarr)
 {
     if(!add_e_scat){ SDarr[index]+=DIi; return; }
     
-    if(yg>=1.0e-7 && DIi!=0)
+    //double (*DI_esc)(double, double, double, double, double, double, double)=DI_sc_bin_approx_Intensity;
+    double (*DI_esc)(double, double, double, double, double, double, double)=DI_sc_bin_approx_Number;
+
+    if(yg>=1.0e-7 && DIi!=0.0)
     {
         double eps=1.0e-5;
-        double xl=xi-0.5*dx, xu=xi+0.5*dx;
-        double DIc=DI_sc_low_z_nu_bin_approx_II(DIi, xi, xl, xu, yg), DIj;
+        double xi=xarr[index], xl, xu, dxi;
+
+        // compute bin properties centered on grid-point
+        if(index==0){ dxi=xarr[index+1]-xarr[index]; xl=xi-dxi/2.0; xu=(xarr[index+1]+xi)/2.0; }
+        else if(index==inumax-1){ dxi=xarr[index]-xarr[index-1]; xl=(xi+xarr[index-1])/2.0; xu=xi+dxi/2.0; }
+        else{ dxi=(xarr[index+1]-xarr[index-1])/2.0; xl=(xi+xarr[index-1])/2.0; xu=(xarr[index+1]+xi)/2.0; }
         
+        double DIc=DI_esc(DIi, xi, dxi, xi, xl, xu, yg), DIj;
         SDarr[index]+=DIc;
         
-        for(int t=1; index+t<inumax; t++)
+        for(int j=index+1; j+1<inumax; j++)
         {
-            xl+=dx; xu+=dx;
-            DIj=DI_sc_low_z_nu_bin_approx_II(DIi, xi, xl, xu, yg);
-            DIc+=DIj;
-            SDarr[index+t]+=DIj;
+            xl=(xarr[j]+xarr[j-1])/2.0; xu=(xarr[j+1]+xarr[j])/2.0;
+            DIj=DI_esc(DIi, xi, dxi, xarr[j], xl, xu, yg);
+            SDarr[j]+=DIj;
             if(DIj/DIc<=eps) break;
         }
         
-        xl=xi-0.5*dx; xu=xi+0.5*dx;
-        for(int t=1; index-t>=inumin; t++)
+        for(int j=index-1; j-1>=inumin; j--)
         {
-            xl-=dx; xu-=dx;
-            DIj=DI_sc_low_z_nu_bin_approx_II(DIi, xi, xl, xu, yg);
-            DIc+=DIj;
-            SDarr[index-t]+=DIj;
+            xl=(xarr[j]+xarr[j-1])/2.0; xu=(xarr[j+1]+xarr[j])/2.0;
+            DIj=DI_esc(DIi, xi, dxi, xarr[j], xl, xu, yg);
+            SDarr[j]+=DIj;
             if(DIj/DIc<=eps) break;
         }
     }
@@ -239,6 +267,7 @@ void add_effect_of_electron_scattering(double xi, double dx, double DIi, double 
     return;
 }
 
+//====================================================================================================================
 void evolve_distortion(double ze, double zs, Cosmos &cosm, const vector<double> &xa, vector<double> &DIa)
 {
     int nx=xa.size();
@@ -246,19 +275,22 @@ void evolve_distortion(double ze, double zs, Cosmos &cosm, const vector<double> 
     double tauff_a=(add_ff_eff ? cosm.tau_ff(0.1, zs)-cosm.tau_ff(0.1, ze) : 0.0);
     vector<double> SDarr(nx, 0.0);
     
-    // lower boundary done explicitly
-    double x=xa[0], dx=xa[1]-x;
+    // lower boundary handled explicitly
+    double x=xa[0];
+    // add free-free absorption
     double tauff=tauff_a*(x<=1.0 ? log(2.25/x)/(x*x)/(log(2.25/0.1)/0.01) : 0.0); // simple rescaling
-    double DIi=DIa[0]*exp(-tauff);
-    add_effect_of_electron_scattering(x, dx, DIi, dy, 0, 0, nx, SDarr);
+    double DIi=(add_ff_eff ? DIa[0]*exp(-tauff) : DIa[0]);
+    // add electron scattering
+    add_effect_of_electron_scattering(DIi, 0, dy, xa, 0, nx, SDarr);
     
     for(int f=1; f<nx; f++)
     {
+        x=xa[f];
         // add free-free absorption
-        x=xa[f]; dx=x-xa[f-1];
         tauff=tauff_a*(x<=1.0 ? log(2.25/x)/(x*x)/(log(2.25/0.1)/0.01) : 0.0); // simple rescaling
-        DIi=DIa[f]*exp(-tauff);
-        add_effect_of_electron_scattering(x, dx, DIi, dy, f, 0, nx, SDarr);
+        DIi=(add_ff_eff ? DIa[f]*exp(-tauff) : DIa[f]);
+        // add electron scattering
+        add_effect_of_electron_scattering(DIi, f, dy, xa, 0, nx, SDarr);
     }
     
     for(int f=0; f<nx; f++) DIa[f]=SDarr[f];
@@ -630,6 +662,13 @@ int main(int narg, char *args[])
     cosm.init_splines();
 
     //================================================================================================
+    // prepare grace output
+    //================================================================================================
+#ifdef GRACE_DEFINED
+    if(out_put_GRACE) prepare_Grace();
+#endif
+    
+    //================================================================================================
     // Setting up the hydrogen atom need to be done ONCE only before creating the tables
     //================================================================================================
     Gas_of_Atoms HyAtom(nShells, ZHy, AHy, 0, 1, 0);
@@ -800,7 +839,7 @@ int main(int narg, char *args[])
         compute_source_term_ff(D, Dn_n_f, xarr, dnx_ff_dt);
         compute_source_term_dc(D, Dn_n_f, xarr, dnx_dc_dt);
         
-        if(output_spec && i%20==0)
+        if(output_spec && i%10==0)
             output_spectral_data(D, add, Dn_n_f, xarr, dnx_dt_Hy, dnx_dt_He, dnx_ff_dt, dnx_dc_dt);
         
         //============================================================================================
@@ -833,9 +872,18 @@ int main(int narg, char *args[])
             evolve_distortion(D.z, zarr[i+1], cosm, xarr, I_nu_out_HeII);
         }
         
-        if(i%20==0) output_distortion(add, xarr, cosm.TCMB(0), I_nu_out_HI, I_nu_out_HeII);
+        if(i%10==0) output_distortion(add, xarr, cosm.TCMB(0), I_nu_out_HI, I_nu_out_HeII);
 
         if(verbosity>3) wait_f_r();
+        
+        //==============================================================================================
+        // output to grace (JPEG)
+        //==============================================================================================
+#ifdef GRACE_DEFINED
+        if (!(i%GR_output_step) && out_put_GRACE && GraceIsOpen())
+            
+            output_Grace(D.z, D.Tg, D.Te, xarr, I_nu_out_HI);
+#endif
     }
 
     //================================================================================================
@@ -873,6 +921,13 @@ int main(int narg, char *args[])
     
     bifileHeII.close();
     XifileHeII.close();
+
+    //==============================================================================================
+    // Flush the output buffer and close Grace
+    //==============================================================================================
+#ifdef GRACE_DEFINED
+    if(out_put_GRACE && GraceIsOpen()) GraceClose();
+#endif
 
     return 0;
 }

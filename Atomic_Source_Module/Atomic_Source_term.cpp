@@ -8,6 +8,7 @@
 //
 // Date: Oct-Nov 2017
 //====================================================================================================================
+// 10.03.2018: added setup for centered bins (only affects bf-part)
 // 08.01.2018: added escape probabilies and setup for pre-computed N1s solution
 
 //====================================================================================================================
@@ -43,12 +44,14 @@ bool do_Nnu=1;                      // return N_nu=<2 nu^2/c^2 * dnx_dt>_bin ins
 bool stim_emission=1;               // if factor (1+n_bb) is present or taken out; default == 1
 int verbosity_Atomic_Source_term=0;
 
+#define center_bins                       // if defined then centered bins are used
+
 //====================================================================================================================
 // tuning parameters for free-bound transistions
 //====================================================================================================================
-double thresh_fac=500.0;            // free-bound cross section maximally up to this times the threshold
+double thresh_fac=50.0;            // free-bound cross section maximally up to this times the threshold
 
-double eps_fb=1.0e-16;              // define width of free-bound emission profile based on exponential cutoff
+double eps_fb=1.0e-6;              // define width of free-bound emission profile based on exponential cutoff
 
 //====================================================================================================================
 using namespace std;
@@ -184,7 +187,7 @@ void compute_conductances_bb(int n, int np, int bin, double qe, double (*Dn_n_f)
     // rewrote qnl * R_n_np = qnplp * R_np_n; also np>n
     Transition_Data_A T;
     double x21=const_h_kb*HIA.Level(1).nu_ul(np, n)/Tg;
-    double stim=(stim_emission ? 1.0/one_m_expmx(x21) : 1.0);              // == (1+nij) or 1
+    double stim=(stim_emission ? 1.0/one_m_expmx(x21) : 1.0);                   // == (1+nij) or 1
     double mu21=mu_func(x21, Dn_n_f);
     double Dn_n=Dn_n_f(x21), ex=exp(-x21);
     if(!do_Nnu) stim*=pow(const_cl/HIA.Level(1).nu_ul(np, n), 2)/(2.0*FOURPI);  // conversion to occupation #
@@ -266,13 +269,19 @@ void compute_G_res_fb_serial(Gas_of_Atoms &HIA, double Tg, double Hz, double N1s
     
     vector<double> f_nu(nuarr.size()), f_mu21(nuarr.size()), f_Dnu_stim(nuarr.size());
     
-    for(int kE=0; kE<(int)nuarr.size()-1; kE++)
+    Garr[0]=Garr[nuarr.size()-1]=0.0;
+    for(int kE=1; kE<(int)nuarr.size()-1; kE++)
     {
+#ifndef center_bins
         double nu=(nuarr[kE+1]+nuarr[kE])*0.5;
         double Dnu=nuarr[kE+1]-nuarr[kE];
+#else
+        double nu=nuarr[kE];
+        double Dnu=(nuarr[kE+1]-nuarr[kE-1])*0.5;
+#endif
         double x=const_h_kb*nu/Tg;
         double stim=(stim_emission ? exp(-x)/one_m_expmx(x) : exp(-x)); // == npl or npl / (1+npl)
-        if(do_Nnu) stim*=(2.0*FOURPI)*pow(nu/const_cl, 2);  // conversion to N_nu
+        if(do_Nnu) stim*=(2.0*FOURPI)*pow(nu/const_cl, 2);              // conversion to N_nu
         
         f_nu[kE]=nu;
         f_Dnu_stim[kE]=Dnu*stim;
@@ -286,7 +295,7 @@ void compute_G_res_fb_serial(Gas_of_Atoms &HIA, double Tg, double Hz, double N1s
         int bin=find_frequency_bin(nuarr, nu_nnp);
         int bin_up=find_frequency_bin(nuarr, min(nu_nnp*thresh_fac, nu_nnp+Dnu_th), bin);
         
-        if(bin<=0 || bin>=(int)nuarr.size()-1) continue;
+        if(bin<=1 || bin>=(int)nuarr.size()-1) continue;
         else
         {
             double xc=const_h_kb*HIA.Level(n, 0).Get_nu_ion()/Tg;
@@ -314,10 +323,10 @@ void compute_G_res_fb_serial(Gas_of_Atoms &HIA, double Tg, double Hz, double N1s
 }
 
 //====================================================================================================================
-void compute_G_res_fb_parallel_II(Gas_of_Atoms &HIA, double Tg, double Hz, double N1s, double Te,
-                                  bool Lyc_esc, double (*Dn_n_fptr)(double),
-                                  const vector<double> &nuarr, const vector<double> &bi,
-                                  vector<double> &Garr)
+void compute_G_res_fb_parallel(Gas_of_Atoms &HIA, double Tg, double Hz, double N1s, double Te,
+                               bool Lyc_esc, double (*Dn_n_fptr)(double),
+                               const vector<double> &nuarr, const vector<double> &bi,
+                               vector<double> &Garr)
 {
     //--------------------------------------------------------------------------------------
     // add photoionization profile for unresolved states + DT terms
@@ -329,10 +338,16 @@ void compute_G_res_fb_parallel_II(Gas_of_Atoms &HIA, double Tg, double Hz, doubl
     vector<double> f_nu(nuarr.size()), f_mu21(nuarr.size()), f_Dnu_stim(nuarr.size());
     vector<vector<double> > Gloc(ntotHI);
 
-    for(int kE=0; kE<(int)nuarr.size()-1; kE++)
+    Garr[0]=Garr[nuarr.size()-1]=0.0;
+    for(int kE=1; kE<(int)nuarr.size()-1; kE++)
     {
+#ifndef center_bins
         double nu=(nuarr[kE+1]+nuarr[kE])*0.5;
         double Dnu=nuarr[kE+1]-nuarr[kE];
+#else
+        double nu=nuarr[kE];
+        double Dnu=(nuarr[kE+1]-nuarr[kE-1])*0.5;
+#endif
         double x=const_h_kb*nu/Tg;
         double stim=(stim_emission ? exp(-x)/one_m_expmx(x) : exp(-x)); // == npl or npl / (1+npl)
         if(do_Nnu) stim*=(2.0*FOURPI)*pow(nu/const_cl, 2);  // conversion to N_nu
@@ -353,7 +368,7 @@ void compute_G_res_fb_parallel_II(Gas_of_Atoms &HIA, double Tg, double Hz, doubl
         int bin=find_frequency_bin(nuarr, nu_nnp);
         int bin_up=find_frequency_bin(nuarr, min(nu_nnp*thresh_fac, nu_nnp+Dnu_th), bin);
         
-        if(bin<=0 || bin>=(int)nuarr.size()-1) continue;
+        if(bin<=1 || bin>=(int)nuarr.size()-1) continue;
         else
         {
             double xc=const_h_kb*EL.Get_nu_ion()/Tg;
@@ -374,7 +389,7 @@ void compute_G_res_fb_parallel_II(Gas_of_Atoms &HIA, double Tg, double Hz, doubl
 
     // copy to array for return
     for(int nl=0; nl<ntotHI; nl++)
-        for(int kE=0; kE<(int)nuarr.size()-1; kE++) Garr[kE]+=Gloc[nl][kE];
+        for(int kE=1; kE<(int)nuarr.size()-1; kE++) Garr[kE]+=Gloc[nl][kE];
 
     return;
 }
@@ -389,7 +404,7 @@ void compute_G_res_fb(Gas_of_Atoms &HIA, double Tg, double Hz, double N1s, doubl
     compute_G_res_fb_serial(HIA, Tg, Hz, N1s, Te, Lyc_esc, Dn_n_fptr, nuarr, bi, Garr);
 #else
     //compute_G_res_fb_serial(HIA, Tg, Hz, N1s, Te, Lyc_esc, Dn_n_fptr, nuarr, bi, Garr);
-    compute_G_res_fb_parallel_II(HIA, Tg, Hz, N1s, Te, Lyc_esc, Dn_n_fptr, nuarr, bi, Garr);
+    compute_G_res_fb_parallel(HIA, Tg, Hz, N1s, Te, Lyc_esc, Dn_n_fptr, nuarr, bi, Garr);
 #endif
     return;
 }
