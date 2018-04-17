@@ -49,8 +49,8 @@
 // for atomic source term
 //==================================================================================================
 #include "define_PDE_Atomic_Source_term.h"
-bool include_Atomic_Source_term=0;
-int nShells=3;
+bool include_Atomic_Source_term=1;
+int nShells=10;
 bool do_bb=0, do_fb=1;
 
 //==================================================================================================
@@ -487,8 +487,8 @@ double set_dz_step(double zs, double zin, double zlast_Tshift, double dz_z, doub
     
     dz_z_curr=max(min(dz_z_curr*Dz_fac, 0.05), dz_z); // for 0.1 there is noise around z~2x10^3?
     
-    if(include_Atomic_Source_term && zout<2.0e+4) dz_z_curr=0.005;
-
+    //if(include_Atomic_Source_term && zout<2.0e+4) dz_z_curr=0.005;
+    
     return dz_z_curr;
 }
 
@@ -683,7 +683,7 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
 #ifdef GRACE_DEFINED
     if (!(output_count%GR_output_step) && out_put_GRACE && GraceIsOpen())
         
-        output_Grace(zs, write_to_disk_GRACE, SPDE_D.xarr, Sz.y, exten, output_count, hmode, temp_path);
+        output_Grace(zs, write_to_disk_GRACE, SPDE_D.xarr, Sz.y, SPDE_D.xarr, Sz.y, exten, output_count, hmode, temp_path);
 #endif
 
     //==============================================================================================
@@ -694,7 +694,13 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
     double DTgin0=(define_PDE::Get_Tg()-define_PDE::Get_Tz())/(1.0+zs);
     
     cout << " Entering PDE run. " << endl;
-
+    
+    //==============================================================================================
+    // arrays for atomic transition spectrum
+    //==============================================================================================
+    vector<double> xat_arr, Dn_atomic;
+    Evolve_Atomic_line_spectrum_Solver_Info Dn1_Solver_Data(1000, SPDE_D.xarr[0], SPDE_D.xarr.back());
+    
     //==============================================================================================
 	// the main run
     //==============================================================================================
@@ -743,7 +749,7 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
         //================================================================================
         dz=-dz_z_curr*zin;
         zout=max(ze, zin+dz);
-        
+
         //double Dzm=fabs(dz)/4.0;      // maximal and minimal step;
         double Dzm=fabs(dz)/1.0;      // maximal and minimal step;
         double Dzl=fabs(dz)/80.0;     // usually enough to just use dz
@@ -847,28 +853,29 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
         }
 
         //================================================================================
+        // compute atomic source term and write output to file
+        //================================================================================
+        if(include_Atomic_Source_term && zin<1.0e+6 && zin>700.0)
+        {
+            Evolve_Atomic_line_spectrum(zout, Te, Tz, SPDE_D.xarr, Sz.y,
+                                        cosm, nShells, do_bb, do_fb,
+                                        Dn1_Solver_Data, xat_arr, Dn_atomic);
+        }
+
+        //================================================================================
         // output to grace (JPEG)
         //================================================================================
 #ifdef GRACE_DEFINED
         if (!(output_count%GR_output_step) && out_put_GRACE && GraceIsOpen()) 
             
-            output_Grace(zout, write_to_disk_GRACE, SPDE_D.xarr, Sz.y, 
+            output_Grace(zout, write_to_disk_GRACE,
+                         SPDE_D.xarr, Sz.y, xat_arr, Dn_atomic,
                          exten, output_count, hmode, temp_path);
 #endif
         
         output_count++;
         
         if(show_messages>=2) cout << endl;
-        
-        //================================================================================
-        // compute atomic source term and write output to file
-        //================================================================================
-        if(include_Atomic_Source_term && zin<1.0e+6)
-        {
-            vector<double> dnx_dz(SPDE_D.xarr.size());
-            compute_source_terms_atomic(zout, cosm, nShells, SPDE_D.xarr, Sz.y,
-                                        Tg, Te, do_bb, do_fb, dnx_dz, 1);
-        }
 
         zin=zout;
     }

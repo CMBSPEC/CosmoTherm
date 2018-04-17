@@ -49,7 +49,7 @@ extern bool include_Atomic_Source_term;
 extern int nShells;
 extern bool do_bb, do_fb;
 
-int Atomic_approx=2;
+int Atomic_approx=0;
 double z_crit_atomic=1.0e+5;
 
 //==================================================================================================
@@ -1041,7 +1041,7 @@ void PDE_CODE_def(int neq, double z,
             cout << " adding atomic transistions " << endl;
             vector<double> dnx_dz(xi.size());
             compute_source_terms_atomic(z, *(DEF->cosm), nShells, xi, yi,
-                                        DEF->Tg, DEF->Te, do_bb, do_fb, dnx_dz);
+                                        DEF->Tg, DEF->Te, do_bb, do_fb, xi, dnx_dz);
             
             for(int i=1; i<(int)xi.size()-1; i++) f[i]+=dnx_dz[i];
         }
@@ -1137,7 +1137,7 @@ void PDE_CODE_def(int neq, double z,
             vector<double> dnx_dz(xi.size());
             
             cout << xi.size() << " " << neq << endl;
-            compute_source_terms_atomic(z, *(DEF->cosm), nShells, xi, yi, DEF->Tg, DEF->Te, do_bb, do_fb, dnx_dz);
+            compute_source_terms_atomic(z, *(DEF->cosm), nShells, xi, yi, DEF->Tg, DEF->Te, do_bb, do_fb, xi, dnx_dz);
         }
     }
 */    //==============================================================================================

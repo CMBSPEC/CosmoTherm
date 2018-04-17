@@ -21,11 +21,12 @@
 using namespace std;
 
 void compute_source_terms_atomic(double z, Cosmos &cosm, int nShells,
-                                 const vector<double> &xarr,
-                                 const vector<double> &Dnarr,
+                                 const vector<double> &xarr,    // frequency array from CosmoTherm
+                                 const vector<double> &Dnarr,   // input distortion from CosmoTherm
                                  double Tg, double Te,
                                  bool do_bb, bool do_fb,
-                                 vector<double> &dnx_dz,
+                                 const vector<double> &xat_arr, // frequency array for atomic transition distortion
+                                 vector<double> &dnx_dz,        // atomic emission
                                  bool do_output=0);
 
 void compute_sigma_atomic(double z, Cosmos &cosm, int nShells,
@@ -55,6 +56,62 @@ double compute_T_atomic_drho(double z,
                              const vector<double> Int_li,
                              int nShells,
                              const vars_PDE_def &DEF);
+
+//==================================================================================================
+struct Solution_Info
+{
+    double z, Tz, Te;
+    int nx;
+    vector<double> xa, ya; // frequency-dependent solution
+};
+
+struct Evolve_Atomic_line_spectrum_Solver_Info
+{
+    PDE_Stepper_Data PDE;
+    Cosmos *cosm;
+    
+    // solutions for Dn0
+    Solution_Info Sol_interpol;
+    Solution_Info Sol;
+    Solution_Info Solm1;
+    Solution_Info Solm2;
+    
+    // solutions for Dn1
+    Solution_Info Sol1;
+    vector<double> dnx_dz;
+    
+    // define frequency grid settings
+    int nx1;
+    double xmin, xmax, dlnx;
+    
+    // PDE solver variables
+    double theta;
+    
+    //================================================================================
+    // default values set through constructors. This will do adiabatic heating case
+    //================================================================================
+    Evolve_Atomic_line_spectrum_Solver_Info()
+    {
+        nx1=1000;
+        xmin=1.0e-5; xmax=150.0;
+        theta=0.51;
+    }
+    
+    Evolve_Atomic_line_spectrum_Solver_Info(int nx, double xl, double xm)
+    {
+        nx1=nx;
+        xmin=xl; xmax=xm;
+    }
+};
+
+int Evolve_Atomic_line_spectrum(double ze, double Te, double Tz,
+                                const vector<double> &xarr,
+                                const vector<double> &yarr,
+                                Cosmos &cosm,
+                                int nShells, bool do_bb, bool do_fb,
+                                Evolve_Atomic_line_spectrum_Solver_Info &D,
+                                vector<double> &x1a,
+                                vector<double> &y1a);
 
 #endif
 //==================================================================================================

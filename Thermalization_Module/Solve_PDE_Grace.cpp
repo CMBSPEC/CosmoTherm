@@ -198,79 +198,99 @@ void prepare_Grace(bool write_to_disk)
 // output figure
 //==================================================================================================
 void output_Grace(double zout, bool write_to_disk,
-                  vector<double> &xarr, vector<double> &yarr,
-                  string exten, int output_count, 
+                  const vector<double> &xarr, vector<double> &yarr,
+                  const vector<double> &x2arr, vector<double> &y2arr,
+                  string exten, int output_count,
                   int Te_mode, string path)
 {
     //==============================================================================================
     // preparations for G0
     //==============================================================================================
-	GracePrintf("KILL G0.S0");
-	GracePrintf("KILL G0.S1");
-	GracePrintf("KILL G0.S2");
-	GracePrintf("KILL G0.S3");
-	//
-	GracePrintf("G0.s0 LINEWIDTH 1.5");
+    GracePrintf("KILL G0.S0");
+    GracePrintf("KILL G0.S1");
+    GracePrintf("KILL G0.S2");
+    GracePrintf("KILL G0.S3");
+    //
+    GracePrintf("G0.s0 LINEWIDTH 1.5");
     GracePrintf("G0.s0 LINESTYLE 1");
-	GracePrintf("G0.s0 on");
+    GracePrintf("G0.s0 on");
     if(print_sel=="DIx") GracePrintf("G0.s0 LEGEND \"\\4Total Signal\"");
-	//
-	GracePrintf("G0.s1 COLOR 2");
-	GracePrintf("G0.s1 LINESTYLE 3");
+    //
+    GracePrintf("G0.s1 COLOR 2");
+    GracePrintf("G0.s1 LINESTYLE 3");
     GracePrintf("G0.s1 LINEWIDTH 1");
-	GracePrintf("G0.s1 on");
+    GracePrintf("G0.s1 on");
     if(print_sel=="DIx") GracePrintf("G0.s1 LEGEND \"\\4Temperature removed\"");
-	//
-	GracePrintf("G0.s2 COLOR 2");
-	GracePrintf("G0.s2 LINESTYLE 2");
-    GracePrintf("G0.s2 LINEWIDTH 1");
-	GracePrintf("G0.s2 on");
-	//
-	GracePrintf("G0.s3 COLOR 4");
-	GracePrintf("G0.s3 LINESTYLE 4");
+    //
+    GracePrintf("G0.s2 COLOR 4");
+    GracePrintf("G0.s2 LINESTYLE 3");
+    GracePrintf("G0.s2 LINEWIDTH 2");
+    GracePrintf("G0.s2 on");
+    if(print_sel=="DIx") GracePrintf("G0.s2 LEGEND \"\\4Atomic emission (rescaled)\"");
+    //
+    GracePrintf("G0.s3 COLOR 4");
+    GracePrintf("G0.s3 LINESTYLE 4");
     GracePrintf("G0.s3 LINEWIDTH 1");
-	GracePrintf("G0.s3 on");
-	
+    GracePrintf("G0.s3 on");
+    
     //==============================================================================================
     // preparations for G1
     //==============================================================================================
-	GracePrintf("KILL G1.S0");
-	GracePrintf("KILL G1.S1");
-	GracePrintf("KILL G1.S2");
-	GracePrintf("KILL G1.S3");
-	//
-	GracePrintf("G1.s0 LINEWIDTH 1.5");
-	GracePrintf("G1.s0 on");
-	//
-	GracePrintf("G1.s1 COLOR 1");
-	GracePrintf("G1.s1 LINESTYLE 1");
-	GracePrintf("G1.s1 on");
-	//
-	GracePrintf("G1.s2 COLOR 2");
-	GracePrintf("G1.s2 LINESTYLE 3");
-	GracePrintf("G1.s2 on");
-
+    GracePrintf("KILL G1.S0");
+    GracePrintf("KILL G1.S1");
+    GracePrintf("KILL G1.S2");
+    GracePrintf("KILL G1.S3");
+    //
+    GracePrintf("G1.s0 LINEWIDTH 1.5");
+    GracePrintf("G1.s0 on");
+    //
+    GracePrintf("G1.s1 COLOR 1");
+    GracePrintf("G1.s1 LINESTYLE 1");
+    GracePrintf("G1.s1 on");
+    //
+    GracePrintf("G1.s2 COLOR 2");
+    GracePrintf("G1.s2 LINESTYLE 3");
+    GracePrintf("G1.s2 on");
+    
     //==============================================================================================
     vector<double> K=define_PDE::Get_Kx();
     const inputs_PDE_def inputs=Get_inputs_PDE_Data();
-
+    
     //==============================================================================================
     // effective temperature shift with respect to photon number
     //==============================================================================================
     double DelTeffN=define_PDE::Get_DTg_eff_N()/define_PDE::Get_Tg();
-
+    
     //==============================================================================================
     // find index with x~5 and compute G(x) [used as criterion to shift temperature]
     //==============================================================================================
     int index_x5=yarr.size()-2;
-//    do index_x5--;
-//    while(xarr[index_x5]>=1.0);
+    //    do index_x5--;
+    //    while(xarr[index_x5]>=1.0);
     double xref=xarr[index_x5];
     double munorm=compute_mu(xref,
                              yarr[index_x5]+temperature_shift(xref, DelTeffN),
                              define_PDE::Get_Tg()*(1.0+DelTeffN),
                              define_PDE::Get_Te());
-
+    
+    //==============================================================================================
+    // find maximum of DI and then compare with DI_atomic
+    //==============================================================================================
+    double DI1max=1.0e-300, DI2max=1.0e-300, scale_DI2=1.0;
+    for(int i=0; i<(int)xarr.size(); i++)
+    {
+        double x3=pow(xarr[i], 3);
+        if(fabs(yarr[i] *x3)>DI1max) DI1max=fabs(yarr[i] *x3);
+        if(xarr[i]>50.0) break;
+    }
+    for(int i=0; i<(int)x2arr.size(); i++)
+    {
+        double x3=pow(x2arr[i], 3);
+        if(fabs(y2arr[i]*x3)>DI2max) DI2max=fabs(y2arr[i]*x3);
+        if(xarr[i]>50.0) break;
+    }
+    scale_DI2=DI1max/DI2max;
+    
     //==============================================================================================
     // approximations for mu following C13 (arXiv:1312.6030)
     //==============================================================================================
@@ -279,11 +299,11 @@ void output_Grace(double zout, bool write_to_disk,
                          define_PDE::Get_Np(),
                          define_PDE::Get_NHeII(),
                          define_PDE::Get_NHeIII());
-
+    
     double normfac0=exp(-xc/xref);
     
     double dlogmudy_a=-0.7769*xc;
-//    double dlogmudy_a=-(0.7769-0.1007)*xc;
+    //    double dlogmudy_a=-(0.7769-0.1007)*xc;
     double Aa=1.0-(1.091-log(xc))*dlogmudy_a;
     double normfaca=Aa*exp(-xc/xref)+dlogmudy_a*log(xref/xc)*exp(-xc/xref);
     
@@ -294,19 +314,19 @@ void output_Grace(double zout, bool write_to_disk,
     //double dlogmudy_b=-0.7769*xc;
     //double Ab=-2.19229*(1.0-0.8364256*xc*log(xc))/xc*dlogmudy_b;
     //double normfacb=Ab*exp(-xc/xref)+dlogmudy_b*log(xref/xc)*exp(-xc/xref);
-
+    
     double dlogmudy_b=-0.7769*xc/1.7;
     double Ab=1.0+0.336*pow(xc, 0.598);
     double normfacb=Ab*exp(-xc/xref)+dlogmudy_b*log(xref/xc)*exp(-xc/xref)+D_mu_func(xref, xc)*dlogmudy_b;
-
+    
     //==============================================================================================
     // main output
     //==============================================================================================
     int mem=calc_spline_coeffies_JC((int)xarr.size(), &xarr[0], &yarr[0], "spec");
-
+    
     for (int i = 0; i < (int)xarr.size(); i++)
-	{
-		double xxx=xarr[i];
+    {
+        double xxx=xarr[i];
         
         //==========================================================================================
         // temperature part
@@ -346,9 +366,9 @@ void output_Grace(double zout, bool write_to_disk,
         }
         
         //==========================================================================================
-		if(print_sel=="DIx")
+        if(print_sel=="DIx")
         {
-            double Dnu=yarr[i]*pow(xxx, 3);
+            double Dnu=yarr[i]*pow(xxx, 3)*270.0e+6;
             
             if(Te_mode==9)
             {
@@ -356,21 +376,23 @@ void output_Grace(double zout, bool write_to_disk,
                 
                 double DTref_Tgin=define_PDE::Get_DT_Tg_shift_tot();
                 double xs=xxx, x=xs/(1.0+DTref_Tgin);
- 
+                
                 // interpolate spectrum Dn(x) --> Dn(x*)
                 if(x<xarr[0]) yarr[i]=yarr[0];
                 else if(x>xarr[xarr.size()-1]) Dnu=yarr[xarr.size()-1];
                 else Dnu=calc_spline_JC(x, mem);
-                Dnu*=pow(xxx, 3)*270.0e+6; // 270e+6 is conversion to Jy/sr
+                Dnu*=pow(xxx, 3); // 270e+6 is conversion to Jy/sr
                 
                 // the solver treats the temperature part separately. Thus, shift back.
                 Dnu+=temperature_shift(xs, -DTref_Tgin/(1.0+DTref_Tgin))*pow(xxx, 3);
+                
+                Dnu*=270.0e+6; // 270e+6 is conversion to Jy/sr
             }
             
             //======================================================================================
             // shift by number conservation if requested [JC mod Oct 13th, 2013]
             //======================================================================================
-            double Dnueff=(remove_DT ? temperature_shift(xxx, DelTeffN)*pow(xxx, 3) : 0.0);
+            double Dnueff=(remove_DT ? temperature_shift(xxx, DelTeffN)*pow(xxx, 3) : 0.0)*270.0e+6;
             
             GracePrintf("G0.s0 point %10.40f, %10.40f", xxx, Dnu);
             if(remove_DT) GracePrintf("G0.s1 point %10.40f, %10.40f", xxx, Dnu+Dnueff);
@@ -393,12 +415,22 @@ void output_Grace(double zout, bool write_to_disk,
         //yt=pow(xe, 3)*superposition_of_bb(xxx, 1.0, Dye);
         //GracePrintf("g0.s2 point %10.40f, %10.40f", xxx, yt);
     }
-
+    
+    //======================================================================================
+    // distortion become of atomic transitions
+    //======================================================================================
+    for (int i = 0; i < (int)x2arr.size(); i++)
+    {
+        double xxx=x2arr[i];
+        double DI_atom=scale_DI2 * y2arr[i]*pow(xxx, 3)*270.0e+6;
+        GracePrintf("G0.s2 point %10.40f, %10.40f", xxx, DI_atom);
+    }
+    
     free_spline_JC(mem);
-
+    
     string command, dumstr;
     
-    if(write_to_disk) 
+    if(write_to_disk)
     {
         string namef=path+"./temp/JPEG/sol"+exten+"."+int_to_string(output_count, 5)+".jpg";
         command="PRINT TO \""+namef+"\"";
@@ -415,14 +447,14 @@ void output_Grace(double zout, bool write_to_disk,
     strTb.precision(3);
     
     if(Te_mode==0) command="TITLE \"\\4No energy injection\"";
-    else if(Te_mode==1) 
+    else if(Te_mode==1)
     {
         command="TITLE \"\\4Annihilating particle";
         strT << inputs.f_ann;
         dumstr= strT.str();
         command+=" ( \\1f\\0\\sann\\N = " + dumstr + " )\"";
-    }        
-    else if(Te_mode==2) 
+    }
+    else if(Te_mode==2)
     {
         command="TITLE \"\\4Decaying particle";
         strT << 1.0/inputs.Gamma_X;
@@ -431,7 +463,7 @@ void output_Grace(double zout, bool write_to_disk,
         command+=" ( \\1t\\0\\sX\\N = " + dumstr + " and ";
         dumstr= strTb.str();
         command+="\\1f\\0\\sX\\N = " + dumstr + " )\"";
-    }        
+    }
     else if(Te_mode==3)
     {
         command="TITLE \"\\4Quasi-instantaneous energy release";
@@ -441,7 +473,7 @@ void output_Grace(double zout, bool write_to_disk,
         command+=" ( \\1f\\0\\s\\xd\\0\\N = " + dumstr + " and ";
         dumstr= strTb.str();
         command+="\\1z\\0\\sh\\N = " + dumstr + " )\"";
-    }        
+    }
     else if(Te_mode==4)
     {
         command="TITLE \"\\4Dissipation of acoustic modes (Hu1994)";
@@ -451,7 +483,7 @@ void output_Grace(double zout, bool write_to_disk,
         command+=" ( \\1f\\0\\s\\xd\\0\\N = " + dumstr + " and ";
         dumstr= strTb.str();
         command+="\\1z\\0\\sh\\N = " + dumstr + " )\"";
-    }        
+    }
     else if(Te_mode==5)
     {
         command="TITLE \"\\4Specified heating rate for electrons";
@@ -461,7 +493,7 @@ void output_Grace(double zout, bool write_to_disk,
         command+=" ( \\1f\\0\\s\\xd\\0\\N = " + dumstr + " and ";
         dumstr= strTb.str();
         command+="\\1z\\0\\sh\\N = " + dumstr + " )\"";
-    }        
+    }
     else if(Te_mode==6)
     {
         command="TITLE \"\\4Dissipation of acoustic modes (CKS2012)";
@@ -471,7 +503,7 @@ void output_Grace(double zout, bool write_to_disk,
         command+=" ( \\1n\\0\\sS\\0\\N = " + dumstr + " and ";
         dumstr= strTb.str();
         command+="\\1n\\0\\srun\\N = " + dumstr + " )\"";
-    }        
+    }
     else if(Te_mode==9)
     {
         command="TITLE \"\\4Photon injection problem";
@@ -482,46 +514,46 @@ void output_Grace(double zout, bool write_to_disk,
         dumstr= strTb.str();
         command+="\\xD\\1N\\0/\\1N\\0\\N = " + dumstr + " )\"";
     }
-	GracePrintf(command.c_str());
+    GracePrintf(command.c_str());
     
     //==============================================================================================
     // show redshift and other info as subtitle
     //==============================================================================================
     std::ostringstream strs;
-	strs.precision(3);
-	strs << scientific << zout;
-	dumstr= strs.str();
+    strs.precision(3);
+    strs << scientific << zout;
+    dumstr= strs.str();
     command="SUBTITLE \"\\1z\\0 = "+dumstr+"   ||   ";
-
-	strs.str("");
+    
+    strs.str("");
     strs << scientific << define_PDE::Get_Drhoe(); // == Te/Tg-1
-	dumstr=strs.str();
+    dumstr=strs.str();
     command+="\\xD\\1T\\s\\0e\\N / \\1T\\s\\xg\\N\\0 = "+dumstr+"   ||   ";
-
+    
     strs.str("");
     strs << scientific << define_PDE::Get_Tg_eff_rho()/define_PDE::Get_Tz()-1.0;
-	dumstr=strs.str();
+    dumstr=strs.str();
     command+="\\xD\\1T\\s\\0eff\\N / \\1T\\s\\1z\\N\\0 = "+dumstr+"   ||   ";
     
     strs.str("");
     strs << scientific << define_PDE::Get_ye();
-	dumstr=strs.str();
+    dumstr=strs.str();
     command+="\\1y\\s\\0e\\N = "+dumstr+"\"";
     //==============================================================================================
-
-	GracePrintf(command.c_str());
+    
+    GracePrintf(command.c_str());
     GracePrintf("AUTOSCALE YAXES");
     
-	GracePrintf("FOCUS G1");
+    GracePrintf("FOCUS G1");
     GracePrintf("AUTOSCALE YAXES");
-
+    
     if(write_to_disk) GracePrintf("PRINT");
-	GracePrintf("redraw");
-		
-	//wait_f_r();
-
-	return;
-}			
+    GracePrintf("redraw");
+    
+    //wait_f_r();
+    
+    return;
+}
 
 //==================================================================================================
 //==================================================================================================
