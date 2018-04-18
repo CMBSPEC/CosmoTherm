@@ -45,9 +45,6 @@
 // for atomic source term
 //==================================================================================================
 #include "define_PDE_Atomic_Source_term.h"
-extern bool include_Atomic_Source_term;
-extern int nShells;
-extern bool do_bb, do_fb;
 
 int Atomic_approx=0;
 double z_crit_atomic=1.0e+5;
@@ -73,9 +70,16 @@ struct define_PDE_runflags
 {
     bool emission;
     bool escattering;
+    
+    // default setting
+    define_PDE_runflags()
+    {
+        emission=1;
+        escattering=1;
+    }
 };
 
-define_PDE_runflags def_run={1, 1};  // default setting
+define_PDE_runflags def_run;
 
 //--------------------------------------------------------------------------------------------------
 // use derivative extrapolation for upper boundary condition at low z [JC, Nov 2017]
@@ -370,8 +374,9 @@ void initialze_PDE_def_vars(int emission_mode,
     //==============================================================================================
     // don't include cooling term when calculating J_function or Greens functions!
     //==============================================================================================
-    DEF->include_Hubble=(!(heating_mode==6 || heating_mode==7 || heating_mode==9) ? 1 : 0);
-        
+    DEF->include_Hubble=startup.include_Hubble;
+    DEF->include_Hubble=(!(heating_mode==6 || heating_mode==7 || heating_mode==9) ? DEF->include_Hubble : 0);
+    
     //==============================================================================================
     // compute the initial temperature and rescale if requested
     //==============================================================================================
@@ -788,8 +793,8 @@ void add_photon_emission_atomic(double z, vars_PDE_def &V,
     double kappa_emission=-V.tau_C/V.Hz/(1.0+z);
     
     vector<double> sigma(xi.size());
-    //compute_sigma_atomic(z, *(V.cosm), nShells, xi, V.Tg, V.Te, do_bb, do_fb, sigma, 1);
-    compute_sigmaLyc_atomic(z, *(V.cosm), nShells, xi, V.Tg, V.Te, sigma, 1);
+    //compute_sigma_atomic(z, *(V.cosm), V.inputs.nShells, xi, V.Tg, V.Te, V.inputs.bb_trans, V.inputs.fb_trans, sigma, 1);
+    compute_sigmaLyc_atomic(z, *(V.cosm), V.inputs.nShells, xi, V.Tg, V.Te, sigma, 1);
     
     for(int k=0; k<(int)xi.size(); k++)
     {
@@ -812,30 +817,32 @@ void def_thermalization(double z, const vector<double> &xi,
                         vector<double> &Ai, vector<double> &Bi, 
                         vector<double> &Ci, vector<double> &Di)
 {
+    vars_PDE_def *DEF=&def_PDE_thermalization_Vars;
+
     //==============================================================================================
     // emission and absorption term only
     //==============================================================================================
     if(def_run.emission && !def_run.escattering) 
-        add_photon_emission(z, def_PDE_thermalization_Vars, xi, Ai, Bi, Ci, Di);
+        add_photon_emission(z, *DEF, xi, Ai, Bi, Ci, Di);
     
     //==============================================================================================
     // electron scattering only
     //==============================================================================================
     if(!def_run.emission && def_run.escattering) 
-        add_electron_scattering(z, def_PDE_thermalization_Vars, xi, Ai, Bi, Ci, Di);
+        add_electron_scattering(z, *DEF, xi, Ai, Bi, Ci, Di);
     
     //==============================================================================================
     // both on emission and absorption and electron scattering
     //==============================================================================================
     if(def_run.emission && def_run.escattering) 
-        add_emission_e_scat(z, def_PDE_thermalization_Vars, xi, Ai, Bi, Ci, Di);
-//        add_emission_e_scat_linearized(z, def_PDE_thermalization_Vars, xi, Ai, Bi, Ci, Di);
+        add_emission_e_scat(z, *DEF, xi, Ai, Bi, Ci, Di);
+//        add_emission_e_scat_linearized(z, *DEF, xi, Ai, Bi, Ci, Di);
 
     //==============================================================================================
     // add effect of atomic transitions purely using Ne NH c sig_at [1-n {exp(xe)-1} ] term
     //==============================================================================================
-    if(include_Atomic_Source_term && Atomic_approx==1 && z < z_crit_atomic)
-        add_photon_emission_atomic(z, def_PDE_thermalization_Vars, xi, Ci, Di);
+    if(DEF->inputs.include_Atomic_Source_term && Atomic_approx==1 && z < z_crit_atomic)
+        add_photon_emission_atomic(z, *DEF, xi, Ci, Di);
     
     return;
 }
@@ -893,9 +900,9 @@ void def_drho_dz_f(double z,
     {
         double HDCBR=compute_TDC_BR(xi, yi, PDE_D.LG.Int_li, DEF.phi, DEF)/(4.0*DEF.G31*DEF.Th_g);
 
-        if(include_Atomic_Source_term==1 && Atomic_approx==1 && z < z_crit_atomic)
+        if(DEF.inputs.include_Atomic_Source_term==1 && Atomic_approx==1 && z < z_crit_atomic)
         {
-            double Hatomic=compute_T_atomic(z, xi, yi, PDE_D.LG.Int_li, DEF.phi, nShells, DEF);
+            double Hatomic=compute_T_atomic(z, xi, yi, PDE_D.LG.Int_li, DEF.phi, DEF.inputs.nShells, DEF);
             cout << HDCBR << " " << Hatomic << endl;
             HDCBR+=Hatomic;
         }
@@ -1036,12 +1043,14 @@ void PDE_CODE_def(int neq, double z,
         //==========================================================================================
         // add atomic emission and absorption term
         //==========================================================================================
-        if(include_Atomic_Source_term && Atomic_approx==2 && z<z_crit_atomic)
+        if(DEF->inputs.include_Atomic_Source_term && Atomic_approx==2 && z<z_crit_atomic)
         {
             cout << " adding atomic transistions " << endl;
             vector<double> dnx_dz(xi.size());
-            compute_source_terms_atomic(z, *(DEF->cosm), nShells, xi, yi,
-                                        DEF->Tg, DEF->Te, do_bb, do_fb, xi, dnx_dz);
+            compute_source_terms_atomic(z, *(DEF->cosm), DEF->inputs.nShells, xi, yi,
+                                        DEF->Tg, DEF->Te,
+                                        DEF->inputs.bb_trans, DEF->inputs.fb_trans,
+                                        xi, dnx_dz);
             
             for(int i=1; i<(int)xi.size()-1; i++) f[i]+=dnx_dz[i];
         }
@@ -1132,12 +1141,15 @@ void PDE_CODE_def(int neq, double z,
         cout << " correction evaluation " << endl;
         for(int i=0; i<neq; i++) f[i]=0.0;
         
-        if(include_Atomic_Source_term && z<z_crit_atomic)
+        if(DEF->inputs.include_Atomic_Source_term && z<z_crit_atomic)
         {
             vector<double> dnx_dz(xi.size());
             
             cout << xi.size() << " " << neq << endl;
-            compute_source_terms_atomic(z, *(DEF->cosm), nShells, xi, yi, DEF->Tg, DEF->Te, do_bb, do_fb, xi, dnx_dz);
+            compute_source_terms_atomic(z, *(DEF->cosm), V.inputs.nShells, xi, yi,
+                                        DEF->Tg, DEF->Te,
+                                        DEF->inputs.bb_trans, DEF->inputs.fb_trans,
+                                        xi, dnx_dz);
         }
     }
 */    //==============================================================================================

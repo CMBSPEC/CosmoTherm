@@ -30,64 +30,6 @@
 #include "Solve_PDE.h"
 
 //==================================================================================================
-struct inputs_PDE_def : common_Solve_PDE_def_PDE_vars
-{
-    // extra parameters for delta function energy release
-    double sig_h, t_h, dzh;
-    
-    // derived parameter decaying particle cases
-    double Gamma_X;
-    
-    // derived parameter photon injection problems
-    double Drho_rho_inj, sig_inj;
-    
-    // to pass on interpolation function for heating rate from file
-    int mem_index_heating;
-    
-    //================================================================================
-    // default values set through constructors. This will do adiabatic heating case
-    //================================================================================
-    inputs_PDE_def() : common_Solve_PDE_def_PDE_vars()
-    {
-        sig_h=t_h=dzh=0.0;
-        Gamma_X=0.0;
-        Drho_rho_inj=sig_inj=0.0;
-        mem_index_heating=10001;
-    }
-    
-    //================================================================================
-    // copy values from base class
-    //================================================================================
-    inputs_PDE_def(const inputs_Solve_PDE &D) : inputs_PDE_def()
-    {
-        heating_mode=D.heating_mode;
-        zs=D.zs; ze=D.ze;
-        f_h=D.f_h; z_h=D.z_h;
-        f_ann=D.f_ann;
-        f_X=D.f_X; z_X=D.z_X;
-        A0=D.A0; k0=D.k0;
-        nS=D.nS; nrun=D.nrun;
-        xinj=D.xinj; DN_N_inj=D.DN_N_inj;
-        mu_in=D.mu_in;
-    }
-    
-    //================================================================================
-    void show_inputs_PDE_def()
-    {
-        show_common_Solve_PDE_def_PDE_vars();
-        cout << " inputs_PDE_def :: show_inputs_PDE_def()"
-             << " derived parameters " << endl;
-        cout << " sig_h= " << sig_h << " t_h=" << t_h << " dzh= " << dzh << endl;
-        cout << " Gamma_X= " << Gamma_X << endl;
-        cout << " Drho_rho_inj= " << Drho_rho_inj << " sig_inj= " << sig_inj << endl;
-        cout << " mem_index_heating= " << mem_index_heating << endl;
-        cout << endl;
-
-        return;
-    }
-};
-
-//==================================================================================================
 struct vars_PDE_def
 {
     inputs_PDE_def inputs;

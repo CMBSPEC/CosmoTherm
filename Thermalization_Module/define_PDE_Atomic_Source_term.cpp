@@ -1,14 +1,14 @@
-//==================================================================================================
+//====================================================================================================================
 //
 // Purpose: Setup Atomic source term part
 //
-//==================================================================================================
+//====================================================================================================================
 //
 // Author: Jens Chluba
 // first implementation: Nov 2017
-// last modification   : Nov 2017
+// last modification   : Apr 2018
 ///
-//==================================================================================================
+//====================================================================================================================
 #include <iostream>
 #include <string>
 #include <fstream>
@@ -19,18 +19,22 @@
 #include "routines.h"
 #include "Cosmos.h"
 #include "Atom.h"
+#include "Gaunt_factors.h"
+#include "Spectral_functions.h"
 #include "define_PDE_Atomic_Source_term.h"
 #include "Atomic_Source_term.h"
 #include "PDE_solver.h"
 
 using namespace std;
 
-//==================================================================================================
+//====================================================================================================================
 // Gobal variables
-//==================================================================================================
+//====================================================================================================================
 bool Atoms_are_initialized=0;
 bool Lyn_esc=1, Lyc_esc=1;
 bool include_HeII=1;
+bool add_e_scat=1;
+bool add_ff_eff=1;
 
 Gas_of_Atoms HIA, HeIIA;
 
@@ -38,7 +42,7 @@ Gas_of_Atoms HIA, HeIIA;
 Sparse_Matrix MatHI;
 Sparse_Matrix MatHeII;
 
-//==================================================================================================
+//====================================================================================================================
 struct Interpolation_data
 {
     vector<double> xea;
@@ -104,7 +108,7 @@ void output_spectral_data_tests(Interpolation_data &ID)
     return;
 }
 
-//==================================================================================================
+//====================================================================================================================
 void setup_Atoms(int nShells, bool &Atoms_on)
 {
     HIA.init(nShells, 1, 1.0, 0, 1, 0);
@@ -121,7 +125,7 @@ void setup_Atoms(int nShells, bool &Atoms_on)
     return;
 }
 
-//==================================================================================================
+//====================================================================================================================
 void setup_interpolation_mem(const vector<double> &xarr)
 {
     It_Data.xea=xarr; It_Data.logxea=xarr; It_Data.dn_n=xarr;
@@ -132,7 +136,7 @@ void setup_interpolation_mem(const vector<double> &xarr)
     return;
 }
 
-//==================================================================================================
+//====================================================================================================================
 void compute_source_terms_atomic(double z, Cosmos &cosm, int nShells,
                                  const vector<double> &xarr,    // frequency array from CosmoTherm
                                  const vector<double> &Dnarr,   // input distortion from CosmoTherm
@@ -142,24 +146,26 @@ void compute_source_terms_atomic(double z, Cosmos &cosm, int nShells,
                                  vector<double> &dnx_dz,        // atomic emission
                                  bool do_output)
 {
-    //==============================================================================================
+    //================================================================================================================
     // Atomic species
-    //==============================================================================================
+    //================================================================================================================
     if(!Atoms_are_initialized) setup_Atoms(nShells, Atoms_are_initialized);
     
-    //==============================================================================================
+    //================================================================================================================
     // set up interpolation functions
-    //==============================================================================================
+    //================================================================================================================
     if(It_Data.xea.size()==0) setup_interpolation_mem(xarr);
     
-    //----------------------------------------------------------------------------------------------
+    //----------------------------------------------------------------------------------------------------------------
     // convert solution
-    //----------------------------------------------------------------------------------------------
+    //----------------------------------------------------------------------------------------------------------------
     for(int k=0; k<(int)xarr.size(); k++)
     {
         double x=xarr[k], xe=xarr[k]*Tg/Te;
         double Dnbb_nbb=-one_m_expmx(x-xe)/one_m_expmx(x), expmxe=exp(-xe);
         It_Data.xea[k]=xe; It_Data.logxea[k]=log(xe);
+        // do not include change in frequency grid. Avoids spikiness of emission terms ???
+        //It_Data.xea[k]=x; It_Data.logxea[k]=log(x);
         // conversion to Dn/npl for npl(Te)
         It_Data.dn_n[k]=(Dnarr[k]*one_m_expmx(xe)+Dnbb_nbb*expmxe)/expmxe; // == (Dn+npl-nple)/nple
     }
@@ -167,9 +173,9 @@ void compute_source_terms_atomic(double z, Cosmos &cosm, int nShells,
     It_Data.xemin=It_Data.xea[0];
     It_Data.xemax=It_Data.xea.back();
 
-    //==============================================================================================
+    //================================================================================================================
     // redshift dependent info
-    //==============================================================================================
+    //================================================================================================================
     // Tg == Te since B_nu(Te) is used as reference
     all_z_dep_vars P=It_Data.D;
     P.z=z; P.Tg=Te; P.TCMB=cosm.TCMB(z); P.Te=Te;
@@ -177,9 +183,9 @@ void compute_source_terms_atomic(double z, Cosmos &cosm, int nShells,
     P.NHeII=cosm.NHeII(z); P.NHeIII=cosm.NHeIII(z);
     P.Hz=cosm.H(z);
 
-    //==============================================================================================
+    //================================================================================================================
     // compute the source term
-    //==============================================================================================
+    //================================================================================================================
     for(int k=0; k<It_Data.nxe-1; k++) It_Data.dn_dt_HI[k]=It_Data.dn_dt_HeII[k]=0.0;
 
     // HI contribution
@@ -201,18 +207,18 @@ void compute_source_terms_atomic(double z, Cosmos &cosm, int nShells,
         //compute_source_term_Lyc_eq(P, HeIIA, It_Data.xea, Dn_n_function, It_Data.dn_dt_HeII);
     }
     
-    //============================================================================================
+    //================================================================================================================
     // output to file
-    //============================================================================================
+    //================================================================================================================
     if(do_output) output_spectral_data_tests(It_Data);
     
-    //==============================================================================================
+    //================================================================================================================
     // convert source term
-    //==============================================================================================
+    //================================================================================================================
     // routine returns everything in units Ne Nc c sigT
     // Also need dn_dt --> dn_dz giving --> -a/H with a=1/(1+z)
     // Then finally, make sure that <dnx_dt>_bin/Dnu is returned (--> Set_Norm_per_Dnu())
-    //----------------------------------------------------------------------------------------------
+    //----------------------------------------------------------------------------------------------------------------
     double fac=-P.Ne*const_cl*const_sigT/cosm.H(z)/(1.0+z);
     
     for(int k=0; k<(int)xat_arr.size(); k++)
@@ -251,7 +257,7 @@ void output_cross_section_data_tests(double z, const vector<double> &xarr, vecto
     return;
 }
 
-//==================================================================================================
+//====================================================================================================================
 void compute_sigma_atomic(double z, Cosmos &cosm, int nShells,
                           const vector<double> &xarr,
                           double Tg, double Te,
@@ -259,25 +265,25 @@ void compute_sigma_atomic(double z, Cosmos &cosm, int nShells,
                           vector<double> &sigma,
                           bool do_output)
 {
-    //==============================================================================================
+    //================================================================================================================
     // Atomic species
-    //==============================================================================================
+    //================================================================================================================
     if(!Atoms_are_initialized) setup_Atoms(nShells, Atoms_are_initialized);
 
-    //==============================================================================================
+    //================================================================================================================
     // set up interpolation functions
-    //==============================================================================================
+    //================================================================================================================
     if(It_Data.xea.size()==0) setup_interpolation_mem(xarr);
 
-    //==============================================================================================
+    //================================================================================================================
     // redshift dependent info
-    //==============================================================================================
+    //================================================================================================================
     It_Data.D.NH=cosm.NH(z); It_Data.D.Ne=cosm.Ne(z); It_Data.D.Np=cosm.Np(z);
     It_Data.D.NHeII=cosm.NHeII(z); It_Data.D.NHeIII=cosm.NHeIII(z);
     
-    //==============================================================================================
+    //================================================================================================================
     // compute the source term
-    //==============================================================================================
+    //================================================================================================================
     for(int k=0; k<(int)xarr.size()-1; k++) It_Data.dn_dt_HI[k]=It_Data.dn_dt_HeII[k]=0.0;
     
     // HI contribution
@@ -286,11 +292,11 @@ void compute_sigma_atomic(double z, Cosmos &cosm, int nShells,
     if(include_HeII)
         compute_cross_sections_atomic(Tg, Te, HeIIA, xarr, do_bb, do_fb, It_Data.dn_dt_HeII);
     
-    //==============================================================================================
+    //================================================================================================================
     // convert source term
-    //==============================================================================================
+    //================================================================================================================
     // routine returns everything in units <sigma>_bin/sigT, so one has a factor of 1/Dnu
-    //----------------------------------------------------------------------------------------------
+    //----------------------------------------------------------------------------------------------------------------
     for(int k=0; k<(int)xarr.size()-1; k++)
     {
         sigma[k]=(It_Data.D.Np*It_Data.dn_dt_HI[k]+It_Data.D.NHeIII*It_Data.dn_dt_HeII[k]);
@@ -298,45 +304,45 @@ void compute_sigma_atomic(double z, Cosmos &cosm, int nShells,
     }
     sigma.back()=0.0;
     
-    //============================================================================================
+    //================================================================================================================
     // output to file
-    //============================================================================================
+    //================================================================================================================
     if(do_output) output_cross_section_data_tests(z, xarr, sigma);
     
     return;
 }
 
-//==================================================================================================
+//====================================================================================================================
 void compute_sigmaLyc_atomic(double z, Cosmos &cosm, int nShells,
                              const vector<double> &xarr,
                              double Tg, double Te,
                              vector<double> &sigma,
                              bool do_output)
 {
-    //==============================================================================================
+    //================================================================================================================
     // Atomic species
-    //==============================================================================================
+    //================================================================================================================
     if(!Atoms_are_initialized) setup_Atoms(nShells, Atoms_are_initialized);
 
-    //==============================================================================================
+    //================================================================================================================
     // set up interpolation functions
-    //==============================================================================================
+    //================================================================================================================
     if(It_Data.xea.size()==0) setup_interpolation_mem(xarr);
 
-    //==============================================================================================
+    //================================================================================================================
     // redshift dependent info
-    //==============================================================================================
+    //================================================================================================================
     It_Data.D.NH=cosm.NH(z); It_Data.D.Ne=cosm.Ne(z); It_Data.D.Np=cosm.Np(z);
     It_Data.D.NHeII=cosm.NHeII(z); It_Data.D.NHeIII=cosm.NHeIII(z);
     
-    //==============================================================================================
+    //================================================================================================================
     // compute the source term
-    //==============================================================================================
+    //================================================================================================================
     for(int k=0; k<(int)xarr.size()-1; k++) It_Data.dn_dt_HI[k]=It_Data.dn_dt_HeII[k]=0.0;
     
-    //==============================================================================================
+    //================================================================================================================
     // return Ly-c cross section for given NHI1s and NHeIII1s
-    //==============================================================================================
+    //================================================================================================================
     for(int k=0; k<(int)xarr.size(); k++)
     {
         double nu=xarr[k]*Tg/const_h_kb;
@@ -347,15 +353,15 @@ void compute_sigmaLyc_atomic(double z, Cosmos &cosm, int nShells,
             sigma[k]+=HIA.Level(0).sig_phot_ion(nu)*XHI1s/(const_sigT*It_Data.D.Ne);
     }
     
-    //============================================================================================
+    //================================================================================================================
     // output to file
-    //============================================================================================
+    //================================================================================================================
     if(do_output) output_cross_section_data_tests(z, xarr, sigma);
     
     return;
 }
 
-//==================================================================================================
+//====================================================================================================================
 double compute_T_atomic(double z,
                         const vector<double> &xarr,
                         const vector<double> &yarr,
@@ -384,7 +390,7 @@ double compute_T_atomic(double z,
     return r;
 }
 
-//==================================================================================================
+//====================================================================================================================
 double compute_T_atomic_drho(double z,
                              const vector<double> &xarr,
                              const vector<double> &yarr,
@@ -403,11 +409,128 @@ double compute_T_atomic_drho(double z,
     return dHatomic_drho;
 }
 
-//==================================================================================================
+//====================================================================================================================
+//
+// Simple quasi-analytic solver to propagate solutions using Dn0 to compute Atomic source term
+//
+//====================================================================================================================
+
+//====================================================================================================================
+// approximate effect of electron scattering
+//====================================================================================================================
+double DI_sc_bin_approx_Intensity(double DIi, double xi, double dxi, double dum, double xl, double xu, double yg)
+{
+    //double alpha=1.0, beta=1.0;  // CS solution with simulated scattering
+    //double alpha=3.0, beta=1.0;  // ZS solution
+    double f=exp(-xi)*(1.0+xi*xi/2.0), alpha=(3.0-2.0*f)/sqrt(1.0+xi*yg), beta=1.0+xi*yg*(1.0-f);
+    
+    double a=-log(xi)-alpha*yg+log(1.0+xi*yg), gamma=yg/beta;
+    
+    double zl=(a-2.0*gamma+log(xl))/(2.0*sqrt(gamma));
+    double El=erf_JC(zl);
+    double zu=(a-2.0*gamma+log(xu))/(2.0*sqrt(gamma));
+    double Eu=erf_JC(zu);
+    
+    return DIi * (exp(-a+gamma)/xi) * (Eu-El)/2.0 * dxi/(xu-xl);
+}
+
+//====================================================================================================================
+// discretized in number
+//====================================================================================================================
+double DI_sc_bin_approx_Number(double DIi, double xi, double dxi, double xj, double xl, double xu, double yg)
+{
+    //double alpha=1.0, beta=1.0;  // CS solution with simulated scattering
+    //double alpha=3.0, beta=1.0;  // ZS solution
+    double f=exp(-xi)*(1.0+xi*xi/2.0), alpha=(3.0-2.0*f)/sqrt(1.0+xi*yg), beta=1.0+xi*yg*(1.0-f);
+    
+    double xif=xi*exp(alpha*yg)/(1.0+xi*yg), gamma=yg/beta;
+    double zl=log(xif/xl)/(2.0*sqrt(gamma)), zu=log(xif/xu)/(2.0*sqrt(gamma));
+    double El=erf_JC(zl), Eu=erf_JC(zu);
+    
+    return DIi * (xj/xi) * (El-Eu)/2.0 * dxi/(xu-xl);
+}
+
+//====================================================================================================================
+void add_effect_of_electron_scattering(double DIi, int index, double yg,
+                                       const vector<double> &xarr,
+                                       int inumin, int inumax, vector<double> &SDarr)
+{
+    //SDarr[index]+=DIi; return;
+    if(!add_e_scat){ SDarr[index]+=DIi; return; }
+    
+    double (*DI_esc)(double, double, double, double, double, double, double)=DI_sc_bin_approx_Intensity;
+    //double (*DI_esc)(double, double, double, double, double, double, double)=DI_sc_bin_approx_Number;
+    
+    if(yg>=1.0e-7 && DIi!=0.0)
+    {
+        double eps=1.0e-5;
+        double xi=xarr[index], xl, xu, dxi;
+        
+        // compute bin properties centered on grid-point
+        if(index==0){ dxi=xarr[index+1]-xarr[index]; xl=xi-dxi/2.0; xu=(xarr[index+1]+xi)/2.0; }
+        else if(index==inumax-1){ dxi=xarr[index]-xarr[index-1]; xl=(xi+xarr[index-1])/2.0; xu=xi+dxi/2.0; }
+        else{ dxi=(xarr[index+1]-xarr[index-1])/2.0; xl=(xi+xarr[index-1])/2.0; xu=(xarr[index+1]+xi)/2.0; }
+        
+        double DIc=DI_esc(DIi, xi, dxi, xi, xl, xu, yg), DIj;
+        SDarr[index]+=DIc;
+        
+        for(int j=index+1; j+1<inumax; j++)
+        {
+            xl=(xarr[j]+xarr[j-1])/2.0; xu=(xarr[j+1]+xarr[j])/2.0;
+            DIj=DI_esc(DIi, xi, dxi, xarr[j], xl, xu, yg);
+            SDarr[j]+=DIj;
+            if(DIj/DIc<=eps) break;
+        }
+        
+        for(int j=index-1; j-1>=inumin; j--)
+        {
+            xl=(xarr[j]+xarr[j-1])/2.0; xu=(xarr[j+1]+xarr[j])/2.0;
+            DIj=DI_esc(DIi, xi, dxi, xarr[j], xl, xu, yg);
+            SDarr[j]+=DIj;
+            if(DIj/DIc<=eps) break;
+        }
+    }
+    else SDarr[index]+=DIi;
+    
+    return;
+}
+
+//====================================================================================================================
+void evolve_distortion_Dn(double ze, double zs, Cosmos &cosm, const vector<double> &xa, vector<double> &Dna)
+{
+    int nx=xa.size();
+    double dy=cosm.y_gamma(ze, zs);
+    double tauff_a=(add_ff_eff ? cosm.tau_ff(0.1, zs)-cosm.tau_ff(0.1, ze) : 0.0);
+    vector<double> SDarr(nx, 0.0);
+    
+    // lower boundary handled explicitly
+    double x=xa[0];
+    // add free-free absorption
+    double tauff=tauff_a*(x<=1.0 ? log(2.25/x)/(x*x)/(log(2.25/0.1)/0.01) : 0.0); // simple rescaling
+    double DIi=(add_ff_eff ? Dna[0]*exp(-tauff) : Dna[0]) * pow(x, 3);
+    // add electron scattering
+    add_effect_of_electron_scattering(DIi, 0, dy, xa, 0, nx, SDarr);
+    
+    for(int f=1; f<nx; f++)
+    {
+        x=xa[f];
+        // add free-free absorption
+        tauff=tauff_a*(x<=1.0 ? log(2.25/x)/(x*x)/(log(2.25/0.1)/0.01) : 0.0); // simple rescaling
+        DIi=(add_ff_eff ? Dna[f]*exp(-tauff) : Dna[f]) * pow(x, 3);
+        // add electron scattering
+        add_effect_of_electron_scattering(DIi, f, dy, xa, 0, nx, SDarr);
+    }
+    
+    for(int f=0; f<nx; f++) Dna[f]=SDarr[f] / pow(xa[f], 3);
+    
+    return;
+}
+
+//====================================================================================================================
 //
 // Simple solvers to propagate solutions using Dn0 to compute Atomic source term
 //
-//==================================================================================================
+//====================================================================================================================
 void Set_Solution(Solution_Info &S,
                   double z, double Te, double Tz,
                   const vector<double> &xa, const vector<double> &ya)
@@ -419,7 +542,7 @@ void Set_Solution(Solution_Info &S,
     return;
 }
 
-//==================================================================================================
+//====================================================================================================================
 void interpolate_Solution(double z,
                           const Evolve_Atomic_line_spectrum_Solver_Info &D,
                           Solution_Info &Sol_interpol)
@@ -448,14 +571,63 @@ void interpolate_Solution(double z,
     return;
 }
 
-//==================================================================================================
-void def_PDE_Dn1(double z, const vector<double> &xi, vector<double> &Ai,
-                 vector<double> &Bi, vector<double> &Ci, vector<double> &Di)
+//====================================================================================================================
+Evolve_Atomic_line_spectrum_Solver_Info *glob_D;
+
+void def_PDE_Dn1(double z, const vector<double> &xi,
+                 vector<double> &Ai, vector<double> &Bi,
+                 vector<double> &Ci, vector<double> &Di)
 {
+    //================================================================================================================
+    // cosmology dependent parts
+    //================================================================================================================
+    double Ne=glob_D->cosm->Ne(z), Tg=glob_D->cosm->TCMB(z);
+    double Np=glob_D->cosm->Np(z), NHeII =glob_D->cosm->NHeII(z), NHeIII =glob_D->cosm->NHeII(z);
+    double Hz=glob_D->cosm->H(z), Th_z=const_kb_mec2*glob_D->cosm->TCMB(z);
+    double kappa_emission=-const_cl*const_sigT*Ne/Hz/(1.0+z);
+    double kappa_electron_sc=kappa_emission*Th_z;
+    
+    //================================================================================================================
+    // eval PDE terms
+    //================================================================================================================
+#ifdef OPENMP_ACTIVATED
+#pragma omp parallel for default(shared)
+#endif
+    for(int k=0; k<(int)xi.size(); k++)
+    {
+        Ai[k]=Bi[k]=Ci[k]=Di[k]=0.0;
+
+        double x=xi[k], D_x;
+        double exp_mx=exp(-x), one_m_exp_mx=one_minus_exp_mx(x);
+        //double chi_x   =-exp_mx/one_m_exp_mx/one_m_exp_mx;
+        double xi_x    =(1.0+exp_mx)/one_m_exp_mx;
+        double dlnxi_dx=-2.0*exp_mx /one_minus_exp_mx(2.0*x);
+        
+        // DC and BR emission
+        if(add_ff_eff) {
+            double K_x=Gaunt_fac_DC_BR(x, exp_mx, exp_mx, Tg, Tg, Np, NHeII, NHeIII);
+            D_x=kappa_emission*K_x/pow(x, 3);
+            Ci[k]= D_x * (-one_m_exp_mx)/exp_mx;
+            //Di[k]= D_x * (-Dphi*x) / one_m_exp_mx;
+        }
+        
+        // electron scattering
+        if(add_e_scat) {
+            D_x=kappa_electron_sc*x*x;
+            Ai[k] = D_x;
+            Bi[k] = D_x * (4.0/x+xi_x);
+            Ci[k]+= D_x * xi_x * (4.0/x+dlnxi_dx);
+            //Di[k]+=-D_x * Dphi * chi_x * (4.0/x-xi_x);
+        }
+        
+        // atomic emission term
+        Di[k]+=glob_D->dnx_dz[k]; // emission coefficient has to be updated outside
+    }
+    
     return;
 }
     
-//==================================================================================================
+//====================================================================================================================
 int Evolve_Atomic_line_spectrum(double ze, double Te, double Tz,
                                 const vector<double> &xarr,
                                 const vector<double> &yarr,
@@ -463,30 +635,35 @@ int Evolve_Atomic_line_spectrum(double ze, double Te, double Tz,
                                 int nShells, bool do_bb, bool do_fb,
                                 Evolve_Atomic_line_spectrum_Solver_Info &D,
                                 vector<double> &x1a,
-                                vector<double> &y1a)
+                                vector<double> &y1a, vector<double> &y1a_simp)
 {
-    //==============================================================================================
+    //================================================================================================================
     // only start computations when three solutions are available
-    //==============================================================================================
+    //================================================================================================================
     if(D.Solm2.xa.size()==0){ Set_Solution(D.Solm2, ze, Te, Tz, xarr, yarr); return 0; }
     if(D.Solm1.xa.size()==0)
     {
         Set_Solution(D.Solm1, ze, Te, Tz, xarr, yarr);
         
-        // Set local variables
-        D.Sol1=D.Solm1;
         // setup local frequency arrays
         D.Sol1.xa.resize(D.nx1); D.Sol1.ya.resize(D.nx1);
         init_xarr(D.xmin, D.xmax, &D.Sol1.xa[0], D.nx1, 1, 0);
         D.dlnx=log(D.Sol1.xa[1]/D.Sol1.xa[0]);
-        for(int f=0; f<D.Sol1.nx; f++) D.Sol1.ya[f]=0.0;
+        for(int f=0; f<D.nx1; f++) D.Sol1.ya[f]=0.0;
+        Set_Solution(D.Sol1, ze, Te, Tz, D.Sol1.xa, D.Sol1.ya);
+        Set_Solution(D.Sol1_simp, ze, Te, Tz, D.Sol1.xa, D.Sol1.ya);
+
         // init the other solutions too
         D.dnx_dz=D.Sol1.ya;
         
+        // PDE solver data
+        init_PDE_Stepper_Data(D.PDE, D.nx1);
         setup_Lagrange_interpolation_coefficients_O2(D.PDE, D.Sol1.xa);
-        
+        reset_PDE_solver_variables();
         D.cosm=&cosm;
-        
+
+        D.nShells=nShells; D.do_bb=do_bb; D.do_fb=do_fb;
+
         return 0;
     }
     
@@ -501,43 +678,61 @@ int Evolve_Atomic_line_spectrum(double ze, double Te, double Tz,
         D.Sol.Te=Te; D.Sol.Tz=Tz;
     }
     
-    //==============================================================================================
+    //================================================================================================================
     // will reach here only after three steps of CosmoTherm were taken
-    //==============================================================================================
-    double z=D.Sol1.z, dlnz=-D.dlnx;
+    //================================================================================================================
+    double z=D.Sol1.z, dlnz=-D.dlnx/4;
+    glob_D=&D;   // so that PDE definition works
     
     for(z+=z*dlnz; z>=ze; z+=z*dlnz)
     {
-        //==========================================================================================
-        // interpolate solutions to get Atomic source term
-        //==========================================================================================
-        interpolate_Solution(z, D, D.Sol_interpol);
-
-        //==========================================================================================
-        // compute source term at z>=ze
-        //==========================================================================================
-        compute_source_terms_atomic(z, cosm, nShells,
-                                    D.Sol_interpol.xa, D.Sol_interpol.ya,
-                                    D.Sol_interpol.Tz, D.Sol_interpol.Te,
-                                    do_bb, do_fb, D.Sol1.xa, D.dnx_dz, 1);
+        if(z>700.0)
+        {
+            //======================================================================================
+            // interpolate solutions to get Atomic source term
+            //======================================================================================
+            interpolate_Solution(z, D, D.Sol_interpol);
+            
+            //======================================================================================
+            // compute source term at z>=ze
+            //======================================================================================
+            compute_source_terms_atomic(z, cosm, nShells,
+                                        D.Sol_interpol.xa, D.Sol_interpol.ya,
+                                        D.Sol_interpol.Tz, D.Sol_interpol.Te,
+                                        do_bb, do_fb, D.Sol1.xa, D.dnx_dz, 1);
+        }
+        else for(int f=0; f<D.Sol1.nx; f++) D.dnx_dz[f]=0.0;
         
         //==========================================================================================
-        // copy solution
+        // PDE solver to propagate
         //==========================================================================================
-        for(int f=0; f<D.Sol1.nx; f++) D.Sol1.ya[f]+=D.dnx_dz[f]*z*dlnz;
+        double yi_low=1.0e-300, yi_up=1.0e-300;
+        Step_PDE_O2t(D.theta, D.Sol1.z, z, D.Sol1.xa, D.Sol1.ya, yi_low, yi_up, D.PDE, def_PDE_Dn1);
+        
         D.Sol1.z=D.Sol_interpol.z;
         D.Sol1.Te=D.Sol_interpol.Te;
         D.Sol1.Tz=D.Sol_interpol.Tz;
+        
+        //==========================================================================================
+        // simple propagation using analytics
+        //==========================================================================================
+        for(int f=0; f<D.Sol1_simp.nx; f++) D.Sol1_simp.ya[f]+=D.dnx_dz[f]*z*dlnz;
+        evolve_distortion_Dn(z, D.Sol1_simp.z, *(D.cosm), D.Sol1_simp.xa, D.Sol1_simp.ya);
 
-        //double yi_low=0.0, yi_up=0.0;
-        //Step_PDE_O2t(D.theta, zs, z, D.Sol1.xa, D.Sol1.ya, yi_low, yi_up, D.PDE, def_PDE_Dn1);
+        D.Sol1_simp.z=D.Sol_interpol.z;
+        D.Sol1_simp.Te=D.Sol_interpol.Te;
+        D.Sol1_simp.Tz=D.Sol_interpol.Tz;
     }
     
-    //==============================================================================================
+    //for(int k=0; k<(int)D.Sol1.xa.size(); k++) cout << D.Sol1.xa[k] << " " << D.Sol1.ya[k] << endl;
+    //wait_f_r();
+    
+    //================================================================================================================
     // return computed info at final redshift (not necessarily z==ze)
-    //==============================================================================================
+    //================================================================================================================
     x1a=D.Sol1.xa;
     y1a=D.Sol1.ya;
+    y1a_simp=D.Sol1_simp.ya;
     
     // move solution info
     D.Solm2=D.Solm1;
@@ -546,8 +741,8 @@ int Evolve_Atomic_line_spectrum(double ze, double Te, double Tz,
     return 0;
 }
 
-//==================================================================================================
-//==================================================================================================
+//====================================================================================================================
+//====================================================================================================================
 
 
 

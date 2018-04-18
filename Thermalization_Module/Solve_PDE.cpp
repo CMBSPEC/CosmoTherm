@@ -49,9 +49,6 @@
 // for atomic source term
 //==================================================================================================
 #include "define_PDE_Atomic_Source_term.h"
-bool include_Atomic_Source_term=1;
-int nShells=10;
-bool do_bb=0, do_fb=1;
 
 //==================================================================================================
 // namespaces
@@ -86,7 +83,7 @@ struct Run_parameters_PDE
     bool do_fine_start;             // default == 0
 };
 
-Run_parameters_PDE RP={0, 0.5, 0};
+Run_parameters_PDE RP={0, 0.5, 0, 0};
 
 void Do_careful_initial_part()      // if set, then the inital 0.02 of redshift range are sampled
                                     // very finely. This can be required for high accuracy
@@ -467,7 +464,7 @@ double set_dz_step(double zs, double zin, double zlast_Tshift, double dz_z, doub
     //================================================================================
     // sample finely around Helium recombination era
     //================================================================================
-    //if(include_Atomic_Source_term && zout<=1.0e+4 && zout>=1.0e+3)
+    //if(inp_SPDE.include_Atomic_Source_term && zout<=1.0e+4 && zout>=1.0e+3)
     //    dz_z_curr=min(dz_z_curr, 0.005);
  
     //================================================================================
@@ -487,7 +484,7 @@ double set_dz_step(double zs, double zin, double zlast_Tshift, double dz_z, doub
     
     dz_z_curr=max(min(dz_z_curr*Dz_fac, 0.05), dz_z); // for 0.1 there is noise around z~2x10^3?
     
-    //if(include_Atomic_Source_term && zout<2.0e+4) dz_z_curr=0.005;
+    //if(inp_SPDE.include_Atomic_Source_term && zout<2.0e+4) dz_z_curr=0.005;
     
     return dz_z_curr;
 }
@@ -522,19 +519,20 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
     int output_count=0;
     const double dz_z=3.0e-4; double Drho_rho=1.0e+300;
     
-    bool solve_g_eng=1;         // solve overall energy release energetics first or not. Below, this
-                                // is automatically deactivated for hmode==6 and hmode==9.
-    bool output_rho =1;         // overall rho_gamma and also f(z) functions
-    bool output_spec=1;         // output spectrum to file (folder ./temp/Sol/)
-    int output_step_spec=1;     // defines steps between outputs to limit file number
+    bool solve_g_eng=1;                         // solve overall energy release energetics first
+                                                // or not. Below, this is automatically deactivated
+                                                // for hmode==6 and hmode==9.
+    bool output_rho =1;                         // overall rho_gamma and also f(z) functions
+    bool output_spec=inp_SPDE.Grace_file_save;  // output spectrum to file (folder ./temp/Sol/)
+    int output_step_spec=1;                     // defines steps between outputs to limit file number
     
     //==============================================================================================
 	// output for Grace
     //==============================================================================================
 #ifdef GRACE_DEFINED
-	bool out_put_GRACE=1;       // to show movie or not
-    bool write_to_disk_GRACE=0; // write files to disk (in ./temp/JPEG/) to create movie afterwards
-	int GR_output_step=1;       // how many steps are shown in movie
+	bool output_GRACE=inp_SPDE.Grace_video;         // to show movie or not
+    bool write_JPEG_GRACE=inp_SPDE.Grace_JPEG_save; // write files to disk (in ./temp/JPEG/)
+	int GR_output_step=1;                           // how many steps are shown in movie
 #endif
     
     //==============================================================================================
@@ -621,7 +619,7 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
 	// prepare grace output
     //==============================================================================================
 #ifdef GRACE_DEFINED
-	if(out_put_GRACE) prepare_Grace(write_to_disk_GRACE);	
+	if(output_GRACE) prepare_Grace(write_JPEG_GRACE);
 #endif
     
     //==============================================================================================
@@ -681,9 +679,12 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
     // output to grace (JPEG)
     //==============================================================================================
 #ifdef GRACE_DEFINED
-    if (!(output_count%GR_output_step) && out_put_GRACE && GraceIsOpen())
+    if (!(output_count%GR_output_step) && output_GRACE && GraceIsOpen())
         
-        output_Grace(zs, write_to_disk_GRACE, SPDE_D.xarr, Sz.y, SPDE_D.xarr, Sz.y, exten, output_count, hmode, temp_path);
+        output_Grace(zs, write_JPEG_GRACE,
+                     SPDE_D.xarr, Sz.y,
+                     SPDE_D.xarr, Sz.y, Sz.y,
+                     exten, output_count, hmode, temp_path);
 #endif
 
     //==============================================================================================
@@ -698,8 +699,8 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
     //==============================================================================================
     // arrays for atomic transition spectrum
     //==============================================================================================
-    vector<double> xat_arr, Dn_atomic;
-    Evolve_Atomic_line_spectrum_Solver_Info Dn1_Solver_Data(1000, SPDE_D.xarr[0], SPDE_D.xarr.back());
+    vector<double> xat_arr, Dn_atomic, Dn_atomic_S;
+    Evolve_Atomic_line_spectrum_Solver_Info Dn1_Solver_Data(800, SPDE_D.xarr[0], SPDE_D.xarr.back());
     
     //==============================================================================================
 	// the main run
@@ -855,21 +856,22 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
         //================================================================================
         // compute atomic source term and write output to file
         //================================================================================
-        if(include_Atomic_Source_term && zin<1.0e+6 && zin>700.0)
+        if(inp_SPDE.include_Atomic_Source_term) // && zin<1.0e+6 && zin>700.0)
         {
-            Evolve_Atomic_line_spectrum(zout, Te, Tz, SPDE_D.xarr, Sz.y,
-                                        cosm, nShells, do_bb, do_fb,
-                                        Dn1_Solver_Data, xat_arr, Dn_atomic);
+            Evolve_Atomic_line_spectrum(zout, Te, Tz, SPDE_D.xarr, Sz.y, cosm,
+                                        inp_SPDE.nShells, inp_SPDE.bb_trans, inp_SPDE.fb_trans,
+                                        Dn1_Solver_Data, xat_arr, Dn_atomic, Dn_atomic_S);
         }
 
         //================================================================================
         // output to grace (JPEG)
         //================================================================================
 #ifdef GRACE_DEFINED
-        if (!(output_count%GR_output_step) && out_put_GRACE && GraceIsOpen()) 
+        if (!(output_count%GR_output_step) && output_GRACE && GraceIsOpen())
             
-            output_Grace(zout, write_to_disk_GRACE,
-                         SPDE_D.xarr, Sz.y, xat_arr, Dn_atomic,
+            output_Grace(zout, write_JPEG_GRACE,
+                         SPDE_D.xarr, Sz.y,
+                         xat_arr, Dn_atomic, Dn_atomic_S,
                          exten, output_count, hmode, temp_path);
 #endif
         
@@ -965,7 +967,7 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
 	// Flush the output buffer and close Grace 
     //==============================================================================================
 #ifdef GRACE_DEFINED
-	if(out_put_GRACE && GraceIsOpen()) GraceClose();
+	if(output_GRACE && GraceIsOpen()) GraceClose();
 #endif
     
     if(output_rho){ rho_file.close();  rho_z_file.close(); }

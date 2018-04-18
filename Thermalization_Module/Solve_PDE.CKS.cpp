@@ -253,7 +253,8 @@ void Solve_Thermalization_Problem_CKS(double xmin, double xmax,
         if (!(output_count%GR_output_step) && out_put_GRACE && GraceIsOpen()) 
             
             output_Grace(zout, write_to_disk_GRACE,
-                         SPDE_D.xarr, Sz.y, SPDE_D.xarr, Sz.y, 
+                         SPDE_D.xarr, Sz.y,
+                         SPDE_D.xarr, Sz.y, Sz.y,
                          exten, output_count, 6, temp_path);
 #endif
         

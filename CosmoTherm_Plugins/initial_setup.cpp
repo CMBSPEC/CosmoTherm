@@ -189,13 +189,19 @@ void read_startup_data_parser(string filename,
     // read values (if given) from file
     //==============================================================================================
     int ival;
-    bool found, show_params=1;
+    bool found, show_params=(show_Thermalize_mess>0 ? 1 : 0);
     double dval;
     string sval;
     
     file_content pfc;
     parser_read_file(filename, pfc, 0);
     
+    //==============================================================================================
+    // reset verbosity level
+    //==============================================================================================
+    parser_read(pfc, "verbosity level CosmoTherm", ival, found, show_params);
+    if(found) show_Thermalize_mess=ival;
+
     //==============================================================================================
     // CosmoTherm specific variables
     //==============================================================================================
@@ -268,6 +274,12 @@ void read_startup_data_parser(string filename,
     parser_read(pfc, "Heating mode", ival, found, show_params);
     if(found) inp.SPDE_pars.heating_mode=ival;
     
+    //---------------------------------------------------------------------------------------------
+    // common settings for PDE problem
+    //---------------------------------------------------------------------------------------------
+    parser_read(pfc, "include Hubble cooling", ival, found, show_params);
+    if(found) inp.SPDE_pars.include_Hubble=ival;
+
     //---------------------------------------------------------------------------------------------
     // annihilation cases
     //---------------------------------------------------------------------------------------------
@@ -349,6 +361,36 @@ void read_startup_data_parser(string filename,
         if(found) inp.SPDE_pars.DN_N_inj=dval;
     }
 
+    //---------------------------------------------------------------------------------------------
+    // atomic transition physics
+    //---------------------------------------------------------------------------------------------
+    parser_read(pfc, "include Atomic emission terms", ival, found, show_params);
+    if(found) inp.SPDE_pars.include_Atomic_Source_term=ival;
+
+    if(inp.SPDE_pars.include_Atomic_Source_term)
+    {
+        parser_read(pfc, "number of Shells", ival, found, show_params);
+        if(found) inp.SPDE_pars.nShells=ival;
+        
+        parser_read(pfc, "include bound-bound transitions", ival, found, show_params);
+        if(found) inp.SPDE_pars.bb_trans=ival;
+        
+        parser_read(pfc, "include free-bound transitions", ival, found, show_params);
+        if(found) inp.SPDE_pars.fb_trans=ival;
+    }
+    
+    //---------------------------------------------------------------------------------------------
+    // Settings for Grace output et al.
+    //---------------------------------------------------------------------------------------------
+    parser_read(pfc, "show video", ival, found, show_params);
+    if(found) inp.SPDE_pars.Grace_video=ival;
+
+    parser_read(pfc, "save files from video", ival, found, show_params);
+    if(found) inp.SPDE_pars.Grace_file_save=ival;
+
+    parser_read(pfc, "save JPEG from video", ival, found, show_params);
+    if(found) inp.SPDE_pars.Grace_JPEG_save=ival;
+
     //==============================================================================================
     // copy all parameters that are common and could have changed in startup
     //==============================================================================================
@@ -362,7 +404,7 @@ void read_startup_data_parser(string filename,
     // cleanup
     //==============================================================================================
     parser_free(pfc);
-    
+
     //==============================================================================================
     // set parameters
     //==============================================================================================
@@ -371,8 +413,7 @@ void read_startup_data_parser(string filename,
     //==============================================================================================
     // to check parameters if needed
     //==============================================================================================
-    //inp.SPDE_pars.show_Solve_PDE_pars();
-    //exit(0);
+    if(show_Thermalize_mess>2) inp.SPDE_pars.show_Solve_PDE_pars();
     
     return;
 }

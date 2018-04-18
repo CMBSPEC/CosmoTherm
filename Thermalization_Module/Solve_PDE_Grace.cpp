@@ -199,7 +199,7 @@ void prepare_Grace(bool write_to_disk)
 //==================================================================================================
 void output_Grace(double zout, bool write_to_disk,
                   const vector<double> &xarr, vector<double> &yarr,
-                  const vector<double> &x2arr, vector<double> &y2arr,
+                  const vector<double> &x2arr, vector<double> &y2arr, vector<double> &y2arr_S,
                   string exten, int output_count,
                   int Te_mode, string path)
 {
@@ -232,7 +232,8 @@ void output_Grace(double zout, bool write_to_disk,
     GracePrintf("G0.s3 LINESTYLE 4");
     GracePrintf("G0.s3 LINEWIDTH 1");
     GracePrintf("G0.s3 on");
-    
+    if(print_sel=="DIx") GracePrintf("G0.s3 LEGEND \"\\4Atomic emission (rescaled, simple)\"");
+
     //==============================================================================================
     // preparations for G1
     //==============================================================================================
@@ -244,8 +245,9 @@ void output_Grace(double zout, bool write_to_disk,
     GracePrintf("G1.s0 LINEWIDTH 1.5");
     GracePrintf("G1.s0 on");
     //
-    GracePrintf("G1.s1 COLOR 1");
-    GracePrintf("G1.s1 LINESTYLE 1");
+    GracePrintf("G1.s1 COLOR 2");
+    GracePrintf("G1.s1 LINESTYLE 3");
+    GracePrintf("G1.s1 LINEWIDTH 1");
     GracePrintf("G1.s1 on");
     //
     GracePrintf("G1.s2 COLOR 2");
@@ -289,7 +291,8 @@ void output_Grace(double zout, bool write_to_disk,
         if(fabs(y2arr[i]*x3)>DI2max) DI2max=fabs(y2arr[i]*x3);
         if(xarr[i]>50.0) break;
     }
-    scale_DI2=DI1max/DI2max;
+    scale_DI2=(DI2max>=1.0e-30 ? DI1max/DI2max : 1.0);
+    if(scale_DI2!=1.0) cout << " factor = " << scale_DI2 << endl;
     
     //==============================================================================================
     // approximations for mu following C13 (arXiv:1312.6030)
@@ -323,7 +326,8 @@ void output_Grace(double zout, bool write_to_disk,
     // main output
     //==============================================================================================
     int mem=calc_spline_coeffies_JC((int)xarr.size(), &xarr[0], &yarr[0], "spec");
-    
+    //int mem2=(x2arr.size()>10 ? calc_spline_coeffies_JC((int)x2arr.size(), &x2arr[0], &y2arr[0], "spec 2") : -10);
+
     for (int i = 0; i < (int)xarr.size(); i++)
     {
         double xxx=xarr[i];
@@ -339,6 +343,10 @@ void output_Grace(double zout, bool write_to_disk,
         //------------------------------------------------------------------------------------------
         GracePrintf("G1.s0 point %10.40f, %10.40f", xxx, DTg_Tg);
         
+        //double Dn2=(mem2!=-10 ? (xxx>x2arr[0] && xxx<min(100.0, x2arr.back()) ? calc_spline_JC(xxx, mem2) : 0.0) : 0.0);
+        //DTg_Tg=compute_Tg_x(xxx, yarr[i]+Dn2, define_PDE::Get_Tg_fac())-1.0;
+        //GracePrintf("G1.s1 point %10.40f, %10.40f", xxx, DTg_Tg);
+
         //==========================================================================================
         if(print_sel=="mu")
         {
@@ -424,6 +432,8 @@ void output_Grace(double zout, bool write_to_disk,
         double xxx=x2arr[i];
         double DI_atom=scale_DI2 * y2arr[i]*pow(xxx, 3)*270.0e+6;
         GracePrintf("G0.s2 point %10.40f, %10.40f", xxx, DI_atom);
+        DI_atom=scale_DI2 * y2arr_S[i]*pow(xxx, 3)*270.0e+6;
+        GracePrintf("G0.s3 point %10.40f, %10.40f", xxx, DI_atom);
     }
     
     free_spline_JC(mem);
