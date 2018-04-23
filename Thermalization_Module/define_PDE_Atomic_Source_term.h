@@ -60,7 +60,7 @@ double compute_T_atomic_drho(double z,
 //====================================================================================================================
 struct Solution_Info
 {
-    double z, Tz, Te;
+    double z, Tg, Te;
     int nx;
     vector<double> xa, ya; // frequency-dependent solution
 };
@@ -81,6 +81,7 @@ struct Evolve_Atomic_line_spectrum_Solver_Info
     Solution_Info Sol1;          // PDE solution using Dn0 to compute atomic source
     Solution_Info Sol1_simp;     // simple quasi-analytic solution (does not work at high z)
     vector<double> dnx_dz;
+    double Dphi1;
     
     // define frequency grid settings
     int nx1;
@@ -97,6 +98,7 @@ struct Evolve_Atomic_line_spectrum_Solver_Info
         nx1=1000;
         xmin=1.0e-5; xmax=150.0;
         theta=0.51;
+        Dphi1=0.0;
     }
     
     Evolve_Atomic_line_spectrum_Solver_Info(int nx, double xl, double xm) : Evolve_Atomic_line_spectrum_Solver_Info()
@@ -106,7 +108,7 @@ struct Evolve_Atomic_line_spectrum_Solver_Info
     }
 };
 
-int Evolve_Atomic_line_spectrum(double ze, double Te, double Tz,
+int Evolve_Atomic_line_spectrum(double ze, double Te, double Tg,
                                 const vector<double> &xarr,
                                 const vector<double> &yarr,
                                 Cosmos &cosm,

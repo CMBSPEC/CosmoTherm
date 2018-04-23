@@ -8,6 +8,10 @@
 // first implementation: June 2011
 // last modification   : Feb  2018
 //
+//--------------------------------------------------------------------------------------------------
+// Comment: comparing to CS2012, Tz plays the role of TCMB and Tg plays the role of Tz (i.e., the
+// background blackbody that was set initially [Tg < Tz for energy release cases]). One should
+// probably go through the code and change that...
 //==================================================================================================
 // 11.02.2018: added structures to communicate run-parameters
 // 08.11.2017: memory was wasted when resetting Tg [JC]
@@ -858,7 +862,7 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
         //================================================================================
         if(inp_SPDE.include_Atomic_Source_term) // && zin<1.0e+6 && zin>700.0)
         {
-            Evolve_Atomic_line_spectrum(zout, Te, Tz, SPDE_D.xarr, Sz.y, cosm,
+            Evolve_Atomic_line_spectrum(zout, Te, Tg, SPDE_D.xarr, Sz.y, cosm,
                                         inp_SPDE.nShells, inp_SPDE.bb_trans, inp_SPDE.fb_trans,
                                         Dn1_Solver_Data, xat_arr, Dn_atomic, Dn_atomic_S);
         }

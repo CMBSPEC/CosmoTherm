@@ -262,7 +262,7 @@ void initialze_PDE_def_vars(int emission_mode,
     DEF->cosm=&cosm;
 
     //==============================================================================================
-    // setup for frequecy-dependent functions
+    // setup for frequency-dependent functions
     //==============================================================================================
     initialze_PDE_def_vars_x(emission_mode, xa, *DEF, show_mess);
 
