@@ -7,6 +7,7 @@
 //          'id-string = entry entry2' the read functions currently only account for the first entry.
 //
 //====================================================================================================================
+// 23.04.2018: overcame problem with variable names appearing after '#' with was not at beginning of line
 
 //====================================================================================================================
 // Standards
@@ -17,6 +18,8 @@
 #include <vector>
 #include <fstream>
 #include "parser.h"
+
+using namespace std;
 
 //====================================================================================================================
 int parser_read_file(string filename, struct file_content &pfc, bool show_lines)
@@ -31,10 +34,17 @@ int parser_read_file(string filename, struct file_content &pfc, bool show_lines)
     pfc.filename=filename;
     
     do {
-        string line;
+        string line="";
         getline(ifile, line);
         // drop comment lines
-        if(line[0]!='#' && line.length()>1) pfc.lines.push_back(line);
+        if(line[0]!='#' && line.length()>1)
+        {
+            pfc.lines.push_back(line);
+            // erase things after possible second '#'
+            size_t pos=line.find('#');
+            if(pos==string::npos) continue;
+            pfc.lines.back().erase(pos, line.length());
+        }
     }
     while(!ifile.eof());
     
@@ -88,7 +98,7 @@ int parser_read_double(const struct file_content &pfc, string var_id, double &va
 { return parser_read(pfc, var_id, val, found, show_entry); }
 
 int parser_read_string(const struct file_content &pfc, string var_id, string &val, bool &found, bool show_entry)
-{ return parser_read(pfc, var_id, val, found, show_entry    ); }
+{ return parser_read(pfc, var_id, val, found, show_entry); }
 
 //====================================================================================================================
 //====================================================================================================================
