@@ -15,26 +15,49 @@ void set_axis_label_fonts(string focused_graph,
                           string sizelabel,
                           string size_ticklabel)
 {
-    string command ="FOCUS "+focused_graph;
-    GracePrintf(command.c_str());
-    command ="YAXIS LABEL CHAR SIZE "+sizelabel;
-    GracePrintf(command.c_str());
-    command ="YAXIS TICKLABEL CHAR SIZE "+size_ticklabel;
-    GracePrintf(command.c_str());
-    command ="XAXIS LABEL CHAR SIZE "+sizelabel;
-    GracePrintf(command.c_str());
-    command ="XAXIS TICKLABEL CHAR SIZE "+size_ticklabel;
-    GracePrintf(command.c_str());
+    GracePrintf(("FOCUS "+focused_graph).c_str());
+    GracePrintf(("YAXIS LABEL CHAR SIZE "+sizelabel).c_str());
+    GracePrintf(("YAXIS TICKLABEL CHAR SIZE "+size_ticklabel).c_str());
+    GracePrintf(("XAXIS LABEL CHAR SIZE "+sizelabel).c_str());
+    GracePrintf(("XAXIS TICKLABEL CHAR SIZE "+size_ticklabel).c_str());
 
-    command ="XAXIS LABEL PLACE SPEC";
-    GracePrintf(command.c_str());
-    command ="XAXIS LABEL PLACE 0.000000, 0.06500";
-    GracePrintf(command.c_str());
-    command ="YAXIS LABEL PLACE SPEC";
-    GracePrintf(command.c_str());
-    command ="YAXIS LABEL PLACE 0.000000, 0.15000";
-    GracePrintf(command.c_str());
+    GracePrintf("XAXIS LABEL PLACE SPEC");
+    GracePrintf("XAXIS LABEL PLACE 0.000000, 0.0700");
+    GracePrintf("YAXIS LABEL PLACE SPEC");
+    GracePrintf("YAXIS LABEL PLACE 0.000000, 0.15000");
 
+    return;
+}
+
+void set_axis_label(string focused_graph, string axis, string label)
+{
+    GracePrintf(("FOCUS "+focused_graph).c_str());
+    string command="";
+    if(axis=="x") command ="XAXIS LABEL \""+label+"\"";
+    if(axis=="y") command ="YAXIS LABEL \""+label+"\"";
+    GracePrintf(command.c_str());
+    
+    return;
+}
+
+void set_grid_lines(string focused_graph, string axis)
+{
+    GracePrintf(("FOCUS "+focused_graph).c_str());
+    
+    string str="";
+    if(axis=="x") str="xaxis ";
+    if(axis=="y") str="yaxis ";
+
+    GracePrintf((str+"tick major color 7").c_str());
+    GracePrintf((str+"tick major linewidth 1.0").c_str());
+    GracePrintf((str+"tick major linestyle 1").c_str());
+    GracePrintf((str+"tick major grid on").c_str());
+    
+    GracePrintf((str+"tick minor color 7").c_str());
+    GracePrintf((str+"tick minor linewidth 1.0").c_str());
+    GracePrintf((str+"tick minor linestyle 3").c_str());
+    GracePrintf((str+"tick minor grid on").c_str());
+    
     return;
 }
 
@@ -51,7 +74,7 @@ void prepare_Grace(bool write_to_disk)
 	}
 	
     //GracePrintf("PAGE SIZE 800, 600");
-    GracePrintf("PAGE SIZE 915, 692");
+    GracePrintf("PAGE SIZE 915, 688");
     
 	//===============================================================
 	// Set output device 
@@ -67,129 +90,110 @@ void prepare_Grace(bool write_to_disk)
     GracePrintf("ARRANGE(2, 1, 0.12, 0.1, 0.08)");
 
 	//===============================================================
+    //
 	// Send some initialization commands to Grace [G0]
+    //
 	//===============================================================
-    GracePrintf("LEGEND 0.2, 0.87");
-    GracePrintf("LEGEND CHAR SIZE 1.1");
-    
     GracePrintf("FOCUS G0");
-    set_axis_label_fonts("G0", "1.2", "1.0");
-//    GracePrintf("XAXIS LABEL \"\\1x\"");
-//    GracePrintf("YAXIS LABEL \"\\1x\\S\\03\\N \\xD\\1n\\s\\1x\"");
-    GracePrintf("XAXIS LABEL \" \"");
-    GracePrintf("YAXIS LABEL \"\\xD\\1I\\s\\1x\\N\\4 [ Jy/sr ]\"");
+    GracePrintf("LEGEND 0.2, 0.87");
+    GracePrintf("LEGEND CHAR SIZE 1.0");
+    GracePrintf("TITLE SIZE 1.2");
+    GracePrintf("SUBTITLE SIZE 0.95");
 
+    set_axis_label_fonts("G0", "1.2", "1.0");
+    set_axis_label("G0", "x", "");                                // empty
+    //set_axis_label("G0", "y", "\\1x\\S\\03\\N \\xD\\1n\\s\\1x"); // x^3 Dn
+    set_axis_label("G0", "y", "\\xD\\1I\\s\\1x\\N\\4 [ Jy/sr ]"); // DI [ Jy/sr ]
+
+    //===============================================================
+    // overall setup for G0
+    //===============================================================
 	GracePrintf("world xmax 150.0");
 	GracePrintf("world xmin 0.0001");
-	GracePrintf("world ymax  2.0e-3");
-	GracePrintf("world ymin -1.5e-3");
+	GracePrintf("world ymax  2.0e-6");
+	GracePrintf("world ymin -2.0e-6");
+    
 	GracePrintf("view xmin 0.18");
 	GracePrintf("view xmax 1.28");
-    GracePrintf("view ymin 0.51");
+    GracePrintf("view ymin 0.52");
     GracePrintf("view ymax 0.89");
 
     if(print_sel=="mu")
     {
         GracePrintf("world xmax 150.0");
         GracePrintf("world xmin 0.5");
-        GracePrintf("YAXIS LABEL \"\\xm\\1\\sx\"");
+        set_axis_label("G0", "y", "\\xm\\1\\sx");  // mu_x
     }
-
-    GracePrintf("world ymax  4.00001e-9");
-    GracePrintf("world ymin -1.0e-8");
     
+    //===============================================================
+    // setting for axis and scaling
+    //===============================================================
 	GracePrintf("XAXES SCALE LOGARITHMIC");
 	GracePrintf("YAXES SCALE NORMAL");
 	//GracePrintf("YAXES SCALE LOGARITHMIC");
-	GracePrintf("TITLE SIZE 1.2");
-	GracePrintf("SUBTITLE SIZE 0.95");
 	
 	GracePrintf("xaxis tick major 10");
 	GracePrintf("xaxis tick minor 1");
-	GracePrintf("yaxis tick major 10");
-	GracePrintf("yaxis tick minor 1");
-
-	GracePrintf("xaxis tick major 10");
-	GracePrintf("xaxis tick minor 1");
-	GracePrintf("yaxis tick major 2.0e-9");
-	GracePrintf("yaxis tick minor 1.0e-9");    
+	GracePrintf("yaxis tick major 2.0e-6");
+	GracePrintf("yaxis tick minor 1.0e-6");
 
     GracePrintf("xaxis ticklabel format power");
     GracePrintf("xaxis ticklabel prec 0");
     GracePrintf("xaxis ticklabel off");
+    set_grid_lines("G0", "x");
+
     GracePrintf("yaxis ticklabel format scientific");
     GracePrintf("yaxis ticklabel prec 1");
+    set_grid_lines("G0", "y");
 
 	//===============================================================
+    //
 	// Send some initialization commands to Grace [G1]
+    //
 	//===============================================================
     GracePrintf("FOCUS G1");
-	GracePrintf("XAXIS LABEL \"\\1x\"");
-	GracePrintf("YAXIS LABEL \"\\xD\\1T\\s\\xg\\N /\\1T\\s\\xg\"");
-    set_axis_label_fonts("G1", "1.2", "1.0");
+    GracePrintf("LEGEND 0.2, 0.87");
+    GracePrintf("LEGEND CHAR SIZE 1.0");
+    GracePrintf("TITLE SIZE 1.2");
+    GracePrintf("SUBTITLE SIZE 0.95");
 
+    set_axis_label_fonts("G1", "1.2", "1.0");
+    set_axis_label("G1", "x", "\\1x = h\\xn\\0/\\1kT\\s\\xg");    // x = hnu/kTg
+    set_axis_label("G1", "y", "\\xD\\1T\\s\\xg\\N /\\1T\\s\\xg"); // DT/Tg
+
+    //===============================================================
+    // overall setup for G1
+    //===============================================================
+    GracePrintf("world xmax 150.0");
+    GracePrintf("world xmin 0.0001");
+    GracePrintf("world ymax  2.0e-6");
+    GracePrintf("world ymin -2.0e-6");
+    
 	GracePrintf("view xmin 0.18");
 	GracePrintf("view xmax 1.28");
-    GracePrintf("view ymin 0.09");
-    GracePrintf("view ymax 0.47");
+    GracePrintf("view ymin 0.1");
+    GracePrintf("view ymax 0.48");
 
-	GracePrintf("XAXES SCALE LOGARITHMIC");
-	GracePrintf("YAXES SCALE NORMAL");
-	//GracePrintf("YAXES SCALE LOGARITHMIC");
-	GracePrintf("TITLE SIZE 1.2");
-
-	//===============================================================
-	// normal setting
-	//===============================================================
-	GracePrintf("world xmax 150.0");
-	GracePrintf("world xmin 0.0001");
-	GracePrintf("world ymax  2.0e-3");
-	GracePrintf("world ymin -1.5e-3");
+    //===============================================================
+    // setting for axis and scaling
+    //===============================================================
+    GracePrintf("XAXES SCALE LOGARITHMIC");
+    GracePrintf("YAXES SCALE NORMAL");
+    //GracePrintf("YAXES SCALE LOGARITHMIC");
     
     GracePrintf("xaxis tick major 10");
 	GracePrintf("xaxis tick minor 1");
-	GracePrintf("yaxis tick major 10");
-	GracePrintf("yaxis tick minor 1");
+    GracePrintf("yaxis tick major 2.0e-6");
+    GracePrintf("yaxis tick minor 1.0e-6");
 
     GracePrintf("xaxis ticklabel format power");
     GracePrintf("xaxis ticklabel prec 0");
+    set_grid_lines("G1", "x");
     
-    GracePrintf("xaxis tick major color 7");
-    GracePrintf("xaxis tick major linewidth 1.0");
-    GracePrintf("xaxis tick major linestyle 1");
-    GracePrintf("xaxis tick major grid on");
-
-    GracePrintf("xaxis tick minor color 7");
-    GracePrintf("xaxis tick minor linewidth 1.0");
-    GracePrintf("xaxis tick minor linestyle 3");
-    GracePrintf("xaxis tick minor grid on");
-
     GracePrintf("yaxis ticklabel format scientific");
     GracePrintf("yaxis ticklabel prec 1");
-
-    GracePrintf("yaxis tick major color 7");
-    GracePrintf("yaxis tick major linewidth 1.0");
-    GracePrintf("yaxis tick major linestyle 1");
-    GracePrintf("yaxis tick major grid on");
+    set_grid_lines("G1", "y");
     
-    GracePrintf("yaxis tick minor color 7");
-    GracePrintf("yaxis tick minor linewidth 1.0");
-    GracePrintf("yaxis tick minor linestyle 3");
-    GracePrintf("yaxis tick minor grid on");
-
-	//===============================================================
-	// setting for movie
-	//===============================================================    
-    GracePrintf("world xmax 150.0");
-	GracePrintf("world xmin 0.0001");
-	GracePrintf("world ymax  9.0e-8");
-	GracePrintf("world ymin -6.00001e-8");
-    
-    GracePrintf("xaxis tick major 10");
-	GracePrintf("xaxis tick minor 1");
-	GracePrintf("yaxis tick major 2.0e-8");
-	GracePrintf("yaxis tick minor 1.0e-8");    
-
 	return;
 }
 
@@ -331,7 +335,7 @@ void output_Grace(double zout, bool write_to_disk,
     for (int i = 0; i < (int)xarr.size(); i++)
     {
         double xxx=xarr[i];
-        
+            
         //==========================================================================================
         // temperature part
         //==========================================================================================
@@ -341,7 +345,7 @@ void output_Grace(double zout, bool write_to_disk,
         //------------------------------------------------------------------------------------------
         //double DTg_Tg=compute_DTg_x(xxx, yarr[i], define_PDE::Get_Tg_fac());
         //------------------------------------------------------------------------------------------
-        GracePrintf("G1.s0 point %10.40f, %10.40f", xxx, DTg_Tg);
+        if(xxx<=150.0) GracePrintf("G1.s0 point %10.40f, %10.40f", xxx, DTg_Tg);
         
         //double Dn2=(mem2!=-10 ? (xxx>x2arr[0] && xxx<min(100.0, x2arr.back()) ? calc_spline_JC(xxx, mem2) : 0.0) : 0.0);
         //DTg_Tg=compute_Tg_x(xxx, yarr[i]+Dn2, define_PDE::Get_Tg_fac())-1.0;
