@@ -117,6 +117,8 @@ double q_dot_loaded(double z, double Xp, double ZHe, double Tg, double Hz, int m
 //====================================================================================================================
 double dDrho_rho_dz_int(double logzp1)
 {
+    //if(z<=1.0e+3) return 0;
+    
     const vars_PDE_def *DEF=&def_PDE_thermalization_Vars;
     const inputs_PDE_def inp=Get_inputs_PDE_Data();
     
@@ -127,13 +129,7 @@ double dDrho_rho_dz_int(double logzp1)
     double ZHe=1.0-DEF->cosm->NHeI(z)/DEF->cosm->NHe(z);
     double Qdot=0.0, rg=compute_rho_g(Tz);
         
-    //if(z<=1.0e+3) return 0;
-    
-    //############################################################################################
-    // BUG fixed 01.03.2016: the convention in cosmology object is Xe(z)=Ne/Nb for some reason...
-    //if(DEF->include_Hubble) Qdot+=-1.5*const_kb_mec2*Tz*NH*(1.0+DEF->cosm->fHe()+DEF->cosm->Xe(z))*Hz;
-    //############################################################################################
-    if(DEF->include_Hubble) Qdot+=-1.5*const_kb_mec2*Tz*NH*(1.0+DEF->cosm->fHe()+DEF->cosm->Ne(z)/NH)*Hz;
+    if(DEF->inputs.include_Hubble) Qdot+=-1.5*const_kb_mec2*Tz*NH*(1.0+DEF->cosm->fHe()+DEF->cosm->Ne(z)/NH)*Hz;
 
     if(inp.heating_mode==1) Qdot+=q_dot_annihilation(z, NH, Xp, ZHe, inp.f_ann);
     

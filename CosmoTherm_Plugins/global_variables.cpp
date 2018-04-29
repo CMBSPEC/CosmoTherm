@@ -1,9 +1,4 @@
 //==================================================================================================
-// level of messages printed while running
-//==================================================================================================
-int show_Thermalize_mess=0;
-
-//==================================================================================================
 // for passing on the data about cosmology and initial parameters
 //==================================================================================================
 struct Parameters_form_initfile {
@@ -11,7 +6,9 @@ struct Parameters_form_initfile {
     //==============================================================================================
     // CosmoTherm variables
     //==============================================================================================
-    string path, addname;
+    string path, addname;            // output path and extension at end of name
+    int verbosity;                   // level of messages printed while running
+    
     int pertmode;                    // for anisotropy computations
     int lmax, kpts;
     double kmin, kmax;               // in Mpc^-1
@@ -48,6 +45,12 @@ struct Parameters_form_initfile {
     //
     //----------------------------------------------------------------------------------------------
     inputs_Solve_PDE SPDE_pars;
+    
+    Parameters_form_initfile()
+    {
+        path="./outputs/"; addname=".dat";
+        verbosity=0;
+    }
 };
 
 Parameters_form_initfile parameters;

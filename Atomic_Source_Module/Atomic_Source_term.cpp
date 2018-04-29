@@ -298,11 +298,12 @@ void compute_G_res_fb_serial(Gas_of_Atoms &HIA, double Tg, double Hz, double N1s
         
         f_nu[kE]=nu;
         f_Dnu_stim[kE]=Dnu*stim;
-        f_mu21[kE]=mu_func(x, Dn_n_fptr);
+        //f_mu21[kE]=mu_func(x, Dn_n_fptr);
+        f_mu21[kE]=-Dn_n_fptr(x)/(1.0+exp(-x)/one_m_expmx(x));
         Garr[kE]=0.0; // reset
     }
     
-    for(int n=1; n<=nShells; n++)
+    for(int n=2; n<=nShells; n++)
     {
         double nu_nnp=HIA.Level(n, 0).Get_nu_ion();
         int bin=find_frequency_bin(nuarr, nu_nnp);
@@ -368,7 +369,8 @@ void compute_G_res_fb_parallel(Gas_of_Atoms &HIA, double Tg, double Hz, double N
 
         f_nu[kE]=nu;
         f_Dnu_stim[kE]=Dnu*stim;
-        f_mu21[kE]=mu_func(x, Dn_n_fptr);
+        //f_mu21[kE]=mu_func(x, Dn_n_fptr);
+        f_mu21[kE]=-Dn_n_fptr(x)/(1.0+exp(-x)/one_m_expmx(x));
         Garr[kE]=0.0; // reset
     }
 
@@ -417,8 +419,8 @@ void compute_G_res_fb(Gas_of_Atoms &HIA, double Tg, double Hz, double N1s, doubl
 #ifdef NOOPENMP
     compute_G_res_fb_serial(HIA, Tg, Hz, N1s, Te, Lyc_esc, Dn_n_fptr, nuarr, bi, Garr);
 #else
-    //compute_G_res_fb_serial(HIA, Tg, Hz, N1s, Te, Lyc_esc, Dn_n_fptr, nuarr, bi, Garr);
-    compute_G_res_fb_parallel(HIA, Tg, Hz, N1s, Te, Lyc_esc, Dn_n_fptr, nuarr, bi, Garr);
+    compute_G_res_fb_serial(HIA, Tg, Hz, N1s, Te, Lyc_esc, Dn_n_fptr, nuarr, bi, Garr);
+    //compute_G_res_fb_parallel(HIA, Tg, Hz, N1s, Te, Lyc_esc, Dn_n_fptr, nuarr, bi, Garr);
 #endif
     return;
 }

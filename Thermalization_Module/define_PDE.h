@@ -28,52 +28,110 @@
 
 #include "PDE_solver.h"
 #include "Solve_PDE.h"
+#include "Spectral_functions.h"
+
+//==================================================================================================
+struct Frequency_functions_on_grid
+{
+    vector<double> exp_mx;         // == exp(-x)
+    vector<double> one_m_exp_mx;   // == 1 - exp(-x)
+    vector<double> n_plx;          // == n_pl(x) = 1/[exp(x)-1]
+    vector<double> chi_x;          // == -n_pl(n_pl+1) = - exp(x)/[exp(x)-1]^2
+    vector<double> xi_x;           // ==  2n_pl+1 = [exp(x)+1]/[exp(x)-1] = coth(x/2)
+    vector<double> dlnxi_dx;       // == -2 n_pl(n_pl+1)/(2n_pl+1) = - 2 exp(-x)/[1-exp(-2x)]
+    
+    Frequency_functions_on_grid(){}
+    
+    Frequency_functions_on_grid(const vector<double> &xa)
+    {
+        int np=xa.size();
+        exp_mx  .resize(np);
+        one_m_exp_mx.resize(np);
+        n_plx   .resize(np);
+        chi_x   .resize(np);
+        xi_x    .resize(np);
+        dlnxi_dx.resize(np);
+        
+        //==========================================================================================
+        // these are x-dependent functions that will remain the same for the whole computation
+        //==========================================================================================
+        for(int i=0; i<np; i++)
+        {
+            exp_mx  [i]=exp(-xa[i]);
+            one_m_exp_mx[i]=one_minus_exp_mx(xa[i]);
+            n_plx   [i]= exp_mx[i]/one_m_exp_mx[i];
+            chi_x   [i]=-n_plx [i]/one_m_exp_mx[i];
+            xi_x    [i]=(1.0+exp_mx[i])/one_m_exp_mx[i];
+            dlnxi_dx[i]=-2.0*exp_mx[i] /one_minus_exp_mx(2.0*xa[i]);
+        }
+    }
+};
 
 //==================================================================================================
 struct vars_PDE_def
 {
     inputs_PDE_def inputs;
     
-    // information about background cosmology
+    //==============================================================================================
+    // background cosmology object
+    //==============================================================================================
     Cosmos *cosm;
 
+    //==============================================================================================
+    // information about state of the solution
+    //==============================================================================================
     double Hz, Ne, NH, NHe, t_cos;
     double Np, NHI;
     double NHeI, NHeII, NHeIII;
-    double Tz, Tg, Te, Tg_in, Tg_N_in, Tg_rho_in, rho, phi, rho_old;
-    double DTg_Tz_in, DTg_N_Tz_in, DTg_rho_Tz_in;
-    double Drho, Dphi;
-    double ye, Dye, ye_temp, Dye_temp, yg, yg_temp;
-    double G31, DG31, G21, DG21, I4, DI4;
-    double H_DCBR, dH_DCBR_drho, rho_eq;
     double tau_C, alpha_h, kappa_g_h, dyg_dlnz;
+
+    // temperature variables
+    double Tz, Tg, Te, Tg_in, Tg_N_in, Tg_rho_in;
+    double DTg_Tz_in, DTg_N_Tz_in, DTg_rho_Tz_in;
     double Th_g, Th_e, Th_z;
     double Tg_fac, DT_Tg_shift_tot;
-    double zdum;
-    //
-    vector<double> exp_mx;
-    vector<double> one_m_exp_mx;
-    vector<double> n_plx;
-    vector<double> chi_x;    // == -n_pl(n_pl+1)
-    vector<double> xi_x;     // ==  2n_pl+1
-    vector<double> dlnxi_dx; // == -2 n_pl(n_pl+1)/(2n_pl+1)
-    vector<double> K_x;      // == Gaunt-factor
-    //
+
+    // rho = Te/Tg and phi = 1/rho; Drho = rho - 1, Dphi = phi-1
+    double rho, phi, Drho, Dphi;
+    double ye, Dye, ye_temp, Dye_temp, yg, yg_temp;
+    
+    double G31, DG31, G21, DG21, I4, DI4;
+    double H_DCBR, dH_DCBR_drho, rho_eq;
+    
+    //==============================================================================================
+    // n_pl(x), exp(-x) etc
+    //==============================================================================================
+    Frequency_functions_on_grid Fx;
+
+    //==============================================================================================
+    // Gaunt factor data for passing on and avoiding updates
+    //==============================================================================================
+    vector<double> K_x;
+
     double (*Gaunt)(double x, double exp_x, double exp_x_phi,
                     double Tg, double Te,
                     double Np, double NHeII, double NHeIII);
-    
-    bool include_distortion, include_H_DCBR, include_dH_DCBR;
-    bool include_Hubble;
-    
-    double rho_pre, z_pre;
-    double drho_dy_l, drho_dy_u;
     
     //==============================================================================================
     // for acoustic damping problem (Jan 2012)
     //==============================================================================================
     double Sac, SYSZ, SH, Sea, SE, yg1;
     vector<double> Gx, YSZx, Hx, Ex;
+    
+    //==============================================================================================
+    // temporary data used in computation
+    //==============================================================================================
+    double rho_pre, z_pre, zdum;
+    double drho_dy_l, drho_dy_u;
+    
+    //==============================================================================================
+    // default values
+    //==============================================================================================
+    vars_PDE_def()
+    {
+        rho_pre=-1.0e+300;
+        z_pre=-1.0;
+    }
 };
 
 //==================================================================================================

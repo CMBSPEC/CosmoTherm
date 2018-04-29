@@ -61,6 +61,15 @@ void set_grid_lines(string focused_graph, string axis)
     return;
 }
 
+void add_vertical_line(string set, double x)
+{
+    GracePrintf((set+" point %10.16f, %10.16f").c_str(), x*(1.0-1.0e-10), -1.0e+10);
+    GracePrintf((set+" point %10.16f, %10.16f").c_str(), x*(1.0        ),  1.0e+10);
+    GracePrintf((set+" point %10.16f, %10.16f").c_str(), x*(1.0+1.0e-10), -1.0e+10);
+    
+    return;
+}
+
 //==================================================================================================
 // grace output
 //==================================================================================================
@@ -259,8 +268,7 @@ void output_Grace(double zout, bool write_to_disk,
     GracePrintf("G1.s2 on");
     
     //==============================================================================================
-    vector<double> K=define_PDE::Get_Kx();
-    const inputs_PDE_def inputs=Get_inputs_PDE_Data();
+     const inputs_PDE_def inputs=Get_inputs_PDE_Data();
     
     //==============================================================================================
     // effective temperature shift with respect to photon number
@@ -332,24 +340,12 @@ void output_Grace(double zout, bool write_to_disk,
     int mem=calc_spline_coeffies_JC((int)xarr.size(), &xarr[0], &yarr[0], "spec");
     //int mem2=(x2arr.size()>10 ? calc_spline_coeffies_JC((int)x2arr.size(), &x2arr[0], &y2arr[0], "spec 2") : -10);
 
+    //==============================================================================================
+    // Dn part
+    //==============================================================================================
     for (int i = 0; i < (int)xarr.size(); i++)
     {
         double xxx=xarr[i];
-            
-        //==========================================================================================
-        // temperature part
-        //==========================================================================================
-        double DTg_Tg=compute_Tg_x(xxx, yarr[i], define_PDE::Get_Tg_fac())-1.0;
-        //------------------------------------------------------------------------------------------
-        // JC mod Oct 14th, 2013: slightly different though!
-        //------------------------------------------------------------------------------------------
-        //double DTg_Tg=compute_DTg_x(xxx, yarr[i], define_PDE::Get_Tg_fac());
-        //------------------------------------------------------------------------------------------
-        if(xxx<=150.0) GracePrintf("G1.s0 point %10.40f, %10.40f", xxx, DTg_Tg);
-        
-        //double Dn2=(mem2!=-10 ? (xxx>x2arr[0] && xxx<min(100.0, x2arr.back()) ? calc_spline_JC(xxx, mem2) : 0.0) : 0.0);
-        //DTg_Tg=compute_Tg_x(xxx, yarr[i]+Dn2, define_PDE::Get_Tg_fac())-1.0;
-        //GracePrintf("G1.s1 point %10.40f, %10.40f", xxx, DTg_Tg);
 
         //==========================================================================================
         if(print_sel=="mu")
@@ -413,6 +409,7 @@ void output_Grace(double zout, bool write_to_disk,
         //==========================================================================================
         // other outputs if wanted...
         //==========================================================================================
+        //vector<double> K=define_PDE::Get_Kx();
         //GracePrintf("G0.s0 point %10.40f, %10.40f", xxx, K[i]);
         
         // double exp_x=exp(-xxx), n_pl=exp_x/(1.0-exp_x);
@@ -427,21 +424,71 @@ void output_Grace(double zout, bool write_to_disk,
         //yt=pow(xe, 3)*superposition_of_bb(xxx, 1.0, Dye);
         //GracePrintf("g0.s2 point %10.40f, %10.40f", xxx, yt);
     }
-    
-    //======================================================================================
+
+    //==============================================================================================
     // distortion become of atomic transitions
-    //======================================================================================
-    for (int i = 0; i < (int)x2arr.size(); i++)
+    //==============================================================================================
+    if(print_sel=="DIx")
+        for (int i = 0; i < (int)x2arr.size(); i++)
+        {
+            double xxx=x2arr[i];
+            double DI_atom=scale_DI2 * y2arr[i]*pow(xxx, 3)*270.0e+6;
+            GracePrintf("G0.s2 point %10.40f, %10.40f", xxx, DI_atom);
+            DI_atom=scale_DI2 * y2arr_S[i]*pow(xxx, 3)*270.0e+6;
+            GracePrintf("G0.s3 point %10.40f, %10.40f", xxx, DI_atom);
+        }
+
+    GracePrintf("FOCUS G0");
+    GracePrintf("AUTOSCALE YAXES");
+
+    //==============================================================================================
+    // temperature part I
+    //==============================================================================================
+    for (int i = 0; i < (int)xarr.size(); i++)
     {
-        double xxx=x2arr[i];
-        double DI_atom=scale_DI2 * y2arr[i]*pow(xxx, 3)*270.0e+6;
-        GracePrintf("G0.s2 point %10.40f, %10.40f", xxx, DI_atom);
-        DI_atom=scale_DI2 * y2arr_S[i]*pow(xxx, 3)*270.0e+6;
-        GracePrintf("G0.s3 point %10.40f, %10.40f", xxx, DI_atom);
+        double xxx=xarr[i];
+        if(xxx>10.0) break;
+        
+        double DTg_Tg=compute_Tg_x(xxx, yarr[i], define_PDE::Get_Tg_fac())-1.0;
+        //------------------------------------------------------------------------------------------
+        // JC mod Oct 14th, 2013: slightly different though!
+        //------------------------------------------------------------------------------------------
+        //double DTg_Tg=compute_DTg_x(xxx, yarr[i], define_PDE::Get_Tg_fac());
+        //------------------------------------------------------------------------------------------
+        GracePrintf("G1.s0 point %10.40f, %10.40f", xxx, DTg_Tg);
+    }
+
+    GracePrintf("FOCUS G1");
+    GracePrintf("AUTOSCALE YAXES");
+    
+    //==============================================================================================
+    // temperature part II (after rescaling...)
+    //==============================================================================================
+    for (int i = 0; i < (int)xarr.size(); i++)
+    {
+        double xxx=xarr[i];
+        if(xxx<=10.0) continue;
+        
+        double DTg_Tg=compute_Tg_x(xxx, yarr[i], define_PDE::Get_Tg_fac())-1.0;
+        //------------------------------------------------------------------------------------------
+        // JC mod Oct 14th, 2013: slightly different though!
+        //------------------------------------------------------------------------------------------
+        //double DTg_Tg=compute_DTg_x(xxx, yarr[i], define_PDE::Get_Tg_fac());
+        //------------------------------------------------------------------------------------------
+        if(xxx<=150.0) GracePrintf("G1.s0 point %10.40f, %10.40f", xxx, DTg_Tg);
     }
     
-    free_spline_JC(mem);
+    // add vertical lines where Ly-c is
+    if(x2arr.size()>0)
+    {
+        add_vertical_line("g1.s1", 13.6*const_e/const_kB/define_PDE::Get_Tz());
+        if(Get_inputs_PDE_Data().include_HeII)
+            add_vertical_line("g1.s1", 4*13.6*const_e/const_kB/define_PDE::Get_Tz());
+    }
     
+    //======================================================================================
+    // write output to disc if needed
+    //======================================================================================
     string command, dumstr;
     
     if(write_to_disk)
@@ -461,6 +508,7 @@ void output_Grace(double zout, bool write_to_disk,
     strTb.precision(3);
     
     if(Te_mode==0) command="TITLE \"\\4No energy injection\"";
+    
     else if(Te_mode==1)
     {
         command="TITLE \"\\4Annihilating particle";
@@ -556,13 +604,11 @@ void output_Grace(double zout, bool write_to_disk,
     //==============================================================================================
     
     GracePrintf(command.c_str());
-    GracePrintf("AUTOSCALE YAXES");
-    
-    GracePrintf("FOCUS G1");
-    GracePrintf("AUTOSCALE YAXES");
-    
+
     if(write_to_disk) GracePrintf("PRINT");
     GracePrintf("redraw");
+    
+    free_spline_JC(mem);
     
     //wait_f_r();
     

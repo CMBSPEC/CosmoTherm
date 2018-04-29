@@ -40,7 +40,13 @@ void compute_sigmaLyc_atomic(double z, Cosmos &cosm, int nShells,
                              const vector<double> &xarr,
                              double Tg, double Te,
                              vector<double> &sigma,
-                             bool do_output);
+                             bool do_output=0);
+
+void compute_Lyc_terms_atomic(double z, Cosmos &cosm, int nShells, int Z,
+                              const vector<double> &xarr,
+                              double Tg, double Te,
+                              vector<double> &C, vector<double> &D,
+                              bool do_output=0);
 
 //====================================================================================================================
 double compute_T_atomic(double z,

@@ -18,9 +18,9 @@
 //==================================================================================================
 void fcn_jac_PDE_CKS(int *neq, double *z, double *y, double *f, int col)
 {
-    for(int k=0; k<*neq-1; k++) SPDE_ptr->yarr[k]=y[k];
+    for(int k=0; k<*neq-1; k++) Sol_ptr->yarr[k]=y[k];
     
-    PDE_CODE_def_CKS(*neq, *z, SPDE_ptr->xarr, SPDE_ptr->yarr, y[SPDE_ptr->xarr.size()], *PDE_ptr, f, col);
+    PDE_CODE_def_CKS(*neq, *z, Sol_ptr->xarr, Sol_ptr->yarr, y[Sol_ptr->xarr.size()], *PDE_ptr, f, col);
     
     return;
 }
@@ -101,17 +101,17 @@ void Solve_Thermalization_Problem_CKS(double xmin, double xmax,
     //==============================================================================================
     // Setup memory and initial grid, as well as the PDE solver
     //==============================================================================================
-    Solution_PDE_Data SPDE_D;
+    Solution_PDE_Data Sol_D;
     PDE_Stepper_Data PDE_D;
     
     ODE_solver_Solution Sz;
     ODE_solver_accuracies tols;
     ODE_Solver_data ODE_Solver_info_PDE;
     
-    init_PDE_memory_and_grid(SPDE_D, xmin, xmax, npts);
-    init_PDE_Solver(SPDE_D.xarr, 1, PDE_D, Sz, tols);
+    init_PDE_memory_and_grid(Sol_D, xmin, xmax, npts);
+    init_PDE_Solver(Sol_D.xarr, 1, PDE_D, Sz, tols);
     
-    SPDE_ptr=&SPDE_D;
+    Sol_ptr=&Sol_D;
     PDE_ptr=&PDE_D;
     
     //==============================================================================================
@@ -119,7 +119,7 @@ void Solve_Thermalization_Problem_CKS(double xmin, double xmax,
     //==============================================================================================
     if(solve_g_eng)
     {
-        initialze_PDE_def_vars(em_mode, SPDE_D.xarr, SPDE_D.yarr, cosm, startup, Drho_rho, 1, 0);
+        initialze_PDE_def_vars(em_mode, Sol_D.xarr, Sol_D.yarr, cosm, startup, Drho_rho, 1, 0);
         
         Drho_rho=Solve_global_energetics(zs, ze, cosm, exten, temp_path);
     }
@@ -127,13 +127,13 @@ void Solve_Thermalization_Problem_CKS(double xmin, double xmax,
     //==============================================================================================
     // Setup initial variables for PDE setup routine; here also the initial spectrum is computed
     //==============================================================================================
-    initialze_PDE_def_vars_CKS(em_mode, SPDE_D.xarr, SPDE_D.yarr, cosm, zs, ze, nS, n_run, Drho_rho);
+    initialze_PDE_def_vars_CKS(em_mode, Sol_D.xarr, Sol_D.yarr, cosm, zs, ze, nS, n_run, Drho_rho);
     
     //==============================================================================================
     // Setup ODE solver
     //==============================================================================================
     Sz.z=zs;
-    for(int i=0; i<(int)SPDE_D.yarr.size(); i++) Sz.y[i]=SPDE_D.yarr[i];
+    for(int i=0; i<(int)Sol_D.yarr.size(); i++) Sz.y[i]=Sol_D.yarr[i];
     Sz.y[Sz.y.size()-1]=define_PDE::Get_Drhoe();
     
     ODE_Solver_info_PDE.Snewptr=NULL;
@@ -244,7 +244,7 @@ void Solve_Thermalization_Problem_CKS(double xmin, double xmax,
         //================================================================================
         if(output_spec && !(output_count%output_step_spec))
             
-            output_solution(output_count, temp_path, exten, zout, yg, T0, Te, Tg, SPDE_D.xarr, Sz.y);
+            output_solution(output_count, temp_path, exten, zout, yg, T0, Te, Tg, Sol_D.xarr, Sz.y);
 
         //================================================================================
         // output to grace (JPEG)
@@ -253,8 +253,8 @@ void Solve_Thermalization_Problem_CKS(double xmin, double xmax,
         if (!(output_count%GR_output_step) && out_put_GRACE && GraceIsOpen()) 
             
             output_Grace(zout, write_to_disk_GRACE,
-                         SPDE_D.xarr, Sz.y,
-                         SPDE_D.xarr, Sz.y, Sz.y,
+                         Sol_D.xarr, Sz.y,
+                         Sol_D.xarr, Sz.y, Sz.y,
                          exten, output_count, 6, temp_path);
 #endif
         
@@ -276,7 +276,7 @@ void Solve_Thermalization_Problem_CKS(double xmin, double xmax,
     Dn_file.open(fname.c_str());
     Dn_file.precision(16);
     
-    output_solution(Dn_file, zout, define_PDE::Get_yg(), T0, Te, Tg, SPDE_D.xarr, Sz.y);
+    output_solution(Dn_file, zout, define_PDE::Get_yg(), T0, Te, Tg, Sol_D.xarr, Sz.y);
 
     wait_f_r();
     
@@ -293,7 +293,7 @@ void Solve_Thermalization_Problem_CKS(double xmin, double xmax,
     //==============================================================================================
 	// reset global pointers
     //==============================================================================================
-    SPDE_ptr=NULL;
+    Sol_ptr=NULL;
     PDE_ptr=NULL;
 
     return;

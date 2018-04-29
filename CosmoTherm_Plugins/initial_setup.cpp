@@ -15,20 +15,20 @@
 // set cosmology object
 //
 //==================================================================================================
-void set_cosmology(Cosmos::parameters &cosm_pars, Cosmos &cosmos, double fDM_ann, bool CR_corr)
+void set_cosmology(Cosmos::parameters &cosm_pars, Cosmos &cosmos, double fDM, bool CR, int mess=0)
 {
-    if(show_Thermalize_mess>=2) print_message(" Initializing cosmology object ");
+    if(mess>=2) print_message(" Initializing cosmology object ");
     
     //==============================================================================================
     // initializing cosmos object
     //==============================================================================================
-    cosm_pars.fDM_annihilation=fDM_ann;
-    cosm_pars.CR_correction=CR_corr;
+    cosm_pars.fDM_annihilation=fDM;
+    cosm_pars.CR_correction=CR;
 
     cosmos.init(cosm_pars);
     cosmos.init_splines();
     
-    if(show_Thermalize_mess>=2) cosmos.display_cosmology();
+    if(mess>=2) cosmos.display_cosmology();
     
     return;
 }
@@ -43,9 +43,9 @@ void set_startup_data(string filename,
                       Parameters_form_initfile &inp,
                       Cosmos &cos, int wait=0)
 {
-    if(show_Thermalize_mess>=0) cout << endl;
+    if(inp.verbosity>=0) cout << endl;
     
-    if(show_Thermalize_mess>=1)
+    if(inp.verbosity>=1)
     {
         if(filename!="") cout << " Using cosmological parameters corresponding to " << filename << endl;
         cout << "\n zs: " << inp.cosm_pars.zstart << "\t ze: " << inp.cosm_pars.zend << endl;
@@ -58,7 +58,7 @@ void set_startup_data(string filename,
         cout << " Fudge factor for H recombination: " << inp.cosm_pars.fudge << endl;
     }
             
-    if(show_Thermalize_mess>=0)
+    if(inp.verbosity>=0)
     {
         cout << "\n output-path: " << inp.path << endl;
         cout << " addname    : " << inp.addname << endl;
@@ -67,18 +67,19 @@ void set_startup_data(string filename,
     //==============================================================================================
     // setting cosmology object using cosmology parameters
     //==============================================================================================
-    set_cosmology(inp.cosm_pars, cos, (inp.SPDE_pars.heating_mode==1 ? inp.SPDE_pars.f_ann : 0), 1);
+    double fDM_cosmo=(inp.SPDE_pars.heating_mode==1 ? inp.SPDE_pars.f_ann : 0.0);
+    set_cosmology(inp.cosm_pars, cos, fDM_cosmo, 1, inp.verbosity);
 
     //==============================================================================================
     // determine heating mode and give message
     //==============================================================================================
     print_message(" Heating-mode ");
     
-    if(show_Thermalize_mess>=0)
+    if(inp.verbosity>=0)
     {
         if(inp.SPDE_pars.heating_mode==0)
         {
-            if(show_Thermalize_mess>=0)
+            if(inp.verbosity>=0)
                 cout << " No external heating is included into computation." << endl;
         }
         else if(inp.SPDE_pars.heating_mode==1)
@@ -146,7 +147,7 @@ void set_startup_data(string filename,
         }
     }
     
-    if(show_Thermalize_mess>=0) cout << endl;
+    if(inp.verbosity>=0) cout << endl;
     
     if(wait==1) wait_f_r();
 
@@ -161,8 +162,6 @@ void read_startup_data_parser(string filename,
     //==============================================================================================
     // set default values
     //==============================================================================================
-    inp.path="./";
-    inp.addname=".dat";
     inp.pertmode=0;
     inp.lmax=10; inp.kpts=10; inp.kmin=1.0; inp.kmax=10.0;
     
@@ -189,7 +188,7 @@ void read_startup_data_parser(string filename,
     // read values (if given) from file
     //==============================================================================================
     int ival;
-    bool found, show_params=(show_Thermalize_mess>0 ? 1 : 0);
+    bool found, show_params=(inp.verbosity>0 ? 1 : 0);
     double dval;
     string sval;
     
@@ -200,7 +199,7 @@ void read_startup_data_parser(string filename,
     // reset verbosity level
     //==============================================================================================
     parser_read(pfc, "verbosity level CosmoTherm", ival, found, show_params);
-    if(found) show_Thermalize_mess=ival;
+    if(found) inp.verbosity=ival;
 
     //==============================================================================================
     // CosmoTherm specific variables
@@ -211,6 +210,9 @@ void read_startup_data_parser(string filename,
     parser_read(pfc, "addition to filename at end", sval, found, show_params);
     if(found) inp.addname=sval;
     
+    //==============================================================================================
+    // anisotropy mode
+    //==============================================================================================
     parser_read(pfc, "anisotropy mode", ival, found, show_params);
     if(found) inp.pertmode=ival;
 
@@ -377,6 +379,9 @@ void read_startup_data_parser(string filename,
         
         parser_read(pfc, "include free-bound transitions", ival, found, show_params);
         if(found) inp.SPDE_pars.fb_trans=ival;
+        
+        parser_read(pfc, "include helium II", ival, found, show_params);
+        if(found) inp.SPDE_pars.include_HeII=(bool)ival;
     }
     
     //---------------------------------------------------------------------------------------------
@@ -413,7 +418,7 @@ void read_startup_data_parser(string filename,
     //==============================================================================================
     // to check parameters if needed
     //==============================================================================================
-    if(show_Thermalize_mess>2) inp.SPDE_pars.show_Solve_PDE_pars();
+    if(inp.verbosity>2) inp.SPDE_pars.show_Solve_PDE_pars();
     
     return;
 }

@@ -56,6 +56,7 @@ struct common_Solve_PDE_def_PDE_vars
     bool include_Atomic_Source_term;
     int nShells;
     bool bb_trans, fb_trans;
+    bool include_HeII;
 
     //================================================================================
     // default values set through constructor. This will do adiabatic heating case
@@ -76,6 +77,7 @@ struct common_Solve_PDE_def_PDE_vars
         include_Atomic_Source_term=0;
         nShells=0;
         bb_trans=0; fb_trans=0;
+        include_HeII=0;
     }
     
     //================================================================================
@@ -96,6 +98,7 @@ struct common_Solve_PDE_def_PDE_vars
         cout << " nShells= " << nShells
              << " add bound-bound =" << bb_trans
              << " add free-bound =" << fb_trans << endl;
+        cout << " include He II =" << include_HeII << endl;
         cout << endl;
         
         return;
@@ -196,6 +199,7 @@ struct inputs_PDE_def : common_Solve_PDE_def_PDE_vars
         include_Atomic_Source_term=D.include_Atomic_Source_term;
         nShells=D.nShells;
         bb_trans=D.bb_trans; fb_trans=D.fb_trans;
+        include_HeII=D.include_HeII;
     }
     
     //================================================================================

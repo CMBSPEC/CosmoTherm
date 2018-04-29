@@ -33,7 +33,6 @@ using namespace std;
 //====================================================================================================================
 bool Atoms_are_initialized=0;
 bool Lyn_esc=1, Lyc_esc=1;
-bool include_HeII=1;
 bool add_e_scat=1;
 bool add_ff_eff=1;
 
@@ -198,7 +197,7 @@ void compute_source_terms_atomic(double z, Cosmos &cosm, int nShells,
     //compute_source_term_Lyc_eq(P, HIA, It_Data.xea, Dn_n_function, It_Data.dn_dt_HI);
     
     // HeII contribution
-    if(include_HeII)
+    if(Get_inputs_PDE_Data().include_HeII)
     {
         P.N1s_eq=P.Ne*P.NHeIII*fi_eq(1, 0, P.Te, HeIIA);
         P.N1s=P.N1s_eq; // no real HeII sol used at this point
@@ -290,7 +289,7 @@ void compute_sigma_atomic(double z, Cosmos &cosm, int nShells,
     // HI contribution
     compute_cross_sections_atomic(Tg, Te, HIA, xarr, do_bb, do_fb, It_Data.dn_dt_HI);
     // HeII contribution
-    if(include_HeII)
+    if(Get_inputs_PDE_Data().include_HeII)
         compute_cross_sections_atomic(Tg, Te, HeIIA, xarr, do_bb, do_fb, It_Data.dn_dt_HeII);
     
     //================================================================================================================
@@ -326,20 +325,10 @@ void compute_sigmaLyc_atomic(double z, Cosmos &cosm, int nShells,
     if(!Atoms_are_initialized) setup_Atoms(nShells, Atoms_are_initialized);
 
     //================================================================================================================
-    // set up interpolation functions
-    //================================================================================================================
-    if(It_Data.xea.size()==0) setup_interpolation_mem(xarr);
-
-    //================================================================================================================
     // redshift dependent info
     //================================================================================================================
     It_Data.D.NH=cosm.NH(z); It_Data.D.Ne=cosm.Ne(z); It_Data.D.Np=cosm.Np(z);
     It_Data.D.NHeII=cosm.NHeII(z); It_Data.D.NHeIII=cosm.NHeIII(z);
-    
-    //================================================================================================================
-    // compute the source term
-    //================================================================================================================
-    for(int k=0; k<(int)xarr.size()-1; k++) It_Data.dn_dt_HI[k]=It_Data.dn_dt_HeII[k]=0.0;
     
     //================================================================================================================
     // return Ly-c cross section for given NHI1s and NHeIII1s
@@ -350,14 +339,85 @@ void compute_sigmaLyc_atomic(double z, Cosmos &cosm, int nShells,
         double XHI1s=cosm.X1s(z);
         sigma[k]=HIA.Level(0).sig_phot_ion(nu)*exp(-xarr[k]*Tg/Te)*XHI1s/(const_sigT*It_Data.D.Ne);
         // helium II
-        if(include_HeII)
-            sigma[k]+=HIA.Level(0).sig_phot_ion(nu)*XHI1s/(const_sigT*It_Data.D.Ne);
+        //if(Get_inputs_PDE_Data().include_HeII)
+        //{
+        //    double XHeII1s=It_Data.D.NHeIII/It_Data.D.NH;
+        //    sigma[k]+=HeIIA.Level(0).sig_phot_ion(nu)*exp(-xarr[k]*Tg/Te)*XHeII1s/(const_sigT*It_Data.D.Ne);
+        //}
     }
     
     //================================================================================================================
     // output to file
     //================================================================================================================
     if(do_output) output_cross_section_data_tests(z, xarr, sigma);
+    
+    return;
+}
+
+//====================================================================================================================
+void compute_Lyc_terms_atomic(double z, Cosmos &cosm, int nShells, int Z,
+                              const vector<double> &xarr,
+                              double Tg, double Te,
+                              vector<double> &C, vector<double> &D,
+                              bool do_output)
+{
+    //================================================================================================================
+    // Atomic species
+    //================================================================================================================
+    if(!Atoms_are_initialized) setup_Atoms(nShells, Atoms_are_initialized);
+    
+    //================================================================================================================
+    // redshift dependent info
+    //================================================================================================================
+    It_Data.D.NH=cosm.NH(z); It_Data.D.Ne=cosm.Ne(z); It_Data.D.Np=cosm.Np(z);
+    It_Data.D.NHeII=cosm.NHeII(z); It_Data.D.NHeIII=cosm.NHeIII(z);
+    
+    //================================================================================================================
+    // return Ly-c cross section for given NHI1s and NHeIII1s
+    //================================================================================================================
+    double N1s=0.0, N1s_eq, DN1s=0.0;
+    // hydrogen
+    if(Z==1)
+    {
+        N1s_eq=It_Data.D.Ne*It_Data.D.Np*fi_eq(1, 0, Te, HIA);
+        N1s=cosm.N1s(z);
+        DN1s=N1s-N1s_eq;
+    }
+    // helium II
+    else if(Z==2 && Get_inputs_PDE_Data().include_HeII)
+    {
+        N1s_eq=It_Data.D.Ne*It_Data.D.NHeIII*fi_eq(1, 0, Te, HeIIA);
+        N1s=It_Data.D.NHeII;
+        DN1s=N1s-N1s_eq;
+    }
+    else { cerr << " chose Z<=2" << endl; exit(0); }
+    
+    cout << z << " " << DN1s << " " << N1s/N1s_eq << " " << Get_inputs_PDE_Data().include_HeII << endl;
+    DN1s=0.0;
+
+    for(int k=0; k<(int)xarr.size(); k++)
+    {
+        //if(xarr[k]>100.0) break;
+        double nu=xarr[k]*Tg/const_h_kb;
+        double npl=exp(-xarr[k])/one_minus_exp_mx(xarr[k]), exp_mxe=exp(-xarr[k]*Tg/Te);
+        
+        // hydrogen
+        double sigma=0.0;
+        if(Z==1) sigma=HIA.Level(0).sig_phot_ion(nu);
+        // helium II
+        else if(Z==2 && Get_inputs_PDE_Data().include_HeII) sigma=HeIIA.Level(0).sig_phot_ion(nu);
+        
+        // convert to dn/dz
+        sigma*=-const_cl/cosm.H(z)/(1.0+z);
+        
+        C[k]+=N1s_eq*sigma*(exp_mxe-1.0)-DN1s*sigma;                // kappa(nu, t) (n-npl)
+        D[k]+=N1s_eq*sigma*(exp_mxe*(1.0+npl)-npl)-DN1s*sigma*npl;  // source term
+    }
+    
+    //================================================================================================================
+    // output to file
+    //================================================================================================================
+    if(do_output) output_cross_section_data_tests(z, xarr, D);
     
     return;
 }
@@ -380,7 +440,7 @@ double compute_T_atomic(double z,
     {
         double x=xarr[k];
         
-        double dF=one_m_expmx((1.0-phi)*x)/ DEF.one_m_exp_mx[k];
+        double dF=one_m_expmx((1.0-phi)*x)/ DEF.Fx.one_m_exp_mx[k];
         dF+=one_m_expmx(-phi*x)*yarr[k];
         
         double K_x=sigma[k]*DEF.NH*pow(x, 3);
@@ -695,6 +755,7 @@ int Evolve_Atomic_line_spectrum(double ze, double Te, double Tg,
                                 vector<double> &x1a,
                                 vector<double> &y1a, vector<double> &y1a_simp)
 {
+    //return 0;
     //================================================================================================================
     // only start computations when three solutions are available
     //================================================================================================================
