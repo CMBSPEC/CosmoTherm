@@ -36,6 +36,8 @@
 #include "Cosmos.h"
 #include "Anisotropies.h"
 
+#define CosmoThermVersion "CosmoTherm v1.0"
+
 double const_HI_A2s_1s = const_HI_A2s_1s_0;                         // initial setting of the values
 double const_sigT      = const_sigT_0;
 double const_HeI_A2s_1s = const_HeI_A2s_1s_0;
@@ -96,7 +98,7 @@ int main(int narg, char *args[])
     //=======================================================================================
     // entering main runs now
     //=======================================================================================
-    print_message(" Entering CosmoTherm v1.0");
+    print_message((string)(" Entering ")+CosmoThermVersion);
     
     //=======================================================================================
     // reading input data. For any empty entry, default values will be set
