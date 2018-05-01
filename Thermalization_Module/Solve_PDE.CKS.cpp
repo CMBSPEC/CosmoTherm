@@ -125,7 +125,8 @@ void Solve_Thermalization_Problem_CKS(double xmin, double xmax,
     }
 
     //==============================================================================================
-    // Setup initial variables for PDE setup routine; here also the initial spectrum is computed
+    // Setup initial variables for PDE setup routine; here also the initial spectrum is computed.
+    // The initial spectrum depends on the chosen runmode.
     //==============================================================================================
     initialze_PDE_def_vars_CKS(em_mode, Sol_D.xarr, Sol_D.yarr, cosm, zs, ze, nS, n_run, Drho_rho);
     

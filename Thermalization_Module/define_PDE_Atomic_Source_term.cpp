@@ -71,6 +71,8 @@ double Dn_n_function(double xe)
     return y;
 }
 
+Evolve_Atomic_line_spectrum_Solver_Info *glob_D=NULL;
+
 //====================================================================================================================
 //
 // output to file
@@ -144,6 +146,7 @@ void compute_source_terms_atomic(double z, Cosmos &cosm, int nShells,
                                  bool do_bb, bool do_fb,
                                  const vector<double> &xat_arr, // frequency array for atomic transition distortion
                                  vector<double> &dnx_dz,        // atomic emission
+                                 double &b1s_HI, double &b1s_HeII,
                                  bool do_output)
 {
     //================================================================================================================
@@ -206,7 +209,11 @@ void compute_source_terms_atomic(double z, Cosmos &cosm, int nShells,
                                     MatHeII, Dn_n_function, do_bb, do_fb, It_Data.dn_dt_HeII);
         //compute_source_term_Lyc_eq(P, HeIIA, It_Data.xea, Dn_n_function, It_Data.dn_dt_HeII);
     }
-    
+
+    b1s_HI  =It_Data.biHI  [0];
+    b1s_HeII=It_Data.biHeII[0];
+
+
     //================================================================================================================
     // output to file
     //================================================================================================================
@@ -361,6 +368,8 @@ void compute_Lyc_terms_atomic(double z, Cosmos &cosm, int nShells, int Z,
                               vector<double> &C, vector<double> &D,
                               bool do_output)
 {
+    if(glob_D==NULL) return;
+    
     //================================================================================================================
     // Atomic species
     //================================================================================================================
@@ -380,19 +389,21 @@ void compute_Lyc_terms_atomic(double z, Cosmos &cosm, int nShells, int Z,
     if(Z==1)
     {
         N1s_eq=It_Data.D.Ne*It_Data.D.Np*fi_eq(1, 0, Te, HIA);
-        N1s=cosm.N1s(z);
+        //N1s=cosm.N1s(z);
+        N1s=(1.0+glob_D->b1s_HI)*N1s_eq;
         DN1s=N1s-N1s_eq;
     }
     // helium II
     else if(Z==2 && Get_inputs_PDE_Data().include_HeII)
     {
         N1s_eq=It_Data.D.Ne*It_Data.D.NHeIII*fi_eq(1, 0, Te, HeIIA);
-        N1s=It_Data.D.NHeII;
+        //N1s=It_Data.D.NHeII;
+        N1s=(1.0+glob_D->b1s_HeII)*N1s_eq;
         DN1s=N1s-N1s_eq;
     }
     else { cerr << " chose Z<=2" << endl; exit(0); }
     
-    cout << z << " " << DN1s << " " << N1s/N1s_eq << " " << Get_inputs_PDE_Data().include_HeII << endl;
+    cout << z << " " << DN1s << " " << N1s/N1s_eq << " " << glob_D->b1s_HI << endl;
     DN1s=0.0;
 
     for(int k=0; k<(int)xarr.size(); k++)
@@ -410,8 +421,10 @@ void compute_Lyc_terms_atomic(double z, Cosmos &cosm, int nShells, int Z,
         // convert to dn/dz
         sigma*=-const_cl/cosm.H(z)/(1.0+z);
         
-        C[k]+=N1s_eq*sigma*(exp_mxe-1.0)-DN1s*sigma;                // kappa(nu, t) (n-npl)
-        D[k]+=N1s_eq*sigma*(exp_mxe*(1.0+npl)-npl)-DN1s*sigma*npl;  // source term
+        //C[k]+=N1s_eq*sigma*(exp_mxe-1.0)-DN1s*sigma;                // kappa(nu, t) (n-npl)
+        //D[k]+=N1s_eq*sigma*(exp_mxe*(1.0+npl)-npl)-DN1s*sigma*npl;  // source term
+        C[k]+=sigma*( N1s_eq*exp_mxe-N1s );                           // kappa(nu, t) (n-npl)
+        D[k]+=sigma*( N1s_eq*exp_mxe*(1.0+npl)-N1s*npl);              // source term
     }
     
     //================================================================================================================
@@ -644,8 +657,6 @@ double interpolate_Solution_Dn1_to_Dn0(double x, Solution_Info &S1)
 }
 
 //====================================================================================================================
-Evolve_Atomic_line_spectrum_Solver_Info *glob_D;
-
 void def_PDE_Dn1(double z, const vector<double> &xi,
                  vector<double> &Ai, vector<double> &Bi,
                  vector<double> &Ci, vector<double> &Di)
@@ -764,7 +775,9 @@ int Evolve_Atomic_line_spectrum(double ze, double Te, double Tg,
     {
         Set_Solution(D.Solm1, ze, Te, Tg, xarr, yarr);
         
+        //------------------------------------------------------------------------------------------------------------
         // setup local frequency arrays
+        //------------------------------------------------------------------------------------------------------------
         D.Sol1.xa.resize(D.nx1); D.Sol1.ya.resize(D.nx1);
         init_xarr(D.xmin, D.xmax, &D.Sol1.xa[0], D.nx1, 1, 0);
         D.dlnx=log(D.Sol1.xa[1]/D.Sol1.xa[0]);
@@ -772,10 +785,14 @@ int Evolve_Atomic_line_spectrum(double ze, double Te, double Tg,
         Set_Solution(D.Sol1, ze, Te, Tg, D.Sol1.xa, D.Sol1.ya);
         Set_Solution(D.Sol1_simp, ze, Te, Tg, D.Sol1.xa, D.Sol1.ya);
 
+        //------------------------------------------------------------------------------------------------------------
         // init the other solutions too
+        //------------------------------------------------------------------------------------------------------------
         D.dnx_dz=D.Sol1.ya;
         
+        //------------------------------------------------------------------------------------------------------------
         // PDE solver data
+        //------------------------------------------------------------------------------------------------------------
         init_PDE_Stepper_Data(D.PDE, D.nx1);
         //setup_Lagrange_interpolation_coefficients_O2(D.PDE, D.Sol1.xa);
         //setup_Lagrange_interpolation_coefficients_O2_Int(D.PDE, D.Sol1.xa);
@@ -832,7 +849,8 @@ int Evolve_Atomic_line_spectrum(double ze, double Te, double Tg,
                 compute_source_terms_atomic(z, cosm, nShells,
                                             D.Sol_interpol.xa, D.Sol_interpol.ya,
                                             D.Sol_interpol.Tg, D.Sol_interpol.Te,
-                                            do_bb, do_fb, Sol1_temp.xa, D.dnx_dz, 0);
+                                            do_bb, do_fb, Sol1_temp.xa, D.dnx_dz,
+                                            D.b1s_HI, D.b1s_HeII, 0);
             }
             else for(int f=0; f<Sol1_temp.nx; f++) D.dnx_dz[f]=0.0;
             
@@ -852,17 +870,17 @@ int Evolve_Atomic_line_spectrum(double ze, double Te, double Tg,
             Step_PDE_O2t(D.theta, Sol1_temp.z, z, Sol1_temp.xa, Sol1_temp.ya, yi_low, yi_up, D.PDE, def_PDE_Dn1);
         }
         
-        //==========================================================================================
+        //==============================================================================================
         // copy iterated solution
-        //==========================================================================================
+        //==============================================================================================
         D.Sol1=Sol1_temp;
         D.Sol1.z=D.Sol_interpol.z;
         D.Sol1.Te=D.Sol_interpol.Te;
         D.Sol1.Tg=D.Sol_interpol.Tg;
 
-        //==========================================================================================
+        //==============================================================================================
         // simple propagation using analytics
-        //==========================================================================================
+        //==============================================================================================
         for(int f=0; f<D.Sol1_simp.nx; f++) D.Sol1_simp.ya[f]+=D.dnx_dz[f]*z*dlnz;
         evolve_distortion_Dn(z, D.Sol1_simp.z, *(D.cosm), D.Sol1_simp.xa, D.Sol1_simp.ya);
 

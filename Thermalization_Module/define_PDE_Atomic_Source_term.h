@@ -27,6 +27,7 @@ void compute_source_terms_atomic(double z, Cosmos &cosm, int nShells,
                                  bool do_bb, bool do_fb,
                                  const vector<double> &xat_arr, // frequency array for atomic transition distortion
                                  vector<double> &dnx_dz,        // atomic emission
+                                 double &b1s_HI, double &b1s_HeII,
                                  bool do_output=0);
 
 void compute_sigma_atomic(double z, Cosmos &cosm, int nShells,
@@ -88,7 +89,8 @@ struct Evolve_Atomic_line_spectrum_Solver_Info
     Solution_Info Sol1_simp;     // simple quasi-analytic solution (does not work at high z)
     vector<double> dnx_dz;
     double Dphi1;
-    
+    double b1s_HI, b1s_HeII;
+
     // define frequency grid settings
     int nx1;
     double xmin, xmax, dlnx;

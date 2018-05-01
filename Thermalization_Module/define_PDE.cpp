@@ -1024,7 +1024,7 @@ void PDE_CODE_def(int neq, double z,
             compute_source_terms_atomic(z, *(DEF->cosm), DEF->inputs.nShells, xi, yi,
                                         DEF->Tg, DEF->Te,
                                         DEF->inputs.bb_trans, DEF->inputs.fb_trans,
-                                        xi, dnx_dz);
+                                        xi, dnx_dz, DEF->b1s_HI, DEF->b1s_HeII);
             
             for(int i=1; i<(int)xi.size()-1; i++) f[i]+=dnx_dz[i];
         }
@@ -1123,7 +1123,7 @@ void PDE_CODE_def(int neq, double z,
             compute_source_terms_atomic(z, *(DEF->cosm), V.inputs.nShells, xi, yi,
                                         DEF->Tg, DEF->Te,
                                         DEF->inputs.bb_trans, DEF->inputs.fb_trans,
-                                        xi, dnx_dz);
+                                        xi, dnx_dz, DEF->b1s_HI, DEF->b1s_HeII);
         }
     }
 */    //==============================================================================================
