@@ -50,7 +50,7 @@ void Solve_Thermalization_Problem_CKS(double xmin, double xmax,
     double dz_z=1.0e-2, Drho_rho=1.0e+300;
     int n_sub=5;
     
-    bool solve_g_eng=1;
+    bool solve_g_energetics=1;
     bool output_rho =1;
     bool output_spec=1;
     int output_step_spec=10;
@@ -117,7 +117,7 @@ void Solve_Thermalization_Problem_CKS(double xmin, double xmax,
     //==============================================================================================
     // Solve for total energetics
     //==============================================================================================
-    if(solve_g_eng)
+    if(solve_g_energetics)
     {
         initialze_PDE_def_vars(em_mode, Sol_D.xarr, Sol_D.yarr, cosm, startup, Drho_rho, 1, 0);
         
@@ -137,7 +137,6 @@ void Solve_Thermalization_Problem_CKS(double xmin, double xmax,
     for(int i=0; i<(int)Sol_D.yarr.size(); i++) Sz.y[i]=Sol_D.yarr[i];
     Sz.y[Sz.y.size()-1]=define_PDE::Get_Drhoe();
     
-    ODE_Solver_info_PDE.Snewptr=NULL;
     ODE_Solver_set_up_solution_and_memory(Sz, tols, ODE_Solver_info_PDE, fcn_jac_PDE_CKS, 0);
     
     //==============================================================================================
@@ -148,34 +147,22 @@ void Solve_Thermalization_Problem_CKS(double xmin, double xmax,
 #endif
     
     //==============================================================================================
-    // outputs/names/etc
+    // open files for main outputs
     //==============================================================================================
-    string fname;
-    ofstream rho_file, rho_z_file, f_z_file;
-
-    if(output_rho)
-    {
-        fname=path+"rho_Tg_eff"+exten;
-        rho_file.open(fname.c_str());
-        rho_file.precision(16);
-
-        fname=path+"rho_TCMB"+exten;
-        rho_z_file.open(fname.c_str());
-        rho_z_file.precision(16);
-
-        fname=path+"fz"+exten;
-        f_z_file.open(fname.c_str());
-        f_z_file.precision(16);
-        
-        output_fz_functions(f_z_file, zs, ze, cosm);
-        f_z_file.close();
-    }
-
-    cout << " Entering PDE run. " << endl; 
+    ofstream Dn_file, rho_file, rho_z_file, f_z_file;
+    
+    open_files_SPDE(path, exten, Dn_file, rho_file, rho_z_file, f_z_file, output_rho);
+    
+    //==============================================================================================
+    // output simple redshift dependent functions
+    //==============================================================================================
+    if(output_rho) output_fz_functions(f_z_file, zs, ze, cosm);
 
     //==============================================================================================
 	// the main run
     //==============================================================================================
+    cout << " Entering PDE run. " << endl;
+
     double zin=zs, zout, dz;
     double T0=cosm.TCMB(0);
     do
@@ -271,11 +258,6 @@ void Solve_Thermalization_Problem_CKS(double xmin, double xmax,
 	// do last output
     //==============================================================================================
     double Tg=cosm.TCMB(zout)*define_PDE::Get_Tg_fac(), Te=(1.0+Sz.y.back())*Tg;
-
-    ofstream Dn_file;
-    fname=path+"Dn"+exten;
-    Dn_file.open(fname.c_str());
-    Dn_file.precision(16);
     
     output_solution(Dn_file, zout, define_PDE::Get_yg(), T0, Te, Tg, Sol_D.xarr, Sz.y);
 
@@ -288,9 +270,8 @@ void Solve_Thermalization_Problem_CKS(double xmin, double xmax,
 	if(out_put_GRACE && GraceIsOpen()) GraceClose();
 #endif
     
-    if(output_rho){ rho_file.close();  rho_z_file.close(); }
-    Dn_file.close();
-    
+    close_files_SPDE(Dn_file, rho_file, rho_z_file, f_z_file, output_rho);
+
     //==============================================================================================
 	// reset global pointers
     //==============================================================================================

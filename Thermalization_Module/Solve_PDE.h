@@ -256,7 +256,7 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inputs_SPDE, Cosmos &cosm);
 // Solve the thermalization problem for energy release from acoustic modes
 //
 //==================================================================================================
-void Solve_Thermalization_Problem_CKS(double xmin, double xmax, 
+void Solve_Thermalization_Problem_CKS(double xmin, double xmax,
                                       double zs, double ze, 
                                       double nS, double n_run, double Axi,
                                       string source_file,

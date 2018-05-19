@@ -96,7 +96,6 @@ void Solve_scattering_Problem(double xmin, double xmax,
     for(int i=0; i<(int)SPDE_D.yarr.size(); i++) Sz.y[i]=SPDE_D.yarr[i];
     Sz.y[Sz.y.size()-1]=def_PDE_thermalization_Get_Drhoe();
     
-    ODE_Solver_info_PDE.Snewptr=NULL;
     ODE_Solver_set_up_solution_and_memory(Sz, tols, ODE_Solver_info_PDE, fcn_jac_PDE_scatt, 0);
     
     //==============================================================================================

@@ -64,7 +64,7 @@ double Dn_n_function(double xe)
 {
     if(xe<It_Data.xemin || xe>It_Data.xemax) return 0.0;
     
-    int npol=3;
+    int npol=2;
     double y, dy;
     polint_JC(&It_Data.logxea[0], &It_Data.dn_n[0], It_Data.nxe, log(xe), It_Data.istart, npol, &y, &dy);
     
@@ -123,6 +123,25 @@ void setup_Atoms(int nShells, bool &Atoms_on)
     unSet_do_Nnu();
     Set_Norm_per_Dnu();
     Atoms_on=1;
+    
+    ofstream ofile("./beta_1s_T.dat");
+    vector<double> zarr(1000);
+    init_xarr(100.0, 30000.0, &zarr[0], 1000, 1, 0);
+    
+    double TCMB=2.725;
+    double xc0=const_h_kb*HIA.Level(0).Get_nu_ion();
+    double norm=8.0*PI/const_cl/const_cl*pow(HIA.Level(0).Get_nu_ion(), 3)*HIA.Level(0).sig_phot_ion_nuc();
+    
+    cout << norm << " " << xc0 << " " << const_cl*HIA.Level(0).sig_phot_ion_nuc()*1.0e-6 << endl;
+    
+    for(int k=0; k<(int)zarr.size(); k++)
+    {
+        double T=TCMB*(1.0+zarr[k]);
+        double xc=xc0/T;
+        ofile << T << " " << HIA.Level(0).R_nl_c(T) << " " << norm*exp(-xc)/xc << endl;
+    }
+    ofile.close();
+    exit(0);
     
     return;
 }
@@ -389,8 +408,8 @@ void compute_Lyc_terms_atomic(double z, Cosmos &cosm, int nShells, int Z,
     if(Z==1)
     {
         N1s_eq=It_Data.D.Ne*It_Data.D.Np*fi_eq(1, 0, Te, HIA);
-        //N1s=cosm.N1s(z);
-        N1s=(1.0+glob_D->b1s_HI)*N1s_eq;
+        N1s=cosm.N1s(z);
+        //N1s=(1.0+glob_D->b1s_HI)*N1s_eq;
         DN1s=N1s-N1s_eq;
     }
     // helium II
@@ -423,8 +442,10 @@ void compute_Lyc_terms_atomic(double z, Cosmos &cosm, int nShells, int Z,
         
         //C[k]+=N1s_eq*sigma*(exp_mxe-1.0)-DN1s*sigma;                // kappa(nu, t) (n-npl)
         //D[k]+=N1s_eq*sigma*(exp_mxe*(1.0+npl)-npl)-DN1s*sigma*npl;  // source term
-        C[k]+=sigma*( N1s_eq*exp_mxe-N1s );                           // kappa(nu, t) (n-npl)
-        D[k]+=sigma*( N1s_eq*exp_mxe*(1.0+npl)-N1s*npl);              // source term
+        //C[k]+=sigma*( N1s_eq*exp_mxe-N1s );                           // kappa(nu, t) (n-npl)
+        //D[k]+=sigma*( N1s_eq*exp_mxe*(1.0+npl)-N1s*npl);              // source term
+        C[k]+=sigma*N1s*    ( N1s_eq/N1s*exp_mxe-1.0 );                 // kappa(nu, t) (n-npl)
+        D[k]+=sigma*N1s*npl*( N1s_eq/N1s*exp(xarr[k]*(1.0-Tg/Te))-1.0); // source term
     }
     
     //================================================================================================================

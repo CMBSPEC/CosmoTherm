@@ -224,26 +224,6 @@ void init_PDE_Solver(vector<double> &xarr, int nODE,
     {
         tols.rel[i]=1.0e-4;
         tols.abs[i]=1.0e-10*nbb_func(xarr[i]);
-        //tols.abs[i]=1.0e-20*nbb_func(xarr[i]);
-
-/*        if(xarr[i]>0.1 && xarr[i]<15.0)
-        {
-            tols.rel[i]=1.0e-4;
-            tols.abs[i]=1.0e-20*nbb_func(xarr[i]);
-        }
-
-        if(xarr[i]>1.0e-4 && xarr[i]<1.0e-3)
-        {
-            tols.rel[i]=1.0e-3; // normal setting
-            tols.abs[i]=1.0e-20*nbb_func(xarr[i]);
-        }
-*/
- /*       if(xarr[i]>80.0 && xarr[i]<100.0)
-        {
-            tols.rel[i]=1.0e-3;
-            tols.abs[i]=1.0e-20*nbb_func(xarr[i]);
-        }
-*/
     }
     
     return;
@@ -306,7 +286,6 @@ double Solve_global_energetics(double zs, double ze, Cosmos &cosm, string path, 
     Sz_e.y[1]=0.0;
     Sz_e.y[2]=0.0;
     
-    ODE_Solver_info_PDE_e.Snewptr=NULL;
     ODE_Solver_set_up_solution_and_memory(Sz_e, tols_e, ODE_Solver_info_PDE_e, fcn_jac_energy, 0);
 
     string fname=path+"./temp/energies"+endname;
@@ -400,7 +379,7 @@ void reset_CMB_temperature(const vector<double> &xa,
     Sz.y[Sz.y.size()-1]=define_PDE::Get_Drhoe();
     
     clear_SolverData(ODE_Solver_info_PDE); // memory was wasted when resetting Tg [JC: Nov 8th 2017]
-    ODE_Solver_info_PDE.Snewptr=NULL;
+    ODE_Solver_info_PDE.reset_Solver_Info();
     ODE_Solver_set_up_solution_and_memory(Sz, tols, ODE_Solver_info_PDE, fcn_jac_PDE, 0);
 
     return;
@@ -485,10 +464,12 @@ double set_dz_step(double zs, double zin, double zlast_Tshift, double dz_z, doub
     
     dz_z_curr=max(min(dz_z_curr*Dz_fac, 0.05), dz_z); // for 0.1 there is noise around z~2x10^3?
     
-    //if(inp_def_PDE.include_Atomic_Source_term && zout<1.4e+3) dz_z_curr=0.005;
+    if(inp_def_PDE.include_Atomic_Source_term && zout<1.8e+3) dz_z_curr=0.01;
     
     return dz_z_curr;
 }
+
+void set_dz_step_Lyc(double zn, vector<double> &xa);
 
 //==================================================================================================
 //
@@ -509,7 +490,7 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
     int hmode=inp_SPDE.heating_mode;
     double zs=inp_SPDE.zs, ze=inp_SPDE.ze;
     
-    // copy input data
+    // copy input data to structures in defPDE
     inputs_PDE_def startup(inp_SPDE);
     
     //output_special_functions(cosm, path, addname);  // [JC: defined in "./Solve_PDE_outputs.cpp"]
@@ -520,7 +501,7 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
     int output_count=0;
     const double dz_z=3.0e-4; double Drho_rho=1.0e+300;
     
-    bool solve_g_eng=1;                         // solve overall energy release energetics first
+    bool solve_g_energetics=1;                  // solve overall energy release energetics first
                                                 // or not. Below, this is automatically deactivated
                                                 // for hmode==6 and hmode==9.
     bool output_rho =1;                         // overall rho_gamma and also f(z) functions
@@ -587,12 +568,12 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
     // pass on interpolation information for external heating function
     if(hmode==5) startup.mem_index_heating=load_energy_injection_history(inp_SPDE.heating_file_name);
     
-    if(hmode==6 || hmode==9) solve_g_eng=0;
+    if(hmode==6 || hmode==9) solve_g_energetics=0;
 
     //==============================================================================================
     // Solve for total energetics
     //==============================================================================================
-    if(solve_g_eng)
+    if(solve_g_energetics)
     {
         initialze_PDE_def_vars(RP.em_mode, Sol_D.xarr, Sol_D.yarr, cosm, startup, Drho_rho, 0, 0);
         
@@ -617,7 +598,6 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
     for(int i=0; i<(int)Sol_D.yarr.size(); i++) Sz.y[i]=Sol_D.yarr[i];
     Sz.y[Sz.y.size()-1]=define_PDE::Get_Drhoe();
     
-    ODE_Solver_info_PDE.Snewptr=NULL;
     ODE_Solver_set_up_solution_and_memory(Sz, tols, ODE_Solver_info_PDE, fcn_jac_PDE, 0);
     
     //==============================================================================================
@@ -628,28 +608,16 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
 #endif
     
     //==============================================================================================
-    // outputs/names/etc
+    // open files for main outputs
     //==============================================================================================
-    string fname;
-    ofstream rho_file, rho_z_file, f_z_file;
+    ofstream Dn_file, rho_file, rho_z_file, f_z_file;
 
-    if(output_rho)
-    {
-        fname=path+"rho_Tg_eff"+exten;
-        rho_file.open(fname.c_str());
-        rho_file.precision(16);
+    open_files_SPDE(path, exten, Dn_file, rho_file, rho_z_file, f_z_file, output_rho);
 
-        fname=path+"rho_TCMB"+exten;
-        rho_z_file.open(fname.c_str());
-        rho_z_file.precision(16);
-
-        fname=path+"fz"+exten;
-        f_z_file.open(fname.c_str());
-        f_z_file.precision(16);
-        
-        output_fz_functions(f_z_file, zs, ze, cosm);
-        f_z_file.close();
-    }
+    //==============================================================================================
+    // output simple redshift dependent functions
+    //==============================================================================================
+    if(output_rho) output_fz_functions(f_z_file, zs, ze, cosm);
 
     //==============================================================================================
     // find index with x~10 and compute mu at x~10
@@ -897,11 +865,6 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
     //==============================================================================================
     double Tg=define_PDE::Get_Tg(), Te=(1.0+Sz.y.back())*Tg;
 
-    ofstream Dn_file;
-    fname=path+"Dn"+exten;
-    Dn_file.open(fname.c_str());
-    Dn_file.precision(16);
-    
     output_solution(Dn_file, zout, define_PDE::Get_yg(), T0, Tg, Te, Sol_D.xarr, Sz.y);
 
     //==============================================================================================
@@ -979,8 +942,7 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
 	if(output_GRACE && GraceIsOpen()) GraceClose();
 #endif
     
-    if(output_rho){ rho_file.close();  rho_z_file.close(); }
-    Dn_file.close();
+    close_files_SPDE(Dn_file, rho_file, rho_z_file, f_z_file, output_rho);
     
     //==============================================================================================
 	// reset global pointers

@@ -96,6 +96,18 @@ namespace ODE_solver_Rec
         // to pass on parameters for the setup
         void *p;
         int max_it;  // for iterative solution of full matrix problem
+        
+        void reset_Solver_Info()
+        {
+            Snewptr=NULL; // this indicates a fresh start is happening
+            return;
+        }
+        
+        // default values
+        ODE_Solver_data()
+        {
+            reset_Solver_Info();
+        }
     };
     
     //==============================================================================================

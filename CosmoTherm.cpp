@@ -660,7 +660,7 @@ int main(int narg, char *args[])
     
     free_all_splines_JC();
     
-    print_message(" Exiting CosmoTherm v1.0");
+    print_message((string)(" Exiting ")+CosmoThermVersion);
     
     return 0;
 }

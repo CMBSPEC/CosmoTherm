@@ -760,8 +760,10 @@ void add_photon_emission_atomic(double z, vars_PDE_def &V,
                                 vector<double> &Ci, vector<double> &Di)
 {
     compute_Lyc_terms_atomic(z, *(V.cosm), V.inputs.nShells, 1, xi, V.Tg, V.Te, Ci, Di);
+    
     if(Get_inputs_PDE_Data().include_HeII)
         compute_Lyc_terms_atomic(z, *(V.cosm), V.inputs.nShells, 2, xi, V.Tg, V.Te, Ci, Di);
+    
     return;
     
     double kappa_emission=-V.tau_C/V.Hz/(1.0+z);
