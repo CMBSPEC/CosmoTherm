@@ -48,7 +48,6 @@ void set_startup_data(string filename,
     if(inp.verbosity>=1)
     {
         if(filename!="") cout << " Using cosmological parameters corresponding to " << filename << endl;
-        cout << "\n zs: " << inp.cosm_pars.zstart << "\t ze: " << inp.cosm_pars.zend << endl;
         cout << " Y_p: " << inp.cosm_pars.Yp << "\t TCMB: " << inp.cosm_pars.T0 << endl;
         cout << " Omega_m: " << inp.cosm_pars.Omega_m << "\t Omega_b: " << inp.cosm_pars.Omega_b
              << "\n Omega_sL: " << inp.cosm_pars.Omega_L << "\t Omega_k: " << inp.cosm_pars.Omega_k
@@ -401,9 +400,6 @@ void read_startup_data_parser(string filename,
     //==============================================================================================
     inp.SPDE_pars.path=inp.path;
     inp.SPDE_pars.addname=inp.addname;
-
-    inp.cosm_pars.zstart=inp.SPDE_pars.zs;
-    inp.cosm_pars.zend=inp.SPDE_pars.ze;
 
     //==============================================================================================
     // cleanup
