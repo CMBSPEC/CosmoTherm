@@ -397,8 +397,8 @@ int Cosmos :: recombination_history(int nzpts, double zstart, double zend,
 //========================================================================================
 int Cosmos :: calc_coeff_X_spline(int M, double zstart, double zend)
 {
-    vector<double> zarray(M), zGSL(M);
-    vector<double> Xe_H(M), dXe_H(M), Xe_He(M), Xe(M), dXe(M), YGSL(M), TM(M);
+    vector<double> zarray(M), zGSL(M), YGSL(M);
+    vector<double> Xe_H(M), dXe_H(M), Xe_He(M), Xe(M), dXe(M), TM(M);
     
     if(Cosmos_mess_flag>=1)
         cout << "\n Cosmos::calc_coeff_X_spline:" 
@@ -407,7 +407,7 @@ int Cosmos :: calc_coeff_X_spline(int M, double zstart, double zend)
     //====================================================================================
     // here arrays are filled with values
     //====================================================================================
-    recombination_history(M, zsRe, zend, zarray, Xe_H, Xe_He, Xe, dXe, dXe_H, TM);
+    recombination_history(M, zstart, zend, zarray, Xe_H, Xe_He, Xe, dXe, dXe_H, TM);
     
     //====================================================================================
     // resort zarray and Xe array so that ordering is zarray[0]<zarray[1]< ...
@@ -479,6 +479,12 @@ int Cosmos :: calc_coeff_X_spline(int M, double zstart, double zend)
         update_spline_coeffies_JC(memindex_XeHe, M, &zGSL[0], &YGSL[0],
                                   "Cosmos :: calc_coeff_X_spline: Xe_He");
     
+    //====================================================================================
+    // clean up
+    //====================================================================================
+    zarray.clear(); zGSL.clear(); YGSL.clear();
+    Xe_H.clear(); dXe_H.clear(); Xe_He.clear(); Xe.clear(); dXe.clear(); TM.clear();
+
     spline_memory_allocated=1;
 
     return 0;
