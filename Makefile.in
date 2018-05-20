@@ -128,15 +128,15 @@ OBJS = $(OBJSDEV) $(OBJSPDE) $(OBJSANISO) $(OBJSSOURCE)
 
 all: Recfast++lib CosmoThermlib Sourcetermlib CosmoTherm
 
-lib: CosmoThermlib
+lib: Recfast++lib CosmoThermlib
 
 bin: Recfast++lib Sourcetermlib CosmoTherm
 
-CosmoTherm:  libCosmoTherm.a CosmoTherm.o
+CosmoTherm: CosmoThermlib CosmoTherm.o
 	   	@echo "\n Linking CosmoTherm binary\n"
 	   	$(CC) $(LXXFLAGS) CosmoTherm.o $(LIBS) -L. -lCosmoTherm -o CosmoTherm
 
-CosmoThermlib: $(OBJS) CosmoTherm.o
+CosmoThermlib: $(OBJS)
 		@echo "\n Creating CosmoTherm library\n"
 		ar rvs ./libCosmoTherm.a $?
 
