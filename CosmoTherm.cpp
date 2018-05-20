@@ -22,6 +22,7 @@
 #include <iostream>
 #include <fstream>
 #include <string>
+#include <sstream>
 #include <ctime>
 #include <iomanip>
 #include <cmath>
@@ -654,7 +655,16 @@ int main(int narg, char *args[])
         
         Anisotropies Aniso(nS, n_run, cosmos);
         Aniso.compute_approximations(parameters.path, zstart, zend);
-    }    
+    }
+
+    //=======================================================================================
+    else
+    {
+        stringstream err_mess;
+        err_mess << "the chosen runmode \"" << mode << "\" does not exist or contains a typo ";
+        print_error(err_mess.str());
+    }
+    
     
     free_all_splines_JC();
     
