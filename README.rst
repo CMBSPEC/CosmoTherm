@@ -7,7 +7,7 @@ CosmoTherm (Development version, 2018)
 
 :With contributions from: Boris Bolliet (JBCA) 
 
-A c++ code for solving several cosmological thermalization scenarios.
+A flexible c++ code for solving several cosmological thermalization scenarios.
 
 Compiling CosmoTherm and getting started
 ----------------------------------------------------------------------------------------------------
@@ -25,7 +25,7 @@ CC=Chose your CC compiler (not clang if you use openmp) for instance, g++.
 GSL Library, https://www.gnu.org/software/gsl/
 
 XMGrace is optional, for continuous plotting of the solutions.
-(download at http://plasma-gate.weizmann.ac.il/Grace/) 
+(download at http://plasma-gate.weizmann.ac.il/Grace/ or use ports / homebrew)
 
 - To compile:
 
