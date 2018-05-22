@@ -634,14 +634,29 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
     {
         fname=path+"rho_Tg_eff"+exten;
         rho_file.open(fname.c_str());
+        if(!rho_file.is_open())
+        { 
+            cerr << " Solve_Thermalization_Problem :: unable to open file " << fname << endl; 
+            exit(1);
+        }
         rho_file.precision(16);
 
         fname=path+"rho_TCMB"+exten;
         rho_z_file.open(fname.c_str());
+        if(!rho_z_file.is_open())
+        {
+            cerr << " Solve_Thermalization_Problem :: unable to open file " << fname << endl; 
+            exit(1);
+        }
         rho_z_file.precision(16);
 
         fname=path+"fz"+exten;
         f_z_file.open(fname.c_str());
+        if(!f_z_file.is_open())
+        {
+            cerr << " Solve_Thermalization_Problem :: unable to open file " << fname << endl; 
+            exit(1);
+        }
         f_z_file.precision(16);
         
         output_fz_functions(f_z_file, zs, ze, cosm);
@@ -882,6 +897,11 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
     ofstream Dn_file;
     fname=path+"Dn"+exten;
     Dn_file.open(fname.c_str());
+    if(!Dn_file.is_open())
+    {
+        cerr << " Solve_Thermalization_Problem :: unable to open file " << fname << endl;
+        exit(1);
+    }
     Dn_file.precision(16);
     
     output_solution(Dn_file, zout, define_PDE::Get_yg(), T0, Tg, Te, SPDE_D.xarr, Sz.y);

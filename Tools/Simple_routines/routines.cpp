@@ -670,6 +670,7 @@ void wait_f_r(string mess)
 {
     char c;
     cout << mess << endl;
+    cout << " To go on press return " << endl;
     cin.get(c);
     return;
 }
@@ -678,6 +679,7 @@ void wait_f_r(int mess)
 {
     char c;
     cout << mess << endl;
+    cout << " To go on press return " << endl;
     cin.get(c);
     return;
 }
@@ -686,6 +688,7 @@ void wait_f_r(double mess)
 {
     char c;
     cout << mess << endl;
+    cout << " To go on press return " << endl;
     cin.get(c);
     return;
 }
