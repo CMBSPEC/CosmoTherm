@@ -414,7 +414,7 @@ void read_startup_data_parser(string filename,
     //==============================================================================================
     // to check parameters if needed
     //==============================================================================================
-    if(inp.verbosity>2) inp.SPDE_pars.show_Solve_PDE_pars();
+    if(inp.verbosity>2) inp.SPDE_pars.show();
     
     return;
 }

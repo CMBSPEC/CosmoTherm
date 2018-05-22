@@ -81,9 +81,9 @@ struct common_Solve_PDE_def_PDE_vars
     }
     
     //================================================================================
-    void show_common_Solve_PDE_def_PDE_vars()
+    void show()
     {
-        cout << " common_Solve_PDE_def_PDE_vars :: show_common_Solve_PDE_def_PDE_vars()" << endl;
+        cout << " common_Solve_PDE_def_PDE_vars :: show()" << endl;
         cout << " heating_mode= " << heating_mode << endl;
         cout << " include Hubble term= " << include_Hubble << endl;
         cout << " zs= " << zs << " ze= " << ze << endl;
@@ -137,14 +137,14 @@ struct inputs_Solve_PDE : common_Solve_PDE_def_PDE_vars
     //================================================================================
     void show_Solve_PDE_pars()
     {
-        show_common_Solve_PDE_def_PDE_vars();
-        cout << " inputs_Solve_PDE :: show_Solve_PDE_pars() " << endl;
+        cout << " inputs_Solve_PDE :: show() " << endl;
         cout << " xmin= " << xmin << " xmax= " << xmax << " npts= " << npts << endl;
         cout << " heating_file_name= " << heating_file_name << endl;
         cout << " path= " << path << " addname= " << addname << endl;
         cout << " show Grace video= " << Grace_video
              << " save Grace files= " << Grace_file_save
              << " save Grace JPEG= " << Grace_JPEG_save << endl;
+        common_Solve_PDE_def_PDE_vars::show();
         cout << endl;
 
         return;
@@ -203,15 +203,15 @@ struct inputs_PDE_def : common_Solve_PDE_def_PDE_vars
     }
     
     //================================================================================
-    void show_inputs_PDE_def()
+    void show()
     {
-        show_common_Solve_PDE_def_PDE_vars();
-        cout << " inputs_PDE_def :: show_inputs_PDE_def()"
-        << " derived parameters " << endl;
+        cout << " inputs_PDE_def :: show()"
+             << " derived parameters " << endl;
         cout << " sig_h= " << sig_h << " t_h=" << t_h << " dzh= " << dzh << endl;
         cout << " Gamma_X= " << Gamma_X << endl;
         cout << " Drho_rho_inj= " << Drho_rho_inj << " sig_inj= " << sig_inj << endl;
         cout << " mem_index_heating= " << mem_index_heating << endl;
+        common_Solve_PDE_def_PDE_vars::show();
         cout << endl;
         
         return;
