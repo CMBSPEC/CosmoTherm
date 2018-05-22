@@ -22,8 +22,8 @@ void set_cosmology(Cosmos::parameters &cosm_pars, Cosmos &cosmos, double fDM, bo
     //==============================================================================================
     // initializing cosmos object
     //==============================================================================================
-    cosm_pars.fDM_annihilation=fDM;
-    cosm_pars.CR_correction=CR;
+    cosm_pars.Rec.f_ann=fDM;
+    cosm_pars.Rec.include_CF=CR;
 
     cosmos.init(cosm_pars);
     cosmos.init_splines();
@@ -54,7 +54,7 @@ void set_startup_data(string filename,
              << "\t Omega_rel: " << cos.calc_Orel(inp.cosm_pars.T0, inp.cosm_pars.Nnu, inp.cosm_pars.h100)
              << " Nnu= " << inp.cosm_pars.Nnu << endl;
         cout << " Hubble constant in units of 100 km s-1 Mpc-1: " << inp.cosm_pars.h100 << endl;
-        cout << " Fudge factor for H recombination: " << inp.cosm_pars.fudge << endl;
+        cout << " Fudge factor for H recombination: " << inp.cosm_pars.Rec.F << endl;
     }
             
     if(inp.verbosity>=0)
@@ -173,7 +173,7 @@ void read_startup_data_parser(string filename,
     inp.cosm_pars.Omega_k=0.0;
     inp.cosm_pars.h100=0.71;
     inp.cosm_pars.Nnu=3.046;
-    inp.cosm_pars.fudge=1.14;
+    inp.cosm_pars.Rec.F=1.14;
     
     // solve_PDE parameters
     inp.SPDE_pars.heating_mode=0;
