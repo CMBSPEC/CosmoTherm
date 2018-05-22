@@ -124,25 +124,6 @@ void setup_Atoms(int nShells, bool &Atoms_on)
     Set_Norm_per_Dnu();
     Atoms_on=1;
     
-    ofstream ofile("./beta_1s_T.dat");
-    vector<double> zarr(1000);
-    init_xarr(100.0, 30000.0, &zarr[0], 1000, 1, 0);
-    
-    double TCMB=2.725;
-    double xc0=const_h_kb*HIA.Level(0).Get_nu_ion();
-    double norm=8.0*PI/const_cl/const_cl*pow(HIA.Level(0).Get_nu_ion(), 3)*HIA.Level(0).sig_phot_ion_nuc();
-    
-    cout << norm << " " << xc0 << " " << const_cl*HIA.Level(0).sig_phot_ion_nuc()*1.0e-6 << endl;
-    
-    for(int k=0; k<(int)zarr.size(); k++)
-    {
-        double T=TCMB*(1.0+zarr[k]);
-        double xc=xc0/T;
-        ofile << T << " " << HIA.Level(0).R_nl_c(T) << " " << norm*exp(-xc)/xc << endl;
-    }
-    ofile.close();
-    exit(0);
-    
     return;
 }
 
