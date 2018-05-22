@@ -241,7 +241,7 @@ int load_energy_injection_history(string filename)
     if(!ifile)
     {
         cerr << " load_energy_injection_history:: file " << filename << " was not found" << endl;
-        exit(1);
+        exit(2);
     }
     double dum;
     vector<double> z, X;
