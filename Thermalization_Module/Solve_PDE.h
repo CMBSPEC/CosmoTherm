@@ -246,7 +246,7 @@ void No_temperature_shift();
 //    mode==9: photon injection Greens function with initial setting
 //
 //==================================================================================================
-void Solve_Thermalization_Problem(inputs_Solve_PDE &inputs_SPDEs, Cosmos &cosm,
+void Solve_Thermalization_Problem(inputs_Solve_PDE &inputs_SPDE, Cosmos &cosm,
                                   vector<double> &results);
 
 void Solve_Thermalization_Problem(inputs_Solve_PDE &inputs_SPDE, Cosmos &cosm);
