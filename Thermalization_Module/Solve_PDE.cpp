@@ -238,11 +238,8 @@ int load_energy_injection_history(string filename)
 {
     ifstream ifile;
     ifile.open(filename.c_str());
-    if(!ifile)
-    {
-        cerr << " load_energy_injection_history:: file " << filename << " was not found" << endl;
-        exit(2);
-    }
+    if(!ifile) throw_error("load_energy_injection_history", "file " + filename + " was not found");
+
     double dum;
     vector<double> z, X;
     
@@ -531,11 +528,7 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
     else if(hmode==6) exten+=".const_mu";
     else if(hmode==7){ exten+=".Greens"; }
     else if(hmode==9){ exten+=".Greens_nu"; }
-    else
-    { 
-        cout << " Solve_Thermalization_Problem :: this runmode does not exist. Exiting." << endl; 
-        exit(0);
-    } 
+    else throw_error("Solve_Thermalization_Problem", "this runmode does not exist. Exiting.");
     
     exten+=".PDE_ODE";
     exten+=inp_SPDE.addname;

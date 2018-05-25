@@ -319,6 +319,13 @@ bool isnan_JC(double a)
 #endif
 }
 
+// simple error message
+void throw_error(string funcname, string message, int k)
+{
+    cerr << " " << funcname << " : " << message << endl;
+    exit(k);
+}
+
 //===================================================================================
 //
 // Spline interpolation using the GSL libray
@@ -368,11 +375,7 @@ void update_spline_coeffies_JC(int memindex, int nxi,
         
         gsl_spline_init(splinevec[memindex], za, ya, nxi);
     }
-    else
-    { 
-        cerr << " update_spline_coeffies_JC::This part of memory was not set... " << endl; 
-        exit(0); 
-    }
+    else throw_error("update_spline_coeffies_JC", "This part of memory was not set...");
 
     return;
 }
@@ -1005,11 +1008,7 @@ double find_root_brent(double (* func)(double *, void *p), void *para,
 #ifdef GRACE_DEFINED
 void plot_xy_function(const vector<double> &xarr, const vector<double> &yarr, int flg=0)
 {
-    if (GraceOpen(1028) == -1) 
-	{
-		cerr << " can't run grace " << endl; 
-		exit(-1);
-	}
+    if(GraceOpen(1028) == -1) throw_error("plot_xy_function", "can't run grace", -1);
 	
 	//===============================================================
 	// Send some initialization commands to Grace 
@@ -1047,9 +1046,7 @@ void plot_xy_function(const vector<double> &xarr, const vector<double> &yarr, in
 #else
 void plot_xy_function(const vector<double> &xarr, const vector<double> &yarr, int flg=0)
 {
-    cerr << " plot_xy_function::Grace support was not activated. Exiting. " << endl;
-    exit(0);
-    return;
+    throw_error("plot_xy_function", "Grace support was not activated. Exiting.");
 }
 #endif
 

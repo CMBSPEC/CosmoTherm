@@ -123,8 +123,8 @@ void set_startup_data(string filename,
             cout << " Damping of accousting modes using detailed CKS2012 with power spectrum parameters "
                  << "\n A0 = " << inp.SPDE_pars.A0 << " k0 = " << inp.SPDE_pars.k0 << endl;
             cout << " nS = " << inp.SPDE_pars.nS << " nrun = " << inp.SPDE_pars.nrun << endl;
-            cerr << " after all the reworking, this mode still has to be checked... " << endl;
-            exit(1);
+            
+            throw_error("set_startup_data", "after all the reworking, this mode still has to be checked...");
         }
         else if(inp.SPDE_pars.heating_mode==7)
         {

@@ -75,12 +75,8 @@ void add_vertical_line(string set, double x)
 //==================================================================================================
 void prepare_Grace(bool write_to_disk)
 {
-	//if (GraceOpen(2048) == -1)
-    if (GraceOpenVA((char *)"xmgrace", 2048, "-geometry", "2880x15000", "-nosafe", "-noask", NULL) == -1)
-	{
-		cerr << " can't run grace " << endl; 
-		exit(-1);
-	}
+    if(GraceOpenVA((char *)"xmgrace", 2048, "-geometry", "2880x15000", "-nosafe", "-noask", NULL) == -1)
+        throw_error("prepare_Grace", "can't run grace", -1);
 	
     //GracePrintf("PAGE SIZE 800, 600");
     GracePrintf("PAGE SIZE 915, 688");

@@ -90,7 +90,7 @@ int main(int narg, char *args[])
 		dumstr=args[narg-4];
 		nzis=(int)atof(dumstr.c_str());
     }
-    else{ cerr << " Too many/few parameters " << endl; exit(1); }
+    else throw_error("main", "Too many/few parameters");
      
     //=======================================================================================
     // entering main runs now

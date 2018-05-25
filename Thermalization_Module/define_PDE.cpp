@@ -223,11 +223,7 @@ void initialze_PDE_def_vars_x(int emission_mode, const vector<double> &xa,
     else if(emission_mode==0){ DEF.Gaunt=Gaunt_fac_DC_BR; }
     else if(emission_mode==1){ DEF.Gaunt=Gaunt_fac_DC; }
     else if(emission_mode==2){ DEF.Gaunt=Gaunt_fac_BR; }
-    else
-    { 
-        cerr << " initialze_PDE_def_vars_x::Sorry this emission mode does not exist." << endl;
-        exit(0);
-    }
+    else throw_error("initialze_PDE_def_vars_x", "Sorry this emission mode does not exist.");
     
     return;
 }
