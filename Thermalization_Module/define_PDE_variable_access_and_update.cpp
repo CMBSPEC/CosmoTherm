@@ -52,30 +52,30 @@ void update_temperatures(double z, vars_PDE_def &DEF, double Drho)
 //==================================================================================================
 void update_ye(double z, double Dz)
 {
-    vars_PDE_def *DEF=&def_PDE_thermalization_Vars;
+    vars_PDE_def &DEF=def_PDE_thermalization_Vars;
     
     //==============================================================================================
     // Compton y-parameter
     //==============================================================================================
-    double new_yg_Int = DEF->Th_g*DEF->tau_C/(1.0+z)/DEF->Hz;
-    double new_ye_Int = DEF->rho*new_yg_Int;
-    double new_Dye_Int= DEF->Drho*new_yg_Int; // bug-fixed here... Oct 15th 2013
+    double new_yg_Int = DEF.Th_g*DEF.tau_C/(1.0+z)/DEF.Hz;
+    double new_ye_Int = DEF.rho*new_yg_Int;
+    double new_Dye_Int= DEF.Drho*new_yg_Int; // bug-fixed here... Oct 15th 2013
     
-    double dum_I=new_ye_Int+DEF->ye_temp;
+    double dum_I=new_ye_Int+DEF.ye_temp;
     dum_I*=-Dz*0.5;
-    DEF->ye+=dum_I;
+    DEF.ye+=dum_I;
     
-    dum_I=new_Dye_Int+DEF->Dye_temp;
+    dum_I=new_Dye_Int+DEF.Dye_temp;
     dum_I*=-Dz*0.5;
-    DEF->Dye+=dum_I;
+    DEF.Dye+=dum_I;
     
-    dum_I=new_yg_Int+DEF->yg_temp;
+    dum_I=new_yg_Int+DEF.yg_temp;
     dum_I*=-Dz*0.5;
-    DEF->yg+=dum_I;
+    DEF.yg+=dum_I;
     
-    DEF->ye_temp =new_ye_Int;
-    DEF->Dye_temp=new_Dye_Int;
-    DEF->yg_temp =new_yg_Int;
+    DEF.ye_temp =new_ye_Int;
+    DEF.Dye_temp=new_Dye_Int;
+    DEF.yg_temp =new_yg_Int;
     
     return;
 }
@@ -87,9 +87,9 @@ void update_DGi_Integrals(const vector<double> &xarr,
                           const vector<double> &yarr,
                           const vector<double> Int_li)
 {
-    vars_PDE_def *DEF=&def_PDE_thermalization_Vars;
+    vars_PDE_def &DEF=def_PDE_thermalization_Vars;
     
-    compute_DGi_Integrals(xarr, yarr, Int_li, DEF->G31, DEF->DG31, DEF->G21, DEF->DG21);
+    compute_DGi_Integrals(xarr, yarr, Int_li, DEF.G31, DEF.DG31, DEF.G21, DEF.DG21);
     
     return;
 }

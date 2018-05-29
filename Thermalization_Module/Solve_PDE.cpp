@@ -354,8 +354,6 @@ double set_dz_step(double zs, double zin, double zlast_Tshift, double dz_z, doub
     return dz_z_curr;
 }
 
-void set_dz_step_Lyc(double zn, vector<double> &xa);
-
 //==================================================================================================
 //
 // call solver to get solutions at different redshifts
@@ -857,7 +855,7 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm)
 // Solve the thermalization problem for energy release from acoustic modes
 //
 //==================================================================================================
-#include "./Solve_PDE.CKS.cpp"
+#include "./Solve_PDE_CKS.cpp"
 
 //==================================================================================================
 //==================================================================================================

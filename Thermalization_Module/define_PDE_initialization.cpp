@@ -232,12 +232,12 @@ void initialze_PDE_def_vars(double zs, double ze,
                             Cosmos &cosm, const inputs_def_PDE &startup,
                             double &Drho_rho, bool Sac_on, bool show_mess)
 {
-    vars_PDE_def *DEF=&def_PDE_thermalization_Vars;
+    vars_PDE_def &DEF=def_PDE_thermalization_Vars;
 
     //==============================================================================================
     // set pointer to Cosmos object, which was initialized outside
     //==============================================================================================
-    DEF->cosm=&cosm;
+    DEF.cosm=&cosm;
 
     //==============================================================================================
     // update startup parameters according to settings and compute derived parameters
@@ -246,8 +246,8 @@ void initialze_PDE_def_vars(double zs, double ze,
     compute_derived_vars_and_update_settings(zs, ze, Drho_rho, cosm, startup_copy);
 
     // copy everything after changing settings
-    DEF->inputs=startup_copy;
-    DEF->inputs_set=1;
+    DEF.inputs=startup_copy;
+    DEF.inputs_set=1;
     
     //==============================================================================================
     // compute estimate for total Drho/rho [has to be done after setting startup data]
@@ -256,12 +256,12 @@ void initialze_PDE_def_vars(double zs, double ze,
     if(Drho_rho==1.0e+300) Drho_rho=Drho_rho_est;
     
     // save info if photon injection case
-    if(DEF->inputs.initial.heating_mode==9) DEF->inputs.derived.Drho_rho_inj=Drho_rho;
+    if(DEF.inputs.initial.heating_mode==9) DEF.inputs.derived.Drho_rho_inj=Drho_rho;
     
     //==============================================================================================
     // setup for frequency-dependent functions
     //==============================================================================================
-    initialze_PDE_def_vars_x(startup.initial.emission_mode, xa, *DEF, show_mess);
+    initialze_PDE_def_vars_x(startup.initial.emission_mode, xa, DEF, show_mess);
     
     //==============================================================================================
     // for cosmological dissipation problem
@@ -272,8 +272,8 @@ void initialze_PDE_def_vars(double zs, double ze,
     //==============================================================================================
     // compute local variables for run in DEF structure and also initialize spectrum
     //==============================================================================================
-    compute_all_runtime_parameters_and_initial_distortion(zs, Drho_rho, DEF->inputs,
-                                                          xa, ya, cosm, *DEF, show_mess);
+    compute_all_runtime_parameters_and_initial_distortion(zs, Drho_rho, DEF.inputs,
+                                                          xa, ya, cosm, DEF, show_mess);
 
     //==============================================================================================
     // display input variables and derived parameters as needed
@@ -281,7 +281,7 @@ void initialze_PDE_def_vars(double zs, double ze,
     if(show_mess)
     {
         cout << " Drho/rho= " << Drho_rho << " Drho/rho|_est= " << Drho_rho_est << endl;
-        //DEF->inputs.show();
+        //DEF.inputs.show();
         //exit(0);
         //wait_f_r();
     }
@@ -294,20 +294,20 @@ void reinitialize_PDE_def_vars(const vector<double> &xa,
                                vector<double> &ya, double zrein,
                                bool show_mess)
 {
-    vars_PDE_def *DEF=&def_PDE_thermalization_Vars;
+    vars_PDE_def &DEF=def_PDE_thermalization_Vars;
     
     //==============================================================================================
     // temperature solutions at zrein
     //==============================================================================================
-    double Tz=DEF->Tz, Tg_old=DEF->Tg, Teff=define_PDE::Get_Tg_eff_N();
+    double Tz=DEF.Tz, Tg_old=DEF.Tg, Teff=define_PDE::Get_Tg_eff_N();
     double DTref_Tg=define_PDE::Get_DTg_eff_N()/Tg_old;
 
     // rescale temperature Tg --> Tg* = Teff_Num (set by number conservation)
     double Tref=Teff;
     
-    DEF->Tg_fac=Tref/Tz;
-    DEF->Tg=Tref;
-    DEF->DT_Tg_shift_tot+=DTref_Tg + DEF->DT_Tg_shift_tot*DTref_Tg;  // Tg*/Tgin=(1+D)=(1+D1)*(1+D2)
+    DEF.Tg_fac=Tref/Tz;
+    DEF.Tg=Tref;
+    DEF.DT_Tg_shift_tot+=DTref_Tg + DEF.DT_Tg_shift_tot*DTref_Tg;  // Tg*/Tgin=(1+D)=(1+D1)*(1+D2)
     
     //==============================================================================================
     // shift spectrum from one blackbody to the other. This means Dn(x) == n(x)-npl(x) has to be
@@ -338,15 +338,15 @@ void reinitialize_PDE_def_vars(const vector<double> &xa,
     //==============================================================================================
     // update simple functions
     //==============================================================================================
-    update_densities(zrein, *DEF);
-    update_temperatures(zrein, *DEF, (DEF->Drho-DTref_Tg)/(1.0+DTref_Tg) ); // JC: checked May 2015
+    update_densities(zrein, DEF);
+    update_temperatures(zrein, DEF, (DEF.Drho-DTref_Tg)/(1.0+DTref_Tg) ); // JC: checked May 2015
     
     //==============================================================================================
     if(show_mess)
     {
-        cout << " shifted temperature Tg = " << DEF->Tg  << " Te= " << DEF->Te
-             << " Te/Tg= " << DEF->rho << " Drho==DTe/Tg = " << DEF->Drho
-             << " DTref_Tg= " << DTref_Tg << " DT_Tg_shift = " << (DEF->Drho-DTref_Tg)/(1.0+DTref_Tg)
+        cout << " shifted temperature Tg = " << DEF.Tg  << " Te= " << DEF.Te
+             << " Te/Tg= " << DEF.rho << " Drho==DTe/Tg = " << DEF.Drho
+             << " DTref_Tg= " << DTref_Tg << " DT_Tg_shift = " << (DEF.Drho-DTref_Tg)/(1.0+DTref_Tg)
              << endl << endl;
     }
     

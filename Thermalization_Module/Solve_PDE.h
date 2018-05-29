@@ -24,7 +24,9 @@
 #include "define_PDE.h"
 
 //==================================================================================================
+//
 // structure with additional information relevant to the Solve_PDE-part only
+//
 //==================================================================================================
 struct inputs_Solve_PDE
 {
