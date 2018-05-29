@@ -89,9 +89,11 @@ void init_PDE_xarr_log_linear_dens(vector<double> &xarr, double xmin, double xma
 //==============================================================================================
 void find_frequency_indices_i10_i5(Solution_PDE_Data &Sol)
 {
+    Sol.index_x10=0;
     do Sol.index_x10++;
     while(Sol.xarr[Sol.index_x10]<=10.0 && Sol.index_x10<(int)Sol.xarr.size());
 
+    Sol.index_x5=0;
     do Sol.index_x5++;
     while(Sol.xarr[Sol.index_x5]<=5.0 && Sol.index_x5<(int)Sol.xarr.size());
     
