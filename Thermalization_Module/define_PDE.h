@@ -93,7 +93,7 @@ struct initial_def_PDE_vars
         mem_index_heating=10001;
         //
         include_Atomic_Source_term=0;
-        nptsx=800; nShells=0;
+        nptsx=0; nShells=0;
         bb_trans=0; fb_trans=0;
         include_HeII=0;
     }
@@ -114,8 +114,8 @@ struct initial_def_PDE_vars
         cout << " mu_in= " << mu_in << endl;
         cout << " mem_index_heating= " << mem_index_heating << endl;
         cout << " include Atomic Source term= " << include_Atomic_Source_term << endl;
-        cout << " nptsx= " << nptsx << " nShells= " << nShells
-             << " add bound-bound =" << bb_trans
+        cout << " nptsx= " << nptsx << " nShells= " << nShells << endl;
+        cout << " add bound-bound =" << bb_trans
              << " add free-bound =" << fb_trans << endl;
         cout << " include He II =" << include_HeII << endl;
         cout << endl;

@@ -193,6 +193,8 @@ void read_startup_data_parser(string filename,
     double dval;
     string sval;
     
+    show_params=1;
+    
     file_content pfc;
     parser_read_file(filename, pfc, 0);
     
@@ -378,7 +380,7 @@ void read_startup_data_parser(string filename,
 
     if(inp.SPDE_pars.def_PDE_vars.include_Atomic_Source_term)
     {
-        parser_read(pfc, "Atomic nptsx", ival, found, show_params);
+        parser_read(pfc, "Atomic frequency points", ival, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.nptsx=ival;
 
         parser_read(pfc, "number of Shells", ival, found, show_params);
@@ -427,6 +429,8 @@ void read_startup_data_parser(string filename,
     //==============================================================================================
     if(inp.verbosity>2) inp.SPDE_pars.show();
     
+    inp.SPDE_pars.show();
+    wait_f_r();
     return;
 }
 
