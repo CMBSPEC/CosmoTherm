@@ -240,17 +240,6 @@ void initialze_PDE_def_vars(double zs, double ze,
     DEF->cosm=&cosm;
 
     //==============================================================================================
-    // setup for frequency-dependent functions
-    //==============================================================================================
-    initialze_PDE_def_vars_x(startup.initial.emission_mode, xa, *DEF, show_mess);
-
-    //==============================================================================================
-    // for cosmological dissipation problem
-    //==============================================================================================
-    if(!Sac_on) source_Sac_ptr=source_Sac_zero; //1.58689e-09
-    else source_Sac_ptr=source_Sac_heat; 
-    
-    //==============================================================================================
     // update startup parameters according to settings and compute derived parameters
     //==============================================================================================
     inputs_def_PDE startup_copy=startup;
@@ -268,6 +257,17 @@ void initialze_PDE_def_vars(double zs, double ze,
     
     // save info if photon injection case
     if(DEF->inputs.initial.heating_mode==9) DEF->inputs.derived.Drho_rho_inj=Drho_rho;
+    
+    //==============================================================================================
+    // setup for frequency-dependent functions
+    //==============================================================================================
+    initialze_PDE_def_vars_x(startup.initial.emission_mode, xa, *DEF, show_mess);
+    
+    //==============================================================================================
+    // for cosmological dissipation problem
+    //==============================================================================================
+    if(!Sac_on) source_Sac_ptr=source_Sac_zero; //1.58689e-09
+    else source_Sac_ptr=source_Sac_heat;
     
     //==============================================================================================
     // compute local variables for run in DEF structure and also initialize spectrum
