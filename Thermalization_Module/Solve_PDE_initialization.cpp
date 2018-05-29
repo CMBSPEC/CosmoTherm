@@ -28,10 +28,10 @@ void init_PDE_xarr_log_linear(vector<double> &xarr, double xmin, double xmax, in
     double x_log_lin=1.0;
     
     cout << " init_PDE_xarr_log_linear:: will use n_log= " << npts-npts_up
-    << " grid-points for x= " << xmin << " to " << x_log_lin
-    << ".\n The remaining n= " << npts_up
-    << " points will be used for x= "<< x_log_lin << " to " << xmax
-    << " ( dx = " << (xmax-x_log_lin)/npts_up << " ) " << endl;
+         << " grid-points for x= " << xmin << " to " << x_log_lin
+         << ".\n The remaining n= " << npts_up
+         << " points will be used for x= "<< x_log_lin << " to " << xmax
+         << " ( dx = " << (xmax-x_log_lin)/npts_up << " ) " << endl;
     
     init_xarr(xmin, x_log_lin, &xarr[0], npts-npts_up, 1, 0);
     init_xarr(x_log_lin, xmax, &xarr[npts-npts_up-1], npts_up+1, 0, 0);
@@ -49,13 +49,13 @@ void init_PDE_xarr_log_linear_linear(vector<double> &xarr, double xmin, double x
     double x_lin_lin=15.0;
     
     cout << " init_PDE_xarr_log_linear_linear:: will use n_log= " << npts_low
-    << " grid-points for x= " << xmin << " to " << x_log_lin
-    << "\n and n= " << npts-npts_low-npts_up
-    << " points will be used for x= "<< x_log_lin << " to " << x_lin_lin
-    << " in linear scale ( dx = " << (x_lin_lin-x_log_lin)/npts_up << " ) "
-    << ".\n The remaining n= " << npts_up
-    << " points will be used for x= "<< x_lin_lin << " to " << xmax
-    << " ( dx = " << (xmax-x_lin_lin)/npts_up << " ) " << endl;
+         << " grid-points for x= " << xmin << " to " << x_log_lin
+         << "\n and n= " << npts-npts_low-npts_up
+         << " points will be used for x= "<< x_log_lin << " to " << x_lin_lin
+         << " in linear scale ( dx = " << (x_lin_lin-x_log_lin)/npts_up << " ) "
+         << ".\n The remaining n= " << npts_up
+         << " points will be used for x= "<< x_lin_lin << " to " << xmax
+         << " ( dx = " << (xmax-x_lin_lin)/npts_up << " ) " << endl;
     
     init_xarr(xmin, x_log_lin, &xarr[0], npts_low, 1, 0);
     init_xarr(x_log_lin, x_lin_lin, &xarr[npts_low-1], npts-npts_low-npts_up, 0, 0);
@@ -74,12 +74,26 @@ void init_PDE_xarr_log_linear_dens(vector<double> &xarr, double xmin, double xma
     int n_log=(log(x_log_lin)-log(xmin))*log_den/log(10.0);
     
     cout << " init_PDE_xarr_log_linear_dens:: will use n_log= " << n_log
-    << " grid-points for x= " << xmin << " to " << x_log_lin
-    << ".\n The remaining n= " << npts-n_log
-    << " points will be used for x= "<< x_log_lin << " to " << xmax << endl;
+         << " grid-points for x= " << xmin << " to " << x_log_lin
+         << ".\n The remaining n= " << npts-n_log
+         << " points will be used for x= "<< x_log_lin << " to " << xmax << endl;
     
     init_xarr(xmin, x_log_lin, &xarr[0], n_log, 1, 0);
     init_xarr(x_log_lin, xmax, &xarr[n_log-1], npts-n_log+1, 0, 0);
+    
+    return;
+}
+
+//==============================================================================================
+// find index with x~10 and x~5
+//==============================================================================================
+void find_frequency_indices_i10_i5(Solution_PDE_Data &Sol)
+{
+    do Sol.index_x10++;
+    while(Sol.xarr[Sol.index_x10]<=10.0 && Sol.index_x10<(int)Sol.xarr.size());
+
+    do Sol.index_x5++;
+    while(Sol.xarr[Sol.index_x5]<=5.0 && Sol.index_x5<(int)Sol.xarr.size());
     
     return;
 }
@@ -101,6 +115,9 @@ void init_PDE_memory_and_grid(Solution_PDE_Data &Sol, double xmin, double xmax, 
     Sol.npts=(int)Sol.xarr.size();
     Sol.yarr.resize(Sol.npts, 1.0e-300);
     
+    // find index with x~10 and x~5
+    find_frequency_indices_i10_i5(Sol);
+
     return;
 }
 
@@ -115,7 +132,8 @@ void init_PDE_memory_and_grid_phot_inj(Solution_PDE_Data &Sol,
     init_PDE_xarr_log_linear_linear(Sol.xarr, xmin, xmax, npts-n_line);
     //init_PDE_xarr_log(Sol.xarr, xmin, xmax, npts-n_line);
     //init_PDE_xarr_log_linear(Sol.xarr, xmin, xmax, npts-n_line);
-    
+    //init_PDE_xarr_log(Sol.xarr, xmin, xmax, npts);
+
     //==============================================================
     // add grid points around line
     //==============================================================
@@ -134,14 +152,14 @@ void init_PDE_memory_and_grid_phot_inj(Solution_PDE_Data &Sol,
         it = Sol.xarr.begin();
     }
     
-    //Sol.xarr.clear();
-    //init_PDE_xarr_log(Sol.xarr, xmin, xmax, npts);
-    
     //==============================================================
     // allocate memory
     //==============================================================
     Sol.npts=(int)Sol.xarr.size();
     Sol.yarr.resize(Sol.npts, 1.0e-300);
+
+    // find index with x~10 and x~5
+    find_frequency_indices_i10_i5(Sol);
 
     return;
 }

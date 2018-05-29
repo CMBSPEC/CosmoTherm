@@ -95,6 +95,7 @@ struct Run_parameters_PDE
     }
 };
 
+//--------------------------------------------------------------------------------------------------
 Run_parameters_PDE RP;
 
 void Do_careful_initial_part()      // if set, then the inital 0.02 of redshift range are sampled
@@ -117,6 +118,14 @@ struct Solution_PDE_Data
 {
     int npts;
     vector<double> xarr, yarr;
+
+    // info about frequency grid
+    int index_x10, index_x5;        // index at which xarr[i]== 10 and 5
+    
+    Solution_PDE_Data()
+    {
+        index_x10=index_x5=0;
+    }
 };
 
 //==================================================================================================
@@ -499,27 +508,22 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
     if(output_rho) output_fz_functions(f_z_file, zs, ze, cosm);
 
     //==============================================================================================
-    // find index with x~10 and compute mu at x~10
+    // store some information
     //==============================================================================================
     double T0=cosm.TCMB(0);
-    double Tz0=cosm.TCMB(zs);
-    double Tg0=Tz0*define_PDE::Get_Tg_fac(), Te0=(1.0+Sz.y.back())*Tg0;
-    //
-    int index_x10=Sol_D.yarr.size()-1;
-    do index_x10--;
-    while(Sol_D.xarr[index_x10]*Tg0/Te0>=10.0);
-    //
-    double mu_x10=compute_mu(Sol_D.xarr[index_x10], Sz.y[index_x10], Tg0, Te0);
+    double Tg0=cosm.TCMB(zs)*define_PDE::Get_Tg_fac(), Te0=(1.0+Sz.y.back())*Tg0;
+
+    //----------------------------------------------------------------------------------------------
+    // compute mu(x==10)
+    //----------------------------------------------------------------------------------------------
+    double mu_x10=compute_mu(Sol_D.xarr[Sol_D.index_x10], Sz.y[Sol_D.index_x10], Tg0, Te0);
     // use estimated value of mu0 instead of == 0
     if(hmode==3 || hmode==7){ mu_x10=1.401*Drho_rho; cout << " estimated mu== " << mu_x10 << endl; }
 
-    //==============================================================================================
-    // find index with x~5 and compute G(x=5) [used as criterion to shift temperature]
-    //==============================================================================================
-    int index_x5=Sol_D.yarr.size()-1;
-    do index_x5--;
-    while(Sol_D.xarr[index_x5]*Tg0/Te0>=5.0);
-    double Gv5=nG_func(Sol_D.xarr[index_x5]);  // x exp(x)/(exp(x)-1)^2
+    //----------------------------------------------------------------------------------------------
+    // compute G(x=5) [used as criterion to shift temperature]
+    //----------------------------------------------------------------------------------------------
+    double Gv5=nG_func(Sol_D.xarr[Sol_D.index_x5]);  // x exp(x)/(exp(x)-1)^2
 
     //==============================================================================================
     // output initial condition
@@ -552,10 +556,13 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
     // arrays for atomic transition spectrum
     //==============================================================================================
     vector<double> xat_arr, Dn_atomic, Dn_atomic_S;
-    Evolve_Atomic_line_spectrum_Solver_Info Dn1_Solver_Data(800, Sol_D.xarr[0], Sol_D.xarr.back());
+    int nptsx=settings.initial.nptsx;
+    Evolve_Atomic_line_spectrum_Solver_Info Dn1_Solver_Data(nptsx, Sol_D.xarr[0], Sol_D.xarr.back());
     
     //==============================================================================================
+    //
 	// the main run
+    //
     //==============================================================================================
     int last_reset=0, count_T_reset=0;
     double zin=zs, zout=zs, dz=0.0, dz_z_curr=dz_z;
@@ -567,7 +574,8 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
         // reference blackbody and restart calculation
         //================================================================================
         double DTgcurr0=define_PDE::Get_DTg_eff_N()/(1.0+zin);
-        double eps=fabs(DTgcurr0*(1.0+zin)/define_PDE::Get_Tg()*Gv5/(1.0e-50+Sol_D.yarr[index_x5]));
+        double eps=fabs(DTgcurr0*(1.0+zin)/define_PDE::Get_Tg()
+                        *Gv5/(1.0e-50+Sol_D.yarr[Sol_D.index_x5]));
         
         //================================================================================
         // remove temperature shift if deemed best
@@ -592,7 +600,7 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
         }
 
         //================================================================================
-        // find optimal dz
+        // find optimal dz. This depends on runmodes, so please check function
         //================================================================================
         dz_z_curr=set_dz_step(zs, zin, z_last_Tshift, dz_z, dz_z_curr, dz, zout,
                               eps, RP.eps_thresh, RP.do_fine_start, settings);
@@ -619,7 +627,9 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
                  << " Tg= " << define_PDE::Get_Tg() << endl;
         
         //================================================================================
+        //
         // do time-step. This really is where all the action is happening
+        //
         //================================================================================
         ODE_Solver_Solve_history_PDE_ODE_OAE(zin, zout, Dzl, Dzm, Sz,
                                              ODE_Solver_info_PDE, 1, 0);
@@ -692,8 +702,8 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
                        << " " << Tg_eff 
                        << " " << Tg_eff/Tz-1.0 << " " << fabs(Tg_eff/Tz-1.0)
                        << " " << ye << " " << Dye << " " << yg
-                       << " " << compute_mu(Sol_D.xarr[index_x10], Sz.y[index_x10], Tg, Te)
-                       << " " << compute_mu(Sol_D.xarr[index_x10], Sz.y[index_x10], Tg, Te)/mu_x10
+                       << " " << compute_mu(Sol_D.xarr[Sol_D.index_x10], Sz.y[Sol_D.index_x10], Tg, Te)
+                       << " " << compute_mu(Sol_D.xarr[Sol_D.index_x10], Sz.y[Sol_D.index_x10], Tg, Te)/mu_x10
                        << endl;
         }
         
@@ -738,7 +748,7 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
         zin=zout;
     }
     while(zout>ze);
-
+    
     //==============================================================================================
 	// do last output
     //==============================================================================================
@@ -749,7 +759,7 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
     //==============================================================================================
     // pass back some info
     //==============================================================================================
-    double Jfunc=compute_mu(Sol_D.xarr[index_x10], Sz.y[index_x10], Tg, Te)/mu_x10;
+    double Jfunc=compute_mu(Sol_D.xarr[Sol_D.index_x10], Sz.y[Sol_D.index_x10], Tg, Te)/mu_x10;
     results.push_back(Jfunc);
 
     //==============================================================================================

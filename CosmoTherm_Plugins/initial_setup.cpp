@@ -378,6 +378,9 @@ void read_startup_data_parser(string filename,
 
     if(inp.SPDE_pars.def_PDE_vars.include_Atomic_Source_term)
     {
+        parser_read(pfc, "Atomic nptsx", ival, found, show_params);
+        if(found) inp.SPDE_pars.def_PDE_vars.nptsx=ival;
+
         parser_read(pfc, "number of Shells", ival, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.nShells=ival;
         
