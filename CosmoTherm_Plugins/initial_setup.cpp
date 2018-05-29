@@ -193,8 +193,6 @@ void read_startup_data_parser(string filename,
     double dval;
     string sval;
     
-    show_params=1;
-    
     file_content pfc;
     parser_read_file(filename, pfc, 0);
     
@@ -429,8 +427,6 @@ void read_startup_data_parser(string filename,
     //==============================================================================================
     if(inp.verbosity>2) inp.SPDE_pars.show();
     
-    inp.SPDE_pars.show();
-    wait_f_r();
     return;
 }
 
