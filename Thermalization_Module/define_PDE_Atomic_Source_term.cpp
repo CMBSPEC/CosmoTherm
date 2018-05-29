@@ -200,7 +200,7 @@ void compute_source_terms_atomic(double z, Cosmos &cosm, int nShells,
     //compute_source_term_Lyc_eq(P, HIA, It_Data.xea, Dn_n_function, It_Data.dn_dt_HI);
     
     // HeII contribution
-    if(Get_inputs_PDE_Data().include_HeII)
+    if(Get_initial_def_PDE().include_HeII)
     {
         P.N1s_eq=P.Ne*P.NHeIII*fi_eq(1, 0, P.Te, HeIIA);
         P.N1s=P.N1s_eq; // no real HeII sol used at this point
@@ -296,7 +296,7 @@ void compute_sigma_atomic(double z, Cosmos &cosm, int nShells,
     // HI contribution
     compute_cross_sections_atomic(Tg, Te, HIA, xarr, do_bb, do_fb, It_Data.dn_dt_HI);
     // HeII contribution
-    if(Get_inputs_PDE_Data().include_HeII)
+    if(Get_initial_def_PDE().include_HeII)
         compute_cross_sections_atomic(Tg, Te, HeIIA, xarr, do_bb, do_fb, It_Data.dn_dt_HeII);
     
     //================================================================================================================
@@ -346,7 +346,7 @@ void compute_sigmaLyc_atomic(double z, Cosmos &cosm, int nShells,
         double XHI1s=cosm.X1s(z);
         sigma[k]=HIA.Level(0).sig_phot_ion(nu)*exp(-xarr[k]*Tg/Te)*XHI1s/(const_sigT*It_Data.D.Ne);
         // helium II
-        //if(Get_inputs_PDE_Data().include_HeII)
+        //if(Get_initial_def_PDE().include_HeII)
         //{
         //    double XHeII1s=It_Data.D.NHeIII/It_Data.D.NH;
         //    sigma[k]+=HeIIA.Level(0).sig_phot_ion(nu)*exp(-xarr[k]*Tg/Te)*XHeII1s/(const_sigT*It_Data.D.Ne);
@@ -394,7 +394,7 @@ void compute_Lyc_terms_atomic(double z, Cosmos &cosm, int nShells, int Z,
         DN1s=N1s-N1s_eq;
     }
     // helium II
-    else if(Z==2 && Get_inputs_PDE_Data().include_HeII)
+    else if(Z==2 && Get_initial_def_PDE().include_HeII)
     {
         N1s_eq=It_Data.D.Ne*It_Data.D.NHeIII*fi_eq(1, 0, Te, HeIIA);
         //N1s=It_Data.D.NHeII;
@@ -416,7 +416,7 @@ void compute_Lyc_terms_atomic(double z, Cosmos &cosm, int nShells, int Z,
         double sigma=0.0;
         if(Z==1) sigma=HIA.Level(0).sig_phot_ion(nu);
         // helium II
-        else if(Z==2 && Get_inputs_PDE_Data().include_HeII) sigma=HeIIA.Level(0).sig_phot_ion(nu);
+        else if(Z==2 && Get_initial_def_PDE().include_HeII) sigma=HeIIA.Level(0).sig_phot_ion(nu);
         
         // convert to dn/dz
         sigma*=-const_cl/cosm.H(z)/(1.0+z);

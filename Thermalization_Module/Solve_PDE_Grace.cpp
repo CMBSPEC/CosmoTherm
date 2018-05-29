@@ -264,7 +264,7 @@ void output_Grace(double zout, bool write_to_disk,
     GracePrintf("G1.s2 on");
     
     //==============================================================================================
-     const inputs_PDE_def inputs=Get_inputs_PDE_Data();
+     const inputs_def_PDE inputs=Get_inputs_def_PDE();
     
     //==============================================================================================
     // effective temperature shift with respect to photon number
@@ -475,12 +475,13 @@ void output_Grace(double zout, bool write_to_disk,
     }
     
     // add vertical lines where Ly-c is
-    if(x2arr.size()>0)
+    if(Get_initial_def_PDE().include_Atomic_Source_term)
     {
         add_vertical_line("g1.s1", 13.6*const_e/const_kB/define_PDE::Get_Tz());
-        if(Get_inputs_PDE_Data().include_HeII)
+        if(initial_def_PDE_vars().include_HeII)
             add_vertical_line("g1.s1", 4*13.6*const_e/const_kB/define_PDE::Get_Tz());
     }
+    else GracePrintf("AUTOSCALE YAXES");
     
     //======================================================================================
     // write output to disc if needed
@@ -508,15 +509,15 @@ void output_Grace(double zout, bool write_to_disk,
     else if(Te_mode==1)
     {
         command="TITLE \"\\4Annihilating particle";
-        strT << inputs.f_ann;
+        strT << inputs.initial.f_ann;
         dumstr= strT.str();
         command+=" ( \\1f\\0\\sann\\N = " + dumstr + " )\"";
     }
     else if(Te_mode==2)
     {
         command="TITLE \"\\4Decaying particle";
-        strT << 1.0/inputs.Gamma_X;
-        strTb << inputs.f_X;
+        strT << 1.0/inputs.derived.Gamma_X;
+        strTb << inputs.initial.f_X;
         dumstr= strT.str();
         command+=" ( \\1t\\0\\sX\\N = " + dumstr + " and ";
         dumstr= strTb.str();
@@ -525,8 +526,8 @@ void output_Grace(double zout, bool write_to_disk,
     else if(Te_mode==3)
     {
         command="TITLE \"\\4Quasi-instantaneous energy release";
-        strT << inputs.f_h;
-        strTb << inputs.z_h;
+        strT << inputs.initial.f_h;
+        strTb << inputs.initial.z_h;
         dumstr= strT.str();
         command+=" ( \\1f\\0\\s\\xd\\0\\N = " + dumstr + " and ";
         dumstr= strTb.str();
@@ -535,8 +536,8 @@ void output_Grace(double zout, bool write_to_disk,
     else if(Te_mode==4)
     {
         command="TITLE \"\\4Dissipation of acoustic modes (Hu1994)";
-        strT << inputs.f_ann;  // JC check
-        strTb << inputs.z_h;   // JC check
+        strT << inputs.initial.f_ann;  // JC check
+        strTb << inputs.initial.z_h;   // JC check
         dumstr= strT.str();
         command+=" ( \\1f\\0\\s\\xd\\0\\N = " + dumstr + " and ";
         dumstr= strTb.str();
@@ -545,8 +546,8 @@ void output_Grace(double zout, bool write_to_disk,
     else if(Te_mode==5)
     {
         command="TITLE \"\\4Specified heating rate for electrons";
-        strT << inputs.f_ann;  // JC check
-        strTb << inputs.z_h;   // JC check
+        strT << inputs.initial.f_ann;  // JC check
+        strTb << inputs.initial.z_h;   // JC check
         dumstr= strT.str();
         command+=" ( \\1f\\0\\s\\xd\\0\\N = " + dumstr + " and ";
         dumstr= strTb.str();
@@ -555,8 +556,8 @@ void output_Grace(double zout, bool write_to_disk,
     else if(Te_mode==6)
     {
         command="TITLE \"\\4Dissipation of acoustic modes (CKS2012)";
-        strT << inputs.nS;
-        strTb << inputs.nrun;
+        strT << inputs.initial.nS;
+        strTb << inputs.initial.nrun;
         dumstr= strT.str();
         command+=" ( \\1n\\0\\sS\\0\\N = " + dumstr + " and ";
         dumstr= strTb.str();
@@ -565,8 +566,8 @@ void output_Grace(double zout, bool write_to_disk,
     else if(Te_mode==9)
     {
         command="TITLE \"\\4Photon injection problem";
-        strT << inputs.xinj;
-        strTb << inputs.DN_N_inj;
+        strT << inputs.initial.xinj;
+        strTb << inputs.initial.DN_N_inj;
         dumstr= strT.str();
         command+=" ( \\1x\\0\\s0\\0\\N = " + dumstr + " and ";
         dumstr= strTb.str();

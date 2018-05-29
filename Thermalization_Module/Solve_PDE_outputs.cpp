@@ -160,7 +160,7 @@ void output_Greens_nu(string path, string endname,
     ofile << "# columns are: x, nu [GHz], x^3*Dn_x, (T-TCMB)/TCMB, ";
     ofile << " DI [1e-26 W m^-2 s^-1 Hz^-1 sr^-1], mug\n#" << endl;
     
-    double DN_N_in=Get_inputs_PDE_Data().DN_N_inj;
+    double DN_N_in=Get_initial_def_PDE().DN_N_inj;
     
     ofile << "# below x0 || ze || Drho/rho || Te || Tg || Tz || Teff || TeffN || T0 || J_bb "
     << "|| DN_N_in || Drho_rho_in" << endl;

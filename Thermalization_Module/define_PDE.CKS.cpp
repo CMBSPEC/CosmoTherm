@@ -166,10 +166,9 @@ void initialze_PDE_def_vars_CKS(int mode,
     //==============================================================================================
     // parameters for energy injection
     //==============================================================================================
-    DEF->inputs.zs=zs;
-    DEF->inputs.ze=ze;
-    DEF->inputs.nS=nS;
-    DEF->inputs.nrun=n_run;
+    DEF->inputs.initial.nS=nS;
+    DEF->inputs.initial.nrun=n_run;
+    DEF->inputs_set=1;
     
     //==============================================================================================
     // compute the initial spectrum and temperature

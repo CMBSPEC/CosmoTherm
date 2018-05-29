@@ -106,7 +106,9 @@ int main(int narg, char *args[])
     //=======================================================================================
     // general local variables
     //=======================================================================================
-    double zstart=parameters.SPDE_pars.zs, zend=parameters.SPDE_pars.ze;
+    const inputs_Solve_PDE SPDE_pars=parameters.SPDE_pars;
+    int heating_mode=SPDE_pars.def_PDE_vars.heating_mode;
+    double zstart=SPDE_pars.zs, zend=SPDE_pars.ze;
     
     //=======================================================================================
     //
@@ -117,7 +119,7 @@ int main(int narg, char *args[])
     {
         print_message(" Starting thermalization computation");
         
-        if(parameters.SPDE_pars.heating_mode<=5 || parameters.SPDE_pars.heating_mode>9)
+        if(heating_mode<=5 || heating_mode>9)
         {
             No_careful_initial_part();  // Do not run extra finely at the beginning
             No_temperature_shift();
@@ -132,11 +134,11 @@ int main(int narg, char *args[])
         // acousting heating cases using CKS 2012 with simplified heating treatement
         //
         //===================================================================================
-        else if(parameters.SPDE_pars.heating_mode==6)
+        else if(heating_mode==6)
         {
             int lmax=10;
-            double nS=parameters.SPDE_pars.nS;
-            double n_run=parameters.SPDE_pars.nrun;
+            double nS=SPDE_pars.def_PDE_vars.nS;
+            double n_run=SPDE_pars.def_PDE_vars.nrun;
             Anisotropies Aniso(nS, n_run, cosmos);
             
             Aniso.set_perturbation_mode(parameters.pertmode);
@@ -162,12 +164,12 @@ int main(int narg, char *args[])
             //===========================================================================
             // thermalization calculation
             //===========================================================================
-            Solve_Thermalization_Problem_CKS(parameters.SPDE_pars.xmin,
-                                             parameters.SPDE_pars.xmax,
+            Solve_Thermalization_Problem_CKS(SPDE_pars.xmin,
+                                             SPDE_pars.xmax,
                                              zstart, zend,
                                              nS, n_run, 2.4e-9,
                                              path_f+"./temp/Source.sources.z.Dod.fast.dat",
-                                             parameters.SPDE_pars.npts, cosmos,
+                                             SPDE_pars.npts, cosmos,
                                              parameters.path, parameters.addname);
         }
 
@@ -176,9 +178,9 @@ int main(int narg, char *args[])
         // initialize with mu set to const and compute visibility function
         //
         //===================================================================================
-        else if(parameters.SPDE_pars.heating_mode==7)
+        else if(heating_mode==7)
         {
-            parameters.SPDE_pars.heating_mode=6;
+            parameters.SPDE_pars.def_PDE_vars.heating_mode=6;
 
             int nzp=30;
             vector<double> zsarr(nzp);
@@ -218,9 +220,9 @@ int main(int narg, char *args[])
         //
         // added 06.04.2013
         //===================================================================================
-        else if(parameters.SPDE_pars.heating_mode==8)
+        else if(heating_mode==8)
         {
-            parameters.SPDE_pars.heating_mode=7;
+            parameters.SPDE_pars.def_PDE_vars.heating_mode=7;
             
             int nzp=40;
             vector<double> zsarr(nzp);
@@ -230,7 +232,7 @@ int main(int narg, char *args[])
             {
                 parameters.SPDE_pars.ze=200.0;
                 parameters.SPDE_pars.zs=zsarr[k]*1.02; // start heating a bit before injection redshift
-                parameters.SPDE_pars.z_h=zsarr[k];     // heating redshift
+                parameters.SPDE_pars.def_PDE_vars.z_h=zsarr[k];     // heating redshift
                 
                 parameters.SPDE_pars.addname=".k_"+int_to_string(k, 3)+parameters.addname;
                 
@@ -244,7 +246,7 @@ int main(int narg, char *args[])
         //
         // added 19.12.2013
         //===================================================================================
-        else if(parameters.SPDE_pars.heating_mode==9)
+        else if(heating_mode==9)
         {
             Do_careful_initial_part();  // Do not run extra finely at the beginning
             No_temperature_shift();
@@ -265,9 +267,9 @@ int main(int narg, char *args[])
     //=======================================================================================
     else if(mode=="Greens_nu")
     {
-        parameters.SPDE_pars.heating_mode=9;
+        parameters.SPDE_pars.def_PDE_vars.heating_mode=9;
         parameters.SPDE_pars.ze=200.0;
-        parameters.SPDE_pars.DN_N_inj=-1.0e-8;
+        parameters.SPDE_pars.def_PDE_vars.DN_N_inj=-1.0e-8;
         
         string addnm=parameters.addname;
         
@@ -309,7 +311,7 @@ int main(int narg, char *args[])
             // to allow varying frequency range
             parameters.SPDE_pars.xmin=xlow;
             parameters.SPDE_pars.xmax=xup;
-            parameters.SPDE_pars.xinj=x0arr[k];
+            parameters.SPDE_pars.def_PDE_vars.xinj=x0arr[k];
             Solve_Thermalization_Problem(parameters.SPDE_pars, cosmos, results);
             
             ofile << scientific << x0arr[k] << " " << results[1] << " " << results[2]
@@ -325,9 +327,9 @@ int main(int narg, char *args[])
     //=======================================================================================
     else if(mode=="Greens_nu_z")
     {
-        parameters.SPDE_pars.heating_mode=9;
+        parameters.SPDE_pars.def_PDE_vars.heating_mode=9;
         parameters.SPDE_pars.ze=200.0;
-        parameters.SPDE_pars.DN_N_inj=-1.0e-7;
+        parameters.SPDE_pars.def_PDE_vars.DN_N_inj=-1.0e-7;
 
         string addnm=parameters.addname;
         vector<double> results;
@@ -373,8 +375,8 @@ int main(int narg, char *args[])
         
         parameters.path+=parameters.addname;
         int lmax=parameters.lmax;
-        double nS=parameters.SPDE_pars.nS;
-        double n_run=parameters.SPDE_pars.nrun;
+        double nS=SPDE_pars.def_PDE_vars.nS;
+        double n_run=SPDE_pars.def_PDE_vars.nrun;
         
         cout << lmax << " " << nS << " " << n_run << endl;
         cout << parameters.path << endl;
@@ -394,8 +396,8 @@ int main(int narg, char *args[])
 
         parameters.path+=parameters.addname;
         int lmax=parameters.lmax;
-        double nS=parameters.SPDE_pars.nS;
-        double n_run=parameters.SPDE_pars.nrun;
+        double nS=SPDE_pars.def_PDE_vars.nS;
+        double n_run=SPDE_pars.def_PDE_vars.nrun;
 
         cout << " lmax= " << lmax << " nS= " << nS << " nrun= " << n_run << endl << endl;
         cout << " pert_mode = " << parameters.pertmode << endl << endl;
@@ -421,8 +423,8 @@ int main(int narg, char *args[])
         print_message(" Starting perturbation computation for mode amplitude");
         
         parameters.path+=parameters.addname;
-        double nS=parameters.SPDE_pars.nS;
-        double n_run=parameters.SPDE_pars.nrun;
+        double nS=SPDE_pars.def_PDE_vars.nS;
+        double n_run=SPDE_pars.def_PDE_vars.nrun;
         double kref=10.0;
 
         int nNnu=20;
@@ -447,7 +449,9 @@ int main(int narg, char *args[])
         for(int k=0; k<nNnu; k++)
         {
             parameters.cosm_pars.Nnu=cosmos.Nnu_func(Rnu[k]);
-            set_cosmology(parameters.cosm_pars, cosmos, 0, 1);
+            parameters.cosm_pars.Rec.f_ann=0;
+            parameters.cosm_pars.Rec.include_CF=0;
+            set_cosmology(parameters.cosm_pars, cosmos);
             
             Anisotropies Aniso(nS, n_run, cosmos);
             Aniso.set_perturbation_mode(parameters.pertmode);
@@ -517,8 +521,8 @@ int main(int narg, char *args[])
         
         parameters.path+=parameters.addname;
         int lmax=parameters.lmax;
-        double nS=parameters.SPDE_pars.nS;
-        double n_run=parameters.SPDE_pars.nrun;
+        double nS=SPDE_pars.def_PDE_vars.nS;
+        double n_run=SPDE_pars.def_PDE_vars.nrun;
 
         cout << " lmax= " << lmax << " nS= " << nS << " nrun= " << n_run << endl;
         cout << " pert_mode = " << parameters.pertmode << endl << endl;
@@ -645,8 +649,8 @@ int main(int narg, char *args[])
     {
         print_message(" Starting computation for heating approximations");
         parameters.path+="dQdz"+parameters.addname;
-        double nS=parameters.SPDE_pars.nS;
-        double n_run=parameters.SPDE_pars.nrun;
+        double nS=SPDE_pars.def_PDE_vars.nS;
+        double n_run=SPDE_pars.def_PDE_vars.nrun;
 
         cout << parameters.path << endl;
         wait_f_r();
