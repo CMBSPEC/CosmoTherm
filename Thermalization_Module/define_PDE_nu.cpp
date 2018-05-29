@@ -56,18 +56,18 @@ void PDE_CODE_def_no_Drho(int neq, double z,
                           PDE_Stepper_Data &PDE_D,
                           double *f, int col)
 {
-    vars_PDE_def *DEF=&def_PDE_thermalization_Vars;
+    vars_PDE_def &DEF=def_PDE_thermalization_Vars;
     
     //==============================================================================================
     // update time-dependent variables 
     //==============================================================================================
-    if(DEF->rho_pre!=1.0+Drho || DEF->z_pre!=z)
+    if(DEF.rho_pre!=1.0+Drho || DEF.z_pre!=z)
     {
-        DEF->rho_pre=1.0+Drho;
-        DEF->z_pre=z;
+        DEF.rho_pre=1.0+Drho;
+        DEF.z_pre=z;
         //
-        update_densities(z, *DEF);
-        update_temperatures(z, *DEF, Drho);
+        update_densities(z, DEF);
+        update_temperatures(z, DEF, Drho);
         
         //==========================================================================================
         // variables needed to set up PDE part 
@@ -115,7 +115,7 @@ void PDE_CODE_def_no_Drho(int neq, double z,
         //==========================================================================================
         // ODE for Drho 
         //==========================================================================================
-        //def_drho_dz_f(z, xi, yi, *DEF, PDE_D, f[neq-1]);
+        //def_drho_dz_f(z, xi, yi, DEF, PDE_D, f[neq-1]);
         f[neq-1]=0.0;
         
         //==========================================================================================
@@ -130,7 +130,7 @@ void PDE_CODE_def_no_Drho(int neq, double z,
         else 
         {
             f[0]=yi[0];
-            for(int m=0; m<5; m++) f[0]+=PDE_D.LG.dli_dx[0][m]/DEF->Fx.xi_x[0]*yi[m];
+            for(int m=0; m<5; m++) f[0]+=PDE_D.LG.dli_dx[0][m]/DEF.Fx.xi_x[0]*yi[m];
         }
         
         //==========================================================================================
@@ -141,7 +141,7 @@ void PDE_CODE_def_no_Drho(int neq, double z,
         else 
         {
             f[ku]=yi[ku];
-            for(int m=0; m<5; m++) f[ku]+=PDE_D.LG.dli_dx[ku][m]/DEF->Fx.xi_x[ku]*yi[ku-4+m];
+            for(int m=0; m<5; m++) f[ku]+=PDE_D.LG.dli_dx[ku][m]/DEF.Fx.xi_x[ku]*yi[ku-4+m];
         }
     }
 
@@ -151,7 +151,7 @@ void PDE_CODE_def_no_Drho(int neq, double z,
     else if(col==0)
     {
         if(l_bound_D) f[0]=-1.0;
-        else f[0]=PDE_D.LG.dli_dx[0][0]/DEF->Fx.xi_x[0]+1.0;
+        else f[0]=PDE_D.LG.dli_dx[0][0]/DEF.Fx.xi_x[0]+1.0;
         
         f[1]=PDE_D.Ai[1]*PDE_D.LG.d2li_d2x[1][0]
             +PDE_D.Bi[1]*PDE_D.LG.dli_dx  [1][0];
@@ -162,7 +162,7 @@ void PDE_CODE_def_no_Drho(int neq, double z,
     //==============================================================================================
     else if(1<=col && col<=4)
     {
-        if(!l_bound_D) f[0]=PDE_D.LG.dli_dx[0][col]/DEF->Fx.xi_x[0];
+        if(!l_bound_D) f[0]=PDE_D.LG.dli_dx[0][col]/DEF.Fx.xi_x[0];
             
         f[1]=PDE_D.Ai[1]*PDE_D.LG.d2li_d2x[1][col]
             +PDE_D.Bi[1]*PDE_D.LG.dli_dx  [1][col];
@@ -185,7 +185,7 @@ void PDE_CODE_def_no_Drho(int neq, double z,
     //==============================================================================================
     else if(neq-6<=col && col<=neq-3)
     {
-        if(!u_bound_D) f[neq-2]=PDE_D.LG.dli_dx[neq-2][col-(neq-6)]/DEF->Fx.xi_x[neq-2];
+        if(!u_bound_D) f[neq-2]=PDE_D.LG.dli_dx[neq-2][col-(neq-6)]/DEF.Fx.xi_x[neq-2];
         
         f[neq-3]=PDE_D.Ai[neq-3]*PDE_D.LG.d2li_d2x[neq-3][3-((neq-3)-col)]
                 +PDE_D.Bi[neq-3]*PDE_D.LG.dli_dx  [neq-3][3-((neq-3)-col)];
@@ -202,7 +202,7 @@ void PDE_CODE_def_no_Drho(int neq, double z,
     else if(col==neq-2)
     {
         if(u_bound_D) f[col]=-1.0;
-        else f[col]=PDE_D.LG.dli_dx[col][4]/DEF->Fx.xi_x[col]+1.0;
+        else f[col]=PDE_D.LG.dli_dx[col][4]/DEF.Fx.xi_x[col]+1.0;
         
         f[col-1]=PDE_D.Ai[col-1]*PDE_D.LG.d2li_d2x[col-1][4]
                 +PDE_D.Bi[col-1]*PDE_D.LG.dli_dx  [col-1][4];
@@ -215,7 +215,7 @@ void PDE_CODE_def_no_Drho(int neq, double z,
         //==========================================================================================
         // rhoe derivative itself
         //==========================================================================================
-        //def_d2rho_dz_drho(z, xi,  yi, *DEF, PDE_D, f[neq-1]);
+        //def_d2rho_dz_drho(z, xi,  yi, DEF, PDE_D, f[neq-1]);
         f[neq-1]=0.0;
         
         //==========================================================================================
@@ -228,14 +228,14 @@ void PDE_CODE_def_no_Drho(int neq, double z,
     //==============================================================================================
     // include effect of distortions into temperature equation
     //==============================================================================================    
-/*    if(DEF->include_distortion && col>=2 && col<neq-2) // modified Dec 3rd, 2013
+/*    if(DEF.include_distortion && col>=2 && col<neq-2) // modified Dec 3rd, 2013
     {
-        f[neq-1]=pow(xi[col], 4)*(DEF->Fx.xi_x[col]-4.0/xi[col]*DEF->rho);
+        f[neq-1]=pow(xi[col], 4)*(DEF.Fx.xi_x[col]-4.0/xi[col]*DEF.rho);
         
-        if(DEF->include_H_DCBR)
-            f[neq-1]+=-DEF->K_x[col]*one_minus_exp_mx(-DEF->phi*xi[col])/DEF->Th_g;
+        if(DEF.include_H_DCBR)
+            f[neq-1]+=-DEF.K_x[col]*one_minus_exp_mx(-DEF.phi*xi[col])/DEF.Th_g;
         
-        f[neq-1]*=DEF->kappa_g_h*PDE_D.LG.Int_li[col];
+        f[neq-1]*=DEF.kappa_g_h*PDE_D.LG.Int_li[col];
     }
 */
     return;

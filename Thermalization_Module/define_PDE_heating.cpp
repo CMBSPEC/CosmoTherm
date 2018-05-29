@@ -82,13 +82,13 @@ double dQdz_dlnk_func_int(double logk, void *p)
 
 double q_dot_acoustic_CKS(double zh, double A0, double k0, double nS, double nrun, double Hz, double Tg)
 {
-    const vars_PDE_def *DEF=&def_PDE_thermalization_Vars;
+    const vars_PDE_def &DEF=def_PDE_thermalization_Vars;
 
-    double kD=DEF->cosm->k_D(zh);
+    double kD=DEF.cosm->k_D(zh);
     double epsrel=1.0e-4, epsabs=1.0e-20;
-    double R_Nu=DEF->cosm->R_Nu(1.0e+16);
+    double R_Nu=DEF.cosm->R_Nu(1.0e+16);
     
-    double data[7]={kD*const_Mpc, DEF->cosm->dkm2_D_dz(zh)/const_Mpc/const_Mpc,
+    double data[7]={kD*const_Mpc, DEF.cosm->dkm2_D_dz(zh)/const_Mpc/const_Mpc,
                     pow(1.0+4.0/15.0*R_Nu, -2), A0, k0, nS, nrun};
     void *p=(void *)data;
     
@@ -119,24 +119,24 @@ double dDrho_rho_dz_int(double logzp1)
 {
     //if(z<=1.0e+3) return 0;
     
-    const vars_PDE_def *DEF=&def_PDE_thermalization_Vars;
+    const vars_PDE_def &DEF=def_PDE_thermalization_Vars;
     const initial_def_PDE_vars inpI=Get_initial_def_PDE();
     const derived_def_PDE_vars inpD=Get_derived_def_PDE();
 
     double z=exp(logzp1)-1.0;
-    double Hz=DEF->cosm->H(z), Tz=DEF->cosm->TCMB(z);
-    double NH=DEF->cosm->NH(z);
-    double Xp=DEF->cosm->Xp(z);
-    double ZHe=1.0-DEF->cosm->NHeI(z)/DEF->cosm->NHe(z);
+    double Hz=DEF.cosm->H(z), Tz=DEF.cosm->TCMB(z);
+    double NH=DEF.cosm->NH(z);
+    double Xp=DEF.cosm->Xp(z);
+    double ZHe=1.0-DEF.cosm->NHeI(z)/DEF.cosm->NHe(z);
     double Qdot=0.0, rg=compute_rho_g(Tz);
         
-    if(inpI.include_Hubble) Qdot+=-1.5*const_kb_mec2*Tz*NH*(1.0+DEF->cosm->fHe()+DEF->cosm->Ne(z)/NH)*Hz;
+    if(inpI.include_Hubble) Qdot+=-1.5*const_kb_mec2*Tz*NH*(1.0+DEF.cosm->fHe()+DEF.cosm->Ne(z)/NH)*Hz;
 
     if(inpI.heating_mode==1) Qdot+=q_dot_annihilation(z, NH, Xp, ZHe, inpI.f_ann);
     
-    else if(inpI.heating_mode==2) Qdot+=q_dot_decay(DEF->cosm->t(z), NH, Xp, ZHe, inpI.f_X, inpD.Gamma_X);
+    else if(inpI.heating_mode==2) Qdot+=q_dot_decay(DEF.cosm->t(z), NH, Xp, ZHe, inpI.f_X, inpD.Gamma_X);
     
-    else if(inpI.heating_mode==3) Qdot+=q_dot_delta(DEF->cosm->t(z),Xp,ZHe,inpI.f_h, inpD.t_h, inpD.sig_h);
+    else if(inpI.heating_mode==3) Qdot+=q_dot_delta(DEF.cosm->t(z),Xp,ZHe,inpI.f_h, inpD.t_h, inpD.sig_h);
 
     //else if(inp.heating_mode==4) Qdot+=q_dot_acoustic_Hu(z, Xp, ZHe, Tz, Hz, inp.nS);
     else if(inpI.heating_mode==4) Qdot+=q_dot_acoustic_CKS(z, inpI.A0, inpI.k0, inpI.nS, inpI.nrun, Hz, Tz);
