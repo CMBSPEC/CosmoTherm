@@ -223,26 +223,34 @@ void output_Grace(double zout, bool write_to_disk,
     GracePrintf("G0.s0 LINEWIDTH 1.5");
     GracePrintf("G0.s0 LINESTYLE 1");
     GracePrintf("G0.s0 on");
-    if(print_sel=="DIx") GracePrintf("G0.s0 LEGEND \"\\4Total Signal\"");
     //
     GracePrintf("G0.s1 COLOR 2");
     GracePrintf("G0.s1 LINESTYLE 3");
     GracePrintf("G0.s1 LINEWIDTH 1");
     GracePrintf("G0.s1 on");
-    if(print_sel=="DIx") GracePrintf("G0.s1 LEGEND \"\\4Temperature removed\"");
     //
     GracePrintf("G0.s2 COLOR 4");
     GracePrintf("G0.s2 LINESTYLE 3");
     GracePrintf("G0.s2 LINEWIDTH 2");
     GracePrintf("G0.s2 on");
-    if(print_sel=="DIx") GracePrintf("G0.s2 LEGEND \"\\4Atomic emission (rescaled)\"");
     //
     GracePrintf("G0.s3 COLOR 4");
     GracePrintf("G0.s3 LINESTYLE 4");
     GracePrintf("G0.s3 LINEWIDTH 1");
     GracePrintf("G0.s3 on");
-    if(print_sel=="DIx") GracePrintf("G0.s3 LEGEND \"\\4Atomic emission (rescaled, simple)\"");
-
+    //
+    if(print_sel=="DIx")
+    {
+        GracePrintf("G0.s0 LEGEND \"\\4Total Signal\"");
+        GracePrintf("G0.s1 LEGEND \"\\4Temperature removed\"");
+        
+        if(Get_initial_def_PDE().include_Atomic_Source_term)
+        {
+            GracePrintf("G0.s2 LEGEND \"\\4Atomic emission (rescaled)\"");
+            GracePrintf("G0.s3 LEGEND \"\\4Atomic emission (rescaled, simple)\"");
+        }
+    }
+    
     //==============================================================================================
     // preparations for G1
     //==============================================================================================
