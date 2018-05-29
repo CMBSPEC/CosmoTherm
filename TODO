@@ -2,10 +2,9 @@ next (urgent) updates:
 
 - change structure of variables for def_PDE
 
-    i) inputs
-    ii) derived variables
-    iii) runtime controls and time-dependent variables
+    i) runtime controls and time-dependent variables
 
+- make CKS module work again
 
 Long-term updates:
 
