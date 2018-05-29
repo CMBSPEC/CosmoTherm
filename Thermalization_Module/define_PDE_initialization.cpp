@@ -9,7 +9,7 @@ void initialze_PDE_def_vars_x(int emission_mode, const vector<double> &xa,
     //==============================================================================================
     // set exp(-x) and n_lp(x) etc
     //==============================================================================================
-    Frequency_functions_on_grid F(xa, );
+    Frequency_functions_on_grid F(xa, DEF.inputs.initial.exclude_CMB);
     DEF.Fx=F;
     
     DEF.K_x.resize(xa.size(), 0.0);
