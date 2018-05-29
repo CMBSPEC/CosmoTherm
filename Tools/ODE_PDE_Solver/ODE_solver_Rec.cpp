@@ -10,8 +10,9 @@
 // Author: Jens Chluba with contributions from Geoff Vasil at CITA
 //
 // First implementation: 12/01/2010
-// Last modification   : 15/10/2013
+// Last modification   : 16/04/2018
 //==================================================================================================
+// 16/04/2018: added simple interpolation routine using the stored solutions
 // 15/10/2013: added adaptive stepsize control to PDE+ODE+ADE routine
 //
 // 03/01/2012: modified PDE + ODE solver to allow additional OAEs.
@@ -1243,6 +1244,8 @@ namespace ODE_solver_Rec
                                      const ODE_solver_Solution &Snm4, 
                                      const ODE_solver_Solution &Snm5)
     {
+        if(Snp1.z-Sn.z==0){ Snp1.y=Sn.y; return; } // when using routine to interpolate...
+        
         if(order<1 || order>6)
         { 
             cerr << " check order for ODE_Solver_extrapolate_ynp1 " << endl; 
@@ -3541,6 +3544,49 @@ namespace ODE_solver_Rec
         Sz.z=ODE_Solver_info.Snptr->z;
         Sz.y=ODE_Solver_info.Snptr->y;
         Sz.dy=ODE_Solver_info.Snptr->dy;
+        
+        return 0;
+    }
+    
+    
+    //==============================================================================================
+    // to obtain interpolated solution between zs and ze. The solver should have been run before
+    // and the solution at ze should be available already.
+    //----------------------------------------------------------------------------------------------
+    // Comment: use with caution...
+    //==============================================================================================
+    int ODE_Solver_Interpolate_Solution(double z,
+                                        const ODE_Solver_data &ODE_Solver_info,
+                                        vector<double> &yarr)
+    {
+        ODE_solver_Solution Sn_interpol=*ODE_Solver_info.Snptr;
+        
+        double zend=ODE_Solver_info.Snptr->z;
+        double zs=ODE_Solver_info.Snm1ptr->z;
+        if(ODE_Solver_info.order==2) zs=ODE_Solver_info.Snm2ptr->z;
+        else if(ODE_Solver_info.order==3) zs=ODE_Solver_info.Snm3ptr->z;
+        else if(ODE_Solver_info.order==4) zs=ODE_Solver_info.Snm4ptr->z;
+        else if(ODE_Solver_info.order==5) zs=ODE_Solver_info.Snm5ptr->z;
+
+        if(!(ODE_Solver_info.direction*zs>=ODE_Solver_info.direction*z &&
+             ODE_Solver_info.direction*z>=ODE_Solver_info.direction*zend))
+        {
+            cerr << " ODE_Solver_Interpolate_Solution:: not for extrapolation! " << endl;
+            exit(1);
+        }
+        
+        Sn_interpol.z=z;
+        
+        ODE_Solver_extrapolate_ynp1(ODE_Solver_info.order,
+                                    Sn_interpol,
+                                    *ODE_Solver_info.Snptr,
+                                    *ODE_Solver_info.Snm1ptr,
+                                    *ODE_Solver_info.Snm2ptr,
+                                    *ODE_Solver_info.Snm3ptr,
+                                    *ODE_Solver_info.Snm4ptr,
+                                    *ODE_Solver_info.Snm5ptr);
+        
+        for(int k=0; k<(int)Sn_interpol.y.size(); k++) yarr[k]=Sn_interpol.y[k];
         
         return 0;
     }

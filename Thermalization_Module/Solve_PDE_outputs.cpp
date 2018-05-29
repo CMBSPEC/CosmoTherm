@@ -1,5 +1,51 @@
 //==================================================================================================
 //
+// simple prep
+//
+//==================================================================================================
+void open_files_SPDE(string path, string exten,
+                     ofstream &Dn_file, ofstream &rho_file,
+                     ofstream &rho_z_file, ofstream &f_z_file,
+                     bool output_rho)
+{
+    string fname=path+"Dn"+exten;
+    Dn_file.open(fname.c_str());
+    Dn_file.precision(16);
+
+    if(output_rho)
+    {
+        fname=path+"rho_Tg_eff"+exten;
+        rho_file.open(fname.c_str());
+        rho_file.precision(16);
+        
+        fname=path+"rho_TCMB"+exten;
+        rho_z_file.open(fname.c_str());
+        rho_z_file.precision(16);
+        
+        fname=path+"fz"+exten;
+        f_z_file.open(fname.c_str());
+        f_z_file.precision(16);
+    }
+
+    return;
+}
+
+void close_files_SPDE(ofstream &Dn_file, ofstream &rho_file,
+                      ofstream &rho_z_file, ofstream &f_z_file,
+                      bool output_rho)
+{
+    Dn_file.close();
+    
+    if(output_rho)
+    {
+        rho_file.close();
+        rho_z_file.close();
+        f_z_file.close();
+    }
+}
+
+//==================================================================================================
+//
 // to output solution for spectrum
 //
 //==================================================================================================
@@ -114,7 +160,7 @@ void output_Greens_nu(string path, string endname,
     ofile << "# columns are: x, nu [GHz], x^3*Dn_x, (T-TCMB)/TCMB, ";
     ofile << " DI [1e-26 W m^-2 s^-1 Hz^-1 sr^-1], mug\n#" << endl;
     
-    double DN_N_in=Get_inputs_PDE_Data().DN_N_inj;
+    double DN_N_in=Get_initial_def_PDE().DN_N_inj;
     
     ofile << "# below x0 || ze || Drho/rho || Te || Tg || Tz || Teff || TeffN || T0 || J_bb "
     << "|| DN_N_in || Drho_rho_in" << endl;

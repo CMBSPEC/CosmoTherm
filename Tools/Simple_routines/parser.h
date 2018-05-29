@@ -7,6 +7,7 @@
 //          'id-string = entry entry2' the read functions currently only account for the first entry.
 //
 //====================================================================================================================
+// 23.04.2018: overcame problem with variable names appearing after '#' with was not at beginning of line
 
 #ifndef PARSER_H
 #define PARSER_H

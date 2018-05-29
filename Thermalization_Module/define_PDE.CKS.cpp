@@ -85,10 +85,10 @@ void update_sources(double z, vars_PDE_def &DEF)
     return;
 }
 
-double Hx_function(double x, double one_m_exp_mx_val)
+double Hx_function(double x, double one_m_exp_mx)
 {
-    double z=x/one_m_exp_mx_val;
-    double G=z*exp(-x)/one_m_exp_mx_val;
+    double z=x/one_m_exp_mx;
+    double G=z*exp(-x)/one_m_exp_mx;
 
     return ( 8.0+x*(7.0+x) - 2.0*(7.0+x*(6.0+x))*z + 6.0*(2.0+x)*z*z - 4.0*z*z*z )*G;
 }
@@ -111,16 +111,13 @@ void initialze_PDE_def_vars_CKS(int mode, const vector<double> &xa, Cosmos &cosm
     DEF.cosm=&cosm;
     
     //==============================================================================================
-    // set exp(-x) and n_lp(x)
+    // set exp(-x) and n_lp(x) etc
     //==============================================================================================
-    DEF.exp_mx  .resize(np);
-    DEF.n_plx   .resize(np);
-    DEF.chi_x   .resize(np);
-    DEF.xi_x    .resize(np);
-    DEF.dlnxi_dx.resize(np);
-    DEF.K_x     .resize(np, 0.0);
-    DEF.one_m_exp_mx.resize(np);
-    //
+    Frequency_functions_on_grid F(xa);
+    DEF.Fx=F;
+
+    DEF.K_x.resize(np, 0.0);
+    
     DEF.Gx.resize(np);
     DEF.YSZx.resize(np);
     DEF.Hx.resize(np);
@@ -134,22 +131,14 @@ void initialze_PDE_def_vars_CKS(int mode, const vector<double> &xa, Cosmos &cosm
 #endif	
     for(int i=0; i<np; i++)
     {
-        DEF.exp_mx  [i]=exp(-xa[i]);
-        DEF.one_m_exp_mx[i]=one_minus_exp_mx(xa[i]);
-        //
-        DEF.n_plx   [i]= DEF.exp_mx[i]/DEF.one_m_exp_mx[i];
-        DEF.chi_x   [i]=-DEF.n_plx [i]/DEF.one_m_exp_mx[i];
-        DEF.xi_x    [i]=(1.0+DEF.exp_mx[i])/DEF.one_m_exp_mx[i];
-        DEF.dlnxi_dx[i]=-2.0*DEF.exp_mx[i] /one_minus_exp_mx(2.0*xa[i]);
-        //
-        DEF.Gx[i]=xa[i]*DEF.exp_mx[i]/DEF.one_m_exp_mx[i]/DEF.one_m_exp_mx[i];
-        DEF.YSZx[i]=( xa[i]*(1.0+DEF.exp_mx[i])/DEF.one_m_exp_mx[i]-4.0 )*DEF.Gx[i];
-        DEF.Hx[i]=Hx_function(xa[i], DEF.one_m_exp_mx[i]);
+        DEF.Gx[i]=xa[i]*DEF.Fx.exp_mx[i]/DEF.Fx.one_m_exp_mx[i]/DEF.Fx.one_m_exp_mx[i];
+        DEF.YSZx[i]=( xa[i]*(1.0+DEF.Fx.exp_mx[i])/DEF.Fx.one_m_exp_mx[i]-4.0 )*DEF.Gx[i];
+        DEF.Hx[i]=Hx_function(xa[i], DEF.Fx.one_m_exp_mx[i]);
         DEF.Ex[i]=2.0*xa[i]*DEF.Gx[i]*(DEF.Gx[i]+DEF.YSZx[i]);
     }
     //==============================================================================================
 
-    if(mode<0){ def_run.emission=0; }
+    if(mode<0){ defs_run.emission=0; }
     else if(mode==0){ DEF.Gaunt=Gaunt_fac_DC_BR; }
     else if(mode==1){ DEF.Gaunt=Gaunt_fac_DC; }
     else if(mode==2){ DEF.Gaunt=Gaunt_fac_BR; }
@@ -177,10 +166,9 @@ void initialze_PDE_def_vars_CKS(int mode,
     //==============================================================================================
     // parameters for energy injection
     //==============================================================================================
-    DEF->inputs.zs=zs;
-    DEF->inputs.ze=ze;
-    DEF->inputs.nS=nS;
-    DEF->inputs.nrun=n_run;
+    DEF->inputs.initial.nS=nS;
+    DEF->inputs.initial.nrun=n_run;
+    DEF->inputs_set=1;
     
     //==============================================================================================
     // compute the initial spectrum and temperature
@@ -189,13 +177,11 @@ void initialze_PDE_def_vars_CKS(int mode,
     if(Drho_rho==1.0e+300) Drho_rho=Drho_rho_est;
     double Tz=DEF->cosm->TCMB(zs), Teff=Tz*pow(1.0-Drho_rho, 0.25), Te;
     
-    if(rescale_Tg)
-    {
+    if(defs_run.rescale_Tg) {
         DEF->Tg_fac=Teff/Tz;
         Te=Teff;
     }
-    else 
-    {
+    else {
         DEF->Tg_fac=1.0;
         Te=Tz;
     }
@@ -215,8 +201,6 @@ void initialze_PDE_def_vars_CKS(int mode,
     DEF->yg_temp = DEF->Th_g*DEF->tau_C/(1.0+zs)/DEF->Hz;
     DEF->ye_temp = DEF->rho*DEF->yg_temp;
     DEF->Dye_temp= DEF->Drho*DEF->yg_temp;
-    //
-    DEF->rho_old=DEF->rho;
     
     //==============================================================================================
     if(show_mess)
@@ -228,16 +212,6 @@ void initialze_PDE_def_vars_CKS(int mode,
     
         wait_f_r();
     }
-    
-    //==============================================================================================
-    // other settings
-    //==============================================================================================
-    DEF->include_distortion=include_distortion;
-    DEF->include_H_DCBR=include_H_DCBR;
-    DEF->include_dH_DCBR=include_dH_DCBR;
-    
-    DEF->rho_pre=-1.0e+300;
-    DEF->z_pre=-1.0;
     
     return;
 }
@@ -314,19 +288,19 @@ void def_thermalization_CKS(double z, const vector<double> &xi,
     //==============================================================================================
     // emission and absorption term only
     //==============================================================================================
-    if(def_run.emission && !def_run.escattering) 
+    if(defs_run.emission && !defs_run.escattering) 
         add_photon_emission(z, def_PDE_thermalization_Vars, xi, Ai, Bi, Ci, Di);
     
     //==============================================================================================
     // electron scattering only
     //==============================================================================================
-    if(!def_run.emission && def_run.escattering) 
+    if(!defs_run.emission && defs_run.escattering) 
         add_electron_scattering(z, def_PDE_thermalization_Vars, xi, Ai, Bi, Ci, Di);
     
     //==============================================================================================
     // both on emission and absorption and electron scattering
     //==============================================================================================
-    if(def_run.emission && def_run.escattering) 
+    if(defs_run.emission && defs_run.escattering) 
         add_emission_e_scat(z, def_PDE_thermalization_Vars, xi, Ai, Bi, Ci, Di);
 
     //==============================================================================================
@@ -416,11 +390,11 @@ void PDE_CODE_def_CKS(int neq, double z,
         //==========================================================================================
         // boundary conditions
         //==========================================================================================
-        double xlp=xi[0], exp_mx=DEF->exp_mx[0], exp_mxe=exp(-xlp*DEF->phi);
+        double xlp=xi[0], exp_mx=DEF->Fx.exp_mx[0], exp_mxe=exp(-xlp*DEF->phi);
         double y_lower=exp_mxe*one_minus_exp_mx(-xlp*DEF->Dphi)
         /one_minus_exp_mx(xlp)/one_minus_exp_mx(xlp*DEF->phi);
         //
-        xlp=xi[xi.size()-1]; exp_mx=DEF->exp_mx[xi.size()-1]; exp_mxe=exp(-xlp*DEF->phi);
+        xlp=xi[xi.size()-1]; exp_mx=DEF->Fx.exp_mx[xi.size()-1]; exp_mxe=exp(-xlp*DEF->phi);
         double y_upper=( exp_mxe-exp_mx )/(1.0-exp_mx)/(1.0-exp_mxe);
         
         //==========================================================================================
@@ -430,8 +404,8 @@ void PDE_CODE_def_CKS(int neq, double z,
             else 
             {
                 f[0]=yi[0]*DEF->phi;
-                for(int m=0; m<5; m++) f[0]+=PDE_D.LG.dli_dx[0][m]/DEF->xi_x[0]*yi[m];
-                    f[0]+=-DEF->Dphi*DEF->dlnxi_dx[0]/2.0;
+                for(int m=0; m<5; m++) f[0]+=PDE_D.LG.dli_dx[0][m]/DEF->Fx.xi_x[0]*yi[m];
+                    f[0]+=-DEF->Dphi*DEF->Fx.dlnxi_dx[0]/2.0;
                     }
         
         //==========================================================================================
@@ -444,11 +418,11 @@ void PDE_CODE_def_CKS(int neq, double z,
                 DEF->drho_dy_u=-fac_dphi_phi*DEF->Hz*(1.0+z)/DEF->Th_e/DEF->tau_C*f[neq-1];
                 
                 f[ku]=yi[ku]*DEF->phi;
-                for(int m=0; m<5; m++) f[ku]+=PDE_D.LG.dli_dx[ku][m]/DEF->xi_x[ku]*yi[ku-4+m];
+                for(int m=0; m<5; m++) f[ku]+=PDE_D.LG.dli_dx[ku][m]/DEF->Fx.xi_x[ku]*yi[ku-4+m];
                     
-                    f[ku]+=-DEF->Dphi*DEF->dlnxi_dx[ku]/2.0;
+                    f[ku]+=-DEF->Dphi*DEF->Fx.dlnxi_dx[ku]/2.0;
                     // use time-derivative of rho to close boundary condition
-                    f[ku]+=(DEF->n_plx[ku]+yi[ku])*DEF->phi*DEF->drho_dy_u/xi[ku]/DEF->xi_x[ku];
+                    f[ku]+=(DEF->Fx.n_plx[ku]+yi[ku])*DEF->phi*DEF->drho_dy_u/xi[ku]/DEF->Fx.xi_x[ku];
                     }
     }
     
@@ -458,7 +432,7 @@ void PDE_CODE_def_CKS(int neq, double z,
     else if(col==0)
     {
         if(l_bound_D) f[0]=-1.0;
-            else f[0]=PDE_D.LG.dli_dx[0][0]/DEF->xi_x[0]+DEF->phi;
+            else f[0]=PDE_D.LG.dli_dx[0][0]/DEF->Fx.xi_x[0]+DEF->phi;
                 
                 f[1]=PDE_D.Ai[1]*PDE_D.LG.d2li_d2x[1][0]
                 +PDE_D.Bi[1]*PDE_D.LG.dli_dx  [1][0];
@@ -469,7 +443,7 @@ void PDE_CODE_def_CKS(int neq, double z,
     //==============================================================================================
     else if(1<=col && col<=4)
     {
-        if(!l_bound_D) f[0]=PDE_D.LG.dli_dx[0][col]/DEF->xi_x[0];  
+        if(!l_bound_D) f[0]=PDE_D.LG.dli_dx[0][col]/DEF->Fx.xi_x[0];  
             
             f[1]=PDE_D.Ai[1]*PDE_D.LG.d2li_d2x[1][col]
             +PDE_D.Bi[1]*PDE_D.LG.dli_dx  [1][col];
@@ -492,7 +466,7 @@ void PDE_CODE_def_CKS(int neq, double z,
     //==============================================================================================
     else if(neq-6<=col && col<=neq-3)
     {
-        if(!u_bound_D) f[neq-2]=PDE_D.LG.dli_dx[neq-2][col-(neq-6)]/DEF->xi_x[neq-2];
+        if(!u_bound_D) f[neq-2]=PDE_D.LG.dli_dx[neq-2][col-(neq-6)]/DEF->Fx.xi_x[neq-2];
             
             f[neq-3]=PDE_D.Ai[neq-3]*PDE_D.LG.d2li_d2x[neq-3][3-((neq-3)-col)]
             +PDE_D.Bi[neq-3]*PDE_D.LG.dli_dx  [neq-3][3-((neq-3)-col)];
@@ -509,8 +483,8 @@ void PDE_CODE_def_CKS(int neq, double z,
     else if(col==neq-2)
     {
         if(u_bound_D) f[col]=-1.0;
-            else f[col]=PDE_D.LG.dli_dx[col][4]/DEF->xi_x[col]
-                +DEF->phi*(1.0+DEF->drho_dy_u/xi[col]/DEF->xi_x[col]);
+            else f[col]=PDE_D.LG.dli_dx[col][4]/DEF->Fx.xi_x[col]
+                +DEF->phi*(1.0+DEF->drho_dy_u/xi[col]/DEF->Fx.xi_x[col]);
                 
                 f[col-1]=PDE_D.Ai[col-1]*PDE_D.LG.d2li_d2x[col-1][4]
                 +PDE_D.Bi[col-1]*PDE_D.LG.dli_dx  [col-1][4];
@@ -529,37 +503,37 @@ void PDE_CODE_def_CKS(int neq, double z,
         {
             double x2=pow(xi[ind], 2);
             
-            if(def_run.escattering)
+            if(defs_run.escattering)
             {
                 f[ind]+=PDE_D.ddyi[ind];
                 f[ind]+=4.0/xi[ind]*PDE_D.dyi[ind];
-                f[ind]+=DEF->chi_x[ind]*(4.0/xi[ind]-DEF->xi_x[ind]);
+                f[ind]+=DEF->Fx.chi_x[ind]*(4.0/xi[ind]-DEF->Fx.xi_x[ind]);
                 f[ind]*=DEF->Th_g*kap*x2;    
             }
             
-            if(def_run.emission)
+            if(defs_run.emission)
             {
                 //==================================================================================
                 // Source term
                 //==================================================================================
-                double nx=DEF->n_plx[ind]+yi[ind];
-                double exp_xe=pow(DEF->exp_mx[ind], -DEF->phi);
-                double dF=one_minus_exp_mx(-DEF->Dphi*xi[ind])/DEF->one_m_exp_mx[ind];
+                double nx=DEF->Fx.n_plx[ind]+yi[ind];
+                double exp_xe=pow(DEF->Fx.exp_mx[ind], -DEF->phi);
+                double dF=one_minus_exp_mx(-DEF->Dphi*xi[ind])/DEF->Fx.one_m_exp_mx[ind];
                 dF+=-yi[ind]*exp_xe*one_minus_exp_mx(DEF->phi*xi[ind]);
                 
                 //==================================================================================
                 // derivative of K_x_p_exp_xe
                 //==================================================================================
                 double drho=DEF->rho*1.0e-8;
-                double exp_mx_phi=pow(DEF->exp_mx[ind], DEF->Tg/(DEF->Te+drho*DEF->Tg));
+                double exp_mx_phi=pow(DEF->Fx.exp_mx[ind], DEF->Tg/(DEF->Te+drho*DEF->Tg));
                 //
-                double K_x_p=DEF->Gaunt(xi[ind], DEF->exp_mx[ind], exp_mx_phi, 
+                double K_x_p=DEF->Gaunt(xi[ind], DEF->Fx.exp_mx[ind], exp_mx_phi,
                                         DEF->Tg, DEF->Te+drho*DEF->Tg, 
                                         DEF->Np, DEF->NHeII, DEF->NHeIII);
                 
-                exp_mx_phi=pow(DEF->exp_mx[ind], DEF->Tg/(DEF->Te-drho*DEF->Tg));
+                exp_mx_phi=pow(DEF->Fx.exp_mx[ind], DEF->Tg/(DEF->Te-drho*DEF->Tg));
                 //
-                double K_x_m=DEF->Gaunt(xi[ind], DEF->exp_mx[ind], exp_mx_phi, 
+                double K_x_m=DEF->Gaunt(xi[ind], DEF->Fx.exp_mx[ind], exp_mx_phi,
                                         DEF->Tg, DEF->Te-drho*DEF->Tg, 
                                         DEF->Np, DEF->NHeII, DEF->NHeIII);
                 
@@ -581,33 +555,33 @@ void PDE_CODE_def_CKS(int neq, double z,
         //==========================================================================================
         // boundary terms
         //==========================================================================================
-        double exp_mxe=pow(DEF->exp_mx[0], DEF->phi);
+        double exp_mxe=pow(DEF->Fx.exp_mx[0], DEF->phi);
         
         if(l_bound_D) f[0]=xi[0]*exp_mxe*pow(DEF->phi/one_minus_exp_mx(xi[0]*DEF->phi), 2);
-            else f[0]=DEF->phi*DEF->phi*(DEF->dlnxi_dx[0]/2.0-yi[0]);
+            else f[0]=DEF->phi*DEF->phi*(DEF->Fx.dlnxi_dx[0]/2.0-yi[0]);
                 
                 int ku=neq-2;
-                exp_mxe=pow(DEF->exp_mx[ku], DEF->phi);
+                exp_mxe=pow(DEF->Fx.exp_mx[ku], DEF->phi);
                 if(u_bound_D) f[ku]=DEF->phi*DEF->phi*xi[ku]*exp_mxe/(1.0-exp_mxe)/(1.0-exp_mxe); 
                     else
                     { 
                         double d2rho_dz_drho=-DEF->Hz*(1.0+z)/DEF->Th_e/DEF->tau_C*f[neq-1];
                         double ff=(d2rho_dz_drho-DEF->phi*DEF->drho_dy_u)*DEF->phi;
                         
-                        f[ku]=DEF->phi*DEF->phi*(DEF->dlnxi_dx[ku]/2.0-yi[ku]);
+                        f[ku]=DEF->phi*DEF->phi*(DEF->Fx.dlnxi_dx[ku]/2.0-yi[ku]);
                         // use time-derivative of rho to close boundary condition
-                        f[ku]+=fac_dphi_phi*(DEF->n_plx[ku]+yi[ku])*ff/xi[ku]/DEF->xi_x[ku];
+                        f[ku]+=fac_dphi_phi*(DEF->Fx.n_plx[ku]+yi[ku])*ff/xi[ku]/DEF->Fx.xi_x[ku];
                     }
     }
     
     //==============================================================================================
     // include distortions into temperature equation
     //==============================================================================================    
-    if(DEF->include_distortion && col!=neq-1 && col!=-1 && col!=0 && col!=neq-2)
+    if(defs_run.include_distortion && col!=neq-1 && col!=-1 && col!=0 && col!=neq-2)
     {
-        f[neq-1]=pow(xi[col], 4)*(DEF->xi_x[col]-4.0/xi[col]*DEF->rho);
+        f[neq-1]=pow(xi[col], 4)*(DEF->Fx.xi_x[col]-4.0/xi[col]*DEF->rho);
         
-        if(DEF->include_H_DCBR)
+        if(defs_run.include_H_DCBR)
             f[neq-1]+=-DEF->K_x[col]*one_minus_exp_mx(-DEF->phi*xi[col])/DEF->Th_g;
         
         f[neq-1]*=DEF->kappa_g_h*PDE_D.LG.Int_li[col];
@@ -686,11 +660,11 @@ void PDE_CODE_def_CKS_I(int neq, double z,
         //==========================================================================================
         // boundary conditions
         //==========================================================================================
-        double xlp=xi[0], exp_mx=DEF->exp_mx[0], exp_mxe=exp(-xlp*DEF->phi);
+        double xlp=xi[0], exp_mx=DEF->Fx.exp_mx[0], exp_mxe=exp(-xlp*DEF->phi);
         double y_lower=exp_mxe*one_minus_exp_mx(-xlp*DEF->Dphi)
                               /one_minus_exp_mx(xlp)/one_minus_exp_mx(xlp*DEF->phi);
         //
-        xlp=xi[xi.size()-1]; exp_mx=DEF->exp_mx[xi.size()-1]; exp_mxe=exp(-xlp*DEF->phi);
+        xlp=xi[xi.size()-1]; exp_mx=DEF->Fx.exp_mx[xi.size()-1]; exp_mxe=exp(-xlp*DEF->phi);
         double y_upper=( exp_mxe-exp_mx )/(1.0-exp_mx)/(1.0-exp_mxe);
         
         //==========================================================================================

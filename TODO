@@ -1,0 +1,12 @@
+next (urgent) updates:
+
+- change structure of variables for def_PDE
+
+    i) runtime controls and time-dependent variables
+
+- make CKS module work again
+
+Long-term updates:
+
+- Anisotropy module updates
+

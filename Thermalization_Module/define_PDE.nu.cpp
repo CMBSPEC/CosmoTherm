@@ -13,14 +13,14 @@ void add_emission_e_scat_linearized_no_Drho(double z, vars_PDE_def &V,
     for(int k=0; k<(int)xi.size(); k++)
     {
         double x=xi[k];
-        V.K_x[k]=V.Gaunt(x, V.exp_mx[k], V.exp_mx[k], V.Tg, V.Tg, V.Np, V.NHeII, V.NHeIII);
+        V.K_x[k]=V.Gaunt(x, V.Fx.exp_mx[k], V.Fx.exp_mx[k], V.Tg, V.Tg, V.Np, V.NHeII, V.NHeIII);
         double D_x=kappa_emission*V.K_x[k]/pow(x, 3);
-        Ci[k]= D_x * (-V.one_m_exp_mx[k])/V.exp_mx[k];
+        Ci[k]= D_x * (-V.Fx.one_m_exp_mx[k])/V.Fx.exp_mx[k];
         
         D_x=kappa_electron_sc*x*x;
         Ai[k] = D_x;
-        Bi[k] = D_x * (4.0/x+V.xi_x[k]);
-        Ci[k]+= D_x * V.xi_x[k] * (4.0/x+V.dlnxi_dx[k]);
+        Bi[k] = D_x * (4.0/x+V.Fx.xi_x[k]);
+        Ci[k]+= D_x * V.Fx.xi_x[k] * (4.0/x+V.Fx.dlnxi_dx[k]);
     }
     
     return;
@@ -38,7 +38,7 @@ void def_thermalization_no_Drho(double z, const vector<double> &xi,
     //==============================================================================================
     // both on emission and absorption and electron scattering
     //==============================================================================================
-    if(def_run.emission && def_run.escattering) 
+    if(defs_run.emission && defs_run.escattering) 
         add_emission_e_scat_linearized_no_Drho(z, def_PDE_thermalization_Vars, xi, Ai, Bi, Ci, Di);
 
     return;
@@ -130,7 +130,7 @@ void PDE_CODE_def_no_Drho(int neq, double z,
         else 
         {
             f[0]=yi[0];
-            for(int m=0; m<5; m++) f[0]+=PDE_D.LG.dli_dx[0][m]/DEF->xi_x[0]*yi[m];
+            for(int m=0; m<5; m++) f[0]+=PDE_D.LG.dli_dx[0][m]/DEF->Fx.xi_x[0]*yi[m];
         }
         
         //==========================================================================================
@@ -141,7 +141,7 @@ void PDE_CODE_def_no_Drho(int neq, double z,
         else 
         {
             f[ku]=yi[ku];
-            for(int m=0; m<5; m++) f[ku]+=PDE_D.LG.dli_dx[ku][m]/DEF->xi_x[ku]*yi[ku-4+m];
+            for(int m=0; m<5; m++) f[ku]+=PDE_D.LG.dli_dx[ku][m]/DEF->Fx.xi_x[ku]*yi[ku-4+m];
         }
     }
 
@@ -151,7 +151,7 @@ void PDE_CODE_def_no_Drho(int neq, double z,
     else if(col==0)
     {
         if(l_bound_D) f[0]=-1.0;
-        else f[0]=PDE_D.LG.dli_dx[0][0]/DEF->xi_x[0]+1.0;
+        else f[0]=PDE_D.LG.dli_dx[0][0]/DEF->Fx.xi_x[0]+1.0;
         
         f[1]=PDE_D.Ai[1]*PDE_D.LG.d2li_d2x[1][0]
             +PDE_D.Bi[1]*PDE_D.LG.dli_dx  [1][0];
@@ -162,7 +162,7 @@ void PDE_CODE_def_no_Drho(int neq, double z,
     //==============================================================================================
     else if(1<=col && col<=4)
     {
-        if(!l_bound_D) f[0]=PDE_D.LG.dli_dx[0][col]/DEF->xi_x[0];  
+        if(!l_bound_D) f[0]=PDE_D.LG.dli_dx[0][col]/DEF->Fx.xi_x[0];
             
         f[1]=PDE_D.Ai[1]*PDE_D.LG.d2li_d2x[1][col]
             +PDE_D.Bi[1]*PDE_D.LG.dli_dx  [1][col];
@@ -185,7 +185,7 @@ void PDE_CODE_def_no_Drho(int neq, double z,
     //==============================================================================================
     else if(neq-6<=col && col<=neq-3)
     {
-        if(!u_bound_D) f[neq-2]=PDE_D.LG.dli_dx[neq-2][col-(neq-6)]/DEF->xi_x[neq-2];
+        if(!u_bound_D) f[neq-2]=PDE_D.LG.dli_dx[neq-2][col-(neq-6)]/DEF->Fx.xi_x[neq-2];
         
         f[neq-3]=PDE_D.Ai[neq-3]*PDE_D.LG.d2li_d2x[neq-3][3-((neq-3)-col)]
                 +PDE_D.Bi[neq-3]*PDE_D.LG.dli_dx  [neq-3][3-((neq-3)-col)];
@@ -202,7 +202,7 @@ void PDE_CODE_def_no_Drho(int neq, double z,
     else if(col==neq-2)
     {
         if(u_bound_D) f[col]=-1.0;
-        else f[col]=PDE_D.LG.dli_dx[col][4]/DEF->xi_x[col]+1.0;
+        else f[col]=PDE_D.LG.dli_dx[col][4]/DEF->Fx.xi_x[col]+1.0;
         
         f[col-1]=PDE_D.Ai[col-1]*PDE_D.LG.d2li_d2x[col-1][4]
                 +PDE_D.Bi[col-1]*PDE_D.LG.dli_dx  [col-1][4];
@@ -230,7 +230,7 @@ void PDE_CODE_def_no_Drho(int neq, double z,
     //==============================================================================================    
 /*    if(DEF->include_distortion && col>=2 && col<neq-2) // modified Dec 3rd, 2013
     {
-        f[neq-1]=pow(xi[col], 4)*(DEF->xi_x[col]-4.0/xi[col]*DEF->rho);
+        f[neq-1]=pow(xi[col], 4)*(DEF->Fx.xi_x[col]-4.0/xi[col]*DEF->rho);
         
         if(DEF->include_H_DCBR)
             f[neq-1]+=-DEF->K_x[col]*one_minus_exp_mx(-DEF->phi*xi[col])/DEF->Th_g;

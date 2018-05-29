@@ -10,8 +10,9 @@
 // Author: Jens Chluba with contributions from Geoff Vasil at CITA
 //
 // First implementation: 12/01/2010
-// Last modification   : 15/10/2013
+// Last modification   : 16/04/2018
 //==================================================================================================
+// 16/04/2018: added simple interpolation routine using the stored solutions
 // 15/10/2013: added adaptive stepsize control to PDE+ODE+ADE routine
 //
 // 03/01/2012: modified PDE + ODE solver to allow additional OAEs.
@@ -95,6 +96,18 @@ namespace ODE_solver_Rec
         // to pass on parameters for the setup
         void *p;
         int max_it;  // for iterative solution of full matrix problem
+        
+        void reset_Solver_Info()
+        {
+            Snewptr=NULL; // this indicates a fresh start is happening
+            return;
+        }
+        
+        // default values
+        ODE_Solver_data()
+        {
+            reset_Solver_Info();
+        }
     };
     
     //==============================================================================================
@@ -198,6 +211,14 @@ namespace ODE_solver_Rec
                                              ODE_solver_Solution &Sz, 
                                              ODE_Solver_data &ODE_Solver_info,
                                              int nODE, int nOAE);
+    
+    //==============================================================================================
+    // to obtain interpolated solution between zs and ze. The solver should have been run before
+    // and the solution at ze should be available already.
+    //==============================================================================================
+    int ODE_Solver_Interpolate_Solution(double z,
+                                        const ODE_Solver_data &ODE_Solver_info,
+                                        vector<double> &yarr);
 }
 
 #endif

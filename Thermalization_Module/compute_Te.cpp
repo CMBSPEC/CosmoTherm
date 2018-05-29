@@ -294,10 +294,10 @@ double compute_TDC_BR(const vector<double> &xarr,
     //==============================================================================================
     for(int k=0; k<np; k++) 
     {
-        double nx=DEF.n_plx[k]+yarr[k], x=xarr[k];
-        double exp_mx_phi=pow(DEF.exp_mx[k], phi);
+        double nx=DEF.Fx.n_plx[k]+yarr[k], x=xarr[k];
+        double exp_mx_phi=pow(DEF.Fx.exp_mx[k], phi);
         
-        double K_x=DEF.Gaunt(x, DEF.exp_mx[k], exp_mx_phi, DEF.Tg, 
+        double K_x=DEF.Gaunt(x, DEF.Fx.exp_mx[k], exp_mx_phi, DEF.Tg,
                              DEF.Te, DEF.Np, DEF.NHeII, DEF.NHeIII);
         
         Fwork[k]=K_x*( 1.0 - nx*(1.0/exp_mx_phi-1.0) ); 
@@ -333,12 +333,12 @@ double compute_TDC_BR(const vector<double> &xarr,
     
     for(int k=indbuf_low; k<(int)xarr.size()-indbuf_high; k++)
     {
-        double x=xarr[k], exp_mx_phi=pow(DEF.exp_mx[k], phi);
+        double x=xarr[k], exp_mx_phi=pow(DEF.Fx.exp_mx[k], phi);
         
-        double dF=one_minus_exp_mx((1.0-phi)*x)/ DEF.one_m_exp_mx[k];
+        double dF=one_minus_exp_mx((1.0-phi)*x)/ DEF.Fx.one_m_exp_mx[k];
         dF+=one_minus_exp_mx(-phi*x)*yarr[k];
         
-        double K_x=DEF.Gaunt(x, DEF.exp_mx[k], exp_mx_phi, DEF.Tg, 
+        double K_x=DEF.Gaunt(x, DEF.Fx.exp_mx[k], exp_mx_phi, DEF.Tg,
                              DEF.Te, DEF.Np, DEF.NHeII, DEF.NHeIII);
 
         r+=K_x*dF*Int_li[k];
@@ -405,8 +405,8 @@ double compute_TDC_BR_drho_linearized(const vector<double> &xarr,
     for(int k=indbuf_low; k<(int)xarr.size()-indbuf_high; k++)
     {
         double x=xarr[k];
-        double dF=x/DEF.one_m_exp_mx[k];
-        double K_x=DEF.Gaunt(x, DEF.exp_mx[k], DEF.exp_mx[k],
+        double dF=x/DEF.Fx.one_m_exp_mx[k];
+        double K_x=DEF.Gaunt(x, DEF.Fx.exp_mx[k], DEF.Fx.exp_mx[k],
                              DEF.Tg, DEF.Tg, DEF.Np, DEF.NHeII, DEF.NHeIII);
         
         dHDCBR_drho+=K_x*dF*Int_li[k];

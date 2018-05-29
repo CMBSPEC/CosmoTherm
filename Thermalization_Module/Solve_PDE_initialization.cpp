@@ -1,0 +1,215 @@
+//==================================================================================================
+//
+// initialization of frequency grid, memory and PDE variables
+//
+//==================================================================================================
+//
+// Author: Jens Chluba
+// first implementation: June 2011
+// last modification: June 2011
+//
+//==================================================================================================
+
+//==================================================================================================
+void init_PDE_xarr_log(vector<double> &xarr, double xmin, double xmax, int npts)
+{
+    xarr.resize(npts, 0.0);
+    
+    init_xarr(xmin, xmax, &xarr[0], npts, 1, 0);
+    
+    return;
+}
+
+//==================================================================================================
+void init_PDE_xarr_log_linear(vector<double> &xarr, double xmin, double xmax, int npts)
+{
+    xarr.resize(npts, 0.0);
+    int npts_up=4*npts/6;
+    double x_log_lin=1.0;
+    
+    cout << " init_PDE_xarr_log_linear:: will use n_log= " << npts-npts_up
+    << " grid-points for x= " << xmin << " to " << x_log_lin
+    << ".\n The remaining n= " << npts_up
+    << " points will be used for x= "<< x_log_lin << " to " << xmax
+    << " ( dx = " << (xmax-x_log_lin)/npts_up << " ) " << endl;
+    
+    init_xarr(xmin, x_log_lin, &xarr[0], npts-npts_up, 1, 0);
+    init_xarr(x_log_lin, xmax, &xarr[npts-npts_up-1], npts_up+1, 0, 0);
+    
+    return;
+}
+
+//==================================================================================================
+void init_PDE_xarr_log_linear_linear(vector<double> &xarr, double xmin, double xmax, int npts)
+{
+    xarr.resize(npts, 0.0);
+    int npts_low=npts/4;
+    int npts_up=npts/4;
+    double x_log_lin=0.1;
+    double x_lin_lin=15.0;
+    
+    cout << " init_PDE_xarr_log_linear_linear:: will use n_log= " << npts_low
+    << " grid-points for x= " << xmin << " to " << x_log_lin
+    << "\n and n= " << npts-npts_low-npts_up
+    << " points will be used for x= "<< x_log_lin << " to " << x_lin_lin
+    << " in linear scale ( dx = " << (x_lin_lin-x_log_lin)/npts_up << " ) "
+    << ".\n The remaining n= " << npts_up
+    << " points will be used for x= "<< x_lin_lin << " to " << xmax
+    << " ( dx = " << (xmax-x_lin_lin)/npts_up << " ) " << endl;
+    
+    init_xarr(xmin, x_log_lin, &xarr[0], npts_low, 1, 0);
+    init_xarr(x_log_lin, x_lin_lin, &xarr[npts_low-1], npts-npts_low-npts_up, 0, 0);
+    init_xarr(x_lin_lin, xmax, &xarr[npts-npts_up-2], npts_up+2, 0, 0);
+    
+    return;
+}
+
+//==================================================================================================
+void init_PDE_xarr_log_linear_dens(vector<double> &xarr, double xmin, double xmax, int npts)
+{
+    xarr.resize(npts, 0.0);
+    
+    int log_den=300;
+    double x_log_lin=10.0;
+    int n_log=(log(x_log_lin)-log(xmin))*log_den/log(10.0);
+    
+    cout << " init_PDE_xarr_log_linear_dens:: will use n_log= " << n_log
+    << " grid-points for x= " << xmin << " to " << x_log_lin
+    << ".\n The remaining n= " << npts-n_log
+    << " points will be used for x= "<< x_log_lin << " to " << xmax << endl;
+    
+    init_xarr(xmin, x_log_lin, &xarr[0], n_log, 1, 0);
+    init_xarr(x_log_lin, xmax, &xarr[n_log-1], npts-n_log+1, 0, 0);
+    
+    return;
+}
+
+//==================================================================================================
+void init_PDE_memory_and_grid(Solution_PDE_Data &Sol, double xmin, double xmax, int npts)
+{    
+    //==============================================================
+    // prepare grid
+    //==============================================================
+    //init_PDE_xarr_log(Sol.xarr, xmin, xmax, npts);
+    //init_PDE_xarr_log_linear_dens(Sol.xarr, xmin, xmax, npts);
+    //init_PDE_xarr_log_linear(Sol.xarr, xmin, xmax, npts);
+    init_PDE_xarr_log_linear_linear(Sol.xarr, xmin, xmax, npts);
+    
+    //==============================================================
+    // allocate memory
+    //==============================================================
+    Sol.npts=(int)Sol.xarr.size();
+    Sol.yarr.resize(Sol.npts, 1.0e-300);
+    
+    return;
+}
+
+//==================================================================================================
+void init_PDE_memory_and_grid_phot_inj(Solution_PDE_Data &Sol,
+                                       double xmin, double x0, double xmax, int npts)
+{
+    //==============================================================
+    // prepare grid without line
+    //==============================================================
+    int n_line=500;
+    init_PDE_xarr_log_linear_linear(Sol.xarr, xmin, xmax, npts-n_line);
+    //init_PDE_xarr_log(Sol.xarr, xmin, xmax, npts-n_line);
+    //init_PDE_xarr_log_linear(Sol.xarr, xmin, xmax, npts-n_line);
+    
+    //==============================================================
+    // add grid points around line
+    //==============================================================
+    vector<double> xline(n_line);
+    init_xarr(max(xmin, x0/2.0), min(xmax, x0*2.0), &xline[0], n_line, 0, 0);
+
+    vector<double>::iterator it = Sol.xarr.begin();
+    for(int k=0, j=0; k<npts-1; k++)
+    {
+        if(Sol.xarr[k]==xline[j])
+            Sol.xarr.insert(it+k+1, xline[j++]*(1.0+1.0e-14));
+        
+        if(Sol.xarr[k]<xline[j] && Sol.xarr[k+1]>xline[j])
+            Sol.xarr.insert(it+k+1, xline[j++]);
+
+        it = Sol.xarr.begin();
+    }
+    
+    //Sol.xarr.clear();
+    //init_PDE_xarr_log(Sol.xarr, xmin, xmax, npts);
+    
+    //==============================================================
+    // allocate memory
+    //==============================================================
+    Sol.npts=(int)Sol.xarr.size();
+    Sol.yarr.resize(Sol.npts, 1.0e-300);
+
+    return;
+}
+
+//==================================================================================================
+//
+// functions to setup PDE-Solver
+//
+//==================================================================================================
+void init_PDE_Solver(vector<double> &xarr, int nODE,
+                     PDE_Stepper_Data &PDE_D,
+                     ODE_solver_Solution &Sz,
+                     ODE_solver_accuracies &tols)
+{
+    init_PDE_Stepper_Data(PDE_D, xarr.size());
+    setup_Lagrange_interpolation_coefficients_O2_CODE(PDE_D, xarr, 1);  
+    reset_PDE_solver_variables();
+    
+    int np=xarr.size()+nODE;
+    Sz.y.resize(np, 0.0);
+    Sz.dy.resize(np, 0.0);
+    //
+    tols.rel.resize(np, 0.0);
+    tols.abs.resize(np, 0.0);
+    
+    //for(int i=0; i<np-1; i++) tols.abs[i]=1.0e-16*nbb_func(xarr[i]);
+    //tols.abs[0]=tols.abs[np-2]=1.0e-10;
+    tols.rel[np-1]=1.0e-4;
+    tols.abs[np-1]=1.0e-20;
+
+    for(int i=10; i<np-10; i++)
+    {
+        tols.rel[i]=1.0e-4;
+        tols.abs[i]=1.0e-10*nbb_func(xarr[i]);
+    }
+    
+    return;
+}
+
+//==================================================================================================
+//
+// load energy injection history given by dQ/dz/rho_g; The file is assume to have two columns (z, X)
+//
+//==================================================================================================
+int load_energy_injection_history(string filename)
+{
+    ifstream ifile;
+    ifile.open(filename.c_str());
+    if(!ifile) throw_error("load_energy_injection_history", "file " + filename + " was not found");
+    
+    double dum;
+    vector<double> z, X;
+    
+    while(ifile)
+    {
+        ifile >> dum;
+        z.push_back(dum);
+        ifile >> dum;
+        X.push_back(dum);
+    }
+    
+    ifile.close();
+    
+    int nxi=z.size()-2;
+    cout << " Loaded dQ/dz at " << nxi << " points\n" << endl;
+    
+    return calc_spline_coeffies_JC(nxi, &z[0], &X[0], "dQ/dz/rho_g");
+}
+
+//==================================================================================================
+//==================================================================================================

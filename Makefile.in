@@ -65,21 +65,18 @@ CXXFLAGSLOC = $(CXXFLAGS) $(USE_GRACE) $(USE_OPENMP) \
               -D THERMALIZEPATH=\"$(PWD)/\"
 
 #===============================================================================
-# Required external libs
+# Recfast++ part
 #===============================================================================
-LIBS    = $(LIBSGSL) $(LIBSGR) $(LIBOPENMI) -lm
+RF          = Recfast++
+RF_INC_PATH = -I$(TOOLS_DIR)/Cosmology/Recfast++/include/ \
+              -I$(TOOLS_DIR)/Cosmology/Recfast++/.
+RF_LIB_PATH = $(TOOLS_DIR)/Cosmology/Recfast++/
+LIBSRF  = -L$(RF_LIB_PATH) -l$(RF)
 
 #===============================================================================
-# Recfast++ object files
+# Required external libs
 #===============================================================================
-OBJSRecfast++ = $(TOOLS_DIR)/Cosmology/Recfast++/src/recombination.Recfast.o \
-		$(TOOLS_DIR)/Cosmology/Recfast++/src/ODE_solver.Recfast.o \
-		$(TOOLS_DIR)/Cosmology/Recfast++/src/cosmology.Recfast.o \
-		$(TOOLS_DIR)/Cosmology/Recfast++/src/evalode.Recfast.o \
-		$(TOOLS_DIR)/Cosmology/Recfast++/src/DM_annihilation.Recfast.o \
-		$(TOOLS_DIR)/Cosmology/Recfast++/src/Magnetic_fields.Recfast.o \
-		$(TOOLS_DIR)/Cosmology/Recfast++/src/Rec_corrs_CT.Recfast.o \
-        $(TOOLS_DIR)/Cosmology/Recfast++/src/Variation_constants.Recfast.o
+LIBS    = $(LIBSRF) $(LIBSGSL) $(LIBSGR) $(LIBOPENMI) -lm
 
 #===============================================================================
 # object files
@@ -123,34 +120,34 @@ OBJSSOURCE = ./Atomic_Source_Module/Collisional_cross_sections.o \
              ./Atomic_Source_Module/Transition_matrix_setup_Thermalization.o \
              ./Thermalization_Module/define_PDE_Atomic_Source_term.o
 
-OBJS = $(OBJSRecfast++) $(OBJSDEV) $(OBJSPDE) $(OBJSANISO) $(OBJSSOURCE)
+OBJS = $(OBJSDEV) $(OBJSPDE) $(OBJSANISO) $(OBJSSOURCE)
 
 #===============================================================================
 # program 
 #===============================================================================
 
-all: Recfast++ CosmoThermlib Sourcetermlib CosmoTherm 
+all: Recfast++lib CosmoThermlib Sourcetermlib CosmoTherm
 
-lib: CosmoThermlib
+lib: Recfast++lib CosmoThermlib
 
-bin: Recfast++ Sourcetermlib CosmoTherm
+bin: Recfast++lib Sourcetermlib CosmoTherm
 
-CosmoTherm:  libCosmoTherm.a CosmoTherm.o
+CosmoTherm: CosmoThermlib CosmoTherm.o
 	   	@echo "\n Linking CosmoTherm binary\n"
 	   	$(CC) $(LXXFLAGS) CosmoTherm.o $(LIBS) -L. -lCosmoTherm -o CosmoTherm
 
-CosmoThermlib: $(OBJS) CosmoTherm.o
+CosmoThermlib: $(OBJS)
 		@echo "\n Creating CosmoTherm library\n"
 		ar rvs ./libCosmoTherm.a $?
 
-Recfast++: 
-		cd $(TOOLS_DIR)/Cosmology/Recfast++; make CC=$(CC);
+Recfast++lib:
+		cd $(TOOLS_DIR)/Cosmology/Recfast++; make lib CC=$(CC);
 
-convertAniso: Recfast++ $(OBJS) convert_Anisotropy_output.o
+convertAniso: Recfast++lib $(OBJS) convert_Anisotropy_output.o
 	   	@echo "\n Linking convert_Anisotropy_output binary\n"
 	   	$(CC) $(LXXFLAGS) $(OBJS) convert_Anisotropy_output.o $(LIBS) -o convert_Anisotropy_output
 	   
-Analyticmu: Recfast++ $(OBJS) Analytic_approx_mu.o
+Analyticmu: Recfast++lib $(OBJS) Analytic_approx_mu.o
 	   	@echo "\n Linking Analytic_approx_mu binary\n"
 	   	$(CC) $(LXXFLAGS) $(OBJS) Analytic_approx_mu.o $(LIBS) -o Analytic_approx_mu
 
@@ -167,7 +164,6 @@ Sourcetermlib:
 INC_PATH = -I$(TOOLS_DIR)/Definitions \
 	   -I$(TOOLS_DIR)/Integration \
        -I$(TOOLS_DIR)/Cosmology \
-	   -I$(TOOLS_DIR)/Cosmology/Recfast++/include \
 	   -I$(TOOLS_DIR)/Hydrogenic \
        -I$(TOOLS_DIR)/Line_profiles \
 	   -I$(TOOLS_DIR)/Simple_routines \
@@ -177,7 +173,7 @@ INC_PATH = -I$(TOOLS_DIR)/Definitions \
        -I./Thermalization_Module \
        -I./Anisotropy_Module \
        -I./Atomic_Source_Module \
-	   -I$(GSL_INC_PATH) -I$(GR_INC_PATH) -I.
+	   $(RF_INC_PATH) -I$(GSL_INC_PATH) -I$(GR_INC_PATH) -I.
 
 .cpp.o:
 	@echo "Producing object-file $@"

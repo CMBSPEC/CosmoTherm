@@ -3,6 +3,7 @@
 // CITA, University of Toronto
 // All rights reserved.
 //========================================================================================
+// 19.05.2018: updated Recfast++ part with better parameter control [JC]
 // 09.02.2018: initialization parameters now passed on as structure [JC]
 // 10.01.2018: added DTe-function for high redshifts
 // 04.12.2017: restructured Saha solution parts
@@ -56,8 +57,8 @@
 #include <stdlib.h>
 
 #include "Cosmos.h"
+#include "Recfast++.h"
 #include "cosmology.Recfast.h"
-#include "recombination.Recfast.h"
 #include "physical_consts.h"
 #include "routines.h"
 #include "Integration_routines.h"
@@ -214,18 +215,10 @@ void Cosmos :: init(const parameters &pars)
     if(O_L<=0.0) O_L=1.0-O_m-O_k-calc_Orel(T_CMB0, Nnu, h100);
     
     set_initials(Nnu);
-    
-    fudge=pars.fudge;
-    if(fudge==0.0) fudge=1.14;
-    
-    fDM_annihilation=pars.fDM_annihilation;
-    CR_correction=pars.CR_correction;
 
     //====================================================================================
     // for Xe-spline interpolations...
     //====================================================================================
-    zs=pars.zstart; ze=pars.zend;
-    
     calc_dependent_consts();
  
     splines_are_charged=0;
@@ -241,6 +234,16 @@ void Cosmos :: init(const parameters &pars)
     // to set default model for varying consts [JC]
     //====================================================================================
     reset_sigT_function();
+
+    // Recfast++ cosmology
+    CosmoRF.Yp=Y_p; CosmoRF.T0=T_CMB0; CosmoRF.h100=h100; CosmoRF.Neff=Nnu;
+    CosmoRF.Omega_m=O_m; CosmoRF.Omega_b=O_b; CosmoRF.Omega_k=O_k; CosmoRF.Omega_L=O_L;
+
+    // Recfast++ recombination settings
+    RecRF=pars.Rec;
+    // overwrite a few settings
+    RecRF.verbosity=Cosmos_mess_flag;
+    RecRF.npts=n_Xe; RecRF.zstart=zsRe; RecRF.zend=0.0;
 
     return;
 }
@@ -326,95 +329,67 @@ void Cosmos :: calc_dependent_consts()
     // 28.05.2008
     // we changed the definition of Nb to Nb=rho_b/mH, where mH is the neutral HI mass
     //====================================================================================
-    //Nb0=O_b*rho_c/const_mp_gr/XIFAC;           //  1.12328e-5 cm^-3
     Nb0=O_b*rho_c/const_mH_gr;                   //  1.123xxe-5 cm^-3
     return;
 }
 
 //========================================================================================
-int Cosmos :: recombination_history(int nzpts, double zstart, double zend, double *zarr, 
-                                    double *Xe_H, double *Xe_He, double *Xe, double *TM)
+int Cosmos :: recombination_history(int nzpts, double zs, double ze,
+                                    vector<double> &zarr,
+                                    vector<double> &Xe_H, vector<double> &Xe_He,
+                                    vector<double> &Xe, vector<double> &TM)
 {
-  double *dXe=new double[nzpts];
-  double *dX_H=new double[nzpts];
-
-  int flg=recombination_history(nzpts, zstart, zend, zarr, Xe_H, Xe_He, Xe, dXe, dX_H, TM);
-
-  delete[] dXe;
-  delete[] dX_H;
-  
-  return flg;
+    vector<double> dXe(nzpts), dX_H(nzpts);
+    return recombination_history(nzpts, zs, ze, zarr, Xe_H, Xe_He, Xe, dXe, dX_H, TM);
 }
 
 //========================================================================================
 double Hfunction(double z){ return GSL_cosmosptr->H(z); }
 
 int Cosmos :: recombination_history(int nzpts, double zstart, double zend, 
-                                    double *zarr, double *Xe_H, 
-                                    double *Xe_He, double *Xe, double *dXe, 
-                                    double *dX_H, double *TM)
+                                    vector<double> &zarr,
+                                    vector<double> &Xe_H, vector<double> &Xe_He,
+                                    vector<double> &Xe, vector<double> &dXe,
+                                    vector<double> &dX_H, vector<double> &TM)
 {
-    double *param=new double[14];
-
-    // set parameters for Xe_frac()
-    param[0]=nzpts;
-    param[1]=zstart;
-    param[2]=zend;
-    param[3]=Y_p;
-    param[4]=T_CMB0;
-    param[5]=O_m;
-    param[6]=O_b;
-    param[7]=O_L;
-    param[8]=O_k;
-    param[9]=h100;
-    param[10]=Nnu;
-    param[11]=fudge;
-    param[12]=fDM_annihilation;
-    param[13]=(CR_correction ? 1 : 0);
+    RecPars Rec=RecRF;
+    Rec.npts=nzpts; Rec.zstart=zstart; Rec.zend=zend;
 
     if(Cosmos_mess_flag>=2)
     {
         cout << "\n Cosmos :: recombination_history: " << endl;
         cout << " running recombination_history with the following parameters: " << endl;   
         
-        cout << " zs: " << param[1] << "\t ze: " << param[2] 
-             << "\t nzpts: " << (int)param[0] << endl;
-        cout << " Y_p: " << param[3] << "\t TCMB: " << param[4] << endl;
-        cout << " Omega_m: " << param[5] << "\t Omega_b: " << param[6]
-             << "\n Omega_L: " << param[7] << "\t Omega_k: " << param[8] << endl;
+        cout << " zs: " << Rec.zstart << "\t ze: " << Rec.zend
+             << "\t nzpts: " << nzpts << endl;
+        cout << " Y_p: " << Y_p << "\t TCMB: " << T_CMB0 << endl;
+        cout << " Omega_m: " << O_m << "\t Omega_b: " << O_b
+             << "\n Omega_L: " << O_L << "\t Omega_k: " << O_k << endl;
         cout << " Omega_gamma h2: " << O_gh2 << "\t Omega_rel h2: " << O_relh2 
              << " Nnu= " << Nnu << endl;
-        cout << " Hubble constant in units of 100 km s-1 Mpc-1: " << param[9] << endl;
-        cout << " Fudge factor for H recombination: " << param[11] << endl;
-        cout << " DM-annihilation " << param[12] << endl;
-        cout << " Chluba & Thomas correction function: " << param[13] << endl;
+        cout << " Hubble constant in units of 100 km s-1 Mpc-1: " << h100 << endl;
+        cout << " Fudge factor for H recombination: " << Rec.F << endl;
+        cout << " DM-annihilation " << Rec.f_ann << endl;
+        cout << " Chluba & Thomas correction function: " << Rec.include_CF << endl;
     }
     
     // call with hubble function of cosmology object!
     GSL_cosmosptr=this;
-    set_H_pointer(Hfunction);
-    
-    Xe_frac(param, zarr, Xe_H, Xe_He, Xe, dXe, dX_H, TM, Cosmos_mess_flag);
+    Recfastpp_Cosmology::set_H_pointer(Hfunction);
 
-    reset_H_pointer();
+    Xe_frac(CosmoRF, Rec, zarr, Xe_H, Xe_He, Xe, dXe, dX_H, TM);
+
+    Recfastpp_Cosmology::reset_H_pointer();
     GSL_cosmosptr=NULL;
     
-    delete [] param;
     return 0;
 }
 
 //========================================================================================
 int Cosmos :: calc_coeff_X_spline(int M, double zstart, double zend)
 {
-    double *zarray=new double[M];
-    double *zGSL=new double[M];
-    double *Xe_H=new double[M];
-    double *dXe_H=new double[M];
-    double *Xe_He=new double[M];
-    double *Xe=new double[M];
-    double *dXe=new double[M];
-    double *YGSL=new double[M];
-    double *TM=new double[M];
+    vector<double> zarray(M), zGSL(M), YGSL(M);
+    vector<double> Xe_H(M), dXe_H(M), Xe_He(M), Xe(M), dXe(M), TM(M);
     
     if(Cosmos_mess_flag>=1)
         cout << "\n Cosmos::calc_coeff_X_spline:" 
@@ -423,7 +398,7 @@ int Cosmos :: calc_coeff_X_spline(int M, double zstart, double zend)
     //====================================================================================
     // here arrays are filled with values
     //====================================================================================
-    recombination_history(M, zsRe, zend, zarray, Xe_H, Xe_He, Xe, dXe, dXe_H, TM);
+    recombination_history(M, zstart, zend, zarray, Xe_H, Xe_He, Xe, dXe, dXe_H, TM);
     
     //====================================================================================
     // resort zarray and Xe array so that ordering is zarray[0]<zarray[1]< ...
@@ -434,10 +409,10 @@ int Cosmos :: calc_coeff_X_spline(int M, double zstart, double zend)
         YGSL[j]=log(Xe[i]);
     }
     if(!spline_memory_allocated) 
-        memindex_Xe=calc_spline_coeffies_JC(M, zGSL, YGSL, 
+        memindex_Xe=calc_spline_coeffies_JC(M, &zGSL[0], &YGSL[0],
                                             "Cosmos :: calc_coeff_X_spline: Xe");
     else 
-        update_spline_coeffies_JC(memindex_Xe, M, zGSL, YGSL, 
+        update_spline_coeffies_JC(memindex_Xe, M, &zGSL[0], &YGSL[0],
                                   "Cosmos :: calc_coeff_X_spline: Xe");
 
     //====================================================================================
@@ -445,10 +420,10 @@ int Cosmos :: calc_coeff_X_spline(int M, double zstart, double zend)
     //====================================================================================
     for(int j=0, i=M-1; i>=0; i--, j++) YGSL[j]=dXe[i];
     if(!spline_memory_allocated) 
-        memindex_dXe=calc_spline_coeffies_JC(M, zGSL, YGSL, 
+        memindex_dXe=calc_spline_coeffies_JC(M, &zGSL[0], &YGSL[0],
                                              "Cosmos :: calc_coeff_X_spline: dXe");
     else 
-        update_spline_coeffies_JC(memindex_dXe, M, zGSL, YGSL, 
+        update_spline_coeffies_JC(memindex_dXe, M, &zGSL[0], &YGSL[0],
                                   "Cosmos :: calc_coeff_X_spline: dXe");
 
     //====================================================================================
@@ -456,10 +431,10 @@ int Cosmos :: calc_coeff_X_spline(int M, double zstart, double zend)
     //====================================================================================
     for(int j=0, i=M-1; i>=0; i--, j++) YGSL[j]=log(Xe_H[i]);
     if(!spline_memory_allocated) 
-        memindex_XeH=calc_spline_coeffies_JC(M, zGSL, YGSL, 
+        memindex_XeH=calc_spline_coeffies_JC(M, &zGSL[0], &YGSL[0],
                                              "Cosmos :: calc_coeff_X_spline: XeH");
     else 
-        update_spline_coeffies_JC(memindex_XeH, M, zGSL, YGSL, 
+        update_spline_coeffies_JC(memindex_XeH, M, &zGSL[0], &YGSL[0],
                                   "Cosmos :: calc_coeff_X_spline: XeH");
                                    
     //====================================================================================
@@ -467,10 +442,10 @@ int Cosmos :: calc_coeff_X_spline(int M, double zstart, double zend)
     //====================================================================================
     for(int j=0, i=M-1; i>=0; i--, j++) YGSL[j]=dXe_H[i];
     if(!spline_memory_allocated) 
-        memindex_dXeH=calc_spline_coeffies_JC(M, zGSL, YGSL, 
+        memindex_dXeH=calc_spline_coeffies_JC(M, &zGSL[0], &YGSL[0],
                                               "Cosmos :: calc_coeff_X_spline: dXeH");
     else 
-        update_spline_coeffies_JC(memindex_dXeH, M, zGSL, YGSL, 
+        update_spline_coeffies_JC(memindex_dXeH, M, &zGSL[0], &YGSL[0],
                                   "Cosmos :: calc_coeff_X_spline: dXeH");
                                    
     //====================================================================================
@@ -478,10 +453,10 @@ int Cosmos :: calc_coeff_X_spline(int M, double zstart, double zend)
     //====================================================================================
     for(int j=0, i=M-1; i>=0; i--, j++) YGSL[j]=TM[i]/TCMB(zarray[i]);
     if(!spline_memory_allocated) 
-        memindex_rho=calc_spline_coeffies_JC(M, zGSL, YGSL, 
+        memindex_rho=calc_spline_coeffies_JC(M, &zGSL[0], &YGSL[0],
                                              "Cosmos :: calc_coeff_X_spline: rho");
     else 
-        update_spline_coeffies_JC(memindex_rho, M, zGSL, YGSL, 
+        update_spline_coeffies_JC(memindex_rho, M, &zGSL[0], &YGSL[0],
                                   "Cosmos :: calc_coeff_X_spline: rho");
                                    
     //====================================================================================
@@ -489,25 +464,18 @@ int Cosmos :: calc_coeff_X_spline(int M, double zstart, double zend)
     //====================================================================================
     for(int j=0, i=M-1; i>=0; i--, j++) YGSL[j]=log(max(Xe_He[i], 1.0e-20));
     if(!spline_memory_allocated) 
-        memindex_XeHe=calc_spline_coeffies_JC(M, zGSL, YGSL, 
+        memindex_XeHe=calc_spline_coeffies_JC(M, &zGSL[0], &YGSL[0],
                                               "Cosmos :: calc_coeff_X_spline: Xe_He");
     else 
-        update_spline_coeffies_JC(memindex_XeHe, M, zGSL, YGSL, 
+        update_spline_coeffies_JC(memindex_XeHe, M, &zGSL[0], &YGSL[0],
                                   "Cosmos :: calc_coeff_X_spline: Xe_He");
     
     //====================================================================================
     // clean up
     //====================================================================================
-    delete[] zarray;
-    delete[] zGSL;
-    delete[] Xe_H;
-    delete[] dXe_H;
-    delete[] Xe_He;
-    delete[] Xe;
-    delete[] dXe;
-    delete[] YGSL;
-    delete[] TM;
-    
+    zarray.clear(); zGSL.clear(); YGSL.clear();
+    Xe_H.clear(); dXe_H.clear(); Xe_He.clear(); Xe.clear(); dXe.clear(); TM.clear();
+
     spline_memory_allocated=1;
 
     return 0;
@@ -550,7 +518,6 @@ void Cosmos :: display_cosmology()
     cout << "*------------------------------------------------"
          << "------------------------------------------*\n" << endl;
 
-    cout << " zs: " << zs << "\t\t ze: " << ze << endl;
     cout << " Y_p: " << Y_p << "\t\t fHe: " << fHe() << "\t\t TCMB: " << T_CMB0 << endl;
     cout << " Omega_m   : " << O_m   << "\t Omega_b   : " << O_b
          << "\t Omega_L   : " << O_L   << "\t Omega_k   : " << O_k << endl;
@@ -577,7 +544,6 @@ void Cosmos :: dump_cosmology(string filename)
     f.open(filename.c_str());
     f.precision(8);
     
-    f << " zs: " << zs << "\t ze: " << ze << endl;
     f << " Y_p: " << Y_p << "\t fHe: " << fHe() << "\t TCMB: " << T_CMB0 << endl;
     f << " Omega_m   : " << O_m   << "\t Omega_b   : " << O_b
       << "\t Omega_L   : " << O_L   << "\t Omega_k   : " << O_k << endl;
@@ -622,7 +588,7 @@ double dtdz_GSL(double logz, void *p)
 
 double Cosmos :: t(double z)
 {
-    double epsInt=1.0e-12, epsabs=0.0, a=log(1.0+z), b=log(1.0+zs*1.0e+5), r=0.0;
+    double epsInt=1.0e-12, epsabs=0.0, a=log(1.0+z), b=log(1.0+1.0e+15), r=0.0;
     void *p=this;
     
     r=Integrate_gk_GSL(6, a, b, epsInt, epsabs, dtdz_GSL, p);  
@@ -642,18 +608,20 @@ double Cosmos :: t_ep(double z)
 //========================================================================================
 // integrals over Hubble; Integral^zh_z (1+z)^pow |dt_dz| dz
 //========================================================================================
+struct Integral_Info{ Cosmos *c; double var; };
+
 double dE_GSL(double logz, void *p)
 { 
-    Cosmos *c =(Cosmos *) p;
+    Integral_Info *d =(Integral_Info *) p;
     double z1=exp(logz); 
-    return -z1*pow(z1, c->Get_power())*c->dt_dz(z1-1.0);
+    return -z1*pow(z1, d->var)*d->c->dt_dz(z1-1.0);
 }
 
 double Cosmos :: E_Int(double zh, double z, double pow)
 {
-    power=pow;
+    Integral_Info V; V.c=this; V.var=pow;
     double epsInt=1.0e-12, epsabs=0.0, a=log(z+1.0), b=log(zh+1.0);
-    void *p=this;
+    void *p=&V;
 
     return Integrate_gk_GSL(6, a, b, epsInt, epsabs, dE_GSL, p);
 }
@@ -801,60 +769,46 @@ double Cosmos :: NHeI(double z){ return XHeI1s(z)*NH(z); }
 //========================================================================================
 // compute Recfast system with a given initial solution at low z
 //========================================================================================
-int Cosmos :: recombine_using_Recfast_system(int nzpts, double zi, double ze, double fDM, 
-                                             double Xe_Hi, double Xe_Hei, 
-                                             double Xei, double TMi, double dXei, 
-                                             const double *zarr, double *Xe_H, 
-                                             double *Xe_He, double *Xe, double *TM)
+int Cosmos :: recombine_using_Recfast_system(int nzpts, double zi, double ze, double fDM,
+                                             double Xe_Hi, double Xe_Hei, double Xei, double TMi,
+                                             double dXei, const vector<double> &zarr,
+                                             vector<double> &Xe_H, vector<double> &Xe_He,
+                                             vector<double> &Xe, vector<double> &TM)
 {
-    double *param=new double[14];
-
-    // set parameters for Xe_frac()
-    param[0]=nzpts;
-    param[1]=zi;
-    param[2]=ze;
-    param[3]=Y_p;
-    param[4]=T_CMB0;
-    param[5]=O_m;
-    param[6]=O_b;
-    param[7]=O_L;
-    param[8]=O_k;
-    param[9]=h100;
-    param[10]=Nnu;
-    param[11]=fudge;
-    param[12]=fDM;
-    param[13]=0;
+    RecPars Rec=RecRF;
+    Rec.npts=nzpts; Rec.zstart=zi; Rec.zend=ze;
+    Rec.f_ann=fDM;
+    Rec.include_CF=0;
     
     if(Cosmos_mess_flag>=2)
     {
         cout << "\n Cosmos :: recombination_history: " << endl;
-        cout << " running recombination_history with the following parameters: " << endl;   
+        cout << " running recombination_history with the following parameters: " << endl;
         
-        cout << " zs: " << param[1] << "\t ze: " << param[2] 
-             << "\t nzpts: " << (int)param[0] << endl;
-        cout << " Y_p: " << param[3] << "\t TCMB: " << param[4] << endl;
-        cout << " Omega_m: " << param[5] << "\t Omega_b: " << param[6]
-             << "\n Omega_L: " << param[7] << "\t Omega_k: " << param[8] << endl;
-        cout << " Omega_gamma h2: " << O_gh2 << "\t Omega_rel h2: " << O_relh2 
+        cout << " zs: " << Rec.zstart << "\t ze: " << Rec.zend
+             << "\t nzpts: " << nzpts << endl;
+        cout << " Y_p: " << Y_p << "\t TCMB: " << T_CMB0 << endl;
+        cout << " Omega_m: " << O_m << "\t Omega_b: " << O_b
+             << "\n Omega_L: " << O_L << "\t Omega_k: " << O_k << endl;
+        cout << " Omega_gamma h2: " << O_gh2 << "\t Omega_rel h2: " << O_relh2
              << " Nnu= " << Nnu << endl;
-        cout << " Hubble constant in units of 100 km s-1 Mpc-1: " << param[9] << endl;
-        cout << " Fudge factor for H recombination: " << param[11] << endl;
-        
+        cout << " Hubble constant in units of 100 km s-1 Mpc-1: " << h100 << endl;
+        cout << " Fudge factor for H recombination: " << Rec.F << endl;
+        cout << " DM-annihilation " << Rec.f_ann << endl;
+
         cout << "\n and initial values " << Xe_Hi << " " << Xe_Hei << " " 
              << Xei << " " << TMi << endl << endl;
     }
     
     // call with hubble function of cosmology object!
     GSL_cosmosptr=this;
-    set_H_pointer(Hfunction);
-                  
-    Xe_frac_rescaled(param, zarr, Xe_H, Xe_He, Xe, TM, Xe_Hi, 
-                     Xe_Hei, Xei, TMi, dXei, Cosmos_mess_flag);
+    Recfastpp_Cosmology::set_H_pointer(Hfunction);
+    
+    Xe_frac_rescaled(CosmoRF, Rec, zarr, Xe_H, Xe_He, Xe, TM, Xe_Hi, Xe_Hei, Xei, TMi, dXei);
 
-    reset_H_pointer();
+    Recfastpp_Cosmology::reset_H_pointer();
     GSL_cosmosptr=NULL;
     
-    delete [] param;
     return 0;
 }
 
@@ -1034,33 +988,33 @@ double Cosmos :: compute_z_for_given_y(double y_val)
 //========================================================================================
 double dtau_ff_GSL(double logz, void *p)
 {
-    Cosmos *c =(Cosmos *) p;
+    Integral_Info *d =(Integral_Info *) p;
     double z1=exp(logz), z=z1-1.0;
-    double x=c->Get_power();
+    double x=d->var;
     
-    double Thg=c->ThetaCMB(z);
-    double Np=c->Np(z), NHeII=c->NHeII(z), NHeIII=c->NHeIII(z);
+    double Thg=d->c->ThetaCMB(z);
+    double Np=d->c->Np(z), NHeII=d->c->NHeII(z), NHeIII=d->c->NHeIII(z);
     double gff=( x<0.37 ? sqrt(3.0)/PI*log(2.25/x) : 1.0);
     double KBR=const_alpha/TWOPI*pow(const_lambdac, 3)/sqrt(3.0*TWOPI)/pow(Thg, 3.5)*gff*(Np+NHeII+4.0*NHeIII);
-    double dtau_dt=1.0/c->t_eg(z);
+    double dtau_dt=1.0/d->c->t_eg(z);
     
-    return -z1*dtau_dt*c->dt_dz(z)*KBR*(1.0-exp(-x))/pow(x, 3);
+    return -z1*dtau_dt*d->c->dt_dz(z)*KBR*(1.0-exp(-x))/pow(x, 3);
 }
 
 double dtau_ff_GSL_e(double logz, void *p)
 {
-    Cosmos *c =(Cosmos *) p;
+    Integral_Info *d =(Integral_Info *) p;
     double z1=exp(logz), z=z1-1.0;
-    double x=c->Get_power();
+    double x=d->var;
     
-    double Thg=c->ThetaCMB(z);
-    double The=Thg*c->Te_Tg(z);
-    double Np=c->Np(z), NHeII=c->NHeII(z), NHeIII=c->NHeIII(z);
-    //double yg=c->y_gamma(z, glob_ygzs);
+    double Thg=d->c->ThetaCMB(z);
+    double The=Thg*d->c->Te_Tg(z);
+    double Np=d->c->Np(z), NHeII=d->c->NHeII(z), NHeIII=d->c->NHeIII(z);
+    //double yg=d->c->y_gamma(z, glob_ygzs);
     //double xe=x*Thg/The*exp(yg);
     double xe=x*Thg/The;
     
-    //if(z<=10.0){ Np=Ne=c->NH(z); The=c->ThetaCMB(3600.0); }
+    //if(z<=10.0){ Np=Ne=d->c->NH(z); The=d->c->ThetaCMB(3600.0); }
     
     //double gff=( xe<0.37 ? sqrt(3.0)/PI*log( 2.25/xe ) : 1.0);                    // Hu1995
     double gff=1.0+log(1.0+exp(sqrt(3.0)/PI*( log(2.25/xe)+0.5*log(The) )+1.425));  // Draine 2011
@@ -1069,17 +1023,17 @@ double dtau_ff_GSL_e(double logz, void *p)
     
     double KBR=const_alpha/TWOPI*pow(const_lambdac, 3)/sqrt(3.0*TWOPI)/pow(The, 3.5)*gff*(Np+NHeII+4.0*NHeIII);
     //double KBR=const_alpha/TWOPI*pow(const_lambdac, 3)/sqrt(3.0*TWOPI)/pow(The, 3.5)*gffN;
-    double dtau_dt=1.0/c->t_eg(z);
+    double dtau_dt=1.0/d->c->t_eg(z);
     
-    //return -z1*dtau_dt*c->dt_dz(z1-1.0)*KBR/pow(xe, 2);
-    return -z1*dtau_dt*c->dt_dz(z1-1.0)*KBR*(1.0-exp(-xe))/pow(xe, 3);
+    //return -z1*dtau_dt*d->c->dt_dz(z1-1.0)*KBR/pow(xe, 2);
+    return -z1*dtau_dt*d->c->dt_dz(z1-1.0)*KBR*(1.0-exp(-xe))/pow(xe, 3);
 }
 
 double Cosmos :: tau_ff(double x, double z)
 {
-    power=x;
+    Integral_Info V; V.c=this; V.var=x;
     double epsInt=1.0e-5, epsabs=0.0, a=log(1.0), b=log(z+1.0);
-    void *p=this;
+    void *p=&V;
 
     return Integrate_gk_GSL(6, a, b, epsInt, epsabs, dtau_ff_GSL_e, p);
 }

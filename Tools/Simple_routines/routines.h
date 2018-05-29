@@ -48,6 +48,9 @@ double factorial_corrfac(int n);
 //======================================================================================
 bool isnan_JC(double a);
 
+// simple error message
+void throw_error(string funcname, string message, int k=1);
+
 //======================================================================================
 // routines for interpolation; based in GSL
 //======================================================================================

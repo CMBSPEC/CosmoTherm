@@ -1011,9 +1011,7 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
     
     define_initial_conditions(zs, ktau, &Sz.y[0], neq);
 
-    ODE_Solver_info.Snewptr=NULL;
-    
-    ODE_Solver_set_up_solution_and_memory_Anisotropies(Sz, tols, ODE_Solver_info, 
+    ODE_Solver_set_up_solution_and_memory_Anisotropies(Sz, tols, ODE_Solver_info,
                                                        glob_ODEdef_anisotropies, num_jac);
             
     //==============================================================================================
@@ -1840,9 +1838,8 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
             Sz[l].z=zin;
             define_initial_conditions(zin, kvals[l]*eta, &Sz[l].y[0], neq);
 
-            ODE_Solver_info[l].Snewptr=NULL;
-            
-            ODE_Solver_set_up_solution_and_memory_Anisotropies(Sz[l], tols[l], 
+            ODE_Solver_info[l].reset_Solver_Info();
+            ODE_Solver_set_up_solution_and_memory_Anisotropies(Sz[l], tols[l],
                                                                ODE_Solver_info[l], 
                                                                glob_ODEdef_anisotropies, 
                                                                num_jac);
@@ -2301,8 +2298,7 @@ void Anisotropies::solve_anisotropy_fast(string path, double zs, double ze,
             Sz[l].z=zin;
             define_initial_conditions(zin, kvals[l]*eta, &Sz[l].y[0], neq);
             
-            ODE_Solver_info[l].Snewptr=NULL;
-            
+            ODE_Solver_info[l].reset_Solver_Info();
             ODE_Solver_set_up_solution_and_memory_Anisotropies(Sz[l], tols[l], 
                                                                ODE_Solver_info[l], 
                                                                glob_ODEdef_anisotropies, 

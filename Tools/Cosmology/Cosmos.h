@@ -3,6 +3,7 @@
 // CITA, University of Toronto
 // All rights reserved.
 //========================================================================================
+// 19.05.2018: updated Recfast++ part with better parameter control [JC]
 // 09.02.2018: initialization parameters now passed on as structure [JC]
 // 10.01.2018: added DTe-function for high redshifts
 // 04.12.2017: restructured Saha solution parts
@@ -57,6 +58,7 @@
 #include <vector>
 
 #include "physical_consts.h"
+#include "Recfast++.h"
 
 using namespace std;
 
@@ -114,9 +116,6 @@ private:
     double O_mh2;                               // matter energy density 
     double O_bh2;                               // baryon energy density 
     double O_L;                                 // cosmological constant
-    double fudge;                               // Recfast fudge factor
-    double fDM_annihilation;                    // DM annihilation efficiency
-    bool CR_correction;                         // include CosmoRec correction functions
 
     //====================================================================================
     // dependent consts
@@ -134,7 +133,6 @@ private:
     // auxilliary variables
     //====================================================================================
     void set_initials(double Nnuval);
-    double power;
     
     //====================================================================================
     // auxilliary functions
@@ -144,12 +142,19 @@ private:
     //====================================================================================
     // setup for Xe & X1s etc
     //====================================================================================
-    int recombination_history(int nzpts, double zs, double ze, double *zarr, double *Xe_H, 
-                              double *Xe_He, double *Xe, double *TM);
+    CosmoPars CosmoRF;
+    RecPars RecRF;
+
+    int recombination_history(int nzpts, double zstart, double zend,
+                              vector<double> &zarr,
+                              vector<double> &Xe_H, vector<double> &Xe_He,
+                              vector<double> &Xe, vector<double> &TM);
     
-    int recombination_history(int nzpts, double zs, double ze, double *zarr,
-                              double *Xe_H, double *Xe_He, double *Xe, 
-                              double *dXe, double *dX_H, double *TM);
+    int recombination_history(int nzpts, double zstart, double zend,
+                              vector<double> &zarr,
+                              vector<double> &Xe_H, vector<double> &Xe_He,
+                              vector<double> &Xe, vector<double> &dXe,
+                              vector<double> &dX_H, vector<double> &TM);
 
     //====================================================================================
     // spline setup
@@ -191,11 +196,6 @@ public:
     struct parameters
     {
         //================================================================================
-        // initialization of redshift dependent function interpolations
-        //================================================================================
-        double zstart, zend;
-        
-        //================================================================================
         // usual cosmological parameters
         //================================================================================
         double h100, T0, Yp, Nnu;
@@ -203,28 +203,33 @@ public:
         double Omega_L, Omega_k; // if Omega_L <= 0 set internally assuming Omega_tot=1
         
         //================================================================================
-        // recombination specific
+        // recombination specific for Recfast++
         //================================================================================
-        double fudge;                 // old recfast recombination fudge factor
-        double fDM_annihilation;      // DM annihilation efficiency
-        bool CR_correction;           // switch to include CosmoRec correction functions
+        RecPars Rec; // some settings will be overwritten in init(const parameters &pars)
         
         //================================================================================
         // default values set through constructor
         //================================================================================
         parameters()
         {
-            zstart=1.0e+6; zend=0.0;
             h100=0.71; T0=2.726; Yp=0.24, Nnu=3.046;
             Omega_m=0.26, Omega_b=0.044, Omega_L=0.0; Omega_k=0.0;
-            fudge=1.14; fDM_annihilation=0; CR_correction=1;
+        }
+        
+        //================================================================================
+        // show parameters
+        //================================================================================
+        void show()
+        {
+            cout << " Cosmos :: parameters :: show()" << endl;
+            cout << " Yp= " << Yp << " T0= " << T0 << endl;
+            cout << " Omega_m= " << Omega_m   << " Omega_b= " << Omega_b
+                 << " Omega_L= " << Omega_L   << " Omega_k= " << Omega_k
+                 << " Neff= " << Nnu << endl;
+            cout << " Hubble constant in units of 100 km s^-1 Mpc^-1: " << h100 << endl;
+            Rec.show();
         }
     };
-
-    //====================================================================================
-    // variables directly accessible
-    //====================================================================================
-    double zs, ze;
 
     //====================================================================================
     // Konstructors and Destructors
@@ -270,7 +275,6 @@ public:
     double Get_rho_g() const { return rho_g; } 
     double Get_T27()   const { return T27;   } 
     double Get_T_CMB0() const{ return T_CMB0;} 
-    double Get_power() const { return power; } 
 
     //====================================================================================
     // CMB temperature
@@ -304,8 +308,9 @@ public:
     //====================================================================================
     int recombine_using_Recfast_system(int nzpts, double zi, double ze, double fDM, 
                                        double Xe_Hi, double Xe_Hei, double Xei, double TMi, 
-                                       double dXei, const double *zarr, double *Xe_H, 
-                                       double *Xe_He, double *Xe, double *TM);
+                                       double dXei, const vector<double> &zarr,
+                                       vector<double> &Xe_H, vector<double> &Xe_He,
+                                       vector<double> &Xe, vector<double> &TM);
 
     //====================================================================================
     // Xe & X1s
