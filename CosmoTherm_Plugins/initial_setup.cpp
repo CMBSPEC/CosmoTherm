@@ -283,6 +283,12 @@ void read_startup_data_parser(string filename,
     parser_read(pfc, "include Hubble cooling", ival, found, show_params);
     if(found) inp.SPDE_pars.def_PDE_vars.include_Hubble=ival;
 
+    parser_read(pfc, "emission/absorption mode", ival, found, show_params);
+    if(found) inp.SPDE_pars.def_PDE_vars.emission_mode=ival;
+
+    parser_read(pfc, "switch off CMB background", ival, found, show_params);
+    if(found) inp.SPDE_pars.def_PDE_vars.exclude_CMB=(bool)ival;
+    
     //---------------------------------------------------------------------------------------------
     // annihilation cases
     //---------------------------------------------------------------------------------------------

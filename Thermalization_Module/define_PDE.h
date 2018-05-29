@@ -11,9 +11,9 @@
 //
 // Author: Jens Chluba
 // first implementation: June  2011
-// last modification   : Oct   2013
-///
+//
 //==================================================================================================
+// 29.05.2018: tidied up code into sub-files
 // 11.07.2011: cleaned code up and checked the whole implementation again.
 // 03.04.2012: added runmode that starts with mu=const
 // 08.04.2013: separated heating methods; added possibility to reset reference temperature
@@ -36,9 +36,16 @@
 //==================================================================================================
 struct initial_def_PDE_vars
 {
-    // heating mode
-    int heating_mode;
-    bool include_Hubble;
+    // common settings for physics
+    int heating_mode;      // selected heating mode (see parameter.ini for cases)
+    bool include_Hubble;   // switch Hubble cooling term on / off [default on]
+    int emission_mode;     // <0: emission off [default]
+                           //  0: DC+BR
+                           //  1: DC
+                           //  2: BR
+    
+    bool exclude_CMB;      //  0: include CMB blackbody for evolution [default]
+                           //  1: switch off CMB blackbody for evolution
     
     // delta-function energy release around heating redshift z_h
     double f_h, z_h;
@@ -74,6 +81,8 @@ struct initial_def_PDE_vars
     {
         heating_mode=0;
         include_Hubble=1;
+        emission_mode=0;
+        exclude_CMB=0;
         //
         f_h=z_h=0;
         f_ann=0.0;
@@ -95,6 +104,7 @@ struct initial_def_PDE_vars
         cout << " initial_def_PDE_vars :: show()" << endl;
         cout << " heating_mode= " << heating_mode << endl;
         cout << " include Hubble term= " << include_Hubble << endl;
+        cout << " emission/absorption mode= " << emission_mode << endl;
         cout << " f_h= " << f_h << " z_h= " << z_h << endl;
         cout << " f_ann= " << f_ann << endl;
         cout << " f_X= " << f_X << " z_X= " << z_X << endl;
@@ -187,7 +197,7 @@ struct Frequency_functions_on_grid
     
     Frequency_functions_on_grid(){}
     
-    Frequency_functions_on_grid(const vector<double> &xa)
+    Frequency_functions_on_grid(const vector<double> &xa, bool exclude_CMB=0)
     {
         int np=xa.size();
         exp_mx  .resize(np);
@@ -208,6 +218,11 @@ struct Frequency_functions_on_grid
             chi_x   [i]=-n_plx [i]/one_m_exp_mx[i];
             xi_x    [i]=(1.0+exp_mx[i])/one_m_exp_mx[i];
             dlnxi_dx[i]=-2.0*exp_mx[i] /one_minus_exp_mx(2.0*xa[i]);
+            
+            if(exclude_CMB) {
+                chi_x[i]=dlnxi_dx[i]=0.0;
+                xi_x[i]=1.0;
+            }
         }
     }
 };
@@ -343,7 +358,7 @@ void update_DGi_Integrals(const vector<double> &xarr,
 //==================================================================================================
 // set initial data and functions and initial condition for Te
 //==================================================================================================
-void initialze_PDE_def_vars(int emission_mode, double zs, double ze,
+void initialze_PDE_def_vars(double zs, double ze,
                             const vector<double> &xa, vector<double> &ya,
                             Cosmos &cosm, const inputs_def_PDE &startup,
                             double &Drho_rho, bool Sac_on, bool show_mess=1);

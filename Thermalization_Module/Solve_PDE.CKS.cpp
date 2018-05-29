@@ -119,7 +119,7 @@ void Solve_Thermalization_Problem_CKS(double xmin, double xmax,
     //==============================================================================================
     if(solve_g_energetics)
     {
-        initialze_PDE_def_vars(em_mode, zs, ze, Sol_D.xarr, Sol_D.yarr, cosm, startup, Drho_rho, 1, 0);
+        initialze_PDE_def_vars(zs, ze, Sol_D.xarr, Sol_D.yarr, cosm, startup, Drho_rho, 1, 0);
         
         Drho_rho=Solve_global_energetics(zs, ze, cosm, exten, temp_path);
     }

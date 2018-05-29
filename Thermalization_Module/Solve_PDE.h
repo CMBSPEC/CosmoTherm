@@ -9,8 +9,10 @@
 // last modification   : Feb  2018
 //
 //==================================================================================================
+// 29.05.2018: tidied up code into sub-files
 // 11.02.2018: added structures to communicate run-parameters
-// 09.11.2017: added general control of run parameters
+// 08.11.2017: memory was wasted when resetting Tg [JC]
+// 05.06.2015: tidied code up; created extra file for special output functions
 // 03.04.2012: added runmode that starts with mu=const
 // 08.04.2013: added possibility to reset reference temperature
 // 14.10.2013: changed step-size setting and update function for temperature shift
@@ -81,6 +83,7 @@ struct inputs_Solve_PDE
 //==================================================================================================
 void Set_verbosity_PDE_Solver(int v);
 void Silence_PDE_Solver();
+
 void Do_careful_initial_part();        // if set, then the inital 0.02 of redshift range are sampled
                                        // very finely. This can be required for high accuracy
 
@@ -93,9 +96,12 @@ void No_temperature_shift();
 //
 // call solver to get solutions at different redshifts
 //
-//    mode==0: no extra heating;   mode==1: DM annihilation;
-//    mode==2: decaying particles; mode==3: quasi-instantaneous injection
-//    mode==4: damping of acoustic waves; mode==5: tabulated energy injection history
+//    mode==0: no extra heating;
+//    mode==1: DM annihilation;
+//    mode==2: decaying particles;
+//    mode==3: quasi-instantaneous injection
+//    mode==4: damping of acoustic waves;
+//    mode==5: tabulated energy injection history
 //    mode==6: const mu=1.4 Drho/rho at zi
 //    mode==7: delta-function energy release to determine Greens-function
 //    mode==8: open mode at this point
