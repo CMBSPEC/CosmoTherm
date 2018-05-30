@@ -109,8 +109,9 @@ struct Evolve_Atomic_line_spectrum_Solver_Info
         Dphi1=0.0;
     }
     
-    Evolve_Atomic_line_spectrum_Solver_Info(int nx, double xl, double xm) : Evolve_Atomic_line_spectrum_Solver_Info()
+    Evolve_Atomic_line_spectrum_Solver_Info(int nx, double xl, double xm)
     {
+        Evolve_Atomic_line_spectrum_Solver_Info();
         nx1=nx;
         xmin=xl; xmax=xm;
     }

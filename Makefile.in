@@ -26,28 +26,33 @@ GSL_LIB_PATH = /usr/local/lib/
 LIBSGSL = -L$(GSL_LIB_PATH) -l$(GSL) -lgslcblas
 
 #===============================================================================
+# grace lib (for outputs with xmgrace from the diffusion modules)
+#===============================================================================
+# If grace support should be used uncomment the next and set the subsequent
+# definitions accordingly.
+#===============================================================================
+USE_GRACE   = -D GRACE_DEFINED
+
+ifeq ($(USE_GRACE),-D GRACE_DEFINED)
+    GR          = grace_np
+    GR_INC_PATH = /opt/local/include/
+    GR_LIB_PATH = /opt/local/lib/
+    LIBSGR  = -L$(GR_LIB_PATH)  -l$(GR)
+endif
+
+#===============================================================================
 # (partial) openmp support
 #===============================================================================
-# If openmp support should be used uncomment next line. [JC not working yet...]
+# If openmp support should be used uncomment next line and set the subsequent
+# definitions accordingly. [JC not working yet...]
 #===============================================================================
 #USE_OPENMP   = -D OPENMP_ACTIVATED
 
 ifeq ($(USE_OPENMP),-D OPENMP_ACTIVATED)
-	CXXFLAGS    += -fopenmp
-	LIBOPENMI    = -lgomp
+CXXFLAGS    += -fopenmp
+LIBOPENMI    = -lgomp
 endif
 
-#===============================================================================
-# grace lib (for outputs with xmgrace from the diffusion modules)
-#===============================================================================
-# If grace support should be used uncomment the next 4 definitions 
-# and set them accordingly.
-#===============================================================================
-#USE_GRACE   = -D GRACE_DEFINED
-#GR          = grace_np
-#GR_INC_PATH = /opt/local/include/
-#GR_LIB_PATH = /opt/local/lib/
-#LIBSGR  = -L$(GR_LIB_PATH)  -l$(GR)
 
 #===============================================================================
 #===============================================================================
@@ -58,6 +63,7 @@ endif
 #===============================================================================
 #===============================================================================
 #===============================================================================
+
 
 #===============================================================================
 # passing the CosmoRec path on to the compiler
@@ -77,7 +83,8 @@ LIBSRF  = -L$(RF_LIB_PATH) -l$(RF)
 #===============================================================================
 # Required external libs
 #===============================================================================
-LIBS    = $(LIBSRF) $(LIBSGSL) $(LIBSGR) $(LIBOPENMI) -lm
+LIBS    = -L/usr/local/lib/ -L/opt/local/lib/ \
+           $(LIBSRF) $(LIBSGSL) $(LIBSGR) $(LIBOPENMI) -lm
 
 #===============================================================================
 # object files
@@ -175,6 +182,7 @@ INC_PATH = -I$(TOOLS_DIR)/Definitions \
        -I./Thermalization_Module/Thermalization_Tools \
        -I./Anisotropy_Module \
        -I./Atomic_Source_Module \
+       -I/usr/local/include/ -I/opt/local/include/ \
 	   $(RF_INC_PATH) -I$(GSL_INC_PATH) -I$(GR_INC_PATH) -I.
 
 .cpp.o:

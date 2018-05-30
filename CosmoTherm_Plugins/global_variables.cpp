@@ -29,8 +29,18 @@ struct Parameters_form_initfile {
     //==============================================================================================
     Parameters_form_initfile()
     {
+        runmode="default";
         path="./outputs/"; addname=".dat";
         verbosity=0;
+    }
+
+    void show()
+    {
+        cout << " Parameters_form_initfile: " << endl;
+        cout << " runmode= " << runmode << endl;
+        cout << " path= " << path << " addname= " << addname << endl;
+        cout << " verbosity= " << verbosity << endl;
+        cout << endl;
     }
 };
 

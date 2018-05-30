@@ -161,32 +161,6 @@ void read_startup_data_parser(string filename,
                               Cosmos &cos, int wait=0)
 {
     //==============================================================================================
-    // set default values
-    //==============================================================================================
-    inp.runmode= "default";
-    inp.pertmode=0;
-    inp.lmax=10; inp.kpts=10; inp.kmin=1.0; inp.kmax=10.0;
-    
-    // cosmology
-    inp.cosm_pars.Yp=0.24;
-    inp.cosm_pars.T0=2.726;
-    inp.cosm_pars.Omega_m=0.26;
-    inp.cosm_pars.Omega_b=0.044;
-    inp.cosm_pars.Omega_L=0.0;
-    inp.cosm_pars.Omega_k=0.0;
-    inp.cosm_pars.h100=0.71;
-    inp.cosm_pars.Nnu=3.046;
-    inp.cosm_pars.Rec.F=1.14;
-    
-    // solve_PDE parameters
-    inp.SPDE_pars.def_PDE_vars.heating_mode=0;
-    inp.SPDE_pars.npts=2000;
-    inp.SPDE_pars.zs=1.0e+7;
-    inp.SPDE_pars.ze=200.0;
-    inp.SPDE_pars.xmin=1.0e-5;
-    inp.SPDE_pars.xmax=1.0e+2;
-
-    //==============================================================================================
     // read values (if given) from file
     //==============================================================================================
     int ival;
