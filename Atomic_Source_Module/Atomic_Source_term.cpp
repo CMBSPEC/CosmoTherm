@@ -185,16 +185,10 @@ double S_fb_Dn(int n, int l, Gas_of_Atoms &HA, double Tbb, double (*Dn_n_fptr)(d
 // bound-bound conductances
 //
 //====================================================================================================================
-void compute_conductances_bb(int n, int np, int bin, const vector<double> &nuarr, double qe, double (*Dn_n_f)(double),
+void compute_conductances_bb(int n, int np, int bin, double qe, double (*Dn_n_f)(double),
                              Gas_of_Atoms &HIA, double Tg, double Hz, double N1s, bool Lyn_esc,
                              const vector<double> &bi, vector<double> &Garr)
 {
-#ifndef center_bins
-    double Dnu=nuarr[bin+1]-nuarr[bin];
-#else
-    double Dnu=(nuarr[bin+1]-nuarr[bin-1])*0.5;
-#endif
-
     // rewrote qnl * R_n_np = qnplp * R_np_n; also np>n
     Transition_Data_A T;
     double x21=const_h_kb*HIA.Level(1).nu_ul(np, n)/Tg;
@@ -202,8 +196,7 @@ void compute_conductances_bb(int n, int np, int bin, const vector<double> &nuarr
     double mu21=mu_func(x21, Dn_n_f);
     double Dn_n=Dn_n_f(x21), ex=exp(-x21);
     if(!do_Nnu) stim*=pow(const_cl/HIA.Level(1).nu_ul(np, n), 2)/(2.0*FOURPI);  // conversion to occupation #
-    if(do_per_Dnu) stim/=Dnu;                                                   // devide by Dnu_bin
-
+    
     double q_nplp_gwp=exp(const_h_kb*HIA.Level(np, 0).Get_nu_ion()/Tg);
     
     // Ly-n escape probability
@@ -254,8 +247,8 @@ void compute_G_res_bb(Gas_of_Atoms &HIA, double Tg, double Hz, double N1s, bool 
             double nu_nnp=HIA.Level(1).nu_ul(np, n);
             int bin=find_frequency_bin(nuarr, nu_nnp);
             
-            if(bin<=1 || bin>=(int)nuarr.size()-1) continue;
-            else compute_conductances_bb(n, np, bin, nuarr, qe, Dn_n_f, HIA, Tg, Hz, N1s, Lyn_esc, bi, Garr);
+            if(bin<=0 || bin>=(int)nuarr.size()) continue;
+            else compute_conductances_bb(n, np, bin, qe, Dn_n_f, HIA, Tg, Hz, N1s, Lyn_esc, bi, Garr);
         }
     }
     
@@ -298,12 +291,11 @@ void compute_G_res_fb_serial(Gas_of_Atoms &HIA, double Tg, double Hz, double N1s
         
         f_nu[kE]=nu;
         f_Dnu_stim[kE]=Dnu*stim;
-        //f_mu21[kE]=mu_func(x, Dn_n_fptr);
-        f_mu21[kE]=-Dn_n_fptr(x)/(1.0+exp(-x)/one_m_expmx(x));
+        f_mu21[kE]=mu_func(x, Dn_n_fptr);
         Garr[kE]=0.0; // reset
     }
     
-    for(int n=2; n<=nShells; n++)
+    for(int n=1; n<=nShells; n++)
     {
         double nu_nnp=HIA.Level(n, 0).Get_nu_ion();
         int bin=find_frequency_bin(nuarr, nu_nnp);
@@ -369,12 +361,13 @@ void compute_G_res_fb_parallel(Gas_of_Atoms &HIA, double Tg, double Hz, double N
 
         f_nu[kE]=nu;
         f_Dnu_stim[kE]=Dnu*stim;
-        //f_mu21[kE]=mu_func(x, Dn_n_fptr);
-        f_mu21[kE]=-Dn_n_fptr(x)/(1.0+exp(-x)/one_m_expmx(x));
+        f_mu21[kE]=mu_func(x, Dn_n_fptr);
         Garr[kE]=0.0; // reset
     }
 
+#ifdef OPENMP_ACTIVATED
 #pragma omp parallel for default(shared) schedule(dynamic)
+#endif
     for(int nl=0; nl<ntotHI; nl++)
     {
         Electron_Level &EL=HIA.Level(nl);
@@ -416,11 +409,11 @@ void compute_G_res_fb(Gas_of_Atoms &HIA, double Tg, double Hz, double N1s, doubl
                       const vector<double> &nuarr, const vector<double> &bi,
                       vector<double> &Garr)
 {
-#ifdef NOOPENMP
+#ifndef OPENMP_ACTIVATED
     compute_G_res_fb_serial(HIA, Tg, Hz, N1s, Te, Lyc_esc, Dn_n_fptr, nuarr, bi, Garr);
 #else
-    compute_G_res_fb_serial(HIA, Tg, Hz, N1s, Te, Lyc_esc, Dn_n_fptr, nuarr, bi, Garr);
-    //compute_G_res_fb_parallel(HIA, Tg, Hz, N1s, Te, Lyc_esc, Dn_n_fptr, nuarr, bi, Garr);
+    //compute_G_res_fb_serial(HIA, Tg, Hz, N1s, Te, Lyc_esc, Dn_n_fptr, nuarr, bi, Garr);
+    compute_G_res_fb_parallel(HIA, Tg, Hz, N1s, Te, Lyc_esc, Dn_n_fptr, nuarr, bi, Garr);
 #endif
     return;
 }
@@ -514,24 +507,36 @@ void compute_R_nl_c_bb(int neq, bool Lyc_esc,
     Si[0]=fac_Lyc*S_fb_Dn(1, 0, HIA, D.Tg, Dn_n_f);
 
     // integrals have to be done one by one because of interpolations in HIA.
+#ifdef OPENMP_ACTIVATED
 #pragma omp parallel for default(shared) schedule(dynamic)  // seems to be the optimal configuration
+#endif
     for(int m=1; m<neq; m++)
         Ric_vec[m]=HIA.Level(m).R_nl_c(D.Tg)+Ric_coll_vec[m];
+#ifdef OPENMP_ACTIVATED
 #pragma omp barrier
+#endif
 
+#ifdef OPENMP_ACTIVATED
 #pragma omp parallel for default(shared) schedule(dynamic)  // seems to be the optimal configuration
+#endif
     for(int m=1; m<neq; m++)
     {
         DRbf=R_nl_c_Dn(HIA.Level(m).Get_n(), HIA.Level(m).Get_l(), HIA, D.Tg, Dn_n_f);
         Ric_vec[m]+=DRbf;
     }
+#ifdef OPENMP_ACTIVATED
 #pragma omp barrier
+#endif
 
     // distortion correction term
+#ifdef OPENMP_ACTIVATED
 #pragma omp parallel for default(shared) schedule(dynamic)  // seems to be the optimal configuration
+#endif
     for(int m=1; m<neq; m++)
         Si[m]=S_fb_Dn(HIA.Level(m).Get_n(), HIA.Level(m).Get_l(), HIA, D.Tg, Dn_n_f);
+#ifdef OPENMP_ACTIVATED
 #pragma omp barrier
+#endif
     //================================================================================================
 
     return;

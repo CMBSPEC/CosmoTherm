@@ -10,6 +10,8 @@ next (urgent) updates:
 
 - Kernel scattering setup not working yet
 
+- openmp support is not working and was never making any real difference. Need to fix that...
+
 Long-term updates:
 
 - Anisotropy module updates

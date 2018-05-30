@@ -28,17 +28,19 @@ LIBSGSL = -L$(GSL_LIB_PATH) -l$(GSL) -lgslcblas
 #===============================================================================
 # (partial) openmp support
 #===============================================================================
-# If openmp support should be used uncomment the next 3 definitions 
-# and set them accordingly.
+# If openmp support should be used uncomment next line. [JC not working yet...]
 #===============================================================================
 #USE_OPENMP   = -D OPENMP_ACTIVATED
-#CXXFLAGS    += -fopenmp
-LIBOPENMI    = -lgomp
+
+ifeq ($(USE_OPENMP),-D OPENMP_ACTIVATED)
+	CXXFLAGS    += -fopenmp
+	LIBOPENMI    = -lgomp
+endif
 
 #===============================================================================
 # grace lib (for outputs with xmgrace from the diffusion modules)
 #===============================================================================
-# If grace support should be used uncomment the next 3 definitions 
+# If grace support should be used uncomment the next 4 definitions 
 # and set them accordingly.
 #===============================================================================
 USE_GRACE   = -D GRACE_DEFINED
@@ -46,7 +48,6 @@ GR          = grace_np
 GR_INC_PATH = /opt/local/include/
 GR_LIB_PATH = /opt/local/lib/
 LIBSGR  = -L$(GR_LIB_PATH)  -l$(GR)
-
 
 #===============================================================================
 #===============================================================================
@@ -106,11 +107,11 @@ OBJSDEV = $(TOOLS_DIR)/Simple_routines/File.o \
        
 OBJSPDE = ./Thermalization_Module/Solve_PDE.o \
         ./Thermalization_Module/define_PDE.o \
-        ./Thermalization_Module/compute_Te.o \
-        ./Thermalization_Module/analytic_solutions.o \
-        ./Thermalization_Module/Greens_function_nu.o \
-        ./Thermalization_Module/Spectral_functions.o \
-        ./Thermalization_Module/Gaunt_factors.o
+        ./Thermalization_Module/Thermalization_Tools/compute_Te.o \
+        ./Thermalization_Module/Thermalization_Tools/analytic_solutions.o \
+        ./Thermalization_Module/Thermalization_Tools/Greens_function_nu.o \
+        ./Thermalization_Module/Thermalization_Tools/Spectral_functions.o \
+        ./Thermalization_Module/Thermalization_Tools/Gaunt_factors.o
 
 OBJSANISO = ./Anisotropy_Module/Anisotropies.o
 
@@ -154,7 +155,7 @@ Analyticmu: Recfast++lib $(OBJS) Analytic_approx_mu.o
 Sourcetermlib:
 		@echo "\ncreating source_term object files..."
 		cd ./Atomic_Source_Module/;
-		make lib CCC=$(CC) CC=$(CC) CXXFLAGS='-Wall -pedantic -O3 -fopenmp' DEV_DIR=.$(TOOLS_DIR);
+		make lib CCC=$(CC) CC=$(CC) CXXFLAGS='$(CXXFLAGSLOC)' DEV_DIR=.$(TOOLS_DIR);
 		@echo "done...";
 		
 #===============================================================================
@@ -171,6 +172,7 @@ INC_PATH = -I$(TOOLS_DIR)/Definitions \
        -I$(TOOLS_DIR)/Compton_Kernel \
        -I$(TOOLS_DIR)/Bremsstrahlung \
        -I./Thermalization_Module \
+       -I./Thermalization_Module/Thermalization_Tools \
        -I./Anisotropy_Module \
        -I./Atomic_Source_Module \
 	   $(RF_INC_PATH) -I$(GSL_INC_PATH) -I$(GR_INC_PATH) -I.

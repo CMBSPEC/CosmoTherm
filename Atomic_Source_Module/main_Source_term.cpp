@@ -41,6 +41,7 @@
 //====================================================================================================================
 #ifdef GRACE_DEFINED
 #include "./Grace_functions.cpp"
+#include "./Grace_functions_Recfast.cpp"
 bool out_put_GRACE=1;       // to show movie or not
 int GR_output_step=1;       // how many steps are shown in movie
 #endif
@@ -67,6 +68,7 @@ bool fbb=1, ffb=1;
 
 bool add_ff_eff=1;
 bool add_e_scat=1;
+bool add_Ly_c=1;
 
 //====================================================================================================================
 // distortion mode settings
@@ -75,7 +77,7 @@ int nz=800;                            // this defines the nu-resolution
 double zmin=7.0e+2, zmax=3.0e+5, zin=2.0e+5;
 double xmin=1.0e-4, xmax=150.0;
 
-int nShells=50;
+int nShells=10;
 int distortion_mode=2; // ==0: just LCDM DT/T; ==1: y-distortion; ==2: mu-distortion
 //double Dr_r_0=6.0e-5; // , xc=0.01;
 double Dr_r_0=4.0e-5; // , xc=0.01;
@@ -87,6 +89,7 @@ string ending="_III";
 //====================================================================================================================
 int N1s_mode=0;                    // N1s_mode == 0: b1s is computed internally; == 1: b1s is set to provided solution
 bool Lyn_esc=1, Lyc_esc=1;
+bool add_b1s_tau=1;                //add_b1s_tau=1 => use b1s-modified source function in Lyc evolution;
 bool include_DTe=1;
 //====================================================================================================================
 
@@ -303,9 +306,9 @@ void evolve_distortion(double ze, double zs, Cosmos &cosm, const vector<double> 
 // evolve ff with small Dz steps; xa == hnu/kTg
 //
 //====================================================================================================================
-void compute_dtaux_ff(double z, double Tg, double Te, double dz,
-                      Cosmos &cosm, const vector<double> &xa,
-                      vector<double> &dtaux_ff)
+void compute_dtaux_ff_approx(double z, double Tg, double Te, double dz,
+                             Cosmos &cosm, const vector<double> &xa,
+                             vector<double> &dtaux_ff)
 {
     double Ne=cosm.Ne(z), Np=cosm.Np(z), NHeII=cosm.NHeII(z), NHeIII=cosm.NHeIII(z);
     double dtauT_dz=const_sigT*const_cl*Ne/(cosm.H(z)*(1.0+z));
@@ -325,7 +328,6 @@ void compute_dtaux_ff(double z, double Tg, double Te, double dz,
     return;
 }
 
-//====================================================================================================================
 void evolve_distortion_ff(double zs, double ze, double dlnz,
                           Cosmos &cosm, const vector<double> &xa,
                           vector<double> &DIa)
@@ -339,7 +341,7 @@ void evolve_distortion_ff(double zs, double ze, double dlnz,
         double Tg=cosm.TCMB(z);
         double Te=cosm.Te(z)+Tg*(distortion_mode==1 ? 5.4*Dr_r_0/4.0 : 0.4561*1.4*Dr_r_0);
         
-        compute_dtaux_ff(z, Tg, Te, z*dlnz, cosm, xa, dtaux_ff);
+        compute_dtaux_ff_approx(z, Tg, Te, z*dlnz, cosm, xa, dtaux_ff);
         
         for(int f=0; f<nx; f++)
         {
@@ -634,6 +636,261 @@ void open_file(string name, ofstream &ofile)
 
     return;
 }
+
+//====================================================================================================================
+//
+// evolve ff and Lyc with small Dz steps; xa == hnu/kTg
+//
+//====================================================================================================================
+void compute_dtaux_ff(double z, double Tg, double Te, double dz,
+                      Cosmos &cosm, const vector<double> &xa,
+                      vector<double> &dtaux_ff)
+{
+    double Ne=cosm.Ne(z), Np=cosm.Np(z), NHeII=cosm.NHeII(z), NHeIII=cosm.NHeIII(z);
+    double dtauT_dz=const_sigT*const_cl*Ne/(cosm.H(z)*(1.0+z));
+    double fac=const_alpha/TWOPI*pow(const_lambdac, 3)/sqrt(3.0*TWOPI)/pow(const_kb_mec2*Te, 3.5);
+    
+    for(int i=0; i<(int)xa.size(); i++)
+    {
+        double xe=xa[i]*Tg/Te;
+        double xeff1=255.33*pow(Te/1.0e+4, 1.5)*const_h_kb/Te, xeff2=xeff1/2.0;
+        double gff1=1.0+log(1.0+pow(xeff1/xe, sqrt(3.0)/PI));  // Draine 2011
+        double gff2=1.0+log(1.0+pow(xeff2/xe, sqrt(3.0)/PI));  // Draine 2011
+        double KBR=fac*((Np+NHeII)*gff1+4.0*NHeIII*gff2);
+        
+        dtaux_ff[i]= dtauT_dz * KBR * (1.0-exp(-xe))/pow(xe, 3) * dz;
+    }
+    
+    return;
+}
+
+void compute_dtaux_lyc(double z, double Tg, double Te, double dz, double b_1s,
+                       Cosmos &cosm, Gas_of_Atoms &HA, const vector<double> &xa,
+                       vector<double> &dtaux_lyc)
+{
+    double N1s_eq=cosm.Ne(z)*cosm.Np(z)*fi_eq(1, 0, Tg, HA);
+    double fac_z=N1s_eq/cosm.H(z)/(1.0+z);
+    double nuc=HA.Level(0).Get_nu_ion();
+    
+    for(int i=0; i<(int)xa.size(); i++)
+    {
+        double nu_z=xa[i]*Tg/const_h_kb;
+        if(nu_z<nuc) continue;
+        
+        double xe=xa[i]*Tg/Te;
+        double fac_dep=(add_b1s_tau ? 1.0+b_1s-exp(-xe) : 1.0-exp(-xe));
+        double sigma_nl=HA.Level(1, 0).sig_phot_ion_lim(nu_z);
+        
+        dtaux_lyc[i]=const_cl*sigma_nl*fac_z*fac_dep*dz;
+    }
+    
+    return;
+}
+
+void compute_dtaux_lyc_H_He(double z, double Tg, double Te, double dz,
+                            double b_1s, double b_1s_HeII,
+                            Cosmos &cosm, Gas_of_Atoms &HA, Gas_of_Atoms &HeIIA,
+                            const vector<double> &xa,
+                            vector<double> &dtaux_lyc, vector<double> &dtaux_lyc_HeII)
+{
+    double N1s_eq=cosm.Ne(z)*cosm.Np(z)*fi_eq(1, 0, Tg, HA);
+    double fac_z=N1s_eq/cosm.H(z)/(1.0+z);
+    // HeII
+    double N1s_eq_HeII=cosm.Ne(z)*cosm.NHeIII(z)*fi_eq(1, 0, Tg, HeIIA);
+    double fac_z_HeII=N1s_eq_HeII/cosm.H(z)/(1.0+z);
+    
+    for(int i=0; i<(int)xa.size(); i++)
+    {
+        double nu_z=xa[i]*Tg/const_h_kb;
+        double xe=xa[i]*Tg/Te;
+        
+        if(nu_z>=HA.Level(0).Get_nu_ion())
+        {
+            double fac_dep=(add_b1s_tau ? 1.0+b_1s-exp(-xe) : 1.0-exp(-xe));
+            double sigma_nl=HA.Level(1, 0).sig_phot_ion_lim(nu_z);
+            dtaux_lyc[i]=const_cl*sigma_nl*fac_z*fac_dep*dz;
+        }
+        
+        if(nu_z>=HeIIA.Level(0).Get_nu_ion())
+        {
+            double fac_dep=(add_b1s_tau ? 1.0+b_1s_HeII-exp(-xe) : 1.0-exp(-xe));
+            double sigma_nl=HeIIA.Level(1, 0).sig_phot_ion_lim(nu_z);
+            dtaux_lyc_HeII[i]=const_cl*sigma_nl*fac_z_HeII*fac_dep*dz;
+        }
+    }
+    
+    return;
+}
+
+//====================================================================================================================
+double DTe_Compton_eq(double z, double Tg, const vector<double> &xga, vector<double> &DIa)
+{
+    double r=0.0;
+    for(int k=1; k<(int)xga.size()-1; k++)
+    {
+        double x=xga[k], x3=pow(x, 3);
+        double Dn=DIa[k]/(x3*270.0e+6);
+        double Dx=(xga[k+1]-xga[k-1])*0.5;
+        r+=Dx*x3*( x*(1.0+exp(-x))/one_m_expmx(x)-4.0 )*Dn/(4.0*G31_Int_pl);
+    }
+    
+    return r;
+}
+
+//====================================================================================================================
+void evolve_distortion_Ly_c_Recfast(double ze, double zs, double dlnz,
+                                    Cosmos &cosm, Gas_of_Atoms &HA, Gas_of_Atoms &HeIIA,
+                                    const vector<double> &xa, vector<double> &DIa)
+{
+    // DIa(x) with respect to bb at T=Tg is given; xa == hnu/kTg
+    int nx=xa.size();
+    vector<double> dtaux_lyc(nx, 0.0), dtaux_lyc_HeII(nx, 0.0), SDarr(nx, 0.0);
+    
+    for(double z=zs; z>=ze; z-=z*dlnz)
+    {
+        double Tg=cosm.TCMB(z);
+        double Te=cosm.Te(z);
+        
+        double N1s_eq=cosm.Ne(z)*cosm.Np(z)*fi_eq(1, 0, Te, HA);
+        double s1s=cosm.N1s(z)/N1s_eq, b_1s=s1s-1.0;
+        //
+        double N1s_eq_HeII=cosm.Ne(z)*cosm.NHeIII(z)*fi_eq(1, 0, Te, HeIIA);
+        double s1s_HeII=cosm.NHeII1s(z)/N1s_eq_HeII, b_1s_HeII=s1s_HeII-1.0;
+
+        for(int f=0; f<nx; f++) dtaux_lyc[f]=dtaux_lyc_HeII[f]=0.0;
+
+        //if(add_Ly_c) compute_dtaux_lyc(z, Tg, Te, z*dlnz, b_1s, cosm, HA, xa, dtaux_lyc);
+        if(add_Ly_c) compute_dtaux_lyc_H_He(z, Tg, Te, z*dlnz, b_1s, b_1s_HeII, cosm, HA, HeIIA, xa, dtaux_lyc, dtaux_lyc_HeII);
+        
+        for(int f=0; f<nx; f++)
+        {
+            double xg=xa[f], xe=xg*Tg/Te, emtau=1.0;
+            
+            // add free-free & Ly-c absorption & emission from background
+            if(dtaux_lyc[f]+dtaux_lyc_HeII[f]>0.0)
+            {
+                emtau=exp(-dtaux_lyc[f]-dtaux_lyc_HeII[f]);
+                DIa[f]+=DIa[f]*(emtau-1.0);
+            }
+
+            // add Ly-c source term from departure coefficient
+            if(add_b1s_tau && dtaux_lyc[f]>0.0)
+            {
+                emtau=exp(-dtaux_lyc[f]);
+                double n_eq = 1.0/(s1s*exp(xe)-1.0);
+                
+                DIa[f]+=n_eq * pow(xg, 3) * 270.0e+6 *(1.0-emtau);
+            }
+
+            // add Ly-c source term from departure coefficient for HeII
+            if(add_b1s_tau && dtaux_lyc_HeII[f]>0.0)
+            {
+                emtau=exp(-dtaux_lyc_HeII[f]);
+                double n_eq = 1.0/(s1s_HeII*exp(xe)-1.0);
+                
+                DIa[f]+=n_eq * pow(xg, 3) * 270.0e+6 *(1.0-emtau);
+            }
+        }
+    }
+    
+    return;
+}
+
+//====================================================================================================================
+//
+// main evolve Recfast Ly-c
+//
+//====================================================================================================================
+int main_Recfast_Ly_c_evolution(Cosmos &cosm, Gas_of_Atoms &HyA, Gas_of_Atoms &HeIIA)
+
+{
+    //================================================================================================
+    // prepare grace output
+    //================================================================================================
+#ifdef GRACE_DEFINED
+    if(out_put_GRACE) prepare_Grace_Recfast();
+#endif
+
+    //================================================================================================
+    // setup redshift and frequecny grid
+    //================================================================================================
+    double nz=800;
+    double zmin=500, zmax=2.0e+4;
+    double xmin=0.1, xmax=100.0;
+
+    double dlnz=log(zmax/zmin)/(nz-1);
+    double Dlnx=log(xmax/xmin);
+    int nx=Dlnx/dlnz+1;
+    
+    vector<double> xarr(nx), I_in(nx, 0.0), I_eq(nx, 0.0), I_evolved(nx, 0.0), zarr(nz);
+    
+    init_xarr(xmin, xmax, &xarr[0], nx, 1, 0);
+    init_xarr(zmin, zmax, &zarr[0], nz, 1, 0);
+
+    //================================================================================================
+    // initialize spectra
+    //================================================================================================
+    double Te=cosm.Te(zmax), TCMB=cosm.TCMB(zmax);
+    double N1s_eq=cosm.Ne(zmax)*cosm.Np(zmax)*fi_eq(1, 0, Te, HyA);
+    double s1s=cosm.N1s(zmax)/N1s_eq, mu1s=log(s1s);
+    
+    for(int f=0; f<(int)xarr.size(); f++)
+    {
+        double x=xarr[f], xe=x*TCMB/Te, xc=HyA.Level(0).Get_nu_ion()*const_h/const_kB/Te;
+        I_in[f]= exp(-x)/one_m_expmx(x) * pow(x, 3) * 270.0e+6;            // Jy/sr
+        I_eq[f]=I_in[f];
+        if(xe>=xc) I_eq[f]=exp(-xe-mu1s)/one_m_expmx(xe+mu1s) * pow(x, 3) * 270.0e+6; // Jy/sr
+        I_evolved[f]=I_in[f];
+    }
+    
+    //================================================================================================
+    // main computation of source term; return \int_bin dn_dt dnu in units of Ne NH c sigma_T
+    //================================================================================================
+    double zi, zs=zarr.back();
+    for(int i=nz-2; i>=0; i--)
+    {
+        zi=zarr[i];
+        
+        cout << " Redshift " << zi << endl;
+        
+        // compute equilibrium spectrum at zi
+        double Te=cosm.Te(zi), TCMB=cosm.TCMB(zi), xc=HyA.Level(0).Get_nu_ion()*const_h/const_kB/Te;
+        double N1s_eq=cosm.Ne(zi)*cosm.Np(zi)*fi_eq(1, 0, Te, HyA);
+        double s1s=cosm.N1s(zi)/N1s_eq, mu1s=log(s1s);
+        
+        for(int f=0; f<(int)xarr.size(); f++)
+        {
+            double x=xarr[f], xe=x*TCMB/Te;
+            if(xe>=xc) I_eq[f]=exp(-xe-mu1s)/one_m_expmx(xe+mu1s) * pow(x, 3) * 270.0e+6; // Jy/sr
+        }
+
+        // evolve spectrum under Ly-c
+        evolve_distortion_Ly_c_Recfast(zi, zs, dlnz, cosm, HyA, HeIIA, xarr, I_evolved);
+
+        //==============================================================================================
+        // output to grace (JPEG)
+        //==============================================================================================
+#ifdef GRACE_DEFINED
+        if (!(i%GR_output_step) && out_put_GRACE && GraceIsOpen())
+            
+            output_Grace_Recfast_Lyc(zi, TCMB, xarr, I_in, I_eq, I_evolved);
+#endif
+
+        zs=zi;
+    }
+    
+    wait_f_r();
+
+    //==============================================================================================
+    // Flush the output buffer and close Grace
+    //==============================================================================================
+#ifdef GRACE_DEFINED
+    if(out_put_GRACE && GraceIsOpen()) GraceClose();
+#endif
+
+    return 0;
+}
+
 //====================================================================================================================
 //
 // main call of code
@@ -660,13 +917,6 @@ int main(int narg, char *args[])
     
     Cosmos cosm(h100, T0, Yp, Omegas, zstart, zend, Neff);
     cosm.init_splines();
-
-    //================================================================================================
-    // prepare grace output
-    //================================================================================================
-#ifdef GRACE_DEFINED
-    if(out_put_GRACE) prepare_Grace();
-#endif
     
     //================================================================================================
     // Setting up the hydrogen atom need to be done ONCE only before creating the tables
@@ -685,6 +935,12 @@ int main(int narg, char *args[])
     //================================================================================================
     Set_l_changing_cols(); Set_n_changing_cols(); Set_i_changing_cols();
     
+    //================================================================================================
+    // switch on collisions
+    //================================================================================================
+    main_Recfast_Ly_c_evolution(cosm, HyAtom, HeAtom);
+    exit(0);
+
     //================================================================================================
     // external x-grid
     //================================================================================================
@@ -759,6 +1015,13 @@ int main(int narg, char *args[])
     output_spectral_evolve_ff(zf, ending, xarr, DIa);
     exit(0);
 */
+    //================================================================================================
+    // prepare grace output
+    //================================================================================================
+#ifdef GRACE_DEFINED
+    if(out_put_GRACE) prepare_Grace();
+#endif
+    
     //================================================================================================
     // main computation of source term; return \int_bin dn_dt dnu in units of Ne NH c sigma_T
     //================================================================================================

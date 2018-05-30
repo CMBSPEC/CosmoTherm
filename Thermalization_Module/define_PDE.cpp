@@ -112,21 +112,21 @@ const derived_def_PDE_vars& Get_derived_def_PDE(){ return def_PDE_thermalization
 // Things related to energy release terms
 //
 //==================================================================================================
-#include "define_PDE_heating.cpp"
+#include "./define_PDE_Plugins/define_PDE_heating.cpp"
 
 //==================================================================================================
 //
 // routines to allow update of local runtime variables and access values
 //
 //==================================================================================================
-#include "define_PDE_variable_access_and_update.cpp"
+#include "./define_PDE_Plugins/define_PDE_variable_access_and_update.cpp"
 
 //==================================================================================================
 //
 // Initialization routines
 //
 //==================================================================================================
-#include "define_PDE_initialization.cpp"
+#include "./define_PDE_Plugins/define_PDE_initialization.cpp"
 
 //==================================================================================================
 //
@@ -833,28 +833,28 @@ void PDE_CODE_def(int neq, double z,
 // to compute solution for total energetics of the problem
 //
 //==================================================================================================
-#include "./define_PDE_global_energetics.cpp"
+#include "./define_PDE_Plugins/define_PDE_global_energetics.cpp"
 
 //==================================================================================================
 //
 // Solve the thermalization problem for energy release from acoustic modes
 //
 //==================================================================================================
-#include "./define_PDE_CKS.cpp"
+#include "./define_PDE_Plugins/define_PDE_CKS.cpp"
 
 //==================================================================================================
 //
 // PDE setup with Drho not coupling back on photons
 //
 //==================================================================================================
-#include "./define_PDE_nu.cpp"
+#include "./define_PDE_Plugins/define_PDE_nu.cpp"
 
 //==================================================================================================
 //
 // to include Kernel corrections to Compton scattering
 //
 //==================================================================================================
-#include "./define_PDE_Kernel.cpp"
+#include "./define_PDE_Plugins/define_PDE_Kernel.cpp"
 
 //==================================================================================================
 //==================================================================================================

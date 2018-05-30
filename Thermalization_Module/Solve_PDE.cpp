@@ -140,13 +140,13 @@ PDE_Stepper_Data *PDE_ptr=NULL;
 //==================================================================================================
 // initialization of frequency grid, memory and PDE variables
 //==================================================================================================
-#include "./Solve_PDE_initialization.cpp"
+#include "./Solve_PDE_Plugins/Solve_PDE_initialization.cpp"
 
 //==================================================================================================
 // for xmgrace output
 //==================================================================================================
 #ifdef GRACE_DEFINED
-#include "./Solve_PDE_Grace.cpp"
+#include "./Solve_PDE_Plugins/Solve_PDE_Grace.cpp"
 #endif
 
 //==================================================================================================
@@ -226,7 +226,7 @@ double Solve_global_energetics(double zs, double ze, Cosmos &cosm, string path, 
 // most important functions: output_solution, output_Greens, output_Greens_nu
 //                           output_fz_functions, output_solution_with_analytics
 //--------------------------------------------------------------------------------------------------
-#include "./Solve_PDE_outputs.cpp"
+#include "./Solve_PDE_Plugins/Solve_PDE_outputs.cpp"
 
 //==================================================================================================
 //
@@ -660,22 +660,25 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
                  << "\n DTgin0 = " << DTgin0 << " DTgcurr0 = " << DTgcurr0
                  << endl;
 
-        cout << "\n ====================================================="
-             << "===================================================== \n" << endl;
+        if(show_messages>=1)
+        {
+            cout << "\n ====================================================="
+            << "===================================================== \n" << endl;
+            
+            cout << " z= " << zout
+            << " DG21_G21= " << define_PDE::Get_DG21_G21()
+            << " DG31_G31= " << define_PDE::Get_DG31_G31()
+            << " xinj= " << settings.initial.xinj << endl;
+            cout << " DT_Tg_shift= " << define_PDE::Get_DT_Tg_shift_tot()
+            << " DTg_Tz_in= " << define_PDE::Get_DTg_Tz_i()
+            << " DTg_N_Tz_in= " << define_PDE::Get_DTg_N_Tz_i()
+            << " DN_N_i= " << settings.initial.DN_N_inj << endl;
+            
+            cout << "\n ====================================================="
+            << "===================================================== " << endl;
+        }
         
-        cout << " z= " << zout
-             << " DG21_G21= " << define_PDE::Get_DG21_G21()
-             << " DG31_G31= " << define_PDE::Get_DG31_G31()
-             << " xinj= " << settings.initial.xinj << endl;
-        cout << " DT_Tg_shift= " << define_PDE::Get_DT_Tg_shift_tot()
-             << " DTg_Tz_in= " << define_PDE::Get_DTg_Tz_i()
-             << " DTg_N_Tz_in= " << define_PDE::Get_DTg_N_Tz_i()
-             << " DN_N_i= " << settings.initial.DN_N_inj << endl;
-        
-        cout << "\n ====================================================="
-             << "===================================================== " << endl;
-        
-        //wait_f_r();
+        if(show_messages>=5) wait_f_r();
         
         //================================================================================
         // write results (for all output times)
@@ -855,7 +858,7 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm)
 // Solve the thermalization problem for energy release from acoustic modes
 //
 //==================================================================================================
-#include "./Solve_PDE_CKS.cpp"
+#include "./Solve_PDE_Plugins/Solve_PDE_CKS.cpp"
 
 //==================================================================================================
 //==================================================================================================
