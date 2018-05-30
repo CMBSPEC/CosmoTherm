@@ -1,8 +1,8 @@
 #===============================================================================
 # choose c++ compiler
 #===============================================================================
-#CC= g++
-CC= g++-mp-6
+CC= g++
+#CC= g++-mp-6
 
 #===============================================================================
 # compiler flags
@@ -43,11 +43,11 @@ endif
 # If grace support should be used uncomment the next 4 definitions 
 # and set them accordingly.
 #===============================================================================
-USE_GRACE   = -D GRACE_DEFINED
-GR          = grace_np
-GR_INC_PATH = /opt/local/include/
-GR_LIB_PATH = /opt/local/lib/
-LIBSGR  = -L$(GR_LIB_PATH)  -l$(GR)
+#USE_GRACE   = -D GRACE_DEFINED
+#GR          = grace_np
+#GR_INC_PATH = /opt/local/include/
+#GR_LIB_PATH = /opt/local/lib/
+#LIBSGR  = -L$(GR_LIB_PATH)  -l$(GR)
 
 #===============================================================================
 #===============================================================================
@@ -135,7 +135,7 @@ bin: Recfast++lib Sourcetermlib CosmoTherm
 
 CosmoTherm: CosmoThermlib CosmoTherm.o
 	   	@echo "\n Linking CosmoTherm binary\n"
-	   	$(CC) $(LXXFLAGS) CosmoTherm.o $(LIBS) -L. -lCosmoTherm -o CosmoTherm
+	   	$(CC) $(LXXFLAGS) CosmoTherm.o -L. -lCosmoTherm $(LIBS) -o CosmoTherm
 
 CosmoThermlib: $(OBJS)
 		@echo "\n Creating CosmoTherm library\n"

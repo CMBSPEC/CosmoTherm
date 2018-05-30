@@ -72,7 +72,7 @@ int main(int narg, char *args[])
     //=======================================================================================
     // preparing all arguments
     //=======================================================================================
-    string filename=args[narg-1], mode="default", ending;
+    string filename=args[narg-1], ending;
     
     int nzp=30, nzis=0, nzie=nzp;
     string label="";
@@ -81,7 +81,6 @@ int main(int narg, char *args[])
     else if(narg==3)
     {
         string solvermode=args[narg-2];
-        mode=args[narg-2];
     }
     else if(narg==5)
     {
@@ -104,6 +103,9 @@ int main(int narg, char *args[])
     //=======================================================================================
     read_startup_data_parser(filename, parameters, cosmos);
     
+    if(narg==3) parameters.runmode= args[narg-2]; //runmode chosen in terminal overwrites the one set in .ini file
+    print_message("The chosen run mode is " + parameters.runmode);
+    
     //=======================================================================================
     // general local variables
     //=======================================================================================
@@ -116,7 +118,7 @@ int main(int narg, char *args[])
     // all default modes for heating and photon injection rate problems.
     //
     //=======================================================================================
-    if(mode=="default")
+    if(parameters.runmode=="default")
     {
         print_message(" Starting thermalization computation");
         
@@ -266,7 +268,7 @@ int main(int narg, char *args[])
     //
     // added 19.12.2013
     //=======================================================================================
-    else if(mode=="Greens_nu")
+    else if(parameters.runmode=="Greens_nu")
     {
         parameters.SPDE_pars.def_PDE_vars.heating_mode=9;
         parameters.SPDE_pars.ze=200.0;
@@ -326,7 +328,7 @@ int main(int narg, char *args[])
     }
     
     //=======================================================================================
-    else if(mode=="Greens_nu_z")
+    else if(parameters.runmode=="Greens_nu_z")
     {
         parameters.SPDE_pars.def_PDE_vars.heating_mode=9;
         parameters.SPDE_pars.ze=200.0;
@@ -370,7 +372,7 @@ int main(int narg, char *args[])
     // computing the acoustic heating rates accurately
     //
     //=======================================================================================
-    else if(mode=="Aniso_sing")
+    else if(parameters.runmode=="Aniso_sing")
     {
         print_message(" Starting perturbation computation");
         
@@ -391,7 +393,7 @@ int main(int narg, char *args[])
     }
     
     //=======================================================================================
-    else if(mode=="Aniso" || mode=="Aniso_fast")
+    else if(parameters.runmode=="Aniso" || parameters.runmode=="Aniso_fast")
     {
         print_message(" Starting perturbation computation");
 
@@ -407,7 +409,7 @@ int main(int narg, char *args[])
 
         Aniso.set_perturbation_mode(parameters.pertmode);
 
-        if(mode=="Aniso")   Aniso.solve_anisotropy(parameters.path, 
+        if(parameters.runmode=="Aniso")   Aniso.solve_anisotropy(parameters.path, 
                                                    zstart, zend,
                                                    parameters.kmin, parameters.kmax,
                                                    parameters.kpts, lmax, lmax);
@@ -419,7 +421,7 @@ int main(int narg, char *args[])
     }
     
     //=======================================================================================
-    else if(mode=="Aniso_ampl")
+    else if(parameters.runmode=="Aniso_ampl")
     {
         print_message(" Starting perturbation computation for mode amplitude");
         
@@ -516,7 +518,7 @@ int main(int narg, char *args[])
     }
 
     //=======================================================================================
-    else if(mode=="Aniso_regs")
+    else if(parameters.runmode=="Aniso_regs")
     {
         print_message(" Starting perturbation computation for different k-ranges");
         
@@ -646,7 +648,7 @@ int main(int narg, char *args[])
     }
 
     //=======================================================================================
-    else if(mode=="Approx")
+    else if(parameters.runmode=="Approx")
     {
         print_message(" Starting computation for heating approximations");
         parameters.path+="dQdz"+parameters.addname;
@@ -664,7 +666,7 @@ int main(int narg, char *args[])
     else
     {
         stringstream err_mess;
-        err_mess << "the chosen runmode \"" << mode << "\" does not exist or contains a typo ";
+        err_mess << "the chosen runmode \"" << parameters.runmode << "\" does not exist or contains a typo ";
         print_error(err_mess.str());
     }
     
