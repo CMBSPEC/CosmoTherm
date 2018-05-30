@@ -6,6 +6,7 @@ struct Parameters_form_initfile {
     //==============================================================================================
     // CosmoTherm run variables
     //==============================================================================================
+    string runmode;
     string path, addname;            // output path and extension at end of name
     int verbosity;                   // level of messages printed while running
     

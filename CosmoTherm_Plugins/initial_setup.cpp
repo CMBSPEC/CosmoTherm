@@ -163,6 +163,7 @@ void read_startup_data_parser(string filename,
     //==============================================================================================
     // set default values
     //==============================================================================================
+    inp.runmode= "default";
     inp.pertmode=0;
     inp.lmax=10; inp.kpts=10; inp.kmin=1.0; inp.kmax=10.0;
     
@@ -195,6 +196,12 @@ void read_startup_data_parser(string filename,
     
     file_content pfc;
     parser_read_file(filename, pfc, 0);
+    
+    //==============================================================================================
+    // run mode
+    //==============================================================================================
+    parser_read(pfc, "runmode", sval, found, show_params);
+    if(found) inp.path=sval;
     
     //==============================================================================================
     // reset verbosity level
