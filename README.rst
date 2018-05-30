@@ -5,7 +5,7 @@ CosmoTherm (Development version, 2018)
 
 :Main author: Jens Chluba (JBCA) 
 
-:With contributions from: Boris Bolliet (JBCA) 
+:With contributions from: Boris Bolliet, Andrea Ravenni and Abir Sarkar (JBCA)
 
 A flexible c++ code for solving several cosmological thermalization scenarios.
 
@@ -32,6 +32,14 @@ XMGrace is optional, for continuous plotting of the solutions.
    $ make tidy
 
    $ make
+
+- Different levels of Cleaning:
+
+$ make tidy
+
+$ make clean
+
+$ make cleanPDE
 
 
 Running CosmoTherm

@@ -6,6 +6,10 @@ next (urgent) updates:
 
 - make CKS module work again
 
+- Atomic source term module no working yet
+
+- Kernel scattering setup not working yet
+
 Long-term updates:
 
 - Anisotropy module updates
