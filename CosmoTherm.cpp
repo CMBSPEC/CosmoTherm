@@ -147,40 +147,34 @@ int main(int narg, char *args[])
         else if(heating_mode==6)
         {
             int lmax=10;
+            double A0=SPDE_pars.def_PDE_vars.A0;
             double nS=SPDE_pars.def_PDE_vars.nS;
             double n_run=SPDE_pars.def_PDE_vars.nrun;
             Anisotropies Aniso(nS, n_run, cosmos);
             
             Aniso.set_perturbation_mode(parameters.pertmode);
-            
             //Aniso.compute_mu_y_estimates(5.0e+4, 0.7, 1.3, 2.4e-9);
-            //exit(0);
             
             //===========================================================================
             // first compute the anistropies and heating rates
             //===========================================================================
             string path_f=THERMALIZEPATH;
-            Aniso.solve_anisotropy_fast(path_f+"./temp/Source", 1.0e+14, 20.0,
-                                        1.0e-4, 1.0e+0, ending, 200, lmax, lmax);
-            
+            vector<string> fnames;
+            fnames=Aniso.solve_anisotropy_fast(path_f+"./temp/Source", 1.0e+14, 20.0,
+                                               1.0e-4, 1.0e+0, ending, 200, lmax, lmax);
+
             //===========================================================================
             // estimates for final mu, y and Drho/rho
             //===========================================================================
             double mu, y, Drho_rho;
-            Aniso.compute_mu_y_rho(5.0e+4, 2.4e-9, mu, y, Drho_rho);
+            Aniso.compute_mu_y_rho(5.0e+4, A0, mu, y, Drho_rho);
             
             write_info(parameters, cosmos, mu, y, Drho_rho, nS, n_run);
             
             //===========================================================================
             // thermalization calculation
             //===========================================================================
-            Solve_Thermalization_Problem_CKS(SPDE_pars.xmin,
-                                             SPDE_pars.xmax,
-                                             zstart, zend,
-                                             nS, n_run, 2.4e-9,
-                                             path_f+"./temp/Source.sources.z.Dod.fast.dat",
-                                             SPDE_pars.npts, cosmos,
-                                             parameters.path, parameters.addname);
+            Solve_Thermalization_Problem_CKS(SPDE_pars, cosmos, fnames[0]);
         }
 
         //===================================================================================

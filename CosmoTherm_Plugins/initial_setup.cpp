@@ -126,7 +126,7 @@ void set_startup_data(string filename,
                  << "\n A0 = " << dPDE.A0 << " k0 = " << dPDE.k0 << endl;
             cout << " nS = " << dPDE.nS << " nrun = " << dPDE.nrun << endl;
             
-            throw_error("set_startup_data", "after all the reworking, this mode still has to be checked...");
+            //throw_error("set_startup_data", "after all the reworking, this mode still has to be checked...");
         }
         else if(dPDE.heating_mode==7)
         {

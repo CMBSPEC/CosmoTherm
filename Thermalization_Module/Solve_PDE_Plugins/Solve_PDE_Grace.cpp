@@ -543,23 +543,18 @@ void output_Grace(double zout, bool write_to_disk,
     }
     else if(Te_mode==4)
     {
-        command="TITLE \"\\4Dissipation of acoustic modes (Hu1994)";
-        strT << inputs.initial.f_ann;  // JC check
-        strTb << inputs.initial.z_h;   // JC check
+        //command="TITLE \"\\4Dissipation of acoustic modes (Hu1994)";
+        command="TITLE \"\\4Dissipation of acoustic modes (approx CKS2012)";
+        strT << inputs.initial.nS;
+        strTb << inputs.initial.nrun;
         dumstr= strT.str();
-        command+=" ( \\1f\\0\\s\\xd\\0\\N = " + dumstr + " and ";
+        command+=" ( \\1n\\0\\sS\\0\\N = " + dumstr + " and ";
         dumstr= strTb.str();
-        command+="\\1z\\0\\sh\\N = " + dumstr + " )\"";
+        command+="\\1n\\0\\srun\\N = " + dumstr + " )\"";
     }
     else if(Te_mode==5)
     {
-        command="TITLE \"\\4Specified heating rate for electrons";
-        strT << inputs.initial.f_ann;  // JC check
-        strTb << inputs.initial.z_h;   // JC check
-        dumstr= strT.str();
-        command+=" ( \\1f\\0\\s\\xd\\0\\N = " + dumstr + " and ";
-        dumstr= strTb.str();
-        command+="\\1z\\0\\sh\\N = " + dumstr + " )\"";
+        command="TITLE \"\\4Specified heating rate for electrons\"";
     }
     else if(Te_mode==6)
     {

@@ -370,7 +370,7 @@ double set_dz_step(double zs, double zin, double zlast_Tshift, double dz_z, doub
 //    mode==9: photon injection Greens function with initial setting
 //
 //==================================================================================================
-void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
+void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
                                   vector<double> &results)
 {
     initial_def_PDE_vars inp_dPDE=inp_SPDE.def_PDE_vars;
@@ -845,7 +845,7 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
 }
 
 //==================================================================================================
-void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm)
+void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm)
 {
     vector<double> results;
     Solve_Thermalization_Problem(inp_SPDE, cosm, results);

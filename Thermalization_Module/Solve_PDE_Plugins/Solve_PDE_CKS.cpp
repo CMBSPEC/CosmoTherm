@@ -31,14 +31,20 @@ void fcn_jac_PDE_CKS(int *neq, double *z, double *y, double *f, int col)
 // call solver to get solutions at different redshifts
 //
 //==================================================================================================
-void Solve_Thermalization_Problem_CKS(double xmin, double xmax, 
-                                      double zs, double ze, 
-                                      double nS, double n_run, double Axi, 
-                                      string source_file,
-                                      int npts, Cosmos &cosm, 
-                                      string &path, string &addname)
+void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inputs_SPDE,
+                                      Cosmos &cosm,
+                                      string source_file)
 {
+    string path=inputs_SPDE.path;
+    string addname=inputs_SPDE.addname;
+    double zs=inputs_SPDE.zs, ze=inputs_SPDE.ze;
+    double nS=inputs_SPDE.def_PDE_vars.nS;
+    double n_run=inputs_SPDE.def_PDE_vars.nrun;
+    double Axi=inputs_SPDE.def_PDE_vars.A0;
+    
+    // copy input data to structures in defPDE
     inputs_def_PDE startup;
+    startup.initial=inputs_SPDE.def_PDE_vars;
 
     //==============================================================================================
     // general variables
@@ -108,7 +114,7 @@ void Solve_Thermalization_Problem_CKS(double xmin, double xmax,
     ODE_solver_accuracies tols;
     ODE_Solver_data ODE_Solver_info_PDE;
     
-    init_PDE_memory_and_grid(Sol_D, xmin, xmax, npts);
+    init_PDE_memory_and_grid(Sol_D, inputs_SPDE.xmin, inputs_SPDE.xmax, inputs_SPDE.npts);
     init_PDE_Solver(Sol_D.xarr, 1, PDE_D, Sz, tols);
     
     Sol_ptr=&Sol_D;

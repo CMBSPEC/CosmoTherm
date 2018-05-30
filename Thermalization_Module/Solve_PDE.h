@@ -110,22 +110,19 @@ void No_temperature_shift();
 //    mode==9: photon injection Greens function with initial setting
 //
 //==================================================================================================
-void Solve_Thermalization_Problem(inputs_Solve_PDE &inputs_SPDE, Cosmos &cosm,
+void Solve_Thermalization_Problem(const inputs_Solve_PDE &inputs_SPDE, Cosmos &cosm,
                                   vector<double> &results);
 
-void Solve_Thermalization_Problem(inputs_Solve_PDE &inputs_SPDE, Cosmos &cosm);
+void Solve_Thermalization_Problem(const inputs_Solve_PDE &inputs_SPDE, Cosmos &cosm);
 
 //==================================================================================================
 //
 // Solve the thermalization problem for energy release from acoustic modes
 //
 //==================================================================================================
-void Solve_Thermalization_Problem_CKS(double xmin, double xmax,
-                                      double zs, double ze, 
-                                      double nS, double n_run, double Axi,
-                                      string source_file,
-                                      int npts, Cosmos &cosm, 
-                                      string &path, string &addname);
+void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inputs_SPDE,
+                                      Cosmos &cosm,
+                                      string source_file);
 
 #endif
 
