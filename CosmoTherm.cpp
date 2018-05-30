@@ -37,7 +37,7 @@
 #include "Cosmos.h"
 #include "Anisotropies.h"
 
-#define CosmoThermVersion "CosmoTherm v1.1"
+#define CosmoThermVersion "CosmoTherm v1.1b"
 
 double const_HI_A2s_1s = const_HI_A2s_1s_0;                         // initial setting of the values
 double const_sigT      = const_sigT_0;
@@ -103,8 +103,9 @@ int main(int narg, char *args[])
     //=======================================================================================
     read_startup_data_parser(filename, parameters, cosmos);
     
-    if(narg==3) parameters.runmode= args[narg-2]; //runmode chosen in terminal overwrites the one set in .ini file
-    print_message("The chosen run mode is " + parameters.runmode);
+    // runmode chosen in terminal overwrites the one set in .ini file
+    if(narg==3) parameters.runmode=args[narg-2];
+    print_message("The chosen run mode is '" + parameters.runmode +"'");
     
     //=======================================================================================
     // general local variables
@@ -122,16 +123,22 @@ int main(int narg, char *args[])
     {
         print_message(" Starting thermalization computation");
         
-        if(heating_mode<=5 || heating_mode>9)
+        if(heating_mode<=5 || heating_mode>=9)
         {
             No_careful_initial_part();  // Do not run extra finely at the beginning
+            //Do_careful_initial_part();  // Do extra finely at the beginning
             No_temperature_shift();
-
-            Do_careful_initial_part();  // Do not run extra finely at the beginning
-
+            
+            // do delta-function injection in nu and z for specified case [added 19.12.2013]
+            if(heating_mode==9)
+            {
+                Do_careful_initial_part();
+                parameters.SPDE_pars.ze=200.0;
+            }
+            
             Solve_Thermalization_Problem(parameters.SPDE_pars, cosmos);
         }
-        
+
         //===================================================================================
         //
         // acousting heating cases using CKS 2012 with simplified heating treatement
@@ -219,9 +226,8 @@ int main(int narg, char *args[])
         
         //===================================================================================
         //
-        // do delta-function energy injections
+        // do delta-function energy injections [added 06.04.2013]
         //
-        // added 06.04.2013
         //===================================================================================
         else if(heating_mode==8)
         {
@@ -242,31 +248,12 @@ int main(int narg, char *args[])
                 Solve_Thermalization_Problem(parameters.SPDE_pars, cosmos);
             }
         }
-
-        //===================================================================================
-        //
-        // do delta-function injection in nu and z for specified case
-        //
-        // added 19.12.2013
-        //===================================================================================
-        else if(heating_mode==9)
-        {
-            Do_careful_initial_part();  // Do not run extra finely at the beginning
-            No_temperature_shift();
-
-            parameters.SPDE_pars.ze=200.0;
-
-            parameters.SPDE_pars.addname=parameters.addname;
- 
-            Solve_Thermalization_Problem(parameters.SPDE_pars, cosmos);
-        }
     }
     
     //=======================================================================================
     //
-    // do delta-function injection in nu and z Greens function
+    // do delta-function injection in nu and z Greens function [added 19.12.2013]
     //
-    // added 19.12.2013
     //=======================================================================================
     else if(parameters.runmode=="Greens_nu")
     {
