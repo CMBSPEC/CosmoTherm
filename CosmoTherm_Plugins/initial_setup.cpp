@@ -201,7 +201,7 @@ void read_startup_data_parser(string filename,
     // run mode
     //==============================================================================================
     parser_read(pfc, "runmode", sval, found, show_params);
-    if(found) inp.path=sval;
+    if(found) inp.runmode=sval;
     
     //==============================================================================================
     // reset verbosity level

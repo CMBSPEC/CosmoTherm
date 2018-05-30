@@ -409,7 +409,7 @@ int main(int narg, char *args[])
 
         Aniso.set_perturbation_mode(parameters.pertmode);
 
-        if(mode=="Aniso")   Aniso.solve_anisotropy(parameters.path, 
+        if(parameters.runmode=="Aniso")   Aniso.solve_anisotropy(parameters.path, 
                                                    zstart, zend,
                                                    parameters.kmin, parameters.kmax,
                                                    parameters.kpts, lmax, lmax);
