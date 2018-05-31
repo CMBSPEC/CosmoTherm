@@ -120,8 +120,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inputs_SPDE, Cosmos &c
 // Solve the thermalization problem for energy release from acoustic modes
 //
 //==================================================================================================
-void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inputs_SPDE,
-                                      Cosmos &cosm,
+void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inputs_SPDE, Cosmos &cosm,
                                       string source_file);
 
 #endif
