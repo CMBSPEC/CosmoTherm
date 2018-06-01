@@ -41,7 +41,9 @@ struct inputs_Solve_PDE
     string heating_file_name;
     
     // file name setup
+    bool write_output;
     string path, addname;
+
     
     // Settings for Grace output et al.
     bool Grace_video, Grace_file_save, Grace_JPEG_save;

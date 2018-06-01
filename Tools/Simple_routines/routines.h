@@ -140,4 +140,11 @@ double DC_sum(const vector<double> &yarr);
 double DC_sumprod(const double *yarr, const double *zarr, int M);
 double DC_sumprod(const vector<double> &yarr, const vector<double> &zarr);
 
+
+//======================================================================================
+// for checking, creating and deleting directories
+//======================================================================================
+bool check_if_dir_exits(string dir);
+void create_directory(string dir);
+
 #endif

@@ -3,11 +3,17 @@
 // simple prep
 //
 //==================================================================================================
-void open_files_SPDE(string path, string exten,
-                     ofstream &Dn_file, ofstream &rho_file,
-                     ofstream &rho_z_file, ofstream &f_z_file,
-                     bool output_rho)
+void open_files_SPDE(string path,
+                     string exten,
+                     ofstream &Dn_file,
+                     ofstream &rho_file,
+                     ofstream &rho_z_file,
+                     ofstream &f_z_file,
+                     bool output_rho,
+                     bool write_output)
 {
+    if(!write_output) return;
+    
     string fname=path+"Dn"+exten;
     Dn_file.open(fname.c_str());
     Dn_file.precision(16);
@@ -32,8 +38,10 @@ void open_files_SPDE(string path, string exten,
 
 void close_files_SPDE(ofstream &Dn_file, ofstream &rho_file,
                       ofstream &rho_z_file, ofstream &f_z_file,
-                      bool output_rho)
+                      bool output_rho,
+                      bool write_output)
 {
+    if(!write_output) return;
     Dn_file.close();
     
     if(output_rho)
@@ -51,8 +59,10 @@ void close_files_SPDE(ofstream &Dn_file, ofstream &rho_file,
 //==================================================================================================
 void output_solution(ofstream &ofile, double zout, double yg,
                      double T0, double Tg, double Te,
-                     vector<double> &xarr, vector<double> &yarr)
+                     vector<double> &xarr, vector<double> &yarr,
+                     bool write_output)
 {
+    if(!write_output) return;
     vector<double> K=define_PDE::Get_Kx();
     
     ofile << "# spectral distortion at z= " << scientific << zout << endl;
@@ -90,13 +100,15 @@ void output_solution(ofstream &ofile, double zout, double yg,
 void output_solution(int output_count, string path, string endname,
                      double zout, double yg,
                      double T0, double Tg, double Te,
-                     vector<double> &xarr, vector<double> &yarr)
+                     vector<double> &xarr, vector<double> &yarr,
+                     bool write_output)
 {
+    if(!write_output) return;
     string fname=path+"./temp/Sol/sol."+int_to_string(output_count, 6)+endname;
     ofstream ofile(fname.c_str());
     ofile.precision(16);
     
-    output_solution(ofile, zout, yg, T0, Tg, Te, xarr, yarr);
+    output_solution(ofile, zout, yg, T0, Tg, Te, xarr, yarr, write_output);
     
     //wait_f_r();
     
@@ -109,8 +121,10 @@ void output_Greens(string path, string endname,
                    double T0, double Tg, double Te, double Tz,
                    double Teff, double TeffN,
                    double J_bb,
-                   vector<double> &xarr, vector<double> &yarr)
+                   vector<double> &xarr, vector<double> &yarr,
+                   bool write_output)
 {
+    if(!write_output) return;
     string fname=path+"./Dn_0"+endname;
     ofstream ofile(fname.c_str());
     ofile.precision(16);
@@ -150,8 +164,10 @@ void output_Greens_nu(string path, string endname,
                       double T0, double Tg, double Te, double Tz,
                       double Teff, double TeffN,
                       double J_bb, double Drho_rho_in,
-                      vector<double> &xarr, vector<double> &yarr)
+                      vector<double> &xarr, vector<double> &yarr,
+                      bool write_output)
 {
+    if(!write_output) return;
     string fname=path+"./Dn_0"+endname;
     ofstream ofile(fname.c_str());
     ofile.precision(8);
@@ -201,8 +217,10 @@ void output_Greens_nu(string path, string endname,
 //==================================================================================================
 void output_solution_with_analytics(int output_count, string path, string endname,
                                     double zout, double Tg, double Te,
-                                    vector<double> &xarr, vector<double> &yarr, Cosmos &cosm)
+                                    vector<double> &xarr, vector<double> &yarr, Cosmos &cosm,
+                                    bool write_output)
 {
+    if(!write_output) return;
     return;
     
     //if(zout>5.0e+5) return;
@@ -273,8 +291,10 @@ void output_solution_with_analytics(int output_count, string path, string endnam
 // some redshift dependent functions of interest
 //
 //==================================================================================================
-void output_fz_functions(ofstream &file, double zs, double ze, Cosmos &cosm)
+void output_fz_functions(ofstream &file, double zs, double ze, Cosmos &cosm,
+                         bool write_output)
 {
+    if(!write_output) return;
     int np=1000;
     vector<double> zarr(np);
     init_xarr(ze, zs, &zarr[0], np, 1, 0);
@@ -314,8 +334,10 @@ void output_fz_functions(ofstream &file, double zs, double ze, Cosmos &cosm)
 // xcritical frequencies
 //
 //==================================================================================================
-void output_xc_functions(ofstream &file, double zs, double ze, Cosmos &cosm)
+void output_xc_functions(ofstream &file, double zs, double ze, Cosmos &cosm,
+                         bool write_output)
 {
+    if(!write_output) return;
     int np=100;
     vector<double> zarr(np);
     init_xarr(ze, zs, &zarr[0], np, 1, 0);
@@ -355,8 +377,10 @@ void output_xc_functions(ofstream &file, double zs, double ze, Cosmos &cosm)
 // emission integral
 //
 //==================================================================================================
-void output_Imu_integral(ofstream &file, double zs, double ze, Cosmos &cosm)
+void output_Imu_integral(ofstream &file, double zs, double ze, Cosmos &cosm,
+                         bool write_output)
 {
+    if(!write_output) return;
     int np=50;
     vector<double> zarr(np);
     init_xarr(ze, zs, &zarr[0], np, 1, 0);
@@ -390,8 +414,10 @@ void output_Imu_integral(ofstream &file, double zs, double ze, Cosmos &cosm)
 // visibility function
 //
 //==================================================================================================
-void output_tau_mu_functions(ofstream &file, double zs, double ze, Cosmos &cosm)
+void output_tau_mu_functions(ofstream &file, double zs, double ze, Cosmos &cosm,
+                             bool write_output)
 {
+    if(!write_output) return;
     int np=100;
     vector<double> zarr(np);
     init_xarr(ze, zs, &zarr[0], np, 1, 0);
@@ -448,8 +474,10 @@ void output_tau_mu_functions(ofstream &file, double zs, double ze, Cosmos &cosm)
 }
 
 //==================================================================================================
-void output_Normalization_constant(ofstream &file, double zs, double ze, Cosmos &cosm)
+void output_Normalization_constant(ofstream &file, double zs, double ze, Cosmos &cosm,
+                                   bool write_output)
 {
+    if(!write_output) return;
     int np=500;
     vector<double> zarr(np);
     init_xarr(ze, zs, &zarr[0], np, 1, 0);
@@ -480,8 +508,10 @@ void output_Normalization_constant(ofstream &file, double zs, double ze, Cosmos 
 // xcritical frequencies
 //
 //==================================================================================================
-void output_Regimes(ofstream &file, double zs, double ze, Cosmos &cosm)
+void output_Regimes(ofstream &file, double zs, double ze, Cosmos &cosm,
+                    bool write_output)
 {
+    if(!write_output) return;
     int np=200;
     vector<double> zarr(np);
     init_xarr(ze, zs, &zarr[0], np, 1, 0);
@@ -519,8 +549,10 @@ void output_Regimes(ofstream &file, double zs, double ze, Cosmos &cosm)
 // redshifts
 //
 //==================================================================================================
-void output_Regimes_redshifts(ofstream &file, double xl, double xu, Cosmos &cosm)
+void output_Regimes_redshifts(ofstream &file, double xl, double xu, Cosmos &cosm,
+                              bool write_output)
 {
+    if(!write_output) return;
     int np=10;
     vector<double> xarr(np);
     init_xarr(xl, xu, &xarr[0], np, 1, 0);
@@ -554,8 +586,10 @@ void output_Regimes_redshifts(ofstream &file, double xl, double xu, Cosmos &cosm
     return;
 }
 
-void output_tau_ff_redshifts(ofstream &file, double ze, double zs, Cosmos &cosm)
+void output_tau_ff_redshifts(ofstream &file, double ze, double zs, Cosmos &cosm,
+                             bool write_output)
 {
+    if(!write_output) return;
     int np=200;
     vector<double> zarr(np);
     init_xarr(ze, zs, &zarr[0], np, 1, 0);
@@ -595,8 +629,10 @@ void output_tau_ff_redshifts(ofstream &file, double ze, double zs, Cosmos &cosm)
 // redshifts
 //
 //==================================================================================================
-void output_Greens_approximations(ofstream &file, double xl, double xu, Cosmos &cosm)
+void output_Greens_approximations(ofstream &file, double xl, double xu, Cosmos &cosm,
+                                  bool write_output)
 {
+    if(!write_output) return;
     int np=1000;
     vector<double> xarr(np);
     init_xarr(xl, xu, &xarr[0], np, 1, 0);
@@ -639,8 +675,10 @@ void output_Greens_approximations(ofstream &file, double xl, double xu, Cosmos &
     return;
 }
 
-void output_Greens_approximations_x0_z(ofstream &file, double xl, double xu, double x0, Cosmos &cosm)
+void output_Greens_approximations_x0_z(ofstream &file, double xl, double xu, double x0, Cosmos &cosm,
+                                       bool write_output)
 {
+    if(!write_output) return;
     int np=1000;
     vector<double> xarr(np);
     init_xarr(xl, xu, &xarr[0], np, 1, 0);
@@ -820,7 +858,8 @@ double rho_B_rho_g(double z, double B0, double nB, Cosmos &cosm)
     return r0*pow(Bdiff/B0, 2)*pow((1.0+z)/(1.0+zdiff), m);
 }
 
-void output_kD_redshifts(ofstream &file, double ze, double zs, Cosmos &cosm)
+void output_kD_redshifts(ofstream &file, double ze, double zs, Cosmos &cosm,
+                         bool write_output)
 {
     int np=400;
     vector<double> zarr(np);
@@ -866,8 +905,10 @@ void output_kD_redshifts(ofstream &file, double ze, double zs, Cosmos &cosm)
     return;
 }
 
-void output_rB_redshifts(ofstream &file, double ze, double zs, Cosmos &cosm)
+void output_rB_redshifts(ofstream &file, double ze, double zs, Cosmos &cosm,
+                         bool write_output)
 {
+    if(!write_output) return;
     int np=400;
     vector<double> zarr(np);
     init_xarr(ze, zs, &zarr[0], np, 1, 0);
@@ -895,8 +936,10 @@ void output_rB_redshifts(ofstream &file, double ze, double zs, Cosmos &cosm)
 }
 
 //==================================================================================================
-void output_special_functions(Cosmos &cosm, string &path, string &addname)
+void output_special_functions(Cosmos &cosm, string &path, string &addname,
+                              bool write_output)
 {
+    if(!write_output) return;
     //==============================================================================================
     // outputs/names/etc
     //==============================================================================================
@@ -952,7 +995,7 @@ void output_special_functions(Cosmos &cosm, string &path, string &addname)
     //output_Regimes(xc_file, 1e+7, 1.0, cosm);
     //output_Regimes(xc_file, 1e+7, 3.0e+5, cosm);
     //output_tau_ff_redshifts(xc_file, 10.0, 1.0e+3, cosm);
-    output_kD_redshifts(xc_file, 100.0, 1.0e+4, cosm);
+    output_kD_redshifts(xc_file, 100.0, 1.0e+4, cosm, write_output);
     //output_rB_redshifts(xc_file, 400.0, 5.0e+6, cosm);
     xc_file.close();
     exit(0);
@@ -964,7 +1007,7 @@ void output_special_functions(Cosmos &cosm, string &path, string &addname)
     xc_file.open(fname.c_str());
     xc_file.precision(16);
     cout << fname << endl;
-    output_xc_functions(xc_file, 5e+7, 5e+4, cosm);
+    output_xc_functions(xc_file, 5e+7, 5e+4, cosm, write_output);
     xc_file.close();
     exit(0);
     
@@ -975,7 +1018,7 @@ void output_special_functions(Cosmos &cosm, string &path, string &addname)
     xc_file.open(fname.c_str());
     xc_file.precision(16);
     cout << fname << endl;
-    output_Imu_integral(xc_file, 5e+7, 5e+4, cosm);
+    output_Imu_integral(xc_file, 5e+7, 5e+4, cosm, write_output);
     xc_file.close();
     
     //    cout << cosm.Get_O_r() << " " << cosm.Get_H0() << endl;
@@ -990,7 +1033,7 @@ void output_special_functions(Cosmos &cosm, string &path, string &addname)
     xc_file.open(fname.c_str());
     xc_file.precision(16);
     cout << fname << endl;
-    output_tau_mu_functions(xc_file, 1e+7, 5e+4, cosm);
+    output_tau_mu_functions(xc_file, 1e+7, 5e+4, cosm, write_output);
     xc_file.close();
     exit(0);
     
@@ -1001,7 +1044,7 @@ void output_special_functions(Cosmos &cosm, string &path, string &addname)
     xc_file.open(fname.c_str());
     xc_file.precision(16);
     cout << fname << endl;
-    output_Normalization_constant(xc_file, 5e+7, 5e+4, cosm);
+    output_Normalization_constant(xc_file, 5e+7, 5e+4, cosm, write_output);
     xc_file.close();
     exit(0);
     

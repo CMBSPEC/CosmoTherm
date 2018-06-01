@@ -183,15 +183,7 @@ void read_startup_data_parser(string filename,
     parser_read(pfc, "verbosity level CosmoTherm", ival, found, show_params);
     if(found) inp.verbosity=ival;
 
-    //==============================================================================================
-    // CosmoTherm specific variables
-    //==============================================================================================
-    parser_read(pfc, "path for output", sval, found, show_params);
-    if(found) inp.path=sval;
-    
-    parser_read(pfc, "addition to filename at end", sval, found, show_params);
-    if(found) inp.addname=sval;
-    
+
     //==============================================================================================
     // anisotropy mode
     //==============================================================================================
@@ -376,6 +368,25 @@ void read_startup_data_parser(string filename,
     }
     
     //---------------------------------------------------------------------------------------------
+    // Settings for output
+    //---------------------------------------------------------------------------------------------
+    parser_read(pfc, "write output", ival, found, show_params);
+    if(found) inp.SPDE_pars.write_output=ival;
+    
+    parser_read(pfc, "path for output", sval, found, show_params);
+    if(found) inp.path=sval;
+    
+    parser_read(pfc, "addition to filename at end", sval, found, show_params);
+    if(found) inp.addname=sval;
+    
+    //==============================================================================================
+    // copy all parameters that are common and could have changed in startup
+    //==============================================================================================
+    inp.SPDE_pars.path=inp.path;
+    inp.SPDE_pars.addname=inp.addname;
+
+   
+    //---------------------------------------------------------------------------------------------
     // Settings for Grace output et al.
     //---------------------------------------------------------------------------------------------
     parser_read(pfc, "show video", ival, found, show_params);
@@ -386,12 +397,22 @@ void read_startup_data_parser(string filename,
 
     parser_read(pfc, "save JPEG from video", ival, found, show_params);
     if(found) inp.SPDE_pars.Grace_JPEG_save=ival;
+    
+    
+    if(inp.SPDE_pars.Grace_file_save || inp.SPDE_pars.Grace_JPEG_save)
+        inp.SPDE_pars.write_output = 1;
 
-    //==============================================================================================
-    // copy all parameters that are common and could have changed in startup
-    //==============================================================================================
-    inp.SPDE_pars.path=inp.path;
-    inp.SPDE_pars.addname=inp.addname;
+    if(inp.SPDE_pars.write_output)
+        create_directory(inp.path);
+    
+    if(inp.SPDE_pars.Grace_file_save){
+        create_directory(inp.path+"/temp");
+        create_directory(inp.path+"/temp"+"/Sol");
+    }
+    if(inp.SPDE_pars.Grace_JPEG_save){
+        create_directory(inp.path+"/temp");
+        create_directory(inp.path+"/temp"+"/JPEG");
+    }
 
     //==============================================================================================
     // cleanup

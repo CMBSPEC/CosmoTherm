@@ -5,7 +5,8 @@
 //
 // Purpose: collection of several simple routines
 //======================================================================================
-// Feb 2018: added Gaussian function (why not earlier??) and tanh-switch
+// Jun 2018: Functionality to create directory
+// Feb 2018: added Gaussian function and tanh-switch
 // Oct 2013: added Ei(x) function
 // Jul 2012: fixed a memory problem with gsl-1.15 compatibility of splines.
 // Jun 2012: fixed a memory issue with spline setup routines.
@@ -17,9 +18,12 @@
 #include <fstream>
 #include <cmath>
 #include <vector>
-
+#include <sys/stat.h>
+#include <sys/types.h>
+#include <dirent.h>
 #include "routines.h"
 #include "Definitions.h"
+
 
 #include <gsl/gsl_errno.h>
 #include <gsl/gsl_spline.h>
@@ -1131,3 +1135,23 @@ double DC_sumprod(const vector<double> &yarr, const vector<double> &zarr)
 
 //======================================================================================
 //======================================================================================
+
+//======================================================================================
+// for checking and creating directories
+//======================================================================================
+
+bool check_if_dir_exits(string test_dir){
+    DIR* dir = opendir(test_dir.c_str());
+    if (dir)
+    {
+        closedir(dir);
+        return 1; //Directory exists.
+    }
+    else return 0; //Directory does not exist.
+}
+
+void create_directory(string dir){
+    if(check_if_dir_exits(dir)) return;
+    else mkdir(dir.c_str(),S_IRWXU | S_IRWXG | S_IROTH | S_IXOTH);
+}
+
