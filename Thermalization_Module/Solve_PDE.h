@@ -41,10 +41,10 @@ struct inputs_Solve_PDE
     string heating_file_name;
     
     // file name setup
-    int write_outputs;      // 0: none;
-                            // 1: just spectrum at final redshift
-                            // 2: 1 + temperature info
-                            // 3: all standard outputs
+    int write_outputs;      // <=0: none;
+                            //   1: just spectrum at final redshift
+                            //   2: 1 + temperature info
+                            // >=2: all standard outputs
     string path, addname;
 
     
