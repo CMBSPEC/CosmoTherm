@@ -144,8 +144,8 @@ double DC_sumprod(const vector<double> &yarr, const vector<double> &zarr);
 //======================================================================================
 // for checking, creating and deleting directories
 //======================================================================================
-bool check_if_dir_exits(string dir);
-void create_directory_if_it_does_not_exit(string dir, bool message=1);
+bool check_if_dir_exists(string dir);
+void create_directory_if_it_does_not_exist(string dir, bool message=1);
 
 #endif
 //======================================================================================

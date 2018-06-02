@@ -1136,7 +1136,7 @@ double DC_sumprod(const vector<double> &yarr, const vector<double> &zarr)
 //======================================================================================
 // for checking and creating directories
 //======================================================================================
-bool check_if_dir_exits(string test_dir)
+bool check_if_dir_exists(string test_dir)
 {
     DIR* dir = opendir(test_dir.c_str());
     if (dir)
@@ -1147,7 +1147,7 @@ bool check_if_dir_exits(string test_dir)
     else return 0; //Directory does not exist.
 }
 
-void create_directory_if_it_does_not_exit(string dir, bool message)
+void create_directory_if_it_does_not_exist(string dir, bool message)
 {
     if(check_if_dir_exits(dir)) return;
     else
