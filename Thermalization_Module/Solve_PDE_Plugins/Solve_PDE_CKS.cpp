@@ -31,19 +31,19 @@ void fcn_jac_PDE_CKS(int *neq, double *z, double *y, double *f, int col)
 // call solver to get solutions at different redshifts
 //
 //==================================================================================================
-void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inputs_SPDE, Cosmos &cosm,
+void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
                                       string source_file)
 {
-    string path=inputs_SPDE.path;
-    string addname=inputs_SPDE.addname;
-    double zs=inputs_SPDE.zs, ze=inputs_SPDE.ze;
-    double nS=inputs_SPDE.def_PDE_vars.nS;
-    double n_run=inputs_SPDE.def_PDE_vars.nrun;
-    double Axi=inputs_SPDE.def_PDE_vars.A0;
+    string path=inp_SPDE.path;
+    string addname=inp_SPDE.addname;
+    double zs=inp_SPDE.zs, ze=inp_SPDE.ze;
+    double nS=inp_SPDE.def_PDE_vars.nS;
+    double n_run=inp_SPDE.def_PDE_vars.nrun;
+    double Axi=inp_SPDE.def_PDE_vars.A0;
     
     // copy input data to structures in defPDE
     inputs_def_PDE startup;
-    startup.initial=inputs_SPDE.def_PDE_vars;
+    startup.initial=inp_SPDE.def_PDE_vars;
 
     //==============================================================================================
     // general variables
@@ -56,19 +56,28 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inputs_SPDE, Cosmo
     int n_sub=5;
     
     bool solve_g_energetics=1;
-    bool output_rho =1;
-    bool output_spec=1;
-    int output_step_spec=10;
 
     //==============================================================================================
-	// output for Grace
+    // control of output
     //==============================================================================================
-#ifdef GRACE_DEFINED
-	bool out_put_GRACE=1;
-    bool write_to_disk_GRACE=1;
-	int GR_output_step=1;
-#endif
+    File_outputs outputs;
+    if(inp_SPDE.write_outputs==0) outputs.save_final_spec=0;
+    if(inp_SPDE.write_outputs>=1) outputs.save_final_spec=1;
+    if(inp_SPDE.write_outputs>=2) outputs.save_temp_sol=1;
+    if(inp_SPDE.write_outputs> 2) outputs.save_rest=1;
     
+    //==============================================================================================
+    // output for Grace
+    //==============================================================================================
+    bool output_spec=inp_SPDE.Grace_file_save;  // output spectrum to file (folder ./temp/Sol/)
+    int output_step_spec=1;                     // defines steps between outputs to limit file number
+    
+#ifdef GRACE_DEFINED
+    bool output_GRACE=inp_SPDE.Grace_video;         // to show movie or not
+    bool write_JPEG_GRACE=inp_SPDE.Grace_JPEG_save; // write files to disk (in ./temp/JPEG/)
+    int GR_output_step=1;                           // how many steps are shown in movie
+#endif
+
     //==============================================================================================
     // extension for filename
     //==============================================================================================
@@ -113,7 +122,7 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inputs_SPDE, Cosmo
     ODE_solver_accuracies tols;
     ODE_Solver_data ODE_Solver_info_PDE;
     
-    init_PDE_memory_and_grid(Sol_D, inputs_SPDE.xmin, inputs_SPDE.xmax, inputs_SPDE.npts);
+    init_PDE_memory_and_grid(Sol_D, inp_SPDE.xmin, inp_SPDE.xmax, inp_SPDE.npts);
     init_PDE_Solver(Sol_D.xarr, 1, PDE_D, Sz, tols);
     
     Sol_ptr=&Sol_D;
@@ -126,7 +135,7 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inputs_SPDE, Cosmo
     {
         initialze_PDE_def_vars(zs, ze, Sol_D.xarr, Sol_D.yarr, cosm, startup, Drho_rho, 1, 0);
         
-        Drho_rho=Solve_global_energetics(zs, ze, cosm, exten, temp_path);
+        Drho_rho=Solve_global_energetics(zs, ze, cosm, exten, temp_path, outputs.save_rest);
     }
 
     //==============================================================================================
@@ -148,7 +157,7 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inputs_SPDE, Cosmo
 	// prepare grace output
     //==============================================================================================
 #ifdef GRACE_DEFINED
-	if(out_put_GRACE) prepare_Grace(write_to_disk_GRACE);	
+	if(output_GRACE) prepare_Grace(write_JPEG_GRACE);
 #endif
     
     //==============================================================================================
@@ -156,12 +165,12 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inputs_SPDE, Cosmo
     //==============================================================================================
     ofstream Dn_file, rho_file, rho_z_file, f_z_file;
     
-    open_files_SPDE(path, exten, Dn_file, rho_file, rho_z_file, f_z_file, output_rho);
+    open_files_SPDE(path, exten, Dn_file, rho_file, rho_z_file, f_z_file, outputs);
     
     //==============================================================================================
     // output simple redshift dependent functions
     //==============================================================================================
-    if(output_rho) output_fz_functions(f_z_file, zs, ze, cosm);
+    if(outputs.save_rest) output_fz_functions(f_z_file, zs, ze, cosm);
 
     //==============================================================================================
 	// the main run
@@ -212,7 +221,7 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inputs_SPDE, Cosmo
         //================================================================================
         // write results (for all output times)
         //================================================================================
-        if(output_rho)
+        if(outputs.save_temp_sol)
         {
             double Tg_eff=define_PDE::Get_Tg_eff_rho();
             
@@ -243,9 +252,9 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inputs_SPDE, Cosmo
         // output to grace (JPEG)
         //================================================================================
 #ifdef GRACE_DEFINED
-        if (!(output_count%GR_output_step) && out_put_GRACE && GraceIsOpen()) 
+        if (!(output_count%GR_output_step) && output_GRACE && GraceIsOpen())
             
-            output_Grace(zout, write_to_disk_GRACE,
+            output_Grace(zout, write_JPEG_GRACE,
                          Sol_D.xarr, Sz.y,
                          Sol_D.xarr, Sz.y, Sz.y,
                          exten, output_count, 6, temp_path);
@@ -264,7 +273,8 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inputs_SPDE, Cosmo
     //==============================================================================================
     double Tg=cosm.TCMB(zout)*define_PDE::Get_Tg_fac(), Te=(1.0+Sz.y.back())*Tg;
     
-    output_solution(Dn_file, zout, define_PDE::Get_yg(), T0, Te, Tg, Sol_D.xarr, Sz.y);
+    if(outputs.save_final_spec)
+        output_solution(Dn_file, zout, define_PDE::Get_yg(), T0, Te, Tg, Sol_D.xarr, Sz.y);
 
     wait_f_r();
     
@@ -272,10 +282,10 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inputs_SPDE, Cosmo
 	// Flush the output buffer and close Grace 
     //==============================================================================================
 #ifdef GRACE_DEFINED
-	if(out_put_GRACE && GraceIsOpen()) GraceClose();
+	if(output_GRACE && GraceIsOpen()) GraceClose();
 #endif
     
-    close_files_SPDE(Dn_file, rho_file, rho_z_file, f_z_file, output_rho);
+    close_files_SPDE(Dn_file, rho_file, rho_z_file, f_z_file, outputs);
 
     //==============================================================================================
 	// reset global pointers

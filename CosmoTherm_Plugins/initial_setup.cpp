@@ -390,8 +390,7 @@ void read_startup_data_parser(string filename,
     //==============================================================================================
     // create directories if they do not exist
     //==============================================================================================
-    if(inp.SPDE_pars.Grace_file_save || inp.SPDE_pars.Grace_JPEG_save)
-        inp.SPDE_pars.write_outputs = 1;
+    if(inp.SPDE_pars.write_outputs<1) inp.SPDE_pars.Grace_file_save=inp.SPDE_pars.Grace_JPEG_save=0;
 
     bool dir_message=(inp.verbosity>1 ? 1 : 0);
     if(inp.SPDE_pars.write_outputs)

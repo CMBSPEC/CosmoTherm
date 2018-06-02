@@ -154,7 +154,9 @@ PDE_Stepper_Data *PDE_ptr=NULL;
 // Solve simple coupled equation for total energetics of problem
 //
 //==================================================================================================
-double Solve_global_energetics(double zs, double ze, Cosmos &cosm, string path, string endname)
+double Solve_global_energetics(double zs, double ze, Cosmos &cosm,
+                               string path, string endname,
+                               bool write_file)
 {
     cout << " Computing solution for total energetics of the Universe. " << endl; 
     
@@ -175,10 +177,14 @@ double Solve_global_energetics(double zs, double ze, Cosmos &cosm, string path, 
     
     ODE_Solver_set_up_solution_and_memory(Sz_e, tols_e, ODE_Solver_info_PDE_e, fcn_jac_energy, 0);
 
-    string fname=path+"./temp/energies"+endname;
-    ofstream ofile(fname.c_str());
-    ofile.precision(16);
-
+    ofstream ofile;
+    if(write_file)
+    {
+        string fname=path+"energetics"+endname;
+        ofile.open(fname.c_str());
+        ofile.precision(16);
+    }
+    
     double dz_z=1.0e-2;
     double zin=zs, zout, dz;
     do
@@ -197,20 +203,21 @@ double Solve_global_energetics(double zs, double ze, Cosmos &cosm, string path, 
         
         //cout << zout << " " << Sz_e.y[0] << " " << Sz_e.y[1] << " " << Sz_e.y[2] << endl;
         
-        ofile << zout 
-              << " " << fabs(Sz_e.y[0])
-              << " " << const_me_gr*fabs(Sz_e.y[0])*pow(1.0+zout, 3) 
-              << " " << Sz_e.y[1] << " " << fabs(Sz_e.y[1])
-              << " " << const_me_gr*Sz_e.y[1]*pow(1.0+zout, 4) 
-              << " " << const_me_gr*fabs(Sz_e.y[1])*pow(1.0+zout, 4)
-              << " " << Sz_e.y[2] << " " << fabs(Sz_e.y[2]) 
-              << " " << compute_Drho_rho(zout, zs)*cosm.rho_g_1_cm3(0.0) << endl;
+        if(write_file)
+            ofile << zout
+                  << " " << fabs(Sz_e.y[0])
+                  << " " << const_me_gr*fabs(Sz_e.y[0])*pow(1.0+zout, 3)
+                  << " " << Sz_e.y[1] << " " << fabs(Sz_e.y[1])
+                  << " " << const_me_gr*Sz_e.y[1]*pow(1.0+zout, 4)
+                  << " " << const_me_gr*fabs(Sz_e.y[1])*pow(1.0+zout, 4)
+                  << " " << Sz_e.y[2] << " " << fabs(Sz_e.y[2])
+                  << " " << compute_Drho_rho(zout, zs)*cosm.rho_g_1_cm3(0.0) << endl;
         
         zin=zout;
     }
     while(zout>ze);
 
-    ofile.close();
+    if(write_file) ofile.close();
     clear_SolverData(ODE_Solver_info_PDE_e);
     
     cout << "\n Done. " << endl << endl; 
@@ -393,13 +400,22 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     bool solve_g_energetics=1;                  // solve overall energy release energetics first
                                                 // or not. Below, this is automatically deactivated
                                                 // for hmode==6 and hmode==9.
-    bool output_rho =1;                         // overall rho_gamma and also f(z) functions
-    bool output_spec=inp_SPDE.Grace_file_save;  // output spectrum to file (folder ./temp/Sol/)
-    int output_step_spec=1;                     // defines steps between outputs to limit file number
+   
+    //==============================================================================================
+    // control of output
+    //==============================================================================================
+    File_outputs outputs;
+    if(inp_SPDE.write_outputs==0) outputs.save_final_spec=0;
+    if(inp_SPDE.write_outputs>=1) outputs.save_final_spec=1;
+    if(inp_SPDE.write_outputs>=2) outputs.save_temp_sol=1;
+    if(inp_SPDE.write_outputs> 2) outputs.save_rest=1;
     
     //==============================================================================================
 	// output for Grace
     //==============================================================================================
+    bool output_spec=inp_SPDE.Grace_file_save;  // output spectrum to file (folder ./temp/Sol/)
+    int output_step_spec=1;                     // defines steps between outputs to limit file number
+    
 #ifdef GRACE_DEFINED
 	bool output_GRACE=inp_SPDE.Grace_video;         // to show movie or not
     bool write_JPEG_GRACE=inp_SPDE.Grace_JPEG_save; // write files to disk (in ./temp/JPEG/)
@@ -463,7 +479,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     {
         initialze_PDE_def_vars(zs, ze, Sol_D.xarr, Sol_D.yarr, cosm, startup, Drho_rho, 0, 0);
         
-        Drho_rho=Solve_global_energetics(zs, ze, cosm, exten, temp_path);
+        Drho_rho=Solve_global_energetics(zs, ze, cosm, exten, temp_path, outputs.save_rest);
     }
     
     //==============================================================================================
@@ -498,12 +514,12 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     //==============================================================================================
     ofstream Dn_file, rho_file, rho_z_file, f_z_file;
 
-    open_files_SPDE(path, exten, Dn_file, rho_file, rho_z_file, f_z_file, output_rho);
+    open_files_SPDE(path, exten, Dn_file, rho_file, rho_z_file, f_z_file, outputs);
 
     //==============================================================================================
     // output simple redshift dependent functions
     //==============================================================================================
-    if(output_rho) output_fz_functions(f_z_file, zs, ze, cosm);
+    if(outputs.save_rest) output_fz_functions(f_z_file, zs, ze, cosm);
 
     //==============================================================================================
     // store some information
@@ -683,7 +699,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         //================================================================================
         // write results (for all output times)
         //================================================================================
-        if(output_rho)
+        if(outputs.save_temp_sol)
         {
             double Tg_eff=define_PDE::Get_Tg_eff_rho();
             
@@ -755,7 +771,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     //==============================================================================================
     double Tg=define_PDE::Get_Tg(), Te=(1.0+Sz.y.back())*Tg;
 
-    output_solution(Dn_file, zout, define_PDE::Get_yg(), T0, Tg, Te, Sol_D.xarr, Sz.y);
+    if(outputs.save_final_spec)
+        output_solution(Dn_file, zout, define_PDE::Get_yg(), T0, Tg, Te, Sol_D.xarr, Sz.y);
 
     //==============================================================================================
     // pass back some info
@@ -832,7 +849,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
 	if(output_GRACE && GraceIsOpen()) GraceClose();
 #endif
     
-    close_files_SPDE(Dn_file, rho_file, rho_z_file, f_z_file, output_rho);
+    close_files_SPDE(Dn_file, rho_file, rho_z_file, f_z_file, outputs);
     
     //==============================================================================================
 	// reset global pointers

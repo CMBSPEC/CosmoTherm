@@ -1,28 +1,53 @@
 //==================================================================================================
 //
+// decide which outputs
+//
+//==================================================================================================
+struct File_outputs
+{
+    bool save_final_spec;
+    bool save_temp_sol;
+    bool save_rest;
+    
+    // default values
+    File_outputs()
+    {
+        save_final_spec=1;
+        save_temp_sol=save_rest=0;
+    }
+};
+
+//==================================================================================================
+//
 // simple prep
 //
 //==================================================================================================
 void open_files_SPDE(string path, string exten,
                      ofstream &Dn_file, ofstream &rho_file,
                      ofstream &rho_z_file, ofstream &f_z_file,
-                     bool output_rho)
+                     File_outputs outs)
 {
-    string fname=path+"Dn"+exten;
-    Dn_file.open(fname.c_str());
-    Dn_file.precision(16);
-
-    if(output_rho)
+    if(outs.save_final_spec)
     {
-        fname=path+"rho_Tg_eff"+exten;
+        string fname=path+"Dn"+exten;
+        Dn_file.open(fname.c_str());
+        Dn_file.precision(16);
+    }
+
+    if(outs.save_temp_sol)
+    {
+        string fname=path+"rho_Tg_eff"+exten;
         rho_file.open(fname.c_str());
         rho_file.precision(16);
         
         fname=path+"rho_TCMB"+exten;
         rho_z_file.open(fname.c_str());
         rho_z_file.precision(16);
-        
-        fname=path+"fz"+exten;
+    }
+
+    if(outs.save_rest)
+    {
+        string fname=path+"fz"+exten;
         f_z_file.open(fname.c_str());
         f_z_file.precision(16);
     }
@@ -32,16 +57,17 @@ void open_files_SPDE(string path, string exten,
 
 void close_files_SPDE(ofstream &Dn_file, ofstream &rho_file,
                       ofstream &rho_z_file, ofstream &f_z_file,
-                      bool output_rho)
+                      File_outputs outs)
 {
-    Dn_file.close();
+    if(outs.save_final_spec) Dn_file.close();
     
-    if(output_rho)
+    if(outs.save_temp_sol)
     {
         rho_file.close();
         rho_z_file.close();
-        f_z_file.close();
     }
+    
+    if(outs.save_rest) f_z_file.close();
 }
 
 //==================================================================================================
