@@ -498,19 +498,12 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     //==============================================================================================
     ofstream Dn_file, rho_file, rho_z_file, f_z_file;
 
-    open_files_SPDE(path,
-                    exten,
-                    Dn_file,
-                    rho_file,
-                    rho_z_file,
-                    f_z_file,
-                    output_rho,
-                    inp_SPDE.write_output);
+    open_files_SPDE(path, exten, Dn_file, rho_file, rho_z_file, f_z_file, output_rho);
 
     //==============================================================================================
     // output simple redshift dependent functions
     //==============================================================================================
-    if(output_rho) output_fz_functions(f_z_file, zs, ze, cosm, inp_SPDE.write_output);
+    if(output_rho) output_fz_functions(f_z_file, zs, ze, cosm);
 
     //==============================================================================================
     // store some information
@@ -534,8 +527,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     // output initial condition
     //==============================================================================================
     if(output_spec)
-        output_solution(output_count++, temp_path, exten, zs, 0, T0, Tg0, Te0, Sol_D.xarr, Sz.y,
-                        inp_SPDE.write_output);
+        output_solution(output_count++, temp_path, exten, zs, 0, T0, Tg0, Te0, Sol_D.xarr, Sz.y);
 
     //==============================================================================================
     // output to grace (JPEG)
@@ -722,12 +714,10 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         if(output_spec && !(output_count%output_step_spec))
         {
             output_solution(output_count, temp_path, exten, zout,
-                            yg, T0, Tg, Te, Sol_D.xarr, Sz.y,
-                            inp_SPDE.write_output);
+                            yg, T0, Tg, Te, Sol_D.xarr, Sz.y);
             
             output_solution_with_analytics(output_count, temp_path, exten,
-                                           zout, Tg, Te, Sol_D.xarr, Sz.y, cosm,
-                                           inp_SPDE.write_output);
+                                           zout, Tg, Te, Sol_D.xarr, Sz.y, cosm);
         }
 
         //================================================================================
@@ -765,8 +755,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     //==============================================================================================
     double Tg=define_PDE::Get_Tg(), Te=(1.0+Sz.y.back())*Tg;
 
-    output_solution(Dn_file, zout, define_PDE::Get_yg(), T0, Tg, Te, Sol_D.xarr, Sz.y,
-                    inp_SPDE.write_output);
+    output_solution(Dn_file, zout, define_PDE::Get_yg(), T0, Tg, Te, Sol_D.xarr, Sz.y);
 
     //==============================================================================================
     // pass back some info
@@ -782,8 +771,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
                                  // distortion visibility function
                                  //define_PDE::Get_DG31_G31()/Drho_rho,
                                  define_PDE::Get_Drho_rho_d()/Drho_rho,
-                                 Sol_D.xarr, Sz.y,
-                                 inp_SPDE.write_output);
+                                 Sol_D.xarr, Sz.y);
 
     //==============================================================================================
     if(hmode==9)
@@ -797,8 +785,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
                          //define_PDE::Get_DG31_G31()/Drho_rho,
                          define_PDE::Get_Drho_rho_d()/Drho_rho,
                          Drho_rho,
-                         Sol_D.xarr, Sz.y,
-                         inp_SPDE.write_output);
+                         Sol_D.xarr, Sz.y);
         
         double DN_N_shift=3.0*define_PDE::Get_DT_Tg_shift_tot();
         double DN_N_f    =3.0*define_PDE::Get_DT_Tg_shift_tot()
@@ -845,7 +832,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
 	if(output_GRACE && GraceIsOpen()) GraceClose();
 #endif
     
-    close_files_SPDE(Dn_file, rho_file, rho_z_file, f_z_file, output_rho, inp_SPDE.write_output);
+    close_files_SPDE(Dn_file, rho_file, rho_z_file, f_z_file, output_rho);
     
     //==============================================================================================
 	// reset global pointers

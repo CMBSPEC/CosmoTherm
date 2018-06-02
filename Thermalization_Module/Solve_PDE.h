@@ -59,6 +59,7 @@ struct inputs_Solve_PDE
         xmin=1.0e-5; xmax=100.0; npts=5000;
         zs=1.0e+7; ze=200.0;
         heating_file_name="./dQdz.dat";
+        write_output=1;
         path="./"; addname=".dat";
         Grace_video=1; Grace_file_save=0; Grace_JPEG_save=0;
     }
@@ -70,6 +71,7 @@ struct inputs_Solve_PDE
         cout << " xmin= " << xmin << " xmax= " << xmax << " npts= " << npts << endl;
         cout << " zs= " << zs << " ze= " << ze << endl;
         cout << " heating_file_name= " << heating_file_name << endl;
+        cout << " write_output= " << write_output << endl;
         cout << " path= " << path << " addname= " << addname << endl;
         cout << " show Grace video= " << Grace_video
              << " save Grace files= " << Grace_file_save

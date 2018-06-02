@@ -75,13 +75,12 @@ void set_startup_data(string filename,
     // determine heating mode and give message
     //==============================================================================================
     print_message(" Heating-mode ");
-    
+
     if(inp.verbosity>=0)
     {
         if(dPDE.heating_mode==0)
         {
-            if(inp.verbosity>=0)
-                cout << " No external heating is included into computation." << endl;
+            cout << " No external heating is included into computation." << endl;
         }
         else if(dPDE.heating_mode==1)
         {
@@ -125,8 +124,6 @@ void set_startup_data(string filename,
             cout << " Damping of accousting modes using detailed CKS2012 with power spectrum parameters "
                  << "\n A0 = " << dPDE.A0 << " k0 = " << dPDE.k0 << endl;
             cout << " nS = " << dPDE.nS << " nrun = " << dPDE.nrun << endl;
-            
-            //throw_error("set_startup_data", "after all the reworking, this mode still has to be checked...");
         }
         else if(dPDE.heating_mode==7)
         {
@@ -396,16 +393,17 @@ void read_startup_data_parser(string filename,
     if(inp.SPDE_pars.Grace_file_save || inp.SPDE_pars.Grace_JPEG_save)
         inp.SPDE_pars.write_output = 1;
 
+    bool dir_message=(inp.verbosity>1 ? 1 : 0);
     if(inp.SPDE_pars.write_output)
-        create_directory_if_it_does_not_exit(inp.path);
+        create_directory_if_it_does_not_exit(inp.path, dir_message);
     
     if(inp.SPDE_pars.Grace_file_save){
-        create_directory_if_it_does_not_exit(inp.path+"/temp");
-        create_directory_if_it_does_not_exit(inp.path+"/temp"+"/Sol");
+        create_directory_if_it_does_not_exit(inp.path+"/temp", dir_message);
+        create_directory_if_it_does_not_exit(inp.path+"/temp"+"/Sol", dir_message);
     }
     if(inp.SPDE_pars.Grace_JPEG_save){
-        create_directory_if_it_does_not_exit(inp.path+"/temp");
-        create_directory_if_it_does_not_exit(inp.path+"/temp"+"/JPEG");
+        create_directory_if_it_does_not_exit(inp.path+"/temp", dir_message);
+        create_directory_if_it_does_not_exit(inp.path+"/temp"+"/JPEG", dir_message);
     }
 
     //==============================================================================================
