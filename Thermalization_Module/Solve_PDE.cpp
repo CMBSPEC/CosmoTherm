@@ -180,7 +180,7 @@ double Solve_global_energetics(double zs, double ze, Cosmos &cosm,
     ofstream ofile;
     if(write_file)
     {
-        string fname=path+"energetics"+endname;
+        string fname=path+"./energetics"+endname;
         ofile.open(fname.c_str());
         ofile.precision(16);
     }
@@ -440,7 +440,6 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     
     exten+=".PDE_ODE";
     exten+=inp_SPDE.addname;
-    string temp_path=inp_SPDE.path;
     
     //==============================================================================================
     // Setup memory and initial grid, as well as the PDE solver
@@ -479,7 +478,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     {
         initialze_PDE_def_vars(zs, ze, Sol_D.xarr, Sol_D.yarr, cosm, startup, Drho_rho, 0, 0);
         
-        Drho_rho=Solve_global_energetics(zs, ze, cosm, exten, temp_path, outputs.save_rest);
+        Drho_rho=Solve_global_energetics(zs, ze, cosm, path, exten, outputs.save_rest);
     }
     
     //==============================================================================================
@@ -543,7 +542,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     // output initial condition
     //==============================================================================================
     if(output_spec)
-        output_solution(output_count++, temp_path, exten, zs, 0, T0, Tg0, Te0, Sol_D.xarr, Sz.y);
+        output_solution(output_count++, path, exten, zs, 0, T0, Tg0, Te0, Sol_D.xarr, Sz.y);
 
     //==============================================================================================
     // output to grace (JPEG)
@@ -554,7 +553,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         output_Grace(zs, write_JPEG_GRACE,
                      Sol_D.xarr, Sz.y,
                      Sol_D.xarr, Sz.y, Sz.y,
-                     exten, output_count, hmode, temp_path);
+                     exten, output_count, hmode, path);
 #endif
 
     //==============================================================================================
@@ -729,10 +728,10 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         //================================================================================
         if(output_spec && !(output_count%output_step_spec))
         {
-            output_solution(output_count, temp_path, exten, zout,
+            output_solution(output_count, path, exten, zout,
                             yg, T0, Tg, Te, Sol_D.xarr, Sz.y);
             
-            output_solution_with_analytics(output_count, temp_path, exten,
+            output_solution_with_analytics(output_count, path, exten,
                                            zout, Tg, Te, Sol_D.xarr, Sz.y, cosm);
         }
 
@@ -755,7 +754,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
             output_Grace(zout, write_JPEG_GRACE,
                          Sol_D.xarr, Sz.y,
                          xat_arr, Dn_atomic, Dn_atomic_S,
-                         exten, output_count, hmode, temp_path);
+                         exten, output_count, hmode, path);
 #endif
         
         output_count++;

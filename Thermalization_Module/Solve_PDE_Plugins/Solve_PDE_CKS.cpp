@@ -84,7 +84,6 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE, Cosmos &
     string exten=".CRS_damping";
     
     exten+=addname;
-    string temp_path="";
     
     //==============================================================================================
     // filenames for source functions
@@ -135,7 +134,7 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE, Cosmos &
     {
         initialze_PDE_def_vars(zs, ze, Sol_D.xarr, Sol_D.yarr, cosm, startup, Drho_rho, 1, 0);
         
-        Drho_rho=Solve_global_energetics(zs, ze, cosm, exten, temp_path, outputs.save_rest);
+        Drho_rho=Solve_global_energetics(zs, ze, cosm, path, exten, outputs.save_rest);
     }
 
     //==============================================================================================
@@ -246,7 +245,7 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE, Cosmos &
         //================================================================================
         if(output_spec && !(output_count%output_step_spec))
             
-            output_solution(output_count, temp_path, exten, zout, yg, T0, Te, Tg, Sol_D.xarr, Sz.y);
+            output_solution(output_count, path, exten, zout, yg, T0, Te, Tg, Sol_D.xarr, Sz.y);
 
         //================================================================================
         // output to grace (JPEG)
@@ -257,7 +256,7 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE, Cosmos &
             output_Grace(zout, write_JPEG_GRACE,
                          Sol_D.xarr, Sz.y,
                          Sol_D.xarr, Sz.y, Sz.y,
-                         exten, output_count, 6, temp_path);
+                         exten, output_count, 6, path);
 #endif
         
         output_count++;
