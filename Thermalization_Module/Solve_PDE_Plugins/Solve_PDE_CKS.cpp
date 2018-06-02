@@ -156,20 +156,12 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inputs_SPDE, Cosmo
     //==============================================================================================
     ofstream Dn_file, rho_file, rho_z_file, f_z_file;
     
-    open_files_SPDE(path,
-                    exten,
-                    Dn_file,
-                    rho_file,
-                    rho_z_file,
-                    f_z_file,
-                    output_rho,
-                    inputs_SPDE.write_output);
+    open_files_SPDE(path, exten, Dn_file, rho_file, rho_z_file, f_z_file, output_rho);
     
     //==============================================================================================
     // output simple redshift dependent functions
     //==============================================================================================
-    if(output_rho) output_fz_functions(f_z_file, zs, ze, cosm,
-                                                       inputs_SPDE.write_output);
+    if(output_rho) output_fz_functions(f_z_file, zs, ze, cosm);
 
     //==============================================================================================
 	// the main run
@@ -245,8 +237,7 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inputs_SPDE, Cosmo
         //================================================================================
         if(output_spec && !(output_count%output_step_spec))
             
-            output_solution(output_count, temp_path, exten, zout, yg, T0, Te, Tg, Sol_D.xarr, Sz.y,
-                            inputs_SPDE.write_output);
+            output_solution(output_count, temp_path, exten, zout, yg, T0, Te, Tg, Sol_D.xarr, Sz.y);
 
         //================================================================================
         // output to grace (JPEG)
@@ -273,8 +264,7 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inputs_SPDE, Cosmo
     //==============================================================================================
     double Tg=cosm.TCMB(zout)*define_PDE::Get_Tg_fac(), Te=(1.0+Sz.y.back())*Tg;
     
-    output_solution(Dn_file, zout, define_PDE::Get_yg(), T0, Te, Tg, Sol_D.xarr, Sz.y,
-                    inputs_SPDE.write_output);
+    output_solution(Dn_file, zout, define_PDE::Get_yg(), T0, Te, Tg, Sol_D.xarr, Sz.y);
 
     wait_f_r();
     
@@ -285,7 +275,7 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inputs_SPDE, Cosmo
 	if(out_put_GRACE && GraceIsOpen()) GraceClose();
 #endif
     
-    close_files_SPDE(Dn_file, rho_file, rho_z_file, f_z_file, output_rho, inputs_SPDE.write_output);
+    close_files_SPDE(Dn_file, rho_file, rho_z_file, f_z_file, output_rho);
 
     //==============================================================================================
 	// reset global pointers
