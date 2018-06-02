@@ -1134,13 +1134,10 @@ double DC_sumprod(const vector<double> &yarr, const vector<double> &zarr)
 }
 
 //======================================================================================
-//======================================================================================
-
-//======================================================================================
 // for checking and creating directories
 //======================================================================================
-
-bool check_if_dir_exits(string test_dir){
+bool check_if_dir_exits(string test_dir)
+{
     DIR* dir = opendir(test_dir.c_str());
     if (dir)
     {
@@ -1150,8 +1147,17 @@ bool check_if_dir_exits(string test_dir){
     else return 0; //Directory does not exist.
 }
 
-void create_directory(string dir){
+void create_directory_if_it_does_not_exit(string dir, bool message)
+{
     if(check_if_dir_exits(dir)) return;
-    else mkdir(dir.c_str(),S_IRWXU | S_IRWXG | S_IROTH | S_IXOTH);
+    else
+    {
+        if(message) cout << " Creating directory " << dir << endl;
+        mkdir(dir.c_str(), S_IRWXU | S_IRWXG | S_IROTH | S_IXOTH);
+    }
+    
+    return;
 }
 
+//======================================================================================
+//======================================================================================

@@ -183,7 +183,6 @@ void read_startup_data_parser(string filename,
     parser_read(pfc, "verbosity level CosmoTherm", ival, found, show_params);
     if(found) inp.verbosity=ival;
 
-
     //==============================================================================================
     // anisotropy mode
     //==============================================================================================
@@ -367,28 +366,21 @@ void read_startup_data_parser(string filename,
         if(found) inp.SPDE_pars.def_PDE_vars.include_HeII=(bool)ival;
     }
     
-    //---------------------------------------------------------------------------------------------
+    //==============================================================================================
     // Settings for output
-    //---------------------------------------------------------------------------------------------
+    //==============================================================================================
     parser_read(pfc, "write output", ival, found, show_params);
     if(found) inp.SPDE_pars.write_output=ival;
     
     parser_read(pfc, "path for output", sval, found, show_params);
-    if(found) inp.path=sval;
+    if(found) inp.SPDE_pars.path=inp.path=sval;
     
     parser_read(pfc, "addition to filename at end", sval, found, show_params);
-    if(found) inp.addname=sval;
-    
-    //==============================================================================================
-    // copy all parameters that are common and could have changed in startup
-    //==============================================================================================
-    inp.SPDE_pars.path=inp.path;
-    inp.SPDE_pars.addname=inp.addname;
-
+    if(found) inp.SPDE_pars.addname=inp.addname=sval;
    
-    //---------------------------------------------------------------------------------------------
+    //==============================================================================================
     // Settings for Grace output et al.
-    //---------------------------------------------------------------------------------------------
+    //==============================================================================================
     parser_read(pfc, "show video", ival, found, show_params);
     if(found) inp.SPDE_pars.Grace_video=ival;
 
@@ -398,20 +390,22 @@ void read_startup_data_parser(string filename,
     parser_read(pfc, "save JPEG from video", ival, found, show_params);
     if(found) inp.SPDE_pars.Grace_JPEG_save=ival;
     
-    
+    //==============================================================================================
+    // create directories if they do not exist
+    //==============================================================================================
     if(inp.SPDE_pars.Grace_file_save || inp.SPDE_pars.Grace_JPEG_save)
         inp.SPDE_pars.write_output = 1;
 
     if(inp.SPDE_pars.write_output)
-        create_directory(inp.path);
+        create_directory_if_it_does_not_exit(inp.path);
     
     if(inp.SPDE_pars.Grace_file_save){
-        create_directory(inp.path+"/temp");
-        create_directory(inp.path+"/temp"+"/Sol");
+        create_directory_if_it_does_not_exit(inp.path+"/temp");
+        create_directory_if_it_does_not_exit(inp.path+"/temp"+"/Sol");
     }
     if(inp.SPDE_pars.Grace_JPEG_save){
-        create_directory(inp.path+"/temp");
-        create_directory(inp.path+"/temp"+"/JPEG");
+        create_directory_if_it_does_not_exit(inp.path+"/temp");
+        create_directory_if_it_does_not_exit(inp.path+"/temp"+"/JPEG");
     }
 
     //==============================================================================================
