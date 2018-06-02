@@ -135,8 +135,7 @@ void Solve_scattering_Problem(double xmin, double xmax,
     //==============================================================================================
     // output initial condition
     //==============================================================================================
-    if(output_spec) output_solution(output_count++, temp_path, exten, zs, 0, Tg0, Te0, SPDE_D.xarr, Sz.y,
-                                    inp_SPDE.write_output);
+    if(output_spec) output_solution(output_count++, temp_path, exten, zs, 0, Tg0, Te0, SPDE_D.xarr, Sz.y);
 
     //================================================================================
     // output to grace (JPEG)
@@ -242,10 +241,8 @@ void Solve_scattering_Problem(double xmin, double xmax,
         //================================================================================
         if(output_spec && !(output_count%output_step_spec))
         {
-            output_solution(output_count, temp_path, exten, zout, yg, Tg, Te, SPDE_D.xarr, Sz.y,
-                            inp_SPDE.write_output);
-            output_solution_with_analytics(output_count, temp_path, exten, zout, Tg, Te, SPDE_D.xarr, Sz.y, cosm,
-                                           inp_SPDE.write_output);
+            output_solution(output_count, temp_path, exten, zout, yg, Tg, Te, SPDE_D.xarr, Sz.y);
+            output_solution_with_analytics(output_count, temp_path, exten, zout, Tg, Te, SPDE_D.xarr, Sz.y, cosm);
         }
 
         //================================================================================
@@ -276,8 +273,7 @@ void Solve_scattering_Problem(double xmin, double xmax,
     Dn_file.open(fname.c_str());
     Dn_file.precision(16);
     
-    output_solution(Dn_file, zout, def_PDE_thermalization_Get_yg(), Tg, Te, SPDE_D.xarr, Sz.y,
-                    inp_SPDE.write_output);
+    output_solution(Dn_file, zout, def_PDE_thermalization_Get_yg(), Tg, Te, SPDE_D.xarr, Sz.y;
 
     //==============================================================================================
     // pass back some info
@@ -293,8 +289,7 @@ void Solve_scattering_Problem(double xmin, double xmax,
                                  // distortion visibility function
                                  //def_PDE_thermalization_Get_DG31_G31()/Drho_rho,
                                  def_PDE_thermalization_Get_Drho_rho_d()/Drho_rho,
-                                 SPDE_D.xarr, Sz.y,
-                                 inp_SPDE.write_output);
+                                 SPDE_D.xarr, Sz.y);
 
     //==============================================================================================
     if(Te_mode==9)
@@ -308,8 +303,7 @@ void Solve_scattering_Problem(double xmin, double xmax,
                          //def_PDE_thermalization_Get_DG31_G31()/Drho_rho,
                          def_PDE_thermalization_Get_Drho_rho_d()/Drho_rho,
                          Drho_rho,
-                         SPDE_D.xarr, Sz.y,
-                         inp_SPDE.write_output);
+                         SPDE_D.xarr, Sz.y);
         
         double DN_N_shift=3.0*def_PDE_thermalization_Get_DT_Tg_shift_tot();
         double DN_N_f    =3.0*def_PDE_thermalization_Get_DT_Tg_shift_tot()
