@@ -166,6 +166,32 @@ Sourcetermlib:
 		@echo "done...";
 		
 #===============================================================================
+# dependencies
+#===============================================================================
+./CosmoTherm.o: ./CosmoTherm.cpp \
+			    ./CosmoTherm_Plugins/functions_Aniso_runmodes.cpp \
+			    ./CosmoTherm_Plugins/global_functions.cpp \
+			    ./CosmoTherm_Plugins/global_variables.cpp \
+			    ./CosmoTherm_Plugins/initial_setup.cpp
+
+./Thermalization_Module/Solve_PDE.o: ./Thermalization_Module/Solve_PDE.cpp \
+			  ./Thermalization_Module/Solve_PDE_Plugins/Solve_PDE_CKS.cpp \
+			  ./Thermalization_Module/Solve_PDE_Plugins/Solve_PDE_Grace.cpp \
+			  ./Thermalization_Module/Solve_PDE_Plugins/Solve_PDE_initialization.cpp \
+			  ./Thermalization_Module/Solve_PDE_Plugins/Solve_PDE_outputs.cpp \
+			  ./Thermalization_Module/Solve_PDE_Plugins/Solve_PDE_scatt.cpp
+
+./Thermalization_Module/define_PDE.o: ./Thermalization_Module/define_PDE.cpp \
+			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_CKS.cpp \
+			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_global_energetics.cpp \
+			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_heating.cpp \
+			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_initialization.cpp \
+			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_Kernel.cpp \
+			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_nu.cpp \
+			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_photon_injection_decay.cpp \
+			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_variable_access_and_update.cpp
+
+#===============================================================================
 # rules
 #===============================================================================
 
