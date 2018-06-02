@@ -367,7 +367,7 @@ void read_startup_data_parser(string filename,
     // Settings for output
     //==============================================================================================
     parser_read(pfc, "write output", ival, found, show_params);
-    if(found) inp.SPDE_pars.write_output=ival;
+    if(found) inp.SPDE_pars.write_outputs=ival;
     
     parser_read(pfc, "path for output", sval, found, show_params);
     if(found) inp.SPDE_pars.path=inp.path=sval;
@@ -391,10 +391,10 @@ void read_startup_data_parser(string filename,
     // create directories if they do not exist
     //==============================================================================================
     if(inp.SPDE_pars.Grace_file_save || inp.SPDE_pars.Grace_JPEG_save)
-        inp.SPDE_pars.write_output = 1;
+        inp.SPDE_pars.write_outputs = 1;
 
     bool dir_message=(inp.verbosity>1 ? 1 : 0);
-    if(inp.SPDE_pars.write_output)
+    if(inp.SPDE_pars.write_outputs)
         create_directory_if_it_does_not_exit(inp.path, dir_message);
     
     if(inp.SPDE_pars.Grace_file_save){
