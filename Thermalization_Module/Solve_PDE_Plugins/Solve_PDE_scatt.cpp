@@ -273,7 +273,7 @@ void Solve_scattering_Problem(double xmin, double xmax,
     Dn_file.open(fname.c_str());
     Dn_file.precision(16);
     
-    output_solution(Dn_file, zout, def_PDE_thermalization_Get_yg(), Tg, Te, SPDE_D.xarr, Sz.y;
+    output_solution(Dn_file, zout, def_PDE_thermalization_Get_yg(), Tg, Te, SPDE_D.xarr, Sz.y);
 
     //==============================================================================================
     // pass back some info
