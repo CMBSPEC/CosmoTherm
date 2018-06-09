@@ -5,6 +5,12 @@
 #define EVALODE_PERTURBED_H
 
 //========================================================================================
+// Saha solutions
+//========================================================================================
+double SahaBoltz_Xe_HeI(double T, double fHe, double Xe, double NH);
+double SahaBoltz_Xe_HI(double T, double fHe, double Xe, double NH);
+
+//========================================================================================
 // evaluation of Recfast-system
 //========================================================================================
 void evaluate_Recfast_System(double z, double Hz, double NH, double fHe, double TR,

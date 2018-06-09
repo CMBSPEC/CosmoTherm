@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "Definitions.h"
+#include "physical_consts.h"
 #include "evalode_perturbed_Rec.h"
 
 using namespace std;
@@ -113,6 +114,37 @@ double betaHe_func(double T)
 }
 
 using namespace AN_Recombination;
+
+//----------------------------------------------------------------------------------------------------------------
+// Saha solutions
+//----------------------------------------------------------------------------------------------------------------
+double SahaBoltz_Xe_HeI(double T, double fHe, double Xe, double NH)
+{
+    double AN_EionHeI  =3.93933e-18;         // HeI ionization energy in [J]
+    double AN_EionHeII =4.0*const_EH_inf_ergs*1.0e-7/(1.0+const_me_malp);
+    
+    double c1 = 2.0*PI*AN_mElect*AN_kBoltz*T/(AN_hPlanck*AN_hPlanck);
+    double NHm3=NH*1.0e+6;
+    double gHeI  = 4.0*pow(c1, 1.5)*exp(-AN_EionHeI /(AN_kBoltz*T))/NHm3;
+    double gHeII =     pow(c1, 1.5)*exp(-AN_EionHeII/(AN_kBoltz*T))/NHm3;
+    double XHeI1s=fHe*Xe*Xe/(gHeI*(Xe+gHeII)+Xe*Xe);
+    
+    return fHe-XHeI1s;
+}
+
+double SahaBoltz_Xe_HI(double T, double fHe, double Xe, double NH)
+{
+    // HeI ionization energy in [J]
+    //double AN_EionHI   =2.17869e-18;
+    double AN_EionHI   =const_EH_inf_ergs*1.0e-7/(1.0+const_me_mp);
+    
+    double c1 = 2.0*PI*AN_mElect*AN_kBoltz*T/(AN_hPlanck*AN_hPlanck);
+    double NHm3=NH*1.0e+6;
+    double g = pow(c1, 1.5)*exp(-AN_EionHI/(AN_kBoltz*T))/NHm3;
+    double X1s=Xe/(Xe+g);
+    
+    return 1.0-X1s;
+}
 
 //================================================================================================================
 // evaluation of Recfast-system

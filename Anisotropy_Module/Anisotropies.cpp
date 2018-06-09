@@ -405,6 +405,7 @@ void Anisotropies::define_initial_conditions(double z, double ktau, double *y, i
         define_initial_conditions_isoCDM(z, ktau, y, neq-n_rec);
         
         Amplitude=-cosm->Get_O_DM()/cosm->Get_O_b();
+        Amplitude=1.0e-3;
         
         define_initial_conditions_isobaryon(z, ktau, y, neq-n_rec);
     }
@@ -463,7 +464,6 @@ void Anisotropies::update_Anisotropy_z_data(double z, Anisotropy_z_data &Az)
         Az.rho_g=cosm->rho_gamma(z);
         Az.rho_Nu=cosm->rho_Nu(z);
         Az.sig_s2=pow(cosm->c_sb(z), 2);        
-//        cout << " cs= " << pow(cosm->c_sb(z), 2) << endl;
         
         Az.TCMB=cosm->TCMB(z);
         Az.NH=cosm->NH(z);
@@ -1208,6 +1208,15 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
         //================================================================================
         // output recombination
         //================================================================================
+        if(zout>=3500.0)
+        {
+            double fHe=cosm->fHe();
+            Sz.y[index_rec+0]=SahaBoltz_Xe_HeI(D.Az.TCMB, fHe, 1.0+fHe, D.Az.NH);
+            Sz.y[index_rec+1]=SahaBoltz_Xe_HI (D.Az.TCMB, fHe, 1.0+fHe, D.Az.NH);
+            Sz.y[index_rec+3+0]=SahaBoltz_Xe_HeI(D.Az.TCMB, fHe, 1.0+fHe, D.Az.NH);
+            Sz.y[index_rec+3+1]=SahaBoltz_Xe_HI (D.Az.TCMB, fHe, 1.0+fHe, D.Az.NH);
+        }
+        
         ofiler << 1.0/(1.0+zout) << " " << zout;
         for(int i=0; i<n_rec; i++) ofiler << " " << Sz.y[index_rec+i];
         double Xe_ref=Sz.y[index_rec+0] + Sz.y[index_rec+1];
