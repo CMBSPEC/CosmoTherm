@@ -30,6 +30,8 @@ struct Anisotropy_z_data
     double rho_g, rho_Nu;
     
     double Psi_m_Phi;
+    
+    double TCMB, NH;
 };
 
 struct Anisotropy_z_data_ODE_Solver
@@ -47,7 +49,8 @@ private:
     int index_Nu;
     int index_gamma;
     int index_gamma_P;
-    int n_Nu, n_gamma, n_gamma_P;
+    int index_rec;
+    int n_Nu, n_gamma, n_gamma_P, n_rec;
     
     int mem_index_eta;
     int mem_index_kD;
@@ -60,6 +63,14 @@ private:
     void define_initial_conditions_initial_velocity(double z, double ktau, double *y, int neq);
     void define_initial_conditions(double z, double kv, double *y, int neq);
     
+    void update_Anisotropy_z_data(double z, Anisotropy_z_data &Az);
+    
+    void compute_jacobian(int *neq, double *z, double *y, double *f, int col,
+                          double kv, Anisotropy_z_data &Az);
+    
+    void ODE_evaluation(int *neq, double *z, double *y, double *f, int col,
+                        double kv, Anisotropy_z_data &Az);
+
 public:
 
     //==============================================================================================
@@ -95,12 +106,7 @@ public:
     //==============================================================================================
     // solver modes
     //==============================================================================================
-    void update_Anisotropy_z_data(double z, Anisotropy_z_data &Az);
-    
-    void compute_jacobian(int *neq, double *z, double *y, double *f, int col, 
-                          double kv, Anisotropy_z_data &Az);
-    
-    void ODEdef_anisotropies(int *neq, double *z, double *y, double *f, int col, 
+    void ODEdef_anisotropies(int *neq, double *z, double *y, double *f, int col,
                              double kv, Anisotropy_z_data &Az);
     
     void solve_anisotropy(string path, double zs, double ze, double k_Mpc, 

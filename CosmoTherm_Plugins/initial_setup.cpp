@@ -204,10 +204,13 @@ void read_startup_data_parser(string filename,
     parser_read(pfc, "anisotropy kpts", ival, found, show_params);
     if(found) inp.kpts=ival;
     
-    parser_read(pfc, "kmin in Mpc^-1", dval, found, show_params);
+    parser_read(pfc, "anisotropy k in Mpc^-1", dval, found, show_params);
+    if(found) inp.k=dval;
+    
+    parser_read(pfc, "anisotropy kmin in Mpc^-1", dval, found, show_params);
     if(found) inp.kmin=dval;
 
-    parser_read(pfc, "kmax in Mpc^-1", dval, found, show_params);
+    parser_read(pfc, "anisotropy kmax in Mpc^-1", dval, found, show_params);
     if(found) inp.kmax=dval;
 
     //==============================================================================================

@@ -2348,14 +2348,18 @@ namespace ODE_solver_Rec
             //--------------------------------------------------------
             // solve equation for dY
             //--------------------------------------------------------
-            LA_error=ODE_Solver_Solve_LA_system_Anisotropies(*ODE_Solver_info.Jacobian_ptr, 
+/*            LA_error=ODE_Solver_Solve_LA_system_Anisotropies(*ODE_Solver_info.Jacobian_ptr,
                                                              ODE_Solver_info.F, 
                                                              ODE_Solver_info.dY, n_Nu, 1);
-           
-/*           LA_error=ODE_Solver_Solve_LA_system_GSL(*ODE_Solver_info.Jacobian_ptr, 
+*/
+           LA_error=ODE_Solver_Solve_LA_system_GSL(*ODE_Solver_info.Jacobian_ptr,
                                                     ODE_Solver_info.F, 
                                                     ODE_Solver_info.dY, 1);
-*/           
+/*
+            LA_error=ODE_Solver_Solve_LA_system(*ODE_Solver_info.Jacobian_ptr,
+                                                ODE_Solver_info.F,
+                                                ODE_Solver_info.dY, 1);
+*/
             //--------------------------------------------------------
             // if nan was produced return main
             //--------------------------------------------------------

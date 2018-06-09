@@ -12,7 +12,7 @@ struct Parameters_form_initfile {
     
     int pertmode;                    // for anisotropy computations
     int lmax, kpts;
-    double kmin, kmax;               // in Mpc^-1
+    double k, kmin, kmax;            // in Mpc^-1
     
     //==============================================================================================
     // cosmological parameter structure as defined in Cosmos.h --> Class Cosmos

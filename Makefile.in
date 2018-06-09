@@ -120,7 +120,8 @@ OBJSPDE = ./Thermalization_Module/Solve_PDE.o \
         ./Thermalization_Module/Thermalization_Tools/Spectral_functions.o \
         ./Thermalization_Module/Thermalization_Tools/Gaunt_factors.o
 
-OBJSANISO = ./Anisotropy_Module/Anisotropies.o
+OBJSANISO = ./Anisotropy_Module/Anisotropies.o \
+			./Anisotropy_Module/evalode_perturbed_Rec.o
 
 OBJSSOURCE = ./Atomic_Source_Module/Collisional_cross_sections.o \
 			 ./Atomic_Source_Module/LA_solver.o \

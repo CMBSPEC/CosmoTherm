@@ -363,12 +363,12 @@ int main(int narg, char *args[])
     {
         print_message(" Starting perturbation computation");
         
-        parameters.path+=parameters.addname;
-        int lmax=parameters.lmax;
+        parameters.path+="Aniso";
+        int lmax_g=parameters.lmax, lmax_Nu=2*lmax_g;
         double nS=SPDE_pars.def_PDE_vars.nS;
         double n_run=SPDE_pars.def_PDE_vars.nrun;
         
-        cout << lmax << " " << nS << " " << n_run << endl;
+        cout << lmax_g << " " << nS << " " << n_run << " k= " << parameters.k << " Mpc^-1" << endl;
         cout << parameters.path << endl;
         wait_f_r();
 
@@ -376,7 +376,7 @@ int main(int narg, char *args[])
         
         Aniso.set_perturbation_mode(parameters.pertmode);
         
-        Aniso.solve_anisotropy(parameters.path, zstart, zend, 1.0e+2, 12, 25);
+        Aniso.solve_anisotropy(parameters.path, zstart, zend, parameters.k, lmax_g, lmax_Nu);
     }
     
     //=======================================================================================
@@ -384,7 +384,7 @@ int main(int narg, char *args[])
     {
         print_message(" Starting perturbation computation");
 
-        parameters.path+=parameters.addname;
+        parameters.path+="Aniso";
         int lmax=parameters.lmax;
         double nS=SPDE_pars.def_PDE_vars.nS;
         double n_run=SPDE_pars.def_PDE_vars.nrun;
