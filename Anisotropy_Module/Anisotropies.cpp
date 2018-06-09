@@ -34,7 +34,7 @@
 using namespace std;
 using namespace ODE_solver_Rec;
 
-bool num_jac=0;
+bool num_jac=1;
 bool include_Pol=1;
 
 int pert_mode=0;  // 0: adiabatic
@@ -387,6 +387,7 @@ void Anisotropies::define_initial_conditions_initial_velocity(double z, double k
 void Anisotropies::define_initial_conditions(double z, double ktau, double *y, int neq)
 {
     Amplitude=1.0;
+    Amplitude=1.0e-3;
     
     for(int k=0; k<neq; k++) y[k]=0;
     
@@ -423,8 +424,10 @@ void Anisotropies::define_initial_conditions(double z, double ktau, double *y, i
         y[index_rec+0]=cosm->fHe();   // XeHe
         y[index_rec+1]=1.0;           // XeH
         y[index_rec+2]=cosm->TCMB(z); // Te
-        y[index_rec+3]=0.0;           // Delta XeH
-        y[index_rec+4]=0.0;           // Delta Te
+        //
+        y[index_rec+3+0]=cosm->fHe();   // XeHe
+        y[index_rec+3+1]=1.0;           // XeH
+        y[index_rec+3+2]=cosm->TCMB(z); // Te
     }
     
     return;
@@ -839,6 +842,13 @@ void Anisotropies::compute_jacobian(int *neq, double *z, double *y, double *f, i
                                         cosm->fHe(), Az.TCMB,
                                         &y[index_rec], &f[index_rec], 3);
 
+        if(rec_col>=3 && rec_col<6 )
+            evaluate_Recfast_System_dyi(rec_col, Az.zv, Az.Hz, Az.NH*(1.0+y[3]),
+                                        cosm->fHe(), Az.TCMB*(1.0+y[index_gamma+0]),
+                                        &y[index_rec+3], &f[index_rec+3], 3);
+
+        throw_error("Anisotropies::compute_jacobian", "analytic jacobian not working yet", -1);
+        
         for(int k=0; k<n_rec; k++) f[index_rec+k]/=Az.deta_dz;
     }
 
@@ -960,7 +970,11 @@ void Anisotropies::ODE_evaluation(int *neq, double *z, double *y, double *f, int
     {
         evaluate_Recfast_System(Az.zv, Az.Hz, Az.NH, cosm->fHe(), Az.TCMB,
                                 &y[index_rec], &f[index_rec], 3);
-        
+
+        evaluate_Recfast_System(Az.zv, Az.Hz, Az.NH*(1.0+delta_b),
+                                cosm->fHe(), Az.TCMB*(1.0+Theta0),
+                                &y[index_rec+3], &f[index_rec+3], 3);
+
         for(int k=0; k<n_rec; k++) f[index_rec+k]/=Az.deta_dz;
     }
 
@@ -1021,7 +1035,7 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
     index_gamma_P=index_gamma+n_gamma;
 
     // recombination equations
-    n_rec=5; // XeHe, XeH, Te, DXe_H, DTe
+    n_rec=6; // XeHe, XeH, Te + same but perturbed
     index_rec=index_gamma_P+n_gamma_P;
     
     // total number of equations
@@ -1196,8 +1210,15 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
         //================================================================================
         ofiler << 1.0/(1.0+zout) << " " << zout;
         for(int i=0; i<n_rec; i++) ofiler << " " << Sz.y[index_rec+i];
-        ofiler << " " << Sz.y[index_rec+0] + Sz.y[index_rec+1]
-               << " " << Sz.y[index_rec+2]/D.Az.TCMB;
+        double Xe_ref=Sz.y[index_rec+0] + Sz.y[index_rec+1];
+        double Te_ref=Sz.y[index_rec+2];
+        double Xe_pert=Sz.y[index_rec+3+0] + Sz.y[index_rec+3+1];
+        double Te_pert=Sz.y[index_rec+3+2];
+
+        ofiler << " " << Xe_ref << " " << Te_ref/D.Az.TCMB
+               << " " << Xe_pert-Xe_ref << " " << Xe_pert/Xe_ref-1.0
+               << " " << (Te_pert-Te_ref)/D.Az.TCMB << " " << Te_pert/Te_ref-1.0
+               << " " << Sz.y[index_gamma];
         ofiler << endl;
         
         //================================================================================

@@ -244,4 +244,21 @@ void evaluate_Recfast_System_dyi(int col, double z, double Hz, double NH, double
 }
 
 //================================================================================================================
+// perturbed recombination equations
+//================================================================================================================
+void evaluate_Recfast_System_perturbed(double z, double Hz, double NH, double fHe, double TR,
+                                       double delta_b, double delta_g,
+                                       double y[], double fvec[], int n)
+{
+    vector<double> f0(n), f1(n);
+
+    evaluate_Recfast_System(z, Hz, NH*(1.0+delta_b), fHe, TR*(1.0+delta_g/4.0), y, &f1[0], n);
+    evaluate_Recfast_System(z, Hz, NH, fHe, TR, y, &f0[0], n);
+
+    for(int k=0; k<n; k++) fvec[k]=f1[k]-f0[k];
+    
+    return;
+}
+
+//================================================================================================================
 //================================================================================================================
