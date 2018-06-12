@@ -971,7 +971,8 @@ void Anisotropies::ODE_evaluation(int *neq, double *z, double *y, double *f, int
         evaluate_Recfast_System(Az.zv, Az.Hz, Az.NH, cosm->fHe(), Az.TCMB,
                                 &y[index_rec], &f[index_rec], 3);
 
-        evaluate_Recfast_System(Az.zv, Az.Hz, Az.NH*(1.0+delta_b),
+        double delta_H=Psi-f[3]/3.0/Az.Hc;
+        evaluate_Recfast_System(Az.zv, Az.Hz*(1.0+delta_H), Az.NH*(1.0+delta_b),
                                 cosm->fHe(), Az.TCMB*(1.0+Theta0),
                                 &y[index_rec+3], &f[index_rec+3], 3);
 
@@ -1227,7 +1228,8 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
         ofiler << " " << Xe_ref << " " << Te_ref/D.Az.TCMB
                << " " << Xe_pert-Xe_ref << " " << Xe_pert/Xe_ref-1.0
                << " " << (Te_pert-Te_ref)/D.Az.TCMB << " " << Te_pert/Te_ref-1.0
-               << " " << Sz.y[index_gamma];
+               << " " << -Sz.y[index_gamma]/Amplitude << " " << -Sz.y[3]/Amplitude
+               << " " << -(Xe_pert/Xe_ref-1.0)/Amplitude << " " << -(Te_pert/Te_ref-1.0)/Amplitude;
         ofiler << endl;
         
         //================================================================================
