@@ -380,7 +380,7 @@ int main(int narg, char *args[])
     }
     
     //=======================================================================================
-    else if(parameters.runmode=="Aniso" || parameters.runmode=="Aniso_fast")
+    else if(parameters.runmode=="Aniso" || parameters.runmode=="Aniso_fast" || parameters.runmode=="Aniso_rework")
     {
         print_message(" Starting perturbation computation");
 
@@ -399,7 +399,22 @@ int main(int narg, char *args[])
         if(parameters.runmode=="Aniso")   Aniso.solve_anisotropy(parameters.path, 
                                                    zstart, zend,
                                                    parameters.kmin, parameters.kmax,
-                                                   parameters.kpts, lmax, lmax);
+                                                   parameters.kpts, lmax, lmax);        
+        else if(parameters.runmode=="Aniso_rework") 
+        {
+            vector<double> pippo;
+            pippo.push_back(parameters.kmin);
+//             pippo.push_back(parameters.kmax);
+//             Aniso.solve_anisotropy_rework(parameters.path, 
+//                                             zstart, zend,
+//                                             pippo,
+//                                             parameters.kpts, lmax, lmax, false);
+            
+            Aniso.solve_anisotropy_rework(parameters.path, 
+                                            zstart, zend,
+                                            pippo,
+                                            1, lmax, lmax, false);
+        }
         else 
             Aniso.solve_anisotropy_fast(parameters.path, 
                                         zstart, zend,

@@ -50,7 +50,9 @@ private:
     int index_gamma;
     int index_gamma_P;
     int index_rec;
+    int index_mu, index_y;
     int n_Nu, n_gamma, n_gamma_P, n_rec;
+    int n_mu, n_y;
     
     int mem_index_eta;
     int mem_index_kD;
@@ -70,6 +72,8 @@ private:
     
     void ODE_evaluation(int *neq, double *z, double *y, double *f, int col,
                         double kv, Anisotropy_z_data &Az);
+    
+    void prepare_output_files(vector<ofstream> &ofile, string sspecie, string end, int numk);
 
 public:
 
@@ -120,6 +124,10 @@ public:
                                double k_inv_Mpc_min, double k_inv_Mpc_max,
                                string &end,
                                int nk=2, int n_gamma=4, int n_Nu=4);
+    
+    void solve_anisotropy_rework(string path, double zs, double ze, 
+                          vector<double> k_inv_Mpc,
+                          int nk=2, int n_gamma=4, int n_Nu=4, bool is_fast= false);
     
     void compute_approximations(string path, double zs, double ze);
     
