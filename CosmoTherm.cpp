@@ -404,16 +404,16 @@ int main(int narg, char *args[])
         {
             vector<double> pippo;
             pippo.push_back(parameters.kmin);
-//             pippo.push_back(parameters.kmax);
-//             Aniso.solve_anisotropy_rework(parameters.path, 
-//                                             zstart, zend,
-//                                             pippo,
-//                                             parameters.kpts, lmax, lmax, false);
-            
+            pippo.push_back(parameters.kmax);
             Aniso.solve_anisotropy_rework(parameters.path, 
                                             zstart, zend,
                                             pippo,
-                                            1, lmax, lmax, false);
+                                            parameters.kpts, lmax, lmax, false);
+            
+//             Aniso.solve_anisotropy_rework(parameters.path, 
+//                                             zstart, zend,
+//                                             pippo,
+//                                             1, lmax, lmax, false);
         }
         else 
             Aniso.solve_anisotropy_fast(parameters.path, 

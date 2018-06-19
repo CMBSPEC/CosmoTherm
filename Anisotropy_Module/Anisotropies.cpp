@@ -1800,6 +1800,7 @@ void compute_mu_y_parts(string path, string end, double zmuy, double nS_l, doubl
 //==================================================================================================
 void output_photon_solution(ofstream &of, int index_g, int n_gamma, ODE_solver_Solution &Sz)
 {
+    //[ARAVE] in my opinion the output format might be rethought
     of << "# solutions for the theta_l of the photon field as a function redshift.\n" 
        << "# The first few mode functions are shown.\n#" << endl; 
     
@@ -1830,18 +1831,13 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
     
     index_gamma=index_Nu+n_Nu;        
     n_gamma=(int)max(n_g, 4);
-        cout << index_gamma << endl;
-    
     
     //if(include_Pol) n_gamma_P=n_gamma;
     //else n_gamma_P=10;
     n_gamma_P=n_gamma;
-    index_gamma_P=index_gamma+n_gamma_P;    
-    cout << index_gamma_P << endl;    
+    index_gamma_P=index_gamma+n_gamma_P;
     
     int neq=index_gamma+n_gamma+n_gamma_P;
-    
-    cout << "neq= " << neq << endl;
     
     index_v_b=index_Nu-1;
     index_rho_gamma=index_gamma;
@@ -1870,12 +1866,6 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
     // sort vector
     //==============================================================================================
     gsl_sort (&kvals[0], 1, nk);
-    
-    cout << pmax << "\t" << lgkmin << "\t" << lgkmax << "\t" << nk << endl;
-
-    for(int i = 0; i< kvals.size(); i++){
-        cout << kvals[i] << endl;
-    }
         
     //==============================================================================================
     // allocate memory
@@ -1921,8 +1911,6 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
         ofilezg[i].precision(16);
     }
     
-
-    
     double dz_z=1.0e-2, dzmax_fac=1.0e-1;
     double zin=zs, zout, dz, k_horizon, kD;
     int lmin=nk-1, lmax=nk-1;
@@ -1946,7 +1934,6 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
         // initial condition & memory when mode will be evolved
         //================================================================================
         double eta=eta_loc(zin);
-        cout << eta << endl;
         
         for(int l=lmin; l>=0 && (kvals[l]>0.0001*k_horizon || zout<=1.0e+4); l--)
         {
@@ -2651,13 +2638,11 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
     index_Nu= neq;
     n_Nu= (int)max(n_N, 4);
     neq += n_Nu;
-    cout << index_Nu << endl;
     
     // Photons equations
     index_gamma= neq;        
     n_gamma= (int)max(n_g, 4);
     neq += n_gamma;
-        cout << index_gamma << endl;
     
     // Polarization recombination equations
     //if(include_Pol) n_gamma_P=n_gamma; //[ARAVE] to be removed?
@@ -2665,9 +2650,6 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
     index_gamma_P= neq;
     n_gamma_P= n_gamma;
     neq += n_gamma_P;
-        cout << index_gamma_P << endl;
-    
-    cout << "neq= " << neq << endl;
 
 //     // Recombination (homogeneous + perturbations) equations
 //     index_rec= neq;
@@ -2723,13 +2705,7 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
 //         //==============================================================================================
 //         gsl_sort (&kvals[0], 1, nk);
     }
-    
-    cout << pmax << "\t" << lgkmin << "\t" << lgkmax << "\t" << nk << endl;
-    
-    for(int i = 0; i< kvals.size(); i++){
-        cout << kvals[i] << endl;
-    }
-        
+            
     //==============================================================================================
     // allocate memory
     //==============================================================================================
@@ -2750,7 +2726,7 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
         tols[l].abs.resize(neq, 1.0e-40);
         
         //Increased precision is needed for the recombination part. Hardcoded here
-//         for(int k=0; k<n_rec; k++) tols[l].rel[index_rec+k]=1.0e-6;
+        for(int k=0; k<n_rec; k++) tols[l].rel[index_rec+k]=1.0e-6;
         
         D[l].Az.zv=-1.0;
         D[l].kv=kvals[l];
@@ -2763,13 +2739,41 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
     //==============================================================================================
     // output files
     //==============================================================================================
-    string fname=path+".heat.z"+end;
-    ofstream ofilez(fname.c_str());
-    ofilez.precision(16);
     
-    fname=path+".ensemble.z"+end;
-    ofstream ofileen(fname.c_str());
-    ofileen.precision(16);
+    string fname;
+    ofstream ofile;//[ARAVE] this is a temporary workaround because I want the new function to produce exactly the same output for comparison
+    ofstream ofilez;// It will need to be cleaned a bit when we'll decide exactly what info we want to print
+    ofstream ofileen;
+    
+    if(nk == 1){
+        fname=path+end;
+        ofile.open(fname.c_str());
+        if(!ofile){
+//         [TODO] print_error should be a global function
+            cerr << " PLACEHOLDER ERROR MESSAGE: In solve_anisotropy_rework: unable to open output file \"" << fname << "\"\n\n";
+            exit(1);
+        }
+        ofile.precision(16);
+    }
+    else{
+        fname=path+".heat.z"+end;
+        ofilez.open(fname.c_str());
+        if(!ofilez){
+//         [TODO] print_error should be a global function
+            cerr << " PLACEHOLDER ERROR MESSAGE: In solve_anisotropy_rework: unable to open output file \"" << fname << "\"\n\n";
+            exit(1);
+        }
+        ofilez.precision(16);
+    
+        fname=path+".ensemble.z"+end;
+        ofileen.open(fname.c_str());
+        if(!ofileen){
+//         [TODO] print_error should be a global function
+            cerr << " PLACEHOLDER ERROR MESSAGE: In solve_anisotropy_rework: unable to open output file \"" << fname << "\"\n\n";
+            exit(1);
+        }
+        ofileen.precision(16);
+    }
 
 //     ofstream ofilezg[6];
     const int num_output_k= 6; //[ARAVE] this *has* to go in the .ini file
@@ -2810,9 +2814,8 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
         // initial condition & memory when mode will be evolved
         //================================================================================
         double eta=eta_loc(zin);
-        cout << eta << endl;
         
-        for(int l=lmin; l>=0 && (kvals[l]>0.0001*k_horizon || zout<=1.0e+4); l--)
+        for(int l=lmin; l>=0 && (kvals[l]>0.0001*k_horizon || zout<=1.0e+4); l--)//[ARAVE] all this should be fine even for single wavelenght
         {
             Sz[l].z=zin;
             define_initial_conditions(zin, kvals[l]*eta, &Sz[l].y[0], neq);
@@ -2826,6 +2829,9 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
         }
 
         for(int l=lmax; l>=0 && kvals[l]>4.0*kD && zout>1.0e+4; l--) lmax--;
+        //[ARAVE] to improve readability maybe replace with
+        // while(lmax >=0 && kvals[lmax]>4.0*kD && zout>1.0e+4) lmax--;
+        // also, zout is not a function of lmax, are we sure the condition is needed?
        
         eta=eta_loc(zout);
         
@@ -2849,6 +2855,27 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
                                                   dzmax_fac*fabs(zout-zin), 
                                                   Sz[l], ODE_Solver_info[l], n_Nu);
 
+        if(nk == 1)
+        {
+            //================================================================================
+            // output phi, dark matter & baryon
+            //================================================================================
+            ofile << 1.0/(1.0+zout) << " " << zout;
+            for(int i=0; i<5; i++) ofile << " " << Sz[0].y[i];
+            
+            //================================================================================
+            // approximation for potential
+            //================================================================================
+            ofile << " " << Phi_f(zout, kvals[0]);
+            
+            //================================================================================
+            // approximation for monopole and dipole
+            //================================================================================
+            ofile << " " << Theta0_f(zout, kvals[0]) 
+                << " " << Theta1_f(zout, kvals[0]) 
+                << " " << Theta2_f(zout, kvals[0]);
+        }
+            
 #ifdef OPENMP_ACTIVATED    
 #pragma omp parallel for default(shared)	
 #endif	
@@ -2859,9 +2886,15 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
         }
         
         //================================================================================
+        // Set Output
+        //================================================================================
+        //[ARAVE] write a nice function that take care of all the output
+        
+        //================================================================================
         // photon solution as function of k
         //================================================================================
-        if(!(outcount%outstep_k))
+        
+        if(!(outcount%outstep_k) && nk != 1)
         {
             //============================================================================
             // phi, delta_dm, v_dm, delta_b, v_b
@@ -2946,9 +2979,109 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
         }            
 
         //================================================================================
-        // photon solution as function of z for selected k-modes
+        // solutions as function of z for selected k-modes
         //================================================================================
-        if(!(outcount%outstep))
+        if(nk == 1)
+        {                
+            //================================================================================
+            // [ARAVE] what is this? We already printed it before...
+            //================================================================================
+            for(int i=0; i<5; i++) ofile << " " << Sz[0].y[i];        
+
+            ofile << " " << D[0].Az.Psi_m_Phi;
+        
+            ofile << endl;
+            
+            //================================================================================
+            // output neutrinos
+            //================================================================================
+            ofileznu[0] << 1.0/(1.0+zout) << " " << zout;
+            for(int i=0; i<n_Nu; i++) ofileznu[0] << " " << Sz[0].y[index_Nu+i];
+
+            for(int i=0; i<3; i++) ofileznu[0] << " " << "pippo" /*dyn[index_Nu+i]*/;        
+                    
+            ofileznu[0] << endl;
+            
+            //================================================================================
+            // check scaling [ARAVE] what's all this? do we want to maintain it? note that it's set to 1 in the end regardless of the pert_mode
+            //================================================================================
+            double scale=1.0;
+            
+            if(pert_mode==0) scale=1.0/(1.0+4.0/15.0*cosm->R_Nu(zout));
+            
+            else if(pert_mode==1) 
+            {
+                double k_eq=cosm->k_eq();
+                double fac=cosm->Get_O_b()/cosm->Get_O_m();
+
+                scale=-fac*sqrt(6.0)/4.0*(k_eq/kvals[0])*(1.0-4.0/15.0*cosm->R_Nu(zout));
+                //scale=-fac*sqrt(6.0)/4.0*(k_eq/kv)/(1.0+2.0/5.0*cosm->R_Nu(zout)); 
+            }
+            
+            else if(pert_mode==2 || pert_mode==5)
+            {
+                double k_eq=cosm->k_eq();
+                double fac=cosm->Get_O_DM()/cosm->Get_O_m();
+            
+                scale=-fac*sqrt(6.0)/4.0*(k_eq/kvals[0])*(1.0-4.0/15.0*cosm->R_Nu(zout));
+                //scale=-fac*sqrt(6.0)/4.0*(k_eq/kv)/(1.0+2.0/5.0*cosm->R_Nu(zout)); 
+            }     
+            
+            else if(pert_mode==3) 
+                scale=-2.0/5.0*cosm->R_Nu(zout)/(1.0-cosm->R_Nu(zout))/(1.0+3.0/5.0*cosm->R_Nu(zout));
+    //            scale=-2.0/5.0*cosm->R_Nu(zout)/(1.0-cosm->R_Nu(zout))/(1.0+8.0/15.0*cosm->R_Nu(zout));
+
+            else if(pert_mode==4) 
+                scale=-cosm->R_Nu(zout)/(1.0-cosm->R_Nu(zout))*sqrt(3.0)*3.0/5.0/(1.0+6.0/5.0*cosm->R_Nu(zout));
+            
+            scale*=1.0e-20+exp(-pow(kvals[0]/kD_spl(zout), 2));
+
+            //================================================================================
+            // no scaling
+            //================================================================================
+            scale=1.0;
+            
+            //================================================================================
+            // output photons
+            //================================================================================
+            ofilezg[0] << 1.0/(1.0+zout) << " " << zout;
+            for(int i=0; i<n_gamma; i++) ofilezg[0] << " " << Sz[0].y[index_gamma+i]/scale*pow(-1.0, i)*sqrt(2.0*i+1.0);
+
+            for(int i=0; i<2; i++) ofilezg[0] << " " << "pippo" /*dyn[index_gamma+i]*/;        
+
+            ofilezg[0] << " " << Sz[0].y[index_gamma]/(1.0e-20+exp(-pow(kvals[0]/kD_spl(zout), 2))) << " "
+                << cos(cosm->r_s(zout)*kvals[0]) << " " << sin(cosm->r_s(zout)*kvals[0]) << endl;
+            
+            //================================================================================
+            // output recombination
+            //================================================================================
+            if(zout>=3500.0)
+            {
+                double fHe=cosm->fHe();
+                Sz[0].y[index_rec+0]=SahaBoltz_Xe_HeI(D[0].Az.TCMB, fHe, 1.0+fHe, D[0].Az.NH);
+                Sz[0].y[index_rec+1]=SahaBoltz_Xe_HI (D[0].Az.TCMB, fHe, 1.0+fHe, D[0].Az.NH);
+                Sz[0].y[index_rec+3+0]=SahaBoltz_Xe_HeI(D[0].Az.TCMB, fHe, 1.0+fHe, D[0].Az.NH);
+                Sz[0].y[index_rec+3+1]=SahaBoltz_Xe_HI (D[0].Az.TCMB, fHe, 1.0+fHe, D[0].Az.NH);
+            }
+            
+            ofilezrec[0] << 1.0/(1.0+zout) << " " << zout;
+            for(int i=0; i<n_rec; i++) ofilezrec[0] << " " << Sz[0].y[index_rec+i];
+            double Xe_ref=Sz[0].y[index_rec+0] + Sz[0].y[index_rec+1];
+            double Te_ref=Sz[0].y[index_rec+2];
+            double Xe_pert=Sz[0].y[index_rec+3+0] + Sz[0].y[index_rec+3+1];
+            double Te_pert=Sz[0].y[index_rec+3+2];
+
+            ofilezrec[0] << " " << Xe_ref << " " << Te_ref/D[0].Az.TCMB
+                << " " << Xe_pert-Xe_ref << " " << Xe_pert/Xe_ref-1.0
+                << " " << (Te_pert-Te_ref)/D[0].Az.TCMB << " " << Te_pert/Te_ref-1.0
+                << " " << -Sz[0].y[index_gamma]/Amplitude << " " << -Sz[0].y[3]/Amplitude
+                << " " << -(Xe_pert/Xe_ref-1.0)/Amplitude << " " << -(Te_pert/Te_ref-1.0)/Amplitude;
+            ofilezrec[0] << endl;
+            
+            //================================================================================
+            
+        }
+        else if(!(outcount%outstep))
         {
             output_photon_solution(ofilezg[0], index_gamma, n_gamma, Sz[(nk-1)/5]);
             output_photon_solution(ofilezg[1], index_gamma, n_gamma, Sz[(nk-1)/4]);
@@ -3131,8 +3264,15 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
     }
     while(zout>ze);
     
-    ofilez.close();
-    ofileen.close();
+    //==============================================================================================
+    // close all output files
+    //==============================================================================================
+
+    if(nk == 1) ofile.close();
+    else{
+        ofilez.close();
+        ofileen.close();
+    }
     for(int i=0; i<num_output_k; i++) ofilezg[i].close();//[TODO] implement a function that closes everything in one go
     for(int i=0; i<num_output_k; i++) ofileznu[i].close();// that way if we put more output files in the future we don't have to bother closing them one by one
     for(int i=0; i<num_output_k; i++) ofilezrec[i].close();
@@ -3140,6 +3280,10 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
     for(int l=0; l<nk; l++) clear_memory(Sz[l], tols[l]);
     for(int l=lmin+1; l<nk; l++) clear_SolverData(ODE_Solver_info[l]);
     
+    //==============================================================================================
+    // free structures
+    //==============================================================================================
+
     delete [] Sz;
     delete [] tols;
     delete [] ODE_Solver_info;
