@@ -2651,10 +2651,10 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
     n_gamma_P= n_gamma;
     neq += n_gamma_P;
 
-//     // Recombination (homogeneous + perturbations) equations
-//     index_rec= neq;
-//     n_rec= 6; // XeHe, XeH, Te + same but perturbed
-//     neq += n_rec;
+    // Recombination (homogeneous + perturbations) equations
+    index_rec= neq;
+    n_rec= 6; // XeHe, XeH, Te + same but perturbed
+    neq += n_rec;
 //     
 //     // mu-distortions equations
 //     index_mu= neq;
@@ -2718,7 +2718,7 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
     for(int l=0; l<nk; l++) //[ARAVE] all this should be fine even for single wavelenght
     {
         //Initialize solutions and derivatives
-        Sz[l].y .resize(neq, 1.0e-40); //[ARAVE] This is initialized to 1.0e-40 in single wavelenght.  check if it is irrelevant or not
+        Sz[l].y .resize(neq, 1.0e-50); //[ARAVE] This is initialized to 1.0e-50 in single wavelenght.  check if it is irrelevant or not
         Sz[l].dy.resize(neq, 0.0);
         
         //Initialize standard tollerance
@@ -2791,7 +2791,7 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
     // redshift loop
     //==============================================================================================
     
-    double dz_z=1.0e-2, dzmax_fac=1.0e-1;
+    double dz_z=2.0e-3, dzmax_fac=1.0e-1;//[TODO] put those in precision ifile!
     double zin=zs, zout, dz, k_horizon, kD;
     int lmin=nk-1, lmax=nk-1;
     int outcount=0, outstep=20;
@@ -2854,6 +2854,14 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
                                                   1.0e-6*fabs(zout-zin), 
                                                   dzmax_fac*fabs(zout-zin), 
                                                   Sz[l], ODE_Solver_info[l], n_Nu);
+            
+        if(nk == 1)
+        {
+            cout << zout << " " << Sz[0].y[0]
+                 << " rec: " << Sz[0].y[index_rec+0] << " "
+                         << Sz[0].y[index_rec+1] << " "
+                         << Sz[0].y[index_rec+2] << endl;
+        }
 
         if(nk == 1)
         {
@@ -3094,7 +3102,7 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
         //================================================================================
         // compute power
         //================================================================================
-        if(!(outcount%outstep))
+        if(!(outcount%outstep) && nk != 1)
         {
             ofileen << 1.0/(1.0+zout) << " " << zout;
             cout << endl;
