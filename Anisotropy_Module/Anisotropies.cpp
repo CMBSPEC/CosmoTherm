@@ -2353,8 +2353,8 @@ void Anisotropies::solve_anisotropy_fast(string path, double zs, double ze,
     // output files
     //==============================================================================================
     string fname=path+".sources.z"+end;
-    ofstream ofilez(fname.c_str());
-    ofilez.precision(16);
+    ofstream ofilezsource(fname.c_str());
+    ofilezsource.precision(16);
     
     //==============================================================================================
     fname=path+".heating.var_nS"+end;
@@ -2407,7 +2407,7 @@ void Anisotropies::solve_anisotropy_fast(string path, double zs, double ze,
                                                                num_jac);
             lmin--;
         }
-        
+                
         //for(int l=lmax; l>=0 && kvals[l]>3.5*kD && zout>1.0e+4; l--) lmax--;
         
         eta=eta_loc(zout);
@@ -2419,7 +2419,7 @@ void Anisotropies::solve_anisotropy_fast(string path, double zs, double ze,
                  << " ( kmin= " << kvals[(int)max(lmin,0)]*const_Mpc << " lmin = " << lmin+1
                  << " | kmax= " << kvals[(int)max(lmax,0)]*const_Mpc << " lmax = " << lmax+1
                  << " ) " << endl;
-        
+                         
         //================================================================================
         // do time-step
         //================================================================================
@@ -2431,7 +2431,7 @@ void Anisotropies::solve_anisotropy_fast(string path, double zs, double ze,
                                                   1.0e-6*fabs(zout-zin), 
                                                   dzmax_fac*fabs(zout-zin), 
                                                   Sz[l], ODE_Solver_info[l], n_Nu);
-        
+                    
 #ifdef OPENMP_ACTIVATED    
 #pragma omp parallel for default(shared)	
 #endif	
@@ -2452,6 +2452,7 @@ void Anisotropies::solve_anisotropy_fast(string path, double zs, double ze,
         
         lzero=lmax+1;
 
+
         //ofilez << " # Source functions " << endl;
         //ofilez << " z, taudot*Sav, taudot*SH, taudot*SE, taudot*Sea," <<;
         //ofilez << " taudot*SYSZ, taudot*Sav, taudot*yg1" << endl;
@@ -2466,7 +2467,7 @@ void Anisotropies::solve_anisotropy_fast(string path, double zs, double ze,
             //============================================================================
             double dtau_fac=fabs(cosm->dtau_C_dz(zout));
             
-            ofilez << 1.0/(1.0+zout);
+            ofilezsource << 1.0/(1.0+zout);
             cout << endl;
             
             double Sac=0;
@@ -2492,7 +2493,7 @@ void Anisotropies::solve_anisotropy_fast(string path, double zs, double ze,
             //============================================================================
             // output of source terms
             //============================================================================
-            ofilez << " " << Sac*dtau_fac;
+            ofilezsource << " " << Sac*dtau_fac;
             cout << " total heating all(!): " << Sac*dtau_fac << endl;
             cout << endl;
             
@@ -2510,19 +2511,19 @@ void Anisotropies::solve_anisotropy_fast(string path, double zs, double ze,
             double Sea =0.3*SE +2.70*yg1 +0.12 *betaThetag1;
             double SYSZ=0.3*SE +2.70*SH  +12.16*betaThetag1;
             
-            ofilez << " " << SH << " " << SE;
+            ofilezsource << " " << SH << " " << SE;
             cout << " SH: " << SH << " SE: " << SE << endl;
             
-            ofilez << " " << Sea << " " << SYSZ;
+            ofilezsource << " " << Sea << " " << SYSZ;
             cout << " Sea: " << Sea << " SYSZ: " << SYSZ << endl;
             
-            ofilez << " " << yg1;
+            ofilezsource << " " << yg1;
             cout << " yg1: " << yg1 << endl;
             
             //============================================================================
             //============================================================================
             cout << endl;
-            ofilez << endl;
+            ofilezsource << endl;
             
             //============================================================================
             // gamma
@@ -2594,7 +2595,7 @@ void Anisotropies::solve_anisotropy_fast(string path, double zs, double ze,
     }
     while(zout>ze);
     
-    ofilez.close();
+    ofilezsource.close();
     ofilenS.close();
     
     for(int l=0; l<nk; l++) clear_memory(Sz[l], tols[l]);
@@ -2630,7 +2631,6 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
     //==============================================================================================
     // array dimensions
     //==============================================================================================
-
     // total number of equations
     int neq= 5; //Before one could not comment out one of the species without breaking the subsequent one. [ARAVE] REMOVE COMMENT AFTER PULL
     
@@ -2652,9 +2652,9 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
     neq += n_gamma_P;
 
     // Recombination (homogeneous + perturbations) equations
-    index_rec= neq;
-    n_rec= 6; // XeHe, XeH, Te + same but perturbed
-    neq += n_rec;
+//     index_rec= neq;
+//     n_rec= 6; // XeHe, XeH, Te + same but perturbed
+//     neq += n_rec;
 //     
 //     // mu-distortions equations
 //     index_mu= neq;
@@ -2672,7 +2672,7 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
     index_pol=index_gamma_P;
     n_gamma_glob=n_gamma;
     
-    string end=define_name(".dat");
+    string end= is_fast? define_name(".fast.dat") : define_name(".dat");
     
     //==============================================================================================
     // setup array in k
@@ -2710,20 +2710,20 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
     // allocate memory
     //==============================================================================================
     set_verbosity(0);
-    ODE_solver_Solution *Sz=new ODE_solver_Solution[nk]; //[ARAVE] all this should be fine even for single wavelenght
+    ODE_solver_Solution *Sz=new ODE_solver_Solution[nk];
     ODE_solver_accuracies *tols=new ODE_solver_accuracies[nk]; 
     ODE_Solver_data *ODE_Solver_info=new ODE_Solver_data[nk];
     Anisotropy_z_data_ODE_Solver *D=new Anisotropy_z_data_ODE_Solver[nk];
     
-    for(int l=0; l<nk; l++) //[ARAVE] all this should be fine even for single wavelenght
+    for(int l=0; l<nk; l++)
     {
         //Initialize solutions and derivatives
-        Sz[l].y .resize(neq, 1.0e-50); //[ARAVE] This is initialized to 1.0e-50 in single wavelenght.  check if it is irrelevant or not
+        Sz[l].y .resize(neq, 1.0e-40); //[ARAVE] This is initialized to 1.0e-50 in single wavelenght.  check if it is irrelevant or not
         Sz[l].dy.resize(neq, 0.0);
         
         //Initialize standard tollerance
         tols[l].rel.resize(neq, 1.0e-4);//[TODO] should we remove the hardcoded precision parameters?
-        tols[l].abs.resize(neq, 1.0e-40);
+        tols[l].abs.resize(neq, 1.0e-30);
         
         //Increased precision is needed for the recombination part. Hardcoded here
         for(int k=0; k<n_rec; k++) tols[l].rel[index_rec+k]=1.0e-6;
@@ -2741,9 +2741,19 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
     //==============================================================================================
     
     string fname;
-    ofstream ofile;//[ARAVE] this is a temporary workaround because I want the new function to produce exactly the same output for comparison
-    ofstream ofilez;// It will need to be cleaned a bit when we'll decide exactly what info we want to print
+    //[ARAVE] this is a temporary workaround because I want the new function to produce exactly the same output for comparison
+    // It will need to be cleaned a bit when we'll decide exactly what info we want to print
+    
+    //single mode
+    ofstream ofile;
+    
+    //multiple modes
+    ofstream ofilez;
     ofstream ofileen;
+    
+    //fast
+    ofstream ofilezsource;
+    ofstream ofilenS;
     
     if(nk == 1){
         fname=path+end;
@@ -2754,6 +2764,25 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
             exit(1);
         }
         ofile.precision(16);
+    }
+    else if(is_fast){
+        fname=path+".sources.z"+end;
+        ofilezsource.open(fname.c_str());
+        if(!ofilezsource){
+//         [TODO] print_error should be a global function
+            cerr << " PLACEHOLDER ERROR MESSAGE: In solve_anisotropy_rework: unable to open output file \"" << fname << "\"\n\n";
+            exit(1);
+        }
+        ofilezsource.precision(16);
+        
+        fname=path+".heating.var_nS"+end;
+        ofilenS.open(fname.c_str());
+        if(!ofilenS){
+//         [TODO] print_error should be a global function
+            cerr << " PLACEHOLDER ERROR MESSAGE: In solve_anisotropy_rework: unable to open output file \"" << fname << "\"\n\n";
+            exit(1);
+        }
+        ofilenS.precision(16);
     }
     else{
         fname=path+".heat.z"+end;
@@ -2788,13 +2817,29 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
     prepare_output_files(ofilezrec, path+".recombination.z", end, nk);
     
     //==============================================================================================
+    // nS vector for mode fast
+    //==============================================================================================
+    double nSmin=-2.0, nSmax=5.0, Dn=0.05;
+    vector<double> nvec;
+    
+    if(is_fast){
+        for(double nval=nSmin; nval<=nSmax; nval+=Dn) nvec.push_back(nval); 
+        
+        ofilenS << "# heating rates for nS= " << nSmin << " to " << nSmax << " in steps " << Dn << endl; 
+        ofilenS << "# " << nvec.size()+2 << endl;
+        ofilenS << "# ";
+        for(int c=0; c<(int)nvec.size(); c++) ofilenS << nvec[c] << " ";
+        ofilenS << endl;
+    }
+    
+    //==============================================================================================
     // redshift loop
     //==============================================================================================
     
-    double dz_z=2.0e-3, dzmax_fac=1.0e-1;//[TODO] put those in precision ifile!
+    double dz_z=5.0e-3, dzmax_fac=5.0e-1;//[TODO] put these in precision ifile!
     double zin=zs, zout, dz, k_horizon, kD;
-    int lmin=nk-1, lmax=nk-1;
-    int outcount=0, outstep=20;
+    int lmin=nk-1, lmax=nk-1, lzero=nk-1;
+    int outcount=0, outstep=5;
     int outcount_k=0, outstep_k=1000;
     do
     {
@@ -2815,7 +2860,7 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
         //================================================================================
         double eta=eta_loc(zin);
         
-        for(int l=lmin; l>=0 && (kvals[l]>0.0001*k_horizon || zout<=1.0e+4); l--)//[ARAVE] all this should be fine even for single wavelenght
+        for(int l=lmin; l>=0 && (kvals[l]>0.0001*k_horizon || zout<=1.0e+4); l--)
         {
             Sz[l].z=zin;
             define_initial_conditions(zin, kvals[l]*eta, &Sz[l].y[0], neq);
@@ -2827,8 +2872,11 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
                                                                num_jac);
             lmin--;
         }
-
-        for(int l=lmax; l>=0 && kvals[l]>4.0*kD && zout>1.0e+4; l--) lmax--;
+        
+        //[ARAVE] why is this commented out in fast mode?
+        if(!is_fast){
+            for(int l=lmax; l>=0 && kvals[l]>4.0*kD && zout>1.0e+4; l--) lmax--;
+        }
         //[ARAVE] to improve readability maybe replace with
         // while(lmax >=0 && kvals[lmax]>4.0*kD && zout>1.0e+4) lmax--;
         // also, zout is not a function of lmax, are we sure the condition is needed?
@@ -2842,7 +2890,7 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
                  << " ( kmin= " << kvals[(int)max(lmin,0)]*const_Mpc << " lmin = " << lmin+1 
                  << " | kmax= " << kvals[(int)max(lmax,0)]*const_Mpc << " lmax = " << lmax+1 
                  << " ) " << endl;
-        
+
         //================================================================================
         // do time-step
         //================================================================================
@@ -2854,7 +2902,7 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
                                                   1.0e-6*fabs(zout-zin), 
                                                   dzmax_fac*fabs(zout-zin), 
                                                   Sz[l], ODE_Solver_info[l], n_Nu);
-            
+
         if(nk == 1)
         {
             cout << zout << " " << Sz[0].y[0]
@@ -2891,6 +2939,21 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
         {
             Sz[l].z=zout;
             define_initial_conditions(zout, kvals[l]*eta, &Sz[l].y[0], neq); 
+        }
+               
+        if(is_fast)
+        {
+#ifdef OPENMP_ACTIVATED    
+#pragma omp parallel for default(shared)	
+#endif	
+            //[ARAVE] what is this thing doing?
+            for(int l=lmax+1; l<lzero; l++)
+            {
+                Sz[l].z=zout;
+                for(int s=0; s<neq; s++) Sz[l].y[s]=Sz[l].dy[s]=1.0e-300;
+            }
+            
+            lzero=lmax+1;
         }
         
         //================================================================================
@@ -3089,7 +3152,7 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
             //================================================================================
             
         }
-        else if(!(outcount%outstep))
+        else if(!(outcount%outstep) && !is_fast)
         {
             output_photon_solution(ofilezg[0], index_gamma, n_gamma, Sz[(nk-1)/5]);
             output_photon_solution(ofilezg[1], index_gamma, n_gamma, Sz[(nk-1)/4]);
@@ -3104,164 +3167,273 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
         //================================================================================
         if(!(outcount%outstep) && nk != 1)
         {
-            ofileen << 1.0/(1.0+zout) << " " << zout;
-            cout << endl;
+            if(is_fast)
+            {
+                //============================================================================
+                // total heating rate
+                //============================================================================
+                double dtau_fac=fabs(cosm->dtau_C_dz(zout));
+                
+                ofilezsource << 1.0/(1.0+zout);
+                cout << endl;
+                
+                double Sac=0;
+                Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0, 
+                                        interpolate_power_Sac, &neval, &Sac);
 
-            //============================================================================
-            // monopole -- octupole
-            //============================================================================
-            double T0=0;
-            Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0, 
-                                      interpolate_power_Theta2_0, &neval, &T0);
-            
-            ofileen << " " << T0;
-            cout << " Theta0^2 = " << T0 << endl;
-            
-            double T1=0;
-            Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0, 
-                                      interpolate_power_Theta2_1, &neval, &T1);
-            
-            ofileen << " " << T1;
-            cout << " Theta1^2 = " << T1 << endl;
-            
-            double T2=0;
-            Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0, 
-                                      interpolate_power_Theta2_2, &neval, &T2);
-            
-            ofileen << " " << T2;
-            cout << " Theta2^2 = " << T2 << endl;
-            
-            double T3=0;
-            Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0, 
-                                      interpolate_power_Theta2_3, &neval, &T3);
-            
-            ofileen << " " << T3;
-            cout << " Theta3^2 = " << T3 << endl;
-            
-            //============================================================================
-            // total Theta^2 sum
-            //============================================================================
-            double Thigh=0;
-            Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0, 
-                                      interpolate_power_Theta2_high, &neval, &Thigh);
-            
-            ofileen << " " << Thigh;
-            cout << " Theta^2_up = " << Thigh << endl;
-                        
-            double TPol=0;
-            Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0, 
-                                      interpolate_power_polarization, &neval, &TPol);
-            
-            ofileen << " " << TPol;
-            cout << " T2Pol = " << TPol << endl;
+                //============================================================================
+                // high redshift contribution
+                //============================================================================
+    //            if(pert_mode==0) // only for adiabatic modes the analytic solution works ok...
+    //                Sac+=compute_heating_rate_higher_order(zout, k_inv_Mpc_max)/dtau_fac;
 
-            cout << endl;
-            
-            //============================================================================
-            // velocity terms
-            //============================================================================
-            res=0;
-            Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0, 
-                                      interpolate_power_betac2, &neval, &res);
-            
-            ofileen << " " << res;
-            cout << " betac^2 " << res << endl;
-            
-            res=0;
-            Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0, 
-                                      interpolate_power_betacTheta_1, &neval, &res);
-            
-            ofileen << " " << res;
-            cout << " betac*Theta1 " << res << endl;
-            
-            res=0;
-            Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0, 
-                                      interpolate_power_betac3Theta_1, &neval, &res);
-            
-            ofileen << " " << res;
-            cout << " (betac- 3 Theta1)^2 " << res << endl;
-            double Theta2_g_1=res/3.0;
-            
-            res=0;
-            Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0, 
-                                      interpolate_power_betacTheta_g_1, &neval, &res);
-            
-            ofileen << " " << res;
-            cout << " betac*Theta1^g_1 " << res << endl;
-//            double betac_Theta_g_1=res;
-            
-            //============================================================================
-            // total heating rate
-            //============================================================================
-            double heat_appr=heat_approx(zout, nS, *cosm);
-            double dtau_fac=fabs(cosm->dtau_C_dz(zout));
-                        
-            ofilez << 1.0/(1.0+zout) << " " << zout;
-            cout << endl;
+                //============================================================================
+                // polarization term
+                //============================================================================
+                double TPol=0;
+                Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0, 
+                                        interpolate_power_polarization, &neval, &TPol);
 
-            ofilez << " " << Theta2_g_1+9.0/2.0*T2-0.5*TPol;
-            cout << " total heating: " << Theta2_g_1+9.0/2.0*T2-0.5*TPol << endl;
+                Sac+=-0.5*TPol;
+                Sac*=(1.0+zout);
+                
+                //============================================================================
+                // output of source terms
+                //============================================================================
+                ofilezsource << " " << Sac*dtau_fac;
+                cout << " total heating all(!): " << Sac*dtau_fac << endl;
+                cout << endl;
+                
+                // just set S = 0 at low redshifts... 
+                Sac*=exp(-pow(5.0e+3/zout, 2));
+                
+                double csR=cosm->c_s(zout)*cosm->R_bg(zout);
+                //
+                double yg1=(10.0/9.0+27.0/8.0*csR*csR)/(1.0+27.0/8.0*csR*csR)*dtau_fac*Sac;
+                double betaThetag1=27.0/8.0*csR/(1.0+27.0/8.0*csR*csR)*dtau_fac*Sac;
+                //
+                double SH=(10.0/9.0-54.0/8.0*csR+27.0/8.0*csR*csR)/(1.0+27.0/8.0*csR*csR)*dtau_fac*Sac;
+                double SE=(1.0/9.0-27.0/20.0*csR+54.0/25.0*csR*csR)/(1.0+27.0/8.0*csR*csR)*dtau_fac*Sac;
+                //
+                double Sea =0.3*SE +2.70*yg1 +0.12 *betaThetag1;
+                double SYSZ=0.3*SE +2.70*SH  +12.16*betaThetag1;
+                
+                ofilezsource << " " << SH << " " << SE;
+                cout << " SH: " << SH << " SE: " << SE << endl;
+                
+                ofilezsource << " " << Sea << " " << SYSZ;
+                cout << " Sea: " << Sea << " SYSZ: " << SYSZ << endl;
+                
+                ofilezsource << " " << yg1;
+                cout << " yg1: " << yg1 << endl;
+                
+                //============================================================================
+                //============================================================================
+                cout << endl;
+                ofilezsource << endl;
+                
+                //============================================================================
+                // output heating rate, Sav, for several values of nS
+                //============================================================================
+                ofilenS << 1.0/(1.0+zout) << " " << zout << " ";
 
-            ofilez << " " << Theta2_g_1+9.0/2.0*T2-0.5*TPol+Thigh;
-            cout << " total heating all(!): " << Theta2_g_1+9.0/2.0*T2-0.5*TPol+Thigh << endl;
-            cout << " total heating approx: " << heat_appr << endl;
+                double save_ns=this->Get_nS();
+                double save_nrun=this->Get_nrun();
+                this->Set_nrun(0.0);
+    
+                for(double nval=nSmin; nval<=nSmax; nval+=Dn)
+                {
+                    this->Set_nS(nval);
 
-            
-            ofilez << " " << (Theta2_g_1+9.0/2.0*T2-0.5*TPol)*dtau_fac;
-            cout << " total heating (dz): " << (Theta2_g_1+9.0/2.0*T2-0.5*TPol)*dtau_fac << endl;
-            
-            ofilez << " " << (Theta2_g_1+9.0/2.0*T2-0.5*TPol+Thigh)*dtau_fac;
-            cout << " total heating all(!): " << (Theta2_g_1+9.0/2.0*T2-0.5*TPol+Thigh)*dtau_fac << endl;
-            cout << " total heating approx (dz): " << heat_appr*dtau_fac << endl;
-            cout << endl;
-            
-            //============================================================================
-            // source terms
-            //============================================================================
-            double Tz_fac=2.0*cosm->ThetaCMB(zout);
-            double kcut=0.001/const_Mpc;
-            double E_appr=source_E_approx(zout, nS, kcut, *cosm);
-            double H_appr=source_H_approx(zout, nS, kcut, *cosm);
-            
-            ofilez << " " << Tz_fac*(-6.0/5.0*Theta2_g_1+T2/2.0-0.3*T3);
-            cout << " total source E: " << Tz_fac*(-6.0/5.0*Theta2_g_1+T2/2.0-0.3*T3) << endl;
-            cout << " total source E approx: " << E_appr << endl;
-            cout << " total source E approx (dz): " << E_appr*dtau_fac << endl;
-            cout << endl;
-            
-            ofilez << " " << Tz_fac*(3.0*Theta2_g_1+5.0*T2);
-            cout << " total source H: " << Tz_fac*(3.0*Theta2_g_1+5.0*T2) << endl;
+                    //========================================================================
+                    // temperature term
+                    //========================================================================
+                    double Sac=0;
+                    Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0, 
+                                            interpolate_power_Sac, &neval, &Sac);
+                    
+                    //========================================================================
+                    // polarization term
+                    //========================================================================
+                    double TPol=0;
+                    Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0, 
+                                            interpolate_power_polarization, &neval, &TPol);
+                    
+                    Sac+=-0.5*TPol;
+                    Sac*=(1.0+zout);
 
-            ofilez << " " << Tz_fac*(3.0*Theta2_g_1+5.0*T2+Thigh);
-            cout << " total source H all (!): " << Tz_fac*(3.0*Theta2_g_1+5.0*T2+Thigh) << endl;
-            cout << " total source H approx: " << H_appr << endl;
-            cout << endl;
-                        
-            ofilez << " " << Tz_fac*(3.0*Theta2_g_1+5.0*T2)*dtau_fac;
-            cout << " total source H (dz): " << Tz_fac*(3.0*Theta2_g_1+5.0*T2)*dtau_fac << endl;
+                    ofilenS << " " << 4.0*Sac*dtau_fac;
+                }
+                
+                this->Set_nS(save_ns);
+                this->Set_nrun(save_nrun);
             
-            ofilez << " " << Tz_fac*(3.0*Theta2_g_1+5.0*T2+Thigh)*dtau_fac;
-            cout << " total source H all (dz): " << Tz_fac*(3.0*Theta2_g_1+5.0*T2+Thigh)*dtau_fac << endl;
-            cout << " total source H approx (dz): " << H_appr*dtau_fac << endl;
-            
-            //============================================================================
-            // averaged spectrum
-            //============================================================================
-            ofilez << " " << T0+3.0*T1+5.0*T2;
-            cout << " averaged spectrum: " << T0+3.0*T1+5.0*T2 << endl;
-            
-            ofilez << " " << T0+3.0*T1+5.0*T2+Thigh;
-            cout << " averaged spectrum all (!): " << T0+3.0*T1+5.0*T2+Thigh << endl;
-            
-            ofilez << " " << 5.0*T2+Thigh;
-            cout << " averaged spectrum no mono/dipole (!): " << 5.0*T2+Thigh << endl;
-            cout << " averaged spectrum approx: " << H_appr/Tz_fac << endl;
-            
-            //============================================================================
-            //============================================================================
-            cout << endl;
-            ofileen << endl;
-            ofilez << endl;
+                ofilenS << endl;
+    
+                //============================================================================
+                //============================================================================
+            }
+            else
+            {
+                ofileen << 1.0/(1.0+zout) << " " << zout;
+                cout << endl;
+
+                //============================================================================
+                // monopole -- octupole
+                //============================================================================
+                double T0=0;
+                Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0, 
+                                        interpolate_power_Theta2_0, &neval, &T0);
+                
+                ofileen << " " << T0;
+                cout << " Theta0^2 = " << T0 << endl;
+                
+                double T1=0;
+                Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0, 
+                                        interpolate_power_Theta2_1, &neval, &T1);
+                
+                ofileen << " " << T1;
+                cout << " Theta1^2 = " << T1 << endl;
+                
+                double T2=0;
+                Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0, 
+                                        interpolate_power_Theta2_2, &neval, &T2);
+                
+                ofileen << " " << T2;
+                cout << " Theta2^2 = " << T2 << endl;
+                
+                double T3=0;
+                Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0, 
+                                        interpolate_power_Theta2_3, &neval, &T3);
+                
+                ofileen << " " << T3;
+                cout << " Theta3^2 = " << T3 << endl;
+                
+                //============================================================================
+                // total Theta^2 sum
+                //============================================================================
+                double Thigh=0;
+                Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0, 
+                                        interpolate_power_Theta2_high, &neval, &Thigh);
+                
+                ofileen << " " << Thigh;
+                cout << " Theta^2_up = " << Thigh << endl;
+                            
+                double TPol=0;
+                Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0, 
+                                        interpolate_power_polarization, &neval, &TPol);
+                
+                ofileen << " " << TPol;
+                cout << " T2Pol = " << TPol << endl;
+
+                cout << endl;
+                
+                //============================================================================
+                // velocity terms
+                //============================================================================
+                res=0;
+                Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0, 
+                                        interpolate_power_betac2, &neval, &res);
+                
+                ofileen << " " << res;
+                cout << " betac^2 " << res << endl;
+                
+                res=0;
+                Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0, 
+                                        interpolate_power_betacTheta_1, &neval, &res);
+                
+                ofileen << " " << res;
+                cout << " betac*Theta1 " << res << endl;
+                
+                res=0;
+                Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0, 
+                                        interpolate_power_betac3Theta_1, &neval, &res);
+                
+                ofileen << " " << res;
+                cout << " (betac- 3 Theta1)^2 " << res << endl;
+                double Theta2_g_1=res/3.0;
+                
+                res=0;
+                Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0, 
+                                        interpolate_power_betacTheta_g_1, &neval, &res);
+                
+                ofileen << " " << res;
+                cout << " betac*Theta1^g_1 " << res << endl;
+    //            double betac_Theta_g_1=res;
+                
+                //============================================================================
+                // total heating rate
+                //============================================================================
+                double heat_appr=heat_approx(zout, nS, *cosm);
+                double dtau_fac=fabs(cosm->dtau_C_dz(zout));
+                            
+                ofilez << 1.0/(1.0+zout) << " " << zout;
+                cout << endl;
+
+                ofilez << " " << Theta2_g_1+9.0/2.0*T2-0.5*TPol;
+                cout << " total heating: " << Theta2_g_1+9.0/2.0*T2-0.5*TPol << endl;
+
+                ofilez << " " << Theta2_g_1+9.0/2.0*T2-0.5*TPol+Thigh;
+                cout << " total heating all(!): " << Theta2_g_1+9.0/2.0*T2-0.5*TPol+Thigh << endl;
+                cout << " total heating approx: " << heat_appr << endl;
+
+                
+                ofilez << " " << (Theta2_g_1+9.0/2.0*T2-0.5*TPol)*dtau_fac;
+                cout << " total heating (dz): " << (Theta2_g_1+9.0/2.0*T2-0.5*TPol)*dtau_fac << endl;
+                
+                ofilez << " " << (Theta2_g_1+9.0/2.0*T2-0.5*TPol+Thigh)*dtau_fac;
+                cout << " total heating all(!): " << (Theta2_g_1+9.0/2.0*T2-0.5*TPol+Thigh)*dtau_fac << endl;
+                cout << " total heating approx (dz): " << heat_appr*dtau_fac << endl;
+                cout << endl;
+                
+                //============================================================================
+                // source terms
+                //============================================================================
+                double Tz_fac=2.0*cosm->ThetaCMB(zout);
+                double kcut=0.001/const_Mpc;
+                double E_appr=source_E_approx(zout, nS, kcut, *cosm);
+                double H_appr=source_H_approx(zout, nS, kcut, *cosm);
+                
+                ofilez << " " << Tz_fac*(-6.0/5.0*Theta2_g_1+T2/2.0-0.3*T3);
+                cout << " total source E: " << Tz_fac*(-6.0/5.0*Theta2_g_1+T2/2.0-0.3*T3) << endl;
+                cout << " total source E approx: " << E_appr << endl;
+                cout << " total source E approx (dz): " << E_appr*dtau_fac << endl;
+                cout << endl;
+                
+                ofilez << " " << Tz_fac*(3.0*Theta2_g_1+5.0*T2);
+                cout << " total source H: " << Tz_fac*(3.0*Theta2_g_1+5.0*T2) << endl;
+
+                ofilez << " " << Tz_fac*(3.0*Theta2_g_1+5.0*T2+Thigh);
+                cout << " total source H all (!): " << Tz_fac*(3.0*Theta2_g_1+5.0*T2+Thigh) << endl;
+                cout << " total source H approx: " << H_appr << endl;
+                cout << endl;
+                            
+                ofilez << " " << Tz_fac*(3.0*Theta2_g_1+5.0*T2)*dtau_fac;
+                cout << " total source H (dz): " << Tz_fac*(3.0*Theta2_g_1+5.0*T2)*dtau_fac << endl;
+                
+                ofilez << " " << Tz_fac*(3.0*Theta2_g_1+5.0*T2+Thigh)*dtau_fac;
+                cout << " total source H all (dz): " << Tz_fac*(3.0*Theta2_g_1+5.0*T2+Thigh)*dtau_fac << endl;
+                cout << " total source H approx (dz): " << H_appr*dtau_fac << endl;
+                
+                //============================================================================
+                // averaged spectrum
+                //============================================================================
+                ofilez << " " << T0+3.0*T1+5.0*T2;
+                cout << " averaged spectrum: " << T0+3.0*T1+5.0*T2 << endl;
+                
+                ofilez << " " << T0+3.0*T1+5.0*T2+Thigh;
+                cout << " averaged spectrum all (!): " << T0+3.0*T1+5.0*T2+Thigh << endl;
+                
+                ofilez << " " << 5.0*T2+Thigh;
+                cout << " averaged spectrum no mono/dipole (!): " << 5.0*T2+Thigh << endl;
+                cout << " averaged spectrum approx: " << H_appr/Tz_fac << endl;
+                
+                //============================================================================
+                //============================================================================
+                cout << endl;
+                ofileen << endl;
+                ofilez << endl;
+            }
         }
 
         //================================================================================
@@ -3277,6 +3449,10 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
     //==============================================================================================
 
     if(nk == 1) ofile.close();
+    else if(is_fast){
+        ofilezsource.close();
+        ofilenS.close();
+    }
     else{
         ofilez.close();
         ofileen.close();

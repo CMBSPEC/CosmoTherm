@@ -359,7 +359,7 @@ int main(int narg, char *args[])
     // computing the acoustic heating rates accurately
     //
     //=======================================================================================
-    else if(parameters.runmode=="Aniso_sing" || parameters.runmode=="Aniso_rework")
+    else if(parameters.runmode=="Aniso_sing")
     {
         print_message(" Starting perturbation computation");
         
@@ -376,21 +376,11 @@ int main(int narg, char *args[])
         
         Aniso.set_perturbation_mode(parameters.pertmode);
         
-        if(parameters.runmode=="Aniso_sing") Aniso.solve_anisotropy(parameters.path, zstart, zend, parameters.k, lmax_g, lmax_Nu);
-        else if(parameters.runmode=="Aniso_rework") 
-        {
-            vector<double> pippo;
-            pippo.push_back(parameters.k);            
-            Aniso.solve_anisotropy_rework(parameters.path, 
-                                            zstart, zend,
-                                            pippo,
-                                            1,  lmax_g, lmax_Nu, false);
-        }
-        
+        Aniso.solve_anisotropy(parameters.path, zstart, zend, parameters.k, lmax_g, lmax_Nu);
     }
     
     //=======================================================================================
-    else if(parameters.runmode=="Aniso" || parameters.runmode=="Aniso_fast")
+    else if(parameters.runmode=="Aniso" || parameters.runmode=="Aniso_fast" || parameters.runmode=="Aniso_rework")
     {
         print_message(" Starting perturbation computation");
 
@@ -409,12 +399,22 @@ int main(int narg, char *args[])
         if(parameters.runmode=="Aniso")   Aniso.solve_anisotropy(parameters.path, 
                                                    zstart, zend,
                                                    parameters.kmin, parameters.kmax,
-                                                   parameters.kpts, lmax, lmax);        
+                                                   parameters.kpts, lmax, lmax);                    
+        else if(parameters.runmode=="Aniso_rework") 
+        {
+            vector<double> pippo;
+            pippo.push_back(parameters.kmin);
+            pippo.push_back(parameters.kmax);
+            Aniso.solve_anisotropy_rework(parameters.path, 
+                                            zstart, zend,
+                                            pippo,
+                                            parameters.kpts,  lmax, lmax, true);
+        }
         else 
-            Aniso.solve_anisotropy_fast(parameters.path, 
-                                        zstart, zend,
-                                        parameters.kmin, parameters.kmax, ending,
-                                        parameters.kpts, lmax, lmax);
+        Aniso.solve_anisotropy_fast(parameters.path, 
+                                    zstart, zend,
+                                    parameters.kmin, parameters.kmax, ending,
+                                    parameters.kpts, lmax, lmax);
     }
     
     //=======================================================================================
