@@ -64,26 +64,6 @@ void init_PDE_xarr_log_linear_linear(vector<double> &xarr, double xmin, double x
     return;
 }
 
-
-//==================================================================================================
-void init_PDE_xarr_log_linear_linear_log(vector<double> &xarr, double xmin, double xmax, int npts)
-{
-    xarr.resize(npts, 0.0);
-    int npts_low=npts/4;
-    int npts_up=npts/4;
-    int npts_hf=npts/4;
-    double x_log_lin=0.1;
-    double x_lin_lin=15.0;
-    double x_hf=150.0;
-    
-    init_xarr(xmin, x_log_lin, &xarr[0], npts_low, 1, 0);
-    init_xarr(x_log_lin, x_lin_lin, &xarr[npts_low-1], npts-npts_low-npts_up-npts_hf, 0, 0);
-    init_xarr(x_lin_lin, x_hf, &xarr[npts-npts_up-npts_hf-2], npts_up+2, 0, 0);
-    init_xarr(x_hf, xmax, &xarr[npts -npts_hf - 3], npts_hf+3, 1, 0);
-    
-    return;
-}
-
 //==================================================================================================
 void init_PDE_xarr_log_linear_dens(vector<double> &xarr, double xmin, double xmax, int npts)
 {
@@ -100,6 +80,24 @@ void init_PDE_xarr_log_linear_dens(vector<double> &xarr, double xmin, double xma
     
     init_xarr(xmin, x_log_lin, &xarr[0], n_log, 1, 0);
     init_xarr(x_log_lin, xmax, &xarr[n_log-1], npts-n_log+1, 0, 0);
+    
+    return;
+}
+
+//==================================================================================================
+void init_PDE_xarr_log_linear_linear_log(vector<double> &xarr, double xmin, double xmax, int npts)
+{
+    // standard setup at x<=150
+    init_PDE_xarr_log_linear_linear(xarr, xmin, 150.0, npts);
+    
+    // add points above x=150
+    int npHF=(int)log(xmax/150)*Get_initial_def_PDE().HFdens;
+
+    if(npHF>0) cout << " adding " << npHF << " points above x=150" << endl;
+
+    for(int k=0; k<npHF; k++) xarr.push_back(0.0);
+
+    init_xarr(150.0, xmax, &xarr[npts-1], npHF+1, 1, 0);
     
     return;
 }
@@ -130,6 +128,9 @@ void init_PDE_memory_and_grid(Solution_PDE_Data &Sol, double xmin, double xmax, 
     //init_PDE_xarr_log_linear_dens(Sol.xarr, xmin, xmax, npts);
     //init_PDE_xarr_log_linear(Sol.xarr, xmin, xmax, npts);
     init_PDE_xarr_log_linear_linear(Sol.xarr, xmin, xmax, npts);
+    
+    if(!Get_initial_def_PDE().include_photon_injection_decay)
+        init_PDE_xarr_log_linear_linear_log(Sol.xarr, xmin, xmax, npts);
     
     //==============================================================
     // allocate memory

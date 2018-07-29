@@ -6,7 +6,9 @@
 //string print_sel="mu";
 string print_sel="DIx";
 
-bool remove_DT=1;
+bool remove_DT=0;
+bool auto_scale_full=1;
+bool small_canvas=0;
 
 //==================================================================================================
 // set x and y axis label and tick sizes
@@ -61,12 +63,221 @@ void set_grid_lines(string focused_graph, string axis)
     return;
 }
 
-void add_vertical_line(string set, double x)
+void add_vertical_line(string set, double x, double xmin=-1.0e+10, double xmax=1.0e+10)
 {
-    GracePrintf((set+" point %10.16f, %10.16f").c_str(), x*(1.0-1.0e-10), -1.0e+10);
-    GracePrintf((set+" point %10.16f, %10.16f").c_str(), x*(1.0        ),  1.0e+10);
-    GracePrintf((set+" point %10.16f, %10.16f").c_str(), x*(1.0+1.0e-10), -1.0e+10);
+    GracePrintf((set+" point %10.16f, %10.16f").c_str(), x*(1.0-1.0e-10),  xmin);
+    GracePrintf((set+" point %10.16f, %10.16f").c_str(), x*(1.0        ),  xmax);
+    GracePrintf((set+" point %10.16f, %10.16f").c_str(), x*(1.0+1.0e-10),  xmin);
     
+    return;
+}
+
+//==================================================================================================
+// grace output for high frequency injection case
+//==================================================================================================
+void prepare_Grace_high_frequency(double xmax)
+{
+    GracePrintf("ARRANGE(2, 2, 0.12, 0.1, 0.08)");
+    
+    //===============================================================
+    //
+    // Send some initialization commands to Grace [G0]
+    //
+    //===============================================================
+    GracePrintf("FOCUS G0");
+    GracePrintf("LEGEND 0.2, 0.87");
+    GracePrintf("LEGEND CHAR SIZE 1.0");
+    GracePrintf("TITLE SIZE 1.");
+    GracePrintf("SUBTITLE SIZE 0.75");
+    
+    set_axis_label_fonts("G0", "1.2", "1.0");
+    set_axis_label("G0", "x", "");                                // empty
+    set_axis_label("G0", "y", "\\xD\\1I\\s\\1x\\N\\4 [ Jy/sr ]"); // DI [ Jy/sr ]
+    
+    //===============================================================
+    // overall setup for G0
+    //===============================================================
+    GracePrintf("world xmax 150");
+    GracePrintf("world xmin 0.0001");
+    GracePrintf("world ymax  2.0e-6");
+    GracePrintf("world ymin -2.0e-6");
+    
+    GracePrintf("view xmin 0.200000");
+    GracePrintf("view xmax 0.800000");
+    GracePrintf("view ymin 0.480000");
+    GracePrintf("view ymax 0.850000");
+    
+    //===============================================================
+    // setting for axis and scaling
+    //===============================================================
+    GracePrintf("XAXES SCALE LOGARITHMIC");
+    GracePrintf("YAXES SCALE NORMAL");
+    //GracePrintf("YAXES SCALE LOGARITHMIC");
+    
+    GracePrintf("xaxis tick major 10");
+    GracePrintf("xaxis tick minor 1");
+    GracePrintf("yaxis tick major 2.0e-6");
+    GracePrintf("yaxis tick minor 1.0e-6");
+    
+    GracePrintf("xaxis ticklabel format power");
+    GracePrintf("xaxis ticklabel prec 0");
+    GracePrintf("xaxis ticklabel on");
+    set_grid_lines("G0", "x");
+    
+    GracePrintf("yaxis ticklabel format scientific");
+    GracePrintf("yaxis ticklabel prec 1");
+    set_grid_lines("G0", "y");
+    
+    //===============================================================
+    //
+    // Send some initialization commands to Grace [G1]
+    //
+    //===============================================================
+    GracePrintf("FOCUS G1");
+    GracePrintf("LEGEND 0.2, 0.87");
+    GracePrintf("LEGEND CHAR SIZE 1.0");
+    GracePrintf("TITLE SIZE 1.2");
+    GracePrintf("SUBTITLE SIZE 0.95");
+    
+    set_axis_label_fonts("G1", "1.2", "1.0");
+    set_axis_label("G1", "x", "\\1x = h\\xn\\0/\\1kT\\s\\xg");    // x = hnu/kTg
+    set_axis_label("G1", "y", "\\xD\\1T\\s\\xg\\N /\\1T\\s\\xg"); // DT/Tg
+    
+    //===============================================================
+    // overall setup for G1
+    //===============================================================
+    GracePrintf("world xmax 150.0");
+    GracePrintf("world xmin 0.0001");
+    GracePrintf("world ymax  2.0e-6");
+    GracePrintf("world ymin -2.0e-6");
+    
+    GracePrintf("view xmin 0.20000");
+    GracePrintf("view xmax 0.80000");
+    GracePrintf("view ymin 0.150000");
+    GracePrintf("view ymax 0.400000");
+    
+    //===============================================================
+    // setting for axis and scaling
+    //===============================================================
+    GracePrintf("XAXES SCALE LOGARITHMIC");
+    GracePrintf("YAXES SCALE NORMAL");
+    //GracePrintf("YAXES SCALE LOGARITHMIC");
+    
+    GracePrintf("xaxis tick major 10");
+    GracePrintf("xaxis tick minor 1");
+    GracePrintf("yaxis tick major 2.0e-6");
+    GracePrintf("yaxis tick minor 1.0e-6");
+    
+    GracePrintf("xaxis ticklabel format power");
+    GracePrintf("xaxis ticklabel prec 0");
+    set_grid_lines("G1", "x");
+    
+    GracePrintf("yaxis ticklabel format scientific");
+    GracePrintf("yaxis ticklabel prec 1");
+    set_grid_lines("G1", "y");
+    
+    //===============================================================
+    //
+    // Send some initialization commands to Grace [G2]
+    //
+    //===============================================================
+    GracePrintf("FOCUS G2");
+    GracePrintf("LEGEND 0.2, 0.87");
+    GracePrintf("LEGEND CHAR SIZE 1.0");
+    GracePrintf("TITLE SIZE 1.");
+    GracePrintf("SUBTITLE SIZE 0.75");
+    
+    //===============================================================
+    // overall setup for G2
+    //===============================================================
+    std::ostringstream strs;
+    strs << "world xmax " << scientific << xmax;
+    string command=strs.str();
+    GracePrintf(command.c_str());
+    
+    GracePrintf("world xmin 150");
+    GracePrintf("world ymax  2.0e-6");
+    GracePrintf("world ymin -2.0e-6");
+    
+    GracePrintf("view xmin 0.85");
+    GracePrintf("view xmax 1.45");
+    GracePrintf("view ymin 0.48");
+    GracePrintf("view ymax 0.850000");
+    
+    //===============================================================
+    // setting for axis and scaling
+    //===============================================================
+    GracePrintf("XAXES SCALE LOGARITHMIC");
+    GracePrintf("YAXES SCALE NORMAL");
+    //GracePrintf("YAXES SCALE LOGARITHMIC");
+    
+    GracePrintf("xaxis tick major 10");
+    GracePrintf("xaxis tick minor 1");
+    GracePrintf("yaxis tick major 2.0e-6");
+    GracePrintf("yaxis tick minor 1.0e-6");
+    
+    GracePrintf("xaxis ticklabel format power");
+    GracePrintf("xaxis ticklabel prec 0");
+    set_grid_lines("G2", "x");
+    
+    GracePrintf("yaxis ticklabel format scientific");
+    GracePrintf("yaxis ticklabel prec 1");
+    GracePrintf("yaxis ticklabel place opposite");
+    
+    set_grid_lines("G2", "y");
+    
+    //===============================================================
+    //
+    // Send some initialization commands to Grace [G3]
+    //
+    //===============================================================
+    GracePrintf("FOCUS G3");
+    GracePrintf("LEGEND 0.2, 0.87");
+    GracePrintf("LEGEND CHAR SIZE 1.0");
+    GracePrintf("TITLE SIZE 1.2");
+    GracePrintf("SUBTITLE SIZE 0.95");
+    
+    set_axis_label_fonts("G3", "1.2", "1.0");
+    set_axis_label("G3", "x", "\\1x = h\\xn\\0/\\1kT\\s\\xg");    // x = hnu/kTg
+    
+    //===============================================================
+    // overall setup for G3
+    //===============================================================
+    std::ostringstream strs2;
+    strs2 << "world xmax " << scientific << xmax;
+    command=strs2.str();
+    GracePrintf(command.c_str());
+
+    GracePrintf("world xmin 150");
+    GracePrintf("world ymax  2.0e-6");
+    GracePrintf("world ymin -2.0e-6");
+    
+    GracePrintf("view xmin 0.85");
+    GracePrintf("view xmax 1.45");
+    GracePrintf("view ymin 0.150000");
+    GracePrintf("view ymax 0.40");
+    
+    //===============================================================
+    // setting for axis and scaling
+    //===============================================================
+    GracePrintf("XAXES SCALE LOGARITHMIC");
+    GracePrintf("YAXES SCALE NORMAL");
+    //GracePrintf("YAXES SCALE LOGARITHMIC");
+    
+    GracePrintf("xaxis tick major 10");
+    GracePrintf("xaxis tick minor 1");
+    GracePrintf("yaxis tick major 2.0e-6");
+    GracePrintf("yaxis tick minor 1.0e-6");
+    
+    GracePrintf("xaxis ticklabel format power");
+    GracePrintf("xaxis ticklabel prec 0");
+    set_grid_lines("G3", "x");
+    
+    GracePrintf("yaxis ticklabel format scientific");
+    GracePrintf("yaxis ticklabel prec 1");
+    GracePrintf("yaxis ticklabel place opposite");
+    set_grid_lines("G3", "y");
+
     return;
 }
 
