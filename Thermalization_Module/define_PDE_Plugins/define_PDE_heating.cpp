@@ -19,7 +19,7 @@ double compute_rho_g(double Tg, double G31=6.493939402266829)
 
 //====================================================================================================================
 //
-// functions for energy injection rates
+// functions for energy injection rates [usually dE/dt / (me c^2) ]
 //
 //====================================================================================================================
 double g_heat(double Xp, double ZHe) // ZHe==ZHeII + ZHeIII
@@ -237,7 +237,7 @@ double compute_heating_term(double z, const vars_PDE_def &DEF, double alpha_h_st
     const derived_def_PDE_vars inpD=Get_derived_def_PDE();
     
     //===========================================================================================================
-    // here Q_dot the equivalent of q_dot/alpha_h_star/Th_g in 1/sec
+    // here Q_dot the equivalent of q_dot/alpha_h_star/Th_g in 1/sec, with q_dot = dE / dt / (me c^2)
     //===========================================================================================================
     double Q_dot=0.0;
     
@@ -274,6 +274,3 @@ double compute_heating_term(double z, const vars_PDE_def &DEF, double alpha_h_st
 
 //====================================================================================================================
 //====================================================================================================================
-
-
-

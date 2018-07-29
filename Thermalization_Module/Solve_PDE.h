@@ -46,7 +46,6 @@ struct inputs_Solve_PDE
                             //   2: 1 + temperature info
                             // >=2: all standard outputs
     string path, addname;
-
     
     // Settings for Grace output et al.
     bool Grace_video, Grace_file_save, Grace_JPEG_save;

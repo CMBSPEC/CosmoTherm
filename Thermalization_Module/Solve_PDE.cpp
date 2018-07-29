@@ -545,18 +545,6 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         output_solution(output_count++, path, exten, zs, 0, T0, Tg0, Te0, Sol_D.xarr, Sz.y);
 
     //==============================================================================================
-    // output to grace (JPEG)
-    //==============================================================================================
-#ifdef GRACE_DEFINED
-    if (!(output_count%GR_output_step) && output_GRACE && GraceIsOpen())
-        
-        output_Grace(zs, write_JPEG_GRACE,
-                     Sol_D.xarr, Sz.y,
-                     Sol_D.xarr, Sz.y, Sz.y,
-                     exten, output_count, hmode, path);
-#endif
-
-    //==============================================================================================
 	// save initial temperatures and temperature difference
     //==============================================================================================
     double Tgin0  =define_PDE::Get_Tg()/(1.0+zs);
@@ -571,6 +559,18 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     vector<double> xat_arr, Dn_atomic, Dn_atomic_S;
     int nptsx=settings.initial.nptsx;
     Evolve_Atomic_line_spectrum_Solver_Info Dn1_Solver_Data(nptsx, Sol_D.xarr[0], Sol_D.xarr.back());
+
+    //==============================================================================================
+    // output to grace (JPEG)
+    //==============================================================================================
+#ifdef GRACE_DEFINED
+    if (!(output_count%GR_output_step) && output_GRACE && GraceIsOpen())
+        
+        output_Grace(zs, write_JPEG_GRACE,
+                     Sol_D.xarr, Sz.y,
+                     Sol_D.xarr, Sz.y, Sz.y,
+                     exten, output_count, hmode, path);
+#endif
     
     //==============================================================================================
     //
@@ -632,7 +632,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
             cout << scientific << " zout= " << zout
                  << " dz_z_curr = " << dz_z_curr << " dz_z = " << dz_z
                  << " Dzm = " << Dzm << " Dzl = " << Dzl
-                 << " dsig_zh= " << settings.derived.sig_h/settings.initial.z_h << endl;
+                 << " dsig_zh= " << settings.derived.sig_h/(1.0+settings.initial.z_h) << endl;
         
         if(show_messages>=1)
             cout << scientific << " DN/N= " << define_PDE::Get_DG21_G21()

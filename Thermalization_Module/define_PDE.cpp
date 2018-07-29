@@ -109,7 +109,7 @@ const derived_def_PDE_vars& Get_derived_def_PDE(){ return def_PDE_thermalization
 
 //==================================================================================================
 //
-// Things related to energy release terms
+// Functions related to energy release terms
 //
 //==================================================================================================
 #include "./define_PDE_Plugins/define_PDE_heating.cpp"

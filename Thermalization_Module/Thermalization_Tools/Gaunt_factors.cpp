@@ -9,6 +9,7 @@
 // last modification   : Oct  2013
 //
 //==================================================================================================
+// Jun 12th 2018: added high frequency cutoff for emission. This caused problems...
 // Oct 29th 2013: implemented separate nr and relativistic Gaunt-factors
 // Oct  8th 2013: included switches for relativistic corrections to Gaunt-factors
 
@@ -33,6 +34,11 @@ using namespace std;
 #define BR_rel
 
 //==================================================================================================
+// high frequency cut-off to avoid numerical problems in exponential
+//==================================================================================================
+const double xmax_EM=150.0;
+
+//==================================================================================================
 const double Gaunt_kappa_dc=4.0*const_alpha/(3.0*PI);
 const double Gaunt_kappa_br=1.0/(2.0*PI)/sqrt(6.0*PI)*pow(const_lambdac, 3.0)*const_alpha;
 
@@ -45,6 +51,8 @@ double Gaunt_fac_DC_nr(double x, double exp_mx, double exp_mx_phi,
                        double Tg, double Te,
                        double Np, double NHeII, double NHeIII)
 {
+    if(x>xmax_EM) return 0.0;
+    
     double Th_g=const_kb_mec2*Tg;
     
     //==============================================================================================
@@ -59,6 +67,8 @@ double Gaunt_fac_DC(double x, double exp_mx, double exp_mx_phi,
                     double Tg, double Te, 
                     double Np, double NHeII, double NHeIII)
 {
+    if(x>xmax_EM) return 0.0;
+    
     double Th_e=const_kb_mec2*Te;
     double Th_g=const_kb_mec2*Tg;
 
@@ -95,6 +105,8 @@ double Gaunt_fac_BR_nr(double x, double exp_mx, double exp_mx_phi,
                        double Tg, double Te,
                        double Np, double NHeII, double NHeIII)
 {
+    if(x>xmax_EM) return 0.0;
+    
     double phi=Tg/Te;
     double xe=x*Tg/Te;
     double Th_e=const_kb_mec2*Te;
@@ -109,6 +121,8 @@ double Gaunt_fac_BR(double x, double exp_mx, double exp_mx_phi,
                     double Tg, double Te, 
                     double Np, double NHeII, double NHeIII)
 {
+    if(x>xmax_EM) return 0.0;
+    
     double phi=Tg/Te;
     double xe=x*Tg/Te;
     double Th_e=const_kb_mec2*Te;

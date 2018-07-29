@@ -79,9 +79,8 @@ void set_startup_data(string filename,
     if(inp.verbosity>=0)
     {
         if(dPDE.heating_mode==0)
-        {
             cout << " No external heating is included into computation." << endl;
-        }
+
         else if(dPDE.heating_mode==1)
         {
             cout << " Heating by annihilating particles."

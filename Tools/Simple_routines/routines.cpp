@@ -24,7 +24,6 @@
 #include "routines.h"
 #include "Definitions.h"
 
-
 #include <gsl/gsl_errno.h>
 #include <gsl/gsl_spline.h>
 #include <gsl/gsl_sf_coupling.h>
