@@ -75,7 +75,7 @@ struct initial_def_PDE_vars
     bool include_HeII;
 
     // photon injection by decaying particle
-    int type_dec, nptsHF;
+    int type_dec, HFdens;
     bool include_photon_injection_decay;
     double DN_N_dec, f_dec, x_dec, Gamma_dec, sig_dec;
 
@@ -104,7 +104,7 @@ struct initial_def_PDE_vars
         //
         include_photon_injection_decay=0;
         f_dec=x_dec=Gamma_dec=sig_dec=DN_N_dec=0.0;
-        type_dec = 0; nptsHF=100;
+        type_dec = 0; HFdens=100;
     }
     
     //================================================================================
@@ -131,7 +131,7 @@ struct initial_def_PDE_vars
         //
         cout << " include photon injection from decay = " << include_photon_injection_decay << endl;
         cout << " photon injection type = " << type_dec << endl;
-        cout << " photon injection nptsHF = " << nptsHF << endl;
+        cout << " photon injection HFdens = " << HFdens << endl;
         if(f_dec == 0.) cout << " DN_N_dec = " << DN_N_dec << " x_dec = " << x_dec << endl;
         else cout << " f_dec = " << f_dec << " x_dec = " << x_dec << endl;
         cout << " Gamma_dec = " << Gamma_dec << " sig_dec = " << sig_dec << endl;
