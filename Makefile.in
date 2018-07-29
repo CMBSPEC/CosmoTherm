@@ -187,6 +187,7 @@ Sourcetermlib:
 			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_initialization.cpp \
 			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_Kernel.cpp \
 			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_nu.cpp \
+			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_photon_injection_decay.cpp \
 			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_variable_access_and_update.cpp
 
 #===============================================================================

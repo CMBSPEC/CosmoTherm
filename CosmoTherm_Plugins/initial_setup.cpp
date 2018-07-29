@@ -390,6 +390,9 @@ void read_startup_data_parser(string filename,
         
         parser_read(pfc, "photon injection sig_dec", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.sig_dec=dval;
+        
+        parser_read(pfc, "photon injection nptsHF", ival, found, show_params);
+        if(found) inp.SPDE_pars.def_PDE_vars.nptsHF=ival;
     }
 
     //==============================================================================================

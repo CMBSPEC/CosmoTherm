@@ -269,6 +269,13 @@ double compute_heating_term(double z, const vars_PDE_def &DEF, double alpha_h_st
     else if(inpI.heating_mode==7)
         Q_dot=q_dot_delta_full_z(z, inpI.f_h, inpI.z_h, inpD.sig_h, DEF.Hz, compute_rho_g(DEF.Tz));
 
+    //===========================================================================================================
+    if(inpI.include_photon_injection_decay)
+    {
+        double Drho_rho_g_dt=compute_heating_term_photon_inj_dec_Drho_rho_g_dt(z, DEF);
+        Q_dot+=Drho_rho_g_dt*compute_rho_g(DEF.Tz);
+    }
+    
     return Q_dot/alpha_h_star/Th_g;
 }
 

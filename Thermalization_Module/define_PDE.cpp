@@ -109,6 +109,13 @@ const derived_def_PDE_vars& Get_derived_def_PDE(){ return def_PDE_thermalization
 
 //==================================================================================================
 //
+// add photon injection functionality for decaying particles (depends on lifetime and abundance)
+//
+//==================================================================================================
+#include "./define_PDE_Plugins/define_PDE_photon_injection_decay.cpp"
+
+//==================================================================================================
+//
 // Functions related to energy release terms
 //
 //==================================================================================================
@@ -465,6 +472,12 @@ void def_thermalization(double z, const vector<double> &xi,
     if(Get_initial_def_PDE().include_Atomic_Source_term && Atomic_approx==1 && z < z_crit_atomic)
         add_photon_emission_atomic(z, DEF, xi, Ci, Di);
     
+    //----------------------------------------------------------------------------------------------
+    // add photon injection for decaying particles (depends on lifetime and abundance)
+    //----------------------------------------------------------------------------------------------
+    if(Get_initial_def_PDE().include_photon_injection_decay)
+       add_photon_injection_decaying_particle(z, DEF, xi, Ai, Bi, Ci, Di);
+    
     return;
 }
 
@@ -530,11 +543,6 @@ void def_drho_dz_f(double z,
 */
         drho_dz+=-L_C*HDCBR;
     }
-    
-    //==============================================================================================
-    // add heating from high frequecy spectrum
-    //==============================================================================================
-    drho_dz+=L_C*DEF.drho_e_dz_HF;
     
     //==============================================================================================
     // convert to redshift
@@ -660,10 +668,8 @@ void PDE_CODE_def(int neq, double z,
     if(u_bound_D==0) compute_boundary_condition_BB_Te(neq, nx-1, DEF, xi, yi, f, col);
     else if(u_bound_D==1) compute_boundary_condition_Flux(neq, nx-1, DEF, xi, yi, PDE_D, f, col);
     else if(u_bound_D==2) compute_boundary_condition_derivative_extrapol(xi, yi, f, col);
-    else if(u_bound_D==3) compute_boundary_condition_value(DEF.y_HF_min, xi, yi, f, col);
+    else if(u_bound_D==3) compute_boundary_condition_value(1.0e-300, xi, yi, f, col);
     else throw_error("PDE_CODE_def", "upper boundary condition invalid", -1);
-    
-    compute_boundary_condition_value(1.0e-300, xi, yi, f, col);
     
     //==============================================================================================
     //

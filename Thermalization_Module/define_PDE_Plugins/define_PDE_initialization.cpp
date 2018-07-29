@@ -117,6 +117,26 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
         cout << " N-injection parameters: xinj= " << inpI.xinj
              << " DN/N= " << inpI.DN_N_inj << " Drho/rho= " << Drho_rho << endl;
     }
+    
+    //----------------------------------------------------------------------------------------------
+    // photon injection for decaying particles
+    //----------------------------------------------------------------------------------------------
+    if(startup.initial.include_photon_injection_decay)
+    {
+        startup.derived.t_cosmic_in=cosm.t(zs);
+        startup.derived.t_cosmic_end=cosm.t(ze);
+        startup.derived.z_crit=startup.initial.x_dec/startup.derived.x_crit;
+
+        // set normalization of injection profile using f_dec or DN_N
+        startup.derived.finj=startup.initial.f_dec;
+        
+        if(startup.derived.finj==0.)
+        {
+            double delta_t_tot = abs(startup.derived.t_cosmic_end-startup.derived.t_cosmic_in);
+            double Gamma_dec=startup.initial.Gamma_dec;
+            startup.derived.finj=startup.initial.DN_N_dec/( 2.0*one_minus_exp_mx(Gamma_dec*delta_t_tot) );
+        }
+    }
 
     //==============================================================================================
     // don't include cooling term when calculating J_function or Greens functions!

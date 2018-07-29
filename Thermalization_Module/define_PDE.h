@@ -75,7 +75,7 @@ struct initial_def_PDE_vars
     bool include_HeII;
 
     // photon injection by decaying particle
-    int type_dec;
+    int type_dec, nptsHF;
     bool include_photon_injection_decay;
     double DN_N_dec, f_dec, x_dec, Gamma_dec, sig_dec;
 
@@ -104,7 +104,7 @@ struct initial_def_PDE_vars
         //
         include_photon_injection_decay=0;
         f_dec=x_dec=Gamma_dec=sig_dec=DN_N_dec=0.0;
-        type_dec = 0;
+        type_dec = 0; nptsHF=100;
     }
     
     //================================================================================
@@ -131,6 +131,7 @@ struct initial_def_PDE_vars
         //
         cout << " include photon injection from decay = " << include_photon_injection_decay << endl;
         cout << " photon injection type = " << type_dec << endl;
+        cout << " photon injection nptsHF = " << nptsHF << endl;
         if(f_dec == 0.) cout << " DN_N_dec = " << DN_N_dec << " x_dec = " << x_dec << endl;
         else cout << " f_dec = " << f_dec << " x_dec = " << x_dec << endl;
         cout << " Gamma_dec = " << Gamma_dec << " sig_dec = " << sig_dec << endl;
@@ -157,6 +158,7 @@ struct derived_def_PDE_vars
     double t_cosmic_end; // cosmic time at ending redshift
     double x_crit;      // critical frequency for following injection with PDE
     double z_crit;      // redshift at which x_dec_max == x_crit
+    double finj;
     
     //================================================================================
     // default values set through constructors. This will do adiabatic heating case
@@ -169,6 +171,7 @@ struct derived_def_PDE_vars
         t_cosmic_in=0.0;
         t_cosmic_end=0.0;
         x_crit=1.0e-4;
+        finj=0.0;
     }
     
     //================================================================================
@@ -180,6 +183,7 @@ struct derived_def_PDE_vars
         cout << " Drho_rho_inj= " << Drho_rho_inj << " sig_inj= " << sig_inj << endl;
         cout << " initial cosmic time = " << t_cosmic_in << endl;
         cout << " ending cosmic time = " << t_cosmic_end << endl;
+        cout << " finj = " << finj << endl;
         cout << " x_crit= " << x_crit << " z_crit= " << z_crit << endl;
         cout << endl;
     }
@@ -313,11 +317,6 @@ struct vars_PDE_def
     double rho_pre, z_pre, zdum;
     double drho_dy_l, drho_dy_u;
     double b1s_HI, b1s_HeII;
-
-    //==============================================================================================
-    // temporary data used in computation
-    //==============================================================================================
-    double drho_e_dz_HF, y_HF_min;
 
     //==============================================================================================
     // default values
