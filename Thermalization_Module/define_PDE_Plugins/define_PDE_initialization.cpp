@@ -134,7 +134,7 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
         {
             double delta_t_tot = abs(startup.derived.t_cosmic_end-startup.derived.t_cosmic_in);
             double Gamma_dec=startup.initial.Gamma_dec;
-            startup.derived.finj=startup.initial.DN_N_dec/( 2.0*one_minus_exp_mx(Gamma_dec*delta_t_tot) );
+            startup.derived.finj=startup.initial.DN_N_dec/one_minus_exp_mx(Gamma_dec*delta_t_tot);
         }
     }
 
