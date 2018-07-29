@@ -63,7 +63,7 @@ double compute_heating_term_photon_inj_dec_Drho_rho_g_dt(double z, const vars_PD
     double f_dec=V.inputs.derived.finj * (1.0-tanh_switch(z, V.inputs.derived.z_crit, sig_dec));
     
     // analytic integral Drho/rho for Gaussian case
-    double Drho_rho_g_dt = f_dec * xav * exp(-Gamma_dec*delta_t) * G21_Int_pl/G31_Int_pl;
+    double Drho_rho_g_dt = f_dec * xav * Gamma_dec * exp(-Gamma_dec*delta_t) * G21_Int_pl/G31_Int_pl;
     
     return Drho_rho_g_dt;
 }
