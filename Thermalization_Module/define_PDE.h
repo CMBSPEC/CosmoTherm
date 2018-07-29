@@ -73,7 +73,12 @@ struct initial_def_PDE_vars
     int nptsx, nShells;
     bool bb_trans, fb_trans;
     bool include_HeII;
-    
+
+    // photon injection by decaying particle
+    int type_dec;
+    bool include_photon_injection_decay;
+    double DN_N_dec, f_dec, x_dec, Gamma_dec, sig_dec;
+
     //================================================================================
     // default values set through constructor. This will do adiabatic heating case
     //================================================================================
@@ -96,6 +101,10 @@ struct initial_def_PDE_vars
         nptsx=0; nShells=0;
         bb_trans=0; fb_trans=0;
         include_HeII=0;
+        //
+        include_photon_injection_decay=0;
+        f_dec=x_dec=Gamma_dec=sig_dec=DN_N_dec=0.0;
+        type_dec = 0;
     }
     
     //================================================================================
@@ -113,11 +122,18 @@ struct initial_def_PDE_vars
         cout << " xinj= " << xinj << " DN_N_inj= " << DN_N_inj << endl;
         cout << " mu_in= " << mu_in << endl;
         cout << " mem_index_heating= " << mem_index_heating << endl;
+        //
         cout << " include Atomic Source term= " << include_Atomic_Source_term << endl;
         cout << " nptsx= " << nptsx << " nShells= " << nShells << endl;
         cout << " add bound-bound =" << bb_trans
              << " add free-bound =" << fb_trans << endl;
         cout << " include He II =" << include_HeII << endl;
+        //
+        cout << " include photon injection from decay = " << include_photon_injection_decay << endl;
+        cout << " photon injection type = " << type_dec << endl;
+        if(f_dec == 0.) cout << " DN_N_dec = " << DN_N_dec << " x_dec = " << x_dec << endl;
+        else cout << " f_dec = " << f_dec << " x_dec = " << x_dec << endl;
+        cout << " Gamma_dec = " << Gamma_dec << " sig_dec = " << sig_dec << endl;
         cout << endl;
     }
 };
@@ -136,6 +152,12 @@ struct derived_def_PDE_vars
     // derived parameter photon injection problems
     double Drho_rho_inj, sig_inj;
     
+    // derived parameters for decaying particle photon injection
+    double t_cosmic_in; // cosmic time at starting redshift
+    double t_cosmic_end; // cosmic time at ending redshift
+    double x_crit;      // critical frequency for following injection with PDE
+    double z_crit;      // redshift at which x_dec_max == x_crit
+    
     //================================================================================
     // default values set through constructors. This will do adiabatic heating case
     //================================================================================
@@ -144,6 +166,9 @@ struct derived_def_PDE_vars
         sig_h=t_h=dz_h=0.0;
         t_X=Gamma_X=0.0;
         Drho_rho_inj=sig_inj=0.0;
+        t_cosmic_in=0.0;
+        t_cosmic_end=0.0;
+        x_crit=1.0e-4;
     }
     
     //================================================================================
@@ -153,6 +178,9 @@ struct derived_def_PDE_vars
         cout << " sig_h= " << sig_h << " t_h=" << t_h << " dz_h= " << dz_h << endl;
         cout << " t_X= " << t_X << " Gamma_X= " << Gamma_X << endl;
         cout << " Drho_rho_inj= " << Drho_rho_inj << " sig_inj= " << sig_inj << endl;
+        cout << " initial cosmic time = " << t_cosmic_in << endl;
+        cout << " ending cosmic time = " << t_cosmic_end << endl;
+        cout << " x_crit= " << x_crit << " z_crit= " << z_crit << endl;
         cout << endl;
     }
 };
@@ -285,7 +313,12 @@ struct vars_PDE_def
     double rho_pre, z_pre, zdum;
     double drho_dy_l, drho_dy_u;
     double b1s_HI, b1s_HeII;
-    
+
+    //==============================================================================================
+    // temporary data used in computation
+    //==============================================================================================
+    double drho_e_dz_HF, y_HF_min;
+
     //==============================================================================================
     // default values
     //==============================================================================================

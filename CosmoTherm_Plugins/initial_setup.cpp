@@ -362,6 +362,36 @@ void read_startup_data_parser(string filename,
         if(found) inp.SPDE_pars.def_PDE_vars.include_HeII=(bool)ival;
     }
     
+    //---------------------------------------------------------------------------------------------
+    // parameters for photon injection from decaying particles [added Boris Bolliet, May 2018]
+    //---------------------------------------------------------------------------------------------
+    parser_read(pfc, "include photon injection from decaying particle", ival, found, show_params);
+    if(found) inp.SPDE_pars.def_PDE_vars.include_photon_injection_decay=ival;
+    
+    if(inp.SPDE_pars.def_PDE_vars.include_photon_injection_decay)
+    {
+        parser_read(pfc, "photon injection f_dec", dval, found, show_params);
+        if(found) inp.SPDE_pars.def_PDE_vars.f_dec=dval;
+        
+        if(inp.SPDE_pars.def_PDE_vars.f_dec == 0.)
+        {
+            parser_read(pfc, "photon injection DN_N_dec", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.DN_N_dec=dval;
+        }
+        
+        parser_read(pfc, "photon injection type", ival, found, show_params);
+        if(found) inp.SPDE_pars.def_PDE_vars.type_dec=ival;
+        
+        parser_read(pfc, "photon injection x_dec", dval, found, show_params);
+        if(found) inp.SPDE_pars.def_PDE_vars.x_dec=dval;
+        
+        parser_read(pfc, "photon injection Gamma_dec", dval, found, show_params);
+        if(found) inp.SPDE_pars.def_PDE_vars.Gamma_dec=dval;
+        
+        parser_read(pfc, "photon injection sig_dec", dval, found, show_params);
+        if(found) inp.SPDE_pars.def_PDE_vars.sig_dec=dval;
+    }
+
     //==============================================================================================
     // Settings for output
     //==============================================================================================

@@ -64,6 +64,26 @@ void init_PDE_xarr_log_linear_linear(vector<double> &xarr, double xmin, double x
     return;
 }
 
+
+//==================================================================================================
+void init_PDE_xarr_log_linear_linear_log(vector<double> &xarr, double xmin, double xmax, int npts)
+{
+    xarr.resize(npts, 0.0);
+    int npts_low=npts/4;
+    int npts_up=npts/4;
+    int npts_hf=npts/4;
+    double x_log_lin=0.1;
+    double x_lin_lin=15.0;
+    double x_hf=150.0;
+    
+    init_xarr(xmin, x_log_lin, &xarr[0], npts_low, 1, 0);
+    init_xarr(x_log_lin, x_lin_lin, &xarr[npts_low-1], npts-npts_low-npts_up-npts_hf, 0, 0);
+    init_xarr(x_lin_lin, x_hf, &xarr[npts-npts_up-npts_hf-2], npts_up+2, 0, 0);
+    init_xarr(x_hf, xmax, &xarr[npts -npts_hf - 3], npts_hf+3, 1, 0);
+    
+    return;
+}
+
 //==================================================================================================
 void init_PDE_xarr_log_linear_dens(vector<double> &xarr, double xmin, double xmax, int npts)
 {
@@ -195,7 +215,7 @@ void init_PDE_Solver(vector<double> &xarr, int nODE,
     for(int i=10; i<np-10; i++)
     {
         tols.rel[i]=1.0e-4;
-        tols.abs[i]=1.0e-10*nbb_func(xarr[i]);
+        tols.abs[i]=max(1.0e-10*nbb_func(xarr[i]), 1.0e-60);
     }
     
     return;
