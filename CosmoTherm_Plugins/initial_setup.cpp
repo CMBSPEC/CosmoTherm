@@ -384,6 +384,7 @@ void read_startup_data_parser(string filename,
         
         parser_read(pfc, "photon injection x_dec", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.x_dec=dval;
+        inp.SPDE_pars.xmax=inp.SPDE_pars.def_PDE_vars.x_dec*3.0/(1.0+inp.SPDE_pars.ze);
         
         parser_read(pfc, "photon injection Gamma_dec", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.Gamma_dec=dval;

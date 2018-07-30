@@ -505,7 +505,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
 	// prepare grace output
     //==============================================================================================
 #ifdef GRACE_DEFINED
-	if(output_GRACE) prepare_Grace(write_JPEG_GRACE);
+	if(output_GRACE) prepare_Grace(write_JPEG_GRACE, Sol_D.xarr.back());
 #endif
     
     //==============================================================================================

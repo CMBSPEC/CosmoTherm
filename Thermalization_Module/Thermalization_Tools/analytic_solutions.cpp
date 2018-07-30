@@ -84,6 +84,8 @@ double compute_mu(double x, double Dnx, double Tg, double Te)
 //==================================================================================================
 double compute_Tg_x(double x, double Dn, double Tg) 
 {
+    if(Dn==0.0) return Tg;
+    
     if(x>=0.01) return Tg/( 1.0+log_1_p_1_over_n_x_m1(x, Dn) );
     
     double npl=exp(-x)/one_minus_exp_mx_l(x), Dn_n=Dn/npl, DD1=1.0+Dn_n;
