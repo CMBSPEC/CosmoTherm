@@ -1331,7 +1331,7 @@ namespace ODE_solver_Rec
         // even if higher order is used just go with fourth order
         // for error check (added June 15)
         //--------------------------------------------------------        
-        int loc_order=(int) min(max(order, 1), 3);
+        int loc_order=(int) min(max(order, 1), 5);
         
         //--------------------------------------------------------
         // S contains best approximation to order 'order'
@@ -3439,7 +3439,7 @@ namespace ODE_solver_Rec
         double zout=zs, zin=zs;
         double Dz_z=max(Dz_in/zs, ODE_Solver_info.Dz_z_last), Dz_z_max;
         int LAerror=0;
-        int maxorder=5;
+        int maxorder=6;
         int messflag=0;
         
         //===========================================================================

@@ -121,7 +121,7 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE, Cosmos &
     ODE_solver_accuracies tols;
     ODE_Solver_data ODE_Solver_info_PDE;
     
-    init_PDE_memory_and_grid(Sol_D, inp_SPDE.xmin, inp_SPDE.xmax, inp_SPDE.npts);
+    init_PDE_memory_and_grid(Sol_D, inp_SPDE);
     init_PDE_Solver(Sol_D.xarr, 1, PDE_D, Sz, tols);
     
     Sol_ptr=&Sol_D;

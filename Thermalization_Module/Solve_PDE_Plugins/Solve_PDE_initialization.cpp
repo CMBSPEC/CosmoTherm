@@ -85,16 +85,17 @@ void init_PDE_xarr_log_linear_dens(vector<double> &xarr, double xmin, double xma
 }
 
 //==================================================================================================
-void init_PDE_xarr_log_linear_linear_log(vector<double> &xarr, double xmin, double xmax, int npts)
+void init_PDE_xarr_log_linear_linear_log(vector<double> &xarr, double xmin, double xmax,
+                                         int npts, int HFdens)
 {
     // standard setup at x<=150
     init_PDE_xarr_log_linear_linear(xarr, xmin, 150.0, npts);
     
     // add points above x=150
-    int npHF=(int)log(xmax/150)*Get_initial_def_PDE().HFdens;
+    int npHF=(int)(log(xmax/150)*HFdens);
 
     if(npHF>0) cout << " adding " << npHF << " points above x=150" << endl;
-
+    
     for(int k=0; k<npHF; k++) xarr.push_back(0.0);
 
     init_xarr(150.0, xmax, &xarr[npts-1], npHF+1, 1, 0);
@@ -119,8 +120,11 @@ void find_frequency_indices_i10_i5(Solution_PDE_Data &Sol)
 }
 
 //==================================================================================================
-void init_PDE_memory_and_grid(Solution_PDE_Data &Sol, double xmin, double xmax, int npts)
+void init_PDE_memory_and_grid(Solution_PDE_Data &Sol, const inputs_Solve_PDE &inp)
 {    
+    int npts=inp.npts, HFdens=inp.def_PDE_vars.HFdens;
+    double xmin=inp.xmin, xmax=inp.xmax;
+
     //==============================================================
     // prepare grid
     //==============================================================
@@ -130,7 +134,7 @@ void init_PDE_memory_and_grid(Solution_PDE_Data &Sol, double xmin, double xmax, 
     init_PDE_xarr_log_linear_linear(Sol.xarr, xmin, xmax, npts);
     
     if(!Get_initial_def_PDE().include_photon_injection_decay)
-        init_PDE_xarr_log_linear_linear_log(Sol.xarr, xmin, xmax, npts);
+        init_PDE_xarr_log_linear_linear_log(Sol.xarr, xmin, xmax, npts, HFdens);
     
     //==============================================================
     // allocate memory
@@ -145,9 +149,11 @@ void init_PDE_memory_and_grid(Solution_PDE_Data &Sol, double xmin, double xmax, 
 }
 
 //==================================================================================================
-void init_PDE_memory_and_grid_phot_inj(Solution_PDE_Data &Sol,
-                                       double xmin, double x0, double xmax, int npts)
+void init_PDE_memory_and_grid_phot_inj(Solution_PDE_Data &Sol, const inputs_Solve_PDE &inp)
 {
+    int npts=inp.npts;
+    double xmin=inp.xmin, xmax=inp.xmax, x0=inp.def_PDE_vars.xinj;
+    
     //==============================================================
     // prepare grid without line
     //==============================================================
@@ -215,14 +221,14 @@ void init_PDE_Solver(vector<double> &xarr, int nODE,
 
     for(int i=0; i<np-1; i++)
     {
-        if(xarr[i]<100.0)
+        if(xarr[i]<40.0)
         {
-            tols.rel[i]=1.0e-4;
-            tols.abs[i]=max(1.0e-10*nbb_func(xarr[i]), 1.0e-60);
+            tols.rel[i]=3.0e-4;
+            tols.abs[i]=max(1.0e-15*nbb_func(xarr[i]), 1.0e-50);
         }
         else
         {
-            tols.rel[i]=1.0e-4;
+            tols.rel[i]=3.0e-4;
             tols.abs[i]=1.0-6/(270.0e+6*pow(xarr[i], 3));
         }
     }

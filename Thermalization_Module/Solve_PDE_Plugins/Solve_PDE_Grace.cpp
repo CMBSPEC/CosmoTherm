@@ -718,7 +718,7 @@ void output_Grace_high_frequency_case(double zout,
     {
         double xxx=xarr[i];
         if(xxx<=10.0) continue;
-        if(abs(yarr[i])<=1.0e-60) continue;  // do not plot noise...
+        if(abs(yarr[i])<=1.0e-50) continue;  // do not plot noise...
         
         double DTg_Tg=compute_Tg_x(xxx, yarr[i], define_PDE::Get_Tg_fac())-1.0;
         //------------------------------------------------------------------------------------------
