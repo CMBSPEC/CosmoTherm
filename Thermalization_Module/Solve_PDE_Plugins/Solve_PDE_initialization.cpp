@@ -133,7 +133,7 @@ void init_PDE_memory_and_grid(Solution_PDE_Data &Sol, const inputs_Solve_PDE &in
     //init_PDE_xarr_log_linear(Sol.xarr, xmin, xmax, npts);
     init_PDE_xarr_log_linear_linear(Sol.xarr, xmin, xmax, npts);
     
-    if(!Get_initial_def_PDE().include_photon_injection_decay)
+    if(xmax>150.0 && inp.def_PDE_vars.include_photon_injection_decay)
         init_PDE_xarr_log_linear_linear_log(Sol.xarr, xmin, xmax, npts, HFdens);
     
     //==============================================================

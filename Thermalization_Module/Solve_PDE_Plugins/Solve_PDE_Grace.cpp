@@ -356,13 +356,13 @@ void prepare_Grace(bool write_to_disk, double xmax)
     
     if(small_canvas)
     {
-        if(xmax>150 && Get_initial_def_PDE().include_photon_injection_decay)
+        if(xmax>160.0 && Get_initial_def_PDE().include_photon_injection_decay)
             GracePrintf("PAGE RESIZE 820, 512");
         else GracePrintf("PAGE RESIZE 690, 512");
     }
     else
     {
-        if(xmax>150 && Get_initial_def_PDE().include_photon_injection_decay)
+        if(xmax>160.0 && Get_initial_def_PDE().include_photon_injection_decay)
             GracePrintf("PAGE SIZE 1110, 692");
         else GracePrintf("PAGE SIZE 915, 688");
     }
@@ -381,7 +381,7 @@ void prepare_Grace(bool write_to_disk, double xmax)
     //===============================================================
     // select plot setup
     //===============================================================
-    if(xmax>150 && Get_initial_def_PDE().include_photon_injection_decay)
+    if(xmax>160.0 && Get_initial_def_PDE().include_photon_injection_decay)
         prepare_Grace_high_frequency(xmax);
     
     else prepare_Grace_normal_runs(xmax);
@@ -1006,6 +1006,7 @@ void output_Grace_normal_output(double zout, bool write_to_disk,
         //------------------------------------------------------------------------------------------
         //double DTg_Tg=compute_DTg_x(xxx, yarr[i], define_PDE::Get_Tg_fac());
         //------------------------------------------------------------------------------------------
+        if(DTg_Tg != DTg_Tg) DTg_Tg = 0.;
         GracePrintf("G1.s0 point %10.40f, %10.40f", xxx, DTg_Tg);
     }
 
@@ -1026,6 +1027,7 @@ void output_Grace_normal_output(double zout, bool write_to_disk,
         //------------------------------------------------------------------------------------------
         //double DTg_Tg=compute_DTg_x(xxx, yarr[i], define_PDE::Get_Tg_fac());
         //------------------------------------------------------------------------------------------
+        if(DTg_Tg != DTg_Tg) DTg_Tg = 0.;
         if(xxx<=150.0) GracePrintf("G1.s0 point %10.40f, %10.40f", xxx, DTg_Tg);
     }
     
@@ -1063,7 +1065,7 @@ void output_Grace(double zout, bool write_to_disk,
                   string exten, int output_count,
                   int Te_mode, string path)
 {
-    if(xarr.back()>150 && Get_initial_def_PDE().include_photon_injection_decay)
+    if(xarr.back()>160.0 && Get_initial_def_PDE().include_photon_injection_decay)
         output_Grace_high_frequency_case(zout, write_to_disk,
                                          xarr, yarr,
                                          x2arr, y2arr, y2arr_S,

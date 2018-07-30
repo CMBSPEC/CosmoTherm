@@ -655,6 +655,7 @@ void PDE_CODE_def(int neq, double z,
     int l_bound_D=0;    // 0: n=ne; 1: Flux condition
     int u_bound_D=1;    // 0: n=ne; 1: Flux condition, 2: derivative-extrapolation
     
+    //if(!Get_initial_def_PDE().include_photon_injection_decay)
     u_bound_D=(z<1200.0 && defs_run.derivative_extrapolation ? 2 : u_bound_D);
     //u_bound_D=(iV.x_dec/(1.0+z)<xi.back() ? 1 : 3);
     

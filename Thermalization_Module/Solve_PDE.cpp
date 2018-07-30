@@ -624,16 +624,15 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         //================================================================================
         if(zin<5.0e+3 && inp_dPDE.include_photon_injection_decay)
         {
-/*            double xav=inp_dPDE.x_dec/(1.0+zin);
-            int f=1;
-            for(; f<(int)Sol_D.xarr.size(); f++) if(Sol_D.xarr[f]>xav) break;
-            if(xav>=0.5*(Sol_D.xarr[f]+Sol_D.xarr[f-1])) f++;
-            
+            //double xav=inp_dPDE.x_dec/(1.0+zin);
+            //int f=1;
+            //for(; f<(int)Sol_D.xarr.size(); f++) if(Sol_D.xarr[f]>xav) break;
+            //if(xav>=0.5*(Sol_D.xarr[f]+Sol_D.xarr[f-1])) f++;
             //cout << dz_z_curr << " " << (1.0-xav/Sol_D.xarr[f])*(1.0+zin)/zin << endl;
             //dz_z_curr=min(dz_z_curr, (1.0-xav/Sol_D.xarr[f])*(1.0+zin)/zin);
-*/
+
             //cout << dz_z_curr << " " << 0.5*inp_dPDE.sig_dec << endl;
-            dz_z_curr=min(dz_z_curr, 0.5*inp_dPDE.sig_dec);
+            dz_z_curr=min(dz_z_curr, 0.25*inp_dPDE.sig_dec);
         }
         
         //================================================================================
