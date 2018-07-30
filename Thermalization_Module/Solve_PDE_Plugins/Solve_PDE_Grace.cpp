@@ -528,11 +528,11 @@ void output_Grace_high_frequency_case(double zout,
 {
     //==============================================================================================
     GracePrintf("FOCUS G0");
-    string command="TITLE \"Low Frequency\"";
+    string command="TITLE \"\\4Low Frequency\"";
     GracePrintf(command.c_str());
     
     GracePrintf("FOCUS G2");
-    command="TITLE \"High Frequency\"";
+    command="TITLE \"\\4High Frequency\"";
     GracePrintf(command.c_str());
     
     GracePrintf("CLEAR STRING");

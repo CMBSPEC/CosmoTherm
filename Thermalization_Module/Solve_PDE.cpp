@@ -580,6 +580,9 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     int last_reset=0, count_T_reset=0;
     double zin=zs, zout=zs, dz=0.0, dz_z_curr=dz_z;
     double z_last_Tshift=zs;
+    int npx=Sol_D.xarr.size();
+    double dz_z_max_late=1.0e+9;
+    if(inp_dPDE.include_photon_injection_decay) dz_z_max_late=0.5*log(Sol_D.xarr.back()/Sol_D.xarr[npx-2]);
     do
     {
         //================================================================================
@@ -617,7 +620,9 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         //================================================================================
         dz_z_curr=set_dz_step(zs, zin, z_last_Tshift, dz_z, dz_z_curr, dz, zout,
                               eps, RP.eps_thresh, RP.do_fine_start, settings);
-
+        
+        if(zin<3.0e+3) dz_z_curr=min(dz_z_curr, dz_z_max_late);
+        
         //================================================================================
         // set redshift variables
         //================================================================================
@@ -625,7 +630,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         zout=max(ze, zin+dz);
 
         //double Dzm=fabs(dz)/4.0;      // maximal and minimal step;
-        double Dzm=fabs(dz)/1.0;      // maximal and minimal step;
+        double Dzm=fabs(dz)/2.0;      // maximal and minimal step;
         double Dzl=fabs(dz)/80.0;     // usually enough to just use dz
 
         if(show_messages>=2)
