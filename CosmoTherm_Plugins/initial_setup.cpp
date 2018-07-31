@@ -70,7 +70,7 @@ void set_startup_data(string filename,
     vars_C.Rec.f_ann=fDM_cosmo;
     vars_C.Rec.include_CF=1;
     set_cosmology(vars_C, cos, inp.verbosity);
-
+    
     //==============================================================================================
     // determine heating mode and give message
     //==============================================================================================
@@ -141,6 +141,13 @@ void set_startup_data(string filename,
             cout << " Photon injection problem with"
                  << " xinj = " << dPDE.xinj << endl;
             cout << " and DN/N_inj = " << dPDE.DN_N_inj << endl;
+        }
+        
+        if(dPDE.include_photon_injection_decay)
+        {
+            cout << " Continuous Photon injection problem"
+                 << " x_dec = " << dPDE.x_dec << endl;
+            cout << " and photon injection type = " << dPDE.type_dec << endl;
         }
     }
     
@@ -384,7 +391,6 @@ void read_startup_data_parser(string filename,
         
         parser_read(pfc, "photon injection x_dec", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.x_dec=dval;
-        inp.SPDE_pars.xmax=max(150.0, inp.SPDE_pars.def_PDE_vars.x_dec*3.0/(1.0+inp.SPDE_pars.ze));
         
         parser_read(pfc, "photon injection Gamma_dec", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.Gamma_dec=dval;
@@ -448,6 +454,14 @@ void read_startup_data_parser(string filename,
     //==============================================================================================
     set_startup_data(filename, inp, cos, wait);
     
+
+    // set proper upper frequency once cosmology object is initialized
+    if(inp.SPDE_pars.def_PDE_vars.include_photon_injection_decay)
+    {
+        double zend=max(inp.SPDE_pars.ze, cos.t_to_z(1.0/inp.SPDE_pars.def_PDE_vars.Gamma_dec)/3.0);
+        inp.SPDE_pars.xmax=max(150.0, inp.SPDE_pars.def_PDE_vars.x_dec*5.0/(1.0+zend));
+    }
+
     //==============================================================================================
     // to check parameters if needed
     //==============================================================================================

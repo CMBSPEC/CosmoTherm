@@ -597,6 +597,27 @@ double Cosmos :: t(double z)
 }
 
 //========================================================================================
+// conversion of time to z
+//========================================================================================
+struct Search_Data_time_to_z{ double val; Cosmos *c; };
+
+double func_compute_time2z(double *lz, void *p)
+{
+    Search_Data_time_to_z *d=((Search_Data_time_to_z *)p);
+    double z=exp(*lz);
+    return d->c->t(z)/d->val-1.0;
+}
+
+double Cosmos :: t_to_z(double t)
+{
+    Search_Data_time_to_z d={t, this};
+    double lz1=log(1.0), lz2=log(1.0e+15), lzacc=1.0e-8;
+    void *p=&d;
+    
+    return exp(find_root_brent(func_compute_time2z, p, lz1, lz2, lzacc));
+}
+
+//========================================================================================
 // Spitzer formula
 //========================================================================================
 double Cosmos :: t_ep(double z)                                                

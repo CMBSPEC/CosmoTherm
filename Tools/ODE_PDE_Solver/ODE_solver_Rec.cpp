@@ -3413,7 +3413,7 @@ namespace ODE_solver_Rec
                                              double Dz_in, double Dz_max,
                                              ODE_solver_Solution &Sz, 
                                              ODE_Solver_data &ODE_Solver_info,
-                                             int nODE, int nOAE)
+                                             int nODE, int nOAE, int setmaxorder)
     {   
         if(ODE_Solver_info.Snewptr==NULL)
         {
@@ -3439,7 +3439,7 @@ namespace ODE_solver_Rec
         double zout=zs, zin=zs;
         double Dz_z=max(Dz_in/zs, ODE_Solver_info.Dz_z_last), Dz_z_max;
         int LAerror=0;
-        int maxorder=6;
+        int maxorder=setmaxorder;
         int messflag=0;
         
         //===========================================================================

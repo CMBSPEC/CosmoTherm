@@ -210,7 +210,7 @@ namespace ODE_solver_Rec
                                              double Dz_in, double Dz_max,
                                              ODE_solver_Solution &Sz, 
                                              ODE_Solver_data &ODE_Solver_info,
-                                             int nODE, int nOAE);
+                                             int nODE, int nOAE, int setmaxorder=5);
     
     //==============================================================================================
     // to obtain interpolated solution between zs and ze. The solver should have been run before

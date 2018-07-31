@@ -7,7 +7,7 @@
 string print_sel="DIx";
 
 bool remove_DT=0;
-bool auto_scale_full=1;
+bool auto_scale_full=0;
 bool small_canvas=0;
 
 //==================================================================================================
@@ -233,7 +233,7 @@ void prepare_Grace_high_frequency(double xmax)
     set_axis_label("G0", "y", "\\xD\\1I\\s\\1x\\N\\4 [ Jy/sr ]"); // DI [ Jy/sr ]
 
     set_world("G0", 0.0001, xsplit, -2.0e-6, 2.0e-6);
-    set_view ("G0", 0.20, 0.80, 0.48, 0.85);
+    set_view ("G0", 0.20, 0.807, 0.48, 0.85);
     setup_axis_ticks_LOG_LIN("G0", 1, 1);
     
     //===============================================================
@@ -248,7 +248,7 @@ void prepare_Grace_high_frequency(double xmax)
     set_axis_label("G1", "y", "\\xD\\1T\\s\\xg\\N /\\1T\\s\\xg"); // DT/Tg
     
     set_world("G1", 0.0001, xsplit, -2.0e-6, 2.0e-6);
-    set_view ("G1", 0.20, 0.80, 0.10, 0.42);
+    set_view ("G1", 0.20, 0.807, 0.10, 0.42);
     setup_axis_ticks_LOG_LIN("G1", 1, 1);
 
     //===============================================================
@@ -259,7 +259,7 @@ void prepare_Grace_high_frequency(double xmax)
     prepare_Title_and_Subtitle("G2");
 
     set_world("G2", xsplit, xmax, -2.0e-6, 2.0e-6);
-    set_view ("G2", 0.82, 1.45, 0.48, 0.85);
+    set_view ("G2", 0.817, 1.45, 0.48, 0.85);
     setup_axis_ticks_LOG_LIN("G2", 1, 1);
     GracePrintf("yaxis ticklabel place opposite");
     
@@ -274,7 +274,7 @@ void prepare_Grace_high_frequency(double xmax)
     set_axis_label("G3", "x", "\\1x = h\\xn\\0/\\1kT\\s\\xg");    // x = hnu/kTg
     
     set_world("G3", xsplit, xmax, -2.0e-6, 2.0e-6);
-    set_view ("G3", 0.82, 1.45, 0.10, 0.42);
+    set_view ("G3", 0.817, 1.45, 0.10, 0.42);
     setup_axis_ticks_LOG_LIN("G3", 1, 1);
     GracePrintf("yaxis ticklabel place opposite");
 
@@ -706,7 +706,7 @@ void output_Grace_high_frequency_case(double zout,
     
     GracePrintf("FOCUS G1");
     GracePrintf("AUTOSCALE YAXES");
-    GracePrintf("FOCUS G2");
+    GracePrintf("FOCUS G3");
     GracePrintf("AUTOSCALE YAXES");
     
     //==============================================================================================
@@ -744,7 +744,7 @@ void output_Grace_high_frequency_case(double zout,
     GracePrintf("FOCUS G1");
     if(auto_scale_full) GracePrintf("AUTOSCALE YAXES");
     GracePrintf("FOCUS G3");
-    if(auto_scale_full) GracePrintf("AUTOSCALE YAXES");
+    GracePrintf("AUTOSCALE YAXES");
 
     //==============================================================================================
     // add vertical lines where Ly-c is

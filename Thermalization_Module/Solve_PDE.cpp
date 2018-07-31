@@ -358,6 +358,24 @@ double set_dz_step(double zs, double zin, double zlast_Tshift, double dz_z, doub
     
     if(inp_def_PDE.initial.include_Atomic_Source_term && zout<1.8e+3) dz_z_curr=0.01;
     
+    //================================================================================
+    // at late times when comptonization is slow, determine things using position
+    // of photon injection line, if this mode is activated
+    //================================================================================
+    if(zin<5.0e+3 && inp_def_PDE.initial.include_photon_injection_decay)
+    {
+        //double xav=inp_dPDE.x_dec/(1.0+zin);
+        //int f=1;
+        //for(; f<(int)Sol_D.xarr.size(); f++) if(Sol_D.xarr[f]>xav) break;
+        //if(xav>=0.5*(Sol_D.xarr[f]+Sol_D.xarr[f-1])) f++;
+        //cout << dz_z_curr << " " << (1.0-xav/Sol_D.xarr[f])*(1.0+zin)/zin << endl;
+        //dz_z_curr=min(dz_z_curr, (1.0-xav/Sol_D.xarr[f])*(1.0+zin)/zin);
+        
+        //cout << dz_z_curr << " " << 0.5*inp_dPDE.sig_dec << endl;
+        //dz_z_curr=min(dz_z_curr, inp_def_PDE.initial.sig_dec);
+        //dz_z_curr=min(dz_z_curr, 0.05);
+    }
+
     return dz_z_curr;
 }
 
@@ -619,23 +637,6 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
                               eps, RP.eps_thresh, RP.do_fine_start, settings);
         
         //================================================================================
-        // at late times when comptonization is slow, determine things using position
-        // of photon injection line, if this mode is activated
-        //================================================================================
-        if(zin<5.0e+3 && inp_dPDE.include_photon_injection_decay)
-        {
-            //double xav=inp_dPDE.x_dec/(1.0+zin);
-            //int f=1;
-            //for(; f<(int)Sol_D.xarr.size(); f++) if(Sol_D.xarr[f]>xav) break;
-            //if(xav>=0.5*(Sol_D.xarr[f]+Sol_D.xarr[f-1])) f++;
-            //cout << dz_z_curr << " " << (1.0-xav/Sol_D.xarr[f])*(1.0+zin)/zin << endl;
-            //dz_z_curr=min(dz_z_curr, (1.0-xav/Sol_D.xarr[f])*(1.0+zin)/zin);
-
-            //cout << dz_z_curr << " " << 0.5*inp_dPDE.sig_dec << endl;
-            dz_z_curr=min(dz_z_curr, 0.5*inp_dPDE.sig_dec);
-        }
-        
-        //================================================================================
         // set redshift variables
         //================================================================================
         dz=-dz_z_curr*zin;
@@ -661,8 +662,13 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         // do time-step. This really is where all the action is happening
         //
         //================================================================================
+        int maxorder=6;
+        if(zin<1.0e+5) maxorder=5;
+        if(zin<5.0e+4) maxorder=4;
+        if(zin<1.0e+4) maxorder=3;
+
         ODE_Solver_Solve_history_PDE_ODE_OAE(zin, zout, Dzl, Dzm, Sz,
-                                             ODE_Solver_info_PDE, 1, 0);
+                                             ODE_Solver_info_PDE, 1, 0, maxorder);
         
         //================================================================================
         // approximate update for ye-parameter & Gi integrals
