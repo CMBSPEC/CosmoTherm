@@ -406,6 +406,9 @@ void read_startup_data_parser(string filename,
         
         parser_read(pfc, "photon injection HFdens", ival, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.HFdens=ival;
+        
+        parser_read(pfc, "photon injection eps_dec", dval, found, show_params);
+        if(found) inp.SPDE_pars.def_PDE_vars.eps=dval;
     }
 
     //==============================================================================================

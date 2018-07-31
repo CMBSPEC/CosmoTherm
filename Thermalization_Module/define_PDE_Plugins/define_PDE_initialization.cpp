@@ -141,7 +141,8 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
             else if(startup.initial.Drho_rho_dec!=0.0)
             {
                 double x0=startup.initial.x_dec;
-                double Ir=cosm.Drho_rho_dec_int(Gamma_dec);
+                double zCMB=min(800.0, x0/100.0);
+                double Ir=cosm.Drho_rho_dec_int(Gamma_dec, zCMB); // late injection hardly reaches CMB
                 startup.derived.finj=startup.initial.Drho_rho_dec/(G21_Int_pl*x0/G31_Int_pl*Ir);
             }
             else throw_error("compute_derived_vars_and_update_settings", " no injection rate set", 1);

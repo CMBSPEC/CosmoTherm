@@ -506,7 +506,7 @@ public:
     //====================================================================================
     // important integrals for photon injection
     //====================================================================================
-    double Drho_rho_dec_int(double Gamma_dec);
+    double Drho_rho_dec_int(double Gamma_dec, double zend=0.0);
 };
 
 #endif

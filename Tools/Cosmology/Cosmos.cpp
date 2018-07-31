@@ -1177,10 +1177,10 @@ double dDrho_rho_dec_int_GSL(double log1z, void *p)
     return -fac*d->c->dt_dz(zz-1.0);
 }
 
-double Cosmos::Drho_rho_dec_int(double Gamma_dec)
+double Cosmos::Drho_rho_dec_int(double Gamma_dec, double ze)
 {
     Gamma_int_Data d={Gamma_dec, this};
-    double z_end=t_to_z(1.0/Gamma_dec);
+    double z_end=max(ze, t_to_z(1.0/Gamma_dec));
     double epsInt=1.0e-12, epsabs=0.0, a=log(1.0+z_end), b=log(1.0+1.0e+15), r=0.0;
     void *p=&d;
     

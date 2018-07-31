@@ -404,70 +404,77 @@ void write_title_string(string position, string size, int Te_mode)
     std::ostringstream strT, strTb;
     strT.precision(3); strTb.precision(3);
     
-    if(Te_mode==0) command="STRING DEF  \"\\4No energy injection\"";
+    if(Te_mode==0) command="\\4No energy injection";
     
     else if(Te_mode==1)
     {
-        command="STRING DEF  \"\\4Annihilating particle";
+        command="\\4Annihilating particle";
         strT << inputs.initial.f_ann;
         dumstr= strT.str();
-        command+=" ( \\1f\\0\\sann\\N = " + dumstr + " )\"";
+        command+=" ( \\1f\\0\\sann\\N = " + dumstr + " )";
     }
     else if(Te_mode==2)
     {
-        command="STRING DEF  \"\\4Decaying particle";
+        command="\\4Decaying particle";
         strT << 1.0/inputs.derived.Gamma_X;
         strTb << inputs.initial.f_X;
         dumstr= strT.str();
         command+=" ( \\1t\\0\\sX\\N = " + dumstr + " and ";
         dumstr= strTb.str();
-        command+="\\1f\\0\\sX\\N = " + dumstr + " )\"";
+        command+="\\1f\\0\\sX\\N = " + dumstr + " )";
     }
     else if(Te_mode==3)
     {
-        command="STRING DEF  \"\\4Quasi-instantaneous energy release";
+        command="\\4Quasi-instantaneous energy release";
         strT << inputs.initial.f_h;
         strTb << inputs.initial.z_h;
         dumstr= strT.str();
         command+=" ( \\1f\\0\\s\\xd\\0\\N = " + dumstr + " and ";
         dumstr= strTb.str();
-        command+="\\1z\\0\\sh\\N = " + dumstr + " )\"";
+        command+="\\1z\\0\\sh\\N = " + dumstr + " )";
     }
     else if(Te_mode==4)
     {
-        //command="TITLE \"\\4Dissipation of acoustic modes (Hu1994)";
-        command="STRING DEF  \"\\4Dissipation of acoustic modes (approx CKS2012)";
+        //command="\\4Dissipation of acoustic modes (Hu1994)";
+        command="\\4Dissipation of acoustic modes (approx CKS2012)";
         strT << inputs.initial.nS;
         strTb << inputs.initial.nrun;
         dumstr= strT.str();
         command+=" ( \\1n\\0\\sS\\0\\N = " + dumstr + " and ";
         dumstr= strTb.str();
-        command+="\\1n\\0\\srun\\N = " + dumstr + " )\"";
+        command+="\\1n\\0\\srun\\N = " + dumstr + " )";
     }
     else if(Te_mode==5)
     {
-        command="STRING DEF  \"\\4Specified heating rate for electrons\"";
+        command="\\4Specified heating rate for electrons";
     }
     else if(Te_mode==6)
     {
-        command="STRING DEF  \"\\4Dissipation of acoustic modes (CKS2012)";
+        command="\\4Dissipation of acoustic modes (CKS2012)";
         strT << inputs.initial.nS;
         strTb << inputs.initial.nrun;
         dumstr= strT.str();
         command+=" ( \\1n\\0\\sS\\0\\N = " + dumstr + " and ";
         dumstr= strTb.str();
-        command+="\\1n\\0\\srun\\N = " + dumstr + " )\"";
+        command+="\\1n\\0\\srun\\N = " + dumstr + " )";
     }
     else if(Te_mode==9)
     {
-        command="STRING DEF  \"\\4Photon injection problem";
+        command="\\4Photon injection problem";
         strT << inputs.initial.xinj;
         strTb << inputs.initial.DN_N_inj;
         dumstr= strT.str();
         command+=" ( \\1x\\0\\s0\\0\\N = " + dumstr + " and ";
         dumstr= strTb.str();
-        command+="\\xD\\1N\\0/\\1N\\0\\N = " + dumstr + " )\"";
+        command+="\\xD\\1N\\0/\\1N\\0\\N = " + dumstr + " )";
     }
+    
+    if(Get_initial_def_PDE().include_photon_injection_decay)
+    {
+        command+="\\4 + Continous Photon injection";
+    }
+
+    command = "STRING DEF  \"" + command + "\"";
     
     GracePrintf(command.c_str());
     

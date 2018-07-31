@@ -375,7 +375,7 @@ double set_dz_step(double zs, double zin, double zlast_Tshift, double dz_z, doub
         //dz_z_curr=min(dz_z_curr, (1.0-xav/Sol_D.xarr[f])*(1.0+zin)/zin);
         
         //cout << dz_z_curr << " " << 0.5*inp_dPDE.sig_dec << endl;
-        //dz_z_curr=min(dz_z_curr, inp_def_PDE.initial.sig_dec);
+        dz_z_curr=min(dz_z_curr, 0.5*inp_def_PDE.initial.sig_dec);
         //dz_z_curr=min(dz_z_curr, 0.05);
     }
     
@@ -666,8 +666,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         //
         //================================================================================
         int maxorder=6;
-        //if(zin<1.0e+5) maxorder=5;
-        //if(zin<5.0e+4) maxorder=4;
+        if(zin<5.0e+4) maxorder=5;
+        if(zin<1.0e+4) maxorder=4;
         //if(zin<1.0e+4) maxorder=3;
         //if(zin<2.0e+3) maxorder=2;
 
