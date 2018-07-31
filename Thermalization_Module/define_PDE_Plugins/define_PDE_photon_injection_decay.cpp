@@ -55,6 +55,8 @@ void add_photon_injection_decaying_particle(double z,
 //==================================================================================================
 double compute_heating_term_photon_inj_dec_Drho_rho_g_dt(double z, const vars_PDE_def &V)
 {
+    if(V.inputs.initial.type_dec==1) return 0.0;
+    
     double xav=V.inputs.initial.x_dec/(1.0+z);
     double sig_dec=V.inputs.initial.sig_dec;
 

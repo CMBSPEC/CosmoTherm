@@ -354,7 +354,7 @@ double set_dz_step(double zs, double zin, double zlast_Tshift, double dz_z, doub
         if(show_messages>=2) cout << " estimated Dz " << dz_est << " " << dz << " " << Dz_fac << endl;
     }
     
-    dz_z_curr=max(min(dz_z_curr*Dz_fac, 0.05), dz_z); // for 0.1 there is noise around z~2x10^3?
+    dz_z_curr=max(min(dz_z_curr*Dz_fac, 0.15), dz_z); // for 0.1 there is noise around z~2x10^3?
     
     if(inp_def_PDE.initial.include_Atomic_Source_term && zout<1.8e+3) dz_z_curr=0.01;
     
@@ -632,7 +632,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
             //dz_z_curr=min(dz_z_curr, (1.0-xav/Sol_D.xarr[f])*(1.0+zin)/zin);
 
             //cout << dz_z_curr << " " << 0.5*inp_dPDE.sig_dec << endl;
-            dz_z_curr=min(dz_z_curr, 0.25*inp_dPDE.sig_dec);
+            dz_z_curr=min(dz_z_curr, 0.5*inp_dPDE.sig_dec);
         }
         
         //================================================================================
