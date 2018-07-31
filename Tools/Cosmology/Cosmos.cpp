@@ -601,20 +601,22 @@ double Cosmos :: t(double z)
 //========================================================================================
 struct Search_Data_time_to_z{ double val; Cosmos *c; };
 
-double func_compute_time2z(double *lz, void *p)
+double func_compute_time2z(double *l1z, void *p)
 {
     Search_Data_time_to_z *d=((Search_Data_time_to_z *)p);
-    double z=exp(*lz);
-    return d->c->t(z)/d->val-1.0;
+    double z1=exp(*l1z);
+    return d->c->t(z1-1.0)/d->val-1.0;
 }
 
 double Cosmos :: t_to_z(double t)
 {
+    if(t>=Cosmos::t(0.0)) return 0.0;
+    
     Search_Data_time_to_z d={t, this};
-    double lz1=log(1.0), lz2=log(1.0e+15), lzacc=1.0e-8;
+    double lz1=log(1.0), lz2=log(1.0+1.0e+15), lzacc=1.0e-8;
     void *p=&d;
     
-    return exp(find_root_brent(func_compute_time2z, p, lz1, lz2, lzacc));
+    return exp(find_root_brent(func_compute_time2z, p, lz1, lz2, lzacc))-1.0;
 }
 
 //========================================================================================
@@ -1160,5 +1162,32 @@ double Cosmos::g_visi(double z)
     // g(z) = dtau/dz * exp(-tau(z))
     return -dtau_C_dz(z)*exp(-tau_C(z));
 }
+
+//====================================================================================
+// important integrals for photon injection
+//====================================================================================
+struct Gamma_int_Data{ double Gamma; Cosmos *c; };
+
+double dDrho_rho_dec_int_GSL(double log1z, void *p)
+{
+    Gamma_int_Data *d =(Gamma_int_Data *) p;
+    double zz=exp(log1z);
+    double tz=d->c->t(zz-1.0);
+    double fac=d->Gamma*exp(-d->Gamma*tz);
+    return -fac*d->c->dt_dz(zz-1.0);
+}
+
+double Cosmos::Drho_rho_dec_int(double Gamma_dec)
+{
+    Gamma_int_Data d={Gamma_dec, this};
+    double z_end=t_to_z(1.0/Gamma_dec);
+    double epsInt=1.0e-12, epsabs=0.0, a=log(1.0+z_end), b=log(1.0+1.0e+15), r=0.0;
+    void *p=&d;
+    
+    r=Integrate_gk_GSL(6, a, b, epsInt, epsabs, dDrho_rho_dec_int_GSL, p);
+    
+    return r;
+}
+
 //========================================================================================
 //========================================================================================

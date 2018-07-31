@@ -77,7 +77,7 @@ struct initial_def_PDE_vars
     // photon injection by decaying particle
     int type_dec, HFdens;
     bool include_photon_injection_decay;
-    double DN_N_dec, f_dec, x_dec, Gamma_dec, sig_dec;
+    double DN_N_dec, Drho_rho_dec, f_dec, x_dec, Gamma_dec, sig_dec;
 
     //================================================================================
     // default values set through constructor. This will do adiabatic heating case
@@ -103,7 +103,7 @@ struct initial_def_PDE_vars
         include_HeII=0;
         //
         include_photon_injection_decay=0;
-        f_dec=x_dec=Gamma_dec=sig_dec=DN_N_dec=0.0;
+        f_dec=x_dec=Gamma_dec=sig_dec=DN_N_dec=Drho_rho_dec=0.0;
         type_dec = 0; HFdens=100;
     }
     
@@ -132,8 +132,8 @@ struct initial_def_PDE_vars
         cout << " include photon injection from decay = " << include_photon_injection_decay << endl;
         cout << " photon injection type = " << type_dec << endl;
         cout << " photon injection HFdens = " << HFdens << endl;
-        if(f_dec == 0.) cout << " DN_N_dec = " << DN_N_dec << " x_dec = " << x_dec << endl;
-        else cout << " f_dec = " << f_dec << " x_dec = " << x_dec << endl;
+        cout << " f_dec = " << f_dec << " x_dec = " << x_dec << endl;
+        cout << " DN_N_dec = " << DN_N_dec << " Drho_rho_dec = " << Drho_rho_dec << endl;
         cout << " Gamma_dec = " << Gamma_dec << " sig_dec = " << sig_dec << endl;
         cout << endl;
     }

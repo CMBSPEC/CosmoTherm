@@ -130,11 +130,21 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
         // set normalization of injection profile using f_dec or DN_N
         startup.derived.finj=startup.initial.f_dec;
         
-        if(startup.derived.finj==0.)
+        if(startup.derived.finj==0.0)
         {
-            double delta_t_tot = abs(startup.derived.t_cosmic_end-startup.derived.t_cosmic_in);
             double Gamma_dec=startup.initial.Gamma_dec;
-            startup.derived.finj=startup.initial.DN_N_dec/one_minus_exp_mx(Gamma_dec*delta_t_tot);
+            if(startup.initial.DN_N_dec!=0.0)
+            {
+                double delta_t_tot = abs(startup.derived.t_cosmic_end-startup.derived.t_cosmic_in);
+                startup.derived.finj=startup.initial.DN_N_dec/one_minus_exp_mx(Gamma_dec*delta_t_tot);
+            }
+            else if(startup.initial.Drho_rho_dec!=0.0)
+            {
+                double x0=startup.initial.x_dec;
+                double Ir=cosm.Drho_rho_dec_int(Gamma_dec);
+                startup.derived.finj=startup.initial.Drho_rho_dec/(G21_Int_pl*x0/G31_Int_pl*Ir);
+            }
+            else throw_error("compute_derived_vars_and_update_settings", " no injection rate set", 1);
         }
     }
 

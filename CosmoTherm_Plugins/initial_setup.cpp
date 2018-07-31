@@ -380,10 +380,16 @@ void read_startup_data_parser(string filename,
         parser_read(pfc, "photon injection f_dec", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.f_dec=dval;
         
-        if(inp.SPDE_pars.def_PDE_vars.f_dec == 0.)
+        if(inp.SPDE_pars.def_PDE_vars.f_dec==0.0)
         {
             parser_read(pfc, "photon injection DN_N_dec", dval, found, show_params);
             if(found) inp.SPDE_pars.def_PDE_vars.DN_N_dec=dval;
+            
+            if(inp.SPDE_pars.def_PDE_vars.DN_N_dec==0.0)
+            {
+                parser_read(pfc, "photon injection Drho_rho_dec", dval, found, show_params);
+                if(found) inp.SPDE_pars.def_PDE_vars.Drho_rho_dec=dval;
+            }
         }
         
         parser_read(pfc, "photon injection type", ival, found, show_params);
@@ -454,8 +460,9 @@ void read_startup_data_parser(string filename,
     //==============================================================================================
     set_startup_data(filename, inp, cos, wait);
     
-
+    //----------------------------------------------------------------------------------------------
     // set proper upper frequency once cosmology object is initialized
+    //----------------------------------------------------------------------------------------------
     if(inp.SPDE_pars.def_PDE_vars.include_photon_injection_decay)
     {
         double zend=max(inp.SPDE_pars.ze, cos.t_to_z(1.0/inp.SPDE_pars.def_PDE_vars.Gamma_dec)/3.0);

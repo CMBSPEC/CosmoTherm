@@ -271,7 +271,8 @@ public:
     double Get_O_L() const   { return O_L;    } 
     // 
     double Get_O_g() const  { return O_g;   } 
-    double Get_rho_c() const { return rho_c; } 
+    double Get_O_rel() const  { return O_rel;   }
+    double Get_rho_c() const { return rho_c; }
     double Get_rho_g() const { return rho_g; } 
     double Get_T27()   const { return T27;   } 
     double Get_T_CMB0() const{ return T_CMB0;} 
@@ -501,6 +502,11 @@ public:
     double compute_x_abs(double z, double val=1.0);
     double compute_x_h_low(double z);
     double compute_x_h_high(double z);
+
+    //====================================================================================
+    // important integrals for photon injection
+    //====================================================================================
+    double Drho_rho_dec_int(double Gamma_dec);
 };
 
 #endif

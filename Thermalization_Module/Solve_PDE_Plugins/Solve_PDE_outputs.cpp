@@ -928,7 +928,25 @@ void output_special_functions(Cosmos &cosm, string &path, string &addname)
     //==============================================================================================
     string fname, exten=addname;
     ofstream xc_file;
+/*
+    vector<double> Gammarr(1000);
+    init_xarr(1.0e-26, 1.0e-6, &Gammarr[0], 1000, 1, 0);
+    ofstream ofile("./plot.dat");
+    ofile.precision(16);
+    double t0=cos.t(0.0);
+    for(int k=0; k<1000; k++)
+    {
+        double z=cos.t_to_z(1.0/Gammarr[k]);
+        ofile << Gammarr[k] << " " << 1.0+z << " "
+        << cos.Drho_rho_dec_int(Gammarr[k]) << " "
+        << cos.Drho_rho_dec_int(Gammarr[k])/(t0*Gammarr[k]/2.0)<< " "
+        << cos.Drho_rho_dec_int(Gammarr[k])*2.0*sqrt(t0*Gammarr[k]/sqrt(cos.Get_O_rel()))
+        << endl;
+    }
     
+    ofile.close();
+    exit(1);
+*/
     
 /*    //==============================================================================================
     // output Greens approximations

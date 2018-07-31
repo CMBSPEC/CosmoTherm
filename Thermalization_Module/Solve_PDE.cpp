@@ -355,13 +355,16 @@ double set_dz_step(double zs, double zin, double zlast_Tshift, double dz_z, doub
     }
     
     dz_z_curr=max(min(dz_z_curr*Dz_fac, 0.15), dz_z); // for 0.1 there is noise around z~2x10^3?
-    
+
     if(inp_def_PDE.initial.include_Atomic_Source_term && zout<1.8e+3) dz_z_curr=0.01;
     
     //================================================================================
     // at late times when comptonization is slow, determine things using position
     // of photon injection line, if this mode is activated
     //================================================================================
+    //if(zin<5.0e+4) dz_z_curr=min(dz_z_curr, 0.1);
+    //if(zin<1.0e+4) dz_z_curr=min(dz_z_curr, 0.05);
+    
     if(zin<5.0e+3 && inp_def_PDE.initial.include_photon_injection_decay)
     {
         //double xav=inp_dPDE.x_dec/(1.0+zin);
@@ -375,7 +378,7 @@ double set_dz_step(double zs, double zin, double zlast_Tshift, double dz_z, doub
         //dz_z_curr=min(dz_z_curr, inp_def_PDE.initial.sig_dec);
         //dz_z_curr=min(dz_z_curr, 0.05);
     }
-
+    
     return dz_z_curr;
 }
 
@@ -665,7 +668,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         int maxorder=6;
         if(zin<1.0e+5) maxorder=5;
         if(zin<5.0e+4) maxorder=4;
-        if(zin<1.0e+4) maxorder=3;
+        if(zin<2.0e+3) maxorder=3;
 
         ODE_Solver_Solve_history_PDE_ODE_OAE(zin, zout, Dzl, Dzm, Sz,
                                              ODE_Solver_info_PDE, 1, 0, maxorder);
