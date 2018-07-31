@@ -666,9 +666,10 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         //
         //================================================================================
         int maxorder=6;
-        if(zin<1.0e+5) maxorder=5;
-        if(zin<5.0e+4) maxorder=4;
-        if(zin<2.0e+3) maxorder=3;
+        //if(zin<1.0e+5) maxorder=5;
+        //if(zin<5.0e+4) maxorder=4;
+        //if(zin<1.0e+4) maxorder=3;
+        //if(zin<2.0e+3) maxorder=2;
 
         ODE_Solver_Solve_history_PDE_ODE_OAE(zin, zout, Dzl, Dzm, Sz,
                                              ODE_Solver_info_PDE, 1, 0, maxorder);

@@ -28,6 +28,7 @@ void add_photon_injection_decaying_particle(double z,
     double dt_dz=-1.0/V.Hz/(1.0+z);
     double f_dec=V.inputs.derived.finj * tanh_switch(z, V.inputs.derived.z_crit, sig_dec);
     double Ainj=dt_dz * f_dec * Gamma_dec * exp(-Gamma_dec*delta_t) * G21_Int_pl;
+    double eps = 1.0e-2;
     
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for default(shared)
@@ -39,11 +40,8 @@ void add_photon_injection_decaying_particle(double z,
         Bi[k] += 0.;
         Ci[k] += 0.;
         
-        if(V.inputs.initial.type_dec == 0)
-            Di[k] += Ainj * Gaussian(x, xav, sig_dec*xav)/pow(x, 2);
-        
-        else if(V.inputs.initial.type_dec == 1)
-            Di[k] += Ainj / pow(x, 3);
+        Di[k] += Ainj * Gaussian(x, xav, sig_dec*xav)/pow(x, 2) * (1.0-eps);
+        Di[k] += Ainj * eps * exp(-x/xav)/ pow(x, 3);
     }
     
     return;
