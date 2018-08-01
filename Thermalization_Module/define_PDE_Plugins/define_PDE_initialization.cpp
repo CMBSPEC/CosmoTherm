@@ -125,7 +125,7 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
     {
         startup.derived.t_cosmic_in=cosm.t(zs);
         startup.derived.t_cosmic_end=cosm.t(ze);
-        startup.derived.z_crit=startup.initial.x_dec/startup.derived.x_crit;
+        startup.derived.z_crit=max(800.0, startup.initial.x_dec/startup.derived.x_crit-1.0);
 
         // set normalization of injection profile using f_dec or DN_N
         startup.derived.finj=startup.initial.f_dec;
@@ -141,7 +141,7 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
             else if(startup.initial.Drho_rho_dec!=0.0)
             {
                 double x0=startup.initial.x_dec;
-                double zCMB=min(800.0, x0/100.0);
+                double zCMB=(x0<=startup.derived.x_crit ? 800.0 : min(800.0, x0/100.0));
                 double Ir=cosm.Drho_rho_dec_int(Gamma_dec, zCMB); // late injection hardly reaches CMB
                 startup.derived.finj=startup.initial.Drho_rho_dec/(G21_Int_pl*x0/G31_Int_pl*Ir);
             }

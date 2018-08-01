@@ -194,6 +194,7 @@ double Solve_global_energetics(double zs, double ze, Cosmos &cosm,
         //================================================================================
         dz=-dz_z*zin;
         zout=max(ze, zin+dz);
+        if(ze<=1.0 && zout-ze<1.0) zout=ze;
         
         //================================================================================
         // do time-step
@@ -644,6 +645,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         //================================================================================
         dz=-dz_z_curr*zin;
         zout=max(ze, zin+dz);
+        if(ze<=1.0 && zout-ze<1.0) zout=ze;
 
         //double Dzm=fabs(dz)/4.0;      // maximal and minimal step;
         double Dzm=fabs(dz)/1.0;      // maximal and minimal step;

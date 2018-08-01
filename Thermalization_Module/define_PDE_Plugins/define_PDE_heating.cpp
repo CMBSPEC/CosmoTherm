@@ -147,6 +147,12 @@ double dDrho_rho_dz_int(double logzp1)
 
     else if(inpI.heating_mode==7) Qdot=q_dot_delta_full_z(z, inpI.f_h, inpI.z_h, inpD.sig_h, Hz, rg);
 
+    if(inpI.include_photon_injection_decay)
+    {
+        double Drho_rho_g_dt=compute_heating_term_photon_inj_dec_Drho_rho_g_dt(z, DEF);
+        Qdot+=Drho_rho_g_dt*rg;
+    }
+
     return Qdot/Hz/rg;
 }
 

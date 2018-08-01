@@ -628,7 +628,7 @@ void PDE_CODE_def(int neq, double z,
     //==============================================================================================
     // switch off DC emission at very late times
     //==============================================================================================
-    if(z<500.0 && (iV.emission_mode==0 || iV.emission_mode==2)) DEF.Gaunt=Gaunt_fac_BR;
+    if(z<2.0e+3 && (iV.emission_mode==0 || iV.emission_mode==2)) DEF.Gaunt=Gaunt_fac_BR;
 
     //==============================================================================================
     // update time-dependent variables 

@@ -26,7 +26,7 @@ void add_photon_injection_decaying_particle(double z,
     double delta_t = abs(V.t_cos-V.inputs.derived.t_cosmic_in);
     double Gamma_dec=V.inputs.initial.Gamma_dec;
     double dt_dz=-1.0/V.Hz/(1.0+z);
-    double f_dec=V.inputs.derived.finj * tanh_switch(z, V.inputs.derived.z_crit, sig_dec);
+    double f_dec=V.inputs.derived.finj * tanh_switch(z, V.inputs.derived.z_crit, 2.0*sig_dec);
     double Ainj=dt_dz * f_dec * Gamma_dec * exp(-Gamma_dec*delta_t) * G21_Int_pl;
     double eps = V.inputs.initial.eps;
     
@@ -63,7 +63,7 @@ double compute_heating_term_photon_inj_dec_Drho_rho_g_dt(double z, const vars_PD
     double delta_t = abs(V.t_cos-V.inputs.derived.t_cosmic_in);
     double Gamma_dec=V.inputs.initial.Gamma_dec;
 
-    double f_dec=V.inputs.derived.finj * ( 1.0-tanh_switch(z, V.inputs.derived.z_crit, sig_dec) );
+    double f_dec=V.inputs.derived.finj * ( 1.0-tanh_switch(z, V.inputs.derived.z_crit, 2.0*sig_dec) );
     
     // analytic integral Drho/rho for Gaussian case
     double Drho_rho_g_dt = f_dec * Gamma_dec * exp(-Gamma_dec*delta_t) * xav * G21_Int_pl/G31_Int_pl;

@@ -470,7 +470,7 @@ void read_startup_data_parser(string filename,
     {
         double zend=max(inp.SPDE_pars.ze, cos.t_to_z(1.0/inp.SPDE_pars.def_PDE_vars.Gamma_dec)/3.0);
         inp.SPDE_pars.xmax=max(150.0, inp.SPDE_pars.def_PDE_vars.x_dec*5.0/(1.0+zend));
-        inp.SPDE_pars.ze=min(200.0, zend/5.0);
+        inp.SPDE_pars.ze=max(inp.SPDE_pars.ze, min(200.0, zend/5.0));
     }
 
     //==============================================================================================

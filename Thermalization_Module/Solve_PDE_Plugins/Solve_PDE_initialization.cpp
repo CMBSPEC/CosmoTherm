@@ -216,14 +216,14 @@ void init_PDE_Solver(vector<double> &xarr, int nODE,
     
     //for(int i=0; i<np-1; i++) tols.abs[i]=1.0e-16*nbb_func(xarr[i]);
     //tols.abs[0]=tols.abs[np-2]=1.0e-10;
-    tols.rel[np-1]=1.0e-4;
+    tols.rel[np-1]=1.0e-5;
     tols.abs[np-1]=1.0e-20;
 
     for(int i=0; i<np-1; i++)
     {
         tols.rel[i]=3.0e-4;
 
-        if(xarr[i]<40.0) tols.abs[i]=max(1.0e-15*nbb_func(xarr[i]), 1.0e-50);
+        if(xarr[i]<40.0) tols.abs[i]=max(1.0e-10*nbb_func(xarr[i]), 1.0e-50);
         else tols.abs[i]=1.0-6/(270.0e+6*pow(xarr[i], 3));
     }
     
