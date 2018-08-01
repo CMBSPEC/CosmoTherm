@@ -183,8 +183,8 @@ void add_photon_emission(double z, vars_PDE_def &V,
     {
         Ai[k]=Bi[k]=0.0;
         
-        double x=xi[k], pexp=pow(V.Fx.exp_mx[k], -V.phi);
-        V.K_x[k]=V.Gaunt(x, V.Fx.exp_mx[k], 1.0/pexp, V.Tg, V.Te, V.Np, V.NHeII, V.NHeIII);
+        double x=xi[k], exp_mxe=pow(V.Fx.exp_mx[k], V.phi);
+        V.K_x[k]=V.Gaunt(x, V.Fx.exp_mx[k], exp_mxe, V.Tg, V.Te, V.Np, V.NHeII, V.NHeIII);
         double D_x=kappa_emission*V.K_x[k]/pow(x, 3);
 
         Ci[k]= D_x * one_minus_exp_mx(-V.phi *x);
@@ -212,8 +212,8 @@ void add_emission_e_scat(double z, vars_PDE_def &V,
 #endif	
     for(int k=0; k<(int)xi.size(); k++) 
     {
-        double x=xi[k], pexp=pow(V.Fx.exp_mx[k], -V.phi);
-        V.K_x[k]=V.Gaunt(x, V.Fx.exp_mx[k], 1.0/pexp, V.Tg, V.Te, V.Np, V.NHeII, V.NHeIII);
+        double x=xi[k], exp_mxe=pow(V.Fx.exp_mx[k], V.phi);
+        V.K_x[k]=V.Gaunt(x, V.Fx.exp_mx[k], exp_mxe, V.Tg, V.Te, V.Np, V.NHeII, V.NHeIII);
         double D_x=kappa_emission*V.K_x[k]/pow(x, 3);
         
         Ci[k]= D_x * one_minus_exp_mx(-V.phi*x);
