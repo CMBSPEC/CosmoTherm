@@ -390,48 +390,46 @@ void prepare_Grace(bool write_to_disk, double xmax)
 }
 
 //==================================================================================================
-void write_title_string(string position, string size, int Te_mode)
+void write_title_string(double positionx, double positiony, double size, int Te_mode)
 {
     const inputs_def_PDE inputs=Get_inputs_def_PDE();
-
+    
     GracePrintf("with STRING");
     GracePrintf("STRING ON");
     GracePrintf("STRING LOCTYPE VIEW");
-    GracePrintf(("STRING "+position).c_str());
-    GracePrintf(("STRING CHAR SIZE "+size).c_str());
     
-    string command, dumstr;
+    std::ostringstream strsize;
+    strsize << size << endl;
+    GracePrintf(("STRING CHAR SIZE "+strsize.str()).c_str());
+    
+    string command;
     std::ostringstream strT, strTb;
     strT.precision(3); strTb.precision(3);
-    
-    if(Te_mode==0) command="\\4No energy injection";
-    
+
+    if(Te_mode==0 && !inputs.initial.include_Hubble) command="\\4No energy injection";
+    else if(Te_mode==0 && inputs.initial.include_Hubble) command="\\4Hubble expansion";
+
     else if(Te_mode==1)
     {
         command="\\4Annihilating particle";
         strT << inputs.initial.f_ann;
-        dumstr= strT.str();
-        command+=" ( \\1f\\0\\sann\\N = " + dumstr + " )";
+        command+=" ( \\1f\\0\\sann\\N = " + strT.str() + " )";
     }
     else if(Te_mode==2)
     {
         command="\\4Decaying particle";
         strT << 1.0/inputs.derived.Gamma_X;
         strTb << inputs.initial.f_X;
-        dumstr= strT.str();
-        command+=" ( \\1t\\0\\sX\\N = " + dumstr + " and ";
-        dumstr= strTb.str();
-        command+="\\1f\\0\\sX\\N = " + dumstr + " )";
+        command+=" ( \\1t\\0\\sX\\N = " + strT.str() + " and ";
+        command+="\\1f\\0\\sX\\N = " + strTb.str() + " )";
     }
     else if(Te_mode==3)
     {
         command="\\4Quasi-instantaneous energy release";
         strT << inputs.initial.f_h;
         strTb << inputs.initial.z_h;
-        dumstr= strT.str();
-        command+=" ( \\1f\\0\\s\\xd\\0\\N = " + dumstr + " and ";
-        dumstr= strTb.str();
-        command+="\\1z\\0\\sh\\N = " + dumstr + " )";
+        command+=" ( \\1f\\0\\s\\xd\\0\\N = " + strT.str() + " and ";
+        command+="\\1z\\0\\sh\\N = " + strTb.str() + " )";
     }
     else if(Te_mode==4)
     {
@@ -439,10 +437,8 @@ void write_title_string(string position, string size, int Te_mode)
         command="\\4Dissipation of acoustic modes (approx CKS2012)";
         strT << inputs.initial.nS;
         strTb << inputs.initial.nrun;
-        dumstr= strT.str();
-        command+=" ( \\1n\\0\\sS\\0\\N = " + dumstr + " and ";
-        dumstr= strTb.str();
-        command+="\\1n\\0\\srun\\N = " + dumstr + " )";
+        command+=" ( \\1n\\0\\sS\\0\\N = " + strT.str() + " and ";
+        command+="\\1n\\0\\srun\\N = " + strTb.str() + " )";
     }
     else if(Te_mode==5)
     {
@@ -453,29 +449,29 @@ void write_title_string(string position, string size, int Te_mode)
         command="\\4Dissipation of acoustic modes (CKS2012)";
         strT << inputs.initial.nS;
         strTb << inputs.initial.nrun;
-        dumstr= strT.str();
-        command+=" ( \\1n\\0\\sS\\0\\N = " + dumstr + " and ";
-        dumstr= strTb.str();
-        command+="\\1n\\0\\srun\\N = " + dumstr + " )";
+        command+=" ( \\1n\\0\\sS\\0\\N = " + strT.str() + " and ";
+        command+="\\1n\\0\\srun\\N = " + strTb.str() + " )";
     }
     else if(Te_mode==9)
     {
         command="\\4Photon injection problem";
         strT << inputs.initial.xinj;
         strTb << inputs.initial.DN_N_inj;
-        dumstr= strT.str();
-        command+=" ( \\1x\\0\\s0\\0\\N = " + dumstr + " and ";
-        dumstr= strTb.str();
-        command+="\\xD\\1N\\0/\\1N\\0\\N = " + dumstr + " )";
+        command+=" ( \\1x\\0\\s0\\0\\N = " + strT.str() + " and ";
+        command+="\\xD\\1N\\0/\\1N\\0\\N = " + strTb.str() + " )";
     }
     
     if(Get_initial_def_PDE().include_photon_injection_decay)
     {
         command+="\\4 + Continous Photon injection";
     }
-
-    command = "STRING DEF  \"" + command + "\"";
+    int len0=18, len=command.size();
     
+    command = "STRING DEF  \"" + command + "\"";
+    strT.str("");
+    strT << positionx + (0.5-positionx)/2.0*len/len0 << ", " << positiony << endl;
+    GracePrintf(("STRING "+strT.str()).c_str());
+
     GracePrintf(command.c_str());
     
     return;
@@ -543,7 +539,7 @@ void output_Grace_high_frequency_case(double zout,
     GracePrintf(command.c_str());
     
     GracePrintf("CLEAR STRING");
-    write_title_string("0.66, 0.96", "1.3", Te_mode);
+    write_title_string(0.66, 0.96, 1.3, Te_mode);
     write_redshift_info("0.35, 0.875", "0.97", zout);
 
     //==============================================================================================
@@ -809,7 +805,7 @@ void output_Grace_normal_output(double zout, bool write_to_disk,
     // Title with redshift info (just for Graph 0)
     //==============================================================================================
     GracePrintf("CLEAR STRING");
-    write_title_string("0.5, 0.95", "1.2", Te_mode);
+    write_title_string(0.5, 0.95, 1.2, Te_mode);
     write_redshift_info("0.25, 0.915", "0.96", zout);
 
     //==============================================================================================

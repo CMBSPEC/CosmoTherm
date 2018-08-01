@@ -47,11 +47,11 @@ const double Gaunt_kappa_br=1.0/(2.0*PI)/sqrt(6.0*PI)*pow(const_lambdac, 3.0)*co
 // only Double Compton emission
 //
 //==================================================================================================
-double Gaunt_fac_DC_nr(double x, double exp_mx, double exp_mx_phi,
+double Gaunt_fac_DC_nr(double x, double exp_mx, double exp_mxe,
                        double Tg, double Te,
                        double Np, double NHeII, double NHeIII)
 {
-    if(x>xmax_EM) return 0.0;
+    if(x>xmax_EM*Te/Tg) return 0.0;
     
     double Th_g=const_kb_mec2*Tg;
     
@@ -63,11 +63,11 @@ double Gaunt_fac_DC_nr(double x, double exp_mx, double exp_mx_phi,
     return Gaunt_kappa_dc*Th_g*Th_g*G0*H;
 }
 
-double Gaunt_fac_DC(double x, double exp_mx, double exp_mx_phi,
+double Gaunt_fac_DC(double x, double exp_mx, double exp_mxe,
                     double Tg, double Te, 
                     double Np, double NHeII, double NHeIII)
 {
-    if(x>xmax_EM) return 0.0;
+    if(x>xmax_EM*Te/Tg) return 0.0;
     
     double Th_e=const_kb_mec2*Te;
     double Th_g=const_kb_mec2*Tg;
@@ -101,11 +101,11 @@ double Gaunt_fac_DC(double x, double exp_mx, double exp_mx_phi,
 // only Bremsstrahlung
 //
 //==================================================================================================
-double Gaunt_fac_BR_nr(double x, double exp_mx, double exp_mx_phi,
+double Gaunt_fac_BR_nr(double x, double exp_mx, double exp_mxe,
                        double Tg, double Te,
                        double Np, double NHeII, double NHeIII)
 {
-    if(x>xmax_EM) return 0.0;
+    if(x>xmax_EM*Te/Tg) return 0.0;
     
     double phi=Tg/Te;
     double xe=x*Tg/Te;
@@ -114,14 +114,14 @@ double Gaunt_fac_BR_nr(double x, double exp_mx, double exp_mx_phi,
     // BR Gaunt factors like Burigana
     double G0=Gaunt_nr(1, xe, Th_e)*(Np+NHeII)+4.0*Gaunt_nr(2, xe, Th_e)*NHeIII;
     
-    return Gaunt_kappa_br*G0*exp_mx_phi*pow(phi, -3)*pow(Th_e,-3.5);
+    return Gaunt_kappa_br*G0*exp_mxe*pow(phi, -3)*pow(Th_e,-3.5);
 }
 
-double Gaunt_fac_BR(double x, double exp_mx, double exp_mx_phi,
+double Gaunt_fac_BR(double x, double exp_mx, double exp_mxe,
                     double Tg, double Te, 
                     double Np, double NHeII, double NHeIII)
 {
-    if(x>xmax_EM) return 0.0;
+    if(x>xmax_EM*Te/Tg) return 0.0;
     
     double phi=Tg/Te;
     double xe=x*Tg/Te;
@@ -133,7 +133,7 @@ double Gaunt_fac_BR(double x, double exp_mx, double exp_mx_phi,
     double G0=Gaunt_nr(1, xe, Th_e)*(Np+NHeII)+4.0*Gaunt_nr(2, xe, Th_e)*NHeIII;
 #endif
     
-    return Gaunt_kappa_br*G0*exp_mx_phi*pow(phi, -3)*pow(Th_e,-3.5); 
+    return Gaunt_kappa_br*G0*exp_mxe*pow(phi, -3)*pow(Th_e,-3.5); 
 }
 
 //==================================================================================================
@@ -141,20 +141,20 @@ double Gaunt_fac_BR(double x, double exp_mx, double exp_mx_phi,
 // Double Compton + Bremsstrahlung
 //
 //==================================================================================================
-double Gaunt_fac_DC_BR_nr(double x, double exp_mx, double exp_mx_phi,
+double Gaunt_fac_DC_BR_nr(double x, double exp_mx, double exp_mxe,
                           double Tg, double Te,
                           double Np, double NHeII, double NHeIII)
 {
-    return Gaunt_fac_DC_nr(x, exp_mx, exp_mx_phi, Tg, Te, Np, NHeII, NHeIII)
-          +Gaunt_fac_BR(x, exp_mx, exp_mx_phi, Tg, Te, Np, NHeII, NHeIII);
+    return Gaunt_fac_DC_nr(x, exp_mx, exp_mxe, Tg, Te, Np, NHeII, NHeIII)
+          +Gaunt_fac_BR(x, exp_mx, exp_mxe, Tg, Te, Np, NHeII, NHeIII);
 }
 
-double Gaunt_fac_DC_BR(double x, double exp_mx, double exp_mx_phi,
+double Gaunt_fac_DC_BR(double x, double exp_mx, double exp_mxe,
                        double Tg, double Te, 
                        double Np, double NHeII, double NHeIII)
 {
-    return Gaunt_fac_DC(x, exp_mx, exp_mx_phi, Tg, Te, Np, NHeII, NHeIII)
-          +Gaunt_fac_BR(x, exp_mx, exp_mx_phi, Tg, Te, Np, NHeII, NHeIII);
+    return Gaunt_fac_DC(x, exp_mx, exp_mxe, Tg, Te, Np, NHeII, NHeIII)
+          +Gaunt_fac_BR(x, exp_mx, exp_mxe, Tg, Te, Np, NHeII, NHeIII);
 }
 
 //==================================================================================================

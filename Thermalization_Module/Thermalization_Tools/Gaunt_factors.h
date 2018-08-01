@@ -20,11 +20,11 @@
 // only Double Compton emission
 //
 //==================================================================================================
-double Gaunt_fac_DC_nr(double x, double exp_x, double exp_x_phi,
+double Gaunt_fac_DC_nr(double x, double exp_mx, double exp_mxe,
                        double Tg, double Te,
                        double Np, double NHeII, double NHeIII);
 
-double Gaunt_fac_DC(double x, double exp_x, double exp_x_phi,
+double Gaunt_fac_DC(double x, double exp_mx, double exp_mxe,
                     double Tg, double Te, 
                     double Np, double NHeII, double NHeIII);
 
@@ -33,11 +33,11 @@ double Gaunt_fac_DC(double x, double exp_x, double exp_x_phi,
 // only Bremsstrahlung
 //
 //==================================================================================================
-double Gaunt_fac_BR_nr(double x, double exp_x, double exp_x_phi,
+double Gaunt_fac_BR_nr(double x, double exp_mx, double exp_mxe,
                        double Tg, double Te,
                        double Np, double NHeII, double NHeIII);
 
-double Gaunt_fac_BR(double x, double exp_x, double exp_x_phi,
+double Gaunt_fac_BR(double x, double exp_mx, double exp_mxe,
                     double Tg, double Te, 
                     double Np, double NHeII, double NHeIII);
 
@@ -46,11 +46,11 @@ double Gaunt_fac_BR(double x, double exp_x, double exp_x_phi,
 // Double Compton + Bremsstrahlung
 //
 //==================================================================================================
-double Gaunt_fac_DC_BR_nr(double x, double exp_x, double exp_x_phi,
+double Gaunt_fac_DC_BR_nr(double x, double exp_mx, double exp_mxe,
                           double Tg, double Te,
                           double Np, double NHeII, double NHeIII);
 
-double Gaunt_fac_DC_BR(double x, double exp_x, double exp_x_phi,
+double Gaunt_fac_DC_BR(double x, double exp_mx, double exp_mxe,
                        double Tg, double Te, 
                        double Np, double NHeII, double NHeIII);
 

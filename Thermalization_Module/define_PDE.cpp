@@ -626,6 +626,11 @@ void PDE_CODE_def(int neq, double z,
     int nx=xi.size();
 
     //==============================================================================================
+    // switch off DC emission at very late times
+    //==============================================================================================
+    if(z<500.0 && (iV.emission_mode==0 || iV.emission_mode==2)) DEF.Gaunt=Gaunt_fac_BR;
+
+    //==============================================================================================
     // update time-dependent variables 
     //==============================================================================================
     if(DEF.rho_pre!=1.0+Drho || DEF.z_pre!=z)
@@ -658,6 +663,7 @@ void PDE_CODE_def(int neq, double z,
     //if(!Get_initial_def_PDE().include_photon_injection_decay)
     u_bound_D=(z<1200.0 && defs_run.derivative_extrapolation ? 2 : u_bound_D);
     //u_bound_D=(iV.x_dec/(1.0+z)<xi.back() ? 1 : 3);
+    double y_up=1.0e-300;
     
     //==============================================================================================
     // set boundary condition [they are always required and only affect f[0] and f[nx-1]
@@ -669,7 +675,7 @@ void PDE_CODE_def(int neq, double z,
     if(u_bound_D==0) compute_boundary_condition_BB_Te(neq, nx-1, DEF, xi, yi, f, col);
     else if(u_bound_D==1) compute_boundary_condition_Flux(neq, nx-1, DEF, xi, yi, PDE_D, f, col);
     else if(u_bound_D==2) compute_boundary_condition_derivative_extrapol(xi, yi, f, col);
-    else if(u_bound_D==3) compute_boundary_condition_value(1.0e-300, xi, yi, f, col);
+    else if(u_bound_D==3) compute_boundary_condition_value(y_up, xi, yi, f, col);
     else throw_error("PDE_CODE_def", "upper boundary condition invalid", -1);
     
     //==============================================================================================
@@ -837,7 +843,7 @@ void PDE_CODE_def(int neq, double z,
                 f[ind]*=DEF.Th_g*kap*x2;
             }
             
-            if(defs_run.emission && xi[ind]<150.0)
+            if(defs_run.emission && xi[ind]<150.0*DEF.rho)
             {
                 //==================================================================================
                 // Source term
