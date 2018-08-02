@@ -90,7 +90,7 @@ struct define_PDE_runflags
         emission=1;
         escattering=1;
         
-        derivative_extrapolation=0; // derivative extrapolation
+        derivative_extrapolation=1; // derivative extrapolation
         
         include_distortion_Te_cooling=1;
         include_H_DCBR=1;
@@ -98,8 +98,8 @@ struct define_PDE_runflags
         rescale_Tg=1;
         
         // for compton scattering integrals
-        indbuf_low=0;
-        indbuf_high=0;
+        indbuf_low=1;
+        indbuf_high=1;
     }
 };
 
@@ -524,7 +524,7 @@ void def_drho_dz_f(double z,
         rho_g=compute_rho_g(DEF.Tg, DEF.G31);
         Drho_eq=(0.25*DEF.DI4-DEF.DG31)/DEF.G31;
     }
-
+    
     double L_C=4.0*rho_g*DEF.tau_C/DEF.alpha_h;
 
     drho_dz+=L_C*(Drho_eq-DEF.Drho);
@@ -636,7 +636,7 @@ void PDE_CODE_def(int neq, double z,
     // switch off DC emission at very late times
     //==============================================================================================
     if(z<2.0e+3 && (iV.emission_mode==0 || iV.emission_mode==2)) DEF.Gaunt=Gaunt_fac_BR;
-    if(z<20.0) defs_run.include_distortion_Te_cooling=0;
+    //if(z<20.0) defs_run.include_distortion_Te_cooling=0;
     
     //==============================================================================================
     // update time-dependent variables 
@@ -666,11 +666,12 @@ void PDE_CODE_def(int neq, double z,
     //
     //==============================================================================================
     int l_bound_D=0;    // 0: n=ne; 1: Flux condition
-    int u_bound_D=3;    // 0: n=ne; 1: Flux condition, 2: derivative-extrapolation
+    int u_bound_D=1;    // 0: n=ne; 1: Flux condition, 2: derivative-extrapolation
     
     //if(!Get_initial_def_PDE().include_photon_injection_decay)
     u_bound_D=(z<1200.0 && defs_run.derivative_extrapolation ? 2 : u_bound_D);
     //u_bound_D=(iV.x_dec/(1.0+z)<xi.back() ? 1 : 3);
+    if(iV.include_photon_injection_decay && xi.back()>500.0) u_bound_D=3;
     double y_up=1.0e-300;
     
     //==============================================================================================
@@ -839,7 +840,7 @@ void PDE_CODE_def(int neq, double z,
 #ifdef OPENMP_ACTIVATED    
 #pragma omp parallel for default(shared)	
 #endif
-        for(int ind=defs_run.indbuf_low; ind<neq-defs_run.indbuf_high; ind++)
+        for(int ind=1; ind<neq-2; ind++) // !! do not include boundary terms here !!
         {
             double x2=pow(xi[ind], 2);
             
@@ -875,6 +876,8 @@ void PDE_CODE_def(int neq, double z,
                 double K_x_m=DEF.Gaunt(xi[ind], DEF.Fx.exp_mx[ind], exp_mx_phi,
                                         DEF.Tg, DEF.Te-drho*DEF.Tg,
                                         DEF.Np, DEF.NHeII, DEF.NHeIII);
+                
+                if(K_x_p==0.0 || K_x_m==0.0) continue;
                 
                 // derivative with respect to rho
                 double dK_x_drho=(K_x_p-K_x_m)/(2.0*drho);

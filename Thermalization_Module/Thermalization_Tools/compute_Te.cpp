@@ -32,7 +32,7 @@ using namespace std;
 // accuracy for integrator
 //==================================================================================================
 double epsrel_Te_Ints=1.0e-6;
-int indbuf_low=0, indbuf_high=0;
+int indbuf_low=1, indbuf_high=1;
 
 //==================================================================================================
 //
@@ -197,7 +197,7 @@ void compute_TDC_BR_Integrals(const vector<double> &xarr,
     double phi=Tg/Te;
     
     for(int k=0; k<np; k++)
-        Fwork[k]=K_x[k]*( 1.0 - (n_plx[k]+yarr[k])*( pow(exp_mx[k], -phi)-1.0 ) ); 
+        Fwork[k]=K_x[k]*( 1.0 - (n_plx[k]+yarr[k])*( pow(exp_mx[k], -phi)-1.0 ) );
     
     //==============================================================================================
     // Set the splines required for integral
@@ -284,9 +284,9 @@ void compute_TDC_BR_C_Integrals(const vector<double> &xarr,
 //
 //==================================================================================================
 double compute_TDC_BR(const vector<double> &xarr, 
-                    const vector<double> &yarr,
-                    double phi,
-                    const vars_PDE_def &DEF)
+                      const vector<double> &yarr,
+                      double phi,
+                      const vars_PDE_def &DEF)
 {
     int np=xarr.size();
     vector<double> Fwork(np, 0.0);
@@ -335,11 +335,14 @@ double compute_TDC_BR(const vector<double> &xarr,
     {
         double x=xarr[k], exp_mx_phi=pow(DEF.Fx.exp_mx[k], phi);
         
-        double dF=one_minus_exp_mx((1.0-phi)*x)/ DEF.Fx.one_m_exp_mx[k];
-        dF+=one_minus_exp_mx(-phi*x)*yarr[k];
-        
         double K_x=DEF.Gaunt(x, DEF.Fx.exp_mx[k], exp_mx_phi, DEF.Tg,
                              DEF.Te, DEF.Np, DEF.NHeII, DEF.NHeIII);
+        
+        // prevent heating integral from going crazy at high frequencies
+        if(K_x==0.0) continue;
+
+        double dF=one_minus_exp_mx((1.0-phi)*x)/ DEF.Fx.one_m_exp_mx[k];
+        dF+=one_minus_exp_mx(-phi*x)*yarr[k];
 
         r+=K_x*dF*Int_li[k];
     }

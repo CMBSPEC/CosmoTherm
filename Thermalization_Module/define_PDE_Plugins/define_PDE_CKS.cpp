@@ -499,7 +499,7 @@ void PDE_CODE_def_CKS(int neq, double z,
 #ifdef OPENMP_ACTIVATED    
 #pragma omp parallel for default(shared)	
 #endif	
-        for(int ind=defs_run.indbuf_low; ind<neq-defs_run.indbuf_high; ind++)
+        for(int ind=1; ind<neq-2; ind++) // !! do not include boundary terms here !!
         {
             double x2=pow(xi[ind], 2);
             
