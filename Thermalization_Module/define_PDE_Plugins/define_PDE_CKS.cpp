@@ -401,29 +401,29 @@ void PDE_CODE_def_CKS(int neq, double z,
         // lower bound
         //==========================================================================================
         if(l_bound_D) f[0]=y_lower-yi[0];
-            else 
-            {
-                f[0]=yi[0]*DEF.phi;
-                for(int m=0; m<5; m++) f[0]+=PDE_D.LG.dli_dx[0][m]/DEF.Fx.xi_x[0]*yi[m];
-                    f[0]+=-DEF.Dphi*DEF.Fx.dlnxi_dx[0]/2.0;
-                    }
-        
+        else
+        {
+            f[0]=yi[0]*DEF.phi;
+            for(int m=0; m<5; m++) f[0]+=PDE_D.LG.dli_dx[0][m]/DEF.Fx.xi_x[0]*yi[m];
+            f[0]+=-DEF.Dphi*DEF.Fx.dlnxi_dx[0]/2.0;
+        }
+
         //==========================================================================================
         // upper bound
         //==========================================================================================
         int ku=xi.size()-1;
         if(u_bound_D) f[ku]=y_upper-yi[ku];
-            else 
-            {
-                DEF.drho_dy_u=-fac_dphi_phi*DEF.Hz*(1.0+z)/DEF.Th_e/DEF.tau_C*f[neq-1];
-                
-                f[ku]=yi[ku]*DEF.phi;
-                for(int m=0; m<5; m++) f[ku]+=PDE_D.LG.dli_dx[ku][m]/DEF.Fx.xi_x[ku]*yi[ku-4+m];
-                    
-                    f[ku]+=-DEF.Dphi*DEF.Fx.dlnxi_dx[ku]/2.0;
-                    // use time-derivative of rho to close boundary condition
-                    f[ku]+=(DEF.Fx.n_plx[ku]+yi[ku])*DEF.phi*DEF.drho_dy_u/xi[ku]/DEF.Fx.xi_x[ku];
-                    }
+        else
+        {
+            DEF.drho_dy_u=-fac_dphi_phi*DEF.Hz*(1.0+z)/DEF.Th_e/DEF.tau_C*f[neq-1];
+            
+            f[ku]=yi[ku]*DEF.phi;
+            for(int m=0; m<5; m++) f[ku]+=PDE_D.LG.dli_dx[ku][m]/DEF.Fx.xi_x[ku]*yi[ku-4+m];
+            
+            f[ku]+=-DEF.Dphi*DEF.Fx.dlnxi_dx[ku]/2.0;
+            // use time-derivative of rho to close boundary condition
+            f[ku]+=(DEF.Fx.n_plx[ku]+yi[ku])*DEF.phi*DEF.drho_dy_u/xi[ku]/DEF.Fx.xi_x[ku];
+        }
     }
     
     //==============================================================================================
@@ -432,25 +432,25 @@ void PDE_CODE_def_CKS(int neq, double z,
     else if(col==0)
     {
         if(l_bound_D) f[0]=-1.0;
-            else f[0]=PDE_D.LG.dli_dx[0][0]/DEF.Fx.xi_x[0]+DEF.phi;
-                
-                f[1]=PDE_D.Ai[1]*PDE_D.LG.d2li_d2x[1][0]
-                +PDE_D.Bi[1]*PDE_D.LG.dli_dx  [1][0];
-                
-                f[2]=PDE_D.Ai[2]*PDE_D.LG.d2li_d2x[2][0]
-                +PDE_D.Bi[2]*PDE_D.LG.dli_dx  [2][0];
-                }
+        else f[0]=PDE_D.LG.dli_dx[0][0]/DEF.Fx.xi_x[0]+DEF.phi;
+        
+        f[1]=PDE_D.Ai[1]*PDE_D.LG.d2li_d2x[1][0]
+            +PDE_D.Bi[1]*PDE_D.LG.dli_dx  [1][0];
+        
+        f[2]=PDE_D.Ai[2]*PDE_D.LG.d2li_d2x[2][0]
+            +PDE_D.Bi[2]*PDE_D.LG.dli_dx  [2][0];
+    }
     //==============================================================================================
     else if(1<=col && col<=4)
     {
         if(!l_bound_D) f[0]=PDE_D.LG.dli_dx[0][col]/DEF.Fx.xi_x[0];
-            
-            f[1]=PDE_D.Ai[1]*PDE_D.LG.d2li_d2x[1][col]
+        
+        f[1]=PDE_D.Ai[1]*PDE_D.LG.d2li_d2x[1][col]
             +PDE_D.Bi[1]*PDE_D.LG.dli_dx  [1][col];
-            
+        
         for(int k=2; k<=col+2; k++)
             f[k]=PDE_D.Ai[k]*PDE_D.LG.d2li_d2x[k][2-(k-col)]
-            +PDE_D.Bi[k]*PDE_D.LG.dli_dx  [k][2-(k-col)];
+                +PDE_D.Bi[k]*PDE_D.LG.dli_dx  [k][2-(k-col)];
         
         f[col]+=PDE_D.Ci[col];
     }
@@ -459,7 +459,7 @@ void PDE_CODE_def_CKS(int neq, double z,
     {
         for(int k=col-2; k<=col+2; k++)
             f[k]=PDE_D.Ai[k]*PDE_D.LG.d2li_d2x[k][2-(k-col)]
-            +PDE_D.Bi[k]*PDE_D.LG.dli_dx  [k][2-(k-col)];
+                +PDE_D.Bi[k]*PDE_D.LG.dli_dx  [k][2-(k-col)];
         
         f[col]+=PDE_D.Ci[col];
     }
@@ -467,15 +467,15 @@ void PDE_CODE_def_CKS(int neq, double z,
     else if(neq-6<=col && col<=neq-3)
     {
         if(!u_bound_D) f[neq-2]=PDE_D.LG.dli_dx[neq-2][col-(neq-6)]/DEF.Fx.xi_x[neq-2];
-            
-            f[neq-3]=PDE_D.Ai[neq-3]*PDE_D.LG.d2li_d2x[neq-3][3-((neq-3)-col)]
-            +PDE_D.Bi[neq-3]*PDE_D.LG.dli_dx  [neq-3][3-((neq-3)-col)];
-            
-            for(int k=col-2; k<=neq-4; k++)
-            {
-                f[k]=PDE_D.Ai[k]*PDE_D.LG.d2li_d2x[k][2-(k-col)]
+        
+        f[neq-3]=PDE_D.Ai[neq-3]*PDE_D.LG.d2li_d2x[neq-3][3-((neq-3)-col)]
+                +PDE_D.Bi[neq-3]*PDE_D.LG.dli_dx  [neq-3][3-((neq-3)-col)];
+        
+        for(int k=col-2; k<=neq-4; k++)
+        {
+            f[k]=PDE_D.Ai[k]*PDE_D.LG.d2li_d2x[k][2-(k-col)]
                 +PDE_D.Bi[k]*PDE_D.LG.dli_dx  [k][2-(k-col)];
-            }
+        }
         
         f[col]+=PDE_D.Ci[col];
     }
@@ -483,12 +483,12 @@ void PDE_CODE_def_CKS(int neq, double z,
     else if(col==neq-2)
     {
         if(u_bound_D) f[col]=-1.0;
-            else f[col]=PDE_D.LG.dli_dx[col][4]/DEF.Fx.xi_x[col]
-                +DEF.phi*(1.0+DEF.drho_dy_u/xi[col]/DEF.Fx.xi_x[col]);
-                
-                f[col-1]=PDE_D.Ai[col-1]*PDE_D.LG.d2li_d2x[col-1][4]
+        else f[col]=PDE_D.LG.dli_dx[col][4]/DEF.Fx.xi_x[col]
+                    +DEF.phi*(1.0+DEF.drho_dy_u/xi[col]/DEF.Fx.xi_x[col]);
+        
+        f[col-1]=PDE_D.Ai[col-1]*PDE_D.LG.d2li_d2x[col-1][4]
                 +PDE_D.Bi[col-1]*PDE_D.LG.dli_dx  [col-1][4];
-                f[col-2]=PDE_D.Ai[col-2]*PDE_D.LG.d2li_d2x[col-2][4]
+        f[col-2]=PDE_D.Ai[col-2]*PDE_D.LG.d2li_d2x[col-2][4]
                 +PDE_D.Bi[col-2]*PDE_D.LG.dli_dx  [col-2][4];
     }
     //==============================================================================================
@@ -499,7 +499,7 @@ void PDE_CODE_def_CKS(int neq, double z,
 #ifdef OPENMP_ACTIVATED    
 #pragma omp parallel for default(shared)	
 #endif	
-        for(int ind=1; ind<neq-2; ind++) // !! do not include boundary terms here !!
+        for(int ind=defs_run.indbuf_low; ind<neq-defs_run.indbuf_high; ind++)
         {
             double x2=pow(xi[ind], 2);
             
@@ -558,28 +558,29 @@ void PDE_CODE_def_CKS(int neq, double z,
         double exp_mxe=pow(DEF.Fx.exp_mx[0], DEF.phi);
         
         if(l_bound_D) f[0]=xi[0]*exp_mxe*pow(DEF.phi/one_minus_exp_mx(xi[0]*DEF.phi), 2);
-            else f[0]=DEF.phi*DEF.phi*(DEF.Fx.dlnxi_dx[0]/2.0-yi[0]);
-                
-                int ku=neq-2;
-                exp_mxe=pow(DEF.Fx.exp_mx[ku], DEF.phi);
-                if(u_bound_D) f[ku]=DEF.phi*DEF.phi*xi[ku]*exp_mxe/(1.0-exp_mxe)/(1.0-exp_mxe);
-                    else
-                    { 
-                        double d2rho_dz_drho=-DEF.Hz*(1.0+z)/DEF.Th_e/DEF.tau_C*f[neq-1];
-                        double ff=(d2rho_dz_drho-DEF.phi*DEF.drho_dy_u)*DEF.phi;
-                        
-                        f[ku]=DEF.phi*DEF.phi*(DEF.Fx.dlnxi_dx[ku]/2.0-yi[ku]);
-                        // use time-derivative of rho to close boundary condition
-                        f[ku]+=fac_dphi_phi*(DEF.Fx.n_plx[ku]+yi[ku])*ff/xi[ku]/DEF.Fx.xi_x[ku];
-                    }
+        else f[0]=DEF.phi*DEF.phi*(DEF.Fx.dlnxi_dx[0]/2.0-yi[0]);
+        
+        int ku=neq-2;
+        exp_mxe=pow(DEF.Fx.exp_mx[ku], DEF.phi);
+        if(u_bound_D) f[ku]=DEF.phi*DEF.phi*xi[ku]*exp_mxe/(1.0-exp_mxe)/(1.0-exp_mxe);
+        else
+        {
+            double d2rho_dz_drho=-DEF.Hz*(1.0+z)/DEF.Th_e/DEF.tau_C*f[neq-1];
+            double ff=(d2rho_dz_drho-DEF.phi*DEF.drho_dy_u)*DEF.phi;
+            
+            f[ku]=DEF.phi*DEF.phi*(DEF.Fx.dlnxi_dx[ku]/2.0-yi[ku]);
+            // use time-derivative of rho to close boundary condition
+            f[ku]+=fac_dphi_phi*(DEF.Fx.n_plx[ku]+yi[ku])*ff/xi[ku]/DEF.Fx.xi_x[ku];
+        }
     }
     
     //==============================================================================================
     // include distortions into temperature equation
     //==============================================================================================    
-    if(defs_run.include_distortion && col!=neq-1 && col!=-1 && col!=0 && col!=neq-2)
+    if(col>=defs_run.indbuf_low && col<neq-1-defs_run.indbuf_high)
     {
-        f[neq-1]=pow(xi[col], 4)*(DEF.Fx.xi_x[col]-4.0/xi[col]*DEF.rho);
+        if(defs_run.include_distortion_Te_cooling)
+            f[neq-1]=pow(xi[col], 4)*(DEF.Fx.xi_x[col]-4.0/xi[col]*DEF.rho);
         
         if(defs_run.include_H_DCBR)
             f[neq-1]+=-DEF.K_x[col]*one_minus_exp_mx(-DEF.phi*xi[col])/DEF.Th_g;

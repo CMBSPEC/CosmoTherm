@@ -88,17 +88,18 @@ void init_PDE_xarr_log_linear_dens(vector<double> &xarr, double xmin, double xma
 void init_PDE_xarr_log_linear_linear_log(vector<double> &xarr, double xmin, double xmax,
                                          int npts, int HFdens)
 {
-    // standard setup at x<=150
-    init_PDE_xarr_log_linear_linear(xarr, xmin, 150.0, npts);
+    double xhigh = 150.0; // >15.0
+    // standard setup at x<=xhigh
+    init_PDE_xarr_log_linear_linear(xarr, xmin, xhigh, npts);
     
-    // add points above x=150
-    int npHF=(int)(log(xmax/150)*HFdens);
+    // add points above x=xhigh
+    int npHF=(int)(log(xmax/xhigh)*HFdens);
 
     if(npHF>0) cout << " adding " << npHF << " points above x=150" << endl;
     
     for(int k=0; k<npHF; k++) xarr.push_back(0.0);
 
-    init_xarr(150.0, xmax, &xarr[npts-1], npHF+1, 1, 0);
+    init_xarr(xhigh, xmax, &xarr[npts-1], npHF+1, 1, 0);
     
     return;
 }
@@ -216,15 +217,15 @@ void init_PDE_Solver(vector<double> &xarr, int nODE,
     
     //for(int i=0; i<np-1; i++) tols.abs[i]=1.0e-16*nbb_func(xarr[i]);
     //tols.abs[0]=tols.abs[np-2]=1.0e-10;
-    tols.rel[np-1]=1.0e-5;
-    tols.abs[np-1]=1.0e-20;
+    tols.rel[np-1]=1.0e-4;
+    tols.abs[np-1]=1.0e-10;
 
-    for(int i=0; i<np-1; i++)
+    for(int i=0; i<np-2; i++)
     {
-        tols.rel[i]=3.0e-4;
+        tols.rel[i]=1.0e-4;
 
         if(xarr[i]<40.0) tols.abs[i]=max(1.0e-10*nbb_func(xarr[i]), 1.0e-50);
-        else tols.abs[i]=1.0-6/(270.0e+6*pow(xarr[i], 3));
+        else tols.abs[i]=1.0-8/(270.0e+6*pow(xarr[i], 3));
     }
     
     return;

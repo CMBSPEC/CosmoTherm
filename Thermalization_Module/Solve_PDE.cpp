@@ -194,7 +194,7 @@ double Solve_global_energetics(double zs, double ze, Cosmos &cosm,
         //================================================================================
         dz=-dz_z*zin;
         zout=max(ze, zin+dz);
-        if(ze<=1.0 && zout-ze<1.0) zout=ze;
+        if(ze<=1.0 && zout-ze<0.5) zout=ze;
         
         //================================================================================
         // do time-step
@@ -377,8 +377,9 @@ double set_dz_step(double zs, double zin, double zlast_Tshift, double dz_z, doub
         
         //cout << dz_z_curr << " " << 0.5*inp_dPDE.sig_dec << endl;
         dz_z_curr=min(dz_z_curr, 0.5*inp_def_PDE.initial.sig_dec);
-        //dz_z_curr=min(dz_z_curr, 0.05);
     }
+    
+    //dz_z_curr=min(dz_z_curr, 0.5*inp_def_PDE.initial.sig_dec);
     
     return dz_z_curr;
 }
@@ -645,7 +646,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         //================================================================================
         dz=-dz_z_curr*zin;
         zout=max(ze, zin+dz);
-        if(ze<=1.0 && zout-ze<1.0) zout=ze;
+        if(ze<=1.0 && zout-ze<0.5) zout=ze;
 
         //double Dzm=fabs(dz)/4.0;      // maximal and minimal step;
         double Dzm=fabs(dz)/1.0;      // maximal and minimal step;
@@ -670,9 +671,9 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         int maxorder=6;
         if(zin<5.0e+4) maxorder=5;
         if(zin<1.0e+4) maxorder=4;
-        //if(zin<1.0e+4) maxorder=3;
-        //if(zin<2.0e+3) maxorder=2;
-
+        //if(zin<2.0e+2) maxorder=3;
+        //if(zin<1.0e+2) maxorder=2;
+        
         ODE_Solver_Solve_history_PDE_ODE_OAE(zin, zout, Dzl, Dzm, Sz,
                                              ODE_Solver_info_PDE, 1, 0, maxorder);
         

@@ -199,6 +199,33 @@ void setup_axis_ticks_LOG_LIN(string focused_graph, bool xon, bool yon)
     return;
 }
     
+void setup_axis_ticks_LOG_LOG(string focused_graph, bool xon, bool yon)
+{
+    GracePrintf(("FOCUS "+focused_graph).c_str());
+    
+    GracePrintf("XAXES SCALE LOGARITHMIC");
+    GracePrintf("YAXES SCALE LOGARITHMIC");
+    
+    GracePrintf("xaxis tick major 10");
+    GracePrintf("xaxis tick minor 1");
+    GracePrintf("yaxis tick major 1000");
+    GracePrintf("yaxis tick minor 100");
+    
+    GracePrintf("xaxis ticklabel off");
+    if(xon) GracePrintf("xaxis ticklabel on");
+    GracePrintf("xaxis ticklabel format power");
+    GracePrintf("xaxis ticklabel prec 0");
+    set_grid_lines(focused_graph, "x");
+    
+    GracePrintf("yaxis ticklabel off");
+    if(yon) GracePrintf("yaxis ticklabel on");
+    GracePrintf("xaxis ticklabel format power");
+    GracePrintf("xaxis ticklabel prec 0");
+    set_grid_lines(focused_graph, "y");
+    
+    return;
+}
+
 //==================================================================================================
 void set_linestyle(string focused_graphset, int color, double width, int style)
 {
@@ -261,6 +288,8 @@ void prepare_Grace_high_frequency(double xmax)
     set_world("G2", xsplit, xmax, -2.0e-6, 2.0e-6);
     set_view ("G2", 0.817, 1.45, 0.48, 0.85);
     setup_axis_ticks_LOG_LIN("G2", 1, 1);
+    //set_world("G2", xsplit, xmax, 1.0e-30, 1.0e+4);
+    //setup_axis_ticks_LOG_LOG("G2", 1, 1);
     GracePrintf("yaxis ticklabel place opposite");
     
     //===============================================================
@@ -721,7 +750,7 @@ void output_Grace_high_frequency_case(double zout,
     {
         double xxx=xarr[i];
         if(xxx<=10.0) continue;
-        if(abs(yarr[i])<=1.0e-50) continue;  // do not plot noise...
+        if(abs(yarr[i])<=1.0e-60) continue;  // do not plot noise...
         
         double DTg_Tg=compute_Tg_x(xxx, yarr[i], define_PDE::Get_Tg_fac())-1.0;
         //------------------------------------------------------------------------------------------

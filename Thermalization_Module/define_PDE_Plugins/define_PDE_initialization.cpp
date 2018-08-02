@@ -125,8 +125,10 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
     {
         startup.derived.t_cosmic_in=cosm.t(zs);
         startup.derived.t_cosmic_end=cosm.t(ze);
-        startup.derived.z_crit=max(800.0, startup.initial.x_dec/startup.derived.x_crit-1.0);
 
+        // for very low frequency injection use effective heating until around recombination
+        startup.derived.z_crit=max(800.0, startup.initial.x_dec/startup.derived.x_crit-1.0);
+        
         // set normalization of injection profile using f_dec or DN_N
         startup.derived.finj=startup.initial.f_dec;
         

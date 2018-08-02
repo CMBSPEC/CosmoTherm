@@ -32,7 +32,7 @@ using namespace std;
 // accuracy for integrator
 //==================================================================================================
 double epsrel_Te_Ints=1.0e-6;
-int indbuf_low=2, indbuf_high=3;
+int indbuf_low=0, indbuf_high=0;
 
 //==================================================================================================
 //
@@ -97,7 +97,7 @@ void compute_Te_eq_and_Integrals(const vector<double> &xarr,
     //==============================================================================================
     // Integrals
     //==============================================================================================
-    double xmin=log(max(1.0e-6, xarr[indbuf_low])), xmax=log(xarr[np-indbuf_high]);
+    double xmin=log(max(1.0e-6, xarr[indbuf_low])), xmax=log(xarr[np-1-indbuf_high]);
     double epsrel=epsrel_Te_Ints, epsabs=1.0e-20;
 
     DG21=Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, DG21_integral);
@@ -212,7 +212,7 @@ void compute_TDC_BR_Integrals(const vector<double> &xarr,
     //==============================================================================================
     // Integrals
     //==============================================================================================
-    double xmin=log(max(1.0e-6, xarr[indbuf_low])), xmax=log(xarr[np-indbuf_high]);
+    double xmin=log(max(1.0e-6, xarr[indbuf_low])), xmax=log(xarr[np-1-indbuf_high]);
     double epsrel=epsrel_Te_Ints, epsabs=1.0e-20;
     drho_dtau=Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, Dn_func_TDC_BR_Ints);
 
@@ -270,7 +270,7 @@ void compute_TDC_BR_C_Integrals(const vector<double> &xarr,
     //==============================================================================================
     // Integrals
     //==============================================================================================
-    double xmin=log(max(1.0e-6, xarr[indbuf_low])), xmax=log(xarr[np-indbuf_high]);
+    double xmin=log(max(1.0e-6, xarr[indbuf_low])), xmax=log(xarr[np-1-indbuf_high]);
     double epsrel=epsrel_Te_Ints, epsabs=1.0e-20;
     drho_dtau=Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, Dn_func_TDC_BR_Ints);
     
@@ -316,7 +316,7 @@ double compute_TDC_BR(const vector<double> &xarr,
     //==============================================================================================
     // Integrals
     //==============================================================================================
-    double xmin=log(max(1.0e-6, xarr[indbuf_low])), xmax=log(xarr[np-indbuf_high]);
+    double xmin=log(max(1.0e-6, xarr[indbuf_low])), xmax=log(xarr[np-1-indbuf_high]);
     double epsrel=epsrel_Te_Ints, epsabs=1.0e-20;
     
     return Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, Dn_func_TDC_BR_Ints);

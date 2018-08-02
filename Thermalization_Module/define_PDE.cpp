@@ -13,6 +13,7 @@
 // first implementation: June  2011
 //
 //==================================================================================================
+// 02.08.2018: added control of Te cooling terms and buffer region for emission / scatt integrals
 // 29.05.2018: tidied up code into sub-files
 // 01.03.2016: adiabatic cooling term used Xe=NH/Nb instead of Ne/NH, which made a tiny difference
 // 31.05.2015: changed T_eff_Num --> T_eff_N and fixed bug with respect to this definition
@@ -79,8 +80,10 @@ struct define_PDE_runflags
     //----------------------------------------------------------------------------------------------
     // these are settings for temperature evolution equation
     //----------------------------------------------------------------------------------------------
-    bool include_distortion, include_H_DCBR, include_dH_DCBR, rescale_Tg;
+    bool include_distortion_Te_cooling, include_H_DCBR, include_dH_DCBR, rescale_Tg;
     
+    int indbuf_low, indbuf_high;
+
     // default setting
     define_PDE_runflags()
     {
@@ -89,10 +92,14 @@ struct define_PDE_runflags
         
         derivative_extrapolation=0; // derivative extrapolation
         
-        include_distortion=1;
+        include_distortion_Te_cooling=1;
         include_H_DCBR=1;
         include_dH_DCBR=1;
         rescale_Tg=1;
+        
+        // for compton scattering integrals
+        indbuf_low=0;
+        indbuf_high=0;
     }
 };
 
@@ -507,7 +514,7 @@ void def_drho_dz_f(double z,
     //==============================================================================================
     double rho_g=compute_rho_g(DEF.Tg), Drho_eq=0.0;
 
-    if(defs_run.include_distortion)
+    if(defs_run.include_distortion_Te_cooling)
     {
         double Teq;
         compute_Te_eq_and_Integrals(xi, yi, PDE_D.LG.Int_li, DEF.Fx.xi_x,
@@ -567,7 +574,7 @@ void def_d2rho_dz_drho(double z,
     //==============================================================================================
     double rho_g=compute_rho_g(DEF.Tg);
     
-    if(defs_run.include_distortion)
+    if(defs_run.include_distortion_Te_cooling)
     {
         double Teq;
         compute_Te_eq_and_Integrals(xi, yi, PDE_D.LG.Int_li, DEF.Fx.xi_x,
@@ -629,7 +636,8 @@ void PDE_CODE_def(int neq, double z,
     // switch off DC emission at very late times
     //==============================================================================================
     if(z<2.0e+3 && (iV.emission_mode==0 || iV.emission_mode==2)) DEF.Gaunt=Gaunt_fac_BR;
-
+    if(z<20.0) defs_run.include_distortion_Te_cooling=0;
+    
     //==============================================================================================
     // update time-dependent variables 
     //==============================================================================================
@@ -658,7 +666,7 @@ void PDE_CODE_def(int neq, double z,
     //
     //==============================================================================================
     int l_bound_D=0;    // 0: n=ne; 1: Flux condition
-    int u_bound_D=1;    // 0: n=ne; 1: Flux condition, 2: derivative-extrapolation
+    int u_bound_D=3;    // 0: n=ne; 1: Flux condition, 2: derivative-extrapolation
     
     //if(!Get_initial_def_PDE().include_photon_injection_decay)
     u_bound_D=(z<1200.0 && defs_run.derivative_extrapolation ? 2 : u_bound_D);
@@ -830,8 +838,8 @@ void PDE_CODE_def(int neq, double z,
 
 #ifdef OPENMP_ACTIVATED    
 #pragma omp parallel for default(shared)	
-#endif	
-        for(int ind=1; ind<neq-2; ind++) // !! do not include boundary terms here !!
+#endif
+        for(int ind=defs_run.indbuf_low; ind<neq-defs_run.indbuf_high; ind++)
         {
             double x2=pow(xi[ind], 2);
             
@@ -843,7 +851,7 @@ void PDE_CODE_def(int neq, double z,
                 f[ind]*=DEF.Th_g*kap*x2;
             }
             
-            if(defs_run.emission && xi[ind]<150.0*DEF.rho)
+            if(defs_run.emission)
             {
                 //==================================================================================
                 // Source term
@@ -888,23 +896,14 @@ void PDE_CODE_def(int neq, double z,
     //==============================================================================================
     // include effect of distortions into temperature equation
     //==============================================================================================    
-    if(defs_run.include_distortion && col>=2 && col<neq-4) // modified Dec 3rd, 2013
+    if(col>=defs_run.indbuf_low && col<neq-1-defs_run.indbuf_high) // modified Dec 3rd, 2013
     {
-        f[neq-1]=pow(xi[col], 4)*(DEF.Fx.xi_x[col]-4.0/xi[col]*DEF.rho);
+        if(defs_run.include_distortion_Te_cooling)
+            f[neq-1]=pow(xi[col], 4)*(DEF.Fx.xi_x[col]-4.0/xi[col]*DEF.rho);
         
         if(defs_run.include_H_DCBR)
             f[neq-1]+=-DEF.K_x[col]*one_minus_exp_mx(-DEF.phi*xi[col])/DEF.Th_g;
 
-/*        if(defs_run.include_H_DCBR)
-        {
-            double Kx=DEF.Gaunt(xi[col], DEF.Fx.exp_mx[col], pow(DEF.Fx.exp_mx[col], DEF.phi),
-                                 DEF.Tg, DEF.Te, DEF.Np, DEF.NHeII, DEF.NHeIII);
-            
-            //cout << Kx/DEF.K_x[col] << endl;
-            
-            f[neq-1]+=-Kx*one_minus_exp_mx(-DEF.phi*xi[col])/DEF.Th_g;
-        }
-*/        
         f[neq-1]*=DEF.kappa_g_h*PDE_D.LG.Int_li[col];
     }
 
