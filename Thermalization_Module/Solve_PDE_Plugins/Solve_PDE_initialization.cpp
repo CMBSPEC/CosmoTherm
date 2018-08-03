@@ -95,7 +95,8 @@ void init_PDE_xarr_log_linear_linear_log(vector<double> &xarr, double xmin, doub
     // add points above x=xhigh
     int npHF=(int)(log(xmax/xhigh)*HFdens);
     
-    if(npHF>0) cout << " adding " << npHF << " points above x=150" << endl;
+    if(npHF>0) cout << " adding " << npHF << " points above x=150"
+                    << " (dx/x = " << log(xmax/xhigh)/npHF << ")" << endl;
     
     for(int k=0; k<npHF; k++) xarr.push_back(0.0);
 
@@ -129,13 +130,15 @@ void init_PDE_memory_and_grid(Solution_PDE_Data &Sol, const inputs_Solve_PDE &in
     //==============================================================
     // prepare grid
     //==============================================================
-    //init_PDE_xarr_log(Sol.xarr, xmin, xmax, npts);
-    //init_PDE_xarr_log_linear_dens(Sol.xarr, xmin, xmax, npts);
-    //init_PDE_xarr_log_linear(Sol.xarr, xmin, xmax, npts);
-    init_PDE_xarr_log_linear_linear(Sol.xarr, xmin, xmax, npts);
-    
     if(xmax>150.0 && inp.def_PDE_vars.include_photon_injection_decay)
         init_PDE_xarr_log_linear_linear_log(Sol.xarr, xmin, xmax, npts, HFdens);
+    else
+    {
+        //init_PDE_xarr_log(Sol.xarr, xmin, xmax, npts);
+        //init_PDE_xarr_log_linear_dens(Sol.xarr, xmin, xmax, npts);
+        //init_PDE_xarr_log_linear(Sol.xarr, xmin, xmax, npts);
+        init_PDE_xarr_log_linear_linear(Sol.xarr, xmin, xmax, npts);
+    }
     
     //==============================================================
     // allocate memory
@@ -211,23 +214,48 @@ void init_PDE_Solver(vector<double> &xarr, int nODE,
     int np=xarr.size()+nODE;
     Sz.y.resize(np, 0.0);
     Sz.dy.resize(np, 0.0);
-    //
     tols.rel.resize(np, 0.0);
     tols.abs.resize(np, 0.0);
     
-    //for(int i=0; i<np-1; i++) tols.abs[i]=1.0e-16*nbb_func(xarr[i]);
-    //tols.abs[0]=tols.abs[np-2]=1.0e-10;
-    tols.rel[np-1]=1.0e-4;
-    tols.abs[np-1]=1.0e-10;
+    tols.rel[np-1]=5.0e-4;
+    tols.abs[np-1]=1.0e-20;
 
     for(int i=0; i<np-1; i++)
     {
-        tols.rel[i]=1.0e-4;
+        tols.rel[i]=5.0e-4;
 
         if(xarr[i]<40.0) tols.abs[i]=max(1.0e-10*nbb_func(xarr[i]), 1.0e-50);
-        else tols.abs[i]=1.0-16/(270.0e+6*pow(xarr[i], 3));
+        else tols.abs[i]=1.0-10/(270.0e+6*pow(xarr[i], 3));
     }
     
+    return;
+}
+
+//==================================================================================================
+void update_errors_photon_inject(const vector<double> &xarr, double xinj,
+                                 const ODE_solver_Solution &Sz,
+                                 ODE_solver_accuracies &tols,
+                                 ODE_Solver_data &ODE_Solver_info)
+{
+    double xav=xinj/(1.0+Sz.z), Syinj=0.0;
+    for(int i=0; i<(int)xarr.size(); i++)
+    {
+        tols.rel[i]=5.0e-4;
+
+        if(xarr[i]>40.0) tols.abs[i]=max(1.0e-10*nbb_func(xarr[i]), 1.0e-50);
+        else tols.abs[i]=1.0-20/(270.0e+6*pow(xarr[i], 3));
+        
+        if(xarr[i]>40.0 && xarr[i]>xav*0.50 && xarr[i]<xav*2.0)
+        {
+            tols.rel[i]=5.0e-4;
+            tols.abs[i]=Sz.y[i]*tols.rel[i]/10.0;
+            Syinj=Sz.y[i];
+        }
+        else if(xarr[i]>xav*2.0) tols.abs[i]=Syinj/10.0;
+    }
+    
+    ODE_Solver_set_errors(tols, ODE_Solver_info);
+
     return;
 }
 

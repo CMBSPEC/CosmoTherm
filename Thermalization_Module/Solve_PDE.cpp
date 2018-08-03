@@ -376,7 +376,7 @@ double set_dz_step(double zs, double zin, double zlast_Tshift, double dz_z, doub
         //dz_z_curr=min(dz_z_curr, (1.0-xav/Sol_D.xarr[f])*(1.0+zin)/zin);
         
         //cout << dz_z_curr << " " << 0.5*inp_dPDE.sig_dec << endl;
-        dz_z_curr=min(dz_z_curr, 0.3*inp_def_PDE.initial.sig_dec);
+        //dz_z_curr=min(dz_z_curr, 0.25*inp_def_PDE.initial.sig_dec);
     }
     
     //dz_z_curr=min(dz_z_curr, 0.5*inp_def_PDE.initial.sig_dec);
@@ -671,10 +671,14 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         int maxorder=6;
         if(inp_dPDE.include_photon_injection_decay)
         {
-            if(zin<5.0e+4) maxorder=5;
-            if(zin<1.0e+4) maxorder=4;
+            if(zin<1.0e+5) maxorder=5;
+            if(zin<5.0e+4) maxorder=4;
+            //if(zin<1.0e+4) maxorder=3;
             //if(zin<2.0e+2) maxorder=3;
-            //if(zin<1.0e+2) maxorder=2;
+            //if(zin<1.0e+3) maxorder=2;
+            
+            if(zout<5.0e+4) update_errors_photon_inject(Sol_D.xarr, settings.initial.xinj,
+                                                        Sz, tols, ODE_Solver_info_PDE);
         }
         
         ODE_Solver_Solve_history_PDE_ODE_OAE(zin, zout, Dzl, Dzm, Sz,
