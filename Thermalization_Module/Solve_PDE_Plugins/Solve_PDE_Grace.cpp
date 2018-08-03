@@ -492,9 +492,14 @@ void write_title_string(double positionx, double positiony, double size, int Te_
     
     if(Get_initial_def_PDE().include_photon_injection_decay)
     {
-        command+="\\4 + Continous Photon injection";
+        //command+="\\4 + Continous Photon injection";
+        command="\\4Continous Photon injection";
+        strT << scientific << inputs.initial.x_dec;
+        strTb << scientific << inputs.derived.finj;
+        command+=" (\\1x\\0\\sinj\\N = " + strT.str() + " | ";
+        command+="\\1f\\0\\sinj\\N = " + strTb.str() + " )";
     }
-    int len0=18, len=command.size();
+    int len0=18, len=command.size()+5;
     
     command = "STRING DEF  \"" + command + "\"";
     strT.str("");
@@ -834,7 +839,7 @@ void output_Grace_normal_output(double zout, bool write_to_disk,
     // Title with redshift info (just for Graph 0)
     //==============================================================================================
     GracePrintf("CLEAR STRING");
-    write_title_string(0.5, 0.95, 1.2, Te_mode);
+    write_title_string(0.65, 0.95, 1.2, Te_mode);
     write_redshift_info("0.25, 0.915", "0.96", zout);
 
     //==============================================================================================

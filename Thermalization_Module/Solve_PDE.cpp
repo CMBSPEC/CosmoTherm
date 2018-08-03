@@ -649,7 +649,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         if(ze<=1.0 && zout-ze<1.0) zout=ze;
 
         //double Dzm=fabs(dz)/4.0;      // maximal and minimal step;
-        double Dzm=fabs(dz)/1.0;      // maximal and minimal step;
+        double Dzm=fabs(dz)/2.0;      // maximal and minimal step;
         double Dzl=fabs(dz)/80.0;     // usually enough to just use dz
 
         if(show_messages>=2)
@@ -675,7 +675,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
             if(zin<5.0e+4) maxorder=4;
             //if(zin<1.0e+4) maxorder=3;
             //if(zin<2.0e+2) maxorder=3;
-            //if(zin<1.0e+3) maxorder=2;
+            //if(zin<1.0e+2) maxorder=2;
             
             if(zout<5.0e+4) update_errors_photon_inject(Sol_D.xarr, settings.initial.xinj,
                                                         Sz, tols, ODE_Solver_info_PDE);

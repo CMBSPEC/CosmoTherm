@@ -276,6 +276,7 @@ public:
     double Get_rho_g() const { return rho_g; } 
     double Get_T27()   const { return T27;   } 
     double Get_T_CMB0() const{ return T_CMB0;} 
+    double Get_T_CMB0_eV() const{ return T_CMB0*const_kB/const_e;}
 
     //====================================================================================
     // CMB temperature
