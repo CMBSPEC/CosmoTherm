@@ -197,7 +197,10 @@ void compute_TDC_BR_Integrals(const vector<double> &xarr,
     double phi=Tg/Te;
     
     for(int k=0; k<np; k++)
-        Fwork[k]=K_x[k]*( 1.0 - (n_plx[k]+yarr[k])*( pow(exp_mx[k], -phi)-1.0 ) );
+    {
+        double nx=n_plx[k]+yarr[k], exp_mxe=pow(exp_mx[k], phi);
+        Fwork[k]=K_x[k]*( exp_mxe - nx*one_minus_exp_mx(phi*xarr[k]) );
+    }
     
     //==============================================================================================
     // Set the splines required for integral
@@ -219,8 +222,7 @@ void compute_TDC_BR_Integrals(const vector<double> &xarr,
     //==============================================================================================
     // second Integral
     //==============================================================================================
-    for(int k=0; k<np; k++)
-        Fwork[k]=K_x[k]*(n_plx[k]+yarr[k])*pow(exp_mx[k], -phi)*xarr[k]*phi*phi; 
+    for(int k=0; k<np; k++) Fwork[k]=K_x[k]*(n_plx[k]+yarr[k])*xarr[k]*phi*phi;
 
     //==============================================================================================
     // Set the splines required for integral
@@ -253,8 +255,8 @@ void compute_TDC_BR_C_Integrals(const vector<double> &xarr,
     
     for(int k=0; k<np; k++) 
     {
-        double nx=n_plx[k]+yarr[k], x=xarr[k];
-        Fwork[k]=Th_e*pow(x, 3)*(x*nx*(1.0+nx)-nx)-K_x[k]*( 1.0 - nx*(pow(exp_mx[k], -phi)-1.0) ); 
+        double nx=n_plx[k]+yarr[k], x=xarr[k], exp_mxe=pow(exp_mx[k], phi);
+        Fwork[k]=Th_e*pow(x, 3)*(x*nx*(1.0+nx)-nx)-K_x[k]*( exp_mxe - nx*one_minus_exp_mx(phi*x) );
     }
     
     //==============================================================================================
@@ -295,12 +297,11 @@ double compute_TDC_BR(const vector<double> &xarr,
     for(int k=0; k<np; k++) 
     {
         double nx=DEF.Fx.n_plx[k]+yarr[k], x=xarr[k];
-        double exp_mx_phi=pow(DEF.Fx.exp_mx[k], phi);
+        double exp_mxe=pow(DEF.Fx.exp_mx[k], phi);
         
-        double K_x=DEF.Gaunt(x, DEF.Fx.exp_mx[k], DEF.Tg,
-                             DEF.Te, DEF.Np, DEF.NHeII, DEF.NHeIII);
+        double K_x=DEF.Gaunt(x, DEF.Tg, DEF.Te, DEF.Np, DEF.NHeII, DEF.NHeIII);
         
-        Fwork[k]=K_x*( 1.0 - nx*(1.0/exp_mx_phi-1.0) ); 
+        Fwork[k]=K_x*( exp_mxe - nx*one_minus_exp_mx(phi*x) );
     }
     
     //==============================================================================================
@@ -333,18 +334,14 @@ double compute_TDC_BR(const vector<double> &xarr,
     
     for(int k=indbuf_low; k<(int)xarr.size()-indbuf_high; k++)
     {
-        double x=xarr[k];
+        double x=xarr[k], xe=phi*x;
         
-        double K_x=DEF.Gaunt(x, DEF.Fx.exp_mx[k], DEF.Tg,
-                             DEF.Te, DEF.Np, DEF.NHeII, DEF.NHeIII);
-        
-        // prevent heating integral from going crazy at high frequencies
-        if(K_x==0.0) continue;
+        double K_x=DEF.Gaunt(x, DEF.Tg, DEF.Te, DEF.Np, DEF.NHeII, DEF.NHeIII);
 
-        double dF=one_minus_exp_mx((1.0-phi)*x)/ DEF.Fx.one_m_exp_mx[k];
-        dF+=one_minus_exp_mx(-phi*x)*yarr[k];
+        double dF=one_minus_exp_mx(xe-x) * DEF.Fx.exp_mx[k] / DEF.Fx.one_m_exp_mx[k];
+        dF+=one_minus_exp_mx(xe)*yarr[k];
 
-        r+=K_x*dF*Int_li[k];
+        r+=-K_x*dF*Int_li[k];
     }
 
     return r;
@@ -408,9 +405,8 @@ double compute_TDC_BR_drho_linearized(const vector<double> &xarr,
     for(int k=indbuf_low; k<(int)xarr.size()-indbuf_high; k++)
     {
         double x=xarr[k];
-        double dF=x/DEF.Fx.one_m_exp_mx[k];
-        double K_x=DEF.Gaunt(x, DEF.Fx.exp_mx[k],
-                             DEF.Tg, DEF.Tg, DEF.Np, DEF.NHeII, DEF.NHeIII);
+        double dF=x*DEF.Fx.exp_mx[k]/DEF.Fx.one_m_exp_mx[k];
+        double K_x=DEF.Gaunt(x, DEF.Tg, DEF.Tg, DEF.Np, DEF.NHeII, DEF.NHeIII);
         
         dHDCBR_drho+=K_x*dF*Int_li[k];
     }

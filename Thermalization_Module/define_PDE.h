@@ -301,8 +301,7 @@ struct vars_PDE_def
     //==============================================================================================
     vector<double> K_x;
 
-    double (*Gaunt)(double x, double exp_mx,
-                    double Tg, double Te,
+    double (*Gaunt)(double x, double Tg, double Te,
                     double Np, double NHeII, double NHeIII);
     
     //==============================================================================================

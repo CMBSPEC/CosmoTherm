@@ -691,10 +691,10 @@ void def_PDE_Dn1(double z, const vector<double> &xi,
         
         // DC and BR emission
         if(add_ff_eff) {
-            double K_x=Gaunt_fac_DC_BR(x, exp_mx, Tg, Te0, Np, NHeII, NHeIII);
+            double K_x=Gaunt_fac_DC_BR(x, Tg, Te0, Np, NHeII, NHeIII);
             D_x=kappa_emission*K_x/pow(x, 3);
-            Ci[k]= D_x * (-one_m_exp_mx)/exp_mx;
-            Di[k]= D_x * (-Dphi1*x) / one_m_exp_mx;
+            Ci[k]= D_x * (-one_m_exp_mx);
+            Di[k]= D_x * (-Dphi1*x) * exp_mx / one_m_exp_mx;
         }
         
         // electron scattering
@@ -741,9 +741,9 @@ double compute_Drho_eq1_atomic(double z, Cosmos &cosm,
         if(add_ff_eff) {
             double dHDC_BR_dx=0.0, dHDC_BR_dxdphi1=0.0;
             
-            double K_x=Gaunt_fac_DC_BR(x, exp_mx, Tg, Te0, Np, NHeII, NHeIII);
-            dHDC_BR_dx+=K_x * (-Dn1[k]*one_m_exp_mx/exp_mx ) / Th_g;
-            dHDC_BR_dxdphi1+=K_x * (- x/one_m_exp_mx ) / Th_g;
+            double K_x=Gaunt_fac_DC_BR(x, Tg, Te0, Np, NHeII, NHeIII);
+            dHDC_BR_dx+=K_x * (-Dn1[k]*one_m_exp_mx ) / Th_g;
+            dHDC_BR_dxdphi1+=K_x * (- x*exp_mx/one_m_exp_mx ) / Th_g;
 
             r+= -dHDC_BR_dx * Int_li[k];                    // '-' because energy is taken from electrons
             dr_dphi1+=-dHDC_BR_dxdphi1 * Int_li[k];

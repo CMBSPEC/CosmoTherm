@@ -262,7 +262,7 @@ void add_source_all_terms(double z, const vars_PDE_def &V,
         //==========================================================================================
         // source term from DC & BR emission (V.K_x[k] already up to date)
         //==========================================================================================
-        double D_x=kappa_emission*V.K_x[k]/pow(xi[k], 3);
+        double D_x=kappa_emission*V.K_x[k]*V.Fx.exp_mx[k]/pow(xi[k], 3);
         
         Di[k]+= D_x * V.Sea     * V.Gx[k]   * one_minus_exp_mx(-xi[k]);        
         Di[k]+= D_x * 0.5*V.yg1 * V.YSZx[k] * one_minus_exp_mx(-xi[k]);        
@@ -518,12 +518,10 @@ void PDE_CODE_def_CKS(int neq, double z,
                 //==================================================================================
                 double drho=DEF.rho*1.0e-8;
                 
-                double K_x_p=DEF.Gaunt(xi[ind], DEF.Fx.exp_mx[ind],
-                                       DEF.Tg, DEF.Te+drho*DEF.Tg,
+                double K_x_p=DEF.Gaunt(xi[ind], DEF.Tg, DEF.Te+drho*DEF.Tg,
                                        DEF.Np, DEF.NHeII, DEF.NHeIII);
                 
-                double K_x_m=DEF.Gaunt(xi[ind], DEF.Fx.exp_mx[ind],
-                                       DEF.Tg, DEF.Te-drho*DEF.Tg,
+                double K_x_m=DEF.Gaunt(xi[ind], DEF.Tg, DEF.Te-drho*DEF.Tg,
                                        DEF.Np, DEF.NHeII, DEF.NHeIII);
                 
                 if(K_x_p==0.0 || K_x_m==0.0) continue;
@@ -532,19 +530,19 @@ void PDE_CODE_def_CKS(int neq, double z,
                 // Source term
                 //==================================================================================
                 double nx=DEF.Fx.n_plx[ind]+yi[ind];
-                double exp_xe=pow(DEF.Fx.exp_mx[ind], -DEF.phi);
-                double dF=one_minus_exp_mx(-DEF.Dphi*xi[ind])/DEF.Fx.one_m_exp_mx[ind];
-                dF+=-yi[ind]*exp_xe*one_minus_exp_mx(DEF.phi*xi[ind]);
+                double dF=-one_minus_exp_mx(DEF.Dphi*xi[ind])*DEF.Fx.exp_mx[ind]/DEF.Fx.one_m_exp_mx[ind];
+                dF+=-yi[ind]*one_minus_exp_mx(DEF.phi*xi[ind]);
                 
                 //==================================================================================
                 // derivatives with respect to rho
                 //==================================================================================
                 double dK_x_drho=(K_x_p-K_x_m)/(2.0*drho);
-                double dF_drho=dF*dK_x_drho+nx*DEF.K_x[ind]*DEF.phi*DEF.phi*xi[ind]*exp_xe;
+                double exp_mxe=pow(DEF.Fx.exp_mx[ind], DEF.phi);
+                double dF_drho=dF*dK_x_drho+DEF.K_x[ind]*exp_mxe*DEF.phi*DEF.phi*xi[ind]*(1.0+nx);
                 dF_drho*=kap/(x2*xi[ind]);
-                
+
                 f[ind]+=dF_drho;
-            }  
+            }
         }        
         
         //==========================================================================================
@@ -583,7 +581,7 @@ void PDE_CODE_def_CKS(int neq, double z,
             f[neq-1]=pow(xi[col], 4)*(DEF.Fx.xi_x[col]-4.0/xi[col]*DEF.rho);
         
         if(defs_run.include_H_DCBR)
-            f[neq-1]+=-DEF.K_x[col]*one_minus_exp_mx(-DEF.phi*xi[col])/DEF.Th_g;
+            f[neq-1]+=-DEF.K_x[col]*DEF.Fx.exp_mx[col]*one_minus_exp_mx(-DEF.phi*xi[col])/DEF.Th_g;
         
         f[neq-1]*=DEF.kappa_g_h*PDE_D.LG.Int_li[col];
     }

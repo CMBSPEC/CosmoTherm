@@ -20,12 +20,10 @@
 // only Double Compton emission
 //
 //==================================================================================================
-double Gaunt_fac_DC_nr(double x, double exp_mx,
-                       double Tg, double Te,
+double Gaunt_fac_DC_nr(double x, double Tg, double Te,
                        double Np, double NHeII, double NHeIII);
 
-double Gaunt_fac_DC(double x, double exp_mx,
-                    double Tg, double Te, 
+double Gaunt_fac_DC(double x, double Tg, double Te,
                     double Np, double NHeII, double NHeIII);
 
 //==================================================================================================
@@ -33,12 +31,10 @@ double Gaunt_fac_DC(double x, double exp_mx,
 // only Bremsstrahlung
 //
 //==================================================================================================
-double Gaunt_fac_BR_nr(double x, double exp_mx,
-                       double Tg, double Te,
+double Gaunt_fac_BR_nr(double x, double Tg, double Te,
                        double Np, double NHeII, double NHeIII);
 
-double Gaunt_fac_BR(double x, double exp_mx,
-                    double Tg, double Te, 
+double Gaunt_fac_BR(double x, double Tg, double Te,
                     double Np, double NHeII, double NHeIII);
 
 //==================================================================================================
@@ -46,12 +42,10 @@ double Gaunt_fac_BR(double x, double exp_mx,
 // Double Compton + Bremsstrahlung
 //
 //==================================================================================================
-double Gaunt_fac_DC_BR_nr(double x, double exp_mx,
-                          double Tg, double Te,
+double Gaunt_fac_DC_BR_nr(double x, double Tg, double Te,
                           double Np, double NHeII, double NHeIII);
 
-double Gaunt_fac_DC_BR(double x, double exp_mx,
-                       double Tg, double Te, 
+double Gaunt_fac_DC_BR(double x, double Tg, double Te,
                        double Np, double NHeII, double NHeIII);
 
 #endif

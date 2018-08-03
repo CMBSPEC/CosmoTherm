@@ -13,9 +13,9 @@ void add_emission_e_scat_linearized_no_Drho(double z, vars_PDE_def &V,
     for(int k=0; k<(int)xi.size(); k++)
     {
         double x=xi[k];
-        V.K_x[k]=V.Gaunt(x, V.Fx.exp_mx[k], V.Tg, V.Tg, V.Np, V.NHeII, V.NHeIII);
+        V.K_x[k]=V.Gaunt(x, V.Tg, V.Tg, V.Np, V.NHeII, V.NHeIII);
         double D_x=kappa_emission*V.K_x[k]/pow(x, 3);
-        Ci[k]= D_x * (-V.Fx.one_m_exp_mx[k])/V.Fx.exp_mx[k];
+        Ci[k]= D_x * (-V.Fx.one_m_exp_mx[k]);
         
         D_x=kappa_electron_sc*x*x;
         Ai[k] = D_x;

@@ -7,9 +7,10 @@
 //
 // Author: Jens Chluba
 // first implementation: November 2002
-// last modification: June 2011
+// last modification: Aug 2018
 //
 //==================================================================================================
+// 03.08.2018: added Draine non-relativistic Gaunt factor
 
 #include <iostream>
 #include <iomanip>
@@ -23,43 +24,11 @@
 using namespace std;
 
 //==================================================================================================
-static double Bremsstrahlung_Theta_e;
-static int Bremsstrahlung_Zmax=2;
-static double Bremsstrahlung_Gval[4][11];
-static double *Bremsstrahlung_Uvals=new double[11];
-
-static const double Bremsstrahlung_aij[11][11]=
-{ 
-  {2.31448e+0, -2.39863e+0, 9.79187e-1, 4.53690e-1, -1.69366e-1, 
-   -4.30246e-1, -3.84721e-1,  1.07579e-1, 3.78713e-1, 2.73831e-2, -1.06087e-1},
-  {-5.82308e-1,  9.45299e-1, 7.50594e-1, 8.33913e-2, 3.69950e-1,  
-   8.54940e-1, -2.53707e-1,-1.46431e+0,-6.03851e-1, 5.60237e-1, 3.61029e-1},
-  {-7.69314e-1, 1.90311e-1, -3.88671e-1, -1.26175e+0, -1.79261e+0,
-   2.11206e+0, 6.98574e+0, 5.64434e-1, -6.05501e+0, -1.02473e+0, 1.64915e+0},
-  { 2.09120e-1,-6.34270e-2, -2.13061e-1, -2.26219e-1, -2.86365e+0, 
-    -7.69346e+0, -2.28229e+0, 1.13788e+1, 8.47077e+0, -4.33454e+0,-4.10317e+0}, 
-  { 8.47001e-1, 1.82172e-1, 3.96012e-1, 4.08453e+0, 1.01333e+1,
-    -6.40153e+0, -3.14652e+1, -3.86629e+0, 2.72361e+1, 4.91736e+0,-7.45031e+0}, 
-  {-1.21671e-1, -1.87775e-1, -5.42449e-1, -1.32846e+0, 4.46956e+0,
-   2.03609e+1, 1.11697e+1, -2.88967e+1, -2.60411e+1,  1.11268e+1, 1.20846e+1}, 
-  {-7.67073e-1, -4.70394e-2, 9.76439e-2, -7.60194e+0, -2.17329e+1, 
-   1.11517e+1, 6.35508e+1, 7.89505e+0, -5.56577e+1, -9.73728e+0, 1.54684e+1}, 
-  { 3.01370e-2, 2.44838e-1, 7.36601e-1, 2.14229e+0, -3.24693e+0,
-    -2.18736e+1,-1.45136e+1, 3.07839e+1, 3.00594e+1, -1.19819e+1, -1.37950e+1}, 
-  { 4.40477e-1, -1.41621e-1, -5.24374e-1, 6.73369e+0, 2.06793e+1, 
-    -9.63661e+0, -5.90074e+1, -7.06822e+0, 5.22275e+1, 8.78611e+0, -1.47207e+1}, 
-  { 5.12129e-3, -9.59773e-2, -2.95736e-1,-9.46625e-1, 9.39673e-1,
-    8.37046e+0, 6.04020e+0, -1.17635e+1, -1.19353e+1, 4.61643e+0, 5.46132e+0}, 
-  { -1.12455e-1, 8.39735e-2, 2.64128e-1, -2.26435e+0, -7.24494e+0,
-    3.22187e+0, 2.04415e+1, 2.34034e+0, -1.82417e+1, -2.96404e+0, 5.19706e+0}
-};
-
-//==================================================================================================
 //
-// simple approximations according to Burigana and Hu
+// simple approximations according to Burigana, Hu and Draine
 //
 //==================================================================================================
-double Gaunt_nr(int Z, double xe, double Theta_e)
+double Gaunt_nr_Burigana(int Z, double xe, double Theta_e)
 {
     //==============================================================================================
     // definitions according to Burigana, De Zotti et al 1991 
@@ -84,18 +53,54 @@ double Gaunt_nr(int Z, double xe, double Theta_e)
 }
 
 //==================================================================================================
-double Gaunt_nr_app_Hu(double xe)
+double Gaunt_nr_Hu(double xe)
 {
     if( xe <= 0.37 ) return sqrt(3.0)/PI*log(4.0/(ZETA*xe));
     else return 1.0;
 }
 
+//==================================================================================================
+double Gaunt_nr_Draine(int Z, double xe, double Theta_e)
+{
+    return 1.0+log(1.0+exp(sqrt(3.0)/PI*( log(2.25/xe/Z)+0.5*log(Theta_e) )+1.425));
+}
 
 //==================================================================================================
 //
 // Gaunt factors according to Itoh et al. (2001)
 //
 //==================================================================================================
+static double Bremsstrahlung_Theta_e;
+static int Bremsstrahlung_Zmax=2;
+static double Bremsstrahlung_Gval[4][11];
+static double *Bremsstrahlung_Uvals=new double[11];
+
+static const double Bremsstrahlung_aij[11][11]=
+{
+    {2.31448e+0, -2.39863e+0, 9.79187e-1, 4.53690e-1, -1.69366e-1,
+        -4.30246e-1, -3.84721e-1,  1.07579e-1, 3.78713e-1, 2.73831e-2, -1.06087e-1},
+    {-5.82308e-1,  9.45299e-1, 7.50594e-1, 8.33913e-2, 3.69950e-1,
+        8.54940e-1, -2.53707e-1,-1.46431e+0,-6.03851e-1, 5.60237e-1, 3.61029e-1},
+    {-7.69314e-1, 1.90311e-1, -3.88671e-1, -1.26175e+0, -1.79261e+0,
+        2.11206e+0, 6.98574e+0, 5.64434e-1, -6.05501e+0, -1.02473e+0, 1.64915e+0},
+    { 2.09120e-1,-6.34270e-2, -2.13061e-1, -2.26219e-1, -2.86365e+0,
+        -7.69346e+0, -2.28229e+0, 1.13788e+1, 8.47077e+0, -4.33454e+0,-4.10317e+0},
+    { 8.47001e-1, 1.82172e-1, 3.96012e-1, 4.08453e+0, 1.01333e+1,
+        -6.40153e+0, -3.14652e+1, -3.86629e+0, 2.72361e+1, 4.91736e+0,-7.45031e+0},
+    {-1.21671e-1, -1.87775e-1, -5.42449e-1, -1.32846e+0, 4.46956e+0,
+        2.03609e+1, 1.11697e+1, -2.88967e+1, -2.60411e+1,  1.11268e+1, 1.20846e+1},
+    {-7.67073e-1, -4.70394e-2, 9.76439e-2, -7.60194e+0, -2.17329e+1,
+        1.11517e+1, 6.35508e+1, 7.89505e+0, -5.56577e+1, -9.73728e+0, 1.54684e+1},
+    { 3.01370e-2, 2.44838e-1, 7.36601e-1, 2.14229e+0, -3.24693e+0,
+        -2.18736e+1,-1.45136e+1, 3.07839e+1, 3.00594e+1, -1.19819e+1, -1.37950e+1},
+    { 4.40477e-1, -1.41621e-1, -5.24374e-1, 6.73369e+0, 2.06793e+1,
+        -9.63661e+0, -5.90074e+1, -7.06822e+0, 5.22275e+1, 8.78611e+0, -1.47207e+1},
+    { 5.12129e-3, -9.59773e-2, -2.95736e-1,-9.46625e-1, 9.39673e-1,
+        8.37046e+0, 6.04020e+0, -1.17635e+1, -1.19353e+1, 4.61643e+0, 5.46132e+0},
+    { -1.12455e-1, 8.39735e-2, 2.64128e-1, -2.26435e+0, -7.24494e+0,
+        3.22187e+0, 2.04415e+1, 2.34034e+0, -1.82417e+1, -2.96404e+0, 5.19706e+0}
+};
+
 double Gamma_Itoh(int Z, double Theta_e){ return (log10(ALP_RY*Z*Z/Theta_e)+0.5)/2.5;}
 double U_Itoh(double xe){ return (log10(xe)+1.5)/2.5; }
 void Set_Zmax(int Zm){ Bremsstrahlung_Zmax=Zm; return; }
@@ -144,70 +149,6 @@ double Gaunt_nr_Itoh(int Z, double xe, double Theta_e)
     
     return r;
 }
-
-/*
-//==================================================================================================
-//
-// derivative of Gaunt factors according to Itoh et al. (2001)
-//
-//==================================================================================================
-double dGamma_Itoh_dTheta(int Z, double Theta_e){ return -1.0/(LOG10*Theta_e*2.5); }
-double dU_Itoh_dTheta(double xe)(double xe, double Theta_e){ return -xe/(LOG10*xe*2.5)/Theta_e; }
-void Set_Zmax(int Zm){ Bremsstrahlung_Zmax=Zm; return; }
-
-double Gamma_Itoh_dTheta_e(double Theta_e){ return -1.0/(LOG10*Theta_e*2.5);}
-double U_Itoh_dTheta_e
-
-//==================================================================================================
-void update_Gvals(double Theta_e)
-{
-    int i, j;
-    Bremsstrahlung_Theta_e=Theta_e;
-    
-    for(i=1; i<=Bremsstrahlung_Zmax; i++) Bremsstrahlung_Gval[i][0]=1.0;
-    for(i=1; i<=Bremsstrahlung_Zmax; i++) Bremsstrahlung_Gval[i][1]=Gamma_Itoh(i, Theta_e);
-    
-    //==============================================================================================
-    // calculate powers of Gval
-    //==============================================================================================
-    for(i=1; i<=Bremsstrahlung_Zmax; i++)     
-        for(j=2; j<=10; j++) 
-            Bremsstrahlung_Gval[i][j]=Bremsstrahlung_Gval[i][j-1]*Bremsstrahlung_Gval[i][1];
-    
-    return;
-}
-
-//==================================================================================================
-double Gaunt_nr_Itoh(int Z, double xe, double Theta_e)
-{
-    if(Bremsstrahlung_Theta_e!=Theta_e) update_Gvals(Theta_e); 
-    
-    //==============================================================================================
-    // Gval[*][11] is updated when the temperature is set
-    //==============================================================================================
-    double r=0.0;
-    
-    Bremsstrahlung_Uvals[0]=1.0;
-    Bremsstrahlung_Uvals[1]=U_Itoh(xe);
-    
-    //==============================================================================================
-    // to avoid calling pow 100 times each time function is called
-    //==============================================================================================
-    for(int i=2; i<=10; i++)
-        Bremsstrahlung_Uvals[i]=Bremsstrahlung_Uvals[i-1]*Bremsstrahlung_Uvals[1];
-    
-    for(int i=0; i<=10; i++)
-        for(int j=0; j<=10; j++)
-            r+=Bremsstrahlung_aij[i][j]*Bremsstrahlung_Gval[Z][i]*Bremsstrahlung_Uvals[j];
-    
-    return r;
-}
-*/
-//==================================================================================================
-//==================================================================================================
-
-
-
 
 //==================================================================================================
 //
@@ -574,32 +515,4 @@ double Bremsstrahlung :: Gaunt_nr_Itoh(double xe, double Theta_e)
 	    r+=Bremsstrahlung_aij[i][j]*Gval[Zact][i]*Uval[j];
     
     return r;
-}
-
-double Bremsstrahlung :: Gaunt_nr_app(double xe, double Theta_e)
-{
-    // definitions according to Burigana, De Zotti et al 1991 
-    double r=0.0, xc=4.0*exp(-sqrt(PI))/ZETA;
-    int Z=Zact;
-
-    if(Theta_e >= Z*Z*ALP_RY)
-    {
-	if( xe >= 1 ) r=sqrt(3.0/(PI*xe));
-	else if( xc < xe && xe < 1)  r=sqrt(3.0/PI);
-	else if( xe <= xc )  r=sqrt(3.0)/PI*log(4.0/(ZETA*xe));
-	else ;
-    }
-    else
-    {
-	if( xe < min( sqrt(Theta_e/(Z*Z*ALP_RY)), 4.0/ZETA*exp(-PI/sqrt(3.0))) ) r=0.585-0.413*log(xe);
-	else r=1.0;
-    }
-    
-    return r;
-}
-
-double Bremsstrahlung :: Gaunt_nr_app_Hu(double xe, double Theta_e)
-{
-    if( xe <= 0.37 ) return sqrt(3.0)/PI*log(4.0/(ZETA*xe));
-    else return 1.0;
 }
