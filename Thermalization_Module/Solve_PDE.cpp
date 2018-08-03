@@ -194,7 +194,7 @@ double Solve_global_energetics(double zs, double ze, Cosmos &cosm,
         //================================================================================
         dz=-dz_z*zin;
         zout=max(ze, zin+dz);
-        if(ze<=1.0 && zout-ze<0.5) zout=ze;
+        if(ze<=1.0 && zout-ze<1.0) zout=ze;
         
         //================================================================================
         // do time-step
@@ -366,7 +366,7 @@ double set_dz_step(double zs, double zin, double zlast_Tshift, double dz_z, doub
     //if(zin<5.0e+4) dz_z_curr=min(dz_z_curr, 0.1);
     //if(zin<1.0e+4) dz_z_curr=min(dz_z_curr, 0.05);
     
-    if(zin<5.0e+3 && inp_def_PDE.initial.include_photon_injection_decay)
+    if(zin<5.0e+4 && inp_def_PDE.initial.include_photon_injection_decay)
     {
         //double xav=inp_dPDE.x_dec/(1.0+zin);
         //int f=1;
@@ -376,7 +376,7 @@ double set_dz_step(double zs, double zin, double zlast_Tshift, double dz_z, doub
         //dz_z_curr=min(dz_z_curr, (1.0-xav/Sol_D.xarr[f])*(1.0+zin)/zin);
         
         //cout << dz_z_curr << " " << 0.5*inp_dPDE.sig_dec << endl;
-        dz_z_curr=min(dz_z_curr, 0.5*inp_def_PDE.initial.sig_dec);
+        dz_z_curr=min(dz_z_curr, 0.3*inp_def_PDE.initial.sig_dec);
     }
     
     //dz_z_curr=min(dz_z_curr, 0.5*inp_def_PDE.initial.sig_dec);
@@ -646,7 +646,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         //================================================================================
         dz=-dz_z_curr*zin;
         zout=max(ze, zin+dz);
-        if(ze<=1.0 && zout-ze<0.5) zout=ze;
+        if(ze<=1.0 && zout-ze<1.0) zout=ze;
 
         //double Dzm=fabs(dz)/4.0;      // maximal and minimal step;
         double Dzm=fabs(dz)/1.0;      // maximal and minimal step;
@@ -669,10 +669,13 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         //
         //================================================================================
         int maxorder=6;
-        if(zin<5.0e+4) maxorder=5;
-        if(zin<1.0e+4) maxorder=4;
-        //if(zin<2.0e+2) maxorder=3;
-        //if(zin<1.0e+2) maxorder=2;
+        if(inp_dPDE.include_photon_injection_decay)
+        {
+            if(zin<5.0e+4) maxorder=5;
+            if(zin<1.0e+4) maxorder=4;
+            //if(zin<2.0e+2) maxorder=3;
+            //if(zin<1.0e+2) maxorder=2;
+        }
         
         ODE_Solver_Solve_history_PDE_ODE_OAE(zin, zout, Dzl, Dzm, Sz,
                                              ODE_Solver_info_PDE, 1, 0, maxorder);

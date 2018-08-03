@@ -145,28 +145,28 @@ double Lambda_func_DC_nr(double x, double Tg, double Np, double NHeII, double NH
 {
     if(x>=7.0e+2) return 0.0;
     double expf=exp(-x);
-    return Gaunt_fac_DC_nr(x, expf, expf, Tg, Tg, Np, NHeII, NHeIII)/expf;
+    return Gaunt_fac_DC_nr(x, expf, Tg, Tg, Np, NHeII, NHeIII)/expf;
 }
 
 double Lambda_func_DC(double x, double Tg, double Np, double NHeII, double NHeIII)
 {
     if(x>=7.0e+2) return 0.0;
     double expf=exp(-x);
-    return Gaunt_fac_DC(x, expf, expf, Tg, Tg, Np, NHeII, NHeIII)/expf;
+    return Gaunt_fac_DC(x, expf, Tg, Tg, Np, NHeII, NHeIII)/expf;
 }
 
 double Lambda_func_DC_BR_nr(double x, double Tg, double Np, double NHeII, double NHeIII)
 {
     if(x>=7.0e+2) return 0.0;
     double expf=exp(-x);
-    return Gaunt_fac_DC_BR_nr(x, expf, expf, Tg, Tg, Np, NHeII, NHeIII)/expf;
+    return Gaunt_fac_DC_BR_nr(x, expf, Tg, Tg, Np, NHeII, NHeIII)/expf;
 }
 
 double Lambda_func_DC_BR(double x, double Tg, double Np, double NHeII, double NHeIII)
 {
     if(x>=7.0e+2) return 0.0;
     double expf=exp(-x);
-    return Gaunt_fac_DC_BR(x, expf, expf, Tg, Tg, Np, NHeII, NHeIII)/expf;
+    return Gaunt_fac_DC_BR(x, expf, Tg, Tg, Np, NHeII, NHeIII)/expf;
 }
 
 //==================================================================================================

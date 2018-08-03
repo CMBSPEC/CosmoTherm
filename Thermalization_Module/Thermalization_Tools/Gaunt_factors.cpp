@@ -9,6 +9,7 @@
 // last modification   : Oct  2013
 //
 //==================================================================================================
+// Aug  2nd 2018: added fail-safe for low temperature BR Gaunt-factors
 // Jun 12th 2018: added high frequency cutoff for emission. This caused problems...
 // Oct 29th 2013: implemented separate nr and relativistic Gaunt-factors
 // Oct  8th 2013: included switches for relativistic corrections to Gaunt-factors
@@ -47,7 +48,7 @@ const double Gaunt_kappa_br=1.0/(2.0*PI)/sqrt(6.0*PI)*pow(const_lambdac, 3.0)*co
 // only Double Compton emission
 //
 //==================================================================================================
-double Gaunt_fac_DC_nr(double x, double exp_mx, double exp_mxe,
+double Gaunt_fac_DC_nr(double x, double exp_mx,
                        double Tg, double Te,
                        double Np, double NHeII, double NHeIII)
 {
@@ -63,7 +64,7 @@ double Gaunt_fac_DC_nr(double x, double exp_mx, double exp_mxe,
     return Gaunt_kappa_dc*Th_g*Th_g*G0*H;
 }
 
-double Gaunt_fac_DC(double x, double exp_mx, double exp_mxe,
+double Gaunt_fac_DC(double x, double exp_mx,
                     double Tg, double Te, 
                     double Np, double NHeII, double NHeIII)
 {
@@ -101,7 +102,7 @@ double Gaunt_fac_DC(double x, double exp_mx, double exp_mxe,
 // only Bremsstrahlung
 //
 //==================================================================================================
-double Gaunt_fac_BR_nr(double x, double exp_mx, double exp_mxe,
+double Gaunt_fac_BR_nr(double x, double exp_mx,
                        double Tg, double Te,
                        double Np, double NHeII, double NHeIII)
 {
@@ -114,10 +115,10 @@ double Gaunt_fac_BR_nr(double x, double exp_mx, double exp_mxe,
     // BR Gaunt factors like Burigana
     double G0=Gaunt_nr(1, xe, Th_e)*(Np+NHeII)+4.0*Gaunt_nr(2, xe, Th_e)*NHeIII;
     
-    return Gaunt_kappa_br*G0*exp_mxe*pow(phi, -3)*pow(Th_e,-3.5);
+    return Gaunt_kappa_br*G0*pow(exp_mx, Tg/Te)*pow(phi, -3)*pow(Th_e,-3.5);
 }
 
-double Gaunt_fac_BR(double x, double exp_mx, double exp_mxe,
+double Gaunt_fac_BR(double x, double exp_mx,
                     double Tg, double Te, 
                     double Np, double NHeII, double NHeIII)
 {
@@ -125,15 +126,16 @@ double Gaunt_fac_BR(double x, double exp_mx, double exp_mxe,
     
     double phi=Tg/Te;
     double xe=x*Tg/Te;
-    double Th_e=const_kb_mec2*Te;
+    double Th_e=const_kb_mec2*Te, G0;
 
 #ifdef BR_rel
-    double G0=Gaunt_nr_Itoh(1, xe, Th_e)*(Np+NHeII)+4.0*Gaunt_nr_Itoh(2, xe, Th_e)*NHeIII;
+    if(Te>100.0) G0=Gaunt_nr_Itoh(1, xe, Th_e)*(Np+NHeII)+4.0*Gaunt_nr_Itoh(2, xe, Th_e)*NHeIII;
+    else G0=Gaunt_nr(1, xe, Th_e)*(Np+NHeII)+4.0*Gaunt_nr(2, xe, Th_e)*NHeIII;
 #else // BR Gaunt factors like Burigana
-    double G0=Gaunt_nr(1, xe, Th_e)*(Np+NHeII)+4.0*Gaunt_nr(2, xe, Th_e)*NHeIII;
+    G0=Gaunt_nr(1, xe, Th_e)*(Np+NHeII)+4.0*Gaunt_nr(2, xe, Th_e)*NHeIII;
 #endif
     
-    return Gaunt_kappa_br*G0*exp_mxe*pow(phi, -3)*pow(Th_e,-3.5); 
+    return Gaunt_kappa_br*G0*pow(exp_mx, Tg/Te)*pow(phi, -3)*pow(Th_e,-3.5);
 }
 
 //==================================================================================================
@@ -141,20 +143,20 @@ double Gaunt_fac_BR(double x, double exp_mx, double exp_mxe,
 // Double Compton + Bremsstrahlung
 //
 //==================================================================================================
-double Gaunt_fac_DC_BR_nr(double x, double exp_mx, double exp_mxe,
+double Gaunt_fac_DC_BR_nr(double x, double exp_mx,
                           double Tg, double Te,
                           double Np, double NHeII, double NHeIII)
 {
-    return Gaunt_fac_DC_nr(x, exp_mx, exp_mxe, Tg, Te, Np, NHeII, NHeIII)
-          +Gaunt_fac_BR(x, exp_mx, exp_mxe, Tg, Te, Np, NHeII, NHeIII);
+    return Gaunt_fac_DC_nr(x, exp_mx, Tg, Te, Np, NHeII, NHeIII)
+          +Gaunt_fac_BR(x, exp_mx, Tg, Te, Np, NHeII, NHeIII);
 }
 
-double Gaunt_fac_DC_BR(double x, double exp_mx, double exp_mxe,
+double Gaunt_fac_DC_BR(double x, double exp_mx,
                        double Tg, double Te, 
                        double Np, double NHeII, double NHeIII)
 {
-    return Gaunt_fac_DC(x, exp_mx, exp_mxe, Tg, Te, Np, NHeII, NHeIII)
-          +Gaunt_fac_BR(x, exp_mx, exp_mxe, Tg, Te, Np, NHeII, NHeIII);
+    return Gaunt_fac_DC(x, exp_mx, Tg, Te, Np, NHeII, NHeIII)
+          +Gaunt_fac_BR(x, exp_mx, Tg, Te, Np, NHeII, NHeIII);
 }
 
 //==================================================================================================

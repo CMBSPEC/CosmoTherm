@@ -190,8 +190,8 @@ void add_photon_emission(double z, vars_PDE_def &V,
     {
         Ai[k]=Bi[k]=0.0;
         
-        double x=xi[k], exp_mxe=pow(V.Fx.exp_mx[k], V.phi);
-        V.K_x[k]=V.Gaunt(x, V.Fx.exp_mx[k], exp_mxe, V.Tg, V.Te, V.Np, V.NHeII, V.NHeIII);
+        double x=xi[k];
+        V.K_x[k]=V.Gaunt(x, V.Fx.exp_mx[k], V.Tg, V.Te, V.Np, V.NHeII, V.NHeIII);
         double D_x=kappa_emission*V.K_x[k]/pow(x, 3);
 
         Ci[k]= D_x * one_minus_exp_mx(-V.phi *x);
@@ -219,8 +219,8 @@ void add_emission_e_scat(double z, vars_PDE_def &V,
 #endif	
     for(int k=0; k<(int)xi.size(); k++) 
     {
-        double x=xi[k], exp_mxe=pow(V.Fx.exp_mx[k], V.phi);
-        V.K_x[k]=V.Gaunt(x, V.Fx.exp_mx[k], exp_mxe, V.Tg, V.Te, V.Np, V.NHeII, V.NHeIII);
+        double x=xi[k];
+        V.K_x[k]=V.Gaunt(x, V.Fx.exp_mx[k], V.Tg, V.Te, V.Np, V.NHeII, V.NHeIII);
         double D_x=kappa_emission*V.K_x[k]/pow(x, 3);
         
         Ci[k]= D_x * one_minus_exp_mx(-V.phi*x);
@@ -266,7 +266,7 @@ void add_emission_e_scat_linearized(double z, vars_PDE_def &V,
     for(int k=0; k<(int)xi.size(); k++)
     {
         double x=xi[k];
-        V.K_x[k]=V.Gaunt(x, V.Fx.exp_mx[k], V.Fx.exp_mx[k], V.Tg, V.Tg, V.Np, V.NHeII, V.NHeIII);
+        V.K_x[k]=V.Gaunt(x, V.Fx.exp_mx[k], V.Tg, V.Tg, V.Np, V.NHeII, V.NHeIII);
         double D_x=kappa_emission*V.K_x[k]/pow(x, 3);
         Ci[k]= D_x * (-V.Fx.one_m_exp_mx[k])/V.Fx.exp_mx[k];
         Di[k]= D_x * (-V.Dphi*x) / V.Fx.one_m_exp_mx[k];
@@ -636,7 +636,6 @@ void PDE_CODE_def(int neq, double z,
     // switch off DC emission at very late times
     //==============================================================================================
     if(z<2.0e+3 && (iV.emission_mode==0 || iV.emission_mode==2)) DEF.Gaunt=Gaunt_fac_BR;
-    //if(z<20.0) defs_run.include_distortion_Te_cooling=0;
     
     //==============================================================================================
     // update time-dependent variables 
@@ -855,6 +854,21 @@ void PDE_CODE_def(int neq, double z,
             if(defs_run.emission)
             {
                 //==================================================================================
+                // derivative of K_x_p_exp_xe
+                //==================================================================================
+                double drho=DEF.rho*1.0e-8;
+                // x+dx
+                double K_x_p=DEF.Gaunt(xi[ind], DEF.Fx.exp_mx[ind],
+                                       DEF.Tg, DEF.Te+drho*DEF.Tg,
+                                       DEF.Np, DEF.NHeII, DEF.NHeIII);
+                // x-dx
+                double K_x_m=DEF.Gaunt(xi[ind], DEF.Fx.exp_mx[ind],
+                                       DEF.Tg, DEF.Te-drho*DEF.Tg,
+                                       DEF.Np, DEF.NHeII, DEF.NHeIII);
+                
+                if(K_x_p==0.0 || K_x_m==0.0) continue;
+
+                //==================================================================================
                 // Source term
                 //==================================================================================
                 double nx=DEF.Fx.n_plx[ind]+yi[ind];
@@ -863,23 +877,8 @@ void PDE_CODE_def(int neq, double z,
                 dF+=-yi[ind]*exp_xe*one_minus_exp_mx(DEF.phi*xi[ind]);
                 
                 //==================================================================================
-                // derivative of K_x_p_exp_xe
+                // derivatives with respect to rho
                 //==================================================================================
-                double drho=DEF.rho*1.0e-8;
-                // x+dx
-                double exp_mx_phi=pow(DEF.Fx.exp_mx[ind], DEF.Tg/(DEF.Te+drho*DEF.Tg));
-                double K_x_p=DEF.Gaunt(xi[ind], DEF.Fx.exp_mx[ind], exp_mx_phi,
-                                        DEF.Tg, DEF.Te+drho*DEF.Tg,
-                                        DEF.Np, DEF.NHeII, DEF.NHeIII);
-                // x-dx
-                exp_mx_phi=pow(DEF.Fx.exp_mx[ind], DEF.Tg/(DEF.Te-drho*DEF.Tg));
-                double K_x_m=DEF.Gaunt(xi[ind], DEF.Fx.exp_mx[ind], exp_mx_phi,
-                                        DEF.Tg, DEF.Te-drho*DEF.Tg,
-                                        DEF.Np, DEF.NHeII, DEF.NHeIII);
-                
-                if(K_x_p==0.0 || K_x_m==0.0) continue;
-                
-                // derivative with respect to rho
                 double dK_x_drho=(K_x_p-K_x_m)/(2.0*drho);
                 double dF_drho=dF*dK_x_drho+nx*DEF.K_x[ind]*DEF.phi*DEF.phi*xi[ind]*exp_xe;
                 dF_drho*=kap/(x2*xi[ind]);

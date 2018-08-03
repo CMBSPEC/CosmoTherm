@@ -94,7 +94,7 @@ void init_PDE_xarr_log_linear_linear_log(vector<double> &xarr, double xmin, doub
     
     // add points above x=xhigh
     int npHF=(int)(log(xmax/xhigh)*HFdens);
-
+    
     if(npHF>0) cout << " adding " << npHF << " points above x=150" << endl;
     
     for(int k=0; k<npHF; k++) xarr.push_back(0.0);
@@ -220,12 +220,12 @@ void init_PDE_Solver(vector<double> &xarr, int nODE,
     tols.rel[np-1]=1.0e-4;
     tols.abs[np-1]=1.0e-10;
 
-    for(int i=0; i<np-2; i++)
+    for(int i=0; i<np-1; i++)
     {
         tols.rel[i]=1.0e-4;
 
         if(xarr[i]<40.0) tols.abs[i]=max(1.0e-10*nbb_func(xarr[i]), 1.0e-50);
-        else tols.abs[i]=1.0-8/(270.0e+6*pow(xarr[i], 3));
+        else tols.abs[i]=1.0-16/(270.0e+6*pow(xarr[i], 3));
     }
     
     return;

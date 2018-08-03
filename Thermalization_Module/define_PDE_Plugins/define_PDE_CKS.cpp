@@ -514,6 +514,21 @@ void PDE_CODE_def_CKS(int neq, double z,
             if(defs_run.emission)
             {
                 //==================================================================================
+                // derivative of K_x_p_exp_xe
+                //==================================================================================
+                double drho=DEF.rho*1.0e-8;
+                
+                double K_x_p=DEF.Gaunt(xi[ind], DEF.Fx.exp_mx[ind],
+                                       DEF.Tg, DEF.Te+drho*DEF.Tg,
+                                       DEF.Np, DEF.NHeII, DEF.NHeIII);
+                
+                double K_x_m=DEF.Gaunt(xi[ind], DEF.Fx.exp_mx[ind],
+                                       DEF.Tg, DEF.Te-drho*DEF.Tg,
+                                       DEF.Np, DEF.NHeII, DEF.NHeIII);
+                
+                if(K_x_p==0.0 || K_x_m==0.0) continue;
+                
+                //==================================================================================
                 // Source term
                 //==================================================================================
                 double nx=DEF.Fx.n_plx[ind]+yi[ind];
@@ -522,25 +537,10 @@ void PDE_CODE_def_CKS(int neq, double z,
                 dF+=-yi[ind]*exp_xe*one_minus_exp_mx(DEF.phi*xi[ind]);
                 
                 //==================================================================================
-                // derivative of K_x_p_exp_xe
+                // derivatives with respect to rho
                 //==================================================================================
-                double drho=DEF.rho*1.0e-8;
-                double exp_mx_phi=pow(DEF.Fx.exp_mx[ind], DEF.Tg/(DEF.Te+drho*DEF.Tg));
-                //
-                double K_x_p=DEF.Gaunt(xi[ind], DEF.Fx.exp_mx[ind], exp_mx_phi,
-                                        DEF.Tg, DEF.Te+drho*DEF.Tg,
-                                        DEF.Np, DEF.NHeII, DEF.NHeIII);
-                
-                exp_mx_phi=pow(DEF.Fx.exp_mx[ind], DEF.Tg/(DEF.Te-drho*DEF.Tg));
-                //
-                double K_x_m=DEF.Gaunt(xi[ind], DEF.Fx.exp_mx[ind], exp_mx_phi,
-                                        DEF.Tg, DEF.Te-drho*DEF.Tg,
-                                        DEF.Np, DEF.NHeII, DEF.NHeIII);
-                
                 double dK_x_drho=(K_x_p-K_x_m)/(2.0*drho);
-                
                 double dF_drho=dF*dK_x_drho+nx*DEF.K_x[ind]*DEF.phi*DEF.phi*xi[ind]*exp_xe;
-                
                 dF_drho*=kap/(x2*xi[ind]);
                 
                 f[ind]+=dF_drho;
