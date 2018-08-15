@@ -500,7 +500,8 @@ public:
     double y_elect(double zlow, double zup);
     double tau_ff(double x, double z);
     double compute_z_for_given_y(double y_val);
-    double compute_x_abs(double z, double val=1.0);
+    double compute_x_abs(double z, double tauval=1.0);
+    double compute_x_abs(double z, double xmin, double xmax, double tauval=1.0);
     double compute_x_h_low(double z);
     double compute_x_h_high(double z);
 

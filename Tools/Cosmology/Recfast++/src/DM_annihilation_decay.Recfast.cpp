@@ -43,7 +43,7 @@ double branching_ions_SvSt(double x){ return 0.4*pow(1.0-pow(x, 0.4), 7.0/4.0); 
 
 
 //===========================================================================================
-// evaluation of ODE terms for annihilation
+// evaluation of ODE terms given heating rate
 //===========================================================================================
 void evaluate_ionization_heating_excitation_terms(double z, double Hz,
                                                   double xp, double xHep,

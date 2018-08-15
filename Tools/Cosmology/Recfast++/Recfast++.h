@@ -91,6 +91,10 @@ struct RecPars
     double aS, mS, pS;         // alp/alp_r, me/me_r, power for (1+z)^p
     int RM;                    // mode
     
+    double pow;                // dE/dt ~ (1+z)^p
+    double z_reion;            // redshift of reionization
+    double f_reion;            // eV per HI and Hubble at z_reion
+    
     //========================================================================================
     // parameters that are set internally (depending on runmode)
     //========================================================================================
@@ -119,6 +123,9 @@ struct RecPars
         B0=nB=0.0; turb=ambi=0; KK_or_PF_Lorentz=0;
         aS=mS=1.0; pS=0.0; RM=0;
         do_separate_H_He=eval_ion_Tr=0;
+        pow=-3;
+        z_reion=6.0;
+        f_reion=0.0;
     }
     
     //========================================================================================
@@ -143,6 +150,11 @@ struct RecPars
         cout << " evaluate beta(T=Tr): " << eval_ion_Tr << endl;
     }
 };
+
+//====================================================================================================================
+// simple error message
+//====================================================================================================================
+void throw_error_RF(string funcname, string message, int k);
 
 //====================================================================================================================
 // compute ionization history like in Recfast-module

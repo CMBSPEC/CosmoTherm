@@ -72,15 +72,38 @@ void close_files_SPDE(ofstream &Dn_file, ofstream &rho_file,
 
 //==================================================================================================
 //
+// create header for runmode
+//
+//==================================================================================================
+string create_parameter_info(const inputs_def_PDE &settings, double T0)
+{
+    std::ostringstream str;
+    
+    if(settings.initial.include_photon_injection_decay)
+    {
+        str << "########################################################################" << endl;
+        str << "# x_dec = " << settings.initial.x_dec << endl;
+        str << "# m_X = " << settings.initial.x_dec*const_kB/const_e*T0 << " eV" << endl;
+        str << "# Gamma_dec = " << settings.initial.Gamma_dec << endl;
+        str << "# f_dec = " << settings.derived.finj << endl;
+        str << "########################################################################" << endl;
+    }
+    
+    return str.str();
+}
+
+//==================================================================================================
+//
 // to output solution for spectrum
 //
 //==================================================================================================
-void output_solution(ofstream &ofile, double zout, double yg,
+void output_solution(ofstream &ofile, string info, double zout, double yg,
                      double T0, double Tg, double Te,
                      vector<double> &xarr, vector<double> &yarr)
 {
     vector<double> K=define_PDE::Get_Kx();
     
+    if(info!="") ofile << info << "#" << endl;
     ofile << "# spectral distortion at z= " << scientific << zout << endl;
     ofile << "# and                    yg= " << scientific << yg << endl;
     ofile << "# columns are: x, x^3*Dn_x, x^3*n_x, Dn_x/nPl_x, (T-TCMB)/TCMB, ";
@@ -122,7 +145,7 @@ void output_solution(int output_count, string path, string endname,
     ofstream ofile(fname.c_str());
     ofile.precision(16);
     
-    output_solution(ofile, zout, yg, T0, Tg, Te, xarr, yarr);
+    output_solution(ofile, "", zout, yg, T0, Tg, Te, xarr, yarr);
     
     //wait_f_r();
     
@@ -508,20 +531,23 @@ void output_Normalization_constant(ofstream &file, double zs, double ze, Cosmos 
 //==================================================================================================
 void output_Regimes(ofstream &file, double zs, double ze, Cosmos &cosm)
 {
-    int np=200;
+    int np=1000;
     vector<double> zarr(np);
     init_xarr(ze, zs, &zarr[0], np, 1, 0);
     
     cout << "\n Computing some redshift dependent functions. VI " << endl;
     
-    for(int k=0; k<np; k++)
+    double xabs=0.0;
+    
+    for(int k=np-1; k>=0; k--)
     {
+/*
         double xc=compute_xc(cosm.TCMB(zarr[k]), cosm.Np(zarr[k]), cosm.NHeII(zarr[k]), cosm.NHeIII(zarr[k]));
         double xabs=cosm.compute_x_abs(zarr[k]);
         double xpair=2.0/cosm.ThetaCMB(zarr[k]);
         double xrecoil=1.0/cosm.y_gamma(0.0, zarr[k]);
         double xDoppler= 2.0*sqrt(log(2.0)*cosm.y_gamma(0.0, zarr[k]))/cosm.y_gamma(0.0, zarr[k]);
-        
+
         file << zarr[k] << " " << xc << " "
              << max(xrecoil, 4.0) << " " << 4.0+xrecoil << " " << xpair << " "
              << xDoppler << " "
@@ -529,7 +555,13 @@ void output_Regimes(ofstream &file, double zs, double ze, Cosmos &cosm)
              << xabs << " " << min(xc, xabs) << " "
              << 3.6016 << " "
              << endl;
-        
+*/
+        xabs=cosm.compute_x_abs(zarr[k], xabs/3.0, xabs*3.0, 1.0);
+        file << zarr[k] << " " << xabs << " "
+             << cosm.tau_ff(1.0e-6, zarr[k]) << " "
+             << cosm.tau_ff(1.0e-5, zarr[k]) << " "
+             << cosm.Xe(zarr[k])<< endl;
+
         cout << zarr[k] << endl;
     }
     
@@ -987,16 +1019,16 @@ void output_special_functions(Cosmos &cosm, string &path, string &addname)
     //==============================================================================================
     // output Regimes
     //==============================================================================================
-    //fname=path+"tau_ff.full_scatt_II"+exten;
+    fname=path+"tau_ff.full_scatt_II"+exten;
     //fname=path+"dQB_dlnz_new_klam.dat"+exten;
-    fname=path+"dQB_dlnz_test_ztd.dat"+exten;
+    //fname=path+"dQB_dlnz_test_ztd.dat"+exten;
     xc_file.open(fname.c_str());
     xc_file.precision(16);
     cout << fname << endl;
-    //output_Regimes(xc_file, 1e+7, 1.0, cosm);
+    output_Regimes(xc_file, 1e+7, 1.0e-3, cosm);
     //output_Regimes(xc_file, 1e+7, 3.0e+5, cosm);
     //output_tau_ff_redshifts(xc_file, 10.0, 1.0e+3, cosm);
-    output_kD_redshifts(xc_file, 100.0, 1.0e+4, cosm);
+    //output_kD_redshifts(xc_file, 100.0, 1.0e+4, cosm);
     //output_rB_redshifts(xc_file, 400.0, 5.0e+6, cosm);
     xc_file.close();
     exit(0);

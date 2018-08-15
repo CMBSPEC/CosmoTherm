@@ -41,6 +41,7 @@
 #include "compute_Te.h"
 #include "Spectral_functions.h"
 #include "Integration_routines.h"
+#include "Reionization.Recfast.h"
 
 //==================================================================================================
 // for atomic source term
@@ -550,12 +551,20 @@ void def_drho_dz_f(double z,
 */
         drho_dz+=-L_C*HDCBR;
     }
-    
+
     //==============================================================================================
     // convert to redshift
     //==============================================================================================
     drho_dz/=-(1.0+z)*DEF.Hz;
         
+    //==============================================================================================
+    // add some heating terms like in Recfast++ module...find_
+    //==============================================================================================
+    double fvec[3];
+    evaluate_reionization_terms(z, DEF.Hz, DEF.Np/DEF.NH, DEF.NHeII/DEF.NH, 0.0, 0.0, fvec);
+    
+    drho_dz+=fvec[2]/DEF.Tg;
+    
     return;
 }
 

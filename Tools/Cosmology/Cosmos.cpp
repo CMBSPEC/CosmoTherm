@@ -1054,7 +1054,7 @@ double dtau_ff_GSL_e(double logz, void *p)
 double Cosmos :: tau_ff(double x, double z)
 {
     Integral_Info V; V.c=this; V.var=x;
-    double epsInt=1.0e-5, epsabs=0.0, a=log(1.0), b=log(z+1.0);
+    double epsInt=1.0e-4, epsabs=0.0, a=log(1.0), b=log(z+1.0);
     void *p=&V;
 
     return Integrate_gk_GSL(6, a, b, epsInt, epsabs, dtau_ff_GSL_e, p);
@@ -1067,22 +1067,29 @@ double func_compute_x_abs(double *lxabs, void *p)
 {
     Search_Data *d=((Search_Data *)p);
     double x=exp(*lxabs);
-    double G=d->c->tau_ff(x, d->val)+1.2e-21*pow(1.0+d->val, 3)*exp(-2.0*x)/x/x;
+    double G=d->c->tau_ff(x, d->z); //+1.2e-21*pow(1.0+d->val, 3)*exp(-2.0*x)/x/x;
     
     //double sr2yg=sqrt(2.0*d->c->y_gamma(0.0, d->val));
     //double F=Dawson_Int(sr2yg);
     //double G=0*d->c->tau_ff(x, d->val)+1.9e-6*(sr2yg-F)/x/x;
     
-    return G/d->z-1.0;
+    return G/d->val-1.0;
 }
 
-double Cosmos :: compute_x_abs(double z, double val)
+double Cosmos :: compute_x_abs(double z, double xmin, double xmax, double tauval)
 {
-    Search_Data d={z, val, this};
+    if(xmin==xmax) return compute_x_abs(z, tauval);
+    
+    Search_Data d={z, tauval, this};
     void *p=&d;
-    double lx1=log(1.0e-10), lx2=log(1.0), lxacc=1.0e-8;
+    double lx1=log(xmin), lx2=log(xmax), lxacc=1.0e-4;
     
     return exp(find_root_brent(func_compute_x_abs, p, lx1, lx2, lxacc));
+}
+
+double Cosmos :: compute_x_abs(double z, double tauval)
+{
+    return compute_x_abs(z, 1.0e-10, 1.0e+1, tauval);
 }
 
 //========================================================================================

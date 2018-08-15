@@ -27,7 +27,7 @@ void initialze_PDE_def_vars_x(int emission_mode, const vector<double> &xa,
 void compute_derived_vars_and_update_settings(double zs, double ze,
                                               double &Drho_rho,
                                               Cosmos &cosm,
-                                              inputs_def_PDE &startup)
+                                              inputs_def_PDE &startup, double xmin)
 {
     //==============================================================================================
     // general parameters
@@ -126,8 +126,9 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
         startup.derived.t_cosmic_in=cosm.t(zs);
         startup.derived.t_cosmic_end=cosm.t(ze);
 
-        // for very low frequency injection use effective heating until around recombination
-        startup.derived.z_crit=max(800.0, startup.initial.x_dec/startup.derived.x_crit-1.0);
+        // for very low frequency injection use effective heating until recombination
+        startup.derived.x_crit=xmin*3.0;
+        startup.derived.z_crit=max(1.0e+3, startup.initial.x_dec/startup.derived.x_crit-1.0);
         
         // set normalization of injection profile using f_dec or DN_N
         startup.derived.finj=startup.initial.f_dec;
@@ -143,7 +144,9 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
             else if(startup.initial.Drho_rho_dec!=0.0)
             {
                 double x0=startup.initial.x_dec;
-                double zCMB=(x0<=startup.derived.x_crit ? 800.0 : min(800.0, x0/100.0));
+                double zCMB;
+                if(x0<startup.derived.x_crit) zCMB=1.0e+3;
+                else zCMB=(x0<=100.0 ? 0.0 : min(800.0, x0/100.0));
                 double Ir=cosm.Drho_rho_dec_int(Gamma_dec, zCMB); // late injection hardly reaches CMB
                 startup.derived.finj=startup.initial.Drho_rho_dec/(G21_Int_pl*x0/G31_Int_pl*Ir);
             }
@@ -276,7 +279,7 @@ void initialze_PDE_def_vars(double zs, double ze,
     // update startup parameters according to settings and compute derived parameters
     //==============================================================================================
     inputs_def_PDE startup_copy=startup;
-    compute_derived_vars_and_update_settings(zs, ze, Drho_rho, cosm, startup_copy);
+    compute_derived_vars_and_update_settings(zs, ze, Drho_rho, cosm, startup_copy, xa[0]);
 
     // copy everything after changing settings
     DEF.inputs=startup_copy;

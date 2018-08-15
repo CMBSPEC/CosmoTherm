@@ -273,7 +273,7 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE, Cosmos &
     double Tg=cosm.TCMB(zout)*define_PDE::Get_Tg_fac(), Te=(1.0+Sz.y.back())*Tg;
     
     if(outputs.save_final_spec)
-        output_solution(Dn_file, zout, define_PDE::Get_yg(), T0, Te, Tg, Sol_D.xarr, Sz.y);
+        output_solution(Dn_file, "", zout, define_PDE::Get_yg(), T0, Te, Tg, Sol_D.xarr, Sz.y);
 
     wait_f_r();
     

@@ -69,6 +69,19 @@ void set_startup_data(string filename,
     Cosmos::parameters vars_C=inp.cosm_pars;
     vars_C.Rec.f_ann=fDM_cosmo;
     vars_C.Rec.include_CF=1;
+    
+    //vars_C.Rec.B0=6.0;
+    //vars_C.Rec.nB=-2.9;
+    //vars_C.Rec.turb=0;
+    //vars_C.Rec.ambi=1;
+    
+    //----------------------------------------------------------------------------------------------
+    // reionization
+    //----------------------------------------------------------------------------------------------
+    //vars_C.Rec.pow=2.0;
+    //vars_C.Rec.z_reion=6.0;
+    //vars_C.Rec.f_reion=0.6;
+
     set_cosmology(vars_C, cos, inp.verbosity);
     
     //==============================================================================================

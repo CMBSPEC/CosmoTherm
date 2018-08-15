@@ -377,8 +377,11 @@ double set_dz_step(double zs, double zin, double zlast_Tshift, double dz_z, doub
         
         //cout << dz_z_curr << " " << 0.5*inp_dPDE.sig_dec << endl;
         //dz_z_curr=min(dz_z_curr, 0.25*inp_def_PDE.initial.sig_dec);
+        dz_z_curr=min(dz_z_curr, 0.25*inp_def_PDE.initial.sig_dec);
     }
-    
+
+    if(zin<500.0) dz_z_curr=min(dz_z_curr, 0.5);
+
     //dz_z_curr=min(dz_z_curr, 0.5*inp_def_PDE.initial.sig_dec);
     
     return dz_z_curr;
@@ -412,7 +415,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     inputs_def_PDE startup;
     startup.initial=inp_dPDE;
     
-    //output_special_functions(cosm, path, addname);  // [JC: defined in "./Solve_PDE_outputs.cpp"]
+    //string pa=inp_SPDE.path, add=".dat";
+    //output_special_functions(cosm, pa, add);  // [JC: defined in "./Solve_PDE_outputs.cpp"]
     
     //==============================================================================================
     // general variables
@@ -460,7 +464,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     else if(hmode==7){ exten+=".Greens"; }
     else if(hmode==9){ exten+=".Greens_nu"; }
     else throw_error("Solve_Thermalization_Problem", "this runmode does not exist. Exiting.");
-    
+    if(inp_dPDE.include_photon_injection_decay) exten+=".photon_inj";
+        
     exten+=".PDE_ODE";
     exten+=inp_SPDE.addname;
     
@@ -646,7 +651,6 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         //================================================================================
         dz=-dz_z_curr*zin;
         zout=max(ze, zin+dz);
-        if(ze<=1.0 && zout-ze<1.0) zout=ze;
 
         //double Dzm=fabs(dz)/4.0;      // maximal and minimal step;
         double Dzm=fabs(dz)/2.0;      // maximal and minimal step;
@@ -680,6 +684,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
             if(zout<5.0e+4) update_errors_photon_inject(Sol_D.xarr, settings.initial.xinj,
                                                         Sz, tols, ODE_Solver_info_PDE);
         }
+        //if(zin<=20.0 && zin>=10.0) Dzm=0.005;
         
         ODE_Solver_Solve_history_PDE_ODE_OAE(zin, zout, Dzl, Dzm, Sz,
                                              ODE_Solver_info_PDE, 1, 0, maxorder);
@@ -808,7 +813,10 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     double Tg=define_PDE::Get_Tg(), Te=(1.0+Sz.y.back())*Tg;
 
     if(outputs.save_final_spec)
-        output_solution(Dn_file, zout, define_PDE::Get_yg(), T0, Tg, Te, Sol_D.xarr, Sz.y);
+    {
+        string info=create_parameter_info(settings, cosm.Get_T_CMB0());
+        output_solution(Dn_file, info, zout, define_PDE::Get_yg(), T0, Tg, Te, Sol_D.xarr, Sz.y);
+    }
 
     //==============================================================================================
     // pass back some info
