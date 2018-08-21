@@ -882,14 +882,10 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     }
     
     //==============================================================================================
-	// wait before shutting everything down
-    //==============================================================================================
-    wait_f_r(" reached final redshift ");
-    
-    //==============================================================================================
 	// Flush the output buffer and close Grace 
     //==============================================================================================
 #ifdef GRACE_DEFINED
+    wait_f_r(" reached final redshift ");
 	if(output_GRACE && GraceIsOpen()) GraceClose();
 #endif
     
