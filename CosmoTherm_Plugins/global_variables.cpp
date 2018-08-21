@@ -18,6 +18,7 @@ struct Parameters_form_initfile {
     // cosmological parameter structure as defined in Cosmos.h --> Class Cosmos
     //==============================================================================================
     Cosmos::parameters cosm_pars;    // defaults initially according to Cosmos-object settings
+    bool set_reionization;
     
     //==============================================================================================
     // These are defined in Solve_PDE.h and provide the interface to the PDE problem setup.
@@ -32,6 +33,7 @@ struct Parameters_form_initfile {
         runmode="default";
         path="./outputs/"; addname=".dat";
         verbosity=0;
+        set_reionization=0;
     }
 
     void show()
@@ -40,6 +42,7 @@ struct Parameters_form_initfile {
         cout << " runmode= " << runmode << endl;
         cout << " path= " << path << " addname= " << addname << endl;
         cout << " verbosity= " << verbosity << endl;
+        cout << " set reionization= " << set_reionization << endl;
         cout << endl;
     }
 };

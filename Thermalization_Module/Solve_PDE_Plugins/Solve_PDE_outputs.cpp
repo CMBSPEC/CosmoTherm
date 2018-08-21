@@ -529,17 +529,41 @@ void output_Normalization_constant(ofstream &file, double zs, double ze, Cosmos 
 // xcritical frequencies
 //
 //==================================================================================================
+void output_Regimes_z(ofstream &file, double xs, double xe, Cosmos &cosm)
+{
+    int np=4000;
+    vector<double> xarr(np);
+    init_xarr(xs, xe, &xarr[0], np, 1, 0);
+    
+    cout << "\n Computing some redshift dependent functions. VI* " << endl;
+    
+    for(int k=0; k<np; k++)
+    {
+        double zabs=cosm.compute_z_abs(xarr[k], 1.0);
+        file << zabs << " " << xarr[k] << " " << " " << xarr[k]*cosm.Get_T_CMB0_eV() << endl;
+        
+        cout << xarr[k] << endl;
+    }
+    
+    xarr.clear();
+    
+    cout << " Done. " << endl << endl;
+    
+    return;
+}
+
 void output_Regimes(ofstream &file, double zs, double ze, Cosmos &cosm)
 {
-    int np=1000;
+    int np=4000;
     vector<double> zarr(np);
     init_xarr(ze, zs, &zarr[0], np, 1, 0);
     
     cout << "\n Computing some redshift dependent functions. VI " << endl;
     
-    double xabs=0.0;
+    double xabs=10.0;
     
     for(int k=np-1; k>=0; k--)
+    //for(int k=0; k<np; k++)
     {
 /*
         double xc=compute_xc(cosm.TCMB(zarr[k]), cosm.Np(zarr[k]), cosm.NHeII(zarr[k]), cosm.NHeIII(zarr[k]));
@@ -556,11 +580,21 @@ void output_Regimes(ofstream &file, double zs, double ze, Cosmos &cosm)
              << 3.6016 << " "
              << endl;
 */
-        xabs=cosm.compute_x_abs(zarr[k], xabs/3.0, xabs*3.0, 1.0);
-        file << zarr[k] << " " << xabs << " "
+        //xabs=cosm.compute_x_abs(zarr[k], xabs/3.0, xabs*3.0, 1.0);
+        //xabs=cosm.compute_x_abs(zarr[k], max(10.0, xabs/3.0), min(xabs*3.0, 1.0e+9), 1.0);
+        xabs=cosm.compute_x_abs(zarr[k], max(10.0, xabs/3.0), min(xabs*3.0, 1.0e+9), 1.0);
+        file << zarr[k] << " " << xabs << " " << " " << xabs*cosm.Get_T_CMB0_eV()
              << cosm.tau_ff(1.0e-6, zarr[k]) << " "
              << cosm.tau_ff(1.0e-5, zarr[k]) << " "
-             << cosm.Xe(zarr[k])<< endl;
+             << cosm.tau_Lyc(10.0, zarr[k]) << " "
+             << cosm.tau_Lyc(100.0, zarr[k]) << " "
+             << cosm.Xe(zarr[k]) << " "
+             << 1.0e-6/cosm.Get_T_CMB0_eV()/(1.0+zarr[k]) << " "
+             << 1.0e-3/cosm.Get_T_CMB0_eV()/(1.0+zarr[k]) << " "
+             << 1.0e+0/cosm.Get_T_CMB0_eV()/(1.0+zarr[k]) << " "
+             << 1.0e+3/cosm.Get_T_CMB0_eV()/(1.0+zarr[k]) << " "
+             << 10.2/cosm.Get_T_CMB0_eV()/(1.0+zarr[k]) << " "
+             << 13.6/cosm.Get_T_CMB0_eV()/(1.0+zarr[k]) << endl;
 
         cout << zarr[k] << endl;
     }
@@ -1019,7 +1053,16 @@ void output_special_functions(Cosmos &cosm, string &path, string &addname)
     //==============================================================================================
     // output Regimes
     //==============================================================================================
-    fname=path+"tau_ff.full_scatt_II"+exten;
+/*    fname=path+"tau_KN"+exten;
+    xc_file.open(fname.c_str());
+    xc_file.precision(16);
+    cout << fname << endl;
+    output_Regimes_z(xc_file, 1.0e-8, 1.0e+10, cosm);
+    xc_file.close();
+    exit(0);
+*/
+    //fname=path+"tau_ff.full_scatt_II"+exten;
+    fname=path+"tau_lyc"+exten;
     //fname=path+"dQB_dlnz_new_klam.dat"+exten;
     //fname=path+"dQB_dlnz_test_ztd.dat"+exten;
     xc_file.open(fname.c_str());

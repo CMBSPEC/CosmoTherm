@@ -62,6 +62,7 @@
 #include "physical_consts.h"
 #include "routines.h"
 #include "Integration_routines.h"
+#include "Photoionization_cross_section.h"
 
 using namespace std;
 
@@ -74,6 +75,13 @@ Cosmos *GSL_cosmosptr=NULL;
 // level of communication
 //========================================================================================
 int Cosmos_mess_flag=0;
+
+//========================================================================================
+// photo-ionization cross-sections
+//========================================================================================
+//Photoionization_Lyc LycHI(0);
+Photoionization_cross_section_SH LycHI(1, 0, 1, 1.0);
+Photoionization_cross_section_SH LycHeII(1, 0, 2, const_malpha_mp);
 
 //========================================================================================
 //
@@ -986,7 +994,7 @@ double Cosmos :: y_elect(double zlow, double zup)
 //========================================================================================
 // y-parameter has certain value
 //========================================================================================
-struct Search_Data{ double z, val; Cosmos *c; };
+struct Search_Data{ double z, x, val; Cosmos *c; };
 
 double func_compute_y(double *lz, void *p)
 {
@@ -999,7 +1007,7 @@ double func_compute_y(double *lz, void *p)
 
 double Cosmos :: compute_z_for_given_y(double y_val)
 {
-    Search_Data d={0, y_val, this};
+    Search_Data d={0, 0, y_val, this};
     void *p=&d;
     double lz1=log(1.0), lz2=log(1.0e+6), lzacc=1.0e-8;
     return exp(find_root_brent(func_compute_y, p, lz1, lz2, lzacc));
@@ -1011,7 +1019,7 @@ double Cosmos :: compute_z_for_given_y(double y_val)
 double dtau_ff_GSL(double logz, void *p)
 {
     Integral_Info *d =(Integral_Info *) p;
-    double z1=exp(logz), z=z1-1.0;
+    double z=exp(logz)-1.0;
     double x=d->var;
     
     double Thg=d->c->ThetaCMB(z);
@@ -1020,13 +1028,13 @@ double dtau_ff_GSL(double logz, void *p)
     double KBR=const_alpha/TWOPI*pow(const_lambdac, 3)/sqrt(3.0*TWOPI)/pow(Thg, 3.5)*gff*(Np+NHeII+4.0*NHeIII);
     double dtau_dt=1.0/d->c->t_eg(z);
     
-    return -z1*dtau_dt*d->c->dt_dz(z)*KBR*(1.0-exp(-x))/pow(x, 3);
+    return -(1.0+z)*dtau_dt*d->c->dt_dz(z)*KBR*(1.0-exp(-x))/pow(x, 3);
 }
 
 double dtau_ff_GSL_e(double logz, void *p)
 {
     Integral_Info *d =(Integral_Info *) p;
-    double z1=exp(logz), z=z1-1.0;
+    double z=exp(logz)-1.0;
     double x=d->var;
     
     double Thg=d->c->ThetaCMB(z);
@@ -1047,8 +1055,8 @@ double dtau_ff_GSL_e(double logz, void *p)
     //double KBR=const_alpha/TWOPI*pow(const_lambdac, 3)/sqrt(3.0*TWOPI)/pow(The, 3.5)*gffN;
     double dtau_dt=1.0/d->c->t_eg(z);
     
-    //return -z1*dtau_dt*d->c->dt_dz(z1-1.0)*KBR/pow(xe, 2);
-    return -z1*dtau_dt*d->c->dt_dz(z1-1.0)*KBR*(1.0-exp(-xe))/pow(xe, 3);
+    //return -(1.0+z)*dtau_dt*d->c->dt_dz(z)*KBR/pow(xe, 2);
+    return -(1.0+z)*dtau_dt*d->c->dt_dz(z)*KBR*(1.0-exp(-xe))/pow(xe, 3);
 }
 
 double Cosmos :: tau_ff(double x, double z)
@@ -1061,14 +1069,144 @@ double Cosmos :: tau_ff(double x, double z)
 }
 
 //========================================================================================
-// absorption frequency
+// Ly-c absorption
+//========================================================================================
+struct Data_for_Integral
+{
+    double z, nu_z;
+    double (*sigma)(double nu);
+    double (*nu_ion)();
+    double (*Ni)(double z, Cosmos &cosm);
+    Cosmos *cosm;
+};
+
+//========================================================================================
+double N1sHI_Lyc(double z, Cosmos &cosm)
+{ return cosm.N1s(z); }
+
+double N1sHeI_Lyc(double z, Cosmos &cosm)
+{ return cosm.NHeI1s(z); }
+
+double N1sHeII_Lyc(double z, Cosmos &cosm)
+{ return cosm.NHeII1s(z); }
+
+//========================================================================================
+double sigma_Lyc_HI(double nu){ return LycHI.sig_phot_ion(nu); }
+double nu_ion_Lyc_HI(){ return LycHI.Get_nu_ionization(); }
+
+double sigma_Lyc_HeI(double nu){ return LycHI.sig_phot_ion(nu*13.6/26.6); }
+double nu_ion_Lyc_HeI(){ return 26.6/13.6*LycHI.Get_nu_ionization(); }
+
+double sigma_Lyc_HeII(double nu){ return LycHeII.sig_phot_ion(nu); }
+double nu_ion_Lyc_HeII(){ return LycHeII.Get_nu_ionization(); }
+
+//========================================================================================
+double Integrand_tau_Lyc(double lgzt, void *p)
+{
+    Data_for_Integral *V=((Data_for_Integral *) p);
+    
+    double zt=exp(lgzt)-1.0;
+    // at zt = z --> nu_zt == nu_z; at zt>z --> nu_zt > nu_z
+    double nu_zt = V->nu_z*(1.0+zt)/(1.0+V->z);
+    double fac_z=V->Ni(zt, *V->cosm)/V->cosm->H(zt)/(1.0+zt);
+    double sigma_nl=V->sigma(nu_zt);
+    
+    return (1.0+zt)*const_cl*sigma_nl*fac_z;
+}
+
+//========================================================================================
+double tau_Lyc_func(double x, double z, double zs, Cosmos &cosm,
+                    double (*sigma)(double nu), double (*nu_ion)(),
+                    double (*Ni)(double z, Cosmos &cosm))
+{
+    // x   == hnu/kTg @ current redshift z
+    // nu_z== x*kTg/h is real frequency this corresponds to at that redshift
+    Data_for_Integral IData;
+    IData.sigma=sigma; IData.nu_ion=nu_ion; IData.Ni=Ni;
+    IData.z=z; IData.nu_z=x*cosm.TCMB(z)/const_h_kb; IData.cosm=&cosm;
+    void *p=&IData;
+    double epsrel=1.0e-6, epsabs=1.0e-100;
+    
+    // when is nu_c == nu_z * (1+zc)/(1+z) --> z_c = nu_c/nu_z*(1+z)-1
+    //              == redshift at which current photon dropped below nuc
+    double zmin=max(z, nu_ion()/IData.nu_z*(1.0+IData.z)-1.0);
+    double a=log(1.0+zmin), b=log(1.0+zs);
+    return Integrate_using_Patterson_adaptive(a, b, epsrel, epsabs, Integrand_tau_Lyc, p);
+}
+
+//========================================================================================
+// between z and zs>z
+//========================================================================================
+double Cosmos :: tau_Lyc(double x, double z, double zs)
+{
+    double tau_HI=tau_Lyc_func(x, z, zs, *this, sigma_Lyc_HI, nu_ion_Lyc_HI, N1sHI_Lyc);
+    double tau_HeI=tau_Lyc_func(x, z, zs, *this, sigma_Lyc_HeI, nu_ion_Lyc_HeI, N1sHeI_Lyc);
+    double tau_HeII=tau_Lyc_func(x, z, zs, *this, sigma_Lyc_HeII, nu_ion_Lyc_HeII, N1sHeII_Lyc);
+
+    //return tau_HI;
+    //return tau_HeI;
+    //return tau_HeII;
+    //return tau_HI+tau_HeII;
+    return tau_HI+tau_HeI+tau_HeII;
+}
+
+//========================================================================================
+// between from z until z=0
+//========================================================================================
+double Cosmos :: tau_Lyc(double x, double z)
+{ return tau_Lyc(x, 0, z); }
+
+//========================================================================================
+// Total KN cross-section
+//========================================================================================
+struct Data_for_Integral_KN
+{
+    double xi;
+    Cosmos *cosm;
+};
+
+double sigma_KN_sigT(double Omega)
+{
+    double w=Omega;
+    if(Omega<0.001) return 1.0-2.0*w+26.0*w*w/5.0-133.0*w*w*w/10.0+1144.0*w*w*w*w/35.0;
+        
+    return (-3.0*((-2.0*w*(2.0 + w*(1.0 + w)*(8.0 + w)))/pow(1.0 + 2.0*w, 2) +
+                (2.0 - (-2.0 + w)*w)*log(1.0 + 2.0*w)))/(8.0*pow(w,3));
+}
+
+double dtauKN_dz_GSL(double logz, void *p)
+{
+    Data_for_Integral_KN *D =(Data_for_Integral_KN *) p;
+    double z1=exp(logz), z=z1-1.0;
+    double Omega=D->xi*D->cosm->ThetaCMB(z);
+
+    //return -z1*D->cosm->dtau_C_dz(z)*sigma_KN_sigT(Omega)*1.0/(1.0-exp(-D->xi));
+    return -z1*D->cosm->dtau_C_dz(z)*sigma_KN_sigT(Omega);
+}
+
+double Cosmos :: tau_KN(double x, double z)
+{
+    Data_for_Integral_KN D;
+    D.cosm=this;
+    D.xi=x;
+    
+    double epsInt=1.0e-5, epsabs=0.0, i=log(1.0), f=log(1.0+z);
+    return Integrate_using_Patterson_adaptive(i, f, epsInt, epsabs, dtauKN_dz_GSL, &D);
+}
+
+//========================================================================================
+// absorption frequency for chosen process
 //========================================================================================
 double func_compute_x_abs(double *lxabs, void *p)
 {
     Search_Data *d=((Search_Data *)p);
     double x=exp(*lxabs);
-    double G=d->c->tau_ff(x, d->z); //+1.2e-21*pow(1.0+d->val, 3)*exp(-2.0*x)/x/x;
     
+    // free-free
+    //double G=d->c->tau_ff(x, d->z); //+1.2e-21*pow(1.0+d->val, 3)*exp(-2.0*x)/x/x;
+    // Ly-c
+    double G=d->c->tau_Lyc(x, d->z);
+
     //double sr2yg=sqrt(2.0*d->c->y_gamma(0.0, d->val));
     //double F=Dawson_Int(sr2yg);
     //double G=0*d->c->tau_ff(x, d->val)+1.9e-6*(sr2yg-F)/x/x;
@@ -1078,9 +1216,9 @@ double func_compute_x_abs(double *lxabs, void *p)
 
 double Cosmos :: compute_x_abs(double z, double xmin, double xmax, double tauval)
 {
-    if(xmin==xmax) return compute_x_abs(z, tauval);
+    if(xmin>=xmax) return compute_x_abs(z, tauval);
     
-    Search_Data d={z, tauval, this};
+    Search_Data d={z, 0, tauval, this};
     void *p=&d;
     double lx1=log(xmin), lx2=log(xmax), lxacc=1.0e-4;
     
@@ -1089,7 +1227,37 @@ double Cosmos :: compute_x_abs(double z, double xmin, double xmax, double tauval
 
 double Cosmos :: compute_x_abs(double z, double tauval)
 {
-    return compute_x_abs(z, 1.0e-10, 1.0e+1, tauval);
+    return compute_x_abs(z, 1.0e-10, 1.0e+6, tauval);
+}
+
+//========================================================================================
+// absorption redshift for chosen process
+//========================================================================================
+double func_compute_z_abs(double *lzabs, void *p)
+{
+    Search_Data *d=((Search_Data *)p);
+    double z1=exp(*lzabs), z=z1-1.0;
+    
+    // Compton scattering
+    double G=d->c->tau_KN(d->x, z);
+    
+    return G/d->val-1.0;
+}
+
+double Cosmos :: compute_z_abs(double x, double zmin, double zmax, double tauval)
+{
+    if(zmin>=zmax) return compute_z_abs(x, tauval);
+    
+    Search_Data d={0, x, tauval, this};
+    void *p=&d;
+    double lz1=log(1.0+zmin), lz2=log(1.0+zmax), lzacc=1.0e-4;
+    
+    return exp(find_root_brent(func_compute_z_abs, p, lz1, lz2, lzacc))-1.0;
+}
+
+double Cosmos :: compute_z_abs(double x, double tauval)
+{
+    return compute_z_abs(x, 0, 1.0e+14, tauval);
 }
 
 //========================================================================================
@@ -1108,7 +1276,7 @@ double func_compute_x_h_low(double *lxabs, void *p)
 
 double Cosmos :: compute_x_h_low(double z)
 {
-    Search_Data d={z, 0, this};
+    Search_Data d={z, 0, 0, this};
     void *p=&d;
     double lx1=log(1.0e-10), lx2=log(1.0), lxacc=1.0e-8;
     
@@ -1133,7 +1301,7 @@ double func_compute_x_h_high(double *lxi, void *p)
 
 double Cosmos :: compute_x_h_high(double z)
 {
-    Search_Data d={z, 0, this};
+    Search_Data d={z, 0, 0, this};
     void *p=&d;
     double lx1=log(1.0e-10), lx2=log(100.0), lxacc=1.0e-8;
     

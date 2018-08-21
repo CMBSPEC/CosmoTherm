@@ -144,7 +144,7 @@ private:
     //====================================================================================
     CosmoPars CosmoRF;
     RecPars RecRF;
-
+    
     int recombination_history(int nzpts, double zstart, double zend,
                               vector<double> &zarr,
                               vector<double> &Xe_H, vector<double> &Xe_He,
@@ -499,9 +499,14 @@ public:
     double y_gamma(double zlow, double zup);
     double y_elect(double zlow, double zup);
     double tau_ff(double x, double z);
+    double tau_Lyc(double x, double z, double zs);  // between z and zs>z
+    double tau_Lyc(double x, double z);             // between from z until z=0
+    double tau_KN(double x, double z);
     double compute_z_for_given_y(double y_val);
     double compute_x_abs(double z, double tauval=1.0);
     double compute_x_abs(double z, double xmin, double xmax, double tauval=1.0);
+    double compute_z_abs(double x, double tauval=1.0);
+    double compute_z_abs(double x, double zmin, double zmax, double tauval=1.0);
     double compute_x_h_low(double z);
     double compute_x_h_high(double z);
 

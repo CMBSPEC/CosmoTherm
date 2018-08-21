@@ -300,6 +300,7 @@ struct vars_PDE_def
     // Gaunt factor data for passing on and avoiding updates
     //==============================================================================================
     vector<double> K_x;
+    vector<double> K_Lyc_x, dK_drho_Lyc_x;
 
     double (*Gaunt)(double x, double Tg, double Te,
                     double Np, double NHeII, double NHeIII);

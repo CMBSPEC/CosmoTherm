@@ -285,29 +285,28 @@ void def_thermalization_CKS(double z, const vector<double> &xi,
                             vector<double> &Ai, vector<double> &Bi, 
                             vector<double> &Ci, vector<double> &Di)
 {
+    vars_PDE_def &DEF=def_PDE_thermalization_Vars;
+
+    //==============================================================================================
+    // reset everything
+    //==============================================================================================
+    for(int k=0; k<(int)xi.size(); k++) Ai[k]=Bi[k]=Ci[k]=Di[k]=0.0;
+
     //==============================================================================================
     // emission and absorption term only
     //==============================================================================================
-    if(defs_run.emission && !defs_run.escattering) 
-        add_photon_emission(z, def_PDE_thermalization_Vars, xi, Ai, Bi, Ci, Di);
-    
+    if(defs_run.emission) add_photon_emission(z, DEF, xi, Ai, Bi, Ci, Di);
+
     //==============================================================================================
     // electron scattering only
     //==============================================================================================
-    if(!defs_run.emission && defs_run.escattering) 
-        add_electron_scattering(z, def_PDE_thermalization_Vars, xi, Ai, Bi, Ci, Di);
-    
-    //==============================================================================================
-    // both on emission and absorption and electron scattering
-    //==============================================================================================
-    if(defs_run.emission && defs_run.escattering) 
-        add_emission_e_scat(z, def_PDE_thermalization_Vars, xi, Ai, Bi, Ci, Di);
+    if(defs_run.escattering) add_electron_scattering(z, DEF, xi, Ai, Bi, Ci, Di);
 
     //==============================================================================================
     // source terms of distortions
     //==============================================================================================
-    add_source_term_Sac(z, def_PDE_thermalization_Vars, xi, Di);
-    //add_source_all_terms(z, def_PDE_thermalization_Vars, xi, Di);
+    add_source_term_Sac(z, DEF, xi, Di);
+    //add_source_all_terms(z, DEF, xi, Di);
     
     return;
 }

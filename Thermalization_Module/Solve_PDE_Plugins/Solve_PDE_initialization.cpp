@@ -251,7 +251,7 @@ void update_errors_photon_inject(const vector<double> &xarr, double xinj,
             tols.abs[i]=Sz.y[i]*tols.rel[i]/10.0;
             Syinj=Sz.y[i];
         }
-        else if(xarr[i]>xav*2.0) tols.abs[i]=Syinj/10.0;
+        else if(xarr[i]>xav*2.0) tols.abs[i]=Syinj*tols.rel[i]/5.0;
     }
     
     ODE_Solver_set_errors(tols, ODE_Solver_info);

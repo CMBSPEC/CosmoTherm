@@ -13,6 +13,8 @@ void initialze_PDE_def_vars_x(int emission_mode, const vector<double> &xa,
     DEF.Fx=F;
     
     DEF.K_x.resize(xa.size(), 0.0);
+    DEF.K_Lyc_x.resize(xa.size(), 0.0);
+    DEF.dK_drho_Lyc_x.resize(xa.size(), 0.0);
     
     if(emission_mode<0){ defs_run.emission=0; }
     else if(emission_mode==0){ DEF.Gaunt=Gaunt_fac_DC_BR; }
@@ -146,7 +148,8 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
                 double x0=startup.initial.x_dec;
                 double zCMB;
                 if(x0<startup.derived.x_crit) zCMB=1.0e+3;
-                else zCMB=(x0<=100.0 ? 0.0 : min(800.0, x0/100.0));
+                //else zCMB=(x0<=100.0 ? 0.0 : min(800.0, x0/100.0));
+                else zCMB=(x0<=100.0 ? 0.0 : min(10.0, x0/100.0));
                 double Ir=cosm.Drho_rho_dec_int(Gamma_dec, zCMB); // late injection hardly reaches CMB
                 startup.derived.finj=startup.initial.Drho_rho_dec/(G21_Int_pl*x0/G31_Int_pl*Ir);
             }

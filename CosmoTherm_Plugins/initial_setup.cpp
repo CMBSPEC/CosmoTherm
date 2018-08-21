@@ -78,9 +78,12 @@ void set_startup_data(string filename,
     //----------------------------------------------------------------------------------------------
     // reionization
     //----------------------------------------------------------------------------------------------
-    //vars_C.Rec.pow=2.0;
-    //vars_C.Rec.z_reion=6.0;
-    //vars_C.Rec.f_reion=0.6;
+    if(inp.set_reionization)
+    {
+        vars_C.Rec.pow=2.0;
+        vars_C.Rec.z_reion=6.0;
+        vars_C.Rec.f_reion=0.6;
+    }
 
     set_cosmology(vars_C, cos, inp.verbosity);
     
@@ -91,6 +94,9 @@ void set_startup_data(string filename,
 
     if(inp.verbosity>=0)
     {
+        if(inp.set_reionization)
+            cout << " Adding simple reionization treatment " << endl;
+
         if(dPDE.heating_mode==0)
             cout << " No external heating is included into computation." << endl;
 
@@ -167,7 +173,7 @@ void set_startup_data(string filename,
     if(inp.verbosity>=0) cout << endl;
     
     if(wait==1) wait_f_r();
-
+    
     return;
 }
 
@@ -220,6 +226,9 @@ void read_startup_data_parser(string filename,
     //==============================================================================================
     // cosmological parameters
     //==============================================================================================
+    parser_read(pfc, "set reionization", ival, found, show_params);
+    if(found) inp.set_reionization=(bool)ival;
+    
     parser_read(pfc, "Yp", dval, found, show_params);
     if(found) inp.cosm_pars.Yp=dval;
 
