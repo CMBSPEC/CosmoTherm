@@ -295,7 +295,7 @@ void def_thermalization_CKS(double z, const vector<double> &xi,
     //==============================================================================================
     // emission and absorption term only
     //==============================================================================================
-    if(defs_run.emission) add_photon_emission(z, DEF, xi, Ai, Bi, Ci, Di);
+    if(defs_run.emission) add_photon_emission(z, DEF, xi, Ci, Di);
 
     //==============================================================================================
     // electron scattering only

@@ -681,8 +681,9 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
             //if(zin<2.0e+3) maxorder=2;
             //if(zin<1.0e+2) maxorder=2;
             
-            if(zout<5.0e+4) update_errors_photon_inject(Sol_D.xarr, settings.initial.xinj,
-                                                        Sz, tols, ODE_Solver_info_PDE);
+            if(zout<5.0e+4 || settings.initial.xinj/(1+zin)>=30.0)
+                update_errors_photon_inject(Sol_D.xarr, settings.initial.xinj,
+                                            Sz, tols, ODE_Solver_info_PDE);
         }
         //if(zin<=20.0 && zin>=10.0) Dzm=0.005;
         

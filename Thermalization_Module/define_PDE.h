@@ -13,6 +13,7 @@
 // first implementation: June  2011
 //
 //==================================================================================================
+// 22.08.2018: added Ly-c absorption switch
 // 29.05.2018: tidied up code into sub-files
 // 11.07.2011: cleaned code up and checked the whole implementation again.
 // 03.04.2012: added runmode that starts with mu=const
@@ -46,6 +47,8 @@ struct initial_def_PDE_vars
     
     bool exclude_CMB;      //  0: include CMB blackbody for evolution [default]
                            //  1: switch off CMB blackbody for evolution
+    
+    bool include_Lyc_absorption; // include HI, HeI and HeII Lyc absorption
     
     // delta-function energy release around heating redshift z_h
     double f_h, z_h;
@@ -88,6 +91,7 @@ struct initial_def_PDE_vars
         include_Hubble=1;
         emission_mode=0;
         exclude_CMB=0;
+        include_Lyc_absorption=0;
         //
         f_h=z_h=0;
         f_ann=0.0;
@@ -114,6 +118,7 @@ struct initial_def_PDE_vars
         cout << " heating_mode= " << heating_mode << endl;
         cout << " include Hubble term= " << include_Hubble << endl;
         cout << " emission/absorption mode= " << emission_mode << endl;
+        cout << " include Lyc absorption = " << include_Lyc_absorption << endl;
         cout << " f_h= " << f_h << " z_h= " << z_h << endl;
         cout << " f_ann= " << f_ann << endl;
         cout << " f_X= " << f_X << " z_X= " << z_X << endl;
@@ -300,7 +305,7 @@ struct vars_PDE_def
     // Gaunt factor data for passing on and avoiding updates
     //==============================================================================================
     vector<double> K_x;
-    vector<double> K_Lyc_x, dK_drho_Lyc_x;
+    vector<double> K_Lyc_x, dK_drho_Lyc_x, dnx_dz_drho_Lyc_x;
 
     double (*Gaunt)(double x, double Tg, double Te,
                     double Np, double NHeII, double NHeIII);
