@@ -32,7 +32,7 @@
 ================================================================================
  inputs_Solve_PDE :: show() 
 ================================================================================
- xmin= 1e-05 xmax= 150 npts= 3000
+ xmin= 2.5641e-06 xmax= 150 npts= 3247
  zs= 5e+06 ze= 0.01
  heating_file_name= ./dQdz.dat
  write_outputs= 1
@@ -64,9 +64,9 @@
  include photon injection from decay = 1
  photon injection type = 0
  photon injection HFdens = 300
- f_dec = 0 x_dec = 1 eps = 0
- DN_N_dec = 0 Drho_rho_dec = 6e-05
- Gamma_dec = 1e-15 sig_dec = 0.05
+ f_dec = 0 x_dec = 0.01 eps = 0
+ DN_N_dec = 0 Drho_rho_dec = 6e-07
+ Gamma_dec = 1e-16 sig_dec = 0.05
 
 ================================================================================
  derived_def_PDE_vars :: show() derived parameters 
@@ -76,8 +76,8 @@
  Drho_rho_inj= 0 sig_inj= 0
  initial cosmic time = 953564
  ending cosmic time = 4.31403e+17
- finj = 0.0324937
- x_crit= 3e-05 z_crit= 33332.3
+ finj = 0.00716108
+ x_crit= 7.69231e-06 z_crit= 1299
 
 ================================================================================
 

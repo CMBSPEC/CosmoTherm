@@ -496,9 +496,26 @@ void read_startup_data_parser(string filename,
     //----------------------------------------------------------------------------------------------
     if(inp.SPDE_pars.def_PDE_vars.include_photon_injection_decay)
     {
+        //------------------------------------------------------------------------------------------
+        double Dlnx_tot=log(inp.SPDE_pars.xmax/inp.SPDE_pars.xmin);
         double zend=max(inp.SPDE_pars.ze, cos.t_to_z(1.0/inp.SPDE_pars.def_PDE_vars.Gamma_dec)/3.0);
         inp.SPDE_pars.xmax=max(150.0, inp.SPDE_pars.def_PDE_vars.x_dec*5.0/(1.0+zend));
         //inp.SPDE_pars.ze=max(inp.SPDE_pars.ze, min(200.0, zend/5.0));
+        
+        //------------------------------------------------------------------------------------------
+        // minimal frequency
+        //------------------------------------------------------------------------------------------
+        double xmin_s=inp.SPDE_pars.xmin;
+        double xdec_thick=inp.SPDE_pars.def_PDE_vars.x_dec/(1300.0)/3.0;
+        inp.SPDE_pars.xmin=(inp.SPDE_pars.ze<1300.0 ? min(xmin_s, xdec_thick) : xmin_s);
+        // add extra points
+        inp.SPDE_pars.npts+=(int)(log(xmin_s/inp.SPDE_pars.xmin)*inp.SPDE_pars.npts/Dlnx_tot);
+        
+        if(inp.verbosity>=0)
+            cout << " adding np= "
+                 << log(xmin_s/inp.SPDE_pars.xmin)*inp.SPDE_pars.npts/Dlnx_tot
+                 << " points at low frequencies " << endl;
+        //------------------------------------------------------------------------------------------
     }
 
     //==============================================================================================
