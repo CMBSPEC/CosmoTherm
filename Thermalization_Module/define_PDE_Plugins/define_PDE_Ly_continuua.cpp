@@ -58,7 +58,7 @@ void add_Lyc_absorption(double z,
 {
     double kappa_Lyc=-const_cl/V.Hz/(1.0+z);
     double Tg=V.Tg, Te=V.Te, rho=Te/Tg;
-    // without including corrections to the populations this is the right way
+    // without including corrections to the populations this may be better
     //double Tg=V.Tg, Te=V.cosm->Te(z), rho=Te/Tg;
     double Ne=V.Ne, Np=V.Np, NHI1s=V.cosm->N1s(z);
     double NHeI1s=V.cosm->NHeI1s(z), NHeII1s=V.cosm->NHeII1s(z);
@@ -80,7 +80,8 @@ void add_Lyc_absorption(double z,
         double sigma=0.0, tau_tot=0.0;
         
         double xec=const_h_kb*nu_ion_Lyc_HI()/Te, xc=xec*rho, exp_mxe;
-        if(xe>=xec) {
+        if(xe>=xec)
+        {
             exp_mxe=exp(xec-xe); sigma=sigma_Lyc_HI(nu);
             tau_tot+=-sigma * (NHI1s-NHI1s_eq*exp_mxe);
             // heating integrals
@@ -89,18 +90,18 @@ void add_Lyc_absorption(double z,
         }
 
         xec=const_h_kb*nu_ion_Lyc_HeI()/Te;
-        if(xe>=xec) {
+        if(xe>=xec)
+        {
             exp_mxe=exp(xec-xe); sigma=sigma_Lyc_HeI(nu);
             tau_tot+=-sigma * (NHeI1s-NHeI1s_eq*exp_mxe);
-            
-            cout << NHeI1s-NHeI1s_eq*exp_mxe << " " << sigma << " " << NHeI1s << endl;
             // heating integrals
             V.K_Lyc_x[k]+= -tau_tot * xc;
             V.dK_drho_Lyc_x[k]+= -sigma * NHeI1s_eq*exp_mxe * (xe-xec-1.5)/rho * xc;
         }
 
         xec=const_h_kb*nu_ion_Lyc_HeII()/Te;
-        if(xe>=xec) {
+        if(xe>=xec)
+        {
             exp_mxe=exp(xec-xe); sigma=sigma_Lyc_HeII(nu);
             tau_tot+=-sigma * (NHeII1s-NHeII1s_eq*exp_mxe);
             // heating integrals
