@@ -13,9 +13,6 @@
 void add_photon_injection_decaying_particle(double z,
                                             const vars_PDE_def &V,
                                             const vector<double> &xi,
-                                            vector<double> &Ai,
-                                            vector<double> &Bi,
-                                            vector<double> &Ci,
                                             vector<double> &Di)
 {
     double xav = V.inputs.initial.x_dec/(1.+z);
@@ -36,12 +33,34 @@ void add_photon_injection_decaying_particle(double z,
     for(int k=0; k<(int)xi.size(); k++)
     {
         double x=xi[k];
-        Ai[k] += 0.;
-        Bi[k] += 0.;
-        Ci[k] += 0.;
-        
         Di[k] += Ainj * Gaussian(x, xav, sig_dec*xav)/pow(x, 2) * (1.0-eps);
         Di[k] += Ainj * eps * exp(-x/xav)/ pow(x, 3);
+    }
+    
+    return;
+}
+
+//==================================================================================================
+// some testing for DC emission from high frequency photons... [currently not used]
+//==================================================================================================
+void add_DC_photon_injection_decaying_particle(double z, vars_PDE_def &V,
+                                               const vector<double> &xi,
+                                               vector<double> &Di)
+{
+    double kappa_emission=V.dtau_C_dz;
+    
+#ifdef OPENMP_ACTIVATED
+#pragma omp parallel for default(shared)
+#endif
+    for(int k=0; k<(int)xi.size(); k++)
+    {
+        double x=xi[k];
+        double xin=1.0e+4;
+        double DN_N=6.0e-5/xin/alpha_rho_pl;
+        double xh=xin/(1.0+xin*V.yg), w=xh*V.Th_g;
+        double gDC=1.0/(1.0+21.0/5.0*w+84.0/25.0*w*w-2041.0/875.0*w*w*w+9663.0/4375.0*w*w*w*w);
+        
+        Di[k]+=kappa_emission*const_kappa_dc*V.Th_g*V.Th_g*G21_Int_pl*pow(xh, 2)*gDC*DN_N/pow(x, 3);
     }
     
     return;

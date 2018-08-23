@@ -28,7 +28,6 @@
 #include <iostream>
 #include <fstream>
 #include <string>
-#include <string>
 #include <ctime>
 #include <iomanip>
 #include <cmath>
@@ -380,7 +379,7 @@ double set_dz_step(double zs, double zin, double zlast_Tshift, double dz_z, doub
         //dz_z_curr=min(dz_z_curr, 0.25*inp_def_PDE.initial.sig_dec);
     }
 
-    if(zin<500.0) dz_z_curr=min(dz_z_curr, 0.5);
+    if(zin<500.0) dz_z_curr=min(dz_z_curr, 1.0);
 
     //dz_z_curr=min(dz_z_curr, 0.5*inp_def_PDE.initial.sig_dec);
     
@@ -519,6 +518,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     // to access all initial data set for PDE problem (defined in define_PDE.h)
     //==============================================================================================
     inputs_def_PDE settings=Get_inputs_def_PDE();
+    dump_all_parameter_info(path, exten, cosm, inp_SPDE, settings);
     
     //==============================================================================================
     // Setup ODE solver
@@ -654,7 +654,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
 
         //double Dzm=fabs(dz)/4.0;      // maximal and minimal step;
         double Dzm=fabs(dz)/2.0;      // maximal and minimal step;
-        double Dzl=fabs(dz)/2.0e+1;     // usually enough to just use dz
+        double Dzl=fabs(dz)/3.0e+1;     // usually enough to just use dz
 
         if(show_messages>=2)
             cout << scientific << " zout= " << zout
@@ -676,10 +676,10 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         if(inp_dPDE.include_photon_injection_decay)
         {
             if(zin<1.0e+5) maxorder=5;
-            if(zin<5.0e+4) maxorder=4;
+            //if(zin<5.0e+4) maxorder=4;
             //if(zin<2.0e+4) maxorder=3;
             //if(zin<2.0e+3) maxorder=2;
-            //if(zin<1.0e+2) maxorder=2;
+            //if(zin<5.0e+2) maxorder=3;
             
             if(zout<5.0e+4 || settings.initial.xinj/(1+zin)>=30.0)
                 update_errors_photon_inject(Sol_D.xarr, settings.initial.xinj,

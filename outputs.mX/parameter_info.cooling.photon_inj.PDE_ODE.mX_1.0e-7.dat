@@ -1,0 +1,83 @@
+================================================================================
+ Cosmos :: show()
+================================================================================
+
+================================================================================
+ CosmoPars :: show()
+================================================================================
+ Yp= 0.24 T0= 2.726
+ Omega_m= 0.26 Omega_b= 0.044 Omega_L= 0.739917 Omega_k= 0 Neff= 3.046
+ Hubble constant in units of 100 km s^-1 Mpc^-1: 0.71
+
+================================================================================
+ RecPars :: show()
+================================================================================
+ Recombination verbosity = 0
+ zstart = 25000 zend = 0 npts= 6000
+ Hydrogen 2gamma rate = 8.22458
+ Recfast fudge F = 1.14
+ Include correction function: 1
+ f_ann = 0
+ f_dec = 0 Gamma_dec = 0
+ B0 = 0 nB = 0
+ turb = 0 ambi = 0
+ KK_or_PF_Lorentz = 0
+ alp/alp_r = 1 me/me_r = 1 power for (1+z)^p = 0
+ mode for variation of constants: 0
+ do separate H and He correction function: 0
+ evaluate beta(T=Tr): 0
+
+================================================================================
+
+================================================================================
+ inputs_Solve_PDE :: show() 
+================================================================================
+ xmin= 1e-05 xmax= 1435.39 npts= 4000
+ zs= 5e+06 ze= 0.01
+ heating_file_name= ./dQdz.dat
+ write_outputs= 1
+ path= ./outputs.mX/ addname= .mX_1.0e-7.dat
+ show Grace video= 1 save Grace files= 0 save Grace JPEG= 0
+
+================================================================================
+ inputs_def_PDE :: show()
+================================================================================
+
+================================================================================
+ initial_def_PDE_vars :: show()
+================================================================================
+ heating_mode= 0
+ include Hubble term= 1
+ emission/absorption mode= 0
+ include Lyc absorption = 1
+ f_h= 0 z_h= 0
+ f_ann= 0
+ f_X= 0 z_X= 0
+ A0= 2.207e-09 k0= 0.05 nS= 0.96 nrun= 0
+ xinj= 0 DN_N_inj= 0
+ mu_in= 0
+ mem_index_heating= 10001
+ include Atomic Source term= 0
+ nptsx= 0 nShells= 0
+ add bound-bound =0 add free-bound =0
+ include He II =0
+ include photon injection from decay = 1
+ photon injection type = 0
+ photon injection HFdens = 350
+ f_dec = 0 x_dec = 425697 eps = 0
+ DN_N_dec = 0 Drho_rho_dec = 6e-05
+ Gamma_dec = 1e-12 sig_dec = 0.05
+
+================================================================================
+ derived_def_PDE_vars :: show() derived parameters 
+================================================================================
+ sig_h= 0 t_h=0 dz_h= 0
+ t_X= 0 Gamma_X= 0
+ Drho_rho_inj= 0 sig_inj= 0
+ initial cosmic time = 953564
+ ending cosmic time = 4.31403e+17
+ finj = 4.58588e-06
+ x_crit= 3e-05 z_crit= 1.41899e+10
+
+================================================================================
+

@@ -36,7 +36,7 @@ struct Parameters_form_initfile {
         set_reionization=0;
     }
 
-    void show()
+    void show() const
     {
         cout << " Parameters_form_initfile: " << endl;
         cout << " runmode= " << runmode << endl;

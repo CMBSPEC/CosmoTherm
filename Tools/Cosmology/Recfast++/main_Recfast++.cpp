@@ -54,7 +54,7 @@ struct main_Settings
     //========================================================================================
     // show variables
     //========================================================================================
-    void show()
+    void show() const
     {
         cout << " verbosity level = " << verbosity << endl;
         cout << " output path= " << path << " addname= " << addname << endl;

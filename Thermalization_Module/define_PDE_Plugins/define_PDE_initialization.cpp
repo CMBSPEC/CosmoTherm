@@ -11,11 +11,18 @@ void initialze_PDE_def_vars_x(int emission_mode, const vector<double> &xa,
     //==============================================================================================
     Frequency_functions_on_grid F(xa, DEF.inputs.initial.exclude_CMB);
     DEF.Fx=F;
-    
-    DEF.K_x.resize(xa.size(), 0.0);
+
+    //==============================================================================================
+    // add Ci, Di for matter-photon emission processes to handle derivatives and integrals better
+    //==============================================================================================
+    DEF.Cem.resize(xa.size(), 0.0); DEF.Dem.resize(xa.size(), 0.0);
+    DEF.dCem_drho.resize(xa.size(), 0.0); DEF.dDem_drho.resize(xa.size(), 0.0);
+
+    //==============================================================================================
+    // BR, DC and Ly-c emission
+    //==============================================================================================
     DEF.K_Lyc_x.resize(xa.size(), 0.0);
     DEF.dK_drho_Lyc_x.resize(xa.size(), 0.0);
-    DEF.dnx_dz_drho_Lyc_x.resize(xa.size(), 0.0);
     
     if(emission_mode<0){ defs_run.emission=0; }
     else if(emission_mode==0){ DEF.Gaunt=Gaunt_fac_DC_BR; }
@@ -247,7 +254,7 @@ void compute_all_runtime_parameters_and_initial_distortion(double zs, double Drh
     D.DTg_rho_Tz_in=-0.25*Drho_rho;
     D.DTg_N_Tz_in=D.inputs.initial.DN_N_inj/3.0-Drho_rho/4.0;
     
-    D.yg_temp = D.Th_g*D.tau_C/(1.0+zs)/D.Hz;
+    D.yg_temp = D.Th_g*D.dtau_C_dt/(1.0+zs)/D.Hz;
     D.ye_temp = D.rho*D.yg_temp;
     D.Dye_temp= D.Drho*D.yg_temp;
     D.ye=D.Dye=D.yg=0.0;

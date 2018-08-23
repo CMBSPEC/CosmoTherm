@@ -115,8 +115,6 @@ void initialze_PDE_def_vars_CKS(int mode, const vector<double> &xa, Cosmos &cosm
     //==============================================================================================
     Frequency_functions_on_grid F(xa);
     DEF.Fx=F;
-
-    DEF.K_x.resize(np, 0.0);
     
     DEF.Gx.resize(np);
     DEF.YSZx.resize(np);
@@ -198,7 +196,7 @@ void initialze_PDE_def_vars_CKS(int mode,
     update_temperatures(zs, DEF, Te/Tz/DEF.Tg_fac-1.0);
     //
     DEF.ye=DEF.Dye=DEF.yg=0.0;
-    DEF.yg_temp = DEF.Th_g*DEF.tau_C/(1.0+zs)/DEF.Hz;
+    DEF.yg_temp = DEF.Th_g*DEF.dtau_C_dt/(1.0+zs)/DEF.Hz;
     DEF.ye_temp = DEF.rho*DEF.yg_temp;
     DEF.Dye_temp= DEF.Drho*DEF.yg_temp;
     
@@ -241,7 +239,8 @@ void add_source_term_Sac(double z, const vars_PDE_def &V,
 }
 
 //==================================================================================================
-void add_source_all_terms(double z, const vars_PDE_def &V, 
+/* this function does not seem to make sense...
+void add_source_all_terms(double z, const vars_PDE_def &V,
                           const vector<double> &xi, vector<double> &Di)
 {
     double kappa_scatt=-1.0;
@@ -270,12 +269,12 @@ void add_source_all_terms(double z, const vars_PDE_def &V,
     
     cout << " SH= " << V.SH << " SE= " << V.SE 
          << " Sea= " << V.Sea << " 0.5 yg1= " << 0.5*V.yg1 
-         << " Drho-term= " << V.tau_C/V.Hz/(1.0+z)*V.Drho 
-         << " Sac= " << V.Sac << " DThe-term= " << V.tau_C/V.Hz/(1.0+z)*V.Drho*V.Th_g << endl;
+         << " Drho-term= " << V.dtau_C_dt/V.Hz/(1.0+z)*V.Drho
+         << " Sac= " << V.Sac << " DThe-term= " << V.dtau_C_dt/V.Hz/(1.0+z)*V.Drho*V.Th_g << endl;
     
     return;
 }
-
+*/
 //==================================================================================================
 //
 // Define PDE for thermalization problem
@@ -323,6 +322,8 @@ void PDE_CODE_def_CKS(int neq, double z,
                       PDE_Stepper_Data &PDE_D,
                       double *f, int col)
 {
+    throw_error("PDE_CODE_def_CKS", "needs fixing...", 1);
+    
     vars_PDE_def &DEF=def_PDE_thermalization_Vars;
     
     //==============================================================================================
@@ -384,7 +385,7 @@ void PDE_CODE_def_CKS(int neq, double z,
         //==========================================================================================
         // ODE for Drho 
         //==========================================================================================
-        def_drho_dz_f(z, xi, yi, DEF, PDE_D, f[neq-1]);
+        def_drho_dz(z, xi, yi, DEF, PDE_D, f[neq-1]);
         
         //==========================================================================================
         // boundary conditions
@@ -414,7 +415,7 @@ void PDE_CODE_def_CKS(int neq, double z,
         if(u_bound_D) f[ku]=y_upper-yi[ku];
         else
         {
-            DEF.drho_dy_u=-fac_dphi_phi*DEF.Hz*(1.0+z)/DEF.Th_e/DEF.tau_C*f[neq-1];
+            DEF.drho_dy_u=-fac_dphi_phi*DEF.Hz*(1.0+z)/DEF.Th_e/DEF.dtau_C_dt*f[neq-1];
             
             f[ku]=yi[ku]*DEF.phi;
             for(int m=0; m<5; m++) f[ku]+=PDE_D.LG.dli_dx[ku][m]/DEF.Fx.xi_x[ku]*yi[ku-4+m];
@@ -493,7 +494,7 @@ void PDE_CODE_def_CKS(int neq, double z,
     //==============================================================================================
     else if(col==neq-1)
     {
-        double kap=-DEF.tau_C/(1.0+z)/DEF.Hz;
+        double kap=DEF.dtau_C_dz;
         
 #ifdef OPENMP_ACTIVATED    
 #pragma omp parallel for default(shared)	
@@ -537,7 +538,10 @@ void PDE_CODE_def_CKS(int neq, double z,
                 //==================================================================================
                 double dK_x_drho=(K_x_p-K_x_m)/(2.0*drho);
                 double exp_mxe=pow(DEF.Fx.exp_mx[ind], DEF.phi);
-                double dF_drho=dF*dK_x_drho+DEF.K_x[ind]*exp_mxe*DEF.phi*DEF.phi*xi[ind]*(1.0+nx);
+                //##################################################################################
+                //double dF_drho=dF*dK_x_drho+DEF.K_x[ind]*exp_mxe*DEF.phi*DEF.phi*xi[ind]*(1.0+nx);
+                //##################################################################################
+                double dF_drho=dF*dK_x_drho+exp_mxe*DEF.phi*DEF.phi*xi[ind]*(1.0+nx);;
                 dF_drho*=kap/(x2*xi[ind]);
 
                 f[ind]+=dF_drho;
@@ -547,7 +551,7 @@ void PDE_CODE_def_CKS(int neq, double z,
         //==========================================================================================
         // rhoe derivative itself
         //==========================================================================================
-        def_d2rho_dz_drho(z, xi,  yi, DEF, PDE_D, f[neq-1]);
+        def_d2rho_dzdrho(z, xi,  yi, DEF, PDE_D, f[neq-1]);
         
         //==========================================================================================
         // boundary terms
@@ -562,7 +566,7 @@ void PDE_CODE_def_CKS(int neq, double z,
         if(u_bound_D) f[ku]=DEF.phi*DEF.phi*xi[ku]*exp_mxe/(1.0-exp_mxe)/(1.0-exp_mxe);
         else
         {
-            double d2rho_dz_drho=-DEF.Hz*(1.0+z)/DEF.Th_e/DEF.tau_C*f[neq-1];
+            double d2rho_dz_drho=f[neq-1]/DEF.Th_e/DEF.dtau_C_dz;
             double ff=(d2rho_dz_drho-DEF.phi*DEF.drho_dy_u)*DEF.phi;
             
             f[ku]=DEF.phi*DEF.phi*(DEF.Fx.dlnxi_dx[ku]/2.0-yi[ku]);
@@ -580,172 +584,12 @@ void PDE_CODE_def_CKS(int neq, double z,
             f[neq-1]=pow(xi[col], 4)*(DEF.Fx.xi_x[col]-4.0/xi[col]*DEF.rho);
         
         if(defs_run.include_H_DCBR)
-            f[neq-1]+=-DEF.K_x[col]*DEF.Fx.exp_mx[col]*one_minus_exp_mx(-DEF.phi*xi[col])/DEF.Th_g;
+            //##################################################################################
+            //f[neq-1]+=-DEF.K_x[col]*DEF.Fx.exp_mx[col]*one_minus_exp_mx(-DEF.phi*xi[col])/DEF.Th_g;
         
         f[neq-1]*=DEF.kappa_g_h*PDE_D.LG.Int_li[col];
     }
     
-    return;
-}
-
-void PDE_CODE_def_CKS_I(int neq, double z, 
-                        const vector<double> &xi, 
-                        vector<double> &yi, 
-                        PDE_Stepper_Data &PDE_D,
-                        double *f, int col)
-{
-    vars_PDE_def &DEF=def_PDE_thermalization_Vars;
-    int nPDE=xi.size();
-    double Drho=0.0;
-    
-    //==============================================================================================
-    // update time-dependent variables 
-    //==============================================================================================
-    if(DEF.rho_pre!=1.0+Drho || DEF.z_pre!=z)
-    {
-        DEF.rho_pre=1.0+Drho;
-        DEF.z_pre=z;
-        //
-        update_densities(z, DEF);
-        update_temperatures(z, DEF, Drho);
-        update_sources(z, DEF);
-        
-        //==========================================================================================
-        // variables needed to set up PDE part 
-        //==========================================================================================
-        def_thermalization_CKS(z, xi, PDE_D.Ai, PDE_D.Bi, PDE_D.Ci, PDE_D.Di);
-    }
-    
-    //==============================================================================================
-    // reset everything in jacobian mode 
-    //==============================================================================================
-    if(col!=-1){
-#ifdef OPENMP_ACTIVATED    
-#pragma omp parallel for default(shared)	
-#endif	
-        for(int i=0; i<neq; i++) f[i]=0.0;
-    }
-    
-    //==============================================================================================
-    // f evaluation mode
-    //==============================================================================================
-    if(col==-1)
-    {
-        //==========================================================================================
-        // PDE 
-        //==========================================================================================
-        compute_derivatives(yi, PDE_D.Ai, PDE_D.Bi, PDE_D, PDE_D.dyi, PDE_D.ddyi);
-        
-#ifdef OPENMP_ACTIVATED    
-#pragma omp parallel for default(shared)	
-#endif	
-        for(int i=1; i<nPDE-1; i++) 
-        {
-            f[i] =PDE_D.ddyi[i];
-            f[i]+=PDE_D.dyi [i];
-            f[i]+=PDE_D.Ci  [i]*yi[i];
-            f[i]+=PDE_D.Di  [i];
-        } 
-        
-        //==========================================================================================
-        // ODE for Drho 
-        //==========================================================================================
-//        f[neq-2]=0.0;
-//        f[neq-1]=yi[neq-1]-1.0;
-
-        f[nPDE]=1.0e-30;
-        
-        //==========================================================================================
-        // boundary conditions
-        //==========================================================================================
-        double xlp=xi[0], exp_mx=DEF.Fx.exp_mx[0], exp_mxe=exp(-xlp*DEF.phi);
-        double y_lower=exp_mxe*one_minus_exp_mx(-xlp*DEF.Dphi)
-                              /one_minus_exp_mx(xlp)/one_minus_exp_mx(xlp*DEF.phi);
-        //
-        xlp=xi[xi.size()-1]; exp_mx=DEF.Fx.exp_mx[xi.size()-1]; exp_mxe=exp(-xlp*DEF.phi);
-        double y_upper=( exp_mxe-exp_mx )/(1.0-exp_mx)/(1.0-exp_mxe);
-        
-        //==========================================================================================
-        // lower bound
-        //==========================================================================================
-        f[0]=y_lower-yi[0];
-        
-        //==========================================================================================
-        // upper bound
-        //==========================================================================================
-        int ku=xi.size()-1;
-        f[ku]=y_upper-yi[ku];
-    }
-
-    //==============================================================================================
-    // jacobian evaluation mode
-    //==============================================================================================    
-    else if(col==0)
-    {
-        f[0]=-1.0;
-        
-        f[1]=PDE_D.Ai[1]*PDE_D.LG.d2li_d2x[1][0]
-            +PDE_D.Bi[1]*PDE_D.LG.dli_dx  [1][0];
-        
-        f[2]=PDE_D.Ai[2]*PDE_D.LG.d2li_d2x[2][0]
-            +PDE_D.Bi[2]*PDE_D.LG.dli_dx  [2][0];
-    }
-    //==============================================================================================
-    else if(1<=col && col<=4)
-    {
-        f[1]=PDE_D.Ai[1]*PDE_D.LG.d2li_d2x[1][col]
-            +PDE_D.Bi[1]*PDE_D.LG.dli_dx  [1][col];
-
-        for(int k=2; k<=col+2; k++)
-            f[k]=PDE_D.Ai[k]*PDE_D.LG.d2li_d2x[k][2-(k-col)]
-                +PDE_D.Bi[k]*PDE_D.LG.dli_dx  [k][2-(k-col)];
-        
-        f[col]+=PDE_D.Ci[col];
-    }
-    //==============================================================================================
-    else if(4<col && col<nPDE-5)
-    {
-        for(int k=col-2; k<=col+2; k++)
-            f[k]=PDE_D.Ai[k]*PDE_D.LG.d2li_d2x[k][2-(k-col)]
-                +PDE_D.Bi[k]*PDE_D.LG.dli_dx  [k][2-(k-col)];
-
-        f[col]+=PDE_D.Ci[col];
-    }
-    //==============================================================================================
-    else if(nPDE-5<=col && col<=nPDE-2)
-    {
-        f[nPDE-2]=PDE_D.Ai[nPDE-2]*PDE_D.LG.d2li_d2x[nPDE-2][3-((nPDE-2)-col)]
-                 +PDE_D.Bi[nPDE-2]*PDE_D.LG.dli_dx  [nPDE-2][3-((nPDE-2)-col)];
-        
-        for(int k=col-2; k<=nPDE-3; k++)
-        {
-            f[k]=PDE_D.Ai[k]*PDE_D.LG.d2li_d2x[k][2-(k-col)]
-                +PDE_D.Bi[k]*PDE_D.LG.dli_dx  [k][2-(k-col)];
-        }
-
-        f[col]+=PDE_D.Ci[col];
-    }
-    //==============================================================================================
-    else if(col==nPDE-1)
-    {
-        f[col]=-1.0;
-        
-        f[col-1]=PDE_D.Ai[col-1]*PDE_D.LG.d2li_d2x[col-1][4]
-                +PDE_D.Bi[col-1]*PDE_D.LG.dli_dx  [col-1][4];
-        f[col-2]=PDE_D.Ai[col-2]*PDE_D.LG.d2li_d2x[col-2][4]
-                +PDE_D.Bi[col-2]*PDE_D.LG.dli_dx  [col-2][4];
-    }
-    //==============================================================================================
-    else if(col==nPDE)
-    {
-        f[col]=0.0;
-    }
-    //==============================================================================================
-//    else if(col==neq-1)
-//    {
-//        f[col]=1.0;
-//    }
-        
     return;
 }
 

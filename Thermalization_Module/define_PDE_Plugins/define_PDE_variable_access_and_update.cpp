@@ -19,9 +19,10 @@ void update_densities(double z, vars_PDE_def &DEF)
     DEF.NH    =DEF.cosm->NH(z);
     DEF.NHe   =DEF.cosm->NHe(z);
     //
-    DEF.tau_C=const_cl*const_sigT*DEF.Ne;
+    DEF.dtau_C_dt=const_cl*const_sigT*DEF.Ne;
+    DEF.dtau_C_dz=-DEF.dtau_C_dt/(DEF.Hz*(1.0+z));
     DEF.alpha_h=1.5*( DEF.Ne + DEF.NH + DEF.NHe);
-    DEF.dyg_dlnz=const_kb_mec2*DEF.cosm->TCMB(z)*DEF.tau_C/DEF.Hz;
+    DEF.dyg_dlnz=const_kb_mec2*DEF.cosm->TCMB(z)*DEF.dtau_C_dt/DEF.Hz;
     
     return;
 }
@@ -42,7 +43,7 @@ void update_temperatures(double z, vars_PDE_def &DEF, double Drho)
     DEF.Th_g=const_kb_mec2*DEF.Tg;
     DEF.Th_e=const_kb_mec2*DEF.Te;
     //
-    DEF.kappa_g_h=-compute_rho_g(DEF.Tg, 1.0)*DEF.tau_C/(1.0+z)/DEF.Hz/DEF.alpha_h;
+    DEF.kappa_g_h=compute_rho_g(DEF.Tg, 1.0)*DEF.dtau_C_dz/DEF.alpha_h;
     
     return;
 }
@@ -57,7 +58,7 @@ void update_ye(double z, double Dz)
     //==============================================================================================
     // Compton y-parameter
     //==============================================================================================
-    double new_yg_Int = DEF.Th_g*DEF.tau_C/(1.0+z)/DEF.Hz;
+    double new_yg_Int = DEF.Th_g*DEF.dtau_C_dt/(1.0+z)/DEF.Hz;
     double new_ye_Int = DEF.rho*new_yg_Int;
     double new_Dye_Int= DEF.Drho*new_yg_Int; // bug-fixed here... Oct 15th 2013
     
@@ -181,11 +182,6 @@ namespace define_PDE
     double Get_DTg_rho_Tz_i() { return def_PDE_thermalization_Vars.DTg_rho_Tz_in; }
     double Get_DTg_N_Tz_i() { return def_PDE_thermalization_Vars.DTg_N_Tz_in; }
     double Get_DT_Tg_shift_tot() { return def_PDE_thermalization_Vars.DT_Tg_shift_tot; }
-    
-    //==============================================================================================
-    // emission term
-    //==============================================================================================
-    vector<double> & Get_Kx() { return def_PDE_thermalization_Vars.K_x; }
 }
 
 //==================================================================================================

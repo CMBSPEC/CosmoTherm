@@ -20,6 +20,8 @@
 #ifndef Solve_PDE_H
 #define Solve_PDE_H
 
+#include <sstream>
+#include <iomanip>
 #include "Cosmos.h"
 #include "define_PDE.h"
 
@@ -67,21 +69,27 @@ struct inputs_Solve_PDE
     }
 
     //================================================================================
-    void show()
+    void create_sstring(std::ostringstream &str, bool show_dPDE=1) const
     {
-        cout << " inputs_Solve_PDE :: show() " << endl;
-        cout << " xmin= " << xmin << " xmax= " << xmax << " npts= " << npts << endl;
-        cout << " zs= " << zs << " ze= " << ze << endl;
-        cout << " heating_file_name= " << heating_file_name << endl;
-        cout << " write_outputs= " << write_outputs << endl;
-        cout << " path= " << path << " addname= " << addname << endl;
-        cout << " show Grace video= " << Grace_video
+        str << setfill('=') << setw(80) << "=" << endl;
+        str << " inputs_Solve_PDE :: show() " << endl;
+        str << setfill('=') << setw(80) << "=" << endl;
+        str << " xmin= " << xmin << " xmax= " << xmax << " npts= " << npts << endl;
+        str << " zs= " << zs << " ze= " << ze << endl;
+        str << " heating_file_name= " << heating_file_name << endl;
+        str << " write_outputs= " << write_outputs << endl;
+        str << " path= " << path << " addname= " << addname << endl;
+        str << " show Grace video= " << Grace_video
              << " save Grace files= " << Grace_file_save
              << " save Grace JPEG= " << Grace_JPEG_save << endl;
-        cout << endl;
+        str << endl;
         
-        def_PDE_vars.show();
+        if(show_dPDE) def_PDE_vars.create_sstring(str);
     }
+    
+    //================================================================================
+    void show() const
+    { std::ostringstream str; create_sstring(str); cout << str.str() << endl; }
 };
 
 //==================================================================================================

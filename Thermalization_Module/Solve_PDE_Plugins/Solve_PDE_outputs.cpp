@@ -72,6 +72,28 @@ void close_files_SPDE(ofstream &Dn_file, ofstream &rho_file,
 
 //==================================================================================================
 //
+// dump all parameter info
+//
+//==================================================================================================
+void dump_all_parameter_info(string path, string exten,
+                             const Cosmos &cosm,
+                             const inputs_Solve_PDE &sPDE,
+                             const inputs_def_PDE &dPDE)
+{
+    std::ostringstream str;
+    cosm.create_sstring(str);
+    sPDE.create_sstring(str, 0);
+    dPDE.create_sstring(str);
+    
+    ofstream ofile((path+"parameter_info"+exten).c_str());
+    ofile << str.str();
+    ofile.close();
+    
+    return;
+}
+
+//==================================================================================================
+//
 // create header for runmode
 //
 //==================================================================================================
@@ -101,15 +123,14 @@ void output_solution(ofstream &ofile, string info, double zout, double yg,
                      double T0, double Tg, double Te,
                      vector<double> &xarr, vector<double> &yarr)
 {
-    vector<double> K=define_PDE::Get_Kx();
-    
     if(info!="") ofile << info << "#" << endl;
     ofile << "# spectral distortion at z= " << scientific << zout << endl;
     ofile << "# and                    yg= " << scientific << yg << endl;
     ofile << "# columns are: x, x^3*Dn_x, x^3*n_x, Dn_x/nPl_x, (T-TCMB)/TCMB, ";
     ofile << " DI [1e-26 W m^-2 s^-1 Hz^-1 sr^-1], DI_CMB [1e-26 W m^-2 s^-1 Hz^-1 sr^-1],";
     ofile << " mug, mue, K_x\n#" << endl;
-    
+    ofile << "########################################################################" << endl;
+
     double fac=2.0*const_h/const_cl/const_cl/pow(const_h_kb/T0, 3)*1.0e+26/1.0e+3; // ~ 2.701e+8
     
     for(int i=0; i<(int)xarr.size(); i++)
@@ -127,7 +148,7 @@ void output_solution(ofstream &ofile, string info, double zout, double yg,
         << " " << fac*(yarr[i]+G_x*DT_T)*pow(x, 3)
         << " " << compute_mu(x, yarr[i], Tg, Tg)
         << " " << compute_mu(x, yarr[i], Tg, Te)
-        << " " << K[i] << endl;
+        << endl;
     }
     
     ofile.close();

@@ -104,7 +104,7 @@ void electron_kernel_corr_func(double z,
                                double xKmin, double xKmax,
                                vector<double> &corr_v)
 {
-    double kappa_electron_sc=-V.tau_C/V.Hz/(1.0+z)*V.Th_e;
+    double kappa_electron_sc=V.dtau_C_dz*V.Th_e;
     
     corr_v[0]=corr_v[xi.size()-1]=0.0;
     for(int k=1; k<(int)xi.size()-1; k++)
