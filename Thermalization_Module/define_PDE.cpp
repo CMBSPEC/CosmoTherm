@@ -45,6 +45,7 @@
 #include "Spectral_functions.h"
 #include "Integration_routines.h"
 #include "Reionization.Recfast.h"
+#include "Magnetic_fields.Recfast.h"
 
 //==================================================================================================
 // for atomic source term
@@ -85,6 +86,7 @@ struct define_PDE_runflags
     // these are settings for temperature evolution equation
     //----------------------------------------------------------------------------------------------
     bool include_distortion_Te_cooling, include_H_DCBR, rescale_Tg;
+    bool coll_cooling;
     
     int indbuf_low, indbuf_high;
 
@@ -99,6 +101,7 @@ struct define_PDE_runflags
         include_distortion_Te_cooling=1;
         include_H_DCBR=1;
         rescale_Tg=1;
+        coll_cooling=0;
         
         // for compton scattering integrals
         indbuf_low=1;
@@ -560,9 +563,15 @@ void def_drho_dz(double z,
     //==============================================================================================
     double fvec[3];
     evaluate_reionization_terms(z, DEF.Hz, DEF.Np/DEF.NH, DEF.NHeII/DEF.NH, 0.0, 0.0, fvec);
-    
+
+    if(z<1.5e+3 && defs_run.coll_cooling)
+        evaluate_magnetic_field_heating_RF_colls(z, DEF.Hz, DEF.cosm->fHe(),
+                                                 DEF.NH*1.0e+6, // RF in 1/m^3
+                                                 DEF.Np/DEF.NH, DEF.NHeII/DEF.NH, DEF.Te, fvec);
+
     drho_dz+=fvec[2]/DEF.Tg;
-    
+    //==============================================================================================
+
     return;
 }
 
@@ -623,6 +632,28 @@ void def_d2rho_dzdrho(double z,
         //------------------------------------------------------------------------------------------
         d2rho_dzdrho+=-(rho_g/DEF.G31) * d2DI_dzdrho / (DEF.alpha_h*DEF.Th_g);
     }
+
+    //==============================================================================================
+    // add some heating terms like in Recfast++ module...
+    //==============================================================================================
+    if(z<1.5e+3 && defs_run.coll_cooling)
+    {
+        double fvec[3];
+        evaluate_magnetic_field_heating_RF_colls(z, DEF.Hz, DEF.cosm->fHe(),
+                                                 DEF.NH*1.0e+6, // RF in 1/m^3
+                                                 DEF.Np/DEF.NH, DEF.NHeII/DEF.NH,
+                                                 DEF.Te*(1.0-1.0e-8), fvec);
+        
+        fvec[2]=-fvec[2];
+        evaluate_magnetic_field_heating_RF_colls(z, DEF.Hz, DEF.cosm->fHe(),
+                                                 DEF.NH*1.0e+6, // RF in 1/m^3
+                                                 DEF.Np/DEF.NH, DEF.NHeII/DEF.NH,
+                                                 DEF.Te*(1.0+1.0e-8), fvec);
+        fvec[2]/=DEF.Te*(2.0e-8);
+        
+        d2rho_dzdrho+=fvec[2];
+    }
+    //==============================================================================================
 
     return;
 }
