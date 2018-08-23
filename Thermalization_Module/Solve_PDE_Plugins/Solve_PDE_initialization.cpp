@@ -222,11 +222,11 @@ void init_PDE_Solver(vector<double> &xarr, int nODE,
 
     for(int i=0; i<np-1; i++)
     {
-        tols.rel[i]=2.5e-4;
+        tols.rel[i]=5.0e-4;
 
         // absolute errors
         if(xarr[i]<40.0) tols.abs[i]=1.0e-10*nbb_func(xarr[i]);
-        else tols.abs[i]=1.0e-8/(270.0e+6*pow(xarr[i], 3));
+        else tols.abs[i]=1.0e-15/(270.0e+6*pow(xarr[i], 3));
 
         // set minimal absolute error
         tols.abs[i]=max(tols.abs[i], 1.0e-50);
@@ -244,19 +244,19 @@ void update_errors_photon_inject(const vector<double> &xarr, double xinj,
     double xav=xinj/(1.0+Sz.z), Syinj=0.0;
     for(int i=0; i<(int)xarr.size(); i++)
     {
-        tols.rel[i]=2.5e-4;
+        tols.rel[i]=5.0e-4;
 
         // absolute errors
         if(xarr[i]<40.0) tols.abs[i]=1.0e-10*nbb_func(xarr[i]);
-        else tols.abs[i]=1.0e-8/(270.0e+6*pow(xarr[i], 3));
+        else tols.abs[i]=1.0e-15/(270.0e+6*pow(xarr[i], 3));
         
-        if(xarr[i]>40.0 && xarr[i]>xav*0.50 && xarr[i]<xav*2.0)
+        if(xarr[i]>=40.0 && xarr[i]>xav*0.50 && xarr[i]<xav*2.0)
         {
-            tols.rel[i]=2.5e-4;
-            Syinj=fabs(Sz.y[i]);
-            tols.abs[i]=Syinj*tols.rel[i]/10.0;
+            tols.rel[i]=5.0e-4;
+            Syinj=fabs(Sz.y[i])*pow(xarr[i], 3);
+            tols.abs[i]=Syinj/pow(xarr[i], 3)*tols.rel[i]/10.0;
         }
-        else if(xarr[i]>=xav*2.0) tols.abs[i]=Syinj*tols.rel[i]/10.0/pow(xarr[i]/(xav*2.0), 3);
+        else if(xarr[i]>=xav*2.0) tols.abs[i]=Syinj*tols.rel[i]/10.0/pow(xarr[i], 3);
         
         // set minimal absolute error
         tols.abs[i]=max(tols.abs[i], 1.0e-50);

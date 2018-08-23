@@ -75,10 +75,10 @@ void close_files_SPDE(ofstream &Dn_file, ofstream &rho_file,
 // dump all parameter info
 //
 //==================================================================================================
-void dump_all_parameter_info(string path, string exten,
-                             const Cosmos &cosm,
-                             const inputs_Solve_PDE &sPDE,
-                             const inputs_def_PDE &dPDE)
+void write_parameter_info(string path, string exten,
+                          const Cosmos &cosm,
+                          const inputs_Solve_PDE &sPDE,
+                          const inputs_def_PDE &dPDE)
 {
     std::ostringstream str;
     cosm.create_sstring(str);
