@@ -676,7 +676,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         if(inp_dPDE.include_photon_injection_decay)
         {
             if(zin<1.0e+5) maxorder=5;
-            //if(zin<5.0e+4) maxorder=4;
+            if(zin<5.0e+4) maxorder=4;
             //if(zin<2.0e+4) maxorder=3;
             //if(zin<2.0e+3) maxorder=2;
             //if(zin<5.0e+2) maxorder=3;
