@@ -753,9 +753,6 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
                      << " " << Te/Tg-1.0 << " " << fabs(Te/Tg-1.0) 
                      << " " << Tg_eff 
                      << " " << Tg_eff/Tg-1.0 << " " << fabs(Tg_eff/Tg-1.0)
-                     << " " << cosm.Xe(zout) << " " << cosm.X1s(zout)
-                     << " " << cosm.NH(zout)*cosm.Xe(zout)*cosm.Xp(zout)
-                                *exp(57887.5/(1.0+zout))/(1.08591e+16*pow(1.0+zout, 1.5))
                      << endl;
 
             rho_z_file << zout

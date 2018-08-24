@@ -35,7 +35,7 @@
  xmin= 2.5641e-06 xmax= 150 npts= 3247
  zs= 5e+06 ze= 0.01
  heating_file_name= ./dQdz.dat
- write_outputs= 1
+ write_outputs= 2
  path= ./outputs.mX/ addname= .mX_1.0e-7.dat
  show Grace video= 1 save Grace files= 0 save Grace JPEG= 0
 
@@ -65,7 +65,7 @@
  photon injection type = 0
  photon injection HFdens = 300
  f_dec = 0 x_dec = 0.01 eps = 0
- DN_N_dec = 0 Drho_rho_dec = 6e-07
+ DN_N_dec = 0 Drho_rho_dec = -6e-05
  Gamma_dec = 1e-16 sig_dec = 0.05
 
 ================================================================================
@@ -76,7 +76,7 @@
  Drho_rho_inj= 0 sig_inj= 0
  initial cosmic time = 953564
  ending cosmic time = 4.31403e+17
- finj = 0.00716108
+ finj = -0.716108
  x_crit= 7.69231e-06 z_crit= 1299
 
 ================================================================================
