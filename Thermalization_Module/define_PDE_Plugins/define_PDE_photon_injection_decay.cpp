@@ -67,6 +67,40 @@ void add_DC_photon_injection_decaying_particle(double z, vars_PDE_def &V,
 }
 
 //==================================================================================================
+//
+// Author: Jens Chluba
+// first implementation: August 2018
+// comment: just playing around
+//
+//==================================================================================================
+void add_photon_absorption(double z,
+                           const vars_PDE_def &V,
+                           const vector<double> &xi,
+                           vector<double> &Ci, vector<double> &Di)
+{
+    //double xav = V.inputs.initial.x_dec/(1.+z);
+    //double sig_dec=V.inputs.initial.sig_dec;
+
+    double dt_dz=-1.0/V.Hz/(1.0+z);
+    double f_abs=1.0e-18 * pow(1.0+z, -3);
+    double Ainj=dt_dz * f_abs * G21_Int_pl;
+    
+#ifdef OPENMP_ACTIVATED
+#pragma omp parallel for default(shared)
+#endif
+    for(int k=0; k<(int)xi.size(); k++)
+    {
+        double x=xi[k];
+//        Ci[k] += -Ainj * Gaussian(x, xav, sig_dec*xav)/pow(x, 2);
+//        Di[k] += -Ainj * Gaussian(x, xav, sig_dec*xav)/pow(x, 2) * V.Fx.n_plx[k];
+        Ci[k] += -Ainj /pow(x, 3);
+        Di[k] += -Ainj /pow(x, 3) * V.Fx.n_plx[k];
+    }
+    
+    return;
+}
+
+//==================================================================================================
 // this term should vanish when the injection is well inside the frequency domain that is followed.
 // At x<x_crit, simple heating is added.
 //==================================================================================================
