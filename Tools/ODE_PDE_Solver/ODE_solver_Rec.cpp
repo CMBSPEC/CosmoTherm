@@ -12,6 +12,7 @@
 // First implementation: 12/01/2010
 // Last modification   : 16/04/2018
 //==================================================================================================
+// 26/01/2019: added some step-size change settings + cleaned up the old routine [JC]
 // 16/04/2018: added simple interpolation routine using the stored solutions
 // 15/10/2013: added adaptive stepsize control to PDE+ODE+ADE routine
 //
@@ -1376,6 +1377,15 @@ namespace ODE_solver_Rec
         //--------------------------------------------------------
         // change step-size; 
         // limit change by different values, depending on success
+        //--------------------------------------------------------
+        // control of step-size changes. Old quoted setting were
+        // numerically unstable. Most crucial was change of
+        // 'up_thresh', which controls the minimally required
+        // change upwards [added 26.01.19, JC]
+        //--------------------------------------------------------
+        double max_fac    =5.0; // was =100.0;
+        double down_thresh=0.8; // was =0.9;
+        double up_thresh  =1.2; // was =1.1;
         //--------------------------------------------------------
         double Dz_z_min=1.0e-10;
         double Dz_z_new=Dz_z*min(100.0, pow(fac, power));
