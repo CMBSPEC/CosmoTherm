@@ -413,8 +413,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     inputs_def_PDE startup;
     startup.initial=inp_dPDE;
     
-    //string pa=inp_SPDE.path, add=".dat";
-    //output_special_functions(cosm, pa, add);  // [JC: defined in "./Solve_PDE_outputs.cpp"]
+    string pa=inp_SPDE.path, add=".dat";
+    output_special_functions(cosm, pa, add);  // [JC: defined in "./Solve_PDE_outputs.cpp"]
     
     //==============================================================================================
     // general variables

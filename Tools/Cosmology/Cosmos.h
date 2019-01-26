@@ -535,6 +535,9 @@ public:
     double compute_z_abs(double x, double zmin, double zmax, double tauval=1.0);
     double compute_x_h_low(double z);
     double compute_x_h_high(double z);
+    // energy loss rates
+    double compute_loss_Compton_Coll_ion(double z, double Emin, double Emax);
+    double compute_photon_energy_non_thermal(double z, double Emin, double Emax);
 
     //====================================================================================
     // important integrals for photon injection

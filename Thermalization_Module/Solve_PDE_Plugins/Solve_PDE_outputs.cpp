@@ -582,6 +582,10 @@ void output_Regimes(ofstream &file, double zs, double ze, Cosmos &cosm)
     cout << "\n Computing some redshift dependent functions. VI " << endl;
     
     double xabs=10.0;
+    double Ekin0=1.0e+8;
+    
+    //cout << cosm.compute_loss_Compton_Coll_ion(1.0e+3) << endl;
+    //exit(0);
     
     for(int k=np-1; k>=0; k--)
     //for(int k=0; k<np; k++)
@@ -603,7 +607,7 @@ void output_Regimes(ofstream &file, double zs, double ze, Cosmos &cosm)
 */
         //xabs=cosm.compute_x_abs(zarr[k], xabs/3.0, xabs*3.0, 1.0);
         //xabs=cosm.compute_x_abs(zarr[k], max(10.0, xabs/3.0), min(xabs*3.0, 1.0e+9), 1.0);
-        xabs=cosm.compute_x_abs(zarr[k], max(10.0, xabs/3.0), min(xabs*3.0, 1.0e+9), 1.0);
+/*        xabs=cosm.compute_x_abs(zarr[k], max(10.0, xabs/3.0), min(xabs*3.0, 1.0e+9), 1.0);
         file << zarr[k] << " " << xabs << " " << " " << xabs*cosm.Get_T_CMB0_eV()
              << cosm.tau_ff(1.0e-6, zarr[k]) << " "
              << cosm.tau_ff(1.0e-5, zarr[k]) << " "
@@ -616,6 +620,20 @@ void output_Regimes(ofstream &file, double zs, double ze, Cosmos &cosm)
              << 1.0e+3/cosm.Get_T_CMB0_eV()/(1.0+zarr[k]) << " "
              << 10.2/cosm.Get_T_CMB0_eV()/(1.0+zarr[k]) << " "
              << 13.6/cosm.Get_T_CMB0_eV()/(1.0+zarr[k]) << endl;
+*/
+        double Emin=(Ekin0==1.0e+8 ? 14.0   : max(Ekin0/10.0, 60.0));
+        double Emax=(Ekin0==1.0e+8 ? 1.0e+8 : min(Ekin0*10.0, 1.0e+8));
+
+        Emin=1.0; Emax=1.0e+9;
+        
+        Ekin0=cosm.compute_loss_Compton_Coll_ion(zarr[k], Emin, Emax);
+        double Eg=cosm.compute_photon_energy_non_thermal(zarr[k], Ekin0/2.0, Ekin0*2.0);
+        
+        file << zarr[k] << " "
+             << Ekin0/1.0e+3 << " "
+             << Ekin0/cosm.Get_T_CMB0_eV()/(1.0+zarr[k]) << " "
+             << cosm.Get_T_CMB0_eV()*(1.0+zarr[k])/1.0e+3 << " "
+             << Eg/1.0e+3 << endl;
 
         cout << zarr[k] << endl;
     }

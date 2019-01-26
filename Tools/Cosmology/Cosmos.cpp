@@ -1184,6 +1184,16 @@ double dtauKN_dz_GSL(double logz, void *p)
     return -z1*D->cosm->dtau_C_dz(z)*sigma_KN_sigT(Omega);
 }
 
+// energy loss per scattering in eV
+double DE_per_scat_KN(double Omega)
+{
+    double w=Omega;
+    if(Omega<0.001) return -w+21.0*w*w/5.0-147.0*w*w*w/10.0+1616.0*w*w*w*w/35.0;
+
+    return ((2.0*w*(-9.0+w*(-51.0+w*(-93.0+w*(-51.0+10.0*w)))))/pow(1.0+2.0*w, 3)
+            -3.0*(-3.0+w)*(1.0+w)*log(1.0+2.0*w))*const_me*1.0e+3/(8.0*pow(w, 2));
+}
+
 double Cosmos :: tau_KN(double x, double z)
 {
     Data_for_Integral_KN D;
@@ -1362,6 +1372,124 @@ double Cosmos::Drho_rho_dec_int(double Gamma_dec, double ze)
     r=Integrate_gk_GSL(6, a, b, epsInt, epsabs, dDrho_rho_dec_int_GSL, p);
     
     return r;
+}
+
+//========================================================================================
+// energy loss rate for electrons by Compton scattering in eV s^-1
+//========================================================================================
+double dE_dt_Compton(double Ekin_eV, double z, Cosmos &cosm)
+{
+    double mec2_eV=const_me*1.0e+3;
+    double gamma=1.0+Ekin_eV/mec2_eV;
+    double eta=sqrt(gamma*gamma-1.0);
+    
+    return 4.0/3.0*const_cl*const_sigT*eta*eta*mec2_eV*cosm.rho_g_1_cm3(z);
+}
+
+//========================================================================================
+// energy loss rate for electrons by e-e scattering in eV s^-1
+//========================================================================================
+double dE_dt_ee(double Ekin_eV, double z, Cosmos &cosm)
+{
+    double mec2_eV=const_me*1.0e+3;
+    return 2.24*1.0e-13*1.0e+6*cosm.Ne(z)/sqrt(Ekin_eV/mec2_eV);
+}
+
+//========================================================================================
+// energy loss rate for electrons by collisional ionization of hydrogen in eV s^-1
+//========================================================================================
+double sig_ci(double EkineV, double IH, double A, double B, double C, double D)
+{
+    double u=EkineV/IH;
+    return 1.0e-14/(u*IH*IH) * ( (A + B*(1.0 - 1.0/u))*(1.0 - 1.0/u)
+                                    + C*log(u) + D*log(u)/u );
+}
+
+double dE_dt_coll_ion_HI(double Ekin_eV, double z, Cosmos &cosm)
+{
+    if(Ekin_eV<13.6) return 0.0;
+
+    double mec2_eV=const_me*1.0e+3;
+    double gamma=1.0+Ekin_eV/mec2_eV;
+    double eta=sqrt(gamma*gamma-1.0);
+    double beta=eta/gamma;
+    
+    double sig=sig_ci(Ekin_eV, 13.6, 22.8, -12.0, 1.9, -22.6);
+    
+    return const_cl*sig*beta*cosm.N1s(z)*(Ekin_eV-13.6);
+}
+
+double dE_dt_coll_ion_HeI(double Ekin_eV, double z, Cosmos &cosm)
+{
+    if(Ekin_eV<24.6) return 0.0;
+    
+    double mec2_eV=const_me*1.0e+3;
+    double gamma=1.0+Ekin_eV/mec2_eV;
+    double eta=sqrt(gamma*gamma-1.0);
+    double beta=eta/gamma;
+    
+    double sig=sig_ci(Ekin_eV, 24.6, 17.8, -11.0, 7.0, -23.2);
+    
+    return const_cl*sig*beta*cosm.NHeI1s(z)*(Ekin_eV-24.6);
+}
+
+double dE_dt_coll_ion_HeII(double Ekin_eV, double z, Cosmos &cosm)
+{
+    if(Ekin_eV<54.4) return 0.0;
+    
+    double mec2_eV=const_me*1.0e+3;
+    double gamma=1.0+Ekin_eV/mec2_eV;
+    double eta=sqrt(gamma*gamma-1.0);
+    double beta=eta/gamma;
+    
+    double sig=sig_ci(Ekin_eV, 54.4, 14.4, -5.6, 1.9, -13.3);
+    
+    return const_cl*sig*beta*cosm.NHeII1s(z)*(Ekin_eV-54.4);
+}
+
+//========================================================================================
+double func_compute_loss_Compton_Coll_ion(double *lE, void *p)
+{
+    Search_Data *d=((Search_Data *)p);
+    double Ekin=exp(*lE);
+    double dE_CS=dE_dt_Compton(Ekin, d->z, *d->c);
+    double dE_ic=dE_dt_coll_ion_HI(Ekin, d->z, *d->c)
+                +dE_dt_coll_ion_HeI(Ekin, d->z, *d->c)
+                +dE_dt_coll_ion_HeII(Ekin, d->z, *d->c);
+    
+    double dE_ee=dE_dt_ee(Ekin, d->z, *d->c);
+    
+    //return dE_CS-(dE_ic+dE_ee);
+    return dE_ic-dE_ee;
+}
+
+double Cosmos :: compute_loss_Compton_Coll_ion(double z, double Emin, double Emax)
+{
+    Search_Data d={z, 0, 0, this};
+    void *p=&d;
+    double lE1=log(Emin), lE2=log(Emax), lEacc=1.0e-5;
+    
+    return exp(find_root_brent(func_compute_loss_Compton_Coll_ion, p, lE1, lE2, lEacc));
+}
+
+//========================================================================================
+double func_compute_photon_energy_non_thermal(double *lEg, void *p)
+{
+    Search_Data *d=((Search_Data *)p);
+    double Omega=exp(*lEg)/(const_me*1.0e+3);
+    
+    return d->val + DE_per_scat_KN(Omega);
+}
+
+double Cosmos :: compute_photon_energy_non_thermal(double z, double Emin, double Emax)
+{
+    double Ekin=compute_loss_Compton_Coll_ion(z, Emin, Emax);
+
+    Search_Data d={z, 0, Ekin, this};
+    void *p=&d;
+    double lE1=log(Ekin), lE2=log(2.0e+9), lEacc=1.0e-5;
+    
+    return exp(find_root_brent(func_compute_photon_energy_non_thermal, p, lE1, lE2, lEacc));
 }
 
 //========================================================================================
