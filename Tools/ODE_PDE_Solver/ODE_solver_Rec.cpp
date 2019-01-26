@@ -1389,7 +1389,7 @@ namespace ODE_solver_Rec
         //--------------------------------------------------------
         double Dz_z_min=1.0e-10;
         double Dz_z_new=Dz_z*min(max_fac, pow(fac, power));
-        
+
         Dz_z_new=min(max(Dz_z_new, Dz_z_min), Dz_z_max);
 
         if(messflag==1)
@@ -1400,7 +1400,7 @@ namespace ODE_solver_Rec
                  << " -- new suggested step-size: " << Dz_z_new << " -- Dz= " << zin*Dz_z_new 
                  << " z= " << z 
                  << " zend= " << zend << " Dz= " << z-zend << " zin= " << zin << " Dz= " << zin-z;
-            
+
             if(Dz_z_new==Dz_z) cout << " -- no change " << endl;
             else if(Dz_z_new==Dz_z_max) cout << " -- maximal step-size reached " << endl;
             else if(Dz_z_new>Dz_z) cout << " -- increase by: " << Dz_z_new/Dz_z << endl;
@@ -1413,7 +1413,7 @@ namespace ODE_solver_Rec
         if(Dz_z*down_thresh>Dz_z_new)
         {
             Dz_z=Dz_z_new;
-            
+
             ODE_Solver_info.n_down=(int) min(ODE_Solver_info.n_down+1, 5);
             
             //--------------------------------------------------------
@@ -1440,7 +1440,7 @@ namespace ODE_solver_Rec
         else if(Dz_z*up_thresh<Dz_z_new)
         {
             Dz_z=min(Dz_z_new, Dz_z_max);
-            //
+
             ODE_Solver_info.n_down=0;
             
             return 0;
