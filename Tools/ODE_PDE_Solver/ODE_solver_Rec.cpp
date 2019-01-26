@@ -1359,30 +1359,6 @@ namespace ODE_solver_Rec
         if(loc_order<=1) power=1.0;
         else power=1.0/loc_order;
         
-//        double tol=1.0e-5;
-/*
-        //--------------------------------------------------------
-        // rho
-        //--------------------------------------------------------
-        dum=ODE_Solver_error_check(z, tol, ODE_Solver_info.abs_vector[0], S.y[0], 
-                                   ODE_Solver_info.Stemp.y[0], messflag, 0, "rho");
-        if(fac>dum){ fac=dum; max_err_time=0; }
-        
-        //--------------------------------------------------------
-        // Hydrogen X1s
-        //--------------------------------------------------------
-        dum=ODE_Solver_error_check(z, tol, ODE_Solver_info.abs_vector[1], S.y[1], 
-                                   ODE_Solver_info.Stemp.y[1], messflag, 1, "HI 1s");
-        if(fac>dum){ fac=dum; max_err_time=1; }
-        // X2s
-        dum=ODE_Solver_error_check(z, tol, ODE_Solver_info.abs_vector[2], S.y[2], 
-                                   ODE_Solver_info.Stemp.y[2], messflag, 2, "HI 2s");
-        if(fac>dum){ fac=dum; max_err_time=2; }
-        // X2p
-        dum=ODE_Solver_error_check(z, tol, ODE_Solver_info.abs_vector[3], S.y[3], 
-                                   ODE_Solver_info.Stemp.y[3], messflag, 3, "HI 2p");
-        if(fac>dum){ fac=dum; max_err_time=3; }
-*/      
         for(int l=0; l<neq; l++)
         {
             if(ODE_Solver_info.rel_vector[l]!=0.0) 
@@ -1390,9 +1366,7 @@ namespace ODE_solver_Rec
               dum=ODE_Solver_error_check(z, ODE_Solver_info.rel_vector[l], 
                                          ODE_Solver_info.abs_vector[l], S.y[l], 
                                          ODE_Solver_info.Stemp.y[l], messflag, l, "?");
-                
-//                dum=ODE_Solver_error_check(z, tol, ODE_Solver_info.abs_vector[l], S.y[l], 
-//                                           ODE_Solver_info.Stemp.y[l], messflag, l, "?");
+
                 if(fac>dum){ fac=dum; max_err_time=l; }
             }
         }
