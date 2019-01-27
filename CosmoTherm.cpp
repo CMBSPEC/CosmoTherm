@@ -37,7 +37,7 @@
 #include "Cosmos.h"
 #include "Anisotropies.h"
 
-#define CosmoThermVersion "CosmoTherm v1.1b"
+#define CosmoThermVersion "CosmoTherm v1.2b"
 
 double const_HI_A2s_1s = const_HI_A2s_1s_0;                         // initial setting of the values
 double const_sigT      = const_sigT_0;
