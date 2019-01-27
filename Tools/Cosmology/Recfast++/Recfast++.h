@@ -25,7 +25,7 @@
 #ifndef RECFAST_PP_H
 #define RECFAST_PP_H
 
-#define RECFASTPP_VERSION "Recfast++ v2.0"
+#define RECFASTPP_VERSION "Recfast++ v2.1"
 
 #include <stdlib.h>
 #include <iostream>
@@ -100,9 +100,10 @@ struct RecPars
     double aS, mS, pS;         // alp/alp_r, me/me_r, power for (1+z)^p
     int RM;                    // mode
     
-    double pow;                // dE/dt ~ (1+z)^p
-    double z_reion;            // redshift of reionization
-    double f_reion;            // eV per HI and Hubble at z_reion
+    //========================================================================================
+    // reionization parameters
+    //========================================================================================
+    int reion_model;           // 0: none; 1: Poulin et al.; 2: JC
     
     //========================================================================================
     // parameters that are set internally (depending on runmode)
@@ -132,9 +133,7 @@ struct RecPars
         B0=nB=0.0; turb=ambi=0; KK_or_PF_Lorentz=0;
         aS=mS=1.0; pS=0.0; RM=0;
         do_separate_H_He=eval_ion_Tr=0;
-        pow=-3;
-        z_reion=6.0;
-        f_reion=0.0;
+        reion_model=0;
     }
     
     //========================================================================================
@@ -159,6 +158,7 @@ struct RecPars
         str << " mode for variation of constants: " << RM << endl;
         str << " do separate H and He correction function: " << do_separate_H_He << endl;
         str << " evaluate beta(T=Tr): " << eval_ion_Tr << endl;
+        str << " reion_model= " << reion_model << endl;
         str << endl;
     }
 

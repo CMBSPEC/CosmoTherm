@@ -270,7 +270,7 @@ int Xe_frac(const CosmoPars &Cosmo, const RecPars &Rec, vector<double> &zarr,
         double zfac=exp(log(zarr[i-1]/max(Rec.zend, 1.0e-2))/(double)(nzpts-i));
         for(; i<nzpts && zarr[i-1]>Rec.zend; i++) zarr[i]=zarr[i-1]/zfac;
         // last redshift point
-        zarr[nzpts-1]=Rec.zend;
+        zarr[nzpts-1]=max(0.0, Rec.zend);
         
         //================================================================================
         // Set starting solution. Everything is ionized, 

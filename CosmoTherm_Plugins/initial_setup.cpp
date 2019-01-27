@@ -78,12 +78,7 @@ void set_startup_data(string filename,
     //----------------------------------------------------------------------------------------------
     // reionization
     //----------------------------------------------------------------------------------------------
-    if(inp.set_reionization)
-    {
-        vars_C.Rec.pow=2.0;
-        vars_C.Rec.z_reion=6.0;
-        vars_C.Rec.f_reion=0.6;
-    }
+    if(inp.set_reionization) vars_C.Rec.reion_model=1;
 
     set_cosmology(vars_C, cos, inp.verbosity);
     

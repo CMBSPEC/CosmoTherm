@@ -241,13 +241,13 @@ void evaluate_Recfast_System(double z, double y[], double fvec[], int n)
     //====================================================================================
     // add simple reionization model
     //====================================================================================
-    if(RecVars.f_reion>0.0)
+    if(RecVars.reion_model>0)
         evaluate_reionization_terms(z, Hz, xp, xHep, CHe, CH, fvec);
 
     //====================================================================================
     // add collisional processes for cases with potentially lots of heating
     //====================================================================================
-    if(RecVars.B0>0.0 || RecVars.f_dec>0.0 || RecVars.f_reion>0.0)
+    if(RecVars.B0>0.0 || RecVars.f_dec>0.0 || RecVars.reion_model>0)
         evaluate_magnetic_field_heating_RF_colls(z, Hz, fHe, nHTot, xp, xHep, TM, fvec);
 
     return;

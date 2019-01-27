@@ -300,11 +300,11 @@ void read_parameter_file(string fname, main_Settings &inp)
     //----------------------------------------------------------------------------------------------
     // reionization
     //----------------------------------------------------------------------------------------------
-    inp.Rec.pow=2.0;
-    inp.Rec.z_reion=6.0;
-    inp.Rec.f_reion=0.6;
-    
+    parser_read(pfc, "Reionization model", ival, found, show_params);
+    if(found) inp.Rec.reion_model=ival;
 
+    if(inp.Rec.reion_model>0){ inp.Rec.eval_ion_Tr=1; } //inp.Rec.do_separate_H_He=1; }
+    
     //==============================================================================================
     // cleanup
     //==============================================================================================
@@ -405,6 +405,10 @@ int main(int narg, char *args[])
     else if(InputPars.Rec.RM==6) oname+=".all";
     
     if(InputPars.Rec.eval_ion_Tr) oname+=".Tr";
+
+    if(InputPars.Rec.reion_model==1) oname+=".reion_VP";
+    else if(InputPars.Rec.reion_model==2) oname+=".reion_JC";
+
     oname+=InputPars.addname;
     
     write_Recfast_output(oname, zarr, Xe_H, Xe_He, Xe, TM, InputPars.verbosity);
