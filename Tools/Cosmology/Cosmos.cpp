@@ -1452,7 +1452,7 @@ double func_compute_loss_Compton_Coll_ion(double *lE, void *p)
 {
     Search_Data *d=((Search_Data *)p);
     double Ekin=exp(*lE);
-    double dE_CS=dE_dt_Compton(Ekin, d->z, *d->c);
+    //double dE_CS=dE_dt_Compton(Ekin, d->z, *d->c);
     double dE_ic=dE_dt_coll_ion_HI(Ekin, d->z, *d->c)
                 +dE_dt_coll_ion_HeI(Ekin, d->z, *d->c)
                 +dE_dt_coll_ion_HeII(Ekin, d->z, *d->c);

@@ -433,7 +433,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     if(inp_SPDE.write_outputs==0) outputs.save_final_spec=0;
     if(inp_SPDE.write_outputs>=1) outputs.save_final_spec=1;
     if(inp_SPDE.write_outputs>=2) outputs.save_temp_sol=1;
-    if(inp_SPDE.write_outputs> 2) outputs.save_rest=1;
+    if(inp_SPDE.write_outputs>=3) outputs.save_Xi_Drho_sol=1;
+    if(inp_SPDE.write_outputs> 3) outputs.save_rest=1;
     
     //==============================================================================================
 	// output for Grace
@@ -538,14 +539,12 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     //==============================================================================================
     // open files for main outputs
     //==============================================================================================
-    ofstream Dn_file, rho_file, rho_z_file, f_z_file;
-
-    open_files_SPDE(path, exten, Dn_file, rho_file, rho_z_file, f_z_file, outputs);
+    open_files_SPDE(path, exten, outputs);
 
     //==============================================================================================
     // output simple redshift dependent functions
     //==============================================================================================
-    if(outputs.save_rest) output_fz_functions(f_z_file, zs, ze, cosm);
+    if(outputs.save_rest) output_fz_functions(outputs.f_z_file, zs, ze, cosm);
 
     //==============================================================================================
     // store some information
@@ -665,7 +664,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
                  << " dsig_zh= " << settings.derived.sig_h/(1.0+settings.initial.z_h) << endl;
         
         if(show_messages>=1)
-            cout << scientific << " DN/N= " << define_PDE::Get_DG21_G21()
+            cout << scientific
+                 << " DN/N= " << define_PDE::Get_DG21_G21()
                  << " Drho/rho= " << define_PDE::Get_DG31_G31()
                  << " Tg= " << define_PDE::Get_Tg() << endl;
         
@@ -725,19 +725,19 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         if(show_messages>=1)
         {
             cout << "\n ====================================================="
-            << "===================================================== \n" << endl;
+                 << "===================================================== \n" << endl;
             
             cout << " z= " << zout
-            << " DG21_G21= " << define_PDE::Get_DG21_G21()
-            << " DG31_G31= " << define_PDE::Get_DG31_G31()
-            << " xinj= " << settings.initial.xinj << endl;
+                 << " DG21_G21= " << define_PDE::Get_DG21_G21()
+                 << " DG31_G31= " << define_PDE::Get_DG31_G31()
+                 << " xinj= " << settings.initial.xinj << endl;
             cout << " DT_Tg_shift= " << define_PDE::Get_DT_Tg_shift_tot()
-            << " DTg_Tz_in= " << define_PDE::Get_DTg_Tz_i()
-            << " DTg_N_Tz_in= " << define_PDE::Get_DTg_N_Tz_i()
-            << " DN_N_i= " << settings.initial.DN_N_inj << endl;
+                 << " DTg_Tz_in= " << define_PDE::Get_DTg_Tz_i()
+                 << " DTg_N_Tz_in= " << define_PDE::Get_DTg_N_Tz_i()
+                 << " DN_N_i= " << settings.initial.DN_N_inj << endl;
             
             cout << "\n ====================================================="
-            << "===================================================== " << endl;
+                 << "===================================================== " << endl;
         }
         
         if(show_messages>=5) wait_f_r();
@@ -749,22 +749,14 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         {
             double Tg_eff=define_PDE::Get_Tg_eff_rho();
             
-            rho_file << zout 
-                     << " " << Te 
-                     << " " << Te/Tg-1.0 << " " << fabs(Te/Tg-1.0) 
-                     << " " << Tg_eff 
-                     << " " << Tg_eff/Tg-1.0 << " " << fabs(Tg_eff/Tg-1.0)
-                     << endl;
+            output_temperature_solution(outputs.Te_file, zout, Te, Tg, Tz, Tg_eff);
+            output_ye_solution(outputs.ye_file, zout, ye, Dye, yg);
+        }
 
-            rho_z_file << zout
-                       << " " << Te 
-                       << " " << Te/Tz-1.0 << " " << fabs(Te/Tz-1.0)
-                       << " " << Tg_eff 
-                       << " " << Tg_eff/Tz-1.0 << " " << fabs(Tg_eff/Tz-1.0)
-                       << " " << ye << " " << Dye << " " << yg
-                       << " " << compute_mu(Sol_D.xarr[Sol_D.index_x10], Sz.y[Sol_D.index_x10], Tg, Te)
-                       << " " << compute_mu(Sol_D.xarr[Sol_D.index_x10], Sz.y[Sol_D.index_x10], Tg, Te)/mu_x10
-                       << endl;
+        if(outputs.save_Xi_Drho_sol)
+        {
+            output_rho_solution(outputs.rho_file, zout);
+            output_Xi_solution(outputs.Xi_file, zout);
         }
         
         //================================================================================
@@ -817,7 +809,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     if(outputs.save_final_spec)
     {
         string info=create_parameter_info(settings, cosm.Get_T_CMB0());
-        output_solution(Dn_file, info, zout, define_PDE::Get_yg(), T0, Tg, Te, Sol_D.xarr, Sz.y);
+        output_solution(outputs.Dn_file, info, zout, define_PDE::Get_yg(), T0, Tg, Te, Sol_D.xarr, Sz.y);
     }
 
     //==============================================================================================
@@ -894,7 +886,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     }
 #endif
     
-    close_files_SPDE(Dn_file, rho_file, rho_z_file, f_z_file, outputs);
+    close_files_SPDE(outputs);
     
     //==============================================================================================
 	// reset global pointers

@@ -229,7 +229,7 @@ double compute_xc(double Tg, double Np, double NHeII, double NHeIII, double fac)
 {
     double d[]={Tg, Np, NHeII, NHeIII, fac};
     void *p=&d;
-    double lx1=log(1.0e-5), lx2=log(1.0), lxacc=1.0e-8;
+    double lx1=log(1.0e-5), lx2=log(5.0e+1), lxacc=1.0e-8;
     
     return exp(find_root_brent(compute_xc_func, p, lx1, lx2, lxacc));
 }

@@ -171,7 +171,9 @@ namespace define_PDE
     double Get_Np() { return def_PDE_thermalization_Vars.Np; }
     double Get_NHeII(){ return def_PDE_thermalization_Vars.NHeII; }
     double Get_NHeIII(){ return def_PDE_thermalization_Vars.NHeIII; }
-    
+    double Get_Ne() { return def_PDE_thermalization_Vars.Ne; }
+    double Get_Xe() { return def_PDE_thermalization_Vars.Ne/def_PDE_thermalization_Vars.NH; }
+
     //==============================================================================================
     // initial energy and number densities of photons etc
     //==============================================================================================

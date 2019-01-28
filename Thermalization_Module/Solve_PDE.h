@@ -46,7 +46,8 @@ struct inputs_Solve_PDE
     int write_outputs;      // <=0: none;
                             //   1: just spectrum at final redshift
                             //   2: 1 + temperature info
-                            // >=2: all standard outputs
+                            //   3: 2 + Xi and rho info
+                            // >=4: all standard outputs
     string path, addname;
     
     // Settings for Grace output et al.

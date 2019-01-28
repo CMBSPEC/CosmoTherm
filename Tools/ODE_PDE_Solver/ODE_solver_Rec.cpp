@@ -1384,8 +1384,8 @@ namespace ODE_solver_Rec
         // change upwards [added 26.01.19, JC]
         //--------------------------------------------------------
         double max_fac    =5.0; // was =100.0;
-        double down_thresh=0.8; // was =0.9;
-        double up_thresh  =1.2; // was =1.1;
+        double down_thresh=0.7; // was =0.9;
+        double up_thresh  =1.3; // was =1.1;
         //--------------------------------------------------------
         double Dz_z_min=1.0e-10;
         double Dz_z_new=Dz_z*min(max_fac, pow(fac, power));

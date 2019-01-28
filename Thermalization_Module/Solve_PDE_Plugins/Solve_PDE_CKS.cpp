@@ -64,8 +64,9 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE, Cosmos &
     if(inp_SPDE.write_outputs==0) outputs.save_final_spec=0;
     if(inp_SPDE.write_outputs>=1) outputs.save_final_spec=1;
     if(inp_SPDE.write_outputs>=2) outputs.save_temp_sol=1;
-    if(inp_SPDE.write_outputs> 2) outputs.save_rest=1;
-    
+    if(inp_SPDE.write_outputs>=3) outputs.save_Xi_Drho_sol=1;
+    if(inp_SPDE.write_outputs> 3) outputs.save_rest=1;
+
     //==============================================================================================
     // output for Grace
     //==============================================================================================
@@ -164,7 +165,7 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE, Cosmos &
     //==============================================================================================
     ofstream Dn_file, rho_file, rho_z_file, f_z_file;
     
-    open_files_SPDE(path, exten, Dn_file, rho_file, rho_z_file, f_z_file, outputs);
+    open_files_SPDE(path, exten, outputs);
     
     //==============================================================================================
     // output simple redshift dependent functions
@@ -224,20 +225,14 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE, Cosmos &
         {
             double Tg_eff=define_PDE::Get_Tg_eff_rho();
             
-            rho_file << zout 
-                     << " " << Te 
-                     << " " << Te/Tg-1.0 << " " << fabs(Te/Tg-1.0) 
-                     << " " << Tg_eff 
-                     << " " << Tg_eff/Tg-1.0 << " " << fabs(Tg_eff/Tg-1.0) 
-                     << endl;
-
-            rho_z_file << zout 
-                       << " " << Te 
-                       << " " << Te/Tz-1.0 << " " << fabs(Te/Tz-1.0)
-                       << " " << Tg_eff 
-                       << " " << Tg_eff/Tz-1.0 << " " << fabs(Tg_eff/Tz-1.0)
-                       << " " << ye << " " << Dye 
-                       << endl;
+            output_temperature_solution(outputs.Te_file, zout, Te, Tg, Tz, Tg_eff);
+            output_ye_solution(outputs.ye_file, zout, ye, Dye, yg);
+        }
+        
+        if(outputs.save_Xi_Drho_sol)
+        {
+            output_rho_solution(outputs.rho_file, zout);
+            output_Xi_solution(outputs.Xi_file, zout);
         }
         
         //================================================================================
@@ -284,7 +279,7 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE, Cosmos &
 	if(output_GRACE && GraceIsOpen()) GraceClose();
 #endif
     
-    close_files_SPDE(Dn_file, rho_file, rho_z_file, f_z_file, outputs);
+    close_files_SPDE(outputs);
 
     //==============================================================================================
 	// reset global pointers

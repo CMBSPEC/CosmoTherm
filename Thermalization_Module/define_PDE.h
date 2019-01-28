@@ -398,7 +398,9 @@ namespace define_PDE
     double Get_Np();          // access densities
     double Get_NHeII();
     double Get_NHeIII();
-    
+    double Get_Ne();
+    double Get_Xe();
+
     double Get_Tg_i();
     double Get_Tg_rho_i();
     double Get_Tg_N_i();
