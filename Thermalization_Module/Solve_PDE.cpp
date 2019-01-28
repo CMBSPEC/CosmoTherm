@@ -685,8 +685,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
             //if(zin<8.0e+2) maxorder=3;
             //if(zin<2.0e+2) maxorder=2;
 
-            if(zout<5.0e+4 || settings.initial.xinj/(1+zin)>=30.0)
-                update_errors_photon_inject(Sol_D.xarr, settings.initial.xinj,
+            //if(zout<1.0e+5 || settings.initial.x_dec/(1+zin)>=30.0)
+                update_errors_photon_inject(Sol_D.xarr, settings.initial.x_dec,
                                             Sz, tols, ODE_Solver_info_PDE);
         }
         //if(zin<=20.0 && zin>=10.0) Dzm=0.005;
@@ -730,7 +730,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
             cout << " z= " << zout
                  << " DG21_G21= " << define_PDE::Get_DG21_G21()
                  << " DG31_G31= " << define_PDE::Get_DG31_G31()
-                 << " xinj= " << settings.initial.xinj << endl;
+                 << " xinj= " << settings.initial.xinj
+                 << " x_dec= " << settings.initial.x_dec << endl;
             cout << " DT_Tg_shift= " << define_PDE::Get_DT_Tg_shift_tot()
                  << " DTg_Tz_in= " << define_PDE::Get_DTg_Tz_i()
                  << " DTg_N_Tz_in= " << define_PDE::Get_DTg_N_Tz_i()
