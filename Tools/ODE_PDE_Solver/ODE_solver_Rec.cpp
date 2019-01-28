@@ -3457,8 +3457,8 @@ namespace ODE_solver_Rec
                 else zout=min(ODE_Solver_info.tolSol, zend);
             }
             // avoid taking tiny last step [JC Aug 2018]
-            if(abs(zin-zout)<=Dz_in*1.0e-2) zout=zend;
-
+            if(abs(zend-zout)<=Dz_in*1.0e-2) zout=zend;
+            
             LAerror=ODE_Solver_compute_new_Solution_PDE_ODE_OAE(ODE_Solver_info.order, zout,
                                                                 ODE_Solver_info.tolSol, 
                                                                 ODE_Solver_info, 
