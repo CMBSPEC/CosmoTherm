@@ -675,7 +675,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         //
         //================================================================================
         int maxorder=6;
-        //if(zin<1.0e+5) maxorder=5;  // generally more numerically stable...
+        if(zin<1.0e+5) maxorder=5;  // generally more numerically stable...
 
         if(inp_dPDE.include_photon_injection_decay)
         {
