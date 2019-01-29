@@ -757,7 +757,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         if(outputs.save_Xi_Drho_sol)
         {
             output_rho_solution(outputs.rho_file, zout);
-            output_Xi_solution(outputs.Xi_file, zout);
+            output_Xi_solution(outputs.Xi_file, zout, cosm);
         }
         
         //================================================================================

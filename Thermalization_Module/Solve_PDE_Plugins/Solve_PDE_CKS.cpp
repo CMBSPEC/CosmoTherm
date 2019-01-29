@@ -232,7 +232,7 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE, Cosmos &
         if(outputs.save_Xi_Drho_sol)
         {
             output_rho_solution(outputs.rho_file, zout);
-            output_Xi_solution(outputs.Xi_file, zout);
+            output_Xi_solution(outputs.Xi_file, zout, cosm);
         }
         
         //================================================================================

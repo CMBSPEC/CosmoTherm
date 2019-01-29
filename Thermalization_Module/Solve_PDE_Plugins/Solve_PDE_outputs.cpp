@@ -160,9 +160,12 @@ void output_rho_solution(ofstream &ofile, double zout)
 }
 
 
-void output_Xi_solution(ofstream &ofile, double zout)
+void output_Xi_solution(ofstream &ofile, double zout, Cosmos &cosm)
 {
-    ofile << zout << " " << define_PDE::Get_Xe() << " " << define_PDE::Get_Te_Tg() << endl;
+    ofile << zout << " "
+          << define_PDE::Get_Xe() << " " << define_PDE::Get_Te_Tg() << " "
+          << cosm.Xe(zout) << " " << cosm.Te_Tg(zout)
+          << endl;
     
     return;
 }
