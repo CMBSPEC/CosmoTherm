@@ -1,26 +1,28 @@
 //==================================================================================================
-// ODE_solver routines 
+// ODE_solver routines
 //
-// Purpose: solve a system of stiff ODEs with moderate dimension (n<~100). 
-// 
-// Basic Aspects: The solver is based on a 6th order Gears method (implicit && stiffly-stable) with 
-// variable time-step. The linear algebra system is solved iteratively using a biconjugate gradient 
-// method. A guess for the next solution is extrapolated from the previous solutions; 
+// Purpose: solve a system of stiff ODEs with moderate dimension (n<~100).
+//
+// Basic Aspects: The solver is based on a 6th order Gears method (implicit && stiffly-stable) with
+// variable time-step. The linear algebra system is solved iteratively using a biconjugate gradient
+// method. A guess for the next solution is extrapolated from the previous solutions;
 //
 // Author: Jens Chluba with contributions from Geoff Vasil at CITA
 //
 // First implementation: 12/01/2010
-// Last modification   : 16/04/2018
+// Last modification   : 07/02/2019
 //==================================================================================================
+// 07/02/2019: tidied up solver structures using pointers [JC]
+// 26/01/2019: added some step-size change settings + cleaned up the old routine [JC]
 // 16/04/2018: added simple interpolation routine using the stored solutions
 // 15/10/2013: added adaptive stepsize control to PDE+ODE+ADE routine
 //
 // 03/01/2012: modified PDE + ODE solver to allow additional OAEs.
-//             
+//
 // 28/06/2011: added option that allows to solve PDE+ODE systems, where the boundary conditions
 //             are communicated as algebraic equations;
 //
-// 15/06/2011: set max order to 5; This was making the code a bit faster; 
+// 15/06/2011: set max order to 5; This was making the code a bit faster;
 //             tidied the code a bit;
 //==================================================================================================
 
@@ -73,7 +75,7 @@ namespace ODE_solver_Rec
         ODE_solver_Solution Stemp;
         ODE_solver_Solution *Sptr;
         ODE_solver_Solution *Snewptr, *Sguessptr;
-        ODE_solver_Solution *Snptr, *Snm1ptr, *Snm2ptr, *Snm3ptr, *Snm4ptr, *Snm5ptr;
+        ODE_solver_Solution *Snptr[6];
         //
         ODE_solver_matrix *Jacobian_ptr;
         //
