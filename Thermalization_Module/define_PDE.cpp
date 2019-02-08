@@ -762,18 +762,18 @@ void PDE_CODE_def(int neq, double z,
         //==========================================================================================
         // PDE 
         //==========================================================================================
-        compute_derivatives(yi, PDE_D.Ai, PDE_D.Bi, PDE_D, PDE_D.dyi, PDE_D.ddyi);
+        compute_derivatives(yi, PDE_D, PDE_D.dyi, PDE_D.ddyi);
         
 #ifdef OPENMP_ACTIVATED    
 #pragma omp parallel for default(shared)	
 #endif	
         for(int i=1; i<nx-1; i++)
         {
-            f[i] =PDE_D.ddyi[i];
-            f[i]+=PDE_D.dyi [i];
-            f[i]+=PDE_D.Ci  [i]*yi[i];
-            f[i]+=PDE_D.Di  [i];
-        } 
+            f[i] =PDE_D.Ai[i]*PDE_D.ddyi[i];
+            f[i]+=PDE_D.Bi[i]*PDE_D.dyi [i];
+            f[i]+=PDE_D.Ci[i]*yi[i];
+            f[i]+=PDE_D.Di[i];
+        }
         
         //==========================================================================================
         // ODE for Drho
@@ -807,12 +807,15 @@ void PDE_CODE_def(int neq, double z,
             //add_electron_scattering(z, DEF, xi, PDE_D.Ai, PDE_D.Bi, PDE_D.Ci, PDE_D.Di);
             
             int sel=1000;
-            cout << corr_v[sel] << " " << PDE_D.ddyi[sel]+PDE_D.dyi[sel]+PDE_D.Ci[sel]*yi[sel]+PDE_D.Di[sel] << endl;
+            cout << corr_v[sel] << " "
+                 << PDE_D.Ai[sel]*PDE_D.ddyi[sel]+PDE_D.Bi[sel]*PDE_D.dyi[sel]
+                   +PDE_D.Ci[sel]*yi[sel]+PDE_D.Di[sel] << endl;
             
             // add Kernel description and remove Kompaneetz terms
             for(int i=1; i<nx-1; i++)
                 if(xi[i]>xKmin && xi[i]<xKmax)
-                    f[i]+=corr_v[i]; //-(PDE_D.ddyi[i]+PDE_D.dyi[i]+PDE_D.Ci[i]*yi[i]+PDE_D.Di[i]);
+                    f[i]+=corr_v[i];
+                    //-(PDE_D.Ai[i]*PDE_D.ddyi[i]+PDE_D.Bi[i]*PDE_D.dyi[i]+PDE_D.Ci[i]*yi[i]+PDE_D.Di[i]);
 
             // restore state of A, B, C, D arrays
             //def_thermalization(z, xi, PDE_D.Ai, PDE_D.Bi, PDE_D.Ci, PDE_D.Di);
@@ -905,12 +908,12 @@ void PDE_CODE_def(int neq, double z,
 #endif
         for(int ind=1; ind<neq-2; ind++) // !! do not include boundary terms here !!
         {
-            if(defs_run.escattering)
+            if(defs_run.escattering)     // bug fixed, Feb 7th 2019, JC
             {
-                f[ind]+=PDE_D.ddyi[ind];
-                f[ind]+=4.0/xi[ind]*PDE_D.dyi[ind];
-                f[ind]+=DEF.Fx.chi_x[ind]*(4.0/xi[ind]-DEF.Fx.xi_x[ind]);
-                f[ind]*=DEF.Th_g*DEF.dtau_C_dz*pow(xi[ind], 2);
+                double D_xg=DEF.Th_g*DEF.dtau_C_dz*pow(xi[ind], 2);
+                f[ind]+=D_xg            *PDE_D.ddyi[ind];
+                f[ind]+=D_xg*4.0/xi[ind]*PDE_D.dyi [ind];
+                f[ind]+=D_xg*DEF.Fx.chi_x[ind]*(4.0/xi[ind]-DEF.Fx.xi_x[ind]);
             }
             
             f[ind]+=DEF.dCem_drho[ind]*yi[ind] + DEF.dDem_drho[ind];

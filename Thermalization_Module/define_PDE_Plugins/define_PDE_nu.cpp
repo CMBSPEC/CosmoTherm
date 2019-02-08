@@ -99,17 +99,17 @@ void PDE_CODE_def_no_Drho(int neq, double z,
         //==========================================================================================
         // PDE 
         //==========================================================================================
-        compute_derivatives(yi, PDE_D.Ai, PDE_D.Bi, PDE_D, PDE_D.dyi, PDE_D.ddyi);
+        compute_derivatives(yi, PDE_D, PDE_D.dyi, PDE_D.ddyi);
         
 #ifdef OPENMP_ACTIVATED    
 #pragma omp parallel for default(shared)	
 #endif	
         for(int i=1; i<(int)xi.size()-1; i++) 
         {
-            f[i] =PDE_D.ddyi[i];
-            f[i]+=PDE_D.dyi [i];
-            f[i]+=PDE_D.Ci  [i]*yi[i];
-            f[i]+=PDE_D.Di  [i];
+            f[i] =PDE_D.Ai[i]*PDE_D.ddyi[i];
+            f[i]+=PDE_D.Bi[i]*PDE_D.dyi [i];
+            f[i]+=PDE_D.Ci[i]*yi[i];
+            f[i]+=PDE_D.Di[i];
         } 
         
         //==========================================================================================

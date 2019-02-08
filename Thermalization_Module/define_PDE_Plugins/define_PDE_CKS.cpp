@@ -369,17 +369,17 @@ void PDE_CODE_def_CKS(int neq, double z,
         //==========================================================================================
         // PDE 
         //==========================================================================================
-        compute_derivatives(yi, PDE_D.Ai, PDE_D.Bi, PDE_D, PDE_D.dyi, PDE_D.ddyi);
+        compute_derivatives(yi, PDE_D, PDE_D.dyi, PDE_D.ddyi);
         
 #ifdef OPENMP_ACTIVATED    
 #pragma omp parallel for default(shared)	
 #endif	
         for(int i=1; i<(int)xi.size()-1; i++) 
         {
-            f[i] =PDE_D.ddyi[i];
-            f[i]+=PDE_D.dyi [i];
-            f[i]+=PDE_D.Ci  [i]*yi[i];
-            f[i]+=PDE_D.Di  [i];
+            f[i] =PDE_D.Ai[i]*PDE_D.ddyi[i];
+            f[i]+=PDE_D.Bi[i]*PDE_D.dyi [i];
+            f[i]+=PDE_D.Ci[i]*yi[i];
+            f[i]+=PDE_D.Di[i];
         } 
         
         //==========================================================================================
@@ -503,12 +503,12 @@ void PDE_CODE_def_CKS(int neq, double z,
         {
             double x2=pow(xi[ind], 2);
             
-            if(defs_run.escattering)
+            if(defs_run.escattering)     // bug fixed, Feb 7th 2019, JC
             {
-                f[ind]+=PDE_D.ddyi[ind];
-                f[ind]+=4.0/xi[ind]*PDE_D.dyi[ind];
-                f[ind]+=DEF.Fx.chi_x[ind]*(4.0/xi[ind]-DEF.Fx.xi_x[ind]);
-                f[ind]*=DEF.Th_g*kap*x2;
+                double D_xg=DEF.Th_g*kap*x2;
+                f[ind]+=D_xg            *PDE_D.ddyi[ind];
+                f[ind]+=D_xg*4.0/xi[ind]*PDE_D.dyi [ind];
+                f[ind]+=D_xg*DEF.Fx.chi_x[ind]*(4.0/xi[ind]-DEF.Fx.xi_x[ind]);
             }
             
             if(defs_run.emission)
