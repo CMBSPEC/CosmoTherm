@@ -596,7 +596,7 @@ void def_drho_dz(double z,
     //==============================================================================================
     // add some heating terms like in Recfast++ module...
     //==============================================================================================
-    double fvec[3];
+    double fvec[3]={0,0,0};
     evaluate_reionization_terms(z, DEF.Hz, DEF.Np/DEF.NH, DEF.NHeII/DEF.NH, 0.0, 0.0, fvec);
 
     if(z<1.5e+3 && defs_run.coll_cooling)
