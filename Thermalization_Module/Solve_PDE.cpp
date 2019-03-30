@@ -674,7 +674,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         // do time-step. This really is where all the action is happening
         //
         //================================================================================
-        int maxorder=6;
+        int maxorder=5;
         //if(zin<1.0e+5) maxorder=5;  // generally more numerically stable...
 
         if(inp_dPDE.include_photon_injection_decay)

@@ -96,7 +96,7 @@ struct define_PDE_runflags
         emission=1;
         escattering=1;
         
-        derivative_extrapolation=1; // derivative extrapolation
+        derivative_extrapolation=0; // derivative extrapolation
         
         include_distortion_Te_cooling=1;
         include_H_DCBR=1;
@@ -363,21 +363,41 @@ void compute_boundary_condition_Flux(int neq, int i,
 }
 
 //==================================================================================================
-void compute_boundary_condition_derivative_extrapol(const vector<double> &xi,
-                                                    const vector<double> &yi,
-                                                    double *f, int col)
+void compute_boundary_condition_derivative_extrapol_up(const vector<double> &xi,
+                                                       const vector<double> &yi,
+                                                       double *f, int col)
 {
     //==========================================================================================
     // use derivative to smoothly extrapolate
     //==========================================================================================
-    int nx=xi.size();
+    int nx=xi.size(), nr=nx-2;
     if(col==nx-1) f[nx-1]=-1.0;
-    else if(col==nx-2) f[nx-1]=1.0+(xi[nx-1]-xi[nx-2])/(xi[nx-2]-xi[nx-3]);
-    else if(col==nx-3) f[nx-1]=   -(xi[nx-1]-xi[nx-2])/(xi[nx-2]-xi[nx-3]);
+    else if(col==nr  ) f[nx-1]=1.0+log(xi[nx-1]/xi[nr])/log(xi[nr]/xi[nr-1]);
+    else if(col==nr-1) f[nx-1]=    log(xi[nx-1]/xi[nr])/log(xi[nr]/xi[nr-1]);
     else if(col<0)
     {
-        double y_b=yi[nx-2]+(yi[nx-2]-yi[nx-3])*(xi[nx-1]-xi[nx-2])/(xi[nx-2]-xi[nx-3]);
+        double y_b=yi[nr]+(yi[nr]-yi[nr-1])*log(xi[nx-1]/xi[nr])/log(xi[nr]/xi[nr-1]);
         f[nx-1]=y_b-yi[nx-1];
+    }
+
+    return;
+}
+
+//==================================================================================================
+void compute_boundary_condition_derivative_extrapol_low(const vector<double> &xi,
+                                                        const vector<double> &yi,
+                                                        double *f, int col)
+{
+    //==========================================================================================
+    // use derivative to smoothly extrapolate
+    //==========================================================================================
+    if(col==0) f[0]=-1.0;
+    else if(col==1) f[0]=1.0-log(xi[0]/xi[1])/log(xi[2]/xi[1]);
+    else if(col==2) f[0]=    log(xi[0]/xi[1])/log(xi[2]/xi[1]);
+    else if(col<0)
+    {
+        double y_b=yi[1]+(yi[2]-yi[1])*log(xi[0]/xi[1])/log(xi[2]/xi[1]);
+        f[0]=y_b-yi[0];
     }
     
     return;
@@ -396,6 +416,21 @@ void compute_boundary_condition_value(double y_val,
     if(col==nx-1) f[nx-1]=-1.0;
     else if(col<0) f[nx-1]=y_val-yi[nx-1];
     
+    return;
+}
+
+//==================================================================================================
+void compute_boundary_condition_inner_y1(const vector<double> &xi,
+                                         const vector<double> &yi,
+                                         double *f, int col)
+{
+    //==========================================================================================
+    // use given value
+    //==========================================================================================
+    if(col==0) f[0]=-1.0;
+    if(col==1) f[1]= 1.0;
+    else if(col<0) f[0]=yi[1]-yi[0];
+
     return;
 }
 
@@ -730,7 +765,7 @@ void PDE_CODE_def(int neq, double z,
     // choose with type of boundary condition
     //
     //==============================================================================================
-    int l_bound_D=0;    // 0: n=ne; 1: Flux condition
+    int l_bound_D=0;    // 0: n=ne; 1: Flux condition, 2: derivative-extrapolation
     int u_bound_D=1;    // 0: n=ne; 1: Flux condition, 2: derivative-extrapolation
     
     //if(!Get_initial_def_PDE().include_photon_injection_decay)
@@ -738,17 +773,21 @@ void PDE_CODE_def(int neq, double z,
     //u_bound_D=(iV.x_dec/(1.0+z)<xi.back() ? 1 : 3);
     if(iV.include_photon_injection_decay && xi.back()>500.0) u_bound_D=3;
     double y_up=1.0e-300;
+    // late time evolution of lower boundary
+    if(z<1.0e+3) l_bound_D=2;
     
     //==============================================================================================
     // set boundary condition [they are always required and only affect f[0] and f[nx-1]
     //==============================================================================================
     if(l_bound_D==0) compute_boundary_condition_BB_Te(neq, 0, DEF, xi, yi, f, col);
     else if(l_bound_D==1) compute_boundary_condition_Flux(neq, 0, DEF, xi, yi, PDE_D, f, col);
+    else if(l_bound_D==2) compute_boundary_condition_derivative_extrapol_low(xi, yi, f, col);
+    else if(l_bound_D==3) compute_boundary_condition_inner_y1(xi, yi, f, col);
     else throw_error("PDE_CODE_def", "lower boundary condition invalid", -1);
     
     if(u_bound_D==0) compute_boundary_condition_BB_Te(neq, nx-1, DEF, xi, yi, f, col);
     else if(u_bound_D==1) compute_boundary_condition_Flux(neq, nx-1, DEF, xi, yi, PDE_D, f, col);
-    else if(u_bound_D==2) compute_boundary_condition_derivative_extrapol(xi, yi, f, col);
+    else if(u_bound_D==2) compute_boundary_condition_derivative_extrapol_up(xi, yi, f, col);
     else if(u_bound_D==3) compute_boundary_condition_value(y_up, xi, yi, f, col);
     else throw_error("PDE_CODE_def", "upper boundary condition invalid", -1);
     
