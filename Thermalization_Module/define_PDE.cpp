@@ -96,7 +96,7 @@ struct define_PDE_runflags
         emission=1;
         escattering=1;
         
-        derivative_extrapolation=0; // derivative extrapolation
+        derivative_extrapolation=1; // derivative extrapolation
         
         include_distortion_Te_cooling=1;
         include_H_DCBR=1;
