@@ -7,7 +7,7 @@ CosmoTherm (Development version, 2019)
 
 :With contributions from: Boris Bolliet, Andrea Ravenni and Abir Sarkar (JBCA)
 
-::A flexible c++ code for solving several cosmological thermalization scenarios.
+A flexible c++ code for solving several cosmological thermalization scenarios.
 
 Compiling CosmoTherm and getting started
 ----------------------------------------------------------------------------------------------------
