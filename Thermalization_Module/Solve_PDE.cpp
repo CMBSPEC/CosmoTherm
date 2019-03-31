@@ -661,7 +661,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
 
         if(inp_dPDE.include_photon_injection_decay)
             update_errors_photon_inject(Sol_D.xarr, settings.initial.x_dec,
-                                            Sz, tols, ODE_Solver_info_PDE);
+                                        Sz, tols, ODE_Solver_info_PDE);
 
         //================================================================================
         // this is where the ODE is solved

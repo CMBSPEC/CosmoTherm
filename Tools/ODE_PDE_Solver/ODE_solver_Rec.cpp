@@ -551,8 +551,8 @@ namespace ODE_solver_Rec
         //==================================================================
         // evaluate the rhs of system  dy/dz == g(t,y)
         //==================================================================
-        SD.fcn_col_ptr(&neq, &z, &y[0], &f[0], col); 
-//      SD.fcn_col_ptr(&neq, &z, &y[0], &f[0], -1); 
+        //SD.fcn_col_ptr(&neq, &z, &y[0], &f[0], col);
+        SD.fcn_col_ptr(&neq, &z, &y[0], &f[0], -1);
         return;
     }
     
@@ -765,39 +765,24 @@ namespace ODE_solver_Rec
         //===============================================================================
         // fill Matrix with values
         //===============================================================================
-        if(SD.num_jac) 
+        void (*Jac_func)(int, int, double, double, double *, double *, ODE_Solver_data &);
+        
+        if(SD.num_jac) Jac_func=ODE_solver_jac_2p;
+        else Jac_func=ODE_solver_jac_user;
+        
+        for(int J=0; J<neq; J++)
         {
-            for(int J=0; J<neq; J++)
-            {   
-                ODE_solver_jac_2p(neq, J, z, Dz, y, &Jij[0], SD);
+            Jac_func(neq, J, z, Dz, y, &Jij[0], SD);
+            
+            for(int row=0; row<neq; row++)
+                if(Jij[row]!=0.0)
+                {
+                    Jac.A.push_back(Jij[row]);
+                    Jac.col.push_back(J);
+                    Jac.row.push_back(row);
                 
-                for(int row=0; row<neq; row++)
-                    if(Jij[row]!=0.0)
-                    {
-                        Jac.A.push_back(Jij[row]);
-                        Jac.col.push_back(J);
-                        Jac.row.push_back(row);
-                        
-                        if(J==row) Jac.diags.push_back((int)(Jac.A.size()-1));
-                    }
-            }
-        }
-        else 
-        {
-            for(int J=0; J<neq; J++)
-            {   
-                ODE_solver_jac_user(neq, J, z, Dz, y, &Jij[0], SD);
-
-                for(int row=0; row<neq; row++)
-                    if(Jij[row]!=0.0)
-                    {
-                        Jac.A.push_back(Jij[row]);
-                        Jac.col.push_back(J);
-                        Jac.row.push_back(row);
-                        
-                        if(J==row) Jac.diags.push_back((int)(Jac.A.size()-1));
-                    }
-            }
+                    if(J==row) Jac.diags.push_back((int)(Jac.A.size()-1));
+                }
         }
         
         if(mess==1) cout << " Number of non-zero elements = " << Jac.A.size() 
@@ -1466,36 +1451,22 @@ namespace ODE_solver_Rec
         //===============================================================================
         // fill Matrix with values
         //===============================================================================
-        if(SD.num_jac) 
+        void (*Jac_func)(int, int, double, double, double *, double *, ODE_Solver_data &);
+        
+        if(SD.num_jac) Jac_func=ODE_solver_jac_2p_param;
+        else Jac_func=ODE_solver_jac_user_param;
+
+        for(int J=0; J<neq; J++)
         {
-            for(int J=0; J<neq; J++)
-            {   
-                ODE_solver_jac_2p_param(neq, J, z, Dz, y, &Jij[0], SD);
+            Jac_func(neq, J, z, Dz, y, &Jij[0], SD);
+            
+            for(int row=0; row<neq; row++)
+            {
+                Jac.A[J+row*neq]=Jij[row];
+                Jac.col[J+row*neq]=J;
+                Jac.row[J+row*neq]=row;
                 
-                for(int row=0; row<neq; row++)
-                {
-                    Jac.A[J+row*neq]=Jij[row];
-                    Jac.col[J+row*neq]=J;
-                    Jac.row[J+row*neq]=row;
-                    
-                    if(J==row) Jac.diags[J]=(int)(Jac.A.size()-1);
-                }
-            }
-        }
-        else 
-        {
-            for(int J=0; J<neq; J++)
-            {   
-                ODE_solver_jac_user_param(neq, J, z, Dz, y, &Jij[0], SD);
-                
-                for(int row=0; row<neq; row++)
-                {
-                    Jac.A[J+row*neq]=Jij[row];
-                    Jac.col[J+row*neq]=J;
-                    Jac.row[J+row*neq]=row;
-                    
-                    if(J==row) Jac.diags[J]=(int)(Jac.A.size()-1);
-                }
+                if(J==row) Jac.diags[J]=(int)(Jac.A.size()-1);
             }
         }
         
@@ -3001,6 +2972,29 @@ namespace ODE_solver_Rec
 
     //===================================================================================
     //
+    // Check users Jacobian using numerical derivatives
+    //
+    //===================================================================================
+    void check_Jacobian_setup(int neq, int J, double z, double Dz, double *y,
+                              const vector<double> &Jij, ODE_Solver_data &SD)
+    {
+        vector<double> JijN(neq);
+
+        ODE_solver_jac_2p(neq, J, z, Dz, y, &JijN[0], SD);
+
+        for(int row=0; row<neq; row++)
+        if(fabs(JijN[row]-Jij[row])>fabs(1.0e-8*Jij[row]))
+        {
+            cout << " Element " << J << " " << row << " inconsistent " << endl;
+            cout << " User == " << Jij[row] << " || Numerical == " << JijN[row] << endl;
+        }
+
+        wait_f_r();
+        return;
+    }
+
+    //===================================================================================
+    //
     // Jacobian setup routine for PDE + ODE solver; it is assumed that jacobian setup is 
     // performed by user, but here the structure is saved. 
     //
@@ -3033,6 +3027,7 @@ namespace ODE_solver_Rec
         for(int J=0; J<SD.index_ODE; J++)
         {   
             ODE_solver_jac_user(neq, J, z, Dz, y, &Jij[0], SD);
+            if(SD.check_jacobian) check_Jacobian_setup(neq, J, z, Dz, y, Jij, SD);
             
             for(int row=0; row<SD.index_ODE; row++)
                 if(Jij[row]!=0.0 || (row==0 && J<=4) || (row==SD.index_ODE-1 && SD.index_ODE-5<=J))
@@ -3063,6 +3058,7 @@ namespace ODE_solver_Rec
         for(int J=SD.index_ODE; J<neq; J++)
         {   
             ODE_solver_jac_user(neq, J, z, Dz, y, &Jij[0], SD);
+            if(SD.check_jacobian) check_Jacobian_setup(neq, J, z, Dz, y, Jij, SD);
             
             //===========================================================================
             // for ode part ALL elements are saved
@@ -3082,6 +3078,8 @@ namespace ODE_solver_Rec
         
         if((int)Jac.diags.size()!=neq) cerr << " Hmmm. That should not happen... " << endl;
         
+        //wait_f_r();
+
         return;
     }        
     
@@ -3091,6 +3089,8 @@ namespace ODE_solver_Rec
                                                         ODE_solver_matrix &Jac,
                                                         ODE_Solver_data &SD, int mess=0)
     {
+        //if(z<=1.0e+5) Jac.A.clear();
+        
         if(Jac.A.size()==0)
         {
             ODE_solver_compute_Jacobian_Matrix_PDE_ODE_OAE_full(z, Dz, neq, y, Jac, SD, mess);

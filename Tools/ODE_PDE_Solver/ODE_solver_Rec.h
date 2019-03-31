@@ -71,6 +71,7 @@ namespace ODE_solver_Rec
         void (*fcn_col_ptr)(int *neq, double *z, double *y, double *f, int col);
         void (*fcn_col_para_ptr)(int *neq, double *z, double *y, double *f, int col, void *p);
         bool num_jac;
+        bool check_jacobian; // to check consistency of Jacobian
         //
         ODE_solver_Solution Stemp;
         ODE_solver_Solution *Sptr;
@@ -97,7 +98,7 @@ namespace ODE_solver_Rec
         int index_ODE, index_OAE;
         // to pass on parameters for the setup
         void *p;
-        int max_it;  // for iterative solution of full matrix problem
+        int max_it; // for iterative solution of full matrix problem
         
         void reset_Solver_Info()
         {
@@ -109,6 +110,7 @@ namespace ODE_solver_Rec
         ODE_Solver_data()
         {
             reset_Solver_Info();
+            check_jacobian=0; // to check consistency of Jacobian
         }
     };
     
