@@ -12,34 +12,34 @@ A flexible c++ code for solving several cosmological thermalization scenarios.
 Compiling CosmoTherm and getting started
 ----------------------------------------------------------------------------------------------------
 
-    Change in makefile:
+- Change in makefile:
 
-   The makefile is called Makefile.in
+The makefile is called Makefile.in
 
-   May need to be modified, as follows:
+May need to be modified, as follows:
 
-   CC=Chose your CC compiler (not clang if you use openmp) for instance, g++.
+CC=Chose your CC compiler (not clang if you use openmp) for instance, g++.
 
 - Prerequisites:
 
-   GSL Library, https://www.gnu.org/software/gsl/
+GSL Library, https://www.gnu.org/software/gsl/
 
-   XMGrace is optional, for continuous plotting of the solutions.
-   (download at http://plasma-gate.weizmann.ac.il/Grace/ or use ports / homebrew)
+XMGrace is optional, for continuous plotting of the solutions.
+(download at http://plasma-gate.weizmann.ac.il/Grace/ or use ports / homebrew)
 
 - To compile:
 
-   $ make tidy
+$ make tidy
 
-   $ make
+$ make
 
 - Different levels of Cleaning:
 
-   $ make tidy     (clean everything that was produced)
+$ make tidy     (clean everything that was produced)
 
-   $ make clean    (CosmoTherm file cleaning)
+$ make clean    (CosmoTherm file cleaning)
 
-   $ make cleanPDE (PDE part cleaning)
+$ make cleanPDE (PDE part cleaning)
 
 
 Running CosmoTherm
