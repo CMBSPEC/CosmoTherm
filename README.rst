@@ -35,11 +35,11 @@ XMGrace is optional, for continuous plotting of the solutions.
 
 - Different levels of Cleaning:
 
-   $ make tidy
+   $ make tidy     (clean everything that was produced)
 
-   $ make clean
+   $ make clean    (CosmoTherm file cleaning)
 
-   $ make cleanPDE
+   $ make cleanPDE (PDE part cleaning)
 
 
 Running CosmoTherm
