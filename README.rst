@@ -9,11 +9,10 @@ CosmoTherm (Development version, 2019)
 
 A flexible c++ code for solving several cosmological thermalization scenarios.
 
-
 Compiling CosmoTherm and getting started
 ----------------------------------------------------------------------------------------------------
 
-- Change in makefile:
+    Change in makefile:
 
    The makefile is called Makefile.in
 
