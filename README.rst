@@ -1,4 +1,3 @@
-
 ====================================================================================================
 CosmoTherm (Development version, 2019) 
 ====================================================================================================
@@ -12,14 +11,13 @@ A flexible c++ code for solving several cosmological thermalization scenarios.
 Compiling CosmoTherm and getting started
 ----------------------------------------------------------------------------------------------------
 
-''Change in makefile:
+- Change in makefile:
 
-The makefile is called Makefile.in
+    - The makefile is called Makefile.in
 
-May need to be modified, as follows:
+    - May need to be modified, as follows:
 
-CC=Chose your CC compiler (not clang if you use openmp) for instance, g++.
-''
+    - CC=Chose your CC compiler (not clang if you use openmp) for instance, g++.
 
 - Prerequisites:
 
