@@ -213,7 +213,7 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE, Cosmos &
         double yg=define_PDE::Get_yg();
         
         //================================================================================
-        if(show_messages>=3) 
+        if(RP.show_messages>=3)
             cout << " " << zs << " --> " << zout << " # " << output_count 
                  << " " << y_lower << " " << y_upper 
                  << " " << Sz.y.back() << " " << Te << endl;
@@ -256,7 +256,7 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE, Cosmos &
         
         output_count++;
         
-        if(show_messages>=2) cout << endl;
+        if(RP.show_messages>=2) cout << endl;
 
         zin=zout;
     }

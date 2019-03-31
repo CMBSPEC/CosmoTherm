@@ -123,6 +123,8 @@ int main(int narg, char *args[])
     {
         print_message(" Starting thermalization computation");
         
+        Set_verbosity_PDE_Solver(parameters.verbosity-1);
+
         if(heating_mode<=5 || heating_mode>=9)
         {
             No_careful_initial_part();  // Do not run extra finely at the beginning
