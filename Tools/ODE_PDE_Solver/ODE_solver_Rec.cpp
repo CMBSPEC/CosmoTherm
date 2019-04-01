@@ -167,14 +167,20 @@ namespace ODE_solver_Rec
         return;
     }
     
-    double Get_element(int c, int r, ODE_solver_matrix &Jac)
+    long Get_element_index(int c, int r, ODE_solver_matrix &Jac)
     {
-        for(unsigned int i=0; i<Jac.A.size(); i++) 
+        for(unsigned int i=0; i<Jac.A.size(); i++)
         {
-            if(c==Jac.col[i] && r==Jac.row[i]) return Jac.A[i];
+            if(c==Jac.col[i] && r==Jac.row[i]) return i;
         }
         
-        return 0.0;
+        return -1;
+    }
+    
+    double Get_element(int c, int r, ODE_solver_matrix &Jac)
+    {
+        long i=Get_element_index(c, r, Jac);
+        return (i==-1 ? 0.0 : Jac.A[i]);
     }
     
     void show_whole_matrix(ODE_solver_matrix &Jac, vector<double > &b)
@@ -184,6 +190,7 @@ namespace ODE_solver_Rec
         cout << endl;
         for(int r=0; r<(int)Jac.diags.size(); r++)
         {
+            cout << r << " : ";
             for(int c=0; c<(int)Jac.diags.size(); c++) 
             {
                 cout.width(4);
@@ -2808,6 +2815,7 @@ namespace ODE_solver_Rec
         for(int k=0; k<nAe; k++)   Jac.A[Jac.diags[iAe+k]-(iAe+k)+row]/=el0;
         b[row]/=el0;
         
+        //show_whole_matrix(Jac, b);
         return;
     }
     
@@ -2824,8 +2832,14 @@ namespace ODE_solver_Rec
             int m=Jac.diags[row+c]-c;
             for(int k=1; k<=krow; k++) Jac.A[m+k]  -=el_ij[k]*Jac.A[m];
             
-            int mAe=(row+c<iAe-1 ? Jac.diags[row+c+1]-2-nAe : Jac.diags[row+c]+1);
+            //int mAe=(row+c<iAe-1 ? Jac.diags[row+c+1]-2-nAe : Jac.diags[row+c]+1); // first few rows were incorrect
+            int mAe=(iAe-(row+c)>5 ? Jac.diags[row+c]+2+nAe : Jac.diags[row+c]+iAe-(row+c));
             for(int k=0; k<  nAe; k++) Jac.A[mAe+k]-=el_ij[krow+1+k]*Jac.A[m];
+
+            // useful for checks [JC]
+            //cout << row+c << " " << mAe+0 << " " << Get_element_index(row+c, b.size()-nAe, Jac) << " ";
+            //for(int k=0; k<nAe; k++) Jac.A[Get_element_index(row+c, b.size()-nAe, Jac)]-=el_ij[krow+1+k]*Jac.A[m];
+            //cout << scientific << Jac.A[mAe+0] << endl;
         }
 
         for(int c=0; c<nAe; c++)
@@ -2835,6 +2849,8 @@ namespace ODE_solver_Rec
             for(int k=0; k<  nAe; k++) Jac.A[m-row+iAe+k]-=el_ij[krow+1+k]*Jac.A[m];
         }
         
+        //show_whole_matrix(Jac, b);
+
         return;
     }    
     
@@ -2849,6 +2865,8 @@ namespace ODE_solver_Rec
         int nAe=neq-index_Ae, nPDE=index_Ae;
         double *el_ij=new double[5+nAe];
         
+        //show_whole_matrix(Jac, b);
+
         //===============================================================================
         // eliminate 0. column
         //===============================================================================
