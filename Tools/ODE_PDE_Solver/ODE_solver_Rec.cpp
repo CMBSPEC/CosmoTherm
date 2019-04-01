@@ -2981,13 +2981,15 @@ namespace ODE_solver_Rec
                               const vector<double> &Jij, ODE_Solver_data &SD)
     {
         vector<double> JijN(neq);
+        double eps=1.0e-4;
 
         ODE_solver_jac_2p(neq, J, z, Dz, y, &JijN[0], SD);
 
         for(int row=0; row<neq; row++)
-        if(fabs(JijN[row]-Jij[row])>fabs(1.0e-4*Jij[row]))
+        if(fabs(JijN[row]-Jij[row])>fabs(eps*Jij[row]))
         {
-            cout << " Element " << row << " " << J << " inconsistent " << endl;
+            cout << " Element " << row << " " << J
+                 << " inconsistent at relative level ~" << eps << endl;
             cout << " User == " << Jij[row] << " || Numerical == " << JijN[row] << endl;
         }
 
