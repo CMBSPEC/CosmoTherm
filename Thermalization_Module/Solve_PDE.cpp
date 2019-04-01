@@ -368,6 +368,7 @@ double set_dz_step(double zs, double zin, double zlast_Tshift, double dz_z, doub
     //================================================================================
     //if(zin<5.0e+4) dz_z_curr=min(dz_z_curr, 0.1);
     //if(zin<1.0e+4) dz_z_curr=min(dz_z_curr, 0.05);
+    if(zin<1.0e+1) dz_z_curr=min(dz_z_curr, 0.05);
     
     return dz_z_curr;
 }
@@ -725,7 +726,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         {
             double Tg_eff=define_PDE::Get_Tg_eff_rho();
             
-            output_temperature_solution(outputs.Te_file, zout, Te, Tg, Tz, Tg_eff);
+            output_temperature_solution(outputs.Te_file, zout, Te, Tg, Tz, Tg_eff, cosm);
             output_ye_solution(outputs.ye_file, zout, ye, Dye, yg);
         }
 

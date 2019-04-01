@@ -128,14 +128,16 @@ string create_parameter_info(const inputs_def_PDE &settings, double T0)
 //
 //==================================================================================================
 void output_temperature_solution(ofstream &ofile, double zout,
-                                 double Te, double Tg, double Tz, double Tg_eff)
+                                 double Te, double Tg, double Tz, double Tg_eff, Cosmos &cosm)
 {
     ofile << zout << " "
           << Te << " " << Te/Tg-1.0 << " " << fabs(Te/Tg-1.0) << " "
           << Tg_eff << " " << Tg_eff/Tg-1.0 << " " << fabs(Tg_eff/Tg-1.0) << " "
           //
           << Tz << " " << Te/Tz-1.0 << " " << fabs(Te/Tz-1.0) << " "
-          << Tg_eff << " " << Tg_eff/Tz-1.0 << " " << fabs(Tg_eff/Tz-1.0)
+          << Tg_eff << " " << Tg_eff/Tz-1.0 << " " << fabs(Tg_eff/Tz-1.0) << " "
+          //
+          << cosm.Te(zout) << " " << cosm.TCMB(zout) << " "
           << endl;
     
     return;

@@ -225,7 +225,7 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE, Cosmos &
         {
             double Tg_eff=define_PDE::Get_Tg_eff_rho();
             
-            output_temperature_solution(outputs.Te_file, zout, Te, Tg, Tz, Tg_eff);
+            output_temperature_solution(outputs.Te_file, zout, Te, Tg, Tz, Tg_eff, cosm);
             output_ye_solution(outputs.ye_file, zout, ye, Dye, yg);
         }
         

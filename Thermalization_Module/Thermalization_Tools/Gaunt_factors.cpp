@@ -132,12 +132,12 @@ double Gaunt_fac_BR(double x, double Tg, double Te,
     double Th_e=const_kb_mec2*Te, G0;
 
 #ifdef BR_rel
-    if(Te>500.0) G0=Gaunt_nr_Itoh(1, xe, Th_e)*(Np+NHeII)+4.0*Gaunt_nr_Itoh(2, xe, Th_e)*NHeIII;
+    if(Te>500.0 && xe>1.0e-4 && xe<20.0) G0=Gaunt_nr_Itoh(1, xe, Th_e)*(Np+NHeII)+4.0*Gaunt_nr_Itoh(2, xe, Th_e)*NHeIII;
     else G0=Gaunt_nr(1, xe, Th_e)*(Np+NHeII)+4.0*Gaunt_nr(2, xe, Th_e)*NHeIII;
 #else // non-relativistic BR Gaunt factors from Burigana or Draine
     G0=Gaunt_nr(1, xe, Th_e)*(Np+NHeII)+4.0*Gaunt_nr(2, xe, Th_e)*NHeIII;
 #endif
-    
+    //if(G0<0.0) cout << x << " " << x*Tg/Te << " " << Gaunt_nr(1, xe, Th_e) << " " << Gaunt_nr(2, xe, Th_e) << endl;
     return Gaunt_kappa_br*G0*pow(phi, -3)*pow(Th_e,-3.5);
 }
 
