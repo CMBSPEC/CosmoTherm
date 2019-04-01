@@ -13,6 +13,7 @@
 // first implementation: June  2011
 //
 //==================================================================================================
+// 31.03.2019: fixed bugs in Flux boundary condition and emission term contribution to rho [JC]
 // 22.08.2018: reworked Jacobian setup [JC]
 // 22.08.2018: added Ly-c absorption switch [JC]
 // 02.08.2018: added control of Te cooling terms and buffer region for emission / scatt integrals
@@ -330,33 +331,28 @@ void compute_boundary_condition_Flux(int neq, int i,
                                      double *f, int col)
 {
     //==========================================================================================
-    // boundary condition using dDn/dx + phi * Dn * (1+2 n_0) + DTe/Te * zeta == 0
+    // boundary condition using dDn/dx + phi * Dn * (1+2 n_0) + DTe/Te * chi == 0
     //------------------------------------------------------------------------------------------
-    // here xi == 2 n_0+1 and zeta = dxi_dx/2 and DTe/Te = - Dphi
+    // here xi == 2 n_0+1 and chi = -n_0 (1+n_0) and DTe/Te = - Dphi = 1-phi
     //==========================================================================================
-    int offset=0;
-    if(i>0) offset=4;
+    int offset=(i>0 ? 4 : 0);
     
-    if(col==i) f[i]=DEF.phi+PDE_D.LG.dli_dx[i][0+offset]/DEF.Fx.xi_x[i];
-    else if(col==i+0-offset) f[i]=PDE_D.LG.dli_dx[i][0]/DEF.Fx.xi_x[i+0-offset];
-    else if(col==i+1-offset) f[i]=PDE_D.LG.dli_dx[i][1]/DEF.Fx.xi_x[i+1-offset];
-    else if(col==i+2-offset) f[i]=PDE_D.LG.dli_dx[i][2]/DEF.Fx.xi_x[i+2-offset];
-    else if(col==i+3-offset) f[i]=PDE_D.LG.dli_dx[i][3]/DEF.Fx.xi_x[i+3-offset];
-    else if(col==i+4-offset) f[i]=PDE_D.LG.dli_dx[i][4]/DEF.Fx.xi_x[i+4-offset];
+    if(col==i) f[i]=DEF.phi*DEF.Fx.xi_x[i]+PDE_D.LG.dli_dx[i][0+offset];
+    else if(col==i+0-offset) f[i]=PDE_D.LG.dli_dx[i][0];
+    else if(col==i+1-offset) f[i]=PDE_D.LG.dli_dx[i][1];
+    else if(col==i+2-offset) f[i]=PDE_D.LG.dli_dx[i][2];
+    else if(col==i+3-offset) f[i]=PDE_D.LG.dli_dx[i][3];
+    else if(col==i+4-offset) f[i]=PDE_D.LG.dli_dx[i][4];
     else if(col==neq-1)
     {
-        f[i] =-yi[i]*DEF.phi*DEF.phi;                      // dphi/dDrho=-phi^2
-        f[i]+=-DEF.Fx.dlnxi_dx[i]/2.0 / DEF.rho / DEF.rho; // dDphi/dDrho=1/rho^2
+        f[i] =-DEF.phi*DEF.phi*DEF.Fx.xi_x [i]*yi[i]; // dphi /dDrho=-phi^2
+        f[i]+= DEF.phi*DEF.phi*DEF.Fx.chi_x[i];       // dDphi/dDrho=-phi^2 [JC: sign error]
     }
     else if(col<0)
     {
-        f[i] =yi[i]*DEF.phi;
-        for(int m=0; m<5; m++) f[i]+=PDE_D.LG.dli_dx[i][m]/DEF.Fx.xi_x[i]*yi[i+m-offset];
-        f[i]+=-DEF.Dphi*DEF.Fx.dlnxi_dx[i]/2.0;
-        
-//        // use time-derivative of rho to close boundary condition
-//        DEF.drho_dy_u=f[neq-1]/DEF.Th_e/V.dtau_C_dz;
-//        f[ku]+=(DEF.Fx.n_plx[ku]+yi[ku])*DEF.phi*DEF.drho_dy_u/xi[ku]/DEF.Fx.xi_x[ku];
+        f[i] = DEF.phi *DEF.Fx.xi_x [i]*yi[i];
+        f[i]+=-DEF.Dphi*DEF.Fx.chi_x[i];
+        for(int m=0; m<5; m++) f[i]+=PDE_D.LG.dli_dx[i][m]*yi[i+m-offset]; // dDn/dx terms
     }
     
     return;
@@ -973,14 +969,14 @@ void PDE_CODE_def(int neq, double z,
         
         // did partial integration by hand
         if(defs_run.include_distortion_Te_cooling)
-            f[neq-1]+=pow(xi[col], 4) * (DEF.Fx.xi_x[col]-4.0/xi[col]*DEF.rho);
+            f[neq-1]+= pow(xi[col], 3) * (xi[col]*DEF.Fx.xi_x[col]-4.0*DEF.rho);
         
         if(defs_run.include_H_DCBR)
-            f[neq-1]+=-pow(xi[col], 3) * DEF.Cem[col] / DEF.Th_g;
+            f[neq-1]+=-pow(xi[col], 3) * DEF.Cem[col] / DEF.Th_g / DEF.dtau_C_dz;
 
         // virtual emission of Ly-c photons
         if(Get_initial_def_PDE().include_Lyc_absorption)
-            f[neq-1]+=-pow(xi[col], 2) * DEF.K_Lyc_x[col] / DEF.Th_g;
+            f[neq-1]+=-pow(xi[col], 2) * DEF.K_Lyc_x[col] / DEF.Th_g / DEF.dtau_C_dz;
         
         f[neq-1]*=DEF.kappa_g_h*PDE_D.LG.Int_li[col];
     }

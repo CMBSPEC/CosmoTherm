@@ -10,8 +10,9 @@
 // Author: Jens Chluba with contributions from Geoff Vasil at CITA
 //
 // First implementation: 12/01/2010
-// Last modification   : 07/02/2019
+// Last modification   : 31/03/2019
 //==================================================================================================
+// 31/03/2019: added Jacobian matrix setup check, which is useful for debugging [JC]
 // 07/02/2019: tidied up solver structures using pointers [JC]
 // 26/01/2019: added some step-size change settings + cleaned up the old routine [JC]
 // 16/04/2018: added simple interpolation routine using the stored solutions
@@ -580,7 +581,7 @@ namespace ODE_solver_Rec
         double y0=y[col], Dyj=y[col]*1.0e-8, eps=1.0e-12;
         if(y0==0.0) Dyj=1.0e-8;
         
-        vector<double> fp1(neq), fm1(neq);
+        vector<double> fp1(neq), f0(neq), fm1(neq);
 
         //===============================================================================
         // derivatives with respect to Xj.
@@ -594,7 +595,8 @@ namespace ODE_solver_Rec
         ODE_solver_f_col(neq, z, &y[0], &fm1[0], col, SD);
         // restore y again
         y[col]=y0;
-        
+        ODE_solver_f_col(neq, z, &y[0], &f0[0], col, SD); // required for consistency
+
         //===============================================================================
         // define numerical derivative
         //===============================================================================
@@ -2983,13 +2985,13 @@ namespace ODE_solver_Rec
         ODE_solver_jac_2p(neq, J, z, Dz, y, &JijN[0], SD);
 
         for(int row=0; row<neq; row++)
-        if(fabs(JijN[row]-Jij[row])>fabs(1.0e-8*Jij[row]))
+        if(fabs(JijN[row]-Jij[row])>fabs(1.0e-4*Jij[row]))
         {
-            cout << " Element " << J << " " << row << " inconsistent " << endl;
+            cout << " Element " << row << " " << J << " inconsistent " << endl;
             cout << " User == " << Jij[row] << " || Numerical == " << JijN[row] << endl;
         }
 
-        wait_f_r();
+        //wait_f_r();
         return;
     }
 
@@ -3077,8 +3079,6 @@ namespace ODE_solver_Rec
                          << ". Full matrix has " << neq*neq << " elements " << endl;
         
         if((int)Jac.diags.size()!=neq) cerr << " Hmmm. That should not happen... " << endl;
-        
-        //wait_f_r();
 
         return;
     }        

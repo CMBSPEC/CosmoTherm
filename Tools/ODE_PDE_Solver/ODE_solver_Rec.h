@@ -10,8 +10,9 @@
 // Author: Jens Chluba with contributions from Geoff Vasil at CITA
 //
 // First implementation: 12/01/2010
-// Last modification   : 07/02/2019
+// Last modification   : 31/03/2019
 //==================================================================================================
+// 31/03/2019: added Jacobian matrix setup check, which is useful for debugging [JC]
 // 07/02/2019: tidied up solver structures using pointers [JC]
 // 26/01/2019: added some step-size change settings + cleaned up the old routine [JC]
 // 16/04/2018: added simple interpolation routine using the stored solutions
