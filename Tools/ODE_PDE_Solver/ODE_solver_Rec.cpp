@@ -1274,6 +1274,45 @@ namespace ODE_solver_Rec
     
     //===================================================================================
     //
+    // polynomial interpolation using old function values
+    //
+    //===================================================================================
+    void ODE_Solver_interpolate(int order,
+                                ODE_solver_Solution *Sn[6],
+                                ODE_solver_Solution &Sn_interpol)
+    {
+        if(order<1 || order>6)
+            throw_error("ODE_Solver_interpolate", "check order", 1);
+
+        double Dzn[6]={0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+        double rho[6]={1.0, 1.0, 1.0, 1.0, 1.0, 1.0};
+
+        // interpolation coefficients
+        for(int k=0; k<order; k++) Dzn[k]=Sn_interpol.z-Sn[k]->z;
+
+        for(int k=0; k<order; k++)
+            for(int j=0; j<order; j++)
+                if(k!=j) rho[k]*=Dzn[j]/(Sn[k]->z-Sn[j]->z);
+
+        // add up different orders of the polynomial
+        for(int i=0; i<(int)Sn[0]->y.size(); i++)
+        {
+            double y=0.0, dy=0.0;
+            for(int mo=order-1; mo>=0; mo--)
+            {
+                y +=rho[mo]*Sn[mo]->y [i];
+                dy+=rho[mo]*Sn[mo]->dy[i];
+            }
+
+            Sn_interpol.y [i]=y;
+            Sn_interpol.dy[i]=dy;
+        }
+
+        return;
+    }
+
+    //===================================================================================
+    //
     // Functions for the ODE solver (error checking)
     //
     //===================================================================================
@@ -3166,7 +3205,7 @@ namespace ODE_solver_Rec
         
         //===============================================================================
         int Jac_loops=0, Jac_loops_max=10;
-        int mess=verbosity_ODE_solver;
+        int mess=verbosity_ODE_solver-1;
         
         //===============================================================================
         // set initial values for iteration: extrapolate from z --> zout to get yguess.
@@ -3296,7 +3335,7 @@ namespace ODE_solver_Rec
             {
                 converged=1;
                 if(mess>=1) cout << " Reach maximal number of iterations ( "
-                     << Jac_loops_max << " )" << endl;
+                                 << Jac_loops_max << " )" << endl;
             }
             
             if(mess>=1) cout << "\033[2K" << " zout= " << zout 
@@ -3335,34 +3374,16 @@ namespace ODE_solver_Rec
     // This is the assumes structure: bc, 1, 2, ..., nPDE-3, nPDE-2, bc, nODE, nOAE. 
     //
     //==============================================================================================
+    // Apr 12th, 2019: overshooting allowed [BB & JC]
     // Oct 15th, 2013: added adaptive step-size control; Dz_in < Dz < Dz_max will be ensured;
     // to use this option make sure that NOT all relative errors are == 0
     // if this option is not required just set Dz_in==Dz_max (error control will have no effect)
     //==============================================================================================
-    int ODE_Solver_Solve_history_PDE_ODE_OAE(double zs, double zend,
-                                             double Dz_in, double Dz_max,
-                                             ODE_solver_Solution &Sz, 
-                                             ODE_Solver_data &ODE_Solver_info,
-                                             int nODE, int nOAE, int setmaxorder)
+    int ODE_Solver_Solve_history_PDE_ODE_OAE_run(double zs, double zend, double zcrit,
+                                                 double Dz_in, double Dz_max,
+                                                 ODE_Solver_data &ODE_Solver_info,
+                                                 int nODE, int nOAE, int setmaxorder)
     {   
-        if(ODE_Solver_info.Snewptr==NULL)
-        {
-            cout << " ODE_Solver_Solve_history_PDE_ODE_OAE ::"
-                 << " please set up the memory first! Exiting." 
-                 << endl;
-            exit(0);
-        }
-        //===========================================================================
-        // storing number of PDEs
-        //===========================================================================
-        set_equation_indices(Sz.y.size()-nODE-nOAE, nODE, nOAE, ODE_Solver_info);
-            
-        //===========================================================================
-        // define integration direction
-        //===========================================================================
-        if(zs>zend) ODE_Solver_info.direction=1;
-        else ODE_Solver_info.direction=-1;
-        
         //===========================================================================
         // setup
         //===========================================================================
@@ -3370,13 +3391,13 @@ namespace ODE_solver_Rec
         double Dz_z=max(Dz_in/zs, ODE_Solver_info.Dz_z_last), Dz_z_max;
         int LAerror=0;
         int maxorder=setmaxorder;
-        int messflag=0;
+        int messflag=0, nsteps=0;
         
         //===========================================================================
         // set initial step-size
         //===========================================================================
-        if(zs!=0.0) Dz_z_max=fabs((zend-zs)/zs);
-        else Dz_z_max=fabs(zend-zs);
+        if(zs!=0.0) Dz_z_max=fabs((zcrit-zs)/zs);
+        else Dz_z_max=fabs(zcrit-zs);
         
         if(Dz_max!=0.0 && zs!=0.0) Dz_z_max=Dz_max/zs;
         
@@ -3392,18 +3413,18 @@ namespace ODE_solver_Rec
         do{ 
             if(ODE_Solver_info.direction==1) 
             {
-                if(zin<0.0) zout=max(zin*(1.0+Dz_z), zend);
-                else if(zin>ODE_Solver_info.tolSol) zout=max(zin*(1.0-Dz_z), zend);
-                else zout=max(-ODE_Solver_info.tolSol, zend);
+                if(zin<0.0) zout=max(zin*(1.0+Dz_z), zcrit);
+                else if(zin>ODE_Solver_info.tolSol) zout=max(zin*(1.0-Dz_z), zcrit);
+                else zout=max(-ODE_Solver_info.tolSol, zcrit);
             }
             else
             {
-                if(zin<-ODE_Solver_info.tolSol) zout=min(zin*(1.0-Dz_z), zend);
-                else if(zin>0.0) zout=min(zin*(1.0+Dz_z), zend);
-                else zout=min(ODE_Solver_info.tolSol, zend);
+                if(zin<-ODE_Solver_info.tolSol) zout=min(zin*(1.0-Dz_z), zcrit);
+                else if(zin>0.0) zout=min(zin*(1.0+Dz_z), zcrit);
+                else zout=min(ODE_Solver_info.tolSol, zcrit);
             }
             // avoid taking tiny last step [JC Aug 2018]
-            if(abs(zend-zout)<=Dz_in*1.0e-2) zout=zend;
+            if(abs(zcrit-zout)<=Dz_in*1.0e-2) zout=zcrit;
             
             LAerror=ODE_Solver_compute_new_Solution_PDE_ODE_OAE(ODE_Solver_info.order, zout,
                                                                 ODE_Solver_info.tolSol, 
@@ -3411,6 +3432,8 @@ namespace ODE_solver_Rec
                                                                 ODE_Solver_info.Snewptr, 
                                                                 ODE_Solver_info.Snptr);
             
+            nsteps++;                  // count steps/attempts
+
             if(LAerror==1)
             {
                 LAerror=0;
@@ -3424,7 +3447,7 @@ namespace ODE_solver_Rec
                 // estimate error and next possible stepsize
                 //--------------------------------------------------------
                 ODE_Solver_estimate_error_and_next_possible_step_size(ODE_Solver_info.order,
-                                                                      zin, zout, zend, Dz_z,
+                                                                      zin, zout, zcrit, Dz_z,
                                                                       Dz_z_max, ODE_Solver_info,
                                                                       *ODE_Solver_info.Snewptr,
                                                                       ODE_Solver_info.Snptr,
@@ -3455,45 +3478,127 @@ namespace ODE_solver_Rec
         while(ODE_Solver_info.direction*zout>ODE_Solver_info.direction*zend);
 
         //===========================================================================
-        // if run was accepted then Snptr contains new solution!!!
+        // save last step-size
         //===========================================================================
         ODE_Solver_info.Dz_z_last=Dz_z;
-        //
-        Sz.z =ODE_Solver_info.Snptr[0]->z;
-        Sz.y =ODE_Solver_info.Snptr[0]->y;
-        Sz.dy=ODE_Solver_info.Snptr[0]->dy;
+        
+        if(verbosity_ODE_solver>0) cout << " Number of steps/attempts = " << nsteps << endl;
 
         return 0;
     }
     
     
     //==============================================================================================
+    // driver routine with overshooting up to z==zcrit
+    //==============================================================================================
+    int ODE_Solver_Solve_history_PDE_ODE_OAE(double zs, double zend, double zcrit,
+                                             double Dz_in, double Dz_max,
+                                             ODE_solver_Solution &Sz,
+                                             ODE_Solver_data &ODE_Solver_info,
+                                             int nODE, int nOAE, int setmaxorder)
+    {
+        if(ODE_Solver_info.Snewptr==NULL)
+            throw_error("ODE_Solver_Solve_history_PDE_ODE_OAE",
+                        "please set up the memory first! Exiting.", 1);
+
+        if(verbosity_ODE_solver>0) cout << " computing solution " << endl;
+
+        //===========================================================================
+        // storing number of PDEs
+        //===========================================================================
+        int neq=Sz.y.size();
+        set_equation_indices(neq-nODE-nOAE, nODE, nOAE, ODE_Solver_info);
+
+        //===========================================================================
+        // define integration direction
+        //===========================================================================
+        double zlast=ODE_Solver_info.Snptr[0]->z;
+        if(zs>zend) ODE_Solver_info.direction=1;
+        else ODE_Solver_info.direction=-1;
+
+        if(ODE_Solver_info.direction*zs<ODE_Solver_info.direction*zlast)
+            throw_error("ODE_Solver_Solve_history_PDE_ODE_OAE",
+                        "this should never happen", 2);
+        
+        //===========================================================================
+        // check if run is needed [if order == 1 --> only one solution known]
+        //===========================================================================
+        if(ODE_Solver_info.direction*zend<ODE_Solver_info.direction*zlast ||
+           ODE_Solver_info.order==1)
+        {
+            if(verbosity_ODE_solver>0) cout << " calling solver " << endl;
+
+            ODE_Solver_Solve_history_PDE_ODE_OAE_run(zlast, zend, zcrit,
+                                                     Dz_in, Dz_max,
+                                                     ODE_Solver_info,
+                                                     nODE, nOAE, setmaxorder);
+        }
+
+        //===========================================================================
+        // interpolate or just copy solution
+        //===========================================================================
+        if(zend==ODE_Solver_info.Snptr[0]->z)
+        {
+            if(verbosity_ODE_solver>0) cout << " Copying solution " << endl;
+
+            Sz.z=zend;
+            Sz.y =ODE_Solver_info.Snptr[0]->y;
+            Sz.dy=ODE_Solver_info.Snptr[0]->dy;
+        }
+        else
+        {
+            if(verbosity_ODE_solver>0) cout << " Interpolating solution " << endl;
+
+            ODE_Solver_Interpolate_Solution(zend, ODE_Solver_info, Sz);
+        }
+
+        return 0;
+    }
+
+    //==============================================================================================
+    // driver routine without overshooting
+    //==============================================================================================
+    int ODE_Solver_Solve_history_PDE_ODE_OAE(double zs, double zend,
+                                             double Dz_in, double Dz_max,
+                                             ODE_solver_Solution &Sz,
+                                             ODE_Solver_data &ODE_Solver_info,
+                                             int nODE, int nOAE, int setmaxorder)
+    {
+        // call overshooting routine with zcrit == zend
+        return ODE_Solver_Solve_history_PDE_ODE_OAE(zs, zend, zend, Dz_in, Dz_max,
+                                                    Sz, ODE_Solver_info,
+                                                    nODE, nOAE, setmaxorder);
+    }
+
+    //==============================================================================================
     // to obtain interpolated solution between zs and ze. The solver should have been run before
     // and the solution at ze should be available already.
-    //----------------------------------------------------------------------------------------------
-    // Comment: use with caution...
     //==============================================================================================
     int ODE_Solver_Interpolate_Solution(double z,
                                         ODE_Solver_data &ODE_Solver_info,
-                                        vector<double> &yarr)
+                                        ODE_solver_Solution &Sn)
     {
-        ODE_solver_Solution Sn_interpol=*ODE_Solver_info.Snptr[0];
-        
         double zend=ODE_Solver_info.Snptr[0]->z;
-        double zs  =ODE_Solver_info.Snptr[ODE_Solver_info.order]->z;
+        double zs  =ODE_Solver_info.Snptr[ODE_Solver_info.order-1]->z;
 
         if(!(ODE_Solver_info.direction*zs>=ODE_Solver_info.direction*z &&
              ODE_Solver_info.direction*z>=ODE_Solver_info.direction*zend))
+            
+            throw_error("ODE_Solver_Interpolate_Solution", "not for extrapolation!", 1);
+
+        Sn.z=z;
+        ODE_Solver_interpolate(ODE_Solver_info.order, ODE_Solver_info.Snptr, Sn);
+        
+        //-----------------------------------------------------------------------
+        // call ODE setup on interpolated solution to get dy instead of interpol
+        //-----------------------------------------------------------------------
+        //ODE_solver_f(neq, zend, &Sz.y[0], &Sz.dy[0], ODE_Solver_info);
+        
+        if(verbosity_ODE_solver>1)
         {
-            cerr << " ODE_Solver_Interpolate_Solution:: not for extrapolation! " << endl;
-            exit(1);
+            cout << " zs= " << zs << " z= " << z << " zend= " << zend << endl;
+            if(z<1.0e+4) wait_f_r();
         }
-        
-        Sn_interpol.z=z;
-        
-        ODE_Solver_extrapolate_ynp1(ODE_Solver_info.order, Sn_interpol, ODE_Solver_info.Snptr);
-        
-        for(int k=0; k<(int)Sn_interpol.y.size(); k++) yarr[k]=Sn_interpol.y[k];
         
         return 0;
     }

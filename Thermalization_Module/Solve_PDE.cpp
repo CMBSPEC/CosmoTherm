@@ -638,7 +638,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         dz=-dz_z_curr*zin;
         zout=max(ze, zin+dz);
 
-        double Dzm=fabs(dz)/1.0;        // maximal and minimal step;
+        double Dzm=fabs(dz)*15.0;        // maximal and minimal step;
         double Dzl=fabs(dz)/1.0e+2;     // usually enough to just use dz
 
         if(RP.show_messages>=2)
@@ -667,7 +667,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         //================================================================================
         // this is where the ODE is solved
         //================================================================================
-        ODE_Solver_Solve_history_PDE_ODE_OAE(zin, zout, Dzl, Dzm, Sz,
+        ODE_Solver_Solve_history_PDE_ODE_OAE(zin, zout, 0.0, Dzl, Dzm, Sz,
                                              ODE_Solver_info_PDE, 1, 0, maxorder);
         
         //================================================================================
