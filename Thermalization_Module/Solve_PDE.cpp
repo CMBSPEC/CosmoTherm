@@ -593,6 +593,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     //==============================================================================================
     int last_reset=0, count_T_reset=0;
     double zin=zs, zout=zs, dz=0.0, dz_z_curr=dz_z;
+    double time_fac=4.0; // increase time factor to have more intermediate outputs
     double z_last_Tshift=zs;
     do
     {
@@ -635,12 +636,12 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         //================================================================================
         // set redshift variables
         //================================================================================
-        dz=-dz_z_curr*zin;
+        dz=-dz_z_curr*zin/time_fac;
         zout=max(ze, zin+dz);
 
         //double Dzm=fabs(dz)/1.0;        // maximal and minimal step;
         //double Dzm=fabs(dz)*6.0;        // maximal and minimal step;
-        double Dzm=fabs(0.3*zin);       // maximal and minimal step;
+        double Dzm=fabs(0.5*zin);       // maximal and minimal step;
         double Dzl=fabs(dz)/1.0e+4;     // usually enough to just use dz
 
         if(RP.show_messages>=2)
