@@ -774,8 +774,11 @@ void output_Grace_high_frequency_case(double zout,
             G1_y_max=max(G1_y_max, DTg_Tg); G1_y_min=min(G1_y_min, DTg_Tg);
         }
 
-        GracePrintf("G3.s0 point %10.40f, %10.40f", xxx, DTg_Tg);
-        G3_y_max=max(G3_y_max, DTg_Tg); G3_y_min=min(G3_y_min, DTg_Tg);
+        if(xxx<=300.0)
+        {
+            GracePrintf("G3.s0 point %10.40f, %10.40f", xxx, DTg_Tg);
+            G3_y_max=max(G3_y_max, DTg_Tg); G3_y_min=min(G3_y_min, DTg_Tg);
+        }
     }
     
     GracePrintf("FOCUS G1");

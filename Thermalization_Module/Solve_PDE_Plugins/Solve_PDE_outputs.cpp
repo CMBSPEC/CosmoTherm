@@ -201,12 +201,12 @@ void output_solution(ofstream &ofile, string info, double zout, double yg,
         
         ofile << x
               << " " << yarr[i]*pow(x, 3) << " " << (yarr[i]+npl_x)*pow(x, 3)
-              << " " << yarr[i]/npl_x
-              << " " << compute_Tg_x(x, yarr[i], define_PDE::Get_Tg_fac())-1.0
+              << " " << (x<150.0 ? yarr[i]/npl_x : 0.0)
+              << " " << (x<150.0 ? compute_Tg_x(x, yarr[i], define_PDE::Get_Tg_fac())-1.0 : 0.0)
               << " " << fac*yarr[i]*pow(x, 3)
               << " " << fac*(yarr[i]+G_x*DT_T)*pow(x, 3)
-              << " " << compute_mu(x, yarr[i], Tg, Tg)
-              << " " << compute_mu(x, yarr[i], Tg, Te)
+              << " " << (x<150.0 ? compute_mu(x, yarr[i], Tg, Tg) : 0.0)
+              << " " << (x<150.0 ? compute_mu(x, yarr[i], Tg, Te) : 0.0)
               << endl;
     }
     

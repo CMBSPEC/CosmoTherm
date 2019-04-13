@@ -205,7 +205,7 @@ void init_PDE_memory_and_grid_phot_inj(Solution_PDE_Data &Sol, const inputs_Solv
 double eps_fac_abs=1.0e-10;
 double abs_DI_Jy_sr=1.0e-5;
 
-double rel_tol=5.0e-4, abs_tol_min=1.0e-50;
+double rel_tol=5.0e-4, abs_tol_min=1.0e-15;
 
 void init_PDE_Solver(vector<double> &xarr, int nODE,
                      PDE_Stepper_Data &PDE_D,
@@ -230,7 +230,7 @@ void init_PDE_Solver(vector<double> &xarr, int nODE,
         tols.rel[i]=rel_tol;
 
         // absolute errors
-        if(xarr[i]<40.0) tols.abs[i]=eps_fac_abs*nbb_func(xarr[i]);
+        if(xarr[i]<40.0) tols.abs[i]=max(eps_fac_abs*nbb_func(xarr[i]), Sz.y[i]*tols.rel[i]/10.0);
         else tols.abs[i]=abs_DI_Jy_sr/(270.0e+6*pow(xarr[i], 3));
 
         // set minimal absolute error
@@ -253,7 +253,7 @@ void update_errors_photon_inject(const vector<double> &xarr, double xinj,
         tols.rel[i]=rel_tol;
 
         // absolute errors starting point
-        if(xarr[i]<40.0) tols.abs[i]=eps_fac_abs*nbb_func(xarr[i]);
+        if(xarr[i]<40.0) tols.abs[i]=max(eps_fac_abs*nbb_func(xarr[i]), Sz.y[i]*tols.rel[i]/10.0);
         else tols.abs[i]=abs_DI_Jy_sr/(270.0e+6*pow(xarr[i], 3));
         
         // absolute error around injection region

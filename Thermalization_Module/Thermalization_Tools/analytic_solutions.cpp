@@ -60,7 +60,9 @@ double one_minus_exp_mx_l(double x)
 
 double log_1_p_1_over_n_x_m1(double x, double Dn)
 {
-    double npl=exp(-x)/one_minus_exp_mx_l(x), Dn_n=Dn/npl;
+    double npl=exp(-x)/one_minus_exp_mx_l(x), Dn_n=Dn/npl, n=npl+Dn;
+
+    if(fabs(n)<=1.0e-30) return -( log(n)+x-n*(1.0-n/2.0+n*n/3.0) )/x;
 
     if(fabs(Dn_n)<=1.0e-4)
     {

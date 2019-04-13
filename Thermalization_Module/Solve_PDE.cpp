@@ -638,8 +638,10 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         dz=-dz_z_curr*zin;
         zout=max(ze, zin+dz);
 
-        double Dzm=fabs(dz)*15.0;        // maximal and minimal step;
-        double Dzl=fabs(dz)/1.0e+3;     // usually enough to just use dz
+        //double Dzm=fabs(dz)/1.0;        // maximal and minimal step;
+        //double Dzm=fabs(dz)*6.0;        // maximal and minimal step;
+        double Dzm=fabs(0.3*zin);       // maximal and minimal step;
+        double Dzl=fabs(dz)/1.0e+4;     // usually enough to just use dz
 
         if(RP.show_messages>=2)
             cout << scientific << " zout= " << zout

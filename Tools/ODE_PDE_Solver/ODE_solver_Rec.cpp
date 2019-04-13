@@ -1316,18 +1316,22 @@ namespace ODE_solver_Rec
     // Functions for the ODE solver (error checking)
     //
     //===================================================================================
-    inline double ODE_Solver_error_check(double z, double rtol, double atol, double y, 
-                                         double Dy, int mflag, int component, string mess="")
+    inline double ODE_Solver_error_check(double z, double rtol, double atol, double y,
+                                         double Dy, int mflag, int component,
+                                         int &error_type, string mess="")
     {
         Dy=fabs(Dy);
+        error_type=0;
+
         double err_aim=rtol*fabs(y), fac=1.0e+10;
         if(err_aim<=atol)
         { 
-            if(mflag>=1) cout << " Time-stepper: absolute error control for ( " << mess 
+            if(mflag>=3) cout << " Time-stepper: absolute error control for ( " << mess
                               << " / component " << component << " ) at z= " 
                               << z << " and y= " << y << " |Dy|= " << Dy 
                               << " Dy_rel= " << err_aim << " Dy_abs= " << atol << endl;
             err_aim=atol;
+            error_type=1;
         }
         
         if(Dy!=0.0) fac=err_aim/Dy;
@@ -1374,7 +1378,7 @@ namespace ODE_solver_Rec
         // estimate errors
         //--------------------------------------------------------
         double power, fac=1.0e+10, dum;
-        int max_err_time=-1;
+        int max_err_time=-1, err_type;
         //--------------------------------------------------------
         if(loc_order<=1) power=1.0;
         else power=1.0/loc_order;
@@ -1383,15 +1387,25 @@ namespace ODE_solver_Rec
         {
             if(ODE_Solver_info.rel_vector[l]!=0.0) 
             {
-              dum=ODE_Solver_error_check(z, ODE_Solver_info.rel_vector[l], 
-                                         ODE_Solver_info.abs_vector[l], S.y[l], 
-                                         ODE_Solver_info.Stemp.y[l], messflag, l, "?");
+                dum=ODE_Solver_error_check(z, ODE_Solver_info.rel_vector[l],
+                                           ODE_Solver_info.abs_vector[l], S.y[l],
+                                           ODE_Solver_info.Stemp.y[l], messflag,
+                                           l, err_type, "?");
 
                 if(fac>dum){ fac=dum; max_err_time=l; }
             }
         }
         
-        if(messflag>=2) cout << " Max error in component " << max_err_time << endl;
+        if(messflag>=2 && max_err_time!=-1)
+        {
+            cout << " Max error in component " << max_err_time
+                 << " (of " << neq << ") hitting "
+                 << (err_type==0 ? "relative error " : "absolute error ")
+                 << (err_type==0 ?
+                     ODE_Solver_info.rel_vector[max_err_time] :
+                     ODE_Solver_info.abs_vector[max_err_time])
+                 << endl;
+        }
         
         //--------------------------------------------------------
         // change step-size; 
@@ -2124,7 +2138,7 @@ namespace ODE_solver_Rec
         double Dz_z=max(Dz_in/zs, ODE_Solver_info.Dz_z_last), Dz_z_max;
         int redo_run=0, LAerror=0;
         int maxorder=5;
-        int messflag=0;
+        int messflag=verbosity_ODE_solver;
         
         if(zs!=0.0) Dz_z_max=fabs((zend-zs)/zs);
         else Dz_z_max=fabs(zend-zs);
@@ -2408,7 +2422,7 @@ namespace ODE_solver_Rec
         double Dz_z=max(Dz_in/zs, ODE_Solver_info.Dz_z_last), Dz_z_max;
         int redo_run=0, LAerror=0;
         int maxorder=5;
-        int messflag=0;
+        int messflag=verbosity_ODE_solver;
         
         if(zs!=0.0) Dz_z_max=fabs((zend-zs)/zs);
         else Dz_z_max=fabs(zend-zs);
@@ -3391,7 +3405,7 @@ namespace ODE_solver_Rec
         double Dz_z=max(Dz_in/zs, ODE_Solver_info.Dz_z_last), Dz_z_max;
         int LAerror=0;
         int maxorder=setmaxorder;
-        int messflag=0, nsteps=0;
+        int messflag=verbosity_ODE_solver, nsteps=0;
         
         //===========================================================================
         // set initial step-size
@@ -3433,6 +3447,7 @@ namespace ODE_solver_Rec
                                                                 ODE_Solver_info.Snptr);
             
             nsteps++;                  // count steps/attempts
+            Dz_z=fabs(zout/zin-1.0);   // save actual Dz_z
 
             if(LAerror==1)
             {
@@ -3455,6 +3470,16 @@ namespace ODE_solver_Rec
 
                 Dz_z=max(Dz_z, Dz_in/zout);
                 
+                //--------------------------------------------------------
+                // provide some feedback
+                //--------------------------------------------------------
+                if(verbosity_ODE_solver>1)
+                {
+                    cout << " Last attempted Dz_z = " << Dz_z << endl;
+                    cout << " Maximal Dz_z = " << fabs(Dz_max/zin) << endl;
+                    cout << " Minimal Dz_z = " << fabs(Dz_in/zin) << endl;
+                }
+
                 //--------------------------------------------------------
                 // accepting the current step
                 //--------------------------------------------------------
@@ -3482,7 +3507,12 @@ namespace ODE_solver_Rec
         //===========================================================================
         ODE_Solver_info.Dz_z_last=Dz_z;
         
-        if(verbosity_ODE_solver>0) cout << " Number of steps/attempts = " << nsteps << endl;
+        if(verbosity_ODE_solver>1)
+        {
+            cout << " Number of steps/attempts = " << nsteps << endl;
+            cout << " Next starting Dz_z = " << Dz_z << endl;
+            cout << " maximal Dz_z = " << Dz_max << endl;
+        }
 
         return 0;
     }
