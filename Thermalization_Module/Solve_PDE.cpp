@@ -368,7 +368,7 @@ double set_dz_step(double zs, double zin, double zlast_Tshift, double dz_z, doub
     //================================================================================
     //if(zin<5.0e+4) dz_z_curr=min(dz_z_curr, 0.1);
     //if(zin<1.0e+4) dz_z_curr=min(dz_z_curr, 0.05);
-    if(zin<1.0e+1) dz_z_curr=min(dz_z_curr, 0.05);
+    if(zin<2.0e+2) dz_z_curr=min(dz_z_curr, 0.30);
     
     return dz_z_curr;
 }
@@ -593,7 +593,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     //==============================================================================================
     int last_reset=0, count_T_reset=0;
     double zin=zs, zout=zs, dz=0.0, dz_z_curr=dz_z;
-    double time_fac=4.0; // increase time factor to have more intermediate outputs
+    double time_fac=2.0; // increase time factor to have more intermediate outputs
     double z_last_Tshift=zs;
     do
     {
