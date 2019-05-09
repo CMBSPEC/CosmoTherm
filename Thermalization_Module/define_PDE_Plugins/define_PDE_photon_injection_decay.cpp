@@ -15,7 +15,7 @@ void add_photon_injection_decaying_particle(double z,
                                             const vector<double> &xi,
                                             vector<double> &Di)
 {
-    double xav = V.inputs.initial.x_dec/(1.+z);
+    double xav = V.inputs.initial.x_dec/(1.0+z);
     double z_crit=V.inputs.derived.z_crit; // switched from heating to real injection at z<zcrit
     double sig_dec=V.inputs.initial.sig_dec;
 
@@ -80,7 +80,7 @@ void add_photon_absorption(double z,
                            const vector<double> &xi,
                            vector<double> &Ci, vector<double> &Di)
 {
-    //double xav = V.inputs.initial.x_dec/(1.+z);
+    //double xav = V.inputs.initial.x_dec/(1.0+z);
     //double sig_dec=V.inputs.initial.sig_dec;
 
     double dt_dz=-1.0/V.Hz/(1.0+z);
