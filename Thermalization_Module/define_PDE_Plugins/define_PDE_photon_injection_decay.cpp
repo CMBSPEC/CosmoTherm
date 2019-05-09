@@ -16,14 +16,16 @@ void add_photon_injection_decaying_particle(double z,
                                             vector<double> &Di)
 {
     double xav = V.inputs.initial.x_dec/(1.+z);
+    double z_crit=V.inputs.derived.z_crit; // switched from heating to real injection at z<zcrit
     double sig_dec=V.inputs.initial.sig_dec;
 
+    // no photon injections while xav < x_crit (1-5 sigma) [should be tiny before that anyways]
     if(xav<=V.inputs.derived.x_crit*(1.0-5.0*sig_dec)) return;
 
     double delta_t = abs(V.t_cos-V.inputs.derived.t_cosmic_in);
     double Gamma_dec=V.inputs.initial.Gamma_dec;
     double dt_dz=-1.0/V.Hz/(1.0+z);
-    double f_dec=V.inputs.derived.finj * tanh_switch(z, V.inputs.derived.z_crit, 2.0*sig_dec);
+    double f_dec=V.inputs.derived.finj * tanh_switch(z, z_crit, 0.5*sig_dec*(1.0+z_crit));
     double Ainj=dt_dz * f_dec * Gamma_dec * exp(-Gamma_dec*delta_t) * G21_Int_pl;
     double eps = V.inputs.initial.eps;
     
@@ -109,14 +111,16 @@ double compute_heating_term_photon_inj_dec_Drho_rho_g_dt(double z, const vars_PD
     if(V.inputs.initial.type_dec==1) return 0.0;
     
     double xav=V.inputs.initial.x_dec/(1.0+z);
+    double z_crit=V.inputs.derived.z_crit; // switched from heating to real injection at z<zcrit
     double sig_dec=V.inputs.initial.sig_dec;
 
+    // no heating when xav > x_crit (1+5 sigma) [should be tiny by then anyways]
     if(xav>=V.inputs.derived.x_crit*(1.0+5.0*sig_dec)) return 0.0;
 
     double delta_t = abs(V.t_cos-V.inputs.derived.t_cosmic_in);
     double Gamma_dec=V.inputs.initial.Gamma_dec;
 
-    double f_dec=V.inputs.derived.finj * ( 1.0-tanh_switch(z, V.inputs.derived.z_crit, 2.0*sig_dec) );
+    double f_dec=V.inputs.derived.finj * ( 1.0-tanh_switch(z, z_crit, 0.5*sig_dec*(1.0+z_crit)) );
     
     // analytic integral Drho/rho for Gaussian case
     double Drho_rho_g_dt = f_dec * Gamma_dec * exp(-Gamma_dec*delta_t) * xav * G21_Int_pl/G31_Int_pl;
