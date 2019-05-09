@@ -24,7 +24,7 @@ using namespace std;
 //======================================================================================
 // Special functions
 //======================================================================================
-double Gaussian(double x, double x0, double sigma);     // simple normlized Gaussian
+double Gaussian(double x, double x0, double sigma);     // simple normalized Gaussian
 double tanh_switch(double x, double x0, double sigma);  // simple tanh-switch
 
 double Dawson_Int(const double &x); // Dawson integral; Based on Antia

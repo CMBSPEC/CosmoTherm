@@ -1356,10 +1356,10 @@ struct Gamma_int_Data{ double Gamma; Cosmos *c; };
 double dDrho_rho_dec_int_GSL(double log1z, void *p)
 {
     Gamma_int_Data *d =(Gamma_int_Data *) p;
-    double zz=exp(log1z);
-    double tz=d->c->t(zz-1.0);
-    double fac=d->Gamma*exp(-d->Gamma*tz);
-    return -fac*d->c->dt_dz(zz-1.0);
+    double z=exp(log1z)-1.0;
+    double tz=d->c->t(z);
+    double fac=d->Gamma*exp(-d->Gamma*tz-pow((1.0+z)/1.98e+6, 2.5));
+    return -fac*d->c->dt_dz(z);
 }
 
 double Cosmos::Drho_rho_dec_int(double Gamma_dec, double ze)
