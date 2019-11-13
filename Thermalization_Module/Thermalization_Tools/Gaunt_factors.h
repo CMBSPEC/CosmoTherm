@@ -37,6 +37,9 @@ double Gaunt_fac_BR_nr(double x, double Tg, double Te,
 double Gaunt_fac_BR(double x, double Tg, double Te,
                     double Np, double NHeII, double NHeIII);
 
+double Gaunt_fac_BR_brpack(double x, double Tg, double Te,
+                           double Np, double NHeII, double NHeIII);
+
 //==================================================================================================
 //
 // Double Compton + Bremsstrahlung
@@ -47,6 +50,9 @@ double Gaunt_fac_DC_BR_nr(double x, double Tg, double Te,
 
 double Gaunt_fac_DC_BR(double x, double Tg, double Te,
                        double Np, double NHeII, double NHeIII);
+
+double Gaunt_fac_DC_BR_brpack(double x, double Tg, double Te,
+                              double Np, double NHeII, double NHeIII);
 
 #endif
 //==================================================================================================

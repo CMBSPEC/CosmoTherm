@@ -24,6 +24,7 @@
 #include "routines.h"
 #include "Bremsstrahlung.h"
 #include "Gaunt_factors.h"
+#include "Gaunt_factor_th_interpolation.h"
 
 using namespace std;
 
@@ -142,6 +143,23 @@ double Gaunt_fac_BR(double x, double Tg, double Te,
 }
 
 //==================================================================================================
+double Gaunt_fac_BR_brpack(double x, double Tg, double Te,
+                           double Np, double NHeII, double NHeIII)
+{
+    if(x>xmax_EM*Te/Tg) return 0.0;
+    
+    double phi=Tg/Te;
+    double xe=x*Tg/Te;
+    double Th_e=const_kb_mec2*Te;
+    
+    double G1=Gaunt_th_interpolated(Th_e, xe, 1);
+    double G2=Gaunt_th_interpolated(Th_e, xe, 2);
+    double G0=G1*(Np+NHeII)+4.0*G2*NHeIII;
+    
+    return Gaunt_kappa_br*G0*pow(phi, -3)*pow(Th_e,-3.5);
+}
+
+//==================================================================================================
 //
 // Double Compton + Bremsstrahlung
 //
@@ -158,6 +176,13 @@ double Gaunt_fac_DC_BR(double x, double Tg, double Te,
 {
     return Gaunt_fac_DC(x, Tg, Te, Np, NHeII, NHeIII)
           +Gaunt_fac_BR(x, Tg, Te, Np, NHeII, NHeIII);
+}
+
+double Gaunt_fac_DC_BR_brpack(double x, double Tg, double Te,
+                              double Np, double NHeII, double NHeIII)
+{
+    return Gaunt_fac_DC(x, Tg, Te, Np, NHeII, NHeIII)
+          +Gaunt_fac_BR_brpack(x, Tg, Te, Np, NHeII, NHeIII);
 }
 
 //==================================================================================================

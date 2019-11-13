@@ -69,7 +69,8 @@ endif
 # passing the CosmoRec path on to the compiler
 #===============================================================================
 CXXFLAGSLOC = $(CXXFLAGS) $(USE_GRACE) $(USE_OPENMP) \
-              -D THERMALIZEPATH=\"$(PWD)/\"
+              -D THERMALIZEPATH=\"$(PWD)/\" \
+              -D BREMSSTRAHLUNGPATH=\"$(PWD)/Tools/Bremsstrahlung/\"
 
 #===============================================================================
 # Recfast++ part
@@ -110,8 +111,9 @@ OBJSDEV = $(TOOLS_DIR)/Simple_routines/File.o \
 	   $(TOOLS_DIR)/Hydrogenic/Recombination_Integrals.o \
 	   $(TOOLS_DIR)/Hydrogenic/Quadrupole_lines_HI.o \
 	   $(TOOLS_DIR)/Compton_Kernel/Compton_Kernel.o \
-	   $(TOOLS_DIR)/Bremsstrahlung/Bremsstrahlung.o 
-       
+	   $(TOOLS_DIR)/Bremsstrahlung/Bremsstrahlung.o \
+       $(TOOLS_DIR)/Bremsstrahlung/Gaunt_factor_th_interpolation.o
+
 OBJSPDE = ./Thermalization_Module/Solve_PDE.o \
         ./Thermalization_Module/define_PDE.o \
         ./Thermalization_Module/Thermalization_Tools/compute_Te.o \
