@@ -246,14 +246,29 @@ double Solve_global_energetics(double zs, double ze, Cosmos &cosm,
 //==================================================================================================
 void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col)
 {
-    for(int k=0; k<*neq-1; k++) Sol_ptr->yarr[k]=y[k];
+    int nx=Sol_ptr->yarr.size();
+    // copy spectrum to local structures
+    for(int k=0; k<nx; k++) Sol_ptr->yarr[k]=y[k];
     
-    PDE_CODE_def(*neq, *z, Sol_ptr->xarr, Sol_ptr->yarr, y[*neq-1], *PDE_ptr, f, col);
-    //PDE_CODE_def_no_Drho(*neq, *z, Sol_ptr->xarr, Sol_ptr->yarr, y[*neq-1], *PDE_ptr, f, col);
+    // old system setup
+    int ind_Te=nx;
+    PDE_CODE_def(nx+1, *z, Sol_ptr->xarr, Sol_ptr->yarr, y[ind_Te], *PDE_ptr, f, col);
+    //PDE_CODE_def_no_Drho(nx+1, *z, Sol_ptr->xarr, Sol_ptr->yarr, y[ind_Te], *PDE_ptr, f, col);
+
+    if(*neq>nx+1)
+    {
+        int ind_extra=nx+1;
+        if(col==-1) f[ind_extra]=1.e-1*y[ind_extra]/(1.0+*z);
+        else if(col<nx+1) f[ind_extra]=0.0;
+        else if(col==ind_extra)
+        {
+            for(int k=0; k<nx+1; k++) f[ind_extra]=0.0; // old_equations == 0
+            f[ind_extra]=1.e-1/(1.0+*z);
+        }
+    }
     
     return;
 }
-
 
 //==================================================================================================
 //
@@ -469,7 +484,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     if(hmode!=9) init_PDE_memory_and_grid(Sol_D, inp_SPDE);
     else init_PDE_memory_and_grid_phot_inj(Sol_D, inp_SPDE);
     
-    init_PDE_Solver(Sol_D.xarr, 1, PDE_D, Sz, tols);
+    int nODE=2;
+    init_PDE_Solver(Sol_D.xarr, nODE, PDE_D, Sz, tols);
     
     //==============================================================================================
     // to use these functions in fcn for ODE def
@@ -512,9 +528,11 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     // Setup ODE solver
     //==============================================================================================
     Sz.z=zs;
-    for(int i=0; i<(int)Sol_D.yarr.size(); i++) Sz.y[i]=Sol_D.yarr[i];
-    Sz.y[Sz.y.size()-1]=define_PDE::Get_Drhoe();
-    
+    int nx=Sol_D.yarr.size();
+    for(int i=0; i<nx; i++) Sz.y[i]=Sol_D.yarr[i];
+    Sz.y[nx]=define_PDE::Get_Drhoe();
+    if(nODE>1) Sz.y[nx+1]=1.0;
+
     ODE_Solver_set_up_solution_and_memory(Sz, tols, ODE_Solver_info_PDE, fcn_jac_PDE, 0);
     
     //==============================================================================================
@@ -777,6 +795,11 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         
         if(RP.show_messages>=2) cout << endl;
 
+        //================================================================================
+        // output extra equations solution
+        //================================================================================
+        cout << zout << " " << Sz.y.back() << endl;
+        
         zin=zout;
     }
     while(zout>ze);

@@ -216,16 +216,15 @@ void init_PDE_Solver(vector<double> &xarr, int nODE,
     setup_Lagrange_interpolation_coefficients_O2_CODE(PDE_D, xarr, 1);  
     reset_PDE_solver_variables();
     
-    int np=xarr.size()+nODE;
+    int nx=xarr.size();
+    int np=nx+nODE;
     Sz.y.resize(np, 0.0);
     Sz.dy.resize(np, 0.0);
     tols.rel.resize(np, 0.0);
     tols.abs.resize(np, 0.0);
     
-    tols.rel[np-1]=rel_tol;
-    tols.abs[np-1]=1.0e-15;
-
-    for(int i=0; i<np-1; i++)
+    // PDE part
+    for(int i=0; i<nx; i++)
     {
         tols.rel[i]=rel_tol;
 
@@ -237,6 +236,13 @@ void init_PDE_Solver(vector<double> &xarr, int nODE,
         tols.abs[i]=max(tols.abs[i], abs_tol_min);
     }
     
+    // Te and other ODEs all the same
+    for(int i=nx; i<np; i++)
+    {
+        tols.rel[i]=rel_tol;
+        tols.abs[i]=1.0e-15;
+    }
+
     return;
 }
 

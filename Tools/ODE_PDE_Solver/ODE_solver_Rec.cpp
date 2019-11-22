@@ -3279,14 +3279,14 @@ namespace ODE_solver_Rec
             ODE_solver_compute_Jacobian_Matrix_PDE_ODE_OAE(zout, Dz*delta, neq,
                                                            &ODE_Solver_info.Sguessptr->y[0], 
                                                            *ODE_Solver_info.Jacobian_ptr,
-                                                           ODE_Solver_info); 
+                                                           ODE_Solver_info);
 
             for(int it=0; it<=ODE_Solver_info.max_it; it++)
             {
                 //-----------------------------------------------------------------------
                 // solve equation for dY
                 //-----------------------------------------------------------------------
-                ODE_Solver_Solve_LA_system_PDE_ODE_OAE(*ODE_Solver_info.Jacobian_ptr,
+/*                ODE_Solver_Solve_LA_system_PDE_ODE_OAE(*ODE_Solver_info.Jacobian_ptr,
                                                        ODE_Solver_info.F,
                                                        ODE_Solver_info.dY,
                                                        ODE_Solver_info.index_ODE, mess);
@@ -3294,11 +3294,11 @@ namespace ODE_solver_Rec
                 ODE_Solver_Solve_LA_system(*ODE_Solver_info.Jacobian_ptr,
                                            ODE_Solver_info.F,
                                            ODE_Solver_info.dY, 1.0e-8, 1);
-*/ /*
+*/
                 ODE_Solver_Solve_LA_system_GSL(*ODE_Solver_info.Jacobian_ptr,
                                                ODE_Solver_info.F,
                                                ODE_Solver_info.dY, 1.0e-7, 1);
-*/
+/* */
 //                wait_f_r();
                 //-----------------------------------------------------------------------
                 // update current solution
