@@ -457,6 +457,8 @@ namespace ODE_solver_Rec
         
         int npxi=bi.size();
         
+        //if(npxi>10) show_whole_matrix(M, bi);
+
         vector<double> a_data(npxi*npxi, 0.0);
         
         for(int r=0; r<(int)M.col.size(); r++)
@@ -2886,7 +2888,12 @@ namespace ODE_solver_Rec
             for(int k=1; k<=krow; k++) Jac.A[m+k]  -=el_ij[k]*Jac.A[m];
             
             //int mAe=(row+c<iAe-1 ? Jac.diags[row+c+1]-2-nAe : Jac.diags[row+c]+1); // first few rows were incorrect
-            int mAe=(iAe-(row+c)>5 ? Jac.diags[row+c]+2+nAe : Jac.diags[row+c]+iAe-(row+c));
+            // works for nAe==1
+            //int mAe=(iAe-(row+c)>5 ? Jac.diags[row+c]+2+nAe : Jac.diags[row+c]+iAe-(row+c));
+            // works for nAe==2
+            //int mAe=(iAe-(row+c)>5 ? Jac.diags[row+c]+1+nAe : Jac.diags[row+c]+iAe-(row+c));
+            // general nAe?
+            int mAe=(iAe-(row+c)>5 ? Jac.diags[row+c]+3 : Jac.diags[row+c]+iAe-(row+c));
             for(int k=0; k<  nAe; k++) Jac.A[mAe+k]-=el_ij[krow+1+k]*Jac.A[m];
 
             // useful for checks [JC]
@@ -2895,6 +2902,7 @@ namespace ODE_solver_Rec
             //cout << scientific << Jac.A[mAe+0] << endl;
         }
 
+        // elimiate columns corresponding to ODEs and OAEs
         for(int c=0; c<nAe; c++)
         {
             int m=Jac.diags[iAe+c]-(iAe+c)+row;
@@ -3286,7 +3294,7 @@ namespace ODE_solver_Rec
                 //-----------------------------------------------------------------------
                 // solve equation for dY
                 //-----------------------------------------------------------------------
-/*                ODE_Solver_Solve_LA_system_PDE_ODE_OAE(*ODE_Solver_info.Jacobian_ptr,
+                ODE_Solver_Solve_LA_system_PDE_ODE_OAE(*ODE_Solver_info.Jacobian_ptr,
                                                        ODE_Solver_info.F,
                                                        ODE_Solver_info.dY,
                                                        ODE_Solver_info.index_ODE, mess);
@@ -3294,11 +3302,11 @@ namespace ODE_solver_Rec
                 ODE_Solver_Solve_LA_system(*ODE_Solver_info.Jacobian_ptr,
                                            ODE_Solver_info.F,
                                            ODE_Solver_info.dY, 1.0e-8, 1);
-*/
+*//*
                 ODE_Solver_Solve_LA_system_GSL(*ODE_Solver_info.Jacobian_ptr,
                                                ODE_Solver_info.F,
                                                ODE_Solver_info.dY, 1.0e-7, 1);
-/* */
+*/
 //                wait_f_r();
                 //-----------------------------------------------------------------------
                 // update current solution
