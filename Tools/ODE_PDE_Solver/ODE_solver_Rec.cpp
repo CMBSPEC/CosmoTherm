@@ -10,7 +10,7 @@
 // Author: Jens Chluba with contributions from Geoff Vasil at CITA
 //
 // First implementation: 12/01/2010
-// Last modification   : 31/03/2019
+// Last modification   : 14/12/2019
 //==================================================================================================
 // 31/03/2019: added Jacobian matrix setup check, which is useful for debugging [JC]
 // 07/02/2019: tidied up solver structures using pointers [JC]
@@ -50,21 +50,6 @@ namespace ODE_solver_Rec
     void set_verbosity(int verb){ verbosity_ODE_solver=verb; return; }
 
     //===================================================================================
-    void wait_f_r_loc(string mess)
-    {
-        char c;
-        if(mess!="") cout << " " << mess << endl;
-        cout << " To go on press return! " << endl;
-        cin.get(c);
-        return;
-    }
-    
-    void wait_f_r_loc()
-    {
-        wait_f_r_loc("");
-        return;
-    }
-    
     bool isnan_loc(double a)
     {
 #if defined(__APPLE__) 
@@ -949,7 +934,7 @@ namespace ODE_solver_Rec
         
         if(ODE_Solver_info.Snewptr==NULL)
         {
-            //wait_f_r_loc("Memory");
+            //wait_f_r("Memory");
             ODE_Solver_info.Snewptr=new ODE_solver_Solution;
             ODE_Solver_info.Sguessptr=new ODE_solver_Solution;
             for(int k=0; k<6; k++) ODE_Solver_info.Snptr[k]=new ODE_solver_Solution;
@@ -2083,7 +2068,7 @@ namespace ODE_solver_Rec
                 if(Jac_loops>25) 
                 {   
                     converged=1;
-                    if(mess>=2){ cout << " Not very happy :S " << endl; wait_f_r_loc(); } 
+                    if(mess>=2){ cout << " Not very happy :S " << endl; wait_f_r(); }
                     return 1; 
                 }
             }
@@ -2372,7 +2357,7 @@ namespace ODE_solver_Rec
                 if(Jac_loops>25) 
                 {   
                     converged=1;
-                    if(mess>=2){ cout << " Not very happy :S " << endl; wait_f_r_loc(); } 
+                    if(mess>=2){ cout << " Not very happy :S " << endl; wait_f_r(); }
                     return 1; 
                 }
             }

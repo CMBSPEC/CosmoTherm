@@ -10,7 +10,7 @@
 // Author: Jens Chluba with contributions from Geoff Vasil at CITA
 //
 // First implementation: 12/01/2010
-// Last modification   : 31/03/2019
+// Last modification   : 14/12/2019
 //==================================================================================================
 // 31/03/2019: added Jacobian matrix setup check, which is useful for debugging [JC]
 // 07/02/2019: tidied up solver structures using pointers [JC]
@@ -37,9 +37,6 @@ using namespace std;
 
 namespace ODE_solver_Rec
 {
-    
-    void wait_f_r_loc(string mess);
-    
     //==============================================================================================
     // Structure that contains the solution y and its derivative dy at redshift z
     //==============================================================================================
@@ -104,6 +101,7 @@ namespace ODE_solver_Rec
         void reset_Solver_Info()
         {
             Snewptr=NULL; // this indicates a fresh start is happening
+            p=NULL;
             return;
         }
         

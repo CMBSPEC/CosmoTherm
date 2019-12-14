@@ -149,9 +149,12 @@ CosmoTherm: CosmoThermlib CosmoTherm.o
 CosmoThermlib: $(OBJS)
 		@echo "\n Creating CosmoTherm library\n"
 		ar rvs ./libCosmoTherm.a $?
+		@echo "\n done...\n";
 
 Recfast++lib:
+		@echo "\n Creating Recfast++ library\n"
 		cd $(TOOLS_DIR)/Cosmology/Recfast++; make lib CC=$(CC);
+		@echo "\n done...\n";
 
 convertAniso: Recfast++lib $(OBJS) convert_Anisotropy_output.o
 	   	@echo "\n Linking convert_Anisotropy_output binary\n"
@@ -165,7 +168,7 @@ Sourcetermlib:
 		@echo "\ncreating source_term object files..."
 		cd ./Atomic_Source_Module/;
 		make lib CCC=$(CC) CC=$(CC) CXXFLAGS='$(CXXFLAGSLOC)' DEV_DIR=.$(TOOLS_DIR);
-		@echo "done...";
+		@echo "\n done...\n";
 		
 #===============================================================================
 # dependencies
