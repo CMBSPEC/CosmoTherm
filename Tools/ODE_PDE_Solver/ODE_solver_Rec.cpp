@@ -3092,9 +3092,14 @@ namespace ODE_solver_Rec
         //===============================================================================
         // fill Matrix with values (PDE part)
         //===============================================================================
+        void (*Jac_func)(int, int, double, double, double *, double *, ODE_Solver_data &);
+        
+        if(SD.num_jac) Jac_func=ODE_solver_jac_2p;
+        else Jac_func=ODE_solver_jac_user;
+        
         for(int J=0; J<SD.index_ODE; J++)
         {   
-            ODE_solver_jac_user(neq, J, z, Dz, y, &Jij[0], SD);
+            Jac_func(neq, J, z, Dz, y, &Jij[0], SD);
             if(SD.check_jacobian) check_Jacobian_setup(neq, J, z, Dz, y, Jij, SD);
             
             for(int row=0; row<SD.index_ODE; row++)
@@ -3125,7 +3130,7 @@ namespace ODE_solver_Rec
         //===============================================================================
         for(int J=SD.index_ODE; J<neq; J++)
         {   
-            ODE_solver_jac_user(neq, J, z, Dz, y, &Jij[0], SD);
+            Jac_func(neq, J, z, Dz, y, &Jij[0], SD);
             if(SD.check_jacobian) check_Jacobian_setup(neq, J, z, Dz, y, Jij, SD);
             
             //===========================================================================
@@ -3179,9 +3184,14 @@ namespace ODE_solver_Rec
         //===============================================================================
         // fill Matrix with values
         //===============================================================================
+        void (*Jac_func)(int, int, double, double, double *, double *, ODE_Solver_data &);
+        
+        if(SD.num_jac) Jac_func=ODE_solver_jac_2p;
+        else Jac_func=ODE_solver_jac_user;
+        
         for(int J=0; J<neq; J++)
         {
-            ODE_solver_jac_user(neq, J, z, Dz, y, &Jij[0], SD);
+            Jac_func(neq, J, z, Dz, y, &Jij[0], SD);
             
             for(; i<Jac.A.size() && J==Jac.col[i]; i++) Jac.A[i]=Jij[Jac.row[i]];
         }
@@ -3238,7 +3248,7 @@ namespace ODE_solver_Rec
             // delta is the coefficient in front of h f(y); it depends 
             // on the order that is used to compute things.
             //---------------------------------------------------------------------------
-            // This is like evaluatinf Eq. (2) of CVD 2010 (1003.4928)
+            // This is like evaluating Eq. (2) of CVD 2010 (1003.4928)
             // using the initial guess. Generally Snew.y != yguess, so
             // system has to be solved next.
             //---------------------------------------------------------------------------
