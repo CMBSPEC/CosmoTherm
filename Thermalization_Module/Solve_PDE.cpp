@@ -49,6 +49,7 @@
 #include "analytic_solutions.h"
 #include "Greens_function_nu.h"
 #include "Solve_PDE.h"
+#include "evalode.Recfast.h"
 
 //==================================================================================================
 // for atomic source term
@@ -71,6 +72,7 @@ struct Run_parameters_PDE
     bool do_temperature_shift;      // default == 0
     double eps_thresh;              // default == 0.5, threshold for temperature shifting
     bool do_fine_start;             // default == 0
+    bool num_jac_PDE;               // numerical derivative just for testing
     
     // verbosity
     int show_messages;
@@ -84,6 +86,7 @@ struct Run_parameters_PDE
         do_fine_start=0;
         show_messages=0;
         glob_message_injection=0;
+        num_jac_PDE=0;
     }
 };
 
@@ -239,6 +242,27 @@ double Solve_global_energetics(double zs, double ze, Cosmos &cosm,
 //--------------------------------------------------------------------------------------------------
 #include "./Solve_PDE_Plugins/Solve_PDE_outputs.cpp"
 
+void do_numerical_derivative_Recfast_part(double z, int ind, int neq, double yval[], double f[])
+{
+    static double fvecp1[4], fvecm1[4], fvecp2[4], fvecm2[4];
+    double y0=yval[ind];
+    double Dy=y0*1.0e-8;
+    
+    yval[ind]=y0+2.0*Dy;
+    evaluate_Recfast_System(z, yval, fvecp2, -1);
+    yval[ind]=y0+Dy;
+    evaluate_Recfast_System(z, yval, fvecp1, -1);
+    yval[ind]=y0-Dy;
+    evaluate_Recfast_System(z, yval, fvecm1, -1);
+    yval[ind]=y0-2.0*Dy;
+    evaluate_Recfast_System(z, yval, fvecm2, -1);
+    yval[ind]=y0;
+
+    for(int k=0; k<neq; k++) f[k]=(8.0*(fvecp1[k]-fvecm1[k])+fvecm2[k]-fvecp2[k])/(12.0*Dy);
+    
+    return;
+}
+
 //==================================================================================================
 //
 // to compute solution for spectrum
@@ -255,36 +279,48 @@ void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col)
     PDE_CODE_def(nx+1, *z, Sol_ptr->xarr, Sol_ptr->yarr, y[ind_Te], *PDE_ptr, f, col);
     //PDE_CODE_def_no_Drho(nx+1, *z, Sol_ptr->xarr, Sol_ptr->yarr, y[ind_Te], *PDE_ptr, f, col);
 
-    if(*neq>nx+1) // check if more than nPDE+1 equations
+    // setup extra equations
+    int ind_extra=nx+1;            // start index of extra ODEs
+    int n_extra=*neq-ind_extra;
+    // make sure extra equations are reset
+    for(int k=ind_extra; k<*neq; k++) f[k]=0.0;
+
+    if(*neq>ind_extra)                // check if more than nPDE+1 equations
     {
-        int ind_extra=nx+1; // start indext of extra ODEs
+        static double yval[4];
+        
+        yval[0]=y[ind_extra  ];       // HeI
+        yval[1]=y[ind_extra+1];       // HI
+        yval[2]=define_PDE::Get_Te(); // Te was updated in call to normal setup
+        yval[3]=0.0;
+
         if(col==-1)
         {
-            f[ind_extra]  =1.0e-1*y[ind_extra  ]/(1.0+*z);
-            f[ind_extra+1]=4.0e-1*y[ind_extra+1]/(1.0+*z);
-            f[ind_extra+2]=8.0e-1*y[ind_extra+2]/(1.0+*z);
+            double fvec[4];
+            // call recfast setup
+            evaluate_Recfast_System(*z, yval, fvec, -1);
+            
+            f[ind_extra]  =fvec[0];
+            f[ind_extra+1]=fvec[1];
         }
-        //
-        else if(col<nx+1) f[ind_extra]=0.0;
-        //
-        else if(col==ind_extra)
+        // do numerical derivative with respect to Drho
+        else if(col==ind_Te) // col == ind_extra-1 == nx
         {
-            for(int k=0; k<nx+1; k++) f[col]=0.0; // old_equations == 0
-            f[col]=1.0e-1/(1.0+*z);
+            do_numerical_derivative_Recfast_part(*z, 2, n_extra, yval, &f[ind_extra]);
+            // convert df/dTe into df/dDrho == df/dTe * Tg
+            double dTe_dDrho=define_PDE::Get_Tg();
+            for(int k=ind_extra; k<*neq; k++) f[k]*=dTe_dDrho;
         }
-        //
-        else if(col==ind_extra+1)
+        // do numerical derivatives with respect to xHeII and Xp
+        else if(col==ind_extra || col==ind_extra+1)
         {
-            for(int k=0; k<nx+1; k++) f[col]=0.0; // old_equations == 0
-            f[col]=4.0e-1/(1.0+*z);
-        }
-        //
-        else if(col==ind_extra+2)
-        {
-            for(int k=0; k<nx+1; k++) f[col]=0.0; // old_equations == 0
-            f[col]=8.0e-1/(1.0+*z);
+            do_numerical_derivative_Recfast_part(*z, col-ind_extra, n_extra, yval, &f[ind_extra]);
         }
     }
+
+    // helium and hydrogen system on only late
+    if(*z>=3600.0) f[ind_extra]=f[ind_extra+1]=0.0;
+    if(*z>=1600.0) f[ind_extra+1]=0.0;
     
     return;
 }
@@ -312,7 +348,7 @@ void reset_CMB_temperature(const vector<double> &xa,
     
     clear_SolverData(ODE_Solver_info_PDE); // memory was wasted when resetting Tg [JC: Nov 8th 2017]
     ODE_Solver_info_PDE.reset_Solver_Info();
-    ODE_Solver_set_up_solution_and_memory(Sz, tols, ODE_Solver_info_PDE, fcn_jac_PDE, 0);
+    ODE_Solver_set_up_solution_and_memory(Sz, tols, ODE_Solver_info_PDE, fcn_jac_PDE, RP.num_jac_PDE);
 
     return;
 }
@@ -448,6 +484,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
                                                 // or not. Below, this is automatically deactivated
                                                 // for hmode==6 and hmode==9.
    
+    int nODE=1+2;
+
     //==============================================================================================
     // control of output
     //==============================================================================================
@@ -457,6 +495,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     if(inp_SPDE.write_outputs>=2) outputs.save_temp_sol=1;
     if(inp_SPDE.write_outputs>=3) outputs.save_Xi_Drho_sol=1;
     if(inp_SPDE.write_outputs> 3) outputs.save_rest=1;
+    if(nODE>1) outputs.save_Xe_etc=1;
     
     //==============================================================================================
 	// output for Grace
@@ -503,7 +542,6 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     if(hmode!=9) init_PDE_memory_and_grid(Sol_D, inp_SPDE);
     else init_PDE_memory_and_grid_phot_inj(Sol_D, inp_SPDE);
     
-    int nODE=4;
     init_PDE_Solver(Sol_D.xarr, nODE, PDE_D, Sz, tols);
     
     //==============================================================================================
@@ -550,9 +588,13 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     int nx=Sol_D.yarr.size();
     for(int i=0; i<nx; i++) Sz.y[i]=Sol_D.yarr[i];
     Sz.y[nx]=define_PDE::Get_Drhoe();
-    for(int n=1; n<nODE; n++) Sz.y[nx+n]=1.0;
+    // extra equations
+    if(nODE>1){
+        Sz.y[nx+1]=cosm.fHe();
+        Sz.y[nx+2]=cosm.Xp(zs);
+    }
 
-    ODE_Solver_set_up_solution_and_memory(Sz, tols, ODE_Solver_info_PDE, fcn_jac_PDE, 0);
+    ODE_Solver_set_up_solution_and_memory(Sz, tols, ODE_Solver_info_PDE, fcn_jac_PDE, RP.num_jac_PDE);
     
     //==============================================================================================
 	// prepare grace output
@@ -630,7 +672,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     //==============================================================================================
     int last_reset=0, count_T_reset=0;
     double zin=zs, zout=zs, dz=0.0, dz_z_curr=dz_z;
-    double time_fac=2.0; // increase time factor to have more intermediate outputs
+    double time_fac=30.0; // increase time factor to have more intermediate outputs
     double z_last_Tshift=zs;
     do
     {
@@ -707,7 +749,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         //================================================================================
         // this is where the ODE is solved
         //================================================================================
-        ODE_Solver_Solve_history_PDE_ODE_OAE(zin, zout, 0.0, Dzl, Dzm, Sz,
+        double zcrit=(zin>4000.0 ? 0.0 : zout);
+        ODE_Solver_Solve_history_PDE_ODE_OAE(zin, zout, zcrit, Dzl, Dzm, Sz,
                                              ODE_Solver_info_PDE, nODE, 0, maxorder);
         
         //================================================================================
@@ -817,9 +860,16 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         //================================================================================
         // output extra equations solution
         //================================================================================
-        cout << zout << " ";
-        for(int n=1; n<nODE; n++) cout << Sz.y[nx+n] << " ";
-        cout << endl;
+        if(outputs.save_Xe_etc)
+        {
+            std::ostringstream str;
+            str << zout << " ";
+            for(int n=1; n<nODE; n++) str << Sz.y[nx+n] << " ";
+            str << Sz.y[nx+1]+Sz.y[nx+2];
+            
+            cout << str.str() << endl;
+            outputs.Xe_file << str.str() << endl;
+        }
         
         zin=zout;
     }

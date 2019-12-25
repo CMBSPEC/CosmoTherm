@@ -9,19 +9,21 @@ struct File_outputs
     bool save_temp_sol;
     bool save_Xi_Drho_sol;
     bool save_rest;
-    
+    bool save_Xe_etc;
+
     ofstream Dn_file;    // distortion output
     ofstream Te_file;    // temperatures
     ofstream ye_file;    // solution for y(z)
     ofstream f_z_file;   // general redshift dependent functions
     ofstream Xi_file;    // solutions to populations
     ofstream rho_file;   // energy densities
+    ofstream Xe_file;    // Xe, Xp, etc
 
     // default values
     File_outputs()
     {
         save_final_spec=1;
-        save_temp_sol=save_Xi_Drho_sol=save_rest=0;
+        save_temp_sol=save_Xi_Drho_sol=save_rest=save_Xe_etc=0;
     }
 };
 
@@ -57,6 +59,9 @@ void open_files_SPDE(string path, string exten, File_outputs &outs)
     if(outs.save_rest)
         open_file(outs.f_z_file, path+"functions_z"+exten, 16);
     
+    if(outs.save_Xe_etc)
+        open_file(outs.Xe_file, path+"Xe_Xp_etc"+exten, 16);
+
     return;
 }
 
@@ -76,6 +81,8 @@ void close_files_SPDE(File_outputs &outs)
     }
     
     if(outs.save_rest) outs.f_z_file.close();
+
+    if(outs.save_Xe_etc) outs.Xe_file.close();
 }
 
 //==================================================================================================
