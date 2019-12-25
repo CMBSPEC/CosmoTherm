@@ -102,12 +102,19 @@ void read_recombination_correction(int mflag)
 }
 
 //========================================================================================
-double interpolate_data(double z,int cflag)
+double interpolate_data(double z, int cflag)
 {
     //====================================================================================
-    // find next k index with z>z(k)
+    // find next k index with z>z(k); z array ordered as z[0]>z[1]>...z[-1]
     //====================================================================================
-    while(z<=Rec_corrs_CT_Data[Rec_corrs_CT_start_index][0]) Rec_corrs_CT_start_index++;
+    vector<vector<double> > &Data=Rec_corrs_CT_Data;
+    int ind=Rec_corrs_CT_start_index, nz=Data.size();
+    if(ind<0 || ind>nz) ind=0;
+    
+    while(z<=Data[ind][0] && ind<nz-1) ind++;           // search decending
+    if(ind>0) while(z>=Data[ind-1][0] && ind>0) ind--;  // search ascending
+
+    Rec_corrs_CT_start_index=ind;
     
     //====================================================================================
     // simple linear interpolation [added LH]
@@ -122,13 +129,10 @@ double interpolate_data(double z,int cflag)
         throw_error_RF("Recfast++ :: interpolate_data",
                        "Invalid selection of correction function flag", 1);
     
-    double dz=z-Rec_corrs_CT_Data[Rec_corrs_CT_start_index-1][0];
-    double df_dz=(Rec_corrs_CT_Data[Rec_corrs_CT_start_index][cflag]
-                 -Rec_corrs_CT_Data[Rec_corrs_CT_start_index-1][cflag])
-                /(Rec_corrs_CT_Data[Rec_corrs_CT_start_index][0]
-                 -Rec_corrs_CT_Data[Rec_corrs_CT_start_index-1][0]);
-    
-    double fcorr=Rec_corrs_CT_Data[Rec_corrs_CT_start_index-1][cflag]+df_dz*dz; 
+    double dz=z-Data[ind-1][0];
+    double df_dz=(Data[ind][cflag]-Data[ind-1][cflag])/(Data[ind][0]-Data[ind-1][0]);
+    double fcorr=Data[ind-1][cflag]+df_dz*dz;
+
     return 1.0+fcorr;
 }
 

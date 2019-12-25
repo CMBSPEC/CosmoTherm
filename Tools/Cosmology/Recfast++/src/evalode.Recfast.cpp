@@ -247,7 +247,7 @@ void evaluate_Recfast_System(double z, double y[], double fvec[], int n)
     //====================================================================================
     // add collisional processes for cases with potentially lots of heating
     //====================================================================================
-    if(RecVars.B0>0.0 || RecVars.f_dec>0.0 || RecVars.reion_model>0)
+    if(RecVars.B0>0.0 || RecVars.f_ann>0.0 || RecVars.f_dec>0.0 || RecVars.reion_model>0)
         evaluate_magnetic_field_heating_RF_colls(z, Hz, fHe, nHTot, xp, xHep, TM, fvec);
 
     return;
