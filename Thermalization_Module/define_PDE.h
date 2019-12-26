@@ -56,6 +56,7 @@ struct initial_def_PDE_vars
     bool exclude_CMB;            //  0: include CMB blackbody for evolution [default]
                                  //  1: switch off CMB blackbody for evolution
     bool include_Lyc_absorption; // include HI, HeI and HeII Lyc absorption
+    int evolve_Xe;               //  0: no; 1: evolve XHI; 2: evolve XHI & XHeII;
     //==================================================================================
 
     // delta-function energy release around heating redshift z_h
@@ -100,6 +101,7 @@ struct initial_def_PDE_vars
         emission_mode=0;
         exclude_CMB=0;
         include_Lyc_absorption=0;
+        evolve_Xe=0;
         //
         f_h=z_h=0;
         f_ann=0.0;
@@ -131,6 +133,7 @@ struct initial_def_PDE_vars
         str << " include Hubble term= " << include_Hubble << endl;
         str << " emission/absorption mode= " << emission_mode << endl;
         str << " include Lyc absorption = " << include_Lyc_absorption << endl;
+        str << " evolve Xe = " << evolve_Xe << endl;
         //==============================================================================
         str << " f_h= " << f_h << " z_h= " << z_h << endl;
         str << " f_ann= " << f_ann << endl;

@@ -288,6 +288,9 @@ void read_startup_data_parser(string filename,
     parser_read(pfc, "include Lyc absorption", ival, found, show_params);
     if(found) inp.SPDE_pars.def_PDE_vars.include_Lyc_absorption=(bool)ival;
 
+    parser_read(pfc, "evolve Xe", ival, found, show_params);
+    if(found) inp.SPDE_pars.def_PDE_vars.evolve_Xe=(bool)ival;
+
     //---------------------------------------------------------------------------------------------
     // annihilation cases
     //---------------------------------------------------------------------------------------------

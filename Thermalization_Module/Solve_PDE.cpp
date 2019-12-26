@@ -280,7 +280,7 @@ void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col)
     //PDE_CODE_def_no_Drho(nx+1, *z, Sol_ptr->xarr, Sol_ptr->yarr, y[ind_Te], *PDE_ptr, f, col);
 
     // setup extra equations
-    int ind_extra=nx+1;            // start index of extra ODEs
+    int ind_extra=nx+1;               // start index of extra ODEs
     int n_extra=*neq-ind_extra;
     // make sure extra equations are reset
     for(int k=ind_extra; k<*neq; k++) f[k]=0.0;
@@ -316,11 +316,11 @@ void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col)
         {
             do_numerical_derivative_Recfast_part(*z, col-ind_extra, n_extra, yval, &f[ind_extra]);
         }
-    }
 
-    // helium and hydrogen system on only late
-    if(*z>=3600.0) f[ind_extra]=f[ind_extra+1]=0.0;
-    if(*z>=1600.0) f[ind_extra+1]=0.0;
+        // helium and hydrogen system on only late
+        if(*z>=3600.0) f[ind_extra]=f[ind_extra+1]=0.0;
+        if(*z>=1600.0) f[ind_extra+1]=0.0;
+    }
     
     return;
 }
@@ -471,6 +471,9 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     inputs_def_PDE startup;
     startup.initial=inp_dPDE;
     
+    //==============================================================================================
+    // special function outputs if wanted...
+    //==============================================================================================
     //string pa=inp_SPDE.path, add=".dat";
     //output_special_functions(cosm, pa, add);  // [JC: defined in "./Solve_PDE_outputs.cpp"]
     
@@ -484,7 +487,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
                                                 // or not. Below, this is automatically deactivated
                                                 // for hmode==6 and hmode==9.
    
-    int nODE=1+2;
+    int nODE=1+inp_dPDE.evolve_Xe;
 
     //==============================================================================================
     // control of output
@@ -672,7 +675,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     //==============================================================================================
     int last_reset=0, count_T_reset=0;
     double zin=zs, zout=zs, dz=0.0, dz_z_curr=dz_z;
-    double time_fac=30.0; // increase time factor to have more intermediate outputs
+    double time_fac=(nODE>1 ? 30.0 : 2.0); // increase time factor to have more intermediate outputs
     double z_last_Tshift=zs;
     do
     {
@@ -749,7 +752,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         //================================================================================
         // this is where the ODE is solved
         //================================================================================
-        double zcrit=(zin>4000.0 ? 0.0 : zout);
+        double zcrit=( nODE==1 ? 0.0 : (zin>4000.0 ? 0.0 : zout) ); // control overshoot
         ODE_Solver_Solve_history_PDE_ODE_OAE(zin, zout, zcrit, Dzl, Dzm, Sz,
                                              ODE_Solver_info_PDE, nODE, 0, maxorder);
         
