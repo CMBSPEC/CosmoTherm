@@ -302,7 +302,7 @@ void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col)
         yval[3]=0.0;
         for(int k=0; k<4; k++) fvec[k]=0.0;
         
-        // call recfast setup
+        // call usual recfast setup
         if(col==-1)
         {
             evaluate_Recfast_System(*z, yval, fvec, -1);
