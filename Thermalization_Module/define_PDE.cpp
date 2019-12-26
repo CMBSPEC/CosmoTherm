@@ -593,12 +593,12 @@ void def_drho_dz(double z,
     // add some heating terms like in Recfast++ module...
     //==============================================================================================
     double fvec[3]={0,0,0};
-    evaluate_reionization_terms(z, DEF.Hz, DEF.Np/DEF.NH, DEF.NHeII/DEF.NH, 0.0, 0.0, fvec);
+    evaluate_reionization_terms(z, DEF.Hz, DEF.Xp, DEF.XHeII, 0.0, 0.0, fvec);
 
     if(z<1.5e+3 && defs_run.coll_cooling)
         evaluate_magnetic_field_heating_RF_colls(z, DEF.Hz, DEF.cosm->fHe(),
                                                  DEF.NH*1.0e+6, // RF in 1/m^3
-                                                 DEF.Np/DEF.NH, DEF.NHeII/DEF.NH, DEF.Te, fvec);
+                                                 DEF.Xp, DEF.XHeII, DEF.Te, fvec);
 
     drho_dz+=fvec[2]/DEF.Tg;
     //==============================================================================================
@@ -672,13 +672,13 @@ void def_d2rho_dzdrho(double z,
         double fvec[3];
         evaluate_magnetic_field_heating_RF_colls(z, DEF.Hz, DEF.cosm->fHe(),
                                                  DEF.NH*1.0e+6, // RF in 1/m^3
-                                                 DEF.Np/DEF.NH, DEF.NHeII/DEF.NH,
+                                                 DEF.Xp, DEF.XHeII,
                                                  DEF.Te*(1.0-1.0e-8), fvec);
         
         fvec[2]=-fvec[2];
         evaluate_magnetic_field_heating_RF_colls(z, DEF.Hz, DEF.cosm->fHe(),
                                                  DEF.NH*1.0e+6, // RF in 1/m^3
-                                                 DEF.Np/DEF.NH, DEF.NHeII/DEF.NH,
+                                                 DEF.Xp, DEF.XHeII,
                                                  DEF.Te*(1.0+1.0e-8), fvec);
         fvec[2]/=DEF.Te*(2.0e-8);
         

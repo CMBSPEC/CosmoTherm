@@ -5,19 +5,23 @@
 //==================================================================================================
 void update_densities(double z, vars_PDE_def &DEF)
 {
-    DEF.Hz=DEF.cosm->H(z);
+    // background values
+    DEF.Hz    =DEF.cosm->H(z);
+    DEF.t_cos =DEF.cosm->t(z);
+    DEF.NH    =DEF.cosm->NH(z);
+    DEF.NHe   =DEF.cosm->NHe(z);
     //
-    DEF.t_cos=DEF.cosm->t(z);
-    DEF.Ne=DEF.cosm->Ne(z);
-    //
-    DEF.Np=DEF.cosm->Np(z);
+    DEF.Ne =DEF.cosm->Ne(z);
+    DEF.Np =DEF.cosm->Np(z);
     DEF.NHI=DEF.cosm->N1s(z);
     //
     DEF.NHeI  =DEF.cosm->NHeI(z);
     DEF.NHeII =DEF.cosm->NHeII(z);
     DEF.NHeIII=DEF.cosm->NHeIII(z);
-    DEF.NH    =DEF.cosm->NH(z);
-    DEF.NHe   =DEF.cosm->NHe(z);
+    //
+    DEF.Xe   =DEF.Ne   /DEF.NH;
+    DEF.Xp   =DEF.Np   /DEF.NH;
+    DEF.XHeII=DEF.NHeII/DEF.NH;
     //
     DEF.dtau_C_dt=const_cl*const_sigT*DEF.Ne;
     DEF.dtau_C_dz=-DEF.dtau_C_dt/(DEF.Hz*(1.0+z));
@@ -172,7 +176,9 @@ namespace define_PDE
     double Get_NHeII(){ return def_PDE_thermalization_Vars.NHeII; }
     double Get_NHeIII(){ return def_PDE_thermalization_Vars.NHeIII; }
     double Get_Ne() { return def_PDE_thermalization_Vars.Ne; }
-    double Get_Xe() { return def_PDE_thermalization_Vars.Ne/def_PDE_thermalization_Vars.NH; }
+    double Get_Xe() { return def_PDE_thermalization_Vars.Xe; }
+    double Get_Xp() { return def_PDE_thermalization_Vars.Xp; }
+    double Get_XHeII() { return def_PDE_thermalization_Vars.XHeII; }
 
     //==============================================================================================
     // initial energy and number densities of photons etc

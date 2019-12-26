@@ -316,6 +316,7 @@ struct vars_PDE_def
     double Hz, Ne, NH, NHe, t_cos;
     double Np, NHI;
     double NHeI, NHeII, NHeIII;
+    double Xe, Xp, XHeII;
     double dtau_C_dt, dtau_C_dz, alpha_h, kappa_g_h, dyg_dlnz;
 
     // temperature variables
@@ -403,6 +404,8 @@ namespace define_PDE
     double Get_NHeIII();
     double Get_Ne();
     double Get_Xe();
+    double Get_Xp();
+    double Get_XHeII();
 
     double Get_Tg_i();
     double Get_Tg_rho_i();

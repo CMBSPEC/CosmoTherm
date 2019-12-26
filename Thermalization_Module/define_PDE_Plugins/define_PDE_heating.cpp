@@ -249,24 +249,24 @@ double compute_heating_term(double z, const vars_PDE_def &DEF, double alpha_h_st
     
     //===========================================================================================================
     if(inpI.heating_mode==1)
-        Q_dot=q_dot_annihilation(z, DEF.NH, DEF.Np/DEF.NH, 1.0-DEF.NHeI/DEF.NHe, inpI.f_ann);
+        Q_dot=q_dot_annihilation(z, DEF.NH, DEF.Xp, 1.0-DEF.NHeI/DEF.NHe, inpI.f_ann);
     
     //===========================================================================================================
     else if(inpI.heating_mode==2)
-        Q_dot=q_dot_decay(DEF.t_cos, DEF.NH, DEF.Np/DEF.NH, 1.0-DEF.NHeI/DEF.NHe, inpI.f_X, inpD.Gamma_X);
+        Q_dot=q_dot_decay(DEF.t_cos, DEF.NH, DEF.Xp, 1.0-DEF.NHeI/DEF.NHe, inpI.f_X, inpD.Gamma_X);
     
     //===========================================================================================================
     else if(inpI.heating_mode==3)
-        Q_dot=q_dot_delta(DEF.t_cos, DEF.Np/DEF.NH, 1.0-DEF.NHeI/DEF.NHe, inpI.f_h, inpD.t_h, inpD.sig_h);
+        Q_dot=q_dot_delta(DEF.t_cos, DEF.Xp, 1.0-DEF.NHeI/DEF.NHe, inpI.f_h, inpD.t_h, inpD.sig_h);
 
     //===========================================================================================================
     else if(inpI.heating_mode==4)
-        //Q_dot=q_dot_acoustic_Hu(z, DEF.Np/DEF.NH, 1.0-DEF.NHeI/DEF.NHe, DEF.Tg, DEF.Hz, inpI.nS);
+        //Q_dot=q_dot_acoustic_Hu(z, DEF.Xp, 1.0-DEF.NHeI/DEF.NHe, DEF.Tg, DEF.Hz, inpI.nS);
         Q_dot=q_dot_acoustic_CKS(z, inpI.A0, inpI.k0, inpI.nS, inpI.nrun, DEF.Hz, DEF.Tg);
     
     //===========================================================================================================
     else if(inpI.heating_mode==5)
-        Q_dot=q_dot_loaded(z, DEF.Np/DEF.NH, 1.0-DEF.NHeI/DEF.NHe, DEF.Tg, DEF.Hz, inpI.mem_index_heating);
+        Q_dot=q_dot_loaded(z, DEF.Xp, 1.0-DEF.NHeI/DEF.NHe, DEF.Tg, DEF.Hz, inpI.mem_index_heating);
     
     //===========================================================================================================
     else if(inpI.heating_mode==6) Q_dot=0.0;

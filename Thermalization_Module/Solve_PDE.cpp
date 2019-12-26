@@ -78,6 +78,9 @@ struct Run_parameters_PDE
     int show_messages;
     int glob_message_injection;
 
+    // Xp and XHeII evolution
+    bool do_Xp_XHeII;
+
     // default values
     Run_parameters_PDE()
     {
@@ -87,6 +90,7 @@ struct Run_parameters_PDE
         show_messages=0;
         glob_message_injection=0;
         num_jac_PDE=0;
+        do_Xp_XHeII=0;
     }
 };
 
@@ -242,7 +246,7 @@ double Solve_global_energetics(double zs, double ze, Cosmos &cosm,
 //--------------------------------------------------------------------------------------------------
 #include "./Solve_PDE_Plugins/Solve_PDE_outputs.cpp"
 
-void do_numerical_derivative_Recfast_part(double z, int ind, int neq, double yval[], double f[])
+void do_numerical_derivative_Recfast_part(double z, int ind, double yval[], double fvec[])
 {
     static double fvecp1[4], fvecm1[4], fvecp2[4], fvecm2[4];
     double y0=yval[ind];
@@ -258,7 +262,7 @@ void do_numerical_derivative_Recfast_part(double z, int ind, int neq, double yva
     evaluate_Recfast_System(z, yval, fvecm2, -1);
     yval[ind]=y0;
 
-    for(int k=0; k<neq; k++) f[k]=(8.0*(fvecp1[k]-fvecm1[k])+fvecm2[k]-fvecp2[k])/(12.0*Dy);
+    for(int k=0; k<4; k++) fvec[k]=(8.0*(fvecp1[k]-fvecm1[k])+fvecm2[k]-fvecp2[k])/(12.0*Dy);
     
     return;
 }
@@ -270,9 +274,13 @@ void do_numerical_derivative_Recfast_part(double z, int ind, int neq, double yva
 //==================================================================================================
 void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col)
 {
-    int nx=Sol_ptr->yarr.size();
+    int nx=Sol_ptr->yarr.size();      // number of frequency points
+    int ind_extra=nx+1;               // start index of extra ODEs
+
     // copy spectrum to local structures
     for(int k=0; k<nx; k++) Sol_ptr->yarr[k]=y[k];
+    // make sure extra equations are reset
+    for(int k=ind_extra; k<*neq; k++) f[k]=0.0;
     
     // old system setup
     int ind_Te=nx;
@@ -280,46 +288,42 @@ void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col)
     //PDE_CODE_def_no_Drho(nx+1, *z, Sol_ptr->xarr, Sol_ptr->yarr, y[ind_Te], *PDE_ptr, f, col);
 
     // setup extra equations
-    int ind_extra=nx+1;               // start index of extra ODEs
-    int n_extra=*neq-ind_extra;
-    // make sure extra equations are reset
-    for(int k=ind_extra; k<*neq; k++) f[k]=0.0;
-
     if(*neq>ind_extra)                // check if more than nPDE+1 equations
     {
-        static double yval[4];
-        
+        static double yval[4], fvec[4];
+
         yval[0]=y[ind_extra  ];       // HeI
         yval[1]=y[ind_extra+1];       // HI
         yval[2]=define_PDE::Get_Te(); // Te was updated in call to normal setup
         yval[3]=0.0;
-
+        for(int k=0; k<4; k++) fvec[k]=0.0;
+        
+        // call recfast setup
         if(col==-1)
         {
-            double fvec[4];
-            // call recfast setup
             evaluate_Recfast_System(*z, yval, fvec, -1);
-            
-            f[ind_extra]  =fvec[0];
-            f[ind_extra+1]=fvec[1];
         }
         // do numerical derivative with respect to Drho
         else if(col==ind_Te) // col == ind_extra-1 == nx
         {
-            do_numerical_derivative_Recfast_part(*z, 2, n_extra, yval, &f[ind_extra]);
+            do_numerical_derivative_Recfast_part(*z, 2, yval, fvec);
             // convert df/dTe into df/dDrho == df/dTe * Tg
             double dTe_dDrho=define_PDE::Get_Tg();
-            for(int k=ind_extra; k<*neq; k++) f[k]*=dTe_dDrho;
+            for(int k=0; k<4; k++) fvec[k]*=dTe_dDrho;
         }
         // do numerical derivatives with respect to xHeII and Xp
         else if(col==ind_extra || col==ind_extra+1)
         {
-            do_numerical_derivative_Recfast_part(*z, col-ind_extra, n_extra, yval, &f[ind_extra]);
+            do_numerical_derivative_Recfast_part(*z, col-ind_extra, yval, fvec);
         }
 
+        // copy relevant information
+        f[ind_extra  ]=fvec[0];
+        f[ind_extra+1]=fvec[1];
+
         // helium and hydrogen system on only late
-        if(*z>=3600.0) f[ind_extra]=f[ind_extra+1]=0.0;
-        if(*z>=1600.0) f[ind_extra+1]=0.0;
+        if(*z>=3600.0) f[ind_extra  ]=f[ind_extra+1]=0.0;
+        if(*z>=1800.0) f[ind_extra+1]=0.0;
     }
     
     return;
@@ -498,7 +502,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     if(inp_SPDE.write_outputs>=2) outputs.save_temp_sol=1;
     if(inp_SPDE.write_outputs>=3) outputs.save_Xi_Drho_sol=1;
     if(inp_SPDE.write_outputs> 3) outputs.save_rest=1;
-    if(nODE>1) outputs.save_Xe_etc=1;
+    if(inp_dPDE.evolve_Xe       ) outputs.save_Xe_etc=1;
     
     //==============================================================================================
 	// output for Grace
@@ -675,7 +679,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     //==============================================================================================
     int last_reset=0, count_T_reset=0;
     double zin=zs, zout=zs, dz=0.0, dz_z_curr=dz_z;
-    double time_fac=(nODE>1 ? 30.0 : 2.0); // increase time factor to have more intermediate outputs
+    double time_fac=2.0; // increase time factor to have more intermediate outputs
     double z_last_Tshift=zs;
     do
     {
@@ -718,6 +722,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         //================================================================================
         // set redshift variables
         //================================================================================
+        if(nODE>1 && zin<=4000.0){ RP.do_Xp_XHeII=1; time_fac=25.0; }
         dz=-dz_z_curr*zin/time_fac;
         zout=max(ze, zin+dz);
 
@@ -752,7 +757,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         //================================================================================
         // this is where the ODE is solved
         //================================================================================
-        double zcrit=( nODE==1 ? 0.0 : (zin>4000.0 ? 0.0 : zout) ); // control overshoot
+        double zcrit=( RP.do_Xp_XHeII ? zout : 0.0 ); // control overshoot
         ODE_Solver_Solve_history_PDE_ODE_OAE(zin, zout, zcrit, Dzl, Dzm, Sz,
                                              ODE_Solver_info_PDE, nODE, 0, maxorder);
         
