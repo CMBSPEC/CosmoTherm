@@ -288,7 +288,7 @@ void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col)
     //PDE_CODE_def_no_Drho(nx+1, *z, Sol_ptr->xarr, Sol_ptr->yarr, y[ind_Te], *PDE_ptr, f, col);
 
     // setup extra equations
-    if(*neq>ind_extra)                // check if more than nPDE+1 equations
+    if(RP.do_Xp_XHeII)                // check if more than nPDE+1 equations
     {
         static double yval[4], fvec[4];
 
@@ -722,7 +722,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         //================================================================================
         // set redshift variables
         //================================================================================
-        if(nODE>1 && zin<=4000.0){ RP.do_Xp_XHeII=1; time_fac=25.0; }
+        if(nODE>1 && zin<=3600.0){ RP.do_Xp_XHeII=1; time_fac=25.0; }
         dz=-dz_z_curr*zin/time_fac;
         zout=max(ze, zin+dz);
 
@@ -758,6 +758,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         // this is where the ODE is solved
         //================================================================================
         double zcrit=( RP.do_Xp_XHeII ? zout : 0.0 ); // control overshoot
+        
         ODE_Solver_Solve_history_PDE_ODE_OAE(zin, zout, zcrit, Dzl, Dzm, Sz,
                                              ODE_Solver_info_PDE, nODE, 0, maxorder);
         
