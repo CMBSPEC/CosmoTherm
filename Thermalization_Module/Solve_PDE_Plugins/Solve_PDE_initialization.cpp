@@ -145,7 +145,7 @@ void init_PDE_memory_and_grid(Solution_PDE_Data &Sol, const inputs_Solve_PDE &in
     //==============================================================
     Sol.npts=(int)Sol.xarr.size();
     Sol.yarr.resize(Sol.npts, 1.0e-300);
-    
+
     // find index with x~10 and x~5
     find_frequency_indices_i10_i5(Sol);
 

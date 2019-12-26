@@ -129,6 +129,7 @@ struct Solution_PDE_Data
 {
     int npts;
     vector<double> xarr, yarr;
+    vector<double> fp1, fm1;
 
     // info about frequency grid
     int index_x10, index_x5;        // index at which xarr[i]== 10 and 5
@@ -246,6 +247,29 @@ double Solve_global_energetics(double zs, double ze, Cosmos &cosm,
 //--------------------------------------------------------------------------------------------------
 #include "./Solve_PDE_Plugins/Solve_PDE_outputs.cpp"
 
+void do_numerical_derivative_PDE_part(int nx, double z, double Drho,
+                                      int ind, double yv[], double f[])
+{
+    double y0=yv[ind];
+    double Dy=y0*1.0e-8;
+
+    if(Sol_ptr->fp1.size()==0){ Sol_ptr->fp1.resize(nx+1); Sol_ptr->fm1.resize(nx+1); }
+    
+    for(int k=0; k<nx+1; k++) Sol_ptr->fp1[k]=Sol_ptr->fm1[k]=0.0;
+    
+    yv[ind]=y0+Dy;
+    PDE_CODE_def(nx+1, z, Sol_ptr->xarr, Sol_ptr->yarr, Drho, yv[1], yv[0], *PDE_ptr, &Sol_ptr->fp1[0], -1);
+    yv[ind]=y0-Dy;
+    PDE_CODE_def(nx+1, z, Sol_ptr->xarr, Sol_ptr->yarr, Drho, yv[1], yv[0], *PDE_ptr, &Sol_ptr->fm1[0], -1);
+
+    for(int k=0; k<nx+1; k++) f[k]=(Sol_ptr->fp1[k]-Sol_ptr->fm1[k])/(2.0*Dy);
+    
+    yv[ind]=y0;
+    PDE_CODE_def(nx+1, z, Sol_ptr->xarr, Sol_ptr->yarr, Drho, yv[1], yv[0], *PDE_ptr, &Sol_ptr->fp1[0], -1);
+
+    return;
+}
+
 void do_numerical_derivative_Recfast_part(double z, int ind, double yval[], double fvec[])
 {
     static double fvecp1[4], fvecm1[4], fvecp2[4], fvecm2[4];
@@ -318,6 +342,7 @@ void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col)
         // do numerical derivatives with respect to xHeII and Xp
         else if(col==ind_extra || col==ind_extra+1)
         {
+            do_numerical_derivative_PDE_part(nx, *z, Drho, col-ind_extra, yval, f);
             do_numerical_derivative_Recfast_part(*z, col-ind_extra, yval, fvec);
         }
 

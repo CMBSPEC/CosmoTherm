@@ -33,8 +33,7 @@ void update_densities(double z, vars_PDE_def &DEF)
 
 void update_densities(double z, vars_PDE_def &DEF, double Xp, double XHeII)
 {
-    update_densities(z, DEF); return;
-    
+    //update_densities(z, DEF); return;
     if(Xp<0.0 || XHeII<0.0){ update_densities(z, DEF); return; }
     
     // background values
