@@ -487,7 +487,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
                                                 // or not. Below, this is automatically deactivated
                                                 // for hmode==6 and hmode==9.
    
-    int nODE=1+inp_dPDE.evolve_Xe;
+    int nODE=1+(inp_dPDE.evolve_Xe ? 2 : 0);
 
     //==============================================================================================
     // control of output

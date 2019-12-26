@@ -56,7 +56,7 @@ struct initial_def_PDE_vars
     bool exclude_CMB;            //  0: include CMB blackbody for evolution [default]
                                  //  1: switch off CMB blackbody for evolution
     bool include_Lyc_absorption; // include HI, HeI and HeII Lyc absorption
-    int evolve_Xe;               //  0: no; 1: evolve XHI; 2: evolve XHI & XHeII;
+    bool evolve_Xe;              //  0: no; 1: evolve XHI; 2: evolve XHI & XHeII;
     //==================================================================================
 
     // delta-function energy release around heating redshift z_h
