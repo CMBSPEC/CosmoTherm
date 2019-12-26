@@ -387,7 +387,7 @@ void reinitialize_PDE_def_vars(const vector<double> &xa,
     //==============================================================================================
     // update simple functions
     //==============================================================================================
-    update_densities(zrein, DEF);
+    update_densities(zrein, DEF, define_PDE::Get_Xp(), define_PDE::Get_XHeII());
     update_temperatures(zrein, DEF, (DEF.Drho-DTref_Tg)/(1.0+DTref_Tg) ); // JC: checked May 2015
     
     //==============================================================================================

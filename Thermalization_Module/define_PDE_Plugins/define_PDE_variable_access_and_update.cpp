@@ -31,6 +31,40 @@ void update_densities(double z, vars_PDE_def &DEF)
     return;
 }
 
+void update_densities(double z, vars_PDE_def &DEF, double Xp, double XHeII)
+{
+    update_densities(z, DEF); return;
+    
+    if(Xp<0.0 || XHeII<0.0){ update_densities(z, DEF); return; }
+    
+    // background values
+    DEF.Hz    =DEF.cosm->H(z);
+    DEF.t_cos =DEF.cosm->t(z);
+    DEF.NH    =DEF.cosm->NH(z);
+    DEF.NHe   =DEF.cosm->NHe(z);
+    
+    // update Xp and XHeII
+    DEF.Np    =(Xp   >0.0 ? DEF.NH*Xp    : DEF.cosm->Np(z)   );
+    DEF.NHeII =(XHeII>0.0 ? DEF.NH*XHeII : DEF.cosm->NHeII(z));
+
+    // remaining densities
+    DEF.NHI   =DEF.NH-DEF.Np;
+    DEF.NHeIII=DEF.cosm->NHeIII(z);
+    DEF.NHeI  =DEF.NH*DEF.cosm->fHe()-DEF.NHeII-DEF.NHeIII;
+    DEF.Ne    =DEF.Np+DEF.NHeII+2.0*DEF.NHeIII;
+    //
+    DEF.Xe   =DEF.Ne   /DEF.NH;
+    DEF.Xp   =DEF.Np   /DEF.NH;
+    DEF.XHeII=DEF.NHeII/DEF.NH;
+    //
+    DEF.dtau_C_dt=const_cl*const_sigT*DEF.Ne;
+    DEF.dtau_C_dz=-DEF.dtau_C_dt/(DEF.Hz*(1.0+z));
+    DEF.alpha_h=1.5*( DEF.Ne + DEF.NH + DEF.NHe);
+    DEF.dyg_dlnz=const_kb_mec2*DEF.cosm->TCMB(z)*DEF.dtau_C_dt/DEF.Hz;
+   
+    return;
+}
+
 //==================================================================================================
 void update_temperatures(double z, vars_PDE_def &DEF, double Drho)
 {

@@ -284,8 +284,12 @@ void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col)
     
     // old system setup
     int ind_Te=nx;
-    PDE_CODE_def(nx+1, *z, Sol_ptr->xarr, Sol_ptr->yarr, y[ind_Te], *PDE_ptr, f, col);
-    //PDE_CODE_def_no_Drho(nx+1, *z, Sol_ptr->xarr, Sol_ptr->yarr, y[ind_Te], *PDE_ptr, f, col);
+    double Drho=y[ind_Te];
+    double Xp   =(RP.do_Xp_XHeII ? y[ind_extra]   : -1.0);
+    double XHeII=(RP.do_Xp_XHeII ? y[ind_extra+1] : -1.0);
+
+    PDE_CODE_def(nx+1, *z, Sol_ptr->xarr, Sol_ptr->yarr, Drho, Xp, XHeII, *PDE_ptr, f, col);
+    //PDE_CODE_def_no_Drho(nx+1, *z, Sol_ptr->xarr, Sol_ptr->yarr, Drho, Xp, XHeII, *PDE_ptr, f, col);
 
     // setup extra equations
     if(RP.do_Xp_XHeII)                // check if more than nPDE+1 equations

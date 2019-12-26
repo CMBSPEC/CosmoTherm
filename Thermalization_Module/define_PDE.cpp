@@ -700,6 +700,7 @@ void PDE_CODE_def(int neq, double z,
                   const vector<double> &xi, 
                   vector<double> &yi, 
                   double Drho,
+                  double Xp, double XHeII,
                   PDE_Stepper_Data &PDE_D,
                   double *f, int col)
 {
@@ -720,7 +721,7 @@ void PDE_CODE_def(int neq, double z,
     {
         DEF.rho_pre=1.0+Drho;
         DEF.z_pre=z;
-        update_densities(z, DEF);
+        update_densities(z, DEF, Xp, XHeII);
         
         //==========================================================================================
         // compute numerical derivatives of emission terms with respect to rho.

@@ -452,6 +452,7 @@ void PDE_CODE_def(int neq, double z,
                   const vector<double> &xi, 
                   vector<double> &yi, 
                   double Drho,
+                  double Xp, double XHeII,
                   PDE_Stepper_Data &PDE_D,
                   double *f, int col);
 
@@ -464,6 +465,7 @@ void PDE_CODE_def_no_Drho(int neq, double z,
                           const vector<double> &xi,
                           vector<double> &yi,
                           double Drho,
+                          double Xp, double XHeII,
                           PDE_Stepper_Data &PDE_D,
                           double *f, int col);
 
