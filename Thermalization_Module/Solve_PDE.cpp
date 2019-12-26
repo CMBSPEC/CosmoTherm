@@ -323,7 +323,7 @@ void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col)
 
         // helium and hydrogen system on only late
         if(*z>=3600.0) f[ind_extra  ]=f[ind_extra+1]=0.0;
-        if(*z>=1800.0) f[ind_extra+1]=0.0;
+        if(*z>=2400.0) f[ind_extra+1]=0.0;
     }
     
     return;
