@@ -874,7 +874,10 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
             std::ostringstream str;
             str << zout << " ";
             for(int n=1; n<nODE; n++) str << Sz.y[nx+n] << " ";
-            str << Sz.y[nx+1]+Sz.y[nx+2];
+            str << Sz.y[nx+1]+Sz.y[nx+2] << " "
+                << cosm.Np(zout)/cosm.NH(zout) << " "
+                << cosm.NHeII(zout)/cosm.NH(zout) << " "
+                << cosm.NHeIII(zout)/cosm.NH(zout);
             
             cout << str.str() << endl;
             outputs.Xe_file << str.str() << endl;
