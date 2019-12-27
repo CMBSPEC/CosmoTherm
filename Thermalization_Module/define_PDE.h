@@ -359,7 +359,7 @@ struct vars_PDE_def
     //==============================================================================================
     // temporary data used in computation
     //==============================================================================================
-    double rho_pre, z_pre, zdum, Xp_pre;
+    double rho_pre, z_pre, zdum, Xp_pre, XHeII_pre;
     double drho_dy_l, drho_dy_u;
     double b1s_HI, b1s_HeII;
 
@@ -369,7 +369,7 @@ struct vars_PDE_def
     vars_PDE_def()
     {
         rho_pre=-1.0e+300;
-        z_pre=Xp_pre=-1.0;
+        z_pre=Xp_pre=XHeII_pre=-1.0;
         inputs_set=0;
     }
 };

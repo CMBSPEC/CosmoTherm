@@ -455,7 +455,7 @@ void def_thermalization_matter_emission(double z, const vector<double> &xi,
     //----------------------------------------------------------------------------------------------
     // add effect of Ly-c absorption only
     //----------------------------------------------------------------------------------------------
-    if(iV.include_Lyc_absorption) add_Lyc_absorption(z, DEF, xi, Cem);
+    if(iV.include_Lyc_absorption) add_Lyc_absorption(z, DEF, xi, Cem, Dem);
     
     //----------------------------------------------------------------------------------------------
     // add effect of atomic transitions purely using Ne NH c sig_at [1-n {exp(xe)-1} ] term
@@ -717,11 +717,12 @@ void PDE_CODE_def(int neq, double z,
     //==============================================================================================
     // update time-dependent variables 
     //==============================================================================================
-    if(DEF.rho_pre!=1.0+Drho || DEF.z_pre!=z || DEF.Xp_pre!=Xp*XHeII)
+    if(DEF.rho_pre!=1.0+Drho || DEF.z_pre!=z || DEF.Xp_pre!=Xp || DEF.XHeII_pre!=XHeII)
     {
         DEF.rho_pre=1.0+Drho;
         DEF.z_pre=z;
-        DEF.Xp_pre=Xp*XHeII;
+        DEF.Xp_pre=Xp;
+        DEF.XHeII_pre=XHeII;
         update_densities(z, DEF, Xp, XHeII);
         
         //==========================================================================================
