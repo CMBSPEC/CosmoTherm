@@ -54,7 +54,8 @@ using namespace add_Lyc_absorption_functions;
 void add_Lyc_absorption(double z,
                         vars_PDE_def &V,
                         const vector<double> &xi,
-                        vector<double> &Ci)
+                        vector<double> &Ci,
+                        vector<double> &Di)
 {
     double kappa_Lyc=-const_cl/V.Hz/(1.0+z);
     double Tg=V.Tg, Te=V.Te, rho=Te/Tg;
@@ -79,34 +80,34 @@ void add_Lyc_absorption(double z,
         double nu=xi[k]*Tg/const_h_kb, xe=xi[k]/rho;
         double sigma=0.0, tau_tot=0.0;
         
-        double xec=const_h_kb*nu_ion_Lyc_HI()/Te, xc=xec*rho, exp_mxe;
+        double xec=const_h_kb*nu_ion_Lyc_HI()/Te, xc, exp_mxe;
         if(xe>=xec)
         {
-            exp_mxe=exp(xec-xe); sigma=sigma_Lyc_HI(nu);
+            xc=xec*rho; exp_mxe=exp(xec-xe); sigma=sigma_Lyc_HI(nu);
             tau_tot+=-sigma * (NHI1s-NHI1s_eq*exp_mxe);
             // heating integrals
-            V.K_Lyc_x[k]+= -tau_tot * xc;
-            V.dK_drho_Lyc_x[k]+= -sigma * NHI1s_eq*exp_mxe * (xe-xec-1.5)/rho * xc;
+            V.K_Lyc_x[k]+= -tau_tot * (xc-xi[k]);
+            V.dK_drho_Lyc_x[k]+= -sigma * NHI1s_eq*exp_mxe * (xe-xec-1.5)/rho * (xc-xi[k]);
         }
 
         xec=const_h_kb*nu_ion_Lyc_HeI()/Te;
         if(xe>=xec)
         {
-            exp_mxe=exp(xec-xe); sigma=sigma_Lyc_HeI(nu);
+            xc=xec*rho; exp_mxe=exp(xec-xe); sigma=sigma_Lyc_HeI(nu);
             tau_tot+=-sigma * (NHeI1s-NHeI1s_eq*exp_mxe);
             // heating integrals
-            V.K_Lyc_x[k]+= -tau_tot * xc;
-            V.dK_drho_Lyc_x[k]+= -sigma * NHeI1s_eq*exp_mxe * (xe-xec-1.5)/rho * xc;
+            V.K_Lyc_x[k]+= -tau_tot * (xc-xi[k]);
+            V.dK_drho_Lyc_x[k]+= -sigma * NHeI1s_eq*exp_mxe * (xe-xec-1.5)/rho * (xc-xi[k]);
         }
 
         xec=const_h_kb*nu_ion_Lyc_HeII()/Te;
         if(xe>=xec)
         {
-            exp_mxe=exp(xec-xe); sigma=sigma_Lyc_HeII(nu);
+            xc=xec*rho; exp_mxe=exp(xec-xe); sigma=sigma_Lyc_HeII(nu);
             tau_tot+=-sigma * (NHeII1s-NHeII1s_eq*exp_mxe);
             // heating integrals
-            V.K_Lyc_x[k]+= -tau_tot * xc;
-            V.dK_drho_Lyc_x[k]+= -sigma * NHeII1s_eq*exp_mxe * (xe-xec-1.5)/rho * xc;
+            V.K_Lyc_x[k]+= -tau_tot * (xc-xi[k]);
+            V.dK_drho_Lyc_x[k]+= -sigma * NHeII1s_eq*exp_mxe * (xe-xec-1.5)/rho * (xc-xi[k]);
         }
  
         // dt_dz * tau_nu_dt
@@ -115,6 +116,8 @@ void add_Lyc_absorption(double z,
         V.dK_drho_Lyc_x[k]*=kappa_Lyc;
         
         Ci[k]+= tau_tot;
+        // ensures that equilibrium is nbb(Te)
+        Di[k]+= tau_tot * ( nbb_func(xi[k])-nbb_func(xe) );
     }
 
     return;
@@ -127,11 +130,15 @@ double compute_virtual_dDI_dz_Lyc_absorption(double z,
                                              const vector<double> &yi,
                                              const vector<double> &Int_li)
 {
+    double Tg=V.Tg, Te=V.Te, rho=Te/Tg;
     double dDI_dz=0.0;
 
     for(int k=0; k<(int)xi.size(); k++)
-        dDI_dz+= pow(xi[k], 2) * V.K_Lyc_x[k] * Int_li[k] * yi[k];
-
+    {
+        double Dy=yi[k]+nbb_func(xi[k])-nbb_func(xi[k]/rho);
+        dDI_dz+= pow(xi[k], 2) * V.K_Lyc_x[k] * Int_li[k] * Dy;
+    }
+    
     return dDI_dz;
 }
 
@@ -142,10 +149,14 @@ double compute_virtual_d2DI_dzdrho_Lyc_absorption(double z,
                                                   const vector<double> &yi,
                                                   const vector<double> &Int_li)
 {
+    double Tg=V.Tg, Te=V.Te, rho=Te/Tg;
     double d2DI_dzdrho=0.0;
     
     for(int k=0; k<(int)xi.size(); k++)
-        d2DI_dzdrho+= pow(xi[k], 2) * V.dK_drho_Lyc_x[k] * Int_li[k] * yi[k];
+        {
+            double Dy=yi[k]+nbb_func(xi[k])-nbb_func(xi[k]/rho);
+            d2DI_dzdrho+= pow(xi[k], 2) * V.dK_drho_Lyc_x[k] * Int_li[k] * Dy;
+        }
     
     return d2DI_dzdrho;
 }
