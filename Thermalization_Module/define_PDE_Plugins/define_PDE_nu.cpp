@@ -62,10 +62,11 @@ void PDE_CODE_def_no_Drho(int neq, double z,
     //==============================================================================================
     // update time-dependent variables 
     //==============================================================================================
-    if(DEF.rho_pre!=1.0+Drho || DEF.z_pre!=z)
+    if(DEF.rho_pre!=1.0+Drho || DEF.z_pre!=z || DEF.Xp_pre!=Xp*XHeII)
     {
         DEF.rho_pre=1.0+Drho;
         DEF.z_pre=z;
+        DEF.Xp_pre=Xp*XHeII;
         //
         update_densities(z, DEF, Xp, XHeII);
         update_temperatures(z, DEF, Drho);
