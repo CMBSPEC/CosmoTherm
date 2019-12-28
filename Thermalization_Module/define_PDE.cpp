@@ -728,7 +728,9 @@ void PDE_CODE_def(int neq, double z,
         //==========================================================================================
         // compute numerical derivatives of emission terms with respect to rho.
         //==========================================================================================
-        update_temperatures(z, DEF, Drho+DEF.rho*1.0e-8);
+        //double dDrho=DEF.rho*1.0e-9;
+        double dDrho=Drho*1.0e-6+1.0e-10;
+        update_temperatures(z, DEF, Drho+dDrho);
         def_thermalization_matter_emission(z, xi, DEF.Cem, DEF.Dem);
         
         for(int ind=1; ind<neq-2; ind++)
@@ -737,15 +739,15 @@ void PDE_CODE_def(int neq, double z,
             DEF.dDem_drho[ind]=DEF.Dem[ind];
         }
         
-        update_temperatures(z, DEF, Drho-DEF.rho*1.0e-8);
+        update_temperatures(z, DEF, Drho-dDrho);
         def_thermalization_matter_emission(z, xi, DEF.Cem, DEF.Dem);
         
         for(int ind=1; ind<neq-2; ind++)
         {
             DEF.dCem_drho[ind]-=DEF.Cem[ind];
-            DEF.dCem_drho[ind]/=(2.0*DEF.rho*1.0e-8);
+            DEF.dCem_drho[ind]/=(2.0*dDrho);
             DEF.dDem_drho[ind]-=DEF.Dem[ind];
-            DEF.dDem_drho[ind]/=(2.0*DEF.rho*1.0e-8);
+            DEF.dDem_drho[ind]/=(2.0*dDrho);
         }
 
         //==========================================================================================
