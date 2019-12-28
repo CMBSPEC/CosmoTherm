@@ -251,7 +251,7 @@ void do_numerical_derivative_PDE_part(int nx, double z, double Drho,
                                       int ind, double yv[], double f[])
 {
     double y0=yv[ind];
-    double Dy=y0*1.0e-8;
+    double Dy=y0*1.0e-12;
 
     if(Sol_ptr->fp1.size()==0){ Sol_ptr->fp1.resize(nx+1); Sol_ptr->fm1.resize(nx+1); }
     
@@ -312,11 +312,8 @@ void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col)
     double Xp   =(RP.do_Xp_XHeII ? y[ind_extra]   : -1.0);
     double XHeII=(RP.do_Xp_XHeII ? y[ind_extra+1] : -1.0);
 
-    if(col<=ind_Te)
-    {
-        PDE_CODE_def(nx+1, *z, Sol_ptr->xarr, Sol_ptr->yarr, Drho, Xp, XHeII, *PDE_ptr, f, col);
-        //PDE_CODE_def_no_Drho(nx+1, *z, Sol_ptr->xarr, Sol_ptr->yarr, Drho, Xp, XHeII, *PDE_ptr, f, col);
-    }
+    PDE_CODE_def(nx+1, *z, Sol_ptr->xarr, Sol_ptr->yarr, Drho, Xp, XHeII, *PDE_ptr, f, col);
+    //PDE_CODE_def_no_Drho(nx+1, *z, Sol_ptr->xarr, Sol_ptr->yarr, Drho, Xp, XHeII, *PDE_ptr, f, col);
 
     // setup extra equations
     if(RP.do_Xp_XHeII)                // check if more than nPDE+1 equations
@@ -755,6 +752,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         // set redshift variables
         //================================================================================
         if(nODE>1 && zin<=3600.0){ RP.do_Xp_XHeII=1; time_fac=25.0; }
+        if(inp_dPDE.include_Lyc_absorption && zin<=1.5e+3) time_fac=25.0;
+
         dz=-dz_z_curr*zin/time_fac;
         zout=max(ze, zin+dz);
 
@@ -790,6 +789,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         // this is where the ODE is solved
         //================================================================================
         double zcrit=( RP.do_Xp_XHeII ? zout : 0.0 ); // control overshoot
+        if(inp_dPDE.include_Lyc_absorption && zin<=1.5e+3) zcrit=zout;
         
         ODE_Solver_Solve_history_PDE_ODE_OAE(zin, zout, zcrit, Dzl, Dzm, Sz,
                                              ODE_Solver_info_PDE, nODE, 0, maxorder);
@@ -907,12 +907,17 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
             str << zout << " ";
             for(int n=1; n<nODE; n++) str << Sz.y[nx+n] << " ";
             str << Sz.y[nx+1]+Sz.y[nx+2] << " "
-                << cosm.Np(zout)/cosm.NH(zout) << " "
-                << cosm.NHeII(zout)/cosm.NH(zout) << " "
-                << cosm.NHeIII(zout)/cosm.NH(zout);
+                << cosm.Xp(zout) << " "
+                << cosm.NHeII(zout)/cosm.NH(zout) << " " << cosm.NHeIII(zout)/cosm.NH(zout);
             
             cout << str.str() << endl;
             outputs.Xe_file << str.str() << endl;
+
+            if(!RP.do_Xp_XHeII)
+            {
+                Sz.y[nx+1]=cosm.NHeII(zout)/cosm.NH(zout);
+                Sz.y[nx+2]=cosm.Xp(zout);
+            }
         }
         
         zin=zout;
