@@ -729,7 +729,7 @@ void PDE_CODE_def(int neq, double z,
         // compute numerical derivatives of emission terms with respect to rho.
         //==========================================================================================
         //double dDrho=DEF.rho*1.0e-9;
-        double dDrho=Drho*1.0e-6+1.0e-10;
+        double dDrho=Drho*1.0e-6+1.0e-15;
         update_temperatures(z, DEF, Drho+dDrho);
         def_thermalization_matter_emission(z, xi, DEF.Cem, DEF.Dem);
         
