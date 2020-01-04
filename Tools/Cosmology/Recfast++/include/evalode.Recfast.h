@@ -32,6 +32,11 @@ const RecPars& Get_evalode_Vars();
 void evaluate_Recfast_System(double z, double y[], double fvec[], int n);
 
 //========================================================================================
+// evaluation of Recfast-system using HI, HeI and HeII
+//========================================================================================
+void evaluate_Recfast_System_HIHeIHeII(double z, double y[], double fvec[], int n);
+
+//========================================================================================
 // wrapper for ODE-solver
 //========================================================================================
 void fcn(int *neq, double *z, double *y, double *f);
