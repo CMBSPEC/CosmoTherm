@@ -733,7 +733,7 @@ void PDE_CODE_def(int neq, double z,
         update_temperatures(z, DEF, Drho+dDrho);
         def_thermalization_matter_emission(z, xi, DEF.Cem, DEF.Dem);
         
-        for(int ind=1; ind<neq-2; ind++)
+        for(int ind=1; ind<nx-1; ind++)
         {
             DEF.dCem_drho[ind]=DEF.Cem[ind];
             DEF.dDem_drho[ind]=DEF.Dem[ind];
@@ -742,7 +742,7 @@ void PDE_CODE_def(int neq, double z,
         update_temperatures(z, DEF, Drho-dDrho);
         def_thermalization_matter_emission(z, xi, DEF.Cem, DEF.Dem);
         
-        for(int ind=1; ind<neq-2; ind++)
+        for(int ind=1; ind<nx-1; ind++)
         {
             DEF.dCem_drho[ind]-=DEF.Cem[ind];
             DEF.dCem_drho[ind]/=(2.0*dDrho);
