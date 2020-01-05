@@ -130,44 +130,97 @@ namespace ODE_solver_Rec
     }
     
     //===================================================================================
-    // access to elements; time-consuming and just for debugging;
+    // ODE_solver_matrix routines
     //===================================================================================
-    void show_col_entries(int cl, ODE_solver_matrix &Jac, vector<double > &b)
+    void ODE_solver_matrix::clear()
     {
-        //return;
-        cout.precision(16);
+        A.clear(); row.clear(); col.clear(); diags.clear();
+        col_to_ind_row.clear(); row_to_ind_col.clear();
+    }
+
+    void ODE_solver_matrix::save_info(int dimv, int c, int r, double Jij)
+    {
+        dim=dimv;
+        A.push_back(Jij);
+        col.push_back(c);
+        row.push_back(r);
+        
+        if(c==r) diags.push_back((int)(A.size()-1));
+        
+        // save column and row info
+        ODE_solver_el_info_ind_row cdum;
+        ODE_solver_el_info_ind_col rdum;
+        
+        cdum.index=rdum.index=A.size()-1;
+        cdum.row=r; rdum.col=c;
+        
+        if(col_to_ind_row.size()==0) col_to_ind_row.resize(dim);
+        col_to_ind_row[c].push_back(cdum);
+        
+        if(row_to_ind_col.size()==0) row_to_ind_col.resize(dim);
+        row_to_ind_col[r].push_back(rdum);
+    }
+
+    unsigned long ODE_solver_matrix::Get_element_index(int c, int r)
+    {
+        int n_entries=col_to_ind_row[c].size();
+
+        for(int i=0; i<n_entries; i++)
+            if(col_to_ind_row[c][i].row==r)
+                return col_to_ind_row[c][i].index;
+
+        return dim+10;
+    }
+
+    double ODE_solver_matrix::Get_element(int c, int r)
+    {
+        unsigned long j=Get_element_index(c, r);
+        return (j==dim+10 ? 0.0 : A[j]);
+    }
+
+    void ODE_solver_matrix::show_entry(int c, int r)
+    {
+        cout << " ODE_solver_matrix::show_entry : col = " << c << " row= " << r << endl;
+        
+        unsigned long j=Get_element_index(c, r);
+        
+        if(j==dim+10) cout << " no entry (==0.0) " << endl;
+        else cout << scientific << " Jij = " << A[j] << endl;
+    }
+
+    void ODE_solver_matrix::show_entries_col(int c)
+    {
+        int n_entries=col_to_ind_row[c].size();
+        
+        cout << " ODE_solver_matrix::show_entries_col : col = " << c << endl;
+        
+        for(int i=0; i<n_entries; i++)
+        {
+            col_to_ind_row[c][i].show_entry();
+            cout << scientific << " Jij = " << A[col_to_ind_row[c][i].index] << endl;
+        }
+        
         cout << endl;
-        for(unsigned int i=0; i<Jac.A.size(); i++) 
-        {
-            if(cl==Jac.col[i])
-            { 
-                cout << Jac.col[i] 
-                << " " << Jac.row[i] 
-                << " || " << Jac.A[i] 
-                << " b= " << b[Jac.col[i]]<< endl;
-            }
-        }
-        
-        wait_f_r();
-        return;
     }
-    
-    long Get_element_index(int c, int r, ODE_solver_matrix &Jac)
+
+    void ODE_solver_matrix::show_entries_row(int r)
     {
-        for(unsigned int i=0; i<Jac.A.size(); i++)
+        int n_entries=row_to_ind_col[r].size();
+    
+        cout << " ODE_solver_matrix::show_entries_row : row = " << r << endl;
+    
+        for(int i=0; i<n_entries; i++)
         {
-            if(c==Jac.col[i] && r==Jac.row[i]) return i;
+            row_to_ind_col[r][i].show_entry();
+            cout << scientific << " Jij = " << A[row_to_ind_col[r][i].index] << endl;
         }
-        
-        return -1;
+
+        cout << endl;
     }
-    
-    double Get_element(int c, int r, ODE_solver_matrix &Jac)
-    {
-        long i=Get_element_index(c, r, Jac);
-        return (i==-1 ? 0.0 : Jac.A[i]);
-    }
-    
+
+    //===================================================================================
+    // display routines
+    //===================================================================================
     void show_whole_matrix(ODE_solver_matrix &Jac, vector<double > &b)
     {
         //return;
@@ -179,13 +232,15 @@ namespace ODE_solver_Rec
             for(int c=0; c<(int)Jac.diags.size(); c++) 
             {
                 cout.width(4);
-                cout << left << scientific << Get_element(c, r, Jac) << "  ";
+                cout << left << scientific << Jac.Get_element(c, r) << "  ";
             }
             
             cout << "  ||  " << b[r] << endl << endl;
         }
-        
-        wait_f_r();
+
+//        Jac.show_entry(1, 2);
+//        Jac.show_entries_col(1);
+//        wait_f_r();
         return;
     }
     
@@ -442,7 +497,7 @@ namespace ODE_solver_Rec
         
         int npxi=bi.size();
         
-        if(npxi>10) show_whole_matrix(M, bi);
+        //if(npxi>10) show_whole_matrix(M, bi);
 
         vector<double> a_data(npxi*npxi, 0.0);
         
@@ -748,10 +803,7 @@ namespace ODE_solver_Rec
         //===============================================================================
         if(mess==1) cout << " entering full Jacobinan update. " << endl;
         
-        Jac.A.clear();
-        Jac.row.clear();
-        Jac.col.clear();
-        Jac.diags.clear();
+        Jac.clear();
         
         //===============================================================================
         // this vector will be used to store the jacobian after calls of f_i(X)
@@ -884,10 +936,7 @@ namespace ODE_solver_Rec
         SD.abs_vector.clear();
         SD.rel_vector.clear();
         
-        SD.Jacobian_ptr->A.clear();
-        SD.Jacobian_ptr->row.clear();
-        SD.Jacobian_ptr->col.clear();
-        SD.Jacobian_ptr->diags.clear();
+        SD.Jacobian_ptr->clear();
         
         delete SD.Snewptr;
         delete SD.Sguessptr;
@@ -2925,7 +2974,7 @@ namespace ODE_solver_Rec
         int nAe=neq-index_Ae, nPDE=index_Ae;
         double *el_ij=new double[5+nAe];
         
-        //show_whole_matrix(Jac, b);
+        show_whole_matrix(Jac, b);
 
         //===============================================================================
         // eliminate 0. column
@@ -3093,10 +3142,7 @@ namespace ODE_solver_Rec
         //===============================================================================
         if(mess==1) cout << " entering full Jacobinan update. " << endl;
         
-        Jac.A.clear();
-        Jac.row.clear();
-        Jac.col.clear();
-        Jac.diags.clear();
+        Jac.clear();
         
         //===============================================================================
         // this vector will be used to store the jacobian after calls of f_i(X)
@@ -3122,25 +3168,13 @@ namespace ODE_solver_Rec
                    || (row<=2 && J<=4)
                    // upper boundary condition
                    || (row>=SD.index_ODE-3 && row<=SD.index_ODE-1 && SD.index_ODE-5<=J))
-                {
-                    Jac.A.push_back(Jij[row]);
-                    Jac.col.push_back(J);
-                    Jac.row.push_back(row);
                     
-                    if(J==row) Jac.diags.push_back((int)(Jac.A.size()-1));
-                }
+                    Jac.save_info(neq, row, J, Jij[row]);
             
             //===========================================================================
             // for ode part ALL elements are saved
             //===========================================================================
-            for(int row=SD.index_ODE; row<neq; row++)
-            {
-                Jac.A.push_back(Jij[row]);
-                Jac.col.push_back(J);
-                Jac.row.push_back(row);
-                
-                if(J==row) Jac.diags.push_back((int)(Jac.A.size()-1));    
-            }
+            for(int row=SD.index_ODE; row<neq; row++) Jac.save_info(neq, row, J, Jij[row]);
         }
         
         //===============================================================================
@@ -3154,14 +3188,7 @@ namespace ODE_solver_Rec
             //===========================================================================
             // for ode part ALL elements are saved
             //===========================================================================
-            for(int row=0; row<neq; row++)
-            {
-                Jac.A.push_back(Jij[row]);
-                Jac.col.push_back(J);
-                Jac.row.push_back(row);
-                
-                if(J==row) Jac.diags.push_back((int)(Jac.A.size()-1));    
-            }
+            for(int row=0; row<neq; row++) Jac.save_info(neq, row, J, Jij[row]);
         }
 
         if(mess==1) cout << " Number of non-zero elements = " << Jac.A.size() 
@@ -3178,7 +3205,7 @@ namespace ODE_solver_Rec
                                                         ODE_solver_matrix &Jac,
                                                         ODE_Solver_data &SD, int mess=0)
     {
-        //if(z<=1.0e+5) Jac.A.clear();
+        //if(z<=1.0e+5) Jac.clear();
         
         if(Jac.A.size()==0)
         {

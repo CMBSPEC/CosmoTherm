@@ -55,12 +55,53 @@ namespace ODE_solver_Rec
     };
     
     //==============================================================================================
+    struct ODE_solver_el_info_ind_col
+    {
+        unsigned long index;
+        int col;
+        
+        void show_entry()
+        {
+            cout << " ODE_solver_el_info_ind_col::show_entry :"
+                 << " index = " << index << " col = " << col << " ";
+        }
+    };
+
+    struct ODE_solver_el_info_ind_row
+    {
+        unsigned long index;
+        int row;
+        
+        void show_entry()
+        {
+            cout << " ODE_solver_el_info_ind_row::show_entry :"
+                 << " index = " << index << " row = " << row << " ";
+        }
+    };
+
     struct ODE_solver_matrix
     {
+        int dim;
         vector<double> A;
-        vector<int> row;
-        vector<int> col;
-        vector<int> diags;
+        vector<int> row;    // index --> row
+        vector<int> col;    // index --> col
+        vector<int> diags;  // diag  --> index
+        
+        // additional ways to slice matrix
+        vector<vector<ODE_solver_el_info_ind_row> > col_to_ind_row;  // col --> <index, row>
+        vector<vector<ODE_solver_el_info_ind_col> > row_to_ind_col;  // row --> <index, col>
+        
+        ODE_solver_matrix(){ dim=0; }
+        
+        void clear();
+        void save_info(int dimv, int c, int r, double Jij);
+        
+        unsigned long Get_element_index(int c, int r);
+        double Get_element(int c, int r);
+
+        void show_entry(int c, int r);
+        void show_entries_col(int c);
+        void show_entries_row(int c);
     };
 
     //==============================================================================================
