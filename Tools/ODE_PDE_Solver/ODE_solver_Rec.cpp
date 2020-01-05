@@ -240,7 +240,7 @@ namespace ODE_solver_Rec
 
 //        Jac.show_entry(1, 2);
 //        Jac.show_entries_col(1);
-//        wait_f_r();
+        wait_f_r();
         return;
     }
     
@@ -3169,12 +3169,12 @@ namespace ODE_solver_Rec
                    // upper boundary condition
                    || (row>=SD.index_ODE-3 && row<=SD.index_ODE-1 && SD.index_ODE-5<=J))
                     
-                    Jac.save_info(neq, row, J, Jij[row]);
+                    Jac.save_info(neq, J, row, Jij[row]);
             
             //===========================================================================
             // for ode part ALL elements are saved
             //===========================================================================
-            for(int row=SD.index_ODE; row<neq; row++) Jac.save_info(neq, row, J, Jij[row]);
+            for(int row=SD.index_ODE; row<neq; row++) Jac.save_info(neq, J, row, Jij[row]);
         }
         
         //===============================================================================
@@ -3188,7 +3188,7 @@ namespace ODE_solver_Rec
             //===========================================================================
             // for ode part ALL elements are saved
             //===========================================================================
-            for(int row=0; row<neq; row++) Jac.save_info(neq, row, J, Jij[row]);
+            for(int row=0; row<neq; row++) Jac.save_info(neq, J, row, Jij[row]);
         }
 
         if(mess==1) cout << " Number of non-zero elements = " << Jac.A.size() 
