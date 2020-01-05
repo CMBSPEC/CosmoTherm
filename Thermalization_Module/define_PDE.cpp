@@ -700,7 +700,7 @@ void PDE_CODE_def(int neq, double z,
                   const vector<double> &xi, 
                   vector<double> &yi, 
                   double Drho,
-                  double Xp, double XHeII,
+                  double XHI, double XHeI, double XHeII,
                   PDE_Stepper_Data &PDE_D,
                   double *f, int col)
 {
@@ -717,13 +717,16 @@ void PDE_CODE_def(int neq, double z,
     //==============================================================================================
     // update time-dependent variables 
     //==============================================================================================
-    if(DEF.rho_pre!=1.0+Drho || DEF.z_pre!=z || DEF.Xp_pre!=Xp || DEF.XHeII_pre!=XHeII)
+    if(DEF.rho_pre!=1.0+Drho || DEF.z_pre!=z ||
+       DEF.XHI_pre!=XHI || DEF.XHeI_pre!=XHeI || DEF.XHeII_pre!=XHeII)
     {
         DEF.rho_pre=1.0+Drho;
         DEF.z_pre=z;
-        DEF.Xp_pre=Xp;
+        DEF.XHI_pre=XHI;
+        DEF.XHeI_pre=XHeI;
         DEF.XHeII_pre=XHeII;
-        update_densities(z, DEF, Xp, XHeII);
+        
+        update_densities(z, DEF, XHI, XHeI, XHeII);
         
         //==========================================================================================
         // compute numerical derivatives of emission terms with respect to rho.

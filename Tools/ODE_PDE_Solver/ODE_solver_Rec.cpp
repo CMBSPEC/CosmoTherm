@@ -442,7 +442,7 @@ namespace ODE_solver_Rec
         
         int npxi=bi.size();
         
-        //if(npxi>10) show_whole_matrix(M, bi);
+        if(npxi>10) show_whole_matrix(M, bi);
 
         vector<double> a_data(npxi*npxi, 0.0);
         
@@ -2851,6 +2851,7 @@ namespace ODE_solver_Rec
     void devide_row(int row, int ksub, int iAe, int nAe, double el0, 
                     ODE_solver_matrix &Jac, vector<double > &b)
     {
+        //cout << " devide " << row << " " << ksub << " " << iAe << " " << nAe << endl;
         for(int k=1; k<=ksub; k++) Jac.A[Jac.diags[row+k]-k]          /=el0;
         for(int k=0; k<nAe; k++)   Jac.A[Jac.diags[iAe+k]-(iAe+k)+row]/=el0;
         b[row]/=el0;
@@ -2864,13 +2865,16 @@ namespace ODE_solver_Rec
                             const double *el_ij, 
                             ODE_solver_matrix &Jac, vector<double > &b)
     {
+        int ckmin=(row<iAe ? 0 : 1);
+
         for(int k=1; k<=krow; k++) b[row+k]-=el_ij[k]       *b[row];
-        for(int k=0; k<  nAe; k++) b[iAe+k]-=el_ij[krow+1+k]*b[row];
+        for(int k=ckmin; k<  nAe; k++) b[iAe+k]-=el_ij[krow+1+k]*b[row];
         
+        //cout << row << " " << krow << " " << kcol << " " << iAe << " " << nAe << endl;
         for(int c=1; c<=kcol; c++)
         {
             int m=Jac.diags[row+c]-c;
-            for(int k=1; k<=krow; k++) Jac.A[m+k]  -=el_ij[k]*Jac.A[m];
+            for(int k=1; k<=krow; k++) Jac.A[m+k]-=el_ij[k]*Jac.A[m];
             
             //int mAe=(row+c<iAe-1 ? Jac.diags[row+c+1]-2-nAe : Jac.diags[row+c]+1); // first few rows were incorrect
             // works for nAe==1
@@ -2879,7 +2883,7 @@ namespace ODE_solver_Rec
             //int mAe=(iAe-(row+c)>5 ? Jac.diags[row+c]+1+nAe : Jac.diags[row+c]+iAe-(row+c));
             // general nAe?
             int mAe=(iAe-(row+c)>5 ? Jac.diags[row+c]+3 : Jac.diags[row+c]+iAe-(row+c));
-            for(int k=0; k<  nAe; k++) Jac.A[mAe+k]-=el_ij[krow+1+k]*Jac.A[m];
+            for(int k=0; k<nAe; k++) Jac.A[mAe+k]-=el_ij[krow+1+k]*Jac.A[m];
 
             // useful for checks [JC]
             //cout << row+c << " " << mAe+0 << " " << Get_element_index(row+c, b.size()-nAe, Jac) << " ";
@@ -2888,12 +2892,22 @@ namespace ODE_solver_Rec
         }
 
         // elimiate columns corresponding to ODEs and OAEs
-        for(int c=0; c<nAe; c++)
+        for(int c=ckmin; c<nAe; c++)
         {
             int m=Jac.diags[iAe+c]-(iAe+c)+row;
-            for(int k=1; k<=krow; k++) Jac.A[m+k]        -=el_ij[k]*Jac.A[m];
-            for(int k=0; k<  nAe; k++) Jac.A[m-row+iAe+k]-=el_ij[krow+1+k]*Jac.A[m];
-        }
+            for(int k=1; k<=krow; k++) Jac.A[m+k]-=el_ij[k]*Jac.A[m];
+/*            for(int k=1; k<=krow; k++){ cout << m+k << " " << Jac.A[m+k] << " ";
+                Jac.A[m+k]-=el_ij[k]*Jac.A[m];
+                cout << Jac.A[m+k] << endl; }
+*/
+            int mAe=(row<iAe ? Jac.diags[iAe+c]-c : Jac.diags[iAe+c]-c);
+            for(int k=ckmin; k<nAe; k++) Jac.A[mAe+k]-=el_ij[krow+1+k]*Jac.A[m];
+/*            for(int k=ckmin; k<nAe; k++){ cout << row << " " << mAe+k << " "
+                                               << Jac.A[mAe+k] << " " << el_ij[krow+1+k] << " ";
+                Jac.A[mAe+k]-=el_ij[krow+1+k]*Jac.A[m];
+                cout << Jac.A[mAe+k] << endl; }
+            cout << endl;
+*/        }
         
         //show_whole_matrix(Jac, b);
 
@@ -2995,8 +3009,8 @@ namespace ODE_solver_Rec
             i_diag=Jac.diags[row];
 
             get_matrix_elements(i_diag, nAe-(row-index_Ae), Jac, el_ij);
-            devide_row(row, 0, row, nAe-(row-index_Ae), el_ij[0], Jac, b);
-            eliminate_subdiags(row, 0, 0, row, nAe-(row-index_Ae), el_ij, Jac, b);
+            devide_row(row, 0, row+1, nAe-(row+1-index_Ae), el_ij[0], Jac, b);
+            eliminate_subdiags(row, -1, 0, row, nAe-(row-index_Ae), el_ij, Jac, b);
         }
         
         //===============================================================================
@@ -3103,7 +3117,11 @@ namespace ODE_solver_Rec
             if(SD.check_jacobian) check_Jacobian_setup(neq, J, z, Dz, y, Jij, SD);
             
             for(int row=0; row<SD.index_ODE; row++)
-                if(Jij[row]!=0.0 || (row==0 && J<=4) || (row==SD.index_ODE-1 && SD.index_ODE-5<=J))
+                if(Jij[row]!=0.0
+                   // lower boundary condition
+                   || (row<=2 && J<=4)
+                   // upper boundary condition
+                   || (row>=SD.index_ODE-3 && row<=SD.index_ODE-1 && SD.index_ODE-5<=J))
                 {
                     Jac.A.push_back(Jij[row]);
                     Jac.col.push_back(J);

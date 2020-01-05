@@ -79,7 +79,7 @@ struct Run_parameters_PDE
     int glob_message_injection;
 
     // Xp and XHeII evolution
-    bool do_Xp_XHeII;
+    bool do_XH_XHe;
 
     // default values
     Run_parameters_PDE()
@@ -90,7 +90,7 @@ struct Run_parameters_PDE
         show_messages=0;
         glob_message_injection=0;
         num_jac_PDE=0;
-        do_Xp_XHeII=0;
+        do_XH_XHe=0;
     }
 };
 
@@ -251,42 +251,43 @@ void do_numerical_derivative_PDE_part(int nx, double z, double Drho,
                                       int ind, double yv[], double f[])
 {
     double y0=yv[ind];
-    double Dy=y0*1.0e-12;
+    double Dy=y0*1.0e-8;
 
     if(Sol_ptr->fp1.size()==0){ Sol_ptr->fp1.resize(nx+1); Sol_ptr->fm1.resize(nx+1); }
     
     for(int k=0; k<nx+1; k++) Sol_ptr->fp1[k]=Sol_ptr->fm1[k]=0.0;
     
     yv[ind]=y0+Dy;
-    PDE_CODE_def(nx+1, z, Sol_ptr->xarr, Sol_ptr->yarr, Drho, yv[1], yv[0], *PDE_ptr, &Sol_ptr->fp1[0], -1);
+    PDE_CODE_def(nx+1, z, Sol_ptr->xarr, Sol_ptr->yarr, Drho, yv[0], yv[1], yv[2], *PDE_ptr, &Sol_ptr->fp1[0], -1);
     yv[ind]=y0-Dy;
-    PDE_CODE_def(nx+1, z, Sol_ptr->xarr, Sol_ptr->yarr, Drho, yv[1], yv[0], *PDE_ptr, &Sol_ptr->fm1[0], -1);
+    PDE_CODE_def(nx+1, z, Sol_ptr->xarr, Sol_ptr->yarr, Drho, yv[0], yv[1], yv[2], *PDE_ptr, &Sol_ptr->fm1[0], -1);
 
     for(int k=0; k<nx+1; k++) f[k]=(Sol_ptr->fp1[k]-Sol_ptr->fm1[k])/(2.0*Dy);
     
     yv[ind]=y0;
-    PDE_CODE_def(nx+1, z, Sol_ptr->xarr, Sol_ptr->yarr, Drho, yv[1], yv[0], *PDE_ptr, &Sol_ptr->fp1[0], -1);
+    PDE_CODE_def(nx+1, z, Sol_ptr->xarr, Sol_ptr->yarr, Drho, yv[0], yv[1], yv[2], *PDE_ptr, &Sol_ptr->fp1[0], -1);
 
     return;
 }
 
 void do_numerical_derivative_Recfast_part(double z, int ind, double yval[], double fvec[])
 {
-    static double fvecp1[4], fvecm1[4], fvecp2[4], fvecm2[4];
+    static double fvecp1[5], fvecm1[5], fvecp2[5], fvecm2[5];
     double y0=yval[ind];
-    double Dy=y0*1.0e-8;
+    double Dy=y0*1.0e-6;
     
     yval[ind]=y0+2.0*Dy;
-    evaluate_Recfast_System(z, yval, fvecp2, -1);
+    evaluate_Recfast_System_HIHeIHeII(z, yval, fvecp2, 5);
     yval[ind]=y0+Dy;
-    evaluate_Recfast_System(z, yval, fvecp1, -1);
+    evaluate_Recfast_System_HIHeIHeII(z, yval, fvecp1, 5);
     yval[ind]=y0-Dy;
-    evaluate_Recfast_System(z, yval, fvecm1, -1);
+    evaluate_Recfast_System_HIHeIHeII(z, yval, fvecm1, 5);
     yval[ind]=y0-2.0*Dy;
-    evaluate_Recfast_System(z, yval, fvecm2, -1);
+    evaluate_Recfast_System_HIHeIHeII(z, yval, fvecm2, 5);
     yval[ind]=y0;
 
-    for(int k=0; k<4; k++) fvec[k]=(8.0*(fvecp1[k]-fvecm1[k])+fvecm2[k]-fvecp2[k])/(12.0*Dy);
+    // HI, HeI and HeII equations only
+    for(int k=0; k<5; k++) fvec[k]=(8.0*(fvecp1[k]-fvecm1[k])+fvecm2[k]-fvecp2[k])/(12.0*Dy);
     
     return;
 }
@@ -309,50 +310,56 @@ void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col)
     // old system setup
     int ind_Te=nx;
     double Drho=y[ind_Te];
-    double Xp   =(RP.do_Xp_XHeII ? y[ind_extra]   : -1.0);
-    double XHeII=(RP.do_Xp_XHeII ? y[ind_extra+1] : -1.0);
-
-    PDE_CODE_def(nx+1, *z, Sol_ptr->xarr, Sol_ptr->yarr, Drho, Xp, XHeII, *PDE_ptr, f, col);
-    //PDE_CODE_def_no_Drho(nx+1, *z, Sol_ptr->xarr, Sol_ptr->yarr, Drho, Xp, XHeII, *PDE_ptr, f, col);
+    double XHI  =(RP.do_XH_XHe ? y[ind_extra  ] : -1.0);
+    double XHeI =(RP.do_XH_XHe ? y[ind_extra+1] : -1.0);
+    double XHeII=(RP.do_XH_XHe ? y[ind_extra+2] : -1.0);
+    
+    XHI=XHeI=XHeII=-1.0;
+    PDE_CODE_def(nx+1, *z, Sol_ptr->xarr, Sol_ptr->yarr, Drho, XHI, XHeI, XHeII, *PDE_ptr, f, col);
+    //PDE_CODE_def_no_Drho(nx+1, *z, Sol_ptr->xarr, Sol_ptr->yarr, Drho, *PDE_ptr, f, col);
 
     // setup extra equations
-    if(RP.do_Xp_XHeII)                // check if more than nPDE+1 equations
+    if(RP.do_XH_XHe)                // check if more than nPDE+1 equations
     {
-        static double yval[4], fvec[4];
+        static double yval[5], fvec[5];
 
-        yval[0]=y[ind_extra  ];       // HeI
-        yval[1]=y[ind_extra+1];       // HI
-        yval[2]=define_PDE::Get_Te(); // Te was updated in call to normal setup
-        yval[3]=0.0;
-        for(int k=0; k<4; k++) fvec[k]=0.0;
+        yval[0]=y[ind_extra  ];       // HI
+        yval[1]=y[ind_extra+1];       // HeI
+        yval[2]=y[ind_extra+2];       // HeII
+        yval[3]=y[ind_extra+3];       // Te
+        //yval[3]=define_PDE::Get_Te(); // Te was updated in call to normal setup
+        yval[4]=0.0;
+        
+        for(int k=0; k<5; k++) fvec[k]=0.0;
         
         // call usual recfast setup
         if(col==-1)
         {
-            evaluate_Recfast_System(*z, yval, fvec, -1);
+            evaluate_Recfast_System_HIHeIHeII(*z, yval, fvec, 5);
         }
         // do numerical derivative with respect to Drho
-        else if(col==ind_Te) // col == ind_extra-1 == nx
+/*        else if(col==ind_Te) // col == ind_extra-1 == nx
         {
-            do_numerical_derivative_Recfast_part(*z, 2, yval, fvec);
+            do_numerical_derivative_Recfast_part(*z, 3, yval, fvec);
             // convert df/dTe into df/dDrho == df/dTe * Tg
             double dTe_dDrho=define_PDE::Get_Tg();
-            for(int k=0; k<4; k++) fvec[k]*=dTe_dDrho;
+            for(int k=0; k<5; k++) fvec[k]*=dTe_dDrho;
         }
-        // do numerical derivatives with respect to xHeII and Xp
-        else if(col==ind_extra || col==ind_extra+1)
+*/        // do numerical derivatives with respect to XHI, XHeI and XHeII
+        else if(col==ind_extra || col==ind_extra+1 || col==ind_extra+2 || col==ind_extra+3)
         {
-            do_numerical_derivative_PDE_part(nx, *z, Drho, col-ind_extra, yval, f);
+            //for(int k=0; k<*neq; k++) f[k]=1.0;
+            //do_numerical_derivative_PDE_part(nx, *z, Drho, col-ind_extra, yval, f);
             do_numerical_derivative_Recfast_part(*z, col-ind_extra, yval, fvec);
         }
 
         // copy relevant information
         f[ind_extra  ]=fvec[0];
         f[ind_extra+1]=fvec[1];
-
-        // helium and hydrogen system on only late
-        if(*z>=3600.0) f[ind_extra  ]=f[ind_extra+1]=0.0;
-        if(*z>=2400.0) f[ind_extra+1]=0.0;
+        f[ind_extra+2]=fvec[2];
+        f[ind_extra+3]=fvec[3];
+        
+        //f[ind_extra]=f[ind_extra+1]=f[ind_extra+2]=f[ind_extra+3]=1.0e-20;
     }
     
     return;
@@ -520,7 +527,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
                                                 // or not. Below, this is automatically deactivated
                                                 // for hmode==6 and hmode==9.
    
-    int nODE=1+(inp_dPDE.evolve_Xe ? 2 : 0);
+    int nODE=1+(inp_dPDE.evolve_Xe ? 4 : 0);    // add three equations [HI, HeI and HeII]
 
     //==============================================================================================
     // control of output
@@ -626,8 +633,10 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     Sz.y[nx]=define_PDE::Get_Drhoe();
     // extra equations
     if(nODE>1){
-        Sz.y[nx+1]=cosm.fHe();
-        Sz.y[nx+2]=cosm.Xp(zs);
+        Sz.y[nx+1]=cosm.X1s(zs);
+        Sz.y[nx+2]=cosm.XHeI1s(zs);
+        Sz.y[nx+3]=cosm.XHeII1s(zs);
+        Sz.y[nx+4]=cosm.Te(zs);
     }
 
     ODE_Solver_set_up_solution_and_memory(Sz, tols, ODE_Solver_info_PDE, fcn_jac_PDE, RP.num_jac_PDE);
@@ -751,7 +760,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         //================================================================================
         // set redshift variables
         //================================================================================
-        if(nODE>1 && zin<=3600.0){ RP.do_Xp_XHeII=1; time_fac=25.0; }
+        if(nODE>1) RP.do_XH_XHe=1;
+        //if(nODE>1 && zin<=10000.0){ RP.do_XH_XHe=1; time_fac=25.0; }
         if(inp_dPDE.include_Lyc_absorption && zin<=1.5e+3) time_fac=25.0;
 
         dz=-dz_z_curr*zin/time_fac;
@@ -788,7 +798,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         //================================================================================
         // this is where the ODE is solved
         //================================================================================
-        double zcrit=( RP.do_Xp_XHeII ? zout : 0.0 ); // control overshoot
+        double zcrit=( RP.do_XH_XHe ? zout : 0.0 ); // control overshoot
         if(inp_dPDE.include_Lyc_absorption && zin<=1.5e+3) zcrit=zout;
         
         ODE_Solver_Solve_history_PDE_ODE_OAE(zin, zout, zcrit, Dzl, Dzm, Sz,
@@ -903,21 +913,20 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         //================================================================================
         if(outputs.save_Xe_etc)
         {
+            if(!RP.do_XH_XHe)
+            {
+                Sz.y[nx+1]=cosm.X1s(zout);
+                Sz.y[nx+2]=cosm.XHeI1s(zout);
+                Sz.y[nx+3]=cosm.XHeII1s(zout);
+            }
+
             std::ostringstream str;
             str << zout << " ";
             for(int n=1; n<nODE; n++) str << Sz.y[nx+n] << " ";
-            str << Sz.y[nx+1]+Sz.y[nx+2] << " "
-                << cosm.Xp(zout) << " "
-                << cosm.NHeII(zout)/cosm.NH(zout) << " " << cosm.NHeIII(zout)/cosm.NH(zout);
+            str << 1.0-Sz.y[nx+1]+2.0*(cosm.fHe()-Sz.y[nx+2])-Sz.y[nx+3];
             
             cout << str.str() << endl;
             outputs.Xe_file << str.str() << endl;
-
-            if(!RP.do_Xp_XHeII)
-            {
-                Sz.y[nx+1]=cosm.NHeII(zout)/cosm.NH(zout);
-                Sz.y[nx+2]=cosm.Xp(zout);
-            }
         }
         
         zin=zout;

@@ -14,14 +14,16 @@ void update_densities(double z, vars_PDE_def &DEF)
     DEF.Ne =DEF.cosm->Ne(z);
     DEF.Np =DEF.cosm->Np(z);
     DEF.NHI=DEF.cosm->N1s(z);
-    //
     DEF.NHeI  =DEF.cosm->NHeI(z);
     DEF.NHeII =DEF.cosm->NHeII(z);
     DEF.NHeIII=DEF.cosm->NHeIII(z);
     //
-    DEF.Xe   =DEF.Ne   /DEF.NH;
-    DEF.Xp   =DEF.Np   /DEF.NH;
-    DEF.XHeII=DEF.NHeII/DEF.NH;
+    DEF.Xe    =DEF.Ne/DEF.NH;
+    DEF.Xp    =DEF.Np/DEF.NH;
+    DEF.XHI   =DEF.NHI/DEF.NH;
+    DEF.XHeI  =DEF.NHeI/DEF.NH;
+    DEF.XHeII =DEF.NHeII/DEF.NH;
+    DEF.XHeIII=DEF.NHeIII/DEF.NH;
     //
     DEF.dtau_C_dt=const_cl*const_sigT*DEF.Ne;
     DEF.dtau_C_dz=-DEF.dtau_C_dt/(DEF.Hz*(1.0+z));
@@ -31,10 +33,10 @@ void update_densities(double z, vars_PDE_def &DEF)
     return;
 }
 
-void update_densities(double z, vars_PDE_def &DEF, double Xp, double XHeII)
+void update_densities(double z, vars_PDE_def &DEF, double XHI, double XHeI, double XHeII)
 {
     //update_densities(z, DEF); return;
-    if(Xp<0.0 || XHeII<0.0){ update_densities(z, DEF); return; }
+    if(XHI<0.0 || XHeI<0.0 || XHeII<0.0){ update_densities(z, DEF); return; }
     
     // background values
     DEF.Hz    =DEF.cosm->H(z);
@@ -42,20 +44,23 @@ void update_densities(double z, vars_PDE_def &DEF, double Xp, double XHeII)
     DEF.NH    =DEF.cosm->NH(z);
     DEF.NHe   =DEF.cosm->NHe(z);
     
-    // update Xp and XHeII
-    DEF.Np    =(Xp   >0.0 ? DEF.NH*Xp    : DEF.cosm->Np(z)   );
-    DEF.NHeII =(XHeII>0.0 ? DEF.NH*XHeII : DEF.cosm->NHeII(z));
+    // update main fractions
+    DEF.Xp    =1.0-XHI;
+    DEF.XHI   =XHI;
+    DEF.XHeI  =XHeI;
+    DEF.XHeII =XHeII;
+    DEF.XHeIII=DEF.cosm->fHe()-XHeI-XHeII;
+    DEF.Xe    =DEF.Xp+DEF.XHeII+2.0*DEF.XHeIII;
 
-    // remaining densities
-    DEF.NHI   =DEF.NH-DEF.Np;
-    DEF.NHeIII=DEF.cosm->NHeIII(z);
-    DEF.NHeI  =DEF.NH*DEF.cosm->fHe()-DEF.NHeII-DEF.NHeIII;
-    DEF.Ne    =DEF.Np+DEF.NHeII+2.0*DEF.NHeIII;
-    //
-    DEF.Xe   =DEF.Ne   /DEF.NH;
-    DEF.Xp   =DEF.Np   /DEF.NH;
-    DEF.XHeII=DEF.NHeII/DEF.NH;
-    //
+    // update densities
+    DEF.Np    =DEF.NH*DEF.Xp;
+    DEF.NHI   =DEF.NH*DEF.XHI;
+    DEF.NHeI  =DEF.NH*DEF.XHeI;
+    DEF.NHeII =DEF.NH*DEF.XHeII;
+    DEF.NHeII =DEF.NH*DEF.XHeIII;
+    DEF.Ne    =DEF.NH*DEF.Xe;
+
+    // optical depths
     DEF.dtau_C_dt=const_cl*const_sigT*DEF.Ne;
     DEF.dtau_C_dz=-DEF.dtau_C_dt/(DEF.Hz*(1.0+z));
     DEF.alpha_h=1.5*( DEF.Ne + DEF.NH + DEF.NHe);
@@ -206,12 +211,17 @@ namespace define_PDE
     // densities
     //==============================================================================================
     double Get_Np() { return def_PDE_thermalization_Vars.Np; }
+    double Get_NHI(){ return def_PDE_thermalization_Vars.NHI; }
+    double Get_NHeI(){ return def_PDE_thermalization_Vars.NHeI; }
     double Get_NHeII(){ return def_PDE_thermalization_Vars.NHeII; }
     double Get_NHeIII(){ return def_PDE_thermalization_Vars.NHeIII; }
     double Get_Ne() { return def_PDE_thermalization_Vars.Ne; }
     double Get_Xe() { return def_PDE_thermalization_Vars.Xe; }
     double Get_Xp() { return def_PDE_thermalization_Vars.Xp; }
+    double Get_XHI() { return def_PDE_thermalization_Vars.XHI; }
+    double Get_XHeI() { return def_PDE_thermalization_Vars.XHeI; }
     double Get_XHeII() { return def_PDE_thermalization_Vars.XHeII; }
+    double Get_XHeIII() { return def_PDE_thermalization_Vars.XHeIII; }
 
     //==============================================================================================
     // initial energy and number densities of photons etc

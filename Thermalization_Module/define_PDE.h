@@ -316,7 +316,7 @@ struct vars_PDE_def
     double Hz, Ne, NH, NHe, t_cos;
     double Np, NHI;
     double NHeI, NHeII, NHeIII;
-    double Xe, Xp, XHeII;
+    double Xe, Xp, XHI, XHeI, XHeII, XHeIII;
     double dtau_C_dt, dtau_C_dz, alpha_h, kappa_g_h, dyg_dlnz;
 
     // temperature variables
@@ -360,7 +360,7 @@ struct vars_PDE_def
     //==============================================================================================
     // temporary data used in computation
     //==============================================================================================
-    double rho_pre, z_pre, zdum, Xp_pre, XHeII_pre;
+    double rho_pre, z_pre, zdum, XHI_pre, XHeI_pre, XHeII_pre;
     double drho_dy_l, drho_dy_u;
     double b1s_HI, b1s_HeII;
 
@@ -370,7 +370,7 @@ struct vars_PDE_def
     vars_PDE_def()
     {
         rho_pre=-1.0e+300;
-        z_pre=Xp_pre=XHeII_pre=-1.0;
+        z_pre=XHI_pre=XHeI_pre=XHeII_pre=-1.0;
         inputs_set=0;
     }
 };
@@ -401,12 +401,17 @@ namespace define_PDE
     double Get_Drhoe();
     
     double Get_Np();          // access densities
+    double Get_NHI();
+    double Get_NHeI();
     double Get_NHeII();
     double Get_NHeIII();
     double Get_Ne();
     double Get_Xe();
     double Get_Xp();
+    double Get_XHI();
+    double Get_XHeI();
     double Get_XHeII();
+    double Get_XHeIII();
 
     double Get_Tg_i();
     double Get_Tg_rho_i();
@@ -453,7 +458,7 @@ void PDE_CODE_def(int neq, double z,
                   const vector<double> &xi, 
                   vector<double> &yi, 
                   double Drho,
-                  double Xp, double XHeII,
+                  double XHI, double XHeI, double XHeII,
                   PDE_Stepper_Data &PDE_D,
                   double *f, int col);
 
@@ -466,7 +471,6 @@ void PDE_CODE_def_no_Drho(int neq, double z,
                           const vector<double> &xi,
                           vector<double> &yi,
                           double Drho,
-                          double Xp, double XHeII,
                           PDE_Stepper_Data &PDE_D,
                           double *f, int col);
 

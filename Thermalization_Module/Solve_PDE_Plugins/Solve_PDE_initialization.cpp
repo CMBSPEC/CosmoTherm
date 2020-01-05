@@ -238,12 +238,12 @@ void init_PDE_Solver(vector<double> &xarr, int nODE,
     
     // Te and other ODEs all the same
     tols.rel[nx]=rel_tol;
-    tols.abs[nx]=1.0e-10;
+    tols.abs[nx]=1.0e-12;
     
     for(int i=nx+1; i<np; i++)
     {
-        tols.rel[i]=1.0e-8; //rel_tol;
-        tols.abs[i]=1.0e-20;
+        tols.rel[i]=1.0e-6; //rel_tol;
+        tols.abs[i]=1.0e-12;
     }
 
     return;
