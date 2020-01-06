@@ -314,7 +314,7 @@ void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col)
     double XHeI =(RP.do_XH_XHe ? y[ind_extra+1] : -1.0);
     double XHeII=(RP.do_XH_XHe ? y[ind_extra+2] : -1.0);
     
-    XHI=XHeI=XHeII=-1.0;
+    //XHI=XHeI=XHeII=-1.0;
     PDE_CODE_def(nx+1, *z, Sol_ptr->xarr, Sol_ptr->yarr, Drho, XHI, XHeI, XHeII, *PDE_ptr, f, col);
     //PDE_CODE_def_no_Drho(nx+1, *z, Sol_ptr->xarr, Sol_ptr->yarr, Drho, *PDE_ptr, f, col);
 
@@ -326,8 +326,8 @@ void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col)
         yval[0]=y[ind_extra  ];       // HI
         yval[1]=y[ind_extra+1];       // HeI
         yval[2]=y[ind_extra+2];       // HeII
-        yval[3]=y[ind_extra+3];       // Te
-        //yval[3]=define_PDE::Get_Te(); // Te was updated in call to normal setup
+        //yval[3]=y[ind_extra+3];       // Te
+        yval[3]=define_PDE::Get_Te(); // Te was updated in call to normal setup
         yval[4]=0.0;
         
         for(int k=0; k<5; k++) fvec[k]=0.0;
@@ -338,18 +338,17 @@ void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col)
             evaluate_Recfast_System_HIHeIHeII(*z, yval, fvec, 5);
         }
         // do numerical derivative with respect to Drho
-/*        else if(col==ind_Te) // col == ind_extra-1 == nx
+        else if(col==ind_Te) // col == ind_extra-1 == nx
         {
             do_numerical_derivative_Recfast_part(*z, 3, yval, fvec);
             // convert df/dTe into df/dDrho == df/dTe * Tg
             double dTe_dDrho=define_PDE::Get_Tg();
             for(int k=0; k<5; k++) fvec[k]*=dTe_dDrho;
         }
-*/        // do numerical derivatives with respect to XHI, XHeI and XHeII
+        // do numerical derivatives with respect to XHI, XHeI and XHeII
         else if(col==ind_extra || col==ind_extra+1 || col==ind_extra+2 || col==ind_extra+3)
         {
-            //for(int k=0; k<*neq; k++) f[k]=1.0;
-            //do_numerical_derivative_PDE_part(nx, *z, Drho, col-ind_extra, yval, f);
+            do_numerical_derivative_PDE_part(nx, *z, Drho, col-ind_extra, yval, f);
             do_numerical_derivative_Recfast_part(*z, col-ind_extra, yval, fvec);
         }
 
@@ -357,9 +356,7 @@ void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col)
         f[ind_extra  ]=fvec[0];
         f[ind_extra+1]=fvec[1];
         f[ind_extra+2]=fvec[2];
-        f[ind_extra+3]=fvec[3];
-        
-        //f[ind_extra]=f[ind_extra+1]=f[ind_extra+2]=f[ind_extra+3]=1.0e-20;
+        //f[ind_extra+3]=fvec[3];
     }
     
     return;
@@ -527,7 +524,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
                                                 // or not. Below, this is automatically deactivated
                                                 // for hmode==6 and hmode==9.
    
-    int nODE=1+(inp_dPDE.evolve_Xe ? 4 : 0);    // add three equations [HI, HeI and HeII]
+    int nODE=1+(inp_dPDE.evolve_Xe ? 3 : 0);    // add three equations [HI, HeI and HeII]
 
     //==============================================================================================
     // control of output
@@ -636,7 +633,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         Sz.y[nx+1]=cosm.X1s(zs);
         Sz.y[nx+2]=cosm.XHeI1s(zs);
         Sz.y[nx+3]=cosm.XHeII1s(zs);
-        Sz.y[nx+4]=cosm.Te(zs);
+        //Sz.y[nx+4]=cosm.Te(zs);
     }
 
     ODE_Solver_set_up_solution_and_memory(Sz, tols, ODE_Solver_info_PDE, fcn_jac_PDE, RP.num_jac_PDE);
