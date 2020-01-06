@@ -8,7 +8,7 @@ void update_densities(double z, vars_PDE_def &DEF, double XHI=-1.0, double XHeI=
     // update main fractions using solutions if available
     DEF.XHI   =(XHI  ==-1.0 ? DEF.cosm->X1s(z)    : XHI  );
     DEF.XHeI  =(XHeI ==-1.0 ? DEF.cosm->XHeI1s(z) : XHeI );
-    DEF.XHeI  =(XHeII==-1.0 ? DEF.cosm->XHeII1s(z): XHeII);
+    DEF.XHeII =(XHeII==-1.0 ? DEF.cosm->XHeII1s(z): XHeII);
 
     DEF.Xp    =1.0-DEF.XHI;
     DEF.XHeIII=DEF.cosm->fHe()-DEF.XHeI-DEF.XHeII;
@@ -25,7 +25,7 @@ void update_densities(double z, vars_PDE_def &DEF, double XHI=-1.0, double XHeI=
     DEF.NHI   =DEF.NH*DEF.XHI;
     DEF.NHeI  =DEF.NH*DEF.XHeI;
     DEF.NHeII =DEF.NH*DEF.XHeII;
-    DEF.NHeII =DEF.NH*DEF.XHeIII;
+    DEF.NHeIII=DEF.NH*DEF.XHeIII;
     DEF.Ne    =DEF.NH*DEF.Xe;
 
     // optical depths
