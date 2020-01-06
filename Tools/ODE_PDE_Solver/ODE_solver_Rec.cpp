@@ -109,12 +109,12 @@ namespace ODE_solver_Rec
     //===================================================================================
     // get inverse diagonal elements of matrix A
     //===================================================================================
-    void Get_inverse_diags(int dim, const ODE_solver_matrix &Jac, vector<double> &d)
+    void Get_inverse_diags(const ODE_solver_matrix &Jac, vector<double> &d)
     {
         //-----------------------------------------------------------
         // here it is assumed that A is symmetric with dimension dim
         //-----------------------------------------------------------
-        for(int i=0; i<dim; i++)
+        for(int i=0; i<Jac.dim; i++)
         {
             d[i]=Jac.A[Jac.diags[i]];
             
@@ -130,12 +130,15 @@ namespace ODE_solver_Rec
     }
     
     //===================================================================================
+    //
     // ODE_solver_matrix routines
+    //
     //===================================================================================
     void ODE_solver_matrix::clear()
     {
         A.clear(); row.clear(); col.clear(); diags.clear();
         col_to_ind_row.clear(); row_to_ind_col.clear();
+        col_to_ind_row_diag.clear(); row_to_ind_col_diag.clear();
     }
 
     void ODE_solver_matrix::save_info(int dimv, int c, int r, double Jij)
@@ -159,6 +162,13 @@ namespace ODE_solver_Rec
         
         if(row_to_ind_col.size()==0) row_to_ind_col.resize(dim);
         row_to_ind_col[r].push_back(rdum);
+        
+        // save diagional info
+        if(c==r)
+        {
+            col_to_ind_row_diag.push_back(col_to_ind_row[c].size()-1);
+            row_to_ind_col_diag.push_back(row_to_ind_col[r].size()-1);
+        }
     }
 
     unsigned long ODE_solver_matrix::Get_element_index(int c, int r)
@@ -238,8 +248,8 @@ namespace ODE_solver_Rec
             cout << "  ||  " << b[r] << endl << endl;
         }
 
-//        Jac.show_entry(1, 2);
-//        Jac.show_entries_col(1);
+        //Jac.show_entry(1, 2);
+        //Jac.show_entries_col(1);
         wait_f_r();
         return;
     }
@@ -280,7 +290,7 @@ namespace ODE_solver_Rec
         // this is to precondition the Matrix (i.e. A=M*Atilde)
         // here simply the inverse diagonal elements are used
         //------------------------------------------------------
-        Get_inverse_diags(neq, Jac, invdiag);
+        Get_inverse_diags(Jac, invdiag);
         
         double normb = norm(b);
         //------------------------------------------------------
@@ -386,7 +396,7 @@ namespace ODE_solver_Rec
         // this is to precondition the Matrix (i.e. A=M*Atilde)
         // here simply the inverse diagonal elements are used
         //------------------------------------------------------
-        Get_inverse_diags(neq, Jac, invdiag);
+        Get_inverse_diags(Jac, invdiag);
         
         double normb = norm(b);
 
@@ -485,6 +495,94 @@ namespace ODE_solver_Rec
     }
 
     //===================================================================================
+    // Gaussian elimination using matrix routines [ solves A * x == b ]
+    //===================================================================================
+    void ODE_Solver_Solve_LA_system_Gaussian(ODE_solver_matrix &M,
+                                             vector<double > &b,
+                                             vector<double > &x,
+                                             int verbose=0)
+    {
+        if(verbose>0) show_whole_matrix(M, b);
+
+        //===============================================================================
+        // forward elimiation row by row
+        //===============================================================================
+        for(int r=0; r<M.dim; r++)
+        {
+            int n_row=M.col_to_ind_row[r].size();
+            int n_col=M.row_to_ind_col[r].size();
+
+            // pivot element of row
+            double pivot=M.A[M.diags[r]];
+            
+            // divide pivot-row by pivot at c>=r
+            for(int j=M.row_to_ind_col_diag[r]; j<n_col; j++)
+            {
+                long int index=M.row_to_ind_col[r][j].index;
+                M.A[index]/=pivot;
+            }
+            
+            // devide vector entry
+            b[r]/=pivot;
+
+            // eliminate sub-diagonals
+            for(int subrow=M.col_to_ind_row_diag[r]+1; subrow<n_row; subrow++)
+            {
+                int piv_ind=M.col_to_ind_row[r][subrow].index;
+                int piv_row=M.col_to_ind_row[r][subrow].row;
+
+                for(int j=M.row_to_ind_col_diag[r]+1; j<n_col; j++)
+                {
+                    // get col index
+                    long int index=M.row_to_ind_col[r][j].index;
+                    int c=M.row_to_ind_col[r][j].col;
+
+                    // eliminate sub-diagonal elements
+                    int n_eli_row=M.col_to_ind_row[c].size();
+                    for(int eli_row=0; eli_row<n_eli_row; eli_row++)
+                        if(M.col_to_ind_row[c][eli_row].row==piv_row)
+                        {
+                            long int eli_ind=M.col_to_ind_row[c][eli_row].index;
+                            M.A[eli_ind]-=M.A[piv_ind]*M.A[index];
+                        }
+                }
+
+                // subtract from target
+                b[piv_row]-=M.A[piv_ind]*b[r];
+                    
+                // eliminate sub-diagonal element of pivot column
+                M.A[piv_ind]=0.0;
+            }
+        }
+
+        if(verbose>1) show_whole_matrix(M, b);
+
+        //===============================================================================
+        // back-substitution
+        //===============================================================================
+        for(int k=0; k<M.dim; k++) x[k]=b[k];
+        
+        for(int c=M.dim-1; c>0; c--)
+        {
+            for(int subrow=0; subrow<M.col_to_ind_row_diag[c]; subrow++)
+            {
+                int piv_ind=M.col_to_ind_row[c][subrow].index;
+                int piv_row=M.col_to_ind_row[c][subrow].row;
+
+                x[piv_row]-=M.A[piv_ind]*x[c];
+            }
+        }
+
+        if(verbose>2)
+        {
+            for(int k=0; k<M.dim; k++) cout << k << " " << x[k] << endl;
+            wait_f_r(" Gauss-JC solver ");
+        }
+        
+        return;
+    }
+
+    //===================================================================================
     // Solving the Matrix Equation A*x == b for x using GSL
     //===================================================================================
     int ODE_Solver_Solve_LA_system_GSL(ODE_solver_matrix &M, 
@@ -497,7 +595,7 @@ namespace ODE_solver_Rec
         
         int npxi=bi.size();
         
-        //if(npxi>10) show_whole_matrix(M, bi);
+        if(npxi>10 && verbose>0) show_whole_matrix(M, bi);
 
         vector<double> a_data(npxi*npxi, 0.0);
         
@@ -524,6 +622,12 @@ namespace ODE_solver_Rec
         gsl_vector_free (x_GSL);    
         a_data.clear();
         
+        if(npxi>10 && verbose>2)
+        {
+            for(int k=0; k<npxi; k++) cout << k << " " << x[k] << endl;
+            wait_f_r();
+        }
+
         return 0;
     }
 
@@ -823,14 +927,7 @@ namespace ODE_solver_Rec
             Jac_func(neq, J, z, Dz, y, &Jij[0], SD);
             
             for(int row=0; row<neq; row++)
-                if(Jij[row]!=0.0)
-                {
-                    Jac.A.push_back(Jij[row]);
-                    Jac.col.push_back(J);
-                    Jac.row.push_back(row);
-                
-                    if(J==row) Jac.diags.push_back((int)(Jac.A.size()-1));
-                }
+                if(Jij[row]!=0.0) Jac.save_info(neq, J, row, Jij[row]);
         }
         
         if(mess==1) cout << " Number of non-zero elements = " << Jac.A.size() 
@@ -2974,7 +3071,7 @@ namespace ODE_solver_Rec
         int nAe=neq-index_Ae, nPDE=index_Ae;
         double *el_ij=new double[5+nAe];
         
-        show_whole_matrix(Jac, b);
+        if(verbose>0) show_whole_matrix(Jac, b);
 
         //===============================================================================
         // eliminate 0. column
@@ -3062,6 +3159,8 @@ namespace ODE_solver_Rec
             eliminate_subdiags(row, -1, 0, row, nAe-(row-index_Ae), el_ij, Jac, b);
         }
         
+        if(verbose>1) show_whole_matrix(Jac, b);
+        
         //===============================================================================
         // back-substitution (ODE + OAE part)
         //===============================================================================
@@ -3095,6 +3194,12 @@ namespace ODE_solver_Rec
         x[row]-=x[row+1]*Jac.A[Jac.diags[row+1]-1];
         
         delete [] el_ij;
+        
+        if(verbose>2)
+        {
+            for(int k=0; k<neq; k++) cout << k << " " << x[k] << endl;
+            wait_f_r(" ODE-OAE solver");
+        }
         
         return 0;
     }    
@@ -3334,20 +3439,23 @@ namespace ODE_solver_Rec
                 //-----------------------------------------------------------------------
                 // solve equation for dY
                 //-----------------------------------------------------------------------
+//                ODE_Solver_Solve_LA_system_Gaussian(*ODE_Solver_info.Jacobian_ptr,
+//                                                    ODE_Solver_info.F,
+//                                                    ODE_Solver_info.dY, mess);
+
                 ODE_Solver_Solve_LA_system_PDE_ODE_OAE(*ODE_Solver_info.Jacobian_ptr,
                                                        ODE_Solver_info.F,
                                                        ODE_Solver_info.dY,
                                                        ODE_Solver_info.index_ODE, mess);
-/*
-                ODE_Solver_Solve_LA_system(*ODE_Solver_info.Jacobian_ptr,
-                                           ODE_Solver_info.F,
-                                           ODE_Solver_info.dY, 1.0e-8, 1);
-*//*
-                ODE_Solver_Solve_LA_system_GSL(*ODE_Solver_info.Jacobian_ptr,
-                                               ODE_Solver_info.F,
-                                               ODE_Solver_info.dY, 1.0e-7, 1);
-*/
-//                wait_f_r();
+
+//                ODE_Solver_Solve_LA_system(*ODE_Solver_info.Jacobian_ptr,
+//                                           ODE_Solver_info.F,
+//                                           ODE_Solver_info.dY, 1.0e-8, mess);
+
+//                ODE_Solver_Solve_LA_system_GSL(*ODE_Solver_info.Jacobian_ptr,
+//                                               ODE_Solver_info.F,
+//                                               ODE_Solver_info.dY, 1.0e-7, mess);
+
                 //-----------------------------------------------------------------------
                 // update current solution
                 //-----------------------------------------------------------------------

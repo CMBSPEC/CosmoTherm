@@ -88,6 +88,8 @@ namespace ODE_solver_Rec
         vector<int> diags;  // diag  --> index
         
         // additional ways to slice matrix
+        vector<int> col_to_ind_row_diag;
+        vector<int> row_to_ind_col_diag;
         vector<vector<ODE_solver_el_info_ind_row> > col_to_ind_row;  // col --> <index, row>
         vector<vector<ODE_solver_el_info_ind_col> > row_to_ind_col;  // row --> <index, col>
         
