@@ -3453,10 +3453,6 @@ namespace ODE_solver_Rec
 //                                                       ODE_Solver_info.dY,
 //                                                       ODE_Solver_info.index_ODE, mess);
 
-//                ODE_Solver_Solve_LA_system(*ODE_Solver_info.Jacobian_ptr,
-//                                           ODE_Solver_info.F,
-//                                           ODE_Solver_info.dY, 1.0e-8, mess);
-
 //                ODE_Solver_Solve_LA_system_GSL(*ODE_Solver_info.Jacobian_ptr,
 //                                               ODE_Solver_info.F,
 //                                               ODE_Solver_info.dY, 1.0e-7, mess);
