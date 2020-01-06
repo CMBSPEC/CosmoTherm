@@ -83,7 +83,7 @@ void add_Lyc_absorption(double z,
         V.K_Lyc_x[k]=V.dK_drho_Lyc_x[k]=0.0;
         V.KS_Lyc_x[k]=V.dKS_drho_Lyc_x[k]=0.0;
         
-        V.DNHI1s_Lyc_x[k]=0.0;
+        V.DXHI1s_Lyc_x[k]=0.0;
         
         double nu=xi[k]*Tg/const_h_kb, xe=xi[k]/rho;
         double csigma=0.0, tauc=0.0, muc=0.0, Dxc=0.0;
@@ -103,18 +103,28 @@ void add_Lyc_absorption(double z,
             Dxc=xi[k]-xc;
             Dneq=nbb_func(muc+xe)-nbb_func(xi[k]);
 
-            // heating integrals
+            // absorption terms
             Ci[k]+=-tauc;
+            Di[k]+= tauc * Dneq;
+
+            // related heating integrals
             V.K_Lyc_x[k] +=-tauc * Dxc;
             V.dK_drho_Lyc_x[k] +=-NHI1s * csigma * exp_mmuxe * dmucxe_drho * Dxc;
             
-            // source term and related heating integrals
-            Di[k]+= tauc * Dneq;
             V.KS_Lyc_x[k]+= tauc * Dxc * Dneq;
             V.dKS_drho_Lyc_x[k]+=-NHI1s * csigma * exp_mmuxe * dmucxe_drho * Dxc * (1.0+nbb_func(xi[k]));
             
             // photo-ionization rates
-            V.DNHI1s_Lyc_x[k]+=-tauc * (-compute_N_g(V.Tg, 1.0)/V.NH * pow(xi[k], 2) * Int_li[k]);
+            V.DXHI1s_Lyc_x[k]+=-tauc * ( -compute_N_g(V.Tg, 1.0)/V.NH );
+            
+            // convert to integral bin
+            double Int_fac=pow(xi[k], 2) * Int_li[k];
+            V.K_Lyc_x       [k]*=Int_fac;
+            V.dK_drho_Lyc_x [k]*=Int_fac;
+            V.KS_Lyc_x      [k]*=Int_fac;
+            V.dKS_drho_Lyc_x[k]*=Int_fac;
+            
+            V.DXHI1s_Lyc_x  [k]*=Int_fac;
         }
 /*
         xec=const_h_kb*nu_ion_Lyc_HeI()/Te;
@@ -143,33 +153,27 @@ void add_Lyc_absorption(double z,
 }
 
 //==================================================================================================
-double compute_virtual_dDI_dz_Lyc_absorption(double z,
-                                             const vars_PDE_def &V,
-                                             const vector<double> &xi,
-                                             const vector<double> &yi,
-                                             const vector<double> &Int_li)
+double compute_virtual_dDI_dz_Lyc_absorption(const vars_PDE_def &V,
+                                             const vector<double> &yi)
 {
     double dDI_dz=0.0;
 
-    for(int k=0; k<(int)xi.size(); k++)
-        dDI_dz+= pow(xi[k], 2) * Int_li[k] * ( V.K_Lyc_x[k]*yi[k]+V.KS_Lyc_x[k] );
+    for(int k=0; k<(int)yi.size(); k++)
+        dDI_dz+=V.K_Lyc_x[k]*yi[k]+V.KS_Lyc_x[k];
     
     return dDI_dz;
 }
 
 //==================================================================================================
-double compute_virtual_d2DI_dzdrho_Lyc_absorption(double z,
-                                                  const vars_PDE_def &V,
-                                                  const vector<double> &xi,
-                                                  const vector<double> &yi,
-                                                  const vector<double> &Int_li)
+double compute_virtual_d2DI_dzdrho_Lyc_absorption(const vars_PDE_def &V,
+                                                  const vector<double> &yi)
 {
     double d2DI_dzdrho=0.0;
     
-    for(int k=0; k<(int)xi.size(); k++)
-        d2DI_dzdrho+= pow(xi[k], 2) * Int_li[k] * ( V.dK_drho_Lyc_x[k]*yi[k]+V.dKS_drho_Lyc_x[k] );
+    for(int k=0; k<(int)yi.size(); k++)
+        d2DI_dzdrho+=V.dK_drho_Lyc_x[k]*yi[k]+V.dKS_drho_Lyc_x[k];
 
-    return -d2DI_dzdrho;
+    return d2DI_dzdrho;
 }
 
 //==================================================================================================
@@ -177,7 +181,10 @@ double compute_DXHI1s_Lyc_absorption(const vars_PDE_def &V,
                                      const vector<double> &yi)
 {
     double dDN_dz=0.0;
-    for(int k=0; k<(int)yi.size(); k++) dDN_dz+=V.DNHI1s_Lyc_x[k] * yi[k];
+    
+    for(int k=0; k<(int)yi.size(); k++)
+        dDN_dz+=V.DXHI1s_Lyc_x[k] * yi[k];
+    
     return dDN_dz;
 }
 

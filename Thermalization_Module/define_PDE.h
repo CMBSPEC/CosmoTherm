@@ -348,7 +348,7 @@ struct vars_PDE_def
     vector<double> K_Lyc_x, dK_drho_Lyc_x;
     vector<double> KS_Lyc_x, dKS_drho_Lyc_x;
     
-    vector<double> DNHI1s_Lyc_x;
+    vector<double> DXHI1s_Lyc_x;
     double dXHI1s_dz_phot;
 
     double (*Gaunt)(double x, double Tg, double Te,

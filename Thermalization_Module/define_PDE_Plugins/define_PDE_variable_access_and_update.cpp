@@ -214,7 +214,7 @@ namespace define_PDE
     double Get_dXHI1s_dz_phot() { return def_PDE_thermalization_Vars.dXHI1s_dz_phot; }
     // HI Ly-c net rate correction for each frequency
     double Get_ddXHI1s_dzdyi_phot(int i)
-    { return def_PDE_thermalization_Vars.DNHI1s_Lyc_x[i]; }
+    { return def_PDE_thermalization_Vars.DXHI1s_Lyc_x[i]; }
 }
 
 //==================================================================================================

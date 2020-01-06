@@ -585,7 +585,7 @@ void def_drho_dz(double z,
         // add virtual cooling term from fact that photons are recombing Ly-c heating term
         //------------------------------------------------------------------------------------------
         if(Get_initial_def_PDE().include_Lyc_absorption)
-            dDI_dz+=compute_virtual_dDI_dz_Lyc_absorption(z, DEF, xi, yi, Int_li);
+            dDI_dz+=compute_virtual_dDI_dz_Lyc_absorption(DEF, yi);
         
         //------------------------------------------------------------------------------------------
         // convert int x^3 dn_dt dx to drho/dz
@@ -660,7 +660,7 @@ void def_d2rho_dzdrho(double z,
         // add virtual cooling term from fact that photons are recombing Ly-c heating term
         //------------------------------------------------------------------------------------------
         if(Get_initial_def_PDE().include_Lyc_absorption)
-            d2DI_dzdrho+=compute_virtual_d2DI_dzdrho_Lyc_absorption(z, DEF, xi, yi, Int_li);
+            d2DI_dzdrho+=compute_virtual_d2DI_dzdrho_Lyc_absorption(DEF, yi);
         
         //------------------------------------------------------------------------------------------
         // convert int x^3 dn_dt dx to d2rho/dzdrho
@@ -990,16 +990,16 @@ void PDE_CODE_def(int neq, double z,
         
         // did partial integration by hand
         if(defs_run.include_distortion_Te_cooling)
-            f[neq-1]+= xi[col] * (xi[col]*DEF.Fx.xi_x[col]-4.0*DEF.rho);
+            f[neq-1]+= xi[col]*DEF.Fx.xi_x[col]-4.0*DEF.rho;
         
         if(defs_run.include_H_DCBR)
-            f[neq-1]+=-xi[col] * DEF.Cem[col] / DEF.Th_g / DEF.dtau_C_dz;
+            f[neq-1]+=-DEF.Cem[col] / DEF.Th_g / DEF.dtau_C_dz;
+
+        f[neq-1]*=DEF.kappa_g_h * pow(xi[col], 3) * PDE_D.LG.Int_li[col];
 
         // virtual emission of Ly-c photons
         if(Get_initial_def_PDE().include_Lyc_absorption)
-            f[neq-1]+=-DEF.K_Lyc_x[col] / DEF.Th_g / DEF.dtau_C_dz;
-        
-        f[neq-1]*=DEF.kappa_g_h * pow(xi[col], 2) * PDE_D.LG.Int_li[col];
+            f[neq-1]+=-DEF.kappa_g_h * DEF.K_Lyc_x[col] / DEF.Th_g / DEF.dtau_C_dz;
     }
 
     return;
