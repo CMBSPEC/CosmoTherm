@@ -6,9 +6,9 @@
 void update_densities(double z, vars_PDE_def &DEF, double XHI=-1.0, double XHeI=-1.0, double XHeII=-1.0)
 {
     // update main fractions using solutions if available
-    DEF.XHI   =(XHI  <0.0 ? DEF.cosm->X1s(z)    : XHI  );
-    DEF.XHeI  =(XHeI <0.0 ? DEF.cosm->XHeI1s(z) : XHeI );
-    DEF.XHeI  =(XHeII<0.0 ? DEF.cosm->XHeII1s(z): XHeII);
+    DEF.XHI   =(XHI  ==-1.0 ? DEF.cosm->X1s(z)    : XHI  );
+    DEF.XHeI  =(XHeI ==-1.0 ? DEF.cosm->XHeI1s(z) : XHeI );
+    DEF.XHeI  =(XHeII==-1.0 ? DEF.cosm->XHeII1s(z): XHeII);
 
     DEF.Xp    =1.0-DEF.XHI;
     DEF.XHeIII=DEF.cosm->fHe()-DEF.XHeI-DEF.XHeII;

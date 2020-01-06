@@ -804,7 +804,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         //================================================================================
         // this is where the ODE is solved
         //================================================================================
-        double zcrit=0.0; //( RP.do_XH_XHe ? zout : 0.0 ); // control overshoot
+        double zcrit=zout; // 0.0; //( RP.do_XH_XHe ? zout : 0.0 ); // control overshoot
         if(inp_dPDE.include_Lyc_absorption && zin<=1.5e+3) zcrit=zout;
         
         ODE_Solver_Solve_history_PDE_ODE_OAE(zin, zout, zcrit, Dzl, Dzm, Sz,

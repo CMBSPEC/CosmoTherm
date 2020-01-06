@@ -3778,8 +3778,9 @@ namespace ODE_solver_Rec
         
         //-----------------------------------------------------------------------
         // call ODE setup on interpolated solution to get dy instead of interpol
+        // [JC: this also ensures that the ODE settings of user are updated...]
         //-----------------------------------------------------------------------
-        //ODE_solver_f(neq, zend, &Sz.y[0], &Sz.dy[0], ODE_Solver_info);
+        ODE_solver_f(Sn.y.size(), zend, &Sn.y[0], &Sn.dy[0], ODE_Solver_info);
         
         if(verbosity_ODE_solver>1)
         {
