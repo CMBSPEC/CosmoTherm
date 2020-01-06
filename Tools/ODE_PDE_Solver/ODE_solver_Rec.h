@@ -10,8 +10,9 @@
 // Author: Jens Chluba with contributions from Geoff Vasil at CITA
 //
 // First implementation: 12/01/2010
-// Last modification   : 14/12/2019
+// Last modification   : 06/01/2020
 //==================================================================================================
+// 06/01/2020: significant improvement of Matrix routines and more general solver [JC]
 // 31/03/2019: added Jacobian matrix setup check, which is useful for debugging [JC]
 // 07/02/2019: tidied up solver structures using pointers [JC]
 // 26/01/2019: added some step-size change settings + cleaned up the old routine [JC]
@@ -104,6 +105,8 @@ namespace ODE_solver_Rec
         void show_entry(int c, int r);
         void show_entries_col(int c);
         void show_entries_row(int c);
+        void show_whole_matrix();
+        void show_whole_matrix(vector<double > &b);
     };
 
     //==============================================================================================

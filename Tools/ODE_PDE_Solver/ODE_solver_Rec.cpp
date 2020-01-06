@@ -10,8 +10,9 @@
 // Author: Jens Chluba with contributions from Geoff Vasil at CITA
 //
 // First implementation: 12/01/2010
-// Last modification   : 14/12/2019
+// Last modification   : 06/01/2020
 //==================================================================================================
+// 06/01/2020: significant improvement of Matrix routines and more general solver [JC]
 // 31/03/2019: added Jacobian matrix setup check, which is useful for debugging [JC]
 // 07/02/2019: tidied up solver structures using pointers [JC]
 // 26/01/2019: added some step-size change settings + cleaned up the old routine [JC]
@@ -48,18 +49,6 @@ int verbosity_ODE_solver=0;
 namespace ODE_solver_Rec
 {
     void set_verbosity(int verb){ verbosity_ODE_solver=verb; return; }
-
-    //===================================================================================
-    bool isnan_loc(double a)
-    {
-#if defined(__APPLE__) 
-        return !(a==a);
-#else 
-        return isnan(a);
-#endif
-    }
-    //===================================================================================
-
     
     //===================================================================================
     //
@@ -231,29 +220,36 @@ namespace ODE_solver_Rec
     //===================================================================================
     // display routines
     //===================================================================================
-    void show_whole_matrix(ODE_solver_matrix &Jac, vector<double > &b)
+    void ODE_solver_matrix::show_whole_matrix(vector<double > &b)
     {
         //return;
         cout.precision(3);
         cout << endl;
-        for(int r=0; r<(int)Jac.diags.size(); r++)
+        for(int r=0; r<(int)diags.size(); r++)
         {
             cout << r << " : ";
-            for(int c=0; c<(int)Jac.diags.size(); c++) 
+            for(int c=0; c<(int)diags.size(); c++)
             {
                 cout.width(4);
-                cout << left << scientific << Jac.Get_element(c, r) << "  ";
+                cout << left << scientific << Get_element(c, r) << "  ";
             }
             
-            cout << "  ||  " << b[r] << endl << endl;
+            if(b.size()>0) cout << "  ||  " << b[r] << endl << endl;
         }
 
-        //Jac.show_entry(1, 2);
-        //Jac.show_entries_col(1);
+        //show_entry(1, 2);
+        //show_entries_col(1);
         wait_f_r();
         return;
     }
-    
+
+    void ODE_solver_matrix::show_whole_matrix()
+    {
+        vector<double> b;
+        show_whole_matrix(b);
+        return;
+    }
+
     //===================================================================================
     // Iterative biconjugate gradiant routine -- BiCGSTAB
     //
@@ -502,7 +498,7 @@ namespace ODE_solver_Rec
                                              vector<double > &x,
                                              int verbose=0)
     {
-        if(verbose>0) show_whole_matrix(M, b);
+        if(verbose>0) M.show_whole_matrix(b);
 
         //===============================================================================
         // forward elimiation row by row
@@ -566,7 +562,7 @@ namespace ODE_solver_Rec
             }
         }
 
-        if(verbose>1) show_whole_matrix(M, b);
+        if(verbose>1) M.show_whole_matrix(b);
 
         //===============================================================================
         // back-substitution
@@ -604,7 +600,7 @@ namespace ODE_solver_Rec
         
         int npxi=bi.size();
         
-        if(npxi>10 && verbose>0) show_whole_matrix(M, bi);
+        if(npxi>10 && verbose>0) M.show_whole_matrix(bi);
 
         vector<double> a_data(npxi*npxi, 0.0);
         
@@ -665,7 +661,7 @@ namespace ODE_solver_Rec
             cout << " Something bad happened to the ODE system. Restarting solver. " 
                  << endl;
             
-            if(isnan_loc(tol)) ifail=10;
+            if(isnan_JC(tol)) ifail=10;
         }
         
         cout << " average tolerance achieved  : " << tol << " with " << maxit << " iterations" << endl;
@@ -2460,10 +2456,10 @@ namespace ODE_solver_Rec
                                                              ODE_Solver_info.F, 
                                                              ODE_Solver_info.dY, n_Nu, 1);
            
-/*           LA_error=ODE_Solver_Solve_LA_system_GSL(*ODE_Solver_info.Jacobian_ptr, 
-                                                    ODE_Solver_info.F, 
-                                                    ODE_Solver_info.dY, 1);
-*/           
+//            LA_error=ODE_Solver_Solve_LA_system_GSL(*ODE_Solver_info.Jacobian_ptr,
+//                                                    ODE_Solver_info.F,
+//                                                    ODE_Solver_info.dY, 1);
+
             //--------------------------------------------------------
             // if nan was produced return main
             //--------------------------------------------------------
@@ -3011,7 +3007,7 @@ namespace ODE_solver_Rec
         for(int k=0; k<nAe; k++)   Jac.A[Jac.diags[iAe+k]-(iAe+k)+row]/=el0;
         b[row]/=el0;
         
-        //show_whole_matrix(Jac, b);
+        //Jac.show_whole_matrix(b);
         return;
     }
     
@@ -3051,20 +3047,20 @@ namespace ODE_solver_Rec
         {
             int m=Jac.diags[iAe+c]-(iAe+c)+row;
             for(int k=1; k<=krow; k++) Jac.A[m+k]-=el_ij[k]*Jac.A[m];
-/*            for(int k=1; k<=krow; k++){ cout << m+k << " " << Jac.A[m+k] << " ";
-                Jac.A[m+k]-=el_ij[k]*Jac.A[m];
-                cout << Jac.A[m+k] << endl; }
-*/
+//            for(int k=1; k<=krow; k++){ cout << m+k << " " << Jac.A[m+k] << " ";
+//                Jac.A[m+k]-=el_ij[k]*Jac.A[m];
+//                cout << Jac.A[m+k] << endl; }
+
             int mAe=(row<iAe ? Jac.diags[iAe+c]-c : Jac.diags[iAe+c]-c);
             for(int k=ckmin; k<nAe; k++) Jac.A[mAe+k]-=el_ij[krow+1+k]*Jac.A[m];
-/*            for(int k=ckmin; k<nAe; k++){ cout << row << " " << mAe+k << " "
-                                               << Jac.A[mAe+k] << " " << el_ij[krow+1+k] << " ";
-                Jac.A[mAe+k]-=el_ij[krow+1+k]*Jac.A[m];
-                cout << Jac.A[mAe+k] << endl; }
-            cout << endl;
-*/        }
+//            for(int k=ckmin; k<nAe; k++){ cout << row << " " << mAe+k << " "
+//                                               << Jac.A[mAe+k] << " " << el_ij[krow+1+k] << " ";
+//                Jac.A[mAe+k]-=el_ij[krow+1+k]*Jac.A[m];
+//                cout << Jac.A[mAe+k] << endl; }
+//            cout << endl;
+        }
         
-        //show_whole_matrix(Jac, b);
+        //Jac.show_whole_matrix(b);
 
         return;
     }    
@@ -3080,7 +3076,7 @@ namespace ODE_solver_Rec
         int nAe=neq-index_Ae, nPDE=index_Ae;
         double *el_ij=new double[5+nAe];
         
-        if(verbose>0) show_whole_matrix(Jac, b);
+        if(verbose>0) Jac.show_whole_matrix(b);
 
         //===============================================================================
         // eliminate 0. column
@@ -3168,7 +3164,7 @@ namespace ODE_solver_Rec
             eliminate_subdiags(row, -1, 0, row, nAe-(row-index_Ae), el_ij, Jac, b);
         }
         
-        if(verbose>1) show_whole_matrix(Jac, b);
+        if(verbose>1) Jac.show_whole_matrix(b);
         
         //===============================================================================
         // back-substitution (ODE + OAE part)
