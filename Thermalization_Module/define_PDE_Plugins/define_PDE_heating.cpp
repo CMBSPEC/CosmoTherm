@@ -12,9 +12,13 @@ double source_Sac_zero(double z){ return 0.0; }
 // energy density of photons
 //
 //====================================================================================================================
+const double define_PDE_kappa_N_g  =2.0*FOURPI              *pow(const_kb_mec2/const_lambdac, 3);
 const double define_PDE_kappa_rho_g=2.0*FOURPI*const_kb_mec2*pow(const_kb_mec2/const_lambdac, 3);
 
-double compute_rho_g(double Tg, double G31=6.493939402266829)
+double compute_N_g(double Tg, double G21)
+{ return define_PDE_kappa_N_g  *pow(Tg, 3)*G21; }
+
+double compute_rho_g(double Tg, double G31)
 { return define_PDE_kappa_rho_g*pow(Tg, 4)*G31; }
 
 //====================================================================================================================

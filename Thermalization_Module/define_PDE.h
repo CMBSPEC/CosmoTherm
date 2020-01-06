@@ -347,6 +347,9 @@ struct vars_PDE_def
     //==============================================================================================
     vector<double> K_Lyc_x, dK_drho_Lyc_x;
     vector<double> KS_Lyc_x, dKS_drho_Lyc_x;
+    
+    vector<double> DNHI1s_Lyc_x;
+    double dXHI1s_dz_phot;
 
     double (*Gaunt)(double x, double Tg, double Te,
                     double Np, double NHeII, double NHeIII);
@@ -372,6 +375,7 @@ struct vars_PDE_def
         rho_pre=-1.0e+300;
         z_pre=XHI_pre=XHeI_pre=XHeII_pre=-1.0;
         inputs_set=0;
+        dXHI1s_dz_phot=0.0;
     }
 };
 
@@ -400,18 +404,29 @@ namespace define_PDE
     double Get_dyg_dlnz();    // == Thg * Ne sigT c / H
     double Get_Drhoe();
     
-    double Get_Np();          // access densities
-    double Get_NHI();
-    double Get_NHeI();
-    double Get_NHeII();
-    double Get_NHeIII();
-    double Get_Ne();
-    double Get_Xe();
+    double Get_Xe();          // access fractions
     double Get_Xp();
     double Get_XHI();
     double Get_XHeI();
     double Get_XHeII();
     double Get_XHeIII();
+
+    double Get_Ne();          // access densities
+    double Get_Np();
+    double Get_NHI();
+    double Get_NHeI();
+    double Get_NHeII();
+    double Get_NHeIII();
+
+    double Get_XHI1s();       // access ground states
+    double Get_XHeI1s();
+    double Get_XHeII1s();
+    double Get_NHI1s();
+    double Get_NHeI1s();
+    double Get_NHeII1s();
+
+    double Get_dXHI1s_dz_phot();          // HI Ly-c net rate correction
+    double Get_ddXHI1s_dzdyi_phot(int i); // HI Ly-c net rate correction for each frequency
 
     double Get_Tg_i();
     double Get_Tg_rho_i();
@@ -429,6 +444,9 @@ namespace define_PDE
 // compute approximate y-parameter
 //
 //==================================================================================================
+double compute_N_g(double Tg, double G21=2.404113806319189);
+double compute_rho_g(double Tg, double G31=6.493939402266829);
+
 void update_ye(double z, double Dz);
 double compute_Drho_rho(double ze, double z);
 double compute_DHz_Hz(double ze, double z);

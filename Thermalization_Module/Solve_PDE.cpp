@@ -336,6 +336,10 @@ void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col)
         if(col==-1)
         {
             evaluate_Recfast_System_HIHeIHeII(*z, yval, fvec, 5);
+
+            cout << fvec[0] << " " << define_PDE::Get_dXHI1s_dz_phot() << endl;
+
+            fvec[0]+=define_PDE::Get_dXHI1s_dz_phot();
         }
         // do numerical derivative with respect to Drho
         else if(col==ind_Te) // col == ind_extra-1 == nx
@@ -350,6 +354,11 @@ void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col)
         {
             do_numerical_derivative_PDE_part(nx, *z, Drho, col-ind_extra, yval, f);
             do_numerical_derivative_Recfast_part(*z, col-ind_extra, yval, fvec);
+        }
+        // coupling to distortions part
+        else if(col<nx)
+        {
+            f[ind_extra]=define_PDE::Get_ddXHI1s_dzdyi_phot(col);
         }
 
         // copy relevant information
@@ -920,7 +929,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
             std::ostringstream str;
             str << zout << " ";
             for(int n=1; n<nODE; n++) str << Sz.y[nx+n] << " ";
-            str << 1.0-Sz.y[nx+1]+2.0*(cosm.fHe()-Sz.y[nx+2])-Sz.y[nx+3];
+            str << 1.0-Sz.y[nx+1]+2.0*(cosm.fHe()-Sz.y[nx+2])-Sz.y[nx+3] << " " << cosm.Xe(zout);
             
             cout << str.str() << endl;
             outputs.Xe_file << str.str() << endl;

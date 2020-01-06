@@ -55,19 +55,20 @@ using namespace add_Lyc_absorption_functions;
 void add_Lyc_absorption(double z,
                         vars_PDE_def &V,
                         const vector<double> &xi,
+                        const vector<double> &Int_li,
                         vector<double> &Ci,
                         vector<double> &Di)
 {
     double kappa_Lyc=-const_cl/V.Hz/(1.0+z);
-    //double Tg=V.Tg, Te=V.Te, rho=Te/Tg;
+    double Tg=V.Tg, Te=V.Te, rho=Te/Tg;
     // without including corrections to the populations this may be better
-    double Tg=V.Tg, Te=V.cosm->Te(z), rho=Te/Tg;
-    double Ne=V.Ne, Np=V.Np, NHI1s=V.cosm->N1s(z);
-    double NHeI1s=V.cosm->NHeI1s(z), NHeII1s=V.cosm->NHeII1s(z);
+    //double Tg=V.Tg, Te=V.cosm->Te(z), rho=Te/Tg;
+    double Ne=V.Ne, Np=V.Np;
+    double NHI1s=define_PDE::Get_NHI1s();
+    //double NHeI1s=define_PDE::Get_NHeI1s(), NHeII1s=define_PDE::Get_NHeII1s();
     
     double NHI1s_eq=Ne*Np*gHI1s_eq(Te);
-    double NHeI1s_eq=Ne*V.NHeII*gHeI1s_eq(Te);
-    double NHeII1s_eq=Ne*V.NHeIII*gHeII1s_eq(Te);
+    //double NHeI1s_eq=Ne*V.NHeII*gHeI1s_eq(Te), NHeII1s_eq=Ne*V.NHeIII*gHeII1s_eq(Te);
     
     //-----------------------------------------------------------------
     // each terms is dnx/dt = - c sig * N1s * (1.0-exp(-muc-xe)) * Dn
@@ -81,7 +82,9 @@ void add_Lyc_absorption(double z,
     {
         V.K_Lyc_x[k]=V.dK_drho_Lyc_x[k]=0.0;
         V.KS_Lyc_x[k]=V.dKS_drho_Lyc_x[k]=0.0;
-
+        
+        V.DNHI1s_Lyc_x[k]=0.0;
+        
         double nu=xi[k]*Tg/const_h_kb, xe=xi[k]/rho;
         double csigma=0.0, tauc=0.0, muc=0.0, Dxc=0.0;
         double xc, exp_mmuxe, Dneq, dmucxe_drho;
@@ -91,8 +94,8 @@ void add_Lyc_absorption(double z,
         {
             muc=log(NHI1s/NHI1s_eq)-xec;
             dmucxe_drho=(1.5+xec-xe)/rho; // d(muc+xe)/drho
-            //muc=0.0;
-            //dmucxe_drho=-xe/rho;
+            muc=0.0;
+            dmucxe_drho=-xe/rho;
 
             xc=xec*rho; exp_mmuxe=exp(-muc-xe);
             csigma=kappa_Lyc*sigma_Lyc_HI(nu);
@@ -109,6 +112,9 @@ void add_Lyc_absorption(double z,
             Di[k]+= tauc * Dneq;
             V.KS_Lyc_x[k]+= tauc * Dxc * Dneq;
             V.dKS_drho_Lyc_x[k]+=-NHI1s * csigma * exp_mmuxe * dmucxe_drho * Dxc * (1.0+nbb_func(xi[k]));
+            
+            // photo-ionization rates
+            V.DNHI1s_Lyc_x[k]+=-tauc * (-compute_N_g(V.Tg, 1.0)/V.NH * pow(xi[k], 2) * Int_li[k]);
         }
 /*
         xec=const_h_kb*nu_ion_Lyc_HeI()/Te;
@@ -164,6 +170,15 @@ double compute_virtual_d2DI_dzdrho_Lyc_absorption(double z,
         d2DI_dzdrho+= pow(xi[k], 2) * Int_li[k] * ( V.dK_drho_Lyc_x[k]*yi[k]+V.dKS_drho_Lyc_x[k] );
 
     return -d2DI_dzdrho;
+}
+
+//==================================================================================================
+double compute_DXHI1s_Lyc_absorption(const vars_PDE_def &V,
+                                     const vector<double> &yi)
+{
+    double dDN_dz=0.0;
+    for(int k=0; k<(int)yi.size(); k++) dDN_dz+=V.DNHI1s_Lyc_x[k] * yi[k];
+    return dDN_dz;
 }
 
 //==================================================================================================
