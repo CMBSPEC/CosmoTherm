@@ -522,28 +522,39 @@ namespace ODE_solver_Rec
                 M.A[index]/=pivot;
             }
             
-            // devide vector entry
+            // devide vector by pivot
             b[r]/=pivot;
 
             // eliminate sub-diagonals
             for(int subrow=M.col_to_ind_row_diag[r]+1; subrow<n_row; subrow++)
             {
                 int piv_ind=M.col_to_ind_row[r][subrow].index;
+
+                if(M.A[piv_ind]==0.0) continue; // save time
+
                 int piv_row=M.col_to_ind_row[r][subrow].row;
 
                 for(int j=M.row_to_ind_col_diag[r]+1; j<n_col; j++)
                 {
                     // get col index
                     long int index=M.row_to_ind_col[r][j].index;
+                    
+                    if(M.A[index]==0.0) continue; // save time
+
                     int c=M.row_to_ind_col[r][j].col;
 
                     // eliminate sub-diagonal elements
                     int n_eli_row=M.col_to_ind_row[c].size();
-                    for(int eli_row=0; eli_row<n_eli_row; eli_row++)
+                    // conservative estimate of start index
+                    // [JC: may need checking for general cases...]
+                    int eli_row_start=max(0, M.col_to_ind_row_diag[c]-(c-r));
+                    
+                    for(int eli_row=eli_row_start; eli_row<n_eli_row; eli_row++)
                         if(M.col_to_ind_row[c][eli_row].row==piv_row)
                         {
                             long int eli_ind=M.col_to_ind_row[c][eli_row].index;
                             M.A[eli_ind]-=M.A[piv_ind]*M.A[index];
+                            break; // save time
                         }
                 }
 
@@ -563,7 +574,6 @@ namespace ODE_solver_Rec
         for(int k=0; k<M.dim; k++) x[k]=b[k];
         
         for(int c=M.dim-1; c>0; c--)
-        {
             for(int subrow=0; subrow<M.col_to_ind_row_diag[c]; subrow++)
             {
                 int piv_ind=M.col_to_ind_row[c][subrow].index;
@@ -571,7 +581,6 @@ namespace ODE_solver_Rec
 
                 x[piv_row]-=M.A[piv_ind]*x[c];
             }
-        }
 
         if(verbose>2)
         {
@@ -3439,14 +3448,14 @@ namespace ODE_solver_Rec
                 //-----------------------------------------------------------------------
                 // solve equation for dY
                 //-----------------------------------------------------------------------
-//                ODE_Solver_Solve_LA_system_Gaussian(*ODE_Solver_info.Jacobian_ptr,
-//                                                    ODE_Solver_info.F,
-//                                                    ODE_Solver_info.dY, mess);
+                ODE_Solver_Solve_LA_system_Gaussian(*ODE_Solver_info.Jacobian_ptr,
+                                                    ODE_Solver_info.F,
+                                                    ODE_Solver_info.dY, mess);
 
-                ODE_Solver_Solve_LA_system_PDE_ODE_OAE(*ODE_Solver_info.Jacobian_ptr,
-                                                       ODE_Solver_info.F,
-                                                       ODE_Solver_info.dY,
-                                                       ODE_Solver_info.index_ODE, mess);
+//                ODE_Solver_Solve_LA_system_PDE_ODE_OAE(*ODE_Solver_info.Jacobian_ptr,
+//                                                       ODE_Solver_info.F,
+//                                                       ODE_Solver_info.dY,
+//                                                       ODE_Solver_info.index_ODE, mess);
 
 //                ODE_Solver_Solve_LA_system(*ODE_Solver_info.Jacobian_ptr,
 //                                           ODE_Solver_info.F,
