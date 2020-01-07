@@ -82,7 +82,7 @@ void add_Lyc_absorption(double z,
     // dnx/dt|_eq = c sig * N1s * (1.0-exp(-muc-xe)) (neq-nbb(xi))
     //-----------------------------------------------------------------
     bool index_is_set=0;
-    for(int k=0; k<(int)xi.size(); k++)
+    for(int k=Lyc_index_HI; k<(int)xi.size(); k++)
     {
         V.K_Lyc_x[k]=V.dK_drho_Lyc_x[k]=0.0;
         V.KS_Lyc_x[k]=V.dKS_drho_Lyc_x[k]=0.0;
