@@ -259,6 +259,7 @@ void do_numerical_derivative_PDE_part(int nx, double z, double Drho,
     
     yv[ind]=y0+Dy;
     PDE_CODE_def(nx+1, z, Sol_ptr->xarr, Sol_ptr->yarr, Drho, yv[0], yv[1], yv[2], *PDE_ptr, &Sol_ptr->fp1[0], -1);
+
     yv[ind]=y0-Dy;
     PDE_CODE_def(nx+1, z, Sol_ptr->xarr, Sol_ptr->yarr, Drho, yv[0], yv[1], yv[2], *PDE_ptr, &Sol_ptr->fm1[0], -1);
 
@@ -278,12 +279,20 @@ void do_numerical_derivative_Recfast_part(double z, int ind, double yval[], doub
     
     yval[ind]=y0+2.0*Dy;
     evaluate_Recfast_System_HIHeIHeII(z, yval, fvecp2, 5);
+    fvecp2[0]+=define_PDE::Get_dXHI1s_dz_phot();
+
     yval[ind]=y0+Dy;
     evaluate_Recfast_System_HIHeIHeII(z, yval, fvecp1, 5);
+    fvecp1[0]+=define_PDE::Get_dXHI1s_dz_phot();
+
     yval[ind]=y0-Dy;
     evaluate_Recfast_System_HIHeIHeII(z, yval, fvecm1, 5);
+    fvecm1[0]+=define_PDE::Get_dXHI1s_dz_phot();
+
     yval[ind]=y0-2.0*Dy;
     evaluate_Recfast_System_HIHeIHeII(z, yval, fvecm2, 5);
+    fvecm2[0]+=define_PDE::Get_dXHI1s_dz_phot();
+
     yval[ind]=y0;
 
     // HI, HeI and HeII equations only
@@ -356,9 +365,9 @@ void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col)
             do_numerical_derivative_Recfast_part(*z, col-ind_extra, yval, fvec);
         }
         // coupling to distortions part
-        else if(col<nx)
+        else if(0<=col && col<nx)
         {
-            f[ind_extra]=define_PDE::Get_ddXHI1s_dzdyi_phot(col);
+            fvec[0]=define_PDE::Get_ddXHI1s_dzdyi_phot(col);
         }
 
         // copy relevant information
@@ -928,8 +937,13 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
 
             std::ostringstream str;
             str << zout << " ";
-            for(int n=1; n<nODE; n++) str << Sz.y[nx+n] << " ";
+            str << Sz.y[nx+1] << " " << 1.0-Sz.y[nx+1] << " ";
+            str << Sz.y[nx+2] << " " << Sz.y[nx+3] << " "
+                << cosm.fHe()-Sz.y[nx+2]-Sz.y[nx+3] << " ";
+            // Xe
             str << 1.0-Sz.y[nx+1]+2.0*(cosm.fHe()-Sz.y[nx+2])-Sz.y[nx+3] << " " << cosm.Xe(zout);
+            // remaining solutions [if added]
+            //for(int n=4; n<nODE; n++) str << Sz.y[nx+n] << " ";
             
             cout << str.str() << endl;
             outputs.Xe_file << str.str() << endl;

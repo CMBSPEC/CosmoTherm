@@ -102,25 +102,27 @@ void add_Lyc_absorption(double z,
             tauc= NHI1s * csigma * (1.0-exp_mmuxe);
             Dxc=xi[k]-xc;
             Dneq=nbb_func(muc+xe)-nbb_func(xi[k]);
+            Dneq=0.0;
 
             // absorption terms
             Ci[k]+=-tauc;
-            Di[k]+= tauc * Dneq;
+//            Di[k]+= tauc * Dneq;
 
             // related heating integrals
-            V.K_Lyc_x[k] +=-tauc * Dxc;
+            V.K_Lyc_x      [k] +=-tauc * Dxc;
             V.dK_drho_Lyc_x[k] +=-NHI1s * csigma * exp_mmuxe * dmucxe_drho * Dxc;
-            
-            V.KS_Lyc_x[k]+= tauc * Dxc * Dneq;
-            V.dKS_drho_Lyc_x[k]+=-NHI1s * csigma * exp_mmuxe * dmucxe_drho * Dxc * (1.0+nbb_func(xi[k]));
+
+//            V.KS_Lyc_x[k]+= tauc * Dxc * Dneq;
+//            V.dKS_drho_Lyc_x[k]+=-NHI1s * csigma * exp_mmuxe * dmucxe_drho * Dxc * (1.0+nbb_func(xi[k]));
             
             // photo-ionization rates
-            V.DXHI1s_Lyc_x[k]+=-tauc * ( -compute_N_g(V.Tg, 1.0)/V.NH );
+            V.DXHI1s_Lyc_x[k]+=-tauc * compute_N_g(V.Tg, 1.0)/V.NH;
             
             // convert to integral bin
             double Int_fac=pow(xi[k], 2) * Int_li[k];
             V.K_Lyc_x       [k]*=Int_fac;
             V.dK_drho_Lyc_x [k]*=Int_fac;
+
             V.KS_Lyc_x      [k]*=Int_fac;
             V.dKS_drho_Lyc_x[k]*=Int_fac;
             
@@ -183,7 +185,7 @@ double compute_DXHI1s_Lyc_absorption(const vars_PDE_def &V,
     double dDN_dz=0.0;
     
     for(int k=0; k<(int)yi.size(); k++)
-        dDN_dz+=V.DXHI1s_Lyc_x[k] * yi[k];
+        dDN_dz += V.DXHI1s_Lyc_x[k] * yi[k];
     
     return dDN_dz;
 }
