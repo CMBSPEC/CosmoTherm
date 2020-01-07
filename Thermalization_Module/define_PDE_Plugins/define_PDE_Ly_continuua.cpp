@@ -43,6 +43,8 @@ namespace add_Lyc_absorption_functions
         double qe=pow(TWOPI*const_me_gr*mu_red*const_kB*T/const_h/const_h, 1.5);
         return 1.0/qe;
     }
+
+    static int Lyc_index_HI=0;
 }
 
 using namespace add_Lyc_absorption_functions;
@@ -79,6 +81,7 @@ void add_Lyc_absorption(double z,
     // in addition due to departure from equilibrium we have
     // dnx/dt|_eq = c sig * N1s * (1.0-exp(-muc-xe)) (neq-nbb(xi))
     //-----------------------------------------------------------------
+    bool index_is_set=0;
     for(int k=0; k<(int)xi.size(); k++)
     {
         V.K_Lyc_x[k]=V.dK_drho_Lyc_x[k]=0.0;
@@ -93,6 +96,9 @@ void add_Lyc_absorption(double z,
         double xec=const_h_kb*nu_ion_Lyc_HI()/Te;
         if(xe>=xec)
         {
+            // safe HI Ly-c index for faster integral evaluation [safty buffer of -10 added]
+            if(!index_is_set){ Lyc_index_HI=max(0, k-10); index_is_set=1; }
+            
             muc=log(NHI1s/NHI1s_eq)-xec;
             dmucxe_drho=(1.5+xec-xe)/rho; // d(muc+xe)/drho
             muc=0.0;
@@ -163,7 +169,7 @@ double compute_virtual_dDI_dz_Lyc_absorption(const vars_PDE_def &V,
 {
     double dDI_dz=0.0;
 
-    for(int k=0; k<(int)yi.size(); k++)
+    for(int k=Lyc_index_HI; k<(int)yi.size(); k++)
         dDI_dz+=V.K_Lyc_x[k]*yi[k]+V.KS_Lyc_x[k];
     
     return dDI_dz;
@@ -177,7 +183,7 @@ double compute_virtual_d2DI_dzdrho_Lyc_absorption(const vars_PDE_def &V,
 {
     double d2DI_dzdrho=0.0;
     
-    for(int k=0; k<(int)yi.size(); k++)
+    for(int k=Lyc_index_HI; k<(int)yi.size(); k++)
         d2DI_dzdrho+=V.dK_drho_Lyc_x[k]*yi[k]+V.dKS_drho_Lyc_x[k];
 
     return d2DI_dzdrho;
@@ -189,7 +195,7 @@ double compute_DXHI1s_Lyc_absorption(const vars_PDE_def &V,
 {
     double dDN_dz=0.0;
     
-    for(int k=0; k<(int)yi.size(); k++)
+    for(int k=Lyc_index_HI; k<(int)yi.size(); k++)
         dDN_dz += V.DXHI1s_Lyc_x[k] * yi[k];
     
     return dDN_dz;
