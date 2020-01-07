@@ -3444,14 +3444,14 @@ namespace ODE_solver_Rec
                 //-----------------------------------------------------------------------
                 // solve equation for dY
                 //-----------------------------------------------------------------------
-//                ODE_Solver_Solve_LA_system_Gaussian(*ODE_Solver_info.Jacobian_ptr,
-//                                                    ODE_Solver_info.F,
-//                                                    ODE_Solver_info.dY, mess);
+                ODE_Solver_Solve_LA_system_Gaussian(*ODE_Solver_info.Jacobian_ptr,
+                                                    ODE_Solver_info.F,
+                                                    ODE_Solver_info.dY, mess);
 
-                ODE_Solver_Solve_LA_system_PDE_ODE_OAE(*ODE_Solver_info.Jacobian_ptr,
-                                                       ODE_Solver_info.F,
-                                                       ODE_Solver_info.dY,
-                                                       ODE_Solver_info.index_ODE, mess);
+//                ODE_Solver_Solve_LA_system_PDE_ODE_OAE(*ODE_Solver_info.Jacobian_ptr,
+//                                                       ODE_Solver_info.F,
+//                                                       ODE_Solver_info.dY,
+//                                                       ODE_Solver_info.index_ODE, mess);
 
 //                ODE_Solver_Solve_LA_system_GSL(*ODE_Solver_info.Jacobian_ptr,
 //                                               ODE_Solver_info.F,

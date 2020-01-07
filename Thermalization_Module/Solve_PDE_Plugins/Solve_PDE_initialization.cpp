@@ -258,6 +258,7 @@ void update_errors_photon_inject(const vector<double> &xarr, double xinj,
                                  ODE_Solver_data &ODE_Solver_info)
 {
     double xav=xinj/(1.0+Sz.z), Syinj=0.0;
+    double up_down_factor=5.0;
     
     for(int i=0; i<(int)xarr.size(); i++)
     {
@@ -268,13 +269,13 @@ void update_errors_photon_inject(const vector<double> &xarr, double xinj,
         else tols.abs[i]=abs_DI_Jy_sr/(270.0e+6*pow(xarr[i], 3));
         
         // absolute error around injection region
-        if(xarr[i]>xav/3.0 && xarr[i]<xav*3.0)
+        if(xarr[i]>xav/up_down_factor && xarr[i]<xav*up_down_factor)
         {
             Syinj=fabs(Sz.y[i])*pow(xarr[i], 3);
             tols.abs[i]=Syinj/pow(xarr[i], 3)*tols.rel[i]/10.0;
         }
         // absolute error above injection region
-        else if(xarr[i]>=xav*3.0 && Syinj!=0.0)
+        else if(xarr[i]>=xav*up_down_factor && Syinj!=0.0)
             tols.abs[i]=Syinj/pow(xarr[i], 3)*tols.rel[i]/10.0;
 
         // set minimal absolute error

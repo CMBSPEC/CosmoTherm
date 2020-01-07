@@ -60,10 +60,11 @@ void add_Lyc_absorption(double z,
                         vector<double> &Di)
 {
     double kappa_Lyc=-const_cl/V.Hz/(1.0+z);
-    double Tg=V.Tg, Te=V.Te, rho=Te/Tg;
-    // without including corrections to the populations this may be better
-    //double Tg=V.Tg, Te=V.cosm->Te(z), rho=Te/Tg;
     double Ne=V.Ne, Np=V.Np;
+    double Tg=V.Tg, Te=V.Te, rho=Te/Tg;
+    // when not including corrections to the populations this setting may be better
+    //double Tg=V.Tg, Te=V.cosm->Te(z), rho=Te/Tg;
+    
     double NHI1s=define_PDE::Get_NHI1s();
     //double NHeI1s=define_PDE::Get_NHeI1s(), NHeII1s=define_PDE::Get_NHeII1s();
     
@@ -155,6 +156,8 @@ void add_Lyc_absorption(double z,
 }
 
 //==================================================================================================
+// energy taken/added to the photons minus the threshold energy [--> minus sign for Te equation]
+//==================================================================================================
 double compute_virtual_dDI_dz_Lyc_absorption(const vars_PDE_def &V,
                                              const vector<double> &yi)
 {
@@ -166,6 +169,8 @@ double compute_virtual_dDI_dz_Lyc_absorption(const vars_PDE_def &V,
     return dDI_dz;
 }
 
+//==================================================================================================
+// derivative with respect to rho
 //==================================================================================================
 double compute_virtual_d2DI_dzdrho_Lyc_absorption(const vars_PDE_def &V,
                                                   const vector<double> &yi)

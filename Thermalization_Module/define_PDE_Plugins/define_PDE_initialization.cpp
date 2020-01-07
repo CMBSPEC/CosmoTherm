@@ -15,18 +15,19 @@ void initialze_PDE_def_vars_x(int emission_mode, const vector<double> &xa,
     //==============================================================================================
     // add Ci, Di for matter-photon emission processes to handle derivatives and integrals better
     //==============================================================================================
-    DEF.Cem.resize(xa.size(), 0.0); DEF.Dem.resize(xa.size(), 0.0);
-    DEF.dCem_drho.resize(xa.size(), 0.0); DEF.dDem_drho.resize(xa.size(), 0.0);
+    int nx=xa.size();
+    DEF.Cem.resize(nx, 0.0); DEF.Dem.resize(nx, 0.0);
+    DEF.dCem_drho.resize(nx, 0.0); DEF.dDem_drho.resize(nx, 0.0);
 
     //==============================================================================================
     // BR, DC and Ly-c emission
     //==============================================================================================
-    DEF.K_Lyc_x.resize(xa.size(), 0.0);
-    DEF.dK_drho_Lyc_x.resize(xa.size(), 0.0);
-    DEF.KS_Lyc_x.resize(xa.size(), 0.0);
-    DEF.dKS_drho_Lyc_x.resize(xa.size(), 0.0);
+    DEF.K_Lyc_x.resize(nx, 0.0);
+    DEF.dK_drho_Lyc_x.resize(nx, 0.0);
+    DEF.KS_Lyc_x.resize(nx, 0.0);
+    DEF.dKS_drho_Lyc_x.resize(nx, 0.0);
     
-    DEF.DXHI1s_Lyc_x.resize(xa.size(), 0.0);
+    DEF.DXHI1s_Lyc_x.resize(nx, 0.0);
 
     if(emission_mode<0){ defs_run.emission=0; }
     else if(emission_mode==0){ DEF.Gaunt=Gaunt_fac_DC_BR; }
@@ -212,7 +213,8 @@ void compute_all_runtime_parameters_and_initial_distortion(double zs, double Drh
     // initial spectrum
     //
     //==============================================================================================
-    for(int i=0; i<(int)xa.size(); i++) ya[i]=0.0; // no distortion
+    int nx=xa.size();
+    for(int i=0; i<nx; i++) ya[i]=0.0; // no distortion
     
     if(heating_mode==6) // const mu with x==xe
     {
@@ -221,7 +223,7 @@ void compute_all_runtime_parameters_and_initial_distortion(double zs, double Drh
         D.Tg_fac=Teff/Tz;
         Te=Tz;
         
-        for(int i=0; i<(int)xa.size(); i++)
+        for(int i=0; i<nx; i++)
         {
             double xg=xa[i], xe=D.Tg_fac*xa[i];
             // Dn = 1/[exp(xe+mu)-1] - 1/[exp(x)-1]
@@ -234,7 +236,7 @@ void compute_all_runtime_parameters_and_initial_distortion(double zs, double Drh
         double xinj=inp.initial.xinj, sig_inj=inp.derived.sig_inj;
         double DN_inj=G21_Int_pl*inp.initial.DN_N_inj;
         
-        for(int i=0; i<(int)xa.size(); i++)
+        for(int i=0; i<nx; i++)
         {
             double x=xa[i];
             ya[i]=DN_inj/pow(x, 2)*Gaussian(x, xinj, sig_inj);
@@ -348,6 +350,7 @@ void reinitialize_PDE_def_vars(const vector<double> &xa,
                                bool show_mess)
 {
     vars_PDE_def &DEF=def_PDE_thermalization_Vars;
+    int nx=xa.size();
     
     //==============================================================================================
     // temperature solutions at zrein
@@ -370,19 +373,19 @@ void reinitialize_PDE_def_vars(const vector<double> &xa,
     // step using interpolation of the old Dn'(x) tables to finally obtain Dn'(x').
     //==============================================================================================
     // 1) shift temperature of reference blackbody
-    for(int i=0; i<(int)xa.size(); i++) ya[i]+=-temperature_shift_pre(xa[i], DTref_Tg);
+    for(int i=0; i<nx; i++) ya[i]+=-temperature_shift_pre(xa[i], DTref_Tg);
     
     // 2) prepare interpolation and then do a shift on the x-array
-    int mem=calc_spline_coeffies_JC((int)xa.size(), &xa[0], &ya[0], "spec");
+    int mem=calc_spline_coeffies_JC(nx, &xa[0], &ya[0], "spec");
     
-    for(int i=0; i<(int)xa.size(); i++)
+    for(int i=0; i<nx; i++)
     {
         // remember that in the new coordinates x now represents x' = x/(1+DT_T) or x = x' (1+DT_T)
         double xp=xa[i], x=xp*Tref/Tg_old;
         
         // interpolate spectrum Dn(x) --> Dn(x') [which does nothing but shift the x-axis]
         if(x<xa[0]) ya[i]=ya[0];
-        else if(x>xa[xa.size()-1]) ya[i]=ya[xa.size()-1];
+        else if(x>xa[nx-1]) ya[i]=ya[nx-1];
         else ya[i]=calc_spline_JC(x, mem);
     }
     

@@ -75,10 +75,12 @@ void add_vertical_line(string set, double x, double ymin=-1.0e+10, double ymax=1
     return;
 }
 
-void add_vertical_lines_H_He(string set, bool include_HeII, double yl=-1.0e+10, double yu=1.0e+10)
+void add_vertical_lines_H_He(string set, bool include_HeII,
+                             double yl=-1.0e+10, double yu=1.0e+10)
 {
     double Tz=define_PDE::Get_Tz();
     add_vertical_line(set, 13.6*const_e/const_kB/Tz, yl, yu);
+    add_vertical_line(set, 26.6*const_e/const_kB/Tz, yl, yu);
     if(include_HeII) add_vertical_line(set, 4*13.6*const_e/const_kB/Tz, yl, yu);
 
     return;
@@ -579,42 +581,46 @@ void output_Grace_high_frequency_case(double zout,
     //==============================================================================================
     // preparations for G0
     //==============================================================================================
-    kill_all_data("G0", 5);
+    kill_all_data("G0", 6);
     set_linestyle("G0.s0", 1, 1.5, 1);
     set_linestyle("G0.s1", 2, 1.0, 3);
     set_linestyle("G0.s2", 4, 2.0, 3);
     set_linestyle("G0.s3", 4, 1.0, 4);
     set_linestyle("G0.s4", 2, 2.0, 1);
     set_linestyle("G0.s5", 2, 1.0, 3);
+    set_linestyle("G0.s6", 4, 1.5, 3);
 
     //==============================================================================================
     // preparations for G2
     //==============================================================================================
-    kill_all_data("G2", 5);
+    kill_all_data("G2", 6);
     set_linestyle("G2.s0", 1, 1.5, 1);
     set_linestyle("G2.s1", 2, 1.0, 3);
     set_linestyle("G2.s2", 4, 2.0, 3);
     set_linestyle("G2.s3", 4, 1.0, 4);
     set_linestyle("G2.s4", 2, 2.0, 1);
     set_linestyle("G2.s5", 2, 1.0, 3);
-    
+    set_linestyle("G2.s6", 4, 1.5, 3);
+
     //==============================================================================================
     // preparations for G1
     //==============================================================================================
-    kill_all_data("G1", 5);
+    kill_all_data("G1", 6);
     set_linestyle("G1.s0", 1, 1.5, 1);
     set_linestyle("G1.s1", 2, 1.0, 3);
     set_linestyle("G1.s2", 2, 1.0, 3);
-    if(Get_initial_def_PDE().include_photon_injection_decay) set_linestyle("G1.s5", 2, 1.0, 3);
+    set_linestyle("G1.s5", 2, 1.0, 3);
+    set_linestyle("G1.s6", 4, 1.5, 3);
     
     //==============================================================================================
     // preparations for G3
     //==============================================================================================
-    kill_all_data("G3", 5);
+    kill_all_data("G3", 6);
     set_linestyle("G3.s0", 1, 1.5, 1);
     set_linestyle("G3.s1", 2, 1.0, 3);
     set_linestyle("G3.s2", 2, 1.0, 3);
-    if(Get_initial_def_PDE().include_photon_injection_decay) set_linestyle("G3.s5", 2, 1.0, 3);
+    set_linestyle("G3.s5", 2, 1.0, 3);
+    set_linestyle("G3.s6", 4, 1.5, 3);
     
     //==============================================================================================
     // effective temperature shift with respect to photon number
@@ -701,16 +707,17 @@ void output_Grace_high_frequency_case(double zout,
     G2_y_min=(G2_y_min == 0.0 ? 2.0 : G2_y_min>0.0 ? 0.2*G2_y_min : 4.0*G2_y_min);
     G2_y_max=(G2_y_max == 0.0 ? 2.0 : G2_y_max>0.0 ? 4.0*G2_y_max : 0.2*G2_y_max);
 
-    if(Get_initial_def_PDE().include_Atomic_Source_term)
+    if(Get_initial_def_PDE().include_Atomic_Source_term || Get_initial_def_PDE().include_Lyc_absorption)
     {
         add_vertical_lines_H_He("g0.s5", initial_def_PDE_vars().include_HeII, G0_y_min, G0_y_max);
-        add_vertical_lines_H_He("g2.s5", initial_def_PDE_vars().include_HeII, G0_y_min, G0_y_max);
+        add_vertical_lines_H_He("g2.s5", initial_def_PDE_vars().include_HeII, G2_y_min, G2_y_max);
     }
-    else if(Get_initial_def_PDE().include_photon_injection_decay)
+    
+    if(Get_initial_def_PDE().include_photon_injection_decay)
     {
         double xav=Get_initial_def_PDE().x_dec/(1.0+zout);
-        add_vertical_line("g0.s5", xav, G0_y_min, G0_y_max);
-        add_vertical_line("g2.s5", xav, G2_y_min, G2_y_max);
+        add_vertical_line("g0.s6", xav, G0_y_min, G0_y_max);
+        add_vertical_line("g2.s6", xav, G2_y_min, G2_y_max);
     }
     
     //==============================================================================================
@@ -794,16 +801,17 @@ void output_Grace_high_frequency_case(double zout,
     G3_y_min=(G3_y_min == 0.0 ? 2.0 : G3_y_min>0.0 ? 0.2*G3_y_min : 4.0*G3_y_min);
     G3_y_max=(G3_y_max == 0.0 ? 2.0 : G3_y_max>0.0 ? 4.0*G3_y_max : 0.2*G3_y_max);
 
-    if(Get_initial_def_PDE().include_Atomic_Source_term)
+    if(Get_initial_def_PDE().include_Atomic_Source_term || Get_initial_def_PDE().include_Lyc_absorption)
     {
         add_vertical_lines_H_He("g1.s5", initial_def_PDE_vars().include_HeII, G1_y_min, G1_y_max);
         add_vertical_lines_H_He("g3.s5", initial_def_PDE_vars().include_HeII, G3_y_min, G3_y_max);
     }
-    else if(Get_initial_def_PDE().include_photon_injection_decay)
+    
+    if(Get_initial_def_PDE().include_photon_injection_decay)
     {
         double xav=Get_initial_def_PDE().x_dec/(1.0+zout);
-        add_vertical_line("g1.s5", xav, G1_y_min, G1_y_max);
-        add_vertical_line("g3.s5", xav, G3_y_min, G3_y_max);
+        add_vertical_line("g1.s6", xav, G1_y_min, G1_y_max);
+        add_vertical_line("g3.s6", xav, G3_y_min, G3_y_max);
     }
     
     //==============================================================================================
@@ -872,7 +880,7 @@ void output_Grace_normal_output(double zout, bool write_to_disk,
     kill_all_data("G1", 2);
     set_linestyle("G1.s0", 1, 1.5, 1);
     set_linestyle("G1.s1", 2, 1.0, 3);
-    set_linestyle("G1.s2", 2, 1.0, 3);
+    set_linestyle("G1.s2", 4, 1.5, 3);
     
     //==============================================================================================
     // effective temperature shift with respect to photon number
@@ -882,7 +890,7 @@ void output_Grace_normal_output(double zout, bool write_to_disk,
     //==============================================================================================
     // find index with x~5 and compute G(x) [used as criterion to shift temperature]
     //==============================================================================================
-    int index_x5=yarr.size()-2;
+    int index_x5=xarr.size()-2;
     //do index_x5--;
     //while(xarr[index_x5]>=1.0);
     double xref=xarr[index_x5];
@@ -1071,9 +1079,18 @@ void output_Grace_normal_output(double zout, bool write_to_disk,
         if(xxx<=150.0) GracePrintf("G1.s0 point %10.40f, %10.40f", xxx, DTg_Tg);
     }
     
+    //==============================================================================================
     // add vertical lines where Ly-c is
-    if(Get_initial_def_PDE().include_Atomic_Source_term)
+    //==============================================================================================
+    if(Get_initial_def_PDE().include_Atomic_Source_term || Get_initial_def_PDE().include_Lyc_absorption)
         add_vertical_lines_H_He("g1.s1", initial_def_PDE_vars().include_HeII);
+    
+    if(Get_initial_def_PDE().include_photon_injection_decay)
+    {
+        double xav=Get_initial_def_PDE().x_dec/(1.0+zout);
+        add_vertical_line("g1.s2", xav);
+    }
+
     
     //==============================================================================================
     // write output to disc if needed

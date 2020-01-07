@@ -147,9 +147,11 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE, Cosmos &
     //==============================================================================================
     // Setup ODE solver
     //==============================================================================================
+    int nx=Sol_D.xarr.size();
+    
     Sz.z=zs;
-    for(int i=0; i<(int)Sol_D.yarr.size(); i++) Sz.y[i]=Sol_D.yarr[i];
-    Sz.y[Sz.y.size()-1]=define_PDE::Get_Drhoe();
+    for(int i=0; i<nx; i++) Sz.y[i]=Sol_D.yarr[i];
+    Sz.y[nx]=define_PDE::Get_Drhoe();
     
     ODE_Solver_set_up_solution_and_memory(Sz, tols, ODE_Solver_info_PDE, fcn_jac_PDE_CKS, 0);
     
@@ -205,9 +207,9 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE, Cosmos &
         
         //================================================================================
         double Tz=cosm.TCMB(zout);
-        double Tg=Tz*define_PDE::Get_Tg_fac(), Te=(1.0+Sz.y.back())*Tg;
+        double Tg=Tz*define_PDE::Get_Tg_fac(), Te=(1.0+Sz.y[nx])*Tg;
         double y_lower=Sz.y[0];
-        double y_upper=Sz.y[Sz.y.size()-2];
+        double y_upper=Sz.y[nx-1];
         double ye=define_PDE::Get_ye();
         double Dye=define_PDE::Get_Dye();
         double yg=define_PDE::Get_yg();

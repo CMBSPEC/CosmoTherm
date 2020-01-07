@@ -308,7 +308,7 @@ void do_numerical_derivative_Recfast_part(double z, int ind, double yval[], doub
 //==================================================================================================
 void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col)
 {
-    int nx=Sol_ptr->yarr.size();      // number of frequency points
+    int nx=Sol_ptr->xarr.size();      // number of frequency points
     int ind_extra=nx+1;               // start index of extra ODEs
 
     // copy spectrum to local structures
@@ -397,9 +397,9 @@ void reset_CMB_temperature(const vector<double> &xa,
     reinitialize_PDE_def_vars(xa, Sz.y, Sz.z, show_mess);
     
     //==============================================================================================
-    // Setup ODE solver
+    // Setup ODE solver [in y-array Te comes right after PDE part --> y[nx] <--> Te]
     //==============================================================================================
-    Sz.y[Sz.y.size()-1]=define_PDE::Get_Drhoe();
+    Sz.y[xa.size()]=define_PDE::Get_Drhoe();
     
     clear_SolverData(ODE_Solver_info_PDE); // memory was wasted when resetting Tg [JC: Nov 8th 2017]
     ODE_Solver_info_PDE.reset_Solver_Info();
@@ -642,8 +642,9 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     //==============================================================================================
     // Setup ODE solver
     //==============================================================================================
+    int nx=Sol_D.xarr.size();
+
     Sz.z=zs;
-    int nx=Sol_D.yarr.size();
     for(int i=0; i<nx; i++) Sz.y[i]=Sol_D.yarr[i];
     Sz.y[nx]=define_PDE::Get_Drhoe();
     // extra equations
@@ -773,17 +774,30 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
                               eps, RP.eps_thresh, RP.do_fine_start, settings);
         
         //================================================================================
-        // set redshift variables
+        // control of redshift variables
         //================================================================================
         if(nODE>1) RP.do_XH_XHe=1;
         //if(nODE>1 && zin<=10000.0){ RP.do_XH_XHe=1; time_fac=25.0; }
-        if(inp_dPDE.include_Lyc_absorption && zin<=1.5e+3) time_fac=25.0;
+        
+        if(inp_dPDE.include_Lyc_absorption)
+        {
+            if(zin<=1.5e+3) time_fac=25.0;
+        }
 
+        if(inp_dPDE.include_photon_injection_decay)
+        {
+            update_errors_photon_inject(Sol_D.xarr, settings.initial.x_dec,
+                                        Sz, tols, ODE_Solver_info_PDE);
+            
+            if(zin<=1.5e+3) time_fac=10.0;
+        }
+
+        //================================================================================
+        // set redshift variables
+        //================================================================================
         dz=-dz_z_curr*zin/time_fac;
         zout=max(ze, zin+dz);
 
-        //double Dzm=fabs(dz)/1.0;        // maximal and minimal step;
-        //double Dzm=fabs(dz)*6.0;        // maximal and minimal step;
         double Dzm=fabs(0.5*zin);       // maximal and minimal step;
         double Dzl=fabs(dz)/1.0e+4;     // usually enough to just use dz
 
@@ -804,18 +818,19 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         // do time-step. This really is where all the action is happening
         //
         //================================================================================
-        int maxorder=6;
+        int maxorder=6;                                // maximal order of implicit scheme
 
-        if(inp_dPDE.include_photon_injection_decay)
-            update_errors_photon_inject(Sol_D.xarr, settings.initial.x_dec,
-                                        Sz, tols, ODE_Solver_info_PDE);
+        //--------------------------------------------------------------------------------
+        // control overshooting
+        //--------------------------------------------------------------------------------
+        double zcrit=zout; // 0.0; //( RP.do_XH_XHe ? zout : 0.0 );
 
+        if(inp_dPDE.include_Lyc_absorption && zin<=1.5e+3) zcrit=zout;
+        if(inp_dPDE.include_photon_injection_decay && zin<=1.5e+3) zcrit=zout;
+            
         //================================================================================
         // this is where the ODE is solved
         //================================================================================
-        double zcrit=zout; // 0.0; //( RP.do_XH_XHe ? zout : 0.0 ); // control overshoot
-        if(inp_dPDE.include_Lyc_absorption && zin<=1.5e+3) zcrit=zout;
-        
         ODE_Solver_Solve_history_PDE_ODE_OAE(zin, zout, zcrit, Dzl, Dzm, Sz,
                                              ODE_Solver_info_PDE, nODE, 0, maxorder);
         
@@ -827,9 +842,9 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
 
         //================================================================================
         double Tz=cosm.TCMB(zout);
-        double Tg=define_PDE::Get_Tg(), Te=(1.0+Sz.y.back())*Tg;
+        double Tg=define_PDE::Get_Tg(), Te=(1.0+Sz.y[nx])*Tg;
         double y_lower=Sz.y[0];
-        double y_upper=Sz.y[Sz.y.size()-2];
+        double y_upper=Sz.y[nx-1];
         double ye=define_PDE::Get_ye();
         double Dye=define_PDE::Get_Dye();
         double yg=define_PDE::Get_yg();
@@ -941,7 +956,10 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
             str << Sz.y[nx+2] << " " << Sz.y[nx+3] << " "
                 << cosm.fHe()-Sz.y[nx+2]-Sz.y[nx+3] << " ";
             // Xe
-            str << 1.0-Sz.y[nx+1]+2.0*(cosm.fHe()-Sz.y[nx+2])-Sz.y[nx+3] << " " << cosm.Xe(zout);
+            str << 1.0-Sz.y[nx+1]+2.0*(cosm.fHe()-Sz.y[nx+2])-Sz.y[nx+3] << " "
+                << cosm.Xe(zout) << " ";
+            // Te
+            str << Te << " " << Te/Tg << " " << Te/Tg-1.0 << " ";
             // remaining solutions [if added]
             //for(int n=4; n<nODE; n++) str << Sz.y[nx+n] << " ";
             
