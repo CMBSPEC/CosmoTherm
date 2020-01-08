@@ -303,7 +303,7 @@ void compute_boundary_condition_BB_Te(int i,
     // boundary condition using blackbody at Te
     //==========================================================================================
     if(col==i) f[i]=-1.0;
-    else if(col==xi.size()-1)
+    else if(col==xi.size())
     {
         // dne/dDrho == exp(xe)/(exp(xe)-1)^2 * xe * phi
         double xe=xi[i]*DEF.phi, exp_mxe=exp(-xe);
@@ -343,7 +343,7 @@ void compute_boundary_condition_Flux(int i,
     else if(col==i+2-offset) f[i]=PDE_D.LG.dli_dx[i][2];
     else if(col==i+3-offset) f[i]=PDE_D.LG.dli_dx[i][3];
     else if(col==i+4-offset) f[i]=PDE_D.LG.dli_dx[i][4];
-    else if(col==xi.size()-1)
+    else if(col==xi.size())
     {
         f[i] =-DEF.phi*DEF.phi*DEF.Fx.xi_x [i]*yi[i]; // dphi /dDrho=-phi^2
         f[i]+= DEF.phi*DEF.phi*DEF.Fx.chi_x[i];       // dDphi/dDrho=-phi^2 [JC: sign error]
@@ -596,15 +596,16 @@ void def_drho_dz(double z,
     //==============================================================================================
     // add some heating terms like in Recfast++ module...
     //==============================================================================================
-    double fvec[3]={0,0,0};
-    evaluate_reionization_terms(z, DEF.Hz, DEF.Xp, DEF.XHeII, 0.0, 0.0, fvec);
-
-    if(z<1.5e+3 && defs_run.coll_cooling)
-        evaluate_magnetic_field_heating_RF_colls(z, DEF.Hz, DEF.cosm->fHe(),
-                                                 DEF.NH*1.0e+6, // RF in 1/m^3
-                                                 DEF.Xp, DEF.XHeII, DEF.Te, fvec);
-
-    drho_dz+=fvec[2]/DEF.Tg;
+// JC: revisit
+//    double fvec[3]={0,0,0};
+//    evaluate_reionization_terms(z, DEF.Hz, DEF.Xp, DEF.XHeII, 0.0, 0.0, fvec);
+//
+//    if(z<1.5e+3 && defs_run.coll_cooling)
+//        evaluate_magnetic_field_heating_RF_colls(z, DEF.Hz, DEF.cosm->fHe(),
+//                                                 DEF.NH*1.0e+6, // RF in 1/m^3
+//                                                 DEF.Xp, DEF.XHeII, DEF.Te, fvec);
+//
+//    drho_dz+=fvec[2]/DEF.Tg;
     //==============================================================================================
 
     return;
@@ -671,23 +672,24 @@ void def_d2rho_dzdrho(double z,
     //==============================================================================================
     // add some heating terms like in Recfast++ module...
     //==============================================================================================
-    if(z<1.5e+3 && defs_run.coll_cooling)
-    {
-        double fvec[3];
-        evaluate_magnetic_field_heating_RF_colls(z, DEF.Hz, DEF.cosm->fHe(),
-                                                 DEF.NH*1.0e+6, // RF in 1/m^3
-                                                 DEF.Xp, DEF.XHeII,
-                                                 DEF.Te*(1.0-1.0e-8), fvec);
-        
-        fvec[2]=-fvec[2];
-        evaluate_magnetic_field_heating_RF_colls(z, DEF.Hz, DEF.cosm->fHe(),
-                                                 DEF.NH*1.0e+6, // RF in 1/m^3
-                                                 DEF.Xp, DEF.XHeII,
-                                                 DEF.Te*(1.0+1.0e-8), fvec);
-        fvec[2]/=DEF.Te*(2.0e-8);
-        
-        d2rho_dzdrho+=fvec[2];
-    }
+// JC: revisit
+//    if(z<1.5e+3 && defs_run.coll_cooling)
+//    {
+//        double fvec[3];
+//        evaluate_magnetic_field_heating_RF_colls(z, DEF.Hz, DEF.cosm->fHe(),
+//                                                 DEF.NH*1.0e+6, // RF in 1/m^3
+//                                                 DEF.Xp, DEF.XHeII,
+//                                                 DEF.Te*(1.0-1.0e-8), fvec);
+//
+//        fvec[2]=-fvec[2];
+//        evaluate_magnetic_field_heating_RF_colls(z, DEF.Hz, DEF.cosm->fHe(),
+//                                                 DEF.NH*1.0e+6, // RF in 1/m^3
+//                                                 DEF.Xp, DEF.XHeII,
+//                                                 DEF.Te*(1.0+1.0e-8), fvec);
+//        fvec[2]/=DEF.Te*(2.0e-8);
+//
+//        d2rho_dzdrho+=fvec[2];
+//    }
     //==============================================================================================
 
     return;
