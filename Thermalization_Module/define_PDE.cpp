@@ -833,7 +833,9 @@ void PDE_CODE_def(int neq, double z,
         //==========================================================================================
         if(Get_initial_def_PDE().include_Lyc_absorption)
         {
-            DEF.dXHI1s_dz_phot=compute_DXHI1s_Lyc_absorption(DEF, yi);
+            DEF.dXHI1s_dz_phot  =compute_DXHI1s_Lyc_absorption(DEF, yi);
+            DEF.dXHeI1s_dz_phot =compute_DXHeI1s_Lyc_absorption(DEF, yi);
+            DEF.dXHeII1s_dz_phot=compute_DXHeII1s_Lyc_absorption(DEF, yi);
         }
         
         //==========================================================================================

@@ -10,6 +10,19 @@
 //==================================================================================================
 namespace add_Lyc_absorption_functions
 {
+    //==============================================================================================
+    // settings
+    //==============================================================================================
+    bool include_level_departure   =0;  // departure of poluations
+    bool include_departure_BB      =0;  // departure from blackbody part
+    bool include_HI_Lyc  =0;
+    bool include_HeI_Lyc =0;
+    bool include_HeII_Lyc=1;
+    bool include_Ly_c_heating=0;
+
+    //==============================================================================================
+    // variables and functions
+    //==============================================================================================
     Photoionization_cross_section_SH LycHI(1, 0, 1, 1.0);
     Photoionization_cross_section_SH LycHeII(1, 0, 2, const_malpha_mp);
     
@@ -54,6 +67,43 @@ using namespace add_Lyc_absorption_functions;
 // Lyman-c absorption of hydrogen, HeI and HeII
 //
 //==================================================================================================
+void add_Lyc_absorption_species(int k, double x, double xc, double Tg, double rho,
+                                double N1s, double NeNc_gT, double csigma,
+                                double &Ci, double &Di, vars_PDE_def &V, double &dX1sdz)
+{
+    double xe=x/rho, xec=xc/rho;
+
+    // chemical potential and derivative d(muc+xe)/drho
+    double muc        =(include_level_departure ? log(N1s/NeNc_gT)-xec : 0.0);
+    double dmucxe_drho=(include_level_departure ? (1.5+xec-xe)/rho     : 0.0);
+
+    // departure from equilibrium with respect to bb part
+    double Dneq=(include_departure_BB ? nbb_func(muc+xe)-nbb_func(x) : 0.0);
+    double exp_mmuxe=exp(-muc-xe);
+
+    double tauc= N1s * csigma * (1.0-exp_mmuxe);
+    double Dxc=x-xc;
+
+    // absorption terms
+    Ci+=-tauc;
+    Di+= tauc * Dneq;
+
+    // related heating integrals
+    if(include_Ly_c_heating)
+    {
+        V.K_Lyc_x      [k] +=-tauc * Dxc;
+        V.dK_drho_Lyc_x[k] +=-N1s * csigma * exp_mmuxe * dmucxe_drho * Dxc;
+
+        //V.KS_Lyc_x[k]+= tauc * Dxc * Dneq;
+        //V.dKS_drho_Lyc_x[k]+=-N1s * csigma * exp_mmuxe * dmucxe_drho * Dxc * (1.0+nbb_func(x));
+    }
+    
+    // photo-ionization rates
+    dX1sdz=-tauc * compute_N_g(V.Tg, 1.0)/V.NH;
+
+    return;
+}
+
 void add_Lyc_absorption(double z,
                         vars_PDE_def &V,
                         const vector<double> &xi,
@@ -68,10 +118,10 @@ void add_Lyc_absorption(double z,
     //double Tg=V.Tg, Te=V.cosm->Te(z), rho=Te/Tg;
     
     double NHI1s=define_PDE::Get_NHI1s();
-    //double NHeI1s=define_PDE::Get_NHeI1s(), NHeII1s=define_PDE::Get_NHeII1s();
+    double NHeI1s=define_PDE::Get_NHeI1s(), NHeII1s=define_PDE::Get_NHeII1s();
     
     double NHI1s_eq=Ne*Np*gHI1s_eq(Te);
-    //double NHeI1s_eq=Ne*V.NHeII*gHeI1s_eq(Te), NHeII1s_eq=Ne*V.NHeIII*gHeII1s_eq(Te);
+    double NHeI1s_eq=Ne*V.NHeII*gHeI1s_eq(Te), NHeII1s_eq=Ne*V.NHeIII*gHeII1s_eq(Te);
     
     //-----------------------------------------------------------------
     // each terms is dnx/dt = - c sig * N1s * (1.0-exp(-muc-xe)) * Dn
@@ -82,80 +132,61 @@ void add_Lyc_absorption(double z,
     // dnx/dt|_eq = c sig * N1s * (1.0-exp(-muc-xe)) (neq-nbb(xi))
     //-----------------------------------------------------------------
     bool index_is_set=0;
+
+    //cout << Lyc_index_HI << " index Ly-c" << endl;
+
     for(int k=Lyc_index_HI; k<(int)xi.size(); k++)
     {
         V.K_Lyc_x[k]=V.dK_drho_Lyc_x[k]=0.0;
         V.KS_Lyc_x[k]=V.dKS_drho_Lyc_x[k]=0.0;
         
-        V.DXHI1s_Lyc_x[k]=0.0;
+        V.DXHI1s_Lyc_x[k]=V.DXHeI1s_Lyc_x[k]=V.DXHeII1s_Lyc_x[k]=0.0;
         
-        double nu=xi[k]*Tg/const_h_kb, xe=xi[k]/rho;
-        double csigma=0.0, tauc=0.0, muc=0.0, Dxc=0.0;
-        double xc, exp_mmuxe, Dneq, dmucxe_drho;
+        double xc=const_h_kb*nu_ion_Lyc_HI()/Tg, csigma;
         
-        double xec=const_h_kb*nu_ion_Lyc_HI()/Te;
-        if(xe>=xec)
+        // safe HI Ly-c index for faster integral evaluation [safty buffer of -10 added]
+        if(xi[k]>=xc && !index_is_set) { Lyc_index_HI=max(0, k-10); index_is_set=1; }
+
+        if(xi[k]>=xc && include_HI_Lyc)
         {
-            // safe HI Ly-c index for faster integral evaluation [safty buffer of -10 added]
-            if(!index_is_set){ Lyc_index_HI=max(0, k-10); index_is_set=1; }
-            
-            muc=log(NHI1s/NHI1s_eq)-xec;
-            dmucxe_drho=(1.5+xec-xe)/rho; // d(muc+xe)/drho
-            muc=0.0;
-            dmucxe_drho=-xe/rho;
-
-            xc=xec*rho; exp_mmuxe=exp(-muc-xe);
-            csigma=kappa_Lyc*sigma_Lyc_HI(nu);
-            tauc= NHI1s * csigma * (1.0-exp_mmuxe);
-            Dxc=xi[k]-xc;
-            Dneq=nbb_func(muc+xe)-nbb_func(xi[k]);
-            Dneq=0.0;
-
-            // absorption terms
-            Ci[k]+=-tauc;
-//            Di[k]+= tauc * Dneq;
-
-            // related heating integrals
-            V.K_Lyc_x      [k] +=-tauc * Dxc;
-            V.dK_drho_Lyc_x[k] +=-NHI1s * csigma * exp_mmuxe * dmucxe_drho * Dxc;
-
-//            V.KS_Lyc_x[k]+= tauc * Dxc * Dneq;
-//            V.dKS_drho_Lyc_x[k]+=-NHI1s * csigma * exp_mmuxe * dmucxe_drho * Dxc * (1.0+nbb_func(xi[k]));
-            
-            // photo-ionization rates
-            V.DXHI1s_Lyc_x[k]+=-tauc * compute_N_g(V.Tg, 1.0)/V.NH;
-            
-            // convert to integral bin
-            double Int_fac=pow(xi[k], 2) * Int_li[k];
-            V.K_Lyc_x       [k]*=Int_fac;
-            V.dK_drho_Lyc_x [k]*=Int_fac;
-
-            V.KS_Lyc_x      [k]*=Int_fac;
-            V.dKS_drho_Lyc_x[k]*=Int_fac;
-            
-            V.DXHI1s_Lyc_x  [k]*=Int_fac;
-        }
-/*
-        xec=const_h_kb*nu_ion_Lyc_HeI()/Te;
-        if(xe>=xec)
-        {
-            xc=xec*rho; exp_mxe=exp(xec-xe); sigma=sigma_Lyc_HeI(nu);
-            tau_tot+=-sigma * (NHeI1s-NHeI1s_eq*exp_mxe);
-            // heating integrals
-            V.K_Lyc_x[k]+= -tau_tot * (xc-xi[k]);
-            V.dK_drho_Lyc_x[k]+= -sigma * NHeI1s_eq*exp_mxe * (xe-xec-1.5)/rho * (xc-xi[k]);
+            csigma=kappa_Lyc*sigma_Lyc_HI(xi[k]*Tg/const_h_kb);
+            add_Lyc_absorption_species(k, xi[k], xc, Tg, rho,
+                                       NHI1s, NHI1s_eq, csigma,
+                                       Ci[k], Di[k], V, V.DXHI1s_Lyc_x[k]);
         }
 
-        xec=const_h_kb*nu_ion_Lyc_HeII()/Te;
-        if(xe>=xec)
+        xc=const_h_kb*nu_ion_Lyc_HeI()/Tg;
+        if(xi[k]>=xc && include_HeI_Lyc)
         {
-            xc=xec*rho; exp_mxe=exp(xec-xe); sigma=sigma_Lyc_HeII(nu);
-            tau_tot+=-sigma * (NHeII1s-NHeII1s_eq*exp_mxe);
-            // heating integrals
-            V.K_Lyc_x[k]+= -tau_tot * (xc-xi[k]);
-            V.dK_drho_Lyc_x[k]+= -sigma * NHeII1s_eq*exp_mxe * (xe-xec-1.5)/rho * (xc-xi[k]);
+            csigma=kappa_Lyc*sigma_Lyc_HeI(xi[k]*Tg/const_h_kb);
+            add_Lyc_absorption_species(k, xi[k], xc, Tg, rho,
+                                       NHeI1s, NHeI1s_eq, csigma,
+                                       Ci[k], Di[k], V, V.DXHeI1s_Lyc_x[k]);
         }
-*/
+
+        xc=const_h_kb*nu_ion_Lyc_HeII()/Tg;
+        if(xi[k]>=xc && include_HeII_Lyc)
+        {
+            csigma=kappa_Lyc*sigma_Lyc_HeII(xi[k]*Tg/const_h_kb);
+            add_Lyc_absorption_species(k, xi[k], xc, Tg, rho,
+                                       NHeII1s, NHeII1s_eq, csigma,
+                                       Ci[k], Di[k], V, V.DXHeII1s_Lyc_x[k]);
+        }
+
+        //------------------------------------------------------------------------------------------
+        // convert to integral bin
+        //------------------------------------------------------------------------------------------
+        double Int_fac=pow(xi[k], 2) * Int_li[k];
+            
+        V.K_Lyc_x       [k]*=Int_fac;
+        V.dK_drho_Lyc_x [k]*=Int_fac;
+
+        V.KS_Lyc_x      [k]*=Int_fac;
+        V.dKS_drho_Lyc_x[k]*=Int_fac;
+        
+        V.DXHI1s_Lyc_x  [k]*=Int_fac;
+        V.DXHeI1s_Lyc_x [k]*=Int_fac;
+        V.DXHeII1s_Lyc_x[k]*=Int_fac;
     }
 
     return;
@@ -190,16 +221,28 @@ double compute_virtual_d2DI_dzdrho_Lyc_absorption(const vars_PDE_def &V,
 }
 
 //==================================================================================================
-double compute_DXHI1s_Lyc_absorption(const vars_PDE_def &V,
-                                     const vector<double> &yi)
+double compute_DX1s_Lyc_absorption(const vector<double> &DX1s_Lyc_x,
+                                   const vector<double> &yi)
 {
     double dDN_dz=0.0;
     
     for(int k=Lyc_index_HI; k<(int)yi.size(); k++)
-        dDN_dz += V.DXHI1s_Lyc_x[k] * yi[k];
+        dDN_dz += DX1s_Lyc_x[k] * yi[k];
     
     return dDN_dz;
 }
+
+double compute_DXHI1s_Lyc_absorption(const vars_PDE_def &V,
+                                     const vector<double> &yi)
+{ return include_HI_Lyc ? compute_DX1s_Lyc_absorption(V.DXHI1s_Lyc_x, yi) : 0.0; }
+
+double compute_DXHeI1s_Lyc_absorption(const vars_PDE_def &V,
+                                      const vector<double> &yi)
+{ return include_HeI_Lyc ? compute_DX1s_Lyc_absorption(V.DXHeI1s_Lyc_x, yi) : 0.0; }
+
+double compute_DXHeII1s_Lyc_absorption(const vars_PDE_def &V,
+                                       const vector<double> &yi)
+{ return include_HeII_Lyc ? compute_DX1s_Lyc_absorption(V.DXHeII1s_Lyc_x, yi) : 0.0; }
 
 //==================================================================================================
 //==================================================================================================

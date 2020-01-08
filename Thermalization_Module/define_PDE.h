@@ -348,8 +348,8 @@ struct vars_PDE_def
     vector<double> K_Lyc_x, dK_drho_Lyc_x;
     vector<double> KS_Lyc_x, dKS_drho_Lyc_x;
     
-    vector<double> DXHI1s_Lyc_x;
-    double dXHI1s_dz_phot;
+    vector<double> DXHI1s_Lyc_x, DXHeI1s_Lyc_x, DXHeII1s_Lyc_x;
+    double dXHI1s_dz_phot, dXHeI1s_dz_phot, dXHeII1s_dz_phot;
 
     double (*Gaunt)(double x, double Tg, double Te,
                     double Np, double NHeII, double NHeIII);
@@ -375,7 +375,7 @@ struct vars_PDE_def
         rho_pre=-1.0e+300;
         z_pre=XHI_pre=XHeI_pre=XHeII_pre=-1.0;
         inputs_set=0;
-        dXHI1s_dz_phot=0.0;
+        dXHI1s_dz_phot=dXHeI1s_dz_phot=dXHeII1s_dz_phot=0.0;
     }
 };
 
@@ -425,8 +425,12 @@ namespace define_PDE
     double Get_NHeI1s();
     double Get_NHeII1s();
 
-    double Get_dXHI1s_dz_phot();          // HI Ly-c net rate correction
-    double Get_ddXHI1s_dzdyi_phot(int i); // HI Ly-c net rate correction for each frequency
+    double Get_dXHI1s_dz_phot();            // HI Ly-c net rate correction
+    double Get_dXHeI1s_dz_phot();           // HeI Ly-c net rate correction
+    double Get_dXHeII1s_dz_phot();          // HeII Ly-c net rate correction
+    double Get_ddXHI1s_dzdyi_phot(int i);   // HI Ly-c net rate correction for each frequency
+    double Get_ddXHeI1s_dzdyi_phot(int i);  // HeI Ly-c net rate correction for each frequency
+    double Get_ddXHeII1s_dzdyi_phot(int i); // HeII Ly-c net rate correction for each frequency
 
     double Get_Tg_i();
     double Get_Tg_rho_i();

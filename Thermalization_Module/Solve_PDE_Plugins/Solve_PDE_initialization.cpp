@@ -237,16 +237,16 @@ void init_PDE_Solver(vector<double> &xarr, int nODE,
     }
     
     // Te and other ODEs all the same
-    tols.rel[nx]=rel_tol;
+    tols.rel[nx]=rel_tol/10.0;
     tols.abs[nx]=1.0e-12;
     
     for(int i=nx+1; i<np; i++)
     {
-        tols.rel[i]=rel_tol;
-        tols.abs[i]=1.0e-13;
+        tols.rel[i]=rel_tol/10.0;
+        tols.abs[i]=1.0e-12;
     }
-    // XHeII needs a little more
-    if(nODE>1) tols.abs[nx+3]=1.0e-16;
+    // XHeII needs extra tuning
+    if(nODE>1) tols.abs[nx+3]=1.0e-12;
 
     return;
 }

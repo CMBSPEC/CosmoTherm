@@ -3444,14 +3444,14 @@ namespace ODE_solver_Rec
                 //-----------------------------------------------------------------------
                 // solve equation for dY
                 //-----------------------------------------------------------------------
-                ODE_Solver_Solve_LA_system_Gaussian(*ODE_Solver_info.Jacobian_ptr,
-                                                    ODE_Solver_info.F,
-                                                    ODE_Solver_info.dY, mess);
+//                ODE_Solver_Solve_LA_system_Gaussian(*ODE_Solver_info.Jacobian_ptr,
+//                                                    ODE_Solver_info.F,
+//                                                    ODE_Solver_info.dY, mess);
 
-//                ODE_Solver_Solve_LA_system_PDE_ODE_OAE(*ODE_Solver_info.Jacobian_ptr,
-//                                                       ODE_Solver_info.F,
-//                                                       ODE_Solver_info.dY,
-//                                                       ODE_Solver_info.index_ODE, mess);
+                ODE_Solver_Solve_LA_system_PDE_ODE_OAE(*ODE_Solver_info.Jacobian_ptr,
+                                                       ODE_Solver_info.F,
+                                                       ODE_Solver_info.dY,
+                                                       ODE_Solver_info.index_ODE, mess);
 
 //                ODE_Solver_Solve_LA_system_GSL(*ODE_Solver_info.Jacobian_ptr,
 //                                               ODE_Solver_info.F,
@@ -3484,23 +3484,29 @@ namespace ODE_solver_Rec
             converged=1;
             
             for(int k=0; k<neq; k++) 
-                if( ODE_Solver_info.rel_vector[k]!=0.0 
-                   && (fabs(ODE_Solver_info.dY[k])>=
-                       1.15*max(ODE_Solver_info.rel_vector[k]*fabs(ODE_Solver_info.Sguessptr->y[k]), 
-                           ODE_Solver_info.abs_vector[k]) 
-                       ) 
-                   )
+            {
+                if( ODE_Solver_info.rel_vector[k]!=0.0 &&
+                    ( fabs(ODE_Solver_info.dY[k])>=
+                      max(ODE_Solver_info.rel_vector[k]*fabs(ODE_Solver_info.Sguessptr->y[k]),
+                          ODE_Solver_info.abs_vector[k]) ) )
                 { 
                     converged=0; 
-                    if(mess>=2) 
-                        cout << " " << k << " " << fabs(ODE_Solver_info.dY[k]) << " " 
+                    if(mess>=-2)
+                    {
+                        cout << neq << " " << ODE_Solver_info.nODE << " ";
+                        if(k<ODE_Solver_info.index_ODE) cout << " PDE: " << k << endl;
+                        else cout << " ODE/OAE: " << k-ODE_Solver_info.index_ODE << endl;
+                    
+                        cout << " errors= " << fabs(ODE_Solver_info.dY[k]) << " "
                              << ODE_Solver_info.rel_vector[k]
                                         *fabs(ODE_Solver_info.Sguessptr->y[k]) << " " 
                              << ODE_Solver_info.abs_vector[k] << " " 
                              << ODE_Solver_info.order << endl;
+                    }
                     
                     break; 
                 }
+            }
             
             if(Jac_loops>=Jac_loops_max)
             {
@@ -3780,7 +3786,7 @@ namespace ODE_solver_Rec
         // call ODE setup on interpolated solution to get dy instead of interpol
         // [JC: this also ensures that the ODE settings of user are updated...]
         //-----------------------------------------------------------------------
-        ODE_solver_f(Sn.y.size(), zend, &Sn.y[0], &Sn.dy[0], ODE_Solver_info);
+        ODE_solver_f(Sn.y.size(), z, &Sn.y[0], &Sn.dy[0], ODE_Solver_info);
         
         if(verbosity_ODE_solver>1)
         {

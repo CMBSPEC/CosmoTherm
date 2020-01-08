@@ -251,7 +251,7 @@ void do_numerical_derivative_PDE_part(int nx, double z, double Drho,
                                       int ind, double yv[], double f[])
 {
     double y0=yv[ind];
-    double Dy=y0*1.0e-8;
+    double Dy=y0*1.0e-6;
 
     if(Sol_ptr->fp1.size()==0){ Sol_ptr->fp1.resize(nx+1); Sol_ptr->fm1.resize(nx+1); }
     
@@ -277,27 +277,34 @@ void do_numerical_derivative_Recfast_part(double z, int ind, double yval[], doub
     double y0=yval[ind];
     double Dy=y0*1.0e-6;
     
-    yval[ind]=y0+2.0*Dy;
-    evaluate_Recfast_System_HIHeIHeII(z, yval, fvecp2, 5);
-    fvecp2[0]+=define_PDE::Get_dXHI1s_dz_phot();
+//    yval[ind]=y0+2.0*Dy;
+//    evaluate_Recfast_System_HIHeIHeII(z, yval, fvecp2, 5);
+//    fvecp2[0]+=define_PDE::Get_dXHI1s_dz_phot();
 
     yval[ind]=y0+Dy;
     evaluate_Recfast_System_HIHeIHeII(z, yval, fvecp1, 5);
+    
     fvecp1[0]+=define_PDE::Get_dXHI1s_dz_phot();
+    fvecp1[1]+=define_PDE::Get_dXHeI1s_dz_phot();
+    fvecp1[2]+=define_PDE::Get_dXHeII1s_dz_phot();
 
     yval[ind]=y0-Dy;
     evaluate_Recfast_System_HIHeIHeII(z, yval, fvecm1, 5);
+    
     fvecm1[0]+=define_PDE::Get_dXHI1s_dz_phot();
+    fvecm1[1]+=define_PDE::Get_dXHeI1s_dz_phot();
+    fvecm1[2]+=define_PDE::Get_dXHeII1s_dz_phot();
 
-    yval[ind]=y0-2.0*Dy;
-    evaluate_Recfast_System_HIHeIHeII(z, yval, fvecm2, 5);
-    fvecm2[0]+=define_PDE::Get_dXHI1s_dz_phot();
+//    yval[ind]=y0-2.0*Dy;
+//    evaluate_Recfast_System_HIHeIHeII(z, yval, fvecm2, 5);
+//    fvecm2[0]+=define_PDE::Get_dXHI1s_dz_phot();
 
     yval[ind]=y0;
 
     // HI, HeI and HeII equations only
-    for(int k=0; k<5; k++) fvec[k]=(8.0*(fvecp1[k]-fvecm1[k])+fvecm2[k]-fvecp2[k])/(12.0*Dy);
-    
+    //for(int k=0; k<5; k++) fvec[k]=(8.0*(fvecp1[k]-fvecm1[k])+fvecm2[k]-fvecp2[k])/(12.0*Dy);
+    for(int k=0; k<5; k++) fvec[k]=(fvecp1[k]-fvecm1[k])/(2.0*Dy);
+
     return;
 }
 
@@ -346,9 +353,13 @@ void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col)
         {
             evaluate_Recfast_System_HIHeIHeII(*z, yval, fvec, 5);
 
-            cout << fvec[0] << " " << define_PDE::Get_dXHI1s_dz_phot() << endl;
+            cout << fvec[0] << " "
+                 << define_PDE::Get_dXHI1s_dz_phot() << " "
+                 << fvec[0]+define_PDE::Get_dXHI1s_dz_phot()<< endl;
 
             fvec[0]+=define_PDE::Get_dXHI1s_dz_phot();
+            fvec[1]+=define_PDE::Get_dXHeI1s_dz_phot();
+            fvec[2]+=define_PDE::Get_dXHeII1s_dz_phot();
         }
         // do numerical derivative with respect to Drho
         else if(col==ind_Te) // col == ind_extra-1 == nx
@@ -368,6 +379,8 @@ void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col)
         else if(0<=col && col<nx)
         {
             fvec[0]=define_PDE::Get_ddXHI1s_dzdyi_phot(col);
+            fvec[1]=define_PDE::Get_ddXHeI1s_dzdyi_phot(col);
+            fvec[2]=define_PDE::Get_ddXHeII1s_dzdyi_phot(col);
         }
 
         // copy relevant information
@@ -781,6 +794,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         
         if(inp_dPDE.include_Lyc_absorption)
         {
+            if(zin<=1.0e+4) time_fac=5.0;
             if(zin<=1.5e+3) time_fac=25.0;
         }
 
@@ -819,7 +833,9 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         //
         //================================================================================
         int maxorder=6;                                // maximal order of implicit scheme
-
+        
+        if(inp_dPDE.include_Lyc_absorption && zin<1.0e+4) maxorder=5;
+            
         //--------------------------------------------------------------------------------
         // control overshooting
         //--------------------------------------------------------------------------------

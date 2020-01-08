@@ -210,11 +210,18 @@ namespace define_PDE
     double Get_DTg_N_Tz_i() { return def_PDE_thermalization_Vars.DTg_N_Tz_in; }
     double Get_DT_Tg_shift_tot() { return def_PDE_thermalization_Vars.DT_Tg_shift_tot; }
 
-    // HI Ly-c net rate correction
+    // Ly-c net rate correction
     double Get_dXHI1s_dz_phot() { return def_PDE_thermalization_Vars.dXHI1s_dz_phot; }
-    // HI Ly-c net rate correction for each frequency
+    double Get_dXHeI1s_dz_phot() { return def_PDE_thermalization_Vars.dXHeI1s_dz_phot; }
+    double Get_dXHeII1s_dz_phot() { return def_PDE_thermalization_Vars.dXHeII1s_dz_phot; }
+
+    // Ly-c net rate correction for each frequency
     double Get_ddXHI1s_dzdyi_phot(int i)
     { return def_PDE_thermalization_Vars.DXHI1s_Lyc_x[i]; }
+    double Get_ddXHeI1s_dzdyi_phot(int i)
+    { return def_PDE_thermalization_Vars.DXHeI1s_Lyc_x[i]; }
+    double Get_ddXHeII1s_dzdyi_phot(int i)
+    { return def_PDE_thermalization_Vars.DXHeII1s_Lyc_x[i]; }
 }
 
 //==================================================================================================
