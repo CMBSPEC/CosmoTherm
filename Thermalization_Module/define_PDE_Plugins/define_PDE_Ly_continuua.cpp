@@ -14,11 +14,11 @@ namespace add_Lyc_absorption_functions
     // settings
     //==============================================================================================
     bool include_level_departure   =0;  // departure of poluations
-    bool include_departure_BB      =0;  // departure from blackbody part
+    bool include_departure_BB      =1;  // departure from blackbody part
     bool include_HI_Lyc  =0;
-    bool include_HeI_Lyc =0;
+    bool include_HeI_Lyc =1;
     bool include_HeII_Lyc=1;
-    bool include_Ly_c_heating=0;
+    bool include_Ly_c_heating=1;
 
     //==============================================================================================
     // variables and functions
@@ -74,8 +74,8 @@ void add_Lyc_absorption_species(int k, double x, double xc, double Tg, double rh
     double xe=x/rho, xec=xc/rho;
 
     // chemical potential and derivative d(muc+xe)/drho
-    double muc        =(include_level_departure ? log(N1s/NeNc_gT)-xec : 0.0);
-    double dmucxe_drho=(include_level_departure ? (1.5+xec-xe)/rho     : 0.0);
+    double muc        =(include_level_departure ? log(N1s/NeNc_gT)-xec : 0.0    );
+    double dmucxe_drho=(include_level_departure ? (1.5+xec-xe)/rho     : -xe/rho);
 
     // departure from equilibrium with respect to bb part
     double Dneq=(include_departure_BB ? nbb_func(muc+xe)-nbb_func(x) : 0.0);
@@ -214,7 +214,7 @@ double compute_virtual_d2DI_dzdrho_Lyc_absorption(const vars_PDE_def &V,
 {
     double d2DI_dzdrho=0.0;
     
-    for(int k=Lyc_index_HI; k<(int)yi.size(); k++)
+    for(int k=max(1, Lyc_index_HI); k<(int)yi.size()-1; k++)
         d2DI_dzdrho+=V.dK_drho_Lyc_x[k]*yi[k]+V.dKS_drho_Lyc_x[k];
 
     return d2DI_dzdrho;
@@ -226,7 +226,7 @@ double compute_DX1s_Lyc_absorption(const vector<double> &DX1s_Lyc_x,
 {
     double dDN_dz=0.0;
     
-    for(int k=Lyc_index_HI; k<(int)yi.size(); k++)
+    for(int k=max(1, Lyc_index_HI); k<(int)yi.size()-1; k++)
         dDN_dz += DX1s_Lyc_x[k] * yi[k];
     
     return dDN_dz;

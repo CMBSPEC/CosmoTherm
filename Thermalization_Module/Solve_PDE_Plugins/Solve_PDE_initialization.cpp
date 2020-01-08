@@ -207,7 +207,10 @@ double abs_DI_Jy_sr=1.0e-5;
 
 double rel_tol=5.0e-4, abs_tol_min=1.0e-15;
 
+void update_errors_Lyc(Cosmos &cosm, double z, int nx, ODE_solver_accuracies &tols);
+
 void init_PDE_Solver(vector<double> &xarr, int nODE,
+                     Cosmos &cosm, double z,
                      PDE_Stepper_Data &PDE_D,
                      ODE_solver_Solution &Sz,
                      ODE_solver_accuracies &tols)
@@ -236,18 +239,21 @@ void init_PDE_Solver(vector<double> &xarr, int nODE,
         tols.abs[i]=max(tols.abs[i], abs_tol_min);
     }
     
-    // Te and other ODEs all the same
-    tols.rel[nx]=rel_tol/10.0;
-    tols.abs[nx]=1.0e-12;
-    
-    for(int i=nx+1; i<np; i++)
-    {
-        tols.rel[i]=rel_tol/10.0;
-        tols.abs[i]=1.0e-12;
-    }
-    // XHeII needs extra tuning
-    if(nODE>1) tols.abs[nx+3]=1.0e-12;
+    // Te and other ODEs
+    for(int i=nx; i<np; i++) tols.rel[nx]=rel_tol;
 
+    tols.abs[nx]=1.0e-12;
+    if(nODE>1) update_errors_Lyc(cosm, z, nx, tols);
+
+    return;
+}
+
+//==================================================================================================
+void update_errors_Lyc(Cosmos &cosm, double z, int nx, ODE_solver_accuracies &tols)
+{
+    tols.abs[nx+1]=rel_tol*cosm.X1s(z)/10.0;
+    tols.abs[nx+2]=rel_tol*cosm.XHeI1s(z)/10.0;
+    tols.abs[nx+3]=rel_tol*cosm.XHeII1s(z)/10.0;
     return;
 }
 

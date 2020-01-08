@@ -83,6 +83,7 @@ void set_startup_data(string filename,
         vars_C.Rec.eval_ion_Tr=1;
         //vars_C.Rec.do_separate_H_He=1;
     }
+    vars_C.Rec.eval_ion_Tr=1;
 
     set_cosmology(vars_C, cos, inp.verbosity);
     

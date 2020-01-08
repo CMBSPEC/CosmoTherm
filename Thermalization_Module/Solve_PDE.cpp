@@ -355,7 +355,13 @@ void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col)
 
             cout << fvec[0] << " "
                  << define_PDE::Get_dXHI1s_dz_phot() << " "
-                 << fvec[0]+define_PDE::Get_dXHI1s_dz_phot()<< endl;
+                 << fvec[0]+define_PDE::Get_dXHI1s_dz_phot() << " ";
+            cout << fvec[1] << " "
+                 << define_PDE::Get_dXHeI1s_dz_phot() << " "
+                 << fvec[1]+define_PDE::Get_dXHeI1s_dz_phot()<< " ";
+            cout << fvec[2] << " "
+                 << define_PDE::Get_dXHeII1s_dz_phot() << " "
+                 << fvec[2]+define_PDE::Get_dXHeII1s_dz_phot() << endl;
 
             fvec[0]+=define_PDE::Get_dXHI1s_dz_phot();
             fvec[1]+=define_PDE::Get_dXHeI1s_dz_phot();
@@ -370,13 +376,13 @@ void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col)
             for(int k=0; k<5; k++) fvec[k]*=dTe_dDrho;
         }
         // do numerical derivatives with respect to XHI, XHeI and XHeII
-        else if(col==ind_extra || col==ind_extra+1 || col==ind_extra+2 || col==ind_extra+3)
+        else if(col==ind_extra || col==ind_extra+1 || col==ind_extra+2)
         {
             do_numerical_derivative_PDE_part(nx, *z, Drho, col-ind_extra, yval, f);
             do_numerical_derivative_Recfast_part(*z, col-ind_extra, yval, fvec);
         }
         // coupling to distortions part
-        else if(0<=col && col<nx)
+        else if(0<col && col<nx-1)
         {
             fvec[0]=define_PDE::Get_ddXHI1s_dzdyi_phot(col);
             fvec[1]=define_PDE::Get_ddXHeI1s_dzdyi_phot(col);
@@ -613,7 +619,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     if(hmode!=9) init_PDE_memory_and_grid(Sol_D, inp_SPDE);
     else init_PDE_memory_and_grid_phot_inj(Sol_D, inp_SPDE);
     
-    init_PDE_Solver(Sol_D.xarr, nODE, PDE_D, Sz, tols);
+    init_PDE_Solver(Sol_D.xarr, nODE, cosm, zs, PDE_D, Sz, tols);
     
     //==============================================================================================
     // to use these functions in fcn for ODE def
@@ -792,9 +798,11 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         if(nODE>1) RP.do_XH_XHe=1;
         //if(nODE>1 && zin<=10000.0){ RP.do_XH_XHe=1; time_fac=25.0; }
         
-        if(inp_dPDE.include_Lyc_absorption)
+        //if(inp_dPDE.include_Lyc_absorption)
         {
-            if(zin<=1.0e+4) time_fac=5.0;
+            update_errors_Lyc(cosm, zin, nx, tols);
+            
+            if(zin<=5.0e+5) time_fac=20.0;
             if(zin<=1.5e+3) time_fac=25.0;
         }
 
@@ -834,7 +842,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         //================================================================================
         int maxorder=6;                                // maximal order of implicit scheme
         
-        if(inp_dPDE.include_Lyc_absorption && zin<1.0e+4) maxorder=5;
+        //if(inp_dPDE.include_Lyc_absorption && zin<1.0e+4) maxorder=5;
             
         //--------------------------------------------------------------------------------
         // control overshooting
@@ -978,6 +986,9 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
             str << Te << " " << Te/Tg << " " << Te/Tg-1.0 << " ";
             // remaining solutions [if added]
             //for(int n=4; n<nODE; n++) str << Sz.y[nx+n] << " ";
+            str << define_PDE::Get_dXHI1s_dz_phot() << " "
+                << define_PDE::Get_dXHeI1s_dz_phot() << " "
+                << define_PDE::Get_dXHeII1s_dz_phot() << " ";
             
             cout << str.str() << endl;
             outputs.Xe_file << str.str() << endl;

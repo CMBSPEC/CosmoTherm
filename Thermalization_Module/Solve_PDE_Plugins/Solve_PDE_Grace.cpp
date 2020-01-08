@@ -81,7 +81,8 @@ void add_vertical_lines_H_He(string set, bool include_HeII,
     double Tz=define_PDE::Get_Tz();
     add_vertical_line(set, 13.6*const_e/const_kB/Tz, yl, yu);
     add_vertical_line(set, 26.6*const_e/const_kB/Tz, yl, yu);
-    if(include_HeII) add_vertical_line(set, 4*13.6*const_e/const_kB/Tz, yl, yu);
+    //if(include_HeII) add_vertical_line(set, 4*13.6*const_e/const_kB/Tz, yl, yu);
+    add_vertical_line(set, 4*13.6*const_e/const_kB/Tz, yl, yu);
 
     return;
 }

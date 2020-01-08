@@ -766,7 +766,7 @@ namespace ODE_solver_Rec
         //===============================================================================
         // define jacobian
         //===============================================================================
-        // PDE + ODE part; OAE part nothing needs to be done
+        // PDE + ODE part; for OAE part and boundary conditions nothing needs to be done
         for(int k=1; k<SD.index_ODE-1; k++) r[k]=-Dz*r[k];
         for(int k=SD.index_ODE; k<SD.index_OAE; k++) r[k]=-Dz*r[k];
 
@@ -792,7 +792,7 @@ namespace ODE_solver_Rec
         //===============================================================================
         // define jacobian
         //===============================================================================
-        // PDE + ODE part; OAE part nothing needs to be done
+        // PDE + ODE part; for OAE part and boundary conditions nothing needs to be done
         for(int k=1; k<SD.index_ODE-1; k++) r[k]=-Dz*r[k];
         for(int k=SD.index_ODE; k<SD.index_OAE; k++) r[k]=-Dz*r[k];
         
@@ -3444,14 +3444,14 @@ namespace ODE_solver_Rec
                 //-----------------------------------------------------------------------
                 // solve equation for dY
                 //-----------------------------------------------------------------------
-//                ODE_Solver_Solve_LA_system_Gaussian(*ODE_Solver_info.Jacobian_ptr,
-//                                                    ODE_Solver_info.F,
-//                                                    ODE_Solver_info.dY, mess);
+                ODE_Solver_Solve_LA_system_Gaussian(*ODE_Solver_info.Jacobian_ptr,
+                                                    ODE_Solver_info.F,
+                                                    ODE_Solver_info.dY, mess);
 
-                ODE_Solver_Solve_LA_system_PDE_ODE_OAE(*ODE_Solver_info.Jacobian_ptr,
-                                                       ODE_Solver_info.F,
-                                                       ODE_Solver_info.dY,
-                                                       ODE_Solver_info.index_ODE, mess);
+//                ODE_Solver_Solve_LA_system_PDE_ODE_OAE(*ODE_Solver_info.Jacobian_ptr,
+//                                                       ODE_Solver_info.F,
+//                                                       ODE_Solver_info.dY,
+//                                                       ODE_Solver_info.index_ODE, mess);
 
 //                ODE_Solver_Solve_LA_system_GSL(*ODE_Solver_info.Jacobian_ptr,
 //                                               ODE_Solver_info.F,
