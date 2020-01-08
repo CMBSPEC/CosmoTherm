@@ -293,7 +293,7 @@ void add_photon_emission_atomic(double z, vars_PDE_def &V,
 // boundary condition setup
 //
 //==================================================================================================
-void compute_boundary_condition_BB_Te(int neq, int i,
+void compute_boundary_condition_BB_Te(int i,
                                       const vars_PDE_def &DEF,
                                       const vector<double> &xi,
                                       const vector<double> &yi,
@@ -303,7 +303,7 @@ void compute_boundary_condition_BB_Te(int neq, int i,
     // boundary condition using blackbody at Te
     //==========================================================================================
     if(col==i) f[i]=-1.0;
-    else if(col==neq-1)
+    else if(col==xi.size()-1)
     {
         // dne/dDrho == exp(xe)/(exp(xe)-1)^2 * xe * phi
         double xe=xi[i]*DEF.phi, exp_mxe=exp(-xe);
@@ -323,7 +323,7 @@ void compute_boundary_condition_BB_Te(int neq, int i,
 }
 
 //==================================================================================================
-void compute_boundary_condition_Flux(int neq, int i,
+void compute_boundary_condition_Flux(int i,
                                      const vars_PDE_def &DEF,
                                      const vector<double> &xi,
                                      const vector<double> &yi,
@@ -343,7 +343,7 @@ void compute_boundary_condition_Flux(int neq, int i,
     else if(col==i+2-offset) f[i]=PDE_D.LG.dli_dx[i][2];
     else if(col==i+3-offset) f[i]=PDE_D.LG.dli_dx[i][3];
     else if(col==i+4-offset) f[i]=PDE_D.LG.dli_dx[i][4];
-    else if(col==neq-1)
+    else if(col==xi.size()-1)
     {
         f[i] =-DEF.phi*DEF.phi*DEF.Fx.xi_x [i]*yi[i]; // dphi /dDrho=-phi^2
         f[i]+= DEF.phi*DEF.phi*DEF.Fx.chi_x[i];       // dDphi/dDrho=-phi^2 [JC: sign error]
@@ -711,6 +711,7 @@ void PDE_CODE_def(int neq, double z,
     vars_PDE_def &DEF=def_PDE_thermalization_Vars;
     const initial_def_PDE_vars iV=Get_initial_def_PDE();
     int nx=xi.size();
+    int ind_Te=nx;
 
     //==============================================================================================
     // switch off DC emission at very late times
@@ -788,14 +789,14 @@ void PDE_CODE_def(int neq, double z,
     //==============================================================================================
     // set boundary condition [they are always required and only affect f[0] and f[nx-1]
     //==============================================================================================
-    if(l_bound_D==0) compute_boundary_condition_BB_Te(neq, 0, DEF, xi, yi, f, col);
-    else if(l_bound_D==1) compute_boundary_condition_Flux(neq, 0, DEF, xi, yi, PDE_D, f, col);
+    if(l_bound_D==0) compute_boundary_condition_BB_Te(0, DEF, xi, yi, f, col);
+    else if(l_bound_D==1) compute_boundary_condition_Flux(0, DEF, xi, yi, PDE_D, f, col);
     else if(l_bound_D==2) compute_boundary_condition_derivative_extrapol_low(xi, yi, f, col);
     else if(l_bound_D==3) compute_boundary_condition_inner_y1(xi, yi, f, col);
     else throw_error("PDE_CODE_def", "lower boundary condition invalid", -1);
     
-    if(u_bound_D==0) compute_boundary_condition_BB_Te(neq, nx-1, DEF, xi, yi, f, col);
-    else if(u_bound_D==1) compute_boundary_condition_Flux(neq, nx-1, DEF, xi, yi, PDE_D, f, col);
+    if(u_bound_D==0) compute_boundary_condition_BB_Te(nx-1, DEF, xi, yi, f, col);
+    else if(u_bound_D==1) compute_boundary_condition_Flux(nx-1, DEF, xi, yi, PDE_D, f, col);
     else if(u_bound_D==2) compute_boundary_condition_derivative_extrapol_up(xi, yi, f, col);
     else if(u_bound_D==3) compute_boundary_condition_value(y_up, xi, yi, f, col);
     else throw_error("PDE_CODE_def", "upper boundary condition invalid", -1);
@@ -826,7 +827,7 @@ void PDE_CODE_def(int neq, double z,
         //==========================================================================================
         // ODE for Drho
         //==========================================================================================
-        def_drho_dz(z, xi, yi, PDE_D.LG.Int_li, DEF, f[neq-1]);
+        def_drho_dz(z, xi, yi, PDE_D.LG.Int_li, DEF, f[ind_Te]);
 
         //==========================================================================================
         // add Ly-c terms
@@ -928,7 +929,7 @@ void PDE_CODE_def(int neq, double z,
         f[col]+=PDE_D.Ci[col];
     }
     //==============================================================================================
-    else if(4<col && col<neq-6)
+    else if(4<col && col<nx-5)
     {
         for(int k=col-2; k<=col+2; k++)
             f[k]=PDE_D.Ai[k]*PDE_D.LG.d2li_d2x[k][2-(k-col)]
@@ -937,12 +938,12 @@ void PDE_CODE_def(int neq, double z,
         f[col]+=PDE_D.Ci[col];
     }
     //==============================================================================================
-    else if(neq-6<=col && col<=neq-3)
+    else if(nx-5<=col && col<=nx-2)
     {
-        f[neq-3]=PDE_D.Ai[neq-3]*PDE_D.LG.d2li_d2x[neq-3][3-((neq-3)-col)]
-                +PDE_D.Bi[neq-3]*PDE_D.LG.dli_dx  [neq-3][3-((neq-3)-col)];
+        f[nx-2]=PDE_D.Ai[nx-2]*PDE_D.LG.d2li_d2x[nx-2][3-((nx-2)-col)]
+               +PDE_D.Bi[nx-2]*PDE_D.LG.dli_dx  [nx-2][3-((nx-2)-col)];
         
-        for(int k=col-2; k<=neq-4; k++)
+        for(int k=col-2; k<=nx-3; k++)
         {
             f[k]=PDE_D.Ai[k]*PDE_D.LG.d2li_d2x[k][2-(k-col)]
                 +PDE_D.Bi[k]*PDE_D.LG.dli_dx  [k][2-(k-col)];
@@ -951,7 +952,7 @@ void PDE_CODE_def(int neq, double z,
         f[col]+=PDE_D.Ci[col];
     }
     //==============================================================================================
-    else if(col==neq-2)
+    else if(col==nx-1)
     {
         f[col-1]=PDE_D.Ai[col-1]*PDE_D.LG.d2li_d2x[col-1][4]
                 +PDE_D.Bi[col-1]*PDE_D.LG.dli_dx  [col-1][4];
@@ -959,12 +960,12 @@ void PDE_CODE_def(int neq, double z,
                 +PDE_D.Bi[col-2]*PDE_D.LG.dli_dx  [col-2][4];
     }
     //==============================================================================================
-    else if(col==neq-1)
+    else if(col==ind_Te)
     {
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for default(shared)	
 #endif
-        for(int ind=1; ind<neq-2; ind++) // !! do not include boundary terms here !!
+        for(int ind=1; ind<nx-1; ind++) // !! do not include boundary terms here !!
         {
             if(defs_run.escattering)     // bug fixed, Feb 7th 2019, JC
             {
@@ -980,28 +981,28 @@ void PDE_CODE_def(int neq, double z,
         //==========================================================================================
         // rhoe derivative itself
         //==========================================================================================
-        def_d2rho_dzdrho(z, xi, yi, PDE_D.LG.Int_li, DEF, f[neq-1]);
+        def_d2rho_dzdrho(z, xi, yi, PDE_D.LG.Int_li, DEF, f[ind_Te]);
     }
     
     //==============================================================================================
     // include effect of distortions into temperature equation
     //==============================================================================================    
-    if(col>=defs_run.indbuf_low && col<neq-1-defs_run.indbuf_high) // modified Dec 3rd, 2013
+    if(col>=defs_run.indbuf_low && col<nx-1-defs_run.indbuf_high) // modified Dec 3rd, 2013
     {
-        f[neq-1]=0.0;
+        f[ind_Te]=0.0;
         
         // did partial integration by hand
         if(defs_run.include_distortion_Te_cooling)
-            f[neq-1]+= xi[col]*DEF.Fx.xi_x[col]-4.0*DEF.rho;
+            f[ind_Te]+= xi[col]*DEF.Fx.xi_x[col]-4.0*DEF.rho;
         
         if(defs_run.include_H_DCBR)
-            f[neq-1]+=-DEF.Cem[col] / DEF.Th_g / DEF.dtau_C_dz;
+            f[ind_Te]+=-DEF.Cem[col] / DEF.Th_g / DEF.dtau_C_dz;
 
-        f[neq-1]*=DEF.kappa_g_h * pow(xi[col], 3) * PDE_D.LG.Int_li[col];
+        f[ind_Te]*=DEF.kappa_g_h * pow(xi[col], 3) * PDE_D.LG.Int_li[col];
 
         // virtual emission of Ly-c photons
         if(Get_initial_def_PDE().include_Lyc_absorption)
-            f[neq-1]+=-DEF.kappa_g_h * DEF.K_Lyc_x[col] / DEF.Th_g / DEF.dtau_C_dz;
+            f[ind_Te]+=-DEF.kappa_g_h * DEF.K_Lyc_x[col] / DEF.Th_g / DEF.dtau_C_dz;
     }
 
     return;
