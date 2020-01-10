@@ -49,7 +49,6 @@
 #include "analytic_solutions.h"
 #include "Greens_function_nu.h"
 #include "Solve_PDE.h"
-#include "evalode.Recfast.h"
 
 //==================================================================================================
 // for atomic source term
@@ -247,67 +246,6 @@ double Solve_global_energetics(double zs, double ze, Cosmos &cosm,
 //--------------------------------------------------------------------------------------------------
 #include "./Solve_PDE_Plugins/Solve_PDE_outputs.cpp"
 
-void do_numerical_derivative_PDE_part(int neq, double z, double Drho,
-                                      int ind, double yv[], double f[])
-{
-    double y0=yv[ind];
-    double Dy=y0*1.0e-6;
-
-    if(Sol_ptr->fp1.size()==0){ Sol_ptr->fp1.resize(neq); Sol_ptr->fm1.resize(neq); }
-    
-    for(int k=0; k<neq; k++) Sol_ptr->fp1[k]=Sol_ptr->fm1[k]=0.0;
-    
-    yv[ind]=y0+Dy;
-    PDE_CODE_def(neq, z, Sol_ptr->xarr, Sol_ptr->yarr, Drho, yv[0], yv[1], yv[2], *PDE_ptr, &Sol_ptr->fp1[0], -1);
-
-    yv[ind]=y0-Dy;
-    PDE_CODE_def(neq, z, Sol_ptr->xarr, Sol_ptr->yarr, Drho, yv[0], yv[1], yv[2], *PDE_ptr, &Sol_ptr->fm1[0], -1);
-
-    for(int k=0; k<neq; k++) f[k]=(Sol_ptr->fp1[k]-Sol_ptr->fm1[k])/(2.0*Dy);
-    
-    yv[ind]=y0;
-    PDE_CODE_def(neq, z, Sol_ptr->xarr, Sol_ptr->yarr, Drho, yv[0], yv[1], yv[2], *PDE_ptr, &Sol_ptr->fp1[0], -1);
-
-    return;
-}
-
-void do_numerical_derivative_Recfast_part(double z, int ind, double yval[], double fvec[])
-{
-    static double fvecp1[5], fvecm1[5], fvecp2[5], fvecm2[5];
-    double y0=yval[ind];
-    double Dy=y0*1.0e-6;
-    
-//    yval[ind]=y0+2.0*Dy;
-//    evaluate_Recfast_System_HIHeIHeII(z, yval, fvecp2, 5);
-//    fvecp2[0]+=define_PDE::Get_dXHI1s_dz_phot();
-
-    yval[ind]=y0+Dy;
-    evaluate_Recfast_System_HIHeIHeII(z, yval, fvecp1, 5);
-    
-    fvecp1[0]+=define_PDE::Get_dXHI1s_dz_phot();
-    fvecp1[1]+=define_PDE::Get_dXHeI1s_dz_phot();
-    fvecp1[2]+=define_PDE::Get_dXHeII1s_dz_phot();
-
-    yval[ind]=y0-Dy;
-    evaluate_Recfast_System_HIHeIHeII(z, yval, fvecm1, 5);
-    
-    fvecm1[0]+=define_PDE::Get_dXHI1s_dz_phot();
-    fvecm1[1]+=define_PDE::Get_dXHeI1s_dz_phot();
-    fvecm1[2]+=define_PDE::Get_dXHeII1s_dz_phot();
-
-//    yval[ind]=y0-2.0*Dy;
-//    evaluate_Recfast_System_HIHeIHeII(z, yval, fvecm2, 5);
-//    fvecm2[0]+=define_PDE::Get_dXHI1s_dz_phot();
-
-    yval[ind]=y0;
-
-    // HI, HeI and HeII equations only
-    //for(int k=0; k<5; k++) fvec[k]=(8.0*(fvecp1[k]-fvecm1[k])+fvecm2[k]-fvecp2[k])/(12.0*Dy);
-    for(int k=0; k<5; k++) fvec[k]=(fvecp1[k]-fvecm1[k])/(2.0*Dy);
-
-    return;
-}
-
 //==================================================================================================
 //
 // to compute solution for spectrum
@@ -324,76 +262,13 @@ void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col)
     // old system setup
     int ind_Te=nx;
     double Drho=y[ind_Te];
-    double XHI  =(RP.do_XH_XHe ? y[ind_extra  ] : -1.0);
-    double XHeI =(RP.do_XH_XHe ? y[ind_extra+1] : -1.0);
-    double XHeII=(RP.do_XH_XHe ? y[ind_extra+2] : -1.0);
+    double XHI  =(ind_extra<*neq ? y[ind_extra  ] : -1.0);
+    double XHeI =(ind_extra<*neq ? y[ind_extra+1] : -1.0);
+    double XHeII=(ind_extra<*neq ? y[ind_extra+2] : -1.0);
     
-    //XHI=XHeI=XHeII=-1.0;
     PDE_CODE_def(*neq, *z, Sol_ptr->xarr, Sol_ptr->yarr, Drho, XHI, XHeI, XHeII, *PDE_ptr, f, col);
     //PDE_CODE_def_no_Drho(*neq, *z, Sol_ptr->xarr, Sol_ptr->yarr, Drho, *PDE_ptr, f, col);
 
-    // setup extra equations
-    if(RP.do_XH_XHe)                // check if more than nPDE+1 equations
-    {
-        static double yval[5], fvec[5];
-
-        yval[0]=y[ind_extra  ];       // HI
-        yval[1]=y[ind_extra+1];       // HeI
-        yval[2]=y[ind_extra+2];       // HeII
-        //yval[3]=y[ind_extra+3];       // Te
-        yval[3]=define_PDE::Get_Te(); // Te was updated in call to normal setup
-        yval[4]=0.0;
-        
-        for(int k=0; k<5; k++) fvec[k]=0.0;
-        
-        // call usual recfast setup
-        if(col==-1)
-        {
-            evaluate_Recfast_System_HIHeIHeII(*z, yval, fvec, 5);
-
-            cout << fvec[0] << " "
-                 << define_PDE::Get_dXHI1s_dz_phot() << " "
-                 << fvec[0]+define_PDE::Get_dXHI1s_dz_phot() << " ";
-            cout << fvec[1] << " "
-                 << define_PDE::Get_dXHeI1s_dz_phot() << " "
-                 << fvec[1]+define_PDE::Get_dXHeI1s_dz_phot()<< " ";
-            cout << fvec[2] << " "
-                 << define_PDE::Get_dXHeII1s_dz_phot() << " "
-                 << fvec[2]+define_PDE::Get_dXHeII1s_dz_phot() << endl;
-
-            fvec[0]+=define_PDE::Get_dXHI1s_dz_phot();
-            fvec[1]+=define_PDE::Get_dXHeI1s_dz_phot();
-            fvec[2]+=define_PDE::Get_dXHeII1s_dz_phot();
-        }
-        // do numerical derivative with respect to Drho
-        else if(col==ind_Te) // col == ind_extra-1 == nx
-        {
-            do_numerical_derivative_Recfast_part(*z, 3, yval, fvec);
-            // convert df/dTe into df/dDrho == df/dTe * Tg
-            double dTe_dDrho=define_PDE::Get_Tg();
-            for(int k=0; k<5; k++) fvec[k]*=dTe_dDrho;
-        }
-        // do numerical derivatives with respect to XHI, XHeI and XHeII
-        else if(col==ind_extra || col==ind_extra+1 || col==ind_extra+2)
-        {
-            do_numerical_derivative_PDE_part(*neq, *z, Drho, col-ind_extra, yval, f);
-            do_numerical_derivative_Recfast_part(*z, col-ind_extra, yval, fvec);
-        }
-        // coupling to distortions part
-        else if(0<col && col<nx-1)
-        {
-            fvec[0]=define_PDE::Get_ddXHI1s_dzdyi_phot(col);
-            fvec[1]=define_PDE::Get_ddXHeI1s_dzdyi_phot(col);
-            fvec[2]=define_PDE::Get_ddXHeII1s_dzdyi_phot(col);
-        }
-
-        // copy relevant information
-        f[ind_extra  ]=fvec[0];
-        f[ind_extra+1]=fvec[1];
-        f[ind_extra+2]=fvec[2];
-        //f[ind_extra+3]=fvec[3];
-    }
-    
     return;
 }
 
@@ -796,7 +671,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         if(nODE>1) RP.do_XH_XHe=1;
         //if(nODE>1 && zin<=10000.0){ RP.do_XH_XHe=1; time_fac=25.0; }
         
-        //if(inp_dPDE.include_Lyc_absorption)
+        if(inp_dPDE.include_Lyc_absorption)
         {
             update_errors_Lyc(cosm, zin, nx, tols);
             
