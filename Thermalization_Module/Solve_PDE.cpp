@@ -254,7 +254,6 @@ double Solve_global_energetics(double zs, double ze, Cosmos &cosm,
 void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col)
 {
     int nx=Sol_ptr->xarr.size();      // number of frequency points
-    int ind_extra=nx+1;               // start index of extra ODEs
 
     // copy spectrum to local structures
     for(int k=0; k<nx; k++) Sol_ptr->yarr[k]=y[k];
@@ -262,9 +261,9 @@ void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col)
     // old system setup
     int ind_Te=nx;
     double Drho=y[ind_Te];
-    double XHI  =(ind_extra<*neq ? y[ind_extra  ] : -1.0);
-    double XHeI =(ind_extra<*neq ? y[ind_extra+1] : -1.0);
-    double XHeII=(ind_extra<*neq ? y[ind_extra+2] : -1.0);
+    double XHI  =(ind_Te+1<*neq ? y[ind_Te+1] : -1.0);
+    double XHeI =(ind_Te+1<*neq ? y[ind_Te+2] : -1.0);
+    double XHeII=(ind_Te+1<*neq ? y[ind_Te+3] : -1.0);
     
     PDE_CODE_def(*neq, *z, Sol_ptr->xarr, Sol_ptr->yarr, Drho, XHI, XHeI, XHeII, *PDE_ptr, f, col);
     //PDE_CODE_def_no_Drho(*neq, *z, Sol_ptr->xarr, Sol_ptr->yarr, Drho, *PDE_ptr, f, col);
