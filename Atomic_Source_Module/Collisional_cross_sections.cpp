@@ -105,6 +105,27 @@ double Cic_Mihalas_HeII(double Ne, double nuic, double Te, double sig_ic_0)
 }
 
 //-------------------------------------------------------------------------------------
+// Cic * exp(xec)
+//-------------------------------------------------------------------------------------
+double Cic_exp_Mihalas_HI_HeI(double Ne, double nuic, double Te, double sig_ic_0)
+{
+    // Te is in K
+    double g=0.2;
+    double xi=const_h_kb*nuic/Te;
+
+    return 1.55e+13*Ne*sig_ic_0*g/xi/sqrt(Te); // in cm^3/s
+}
+
+double Cic_exp_Mihalas_HeII(double Ne, double nuic, double Te, double sig_ic_0)
+{
+    // Te is in K
+    double g=0.3;
+    double xi=const_h_kb*nuic/Te;
+
+    return 1.55e+13*Ne*sig_ic_0*g/xi/sqrt(Te); // in cm^3/s
+}
+
+//-------------------------------------------------------------------------------------
 // l-mixing rate for impact of ion with M_ion, Z_ion, g_ion
 //-------------------------------------------------------------------------------------
 double Cnl_nlp(double M_ion, int Z_ion, double N_ion,
