@@ -350,6 +350,7 @@ struct vars_PDE_def
     
     vector<double> DXHI1s_Lyc_x, DXHeI1s_Lyc_x, DXHeII1s_Lyc_x;
     double dXHI1s_dz_phot, dXHeI1s_dz_phot, dXHeII1s_dz_phot;
+    double DXHI_coll, DXHeI_coll, DXHeII_coll;
 
     double (*Gaunt)(double x, double Tg, double Te,
                     double Np, double NHeII, double NHeIII);
@@ -376,6 +377,7 @@ struct vars_PDE_def
         z_pre=XHI_pre=XHeI_pre=XHeII_pre=-1.0;
         inputs_set=0;
         dXHI1s_dz_phot=dXHeI1s_dz_phot=dXHeII1s_dz_phot=0.0;
+        DXHI_coll=DXHeI_coll=DXHeII_coll=0.0;
     }
 };
 
@@ -431,6 +433,9 @@ namespace define_PDE
     double Get_ddXHI1s_dzdyi_phot(int i);   // HI Ly-c net rate correction for each frequency
     double Get_ddXHeI1s_dzdyi_phot(int i);  // HeI Ly-c net rate correction for each frequency
     double Get_ddXHeII1s_dzdyi_phot(int i); // HeII Ly-c net rate correction for each frequency
+    double Get_dXHI1s_dz_coll();            // HI collisional ionization
+    double Get_dXHeI1s_dz_coll();           // HeI collisional ionization
+    double Get_dXHeII1s_dz_coll();          // HeII collisional ionization
 
     double Get_Tg_i();
     double Get_Tg_rho_i();
