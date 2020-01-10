@@ -3446,7 +3446,7 @@ namespace ODE_solver_Rec
                 //-----------------------------------------------------------------------
                 ODE_Solver_Solve_LA_system_Gaussian(*ODE_Solver_info.Jacobian_ptr,
                                                     ODE_Solver_info.F,
-                                                    ODE_Solver_info.dY, mess);
+                                                    ODE_Solver_info.dY, 1);
 
 //                ODE_Solver_Solve_LA_system_PDE_ODE_OAE(*ODE_Solver_info.Jacobian_ptr,
 //                                                       ODE_Solver_info.F,

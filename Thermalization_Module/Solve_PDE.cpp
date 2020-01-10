@@ -540,6 +540,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     Sz.y[nx]=define_PDE::Get_Drhoe();
     // initialize extra equations
     if(nODE>1){
+        RP.do_XH_XHe=1;
         Sz.y[nx+1]=cosm.X1s(zs);
         Sz.y[nx+2]=cosm.XHeI1s(zs);
         Sz.y[nx+3]=cosm.XHeII1s(zs);
@@ -666,8 +667,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         //================================================================================
         // control of redshift variables
         //================================================================================
-        if(nODE>1) RP.do_XH_XHe=1;
-        //if(nODE>1 && zin<=10000.0){ RP.do_XH_XHe=1; time_fac=25.0; }
+        //if(RP.do_XH_XHe && zin<=10000.0) time_fac=25.0;
         
         if(inp_dPDE.include_Lyc_absorption)
         {

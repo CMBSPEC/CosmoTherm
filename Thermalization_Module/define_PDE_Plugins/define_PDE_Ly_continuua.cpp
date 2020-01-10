@@ -78,6 +78,7 @@ void add_Lyc_absorption_species(int k, double x, double xc, double Tg, double rh
 {
     double xe=x/rho, xec=xc/rho;
 
+    cout << " hearre" << endl;
     // chemical potential and derivative d(muc+xe)/drho
     double muc        =(include_level_departure ? log(N1s/NeNc_gT)-xec : 0.0    );
     double dmucxe_drho=(include_level_departure ? (1.5+xec-xe)/rho     : -xe/rho);
