@@ -1053,7 +1053,7 @@ void PDE_CODE_def(int neq, double z,
         {
             do_derivative_Recfast_part(z, col-(ind_Te+1), XHI, XHeI, XHeII, DEF.Te, &f[ind_Te+1]);
             
-        #ifdef OPENMP_ACTIVATED
+/*        #ifdef OPENMP_ACTIVATED
         #pragma omp parallel for default(shared)
         #endif
             for(int ind=1; ind<nx-1; ind++) // !! do not include boundary terms here !!
@@ -1068,7 +1068,7 @@ void PDE_CODE_def(int neq, double z,
                     f[ind]+=D_xg*DEF.Fx.chi_x[ind]*(4.0/xi[ind]-DEF.Fx.xi_x[ind]);
                 }
             }
-        }
+*/        }
         
         //def_drho_dz(z, xi, yi, PDE_D.LG.Int_li, DEF, f[ind_Te]);
     }
