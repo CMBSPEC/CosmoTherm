@@ -215,11 +215,6 @@ namespace define_PDE
     double Get_dXHeI1s_dz_phot() { return def_PDE_thermalization_Vars.dXHeI1s_dz_phot; }
     double Get_dXHeII1s_dz_phot() { return def_PDE_thermalization_Vars.dXHeII1s_dz_phot; }
 
-    // collisional ionization
-    double Get_dXHI1s_dz_coll() { return def_PDE_thermalization_Vars.DXHI_coll; }
-    double Get_dXHeI1s_dz_coll() { return def_PDE_thermalization_Vars.DXHeI_coll; }
-    double Get_dXHeII1s_dz_coll() { return def_PDE_thermalization_Vars.DXHeII_coll; }
-
     // Ly-c net rate correction for each frequency
     double Get_ddXHI1s_dzdyi_phot(int i)
     { return def_PDE_thermalization_Vars.DXHI1s_Lyc_x[i]; }

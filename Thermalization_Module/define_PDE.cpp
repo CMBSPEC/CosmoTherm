@@ -142,13 +142,6 @@ const derived_def_PDE_vars& Get_derived_def_PDE(){ return def_PDE_thermalization
 
 //==================================================================================================
 //
-// follow HI, HeI and HeII
-//
-//==================================================================================================
-#include "./define_PDE_Plugins/define_PDE_Xi.cpp"
-
-//==================================================================================================
-//
 // Functions related to energy release terms
 //
 //==================================================================================================
@@ -167,6 +160,13 @@ const derived_def_PDE_vars& Get_derived_def_PDE(){ return def_PDE_thermalization
 //
 //==================================================================================================
 #include "./define_PDE_Plugins/define_PDE_initialization.cpp"
+
+//==================================================================================================
+//
+// follow HI, HeI and HeII
+//
+//==================================================================================================
+#include "./define_PDE_Plugins/define_PDE_Xi.cpp"
 
 //==================================================================================================
 //
@@ -807,9 +807,9 @@ void PDE_CODE_def(int neq, double z,
     }
     
     //==============================================================================================
-    // reset everything in jacobian mode 
+    // reset everything all the time just to be safe
     //==============================================================================================
-    if(col>=0) for(int i=0; i<neq; i++) f[i]=0.0;
+    for(int i=0; i<neq; i++) f[i]=0.0;
     
     //==============================================================================================
     //
@@ -1041,19 +1041,20 @@ void PDE_CODE_def(int neq, double z,
         // do numerical derivative with respect to Drho for populations
         //==========================================================================================
         if(Get_initial_def_PDE().evolve_Xe)
-            do_derivative_Recfast_part(z, 3, XHI, XHeI, XHeII, DEF.Te, &f[ind_Te+1]);
+            do_derivative_Recfast_part(z, 3, XHI, XHeI, XHeII, DEF.Te, Drho, &f[ind_Te+1]);
     }
     //==============================================================================================
     else if(col==ind_Te+1 || col==ind_Te+2 || col==ind_Te+3)
     {
+        int iX=col-(ind_Te+1);
         //==========================================================================================
         // do numerical derivatives with respect to XHI, XHeI and XHeII
         //==========================================================================================
         if(Get_initial_def_PDE().evolve_Xe)
         {
-            do_derivative_Recfast_part(z, col-(ind_Te+1), XHI, XHeI, XHeII, DEF.Te, &f[ind_Te+1]);
+            do_derivative_Recfast_part(z, iX, XHI, XHeI, XHeII, DEF.Te, Drho, &f[ind_Te+1]);
             
-/*        #ifdef OPENMP_ACTIVATED
+        #ifdef OPENMP_ACTIVATED
         #pragma omp parallel for default(shared)
         #endif
             for(int ind=1; ind<nx-1; ind++) // !! do not include boundary terms here !!
@@ -1061,14 +1062,14 @@ void PDE_CODE_def(int neq, double z,
                 if(defs_run.escattering)
                 {
                     // Xe = 1-XHI + XHeII + 2*(fHe-XHeI-XHeII)
-                    double fac=(col==ind_Te+2 ? -2.0 : -1.0)*DEF.NH/DEF.Ne;
+                    double fac=(iX==1 ? -2.0 : -1.0)*DEF.NH/DEF.Ne;
                     double D_xg=fac*DEF.Th_e*DEF.dtau_C_dz*pow(xi[ind], 2);
                     f[ind]+=D_xg            *PDE_D.ddyi[ind];
                     f[ind]+=D_xg*4.0/xi[ind]*PDE_D.dyi [ind];
                     f[ind]+=D_xg*DEF.Fx.chi_x[ind]*(4.0/xi[ind]-DEF.Fx.xi_x[ind]);
                 }
             }
-*/        }
+        }
         
         //def_drho_dz(z, xi, yi, PDE_D.LG.Int_li, DEF, f[ind_Te]);
     }

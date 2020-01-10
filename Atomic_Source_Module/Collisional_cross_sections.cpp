@@ -113,6 +113,12 @@ double Cic_exp_Mihalas_HI_HeI(double Ne, double nuic, double Te, double sig_ic_0
     double g=0.2;
     double xi=const_h_kb*nuic/Te;
 
+//  JC: one should check the collisional rate again....
+//    cout << 1.55e+13*Ne*sig_ic_0*g/xi/sqrt(Te) << " "
+//         << 5.466e-9*1.07*sqrt(Te/1.0e+4)*Ne << " "
+//         << 5.466e-9*0.37*sqrt(Te/1.0e+4)*Ne << endl;
+//    wait_f_r();
+
     return 1.55e+13*Ne*sig_ic_0*g/xi/sqrt(Te); // in cm^3/s
 }
 

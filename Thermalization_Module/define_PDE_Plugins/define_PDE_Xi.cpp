@@ -27,9 +27,7 @@ void evaluate_all_Xi_parts(double z, double XHI, double XHeI, double XHeII, doub
     fXi[2]+=define_PDE::Get_dXHeII1s_dz_phot();
     
     // add collisional ionization
-    fXi[0]+=define_PDE::Get_dXHI1s_dz_coll();
-    fXi[1]+=define_PDE::Get_dXHeI1s_dz_coll();
-    fXi[2]+=define_PDE::Get_dXHeII1s_dz_coll();
+    add_Lyc_collisions(z, def_PDE_thermalization_Vars, &fXi[0]);
         
     if(verbose)
     {
@@ -37,11 +35,6 @@ void evaluate_all_Xi_parts(double z, double XHI, double XHeI, double XHeII, doub
         cout << fvec[0] << " " << define_PDE::Get_dXHI1s_dz_phot() << " " << fvec[0]+define_PDE::Get_dXHI1s_dz_phot() << " ";
         cout << fvec[1] << " " << define_PDE::Get_dXHeI1s_dz_phot() << " " << fvec[1]+define_PDE::Get_dXHeI1s_dz_phot()<< " ";
         cout << fvec[2] << " " << define_PDE::Get_dXHeII1s_dz_phot() << " " << fvec[2]+define_PDE::Get_dXHeII1s_dz_phot() << endl;
-
-        cout << " coll ";
-        cout << fvec[0] << " " << define_PDE::Get_dXHI1s_dz_coll() << " " << fvec[0]+define_PDE::Get_dXHI1s_dz_coll() << " ";
-        cout << fvec[1] << " " << define_PDE::Get_dXHeI1s_dz_coll() << " " << fvec[1]+define_PDE::Get_dXHeI1s_dz_coll()<< " ";
-        cout << fvec[2] << " " << define_PDE::Get_dXHeII1s_dz_coll() << " " << fvec[2]+define_PDE::Get_dXHeII1s_dz_coll() << endl;
         
 //        wait_f_r();
     }
@@ -52,9 +45,10 @@ void evaluate_all_Xi_parts(double z, double XHI, double XHeI, double XHeII, doub
 //==================================================================================================
 void do_derivative_Recfast_part(double z, int ind,
                                 double XHI, double XHeI, double XHeII, double Te,
-                                double fXi[], bool verbose=0)
+                                double Drho, double fXi[], bool verbose=0)
 {
     static double yval[5], fvecp1[5], fvecm1[5];
+    vars_PDE_def &DEF=def_PDE_thermalization_Vars;
 
     yval[0]=XHI; yval[1]=XHeI; yval[2]=XHeII; yval[3]=Te; yval[4]=0.0;
     for(int k=0; k<5; k++) fvecp1[k]=fvecm1[k]=0.0;
@@ -62,18 +56,42 @@ void do_derivative_Recfast_part(double z, int ind,
     double y0=yval[ind];
     double Dy=y0*1.0e-6;
 
+    //-----------------------------------------------------------------------
     // usual Recfast terms
+    //-----------------------------------------------------------------------
     yval[ind]=y0+Dy;
     evaluate_Recfast_System_HIHeIHeII(z, yval, fvecp1, 5);
 
+    // add collisional ionization
+    update_densities(z, DEF, yval[0], yval[1], yval[2]);
+    if(ind==3) update_temperatures(z, DEF, Drho+Dy/DEF.Tg);
+    add_Lyc_collisions(z, def_PDE_thermalization_Vars, fvecp1);
+
+    //-----------------------------------------------------------------------
+    // usual Recfast terms
+    //-----------------------------------------------------------------------
     yval[ind]=y0-Dy;
     evaluate_Recfast_System_HIHeIHeII(z, yval, fvecm1, 5);
 
+    // add collisional ionization
+    update_densities(z, DEF, yval[0], yval[1], yval[2]);
+    if(ind==3) update_temperatures(z, DEF, Drho-Dy/DEF.Tg);
+    add_Lyc_collisions(z, def_PDE_thermalization_Vars, fvecm1);
+
+    //-----------------------------------------------------------------------
     // convert df/dTe into df/dDrho == df/dTe * Tg
+    //-----------------------------------------------------------------------
     double dTe_dDrho=(ind==3 ? define_PDE::Get_Tg() : 1.0);
     // HI, HeI and HeII equations only
     for(int k=0; k<3; k++) fXi[k]+=(fvecp1[k]-fvecm1[k])/(2.0*Dy)*dTe_dDrho;
     
+    //-----------------------------------------------------------------------
+    // restore initial values
+    //-----------------------------------------------------------------------
+    yval[ind]=y0;
+    update_densities(z, DEF, yval[0], yval[1], yval[2]);
+    if(ind==3) update_temperatures(z, DEF, Drho);
+
     return;
 }
 

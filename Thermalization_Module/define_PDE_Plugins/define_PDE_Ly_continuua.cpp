@@ -14,13 +14,12 @@ namespace add_Lyc_absorption_functions
     //==============================================================================================
     // settings
     //==============================================================================================
-    bool include_level_departure   =1;  // departure of poluations
+    bool include_level_departure   =0;  // departure of poluations
     bool include_departure_BB      =1;  // departure from blackbody part
     bool include_HI_Lyc  =1;
     bool include_HeI_Lyc =1;
     bool include_HeII_Lyc=1;
     bool include_Ly_c_heating=1;
-    bool add_collisional_ionization=0;
 
     //==============================================================================================
     // variables and functions
@@ -78,7 +77,6 @@ void add_Lyc_absorption_species(int k, double x, double xc, double Tg, double rh
 {
     double xe=x/rho, xec=xc/rho;
 
-    cout << " hearre" << endl;
     // chemical potential and derivative d(muc+xe)/drho
     double muc        =(include_level_departure ? log(N1s/NeNc_gT)-xec : 0.0    );
     double dmucxe_drho=(include_level_departure ? (1.5+xec-xe)/rho     : -xe/rho);
@@ -110,6 +108,7 @@ void add_Lyc_absorption_species(int k, double x, double xc, double Tg, double rh
     return;
 }
 
+//==================================================================================================
 void add_Lyc_absorption(double z,
                         vars_PDE_def &V,
                         const vector<double> &xi,
@@ -195,24 +194,6 @@ void add_Lyc_absorption(double z,
         V.DXHeII1s_Lyc_x[k]*=Int_fac;
     }
 
-    // collisional ionization
-    if(add_collisional_ionization)
-    {
-        double CicHI=Cic_exp_Mihalas_HI_HeI(Ne, nu_ion_Lyc_HI(), Te, sigma_Lyc_HI_nuc());
-        double CicHeI=Cic_exp_Mihalas_HI_HeI(Ne, nu_ion_Lyc_HeI(), Te, sigma_Lyc_HeI_nuc());
-        double CicHeII=Cic_exp_Mihalas_HeII(Ne, nu_ion_Lyc_HeII(), Te, sigma_Lyc_HeII_nuc());
-        double dt_dz=-1.0/V.Hz/(1.0+z);
-        
-        double xec=const_h_kb*nu_ion_Lyc_HI()/Te;
-        V.DXHI_coll  =CicHI  *(NHI1s_eq-NHI1s*exp(-xec))*dt_dz;
-        
-        xec=const_h_kb*nu_ion_Lyc_HeI()/Te;
-        V.DXHeI_coll =CicHeI *(NHeI1s_eq-NHeI1s*exp(-xec))*dt_dz;
-
-        xec=const_h_kb*nu_ion_Lyc_HeII()/Te;
-        V.DXHeII_coll=CicHeII*(NHeII1s_eq-NHeII1s*exp(-xec))*dt_dz;
-    }
-
     return;
 }
 
@@ -267,6 +248,36 @@ double compute_DXHeI1s_Lyc_absorption(const vars_PDE_def &V,
 double compute_DXHeII1s_Lyc_absorption(const vars_PDE_def &V,
                                        const vector<double> &yi)
 { return include_HeII_Lyc ? compute_DX1s_Lyc_absorption(V.DXHeII1s_Lyc_x, yi) : 0.0; }
+
+//==================================================================================================
+void add_Lyc_collisions(double z, vars_PDE_def &V, double df_coll[])
+{
+    double dt_dz=-1.0/V.Hz/(1.0+z);
+    double Ne=V.Ne, Np=V.Np;
+    double Te=V.Te;
+
+    double NHI1s=define_PDE::Get_NHI1s();
+    double NHeI1s=define_PDE::Get_NHeI1s(), NHeII1s=define_PDE::Get_NHeII1s();
+
+    double NHI1s_eq=Ne*Np*gHI1s_eq(Te);
+    double NHeI1s_eq=Ne*V.NHeII*gHeI1s_eq(Te), NHeII1s_eq=Ne*V.NHeIII*gHeII1s_eq(Te);
+
+    // collisional ionization
+    double CicHI  =Cic_exp_Mihalas_HI_HeI(Ne, nu_ion_Lyc_HI(), Te, sigma_Lyc_HI_nuc());
+    double CicHeI =Cic_exp_Mihalas_HI_HeI(Ne, nu_ion_Lyc_HeI(), Te, sigma_Lyc_HeI_nuc());
+    double CicHeII=Cic_exp_Mihalas_HeII  (Ne, nu_ion_Lyc_HeII(), Te, sigma_Lyc_HeII_nuc());
+
+    double xec=const_h_kb*nu_ion_Lyc_HI()/Te;
+    df_coll[0]+=CicHI  * (NHI1s_eq  -NHI1s  *exp(-xec)) *dt_dz;
+
+    xec=const_h_kb*nu_ion_Lyc_HeI()/Te;
+    df_coll[1]+=CicHeI * (NHeI1s_eq -NHeI1s *exp(-xec)) *dt_dz;
+
+    xec=const_h_kb*nu_ion_Lyc_HeII()/Te;
+    df_coll[2]+=CicHeII* (NHeII1s_eq-NHeII1s*exp(-xec)) *dt_dz;
+
+    return;
+}
 
 //==================================================================================================
 //==================================================================================================
