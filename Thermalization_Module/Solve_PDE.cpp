@@ -538,12 +538,11 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     Sz.z=zs;
     for(int i=0; i<nx; i++) Sz.y[i]=Sol_D.yarr[i];
     Sz.y[nx]=define_PDE::Get_Drhoe();
-    // extra equations
+    // initialize extra equations
     if(nODE>1){
         Sz.y[nx+1]=cosm.X1s(zs);
         Sz.y[nx+2]=cosm.XHeI1s(zs);
         Sz.y[nx+3]=cosm.XHeII1s(zs);
-        //Sz.y[nx+4]=cosm.Te(zs);
     }
 
     ODE_Solver_set_up_solution_and_memory(Sz, tols, ODE_Solver_info_PDE, fcn_jac_PDE, RP.num_jac_PDE);
@@ -674,8 +673,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         {
             update_errors_Lyc(cosm, zin, nx, tols);
             
-            if(zin<=5.0e+5) time_fac=10.0;
-            if(zin<=1.5e+3) time_fac=25.0;
+            //if(zin<=5.0e+5) time_fac=10.0;
+            //if(zin<=1.5e+3) time_fac=25.0;
         }
 
         if(inp_dPDE.include_photon_injection_decay)
@@ -683,7 +682,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
             update_errors_photon_inject(Sol_D.xarr, settings.initial.x_dec,
                                         Sz, tols, ODE_Solver_info_PDE);
             
-            if(zin<=1.5e+3) time_fac=10.0;
+            //if(zin<=1.5e+3) time_fac=10.0;
         }
 
         //================================================================================
@@ -721,8 +720,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         //--------------------------------------------------------------------------------
         double zcrit=0.0; //( RP.do_XH_XHe ? zout : 0.0 ); zout; //
 
-        if(inp_dPDE.include_Lyc_absorption && zin<=1.5e+3) zcrit=zout;
-        if(inp_dPDE.include_photon_injection_decay && zin<=1.5e+3) zcrit=zout;
+        //if(inp_dPDE.include_Lyc_absorption && zin<=1.5e+3) zcrit=zout;
+        //if(inp_dPDE.include_photon_injection_decay && zin<=1.5e+3) zcrit=zout;
             
         //================================================================================
         // this is where the ODE is solved

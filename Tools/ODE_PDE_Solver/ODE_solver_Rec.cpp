@@ -3491,7 +3491,7 @@ namespace ODE_solver_Rec
                           ODE_Solver_info.abs_vector[k]) ) )
                 { 
                     converged=0; 
-                    if(mess>=-2)
+                    if(mess>=2)
                     {
                         cout << neq << " " << ODE_Solver_info.nODE << " ";
                         if(k<ODE_Solver_info.index_ODE) cout << " PDE: " << k << endl;

@@ -89,6 +89,8 @@ struct define_PDE_runflags
     bool include_distortion_Te_cooling, include_H_DCBR, rescale_Tg;
     bool coll_cooling;
     
+    bool include_Xi_Dn_coupling;
+
     int indbuf_low, indbuf_high;
 
     // default setting
@@ -104,6 +106,9 @@ struct define_PDE_runflags
         rescale_Tg=1;
         coll_cooling=0;
         
+        // settings for Jacobian matrix and population coupling
+        include_Xi_Dn_coupling=0;
+
         // for compton scattering integrals
         indbuf_low=1;
         indbuf_high=1;
@@ -134,6 +139,13 @@ const derived_def_PDE_vars& Get_derived_def_PDE(){ return def_PDE_thermalization
 //
 //==================================================================================================
 #include "./define_PDE_Plugins/define_PDE_Ly_continuua.cpp"
+
+//==================================================================================================
+//
+// follow HI, HeI and HeII
+//
+//==================================================================================================
+#include "./define_PDE_Plugins/define_PDE_Xi.cpp"
 
 //==================================================================================================
 //
@@ -438,15 +450,15 @@ void compute_boundary_condition_inner_y1(const vector<double> &xi,
 void def_thermalization_matter_emission(double z,
                                         const vector<double> &xi,
                                         const vector<double> &Int_li,
-                                        vector<double> &Cem, vector<double> &Dem)
+                                        vector<double> &Cem, vector<double> &Dem, bool reset=1)
 {
     vars_PDE_def &DEF=def_PDE_thermalization_Vars;
     const initial_def_PDE_vars &iV=Get_initial_def_PDE();
     
     //----------------------------------------------------------------------------------------------
-    // reset everything
+    // reset everything, if requested
     //----------------------------------------------------------------------------------------------
-    for(int k=0; k<(int)xi.size(); k++) Cem[k]=Dem[k]=0.0;
+    if(reset) for(int k=0; k<(int)xi.size(); k++) Cem[k]=Dem[k]=0.0;
 
     //----------------------------------------------------------------------------------------------
     // standard DC and ff terms
@@ -468,12 +480,47 @@ void def_thermalization_matter_emission(double z,
     return;
 }
 
+//==========================================================================================
+// compute numerical derivatives of emission terms with respect to rho.
+//==========================================================================================
+void compute_rho_derivative_from_emission_terms(double z, double Drho,
+                                                const vector<double> &xi,
+                                                const vector<double> &Int_li,
+                                                vector<double> &dCem, vector<double> &dDem)
+{
+    vars_PDE_def &DEF=def_PDE_thermalization_Vars;
+    int nx=xi.size();
+    //double dDrho=DEF.rho*1.0e-9;
+    double dDrho=Drho*1.0e-6+1.0e-15;
+    
+    update_temperatures(z, DEF, Drho-dDrho);
+    def_thermalization_matter_emission(z, xi, Int_li, dCem, dDem, 1);  // dCem and dDem reset
+    
+    for(int ind=1; ind<nx-1; ind++){dCem[ind]*=-1.0; dDem[ind]*=-1.0;} // prepare derivative
+    
+    update_temperatures(z, DEF, Drho+dDrho);
+    def_thermalization_matter_emission(z, xi, Int_li, dCem, dDem, 0);  // difference obtained
+
+    // convert to rho derivative
+    for(int ind=1; ind<nx-1; ind++)
+    {
+        dCem[ind]/=(2.0*dDrho);
+        dDem[ind]/=(2.0*dDrho);
+    }
+
+    // reset rho-dependent values
+    update_temperatures(z, DEF, Drho);
+    
+    return;
+}
+
 //==================================================================================================
 void def_thermalization(double z,
                         const vector<double> &xi,
                         const vector<double> &Int_li,
                         vector<double> &Ai, vector<double> &Bi,
-                        vector<double> &Ci, vector<double> &Di)
+                        vector<double> &Ci, vector<double> &Di,
+                        vector<double> &Cem, vector<double> &Dem)
 {
     vars_PDE_def &DEF=def_PDE_thermalization_Vars;
     const initial_def_PDE_vars &iV=Get_initial_def_PDE();
@@ -492,12 +539,12 @@ void def_thermalization(double z,
     //==============================================================================================
     // matter-photon emission processes [separate info used to compute heating integrals]
     //==============================================================================================
-    def_thermalization_matter_emission(z, xi, Int_li, DEF.Cem, DEF.Dem);
+    def_thermalization_matter_emission(z, xi, Int_li, Cem, Dem);
 
     //----------------------------------------------------------------------------------------------
     // add matter-photon emission processes back
     //----------------------------------------------------------------------------------------------
-    for(int k=0; k<(int)xi.size(); k++){ Ci[k]+=DEF.Cem[k]; Di[k]+=DEF.Dem[k]; }
+    for(int k=0; k<(int)xi.size(); k++){ Ci[k]+=Cem[k]; Di[k]+=Dem[k]; }
 
     //==============================================================================================
     // add external photon injection for decaying particles (depends on lifetime and abundance)
@@ -519,8 +566,8 @@ void def_thermalization(double z,
 //==================================================================================================
 double compute_dDI_dz_emission(double z,
                                const vector<double> &xi, const vector<double> &yi,
-                               const vector<double> &Ci, const vector<double> &Di,
-                               const vector<double> &Int_li)
+                               const vector<double> &Int_li,
+                               const vector<double> &Ci, const vector<double> &Di)
 {
     double dDI_dz=0.0;
 
@@ -579,7 +626,7 @@ void def_drho_dz(double z,
     if(defs_run.include_H_DCBR)
     {
         // == int x^3 dn_dz dx
-        double dDI_dz=compute_dDI_dz_emission(z, xi, yi, DEF.Cem, DEF.Dem, Int_li);
+        double dDI_dz=compute_dDI_dz_emission(z, xi, yi, Int_li, DEF.Cem, DEF.Dem);
 
         //------------------------------------------------------------------------------------------
         // add virtual cooling term from fact that photons are recombing Ly-c heating term
@@ -654,8 +701,7 @@ void def_d2rho_dzdrho(double z,
     if(defs_run.include_H_DCBR)
     {
         // == int x^3 dn_dzdrho dx
-        double d2DI_dzdrho=compute_dDI_dz_emission(z, xi, yi,
-                                                   DEF.dCem_drho, DEF.dDem_drho, Int_li);
+        double d2DI_dzdrho=compute_dDI_dz_emission(z, xi, yi, Int_li, DEF.dCem_drho, DEF.dDem_drho);
         
         //------------------------------------------------------------------------------------------
         // add virtual cooling term from fact that photons are recombing Ly-c heating term
@@ -734,37 +780,10 @@ void PDE_CODE_def(int neq, double z,
         DEF.XHeII_pre=XHeII;
         
         update_densities(z, DEF, XHI, XHeI, XHeII);
-        
-        //==========================================================================================
-        // compute numerical derivatives of emission terms with respect to rho.
-        //==========================================================================================
-        //double dDrho=DEF.rho*1.0e-9;
-        double dDrho=Drho*1.0e-6+1.0e-15;
-        update_temperatures(z, DEF, Drho+dDrho);
-        def_thermalization_matter_emission(z, xi, PDE_D.LG.Int_li, DEF.Cem, DEF.Dem);
-        
-        for(int ind=1; ind<nx-1; ind++)
-        {
-            DEF.dCem_drho[ind]=DEF.Cem[ind];
-            DEF.dDem_drho[ind]=DEF.Dem[ind];
-        }
-        
-        update_temperatures(z, DEF, Drho-dDrho);
-        def_thermalization_matter_emission(z, xi, PDE_D.LG.Int_li, DEF.Cem, DEF.Dem);
-        
-        for(int ind=1; ind<nx-1; ind++)
-        {
-            DEF.dCem_drho[ind]-=DEF.Cem[ind];
-            DEF.dCem_drho[ind]/=(2.0*dDrho);
-            DEF.dDem_drho[ind]-=DEF.Dem[ind];
-            DEF.dDem_drho[ind]/=(2.0*dDrho);
-        }
-
-        //==========================================================================================
-        // variables needed to setup  normal PDE part
-        //==========================================================================================
         update_temperatures(z, DEF, Drho);
-        def_thermalization(z, xi, PDE_D.LG.Int_li, PDE_D.Ai, PDE_D.Bi, PDE_D.Ci, PDE_D.Di);
+        
+        def_thermalization(z, xi, PDE_D.LG.Int_li, PDE_D.Ai, PDE_D.Bi,
+                           PDE_D.Ci, PDE_D.Di, DEF.Cem, DEF.Dem);
     }
     
     //==============================================================================================
@@ -857,6 +876,11 @@ void PDE_CODE_def(int neq, double z,
         }
 
         //==========================================================================================
+        // follow ground-state populations
+        //==========================================================================================
+        if(iV.evolve_Xe) evaluate_all_Xi_parts(z, XHI, XHeI, XHeII, DEF.Te, &f[ind_Te+1]);
+        
+        //==========================================================================================
         // add Compton Kernel corrections
         //==========================================================================================
         if(include_Kernel && defs_run.escattering && z<4.8e+6 && z>1.0e+5)
@@ -879,9 +903,10 @@ void PDE_CODE_def(int neq, double z,
                     //-(PDE_D.Ai[i]*PDE_D.ddyi[i]+PDE_D.Bi[i]*PDE_D.dyi[i]+PDE_D.Ci[i]*yi[i]+PDE_D.Di[i]);
 
             // restore state of A, B, C, D arrays
-            //def_thermalization(z, xi, PDE_D.Ai, PDE_D.Bi, PDE_D.Ci, PDE_D.Di);
+            //def_thermalization(z, xi, PDE_D.Ai, PDE_D.Bi, PDE_D.Ci, PDE_D.Di, DEF.Cem, DEF.Dem);
         }
     }
+    
     //==============================================================================================
     //
     // f correction evaluation mode. This includes Integral equation parts that would make the
@@ -964,6 +989,9 @@ void PDE_CODE_def(int neq, double z,
     //==============================================================================================
     else if(col==ind_Te)
     {
+        compute_rho_derivative_from_emission_terms(z, Drho, xi, PDE_D.LG.Int_li,
+                                                   DEF.dCem_drho, DEF.dDem_drho);
+
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for default(shared)	
 #endif
@@ -984,8 +1012,26 @@ void PDE_CODE_def(int neq, double z,
         // rhoe derivative itself
         //==========================================================================================
         def_d2rho_dzdrho(z, xi, yi, PDE_D.LG.Int_li, DEF, f[ind_Te]);
+        
+        //==========================================================================================
+        // do numerical derivative with respect to Drho for populations
+        //==========================================================================================
+        if(Get_initial_def_PDE().evolve_Xe)
+        {
+//            do_numerical_derivative_Recfast_part(*z, 3, yval, fvec);
+//            // convert df/dTe into df/dDrho == df/dTe * Tg
+//            double dTe_dDrho=define_PDE::Get_Tg();
+//            for(int k=0; k<5; k++) fvec[k]*=dTe_dDrho;
+        }
     }
-    
+    //==============================================================================================
+    else if(col==ind_Te+1 || col==ind_Te+2 || col==ind_Te+3)
+    {
+        // do numerical derivatives with respect to XHI, XHeI and XHeII
+        //do_numerical_derivative_PDE_part(*neq, *z, Drho, col-ind_extra, yval, f);
+        //do_numerical_derivative_Recfast_part(*z, col-ind_extra, yval, fvec);
+    }
+
     //==============================================================================================
     // include effect of distortions into temperature equation
     //==============================================================================================    
@@ -1005,6 +1051,14 @@ void PDE_CODE_def(int neq, double z,
         // virtual emission of Ly-c photons
         if(Get_initial_def_PDE().include_Lyc_absorption)
             f[ind_Te]+=-DEF.kappa_g_h * DEF.K_Lyc_x[col] / DEF.Th_g / DEF.dtau_C_dz;
+        
+        // coupling of populations to distortions part
+        if(Get_initial_def_PDE().evolve_Xe && defs_run.include_Xi_Dn_coupling)
+        {
+            f[ind_Te+1]+=define_PDE::Get_ddXHI1s_dzdyi_phot(col);
+            f[ind_Te+2]+=define_PDE::Get_ddXHeI1s_dzdyi_phot(col);
+            f[ind_Te+3]+=define_PDE::Get_ddXHeII1s_dzdyi_phot(col);
+        }
     }
 
     return;

@@ -4,6 +4,7 @@
 //
 //==================================================================================================
 #include "Photoionization_cross_section.h"
+#include "Collisional_cross_sections.h"
 
 //==================================================================================================
 // photo-ionization cross-sections
@@ -13,12 +14,13 @@ namespace add_Lyc_absorption_functions
     //==============================================================================================
     // settings
     //==============================================================================================
-    bool include_level_departure   =0;  // departure of poluations
+    bool include_level_departure   =1;  // departure of poluations
     bool include_departure_BB      =1;  // departure from blackbody part
-    bool include_HI_Lyc  =0;
+    bool include_HI_Lyc  =1;
     bool include_HeI_Lyc =1;
     bool include_HeII_Lyc=1;
     bool include_Ly_c_heating=1;
+    bool add_collisional_ionization=0;
 
     //==============================================================================================
     // variables and functions
@@ -27,12 +29,15 @@ namespace add_Lyc_absorption_functions
     Photoionization_cross_section_SH LycHeII(1, 0, 2, const_malpha_mp);
     
     double sigma_Lyc_HI(double nu){ return LycHI.sig_phot_ion(nu); }
+    double sigma_Lyc_HI_nuc(){ return LycHI.sig_phot_ion_nuc(); }
     double nu_ion_Lyc_HI(){ return LycHI.Get_nu_ionization(); }
     
     double sigma_Lyc_HeI(double nu){ return LycHI.sig_phot_ion(nu*13.6/26.6); }
+    double sigma_Lyc_HeI_nuc(){ return LycHI.sig_phot_ion_nuc(); }
     double nu_ion_Lyc_HeI(){ return 26.6/13.6*LycHI.Get_nu_ionization(); }
     
     double sigma_Lyc_HeII(double nu){ return LycHeII.sig_phot_ion(nu); }
+    double sigma_Lyc_HeII_nuc(){ return LycHeII.sig_phot_ion_nuc(); }
     double nu_ion_Lyc_HeII(){ return LycHeII.Get_nu_ionization(); }
     
     // g(T) == f(T) exp(-xc)
@@ -187,6 +192,24 @@ void add_Lyc_absorption(double z,
         V.DXHI1s_Lyc_x  [k]*=Int_fac;
         V.DXHeI1s_Lyc_x [k]*=Int_fac;
         V.DXHeII1s_Lyc_x[k]*=Int_fac;
+    }
+
+    // collisional ionization
+    if(add_collisional_ionization)
+    {
+        double CicHI=Cic_exp_Mihalas_HI_HeI(Ne, nu_ion_Lyc_HI(), Te, sigma_Lyc_HI_nuc());
+        double CicHeI=Cic_exp_Mihalas_HI_HeI(Ne, nu_ion_Lyc_HeI(), Te, sigma_Lyc_HeI_nuc());
+        double CicHeII=Cic_exp_Mihalas_HeII(Ne, nu_ion_Lyc_HeII(), Te, sigma_Lyc_HeII_nuc());
+        double dt_dz=-1.0/V.Hz/(1.0+z);
+        
+        double xec=const_h_kb*nu_ion_Lyc_HI()/Te;
+        V.DXHI_coll  =CicHI  *(NHI1s_eq-NHI1s*exp(-xec))*dt_dz;
+        
+        xec=const_h_kb*nu_ion_Lyc_HeI()/Te;
+        V.DXHeI_coll =CicHeI *(NHeI1s_eq-NHeI1s*exp(-xec))*dt_dz;
+
+        xec=const_h_kb*nu_ion_Lyc_HeII()/Te;
+        V.DXHeII_coll=CicHeII*(NHeII1s_eq-NHeII1s*exp(-xec))*dt_dz;
     }
 
     return;
