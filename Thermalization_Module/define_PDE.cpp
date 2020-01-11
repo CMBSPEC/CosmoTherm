@@ -761,6 +761,35 @@ void def_d2rho_dzdrho(double z,
     return;
 }
 
+void def_drho_dzdXe(double z,
+                    const vector<double> &xi,
+                    const vector<double> &yi,
+                    const vector<double> &Int_li,
+                    vars_PDE_def &DEF,
+                    double &drho_dz_dXe)
+{
+    //==============================================================================================
+    // Compton term
+    //==============================================================================================
+    double rho_g=compute_rho_g(DEF.Tg), Drho_eq=0.0;
+
+    if(defs_run.include_distortion_Te_cooling)
+    {
+        double Teq;
+        compute_Te_eq_and_Integrals(xi, yi, Int_li, DEF.Fx.xi_x,
+                                    DEF.Tg, DEF.G31, DEF.DG31, DEF.DG21,
+                                    DEF.I4, DEF.DI4, Teq);
+        
+        rho_g=compute_rho_g(DEF.Tg, DEF.G31);
+        Drho_eq=(0.25*DEF.DI4-DEF.DG31)/DEF.G31;
+    }
+    
+    drho_dz_dXe= 4.0*rho_g/1.5 * DEF.dtau_C_dz/DEF.Ne * (Drho_eq-DEF.Drho)
+                    * (1.0+DEF.cosm->fHe())/pow(1.0+DEF.cosm->fHe()+DEF.Xe, 2);
+
+    return;
+}
+
 //==================================================================================================
 void electron_kernel_corr_func(double z, const vars_PDE_def &V,
                                const vector<double> &xi, const vector<double> &yi,
@@ -871,21 +900,6 @@ void PDE_CODE_def(int neq, double z,
         def_drho_dz(z, xi, yi, PDE_D.LG.Int_li, DEF, f[ind_Te]);
 
         //==========================================================================================
-        // add atomic emission and absorption term
-        //==========================================================================================
-        if(iV.include_Atomic_Source_term && Atomic_approx==2 && z<z_crit_atomic)
-        {
-            cout << " adding atomic transistions " << endl;
-            vector<double> dnx_dz(nx);
-            compute_source_terms_atomic(z, *(DEF.cosm), iV.nShells, xi, yi,
-                                        DEF.Tg, DEF.Te,
-                                        iV.bb_trans, iV.fb_trans,
-                                        xi, dnx_dz, DEF.b1s_HI, DEF.b1s_HeII);
-            
-            for(int i=1; i<nx-1; i++) f[i]+=dnx_dz[i];
-        }
-
-        //==========================================================================================
         // follow ground-state populations
         //==========================================================================================
         if(iV.evolve_Xe)
@@ -903,6 +917,21 @@ void PDE_CODE_def(int neq, double z,
             evaluate_all_Xi_parts(z, XHI, XHeI, XHeII, DEF.Te, &f[ind_Te+1]);
         }
         
+        //==========================================================================================
+        // add atomic emission and absorption term
+        //==========================================================================================
+        if(iV.include_Atomic_Source_term && Atomic_approx==2 && z<z_crit_atomic)
+        {
+            cout << " adding atomic transistions " << endl;
+            vector<double> dnx_dz(nx);
+            compute_source_terms_atomic(z, *(DEF.cosm), iV.nShells, xi, yi,
+                                        DEF.Tg, DEF.Te,
+                                        iV.bb_trans, iV.fb_trans,
+                                        xi, dnx_dz, DEF.b1s_HI, DEF.b1s_HeII);
+            
+            for(int i=1; i<nx-1; i++) f[i]+=dnx_dz[i];
+        }
+
         //==========================================================================================
         // add Compton Kernel corrections
         //==========================================================================================
@@ -1015,7 +1044,6 @@ void PDE_CODE_def(int neq, double z,
         compute_rho_derivative_from_emission_terms(z, Drho, xi, PDE_D.LG.Int_li,
                                                    DEF.dCem_drho, DEF.dDem_drho,
                                                    &f[ind_Te]);
-
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for default(shared)	
 #endif
@@ -1047,6 +1075,9 @@ void PDE_CODE_def(int neq, double z,
     else if(col==ind_Te+1 || col==ind_Te+2 || col==ind_Te+3)
     {
         int iX=col-(ind_Te+1);
+        // Xe = 1-XHI + XHeII + 2*(fHe-XHeI-XHeII)
+        double dXe_dXi=(iX==1 ? -2.0 : -1.0)*DEF.NH/DEF.Ne;
+
         //==========================================================================================
         // do numerical derivatives with respect to XHI, XHeI and XHeII
         //==========================================================================================
@@ -1061,17 +1092,18 @@ void PDE_CODE_def(int neq, double z,
             {
                 if(defs_run.escattering)
                 {
-                    // Xe = 1-XHI + XHeII + 2*(fHe-XHeI-XHeII)
-                    double fac=(iX==1 ? -2.0 : -1.0)*DEF.NH/DEF.Ne;
-                    double D_xg=fac*DEF.Th_e*DEF.dtau_C_dz*pow(xi[ind], 2);
+                    double D_xg=dXe_dXi*DEF.Th_e*DEF.dtau_C_dz*pow(xi[ind], 2);
                     f[ind]+=D_xg            *PDE_D.ddyi[ind];
                     f[ind]+=D_xg*4.0/xi[ind]*PDE_D.dyi [ind];
                     f[ind]+=D_xg*DEF.Fx.chi_x[ind]*(4.0/xi[ind]-DEF.Fx.xi_x[ind]);
                 }
             }
-        }
         
-        //def_drho_dz(z, xi, yi, PDE_D.LG.Int_li, DEF, f[ind_Te]);
+            double dum=0.0;
+            def_drho_dzdXe(z, xi, yi, PDE_D.LG.Int_li, DEF, dum);
+            
+            f[ind_Te]+=dum*dXe_dXi;
+        }
     }
 
     //==============================================================================================

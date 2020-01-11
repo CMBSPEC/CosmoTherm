@@ -671,7 +671,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         
         if(inp_dPDE.include_Lyc_absorption)
         {
-            update_errors_Lyc(cosm, zin, nx, tols);
+            update_errors_Lyc_all(Sol_D.xarr, Sz, define_PDE::Get_Tg(),
+                                  cosm, zin, tols, ODE_Solver_info_PDE);
             
             //if(zin<=5.0e+5) time_fac=10.0;
             //if(zin<=1.5e+3) time_fac=25.0;

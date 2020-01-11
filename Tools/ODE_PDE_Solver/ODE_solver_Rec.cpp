@@ -3446,7 +3446,7 @@ namespace ODE_solver_Rec
                 //-----------------------------------------------------------------------
                 ODE_Solver_Solve_LA_system_Gaussian(*ODE_Solver_info.Jacobian_ptr,
                                                     ODE_Solver_info.F,
-                                                    ODE_Solver_info.dY, 1);
+                                                    ODE_Solver_info.dY, mess);
 
 //                ODE_Solver_Solve_LA_system_PDE_ODE_OAE(*ODE_Solver_info.Jacobian_ptr,
 //                                                       ODE_Solver_info.F,
@@ -3491,7 +3491,7 @@ namespace ODE_solver_Rec
                           ODE_Solver_info.abs_vector[k]) ) )
                 { 
                     converged=0; 
-                    if(mess>=2)
+                    if(mess>=-2)
                     {
                         cout << neq << " " << ODE_Solver_info.nODE << " ";
                         if(k<ODE_Solver_info.index_ODE) cout << " PDE: " << k << endl;

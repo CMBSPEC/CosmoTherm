@@ -207,8 +207,17 @@ double abs_DI_Jy_sr=1.0e-5;
 
 double rel_tol=5.0e-4, abs_tol_min=1.0e-15;
 
-void update_errors_Lyc(Cosmos &cosm, double z, int nx, ODE_solver_accuracies &tols);
+//==================================================================================================
+void update_errors_Lyc(Cosmos &cosm, double z, int nx, ODE_solver_accuracies &tols)
+{
+    tols.abs[nx+1]=rel_tol*cosm.X1s(z)/10.0;
+    tols.abs[nx+2]=rel_tol*cosm.XHeI1s(z)/10.0;
+    tols.abs[nx+3]=rel_tol*cosm.XHeII1s(z)/10.0;
 
+    return;
+}
+
+//==================================================================================================
 void init_PDE_Solver(vector<double> &xarr, int nODE,
                      Cosmos &cosm, double z,
                      PDE_Stepper_Data &PDE_D,
@@ -249,11 +258,47 @@ void init_PDE_Solver(vector<double> &xarr, int nODE,
 }
 
 //==================================================================================================
-void update_errors_Lyc(Cosmos &cosm, double z, int nx, ODE_solver_accuracies &tols)
+void update_errors_Lyc_all(const vector<double> &xa,
+                           const ODE_solver_Solution &Sz,
+                           double Tg, Cosmos &cosm, double z,
+                           ODE_solver_accuracies &tols,
+                           ODE_Solver_data &ODE_Solver_info)
 {
-    tols.abs[nx+1]=rel_tol*cosm.X1s(z)/10.0;
-    tols.abs[nx+2]=rel_tol*cosm.XHeI1s(z)/10.0;
-    tols.abs[nx+3]=rel_tol*cosm.XHeII1s(z)/10.0;
+    int nx=xa.size();
+    update_errors_Lyc(cosm, z, nx, tols);
+
+    double xHI  =13.6/const_kB/Tg;
+    double xHeI =26.6/const_kB/Tg;
+    double xHeII=54.4/const_kB/Tg;
+    double up_down_factor=1.1;
+    double precision_fac=5.0;
+
+    for(int i=0; i<(int)xa.size(); i++)
+    {
+        // absolute error around injection region
+        if(xa[i]>xHI/up_down_factor && xa[i]<xHI*up_down_factor)
+        {
+            tols.abs[i]=fabs(Sz.y[i])*tols.rel[i]/precision_fac;
+        }
+
+        // absolute error around injection region
+        if(xa[i]>xHeI/up_down_factor && xa[i]<xHeI*up_down_factor)
+        {
+            tols.abs[i]=fabs(Sz.y[i])*tols.rel[i]/precision_fac;
+        }
+
+        // absolute error around injection region
+        if(xa[i]>xHeII/up_down_factor && xa[i]<xHeII*up_down_factor)
+        {
+            tols.abs[i]=fabs(Sz.y[i])*tols.rel[i]/precision_fac;
+        }
+
+        // set minimal absolute error
+        tols.abs[i]=max(tols.abs[i], abs_tol_min);
+    }
+
+    ODE_Solver_set_errors(tols, ODE_Solver_info);
+
     return;
 }
 

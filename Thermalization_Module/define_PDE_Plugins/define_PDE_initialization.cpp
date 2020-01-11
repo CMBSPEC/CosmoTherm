@@ -31,6 +31,10 @@ void initialze_PDE_def_vars_x(int emission_mode, const vector<double> &xa,
     DEF.DXHeI1s_Lyc_x.resize(nx, 0.0);
     DEF.DXHeII1s_Lyc_x.resize(nx, 0.0);
     
+    DEF.DXHI1sS_Lyc_x.resize(nx, 0.0);
+    DEF.DXHeI1sS_Lyc_x.resize(nx, 0.0);
+    DEF.DXHeII1sS_Lyc_x.resize(nx, 0.0);
+
     if(emission_mode<0){ defs_run.emission=0; }
     else if(emission_mode==0){ DEF.Gaunt=Gaunt_fac_DC_BR; }
     else if(emission_mode==1){ DEF.Gaunt=Gaunt_fac_DC; }
