@@ -4,7 +4,6 @@
 //
 //==================================================================================================
 #include "Photoionization_cross_section.h"
-#include "Collisional_cross_sections.h"
 
 //==================================================================================================
 // photo-ionization cross-sections
@@ -16,10 +15,10 @@ namespace add_Lyc_absorption_functions
     //==============================================================================================
     bool include_level_departure   =0;  // departure of poluations
     bool include_departure_BB      =1;  // departure from blackbody part
-    bool include_HI_Lyc  =1;
-    bool include_HeI_Lyc =0;
-    bool include_HeII_Lyc=0;
-    bool include_Ly_c_heating=1;
+    bool include_HI_Lyc  =0;
+    bool include_HeI_Lyc =1;
+    bool include_HeII_Lyc=1;
+    bool include_Ly_c_heating=0;
 
     //==============================================================================================
     // variables and functions
@@ -103,8 +102,11 @@ void add_Lyc_absorption_species(int k, double x, double xc, double Tg, double rh
         V.K_Lyc_x      [k] +=-tauc * Dxc;
         V.dK_drho_Lyc_x[k] +=-N1s * csigma * exp_mmuxe * dmucxe_drho * Dxc;
 
-        V.KS_Lyc_x      [k]+= tauc * Dxc * Dneq;
-        V.dKS_drho_Lyc_x[k]+=-N1s * csigma * exp_mmuxe * dmucxe_drho * Dxc * (1.0+nbb_func(x));
+        if(include_departure_BB)
+        {
+            V.KS_Lyc_x      [k]+= tauc * Dxc * Dneq;
+            V.dKS_drho_Lyc_x[k]+=-N1s * csigma * exp_mmuxe * dmucxe_drho * Dxc * (1.0+nbb_func(x));
+        }
     }
     
     return;
@@ -118,12 +120,10 @@ void add_Lyc_absorption(double z,
                         vector<double> &Ci,
                         vector<double> &Di)
 {
-    double kappa_Lyc=-const_cl/V.Hz/(1.0+z);
+    double kappa_Lyc=const_cl*V.dt_dz;
     double Ne=V.Ne, Np=V.Np;
     double Tg=V.Tg, Te=V.Te, rho=Te/Tg;
-    // when not including corrections to the populations this setting may be better
-    //double Tg=V.Tg, Te=V.cosm->Te(z), rho=Te/Tg;
-    
+
     double NHI1s=define_PDE::Get_NHI1s();
     double NHeI1s=define_PDE::Get_NHeI1s(), NHeII1s=define_PDE::Get_NHeII1s();
     
@@ -210,6 +210,8 @@ void add_Lyc_absorption(double z,
 double compute_virtual_dDI_dz_Lyc_absorption(const vars_PDE_def &V,
                                              const vector<double> &yi)
 {
+    if(!include_Ly_c_heating) return 0.0;
+        
     double dDI_dz=0.0;
 
     for(int k=Lyc_index_HI; k<(int)yi.size(); k++)
@@ -224,6 +226,8 @@ double compute_virtual_dDI_dz_Lyc_absorption(const vars_PDE_def &V,
 double compute_virtual_d2DI_dzdrho_Lyc_absorption(const vars_PDE_def &V,
                                                   const vector<double> &yi)
 {
+    if(!include_Ly_c_heating) return 0.0;
+
     double d2DI_dzdrho=0.0;
     
     for(int k=max(1, Lyc_index_HI); k<(int)yi.size()-1; k++)
@@ -256,36 +260,6 @@ double compute_DXHeI1s_Lyc_absorption(const vars_PDE_def &V,
 double compute_DXHeII1s_Lyc_absorption(const vars_PDE_def &V,
                                        const vector<double> &yi)
 { return include_HeII_Lyc ? compute_DX1s_Lyc_absorption(V.DXHeII1s_Lyc_x, V.DXHeII1sS_Lyc_x, yi) : 0.0; }
-
-//==================================================================================================
-void add_Lyc_collisions(double z, vars_PDE_def &V, double df_coll[])
-{
-    double dt_dz=-1.0/V.Hz/(1.0+z);
-    double Ne=V.Ne, Np=V.Np;
-    double Te=V.Te;
-
-    double NHI1s=define_PDE::Get_NHI1s();
-    double NHeI1s=define_PDE::Get_NHeI1s(), NHeII1s=define_PDE::Get_NHeII1s();
-
-    double NHI1s_eq=Ne*Np*gHI1s_eq(Te);
-    double NHeI1s_eq=Ne*V.NHeII*gHeI1s_eq(Te), NHeII1s_eq=Ne*V.NHeIII*gHeII1s_eq(Te);
-
-    // collisional ionization
-    double CicHI  =Cic_exp_Mihalas_HI_HeI(Ne, nu_ion_Lyc_HI(), Te, sigma_Lyc_HI_nuc());
-    double CicHeI =Cic_exp_Mihalas_HI_HeI(Ne, nu_ion_Lyc_HeI(), Te, sigma_Lyc_HeI_nuc());
-    double CicHeII=Cic_exp_Mihalas_HeII  (Ne, nu_ion_Lyc_HeII(), Te, sigma_Lyc_HeII_nuc());
-
-    double xec=const_h_kb*nu_ion_Lyc_HI()/Te;
-    df_coll[0]+=CicHI  * (NHI1s_eq  -NHI1s  *exp(-xec)) *dt_dz;
-
-    xec=const_h_kb*nu_ion_Lyc_HeI()/Te;
-    df_coll[1]+=CicHeI * (NHeI1s_eq -NHeI1s *exp(-xec)) *dt_dz;
-
-    xec=const_h_kb*nu_ion_Lyc_HeII()/Te;
-    df_coll[2]+=CicHeII* (NHeII1s_eq-NHeII1s*exp(-xec)) *dt_dz;
-
-    return;
-}
 
 //==================================================================================================
 //==================================================================================================

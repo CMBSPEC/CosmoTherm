@@ -292,6 +292,9 @@ void read_startup_data_parser(string filename,
     parser_read(pfc, "evolve Xe", ival, found, show_params);
     if(found) inp.SPDE_pars.def_PDE_vars.evolve_Xe=(bool)ival;
 
+    parser_read(pfc, "include collisions", ival, found, show_params);
+    if(found) inp.SPDE_pars.def_PDE_vars.include_collisions=ival;
+    
     //---------------------------------------------------------------------------------------------
     // annihilation cases
     //---------------------------------------------------------------------------------------------

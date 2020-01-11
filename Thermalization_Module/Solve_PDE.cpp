@@ -667,6 +667,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         //================================================================================
         // control of redshift variables
         //================================================================================
+        if(zin<=1500.0) time_fac=4.0;
         //if(RP.do_XH_XHe && zin<=10000.0) time_fac=25.0;
         
         if(inp_dPDE.include_Lyc_absorption)
@@ -674,8 +675,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
             update_errors_Lyc_all(Sol_D.xarr, Sz, define_PDE::Get_Tg(),
                                   cosm, zin, tols, ODE_Solver_info_PDE);
             
-            //if(zin<=5.0e+5) time_fac=10.0;
-            //if(zin<=1.5e+3) time_fac=25.0;
+            if(zin<=5.0e+5) time_fac=10.0;
+            if(zin<=1.5e+3) time_fac=25.0;
         }
 
         if(inp_dPDE.include_photon_injection_decay)
@@ -683,7 +684,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
             update_errors_photon_inject(Sol_D.xarr, settings.initial.x_dec,
                                         Sz, tols, ODE_Solver_info_PDE);
             
-            //if(zin<=1.5e+3) time_fac=10.0;
+            if(zin<=1.5e+3) time_fac=10.0;
         }
 
         //================================================================================
@@ -714,14 +715,14 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         //================================================================================
         int maxorder=6;                                // maximal order of implicit scheme
         
-        //if(inp_dPDE.include_Lyc_absorption && zin<1.0e+4) maxorder=5;
+        if(inp_dPDE.include_Lyc_absorption && zin<1.0e+4) maxorder=4;
             
         //--------------------------------------------------------------------------------
         // control overshooting
         //--------------------------------------------------------------------------------
         double zcrit=0.0; //( RP.do_XH_XHe ? zout : 0.0 ); zout; //
 
-        //if(inp_dPDE.include_Lyc_absorption && zin<=1.5e+3) zcrit=zout;
+        if(inp_dPDE.include_Lyc_absorption && zin<=5.0e+3) zcrit=zout;
         //if(inp_dPDE.include_photon_injection_decay && zin<=1.5e+3) zcrit=zout;
             
         //================================================================================

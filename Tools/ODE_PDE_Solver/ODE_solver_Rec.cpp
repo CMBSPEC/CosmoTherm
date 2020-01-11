@@ -3218,7 +3218,7 @@ namespace ODE_solver_Rec
                               const vector<double> &Jij, ODE_Solver_data &SD)
     {
         vector<double> JijN(neq);
-        double eps=1.0e-4;
+        double eps=1.0e-6;
 
         ODE_solver_jac_2p(neq, J, z, Dz, y, &JijN[0], SD);
 
@@ -3228,9 +3228,12 @@ namespace ODE_solver_Rec
             cout << " Element " << row << " " << J
                  << " inconsistent at relative level ~" << eps << endl;
             cout << " User == " << Jij[row] << " || Numerical == " << JijN[row] << endl;
+            cout << " neq == " << neq << " nODE == " << SD.nODE << endl;
+            cout << " k_ODE == " << SD.index_ODE << " k_OAE == " << SD.index_OAE << endl;
+
+            wait_f_r();
         }
 
-        //wait_f_r();
         return;
     }
 
@@ -3349,6 +3352,8 @@ namespace ODE_solver_Rec
             Jac_func(neq, J, z, Dz, y, &Jij[0], SD);
             
             for(; i<Jac.A.size() && J==Jac.col[i]; i++) Jac.A[i]=Jij[Jac.row[i]];
+            
+            //if(SD.check_jacobian) check_Jacobian_setup(neq, J, z, Dz, y, Jij, SD);
         }
     
         if(mess==1) cout << " Number of non-zero elements = " << Jac.A.size()
@@ -3491,7 +3496,7 @@ namespace ODE_solver_Rec
                           ODE_Solver_info.abs_vector[k]) ) )
                 { 
                     converged=0; 
-                    if(mess>=-2)
+                    if(mess>=2) // && zout < 1500)
                     {
                         cout << neq << " " << ODE_Solver_info.nODE << " ";
                         if(k<ODE_Solver_info.index_ODE) cout << " PDE: " << k << endl;

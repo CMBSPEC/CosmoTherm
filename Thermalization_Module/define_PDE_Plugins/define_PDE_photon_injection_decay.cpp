@@ -24,9 +24,8 @@ void add_photon_injection_decaying_particle(double z,
 
     double delta_t = abs(V.t_cos-V.inputs.derived.t_cosmic_in);
     double Gamma_dec=V.inputs.initial.Gamma_dec;
-    double dt_dz=-1.0/V.Hz/(1.0+z);
     double f_dec=V.inputs.derived.finj * tanh_switch(z, z_crit, 0.5*sig_dec*(1.0+z_crit));
-    double Ainj=dt_dz * f_dec * Gamma_dec * exp(-Gamma_dec*delta_t) * G21_Int_pl;
+    double Ainj= V.dt_dz * f_dec * Gamma_dec * exp(-Gamma_dec*delta_t) * G21_Int_pl;
     double eps = V.inputs.initial.eps;
     
 #ifdef OPENMP_ACTIVATED
@@ -83,9 +82,8 @@ void add_photon_absorption(double z,
     //double xav = V.inputs.initial.x_dec/(1.0+z);
     //double sig_dec=V.inputs.initial.sig_dec;
 
-    double dt_dz=-1.0/V.Hz/(1.0+z);
     double f_abs=1.0e-18 * pow(1.0+z, -3);
-    double Ainj=dt_dz * f_abs * G21_Int_pl;
+    double Ainj= V.dt_dz * f_abs * G21_Int_pl;
     
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for default(shared)

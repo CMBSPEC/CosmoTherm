@@ -210,9 +210,9 @@ double rel_tol=5.0e-4, abs_tol_min=1.0e-15;
 //==================================================================================================
 void update_errors_Lyc(Cosmos &cosm, double z, int nx, ODE_solver_accuracies &tols)
 {
-    tols.abs[nx+1]=rel_tol*cosm.X1s(z)/10.0;
-    tols.abs[nx+2]=rel_tol*cosm.XHeI1s(z)/10.0;
-    tols.abs[nx+3]=rel_tol*cosm.XHeII1s(z)/10.0;
+    tols.abs[nx+1]=max(rel_tol*cosm.X1s(z)/10.0, 1.0e-10);
+    tols.abs[nx+2]=max(rel_tol*cosm.XHeI1s(z)/10.0, 1.0e-10);
+    tols.abs[nx+3]=max(rel_tol*cosm.XHeII1s(z)/10.0, 1.0e-14); // late time needs ~1.0e-14
 
     return;
 }

@@ -16,6 +16,7 @@ void update_densities(double z, vars_PDE_def &DEF, double XHI=-1.0, double XHeI=
 
     // background values
     DEF.Hz    =DEF.cosm->H(z);
+    DEF.dt_dz =-1.0/(DEF.Hz*(1.0+z));
     DEF.t_cos =DEF.cosm->t(z);
     DEF.NH    =DEF.cosm->NH(z);
     DEF.NHe   =DEF.cosm->NHe(z);
@@ -30,7 +31,7 @@ void update_densities(double z, vars_PDE_def &DEF, double XHI=-1.0, double XHeI=
 
     // optical depths
     DEF.dtau_C_dt=const_cl*const_sigT*DEF.Ne;
-    DEF.dtau_C_dz=-DEF.dtau_C_dt/(DEF.Hz*(1.0+z));
+    DEF.dtau_C_dz=DEF.dtau_C_dt*DEF.dt_dz;
     DEF.alpha_h  =1.5*( DEF.Ne + DEF.NH + DEF.NHe);
     DEF.dyg_dlnz =const_kb_mec2*DEF.cosm->TCMB(z)*DEF.dtau_C_dt/DEF.Hz;
    

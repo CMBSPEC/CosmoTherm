@@ -56,7 +56,14 @@ struct initial_def_PDE_vars
     bool exclude_CMB;            //  0: include CMB blackbody for evolution [default]
                                  //  1: switch off CMB blackbody for evolution
     bool include_Lyc_absorption; // include HI, HeI and HeII Lyc absorption
+                                 //
     bool evolve_Xe;              //  0: no; 1: evolve XHI; 2: evolve XHI & XHeII;
+                                 //
+    int include_collisions;      // include collisional processes from ground-state
+                                 // 0: no collisions
+                                 // 1: include ionizations
+                                 // 2: heating terms
+                                 // [comment: not active if evolve_Xe=0]
     //==================================================================================
 
     // delta-function energy release around heating redshift z_h
@@ -102,6 +109,7 @@ struct initial_def_PDE_vars
         exclude_CMB=0;
         include_Lyc_absorption=0;
         evolve_Xe=0;
+        include_collisions=0;
         //
         f_h=z_h=0;
         f_ann=0.0;
@@ -313,7 +321,7 @@ struct vars_PDE_def
     //==============================================================================================
     // information about state of the solution
     //==============================================================================================
-    double Hz, Ne, NH, NHe, t_cos;
+    double Hz, Ne, NH, NHe, t_cos, dt_dz;
     double Np, NHI;
     double NHeI, NHeII, NHeIII;
     double Xe, Xp, XHI, XHeI, XHeII, XHeIII;

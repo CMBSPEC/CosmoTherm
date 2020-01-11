@@ -107,7 +107,7 @@ struct define_PDE_runflags
         coll_cooling=0;
         
         // settings for Jacobian matrix and population coupling
-        include_Xi_Dn_coupling=0;
+        include_Xi_Dn_coupling=1;
 
         // for compton scattering integrals
         indbuf_low=1;
@@ -166,6 +166,7 @@ const derived_def_PDE_vars& Get_derived_def_PDE(){ return def_PDE_thermalization
 // follow HI, HeI and HeII
 //
 //==================================================================================================
+#include "./define_PDE_Plugins/define_PDE_collisions.cpp"
 #include "./define_PDE_Plugins/define_PDE_Xi.cpp"
 
 //==================================================================================================
@@ -638,7 +639,7 @@ void def_drho_dz(double z,
     //==============================================================================================
     // return result after converting to redshift
     //==============================================================================================
-    drho_dz=-drho_dt / ((1.0+z)*DEF.Hz);
+    drho_dz= drho_dt * DEF.dt_dz;
     
     //==============================================================================================
     // photon emission cooling / heating
@@ -713,7 +714,7 @@ void def_d2rho_dzdrho(double z,
     //==============================================================================================
     // return result after converting to redshift
     //==============================================================================================
-    d2rho_dzdrho=-d2rho_dtdrho / ((1.0+z)*DEF.Hz);
+    d2rho_dzdrho= d2rho_dtdrho * DEF.dt_dz;
 
     //==============================================================================================
     // photon emission cooling / heating
@@ -914,7 +915,7 @@ void PDE_CODE_def(int neq, double z,
                 DEF.dXHeII1s_dz_phot=compute_DXHeII1s_Lyc_absorption(DEF, yi);
             }
 
-            evaluate_all_Xi_parts(z, XHI, XHeI, XHeII, DEF.Te, &f[ind_Te+1]);
+            evaluate_all_Xi_parts(z, XHI, XHeI, XHeII, DEF.Te, &f[ind_Te]);
         }
         
         //==========================================================================================
@@ -1092,10 +1093,13 @@ void PDE_CODE_def(int neq, double z,
             {
                 if(defs_run.escattering)
                 {
-                    double D_xg=dXe_dXi*DEF.Th_e*DEF.dtau_C_dz*pow(xi[ind], 2);
-                    f[ind]+=D_xg            *PDE_D.ddyi[ind];
-                    f[ind]+=D_xg*4.0/xi[ind]*PDE_D.dyi [ind];
-                    f[ind]+=D_xg*DEF.Fx.chi_x[ind]*(4.0/xi[ind]-DEF.Fx.xi_x[ind]);
+                    double x=xi[ind], xi_T=DEF.phi*DEF.Fx.xi_x[ind];
+                    double D_x=dXe_dXi*DEF.dtau_C_dz*DEF.Th_e*x*x;
+
+                    f[ind]+= D_x                *PDE_D.ddyi[ind];
+                    f[ind]+= D_x * (4.0/x+xi_T) *PDE_D.dyi [ind];
+                    f[ind]+= D_x * xi_T * (4.0/x+DEF.Fx.dlnxi_dx[ind]) * yi[ind];
+                    f[ind]+=-D_x * DEF.Dphi * DEF.Fx.chi_x[ind] * (4.0/x-DEF.Fx.xi_x[ind]);
                 }
             }
         
@@ -1113,7 +1117,7 @@ void PDE_CODE_def(int neq, double z,
     {
         f[ind_Te]=0.0;
         
-        // did partial integration by hand
+        // did partial integration by hand assuming Dn/npl << 1
         if(defs_run.include_distortion_Te_cooling)
             f[ind_Te]+= xi[col]*DEF.Fx.xi_x[col]-4.0*DEF.rho;
         
