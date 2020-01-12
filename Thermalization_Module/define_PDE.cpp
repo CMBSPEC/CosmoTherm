@@ -107,7 +107,7 @@ struct define_PDE_runflags
         coll_cooling=0;
         
         // settings for Jacobian matrix and population coupling
-        include_Xi_Dn_coupling=1;
+        include_Xi_Dn_coupling=0;
 
         // for compton scattering integrals
         indbuf_low=1;
@@ -660,21 +660,6 @@ void def_drho_dz(double z,
         //------------------------------------------------------------------------------------------
         drho_dz+=-(rho_g/DEF.G31) * dDI_dz / (DEF.alpha_h*DEF.Th_g);
     }
-    
-    //==============================================================================================
-    // add some heating terms like in Recfast++ module...
-    //==============================================================================================
-// JC: revisit
-//    double fvec[3]={0,0,0};
-//    evaluate_reionization_terms(z, DEF.Hz, DEF.Xp, DEF.XHeII, 0.0, 0.0, fvec);
-//
-//    if(z<1.5e+3 && defs_run.coll_cooling)
-//        evaluate_magnetic_field_heating_RF_colls(z, DEF.Hz, DEF.cosm->fHe(),
-//                                                 DEF.NH*1.0e+6, // RF in 1/m^3
-//                                                 DEF.Xp, DEF.XHeII, DEF.Te, fvec);
-//
-//    drho_dz+=fvec[2]/DEF.Tg;
-    //==============================================================================================
 
     return;
 }
@@ -735,29 +720,6 @@ void def_d2rho_dzdrho(double z,
         //------------------------------------------------------------------------------------------
         d2rho_dzdrho+=-(rho_g/DEF.G31) * d2DI_dzdrho / (DEF.alpha_h*DEF.Th_g);
     }
-
-    //==============================================================================================
-    // add some heating terms like in Recfast++ module...
-    //==============================================================================================
-// JC: revisit
-//    if(z<1.5e+3 && defs_run.coll_cooling)
-//    {
-//        double fvec[3];
-//        evaluate_magnetic_field_heating_RF_colls(z, DEF.Hz, DEF.cosm->fHe(),
-//                                                 DEF.NH*1.0e+6, // RF in 1/m^3
-//                                                 DEF.Xp, DEF.XHeII,
-//                                                 DEF.Te*(1.0-1.0e-8), fvec);
-//
-//        fvec[2]=-fvec[2];
-//        evaluate_magnetic_field_heating_RF_colls(z, DEF.Hz, DEF.cosm->fHe(),
-//                                                 DEF.NH*1.0e+6, // RF in 1/m^3
-//                                                 DEF.Xp, DEF.XHeII,
-//                                                 DEF.Te*(1.0+1.0e-8), fvec);
-//        fvec[2]/=DEF.Te*(2.0e-8);
-//
-//        d2rho_dzdrho+=fvec[2];
-//    }
-    //==============================================================================================
 
     return;
 }

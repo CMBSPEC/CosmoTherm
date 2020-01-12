@@ -15,7 +15,7 @@ namespace add_Lyc_absorption_functions
     //==============================================================================================
     bool include_level_departure   =0;  // departure of poluations
     bool include_departure_BB      =1;  // departure from blackbody part
-    bool include_HI_Lyc  =0;
+    bool include_HI_Lyc  =1;
     bool include_HeI_Lyc =1;
     bool include_HeII_Lyc=1;
     bool include_Ly_c_heating=0;
@@ -48,13 +48,17 @@ namespace add_Lyc_absorption_functions
     
     double gHeI1s_eq(double T)
     {
-        double mu_red=1.0/(1.0+const_me_mp/const_malpha_mp);
-        double qe=pow(TWOPI*const_me_gr*mu_red*const_kB*T/const_h/const_h, 1.5);
-        return 0.5/qe;
+        double mu_red=1.0; // /(1.0+const_me_mp/const_malpha_mp);
+        double qe=4.0*pow(TWOPI*const_me_gr*mu_red*const_kB*T/const_h/const_h, 1.5);
+        return 1.0/qe;
     }
     
     double gHeII1s_eq(double T)
     {
+        //cout.precision(16);
+        //cout << scientific << const_h_kb*nu_ion_Lyc_HI()*1.3806503000000001e-23 << endl;
+        //exit(0);
+        
         double mu_red=1.0/(1.0+const_me_mp/const_malpha_mp);
         double qe=pow(TWOPI*const_me_gr*mu_red*const_kB*T/const_h/const_h, 1.5);
         return 1.0/qe;
@@ -85,6 +89,8 @@ void add_Lyc_absorption_species(int k, double x, double xc, double Tg, double rh
     double Dneq=(include_departure_BB ? nbb_func(muc+xe)-nbb_func(x) : 0.0);
     double exp_mmuxe=exp(-muc-xe);
 
+    cout << log(N1s/NeNc_gT)-xec << " " << xec << " " << xe << endl;
+    
     double tauc= N1s * csigma * (1.0-exp_mmuxe);
     double Dxc=x-xc;
 
@@ -124,7 +130,7 @@ void add_Lyc_absorption(double z,
     double Ne=V.Ne, Np=V.Np;
     double Tg=V.Tg, Te=V.Te, rho=Te/Tg;
 
-    double NHI1s=define_PDE::Get_NHI1s();
+    double NHI1s =define_PDE::Get_NHI1s();
     double NHeI1s=define_PDE::Get_NHeI1s(), NHeII1s=define_PDE::Get_NHeII1s();
     
     double NHI1s_eq=Ne*Np*gHI1s_eq(Te);

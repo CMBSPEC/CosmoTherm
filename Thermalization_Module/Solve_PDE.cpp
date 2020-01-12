@@ -715,14 +715,14 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         //================================================================================
         int maxorder=6;                                // maximal order of implicit scheme
         
-        if(inp_dPDE.include_Lyc_absorption && zin<1.0e+4) maxorder=4;
+        if(inp_dPDE.include_Lyc_absorption && zin<1.0e+5) maxorder=4;
             
         //--------------------------------------------------------------------------------
         // control overshooting
         //--------------------------------------------------------------------------------
         double zcrit=0.0; //( RP.do_XH_XHe ? zout : 0.0 ); zout; //
 
-        if(inp_dPDE.include_Lyc_absorption && zin<=5.0e+3) zcrit=zout;
+        if(inp_dPDE.include_Lyc_absorption && zin<=5.0e+4) zcrit=zout;
         //if(inp_dPDE.include_photon_injection_decay && zin<=1.5e+3) zcrit=zout;
             
         //================================================================================

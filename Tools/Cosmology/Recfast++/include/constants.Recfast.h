@@ -109,8 +109,10 @@ namespace RECFAST_atomic_constants
     
     //====================================================================================================  
     // hydrogen
-    const double RF_EionH2s=(RF_L_H_ion-RF_L_H_alpha)*RF_cLight*RF_hPlanck; // H 2s ionization energy in [J] 
-    const double RF_E2s1sH = RF_L_H_alpha*RF_cLight*RF_hPlanck;             // H 2s energy from 1s in [J]
+    const double RF_EionH2s= 2.1786852627188769e-18/4.0;
+    const double RF_E2s1sH = 2.1786852627188769e-18*3.0/4.0;
+    //const double RF_EionH2s=(RF_L_H_ion-RF_L_H_alpha)*RF_cLight*RF_hPlanck; // H 2s ionization energy in [J]
+    //const double RF_E2s1sH = RF_L_H_alpha*RF_cLight*RF_hPlanck;             // H 2s energy from 1s in [J]
     
     // helium
     const double RF_EionHe2s=6.363254e-19;  // HeI 2s ionization energy in [J]      --> nu = 9.60336246 10^14 Hz

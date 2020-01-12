@@ -56,7 +56,12 @@ double Boltzmann(double E, double T ){ return max(1.0e-300, exp(-E/(RF_kBoltz*T)
 //========================================================================================
 double SahaBoltz(double gi, double gc, double ge, double E_ion, double T)
 {
-    double c1 = (RF_hPlanck/(2.0*RF_PI*RF_mElect)) * (RF_hPlanck/RF_kBoltz);
+    //cout.precision(16);
+    //cout << scientific << RF_kBoltz << " " << 2.1786852627188769e-18*3.0/4.0 << " " << RF_E2s1sH << endl;
+    //exit(1);
+    //double c1 = (RF_hPlanck/(2.0*RF_PI*RF_mElect)) * (RF_hPlanck/RF_kBoltz);
+    //double c1 = 1.0/(2.0*RF_PI*2.8645785911942749e+09 * 1.0e+4); // without mu_red_H
+    double c1 = 1.0/(2.0*RF_PI*2.8630193421268959e+09 * 1.0e+4); // with mu_red_H
     return (ge * gi/(2.0*gc) * pow(c1, 1.5) * pow(T, -1.5)
                * exp(min(680.0, E_ion/(RF_kBoltz*T))) );
 }
