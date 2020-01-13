@@ -89,7 +89,7 @@ void add_Lyc_absorption_species(int k, double x, double xc, double Tg, double rh
     double Dneq=(include_departure_BB ? nbb_func(muc+xe)-nbb_func(x) : 0.0);
     double exp_mmuxe=exp(-muc-xe);
 
-    cout << log(N1s/NeNc_gT)-xec << " " << xec << " " << xe << endl;
+    //cout << log(N1s/NeNc_gT)-xec << " " << xec << " " << xe << endl;
     
     double tauc= N1s * csigma * (1.0-exp_mmuxe);
     double Dxc=x-xc;
