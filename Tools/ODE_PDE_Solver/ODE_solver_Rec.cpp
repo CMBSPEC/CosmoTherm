@@ -374,6 +374,26 @@ namespace ODE_solver_Rec
         return 1;
     }
 
+    int check_convergence(double &resid, int neq, double tol,
+                          vector<double> &x, vector<double> &xi)
+    {
+        int iterate_again=-1;
+        resid=0.0;
+        
+        for(int i=0; i<neq; i++)
+        {
+            double dx=abs((xi[i]-x[i])/(1.0e-300+x[i]));
+            resid+=dx*dx;
+            
+            //cout << i << " " << dx << " " << xi[i] << endl;
+            if(dx>tol){ iterate_again=1; break; }
+        }
+        //wait_f_r("check_convergence");
+        resid=sqrt(resid)/neq;
+
+        return iterate_again;
+    }
+
     //===================================================================================
     // improved version with better error check
     //===================================================================================
@@ -381,27 +401,28 @@ namespace ODE_solver_Rec
                        vector<double> &x, int &max_iter, double &tol)
     {
         int neq=b.size();
-        double resid;
+        double normb = norm(b);
+        
+        // return for trivial equation A * x = 0
+        if(normb==0.0){ for(int i=0; i<neq; i++) x[i]=0.0; max_iter=0; return 0; }
+
         double rho_1=1.0, rho_2=1.0, alpha=1.0, beta=1.0, omega=1.0;
-        //
         vector<double> p(neq), phat(neq), s(neq), shat(neq);
         vector<double> t(neq), v(neq), r(neq), rtilde(neq);
         vector<double> invdiag(neq), xold;
         
+        double resid=0.0;
+        int iterate_again_max=4, iterate_again=iterate_again_max;
+
         //------------------------------------------------------
         // this is to precondition the Matrix (i.e. A=M*Atilde)
         // here simply the inverse diagonal elements are used
         //------------------------------------------------------
         Get_inverse_diags(Jac, invdiag);
-        
-        double normb = norm(b);
 
         //for(unsigned int i=0; i<x.size(); i++) cout << b[i] << " " << x[i] << " norm " << normb << endl;
         //wait_f_r();
 
-        // trivial equation A * x = 0
-        if(normb==0.0){ for(int i=0; i<neq; i++) x[i]=0.0; max_iter=0; return 5; }
-        
         //------------------------------------------------------
         // r = b - A*x
         //------------------------------------------------------
@@ -410,12 +431,12 @@ namespace ODE_solver_Rec
         rtilde = r;
         xold = x;
         
-        if ((resid = norm(r) / normb) <= tol)
-        {
-            tol = resid;
-            max_iter = 0;
-            return 0;
-        }
+//        if ((resid = norm(r) / normb) <= tol)
+//        {
+//            tol = resid;
+//            max_iter = 0;
+//            return 0;
+//        }
         
         for (int k = 1; k <= max_iter; k++)
         {
@@ -459,27 +480,16 @@ namespace ODE_solver_Rec
             rho_2 = rho_1;
             
             //------------------------------------------------------
-            // check result
+            // check result (and make sure it is the same n times)
             //------------------------------------------------------
-            bool iterate_again=0;
-            resid=0.0;
-            for(int i=0; i<neq; i++)
-            {
-                double dx=abs((x[i]-xold[i])/(1.0e-300+x[i]));
-                resid+=dx*dx;
-                if(dx>tol){ iterate_again=1; break; }
-            }
-            resid=sqrt(resid)/neq;
-            
+            iterate_again+=check_convergence(resid, neq, tol, xold, x);
+            iterate_again=min(iterate_again_max, iterate_again);
+
             //------------------------------------------------------
             // return result if converged
             //------------------------------------------------------
-            if(!iterate_again)
-            {
-                tol = resid;
-                max_iter = k;
-                return 0;
-            }
+            if(iterate_again==0)
+            { tol = resid; max_iter = k; return 0; }
             
             if (omega == 0) { tol = norm(r) / normb; return 3; }
             
@@ -487,6 +497,92 @@ namespace ODE_solver_Rec
         }
         
         tol = resid;
+        return 1;
+    }
+
+    //===================================================================================
+    // reimplemented version of stabilized BiCG without preconditioning (for now)
+    //===================================================================================
+    int BiCGSTAB_JC_III(const ODE_solver_matrix &Jac, const vector<double> &b,
+                        vector<double> &x, int &max_iter, double &tol)
+    {
+        int neq=b.size();
+        double normb = norm(b);
+        
+        // return for trivial equation A * x = 0
+        if(normb==0.0){ for(int i=0; i<neq; i++) x[i]=0.0; max_iter=0; return 0; }
+
+        double rho_i=0.0, rho_im1=1.0, omega_i=0.0, omega_im1=1.0;
+        double alpha=1.0, beta=0.0;
+        vector<double> pi(neq, 0.0), nui(neq, 0.0), xi(neq, 0.0);
+        vector<double> ri(neq, 0.0), rhat(neq, 0.0), h(neq, 0.0), s(neq, 0.0), t(neq, 0.0);
+
+        double resid=0.0;
+        int iterate_again_max=4, iterate_again=iterate_again_max;
+
+        //------------------------------------------------------
+        // r = b - A*x [i=0]
+        //------------------------------------------------------
+        A_times_b_is_c(Jac, x, ri);
+        for(int i=0; i<neq; i++) ri[i]=b[i]-ri[i];
+        rhat=ri;
+        
+        for (int k = 1; k <= max_iter; k++)
+        {
+            rho_i = dot(rhat, ri);
+            beta = (rho_i / rho_im1) * ( alpha / omega_im1);
+            
+            // update pim1 --> pi
+            for(int i=0; i<neq; i++) pi[i] = ri[i] + beta * (pi[i] - omega_im1 * nui[i]);
+
+            // update nuim1 --> nui
+            A_times_b_is_c(Jac, pi, nui);
+            alpha=rho_i/dot(rhat, nui);
+            
+            for(int i=0; i<neq; i++) h[i] = x[i] + alpha * pi[i];
+
+            //------------------------------------------------------
+            // check result
+            //------------------------------------------------------
+            //iterate_again=check_convergence(resid, neq, tol, x, h);
+
+            //------------------------------------------------------
+            // return result if converged
+            //------------------------------------------------------
+            //if(!iterate_again)
+            //{ x=h; tol = resid; max_iter = k; return 0; }
+            
+            //------------------------------------------------------
+            // otherwise continue with other part
+            //------------------------------------------------------
+            for(int i=0; i<neq; i++) s[i] = ri[i] - alpha * nui[i];
+            A_times_b_is_c(Jac, s, t);
+            
+            omega_i=dot(t, s)/dot(t, t);
+
+            for(int i=0; i<neq; i++) xi[i] = h[i] + omega_i * s[i];
+
+            //------------------------------------------------------
+            // check result (and make sure it is the same n times)
+            //------------------------------------------------------
+            iterate_again+=check_convergence(resid, neq, tol, x, xi);
+            iterate_again=min(iterate_again_max, iterate_again);
+
+            //------------------------------------------------------
+            // return result if converged
+            //------------------------------------------------------
+            if(iterate_again==0)
+            { x=xi; tol = resid; max_iter = k; return 0; }
+            
+            // update rim1 --> ri
+            for(int i=0; i<neq; i++) ri[i] = s[i] - omega_i * t[i];
+         
+            // switch variables
+            omega_im1=omega_i;
+            rho_im1=rho_i;
+            x=xi;
+        }
+
         return 1;
     }
 
@@ -651,6 +747,7 @@ namespace ODE_solver_Rec
         
         //ifail = BiCGSTAB_JC(Jac, b, x, maxit, tol);      // Solve linear system
         ifail = BiCGSTAB_JC_II(Jac, b, x, maxit, tol);      // Solve linear system
+        //ifail = BiCGSTAB_JC_III(Jac, b, x, maxit, tol);      // Solve linear system
 
         if(verbose>0 && ifail!=0)
         {
@@ -664,7 +761,7 @@ namespace ODE_solver_Rec
             if(isnan_JC(tol)) ifail=10;
         }
         
-        cout << " average tolerance achieved  : " << tol << " with " << maxit << " iterations" << endl;
+        if(verbose>0) cout << " average tolerance achieved  : " << tol << " with " << maxit << " iterations" << endl;
         
         return ifail;
     }    
@@ -3449,6 +3546,10 @@ namespace ODE_solver_Rec
                 //-----------------------------------------------------------------------
                 // solve equation for dY
                 //-----------------------------------------------------------------------
+//                ODE_Solver_Solve_LA_system(*ODE_Solver_info.Jacobian_ptr,
+//                                           ODE_Solver_info.F,
+//                                           ODE_Solver_info.dY, 1.0e-10, mess);
+
                 ODE_Solver_Solve_LA_system_Gaussian(*ODE_Solver_info.Jacobian_ptr,
                                                     ODE_Solver_info.F,
                                                     ODE_Solver_info.dY, mess);
