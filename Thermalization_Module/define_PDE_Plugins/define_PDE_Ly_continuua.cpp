@@ -18,25 +18,45 @@ namespace add_Lyc_absorption_functions
     bool include_HI_Lyc  =1;
     bool include_HeI_Lyc =1;
     bool include_HeII_Lyc=1;
-    bool include_Ly_c_heating=0;
+    bool include_Ly_c_heating=1;
 
     //==============================================================================================
     // variables and functions
     //==============================================================================================
     Photoionization_cross_section_SH LycHI(1, 0, 1, 1.0);
     Photoionization_cross_section_SH LycHeII(1, 0, 2, const_malpha_mp);
-    
-    double sigma_Lyc_HI(double nu){ return LycHI.sig_phot_ion(nu); }
-    double sigma_Lyc_HI_nuc(){ return LycHI.sig_phot_ion_nuc(); }
+
+    double smoothing_function(double nu_nuc){ return exp(-pow((nu_nuc-1.0)/0.01, 2)/2.0); }
+
     double nu_ion_Lyc_HI(){ return LycHI.Get_nu_ionization(); }
+    double sigma_Lyc_HI_nuc(){ return LycHI.sig_phot_ion_nuc(); }
+    double sigma_Lyc_HI(double nu)
+    {
+        //cout << nu/nu_ion_Lyc_HI() << endl;
+        //wait_f_r();
+        
+        if(nu<=nu_ion_Lyc_HI())
+            return sigma_Lyc_HI_nuc()*smoothing_function(nu/nu_ion_Lyc_HI());
+        else return LycHI.sig_phot_ion(nu);
+    }
     
-    double sigma_Lyc_HeI(double nu){ return LycHI.sig_phot_ion(nu*13.6/26.6); }
-    double sigma_Lyc_HeI_nuc(){ return LycHI.sig_phot_ion_nuc(); }
     double nu_ion_Lyc_HeI(){ return 26.6/13.6*LycHI.Get_nu_ionization(); }
-    
-    double sigma_Lyc_HeII(double nu){ return LycHeII.sig_phot_ion(nu); }
-    double sigma_Lyc_HeII_nuc(){ return LycHeII.sig_phot_ion_nuc(); }
+    double sigma_Lyc_HeI_nuc(){ return LycHI.sig_phot_ion_nuc(); }
+    double sigma_Lyc_HeI(double nu)
+    {
+        if(nu<=nu_ion_Lyc_HeI())
+            return sigma_Lyc_HeI_nuc()*smoothing_function(nu/nu_ion_Lyc_HeI());
+        else return LycHI.sig_phot_ion(nu*13.6/26.6);
+    }
+
     double nu_ion_Lyc_HeII(){ return LycHeII.Get_nu_ionization(); }
+    double sigma_Lyc_HeII_nuc(){ return LycHeII.sig_phot_ion_nuc(); }
+    double sigma_Lyc_HeII(double nu)
+    {
+        if(nu<=nu_ion_Lyc_HeII())
+            return sigma_Lyc_HeII_nuc()*smoothing_function(nu/nu_ion_Lyc_HeII());
+        else return LycHeII.sig_phot_ion(nu);
+    }
     
     // g(T) == f(T) exp(-xc)
     double gHI1s_eq(double T)
@@ -156,9 +176,9 @@ void add_Lyc_absorption(double z,
         double xc=const_h_kb*nu_ion_Lyc_HI()/Tg, csigma;
         
         // safe HI Ly-c index for faster integral evaluation [safty buffer of -10 added]
-        if(xi[k]>=xc && !index_is_set) { Lyc_index_HI=max(0, k-10); index_is_set=1; }
+        if(xi[k]>=xc/2.0 && !index_is_set) { Lyc_index_HI=max(0, k-10); index_is_set=1; }
 
-        if(xi[k]>=xc && include_HI_Lyc)
+        if(xi[k]>=xc/2.0 && include_HI_Lyc)
         {
             csigma=kappa_Lyc*sigma_Lyc_HI(xi[k]*Tg/const_h_kb);
             add_Lyc_absorption_species(k, xi[k], xc, Tg, rho,
@@ -168,7 +188,7 @@ void add_Lyc_absorption(double z,
         }
 
         xc=const_h_kb*nu_ion_Lyc_HeI()/Tg;
-        if(xi[k]>=xc && include_HeI_Lyc)
+        if(xi[k]>=xc/2.0 && include_HeI_Lyc)
         {
             csigma=kappa_Lyc*sigma_Lyc_HeI(xi[k]*Tg/const_h_kb);
             add_Lyc_absorption_species(k, xi[k], xc, Tg, rho,
@@ -178,7 +198,7 @@ void add_Lyc_absorption(double z,
         }
 
         xc=const_h_kb*nu_ion_Lyc_HeII()/Tg;
-        if(xi[k]>=xc && include_HeII_Lyc)
+        if(xi[k]>=xc/2.0 && include_HeII_Lyc)
         {
             csigma=kappa_Lyc*sigma_Lyc_HeII(xi[k]*Tg/const_h_kb);
             add_Lyc_absorption_species(k, xi[k], xc, Tg, rho,

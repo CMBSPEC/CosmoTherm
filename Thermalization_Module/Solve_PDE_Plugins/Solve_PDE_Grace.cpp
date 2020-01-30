@@ -833,8 +833,8 @@ void output_Grace_high_frequency_case(double zout,
 
     free_spline_JC(mem);
     
-    //wait_f_r();
-    
+    //if(zout < 5000.0) wait_f_r();
+
     return;
 }
 
@@ -1111,7 +1111,7 @@ void output_Grace_normal_output(double zout, bool write_to_disk,
     
     free_spline_JC(mem);
     
-    //wait_f_r();
+    //if(zout < 5000.0) wait_f_r();
     
     return;
 }

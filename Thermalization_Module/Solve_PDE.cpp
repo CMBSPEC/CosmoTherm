@@ -667,6 +667,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         //================================================================================
         // control of redshift variables
         //================================================================================
+        //if(zin<=3000.0) time_fac=100.0;
         if(zin<=1500.0) time_fac=4.0;
         //if(RP.do_XH_XHe && zin<=10000.0) time_fac=25.0;
         
@@ -722,7 +723,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         //--------------------------------------------------------------------------------
         double zcrit=0.0; //( RP.do_XH_XHe ? zout : 0.0 ); zout; //
 
-        if(inp_dPDE.include_Lyc_absorption && zin<=5.0e+4) zcrit=zout;
+        //if(inp_dPDE.include_Lyc_absorption && zin<=5.0e+4) zcrit=zout;
         //if(inp_dPDE.include_photon_injection_decay && zin<=1.5e+3) zcrit=zout;
             
         //================================================================================
