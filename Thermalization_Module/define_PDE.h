@@ -354,11 +354,9 @@ struct vars_PDE_def
     //==============================================================================================
     // Gaunt factor data for passing on and avoiding updates
     //==============================================================================================
-    vector<double> K_Lyc_x, dK_drho_Lyc_x;
-    vector<double> KS_Lyc_x, dKS_drho_Lyc_x;
+    vector<double> Cx_HI1s, Cx_HeI1s, Cx_HeII1s;
+    vector<double> CxS_HI1s, CxS_HeI1s, CxS_HeII1s;
     
-    vector<double> DXHI1s_Lyc_x, DXHeI1s_Lyc_x, DXHeII1s_Lyc_x;
-    vector<double> DXHI1sS_Lyc_x, DXHeI1sS_Lyc_x, DXHeII1sS_Lyc_x;
     double dXHI1s_dz_phot, dXHeI1s_dz_phot, dXHeII1s_dz_phot;
 
     double (*Gaunt)(double x, double Tg, double Te,
@@ -438,9 +436,6 @@ namespace define_PDE
     double Get_dXHI1s_dz_phot();            // HI Ly-c net rate correction
     double Get_dXHeI1s_dz_phot();           // HeI Ly-c net rate correction
     double Get_dXHeII1s_dz_phot();          // HeII Ly-c net rate correction
-    double Get_ddXHI1s_dzdyi_phot(int i);   // HI Ly-c net rate correction for each frequency
-    double Get_ddXHeI1s_dzdyi_phot(int i);  // HeI Ly-c net rate correction for each frequency
-    double Get_ddXHeII1s_dzdyi_phot(int i); // HeII Ly-c net rate correction for each frequency
 
     double Get_Tg_i();
     double Get_Tg_rho_i();

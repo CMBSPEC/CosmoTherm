@@ -863,8 +863,8 @@ void PDE_CODE_def(int neq, double z,
             //--------------------------------------------------------------------------------------
             if(Get_initial_def_PDE().include_Lyc_absorption)
             {
-                DEF.dXHI1s_dz_phot  =compute_DXHI1s_Lyc_absorption(DEF, yi);
-                DEF.dXHeI1s_dz_phot =compute_DXHeI1s_Lyc_absorption(DEF, yi);
+                DEF.dXHI1s_dz_phot  =compute_DXHI1s_Lyc_absorption  (DEF, yi);
+                DEF.dXHeI1s_dz_phot =compute_DXHeI1s_Lyc_absorption (DEF, yi);
                 DEF.dXHeII1s_dz_phot=compute_DXHeII1s_Lyc_absorption(DEF, yi);
             }
 
@@ -1086,9 +1086,10 @@ void PDE_CODE_def(int neq, double z,
         // coupling of populations to distortions part
         if(Get_initial_def_PDE().evolve_Xe && defs_run.include_Xi_Dn_coupling)
         {
-            f[ind_Te+1]+=define_PDE::Get_ddXHI1s_dzdyi_phot(col);
-            f[ind_Te+2]+=define_PDE::Get_ddXHeI1s_dzdyi_phot(col);
-            f[ind_Te+3]+=define_PDE::Get_ddXHeII1s_dzdyi_phot(col);
+            double fac=compute_N_g(DEF.Tg, 1.0)/DEF.NH * DEF.Int_wx2[col];
+            f[ind_Te+1]+=DEF.Cx_HI1s[col] * fac;
+            f[ind_Te+2]+=DEF.Cx_HeI1s[col] * fac;
+            f[ind_Te+3]+=DEF.Cx_HeII1s[col] * fac;
         }
     }
 

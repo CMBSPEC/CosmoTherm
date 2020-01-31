@@ -22,18 +22,13 @@ void initialze_PDE_def_vars_x(int emission_mode, const vector<double> &xa,
     //==============================================================================================
     // BR, DC and Ly-c emission
     //==============================================================================================
-    DEF.K_Lyc_x.resize(nx, 0.0);
-    DEF.dK_drho_Lyc_x.resize(nx, 0.0);
-    DEF.KS_Lyc_x.resize(nx, 0.0);
-    DEF.dKS_drho_Lyc_x.resize(nx, 0.0);
+    DEF.Cx_HI1s.resize(nx, 0.0);
+    DEF.Cx_HeI1s.resize(nx, 0.0);
+    DEF.Cx_HeII1s.resize(nx, 0.0);
     
-    DEF.DXHI1s_Lyc_x.resize(nx, 0.0);
-    DEF.DXHeI1s_Lyc_x.resize(nx, 0.0);
-    DEF.DXHeII1s_Lyc_x.resize(nx, 0.0);
-    
-    DEF.DXHI1sS_Lyc_x.resize(nx, 0.0);
-    DEF.DXHeI1sS_Lyc_x.resize(nx, 0.0);
-    DEF.DXHeII1sS_Lyc_x.resize(nx, 0.0);
+    DEF.CxS_HI1s.resize(nx, 0.0);
+    DEF.CxS_HeI1s.resize(nx, 0.0);
+    DEF.CxS_HeII1s.resize(nx, 0.0);
 
     if(emission_mode<0){ defs_run.emission=0; }
     else if(emission_mode==0){ DEF.Gaunt=Gaunt_fac_DC_BR; }
