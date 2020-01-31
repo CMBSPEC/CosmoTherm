@@ -669,7 +669,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         // control of redshift variables
         //================================================================================
         //if(zin<=3000.0) time_fac=100.0;
-        if(zin<=1500.0) time_fac=4.0;
+        //if(zin<=1500.0) time_fac=4.0;
         //if(RP.do_XH_XHe && zin<=10000.0) time_fac=25.0;
         
         if(inp_dPDE.include_Lyc_absorption)
@@ -686,6 +686,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
             update_errors_photon_inject(Sol_D.xarr, settings.initial.x_dec,
                                         Sz, tols, ODE_Solver_info_PDE);
             
+            if(zin<=5.0e+5) time_fac=5.0;
             if(zin<=1.5e+3) time_fac=10.0;
         }
 
@@ -718,7 +719,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         int maxorder=6;                                // maximal order of implicit scheme
         
         if(inp_dPDE.include_Lyc_absorption && zin<1.0e+5) maxorder=4;
-            
+        if(inp_dPDE.include_photon_injection_decay && zin<1.0e+5) maxorder=4;
+
         //--------------------------------------------------------------------------------
         // control overshooting
         //--------------------------------------------------------------------------------
@@ -737,7 +739,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         // approximate update for ye-parameter & Gi integrals
         //================================================================================
         update_ye(zout, dz);
-        update_DGi_Integrals(Sol_D.xarr, Sz.y, PDE_D.LG.Int_li);
+        update_DGi_Integrals(Sol_D.xarr, Sz.y);
 
         //================================================================================
         double Tz=cosm.TCMB(zout);

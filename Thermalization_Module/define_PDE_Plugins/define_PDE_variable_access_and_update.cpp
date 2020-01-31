@@ -96,12 +96,11 @@ void update_ye(double z, double Dz)
 // update Gi integrals
 //==================================================================================================
 void update_DGi_Integrals(const vector<double> &xarr,
-                          const vector<double> &yarr,
-                          const vector<double> Int_li)
+                          const vector<double> &yarr)
 {
     vars_PDE_def &DEF=def_PDE_thermalization_Vars;
     
-    compute_DGi_Integrals(xarr, yarr, Int_li, DEF.G31, DEF.DG31, DEF.G21, DEF.DG21);
+    compute_DGi_Integrals(xarr, yarr, DEF.Int_wx3, DEF.G31, DEF.DG31, DEF.G21, DEF.DG21);
     
     return;
 }

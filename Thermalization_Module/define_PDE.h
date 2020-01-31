@@ -464,9 +464,8 @@ double compute_rho_g(double Tg, double G31=6.493939402266829);
 void update_ye(double z, double Dz);
 double compute_Drho_rho(double ze, double z);
 double compute_DHz_Hz(double ze, double z);
-void update_DGi_Integrals(const vector<double> &xarr,
-                          const vector<double> &yarr,
-                          const vector<double> Int_li);
+
+void update_DGi_Integrals(const vector<double> &xarr, const vector<double> &yarr);
 
 //==================================================================================================
 //

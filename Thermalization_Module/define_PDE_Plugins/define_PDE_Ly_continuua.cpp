@@ -14,11 +14,11 @@ namespace add_Lyc_absorption_functions
     // settings
     //==============================================================================================
     bool include_level_departure   =0;  // departure of poluations
-    bool include_departure_BB      =1;  // departure from blackbody part
+    bool include_departure_BB      =0;  // departure from blackbody part
     bool include_HI_Lyc  =1;
     bool include_HeI_Lyc =1;
     bool include_HeII_Lyc=1;
-    bool include_Ly_c_heating=1;
+    bool include_Ly_c_heating=0;
 
     //==============================================================================================
     // variables and functions
@@ -142,7 +142,6 @@ void add_Lyc_absorption_species(int k, double x, double xc, double Tg, double rh
 void add_Lyc_absorption(double z,
                         vars_PDE_def &V,
                         const vector<double> &xi,
-                        const vector<double> &Int_li,
                         vector<double> &Ci,
                         vector<double> &Di)
 {
@@ -206,25 +205,6 @@ void add_Lyc_absorption(double z,
                                        Ci[k], Di[k], V,
                                        V.DXHeII1s_Lyc_x[k], V.DXHeII1sS_Lyc_x[k]);
         }
-
-        //------------------------------------------------------------------------------------------
-        // convert to integral bin
-        //------------------------------------------------------------------------------------------
-        double Int_fac=pow(xi[k], 2) * Int_li[k];
-            
-        V.K_Lyc_x       [k]*=Int_fac;
-        V.dK_drho_Lyc_x [k]*=Int_fac;
-
-        V.KS_Lyc_x      [k]*=Int_fac;
-        V.dKS_drho_Lyc_x[k]*=Int_fac;
-        
-        V.DXHI1s_Lyc_x  [k]*=Int_fac;
-        V.DXHeI1s_Lyc_x [k]*=Int_fac;
-        V.DXHeII1s_Lyc_x[k]*=Int_fac;
-        
-        V.DXHI1sS_Lyc_x  [k]*=Int_fac;
-        V.DXHeI1sS_Lyc_x [k]*=Int_fac;
-        V.DXHeII1sS_Lyc_x[k]*=Int_fac;
     }
 
     return;
