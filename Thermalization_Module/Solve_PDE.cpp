@@ -726,8 +726,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         //--------------------------------------------------------------------------------
         double zcrit=0.0; //( RP.do_XH_XHe ? zout : 0.0 ); zout; //
 
-        //if(inp_dPDE.include_Lyc_absorption && zin<=5.0e+4) zcrit=zout;
-        //if(inp_dPDE.include_photon_injection_decay && zin<=1.5e+3) zcrit=zout;
+        if(inp_dPDE.include_Lyc_absorption && zin<=5.0e+4) zcrit=zout;
+        if(inp_dPDE.include_photon_injection_decay && zin<=5.0e+4) zcrit=zout;
             
         //================================================================================
         // this is where the ODE is solved

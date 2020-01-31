@@ -18,7 +18,6 @@ namespace add_Lyc_absorption_functions
     bool include_HI_Lyc  =1;
     bool include_HeI_Lyc =1;
     bool include_HeII_Lyc=1;
-    bool include_Ly_c_heating=0;
 
     //==============================================================================================
     // variables and functions
@@ -98,10 +97,18 @@ void add_Lyc_absorption_species(int k, double x, double xc, double Tg, double rh
                                 double N1s, double NeNc_gT, double csigma,
                                 double &Ci, double &Di, double &Ci_Lyc, double &Di_Lyc)
 {
+    //-----------------------------------------------------------------
+    // each terms is dnx/dt = - c sig * N1s * (1.0-exp(-muc-xe)) * Dn
+    // Te energy contribution d2DI/dxdt = x^2 (x-xc) dnx/dt
+    // Te energy rho derivative d3DI/dxdtdrho = x^2 (x-xc) dnx/dtdrho
+    //-----------------------------------------------------------------
+    // in addition due to departure from equilibrium we have
+    // dnx/dt|_eq = c sig * N1s * (1.0-exp(-muc-xe)) (neq-nbb(xi))
+    //-----------------------------------------------------------------
     double xe=x/rho, xec=xc/rho;
 
     // chemical potential and derivative d(muc+xe)/drho
-    double muc        =(include_level_departure ? log(N1s/NeNc_gT)-xec : 0.0    );
+    double muc=(include_level_departure ? log(N1s/NeNc_gT)-xec : 0.0    );
 
     // departure from equilibrium with respect to bb part
     double Dneq=(include_departure_BB ? nbb_func(muc+xe)-nbb_func(x) : 0.0);
@@ -110,13 +117,13 @@ void add_Lyc_absorption_species(int k, double x, double xc, double Tg, double rh
     double tauc= N1s * csigma * (1.0-exp_mmuxe);
 
     // absorption terms
-    Ci+=-tauc;
-    Di+= tauc * Dneq;
-
-    // photo-ionization rates
     Ci_Lyc=-tauc;
     Di_Lyc= tauc * Dneq;
     
+    // total absorption terms
+    Ci+=Ci_Lyc;
+    Di+=Di_Lyc;
+
     return;
 }
 
@@ -137,14 +144,6 @@ void add_Lyc_absorption(double z,
     double NHI1s_eq=Ne*Np*gHI1s_eq(Te);
     double NHeI1s_eq=Ne*V.NHeII*gHeI1s_eq(Te), NHeII1s_eq=Ne*V.NHeIII*gHeII1s_eq(Te);
     
-    //-----------------------------------------------------------------
-    // each terms is dnx/dt = - c sig * N1s * (1.0-exp(-muc-xe)) * Dn
-    // Te energy contribution d2DI/dxdt = x^2 (x-xc) dnx/dt
-    // Te energy rho derivative d3DI/dxdtdrho = x^2 (x-xc) dnx/dtdrho
-    //-----------------------------------------------------------------
-    // in addition due to departure from equilibrium we have
-    // dnx/dt|_eq = c sig * N1s * (1.0-exp(-muc-xe)) (neq-nbb(xi))
-    //-----------------------------------------------------------------
     bool index_is_set=0;
 
     for(int k=Lyc_index_HI; k<(int)xi.size(); k++)
@@ -209,6 +208,15 @@ double compute_DXHeI1s_Lyc_absorption(const vars_PDE_def &V, const vector<double
 
 double compute_DXHeII1s_Lyc_absorption(const vars_PDE_def &V, const vector<double> &yi)
 { return include_HeII_Lyc ? compute_DX1s_Lyc_absorption(V, V.Cx_HeII1s, V.CxS_HeII1s, yi) : 0.0; }
+
+void update_all_Lyc_net_rates(vars_PDE_def &V, const vector<double> &yi)
+{
+    V.dXHI1s_dz_phot  =compute_DXHI1s_Lyc_absorption  (V, yi);
+    V.dXHeI1s_dz_phot =compute_DXHeI1s_Lyc_absorption (V, yi);
+    V.dXHeII1s_dz_phot=compute_DXHeII1s_Lyc_absorption(V, yi);
+    
+    return;
+}
 
 //==================================================================================================
 //==================================================================================================

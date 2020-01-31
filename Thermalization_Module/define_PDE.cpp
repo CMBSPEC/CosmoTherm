@@ -484,6 +484,7 @@ void def_thermalization_matter_emission(double z, const vector<double> &xi,
 //==========================================================================================
 void compute_rho_derivative_from_emission_terms(double z, double Drho,
                                                 const vector<double> &xi,
+                                                const vector<double> &yi,
                                                 vector<double> &dCem, vector<double> &dDem,
                                                 // will contain dDX_drho afterwards
                                                 double f_Te[])
@@ -495,18 +496,37 @@ void compute_rho_derivative_from_emission_terms(double z, double Drho,
     //double dDrho=DEF.rho*1.0e-9;
     double dDrho=Drho*1.0e-6+1.0e-15;
     
+    //------------------------------------------------------------------------------------------
+    // terms f(rho+Drho)
+    //------------------------------------------------------------------------------------------
     update_temperatures(z, DEF, Drho-dDrho);
     def_thermalization_matter_emission(z, xi, dCem, dDem, 1);  // dCem and dDem reset
     
-    for(int ind=1; ind<nx-1; ind++){dCem[ind]*=-1.0; dDem[ind]*=-1.0;} // prepare derivative
+    for(int ind=1; ind<nx-1; ind++){ dCem[ind]*=-1.0; dDem[ind]*=-1.0; } // prepare derivative
     
-    if(iV.evolve_Xe)
+    //------------------------------------------------------------------------------------------
+    // terms from Lyc
+    //------------------------------------------------------------------------------------------
+    DEF.dDI_dzdrho_Lyc=0.0;
+    if(Get_initial_def_PDE().include_Lyc_absorption)
     {
-        f_Te[1]=-define_PDE::Get_dXHI1s_dz_phot();
-        f_Te[2]=-define_PDE::Get_dXHeI1s_dz_phot();
-        f_Te[3]=-define_PDE::Get_dXHeII1s_dz_phot();
+        update_all_Lyc_net_rates(DEF, yi);
+
+        DEF.dDI_dzdrho_Lyc-=nu_ion_Lyc_HI()   * define_PDE::Get_dXHI1s_dz_phot();
+        DEF.dDI_dzdrho_Lyc-=nu_ion_Lyc_HeI()  * define_PDE::Get_dXHeI1s_dz_phot();
+        DEF.dDI_dzdrho_Lyc-=nu_ion_Lyc_HeII() * define_PDE::Get_dXHeII1s_dz_phot();
+    
+        if(iV.evolve_Xe)
+        {
+            f_Te[1]=-define_PDE::Get_dXHI1s_dz_phot();
+            f_Te[2]=-define_PDE::Get_dXHeI1s_dz_phot();
+            f_Te[3]=-define_PDE::Get_dXHeII1s_dz_phot();
+        }
     }
 
+    //------------------------------------------------------------------------------------------
+    // terms f(rho-Drho)
+    //------------------------------------------------------------------------------------------
     update_temperatures(z, DEF, Drho+dDrho);
     def_thermalization_matter_emission(z, xi, dCem, dDem, 0);  // difference obtained
 
@@ -517,16 +537,33 @@ void compute_rho_derivative_from_emission_terms(double z, double Drho,
         dDem[ind]/=(2.0*dDrho);
     }
 
-    if(iV.evolve_Xe)
+    //------------------------------------------------------------------------------------------
+    // terms from Lyc
+    //------------------------------------------------------------------------------------------
+    if(Get_initial_def_PDE().include_Lyc_absorption)
     {
-        f_Te[1]+=define_PDE::Get_dXHI1s_dz_phot();
-        f_Te[2]+=define_PDE::Get_dXHeI1s_dz_phot();
-        f_Te[3]+=define_PDE::Get_dXHeII1s_dz_phot();
-        
-        for(int k=1; k<=3; k++) f_Te[k]/=(2.0*dDrho);
-    }
+        update_all_Lyc_net_rates(DEF, yi);
 
+        DEF.dDI_dzdrho_Lyc+=nu_ion_Lyc_HI()   * define_PDE::Get_dXHI1s_dz_phot();
+        DEF.dDI_dzdrho_Lyc+=nu_ion_Lyc_HeI()  * define_PDE::Get_dXHeI1s_dz_phot();
+        DEF.dDI_dzdrho_Lyc+=nu_ion_Lyc_HeII() * define_PDE::Get_dXHeII1s_dz_phot();
+        
+        double fac = DEF.NH/compute_N_g(DEF.Tg, 1.0) * const_h_kb/DEF.Tg;
+        DEF.dDI_dzdrho_Lyc*=fac/(2.0*dDrho);
+
+        if(iV.evolve_Xe)
+        {
+            f_Te[1]+=define_PDE::Get_dXHI1s_dz_phot();
+            f_Te[2]+=define_PDE::Get_dXHeI1s_dz_phot();
+            f_Te[3]+=define_PDE::Get_dXHeII1s_dz_phot();
+            
+            for(int k=1; k<=3; k++) f_Te[k]/=(2.0*dDrho);
+        }
+    }
+    
+    //------------------------------------------------------------------------------------------
     // reset rho-dependent values
+    //------------------------------------------------------------------------------------------
     update_temperatures(z, DEF, Drho);
     
     return;
@@ -643,11 +680,17 @@ void def_drho_dz(double z,
         // == int x^3 dn_dz dx
         double dDI_dz=compute_dDI_dz_emission(z, xi, yi, DEF.Int_wx3, DEF.Cem, DEF.Dem);
 
-//        //------------------------------------------------------------------------------------------
-//        // add virtual cooling term from fact that photons are recombing Ly-c heating term
-//        //------------------------------------------------------------------------------------------
+        //------------------------------------------------------------------------------------------
+        // subtract terms from Lyc that are lost for ionization
+        //------------------------------------------------------------------------------------------
+        // == - xc * int x^2 dn_dz dx
 //        if(Get_initial_def_PDE().include_Lyc_absorption)
-//            dDI_dz+=compute_virtual_dDI_dz_Lyc_absorption(DEF, yi);
+//        {
+//            double fac = DEF.NH/compute_N_g(DEF.Tg, 1.0) * const_h_kb/DEF.Tg;
+//            dDI_dz-=fac*nu_ion_Lyc_HI()   * define_PDE::Get_dXHI1s_dz_phot();
+//            dDI_dz-=fac*nu_ion_Lyc_HeI()  * define_PDE::Get_dXHeI1s_dz_phot();
+//            dDI_dz-=fac*nu_ion_Lyc_HeII() * define_PDE::Get_dXHeII1s_dz_phot();
+//        }
         
         //------------------------------------------------------------------------------------------
         // convert int x^3 dn_dt dx to drho/dz
@@ -703,10 +746,9 @@ void def_d2rho_dzdrho(double z,
         double d2DI_dzdrho=compute_dDI_dz_emission(z, xi, yi, DEF.Int_wx3, DEF.dCem_drho, DEF.dDem_drho);
         
 //        //------------------------------------------------------------------------------------------
-//        // add virtual cooling term from fact that photons are recombing Ly-c heating term
+//        // subtract terms from Lyc that are lost for ionization
 //        //------------------------------------------------------------------------------------------
-//        if(Get_initial_def_PDE().include_Lyc_absorption)
-//            d2DI_dzdrho+=compute_virtual_d2DI_dzdrho_Lyc_absorption(DEF, yi);
+//        if(Get_initial_def_PDE().include_Lyc_absorption) d2DI_dzdrho+=DEF.dDI_dzdrho_Lyc;
         
         //------------------------------------------------------------------------------------------
         // convert int x^3 dn_dt dx to d2rho/dzdrho
@@ -717,6 +759,7 @@ void def_d2rho_dzdrho(double z,
     return;
 }
 
+//==================================================================================================
 void def_drho_dzdXe(double z,
                     const vector<double> &xi,
                     const vector<double> &yi,
@@ -848,6 +891,11 @@ void PDE_CODE_def(int neq, double z,
             f[i]+=PDE_D.Di[i];
         }
         
+        //------------------------------------------------------------------------------------------
+        // update Ly-c terms [needed heating and Xe evolution]
+        //------------------------------------------------------------------------------------------
+        if(Get_initial_def_PDE().include_Lyc_absorption) update_all_Lyc_net_rates(DEF, yi);
+
         //==========================================================================================
         // ODE for Drho
         //==========================================================================================
@@ -856,20 +904,7 @@ void PDE_CODE_def(int neq, double z,
         //==========================================================================================
         // follow ground-state populations
         //==========================================================================================
-        if(iV.evolve_Xe)
-        {
-            //--------------------------------------------------------------------------------------
-            // add Ly-c terms
-            //--------------------------------------------------------------------------------------
-            if(Get_initial_def_PDE().include_Lyc_absorption)
-            {
-                DEF.dXHI1s_dz_phot  =compute_DXHI1s_Lyc_absorption  (DEF, yi);
-                DEF.dXHeI1s_dz_phot =compute_DXHeI1s_Lyc_absorption (DEF, yi);
-                DEF.dXHeII1s_dz_phot=compute_DXHeII1s_Lyc_absorption(DEF, yi);
-            }
-
-            evaluate_all_Xi_parts(z, XHI, XHeI, XHeII, DEF.Te, &f[ind_Te]);
-        }
+        if(iV.evolve_Xe) evaluate_all_Xi_parts(z, XHI, XHeI, XHeII, DEF.Te, &f[ind_Te]);
         
         //==========================================================================================
         // add atomic emission and absorption term
@@ -919,23 +954,23 @@ void PDE_CODE_def(int neq, double z,
     // Jacobian matrix dense but can be treated as a perturbation.
     //
     //==============================================================================================
-/*    if(col==-2)
-    {
-        cout << " correction evaluation " << endl;
-        for(int i=0; i<neq; i++) f[i]=0.0;
-        
-        if(iV.include_Atomic_Source_term && z<z_crit_atomic)
-        {
-            vector<double> dnx_dz(nx);
-            
-            cout << nx << " " << neq << endl;
-            compute_source_terms_atomic(z, *(DEF.cosm), iV.nShells, xi, yi,
-                                        DEF.Tg, DEF.Te,
-                                        iV.bb_trans, iV.fb_trans,
-                                        xi, dnx_dz, DEF.b1s_HI, DEF.b1s_HeII);
-        }
-    }
-*/
+//    if(col==-2)
+//    {
+//        cout << " correction evaluation " << endl;
+//        for(int i=0; i<neq; i++) f[i]=0.0;
+//
+//        if(iV.include_Atomic_Source_term && z<z_crit_atomic)
+//        {
+//            vector<double> dnx_dz(nx);
+//
+//            cout << nx << " " << neq << endl;
+//            compute_source_terms_atomic(z, *(DEF.cosm), iV.nShells, xi, yi,
+//                                        DEF.Tg, DEF.Te,
+//                                        iV.bb_trans, iV.fb_trans,
+//                                        xi, dnx_dz, DEF.b1s_HI, DEF.b1s_HeII);
+//        }
+//    }
+
     //==============================================================================================
     //
     // jacobian evaluation mode
@@ -995,7 +1030,7 @@ void PDE_CODE_def(int neq, double z,
     //==============================================================================================
     else if(col==ind_Te)
     {
-        compute_rho_derivative_from_emission_terms(z, Drho, xi,
+        compute_rho_derivative_from_emission_terms(z, Drho, xi, yi,
                                                    DEF.dCem_drho, DEF.dDem_drho,
                                                    &f[ind_Te]);
 #ifdef OPENMP_ACTIVATED
