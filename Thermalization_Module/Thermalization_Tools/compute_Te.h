@@ -24,14 +24,14 @@ void compute_Te_eq_and_Integrals(const vector<double> &xarr,
 
 void compute_DGi_Integrals(const vector<double> &xarr,
                            const vector<double> &yarr,
-                           const vector<double> Int_li,
+                           const vector<double> &Int_li,
                            double &G31, double &DG31,
                            double &G21, double &DG21);
 
 void compute_Te_eq_and_Integrals(const vector<double> &xarr,
                                  const vector<double> &yarr,
-                                 const vector<double> Int_li,
-                                 const vector<double> xi_x,
+                                 const vector<double> &Int_wx3,
+                                 const vector<double> &xi_x,
                                  double Tg, double &G31, double &DG31, double &DG21,
                                  double &I4, double &DI4, double &Teq);
 
@@ -63,7 +63,7 @@ double compute_TDC_BR(const vector<double> &xarr,
 
 double compute_TDC_BR(const vector<double> &xarr, 
                       const vector<double> &yarr,
-                      const vector<double> Int_li,
+                      const vector<double> &Int_li,
                       double phi, const vars_PDE_def &DEF);
 
 double compute_TDC_BR_drho(const vector<double> &xarr, 
@@ -72,7 +72,7 @@ double compute_TDC_BR_drho(const vector<double> &xarr,
 
 double compute_TDC_BR_drho(const vector<double> &xarr, 
                            const vector<double> &yarr,
-                           const vector<double> Int_li,
+                           const vector<double> &Int_li,
                            const vars_PDE_def &DEF);
 
 void compute_TDC_BR_drho(const vector<double> &xarr, 
@@ -85,7 +85,7 @@ void compute_TDC_BR_drho(const vector<double> &xarr,
 //==================================================================================================
 double compute_TDC_BR_drho_linearized(const vector<double> &xarr,
                                       const vector<double> &yarr,
-                                      const vector<double> Int_li,
+                                      const vector<double> &Int_li,
                                       const vars_PDE_def &DEF);
 #endif
 //==================================================================================================

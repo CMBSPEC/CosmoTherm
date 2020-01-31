@@ -349,6 +349,7 @@ struct vars_PDE_def
     // add Ci, Di for matter-photon emission processes to handle derivatives and integrals better
     //==============================================================================================
     vector<double> Cem, Dem, dCem_drho, dDem_drho;
+    vector<double> Int_wx2, Int_wx3;  // weights for energy and number density integrals
 
     //==============================================================================================
     // Gaunt factor data for passing on and avoiding updates
@@ -484,6 +485,8 @@ void initialze_PDE_def_vars(double zs, double ze,
 void reinitialize_PDE_def_vars(const vector<double> &xa,
                                vector<double> &ya, double zrein,
                                bool show_mess);
+
+void initialze_PDE_Integral_weights(const vector<double> &xa, const vector<double> &Int_li);
 
 void PDE_CODE_def(int neq, double z,
                   const vector<double> &xi, 

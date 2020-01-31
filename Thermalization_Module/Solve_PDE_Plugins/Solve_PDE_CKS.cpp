@@ -143,7 +143,8 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE, Cosmos &
     // The initial spectrum depends on the chosen runmode.
     //==============================================================================================
     initialze_PDE_def_vars_CKS(em_mode, Sol_D.xarr, Sol_D.yarr, cosm, zs, ze, nS, n_run, Drho_rho);
-    
+    initialze_PDE_Integral_weights(Sol_D.xarr, PDE_D.LG.Int_li);
+
     //==============================================================================================
     // Setup ODE solver
     //==============================================================================================

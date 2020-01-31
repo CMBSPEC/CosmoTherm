@@ -523,6 +523,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     // The initial spectrum depends on the chosen runmode.
     //==============================================================================================
     initialze_PDE_def_vars(zs, ze, Sol_D.xarr, Sol_D.yarr, cosm, startup, Drho_rho, 0, 1);
+    initialze_PDE_Integral_weights(Sol_D.xarr, PDE_D.LG.Int_li);
     
     //==============================================================================================
     // to access all initial data set for PDE problem (defined in define_PDE.h)

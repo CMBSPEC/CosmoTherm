@@ -587,13 +587,13 @@ void def_thermalization(double z,
 //==================================================================================================
 double compute_dDI_dz_emission(double z,
                                const vector<double> &xi, const vector<double> &yi,
-                               const vector<double> &Int_li,
+                               const vector<double> &Int_wx3,
                                const vector<double> &Ci, const vector<double> &Di)
 {
     double dDI_dz=0.0;
 
     for(int k=0+defs_run.indbuf_low; k<(int)xi.size()-defs_run.indbuf_high; k++)
-        dDI_dz+= pow(xi[k], 3) * Int_li[k] * (Ci[k]*yi[k]+Di[k]);
+        dDI_dz+= Int_wx3[k] * (Ci[k]*yi[k]+Di[k]);
     
     return dDI_dz;
 }
@@ -604,7 +604,6 @@ double compute_dDI_dz_emission(double z,
 void def_drho_dz(double z,
                  const vector<double> &xi,
                  const vector<double> &yi,
-                 const vector<double> &Int_li,
                  vars_PDE_def &DEF,
                  double &drho_dz)
 {
@@ -621,7 +620,7 @@ void def_drho_dz(double z,
     if(defs_run.include_distortion_Te_cooling)
     {
         double Teq;
-        compute_Te_eq_and_Integrals(xi, yi, Int_li, DEF.Fx.xi_x,
+        compute_Te_eq_and_Integrals(xi, yi, DEF.Int_wx3, DEF.Fx.xi_x,
                                     DEF.Tg, DEF.G31, DEF.DG31, DEF.DG21,
                                     DEF.I4, DEF.DI4, Teq);
         
@@ -647,7 +646,7 @@ void def_drho_dz(double z,
     if(defs_run.include_H_DCBR)
     {
         // == int x^3 dn_dz dx
-        double dDI_dz=compute_dDI_dz_emission(z, xi, yi, Int_li, DEF.Cem, DEF.Dem);
+        double dDI_dz=compute_dDI_dz_emission(z, xi, yi, DEF.Int_wx3, DEF.Cem, DEF.Dem);
 
         //------------------------------------------------------------------------------------------
         // add virtual cooling term from fact that photons are recombing Ly-c heating term
@@ -670,7 +669,6 @@ void def_drho_dz(double z,
 void def_d2rho_dzdrho(double z,
                       const vector<double> &xi,
                       const vector<double> &yi,
-                      const vector<double> &Int_li,
                       vars_PDE_def &DEF,
                       double &d2rho_dzdrho)
 {
@@ -682,7 +680,7 @@ void def_d2rho_dzdrho(double z,
     if(defs_run.include_distortion_Te_cooling)
     {
         double Teq;
-        compute_Te_eq_and_Integrals(xi, yi, Int_li, DEF.Fx.xi_x,
+        compute_Te_eq_and_Integrals(xi, yi, DEF.Int_wx3, DEF.Fx.xi_x,
                                     DEF.Tg, DEF.G31, DEF.DG31, DEF.DG21,
                                     DEF.I4, DEF.DI4, Teq);
 
@@ -707,7 +705,7 @@ void def_d2rho_dzdrho(double z,
     if(defs_run.include_H_DCBR)
     {
         // == int x^3 dn_dzdrho dx
-        double d2DI_dzdrho=compute_dDI_dz_emission(z, xi, yi, Int_li, DEF.dCem_drho, DEF.dDem_drho);
+        double d2DI_dzdrho=compute_dDI_dz_emission(z, xi, yi, DEF.Int_wx3, DEF.dCem_drho, DEF.dDem_drho);
         
         //------------------------------------------------------------------------------------------
         // add virtual cooling term from fact that photons are recombing Ly-c heating term
@@ -727,7 +725,6 @@ void def_d2rho_dzdrho(double z,
 void def_drho_dzdXe(double z,
                     const vector<double> &xi,
                     const vector<double> &yi,
-                    const vector<double> &Int_li,
                     vars_PDE_def &DEF,
                     double &drho_dz_dXe)
 {
@@ -739,7 +736,7 @@ void def_drho_dzdXe(double z,
     if(defs_run.include_distortion_Te_cooling)
     {
         double Teq;
-        compute_Te_eq_and_Integrals(xi, yi, Int_li, DEF.Fx.xi_x,
+        compute_Te_eq_and_Integrals(xi, yi, DEF.Int_wx3, DEF.Fx.xi_x,
                                     DEF.Tg, DEF.G31, DEF.DG31, DEF.DG21,
                                     DEF.I4, DEF.DI4, Teq);
         
@@ -860,7 +857,7 @@ void PDE_CODE_def(int neq, double z,
         //==========================================================================================
         // ODE for Drho
         //==========================================================================================
-        def_drho_dz(z, xi, yi, PDE_D.LG.Int_li, DEF, f[ind_Te]);
+        def_drho_dz(z, xi, yi, DEF, f[ind_Te]);
 
         //==========================================================================================
         // follow ground-state populations
@@ -1026,7 +1023,7 @@ void PDE_CODE_def(int neq, double z,
         //==========================================================================================
         // rhoe derivative itself
         //==========================================================================================
-        def_d2rho_dzdrho(z, xi, yi, PDE_D.LG.Int_li, DEF, f[ind_Te]);
+        def_d2rho_dzdrho(z, xi, yi, DEF, f[ind_Te]);
         
         //==========================================================================================
         // do numerical derivative with respect to Drho for populations
@@ -1066,7 +1063,7 @@ void PDE_CODE_def(int neq, double z,
             }
         
             double dum=0.0;
-            def_drho_dzdXe(z, xi, yi, PDE_D.LG.Int_li, DEF, dum);
+            def_drho_dzdXe(z, xi, yi, DEF, dum);
             
             f[ind_Te]+=dum*dXe_dXi;
         }
@@ -1086,7 +1083,7 @@ void PDE_CODE_def(int neq, double z,
         if(defs_run.include_H_DCBR)
             f[ind_Te]+=-DEF.Cem[col] / DEF.Th_g / DEF.dtau_C_dz;
 
-        f[ind_Te]*=DEF.kappa_g_h * pow(xi[col], 3) * PDE_D.LG.Int_li[col];
+        f[ind_Te]*=DEF.kappa_g_h * DEF.Int_wx3[col];
 
         // virtual emission of Ly-c photons
         if(Get_initial_def_PDE().include_Lyc_absorption)

@@ -115,7 +115,7 @@ void compute_Te_eq_and_Integrals(const vector<double> &xarr,
 //==================================================================================================
 void compute_DGi_Integrals(const vector<double> &xarr,
                            const vector<double> &yarr,
-                           const vector<double> Int_li,
+                           const vector<double> &Int_li,
                            double &G31, double &DG31,
                            double &G21, double &DG21)
 {
@@ -142,8 +142,8 @@ void compute_DGi_Integrals(const vector<double> &xarr,
 //==================================================================================================
 void compute_Te_eq_and_Integrals(const vector<double> &xarr, 
                                  const vector<double> &yarr,
-                                 const vector<double> Int_li,
-                                 const vector<double> xi_x,
+                                 const vector<double> &Int_wx3,
+                                 const vector<double> &xi_x,
                                  double Tg, double &G31, double &DG31, double &DG21,
                                  double &I4, double &DI4, double &Teq)
 {
@@ -153,8 +153,7 @@ void compute_Te_eq_and_Integrals(const vector<double> &xarr,
 
     for(int k=indbuf_low; k<(int)xarr.size()-indbuf_high; k++)
     {
-        double x3=pow(xarr[k], 3);
-        double dum=yarr[k]*Int_li[k]*x3;
+        double dum=yarr[k]*Int_wx3[k];
         D1+=dum;
         D2+=dum*xarr[k]*xi_x[k];
         D3+=dum/xarr[k];
@@ -326,7 +325,7 @@ double compute_TDC_BR(const vector<double> &xarr,
 //==================================================================================================
 double compute_TDC_BR(const vector<double> &xarr, 
                       const vector<double> &yarr,
-                      const vector<double> Int_li,
+                      const vector<double> &Int_li,
                       double phi,
                       const vars_PDE_def &DEF)
 {
@@ -366,7 +365,7 @@ double compute_TDC_BR_drho(const vector<double> &xarr,
 //==================================================================================================
 double compute_TDC_BR_drho(const vector<double> &xarr, 
                            const vector<double> &yarr,
-                           const vector<double> Int_li,
+                           const vector<double> &Int_li,
                            const vars_PDE_def &DEF)
 {
     double drho=DEF.Te/DEF.Tg*1.0e-8;
@@ -397,7 +396,7 @@ void compute_TDC_BR_drho(const vector<double> &xarr,
 //==================================================================================================
 double compute_TDC_BR_drho_linearized(const vector<double> &xarr,
                                       const vector<double> &yarr,
-                                      const vector<double> Int_li,
+                                      const vector<double> &Int_li,
                                       const vars_PDE_def &DEF)
 {
     double dHDCBR_drho=0.0;

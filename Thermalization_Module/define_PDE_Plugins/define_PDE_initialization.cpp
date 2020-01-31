@@ -414,6 +414,25 @@ void reinitialize_PDE_def_vars(const vector<double> &xa,
     
     return;
 }
+ 
+//==============================================================================================
+// initialize Integral_weights
+//==============================================================================================
+void initialze_PDE_Integral_weights(const vector<double> &xa, const vector<double> &Int_li)
+{
+    vars_PDE_def &DEF=def_PDE_thermalization_Vars;
+    
+    DEF.Int_wx2=Int_li; DEF.Int_wx3=Int_li;
+    
+    for(int i=0; i<(int)DEF.Int_wx2.size(); i++)
+    {
+        double x2=pow(xa[i], 2);
+        DEF.Int_wx2[i]*=x2;
+        DEF.Int_wx3[i]*=x2*xa[i];
+    }
+    
+    return;
+}
 
 //==================================================================================================
 //==================================================================================================
