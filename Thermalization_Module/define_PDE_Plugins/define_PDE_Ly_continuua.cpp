@@ -236,7 +236,7 @@ double compute_dI_dzdyi_Lyc(const vars_PDE_def &V, int k, double xk)
     dDI_dzdyi+=nu_ion_Lyc_HeI() * V.Cx_HeI1s[k];
     dDI_dzdyi+=nu_ion_Lyc_HeII() * V.Cx_HeII1s[k];
 
-    return - const_h_kb/(V.Tg*xk) * dDI_dz; // gives -xc/x * dn_dzdyi
+    return - const_h_kb/(V.Tg*xk) * dDI_dzdyi; // returns -xc/x * dn_dzdyi == -xc/x * Cem-Lyc_x
 }
 
 //==================================================================================================
