@@ -200,6 +200,7 @@ double compute_DX1s_Lyc_absorption(const vars_PDE_def &V,
     return dDN_dz * compute_N_g(V.Tg, 1.0)/V.NH;
 }
 
+//==================================================================================================
 double compute_DXHI1s_Lyc_absorption(const vars_PDE_def &V, const vector<double> &yi)
 { return include_HI_Lyc ? compute_DX1s_Lyc_absorption(V, V.Cx_HI1s, V.CxS_HI1s, yi) : 0.0; }
 
@@ -216,6 +217,26 @@ void update_all_Lyc_net_rates(vars_PDE_def &V, const vector<double> &yi)
     V.dXHeII1s_dz_phot=compute_DXHeII1s_Lyc_absorption(V, yi);
     
     return;
+}
+
+double compute_dI_dz_Lyc(const vars_PDE_def &V)
+{
+    // == - xc * int x^2 dn_dz dx
+    double dDI_dz=nu_ion_Lyc_HI() * define_PDE::Get_dXHI1s_dz_phot();
+    dDI_dz+=nu_ion_Lyc_HeI() * define_PDE::Get_dXHeI1s_dz_phot();
+    dDI_dz+=nu_ion_Lyc_HeII() * define_PDE::Get_dXHeII1s_dz_phot();
+
+    return -V.NH/compute_N_g(V.Tg, 1.0) * const_h_kb/V.Tg * dDI_dz;
+}
+
+double compute_dI_dzdyi_Lyc(const vars_PDE_def &V, int k, double xk)
+{
+    // == - xc * int x^2 dn_dz dx
+    double dDI_dzdyi=nu_ion_Lyc_HI() * V.Cx_HI1s[k];
+    dDI_dzdyi+=nu_ion_Lyc_HeI() * V.Cx_HeI1s[k];
+    dDI_dzdyi+=nu_ion_Lyc_HeII() * V.Cx_HeII1s[k];
+
+    return - const_h_kb/(V.Tg*xk) * dDI_dz; // gives -xc/x * dn_dzdyi
 }
 
 //==================================================================================================
