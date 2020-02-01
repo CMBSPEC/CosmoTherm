@@ -106,7 +106,7 @@ struct define_PDE_runflags
         include_H_DCBR=1;
         rescale_Tg=1;
         coll_cooling=0;
-        Lyc_cooling=0;
+        Lyc_cooling=1;
         
         // settings for Jacobian matrix and population coupling
         include_Xi_Dn_coupling=0;
