@@ -168,13 +168,13 @@ namespace ODE_solver_Rec
             if(col_to_ind_row[c][i].row==r)
                 return col_to_ind_row[c][i].index;
 
-        return dim+10;
+        return dim*dim+10;  // dim^2 - 1 is the maximal index that should appear! (Thanks Abir Sarkar!)
     }
 
     double ODE_solver_matrix::Get_element(int c, int r)
     {
         unsigned long j=Get_element_index(c, r);
-        return (j==dim+10 ? 0.0 : A[j]);
+        return (j==dim*dim+10 ? 0.0 : A[j]);
     }
 
     void ODE_solver_matrix::show_entry(int c, int r)
@@ -183,7 +183,7 @@ namespace ODE_solver_Rec
         
         unsigned long j=Get_element_index(c, r);
         
-        if(j==dim+10) cout << " no entry (==0.0) " << endl;
+        if(j==dim*dim+10) cout << " no entry (==0.0) " << endl;
         else cout << scientific << " Jij = " << A[j] << endl;
     }
 
