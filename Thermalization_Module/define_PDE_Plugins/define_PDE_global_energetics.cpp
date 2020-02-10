@@ -5,7 +5,7 @@
 //==================================================================================================
 void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col)
 {
-    vars_PDE_def &DEF=def_PDE_thermalization_Vars;
+    vars_PDE_def &DEF=Get_def_PDE();
 
     f[0]=f[1]=f[2]=0.0;
         

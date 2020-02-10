@@ -484,6 +484,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     //==============================================================================================
     Solution_PDE_Data Sol_D;
     PDE_Stepper_Data PDE_D;
+    vars_PDE_def RTVars;
+    Set_vars_PDE_def(RTVars);
     
     ODE_solver_Solution Sz;
     ODE_solver_accuracies tols;
@@ -767,16 +769,16 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         double Dye=define_PDE::Get_Dye();
         double yg=define_PDE::Get_yg();
         
-        //================================================================================
-        // solve independent Xi
-        //================================================================================
-        SSI_PDE.update_Solution_Info(zout, Sz.y[nx], Tg,
-                                     define_PDE::Get_dXHI1s_dz_phot(),
-                                     define_PDE::Get_dXHeI1s_dz_phot(),
-                                     define_PDE::Get_dXHeII1s_dz_phot());
-        
-        //evolve_Xi(zin, zout, outputs.DXi_file);
-        evolve_Xi_Recfast(zin, zout, outputs.DXi_file);
+//        //================================================================================
+//        // solve independent Xi
+//        //================================================================================
+//        SSI_PDE.update_Solution_Info(zout, Sz.y[nx], Tg,
+//                                     define_PDE::Get_dXHI1s_dz_phot(),
+//                                     define_PDE::Get_dXHeI1s_dz_phot(),
+//                                     define_PDE::Get_dXHeII1s_dz_phot());
+//        
+//        //evolve_Xi(zin, zout, outputs.DXi_file);
+//        evolve_Xi_Recfast(zin, zout, outputs.DXi_file);
 
         //================================================================================
         if(RP.show_messages>=3)

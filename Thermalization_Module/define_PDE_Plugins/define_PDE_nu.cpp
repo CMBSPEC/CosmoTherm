@@ -35,11 +35,13 @@ void def_thermalization_no_Drho(double z, const vector<double> &xi,
                                 vector<double> &Ai, vector<double> &Bi,
                                 vector<double> &Ci, vector<double> &Di)
 {
+    vars_PDE_def &DEF=Get_def_PDE();
+
     //==============================================================================================
     // both on emission and absorption and electron scattering
     //==============================================================================================
-    if(defs_run.emission && defs_run.escattering) 
-        add_emission_e_scat_linearized_no_Drho(z, def_PDE_thermalization_Vars, xi, Ai, Bi, Ci, Di);
+    if(DEF.runflags.emission && DEF.runflags.escattering)
+        add_emission_e_scat_linearized_no_Drho(z, DEF, xi, Ai, Bi, Ci, Di);
 
     return;
 }
@@ -56,7 +58,7 @@ void PDE_CODE_def_no_Drho(int neq, double z,
                           PDE_Stepper_Data &PDE_D,
                           double *f, int col)
 {
-    vars_PDE_def &DEF=def_PDE_thermalization_Vars;
+    vars_PDE_def &DEF=Get_def_PDE();
     
     //==============================================================================================
     // update time-dependent variables 

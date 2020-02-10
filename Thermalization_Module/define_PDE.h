@@ -256,16 +256,6 @@ struct inputs_def_PDE
 };
     
 //==================================================================================================
-//
-// to directly access computational settings from structures
-//
-//==================================================================================================
-const inputs_def_PDE& Get_inputs_def_PDE();
-const initial_def_PDE_vars& Get_initial_def_PDE();
-const derived_def_PDE_vars& Get_derived_def_PDE();
-
-
-//==================================================================================================
 struct Frequency_functions_on_grid
 {
     vector<double> exp_mx;         // == exp(-x)
@@ -308,11 +298,79 @@ struct Frequency_functions_on_grid
 };
 
 //==================================================================================================
+//
+// run-flags
+//
+//==================================================================================================
+struct define_PDE_runflags
+{
+    bool emission;
+    bool escattering;
+    
+    //----------------------------------------------------------------------------------------------
+    // use derivative extrapolation for upper boundary condition at low z [JC, Nov 2017]
+    //----------------------------------------------------------------------------------------------
+    bool derivative_extrapolation;
+    
+    //----------------------------------------------------------------------------------------------
+    // these are settings for temperature evolution equation
+    //----------------------------------------------------------------------------------------------
+    bool include_distortion_Te_cooling, include_H_DCBR, rescale_Tg;
+    bool coll_cooling;
+    bool Lyc_cooling;
+    
+    bool include_Xi_Dn_coupling;
+
+    int indbuf_low, indbuf_high;
+
+    //----------------------------------------------------------------------------------------------
+    // Atomic transition module parameters
+    //----------------------------------------------------------------------------------------------
+    int Atomic_approx;
+    double z_crit_atomic;
+
+    //----------------------------------------------------------------------------------------------
+    // Compton scattering Kernel corrections
+    //----------------------------------------------------------------------------------------------
+    bool include_Kernel;
+
+    // default setting
+    define_PDE_runflags()
+    {
+        emission=1;
+        escattering=1;
+        
+        derivative_extrapolation=1; // derivative extrapolation
+        
+        include_distortion_Te_cooling=1;
+        include_H_DCBR=1;
+        rescale_Tg=1;
+        coll_cooling=0;
+        Lyc_cooling=1;
+        
+        // settings for Jacobian matrix and population coupling
+        include_Xi_Dn_coupling=0;
+
+        // for compton scattering integrals
+        indbuf_low=1;
+        indbuf_high=1;
+
+        // Atomic transition module parameters
+        Atomic_approx=1;
+        z_crit_atomic=1.0e+6;
+        
+        // Compton scattering Kernel corrections [JC: no working yet]
+        include_Kernel=0;
+    }
+};
+
+//==================================================================================================
 struct vars_PDE_def
 {
     bool inputs_set;
     inputs_def_PDE inputs;
-    
+    define_PDE_runflags runflags;
+
     //==============================================================================================
     // background cosmology object
     //==============================================================================================
@@ -386,6 +444,17 @@ struct vars_PDE_def
         dXHI1s_dz_phot=dXHeI1s_dz_phot=dXHeII1s_dz_phot=dDI_dzdrho_Lyc=0.0;
     }
 };
+
+//==================================================================================================
+//
+// to directly access computational settings from structures
+//
+//==================================================================================================
+const inputs_def_PDE& Get_inputs_def_PDE();
+const initial_def_PDE_vars& Get_initial_def_PDE();
+const derived_def_PDE_vars& Get_derived_def_PDE();
+vars_PDE_def& Get_def_PDE();
+void Set_vars_PDE_def(vars_PDE_def& DEF);
 
 //==================================================================================================
 //

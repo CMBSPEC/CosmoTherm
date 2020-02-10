@@ -166,7 +166,7 @@ void init_PDE_memory_and_grid(Solution_PDE_Data &Sol, const inputs_Solve_PDE &in
         init_PDE_xarr_log_linear_linear_log(Sol.xarr, xmin, xmax, npts, HFdens);
     else
     {
-        wait_f_r("here");
+        //wait_f_r("here");
         //init_PDE_xarr_log(Sol.xarr, xmin, xmax, npts);
         //init_PDE_xarr_log_linear_dens(Sol.xarr, xmin, xmax, npts);
         //init_PDE_xarr_log_linear(Sol.xarr, xmin, xmax, npts);

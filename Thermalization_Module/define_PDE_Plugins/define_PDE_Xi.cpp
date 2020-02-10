@@ -27,7 +27,7 @@ void evaluate_all_Xi_parts(double z, double XHI, double XHeI, double XHeII, doub
     frho_Xi[3]+=define_PDE::Get_dXHeII1s_dz_phot();
     
     // add collisional ionization
-    add_1s_collisions(z, def_PDE_thermalization_Vars, frho_Xi[0], &frho_Xi[1]);
+    add_1s_collisions(z, Get_def_PDE(), frho_Xi[0], &frho_Xi[1]);
         
     if(verbose)
     {
@@ -48,7 +48,7 @@ void do_derivative_Recfast_part(double z, int ind,
                                 double Drho, double fXi[], bool verbose=0)
 {
     static double yval[5], fvecp1[5], fvecm1[5];
-    vars_PDE_def &DEF=def_PDE_thermalization_Vars;
+    vars_PDE_def &DEF=Get_def_PDE();
     
     yval[0]=XHI; yval[1]=XHeI; yval[2]=XHeII; yval[3]=Te; yval[4]=0.0;
     for(int k=0; k<5; k++) fvecp1[k]=fvecm1[k]=0.0;
