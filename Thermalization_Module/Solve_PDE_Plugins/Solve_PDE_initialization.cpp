@@ -304,7 +304,7 @@ void update_errors_Lyc_all(const vector<double> &xa,
     double xHI  =13.6/const_kB/Tg;
     double xHeI =26.6/const_kB/Tg;
     double xHeII=54.4/const_kB/Tg;
-    double up_down_factor=1.1;
+    double up_down_factor=1.5;
     double precision_fac=5.0;
 
     for(int i=0; i<(int)xa.size(); i++)
@@ -316,19 +316,22 @@ void update_errors_Lyc_all(const vector<double> &xa,
         }
 
         // absolute error around injection region
-        if(xa[i]>xHeI/up_down_factor && xa[i]<xHeI*up_down_factor)
+        else if(xa[i]>xHeI/up_down_factor && xa[i]<xHeI*up_down_factor)
         {
             tols.abs[i]=fabs(Sz.y[i])*tols.rel[i]/precision_fac;
         }
 
         // absolute error around injection region
-        if(xa[i]>xHeII/up_down_factor && xa[i]<xHeII*up_down_factor)
+        else if(xa[i]>xHeII/up_down_factor && xa[i]<xHeII*up_down_factor)
         {
             tols.abs[i]=fabs(Sz.y[i])*tols.rel[i]/precision_fac;
         }
 
         // set minimal absolute error
-        tols.abs[i]=max(tols.abs[i], abs_tol_min);
+        else tols.abs[i]=max(tols.abs[i], abs_tol_min);
+        
+        // set absolutely minimal absolute error for sanity
+        tols.abs[i]=max(tols.abs[i], 1.0e-40);
     }
 
     ODE_Solver_set_errors(tols, ODE_Solver_info);

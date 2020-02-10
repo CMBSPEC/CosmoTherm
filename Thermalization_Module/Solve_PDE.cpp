@@ -152,6 +152,7 @@ PDE_Stepper_Data *PDE_ptr=NULL;
 // initialization of frequency grid, memory and PDE variables
 //==================================================================================================
 #include "./Solve_PDE_Plugins/Solve_PDE_initialization.cpp"
+#include "./Solve_PDE_Plugins/Solve_PDE_Xi.cpp"
 
 //==================================================================================================
 // for xmgrace output
@@ -607,6 +608,12 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     Evolve_Atomic_line_spectrum_Solver_Info Dn1_Solver_Data(nptsx, Sol_D.xarr[0], Sol_D.xarr.back());
 
     //==============================================================================================
+    // setup for independent Xi solution
+    //==============================================================================================
+    dODE_Xi.init(cosm, zs, inp_dPDE.include_collisions, inp_dPDE.include_Lyc_absorption);
+    SSI_PDE.update_Solution_Info(zs, Sz.y[nx], define_PDE::Get_Tg(), 0, 0, 0);
+
+    //==============================================================================================
     // output to grace (JPEG)
     //==============================================================================================
 #ifdef GRACE_DEFINED
@@ -688,6 +695,15 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
             
             if(zin<=5.0e+5) time_fac=5.0;
             if(zin<=1.5e+3) time_fac=10.0;
+            if(zin<=2.0e+2) time_fac=30.0;
+        }
+        
+        if(inp_dPDE.include_Lyc_absorption && zin<=1.0e+3)
+        {
+            time_fac=1.0;
+            double xfac=Sol_D.xarr[nx-20]/Sol_D.xarr[nx-22];
+            //(1+zin)/(1+zout)==xfac <--> zout == (1+zin)/xfac-1.0
+            dz_z_curr=(xfac-1.0)/xfac*(1.0+zin)/zin;
         }
 
         //================================================================================
@@ -720,14 +736,15 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         
         if(inp_dPDE.include_Lyc_absorption && zin<1.0e+5) maxorder=4;
         if(inp_dPDE.include_photon_injection_decay && zin<1.0e+5) maxorder=4;
+        if(inp_dPDE.include_Lyc_absorption && zin<1.0e+4) maxorder=2;
 
         //--------------------------------------------------------------------------------
         // control overshooting
         //--------------------------------------------------------------------------------
         double zcrit=0.0; //( RP.do_XH_XHe ? zout : 0.0 ); zout; //
 
-        if(inp_dPDE.include_Lyc_absorption && zin<=5.0e+4) zcrit=zout;
-        if(inp_dPDE.include_photon_injection_decay && zin<=5.0e+4) zcrit=zout;
+        if(inp_dPDE.include_Lyc_absorption && zin<=1.0e+5) zcrit=zout;
+        if(inp_dPDE.include_photon_injection_decay && zin<=1.0e+5) zcrit=zout;
             
         //================================================================================
         // this is where the ODE is solved
@@ -750,6 +767,17 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         double Dye=define_PDE::Get_Dye();
         double yg=define_PDE::Get_yg();
         
+        //================================================================================
+        // solve independent Xi
+        //================================================================================
+        SSI_PDE.update_Solution_Info(zout, Sz.y[nx], Tg,
+                                     define_PDE::Get_dXHI1s_dz_phot(),
+                                     define_PDE::Get_dXHeI1s_dz_phot(),
+                                     define_PDE::Get_dXHeII1s_dz_phot());
+        
+        //evolve_Xi(zin, zout, outputs.DXi_file);
+        evolve_Xi_Recfast(zin, zout, outputs.DXi_file);
+
         //================================================================================
         if(RP.show_messages>=3)
             cout << " " << zs << " --> " << zout << " # " << output_count

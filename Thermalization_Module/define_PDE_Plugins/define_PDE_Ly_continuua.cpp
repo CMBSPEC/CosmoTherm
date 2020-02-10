@@ -25,7 +25,7 @@ namespace add_Lyc_absorption_functions
     Photoionization_cross_section_SH LycHI(1, 0, 1, 1.0);
     Photoionization_cross_section_SH LycHeII(1, 0, 2, const_malpha_mp);
 
-    double smoothing_function(double nu_nuc){ return exp(-pow((nu_nuc-1.0)/0.01, 2)/2.0); }
+    double smoothing_function(double nu_nuc){ return exp(-pow((nu_nuc-1.0)/0.02, 2)/2.0); }
 
     double nu_ion_Lyc_HI(){ return LycHI.Get_nu_ionization(); }
     double sigma_Lyc_HI_nuc(){ return LycHI.sig_phot_ion_nuc(); }
