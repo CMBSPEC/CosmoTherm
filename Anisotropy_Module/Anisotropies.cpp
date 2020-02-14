@@ -1073,15 +1073,15 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
     ofstream ofile(fname.c_str());
     ofile.precision(16);
 
-    fname=path+".Nu"+end;
+    fname=path+".Nu.z"+end;
     ofstream ofileNu(fname.c_str());
     ofileNu.precision(16);
 
-    fname=path+".gamma"+end;
+    fname=path+".gamma.z"+end;
     ofstream ofileg(fname.c_str());
     ofileg.precision(16);
 
-    fname=path+".recombination"+end;
+    fname=path+".recombination.z"+end;
     ofstream ofiler(fname.c_str());
     ofiler.precision(16);
 
