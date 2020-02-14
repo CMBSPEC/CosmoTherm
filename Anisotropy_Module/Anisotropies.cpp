@@ -1204,7 +1204,7 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
         ofileg << 1.0/(1.0+zout) << " " << zout;
         for(int i=0; i<n_gamma; i++) ofileg << " " << Sz.y[index_gamma+i]/scale*pow(-1.0, i)*sqrt(2.0*i+1.0);
 
-        for(int i=0; i<2; i++) ofileg << " " << dyn[index_gamma+i];
+        //for(int i=0; i<2; i++) ofileg << " " << dyn[index_gamma+i];
 
         ofileg << " " << Sz.y[index_gamma]/(1.0e-20+exp(-pow(kv/kD_spl(zout), 2))) << " "
                << cos(cosm->r_s(zout)*kv) << " " << sin(cosm->r_s(zout)*kv) << endl;
@@ -3130,7 +3130,8 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
             ofilezg[0] << 1.0/(1.0+zout) << " " << zout;
             for(int i=0; i<n_gamma; i++) ofilezg[0] << " " << Sz[0].y[index_gamma+i]/scale*pow(-1.0, i)*sqrt(2.0*i+1.0);
 
-            for(int i=0; i<2; i++) ofilezg[0] << " " << "pippo" /*dyn[index_gamma+i]*/;
+            // [TKITE] Removed this line to compare to old files
+            //for(int i=0; i<2; i++) ofilezg[0] << " " << "pippo" /*dyn[index_gamma+i]*/;
 
             ofilezg[0] << " " << Sz[0].y[index_gamma]/(1.0e-20+exp(-pow(kvals[0]/kD_spl(zout), 2))) << " "
                 << cos(cosm->r_s(zout)*kvals[0]) << " " << sin(cosm->r_s(zout)*kvals[0]) << endl;
