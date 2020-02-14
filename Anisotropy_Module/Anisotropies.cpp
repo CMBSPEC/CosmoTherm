@@ -1155,7 +1155,7 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
         ofileNu << 1.0/(1.0+zout) << " " << zout;
         for(int i=0; i<n_Nu; i++) ofileNu << " " << Sz.y[index_Nu+i];
 
-        for(int i=0; i<3; i++) ofileNu << " " << dyn[index_Nu+i];
+        //for(int i=0; i<3; i++) ofileNu << " " << dyn[index_Nu+i];
 
         ofileNu << endl;
 
@@ -3081,7 +3081,7 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
             ofileznu[0] << 1.0/(1.0+zout) << " " << zout;
             for(int i=0; i<n_Nu; i++) ofileznu[0] << " " << Sz[0].y[index_Nu+i];
 
-            for(int i=0; i<3; i++) ofileznu[0] << " " << "pippo" /*dyn[index_Nu+i]*/;
+            //for(int i=0; i<3; i++) ofileznu[0] << " " << "pippo" /*dyn[index_Nu+i]*/;
 
             ofileznu[0] << endl;
 
