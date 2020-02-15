@@ -2652,9 +2652,10 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
     neq += n_gamma_P;
 
     // Recombination (homogeneous + perturbations) equations
-//     index_rec= neq;
-//     n_rec= 6; // XeHe, XeH, Te + same but perturbed
-//     neq += n_rec;
+    // [TKITE] Removed comments here
+    index_rec= neq;
+    n_rec= 6; // XeHe, XeH, Te + same but perturbed
+    neq += n_rec;
 //
 //     // mu-distortions equations
 //     index_mu= neq;
@@ -2807,7 +2808,7 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
 //     ofstream ofilezg[6];
     const int num_output_k= 6; //[ARAVE] this *has* to go in the .ini file
     vector<ofstream> ofileznu (num_output_k);
-	vector<ofstream> ofilezrec (num_output_k);
+	  vector<ofstream> ofilezrec (num_output_k);
     vector<ofstream> ofilezg (num_output_k);
 
     if(!is_fast){
@@ -3072,7 +3073,13 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
             //================================================================================
             // [ARAVE] what is this? We already printed it before...
             //================================================================================
-            for(int i=0; i<5; i++) ofile << " " << Sz[0].y[i];
+            //for(int i=0; i<5; i++) ofile << " " << Sz[0].y[i];
+
+            // [TKITE] What about this?
+            vector<double> dyn(neq);
+            define_initial_conditions(zout, kvals[0]*eta_loc(zout), &dyn[0], neq);
+
+            for(int i=0; i<5; i++) ofile << " " << dyn[i];
 
             ofile << " " << D[0].Az.Psi_m_Phi;
 

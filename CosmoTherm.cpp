@@ -370,7 +370,8 @@ int main(int narg, char *args[])
 
         cout << lmax_g << " " << nS << " " << n_run << " k= " << parameters.k << " Mpc^-1" << endl;
         cout << parameters.path << endl;
-        wait_f_r();
+        // [TKITE] Removed wait for ease of running
+        //wait_f_r();
 
         Anisotropies Aniso(nS, n_run, cosmos);
 
