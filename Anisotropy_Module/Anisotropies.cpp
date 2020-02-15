@@ -2846,13 +2846,16 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
     int lmin=nk-1, lmax=nk-1, lzero=nk-1;
     int outcount=0, outstep=20;
     int outcount_k=0, outstep_k=1000;
-//  [TKITE] matching of is_fast code
+//  [TKITE] matching of is_fast and aniso_sing code
     if (is_fast){
       dz_z=5.0e-3;
       dzmax_fac=5.0e-1;
       outstep = 5;
     }
-//	[TKITE] Added tag for clarity
+    if (nk == 1){
+      dz_z=2.0e-3;
+    }
+
     do // while(zout>ze);
     {
         //================================================================================
