@@ -2719,12 +2719,13 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
     for(int l=0; l<nk; l++)
     {
         //Initialize solutions and derivatives
-        Sz[l].y .resize(neq, 1.0e-40); //[ARAVE] This is initialized to 1.0e-50 in single wavelenght.  check if it is irrelevant or not
+        // [TKITE] Changing precision for testing
+        Sz[l].y .resize(neq, 1.0e-50); //[ARAVE] This is initialized to 1.0e-50 in single wavelenght.  check if it is irrelevant or not
         Sz[l].dy.resize(neq, 0.0);
 
         //Initialize standard tollerance
         tols[l].rel.resize(neq, 1.0e-4);//[TODO] should we remove the hardcoded precision parameters?
-        tols[l].abs.resize(neq, 1.0e-30);
+        tols[l].abs.resize(neq, 1.0e-40);
 
         //Increased precision is needed for the recombination part. Hardcoded here
         for(int k=0; k<n_rec; k++) tols[l].rel[index_rec+k]=1.0e-6;
