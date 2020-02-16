@@ -1081,7 +1081,7 @@ double Int_li_xj(int j, double *xi)
 
 //-------------------------------------------------------------------------------------
 // weights using f(x) = L(x) [5 point Lagrange polynomial] and integrating over
-// x in [xa, xb] with xa = (xi+xim1)/2 and xb = (xip1+xi)/2
+// x in [xa, xb] around xj
 //-------------------------------------------------------------------------------------
 double Int_li_xj_II(double x1, double x2, double x3, double x4, double xj,
                     double xa, double xb)
@@ -1097,7 +1097,8 @@ double Int_li_xj_II(double x1, double x2, double x3, double x4, double xj,
 
 double Int_li_xj_II(int j, int k, vector<double> &xi)
 {
-    double xa=(xi[j]+xi[j-1])/2.0, xb=(xi[j+1]+xi[j])/2.0;
+//    double xa=(xi[j]+xi[j-1])/2.0, xb=(xi[j+1]+xi[j])/2.0;
+    double xa=xi[j], xb=xi[j+1];
     double x1, x2, x3, x4;
 
     if(k==-2){ x1=xi[j-1]; x2=xi[j]; x3=xi[j+1]; x4=xi[j+2]; }
