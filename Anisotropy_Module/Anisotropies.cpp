@@ -2060,7 +2060,9 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
             for(int l=0; l<nk; l++)
             {
                 ofile << kvals[l]*const_Mpc;
-                for(int m=0; m<=10; m++) ofile << " " << Sz[l].y[index_gamma_P+m];
+                for(int m=0; m<=Sz[l].y.size()-index_gamma_P; m++){
+                  ofile << " " << Sz[l].y[index_gamma_P+m];
+                }
                 ofile << endl;
             }
 
@@ -2652,10 +2654,13 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
     neq += n_gamma_P;
 
     // Recombination (homogeneous + perturbations) equations
-    // [TKITE] Removed comments here
-    index_rec= neq;
-    n_rec= 6; // XeHe, XeH, Te + same but perturbed
-    neq += n_rec;
+    // [TKITE] Made this run only for single k
+    if (nk==1){
+      index_rec= neq;
+      n_rec= 6; // XeHe, XeH, Te + same but perturbed
+      neq += n_rec;
+    }
+
 //
 //     // mu-distortions equations
 //     index_mu= neq;
@@ -3082,7 +3087,9 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
             for(int l=0; l<nk; l++)
             {
                 ofile << kvals[l]*const_Mpc;
-                for(int m=0; m<=10; m++) ofile << " " << Sz[l].y[index_gamma_P+m];
+                for(int m=0; m<Sz[l].y.size()-index_gamma_P; m++){
+                  ofile << " " << Sz[l].y[index_gamma_P+m];
+                }
                 ofile << endl;
             }
 
