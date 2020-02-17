@@ -125,6 +125,7 @@ namespace ODE_solver_Rec
     //===================================================================================
     void ODE_solver_matrix::clear()
     {
+        dim=0;
         A.clear(); row.clear(); col.clear(); diags.clear();
         col_to_ind_row.clear(); row_to_ind_col.clear();
         col_to_ind_row_diag.clear(); row_to_ind_col_diag.clear();
