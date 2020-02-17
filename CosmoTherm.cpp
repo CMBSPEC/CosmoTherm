@@ -406,11 +406,14 @@ int main(int narg, char *args[])
             vector<double> pippo;
             pippo.push_back(parameters.kmin);
             pippo.push_back(parameters.kmax);
-            // [TKITE] In slow mode now, and temporary 2* on lmax_nu to match Aniso_sing
+            double nu_mult = 1;
+            if (parameters.kpts == 1) nu_mult = 2;
+            // [TKITE] In slow mode now
             Aniso.solve_anisotropy_rework(parameters.path,
                                             zstart, zend,
                                             pippo,
-                                            parameters.kpts,  lmax, 2*lmax, false);
+                                            parameters.kpts,  lmax, nu_mult*lmax,
+                                            false);
         }
         else
         Aniso.solve_anisotropy_fast(parameters.path,
