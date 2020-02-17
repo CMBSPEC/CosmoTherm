@@ -2716,19 +2716,43 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
     ODE_Solver_data *ODE_Solver_info=new ODE_Solver_data[nk];
     Anisotropy_z_data_ODE_Solver *D=new Anisotropy_z_data_ODE_Solver[nk];
 
+    // [TKITE] Added a vector of numbers to make code match more generally
+    vector<double> precision_vals;
+    if (nk==1){
+      precision_vals.push_back(1.0e-50);
+      precision_vals.push_back(0.0);
+      precision_vals.push_back(1.0e-4);
+      precision_vals.push_back(1.0e-40);
+      precision_vals.push_back(1.0e-6);
+    }
+    else if (is_fast){
+      precision_vals.push_back(1.0e-40);
+      precision_vals.push_back(0.0);
+      precision_vals.push_back(1.0e-4);
+      precision_vals.push_back(1.0e-30);
+      precision_vals.push_back(1.0e-6);
+    }
+    else{
+      precision_vals.push_back(1.0e-40);
+      precision_vals.push_back(0.0);
+      precision_vals.push_back(1.0e-4);
+      precision_vals.push_back(1.0e-40);
+      precision_vals.push_back(1.0e-6);
+    }
+
     for(int l=0; l<nk; l++)
     {
         //Initialize solutions and derivatives
         // [TKITE] Changing precision for testing
-        Sz[l].y .resize(neq, 1.0e-50); //[ARAVE] This is initialized to 1.0e-50 in single wavelenght.  check if it is irrelevant or not
-        Sz[l].dy.resize(neq, 0.0);
+        Sz[l].y .resize(neq, precision_vals[0]); //[ARAVE] This is initialized to 1.0e-50 in single wavelenght.  check if it is irrelevant or not
+        Sz[l].dy.resize(neq, precision_vals[1]);
 
         //Initialize standard tollerance
-        tols[l].rel.resize(neq, 1.0e-4);//[TODO] should we remove the hardcoded precision parameters?
-        tols[l].abs.resize(neq, 1.0e-40);
+        tols[l].rel.resize(neq, precision_vals[2]);//[TODO] should we remove the hardcoded precision parameters?
+        tols[l].abs.resize(neq, precision_vals[3]);
 
         //Increased precision is needed for the recombination part. Hardcoded here
-        for(int k=0; k<n_rec; k++) tols[l].rel[index_rec+k]=1.0e-6;
+        for(int k=0; k<n_rec; k++) tols[l].rel[index_rec+k]=precision_vals[4];
 
         D[l].Az.zv=-1.0;
         D[l].kv=kvals[l];

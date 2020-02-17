@@ -408,12 +408,12 @@ int main(int narg, char *args[])
             pippo.push_back(parameters.kmax);
             double nu_mult = 1;
             if (parameters.kpts == 1) nu_mult = 2;
-            // [TKITE] In slow mode now
+            // [TKITE] In fast mode now
             Aniso.solve_anisotropy_rework(parameters.path,
                                             zstart, zend,
                                             pippo,
                                             parameters.kpts,  lmax, nu_mult*lmax,
-                                            false);
+                                            true);
         }
         else
         Aniso.solve_anisotropy_fast(parameters.path,
