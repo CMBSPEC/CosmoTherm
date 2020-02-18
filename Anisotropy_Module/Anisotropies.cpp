@@ -1835,9 +1835,9 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
     //if(include_Pol) n_gamma_P=n_gamma;
     //else n_gamma_P=10;
     n_gamma_P=n_gamma;
-    index_gamma_P=index_gamma+n_gamma_P;
+    index_gamma_P=index_gamma+n_gamma;
 
-    int neq=index_gamma+n_gamma+n_gamma_P;
+    int neq=index_gamma_P+n_gamma_P;
 
     index_v_b=index_Nu-1;
     index_rho_gamma=index_gamma;
@@ -1966,11 +1966,12 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for default(shared)
 #endif
-        for(int l=lmin+1; l<=lmax; l++)
+        for(int l=lmin+1; l<=lmax; l++){
             ODE_Solver_Solve_history_Anisotropies(zin, zout,
                                                   1.0e-6*fabs(zout-zin),
                                                   dzmax_fac*fabs(zout-zin),
                                                   Sz[l], ODE_Solver_info[l], n_Nu);
+        }
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for default(shared)
@@ -2060,7 +2061,7 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
             for(int l=0; l<nk; l++)
             {
                 ofile << kvals[l]*const_Mpc;
-                for(int m=0; m<=Sz[l].y.size()-index_gamma_P; m++){
+                for(int m=0; m<10; m++){
                   ofile << " " << Sz[l].y[index_gamma_P+m];
                 }
                 ofile << endl;
@@ -2397,6 +2398,7 @@ void Anisotropies::solve_anisotropy_fast(string path, double zs, double ze,
         // initial condition & memory when mode will be evolved
         //================================================================================
         double eta=eta_loc(zin);
+
         for(int l=lmin; l>=0 && (kvals[l]>0.005*k_horizon || zout<=1.0e+4); l--)
         {
             Sz[l].z=zin;
@@ -2660,6 +2662,9 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
       n_rec= 6; // XeHe, XeH, Te + same but perturbed
       neq += n_rec;
     }
+    else{
+      n_rec = 0;
+    }
 
 //
 //     // mu-distortions equations
@@ -2905,8 +2910,12 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
         // initial condition & memory when mode will be evolved
         //================================================================================
         double eta=eta_loc(zin);
+        double horizon_mult = 0.0001;
+        if (is_fast){
+          horizon_mult = 0.005;
+        }
 
-        for(int l=lmin; l>=0 && (kvals[l]>0.0001*k_horizon || zout<=1.0e+4); l--)
+        for(int l=lmin; l>=0 && (kvals[l]>horizon_mult*k_horizon || zout<=1.0e+4); l--)
         {
             Sz[l].z=zin;
             define_initial_conditions(zin, kvals[l]*eta, &Sz[l].y[0], neq);
@@ -3087,7 +3096,7 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
             for(int l=0; l<nk; l++)
             {
                 ofile << kvals[l]*const_Mpc;
-                for(int m=0; m<Sz[l].y.size()-index_gamma_P; m++){
+                for(int m=0; m<10; m++){
                   ofile << " " << Sz[l].y[index_gamma_P+m];
                 }
                 ofile << endl;

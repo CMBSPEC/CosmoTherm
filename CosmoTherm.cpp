@@ -413,7 +413,7 @@ int main(int narg, char *args[])
                                             zstart, zend,
                                             pippo,
                                             parameters.kpts,  lmax, nu_mult*lmax,
-                                            false);
+                                            true);
         }
         else
         Aniso.solve_anisotropy_fast(parameters.path,
