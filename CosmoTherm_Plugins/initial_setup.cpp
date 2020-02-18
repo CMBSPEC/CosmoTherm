@@ -18,15 +18,15 @@
 void set_cosmology(Cosmos::parameters &cosm_pars, Cosmos &cosmos, int mess=0)
 {
     if(mess>=2) print_message(" Initializing cosmology object ");
-    
+
     //==============================================================================================
     // initializing cosmos object
     //==============================================================================================
     cosmos.init(cosm_pars);
     cosmos.init_splines();
-    
+
     if(mess>=2) cosmos.display_cosmology();
-    
+
     return;
 }
 
@@ -41,9 +41,9 @@ void set_startup_data(string filename,
                       Cosmos &cos, int wait=0)
 {
     initial_def_PDE_vars dPDE=inp.SPDE_pars.def_PDE_vars;
-    
+
     if(inp.verbosity>=0) cout << endl;
-    
+
     if(inp.verbosity>=1)
     {
         if(filename!="") cout << " Using cosmological parameters corresponding to " << filename << endl;
@@ -55,7 +55,7 @@ void set_startup_data(string filename,
         cout << " Hubble constant in units of 100 km s-1 Mpc-1: " << inp.cosm_pars.h100 << endl;
         cout << " Fudge factor for H recombination: " << inp.cosm_pars.Rec.F << endl;
     }
-            
+
     if(inp.verbosity>=0)
     {
         cout << "\n output-path: " << inp.path << endl;
@@ -75,7 +75,7 @@ void set_startup_data(string filename,
     // determine heating mode and give message
     //==============================================================================================
     print_message(" Heating-mode ");
-    
+
     if(inp.verbosity>=0)
     {
         if(dPDE.heating_mode==0)
@@ -87,7 +87,7 @@ void set_startup_data(string filename,
         {
             cout << " Heating by annihilating particles."
                  << "\n Injection efficiency f_ann = " << dPDE.f_ann << " eV s^-1"  << endl;
-            
+
             if(dPDE.f_ann>1.0e-23)
                 cout << " Warning: You are exceeding the Planck limit from CMB." << endl;
         }
@@ -98,7 +98,7 @@ void set_startup_data(string filename,
                  << " sec (or z_X = " << dPDE.z_X << ")" << endl;
             cout << " Assumed efficiency parameter f_X = " << dPDE.f_X << " eV"
                  << " or f_X/z_X= " << dPDE.f_X/dPDE.z_X << endl;
-            
+
             if(dPDE.f_X/dPDE.z_X>160.0)
                 cout << " You are exceeding the recommended values by a lot."
                      << " No garantee for results can be given...." << endl;
@@ -125,7 +125,7 @@ void set_startup_data(string filename,
             cout << " Damping of accousting modes using detailed CKS2012 with power spectrum parameters "
                  << "\n A0 = " << dPDE.A0 << " k0 = " << dPDE.k0 << endl;
             cout << " nS = " << dPDE.nS << " nrun = " << dPDE.nrun << endl;
-            
+
             throw_error("set_startup_data", "after all the reworking, this mode still has to be checked...");
         }
         else if(dPDE.heating_mode==7)
@@ -147,9 +147,9 @@ void set_startup_data(string filename,
             cout << " and DN/N_inj = " << dPDE.DN_N_inj << endl;
         }
     }
-    
+
     if(inp.verbosity>=0) cout << endl;
-    
+
     if(wait==1) wait_f_r();
 
     return;
@@ -167,16 +167,16 @@ void read_startup_data_parser(string filename,
     bool found, show_params=(inp.verbosity>0 ? 1 : 0);
     double dval;
     string sval;
-    
+
     file_content pfc;
     parser_read_file(filename, pfc, 0);
-    
+
     //==============================================================================================
     // run mode
     //==============================================================================================
     parser_read(pfc, "runmode", sval, found, show_params);
     if(found) inp.runmode=sval;
-    
+
     //==============================================================================================
     // reset verbosity level
     //==============================================================================================
@@ -188,10 +188,10 @@ void read_startup_data_parser(string filename,
     //==============================================================================================
     parser_read(pfc, "path for output", sval, found, show_params);
     if(found) inp.path=sval;
-    
+
     parser_read(pfc, "addition to filename at end", sval, found, show_params);
     if(found) inp.addname=sval;
-    
+
     //==============================================================================================
     // anisotropy mode
     //==============================================================================================
@@ -203,15 +203,18 @@ void read_startup_data_parser(string filename,
 
     parser_read(pfc, "anisotropy kpts", ival, found, show_params);
     if(found) inp.kpts=ival;
-    
+
     parser_read(pfc, "anisotropy k in Mpc^-1", dval, found, show_params);
     if(found) inp.k=dval;
-    
+
     parser_read(pfc, "anisotropy kmin in Mpc^-1", dval, found, show_params);
     if(found) inp.kmin=dval;
 
     parser_read(pfc, "anisotropy kmax in Mpc^-1", dval, found, show_params);
     if(found) inp.kmax=dval;
+
+    parser_read(pfc, "run anisotropies fast", ival, found, show_params);
+    if(found) inp.aniso_fast=ival;
 
     //==============================================================================================
     // cosmological parameters
@@ -245,22 +248,22 @@ void read_startup_data_parser(string filename,
     //==============================================================================================
     parser_read(pfc, "npts", ival, found, show_params);
     if(found) inp.SPDE_pars.npts=ival;
-    
+
     parser_read(pfc, "zstart", dval, found, show_params);
     if(found) inp.SPDE_pars.zs=dval;
-    
+
     parser_read(pfc, "zend", dval, found, show_params);
     if(found) inp.SPDE_pars.ze=dval;
-    
+
     parser_read(pfc, "xmin", dval, found, show_params);
     if(found) inp.SPDE_pars.xmin=dval;
-    
+
     parser_read(pfc, "xmax", dval, found, show_params);
     if(found) inp.SPDE_pars.xmax=dval;
-    
+
     parser_read(pfc, "Heating mode", ival, found, show_params);
     if(found) inp.SPDE_pars.def_PDE_vars.heating_mode=ival;
-    
+
     //---------------------------------------------------------------------------------------------
     // common settings for PDE problem
     //---------------------------------------------------------------------------------------------
@@ -272,7 +275,7 @@ void read_startup_data_parser(string filename,
 
     parser_read(pfc, "switch off CMB background", ival, found, show_params);
     if(found) inp.SPDE_pars.def_PDE_vars.exclude_CMB=(bool)ival;
-    
+
     //---------------------------------------------------------------------------------------------
     // annihilation cases
     //---------------------------------------------------------------------------------------------
@@ -281,7 +284,7 @@ void read_startup_data_parser(string filename,
         parser_read(pfc, "f_ann", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.f_ann=dval;
     }
-    
+
     //---------------------------------------------------------------------------------------------
     // decaying particle cases
     //---------------------------------------------------------------------------------------------
@@ -289,11 +292,11 @@ void read_startup_data_parser(string filename,
     {
         parser_read(pfc, "f_X", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.f_X=dval;
-        
+
         parser_read(pfc, "z_X", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.z_X=dval;
     }
-    
+
     //---------------------------------------------------------------------------------------------
     // delta-function energy release around heating redshift z_h
     //---------------------------------------------------------------------------------------------
@@ -301,7 +304,7 @@ void read_startup_data_parser(string filename,
     {
         parser_read(pfc, "f_h", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.f_h=dval;
-        
+
         parser_read(pfc, "z_h", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.z_h=dval;
     }
@@ -313,17 +316,17 @@ void read_startup_data_parser(string filename,
     {
         parser_read(pfc, "amplitude of scalar perturbation A0", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.A0=dval;
-        
+
         parser_read(pfc, "pivot scale k0", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.k0=dval;
-        
+
         parser_read(pfc, "spectral index nS", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.nS=dval;
-        
+
         parser_read(pfc, "running of spectral index nrun", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.nrun=dval;
     }
-    
+
     //---------------------------------------------------------------------------------------------
     // file for external heating rate
     //---------------------------------------------------------------------------------------------
@@ -349,7 +352,7 @@ void read_startup_data_parser(string filename,
     {
         parser_read(pfc, "injection frequency xinj", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.xinj=dval;
-        
+
         parser_read(pfc, "fractional DN/N around xinj", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.DN_N_inj=dval;
     }
@@ -367,17 +370,17 @@ void read_startup_data_parser(string filename,
 
         parser_read(pfc, "number of Shells", ival, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.nShells=ival;
-        
+
         parser_read(pfc, "include bound-bound transitions", ival, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.bb_trans=ival;
-        
+
         parser_read(pfc, "include free-bound transitions", ival, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.fb_trans=ival;
-        
+
         parser_read(pfc, "include helium II", ival, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.include_HeII=(bool)ival;
     }
-    
+
     //---------------------------------------------------------------------------------------------
     // Settings for Grace output et al.
     //---------------------------------------------------------------------------------------------
@@ -405,12 +408,12 @@ void read_startup_data_parser(string filename,
     // set parameters
     //==============================================================================================
     set_startup_data(filename, inp, cos, wait);
-    
+
     //==============================================================================================
     // to check parameters if needed
     //==============================================================================================
     if(inp.verbosity>2) inp.SPDE_pars.show();
-    
+
     return;
 }
 
