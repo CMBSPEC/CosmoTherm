@@ -2656,7 +2656,6 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
     neq += n_gamma_P;
 
     // Recombination (homogeneous + perturbations) equations
-    // [TKITE] Made this run only for single k
     if (nk==1){
       index_rec= neq;
       n_rec= 6; // XeHe, XeH, Te + same but perturbed
@@ -2726,7 +2725,7 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
     ODE_Solver_data *ODE_Solver_info=new ODE_Solver_data[nk];
     Anisotropy_z_data_ODE_Solver *D=new Anisotropy_z_data_ODE_Solver[nk];
 
-    // [TKITE] Added a vector of numbers to make code match more generally
+    // Vector of numbers to make code match more generally
     vector<double> precision_vals;
     if (nk==1){
       precision_vals.push_back(1.0e-50);
@@ -2753,7 +2752,6 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
     for(int l=0; l<nk; l++)
     {
         //Initialize solutions and derivatives
-        // [TKITE] Changing precision for testing
         Sz[l].y .resize(neq, precision_vals[0]); //[ARAVE] This is initialized to 1.0e-50 in single wavelenght.  check if it is irrelevant or not
         Sz[l].dy.resize(neq, precision_vals[1]);
 
@@ -2877,12 +2875,12 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
     //==============================================================================================
 
 //  double dz_z=5.0e-3, dzmax_fac=5.0e-1;//[TODO] put these in precision ifile!
-    double dz_z=1.0e-2, dzmax_fac=1.0e-1;   // [TKITE] Changed this to better match regular code
+    double dz_z=1.0e-2, dzmax_fac=1.0e-1;
     double zin=zs, zout, dz, k_horizon, kD;
     int lmin=nk-1, lmax=nk-1, lzero=nk-1;
     int outcount=0, outstep=20;
     int outcount_k=0, outstep_k=1000;
-//  [TKITE] matching of is_fast and aniso_sing code
+
     if (is_fast){
       dz_z=5.0e-3;
       dzmax_fac=5.0e-1;
@@ -3116,7 +3114,7 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
             //================================================================================
             //for(int i=0; i<5; i++) ofile << " " << Sz[0].y[i];
 
-            // [TKITE] What about this?
+            // [TKITE] Added this in to match old code, but I am unsure of its relevance
             vector<double> dyn(neq);
             define_initial_conditions(zout, kvals[0]*eta_loc(zout), &dyn[0], neq);
 
@@ -3297,7 +3295,7 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
                 ofilezsource << endl;
 
                 //============================================================================
-                // gamma [TKITE] I added this block in
+                // gamma [TKITE] I added this block in to match old code
                 //============================================================================
                 fname=path+".gamma.k"+end;
                 ofstream ofile(fname.c_str());
