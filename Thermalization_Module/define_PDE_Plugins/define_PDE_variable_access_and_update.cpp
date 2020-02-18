@@ -3,26 +3,38 @@
 // update all redshift dependent variables
 //
 //==================================================================================================
-void update_densities(double z, vars_PDE_def &DEF)
+void update_densities(double z, vars_PDE_def &DEF, double XHI=-1.0, double XHeI=-1.0, double XHeII=-1.0)
 {
-    DEF.Hz=DEF.cosm->H(z);
-    //
-    DEF.t_cos=DEF.cosm->t(z);
-    DEF.Ne=DEF.cosm->Ne(z);
-    //
-    DEF.Np=DEF.cosm->Np(z);
-    DEF.NHI=DEF.cosm->N1s(z);
-    //
-    DEF.NHeI  =DEF.cosm->NHeI(z);
-    DEF.NHeII =DEF.cosm->NHeII(z);
-    DEF.NHeIII=DEF.cosm->NHeIII(z);
+    // update main fractions using solutions if available
+    DEF.XHI   =(XHI  ==-1.0 ? DEF.cosm->X1s(z)    : XHI  );
+    DEF.XHeI  =(XHeI ==-1.0 ? DEF.cosm->XHeI1s(z) : XHeI );
+    DEF.XHeII =(XHeII==-1.0 ? DEF.cosm->XHeII1s(z): XHeII);
+
+    DEF.Xp    =1.0-DEF.XHI;
+    DEF.XHeIII=DEF.cosm->fHe()-DEF.XHeI-DEF.XHeII;
+    DEF.Xe    =DEF.Xp+DEF.XHeII+2.0*DEF.XHeIII;
+
+    // background values
+    DEF.Hz    =DEF.cosm->H(z);
+    DEF.dt_dz =-1.0/(DEF.Hz*(1.0+z));
+    DEF.t_cos =DEF.cosm->t(z);
     DEF.NH    =DEF.cosm->NH(z);
     DEF.NHe   =DEF.cosm->NHe(z);
-    //
-    DEF.tau_C=const_cl*const_sigT*DEF.Ne;
-    DEF.alpha_h=1.5*( DEF.Ne + DEF.NH + DEF.NHe);
-    DEF.dyg_dlnz=const_kb_mec2*DEF.cosm->TCMB(z)*DEF.tau_C/DEF.Hz;
-    
+
+    // update derived densities
+    DEF.Np    =DEF.NH*DEF.Xp;
+    DEF.NHI   =DEF.NH*DEF.XHI;
+    DEF.NHeI  =DEF.NH*DEF.XHeI;
+    DEF.NHeII =DEF.NH*DEF.XHeII;
+    DEF.NHeIII=DEF.NH*DEF.XHeIII;
+    DEF.Ne    =DEF.NH*DEF.Xe;
+
+    // optical depths
+    DEF.dtau_C_dt=const_cl*const_sigT*DEF.Ne;
+    DEF.dtau_C_dz=DEF.dtau_C_dt*DEF.dt_dz;
+    DEF.alpha_h  =1.5*( DEF.Ne + DEF.NH + DEF.NHe);
+    DEF.dyg_dlnz =const_kb_mec2*DEF.cosm->TCMB(z)*DEF.dtau_C_dt/DEF.Hz;
+   
     return;
 }
 
@@ -42,7 +54,7 @@ void update_temperatures(double z, vars_PDE_def &DEF, double Drho)
     DEF.Th_g=const_kb_mec2*DEF.Tg;
     DEF.Th_e=const_kb_mec2*DEF.Te;
     //
-    DEF.kappa_g_h=-compute_rho_g(DEF.Tg, 1.0)*DEF.tau_C/(1.0+z)/DEF.Hz/DEF.alpha_h;
+    DEF.kappa_g_h=compute_rho_g(DEF.Tg, 1.0)*DEF.dtau_C_dz/DEF.alpha_h;
     
     return;
 }
@@ -57,7 +69,7 @@ void update_ye(double z, double Dz)
     //==============================================================================================
     // Compton y-parameter
     //==============================================================================================
-    double new_yg_Int = DEF.Th_g*DEF.tau_C/(1.0+z)/DEF.Hz;
+    double new_yg_Int = DEF.Th_g*DEF.dtau_C_dt/(1.0+z)/DEF.Hz;
     double new_ye_Int = DEF.rho*new_yg_Int;
     double new_Dye_Int= DEF.Drho*new_yg_Int; // bug-fixed here... Oct 15th 2013
     
@@ -167,10 +179,27 @@ namespace define_PDE
     //==============================================================================================
     // densities
     //==============================================================================================
+    double Get_Xe() { return def_PDE_thermalization_Vars.Xe; }
+    double Get_Xp() { return def_PDE_thermalization_Vars.Xp; }
+    double Get_XHI() { return def_PDE_thermalization_Vars.XHI; }
+    double Get_XHeI() { return def_PDE_thermalization_Vars.XHeI; }
+    double Get_XHeII() { return def_PDE_thermalization_Vars.XHeII; }
+    double Get_XHeIII() { return def_PDE_thermalization_Vars.XHeIII; }
+
+    double Get_Ne() { return def_PDE_thermalization_Vars.Ne; }
     double Get_Np() { return def_PDE_thermalization_Vars.Np; }
+    double Get_NHI(){ return def_PDE_thermalization_Vars.NHI; }
+    double Get_NHeI(){ return def_PDE_thermalization_Vars.NHeI; }
     double Get_NHeII(){ return def_PDE_thermalization_Vars.NHeII; }
     double Get_NHeIII(){ return def_PDE_thermalization_Vars.NHeIII; }
-    
+
+    double Get_XHI1s() { return def_PDE_thermalization_Vars.XHI; }
+    double Get_XHeI1s() { return def_PDE_thermalization_Vars.XHeI; }
+    double Get_XHeII1s() { return def_PDE_thermalization_Vars.XHeII; }
+    double Get_NHI1s(){ return def_PDE_thermalization_Vars.NHI; }
+    double Get_NHeI1s(){ return def_PDE_thermalization_Vars.NHeI; }
+    double Get_NHeII1s(){ return def_PDE_thermalization_Vars.NHeII; }
+
     //==============================================================================================
     // initial energy and number densities of photons etc
     //==============================================================================================
@@ -181,11 +210,19 @@ namespace define_PDE
     double Get_DTg_rho_Tz_i() { return def_PDE_thermalization_Vars.DTg_rho_Tz_in; }
     double Get_DTg_N_Tz_i() { return def_PDE_thermalization_Vars.DTg_N_Tz_in; }
     double Get_DT_Tg_shift_tot() { return def_PDE_thermalization_Vars.DT_Tg_shift_tot; }
-    
-    //==============================================================================================
-    // emission term
-    //==============================================================================================
-    vector<double> & Get_Kx() { return def_PDE_thermalization_Vars.K_x; }
+
+    // Ly-c net rate correction
+    double Get_dXHI1s_dz_phot() { return def_PDE_thermalization_Vars.dXHI1s_dz_phot; }
+    double Get_dXHeI1s_dz_phot() { return def_PDE_thermalization_Vars.dXHeI1s_dz_phot; }
+    double Get_dXHeII1s_dz_phot() { return def_PDE_thermalization_Vars.dXHeII1s_dz_phot; }
+
+    // Ly-c net rate correction for each frequency
+    double Get_ddXHI1s_dzdyi_phot(int i)
+    { return def_PDE_thermalization_Vars.DXHI1s_Lyc_x[i]; }
+    double Get_ddXHeI1s_dzdyi_phot(int i)
+    { return def_PDE_thermalization_Vars.DXHeI1s_Lyc_x[i]; }
+    double Get_ddXHeII1s_dzdyi_phot(int i)
+    { return def_PDE_thermalization_Vars.DXHeII1s_Lyc_x[i]; }
 }
 
 //==================================================================================================

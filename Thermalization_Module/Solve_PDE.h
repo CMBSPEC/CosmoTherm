@@ -20,6 +20,8 @@
 #ifndef Solve_PDE_H
 #define Solve_PDE_H
 
+#include <sstream>
+#include <iomanip>
 #include "Cosmos.h"
 #include "define_PDE.h"
 
@@ -41,6 +43,11 @@ struct inputs_Solve_PDE
     string heating_file_name;
     
     // file name setup
+    int write_outputs;      // <=0: none;
+                            //   1: just spectrum at final redshift
+                            //   2: 1 + temperature info
+                            //   3: 2 + Xi and rho info
+                            // >=4: all standard outputs
     string path, addname;
     
     // Settings for Grace output et al.
@@ -57,25 +64,33 @@ struct inputs_Solve_PDE
         xmin=1.0e-5; xmax=100.0; npts=5000;
         zs=1.0e+7; ze=200.0;
         heating_file_name="./dQdz.dat";
+        write_outputs=1;
         path="./"; addname=".dat";
         Grace_video=1; Grace_file_save=0; Grace_JPEG_save=0;
     }
 
     //================================================================================
-    void show()
+    void create_sstring(std::ostringstream &str, bool show_dPDE=1) const
     {
-        cout << " inputs_Solve_PDE :: show() " << endl;
-        cout << " xmin= " << xmin << " xmax= " << xmax << " npts= " << npts << endl;
-        cout << " zs= " << zs << " ze= " << ze << endl;
-        cout << " heating_file_name= " << heating_file_name << endl;
-        cout << " path= " << path << " addname= " << addname << endl;
-        cout << " show Grace video= " << Grace_video
+        str << setfill('=') << setw(80) << "=" << endl;
+        str << " inputs_Solve_PDE :: show() " << endl;
+        str << setfill('=') << setw(80) << "=" << endl;
+        str << " xmin= " << xmin << " xmax= " << xmax << " npts= " << npts << endl;
+        str << " zs= " << zs << " ze= " << ze << endl;
+        str << " heating_file_name= " << heating_file_name << endl;
+        str << " write_outputs= " << write_outputs << endl;
+        str << " path= " << path << " addname= " << addname << endl;
+        str << " show Grace video= " << Grace_video
              << " save Grace files= " << Grace_file_save
              << " save Grace JPEG= " << Grace_JPEG_save << endl;
-        cout << endl;
+        str << endl;
         
-        def_PDE_vars.show();
+        if(show_dPDE) def_PDE_vars.create_sstring(str);
     }
+    
+    //================================================================================
+    void show() const
+    { std::ostringstream str; create_sstring(str); cout << str.str() << endl; }
 };
 
 //==================================================================================================
@@ -110,22 +125,18 @@ void No_temperature_shift();
 //    mode==9: photon injection Greens function with initial setting
 //
 //==================================================================================================
-void Solve_Thermalization_Problem(inputs_Solve_PDE &inputs_SPDE, Cosmos &cosm,
+void Solve_Thermalization_Problem(const inputs_Solve_PDE &inputs_SPDE, Cosmos &cosm,
                                   vector<double> &results);
 
-void Solve_Thermalization_Problem(inputs_Solve_PDE &inputs_SPDE, Cosmos &cosm);
+void Solve_Thermalization_Problem(const inputs_Solve_PDE &inputs_SPDE, Cosmos &cosm);
 
 //==================================================================================================
 //
 // Solve the thermalization problem for energy release from acoustic modes
 //
 //==================================================================================================
-void Solve_Thermalization_Problem_CKS(double xmin, double xmax,
-                                      double zs, double ze, 
-                                      double nS, double n_run, double Axi,
-                                      string source_file,
-                                      int npts, Cosmos &cosm, 
-                                      string &path, string &addname);
+void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inputs_SPDE, Cosmos &cosm,
+                                      string source_file);
 
 #endif
 

@@ -43,7 +43,7 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col)
         //==========================================================================================
         // Compton term
         //==========================================================================================
-        double Ge=-4.0*rho_g*DEF.tau_C*DEF.Th_g*Drho;
+        double Ge=-4.0*rho_g*DEF.dtau_C_dt*DEF.Th_g*Drho;
         
         f[1]+=-Ge/z4;
         f[2]+= Ge/(DEF.alpha_h*DEF.Th_g);
@@ -79,7 +79,7 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col)
             //======================================================================================
             // Compton term
             //======================================================================================
-            double Ge=-4.0*rho_g*DEF.tau_C*DEF.Th_g*Drho;
+            double Ge=-4.0*rho_g*DEF.dtau_C_dt*DEF.Th_g*Drho;
             
             f[1]+=-Ge/z4;
             f[2]+= Ge/(DEF.alpha_h*DEF.Th_g);
@@ -107,8 +107,8 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col)
             //======================================================================================
             // Compton term
             //======================================================================================
-            double Ge=-4.0*Drho_g*DEF.tau_C*DEF.Th_g*Drho;
-            double dGe_dy_g=-4.0*z4*DEF.tau_C*DEF.Th_g*Drho;
+            double Ge=-4.0*Drho_g*DEF.dtau_C_dt*DEF.Th_g*Drho;
+            double dGe_dy_g=-4.0*z4*DEF.dtau_C_dt*DEF.Th_g*Drho;
             double dGe_H_drho_g=dGe_dy_g/dz_dt+Ge*dH_dyg;
             
             f[1]+=-dGe_H_drho_g/z4;
@@ -127,7 +127,7 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col)
             //======================================================================================
             // Compton term
             //======================================================================================
-            double dGe_drho_e=-4.0*rho_g*DEF.tau_C*DEF.Th_g;
+            double dGe_drho_e=-4.0*rho_g*DEF.dtau_C_dt*DEF.Th_g;
             
             f[1]+=-dGe_drho_e/z4;
             f[2]+= dGe_drho_e/(DEF.alpha_h*DEF.Th_g);

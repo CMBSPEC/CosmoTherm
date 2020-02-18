@@ -60,7 +60,9 @@ double one_minus_exp_mx_l(double x)
 
 double log_1_p_1_over_n_x_m1(double x, double Dn)
 {
-    double npl=exp(-x)/one_minus_exp_mx_l(x), Dn_n=Dn/npl;
+    double npl=exp(-x)/one_minus_exp_mx_l(x), Dn_n=Dn/npl, n=npl+Dn;
+
+    if(fabs(n)<=1.0e-30) return -( log(n)+x-n*(1.0-n/2.0+n*n/3.0) )/x;
 
     if(fabs(Dn_n)<=1.0e-4)
     {
@@ -84,6 +86,8 @@ double compute_mu(double x, double Dnx, double Tg, double Te)
 //==================================================================================================
 double compute_Tg_x(double x, double Dn, double Tg) 
 {
+    if(Dn==0.0) return Tg;
+    
     if(x>=0.01) return Tg/( 1.0+log_1_p_1_over_n_x_m1(x, Dn) );
     
     double npl=exp(-x)/one_minus_exp_mx_l(x), Dn_n=Dn/npl, DD1=1.0+Dn_n;
@@ -141,30 +145,22 @@ double superposition_of_bb(double x, double phi_0, double ye)
 //==================================================================================================
 double Lambda_func_DC_nr(double x, double Tg, double Np, double NHeII, double NHeIII)
 {
-    if(x>=7.0e+2) return 0.0;
-    double expf=exp(-x);
-    return Gaunt_fac_DC_nr(x, expf, expf, Tg, Tg, Np, NHeII, NHeIII)/expf;
+    return Gaunt_fac_DC_nr(x, Tg, Tg, Np, NHeII, NHeIII);
 }
 
 double Lambda_func_DC(double x, double Tg, double Np, double NHeII, double NHeIII)
 {
-    if(x>=7.0e+2) return 0.0;
-    double expf=exp(-x);
-    return Gaunt_fac_DC(x, expf, expf, Tg, Tg, Np, NHeII, NHeIII)/expf;
+    return Gaunt_fac_DC(x, Tg, Tg, Np, NHeII, NHeIII);
 }
 
 double Lambda_func_DC_BR_nr(double x, double Tg, double Np, double NHeII, double NHeIII)
 {
-    if(x>=7.0e+2) return 0.0;
-    double expf=exp(-x);
-    return Gaunt_fac_DC_BR_nr(x, expf, expf, Tg, Tg, Np, NHeII, NHeIII)/expf;
+    return Gaunt_fac_DC_BR_nr(x, Tg, Tg, Np, NHeII, NHeIII);
 }
 
 double Lambda_func_DC_BR(double x, double Tg, double Np, double NHeII, double NHeIII)
 {
-    if(x>=7.0e+2) return 0.0;
-    double expf=exp(-x);
-    return Gaunt_fac_DC_BR(x, expf, expf, Tg, Tg, Np, NHeII, NHeIII)/expf;
+    return Gaunt_fac_DC_BR(x, Tg, Tg, Np, NHeII, NHeIII);
 }
 
 //==================================================================================================
@@ -235,7 +231,7 @@ double compute_xc(double Tg, double Np, double NHeII, double NHeIII, double fac)
 {
     double d[]={Tg, Np, NHeII, NHeIII, fac};
     void *p=&d;
-    double lx1=log(1.0e-5), lx2=log(1.0), lxacc=1.0e-8;
+    double lx1=log(1.0e-5), lx2=log(5.0e+1), lxacc=1.0e-8;
     
     return exp(find_root_brent(compute_xc_func, p, lx1, lx2, lxacc));
 }

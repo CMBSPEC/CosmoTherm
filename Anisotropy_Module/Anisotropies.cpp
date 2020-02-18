@@ -2361,7 +2361,7 @@ void Anisotropies::solve_anisotropy_fast(string path, double zs, double ze,
     ofilezsource.precision(16);
 
     //==============================================================================================
-    fname=path+".heating.var_nS"+end;
+    fname= path+".heating.var_nS"+end;
     ofstream ofilenS(fname.c_str());
     ofilenS.precision(16);
 
@@ -2533,7 +2533,7 @@ void Anisotropies::solve_anisotropy_fast(string path, double zs, double ze,
             //============================================================================
             // gamma
             //============================================================================
-            fname=path+".gamma.k"+end;
+            string fname=path+".gamma.k"+end;
             ofstream ofile(fname.c_str());
             ofile.precision(16);
 
@@ -2610,7 +2610,7 @@ void Anisotropies::solve_anisotropy_fast(string path, double zs, double ze,
     delete [] tols;
     delete [] ODE_Solver_info;
     delete [] D;
-
+    
     cout << "\n Done. " << endl << endl;
 
     return;
@@ -3799,8 +3799,10 @@ void Anisotropies :: compute_mu_y_rho(double zmuy, double Ax,
                                       double &mu, double &y, double &Drho_rho)
 {
     string path=THERMALIZEPATH;
-    load_source_func(path+"./temp/Source.sources.z.Dod.fast.dat");
-
+    
+    string end=define_name(".fast.dat");
+    load_source_func(path+"./temp/Source.sources.z"+end);
+    
     mu=1.4*compute_integrated_rate_num(zmuy, 4.0e+7, Ax);
     y=0.25*compute_integrated_rate_num(200.0, zmuy, Ax);
     Drho_rho=compute_integrated_rate_num_full(200.0, 4.0e+7, Ax);

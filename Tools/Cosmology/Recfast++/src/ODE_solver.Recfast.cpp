@@ -403,6 +403,7 @@ void ODE_Solver_set_up_solution_and_memory(double z, ODE_solver_Solution &Sz,
     ODE_Solver_info.abs_vector[0]=1.0e-10;
     ODE_Solver_info.abs_vector[1]=1.0e-8;
     ODE_Solver_info.abs_vector[2]=1.0e-10;
+    ODE_Solver_info.abs_vector[3]=1.0e-40;
 
     //===================================================================================
     // other data

@@ -119,7 +119,7 @@ public:
     void solve_anisotropy(string path, double zs, double ze, 
                           double k_inv_Mpc_min, double k_inv_Mpc_max, 
                           int nk=2, int n_gamma=4, int n_Nu=4);
-    
+
     void solve_anisotropy_fast(string path, double zs, double ze, 
                                double k_inv_Mpc_min, double k_inv_Mpc_max,
                                string &end,
@@ -128,7 +128,7 @@ public:
     void solve_anisotropy_rework(string path, double zs, double ze, 
                           vector<double> k_inv_Mpc,
                           int nk=2, int n_gamma=4, int n_Nu=4, bool is_fast= false);
-    
+
     void compute_approximations(string path, double zs, double ze);
     
     //==============================================================================================

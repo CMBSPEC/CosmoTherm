@@ -11,13 +11,36 @@ void initialze_PDE_def_vars_x(int emission_mode, const vector<double> &xa,
     //==============================================================================================
     Frequency_functions_on_grid F(xa, DEF.inputs.initial.exclude_CMB);
     DEF.Fx=F;
+
+    //==============================================================================================
+    // add Ci, Di for matter-photon emission processes to handle derivatives and integrals better
+    //==============================================================================================
+    int nx=xa.size();
+    DEF.Cem.resize(nx, 0.0); DEF.Dem.resize(nx, 0.0);
+    DEF.dCem_drho.resize(nx, 0.0); DEF.dDem_drho.resize(nx, 0.0);
+
+    //==============================================================================================
+    // BR, DC and Ly-c emission
+    //==============================================================================================
+    DEF.K_Lyc_x.resize(nx, 0.0);
+    DEF.dK_drho_Lyc_x.resize(nx, 0.0);
+    DEF.KS_Lyc_x.resize(nx, 0.0);
+    DEF.dKS_drho_Lyc_x.resize(nx, 0.0);
     
-    DEF.K_x.resize(xa.size(), 0.0);
+    DEF.DXHI1s_Lyc_x.resize(nx, 0.0);
+    DEF.DXHeI1s_Lyc_x.resize(nx, 0.0);
+    DEF.DXHeII1s_Lyc_x.resize(nx, 0.0);
     
+    DEF.DXHI1sS_Lyc_x.resize(nx, 0.0);
+    DEF.DXHeI1sS_Lyc_x.resize(nx, 0.0);
+    DEF.DXHeII1sS_Lyc_x.resize(nx, 0.0);
+
     if(emission_mode<0){ defs_run.emission=0; }
     else if(emission_mode==0){ DEF.Gaunt=Gaunt_fac_DC_BR; }
     else if(emission_mode==1){ DEF.Gaunt=Gaunt_fac_DC; }
     else if(emission_mode==2){ DEF.Gaunt=Gaunt_fac_BR; }
+    else if(emission_mode==3){ DEF.Gaunt=Gaunt_fac_BR_brpack; }
+    else if(emission_mode==4){ DEF.Gaunt=Gaunt_fac_DC_BR_brpack; }
     else throw_error("initialze_PDE_def_vars_x", "Sorry this emission mode does not exist.");
     
     return;
@@ -27,7 +50,7 @@ void initialze_PDE_def_vars_x(int emission_mode, const vector<double> &xa,
 void compute_derived_vars_and_update_settings(double zs, double ze,
                                               double &Drho_rho,
                                               Cosmos &cosm,
-                                              inputs_def_PDE &startup)
+                                              inputs_def_PDE &startup, double xmin)
 {
     //==============================================================================================
     // general parameters
@@ -117,6 +140,43 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
         cout << " N-injection parameters: xinj= " << inpI.xinj
              << " DN/N= " << inpI.DN_N_inj << " Drho/rho= " << Drho_rho << endl;
     }
+    
+    //----------------------------------------------------------------------------------------------
+    // photon injection for decaying particles
+    //----------------------------------------------------------------------------------------------
+    if(startup.initial.include_photon_injection_decay)
+    {
+        startup.derived.t_cosmic_in=cosm.t(zs);
+        startup.derived.t_cosmic_end=cosm.t(ze);
+
+        // for very low frequency injection use effective heating until recombination
+        startup.derived.x_crit=xmin*3.0;
+        startup.derived.z_crit=max(1.0e+3, startup.initial.x_dec/startup.derived.x_crit-1.0);
+        
+        // set normalization of injection profile using f_dec or DN_N
+        startup.derived.finj=startup.initial.f_dec;
+        
+        if(startup.derived.finj==0.0)
+        {
+            double Gamma_dec=startup.initial.Gamma_dec;
+            if(startup.initial.DN_N_dec!=0.0)
+            {
+                double delta_t_tot = abs(startup.derived.t_cosmic_end-startup.derived.t_cosmic_in);
+                startup.derived.finj=startup.initial.DN_N_dec/one_minus_exp_mx(Gamma_dec*delta_t_tot);
+            }
+            else if(startup.initial.Drho_rho_dec!=0.0)
+            {
+                double x0=startup.initial.x_dec;
+                double zCMB;
+                if(x0<startup.derived.x_crit) zCMB=1.0e+3;
+                //else zCMB=(x0<=100.0 ? 0.0 : min(800.0, x0/100.0));
+                else zCMB=(x0<=100.0 ? 0.0 : min(10.0, x0/100.0));
+                double Ir=cosm.Drho_rho_dec_int(Gamma_dec, zCMB); // late injection hardly reaches CMB
+                startup.derived.finj=startup.initial.Drho_rho_dec/(G21_Int_pl*x0/G31_Int_pl*Ir);
+            }
+            else throw_error("compute_derived_vars_and_update_settings", " no injection rate set", 1);
+        }
+    }
 
     //==============================================================================================
     // don't include cooling term when calculating J_function or Greens functions!
@@ -159,7 +219,8 @@ void compute_all_runtime_parameters_and_initial_distortion(double zs, double Drh
     // initial spectrum
     //
     //==============================================================================================
-    for(int i=0; i<(int)xa.size(); i++) ya[i]=0.0; // no distortion
+    int nx=xa.size();
+    for(int i=0; i<nx; i++) ya[i]=0.0; // no distortion
     
     if(heating_mode==6) // const mu with x==xe
     {
@@ -168,7 +229,7 @@ void compute_all_runtime_parameters_and_initial_distortion(double zs, double Drh
         D.Tg_fac=Teff/Tz;
         Te=Tz;
         
-        for(int i=0; i<(int)xa.size(); i++)
+        for(int i=0; i<nx; i++)
         {
             double xg=xa[i], xe=D.Tg_fac*xa[i];
             // Dn = 1/[exp(xe+mu)-1] - 1/[exp(x)-1]
@@ -181,7 +242,7 @@ void compute_all_runtime_parameters_and_initial_distortion(double zs, double Drh
         double xinj=inp.initial.xinj, sig_inj=inp.derived.sig_inj;
         double DN_inj=G21_Int_pl*inp.initial.DN_N_inj;
         
-        for(int i=0; i<(int)xa.size(); i++)
+        for(int i=0; i<nx; i++)
         {
             double x=xa[i];
             ya[i]=DN_inj/pow(x, 2)*Gaussian(x, xinj, sig_inj);
@@ -207,7 +268,7 @@ void compute_all_runtime_parameters_and_initial_distortion(double zs, double Drh
     D.DTg_rho_Tz_in=-0.25*Drho_rho;
     D.DTg_N_Tz_in=D.inputs.initial.DN_N_inj/3.0-Drho_rho/4.0;
     
-    D.yg_temp = D.Th_g*D.tau_C/(1.0+zs)/D.Hz;
+    D.yg_temp = D.Th_g*D.dtau_C_dt/(1.0+zs)/D.Hz;
     D.ye_temp = D.rho*D.yg_temp;
     D.Dye_temp= D.Drho*D.yg_temp;
     D.ye=D.Dye=D.yg=0.0;
@@ -243,7 +304,7 @@ void initialze_PDE_def_vars(double zs, double ze,
     // update startup parameters according to settings and compute derived parameters
     //==============================================================================================
     inputs_def_PDE startup_copy=startup;
-    compute_derived_vars_and_update_settings(zs, ze, Drho_rho, cosm, startup_copy);
+    compute_derived_vars_and_update_settings(zs, ze, Drho_rho, cosm, startup_copy, xa[0]);
 
     // copy everything after changing settings
     DEF.inputs=startup_copy;
@@ -295,6 +356,7 @@ void reinitialize_PDE_def_vars(const vector<double> &xa,
                                bool show_mess)
 {
     vars_PDE_def &DEF=def_PDE_thermalization_Vars;
+    int nx=xa.size();
     
     //==============================================================================================
     // temperature solutions at zrein
@@ -317,19 +379,19 @@ void reinitialize_PDE_def_vars(const vector<double> &xa,
     // step using interpolation of the old Dn'(x) tables to finally obtain Dn'(x').
     //==============================================================================================
     // 1) shift temperature of reference blackbody
-    for(int i=0; i<(int)xa.size(); i++) ya[i]+=-temperature_shift_pre(xa[i], DTref_Tg);
+    for(int i=0; i<nx; i++) ya[i]+=-temperature_shift_pre(xa[i], DTref_Tg);
     
     // 2) prepare interpolation and then do a shift on the x-array
-    int mem=calc_spline_coeffies_JC((int)xa.size(), &xa[0], &ya[0], "spec");
+    int mem=calc_spline_coeffies_JC(nx, &xa[0], &ya[0], "spec");
     
-    for(int i=0; i<(int)xa.size(); i++)
+    for(int i=0; i<nx; i++)
     {
         // remember that in the new coordinates x now represents x' = x/(1+DT_T) or x = x' (1+DT_T)
         double xp=xa[i], x=xp*Tref/Tg_old;
         
         // interpolate spectrum Dn(x) --> Dn(x') [which does nothing but shift the x-axis]
         if(x<xa[0]) ya[i]=ya[0];
-        else if(x>xa[xa.size()-1]) ya[i]=ya[xa.size()-1];
+        else if(x>xa[nx-1]) ya[i]=ya[nx-1];
         else ya[i]=calc_spline_JC(x, mem);
     }
     
@@ -338,7 +400,7 @@ void reinitialize_PDE_def_vars(const vector<double> &xa,
     //==============================================================================================
     // update simple functions
     //==============================================================================================
-    update_densities(zrein, DEF);
+    update_densities(zrein, DEF, define_PDE::Get_XHI(), define_PDE::Get_XHeI(), define_PDE::Get_XHeII());
     update_temperatures(zrein, DEF, (DEF.Drho-DTref_Tg)/(1.0+DTref_Tg) ); // JC: checked May 2015
     
     //==============================================================================================

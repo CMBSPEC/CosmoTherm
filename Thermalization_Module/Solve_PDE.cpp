@@ -13,6 +13,7 @@
 // background blackbody that was set initially [Tg < Tz for energy release cases]). One should
 // probably go through the code and change that...
 //==================================================================================================
+// 31.03.2019: some cosmetic changes after significant improvements of ODE solver
 // 29.05.2018: tidied up code into sub-files
 // 11.02.2018: added structures to communicate run-parameters
 // 08.11.2017: memory was wasted when resetting Tg [JC]
@@ -27,7 +28,6 @@
 #include <stdio.h>
 #include <iostream>
 #include <fstream>
-#include <string>
 #include <string>
 #include <ctime>
 #include <iomanip>
@@ -63,41 +63,42 @@ using namespace ODE_solver_Rec;
 
 //==================================================================================================
 //
-// flags for message output
-//
-//==================================================================================================
-int show_messages=0;
-int glob_message_injection=0;
-
-//==================================================================================================
-//
 // General control of runs
 //
 //==================================================================================================
-void Set_verbosity_PDE_Solver(int v){ show_messages=v; return; }
-void Silence_PDE_Solver(){ show_messages=0; return; }
-
-//--------------------------------------------------------------------------------------------------
-// run parameters for solver
-//--------------------------------------------------------------------------------------------------
 struct Run_parameters_PDE
 {
-    bool do_temperature_shift;      // default == 1
+    bool do_temperature_shift;      // default == 0
     double eps_thresh;              // default == 0.5, threshold for temperature shifting
     bool do_fine_start;             // default == 0
+    bool num_jac_PDE;               // numerical derivative just for testing
     
+    // verbosity
+    int show_messages;
+    int glob_message_injection;
+
+    // Xp and XHeII evolution
+    bool do_XH_XHe;
+
     // default values
     Run_parameters_PDE()
     {
         do_temperature_shift=0;
         eps_thresh=0.5;
         do_fine_start=0;
+        show_messages=0;
+        glob_message_injection=0;
+        num_jac_PDE=0;
+        do_XH_XHe=0;
     }
 };
 
 //--------------------------------------------------------------------------------------------------
 Run_parameters_PDE RP;
 
+//--------------------------------------------------------------------------------------------------
+// settings for output steps
+//--------------------------------------------------------------------------------------------------
 void Do_careful_initial_part()      // if set, then the inital 0.02 of redshift range are sampled
                                     // very finely. This can be required for high accuracy
 {
@@ -106,8 +107,17 @@ void Do_careful_initial_part()      // if set, then the inital 0.02 of redshift 
 }
 void No_careful_initial_part(){ RP.do_fine_start=0; return; }
 
+//--------------------------------------------------------------------------------------------------
+// perform temperature shifts between outputs
+//--------------------------------------------------------------------------------------------------
 void Do_temperature_shift(){ RP.do_temperature_shift=1; return; }
 void No_temperature_shift(){ RP.do_temperature_shift=0; return; }
+
+//--------------------------------------------------------------------------------------------------
+// flags for message output
+//--------------------------------------------------------------------------------------------------
+void Set_verbosity_PDE_Solver(int v){ RP.show_messages=v; return; }
+void Silence_PDE_Solver(){ RP.show_messages=-1; return; }
 
 //==================================================================================================
 //
@@ -118,6 +128,7 @@ struct Solution_PDE_Data
 {
     int npts;
     vector<double> xarr, yarr;
+    vector<double> fp1, fm1;
 
     // info about frequency grid
     int index_x10, index_x5;        // index at which xarr[i]== 10 and 5
@@ -154,7 +165,9 @@ PDE_Stepper_Data *PDE_ptr=NULL;
 // Solve simple coupled equation for total energetics of problem
 //
 //==================================================================================================
-double Solve_global_energetics(double zs, double ze, Cosmos &cosm, string path, string endname)
+double Solve_global_energetics(double zs, double ze, Cosmos &cosm,
+                               string path, string endname,
+                               bool write_file)
 {
     cout << " Computing solution for total energetics of the Universe. " << endl; 
     
@@ -175,10 +188,14 @@ double Solve_global_energetics(double zs, double ze, Cosmos &cosm, string path, 
     
     ODE_Solver_set_up_solution_and_memory(Sz_e, tols_e, ODE_Solver_info_PDE_e, fcn_jac_energy, 0);
 
-    string fname=path+"./temp/energies"+endname;
-    ofstream ofile(fname.c_str());
-    ofile.precision(16);
-
+    ofstream ofile;
+    if(write_file)
+    {
+        string fname=path+"./energetics"+endname;
+        ofile.open(fname.c_str());
+        ofile.precision(16);
+    }
+    
     double dz_z=1.0e-2;
     double zin=zs, zout, dz;
     do
@@ -188,29 +205,30 @@ double Solve_global_energetics(double zs, double ze, Cosmos &cosm, string path, 
         //================================================================================
         dz=-dz_z*zin;
         zout=max(ze, zin+dz);
+        if(ze<=1.0 && zout-ze<1.0) zout=ze;
         
         //================================================================================
         // do time-step
         //================================================================================
         // comment JC: might have to do finer resolution for Greens function cases
+        //================================================================================
         ODE_Solver_Solve_history(zin, zout, 1.0e-8*zin, 0.001*zin, Sz_e, ODE_Solver_info_PDE_e);
         
-        //cout << zout << " " << Sz_e.y[0] << " " << Sz_e.y[1] << " " << Sz_e.y[2] << endl;
-        
-        ofile << zout 
-              << " " << fabs(Sz_e.y[0])
-              << " " << const_me_gr*fabs(Sz_e.y[0])*pow(1.0+zout, 3) 
-              << " " << Sz_e.y[1] << " " << fabs(Sz_e.y[1])
-              << " " << const_me_gr*Sz_e.y[1]*pow(1.0+zout, 4) 
-              << " " << const_me_gr*fabs(Sz_e.y[1])*pow(1.0+zout, 4)
-              << " " << Sz_e.y[2] << " " << fabs(Sz_e.y[2]) 
-              << " " << compute_Drho_rho(zout, zs)*cosm.rho_g_1_cm3(0.0) << endl;
+        if(write_file)
+            ofile << zout
+                  << " " << fabs(Sz_e.y[0])
+                  << " " << const_me_gr*fabs(Sz_e.y[0])*pow(1.0+zout, 3)
+                  << " " << Sz_e.y[1] << " " << fabs(Sz_e.y[1])
+                  << " " << const_me_gr*Sz_e.y[1]*pow(1.0+zout, 4)
+                  << " " << const_me_gr*fabs(Sz_e.y[1])*pow(1.0+zout, 4)
+                  << " " << Sz_e.y[2] << " " << fabs(Sz_e.y[2])
+                  << " " << compute_Drho_rho(zout, zs)*cosm.rho_g_1_cm3(0.0) << endl;
         
         zin=zout;
     }
     while(zout>ze);
 
-    ofile.close();
+    if(write_file) ofile.close();
     clear_SolverData(ODE_Solver_info_PDE_e);
     
     cout << "\n Done. " << endl << endl; 
@@ -235,14 +253,23 @@ double Solve_global_energetics(double zs, double ze, Cosmos &cosm, string path, 
 //==================================================================================================
 void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col)
 {
-    for(int k=0; k<*neq-1; k++) Sol_ptr->yarr[k]=y[k];
+    int nx=Sol_ptr->xarr.size();      // number of frequency points
+
+    // copy spectrum to local structures
+    for(int k=0; k<nx; k++) Sol_ptr->yarr[k]=y[k];
     
-    PDE_CODE_def(*neq, *z, Sol_ptr->xarr, Sol_ptr->yarr, y[*neq-1], *PDE_ptr, f, col);
-    //PDE_CODE_def_no_Drho(*neq, *z, Sol_ptr->xarr, Sol_ptr->yarr, y[*neq-1], *PDE_ptr, f, col);
+    // old system setup
+    int ind_Te=nx;
+    double Drho=y[ind_Te];
+    double XHI  =(ind_Te+1<*neq ? y[ind_Te+1] : -1.0);
+    double XHeI =(ind_Te+1<*neq ? y[ind_Te+2] : -1.0);
+    double XHeII=(ind_Te+1<*neq ? y[ind_Te+3] : -1.0);
     
+    PDE_CODE_def(*neq, *z, Sol_ptr->xarr, Sol_ptr->yarr, Drho, XHI, XHeI, XHeII, *PDE_ptr, f, col);
+    //PDE_CODE_def_no_Drho(*neq, *z, Sol_ptr->xarr, Sol_ptr->yarr, Drho, *PDE_ptr, f, col);
+
     return;
 }
-
 
 //==================================================================================================
 //
@@ -261,13 +288,13 @@ void reset_CMB_temperature(const vector<double> &xa,
     reinitialize_PDE_def_vars(xa, Sz.y, Sz.z, show_mess);
     
     //==============================================================================================
-    // Setup ODE solver
+    // Setup ODE solver [in y-array Te comes right after PDE part --> y[nx] <--> Te]
     //==============================================================================================
-    Sz.y[Sz.y.size()-1]=define_PDE::Get_Drhoe();
+    Sz.y[xa.size()]=define_PDE::Get_Drhoe();
     
     clear_SolverData(ODE_Solver_info_PDE); // memory was wasted when resetting Tg [JC: Nov 8th 2017]
     ODE_Solver_info_PDE.reset_Solver_Info();
-    ODE_Solver_set_up_solution_and_memory(Sz, tols, ODE_Solver_info_PDE, fcn_jac_PDE, 0);
+    ODE_Solver_set_up_solution_and_memory(Sz, tols, ODE_Solver_info_PDE, fcn_jac_PDE, RP.num_jac_PDE);
 
     return;
 }
@@ -306,16 +333,16 @@ double set_dz_step(double zs, double zin, double zlast_Tshift, double dz_z, doub
         {
             dz_z_curr=dsig_zh/20.0;
             
-            if(glob_message_injection==0 && fabs(zout-z_h)<=3.0*dz_h)
+            if(RP.glob_message_injection==0 && fabs(zout-z_h)<=3.0*dz_h)
             {
                 cout << " beginning of energy injection epoch" << endl << endl;
-                glob_message_injection=1;
+                RP.glob_message_injection=1;
             }
         }
-        else if(glob_message_injection==1)
+        else if(RP.glob_message_injection==1)
         {
             cout << " end of energy injection epoch" << endl << endl;
-            glob_message_injection=2;
+            RP.glob_message_injection=2;
         }
     }
     
@@ -344,12 +371,20 @@ double set_dz_step(double zs, double zin, double zlast_Tshift, double dz_z, doub
         Dz_fac=max(min(dz_est/dz, 1.5), 0.5);
         if(Dz_fac<1.1 && Dz_fac>0.9) Dz_fac=1.0;
         
-        if(show_messages>=2) cout << " estimated Dz " << dz_est << " " << dz << " " << Dz_fac << endl;
+        if(RP.show_messages>=2) cout << " estimated Dz " << dz_est << " " << dz << " " << Dz_fac << endl;
     }
     
-    dz_z_curr=max(min(dz_z_curr*Dz_fac, 0.05), dz_z); // for 0.1 there is noise around z~2x10^3?
-    
+    dz_z_curr=max(min(dz_z_curr*Dz_fac, 0.15), dz_z); // for 0.1 there was noise around z~2x10^3
+
     if(inp_def_PDE.initial.include_Atomic_Source_term && zout<1.8e+3) dz_z_curr=0.01;
+    
+    //================================================================================
+    // at late times when comptonization is slow, determine things using position
+    // of photon injection line, if this mode is activated
+    //================================================================================
+    //if(zin<5.0e+4) dz_z_curr=min(dz_z_curr, 0.1);
+    //if(zin<1.0e+4) dz_z_curr=min(dz_z_curr, 0.05);
+    if(zin<2.0e+2) dz_z_curr=min(dz_z_curr, 0.30);
     
     return dz_z_curr;
 }
@@ -370,7 +405,7 @@ double set_dz_step(double zs, double zin, double zlast_Tshift, double dz_z, doub
 //    mode==9: photon injection Greens function with initial setting
 //
 //==================================================================================================
-void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
+void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
                                   vector<double> &results)
 {
     initial_def_PDE_vars inp_dPDE=inp_SPDE.def_PDE_vars;
@@ -382,7 +417,11 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
     inputs_def_PDE startup;
     startup.initial=inp_dPDE;
     
-    //output_special_functions(cosm, path, addname);  // [JC: defined in "./Solve_PDE_outputs.cpp"]
+    //==============================================================================================
+    // special function outputs if wanted...
+    //==============================================================================================
+    //string pa=inp_SPDE.path, add=".dat";
+    //output_special_functions(cosm, pa, add);  // [JC: defined in "./Solve_PDE_outputs.cpp"]
     
     //==============================================================================================
     // general variables
@@ -393,13 +432,26 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
     bool solve_g_energetics=1;                  // solve overall energy release energetics first
                                                 // or not. Below, this is automatically deactivated
                                                 // for hmode==6 and hmode==9.
-    bool output_rho =1;                         // overall rho_gamma and also f(z) functions
-    bool output_spec=inp_SPDE.Grace_file_save;  // output spectrum to file (folder ./temp/Sol/)
-    int output_step_spec=1;                     // defines steps between outputs to limit file number
+   
+    int nODE=1+(inp_dPDE.evolve_Xe ? 3 : 0);    // add three equations [HI, HeI and HeII]
+
+    //==============================================================================================
+    // control of output
+    //==============================================================================================
+    File_outputs outputs;
+    if(inp_SPDE.write_outputs==0) outputs.save_final_spec=0;
+    if(inp_SPDE.write_outputs>=1) outputs.save_final_spec=1;
+    if(inp_SPDE.write_outputs>=2) outputs.save_temp_sol=1;
+    if(inp_SPDE.write_outputs>=3) outputs.save_Xi_Drho_sol=1;
+    if(inp_SPDE.write_outputs> 3) outputs.save_rest=1;
+    if(inp_dPDE.evolve_Xe       ) outputs.save_Xe_etc=1;
     
     //==============================================================================================
 	// output for Grace
     //==============================================================================================
+    bool output_spec=inp_SPDE.Grace_file_save;  // output spectrum to file (folder ./temp/Sol/)
+    int output_step_spec=1;                     // defines steps between outputs to limit file number
+    
 #ifdef GRACE_DEFINED
 	bool output_GRACE=inp_SPDE.Grace_video;         // to show movie or not
     bool write_JPEG_GRACE=inp_SPDE.Grace_JPEG_save; // write files to disk (in ./temp/JPEG/)
@@ -421,10 +473,10 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
     else if(hmode==7){ exten+=".Greens"; }
     else if(hmode==9){ exten+=".Greens_nu"; }
     else throw_error("Solve_Thermalization_Problem", "this runmode does not exist. Exiting.");
-    
+    if(inp_dPDE.include_photon_injection_decay) exten+=".photon_inj";
+        
     exten+=".PDE_ODE";
     exten+=inp_SPDE.addname;
-    string temp_path="";
     
     //==============================================================================================
     // Setup memory and initial grid, as well as the PDE solver
@@ -436,10 +488,10 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
     ODE_solver_accuracies tols;
     ODE_Solver_data ODE_Solver_info_PDE;
     
-    if(hmode!=9) init_PDE_memory_and_grid(Sol_D, inp_SPDE.xmin, inp_SPDE.xmax, inp_SPDE.npts);
-    else init_PDE_memory_and_grid_phot_inj(Sol_D, inp_SPDE.xmin, inp_dPDE.xinj, inp_SPDE.xmax, inp_SPDE.npts);
+    if(hmode!=9) init_PDE_memory_and_grid(Sol_D, inp_SPDE);
+    else init_PDE_memory_and_grid_phot_inj(Sol_D, inp_SPDE);
     
-    init_PDE_Solver(Sol_D.xarr, 1, PDE_D, Sz, tols);
+    init_PDE_Solver(Sol_D.xarr, nODE, cosm, zs, PDE_D, Sz, tols);
     
     //==============================================================================================
     // to use these functions in fcn for ODE def
@@ -463,7 +515,7 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
     {
         initialze_PDE_def_vars(zs, ze, Sol_D.xarr, Sol_D.yarr, cosm, startup, Drho_rho, 0, 0);
         
-        Drho_rho=Solve_global_energetics(zs, ze, cosm, exten, temp_path);
+        Drho_rho=Solve_global_energetics(zs, ze, cosm, path, exten, outputs.save_rest);
     }
     
     //==============================================================================================
@@ -476,40 +528,48 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
     // to access all initial data set for PDE problem (defined in define_PDE.h)
     //==============================================================================================
     inputs_def_PDE settings=Get_inputs_def_PDE();
+    write_parameter_info(path, exten, cosm, inp_SPDE, settings);
     
     //==============================================================================================
     // Setup ODE solver
     //==============================================================================================
+    int nx=Sol_D.xarr.size();
+
     Sz.z=zs;
-    for(int i=0; i<(int)Sol_D.yarr.size(); i++) Sz.y[i]=Sol_D.yarr[i];
-    Sz.y[Sz.y.size()-1]=define_PDE::Get_Drhoe();
-    
-    ODE_Solver_set_up_solution_and_memory(Sz, tols, ODE_Solver_info_PDE, fcn_jac_PDE, 0);
+    for(int i=0; i<nx; i++) Sz.y[i]=Sol_D.yarr[i];
+    Sz.y[nx]=define_PDE::Get_Drhoe();
+    // initialize extra equations
+    if(nODE>1){
+        RP.do_XH_XHe=1;
+        Sz.y[nx+1]=cosm.X1s(zs);
+        Sz.y[nx+2]=cosm.XHeI1s(zs);
+        Sz.y[nx+3]=cosm.XHeII1s(zs);
+    }
+
+    ODE_Solver_set_up_solution_and_memory(Sz, tols, ODE_Solver_info_PDE, fcn_jac_PDE, RP.num_jac_PDE);
     
     //==============================================================================================
 	// prepare grace output
     //==============================================================================================
 #ifdef GRACE_DEFINED
-	if(output_GRACE) prepare_Grace(write_JPEG_GRACE);
+	if(output_GRACE) prepare_Grace(write_JPEG_GRACE, Sol_D.xarr.back());
 #endif
     
     //==============================================================================================
     // open files for main outputs
     //==============================================================================================
-    ofstream Dn_file, rho_file, rho_z_file, f_z_file;
-
-    open_files_SPDE(path, exten, Dn_file, rho_file, rho_z_file, f_z_file, output_rho);
+    open_files_SPDE(path, exten, outputs);
 
     //==============================================================================================
     // output simple redshift dependent functions
     //==============================================================================================
-    if(output_rho) output_fz_functions(f_z_file, zs, ze, cosm);
+    if(outputs.save_rest) output_fz_functions(outputs.f_z_file, zs, ze, cosm);
 
     //==============================================================================================
     // store some information
     //==============================================================================================
     double T0=cosm.TCMB(0);
-    double Tg0=cosm.TCMB(zs)*define_PDE::Get_Tg_fac(), Te0=(1.0+Sz.y.back())*Tg0;
+    double Tg0=cosm.TCMB(zs)*define_PDE::Get_Tg_fac(), Te0=(1.0+Sz.y[nx])*Tg0;
 
     //----------------------------------------------------------------------------------------------
     // compute mu(x==10)
@@ -527,19 +587,7 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
     // output initial condition
     //==============================================================================================
     if(output_spec)
-        output_solution(output_count++, temp_path, exten, zs, 0, T0, Tg0, Te0, Sol_D.xarr, Sz.y);
-
-    //==============================================================================================
-    // output to grace (JPEG)
-    //==============================================================================================
-#ifdef GRACE_DEFINED
-    if (!(output_count%GR_output_step) && output_GRACE && GraceIsOpen())
-        
-        output_Grace(zs, write_JPEG_GRACE,
-                     Sol_D.xarr, Sz.y,
-                     Sol_D.xarr, Sz.y, Sz.y,
-                     exten, output_count, hmode, temp_path);
-#endif
+        output_solution(output_count++, path, exten, zs, 0, T0, Tg0, Te0, Sol_D.xarr, Sz.y);
 
     //==============================================================================================
 	// save initial temperatures and temperature difference
@@ -556,6 +604,18 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
     vector<double> xat_arr, Dn_atomic, Dn_atomic_S;
     int nptsx=settings.initial.nptsx;
     Evolve_Atomic_line_spectrum_Solver_Info Dn1_Solver_Data(nptsx, Sol_D.xarr[0], Sol_D.xarr.back());
+
+    //==============================================================================================
+    // output to grace (JPEG)
+    //==============================================================================================
+#ifdef GRACE_DEFINED
+    if (!(output_count%GR_output_step) && output_GRACE && GraceIsOpen())
+        
+        output_Grace(zs, write_JPEG_GRACE,
+                     Sol_D.xarr, Sz.y,
+                     Sol_D.xarr, Sz.y, Sz.y,
+                     exten, output_count, hmode, path);
+#endif
     
     //==============================================================================================
     //
@@ -564,6 +624,7 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
     //==============================================================================================
     int last_reset=0, count_T_reset=0;
     double zin=zs, zout=zs, dz=0.0, dz_z_curr=dz_z;
+    double time_fac=2.0; // increase time factor to have more intermediate outputs
     double z_last_Tshift=zs;
     do
     {
@@ -580,7 +641,7 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
         //================================================================================
         if(last_reset==0 && zs>5.0e+4 && zin!=zs && RP.do_temperature_shift)
         {
-            if(show_messages>=1) cout << " eps = " << fabs(eps) << endl;
+            if(RP.show_messages>=1) cout << " eps = " << fabs(eps) << endl;
             
             if(zin>=8.0e+4 && fabs(eps)>=RP.eps_thresh)
             {
@@ -602,25 +663,48 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
         //================================================================================
         dz_z_curr=set_dz_step(zs, zin, z_last_Tshift, dz_z, dz_z_curr, dz, zout,
                               eps, RP.eps_thresh, RP.do_fine_start, settings);
+        
+        //================================================================================
+        // control of redshift variables
+        //================================================================================
+        if(zin<=1500.0) time_fac=4.0;
+        //if(RP.do_XH_XHe && zin<=10000.0) time_fac=25.0;
+        
+        if(inp_dPDE.include_Lyc_absorption)
+        {
+            update_errors_Lyc_all(Sol_D.xarr, Sz, define_PDE::Get_Tg(),
+                                  cosm, zin, tols, ODE_Solver_info_PDE);
+            
+            if(zin<=5.0e+5) time_fac=10.0;
+            if(zin<=1.5e+3) time_fac=25.0;
+        }
+
+        if(inp_dPDE.include_photon_injection_decay)
+        {
+            update_errors_photon_inject(Sol_D.xarr, settings.initial.x_dec,
+                                        Sz, tols, ODE_Solver_info_PDE);
+            
+            if(zin<=1.5e+3) time_fac=10.0;
+        }
 
         //================================================================================
         // set redshift variables
         //================================================================================
-        dz=-dz_z_curr*zin;
+        dz=-dz_z_curr*zin/time_fac;
         zout=max(ze, zin+dz);
 
-        //double Dzm=fabs(dz)/4.0;      // maximal and minimal step;
-        double Dzm=fabs(dz)/1.0;      // maximal and minimal step;
-        double Dzl=fabs(dz)/80.0;     // usually enough to just use dz
+        double Dzm=fabs(0.5*zin);       // maximal and minimal step;
+        double Dzl=fabs(dz)/1.0e+4;     // usually enough to just use dz
 
-        if(show_messages>=2)
+        if(RP.show_messages>=2)
             cout << scientific << " zout= " << zout
                  << " dz_z_curr = " << dz_z_curr << " dz_z = " << dz_z
                  << " Dzm = " << Dzm << " Dzl = " << Dzl
-                 << " dsig_zh= " << settings.derived.sig_h/settings.initial.z_h << endl;
+                 << " dsig_zh= " << settings.derived.sig_h/(1.0+settings.initial.z_h) << endl;
         
-        if(show_messages>=1)
-            cout << scientific << " DN/N= " << define_PDE::Get_DG21_G21()
+        if(RP.show_messages>=1)
+            cout << scientific
+                 << " DN/N= " << define_PDE::Get_DG21_G21()
                  << " Drho/rho= " << define_PDE::Get_DG31_G31()
                  << " Tg= " << define_PDE::Get_Tg() << endl;
         
@@ -629,8 +713,23 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
         // do time-step. This really is where all the action is happening
         //
         //================================================================================
-        ODE_Solver_Solve_history_PDE_ODE_OAE(zin, zout, Dzl, Dzm, Sz,
-                                             ODE_Solver_info_PDE, 1, 0);
+        int maxorder=6;                                // maximal order of implicit scheme
+        
+        if(inp_dPDE.include_Lyc_absorption && zin<1.0e+5) maxorder=4;
+            
+        //--------------------------------------------------------------------------------
+        // control overshooting
+        //--------------------------------------------------------------------------------
+        double zcrit=0.0; //( RP.do_XH_XHe ? zout : 0.0 ); zout; //
+
+        if(inp_dPDE.include_Lyc_absorption && zin<=5.0e+4) zcrit=zout;
+        //if(inp_dPDE.include_photon_injection_decay && zin<=1.5e+3) zcrit=zout;
+            
+        //================================================================================
+        // this is where the ODE is solved
+        //================================================================================
+        ODE_Solver_Solve_history_PDE_ODE_OAE(zin, zout, zcrit, Dzl, Dzm, Sz,
+                                             ODE_Solver_info_PDE, nODE, 0, maxorder);
         
         //================================================================================
         // approximate update for ye-parameter & Gi integrals
@@ -640,15 +739,15 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
 
         //================================================================================
         double Tz=cosm.TCMB(zout);
-        double Tg=define_PDE::Get_Tg(), Te=(1.0+Sz.y.back())*Tg;
+        double Tg=define_PDE::Get_Tg(), Te=(1.0+Sz.y[nx])*Tg;
         double y_lower=Sz.y[0];
-        double y_upper=Sz.y[Sz.y.size()-2];
+        double y_upper=Sz.y[nx-1];
         double ye=define_PDE::Get_ye();
         double Dye=define_PDE::Get_Dye();
         double yg=define_PDE::Get_yg();
         
         //================================================================================
-        if(show_messages>=3) 
+        if(RP.show_messages>=3)
             cout << " " << zs << " --> " << zout << " # " << output_count
                  << " " << y_lower << " " << y_upper 
                  << " " << Sz.y.back() << " " << Te
@@ -660,52 +759,42 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
                  << "\n DTgin0 = " << DTgin0 << " DTgcurr0 = " << DTgcurr0
                  << endl;
 
-        if(show_messages>=1)
+        if(RP.show_messages>=1)
         {
             cout << "\n ====================================================="
-            << "===================================================== \n" << endl;
+                 << "===================================================== \n" << endl;
             
             cout << " z= " << zout
-            << " DG21_G21= " << define_PDE::Get_DG21_G21()
-            << " DG31_G31= " << define_PDE::Get_DG31_G31()
-            << " xinj= " << settings.initial.xinj << endl;
+                 << " DG21_G21= " << define_PDE::Get_DG21_G21()
+                 << " DG31_G31= " << define_PDE::Get_DG31_G31()
+                 << " xinj= " << settings.initial.xinj
+                 << " x_dec= " << settings.initial.x_dec << endl;
             cout << " DT_Tg_shift= " << define_PDE::Get_DT_Tg_shift_tot()
-            << " DTg_Tz_in= " << define_PDE::Get_DTg_Tz_i()
-            << " DTg_N_Tz_in= " << define_PDE::Get_DTg_N_Tz_i()
-            << " DN_N_i= " << settings.initial.DN_N_inj << endl;
+                 << " DTg_Tz_in= " << define_PDE::Get_DTg_Tz_i()
+                 << " DTg_N_Tz_in= " << define_PDE::Get_DTg_N_Tz_i()
+                 << " DN_N_i= " << settings.initial.DN_N_inj << endl;
             
             cout << "\n ====================================================="
-            << "===================================================== " << endl;
+                 << "===================================================== " << endl;
         }
         
-        if(show_messages>=5) wait_f_r();
+        if(RP.show_messages>=5) wait_f_r();
         
         //================================================================================
         // write results (for all output times)
         //================================================================================
-        if(output_rho)
+        if(outputs.save_temp_sol)
         {
             double Tg_eff=define_PDE::Get_Tg_eff_rho();
             
-            rho_file << zout 
-                     << " " << Te 
-                     << " " << Te/Tg-1.0 << " " << fabs(Te/Tg-1.0) 
-                     << " " << Tg_eff 
-                     << " " << Tg_eff/Tg-1.0 << " " << fabs(Tg_eff/Tg-1.0)
-                     << " " << cosm.Xe(zout) << " " << cosm.X1s(zout)
-                     << " " << cosm.NH(zout)*cosm.Xe(zout)*cosm.Xp(zout)
-                                *exp(57887.5/(1.0+zout))/(1.08591e+16*pow(1.0+zout, 1.5))
-                     << endl;
+            output_temperature_solution(outputs.Te_file, zout, Te, Tg, Tz, Tg_eff, cosm);
+            output_ye_solution(outputs.ye_file, zout, ye, Dye, yg);
+        }
 
-            rho_z_file << zout
-                       << " " << Te 
-                       << " " << Te/Tz-1.0 << " " << fabs(Te/Tz-1.0)
-                       << " " << Tg_eff 
-                       << " " << Tg_eff/Tz-1.0 << " " << fabs(Tg_eff/Tz-1.0)
-                       << " " << ye << " " << Dye << " " << yg
-                       << " " << compute_mu(Sol_D.xarr[Sol_D.index_x10], Sz.y[Sol_D.index_x10], Tg, Te)
-                       << " " << compute_mu(Sol_D.xarr[Sol_D.index_x10], Sz.y[Sol_D.index_x10], Tg, Te)/mu_x10
-                       << endl;
+        if(outputs.save_Xi_Drho_sol)
+        {
+            output_rho_solution(outputs.rho_file, zout);
+            output_Xi_solution(outputs.Xi_file, zout, cosm);
         }
         
         //================================================================================
@@ -713,10 +802,10 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
         //================================================================================
         if(output_spec && !(output_count%output_step_spec))
         {
-            output_solution(output_count, temp_path, exten, zout,
+            output_solution(output_count, path, exten, zout,
                             yg, T0, Tg, Te, Sol_D.xarr, Sz.y);
             
-            output_solution_with_analytics(output_count, temp_path, exten,
+            output_solution_with_analytics(output_count, path, exten,
                                            zout, Tg, Te, Sol_D.xarr, Sz.y, cosm);
         }
 
@@ -739,13 +828,45 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
             output_Grace(zout, write_JPEG_GRACE,
                          Sol_D.xarr, Sz.y,
                          xat_arr, Dn_atomic, Dn_atomic_S,
-                         exten, output_count, hmode, temp_path);
+                         exten, output_count, hmode, path);
 #endif
         
         output_count++;
         
-        if(show_messages>=2) cout << endl;
+        if(RP.show_messages>=2) cout << endl;
 
+        //================================================================================
+        // output extra equations solution
+        //================================================================================
+        if(outputs.save_Xe_etc)
+        {
+            if(!RP.do_XH_XHe)
+            {
+                Sz.y[nx+1]=cosm.X1s(zout);
+                Sz.y[nx+2]=cosm.XHeI1s(zout);
+                Sz.y[nx+3]=cosm.XHeII1s(zout);
+            }
+
+            std::ostringstream str;
+            str << zout << " ";
+            str << Sz.y[nx+1] << " " << 1.0-Sz.y[nx+1] << " ";
+            str << Sz.y[nx+2] << " " << Sz.y[nx+3] << " "
+                << cosm.fHe()-Sz.y[nx+2]-Sz.y[nx+3] << " ";
+            // Xe
+            str << 1.0-Sz.y[nx+1]+2.0*(cosm.fHe()-Sz.y[nx+2])-Sz.y[nx+3] << " "
+                << cosm.Xe(zout) << " ";
+            // Te
+            str << Te << " " << Te/Tg << " " << Te/Tg-1.0 << " ";
+            // remaining solutions [if added]
+            //for(int n=4; n<nODE; n++) str << Sz.y[nx+n] << " ";
+            str << define_PDE::Get_dXHI1s_dz_phot() << " "
+                << define_PDE::Get_dXHeI1s_dz_phot() << " "
+                << define_PDE::Get_dXHeII1s_dz_phot() << " ";
+            
+            cout << str.str() << endl;
+            outputs.Xe_file << str.str() << endl;
+        }
+        
         zin=zout;
     }
     while(zout>ze);
@@ -753,9 +874,13 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
     //==============================================================================================
 	// do last output
     //==============================================================================================
-    double Tg=define_PDE::Get_Tg(), Te=(1.0+Sz.y.back())*Tg;
+    double Tg=define_PDE::Get_Tg(), Te=(1.0+Sz.y[nx])*Tg;
 
-    output_solution(Dn_file, zout, define_PDE::Get_yg(), T0, Tg, Te, Sol_D.xarr, Sz.y);
+    if(outputs.save_final_spec)
+    {
+        string info=create_parameter_info(settings, cosm.Get_T_CMB0());
+        output_solution(outputs.Dn_file, info, zout, define_PDE::Get_yg(), T0, Tg, Te, Sol_D.xarr, Sz.y);
+    }
 
     //==============================================================================================
     // pass back some info
@@ -821,18 +946,17 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
     }
     
     //==============================================================================================
-	// wait before shutting everything down
-    //==============================================================================================
-    wait_f_r(" reached final redshift ");
-    
-    //==============================================================================================
 	// Flush the output buffer and close Grace 
     //==============================================================================================
 #ifdef GRACE_DEFINED
-	if(output_GRACE && GraceIsOpen()) GraceClose();
+	if(output_GRACE && GraceIsOpen())
+    {
+        if(RP.show_messages>=0) wait_f_r(" reached final redshift ");
+        GraceClose();
+    }
 #endif
     
-    close_files_SPDE(Dn_file, rho_file, rho_z_file, f_z_file, output_rho);
+    close_files_SPDE(outputs);
     
     //==============================================================================================
 	// reset global pointers
@@ -845,7 +969,7 @@ void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm,
 }
 
 //==================================================================================================
-void Solve_Thermalization_Problem(inputs_Solve_PDE &inp_SPDE, Cosmos &cosm)
+void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm)
 {
     vector<double> results;
     Solve_Thermalization_Problem(inp_SPDE, cosm, results);

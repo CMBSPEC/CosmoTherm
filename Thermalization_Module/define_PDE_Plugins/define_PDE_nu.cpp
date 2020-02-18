@@ -4,7 +4,7 @@ void add_emission_e_scat_linearized_no_Drho(double z, vars_PDE_def &V,
                                             vector<double> &Ai, vector<double> &Bi,
                                             vector<double> &Ci, vector<double> &Di)
 {
-    double kappa_emission=-V.tau_C/V.Hz/(1.0+z);
+    double kappa_emission=V.dtau_C_dz;
     double kappa_electron_sc=kappa_emission*V.Th_z;
     
 #ifdef OPENMP_ACTIVATED
@@ -13,9 +13,9 @@ void add_emission_e_scat_linearized_no_Drho(double z, vars_PDE_def &V,
     for(int k=0; k<(int)xi.size(); k++)
     {
         double x=xi[k];
-        V.K_x[k]=V.Gaunt(x, V.Fx.exp_mx[k], V.Fx.exp_mx[k], V.Tg, V.Tg, V.Np, V.NHeII, V.NHeIII);
-        double D_x=kappa_emission*V.K_x[k]/pow(x, 3);
-        Ci[k]= D_x * (-V.Fx.one_m_exp_mx[k])/V.Fx.exp_mx[k];
+        double K_x=V.Gaunt(x, V.Tg, V.Tg, V.Np, V.NHeII, V.NHeIII);
+        double D_x=kappa_emission*K_x/pow(x, 3);
+        Ci[k]= D_x * (-V.Fx.one_m_exp_mx[k]);
         
         D_x=kappa_electron_sc*x*x;
         Ai[k] = D_x;
@@ -65,7 +65,7 @@ void PDE_CODE_def_no_Drho(int neq, double z,
     {
         DEF.rho_pre=1.0+Drho;
         DEF.z_pre=z;
-        //
+        
         update_densities(z, DEF);
         update_temperatures(z, DEF, Drho);
         
@@ -99,17 +99,17 @@ void PDE_CODE_def_no_Drho(int neq, double z,
         //==========================================================================================
         // PDE 
         //==========================================================================================
-        compute_derivatives(yi, PDE_D.Ai, PDE_D.Bi, PDE_D, PDE_D.dyi, PDE_D.ddyi);
+        compute_derivatives(yi, PDE_D, PDE_D.dyi, PDE_D.ddyi);
         
 #ifdef OPENMP_ACTIVATED    
 #pragma omp parallel for default(shared)	
 #endif	
         for(int i=1; i<(int)xi.size()-1; i++) 
         {
-            f[i] =PDE_D.ddyi[i];
-            f[i]+=PDE_D.dyi [i];
-            f[i]+=PDE_D.Ci  [i]*yi[i];
-            f[i]+=PDE_D.Di  [i];
+            f[i] =PDE_D.Ai[i]*PDE_D.ddyi[i];
+            f[i]+=PDE_D.Bi[i]*PDE_D.dyi [i];
+            f[i]+=PDE_D.Ci[i]*yi[i];
+            f[i]+=PDE_D.Di[i];
         } 
         
         //==========================================================================================

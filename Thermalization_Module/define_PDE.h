@@ -13,7 +13,12 @@
 // first implementation: June  2011
 //
 //==================================================================================================
+// 22.08.2018: reworked Jacobian setup [JC]
+// 22.08.2018: added Ly-c absorption switch [JC]
+// 02.08.2018: added control of Te cooling terms and buffer region for emission / scatt integrals
 // 29.05.2018: tidied up code into sub-files
+// 01.03.2016: adiabatic cooling term used Xe=NH/Nb instead of Ne/NH, which made a tiny difference
+// 31.05.2015: changed T_eff_Num --> T_eff_N and fixed bug with respect to this definition
 // 11.07.2011: cleaned code up and checked the whole implementation again.
 // 03.04.2012: added runmode that starts with mu=const
 // 08.04.2013: separated heating methods; added possibility to reset reference temperature
@@ -22,10 +27,13 @@
 //             - replaced all rho-1 --> Drho terms
 // 15.10.2013: added yg-function + fixed bugs for y-function
 // 16.10.2013: added DG31_G31 and density access functions
+//==================================================================================================
 
 #ifndef DEFINE_PDE_H
 #define DEFINE_PDE_H
 
+#include <sstream>
+#include <iomanip>
 #include "PDE_solver.h"
 #include "Spectral_functions.h"
 
@@ -36,17 +44,28 @@
 //==================================================================================================
 struct initial_def_PDE_vars
 {
+    //==================================================================================
     // common settings for physics
-    int heating_mode;      // selected heating mode (see parameter.ini for cases)
-    bool include_Hubble;   // switch Hubble cooling term on / off [default on]
-    int emission_mode;     // <0: emission off [default]
-                           //  0: DC+BR
-                           //  1: DC
-                           //  2: BR
-    
-    bool exclude_CMB;      //  0: include CMB blackbody for evolution [default]
-                           //  1: switch off CMB blackbody for evolution
-    
+    //==================================================================================
+    int heating_mode;            // selected heating mode (see parameter.ini for cases)
+    bool include_Hubble;         // switch Hubble cooling term on / off [default on]
+    int emission_mode;           // <0: emission off [default]
+                                 //  0: DC+BR
+                                 //  1: DC
+                                 //  2: BR
+    bool exclude_CMB;            //  0: include CMB blackbody for evolution [default]
+                                 //  1: switch off CMB blackbody for evolution
+    bool include_Lyc_absorption; // include HI, HeI and HeII Lyc absorption
+                                 //
+    bool evolve_Xe;              //  0: no; 1: evolve XHI; 2: evolve XHI & XHeII;
+                                 //
+    int include_collisions;      // include collisional processes from ground-state
+                                 // 0: no collisions
+                                 // 1: include ionizations
+                                 // 2: heating terms
+                                 // [comment: not active if evolve_Xe=0]
+    //==================================================================================
+
     // delta-function energy release around heating redshift z_h
     double f_h, z_h;
     
@@ -73,16 +92,24 @@ struct initial_def_PDE_vars
     int nptsx, nShells;
     bool bb_trans, fb_trans;
     bool include_HeII;
-    
-    //================================================================================
+
+    // photon injection by decaying particle
+    int type_dec, HFdens;
+    bool include_photon_injection_decay;
+    double DN_N_dec, Drho_rho_dec, f_dec, x_dec, Gamma_dec, sig_dec, eps;
+
+    //==================================================================================
     // default values set through constructor. This will do adiabatic heating case
-    //================================================================================
+    //==================================================================================
     initial_def_PDE_vars()
     {
         heating_mode=0;
         include_Hubble=1;
         emission_mode=0;
         exclude_CMB=0;
+        include_Lyc_absorption=0;
+        evolve_Xe=0;
+        include_collisions=0;
         //
         f_h=z_h=0;
         f_ann=0.0;
@@ -96,30 +123,54 @@ struct initial_def_PDE_vars
         nptsx=0; nShells=0;
         bb_trans=0; fb_trans=0;
         include_HeII=0;
+        //
+        include_photon_injection_decay=0;
+        f_dec=x_dec=Gamma_dec=sig_dec=DN_N_dec=Drho_rho_dec=eps=0.0;
+        type_dec = 0; HFdens=100;
     }
     
-    //================================================================================
-    void show()
+    //==================================================================================
+    void create_sstring(std::ostringstream &str) const
     {
-        cout << " initial_def_PDE_vars :: show()" << endl;
-        cout << " heating_mode= " << heating_mode << endl;
-        cout << " include Hubble term= " << include_Hubble << endl;
-        cout << " emission/absorption mode= " << emission_mode << endl;
-        cout << " f_h= " << f_h << " z_h= " << z_h << endl;
-        cout << " f_ann= " << f_ann << endl;
-        cout << " f_X= " << f_X << " z_X= " << z_X << endl;
-        cout << " A0= " << A0 << " k0= " << k0
-             << " nS= " << nS << " nrun= " << nrun << endl;
-        cout << " xinj= " << xinj << " DN_N_inj= " << DN_N_inj << endl;
-        cout << " mu_in= " << mu_in << endl;
-        cout << " mem_index_heating= " << mem_index_heating << endl;
-        cout << " include Atomic Source term= " << include_Atomic_Source_term << endl;
-        cout << " nptsx= " << nptsx << " nShells= " << nShells << endl;
-        cout << " add bound-bound =" << bb_trans
-             << " add free-bound =" << fb_trans << endl;
-        cout << " include He II =" << include_HeII << endl;
-        cout << endl;
+        //==============================================================================
+        str << setfill('=') << setw(80) << "=" << endl;
+        str << " initial_def_PDE_vars :: show()" << endl;
+        str << setfill('=') << setw(80) << "=" << endl;
+        //==============================================================================
+        str << " heating_mode= " << heating_mode << endl;
+        str << " include Hubble term= " << include_Hubble << endl;
+        str << " emission/absorption mode= " << emission_mode << endl;
+        str << " include Lyc absorption = " << include_Lyc_absorption << endl;
+        str << " evolve Xe = " << evolve_Xe << endl;
+        //==============================================================================
+        str << " f_h= " << f_h << " z_h= " << z_h << endl;
+        str << " f_ann= " << f_ann << endl;
+        str << " f_X= " << f_X << " z_X= " << z_X << endl;
+        str << " A0= " << A0 << " k0= " << k0
+            << " nS= " << nS << " nrun= " << nrun << endl;
+        str << " xinj= " << xinj << " DN_N_inj= " << DN_N_inj << endl;
+        str << " mu_in= " << mu_in << endl;
+        str << " mem_index_heating= " << mem_index_heating << endl;
+        //==============================================================================
+        str << " include Atomic Source term= " << include_Atomic_Source_term << endl;
+        str << " nptsx= " << nptsx << " nShells= " << nShells << endl;
+        str << " add bound-bound =" << bb_trans
+            << " add free-bound =" << fb_trans << endl;
+        str << " include He II =" << include_HeII << endl;
+        //==============================================================================
+        str << " include photon injection from decay = " << include_photon_injection_decay << endl;
+        str << " photon injection type = " << type_dec << endl;
+        str << " photon injection HFdens = " << HFdens << endl;
+        str << " f_dec = " << f_dec << " x_dec = " << x_dec << " eps = " << eps << endl;
+        str << " DN_N_dec = " << DN_N_dec << " Drho_rho_dec = " << Drho_rho_dec << endl;
+        str << " Gamma_dec = " << Gamma_dec << " sig_dec = " << sig_dec << endl;
+        //==============================================================================
+        str << endl;
     }
+
+    //==================================================================================
+    void show() const
+    { std::ostringstream str; create_sstring(str); cout << str.str() << endl; }
 };
 
 //==================================================================================================
@@ -136,6 +187,13 @@ struct derived_def_PDE_vars
     // derived parameter photon injection problems
     double Drho_rho_inj, sig_inj;
     
+    // derived parameters for decaying particle photon injection
+    double t_cosmic_in;  // cosmic time at starting redshift
+    double t_cosmic_end; // cosmic time at ending redshift
+    double x_crit;       // critical frequency for following injection with PDE
+    double z_crit;       // redshift at which x_dec_max == x_crit
+    double finj;
+    
     //================================================================================
     // default values set through constructors. This will do adiabatic heating case
     //================================================================================
@@ -144,17 +202,31 @@ struct derived_def_PDE_vars
         sig_h=t_h=dz_h=0.0;
         t_X=Gamma_X=0.0;
         Drho_rho_inj=sig_inj=0.0;
+        t_cosmic_in=0.0;
+        t_cosmic_end=0.0;
+        x_crit=1.0e-4;
+        finj=0.0;
     }
     
     //================================================================================
-    void show()
+    void create_sstring(std::ostringstream &str) const
     {
-        cout << " derived_def_PDE_vars :: show() derived parameters " << endl;
-        cout << " sig_h= " << sig_h << " t_h=" << t_h << " dz_h= " << dz_h << endl;
-        cout << " t_X= " << t_X << " Gamma_X= " << Gamma_X << endl;
-        cout << " Drho_rho_inj= " << Drho_rho_inj << " sig_inj= " << sig_inj << endl;
-        cout << endl;
+        str << setfill('=') << setw(80) << "=" << endl;
+        str << " derived_def_PDE_vars :: show() derived parameters " << endl;
+        str << setfill('=') << setw(80) << "=" << endl;
+        str << " sig_h= " << sig_h << " t_h=" << t_h << " dz_h= " << dz_h << endl;
+        str << " t_X= " << t_X << " Gamma_X= " << Gamma_X << endl;
+        str << " Drho_rho_inj= " << Drho_rho_inj << " sig_inj= " << sig_inj << endl;
+        str << " initial cosmic time = " << t_cosmic_in << endl;
+        str << " ending cosmic time = " << t_cosmic_end << endl;
+        str << " finj = " << finj << endl;
+        str << " x_crit= " << x_crit << " z_crit= " << z_crit << endl;
+        str << endl;
     }
+
+    //================================================================================
+    void show() const
+    { std::ostringstream str; create_sstring(str); cout << str.str() << endl; }
 };
 
 //==================================================================================================
@@ -167,12 +239,20 @@ struct inputs_def_PDE
     initial_def_PDE_vars initial;
     derived_def_PDE_vars derived;
     
-    void show()
+    //================================================================================
+    void create_sstring(std::ostringstream &str) const
     {
-        cout << " inputs_def_PDE :: show()" << endl;
-        initial.show();
-        derived.show();
+        str << setfill('=') << setw(80) << "=" << endl;
+        str << " inputs_def_PDE :: show()" << endl;
+        str << setfill('=') << setw(80) << "=" << endl << endl;
+        initial.create_sstring(str);
+        derived.create_sstring(str);
+        str << setfill('=') << setw(80) << "=" << endl << endl;
     }
+
+    //================================================================================
+    void show() const
+    { std::ostringstream str; create_sstring(str); cout << str.str() << endl; }
 };
     
 //==================================================================================================
@@ -241,10 +321,11 @@ struct vars_PDE_def
     //==============================================================================================
     // information about state of the solution
     //==============================================================================================
-    double Hz, Ne, NH, NHe, t_cos;
+    double Hz, Ne, NH, NHe, t_cos, dt_dz;
     double Np, NHI;
     double NHeI, NHeII, NHeIII;
-    double tau_C, alpha_h, kappa_g_h, dyg_dlnz;
+    double Xe, Xp, XHI, XHeI, XHeII, XHeIII;
+    double dtau_C_dt, dtau_C_dz, alpha_h, kappa_g_h, dyg_dlnz;
 
     // temperature variables
     double Tz, Tg, Te, Tg_in, Tg_N_in, Tg_rho_in;
@@ -265,12 +346,21 @@ struct vars_PDE_def
     Frequency_functions_on_grid Fx;
 
     //==============================================================================================
+    // add Ci, Di for matter-photon emission processes to handle derivatives and integrals better
+    //==============================================================================================
+    vector<double> Cem, Dem, dCem_drho, dDem_drho;
+
+    //==============================================================================================
     // Gaunt factor data for passing on and avoiding updates
     //==============================================================================================
-    vector<double> K_x;
+    vector<double> K_Lyc_x, dK_drho_Lyc_x;
+    vector<double> KS_Lyc_x, dKS_drho_Lyc_x;
+    
+    vector<double> DXHI1s_Lyc_x, DXHeI1s_Lyc_x, DXHeII1s_Lyc_x;
+    vector<double> DXHI1sS_Lyc_x, DXHeI1sS_Lyc_x, DXHeII1sS_Lyc_x;
+    double dXHI1s_dz_phot, dXHeI1s_dz_phot, dXHeII1s_dz_phot;
 
-    double (*Gaunt)(double x, double exp_x, double exp_x_phi,
-                    double Tg, double Te,
+    double (*Gaunt)(double x, double Tg, double Te,
                     double Np, double NHeII, double NHeIII);
     
     //==============================================================================================
@@ -282,18 +372,19 @@ struct vars_PDE_def
     //==============================================================================================
     // temporary data used in computation
     //==============================================================================================
-    double rho_pre, z_pre, zdum;
+    double rho_pre, z_pre, zdum, XHI_pre, XHeI_pre, XHeII_pre;
     double drho_dy_l, drho_dy_u;
     double b1s_HI, b1s_HeII;
-    
+
     //==============================================================================================
     // default values
     //==============================================================================================
     vars_PDE_def()
     {
         rho_pre=-1.0e+300;
-        z_pre=-1.0;
+        z_pre=XHI_pre=XHeI_pre=XHeII_pre=-1.0;
         inputs_set=0;
+        dXHI1s_dz_phot=dXHeI1s_dz_phot=dXHeII1s_dz_phot=0.0;
     }
 };
 
@@ -322,10 +413,34 @@ namespace define_PDE
     double Get_dyg_dlnz();    // == Thg * Ne sigT c / H
     double Get_Drhoe();
     
-    double Get_Np();          // access densities
+    double Get_Xe();          // access fractions
+    double Get_Xp();
+    double Get_XHI();
+    double Get_XHeI();
+    double Get_XHeII();
+    double Get_XHeIII();
+
+    double Get_Ne();          // access densities
+    double Get_Np();
+    double Get_NHI();
+    double Get_NHeI();
     double Get_NHeII();
     double Get_NHeIII();
-    
+
+    double Get_XHI1s();       // access ground states
+    double Get_XHeI1s();
+    double Get_XHeII1s();
+    double Get_NHI1s();
+    double Get_NHeI1s();
+    double Get_NHeII1s();
+
+    double Get_dXHI1s_dz_phot();            // HI Ly-c net rate correction
+    double Get_dXHeI1s_dz_phot();           // HeI Ly-c net rate correction
+    double Get_dXHeII1s_dz_phot();          // HeII Ly-c net rate correction
+    double Get_ddXHI1s_dzdyi_phot(int i);   // HI Ly-c net rate correction for each frequency
+    double Get_ddXHeI1s_dzdyi_phot(int i);  // HeI Ly-c net rate correction for each frequency
+    double Get_ddXHeII1s_dzdyi_phot(int i); // HeII Ly-c net rate correction for each frequency
+
     double Get_Tg_i();
     double Get_Tg_rho_i();
     double Get_Tg_N_i();
@@ -342,6 +457,9 @@ namespace define_PDE
 // compute approximate y-parameter
 //
 //==================================================================================================
+double compute_N_g(double Tg, double G21=2.404113806319189);
+double compute_rho_g(double Tg, double G31=6.493939402266829);
+
 void update_ye(double z, double Dz);
 double compute_Drho_rho(double ze, double z);
 double compute_DHz_Hz(double ze, double z);
@@ -371,6 +489,7 @@ void PDE_CODE_def(int neq, double z,
                   const vector<double> &xi, 
                   vector<double> &yi, 
                   double Drho,
+                  double XHI, double XHeI, double XHeII,
                   PDE_Stepper_Data &PDE_D,
                   double *f, int col);
 
@@ -411,12 +530,6 @@ void PDE_CODE_def_CKS(int neq, double z,
                       double Drho,
                       PDE_Stepper_Data &PDE_D,
                       double *f, int col);
-
-void PDE_CODE_def_CKS_II(int neq, double z, 
-                         const vector<double> &xi, 
-                         vector<double> &yi, 
-                         PDE_Stepper_Data &PDE_D,
-                         double *f, int col);
 
 //==================================================================================================
 //

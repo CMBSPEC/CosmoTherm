@@ -37,7 +37,7 @@
 #include "Cosmos.h"
 #include "Anisotropies.h"
 
-#define CosmoThermVersion "CosmoTherm v1.1b"
+#define CosmoThermVersion "CosmoTherm v1.2b"
 
 double const_HI_A2s_1s = const_HI_A2s_1s_0;                         // initial setting of the values
 double const_sigT      = const_sigT_0;
@@ -122,6 +122,8 @@ int main(int narg, char *args[])
     if(parameters.runmode=="default")
     {
         print_message(" Starting thermalization computation");
+        
+        Set_verbosity_PDE_Solver(parameters.verbosity-1);
 
         if(heating_mode<=5 || heating_mode>=9)
         {
@@ -147,6 +149,7 @@ int main(int narg, char *args[])
         else if(heating_mode==6)
         {
             int lmax=10;
+            double A0=SPDE_pars.def_PDE_vars.A0;
             double nS=SPDE_pars.def_PDE_vars.nS;
             double n_run=SPDE_pars.def_PDE_vars.nrun;
             Anisotropies Aniso(nS, n_run, cosmos);
@@ -160,27 +163,28 @@ int main(int narg, char *args[])
             // first compute the anistropies and heating rates
             //===========================================================================
             string path_f=THERMALIZEPATH;
+
             Aniso.solve_anisotropy_fast(path_f+"./temp/Source", 1.0e+14, 20.0,
                                         1.0e-4, 1.0e+0, ending, 200, lmax, lmax);
+
+            vector<string> fnames;
+            fnames.push_back(path_f+".sources.z"+ending);
+            fnames.push_back(path_f+".heating.var_nS"+ending);
+            
 
             //===========================================================================
             // estimates for final mu, y and Drho/rho
             //===========================================================================
             double mu, y, Drho_rho;
-            Aniso.compute_mu_y_rho(5.0e+4, 2.4e-9, mu, y, Drho_rho);
 
+            Aniso.compute_mu_y_rho(5.0e+4, A0, mu, y, Drho_rho);
+            
             write_info(parameters, cosmos, mu, y, Drho_rho, nS, n_run);
 
             //===========================================================================
             // thermalization calculation
             //===========================================================================
-            Solve_Thermalization_Problem_CKS(SPDE_pars.xmin,
-                                             SPDE_pars.xmax,
-                                             zstart, zend,
-                                             nS, n_run, 2.4e-9,
-                                             path_f+"./temp/Source.sources.z.Dod.fast.dat",
-                                             SPDE_pars.npts, cosmos,
-                                             parameters.path, parameters.addname);
+            Solve_Thermalization_Problem_CKS(SPDE_pars, cosmos, fnames[0]);
         }
 
         //===================================================================================

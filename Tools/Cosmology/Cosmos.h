@@ -1,5 +1,6 @@
 //========================================================================================
 // Author: Jens Chluba (May 2003)
+// Last modification: Dec 2019
 // CITA, University of Toronto
 // All rights reserved.
 //========================================================================================
@@ -52,6 +53,8 @@
 #ifndef COSMOS_H
 #define COSMOS_H
 
+#include <sstream>
+#include <iomanip>
 #include <iostream>
 #include <cmath>
 #include <string>
@@ -144,7 +147,7 @@ private:
     //====================================================================================
     CosmoPars CosmoRF;
     RecPars RecRF;
-
+    
     int recombination_history(int nzpts, double zstart, double zend,
                               vector<double> &zarr,
                               vector<double> &Xe_H, vector<double> &Xe_He,
@@ -219,17 +222,41 @@ public:
         //================================================================================
         // show parameters
         //================================================================================
-        void show()
+        void create_sstring(std::ostringstream &str, bool show_dPDE=1) const
         {
-            cout << " Cosmos :: parameters :: show()" << endl;
-            cout << " Yp= " << Yp << " T0= " << T0 << endl;
-            cout << " Omega_m= " << Omega_m   << " Omega_b= " << Omega_b
+            str << setfill('=') << setw(80) << "=" << endl;
+            str << " Cosmos :: parameters :: show()" << endl;
+            str << setfill('=') << setw(80) << "=" << endl;
+            str << " Yp= " << Yp << " T0= " << T0 << endl;
+            str << " Omega_m= " << Omega_m   << " Omega_b= " << Omega_b
                  << " Omega_L= " << Omega_L   << " Omega_k= " << Omega_k
                  << " Neff= " << Nnu << endl;
-            cout << " Hubble constant in units of 100 km s^-1 Mpc^-1: " << h100 << endl;
-            Rec.show();
+            str << " Hubble constant in units of 100 km s^-1 Mpc^-1: " << h100 << endl;
+            
+            Rec.create_sstring(str);
         }
+
+        //================================================================================
+        void show() const
+        { std::ostringstream str; create_sstring(str); cout << str.str() << endl; }
     };
+
+    //====================================================================================
+    // show cosmology parameters
+    //====================================================================================
+    void create_sstring(std::ostringstream &str) const
+    {
+        str << setfill('=') << setw(80) << "=" << endl;
+        str << " Cosmos :: show()" << endl;
+        str << setfill('=') << setw(80) << "=" << endl << endl;
+        CosmoRF.create_sstring(str);
+        RecRF.create_sstring(str);
+        str << setfill('=') << setw(80) << "=" << endl << endl;
+    }
+    
+    //================================================================================
+    void show() const
+    { std::ostringstream str; create_sstring(str); cout << str.str() << endl; }
 
     //====================================================================================
     // Konstructors and Destructors
@@ -271,10 +298,12 @@ public:
     double Get_O_L() const   { return O_L;    } 
     // 
     double Get_O_g() const  { return O_g;   } 
-    double Get_rho_c() const { return rho_c; } 
+    double Get_O_rel() const  { return O_rel;   }
+    double Get_rho_c() const { return rho_c; }
     double Get_rho_g() const { return rho_g; } 
     double Get_T27()   const { return T27;   } 
     double Get_T_CMB0() const{ return T_CMB0;} 
+    double Get_T_CMB0_eV() const{ return T_CMB0*const_kB/const_e;}
 
     //====================================================================================
     // CMB temperature
@@ -433,7 +462,8 @@ public:
     //====================================================================================
     // cosmological time
     //====================================================================================
-    double t(double z);                 
+    double t(double z);
+    double t_to_z(double t);
 
     //====================================================================================
     // times for energy exchange
@@ -496,10 +526,24 @@ public:
     double y_gamma(double zlow, double zup);
     double y_elect(double zlow, double zup);
     double tau_ff(double x, double z);
+    double tau_Lyc(double x, double z, double zs);  // between z and zs>z
+    double tau_Lyc(double x, double z);             // between from z until z=0
+    double tau_KN(double x, double z);
     double compute_z_for_given_y(double y_val);
-    double compute_x_abs(double z, double val=1.0);
+    double compute_x_abs(double z, double tauval=1.0);
+    double compute_x_abs(double z, double xmin, double xmax, double tauval=1.0);
+    double compute_z_abs(double x, double tauval=1.0);
+    double compute_z_abs(double x, double zmin, double zmax, double tauval=1.0);
     double compute_x_h_low(double z);
     double compute_x_h_high(double z);
+    // energy loss rates
+    double compute_loss_Compton_Coll_ion(double z, double Emin, double Emax);
+    double compute_photon_energy_non_thermal(double z, double Emin, double Emax);
+
+    //====================================================================================
+    // important integrals for photon injection
+    //====================================================================================
+    double Drho_rho_dec_int(double Gamma_dec, double zend=0.0);
 };
 
 #endif
