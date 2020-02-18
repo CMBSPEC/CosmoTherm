@@ -1822,7 +1822,13 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
          << " to " << k_inv_Mpc_max << " Mpc^-1 with nk= " << nk << endl;
 
     Anisotropies_ptr=this;
+<<<<<<< HEAD
 
+=======
+    
+    //[ARAVE]
+    
+>>>>>>> origin/CT_dev_Andrea-anisotropies
     //==============================================================================================
     // array dimensions
     //==============================================================================================
