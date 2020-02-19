@@ -1207,12 +1207,13 @@ namespace ODE_solver_Rec
         ODE_Solver_info.Snptr[0]->y=Sz.y;
         ODE_Solver_info.Snptr[0]->dy=Sz.dy;
         
-        if(ODE_Solver_info.p==NULL) ODE_solver_f(neq, ODE_Solver_info.Snptr[0]->z, 
+        if(ODE_Solver_info.p==NULL)
+            ODE_solver_f(neq, ODE_Solver_info.Snptr[0]->z, 
                                                  &ODE_Solver_info.Snptr[0]->y[0], 
                                                  &ODE_Solver_info.Snptr[0]->dy[0], 
                                                  ODE_Solver_info);
-        
-        else ODE_solver_f_param(neq, ODE_Solver_info.Snptr[0]->z, 
+        else 
+            ODE_solver_f_param(neq, ODE_Solver_info.Snptr[0]->z, 
                                 &ODE_Solver_info.Snptr[0]->y[0], 
                                 &ODE_Solver_info.Snptr[0]->dy[0], 
                                 ODE_Solver_info);
@@ -2549,17 +2550,17 @@ namespace ODE_solver_Rec
             //--------------------------------------------------------
             // solve equation for dY
             //--------------------------------------------------------
-//             LA_error=ODE_Solver_Solve_LA_system_Anisotropies(*ODE_Solver_info.Jacobian_ptr,
-//                                                              ODE_Solver_info.F, 
-//                                                              ODE_Solver_info.dY, n_Nu, 1);
+            LA_error=ODE_Solver_Solve_LA_system_Anisotropies(*ODE_Solver_info.Jacobian_ptr,
+                                                             ODE_Solver_info.F, 
+                                                             ODE_Solver_info.dY, n_Nu, 1);
 
-//             LA_error=ODE_Solver_Solve_LA_system_GSL(*ODE_Solver_info.Jacobian_ptr,
-//                                                     ODE_Solver_info.F, 
-//                                                     ODE_Solver_info.dY, 1);
+//              LA_error=ODE_Solver_Solve_LA_system_GSL(*ODE_Solver_info.Jacobian_ptr,
+//                                                      ODE_Solver_info.F, 
+//                                                      ODE_Solver_info.dY, 1);
 
 //             LA_error=ODE_Solver_Solve_LA_system(*ODE_Solver_info.Jacobian_ptr,
 //                                                 ODE_Solver_info.F,
-//                                                 ODE_Solver_info.dY, 1);
+//                                                 ODE_Solver_info.dY, 1.e-14);
 
             //--------------------------------------------------------
             // if nan was produced return main

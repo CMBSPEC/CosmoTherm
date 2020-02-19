@@ -70,6 +70,8 @@ void set_startup_data(string filename,
     vars_C.Rec.f_ann=fDM_cosmo;
     vars_C.Rec.include_CF=1;
     
+    set_cosmology(vars_C, cos, inp.verbosity);
+    
     //vars_C.Rec.B0=6.0;
     //vars_C.Rec.nB=-2.9;
     //vars_C.Rec.turb=0;
@@ -97,7 +99,7 @@ void set_startup_data(string filename,
         if(vars_C.Rec.reion_model>0)
             cout << " Adding simple reionization treatment model " << vars_C.Rec.reion_model << endl;
 
-        if(dPDE.heating_mode==0)
+        if(dPDE.heating_mode==0 && inp.verbosity>=0)
             cout << " No external heating is included into computation." << endl;
 
         else if(dPDE.heating_mode==1)
@@ -489,6 +491,8 @@ void read_startup_data_parser(string filename,
     //==============================================================================================
     // create directories if they do not exist
     //==============================================================================================
+    inp.SPDE_pars.path=inp.path;
+    inp.SPDE_pars.addname=inp.addname;
     if(inp.SPDE_pars.write_outputs<1) inp.SPDE_pars.Grace_file_save=inp.SPDE_pars.Grace_JPEG_save=0;
 
     bool dir_message=(inp.verbosity>1 ? 1 : 0);

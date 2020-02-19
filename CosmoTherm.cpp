@@ -171,7 +171,6 @@ int main(int narg, char *args[])
             fnames.push_back(path_f+".sources.z"+ending);
             fnames.push_back(path_f+".heating.var_nS"+ending);
             
-
             //===========================================================================
             // estimates for final mu, y and Drho/rho
             //===========================================================================

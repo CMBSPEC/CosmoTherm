@@ -1822,7 +1822,6 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
          << " to " << k_inv_Mpc_max << " Mpc^-1 with nk= " << nk << endl;
 
     Anisotropies_ptr=this;
-    //[ARAVE]
 
     //==============================================================================================
     // array dimensions
@@ -2431,7 +2430,8 @@ void Anisotropies::solve_anisotropy_fast(string path, double zs, double ze,
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for default(shared)
 #endif
-        for(int l=lmin+1; l<=lmax; l++)
+        for(int l=lmin+1; l<=lmax; l++)// ARAVE do we really need to start from 
+                                       // lmin+1 with lmin=-1???
             ODE_Solver_Solve_history_Anisotropies(zin, zout,
                                                   1.0e-6*fabs(zout-zin),
                                                   dzmax_fac*fabs(zout-zin),
@@ -2456,7 +2456,6 @@ void Anisotropies::solve_anisotropy_fast(string path, double zs, double ze,
         }
 
         lzero=lmax+1;
-
 
         //ofilez << " # Source functions " << endl;
         //ofilez << " z, taudot*Sav, taudot*SH, taudot*SE, taudot*Sea," <<;
