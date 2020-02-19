@@ -163,9 +163,15 @@ int main(int narg, char *args[])
             // first compute the anistropies and heating rates
             //===========================================================================
             string path_f=THERMALIZEPATH;
+            
+            vector<double> k_vector;
+            k_vector.push_back(1.0e-4);
+            k_vector.push_back(1.0e+0);
 
-            Aniso.solve_anisotropy_fast(path_f+"./temp/Source", 1.0e+14, 20.0,
-                                        1.0e-4, 1.0e+0, ending, 200, lmax, lmax);
+            Aniso.solve_anisotropy_rework(path_f+"./temp/Source", 1.0e+14, 20.0,
+                                          k_vector, 200, lmax, lmax, true);
+            
+            ending=Aniso.define_name(".fast.dat");
 
             vector<string> fnames;
             fnames.push_back(path_f+".sources.z"+ending);
@@ -380,11 +386,14 @@ int main(int narg, char *args[])
 
         Aniso.set_perturbation_mode(parameters.pertmode);
 
-        Aniso.solve_anisotropy(parameters.path, zstart, zend, parameters.k, lmax_g, lmax_Nu);
+        vector<double> k_vector;
+        k_vector.push_back(parameters.k);
+        
+        Aniso.solve_anisotropy_rework(parameters.path, zstart, zend, k_vector, lmax_g, lmax_Nu);
     }
 
     //=======================================================================================
-    else if(parameters.runmode=="Aniso" || parameters.runmode=="Aniso_fast" || parameters.runmode=="Aniso_rework")
+    else if(parameters.runmode=="Aniso_rework")
     {
         print_message(" Starting perturbation computation");
 
@@ -400,29 +409,17 @@ int main(int narg, char *args[])
 
         Aniso.set_perturbation_mode(parameters.pertmode);
 
-        if(parameters.runmode=="Aniso")   Aniso.solve_anisotropy(parameters.path,
-                                                   zstart, zend,
-                                                   parameters.kmin, parameters.kmax,
-                                                   parameters.kpts, lmax, lmax);
-        else if(parameters.runmode=="Aniso_rework")
-        {
-            vector<double> pippo;
-            pippo.push_back(parameters.kmin);
-            pippo.push_back(parameters.kmax);
-            double nu_mult = 1;
-            if (parameters.kpts == 1) nu_mult = 2;
+        vector<double> k_vector;
+        k_vector.push_back(parameters.kmin);
+        k_vector.push_back(parameters.kmax);
+        double nu_mult = 1;
+        if (parameters.kpts == 1) nu_mult = 2;
 
-            Aniso.solve_anisotropy_rework(parameters.path,
-                                            zstart, zend,
-                                            pippo,
-                                            parameters.kpts,  lmax, nu_mult*lmax,
-                                            parameters.aniso_fast);
-        }
-        else
-        Aniso.solve_anisotropy_fast(parameters.path,
-                                    zstart, zend,
-                                    parameters.kmin, parameters.kmax, ending,
-                                    parameters.kpts, lmax, lmax);
+        Aniso.solve_anisotropy_rework(parameters.path,
+                                        zstart, zend,
+                                        k_vector,
+                                        parameters.kpts,  lmax, nu_mult*lmax,
+                                        parameters.aniso_fast);
     }
 
     //=======================================================================================
@@ -465,7 +462,11 @@ int main(int narg, char *args[])
             Aniso.set_perturbation_mode(parameters.pertmode);
 
             parameters.path=path+"."+int_to_string(k, 3);
-            Aniso.solve_anisotropy(parameters.path, zstart, zend, kref, 12, 25);
+            
+            vector<double> k_vector;
+            k_vector.push_back(kref);
+            
+            Aniso.solve_anisotropy_rework(parameters.path, zstart, zend, k_vector, 12, 25);
 
             //========================================================================================
             // load solution
@@ -545,10 +546,13 @@ int main(int narg, char *args[])
 
         for(int r=0; r<nreg; r++)
         {
-            Aniso.solve_anisotropy_fast(parameters.path+".reg"+int_to_string(r),
-                                        zstart, zend,
-                                        kmin, kmin*10, ending,
-                                        nkp, lmax, lmax);
+            vector<double> k_vector;
+            k_vector.push_back(kmin);
+            k_vector.push_back(kmin*10.);
+            
+            Aniso.solve_anisotropy_rework(parameters.path+".reg"+int_to_string(r),
+                                          zstart, zend, k_vector,
+                                          nkp, lmax, lmax, true);
 
             kmin*=10;
             nkp*=2;
