@@ -122,7 +122,7 @@ int main(int narg, char *args[])
     if(parameters.runmode=="default")
     {
         print_message(" Starting thermalization computation");
-        
+
         Set_verbosity_PDE_Solver(parameters.verbosity-1);
 
         if(heating_mode<=5 || heating_mode>=9)
@@ -163,27 +163,27 @@ int main(int narg, char *args[])
             // first compute the anistropies and heating rates
             //===========================================================================
             string path_f=THERMALIZEPATH;
-            
+
             vector<double> k_vector;
             k_vector.push_back(1.0e-4);
             k_vector.push_back(1.0e+0);
 
-            Aniso.solve_anisotropy_rework(path_f+"./temp/Source", 1.0e+14, 20.0,
+            Aniso.solve_anisotropy(path_f+"./temp/Source", 1.0e+14, 20.0,
                                           k_vector, 200, lmax, lmax, true);
-            
+
             ending=Aniso.define_name(".fast.dat");
 
             vector<string> fnames;
             fnames.push_back(path_f+".sources.z"+ending);
             fnames.push_back(path_f+".heating.var_nS"+ending);
-            
+
             //===========================================================================
             // estimates for final mu, y and Drho/rho
             //===========================================================================
             double mu, y, Drho_rho;
 
             Aniso.compute_mu_y_rho(5.0e+4, A0, mu, y, Drho_rho);
-            
+
             write_info(parameters, cosmos, mu, y, Drho_rho, nS, n_run);
 
             //===========================================================================
@@ -368,32 +368,7 @@ int main(int narg, char *args[])
     // computing the acoustic heating rates accurately
     //
     //=======================================================================================
-    else if(parameters.runmode=="Aniso_sing")
-    {
-        print_message(" Starting perturbation computation");
-
-        parameters.path+="Aniso";
-        int lmax_g=parameters.lmax, lmax_Nu=2*lmax_g;
-        double nS=SPDE_pars.def_PDE_vars.nS;
-        double n_run=SPDE_pars.def_PDE_vars.nrun;
-
-        cout << lmax_g << " " << nS << " " << n_run << " k= " << parameters.k << " Mpc^-1" << endl;
-        cout << parameters.path << endl;
-        // [TKITE] Removed wait for ease of running
-        //wait_f_r();
-
-        Anisotropies Aniso(nS, n_run, cosmos);
-
-        Aniso.set_perturbation_mode(parameters.pertmode);
-
-        vector<double> k_vector;
-        k_vector.push_back(parameters.k);
-        
-        Aniso.solve_anisotropy_rework(parameters.path, zstart, zend, k_vector, lmax_g, lmax_Nu);
-    }
-
-    //=======================================================================================
-    else if(parameters.runmode=="Aniso_rework")
+    else if(parameters.runmode=="Aniso")
     {
         print_message(" Starting perturbation computation");
 
@@ -408,18 +383,31 @@ int main(int narg, char *args[])
         Anisotropies Aniso(nS, n_run, cosmos);
 
         Aniso.set_perturbation_mode(parameters.pertmode);
-
         vector<double> k_vector;
-        k_vector.push_back(parameters.kmin);
-        k_vector.push_back(parameters.kmax);
-        double nu_mult = 1;
-        if (parameters.kpts == 1) nu_mult = 2;
 
-        Aniso.solve_anisotropy_rework(parameters.path,
-                                        zstart, zend,
-                                        k_vector,
-                                        parameters.kpts,  lmax, nu_mult*lmax,
-                                        parameters.aniso_fast);
+        if (parameters.kpts == 1){
+          // Run for single k point
+          k_vector.push_back(parameters.k);
+
+          Aniso.solve_anisotropy(parameters.path,
+                                          zstart, zend,
+                                          k_vector,
+                                          1,  lmax, 2*lmax,
+                                          false); // [TODO] Implement sing+fast, remove hardcoded 2*n_Nu?
+        }
+        else
+        {
+          // Run for more than one k point
+          k_vector.push_back(parameters.kmin);
+          k_vector.push_back(parameters.kmax);
+
+          Aniso.solve_anisotropy(parameters.path,
+                                          zstart, zend,
+                                          k_vector,
+                                          parameters.kpts,  lmax, lmax,
+                                          parameters.aniso_fast);
+        }
+
     }
 
     //=======================================================================================
@@ -462,11 +450,11 @@ int main(int narg, char *args[])
             Aniso.set_perturbation_mode(parameters.pertmode);
 
             parameters.path=path+"."+int_to_string(k, 3);
-            
+
             vector<double> k_vector;
             k_vector.push_back(kref);
-            
-            Aniso.solve_anisotropy_rework(parameters.path, zstart, zend, k_vector, 12, 25);
+
+            Aniso.solve_anisotropy(parameters.path, zstart, zend, k_vector, 1, 12, 25, false);
 
             //========================================================================================
             // load solution
@@ -549,8 +537,8 @@ int main(int narg, char *args[])
             vector<double> k_vector;
             k_vector.push_back(kmin);
             k_vector.push_back(kmin*10.);
-            
-            Aniso.solve_anisotropy_rework(parameters.path+".reg"+int_to_string(r),
+
+            Aniso.solve_anisotropy(parameters.path+".reg"+int_to_string(r),
                                           zstart, zend, k_vector,
                                           nkp, lmax, lmax, true);
 

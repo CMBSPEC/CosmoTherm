@@ -1574,13 +1574,13 @@ void output_photon_solution(ofstream &of, int index_g, int n_gamma, ODE_solver_S
 }
 
 //==================================================================================================
-void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
+void Anisotropies::solve_anisotropy(string path, double zs, double ze,
                                     vector<double> k_inv_Mpc,
                                     int nk, int n_g, int n_N, bool is_fast)
 {
     if( (k_inv_Mpc.size() == 1) && nk != 1 ){
 //         [TODO] print_error should be a global function
-        cerr << " PLACEHOLDER ERROR MESSAGE: In solve_anisotropy_rework: nk does not match k vector size\n\n";
+        cerr << " PLACEHOLDER ERROR MESSAGE: In solve_anisotropy: nk does not match k vector size\n\n";
         exit(1);
     }
 
@@ -1752,7 +1752,7 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
         ofile.open(fname.c_str());
         if(!ofile){
 //         [TODO] print_error should be a global function
-            cerr << " PLACEHOLDER ERROR MESSAGE: In solve_anisotropy_rework: unable to open output file \"" << fname << "\"\n\n";
+            cerr << " PLACEHOLDER ERROR MESSAGE: In solve_anisotropy: unable to open output file \"" << fname << "\"\n\n";
             exit(1);
         }
         ofile.precision(16);
@@ -1762,7 +1762,7 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
         ofilezsource.open(fname.c_str());
         if(!ofilezsource){
 //         [TODO] print_error should be a global function
-            cerr << " PLACEHOLDER ERROR MESSAGE: In solve_anisotropy_rework: unable to open output file \"" << fname << "\"\n\n";
+            cerr << " PLACEHOLDER ERROR MESSAGE: In solve_anisotropy: unable to open output file \"" << fname << "\"\n\n";
             exit(1);
         }
         ofilezsource.precision(16);
@@ -1771,7 +1771,7 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
         ofilenS.open(fname.c_str());
         if(!ofilenS){
 //         [TODO] print_error should be a global function
-            cerr << " PLACEHOLDER ERROR MESSAGE: In solve_anisotropy_rework: unable to open output file \"" << fname << "\"\n\n";
+            cerr << " PLACEHOLDER ERROR MESSAGE: In solve_anisotropy: unable to open output file \"" << fname << "\"\n\n";
             exit(1);
         }
         ofilenS.precision(16);
@@ -1781,7 +1781,7 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
         ofilez.open(fname.c_str());
         if(!ofilez){
 //         [TODO] print_error should be a global function
-            cerr << " PLACEHOLDER ERROR MESSAGE: In solve_anisotropy_rework: unable to open output file \"" << fname << "\"\n\n";
+            cerr << " PLACEHOLDER ERROR MESSAGE: In solve_anisotropy: unable to open output file \"" << fname << "\"\n\n";
             exit(1);
         }
         ofilez.precision(16);
@@ -1790,7 +1790,7 @@ void Anisotropies::solve_anisotropy_rework(string path, double zs, double ze,
         ofileen.open(fname.c_str());
         if(!ofileen){
 //         [TODO] print_error should be a global function
-            cerr << " PLACEHOLDER ERROR MESSAGE: In solve_anisotropy_rework: unable to open output file \"" << fname << "\"\n\n";
+            cerr << " PLACEHOLDER ERROR MESSAGE: In solve_anisotropy: unable to open output file \"" << fname << "\"\n\n";
             exit(1);
         }
         ofileen.precision(16);
@@ -2681,7 +2681,7 @@ void Anisotropies::prepare_output_files(vector<ofstream> &ofile, string sspecie,
         ofile[0].precision(16);
         if(!ofile[0]){
 //         [TODO] print_error should be a global function
-            cerr << " PLACEHOLDER ERROR MESSAGE: In solve_anisotropy_rework: unable to open output file \"" << fname << "\"\n\n";
+            cerr << " PLACEHOLDER ERROR MESSAGE: In solve_anisotropy: unable to open output file \"" << fname << "\"\n\n";
             exit(1);
         }
     }
@@ -2693,7 +2693,7 @@ void Anisotropies::prepare_output_files(vector<ofstream> &ofile, string sspecie,
             ofile[i].precision(16);
             if(!ofile[i]){
         //         [TODO] print_error should be a global function
-                cerr << " PLACEHOLDER ERROR MESSAGE: In solve_anisotropy_rework: unable to open output file \"" << fname << "\"\n\n";
+                cerr << " PLACEHOLDER ERROR MESSAGE: In solve_anisotropy: unable to open output file \"" << fname << "\"\n\n";
                 exit(1);
             }
         }
@@ -2756,10 +2756,10 @@ void Anisotropies :: compute_mu_y_rho(double zmuy, double Ax,
                                       double &mu, double &y, double &Drho_rho)
 {
     string path=THERMALIZEPATH;
-    
+
     string end=define_name(".fast.dat");
     load_source_func(path+"./temp/Source.sources.z"+end);
-    
+
     mu=1.4*compute_integrated_rate_num(zmuy, 4.0e+7, Ax);
     y=0.25*compute_integrated_rate_num(200.0, zmuy, Ax);
     Drho_rho=compute_integrated_rate_num_full(200.0, 4.0e+7, Ax);
@@ -2804,14 +2804,14 @@ void Anisotropies :: compute_mu_y_estimates(double zmuy, double nS_l, double nS_
         {
             Set_nS(nS);
             Set_nrun(nrun);
-            
+
             vector<double> k_vector;
             k_vector.push_back(1.0e-4);
             k_vector.push_back(1.0e+0);
-            
-            solve_anisotropy_rework(path_f+"./temp/Source", 1.0e+14, 200.0,
+
+            solve_anisotropy(path_f+"./temp/Source", 1.0e+14, 200.0,
                                     k_vector, 200, 10, 10, true);
-            
+
             ending=define_name(".fast.dat");
 
             compute_mu_y_rho(zmuy, Ax, rmu, ry, rrho);
