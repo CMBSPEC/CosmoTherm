@@ -1587,6 +1587,7 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
     cout << endl;
 
     Anisotropies_ptr=this;
+    verbosity = Anisotropies_ptr->verbosity;
 
     //==============================================================================================
     // array dimensions
@@ -1872,7 +1873,7 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
 
         eta=eta_loc(zout);
 
-        if(!(outcount%outstep))
+        if(!(outcount%outstep) && verbosity > 0)
             cout << " redshift= " << zin
                  << " sound horizon scale= " << k_horizon*const_Mpc
                  << " Mpc^-1 and damping scale kD= " << kD*const_Mpc << " Mpc^-1 "
@@ -1892,7 +1893,7 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
                                                   dzmax_fac*fabs(zout-zin),
                                                   Sz[l], ODE_Solver_info[l], n_Nu);
 
-        if(nk == 1)
+        if(nk == 1 && verbosity > 1)
         {
             cout << zout << " " << Sz[0].y[0]
                  << " rec: " << Sz[0].y[index_rec+0] << " "
@@ -2173,7 +2174,6 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
                 double dtau_fac=fabs(cosm->dtau_C_dz(zout));
 
                 ofilezsource << 1.0/(1.0+zout);
-                cout << endl;
 
                 double Sac=0;
                 Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0,
@@ -2199,8 +2199,7 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
                 // output of source terms
                 //============================================================================
                 ofilezsource << " " << Sac*dtau_fac;
-                cout << " total heating all(!): " << Sac*dtau_fac << endl;
-                cout << endl;
+                if (verbosity > 0) cout << " total heating all(!): " << Sac*dtau_fac << endl;
 
                 // just set S = 0 at low redshifts...
                 Sac*=exp(-pow(5.0e+3/zout, 2));
@@ -2217,17 +2216,19 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
                 double SYSZ=0.3*SE +2.70*SH  +12.16*betaThetag1;
 
                 ofilezsource << " " << SH << " " << SE;
-                cout << " SH: " << SH << " SE: " << SE << endl;
-
                 ofilezsource << " " << Sea << " " << SYSZ;
-                cout << " Sea: " << Sea << " SYSZ: " << SYSZ << endl;
-
                 ofilezsource << " " << yg1;
-                cout << " yg1: " << yg1 << endl;
+
+                if (verbosity > 0)
+                {
+                  cout << " SH: " << SH << " SE: " << SE << endl;
+                  cout << " Sea: " << Sea << " SYSZ: " << SYSZ << endl;
+                  cout << " yg1: " << yg1 << endl;
+                }
+
 
                 //============================================================================
                 //============================================================================
-                cout << endl;
                 ofilezsource << endl;
 
                 //============================================================================
@@ -2294,57 +2295,56 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
             else
             {
                 ofileen << 1.0/(1.0+zout) << " " << zout;
-                cout << endl;
 
                 //============================================================================
                 // monopole -- octupole
                 //============================================================================
                 double T0=0;
+                double T1=0;
+                double T2=0;
+                double T3=0;
+
                 Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0,
                                         interpolate_power_Theta2_0, &neval, &T0);
-
-                ofileen << " " << T0;
-                cout << " Theta0^2 = " << T0 << endl;
-
-                double T1=0;
                 Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0,
                                         interpolate_power_Theta2_1, &neval, &T1);
-
-                ofileen << " " << T1;
-                cout << " Theta1^2 = " << T1 << endl;
-
-                double T2=0;
                 Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0,
                                         interpolate_power_Theta2_2, &neval, &T2);
-
-                ofileen << " " << T2;
-                cout << " Theta2^2 = " << T2 << endl;
-
-                double T3=0;
                 Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0,
                                         interpolate_power_Theta2_3, &neval, &T3);
 
+                ofileen << " " << T0;
+                ofileen << " " << T1;
+                ofileen << " " << T2;
                 ofileen << " " << T3;
-                cout << " Theta3^2 = " << T3 << endl;
+
+                if (verbosity > 0)
+                {
+                  cout << " Theta0^2 = " << T0 << endl;
+                  cout << " Theta1^2 = " << T1 << endl;
+                  cout << " Theta2^2 = " << T2 << endl;
+                  cout << " Theta3^2 = " << T3 << endl;
+                }
 
                 //============================================================================
                 // total Theta^2 sum
                 //============================================================================
                 double Thigh=0;
+                double TPol=0;
+
                 Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0,
                                         interpolate_power_Theta2_high, &neval, &Thigh);
-
-                ofileen << " " << Thigh;
-                cout << " Theta^2_up = " << Thigh << endl;
-
-                double TPol=0;
                 Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0,
                                         interpolate_power_polarization, &neval, &TPol);
 
+                ofileen << " " << Thigh;
                 ofileen << " " << TPol;
-                cout << " T2Pol = " << TPol << endl;
 
-                cout << endl;
+                if (verbosity > 0)
+                {
+                  cout << " Theta^2_up = " << Thigh << endl;
+                  cout << " T2Pol = " << TPol << endl;
+                }
 
                 //============================================================================
                 // velocity terms
@@ -2354,21 +2354,21 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
                                         interpolate_power_betac2, &neval, &res);
 
                 ofileen << " " << res;
-                cout << " betac^2 " << res << endl;
+                if (verbosity > 0) cout << " betac^2 " << res << endl;
 
                 res=0;
                 Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0,
                                         interpolate_power_betacTheta_1, &neval, &res);
 
                 ofileen << " " << res;
-                cout << " betac*Theta1 " << res << endl;
+                if (verbosity > 0) cout << " betac*Theta1 " << res << endl;
 
                 res=0;
                 Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0,
                                         interpolate_power_betac3Theta_1, &neval, &res);
 
                 ofileen << " " << res;
-                cout << " (betac- 3 Theta1)^2 " << res << endl;
+                if (verbosity > 0) cout << " (betac- 3 Theta1)^2 " << res << endl;
                 double Theta2_g_1=res/3.0;
 
                 res=0;
@@ -2376,7 +2376,7 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
                                         interpolate_power_betacTheta_g_1, &neval, &res);
 
                 ofileen << " " << res;
-                cout << " betac*Theta1^g_1 " << res << endl;
+                if (verbosity > 0) cout << " betac*Theta1^g_1 " << res << endl;
     //            double betac_Theta_g_1=res;
 
                 //============================================================================
@@ -2386,23 +2386,20 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
                 double dtau_fac=fabs(cosm->dtau_C_dz(zout));
 
                 ofilez << 1.0/(1.0+zout) << " " << zout;
-                cout << endl;
-
                 ofilez << " " << Theta2_g_1+9.0/2.0*T2-0.5*TPol;
-                cout << " total heating: " << Theta2_g_1+9.0/2.0*T2-0.5*TPol << endl;
-
                 ofilez << " " << Theta2_g_1+9.0/2.0*T2-0.5*TPol+Thigh;
-                cout << " total heating all(!): " << Theta2_g_1+9.0/2.0*T2-0.5*TPol+Thigh << endl;
-                cout << " total heating approx: " << heat_appr << endl;
-
-
                 ofilez << " " << (Theta2_g_1+9.0/2.0*T2-0.5*TPol)*dtau_fac;
-                cout << " total heating (dz): " << (Theta2_g_1+9.0/2.0*T2-0.5*TPol)*dtau_fac << endl;
-
                 ofilez << " " << (Theta2_g_1+9.0/2.0*T2-0.5*TPol+Thigh)*dtau_fac;
-                cout << " total heating all(!): " << (Theta2_g_1+9.0/2.0*T2-0.5*TPol+Thigh)*dtau_fac << endl;
-                cout << " total heating approx (dz): " << heat_appr*dtau_fac << endl;
-                cout << endl;
+
+                if (verbosity > 0)
+                {
+                  cout << " total heating: " << Theta2_g_1+9.0/2.0*T2-0.5*TPol << endl;
+                  cout << " total heating all(!): " << Theta2_g_1+9.0/2.0*T2-0.5*TPol+Thigh << endl;
+                  cout << " total heating approx: " << heat_appr << endl;
+                  cout << " total heating (dz): " << (Theta2_g_1+9.0/2.0*T2-0.5*TPol)*dtau_fac << endl;
+                  cout << " total heating all(!): " << (Theta2_g_1+9.0/2.0*T2-0.5*TPol+Thigh)*dtau_fac << endl;
+                  cout << " total heating approx (dz): " << heat_appr*dtau_fac << endl << endl;
+                }
 
                 //============================================================================
                 // source terms
@@ -2413,42 +2410,43 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
                 double H_appr=source_H_approx(zout, nS, kcut, *cosm);
 
                 ofilez << " " << Tz_fac*(-6.0/5.0*Theta2_g_1+T2/2.0-0.3*T3);
-                cout << " total source E: " << Tz_fac*(-6.0/5.0*Theta2_g_1+T2/2.0-0.3*T3) << endl;
-                cout << " total source E approx: " << E_appr << endl;
-                cout << " total source E approx (dz): " << E_appr*dtau_fac << endl;
-                cout << endl;
-
                 ofilez << " " << Tz_fac*(3.0*Theta2_g_1+5.0*T2);
-                cout << " total source H: " << Tz_fac*(3.0*Theta2_g_1+5.0*T2) << endl;
-
                 ofilez << " " << Tz_fac*(3.0*Theta2_g_1+5.0*T2+Thigh);
-                cout << " total source H all (!): " << Tz_fac*(3.0*Theta2_g_1+5.0*T2+Thigh) << endl;
-                cout << " total source H approx: " << H_appr << endl;
-                cout << endl;
-
                 ofilez << " " << Tz_fac*(3.0*Theta2_g_1+5.0*T2)*dtau_fac;
-                cout << " total source H (dz): " << Tz_fac*(3.0*Theta2_g_1+5.0*T2)*dtau_fac << endl;
-
                 ofilez << " " << Tz_fac*(3.0*Theta2_g_1+5.0*T2+Thigh)*dtau_fac;
-                cout << " total source H all (dz): " << Tz_fac*(3.0*Theta2_g_1+5.0*T2+Thigh)*dtau_fac << endl;
-                cout << " total source H approx (dz): " << H_appr*dtau_fac << endl;
+
+                if (verbosity > 0)
+                {
+                  cout << " total source E: " << Tz_fac*(-6.0/5.0*Theta2_g_1+T2/2.0-0.3*T3) << endl;
+                  cout << " total source E approx: " << E_appr << endl;
+                  cout << " total source E approx (dz): " << E_appr*dtau_fac << endl;
+                  cout << endl;
+                  cout << " total source H: " << Tz_fac*(3.0*Theta2_g_1+5.0*T2) << endl;
+                  cout << " total source H all (!): " << Tz_fac*(3.0*Theta2_g_1+5.0*T2+Thigh) << endl;
+                  cout << " total source H approx: " << H_appr << endl;
+                  cout << endl;
+                  cout << " total source H (dz): " << Tz_fac*(3.0*Theta2_g_1+5.0*T2)*dtau_fac << endl;
+                  cout << " total source H all (dz): " << Tz_fac*(3.0*Theta2_g_1+5.0*T2+Thigh)*dtau_fac << endl;
+                  cout << " total source H approx (dz): " << H_appr*dtau_fac << endl;
+                }
 
                 //============================================================================
                 // averaged spectrum
                 //============================================================================
                 ofilez << " " << T0+3.0*T1+5.0*T2;
-                cout << " averaged spectrum: " << T0+3.0*T1+5.0*T2 << endl;
-
                 ofilez << " " << T0+3.0*T1+5.0*T2+Thigh;
-                cout << " averaged spectrum all (!): " << T0+3.0*T1+5.0*T2+Thigh << endl;
-
                 ofilez << " " << 5.0*T2+Thigh;
-                cout << " averaged spectrum no mono/dipole (!): " << 5.0*T2+Thigh << endl;
-                cout << " averaged spectrum approx: " << H_appr/Tz_fac << endl;
+
+                if (verbosity > 0)
+                {
+                  cout << " averaged spectrum: " << T0+3.0*T1+5.0*T2 << endl;
+                  cout << " averaged spectrum all (!): " << T0+3.0*T1+5.0*T2+Thigh << endl;
+                  cout << " averaged spectrum no mono/dipole (!): " << 5.0*T2+Thigh << endl;
+                  cout << " averaged spectrum approx: " << H_appr/Tz_fac << endl << endl;
+                }
 
                 //============================================================================
                 //============================================================================
-                cout << endl;
                 ofileen << endl;
                 ofilez << endl;
             }
@@ -2505,6 +2503,7 @@ void Anisotropies::compute_approximations(string path, double zs, double ze)
     cout << " Computing approximations " << endl;
 
     Anisotropies_ptr=this;
+    verbosity = Anisotropies_ptr->verbosity;
 
     string end=".Dod.dat";
 
@@ -2586,23 +2585,21 @@ void Anisotropies::compute_approximations(string path, double zs, double ze)
             ofilez << " " << k_horizon*const_Mpc << " " << kD*const_Mpc << " " << eta/const_Mpc;
             ofilez << " " << cosm->c_s(zout) << " " << cosm->c_sb(zout);
             ofilez << " " << rs /const_Mpc << " " << R;
-            cout << " z= " << zout << endl;
-
             ofilez << " " << heat_appr;
-            cout << " total heating approx: " << heat_appr << endl;
-
             ofilez << " " << heat_appr*dtau_fac;
-            cout << " total heating approx (dz): " << heat_appr*dtau_fac << endl;
-
             ofilez << " " << heat_appr_part;
-            cout << " partial rate above some k1: " << heat_appr_part << endl;
-
-            //============================================================================
             ofilez << " " << heat_appr_higher;
-            cout << " total heating II approx (dz): " << heat_appr_higher << endl;
-
             ofilez << " " << dtau_fac;
-            cout << endl;
+
+            if (verbosity > 0)
+            {
+              cout << " z= " << zout << endl;
+              cout << " total heating approx: " << heat_appr << endl;
+              cout << " total heating approx (dz): " << heat_appr*dtau_fac << endl;
+              cout << " partial rate above some k1: " << heat_appr_part << endl;
+              cout << " total heating II approx (dz): " << heat_appr_higher << endl;
+              cout << endl;
+            }
 
             //============================================================================
             // source terms
@@ -2613,24 +2610,21 @@ void Anisotropies::compute_approximations(string path, double zs, double ze)
             double H_appr=source_H_approx(zout, nS, kcut, *cosm);
 
             ofilez << " " << E_appr;
-            cout << " total source E approx: " << E_appr << endl;
-
             ofilez << " " << E_appr*dtau_fac;
-            cout << " total source E approx (dz): " << E_appr*dtau_fac << endl;
-
             ofilez << " " << H_appr;
-            cout << " total source H approx: " << H_appr << endl;
-
             ofilez << " " << H_appr*dtau_fac;
-            cout << " total source H approx (dz): " << H_appr*dtau_fac << endl;
-
             ofilez << " " << H_appr/Tz_fac;
-            cout << " averaged spectrum approx: " << H_appr/Tz_fac << endl;
-
-            //============================================================================
-            //============================================================================
-            cout << endl;
             ofilez << endl;
+
+            if (verbosity > 1)
+            {
+              cout << " total source E approx: " << E_appr << endl;
+              cout << " total source E approx (dz): " << E_appr*dtau_fac << endl;
+              cout << " total source H approx: " << H_appr << endl;
+              cout << " total source H approx (dz): " << H_appr*dtau_fac << endl;
+              cout << " averaged spectrum approx: " << H_appr/Tz_fac << endl;
+              cout << endl;
+            }
         }
 
         //================================================================================
@@ -2669,8 +2663,6 @@ void Anisotropies::prepare_output_files(vector<ofstream> &ofile, string sspecie,
         }
     }
 }
-
-
 
 //==================================================================================================
 // approximate description of mu/y distortion
@@ -2768,7 +2760,7 @@ void Anisotropies :: compute_mu_y_estimates(double zmuy, double nS_l, double nS_
         fmu << nS << " ";
         fy << nS << " ";
         frho << nS << " ";
-        cout << nS << endl;
+        if (verbosity > 0) cout << nS << endl;
 
         do
         {
@@ -2789,7 +2781,7 @@ void Anisotropies :: compute_mu_y_estimates(double zmuy, double nS_l, double nS_
             fmu << rmu << " ";
             fy  << ry << " ";
             frho  << rrho << " ";
-            cout << nrun << endl;
+            if (verbosity > 0) cout << nrun << endl;
 
             nrun+=0.01;
         }

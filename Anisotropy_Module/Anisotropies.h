@@ -57,6 +57,8 @@ private:
     int mem_index_eta;
     int mem_index_kD;
 
+    int verbosity;
+
     void define_initial_conditions_adiabatic(double z, double ktau, double *y, int neq);
     void define_initial_conditions_isobaryon(double z, double ktau, double *y, int neq);
     void define_initial_conditions_isoCDM(double z, double ktau, double *y, int neq);
@@ -87,6 +89,7 @@ public:
 
     void set_perturbation_mode(int mode); // mode == 0..2
     string define_name(string add);
+    void set_verbosity_anisotropy(int verb){ verbosity = verb; }
 
     //==============================================================================================
     // some cosmological functions
@@ -113,7 +116,7 @@ public:
     void ODEdef_anisotropies(int *neq, double *z, double *y, double *f, int col,
                              double kv, Anisotropy_z_data &Az);
 
-    void solve_anisotropy(string path, double zs, double ze, 
+    void solve_anisotropy(string path, double zs, double ze,
                           vector<double> k_inv_Mpc,
                           int nk=2, int n_gamma=4, int n_Nu=4, bool is_fast= false);
 

@@ -385,6 +385,7 @@ int main(int narg, char *args[])
         Anisotropies Aniso(nS, n_run, cosmos);
 
         Aniso.set_perturbation_mode(parameters.pertmode);
+        Aniso.set_verbosity_anisotropy(parameters.verbosity);
 
         vector<double> k_vector;
         k_vector.push_back(parameters.k);
@@ -417,6 +418,8 @@ int main(int narg, char *args[])
 
         Aniso.set_perturbation_mode(parameters.pertmode);
 
+        Aniso.set_verbosity_anisotropy(parameters.verbosity);
+
         vector<double> k_vector;
         k_vector.push_back(parameters.kmin);
         k_vector.push_back(parameters.kmax);
@@ -447,6 +450,8 @@ int main(int narg, char *args[])
 
         Anisotropies AA(nS, n_run, cosmos);
         AA.set_perturbation_mode(parameters.pertmode);
+
+        AA.set_verbosity_anisotropy(parameters.verbosity);
 
         string path=parameters.path;
         ofstream resfile((parameters.path+".fit_Amplitudes"+AA.define_name(".dat")).c_str());
@@ -545,6 +550,8 @@ int main(int narg, char *args[])
         Anisotropies Aniso(nS, n_run, cosmos);
 
         Aniso.set_perturbation_mode(parameters.pertmode);
+
+        Aniso.set_verbosity_anisotropy(parameters.verbosity);
 
         double kmin=1.0e-4;
         int nkp=14, nreg=9;
@@ -674,6 +681,8 @@ int main(int narg, char *args[])
         wait_f_r();
 
         Anisotropies Aniso(nS, n_run, cosmos);
+        Aniso.set_verbosity_anisotropy(parameters.verbosity);
+
         Aniso.compute_approximations(parameters.path, zstart, zend);
     }
 
