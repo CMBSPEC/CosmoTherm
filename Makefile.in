@@ -7,15 +7,15 @@ CC= g++
 #===============================================================================
 # compiler flags
 #===============================================================================
-CXXFLAGS = -Wall -pedantic -O2
-#CXXFLAGS = -Wall -pedantic -pg -O2
+#CXXFLAGS = -Wall -pedantic -O2
+CXXFLAGS = -Wall -pedantic -pg -O2
 #CXXFLAGS = -Wall -pedantic -g -O1
 
 #===============================================================================
 # linker flags
 #===============================================================================
-LXXFLAGS =
-#LXXFLAGS = -pg
+#LXXFLAGS =
+LXXFLAGS = -pg
 
 #===============================================================================
 # GSL lib
@@ -134,7 +134,7 @@ OBJSSOURCE = ./Atomic_Source_Module/Collisional_cross_sections.o \
 OBJS = $(OBJSDEV) $(OBJSPDE) $(OBJSANISO) $(OBJSSOURCE)
 
 #===============================================================================
-# program 
+# program
 #===============================================================================
 
 all: Recfast++lib CosmoThermlib Sourcetermlib CosmoTherm
@@ -160,7 +160,7 @@ Recfast++lib:
 convertAniso: Recfast++lib $(OBJS) convert_Anisotropy_output.o
 	   	@echo "\n Linking convert_Anisotropy_output binary\n"
 	   	$(CC) $(LXXFLAGS) $(OBJS) convert_Anisotropy_output.o $(LIBS) -o convert_Anisotropy_output
-	   
+
 Analyticmu: Recfast++lib $(OBJS) Analytic_approx_mu.o
 	   	@echo "\n Linking Analytic_approx_mu binary\n"
 	   	$(CC) $(LXXFLAGS) $(OBJS) Analytic_approx_mu.o $(LIBS) -o Analytic_approx_mu
@@ -170,7 +170,7 @@ Sourcetermlib:
 		cd ./Atomic_Source_Module/;
 		make lib CCC=$(CC) CC=$(CC) CXXFLAGS='$(CXXFLAGSLOC)' DEV_DIR=.$(TOOLS_DIR);
 		@echo "\n done...\n";
-		
+
 #===============================================================================
 # dependencies
 #===============================================================================

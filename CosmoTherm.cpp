@@ -368,9 +368,42 @@ int main(int narg, char *args[])
     // computing the acoustic heating rates accurately
     //
     //=======================================================================================
+    else if(parameters.runmode=="Aniso_sing")
+    {
+        print_message(" Starting perturbation computation");
+
+        parameters.path+="Aniso";
+        int lmax_g=parameters.lmax, lmax_Nu=2*lmax_g;
+        double nS=SPDE_pars.def_PDE_vars.nS;
+        double n_run=SPDE_pars.def_PDE_vars.nrun;
+
+        cout << lmax_g << " " << nS << " " << n_run << " k= " << parameters.k << " Mpc^-1" << endl;
+        cout << parameters.path << endl;
+        // [TKITE] Removed wait for ease of running
+        //wait_f_r();
+
+        Anisotropies Aniso(nS, n_run, cosmos);
+
+        Aniso.set_perturbation_mode(parameters.pertmode);
+
+        vector<double> k_vector;
+        k_vector.push_back(parameters.k);
+
+        Aniso.solve_anisotropy(parameters.path, zstart, zend,
+                                          k_vector,
+                                          1, lmax_g, lmax_Nu,
+                                          false); // [TODO] implement sing+fast
+    }
+
+    //=======================================================================================
     else if(parameters.runmode=="Aniso")
     {
         print_message(" Starting perturbation computation");
+        if (parameters.kpts == 1)
+        {
+          cout << "Can't run this mode for only 1 k point. Did you mean to run Aniso_fast?" << endl;
+          exit(0);
+        }
 
         parameters.path+="Aniso";
         int lmax=parameters.lmax;
@@ -383,31 +416,16 @@ int main(int narg, char *args[])
         Anisotropies Aniso(nS, n_run, cosmos);
 
         Aniso.set_perturbation_mode(parameters.pertmode);
+
         vector<double> k_vector;
+        k_vector.push_back(parameters.kmin);
+        k_vector.push_back(parameters.kmax);
 
-        if (parameters.kpts == 1){
-          // Run for single k point
-          k_vector.push_back(parameters.k);
-
-          Aniso.solve_anisotropy(parameters.path,
-                                          zstart, zend,
-                                          k_vector,
-                                          1,  lmax, 2*lmax,
-                                          false); // [TODO] Implement sing+fast, remove hardcoded 2*n_Nu?
-        }
-        else
-        {
-          // Run for more than one k point
-          k_vector.push_back(parameters.kmin);
-          k_vector.push_back(parameters.kmax);
-
-          Aniso.solve_anisotropy(parameters.path,
-                                          zstart, zend,
-                                          k_vector,
-                                          parameters.kpts,  lmax, lmax,
-                                          parameters.aniso_fast);
-        }
-
+        Aniso.solve_anisotropy(parameters.path,
+                                        zstart, zend,
+                                        k_vector,
+                                        parameters.kpts,  lmax, lmax,
+                                        parameters.aniso_fast);
     }
 
     //=======================================================================================
