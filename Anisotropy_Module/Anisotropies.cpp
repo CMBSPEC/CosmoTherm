@@ -1579,9 +1579,7 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
                                     int nk, int n_g, int n_N, bool is_fast)
 {
     if( (k_inv_Mpc.size() == 1) && nk != 1 ){
-//         [TODO] print_error should be a global function
-        cerr << " PLACEHOLDER ERROR MESSAGE: In solve_anisotropy: nk does not match k vector size\n\n";
-        exit(1);
+      throw_error("solve_anisotropy", "nk does not match k vector size", 1);
     }
 
     cout << " Computing solution for k= " << k_inv_Mpc[0] << " Mpc^-1 ";
@@ -1750,49 +1748,29 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
     if(nk == 1){
         fname=path+end;
         ofile.open(fname.c_str());
-        if(!ofile){
-//         [TODO] print_error should be a global function
-            cerr << " PLACEHOLDER ERROR MESSAGE: In solve_anisotropy: unable to open output file \"" << fname << "\"\n\n";
-            exit(1);
-        }
+        if(!ofile) throw_error("solve_anisotropy", "Unable to open output file " + fname, 1);
         ofile.precision(16);
     }
     else if(is_fast){
         fname=path+".sources.z"+end;
         ofilezsource.open(fname.c_str());
-        if(!ofilezsource){
-//         [TODO] print_error should be a global function
-            cerr << " PLACEHOLDER ERROR MESSAGE: In solve_anisotropy: unable to open output file \"" << fname << "\"\n\n";
-            exit(1);
-        }
+        if(!ofilezsource) throw_error("solve_anisotropy", "Unable to open output file " + fname, 1);
         ofilezsource.precision(16);
 
         fname=path+".heating.var_nS"+end;
         ofilenS.open(fname.c_str());
-        if(!ofilenS){
-//         [TODO] print_error should be a global function
-            cerr << " PLACEHOLDER ERROR MESSAGE: In solve_anisotropy: unable to open output file \"" << fname << "\"\n\n";
-            exit(1);
-        }
+        if(!ofilenS) throw_error("solve_anisotropy", "Unable to open output file " + fname, 1);
         ofilenS.precision(16);
     }
     else{
         fname=path+".heat.z"+end;
         ofilez.open(fname.c_str());
-        if(!ofilez){
-//         [TODO] print_error should be a global function
-            cerr << " PLACEHOLDER ERROR MESSAGE: In solve_anisotropy: unable to open output file \"" << fname << "\"\n\n";
-            exit(1);
-        }
+        if(!ofilez) throw_error("solve_anisotropy", "Unable to open output file " + fname, 1);
         ofilez.precision(16);
 
         fname=path+".ensemble.z"+end;
         ofileen.open(fname.c_str());
-        if(!ofileen){
-//         [TODO] print_error should be a global function
-            cerr << " PLACEHOLDER ERROR MESSAGE: In solve_anisotropy: unable to open output file \"" << fname << "\"\n\n";
-            exit(1);
-        }
+        if(!ofileen) throw_error("solve_anisotropy", "Unable to open output file " + fname, 1);
         ofileen.precision(16);
     }
 
@@ -2679,11 +2657,7 @@ void Anisotropies::prepare_output_files(vector<ofstream> &ofile, string sspecie,
         fname= sspecie+end;
         ofile[0].open(fname.c_str());
         ofile[0].precision(16);
-        if(!ofile[0]){
-//         [TODO] print_error should be a global function
-            cerr << " PLACEHOLDER ERROR MESSAGE: In solve_anisotropy: unable to open output file \"" << fname << "\"\n\n";
-            exit(1);
-        }
+        if(!ofile[0]) throw_error("solve_anisotropy", "Unable to open output file " + fname, 1);
     }
     else{
         for(int i=0; i<ofile.size(); i++)
@@ -2691,11 +2665,7 @@ void Anisotropies::prepare_output_files(vector<ofstream> &ofile, string sspecie,
             fname= sspecie+".selected_k."+int_to_string(i, 2)+end;
             ofile[i].open(fname.c_str());
             ofile[i].precision(16);
-            if(!ofile[i]){
-        //         [TODO] print_error should be a global function
-                cerr << " PLACEHOLDER ERROR MESSAGE: In solve_anisotropy: unable to open output file \"" << fname << "\"\n\n";
-                exit(1);
-            }
+            if(!ofile[i]) throw_error("solve_anisotropy", "Unable to open output file " + fname, 1);
         }
     }
 }
