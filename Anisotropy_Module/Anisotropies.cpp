@@ -1815,8 +1815,11 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
     double dz_z=1.0e-2, dzmax_fac=1.0e-1;
     double zin=zs, zout, dz, k_horizon, kD;
     int lmin=nk-1, lmax=nk-1, lzero=nk-1;
-    int outcount=0, outstep=20;
-    int outcount_k=0, outstep_k=1000;
+    int outcount=0, outcount_k=0;
+    // How often do you want to print to screen?
+    int outstep=20;
+    // How often do you want to produce a file?
+    int outstep_k=1000;
 
     if (is_fast){
       dz_z=5.0e-3;
@@ -2475,9 +2478,9 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
     }
 
 	if(!is_fast || nk==1){
-		for(int i=0; i<num_output_k; i++) ofilezg[i].close();//[TODO] implement a function that closes everything in one go
-		for(int i=0; i<num_output_k; i++) ofileznu[i].close();// that way if we put more output files in the future we don't have to bother closing them one by one
-		for(int i=0; i<num_output_k; i++) ofilezrec[i].close();
+    close_output_files(ofilezg);
+    close_output_files(ofileznu);
+    close_output_files(ofilezrec);
 	}
 
     for(int l=0; l<nk; l++) clear_memory(Sz[l], tols[l]);
@@ -2662,6 +2665,11 @@ void Anisotropies::prepare_output_files(vector<ofstream> &ofile, string sspecie,
             if(!ofile[i]) throw_error("solve_anisotropy", "Unable to open output file " + fname, 1);
         }
     }
+}
+
+void Anisotropies::close_output_files(vector<ofstream> &ofile)
+{
+    for (int i=0; i<ofile.size(); i++) ofile[i].close();
 }
 
 //==================================================================================================

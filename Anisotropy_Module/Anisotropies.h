@@ -77,6 +77,8 @@ private:
 
     void prepare_output_files(vector<ofstream> &ofile, string sspecie, string end, int numk);
 
+    void close_output_files(vector<ofstream> &ofile);
+
 public:
 
     //==============================================================================================
