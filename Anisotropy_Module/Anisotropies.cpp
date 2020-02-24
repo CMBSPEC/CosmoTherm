@@ -1879,12 +1879,18 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
         eta=eta_loc(zout);
 
         if(!(outcount%outstep) && verbosity > 0)
-            cout << " redshift= " << zin
-                 << " sound horizon scale= " << k_horizon*const_Mpc
-                 << " Mpc^-1 and damping scale kD= " << kD*const_Mpc << " Mpc^-1 "
-                 << " ( kmin= " << kvals[(int)max(lmin,0)]*const_Mpc << " lmin = " << lmin+1
-                 << " | kmax= " << kvals[(int)max(lmax,0)]*const_Mpc << " lmax = " << lmax+1
-                 << " ) " << endl;
+        {
+          cout << " redshift= " << zin
+               << " sound horizon scale= " << k_horizon*const_Mpc
+               << " Mpc^-1 and damping scale kD= " << kD*const_Mpc << " Mpc^-1 "
+               << " ( kmin= " << kvals[(int)max(lmin,0)]*const_Mpc << " lmin = " << lmin+1
+               << " | kmax= " << kvals[(int)max(lmax,0)]*const_Mpc << " lmax = " << lmax+1
+               << " ) " << endl
+               << zout << " " << Sz[0].y[0]
+               << " rec: " << Sz[0].y[index_rec+0] << " "
+                           << Sz[0].y[index_rec+1] << " "
+                           << Sz[0].y[index_rec+2] << endl;
+        }
 
         //================================================================================
         // do time-step
@@ -1897,14 +1903,6 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
                                                   1.0e-6*fabs(zout-zin),
                                                   dzmax_fac*fabs(zout-zin),
                                                   Sz[l], ODE_Solver_info[l], n_Nu);
-
-        if(nk == 1 && verbosity > 1)
-        {
-            cout << zout << " " << Sz[0].y[0]
-                 << " rec: " << Sz[0].y[index_rec+0] << " "
-                         << Sz[0].y[index_rec+1] << " "
-                         << Sz[0].y[index_rec+2] << endl;
-        }
 
         if(nk == 1)
         {
