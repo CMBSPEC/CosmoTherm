@@ -1775,7 +1775,6 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
         ofileen.precision(16);
     }
 
-//     ofstream ofilezg[6];
     const int num_output_k= 6; //[ARAVE] this *has* to go in the .ini file
     vector<ofstream> ofileznu (num_output_k);
 	  vector<ofstream> ofilezrec (num_output_k);
@@ -1810,9 +1809,7 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
     //==============================================================================================
     // redshift loop
     //==============================================================================================
-
-//  double dz_z=5.0e-3, dzmax_fac=5.0e-1;//[TODO] put these in precision ifile!
-    double dz_z=1.0e-2, dzmax_fac=1.0e-1;
+    double dz_z=1.0e-2, dzmax_fac=1.0e-1; //[TODO] put these in precision ifile!
     double zin=zs, zout, dz, k_horizon, kD;
     int lmin=nk-1, lmax=nk-1, lzero=nk-1;
     int outcount=0, outcount_k=0;
@@ -1867,9 +1864,14 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
         }
 
         //[ARAVE] why is this commented out in fast mode?
+        //[TKITE] I found no change in output with this commented out (tested only with sensible values)
+        // Should we remove it? Or at least make it general?
+
+        /*
         if(!is_fast){
             for(int l=lmax; l>=0 && kvals[l]>4.0*kD && zout>1.0e+4; l--) lmax--;
         }
+        */
         //[ARAVE] to improve readability maybe replace with
         // while(lmax >=0 && kvals[lmax]>4.0*kD && zout>1.0e+4) lmax--;
         // also, zout is not a function of lmax, are we sure the condition is needed?
@@ -2477,7 +2479,7 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
         ofileen.close();
     }
 
-	if(!is_fast || nk==1){
+	  if(!is_fast || nk==1){
     close_output_files(ofilezg);
     close_output_files(ofileznu);
     close_output_files(ofilezrec);
