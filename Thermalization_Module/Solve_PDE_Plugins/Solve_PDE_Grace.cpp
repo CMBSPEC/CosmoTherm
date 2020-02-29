@@ -653,12 +653,14 @@ void output_Grace_high_frequency_case(double zout,
     double G1_y_max=-1.0e+10, G1_y_min=1.0e+10;
     double G2_y_max=-1.0e+10, G2_y_min=1.0e+10;
     double G3_y_max=-1.0e+10, G3_y_min=1.0e+10;
-    
+
+    bool show_yII=(yarrII.size()==yarr.size() ? 1 : 0);
+
     for (int i = 0; i < (int)xarr.size(); i++)
     {
         double xxx=xarr[i];
         double Dnx=yarr[i]*pow(xxx, 3)*270.0e+6;
-        double DnxII=(yarrII.size()==yarr.size() ? yarrII[i] : 0.0)*pow(xxx, 3)*270.0e+6;
+        double DnxII=(show_yII ? yarrII[i] : 0.0)*pow(xxx, 3)*270.0e+6;
 
         //======================================================================================
         // shift by number conservation if requested [JC mod Oct 13th, 2013]
@@ -669,11 +671,11 @@ void output_Grace_high_frequency_case(double zout,
         
         GracePrintf("G0.s0 point %10.40f, %10.40f", xxx, Dnx);
         if(remove_DT) GracePrintf("G0.s1 point %10.40f, %10.40f", xxx, Dnx+Dnxeff);
-        GracePrintf("G0.s7 point %10.40f, %10.40f", xxx, DnxII);
+        if(show_yII) GracePrintf("G0.s7 point %10.40f, %10.40f", xxx, DnxII);
 
         GracePrintf("G2.s0 point %10.40f, %10.40f", xxx, Dnx);
         if(remove_DT) GracePrintf("G2.s1 point %10.40f, %10.40f", xxx, Dnx+Dnxeff);
-        GracePrintf("G2.s7 point %10.40f, %10.40f", xxx, DnxII);
+        if(show_yII) GracePrintf("G2.s7 point %10.40f, %10.40f", xxx, DnxII);
 
         //======================================================================================
         // check what is maximum and minimum
@@ -1144,6 +1146,22 @@ void output_Grace(double zout, bool write_to_disk,
                                     xarr, yarr, yarrII,
                                     x2arr, y2arr, y2arr_S,
                                     exten, output_count, Te_mode, path);
+
+    return;
+}
+
+void output_Grace(double zout, bool write_to_disk,
+                  const vector<double> &xarr, vector<double> &yarr,
+                  const vector<double> &x2arr, vector<double> &y2arr, vector<double> &y2arr_S,
+                  string exten, int output_count,
+                  int Te_mode, string path)
+{
+    vector<double> yarrII(0);
+
+    output_Grace(zout, write_to_disk,
+                 xarr, yarr, yarrII,
+                 x2arr, y2arr, y2arr_S,
+                 exten, output_count, Te_mode, path);
 
     return;
 }
