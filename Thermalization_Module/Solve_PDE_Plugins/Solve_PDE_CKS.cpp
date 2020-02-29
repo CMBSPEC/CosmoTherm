@@ -252,7 +252,7 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE, Cosmos &
         if (!(output_count%GR_output_step) && output_GRACE && GraceIsOpen())
             
             output_Grace(zout, write_JPEG_GRACE,
-                         Sol_D.xarr, Sz.y,
+                         Sol_D.xarr, Sz.y, Sz.y,
                          Sol_D.xarr, Sz.y, Sz.y,
                          exten, output_count, 6, path);
 #endif

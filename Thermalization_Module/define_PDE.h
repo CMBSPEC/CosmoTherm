@@ -328,6 +328,7 @@ struct define_PDE_runflags
     //----------------------------------------------------------------------------------------------
     int Atomic_approx;
     double z_crit_atomic;
+    bool use_Xi_solutions;
 
     //----------------------------------------------------------------------------------------------
     // Compton scattering Kernel corrections
@@ -358,7 +359,8 @@ struct define_PDE_runflags
         // Atomic transition module parameters
         Atomic_approx=1;
         z_crit_atomic=1.0e+6;
-        
+        use_Xi_solutions=0;
+
         // Compton scattering Kernel corrections [JC: no working yet]
         include_Kernel=0;
     }
@@ -603,6 +605,11 @@ void PDE_CODE_def_CKS(int neq, double z,
 //
 //==================================================================================================
 void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col);
+
+void include_level_departure_on();
+void include_level_departure_off();
+void include_departure_BB_on();
+void include_departure_BB_off();
 
 #endif
 

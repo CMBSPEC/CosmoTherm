@@ -88,6 +88,11 @@ namespace add_Lyc_absorption_functions
 
 using namespace add_Lyc_absorption_functions;
 
+void include_level_departure_on() { include_level_departure=1; }
+void include_level_departure_off() { include_level_departure=0; }
+void include_departure_BB_on() { include_departure_BB=1; }
+void include_departure_BB_off() { include_departure_BB=0; }
+
 //==================================================================================================
 //
 // Lyman-c absorption of hydrogen, HeI and HeII

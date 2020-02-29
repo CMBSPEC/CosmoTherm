@@ -21,8 +21,8 @@ struct Saved_Solution_Info_Xi
     
     Saved_Solution_Info_Xi() { nz=0; istart=0; npol=3; }
     
-    void update_Solution_Info(double z, double DXe,
-                              double DXHI1s, double DXHeI1s, double DXHeII1s, double DXHeIII)
+    void update_Solution_Info(double z, double DXe, double DXHI1s,
+                              double DXHeI1s, double DXHeII1s, double DXHeIII)
     {
         lgza.push_back(log(z));
         DXea.push_back(DXe);
@@ -34,6 +34,19 @@ struct Saved_Solution_Info_Xi
         nz=DXHeIIIa.size();
         istart=nz-1;
     }
+
+    double interpolate_SSI(double z, vector<double> &ya, bool do_log=0)
+    {
+        double y, dy;
+        polint_JC(&lgza[0], &ya[0], nz, log(z), istart, min(npol, nz-1), &y, &dy);
+        return (do_log ? exp(y) : y);
+    }
+
+    double Get_DXe(double z){ return interpolate_SSI(z, DXea); }
+    double Get_DXHI(double z){ return interpolate_SSI(z, DXHI1sa); }
+    double Get_DXHeI(double z){ return interpolate_SSI(z, DXHeI1sa); }
+    double Get_DXHeII(double z){ return interpolate_SSI(z, DXHeII1sa); }
+    double Get_DXHeIII(double z){ return interpolate_SSI(z, DXHeIIIa); }
 };
 
 Saved_Solution_Info_Xi SSI_Xi;
@@ -373,8 +386,7 @@ void evolve_Xi_Recfast(double zin, double zout, ofstream &ofile)
     //================================================================================
     // do time-step
     //================================================================================
-    ODE_Solver_Solve_history(zin, zout, 1.0e-8*zin, 0.0001*zin, Sz_Xi, ODE_SI_Xi);
-    SSI_Xi.update_Solution_Info(zout, 0.0, 0.0, 0.0, 0.0, 0.0);
+    ODE_Solver_Solve_history(zin, zout, 1.0e-8*zin, 0.001*zin, Sz_Xi, ODE_SI_Xi);
 
     //================================================================================
     // save info
@@ -391,6 +403,10 @@ void evolve_Xi_Recfast(double zin, double zout, ofstream &ofile)
     ofile << zout << " " << Sz_Xi.y[0] << " " << Xp
                   << " " << Sz_Xi.y[1] << " " << Sz_Xi.y[2] << " " << XHeIII
                   << " " << Xe << " " << Drho << endl;
+
+    SSI_Xi.update_Solution_Info(zout, Xe-dODE_Xi.Xe, Sz_Xi.y[0]-dODE_Xi.XHI,
+                                Sz_Xi.y[1]-dODE_Xi.XHeI, Sz_Xi.y[2]-dODE_Xi.XHeII,
+                                XHeIII-dODE_Xi.XHeIII);
 
     return;
 }
