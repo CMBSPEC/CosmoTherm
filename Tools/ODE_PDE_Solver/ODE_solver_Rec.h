@@ -126,16 +126,18 @@ namespace ODE_solver_Rec
         void (*fcn_col_para_ptr)(int *neq, double *z, double *y, double *f, int col, void *p);
         bool num_jac;
         bool check_jacobian; // to check consistency of Jacobian
-        //
+
         ODE_solver_Solution Stemp;
         ODE_solver_Solution *Sptr;
         ODE_solver_Solution *Snewptr, *Sguessptr;
         ODE_solver_Solution *Snptr[6];
-        //
+
+        ODE_solver_accuracies tols;
+
         ODE_solver_matrix *Jacobian_ptr;
-        //
-        vector<double> F, dY, abs_vector, rel_vector;
-        //
+
+        vector<double> F, dY;
+
         double Dz_z_last;
         double zstart_solver;
         double tolSol;
@@ -221,7 +223,7 @@ namespace ODE_solver_Rec
     //==============================================================================================
     // to reset error requirements
     //==============================================================================================
-    void ODE_Solver_set_errors(ODE_solver_accuracies &tols, ODE_Solver_data &ODE_Solver_info);
+    void ODE_Solver_set_errors(const ODE_solver_accuracies &tols, ODE_Solver_data &ODE_Solver_info);
     
     //==============================================================================================
     // This routine has can only be called after the setup was done 
