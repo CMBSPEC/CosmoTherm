@@ -36,7 +36,7 @@
 
 using namespace std;
 
-namespace ODE_solver_Rec
+namespace ODE_solver
 {
     //==============================================================================================
     // Structure that contains the solution y and its derivative dy at redshift z
@@ -48,8 +48,8 @@ namespace ODE_solver_Rec
         vector<double> y, dy;
 
         void allocate_memory(int neqv) { neq=neqv; y.resize(neq); dy.resize(neq); }
-        void clear_memory() { y.clear(); dy.clear(); }
-        ODE_solver_Solution(){ neq=0; }
+        void clear() { neq=0; z=0.0; y.clear(); dy.clear(); }
+        ODE_solver_Solution(){ neq=0; z=0.0; }
         ODE_solver_Solution(int neqv){ neq=neqv; allocate_memory(neqv); }
     };
     
@@ -60,7 +60,7 @@ namespace ODE_solver_Rec
         vector<double> rel, abs;
 
         void allocate_memory(int neqv) { neq=neqv; rel.resize(neq); abs.resize(neq); }
-        void clear_memory() { rel.clear(); abs.clear(); }
+        void clear() { neq=0; rel.clear(); abs.clear(); }
         ODE_solver_accuracies(){ neq=0; }
         ODE_solver_accuracies(int neqv){ neq=neqv; allocate_memory(neqv); }
     };
@@ -122,6 +122,8 @@ namespace ODE_solver_Rec
     //==============================================================================================
     struct ODE_Solver_data
     {
+        int verbosity;
+
         void (*fcn_col_ptr)(int *neq, double *z, double *y, double *f, int col);
         void (*fcn_col_para_ptr)(int *neq, double *z, double *y, double *f, int col, void *p);
         
@@ -166,6 +168,7 @@ namespace ODE_solver_Rec
         // default values
         ODE_Solver_data()
         {
+            verbosity=0;
             reset_Solver_Info();
             p=NULL;
             nPDE=nODE=nOAE=index_ODE=index_OAE=0;
@@ -173,21 +176,11 @@ namespace ODE_solver_Rec
             fcn_col_para_ptr=NULL;
             check_jacobian=0; // to check consistency of Jacobian
         }
+
+        void clear();
+        void set_verbosity(int verb) { verbosity=verb; }
     };
-    
-    //==============================================================================================
-    void allocate_memory(ODE_solver_Solution &Sz, ODE_solver_accuracies &tols, int neq); 
-    
-    void clear_memory(ODE_solver_Solution &Sz, ODE_solver_accuracies &tols);
-    
-    void clear_SolverData(ODE_Solver_data &SD);
-    
-    void clear_all_memory(ODE_solver_Solution &Sz, 
-                          ODE_solver_accuracies &tols, 
-                          ODE_Solver_data &SD);
-    
-    void set_verbosity(int verb);
-    
+
     //==============================================================================================
     // ODE_Solver_set_up_solution_and_memory::
     //

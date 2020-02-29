@@ -41,7 +41,7 @@
 //==================================================================================================
 #include "routines.h"
 #include "Cosmos.h"
-#include "ODE_solver_Rec.h"
+#include "ODE_solver.h"
 #include "PDE_solver.h"
 #include "define_PDE.h"
 #include "compute_Te.h"
@@ -59,7 +59,7 @@
 // namespaces
 //==================================================================================================
 using namespace std;
-using namespace ODE_solver_Rec;
+using namespace ODE_solver;
 
 //==================================================================================================
 //
@@ -230,7 +230,7 @@ double Solve_global_energetics(double zs, double ze, Cosmos &cosm,
     while(zout>ze);
 
     if(write_file) ofile.close();
-    clear_SolverData(ODE_Solver_info_PDE_e);
+    ODE_Solver_info_PDE_e.clear();
     
     cout << "\n Done. " << endl << endl; 
         
@@ -307,7 +307,7 @@ void reset_CMB_temperature(const vector<double> &xa,
     //==============================================================================================
     Sz.y[xa.size()]=define_PDE::Get_Drhoe();
     
-    clear_SolverData(ODE_Solver_info_PDE); // memory was wasted when resetting Tg [JC: Nov 8th 2017]
+    ODE_Solver_info_PDE.clear(); // memory was wasted when resetting Tg [JC: Nov 8th 2017]
     ODE_Solver_info_PDE.reset_Solver_Info();
     ODE_Solver_set_up_solution_and_memory(Sz, tols, ODE_Solver_info_PDE, fcn_jac_PDE, RP.num_jac_PDE);
 
@@ -1030,7 +1030,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     //==============================================================================================
 	// reset global pointers
     //==============================================================================================
-    clear_SolverData(ODE_Solver_info_PDE);
+    ODE_Solver_info_PDE.clear();
     Sol_ptr=NULL;
     PDE_ptr=NULL;
 

@@ -27,11 +27,11 @@
 #include "physical_consts.h"
 #include "routines.h"
 #include "Integration_routines.h"
-#include "ODE_solver_Rec.h"
+#include "ODE_solver.h"
 #include <gsl/gsl_sort_double.h>
 
 using namespace std;
-using namespace ODE_solver_Rec;
+using namespace ODE_solver;
 
 bool num_jac=0;
 bool include_Pol=1;
@@ -1144,7 +1144,7 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
     ofileNu.close();
     ofileg.close();
     
-    clear_SolverData(ODE_Solver_info);
+    ODE_Solver_info.clear();
     
     cout << "\n Done. " << endl << endl; 
 
@@ -1769,8 +1769,7 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
     //==============================================================================================
     // allocate memory
     //==============================================================================================
-    set_verbosity(0);
-    ODE_solver_Solution *Sz=new ODE_solver_Solution[nk]; 
+    ODE_solver_Solution *Sz=new ODE_solver_Solution[nk];
     ODE_solver_accuracies *tols=new ODE_solver_accuracies[nk]; 
     ODE_Solver_data *ODE_Solver_info=new ODE_Solver_data[nk];
     Anisotropy_z_data_ODE_Solver *D=new Anisotropy_z_data_ODE_Solver[nk];
@@ -1839,6 +1838,7 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
             define_initial_conditions(zin, kvals[l]*eta, &Sz[l].y[0], neq);
 
             ODE_Solver_info[l].reset_Solver_Info();
+            ODE_Solver_info[l].set_verbosity(0);
             ODE_Solver_set_up_solution_and_memory_Anisotropies(Sz[l], tols[l],
                                                                ODE_Solver_info[l], 
                                                                glob_ODEdef_anisotropies, 
@@ -2156,8 +2156,8 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
     ofileen.close();
     for(int i=0; i<6; i++) ofilezg[i].close();
     
-    for(int l=0; l<nk; l++) clear_memory(Sz[l], tols[l]);
-    for(int l=lmin+1; l<nk; l++) clear_SolverData(ODE_Solver_info[l]);
+    for(int l=0; l<nk; l++){ Sz[l].clear(), tols[l].clear(); }
+    for(int l=lmin+1; l<nk; l++) ODE_Solver_info[l].clear();
     
     delete [] Sz;
     delete [] tols;
@@ -2225,8 +2225,7 @@ vector<string> Anisotropies::solve_anisotropy_fast(string path, double zs, doubl
     //==============================================================================================
     // allocate memory
     //==============================================================================================
-    set_verbosity(0);
-    ODE_solver_Solution *Sz=new ODE_solver_Solution[nk]; 
+    ODE_solver_Solution *Sz=new ODE_solver_Solution[nk];
     ODE_solver_accuracies *tols=new ODE_solver_accuracies[nk]; 
     ODE_Solver_data *ODE_Solver_info=new ODE_Solver_data[nk];
     Anisotropy_z_data_ODE_Solver *D=new Anisotropy_z_data_ODE_Solver[nk];
@@ -2300,6 +2299,7 @@ vector<string> Anisotropies::solve_anisotropy_fast(string path, double zs, doubl
             define_initial_conditions(zin, kvals[l]*eta, &Sz[l].y[0], neq);
             
             ODE_Solver_info[l].reset_Solver_Info();
+            ODE_Solver_info[l].set_verbosity(0);
             ODE_Solver_set_up_solution_and_memory_Anisotropies(Sz[l], tols[l], 
                                                                ODE_Solver_info[l], 
                                                                glob_ODEdef_anisotropies, 
@@ -2496,9 +2496,9 @@ vector<string> Anisotropies::solve_anisotropy_fast(string path, double zs, doubl
     ofilez.close();
     ofilenS.close();
     
-    for(int l=0; l<nk; l++) clear_memory(Sz[l], tols[l]);
-    for(int l=lmin+1; l<nk; l++) clear_SolverData(ODE_Solver_info[l]);
-    
+    for(int l=0; l<nk; l++){ Sz[l].clear(), tols[l].clear(); }
+    for(int l=lmin+1; l<nk; l++) ODE_Solver_info[l].clear();
+
     delete [] Sz;
     delete [] tols;
     delete [] ODE_Solver_info;

@@ -33,23 +33,19 @@
 #include <iostream>
 #include <vector>
 
-#include "ODE_solver_Rec.h"
+#include "ODE_solver.h"
 #include <gsl/gsl_linalg.h>
 #include "routines.h"
 
 using namespace std;
-
-int verbosity_ODE_solver=0;
 
 #ifdef OPENMP_ACTIVATED
 //#define OPENMP_ACTIVATED_ODE
 #endif
 
 //=======================================================================================
-namespace ODE_solver_Rec
+namespace ODE_solver
 {
-    void set_verbosity(int verb){ verbosity_ODE_solver=verb; return; }
-    
     //===================================================================================
     //
     // Linear-Algebra part
@@ -982,11 +978,9 @@ namespace ODE_solver_Rec
             if(minrtol>ODE_Solver_info.tols.rel[k] && ODE_Solver_info.tols.rel[k]>0.0)
                 minrtol=ODE_Solver_info.tols.rel[k];
 
-        if(verbosity_ODE_solver>=1) 
+        if(ODE_Solver_info.verbosity>=1)
             cout << " setting tolerance for Jacobian iteration to " << minrtol << endl;
         ODE_Solver_info.tolSol=minrtol;
-        
-        return;
     }
     
     //===================================================================================
@@ -994,50 +988,22 @@ namespace ODE_solver_Rec
     // memory setup for ODE_solver_Solution and ODE_solver_accuracies
     //
     //===================================================================================
-    void allocate_memory(ODE_solver_Solution &Sz, ODE_solver_accuracies &tols, int neq)
+    void ODE_Solver_data::clear()
     {
-        Sz.allocate_memory(neq);
-        tols.allocate_memory(neq);
-        return;
-    }
-    
-    //===================================================================================
-    void clear_memory(ODE_solver_Solution &Sz, ODE_solver_accuracies &tols)
-    {
-        Sz.clear_memory();
-        tols.clear_memory();
-        return;
-    }
-    
-    //===================================================================================
-    void clear_SolverData(ODE_Solver_data &SD)
-    {
-        SD.Stemp.clear_memory();
-        SD.Snewptr->clear_memory();
-        SD.Sguessptr->clear_memory();
-        for(int k=0; k<6; k++) SD.Snptr[k]->clear_memory();
+        Stemp.clear();
+        Snewptr->clear();
+        Sguessptr->clear();
+        for(int k=0; k<6; k++) Snptr[k]->clear();
         
-        SD.F.clear();
-        SD.dY.clear();
-        SD.tols.clear_memory();
-        SD.Jacobian_ptr->clear();
+        F.clear();
+        dY.clear();
+        tols.clear();
+        Jacobian_ptr->clear();
         
-        delete SD.Snewptr;
-        delete SD.Sguessptr;
-        for(int k=0; k<6; k++) delete SD.Snptr[k];
-        delete SD.Jacobian_ptr;
-
-        return;
-    }
-
-    //===================================================================================
-    void clear_all_memory(ODE_solver_Solution &Sz, 
-                          ODE_solver_accuracies &tols, 
-                          ODE_Solver_data &SD)
-    {
-        clear_memory(Sz, tols);
-        clear_SolverData(SD);
-        return;
+        delete Snewptr;
+        delete Sguessptr;
+        for(int k=0; k<6; k++) delete Snptr[k];
+        delete Jacobian_ptr;
     }
 
     //===================================================================================
@@ -1051,7 +1017,7 @@ namespace ODE_solver_Rec
     {
         int neq=Sz.y.size();
         
-        if(verbosity_ODE_solver>=1)
+        if(ODE_Solver_info.verbosity>=1)
         {
             if(ODE_Solver_info.Snewptr==NULL) cout << "\n Setting up memory " << endl;
             else  cout << "\n Resetting memory " << endl;
@@ -2260,7 +2226,7 @@ namespace ODE_solver_Rec
         double Dz_z=max(Dz_in/zs, ODE_Solver_info.Dz_z_last), Dz_z_max;
         int redo_run=0, LAerror=0;
         int maxorder=5;
-        int messflag=verbosity_ODE_solver;
+        int messflag=ODE_Solver_info.verbosity;
         
         if(zs!=0.0) Dz_z_max=fabs((zend-zs)/zs);
         else Dz_z_max=fabs(zend-zs);
@@ -2546,7 +2512,7 @@ namespace ODE_solver_Rec
         double Dz_z=max(Dz_in/zs, ODE_Solver_info.Dz_z_last), Dz_z_max;
         int redo_run=0, LAerror=0;
         int maxorder=5;
-        int messflag=verbosity_ODE_solver;
+        int messflag=ODE_Solver_info.verbosity;
         
         if(zs!=0.0) Dz_z_max=fabs((zend-zs)/zs);
         else Dz_z_max=fabs(zend-zs);
@@ -3368,7 +3334,7 @@ namespace ODE_solver_Rec
         
         //===============================================================================
         int Jac_loops=0, Jac_loops_max=10;
-        int mess=verbosity_ODE_solver-1;
+        int mess=ODE_Solver_info.verbosity-1;
         
         //===============================================================================
         // set initial values for iteration: extrapolate from z --> zout to get yguess.
@@ -3565,7 +3531,7 @@ namespace ODE_solver_Rec
         double Dz_z=max(Dz_in/zs, ODE_Solver_info.Dz_z_last), Dz_z_max;
         int LAerror=0;
         int maxorder=setmaxorder;
-        int messflag=verbosity_ODE_solver, nsteps=0;
+        int messflag=ODE_Solver_info.verbosity, nsteps=0;
         
         //===========================================================================
         // set initial step-size
@@ -3633,7 +3599,7 @@ namespace ODE_solver_Rec
                 //--------------------------------------------------------
                 // provide some feedback
                 //--------------------------------------------------------
-                if(verbosity_ODE_solver>1)
+                if(messflag>1)
                 {
                     cout << " Last attempted Dz_z = " << Dz_z << endl;
                     cout << " Maximal Dz_z = " << fabs(Dz_max/zin) << endl;
@@ -3667,7 +3633,7 @@ namespace ODE_solver_Rec
         //===========================================================================
         ODE_Solver_info.Dz_z_last=Dz_z;
         
-        if(verbosity_ODE_solver>1)
+        if(messflag>1)
         {
             cout << " Number of steps/attempts = " << nsteps << endl;
             cout << " Next starting Dz_z = " << Dz_z << endl;
@@ -3691,7 +3657,7 @@ namespace ODE_solver_Rec
             throw_error("ODE_Solver_Solve_history_PDE_ODE_OAE",
                         "please set up the memory first! Exiting.", 1);
 
-        if(verbosity_ODE_solver>0) cout << " computing solution " << endl;
+        if(ODE_Solver_info.verbosity>0) cout << " computing solution " << endl;
 
         //===========================================================================
         // storing number of PDEs
@@ -3716,7 +3682,7 @@ namespace ODE_solver_Rec
         if(ODE_Solver_info.direction*zend<ODE_Solver_info.direction*zlast ||
            ODE_Solver_info.order==1)
         {
-            if(verbosity_ODE_solver>0) cout << " calling solver " << endl;
+            if(ODE_Solver_info.verbosity>0) cout << " calling solver " << endl;
 
             ODE_Solver_Solve_history_PDE_ODE_OAE_run(zlast, zend, zcrit,
                                                      Dz_in, Dz_max,
@@ -3729,7 +3695,7 @@ namespace ODE_solver_Rec
         //===========================================================================
         if(zend==ODE_Solver_info.Snptr[0]->z)
         {
-            if(verbosity_ODE_solver>0) cout << " Copying solution " << endl;
+            if(ODE_Solver_info.verbosity>0) cout << " Copying solution " << endl;
 
             Sz.z=zend;
             Sz.y =ODE_Solver_info.Snptr[0]->y;
@@ -3737,7 +3703,7 @@ namespace ODE_solver_Rec
         }
         else
         {
-            if(verbosity_ODE_solver>0) cout << " Interpolating solution " << endl;
+            if(ODE_Solver_info.verbosity>0) cout << " Interpolating solution " << endl;
 
             ODE_Solver_Interpolate_Solution(zend, ODE_Solver_info, Sz);
         }
@@ -3785,7 +3751,7 @@ namespace ODE_solver_Rec
         //-----------------------------------------------------------------------
         ODE_solver_f(Sn.y.size(), z, &Sn.y[0], &Sn.dy[0], ODE_Solver_info);
         
-        if(verbosity_ODE_solver>1)
+        if(ODE_Solver_info.verbosity>1)
         {
             cout << " zs= " << zs << " z= " << z << " zend= " << zend << endl;
             if(z<1.0e+4) wait_f_r();
