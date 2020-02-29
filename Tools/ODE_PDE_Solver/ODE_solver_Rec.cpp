@@ -10,8 +10,9 @@
 // Author: Jens Chluba with contributions from Geoff Vasil at CITA
 //
 // First implementation: 12/01/2010
-// Last modification   : 06/01/2020
+// Last modification   : 01/03/2020
 //==================================================================================================
+// 01/03/2020: rework of setup parts and parameter communication [JC]
 // 06/01/2020: significant improvement of Matrix routines and more general solver [JC]
 // 31/03/2019: added Jacobian matrix setup check, which is useful for debugging [JC]
 // 07/02/2019: tidied up solver structures using pointers [JC]
@@ -1779,32 +1780,6 @@ namespace ODE_solver_Rec
     }
 
     //===================================================================================
-    void show_whole_matrix(vector<double> Jac, vector<double > &b)
-    {
-        //return;
-        cout.precision(4);
-        cout << endl;
-        
-        int n=b.size();
-        for(int r=0; r<n; r++)
-        {
-            for(int c=0; c<n; c++) 
-            {
-                cout.width(4);
-                cout << left << scientific << Jac[c+n*r] << "  ";
-                if(c==4) cout << "|  ";
-                if(c==9) cout << "|  ";
-                if(c==14) cout << "|  ";
-            }
-            
-            cout << "  ||  " << b[r] << endl << endl;
-        }
-        
-        wait_f_r();
-        return;
-    }
-
-    //===================================================================================
     void eliminate_n_lower_plus_phot(int nlow, double fac_el, int i_gamma, int col, int npxi, 
                                      int n_elim, vector<int> &elim_ind, 
                                      vector<double > &A, vector<double > &bi)
@@ -1899,7 +1874,7 @@ namespace ODE_solver_Rec
         
         double fac_el=M.A[col+npxi*col];
         
-//        show_whole_matrix(M.A, bi);
+//        A.show_whole_matrix(bi);
 
         elim_ind[0]=col;
         elim_ind[1]=col+1;
@@ -2107,8 +2082,8 @@ namespace ODE_solver_Rec
         bi[col]/=fac_el;
         M.A[col+npxi*col]/=fac_el;
 
-//        show_whole_matrix(M.A, bi);
-    
+//        A.show_whole_matrix(bi);
+
         //===================================================================================
         // solve
         //===================================================================================
@@ -2764,553 +2739,6 @@ namespace ODE_solver_Rec
         
         return 0;
     }
-    
-    //===================================================================================
-    // Solving the Matrix Equation A*x == b for x
-    // Here it is assume that i=[0, index_nODE-1] is PDE while i=[index_nODE, index_OAE-1]
-    // is a coupled ODE and i=[index_nOAE, neq-1] couples OAEs. 
-    // The PDE is assumed to have 4 off-diagonals
-    //===================================================================================
-    int ODE_Solver_Solve_LA_system_PDE_ODE(ODE_solver_matrix &Jac, 
-                                           vector<double > &b, 
-                                           vector<double > &x, int verbose=0)
-    {
-        int neq=b.size();
-
-        //===============================================================================
-        // eliminate 0. column
-        //===============================================================================
-        double el_ij[6];
-        int ind=0, i_diag, m, last=neq-1;
-        
-        i_diag=Jac.diags[ind];
-        el_ij[0]=Jac.A[i_diag];
-        Jac.A[i_diag]=1.0;
-        for(int k=1; k<=4; k++) Jac.A[Jac.diags[ind+k]-k]/=el_ij[0];
-        Jac.A[Jac.diags[last]-last+ind]/=el_ij[0];
-        b[ind]/=el_ij[0];
-        
-        //===============================================================================
-        // sub-diagonals + last row & col
-        //===============================================================================
-        for(int k=1; k<=2+1; k++)
-        {
-            el_ij[k]=Jac.A[k+i_diag];
-            Jac.A[k+i_diag]=0.0;
-        }
-        
-        b[1+ind]-=el_ij[1]*b[ind];
-        b[2+ind]-=el_ij[2]*b[ind];
-        b[last] -=el_ij[3]*b[ind];
-        
-        for(int l=1; l<5; l++)
-        {
-            m=Jac.diags[ind+l]-l;
-            Jac.A[m+1]-=el_ij[1]*Jac.A[m];
-            Jac.A[m+2]-=el_ij[2]*Jac.A[m];
-            Jac.A[m+l+3]-=el_ij[3]*Jac.A[m];
-        }     
-
-        int l=last-ind;
-        {
-            m=Jac.diags[ind+l]-l;
-            Jac.A[m+1]-=el_ij[1]*Jac.A[m];
-            Jac.A[m+2]-=el_ij[2]*Jac.A[m];
-            Jac.A[Jac.diags[last]]-=el_ij[3]*Jac.A[m];
-        }     
-        
-        //===============================================================================
-        // eliminate 1. column
-        //===============================================================================
-        ind=1;
-        {
-            i_diag=Jac.diags[ind];
-            el_ij[0]=Jac.A[i_diag];
-            Jac.A[i_diag]=1.0;
-            for(int k=1; k<=3; k++) Jac.A[Jac.diags[ind+k]-k]/=el_ij[0];
-            Jac.A[Jac.diags[last]-last+ind]/=el_ij[0];
-            b[ind]/=el_ij[0];
-
-            //===============================================================================
-            // sub-diagonals + last row & col
-            //===============================================================================
-            for(int k=1; k<=2+1; k++)
-            {
-                el_ij[k]=Jac.A[k+i_diag];
-                Jac.A[k+i_diag]=0.0;
-            }
-
-            b[1+ind]-=el_ij[1]*b[ind];
-            b[2+ind]-=el_ij[2]*b[ind];
-            b[last] -=el_ij[3]*b[ind];
-
-            for(int l=1; l<4; l++)
-            {
-                m=Jac.diags[ind+l]-l;
-                Jac.A[m+1]-=el_ij[1]*Jac.A[m];
-                Jac.A[m+2]-=el_ij[2]*Jac.A[m];
-                Jac.A[m+l+3]-=el_ij[3]*Jac.A[m];
-            }     
-
-            int l=last-ind;
-            {
-                m=Jac.diags[ind+l]-l;
-                Jac.A[m+1]-=el_ij[1]*Jac.A[m];
-                Jac.A[m+2]-=el_ij[2]*Jac.A[m];
-                Jac.A[Jac.diags[last]]-=el_ij[3]*Jac.A[m];
-            }     
-        }
-        
-        //===============================================================================
-        // eliminate column 2..neq-9
-        //===============================================================================
-        for(ind=2; ind<=neq-9; ind++)
-        {
-            i_diag=Jac.diags[ind];
-            el_ij[0]=Jac.A[i_diag];
-            Jac.A[i_diag]=1.0;
-            for(int k=1; k<=2; k++) Jac.A[Jac.diags[ind+k]-k]/=el_ij[0];
-            Jac.A[Jac.diags[last]-last+ind]/=el_ij[0];
-            b[ind]/=el_ij[0];
-
-            //===========================================================================
-            // sub-diagonals + last row & col
-            //===========================================================================
-            for(int k=1; k<=2+1; k++)
-            {
-                el_ij[k]=Jac.A[k+i_diag];
-                Jac.A[k+i_diag]=0.0;
-            }
-
-            b[1+ind]-=el_ij[1]*b[ind];
-            b[2+ind]-=el_ij[2]*b[ind];
-            b[last] -=el_ij[3]*b[ind];
-            
-            for(int l=1; l<3; l++)
-            {
-                m=Jac.diags[ind+l]-l;
-                Jac.A[m+1]  -=el_ij[1]*Jac.A[m];
-                Jac.A[m+2]  -=el_ij[2]*Jac.A[m];
-                Jac.A[m+l+3]-=el_ij[3]*Jac.A[m];
-            }     
-           
-            int l=last-ind;
-            {
-                m=Jac.diags[ind+l]-l;
-                Jac.A[m+1]-=el_ij[1]*Jac.A[m];
-                Jac.A[m+2]-=el_ij[2]*Jac.A[m];
-                Jac.A[Jac.diags[last]]-=el_ij[3]*Jac.A[m];
-           }     
-        }
-            
-        //===============================================================================
-        // eliminate column neq-8 .. neq-4
-        //===============================================================================
-        for(ind=neq-8; ind<=neq-4; ind++)
-        {
-            i_diag=Jac.diags[ind];
-            el_ij[0]=Jac.A[i_diag];
-            Jac.A[i_diag]=1.0;
-            for(int k=1; k<=2; k++) Jac.A[Jac.diags[ind+k]-k]/=el_ij[0];
-            Jac.A[Jac.diags[last]-last+ind]/=el_ij[0];
-            b[ind]/=el_ij[0];
-            
-            //===========================================================================
-            // sub-diagonals + last row & col
-            //===========================================================================
-            int kmax=2+1;
-            if(ind==neq-6) kmax=4+1;
-            else if(ind==neq-5) kmax=3+1;
-            else if(ind==neq-4) kmax=2+1;
-                
-            for(int k=1; k<=kmax; k++)
-            {
-                el_ij[k]=Jac.A[k+i_diag];
-                Jac.A[k+i_diag]=0.0;
-            }
-            
-            for(int k=1; k<kmax; k++) b[k+ind]-=el_ij[k]*b[ind];
-            b[last]-=el_ij[kmax]*b[ind];
-
-            for(int l=1; l<3; l++)
-            {
-                m=Jac.diags[ind+l]-l;
-                Jac.A[m+1]-=el_ij[1]*Jac.A[m];
-                Jac.A[m+2]-=el_ij[2]*Jac.A[m];
-                
-                if(ind==neq-4) Jac.A[m+3]-=el_ij[3]*Jac.A[m];
-                else if(ind==neq-5)
-                {
-                    Jac.A[m+3]-=el_ij[3]*Jac.A[m];
-                    Jac.A[m+4]-=el_ij[4]*Jac.A[m];
-                }
-                else if(ind==neq-6)
-                {
-                    Jac.A[m+3]-=el_ij[3]*Jac.A[m];
-                    Jac.A[m+4]-=el_ij[4]*Jac.A[m];
-                    Jac.A[m+5]-=el_ij[5]*Jac.A[m];
-                }
-                else if(ind==neq-7)
-                {
-                    Jac.A[m+6]-=el_ij[3]*Jac.A[m];
-                }
-                else if(ind==neq-8)
-                {
-                    if(l==1) Jac.A[m+l+3]-=el_ij[3]*Jac.A[m];
-                    else Jac.A[m+7]-=el_ij[3]*Jac.A[m];
-                }
-            }     
-            
-            int l=last-ind;
-            {
-                m=Jac.diags[ind+l]-l;
-                Jac.A[m+1]-=el_ij[1]*Jac.A[m];
-                Jac.A[m+2]-=el_ij[2]*Jac.A[m];
-                
-                if(ind==neq-4) Jac.A[m+3]-=el_ij[3]*Jac.A[m];
-                else if(ind==neq-5)
-                {
-                    Jac.A[m+3]-=el_ij[3]*Jac.A[m];
-                    Jac.A[m+4]-=el_ij[4]*Jac.A[m];
-                }
-                else if(ind==neq-6)
-                {
-                    Jac.A[m+3]  -=el_ij[3]*Jac.A[m];
-                    Jac.A[m+4]  -=el_ij[4]*Jac.A[m];
-                    Jac.A[m+5]  -=el_ij[5]*Jac.A[m];
-                }
-                else if(ind==neq-7 || ind==neq-8)
-                    Jac.A[Jac.diags[last]]-=el_ij[3]*Jac.A[m];
-            }     
-        }
-
-        //===============================================================================
-        // eliminate column neq-3
-        //===============================================================================
-        ind=neq-3;
-        {
-            i_diag=Jac.diags[ind];
-            el_ij[0]=Jac.A[i_diag];
-            Jac.A[i_diag]=1.0;
-            Jac.A[Jac.diags[ind+1]-1]/=el_ij[0];
-            Jac.A[Jac.diags[last]-last+ind]/=el_ij[0];
-            b[ind]/=el_ij[0];
-            
-            //===========================================================================
-            // only last two rows in addition
-            //===========================================================================
-            for(int k=1; k<=2; k++)
-            {
-                el_ij[k]=Jac.A[k+i_diag];
-                Jac.A[k+i_diag]=0.0;
-            }
-            
-            for(int k=1; k<2; k++) b[k+ind]-=el_ij[k]*b[ind];
-            b[last]-=el_ij[2]*b[ind];
-
-            for(int l=1; l<=2; l++)
-                for(int k=1; k<=2; k++)
-                {
-                    m=Jac.diags[ind+l]-l;
-                    Jac.A[m+k]-=el_ij[k]*Jac.A[m];
-                }            
-        }
-
-        //===============================================================================
-        // eliminate column neq-2
-        //===============================================================================
-        ind=neq-2;
-        {
-            i_diag=Jac.diags[ind];
-            el_ij[0]=Jac.A[i_diag];
-            Jac.A[i_diag]=1.0;
-            Jac.A[Jac.diags[last]-last+ind]/=el_ij[0];
-            b[ind]/=el_ij[0];
-            
-            //===========================================================================
-            // only last row in addition
-            //===========================================================================
-            int k=1;
-            el_ij[k]=Jac.A[k+i_diag];
-            Jac.A[k+i_diag]=0.0;
-            b[k+ind]-=el_ij[k]*b[ind];
-
-            m=Jac.diags[ind+1]-1;
-            Jac.A[Jac.diags[last]]-=el_ij[1]*Jac.A[m];
-        }
-
-        //===============================================================================
-        // eliminate column neq-1
-        //===============================================================================
-        ind=neq-1;
-        {
-            i_diag=Jac.diags[ind];
-            el_ij[0]=Jac.A[i_diag];
-            Jac.A[i_diag]=1.0;
-            b[ind]/=el_ij[0];
-        }
-
-        //===============================================================================
-        // back-substitution
-        //===============================================================================
-        double xTe=b[ind];
-        x[ind]=xTe;
-
-        ind--;
-        for(int k=0; k<=ind; k++){ x[k]=b[k]-xTe*Jac.A[Jac.diags[neq-1]-(neq-1-k)]; }
-        
-        ind--;
-        x[ind]-=x[ind+1]*Jac.A[Jac.diags[ind+1]-1];
-        
-        for(ind--; ind>=2; ind--)
-        {
-            x[ind]-=x[ind+2]*Jac.A[Jac.diags[ind+2]-2];
-            x[ind]-=x[ind+1]*Jac.A[Jac.diags[ind+1]-1];
-        }
-        
-        ind=1;
-        x[ind]-=x[ind+3]*Jac.A[Jac.diags[ind+3]-3];
-        x[ind]-=x[ind+2]*Jac.A[Jac.diags[ind+2]-2];
-        x[ind]-=x[ind+1]*Jac.A[Jac.diags[ind+1]-1];
-        
-        ind=0;
-        x[ind]-=x[ind+4]*Jac.A[Jac.diags[ind+4]-4];
-        x[ind]-=x[ind+3]*Jac.A[Jac.diags[ind+3]-3];
-        x[ind]-=x[ind+2]*Jac.A[Jac.diags[ind+2]-2];
-        x[ind]-=x[ind+1]*Jac.A[Jac.diags[ind+1]-1];
-        
-        return 0;
-    }    
-    
-    //===================================================================================
-    // Solving the Matrix Equation A*x == b for x
-    // Here it is assume that i=[0, index_nODE-1] is PDE while i=[index_nODE,index_OAE-1]
-    // is a coupled ODE and i=[index_nOAE, neq-1] couples OAEs. 
-    // The PDE is assumed to have 4 off-diagonals; Jacobian is stored in column format
-    //===================================================================================
-    void get_matrix_elements(int i_diag, int kmax, ODE_solver_matrix &Jac, double *el_ij)
-    {
-        for(int k=0; k<=kmax; k++)
-        { 
-            el_ij[k]=Jac.A[k+i_diag];
-            Jac.A[k+i_diag]=0.0; // after elimination they are == 0 in any case
-        }            
-        
-        Jac.A[i_diag]=1.0; // after elimination this matix element should be == 1
-        
-        return;
-    }
-        
-    //===================================================================================
-    void devide_row(int row, int ksub, int iAe, int nAe, double el0, 
-                    ODE_solver_matrix &Jac, vector<double > &b)
-    {
-        //cout << " devide " << row << " " << ksub << " " << iAe << " " << nAe << endl;
-        for(int k=1; k<=ksub; k++) Jac.A[Jac.diags[row+k]-k]          /=el0;
-        for(int k=0; k<nAe; k++)   Jac.A[Jac.diags[iAe+k]-(iAe+k)+row]/=el0;
-        b[row]/=el0;
-        
-        //Jac.show_whole_matrix(b);
-        return;
-    }
-    
-    //===================================================================================
-    void eliminate_subdiags(int row, int krow, int kcol, int iAe, int nAe, 
-                            const double *el_ij, 
-                            ODE_solver_matrix &Jac, vector<double > &b)
-    {
-        int ckmin=(row<iAe ? 0 : 1);
-
-        for(int k=1; k<=krow; k++) b[row+k]-=el_ij[k]       *b[row];
-        for(int k=ckmin; k<  nAe; k++) b[iAe+k]-=el_ij[krow+1+k]*b[row];
-        
-        //cout << row << " " << krow << " " << kcol << " " << iAe << " " << nAe << endl;
-        for(int c=1; c<=kcol; c++)
-        {
-            int m=Jac.diags[row+c]-c;
-            for(int k=1; k<=krow; k++) Jac.A[m+k]-=el_ij[k]*Jac.A[m];
-            
-            //int mAe=(row+c<iAe-1 ? Jac.diags[row+c+1]-2-nAe : Jac.diags[row+c]+1); // first few rows were incorrect
-            // works for nAe==1
-            //int mAe=(iAe-(row+c)>5 ? Jac.diags[row+c]+2+nAe : Jac.diags[row+c]+iAe-(row+c));
-            // works for nAe==2
-            //int mAe=(iAe-(row+c)>5 ? Jac.diags[row+c]+1+nAe : Jac.diags[row+c]+iAe-(row+c));
-            // general nAe?
-            int mAe=(iAe-(row+c)>5 ? Jac.diags[row+c]+3 : Jac.diags[row+c]+iAe-(row+c));
-            for(int k=0; k<nAe; k++) Jac.A[mAe+k]-=el_ij[krow+1+k]*Jac.A[m];
-
-            // useful for checks [JC]
-            //cout << row+c << " " << mAe+0 << " " << Get_element_index(row+c, b.size()-nAe, Jac) << " ";
-            //for(int k=0; k<nAe; k++) Jac.A[Get_element_index(row+c, b.size()-nAe, Jac)]-=el_ij[krow+1+k]*Jac.A[m];
-            //cout << scientific << Jac.A[mAe+0] << endl;
-        }
-
-        // elimiate columns corresponding to ODEs and OAEs
-        for(int c=ckmin; c<nAe; c++)
-        {
-            int m=Jac.diags[iAe+c]-(iAe+c)+row;
-            for(int k=1; k<=krow; k++) Jac.A[m+k]-=el_ij[k]*Jac.A[m];
-//            for(int k=1; k<=krow; k++){ cout << m+k << " " << Jac.A[m+k] << " ";
-//                Jac.A[m+k]-=el_ij[k]*Jac.A[m];
-//                cout << Jac.A[m+k] << endl; }
-
-            int mAe=(row<iAe ? Jac.diags[iAe+c]-c : Jac.diags[iAe+c]-c);
-            for(int k=ckmin; k<nAe; k++) Jac.A[mAe+k]-=el_ij[krow+1+k]*Jac.A[m];
-//            for(int k=ckmin; k<nAe; k++){ cout << row << " " << mAe+k << " "
-//                                               << Jac.A[mAe+k] << " " << el_ij[krow+1+k] << " ";
-//                Jac.A[mAe+k]-=el_ij[krow+1+k]*Jac.A[m];
-//                cout << Jac.A[mAe+k] << endl; }
-//            cout << endl;
-        }
-        
-        //Jac.show_whole_matrix(b);
-
-        return;
-    }    
-    
-    //===================================================================================
-    int ODE_Solver_Solve_LA_system_PDE_ODE_OAE(ODE_solver_matrix &Jac, 
-                                               vector<double > &b, 
-                                               vector<double > &x, 
-                                               int index_Ae, 
-                                               int verbose=0)
-    {
-        int neq=b.size();
-        int nAe=neq-index_Ae, nPDE=index_Ae;
-        double *el_ij=new double[5+nAe];
-        
-        if(verbose>0) Jac.show_whole_matrix(b);
-
-        //===============================================================================
-        // eliminate 0. column
-        //===============================================================================
-        int row=0, i_diag=Jac.diags[row];
-
-        get_matrix_elements(i_diag, 2+nAe, Jac, el_ij);
-        devide_row(row, 4, index_Ae, nAe, el_ij[0], Jac, b);
-        eliminate_subdiags(row, 2, 4, index_Ae, nAe, el_ij, Jac, b);
-                
-        //===============================================================================
-        // eliminate 1. column
-        //===============================================================================
-        row=1; i_diag=Jac.diags[row];
-        
-        get_matrix_elements(i_diag, 2+nAe, Jac, el_ij);
-        devide_row(row, 3, index_Ae, nAe, el_ij[0], Jac, b);
-        eliminate_subdiags(row, 2, 3, index_Ae, nAe, el_ij, Jac, b);
-
-        //===============================================================================
-        // eliminate column 2..neq-6
-        //===============================================================================
-        for(row=2; row<=nPDE-6; row++)
-        {
-            i_diag=Jac.diags[row];
-
-            get_matrix_elements(i_diag, 2+nAe, Jac, el_ij);
-            devide_row(row, 2, index_Ae, nAe, el_ij[0], Jac, b);
-            eliminate_subdiags(row, 2, 2, index_Ae, nAe, el_ij, Jac, b);
-        }        
-        
-        //===============================================================================
-        // Upper left corner is easy, but lower right corner is a bit more tricky...
-        //
-        // x x o x x         |      nPDE - 8
-        //   x x o x x       |      nPDE - 7
-        //     x x o x x     |      nPDE - 6
-        //       x x o x x   |      nPDE - 5
-        //         x x o x x |      nPDE - 4
-        //           x x o x | x    nPDE - 3
-        //           x x x o | x    nPDE - 2
-        //           x x x x | o    nPDE - 1
-        //===============================================================================
-        
-        //===============================================================================
-        // eliminate column nPDE-8 .. nPDE-3
-        //===============================================================================
-        for(row=nPDE-5; row<=nPDE-3; row++)
-        {
-            i_diag=Jac.diags[row];
-            int kmax=4-(row-(nPDE-5));
-
-            get_matrix_elements(i_diag, kmax+nAe, Jac, el_ij);
-            devide_row(row, 2, index_Ae, nAe, el_ij[0], Jac, b);
-            eliminate_subdiags(row, kmax, 2, index_Ae, nAe, el_ij, Jac, b);
-        }
-        
-        //===============================================================================
-        // eliminate column nPDE-2
-        //===============================================================================
-        row=nPDE-2; i_diag=Jac.diags[row];
-        
-        get_matrix_elements(i_diag, 1+nAe, Jac, el_ij);
-        devide_row(row, 1, index_Ae, nAe, el_ij[0], Jac, b);
-        eliminate_subdiags(row, 1, 1, index_Ae, nAe, el_ij, Jac, b);
-        
-        //===============================================================================
-        // eliminate column nPDE-1
-        //===============================================================================
-        row=nPDE-1; i_diag=Jac.diags[row];
-        
-        get_matrix_elements(i_diag, nAe, Jac, el_ij);
-        devide_row(row, 0, index_Ae, nAe, el_ij[0], Jac, b);
-        eliminate_subdiags(row, 0, 0, index_Ae, nAe, el_ij, Jac, b);
-
-        //===============================================================================
-        // eliminate ODE + OAE part
-        //===============================================================================
-        for(row=index_Ae; row<neq; row++)
-        {
-            i_diag=Jac.diags[row];
-
-            get_matrix_elements(i_diag, nAe-(row-index_Ae), Jac, el_ij);
-            devide_row(row, 0, row+1, nAe-(row+1-index_Ae), el_ij[0], Jac, b);
-            eliminate_subdiags(row, -1, 0, row, nAe-(row-index_Ae), el_ij, Jac, b);
-        }
-        
-        if(verbose>1) Jac.show_whole_matrix(b);
-        
-        //===============================================================================
-        // back-substitution (ODE + OAE part)
-        //===============================================================================
-        for(int k=0; k<neq; k++) x[k]=b[k];
-        
-        for(row=neq-2; row>=index_Ae-1; row--)
-            for(int k=0; k<=row; k++)
-                x[k]-=x[row+1]*Jac.A[Jac.diags[row+1]-(row+1)+k]; 
-        
-        //===============================================================================
-        // back-substitution (PDE part)
-        //===============================================================================
-        row=index_Ae-2;
-        x[row]-=x[row+1]*Jac.A[Jac.diags[row+1]-1];
-        
-        for(row--; row>=2; row--)
-        {
-            x[row]-=x[row+2]*Jac.A[Jac.diags[row+2]-2];
-            x[row]-=x[row+1]*Jac.A[Jac.diags[row+1]-1];
-        }
-        
-        row=1;
-        x[row]-=x[row+3]*Jac.A[Jac.diags[row+3]-3];
-        x[row]-=x[row+2]*Jac.A[Jac.diags[row+2]-2];
-        x[row]-=x[row+1]*Jac.A[Jac.diags[row+1]-1];
-        
-        row=0;
-        x[row]-=x[row+4]*Jac.A[Jac.diags[row+4]-4];
-        x[row]-=x[row+3]*Jac.A[Jac.diags[row+3]-3];
-        x[row]-=x[row+2]*Jac.A[Jac.diags[row+2]-2];
-        x[row]-=x[row+1]*Jac.A[Jac.diags[row+1]-1];
-        
-        delete [] el_ij;
-        
-        if(verbose>2)
-        {
-            for(int k=0; k<neq; k++) cout << k << " " << x[k] << endl;
-            wait_f_r(" ODE-OAE solver");
-        }
-        
-        return 0;
-    }    
 
     //===================================================================================
     //
@@ -3376,7 +2804,9 @@ namespace ODE_solver_Rec
         for(int J=0; J<SD.index_ODE; J++)
         {   
             Jac_func(neq, J, z, Dz, y, &Jij[0], SD);
-            if(SD.check_jacobian) check_Jacobian_setup(neq, J, z, Dz, y, Jij, SD);
+
+            if(SD.check_jacobian && !SD.num_jac)
+                check_Jacobian_setup(neq, J, z, Dz, y, Jij, SD);
             
             for(int row=0; row<SD.index_ODE; row++)
                 if(Jij[row]!=0.0
@@ -3399,7 +2829,9 @@ namespace ODE_solver_Rec
         for(int J=SD.index_ODE; J<neq; J++)
         {   
             Jac_func(neq, J, z, Dz, y, &Jij[0], SD);
-            if(SD.check_jacobian) check_Jacobian_setup(neq, J, z, Dz, y, Jij, SD);
+
+            if(SD.check_jacobian && !SD.num_jac)
+                check_Jacobian_setup(neq, J, z, Dz, y, Jij, SD);
             
             //===========================================================================
             // for ode part ALL elements are saved
@@ -3421,8 +2853,6 @@ namespace ODE_solver_Rec
                                                         ODE_solver_matrix &Jac,
                                                         ODE_Solver_data &SD, int mess=0)
     {
-        //if(z<=1.0e+5) Jac.clear();
-        
         if(Jac.A.size()==0)
         {
             ODE_solver_compute_Jacobian_Matrix_PDE_ODE_OAE_full(z, Dz, neq, y, Jac, SD, mess);
@@ -3453,10 +2883,11 @@ namespace ODE_solver_Rec
         for(int J=0; J<neq; J++)
         {
             Jac_func(neq, J, z, Dz, y, &Jij[0], SD);
-            
+
+            if(SD.check_jacobian && !SD.num_jac)
+                check_Jacobian_setup(neq, J, z, Dz, y, Jij, SD);
+
             for(; i<Jac.A.size() && J==Jac.col[i]; i++) Jac.A[i]=Jij[Jac.row[i]];
-            
-            //if(SD.check_jacobian) check_Jacobian_setup(neq, J, z, Dz, y, Jij, SD);
         }
     
         if(mess==1) cout << " Number of non-zero elements = " << Jac.A.size()
@@ -3559,11 +2990,6 @@ namespace ODE_solver_Rec
                 ODE_Solver_Solve_LA_system_Gaussian(*ODE_Solver_info.Jacobian_ptr,
                                                     ODE_Solver_info.F,
                                                     ODE_Solver_info.dY, mess);
-
-//                ODE_Solver_Solve_LA_system_PDE_ODE_OAE(*ODE_Solver_info.Jacobian_ptr,
-//                                                       ODE_Solver_info.F,
-//                                                       ODE_Solver_info.dY,
-//                                                       ODE_Solver_info.index_ODE, mess);
 
 //                ODE_Solver_Solve_LA_system_GSL(*ODE_Solver_info.Jacobian_ptr,
 //                                               ODE_Solver_info.F,
