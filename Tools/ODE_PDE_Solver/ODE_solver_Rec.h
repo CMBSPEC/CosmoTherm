@@ -124,6 +124,7 @@ namespace ODE_solver_Rec
     {
         void (*fcn_col_ptr)(int *neq, double *z, double *y, double *f, int col);
         void (*fcn_col_para_ptr)(int *neq, double *z, double *y, double *f, int col, void *p);
+        
         bool num_jac;
         bool check_jacobian; // to check consistency of Jacobian
 
@@ -221,7 +222,7 @@ namespace ODE_solver_Rec
                                                bool num_jac=1);
 
     //==============================================================================================
-    // to reset error requirements
+    // to set/reset error requirements
     //==============================================================================================
     void ODE_Solver_set_errors(const ODE_solver_accuracies &tols, ODE_Solver_data &ODE_Solver_info);
     

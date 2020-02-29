@@ -802,27 +802,59 @@ namespace ODE_solver_Rec
     //===================================================================================
     // right hand side of the differential equation system dX/dz = g(z, X)
     //===================================================================================
-    void ODE_solver_f(int neq, double z, double *y, double *f, 
+    void ODE_solver_f(int neq, double z, double *y, double *f,
+                      int col, const ODE_Solver_data &SD)
+    {
+        //==================================================================
+        // evaluate the rhs of system  dy/dz == g(t,y)
+        //==================================================================
+        if(SD.p==NULL)
+        {
+           if(SD.fcn_col_ptr!=NULL) SD.fcn_col_ptr(&neq, &z, &y[0], &f[0], col);
+           else throw_error("ODE_solver_f", "ODE-solver fcn not set", 1);
+        }
+        else
+        {
+            if(SD.fcn_col_para_ptr!=NULL) SD.fcn_col_para_ptr(&neq, &z, &y[0], &f[0], col, SD.p);
+            else throw_error("ODE_solver_f", "ODE-solver fcn/parameters not set", 1);
+        }
+
+        return;
+    }
+    
+    void ODE_solver_f(int neq, double z, double *y, double *f,
                       const ODE_Solver_data &SD)
     {
-        //==================================================================
-        // evaluate the rhs of system  dy/dz == g(t,y)
-        //==================================================================
-        SD.fcn_col_ptr(&neq, &z, &y[0], &f[0], -1); 
+        ODE_solver_f(neq, z, y, f, -1, SD);
         return;
     }
-    
-    void ODE_solver_f_col(int neq, double z, double *y, double *f, 
-                          int col, const ODE_Solver_data &SD)
+
+    //===================================================================================
+    //
+    // to get the Jacobian from user
+    //
+    //===================================================================================
+    void ODE_solver_jac_user(int neq, int col, double z, double Dz,
+                             double *y, double *r, ODE_Solver_data &SD)
     {
-        //==================================================================
-        // evaluate the rhs of system  dy/dz == g(t,y)
-        //==================================================================
-        //SD.fcn_col_ptr(&neq, &z, &y[0], &f[0], col);
-        SD.fcn_col_ptr(&neq, &z, &y[0], &f[0], -1);
+        ODE_solver_f(neq, z, &y[0], &r[0], col, SD);
+
+        //===============================================================================
+        // define jacobian
+        //===============================================================================
+        // PDE + ODE part; for OAE part and boundary conditions nothing needs to be done
+        for(int k=1; k<SD.index_ODE-1; k++) r[k]=-Dz*r[k];
+        for(int k=SD.index_ODE; k<SD.index_OAE; k++) r[k]=-Dz*r[k];
+
+        //===========================================================================
+        // add unity to the i==j element for inner points of PDE and all ODEs
+        //===========================================================================
+        if( (col>0 && col<SD.index_ODE-1) ||
+            (col>=SD.index_ODE && col<SD.index_OAE) ) r[col]+=1.0;
+
         return;
     }
-    
+
     //===================================================================================
     //
     // to get numerical Jacobian of system
@@ -855,13 +887,13 @@ namespace ODE_solver_Rec
         //===============================================================================
         // get f(yj+Dyj)
         y[col]=y0+Dyj;
-        ODE_solver_f_col(neq, z, &y[0], &fp1[0], col, SD);
+        ODE_solver_f(neq, z, &y[0], &fp1[0], SD);
         // get f(yj-Dyj)
         y[col]=y0-Dyj;
-        ODE_solver_f_col(neq, z, &y[0], &fm1[0], col, SD);
+        ODE_solver_f(neq, z, &y[0], &fm1[0], SD);
         // restore y again
         y[col]=y0;
-        ODE_solver_f_col(neq, z, &y[0], &f0[0], col, SD); // required for consistency
+        ODE_solver_f(neq, z, &y[0], &f0[0], SD); // required for consistency
 
         //===============================================================================
         // define numerical derivative
@@ -883,127 +915,6 @@ namespace ODE_solver_Rec
         //===========================================================================
         if( (col>0 && col<SD.index_ODE-1) || 
             (col>=SD.index_ODE && col<SD.index_OAE) ) r[col]+=1.0;   
-        
-        return; 
-    }
-    
-    //===================================================================================
-    //
-    // to get the Jacobian from user
-    //
-    //===================================================================================
-    void ODE_solver_jac_user(int neq, int col, double z, double Dz, 
-                             double *y, double *r, ODE_Solver_data &SD)
-    { 
-        SD.fcn_col_ptr(&neq, &z, y, r, col);
-        
-        //===============================================================================
-        // define jacobian
-        //===============================================================================
-        // PDE + ODE part; for OAE part and boundary conditions nothing needs to be done
-        for(int k=1; k<SD.index_ODE-1; k++) r[k]=-Dz*r[k];
-        for(int k=SD.index_ODE; k<SD.index_OAE; k++) r[k]=-Dz*r[k];
-        
-        //===========================================================================
-        // add unity to the i==j element for inner points of PDE and all ODEs
-        //===========================================================================
-        if( (col>0 && col<SD.index_ODE-1) || 
-           (col>=SD.index_ODE && col<SD.index_OAE) ) r[col]+=1.0;   
-        
-        return; 
-    }
-        
-    //===================================================================================
-    //
-    // to get numerical Jacobian of the system with parameters
-    //
-    //===================================================================================
-    void ODE_solver_f_param(int neq, double z, double *y, double *f, 
-                            ODE_Solver_data &SD)
-    {
-        //==================================================================
-        // evaluate the rhs of system  dy/dz == g(t,y)
-        //==================================================================
-        SD.fcn_col_para_ptr(&neq, &z, &y[0], &f[0], -1, SD.p); 
-        return;
-    }
-    
-    void ODE_solver_f_param_col(int neq, double z, double *y, double *f, int col, 
-                                ODE_Solver_data &SD)
-    {
-        //==================================================================
-        // evaluate the rhs of system  dy/dz == g(t,y)
-        //==================================================================
-        SD.fcn_col_para_ptr(&neq, &z, &y[0], &f[0], col, SD.p); 
-
-        return;
-    }
-    
-    void ODE_solver_jac_2p_param(int neq, int col, double z, double Dz, 
-                                 double *y, double *r, 
-                                 ODE_Solver_data &SD)
-    { 
-        //===============================================================================
-        // r[i] is reset here
-        // y[i] should contain the solution at z
-        //===============================================================================
-        double y0=y[col], Dyj=y[col]*1.0e-8, eps=1.0e-12;
-        if(y0==0.0) Dyj=1.0e-8;
-        
-        vector<double> fp1(neq), fm1(neq);
-        
-        //===============================================================================
-        // derivatives with respect to Xj.
-        // A two-point formula is used. It has accuracy O(h^2)
-        //===============================================================================
-        // get f(yj+Dyj)
-        y[col]=y0+Dyj;
-        ODE_solver_f_param_col(neq, z, &y[0], &fp1[0], col, SD);
-        // get f(yj-Dyj)
-        y[col]=y0-Dyj;
-        ODE_solver_f_param_col(neq, z, &y[0], &fm1[0], col, SD);
-        // restore y again
-        y[col]=y0;
-        
-        //===============================================================================
-        // define numerical derivative
-        //===============================================================================
-#ifdef OPENMP_ACTIVATED_ODE    
-#pragma omp parallel for default(shared)	
-#endif	
-        for(int k=0; k<neq; k++)
-        {
-            r[k]=ODE_solver_df_dx_2point(fp1[k], fm1[k], Dyj, eps);
-            r[k]=-Dz*r[k];
-        }
-        
-        //===========================================================================
-        // add unity to the i==j element
-        //===========================================================================
-        r[col]+=1.0;   
-        
-        return; 
-    }
-    
-    //===================================================================================
-    void ODE_solver_jac_user_param(int neq, int col, double z, double Dz, 
-                                   double *y, double *r, 
-                                   ODE_Solver_data &SD)
-    { 
-        SD.fcn_col_para_ptr(&neq, &z, y, r, col, SD.p);
-        
-        //===============================================================================
-        // define derivative
-        //===============================================================================
-#ifdef OPENMP_ACTIVATED_ODE    
-#pragma omp parallel for default(shared)	
-#endif	
-        for(int k=0; k<neq; k++) r[k]=-Dz*r[k];
-        
-        //===========================================================================
-        // add unity to the i==j element
-        //===========================================================================
-        r[col]+=1.0;   
         
         return; 
     }
@@ -1181,16 +1092,11 @@ namespace ODE_solver_Rec
         ODE_Solver_info.Snptr[0]->y=Sz.y;
         ODE_Solver_info.Snptr[0]->dy=Sz.dy;
         
-        if(ODE_Solver_info.p==NULL) ODE_solver_f(neq, ODE_Solver_info.Snptr[0]->z, 
-                                                 &ODE_Solver_info.Snptr[0]->y[0], 
-                                                 &ODE_Solver_info.Snptr[0]->dy[0], 
-                                                 ODE_Solver_info);
-        
-        else ODE_solver_f_param(neq, ODE_Solver_info.Snptr[0]->z, 
-                                &ODE_Solver_info.Snptr[0]->y[0], 
-                                &ODE_Solver_info.Snptr[0]->dy[0], 
-                                ODE_Solver_info);
-        
+        ODE_solver_f(neq, ODE_Solver_info.Snptr[0]->z,
+                     &ODE_Solver_info.Snptr[0]->y[0],
+                     &ODE_Solver_info.Snptr[0]->dy[0],
+                     ODE_Solver_info);
+
         //===============================================================================
         // other data
         //===============================================================================
@@ -1734,8 +1640,8 @@ namespace ODE_solver_Rec
         //===============================================================================
         void (*Jac_func)(int, int, double, double, double *, double *, ODE_Solver_data &);
         
-        if(SD.num_jac) Jac_func=ODE_solver_jac_2p_param;
-        else Jac_func=ODE_solver_jac_user_param;
+        if(SD.num_jac) Jac_func=ODE_solver_jac_2p;
+        else Jac_func=ODE_solver_jac_user;
 
         for(int J=0; J<neq; J++)
         {
@@ -2213,7 +2119,8 @@ namespace ODE_solver_Rec
             //--------------------------------------------------------
             ODE_solver_f(neq, zout, 
                          &ODE_Solver_info.Sguessptr->y[0], 
-                         &ODE_Solver_info.Sguessptr->dy[0], ODE_Solver_info);
+                         &ODE_Solver_info.Sguessptr->dy[0],
+                         ODE_Solver_info);
             
             //--------------------------------------------------------
             // after calling this function, ynew will contain y(yguess)
@@ -2497,11 +2404,11 @@ namespace ODE_solver_Rec
             //--------------------------------------------------------
             // redshift z==zn --> compute f_i(yguess, z)
             //--------------------------------------------------------
-            ODE_solver_f_param(neq, zout, 
-                               &ODE_Solver_info.Sguessptr->y[0], 
-                               &ODE_Solver_info.Sguessptr->dy[0],
-                               ODE_Solver_info);
-            
+            ODE_solver_f(neq, zout,
+                         &ODE_Solver_info.Sguessptr->y[0],
+                         &ODE_Solver_info.Sguessptr->dy[0],
+                         ODE_Solver_info);
+
             //--------------------------------------------------------
             // after calling this function, ynew will contain y(yguess)
             // delta is the coefficient in front of h f(y); it depends 
@@ -3585,7 +3492,7 @@ namespace ODE_solver_Rec
                     if(mess>=2) // && zout < 1500)
                     {
                         cout << neq << " " << ODE_Solver_info.nODE << " ";
-                        
+
                         if(k<ODE_Solver_info.index_ODE) cout << " PDE: " << k << endl;
                         else cout << " ODE/OAE: " << k-ODE_Solver_info.index_ODE << endl;
                     
