@@ -4,6 +4,7 @@
 // CITA, University of Toronto
 // All rights reserved.
 //========================================================================================
+// August  2018: added simple Reionization module
 // May     2018: A2s1s control now as parameter that is passed on [JC]
 // April   2018: restructured code variables and functions
 // March   2017: added control over photoionization evaluation [JC]
@@ -29,6 +30,11 @@ const RecPars& Get_evalode_Vars();
 // evaluation of Recfast-system
 //========================================================================================
 void evaluate_Recfast_System(double z, double y[], double fvec[], int n);
+
+//========================================================================================
+// evaluation of Recfast-system using HI, HeI and HeII
+//========================================================================================
+void evaluate_Recfast_System_HIHeIHeII(double z, double y[], double fvec[], int n);
 
 //========================================================================================
 // wrapper for ODE-solver

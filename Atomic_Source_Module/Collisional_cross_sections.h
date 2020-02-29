@@ -18,6 +18,9 @@ double Cul_Regemorter_HeII(double Ne, double Dnu, double Te, double A21);
 double Cic_Mihalas_HI_HeI(double Ne, double nuic, double Te, double sig_ic_0);
 double Cic_Mihalas_HeII(double Ne, double nuic, double Te, double sig_ic_0);
 
+double Cic_exp_Mihalas_HI_HeI(double Ne, double nuic, double Te, double sig_ic_0);
+double Cic_exp_Mihalas_HeII(double Ne, double nuic, double Te, double sig_ic_0);
+
 //-------------------------------------------------------------------------------------
 // l-mixing rate for impact of ion with M_ion, Z_ion, g_ion
 //-------------------------------------------------------------------------------------

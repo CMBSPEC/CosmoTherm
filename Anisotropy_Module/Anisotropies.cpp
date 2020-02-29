@@ -2170,10 +2170,10 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
 }
 
 //==================================================================================================
-void Anisotropies::solve_anisotropy_fast(string path, double zs, double ze, 
-                                         double k_inv_Mpc_min, double k_inv_Mpc_max, 
-                                         string &end, 
-                                         int nk, int n_g, int n_N)
+vector<string> Anisotropies::solve_anisotropy_fast(string path, double zs, double ze,
+                                                   double k_inv_Mpc_min, double k_inv_Mpc_max,
+                                                   string &end,
+                                                   int nk, int n_g, int n_N)
 {
     cout << " Computing solution for k= " << k_inv_Mpc_min << " Mpc^-1 " 
          << " to " << k_inv_Mpc_max << " Mpc^-1 with nk= " << nk << endl; 
@@ -2250,13 +2250,14 @@ void Anisotropies::solve_anisotropy_fast(string path, double zs, double ze,
     //==============================================================================================
     // output files
     //==============================================================================================
-    string fname=path+".sources.z"+end;
-    ofstream ofilez(fname.c_str());
+    vector<string> fnames;
+    fnames.push_back(path+".sources.z"+end);
+    ofstream ofilez(fnames.back().c_str());
     ofilez.precision(16);
     
     //==============================================================================================
-    fname=path+".heating.var_nS"+end;
-    ofstream ofilenS(fname.c_str());
+    fnames.push_back(path+".heating.var_nS"+end);
+    ofstream ofilenS(fnames.back().c_str());
     ofilenS.precision(16);
 
     double nSmin=-2.0, nSmax=5.0, Dn=0.05;
@@ -2425,7 +2426,7 @@ void Anisotropies::solve_anisotropy_fast(string path, double zs, double ze,
             //============================================================================
             // gamma
             //============================================================================
-            fname=path+".gamma.k"+end;
+            string fname=path+".gamma.k"+end;
             ofstream ofile(fname.c_str());
             ofile.precision(16);
             
@@ -2505,7 +2506,7 @@ void Anisotropies::solve_anisotropy_fast(string path, double zs, double ze,
     
     cout << "\n Done. " << endl << endl; 
     
-    return;
+    return fnames;
 }
 
 //==================================================================================================
@@ -2712,7 +2713,8 @@ void Anisotropies :: compute_mu_y_rho(double zmuy, double Ax,
                                       double &mu, double &y, double &Drho_rho)
 {
     string path=THERMALIZEPATH;
-    load_source_func(path+"./temp/Source.sources.z.Dod.fast.dat");
+    string end=define_name(".fast.dat");
+    load_source_func(path+"./temp/Source.sources.z"+end);
     
     mu=1.4*compute_integrated_rate_num(zmuy, 4.0e+7, Ax);
     y=0.25*compute_integrated_rate_num(200.0, zmuy, Ax);

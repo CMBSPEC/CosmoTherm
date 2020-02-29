@@ -10,8 +10,12 @@
 // Author: Jens Chluba with contributions from Geoff Vasil at CITA
 //
 // First implementation: 12/01/2010
-// Last modification   : 16/04/2018
+// Last modification   : 06/01/2020
 //==================================================================================================
+// 06/01/2020: significant improvement of Matrix routines and more general solver [JC]
+// 31/03/2019: added Jacobian matrix setup check, which is useful for debugging [JC]
+// 07/02/2019: tidied up solver structures using pointers [JC]
+// 26/01/2019: added some step-size change settings + cleaned up the old routine [JC]
 // 16/04/2018: added simple interpolation routine using the stored solutions
 // 15/10/2013: added adaptive stepsize control to PDE+ODE+ADE routine
 //
@@ -45,33 +49,6 @@ int verbosity_ODE_solver=0;
 namespace ODE_solver_Rec
 {
     void set_verbosity(int verb){ verbosity_ODE_solver=verb; return; }
-
-    //===================================================================================
-    void wait_f_r_loc(string mess)
-    {
-        char c;
-        if(mess!="") cout << " " << mess << endl;
-        cout << " To go on press return! " << endl;
-        cin.get(c);
-        return;
-    }
-    
-    void wait_f_r_loc()
-    {
-        wait_f_r_loc("");
-        return;
-    }
-    
-    bool isnan_loc(double a)
-    {
-#if defined(__APPLE__) 
-        return !(a==a);
-#else 
-        return isnan(a);
-#endif
-    }
-    //===================================================================================
-
     
     //===================================================================================
     //
@@ -121,12 +98,12 @@ namespace ODE_solver_Rec
     //===================================================================================
     // get inverse diagonal elements of matrix A
     //===================================================================================
-    void Get_inverse_diags(int dim, const ODE_solver_matrix &Jac, vector<double> &d)
+    void Get_inverse_diags(const ODE_solver_matrix &Jac, vector<double> &d)
     {
         //-----------------------------------------------------------
         // here it is assumed that A is symmetric with dimension dim
         //-----------------------------------------------------------
-        for(int i=0; i<dim; i++)
+        for(int i=0; i<Jac.dim; i++)
         {
             d[i]=Jac.A[Jac.diags[i]];
             
@@ -142,58 +119,138 @@ namespace ODE_solver_Rec
     }
     
     //===================================================================================
-    // access to elements; time-consuming and just for debugging;
+    //
+    // ODE_solver_matrix routines
+    //
     //===================================================================================
-    void show_col_entries(int cl, ODE_solver_matrix &Jac, vector<double > &b)
+    void ODE_solver_matrix::clear()
     {
-        //return;
-        cout.precision(16);
+        dim=0;
+        A.clear(); row.clear(); col.clear(); diags.clear();
+        col_to_ind_row.clear(); row_to_ind_col.clear();
+        col_to_ind_row_diag.clear(); row_to_ind_col_diag.clear();
+    }
+
+    void ODE_solver_matrix::save_info(int dimv, int c, int r, double Jij)
+    {
+        dim=dimv;
+        A.push_back(Jij);
+        col.push_back(c);
+        row.push_back(r);
+        
+        if(c==r) diags.push_back((int)(A.size()-1));
+        
+        // save column and row info
+        ODE_solver_el_info_ind_row cdum;
+        ODE_solver_el_info_ind_col rdum;
+        
+        cdum.index=rdum.index=A.size()-1;
+        cdum.row=r; rdum.col=c;
+        
+        if(col_to_ind_row.size()==0) col_to_ind_row.resize(dim);
+        col_to_ind_row[c].push_back(cdum);
+        
+        if(row_to_ind_col.size()==0) row_to_ind_col.resize(dim);
+        row_to_ind_col[r].push_back(rdum);
+        
+        // save diagional info
+        if(c==r)
+        {
+            col_to_ind_row_diag.push_back(col_to_ind_row[c].size()-1);
+            row_to_ind_col_diag.push_back(row_to_ind_col[r].size()-1);
+        }
+    }
+
+    unsigned long ODE_solver_matrix::Get_element_index(int c, int r)
+    {
+        int n_entries=col_to_ind_row[c].size();
+
+        for(int i=0; i<n_entries; i++)
+            if(col_to_ind_row[c][i].row==r)
+                return col_to_ind_row[c][i].index;
+
+        return dim*dim+10;  // dim^2 - 1 is the maximal index that should appear! (Thanks Abir Sarkar!)
+    }
+
+    double ODE_solver_matrix::Get_element(int c, int r)
+    {
+        unsigned long j=Get_element_index(c, r);
+        return (j==dim*dim+10 ? 0.0 : A[j]);
+    }
+
+    void ODE_solver_matrix::show_entry(int c, int r)
+    {
+        cout << " ODE_solver_matrix::show_entry : col = " << c << " row= " << r << endl;
+        
+        unsigned long j=Get_element_index(c, r);
+        
+        if(j==dim*dim+10) cout << " no entry (==0.0) " << endl;
+        else cout << scientific << " Jij = " << A[j] << endl;
+    }
+
+    void ODE_solver_matrix::show_entries_col(int c)
+    {
+        int n_entries=col_to_ind_row[c].size();
+        
+        cout << " ODE_solver_matrix::show_entries_col : col = " << c << endl;
+        
+        for(int i=0; i<n_entries; i++)
+        {
+            col_to_ind_row[c][i].show_entry();
+            cout << scientific << " Jij = " << A[col_to_ind_row[c][i].index] << endl;
+        }
+        
         cout << endl;
-        for(unsigned int i=0; i<Jac.A.size(); i++) 
-        {
-            if(cl==Jac.col[i])
-            { 
-                cout << Jac.col[i] 
-                << " " << Jac.row[i] 
-                << " || " << Jac.A[i] 
-                << " b= " << b[Jac.col[i]]<< endl;
-            }
-        }
-        
-        wait_f_r();
-        return;
     }
-    
-    double Get_element(int c, int r, ODE_solver_matrix &Jac)
+
+    void ODE_solver_matrix::show_entries_row(int r)
     {
-        for(unsigned int i=0; i<Jac.A.size(); i++) 
-        {
-            if(c==Jac.col[i] && r==Jac.row[i]) return Jac.A[i];
-        }
-        
-        return 0.0;
-    }
+        int n_entries=row_to_ind_col[r].size();
     
-    void show_whole_matrix(ODE_solver_matrix &Jac, vector<double > &b)
+        cout << " ODE_solver_matrix::show_entries_row : row = " << r << endl;
+    
+        for(int i=0; i<n_entries; i++)
+        {
+            row_to_ind_col[r][i].show_entry();
+            cout << scientific << " Jij = " << A[row_to_ind_col[r][i].index] << endl;
+        }
+
+        cout << endl;
+    }
+
+    //===================================================================================
+    // display routines
+    //===================================================================================
+    void ODE_solver_matrix::show_whole_matrix(vector<double > &b)
     {
         //return;
         cout.precision(3);
         cout << endl;
-        for(int r=0; r<(int)Jac.diags.size(); r++)
+        for(int r=0; r<(int)diags.size(); r++)
         {
-            for(int c=0; c<(int)Jac.diags.size(); c++) 
+            cout << r << " : ";
+            for(int c=0; c<(int)diags.size(); c++)
             {
                 cout.width(4);
-                cout << left << scientific << Get_element(c, r, Jac) << "  ";
+                cout << left << scientific << Get_element(c, r) << "  ";
             }
             
-            cout << "  ||  " << b[r] << endl << endl;
+            if(b.size()>0) cout << "  ||  " << b[r] << endl << endl;
         }
-        
+
+        //show_entry(1, 2);
+        //show_entries_col(1);
         wait_f_r();
         return;
     }
-    
+
+    void ODE_solver_matrix::show_whole_matrix()
+    {
+        vector<double> b;
+        show_whole_matrix(b);
+        return;
+    }
+
     //===================================================================================
     // Iterative biconjugate gradiant routine -- BiCGSTAB
     //
@@ -230,7 +287,7 @@ namespace ODE_solver_Rec
         // this is to precondition the Matrix (i.e. A=M*Atilde)
         // here simply the inverse diagonal elements are used
         //------------------------------------------------------
-        Get_inverse_diags(neq, Jac, invdiag);
+        Get_inverse_diags(Jac, invdiag);
         
         double normb = norm(b);
         //------------------------------------------------------
@@ -318,6 +375,26 @@ namespace ODE_solver_Rec
         return 1;
     }
 
+    int check_convergence(double &resid, int neq, double tol,
+                          vector<double> &x, vector<double> &xi)
+    {
+        int iterate_again=-1;
+        resid=0.0;
+        
+        for(int i=0; i<neq; i++)
+        {
+            double dx=abs((xi[i]-x[i])/(1.0e-300+x[i]));
+            resid+=dx*dx;
+            
+            //cout << i << " " << dx << " " << xi[i] << endl;
+            if(dx>tol){ iterate_again=1; break; }
+        }
+        //wait_f_r("check_convergence");
+        resid=sqrt(resid)/neq;
+
+        return iterate_again;
+    }
+
     //===================================================================================
     // improved version with better error check
     //===================================================================================
@@ -325,27 +402,28 @@ namespace ODE_solver_Rec
                        vector<double> &x, int &max_iter, double &tol)
     {
         int neq=b.size();
-        double resid;
+        double normb = norm(b);
+        
+        // return for trivial equation A * x = 0
+        if(normb==0.0){ for(int i=0; i<neq; i++) x[i]=0.0; max_iter=0; return 0; }
+
         double rho_1=1.0, rho_2=1.0, alpha=1.0, beta=1.0, omega=1.0;
-        //
         vector<double> p(neq), phat(neq), s(neq), shat(neq);
         vector<double> t(neq), v(neq), r(neq), rtilde(neq);
         vector<double> invdiag(neq), xold;
         
+        double resid=0.0;
+        int iterate_again_max=4, iterate_again=iterate_again_max;
+
         //------------------------------------------------------
         // this is to precondition the Matrix (i.e. A=M*Atilde)
         // here simply the inverse diagonal elements are used
         //------------------------------------------------------
-        Get_inverse_diags(neq, Jac, invdiag);
-        
-        double normb = norm(b);
+        Get_inverse_diags(Jac, invdiag);
 
         //for(unsigned int i=0; i<x.size(); i++) cout << b[i] << " " << x[i] << " norm " << normb << endl;
         //wait_f_r();
 
-        // trivial equation A * x = 0
-        if(normb==0.0){ for(int i=0; i<neq; i++) x[i]=0.0; max_iter=0; return 5; }
-        
         //------------------------------------------------------
         // r = b - A*x
         //------------------------------------------------------
@@ -354,12 +432,12 @@ namespace ODE_solver_Rec
         rtilde = r;
         xold = x;
         
-        if ((resid = norm(r) / normb) <= tol)
-        {
-            tol = resid;
-            max_iter = 0;
-            return 0;
-        }
+//        if ((resid = norm(r) / normb) <= tol)
+//        {
+//            tol = resid;
+//            max_iter = 0;
+//            return 0;
+//        }
         
         for (int k = 1; k <= max_iter; k++)
         {
@@ -403,27 +481,16 @@ namespace ODE_solver_Rec
             rho_2 = rho_1;
             
             //------------------------------------------------------
-            // check result
+            // check result (and make sure it is the same n times)
             //------------------------------------------------------
-            bool iterate_again=0;
-            resid=0.0;
-            for(int i=0; i<neq; i++)
-            {
-                double dx=abs((x[i]-xold[i])/(1.0e-300+x[i]));
-                resid+=dx*dx;
-                if(dx>tol){ iterate_again=1; break; }
-            }
-            resid=sqrt(resid)/neq;
-            
+            iterate_again+=check_convergence(resid, neq, tol, xold, x);
+            iterate_again=min(iterate_again_max, iterate_again);
+
             //------------------------------------------------------
             // return result if converged
             //------------------------------------------------------
-            if(!iterate_again)
-            {
-                tol = resid;
-                max_iter = k;
-                return 0;
-            }
+            if(iterate_again==0)
+            { tol = resid; max_iter = k; return 0; }
             
             if (omega == 0) { tol = norm(r) / normb; return 3; }
             
@@ -432,6 +499,189 @@ namespace ODE_solver_Rec
         
         tol = resid;
         return 1;
+    }
+
+    //===================================================================================
+    // reimplemented version of stabilized BiCG without preconditioning (for now)
+    //===================================================================================
+    int BiCGSTAB_JC_III(const ODE_solver_matrix &Jac, const vector<double> &b,
+                        vector<double> &x, int &max_iter, double &tol)
+    {
+        int neq=b.size();
+        double normb = norm(b);
+        
+        // return for trivial equation A * x = 0
+        if(normb==0.0){ for(int i=0; i<neq; i++) x[i]=0.0; max_iter=0; return 0; }
+
+        double rho_i=0.0, rho_im1=1.0, omega_i=0.0, omega_im1=1.0;
+        double alpha=1.0, beta=0.0;
+        vector<double> pi(neq, 0.0), nui(neq, 0.0), xi(neq, 0.0);
+        vector<double> ri(neq, 0.0), rhat(neq, 0.0), h(neq, 0.0), s(neq, 0.0), t(neq, 0.0);
+
+        double resid=0.0;
+        int iterate_again_max=4, iterate_again=iterate_again_max;
+
+        //------------------------------------------------------
+        // r = b - A*x [i=0]
+        //------------------------------------------------------
+        A_times_b_is_c(Jac, x, ri);
+        for(int i=0; i<neq; i++) ri[i]=b[i]-ri[i];
+        rhat=ri;
+        
+        for (int k = 1; k <= max_iter; k++)
+        {
+            rho_i = dot(rhat, ri);
+            beta = (rho_i / rho_im1) * ( alpha / omega_im1);
+            
+            // update pim1 --> pi
+            for(int i=0; i<neq; i++) pi[i] = ri[i] + beta * (pi[i] - omega_im1 * nui[i]);
+
+            // update nuim1 --> nui
+            A_times_b_is_c(Jac, pi, nui);
+            alpha=rho_i/dot(rhat, nui);
+            
+            for(int i=0; i<neq; i++) h[i] = x[i] + alpha * pi[i];
+
+            //------------------------------------------------------
+            // check result
+            //------------------------------------------------------
+            //iterate_again=check_convergence(resid, neq, tol, x, h);
+
+            //------------------------------------------------------
+            // return result if converged
+            //------------------------------------------------------
+            //if(!iterate_again)
+            //{ x=h; tol = resid; max_iter = k; return 0; }
+            
+            //------------------------------------------------------
+            // otherwise continue with other part
+            //------------------------------------------------------
+            for(int i=0; i<neq; i++) s[i] = ri[i] - alpha * nui[i];
+            A_times_b_is_c(Jac, s, t);
+            
+            omega_i=dot(t, s)/dot(t, t);
+
+            for(int i=0; i<neq; i++) xi[i] = h[i] + omega_i * s[i];
+
+            //------------------------------------------------------
+            // check result (and make sure it is the same n times)
+            //------------------------------------------------------
+            iterate_again+=check_convergence(resid, neq, tol, x, xi);
+            iterate_again=min(iterate_again_max, iterate_again);
+
+            //------------------------------------------------------
+            // return result if converged
+            //------------------------------------------------------
+            if(iterate_again==0)
+            { x=xi; tol = resid; max_iter = k; return 0; }
+            
+            // update rim1 --> ri
+            for(int i=0; i<neq; i++) ri[i] = s[i] - omega_i * t[i];
+         
+            // switch variables
+            omega_im1=omega_i;
+            rho_im1=rho_i;
+            x=xi;
+        }
+
+        return 1;
+    }
+
+    //===================================================================================
+    // Gaussian elimination using matrix routines [ solves A * x == b ]
+    //===================================================================================
+    void ODE_Solver_Solve_LA_system_Gaussian(ODE_solver_matrix &M,
+                                             vector<double > &b,
+                                             vector<double > &x,
+                                             int verbose=0)
+    {
+        if(verbose>0) M.show_whole_matrix(b);
+
+        //===============================================================================
+        // forward elimiation row by row
+        //===============================================================================
+        for(int r=0; r<M.dim; r++)
+        {
+            int n_row=M.col_to_ind_row[r].size();
+            int n_col=M.row_to_ind_col[r].size();
+
+            // pivot element of row
+            double pivot=M.A[M.diags[r]];
+            
+            // divide pivot-row by pivot at c>=r
+            for(int j=M.row_to_ind_col_diag[r]; j<n_col; j++)
+            {
+                long int index=M.row_to_ind_col[r][j].index;
+                M.A[index]/=pivot;
+            }
+            
+            // devide vector by pivot
+            b[r]/=pivot;
+
+            // eliminate sub-diagonals
+            for(int subrow=M.col_to_ind_row_diag[r]+1; subrow<n_row; subrow++)
+            {
+                int piv_ind=M.col_to_ind_row[r][subrow].index;
+
+                if(M.A[piv_ind]==0.0) continue; // save time
+
+                int piv_row=M.col_to_ind_row[r][subrow].row;
+
+                for(int j=M.row_to_ind_col_diag[r]+1; j<n_col; j++)
+                {
+                    // get col index
+                    long int index=M.row_to_ind_col[r][j].index;
+                    
+                    if(M.A[index]==0.0) continue; // save time
+
+                    int c=M.row_to_ind_col[r][j].col;
+
+                    // eliminate sub-diagonal elements
+                    int n_eli_row=M.col_to_ind_row[c].size();
+                    // conservative estimate of start index
+                    // [JC: may need checking for general cases...]
+                    int eli_row_start=max(0, M.col_to_ind_row_diag[c]-(c-r));
+                    
+                    for(int eli_row=eli_row_start; eli_row<n_eli_row; eli_row++)
+                        if(M.col_to_ind_row[c][eli_row].row==piv_row)
+                        {
+                            long int eli_ind=M.col_to_ind_row[c][eli_row].index;
+                            M.A[eli_ind]-=M.A[piv_ind]*M.A[index];
+                            break; // save time
+                        }
+                }
+
+                // subtract from target
+                b[piv_row]-=M.A[piv_ind]*b[r];
+                    
+                // eliminate sub-diagonal element of pivot column
+                M.A[piv_ind]=0.0;
+            }
+        }
+
+        if(verbose>1) M.show_whole_matrix(b);
+
+        //===============================================================================
+        // back-substitution
+        //===============================================================================
+        for(int k=0; k<M.dim; k++) x[k]=b[k];
+        
+        for(int c=M.dim-1; c>0; c--)
+            for(int subrow=0; subrow<M.col_to_ind_row_diag[c]; subrow++)
+            {
+                int piv_ind=M.col_to_ind_row[c][subrow].index;
+                int piv_row=M.col_to_ind_row[c][subrow].row;
+
+                x[piv_row]-=M.A[piv_ind]*x[c];
+            }
+
+        if(verbose>2)
+        {
+            for(int k=0; k<M.dim; k++) cout << k << " " << x[k] << endl;
+            wait_f_r(" Gauss-JC solver ");
+        }
+        
+        return;
     }
 
     //===================================================================================
@@ -447,6 +697,8 @@ namespace ODE_solver_Rec
         
         int npxi=bi.size();
         
+        if(npxi>10 && verbose>0) M.show_whole_matrix(bi);
+
         vector<double> a_data(npxi*npxi, 0.0);
         
         for(int r=0; r<(int)M.col.size(); r++)
@@ -472,6 +724,12 @@ namespace ODE_solver_Rec
         gsl_vector_free (x_GSL);    
         a_data.clear();
         
+        if(npxi>10 && verbose>2)
+        {
+            for(int k=0; k<npxi; k++) cout << k << " " << x[k] << endl;
+            wait_f_r();
+        }
+
         return 0;
     }
 
@@ -490,6 +748,7 @@ namespace ODE_solver_Rec
         
         //ifail = BiCGSTAB_JC(Jac, b, x, maxit, tol);      // Solve linear system
         ifail = BiCGSTAB_JC_II(Jac, b, x, maxit, tol);      // Solve linear system
+        //ifail = BiCGSTAB_JC_III(Jac, b, x, maxit, tol);      // Solve linear system
 
         if(verbose>0 && ifail!=0)
         {
@@ -500,10 +759,10 @@ namespace ODE_solver_Rec
             cout << " Something bad happened to the ODE system. Restarting solver. " 
                  << endl;
             
-            if(isnan_loc(tol)) ifail=10;
+            if(isnan_JC(tol)) ifail=10;
         }
         
-        cout << " average tolerance achieved  : " << tol << " with " << maxit << " iterations" << endl;
+        if(verbose>0) cout << " average tolerance achieved  : " << tol << " with " << maxit << " iterations" << endl;
         
         return ifail;
     }    
@@ -549,8 +808,8 @@ namespace ODE_solver_Rec
         //==================================================================
         // evaluate the rhs of system  dy/dz == g(t,y)
         //==================================================================
-        SD.fcn_col_ptr(&neq, &z, &y[0], &f[0], col); 
-//      SD.fcn_col_ptr(&neq, &z, &y[0], &f[0], -1); 
+        //SD.fcn_col_ptr(&neq, &z, &y[0], &f[0], col);
+        SD.fcn_col_ptr(&neq, &z, &y[0], &f[0], -1);
         return;
     }
     
@@ -578,7 +837,7 @@ namespace ODE_solver_Rec
         double y0=y[col], Dyj=y[col]*1.0e-8, eps=1.0e-12;
         if(y0==0.0) Dyj=1.0e-8;
         
-        vector<double> fp1(neq), fm1(neq);
+        vector<double> fp1(neq), f0(neq), fm1(neq);
 
         //===============================================================================
         // derivatives with respect to Xj.
@@ -592,7 +851,8 @@ namespace ODE_solver_Rec
         ODE_solver_f_col(neq, z, &y[0], &fm1[0], col, SD);
         // restore y again
         y[col]=y0;
-        
+        ODE_solver_f_col(neq, z, &y[0], &f0[0], col, SD); // required for consistency
+
         //===============================================================================
         // define numerical derivative
         //===============================================================================
@@ -604,7 +864,7 @@ namespace ODE_solver_Rec
         //===============================================================================
         // define jacobian
         //===============================================================================
-        // PDE + ODE part; OAE part nothing needs to be done
+        // PDE + ODE part; for OAE part and boundary conditions nothing needs to be done
         for(int k=1; k<SD.index_ODE-1; k++) r[k]=-Dz*r[k];
         for(int k=SD.index_ODE; k<SD.index_OAE; k++) r[k]=-Dz*r[k];
 
@@ -630,7 +890,7 @@ namespace ODE_solver_Rec
         //===============================================================================
         // define jacobian
         //===============================================================================
-        // PDE + ODE part; OAE part nothing needs to be done
+        // PDE + ODE part; for OAE part and boundary conditions nothing needs to be done
         for(int k=1; k<SD.index_ODE-1; k++) r[k]=-Dz*r[k];
         for(int k=SD.index_ODE; k<SD.index_OAE; k++) r[k]=-Dz*r[k];
         
@@ -750,10 +1010,7 @@ namespace ODE_solver_Rec
         //===============================================================================
         if(mess==1) cout << " entering full Jacobinan update. " << endl;
         
-        Jac.A.clear();
-        Jac.row.clear();
-        Jac.col.clear();
-        Jac.diags.clear();
+        Jac.clear();
         
         //===============================================================================
         // this vector will be used to store the jacobian after calls of f_i(X)
@@ -763,39 +1020,17 @@ namespace ODE_solver_Rec
         //===============================================================================
         // fill Matrix with values
         //===============================================================================
-        if(SD.num_jac) 
+        void (*Jac_func)(int, int, double, double, double *, double *, ODE_Solver_data &);
+        
+        if(SD.num_jac) Jac_func=ODE_solver_jac_2p;
+        else Jac_func=ODE_solver_jac_user;
+        
+        for(int J=0; J<neq; J++)
         {
-            for(int J=0; J<neq; J++)
-            {   
-                ODE_solver_jac_2p(neq, J, z, Dz, y, &Jij[0], SD);
-                
-                for(int row=0; row<neq; row++)
-                    if(Jij[row]!=0.0)
-                    {
-                        Jac.A.push_back(Jij[row]);
-                        Jac.col.push_back(J);
-                        Jac.row.push_back(row);
-                        
-                        if(J==row) Jac.diags.push_back((int)(Jac.A.size()-1));
-                    }
-            }
-        }
-        else 
-        {
-            for(int J=0; J<neq; J++)
-            {   
-                ODE_solver_jac_user(neq, J, z, Dz, y, &Jij[0], SD);
-
-                for(int row=0; row<neq; row++)
-                    if(Jij[row]!=0.0)
-                    {
-                        Jac.A.push_back(Jij[row]);
-                        Jac.col.push_back(J);
-                        Jac.row.push_back(row);
-                        
-                        if(J==row) Jac.diags.push_back((int)(Jac.A.size()-1));
-                    }
-            }
+            Jac_func(neq, J, z, Dz, y, &Jij[0], SD);
+            
+            for(int row=0; row<neq; row++)
+                if(Jij[row]!=0.0) Jac.save_info(neq, J, row, Jij[row]);
         }
         
         if(mess==1) cout << " Number of non-zero elements = " << Jac.A.size() 
@@ -894,31 +1129,18 @@ namespace ODE_solver_Rec
         clear_memory(SD.Stemp);
         clear_memory(*SD.Snewptr);
         clear_memory(*SD.Sguessptr);
-        clear_memory(*SD.Snptr);
-        clear_memory(*SD.Snm1ptr);
-        clear_memory(*SD.Snm2ptr);
-        clear_memory(*SD.Snm3ptr);
-        clear_memory(*SD.Snm4ptr);
-        clear_memory(*SD.Snm5ptr);
+        for(int k=0; k<6; k++) clear_memory(*SD.Snptr[k]);
         
         SD.F.clear();
         SD.dY.clear();
         SD.abs_vector.clear();
         SD.rel_vector.clear();
         
-        SD.Jacobian_ptr->A.clear();
-        SD.Jacobian_ptr->row.clear();
-        SD.Jacobian_ptr->col.clear();
-        SD.Jacobian_ptr->diags.clear();
+        SD.Jacobian_ptr->clear();
         
         delete SD.Snewptr;
         delete SD.Sguessptr;
-        delete SD.Snptr;
-        delete SD.Snm1ptr;
-        delete SD.Snm2ptr;
-        delete SD.Snm3ptr;
-        delete SD.Snm4ptr;
-        delete SD.Snm5ptr;
+        for(int k=0; k<6; k++) delete SD.Snptr[k];
         delete SD.Jacobian_ptr;
 
         return;
@@ -961,15 +1183,10 @@ namespace ODE_solver_Rec
         
         if(ODE_Solver_info.Snewptr==NULL)
         {
-            //wait_f_r_loc("Memory");
+            //wait_f_r("Memory");
             ODE_Solver_info.Snewptr=new ODE_solver_Solution;
             ODE_Solver_info.Sguessptr=new ODE_solver_Solution;
-            ODE_Solver_info.Snptr=new ODE_solver_Solution;
-            ODE_Solver_info.Snm1ptr=new ODE_solver_Solution;
-            ODE_Solver_info.Snm2ptr=new ODE_solver_Solution;
-            ODE_Solver_info.Snm3ptr=new ODE_solver_Solution;
-            ODE_Solver_info.Snm4ptr=new ODE_solver_Solution;
-            ODE_Solver_info.Snm5ptr=new ODE_solver_Solution;
+            for(int k=0; k<6; k++) ODE_Solver_info.Snptr[k]=new ODE_solver_Solution;
             ODE_Solver_info.Jacobian_ptr= new ODE_solver_matrix;
         }
         
@@ -978,36 +1195,34 @@ namespace ODE_solver_Rec
         ODE_Solver_info.Snewptr->y.resize(neq); ODE_Solver_info.Snewptr->dy.resize(neq); 
         ODE_Solver_info.Sguessptr->y.resize(neq); ODE_Solver_info.Sguessptr->dy.resize(neq);
         // 
-        ODE_Solver_info.Snptr->y.resize(neq); ODE_Solver_info.Snptr->dy.resize(neq); 
-        ODE_Solver_info.Snm1ptr->y.resize(neq); ODE_Solver_info.Snm1ptr->dy.resize(neq); 
-        ODE_Solver_info.Snm2ptr->y.resize(neq); ODE_Solver_info.Snm2ptr->dy.resize(neq); 
-        ODE_Solver_info.Snm3ptr->y.resize(neq); ODE_Solver_info.Snm3ptr->dy.resize(neq); 
-        ODE_Solver_info.Snm4ptr->y.resize(neq); ODE_Solver_info.Snm4ptr->dy.resize(neq);
-        ODE_Solver_info.Snm5ptr->y.resize(neq); ODE_Solver_info.Snm5ptr->dy.resize(neq);
+        for(int k=0; k<6; k++) 
+        {
+            ODE_Solver_info.Snptr[k]->y.resize(neq); 
+            ODE_Solver_info.Snptr[k]->dy.resize(neq); 
+        }
         
         //===============================================================================
         // copy solution
         //===============================================================================
-        ODE_Solver_info.Snptr->z=Sz.z;
-        ODE_Solver_info.Snptr->y=Sz.y;
-        ODE_Solver_info.Snptr->dy=Sz.dy;
+        ODE_Solver_info.Snptr[0]->z=Sz.z;
+        ODE_Solver_info.Snptr[0]->y=Sz.y;
+        ODE_Solver_info.Snptr[0]->dy=Sz.dy;
         
-        if(ODE_Solver_info.p==NULL) 
-            ODE_solver_f(neq, ODE_Solver_info.Snptr->z, 
-                         &ODE_Solver_info.Snptr->y[0], 
-                         &ODE_Solver_info.Snptr->dy[0], 
-                         ODE_Solver_info);
-        else
-            ODE_solver_f_param(neq, ODE_Solver_info.Snptr->z, 
-                               &ODE_Solver_info.Snptr->y[0], 
-                               &ODE_Solver_info.Snptr->dy[0], 
-                               ODE_Solver_info);
+        if(ODE_Solver_info.p==NULL) ODE_solver_f(neq, ODE_Solver_info.Snptr[0]->z, 
+                                                 &ODE_Solver_info.Snptr[0]->y[0], 
+                                                 &ODE_Solver_info.Snptr[0]->dy[0], 
+                                                 ODE_Solver_info);
+        
+        else ODE_solver_f_param(neq, ODE_Solver_info.Snptr[0]->z, 
+                                &ODE_Solver_info.Snptr[0]->y[0], 
+                                &ODE_Solver_info.Snptr[0]->dy[0], 
+                                ODE_Solver_info);
         
         //===============================================================================
         // other data
         //===============================================================================
         ODE_Solver_info.Dz_z_last=0;    
-        ODE_Solver_info.zstart_solver=ODE_Solver_info.Snptr->z; 
+        ODE_Solver_info.zstart_solver=ODE_Solver_info.Snptr[0]->z; 
         ODE_Solver_info.order=1;    
         ODE_Solver_info.count=1;
         ODE_Solver_info.Jac_is_set=0;
@@ -1103,67 +1318,74 @@ namespace ODE_solver_Rec
     // alpha_i coefficients
     //===================================================================================
     double ODE_Solver_delta0(double r1, double r2, double r3, double r4, double r5, 
-                             double alp1, double alp2, double alp3, double alp4, double alp5)
-    { return 1.0 + alp1*r1 + alp2*r2 + alp3*r3 + alp4*r4 + alp5*r5; }
+                             double a1, double a2, double a3, double a4, double a5)
+    { return 1.0 + a1*r1 + a2*r2 + a3*r3 + a4*r4 + a5*r5; }
     
-    double ODE_Solver_alp0(double alp1, double alp2, double alp3, double alp4, double alp5)
-    { return 1.0 - alp1 - alp2 - alp3 - alp4 - alp5; }
+    double ODE_Solver_alp0(double a1, double a2, double a3, double a4, double a5)
+    { return 1.0 - a1 - a2 - a3 - a4 - a5; }
     
     double ODE_Solver_alp1(double r1, double r2, double r3, double r4, double r5, 
-                           double alp2, double alp3, double alp4, double alp5)
-    { return -((1.0 + alp2*r2*(2.0+r2) + alp3*r3*(2.0+r3) + alp4*r4*(2.0+r4) 
-                    + alp5*r5*(2.0+r5))/(r1*(2.0+r1))); }
+                           double a2, double a3, double a4, double a5)
+    { return -((1.0 + a2*r2*(2.0+r2) + a3*r3*(2.0+r3) + a4*r4*(2.0+r4) 
+                    + a5*r5*(2.0+r5))/(r1*(2.0+r1))); }
     
     double ODE_Solver_alp2(double r1, double r2, double r3, double r4, double r5, 
-                           double alp3, double alp4, double alp5)
+                           double a3, double a4, double a5)
     {   
         double t=(1.0+r1);
         return -( t*t 
-                 +alp3*r3*(r1-r3)*ODE_Solver_Gears_fk2(r1, r3)
-                 +alp4*r4*(r1-r4)*ODE_Solver_Gears_fk2(r1, r4)
-                 +alp5*r5*(r1-r5)*ODE_Solver_Gears_fk2(r1, r5) 
-                 )
-                /(     r2*(r1-r2)*ODE_Solver_Gears_fk2(r1, r2)  ); 
+                 +a3*r3*(r1-r3)*ODE_Solver_Gears_fk2(r1, r3)
+                 +a4*r4*(r1-r4)*ODE_Solver_Gears_fk2(r1, r4)
+                 +a5*r5*(r1-r5)*ODE_Solver_Gears_fk2(r1, r5) 
+                )
+                /( r2*(r1-r2)*ODE_Solver_Gears_fk2(r1, r2) ); 
     }
     
     double ODE_Solver_alp3(double r1, double r2, double r3, double r4, double r5, 
-                           double alp4, double alp5)
+                           double a4, double a5)
     { 
         double t=(1.0+r1)*(1.0+r2);
         return -( t*t
-                 +alp4*r4*(r1-r4)*(r2-r4)*ODE_Solver_Gears_fk3(r1, r2, r4) 
-                 +alp5*r5*(r1-r5)*(r2-r5)*ODE_Solver_Gears_fk3(r1, r2, r5) 
-                 ) 
-                /(     r3*(r1-r3)*(r2-r3)*ODE_Solver_Gears_fk3(r1, r2, r3)  ) ; 
+                 +a4*r4*(r1-r4)*(r2-r4)*ODE_Solver_Gears_fk3(r1, r2, r4) 
+                 +a5*r5*(r1-r5)*(r2-r5)*ODE_Solver_Gears_fk3(r1, r2, r5) 
+                ) 
+                /( r3*(r1-r3)*(r2-r3)*ODE_Solver_Gears_fk3(r1, r2, r3) ) ; 
     }
     
-    double ODE_Solver_alp4(double r1, double r2, double r3, double r4, double r5, double alp5)
+    double ODE_Solver_alp4(double r1, double r2, double r3, double r4, double r5, 
+                           double a5)
     { 
         double t=(1.0+r1)*(1.0+r2)*(1.0+r3);
-        return -( t*t 
-                 +alp5*r5*(r1-r5)*(r2-r5)*(r3-r5)*ODE_Solver_Gears_fk4(r1, r2, r3, r5)
-                 )
-                /(     r4*(r1-r4)*(r2-r4)*(r3-r4)*ODE_Solver_Gears_fk4(r1, r2, r3, r4)  ); 
+        return -( t*t
+                 +a5*r5*(r1-r5)*(r2-r5)*(r3-r5)*ODE_Solver_Gears_fk4(r1, r2, r3, r5) 
+                )
+                /( r4*(r1-r4)*(r2-r4)*(r3-r4)*ODE_Solver_Gears_fk4(r1, r2, r3, r4) ); 
     }
     
     double ODE_Solver_alp5(double r1, double r2, double r3, double r4, double r5)
     { 
         double t=(1.0+r1)*(1.0+r2)*(1.0+r3)*(1.0+r4);
         return -t*t/( r5*(r1-r5)*(r2-r5)*(r3-r5)*(r4-r5)
-                    *ODE_Solver_Gears_fk5(r1, r2, r3, r4, r5) ); 
+                      *ODE_Solver_Gears_fk5(r1, r2, r3, r4, r5) ); 
     }
-    
+
+    double ODE_Solver_alpi(int i, const double *r, const double *a)
+    {
+        if(i==2) return ODE_Solver_alp1(r[0], r[1], r[2], r[3], r[4], a[2], a[3], a[4], a[5]);
+        if(i==3) return ODE_Solver_alp2(r[0], r[1], r[2], r[3], r[4], a[3], a[4], a[5]);
+        if(i==4) return ODE_Solver_alp3(r[0], r[1], r[2], r[3], r[4], a[4], a[5]);
+        if(i==5) return ODE_Solver_alp4(r[0], r[1], r[2], r[3], r[4], a[5]);
+        if(i==6) return ODE_Solver_alp5(r[0], r[1], r[2], r[3], r[4]);
+        
+        return 0;
+    }
+
     //===================================================================================
     // Gear's corrector (implicit)
     //===================================================================================
-    double ODE_Solver_compute_ynp1(int order, ODE_solver_Solution &Snp1_new,
+    double ODE_Solver_compute_ynp1(int order, ODE_solver_Solution &Snp1_new, 
                                    const ODE_solver_Solution &Snp1_guess, 
-                                   const ODE_solver_Solution &Sn, 
-                                   const ODE_solver_Solution &Snm1, 
-                                   const ODE_solver_Solution &Snm2, 
-                                   const ODE_solver_Solution &Snm3, 
-                                   const ODE_solver_Solution &Snm4, 
-                                   const ODE_solver_Solution &Snm5)
+                                   ODE_solver_Solution *Sn[6])
     {
         if(order<1 || order>6)
         { 
@@ -1175,31 +1397,32 @@ namespace ODE_solver_Rec
         // the structures yn, ynm1, ynm2 contain the information from the previous time 
         // steps the structure ynp1 contains the current version of ynp1 and dynm1
         //===============================================================================
-        double delta=1.0, a0=0.0, a1=0.0, a2=0.0, a3=0.0, a4=0.0, a5=0.0;
-        double Dznp1=Snp1_guess.z-Sn.z, Dzn=0.0, Dznm1=0.0, Dznm2=0.0, Dznm3=0.0, Dznm4=0.0;
+        double delta=1.0;
+        double Dznp1=Snp1_guess.z-Sn[0]->z;
+        //
+        double a[6]={0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+        double Dzn[5]={0.0, 0.0, 0.0, 0.0, 0.0};
         double rho[5]={0.0, 0.0, 0.0, 0.0, 0.0};
-        int neq=Snp1_new.y.size();
         
-        if(order>=2){ Dzn  =Sn.z-Snm1.z; rho[0]=Dzn  /Dznp1; }
-        if(order>=3){ Dznm1=Sn.z-Snm2.z; rho[1]=Dznm1/Dznp1; }
-        if(order>=4){ Dznm2=Sn.z-Snm3.z; rho[2]=Dznm2/Dznp1; }
-        if(order>=5){ Dznm3=Sn.z-Snm4.z; rho[3]=Dznm3/Dznp1; }
-        if(order>=6){ Dznm4=Sn.z-Snm5.z; rho[4]=Dznm4/Dznp1; 
-        //    
-                     a5=ODE_Solver_alp5(rho[0], rho[1], rho[2], rho[3], rho[4]); }
-        if(order>=5) a4=ODE_Solver_alp4(rho[0], rho[1], rho[2], rho[3], rho[4], a5);
-        if(order>=4) a3=ODE_Solver_alp3(rho[0], rho[1], rho[2], rho[3], rho[4], a4, a5);
-        if(order>=3) a2=ODE_Solver_alp2(rho[0], rho[1], rho[2], rho[3], rho[4], a3, a4, a5);
-        if(order>=2) a1=ODE_Solver_alp1(rho[0], rho[1], rho[2], rho[3], rho[4], a2, a3, a4, a5);
-        //
-        a0=ODE_Solver_alp0(a1, a2, a3, a4, a5); 
-        delta=ODE_Solver_delta0(rho[0], rho[1], rho[2], rho[3], rho[4], a1, a2, a3, a4, a5);
-        //
-#ifdef OPENMP_ACTIVATED_ODE
-#pragma omp parallel for default(shared)
-#endif
-        for(int i=0; i<neq; i++) Snp1_new.y[i]=Dznp1*delta*Snp1_guess.dy[i]+a0*Sn.y[i]+a1*Snm1.y[i]
-                                               +a2*Snm2.y[i]+a3*Snm3.y[i]+a4*Snm4.y[i]+a5*Snm5.y[i];
+        for(int k=2; k<=order; k++){ Dzn[k-2]=Sn[0]->z-Sn[k-1]->z; rho[k-2]=Dzn[k-2]/Dznp1; }
+        
+        for(int k=order; k>=2; k--) a[k-1]=ODE_Solver_alpi(k, rho, a);
+        
+        a[0]=ODE_Solver_alp0(a[1], a[2], a[3], a[4], a[5]); 
+        
+        delta=ODE_Solver_delta0(rho[0], rho[1], rho[2], rho[3], rho[4], 
+                                a[1], a[2], a[3], a[4], a[5]);
+        
+        // add up different orders
+        for(int i=0; i<(int)Snp1_new.y.size(); i++) 
+        {
+            Snp1_new.y[i]=Dznp1*delta*Snp1_guess.dy[i];
+            
+            double Sa=0.0;
+            for(int mo=order-1; mo>=0; mo--) Sa+=a[mo]*Sn[mo]->y[i];
+            
+            Snp1_new.y[i]+=Sa;
+        }
 
         return delta;   
     }
@@ -1208,28 +1431,40 @@ namespace ODE_solver_Rec
     // beta_i coefficients for extrapolation with avariable step-size
     // These expression where derived by Geoff Vasil (CITA)
     //===================================================================================
-    double ODE_Solver_beta0(double beta1, double beta2, double beta3, double beta4, double beta5)
-    { return 1.0 - beta1 - beta2 - beta3 - beta4 - beta5; }
+    double ODE_Solver_beta0(double b1, double b2, double b3, double b4, double b5)
+    { return 1.0 - b1 - b2 - b3 - b4 - b5; }
     
     double ODE_Solver_beta1(double r1, double r2, double r3, double r4, double r5, 
-                            double beta2, double beta3, double beta4, double beta5)
-    { return -(1.0 + beta2*r2 + beta3*r3 + beta4*r4 + beta5*r5)/r1; }
+                            double b2, double b3, double b4, double b5)
+    { return -(1.0 + b2*r2 + b3*r3 + b4*r4 + b5*r5)/r1; }
     
     double ODE_Solver_beta2(double r1, double r2, double r3, double r4, double r5, 
-                            double beta3, double beta4, double beta5)
-    { return -( (1.0+r1) + beta3*r3*(r1-r3) + beta4*r4*(r1-r4) + beta5*r5*(r1-r5) )/((r1-r2)*r2); }
+                            double b3, double b4, double b5)
+    { return -( (1.0+r1) + b3*r3*(r1-r3) + b4*r4*(r1-r4) + b5*r5*(r1-r5) )/((r1-r2)*r2); }
     
     double ODE_Solver_beta3(double r1, double r2, double r3, double r4, double r5, 
-                            double beta4, double beta5)
-    { return ( (1.0+r1)*(1.0+r2) + beta4*r4*(r1-r4)*(r2-r4) 
-                                 + beta5*r5*(r1-r5)*(r2-r5) )/((r1-r3)*r3*(r3-r2)); }
+                            double b4, double b5)
+    { return ( (1.0+r1)*(1.0+r2) + b4*r4*(r1-r4)*(r2-r4) 
+                                 + b5*r5*(r1-r5)*(r2-r5) )/((r1-r3)*r3*(r3-r2)); }
     
-    double ODE_Solver_beta4(double r1, double r2, double r3, double r4, double r5, double beta5)
-    { return -( (1.0+r1)*(1.0+r2)*(1.0+r3) + beta5*r5*(r1-r5)*(r2-r5)*(r3-r5) )
+    double ODE_Solver_beta4(double r1, double r2, double r3, double r4, double r5, 
+                            double b5)
+    { return -( (1.0+r1)*(1.0+r2)*(1.0+r3) + b5*r5*(r1-r5)*(r2-r5)*(r3-r5) )
               /((r3-r4)*r4*(r4-r1)*(r4-r2)); }
     
     double ODE_Solver_beta5(double r1, double r2, double r3, double r4, double r5)
     { return (1.0+r1)*(1.0+r2)*(1.0+r3)*(1.0+r4)/((r2-r5)*r5*(r5-r1)*(r5-r3)*(r5-r4)); }
+    
+    double ODE_Solver_betai(int i, const double *r, const double *b)
+    {
+        if(i==2) return ODE_Solver_beta1(r[0], r[1], r[2], r[3], r[4], b[2], b[3], b[4], b[5]);
+        if(i==3) return ODE_Solver_beta2(r[0], r[1], r[2], r[3], r[4], b[3], b[4], b[5]);
+        if(i==4) return ODE_Solver_beta3(r[0], r[1], r[2], r[3], r[4], b[4], b[5]);
+        if(i==5) return ODE_Solver_beta4(r[0], r[1], r[2], r[3], r[4], b[5]);
+        if(i==6) return ODE_Solver_beta5(r[0], r[1], r[2], r[3], r[4]);
+        
+        return 0;
+    }    
     
     //===================================================================================
     //
@@ -1237,15 +1472,8 @@ namespace ODE_solver_Rec
     //
     //===================================================================================
     void ODE_Solver_extrapolate_ynp1(int order, ODE_solver_Solution &Snp1, 
-                                     const ODE_solver_Solution &Sn, 
-                                     const ODE_solver_Solution &Snm1, 
-                                     const ODE_solver_Solution &Snm2, 
-                                     const ODE_solver_Solution &Snm3,
-                                     const ODE_solver_Solution &Snm4, 
-                                     const ODE_solver_Solution &Snm5)
+                                     ODE_solver_Solution *Sn[6])
     {
-        if(Snp1.z-Sn.z==0){ Snp1.y=Sn.y; return; } // when using routine to interpolate...
-        
         if(order<1 || order>6)
         { 
             cerr << " check order for ODE_Solver_extrapolate_ynp1 " << endl; 
@@ -1256,52 +1484,90 @@ namespace ODE_solver_Rec
         // the structures yn, ynm1,... contain the information from the previous time 
         // steps the structure ynp1 contains the current version of ynp1 and dynm1
         //================================================================================
-        double b0=1.0,  b1=0.0, b2=0.0, b3=0.0, b4=0.0, b5=0.0;
-        double Dznp1=Snp1.z-Sn.z, Dzn=0.0, Dznm1=0.0, Dznm2=0.0, Dznm3=0.0, Dznm4=0.0;
+        double Dznp1=Snp1.z-Sn[0]->z;
+        //
+        double b[6]={0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+        double Dzn[5]={0.0, 0.0, 0.0, 0.0, 0.0};
         double rho[5]={0.0, 0.0, 0.0, 0.0, 0.0};
-        int neq=Sn.y.size();
         
-        if(order>=2){ Dzn  =Sn.z-Snm1.z; rho[0]=Dzn  /Dznp1; }
-        if(order>=3){ Dznm1=Sn.z-Snm2.z; rho[1]=Dznm1/Dznp1; }
-        if(order>=4){ Dznm2=Sn.z-Snm3.z; rho[2]=Dznm2/Dznp1; }
-        if(order>=5){ Dznm3=Sn.z-Snm4.z; rho[3]=Dznm3/Dznp1; }
-        if(order>=6){ Dznm4=Sn.z-Snm5.z; rho[4]=Dznm4/Dznp1; 
-        //    
-                     b5=ODE_Solver_beta5(rho[0], rho[1], rho[2], rho[3], rho[4]); }
-        if(order>=5) b4=ODE_Solver_beta4(rho[0], rho[1], rho[2], rho[3], rho[4], b5);
-        if(order>=4) b3=ODE_Solver_beta3(rho[0], rho[1], rho[2], rho[3], rho[4], b4, b5);
-        if(order>=3) b2=ODE_Solver_beta2(rho[0], rho[1], rho[2], rho[3], rho[4], b3, b4, b5);
-        if(order>=2) b1=ODE_Solver_beta1(rho[0], rho[1], rho[2], rho[3], rho[4], b2, b3, b4, b5);
-        //
-        b0=ODE_Solver_beta0(b1, b2, b3, b4, b5);
-        //
-#ifdef OPENMP_ACTIVATED_ODE    
-#pragma omp parallel for default(shared)	
-#endif	
-        for(int i=0; i<neq; i++) Snp1.y[i]=b0*Sn.y[i]+b1*Snm1.y[i]+b2*Snm2.y[i]
-                                          +b3*Snm3.y[i]+b4*Snm4.y[i]+b5*Snm5.y[i];    
+        for(int k=2; k<=order; k++){ Dzn[k-2]=Sn[0]->z-Sn[k-1]->z; rho[k-2]=Dzn[k-2]/Dznp1; }
         
+        for(int k=order; k>=2; k--) b[k-1]=ODE_Solver_betai(k, rho, b);
+        
+        b[0]=ODE_Solver_beta0(b[1], b[2], b[3], b[4], b[5]);
+        
+        // add up different orders
+        for(int i=0; i<(int)Sn[0]->y.size(); i++) 
+        {
+            double Sa=0.0;
+            for(int mo=order-1; mo>=0; mo--) Sa+=b[mo]*Sn[mo]->y[i];
+            
+            Snp1.y[i]=Sa;
+        }    
         
         return; 
     }
     
     //===================================================================================
     //
+    // polynomial interpolation using old function values
+    //
+    //===================================================================================
+    void ODE_Solver_interpolate(int order,
+                                ODE_solver_Solution *Sn[6],
+                                ODE_solver_Solution &Sn_interpol)
+    {
+        if(order<1 || order>6)
+            throw_error("ODE_Solver_interpolate", "check order", 1);
+
+        double Dzn[6]={0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+        double rho[6]={1.0, 1.0, 1.0, 1.0, 1.0, 1.0};
+
+        // interpolation coefficients
+        for(int k=0; k<order; k++) Dzn[k]=Sn_interpol.z-Sn[k]->z;
+
+        for(int k=0; k<order; k++)
+            for(int j=0; j<order; j++)
+                if(k!=j) rho[k]*=Dzn[j]/(Sn[k]->z-Sn[j]->z);
+
+        // add up different orders of the polynomial
+        for(int i=0; i<(int)Sn[0]->y.size(); i++)
+        {
+            double y=0.0, dy=0.0;
+            for(int mo=order-1; mo>=0; mo--)
+            {
+                y +=rho[mo]*Sn[mo]->y [i];
+                dy+=rho[mo]*Sn[mo]->dy[i];
+            }
+
+            Sn_interpol.y [i]=y;
+            Sn_interpol.dy[i]=dy;
+        }
+
+        return;
+    }
+
+    //===================================================================================
+    //
     // Functions for the ODE solver (error checking)
     //
     //===================================================================================
-    inline double ODE_Solver_error_check(double z, double rtol, double atol, double y, 
-                                         double Dy, int mflag, int component, string mess="")
+    inline double ODE_Solver_error_check(double z, double rtol, double atol, double y,
+                                         double Dy, int mflag, int component,
+                                         int &error_type, string mess="")
     {
         Dy=fabs(Dy);
+        error_type=0;
+
         double err_aim=rtol*fabs(y), fac=1.0e+10;
         if(err_aim<=atol)
         { 
-            if(mflag>=1) cout << " Time-stepper: absolute error control for ( " << mess 
+            if(mflag>=3) cout << " Time-stepper: absolute error control for ( " << mess
                               << " / component " << component << " ) at z= " 
                               << z << " and y= " << y << " |Dy|= " << Dy 
                               << " Dy_rel= " << err_aim << " Dy_abs= " << atol << endl;
             err_aim=atol;
+            error_type=1;
         }
         
         if(Dy!=0.0) fac=err_aim/Dy;
@@ -1314,24 +1580,19 @@ namespace ODE_solver_Rec
     // error and step-size estimate
     //
     //===================================================================================
-    int ODE_Solver_estimate_error_and_next_possible_step_size(int order, const double zin, 
-                                                              double z, double zend, 
-                                                              double &Dz_z, const double Dz_z_max, 
-                                                              ODE_Solver_data &ODE_Solver_info, 
-                                                              const ODE_solver_Solution &S, 
-                                                              const ODE_solver_Solution &Sn, 
-                                                              const ODE_solver_Solution &Snm1, 
-                                                              const ODE_solver_Solution &Snm2, 
-                                                              const ODE_solver_Solution &Snm3, 
-                                                              const ODE_solver_Solution &Snm4, 
-                                                              const ODE_solver_Solution &Snm5, 
+    int ODE_Solver_estimate_error_and_next_possible_step_size(int order, const double zin,
+                                                              double z, double zend,
+                                                              double &Dz_z, const double Dz_z_max,
+                                                              ODE_Solver_data &ODE_Solver_info,
+                                                              const ODE_solver_Solution &S,
+                                                              ODE_solver_Solution *Sn[6],
                                                               int messflag=1)
     {
         //--------------------------------------------------------
         // even if higher order is used just go with fourth order
         // for error check (added June 15)
         //--------------------------------------------------------        
-        int loc_order=(int) min(max(order, 1), 3);
+        int loc_order=(int) min(max(order, 1), 6);
         
         //--------------------------------------------------------
         // S contains best approximation to order 'order'
@@ -1339,8 +1600,7 @@ namespace ODE_solver_Rec
         //--------------------------------------------------------
         int neq=S.y.size();
         ODE_Solver_info.Stemp.z=z;
-        ODE_Solver_extrapolate_ynp1(order, ODE_Solver_info.Stemp, 
-                                    Sn, Snm1, Snm2, Snm3, Snm4, Snm5); 
+        ODE_Solver_extrapolate_ynp1(order, ODE_Solver_info.Stemp, Sn);
         
         //--------------------------------------------------------
         // compute difference
@@ -1354,60 +1614,53 @@ namespace ODE_solver_Rec
         // estimate errors
         //--------------------------------------------------------
         double power, fac=1.0e+10, dum;
-        int max_err_time=-1;
+        int max_err_time=-1, err_type;
         //--------------------------------------------------------
         if(loc_order<=1) power=1.0;
         else power=1.0/loc_order;
         
-//        double tol=1.0e-5;
-/*
-        //--------------------------------------------------------
-        // rho
-        //--------------------------------------------------------
-        dum=ODE_Solver_error_check(z, tol, ODE_Solver_info.abs_vector[0], S.y[0], 
-                                   ODE_Solver_info.Stemp.y[0], messflag, 0, "rho");
-        if(fac>dum){ fac=dum; max_err_time=0; }
-        
-        //--------------------------------------------------------
-        // Hydrogen X1s
-        //--------------------------------------------------------
-        dum=ODE_Solver_error_check(z, tol, ODE_Solver_info.abs_vector[1], S.y[1], 
-                                   ODE_Solver_info.Stemp.y[1], messflag, 1, "HI 1s");
-        if(fac>dum){ fac=dum; max_err_time=1; }
-        // X2s
-        dum=ODE_Solver_error_check(z, tol, ODE_Solver_info.abs_vector[2], S.y[2], 
-                                   ODE_Solver_info.Stemp.y[2], messflag, 2, "HI 2s");
-        if(fac>dum){ fac=dum; max_err_time=2; }
-        // X2p
-        dum=ODE_Solver_error_check(z, tol, ODE_Solver_info.abs_vector[3], S.y[3], 
-                                   ODE_Solver_info.Stemp.y[3], messflag, 3, "HI 2p");
-        if(fac>dum){ fac=dum; max_err_time=3; }
-*/      
         for(int l=0; l<neq; l++)
         {
             if(ODE_Solver_info.rel_vector[l]!=0.0) 
             {
-              dum=ODE_Solver_error_check(z, ODE_Solver_info.rel_vector[l], 
-                                         ODE_Solver_info.abs_vector[l], S.y[l], 
-                                         ODE_Solver_info.Stemp.y[l], messflag, l, "?");
-                
-//                dum=ODE_Solver_error_check(z, tol, ODE_Solver_info.abs_vector[l], S.y[l], 
-//                                           ODE_Solver_info.Stemp.y[l], messflag, l, "?");
+                dum=ODE_Solver_error_check(z, ODE_Solver_info.rel_vector[l],
+                                           ODE_Solver_info.abs_vector[l], S.y[l],
+                                           ODE_Solver_info.Stemp.y[l], messflag,
+                                           l, err_type, "?");
+
                 if(fac>dum){ fac=dum; max_err_time=l; }
             }
         }
         
-        if(messflag>=2) cout << " Max error in component " << max_err_time << endl;
+        if(messflag>=2 && max_err_time!=-1)
+        {
+            cout << " Max error in component " << max_err_time
+                 << " (of " << neq << ") hitting "
+                 << (err_type==0 ? "relative error " : "absolute error ")
+                 << (err_type==0 ?
+                     ODE_Solver_info.rel_vector[max_err_time] :
+                     ODE_Solver_info.abs_vector[max_err_time])
+                 << endl;
+        }
         
         //--------------------------------------------------------
         // change step-size; 
         // limit change by different values, depending on success
         //--------------------------------------------------------
+        // control of step-size changes. Old quoted setting were
+        // numerically unstable. Most crucial was change of
+        // 'up_thresh', which controls the minimally required
+        // change upwards [added 26.01.19, JC]
+        //--------------------------------------------------------
+        double max_fac    =5.0; // was =100.0;
+        double down_thresh=0.7; // was =0.9;
+        double up_thresh  =1.3; // was =1.1;
+        //--------------------------------------------------------
         double Dz_z_min=1.0e-10;
-        double Dz_z_new=Dz_z*min(100.0, pow(fac, power));
-        
+        double Dz_z_new=Dz_z*min(max_fac, pow(fac, power));
+
         Dz_z_new=min(max(Dz_z_new, Dz_z_min), Dz_z_max);
-        //
+
         if(messflag==1)
         {
             cout << " Estimated change: ";
@@ -1416,7 +1669,7 @@ namespace ODE_solver_Rec
                  << " -- new suggested step-size: " << Dz_z_new << " -- Dz= " << zin*Dz_z_new 
                  << " z= " << z 
                  << " zend= " << zend << " Dz= " << z-zend << " zin= " << zin << " Dz= " << zin-z;
-            //
+
             if(Dz_z_new==Dz_z) cout << " -- no change " << endl;
             else if(Dz_z_new==Dz_z_max) cout << " -- maximal step-size reached " << endl;
             else if(Dz_z_new>Dz_z) cout << " -- increase by: " << Dz_z_new/Dz_z << endl;
@@ -1426,10 +1679,10 @@ namespace ODE_solver_Rec
         //--------------------------------------------------------
         // to put limits on the changes in Dz (not too small)
         //--------------------------------------------------------
-        if(Dz_z*0.9>Dz_z_new)
+        if(Dz_z*down_thresh>Dz_z_new)
         {
             Dz_z=Dz_z_new;
-            //
+
             ODE_Solver_info.n_down=(int) min(ODE_Solver_info.n_down+1, 5);
             
             //--------------------------------------------------------
@@ -1453,10 +1706,10 @@ namespace ODE_solver_Rec
             
             if(Dz_z*0.5>Dz_z_new) return 1;
         }
-        else if(Dz_z*1.1<Dz_z_new)
+        else if(Dz_z*up_thresh<Dz_z_new)
         {
             Dz_z=min(Dz_z_new, Dz_z_max);
-            //
+
             ODE_Solver_info.n_down=0;
             
             return 0;
@@ -1496,36 +1749,22 @@ namespace ODE_solver_Rec
         //===============================================================================
         // fill Matrix with values
         //===============================================================================
-        if(SD.num_jac) 
+        void (*Jac_func)(int, int, double, double, double *, double *, ODE_Solver_data &);
+        
+        if(SD.num_jac) Jac_func=ODE_solver_jac_2p_param;
+        else Jac_func=ODE_solver_jac_user_param;
+
+        for(int J=0; J<neq; J++)
         {
-            for(int J=0; J<neq; J++)
-            {   
-                ODE_solver_jac_2p_param(neq, J, z, Dz, y, &Jij[0], SD);
+            Jac_func(neq, J, z, Dz, y, &Jij[0], SD);
+            
+            for(int row=0; row<neq; row++)
+            {
+                Jac.A[J+row*neq]=Jij[row];
+                Jac.col[J+row*neq]=J;
+                Jac.row[J+row*neq]=row;
                 
-                for(int row=0; row<neq; row++)
-                {
-                    Jac.A[J+row*neq]=Jij[row];
-                    Jac.col[J+row*neq]=J;
-                    Jac.row[J+row*neq]=row;
-                    
-                    if(J==row) Jac.diags[J]=(int)(Jac.A.size()-1);
-                }
-            }
-        }
-        else 
-        {
-            for(int J=0; J<neq; J++)
-            {   
-                ODE_solver_jac_user_param(neq, J, z, Dz, y, &Jij[0], SD);
-                
-                for(int row=0; row<neq; row++)
-                {
-                    Jac.A[J+row*neq]=Jij[row];
-                    Jac.col[J+row*neq]=J;
-                    Jac.row[J+row*neq]=row;
-                    
-                    if(J==row) Jac.diags[J]=(int)(Jac.A.size()-1);
-                }
+                if(J==row) Jac.diags[J]=(int)(Jac.A.size()-1);
             }
         }
         
@@ -1959,16 +2198,11 @@ namespace ODE_solver_Rec
     int ODE_Solver_compute_new_Solution(int order, const double zout, const double reltol, 
                                         ODE_Solver_data &ODE_Solver_info, 
                                         ODE_solver_Solution * &Snew, 
-                                        const ODE_solver_Solution &Sn, 
-                                        const ODE_solver_Solution &Snm1, 
-                                        const ODE_solver_Solution &Snm2, 
-                                        const ODE_solver_Solution &Snm3, 
-                                        const ODE_solver_Solution &Snm4, 
-                                        const ODE_solver_Solution &Snm5)
+                                        ODE_solver_Solution *Sn[6])
     {
         //==============================================================
-        double zin=Sn.z, Dz=zout-zin, delta=0;
-        int neq=Sn.y.size(), converged=0;
+        double zin=Sn[0]->z, Dz=zout-zin, delta=0;
+        int neq=Sn[0]->y.size(), converged=0;
         
         //==============================================================
         // tolerances for Jacobian convergence
@@ -1984,16 +2218,14 @@ namespace ODE_solver_Rec
         // set initial values for iteration: extrapolate from z--> zout
         //==============================================================
         ODE_Solver_info.Sguessptr->z=Snew->z=zout;
-        ODE_Solver_extrapolate_ynp1(order, *ODE_Solver_info.Sguessptr, 
-                                    Sn, Snm1, Snm2, Snm3, Snm4, Snm5); 
+        ODE_Solver_extrapolate_ynp1(order, *ODE_Solver_info.Sguessptr, Sn); 
         
         do{
             Jac_loops++;
             
             if(LA_error!=0)
             {
-                ODE_Solver_extrapolate_ynp1(order, *ODE_Solver_info.Sguessptr, 
-                                            Sn, Snm1, Snm2, Snm3, Snm4, Snm5); 
+                ODE_Solver_extrapolate_ynp1(order, *ODE_Solver_info.Sguessptr, Sn); 
                 LA_error=0;
                 if(mess>=2) cout << " resetting Solver " << endl; 
             }
@@ -2010,8 +2242,7 @@ namespace ODE_solver_Rec
             // delta is the coefficient in front of h f(y); it depends 
             // on the order that is used to compute things
             //--------------------------------------------------------
-            delta=ODE_Solver_compute_ynp1(order, *Snew, *ODE_Solver_info.Sguessptr, 
-                                          Sn, Snm1, Snm2, Snm3, Snm4, Snm5);
+            delta=ODE_Solver_compute_ynp1(order, *Snew, *ODE_Solver_info.Sguessptr, Sn);
             
             //--------------------------------------------------------
             // this is rhs of J_F Dx = -F
@@ -2052,14 +2283,6 @@ namespace ODE_solver_Rec
                 for(int i=0; i<neq; i++) 
                     ODE_Solver_info.Sguessptr->y[i]+=ODE_Solver_info.dY[i];
             
-            //--------------------------------------------------------------------
-            // if X1s or rho become unphysical one should restart the solver
-            // 22.04.2011: changed this condition to be a bit wider.
-            //--------------------------------------------------------------------
-//            if(ODE_Solver_info.Sguessptr->y[0]>10.0 || ODE_Solver_info.Sguessptr->y[0]<0.0 ||
-//               ODE_Solver_info.Sguessptr->y[1]>10.0 || ODE_Solver_info.Sguessptr->y[1]<0.0)
-//                LA_error=1;
-            
             //--------------------------------------------------------
             // check convergence of iteration
             //--------------------------------------------------------
@@ -2069,15 +2292,16 @@ namespace ODE_solver_Rec
                 for(int k=0; k<neq; k++) 
                     if( ODE_Solver_info.rel_vector[k]!=0.0 && 
                        (fabs(ODE_Solver_info.dY[k])>=
-                        max(ODE_Solver_info.rel_vector[k]
-                            *fabs(ODE_Solver_info.Sguessptr->y[k]), ODE_Solver_info.abs_vector[k]) 
+                        max(ODE_Solver_info.rel_vector[k]*fabs(ODE_Solver_info.Sguessptr->y[k]), 
+                            ODE_Solver_info.abs_vector[k]) 
                         ) )
                     { 
                         converged=0; 
-                        if(mess>=2) cout << " " << k << " " << fabs(ODE_Solver_info.dY[k]) << " " 
-                            << ODE_Solver_info.rel_vector[k]
-                            *fabs(ODE_Solver_info.Sguessptr->y[k]) << " " 
-                            << ODE_Solver_info.abs_vector[k] << endl;
+                        if(mess>=2) cout << " " << k << " " 
+                                         << fabs(ODE_Solver_info.dY[k]) << " " 
+                                         << ODE_Solver_info.rel_vector[k]
+                                            *fabs(ODE_Solver_info.Sguessptr->y[k]) << " " 
+                                         << ODE_Solver_info.abs_vector[k] << endl;
                         break; 
                     }
             }
@@ -2093,7 +2317,7 @@ namespace ODE_solver_Rec
                 if(Jac_loops>25) 
                 {   
                     converged=1;
-                    if(mess>=2){ cout << " Not very happy :S " << endl; wait_f_r_loc(); } 
+                    if(mess>=2){ cout << " Not very happy :S " << endl; wait_f_r(); }
                     return 1; 
                 }
             }
@@ -2150,7 +2374,7 @@ namespace ODE_solver_Rec
         double Dz_z=max(Dz_in/zs, ODE_Solver_info.Dz_z_last), Dz_z_max;
         int redo_run=0, LAerror=0;
         int maxorder=5;
-        int messflag=0;
+        int messflag=verbosity_ODE_solver;
         
         if(zs!=0.0) Dz_z_max=fabs((zend-zs)/zs);
         else Dz_z_max=fabs(zend-zs);
@@ -2188,12 +2412,7 @@ namespace ODE_solver_Rec
                                                     ODE_Solver_info.tolSol, 
                                                     ODE_Solver_info, 
                                                     ODE_Solver_info.Snewptr, 
-                                                    *ODE_Solver_info.Snptr, 
-                                                    *ODE_Solver_info.Snm1ptr, 
-                                                    *ODE_Solver_info.Snm2ptr, 
-                                                    *ODE_Solver_info.Snm3ptr, 
-                                                    *ODE_Solver_info.Snm4ptr, 
-                                                    *ODE_Solver_info.Snm5ptr);
+                                                    ODE_Solver_info.Snptr);
             
             if(LAerror==1)
             {
@@ -2214,12 +2433,7 @@ namespace ODE_solver_Rec
                                                                                zin, zout, zend, Dz_z, 
                                                                                Dz_z_max, ODE_Solver_info, 
                                                                                *ODE_Solver_info.Snewptr, 
-                                                                               *ODE_Solver_info.Snptr, 
-                                                                               *ODE_Solver_info.Snm1ptr, 
-                                                                               *ODE_Solver_info.Snm2ptr, 
-                                                                               *ODE_Solver_info.Snm3ptr, 
-                                                                               *ODE_Solver_info.Snm4ptr, 
-                                                                               *ODE_Solver_info.Snm5ptr, 
+                                                                               ODE_Solver_info.Snptr,
                                                                                messflag);
                 
                 //--------------------------------------------------------
@@ -2227,21 +2441,17 @@ namespace ODE_solver_Rec
                 //--------------------------------------------------------
                 if(redo_run==0)
                 {
-                    ODE_Solver_info.Sptr=ODE_Solver_info.Snm5ptr;
-                    ODE_Solver_info.Snm5ptr=ODE_Solver_info.Snm4ptr;
-                    ODE_Solver_info.Snm4ptr=ODE_Solver_info.Snm3ptr;
-                    ODE_Solver_info.Snm3ptr=ODE_Solver_info.Snm2ptr;
-                    ODE_Solver_info.Snm2ptr=ODE_Solver_info.Snm1ptr;
-                    ODE_Solver_info.Snm1ptr=ODE_Solver_info.Snptr;
-                    ODE_Solver_info.Snptr=ODE_Solver_info.Snewptr;
+                    ODE_Solver_info.Sptr=ODE_Solver_info.Snptr[5];
+                    for(int k=5; k>0; k--) ODE_Solver_info.Snptr[k]=ODE_Solver_info.Snptr[k-1];
+                    ODE_Solver_info.Snptr[0]=ODE_Solver_info.Snewptr;
                     ODE_Solver_info.Snewptr=ODE_Solver_info.Sptr;
                     ODE_Solver_info.Sptr=NULL;
                     ODE_Solver_info.count++;
                     
                     if(ODE_Solver_info.count>=ODE_Solver_info.order+1)
-                    { 
-                        ODE_Solver_info.order=(int)min(ODE_Solver_info.order+1, maxorder); 
-                        ODE_Solver_info.count=1; 
+                    {
+                        ODE_Solver_info.order=(int)min(ODE_Solver_info.order+1, maxorder);
+                        ODE_Solver_info.count=1;
                     }
                     //
                     zin=zout;
@@ -2257,9 +2467,9 @@ namespace ODE_solver_Rec
         //===========================================================================
         ODE_Solver_info.Dz_z_last=Dz_z;
         //
-        Sz.z=ODE_Solver_info.Snptr->z;
-        Sz.y=ODE_Solver_info.Snptr->y;
-        Sz.dy=ODE_Solver_info.Snptr->dy;
+        Sz.z =ODE_Solver_info.Snptr[0]->z;
+        Sz.y =ODE_Solver_info.Snptr[0]->y;
+        Sz.dy=ODE_Solver_info.Snptr[0]->dy;
         
         return 0;
     }
@@ -2272,17 +2482,12 @@ namespace ODE_solver_Rec
     int ODE_Solver_compute_new_Solution_Anisotropies(int order, const double zout, 
                                                      const double reltol, 
                                                      ODE_Solver_data &ODE_Solver_info, 
-                                                     ODE_solver_Solution * &Snew, 
-                                                     const ODE_solver_Solution &Sn, 
-                                                     const ODE_solver_Solution &Snm1, 
-                                                     const ODE_solver_Solution &Snm2, 
-                                                     const ODE_solver_Solution &Snm3, 
-                                                     const ODE_solver_Solution &Snm4, 
-                                                     const ODE_solver_Solution &Snm5, int n_Nu)
+                                                     ODE_solver_Solution * &Snew,
+                                                     ODE_solver_Solution *Sn[6], int n_Nu)
     {
         //==============================================================
-        double zin=Sn.z, Dz=zout-zin, delta=0;
-        int neq=Sn.y.size(), converged=0;
+        double zin=Sn[0]->z, Dz=zout-zin, delta=0;
+        int neq=Sn[0]->y.size(), converged=0;
         
         //==============================================================
         // tolerances for Jacobian convergence
@@ -2298,16 +2503,14 @@ namespace ODE_solver_Rec
         // set initial values for iteration: extrapolate from z--> zout
         //==============================================================
         ODE_Solver_info.Sguessptr->z=Snew->z=zout;
-        ODE_Solver_extrapolate_ynp1(order, *ODE_Solver_info.Sguessptr, 
-                                    Sn, Snm1, Snm2, Snm3, Snm4, Snm5); 
+        ODE_Solver_extrapolate_ynp1(order, *ODE_Solver_info.Sguessptr, Sn);
         
         do{
             Jac_loops++;
             
             if(LA_error!=0)
             {
-                ODE_Solver_extrapolate_ynp1(order, *ODE_Solver_info.Sguessptr, 
-                                            Sn, Snm1, Snm2, Snm3, Snm4, Snm5); 
+                ODE_Solver_extrapolate_ynp1(order, *ODE_Solver_info.Sguessptr, Sn);
                 LA_error=0;
                 if(mess>=2) cout << " resetting Solver " << endl; 
             }
@@ -2325,8 +2528,7 @@ namespace ODE_solver_Rec
             // delta is the coefficient in front of h f(y); it depends 
             // on the order that is used to compute things
             //--------------------------------------------------------
-            delta=ODE_Solver_compute_ynp1(order, *Snew, *ODE_Solver_info.Sguessptr, 
-                                          Sn, Snm1, Snm2, Snm3, Snm4, Snm5);
+            delta=ODE_Solver_compute_ynp1(order, *Snew, *ODE_Solver_info.Sguessptr, Sn);
             
             //--------------------------------------------------------
             // this is rhs of J_F Dx = -F
@@ -2352,10 +2554,10 @@ namespace ODE_solver_Rec
                                                              ODE_Solver_info.F, 
                                                              ODE_Solver_info.dY, n_Nu, 1);
            
-/*           LA_error=ODE_Solver_Solve_LA_system_GSL(*ODE_Solver_info.Jacobian_ptr, 
-                                                    ODE_Solver_info.F, 
-                                                    ODE_Solver_info.dY, 1);
-*/           
+//            LA_error=ODE_Solver_Solve_LA_system_GSL(*ODE_Solver_info.Jacobian_ptr,
+//                                                    ODE_Solver_info.F,
+//                                                    ODE_Solver_info.dY, 1);
+
             //--------------------------------------------------------
             // if nan was produced return main
             //--------------------------------------------------------
@@ -2404,7 +2606,7 @@ namespace ODE_solver_Rec
                 if(Jac_loops>25) 
                 {   
                     converged=1;
-                    if(mess>=2){ cout << " Not very happy :S " << endl; wait_f_r_loc(); } 
+                    if(mess>=2){ cout << " Not very happy :S " << endl; wait_f_r(); }
                     return 1; 
                 }
             }
@@ -2456,7 +2658,7 @@ namespace ODE_solver_Rec
         double Dz_z=max(Dz_in/zs, ODE_Solver_info.Dz_z_last), Dz_z_max;
         int redo_run=0, LAerror=0;
         int maxorder=5;
-        int messflag=0;
+        int messflag=verbosity_ODE_solver;
         
         if(zs!=0.0) Dz_z_max=fabs((zend-zs)/zs);
         else Dz_z_max=fabs(zend-zs);
@@ -2494,12 +2696,7 @@ namespace ODE_solver_Rec
                                                                  ODE_Solver_info.tolSol, 
                                                                  ODE_Solver_info, 
                                                                  ODE_Solver_info.Snewptr, 
-                                                                 *ODE_Solver_info.Snptr, 
-                                                                 *ODE_Solver_info.Snm1ptr, 
-                                                                 *ODE_Solver_info.Snm2ptr, 
-                                                                 *ODE_Solver_info.Snm3ptr, 
-                                                                 *ODE_Solver_info.Snm4ptr, 
-                                                                 *ODE_Solver_info.Snm5ptr, n_Nu);
+                                                                 ODE_Solver_info.Snptr, n_Nu);
             
             if(LAerror==1)
             {
@@ -2520,12 +2717,7 @@ namespace ODE_solver_Rec
                                                                                zin, zout, zend, Dz_z, 
                                                                                Dz_z_max, ODE_Solver_info, 
                                                                                *ODE_Solver_info.Snewptr, 
-                                                                               *ODE_Solver_info.Snptr, 
-                                                                               *ODE_Solver_info.Snm1ptr, 
-                                                                               *ODE_Solver_info.Snm2ptr, 
-                                                                               *ODE_Solver_info.Snm3ptr, 
-                                                                               *ODE_Solver_info.Snm4ptr, 
-                                                                               *ODE_Solver_info.Snm5ptr, 
+                                                                               ODE_Solver_info.Snptr,
                                                                                messflag);
                 
                 redo_run=0;
@@ -2535,21 +2727,17 @@ namespace ODE_solver_Rec
                 //--------------------------------------------------------
                 if(redo_run==0)
                 {
-                    ODE_Solver_info.Sptr=ODE_Solver_info.Snm5ptr;
-                    ODE_Solver_info.Snm5ptr=ODE_Solver_info.Snm4ptr;
-                    ODE_Solver_info.Snm4ptr=ODE_Solver_info.Snm3ptr;
-                    ODE_Solver_info.Snm3ptr=ODE_Solver_info.Snm2ptr;
-                    ODE_Solver_info.Snm2ptr=ODE_Solver_info.Snm1ptr;
-                    ODE_Solver_info.Snm1ptr=ODE_Solver_info.Snptr;
-                    ODE_Solver_info.Snptr=ODE_Solver_info.Snewptr;
+                    ODE_Solver_info.Sptr=ODE_Solver_info.Snptr[5];
+                    for(int k=5; k>0; k--) ODE_Solver_info.Snptr[k]=ODE_Solver_info.Snptr[k-1];
+                    ODE_Solver_info.Snptr[0]=ODE_Solver_info.Snewptr;
                     ODE_Solver_info.Snewptr=ODE_Solver_info.Sptr;
                     ODE_Solver_info.Sptr=NULL;
                     ODE_Solver_info.count++;
                     
                     if(ODE_Solver_info.count>=ODE_Solver_info.order+1)
-                    { 
-                        ODE_Solver_info.order=(int)min(ODE_Solver_info.order+1, maxorder); 
-                        ODE_Solver_info.count=1; 
+                    {
+                        ODE_Solver_info.order=(int)min(ODE_Solver_info.order+1, maxorder);
+                        ODE_Solver_info.count=1;
                     }
                     //
                     zin=zout;
@@ -2565,9 +2753,9 @@ namespace ODE_solver_Rec
         //===========================================================================
         ODE_Solver_info.Dz_z_last=Dz_z;
         //
-        Sz.z=ODE_Solver_info.Snptr->z;
-        Sz.y=ODE_Solver_info.Snptr->y;
-        Sz.dy=ODE_Solver_info.Snptr->dy;
+        Sz.z =ODE_Solver_info.Snptr[0]->z;
+        Sz.y =ODE_Solver_info.Snptr[0]->y;
+        Sz.dy=ODE_Solver_info.Snptr[0]->dy;
         
         return 0;
     }
@@ -2912,10 +3100,12 @@ namespace ODE_solver_Rec
     void devide_row(int row, int ksub, int iAe, int nAe, double el0, 
                     ODE_solver_matrix &Jac, vector<double > &b)
     {
+        //cout << " devide " << row << " " << ksub << " " << iAe << " " << nAe << endl;
         for(int k=1; k<=ksub; k++) Jac.A[Jac.diags[row+k]-k]          /=el0;
         for(int k=0; k<nAe; k++)   Jac.A[Jac.diags[iAe+k]-(iAe+k)+row]/=el0;
         b[row]/=el0;
         
+        //Jac.show_whole_matrix(b);
         return;
     }
     
@@ -2924,25 +3114,52 @@ namespace ODE_solver_Rec
                             const double *el_ij, 
                             ODE_solver_matrix &Jac, vector<double > &b)
     {
+        int ckmin=(row<iAe ? 0 : 1);
+
         for(int k=1; k<=krow; k++) b[row+k]-=el_ij[k]       *b[row];
-        for(int k=0; k<  nAe; k++) b[iAe+k]-=el_ij[krow+1+k]*b[row];
+        for(int k=ckmin; k<  nAe; k++) b[iAe+k]-=el_ij[krow+1+k]*b[row];
         
+        //cout << row << " " << krow << " " << kcol << " " << iAe << " " << nAe << endl;
         for(int c=1; c<=kcol; c++)
         {
             int m=Jac.diags[row+c]-c;
-            for(int k=1; k<=krow; k++) Jac.A[m+k]  -=el_ij[k]*Jac.A[m];
+            for(int k=1; k<=krow; k++) Jac.A[m+k]-=el_ij[k]*Jac.A[m];
             
-            int mAe=(row+c<iAe-1 ? Jac.diags[row+c+1]-2-nAe : Jac.diags[row+c]+1);
-            for(int k=0; k<  nAe; k++) Jac.A[mAe+k]-=el_ij[krow+1+k]*Jac.A[m];
+            //int mAe=(row+c<iAe-1 ? Jac.diags[row+c+1]-2-nAe : Jac.diags[row+c]+1); // first few rows were incorrect
+            // works for nAe==1
+            //int mAe=(iAe-(row+c)>5 ? Jac.diags[row+c]+2+nAe : Jac.diags[row+c]+iAe-(row+c));
+            // works for nAe==2
+            //int mAe=(iAe-(row+c)>5 ? Jac.diags[row+c]+1+nAe : Jac.diags[row+c]+iAe-(row+c));
+            // general nAe?
+            int mAe=(iAe-(row+c)>5 ? Jac.diags[row+c]+3 : Jac.diags[row+c]+iAe-(row+c));
+            for(int k=0; k<nAe; k++) Jac.A[mAe+k]-=el_ij[krow+1+k]*Jac.A[m];
+
+            // useful for checks [JC]
+            //cout << row+c << " " << mAe+0 << " " << Get_element_index(row+c, b.size()-nAe, Jac) << " ";
+            //for(int k=0; k<nAe; k++) Jac.A[Get_element_index(row+c, b.size()-nAe, Jac)]-=el_ij[krow+1+k]*Jac.A[m];
+            //cout << scientific << Jac.A[mAe+0] << endl;
         }
 
-        for(int c=0; c<nAe; c++)
+        // elimiate columns corresponding to ODEs and OAEs
+        for(int c=ckmin; c<nAe; c++)
         {
             int m=Jac.diags[iAe+c]-(iAe+c)+row;
-            for(int k=1; k<=krow; k++) Jac.A[m+k]        -=el_ij[k]*Jac.A[m];
-            for(int k=0; k<  nAe; k++) Jac.A[m-row+iAe+k]-=el_ij[krow+1+k]*Jac.A[m];
+            for(int k=1; k<=krow; k++) Jac.A[m+k]-=el_ij[k]*Jac.A[m];
+//            for(int k=1; k<=krow; k++){ cout << m+k << " " << Jac.A[m+k] << " ";
+//                Jac.A[m+k]-=el_ij[k]*Jac.A[m];
+//                cout << Jac.A[m+k] << endl; }
+
+            int mAe=(row<iAe ? Jac.diags[iAe+c]-c : Jac.diags[iAe+c]-c);
+            for(int k=ckmin; k<nAe; k++) Jac.A[mAe+k]-=el_ij[krow+1+k]*Jac.A[m];
+//            for(int k=ckmin; k<nAe; k++){ cout << row << " " << mAe+k << " "
+//                                               << Jac.A[mAe+k] << " " << el_ij[krow+1+k] << " ";
+//                Jac.A[mAe+k]-=el_ij[krow+1+k]*Jac.A[m];
+//                cout << Jac.A[mAe+k] << endl; }
+//            cout << endl;
         }
         
+        //Jac.show_whole_matrix(b);
+
         return;
     }    
     
@@ -2957,6 +3174,8 @@ namespace ODE_solver_Rec
         int nAe=neq-index_Ae, nPDE=index_Ae;
         double *el_ij=new double[5+nAe];
         
+        if(verbose>0) Jac.show_whole_matrix(b);
+
         //===============================================================================
         // eliminate 0. column
         //===============================================================================
@@ -3039,9 +3258,11 @@ namespace ODE_solver_Rec
             i_diag=Jac.diags[row];
 
             get_matrix_elements(i_diag, nAe-(row-index_Ae), Jac, el_ij);
-            devide_row(row, 0, row, nAe-(row-index_Ae), el_ij[0], Jac, b);
-            eliminate_subdiags(row, 0, 0, row, nAe-(row-index_Ae), el_ij, Jac, b);
+            devide_row(row, 0, row+1, nAe-(row+1-index_Ae), el_ij[0], Jac, b);
+            eliminate_subdiags(row, -1, 0, row, nAe-(row-index_Ae), el_ij, Jac, b);
         }
+        
+        if(verbose>1) Jac.show_whole_matrix(b);
         
         //===============================================================================
         // back-substitution (ODE + OAE part)
@@ -3077,8 +3298,42 @@ namespace ODE_solver_Rec
         
         delete [] el_ij;
         
+        if(verbose>2)
+        {
+            for(int k=0; k<neq; k++) cout << k << " " << x[k] << endl;
+            wait_f_r(" ODE-OAE solver");
+        }
+        
         return 0;
     }    
+
+    //===================================================================================
+    //
+    // Check users Jacobian using numerical derivatives
+    //
+    //===================================================================================
+    void check_Jacobian_setup(int neq, int J, double z, double Dz, double *y,
+                              const vector<double> &Jij, ODE_Solver_data &SD)
+    {
+        vector<double> JijN(neq);
+        double eps=1.0e-6;
+
+        ODE_solver_jac_2p(neq, J, z, Dz, y, &JijN[0], SD);
+
+        for(int row=0; row<neq; row++)
+        if(fabs(JijN[row]-Jij[row])>fabs(eps*Jij[row]))
+        {
+            cout << " Element " << row << " " << J
+                 << " inconsistent at relative level ~" << eps << endl;
+            cout << " User == " << Jij[row] << " || Numerical == " << JijN[row] << endl;
+            cout << " neq == " << neq << " nODE == " << SD.nODE << endl;
+            cout << " k_ODE == " << SD.index_ODE << " k_OAE == " << SD.index_OAE << endl;
+
+            wait_f_r();
+        }
+
+        return;
+    }
 
     //===================================================================================
     //
@@ -3098,10 +3353,7 @@ namespace ODE_solver_Rec
         //===============================================================================
         if(mess==1) cout << " entering full Jacobinan update. " << endl;
         
-        Jac.A.clear();
-        Jac.row.clear();
-        Jac.col.clear();
-        Jac.diags.clear();
+        Jac.clear();
         
         //===============================================================================
         // this vector will be used to store the jacobian after calls of f_i(X)
@@ -3111,31 +3363,29 @@ namespace ODE_solver_Rec
         //===============================================================================
         // fill Matrix with values (PDE part)
         //===============================================================================
+        void (*Jac_func)(int, int, double, double, double *, double *, ODE_Solver_data &);
+        
+        if(SD.num_jac) Jac_func=ODE_solver_jac_2p;
+        else Jac_func=ODE_solver_jac_user;
+        
         for(int J=0; J<SD.index_ODE; J++)
         {   
-            ODE_solver_jac_user(neq, J, z, Dz, y, &Jij[0], SD);
+            Jac_func(neq, J, z, Dz, y, &Jij[0], SD);
+            if(SD.check_jacobian) check_Jacobian_setup(neq, J, z, Dz, y, Jij, SD);
             
             for(int row=0; row<SD.index_ODE; row++)
-                if(Jij[row]!=0.0 || (row==0 && J<=4) || (row==SD.index_ODE-1 && SD.index_ODE-5<=J))
-                {
-                    Jac.A.push_back(Jij[row]);
-                    Jac.col.push_back(J);
-                    Jac.row.push_back(row);
+                if(Jij[row]!=0.0
+                   // lower boundary condition
+                   || (row<=2 && J<=4)
+                   // upper boundary condition
+                   || (row>=SD.index_ODE-3 && row<=SD.index_ODE-1 && SD.index_ODE-5<=J))
                     
-                    if(J==row) Jac.diags.push_back((int)(Jac.A.size()-1));
-                }
+                    Jac.save_info(neq, J, row, Jij[row]);
             
             //===========================================================================
             // for ode part ALL elements are saved
             //===========================================================================
-            for(int row=SD.index_ODE; row<neq; row++)
-            {
-                Jac.A.push_back(Jij[row]);
-                Jac.col.push_back(J);
-                Jac.row.push_back(row);
-                
-                if(J==row) Jac.diags.push_back((int)(Jac.A.size()-1));    
-            }
+            for(int row=SD.index_ODE; row<neq; row++) Jac.save_info(neq, J, row, Jij[row]);
         }
         
         //===============================================================================
@@ -3143,26 +3393,20 @@ namespace ODE_solver_Rec
         //===============================================================================
         for(int J=SD.index_ODE; J<neq; J++)
         {   
-            ODE_solver_jac_user(neq, J, z, Dz, y, &Jij[0], SD);
+            Jac_func(neq, J, z, Dz, y, &Jij[0], SD);
+            if(SD.check_jacobian) check_Jacobian_setup(neq, J, z, Dz, y, Jij, SD);
             
             //===========================================================================
             // for ode part ALL elements are saved
             //===========================================================================
-            for(int row=0; row<neq; row++)
-            {
-                Jac.A.push_back(Jij[row]);
-                Jac.col.push_back(J);
-                Jac.row.push_back(row);
-                
-                if(J==row) Jac.diags.push_back((int)(Jac.A.size()-1));    
-            }
+            for(int row=0; row<neq; row++) Jac.save_info(neq, J, row, Jij[row]);
         }
 
         if(mess==1) cout << " Number of non-zero elements = " << Jac.A.size() 
                          << ". Full matrix has " << neq*neq << " elements " << endl;
         
         if((int)Jac.diags.size()!=neq) cerr << " Hmmm. That should not happen... " << endl;
-        
+
         return;
     }        
     
@@ -3172,6 +3416,8 @@ namespace ODE_solver_Rec
                                                         ODE_solver_matrix &Jac,
                                                         ODE_Solver_data &SD, int mess=0)
     {
+        //if(z<=1.0e+5) Jac.clear();
+        
         if(Jac.A.size()==0)
         {
             ODE_solver_compute_Jacobian_Matrix_PDE_ODE_OAE_full(z, Dz, neq, y, Jac, SD, mess);
@@ -3194,11 +3440,18 @@ namespace ODE_solver_Rec
         //===============================================================================
         // fill Matrix with values
         //===============================================================================
+        void (*Jac_func)(int, int, double, double, double *, double *, ODE_Solver_data &);
+        
+        if(SD.num_jac) Jac_func=ODE_solver_jac_2p;
+        else Jac_func=ODE_solver_jac_user;
+        
         for(int J=0; J<neq; J++)
         {
-            ODE_solver_jac_user(neq, J, z, Dz, y, &Jij[0], SD);
+            Jac_func(neq, J, z, Dz, y, &Jij[0], SD);
             
             for(; i<Jac.A.size() && J==Jac.col[i]; i++) Jac.A[i]=Jij[Jac.row[i]];
+            
+            //if(SD.check_jacobian) check_Jacobian_setup(neq, J, z, Dz, y, Jij, SD);
         }
     
         if(mess==1) cout << " Number of non-zero elements = " << Jac.A.size()
@@ -3218,21 +3471,16 @@ namespace ODE_solver_Rec
     int ODE_Solver_compute_new_Solution_PDE_ODE_OAE(int order, const double zout, 
                                                     const double reltol, 
                                                     ODE_Solver_data &ODE_Solver_info, 
-                                                    ODE_solver_Solution * &Snew, 
-                                                    const ODE_solver_Solution &Sn, 
-                                                    const ODE_solver_Solution &Snm1, 
-                                                    const ODE_solver_Solution &Snm2, 
-                                                    const ODE_solver_Solution &Snm3, 
-                                                    const ODE_solver_Solution &Snm4, 
-                                                    const ODE_solver_Solution &Snm5)
+                                                    ODE_solver_Solution * &Snew,
+                                                    ODE_solver_Solution *Sn[6])
     {
         //===============================================================================
-        double zin=Sn.z, Dz=zout-zin, delta=0;
-        int neq=Sn.y.size(), converged=0;
+        double zin=Sn[0]->z, Dz=zout-zin, delta=0;
+        int neq=Sn[0]->y.size(), converged=0;
         
         //===============================================================================
         int Jac_loops=0, Jac_loops_max=10;
-        int mess=verbosity_ODE_solver;
+        int mess=verbosity_ODE_solver-1;
         
         //===============================================================================
         // set initial values for iteration: extrapolate from z --> zout to get yguess.
@@ -3240,8 +3488,7 @@ namespace ODE_solver_Rec
         // whether one is dealing with ODE, PDE or OAE.
         //===============================================================================
         ODE_Solver_info.Sguessptr->z=Snew->z=zout;
-        ODE_Solver_extrapolate_ynp1(order, *ODE_Solver_info.Sguessptr, 
-                                    Sn, Snm1, Snm2, Snm3, Snm4, Snm5); 
+        ODE_Solver_extrapolate_ynp1(order, *ODE_Solver_info.Sguessptr, Sn);
         
         do{
             Jac_loops++;
@@ -3259,14 +3506,11 @@ namespace ODE_solver_Rec
             // delta is the coefficient in front of h f(y); it depends 
             // on the order that is used to compute things.
             //---------------------------------------------------------------------------
-            // This is like evaluatinf Eq. (2) of CVD 2010 (1003.4928)
+            // This is like evaluating Eq. (2) of CVD 2010 (1003.4928)
             // using the initial guess. Generally Snew.y != yguess, so
             // system has to be solved next.
             //---------------------------------------------------------------------------
-            delta=ODE_Solver_compute_ynp1(order, *Snew,
-                                          *ODE_Solver_info.Sguessptr,
-                                          Sn, Snm1, Snm2,
-                                          Snm3, Snm4, Snm5);
+            delta=ODE_Solver_compute_ynp1(order, *Snew, *ODE_Solver_info.Sguessptr, Sn);
             
             //---------------------------------------------------------------------------
             // this is rhs of J_F Dx = -F for PDE + ODE parts
@@ -3296,27 +3540,30 @@ namespace ODE_solver_Rec
             ODE_solver_compute_Jacobian_Matrix_PDE_ODE_OAE(zout, Dz*delta, neq,
                                                            &ODE_Solver_info.Sguessptr->y[0], 
                                                            *ODE_Solver_info.Jacobian_ptr,
-                                                           ODE_Solver_info); 
+                                                           ODE_Solver_info);
 
             for(int it=0; it<=ODE_Solver_info.max_it; it++)
             {
                 //-----------------------------------------------------------------------
                 // solve equation for dY
                 //-----------------------------------------------------------------------
-                ODE_Solver_Solve_LA_system_PDE_ODE_OAE(*ODE_Solver_info.Jacobian_ptr,
-                                                       ODE_Solver_info.F,
-                                                       ODE_Solver_info.dY,
-                                                       ODE_Solver_info.index_ODE, mess);
-/*
-                ODE_Solver_Solve_LA_system(*ODE_Solver_info.Jacobian_ptr,
-                                           ODE_Solver_info.F,
-                                           ODE_Solver_info.dY, 1.0e-8, 1);
-*/ /*
-                ODE_Solver_Solve_LA_system_GSL(*ODE_Solver_info.Jacobian_ptr,
-                                               ODE_Solver_info.F,
-                                               ODE_Solver_info.dY, 1.0e-7, 1);
-*/
-//                wait_f_r();
+//                ODE_Solver_Solve_LA_system(*ODE_Solver_info.Jacobian_ptr,
+//                                           ODE_Solver_info.F,
+//                                           ODE_Solver_info.dY, 1.0e-10, mess);
+
+                ODE_Solver_Solve_LA_system_Gaussian(*ODE_Solver_info.Jacobian_ptr,
+                                                    ODE_Solver_info.F,
+                                                    ODE_Solver_info.dY, mess);
+
+//                ODE_Solver_Solve_LA_system_PDE_ODE_OAE(*ODE_Solver_info.Jacobian_ptr,
+//                                                       ODE_Solver_info.F,
+//                                                       ODE_Solver_info.dY,
+//                                                       ODE_Solver_info.index_ODE, mess);
+
+//                ODE_Solver_Solve_LA_system_GSL(*ODE_Solver_info.Jacobian_ptr,
+//                                               ODE_Solver_info.F,
+//                                               ODE_Solver_info.dY, 1.0e-7, mess);
+
                 //-----------------------------------------------------------------------
                 // update current solution
                 //-----------------------------------------------------------------------
@@ -3344,29 +3591,35 @@ namespace ODE_solver_Rec
             converged=1;
             
             for(int k=0; k<neq; k++) 
-                if( ODE_Solver_info.rel_vector[k]!=0.0 
-                   && (fabs(ODE_Solver_info.dY[k])>=
-                       1.15*max(ODE_Solver_info.rel_vector[k]*fabs(ODE_Solver_info.Sguessptr->y[k]), 
-                           ODE_Solver_info.abs_vector[k]) 
-                       ) 
-                   )
+            {
+                if( ODE_Solver_info.rel_vector[k]!=0.0 &&
+                    ( fabs(ODE_Solver_info.dY[k])>=
+                      max(ODE_Solver_info.rel_vector[k]*fabs(ODE_Solver_info.Sguessptr->y[k]),
+                          ODE_Solver_info.abs_vector[k]) ) )
                 { 
                     converged=0; 
-                    if(mess>=2) 
-                        cout << " " << k << " " << fabs(ODE_Solver_info.dY[k]) << " " 
+                    if(mess>=2) // && zout < 1500)
+                    {
+                        cout << neq << " " << ODE_Solver_info.nODE << " ";
+                        if(k<ODE_Solver_info.index_ODE) cout << " PDE: " << k << endl;
+                        else cout << " ODE/OAE: " << k-ODE_Solver_info.index_ODE << endl;
+                    
+                        cout << " errors= " << fabs(ODE_Solver_info.dY[k]) << " "
                              << ODE_Solver_info.rel_vector[k]
                                         *fabs(ODE_Solver_info.Sguessptr->y[k]) << " " 
                              << ODE_Solver_info.abs_vector[k] << " " 
                              << ODE_Solver_info.order << endl;
+                    }
                     
                     break; 
                 }
+            }
             
             if(Jac_loops>=Jac_loops_max)
             {
                 converged=1;
                 if(mess>=1) cout << " Reach maximal number of iterations ( "
-                     << Jac_loops_max << " )" << endl;
+                                 << Jac_loops_max << " )" << endl;
             }
             
             if(mess>=1) cout << "\033[2K" << " zout= " << zout 
@@ -3405,48 +3658,30 @@ namespace ODE_solver_Rec
     // This is the assumes structure: bc, 1, 2, ..., nPDE-3, nPDE-2, bc, nODE, nOAE. 
     //
     //==============================================================================================
+    // Apr 12th, 2019: overshooting allowed [BB & JC]
     // Oct 15th, 2013: added adaptive step-size control; Dz_in < Dz < Dz_max will be ensured;
     // to use this option make sure that NOT all relative errors are == 0
     // if this option is not required just set Dz_in==Dz_max (error control will have no effect)
     //==============================================================================================
-    int ODE_Solver_Solve_history_PDE_ODE_OAE(double zs, double zend,
-                                             double Dz_in, double Dz_max,
-                                             ODE_solver_Solution &Sz, 
-                                             ODE_Solver_data &ODE_Solver_info,
-                                             int nODE, int nOAE)
+    int ODE_Solver_Solve_history_PDE_ODE_OAE_run(double zs, double zend, double zcrit,
+                                                 double Dz_in, double Dz_max,
+                                                 ODE_Solver_data &ODE_Solver_info,
+                                                 int nODE, int nOAE, int setmaxorder)
     {   
-        if(ODE_Solver_info.Snewptr==NULL)
-        {
-            cout << " ODE_Solver_Solve_history_PDE_ODE_OAE ::"
-                 << " please set up the memory first! Exiting." 
-                 << endl;
-            exit(0);
-        }
-        //===========================================================================
-        // storing number of PDEs
-        //===========================================================================
-        set_equation_indices(Sz.y.size()-nODE-nOAE, nODE, nOAE, ODE_Solver_info);
-            
-        //===========================================================================
-        // define integration direction
-        //===========================================================================
-        if(zs>zend) ODE_Solver_info.direction=1;
-        else ODE_Solver_info.direction=-1;
-        
         //===========================================================================
         // setup
         //===========================================================================
         double zout=zs, zin=zs;
         double Dz_z=max(Dz_in/zs, ODE_Solver_info.Dz_z_last), Dz_z_max;
         int LAerror=0;
-        int maxorder=5;
-        int messflag=0;
+        int maxorder=setmaxorder;
+        int messflag=verbosity_ODE_solver, nsteps=0;
         
         //===========================================================================
         // set initial step-size
         //===========================================================================
-        if(zs!=0.0) Dz_z_max=fabs((zend-zs)/zs);
-        else Dz_z_max=fabs(zend-zs);
+        if(zs!=0.0) Dz_z_max=fabs((zcrit-zs)/zs);
+        else Dz_z_max=fabs(zcrit-zs);
         
         if(Dz_max!=0.0 && zs!=0.0) Dz_z_max=Dz_max/zs;
         
@@ -3462,28 +3697,28 @@ namespace ODE_solver_Rec
         do{ 
             if(ODE_Solver_info.direction==1) 
             {
-                if(zin<0.0) zout=max(zin*(1.0+Dz_z), zend);
-                else if(zin>ODE_Solver_info.tolSol) zout=max(zin*(1.0-Dz_z), zend);
-                else zout=max(-ODE_Solver_info.tolSol, zend);
+                if(zin<0.0) zout=max(zin*(1.0+Dz_z), zcrit);
+                else if(zin>ODE_Solver_info.tolSol) zout=max(zin*(1.0-Dz_z), zcrit);
+                else zout=max(-ODE_Solver_info.tolSol, zcrit);
             }
             else
             {
-                if(zin<-ODE_Solver_info.tolSol) zout=min(zin*(1.0-Dz_z), zend);
-                else if(zin>0.0) zout=min(zin*(1.0+Dz_z), zend);
-                else zout=min(ODE_Solver_info.tolSol, zend);
+                if(zin<-ODE_Solver_info.tolSol) zout=min(zin*(1.0-Dz_z), zcrit);
+                else if(zin>0.0) zout=min(zin*(1.0+Dz_z), zcrit);
+                else zout=min(ODE_Solver_info.tolSol, zcrit);
             }
+            // avoid taking tiny last step [JC Aug 2018]
+            if(abs(zcrit-zout)<=Dz_in*1.0e-2) zout=zcrit;
             
             LAerror=ODE_Solver_compute_new_Solution_PDE_ODE_OAE(ODE_Solver_info.order, zout,
                                                                 ODE_Solver_info.tolSol, 
                                                                 ODE_Solver_info, 
                                                                 ODE_Solver_info.Snewptr, 
-                                                                *ODE_Solver_info.Snptr, 
-                                                                *ODE_Solver_info.Snm1ptr, 
-                                                                *ODE_Solver_info.Snm2ptr, 
-                                                                *ODE_Solver_info.Snm3ptr, 
-                                                                *ODE_Solver_info.Snm4ptr, 
-                                                                *ODE_Solver_info.Snm5ptr);
+                                                                ODE_Solver_info.Snptr);
             
+            nsteps++;                  // count steps/attempts
+            Dz_z=fabs(zout/zin-1.0);   // save actual Dz_z
+
             if(LAerror==1)
             {
                 LAerror=0;
@@ -3497,33 +3732,34 @@ namespace ODE_solver_Rec
                 // estimate error and next possible stepsize
                 //--------------------------------------------------------
                 ODE_Solver_estimate_error_and_next_possible_step_size(ODE_Solver_info.order,
-                                                                      zin, zout, zend, Dz_z,
+                                                                      zin, zout, zcrit, Dz_z,
                                                                       Dz_z_max, ODE_Solver_info,
                                                                       *ODE_Solver_info.Snewptr,
-                                                                      *ODE_Solver_info.Snptr,
-                                                                      *ODE_Solver_info.Snm1ptr,
-                                                                      *ODE_Solver_info.Snm2ptr,
-                                                                      *ODE_Solver_info.Snm3ptr,
-                                                                      *ODE_Solver_info.Snm4ptr,
-                                                                      *ODE_Solver_info.Snm5ptr,
+                                                                      ODE_Solver_info.Snptr,
                                                                       messflag);
 
                 Dz_z=max(Dz_z, Dz_in/zout);
                 
                 //--------------------------------------------------------
+                // provide some feedback
+                //--------------------------------------------------------
+                if(verbosity_ODE_solver>1)
+                {
+                    cout << " Last attempted Dz_z = " << Dz_z << endl;
+                    cout << " Maximal Dz_z = " << fabs(Dz_max/zin) << endl;
+                    cout << " Minimal Dz_z = " << fabs(Dz_in/zin) << endl;
+                }
+
+                //--------------------------------------------------------
                 // accepting the current step
                 //--------------------------------------------------------
-                ODE_Solver_info.Sptr=ODE_Solver_info.Snm5ptr;
-                ODE_Solver_info.Snm5ptr=ODE_Solver_info.Snm4ptr;
-                ODE_Solver_info.Snm4ptr=ODE_Solver_info.Snm3ptr;
-                ODE_Solver_info.Snm3ptr=ODE_Solver_info.Snm2ptr;
-                ODE_Solver_info.Snm2ptr=ODE_Solver_info.Snm1ptr;
-                ODE_Solver_info.Snm1ptr=ODE_Solver_info.Snptr;
-                ODE_Solver_info.Snptr=ODE_Solver_info.Snewptr;
+                ODE_Solver_info.Sptr=ODE_Solver_info.Snptr[5];
+                for(int k=5; k>0; k--) ODE_Solver_info.Snptr[k]=ODE_Solver_info.Snptr[k-1];
+                ODE_Solver_info.Snptr[0]=ODE_Solver_info.Snewptr;
                 ODE_Solver_info.Snewptr=ODE_Solver_info.Sptr;
                 ODE_Solver_info.Sptr=NULL;
                 ODE_Solver_info.count++;
-                
+
                 if(ODE_Solver_info.count>=ODE_Solver_info.order+1)
                 { 
                     ODE_Solver_info.order=(int)min(ODE_Solver_info.order+1, maxorder); 
@@ -3537,56 +3773,133 @@ namespace ODE_solver_Rec
         while(ODE_Solver_info.direction*zout>ODE_Solver_info.direction*zend);
 
         //===========================================================================
-        // if run was accepted then Snptr contains new solution!!!
+        // save last step-size
         //===========================================================================
         ODE_Solver_info.Dz_z_last=Dz_z;
-        //
-        Sz.z=ODE_Solver_info.Snptr->z;
-        Sz.y=ODE_Solver_info.Snptr->y;
-        Sz.dy=ODE_Solver_info.Snptr->dy;
         
+        if(verbosity_ODE_solver>1)
+        {
+            cout << " Number of steps/attempts = " << nsteps << endl;
+            cout << " Next starting Dz_z = " << Dz_z << endl;
+            cout << " maximal Dz_z = " << Dz_max << endl;
+        }
+
         return 0;
     }
     
     
     //==============================================================================================
+    // driver routine with overshooting up to z==zcrit
+    //==============================================================================================
+    int ODE_Solver_Solve_history_PDE_ODE_OAE(double zs, double zend, double zcrit,
+                                             double Dz_in, double Dz_max,
+                                             ODE_solver_Solution &Sz,
+                                             ODE_Solver_data &ODE_Solver_info,
+                                             int nODE, int nOAE, int setmaxorder)
+    {
+        if(ODE_Solver_info.Snewptr==NULL)
+            throw_error("ODE_Solver_Solve_history_PDE_ODE_OAE",
+                        "please set up the memory first! Exiting.", 1);
+
+        if(verbosity_ODE_solver>0) cout << " computing solution " << endl;
+
+        //===========================================================================
+        // storing number of PDEs
+        //===========================================================================
+        int neq=Sz.y.size();
+        set_equation_indices(neq-nODE-nOAE, nODE, nOAE, ODE_Solver_info);
+
+        //===========================================================================
+        // define integration direction
+        //===========================================================================
+        double zlast=ODE_Solver_info.Snptr[0]->z;
+        if(zs>zend) ODE_Solver_info.direction=1;
+        else ODE_Solver_info.direction=-1;
+
+        if(ODE_Solver_info.direction*zs<ODE_Solver_info.direction*zlast)
+            throw_error("ODE_Solver_Solve_history_PDE_ODE_OAE",
+                        "this should never happen", 2);
+        
+        //===========================================================================
+        // check if run is needed [if order == 1 --> only one solution known]
+        //===========================================================================
+        if(ODE_Solver_info.direction*zend<ODE_Solver_info.direction*zlast ||
+           ODE_Solver_info.order==1)
+        {
+            if(verbosity_ODE_solver>0) cout << " calling solver " << endl;
+
+            ODE_Solver_Solve_history_PDE_ODE_OAE_run(zlast, zend, zcrit,
+                                                     Dz_in, Dz_max,
+                                                     ODE_Solver_info,
+                                                     nODE, nOAE, setmaxorder);
+        }
+
+        //===========================================================================
+        // interpolate or just copy solution
+        //===========================================================================
+        if(zend==ODE_Solver_info.Snptr[0]->z)
+        {
+            if(verbosity_ODE_solver>0) cout << " Copying solution " << endl;
+
+            Sz.z=zend;
+            Sz.y =ODE_Solver_info.Snptr[0]->y;
+            Sz.dy=ODE_Solver_info.Snptr[0]->dy;
+        }
+        else
+        {
+            if(verbosity_ODE_solver>0) cout << " Interpolating solution " << endl;
+
+            ODE_Solver_Interpolate_Solution(zend, ODE_Solver_info, Sz);
+        }
+
+        return 0;
+    }
+
+    //==============================================================================================
+    // driver routine without overshooting
+    //==============================================================================================
+    int ODE_Solver_Solve_history_PDE_ODE_OAE(double zs, double zend,
+                                             double Dz_in, double Dz_max,
+                                             ODE_solver_Solution &Sz,
+                                             ODE_Solver_data &ODE_Solver_info,
+                                             int nODE, int nOAE, int setmaxorder)
+    {
+        // call overshooting routine with zcrit == zend
+        return ODE_Solver_Solve_history_PDE_ODE_OAE(zs, zend, zend, Dz_in, Dz_max,
+                                                    Sz, ODE_Solver_info,
+                                                    nODE, nOAE, setmaxorder);
+    }
+
+    //==============================================================================================
     // to obtain interpolated solution between zs and ze. The solver should have been run before
     // and the solution at ze should be available already.
-    //----------------------------------------------------------------------------------------------
-    // Comment: use with caution...
     //==============================================================================================
     int ODE_Solver_Interpolate_Solution(double z,
-                                        const ODE_Solver_data &ODE_Solver_info,
-                                        vector<double> &yarr)
+                                        ODE_Solver_data &ODE_Solver_info,
+                                        ODE_solver_Solution &Sn)
     {
-        ODE_solver_Solution Sn_interpol=*ODE_Solver_info.Snptr;
-        
-        double zend=ODE_Solver_info.Snptr->z;
-        double zs=ODE_Solver_info.Snm1ptr->z;
-        if(ODE_Solver_info.order==2) zs=ODE_Solver_info.Snm2ptr->z;
-        else if(ODE_Solver_info.order==3) zs=ODE_Solver_info.Snm3ptr->z;
-        else if(ODE_Solver_info.order==4) zs=ODE_Solver_info.Snm4ptr->z;
-        else if(ODE_Solver_info.order==5) zs=ODE_Solver_info.Snm5ptr->z;
+        double zend=ODE_Solver_info.Snptr[0]->z;
+        double zs  =ODE_Solver_info.Snptr[ODE_Solver_info.order-1]->z;
 
         if(!(ODE_Solver_info.direction*zs>=ODE_Solver_info.direction*z &&
              ODE_Solver_info.direction*z>=ODE_Solver_info.direction*zend))
+            
+            throw_error("ODE_Solver_Interpolate_Solution", "not for extrapolation!", 1);
+
+        Sn.z=z;
+        ODE_Solver_interpolate(ODE_Solver_info.order, ODE_Solver_info.Snptr, Sn);
+        
+        //-----------------------------------------------------------------------
+        // call ODE setup on interpolated solution to get dy instead of interpol
+        // [JC: this also ensures that the ODE settings of user are updated...]
+        //-----------------------------------------------------------------------
+        ODE_solver_f(Sn.y.size(), z, &Sn.y[0], &Sn.dy[0], ODE_Solver_info);
+        
+        if(verbosity_ODE_solver>1)
         {
-            cerr << " ODE_Solver_Interpolate_Solution:: not for extrapolation! " << endl;
-            exit(1);
+            cout << " zs= " << zs << " z= " << z << " zend= " << zend << endl;
+            if(z<1.0e+4) wait_f_r();
         }
-        
-        Sn_interpol.z=z;
-        
-        ODE_Solver_extrapolate_ynp1(ODE_Solver_info.order,
-                                    Sn_interpol,
-                                    *ODE_Solver_info.Snptr,
-                                    *ODE_Solver_info.Snm1ptr,
-                                    *ODE_Solver_info.Snm2ptr,
-                                    *ODE_Solver_info.Snm3ptr,
-                                    *ODE_Solver_info.Snm4ptr,
-                                    *ODE_Solver_info.Snm5ptr);
-        
-        for(int k=0; k<(int)Sn_interpol.y.size(); k++) yarr[k]=Sn_interpol.y[k];
         
         return 0;
     }

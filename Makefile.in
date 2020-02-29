@@ -69,7 +69,8 @@ endif
 # passing the CosmoRec path on to the compiler
 #===============================================================================
 CXXFLAGSLOC = $(CXXFLAGS) $(USE_GRACE) $(USE_OPENMP) \
-              -D THERMALIZEPATH=\"$(PWD)/\"
+              -D THERMALIZEPATH=\"$(PWD)/\" \
+              -D BREMSSTRAHLUNGPATH=\"$(PWD)/Tools/Bremsstrahlung/\"
 
 #===============================================================================
 # Recfast++ part
@@ -110,8 +111,9 @@ OBJSDEV = $(TOOLS_DIR)/Simple_routines/File.o \
 	   $(TOOLS_DIR)/Hydrogenic/Recombination_Integrals.o \
 	   $(TOOLS_DIR)/Hydrogenic/Quadrupole_lines_HI.o \
 	   $(TOOLS_DIR)/Compton_Kernel/Compton_Kernel.o \
-	   $(TOOLS_DIR)/Bremsstrahlung/Bremsstrahlung.o 
-       
+	   $(TOOLS_DIR)/Bremsstrahlung/Bremsstrahlung.o \
+       $(TOOLS_DIR)/Bremsstrahlung/Gaunt_factor_th_interpolation.o
+
 OBJSPDE = ./Thermalization_Module/Solve_PDE.o \
         ./Thermalization_Module/define_PDE.o \
         ./Thermalization_Module/Thermalization_Tools/compute_Te.o \
@@ -147,9 +149,12 @@ CosmoTherm: CosmoThermlib CosmoTherm.o
 CosmoThermlib: $(OBJS)
 		@echo "\n Creating CosmoTherm library\n"
 		ar rvs ./libCosmoTherm.a $?
+		@echo "\n done...\n";
 
 Recfast++lib:
+		@echo "\n Creating Recfast++ library\n"
 		cd $(TOOLS_DIR)/Cosmology/Recfast++; make lib CC=$(CC);
+		@echo "\n done...\n";
 
 convertAniso: Recfast++lib $(OBJS) convert_Anisotropy_output.o
 	   	@echo "\n Linking convert_Anisotropy_output binary\n"
@@ -163,8 +168,37 @@ Sourcetermlib:
 		@echo "\ncreating source_term object files..."
 		cd ./Atomic_Source_Module/;
 		make lib CCC=$(CC) CC=$(CC) CXXFLAGS='$(CXXFLAGSLOC)' DEV_DIR=.$(TOOLS_DIR);
-		@echo "done...";
+		@echo "\n done...\n";
 		
+#===============================================================================
+# dependencies
+#===============================================================================
+./CosmoTherm.o: ./CosmoTherm.cpp \
+			    ./CosmoTherm_Plugins/functions_Aniso_runmodes.cpp \
+			    ./CosmoTherm_Plugins/global_functions.cpp \
+			    ./CosmoTherm_Plugins/global_variables.cpp \
+			    ./CosmoTherm_Plugins/initial_setup.cpp
+
+./Thermalization_Module/Solve_PDE.o: ./Thermalization_Module/Solve_PDE.cpp \
+			  ./Thermalization_Module/Solve_PDE_Plugins/Solve_PDE_CKS.cpp \
+			  ./Thermalization_Module/Solve_PDE_Plugins/Solve_PDE_Grace.cpp \
+			  ./Thermalization_Module/Solve_PDE_Plugins/Solve_PDE_initialization.cpp \
+			  ./Thermalization_Module/Solve_PDE_Plugins/Solve_PDE_Xi.cpp \
+              ./Thermalization_Module/Solve_PDE_Plugins/Solve_PDE_outputs.cpp
+
+./Thermalization_Module/define_PDE.o: ./Thermalization_Module/define_PDE.cpp \
+			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_CKS.cpp \
+			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_global_energetics.cpp \
+			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_heating.cpp \
+			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_initialization.cpp \
+			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_Kernel.cpp \
+			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_nu.cpp \
+			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_photon_injection_decay.cpp \
+			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_Ly_continuua.cpp \
+			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_variable_access_and_update.cpp \
+              ./Thermalization_Module/define_PDE_Plugins/define_PDE_collisions.cpp \
+              ./Thermalization_Module/define_PDE_Plugins/define_PDE_Xi.cpp
+
 #===============================================================================
 # rules
 #===============================================================================

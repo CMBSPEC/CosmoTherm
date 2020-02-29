@@ -7,9 +7,10 @@
 //
 // Author: Jens Chluba
 // first implementation: November 2002
-// last modification: June 2011
+// last modification: Aug 2018
 //
 //==================================================================================================
+// 03.08.2018: added Draine non-relativistic Gaunt factor
 
 #ifndef BREMSSTRAHLUNG_H
 #define BREMSSTRAHLUNG_H
@@ -20,11 +21,12 @@
 
 //==================================================================================================
 //
-// simple approximations according to Burigana and Hu
+// simple approximations according to Burigana, Hu and Draine
 //
 //==================================================================================================
-double Gaunt_nr(int Z, double xe, double Theta_e);
-double Gaunt_nr_app_Hu(double xe);
+double Gaunt_nr_Burigana(int Z, double xe, double Theta_e);
+double Gaunt_nr_Hu(double xe);
+double Gaunt_nr_Draine(int Z, double xe, double Theta_e);
 
 //==================================================================================================
 //
@@ -33,7 +35,6 @@ double Gaunt_nr_app_Hu(double xe);
 //==================================================================================================
 void Set_Zmax(int Zm);
 double Gaunt_nr_Itoh(int Z, double xe, double Theta_e);
-
 
 //==================================================================================================
 //
@@ -119,12 +120,6 @@ public:
     
     double Gaunt_nr_Itoh_interpol(int Z, double xe, double Theta_e, double *dr)
 	{ Set_Z(Z); return Gaunt_nr_Itoh_interpol(xe, Theta_e, dr);}
-    
-    double Gaunt_nr_app(int Z, double xe, double Theta_e)
-    { Set_Z(Z); return Gaunt_nr_app(xe, Theta_e);}
-    
-    double Gaunt_nr_app_Hu(int Z, double xe, double Theta_e)
-    {return Gaunt_nr_app_Hu(xe, Theta_e);}
 
     //==============================================================================================
     // to use these function Z has to be set seperatelly!
@@ -133,8 +128,6 @@ public:
     double Gaunt_nr_Itoh_dxe(double xe, double Theta_e);
     double Gaunt_nr_Itoh_dTheta_e(double xe, double Theta_e);
     double Gaunt_nr_Itoh_interpol(double xe, double Theta_e, double *dr);
-    double Gaunt_nr_app(double xe, double Theta_e);
-    double Gaunt_nr_app_Hu(double xe, double Theta_e);
 };
 //==================================================================================================
 
