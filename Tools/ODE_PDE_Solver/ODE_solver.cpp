@@ -873,8 +873,8 @@ namespace ODE_solver
         // r[i] is reset here
         // y[i] should contain the solution at z
         //===============================================================================
-        double y0=y[col], Dyj=y[col]*1.0e-8, eps=1.0e-12;
-        if(y0==0.0) Dyj=1.0e-8;
+        double y0=y[col], Dyj=y[col]*1.0e-4, eps=1.0e-14;
+        if(y0==0.0) Dyj=1.0e-4;
         
         vector<double> fp1(neq), f0(neq), fm1(neq);
 
@@ -2610,13 +2610,13 @@ namespace ODE_solver
         for(int row=0; row<neq; row++)
         if(fabs(JijN[row]-Jij[row])>fabs(eps*Jij[row]))
         {
-            cout << " Element " << row << " " << J
-                 << " inconsistent at relative level ~" << eps << endl;
+            cout << " Element (" << row << ", " << J
+                 << ") inconsistent at relative level >~" << eps << endl;
             cout << " User == " << Jij[row] << " || Numerical == " << JijN[row] << endl;
             cout << " neq == " << neq << " nODE == " << SD.nODE << endl;
             cout << " k_ODE == " << SD.index_ODE << " k_OAE == " << SD.index_OAE << endl;
 
-            wait_f_r();
+            //wait_f_r();
         }
 
         return;

@@ -399,7 +399,8 @@ void compute_boundary_condition_inner_y1(const vector<double> &xi,
 //
 //==================================================================================================
 void def_thermalization_matter_emission(double z, const vector<double> &xi,
-                                        vector<double> &Cem, vector<double> &Dem, bool reset=1)
+                                        vector<double> &Cem, vector<double> &Dem,
+                                        bool reset=1)
 {
     vars_PDE_def &DEF=Get_def_PDE();
     const define_PDE_runflags &runflags=DEF.runflags;
@@ -445,7 +446,8 @@ void compute_rho_derivative_emission(double z, double Drho,
     int nx=xi.size();
     //double dDrho=DEF.rho*1.0e-9;
     double dDrho=Drho*1.0e-6+1.0e-15;
-    
+    DEF.dDI_dzdrho_Lyc=0.0;
+
     //------------------------------------------------------------------------------------------
     // terms f(rho-Drho)
     //------------------------------------------------------------------------------------------
@@ -457,7 +459,6 @@ void compute_rho_derivative_emission(double z, double Drho,
     //------------------------------------------------------------------------------------------
     // terms from Lyc
     //------------------------------------------------------------------------------------------
-    DEF.dDI_dzdrho_Lyc=0.0;
     if(iV.include_Lyc_absorption)
     {
         update_all_Lyc_net_rates(DEF, yi);
@@ -974,6 +975,7 @@ void PDE_CODE_def(int neq, double z,
     else if(col==ind_Te)
     {
         compute_rho_derivative_emission(z, Drho, xi, yi, DEF.dCem_drho, DEF.dDem_drho, &f[ind_Te]);
+
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for default(shared)	
 #endif
@@ -1049,7 +1051,7 @@ void PDE_CODE_def(int neq, double z,
         // did partial integration by hand assuming Dn/npl << 1
         if(runflags.include_distortion_Te_cooling)
             f[ind_Te]+= xi[col]*DEF.Fx.xi_x[col]-4.0*DEF.rho;
-        
+
         double Cemtot=0.0;
         if(runflags.include_H_DCBR)
         {
@@ -1059,7 +1061,7 @@ void PDE_CODE_def(int neq, double z,
             if(iV.include_Lyc_absorption && runflags.Lyc_cooling)
                 f[ind_Te]+=compute_dI_dzdyi_Lyc(DEF, col, xi[col]);
         }
-        
+
         f[ind_Te]+=-Cemtot/(DEF.Th_g * DEF.dtau_C_dz);
         f[ind_Te]*= DEF.kappa_g_h * DEF.Int_wx3[col];
 

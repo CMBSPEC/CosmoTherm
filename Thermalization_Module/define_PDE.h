@@ -350,7 +350,7 @@ struct define_PDE_runflags
         Lyc_cooling=1;
         
         // settings for Jacobian matrix and population coupling
-        include_Xi_Dn_coupling=0;
+        include_Xi_Dn_coupling=1;
 
         // for compton scattering integrals
         indbuf_low=1;

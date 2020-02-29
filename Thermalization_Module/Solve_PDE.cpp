@@ -781,30 +781,30 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         update_ye(zout, dz);
         update_DGi_Integrals(Sol_D.xarr, Sz.y);
 
-        //================================================================================
-        // solve independent Xi
-        //================================================================================
-        SSI_PDE.update_Solution_Info(zout, Sz.y[nx], define_PDE::Get_Tg(),
-                                     define_PDE::Get_dXHI1s_dz_phot(),
-                                     define_PDE::Get_dXHeI1s_dz_phot(),
-                                     define_PDE::Get_dXHeII1s_dz_phot());
-
-        //evolve_Xi(zin, zout, outputs.DXi_file);
-        evolve_Xi_Recfast(zin, zout, outputs.DXi_file);
-
-        Set_vars_PDE_def(RTVars_II);
-        // advance solution
-        ODE_Solver_Solve_history_PDE_ODE_OAE(zin, zout, zcrit, Dzl, Dzm, Sz_II,
-                                             ODE_Solver_info_PDE_II, nODE, 0, maxorder);
-
-        // approximate update for ye-parameter & Gi integrals
-        update_ye(zout, dz);
-        update_DGi_Integrals(Sol_D.xarr, Sz_II.y);
-
-        //================================================================================
-        // return to the usual run settings
-        //================================================================================
-        Set_vars_PDE_def(RTVars);
+//        //================================================================================
+//        // solve independent Xi
+//        //================================================================================
+//        SSI_PDE.update_Solution_Info(zout, Sz.y[nx], define_PDE::Get_Tg(),
+//                                     define_PDE::Get_dXHI1s_dz_phot(),
+//                                     define_PDE::Get_dXHeI1s_dz_phot(),
+//                                     define_PDE::Get_dXHeII1s_dz_phot());
+//
+//        //evolve_Xi(zin, zout, outputs.DXi_file);
+//        evolve_Xi_Recfast(zin, zout, outputs.DXi_file);
+//
+//        Set_vars_PDE_def(RTVars_II);
+//        // advance solution
+//        ODE_Solver_Solve_history_PDE_ODE_OAE(zin, zout, zcrit, Dzl, Dzm, Sz_II,
+//                                             ODE_Solver_info_PDE_II, nODE, 0, maxorder);
+//
+//        // approximate update for ye-parameter & Gi integrals
+//        update_ye(zout, dz);
+//        update_DGi_Integrals(Sol_D.xarr, Sz_II.y);
+//
+//        //================================================================================
+//        // return to the usual run settings
+//        //================================================================================
+//        Set_vars_PDE_def(RTVars);
 
         //================================================================================
         double Tz=cosm.TCMB(zout);
@@ -895,7 +895,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         if (!(output_count%GR_output_step) && output_GRACE && GraceIsOpen())
             
             output_Grace(zout, write_JPEG_GRACE,
-                         Sol_D.xarr, Sz_II.y, Sz.y,
+//                         Sol_D.xarr, Sz_II.y, Sz.y,
+                         Sol_D.xarr, Sz.y, Sz_II.y,
                          xat_arr, Dn_atomic, Dn_atomic_S,
                          exten, output_count, hmode, path);
 #endif
