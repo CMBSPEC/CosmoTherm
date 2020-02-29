@@ -10,8 +10,9 @@
 // Author: Jens Chluba with contributions from Geoff Vasil at CITA
 //
 // First implementation: 12/01/2010
-// Last modification   : 06/01/2020
+// Last modification   : 01/03/2020
 //==================================================================================================
+// 01/03/2020: rework of setup parts and parameter communication [JC]
 // 06/01/2020: significant improvement of Matrix routines and more general solver [JC]
 // 31/03/2019: added Jacobian matrix setup check, which is useful for debugging [JC]
 // 07/02/2019: tidied up solver structures using pointers [JC]
