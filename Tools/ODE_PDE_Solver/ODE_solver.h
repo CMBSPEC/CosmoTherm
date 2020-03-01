@@ -130,6 +130,7 @@ namespace ODE_solver
         
         bool num_jac;
         bool check_jacobian; // to check consistency of Jacobian
+        double check_Jacobian_eps;
 
         ODE_solver_Solution Stemp;
         ODE_solver_Solution *Sptr;
@@ -176,6 +177,7 @@ namespace ODE_solver
             fcn_col_ptr=NULL;
             fcn_col_para_ptr=NULL;
             check_jacobian=0; // to check consistency of Jacobian
+            check_Jacobian_eps=1.0e-4;
         }
 
         void clear();

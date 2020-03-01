@@ -249,7 +249,7 @@ void set_linestyle(string focused_graphset, int color, double width, int style)
 void prepare_Grace_high_frequency(double xmax)
 {
     GracePrintf("ARRANGE(2, 2, 0.12, 0.1, 0.08)");
-    double xsplit=30.0;
+    double xsplit=60.0;
     
     //===============================================================
     //
@@ -549,7 +549,13 @@ void write_redshift_info(string position, string size, double zout)
     strs.precision(5);
     strs << scientific << define_PDE::Get_ye();
     dumstr=strs.str();
-    command+="\\1y\\s\\0e\\N = "+dumstr+"\"";
+    command+="\\1y\\s\\0e\\N = "+dumstr+"   ||   ";
+
+    strs.str("");
+    strs.precision(3);
+    strs << scientific << define_PDE::Get_Xe();
+    dumstr=strs.str();
+    command+="\\1X\\s\\0e\\N = "+dumstr+"\"";
     //==============================================================================================
     
     GracePrintf(command.c_str());
@@ -577,7 +583,7 @@ void output_Grace_high_frequency_case(double zout,
     
     GracePrintf("CLEAR STRING");
     write_title_string(0.66, 0.96, 1.3, Te_mode);
-    write_redshift_info("0.35, 0.875", "0.97", zout);
+    write_redshift_info("0.23, 0.875", "0.97", zout);
 
     //==============================================================================================
     // preparations for G0
@@ -859,7 +865,7 @@ void output_Grace_normal_output(double zout, bool write_to_disk,
     //==============================================================================================
     GracePrintf("CLEAR STRING");
     write_title_string(0.65, 0.95, 1.2, Te_mode);
-    write_redshift_info("0.25, 0.915", "0.96", zout);
+    write_redshift_info("0.1, 0.915", "0.96", zout);
 
     //==============================================================================================
     // preparations for G0

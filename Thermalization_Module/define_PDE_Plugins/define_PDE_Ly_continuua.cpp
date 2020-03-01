@@ -13,11 +13,11 @@ namespace add_Lyc_absorption_functions
     //==============================================================================================
     // settings
     //==============================================================================================
-    bool include_level_departure   =0;  // departure of poluations
+    bool include_level_departure   =1;  // departure of poluations
     bool include_departure_BB      =1;  // departure from blackbody part
-    bool include_HI_Lyc  =1;
+    bool include_HI_Lyc  =0;
     bool include_HeI_Lyc =1;
-    bool include_HeII_Lyc=1;
+    bool include_HeII_Lyc=0;
 
     //==============================================================================================
     // variables and functions
@@ -25,27 +25,26 @@ namespace add_Lyc_absorption_functions
     Photoionization_cross_section_SH LycHI(1, 0, 1, 1.0);
     Photoionization_cross_section_SH LycHeII(1, 0, 2, const_malpha_mp);
 
-    double smoothing_function(double nu_nuc){ return exp(-pow((nu_nuc-1.0)/0.02, 2)/2.0); }
+    double smoothing_function(double nu_nuc){ return exp(-pow((nu_nuc-1.0)/0.01, 2)/2.0); }
 
     double nu_ion_Lyc_HI(){ return LycHI.Get_nu_ionization(); }
     double sigma_Lyc_HI_nuc(){ return LycHI.sig_phot_ion_nuc(); }
     double sigma_Lyc_HI(double nu)
     {
-        //cout << nu/nu_ion_Lyc_HI() << endl;
-        //wait_f_r();
-        
         if(nu<=nu_ion_Lyc_HI())
             return sigma_Lyc_HI_nuc()*smoothing_function(nu/nu_ion_Lyc_HI());
         else return LycHI.sig_phot_ion(nu);
     }
     
-    double nu_ion_Lyc_HeI(){ return 26.6/13.6*LycHI.Get_nu_ionization(); }
+    //double nu_ion_Lyc_HeI(){ return 26.6/13.6*LycHI.Get_nu_ionization(); }
+    double nu_ion_Lyc_HeI(){ return 1.8081268264898094*LycHI.Get_nu_ionization(); } // Recfast++ ratio
     double sigma_Lyc_HeI_nuc(){ return LycHI.sig_phot_ion_nuc(); }
     double sigma_Lyc_HeI(double nu)
     {
         if(nu<=nu_ion_Lyc_HeI())
             return sigma_Lyc_HeI_nuc()*smoothing_function(nu/nu_ion_Lyc_HeI());
-        else return LycHI.sig_phot_ion(nu*13.6/26.6);
+        //else return LycHI.sig_phot_ion(nu*13.6/26.6);
+        else return LycHI.sig_phot_ion(nu/1.8081268264898094);
     }
 
     double nu_ion_Lyc_HeII(){ return LycHeII.Get_nu_ionization(); }
@@ -57,7 +56,9 @@ namespace add_Lyc_absorption_functions
         else return LycHeII.sig_phot_ion(nu);
     }
     
+    //==============================================================================================
     // g(T) == f(T) exp(-xc)
+    //==============================================================================================
     double gHI1s_eq(double T)
     {
         double mu_red=1.0/(1.0+const_me_mp);
@@ -67,17 +68,14 @@ namespace add_Lyc_absorption_functions
     
     double gHeI1s_eq(double T)
     {
-        double mu_red=1.0; // /(1.0+const_me_mp/const_malpha_mp);
+        //double mu_red=1.0/(1.0+const_me_mp/const_malpha_mp);
+        double mu_red=1.0/(1.0+const_me_mp); // to agree with current Recfast++ terms
         double qe=4.0*pow(TWOPI*const_me_gr*mu_red*const_kB*T/const_h/const_h, 1.5);
         return 1.0/qe;
     }
     
     double gHeII1s_eq(double T)
     {
-        //cout.precision(16);
-        //cout << scientific << const_h_kb*nu_ion_Lyc_HI()*1.3806503000000001e-23 << endl;
-        //exit(0);
-        
         double mu_red=1.0/(1.0+const_me_mp/const_malpha_mp);
         double qe=pow(TWOPI*const_me_gr*mu_red*const_kB*T/const_h/const_h, 1.5);
         return 1.0/qe;

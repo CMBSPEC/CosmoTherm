@@ -873,8 +873,8 @@ namespace ODE_solver
         // r[i] is reset here
         // y[i] should contain the solution at z
         //===============================================================================
-        double y0=y[col], Dyj=y[col]*1.0e-3, eps=1.0e-14;
-        if(y0==0.0) Dyj=1.0e-3;
+        double y0=y[col], Dyj=y[col]*1.0e-5, eps=1.0e-14;
+        if(y0==0.0) Dyj=1.0e-5;
         
         vector<double> fp1(neq), f0(neq), fm1(neq);
 
@@ -2603,12 +2603,12 @@ namespace ODE_solver
                               const vector<double> &Jij, ODE_Solver_data &SD)
     {
         vector<double> JijN(neq);
-        double eps=1.0e-6;
+        double eps=SD.check_Jacobian_eps;
 
         ODE_solver_jac_2p(neq, J, z, Dz, y, &JijN[0], SD);
 
         for(int row=0; row<neq; row++)
-        if(fabs(JijN[row]-Jij[row])>fabs(eps*Jij[row]))
+        if(fabs(JijN[row]-Jij[row])>fabs(eps*Jij[row]) && fabs(Jij[row])>1.0e-16)
         {
             cout << " Element (" << row << ", " << J
                  << ") inconsistent at relative level >~" << eps << endl;

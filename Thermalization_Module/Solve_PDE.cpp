@@ -719,15 +719,14 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
             if(zin<=2.0e+2) time_fac=15.0;
         }
         
-//        if(inp_dPDE.include_Lyc_absorption && zin<=1.0e+3)
-//        {
-//            time_fac=1.0;
-//            double xfac=Sol_D.xarr[nx-20]/Sol_D.xarr[nx-22];
-//            //(1+zin)/(1+zout)==xfac <--> zout == (1+zin)/xfac-1.0
-//            dz_z_curr=(xfac-1.0)/xfac*(1.0+zin)/zin;
-//        }
-
-//        time_fac=30.0;
+        if(inp_dPDE.include_Lyc_absorption && zin<=1.5e+4)
+        {
+            time_fac=1.0;
+            int nref=nx-30;
+            double xfac=Sol_D.xarr[nref]/Sol_D.xarr[nref-1];
+            //(1+zin)/(1+zout)==xfac <--> zout == (1+zin)/xfac-1.0
+            dz_z_curr=(xfac-1.0)/xfac*(1.0+zin)/zin;
+        }
 
         //================================================================================
         // set redshift variables
@@ -759,7 +758,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         
         if(inp_dPDE.include_Lyc_absorption && zin<1.0e+5) maxorder=4;
         if(inp_dPDE.include_photon_injection_decay && zin<1.0e+5) maxorder=4;
-        //if(inp_dPDE.include_Lyc_absorption && zin<1.0e+4) maxorder=2;
+        if(inp_dPDE.include_Lyc_absorption && zin<1.0e+4) maxorder=3;
 
         //--------------------------------------------------------------------------------
         // control overshooting
