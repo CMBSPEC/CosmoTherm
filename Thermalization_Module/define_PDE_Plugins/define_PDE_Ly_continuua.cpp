@@ -217,7 +217,7 @@ void update_all_Lyc_net_rates(vars_PDE_def &V, const vector<double> &yi)
 {
     V.dXHI1s_dz_phot  =compute_DXHI1s_Lyc_absorption  (V, yi);
     V.dXHeI1s_dz_phot =compute_DXHeI1s_Lyc_absorption (V, yi);
-    V.dXHeII1s_dz_phot=compute_DXHeII1s_Lyc_absorption(V, yi);
+    V.dXHeII1s_dz_phot=compute_DXHeII1s_Lyc_absorption(V, yi) - V.dXHeI1s_dz_phot;
     
     return;
 }

@@ -11,7 +11,8 @@ using namespace add_Lyc_absorption_functions;
 void add_1s_collisions(double z, vars_PDE_def &V, double &drho_dz, double dfXi_coll[])
 {
     if(V.inputs.initial.include_collisions==0) return;
-    
+//    if(z<=1.0e+4) return;
+
     double Ne=V.Ne, Np=V.Np; double Te=V.Te;
     double NHI1s =define_PDE::Get_NHI1s();
     double NHeI1s=define_PDE::Get_NHeI1s(), NHeII1s=define_PDE::Get_NHeII1s();
