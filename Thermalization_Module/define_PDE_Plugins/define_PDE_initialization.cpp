@@ -18,6 +18,8 @@ void initialze_PDE_def_vars_x(int emission_mode, const vector<double> &xa,
     int nx=xa.size();
     DEF.Cem.resize(nx, 0.0); DEF.Dem.resize(nx, 0.0);
     DEF.dCem_drho.resize(nx, 0.0); DEF.dDem_drho.resize(nx, 0.0);
+    DEF.dCem_dXi.resize(nx, 0.0); DEF.dDem_dXi.resize(nx, 0.0);
+    DEF.dCemtemp.resize(nx, 0.0); DEF.dDemtemp.resize(nx, 0.0);
 
     //==============================================================================================
     // BR, DC and Ly-c emission

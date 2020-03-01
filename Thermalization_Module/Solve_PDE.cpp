@@ -266,22 +266,22 @@ void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col)
     double XHeI =(ind_Te+1<*neq ? y[ind_Te+2] : -1.0);
     double XHeII=(ind_Te+1<*neq ? y[ind_Te+3] : -1.0);
 
-    if(Get_def_PDE().runflags.use_Xi_solutions)
-    {
-        XHI=SSI_Xi.Get_DXHI(*z)+Get_def_PDE().cosm->X1s(*z);
-        XHeI=SSI_Xi.Get_DXHeI(*z)+Get_def_PDE().cosm->XHeI1s(*z);
-        XHeII=SSI_Xi.Get_DXHeII(*z)+Get_def_PDE().cosm->XHeII1s(*z);
-
-        //cout << *z << " " << XHI << " " << XHeI << " " << XHeII << endl;
-        include_level_departure_on();
-        include_departure_BB_on();
-    }
+//    if(Get_def_PDE().runflags.use_Xi_solutions)
+//    {
+//        XHI=SSI_Xi.Get_DXHI(*z)+Get_def_PDE().cosm->X1s(*z);
+//        XHeI=SSI_Xi.Get_DXHeI(*z)+Get_def_PDE().cosm->XHeI1s(*z);
+//        XHeII=SSI_Xi.Get_DXHeII(*z)+Get_def_PDE().cosm->XHeII1s(*z);
+//
+//        //cout << *z << " " << XHI << " " << XHeI << " " << XHeII << endl;
+//        include_level_departure_on();
+//        include_departure_BB_on();
+//    }
     
     PDE_CODE_def(*neq, *z, Sol_ptr->xarr, Sol_ptr->yarr, Drho, XHI, XHeI, XHeII, *PDE_ptr, f, col);
     //PDE_CODE_def_no_Drho(*neq, *z, Sol_ptr->xarr, Sol_ptr->yarr, Drho, *PDE_ptr, f, col);
 
-    include_level_departure_off();
-    include_departure_BB_off();
+//    include_level_departure_off();
+//    include_departure_BB_off();
 
     return;
 }
@@ -706,7 +706,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
                                   cosm, zin, tols, ODE_Solver_info_PDE);
             
             if(zin<=5.0e+5) time_fac=10.0;
-            if(zin<=1.5e+3) time_fac=25.0;
+            if(zin<=1.5e+3) time_fac=15.0;
         }
 
         if(inp_dPDE.include_photon_injection_decay)
@@ -716,7 +716,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
             
             if(zin<=5.0e+5) time_fac=5.0;
             if(zin<=1.5e+3) time_fac=10.0;
-            if(zin<=2.0e+2) time_fac=30.0;
+            if(zin<=2.0e+2) time_fac=15.0;
         }
         
 //        if(inp_dPDE.include_Lyc_absorption && zin<=1.0e+3)
@@ -766,8 +766,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         //--------------------------------------------------------------------------------
         double zcrit=0.0; //( RP.do_XH_XHe ? zout : 0.0 ); zout; //
 
-        if(inp_dPDE.include_Lyc_absorption && zin<=1.0e+5) zcrit=zout;
-        if(inp_dPDE.include_photon_injection_decay && zin<=1.0e+5) zcrit=zout;
+        if(inp_dPDE.include_Lyc_absorption && zin<=2.0e+3) zcrit=zout;
+        if(inp_dPDE.include_photon_injection_decay && zin<=2.0e+3) zcrit=zout;
             
         //================================================================================
         // this is where the ODE is solved

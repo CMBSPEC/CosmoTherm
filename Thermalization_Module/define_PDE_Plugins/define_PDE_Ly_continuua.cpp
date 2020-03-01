@@ -14,7 +14,7 @@ namespace add_Lyc_absorption_functions
     // settings
     //==============================================================================================
     bool include_level_departure   =0;  // departure of poluations
-    bool include_departure_BB      =0;  // departure from blackbody part
+    bool include_departure_BB      =1;  // departure from blackbody part
     bool include_HI_Lyc  =1;
     bool include_HeI_Lyc =1;
     bool include_HeII_Lyc=1;
@@ -112,7 +112,7 @@ void add_Lyc_absorption_species(int k, double x, double xc, double Tg, double rh
     //-----------------------------------------------------------------
     double xe=x/rho, xec=xc/rho;
 
-    // chemical potential and derivative d(muc+xe)/drho
+    // chemical potential
     double muc=(include_level_departure ? log(N1s/NeNc_gT)-xec : 0.0    );
 
     // departure from equilibrium with respect to bb part

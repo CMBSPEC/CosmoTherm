@@ -873,8 +873,8 @@ namespace ODE_solver
         // r[i] is reset here
         // y[i] should contain the solution at z
         //===============================================================================
-        double y0=y[col], Dyj=y[col]*1.0e-4, eps=1.0e-14;
-        if(y0==0.0) Dyj=1.0e-4;
+        double y0=y[col], Dyj=y[col]*1.0e-3, eps=1.0e-14;
+        if(y0==0.0) Dyj=1.0e-3;
         
         vector<double> fp1(neq), f0(neq), fm1(neq);
 

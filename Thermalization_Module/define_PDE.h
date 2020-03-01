@@ -408,7 +408,7 @@ struct vars_PDE_def
     //==============================================================================================
     // add Ci, Di for matter-photon emission processes to handle derivatives and integrals better
     //==============================================================================================
-    vector<double> Cem, Dem, dCem_drho, dDem_drho;
+    vector<double> Cem, Dem, dCem_drho, dDem_drho, dCem_dXi, dDem_dXi, dCemtemp, dDemtemp;
     vector<double> Int_wx2, Int_wx3;  // weights for energy and number density integrals
 
     //==============================================================================================
