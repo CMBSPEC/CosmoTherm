@@ -677,7 +677,7 @@ void compute_rho_derivative_emission(double z, double Drho,
 
     int nx=xi.size();
     double XHI=define_PDE::Get_XHI(), XHeI=define_PDE::Get_XHeI(), XHeII=define_PDE::Get_XHeII(), f[4];
-    double dDrho=Drho*1.0e-6+1.0e-16;
+    double dDrho=Drho*1.0e-8+1.0e-16;
     DEF.dDI_dzdrho_Lyc=0.0;
 
     //==========================================================================================
@@ -747,7 +747,7 @@ void compute_Xi_derivative_emission(double z, int iX,
 
     int nx=xi.size();
     double XHI=XHI0, XHeI=XHeI0, XHeII=XHeII0, f[4];
-    double DXi, eps=1.0e-6, drho_dzdXi;
+    double DXi, eps=1.0e-8, drho_dzdXi;
 
     //==========================================================================================
     // terms f(Xi-DXi)
