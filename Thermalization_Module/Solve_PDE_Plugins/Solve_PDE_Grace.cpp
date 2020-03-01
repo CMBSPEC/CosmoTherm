@@ -79,10 +79,11 @@ void add_vertical_lines_H_He(string set, bool include_HeII,
                              double yl=-1.0e+10, double yu=1.0e+10)
 {
     double Tz=define_PDE::Get_Tz();
-    add_vertical_line(set, 13.6*const_e/const_kB/Tz, yl, yu);
-    add_vertical_line(set, 26.6*const_e/const_kB/Tz, yl, yu);
-    //if(include_HeII) add_vertical_line(set, 4*13.6*const_e/const_kB/Tz, yl, yu);
-    add_vertical_line(set, 4*13.6*const_e/const_kB/Tz, yl, yu);
+    using namespace add_Lyc_absorption_functions;
+
+    add_vertical_line(set, nu_ion_Lyc_HI()*const_h/const_kB/Tz, yl, yu);
+    add_vertical_line(set, nu_ion_Lyc_HeI()*const_h/const_kB/Tz, yl, yu);
+    add_vertical_line(set, nu_ion_Lyc_HeII()*const_h/const_kB/Tz, yl, yu);
 
     return;
 }
