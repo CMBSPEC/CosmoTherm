@@ -169,6 +169,7 @@ void add_1s_collisions(double z, double NH, double dt_dz,
     xec=const_h_kb*nu_ion_Lyc_HeI()/Te;
     DR= CicHeI * (NHeI1s_eq -NHeI1s *exp(-xec)) * dt_dz;
     dfXi_coll[1]+=DR/NH;
+    dfXi_coll[2]-=DR/NH;
 
     xec=const_h_kb*nu_ion_Lyc_HeII()/Te;
     DR= CicHeII* (NHeII1s_eq-NHeII1s*exp(-xec)) * dt_dz;

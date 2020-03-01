@@ -611,6 +611,13 @@ void include_level_departure_off();
 void include_departure_BB_on();
 void include_departure_BB_off();
 
+namespace add_Lyc_absorption_functions
+{
+    double nu_ion_Lyc_HI();
+    double nu_ion_Lyc_HeI();
+    double nu_ion_Lyc_HeII();
+}
+
 #endif
 
 //==================================================================================================

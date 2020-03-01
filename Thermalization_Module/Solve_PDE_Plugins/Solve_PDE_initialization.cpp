@@ -301,9 +301,10 @@ void update_errors_Lyc_all(const vector<double> &xa,
     int nx=xa.size();
     update_errors_Lyc(cosm, z, nx, tols);
 
-    double xHI  =13.6/const_kB/Tg;
-    double xHeI =26.6/const_kB/Tg;
-    double xHeII=54.4/const_kB/Tg;
+    using namespace add_Lyc_absorption_functions;
+    double xHI  =nu_ion_Lyc_HI()*const_h/const_kB/Tg;
+    double xHeI =nu_ion_Lyc_HeI()*const_h/const_kB/Tg;
+    double xHeII=nu_ion_Lyc_HeII()*const_h/const_kB/Tg;
     double up_down_factor=1.5;
     double precision_fac=5.0;
 

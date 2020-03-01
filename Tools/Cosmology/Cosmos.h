@@ -432,6 +432,7 @@ public:
     double NHeI(double z);                                                          // number density of HeI    1/cm^3
     double NHeII(double z);                                                         // number density of HeII   1/cm^3
     double NHeIII(double z);                                                        // number density of HeIII  1/cm^3
+    double XHeIII(double z) { return NHeIII(z)/NH(z); }
     //
     double fHe(double Ypv){ return Ypv/(4.0*fac_mHemH)/(1.0-Ypv); }                 // nHe/nH
     double fHe()          { return fHe(Y_p); }                                      // nHe/nH
