@@ -1,6 +1,6 @@
 //===========================================================================================
 // Author: Jens Chluba
-// Last modification: Feb 2018
+// Last modification: Jan 2020
 // CITA, University of Toronto
 // All rights reserved.
 //===========================================================================================
@@ -21,7 +21,6 @@
 #include "DM_annihilation_decay.Recfast.h"
 
 using namespace std;
-using namespace RECFAST_physical_constants; // defined in constants.Recfast.h
 using namespace Recfastpp_Cosmology;        // defined in cosmology.Recfast.h
 
 bool RECFAST_add_excitations=1;             // switch the effect of extra excitations on/off
@@ -64,9 +63,9 @@ void evaluate_ionization_heating_excitation_terms(double z, double Hz,
     //=======================================================================================
     // return different terms (HeI, HI, Te)
     //=======================================================================================
-    fvec[0]+=bHe_ion/24.6*fHe/(1.0+fHe)*dE_dz;
-    fvec[1]+=bHI_ion/13.6    /(1.0+fHe)*dE_dz;
-    fvec[2]+=fheat*b_heat*dE_dz;
+    fvec[0]+=-bHI_ion/13.6    /(1.0+fHe)*dE_dz;
+    //fvec[1]+=-bHe_ion/24.6*fHe/(1.0+fHe)*dE_dz;
+    fvec[4]+=fheat*b_heat*dE_dz;
     
     //=======================================================================================
     // additional excitations
@@ -76,8 +75,8 @@ void evaluate_ionization_heating_excitation_terms(double z, double Hz,
         double bHe_ex=branching_ex_Chen(xHep/fHe);
         double bHI_ex=branching_ex_Chen(xp);
         
-        fvec[0]+=(1.0-CHe)*bHe_ex/21.0*fHe/(1.0+fHe)*dE_dz;
-        fvec[1]+=(1.0-CH )*bHI_ex/10.2    /(1.0+fHe)*dE_dz;
+        fvec[0]+=-(1.0-CH )*bHI_ex/10.2    /(1.0+fHe)*dE_dz;
+        //fvec[1]+=-(1.0-CHe)*bHe_ex/21.0*fHe/(1.0+fHe)*dE_dz;
     }
 
     return;

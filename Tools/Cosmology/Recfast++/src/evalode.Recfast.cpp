@@ -30,8 +30,6 @@
 #include "Reionization.Recfast.h"
 
 using namespace std;
-using namespace RECFAST_physical_constants; // defined in constants.Recfast.h
-using namespace RECFAST_atomic_constants;   // defined in constants.Recfast.h
 using namespace Recfastpp_Cosmology;        // defined in cosmology.Recfast.h
 
 //========================================================================================
@@ -54,13 +52,10 @@ double Boltzmann(double E, double T ){ return max(1.0e-300, exp(-E/(RF_kBoltz*T)
 //========================================================================================
 // Saha-Boltzmann factor for detailed balance relations
 //========================================================================================
-double SahaBoltz(double gi, double gc, double ge, double E_ion, double T)
+double SahaBoltz(double gi, double gc, double ge, double E_ion, double mu_red, double T)
 {
-    //double c1 = (RF_hPlanck/(2.0*RF_PI*RF_mElect)) * (RF_hPlanck/RF_kBoltz);
-    //double c1 = 1.0/(2.0*RF_PI*2.8645785911942749e+09 * 1.0e+4); // without mu_red_H
-    double c1 = 1.0/(2.0*RF_PI*2.8630193421268959e+09 * 1.0e+4); // with mu_red_H
-    return (ge * gi/(2.0*gc) * pow(c1, 1.5) * pow(T, -1.5)
-               * exp(min(680.0, E_ion/(RF_kBoltz*T))) );
+    double qe = pow(2.0*RF_PI*RF_mElect*mu_red*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck), 1.5);
+    return ge * gi/(2.0*gc) / qe * exp(min(680.0, E_ion/(RF_kBoltz*T)));
 }
 
 //========================================================================================
@@ -76,7 +71,7 @@ double alphaH_func(double TM)
 // photo-ionization rate HI where T=TM or Tr depending on the setting of 'eval_ion_Tr'
 //----------------------------------------------------------------------------------------
 double betaH_func(double T)
-{ return alphaH_func(T)/SahaBoltz(2.0, 1.0, 1.0, RF_EionH2s, T); }
+{ return alphaH_func(T)/SahaBoltz(2.0, 1.0, 1.0, RF_EionH2s, 1.0/(1.0+RF_me_mp), T); }
 
 //========================================================================================
 // case B recombination rate for neutral Helium (in m^3 / s)
@@ -92,174 +87,14 @@ double alphaHe_func(double TM)
 // photo-ionization rate HeI where T=TM or Tr depending on the setting of 'eval_ion_Tr'
 //----------------------------------------------------------------------------------------
 double betaHe_func(double T)
-{ return alphaHe_func(T)/SahaBoltz(1.0, 2.0, 1.0, RF_EionHe2s, T); }
+{ return alphaHe_func(T)/SahaBoltz(1.0, 2.0, 1.0, RF_EionHe2s, 1.0/(1.0+RF_me_malp), T); }
 
 //========================================================================================
 // evaluation of Recfast-system
 //========================================================================================
 void evaluate_Recfast_System(double z, double y[], double fvec[], int n)
 {
-    //====================================================================================
-    // standard variables
-    //====================================================================================
-    double xe, xp, xHep, nH1, nHe1;
-    double TR, TM, Comp;
-    double Hz, t_cos;        // Hubble and cosmic time
-    
-    double nHTot, fHe;       // number of H nuclei and NHe/NH
-    double alphaH, betaH;    // recombination and photo-ionization rates
-    double alphaHe, betaHe;  // recombination and photo-ionization rates
-    double BH, BHe, BHe2p2s; // Boltzmann and detailed balance factors
-    
-    double KH, KHe;          // Sobolev-terms for helium and hydrogen Ki = tauS/(A1g NH1).
-                             // This is related to the effective Lyman-alpha transition
-                             // rate A1g_eff = PS A1g as Ki ~ (A1g_eff NH1)^-1
-
-    double CH, CHe;          // Peebles inhibition factors for HeI & HI
-    
-    //====================================================================================
-    // get Hubble & NH
-    //====================================================================================
-    Hz=H_z(z);
-    nHTot = NH(z);
-    fHe = f_He();
-    
-    //====================================================================================
-    // set variables
-    //====================================================================================
-    xHep = y[0]; 
-    xp   = y[1];
-    TM   = y[2];
-    t_cos= y[3];
-    xe   = xp+xHep;
-    
-    nH1 = (1.0-xp)*nHTot;
-    nHe1 = nHTot*(fHe-xHep);
-    
-    //====================================================================================
-    // radiation temperature at z
-    //====================================================================================
-    TR = TCMB(z);
-    
-    //====================================================================================
-    // Compton-cooling term
-    //====================================================================================
-    Comp = 8.0*RF_sigmaT*RF_aRad*pow(TR, 4)/(3.0*Hz*(1.0+z)*RF_mElect*RF_cLight);
-    
-    //====================================================================================
-    // added variables to include variation of fundamental constants (Oct-Dec 2016, LH)
-    //====================================================================================
-    Variables_Fund_Consts VCD=Variables_Fund_Consts();
-    Set_var_const_scale_factors(z, VCD);
-
-    // rescale local variables
-    double A2s1sH=RF_Lam2s1sH*VCD.fA2g, A2s1sHe=RF_Lam2s1sHe*VCD.fA2g;
-    double lambda21H=RF_LyalphaH/VCD.fl, lambda21He=RF_LyalphaHe/VCD.fl;
-    double TMeval=TM/VCD.fT, TReval=TR/VCD.fT;
-    Comp*=VCD.fC;
-
-    //====================================================================================
-    // H recombination coefficient (including fugde-factor F~1.14)
-    //====================================================================================
-    alphaH = alphaH_func(TMeval);
-
-    //====================================================================================
-    // He recombination coefficient
-    //====================================================================================
-    alphaHe = alphaHe_func(TMeval);
-
-    //====================================================================================
-    // photo-ionization rates and Boltzmann factors
-    //====================================================================================
-    if(RecVars.eval_ion_Tr) // should be evaluated at T=TR to be physically consistent!
-    {
-        BH  = Boltzmann(RF_E2s1sH,  TReval);
-        betaH  = betaH_func(TReval);
-
-        BHe = Boltzmann(RF_E2s1sHe, TReval);
-        // energy levels of HeI 2s and 2p differ -> 2. boltzmann factor
-        BHe2p2s = 1.0/Boltzmann(RF_E2p2sHe, TReval);
-        betaHe  = betaHe_func (TReval);
-    }
-    else // this is the usual (but incorrect) evaluation that Recfast would do T==TM
-    {
-        BH  = Boltzmann(RF_E2s1sH,  TMeval);
-        betaH  = betaH_func (TMeval);
-
-        BHe = Boltzmann(RF_E2s1sHe, TMeval);
-        // energy levels of HeI 2s and 2p differ -> 2. boltzmann factor
-        BHe2p2s = 1.0/Boltzmann(RF_E2p2sHe, TMeval);
-        betaHe  = betaHe_func (TMeval);
-    }
-    
-    //====================================================================================
-    // Explicit rescalings for photo-ionization and recombination coefficients (added LH)
-    //====================================================================================
-    alphaH*=VCD.fAp; alphaHe*=VCD.fAp;
-    betaH *=VCD.fBp; betaHe *=VCD.fBp;
-
-    //====================================================================================
-    // Sobolev-terms for helium and hydrogen Ki = tauS/(A1g NH1) == lam^3/ [8 pi H]
-    //====================================================================================
-    KHe = pow(lambda21He, 3)/(Hz*8.0*RF_PI);
-    KH  = pow(lambda21H , 3)/(Hz*8.0*RF_PI);
-    
-    //====================================================================================
-    // Inhibition factors for HeI & HI
-    //====================================================================================
-    CHe = (1.0+KHe*A2s1sHe*nHe1*BHe2p2s)/(1.0+KHe*(A2s1sHe+betaHe)*nHe1*BHe2p2s);
-    CH  = (1.0+KH *A2s1sH *nH1         )/(1.0+KH *(A2s1sH +betaH )*nH1         );
-    
-    //====================================================================================
-    // derivatives; 1 == He, 2 == H,  3 == TM, 4 == t_cos
-    //====================================================================================
-    fvec[0] = (alphaHe*xe*xHep*nHTot - betaHe*(fHe-xHep)*BHe)*CHe/((1.0+z)*Hz);
-    fvec[1] = (alphaH *xe*xp  *nHTot - betaH *(1.0-xp  )*BH )*CH /((1.0+z)*Hz);
-    fvec[2] = Comp*xe/(1.0+xe+fHe)*(TM-TR) + 2.0*TM/(1.0+z);
-    fvec[3] = -1.0/(Hz*(1.0+z));
-
-    //====================================================================================
-    // add terms due to DM annihilation
-    //====================================================================================
-    if(RecVars.f_ann>0.0)
-        evaluate_DM_annihilation_terms(z, Hz, xp, xHep, CHe, CH, RecVars.f_ann, fvec);
-    
-    //====================================================================================
-    // add terms due to DM decay
-    //====================================================================================
-    if(RecVars.f_dec>0.0)
-        evaluate_DM_decay_terms(z, Hz, t_cos, xp, xHep, CHe, CH,
-                                RecVars.f_dec, RecVars.Gamma_dec, fvec);
-    
-    //====================================================================================
-    // add terms due to magnetic field heating
-    //====================================================================================
-    if(RecVars.B0>0.0)
-        evaluate_magnetic_field_heating_RF(z, Hz, fHe, nHTot, xp, xHep,
-                                           TM, nHTot/(1.0-Y_p()),
-                                           RecVars.B0, RecVars.nB, fvec);
-
-    //====================================================================================
-    // add simple reionization model
-    //====================================================================================
-    if(RecVars.reion_model>0)
-        evaluate_reionization_terms(z, Hz, xp, xHep, CHe, CH, fvec);
-
-    //====================================================================================
-    // add collisional processes for cases with potentially lots of heating
-    //====================================================================================
-    if(RecVars.B0>0.0 || RecVars.f_ann>0.0 || RecVars.f_dec>0.0 || RecVars.reion_model>0)
-        evaluate_magnetic_field_heating_RF_colls(z, Hz, fHe, nHTot, xp, xHep, TM, fvec);
-
-    return;
-}
-
-//========================================================================================
-// evaluation of Recfast-system using HI, HeI and HeII
-//========================================================================================
-void evaluate_Recfast_System_HIHeIHeII(double z, double y[], double fvec[], int n)
-{
-    if(n!=5) cerr << " evaluate_Recfast_System_HIHeIHeII:: check system " << endl;
+    if(n!=6) throw_error_RF("evaluate_Recfast_System", "check system", 1);
     
     //====================================================================================
     // standard variables
@@ -302,11 +137,11 @@ void evaluate_Recfast_System_HIHeIHeII(double z, double y[], double fvec[], int 
     xHI   = y[0];
     xHeI  = y[1];
     xHeII = y[2];
-    TM    = y[3];
-    t_cos = y[4];
+    xHeIII= y[3];
+    TM    = y[4];
+    t_cos = y[5];
 
     xHII  = 1.0-xHI;
-    xHeIII= fHe-xHeI-xHeII;
     xe    = xHII+xHeII+2.0*xHeIII;
     
     nHI   = xHI   *nH;
@@ -333,7 +168,7 @@ void evaluate_Recfast_System_HIHeIHeII(double z, double y[], double fvec[], int 
 
     // rescale local variables
     A2gHI=RF_Lam2s1sH*VCD.fA2g; A2gHeI=RF_Lam2s1sHe*VCD.fA2g; A2gHeII=RF_Lam2s1sHeII*VCD.fA2g;
-    lam21HI=RF_LyalphaH/VCD.fl; lam21HeI=RF_LyalphaHe/VCD.fl; lam21HeII=lam21HI/4.0;
+    lam21HI=RF_LyalphaH/VCD.fl; lam21HeI=RF_LyalphaHe/VCD.fl; lam21HeII=lam21HI*muH_muHe/4.0;
     TMeval=TM/VCD.fT, TReval=TR/VCD.fT;
     Comp*=VCD.fC;
 
@@ -395,42 +230,61 @@ void evaluate_Recfast_System_HIHeIHeII(double z, double y[], double fvec[], int 
     fvec[0] = (alphaHI  *xe*xHII  *nH - betaHI  *xHI  *BHI  )*CHI  * dt_dz;
     fvec[1] = (alphaHeI *xe*xHeII *nH - betaHeI *xHeI *BHeI )*CHeI * dt_dz;
     fvec[2] = (alphaHeII*xe*xHeIII*nH - betaHeII*xHeII*BHeII)*CHeII* dt_dz - fvec[1];
-    fvec[3] = Comp*xe/(1.0+xe+fHe)*(TM-TR) + 2.0*TM/(1.0+z);
-    fvec[4] = dt_dz;
-/*
+    fvec[3] =-(alphaHeII*xe*xHeIII*nH - betaHeII*xHeII*BHeII)*CHeII* dt_dz;
+    fvec[4] = Comp*xe/(1.0+xe+fHe)*(TM-TR) + 2.0*TM/(1.0+z);
+    fvec[5] = dt_dz;
+
     //====================================================================================
     // add terms due to DM annihilation
     //====================================================================================
-    if(RecVars.f_ann>0.0)
-        evaluate_DM_annihilation_terms(z, Hz, xp, xHeII, CHeI, CHI, RecVars.f_ann, fvec);
+//    if(RecVars.f_ann>0.0)
+//        evaluate_DM_annihilation_terms(z, Hz, xHII, xHeII, CHeI, CHI, RecVars.f_ann, fvec);
     
     //====================================================================================
     // add terms due to DM decay
     //====================================================================================
-    if(RecVars.f_dec>0.0)
-        evaluate_DM_decay_terms(z, Hz, t_cos, xp, xHeII, CHeI, CHI,
-                                RecVars.f_dec, RecVars.Gamma_dec, fvec);
+//    if(RecVars.f_dec>0.0)
+//        evaluate_DM_decay_terms(z, Hz, t_cos, xHII, xHeII, CHeI, CHI,
+//                                RecVars.f_dec, RecVars.Gamma_dec, fvec);
     
     //====================================================================================
     // add terms due to magnetic field heating
     //====================================================================================
-    if(RecVars.B0>0.0)
-        evaluate_magnetic_field_heating_RF(z, Hz, fHe, nH, xp, xHeII,
-                                           TM, nH/(1.0-Y_p()),
-                                           RecVars.B0, RecVars.nB, fvec);
+//    if(RecVars.B0>0.0)
+//        evaluate_magnetic_field_heating_RF(z, Hz, fHe, nH, xHII, xHeII,
+//                                           TM, nH/(1.0-Y_p()),
+//                                           RecVars.B0, RecVars.nB, fvec);
 
     //====================================================================================
     // add simple reionization model
     //====================================================================================
-    if(RecVars.reion_model>0)
-        evaluate_reionization_terms(z, Hz, xp, xHeII, CHeI, CHI, fvec);
+//    if(RecVars.reion_model>0)
+//        evaluate_reionization_terms(z, Hz, xHII, xHeII, CHeI, CHI, fvec);
 
     //====================================================================================
     // add collisional processes for cases with potentially lots of heating
     //====================================================================================
-    if(RecVars.B0>0.0 || RecVars.f_ann>0.0 || RecVars.f_dec>0.0 || RecVars.reion_model>0)
-        evaluate_magnetic_field_heating_RF_colls(z, Hz, fHe, nH, xp, xHeII, TM, fvec);
-*/
+//    if(RecVars.B0>0.0 || RecVars.f_ann>0.0 || RecVars.f_dec>0.0 || RecVars.reion_model>0)
+//        evaluate_magnetic_field_heating_RF_colls(z, Hz, fHe, nH, xHII, xHeII, TM, fvec);
+
+    return;
+}
+
+//========================================================================================
+// function call without HeIII evolution
+//========================================================================================
+void evaluate_Recfast_System_HIHeIHeII(double z, double y[], double f[], int n)
+{
+    static double yp[6], fp[6];
+
+    yp[0]=y[0];                                     // H
+    yp[1]=y[1]; yp[2]=y[2]; yp[3]=f_He()-y[1]-y[2]; // He
+    yp[4]=y[3]; yp[5]=y[4];                         // TM and t_cos
+
+    evaluate_Recfast_System(z, yp, fp, 6);
+
+    f[0]=fp[0]; f[1]=fp[1]; f[2]=fp[2]; f[3]=fp[4]; f[4]=fp[5];
+
     return;
 }
 
@@ -452,6 +306,7 @@ void set_rescaling(double ff){ fcn_rescaled_fac=ff; return; }
 
 void fcn_rescaled(int *neq, double *z, double *y, double *f)
 {
+    throw_error_RF("fcn_rescaled", "not working yet!", 1);
     evaluate_Recfast_System(*z, y, f, *neq);
     f[1]*=fcn_rescaled_fac;
     return;

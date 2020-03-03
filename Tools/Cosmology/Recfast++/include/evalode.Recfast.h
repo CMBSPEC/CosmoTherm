@@ -30,10 +30,7 @@ const RecPars& Get_evalode_Vars();
 // evaluation of Recfast-system
 //========================================================================================
 void evaluate_Recfast_System(double z, double y[], double fvec[], int n);
-
-//========================================================================================
-// evaluation of Recfast-system using HI, HeI and HeII
-//========================================================================================
+// function call without HeIII evolution
 void evaluate_Recfast_System_HIHeIHeII(double z, double y[], double fvec[], int n);
 
 //========================================================================================

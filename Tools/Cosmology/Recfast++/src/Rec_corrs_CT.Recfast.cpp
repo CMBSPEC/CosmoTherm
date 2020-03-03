@@ -102,6 +102,37 @@ void read_recombination_correction(int mflag)
 }
 
 //========================================================================================
+double interpolate_data_old(double z,int cflag)
+{
+    //====================================================================================
+    // find next k index with z>z(k)
+    //====================================================================================
+    while(z<=Rec_corrs_CT_Data[Rec_corrs_CT_start_index][0]) Rec_corrs_CT_start_index++;
+    
+    //====================================================================================
+    // simple linear interpolation [added LH]
+    //====================================================================================
+    // since we have three different sets to interpolate now 
+    // 1 -- basic correction f_H+f_He
+    // 2 -- hydrogen correction f_H
+    // 3 -- helium correction f_He
+    // Add an error flag in case the values aren't the ones we want
+    //====================================================================================
+    if (cflag != 1 && cflag != 2 && cflag != 3)
+        throw_error_RF("Recfast++ :: interpolate_data",
+                       "Invalid selection of correction function flag", 1);
+    
+    double dz=z-Rec_corrs_CT_Data[Rec_corrs_CT_start_index-1][0];
+    double df_dz=(Rec_corrs_CT_Data[Rec_corrs_CT_start_index][cflag]
+                 -Rec_corrs_CT_Data[Rec_corrs_CT_start_index-1][cflag])
+                /(Rec_corrs_CT_Data[Rec_corrs_CT_start_index][0]
+                 -Rec_corrs_CT_Data[Rec_corrs_CT_start_index-1][0]);
+    
+    double fcorr=Rec_corrs_CT_Data[Rec_corrs_CT_start_index-1][cflag]+df_dz*dz; 
+    return 1.0+fcorr;
+}
+
+//========================================================================================
 double interpolate_data(double z, int cflag)
 {
     //====================================================================================
@@ -119,7 +150,7 @@ double interpolate_data(double z, int cflag)
     //====================================================================================
     // simple linear interpolation [added LH]
     //====================================================================================
-    // since we have three different sets to interpolate now 
+    // since we have three different sets to interpolate now
     // 1 -- basic correction f_H+f_He
     // 2 -- hydrogen correction f_H
     // 3 -- helium correction f_He

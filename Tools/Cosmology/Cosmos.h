@@ -1,9 +1,10 @@
 //========================================================================================
 // Author: Jens Chluba (May 2003)
-// Last modification: Dec 2019
+// Last modification: March 2020
 // CITA, University of Toronto
 // All rights reserved.
 //========================================================================================
+// 03.03.2020: setup with Recfast++ v2.2 added. Functionality more limited though [JC]
 // 19.05.2018: updated Recfast++ part with better parameter control [JC]
 // 09.02.2018: initialization parameters now passed on as structure [JC]
 // 10.01.2018: added DTe-function for high redshifts
@@ -147,17 +148,8 @@ private:
     //====================================================================================
     CosmoPars CosmoRF;
     RecPars RecRF;
-    
-    int recombination_history(int nzpts, double zstart, double zend,
-                              vector<double> &zarr,
-                              vector<double> &Xe_H, vector<double> &Xe_He,
-                              vector<double> &Xe, vector<double> &TM);
-    
-    int recombination_history(int nzpts, double zstart, double zend,
-                              vector<double> &zarr,
-                              vector<double> &Xe_H, vector<double> &Xe_He,
-                              vector<double> &Xe, vector<double> &dXe,
-                              vector<double> &dX_H, vector<double> &TM);
+
+    int recombination_history(int nzpts, double zstart, double zend, RFSolution &RFSol);
 
     //====================================================================================
     // spline setup
