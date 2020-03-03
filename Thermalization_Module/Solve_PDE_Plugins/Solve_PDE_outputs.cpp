@@ -18,6 +18,7 @@ struct File_outputs
     ofstream Xi_file;    // solutions to populations
     ofstream rho_file;   // energy densities
     ofstream Xe_file;    // Xe, Xp, etc
+    ofstream DXi_file;   // DXi from iteration
 
     // default values
     File_outputs()
@@ -62,6 +63,8 @@ void open_files_SPDE(string path, string exten, File_outputs &outs)
     if(outs.save_Xe_etc)
         open_file(outs.Xe_file, path+"Xe_Xp_etc"+exten, 16);
 
+    open_file(outs.DXi_file, path+"Xi_Sols"+exten, 16);
+
     return;
 }
 
@@ -83,6 +86,8 @@ void close_files_SPDE(File_outputs &outs)
     if(outs.save_rest) outs.f_z_file.close();
 
     if(outs.save_Xe_etc) outs.Xe_file.close();
+    
+    outs.DXi_file.close();
 }
 
 //==================================================================================================

@@ -64,7 +64,7 @@ void update_temperatures(double z, vars_PDE_def &DEF, double Drho)
 //==================================================================================================
 void update_ye(double z, double Dz)
 {
-    vars_PDE_def &DEF=def_PDE_thermalization_Vars;
+    vars_PDE_def &DEF=Get_def_PDE();
     
     //==============================================================================================
     // Compton y-parameter
@@ -96,12 +96,11 @@ void update_ye(double z, double Dz)
 // update Gi integrals
 //==================================================================================================
 void update_DGi_Integrals(const vector<double> &xarr,
-                          const vector<double> &yarr,
-                          const vector<double> Int_li)
+                          const vector<double> &yarr)
 {
-    vars_PDE_def &DEF=def_PDE_thermalization_Vars;
+    vars_PDE_def &DEF=Get_def_PDE();
     
-    compute_DGi_Integrals(xarr, yarr, Int_li, DEF.G31, DEF.DG31, DEF.G21, DEF.DG21);
+    compute_DGi_Integrals(xarr, yarr, DEF.Int_wx3, DEF.G31, DEF.DG31, DEF.G21, DEF.DG21);
     
     return;
 }
@@ -113,15 +112,15 @@ void update_DGi_Integrals(const vector<double> &xarr,
 //==================================================================================================
 namespace define_PDE
 {
-    double Get_Te() { return def_PDE_thermalization_Vars.Te; }
+    double Get_Te() { return Get_def_PDE().Te; }
     
-    double Get_Tz() { return def_PDE_thermalization_Vars.Tz; }
+    double Get_Tz() { return Get_def_PDE().Tz; }
     
-    double Get_Tg() { return def_PDE_thermalization_Vars.Tg; }
+    double Get_Tg() { return Get_def_PDE().Tg; }
     
     double Get_Te_Tg() { return Get_Te()/Get_Tg(); } // == Te/Tg
     
-    double Get_Tg_fac() { return def_PDE_thermalization_Vars.Tg_fac; }
+    double Get_Tg_fac() { return Get_def_PDE().Tg_fac; }
     
     //==============================================================================================
     // effective temperature with respect to rho
@@ -147,10 +146,10 @@ namespace define_PDE
     // integrals over numerical solution
     //==============================================================================================
     // fractional number density in current distortion
-    double Get_DG21_G21() { return def_PDE_thermalization_Vars.DG21/G21_Int_pl; }
+    double Get_DG21_G21() { return Get_def_PDE().DG21/G21_Int_pl; }
     
     // fractional energy density in current distortion
-    double Get_DG31_G31() { return def_PDE_thermalization_Vars.DG31/G31_Int_pl; }
+    double Get_DG31_G31() { return Get_def_PDE().DG31/G31_Int_pl; }
     
     // fractional energy density in current distortion ONLY
     double Get_Drho_rho_d() { return (3.0*Get_DG31_G31()-4.0*Get_DG21_G21())/3.0; }
@@ -162,67 +161,59 @@ namespace define_PDE
     // y-parameters
     //==============================================================================================
     // == int The * Ne sigT c dt
-    double Get_ye() { return def_PDE_thermalization_Vars.ye; }
+    double Get_ye() { return Get_def_PDE().ye; }
     
     // == int (The-Thg) * Ne sigT c dt
-    double Get_Dye() { return def_PDE_thermalization_Vars.Dye; }
+    double Get_Dye() { return Get_def_PDE().Dye; }
     
     // == int Thg * Ne sigT c dt
-    double Get_yg() { return def_PDE_thermalization_Vars.yg; }
+    double Get_yg() { return Get_def_PDE().yg; }
     
     // == Thg * Ne sigT c / H
-    double Get_dyg_dlnz() { return def_PDE_thermalization_Vars.dyg_dlnz; }
+    double Get_dyg_dlnz() { return Get_def_PDE().dyg_dlnz; }
     
     // JC mod Oct 14th, 2013: this is more accurate
-    double Get_Drhoe() { return def_PDE_thermalization_Vars.Drho; }
+    double Get_Drhoe() { return Get_def_PDE().Drho; }
     
     //==============================================================================================
     // densities
     //==============================================================================================
-    double Get_Xe() { return def_PDE_thermalization_Vars.Xe; }
-    double Get_Xp() { return def_PDE_thermalization_Vars.Xp; }
-    double Get_XHI() { return def_PDE_thermalization_Vars.XHI; }
-    double Get_XHeI() { return def_PDE_thermalization_Vars.XHeI; }
-    double Get_XHeII() { return def_PDE_thermalization_Vars.XHeII; }
-    double Get_XHeIII() { return def_PDE_thermalization_Vars.XHeIII; }
+    double Get_Xe() { return Get_def_PDE().Xe; }
+    double Get_Xp() { return Get_def_PDE().Xp; }
+    double Get_XHI() { return Get_def_PDE().XHI; }
+    double Get_XHeI() { return Get_def_PDE().XHeI; }
+    double Get_XHeII() { return Get_def_PDE().XHeII; }
+    double Get_XHeIII() { return Get_def_PDE().XHeIII; }
 
-    double Get_Ne() { return def_PDE_thermalization_Vars.Ne; }
-    double Get_Np() { return def_PDE_thermalization_Vars.Np; }
-    double Get_NHI(){ return def_PDE_thermalization_Vars.NHI; }
-    double Get_NHeI(){ return def_PDE_thermalization_Vars.NHeI; }
-    double Get_NHeII(){ return def_PDE_thermalization_Vars.NHeII; }
-    double Get_NHeIII(){ return def_PDE_thermalization_Vars.NHeIII; }
+    double Get_Ne() { return Get_def_PDE().Ne; }
+    double Get_Np() { return Get_def_PDE().Np; }
+    double Get_NHI(){ return Get_def_PDE().NHI; }
+    double Get_NHeI(){ return Get_def_PDE().NHeI; }
+    double Get_NHeII(){ return Get_def_PDE().NHeII; }
+    double Get_NHeIII(){ return Get_def_PDE().NHeIII; }
 
-    double Get_XHI1s() { return def_PDE_thermalization_Vars.XHI; }
-    double Get_XHeI1s() { return def_PDE_thermalization_Vars.XHeI; }
-    double Get_XHeII1s() { return def_PDE_thermalization_Vars.XHeII; }
-    double Get_NHI1s(){ return def_PDE_thermalization_Vars.NHI; }
-    double Get_NHeI1s(){ return def_PDE_thermalization_Vars.NHeI; }
-    double Get_NHeII1s(){ return def_PDE_thermalization_Vars.NHeII; }
+    double Get_XHI1s() { return Get_def_PDE().XHI; }
+    double Get_XHeI1s() { return Get_def_PDE().XHeI; }
+    double Get_XHeII1s() { return Get_def_PDE().XHeII; }
+    double Get_NHI1s(){ return Get_def_PDE().NHI; }
+    double Get_NHeI1s(){ return Get_def_PDE().NHeI; }
+    double Get_NHeII1s(){ return Get_def_PDE().NHeII; }
 
     //==============================================================================================
     // initial energy and number densities of photons etc
     //==============================================================================================
-    double Get_Tg_i() { return def_PDE_thermalization_Vars.Tg_in; }
-    double Get_Tg_rho_i() { return def_PDE_thermalization_Vars.Tg_rho_in; }
-    double Get_Tg_N_i() { return def_PDE_thermalization_Vars.Tg_N_in; }
-    double Get_DTg_Tz_i() { return def_PDE_thermalization_Vars.DTg_Tz_in; }
-    double Get_DTg_rho_Tz_i() { return def_PDE_thermalization_Vars.DTg_rho_Tz_in; }
-    double Get_DTg_N_Tz_i() { return def_PDE_thermalization_Vars.DTg_N_Tz_in; }
-    double Get_DT_Tg_shift_tot() { return def_PDE_thermalization_Vars.DT_Tg_shift_tot; }
+    double Get_Tg_i() { return Get_def_PDE().Tg_in; }
+    double Get_Tg_rho_i() { return Get_def_PDE().Tg_rho_in; }
+    double Get_Tg_N_i() { return Get_def_PDE().Tg_N_in; }
+    double Get_DTg_Tz_i() { return Get_def_PDE().DTg_Tz_in; }
+    double Get_DTg_rho_Tz_i() { return Get_def_PDE().DTg_rho_Tz_in; }
+    double Get_DTg_N_Tz_i() { return Get_def_PDE().DTg_N_Tz_in; }
+    double Get_DT_Tg_shift_tot() { return Get_def_PDE().DT_Tg_shift_tot; }
 
     // Ly-c net rate correction
-    double Get_dXHI1s_dz_phot() { return def_PDE_thermalization_Vars.dXHI1s_dz_phot; }
-    double Get_dXHeI1s_dz_phot() { return def_PDE_thermalization_Vars.dXHeI1s_dz_phot; }
-    double Get_dXHeII1s_dz_phot() { return def_PDE_thermalization_Vars.dXHeII1s_dz_phot; }
-
-    // Ly-c net rate correction for each frequency
-    double Get_ddXHI1s_dzdyi_phot(int i)
-    { return def_PDE_thermalization_Vars.DXHI1s_Lyc_x[i]; }
-    double Get_ddXHeI1s_dzdyi_phot(int i)
-    { return def_PDE_thermalization_Vars.DXHeI1s_Lyc_x[i]; }
-    double Get_ddXHeII1s_dzdyi_phot(int i)
-    { return def_PDE_thermalization_Vars.DXHeII1s_Lyc_x[i]; }
+    double Get_dXHI1s_dz_phot() { return Get_def_PDE().dXHI1s_dz_phot; }
+    double Get_dXHeI1s_dz_phot() { return Get_def_PDE().dXHeI1s_dz_phot; }
+    double Get_dXHeII1s_dz_phot() { return Get_def_PDE().dXHeII1s_dz_phot; }
 }
 
 //==================================================================================================

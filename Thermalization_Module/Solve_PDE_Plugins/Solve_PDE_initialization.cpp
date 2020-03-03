@@ -65,6 +65,36 @@ void init_PDE_xarr_log_linear_linear(vector<double> &xarr, double xmin, double x
 }
 
 //==================================================================================================
+void init_PDE_xarr_log_linear_log(vector<double> &xarr, double xmin, double xmax,
+                                  int npts, int HFdens, double x_lin_log=15.0)
+{
+    int npts_low=npts/4;
+    int npts_up=npts/4;
+    double x_log_lin=0.1;
+    // add points above x=xhigh
+    int npHF=(int)(log(xmax/x_lin_log)*HFdens);
+    int nptot=npts-npts_up+npHF;
+    
+    xarr.resize(nptot, 0.0);
+
+    cout << " init_PDE_xarr_log_linear_log:: will use n_log= " << npts_low
+         << " grid-points for x= " << xmin << " to " << x_log_lin
+         << "\n and n= " << npts-npts_low-npts_up
+         << " points will be used for x= "<< x_log_lin << " to " << x_lin_log
+         << " in linear scale ( dx = " << (x_lin_log-x_log_lin)/npts_up << " ) "
+         << ".\n Additional n= " << npHF
+         << " points will be used for x= "<< x_lin_log << " to " << xmax << endl;
+    
+     // log - linear grid just like it would be in standard case
+    init_xarr(xmin, x_log_lin, &xarr[0], npts_low, 1, 0);
+    init_xarr(x_log_lin, x_lin_log, &xarr[npts_low-1], npts-npts_low-npts_up, 0, 0);
+    // additional points above x_lin_log using log with density
+    init_xarr(x_lin_log, xmax, &xarr[npts-npts_up-2], npHF+2, 1, 0);
+    
+    return;
+}
+
+//==================================================================================================
 void init_PDE_xarr_log_linear_dens(vector<double> &xarr, double xmin, double xmax, int npts)
 {
     xarr.resize(npts, 0.0);
@@ -90,8 +120,10 @@ void init_PDE_xarr_log_linear_linear_log(vector<double> &xarr, double xmin, doub
 {
     double xhigh = 150.0; // >15.0
     // standard setup at x<=xhigh
-    init_PDE_xarr_log_linear_linear(xarr, xmin, xhigh, npts);
-    
+    //init_PDE_xarr_log_linear_linear(xarr, xmin, xhigh, npts);
+    init_PDE_xarr_log_linear_log(xarr, xmin, xhigh, npts, 300*max(1.0, sqrt(npts/2000)), 15.0);
+    npts=xarr.size();
+
     // add points above x=xhigh
     int npHF=(int)(log(xmax/xhigh)*HFdens);
     
@@ -134,10 +166,12 @@ void init_PDE_memory_and_grid(Solution_PDE_Data &Sol, const inputs_Solve_PDE &in
         init_PDE_xarr_log_linear_linear_log(Sol.xarr, xmin, xmax, npts, HFdens);
     else
     {
+        //wait_f_r("here");
         //init_PDE_xarr_log(Sol.xarr, xmin, xmax, npts);
         //init_PDE_xarr_log_linear_dens(Sol.xarr, xmin, xmax, npts);
         //init_PDE_xarr_log_linear(Sol.xarr, xmin, xmax, npts);
-        init_PDE_xarr_log_linear_linear(Sol.xarr, xmin, xmax, npts);
+        //init_PDE_xarr_log_linear_linear(Sol.xarr, xmin, xmax, npts);
+        init_PDE_xarr_log_linear_log(Sol.xarr, xmin, xmax, npts, 300, 15.0);
     }
     
     //==============================================================
@@ -270,7 +304,7 @@ void update_errors_Lyc_all(const vector<double> &xa,
     double xHI  =13.6/const_kB/Tg;
     double xHeI =26.6/const_kB/Tg;
     double xHeII=54.4/const_kB/Tg;
-    double up_down_factor=1.1;
+    double up_down_factor=1.5;
     double precision_fac=5.0;
 
     for(int i=0; i<(int)xa.size(); i++)
@@ -282,19 +316,22 @@ void update_errors_Lyc_all(const vector<double> &xa,
         }
 
         // absolute error around injection region
-        if(xa[i]>xHeI/up_down_factor && xa[i]<xHeI*up_down_factor)
+        else if(xa[i]>xHeI/up_down_factor && xa[i]<xHeI*up_down_factor)
         {
             tols.abs[i]=fabs(Sz.y[i])*tols.rel[i]/precision_fac;
         }
 
         // absolute error around injection region
-        if(xa[i]>xHeII/up_down_factor && xa[i]<xHeII*up_down_factor)
+        else if(xa[i]>xHeII/up_down_factor && xa[i]<xHeII*up_down_factor)
         {
             tols.abs[i]=fabs(Sz.y[i])*tols.rel[i]/precision_fac;
         }
 
         // set minimal absolute error
-        tols.abs[i]=max(tols.abs[i], abs_tol_min);
+        else tols.abs[i]=max(tols.abs[i], abs_tol_min);
+        
+        // set absolutely minimal absolute error for sanity
+        tols.abs[i]=max(tols.abs[i], 1.0e-40);
     }
 
     ODE_Solver_set_errors(tols, ODE_Solver_info);

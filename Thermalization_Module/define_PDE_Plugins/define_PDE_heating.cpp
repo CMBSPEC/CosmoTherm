@@ -28,7 +28,7 @@ double compute_rho_g(double Tg, double G31)
 //====================================================================================================================
 double g_heat(double Xp, double ZHe) // ZHe==ZHeII + ZHeIII
 { 
-    double fHe=def_PDE_thermalization_Vars.cosm->fHe();
+    double fHe=Get_def_PDE().cosm->fHe();
     return (1.0+2.0*(Xp+fHe*ZHe)/(1.0+fHe) )/3.0; 
 }
 
@@ -86,7 +86,7 @@ double dQdz_dlnk_func_int(double logk, void *p)
 
 double q_dot_acoustic_CKS(double zh, double A0, double k0, double nS, double nrun, double Hz, double Tg)
 {
-    const vars_PDE_def &DEF=def_PDE_thermalization_Vars;
+    const vars_PDE_def &DEF=Get_def_PDE();
 
     double kD=DEF.cosm->k_D(zh);
     double epsrel=1.0e-4, epsabs=1.0e-20;
@@ -123,7 +123,7 @@ double dDrho_rho_dz_int(double logzp1)
 {
     //if(z<=1.0e+3) return 0;
     
-    const vars_PDE_def &DEF=def_PDE_thermalization_Vars;
+    const vars_PDE_def &DEF=Get_def_PDE();
     const initial_def_PDE_vars inpI=Get_initial_def_PDE();
     const derived_def_PDE_vars inpD=Get_derived_def_PDE();
 
@@ -163,11 +163,12 @@ double dDrho_rho_dz_int(double logzp1)
 //====================================================================================================================
 double compute_Drho_rho(double ze, double z)
 {
-    if(!def_PDE_thermalization_Vars.inputs_set)
-        throw_error("compute_Drho_rho", "inputs not set!", -1);
+    const vars_PDE_def &DEF=Get_def_PDE();
 
-    const initial_def_PDE_vars inpI=Get_inputs_def_PDE().initial;
-    const derived_def_PDE_vars inpD=Get_inputs_def_PDE().derived;
+    if(!DEF.inputs_set) throw_error("compute_Drho_rho", "inputs not set!", -1);
+
+    const initial_def_PDE_vars inpI=Get_initial_def_PDE();
+    const derived_def_PDE_vars inpD=Get_derived_def_PDE();
 
     double xmin=log(1.0+ze), xmax=log(1.0+z);
     double z_h=inpI.z_h, dz_h=inpD.dz_h;
@@ -213,19 +214,20 @@ double dDHz_dz_int(double logzp1)
     double dr=dDrho_rho_dz_int(logzp1);
     double z=exp(logzp1)-1.0;
     
-    return ((1.0+z)/(1.0+def_PDE_thermalization_Vars.zdum)-1.0)*dr;
+    return ((1.0+z)/(1.0+Get_def_PDE().zdum)-1.0)*dr;
 }
 
 //====================================================================================================================
 double compute_DHz_Hz(double ze, double z)
 {
-    if(!def_PDE_thermalization_Vars.inputs_set)
-        throw_error("compute_DHz_Hz", "inputs not set!", -1);
+    vars_PDE_def &DEF=Get_def_PDE();
+
+    if(!DEF.inputs_set) throw_error("compute_DHz_Hz", "inputs not set!", -1);
     
-    def_PDE_thermalization_Vars.zdum=z;
+    DEF.zdum=z;
     
-    double Tz=def_PDE_thermalization_Vars.cosm->TCMB(z);
-    double fac=0.5*const_me_gr*compute_rho_g(Tz)/def_PDE_thermalization_Vars.cosm->rho_tot(z);
+    double Tz=DEF.cosm->TCMB(z);
+    double fac=0.5*const_me_gr*compute_rho_g(Tz)/DEF.cosm->rho_tot(z);
 
     double xmin=log(1.0+ze), xmax=log(1.0+z);
     double epsrel=1.0e-6, epsabs=1.0e-20;
@@ -240,8 +242,7 @@ double compute_DHz_Hz(double ze, double z)
 //====================================================================================================================
 double compute_heating_term(double z, const vars_PDE_def &DEF, double alpha_h_star, double Th_g)
 {
-    if(!def_PDE_thermalization_Vars.inputs_set)
-        throw_error("compute_heating_term", "inputs not set!", -1);
+    if(!DEF.inputs_set) throw_error("compute_heating_term", "inputs not set!", -1);
 
     const initial_def_PDE_vars inpI=Get_initial_def_PDE();
     const derived_def_PDE_vars inpD=Get_derived_def_PDE();

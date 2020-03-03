@@ -22,20 +22,15 @@ void initialze_PDE_def_vars_x(int emission_mode, const vector<double> &xa,
     //==============================================================================================
     // BR, DC and Ly-c emission
     //==============================================================================================
-    DEF.K_Lyc_x.resize(nx, 0.0);
-    DEF.dK_drho_Lyc_x.resize(nx, 0.0);
-    DEF.KS_Lyc_x.resize(nx, 0.0);
-    DEF.dKS_drho_Lyc_x.resize(nx, 0.0);
+    DEF.Cx_HI1s.resize(nx, 0.0);
+    DEF.Cx_HeI1s.resize(nx, 0.0);
+    DEF.Cx_HeII1s.resize(nx, 0.0);
     
-    DEF.DXHI1s_Lyc_x.resize(nx, 0.0);
-    DEF.DXHeI1s_Lyc_x.resize(nx, 0.0);
-    DEF.DXHeII1s_Lyc_x.resize(nx, 0.0);
-    
-    DEF.DXHI1sS_Lyc_x.resize(nx, 0.0);
-    DEF.DXHeI1sS_Lyc_x.resize(nx, 0.0);
-    DEF.DXHeII1sS_Lyc_x.resize(nx, 0.0);
+    DEF.CxS_HI1s.resize(nx, 0.0);
+    DEF.CxS_HeI1s.resize(nx, 0.0);
+    DEF.CxS_HeII1s.resize(nx, 0.0);
 
-    if(emission_mode<0){ defs_run.emission=0; }
+    if(emission_mode<0){ DEF.runflags.emission=0; }
     else if(emission_mode==0){ DEF.Gaunt=Gaunt_fac_DC_BR; }
     else if(emission_mode==1){ DEF.Gaunt=Gaunt_fac_DC; }
     else if(emission_mode==2){ DEF.Gaunt=Gaunt_fac_BR; }
@@ -192,7 +187,7 @@ void compute_all_runtime_parameters_and_initial_distortion(double zs, double Drh
                                                            const inputs_def_PDE &inp,
                                                            const vector<double> &xa,
                                                            vector<double> &ya,
-                                                           Cosmos &cosm, vars_PDE_def &D,
+                                                           Cosmos &cosm, vars_PDE_def &DEF,
                                                            bool show_mess)
 {
     //==============================================================================================
@@ -205,12 +200,12 @@ void compute_all_runtime_parameters_and_initial_distortion(double zs, double Drh
     //==============================================================================================
     double Tz=cosm.TCMB(zs), Teff=Tz/pow(1.0+Drho_rho, 0.25), Te;
     
-    if(defs_run.rescale_Tg) {
-        D.Tg_fac=Teff/Tz;
+    if(DEF.runflags.rescale_Tg) {
+        DEF.Tg_fac=Teff/Tz;
         Te=Teff;
     }
     else {
-        D.Tg_fac=1.0;
+        DEF.Tg_fac=1.0;
         Te=Tz;
     }
     
@@ -226,12 +221,12 @@ void compute_all_runtime_parameters_and_initial_distortion(double zs, double Drh
     {
         double mu_in=inp.initial.mu_in;
         Teff=Tz/pow(1.-1.110626535*mu_in + 0.7599088773*mu_in*mu_in, 0.25); // 2. order approx
-        D.Tg_fac=Teff/Tz;
+        DEF.Tg_fac=Teff/Tz;
         Te=Tz;
         
         for(int i=0; i<nx; i++)
         {
-            double xg=xa[i], xe=D.Tg_fac*xa[i];
+            double xg=xa[i], xe=DEF.Tg_fac*xa[i];
             // Dn = 1/[exp(xe+mu)-1] - 1/[exp(x)-1]
             ya[i]=( exp(-mu_in)/one_minus_exp_mx(xe+mu_in)-exp(xe-xg)/one_minus_exp_mx(xg) )*exp(-xe);
         }
@@ -256,29 +251,29 @@ void compute_all_runtime_parameters_and_initial_distortion(double zs, double Drh
     // update simple functions and starting values for solver
     //
     //==============================================================================================
-    update_densities(zs, D);
-    update_temperatures(zs, D, Te/Tz/D.Tg_fac-1.0);
+    update_densities(zs, DEF);
+    update_temperatures(zs, DEF, Te/Tz/DEF.Tg_fac-1.0);
     
-    D.Tg_in=Teff/(1.0+zs);
-    D.Tg_rho_in=Teff/(1.0+zs);
-    D.Tg_N_in=Teff/(1.0+zs)*pow(1.0+D.inputs.initial.DN_N_inj, 1.0/3.0);
+    DEF.Tg_in=Teff/(1.0+zs);
+    DEF.Tg_rho_in=Teff/(1.0+zs);
+    DEF.Tg_N_in=Teff/(1.0+zs)*pow(1.0+DEF.inputs.initial.DN_N_inj, 1.0/3.0);
     
-    D.DT_Tg_shift_tot=0.0;     // cumulative temperature shift (initially == 0)
-    D.DTg_Tz_in=-0.25*Drho_rho;
-    D.DTg_rho_Tz_in=-0.25*Drho_rho;
-    D.DTg_N_Tz_in=D.inputs.initial.DN_N_inj/3.0-Drho_rho/4.0;
+    DEF.DT_Tg_shift_tot=0.0;     // cumulative temperature shift (initially == 0)
+    DEF.DTg_Tz_in=-0.25*Drho_rho;
+    DEF.DTg_rho_Tz_in=-0.25*Drho_rho;
+    DEF.DTg_N_Tz_in=DEF.inputs.initial.DN_N_inj/3.0-Drho_rho/4.0;
     
-    D.yg_temp = D.Th_g*D.dtau_C_dt/(1.0+zs)/D.Hz;
-    D.ye_temp = D.rho*D.yg_temp;
-    D.Dye_temp= D.Drho*D.yg_temp;
-    D.ye=D.Dye=D.yg=0.0;
+    DEF.yg_temp = DEF.Th_g*DEF.dtau_C_dt/(1.0+zs)/DEF.Hz;
+    DEF.ye_temp = DEF.rho*DEF.yg_temp;
+    DEF.Dye_temp= DEF.Drho*DEF.yg_temp;
+    DEF.ye=DEF.Dye=DEF.yg=0.0;
     
     //==============================================================================================
     if(show_mess)
     {
         cout << " compute_all_runtime_parameters_and_initial_distortion():" << endl;
-        cout << " initial Tg = " << D.Tg  << " Te= " << D.Te
-             << " Te/Tg= " << D.rho << " Drho==DTe/Tg = " << D.Drho
+        cout << " initial Tg = " << DEF.Tg  << " Te= " << DEF.Te
+             << " Te/Tg= " << DEF.rho << " Drho==DTe/Tg = " << DEF.Drho
              << " DT_eff/Tz= " << Teff/Tz-1.0 << endl;
         cout << endl;
         //wait_f_r();
@@ -293,7 +288,7 @@ void initialze_PDE_def_vars(double zs, double ze,
                             Cosmos &cosm, const inputs_def_PDE &startup,
                             double &Drho_rho, bool Sac_on, bool show_mess)
 {
-    vars_PDE_def &DEF=def_PDE_thermalization_Vars;
+    vars_PDE_def &DEF=Get_def_PDE();
 
     //==============================================================================================
     // set pointer to Cosmos object, which was initialized outside
@@ -355,7 +350,7 @@ void reinitialize_PDE_def_vars(const vector<double> &xa,
                                vector<double> &ya, double zrein,
                                bool show_mess)
 {
-    vars_PDE_def &DEF=def_PDE_thermalization_Vars;
+    vars_PDE_def &DEF=Get_def_PDE();
     int nx=xa.size();
     
     //==============================================================================================
@@ -410,6 +405,25 @@ void reinitialize_PDE_def_vars(const vector<double> &xa,
              << " Te/Tg= " << DEF.rho << " Drho==DTe/Tg = " << DEF.Drho
              << " DTref_Tg= " << DTref_Tg << " DT_Tg_shift = " << (DEF.Drho-DTref_Tg)/(1.0+DTref_Tg)
              << endl << endl;
+    }
+    
+    return;
+}
+ 
+//==============================================================================================
+// initialize Integral_weights
+//==============================================================================================
+void initialze_PDE_Integral_weights(const vector<double> &xa, const vector<double> &Int_li)
+{
+    vars_PDE_def &DEF=Get_def_PDE();
+    
+    DEF.Int_wx2=Int_li; DEF.Int_wx3=Int_li;
+    
+    for(int i=0; i<(int)DEF.Int_wx2.size(); i++)
+    {
+        double x2=pow(xa[i], 2);
+        DEF.Int_wx2[i]*=x2;
+        DEF.Int_wx3[i]*=x2*xa[i];
     }
     
     return;

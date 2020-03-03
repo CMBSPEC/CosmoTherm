@@ -1025,7 +1025,7 @@ double Int_li_xj_0(double *xi)
     double dx3=xi[3]-xi[0];
     double dx4=xi[4]-xi[0];
     
-    double r=(3.0*dx4-5.0*(dx1+dx2+dx3));
+    double r=3.0*dx4-5.0*(dx1+dx2+dx3);
     r+=10.0*( dx2*dx3 + dx1*(dx2+dx3) )/dx4;
     r-=30.0*dx1*(dx2/dx4)*(dx3/dx4);     
     //
@@ -1076,6 +1076,40 @@ double Int_li_xj(int j, double *xi)
     //
     r*=Int_fac(j, xi);
     
+    return r;
+}
+
+//-------------------------------------------------------------------------------------
+// weights using f(x) = L(x) [5 point Lagrange polynomial] and integrating over
+// x in [xa, xb] around xj
+//-------------------------------------------------------------------------------------
+double Int_li_xj_II(double x1, double x2, double x3, double x4, double xj,
+                    double xa, double xb)
+{
+    double r=(pow(xb, 5)-pow(xa, 5))/5.0;
+    r+=-(x1+x2+x3+x4)/4.0 * (pow(xb, 4)-pow(xa, 4));
+    r+=(x1*(x2+x3+x4)+x2*(x3+x4)+x3*x4)/3.0 * (pow(xb, 3)-pow(xa, 3));
+    r+=-(x1*(x2*x3+x2*x4+x3*x4)+x2*x3*x4)/2.0 * (xb-xa) * (xb+xa);
+    r+= x1*x2*x3*x4 * (xb-xa);
+
+    return r /(x1-xj)/(x2-xj)/(x3-xj)/(x4-xj);
+}
+
+double Int_li_xj_II(int j, int k, vector<double> &xi)
+{
+//    double xa=(xi[j]+xi[j-1])/2.0, xb=(xi[j+1]+xi[j])/2.0;
+    double xa=xi[j], xb=xi[j+1];
+    double x1, x2, x3, x4;
+
+    if(k==-2){ x1=xi[j-1]; x2=xi[j]; x3=xi[j+1]; x4=xi[j+2]; }
+    else if(k==-1){ x1=xi[j-2]; x2=xi[j]; x3=xi[j+1]; x4=xi[j+2]; }
+    else if(k== 0){ x1=xi[j-2]; x2=xi[j-1]; x3=xi[j+1]; x4=xi[j+2]; }
+    else if(k== 1){ x1=xi[j-2]; x2=xi[j-1]; x3=xi[j]; x4=xi[j+2]; }
+    else if(k== 2){ x1=xi[j-2]; x2=xi[j-1]; x3=xi[j]; x4=xi[j+1]; }
+    else { return 0.0; }
+
+    double r=Int_li_xj_II(x1, x2, x3, x4, xi[j+k], xa, xb);
+
     return r;
 }
 
@@ -1171,21 +1205,50 @@ void setup_Lagrange_interpolation_coefficients_O2_CODE(PDE_Stepper_Data &PDE_D,
     //====================================================================
     // integral over frequency domain using 5-point formula
     //====================================================================
-    if(setup_Integral)
+    if(setup_Integral) // exclude ix=0 and ix=np-1
     {
         PDE_D.LG.Int_li.resize(np, 0.0);
-        
+        int ix=1;
+
+//        //================================================================
+//        // simple trapezoidial rule
+//        //================================================================
+//        PDE_D.LG.Int_li[ix]=(xarr[ix+1]-xarr[ix])/2.0; ix++;
+//        for(; ix<np-2; ix++) PDE_D.LG.Int_li[ix]=(xarr[ix+1]-xarr[ix-1])/2.0;
+//        PDE_D.LG.Int_li[ix]=(xarr[ix]-xarr[ix-1])/2.0;
+
+//        //================================================================
+//        // internal points with 5-point formula [zig-zag...]
+//        //================================================================
+//        for(ix=1; ix<np-6; ix+=4)
+//            for(int j=0; j<5; j++) PDE_D.LG.Int_li[ix+j]+=Int_li_xj(j, &xarr[ix]);
+//
+//        //================================================================
+//        // finish off using simple trapeziodal rule
+//        //================================================================
+//        PDE_D.LG.Int_li[ix]+=(xarr[ix+1]-xarr[ix])/2.0; ix++;
+//        for(; ix<np-2; ix++) PDE_D.LG.Int_li[ix]+=(xarr[ix+1]-xarr[ix-1])/2.0;
+//        PDE_D.LG.Int_li[ix]+=(xarr[ix]-xarr[ix-1])/2.0;
+
+        //================================================================
+        // initial points
+        //================================================================
+        PDE_D.LG.Int_li[ix]+=(xarr[ix+1]-xarr[ix])/2.0; ix++;
+        for(; ix<3; ix++) PDE_D.LG.Int_li[ix]+=(xarr[ix+1]-xarr[ix-1])/2.0;
+        PDE_D.LG.Int_li[ix]+=(xarr[ix]-xarr[ix-1])/2.0;
+
         //================================================================
         // internal points with 5-point formula
         //================================================================
-        int ix;
-        for(ix=1; ix<np-5; ix+=4) 
-            for(int j=0; j<5; j++) PDE_D.LG.Int_li[ix+j]+=Int_li_xj(j, &xarr[ix]);
+        for(ix=3; ix<np-4; ix++)
+            for(int k=-2; k<3; k++) PDE_D.LG.Int_li[ix+k]+=Int_li_xj_II(ix, k, xarr);
 
         //================================================================
         // finish off using simple trapeziodal rule
         //================================================================
-        for(ix-=4; ix<np-2; ix++) PDE_D.LG.Int_li[ix]+=0.5*(xarr[ix+1]-xarr[ix]);
+        PDE_D.LG.Int_li[ix]+=(xarr[ix+1]-xarr[ix])/2.0; ix++;
+        for(; ix<np-2; ix++) PDE_D.LG.Int_li[ix]+=(xarr[ix+1]-xarr[ix-1])/2.0;
+        PDE_D.LG.Int_li[ix]+=(xarr[ix]-xarr[ix-1])/2.0;
     }
 
     print_mess_PDE(" setup_Lagrange_interpolation_coefficients_O2_CODE:: done ");

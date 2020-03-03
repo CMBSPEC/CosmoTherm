@@ -562,7 +562,7 @@ void write_redshift_info(string position, string size, double zout)
 //==================================================================================================
 void output_Grace_high_frequency_case(double zout,
                                       bool write_to_disk,
-                                      const vector<double> &xarr, vector<double> &yarr,
+                                      const vector<double> &xarr, vector<double> &yarr, vector<double> &yarrII,
                                       const vector<double> &x2arr, vector<double> &y2arr, vector<double> &y2arr_S,
                                       string exten, int output_count, int Te_mode, string path)
 {
@@ -582,7 +582,7 @@ void output_Grace_high_frequency_case(double zout,
     //==============================================================================================
     // preparations for G0
     //==============================================================================================
-    kill_all_data("G0", 6);
+    kill_all_data("G0", 7);
     set_linestyle("G0.s0", 1, 1.5, 1);
     set_linestyle("G0.s1", 2, 1.0, 3);
     set_linestyle("G0.s2", 4, 2.0, 3);
@@ -590,11 +590,12 @@ void output_Grace_high_frequency_case(double zout,
     set_linestyle("G0.s4", 2, 2.0, 1);
     set_linestyle("G0.s5", 2, 1.0, 3);
     set_linestyle("G0.s6", 4, 1.5, 3);
+    set_linestyle("G0.s7", 2, 1.5, 3);
 
     //==============================================================================================
     // preparations for G2
     //==============================================================================================
-    kill_all_data("G2", 6);
+    kill_all_data("G2", 7);
     set_linestyle("G2.s0", 1, 1.5, 1);
     set_linestyle("G2.s1", 2, 1.0, 3);
     set_linestyle("G2.s2", 4, 2.0, 3);
@@ -602,27 +603,30 @@ void output_Grace_high_frequency_case(double zout,
     set_linestyle("G2.s4", 2, 2.0, 1);
     set_linestyle("G2.s5", 2, 1.0, 3);
     set_linestyle("G2.s6", 4, 1.5, 3);
+    set_linestyle("G2.s7", 2, 1.5, 3);
 
     //==============================================================================================
     // preparations for G1
     //==============================================================================================
-    kill_all_data("G1", 6);
+    kill_all_data("G1", 7);
     set_linestyle("G1.s0", 1, 1.5, 1);
     set_linestyle("G1.s1", 2, 1.0, 3);
     set_linestyle("G1.s2", 2, 1.0, 3);
     set_linestyle("G1.s5", 2, 1.0, 3);
     set_linestyle("G1.s6", 4, 1.5, 3);
-    
+    set_linestyle("G1.s7", 2, 1.5, 3);
+
     //==============================================================================================
     // preparations for G3
     //==============================================================================================
-    kill_all_data("G3", 6);
+    kill_all_data("G3", 7);
     set_linestyle("G3.s0", 1, 1.5, 1);
     set_linestyle("G3.s1", 2, 1.0, 3);
     set_linestyle("G3.s2", 2, 1.0, 3);
     set_linestyle("G3.s5", 2, 1.0, 3);
     set_linestyle("G3.s6", 4, 1.5, 3);
-    
+    set_linestyle("G3.s7", 2, 1.5, 3);
+
     //==============================================================================================
     // effective temperature shift with respect to photon number
     //==============================================================================================
@@ -649,12 +653,15 @@ void output_Grace_high_frequency_case(double zout,
     double G1_y_max=-1.0e+10, G1_y_min=1.0e+10;
     double G2_y_max=-1.0e+10, G2_y_min=1.0e+10;
     double G3_y_max=-1.0e+10, G3_y_min=1.0e+10;
-    
+
+    bool show_yII=(yarrII.size()==yarr.size() ? 1 : 0);
+
     for (int i = 0; i < (int)xarr.size(); i++)
     {
         double xxx=xarr[i];
         double Dnx=yarr[i]*pow(xxx, 3)*270.0e+6;
-        
+        double DnxII=(show_yII ? yarrII[i] : 0.0)*pow(xxx, 3)*270.0e+6;
+
         //======================================================================================
         // shift by number conservation if requested [JC mod Oct 13th, 2013]
         //======================================================================================
@@ -664,10 +671,12 @@ void output_Grace_high_frequency_case(double zout,
         
         GracePrintf("G0.s0 point %10.40f, %10.40f", xxx, Dnx);
         if(remove_DT) GracePrintf("G0.s1 point %10.40f, %10.40f", xxx, Dnx+Dnxeff);
-        
+        if(show_yII) GracePrintf("G0.s7 point %10.40f, %10.40f", xxx, DnxII);
+
         GracePrintf("G2.s0 point %10.40f, %10.40f", xxx, Dnx);
         if(remove_DT) GracePrintf("G2.s1 point %10.40f, %10.40f", xxx, Dnx+Dnxeff);
-        
+        if(show_yII) GracePrintf("G2.s7 point %10.40f, %10.40f", xxx, DnxII);
+
         //======================================================================================
         // check what is maximum and minimum
         //======================================================================================
@@ -676,7 +685,7 @@ void output_Grace_high_frequency_case(double zout,
     }
     
     //==============================================================================================
-    // distortion become of atomic transitions
+    // distortion from atomic transitions
     //==============================================================================================
     if(print_sel=="DIx")
         for (int i = 0; i < (int)x2arr.size(); i++)
@@ -833,8 +842,8 @@ void output_Grace_high_frequency_case(double zout,
 
     free_spline_JC(mem);
     
-    //wait_f_r();
-    
+    //if(zout < 5000.0) wait_f_r();
+
     return;
 }
 
@@ -842,7 +851,7 @@ void output_Grace_high_frequency_case(double zout,
 // output figure
 //==================================================================================================
 void output_Grace_normal_output(double zout, bool write_to_disk,
-                                const vector<double> &xarr, vector<double> &yarr,
+                                const vector<double> &xarr, vector<double> &yarr, vector<double> &yarrII,
                                 const vector<double> &x2arr, vector<double> &y2arr, vector<double> &y2arr_S,
                                 string exten, int output_count,
                                 int Te_mode, string path)
@@ -857,11 +866,12 @@ void output_Grace_normal_output(double zout, bool write_to_disk,
     //==============================================================================================
     // preparations for G0
     //==============================================================================================
-    kill_all_data("G0", 3);
+    kill_all_data("G0", 4);
     set_linestyle("G0.s0", 1, 1.5, 1);
     set_linestyle("G0.s1", 2, 1.0, 3);
     set_linestyle("G0.s2", 4, 2.0, 3);
     set_linestyle("G0.s3", 4, 1.0, 4);
+    set_linestyle("G0.s4", 2, 1.5, 3);
 
     if(print_sel=="DIx")
     {
@@ -873,16 +883,19 @@ void output_Grace_normal_output(double zout, bool write_to_disk,
             GracePrintf("G0.s2 LEGEND \"\\4Atomic emission (rescaled)\"");
             GracePrintf("G0.s3 LEGEND \"\\4Atomic emission (rescaled, simple)\"");
         }
+
+        GracePrintf("G0.s4 LEGEND \"\\41. correction\"");
     }
     
     //==============================================================================================
     // preparations for G1
     //==============================================================================================
-    kill_all_data("G1", 2);
+    kill_all_data("G1", 4);
     set_linestyle("G1.s0", 1, 1.5, 1);
     set_linestyle("G1.s1", 2, 1.0, 3);
     set_linestyle("G1.s2", 4, 1.5, 3);
-    
+    set_linestyle("G1.s4", 2, 1.5, 3);
+
     //==============================================================================================
     // effective temperature shift with respect to photon number
     //==============================================================================================
@@ -1026,7 +1039,7 @@ void output_Grace_normal_output(double zout, bool write_to_disk,
     }
 
     //==============================================================================================
-    // distortion become of atomic transitions
+    // distortion from atomic transitions
     //==============================================================================================
     if(print_sel=="DIx")
         for (int i = 0; i < (int)x2arr.size(); i++)
@@ -1111,28 +1124,44 @@ void output_Grace_normal_output(double zout, bool write_to_disk,
     
     free_spline_JC(mem);
     
-    //wait_f_r();
+    //if(zout < 5000.0) wait_f_r();
     
     return;
 }
 
 //==================================================================================================
 void output_Grace(double zout, bool write_to_disk,
-                  const vector<double> &xarr, vector<double> &yarr,
+                  const vector<double> &xarr, vector<double> &yarr, vector<double> &yarrII,
                   const vector<double> &x2arr, vector<double> &y2arr, vector<double> &y2arr_S,
                   string exten, int output_count,
                   int Te_mode, string path)
 {
     if(xarr.back()>160.0 && Get_initial_def_PDE().include_photon_injection_decay)
         output_Grace_high_frequency_case(zout, write_to_disk,
-                                         xarr, yarr,
+                                         xarr, yarr, yarrII,
                                          x2arr, y2arr, y2arr_S,
                                          exten, output_count, Te_mode, path);
 
     else output_Grace_normal_output(zout, write_to_disk,
-                                    xarr, yarr,
+                                    xarr, yarr, yarrII,
                                     x2arr, y2arr, y2arr_S,
                                     exten, output_count, Te_mode, path);
+
+    return;
+}
+
+void output_Grace(double zout, bool write_to_disk,
+                  const vector<double> &xarr, vector<double> &yarr,
+                  const vector<double> &x2arr, vector<double> &y2arr, vector<double> &y2arr_S,
+                  string exten, int output_count,
+                  int Te_mode, string path)
+{
+    vector<double> yarrII(0);
+
+    output_Grace(zout, write_to_disk,
+                 xarr, yarr, yarrII,
+                 x2arr, y2arr, y2arr_S,
+                 exten, output_count, Te_mode, path);
 
     return;
 }

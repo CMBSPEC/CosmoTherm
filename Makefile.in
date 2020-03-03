@@ -184,7 +184,8 @@ Sourcetermlib:
 			  ./Thermalization_Module/Solve_PDE_Plugins/Solve_PDE_CKS.cpp \
 			  ./Thermalization_Module/Solve_PDE_Plugins/Solve_PDE_Grace.cpp \
 			  ./Thermalization_Module/Solve_PDE_Plugins/Solve_PDE_initialization.cpp \
-			  ./Thermalization_Module/Solve_PDE_Plugins/Solve_PDE_outputs.cpp
+			  ./Thermalization_Module/Solve_PDE_Plugins/Solve_PDE_Xi.cpp \
+              ./Thermalization_Module/Solve_PDE_Plugins/Solve_PDE_outputs.cpp
 
 ./Thermalization_Module/define_PDE.o: ./Thermalization_Module/define_PDE.cpp \
 			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_CKS.cpp \

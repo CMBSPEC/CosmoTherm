@@ -152,6 +152,7 @@ PDE_Stepper_Data *PDE_ptr=NULL;
 // initialization of frequency grid, memory and PDE variables
 //==================================================================================================
 #include "./Solve_PDE_Plugins/Solve_PDE_initialization.cpp"
+#include "./Solve_PDE_Plugins/Solve_PDE_Xi.cpp"
 
 //==================================================================================================
 // for xmgrace output
@@ -264,7 +265,7 @@ void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col)
     double XHI  =(ind_Te+1<*neq ? y[ind_Te+1] : -1.0);
     double XHeI =(ind_Te+1<*neq ? y[ind_Te+2] : -1.0);
     double XHeII=(ind_Te+1<*neq ? y[ind_Te+3] : -1.0);
-    
+
     PDE_CODE_def(*neq, *z, Sol_ptr->xarr, Sol_ptr->yarr, Drho, XHI, XHeI, XHeII, *PDE_ptr, f, col);
     //PDE_CODE_def_no_Drho(*neq, *z, Sol_ptr->xarr, Sol_ptr->yarr, Drho, *PDE_ptr, f, col);
 
@@ -483,6 +484,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     //==============================================================================================
     Solution_PDE_Data Sol_D;
     PDE_Stepper_Data PDE_D;
+    vars_PDE_def RTVars;
+    Set_vars_PDE_def(RTVars);
     
     ODE_solver_Solution Sz;
     ODE_solver_accuracies tols;
@@ -523,6 +526,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     // The initial spectrum depends on the chosen runmode.
     //==============================================================================================
     initialze_PDE_def_vars(zs, ze, Sol_D.xarr, Sol_D.yarr, cosm, startup, Drho_rho, 0, 1);
+    initialze_PDE_Integral_weights(Sol_D.xarr, PDE_D.LG.Int_li);
     
     //==============================================================================================
     // to access all initial data set for PDE problem (defined in define_PDE.h)
@@ -667,7 +671,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         //================================================================================
         // control of redshift variables
         //================================================================================
-        if(zin<=1500.0) time_fac=4.0;
+        //if(zin<=3000.0) time_fac=100.0;
+        //if(zin<=1500.0) time_fac=4.0;
         //if(RP.do_XH_XHe && zin<=10000.0) time_fac=25.0;
         
         if(inp_dPDE.include_Lyc_absorption)
@@ -684,7 +689,17 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
             update_errors_photon_inject(Sol_D.xarr, settings.initial.x_dec,
                                         Sz, tols, ODE_Solver_info_PDE);
             
+            if(zin<=5.0e+5) time_fac=5.0;
             if(zin<=1.5e+3) time_fac=10.0;
+            if(zin<=2.0e+2) time_fac=30.0;
+        }
+        
+        if(inp_dPDE.include_Lyc_absorption && zin<=1.0e+3)
+        {
+            time_fac=1.0;
+            double xfac=Sol_D.xarr[nx-20]/Sol_D.xarr[nx-22];
+            //(1+zin)/(1+zout)==xfac <--> zout == (1+zin)/xfac-1.0
+            dz_z_curr=(xfac-1.0)/xfac*(1.0+zin)/zin;
         }
 
         //================================================================================
@@ -716,14 +731,16 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         int maxorder=6;                                // maximal order of implicit scheme
         
         if(inp_dPDE.include_Lyc_absorption && zin<1.0e+5) maxorder=4;
-            
+        if(inp_dPDE.include_photon_injection_decay && zin<1.0e+5) maxorder=4;
+        //if(inp_dPDE.include_Lyc_absorption && zin<1.0e+4) maxorder=2;
+
         //--------------------------------------------------------------------------------
         // control overshooting
         //--------------------------------------------------------------------------------
         double zcrit=0.0; //( RP.do_XH_XHe ? zout : 0.0 ); zout; //
 
-        if(inp_dPDE.include_Lyc_absorption && zin<=5.0e+4) zcrit=zout;
-        //if(inp_dPDE.include_photon_injection_decay && zin<=1.5e+3) zcrit=zout;
+        if(inp_dPDE.include_Lyc_absorption && zin<=1.0e+5) zcrit=zout;
+        if(inp_dPDE.include_photon_injection_decay && zin<=1.0e+5) zcrit=zout;
             
         //================================================================================
         // this is where the ODE is solved
@@ -735,7 +752,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         // approximate update for ye-parameter & Gi integrals
         //================================================================================
         update_ye(zout, dz);
-        update_DGi_Integrals(Sol_D.xarr, Sz.y, PDE_D.LG.Int_li);
+        update_DGi_Integrals(Sol_D.xarr, Sz.y);
 
         //================================================================================
         double Tz=cosm.TCMB(zout);
@@ -745,7 +762,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         double ye=define_PDE::Get_ye();
         double Dye=define_PDE::Get_Dye();
         double yg=define_PDE::Get_yg();
-        
+
         //================================================================================
         if(RP.show_messages>=3)
             cout << " " << zs << " --> " << zout << " # " << output_count

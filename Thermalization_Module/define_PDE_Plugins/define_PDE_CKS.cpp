@@ -136,7 +136,7 @@ void initialze_PDE_def_vars_CKS(int mode, const vector<double> &xa, Cosmos &cosm
     }
     //==============================================================================================
 
-    if(mode<0){ defs_run.emission=0; }
+    if(mode<0){ DEF.runflags.emission=0; }
     else if(mode==0){ DEF.Gaunt=Gaunt_fac_DC_BR; }
     else if(mode==1){ DEF.Gaunt=Gaunt_fac_DC; }
     else if(mode==2){ DEF.Gaunt=Gaunt_fac_BR; }
@@ -157,7 +157,7 @@ void initialze_PDE_def_vars_CKS(int mode,
                                 double nS, double n_run, 
                                 double Drho_rho, bool show_mess)
 {
-    vars_PDE_def &DEF=def_PDE_thermalization_Vars;
+    vars_PDE_def &DEF=Get_def_PDE();
 
     initialze_PDE_def_vars_CKS(mode, xa, cosm, DEF, show_mess);
     
@@ -175,7 +175,7 @@ void initialze_PDE_def_vars_CKS(int mode,
     if(Drho_rho==1.0e+300) Drho_rho=Drho_rho_est;
     double Tz=DEF.cosm->TCMB(zs), Teff=Tz*pow(1.0-Drho_rho, 0.25), Te;
     
-    if(defs_run.rescale_Tg) {
+    if(DEF.runflags.rescale_Tg) {
         DEF.Tg_fac=Teff/Tz;
         Te=Teff;
     }
@@ -284,7 +284,7 @@ void def_thermalization_CKS(double z, const vector<double> &xi,
                             vector<double> &Ai, vector<double> &Bi, 
                             vector<double> &Ci, vector<double> &Di)
 {
-    vars_PDE_def &DEF=def_PDE_thermalization_Vars;
+    vars_PDE_def &DEF=Get_def_PDE();
 
     //==============================================================================================
     // reset everything
@@ -294,12 +294,12 @@ void def_thermalization_CKS(double z, const vector<double> &xi,
     //==============================================================================================
     // emission and absorption term only
     //==============================================================================================
-    if(defs_run.emission) add_photon_emission(z, DEF, xi, Ci, Di);
+    if(DEF.runflags.emission) add_photon_emission(z, DEF, xi, Ci, Di);
 
     //==============================================================================================
     // electron scattering only
     //==============================================================================================
-    if(defs_run.escattering) add_electron_scattering(z, DEF, xi, Ai, Bi, Ci, Di);
+    if(DEF.runflags.escattering) add_electron_scattering(z, DEF, xi, Ai, Bi, Ci, Di);
 
     //==============================================================================================
     // source terms of distortions
@@ -324,8 +324,9 @@ void PDE_CODE_def_CKS(int neq, double z,
 {
     throw_error("PDE_CODE_def_CKS", "needs fixing...", 1);
     
-    vars_PDE_def &DEF=def_PDE_thermalization_Vars;
-    
+    vars_PDE_def &DEF=Get_def_PDE();
+    const define_PDE_runflags &runflags=DEF.runflags;
+
     //==============================================================================================
     // update time-dependent variables 
     //==============================================================================================
@@ -385,7 +386,7 @@ void PDE_CODE_def_CKS(int neq, double z,
         //==========================================================================================
         // ODE for Drho 
         //==========================================================================================
-        def_drho_dz(z, xi, yi, PDE_D.LG.Int_li, DEF, f[neq-1]);
+        def_drho_dz(z, xi, yi, DEF, f[neq-1]);
         
         //==========================================================================================
         // boundary conditions
@@ -503,7 +504,7 @@ void PDE_CODE_def_CKS(int neq, double z,
         {
             double x2=pow(xi[ind], 2);
             
-            if(defs_run.escattering)     // bug fixed, Feb 7th 2019, JC
+            if(runflags.escattering)     // bug fixed, Feb 7th 2019, JC
             {
                 double D_xg=DEF.Th_g*kap*x2;
                 f[ind]+=D_xg            *PDE_D.ddyi[ind];
@@ -511,7 +512,7 @@ void PDE_CODE_def_CKS(int neq, double z,
                 f[ind]+=D_xg*DEF.Fx.chi_x[ind]*(4.0/xi[ind]-DEF.Fx.xi_x[ind]);
             }
             
-            if(defs_run.emission)
+            if(runflags.emission)
             {
                 //==================================================================================
                 // derivative of K_x_p_exp_xe
@@ -551,7 +552,7 @@ void PDE_CODE_def_CKS(int neq, double z,
         //==========================================================================================
         // rhoe derivative itself
         //==========================================================================================
-        def_d2rho_dzdrho(z, xi, yi, PDE_D.LG.Int_li, DEF, f[neq-1]);
+        def_d2rho_dzdrho(z, xi, yi, DEF, f[neq-1]);
         
         //==========================================================================================
         // boundary terms
@@ -578,12 +579,12 @@ void PDE_CODE_def_CKS(int neq, double z,
     //==============================================================================================
     // include distortions into temperature equation
     //==============================================================================================    
-    if(col>=defs_run.indbuf_low && col<neq-1-defs_run.indbuf_high)
+    if(col>=runflags.indbuf_low && col<neq-1-runflags.indbuf_high)
     {
-        if(defs_run.include_distortion_Te_cooling)
+        if(runflags.include_distortion_Te_cooling)
             f[neq-1]=pow(xi[col], 4)*(DEF.Fx.xi_x[col]-4.0/xi[col]*DEF.rho);
         
-        if(defs_run.include_H_DCBR)
+        if(runflags.include_H_DCBR)
             //##################################################################################
             //f[neq-1]+=-DEF.K_x[col]*DEF.Fx.exp_mx[col]*one_minus_exp_mx(-DEF.phi*xi[col])/DEF.Th_g;
         
