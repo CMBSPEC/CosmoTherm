@@ -16,7 +16,7 @@ namespace add_Lyc_absorption_functions
     bool include_level_departure   =1;  // departure of poluations
     bool include_departure_BB      =1;  // departure from blackbody part
     bool include_HI_Lyc  =1;
-    bool include_HeI_Lyc =0;
+    bool include_HeI_Lyc =1;
     bool include_HeII_Lyc=0;
 
     //==============================================================================================
