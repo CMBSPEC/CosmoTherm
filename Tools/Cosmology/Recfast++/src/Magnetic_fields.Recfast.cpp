@@ -130,16 +130,15 @@ double Gamma_ambi_RF(double z, double Tm, double nbar, double Xp, double B0, dou
 // evaluation of ODE terms for magnetic heating
 //========================================================================================
 void evaluate_magnetic_field_heating_RF(double z, double Hz, double fHe, double NH,
-                                        double xp, double xHep, double Tm, double nbar,
+                                        double Xe, double Xp, double Tm, double nbar,
                                         double B0, double nB, double fvec[])
 {
-    double Xe=xp+xHep;
 //    double fheat=2.0/3.0/RF_kBoltz/NH;    // old expression for heat capacity
     double fheat=2.0/3.0/RF_kBoltz/(1.0+fHe+Xe)/NH;
     
     double dE_dz=0.0;
     if(Get_evalode_Vars().turb) dE_dz+=Gamma_decay_RF(z, Hz, B0, nB)/Hz/(1.0+z);
-    if(Get_evalode_Vars().ambi) dE_dz+=Gamma_ambi_RF(z, Tm, nbar, xp, B0, nB)/Hz/(1.0+z);
+    if(Get_evalode_Vars().ambi) dE_dz+=Gamma_ambi_RF(z, Tm, nbar, Xp, B0, nB)/Hz/(1.0+z);
     
     fvec[4]-=fheat*dE_dz;
    
@@ -150,9 +149,9 @@ void evaluate_magnetic_field_heating_RF(double z, double Hz, double fHe, double 
 // evaluation of ODE terms for collisions
 //========================================================================================
 void evaluate_magnetic_field_heating_RF_colls(double z, double Hz, double fHe, double NH,
-                                              double xp, double xHep, double Tm, double fvec[])
+                                              double Xe, double XHI, double XHeI,
+                                              double Tm, double fvec[])
 {
-    double Xe=xp+xHep;
     double dE_dz=0.0, fheat=2.0/3.0/RF_kBoltz/(1.0+fHe+Xe)/NH;
     
     //====================================================================================
@@ -162,12 +161,12 @@ void evaluate_magnetic_field_heating_RF_colls(double z, double Hz, double fHe, d
     double kciH =5.466e-9*1.0e-6*1.07*sqrt(Tm/1.0e+4)*exp(-157821.462/Tm);
     double kciHe=5.466e-9*1.0e-6*0.37*sqrt(Tm/1.0e+4)*exp(-285471.174/Tm);
     
-    fvec[0]+=kciH *Xe*(1.0 - xp)*NH/Hz/(1.0+z);
-    //fvec[1]+=kciHe*Xe*(fHe-xHep)*NH/Hz/(1.0+z);
+    fvec[0]+=kciH *Xe*XHI *NH/Hz/(1.0+z);
+    fvec[1]+=kciHe*Xe*XHeI*NH/Hz/(1.0+z);
 
     // cooling terms
-    dE_dz-=13.6*1.602176487e-19*kciH *Xe*(1.0 - xp)*NH*NH/Hz/(1.0+z);
-    //dE_dz-=24.6*1.602176487e-19*kciHe*Xe*(fHe-xHep)*NH*NH/Hz/(1.0+z);
+    dE_dz-=13.6*1.602176487e-19*kciH *Xe*XHI *NH*NH/Hz/(1.0+z);
+    dE_dz-=24.6*1.602176487e-19*kciHe*Xe*XHeI*NH*NH/Hz/(1.0+z);
     
     fvec[4]-=fheat*dE_dz;
     

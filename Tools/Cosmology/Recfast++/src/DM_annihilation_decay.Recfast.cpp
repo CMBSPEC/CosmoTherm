@@ -1,9 +1,10 @@
 //===========================================================================================
 // Author: Jens Chluba
-// Last modification: Jan 2020
+// Last modification: March 2020
 // CITA, University of Toronto
 // All rights reserved.
 //===========================================================================================
+// 03.03.2020: extended branching ratios to include HeII
 
 //===========================================================================================
 // This simple module allows to add the ionizing effect of DM-annihilation and decays.
@@ -26,58 +27,52 @@ using namespace Recfastpp_Cosmology;        // defined in cosmology.Recfast.h
 bool RECFAST_add_excitations=1;             // switch the effect of extra excitations on/off
 
 //===========================================================================================
-// branching into ionizations according to Chen & Kamionkowski 2004
-// (see also Chluba 2010)
-//===========================================================================================
-double branching_ions_Chen(double x){ return (1.0-x)/3.0; }
-double branching_ex_Chen  (double x){ return (1.0-x)/3.0; }
-double branching_heat_Chen(double xp, double ZHeII, double fHe)
-{ return (1.0 + 2.0*xp + fHe*(1.0 + 2.0*ZHeII))/3.0/(1.0+fHe); }
-
-//===========================================================================================
-// branching into ionizations according to Shull & van Steenberg 1985
-// (see also Chluba 2010)
-//===========================================================================================
-double branching_ions_SvSt(double x){ return 0.4*pow(1.0-pow(x, 0.4), 7.0/4.0); }
-
-
-//===========================================================================================
 // evaluation of ODE terms given heating rate
 //===========================================================================================
-void evaluate_ionization_heating_excitation_terms(double z, double Hz,
-                                                  double xp, double xHep,
-                                                  double CHe, double CH,
+void evaluate_ionization_heating_excitation_terms(double z, double Hz, double Xe,
+                                                  double XHI, double XHeI, double XHeII,
+                                                  double CHI, double CHeI, double CHeII,
                                                   double dE_dz, double fvec[])
 {
     //---------------------------------------------------------------------------------------
-    // different branching ratios. Simple approximations here but this can be made more
-    // comprehensive using Slatyer et al., if needed
+    // branching ratios according to Chen & Kamionkowski 2004 (see also Chluba 2010)
+    //  - about ~1/3 for each ionzation and excitation
+    //  - heating follows from energy conservation
     //---------------------------------------------------------------------------------------
     double fHe=f_He();
-    double bHe_ion=branching_ions_Chen(xHep/fHe);
-    double bHI_ion=branching_ions_Chen(xp);
-    double b_heat=branching_heat_Chen(xp, xHep/fHe, fHe);
+    double bHI_ion  =XHI  /3.0/(1.0+fHe);
+    double bHeI_ion =XHeI /3.0/(1.0+fHe);
+    double bHeII_ion=XHeII/3.0/(1.0+fHe);
+    double b_heat   =1.0-2.0/3.0*(bHI_ion+bHeI_ion+bHeII_ion);
     // for temperature equation
-    double fheat=2.0/3.0*1.602176487e-19/RF_kBoltz/(1.0+fHe+xp+xHep);
+    double fheat=2.0/3.0*1.602176487e-19/RF_kBoltz/(1.0+fHe+Xe);
     
     //=======================================================================================
-    // return different terms (HeI, HI, Te)
+    // return different terms (HI, HeI, HeII, Te)
     //=======================================================================================
-    fvec[0]+=-bHI_ion/13.6    /(1.0+fHe)*dE_dz;
-    //fvec[1]+=-bHe_ion/24.6*fHe/(1.0+fHe)*dE_dz;
-    fvec[4]+=fheat*b_heat*dE_dz;
-    
+    fvec[0]+=-bHI_ion  /13.6 *dE_dz;
+    fvec[1]+=-bHeI_ion /24.6 *dE_dz;
+    fvec[2]+=-bHeII_ion/54.4 *dE_dz + bHeI_ion /24.6 *dE_dz; // added HeI --> HeII
+    fvec[3]+= bHeII_ion/54.4 *dE_dz;                         // added HeII --> HeIII
+
     //=======================================================================================
     // additional excitations
     //=======================================================================================
     if(RECFAST_add_excitations)
     {
-        double bHe_ex=branching_ex_Chen(xHep/fHe);
-        double bHI_ex=branching_ex_Chen(xp);
-        
-        fvec[0]+=-(1.0-CH )*bHI_ex/10.2    /(1.0+fHe)*dE_dz;
-        //fvec[1]+=-(1.0-CHe)*bHe_ex/21.0*fHe/(1.0+fHe)*dE_dz;
+        double bHI_ex  =bHI_ion;
+        double bHeI_ex =bHeI_ion;
+        double bHeII_ex=bHeII_ion;
+
+        fvec[0]+=-(1.0-CHI  )*bHI_ex  /10.2 *dE_dz;
+        fvec[1]+=-(1.0-CHeI )*bHeI_ex /21.0 *dE_dz;
+        fvec[2]+=-(1.0-CHeII)*bHeII_ex/40.8 *dE_dz;
     }
+
+    //=======================================================================================
+    // heating
+    //=======================================================================================
+    fvec[4]+= fheat*b_heat*dE_dz;
 
     return;
 }
@@ -86,11 +81,10 @@ void evaluate_ionization_heating_excitation_terms(double z, double Hz,
 //===========================================================================================
 // evaluation of ODE terms for annihilation
 //===========================================================================================
-void evaluate_DM_annihilation_terms(double z, double Hz,
-                                    double xp, double xHep,
-                                    double CHe, double CH,
-                                    double fDM, 
-                                    double fvec[])
+void evaluate_DM_annihilation_terms(double z, double Hz, double Xe,
+                                    double XHI, double XHeI, double XHeII,
+                                    double CHI, double CHeI, double CHeII,
+                                    double fDM, double fvec[])
 {
     //=======================================================================================
     // fDM [eV/s] gives annihilation efficiency; typical value fDM=2.0e-24 eV/s
@@ -112,7 +106,8 @@ void evaluate_DM_annihilation_terms(double z, double Hz,
     //=======================================================================================
     // add corresponding terms
     //=======================================================================================
-    evaluate_ionization_heating_excitation_terms(z, Hz, xp, xHep, CHe, CH, dE_dz, fvec);
+    evaluate_ionization_heating_excitation_terms(z, Hz, Xe, XHI, XHeI, XHeII,
+                                                 CHI, CHeI, CHeII, dE_dz, fvec);
 
     return;
 }
@@ -123,11 +118,10 @@ void evaluate_DM_annihilation_terms(double z, double Hz,
 // fdec      == fraction of dark matter that is decaying. 0<= fdec <= 1
 // Gamma_dec == decay rate in sec. This is >~ 10^-17 sec for long-lived particles
 //===========================================================================================
-void evaluate_DM_decay_terms(double z, double Hz, double t_cos,
-                             double xp, double xHep,
-                             double CHe, double CH,
-                             double fdec, double Gamma_dec,
-                             double fvec[])
+void evaluate_DM_decay_terms(double z, double Hz, double t_cos, double Xe,
+                             double XHI, double XHeI, double XHeII,
+                             double CHI, double CHeI, double CHeII,
+                             double fdec, double Gamma_dec, double fvec[])
 {
     //=======================================================================================
     // total energy deposition in eV per hydrogen nucleus and per dz
@@ -139,7 +133,8 @@ void evaluate_DM_decay_terms(double z, double Hz, double t_cos,
     //=======================================================================================
     // add corresponding terms
     //=======================================================================================
-    evaluate_ionization_heating_excitation_terms(z, Hz, xp, xHep, CHe, CH, dE_dz, fvec);
+    evaluate_ionization_heating_excitation_terms(z, Hz, Xe, XHI, XHeI, XHeII,
+                                                 CHI, CHeI, CHeII, dE_dz, fvec);
     
     return;
 }

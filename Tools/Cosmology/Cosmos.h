@@ -157,12 +157,10 @@ private:
     int calc_coeff_X_spline(int M, double zstart, double zend);
     
     int n_Xe;
-    int memindex_Xe;
-    int memindex_dXe; 
-    int memindex_XeH; 
-    int memindex_dXeH; 
-    int memindex_rho; 
-    int memindex_XeHe; 
+    int memindex_Xe, memindex_dXe;
+    int memindex_XHI, memindex_dXHI;
+    int memindex_XHeI, memindex_XHeII;
+    int memindex_rho;
     bool splines_are_charged;
     bool spline_memory_allocated;
 
@@ -368,13 +366,13 @@ public:
     double dX1s_dz(double z)
     { 
         if(z>=zsRe) return 0.0; 
-        return -calc_spline(z, memindex_dXeH);
+        return calc_spline(z, memindex_dXHI);
     } 
     
     double dX1s_dt(double z)
     { 
         if(z>=zsRe) return 0.0; 
-        return +H(z)*(1.0+z)*calc_spline(z, memindex_dXeH);
+        return -H(z)*(1.0+z)*calc_spline(z, memindex_dXHI);
     } 
 
     //====================================================================================

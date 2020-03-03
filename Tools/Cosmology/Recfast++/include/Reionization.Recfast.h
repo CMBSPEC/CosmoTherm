@@ -13,9 +13,9 @@
 //===========================================================================================
 // evaluation of ODE terms for annihilation
 //===========================================================================================
-void evaluate_reionization_terms(double z, double Hz,
-                                 double xp, double xHep,
-                                 double CHe, double CH,
+void evaluate_reionization_terms(double z, double Hz, double Xe,
+                                 double XHI, double XHeI, double XHeII,
+                                 double CHI, double CHeI, double CHeII,
                                  double fvec[]);
 
 #endif

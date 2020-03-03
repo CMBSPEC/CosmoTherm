@@ -428,22 +428,22 @@ int Cosmos :: calc_coeff_X_spline(int M, double zstart, double zend)
     //====================================================================================
     for(int j=0, i=M-1; i>=0; i--, j++) YGSL[j]=log(RFSol.XHI[i]);
     if(!spline_memory_allocated) 
-        memindex_XeH=calc_spline_coeffies_JC(M, &zGSL[0], &YGSL[0],
-                                             "Cosmos :: calc_coeff_X_spline: XH1s");
+        memindex_XHI=calc_spline_coeffies_JC(M, &zGSL[0], &YGSL[0],
+                                             "Cosmos :: calc_coeff_X_spline: XHI");
     else 
-        update_spline_coeffies_JC(memindex_XeH, M, &zGSL[0], &YGSL[0],
-                                  "Cosmos :: calc_coeff_X_spline: XH1s");
+        update_spline_coeffies_JC(memindex_XHI, M, &zGSL[0], &YGSL[0],
+                                  "Cosmos :: calc_coeff_X_spline: XHI");
                                    
     //====================================================================================
     // dXH1s
     //====================================================================================
     for(int j=0, i=M-1; i>=0; i--, j++) YGSL[j]=RFSol.dXHI[i];
     if(!spline_memory_allocated) 
-        memindex_dXeH=calc_spline_coeffies_JC(M, &zGSL[0], &YGSL[0],
-                                              "Cosmos :: calc_coeff_X_spline: dXH1s");
+        memindex_dXHI=calc_spline_coeffies_JC(M, &zGSL[0], &YGSL[0],
+                                              "Cosmos :: calc_coeff_X_spline: dXHI");
     else 
-        update_spline_coeffies_JC(memindex_dXeH, M, &zGSL[0], &YGSL[0],
-                                  "Cosmos :: calc_coeff_X_spline: dXXH1s");
+        update_spline_coeffies_JC(memindex_dXHI, M, &zGSL[0], &YGSL[0],
+                                  "Cosmos :: calc_coeff_X_spline: dXHI");
                                    
     //====================================================================================
     // rho=Te/Tg 
@@ -457,16 +457,27 @@ int Cosmos :: calc_coeff_X_spline(int M, double zstart, double zend)
                                   "Cosmos :: calc_coeff_X_spline: rho");
                                    
     //====================================================================================
-    // XHe1s
+    // XHeI
     //====================================================================================
-    for(int j=0, i=M-1; i>=0; i--, j++) YGSL[j]=log(max(RFSol.XHeI[i], 1.0e-20));
+    for(int j=0, i=M-1; i>=0; i--, j++) YGSL[j]=log(RFSol.XHeI[i]);
     if(!spline_memory_allocated) 
-        memindex_XeHe=calc_spline_coeffies_JC(M, &zGSL[0], &YGSL[0],
-                                              "Cosmos :: calc_coeff_X_spline: XHe1s");
+        memindex_XHeI=calc_spline_coeffies_JC(M, &zGSL[0], &YGSL[0],
+                                              "Cosmos :: calc_coeff_X_spline: XHeI");
     else 
-        update_spline_coeffies_JC(memindex_XeHe, M, &zGSL[0], &YGSL[0],
-                                  "Cosmos :: calc_coeff_X_spline: XHe1s");
-    
+        update_spline_coeffies_JC(memindex_XHeI, M, &zGSL[0], &YGSL[0],
+                                  "Cosmos :: calc_coeff_X_spline: XHeI");
+
+    //====================================================================================
+    // XHeII
+    //====================================================================================
+    for(int j=0, i=M-1; i>=0; i--, j++) YGSL[j]=log(max(RFSol.XHeII[i], 1.0e-40));
+    if(!spline_memory_allocated)
+        memindex_XHeII=calc_spline_coeffies_JC(M, &zGSL[0], &YGSL[0],
+                                               "Cosmos :: calc_coeff_X_spline: XHeII");
+    else
+        update_spline_coeffies_JC(memindex_XHeII, M, &zGSL[0], &YGSL[0],
+                                  "Cosmos :: calc_coeff_X_spline: XHeII");
+
     //====================================================================================
     // clean up
     //====================================================================================
@@ -761,26 +772,26 @@ double Cosmos :: XeSaha_corr(double z)
 double Cosmos :: XHeII1s(double z)
 {
     if(z>=3500.0) return SahaBoltz_HeII1s(TCMB(z));
-    return calc_spline_log(z, memindex_XeHe);         // assumption hardly any NHeIII left
+    return calc_spline_log(z, memindex_XHeII);
 }
 
 double Cosmos :: XHeI1s(double z)
 {
     if(z>=3500.0) return SahaBoltz_HeI1s(TCMB(z));
-    return fHe()-calc_spline_log(z, memindex_XeHe);
+    return calc_spline_log(z, memindex_XHeI);
 }
 
 double Cosmos :: X1s(double z)
 {
     if(z>=3500.0) return SahaBoltz_HI1s(TCMB(z));
-    return 1.0-calc_spline_log(z, memindex_XeH);
+    return calc_spline_log(z, memindex_XHI);
 }
 
 //========================================================================================
 // helium nuclei (assumption: only ground-state is signifantly populated)
 //========================================================================================
 double Cosmos :: NHeIII(double z)
-{ return (z>=3500.0 ? (fHe()-XHeI1s(z)-XHeII1s(z))*NH(z) : 1.0e-20*NH(z)); }
+{ return max(fHe()-XHeI1s(z)-XHeII1s(z)*NH(z), 1.0e-20*NH(z)); }
 
 double Cosmos :: NHeII(double z){ return XHeII1s(z)*NH(z); }
 double Cosmos :: NHeI(double z){ return XHeI1s(z)*NH(z); }

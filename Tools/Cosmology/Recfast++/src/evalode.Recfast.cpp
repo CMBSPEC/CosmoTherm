@@ -237,35 +237,35 @@ void evaluate_Recfast_System(double z, double y[], double fvec[], int n)
     //====================================================================================
     // add terms due to DM annihilation
     //====================================================================================
-//    if(RecVars.f_ann>0.0)
-//        evaluate_DM_annihilation_terms(z, Hz, xHII, xHeII, CHeI, CHI, RecVars.f_ann, fvec);
+    if(RecVars.f_ann>0.0)
+        evaluate_DM_annihilation_terms(z, Hz, xe, xHI, xHeI, xHeII, CHI, CHeI, CHeII,
+                                       RecVars.f_ann, fvec);
     
     //====================================================================================
     // add terms due to DM decay
     //====================================================================================
-//    if(RecVars.f_dec>0.0)
-//        evaluate_DM_decay_terms(z, Hz, t_cos, xHII, xHeII, CHeI, CHI,
-//                                RecVars.f_dec, RecVars.Gamma_dec, fvec);
+    if(RecVars.f_dec>0.0)
+        evaluate_DM_decay_terms(z, Hz, t_cos, xe, xHI, xHeI, xHeII, CHI, CHeI, CHeII,
+                                RecVars.f_dec, RecVars.Gamma_dec, fvec);
     
     //====================================================================================
     // add terms due to magnetic field heating
     //====================================================================================
-//    if(RecVars.B0>0.0)
-//        evaluate_magnetic_field_heating_RF(z, Hz, fHe, nH, xHII, xHeII,
-//                                           TM, nH/(1.0-Y_p()),
-//                                           RecVars.B0, RecVars.nB, fvec);
+    if(RecVars.B0>0.0)
+        evaluate_magnetic_field_heating_RF(z, Hz, fHe, nH, xe, xHII, TM, nH/(1.0-Y_p()),
+                                           RecVars.B0, RecVars.nB, fvec);
 
     //====================================================================================
     // add simple reionization model
     //====================================================================================
-//    if(RecVars.reion_model>0)
-//        evaluate_reionization_terms(z, Hz, xHII, xHeII, CHeI, CHI, fvec);
+    if(RecVars.reion_model>0)
+        evaluate_reionization_terms(z, Hz, xe, xHI, xHeI, xHeII, CHI, CHeI, CHeII, fvec);
 
     //====================================================================================
     // add collisional processes for cases with potentially lots of heating
     //====================================================================================
-//    if(RecVars.B0>0.0 || RecVars.f_ann>0.0 || RecVars.f_dec>0.0 || RecVars.reion_model>0)
-//        evaluate_magnetic_field_heating_RF_colls(z, Hz, fHe, nH, xHII, xHeII, TM, fvec);
+    if(RecVars.B0>0.0 || RecVars.f_ann>0.0 || RecVars.f_dec>0.0 || RecVars.reion_model>0)
+        evaluate_magnetic_field_heating_RF_colls(z, Hz, fHe, nH, xe, xHI, xHeI, TM, fvec);
 
     return;
 }

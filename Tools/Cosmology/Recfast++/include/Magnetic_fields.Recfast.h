@@ -18,15 +18,15 @@
 // evaluation of ODE terms for magnetic heating
 //========================================================================================
 void evaluate_magnetic_field_heating_RF(double z, double Hz, double fHe, double NH,
-                                        double xp, double xHep, double Tm, double nbar,
+                                        double Xe, double Xp, double Tm, double nbar,
                                         double B0, double nB, double fvec[]);
 
 //========================================================================================
 // evaluation of ODE terms for collisions
 //========================================================================================
 void evaluate_magnetic_field_heating_RF_colls(double z, double Hz, double fHe, double NH,
-                                              double xp, double xHep, double Tm,
-                                              double fvec[]);
+                                              double Xe, double XHI, double XHeI,
+                                              double Tm, double fvec[]);
 
 #endif
 
