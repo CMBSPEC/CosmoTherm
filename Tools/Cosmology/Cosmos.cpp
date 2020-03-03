@@ -1095,8 +1095,8 @@ double N1sHeII_Lyc(double z, Cosmos &cosm)
 double sigma_Lyc_HI(double nu){ return LycHI.sig_phot_ion(nu); }
 double nu_ion_Lyc_HI(){ return LycHI.Get_nu_ionization(); }
 
-double sigma_Lyc_HeI(double nu){ return LycHI.sig_phot_ion(nu*13.6/26.6); }
-double nu_ion_Lyc_HeI(){ return 26.6/13.6*LycHI.Get_nu_ionization(); }
+double sigma_Lyc_HeI(double nu){ return LycHI.sig_phot_ion(nu*13.6/24.6); }
+double nu_ion_Lyc_HeI(){ return 24.6/13.6*LycHI.Get_nu_ionization(); }
 
 double sigma_Lyc_HeII(double nu){ return LycHeII.sig_phot_ion(nu); }
 double nu_ion_Lyc_HeII(){ return LycHeII.Get_nu_ionization(); }

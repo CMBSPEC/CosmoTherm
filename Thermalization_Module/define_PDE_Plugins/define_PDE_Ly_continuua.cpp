@@ -36,15 +36,13 @@ namespace add_Lyc_absorption_functions
         else return LycHI.sig_phot_ion(nu);
     }
     
-    //double nu_ion_Lyc_HeI(){ return 26.6/13.6*LycHI.Get_nu_ionization(); }
-    double nu_ion_Lyc_HeI(){ return 1.8081268264898094*LycHI.Get_nu_ionization(); } // Recfast++ ratio
+    double nu_ion_Lyc_HeI(){ return 1.808123983152288*LycHI.Get_nu_ionization(); }
     double sigma_Lyc_HeI_nuc(){ return LycHI.sig_phot_ion_nuc(); }
     double sigma_Lyc_HeI(double nu)
     {
         if(nu<=nu_ion_Lyc_HeI())
             return sigma_Lyc_HeI_nuc()*smoothing_function(nu/nu_ion_Lyc_HeI());
-        //else return LycHI.sig_phot_ion(nu*13.6/26.6);
-        else return LycHI.sig_phot_ion(nu/1.8081268264898094);
+        else return LycHI.sig_phot_ion(nu/1.808123983152288);
     }
 
     double nu_ion_Lyc_HeII(){ return LycHeII.Get_nu_ionization(); }
