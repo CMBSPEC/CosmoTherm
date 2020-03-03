@@ -16,7 +16,7 @@ namespace add_Lyc_absorption_functions
     bool include_level_departure   =1;  // departure of poluations
     bool include_departure_BB      =1;  // departure from blackbody part
     bool include_HI_Lyc  =1;
-    bool include_HeI_Lyc =1;
+    bool include_HeI_Lyc =0;
     bool include_HeII_Lyc=0;
 
     //==============================================================================================
@@ -66,8 +66,7 @@ namespace add_Lyc_absorption_functions
     
     double gHeI1s_eq(double T)
     {
-        //double mu_red=1.0/(1.0+const_me_mp/const_malpha_mp);
-        double mu_red=1.0/(1.0+const_me_mp); // to agree with current Recfast++ terms
+        double mu_red=1.0/(1.0+const_me_mp/const_malpha_mp);
         double qe=4.0*pow(TWOPI*const_me_gr*mu_red*const_kB*T/const_h/const_h, 1.5);
         return 1.0/qe;
     }

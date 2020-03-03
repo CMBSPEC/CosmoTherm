@@ -122,9 +122,8 @@ namespace RECFAST_atomic_constants
     const double RF_E2p2sHe=9.64908313e-20; // HeI 2p - 2s energy difference in [J] --> nu = 1.456230456 10^14 Hz
 
     // mass ratios and Ryberg constant
-    const double RF_me_mp   = 5.4461702177e-4;    // --  | NIST 2008, error 4.3e-10, old: --
-    const double RF_me_malp = 1.37093355570e-4;   // --  | NIST 2008, error 4.2e-10, old: me_mp/4.0;
-    const double RF_EH_inf  = 2.17987197e-18;     // J   | NIST 2008, error 5.0e-8, old: 2.1798719e-11;
+    const double RF_me_mp   = 0.0; //5.4461702177e-4;    // --  | NIST 2008, error 4.3e-10, old: --
+    const double RF_me_malp = 0.0; //1.37093355570e-4;   // --  | NIST 2008, error 4.2e-10, old: me_mp/4.0;
 }
 
 #endif
