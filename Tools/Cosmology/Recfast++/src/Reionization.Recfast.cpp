@@ -18,7 +18,6 @@
 #include "Reionization.Recfast.h"
 
 using namespace std;
-using namespace RECFAST_physical_constants; // defined in constants.Recfast.h
 using namespace Recfastpp_Cosmology;        // defined in cosmology.Recfast.h
 
 //===========================================================================================
@@ -109,28 +108,28 @@ void evaluate_reionization_terms(double z, double Hz,
     //=======================================================================================
     // add corresponding terms
     //=======================================================================================
-    double fvectemp[]={0.0, 0.0, 0.0};
+    double fvectemp[]={0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
     evaluate_ionization_heating_excitation_terms(z, Hz, xp, xHep, CHe, CH, dE_dz, fvectemp);
     
     if(Rec.reion_model==1)
     {
-        if(z<200.0) fvec[0]=0.0;
-        fvec[1]+=fvectemp[1];
+        if(z<200.0) fvec[1]=0.0;
+        fvec[0]+=fvectemp[0];
 
         // evaluate X-ray heating
         dE_dz=evaluate_dEdz_Poulin_Xray(Rec, z, Hz);
         
-        fvectemp[0]=fvectemp[1]=fvectemp[2]=0.0;
+        fvectemp[0]=fvectemp[1]=fvectemp[2]=fvectemp[3]=fvectemp[4]=fvectemp[5]=0.0;
         evaluate_ionization_heating_excitation_terms(z, Hz, xp, xHep, CHe, CH, dE_dz, fvectemp);
         
-        fvec[1]+=fvectemp[1];
-        fvec[2]+=fvectemp[2];
+        fvec[0]+=fvectemp[0];
+        fvec[4]+=fvectemp[4];
     }
     else
     {
         fvec[0]+=fvectemp[0];
         fvec[1]+=fvectemp[1];
-        fvec[2]+=fvectemp[2];
+        fvec[4]+=fvectemp[4];
     }
     
     return;

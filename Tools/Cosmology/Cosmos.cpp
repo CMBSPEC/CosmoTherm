@@ -1,9 +1,10 @@
 //========================================================================================
 // Author: Jens Chluba (May 2003)
-// Last modification: Dec 2019
+// Last modification: March 2020
 // CITA, University of Toronto
 // All rights reserved.
 //========================================================================================
+// 03.03.2020: setup with Recfast++ v2.2 added. Functionality more limited though [JC]
 // 19.05.2018: updated Recfast++ part with better parameter control [JC]
 // 09.02.2018: initialization parameters now passed on as structure [JC]
 // 10.01.2018: added DTe-function for high redshifts
@@ -343,23 +344,10 @@ void Cosmos :: calc_dependent_consts()
 }
 
 //========================================================================================
-int Cosmos :: recombination_history(int nzpts, double zs, double ze,
-                                    vector<double> &zarr,
-                                    vector<double> &Xe_H, vector<double> &Xe_He,
-                                    vector<double> &Xe, vector<double> &TM)
-{
-    vector<double> dXe(nzpts), dX_H(nzpts);
-    return recombination_history(nzpts, zs, ze, zarr, Xe_H, Xe_He, Xe, dXe, dX_H, TM);
-}
-
-//========================================================================================
 double Hfunction(double z){ return GSL_cosmosptr->H(z); }
 
-int Cosmos :: recombination_history(int nzpts, double zstart, double zend, 
-                                    vector<double> &zarr,
-                                    vector<double> &Xe_H, vector<double> &Xe_He,
-                                    vector<double> &Xe, vector<double> &dXe,
-                                    vector<double> &dX_H, vector<double> &TM)
+int Cosmos :: recombination_history(int nzpts, double zstart, double zend,
+                                    RFSolution &RFSol)
 {
     RecPars Rec=RecRF;
     Rec.npts=nzpts; Rec.zstart=zstart; Rec.zend=zend;
@@ -386,7 +374,7 @@ int Cosmos :: recombination_history(int nzpts, double zstart, double zend,
     GSL_cosmosptr=this;
     Recfastpp_Cosmology::set_H_pointer(Hfunction);
 
-    Xe_frac(CosmoRF, Rec, zarr, Xe_H, Xe_He, Xe, dXe, dX_H, TM);
+    Xe_frac(CosmoRF, Rec, RFSol);
 
     Recfastpp_Cosmology::reset_H_pointer();
     GSL_cosmosptr=NULL;
@@ -397,9 +385,9 @@ int Cosmos :: recombination_history(int nzpts, double zstart, double zend,
 //========================================================================================
 int Cosmos :: calc_coeff_X_spline(int M, double zstart, double zend)
 {
-    vector<double> zarray(M), zGSL(M), YGSL(M);
-    vector<double> Xe_H(M), dXe_H(M), Xe_He(M), Xe(M), dXe(M), TM(M);
-    
+    RFSolution RFSol;
+    vector<double> zGSL(M), YGSL(M);
+
     if(Cosmos_mess_flag>=1)
         cout << "\n Cosmos::calc_coeff_X_spline:" 
              << "\n calculating coeffients for X spline interpolation..." << endl;
@@ -407,15 +395,15 @@ int Cosmos :: calc_coeff_X_spline(int M, double zstart, double zend)
     //====================================================================================
     // here arrays are filled with values
     //====================================================================================
-    recombination_history(M, zstart, zend, zarray, Xe_H, Xe_He, Xe, dXe, dXe_H, TM);
+    recombination_history(M, zstart, zend, RFSol);
     
     //====================================================================================
     // resort zarray and Xe array so that ordering is zarray[0]<zarray[1]< ...
     //====================================================================================
     for(int j=0, i=M-1; i>=0; i--, j++) 
     {
-        zGSL[j]=zarray[i];
-        YGSL[j]=log(Xe[i]);
+        zGSL[j]=RFSol.za[i];
+        YGSL[j]=log(RFSol.Xe[i]);
     }
     if(!spline_memory_allocated) 
         memindex_Xe=calc_spline_coeffies_JC(M, &zGSL[0], &YGSL[0],
@@ -427,7 +415,7 @@ int Cosmos :: calc_coeff_X_spline(int M, double zstart, double zend)
     //====================================================================================
     // dXe
     //====================================================================================
-    for(int j=0, i=M-1; i>=0; i--, j++) YGSL[j]=dXe[i];
+    for(int j=0, i=M-1; i>=0; i--, j++) YGSL[j]=RFSol.dXe[i];
     if(!spline_memory_allocated) 
         memindex_dXe=calc_spline_coeffies_JC(M, &zGSL[0], &YGSL[0],
                                              "Cosmos :: calc_coeff_X_spline: dXe");
@@ -436,31 +424,31 @@ int Cosmos :: calc_coeff_X_spline(int M, double zstart, double zend)
                                   "Cosmos :: calc_coeff_X_spline: dXe");
 
     //====================================================================================
-    // X1s
+    // XH1s
     //====================================================================================
-    for(int j=0, i=M-1; i>=0; i--, j++) YGSL[j]=log(Xe_H[i]);
+    for(int j=0, i=M-1; i>=0; i--, j++) YGSL[j]=log(RFSol.XHI[i]);
     if(!spline_memory_allocated) 
         memindex_XeH=calc_spline_coeffies_JC(M, &zGSL[0], &YGSL[0],
-                                             "Cosmos :: calc_coeff_X_spline: XeH");
+                                             "Cosmos :: calc_coeff_X_spline: XH1s");
     else 
         update_spline_coeffies_JC(memindex_XeH, M, &zGSL[0], &YGSL[0],
-                                  "Cosmos :: calc_coeff_X_spline: XeH");
+                                  "Cosmos :: calc_coeff_X_spline: XH1s");
                                    
     //====================================================================================
-    // dXe_H
+    // dXH1s
     //====================================================================================
-    for(int j=0, i=M-1; i>=0; i--, j++) YGSL[j]=dXe_H[i];
+    for(int j=0, i=M-1; i>=0; i--, j++) YGSL[j]=RFSol.dXHI[i];
     if(!spline_memory_allocated) 
         memindex_dXeH=calc_spline_coeffies_JC(M, &zGSL[0], &YGSL[0],
-                                              "Cosmos :: calc_coeff_X_spline: dXeH");
+                                              "Cosmos :: calc_coeff_X_spline: dXH1s");
     else 
         update_spline_coeffies_JC(memindex_dXeH, M, &zGSL[0], &YGSL[0],
-                                  "Cosmos :: calc_coeff_X_spline: dXeH");
+                                  "Cosmos :: calc_coeff_X_spline: dXXH1s");
                                    
     //====================================================================================
     // rho=Te/Tg 
     //====================================================================================
-    for(int j=0, i=M-1; i>=0; i--, j++) YGSL[j]=TM[i]/TCMB(zarray[i]);
+    for(int j=0, i=M-1; i>=0; i--, j++) YGSL[j]=RFSol.TM[i]/TCMB(RFSol.za[i]);
     if(!spline_memory_allocated) 
         memindex_rho=calc_spline_coeffies_JC(M, &zGSL[0], &YGSL[0],
                                              "Cosmos :: calc_coeff_X_spline: rho");
@@ -471,19 +459,18 @@ int Cosmos :: calc_coeff_X_spline(int M, double zstart, double zend)
     //====================================================================================
     // XHe1s
     //====================================================================================
-    for(int j=0, i=M-1; i>=0; i--, j++) YGSL[j]=log(max(Xe_He[i], 1.0e-20));
+    for(int j=0, i=M-1; i>=0; i--, j++) YGSL[j]=log(max(RFSol.XHeI[i], 1.0e-20));
     if(!spline_memory_allocated) 
         memindex_XeHe=calc_spline_coeffies_JC(M, &zGSL[0], &YGSL[0],
-                                              "Cosmos :: calc_coeff_X_spline: Xe_He");
+                                              "Cosmos :: calc_coeff_X_spline: XHe1s");
     else 
         update_spline_coeffies_JC(memindex_XeHe, M, &zGSL[0], &YGSL[0],
-                                  "Cosmos :: calc_coeff_X_spline: Xe_He");
+                                  "Cosmos :: calc_coeff_X_spline: XHe1s");
     
     //====================================================================================
     // clean up
     //====================================================================================
-    zarray.clear(); zGSL.clear(); YGSL.clear();
-    Xe_H.clear(); dXe_H.clear(); Xe_He.clear(); Xe.clear(); dXe.clear(); TM.clear();
+    zGSL.clear(); YGSL.clear();
 
     spline_memory_allocated=1;
 
@@ -668,7 +655,7 @@ double Cosmos :: SahaBoltz_HeIII(double T)
     //double RF_EionHeII =8.7186944e-18;
     double RF_EionHeII =4.0*const_EH_inf_ergs*1.0e-7/(1.0+const_me_malp);
     
-    double c1 = 2.0*PI*RF_mElect*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
+    double c1 = 2.0*PI*RF_mElect/(1.0+const_me_malp)*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
     double NHm3=NH(Ttoz(T))*1.0e+6;
     double g = pow(c1, 1.5)*exp(-RF_EionHeII/(RF_kBoltz*T))/NHm3, d=1.0+fHe()-g;
     double Xe= 0.5*(d + sqrt(d*d + 4.0*g*(1.0+2.0*fHe())));
@@ -680,7 +667,7 @@ double Cosmos :: SahaBoltz_HeII(double T)
 {
     double RF_EionHeI  =3.93933e-18;         // HeI ionization energy in [J]
     
-    double c1 = 2.0*PI*RF_mElect*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
+    double c1 = 2.0*PI*RF_mElect/(1.0+const_me_malp)*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
     double NHm3=NH(Ttoz(T))*1.0e+6;
     double g = 4.0*pow(c1, 1.5)*exp(-RF_EionHeI/(RF_kBoltz*T))/NHm3, d=1.0-g;
     double Xe= 0.5*(d + sqrt(d*d + 4.0*g*(1.0+fHe())));
@@ -696,7 +683,7 @@ double Cosmos :: SahaBoltz_HeII1s(double T)
     double RF_EionHeI  =3.93933e-18;         // HeI ionization energy in [J]
     double RF_EionHeII =4.0*const_EH_inf_ergs*1.0e-7/(1.0+const_me_malp);
     
-    double c1 = 2.0*PI*RF_mElect*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
+    double c1 = 2.0*PI*RF_mElect/(1.0+const_me_malp)*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
     double NHm3=NH(Ttoz(T))*1.0e+6;
     double gHeI  = 4.0*pow(c1, 1.5)*exp(-RF_EionHeI /(RF_kBoltz*T))/NHm3;
     double gHeII =     pow(c1, 1.5)*exp(-RF_EionHeII/(RF_kBoltz*T))/NHm3;
@@ -711,7 +698,7 @@ double Cosmos :: SahaBoltz_HeI1s(double T)
     double RF_EionHeI  =3.93933e-18;         // HeI ionization energy in [J]
     double RF_EionHeII =4.0*const_EH_inf_ergs*1.0e-7/(1.0+const_me_malp);
 
-    double c1 = 2.0*PI*RF_mElect*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
+    double c1 = 2.0*PI*RF_mElect/(1.0+const_me_malp)*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
     double NHm3=NH(Ttoz(T))*1.0e+6;
     double gHeI  = 4.0*pow(c1, 1.5)*exp(-RF_EionHeI /(RF_kBoltz*T))/NHm3;
     double gHeII =     pow(c1, 1.5)*exp(-RF_EionHeII/(RF_kBoltz*T))/NHm3;
@@ -727,7 +714,7 @@ double Cosmos :: SahaBoltz_HI1s(double T)
     //double RF_EionHI   =2.17869e-18;
     double RF_EionHI   =const_EH_inf_ergs*1.0e-7/(1.0+const_me_mp);
     
-    double c1 = 2.0*PI*RF_mElect*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
+    double c1 = 2.0*PI*RF_mElect/(1.0+const_me_mp)*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
     double NHm3=NH(Ttoz(T))*1.0e+6;
     double g = pow(c1, 1.5)*exp(-RF_EionHI/(RF_kBoltz*T))/NHm3;
     double Xe=Xe_Seager(Ttoz(T));
@@ -753,9 +740,9 @@ double Cosmos :: XeSaha_corr(double z)
     double c1 = 2.0*PI*RF_mElect*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
     double NHm3=NH(z)*1.0e+6;
     
-    double gHI   =     pow(c1, 1.5)*exp(-RF_EionHI  /(RF_kBoltz*T))/NHm3;
-    double gHeI  = 4.0*pow(c1, 1.5)*exp(-RF_EionHeI /(RF_kBoltz*T))/NHm3;
-    double gHeII =     pow(c1, 1.5)*exp(-RF_EionHeII/(RF_kBoltz*T))/NHm3;
+    double gHI   =     pow(c1/(1.0+const_me_mp), 1.5)*exp(-RF_EionHI  /(RF_kBoltz*T))/NHm3;
+    double gHeI  = 4.0*pow(c1/(1.0+const_me_malp), 1.5)*exp(-RF_EionHeI /(RF_kBoltz*T))/NHm3;
+    double gHeII =     pow(c1/(1.0+const_me_malp), 1.5)*exp(-RF_EionHeII/(RF_kBoltz*T))/NHm3;
     
     double Xe=Xe_Seager(z);  // this is Xe^(0)
     

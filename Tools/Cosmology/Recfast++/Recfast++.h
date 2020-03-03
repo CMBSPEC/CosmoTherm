@@ -4,6 +4,7 @@
 // CITA, University of Toronto
 // All rights reserved.
 //====================================================================================================================
+// 03.03.2020: fixed Saha solution with correct reduced mass
 // 20.05.2018: all recombination settings are now centrally controlled (JC)
 // 23.04.2018: added structures to controll all the parameters and data passed on
 // 21.02.2018: added cosmic time setup for internal use and decaying particles
@@ -25,7 +26,7 @@
 #ifndef RECFAST_PP_H
 #define RECFAST_PP_H
 
-#define RECFASTPP_VERSION "Recfast++ v2.1"
+#define RECFASTPP_VERSION "Recfast++ v2.2"
 
 #include <stdlib.h>
 #include <iostream>
@@ -34,10 +35,12 @@
 #include <sstream>
 #include <iomanip>
 
-#include "constants.CosmoRec.h"
 //#include "constants.Recfast.h"
+#include "constants.CosmoRec.h" // atomic and physical constants consistent with CosmoRec/CosmoSpec
 
 using namespace std;
+using namespace RECFAST_physical_constants;
+using namespace RECFAST_atomic_constants;
 
 //====================================================================================================================
 struct CosmoPars
@@ -169,6 +172,42 @@ struct RecPars
 };
 
 //====================================================================================================================
+struct RFSolution
+{
+    int nz;
+    vector<double> za;
+    vector<double> XHI, XHII, dXHI, dXHII;
+    vector<double> XHeI, XHeII, XHeIII, dXHeI, dXHeII, dXHeIII;
+    vector<double> Xe, TM, dXe, dTM;
+    
+    RFSolution(){ clear(); }
+    
+    RFSolution(int nzv){ init(nzv); }
+    
+    void init(int nzv)
+    {
+        nz=nzv;
+        za.resize(nz);
+        XHI.resize(nz); XHII.resize(nz); dXHI.resize(nz); dXHII.resize(nz);
+        XHeI.resize(nz); XHeII.resize(nz); XHeIII.resize(nz);
+        dXHeI.resize(nz); dXHeII.resize(nz); dXHeIII.resize(nz);
+        Xe.resize(nz); TM.resize(nz); dXe.resize(nz); dTM.resize(nz);
+    }
+
+    void clear()
+    {
+        nz=0;
+        za.clear();
+        XHI.clear(); XHII.clear(); dXHI.clear(); dXHII.clear();
+        XHeI.clear(); XHeII.clear(); XHeIII.clear();
+        dXHeI.clear(); dXHeII.clear(); dXHeIII.clear();
+        Xe.clear(); TM.clear(); dXe.clear(); dTM.clear();
+    }
+    
+    int Get_nz(){ return nz; }
+};
+
+//====================================================================================================================
 // simple error message
 //====================================================================================================================
 void throw_error_RF(string funcname, string message, int k);
@@ -176,17 +215,7 @@ void throw_error_RF(string funcname, string message, int k);
 //====================================================================================================================
 // compute ionization history like in Recfast-module
 //====================================================================================================================
-int Xe_frac(const CosmoPars &Cosmo, const RecPars &Rec, vector<double> &zarr,
-            vector<double> &Xe_H, vector<double> &Xe_He, vector<double> &Xe,
-            vector<double> &TM);
-
-int Xe_frac(const CosmoPars &Cosmo, const RecPars &Rec, vector<double> &zarr,
-            vector<double> &Xe_H, vector<double> &Xe_He, vector<double> &Xe,
-            vector<double> &dXe, vector<double> &TM);
-
-int Xe_frac(const CosmoPars &Cosmo, const RecPars &Rec, vector<double> &zarr,
-            vector<double> &Xe_H, vector<double> &Xe_He, vector<double> &Xe,
-            vector<double> &dXe, vector<double> &dX_H, vector<double> &TM);
+int Xe_frac(const CosmoPars &Cosmo, const RecPars &Rec, RFSolution &RFSol);
 
 //====================================================================================================================
 // to start computation with a given initial solution at low z
@@ -197,7 +226,6 @@ int Xe_frac_rescaled(const CosmoPars &Cosmo, const RecPars &Rec, const vector<do
                      vector<double> &Xe_H, vector<double> &Xe_He, vector<double> &Xe,
                      vector<double> &TM,
                      double Xe_Hi, double Xe_Hei, double Xei, double TMi, double dXei);
-
 #endif
 //====================================================================================================================
 //====================================================================================================================
