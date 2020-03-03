@@ -1664,13 +1664,8 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
 
         nk=(int)kvals.size();
 
-        // sort vector //[ARAVE] it still is kinda part of the setting up... no need for big titles...
+        // sort vector
         gsl_sort (&kvals[0], 1, nk);
-
-//         //==============================================================================================
-//         // sort vector
-//         //==============================================================================================
-//         gsl_sort (&kvals[0], 1, nk);
     }
 
     //==============================================================================================
