@@ -369,7 +369,7 @@ double int_heating_rate_higher_order(double logkv)
     else return 2.0*pow(sin(kv*rs)*kv*exp(-kv*kv/kD/kD), 2)*fac;
 }
 
-double compute_heating_rate_higher_order(double z, double kmin_inv_Mpc=1.0e-6)
+double compute_heating_rate_higher_order(double z, double kmin_inv_Mpc)
 {
     z_partial_int=z;
     rs_partial_int=Anisotropies_ptr->cosm->r_s(z);

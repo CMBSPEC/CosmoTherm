@@ -90,7 +90,7 @@ double compute_partial_heating_rate(double z, double lgkmin, double lgkmax);
 //==================================================================================================
 double int_heating_rate_higher_order(double logkv);
 
-double compute_heating_rate_higher_order(double z, double kmin_inv_Mpc);
+double compute_heating_rate_higher_order(double z, double kmin_inv_Mpc=1.0e-6);
 
 //==================================================================================================
 // (rho_g)^-1 dQ/dz
