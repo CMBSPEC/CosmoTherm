@@ -263,9 +263,10 @@ void evaluate_Recfast_System(double z, double y[], double fvec[], int n)
 
     //====================================================================================
     // add collisional processes for cases with potentially lots of heating
+    // JC TODO: need to add full detailed balance
     //====================================================================================
-    if(RecVars.B0>0.0 || RecVars.f_ann>0.0 || RecVars.f_dec>0.0 || RecVars.reion_model>0)
-        evaluate_magnetic_field_heating_RF_colls(z, Hz, fHe, nH, xe, xHI, xHeI, TM, fvec);
+//    if(RecVars.B0>0.0 || RecVars.f_ann>0.0 || RecVars.f_dec>0.0 || RecVars.reion_model>0)
+//        evaluate_magnetic_field_heating_RF_colls(z, Hz, fHe, nH, xe, xHI, xHeI, TM, fvec);
 
     return;
 }

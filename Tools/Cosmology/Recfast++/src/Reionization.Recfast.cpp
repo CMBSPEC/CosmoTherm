@@ -96,6 +96,7 @@ void evaluate_reionization_terms(double z, double Hz, double Xe,
                                  double fvec[])
 {
     RecPars Rec=Get_evalode_Vars();
+    if(Rec.reion_model<=0) return;
 
     //=======================================================================================
     // using similar methods as for DM decay and annihilation

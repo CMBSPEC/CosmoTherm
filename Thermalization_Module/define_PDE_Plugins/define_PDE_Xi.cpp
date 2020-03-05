@@ -14,7 +14,7 @@ void evaluate_all_Xi_parts(double z, double XHI, double XHeI, double XHeII, doub
     yval[0]=XHI; yval[1]=XHeI; yval[2]=XHeII; yval[3]=Te; yval[4]=0.0;
     for(int k=0; k<5; k++) fvec[k]=0.0;
 
-    // usual Recfast terms
+    // usual Recfast terms. Here also reionization terms are added if switched on.
     evaluate_Recfast_System_HIHeIHeII(z, yval, fvec, 5);
     
     frho_Xi[1]+=fvec[0];
@@ -28,7 +28,7 @@ void evaluate_all_Xi_parts(double z, double XHI, double XHeI, double XHeII, doub
     
     // add collisional ionization
     add_1s_collisions(z, Get_def_PDE(), frho_Xi[0], &frho_Xi[1]);
-        
+
     if(verbose)
     {
         cout << " phot ";

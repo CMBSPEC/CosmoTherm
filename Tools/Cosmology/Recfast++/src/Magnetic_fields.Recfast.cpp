@@ -160,13 +160,15 @@ void evaluate_magnetic_field_heating_RF_colls(double z, double Hz, double fHe, d
     //====================================================================================
     double kciH =5.466e-9*1.0e-6*1.07*sqrt(Tm/1.0e+4)*exp(-157821.462/Tm);
     double kciHe=5.466e-9*1.0e-6*0.37*sqrt(Tm/1.0e+4)*exp(-285471.174/Tm);
+    double dt_dz=-1.0/Hz/(1.0+z);
     
-    fvec[0]+=kciH *Xe*XHI *NH/Hz/(1.0+z);
-    fvec[1]+=kciHe*Xe*XHeI*NH/Hz/(1.0+z);
+    fvec[0]+=-kciH *Xe*XHI *NH *dt_dz;
+    fvec[1]+=-kciHe*Xe*XHeI*NH *dt_dz;
+    fvec[2]+= kciHe*Xe*XHeI*NH *dt_dz;
 
     // cooling terms
-    dE_dz-=13.6*1.602176487e-19*kciH *Xe*XHI *NH*NH/Hz/(1.0+z);
-    dE_dz-=24.6*1.602176487e-19*kciHe*Xe*XHeI*NH*NH/Hz/(1.0+z);
+    dE_dz+=13.6*1.602176487e-19*kciH *Xe*XHI *NH*NH*dt_dz;
+    dE_dz+=24.6*1.602176487e-19*kciHe*Xe*XHeI*NH*NH*dt_dz;
     
     fvec[4]-=fheat*dE_dz;
     
