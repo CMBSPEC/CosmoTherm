@@ -147,7 +147,6 @@ namespace ODE_solver_Rec
         void reset_Solver_Info()
         {
             Snewptr=NULL; // this indicates a fresh start is happening
-            p=NULL;
             return;
         }
         

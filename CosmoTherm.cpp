@@ -1,7 +1,7 @@
 //==================================================================================================
 //
 // This code is supposed to compute the thermalization problem after some energy injection in the
-// early universe. Different runmodes are available for DM annihilation, decaying particles, 
+// early universe. Different runmodes are available for DM annihilation, decaying particles,
 // single energy injection.
 //
 //==================================================================================================
@@ -54,7 +54,7 @@ double const_HeI_A2s_1s = const_HeI_A2s_1s_0;
 using namespace std;
 
 //==================================================================================================
-// these are several Module (i.e. plugin) that are directly loaded when compiling. If there are 
+// these are several Module (i.e. plugin) that are directly loaded when compiling. If there are
 // changes to these files one should usually type "make clean" before "make"
 //==================================================================================================
 #include "./CosmoTherm_Plugins/global_variables.cpp"
@@ -73,7 +73,7 @@ int main(int narg, char *args[])
     // preparing all arguments
     //=======================================================================================
     string filename=args[narg-1], ending;
-    
+
     int nzp=30, nzis=0, nzie=nzp;
     string label="";
 
@@ -91,29 +91,29 @@ int main(int narg, char *args[])
 		nzis=(int)atof(dumstr.c_str());
     }
     else throw_error("main", "Too many/few parameters");
-     
+
     //=======================================================================================
     // entering main runs now
     //=======================================================================================
     print_message((string)(" Entering ")+CosmoThermVersion);
-    
+
     //=======================================================================================
     // reading input data. For any empty entry, default values will be set
     // [see ./CosmoTherm_Plugins/initial_setup.cpp --> read_startup_data_parser()]
     //=======================================================================================
     read_startup_data_parser(filename, parameters, cosmos);
-    
+
     // runmode chosen in terminal overwrites the one set in .ini file
     if(narg==3) parameters.runmode=args[narg-2];
     print_message("The chosen run mode is '" + parameters.runmode +"'");
-    
+
     //=======================================================================================
     // general local variables
     //=======================================================================================
     const inputs_Solve_PDE SPDE_pars=parameters.SPDE_pars;
     int heating_mode=SPDE_pars.def_PDE_vars.heating_mode;
     double zstart=SPDE_pars.zs, zend=SPDE_pars.ze;
-    
+
     //=======================================================================================
     //
     // all default modes for heating and photon injection rate problems.
@@ -122,7 +122,7 @@ int main(int narg, char *args[])
     if(parameters.runmode=="default")
     {
         print_message(" Starting thermalization computation");
-        
+
         Set_verbosity_PDE_Solver(parameters.verbosity-1);
 
         if(heating_mode<=5 || heating_mode>=9)
@@ -130,14 +130,14 @@ int main(int narg, char *args[])
             No_careful_initial_part();  // Do not run extra finely at the beginning
             //Do_careful_initial_part();  // Do extra finely at the beginning
             No_temperature_shift();
-            
+
             // do delta-function injection in nu and z for specified case [added 19.12.2013]
             if(heating_mode==9)
             {
                 Do_careful_initial_part();
                 parameters.SPDE_pars.ze=200.0;
             }
-            
+
             Solve_Thermalization_Problem(parameters.SPDE_pars, cosmos);
         }
 
@@ -153,26 +153,39 @@ int main(int narg, char *args[])
             double nS=SPDE_pars.def_PDE_vars.nS;
             double n_run=SPDE_pars.def_PDE_vars.nrun;
             Anisotropies Aniso(nS, n_run, cosmos);
-            
+
             Aniso.set_perturbation_mode(parameters.pertmode);
+
             //Aniso.compute_mu_y_estimates(5.0e+4, 0.7, 1.3, 2.4e-9);
-            
+            //exit(0);
+
             //===========================================================================
             // first compute the anistropies and heating rates
             //===========================================================================
             string path_f=THERMALIZEPATH;
+
+            vector<double> k_vector;
+            k_vector.push_back(1.0e-4);
+            k_vector.push_back(1.0e+0);
+
+            Aniso.solve_anisotropy(path_f+"./temp/Source", 1.0e+14, 20.0,
+                                          k_vector, 200, lmax, lmax, true);
+
+            ending=Aniso.define_name(".fast.dat");
+
             vector<string> fnames;
-            fnames=Aniso.solve_anisotropy_fast(path_f+"./temp/Source", 1.0e+14, 20.0,
-                                               1.0e-4, 1.0e+0, ending, 200, lmax, lmax);
+            fnames.push_back(path_f+".sources.z"+ending);
+            fnames.push_back(path_f+".heating.var_nS"+ending);
 
             //===========================================================================
             // estimates for final mu, y and Drho/rho
             //===========================================================================
             double mu, y, Drho_rho;
+
             Aniso.compute_mu_y_rho(5.0e+4, A0, mu, y, Drho_rho);
-            
+
             write_info(parameters, cosmos, mu, y, Drho_rho, nS, n_run);
-            
+
             //===========================================================================
             // thermalization calculation
             //===========================================================================
@@ -192,7 +205,7 @@ int main(int narg, char *args[])
             vector<double> zsarr(nzp);
             vector<double> Jarr(nzp);
             init_xarr(5.0e+4, 1.0e+7, &zsarr[0], nzp, 1, 0);
-            
+
             for(int k=nzis; k<nzie; k++)
             {
                 parameters.SPDE_pars.ze=2.0e+4;
@@ -202,24 +215,24 @@ int main(int narg, char *args[])
 
                 vector<double> results;
                 Solve_Thermalization_Problem(parameters.SPDE_pars, cosmos, results);
-                
+
                 cout << parameters.SPDE_pars.ze << " " << results[0] << endl;
-                
+
                 Jarr[k]=results[0];
             }
-            
+
             //===============================================================================
             // output spectral distortion visibility function
             //===============================================================================
             string name=parameters.path+"J_func."+label+parameters.addname;
             ofstream ofile(name.c_str());
             ofile.precision(10);
-            
+
             for(int k=nzis; k<nzie; k++) ofile << zsarr[k] << " " << Jarr[k] << endl;
-            
+
             ofile.close();
         }
-        
+
         //===================================================================================
         //
         // do delta-function energy injections [added 06.04.2013]
@@ -228,24 +241,24 @@ int main(int narg, char *args[])
         else if(heating_mode==8)
         {
             parameters.SPDE_pars.def_PDE_vars.heating_mode=7;
-            
+
             int nzp=40;
             vector<double> zsarr(nzp);
             init_xarr(zend, zstart, &zsarr[0], nzp, 1, 0);
-            
+
             for(int k=nzis; k<nzie; k++)
             {
                 parameters.SPDE_pars.ze=200.0;
                 parameters.SPDE_pars.zs=zsarr[k]*1.02; // start heating a bit before injection redshift
                 parameters.SPDE_pars.def_PDE_vars.z_h=zsarr[k];     // heating redshift
-                
+
                 parameters.SPDE_pars.addname=".k_"+int_to_string(k, 3)+parameters.addname;
-                
+
                 Solve_Thermalization_Problem(parameters.SPDE_pars, cosmos);
             }
         }
     }
-    
+
     //=======================================================================================
     //
     // do delta-function injection in nu and z Greens function [added 19.12.2013]
@@ -256,14 +269,14 @@ int main(int narg, char *args[])
         parameters.SPDE_pars.def_PDE_vars.heating_mode=9;
         parameters.SPDE_pars.ze=200.0;
         parameters.SPDE_pars.def_PDE_vars.DN_N_inj=-1.0e-8;
-        
+
         string addnm=parameters.addname;
-        
+
         //int nx0=10;
         //double x0arr[10]={0.001, 0.005, 0.01, 0.05, 0.1, 0.5, 1.0, 3.6, 5.0, 10.0};
         //string x0starr[10]={".x0_0.001", ".x0_0.005", ".x0_0.01", ".x0_0.05", ".x0_0.1",
         //                    ".x0_0.5", ".x0_1.0", ".x0_3.6", ".x0_5.0", ".x0_10.0"};
-        
+
         int nx0=30;
         double x0arr[30];
         init_xarr(1.0e-3, 15.0, &x0arr[0], nx0, 1, 0);
@@ -271,20 +284,20 @@ int main(int narg, char *args[])
         //init_xarr(1.0e-3, 15.0, &x0arr[0], nx0, 1, 0);
         //init_xarr(3.5, 3.9, &x0arr[0], nx0, 1, 0);
         //init_xarr(0.03, 0.04, &x0arr[0], nx0, 1, 0);
-        
+
         ofstream ofile((parameters.path+"Jfunc_x0"+addnm).c_str());
         ofile.precision(16);
-        
+
         // save initial values for x-range
         double xmin=parameters.SPDE_pars.xmin, xmax=parameters.SPDE_pars.xmax;
-        
+
         for(int k=nx0-1; k>=0; k--)
         {
             vector<double> results;
             //string addnmk=x0starr[k]+addnm;
             parameters.SPDE_pars.addname=int_to_string(k)+addnm;
             double xlow=xmin, xup=xmax;
-            
+
             /*if(zstart<=5.0e+4)
              {
              double yest=4.84e-11*pow(zstart, 2);
@@ -293,23 +306,23 @@ int main(int narg, char *args[])
              xup=min(parameters.xmax, x0arr[k]*exp(10.0*fac));
              }
              */
-            
+
             // to allow varying frequency range
             parameters.SPDE_pars.xmin=xlow;
             parameters.SPDE_pars.xmax=xup;
             parameters.SPDE_pars.def_PDE_vars.xinj=x0arr[k];
             Solve_Thermalization_Problem(parameters.SPDE_pars, cosmos, results);
-            
+
             ofile << scientific << x0arr[k] << " " << results[1] << " " << results[2]
                                             << " " << results[3] << " " << results[4]
                                             << " " << results[2]/results[1]
                                             << " " << 1.401*x0arr[k]*0.3702*results[3]
                                             << endl;
         }
-        
+
         ofile.close();
     }
-    
+
     //=======================================================================================
     else if(parameters.runmode=="Greens_nu_z")
     {
@@ -319,36 +332,36 @@ int main(int narg, char *args[])
 
         string addnm=parameters.addname;
         vector<double> results;
-        
+
         int nx0=14;
         double zarr[14]={5.0e+3, 1.0e+4, 2.0e+4, 3.0e+4, 4.0e+4, 5.0e+4,
                          6.0e+4, 7.0e+4, 8.0e+4, 9.0e+4, 1.0e+5, 1.5e+5,
                          2.0e+5, 3.0e+5};
-        
+
         string zstarr[14]={".zi_5.0e+3", ".zi_1.0e+4", ".zi_2.0e+4", ".zi_3.0e+4",
                            ".zi_4.0e+4", ".zi_5.0e+4", ".zi_6.0e+4", ".zi_7.0e+4",
                            ".zi_8.0e+4", ".zi_9.0e+4", ".zi_1.0e+5", ".zi_1.5e+5",
                            ".zi_2.0e+5", ".zi_3.0e+5"};
-        
+
         ofstream ofile((parameters.path+"Jfunc_x0"+addnm).c_str());
         ofile.precision(16);
-        
+
         for(int k=0; k<nx0; k++)
         {
             results.clear();
             parameters.SPDE_pars.addname=zstarr[k]+addnm;
-            
+
             parameters.SPDE_pars.zs=zarr[k];
             Solve_Thermalization_Problem(parameters.SPDE_pars, cosmos, results);
-            
+
             ofile << scientific << zarr[k] << " " << results[1] << " " << results[2]
                                            << " " << results[3] << " " << results[4]
                                            << " " << results[2]/results[1] << endl;
         }
-        
+
         ofile.close();
     }
-    
+
     //=======================================================================================
     //
     // runmodes that include the anisotropy modules. These are usually related to
@@ -358,56 +371,71 @@ int main(int narg, char *args[])
     else if(parameters.runmode=="Aniso_sing")
     {
         print_message(" Starting perturbation computation");
-        
-        parameters.path+=parameters.addname;
-        int lmax=parameters.lmax;
+
+        parameters.path+="Aniso";
+        int lmax_g=parameters.lmax, lmax_Nu=2*lmax_g;
         double nS=SPDE_pars.def_PDE_vars.nS;
         double n_run=SPDE_pars.def_PDE_vars.nrun;
-        
-        cout << lmax << " " << nS << " " << n_run << endl;
+
+        cout << lmax_g << " " << nS << " " << n_run << " k= " << parameters.k << " Mpc^-1" << endl;
         cout << parameters.path << endl;
-        wait_f_r();
+        // [TKITE] Removed wait for ease of running
+        //wait_f_r();
 
         Anisotropies Aniso(nS, n_run, cosmos);
-        
+
         Aniso.set_perturbation_mode(parameters.pertmode);
-        
-        Aniso.solve_anisotropy(parameters.path, zstart, zend, 1.0e+2, 12, 25);
+        Aniso.set_verbosity_anisotropy(parameters.verbosity);
+
+        vector<double> k_vector;
+        k_vector.push_back(parameters.k);
+
+        Aniso.solve_anisotropy(parameters.path, zstart, zend,
+                                          k_vector,
+                                          1, lmax_g, lmax_Nu,
+                                          false); // [TODO] implement sing+fast
     }
-    
+
     //=======================================================================================
-    else if(parameters.runmode=="Aniso" || parameters.runmode=="Aniso_fast")
+    else if(parameters.runmode=="Aniso")
     {
         print_message(" Starting perturbation computation");
+        if (parameters.kpts == 1)
+        {
+          cout << "Can't run this mode for only 1 k point. Did you mean to run Aniso_fast?" << endl;
+          exit(0);
+        }
 
-        parameters.path+=parameters.addname;
+        parameters.path+="Aniso";
         int lmax=parameters.lmax;
         double nS=SPDE_pars.def_PDE_vars.nS;
         double n_run=SPDE_pars.def_PDE_vars.nrun;
 
         cout << " lmax= " << lmax << " nS= " << nS << " nrun= " << n_run << endl << endl;
         cout << " pert_mode = " << parameters.pertmode << endl << endl;
-        
+
         Anisotropies Aniso(nS, n_run, cosmos);
 
         Aniso.set_perturbation_mode(parameters.pertmode);
 
-        if(parameters.runmode=="Aniso")   Aniso.solve_anisotropy(parameters.path, 
-                                                   zstart, zend,
-                                                   parameters.kmin, parameters.kmax,
-                                                   parameters.kpts, lmax, lmax);
-        else 
-            Aniso.solve_anisotropy_fast(parameters.path, 
+        Aniso.set_verbosity_anisotropy(parameters.verbosity);
+
+        vector<double> k_vector;
+        k_vector.push_back(parameters.kmin);
+        k_vector.push_back(parameters.kmax);
+
+        Aniso.solve_anisotropy(parameters.path,
                                         zstart, zend,
-                                        parameters.kmin, parameters.kmax, ending,
-                                        parameters.kpts, lmax, lmax);
+                                        k_vector,
+                                        parameters.kpts,  lmax, lmax,
+                                        parameters.aniso_fast);
     }
-    
+
     //=======================================================================================
     else if(parameters.runmode=="Aniso_ampl")
     {
         print_message(" Starting perturbation computation for mode amplitude");
-        
+
         parameters.path+=parameters.addname;
         double nS=SPDE_pars.def_PDE_vars.nS;
         double n_run=SPDE_pars.def_PDE_vars.nrun;
@@ -423,10 +451,12 @@ int main(int narg, char *args[])
         Anisotropies AA(nS, n_run, cosmos);
         AA.set_perturbation_mode(parameters.pertmode);
 
+        AA.set_verbosity_anisotropy(parameters.verbosity);
+
         string path=parameters.path;
         ofstream resfile((parameters.path+".fit_Amplitudes"+AA.define_name(".dat")).c_str());
         resfile.precision(8);
-        
+
         vector<double> avals;
         vector<double> sol;
         vector<double> cosf;
@@ -438,13 +468,17 @@ int main(int narg, char *args[])
             parameters.cosm_pars.Rec.f_ann=0;
             parameters.cosm_pars.Rec.include_CF=0;
             set_cosmology(parameters.cosm_pars, cosmos);
-            
+
             Anisotropies Aniso(nS, n_run, cosmos);
             Aniso.set_perturbation_mode(parameters.pertmode);
-            
+
             parameters.path=path+"."+int_to_string(k, 3);
-            Aniso.solve_anisotropy(parameters.path, zstart, zend, kref, 12, 25);
-            
+
+            vector<double> k_vector;
+            k_vector.push_back(kref);
+
+            Aniso.solve_anisotropy(parameters.path, zstart, zend, k_vector, 1, 12, 25, false);
+
             //========================================================================================
             // load solution
             //========================================================================================
@@ -453,18 +487,18 @@ int main(int narg, char *args[])
             double dum;
             double aval, amin=5.0e-6, amax=5.0e-5;
             int cols=19;
-            
+
             avals.clear();
             sol.clear();
             cosf.clear();
             sinef.clear();
-        
+
             while(ifile)
             {
                 ifile >> aval;
-                
+
                 if(!ifile) break;
-                
+
                 for(int l=1; l<cols-3; l++) ifile >> dum;
 
                 if(aval<=amax && aval>=amin)
@@ -479,32 +513,32 @@ int main(int narg, char *args[])
                 }
                 else for(int l=0; l<3; l++) ifile >> dum;
             }
-            
+
             double Ac, As;
             find_best_fit(sol, cosf, sinef, Ac, As);
-            
+
             cout << sol.size() << endl;
             cout << Ac << " " << As << endl;
-            
+
             ofstream ofile((parameters.path+".fit"+int_to_string(k, 3)+Aniso.define_name(".dat")).c_str());
             ofile.precision(8);
-            
+
             for(int l=0; l<(int)avals.size(); l++)
                 ofile << avals[l] << " " << sol[l] << " " << Ac*cosf[l]+As*sinef[l] << endl;
-        
+
             ofile.close();
-            
+
             resfile << Rnu[k] << " " << cosmos.Nnu_func(Rnu[k]) << " " << Ac << " " << As << " "
                     << sqrt(Ac*Ac+As*As) << " " << cosmos.k_eq()/(kref/const_Mpc) << endl;
         }
-        
+
     }
 
     //=======================================================================================
     else if(parameters.runmode=="Aniso_regs")
     {
         print_message(" Starting perturbation computation for different k-ranges");
-        
+
         parameters.path+=parameters.addname;
         int lmax=parameters.lmax;
         double nS=SPDE_pars.def_PDE_vars.nS;
@@ -512,26 +546,31 @@ int main(int narg, char *args[])
 
         cout << " lmax= " << lmax << " nS= " << nS << " nrun= " << n_run << endl;
         cout << " pert_mode = " << parameters.pertmode << endl << endl;
-        
+
         Anisotropies Aniso(nS, n_run, cosmos);
-        
+
         Aniso.set_perturbation_mode(parameters.pertmode);
-        
+
+        Aniso.set_verbosity_anisotropy(parameters.verbosity);
+
         double kmin=1.0e-4;
         int nkp=14, nreg=9;
         if(parameters.pertmode==3 || parameters.pertmode==4) nkp=14;
 
         for(int r=0; r<nreg; r++)
         {
-            Aniso.solve_anisotropy_fast(parameters.path+".reg"+int_to_string(r),
-                                        zstart, zend,
-                                        kmin, kmin*10, ending, 
-                                        nkp, lmax, lmax);
-        
+            vector<double> k_vector;
+            k_vector.push_back(kmin);
+            k_vector.push_back(kmin*10.);
+
+            Aniso.solve_anisotropy(parameters.path+".reg"+int_to_string(r),
+                                          zstart, zend, k_vector,
+                                          nkp, lmax, lmax, true);
+
             kmin*=10;
             nkp*=2;
         }
-        
+
         //========================================================================
         // combine all heating rates to one file
         //========================================================================
@@ -541,10 +580,10 @@ int main(int narg, char *args[])
         vector<vector<vector<double> > > all_rates(nreg);
         string nm;
         char strdum[256];
-        
+
         int ncol;
         double dum;
-                
+
         for(int r=0; r<nreg; r++)
         {
             nm=parameters.path+".reg"+int_to_string(r)+".heating.var_nS"+ending;
@@ -553,27 +592,27 @@ int main(int narg, char *args[])
             ifile.getline(strdum, 256);
             ifile >> nm;
             ifile >> ncol;
-            
+
             // read values of nS
             ifile >> nm;
             nvals.resize(ncol-2);
             for(int l=2; l<ncol; l++) ifile >> nvals[l-2];
-                
+
             vector<double> vals(ncol);
             reg_vals.clear();
-            
+
             while(ifile)
             {
                 for(int l=0; l<ncol && ifile; l++) ifile >> vals[l];
 
                 if(ifile) reg_vals.push_back(vals);
             }
-            
+
             all_rates[r]=reg_vals;
-            
+
             ifile.close();
         }
-        
+
         //========================================================================
         // output all rates
         //========================================================================
@@ -581,40 +620,40 @@ int main(int narg, char *args[])
         nm=parameters.path+".all_regs.heating.var_nS"+ending;
         ofstream ofile(nm.c_str());
         ofile.precision(16);
-        
+
         vector<double> Int_y(ncol, 0.0), Int_y_kg1(ncol, 0.0), Int_mu(ncol, 0.0);
-                
+
         for(int k=1; k<(int)all_rates[0].size(); k++)
         {
             ofile << scientific << all_rates[0][k][0] << " "  << all_rates[0][k][1] << " ";
-            
+
            for(int c=2; c<ncol; c++)
             {
                 dum=0.0;
                 double Dlna=log(all_rates[0][k][0]/all_rates[0][k-1][0]);
-                
+
                 for(int r=4; r<nreg; r++) dum+=all_rates[r][k][c];
-                
+
                 // only part from k>=1 Mpc^-1
-                if(1.0/all_rates[0][k][0]<=5e+4) 
+                if(1.0/all_rates[0][k][0]<=5e+4)
                     Int_y_kg1[c]+=dum*Dlna;
-                
+
                 for(int r=0; r<(int)min(4, nreg); r++) dum+=all_rates[r][k][c];
-                
+
                 // all part
                 if(1.0/all_rates[0][k][0]<=5e+4)
                     Int_y[c] +=dum*Dlna;
-                else 
+                else
                     Int_mu[c]+=dum*Dlna*exp(-pow(1.0/all_rates[0][k][0]/1.98e+6, 2.5));
-                
+
                 ofile << scientific << dum << " ";
             }
-            
+
             ofile << endl;
-        }  
-        
+        }
+
         ofile.close();
-        
+
         //========================================================================
         // output y and mu - tntegrals
         //========================================================================
@@ -622,11 +661,11 @@ int main(int narg, char *args[])
         nm=parameters.path+".y_mu_Ints"+ending;
         ofile.open(nm.c_str());
         ofile.precision(16);
-        
-        for(int c=2; c<ncol; c+=3) 
-            ofile << scientific << nvals[c-2] << " " << 0.25*Int_y_kg1[c] << " " 
+
+        for(int c=2; c<ncol; c+=3)
+            ofile << scientific << nvals[c-2] << " " << 0.25*Int_y_kg1[c] << " "
                   << 0.25*Int_y[c] << " " << 1.4*Int_mu[c] << endl;
-        
+
         ofile.close();
     }
 
@@ -640,8 +679,10 @@ int main(int narg, char *args[])
 
         cout << parameters.path << endl;
         wait_f_r();
-        
+
         Anisotropies Aniso(nS, n_run, cosmos);
+        Aniso.set_verbosity_anisotropy(parameters.verbosity);
+
         Aniso.compute_approximations(parameters.path, zstart, zend);
     }
 
@@ -652,12 +693,12 @@ int main(int narg, char *args[])
         err_mess << "the chosen runmode \"" << parameters.runmode << "\" does not exist or contains a typo ";
         print_error(err_mess.str());
     }
-    
-    
+
+
     free_all_splines_JC();
-    
+
     print_message((string)(" Exiting ")+CosmoThermVersion);
-    
+
     return 0;
 }
 //==================================================================================================

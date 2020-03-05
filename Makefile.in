@@ -7,15 +7,15 @@ CC= g++
 #===============================================================================
 # compiler flags
 #===============================================================================
-CXXFLAGS = -Wall -pedantic -O2
-#CXXFLAGS = -Wall -pedantic -pg -O2
+#CXXFLAGS = -Wall -pedantic -O2
+CXXFLAGS = -Wall -pedantic -pg -O2
 #CXXFLAGS = -Wall -pedantic -g -O1
 
 #===============================================================================
 # linker flags
 #===============================================================================
-LXXFLAGS =
-#LXXFLAGS = -pg
+#LXXFLAGS =
+LXXFLAGS = -pg
 
 #===============================================================================
 # GSL lib
@@ -31,7 +31,7 @@ LIBSGSL = -L$(GSL_LIB_PATH) -l$(GSL) -lgslcblas
 # If grace support should be used uncomment the next and set the subsequent
 # definitions accordingly.
 #===============================================================================
-USE_GRACE   = -D GRACE_DEFINED
+#USE_GRACE   = -D GRACE_DEFINED
 
 ifeq ($(USE_GRACE),-D GRACE_DEFINED)
     GR          = grace_np
@@ -122,7 +122,10 @@ OBJSPDE = ./Thermalization_Module/Solve_PDE.o \
         ./Thermalization_Module/Thermalization_Tools/Spectral_functions.o \
         ./Thermalization_Module/Thermalization_Tools/Gaunt_factors.o
 
-OBJSANISO = ./Anisotropy_Module/Anisotropies.o
+OBJSANISO = ./Anisotropy_Module/Anisotropies.o \
+            ./Anisotropy_Module/Anisotropies_initial_conditions.o \
+            ./Anisotropy_Module/Anisotropies_ancillary_functions.o \
+			./Anisotropy_Module/evalode_perturbed_Rec.o
 
 OBJSSOURCE = ./Atomic_Source_Module/Collisional_cross_sections.o \
 			 ./Atomic_Source_Module/LA_solver.o \
@@ -133,7 +136,7 @@ OBJSSOURCE = ./Atomic_Source_Module/Collisional_cross_sections.o \
 OBJS = $(OBJSDEV) $(OBJSPDE) $(OBJSANISO) $(OBJSSOURCE)
 
 #===============================================================================
-# program 
+# program
 #===============================================================================
 
 all: Recfast++lib CosmoThermlib Sourcetermlib CosmoTherm
@@ -159,7 +162,7 @@ Recfast++lib:
 convertAniso: Recfast++lib $(OBJS) convert_Anisotropy_output.o
 	   	@echo "\n Linking convert_Anisotropy_output binary\n"
 	   	$(CC) $(LXXFLAGS) $(OBJS) convert_Anisotropy_output.o $(LIBS) -o convert_Anisotropy_output
-	   
+
 Analyticmu: Recfast++lib $(OBJS) Analytic_approx_mu.o
 	   	@echo "\n Linking Analytic_approx_mu binary\n"
 	   	$(CC) $(LXXFLAGS) $(OBJS) Analytic_approx_mu.o $(LIBS) -o Analytic_approx_mu
@@ -169,7 +172,7 @@ Sourcetermlib:
 		cd ./Atomic_Source_Module/;
 		make lib CCC=$(CC) CC=$(CC) CXXFLAGS='$(CXXFLAGSLOC)' DEV_DIR=.$(TOOLS_DIR);
 		@echo "\n done...\n";
-		
+
 #===============================================================================
 # dependencies
 #===============================================================================

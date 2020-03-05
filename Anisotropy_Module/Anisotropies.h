@@ -19,21 +19,23 @@ using namespace std;
 
 //==================================================================================================
 struct Anisotropy_z_data
-{    
+{
     double zv;
     double Hz, a;
     double Hc, kappa;
     double R, dtau_deta, sig_s2;
     double eta, deta_dz;
-    
+
     double rho_dm, rho_b;
     double rho_g, rho_Nu;
-    
+
     double Psi_m_Phi;
+
+    double TCMB, NH;
 };
 
 struct Anisotropy_z_data_ODE_Solver
-{    
+{
     double kv;
     Anisotropy_z_data Az;
 };
@@ -42,15 +44,20 @@ class Anisotropies
 {
 
 private:
-    
+
     double nS, n_run;
     int index_Nu;
     int index_gamma;
     int index_gamma_P;
-    int n_Nu, n_gamma, n_gamma_P;
-    
+    int index_rec;
+    int index_mu, index_y;
+    int n_Nu, n_gamma, n_gamma_P, n_rec;
+    int n_mu, n_y;
+
     int mem_index_eta;
     int mem_index_kD;
+
+    int verbosity;
 
     void define_initial_conditions_adiabatic(double z, double ktau, double *y, int neq);
     void define_initial_conditions_isobaryon(double z, double ktau, double *y, int neq);
@@ -59,7 +66,19 @@ private:
     void define_initial_conditions_isoNuv(double z, double ktau, double *y, int neq);
     void define_initial_conditions_initial_velocity(double z, double ktau, double *y, int neq);
     void define_initial_conditions(double z, double kv, double *y, int neq);
-    
+
+    void update_Anisotropy_z_data(double z, Anisotropy_z_data &Az);
+
+    void compute_jacobian(int *neq, double *z, double *y, double *f, int col,
+                          double kv, Anisotropy_z_data &Az);
+
+    void ODE_evaluation(int *neq, double *z, double *y, double *f, int col,
+                        double kv, Anisotropy_z_data &Az);
+
+    void prepare_output_files(vector<ofstream> &ofile, string sspecie, string end, int numk);
+
+    void close_output_files(vector<ofstream> &ofile);
+
 public:
 
     //==============================================================================================
@@ -67,11 +86,12 @@ public:
     //==============================================================================================
     Anisotropies();
     Anisotropies(double nS, double n_run, Cosmos &cosm);
-    
+
     ~Anisotropies();
-    
+
     void set_perturbation_mode(int mode); // mode == 0..2
     string define_name(string add);
+    void set_verbosity_anisotropy(int verb){ verbosity = verb; }
 
     //==============================================================================================
     // some cosmological functions
@@ -88,38 +108,25 @@ public:
     double Get_nrun(){ return n_run; }
     void Set_nS(double val){ nS=val; return; }
     void Set_nrun(double val){ n_run=val; return; }
-    
+
     double eta_spl(double z);
     double kD_spl(double z);
-        
+
     //==============================================================================================
     // solver modes
     //==============================================================================================
-    void update_Anisotropy_z_data(double z, Anisotropy_z_data &Az);
-    
-    void compute_jacobian(int *neq, double *z, double *y, double *f, int col, 
-                          double kv, Anisotropy_z_data &Az);
-    
-    void ODEdef_anisotropies(int *neq, double *z, double *y, double *f, int col, 
+    void ODEdef_anisotropies(int *neq, double *z, double *y, double *f, int col,
                              double kv, Anisotropy_z_data &Az);
-    
-    void solve_anisotropy(string path, double zs, double ze, double k_Mpc, 
-                          int n_gamma=4, int n_Nu=4);
-    
-    void solve_anisotropy(string path, double zs, double ze, 
-                          double k_inv_Mpc_min, double k_inv_Mpc_max, 
-                          int nk=2, int n_gamma=4, int n_Nu=4);
-    
-    vector<string> solve_anisotropy_fast(string path, double zs, double ze,
-                                         double k_inv_Mpc_min, double k_inv_Mpc_max,
-                                         string &end,
-                                         int nk=2, int n_gamma=4, int n_Nu=4);
+
+    void solve_anisotropy(string path, double zs, double ze,
+                          vector<double> k_inv_Mpc,
+                          int nk=2, int n_gamma=4, int n_Nu=4, bool is_fast= false);
 
     void compute_approximations(string path, double zs, double ze);
-    
+
     //==============================================================================================
     void compute_mu_y_rho(double zmuy, double Ax, double &mu, double &y, double &Drho_rho);
-    
+
     void compute_mu_y_estimates(double zmuy, double nS_l, double nS_u, double Ax);
 };
 
