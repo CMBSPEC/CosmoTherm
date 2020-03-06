@@ -305,9 +305,8 @@ void evolve_Xi(double zin, double zout, ofstream &ofile)
     
     if(SSI_Xi.nz==0)
     {
-        cout << " here " << endl;
-        
-        allocate_memory(Sz_Xi, tols_Xi, neq);
+        Sz_Xi.allocate_memory(neq);
+        tols_Xi.allocate_memory(neq);
         dODE_Xi.update_background(zin);
 
         double Drho=SSI_PDE.Get_Drho(zin);
@@ -367,7 +366,8 @@ void evolve_Xi_Recfast(double zin, double zout, ofstream &ofile)
     
     if(SSI_Xi.nz==0)
     {
-        allocate_memory(Sz_Xi, tols_Xi, neq);
+        Sz_Xi.allocate_memory(neq);
+        tols_Xi.allocate_memory(neq);
         dODE_Xi.update_background(zin);
 
         double Drho=SSI_PDE.Get_Drho(zin);
