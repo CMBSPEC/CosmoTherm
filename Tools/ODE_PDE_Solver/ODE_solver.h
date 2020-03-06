@@ -37,23 +37,33 @@
 
 using namespace std;
 
-namespace ODE_solver_Rec
+namespace ODE_solver
 {
     //==============================================================================================
     // Structure that contains the solution y and its derivative dy at redshift z
     //==============================================================================================
     struct ODE_solver_Solution
     {
+        int neq;
         double z;
-        vector<double> y;
-        vector<double> dy;
+        vector<double> y, dy;
+
+        void allocate_memory(int neqv) { neq=neqv; y.resize(neq); dy.resize(neq); }
+        void clear() { neq=0; z=0.0; y.clear(); dy.clear(); }
+        ODE_solver_Solution(){ neq=0; z=0.0; }
+        ODE_solver_Solution(int neqv){ neq=neqv; allocate_memory(neqv); }
     };
     
     //==============================================================================================
     struct ODE_solver_accuracies
     {
-        vector<double> rel;
-        vector<double> abs;
+        int neq;
+        vector<double> rel, abs;
+
+        void allocate_memory(int neqv) { neq=neqv; rel.resize(neq); abs.resize(neq); }
+        void clear() { neq=0; rel.clear(); abs.clear(); }
+        ODE_solver_accuracies(){ neq=0; }
+        ODE_solver_accuracies(int neqv){ neq=neqv; allocate_memory(neqv); }
     };
     
     //==============================================================================================
@@ -113,20 +123,25 @@ namespace ODE_solver_Rec
     //==============================================================================================
     struct ODE_Solver_data
     {
+        int verbosity;
+
         void (*fcn_col_ptr)(int *neq, double *z, double *y, double *f, int col);
         void (*fcn_col_para_ptr)(int *neq, double *z, double *y, double *f, int col, void *p);
+        
         bool num_jac;
         bool check_jacobian; // to check consistency of Jacobian
-        //
+
         ODE_solver_Solution Stemp;
         ODE_solver_Solution *Sptr;
         ODE_solver_Solution *Snewptr, *Sguessptr;
         ODE_solver_Solution *Snptr[6];
-        //
+
+        ODE_solver_accuracies tols;
+
         ODE_solver_matrix *Jacobian_ptr;
-        //
-        vector<double> F, dY, abs_vector, rel_vector;
-        //
+
+        vector<double> F, dY;
+
         double Dz_z_last;
         double zstart_solver;
         double tolSol;
@@ -154,24 +169,19 @@ namespace ODE_solver_Rec
         // default values
         ODE_Solver_data()
         {
+            verbosity=0;
             reset_Solver_Info();
+            p=NULL;
+            nPDE=nODE=nOAE=index_ODE=index_OAE=0;
+            fcn_col_ptr=NULL;
+            fcn_col_para_ptr=NULL;
             check_jacobian=0; // to check consistency of Jacobian
         }
+
+        void clear();
+        void set_verbosity(int verb) { verbosity=verb; }
     };
-    
-    //==============================================================================================
-    void allocate_memory(ODE_solver_Solution &Sz, ODE_solver_accuracies &tols, int neq); 
-    
-    void clear_memory(ODE_solver_Solution &Sz, ODE_solver_accuracies &tols);
-    
-    void clear_SolverData(ODE_Solver_data &SD);
-    
-    void clear_all_memory(ODE_solver_Solution &Sz, 
-                          ODE_solver_accuracies &tols, 
-                          ODE_Solver_data &SD);
-    
-    void set_verbosity(int verb);
-    
+
     //==============================================================================================
     // ODE_Solver_set_up_solution_and_memory::
     //
@@ -196,11 +206,19 @@ namespace ODE_solver_Rec
                                                                double *y, double *f, 
                                                                int col), 
                                                bool num_jac=1);
-    
+
+    void ODE_Solver_set_up_solution_and_memory(ODE_solver_Solution &Sz,
+                                               ODE_solver_accuracies &tols,
+                                               ODE_Solver_data &ODE_Solver_info,
+                                               void (*fcn_ptr)(int *neq, double *z,
+                                                               double *y, double *f,
+                                                               int col, void *p),
+                                               bool num_jac=1);
+
     //==============================================================================================
-    // to reset error requirements
+    // to set/reset error requirements
     //==============================================================================================
-    void ODE_Solver_set_errors(ODE_solver_accuracies &tols, ODE_Solver_data &ODE_Solver_info);
+    void ODE_Solver_set_errors(const ODE_solver_accuracies &tols, ODE_Solver_data &ODE_Solver_info);
     
     //==============================================================================================
     // This routine has can only be called after the setup was done 

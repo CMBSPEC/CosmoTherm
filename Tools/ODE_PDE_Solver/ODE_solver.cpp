@@ -34,23 +34,19 @@
 #include <iostream>
 #include <vector>
 
-#include "ODE_solver_Rec.h"
+#include "ODE_solver.h"
 #include <gsl/gsl_linalg.h>
 #include "routines.h"
 
 using namespace std;
-
-int verbosity_ODE_solver=0;
 
 #ifdef OPENMP_ACTIVATED
 //#define OPENMP_ACTIVATED_ODE
 #endif
 
 //=======================================================================================
-namespace ODE_solver_Rec
+namespace ODE_solver
 {
-    void set_verbosity(int verb){ verbosity_ODE_solver=verb; return; }
-    
     //===================================================================================
     //
     // Linear-Algebra part
@@ -90,9 +86,19 @@ namespace ODE_solver_Rec
         //------------------------------------------------------
         for(unsigned int j=0; j<c.size(); j++) c[j]=0.0;
 
-        for(unsigned int i=0; i<Jac.A.size(); i++) 
-            c[Jac.row[i]]+= Jac.A[i] * b[Jac.col[i]];
-        
+//        for(unsigned int i=0; i<Jac.A.size(); i++)
+//            c[Jac.row[i]]+= Jac.A[i] * b[Jac.col[i]];
+
+#ifdef OPENMP_ACTIVATED
+#pragma omp parallel for default(shared) schedule(dynamic)
+#endif
+        for(int r=0; r<Jac.dim; r++)
+        {
+            int n_entries=Jac.row_to_ind_col[r].size();
+            for(int i=0; i<n_entries; i++)
+                c[r]+=Jac.A[Jac.row_to_ind_col[r][i].index] * b[Jac.row_to_ind_col[r][i].col];
+        }
+
         return;
     }
     
@@ -793,27 +799,59 @@ namespace ODE_solver_Rec
     //===================================================================================
     // right hand side of the differential equation system dX/dz = g(z, X)
     //===================================================================================
-    void ODE_solver_f(int neq, double z, double *y, double *f, 
+    void ODE_solver_f(int neq, double z, double *y, double *f,
+                      int col, const ODE_Solver_data &SD)
+    {
+        //==================================================================
+        // evaluate the rhs of system  dy/dz == g(t,y)
+        //==================================================================
+        if(SD.p==NULL)
+        {
+           if(SD.fcn_col_ptr!=NULL) SD.fcn_col_ptr(&neq, &z, &y[0], &f[0], col);
+           else throw_error("ODE_solver_f", "ODE-solver fcn not set", 1);
+        }
+        else
+        {
+            if(SD.fcn_col_para_ptr!=NULL) SD.fcn_col_para_ptr(&neq, &z, &y[0], &f[0], col, SD.p);
+            else throw_error("ODE_solver_f", "ODE-solver fcn/parameters not set", 1);
+        }
+
+        return;
+    }
+    
+    void ODE_solver_f(int neq, double z, double *y, double *f,
                       const ODE_Solver_data &SD)
     {
-        //==================================================================
-        // evaluate the rhs of system  dy/dz == g(t,y)
-        //==================================================================
-        SD.fcn_col_ptr(&neq, &z, &y[0], &f[0], -1); 
+        ODE_solver_f(neq, z, y, f, -1, SD);
         return;
     }
-    
-    void ODE_solver_f_col(int neq, double z, double *y, double *f, 
-                          int col, const ODE_Solver_data &SD)
+
+    //===================================================================================
+    //
+    // to get the Jacobian from user
+    //
+    //===================================================================================
+    void ODE_solver_jac_user(int neq, int col, double z, double Dz,
+                             double *y, double *r, ODE_Solver_data &SD)
     {
-        //==================================================================
-        // evaluate the rhs of system  dy/dz == g(t,y)
-        //==================================================================
-        //SD.fcn_col_ptr(&neq, &z, &y[0], &f[0], col);
-        SD.fcn_col_ptr(&neq, &z, &y[0], &f[0], -1);
+        ODE_solver_f(neq, z, &y[0], &r[0], col, SD);
+
+        //===============================================================================
+        // define jacobian
+        //===============================================================================
+        // PDE + ODE part; for OAE part and boundary conditions nothing needs to be done
+        for(int k=1; k<SD.index_ODE-1; k++) r[k]=-Dz*r[k];
+        for(int k=SD.index_ODE; k<SD.index_OAE; k++) r[k]=-Dz*r[k];
+
+        //===========================================================================
+        // add unity to the i==j element for inner points of PDE and all ODEs
+        //===========================================================================
+        if( (col>0 && col<SD.index_ODE-1) ||
+            (col>=SD.index_ODE && col<SD.index_OAE) ) r[col]+=1.0;
+
         return;
     }
-    
+
     //===================================================================================
     //
     // to get numerical Jacobian of system
@@ -846,13 +884,13 @@ namespace ODE_solver_Rec
         //===============================================================================
         // get f(yj+Dyj)
         y[col]=y0+Dyj;
-        ODE_solver_f_col(neq, z, &y[0], &fp1[0], col, SD);
+        ODE_solver_f(neq, z, &y[0], &fp1[0], SD);
         // get f(yj-Dyj)
         y[col]=y0-Dyj;
-        ODE_solver_f_col(neq, z, &y[0], &fm1[0], col, SD);
+        ODE_solver_f(neq, z, &y[0], &fm1[0], SD);
         // restore y again
         y[col]=y0;
-        ODE_solver_f_col(neq, z, &y[0], &f0[0], col, SD); // required for consistency
+        ODE_solver_f(neq, z, &y[0], &f0[0], SD); // required for consistency
 
         //===============================================================================
         // define numerical derivative
@@ -874,127 +912,6 @@ namespace ODE_solver_Rec
         //===========================================================================
         if( (col>0 && col<SD.index_ODE-1) || 
             (col>=SD.index_ODE && col<SD.index_OAE) ) r[col]+=1.0;   
-        
-        return; 
-    }
-    
-    //===================================================================================
-    //
-    // to get the Jacobian from user
-    //
-    //===================================================================================
-    void ODE_solver_jac_user(int neq, int col, double z, double Dz, 
-                             double *y, double *r, ODE_Solver_data &SD)
-    { 
-        SD.fcn_col_ptr(&neq, &z, y, r, col);
-        
-        //===============================================================================
-        // define jacobian
-        //===============================================================================
-        // PDE + ODE part; for OAE part and boundary conditions nothing needs to be done
-        for(int k=1; k<SD.index_ODE-1; k++) r[k]=-Dz*r[k];
-        for(int k=SD.index_ODE; k<SD.index_OAE; k++) r[k]=-Dz*r[k];
-        
-        //===========================================================================
-        // add unity to the i==j element for inner points of PDE and all ODEs
-        //===========================================================================
-        if( (col>0 && col<SD.index_ODE-1) || 
-           (col>=SD.index_ODE && col<SD.index_OAE) ) r[col]+=1.0;   
-        
-        return; 
-    }
-        
-    //===================================================================================
-    //
-    // to get numerical Jacobian of the system with parameters
-    //
-    //===================================================================================
-    void ODE_solver_f_param(int neq, double z, double *y, double *f, 
-                            ODE_Solver_data &SD)
-    {
-        //==================================================================
-        // evaluate the rhs of system  dy/dz == g(t,y)
-        //==================================================================
-        SD.fcn_col_para_ptr(&neq, &z, &y[0], &f[0], -1, SD.p); 
-        return;
-    }
-    
-    void ODE_solver_f_param_col(int neq, double z, double *y, double *f, int col, 
-                                ODE_Solver_data &SD)
-    {
-        //==================================================================
-        // evaluate the rhs of system  dy/dz == g(t,y)
-        //==================================================================
-        SD.fcn_col_para_ptr(&neq, &z, &y[0], &f[0], col, SD.p); 
-
-        return;
-    }
-    
-    void ODE_solver_jac_2p_param(int neq, int col, double z, double Dz, 
-                                 double *y, double *r, 
-                                 ODE_Solver_data &SD)
-    { 
-        //===============================================================================
-        // r[i] is reset here
-        // y[i] should contain the solution at z
-        //===============================================================================
-        double y0=y[col], Dyj=y[col]*1.0e-8, eps=1.0e-12;
-        if(y0==0.0) Dyj=1.0e-8;
-        
-        vector<double> fp1(neq), fm1(neq);
-        
-        //===============================================================================
-        // derivatives with respect to Xj.
-        // A two-point formula is used. It has accuracy O(h^2)
-        //===============================================================================
-        // get f(yj+Dyj)
-        y[col]=y0+Dyj;
-        ODE_solver_f_param_col(neq, z, &y[0], &fp1[0], col, SD);
-        // get f(yj-Dyj)
-        y[col]=y0-Dyj;
-        ODE_solver_f_param_col(neq, z, &y[0], &fm1[0], col, SD);
-        // restore y again
-        y[col]=y0;
-        
-        //===============================================================================
-        // define numerical derivative
-        //===============================================================================
-#ifdef OPENMP_ACTIVATED_ODE    
-#pragma omp parallel for default(shared)	
-#endif	
-        for(int k=0; k<neq; k++)
-        {
-            r[k]=ODE_solver_df_dx_2point(fp1[k], fm1[k], Dyj, eps);
-            r[k]=-Dz*r[k];
-        }
-        
-        //===========================================================================
-        // add unity to the i==j element
-        //===========================================================================
-        r[col]+=1.0;   
-        
-        return; 
-    }
-    
-    //===================================================================================
-    void ODE_solver_jac_user_param(int neq, int col, double z, double Dz, 
-                                   double *y, double *r, 
-                                   ODE_Solver_data &SD)
-    { 
-        SD.fcn_col_para_ptr(&neq, &z, y, r, col, SD.p);
-        
-        //===============================================================================
-        // define derivative
-        //===============================================================================
-#ifdef OPENMP_ACTIVATED_ODE    
-#pragma omp parallel for default(shared)	
-#endif	
-        for(int k=0; k<neq; k++) r[k]=-Dz*r[k];
-        
-        //===========================================================================
-        // add unity to the i==j element
-        //===========================================================================
-        r[col]+=1.0;   
         
         return; 
     }
@@ -1048,32 +965,23 @@ namespace ODE_solver_Rec
     // this function has to be called to set/reset errors
     //
     //===================================================================================
-    void ODE_Solver_set_errors(ODE_solver_accuracies &tols, 
+    void ODE_Solver_set_errors(const ODE_solver_accuracies &tolsv,
                                ODE_Solver_data &ODE_Solver_info)
     {
-        int neq=tols.rel.size();
-        
-        ODE_Solver_info.abs_vector.resize(neq);
-        ODE_Solver_info.rel_vector.resize(neq);
-        
         //===============================================================================
         // Copy absolute & relative accuracies
         //===============================================================================
-        ODE_Solver_info.abs_vector=tols.abs;
-        ODE_Solver_info.rel_vector=tols.rel;
+        ODE_Solver_info.tols=tolsv;
         
         // find minimal relative tolerance
         double minrtol=1.0;
-        for(int k=0; k<neq; k++)
-        {
-            if(minrtol>tols.rel[k] && tols.rel[k]>0.0) minrtol=tols.rel[k];
-        }
-        
-        if(verbosity_ODE_solver>=1) 
+        for(int k=0; k<ODE_Solver_info.tols.neq; k++)
+            if(minrtol>ODE_Solver_info.tols.rel[k] && ODE_Solver_info.tols.rel[k]>0.0)
+                minrtol=ODE_Solver_info.tols.rel[k];
+
+        if(ODE_Solver_info.verbosity>=1)
             cout << " setting tolerance for Jacobian iteration to " << minrtol << endl;
         ODE_Solver_info.tolSol=minrtol;
-        
-        return;
     }
     
     //===================================================================================
@@ -1081,80 +989,22 @@ namespace ODE_solver_Rec
     // memory setup for ODE_solver_Solution and ODE_solver_accuracies
     //
     //===================================================================================
-    void allocate_memory(ODE_solver_Solution &Sz, int neq)
+    void ODE_Solver_data::clear()
     {
-        Sz.y.resize(neq);
-        Sz.dy.resize(neq);
-        return;
-    }
+        Stemp.clear();
+        Snewptr->clear();
+        Sguessptr->clear();
+        for(int k=0; k<6; k++) Snptr[k]->clear();
         
-    void allocate_memory(ODE_solver_accuracies &tols, int neq)
-    {
-        tols.rel.resize(neq);
-        tols.abs.resize(neq);
-        return;
-    }
-
-    void allocate_memory(ODE_solver_Solution &Sz, ODE_solver_accuracies &tols, int neq)
-    {
-        allocate_memory(Sz, neq);
-        allocate_memory(tols, neq);
-        return;
-    }
-    
-    //===================================================================================
-    void clear_memory(ODE_solver_Solution &Sz)
-    {
-        Sz.y.clear();
-        Sz.dy.clear();
-        return;
-    }
-
-    void clear_memory(ODE_solver_accuracies &tols)
-    {
-        tols.rel.clear();
-        tols.abs.clear();
-        return;
-    }
-
-    void clear_memory(ODE_solver_Solution &Sz, ODE_solver_accuracies &tols)
-    {
-        clear_memory(Sz);
-        clear_memory(tols);
-        return;
-    }
-    
-    //===================================================================================
-    void clear_SolverData(ODE_Solver_data &SD)
-    {
-        clear_memory(SD.Stemp);
-        clear_memory(*SD.Snewptr);
-        clear_memory(*SD.Sguessptr);
-        for(int k=0; k<6; k++) clear_memory(*SD.Snptr[k]);
+        F.clear();
+        dY.clear();
+        tols.clear();
+        Jacobian_ptr->clear();
         
-        SD.F.clear();
-        SD.dY.clear();
-        SD.abs_vector.clear();
-        SD.rel_vector.clear();
-        
-        SD.Jacobian_ptr->clear();
-        
-        delete SD.Snewptr;
-        delete SD.Sguessptr;
-        for(int k=0; k<6; k++) delete SD.Snptr[k];
-        delete SD.Jacobian_ptr;
-
-        return;
-    }
-
-    //===================================================================================
-    void clear_all_memory(ODE_solver_Solution &Sz, 
-                          ODE_solver_accuracies &tols, 
-                          ODE_Solver_data &SD)
-    {
-        clear_memory(Sz, tols);
-        clear_SolverData(SD);
-        return;
+        delete Snewptr;
+        delete Sguessptr;
+        for(int k=0; k<6; k++) delete Snptr[k];
+        delete Jacobian_ptr;
     }
 
     //===================================================================================
@@ -1168,7 +1018,7 @@ namespace ODE_solver_Rec
     {
         int neq=Sz.y.size();
         
-        if(verbosity_ODE_solver>=1)
+        if(ODE_Solver_info.verbosity>=1)
         {
             if(ODE_Solver_info.Snewptr==NULL) cout << "\n Setting up memory " << endl;
             else  cout << "\n Resetting memory " << endl;
@@ -1209,17 +1059,11 @@ namespace ODE_solver_Rec
         ODE_Solver_info.Snptr[0]->y=Sz.y;
         ODE_Solver_info.Snptr[0]->dy=Sz.dy;
         
-        if(ODE_Solver_info.p==NULL)
-            ODE_solver_f(neq, ODE_Solver_info.Snptr[0]->z, 
-                                                 &ODE_Solver_info.Snptr[0]->y[0], 
-                                                 &ODE_Solver_info.Snptr[0]->dy[0], 
-                                                 ODE_Solver_info);
-        else 
-            ODE_solver_f_param(neq, ODE_Solver_info.Snptr[0]->z, 
-                                &ODE_Solver_info.Snptr[0]->y[0], 
-                                &ODE_Solver_info.Snptr[0]->dy[0], 
-                                ODE_Solver_info);
-        
+        ODE_solver_f(neq, ODE_Solver_info.Snptr[0]->z,
+                     &ODE_Solver_info.Snptr[0]->y[0],
+                     &ODE_Solver_info.Snptr[0]->dy[0],
+                     ODE_Solver_info);
+
         //===============================================================================
         // other data
         //===============================================================================
@@ -1251,14 +1095,27 @@ namespace ODE_solver_Rec
                                                bool num_jac)
     {
         ODE_Solver_info.fcn_col_ptr=fcn_ptr;
-        ODE_Solver_info.fcn_col_para_ptr=NULL;
-        ODE_Solver_info.p=NULL;
         ODE_Solver_info.num_jac=num_jac;
         ODE_Solver_setup(Sz, tols, ODE_Solver_info);
         
         return;
     }
-    
+
+    void ODE_Solver_set_up_solution_and_memory(ODE_solver_Solution &Sz,
+                                               ODE_solver_accuracies &tols,
+                                               ODE_Solver_data &ODE_Solver_info,
+                                               void (*fcn_ptr)(int *neq, double *z,
+                                                               double *y, double *f,
+                                                               int col, void *p),
+                                               bool num_jac)
+    {
+        ODE_Solver_info.fcn_col_para_ptr=fcn_ptr;
+        ODE_Solver_info.num_jac=num_jac;
+        ODE_Solver_setup(Sz, tols, ODE_Solver_info);
+
+        return;
+    }
+
     //===================================================================================
     void ODE_Solver_set_up_solution_and_memory_Anisotropies(ODE_solver_Solution &Sz, 
                                                             ODE_solver_accuracies &tols, 
@@ -1268,11 +1125,7 @@ namespace ODE_solver_Rec
                                                                             int col, void *p), 
                                                             bool num_jac)
     {
-        ODE_Solver_info.fcn_col_ptr=NULL;
-        ODE_Solver_info.fcn_col_para_ptr=fcn_ptr;
-        ODE_Solver_info.num_jac=num_jac;
-        ODE_Solver_setup(Sz, tols, ODE_Solver_info);
-        
+        ODE_Solver_set_up_solution_and_memory(Sz, tols, ODE_Solver_info, fcn_ptr, num_jac);
         return;
     }
     
@@ -1623,10 +1476,11 @@ namespace ODE_solver_Rec
         
         for(int l=0; l<neq; l++)
         {
-            if(ODE_Solver_info.rel_vector[l]!=0.0) 
+            if(ODE_Solver_info.tols.rel[l]!=0.0)
             {
-                dum=ODE_Solver_error_check(z, ODE_Solver_info.rel_vector[l],
-                                           ODE_Solver_info.abs_vector[l], S.y[l],
+                dum=ODE_Solver_error_check(z,
+                                           ODE_Solver_info.tols.rel[l],
+                                           ODE_Solver_info.tols.abs[l], S.y[l],
                                            ODE_Solver_info.Stemp.y[l], messflag,
                                            l, err_type, "?");
 
@@ -1640,8 +1494,8 @@ namespace ODE_solver_Rec
                  << " (of " << neq << ") hitting "
                  << (err_type==0 ? "relative error " : "absolute error ")
                  << (err_type==0 ?
-                     ODE_Solver_info.rel_vector[max_err_time] :
-                     ODE_Solver_info.abs_vector[max_err_time])
+                     ODE_Solver_info.tols.rel[max_err_time] :
+                     ODE_Solver_info.tols.abs[max_err_time])
                  << endl;
         }
         
@@ -1753,8 +1607,8 @@ namespace ODE_solver_Rec
         //===============================================================================
         void (*Jac_func)(int, int, double, double, double *, double *, ODE_Solver_data &);
         
-        if(SD.num_jac) Jac_func=ODE_solver_jac_2p_param;
-        else Jac_func=ODE_solver_jac_user_param;
+        if(SD.num_jac) Jac_func=ODE_solver_jac_2p;
+        else Jac_func=ODE_solver_jac_user;
 
         for(int J=0; J<neq; J++)
         {
@@ -1861,11 +1715,6 @@ namespace ODE_solver_Rec
         int i_gamma_P=i_gamma+n_gamma;
         int n_elim;
         vector<int> elim_ind(npxi);
-        
-//        ODE_solver_matrix Mc=M;
-//        vector<double > bic=bi; 
-//        vector<double > xc=x;
-//        ODE_Solver_Solve_LA_system_GSL(Mc, bic, xc, 1.0e-4);
         
         //===================================================================================
         // eliminate first column
@@ -2211,7 +2060,8 @@ namespace ODE_solver_Rec
             //--------------------------------------------------------
             ODE_solver_f(neq, zout, 
                          &ODE_Solver_info.Sguessptr->y[0], 
-                         &ODE_Solver_info.Sguessptr->dy[0], ODE_Solver_info);
+                         &ODE_Solver_info.Sguessptr->dy[0],
+                         ODE_Solver_info);
             
             //--------------------------------------------------------
             // after calling this function, ynew will contain y(yguess)
@@ -2263,23 +2113,24 @@ namespace ODE_solver_Rec
             // check convergence of iteration
             //--------------------------------------------------------
             converged=1;
+
             if(LA_error==0)
             {
-                for(int k=0; k<neq; k++) 
-                    if( ODE_Solver_info.rel_vector[k]!=0.0 && 
-                       (fabs(ODE_Solver_info.dY[k])>=
-                        max(ODE_Solver_info.rel_vector[k]*fabs(ODE_Solver_info.Sguessptr->y[k]), 
-                            ODE_Solver_info.abs_vector[k]) 
-                        ) )
+                for(int k=0; k<ODE_Solver_info.tols.neq; k++)
+                {
+                    double rel=ODE_Solver_info.tols.rel[k];
+                    double abs=ODE_Solver_info.tols.abs[k];
+                    double dY=fabs(ODE_Solver_info.dY[k]);
+                    double dy_rel=rel*fabs(ODE_Solver_info.Sguessptr->y[k]);
+
+                    if(rel!=0.0 && dY>=max(dy_rel, abs))
                     { 
                         converged=0; 
-                        if(mess>=2) cout << " " << k << " " 
-                                         << fabs(ODE_Solver_info.dY[k]) << " " 
-                                         << ODE_Solver_info.rel_vector[k]
-                                            *fabs(ODE_Solver_info.Sguessptr->y[k]) << " " 
-                                         << ODE_Solver_info.abs_vector[k] << endl;
+                        if(mess>=2)
+                            cout << " " << k << " " << dY << " " << dy_rel << " " << abs << endl;
                         break; 
                     }
+                }
             }
             
             if(converged==0)
@@ -2350,7 +2201,7 @@ namespace ODE_solver_Rec
         double Dz_z=max(Dz_in/zs, ODE_Solver_info.Dz_z_last), Dz_z_max;
         int redo_run=0, LAerror=0;
         int maxorder=5;
-        int messflag=verbosity_ODE_solver;
+        int messflag=ODE_Solver_info.verbosity;
         
         if(zs!=0.0) Dz_z_max=fabs((zend-zs)/zs);
         else Dz_z_max=fabs(zend-zs);
@@ -2494,11 +2345,11 @@ namespace ODE_solver_Rec
             //--------------------------------------------------------
             // redshift z==zn --> compute f_i(yguess, z)
             //--------------------------------------------------------
-            ODE_solver_f_param(neq, zout, 
-                               &ODE_Solver_info.Sguessptr->y[0], 
-                               &ODE_Solver_info.Sguessptr->dy[0],
-                               ODE_Solver_info);
-            
+            ODE_solver_f(neq, zout,
+                         &ODE_Solver_info.Sguessptr->y[0],
+                         &ODE_Solver_info.Sguessptr->dy[0],
+                         ODE_Solver_info);
+
             //--------------------------------------------------------
             // after calling this function, ynew will contain y(yguess)
             // delta is the coefficient in front of h f(y); it depends 
@@ -2526,17 +2377,13 @@ namespace ODE_solver_Rec
             //--------------------------------------------------------
             // solve equation for dY
             //--------------------------------------------------------
-            LA_error=ODE_Solver_Solve_LA_system_Anisotropies(*ODE_Solver_info.Jacobian_ptr,
+            LA_error=ODE_Solver_Solve_LA_system_Anisotropies(*ODE_Solver_info.Jacobian_ptr, 
                                                              ODE_Solver_info.F, 
                                                              ODE_Solver_info.dY, n_Nu, 1);
-
-//              LA_error=ODE_Solver_Solve_LA_system_GSL(*ODE_Solver_info.Jacobian_ptr,
-//                                                      ODE_Solver_info.F, 
-//                                                      ODE_Solver_info.dY, 1);
-
-//             LA_error=ODE_Solver_Solve_LA_system(*ODE_Solver_info.Jacobian_ptr,
-//                                                 ODE_Solver_info.F,
-//                                                 ODE_Solver_info.dY, 1.e-14);
+           
+//            LA_error=ODE_Solver_Solve_LA_system_GSL(*ODE_Solver_info.Jacobian_ptr,
+//                                                    ODE_Solver_info.F,
+//                                                    ODE_Solver_info.dY, 1);
 
             //--------------------------------------------------------
             // if nan was produced return main
@@ -2557,24 +2404,26 @@ namespace ODE_solver_Rec
             // check convergence of iteration
             //--------------------------------------------------------
             converged=1;
+
             if(LA_error==0)
             {
-                for(int k=0; k<neq; k++) 
-                    if( ODE_Solver_info.rel_vector[k]!=0.0 && 
-                       (fabs(ODE_Solver_info.dY[k])>=
-                        max(ODE_Solver_info.rel_vector[k]
-                            *fabs(ODE_Solver_info.Sguessptr->y[k]), ODE_Solver_info.abs_vector[k]) 
-                        ) )
-                    { 
-                        converged=0; 
-                        if(mess>=2) cout << " " << k << " " << fabs(ODE_Solver_info.dY[k]) << " " 
-                            << ODE_Solver_info.rel_vector[k]
-                            *fabs(ODE_Solver_info.Sguessptr->y[k]) << " " 
-                            << ODE_Solver_info.abs_vector[k] << endl;
-                        break; 
+                for(int k=0; k<ODE_Solver_info.tols.neq; k++)
+                {
+                    double rel=ODE_Solver_info.tols.rel[k];
+                    double abs=ODE_Solver_info.tols.abs[k];
+                    double dY=fabs(ODE_Solver_info.dY[k]);
+                    double dy_rel=rel*fabs(ODE_Solver_info.Sguessptr->y[k]);
+
+                    if(rel!=0.0 && dY>=max(dy_rel, abs))
+                    {
+                        converged=0;
+                        if(mess>=2)
+                            cout << " " << k << " " << dY << " " << dy_rel << " " << abs << endl;
+                        break;
                     }
+                }
             }
-            
+
             if(converged==0)
             {
                 if(!(Jac_loops%5))
@@ -2643,7 +2492,7 @@ namespace ODE_solver_Rec
         double Dz_z=max(Dz_in/zs, ODE_Solver_info.Dz_z_last), Dz_z_max;
         int redo_run=0, LAerror=0;
         int maxorder=5;
-        int messflag=verbosity_ODE_solver;
+        int messflag=ODE_Solver_info.verbosity;
         
         if(zs!=0.0) Dz_z_max=fabs((zend-zs)/zs);
         else Dz_z_max=fabs(zend-zs);
@@ -2921,7 +2770,7 @@ namespace ODE_solver_Rec
         
         //===============================================================================
         int Jac_loops=0, Jac_loops_max=10;
-        int mess=verbosity_ODE_solver-1;
+        int mess=ODE_Solver_info.verbosity-1;
         
         //===============================================================================
         // set initial values for iteration: extrapolate from z --> zout to get yguess.
@@ -3025,32 +2874,34 @@ namespace ODE_solver_Rec
             // check convergence of iteration
             //---------------------------------------------------------------------------
             converged=1;
-            
-            for(int k=0; k<neq; k++) 
+
+            // if(LA_error==0) JC: TODO: check if this may be needed and better...
+            for(int k=0; k<ODE_Solver_info.tols.neq; k++)
             {
-                if( ODE_Solver_info.rel_vector[k]!=0.0 &&
-                    ( fabs(ODE_Solver_info.dY[k])>=
-                      max(ODE_Solver_info.rel_vector[k]*fabs(ODE_Solver_info.Sguessptr->y[k]),
-                          ODE_Solver_info.abs_vector[k]) ) )
-                { 
+                double rel=ODE_Solver_info.tols.rel[k];
+                double abs=ODE_Solver_info.tols.abs[k];
+                double dY=fabs(ODE_Solver_info.dY[k]);
+                double dy_rel=rel*fabs(ODE_Solver_info.Sguessptr->y[k]);
+
+                if(rel!=0.0 && dY>=max(dy_rel, abs))
+                {
                     converged=0; 
                     if(mess>=2) // && zout < 1500)
                     {
                         cout << neq << " " << ODE_Solver_info.nODE << " ";
+
                         if(k<ODE_Solver_info.index_ODE) cout << " PDE: " << k << endl;
                         else cout << " ODE/OAE: " << k-ODE_Solver_info.index_ODE << endl;
                     
-                        cout << " errors= " << fabs(ODE_Solver_info.dY[k]) << " "
-                             << ODE_Solver_info.rel_vector[k]
-                                        *fabs(ODE_Solver_info.Sguessptr->y[k]) << " " 
-                             << ODE_Solver_info.abs_vector[k] << " " 
-                             << ODE_Solver_info.order << endl;
+                        cout << " errors= " << dY << " " << dy_rel << " " << abs << " ";
+                        cout << ODE_Solver_info.order << endl;
                     }
                     
                     break; 
                 }
             }
             
+            // JC: TODO: there currently is no tightening of the tol here. Is this optimal?
             if(Jac_loops>=Jac_loops_max)
             {
                 converged=1;
@@ -3111,7 +2962,7 @@ namespace ODE_solver_Rec
         double Dz_z=max(Dz_in/zs, ODE_Solver_info.Dz_z_last), Dz_z_max;
         int LAerror=0;
         int maxorder=setmaxorder;
-        int messflag=verbosity_ODE_solver, nsteps=0;
+        int messflag=ODE_Solver_info.verbosity, nsteps=0;
         
         //===========================================================================
         // set initial step-size
@@ -3179,7 +3030,7 @@ namespace ODE_solver_Rec
                 //--------------------------------------------------------
                 // provide some feedback
                 //--------------------------------------------------------
-                if(verbosity_ODE_solver>1)
+                if(messflag>1)
                 {
                     cout << " Last attempted Dz_z = " << Dz_z << endl;
                     cout << " Maximal Dz_z = " << fabs(Dz_max/zin) << endl;
@@ -3213,7 +3064,7 @@ namespace ODE_solver_Rec
         //===========================================================================
         ODE_Solver_info.Dz_z_last=Dz_z;
         
-        if(verbosity_ODE_solver>1)
+        if(messflag>1)
         {
             cout << " Number of steps/attempts = " << nsteps << endl;
             cout << " Next starting Dz_z = " << Dz_z << endl;
@@ -3237,7 +3088,7 @@ namespace ODE_solver_Rec
             throw_error("ODE_Solver_Solve_history_PDE_ODE_OAE",
                         "please set up the memory first! Exiting.", 1);
 
-        if(verbosity_ODE_solver>0) cout << " computing solution " << endl;
+        if(ODE_Solver_info.verbosity>0) cout << " computing solution " << endl;
 
         //===========================================================================
         // storing number of PDEs
@@ -3262,7 +3113,7 @@ namespace ODE_solver_Rec
         if(ODE_Solver_info.direction*zend<ODE_Solver_info.direction*zlast ||
            ODE_Solver_info.order==1)
         {
-            if(verbosity_ODE_solver>0) cout << " calling solver " << endl;
+            if(ODE_Solver_info.verbosity>0) cout << " calling solver " << endl;
 
             ODE_Solver_Solve_history_PDE_ODE_OAE_run(zlast, zend, zcrit,
                                                      Dz_in, Dz_max,
@@ -3275,7 +3126,7 @@ namespace ODE_solver_Rec
         //===========================================================================
         if(zend==ODE_Solver_info.Snptr[0]->z)
         {
-            if(verbosity_ODE_solver>0) cout << " Copying solution " << endl;
+            if(ODE_Solver_info.verbosity>0) cout << " Copying solution " << endl;
 
             Sz.z=zend;
             Sz.y =ODE_Solver_info.Snptr[0]->y;
@@ -3283,7 +3134,7 @@ namespace ODE_solver_Rec
         }
         else
         {
-            if(verbosity_ODE_solver>0) cout << " Interpolating solution " << endl;
+            if(ODE_Solver_info.verbosity>0) cout << " Interpolating solution " << endl;
 
             ODE_Solver_Interpolate_Solution(zend, ODE_Solver_info, Sz);
         }
@@ -3331,7 +3182,7 @@ namespace ODE_solver_Rec
         //-----------------------------------------------------------------------
         ODE_solver_f(Sn.y.size(), z, &Sn.y[0], &Sn.dy[0], ODE_Solver_info);
         
-        if(verbosity_ODE_solver>1)
+        if(ODE_Solver_info.verbosity>1)
         {
             cout << " zs= " << zs << " z= " << z << " zend= " << zend << endl;
             if(z<1.0e+4) wait_f_r();
