@@ -20,9 +20,7 @@
 
 
 using namespace std;
-using namespace ODE_solver_Rec;
-
-
+using namespace ODE_solver;
 
 double eta_loc(double z);
 

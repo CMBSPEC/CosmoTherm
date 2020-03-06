@@ -28,12 +28,12 @@
 #include "physical_consts.h"
 #include "routines.h"
 #include "Integration_routines.h"
-#include "ODE_solver_Rec.h"
+#include "ODE_solver.h"
 #include <gsl/gsl_sort_double.h>
 #include "Anisotropies_ancillary_functions.h"
 
 using namespace std;
-using namespace ODE_solver_Rec;
+using namespace ODE_solver;
 
 bool num_jac=true;
 bool include_Pol=true;
@@ -896,7 +896,6 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
     //==============================================================================================
     // allocate memory
     //==============================================================================================
-    set_verbosity(0);
     ODE_solver_Solution *Sz=new ODE_solver_Solution[nk];
     ODE_solver_accuracies *tols=new ODE_solver_accuracies[nk];
     ODE_Solver_data *ODE_Solver_info=new ODE_Solver_data[nk];
@@ -1699,8 +1698,8 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
     close_output_files(ofilezrec);
 	}
 
-    for(int l=0; l<nk; l++) clear_memory(Sz[l], tols[l]);
-    for(int l=lmin+1; l<nk; l++) clear_SolverData(ODE_Solver_info[l]);
+    for(int l=0; l<nk; l++){ Sz[l].clear(); tols[l].clear(); }
+    for(int l=lmin+1; l<nk; l++) ODE_Solver_info[l].clear();
 
     //==============================================================================================
     // free structures

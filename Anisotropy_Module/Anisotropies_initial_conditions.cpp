@@ -28,12 +28,12 @@
 #include "physical_consts.h"
 #include "routines.h"
 #include "Integration_routines.h"
-#include "ODE_solver_Rec.h"
+#include "ODE_solver.h"
 #include <gsl/gsl_sort_double.h>
 #include "Anisotropies_ancillary_functions.h"
 
 using namespace std;
-using namespace ODE_solver_Rec;
+using namespace ODE_solver;
 
 // bool num_jac=1;
 // bool include_Pol=1;
