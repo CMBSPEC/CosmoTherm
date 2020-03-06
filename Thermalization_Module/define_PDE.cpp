@@ -749,8 +749,8 @@ void compute_Xi_derivative_Dn_Te(double z, int iX,
                                  // will contain dDX_dXi afterwards
                                  double f_Te_Xi[])
 {
-    // JC TODO: rewrite this function
-    throw_error("MMM", "not ready", 2);
+//    // JC TODO: rewrite this function
+//    throw_error("MMM", "not ready", 2);
     vars_PDE_def &DEF=Get_def_PDE();
     const initial_def_PDE_vars &iV=Get_initial_def_PDE();
 
@@ -773,14 +773,12 @@ void compute_Xi_derivative_Dn_Te(double z, int iX,
     //------------------------------------------------------------------------------------------
     // terms from Lyc
     //------------------------------------------------------------------------------------------
-    if(iV.include_Lyc_absorption)
-    {
-        if(iV.evolve_Xe) { f_Te_Xi[1]=-f[1]; f_Te_Xi[2]=-f[2]; f_Te_Xi[3]=-f[3]; }
+    if(iV.include_Lyc_absorption && iV.evolve_Xe)
+    { f_Te_Xi[1]=-f[1]; f_Te_Xi[2]=-f[2]; f_Te_Xi[3]=-f[3]; }
 
-        drho_dzdXi=0.0;
-        def_drho_dz(z, xi, yi, DEF, DEF.dCemtemp, DEF.dDemtemp, drho_dzdXi);
-        f_Te_Xi[0]=-drho_dzdXi;
-    }
+    drho_dzdXi=0.0;
+    def_drho_dz(z, xi, yi, DEF, DEF.dCemtemp, DEF.dDemtemp, drho_dzdXi);
+    f_Te_Xi[0]=-drho_dzdXi;
 
     //==========================================================================================
     // terms f(Xi+DXi)
@@ -797,14 +795,12 @@ void compute_Xi_derivative_Dn_Te(double z, int iX,
     //------------------------------------------------------------------------------------------
     // terms from Lyc
     //------------------------------------------------------------------------------------------
-    if(iV.include_Lyc_absorption)
-    {
-        if(iV.evolve_Xe) { f_Te_Xi[1]+=f[1]; f_Te_Xi[2]+=f[2]; f_Te_Xi[3]+=f[3]; }
+    if(iV.include_Lyc_absorption && iV.evolve_Xe)
+    { f_Te_Xi[1]+=f[1]; f_Te_Xi[2]+=f[2]; f_Te_Xi[3]+=f[3]; }
 
-        drho_dzdXi=0.0;
-        def_drho_dz(z, xi, yi, DEF, DEF.dCemtemp, DEF.dDemtemp, drho_dzdXi);
-        f_Te_Xi[0]+=drho_dzdXi;
-    }
+    drho_dzdXi=0.0;
+    def_drho_dz(z, xi, yi, DEF, DEF.dCemtemp, DEF.dDemtemp, drho_dzdXi);
+    f_Te_Xi[0]+=drho_dzdXi;
 
     //==========================================================================================
     // convert to derivative

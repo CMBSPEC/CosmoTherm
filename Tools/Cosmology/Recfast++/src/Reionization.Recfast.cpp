@@ -116,7 +116,7 @@ void evaluate_reionization_terms(double z, double Hz, double Xe,
     if(Rec.reion_model==1) // no He reionization terms
     {
         fvec[0]+=fvectemp[0];
-        if(z<200.0) fvec[1]=fvec[2]=0.0; // avoid late time evolution
+        if(z<200.0) fvec[1]=fvec[2]=fvec[3]=0.0; // avoid late time evolution
 
         // evaluate X-ray heating
         dE_dz=evaluate_dEdz_Poulin_Xray(Rec, z, Hz);
@@ -133,6 +133,7 @@ void evaluate_reionization_terms(double z, double Hz, double Xe,
         fvec[0]+=fvectemp[0];
         fvec[1]+=fvectemp[1];
         fvec[2]+=fvectemp[2];
+        fvec[3]+=fvectemp[3];
         fvec[4]+=fvectemp[4];
     }
     
