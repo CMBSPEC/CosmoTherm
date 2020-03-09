@@ -734,7 +734,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         dz=-dz_z_curr*zin/time_fac;
         zout=max(ze, zin+dz);
 
-        double Dzm=fabs(0.5*zin);       // maximal and minimal step;
+        //double Dzm=fabs(0.5*zin);       // maximal and minimal step;
+        double Dzm=fabs(zin);           // maximal and minimal step;
         double Dzl=fabs(dz)/1.0e+4;     // usually enough to just use dz
 
         if(RP.show_messages>=2)
@@ -758,15 +759,16 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         
         if(inp_dPDE.include_Lyc_absorption && zin<1.0e+5) maxorder=4;
         if(inp_dPDE.include_photon_injection_decay && zin<1.0e+5) maxorder=4;
-        //if(inp_dPDE.include_Lyc_absorption && zin<1.0e+4) maxorder=2;
+//        if(inp_dPDE.include_Lyc_absorption && zin<1.0e+4) maxorder=2;
+//        if(inp_dPDE.include_Lyc_absorption && zin<5.0e+3) maxorder=2;
 
         //--------------------------------------------------------------------------------
         // control overshooting
         //--------------------------------------------------------------------------------
         double zcrit=0.0; //( RP.do_XH_XHe ? zout : 0.0 ); zout; //
 
-        if(inp_dPDE.include_Lyc_absorption && zin<=2.0e+3) zcrit=zout;
-        if(inp_dPDE.include_photon_injection_decay && zin<=2.0e+3) zcrit=zout;
+        if(inp_dPDE.include_Lyc_absorption && zin<=1.5e+4) zcrit=zout;
+        if(inp_dPDE.include_photon_injection_decay && zin<=1.5e+4) zcrit=zout;
             
         //================================================================================
         // this is where the ODE is solved
@@ -925,10 +927,10 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
             str << 1.0-Sz.y[nx+1]+2.0*(cosm.fHe()-Sz.y[nx+2])-Sz.y[nx+3] << " "
                 << cosm.Xe(zout) << " ";
             // Te
-            str << Te << " " << Te/Tg << " " << Te/Tg-1.0 << " ";
+            str << Te << " " << Te/Tg << " Drho= " << Te/Tg-1.0 << " ";
             // remaining solutions [if added]
             //for(int n=4; n<nODE; n++) str << Sz.y[nx+n] << " ";
-            str << define_PDE::Get_dXHI1s_dz_phot() << " "
+            str << " Ly-c: " << define_PDE::Get_dXHI1s_dz_phot() << " "
                 << define_PDE::Get_dXHeI1s_dz_phot() << " "
                 << define_PDE::Get_dXHeII1s_dz_phot() << " ";
             
