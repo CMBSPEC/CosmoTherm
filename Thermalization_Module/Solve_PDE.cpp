@@ -930,7 +930,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
             str << Te << " " << Te/Tg << " Drho= " << Te/Tg-1.0 << " ";
             // remaining solutions [if added]
             //for(int n=4; n<nODE; n++) str << Sz.y[nx+n] << " ";
-            str << " Ly-c: " << define_PDE::Get_dXHI1s_dz_phot() << " "
+            str << " Ly-c: "
+                << define_PDE::Get_dXHI1s_dz_phot() << " "
                 << define_PDE::Get_dXHeI1s_dz_phot() << " "
                 << define_PDE::Get_dXHeII1s_dz_phot() << " ";
             

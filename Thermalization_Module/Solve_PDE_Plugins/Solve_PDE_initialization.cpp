@@ -305,25 +305,25 @@ void update_errors_Lyc_all(const vector<double> &xa,
     double xHI  =nu_ion_Lyc_HI()*const_h/const_kB/Tg;
     double xHeI =nu_ion_Lyc_HeI()*const_h/const_kB/Tg;
     double xHeII=nu_ion_Lyc_HeII()*const_h/const_kB/Tg;
-    double up_down_factor=1.5;
+    double down_factor=2.0, up_factor=10.0;
     double precision_fac=5.0;
 
     for(int i=0; i<(int)xa.size(); i++)
     {
         // absolute error around injection region
-        if(xa[i]>xHI/up_down_factor && xa[i]<xHI*up_down_factor)
+        if(xa[i]>xHI/down_factor && xa[i]<xHI*up_factor)
         {
             tols.abs[i]=fabs(Sz.y[i])*tols.rel[i]/precision_fac;
         }
 
         // absolute error around injection region
-        else if(xa[i]>xHeI/up_down_factor && xa[i]<xHeI*up_down_factor)
+        else if(xa[i]>xHeI/down_factor && xa[i]<xHeI*up_factor)
         {
             tols.abs[i]=fabs(Sz.y[i])*tols.rel[i]/precision_fac;
         }
 
         // absolute error around injection region
-        else if(xa[i]>xHeII/up_down_factor && xa[i]<xHeII*up_down_factor)
+        else if(xa[i]>xHeII/down_factor && xa[i]<xHeII*up_factor)
         {
             tols.abs[i]=fabs(Sz.y[i])*tols.rel[i]/precision_fac;
         }
