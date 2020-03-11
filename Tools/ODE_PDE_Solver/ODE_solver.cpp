@@ -865,6 +865,11 @@ namespace ODE_solver
         return fabs(dum)<=eps ? 0.0 : dum*fm1/(2.0*h);
     }
     
+    inline double ODE_solver_df_dx_4point(const double &fp2, const double &fp1,
+                                          const double &fm1, const double &fm2,
+                                          const double &h)
+    { return (8.0*(fp1-fm1)+fm2-fp2)/(12.0*h); }
+
     //===================================================================================
     void ODE_solver_jac_2p(int neq, int col, double z, double Dz, 
                            double *y, double *r, ODE_Solver_data &SD)
@@ -914,6 +919,64 @@ namespace ODE_solver
             (col>=SD.index_ODE && col<SD.index_OAE) ) r[col]+=1.0;   
         
         return; 
+    }
+
+    //===================================================================================
+    void ODE_solver_jac_4p(int neq, int col, double z, double Dz,
+                           double *y, double *r, ODE_Solver_data &SD)
+    {
+        //===============================================================================
+        // r[i] is reset here
+        // y[i] should contain the solution at z
+        //===============================================================================
+        double y0=y[col], Dyj=y[col]*1.0e-5;
+        if(y0==0.0) Dyj=1.0e-16;
+
+        vector<double> fp1(neq), fp2(neq), f0(neq), fm1(neq), fm2(neq);
+
+        //===============================================================================
+        // derivatives with respect to Xj.
+        // A two-point formula is used. It has accuracy O(h^2)
+        //===============================================================================
+        // get f(yj+2Dyj)
+        y[col]=y0+2*Dyj;
+        ODE_solver_f(neq, z, &y[0], &fp2[0], SD);
+        // get f(yj+Dyj)
+        y[col]=y0+Dyj;
+        ODE_solver_f(neq, z, &y[0], &fp1[0], SD);
+        // get f(yj-Dyj)
+        y[col]=y0-Dyj;
+        ODE_solver_f(neq, z, &y[0], &fm1[0], SD);
+        // get f(yj-2Dyj)
+        y[col]=y0-2*Dyj;
+        ODE_solver_f(neq, z, &y[0], &fm2[0], SD);
+        // restore y again
+        y[col]=y0;
+        ODE_solver_f(neq, z, &y[0], &f0[0], SD); // required for consistency
+
+        //===============================================================================
+        // define numerical derivative
+        //===============================================================================
+#ifdef OPENMP_ACTIVATED_ODE
+#pragma omp parallel for default(shared)
+#endif
+        for(int k=0; k<neq; k++) r[k]=ODE_solver_df_dx_4point(fp2[k], fp1[k],
+                                                              fm1[k], fm2[k], Dyj);
+
+        //===============================================================================
+        // define jacobian
+        //===============================================================================
+        // PDE + ODE part; for OAE part and boundary conditions nothing needs to be done
+        for(int k=1; k<SD.index_ODE-1; k++) r[k]=-Dz*r[k];
+        for(int k=SD.index_ODE; k<SD.index_OAE; k++) r[k]=-Dz*r[k];
+
+        //===========================================================================
+        // add unity to the i==j element for inner points of PDE and all ODEs
+        //===========================================================================
+        if( (col>0 && col<SD.index_ODE-1) ||
+           (col>=SD.index_ODE && col<SD.index_OAE) ) r[col]+=1.0;
+
+        return;
     }
 
     //===================================================================================
