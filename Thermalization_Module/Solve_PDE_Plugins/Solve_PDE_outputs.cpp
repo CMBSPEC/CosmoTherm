@@ -19,6 +19,7 @@ struct File_outputs
     ofstream rho_file;   // energy densities
     ofstream Xe_file;    // Xe, Xp, etc
     ofstream DXi_file;   // DXi from iteration
+    ofstream Lyc_file;   // Lyc-info
 
     // default values
     File_outputs()
@@ -65,6 +66,8 @@ void open_files_SPDE(string path, string exten, File_outputs &outs)
 
     open_file(outs.DXi_file, path+"Xi_Sols"+exten, 16);
 
+    open_file(outs.Lyc_file, path+"Lyc_Info"+exten, 16);
+
     return;
 }
 
@@ -88,6 +91,7 @@ void close_files_SPDE(File_outputs &outs)
     if(outs.save_Xe_etc) outs.Xe_file.close();
     
     outs.DXi_file.close();
+    outs.Lyc_file.close();
 }
 
 //==================================================================================================

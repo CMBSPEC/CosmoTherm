@@ -152,6 +152,7 @@ void add_1s_collisions(double z, double NH, double dt_dz,
                        double NHI1s, double NHeI1s, double NHeII1s, double NHeIII,
                        double dfXi_coll[])
 {
+    throw_error("add_1s_collisions v2", "not checked right now", 2);
     double NHI1s_eq =Ne*Np*gHI1s_eq(Te);
     double NHeI1s_eq=Ne*NHeII1s*gHeI1s_eq(Te), NHeII1s_eq=Ne*NHeIII*gHeII1s_eq(Te);
 

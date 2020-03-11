@@ -552,6 +552,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     // Setup ODE solver
     //==============================================================================================
     int nx=Sol_D.xarr.size();
+    int neq=Sz.y.size();
 
     Sz.z=zs;
     for(int i=0; i<nx; i++) Sz.y[i]=Sol_D.yarr[i];
@@ -769,6 +770,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
 
         if(inp_dPDE.include_Lyc_absorption && zin<=1.5e+4) zcrit=zout;
         if(inp_dPDE.include_photon_injection_decay && zin<=1.5e+4) zcrit=zout;
+
+        zcrit=zout;
             
         //================================================================================
         // this is where the ODE is solved
@@ -779,6 +782,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         //================================================================================
         // approximate update for ye-parameter & Gi integrals
         //================================================================================
+        fcn_jac_PDE(&neq, &zout, &Sz.y[0], &Sz.dy[0], -1);
         update_ye(zout, dz);
         update_DGi_Integrals(Sol_D.xarr, Sz.y);
 
@@ -938,7 +942,9 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
             cout << str.str() << endl;
             outputs.Xe_file << str.str() << endl;
         }
-        
+
+        output_Lyc_info(outputs.Lyc_file, zout, RTVars, Sz);
+
         zin=zout;
     }
     while(zout>ze);

@@ -35,6 +35,7 @@
 #include <sstream>
 #include <iomanip>
 #include "PDE_solver.h"
+#include "ODE_solver.h"
 #include "Spectral_functions.h"
 
 //==================================================================================================
@@ -617,6 +618,10 @@ namespace add_Lyc_absorption_functions
     double nu_ion_Lyc_HeI();
     double nu_ion_Lyc_HeII();
 }
+
+void output_Lyc_info(ofstream &file, double z,
+                     const vars_PDE_def &V,
+                     const ODE_solver::ODE_solver_Solution &Sz);
 
 #endif
 

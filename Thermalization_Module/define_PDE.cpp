@@ -576,6 +576,8 @@ void def_d2rho_dzdrho(double z,
                       const vector<double> &xi,
                       const vector<double> &yi,
                       vars_PDE_def &DEF,
+                      const vector<double> &dCem_drho,
+                      const vector<double> &dDem_drho,
                       double &d2rho_dzdrho)
 {
     const define_PDE_runflags &runflags=DEF.runflags;
@@ -614,7 +616,7 @@ void def_d2rho_dzdrho(double z,
     if(runflags.include_H_DCBR)
     {
         // == int x^3 dn_dzdrho dx
-        double d2DI_dzdrho=compute_dDI_dz_emission(z, xi, yi, DEF.Int_wx3, DEF.dCem_drho, DEF.dDem_drho);
+        double d2DI_dzdrho=compute_dDI_dz_emission(z, xi, yi, DEF.Int_wx3, dCem_drho, dDem_drho);
         
         //------------------------------------------------------------------------------------------
         // subtract terms from Lyc that are lost for ionization
@@ -676,13 +678,13 @@ void compute_rho_derivative_emission(double z, double Drho,
                                      const vector<double> &xi, const vector<double> &yi,
                                      vector<double> &dCem, vector<double> &dDem,
                                      // will contain dDX_drho afterwards
-                                     double f_Te_Xi[])
+                                     double f_Xi[])
 {
     vars_PDE_def &DEF=Get_def_PDE();
     const initial_def_PDE_vars &iV=Get_initial_def_PDE();
 
     int nx=xi.size();
-    double XHI=define_PDE::Get_XHI(), XHeI=define_PDE::Get_XHeI(), XHeII=define_PDE::Get_XHeII(), f[4];
+    double XHI=DEF.XHI, XHeI=DEF.XHeI, XHeII=DEF.XHeII, f[4];
     double dDrho=Drho*1.0e-7+1.0e-20;
     DEF.dDI_dzdrho_Lyc=0.0;
 
@@ -701,7 +703,7 @@ void compute_rho_derivative_emission(double z, double Drho,
     {
         DEF.dDI_dzdrho_Lyc=-f[0];  // prepare terms for drho/dzdrho evaluation call in main
 
-        if(iV.evolve_Xe) for(int k=1; k<4; k++) f_Te_Xi[k]=-f[k];
+        if(iV.evolve_Xe) for(int k=1; k<4; k++) f_Xi[k-1]=-f[k];
     }
 
     //==========================================================================================
@@ -719,7 +721,7 @@ void compute_rho_derivative_emission(double z, double Drho,
     {
         DEF.dDI_dzdrho_Lyc+=f[0];  // prepare terms for drho/dzdrho evaluation call in main
 
-        if(iV.evolve_Xe) for(int k=1; k<4; k++) f_Te_Xi[k]+=f[k];
+        if(iV.evolve_Xe) for(int k=1; k<4; k++) f_Xi[k-1]+=f[k];
     }
 
     //==========================================================================================
@@ -727,7 +729,7 @@ void compute_rho_derivative_emission(double z, double Drho,
     //==========================================================================================
     for(int ind=1; ind<nx-1; ind++){ dCem[ind]/=2.0*dDrho; dDem[ind]/=2.0*dDrho;  }
     DEF.dDI_dzdrho_Lyc/=2.0*dDrho; // prepare terms for drho/dzdrho evaluation call in main
-    if(iV.evolve_Xe) for(int k=1; k<4; k++) f_Te_Xi[k]/=2.0*dDrho;
+    if(iV.evolve_Xe) for(int k=1; k<4; k++) f_Xi[k-1]/=2.0*dDrho;
 
     //==========================================================================================
     // reset all rho-dependent values that were affected
@@ -838,10 +840,10 @@ void PDE_CODE_def(int neq, double z,
     //==============================================================================================
     // update time-dependent variables 
     //==============================================================================================
-    if(DEF.rho_pre!=1.0+Drho || DEF.z_pre!=z ||
+    if(DEF.rho_pre!=Drho || DEF.z_pre!=z ||
        DEF.XHI_pre!=XHI || DEF.XHeI_pre!=XHeI || DEF.XHeII_pre!=XHeII)
     {
-        DEF.rho_pre=1.0+Drho;
+        DEF.rho_pre=Drho;
         DEF.z_pre=z;
         DEF.XHI_pre=XHI;
         DEF.XHeI_pre=XHeI;
@@ -927,46 +929,46 @@ void PDE_CODE_def(int neq, double z,
         //==========================================================================================
         if(iV.evolve_Xe) evaluate_all_Xi_parts(z, XHI, XHeI, XHeII, DEF.Te, &f[ind_Te]);
         
-        //==========================================================================================
-        // add atomic emission and absorption term
-        //==========================================================================================
-        if(iV.include_Atomic_Source_term && runflags.Atomic_approx==2 && z<runflags.z_crit_atomic)
-        {
-            cout << " adding atomic transistions " << endl;
-            vector<double> dnx_dz(nx);
-            compute_source_terms_atomic(z, *(DEF.cosm), iV.nShells, xi, yi,
-                                        DEF.Tg, DEF.Te,
-                                        iV.bb_trans, iV.fb_trans,
-                                        xi, dnx_dz, DEF.b1s_HI, DEF.b1s_HeII);
-            
-            for(int i=1; i<nx-1; i++) f[i]+=dnx_dz[i];
-        }
-
-        //==========================================================================================
-        // add Compton Kernel corrections
-        //==========================================================================================
-        if(runflags.include_Kernel && runflags.escattering && z<4.8e+6 && z>1.0e+5)
-        {
-            double xKmin=0.0001, xKmax=50.0;
-            vector<double> corr_v(nx);
-            electron_kernel_corr_func(z, DEF, xi, yi, xKmin, xKmax, corr_v);
-            
-            //add_electron_scattering(z, DEF, xi, PDE_D.Ai, PDE_D.Bi, PDE_D.Ci, PDE_D.Di);
-            
-            int sel=1000;
-            cout << corr_v[sel] << " "
-                 << PDE_D.Ai[sel]*PDE_D.ddyi[sel]+PDE_D.Bi[sel]*PDE_D.dyi[sel]
-                   +PDE_D.Ci[sel]*yi[sel]+PDE_D.Di[sel] << endl;
-            
-            // add Kernel description and remove Kompaneetz terms
-            for(int i=1; i<nx-1; i++)
-                if(xi[i]>xKmin && xi[i]<xKmax)
-                    f[i]+=corr_v[i];
-                    //-(PDE_D.Ai[i]*PDE_D.ddyi[i]+PDE_D.Bi[i]*PDE_D.dyi[i]+PDE_D.Ci[i]*yi[i]+PDE_D.Di[i]);
-
-            // restore state of A, B, C, D arrays
-            //def_thermalization(z, xi, PDE_D.Ai, PDE_D.Bi, PDE_D.Ci, PDE_D.Di, DEF.Cem, DEF.Dem);
-        }
+//        //==========================================================================================
+//        // add atomic emission and absorption term
+//        //==========================================================================================
+//        if(iV.include_Atomic_Source_term && runflags.Atomic_approx==2 && z<runflags.z_crit_atomic)
+//        {
+//            cout << " adding atomic transistions " << endl;
+//            vector<double> dnx_dz(nx);
+//            compute_source_terms_atomic(z, *(DEF.cosm), iV.nShells, xi, yi,
+//                                        DEF.Tg, DEF.Te,
+//                                        iV.bb_trans, iV.fb_trans,
+//                                        xi, dnx_dz, DEF.b1s_HI, DEF.b1s_HeII);
+//
+//            for(int i=1; i<nx-1; i++) f[i]+=dnx_dz[i];
+//        }
+//
+//        //==========================================================================================
+//        // add Compton Kernel corrections
+//        //==========================================================================================
+//        if(runflags.include_Kernel && runflags.escattering && z<4.8e+6 && z>1.0e+5)
+//        {
+//            double xKmin=0.0001, xKmax=50.0;
+//            vector<double> corr_v(nx);
+//            electron_kernel_corr_func(z, DEF, xi, yi, xKmin, xKmax, corr_v);
+//
+//            //add_electron_scattering(z, DEF, xi, PDE_D.Ai, PDE_D.Bi, PDE_D.Ci, PDE_D.Di);
+//
+//            int sel=1000;
+//            cout << corr_v[sel] << " "
+//                 << PDE_D.Ai[sel]*PDE_D.ddyi[sel]+PDE_D.Bi[sel]*PDE_D.dyi[sel]
+//                   +PDE_D.Ci[sel]*yi[sel]+PDE_D.Di[sel] << endl;
+//
+//            // add Kernel description and remove Kompaneetz terms
+//            for(int i=1; i<nx-1; i++)
+//                if(xi[i]>xKmin && xi[i]<xKmax)
+//                    f[i]+=corr_v[i];
+//                    //-(PDE_D.Ai[i]*PDE_D.ddyi[i]+PDE_D.Bi[i]*PDE_D.dyi[i]+PDE_D.Ci[i]*yi[i]+PDE_D.Di[i]);
+//
+//            // restore state of A, B, C, D arrays
+//            //def_thermalization(z, xi, PDE_D.Ai, PDE_D.Bi, PDE_D.Ci, PDE_D.Di, DEF.Cem, DEF.Dem);
+//        }
     }
     
     //==============================================================================================
@@ -1053,8 +1055,10 @@ void PDE_CODE_def(int neq, double z,
     //==============================================================================================
     else if(col==ind_Te)
     {
+        // prepares terms for drho/dz/dDrho too but not evaluated here
         if(runflags.emission)
-            compute_rho_derivative_emission(z, Drho, xi, yi, DEF.dCem_drho, DEF.dDem_drho, &f[ind_Te]);
+            compute_rho_derivative_emission(z, Drho, xi, yi, DEF.dCem_drho,
+                                            DEF.dDem_drho, &f[ind_Te+1]);
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for default(shared)	
@@ -1075,13 +1079,13 @@ void PDE_CODE_def(int neq, double z,
         //==========================================================================================
         // rhoe derivative itself [dDI_dzdrho_Lyc was set in call above]
         //==========================================================================================
-        def_d2rho_dzdrho(z, xi, yi, DEF, f[ind_Te]);
+        def_d2rho_dzdrho(z, xi, yi, DEF, DEF.dCem_drho, DEF.dDem_drho, f[ind_Te]);
         
         //==========================================================================================
         // do numerical derivative of Xi terms with respect to Drho
         //==========================================================================================
         if(iV.evolve_Xe)
-            do_derivative_Recfast_part(z, 3, XHI, XHeI, XHeII, DEF.Te, Drho, &f[ind_Te+1]);
+            do_derivative_Recfast_part(z, 3, XHI, XHeI, XHeII, DEF.Te, Drho, &f[ind_Te]);
     }
     //==============================================================================================
     // derivatives with respect to XHI, XHeI and XHeII
@@ -1092,7 +1096,7 @@ void PDE_CODE_def(int neq, double z,
 
         int iX=col-(ind_Te+1);
         // Xe = 1-XHI + XHeII + 2*(fHe-XHeI-XHeII)
-        double dXe_dXi=(iX==1 ? -2.0 : -1.0)*DEF.NH/DEF.Ne;
+        double dXe_dXi=(iX==1 ? -2.0 : -1.0)/DEF.Xe;
 
         //==========================================================================================
         // coupling terms Dn & Te <--> Xi
@@ -1122,7 +1126,7 @@ void PDE_CODE_def(int neq, double z,
         //==========================================================================================
         // do numerical derivative of Xi terms with respect to Xj
         //==========================================================================================
-        do_derivative_Recfast_part(z, iX, XHI, XHeI, XHeII, DEF.Te, Drho, &f[ind_Te+1]);
+        do_derivative_Recfast_part(z, iX, XHI, XHeI, XHeII, DEF.Te, Drho, &f[ind_Te]);
     }
 
     //==============================================================================================
@@ -1143,7 +1147,7 @@ void PDE_CODE_def(int neq, double z,
 
             // virtual emission of Ly-c photons
             if(iV.include_Lyc_absorption && runflags.Lyc_cooling)
-                Cemtot+=compute_dI_dzdyi_Lyc(DEF, col, xi[col]);
+                Cemtot+=compute_dI_dzdyi_Lyc(DEF, col)/xi[col];  // 1/x to allow w x3 to be used
         }
 
         f[ind_Te]+=-Cemtot/(DEF.Th_g * DEF.dtau_C_dz);

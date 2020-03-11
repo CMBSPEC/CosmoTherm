@@ -51,7 +51,7 @@ void evaluate_all_Xi_parts(double z, double XHI, double XHeI, double XHeII, doub
 //==================================================================================================
 void do_derivative_Recfast_part(double z, int ind,
                                 double XHI, double XHeI, double XHeII, double Te,
-                                double Drho, double fXi[], bool verbose=0)
+                                double Drho, double f_Te_Xi[], bool verbose=0)
 {
     static double yval[5], fvecp1[5], fvecm1[5];
     vars_PDE_def &DEF=Get_def_PDE();
@@ -60,7 +60,7 @@ void do_derivative_Recfast_part(double z, int ind,
     for(int k=0; k<5; k++) fvecp1[k]=fvecm1[k]=0.0;
 
     double y0=yval[ind];
-    double Dy=y0*1.0e-7+1.0e-200, drho_dz=0.0;
+    double Dy=y0*1.0e-7+1.0e-200, drhop_dz=0.0, drhom_dz=0.0;
 
     //-----------------------------------------------------------------------
     // usual Recfast terms
@@ -71,7 +71,7 @@ void do_derivative_Recfast_part(double z, int ind,
     // add collisional ionization
     update_densities(z, DEF, yval[0], yval[1], yval[2]);
     if(ind==3) update_temperatures(z, DEF, Drho+Dy/DEF.Tg);
-    add_1s_collisions(z, DEF, drho_dz, fvecp1);
+    add_1s_collisions(z, DEF, drhop_dz, fvecp1);
 
     //-----------------------------------------------------------------------
     // usual Recfast terms
@@ -82,14 +82,16 @@ void do_derivative_Recfast_part(double z, int ind,
     // add collisional ionization
     update_densities(z, DEF, yval[0], yval[1], yval[2]);
     if(ind==3) update_temperatures(z, DEF, Drho-Dy/DEF.Tg);
-    add_1s_collisions(z, DEF, drho_dz, fvecm1);
+    add_1s_collisions(z, DEF, drhom_dz, fvecm1);
 
     //-----------------------------------------------------------------------
     // convert df/dTe into df/dDrho == df/dTe * Tg
     //-----------------------------------------------------------------------
     double dTe_dDrho=(ind==3 ? DEF.Tg : 1.0);
+    // terms for Te equation
+    f_Te_Xi[0]+=(drhop_dz-drhom_dz)/(2.0*Dy)*dTe_dDrho;
     // HI, HeI and HeII equations only
-    for(int k=0; k<3; k++) fXi[k]+=(fvecp1[k]-fvecm1[k])/(2.0*Dy)*dTe_dDrho;
+    for(int k=0; k<3; k++) f_Te_Xi[k+1]+=(fvecp1[k]-fvecm1[k])/(2.0*Dy)*dTe_dDrho;
     
     //-----------------------------------------------------------------------
     // restore initial values

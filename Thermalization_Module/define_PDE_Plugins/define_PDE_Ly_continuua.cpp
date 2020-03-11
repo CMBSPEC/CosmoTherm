@@ -14,7 +14,7 @@ namespace add_Lyc_absorption_functions
     // settings
     //==============================================================================================
     bool include_level_departure   =0;  // departure of poluations
-    bool include_departure_BB      =0;  // departure from blackbody part
+    bool include_departure_BB      =1;  // departure from blackbody part
     bool include_HI_Lyc  =1;
     bool include_HeI_Lyc =1;
     bool include_HeII_Lyc=1;
@@ -81,7 +81,7 @@ void add_Lyc_absorption_species(int k, double x, double xc, double Tg, double Dr
                                 double &Ci, double &Di, double &Ci_Lyc, double &Di_Lyc)
 {
     // to cleanly include smooth transition at x<xc which avoids nans
-    double xsmooth=0.0;
+    //double xsmooth=0.0;
     //if(x<xc) xsmooth=pow((x/xc-1.0)/0.01, 2)/2.0;
     if(x<xc) return;
     //if(x>100.0*xc) return;
@@ -103,8 +103,8 @@ void add_Lyc_absorption_species(int k, double x, double xc, double Tg, double Dr
 
     // chemical potential
     double muc=(include_level_departure ? log(N1s/NeNc_gT)-xec : 0.0    );
-    //double one_m_expmxi=one_minus_exp_mx(muc+xe);
-    double one_m_expmxi=exp(-xsmooth)-exp(-xsmooth-muc-xe);
+    double one_m_expmxi=one_minus_exp_mx(muc+xe);
+    //double one_m_expmxi=exp(-xsmooth)-exp(-xsmooth-muc-xe);
 
     // departure from equilibrium with respect to bb part
     //double Del=(include_departure_BB ? exp(-muc-xe)*one_minus_exp_mx(x-muc-xe)/one_minus_exp_mx(x) : 0.0);
@@ -226,21 +226,49 @@ void update_all_Lyc_net_rates(vars_PDE_def &V, const vector<double> &yi)
 double compute_dI_dz_Lyc(const vars_PDE_def &V)
 {
     // == - xc * int x^2 dn_dz dx
-    double dDI_dz=nu_ion_Lyc_HI() * define_PDE::Get_dXHI1s_dz_phot();
-    dDI_dz+=nu_ion_Lyc_HeI() * define_PDE::Get_dXHeI1s_dz_phot();
-    dDI_dz+=nu_ion_Lyc_HeII() * define_PDE::Get_dXHeII1s_dz_phot();
+    double dDI_dz=nu_ion_Lyc_HI() * V.dXHI1s_dz_phot;
+    dDI_dz+=nu_ion_Lyc_HeI() * V.dXHeI1s_dz_phot;
+    dDI_dz+=nu_ion_Lyc_HeII() * (V.dXHeII1s_dz_phot+V.dXHeI1s_dz_phot);
 
     return -V.NH/compute_N_g(V.Tg, 1.0) * const_h_kb/V.Tg * dDI_dz;
 }
 
-double compute_dI_dzdyi_Lyc(const vars_PDE_def &V, int k, double xk)
+double compute_dI_dzdyi_Lyc(const vars_PDE_def &V, int k)
 {
     // == - xc * int x^2 dn_dz dx
     double dDI_dzdyi=nu_ion_Lyc_HI() * V.Cx_HI1s[k];
     dDI_dzdyi+=nu_ion_Lyc_HeI() * V.Cx_HeI1s[k];
     dDI_dzdyi+=nu_ion_Lyc_HeII() * V.Cx_HeII1s[k];
 
-    return - const_h_kb/(V.Tg*xk) * dDI_dzdyi; // returns -xc/x * dn_dzdyi == -xc/x * Cem-Lyc_x
+    return -const_h_kb/V.Tg * dDI_dzdyi; // returns -xc * dn_dzdyi == -xc * Cem-Lyc_x
+}
+
+//==================================================================================================
+void output_Lyc_info(ofstream &file, double z,
+                     const vars_PDE_def &V,
+                     const ODE_solver::ODE_solver_Solution &Sz)
+{
+    double Ne=V.Ne, Np=V.Np, Te=V.Te;
+
+    double NHI1s =define_PDE::Get_NHI1s();
+    double NHeI1s=define_PDE::Get_NHeI1s(), NHeII1s=define_PDE::Get_NHeII1s();
+
+    double NHI1s_eq=Ne*Np*gHI1s_eq(Te);
+    double NHeI1s_eq=Ne*V.NHeII*gHeI1s_eq(Te), NHeII1s_eq=Ne*V.NHeIII*gHeII1s_eq(Te);
+
+    double xec=const_h_kb*nu_ion_Lyc_HI()/Te;
+    double muc=log(NHI1s/NHI1s_eq)-xec;
+    file << z << " " << muc << " ";
+
+    xec=const_h_kb*nu_ion_Lyc_HeI()/Te;
+    muc=log(NHeI1s/NHeI1s_eq)-xec;
+    file << muc << " ";
+
+    xec=const_h_kb*nu_ion_Lyc_HeII()/Te;
+    muc=log(NHeII1s/NHeII1s_eq)-xec;
+    file << muc << " ";
+
+    file << endl;
 }
 
 //==================================================================================================
