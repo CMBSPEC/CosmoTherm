@@ -13,7 +13,7 @@ namespace add_Lyc_absorption_functions
     //==============================================================================================
     // settings
     //==============================================================================================
-    bool include_level_departure   =0;  // departure of poluations
+    bool include_level_departure   =1;  // departure of poluations
     bool include_departure_BB      =1;  // departure from blackbody part
     bool include_HI_Lyc  =1;
     bool include_HeI_Lyc =1;
@@ -76,15 +76,14 @@ void include_departure_BB_off() { include_departure_BB=0; }
 // Lyman-c absorption of hydrogen, HeI and HeII
 //
 //==================================================================================================
-void add_Lyc_absorption_species(int k, double x, double xc, double Tg, double Drho,
-                                double N1s, double NeNc_gT, double csigma,
-                                double &Ci, double &Di, double &Ci_Lyc, double &Di_Lyc)
+void add_Lyc_absorption_species_I(int k, double x, double xc, double Tg, double Drho,
+                                  double N1s, double NeNc_gT, double csigma,
+                                  double &Ci, double &Di, double &Ci_Lyc, double &Di_Lyc)
 {
     // to cleanly include smooth transition at x<xc which avoids nans
     //double xsmooth=0.0;
     //if(x<xc) xsmooth=pow((x/xc-1.0)/0.01, 2)/2.0;
     if(x<xc) return;
-    //if(x>100.0*xc) return;
 
     //----------------------------------------------------------------------------------------------
     // each terms is dnx/dt = - tauc * (1.0-exp(-muc-xe)) * Dn with tauc = c sig * N1s
@@ -99,7 +98,7 @@ void add_Lyc_absorption_species(int k, double x, double xc, double Tg, double Dr
     //----------------------------------------------------------------------------------------------
     double rho=1.0+Drho;
     double xe=x/rho, xec=xc/rho;
-    double Dx=-x*Drho/rho; // xe-x==x*(1/rho-1)==x*(1-rho)/rho==-x*Drho/rho
+    //double Dx=-x*Drho/rho; // xe-x==x*(1/rho-1)==x*(1-rho)/rho==-x*Drho/rho
 
     // chemical potential
     double muc=(include_level_departure ? log(N1s/NeNc_gT)-xec : 0.0    );
@@ -108,15 +107,41 @@ void add_Lyc_absorption_species(int k, double x, double xc, double Tg, double Dr
 
     // departure from equilibrium with respect to bb part
     //double Del=(include_departure_BB ? exp(-muc-xe)*one_minus_exp_mx(x-muc-xe)/one_minus_exp_mx(x) : 0.0);
-    double Del=(include_departure_BB ? -nbb_func(x)*one_minus_exp_mx(muc+Dx) : 0.0);
-    //double Del=(include_departure_BB ? (exp(-muc-xe)-exp(-x))/one_minus_exp_mx(x) : 0.0);
+    //double Del=(include_departure_BB ? -nbb_func(x)*one_minus_exp_mx(muc+Dx) : 0.0);
+    double Del=(include_departure_BB ? (exp(-muc-xe)-exp(-x))/one_minus_exp_mx(x) : 0.0);
     //double Del=(include_departure_BB ? (exp(-xsmooth-muc-xe)-exp(-xsmooth-x))/one_minus_exp_mx(x) : 0.0);
     double tauc= N1s * csigma;
+
+    if(muc+xe<-200.0){ cout << muc+xe << endl; wait_f_r(); }
 
     // absorption terms
     Ci_Lyc=-tauc * one_m_expmxi;  // ==-tauc * [1-exp(-xe-mu)]
     Di_Lyc= tauc * Del;           // == tauc * [1-exp(-xe-mu)] * [neq-nbb(x)]
     
+    // total absorption terms
+    Ci+=Ci_Lyc;
+    Di+=Di_Lyc;
+
+    return;
+}
+
+void add_Lyc_absorption_species(int k, double x, double xc, double Tg, double Drho,
+                                double N1s, double NeNc_gT, double csigma,
+                                double &Ci, double &Di, double &Ci_Lyc, double &Di_Lyc)
+{
+    if(x<xc) return;
+
+    //----------------------------------------------------------------------------------------------
+    double rho=1.0+Drho, xe=x/rho, xec=xc/rho;
+
+    double tauc=(N1s-NeNc_gT*exp(xec-xe))*csigma;
+
+    // absorption terms
+    Ci_Lyc=-tauc;
+    //Di_Lyc= NeNc_gT*exp(xec-xe)*csigma-tauc*ng;
+    Di_Lyc =(NeNc_gT-N1s*exp(-xec))*csigma*exp(xec-xe)/one_minus_exp_mx(xe);
+    Di_Lyc+=-tauc*(exp(-x)-exp(-xe))/one_minus_exp_mx(xe)/one_minus_exp_mx(x); // -tauc [ng-ne]
+
     // total absorption terms
     Ci+=Ci_Lyc;
     Di+=Di_Lyc;
@@ -138,8 +163,8 @@ void add_Lyc_absorption(double z,
     double NHI1s =define_PDE::Get_NHI1s();
     double NHeI1s=define_PDE::Get_NHeI1s(), NHeII1s=define_PDE::Get_NHeII1s();
     
-    double NHI1s_eq=Ne*Np*gHI1s_eq(Te);
-    double NHeI1s_eq=Ne*V.NHeII*gHeI1s_eq(Te), NHeII1s_eq=Ne*V.NHeIII*gHeII1s_eq(Te);
+    double NHI1s_gT=Ne*Np*gHI1s_eq(Te);
+    double NHeI1s_gT=Ne*V.NHeII*gHeI1s_eq(Te), NHeII1s_gT=Ne*V.NHeIII*gHeII1s_eq(Te);
     
     bool index_is_set=0;
     double fac_smooth=1.0; // to allow for modelling of sigma with smooth transition at x<xc
@@ -160,7 +185,7 @@ void add_Lyc_absorption(double z,
             sigma=(xi[k]<xc ? sigma_Lyc_HI_nuc() : sigma_Lyc_HI(xi[k]*Tg/const_h_kb));
             csigma=kappa_Lyc*sigma;
             add_Lyc_absorption_species(k, xi[k], xc, Tg, Drho,
-                                       NHI1s, NHI1s_eq, csigma,
+                                       NHI1s, NHI1s_gT, csigma,
                                        Ci[k], Di[k], V.Cx_HI1s[k], V.CxS_HI1s[k]);
         }
 
@@ -171,7 +196,7 @@ void add_Lyc_absorption(double z,
             sigma=(xi[k]<xc ? sigma_Lyc_HeI_nuc() : sigma_Lyc_HeI(xi[k]*Tg/const_h_kb));
             csigma=kappa_Lyc*sigma;
             add_Lyc_absorption_species(k, xi[k], xc, Tg, Drho,
-                                       NHeI1s, NHeI1s_eq, csigma,
+                                       NHeI1s, NHeI1s_gT, csigma,
                                        Ci[k], Di[k], V.Cx_HeI1s[k], V.CxS_HeI1s[k]);
         }
 
@@ -182,7 +207,7 @@ void add_Lyc_absorption(double z,
             sigma=(xi[k]<xc ? sigma_Lyc_HeII_nuc() : sigma_Lyc_HeII(xi[k]*Tg/const_h_kb));
             csigma=kappa_Lyc*sigma;
             add_Lyc_absorption_species(k, xi[k], xc, Tg, Drho,
-                                       NHeII1s, NHeII1s_eq, csigma,
+                                       NHeII1s, NHeII1s_gT, csigma,
                                        Ci[k], Di[k], V.Cx_HeII1s[k], V.CxS_HeII1s[k]);
         }
     }
@@ -258,15 +283,18 @@ void output_Lyc_info(ofstream &file, double z,
 
     double xec=const_h_kb*nu_ion_Lyc_HI()/Te;
     double muc=log(NHI1s/NHI1s_eq)-xec;
-    file << z << " " << muc << " ";
+    file << z << " " << muc << " " << muc+xec << " ";
 
     xec=const_h_kb*nu_ion_Lyc_HeI()/Te;
     muc=log(NHeI1s/NHeI1s_eq)-xec;
-    file << muc << " ";
+    file << muc << " " << muc+xec << " ";
 
     xec=const_h_kb*nu_ion_Lyc_HeII()/Te;
     muc=log(NHeII1s/NHeII1s_eq)-xec;
-    file << muc << " ";
+    file << muc << " " << muc+xec << " ";
+
+    file << V.XHI+V.Xp << " " << V.XHeI+V.XHeII+V.XHeIII << " "
+         << V.XHeI << " " << V.XHeII << " " << V.XHeIII << " ";
 
     file << endl;
 }

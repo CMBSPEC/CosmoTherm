@@ -760,7 +760,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         
         if(inp_dPDE.include_Lyc_absorption && zin<1.0e+5) maxorder=4;
         if(inp_dPDE.include_photon_injection_decay && zin<1.0e+5) maxorder=4;
-        if(inp_dPDE.include_Lyc_absorption && zin<1.0e+4) maxorder=2;
+//        if(inp_dPDE.include_Lyc_absorption && zin<1.0e+4) maxorder=2;
 //        if(inp_dPDE.include_Lyc_absorption && zin<5.0e+3) maxorder=2;
 
         //--------------------------------------------------------------------------------

@@ -60,7 +60,7 @@ void do_derivative_Recfast_part(double z, int ind,
     for(int k=0; k<5; k++) fvecp1[k]=fvecm1[k]=0.0;
 
     double y0=yval[ind];
-    double Dy=y0*1.0e-7+1.0e-200, drhop_dz=0.0, drhom_dz=0.0;
+    double Dy=y0*1.0e-8+1.0e-200, drhop_dz=0.0, drhom_dz=0.0;
 
     //-----------------------------------------------------------------------
     // usual Recfast terms
