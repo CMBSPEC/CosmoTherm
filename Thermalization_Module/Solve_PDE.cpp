@@ -722,8 +722,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         if(inp_dPDE.include_Lyc_absorption && zin<=1.5e+4)
         {
             time_fac=1.0;
-            int nref=nx-30;
-            double xfac=Sol_D.xarr[nref]/Sol_D.xarr[nref-1];
+            int nref=nx-30, Dnref=4;
+            double xfac=Sol_D.xarr[nref]/Sol_D.xarr[nref-Dnref];
             //(1+zin)/(1+zout)==xfac <--> zout == (1+zin)/xfac-1.0
             dz_z_curr=(xfac-1.0)/xfac*(1.0+zin)/zin;
         }
@@ -734,7 +734,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         dz=-dz_z_curr*zin/time_fac;
         zout=max(ze, zin+dz);
 
-        //double Dzm=fabs(0.5*zin);       // maximal and minimal step;
+        //double Dzm=fabs(0.25*zin);      // maximal and minimal step;
         double Dzm=fabs(zin);           // maximal and minimal step;
         double Dzl=fabs(dz)/1.0e+4;     // usually enough to just use dz
 
@@ -759,7 +759,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         
         if(inp_dPDE.include_Lyc_absorption && zin<1.0e+5) maxorder=4;
         if(inp_dPDE.include_photon_injection_decay && zin<1.0e+5) maxorder=4;
-//        if(inp_dPDE.include_Lyc_absorption && zin<1.0e+4) maxorder=2;
+        if(inp_dPDE.include_Lyc_absorption && zin<1.0e+4) maxorder=2;
 //        if(inp_dPDE.include_Lyc_absorption && zin<5.0e+3) maxorder=2;
 
         //--------------------------------------------------------------------------------
