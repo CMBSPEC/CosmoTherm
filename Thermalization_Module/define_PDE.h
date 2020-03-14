@@ -416,9 +416,14 @@ struct vars_PDE_def
     // Gaunt factor data for passing on and avoiding updates
     //==============================================================================================
     vector<double> Cx_HI1s, Cx_HeI1s, Cx_HeII1s;
-    vector<double> CxS_HI1s, CxS_HeI1s, CxS_HeII1s;
-    
-    double dXHI1s_dz_phot, dXHeI1s_dz_phot, dXHeII1s_dz_phot, dDI_dzdrho_Lyc;
+    vector<double> Dx_HI1s, Dx_HeI1s, Dx_HeII1s;
+
+    // derivative terms with respect to Drho
+    vector<double> dCx_HI1s_Drho, dCx_HeI1s_Drho, dCx_HeII1s_Drho;
+    vector<double> dDx_HI1s_Drho, dDx_HeI1s_Drho, dDx_HeII1s_Drho;
+
+    double dXHI1s_dz_phot, dXHeI1s_dz_phot, dXHeII1s_dz_phot;
+    double dXHI1s_dz_phot_Drho, dXHeI1s_dz_phot_Drho, dXHeII1s_dz_phot_Drho;
 
     double (*Gaunt)(double x, double Tg, double Te,
                     double Np, double NHeII, double NHeIII);
@@ -444,7 +449,8 @@ struct vars_PDE_def
         rho_pre=-1.0e+300;
         z_pre=XHI_pre=XHeI_pre=XHeII_pre=-1.0;
         inputs_set=0;
-        dXHI1s_dz_phot=dXHeI1s_dz_phot=dXHeII1s_dz_phot=dDI_dzdrho_Lyc=0.0;
+        dXHI1s_dz_phot=dXHeI1s_dz_phot=dXHeII1s_dz_phot=0.0;
+        dXHI1s_dz_phot_Drho=dXHeI1s_dz_phot_Drho=dXHeII1s_dz_phot_Drho=0.0;
     }
 };
 
