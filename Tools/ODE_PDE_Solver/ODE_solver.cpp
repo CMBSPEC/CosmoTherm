@@ -2091,13 +2091,13 @@ namespace ODE_solver
                 //-----------------------------------------------------------------------
                 // solve equation for dY
                 //-----------------------------------------------------------------------
-//                ODE_Solver_Solve_LA_system(*ODE_Solver_info.Jacobian_ptr,
-//                                           ODE_Solver_info.F,
-//                                           ODE_Solver_info.dY, 1.0e-10, mess);
+                ODE_Solver_Solve_LA_system(*ODE_Solver_info.Jacobian_ptr,
+                                           ODE_Solver_info.F,
+                                           ODE_Solver_info.dY, 1.0e-10, mess);
 
-                ODE_Solver_Solve_LA_system_Gaussian(*ODE_Solver_info.Jacobian_ptr,
-                                                    ODE_Solver_info.F,
-                                                    ODE_Solver_info.dY, mess);
+//                ODE_Solver_Solve_LA_system_Gaussian(*ODE_Solver_info.Jacobian_ptr,
+//                                                    ODE_Solver_info.F,
+//                                                    ODE_Solver_info.dY, mess);
 
 //                ODE_Solver_Solve_LA_system_GSL(*ODE_Solver_info.Jacobian_ptr,
 //                                               ODE_Solver_info.F,
