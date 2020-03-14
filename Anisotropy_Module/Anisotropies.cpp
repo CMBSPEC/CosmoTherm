@@ -1075,10 +1075,10 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
             define_initial_conditions(zin, kvals[l]*eta, &Sz[l].y[0], neq);
 
             ODE_Solver_info[l].reset_Solver_Info();
-            ODE_Solver_set_up_solution_and_memory_Anisotropies(Sz[l], tols[l],
-                                                               ODE_Solver_info[l],
-                                                               glob_ODEdef_anisotropies,
-                                                               num_jac);
+            ODE_Solver_set_up_solution_and_memory(Sz[l], tols[l],
+                                                  ODE_Solver_info[l],
+                                                  glob_ODEdef_anisotropies,
+                                                  num_jac);
             lmin--;
         }
 
@@ -1114,14 +1114,16 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
         //================================================================================
         // do time-step
         //================================================================================
+        int maxorder=5;
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for default(shared)
 #endif
         for(int l=lmin+1; l<=lmax; l++)
-            ODE_Solver_Solve_history_Anisotropies(zin, zout,
-                                                  1.0e-6*fabs(zout-zin),
-                                                  dzmax_fac*fabs(zout-zin),
-                                                  Sz[l], ODE_Solver_info[l], n_Nu);
+            ODE_Solver_Solve_history_PDE_ODE_OAE(zin, zout,
+                                                 1.0e-6*fabs(zout-zin),
+                                                 dzmax_fac*fabs(zout-zin),
+                                                 Sz[l], ODE_Solver_info[l],
+                                                 neq, 0, maxorder);
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for default(shared)

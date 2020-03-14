@@ -240,29 +240,6 @@ namespace ODE_solver
     // After the cal ODE_solver_Solution Sz will contain the solution at time zend; initially Sz 
     // should contain the solution at zs. Previous solutions will also be stored by the routine.
     //
-    // This routine is tailored for the problem of CMB anisotropies (Dodelson formulation)!!!
-    //
-    //==============================================================================================
-    void ODE_Solver_set_up_solution_and_memory_Anisotropies(ODE_solver_Solution &Sz, 
-                                                            ODE_solver_accuracies &tols, 
-                                                            ODE_Solver_data &ODE_Solver_info, 
-                                                            void (*fcn_ptr)(int *neq, double *z, 
-                                                                            double *y, double *f, 
-                                                                            int col, void *p), 
-                                                            bool num_jac=1);
-
-    int ODE_Solver_Solve_history_Anisotropies(double zs, double zend,
-                                              double Dz_in, double Dz_max, 
-                                              ODE_solver_Solution &Sz, 
-                                              ODE_Solver_data &ODE_Solver_info, int n_Nu);
-    
-    //==============================================================================================
-    // This routine has can only be called after the setup was done 
-    // (ODE_Solver_set_up_solution_and_memory)
-    //
-    // After the cal ODE_solver_Solution Sz will contain the solution at time zend; initially Sz 
-    // should contain the solution at zs. Previous solutions will also be stored by the routine.
-    //
     // Furthermore, this routine allows to treat PDE + ODE + OAE systems. The PDE is assumed to come 
     // first while the next nODE elements are the ODEs followed by OAE ordinary equations. The 
     // boundary conditions are assumed to be given as algebraic equations in the setup routines.  
