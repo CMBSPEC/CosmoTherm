@@ -965,13 +965,15 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
     ofstream ofilezsource;
     ofstream ofilenS;
 
-    if(nk == 1){
+    if(nk == 1)
+    {
         fname=path+end;
         ofile.open(fname.c_str());
         if(!ofile) throw_error("solve_anisotropy", "Unable to open output file " + fname, 1);
         ofile.precision(16);
     }
-    else if(is_fast){
+    else if(is_fast)
+    {
         fname=path+".sources.z"+end;
         ofilezsource.open(fname.c_str());
         if(!ofilezsource) throw_error("solve_anisotropy", "Unable to open output file " + fname, 1);
@@ -982,7 +984,8 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
         if(!ofilenS) throw_error("solve_anisotropy", "Unable to open output file " + fname, 1);
         ofilenS.precision(16);
     }
-    else{
+    else
+    {
         fname=path+".heat.z"+end;
         ofilez.open(fname.c_str());
         if(!ofilez) throw_error("solve_anisotropy", "Unable to open output file " + fname, 1);
@@ -996,14 +999,13 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
 
     const int num_output_k= 6; //[ARAVE] this *has* to go in the .ini file
     vector<ofstream> ofileznu (num_output_k);
-	  vector<ofstream> ofilezrec (num_output_k);
+    vector<ofstream> ofilezrec (num_output_k);
     vector<ofstream> ofilezg (num_output_k);
 
-    if(!is_fast){
-        prepare_output_files(ofilezg, path+".gamma.z", end, nk);
-    }
+    if(!is_fast) prepare_output_files(ofilezg, path+".gamma.z", end, nk);
 
-    if (!is_fast && nk==1){
+    if (!is_fast && nk==1)
+    {
         prepare_output_files(ofileznu, path+".Nu.z", end, nk);
         prepare_output_files(ofilezrec, path+".recombination.z", end, nk);
     }
@@ -1685,20 +1687,23 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
     //==============================================================================================
 
     if(nk == 1) ofile.close();
-    else if(is_fast){
+    else if(is_fast)
+    {
         ofilezsource.close();
         ofilenS.close();
     }
-    else{
+    else
+    {
         ofilez.close();
         ofileen.close();
     }
 
-	  if(!is_fast || nk==1){
-    close_output_files(ofilezg);
-    close_output_files(ofileznu);
-    close_output_files(ofilezrec);
-	}
+    if(!is_fast || nk==1)
+    {
+        close_output_files(ofilezg);
+        close_output_files(ofileznu);
+        close_output_files(ofilezrec);
+    }
 
     for(int l=0; l<nk; l++){ Sz[l].clear(); tols[l].clear(); }
     for(int l=lmin+1; l<nk; l++) ODE_Solver_info[l].clear();

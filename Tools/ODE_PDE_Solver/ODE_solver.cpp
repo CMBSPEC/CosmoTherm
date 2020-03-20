@@ -182,7 +182,7 @@ namespace ODE_solver
     double ODE_solver_matrix::Get_element(int c, int r)
     {
         unsigned long j=Get_element_index(c, r);
-        return (j==dim*dim+10 ? 0.0 : A[j]);
+        return (j==(unsigned long)dim*dim+10 ? 0.0 : A[j]);
     }
 
     void ODE_solver_matrix::show_entry(int c, int r)
@@ -191,7 +191,7 @@ namespace ODE_solver
         
         unsigned long j=Get_element_index(c, r);
         
-        if(j==dim*dim+10) cout << " no entry (==0.0) " << endl;
+        if(j==(unsigned long)dim*dim+10) cout << " no entry (==0.0) " << endl;
         else cout << scientific << " Jij = " << A[j] << endl;
     }
 
@@ -1456,7 +1456,7 @@ namespace ODE_solver
         // estimate errors
         //--------------------------------------------------------
         double power, fac=1.0e+10, dum;
-        int max_err_time=-1, err_type;
+        int max_err_time=-1, err_type=0;
         //--------------------------------------------------------
         if(loc_order<=1) power=1.0;
         else power=1.0/loc_order;

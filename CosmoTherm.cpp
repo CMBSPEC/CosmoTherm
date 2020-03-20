@@ -425,10 +425,10 @@ int main(int narg, char *args[])
         k_vector.push_back(parameters.kmax);
 
         Aniso.solve_anisotropy(parameters.path,
-                                        zstart, zend,
-                                        k_vector,
-                                        parameters.kpts,  lmax, lmax,
-                                        parameters.aniso_fast);
+                               zstart, zend,
+                               k_vector,
+                               parameters.kpts,  lmax, lmax,
+                               parameters.aniso_fast);
     }
 
     //=======================================================================================
@@ -564,8 +564,8 @@ int main(int narg, char *args[])
             k_vector.push_back(kmin*10.);
 
             Aniso.solve_anisotropy(parameters.path+".reg"+int_to_string(r),
-                                          zstart, zend, k_vector,
-                                          nkp, lmax, lmax, true);
+                                   zstart, zend, k_vector,
+                                   nkp, lmax, lmax, true);
 
             kmin*=10;
             nkp*=2;
