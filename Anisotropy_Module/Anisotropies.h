@@ -121,11 +121,12 @@ public:
     void solve_anisotropy(vector<double> &zout, double k_inv_Mpc,
                           int nk=2, int n_gamma=4, int n_Nu=4,
                           vector<ODE_solver_Solution> &Sz,
-                          bool is_fast= false);
+                          bool is_fast=false);
 
     void solve_anisotropy(string path, double zs, double ze,
                           vector<double> k_inv_Mpc,
-                          int nk=2, int n_gamma=4, int n_Nu=4, bool is_fast= false);
+                          int nk=2, int n_gamma=4, int n_Nu=4,
+                          bool is_fast=false);
 
     void compute_approximations(string path, double zs, double ze);
 
