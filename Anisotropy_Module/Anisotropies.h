@@ -14,8 +14,10 @@
 
 #include "Cosmos.h"
 #include "physical_consts.h"
+#include "ODE_solver.h"
 
 using namespace std;
+using namespace ODE_solver;
 
 //==================================================================================================
 struct Anisotropy_z_data
@@ -119,8 +121,8 @@ public:
                              double kv, Anisotropy_z_data &Az);
 
     void solve_anisotropy(vector<double> &zout, double k_inv_Mpc,
-                          int nk=2, int n_gamma=4, int n_Nu=4,
                           vector<ODE_solver_Solution> &Sz,
+                          int nk=2, int n_gamma=4, int n_Nu=4,
                           bool is_fast=false);
 
     void solve_anisotropy(string path, double zs, double ze,
