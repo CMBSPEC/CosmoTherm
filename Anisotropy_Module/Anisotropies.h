@@ -120,9 +120,9 @@ public:
     void ODEdef_anisotropies(int *neq, double *z, double *y, double *f, int col,
                              double kv, Anisotropy_z_data &Az);
 
-    void solve_anisotropy(vector<double> &zout, double k_inv_Mpc,
-                          vector<ODE_solver_Solution> &Sz,
-                          int nk=2, int n_gamma=4, int n_Nu=4,
+    void solve_anisotropy_TKite(vector<double> &zoutput, double k_inv_Mpc,
+                          vector<ODE_solver_Solution> &Sz_out,
+                          int n_gamma=4, int n_Nu=4,
                           bool is_fast=false);
 
     void solve_anisotropy(string path, double zs, double ze,

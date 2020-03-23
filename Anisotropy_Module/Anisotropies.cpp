@@ -45,7 +45,7 @@ int pert_mode=0;  // 0: adiabatic
                   // 4: Neutrino isocurvature velocity mode
                   // 5: compensated isocurvature mode
                   // 6: compensated adiabatic and neutrino-isocurvature mode
-                  
+
 double Amplitude=1.0;
 int nk_glob, index_rho_gamma, index_v_b, n_gamma_glob, index_pol;
 
@@ -965,6 +965,13 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
     ofstream ofilezsource;
     ofstream ofilenS;
 
+    // [TKite] temporary
+    ofstream TKite_file;
+    fname=path + ".tkite" + end;
+    TKite_file.open(fname.c_str());
+    if(!ofile) throw_error("solve_anisotropy", "Unable to open output file " + fname, 1);
+    ofile.precision(16);
+
     if(nk == 1)
     {
         fname=path+end;
@@ -1127,6 +1134,7 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
                                                  Sz[l], ODE_Solver_info[l],
                                                  neq, 0, maxorder);
 
+
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for default(shared)
 #endif
@@ -1155,6 +1163,13 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
         // Set Output
         //================================================================================
         //[ARAVE] write a nice function that take care of all the output
+
+        if (nk==1)
+        {
+          TKite_file << Sz[0].z;
+          for (int k=0; k<Sz[0].y.size(); k++) TKite_file << " " << Sz[0].y[k];
+          TKite_file << endl;
+        }
 
         //================================================================================
         // photon solution as function of k
@@ -1720,6 +1735,183 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
     cout << "\n Done. " << endl << endl;
 
     return;
+}
+
+//==================================================================================================
+// New solver that works a single kmode, and just updates a solver info (no output here)
+//==================================================================================================
+void Anisotropies::solve_anisotropy_TKite(vector<double> &zoutput, double k_inv_Mpc,
+                                          vector<ODE_solver_Solution> &Sz_out,
+                                          int n_g, int n_N,
+                                          bool is_fast)
+{
+  if (zoutput.size() != Sz_out.size())
+    {
+      throw_error("solve_anisotropy", "Size of zout doesn't match size of ODE_solver_solutions");
+    }
+
+  cout << " Computing solution for k= " << k_inv_Mpc << " Mpc^-1 " << endl;
+
+  Anisotropies_ptr=this;
+  verbosity = Anisotropies_ptr->verbosity;
+
+  //==============================================================================================
+  // array dimensions
+  //==============================================================================================
+  // total number of equations
+  int neq= 5; //Before one could not comment out one of the species without breaking the subsequent one. [ARAVE] REMOVE COMMENT AFTER PULL
+
+  // Neutrino equations
+  index_Nu= neq;
+  n_Nu= (int)max(n_N, 4);
+  neq += n_Nu;
+
+  // Photons equations
+  index_gamma= neq;
+  n_gamma= (int)max(n_g, 4);
+  neq += n_gamma;
+
+  // Polarization recombination equations
+  index_gamma_P= neq;
+  n_gamma_P= n_gamma;
+  neq += n_gamma_P;
+
+  // Recombination (homogeneous + perturbations) equations
+  n_rec = 0;
+
+  string end = is_fast? define_name(".fast.dat") : define_name(".dat");
+
+  //==============================================================================================
+  // setup array in k
+  //==============================================================================================
+  k_inv_Mpc /= const_Mpc;
+
+  //==============================================================================================
+  // allocate memory
+  //==============================================================================================
+  ODE_solver_Solution *Sz = new ODE_solver_Solution;
+  ODE_solver_accuracies *tols = new ODE_solver_accuracies;
+  ODE_Solver_data *ODE_Solver_info = new ODE_Solver_data;
+  Anisotropy_z_data_ODE_Solver *D = new Anisotropy_z_data_ODE_Solver;
+
+  Sz->neq = neq;
+
+  //Initialize solutions and derivatives
+  Sz->y .resize(neq, 1.0e-50);
+  Sz->dy.resize(neq, 0.0);
+
+  //Initialize standard tollerance
+  tols->rel.resize(neq, 1.0e-4);//[TODO] should we remove the hardcoded precision parameters?
+  tols->abs.resize(neq, 1.0e-40);
+
+  //Increased precision is needed for the recombination part. Hardcoded here
+  //for(int k=neq-n_rec; k<neq; k++) tols->rel[k] = 1.0e-6;
+
+  D->Az.zv=-1.0;
+  D->kv=k_inv_Mpc;
+  ODE_Solver_info->p=D;
+
+  Sz_glob=Sz;
+  nk_glob=1;
+
+  //==============================================================================================
+  // redshift loop
+  //==============================================================================================
+  double dz_z=2.0e-3, dzmax_fac=1.0e-1; //[TODO] put these in precision ifile!
+  double zin=zoutput[0];
+  double zout, dz, k_horizon, kD;
+  // How often do you want to print to screen?
+  int outcount=0, outstep=50;
+  bool mode_initialised = false;
+
+  for (int z_counter=1; z_counter<zoutput.size(); z_counter++){
+    // Set target z
+    double ze = zoutput[z_counter];
+    // Run the main loop till target z
+    if (verbosity > 0) cout << "Starting loop with ze=" << ze << "." << endl;
+    do
+    {
+        //================================================================================
+        // set step-size
+        //================================================================================
+        dz=-dz_z*zin;
+        zout=max(ze, zin+dz);
+
+        //================================================================================
+        // switch between evolving and not evolving
+        //================================================================================
+        k_horizon=1.0/cosm->r_s(zout);
+        kD=kD_loc(zout);
+
+        //================================================================================
+        // initial condition & memory when mode will be evolved
+        //================================================================================
+        double eta=eta_loc(zin);
+        double horizon_mult = 0.0001;
+
+        if (!mode_initialised) //&& (k_inv_Mpc > horizon_mult*k_horizon || zout<=1.0e+4))
+        {
+          Sz->z=zin;
+          define_initial_conditions(zin, k_inv_Mpc*eta, &(Sz->y[0]), neq);
+
+          ODE_Solver_info->reset_Solver_Info();
+          ODE_Solver_set_up_solution_and_memory(*Sz, *tols,
+                                                *ODE_Solver_info,
+                                                glob_ODEdef_anisotropies,
+                                                num_jac);
+          mode_initialised = true;
+        }
+
+        eta=eta_loc(zout);
+        //================================================================================
+        // do time-step
+        //================================================================================
+        int maxorder=5;
+        if (mode_initialised)
+        {
+          ODE_Solver_Solve_history_PDE_ODE_OAE(zin, zout,
+                                              1.0e-6*fabs(zout-zin),
+                                              dzmax_fac*fabs(zout-zin),
+                                              *Sz, *ODE_Solver_info,
+                                              neq, 0, maxorder);
+        }
+
+
+        Sz_out[z_counter] = ODE_solver_Solution(*Sz);
+        //================================================================================
+        //================================================================================
+
+        if(!(outcount%outstep) && verbosity > 0)
+        {
+          cout << " redshift= " << zin
+               << " sound horizon scale= " << k_horizon*const_Mpc
+               << " Mpc^-1 and damping scale kD= " << kD*const_Mpc << " Mpc^-1 "
+               << " ( k= " << k_inv_Mpc*const_Mpc  << " ) "
+               << " zout= " << zout << " " << Sz->y[0]
+               << " rec: " << Sz->y[index_rec+0] << " "
+                           << Sz->y[index_rec+1] << " "
+                           << Sz->y[index_rec+2] << endl;
+        }
+
+        zin=zout;
+        outcount++;
+    }
+    while(zout>ze);
+  }
+
+
+  // Clear memory and free structures
+  Sz->clear();
+  tols->clear();
+  ODE_Solver_info->clear();
+  delete Sz;
+  delete tols;
+  delete ODE_Solver_info;
+  delete D;
+
+  cout << "\nDone." << endl << endl;
+
+  return;
 }
 
 //==================================================================================================

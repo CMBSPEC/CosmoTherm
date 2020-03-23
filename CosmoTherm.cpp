@@ -368,6 +368,42 @@ int main(int narg, char *args[])
     // computing the acoustic heating rates accurately
     //
     //=======================================================================================
+    else if(parameters.runmode=="Aniso_TKite")
+    {
+        print_message(" Starting perturbation computation");
+
+        parameters.path+="Aniso";
+        double nS=SPDE_pars.def_PDE_vars.nS;
+        double n_run=SPDE_pars.def_PDE_vars.nrun;
+
+        Anisotropies Aniso(nS, n_run, cosmos);
+
+        Aniso.set_perturbation_mode(parameters.pertmode);
+        Aniso.set_verbosity_anisotropy(parameters.verbosity);
+
+        int n_outputs = 200;
+        vector<double> zvec(n_outputs);
+        for (int i=0; i<n_outputs; i++){
+          double my_val = (log(zend) - log(zstart))*i/(n_outputs-1) + log(zstart);
+          zvec[i] = exp(my_val);
+        }
+
+        vector<ODE_solver_Solution> solution_data(n_outputs);
+
+        Aniso.solve_anisotropy_TKite(zvec,
+                                     parameters.k,
+                                     solution_data,
+                                     parameters.lmax, 2*parameters.lmax,
+                                     false);
+
+        for (int i=1; i<n_outputs; i++)
+        {
+          cout << solution_data[i].z;
+          for (int k=0; k<solution_data[i].y.size(); k++) cout << " " << solution_data[i].y[k];
+          cout << endl;
+        }
+    }
+
     else if(parameters.runmode=="Aniso_sing")
     {
         print_message(" Starting perturbation computation");
@@ -693,7 +729,6 @@ int main(int narg, char *args[])
         err_mess << "the chosen runmode \"" << parameters.runmode << "\" does not exist or contains a typo ";
         print_error(err_mess.str());
     }
-
 
     free_all_splines_JC();
 
