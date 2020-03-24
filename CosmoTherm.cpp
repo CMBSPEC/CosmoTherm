@@ -393,15 +393,15 @@ int main(int narg, char *args[])
         Aniso.solve_anisotropy_TKite(zvec,
                                      parameters.k,
                                      solution_data,
-                                     parameters.lmax, 2*parameters.lmax,
+                                     parameters.lmax, parameters.lmax,
                                      false);
 
-        for (int i=1; i<n_outputs; i++)
-        {
-          cout << solution_data[i].z;
-          for (int k=0; k<solution_data[i].y.size(); k++) cout << " " << solution_data[i].y[k];
-          cout << endl;
-        }
+        Anisotropy_output_controller output_controller =
+                                  Anisotropy_output_controller(solution_data,
+                                                              Aniso);
+
+        output_controller.show();
+        //output_controller.print_data();
     }
 
     else if(parameters.runmode=="Aniso_sing")

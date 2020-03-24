@@ -59,7 +59,10 @@ private:
     int mem_index_eta;
     int mem_index_kD;
 
-    int verbosity;
+    bool num_jac=true;
+    bool include_Pol=true;
+
+    int verbosity=1;
 
     void define_initial_conditions_adiabatic(double z, double ktau, double *y, int neq);
     void define_initial_conditions_isobaryon(double z, double ktau, double *y, int neq);
@@ -94,6 +97,7 @@ public:
     void set_perturbation_mode(int mode); // mode == 0..2
     string define_name(string add);
     void set_verbosity_anisotropy(int verb){ verbosity = verb; }
+    void show();
 
     //==============================================================================================
     // some cosmological functions
@@ -136,6 +140,32 @@ public:
     void compute_mu_y_rho(double zmuy, double Ax, double &mu, double &y, double &Drho_rho);
 
     void compute_mu_y_estimates(double zmuy, double nS_l, double nS_u, double Ax);
+};
+
+class Anisotropy_output_controller
+{
+    vector<ODE_solver_Solution> solution_data;
+    Anisotropies Aniso_obj;
+    public:
+    //===============//
+    // Constructors  //
+    //===============//
+    Anisotropy_output_controller(vector<ODE_solver_Solution> input_data, Anisotropies Aniso);
+
+    //====================//
+    // Accessor functions //
+    //====================//
+    // Give number of entries to the user
+    void show();
+    // Set the perturbation mode
+    void set_perturbation_mode(int mode);
+
+    //==================//
+    // Output functions //
+    //==================//
+    // Function to print all of the raw data
+    void print_data();
+
 };
 
 #endif
