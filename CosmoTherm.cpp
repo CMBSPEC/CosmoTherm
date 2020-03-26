@@ -382,12 +382,16 @@ int main(int narg, char *args[])
         Aniso.set_verbosity_anisotropy(parameters.verbosity);
 
         int n_outputs = 200;
+        // Don't need to specify size here! Just push_back()
         vector<double> zvec(n_outputs);
-        for (int i=0; i<n_outputs; i++){
-          double my_val = (log(zend) - log(zstart))*i/(n_outputs-1) + log(zstart);
-          zvec[i] = exp(my_val);
-        }
+        //for (int i=0; i<n_outputs; i++){
+        //  double my_val = (log(zend) - log(zstart))*i/(n_outputs-1) + log(zstart);
+        //  zvec[i] = exp(my_val);
+        //}
 
+        init_xarr(zstart, zend, &zvec[0], 200, 1);
+
+        // Why not make your own solver_solution type object?
         vector<ODE_solver_Solution> solution_data(n_outputs);
 
         Aniso.solve_anisotropy_TKite(zvec,

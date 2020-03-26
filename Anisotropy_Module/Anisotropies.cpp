@@ -215,6 +215,11 @@ double Anisotropies::P_zeta(double k)
 //==================================================================================================
 // definition of ODE system
 //==================================================================================================
+// TODO
+// If p can point to the Aniso_ptr then this can be made safer
+// global variable at the moment, could be changed if running more aniso objects
+// Can this really be safe? e.g. Accessing spline simulataneously
+// Should we just make local copies for each k?
 void glob_ODEdef_anisotropies(int *neq, double *z, double *y, double *f, int col, void *p)
 {
     Anisotropy_z_data_ODE_Solver *d=(Anisotropy_z_data_ODE_Solver *)p;
@@ -1740,9 +1745,9 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> &zoutput, double k_inv_
                                           bool is_fast)
 {
   if (zoutput.size() != Sz_out.size())
-    {
-      throw_error("solve_anisotropy", "Size of zout doesn't match size of ODE_solver_solutions");
-    }
+                  throw_error("solve_anisotropy",
+                              "Size of zout doesn't match size of ODE_solver_solutions");
+
 
   cout << " Computing solution for k= " << k_inv_Mpc << " Mpc^-1 " << endl;
 
@@ -1752,6 +1757,7 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> &zoutput, double k_inv_
   //==============================================================================================
   // array dimensions
   //==============================================================================================
+  // TODO Could move somewhere better?!
   // total number of equations
   int neq= 5; //Before one could not comment out one of the species without breaking the subsequent one. [ARAVE] REMOVE COMMENT AFTER PULL
 
@@ -1773,7 +1779,7 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> &zoutput, double k_inv_
   // Recombination (homogeneous + perturbations) equations
   n_rec = 0;
 
-  string end = is_fast? define_name(".fast.dat") : define_name(".dat");
+  string end = is_fast ? define_name(".fast.dat") : define_name(".dat");
 
   //==============================================================================================
   // setup array in k
@@ -1783,37 +1789,35 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> &zoutput, double k_inv_
   //==============================================================================================
   // allocate memory
   //==============================================================================================
-  ODE_solver_Solution *Sz = new ODE_solver_Solution;
-  ODE_solver_accuracies *tols = new ODE_solver_accuracies;
-  ODE_Solver_data *ODE_Solver_info = new ODE_Solver_data;
-  Anisotropy_z_data_ODE_Solver *D = new Anisotropy_z_data_ODE_Solver;
+  ODE_solver_Solution Sz;
+  ODE_solver_accuracies tols;
+  ODE_Solver_data ODE_Solver_info;
+  Anisotropy_z_data_ODE_Solver D;
 
-  Sz->neq = neq;
+  Sz.neq = neq;
 
   //Initialize solutions and derivatives
-  Sz->y .resize(neq, 1.0e-50);
-  Sz->dy.resize(neq, 0.0);
+  Sz.y .resize(neq, 0.0);
+  Sz.dy.resize(neq, 0.0);
 
   //Initialize standard tollerance
-  tols->rel.resize(neq, 1.0e-4);//[TODO] should we remove the hardcoded precision parameters?
-  tols->abs.resize(neq, 1.0e-40);
+  tols.rel.resize(neq, 1.0e-4);//[TODO] should we remove the hardcoded precision parameters?
+  tols.abs.resize(neq, 1.0e-40);
 
   //Increased precision is needed for the recombination part. Hardcoded here
   //for(int k=neq-n_rec; k<neq; k++) tols->rel[k] = 1.0e-6;
 
-  D->Az.zv=-1.0;
-  D->kv=k_inv_Mpc;
-  ODE_Solver_info->p=D;
-
-  Sz_glob=Sz;
-  nk_glob=1;
+  D.Az.zv=-1.0;
+  D.kv=k_inv_Mpc;
+  ODE_Solver_info.p=&D;
 
   //==============================================================================================
   // redshift loop variables
   //==============================================================================================
   double dz_z=2.0e-3, dzmax_fac=1.0e-1; //[TODO] put these in precision ifile!
   double zin=zoutput[0];
-  double zout, dz, k_horizon, kD;
+  double zout, dz;
+  int maxorder=5;
   // How often do you want to print to screen?
   int outcount=0, outstep=150;
   double eta=eta_loc(zin);
@@ -1821,27 +1825,28 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> &zoutput, double k_inv_
   //==============================================================================================
   // Initialise perturbation
   //==============================================================================================
-  Sz->z=zin;
-  define_initial_conditions(zin, k_inv_Mpc*eta, &(Sz->y[0]), neq);
+  Sz.z=zin;
+  define_initial_conditions(zin, k_inv_Mpc*eta, &(Sz.y[0]), neq);
 
-  ODE_Solver_info->reset_Solver_Info();
-  ODE_Solver_set_up_solution_and_memory(*Sz, *tols,
-                                        *ODE_Solver_info,
+  ODE_Solver_info.reset_Solver_Info();
+  ODE_Solver_set_up_solution_and_memory(Sz, tols,
+                                        ODE_Solver_info,
                                         glob_ODEdef_anisotropies,
                                         num_jac);
 
-  Sz_out[0] = ODE_solver_Solution(*Sz);
+  Sz_out[0] = ODE_solver_Solution(Sz);
 
   //==============================================================================================
   // Start main loop
   //==============================================================================================
-  for (int z_counter=1; z_counter<zoutput.size(); z_counter++){
+  for (int z_counter=1; z_counter<(int)zoutput.size(); z_counter++){
     // Set target z
     double ze = zoutput[z_counter];
     // Run the main loop till target z
     if (verbosity > 0) cout << "Starting loop with ze=" << ze << "." << endl;
     do
     {
+        // TODO Play around with removing this do loop (just let solver go to ze)
         //================================================================================
         // set step-size
         //================================================================================
@@ -1851,27 +1856,30 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> &zoutput, double k_inv_
         //================================================================================
         // do time-step
         //================================================================================
-        int maxorder=5;
+        // TODO Make the minimum step a variable also
         ODE_Solver_Solve_history_PDE_ODE_OAE(zin, zout,
                                               1.0e-6*fabs(zout-zin),
                                               dzmax_fac*fabs(zout-zin),
-                                              *Sz, *ODE_Solver_info,
+                                              Sz, ODE_Solver_info,
                                               neq, 0, maxorder);
 
-
-        Sz_out[z_counter] = ODE_solver_Solution(*Sz);
+        // Make aniso give a standard post-processed object here
+        // Just push back, will already be a copy
+        // TODO TERRIBLE PLACE TO PUT THIS
+        Sz_out[z_counter] = ODE_solver_Solution(Sz);
 
         //================================================================================
         // Print information to screen
         //================================================================================
-        k_horizon=1.0/cosm->r_s(zout);
         if(!(outcount%outstep) && verbosity > 0)
         {
+          double k_horizon=1.0/cosm->r_s(zout);
+          double kD=cosm->k_D(zout);
           cout << " redshift= " << zin
                << " sound horizon scale= " << k_horizon*const_Mpc
                << " Mpc^-1 and damping scale kD= " << kD*const_Mpc << " Mpc^-1 "
                << " ( k= " << k_inv_Mpc*const_Mpc  << " ) "
-               << " zout= " << zout << " phi= " << Sz->y[0]
+               << " zout= " << zout << " phi= " << Sz.y[0]
                << endl;
         }
 
@@ -1883,13 +1891,9 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> &zoutput, double k_inv_
 
 
   // Clear memory and free structures
-  Sz->clear();
-  tols->clear();
-  ODE_Solver_info->clear();
-  delete Sz;
-  delete tols;
-  delete ODE_Solver_info;
-  delete D;
+  Sz.clear();
+  tols.clear();
+  ODE_Solver_info.clear();
 
   cout << "\nDone." << endl << endl;
 
