@@ -2219,21 +2219,70 @@ void Aniso_solution_data::print_data()
 
 Aniso_output_controller::Aniso_output_controller(vector<Aniso_solution_data> input_data)
 {
-  solution_data = input_data;
-  return;
+    solution_data.push_back(input_data);
+    return;
+}
+
+Aniso_output_controller::Aniso_output_controller(Aniso_solution_data input_data)
+{
+    vector<Aniso_solution_data> tempVec;
+    tempVec.push_back(input_data);
+    solution_data.push_back(tempVec);
+    return;
+}
+
+void Aniso_output_controller::add_entry(Aniso_solution_data entry)
+{
+    // Look if k run already exists
+    for (int k=0; (int)k<solution_data.size(); k++)
+    {
+        if (entry.get_k() == solution_data[k][0].get_k())
+        {
+            solution_data[k].push_back(entry);
+            return;
+        }
+    }
+    // Create k run
+    vector<Aniso_solution_data> tempVec;
+    tempVec.push_back(entry);
+    solution_data.push_back(tempVec);
+    return;
+}
+
+void Aniso_output_controller::add_run(vector<Aniso_solution_data> entry)
+{
+    // Look if k run already exists
+    for (int k=0; (int)k<solution_data.size(); k++)
+    {
+        if (entry[0].get_k() == solution_data[k][0].get_k())
+        {
+            solution_data[k].insert(solution_data[k].end(), entry.begin(), entry.end());
+            return;
+        }
+    }
+    // Create new k run
+    solution_data.push_back(entry);
+    return;
 }
 
 void Aniso_output_controller::show()
 {
-  cout << "Aniso_output_controller object with "
-       << solution_data.size()
-       << " entries.";
+    cout << "Aniso_output_controller object with "
+         << solution_data.size()
+         << " run(s), of length(s):";
 
-  return;
+    for (int k=0; k<(int)solution_data.size(); k++)
+                    cout << " " << solution_data[k].size()
+                         << " (k=" << solution_data[k][0].get_k() << ")";
+    return;
 }
 
 void Aniso_output_controller::print_data()
 {
-    for (int k=0; (int)k<solution_data.size(); k++) solution_data[k].print_data();
+    for (int k=0; (int)k<solution_data.size(); k++)
+    {
+        cout << "### k = " << solution_data[k][0].get_k() << " ###" << endl;
+        for (int j=0; (int)j<solution_data[k].size(); j++) solution_data[k][j].print_data();
+    }
     return;
 }

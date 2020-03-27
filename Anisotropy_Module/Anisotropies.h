@@ -209,14 +209,24 @@ class Aniso_solution_data
 
 class Aniso_output_controller
 {
+    /*
+    This object will hold many instances of Aniso_solution_data, for different
+    z values and different k_values.
+    (CAUTION) Works on assumption that all vectors provided have the same k
+    */
+
     private:
-    vector<Aniso_solution_data> solution_data;
+    vector<vector<Aniso_solution_data>> solution_data;
 
     public:
     // Constructors
+    Aniso_output_controller(){}
+    Aniso_output_controller(Aniso_solution_data input_data);
     Aniso_output_controller(vector<Aniso_solution_data> input_data);
 
     // Accessor functions
+    void add_entry(Aniso_solution_data entry);
+    void add_run(vector<Aniso_solution_data> entry);
     void show();
 
     // Output functions

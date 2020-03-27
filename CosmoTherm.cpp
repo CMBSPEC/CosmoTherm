@@ -377,32 +377,32 @@ int main(int narg, char *args[])
         double n_run=SPDE_pars.def_PDE_vars.nrun;
 
         Anisotropies Aniso(nS, n_run, cosmos);
+        Aniso_output_controller output_controller;
 
         Aniso.set_perturbation_mode(parameters.pertmode);
         Aniso.set_verbosity_anisotropy(parameters.verbosity);
 
-        int n_outputs = 200;
-        // Don't need to specify size here! Just push_back()
-        vector<double> zvec(n_outputs);
-        //for (int i=0; i<n_outputs; i++){
-        //  double my_val = (log(zend) - log(zstart))*i/(n_outputs-1) + log(zstart);
-        //  zvec[i] = exp(my_val);
-        //}
 
-        init_xarr(zstart, zend, &zvec[0], 200, 1);
+        int num_z_points = 200;
+        vector<double> zvec(num_z_points);
+        init_xarr(zstart, zend, &zvec[0], num_z_points, 1);
 
-        // Why not make your own solver_solution type object?
-        vector<Aniso_solution_data> solution_data;
+        for (int i=1; i<20; i++)
+        {
+            cout << "Starting run" << endl;
+            vector<Aniso_solution_data> solution_data;
+            Aniso.solve_anisotropy_TKite(zvec,
+                                         i*parameters.k,
+                                         solution_data,
+                                         parameters.lmax, parameters.lmax,
+                                         false);
 
-        Aniso.solve_anisotropy_TKite(zvec,
-                                     parameters.k,
-                                     solution_data,
-                                     parameters.lmax, parameters.lmax,
-                                     false);
+            output_controller.add_run(solution_data);
+            cout << "Finished" << endl;
+        }
 
-        Aniso_output_controller output_controller{solution_data};
-
-        output_controller.print_data();
+        //output_controller.print_data();
+        //cout << endl;
         output_controller.show();
     }
 
