@@ -2132,45 +2132,9 @@ void Anisotropies :: compute_mu_y_estimates(double zmuy, double nS_l, double nS_
     return;
 }
 
-
 //==================================================================================================
-// Functions for output controller
+// Functions for Aniso_solution_data
 //==================================================================================================
-
-Aniso_output_controller::Aniso_output_controller(vector<ODE_solver_Solution> input_data,
-                                                              Anisotropies Aniso)
-{
-  solution_data = input_data;
-  Aniso_obj = Aniso;
-  return;
-}
-
-void Aniso_output_controller::show()
-{
-  cout << "Aniso_output_controller object with " << solution_data.size()
-       << " entries. Also containing:" << endl;
-       Aniso_obj.show();
-
-  return;
-}
-
-void Aniso_output_controller::set_perturbation_mode(int mode)
-{
-  Aniso_obj.set_perturbation_mode(mode);
-  return;
-}
-
-void Aniso_output_controller::print_data()
-{
-    for (int i=0; i<solution_data.size(); i++)
-    {
-        cout << solution_data[i].z;
-        for (int k=0; k<solution_data[i].y.size(); k++) cout << " " << solution_data[i].y[k];
-        cout << endl;
-    }
-    return;
-}
-
 Aniso_solution_data::Aniso_solution_data(const ODE_solver_Solution &S_sol,
                                          const Anisotropy_z_data_ODE_Solver &A_data,
                                          Anisotropies &Aniso)
@@ -2208,9 +2172,9 @@ vector<double> Aniso_solution_data::get_data_vec()
     rVec.push_back(delta_b);
     rVec.push_back(v_b);
 
-    for (int k=0; k<(int)Nu.size(); k++) rVec.push_back(Nu[k]);
     for (int k=0; k<(int)Theta.size(); k++) rVec.push_back(Theta[k]);
     for (int k=0; k<(int)Theta_P.size(); k++) rVec.push_back(Theta_P[k]);
+    for (int k=0; k<(int)Nu.size(); k++) rVec.push_back(Nu[k]);
 
     rVec.push_back(psi);
 
@@ -2246,5 +2210,30 @@ void Aniso_solution_data::print_data()
                             cout << vec_to_show[k] << " ";
     cout << endl;
 
+    return;
+}
+
+//==================================================================================================
+// Functions for output controller
+//==================================================================================================
+
+Aniso_output_controller::Aniso_output_controller(vector<Aniso_solution_data> input_data)
+{
+  solution_data = input_data;
+  return;
+}
+
+void Aniso_output_controller::show()
+{
+  cout << "Aniso_output_controller object with "
+       << solution_data.size()
+       << " entries.";
+
+  return;
+}
+
+void Aniso_output_controller::print_data()
+{
+    for (int k=0; (int)k<solution_data.size(); k++) solution_data[k].print_data();
     return;
 }

@@ -400,17 +400,10 @@ int main(int narg, char *args[])
                                      parameters.lmax, parameters.lmax,
                                      false);
 
-        //Aniso_output_controller output_controller =
-        //                          Aniso_output_controller(solution_data,
-        //                                                      Aniso);
+        Aniso_output_controller output_controller{solution_data};
 
-        //output_controller.show();
-        //output_controller.print_data();
-        for (int k=0; k<(int)solution_data.size(); k++)
-        {
-            solution_data[k].show();
-            cout << endl;
-        }
+        output_controller.print_data();
+        output_controller.show();
     }
 
     else if(parameters.runmode=="Aniso_sing")
