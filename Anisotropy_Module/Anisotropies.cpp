@@ -1744,11 +1744,6 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> &zoutput, double k_inv_
                                           int n_g, int n_N,
                                           bool is_fast)
 {
-  if (zoutput.size() != Sz_out.size())
-                  throw_error("solve_anisotropy",
-                              "Size of zout doesn't match size of ODE_solver_solutions");
-
-
   cout << " Computing solution for k= " << k_inv_Mpc << " Mpc^-1 " << endl;
 
   Anisotropies_ptr=this;
@@ -1801,11 +1796,8 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> &zoutput, double k_inv_
   Sz.dy.resize(neq, 0.0);
 
   //Initialize standard tollerance
-  tols.rel.resize(neq, 1.0e-4);//[TODO] should we remove the hardcoded precision parameters?
+  tols.rel.resize(neq, 1.0e-4); //[TODO] should we remove the hardcoded precision parameters?
   tols.abs.resize(neq, 1.0e-40);
-
-  //Increased precision is needed for the recombination part. Hardcoded here
-  //for(int k=neq-n_rec; k<neq; k++) tols->rel[k] = 1.0e-6;
 
   D.Az.zv=-1.0;
   D.kv=k_inv_Mpc;
@@ -1816,17 +1808,13 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> &zoutput, double k_inv_
   //==============================================================================================
   double dzmax_fac=1.0e-1, dzmin_fac=1.0e-6; //[TODO] put these in precision ifile!
   double zin=zoutput[0];
-  double dz;
   int maxorder=5;
-  // How often do you want to print to screen?
-  int outcount=0, outstep=150;
-  double eta=eta_loc(zin);
 
   //==============================================================================================
   // Initialise perturbation
   //==============================================================================================
   Sz.z=zin;
-  define_initial_conditions(zin, k_inv_Mpc*eta, &(Sz.y[0]), neq);
+  define_initial_conditions(zin, k_inv_Mpc*eta_loc(zin), &(Sz.y[0]), neq);
 
   ODE_Solver_info.reset_Solver_Info();
   ODE_Solver_set_up_solution_and_memory(Sz, tols,
@@ -1834,7 +1822,7 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> &zoutput, double k_inv_
                                         glob_ODEdef_anisotropies,
                                         num_jac);
 
-  Sz_out[0] = ODE_solver_Solution(Sz);
+  Sz_out.push_back(Sz);
 
   //==============================================================================================
   // Start main loop
@@ -1842,13 +1830,11 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> &zoutput, double k_inv_
   for (int z_counter=1; z_counter<(int)zoutput.size(); z_counter++){
     // Set target z
     double ze = zoutput[z_counter];
-    // Run the main loop till target z
     if (verbosity > 0) cout << "Starting loop with ze=" << ze << "." << endl;
 
     //================================================================================
     // do time-step
     //================================================================================
-    // TODO Make the minimum step a variable also
     ODE_Solver_Solve_history_PDE_ODE_OAE(zin, ze,
                                           dzmin_fac*fabs(ze-zin),
                                           dzmax_fac*fabs(ze-zin),
@@ -1857,8 +1843,7 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> &zoutput, double k_inv_
 
     // Make aniso give a standard post-processed object here
     // Just push back, will already be a copy
-    // TODO TERRIBLE PLACE TO PUT THIS
-    Sz_out[z_counter] = ODE_solver_Solution(Sz);
+    Sz_out.push_back(Sz);
 
     //================================================================================
     // Print information to screen

@@ -392,7 +392,7 @@ int main(int narg, char *args[])
         init_xarr(zstart, zend, &zvec[0], 200, 1);
 
         // Why not make your own solver_solution type object?
-        vector<ODE_solver_Solution> solution_data(n_outputs);
+        vector<ODE_solver_Solution> solution_data;
 
         Aniso.solve_anisotropy_TKite(zvec,
                                      parameters.k,
@@ -405,7 +405,7 @@ int main(int narg, char *args[])
                                                               Aniso);
 
         output_controller.show();
-        output_controller.print_data();
+        //output_controller.print_data();
     }
 
     else if(parameters.runmode=="Aniso_sing")
