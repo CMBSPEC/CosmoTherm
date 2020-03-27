@@ -405,7 +405,7 @@ int main(int narg, char *args[])
                                                               Aniso);
 
         output_controller.show();
-        //output_controller.print_data();
+        output_controller.print_data();
     }
 
     else if(parameters.runmode=="Aniso_sing")

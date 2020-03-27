@@ -1814,9 +1814,9 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> &zoutput, double k_inv_
   //==============================================================================================
   // redshift loop variables
   //==============================================================================================
-  double dz_z=2.0e-3, dzmax_fac=1.0e-1; //[TODO] put these in precision ifile!
+  double dzmax_fac=1.0e-1, dzmin_fac=1.0e-6; //[TODO] put these in precision ifile!
   double zin=zoutput[0];
-  double zout, dz;
+  double dz;
   int maxorder=5;
   // How often do you want to print to screen?
   int outcount=0, outstep=150;
@@ -1844,49 +1844,38 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> &zoutput, double k_inv_
     double ze = zoutput[z_counter];
     // Run the main loop till target z
     if (verbosity > 0) cout << "Starting loop with ze=" << ze << "." << endl;
-    do
+
+    //================================================================================
+    // do time-step
+    //================================================================================
+    // TODO Make the minimum step a variable also
+    ODE_Solver_Solve_history_PDE_ODE_OAE(zin, ze,
+                                          dzmin_fac*fabs(ze-zin),
+                                          dzmax_fac*fabs(ze-zin),
+                                          Sz, ODE_Solver_info,
+                                          neq, 0, maxorder);
+
+    // Make aniso give a standard post-processed object here
+    // Just push back, will already be a copy
+    // TODO TERRIBLE PLACE TO PUT THIS
+    Sz_out[z_counter] = ODE_solver_Solution(Sz);
+
+    //================================================================================
+    // Print information to screen
+    //================================================================================
+    if(verbosity > 0)
     {
-        // TODO Play around with removing this do loop (just let solver go to ze)
-        //================================================================================
-        // set step-size
-        //================================================================================
-        dz=-dz_z*zin;
-        zout=max(ze, zin+dz);
-
-        //================================================================================
-        // do time-step
-        //================================================================================
-        // TODO Make the minimum step a variable also
-        ODE_Solver_Solve_history_PDE_ODE_OAE(zin, zout,
-                                              1.0e-6*fabs(zout-zin),
-                                              dzmax_fac*fabs(zout-zin),
-                                              Sz, ODE_Solver_info,
-                                              neq, 0, maxorder);
-
-        // Make aniso give a standard post-processed object here
-        // Just push back, will already be a copy
-        // TODO TERRIBLE PLACE TO PUT THIS
-        Sz_out[z_counter] = ODE_solver_Solution(Sz);
-
-        //================================================================================
-        // Print information to screen
-        //================================================================================
-        if(!(outcount%outstep) && verbosity > 0)
-        {
-          double k_horizon=1.0/cosm->r_s(zout);
-          double kD=cosm->k_D(zout);
-          cout << " redshift= " << zin
-               << " sound horizon scale= " << k_horizon*const_Mpc
-               << " Mpc^-1 and damping scale kD= " << kD*const_Mpc << " Mpc^-1 "
-               << " ( k= " << k_inv_Mpc*const_Mpc  << " ) "
-               << " zout= " << zout << " phi= " << Sz.y[0]
-               << endl;
-        }
-
-        zin=zout;
-        outcount++;
+        double k_horizon=1.0/cosm->r_s(ze);
+        double kD=cosm->k_D(ze);
+        cout << " redshift= " << ze
+             << " sound horizon scale= " << k_horizon*const_Mpc
+             << " Mpc^-1 and damping scale kD= " << kD*const_Mpc << " Mpc^-1 "
+             << " ( k= " << k_inv_Mpc*const_Mpc  << " ) "
+             << " phi= " << Sz.y[0]
+             << endl;
     }
-    while(zout>ze);
+
+    zin=ze;
   }
 
 
