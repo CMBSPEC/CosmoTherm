@@ -20,6 +20,8 @@ using namespace std;
 using namespace ODE_solver;
 
 //==================================================================================================
+class Aniso_solution_data;
+
 struct Anisotropy_z_data
 {
     double zv;
@@ -100,6 +102,16 @@ public:
     void show();
 
     //==============================================================================================
+    // some accessor functions
+    //==============================================================================================
+    int get_index_gamma(){ return index_gamma; }
+    int get_index_gamma_P(){ return index_gamma_P; }
+    int get_index_Nu(){ return index_Nu; }
+    int get_n_gamma(){ return n_gamma; }
+    int get_n_gamma_P(){ return n_gamma_P; }
+    int get_n_Nu(){ return n_Nu; }
+
+    //==============================================================================================
     // some cosmological functions
     //==============================================================================================
     Cosmos *cosm;
@@ -125,7 +137,7 @@ public:
                              double kv, Anisotropy_z_data &Az);
 
     void solve_anisotropy_TKite(vector<double> &zoutput, double k_inv_Mpc,
-                          vector<ODE_solver_Solution> &Sz_out,
+                          vector<Aniso_solution_data> &data_out,
                           int n_gamma=4, int n_Nu=4,
                           bool is_fast=false);
 
@@ -142,7 +154,56 @@ public:
     void compute_mu_y_estimates(double zmuy, double nS_l, double nS_u, double Ax);
 };
 
-class Anisotropy_output_controller
+class Aniso_solution_data
+{
+    /*
+    This object will contain all important data from the Anisotropies solver,
+    which can then be fed into the output controller for file creation.
+    */
+
+    private:
+    double k, z;
+    double phi, delta_dm, v_dm, delta_b, v_b;
+    vector<double> Theta;
+    vector<double> Theta_P;
+    vector<double> Nu;
+    double psi;
+
+    public:
+    // Constructors
+    Aniso_solution_data(const ODE_solver_Solution &S_sol, const Anisotropy_z_data_ODE_Solver &A_data,
+                        Anisotropies &Aniso);
+
+    // Trivial accessor functions
+    vector<double> get_Theta(){ return Theta; }
+    vector<double> get_Theta_P(){ return Theta_P; }
+    vector<double> get_Nu(){ return Nu; }
+    double get_k(){ return k; }
+    double get_z(){ return z; }
+    double get_phi(){ return phi; }
+    double get_delta_dm(){ return delta_dm; }
+    double get_v_dm(){ return v_dm; }
+    double get_delta_b(){ return delta_b; }
+    double get_v_b(){ return v_b; }
+    double get_psi(){ return psi; }
+    // Equations numbers and indices
+    int get_n_gamma(){ return (int)Theta.size(); }
+    int get_n_gamma_P(){ return (int)Theta_P.size(); }
+    int get_n_Nu(){ return (int)Nu.size(); }
+    int get_index_gamma(){ return 5; }
+    int get_index_gamma_P(){ return 5 + (int)Theta.size(); }
+    int get_index_Nu(){ return 5 + (int)Theta.size() + (int)Theta_P.size(); }
+    // Predefined format vector of outputs:
+    // z k phi delta_dm v_dm delta_b v_b Theta Theta_P Nu Psi
+    vector<double> get_data_vec();
+
+    // Show function, data with labels
+    void show();
+    // Function to print all data without labels
+    void print_data();
+};
+
+class Aniso_output_controller
 {
     vector<ODE_solver_Solution> solution_data;
     Anisotropies Aniso_obj;
@@ -150,7 +211,7 @@ class Anisotropy_output_controller
     //===============//
     // Constructors  //
     //===============//
-    Anisotropy_output_controller(vector<ODE_solver_Solution> input_data, Anisotropies Aniso);
+    Aniso_output_controller(vector<ODE_solver_Solution> input_data, Anisotropies Aniso);
 
     //====================//
     // Accessor functions //

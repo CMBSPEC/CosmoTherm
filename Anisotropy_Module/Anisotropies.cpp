@@ -1740,7 +1740,7 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
 // New solver that works a single kmode, and just updates a solver info (no output here)
 //==================================================================================================
 void Anisotropies::solve_anisotropy_TKite(vector<double> &zoutput, double k_inv_Mpc,
-                                          vector<ODE_solver_Solution> &Sz_out,
+                                          vector<Aniso_solution_data> &data_out,
                                           int n_g, int n_N,
                                           bool is_fast)
 {
@@ -1822,7 +1822,7 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> &zoutput, double k_inv_
                                         glob_ODEdef_anisotropies,
                                         num_jac);
 
-  Sz_out.push_back(Sz);
+  data_out.push_back( Aniso_solution_data(Sz, D, *this) );
 
   //==============================================================================================
   // Start main loop
@@ -1841,9 +1841,7 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> &zoutput, double k_inv_
                                           Sz, ODE_Solver_info,
                                           neq, 0, maxorder);
 
-    // Make aniso give a standard post-processed object here
-    // Just push back, will already be a copy
-    Sz_out.push_back(Sz);
+    data_out.push_back( Aniso_solution_data(Sz, D, *this) );
 
     //================================================================================
     // Print information to screen
@@ -2139,7 +2137,7 @@ void Anisotropies :: compute_mu_y_estimates(double zmuy, double nS_l, double nS_
 // Functions for output controller
 //==================================================================================================
 
-Anisotropy_output_controller::Anisotropy_output_controller(vector<ODE_solver_Solution> input_data,
+Aniso_output_controller::Aniso_output_controller(vector<ODE_solver_Solution> input_data,
                                                               Anisotropies Aniso)
 {
   solution_data = input_data;
@@ -2147,22 +2145,22 @@ Anisotropy_output_controller::Anisotropy_output_controller(vector<ODE_solver_Sol
   return;
 }
 
-void Anisotropy_output_controller::show()
+void Aniso_output_controller::show()
 {
-  cout << "Anisotropy_output_controller object with " << solution_data.size()
+  cout << "Aniso_output_controller object with " << solution_data.size()
        << " entries. Also containing:" << endl;
        Aniso_obj.show();
 
   return;
 }
 
-void Anisotropy_output_controller::set_perturbation_mode(int mode)
+void Aniso_output_controller::set_perturbation_mode(int mode)
 {
   Aniso_obj.set_perturbation_mode(mode);
   return;
 }
 
-void Anisotropy_output_controller::print_data()
+void Aniso_output_controller::print_data()
 {
     for (int i=0; i<solution_data.size(); i++)
     {
@@ -2172,78 +2170,81 @@ void Anisotropy_output_controller::print_data()
     }
     return;
 }
-/*
-double Anisotropy_output_controller::Phi_f(double z, double k)
+
+Aniso_solution_data::Aniso_solution_data(const ODE_solver_Solution &S_sol,
+                                         const Anisotropy_z_data_ODE_Solver &A_data,
+                                         Anisotropies &Aniso)
 {
-    double keta3=k*eta_spl(z)/sqrt(3.0);
+    k = A_data.kv;
+    z = S_sol.z;
+    phi = S_sol.y[0];
+    delta_dm = S_sol.y[1];
+    v_dm = S_sol.y[2];
+    delta_b = S_sol.y[3];
+    v_b = S_sol.y[4];
 
-    double C=0.5; // 2*C==xi in WMAP papers
-    double R_Nu=cosm->R_Nu(1.0e+16);
-    double Psi=20.0*C/(15.0+4.0*R_Nu);
-    double Phi0=-(1.0+0.4*R_Nu)*Psi;
+    for (int k=0; k<Aniso.get_n_gamma(); k++)
+                    Theta.push_back(S_sol.y[Aniso.get_index_gamma()+k]);
+    for (int k=0; k<Aniso.get_n_gamma_P(); k++)
+                    Theta_P.push_back(S_sol.y[Aniso.get_index_gamma_P()+k]);
+    for (int k=0; k<Aniso.get_n_Nu(); k++)
+                    Nu.push_back(S_sol.y[Aniso.get_index_Nu()+k]);
 
-    if(fabs(keta3)<5.0e-5) return Phi0*(1.0-keta3*keta3/10.0*(1.0-keta3*keta3/28.0));
-    return 3.0*Phi0*(sin(keta3)-keta3*cos(keta3))/keta3/keta3/keta3;
+    psi = A_data.Az.Psi_m_Phi + phi;
+
+    return;
 }
 
-double Anisotropy_output_controller::Theta0_f(double z, double k)
+vector<double> Aniso_solution_data::get_data_vec()
 {
-    double rs=cosm->r_s(z), Diff=exp(-pow(k/kD_spl(z), 2));
+    // Predefined format vector of outputs:
+    // z k phi delta_dm v_dm delta_b v_b Theta Theta_P Nu Psi
+    vector<double> rVec;
+    rVec.push_back(z);
+    rVec.push_back(k);
+    rVec.push_back(phi);
+    rVec.push_back(delta_dm);
+    rVec.push_back(v_dm);
+    rVec.push_back(delta_b);
+    rVec.push_back(v_b);
 
-    if(pert_mode==0)
-    {
-        double C=0.5; // 2*C==xi in WMAP papers
-        double R_Nu=cosm->R_Nu(z);
-        double Psi=20.0*C/(15.0+4.0*R_Nu);
-        double Theta0_0=fabs(Psi/2.0);
+    for (int k=0; k<(int)Nu.size(); k++) rVec.push_back(Nu[k]);
+    for (int k=0; k<(int)Theta.size(); k++) rVec.push_back(Theta[k]);
+    for (int k=0; k<(int)Theta_P.size(); k++) rVec.push_back(Theta_P[k]);
 
-        return 3.0*Theta0_0*cos(k*rs)*Diff;
-    }
-    else if(pert_mode==1 || pert_mode==2)
-    {
-        double R_Nu=cosm->R_Nu(z);
-        double k_eq=cosm->k_eq();
-        double fac=cosm->Get_O_b()/cosm->Get_O_m();
-        if(pert_mode==2) fac=cosm->Get_O_DM()/cosm->Get_O_m();
+    rVec.push_back(psi);
 
-        return -fac*sqrt(6.0)/4.0*(k_eq/k)*(1.0-4.0/15.0*R_Nu)*sin(k*rs)*Diff;
-    }
-    else if(pert_mode==3)
-    {
-        double R_Nu=cosm->R_Nu(z);
-
-        return -2.0/5.0*R_Nu/(1.0-R_Nu)/(1.0+3.0/5.0*R_Nu)*cos(k*rs)*Diff;
-    }
-
-    return 0;
+    return rVec;
 }
 
-double Anisotropy_output_controller::Theta1_f(double z, double k)
+void Aniso_solution_data::show()
 {
-    double rs=cosm->r_s(z), Diff=exp(-pow(k/kD_spl(z), 2));
+    cout << "z = " << z << "\t"
+         << "k = " << z << "\t"
+         << "phi = " << z << "\t"
+         << "delta_dm = " << delta_dm << "\t"
+         << "v_dm = " << v_dm << "\t"
+         << "delta_b = " << delta_b << "\t"
+         << "v_b = " << v_b << "\t"
+         << "Psi = " << psi << endl;
 
-    double C=0.5; // 2*C==xi in WMAP papers
-    double R_Nu=cosm->R_Nu(1.0e+16);
-    double Psi=20.0*C/(15.0+4.0*R_Nu);
-    double Theta0_0=fabs(Psi/2.0);
+    cout << "Theta: ";
+    for (int k=0; k<(int)Theta.size(); k++) cout << "\t" << Theta[k];
+    cout << "\nTheta_P: ";
+    for (int k=0; k<(int)Theta_P.size(); k++) cout << "\t" << Theta_P[k];
+    cout << "\nNu: ";
+    for (int k=0; k<(int)Nu.size(); k++) cout << "\t" << Nu[k];
+    cout << endl;
 
-    return sqrt(3.0)*Theta0_0*sin(k*rs)*Diff;
+    return;
 }
 
-double Anisotropy_output_controller::Theta2_f(double z, double k)
+void Aniso_solution_data::print_data()
 {
-    double taud=cosm->dtau_deta(z);
+    vector<double> vec_to_show = this->get_data_vec();
+    for (int k=0; k<(int)vec_to_show.size(); k++)
+                            cout << vec_to_show[k] << " ";
+    cout << endl;
 
-    return 4.0/9.0*k/taud*Theta1_f(z, k);
+    return;
 }
-
-double Anisotropy_output_controller::P_zeta(double k)
-{
-    double A_zeta=1.0;
-    double k0=0.002/const_Mpc;
-
-    //if(k<=1.0/const_Mpc) return 2.0*PI2*1.0e-20*pow(k/k0, nS-1.0+n_run*0.5*log(k/k0))/k/k/k;
-
-    return 2.0*PI2*A_zeta*pow(k/k0, nS-1.0+n_run*0.5*log(k/k0))/k/k/k;
-}
-*/
