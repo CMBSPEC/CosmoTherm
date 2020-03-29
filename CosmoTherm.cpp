@@ -387,7 +387,10 @@ int main(int narg, char *args[])
         vector<double> zvec(num_z_points);
         init_xarr(zstart, zend, &zvec[0], num_z_points, 1);
 
-        for (int i=1; i<20; i++)
+#ifdef OPENMP_ACTIVATED
+#pragma omp parallel for default(shared)
+#endif
+        for (int i=1; i<=20; i++)
         {
             cout << "Starting run" << endl;
             vector<Aniso_solution_data> solution_data;
