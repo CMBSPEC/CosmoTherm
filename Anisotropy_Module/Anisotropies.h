@@ -203,8 +203,8 @@ class Aniso_solution_data
 
     // Show function, data with labels
     void show();
-    // Function to print all data without labels
-    void print_data();
+    // Function to give an sstream of data
+    stringstream get_data_sstream();
 };
 
 class Aniso_output_controller
@@ -217,6 +217,7 @@ class Aniso_output_controller
 
     private:
     vector<vector<Aniso_solution_data>> solution_data;
+    bool is_sorted = true;
 
     public:
     // Constructors
@@ -229,8 +230,11 @@ class Aniso_output_controller
     void add_run(vector<Aniso_solution_data> entry);
     void show();
 
+    // Function to order the k values from lowest to highest
+    void sort_by_k();
+
     // Output functions
-    void print_data();
+    stringstream get_data_sstream();
 
 };
 

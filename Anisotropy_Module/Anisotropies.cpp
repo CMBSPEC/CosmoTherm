@@ -20,6 +20,7 @@
 #include <string>
 #include <fstream>
 #include <cmath>
+#include <algorithm>
 
 #include "Anisotropies.h"
 #include "Cosmos.h"
@@ -2203,14 +2204,15 @@ void Aniso_solution_data::show()
     return;
 }
 
-void Aniso_solution_data::print_data()
+stringstream Aniso_solution_data::get_data_sstream()
 {
-    vector<double> vec_to_show = this->get_data_vec();
-    for (int k=0; k<(int)vec_to_show.size(); k++)
-                            cout << vec_to_show[k] << " ";
-    cout << endl;
+    stringstream rVal;
+    vector<double> data_vec = this->get_data_vec();
+    for (int k=0; k<(int)data_vec.size(); k++)
+                            rVal << data_vec[k] << " ";
+    rVal << endl;
 
-    return;
+    return rVal;
 }
 
 //==================================================================================================
@@ -2246,6 +2248,7 @@ void Aniso_output_controller::add_entry(Aniso_solution_data entry)
     vector<Aniso_solution_data> tempVec;
     tempVec.push_back(entry);
     solution_data.push_back(tempVec);
+    is_sorted = false;
     return;
 }
 
@@ -2262,6 +2265,19 @@ void Aniso_output_controller::add_run(vector<Aniso_solution_data> entry)
     }
     // Create new k run
     solution_data.push_back(entry);
+    is_sorted = false;
+    return;
+}
+
+void Aniso_output_controller::sort_by_k()
+{
+    sort(solution_data.begin(), solution_data.end(),
+            [](vector<Aniso_solution_data> a, vector<Aniso_solution_data> b)
+            {
+                return a[0].get_k() < b[0].get_k();
+            }
+        );
+    is_sorted = true;
     return;
 }
 
@@ -2277,12 +2293,14 @@ void Aniso_output_controller::show()
     return;
 }
 
-void Aniso_output_controller::print_data()
+stringstream Aniso_output_controller::get_data_sstream()
 {
+    stringstream rVal;
     for (int k=0; (int)k<solution_data.size(); k++)
     {
-        cout << "### k = " << solution_data[k][0].get_k() << " ###" << endl;
-        for (int j=0; (int)j<solution_data[k].size(); j++) solution_data[k][j].print_data();
+        rVal << "# k = " << solution_data[k][0].get_k() << " #" << endl;
+        for (int j=0; (int)j<solution_data[k].size(); j++) rVal << solution_data[k][j].get_data_sstream().str();
     }
-    return;
+
+    return rVal;
 }

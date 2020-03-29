@@ -390,7 +390,7 @@ int main(int narg, char *args[])
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for default(shared)
 #endif
-        for (int i=1; i<=20; i++)
+        for (int i=1; i<=4; i++)
         {
             cout << "Starting run" << endl;
             vector<Aniso_solution_data> solution_data;
@@ -404,9 +404,14 @@ int main(int narg, char *args[])
             cout << "Finished" << endl;
         }
 
-        //output_controller.print_data();
-        //cout << endl;
         output_controller.show();
+        output_controller.sort_by_k();
+
+        ofstream ofile;
+        ofile.open("outputs.anisotropies/my_test.dat");
+        if(!ofile) throw_error("CosmoTherm(Aniso_TKite)", "Unable to open output file outputs.anisotropies/my_test.dat", 1);
+        ofile.precision(16);
+        ofile << output_controller.get_data_sstream().str();
     }
 
     else if(parameters.runmode=="Aniso_sing")
