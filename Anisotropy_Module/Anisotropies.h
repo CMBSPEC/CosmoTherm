@@ -19,6 +19,11 @@
 using namespace std;
 using namespace ODE_solver;
 
+
+double func_kval(double logkv);
+
+double func_kval_inv(double log_1_kv);
+
 //==================================================================================================
 class Aniso_solution_data;
 
@@ -197,6 +202,9 @@ class Aniso_solution_data
     int get_index_Nu(){ return 5 + (int)Theta.size() + (int)Theta_P.size(); }
     int get_neq(){ return 5+get_n_gamma()+get_n_gamma_P()+get_n_Nu(); }
 
+    // Physics functions
+    double Sac();
+
     // Predefined format vector of outputs:
     // z k phi delta_dm v_dm delta_b v_b Theta Theta_P Nu Psi
     vector<double> get_data_vec();
@@ -212,7 +220,9 @@ class Aniso_output_controller
     /*
     This object will hold many instances of Aniso_solution_data, for different
     z values and different k_values.
-    (CAUTION) Works on assumption that all vectors provided have the same k
+
+    (CAUTION) Works on assumption that all entries in a vector provided
+    have the same k
     */
 
     private:
@@ -229,9 +239,13 @@ class Aniso_output_controller
     void add_entry(Aniso_solution_data entry);
     void add_run(vector<Aniso_solution_data> entry);
     void show();
+    int get_k_index(double k_search);
 
     // Function to order the k values from lowest to highest
     void sort_by_k();
+
+    // Physics functions
+    vector<double> integrated_Sac();
 
     // Output functions
     stringstream get_data_sstream();

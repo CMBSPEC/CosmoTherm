@@ -51,6 +51,23 @@ double Amplitude=1.0;
 int nk_glob, index_rho_gamma, index_v_b, n_gamma_glob, index_pol;
 
 //==================================================================================================
+vector<double> kvals; // [ARAVE] is it thread safe?
+
+double func_kval(double logkv)
+{
+    kvals.push_back(exp(logkv));
+
+    return 1.0;
+}
+
+double func_kval_inv(double log_1_kv)
+{
+    kvals.push_back(1.0/exp(log_1_kv));
+
+    return 1.0;
+}
+
+//==================================================================================================
 // to point towards object
 //==================================================================================================
 Anisotropies *Anisotropies_ptr; // [ARAVE] Global pointer???
@@ -793,23 +810,6 @@ void Anisotropies::ODEdef_anisotropies(int *neq, double *z, double *y, double *f
     for(int i=0; i<*neq; i++) f[i]*=Az.deta_dz; // recombination equations already dX/dz
 
     return;
-}
-
-//==================================================================================================
-vector<double> kvals; // [ARAVE] is it thread safe?
-
-double func_kval(double logkv)
-{
-    kvals.push_back(exp(logkv));
-
-    return 1.0;
-}
-
-double func_kval_inv(double log_1_kv)
-{
-    kvals.push_back(1.0/exp(log_1_kv));
-
-    return 1.0;
 }
 
 //==================================================================================================
@@ -2030,7 +2030,7 @@ void Anisotropies::prepare_output_files(vector<ofstream> &ofile, string sspecie,
         if(!ofile[0]) throw_error("solve_anisotropy", "Unable to open output file " + fname, 1);
     }
     else{
-        for(int i=0; i<ofile.size(); i++)
+        for(int i=0; i<(int)ofile.size(); i++)
         {
             fname= sspecie+".selected_k."+int_to_string(i, 2)+end;
             ofile[i].open(fname.c_str());
@@ -2042,7 +2042,7 @@ void Anisotropies::prepare_output_files(vector<ofstream> &ofile, string sspecie,
 
 void Anisotropies::close_output_files(vector<ofstream> &ofile)
 {
-    for (int i=0; i<ofile.size(); i++) ofile[i].close();
+    for (int i=0; i<(int)ofile.size(); i++) ofile[i].close();
 }
 
 //==================================================================================================
@@ -2215,6 +2215,18 @@ stringstream Aniso_solution_data::get_data_sstream()
     return rVal;
 }
 
+double Aniso_solution_data::Sac()
+{
+    double fac=FOURPI*P_zeta(k)*pow(k/TWOPI, 3);
+
+    double dum=3.0*pow(Theta[1]-v_b/3.0, 2);
+    dum+=4.5*pow(Theta[2], 2);
+
+    for(int l=3; l<get_n_gamma(); l++) dum+=(2.0*l+1.0)*pow(Theta[l], 2);
+
+    return fac*dum;
+}
+
 //==================================================================================================
 // Functions for output controller
 //==================================================================================================
@@ -2236,7 +2248,7 @@ Aniso_output_controller::Aniso_output_controller(Aniso_solution_data input_data)
 void Aniso_output_controller::add_entry(Aniso_solution_data entry)
 {
     // Look if k run already exists
-    for (int k=0; (int)k<solution_data.size(); k++)
+    for (int k=0; k<(int)solution_data.size(); k++)
     {
         if (entry.get_k() == solution_data[k][0].get_k())
         {
@@ -2255,7 +2267,7 @@ void Aniso_output_controller::add_entry(Aniso_solution_data entry)
 void Aniso_output_controller::add_run(vector<Aniso_solution_data> entry)
 {
     // Look if k run already exists
-    for (int k=0; (int)k<solution_data.size(); k++)
+    for (int k=0; k<(int)solution_data.size(); k++)
     {
         if (entry[0].get_k() == solution_data[k][0].get_k())
         {
@@ -2269,37 +2281,73 @@ void Aniso_output_controller::add_run(vector<Aniso_solution_data> entry)
     return;
 }
 
-void Aniso_output_controller::sort_by_k()
-{
-    sort(solution_data.begin(), solution_data.end(),
-            [](vector<Aniso_solution_data> a, vector<Aniso_solution_data> b)
-            {
-                return a[0].get_k() < b[0].get_k();
-            }
-        );
-    is_sorted = true;
-    return;
-}
-
 void Aniso_output_controller::show()
 {
     cout << "Aniso_output_controller object with "
-         << solution_data.size()
-         << " run(s), of length(s):";
+    << solution_data.size()
+    << " run(s), of length(s):";
 
     for (int k=0; k<(int)solution_data.size(); k++)
-                    cout << " " << solution_data[k].size()
-                         << " (k=" << solution_data[k][0].get_k() << ")";
+    cout << " " << solution_data[k].size()
+    << " (k=" << solution_data[k][0].get_k() << ")";
     return;
 }
 
+int Aniso_output_controller::get_k_index(double k_search)
+{
+    if (!is_sorted) sort_by_k();
+
+    for (int i=solution_data.size(); i>=0; i--)
+    if (k_search >= solution_data[i][0].get_k() || i==0)
+    return i;
+}
+
+void Aniso_output_controller::sort_by_k()
+{
+    sort(solution_data.begin(), solution_data.end(),
+    [](vector<Aniso_solution_data> a, vector<Aniso_solution_data> b)
+    {
+        return a[0].get_k() < b[0].get_k();
+    }
+);
+is_sorted = true;
+return;
+}
+/*
+vector<double> Aniso_output_controller::integrated_Sac()
+{
+    if (!is_sorted) sort_by_k();
+
+    int neval;
+    vector<double> rVec;
+    for (int z_ind=0; z_ind<(int)solution_data[0].size(); z_ind++)
+    {
+        double temp_sac;
+        double kmin = solution_data[0][0].get_k();
+        double kmax = solution_data[solution_data.size()][0].get_k();
+        // [TKITE] START HERE TOMORROW
+        // Integarate using a lambda function
+        Integrate_using_Chebyshev(kmin, kmax, 1.0, 1.0,
+                                  [this, z_ind](double k_search) -> double
+                                  {
+                                      int k_ind = get_k_index(k_search);
+                                      return solution_data[k_ind][z_ind].Sac();
+                                  },
+                                  quick_test,
+                                  &neval, &temp_sac);
+        rVec.push_back(temp_sac);
+    }
+
+    return rVec;
+}
+*/
 stringstream Aniso_output_controller::get_data_sstream()
 {
     stringstream rVal;
-    for (int k=0; (int)k<solution_data.size(); k++)
+    for (int k=0; k<(int)solution_data.size(); k++)
     {
         rVal << "# k = " << solution_data[k][0].get_k() << " #" << endl;
-        for (int j=0; (int)j<solution_data[k].size(); j++) rVal << solution_data[k][j].get_data_sstream().str();
+        for (int j=0; j<(int)solution_data[k].size(); j++) rVal << solution_data[k][j].get_data_sstream().str();
     }
 
     return rVal;

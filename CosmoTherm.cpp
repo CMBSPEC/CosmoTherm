@@ -36,6 +36,8 @@
 #include "parser.h"
 #include "Cosmos.h"
 #include "Anisotropies.h"
+#include "Integration_routines.h"
+#include "Anisotropies_ancillary_functions.h"
 
 #define CosmoThermVersion "CosmoTherm v1.2b"
 
@@ -382,20 +384,35 @@ int main(int narg, char *args[])
         Aniso.set_perturbation_mode(parameters.pertmode);
         Aniso.set_verbosity_anisotropy(parameters.verbosity);
 
-
-        int num_z_points = 200;
+        // Even spacing in logz space
+        int num_z_points = 40;
         vector<double> zvec(num_z_points);
         init_xarr(zstart, zend, &zvec[0], num_z_points, 1);
+
+        // Let Chebyshev choose k spacing
+        // [TODO] This is giving one huge k value every time
+        /*
+        extern vector<double> kvals;
+        double lgkmin = log(parameters.kmin);
+        double lgkmax = log(parameters.kmax);
+        int pmax=(int)(log(1.0*parameters.kpts)/log(2.0)+1), neval;
+        double res;
+        Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0, func_kval, &neval, &res);
+        */
+
+        vector<double> kvec(pow(2,4));
+        init_xarr(parameters.kmin, parameters.kmax, &kvec[0], pow(2,4), 1);
+        for (int i=0; i<=(int)kvec.size(); i++) cout << kvec[i] << endl;
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for default(shared)
 #endif
-        for (int i=1; i<=4; i++)
+        for (int i=0; i<=(int)kvec.size(); i++)
         {
             cout << "Starting run" << endl;
             vector<Aniso_solution_data> solution_data;
             Aniso.solve_anisotropy_TKite(zvec,
-                                         i*parameters.k,
+                                         kvec[i],
                                          solution_data,
                                          parameters.lmax, parameters.lmax,
                                          false);
