@@ -95,7 +95,7 @@ double Rec_Phot_BB_SH_dR_nl_c(double x)
             *ptr_to_Rec_Phot_BB_SH->sig_phot_ion_lim(x*Rec_Phot_BB_T_g/const_h_kb);
 }
 
-double Rec_Phot_BB_SH_dR_nl_c_log(double lgx)
+double Rec_Phot_BB_SH_dR_nl_c_log(double lgx, void *)
 {   
     double x=exp(lgx);
     return x*Rec_Phot_BB_SH_dR_nl_c(x); 
@@ -194,7 +194,7 @@ double Rec_Phot_BB_SH_ddR_c_nl_dTe(double x)
                          *ptr_to_Rec_Phot_BB_SH->sig_phot_ion_lim(x*Rec_Phot_BB_T_g/const_h_kb);
 }
 
-double Rec_Phot_BB_SH_ddR_c_nl_dTe_log(double lgx)
+double Rec_Phot_BB_SH_ddR_c_nl_dTe_log(double lgx, void *)
 { 
     double x=exp(lgx);
     return x*Rec_Phot_BB_SH_ddR_c_nl_dTe(x);

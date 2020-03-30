@@ -54,39 +54,53 @@ double y_av_approx_sup(double z, double nS, double kcut, Cosmos &cosm);
 double P_zeta(double k); // [ARAVE] useless wrapper
 
 //==================================================================================================
-double interpolate_power_betac2(double logkv);
+struct Integral_data_k
+{
+    vector<double> kvals;
+    int pmax, neval;
+    double lgkmin, lgkmax;
 
-double interpolate_power_betacTheta_1(double logkv);
+    Integral_data_k()
+    {
+        kvals.clear();
+        pmax=neval=0;
+        lgkmin=lgkmax=0.0;
+    }
+};
 
-double interpolate_power_betac3Theta_1(double logkv);
+double interpolate_power_betac2(double logkv, void *);
 
-double interpolate_power_betacTheta_g_1(double logkv);
+double interpolate_power_betacTheta_1(double logkv, void *);
 
-double interpolate_power_Theta2_0(double logkv);
+double interpolate_power_betac3Theta_1(double logkv, void *);
 
-double interpolate_power_Theta2_1(double logkv);
+double interpolate_power_betacTheta_g_1(double logkv, void *);
 
-double interpolate_power_Theta2_2(double logkv);
+double interpolate_power_Theta2_0(double logkv, void *);
 
-double interpolate_power_Theta2_3(double logkv);
+double interpolate_power_Theta2_1(double logkv, void *);
 
-double interpolate_power_Theta2_high(double logkv);
+double interpolate_power_Theta2_2(double logkv, void *);
 
-double interpolate_power_Sac(double logkv);
+double interpolate_power_Theta2_3(double logkv, void *);
 
-double interpolate_power_yg1(double logkv);
+double interpolate_power_Theta2_high(double logkv, void *);
 
-double interpolate_power_polarization(double logkv);
+double interpolate_power_Sac(double logkv, void *);
+
+double interpolate_power_yg1(double logkv, void *);
+
+double interpolate_power_polarization(double logkv, void *);
 
 //==================================================================================================
 // approximation for partial heating rate taking the integral explicitly
 //==================================================================================================
-double int_partial_heating_rate(double logkv);
+double int_partial_heating_rate(double logkv, void *);
 
 double compute_partial_heating_rate(double z, double lgkmin, double lgkmax);
 
 //==================================================================================================
-double int_heating_rate_higher_order(double logkv);
+double int_heating_rate_higher_order(double logkv, void *);
 
 double compute_heating_rate_higher_order(double z, double kmin_inv_Mpc=1.0e-6);
 

@@ -1,8 +1,10 @@
 //==================================================================================================
-// Author: Jens Chluba 
+// Author: Jens Chluba
 // first implementation: Jan 2010
-// last modification: June 2011
+// last modification   : Mar 2020
 //==================================================================================================
+// Mar  30th, 2020: generalized integrator to allow for parameters.
+// Oct  20th, 2011: One can now give pmax (refinement level) to the integrator.
 // June 14th, 2011: Nested table will only be updated if more abscissae and weights are needed.
 
 #include <iostream>
@@ -31,7 +33,7 @@ static int Chebyshev_pmax=16;
 // simple test functions
 //
 //==================================================================================================
-double Chebyshev_test_fcn(double x)
+double Chebyshev_test_fcn(double x, void *pars)
 { 
     return 1.0/(1.0+0.1*sin(10.0*x));
     //return 1.0/(1.0+x*x);
@@ -42,10 +44,10 @@ double Chebyshev_test_fcn(double x)
     //return x*x;
 }
 
-double Chebyshev_test_fcn_log(double lgx)
+double Chebyshev_test_fcn_log(double lgx, void *pars)
 { 
     double x=exp(lgx); 
-    return x*Chebyshev_test_fcn(x); 
+    return x*Chebyshev_test_fcn(x, pars);
 }
 
 //==================================================================================================
@@ -56,7 +58,8 @@ double Chebyshev_test_fcn_log(double lgx)
 struct Chebyshev_vars
 {
     double lambda, a, b, c;
-    double (*fptr)(double);
+    void *pars;
+    double (*fptr)(double, void *pars);
 };
 
 //==================================================================================================
@@ -64,7 +67,7 @@ double Chebyshev_Int_f1(double mu, Chebyshev_vars& v)
 { 
     double dx_dmu=v.c/pow(v.a-mu, 2);
     double x=v.lambda*(v.b+mu)/(v.a-mu);
-    return dx_dmu*v.fptr(x); 
+    return dx_dmu*v.fptr(x, v.pars);
 }
 
 //==================================================================================================
@@ -72,7 +75,7 @@ double Chebyshev_Int_f2(double mu, Chebyshev_vars& v)
 { 
     double dx_dmu=v.a;
     double x=v.a*mu+v.b;
-    return dx_dmu*v.fptr(x); 
+    return dx_dmu*v.fptr(x, v.pars);
 }
 
 //==================================================================================================
@@ -80,8 +83,7 @@ double Chebyshev_Int_f2(double mu, Chebyshev_vars& v)
 // computations of weights & abscissae; little optimization was done here
 //
 //==================================================================================================
-vector<vector<double> > Chebyshev_w;
-vector<vector<double> > Chebyshev_xi;
+vector<vector<double> > Chebyshev_xi, Chebyshev_wi;
 
 //==================================================================================================
 double sum_Chebyshev_weights(int n, double theta_k)
@@ -92,12 +94,12 @@ double sum_Chebyshev_weights(int n, double theta_k)
 }
 
 //==================================================================================================
-void compute_nested_Chebyshev_table(int p)
+void compute_nested_Chebyshev_table(int p, vector<vector<double> > &xi, vector<vector<double> > &wi)
 {
     //==================================================================================
     // checks whether computation is necessary
     //==================================================================================
-    if(p<=(int)Chebyshev_w.size()-1) return;
+    if(p<=(int)wi.size()-1) return;
     
     //==================================================================================
     int mess=0;
@@ -109,16 +111,16 @@ void compute_nested_Chebyshev_table(int p)
     //==================================================================================
     // empty element for p=0
     //==================================================================================
-    if(Chebyshev_w.size()==0) 
+    if(wi.size()==0)
     {
-        Chebyshev_w.clear();
-        Chebyshev_xi.clear();
-        Chebyshev_w.push_back(dum);
-        Chebyshev_xi.push_back(dum);
+        wi.clear();
+        xi.clear();
+        wi.push_back(dum);
+        xi.push_back(dum);
     }
     
     //==================================================================================
-    for(int pl=(int)Chebyshev_w.size(); pl<=p; pl++)
+    for(int pl=(int)wi.size(); pl<=p; pl++)
     {
         int nmax=(int)pow(2.0, pl)-1;
         
@@ -139,7 +141,7 @@ void compute_nested_Chebyshev_table(int p)
         }
         
         if(mess>=1) for(int i=0; i<(int)dum.size(); i++) cout << dum[i] << ", ";      
-        Chebyshev_w.push_back(dum);
+        wi.push_back(dum);
         
         if(mess>=1) cout << "\n xi " << endl;
         
@@ -157,7 +159,7 @@ void compute_nested_Chebyshev_table(int p)
         }
         
         if(mess>=1) for(int i=0; i<(int)dum.size(); i++) cout << dum[i] << ", ";      
-        Chebyshev_xi.push_back(dum);
+        xi.push_back(dum);
 
         if(mess>=1) wait_f_r("\n");
     }
@@ -182,7 +184,7 @@ void compute_integral_function_Chebyshev(int p, Chebyshev_vars& v,
     //==============================================================================
     *neval=(int)pow(2.0, p)-1;
     *r=0.0;
-    compute_nested_Chebyshev_table(p);
+    compute_nested_Chebyshev_table(p, Chebyshev_xi, Chebyshev_wi);
     
     //==============================================================================
     // only add new points
@@ -227,7 +229,7 @@ void compute_integral_function_Chebyshev(int p, Chebyshev_vars& v,
     //==============================================================================
     // compute integral
     //==============================================================================
-    *r=DC_sumprod(Chebyshev_fvals, Chebyshev_w[p]);
+    *r=DC_sumprod(Chebyshev_fvals, Chebyshev_wi[p]);
     
     if(debug>=1) cout << "\n order " << p << " neval= " << *neval << " " << *r << endl; 
     if(debug>=2) wait_f_r();
@@ -237,21 +239,25 @@ void compute_integral_function_Chebyshev(int p, Chebyshev_vars& v,
 
 //==================================================================================================
 // Driver that loops over the different Chebyshev rules
-// 
+//
 // a : lower bound of integral
 // b : upper bound of integral (constraint: a<b)
 //
 // epsrel: requested relative accuracy
 // epsabs: requested absolute accuracy
 //
-// *fptr : pointer to function f(x)
+// *fptr : pointer to function f(x, pars) [pars can be set optionally]
 // *neval: on exit it will contain the number of function evals
 // *r: on exit it will be equal to the best estimate of the integral
+//
+// *pars: user parameters to be passed on in function call. Inside the function a recast is assumed
+//  pmax: explicitly state maximal level of 2^pmax for function evaluations
 //
 // mess: optional message label for debugging
 //==================================================================================================
 int Integrate_using_Chebyshev(double a, double b, int pmax, double epsrel, double epsabs, 
-                              double (*fptr)(double), int *neval, double *r, string mess)
+                              double (*fptr)(double, void *pars), void *pars,
+                              int *neval, double *r, string mess)
 {
     int debug=0;
     bool error_check=1;
@@ -272,6 +278,7 @@ int Integrate_using_Chebyshev(double a, double b, int pmax, double epsrel, doubl
     v.fptr=fptr;
     v.a=(b-a)*0.5;
     v.b=(b+a)*0.5;
+    v.pars=pars;
     
     if(debug>=3) cout << " a = " << v.a << " b= " << v.b << endl;
     
@@ -316,31 +323,50 @@ int Integrate_using_Chebyshev(double a, double b, int pmax, double epsrel, doubl
     return 1;           
 }
 
-int Integrate_using_Chebyshev(double a, double b, double epsrel, double epsabs, 
-                              double (*fptr)(double), int *neval, double *r, string mess)
+//==================================================================================================
+int Integrate_using_Chebyshev(double a, double b, double epsrel, double epsabs,
+                              double (*fptr)(double, void *pars), void *pars,
+                              int *neval, double *r, string mess)
 {
-    return Integrate_using_Chebyshev(a, b, Chebyshev_pmax, epsrel, epsabs, fptr, neval, r, mess);
+    return Integrate_using_Chebyshev(a, b, Chebyshev_pmax, epsrel, epsabs, fptr, pars, neval, r, mess);
+}
+
+int Integrate_using_Chebyshev(double a, double b, int pmax, double epsrel, double epsabs,
+                              double (*fptr)(double, void *pars),
+                              int *neval, double *r, string mess)
+{
+    return Integrate_using_Chebyshev(a, b, pmax, epsrel, epsabs, fptr, NULL, neval, r, mess);
+}
+
+int Integrate_using_Chebyshev(double a, double b, double epsrel, double epsabs,
+                              double (*fptr)(double, void *pars),
+                              int *neval, double *r, string mess)
+{
+    return Integrate_using_Chebyshev(a, b, Chebyshev_pmax, epsrel, epsabs, fptr, NULL, neval, r, mess);
 }
 
 //==================================================================================================
 // Driver that loops over the different Chebyshev rules
-// 
+//
 // a : lower bound of integral
-// x0: point inside the integration region (a< x0 < (a+b)/2); it allows 
+// x0: point inside the integration region (a< x0 < (a+b)/2); it allows
 //     deforming the integration domain. If set outside this range x0=(3*a+b)/4.
 // b : upper bound of integral (constraint: a<b)
 //
 // epsrel: requested relative accuracy
 // epsabs: requested absolute accuracy
 //
-// *fptr : pointer to function f(x)
+// *fptr : pointer to function f(x, pars) [pars can be set optionally]
 // *neval: on exit it will contain the number of function evals
 // *r: on exit it will be equal to the best estimate of the integral
 //
+// *pars: user parameters to be passed on in function call. Inside the function a recast is assumed
+//
 // mess: optional message label for debugging
 //==================================================================================================
-int Integrate_using_Chebyshev(double a, double x0, double b, double epsrel, double epsabs, 
-                              double (*fptr)(double), int *neval, double *r, string mess)
+int Integrate_using_Chebyshev(double a, double x0, double b, double epsrel, double epsabs,
+                              double (*fptr)(double, void *pars), void *pars,
+                              int *neval, double *r, string mess)
 {
     int debug=0;
 
@@ -364,7 +390,8 @@ int Integrate_using_Chebyshev(double a, double x0, double b, double epsrel, doub
     v.b=x0*(b-a)/((a+b)*x0-2.0*a*b);
     v.lambda=((a+b)*x0-2.0*a*b)/(a+b-2.0*x0);  // == a/b
     v.c=v.lambda*(v.a+v.b);
-    
+    v.pars=pars;
+
     if(debug>=3) cout << " a = " << v.a << " b= " << v.b 
                       << " c= "  << v.c << " lam= " << v.lambda 
                       << " x0= " << x0 << endl;
@@ -409,6 +436,14 @@ int Integrate_using_Chebyshev(double a, double x0, double b, double epsrel, doub
          << " " << *r << " " << *neval << " mess= " << mess << endl; 
     
     return 1;           
+}
+
+//==================================================================================================
+int Integrate_using_Chebyshev(double a, double x0, double b, double epsrel, double epsabs,
+                              double (*fptr)(double, void *pars),
+                              int *neval, double *r, string mess)
+{
+    return Integrate_using_Chebyshev(a, x0, b, epsrel, epsabs, fptr, NULL, neval, r, mess);
 }
 
 //==================================================================================================

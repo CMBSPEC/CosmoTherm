@@ -166,8 +166,8 @@ double compute_Gaunt_th_interpolated(double The, double x, Gaunt_factor_th_table
     locate_JC(&GT.lThearr[0], nThe, logThe, &GT.search_ind_The);
     
     // avoid boundary extrapolation
-    if(GT.search_ind_x +nint-1 >=nx  ) GT.search_ind_x  -=GT.search_ind_x  +nint-nx  ;
-    if(GT.search_ind_The+nint-1>=nThe) GT.search_ind_The-=GT.search_ind_The+nint-nThe;
+    if((int)GT.search_ind_x +nint-1 >=nx  ) GT.search_ind_x  -=GT.search_ind_x  +nint-nx  ;
+    if((int)GT.search_ind_The+nint-1>=nThe) GT.search_ind_The-=GT.search_ind_The+nint-nThe;
     
     // interpolate along p1 direction first
     double y, dy;

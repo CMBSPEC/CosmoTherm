@@ -47,7 +47,6 @@ int pert_mode=0;  // 0: adiabatic
                   // 6: compensated adiabatic and neutrino-isocurvature mode*/
 
 extern bool include_Pol;
-extern vector<double> kvals;
 extern Anisotropies *Anisotropies_ptr;
 
 extern ODE_solver_Solution *Sz_glob; // [ARAVE] check if thread safe...
@@ -167,10 +166,11 @@ double y_av_approx_sup(double z, double nS, double kcut, Cosmos &cosm)
 double P_zeta(double k){ return Anisotropies_ptr->P_zeta(k); } // [ARAVE] useless wrapper
 
 //==================================================================================================
-double interpolate_power_betac2(double logkv)
+double interpolate_power_betac2(double logkv, void *pars)
 {
     double kv=exp(logkv);
-    locate_JC(&kvals[0], nk_glob, kv, &start_index);
+    Integral_data_k *d=(Integral_data_k *)pars;
+    locate_JC(&d->kvals[0], nk_glob, kv, &start_index);
 
     double fac=FOURPI*P_zeta(kv)*pow(kv/TWOPI, 3);
 
@@ -178,10 +178,11 @@ double interpolate_power_betac2(double logkv)
 }
 
 //==================================================================================================
-double interpolate_power_betacTheta_1(double logkv)
+double interpolate_power_betacTheta_1(double logkv, void *pars)
 {
     double kv=exp(logkv);
-    locate_JC(&kvals[0], nk_glob, kv, &start_index);
+    Integral_data_k *d=(Integral_data_k *)pars;
+    locate_JC(&d->kvals[0], nk_glob, kv, &start_index);
 
     double fac=FOURPI*P_zeta(kv)*pow(kv/TWOPI, 3);
 
@@ -189,10 +190,11 @@ double interpolate_power_betacTheta_1(double logkv)
 }
 
 //==================================================================================================
-double interpolate_power_betac3Theta_1(double logkv)
+double interpolate_power_betac3Theta_1(double logkv, void *pars)
 {
     double kv=exp(logkv);
-    locate_JC(&kvals[0], nk_glob, kv, &start_index);
+    Integral_data_k *d=(Integral_data_k *)pars;
+    locate_JC(&d->kvals[0], nk_glob, kv, &start_index);
 
     double fac=FOURPI*P_zeta(kv)*pow(kv/TWOPI, 3);
 
@@ -201,10 +203,11 @@ double interpolate_power_betac3Theta_1(double logkv)
 }
 
 //==================================================================================================
-double interpolate_power_betacTheta_g_1(double logkv)
+double interpolate_power_betacTheta_g_1(double logkv, void *pars)
 {
     double kv=exp(logkv);
-    locate_JC(&kvals[0], nk_glob, kv, &start_index);
+    Integral_data_k *d=(Integral_data_k *)pars;
+    locate_JC(&d->kvals[0], nk_glob, kv, &start_index);
 
     double fac=FOURPI*P_zeta(kv)*pow(kv/TWOPI, 3);
 
@@ -213,10 +216,11 @@ double interpolate_power_betacTheta_g_1(double logkv)
 }
 
 //==================================================================================================
-double interpolate_power_Theta2_0(double logkv)
+double interpolate_power_Theta2_0(double logkv, void *pars)
 {
     double kv=exp(logkv);
-    locate_JC(&kvals[0], nk_glob, kv, &start_index);
+    Integral_data_k *d=(Integral_data_k *)pars;
+    locate_JC(&d->kvals[0], nk_glob, kv, &start_index);
 
     double fac=FOURPI*P_zeta(kv)*pow(kv/TWOPI, 3);
 
@@ -224,10 +228,11 @@ double interpolate_power_Theta2_0(double logkv)
 }
 
 //==================================================================================================
-double interpolate_power_Theta2_1(double logkv)
+double interpolate_power_Theta2_1(double logkv, void *pars)
 {
     double kv=exp(logkv);
-    locate_JC(&kvals[0], nk_glob, kv, &start_index);
+    Integral_data_k *d=(Integral_data_k *)pars;
+    locate_JC(&d->kvals[0], nk_glob, kv, &start_index);
 
     double fac=FOURPI*P_zeta(kv)*pow(kv/TWOPI, 3);
 
@@ -235,10 +240,11 @@ double interpolate_power_Theta2_1(double logkv)
 }
 
 //==================================================================================================
-double interpolate_power_Theta2_2(double logkv)
+double interpolate_power_Theta2_2(double logkv, void *pars)
 {
     double kv=exp(logkv);
-    locate_JC(&kvals[0], nk_glob, kv, &start_index);
+    Integral_data_k *d=(Integral_data_k *)pars;
+    locate_JC(&d->kvals[0], nk_glob, kv, &start_index);
 
     double fac=FOURPI*P_zeta(kv)*pow(kv/TWOPI, 3);
 
@@ -246,10 +252,11 @@ double interpolate_power_Theta2_2(double logkv)
 }
 
 //==================================================================================================
-double interpolate_power_Theta2_3(double logkv)
+double interpolate_power_Theta2_3(double logkv, void *pars)
 {
     double kv=exp(logkv);
-    locate_JC(&kvals[0], nk_glob, kv, &start_index);
+    Integral_data_k *d=(Integral_data_k *)pars;
+    locate_JC(&d->kvals[0], nk_glob, kv, &start_index);
 
     double fac=FOURPI*P_zeta(kv)*pow(kv/TWOPI, 3);
 
@@ -257,10 +264,11 @@ double interpolate_power_Theta2_3(double logkv)
 }
 
 //==================================================================================================
-double interpolate_power_Theta2_high(double logkv)
+double interpolate_power_Theta2_high(double logkv, void *pars)
 {
     double kv=exp(logkv);
-    locate_JC(&kvals[0], nk_glob, kv, &start_index);
+    Integral_data_k *d=(Integral_data_k *)pars;
+    locate_JC(&d->kvals[0], nk_glob, kv, &start_index);
 
     double fac=FOURPI*P_zeta(kv)*pow(kv/TWOPI, 3);
 
@@ -272,10 +280,11 @@ double interpolate_power_Theta2_high(double logkv)
 }
 
 //==================================================================================================
-double interpolate_power_Sac(double logkv)
+double interpolate_power_Sac(double logkv, void *pars)
 {
     double kv=exp(logkv);
-    locate_JC(&kvals[0], nk_glob, kv, &start_index);
+    Integral_data_k *d=(Integral_data_k *)pars;
+    locate_JC(&d->kvals[0], nk_glob, kv, &start_index);
 
     double fac=FOURPI*P_zeta(kv)*pow(kv/TWOPI, 3);
 
@@ -291,10 +300,11 @@ double interpolate_power_Sac(double logkv)
 }
 
 //==================================================================================================
-double interpolate_power_yg1(double logkv)
+double interpolate_power_yg1(double logkv, void *pars)
 {
     double kv=exp(logkv);
-    locate_JC(&kvals[0], nk_glob, kv, &start_index);
+    Integral_data_k *d=(Integral_data_k *)pars;
+    locate_JC(&d->kvals[0], nk_glob, kv, &start_index);
 
     double fac=FOURPI*P_zeta(kv)*pow(kv/TWOPI, 3);
 
@@ -308,12 +318,13 @@ double interpolate_power_yg1(double logkv)
 }
 
 //==================================================================================================
-double interpolate_power_polarization(double logkv)
+double interpolate_power_polarization(double logkv, void *pars)
 {
     if(!include_Pol) return 1.0e-300;
 
     double kv=exp(logkv);
-    locate_JC(&kvals[0], nk_glob, kv, &start_index);
+    Integral_data_k *d=(Integral_data_k *)pars;
+    locate_JC(&d->kvals[0], nk_glob, kv, &start_index);
 
     double fac=FOURPI*P_zeta(kv)*pow(kv/TWOPI, 3);
 
@@ -324,7 +335,7 @@ double interpolate_power_polarization(double logkv)
 //==================================================================================================
 // approximation for partial heating rate taking the integral explicitly
 //==================================================================================================
-double int_partial_heating_rate(double logkv)
+double int_partial_heating_rate(double logkv, void *pars)
 {
     double rs=rs_partial_int;
     double kD=kD_partial_int;
@@ -352,7 +363,7 @@ double compute_partial_heating_rate(double z, double lgkmin, double lgkmax)
 }
 
 //==================================================================================================
-double int_heating_rate_higher_order(double logkv)
+double int_heating_rate_higher_order(double logkv, void *pars)
 {
     double rs=rs_partial_int;
     double kD=kD_partial_int;
