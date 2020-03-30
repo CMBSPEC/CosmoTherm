@@ -407,9 +407,8 @@ int main(int narg, char *args[])
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for default(shared)
 #endif
-        for (int i=0; i<=(int)kvec.size(); i++)
+        for (int i=0; i<(int)kvec.size(); i++)
         {
-            cout << "Starting run" << endl;
             vector<Aniso_solution_data> solution_data;
             Aniso.solve_anisotropy_TKite(zvec,
                                          kvec[i],
@@ -418,17 +417,21 @@ int main(int narg, char *args[])
                                          false);
 
             output_controller.add_run(solution_data);
-            cout << "Finished" << endl;
         }
 
         output_controller.show();
         output_controller.sort_by_k();
 
-        ofstream ofile;
-        ofile.open("outputs.anisotropies/my_test.dat");
-        if(!ofile) throw_error("CosmoTherm(Aniso_TKite)", "Unable to open output file outputs.anisotropies/my_test.dat", 1);
-        ofile.precision(16);
-        ofile << output_controller.get_data_sstream().str();
+        vector<double> please_work = output_controller.integrated_Sac();
+
+        for (int k=0; k<(int)please_work.size(); k++) cout << please_work[k] << " ";
+        cout << endl;
+
+        //ofstream ofile;
+        //ofile.open("outputs.anisotropies/my_test.dat");
+        //if(!ofile) throw_error("CosmoTherm(Aniso_TKite)", "Unable to open output file outputs.anisotropies/my_test.dat", 1);
+        //ofile.precision(16);
+        //ofile << output_controller.get_data_sstream().str();
     }
 
     else if(parameters.runmode=="Aniso_sing")

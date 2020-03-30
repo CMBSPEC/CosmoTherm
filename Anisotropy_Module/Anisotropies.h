@@ -230,6 +230,8 @@ class Aniso_output_controller
     bool is_sorted = true;
 
     public:
+    // Some indices for ease of integrating
+    int z_ind=0, k_ind=0;
     // Constructors
     Aniso_output_controller(){}
     Aniso_output_controller(Aniso_solution_data input_data);

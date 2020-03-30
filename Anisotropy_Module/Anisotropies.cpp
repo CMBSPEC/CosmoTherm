@@ -2319,6 +2319,7 @@ void Aniso_output_controller::show()
     for (int k=0; k<(int)solution_data.size(); k++)
     cout << " " << solution_data[k].size()
     << " (k=" << solution_data[k][0].get_k() << ")";
+    cout << endl;
     return;
 }
 
@@ -2326,9 +2327,11 @@ int Aniso_output_controller::get_k_index(double k_search)
 {
     if (!is_sorted) sort_by_k();
 
-    for (int i=solution_data.size(); i>=0; i--)
-    if (k_search >= solution_data[i][0].get_k() || i==0)
-    return i;
+    for (int i=solution_data.size()-1; i>=0; i--)
+        if (k_search >= solution_data[i][0].get_k() || i==0)
+            return i;
+
+    return -1;
 }
 
 void Aniso_output_controller::sort_by_k()
@@ -2342,34 +2345,34 @@ void Aniso_output_controller::sort_by_k()
 is_sorted = true;
 return;
 }
-/*
+
 vector<double> Aniso_output_controller::integrated_Sac()
 {
     if (!is_sorted) sort_by_k();
 
     int neval;
     vector<double> rVec;
-    for (int z_ind=0; z_ind<(int)solution_data[0].size(); z_ind++)
+    for (z_ind=0; z_ind<(int)solution_data[0].size(); z_ind++)
     {
         double temp_sac;
         double kmin = solution_data[0][0].get_k();
-        double kmax = solution_data[solution_data.size()][0].get_k();
-        // [TKITE] START HERE TOMORROW
+        double kmax = solution_data[solution_data.size()-1][0].get_k();
         // Integarate using a lambda function
         Integrate_using_Chebyshev(kmin, kmax, 1.0, 1.0,
-                                  [this, z_ind](double k_search) -> double
+                                  [](double k_search, void *pars) -> double
                                   {
-                                      int k_ind = get_k_index(k_search);
-                                      return solution_data[k_ind][z_ind].Sac();
+                                      Aniso_output_controller *d = (Aniso_output_controller *)pars;
+                                      int k_ind = d->get_k_index(k_search);
+                                      return d->solution_data[k_ind][d->z_ind].Sac();
                                   },
-                                  quick_test,
+                                  this,
                                   &neval, &temp_sac);
         rVec.push_back(temp_sac);
     }
 
     return rVec;
 }
-*/
+
 stringstream Aniso_output_controller::get_data_sstream()
 {
     stringstream rVal;
