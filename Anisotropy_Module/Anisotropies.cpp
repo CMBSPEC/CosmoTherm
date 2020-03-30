@@ -784,14 +784,14 @@ void Anisotropies::ODEdef_anisotropies(int *neq, double *z, double *y, double *f
 //==================================================================================================
 vector<double> kvals; // [ARAVE] is it thread safe?
 
-double func_kval(double logkv)
+double func_kval(double logkv, void *)
 {
     kvals.push_back(exp(logkv));
 
     return 1.0;
 }
 
-double func_kval_inv(double log_1_kv)
+double func_kval_inv(double log_1_kv, void *)
 {
     kvals.push_back(1.0/exp(log_1_kv));
 
@@ -871,9 +871,9 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
     //==============================================================================================
     kvals.clear();
 
-    int pmax, neval;
+    int pmax=0, neval;
     double res;
-    double lgkmin, lgkmax;
+    double lgkmin=0.0, lgkmax=0.0;
 
     if(nk == 1) kvals.push_back(k_inv_Mpc[0]/const_Mpc);// if run for single wavelenght there is no need to set the array of k's.
     else
@@ -1399,7 +1399,7 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
 
                 double Sac=0;
                 Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0,
-                                        interpolate_power_Sac, &neval, &Sac);
+                                          interpolate_power_Sac, &neval, &Sac);
 
                 //============================================================================
                 // high redshift contribution
@@ -1412,7 +1412,7 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
                 //============================================================================
                 double TPol=0;
                 Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0,
-                                        interpolate_power_polarization, &neval, &TPol);
+                                          interpolate_power_polarization, &neval, &TPol);
 
                 Sac+=-0.5*TPol;
                 Sac*=(1.0+zout);
@@ -1491,14 +1491,14 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
                     //========================================================================
                     double Sac=0;
                     Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0,
-                                            interpolate_power_Sac, &neval, &Sac);
+                                              interpolate_power_Sac, &neval, &Sac);
 
                     //========================================================================
                     // polarization term
                     //========================================================================
                     double TPol=0;
                     Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0,
-                                            interpolate_power_polarization, &neval, &TPol);
+                                              interpolate_power_polarization, &neval, &TPol);
 
                     Sac+=-0.5*TPol;
                     Sac*=(1.0+zout);
@@ -1527,13 +1527,13 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
                 double T3=0;
 
                 Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0,
-                                        interpolate_power_Theta2_0, &neval, &T0);
+                                          interpolate_power_Theta2_0, &neval, &T0);
                 Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0,
-                                        interpolate_power_Theta2_1, &neval, &T1);
+                                          interpolate_power_Theta2_1, &neval, &T1);
                 Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0,
-                                        interpolate_power_Theta2_2, &neval, &T2);
+                                          interpolate_power_Theta2_2, &neval, &T2);
                 Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0,
-                                        interpolate_power_Theta2_3, &neval, &T3);
+                                          interpolate_power_Theta2_3, &neval, &T3);
 
                 ofileen << " " << T0;
                 ofileen << " " << T1;
@@ -1555,9 +1555,9 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
                 double TPol=0;
 
                 Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0,
-                                        interpolate_power_Theta2_high, &neval, &Thigh);
+                                          interpolate_power_Theta2_high, &neval, &Thigh);
                 Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0,
-                                        interpolate_power_polarization, &neval, &TPol);
+                                          interpolate_power_polarization, &neval, &TPol);
 
                 ofileen << " " << Thigh;
                 ofileen << " " << TPol;
@@ -1573,21 +1573,21 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
                 //============================================================================
                 res=0;
                 Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0,
-                                        interpolate_power_betac2, &neval, &res);
+                                          interpolate_power_betac2, &neval, &res);
 
                 ofileen << " " << res;
                 if (verbosity > 0) cout << " betac^2 " << res << endl;
 
                 res=0;
                 Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0,
-                                        interpolate_power_betacTheta_1, &neval, &res);
+                                          interpolate_power_betacTheta_1, &neval, &res);
 
                 ofileen << " " << res;
                 if (verbosity > 0) cout << " betac*Theta1 " << res << endl;
 
                 res=0;
                 Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0,
-                                        interpolate_power_betac3Theta_1, &neval, &res);
+                                          interpolate_power_betac3Theta_1, &neval, &res);
 
                 ofileen << " " << res;
                 if (verbosity > 0) cout << " (betac- 3 Theta1)^2 " << res << endl;
@@ -1595,7 +1595,7 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
 
                 res=0;
                 Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0,
-                                        interpolate_power_betacTheta_g_1, &neval, &res);
+                                          interpolate_power_betacTheta_g_1, &neval, &res);
 
                 ofileen << " " << res;
                 if (verbosity > 0) cout << " betac*Theta1^g_1 " << res << endl;
@@ -1879,7 +1879,7 @@ void Anisotropies::prepare_output_files(vector<ofstream> &ofile, string sspecie,
         if(!ofile[0]) throw_error("solve_anisotropy", "Unable to open output file " + fname, 1);
     }
     else{
-        for(int i=0; i<ofile.size(); i++)
+        for(int i=0; i<(int)ofile.size(); i++)
         {
             fname= sspecie+".selected_k."+int_to_string(i, 2)+end;
             ofile[i].open(fname.c_str());
@@ -1891,7 +1891,7 @@ void Anisotropies::prepare_output_files(vector<ofstream> &ofile, string sspecie,
 
 void Anisotropies::close_output_files(vector<ofstream> &ofile)
 {
-    for (int i=0; i<ofile.size(); i++) ofile[i].close();
+    for (int i=0; i<(int)ofile.size(); i++) ofile[i].close();
 }
 
 //==================================================================================================

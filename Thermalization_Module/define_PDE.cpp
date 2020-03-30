@@ -266,7 +266,7 @@ void compute_boundary_condition_BB_Te(int i,
     // boundary condition using blackbody at Te
     //==========================================================================================
     if(col==i) f[i]=-1.0;
-    else if(col==xi.size())
+    else if(col==(int)xi.size())
     {
         // dne/dDrho == exp(xe)/(exp(xe)-1)^2 * xe * phi
         double xe=xi[i]*DEF.phi, exp_mxe=exp(-xe);
@@ -306,7 +306,7 @@ void compute_boundary_condition_Flux(int i,
     else if(col==i+2-offset) f[i]=PDE_D.LG.dli_dx[i][2];
     else if(col==i+3-offset) f[i]=PDE_D.LG.dli_dx[i][3];
     else if(col==i+4-offset) f[i]=PDE_D.LG.dli_dx[i][4];
-    else if(col==xi.size())
+    else if(col==(int)xi.size())
     {
         f[i] =-DEF.phi*DEF.phi*DEF.Fx.xi_x [i]*yi[i]; // dphi /dDrho=-phi^2
         f[i]+= DEF.phi*DEF.phi*DEF.Fx.chi_x[i];       // dDphi/dDrho=-phi^2 [JC: sign error]

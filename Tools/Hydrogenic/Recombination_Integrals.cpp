@@ -26,7 +26,9 @@ using namespace std;
 //================================================================================================
 // Integral using Patterson formulae
 //================================================================================================
-int Integrate_Ric_Rci_JC_Patterson_refine(int &reclev, double lga, double lgb, double epsrel, double epsabs, double (*fptr)(double), double *r)
+int Integrate_Ric_Rci_JC_Patterson_refine(int &reclev, double lga, double lgb,
+                                          double epsrel, double epsabs,
+                                          double (*fptr)(double), double *r)
 {
     int debug=0;
     *r=0.0;
@@ -35,7 +37,9 @@ int Integrate_Ric_Rci_JC_Patterson_refine(int &reclev, double lga, double lgb, d
     // to avoid SEGfault for strange solution
     //-------------------------------------------------------------------
     reclev++;
-    if(reclev>=100){ cout << " Integrate_Ric_Rci_JC_Patterson_refine::recursion_level has exceeded limit of 100. Exiting \n" << endl; exit(0); }
+    if(reclev>=100)
+        throw_error("Integrate_Ric_Rci_JC_Patterson_refine",
+                    "recursion_level has exceeded limit of 100. Exiting \n", 0);
         
     if(debug>=1) cout << " entering subdivision " << exp(lga) << " " << exp(lgb)<< endl;
     int neval, ntot=0, ifail=0;
@@ -77,7 +81,9 @@ int Integrate_Ric_Rci_JC_Patterson_refine(int &reclev, double lga, double lgb, d
 }   
 
 //================================================================================================
-double Integrate_Ric_Rci_JC_Patterson_part(int *stopped_before_end_of_interval, double lga, double lgb, double epsrel, double epsabs, double (*fptr)(double))
+double Integrate_Ric_Rci_JC_Patterson_part(int *stopped_before_end_of_interval,
+                                           double lga, double lgb,
+                                           double epsrel, double epsabs, double (*fptr)(double))
 {
     if(lga>=lgb) return 0.0;
     
@@ -130,7 +136,9 @@ double Integrate_Ric_Rci_JC_Patterson_part(int *stopped_before_end_of_interval, 
 }
 
 //================================================================================================
-double Integrate_Ric_Rci_JC_Patterson(int choice, double lga, double lgb, double epsrel, double epsabs, double (*fptr)(double))
+double Integrate_Ric_Rci_JC_Patterson(int choice, double lga, double lgb,
+                                      double epsrel, double epsabs,
+                                      double (*fptr)(double))
 {   
     int debug=0;
     //===========================================================================================================
@@ -184,7 +192,9 @@ double Integrate_Ric_Rci_JC_Patterson(int choice, double lga, double lgb, double
 //================================================================================================
 // Integral using Patterson formulae with parameter
 //================================================================================================
-int Integrate_Ric_Rci_JC_Patterson_refine(int &reclev, double lga, double lgb, double epsrel, double epsabs, double (*fptr)(double, void *p), double *r, void *p)
+int Integrate_Ric_Rci_JC_Patterson_refine(int &reclev, double lga, double lgb,
+                                          double epsrel, double epsabs,
+                                          double (*fptr)(double, void *p), double *r, void *p)
 {
     int debug=0;
     *r=0.0;
@@ -193,8 +203,10 @@ int Integrate_Ric_Rci_JC_Patterson_refine(int &reclev, double lga, double lgb, d
     // to avoid SEGfault for strange solution
     //-------------------------------------------------------------------
     reclev++;
-    if(reclev>=100){ cout << " Integrate_Ric_Rci_JC_Patterson_refine::recursion_level has exceeded limit of 100. Exiting \n" << endl; exit(0); }
-    
+    if(reclev>=100)
+        throw_error("Integrate_Ric_Rci_JC_Patterson_refine",
+                    "recursion_level has exceeded limit of 100. Exiting \n", 0);
+
     if(debug>=1) cout << " entering subdivision " << exp(lga) << " " << exp(lgb)<< endl;
     int neval, ntot=0, ifail=0;
     double r1;
@@ -235,7 +247,10 @@ int Integrate_Ric_Rci_JC_Patterson_refine(int &reclev, double lga, double lgb, d
 }   
 
 //================================================================================================
-double Integrate_Ric_Rci_JC_Patterson_part(int *stopped_before_end_of_interval, double lga, double lgb, double epsrel, double epsabs, double (*fptr)(double, void *p), void *p)
+double Integrate_Ric_Rci_JC_Patterson_part(int *stopped_before_end_of_interval,
+                                           double lga, double lgb,
+                                           double epsrel, double epsabs,
+                                           double (*fptr)(double, void *p), void *p)
 {
     if(lga>=lgb) return 0.0;
     
@@ -288,7 +303,9 @@ double Integrate_Ric_Rci_JC_Patterson_part(int *stopped_before_end_of_interval, 
 }
 
 //================================================================================================
-double Integrate_Ric_Rci_JC_Patterson(int choice, double lga, double lgb, double epsrel, double epsabs, double (*fptr)(double, void *p), void *p)
+double Integrate_Ric_Rci_JC_Patterson(int choice, double lga, double lgb,
+                                      double epsrel, double epsabs,
+                                      double (*fptr)(double, void *p), void *p)
 {   
     int debug=0;
     //===========================================================================================================
@@ -345,7 +362,9 @@ double Integrate_Ric_Rci_JC_Patterson(int choice, double lga, double lgb, double
 //================================================================================================
 // Integral using Chebyshev formulae
 //================================================================================================
-double Integrate_Ric_Rci_JC_Chebyshev(int choice, double xl, double xu, double epsrel, double epsabs, double (*fptr)(double), double xc)
+double Integrate_Ric_Rci_JC_Chebyshev(int choice, double xl, double xu,
+                                      double epsrel, double epsabs,
+                                      double (*fptr)(double, void *), double xc)
 {   
     int debug=0;
     //===========================================================================================================
@@ -437,7 +456,9 @@ inline void message_Chebyshev(string mess, double r, int neval, double a, double
 }
 
 //================================================================================================
-double Integrate_Ric_Rci_JC_Chebyshev_log(int choice, string mess, double lgxl, double lgxu, double epsrel, double epsabs, double (*fptr)(double), double lgxc)
+double Integrate_Ric_Rci_JC_Chebyshev_log(int choice, string mess, double lgxl, double lgxu,
+                                          double epsrel, double epsabs,
+                                          double (*fptr)(double, void *), double lgxc)
 {   
     int debug=0;
     //===========================================================================================================
@@ -459,7 +480,8 @@ double Integrate_Ric_Rci_JC_Chebyshev_log(int choice, string mess, double lgxl, 
     {
         a=xl; b=xu; x0=min((k1*a+b)/k2, 1.5*a);
 
-        Integrate_using_Chebyshev(log(a), log(x0), log(b), epsrel, epsabs, fptr, &neval, &r, " log-Wien"+mess);
+        Integrate_using_Chebyshev(log(a), log(x0), log(b), epsrel, epsabs,
+                                  fptr, &neval, &r, " log-Wien"+mess);
         
         message_Chebyshev(" log-Wien"+mess, r, neval, a, x0, b, choice, debug);
 
@@ -472,7 +494,8 @@ double Integrate_Ric_Rci_JC_Chebyshev_log(int choice, string mess, double lgxl, 
     if(xu/xl<=5)
     {
         a=xl; b=xu; x0=min((k1*a+b)/k2, 1.2*a);
-        Integrate_using_Chebyshev(log(a), log(x0), log(b), epsrel, epsabs, fptr, &neval, &r, " log-short"+mess+" "+int_to_string(choice));
+        Integrate_using_Chebyshev(log(a), log(x0), log(b), epsrel, epsabs,
+                                  fptr, &neval, &r, " log-short"+mess+" "+int_to_string(choice));
         
         message_Chebyshev(" log-short"+mess, r, neval, a, x0, b, choice, debug);
         return r;
@@ -485,7 +508,8 @@ double Integrate_Ric_Rci_JC_Chebyshev_log(int choice, string mess, double lgxl, 
     {
         if(xu>xc){ a=xl; b=xu; x0=min((k1*a+b)/k2, xc); }
         else{ a=xl; b=xu; x0=min((k1*a+b)/k2, 1.2*a); } 
-        Integrate_using_Chebyshev(log(a), log(x0), log(b), epsrel, epsabs, fptr, &neval, &r, " log-dRci_dTe"+mess);
+        Integrate_using_Chebyshev(log(a), log(x0), log(b), epsrel, epsabs,
+                                  fptr, &neval, &r, " log-dRci_dTe"+mess);
 
         message_Chebyshev(" log-dRci_dTe "+mess, r, neval, a, x0, b, choice, debug);
         return r;
@@ -499,15 +523,18 @@ double Integrate_Ric_Rci_JC_Chebyshev_log(int choice, string mess, double lgxl, 
         double r1=0.0;
         int n1=0;
         a=xl; b=min(xl*5.0, xu); x0=min((k1*a+b)/k2, 2.0*a);
-        Integrate_using_Chebyshev(log(a), log(x0), log(b), epsrel, epsabs, fptr, &neval, &r1, " log-no wien I"+mess);
+        Integrate_using_Chebyshev(log(a), log(x0), log(b), epsrel, epsabs,
+                                  fptr, &neval, &r1, " log-no wien I"+mess);
         n1=neval; r+=r1;
         
         a=b; b=min(xl*10.0, xu); x0=min((k1*a+b)/k2, 2.0*a); r1=0.0; neval=0;
-        Integrate_using_Chebyshev(log(a), log(x0), log(b), epsrel, max(epsabs, fabs(r)*epsrel), fptr, &neval, &r1, " log-no wien II"+mess);
+        Integrate_using_Chebyshev(log(a), log(x0), log(b), epsrel, max(epsabs, fabs(r)*epsrel),
+                                  fptr, &neval, &r1, " log-no wien II"+mess);
         n1+=neval; r+=r1;
         
         a=b; b=xu; x0=min((k1*a+b)/k2, 3.0*a);
-        Integrate_using_Chebyshev(log(a), log(x0), log(b), epsrel, max(epsabs, fabs(r)*epsrel), fptr, &neval, &r1, " log-no wien III "+mess);
+        Integrate_using_Chebyshev(log(a), log(x0), log(b), epsrel, max(epsabs, fabs(r)*epsrel),
+                                  fptr, &neval, &r1, " log-no wien III "+mess);
         neval+=n1; r+=r1;
 
         message_Chebyshev(" log-no Wien I&II&III"+mess, r, neval, a, x0, b, choice, debug);
@@ -517,15 +544,18 @@ double Integrate_Ric_Rci_JC_Chebyshev_log(int choice, string mess, double lgxl, 
         double r1=0.0;
         int n1=0;
         a=xl; b=min(xl*20.0, xu); x0=min((k1*a+b)/k2, 3.0*a);
-        Integrate_using_Chebyshev(log(a), log(x0), log(b), epsrel, epsabs, fptr, &neval, &r1, " log-both I"+mess);
+        Integrate_using_Chebyshev(log(a), log(x0), log(b), epsrel, epsabs,
+                                  fptr, &neval, &r1, " log-both I"+mess);
         n1=neval; r+=r1;
         
         a=b; b=min(xWien, xu); x0=min((k1*a+b)/k2, 10.0*a); r1=0.0; neval=0;
-        Integrate_using_Chebyshev(log(a), log(x0), log(b), epsrel, max(epsabs, fabs(r)*epsrel), fptr, &neval, &r1, " log-both II"+mess);
+        Integrate_using_Chebyshev(log(a), log(x0), log(b), epsrel, max(epsabs, fabs(r)*epsrel),
+                                  fptr, &neval, &r1, " log-both II"+mess);
         n1+=neval; r+=r1;
         
         a=b; b=xu; x0=min((k1*a+b)/k2, 1.2*a); r1=0.0; neval=0;
-        Integrate_using_Chebyshev(log(a), log(x0), log(b), epsrel, max(epsabs, fabs(r)*epsrel), fptr, &neval, &r1, " log-both III"+mess);
+        Integrate_using_Chebyshev(log(a), log(x0), log(b), epsrel, max(epsabs, fabs(r)*epsrel),
+                                  fptr, &neval, &r1, " log-both III"+mess);
         neval+=n1; r+=r1;
 
         message_Chebyshev(" log-both I&II&III"+mess, r, neval, a, x0, b, choice, debug);
@@ -535,6 +565,10 @@ double Integrate_Ric_Rci_JC_Chebyshev_log(int choice, string mess, double lgxl, 
 }
 
 //================================================================================================
-double Integrate_Ric_Rci_JC_Chebyshev_log(int choice, double lgxl, double lgxu, double epsrel, double epsabs, double (*fptr)(double), double lgxc)
-{ return Integrate_Ric_Rci_JC_Chebyshev_log(choice, "", lgxl, lgxu, epsrel, epsabs, fptr, lgxc); }
+double Integrate_Ric_Rci_JC_Chebyshev_log(int choice, double lgxl, double lgxu,
+                                          double epsrel, double epsabs,
+                                          double (*fptr)(double, void *), double lgxc)
+{
+    return Integrate_Ric_Rci_JC_Chebyshev_log(choice, "", lgxl, lgxu, epsrel, epsabs, fptr, lgxc);
+}
 
