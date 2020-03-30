@@ -3,7 +3,7 @@
 // first implementation: Jan 2010
 // last modification   : Mar 2020
 //==================================================================================================
-// Mar  30th, 2020: return abcissae and weights to calling program.
+// Mar  30th, 2020: generalized integrator to allow for parameters.
 // Oct  20th, 2011: One can now give pmax (refinement level) to the integrator.
 // June 14th, 2011: Nested table will only be updated if more abscissae and weights are needed.
 
@@ -83,8 +83,7 @@ double Chebyshev_Int_f2(double mu, Chebyshev_vars& v)
 // computations of weights & abscissae; little optimization was done here
 //
 //==================================================================================================
-vector<vector<double> > Chebyshev_wi;
-vector<vector<double> > Chebyshev_xi;
+vector<vector<double> > Chebyshev_xi, Chebyshev_wi;
 
 //==================================================================================================
 double sum_Chebyshev_weights(int n, double theta_k)

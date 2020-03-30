@@ -3,7 +3,7 @@
 // first implementation: Jan 2010
 // last modification   : Mar 2020
 //==================================================================================================
-// Mar  30th, 2020: generalized integrator to allow for parameters + return weights to calling prog.
+// Mar  30th, 2020: generalized integrator to allow for parameters.
 // Oct  20th, 2011: One can now give pmax (refinement level) to the integrator.
 // June 14th, 2011: Nested table will only be updated if more abscissae and weights are needed.
 
