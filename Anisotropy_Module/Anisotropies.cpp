@@ -2233,7 +2233,7 @@ void Aniso_solution_data::show()
     return;
 }
 
-stringstream Aniso_solution_data::get_data_sstream()
+string Aniso_solution_data::get_data_sstream()
 {
     stringstream rVal;
     vector<double> data_vec = this->get_data_vec();
@@ -2241,7 +2241,7 @@ stringstream Aniso_solution_data::get_data_sstream()
                             rVal << data_vec[k] << " ";
     rVal << endl;
 
-    return rVal;
+    return rVal.str();
 }
 
 double Aniso_solution_data::Sac()
@@ -2373,14 +2373,14 @@ vector<double> Aniso_output_controller::integrated_Sac()
     return rVec;
 }
 
-stringstream Aniso_output_controller::get_data_sstream()
+string Aniso_output_controller::get_data_sstream()
 {
     stringstream rVal;
     for (int k=0; k<(int)solution_data.size(); k++)
     {
         rVal << "# k = " << solution_data[k][0].get_k() << " #" << endl;
-        for (int j=0; j<(int)solution_data[k].size(); j++) rVal << solution_data[k][j].get_data_sstream().str();
+        for (int j=0; j<(int)solution_data[k].size(); j++) rVal << solution_data[k][j].get_data_sstream();
     }
 
-    return rVal;
+    return rVal.str();
 }

@@ -431,7 +431,7 @@ int main(int narg, char *args[])
         //ofile.open("outputs.anisotropies/my_test.dat");
         //if(!ofile) throw_error("CosmoTherm(Aniso_TKite)", "Unable to open output file outputs.anisotropies/my_test.dat", 1);
         //ofile.precision(16);
-        //ofile << output_controller.get_data_sstream().str();
+        //ofile << output_controller.get_data_sstream();
     }
 
     else if(parameters.runmode=="Aniso_sing")

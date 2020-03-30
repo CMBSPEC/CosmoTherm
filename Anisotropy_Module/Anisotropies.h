@@ -212,7 +212,7 @@ class Aniso_solution_data
     // Show function, data with labels
     void show();
     // Function to give an sstream of data
-    stringstream get_data_sstream();
+    string get_data_sstream();
 };
 
 class Aniso_output_controller
@@ -250,7 +250,7 @@ class Aniso_output_controller
     vector<double> integrated_Sac();
 
     // Output functions
-    stringstream get_data_sstream();
+    string get_data_sstream();
 
 };
 
