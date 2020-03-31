@@ -20,9 +20,7 @@ using namespace std;
 using namespace ODE_solver;
 
 
-double func_kval(double logkv);
-
-double func_kval_inv(double log_1_kv);
+double func_kval(double logkv, void *pars);
 
 //==================================================================================================
 class Aniso_solution_data;

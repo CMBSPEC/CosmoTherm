@@ -390,28 +390,27 @@ int main(int narg, char *args[])
         init_xarr(zstart, zend, &zvec[0], num_z_points, 1);
 
         // Let Chebyshev choose k spacing
-        // [TODO] This is giving one huge k value every time
-        /*
-        extern vector<double> kvals;
-        double lgkmin = log(parameters.kmin);
-        double lgkmax = log(parameters.kmax);
-        int pmax=(int)(log(1.0*parameters.kpts)/log(2.0)+1), neval;
-        double res;
-        Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0, func_kval, &neval, &res);
-        */
+        Integral_data_k IDk;
 
-        vector<double> kvec(pow(2,4));
-        init_xarr(parameters.kmin, parameters.kmax, &kvec[0], pow(2,4), 1);
-        for (int i=0; i<=(int)kvec.size(); i++) cout << kvec[i] << endl;
+        IDk.pmax=(int)(log(1.0*parameters.kpts)/log(2.0)+1);
+        IDk.lgkmin=log(parameters.kmin/const_Mpc);
+        IDk.lgkmax=log(parameters.kmax/const_Mpc);
+
+        // define vector of kvalues choosing the optimal ones for Chebyshev integration
+        double res=0.0;
+        Integrate_using_Chebyshev(IDk.lgkmin, IDk.lgkmax, -IDk.pmax, 1.0, 1.0,
+                                  func_kval,
+                                  &IDk, &IDk.neval, &res);
+
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for default(shared)
 #endif
-        for (int i=0; i<(int)kvec.size(); i++)
+        for (int i=0; i<(int)IDk.kvals.size(); i++)
         {
             vector<Aniso_solution_data> solution_data;
             Aniso.solve_anisotropy_TKite(zvec,
-                                         kvec[i],
+                                         IDk.kvals[i],
                                          solution_data,
                                          parameters.lmax, parameters.lmax,
                                          false);

@@ -51,23 +51,6 @@ double Amplitude=1.0;
 int nk_glob, index_rho_gamma, index_v_b, n_gamma_glob, index_pol;
 
 //==================================================================================================
-vector<double> kvals; // [ARAVE] is it thread safe?
-
-double func_kval(double logkv)
-{
-    kvals.push_back(exp(logkv));
-
-    return 1.0;
-}
-
-double func_kval_inv(double log_1_kv)
-{
-    kvals.push_back(1.0/exp(log_1_kv));
-
-    return 1.0;
-}
-
-//==================================================================================================
 // to point towards object
 //==================================================================================================
 Anisotropies *Anisotropies_ptr; // [ARAVE] Global pointer???
