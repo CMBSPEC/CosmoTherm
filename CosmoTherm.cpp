@@ -379,7 +379,6 @@ int main(int narg, char *args[])
         double n_run=SPDE_pars.def_PDE_vars.nrun;
 
         Anisotropies Aniso(nS, n_run, cosmos);
-        Aniso_output_controller output_controller;
 
         Aniso.set_perturbation_mode(parameters.pertmode);
         Aniso.set_verbosity_anisotropy(parameters.verbosity);
@@ -402,6 +401,7 @@ int main(int narg, char *args[])
                                   func_kval,
                                   &IDk, &IDk.neval, &res);
 
+        Aniso_output_controller output_controller(pow(2,IDk.pmax)-1);
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for default(shared)
@@ -415,7 +415,7 @@ int main(int narg, char *args[])
                                          parameters.lmax, parameters.lmax,
                                          false);
 
-            output_controller.add_run(solution_data);
+            output_controller.add_run(solution_data, i);
         }
 
         output_controller.show();

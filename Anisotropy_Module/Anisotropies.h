@@ -231,13 +231,12 @@ class Aniso_output_controller
     // Some indices for ease of integrating
     int z_ind=0, k_ind=0;
     // Constructors
-    Aniso_output_controller(){}
-    Aniso_output_controller(Aniso_solution_data input_data);
-    Aniso_output_controller(vector<Aniso_solution_data> input_data);
+    Aniso_output_controller(int k_entries);
 
     // Accessor functions
-    void add_entry(Aniso_solution_data entry);
-    void add_run(vector<Aniso_solution_data> entry);
+    //void add_entry(Aniso_solution_data entry);
+    //void add_run(vector<Aniso_solution_data> entry);
+    void add_run(vector<Aniso_solution_data> entry, int index);
     void show();
     int get_k_index(double k_search);
 

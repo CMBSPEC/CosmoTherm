@@ -2237,20 +2237,12 @@ double Aniso_solution_data::Sac()
 // Functions for output controller
 //==================================================================================================
 
-Aniso_output_controller::Aniso_output_controller(vector<Aniso_solution_data> input_data)
+Aniso_output_controller::Aniso_output_controller(int k_entries)
 {
-    solution_data.push_back(input_data);
-    return;
+    solution_data = vector<vector<Aniso_solution_data> >(k_entries);
 }
 
-Aniso_output_controller::Aniso_output_controller(Aniso_solution_data input_data)
-{
-    vector<Aniso_solution_data> tempVec;
-    tempVec.push_back(input_data);
-    solution_data.push_back(tempVec);
-    return;
-}
-
+/*
 void Aniso_output_controller::add_entry(Aniso_solution_data entry)
 {
     // Look if k run already exists
@@ -2284,6 +2276,13 @@ void Aniso_output_controller::add_run(vector<Aniso_solution_data> entry)
     // Create new k run
     solution_data.push_back(entry);
     is_sorted = false;
+    return;
+}
+*/
+
+void Aniso_output_controller::add_run(vector<Aniso_solution_data> entry, int index)
+{
+    solution_data[index] = entry;
     return;
 }
 
