@@ -224,7 +224,7 @@ class Aniso_output_controller
     */
 
     private:
-    vector<vector<Aniso_solution_data>> solution_data;
+    vector<vector<Aniso_solution_data> > solution_data;
     bool is_sorted = true;
 
     public:
@@ -250,6 +250,7 @@ class Aniso_output_controller
     // Output functions
     string get_data_sstream();
 
+    void temp_file_creator(string name);
 };
 
 #endif

@@ -1787,13 +1787,6 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> &zoutput, double k_inv_
   // Recombination (homogeneous + perturbations) equations
   n_rec = 0;
 
-  string end = is_fast ? define_name(".fast.dat") : define_name(".dat");
-
-  //==============================================================================================
-  // setup array in k
-  //==============================================================================================
-  k_inv_Mpc /= const_Mpc;
-
   //==============================================================================================
   // allocate memory
   //==============================================================================================
@@ -2229,7 +2222,8 @@ string Aniso_solution_data::get_data_sstream()
 
 double Aniso_solution_data::Sac()
 {
-    double fac=FOURPI*P_zeta(k)*pow(k/TWOPI, 3);
+    //double fac=FOURPI*P_zeta(k)*pow(k/TWOPI, 3);
+    double fac = 1.0;
 
     double dum=3.0*pow(Theta[1]-v_b/3.0, 2);
     dum+=4.5*pow(Theta[2], 2);
@@ -2353,6 +2347,8 @@ vector<double> Aniso_output_controller::integrated_Sac()
         rVec.push_back(temp_sac);
     }
 
+    for (z_ind=0; z_ind<(int)solution_data[0].size(); z_ind++) cout << solution_data[0][z_ind].get_z() << " " << rVec[z_ind] << endl;
+
     return rVec;
 }
 
@@ -2366,4 +2362,19 @@ string Aniso_output_controller::get_data_sstream()
     }
 
     return rVal.str();
+}
+
+void Aniso_output_controller::temp_file_creator(string name)
+{
+    for (int k=0; k<(int)solution_data.size(); k++)
+    {
+        ofstream ofile;
+        string fname = name + ".k" + int_to_string(k, 0) + ".dat";
+        ofile.open(fname.c_str());
+        if(!ofile) throw_error("CosmoTherm(Aniso_TKite)", "Unable to open output file " + fname, 1);
+        ofile.precision(16);
+        for (int j=0; j<(int)solution_data[k].size(); j++) ofile << solution_data[k][j].get_data_sstream();
+        ofile.close();
+    }
+    return;
 }

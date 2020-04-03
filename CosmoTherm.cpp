@@ -385,7 +385,7 @@ int main(int narg, char *args[])
         Aniso.set_verbosity_anisotropy(parameters.verbosity);
 
         // Even spacing in logz space
-        int num_z_points = 40;
+        int num_z_points = 300;
         vector<double> zvec(num_z_points);
         init_xarr(zstart, zend, &zvec[0], num_z_points, 1);
 
@@ -423,14 +423,10 @@ int main(int narg, char *args[])
 
         vector<double> please_work = output_controller.integrated_Sac();
 
-        for (int k=0; k<(int)please_work.size(); k++) cout << please_work[k] << " ";
-        cout << endl;
+        //for (int k=0; k<(int)please_work.size(); k++) cout << please_work[k] << " ";
+        //cout << endl;
 
-        //ofstream ofile;
-        //ofile.open("outputs.anisotropies/my_test.dat");
-        //if(!ofile) throw_error("CosmoTherm(Aniso_TKite)", "Unable to open output file outputs.anisotropies/my_test.dat", 1);
-        //ofile.precision(16);
-        //ofile << output_controller.get_data_sstream();
+        //output_controller.temp_file_creator("outputs.anisotropies/TK");
     }
 
     else if(parameters.runmode=="Aniso_sing")
