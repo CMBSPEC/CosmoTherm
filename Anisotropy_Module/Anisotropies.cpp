@@ -100,9 +100,18 @@ void Anisotropies::show()
 //==================================================================================================
 // Constructors and Destructors
 //==================================================================================================
-Anisotropies :: Anisotropies(){}
+Anisotropies :: Anisotropies()
+{
+    num_jac=true;
+    include_Pol=true;
+    verbosity=1;
+}
+
 Anisotropies :: Anisotropies(double nSv, double n_runv, Cosmos &cosmos)
 {
+    num_jac=true;
+    include_Pol=true;
+    verbosity=1;
     nS=nSv;
     n_run=n_runv;
     cosm=&cosmos;
@@ -1752,7 +1761,7 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
 //==================================================================================================
 // New solver that works a single kmode, and just updates a solver info (no output here)
 //==================================================================================================
-void Anisotropies::solve_anisotropy_TKite(vector<double> &zoutput, double k_inv_Mpc,
+void Anisotropies::solve_anisotropy_TKite(vector<double> zoutput, double k_inv_Mpc,
                                           vector<Aniso_solution_data> &data_out,
                                           int n_g, int n_N,
                                           bool is_fast)
@@ -2215,15 +2224,36 @@ string Aniso_solution_data::get_data_sstream()
     vector<double> data_vec = this->get_data_vec();
     for (int k=0; k<(int)data_vec.size(); k++)
                             rVal << data_vec[k] << " ";
-    rVal << endl;
+
+    return rVal.str();
+}
+
+// This function creates a header that will make axis labels in python much easier
+// The code is laid out in many lines to later add true/false flags easily
+string Aniso_solution_data::generate_header()
+{
+    stringstream rVal;
+    rVal << "#";
+    rVal << " z";
+    rVal << " k";
+    rVal << " \\Phi";
+    rVal << " \\delta_{dm}";
+    rVal << " v_{dm}";
+    rVal << " \\delta_{b}";
+    rVal << " v_{b}";
+
+    for (int k=0; k<(int)Theta.size(); k++)     rVal << " \\Theta_{" << k << "}";
+    for (int k=0; k<(int)Theta_P.size(); k++)   rVal << " \\Theta^P_{" << k << "}";
+    for (int k=0; k<(int)Nu.size(); k++)        rVal << " \\mathcal{N}_{" << k << "}";
+
+    rVal << " \\Psi";
 
     return rVal.str();
 }
 
 double Aniso_solution_data::Sac()
 {
-    //double fac=FOURPI*P_zeta(k)*pow(k/TWOPI, 3);
-    double fac = 1.0;
+    double fac=FOURPI*P_zeta(k)*pow(k/TWOPI, 3);
 
     double dum=3.0*pow(Theta[1]-v_b/3.0, 2);
     dum+=4.5*pow(Theta[2], 2);
@@ -2237,48 +2267,13 @@ double Aniso_solution_data::Sac()
 // Functions for output controller
 //==================================================================================================
 
-Aniso_output_controller::Aniso_output_controller(int k_entries)
+Aniso_output_controller::Aniso_output_controller(vector<double> zvec_in, vector<double> kvec_in, Anisotropies aniso_in)
 {
-    solution_data = vector<vector<Aniso_solution_data> >(k_entries);
+    zvec = zvec_in;
+    kvec = kvec_in;
+    solution_data = vector<vector<Aniso_solution_data> >(kvec.size());
+    aniso = aniso_in;
 }
-
-/*
-void Aniso_output_controller::add_entry(Aniso_solution_data entry)
-{
-    // Look if k run already exists
-    for (int k=0; k<(int)solution_data.size(); k++)
-    {
-        if (entry.get_k() == solution_data[k][0].get_k())
-        {
-            solution_data[k].push_back(entry);
-            return;
-        }
-    }
-    // Create k run
-    vector<Aniso_solution_data> tempVec;
-    tempVec.push_back(entry);
-    solution_data.push_back(tempVec);
-    is_sorted = false;
-    return;
-}
-
-void Aniso_output_controller::add_run(vector<Aniso_solution_data> entry)
-{
-    // Look if k run already exists
-    for (int k=0; k<(int)solution_data.size(); k++)
-    {
-        if (entry[0].get_k() == solution_data[k][0].get_k())
-        {
-            solution_data[k].insert(solution_data[k].end(), entry.begin(), entry.end());
-            return;
-        }
-    }
-    // Create new k run
-    solution_data.push_back(entry);
-    is_sorted = false;
-    return;
-}
-*/
 
 void Aniso_output_controller::add_run(vector<Aniso_solution_data> entry, int index)
 {
@@ -2290,11 +2285,11 @@ void Aniso_output_controller::show()
 {
     cout << "Aniso_output_controller object with "
     << solution_data.size()
-    << " run(s), of length(s):";
+    << " run(s), of length(s):" << endl;
 
     for (int k=0; k<(int)solution_data.size(); k++)
-    cout << " " << solution_data[k].size()
-    << " (k=" << solution_data[k][0].get_k() << ")";
+                cout << solution_data[k].size()
+                << " (k=" << solution_data[k][0].get_k() << ")\t";
     cout << endl;
     return;
 }
@@ -2331,22 +2326,23 @@ vector<double> Aniso_output_controller::integrated_Sac()
     for (z_ind=0; z_ind<(int)solution_data[0].size(); z_ind++)
     {
         double temp_sac;
+        double z = solution_data[0][z_ind].get_z();
         double kmin = solution_data[0][0].get_k();
         double kmax = solution_data[solution_data.size()-1][0].get_k();
-        // Integarate using a lambda function
-        Integrate_using_Chebyshev(kmin, kmax, 1.0, 1.0,
+        // Integarate using a lambda function, which passes in this object as optional void *pars
+        Integrate_using_Chebyshev(log(kmin), log(kmax), 1.0, 1.0,
                                   [](double k_search, void *pars) -> double
                                   {
                                       Aniso_output_controller *d = (Aniso_output_controller *)pars;
-                                      int k_ind = d->get_k_index(k_search);
+                                      int k_ind = d->get_k_index(exp(k_search));
                                       return d->solution_data[k_ind][d->z_ind].Sac();
                                   },
                                   this,
                                   &neval, &temp_sac);
-        rVec.push_back(temp_sac);
+        // Give Sac in convenient units
+        double dtau_fac=fabs(aniso.cosm->dtau_C_dz(z));
+        rVec.push_back(temp_sac*(1.0+z)*dtau_fac);
     }
-
-    for (z_ind=0; z_ind<(int)solution_data[0].size(); z_ind++) cout << solution_data[0][z_ind].get_z() << " " << rVec[z_ind] << endl;
 
     return rVec;
 }
@@ -2363,8 +2359,10 @@ string Aniso_output_controller::get_data_sstream()
     return rVal.str();
 }
 
-void Aniso_output_controller::temp_file_creator(string name)
+void Aniso_output_controller::k_outputs(string name)
 {
+    if (!is_sorted) sort_by_k();
+
     for (int k=0; k<(int)solution_data.size(); k++)
     {
         ofstream ofile;
@@ -2372,8 +2370,28 @@ void Aniso_output_controller::temp_file_creator(string name)
         ofile.open(fname.c_str());
         if(!ofile) throw_error("CosmoTherm(Aniso_TKite)", "Unable to open output file " + fname, 1);
         ofile.precision(16);
-        for (int j=0; j<(int)solution_data[k].size(); j++) ofile << solution_data[k][j].get_data_sstream();
+
+        ofile << solution_data[k][0].generate_header() << endl;
+        for (int j=0; j<(int)solution_data[k].size(); j++) ofile << solution_data[k][j].get_data_sstream() << endl;
         ofile.close();
     }
+    return;
+}
+
+void Aniso_output_controller::integrated_outputs(string name)
+{
+    ofstream ofile;
+    string fname = name + ".dat";
+    ofile.open(fname.c_str());
+    if(!ofile) throw_error("CosmoTherm(Aniso_TKite)", "Unable to open output file " + fname, 1);
+    ofile.precision(16);
+
+    vector<double> Sac = integrated_Sac();
+
+    ofile << "# z S_{ac}" << endl;
+    for (int j=0; j<(int)zvec.size(); j++)
+                    ofile << solution_data[0][j].get_z() << " " << Sac[j] << endl;
+
+    ofile.close();
     return;
 }

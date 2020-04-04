@@ -64,10 +64,10 @@ private:
     int mem_index_eta;
     int mem_index_kD;
 
-    bool num_jac=true;
-    bool include_Pol=true;
+    bool num_jac;
+    bool include_Pol;
 
-    int verbosity=1;
+    int verbosity;
 
     void define_initial_conditions_adiabatic(double z, double ktau, double *y, int neq);
     void define_initial_conditions_isobaryon(double z, double ktau, double *y, int neq);
@@ -139,7 +139,7 @@ public:
     void ODEdef_anisotropies(int *neq, double *z, double *y, double *f, int col,
                              double kv, Anisotropy_z_data &Az);
 
-    void solve_anisotropy_TKite(vector<double> &zoutput, double k_inv_Mpc,
+    void solve_anisotropy_TKite(vector<double> zoutput, double k_inv_Mpc,
                           vector<Aniso_solution_data> &data_out,
                           int n_gamma=4, int n_Nu=4,
                           bool is_fast=false);
@@ -209,6 +209,8 @@ class Aniso_solution_data
 
     // Show function, data with labels
     void show();
+    // Function to generate an axis label header
+    string generate_header();
     // Function to give an sstream of data
     string get_data_sstream();
 };
@@ -224,19 +226,22 @@ class Aniso_output_controller
     */
 
     private:
+    vector<double> zvec;
+    vector<double> kvec;
     vector<vector<Aniso_solution_data> > solution_data;
     bool is_sorted = true;
+    Anisotropies aniso;
 
     public:
     // Some indices for ease of integrating
-    int z_ind=0, k_ind=0;
+    int z_ind, k_ind;
     // Constructors
-    Aniso_output_controller(int k_entries);
+    Aniso_output_controller(vector<double> zvec_in, vector<double> kvec_in, Anisotropies aniso_obj);
 
     // Accessor functions
-    //void add_entry(Aniso_solution_data entry);
-    //void add_run(vector<Aniso_solution_data> entry);
     void add_run(vector<Aniso_solution_data> entry, int index);
+    vector<double> get_zvec(){ return zvec; }
+    vector<double> get_kvec(){ return kvec; }
     void show();
     int get_k_index(double k_search);
 
@@ -249,7 +254,9 @@ class Aniso_output_controller
     // Output functions
     string get_data_sstream();
 
-    void temp_file_creator(string name);
+    void k_outputs(string name);
+
+    void integrated_outputs(string name);
 };
 
 #endif

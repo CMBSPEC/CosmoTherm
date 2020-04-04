@@ -378,30 +378,26 @@ int main(int narg, char *args[])
         double nS=SPDE_pars.def_PDE_vars.nS;
         double n_run=SPDE_pars.def_PDE_vars.nrun;
 
-        Anisotropies Aniso(nS, n_run, cosmos);
-
-        Aniso.set_perturbation_mode(parameters.pertmode);
-        Aniso.set_verbosity_anisotropy(parameters.verbosity);
+        // Let Chebyshev choose k spacing
+        Integral_data_k IDk;
+        IDk.pmax=(int)(log(1.0*parameters.kpts)/log(2.0)+1);
+        IDk.lgkmin=log(parameters.kmin/const_Mpc);
+        IDk.lgkmax=log(parameters.kmax/const_Mpc);
+        double res=0.0;
+        Integrate_using_Chebyshev(IDk.lgkmin, IDk.lgkmax, -IDk.pmax, 1.0, 1.0,
+            func_kval,
+            &IDk, &IDk.neval, &res);
 
         // Even spacing in logz space
         int num_z_points = 300;
         vector<double> zvec(num_z_points);
         init_xarr(zstart, zend, &zvec[0], num_z_points, 1);
 
-        // Let Chebyshev choose k spacing
-        Integral_data_k IDk;
+        Anisotropies Aniso(nS, n_run, cosmos);
+        Aniso.set_perturbation_mode(parameters.pertmode);
+        Aniso.set_verbosity_anisotropy(parameters.verbosity);
 
-        IDk.pmax=(int)(log(1.0*parameters.kpts)/log(2.0)+1);
-        IDk.lgkmin=log(parameters.kmin/const_Mpc);
-        IDk.lgkmax=log(parameters.kmax/const_Mpc);
-
-        // define vector of kvalues choosing the optimal ones for Chebyshev integration
-        double res=0.0;
-        Integrate_using_Chebyshev(IDk.lgkmin, IDk.lgkmax, -IDk.pmax, 1.0, 1.0,
-                                  func_kval,
-                                  &IDk, &IDk.neval, &res);
-
-        Aniso_output_controller output_controller(pow(2,IDk.pmax)-1);
+        Aniso_output_controller output_controller(zvec, IDk.kvals, Aniso);
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for default(shared)
@@ -409,7 +405,7 @@ int main(int narg, char *args[])
         for (int i=0; i<(int)IDk.kvals.size(); i++)
         {
             vector<Aniso_solution_data> solution_data;
-            Aniso.solve_anisotropy_TKite(zvec,
+            Aniso.solve_anisotropy_TKite(output_controller.get_zvec(),
                                          IDk.kvals[i],
                                          solution_data,
                                          parameters.lmax, parameters.lmax,
@@ -418,15 +414,16 @@ int main(int narg, char *args[])
             output_controller.add_run(solution_data, i);
         }
 
-        output_controller.show();
         output_controller.sort_by_k();
+        output_controller.show();
 
-        vector<double> please_work = output_controller.integrated_Sac();
+        //vector<double> please_work = output_controller.integrated_Sac();
 
         //for (int k=0; k<(int)please_work.size(); k++) cout << please_work[k] << " ";
         //cout << endl;
 
-        //output_controller.temp_file_creator("outputs.anisotropies/TK");
+        output_controller.k_outputs("outputs.anisotropies/TK");
+        output_controller.integrated_outputs("outputs.anisotropies/TK_int");
     }
 
     else if(parameters.runmode=="Aniso_sing")
