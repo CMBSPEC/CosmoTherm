@@ -2180,6 +2180,7 @@ vector<double> Aniso_solution_data::get_data_vec()
     // z k phi delta_dm v_dm delta_b v_b Theta Theta_P Nu Psi
     vector<double> rVec;
     rVec.push_back(z);
+    rVec.push_back(get_a());
     rVec.push_back(k);
     rVec.push_back(phi);
     rVec.push_back(delta_dm);
@@ -2235,6 +2236,7 @@ string Aniso_solution_data::generate_header()
     stringstream rVal;
     rVal << "#";
     rVal << " z";
+    rVal << " a";
     rVal << " k";
     rVal << " \\Phi";
     rVal << " \\delta_{dm}";
@@ -2388,9 +2390,9 @@ void Aniso_output_controller::integrated_outputs(string name)
 
     vector<double> Sac = integrated_Sac();
 
-    ofile << "# z S_{ac}" << endl;
+    ofile << "# z a S_{ac}" << endl;
     for (int j=0; j<(int)zvec.size(); j++)
-                    ofile << solution_data[0][j].get_z() << " " << Sac[j] << endl;
+            ofile << zvec[j] << " " << 1.0/(1.0+zvec[j]) << " " << Sac[j] << endl;
 
     ofile.close();
     return;

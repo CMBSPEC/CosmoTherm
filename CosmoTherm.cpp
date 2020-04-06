@@ -422,7 +422,7 @@ int main(int narg, char *args[])
         //for (int k=0; k<(int)please_work.size(); k++) cout << please_work[k] << " ";
         //cout << endl;
 
-        output_controller.k_outputs("outputs.anisotropies/TK");
+        //output_controller.k_outputs("outputs.anisotropies/TK");
         output_controller.integrated_outputs("outputs.anisotropies/TK_int");
     }
 

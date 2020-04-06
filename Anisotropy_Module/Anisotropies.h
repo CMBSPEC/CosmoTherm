@@ -184,6 +184,7 @@ class Aniso_solution_data
     vector<double> get_Nu(){ return Nu; }
     double get_k(){ return k; }
     double get_z(){ return z; }
+    double get_a(){ return 1.0/(1.0+z); }
     double get_phi(){ return phi; }
     double get_delta_dm(){ return delta_dm; }
     double get_v_dm(){ return v_dm; }
