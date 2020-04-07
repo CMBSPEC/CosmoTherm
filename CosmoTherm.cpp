@@ -379,6 +379,7 @@ int main(int narg, char *args[])
         double n_run=SPDE_pars.def_PDE_vars.nrun;
 
         // Let Chebyshev choose k spacing
+        /*
         Integral_data_k IDk;
         IDk.pmax=(int)(log(1.0*parameters.kpts)/log(2.0)+1);
         IDk.lgkmin=log(parameters.kmin/const_Mpc);
@@ -387,9 +388,13 @@ int main(int narg, char *args[])
         Integrate_using_Chebyshev(IDk.lgkmin, IDk.lgkmax, -IDk.pmax, 1.0, 1.0,
             func_kval,
             &IDk, &IDk.neval, &res);
+        */
+
+        Integral_data_k IDk;
+        IDk.kvals.push_back(parameters.k/const_Mpc);
 
         // Even spacing in logz space
-        int num_z_points = 300;
+        int num_z_points = 100;
         vector<double> zvec(num_z_points);
         init_xarr(zstart, zend, &zvec[0], num_z_points, 1);
 
@@ -417,13 +422,8 @@ int main(int narg, char *args[])
         output_controller.sort_by_k();
         output_controller.show();
 
-        //vector<double> please_work = output_controller.integrated_Sac();
-
-        //for (int k=0; k<(int)please_work.size(); k++) cout << please_work[k] << " ";
-        //cout << endl;
-
-        //output_controller.k_outputs("outputs.anisotropies/TK");
-        output_controller.integrated_outputs("outputs.anisotropies/TK_int");
+        output_controller.k_outputs("outputs.anisotropies/TK");
+        //output_controller.integrated_outputs("outputs.anisotropies/TK_int");
     }
 
     else if(parameters.runmode=="Aniso_sing")

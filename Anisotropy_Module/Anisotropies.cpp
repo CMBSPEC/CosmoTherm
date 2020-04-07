@@ -1779,13 +1779,13 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> zoutput, double k_inv_M
   int neq= 5; //Before one could not comment out one of the species without breaking the subsequent one. [ARAVE] REMOVE COMMENT AFTER PULL
 
   // Neutrino equations
-  index_Nu= neq;
-  n_Nu= (int)max(n_N, 4);
+  index_Nu = neq;
+  n_Nu = (int)max(n_N, 4);
   neq += n_Nu;
 
   // Photons equations
-  index_gamma= neq;
-  n_gamma= (int)max(n_g, 4);
+  index_gamma = neq;
+  n_gamma = (int)max(n_g, 4);
   neq += n_gamma;
 
   // Polarization recombination equations
@@ -1810,7 +1810,7 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> zoutput, double k_inv_M
   Sz.y .resize(neq, 0.0);
   Sz.dy.resize(neq, 0.0);
 
-  //Initialize standard tollerance
+  //Initialize standard tolerance
   tols.rel.resize(neq, 1.0e-4); //[TODO] should we remove the hardcoded precision parameters?
   tols.abs.resize(neq, 1.0e-40);
 
