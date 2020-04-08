@@ -64,9 +64,6 @@ private:
     int mem_index_eta;
     int mem_index_kD;
 
-    bool num_jac;
-    bool include_Pol;
-
     int verbosity;
 
     void define_initial_conditions_adiabatic(double z, double ktau, double *y, int neq);

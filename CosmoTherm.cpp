@@ -378,52 +378,67 @@ int main(int narg, char *args[])
         double nS=SPDE_pars.def_PDE_vars.nS;
         double n_run=SPDE_pars.def_PDE_vars.nrun;
 
-        // Let Chebyshev choose k spacing
-        /*
         Integral_data_k IDk;
+        /*
+        // Let Chebyshev choose k spacing
         IDk.pmax=(int)(log(1.0*parameters.kpts)/log(2.0)+1);
-        IDk.lgkmin=log(parameters.kmin/const_Mpc);
-        IDk.lgkmax=log(parameters.kmax/const_Mpc);
+        IDk.lgkmin=log(parameters.kmin);
+        IDk.lgkmax=log(parameters.kmax);
         double res=0.0;
         Integrate_using_Chebyshev(IDk.lgkmin, IDk.lgkmax, -IDk.pmax, 1.0, 1.0,
             func_kval,
             &IDk, &IDk.neval, &res);
         */
 
-        Integral_data_k IDk;
-        IDk.kvals.push_back(parameters.k/const_Mpc);
+        // Even spacing in logk space
+        IDk.kvals = vector<double>(parameters.kpts);
+        init_xarr(parameters.kmin, parameters.kmax, &IDk.kvals[0], parameters.kpts, 1);
+
+        // Single k
+        //IDk.kvals.push_back(parameters.k/const_Mpc);
 
         // Even spacing in logz space
-        int num_z_points = 100;
+        int num_z_points = 1000;
         vector<double> zvec(num_z_points);
         init_xarr(zstart, zend, &zvec[0], num_z_points, 1);
 
+        // Create Anisotropies object (contains solver methods)
         Anisotropies Aniso(nS, n_run, cosmos);
         Aniso.set_perturbation_mode(parameters.pertmode);
         Aniso.set_verbosity_anisotropy(parameters.verbosity);
 
+        // Create output controller object (Contains data and all output methods)
         Aniso_output_controller output_controller(zvec, IDk.kvals, Aniso);
 
 #ifdef OPENMP_ACTIVATED
-#pragma omp parallel for default(shared)
+#pragma omp parallel for schedule(dynamic), default(shared)
 #endif
         for (int i=0; i<(int)IDk.kvals.size(); i++)
         {
+            // Create output vector
             vector<Aniso_solution_data> solution_data;
+            // Run simulation
             Aniso.solve_anisotropy_TKite(output_controller.get_zvec(),
                                          IDk.kvals[i],
                                          solution_data,
                                          parameters.lmax, parameters.lmax,
                                          false);
 
+            // Add data to output controller
             output_controller.add_run(solution_data, i);
+
+            // Print out status update
+            cout << i+1 << "/" << (int)IDk.kvals.size() << "~"
+                 << 100*(i+1)/(int)IDk.kvals.size() << "%" << endl;
         }
+
+
 
         output_controller.sort_by_k();
         output_controller.show();
 
-        output_controller.k_outputs("outputs.anisotropies/TK");
-        //output_controller.integrated_outputs("outputs.anisotropies/TK_int");
+        output_controller.k_outputs(parameters.path + "k." + parameters.addname);
+        //output_controller.integrated_outputs(parameters.path + "int." + parameters.end);
     }
 
     else if(parameters.runmode=="Aniso_sing")

@@ -36,7 +36,7 @@
 using namespace std;
 using namespace ODE_solver;
 
-bool num_jac=true;
+bool num_jac=false;
 bool include_Pol=true;
 
 int pert_mode=0;  // 0: adiabatic
@@ -102,15 +102,11 @@ void Anisotropies::show()
 //==================================================================================================
 Anisotropies :: Anisotropies()
 {
-    num_jac=true;
-    include_Pol=true;
     verbosity=1;
 }
 
 Anisotropies :: Anisotropies(double nSv, double n_runv, Cosmos &cosmos)
 {
-    num_jac=true;
-    include_Pol=true;
     verbosity=1;
     nS=nSv;
     n_run=n_runv;
@@ -833,7 +829,7 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
     // array dimensions
     //==============================================================================================
     // total number of equations
-    int neq= 5; //Before one could not comment out one of the species without breaking the subsequent one. [ARAVE] REMOVE COMMENT AFTER PULL
+    int neq= 5;
 
     // Neutrino equations
     index_Nu= neq;
@@ -1770,6 +1766,7 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> zoutput, double k_inv_M
 
   Anisotropies_ptr=this;
   verbosity = Anisotropies_ptr->verbosity;
+  k_inv_Mpc/=const_Mpc;
 
   //==============================================================================================
   // array dimensions
@@ -1812,7 +1809,7 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> zoutput, double k_inv_M
 
   //Initialize standard tolerance
   tols.rel.resize(neq, 1.0e-4); //[TODO] should we remove the hardcoded precision parameters?
-  tols.abs.resize(neq, 1.0e-40);
+  tols.abs.resize(neq, 1.0e-20);
 
   D.Az.zv=-1.0;
   D.kv=k_inv_Mpc;
@@ -1821,9 +1818,9 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> zoutput, double k_inv_M
   //==============================================================================================
   // redshift loop variables
   //==============================================================================================
-  double dzmax_fac=1.0e-1, dzmin_fac=1.0e-6; //[TODO] put these in precision ifile!
+  double dzmax_fac=0.2, dzmin_fac=1.0e-5; //[TODO] put these in precision ifile!
   double zin=zoutput[0];
-  int maxorder=5;
+  int maxorder=6;
 
   //==============================================================================================
   // Initialise perturbation
