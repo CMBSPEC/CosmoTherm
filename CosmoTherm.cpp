@@ -379,7 +379,7 @@ int main(int narg, char *args[])
         double n_run=SPDE_pars.def_PDE_vars.nrun;
 
         Integral_data_k IDk;
-        /*
+        ///*
         // Let Chebyshev choose k spacing
         IDk.pmax=(int)(log(1.0*parameters.kpts)/log(2.0)+1);
         IDk.lgkmin=log(parameters.kmin);
@@ -388,11 +388,11 @@ int main(int narg, char *args[])
         Integrate_using_Chebyshev(IDk.lgkmin, IDk.lgkmax, -IDk.pmax, 1.0, 1.0,
             func_kval,
             &IDk, &IDk.neval, &res);
-        */
+        //*/
 
         // Even spacing in logk space
-        IDk.kvals = vector<double>(parameters.kpts);
-        init_xarr(parameters.kmin, parameters.kmax, &IDk.kvals[0], parameters.kpts, 1);
+        //IDk.kvals = vector<double>(parameters.kpts);
+        //init_xarr(parameters.kmin, parameters.kmax, &IDk.kvals[0], parameters.kpts, 1);
 
         // Single k
         //IDk.kvals.push_back(parameters.k/const_Mpc);
@@ -433,12 +433,11 @@ int main(int narg, char *args[])
         }
 
 
-
         output_controller.sort_by_k();
         output_controller.show();
 
-        output_controller.k_outputs(parameters.path + "k." + parameters.addname);
-        //output_controller.integrated_outputs(parameters.path + "int." + parameters.end);
+        //output_controller.k_outputs(parameters.path + "k." + parameters.addname);
+        output_controller.integrated_outputs(parameters.path + "int." + parameters.addname);
     }
 
     else if(parameters.runmode=="Aniso_sing")

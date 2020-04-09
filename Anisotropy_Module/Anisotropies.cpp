@@ -2298,9 +2298,9 @@ int Aniso_output_controller::get_k_index(double k_search)
     if (!is_sorted) sort_by_k();
 
     for (int i=solution_data.size()-1; i>=0; i--)
-        if (k_search >= solution_data[i][0].get_k() || i==0)
-            return i;
+        if (k_search >= solution_data[i][0].get_k() || i==0) return i;
 
+    // This should never happen
     return -1;
 }
 
@@ -2320,8 +2320,9 @@ vector<double> Aniso_output_controller::integrated_Sac()
 {
     if (!is_sorted) sort_by_k();
 
-    int neval;
     vector<double> rVec;
+
+    int neval;
     for (z_ind=0; z_ind<(int)solution_data[0].size(); z_ind++)
     {
         double temp_sac;
@@ -2333,14 +2334,16 @@ vector<double> Aniso_output_controller::integrated_Sac()
                                   [](double k_search, void *pars) -> double
                                   {
                                       Aniso_output_controller *d = (Aniso_output_controller *)pars;
-                                      int k_ind = d->get_k_index(exp(k_search));
+                                      //int k_ind = d->get_k_index(exp(k_search));
+                                      long unsigned k_ind;
+                                      locate_JC(&d->kvec[0], d->kvec.size(), exp(k_search), &k_ind);
                                       return d->solution_data[k_ind][d->z_ind].Sac();
                                   },
                                   this,
                                   &neval, &temp_sac);
         // Give Sac in convenient units
         double dtau_fac=fabs(aniso.cosm->dtau_C_dz(z));
-        rVec.push_back(temp_sac*(1.0+z)*dtau_fac);
+        rVec.push_back(temp_sac);
     }
 
     return rVec;
@@ -2387,9 +2390,16 @@ void Aniso_output_controller::integrated_outputs(string name)
 
     vector<double> Sac = integrated_Sac();
 
-    ofile << "# z a S_{ac}" << endl;
+    ofile << "# z a dtau-C-dz H S_{ac}" << endl;
     for (int j=0; j<(int)zvec.size(); j++)
-            ofile << zvec[j] << " " << 1.0/(1.0+zvec[j]) << " " << Sac[j] << endl;
+    {
+        double zz = zvec[j];
+        ofile << zz << " "
+        << 1.0/(1.0+zz) << " "
+        << aniso.cosm->dtau_C_dz(zz) << " "
+        << aniso.cosm->H(zz) << " "
+        << Sac[j] << endl;
+    }
 
     ofile.close();
     return;
