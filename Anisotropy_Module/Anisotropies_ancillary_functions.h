@@ -54,19 +54,6 @@ double y_av_approx_sup(double z, double nS, double kcut, Cosmos &cosm);
 double P_zeta(double k); // [ARAVE] useless wrapper
 
 //==================================================================================================
-struct Integral_data_k
-{
-    vector<double> kvals;
-    int pmax, neval;
-    double lgkmin, lgkmax;
-
-    Integral_data_k()
-    {
-        kvals.clear();
-        pmax=neval=0;
-        lgkmin=lgkmax=0.0;
-    }
-};
 
 double interpolate_power_betac2(double logkv, void *);
 
