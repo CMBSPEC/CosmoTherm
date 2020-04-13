@@ -23,7 +23,29 @@ using namespace ODE_solver;
 double func_kval(double logkv, void *pars);
 
 //==================================================================================================
+// Forward declare all classes
 class Aniso_solution_data;
+struct Integral_data_k;
+struct Anisotropy_z_data;
+struct Anisotropy_z_data_ODE_Solver;
+class Anisotropies;
+class Aniso_solution_data;
+class Aniso_output_controller;
+//==================================================================================================
+
+struct Integral_data_k
+{
+    vector<double> kvals;
+    int pmax, neval;
+    double lgkmin, lgkmax;
+
+    Integral_data_k()
+    {
+        kvals.clear();
+        pmax=neval=0;
+        lgkmin=lgkmax=0.0;
+    }
+};
 
 struct Anisotropy_z_data
 {
@@ -229,12 +251,14 @@ class Aniso_output_controller
     vector<vector<Aniso_solution_data> > solution_data;
     bool is_sorted = true;
     Anisotropies aniso;
+    Integral_data_k IDk;
 
     public:
     // Some indices for ease of integrating
     int z_ind, k_ind;
     // Constructors
-    Aniso_output_controller(vector<double> zvec_in, vector<double> kvec_in, Anisotropies aniso_obj);
+    Aniso_output_controller(vector<double> zvec_in, Integral_data_k IDk_in,
+                            Anisotropies aniso_obj);
 
     // Accessor functions
     void add_run(vector<Aniso_solution_data> entry, int index);

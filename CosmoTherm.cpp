@@ -374,25 +374,20 @@ int main(int narg, char *args[])
     {
         print_message(" Starting perturbation computation");
 
-        parameters.path+="Aniso";
+        parameters.path+="Aniso.";
         double nS=SPDE_pars.def_PDE_vars.nS;
         double n_run=SPDE_pars.def_PDE_vars.nrun;
 
         Integral_data_k IDk;
-        ///*
-        // Let Chebyshev choose k spacing
         IDk.pmax=(int)(log(1.0*parameters.kpts)/log(2.0)+1);
-        IDk.lgkmin=log(parameters.kmin);
-        IDk.lgkmax=log(parameters.kmax);
+        IDk.lgkmin=log(parameters.kmin/const_Mpc);
+        IDk.lgkmax=log(parameters.kmax/const_Mpc);
+
+        // Let Chebyshev choose k spacing
         double res=0.0;
         Integrate_using_Chebyshev(IDk.lgkmin, IDk.lgkmax, -IDk.pmax, 1.0, 1.0,
             func_kval,
             &IDk, &IDk.neval, &res);
-        //*/
-
-        // Even spacing in logk space
-        //IDk.kvals = vector<double>(parameters.kpts);
-        //init_xarr(parameters.kmin, parameters.kmax, &IDk.kvals[0], parameters.kpts, 1);
 
         // Single k
         //IDk.kvals.push_back(parameters.k/const_Mpc);
@@ -408,10 +403,10 @@ int main(int narg, char *args[])
         Aniso.set_verbosity_anisotropy(parameters.verbosity);
 
         // Create output controller object (Contains data and all output methods)
-        Aniso_output_controller output_controller(zvec, IDk.kvals, Aniso);
+        Aniso_output_controller output_controller(zvec, IDk, Aniso);
 
 #ifdef OPENMP_ACTIVATED
-#pragma omp parallel for schedule(dynamic), default(shared)
+#pragma omp parallel for schedule(dynamic,1), default(shared)
 #endif
         for (int i=0; i<(int)IDk.kvals.size(); i++)
         {

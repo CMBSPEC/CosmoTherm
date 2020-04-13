@@ -1409,7 +1409,7 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
                 //============================================================================
                 double dtau_fac=fabs(cosm->dtau_C_dz(zout));
 
-                ofilezsource << 1.0/(1.0+zout);
+                ofilezsource << zout << " " << 1.0/(1.0+zout);
 
                 double Sac=0;
                 Integrate_using_Chebyshev(IDk.lgkmin, IDk.lgkmax, -IDk.pmax, 1.0, 1.0,
@@ -1762,11 +1762,10 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> zoutput, double k_inv_M
                                           int n_g, int n_N,
                                           bool is_fast)
 {
-  cout << " Computing solution for k= " << k_inv_Mpc << " Mpc^-1 " << endl;
+  cout << " Computing solution for k= " << k_inv_Mpc*const_Mpc << " Mpc^-1 " << endl;
 
   Anisotropies_ptr=this;
   verbosity = Anisotropies_ptr->verbosity;
-  k_inv_Mpc/=const_Mpc;
 
   //==============================================================================================
   // array dimensions
@@ -2266,11 +2265,13 @@ double Aniso_solution_data::Sac()
 // Functions for output controller
 //==================================================================================================
 
-Aniso_output_controller::Aniso_output_controller(vector<double> zvec_in, vector<double> kvec_in, Anisotropies aniso_in)
+Aniso_output_controller::Aniso_output_controller(vector<double> zvec_in,
+                                                 Integral_data_k IDk_in,
+                                                 Anisotropies aniso_in)
 {
     zvec = zvec_in;
-    kvec = kvec_in;
-    solution_data = vector<vector<Aniso_solution_data> >(kvec.size());
+    IDk = IDk_in;
+    solution_data = vector<vector<Aniso_solution_data> >(IDk.kvals.size());
     aniso = aniso_in;
 }
 
@@ -2322,7 +2323,6 @@ vector<double> Aniso_output_controller::integrated_Sac()
 
     vector<double> rVec;
 
-    int neval;
     for (z_ind=0; z_ind<(int)solution_data[0].size(); z_ind++)
     {
         double temp_sac;
@@ -2330,20 +2330,19 @@ vector<double> Aniso_output_controller::integrated_Sac()
         double kmin = solution_data[0][0].get_k();
         double kmax = solution_data[solution_data.size()-1][0].get_k();
         // Integarate using a lambda function, which passes in this object as optional void *pars
-        Integrate_using_Chebyshev(log(kmin), log(kmax), 1.0, 1.0,
+        Integrate_using_Chebyshev(IDk.lgkmin, IDk.lgkmax, -IDk.pmax, 1.0, 1.0,
                                   [](double k_search, void *pars) -> double
                                   {
                                       Aniso_output_controller *d = (Aniso_output_controller *)pars;
-                                      //int k_ind = d->get_k_index(exp(k_search));
                                       long unsigned k_ind;
-                                      locate_JC(&d->kvec[0], d->kvec.size(), exp(k_search), &k_ind);
+                                      locate_JC(&d->IDk.kvals[0], d->IDk.kvals.size(), exp(k_search), &k_ind);
                                       return d->solution_data[k_ind][d->z_ind].Sac();
                                   },
                                   this,
-                                  &neval, &temp_sac);
+                                  &IDk.neval, &temp_sac);
         // Give Sac in convenient units
         double dtau_fac=fabs(aniso.cosm->dtau_C_dz(z));
-        rVec.push_back(temp_sac);
+        rVec.push_back(temp_sac*dtau_fac*(1+z));
     }
 
     return rVec;
@@ -2390,14 +2389,12 @@ void Aniso_output_controller::integrated_outputs(string name)
 
     vector<double> Sac = integrated_Sac();
 
-    ofile << "# z a dtau-C-dz H S_{ac}" << endl;
+    ofile << "# z a S_{ac}" << endl;
     for (int j=0; j<(int)zvec.size(); j++)
     {
         double zz = zvec[j];
         ofile << zz << " "
         << 1.0/(1.0+zz) << " "
-        << aniso.cosm->dtau_C_dz(zz) << " "
-        << aniso.cosm->H(zz) << " "
         << Sac[j] << endl;
     }
 
