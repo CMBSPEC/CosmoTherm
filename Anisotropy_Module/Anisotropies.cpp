@@ -1437,6 +1437,7 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
                 // output of source terms
                 //============================================================================
                 ofilezsource << " " << Sac*dtau_fac;
+                ofilezsource << " " << -0.5*TPol*dtau_fac*(1.0+zout);
                 if (verbosity > 0) cout << " total heating all(!): " << Sac*dtau_fac << endl;
 
                 // just set S = 0 at low redshifts...
@@ -1808,7 +1809,7 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> zoutput, double k_inv_M
 
   //Initialize standard tolerance
   tols.rel.resize(neq, 1.0e-4); //[TODO] should we remove the hardcoded precision parameters?
-  tols.abs.resize(neq, 1.0e-20);
+  tols.abs.resize(neq, 1.0e-30);
 
   D.Az.zv=-1.0;
   D.kv=k_inv_Mpc;
@@ -2299,7 +2300,7 @@ int Aniso_output_controller::get_k_index(double k_search)
     if (!is_sorted) sort_by_k();
 
     for (int i=solution_data.size()-1; i>=0; i--)
-        if (k_search >= solution_data[i][0].get_k() || i==0) return i;
+        if (k_search == solution_data[i][0].get_k() || i==0) return i;
 
     // This should never happen
     return -1;
@@ -2308,13 +2309,12 @@ int Aniso_output_controller::get_k_index(double k_search)
 void Aniso_output_controller::sort_by_k()
 {
     sort(solution_data.begin(), solution_data.end(),
-    [](vector<Aniso_solution_data> a, vector<Aniso_solution_data> b)
-    {
-        return a[0].get_k() < b[0].get_k();
-    }
-);
-is_sorted = true;
-return;
+        [](vector<Aniso_solution_data> a, vector<Aniso_solution_data> b)
+        {
+            return a[0].get_k() < b[0].get_k();
+        });
+    is_sorted = true;
+    return;
 }
 
 vector<double> Aniso_output_controller::integrated_Sac()
@@ -2322,20 +2322,21 @@ vector<double> Aniso_output_controller::integrated_Sac()
     if (!is_sorted) sort_by_k();
 
     vector<double> rVec;
+    double kmin = solution_data[0][0].get_k();
+    double kmax = solution_data[solution_data.size()-1][0].get_k();
 
     for (z_ind=0; z_ind<(int)solution_data[0].size(); z_ind++)
     {
         double temp_sac;
         double z = solution_data[0][z_ind].get_z();
-        double kmin = solution_data[0][0].get_k();
-        double kmax = solution_data[solution_data.size()-1][0].get_k();
         // Integarate using a lambda function, which passes in this object as optional void *pars
         Integrate_using_Chebyshev(IDk.lgkmin, IDk.lgkmax, -IDk.pmax, 1.0, 1.0,
                                   [](double k_search, void *pars) -> double
                                   {
                                       Aniso_output_controller *d = (Aniso_output_controller *)pars;
-                                      long unsigned k_ind;
-                                      locate_JC(&d->IDk.kvals[0], d->IDk.kvals.size(), exp(k_search), &k_ind);
+                                      int k_ind = d->get_k_index(exp(k_search));
+                                      //long unsigned k_ind;
+                                      //locate_JC(&d->IDk.kvals[0], d->IDk.kvals.size(), exp(k_search), &k_ind);
                                       return d->solution_data[k_ind][d->z_ind].Sac();
                                   },
                                   this,

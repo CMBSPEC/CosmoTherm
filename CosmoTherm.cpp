@@ -386,8 +386,8 @@ int main(int narg, char *args[])
         // Let Chebyshev choose k spacing
         double res=0.0;
         Integrate_using_Chebyshev(IDk.lgkmin, IDk.lgkmax, -IDk.pmax, 1.0, 1.0,
-            func_kval,
-            &IDk, &IDk.neval, &res);
+                                    func_kval,
+                                    &IDk, &IDk.neval, &res);
 
         // Single k
         //IDk.kvals.push_back(parameters.k/const_Mpc);
