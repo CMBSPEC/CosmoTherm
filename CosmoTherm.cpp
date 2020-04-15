@@ -390,9 +390,11 @@ int main(int narg, char *args[])
                                     &IDk, &IDk.neval, &res);
 
         // Single k
+        // [TODO] Implement this as its own run mode
         //IDk.kvals.push_back(parameters.k/const_Mpc);
 
         // Even spacing in logz space
+        // [TODO] Add zpts to the runfile
         int num_z_points = 1000;
         vector<double> zvec(num_z_points);
         init_xarr(zstart, zend, &zvec[0], num_z_points, 1);
@@ -423,7 +425,8 @@ int main(int narg, char *args[])
             output_controller.add_run(solution_data, i);
 
             // Print out status update
-            cout << i+1 << "/" << (int)IDk.kvals.size() << "~"
+            // (will be slightly out of order, but gives an idea of time)
+            cout << " " << i+1 << "/" << (int)IDk.kvals.size() << "~"
                  << 100*(i+1)/(int)IDk.kvals.size() << "%" << endl;
         }
 

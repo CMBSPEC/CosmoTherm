@@ -1763,125 +1763,128 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> zoutput, double k_inv_M
                                           int n_g, int n_N,
                                           bool is_fast)
 {
-  cout << " Computing solution for k= " << k_inv_Mpc*const_Mpc << " Mpc^-1 " << endl;
+    cout << " Computing solution for k= " << k_inv_Mpc*const_Mpc << " Mpc^-1 " << endl;
 
-  Anisotropies_ptr=this;
-  verbosity = Anisotropies_ptr->verbosity;
+    // COULD BE DANGEROUS IN PARALLEL
+    // This global pointer is still used for Anisotropies_ancillary_functions to
+    // access the anisotropies object. My proposal would be to make most of them
+    // functions methods, and avoid this.
+    Anisotropies_ptr=this;
+    verbosity = this->verbosity;
 
-  //==============================================================================================
-  // array dimensions
-  //==============================================================================================
-  // TODO Could move somewhere better?!
-  // total number of equations
-  int neq= 5; //Before one could not comment out one of the species without breaking the subsequent one. [ARAVE] REMOVE COMMENT AFTER PULL
+    //==============================================================================================
+    // array dimensions
+    //==============================================================================================
+    // [TODO] Could move somewhere better?!
+    // Total number of equations
+    int neq= 5;
 
-  // Neutrino equations
-  index_Nu = neq;
-  n_Nu = (int)max(n_N, 4);
-  neq += n_Nu;
+    // Neutrino equations
+    index_Nu = neq;
+    n_Nu = (int)max(n_N, 4);
+    neq += n_Nu;
 
-  // Photons equations
-  index_gamma = neq;
-  n_gamma = (int)max(n_g, 4);
-  neq += n_gamma;
+    // Photons equations
+    index_gamma = neq;
+    n_gamma = (int)max(n_g, 4);
+    neq += n_gamma;
 
-  // Polarization recombination equations
-  index_gamma_P= neq;
-  n_gamma_P= n_gamma;
-  neq += n_gamma_P;
+    // Polarization recombination equations
+    index_gamma_P= neq;
+    n_gamma_P= n_gamma;
+    neq += n_gamma_P;
 
-  // Recombination (homogeneous + perturbations) equations
-  n_rec = 0;
+    // Recombination (homogeneous + perturbations) equations
+    n_rec = 0;
 
-  //==============================================================================================
-  // allocate memory
-  //==============================================================================================
-  ODE_solver_Solution Sz;
-  ODE_solver_accuracies tols;
-  ODE_Solver_data ODE_Solver_info;
-  Anisotropy_z_data_ODE_Solver D;
+    //==============================================================================================
+    // allocate memory
+    //==============================================================================================
+    ODE_solver_Solution Sz;
+    ODE_solver_accuracies tols;
+    ODE_Solver_data ODE_Solver_info;
+    Anisotropy_z_data_ODE_Solver D;
 
-  Sz.neq = neq;
+    Sz.neq = neq;
 
-  //Initialize solutions and derivatives
-  Sz.y .resize(neq, 0.0);
-  Sz.dy.resize(neq, 0.0);
+    //Initialize solutions and derivatives
+    Sz.y .resize(neq, 0.0);
+    Sz.dy.resize(neq, 0.0);
 
-  //Initialize standard tolerance
-  tols.rel.resize(neq, 1.0e-4); //[TODO] should we remove the hardcoded precision parameters?
-  tols.abs.resize(neq, 1.0e-30);
+    //Initialize standard tolerance
+    tols.rel.resize(neq, 1.0e-4); //[TODO] should we remove the hardcoded precision parameters?
+    tols.abs.resize(neq, 1.0e-30);
 
-  D.Az.zv=-1.0;
-  D.kv=k_inv_Mpc;
-  ODE_Solver_info.p=&D;
+    D.Az.zv=-1.0;
+    D.kv=k_inv_Mpc;
+    ODE_Solver_info.p=&D;
 
-  //==============================================================================================
-  // redshift loop variables
-  //==============================================================================================
-  double dzmax_fac=0.2, dzmin_fac=1.0e-5; //[TODO] put these in precision ifile!
-  double zin=zoutput[0];
-  int maxorder=6;
+    //==============================================================================================
+    // redshift loop variables
+    //==============================================================================================
+    double dzmax_fac=0.2, dzmin_fac=1.0e-5; //[TODO] put these in precision ifile!
+    double zin=zoutput[0];
+    int maxorder=6;
 
-  //==============================================================================================
-  // Initialise perturbation
-  //==============================================================================================
-  Sz.z=zin;
-  define_initial_conditions(zin, k_inv_Mpc*eta_loc(zin), &(Sz.y[0]), neq);
+    //==============================================================================================
+    // Initialise perturbation
+    //==============================================================================================
+    Sz.z=zin;
+    define_initial_conditions(zin, k_inv_Mpc*eta_loc(zin), &(Sz.y[0]), neq);
 
-  ODE_Solver_info.reset_Solver_Info();
-  ODE_Solver_set_up_solution_and_memory(Sz, tols,
+    ODE_Solver_info.reset_Solver_Info();
+    ODE_Solver_set_up_solution_and_memory(Sz, tols,
                                         ODE_Solver_info,
                                         glob_ODEdef_anisotropies,
                                         num_jac);
 
-  data_out.push_back( Aniso_solution_data(Sz, D, *this) );
+    data_out.push_back( Aniso_solution_data(Sz, D, *this) );
 
   //==============================================================================================
   // Start main loop
   //==============================================================================================
-  for (int z_counter=1; z_counter<(int)zoutput.size(); z_counter++){
-    // Set target z
-    double ze = zoutput[z_counter];
-    if (verbosity > 0) cout << "Starting loop with ze=" << ze << "." << endl;
+    for (int z_counter=1; z_counter<(int)zoutput.size(); z_counter++){
+        double ze = zoutput[z_counter];
+        if (verbosity > 0) cout << "Starting loop with ze=" << ze << "." << endl;
 
-    //================================================================================
-    // do time-step
-    //================================================================================
-    ODE_Solver_Solve_history_PDE_ODE_OAE(zin, ze,
-                                          dzmin_fac*fabs(ze-zin),
-                                          dzmax_fac*fabs(ze-zin),
-                                          Sz, ODE_Solver_info,
-                                          neq, 0, maxorder);
+        //================================================================================
+        // do time-step
+        //================================================================================
+        ODE_Solver_Solve_history_PDE_ODE_OAE(zin, ze,
+                                            dzmin_fac*fabs(ze-zin),
+                                            dzmax_fac*fabs(ze-zin),
+                                            Sz, ODE_Solver_info,
+                                            neq, 0, maxorder);
 
-    data_out.push_back( Aniso_solution_data(Sz, D, *this) );
+        data_out.push_back( Aniso_solution_data(Sz, D, *this) );
 
-    //================================================================================
-    // Print information to screen
-    //================================================================================
-    if(verbosity > 0)
-    {
-        double k_horizon=1.0/cosm->r_s(ze);
-        double kD=cosm->k_D(ze);
-        cout << " redshift= " << ze
-             << " sound horizon scale= " << k_horizon*const_Mpc
-             << " Mpc^-1 and damping scale kD= " << kD*const_Mpc << " Mpc^-1 "
-             << " ( k= " << k_inv_Mpc*const_Mpc  << " ) "
-             << " phi= " << Sz.y[0]
-             << endl;
+        //================================================================================
+        // Print information to screen
+        //================================================================================
+        if(verbosity > 0)
+        {
+            double k_horizon=1.0/cosm->r_s(ze);
+            double kD=cosm->k_D(ze);
+            cout << " redshift= " << ze
+                 << " sound horizon scale= " << k_horizon*const_Mpc
+                 << " Mpc^-1 and damping scale kD= " << kD*const_Mpc << " Mpc^-1 "
+                 << " ( k= " << k_inv_Mpc*const_Mpc  << " ) "
+                 << " phi= " << Sz.y[0]
+                 << endl;
+        }
+
+        zin=ze;
     }
 
-    zin=ze;
-  }
 
+    // Clear memory and free structures
+    Sz.clear();
+    tols.clear();
+    ODE_Solver_info.clear();
 
-  // Clear memory and free structures
-  Sz.clear();
-  tols.clear();
-  ODE_Solver_info.clear();
+    cout << " Done." << endl << endl;
 
-  cout << "\nDone." << endl << endl;
-
-  return;
+    return;
 }
 
 //==================================================================================================
@@ -2250,6 +2253,7 @@ string Aniso_solution_data::generate_header()
     return rVal.str();
 }
 
+// Returns the Sac at a given z for a given k
 double Aniso_solution_data::Sac()
 {
     double fac=FOURPI*P_zeta(k)*pow(k/TWOPI, 3);
@@ -2286,11 +2290,10 @@ void Aniso_output_controller::show()
 {
     cout << "Aniso_output_controller object with "
     << solution_data.size()
-    << " run(s), of length(s):" << endl;
+    << " run(s), of length " << zvec.size() << ":" << endl;
 
     for (int k=0; k<(int)solution_data.size(); k++)
-                cout << solution_data[k].size()
-                << " (k=" << solution_data[k][0].get_k() << ")\t";
+            cout << " (k=" << solution_data[k][0].get_k()*const_Mpc << ")\t";
     cout << endl;
     return;
 }
@@ -2303,6 +2306,7 @@ int Aniso_output_controller::get_k_index(double k_search)
         if (k_search == solution_data[i][0].get_k() || i==0) return i;
 
     // This should never happen
+    throw_error("output_controller::get_k_index","Could not find requested k value!",1);
     return -1;
 }
 
@@ -2322,8 +2326,6 @@ vector<double> Aniso_output_controller::integrated_Sac()
     if (!is_sorted) sort_by_k();
 
     vector<double> rVec;
-    double kmin = solution_data[0][0].get_k();
-    double kmax = solution_data[solution_data.size()-1][0].get_k();
 
     for (z_ind=0; z_ind<(int)solution_data[0].size(); z_ind++)
     {
@@ -2335,8 +2337,6 @@ vector<double> Aniso_output_controller::integrated_Sac()
                                   {
                                       Aniso_output_controller *d = (Aniso_output_controller *)pars;
                                       int k_ind = d->get_k_index(exp(k_search));
-                                      //long unsigned k_ind;
-                                      //locate_JC(&d->IDk.kvals[0], d->IDk.kvals.size(), exp(k_search), &k_ind);
                                       return d->solution_data[k_ind][d->z_ind].Sac();
                                   },
                                   this,
@@ -2361,6 +2361,7 @@ string Aniso_output_controller::get_data_sstream()
     return rVal.str();
 }
 
+// Output function that returns all data for all k modes
 void Aniso_output_controller::k_outputs(string name)
 {
     if (!is_sorted) sort_by_k();
@@ -2380,6 +2381,7 @@ void Aniso_output_controller::k_outputs(string name)
     return;
 }
 
+// Output function that returns data integrated over kmodes
 void Aniso_output_controller::integrated_outputs(string name)
 {
     ofstream ofile;
