@@ -88,6 +88,7 @@ private:
 
     int verbosity;
 
+
     void define_initial_conditions_adiabatic(double z, double ktau, double *y, int neq);
     void define_initial_conditions_isobaryon(double z, double ktau, double *y, int neq);
     void define_initial_conditions_isoCDM(double z, double ktau, double *y, int neq);
@@ -109,12 +110,16 @@ private:
     void close_output_files(vector<ofstream> &ofile);
 
 public:
+    // [TKITE] New test vars
+    double kv;
+    Anisotropy_z_data Az;
+    double Amplitude=1.0;
 
     //==============================================================================================
     // Constructors and Destructors
     //==============================================================================================
     Anisotropies();
-    Anisotropies(double nS, double n_run, Cosmos &cosm);
+    Anisotropies(double nS, double n_run, Cosmos cosm);
 
     ~Anisotropies();
 
@@ -136,6 +141,7 @@ public:
     //==============================================================================================
     // some cosmological functions
     //==============================================================================================
+    Cosmos local_cosm_copy;
     Cosmos *cosm;
     double P_zeta(double k);
     //
@@ -190,11 +196,11 @@ class Aniso_solution_data
     vector<double> Theta_P;
     vector<double> Nu;
     double psi;
+    double ns, nrun;
 
     public:
     // Constructors
     Aniso_solution_data(const ODE_solver_Solution &S_sol,
-                        const Anisotropy_z_data_ODE_Solver &A_data,
                         Anisotropies &Aniso);
 
     // Trivial accessor functions
@@ -248,7 +254,8 @@ class Aniso_output_controller
     private:
     vector<double> zvec;
     Integral_data_k IDk;
-    Anisotropies aniso;
+    Cosmos cosm;
+    double ns, nrun;
     bool is_sorted = true;
     vector<vector<Aniso_solution_data> > solution_data;
 
@@ -257,7 +264,7 @@ class Aniso_output_controller
     int z_ind, k_ind;
     // Constructors
     Aniso_output_controller(vector<double> zvec_in, Integral_data_k IDk_in,
-                            Anisotropies aniso_obj);
+                            Cosmos cosm_in);
 
     // Accessor functions
     void add_run(vector<Aniso_solution_data> entry, int index);
@@ -273,10 +280,11 @@ class Aniso_output_controller
 
     // Output functions
     string get_data_sstream();
-
     void k_outputs(string name);
-
     void integrated_outputs(string name);
+
+    // Misc
+    void debug();
 };
 
 #endif

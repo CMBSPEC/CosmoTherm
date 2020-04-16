@@ -38,6 +38,7 @@
 #include "Anisotropies.h"
 #include "Integration_routines.h"
 #include "Anisotropies_ancillary_functions.h"
+#include <gsl/gsl_sort_double.h>
 
 #define CosmoThermVersion "CosmoTherm v1.2b"
 
@@ -375,8 +376,6 @@ int main(int narg, char *args[])
         print_message(" Starting perturbation computation");
 
         parameters.path+="Aniso.";
-        double nS=SPDE_pars.def_PDE_vars.nS;
-        double n_run=SPDE_pars.def_PDE_vars.nrun;
 
         Integral_data_k IDk;
         IDk.pmax=(int)(log(1.0*parameters.kpts)/log(2.0)+1);
@@ -388,6 +387,7 @@ int main(int narg, char *args[])
         Integrate_using_Chebyshev(IDk.lgkmin, IDk.lgkmax, -IDk.pmax, 1.0, 1.0,
                                     func_kval,
                                     &IDk, &IDk.neval, &res);
+        gsl_sort (&IDk.kvals[0], 1, IDk.kvals.size());
 
         // Single k
         // [TODO] Implement this as its own run mode
@@ -399,19 +399,27 @@ int main(int narg, char *args[])
         vector<double> zvec(num_z_points);
         init_xarr(zstart, zend, &zvec[0], num_z_points, 1);
 
-        // Create Anisotropies object (contains solver methods)
-        Anisotropies Aniso(nS, n_run, cosmos);
-        Aniso.set_perturbation_mode(parameters.pertmode);
-        Aniso.set_verbosity_anisotropy(parameters.verbosity);
-
         // Create output controller object (Contains data and all output methods)
-        Aniso_output_controller output_controller(zvec, IDk, Aniso);
+        Aniso_output_controller output_controller(zvec, IDk, cosmos);
 
 #ifdef OPENMP_ACTIVATED
-#pragma omp parallel for schedule(dynamic,1), default(shared)
+#pragma omp parallel for ordered default(none), schedule(dynamic,1), shared(IDk, output_controller, cout, parameters, cosmos, SPDE_pars)
 #endif
         for (int i=0; i<(int)IDk.kvals.size(); i++)
         {
+            // Create Anisotropies object (contains solver methods)
+            Anisotropies Aniso;
+            #ifdef OPENMP_ACTIVATED
+            #pragma omp critical
+            #endif
+            {
+                Aniso=Anisotropies(SPDE_pars.def_PDE_vars.nS,
+                                   SPDE_pars.def_PDE_vars.nrun,
+                                   cosmos);
+                Aniso.set_perturbation_mode(parameters.pertmode);
+                Aniso.set_verbosity_anisotropy(parameters.verbosity);
+            }
+
             // Create output vector
             vector<Aniso_solution_data> solution_data;
             // Run simulation

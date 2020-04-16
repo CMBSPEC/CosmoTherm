@@ -163,7 +163,18 @@ double y_av_approx_sup(double z, double nS, double kcut, Cosmos &cosm)
 //==================================================================================================
 // power spectrum
 //==================================================================================================
+double P_zeta(double k, double nS, double n_run)
+{
+    double A_zeta=1.0;
+    double k0=0.002/const_Mpc;
+
+    //if(k<=1.0/const_Mpc) return 2.0*PI2*1.0e-20*pow(k/k0, nS-1.0+n_run*0.5*log(k/k0))/k/k/k;
+
+    return 2.0*PI2*A_zeta*pow(k/k0, nS-1.0+n_run*0.5*log(k/k0))/k/k/k;
+}
+
 double P_zeta(double k){ return Anisotropies_ptr->P_zeta(k); } // [ARAVE] useless wrapper
+
 
 //==================================================================================================
 double interpolate_power_betac2(double logkv, void *pars)

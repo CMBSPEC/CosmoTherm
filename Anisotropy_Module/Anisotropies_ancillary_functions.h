@@ -52,6 +52,7 @@ double y_av_approx_sup(double z, double nS, double kcut, Cosmos &cosm);
 // power spectrum
 //==================================================================================================
 double P_zeta(double k); // [ARAVE] useless wrapper
+double P_zeta(double k, double nS, double nrun);
 
 //==================================================================================================
 

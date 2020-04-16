@@ -47,7 +47,6 @@ int pert_mode=0;  // 0: adiabatic
                   // 5: compensated isocurvature mode
                   // 6: compensated adiabatic and neutrino-isocurvature mode
 
-double Amplitude=1.0;
 int nk_glob, index_rho_gamma, index_v_b, n_gamma_glob, index_pol;
 
 //==================================================================================================
@@ -105,12 +104,13 @@ Anisotropies :: Anisotropies()
     verbosity=1;
 }
 
-Anisotropies :: Anisotropies(double nSv, double n_runv, Cosmos &cosmos)
+Anisotropies :: Anisotropies(double nSv, double n_runv, Cosmos cosmos)
 {
     verbosity=1;
     nS=nSv;
     n_run=n_runv;
-    cosm=&cosmos;
+    local_cosm_copy = cosmos;
+    cosm = &local_cosm_copy;
 
     // setup splines for eta and kD
     int n_spline=10000;
@@ -217,7 +217,6 @@ double Anisotropies::P_zeta(double k)
     return 2.0*PI2*A_zeta*pow(k/k0, nS-1.0+n_run*0.5*log(k/k0))/k/k/k;
 }
 
-
 //==================================================================================================
 // definition of ODE system
 //==================================================================================================
@@ -233,6 +232,13 @@ void glob_ODEdef_anisotropies(int *neq, double *z, double *y, double *f, int col
     return;
 }
 
+void glob_ODEdef_anisotropies_TKite(int *neq, double *z, double *y, double *f, int col, void *p)
+{
+    Anisotropies *d=(Anisotropies *)p;
+    d->ODEdef_anisotropies(neq,  z,  y,  f, col, d->kv, d->Az);
+    return;
+}
+
 //==================================================================================================
 void Anisotropies::update_Anisotropy_z_data(double z, Anisotropy_z_data &Az)
 {
@@ -245,15 +251,13 @@ void Anisotropies::update_Anisotropy_z_data(double z, Anisotropy_z_data &Az)
         Az.kappa=FOURPI*const_G*pow(Az.a/const_cl, 2);
         Az.R=cosm->R_bg(z);
         Az.dtau_deta=-cosm->dtau_deta(z);
-        Az.eta=eta_loc(z);
+        Az.eta=eta_spl(z);
         Az.deta_dz=cosm->deta_dz(z);
-
         Az.rho_dm=cosm->rho_dm(z);
         Az.rho_b=cosm->rho_baryon(z);
         Az.rho_g=cosm->rho_gamma(z);
         Az.rho_Nu=cosm->rho_Nu(z);
         Az.sig_s2=pow(cosm->c_sb(z), 2);
-
         Az.TCMB=cosm->TCMB(z);
         Az.NH=cosm->NH(z);
     }
@@ -265,6 +269,7 @@ void Anisotropies::update_Anisotropy_z_data(double z, Anisotropy_z_data &Az)
 void Anisotropies::compute_jacobian(int *neq, double *z, double *y, double *f, int col,
                                     double kv, Anisotropy_z_data &Az)
 {
+    //cout << "I AM HERE DOING MY THING" << endl;
     if(col==0)
     {
         //==========================================================================================
@@ -1769,7 +1774,7 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> zoutput, double k_inv_M
     // This global pointer is still used for Anisotropies_ancillary_functions to
     // access the anisotropies object. My proposal would be to make most of them
     // functions methods, and avoid this.
-    Anisotropies_ptr=this;
+    //Anisotropies_ptr=this;
     verbosity = this->verbosity;
 
     //==============================================================================================
@@ -1795,6 +1800,7 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> zoutput, double k_inv_M
     neq += n_gamma_P;
 
     // Recombination (homogeneous + perturbations) equations
+    index_rec = neq;
     n_rec = 0;
 
     //==============================================================================================
@@ -1803,7 +1809,7 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> zoutput, double k_inv_M
     ODE_solver_Solution Sz;
     ODE_solver_accuracies tols;
     ODE_Solver_data ODE_Solver_info;
-    Anisotropy_z_data_ODE_Solver D;
+    //Anisotropy_z_data_ODE_Solver D;
 
     Sz.neq = neq;
 
@@ -1815,9 +1821,10 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> zoutput, double k_inv_M
     tols.rel.resize(neq, 1.0e-4); //[TODO] should we remove the hardcoded precision parameters?
     tols.abs.resize(neq, 1.0e-30);
 
-    D.Az.zv=-1.0;
-    D.kv=k_inv_Mpc;
-    ODE_Solver_info.p=&D;
+    this->Az.zv=-1.0;
+    this->kv=k_inv_Mpc;
+    ODE_Solver_info.p=this;
+    //ODE_Solver_info.p=&D;
 
     //==============================================================================================
     // redshift loop variables
@@ -1830,15 +1837,14 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> zoutput, double k_inv_M
     // Initialise perturbation
     //==============================================================================================
     Sz.z=zin;
-    define_initial_conditions(zin, k_inv_Mpc*eta_loc(zin), &(Sz.y[0]), neq);
-
+    define_initial_conditions(zin, k_inv_Mpc*(this->eta_spl(zin)), &(Sz.y[0]), neq);
     ODE_Solver_info.reset_Solver_Info();
     ODE_Solver_set_up_solution_and_memory(Sz, tols,
-                                        ODE_Solver_info,
-                                        glob_ODEdef_anisotropies,
-                                        num_jac);
+                                          ODE_Solver_info,
+                                          glob_ODEdef_anisotropies_TKite,
+                                          num_jac);
 
-    data_out.push_back( Aniso_solution_data(Sz, D, *this) );
+    data_out.push_back( Aniso_solution_data(Sz, *this) );
 
   //==============================================================================================
   // Start main loop
@@ -1856,7 +1862,7 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> zoutput, double k_inv_M
                                             Sz, ODE_Solver_info,
                                             neq, 0, maxorder);
 
-        data_out.push_back( Aniso_solution_data(Sz, D, *this) );
+        data_out.push_back( Aniso_solution_data(Sz, *this) );
 
         //================================================================================
         // Print information to screen
@@ -2151,10 +2157,9 @@ void Anisotropies :: compute_mu_y_estimates(double zmuy, double nS_l, double nS_
 // Functions for Aniso_solution_data
 //==================================================================================================
 Aniso_solution_data::Aniso_solution_data(const ODE_solver_Solution &S_sol,
-                                         const Anisotropy_z_data_ODE_Solver &A_data,
                                          Anisotropies &Aniso)
 {
-    k = A_data.kv;
+    k = Aniso.kv;
     z = S_sol.z;
     phi = S_sol.y[0];
     delta_dm = S_sol.y[1];
@@ -2169,7 +2174,10 @@ Aniso_solution_data::Aniso_solution_data(const ODE_solver_Solution &S_sol,
     for (int k=0; k<Aniso.get_n_Nu(); k++)
                     Nu.push_back(S_sol.y[Aniso.get_index_Nu()+k]);
 
-    psi = A_data.Az.Psi_m_Phi + phi;
+    psi = Aniso.Az.Psi_m_Phi + phi;
+
+    ns = Aniso.Get_nS();
+    nrun = Aniso.Get_nrun();
 
     return;
 }
@@ -2256,7 +2264,7 @@ string Aniso_solution_data::generate_header()
 // Returns the Sac at a given z for a given k
 double Aniso_solution_data::Sac()
 {
-    double fac=FOURPI*P_zeta(k)*pow(k/TWOPI, 3);
+    double fac=FOURPI*P_zeta(k, ns, nrun)*pow(k/TWOPI, 3);
 
     double dum=3.0*pow(Theta[1]-v_b/3.0, 2);
     dum+=4.5*pow(Theta[2], 2);
@@ -2272,12 +2280,12 @@ double Aniso_solution_data::Sac()
 
 Aniso_output_controller::Aniso_output_controller(vector<double> zvec_in,
                                                  Integral_data_k IDk_in,
-                                                 Anisotropies aniso_in)
+                                                 Cosmos cosm_in)
 {
     zvec = zvec_in;
     IDk = IDk_in;
     solution_data = vector<vector<Aniso_solution_data> >(IDk.kvals.size());
-    aniso = aniso_in;
+    cosm = cosm_in;
 }
 
 void Aniso_output_controller::add_run(vector<Aniso_solution_data> entry, int index)
@@ -2342,7 +2350,7 @@ vector<double> Aniso_output_controller::integrated_Sac()
                                   this,
                                   &IDk.neval, &temp_sac);
         // Give Sac in convenient units
-        double dtau_fac=fabs(aniso.cosm->dtau_C_dz(z));
+        double dtau_fac=fabs(cosm.dtau_C_dz(z));
         rVec.push_back(temp_sac*dtau_fac*(1+z));
     }
 
@@ -2403,4 +2411,20 @@ void Aniso_output_controller::integrated_outputs(string name)
 
     ofile.close();
     return;
+}
+
+void Aniso_output_controller::debug()
+{
+    for (int k=0; k<(int)solution_data.size(); k++)
+    {
+        cout << "################################################" << endl;
+        cout << "Run with k = " << solution_data[k][0].get_k()*const_Mpc << " Mpc^-1\n"
+             << "Has " << solution_data[k].size() << " z points\n" << endl;
+        //for (int j=0; j<(int)solution_data[k].size(); j++)
+        //{
+        //    solution_data[k][j].show();
+        //    cout << endl;
+        //}
+        cout << "################################################" << endl;
+    }
 }
