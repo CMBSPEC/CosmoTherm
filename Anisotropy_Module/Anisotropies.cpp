@@ -1831,13 +1831,13 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> zoutput, double k_inv_M
     //==============================================================================================
     double dzmax_fac=0.2, dzmin_fac=1.0e-5; //[TODO] put these in precision ifile!
     double zin=zoutput[0];
-    int maxorder=6;
+    int maxorder=5;
 
     //==============================================================================================
     // Initialise perturbation
     //==============================================================================================
     Sz.z=zin;
-    define_initial_conditions(zin, k_inv_Mpc*(this->eta_spl(zin)), &(Sz.y[0]), neq);
+    define_initial_conditions(zin, kv*(this->eta_spl(zin)), &(Sz.y[0]), neq);
     ODE_Solver_info.reset_Solver_Info();
     ODE_Solver_set_up_solution_and_memory(Sz, tols,
                                           ODE_Solver_info,
@@ -2182,25 +2182,29 @@ Aniso_solution_data::Aniso_solution_data(const ODE_solver_Solution &S_sol,
     return;
 }
 
-vector<double> Aniso_solution_data::get_data_vec()
+vector<double> Aniso_solution_data::get_data_vec(int mult_to_show)
 {
     // Predefined format vector of outputs:
     // z k phi delta_dm v_dm delta_b v_b Theta Theta_P Nu Psi
     vector<double> rVec;
     rVec.push_back(z);
     rVec.push_back(get_a());
-    rVec.push_back(k);
+    //rVec.push_back(k);
     rVec.push_back(phi);
-    rVec.push_back(delta_dm);
-    rVec.push_back(v_dm);
+    //rVec.push_back(delta_dm);
+    //rVec.push_back(v_dm);
     rVec.push_back(delta_b);
     rVec.push_back(v_b);
 
-    for (int k=0; k<(int)Theta.size(); k++) rVec.push_back(Theta[k]);
-    for (int k=0; k<(int)Theta_P.size(); k++) rVec.push_back(Theta_P[k]);
-    for (int k=0; k<(int)Nu.size(); k++) rVec.push_back(Nu[k]);
+    for (int k=0; k<(int)min(mult_to_show,Theta.size()); k++)
+                                                        rVec.push_back(Theta[k]);
+    for (int k=0; k<(int)min(mult_to_show,Theta_P.size()); k++)
+                                                        rVec.push_back(Theta_P[k]);
+    for (int k=0; k<(int)min(mult_to_show,Nu.size()); k++)
+                                                        rVec.push_back(Nu[k]);
 
-    rVec.push_back(psi);
+    //rVec.push_back(psi);
+    rVec.push_back(Sac());
 
     return rVec;
 }
@@ -2227,10 +2231,10 @@ void Aniso_solution_data::show()
     return;
 }
 
-string Aniso_solution_data::get_data_sstream()
+string Aniso_solution_data::get_data_sstream(int mult_to_show)
 {
     stringstream rVal;
-    vector<double> data_vec = this->get_data_vec();
+    vector<double> data_vec = this->get_data_vec(mult_to_show);
     for (int k=0; k<(int)data_vec.size(); k++)
                             rVal << data_vec[k] << " ";
 
@@ -2239,24 +2243,28 @@ string Aniso_solution_data::get_data_sstream()
 
 // This function creates a header that will make axis labels in python much easier
 // The code is laid out in many lines to later add true/false flags easily
-string Aniso_solution_data::generate_header()
+string Aniso_solution_data::generate_header(int mult_to_show)
 {
     stringstream rVal;
     rVal << "#";
     rVal << " z";
     rVal << " a";
-    rVal << " k";
+    //rVal << " k";
     rVal << " \\Phi";
-    rVal << " \\delta_{dm}";
-    rVal << " v_{dm}";
+    //rVal << " \\delta_{dm}";
+    //rVal << " v_{dm}";
     rVal << " \\delta_{b}";
     rVal << " v_{b}";
 
-    for (int k=0; k<(int)Theta.size(); k++)     rVal << " \\Theta_{" << k << "}";
-    for (int k=0; k<(int)Theta_P.size(); k++)   rVal << " \\Theta^P_{" << k << "}";
-    for (int k=0; k<(int)Nu.size(); k++)        rVal << " \\mathcal{N}_{" << k << "}";
+    for (int k=0; k<(int)min(mult_to_show,Theta.size()); k++)
+                                                rVal << " \\Theta_{" << k << "}";
+    for (int k=0; k<(int)min(mult_to_show,Theta_P.size()); k++)
+                                                rVal << " \\Theta^P_{" << k << "}";
+    for (int k=0; k<(int)min(mult_to_show,Nu.size()); k++)
+                                                rVal << " \\mathcal{N}_{" << k << "}";
 
-    rVal << " \\Psi";
+    //rVal << " \\Psi";
+    rVal << " S_{ac}";
 
     return rVal.str();
 }
@@ -2363,7 +2371,8 @@ string Aniso_output_controller::get_data_sstream()
     for (int k=0; k<(int)solution_data.size(); k++)
     {
         rVal << "# k = " << solution_data[k][0].get_k() << " #" << endl;
-        for (int j=0; j<(int)solution_data[k].size(); j++) rVal << solution_data[k][j].get_data_sstream();
+        for (int j=0; j<(int)solution_data[k].size(); j++)
+                rVal << solution_data[k][j].get_data_sstream(multipoles_to_show);
     }
 
     return rVal.str();
@@ -2382,8 +2391,8 @@ void Aniso_output_controller::k_outputs(string name)
         if(!ofile) throw_error("CosmoTherm(Aniso_TKite)", "Unable to open output file " + fname, 1);
         ofile.precision(16);
 
-        ofile << solution_data[k][0].generate_header() << endl;
-        for (int j=0; j<(int)solution_data[k].size(); j++) ofile << solution_data[k][j].get_data_sstream() << endl;
+        ofile << solution_data[k][0].generate_header(multipoles_to_show) << endl;
+        for (int j=0; j<(int)solution_data[k].size(); j++) ofile << solution_data[k][j].get_data_sstream(multipoles_to_show) << endl;
         ofile.close();
     }
     return;

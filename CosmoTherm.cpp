@@ -371,6 +371,42 @@ int main(int narg, char *args[])
     // computing the acoustic heating rates accurately
     //
     //=======================================================================================
+    else if(parameters.runmode=="Aniso_TKite_sing")
+    {
+        print_message(" Starting perturbation computation");
+
+        parameters.path+="Aniso.";
+
+        // Even spacing in logz space
+        // [TODO] Add zpts to the runfile
+        int num_z_points = 20000;
+        vector<double> zvec(num_z_points);
+        init_xarr(zstart, zend, &zvec[0], num_z_points, 1);
+
+        Integral_data_k IDk;
+        IDk.kvals.push_back(parameters.k/const_Mpc);
+        Aniso_output_controller output_controller(zvec, IDk, cosmos);
+
+        // Create Anisotropies object (contains solver methods)
+        Anisotropies Aniso(SPDE_pars.def_PDE_vars.nS,
+                           SPDE_pars.def_PDE_vars.nrun,
+                           cosmos);
+        Aniso.set_perturbation_mode(parameters.pertmode);
+        Aniso.set_verbosity_anisotropy(parameters.verbosity);
+
+        vector<Aniso_solution_data> solution_data;
+        Aniso.solve_anisotropy_TKite(output_controller.get_zvec(),
+                                     IDk.kvals[0],
+                                     solution_data,
+                                     parameters.lmax, parameters.lmax,
+                                     false);
+
+        // Add data to output controller
+        output_controller.add_run(solution_data, 0);
+        output_controller.show();
+        output_controller.k_outputs(parameters.path + "k." + parameters.addname);
+    }
+
     else if(parameters.runmode=="Aniso_TKite")
     {
         print_message(" Starting perturbation computation");

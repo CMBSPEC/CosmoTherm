@@ -231,14 +231,14 @@ class Aniso_solution_data
 
     // Predefined format vector of outputs:
     // z k phi delta_dm v_dm delta_b v_b Theta Theta_P Nu Psi
-    vector<double> get_data_vec();
+    vector<double> get_data_vec(int mult_to_show);
 
     // Show function, data with labels
     void show();
     // Function to generate an axis label header
-    string generate_header();
+    string generate_header(int mult_to_show);
     // Function to give an sstream of data
-    string get_data_sstream();
+    string get_data_sstream(int mult_to_show);
 };
 
 class Aniso_output_controller
@@ -258,6 +258,7 @@ class Aniso_output_controller
     double ns, nrun;
     bool is_sorted = true;
     vector<vector<Aniso_solution_data> > solution_data;
+    int multipoles_to_show = 4;
 
     public:
     // Some indices for ease of integrating
