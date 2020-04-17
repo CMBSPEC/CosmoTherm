@@ -89,7 +89,7 @@ namespace ODE_solver
 //        for(unsigned int i=0; i<Jac.A.size(); i++)
 //            c[Jac.row[i]]+= Jac.A[i] * b[Jac.col[i]];
 
-#ifdef OPENMP_ACTIVATED
+#ifdef OPENMP_ACTIVATED_ODE
 #pragma omp parallel for default(shared) schedule(dynamic)
 #endif
         for(int r=0; r<Jac.dim; r++)
@@ -2091,13 +2091,13 @@ namespace ODE_solver
                 //-----------------------------------------------------------------------
                 // solve equation for dY
                 //-----------------------------------------------------------------------
-                ODE_Solver_Solve_LA_system(*ODE_Solver_info.Jacobian_ptr,
-                                           ODE_Solver_info.F,
-                                           ODE_Solver_info.dY, 1.0e-7, mess);
+//                ODE_Solver_Solve_LA_system(*ODE_Solver_info.Jacobian_ptr,
+//                                           ODE_Solver_info.F,
+//                                           ODE_Solver_info.dY, 1.0e-8, mess);
 
-//                ODE_Solver_Solve_LA_system_Gaussian(*ODE_Solver_info.Jacobian_ptr,
-//                                                    ODE_Solver_info.F,
-//                                                    ODE_Solver_info.dY, mess);
+                ODE_Solver_Solve_LA_system_Gaussian(*ODE_Solver_info.Jacobian_ptr,
+                                                    ODE_Solver_info.F,
+                                                    ODE_Solver_info.dY, mess);
 
 //                ODE_Solver_Solve_LA_system_GSL(*ODE_Solver_info.Jacobian_ptr,
 //                                               ODE_Solver_info.F,

@@ -431,7 +431,7 @@ int main(int narg, char *args[])
 
         // Even spacing in logz space
         // [TODO] Add zpts to the runfile
-        int num_z_points = 1000;
+        int num_z_points = 20000;
         vector<double> zvec(num_z_points);
         init_xarr(zstart, zend, &zvec[0], num_z_points, 1);
 

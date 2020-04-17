@@ -35,8 +35,6 @@
 using namespace std;
 using namespace ODE_solver;
 
-// bool num_jac=1;
-// bool include_Pol=1;
 
 extern int pert_mode;  // 0: adiabatic
                   // 1: baryon isocurvature
@@ -45,8 +43,7 @@ extern int pert_mode;  // 0: adiabatic
                   // 4: Neutrino isocurvature velocity mode
                   // 5: compensated isocurvature mode
                   // 6: compensated adiabatic and neutrino-isocurvature mode
-extern double Amplitude;
-                  
+
 //==================================================================================================
 // initial conditions
 //==================================================================================================
@@ -68,6 +65,7 @@ void Anisotropies::define_initial_conditions_adiabatic(double z, double ktau, do
     y[index_Nu+0]+=delta_g/4.0*Amplitude;
     y[index_Nu+1]+=theta_c/3.0*Amplitude;
     y[index_Nu+2]+=ktau*theta_c/15.0*Amplitude; // old (equivalent) defintion was: 4.0/15.0*ktau*theta_c/4.0
+
     //
     y[index_gamma+0]+=delta_g/4.0*Amplitude;
     y[index_gamma+1]+=theta_c/3.0*Amplitude;
@@ -223,7 +221,7 @@ void Anisotropies::define_initial_conditions_initial_velocity(double z, double k
 void Anisotropies::define_initial_conditions(double z, double ktau, double *y, int neq)
 {
     Amplitude=1.0;
-    Amplitude=1.0e-3;
+    //Amplitude=1.0e-3;
 
     for(int k=0; k<neq; k++) y[k]=0;
 
