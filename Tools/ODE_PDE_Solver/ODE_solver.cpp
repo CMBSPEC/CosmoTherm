@@ -2906,7 +2906,7 @@ namespace ODE_solver
 
                 ODE_Solver_Solve_LA_system_Gaussian(*ODE_Solver_info.Jacobian_ptr,
                                                     ODE_Solver_info.F,
-                                                    ODE_Solver_info.dY, mess);
+                                                    ODE_Solver_info.dY, mess-1);
 
 //                ODE_Solver_Solve_LA_system_GSL(*ODE_Solver_info.Jacobian_ptr,
 //                                               ODE_Solver_info.F,
@@ -2949,7 +2949,7 @@ namespace ODE_solver
                 if(rel!=0.0 && dY>=max(dy_rel, abs))
                 {
                     converged=0; 
-                    if(mess>=2) // && zout < 1500)
+                    if(mess>=1) // && zout < 1500)
                     {
                         cout << neq << " " << ODE_Solver_info.nODE << " ";
 

@@ -172,12 +172,9 @@ double Solve_global_energetics(double zs, double ze, Cosmos &cosm,
 {
     cout << " Computing solution for total energetics of the Universe. " << endl; 
     
-    ODE_solver_Solution Sz_e; 
-    ODE_solver_accuracies tols_e; 
+    ODE_solver_Solution Sz_e(3);
+    ODE_solver_accuracies tols_e(3); 
     ODE_Solver_data ODE_Solver_info_PDE_e;
-    
-    Sz_e.y .resize(3);
-    Sz_e.dy.resize(3);
     
     tols_e.rel.resize(3, 1.0e-5);
     tols_e.abs.resize(3, 1.0e-80);
@@ -759,9 +756,10 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         int maxorder=6;                                // maximal order of implicit scheme
         
         if(inp_dPDE.include_Lyc_absorption && zin<1.0e+5) maxorder=4;
-        if(inp_dPDE.include_photon_injection_decay && zin<1.0e+5) maxorder=4;
         if(inp_dPDE.include_Lyc_absorption && zin<1.0e+4) maxorder=3;
         if(inp_dPDE.include_Lyc_absorption && zin<5.0e+3) maxorder=2;
+
+        if(inp_dPDE.include_photon_injection_decay && zin<1.0e+5) maxorder=4;
 
         //--------------------------------------------------------------------------------
         // control overshooting

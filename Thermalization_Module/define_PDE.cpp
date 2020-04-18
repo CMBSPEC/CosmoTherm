@@ -603,7 +603,7 @@ void def_d2rho_dzdrho(double z,
     //==============================================================================================
     // Hubble term
     //==============================================================================================
-    if(DEF.inputs.initial.include_Hubble) d2rho_dtdrho+=-DEF.Hz;
+    if(iV.include_Hubble) d2rho_dtdrho+=-DEF.Hz;
     
     //==============================================================================================
     // return result after converting to redshift

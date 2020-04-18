@@ -264,10 +264,8 @@ void init_PDE_Solver(vector<double> &xarr, int nODE,
     
     int nx=xarr.size();
     int np=nx+nODE;
-    Sz.y.resize(np, 0.0);
-    Sz.dy.resize(np, 0.0);
-    tols.rel.resize(np, 0.0);
-    tols.abs.resize(np, 0.0);
+    Sz.allocate_memory(np);
+    tols.allocate_memory(np);
     
     // PDE part
     for(int i=0; i<nx; i++)

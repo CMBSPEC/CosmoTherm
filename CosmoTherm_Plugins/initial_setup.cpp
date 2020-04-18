@@ -68,7 +68,7 @@ void set_startup_data(string filename,
     double fDM_cosmo=(dPDE.heating_mode==1 ? dPDE.f_ann : 0.0);
     Cosmos::parameters vars_C=inp.cosm_pars;
     vars_C.Rec.f_ann=fDM_cosmo;
-    vars_C.Rec.include_CF=0;
+    vars_C.Rec.include_CF=1;
     
     //vars_C.Rec.B0=6.0;
     //vars_C.Rec.nB=-2.9;

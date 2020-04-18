@@ -846,8 +846,6 @@ void output_Grace_high_frequency_case(double zout,
     GracePrintf("redraw");
 
     free_spline_JC(mem);
-    
-    //if(zout < 5000.0) wait_f_r();
 
     return;
 }
@@ -1129,8 +1127,6 @@ void output_Grace_normal_output(double zout, bool write_to_disk,
     
     free_spline_JC(mem);
     
-    //if(zout < 5000.0) wait_f_r();
-    
     return;
 }
 
@@ -1151,6 +1147,9 @@ void output_Grace(double zout, bool write_to_disk,
                                     xarr, yarr, yarrII,
                                     x2arr, y2arr, y2arr_S,
                                     exten, output_count, Te_mode, path);
+
+    //if(zout < 5000.0) wait_f_r();
+    //wait_f_r();
 
     return;
 }
