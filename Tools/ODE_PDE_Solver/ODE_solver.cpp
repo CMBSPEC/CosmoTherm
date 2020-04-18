@@ -1035,6 +1035,8 @@ namespace ODE_solver
         // Copy absolute & relative accuracies
         //===============================================================================
         ODE_Solver_info.tols=tolsv;
+        if(ODE_Solver_info.tols.neq==0)
+            throw_error("ODE_Solver_set_errors", "check tolerance array dimensions", 1);
         
         // find minimal relative tolerance
         double minrtol=1.0;

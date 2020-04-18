@@ -281,7 +281,7 @@ void init_PDE_Solver(vector<double> &xarr, int nODE,
     }
     
     // Te and other ODEs
-    for(int i=nx; i<np; i++) tols.rel[i]=rel_tol;
+    for(int i=nx; i<np; i++) tols.rel[i]=rel_tol/2.0;
 
     tols.abs[nx]=1.0e-12;
     if(nODE>1) update_errors_Lyc(cosm, z, nx, tols);
