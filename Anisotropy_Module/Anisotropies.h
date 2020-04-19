@@ -258,7 +258,7 @@ class Aniso_output_controller
     double ns, nrun;
     bool is_sorted = true;
     vector<vector<Aniso_solution_data> > solution_data;
-    int multipoles_to_show = 4;
+    int multipoles_to_show = 20;
 
     public:
     // Some indices for ease of integrating

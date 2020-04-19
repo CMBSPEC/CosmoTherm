@@ -396,7 +396,7 @@ int main(int narg, char *args[])
 
         vector<Aniso_solution_data> solution_data;
         Aniso.solve_anisotropy_TKite(output_controller.get_zvec(),
-                                     IDk.kvals[0],
+                                     IDk.kvals[0]*const_Mpc,
                                      solution_data,
                                      parameters.lmax, parameters.lmax,
                                      false);
@@ -460,7 +460,7 @@ int main(int narg, char *args[])
             vector<Aniso_solution_data> solution_data;
             // Run simulation
             Aniso.solve_anisotropy_TKite(output_controller.get_zvec(),
-                                         IDk.kvals[i],
+                                         IDk.kvals[i]*const_Mpc,
                                          solution_data,
                                          parameters.lmax, parameters.lmax,
                                          false);

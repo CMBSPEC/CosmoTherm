@@ -1768,13 +1768,8 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> zoutput, double k_inv_M
                                           int n_g, int n_N,
                                           bool is_fast)
 {
-    cout << " Computing solution for k= " << k_inv_Mpc*const_Mpc << " Mpc^-1 " << endl;
+    cout << " Computing solution for k= " << k_inv_Mpc << " Mpc^-1 " << endl;
 
-    // COULD BE DANGEROUS IN PARALLEL
-    // This global pointer is still used for Anisotropies_ancillary_functions to
-    // access the anisotropies object. My proposal would be to make most of them
-    // functions methods, and avoid this.
-    //Anisotropies_ptr=this;
     verbosity = this->verbosity;
 
     //==============================================================================================
@@ -1809,7 +1804,6 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> zoutput, double k_inv_M
     ODE_solver_Solution Sz;
     ODE_solver_accuracies tols;
     ODE_Solver_data ODE_Solver_info;
-    //Anisotropy_z_data_ODE_Solver D;
 
     Sz.neq = neq;
 
@@ -1822,9 +1816,8 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> zoutput, double k_inv_M
     tols.abs.resize(neq, 1.0e-30);
 
     this->Az.zv=-1.0;
-    this->kv=k_inv_Mpc;
+    this->kv=k_inv_Mpc/const_Mpc;
     ODE_Solver_info.p=this;
-    //ODE_Solver_info.p=&D;
 
     //==============================================================================================
     // redshift loop variables
@@ -1832,23 +1825,20 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> zoutput, double k_inv_M
     double dzmax_fac=0.2, dzmin_fac=1.0e-5; //[TODO] put these in precision ifile!
     double zin=zoutput[0];
     int maxorder=5;
+    // This integer is 0 for superhorizon modes, 1 for active evolution, and 2 for fully damped
+    int evolution_stage = 0;
 
     //==============================================================================================
     // Initialise perturbation
     //==============================================================================================
     Sz.z=zin;
-    define_initial_conditions(zin, kv*(this->eta_spl(zin)), &(Sz.y[0]), neq);
-    ODE_Solver_info.reset_Solver_Info();
-    ODE_Solver_set_up_solution_and_memory(Sz, tols,
-                                          ODE_Solver_info,
-                                          glob_ODEdef_anisotropies_TKite,
-                                          num_jac);
+    define_initial_conditions(zin, kv*eta_spl(zin), &(Sz.y[0]), neq);
 
     data_out.push_back( Aniso_solution_data(Sz, *this) );
 
-  //==============================================================================================
-  // Start main loop
-  //==============================================================================================
+    //==============================================================================================
+    // Start main loop
+    //==============================================================================================
     for (int z_counter=1; z_counter<(int)zoutput.size(); z_counter++){
         double ze = zoutput[z_counter];
         if (verbosity > 0) cout << "Starting loop with ze=" << ze << "." << endl;
@@ -1856,11 +1846,40 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> zoutput, double k_inv_M
         //================================================================================
         // do time-step
         //================================================================================
-        ODE_Solver_Solve_history_PDE_ODE_OAE(zin, ze,
-                                            dzmin_fac*fabs(ze-zin),
-                                            dzmax_fac*fabs(ze-zin),
-                                            Sz, ODE_Solver_info,
-                                            neq, 0, maxorder);
+        if (evolution_stage == 0)
+        {
+            Sz.z=ze;
+            define_initial_conditions(ze, kv*eta_spl(ze), &(Sz.y[0]), neq);
+
+            if (kv > 0.001/cosm->r_s(ze))
+            {
+                evolution_stage++;
+                ODE_Solver_info.reset_Solver_Info();
+                ODE_Solver_set_up_solution_and_memory(Sz, tols,
+                                                      ODE_Solver_info,
+                                                      glob_ODEdef_anisotropies_TKite,
+                                                      num_jac);
+                cout << "Mode entered at z=" << ze << endl;
+            }
+        }
+        else if (evolution_stage == 1)
+        {
+            ODE_Solver_Solve_history_PDE_ODE_OAE(zin, ze,
+                                                 dzmin_fac*fabs(ze-zin),
+                                                 dzmax_fac*fabs(ze-zin),
+                                                 Sz, ODE_Solver_info,
+                                                 neq, 0, maxorder);
+
+            if ( ze>2000 && kv > 5*cosm->k_D(ze))
+            {
+                evolution_stage++;
+                cout << "Mode fully damped at z=" << ze << endl;
+            }
+        }
+        else
+        {
+            Sz.z=ze;
+        }
 
         data_out.push_back( Aniso_solution_data(Sz, *this) );
 
@@ -1874,7 +1893,7 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> zoutput, double k_inv_M
             cout << " redshift= " << ze
                  << " sound horizon scale= " << k_horizon*const_Mpc
                  << " Mpc^-1 and damping scale kD= " << kD*const_Mpc << " Mpc^-1 "
-                 << " ( k= " << k_inv_Mpc*const_Mpc  << " ) "
+                 << " ( k= " << k_inv_Mpc  << " Mpc^-1 ) "
                  << " phi= " << Sz.y[0]
                  << endl;
         }
@@ -2189,10 +2208,10 @@ vector<double> Aniso_solution_data::get_data_vec(int mult_to_show)
     vector<double> rVec;
     rVec.push_back(z);
     rVec.push_back(get_a());
-    //rVec.push_back(k);
+    rVec.push_back(k);
     rVec.push_back(phi);
-    //rVec.push_back(delta_dm);
-    //rVec.push_back(v_dm);
+    rVec.push_back(delta_dm);
+    rVec.push_back(v_dm);
     rVec.push_back(delta_b);
     rVec.push_back(v_b);
 
@@ -2203,7 +2222,7 @@ vector<double> Aniso_solution_data::get_data_vec(int mult_to_show)
     for (int k=0; k<(int)min(mult_to_show,Nu.size()); k++)
                                                         rVec.push_back(Nu[k]);
 
-    //rVec.push_back(psi);
+    rVec.push_back(psi);
     rVec.push_back(Sac());
 
     return rVec;
@@ -2249,10 +2268,10 @@ string Aniso_solution_data::generate_header(int mult_to_show)
     rVal << "#";
     rVal << " z";
     rVal << " a";
-    //rVal << " k";
+    rVal << " k";
     rVal << " \\Phi";
-    //rVal << " \\delta_{dm}";
-    //rVal << " v_{dm}";
+    rVal << " \\delta_{dm}";
+    rVal << " v_{dm}";
     rVal << " \\delta_{b}";
     rVal << " v_{b}";
 
@@ -2263,7 +2282,7 @@ string Aniso_solution_data::generate_header(int mult_to_show)
     for (int k=0; k<(int)min(mult_to_show,Nu.size()); k++)
                                                 rVal << " \\mathcal{N}_{" << k << "}";
 
-    //rVal << " \\Psi";
+    rVal << " \\Psi";
     rVal << " S_{ac}";
 
     return rVal.str();
