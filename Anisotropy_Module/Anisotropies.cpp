@@ -1816,7 +1816,6 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> zoutput, double k_inv_M
     tols.abs.resize(neq, 1.0e-30);
 
     this->Az.zv=-1.0;
-    this->kv=k_inv_Mpc/const_Mpc;
     ODE_Solver_info.p=this;
 
     //==============================================================================================
@@ -1851,7 +1850,7 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> zoutput, double k_inv_M
             Sz.z=ze;
             define_initial_conditions(ze, kv*eta_spl(ze), &(Sz.y[0]), neq);
 
-            if (kv > 0.001/cosm->r_s(ze))
+            if (kv*cosm->r_s(ze) > 0.005)
             {
                 evolution_stage++;
                 ODE_Solver_info.reset_Solver_Info();
@@ -1859,7 +1858,7 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> zoutput, double k_inv_M
                                                       ODE_Solver_info,
                                                       glob_ODEdef_anisotropies_TKite,
                                                       num_jac);
-                cout << "Mode entered at z=" << ze << endl;
+                if (verbosity > 0) cout << "Mode entered at z=" << ze << endl;
             }
         }
         else if (evolution_stage == 1)
@@ -1870,10 +1869,10 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> zoutput, double k_inv_M
                                                  Sz, ODE_Solver_info,
                                                  neq, 0, maxorder);
 
-            if ( ze>2000 && kv > 5*cosm->k_D(ze))
+            if ( ze>2000 && kv > 3*cosm->k_D(ze))
             {
                 evolution_stage++;
-                cout << "Mode fully damped at z=" << ze << endl;
+                if (verbosity > 0) cout << "Mode fully damped at z=" << ze << endl;
             }
         }
         else
@@ -2338,7 +2337,7 @@ int Aniso_output_controller::get_k_index(double k_search)
     if (!is_sorted) sort_by_k();
 
     for (int i=solution_data.size()-1; i>=0; i--)
-        if (k_search == solution_data[i][0].get_k() || i==0) return i;
+        if (k_search == solution_data[i][0].get_k()) return i;
 
     // This should never happen
     throw_error("output_controller::get_k_index","Could not find requested k value!",1);

@@ -379,7 +379,7 @@ int main(int narg, char *args[])
 
         // Even spacing in logz space
         // [TODO] Add zpts to the runfile
-        int num_z_points = 20000;
+        int num_z_points = 3000;
         vector<double> zvec(num_z_points);
         init_xarr(zstart, zend, &zvec[0], num_z_points, 1);
 
@@ -425,13 +425,9 @@ int main(int narg, char *args[])
                                     &IDk, &IDk.neval, &res);
         gsl_sort (&IDk.kvals[0], 1, IDk.kvals.size());
 
-        // Single k
-        // [TODO] Implement this as its own run mode
-        //IDk.kvals.push_back(parameters.k/const_Mpc);
-
         // Even spacing in logz space
         // [TODO] Add zpts to the runfile
-        int num_z_points = 20000;
+        int num_z_points = 3000;
         vector<double> zvec(num_z_points);
         init_xarr(zstart, zend, &zvec[0], num_z_points, 1);
 
@@ -454,6 +450,7 @@ int main(int narg, char *args[])
                                    cosmos);
                 Aniso.set_perturbation_mode(parameters.pertmode);
                 Aniso.set_verbosity_anisotropy(parameters.verbosity);
+                Aniso.kv=IDk.kvals[i];
             }
 
             // Create output vector
