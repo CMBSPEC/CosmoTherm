@@ -256,7 +256,6 @@ class Aniso_output_controller
     Integral_data_k IDk;
     Cosmos cosm;
     double ns, nrun;
-    bool is_sorted = true;
     vector<vector<Aniso_solution_data> > solution_data;
     int multipoles_to_show = 20;
 
@@ -274,7 +273,7 @@ class Aniso_output_controller
     int get_k_index(double k_search);
 
     // Function to order the k values from lowest to highest
-    void sort_by_k();
+    //void sort_by_k();
 
     // Physics functions
     vector<double> integrated_Sac();

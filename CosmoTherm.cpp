@@ -423,7 +423,6 @@ int main(int narg, char *args[])
         Integrate_using_Chebyshev(IDk.lgkmin, IDk.lgkmax, -IDk.pmax, 1.0, 1.0,
                                     func_kval,
                                     &IDk, &IDk.neval, &res);
-        gsl_sort (&IDk.kvals[0], 1, IDk.kvals.size());
 
         // Even spacing in logz space
         // [TODO] Add zpts to the runfile
@@ -471,8 +470,6 @@ int main(int narg, char *args[])
                  << 100*(i+1)/(int)IDk.kvals.size() << "%" << endl;
         }
 
-
-        output_controller.sort_by_k();
         output_controller.show();
 
         //output_controller.k_outputs(parameters.path + "k." + parameters.addname);

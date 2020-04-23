@@ -2332,10 +2332,9 @@ void Aniso_output_controller::show()
     return;
 }
 
+
 int Aniso_output_controller::get_k_index(double k_search)
 {
-    if (!is_sorted) sort_by_k();
-
     for (int i=solution_data.size()-1; i>=0; i--)
         if (k_search == solution_data[i][0].get_k()) return i;
 
@@ -2344,6 +2343,10 @@ int Aniso_output_controller::get_k_index(double k_search)
     return -1;
 }
 
+
+// We should never sort the ks, since the integration schemes can find ks quicker
+// if left in same order as creation
+/*
 void Aniso_output_controller::sort_by_k()
 {
     sort(solution_data.begin(), solution_data.end(),
@@ -2354,24 +2357,25 @@ void Aniso_output_controller::sort_by_k()
     is_sorted = true;
     return;
 }
+*/
 
 vector<double> Aniso_output_controller::integrated_Sac()
 {
-    if (!is_sorted) sort_by_k();
-
     vector<double> rVec;
 
     for (z_ind=0; z_ind<(int)solution_data[0].size(); z_ind++)
     {
         double temp_sac;
         double z = solution_data[0][z_ind].get_z();
+        k_ind=0;
         // Integarate using a lambda function, which passes in this object as optional void *pars
         Integrate_using_Chebyshev(IDk.lgkmin, IDk.lgkmax, -IDk.pmax, 1.0, 1.0,
                                   [](double k_search, void *pars) -> double
                                   {
                                       Aniso_output_controller *d = (Aniso_output_controller *)pars;
-                                      int k_ind = d->get_k_index(exp(k_search));
-                                      return d->solution_data[k_ind][d->z_ind].Sac();
+                                      double rVal = d->solution_data[d->k_ind][d->z_ind].Sac();
+                                      d->k_ind++;
+                                      return rVal;
                                   },
                                   this,
                                   &IDk.neval, &temp_sac);
@@ -2399,8 +2403,6 @@ string Aniso_output_controller::get_data_sstream()
 // Output function that returns all data for all k modes
 void Aniso_output_controller::k_outputs(string name)
 {
-    if (!is_sorted) sort_by_k();
-
     for (int k=0; k<(int)solution_data.size(); k++)
     {
         ofstream ofile;
