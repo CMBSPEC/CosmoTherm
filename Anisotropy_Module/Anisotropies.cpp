@@ -2294,10 +2294,17 @@ double Aniso_solution_data::Sac()
 
     double dum=3.0*pow(Theta[1]-v_b/3.0, 2);
     dum+=4.5*pow(Theta[2], 2);
-
     for(int l=3; l<get_n_gamma(); l++) dum+=(2.0*l+1.0)*pow(Theta[l], 2);
 
-    return fac*dum;
+    double Tpol = -0.5*Theta[2]*(Theta_P[0]+Theta_P[2]);
+    //double Tpol = 3*pow(Theta_P[1],2) + 4.5*pow(Theta_P[2],2) - 0.5*Theta[2]*(Theta_P[0]+Theta_P[2]);
+    //Tpol += 0.5*Theta_P[0]*(Theta_P[0]-2*Theta_P[2]);
+    //for(int l=3; l<get_n_gamma_P(); l++) Tpol+=(2.0*l+1.0)*pow(Theta_P[l], 2);
+    //Tpol *=2;
+
+
+
+    return fac*(dum+Tpol);
 }
 
 //==================================================================================================
