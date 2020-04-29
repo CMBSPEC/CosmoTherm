@@ -2329,13 +2329,13 @@ void Aniso_output_controller::add_run(vector<Aniso_solution_data> entry, int ind
 
 void Aniso_output_controller::show()
 {
-    cout << "Aniso_output_controller object with "
+    cout << " Aniso_output_controller object with "
     << solution_data.size()
     << " run(s), of length " << zvec.size() << ":" << endl;
 
-    for (int k=0; k<(int)solution_data.size(); k++)
-            cout << " (k=" << solution_data[k][0].get_k()*const_Mpc << ")\t";
-    cout << endl;
+    cout << " k=" << solution_data[0][0].get_k()*const_Mpc << " Mpc^-1";
+    if (solution_data.size() > 1)
+        cout << "\t->\tk=" << solution_data[solution_data.size()-1][0].get_k()*const_Mpc << " Mpc^-1\n";
     return;
 }
 

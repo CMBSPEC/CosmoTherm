@@ -379,7 +379,7 @@ int main(int narg, char *args[])
 
         // Even spacing in logz space
         // [TODO] Add zpts to the runfile
-        int num_z_points = 3000;
+        int num_z_points = 5000;
         vector<double> zvec(num_z_points);
         init_xarr(zstart, zend, &zvec[0], num_z_points, 1);
 
@@ -393,6 +393,7 @@ int main(int narg, char *args[])
                            cosmos);
         Aniso.set_perturbation_mode(parameters.pertmode);
         Aniso.set_verbosity_anisotropy(parameters.verbosity);
+        Aniso.kv = IDk.kvals[0];
 
         vector<Aniso_solution_data> solution_data;
         Aniso.solve_anisotropy_TKite(output_controller.get_zvec(),
