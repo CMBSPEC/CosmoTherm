@@ -477,6 +477,47 @@ int main(int narg, char *args[])
         output_controller.integrated_outputs(parameters.path + "int." + parameters.addname);
     }
 
+    else if(parameters.runmode=="Heat_approx")
+    {
+        print_message(" Starting approximate computation");
+
+        parameters.path+="Aniso.";
+
+        Integral_data_k IDk;
+        IDk.pmax=(int)(log(1.0*parameters.kpts)/log(2.0)+1);
+        IDk.lgkmin=log(parameters.kmin/const_Mpc);
+        IDk.lgkmax=log(parameters.kmax/const_Mpc);
+
+        // Even spacing in logz space
+        int num_z_points = 3000;
+        vector<double> zvec(num_z_points);
+        init_xarr(zstart, zend, &zvec[0], num_z_points, 1);
+
+        Anisotropies Aniso(SPDE_pars.def_PDE_vars.nS,
+                           SPDE_pars.def_PDE_vars.nrun,
+                           cosmos);
+        Aniso.set_perturbation_mode(parameters.pertmode);
+        Aniso.set_verbosity_anisotropy(parameters.verbosity);
+
+        extern Anisotropies *Anisotropies_ptr;
+        Anisotropies_ptr = &Aniso;
+
+        ofstream ofile;
+        string fname = parameters.path + "int." + parameters.addname + ".dat";
+        ofile.open(fname.c_str());
+        if(!ofile) throw_error("CosmoTherm(Aniso_TKite)", "Unable to open output file " + fname, 1);
+        ofile.precision(16);
+
+        for (int k=0; k<(int)zvec.size(); k++)
+            ofile << zvec[k] << " " << 1.0/(1.0+zvec[k]) << " "
+                  //<< compute_heating_rate_higher_order(zvec[k], 1.0e-6)*(1+zvec[k])
+                  //<< compute_partial_heating_rate(zvec[k], log(1.0e-6/const_Mpc), log(1.0e5/const_Mpc))*(1+zvec[k])
+                  << heat_approx(zvec[k], SPDE_pars.def_PDE_vars.nS, cosmos)*fabs(cosmos.dtau_C_dz(zvec[k]))*(1+zvec[k])
+                  << endl;
+
+        ofile.close();
+    }
+
     else if(parameters.runmode=="Aniso_sing")
     {
         print_message(" Starting perturbation computation");
