@@ -2296,16 +2296,53 @@ double Aniso_solution_data::Sac()
     dum+=4.5*pow(Theta[2], 2);
     for(int l=3; l<get_n_gamma(); l++) dum+=(2.0*l+1.0)*pow(Theta[l], 2);
 
+    return fac*(dum);
+}
+
+double Aniso_solution_data::pol_1()
+{
+    double fac=FOURPI*P_zeta(k, ns, nrun)*pow(k/TWOPI, 3);
+
+    double Tpol = 3*pow(Theta_P[1],2);
+
+    return 2*fac*(Tpol);
+}
+
+double Aniso_solution_data::pol_2()
+{
+    double fac=FOURPI*P_zeta(k, ns, nrun)*pow(k/TWOPI, 3);
+
+    double Tpol = 4.5*pow(Theta_P[2],2);
+
+    return 2*fac*(Tpol);
+}
+
+double Aniso_solution_data::pol_3()
+{
+    double fac=FOURPI*P_zeta(k, ns, nrun)*pow(k/TWOPI, 3);
+
     double Tpol = -0.5*Theta[2]*(Theta_P[0]+Theta_P[2]);
 
-    //double Tpol = 3*pow(Theta_P[1],2) + 4.5*pow(Theta_P[2],2) - 0.5*Theta[2]*(Theta_P[0]+Theta_P[2]);
-    //Tpol += 0.5*Theta_P[0]*(Theta_P[0]-2*Theta_P[2]);
-    //for(int l=3; l<get_n_gamma_P(); l++) Tpol+=(2.0*l+1.0)*pow(Theta_P[l], 2);
-    //Tpol *=2;
+    return 2*fac*(Tpol);
+}
 
+double Aniso_solution_data::pol_4()
+{
+    double fac=FOURPI*P_zeta(k, ns, nrun)*pow(k/TWOPI, 3);
 
+    double Tpol = 0.5*Theta_P[0]*(Theta_P[0]-2*Theta_P[2]);
 
-    return fac*(dum+Tpol);
+    return 2*fac*(Tpol);
+}
+
+double Aniso_solution_data::pol_5()
+{
+    double fac=FOURPI*P_zeta(k, ns, nrun)*pow(k/TWOPI, 3);
+
+    double Tpol = 0;
+    for(int l=3; l<get_n_gamma_P(); l++) Tpol+=(2.0*l+1.0)*pow(Theta_P[l], 2);
+
+    return 2*fac*(Tpol);
 }
 
 //==================================================================================================
@@ -2395,6 +2432,136 @@ vector<double> Aniso_output_controller::integrated_Sac()
     return rVec;
 }
 
+vector<double> Aniso_output_controller::integrated_pol_1()
+{
+    vector<double> rVec;
+    for (z_ind=0; z_ind<(int)solution_data[0].size(); z_ind++)
+    {
+        double temp_pol;
+        double z = solution_data[0][z_ind].get_z();
+        k_ind=0;
+        // Integarate using a lambda function, which passes in this object as optional void *pars
+        Integrate_using_Chebyshev(IDk.lgkmin, IDk.lgkmax, -IDk.pmax, 1.0, 1.0,
+                                  [](double k_search, void *pars) -> double
+                                  {
+                                      Aniso_output_controller *d = (Aniso_output_controller *)pars;
+                                      double rVal = d->solution_data[d->k_ind][d->z_ind].pol_1();
+                                      d->k_ind++;
+                                      return rVal;
+                                  },
+                                  this,
+                                  &IDk.neval, &temp_pol);
+        // Give Sac in convenient units
+        double dtau_fac=fabs(cosm.dtau_C_dz(z));
+        rVec.push_back(temp_pol*dtau_fac*(1+z));
+    }
+    return rVec;
+}
+
+vector<double> Aniso_output_controller::integrated_pol_2()
+{
+    vector<double> rVec;
+    for (z_ind=0; z_ind<(int)solution_data[0].size(); z_ind++)
+    {
+        double temp_pol;
+        double z = solution_data[0][z_ind].get_z();
+        k_ind=0;
+        // Integarate using a lambda function, which passes in this object as optional void *pars
+        Integrate_using_Chebyshev(IDk.lgkmin, IDk.lgkmax, -IDk.pmax, 1.0, 1.0,
+                                  [](double k_search, void *pars) -> double
+                                  {
+                                      Aniso_output_controller *d = (Aniso_output_controller *)pars;
+                                      double rVal = d->solution_data[d->k_ind][d->z_ind].pol_2();
+                                      d->k_ind++;
+                                      return rVal;
+                                  },
+                                  this,
+                                  &IDk.neval, &temp_pol);
+        // Give Sac in convenient units
+        double dtau_fac=fabs(cosm.dtau_C_dz(z));
+        rVec.push_back(temp_pol*dtau_fac*(1+z));
+    }
+    return rVec;
+}
+
+vector<double> Aniso_output_controller::integrated_pol_3()
+{
+    vector<double> rVec;
+    for (z_ind=0; z_ind<(int)solution_data[0].size(); z_ind++)
+    {
+        double temp_pol;
+        double z = solution_data[0][z_ind].get_z();
+        k_ind=0;
+        // Integarate using a lambda function, which passes in this object as optional void *pars
+        Integrate_using_Chebyshev(IDk.lgkmin, IDk.lgkmax, -IDk.pmax, 1.0, 1.0,
+                                  [](double k_search, void *pars) -> double
+                                  {
+                                      Aniso_output_controller *d = (Aniso_output_controller *)pars;
+                                      double rVal = d->solution_data[d->k_ind][d->z_ind].pol_3();
+                                      d->k_ind++;
+                                      return rVal;
+                                  },
+                                  this,
+                                  &IDk.neval, &temp_pol);
+        // Give Sac in convenient units
+        double dtau_fac=fabs(cosm.dtau_C_dz(z));
+        rVec.push_back(temp_pol*dtau_fac*(1+z));
+    }
+    return rVec;
+}
+
+vector<double> Aniso_output_controller::integrated_pol_4()
+{
+    vector<double> rVec;
+    for (z_ind=0; z_ind<(int)solution_data[0].size(); z_ind++)
+    {
+        double temp_pol;
+        double z = solution_data[0][z_ind].get_z();
+        k_ind=0;
+        // Integarate using a lambda function, which passes in this object as optional void *pars
+        Integrate_using_Chebyshev(IDk.lgkmin, IDk.lgkmax, -IDk.pmax, 1.0, 1.0,
+                                  [](double k_search, void *pars) -> double
+                                  {
+                                      Aniso_output_controller *d = (Aniso_output_controller *)pars;
+                                      double rVal = d->solution_data[d->k_ind][d->z_ind].pol_4();
+                                      d->k_ind++;
+                                      return rVal;
+                                  },
+                                  this,
+                                  &IDk.neval, &temp_pol);
+        // Give Sac in convenient units
+        double dtau_fac=fabs(cosm.dtau_C_dz(z));
+        rVec.push_back(temp_pol*dtau_fac*(1+z));
+    }
+    return rVec;
+}
+
+vector<double> Aniso_output_controller::integrated_pol_5()
+{
+    vector<double> rVec;
+    for (z_ind=0; z_ind<(int)solution_data[0].size(); z_ind++)
+    {
+        double temp_pol;
+        double z = solution_data[0][z_ind].get_z();
+        k_ind=0;
+        // Integarate using a lambda function, which passes in this object as optional void *pars
+        Integrate_using_Chebyshev(IDk.lgkmin, IDk.lgkmax, -IDk.pmax, 1.0, 1.0,
+                                  [](double k_search, void *pars) -> double
+                                  {
+                                      Aniso_output_controller *d = (Aniso_output_controller *)pars;
+                                      double rVal = d->solution_data[d->k_ind][d->z_ind].pol_5();
+                                      d->k_ind++;
+                                      return rVal;
+                                  },
+                                  this,
+                                  &IDk.neval, &temp_pol);
+        // Give Sac in convenient units
+        double dtau_fac=fabs(cosm.dtau_C_dz(z));
+        rVec.push_back(temp_pol*dtau_fac*(1+z));
+    }
+    return rVec;
+}
+
 string Aniso_output_controller::get_data_sstream()
 {
     stringstream rVal;
@@ -2436,14 +2603,25 @@ void Aniso_output_controller::integrated_outputs(string name)
     ofile.precision(16);
 
     vector<double> Sac = integrated_Sac();
+    vector<double> pol_1 = integrated_pol_1();
+    vector<double> pol_2 = integrated_pol_2();
+    vector<double> pol_3 = integrated_pol_3();
+    vector<double> pol_4 = integrated_pol_4();
+    vector<double> pol_5 = integrated_pol_5();
 
-    ofile << "# z a S_{ac}" << endl;
+    ofile << "# z a S_{ac} pol_1 pol_2 pol_3 pol_4 pol_5" << endl;
     for (int j=0; j<(int)zvec.size(); j++)
     {
         double zz = zvec[j];
         ofile << zz << " "
         << 1.0/(1.0+zz) << " "
-        << Sac[j] << endl;
+        << Sac[j] << " "
+        << pol_1[j] << " "
+        << pol_2[j] << " "
+        << pol_3[j] << " "
+        << pol_4[j] << " "
+        << pol_5[j] << " "
+        << endl;
     }
 
     ofile.close();
