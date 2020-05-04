@@ -228,11 +228,6 @@ class Aniso_solution_data
 
     // Physics functions
     double Sac();
-    double pol_1();
-    double pol_2();
-    double pol_3();
-    double pol_4();
-    double pol_5();
 
     // Predefined format vector of outputs:
     // z k phi delta_dm v_dm delta_b v_b Theta Theta_P Nu Psi
@@ -282,11 +277,6 @@ class Aniso_output_controller
 
     // Physics functions
     vector<double> integrated_Sac();
-    vector<double> integrated_pol_1();
-    vector<double> integrated_pol_2();
-    vector<double> integrated_pol_3();
-    vector<double> integrated_pol_4();
-    vector<double> integrated_pol_5();
 
     // Output functions
     string get_data_sstream();
