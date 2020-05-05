@@ -102,11 +102,13 @@ void Anisotropies::show()
 Anisotropies :: Anisotropies()
 {
     verbosity=1;
+    Amplitude=1.0;
 }
 
 Anisotropies :: Anisotropies(double nSv, double n_runv, Cosmos cosmos)
 {
     verbosity=1;
+    Amplitude=1.0;
     nS=nSv;
     n_run=n_runv;
     local_cosm_copy = cosmos;
@@ -2317,6 +2319,7 @@ Aniso_output_controller::Aniso_output_controller(vector<double> zvec_in,
     IDk = IDk_in;
     solution_data = vector<vector<Aniso_solution_data> >(IDk.kvals.size());
     cosm = cosm_in;
+    multipoles_to_show = 20;
 }
 
 void Aniso_output_controller::add_run(vector<Aniso_solution_data> entry, int index)
@@ -2364,9 +2367,9 @@ void Aniso_output_controller::sort_by_k()
 }
 */
 
-vector<double> Aniso_output_controller::integrated_Sac()
+void Aniso_output_controller::generate_Sac()
 {
-    vector<double> rVec;
+    if (Sac.size() > 0) return;
 
     for (z_ind=0; z_ind<(int)solution_data[0].size(); z_ind++)
     {
@@ -2386,7 +2389,33 @@ vector<double> Aniso_output_controller::integrated_Sac()
                                   &IDk.neval, &temp_sac);
         // Give Sac in convenient units
         double dtau_fac=fabs(cosm.dtau_C_dz(z));
-        rVec.push_back(temp_sac*dtau_fac*(1+z));
+        Sac.push_back(temp_sac*dtau_fac*(1+z));
+    }
+
+    return;
+}
+
+vector<double> Aniso_output_controller::y_amplitude()
+{
+    generate_Sac();
+    vector<double> rVec;
+
+    for (z_ind=0; z_ind<(int)solution_data[0].size(); z_ind++)
+    {
+        rVec.push_back( Sac[z_ind]*SD_branching_ratio_y(zvec[z_ind]) );
+    }
+
+    return rVec;
+}
+
+vector<double> Aniso_output_controller::mu_amplitude()
+{
+    generate_Sac();
+    vector<double> rVec;
+
+    for (z_ind=0; z_ind<(int)solution_data[0].size(); z_ind++)
+    {
+        rVec.push_back( Sac[z_ind]*SD_branching_ratio_mu(zvec[z_ind]) );
     }
 
     return rVec;
@@ -2433,14 +2462,19 @@ void Aniso_output_controller::integrated_outputs(string name)
     ofile.precision(16);
 
     vector<double> Sac = integrated_Sac();
+    vector<double> y_vec = y_amplitude();
+    vector<double> mu_vec = mu_amplitude();
 
-    ofile << "# z a S_{ac}" << endl;
+    ofile << "# z a S_{ac} y \\mu" << endl;
     for (int j=0; j<(int)zvec.size(); j++)
     {
         double zz = zvec[j];
         ofile << zz << " "
         << 1.0/(1.0+zz) << " "
-        << Sac[j] << endl;
+        << Sac[j] << " "
+        << y_vec[j] << " "
+        << mu_vec[j] << " "
+        << endl;
     }
 
     ofile.close();

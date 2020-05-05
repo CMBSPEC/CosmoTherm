@@ -113,7 +113,7 @@ public:
     // [TKITE] New test vars
     double kv;
     Anisotropy_z_data Az;
-    double Amplitude=1.0;
+    double Amplitude;
 
     //==============================================================================================
     // Constructors and Destructors
@@ -257,7 +257,11 @@ class Aniso_output_controller
     Cosmos cosm;
     double ns, nrun;
     vector<vector<Aniso_solution_data> > solution_data;
-    int multipoles_to_show = 20;
+    int multipoles_to_show;
+    vector<double> Sac;
+
+    // Physics functions
+    void generate_Sac();
 
     public:
     // Some indices for ease of integrating
@@ -276,7 +280,9 @@ class Aniso_output_controller
     //void sort_by_k();
 
     // Physics functions
-    vector<double> integrated_Sac();
+    vector<double> integrated_Sac(){ generate_Sac(); return Sac; }
+    vector<double> mu_amplitude();
+    vector<double> y_amplitude();
 
     // Output functions
     string get_data_sstream();

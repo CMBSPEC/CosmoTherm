@@ -68,15 +68,15 @@ void set_startup_data(string filename,
     double fDM_cosmo=(dPDE.heating_mode==1 ? dPDE.f_ann : 0.0);
     Cosmos::parameters vars_C=inp.cosm_pars;
     vars_C.Rec.f_ann=fDM_cosmo;
-    vars_C.Rec.include_CF=0;
-    
+    vars_C.Rec.include_CF=1;
+
     set_cosmology(vars_C, cos, inp.verbosity);
-    
+
     //vars_C.Rec.B0=6.0;
     //vars_C.Rec.nB=-2.9;
     //vars_C.Rec.turb=0;
     //vars_C.Rec.ambi=1;
-    
+
     //----------------------------------------------------------------------------------------------
     // reionization
     //----------------------------------------------------------------------------------------------
@@ -88,7 +88,7 @@ void set_startup_data(string filename,
     vars_C.Rec.eval_ion_Tr=1;
 
     set_cosmology(vars_C, cos, inp.verbosity);
-    
+
     //==============================================================================================
     // determine heating mode and give message
     //==============================================================================================
@@ -144,7 +144,7 @@ void set_startup_data(string filename,
             cout << " Damping of accousting modes using detailed CKS2012 with power spectrum parameters "
                  << "\n A0 = " << dPDE.A0 << " k0 = " << dPDE.k0 << endl;
             cout << " nS = " << dPDE.nS << " nrun = " << dPDE.nrun << endl;
-            
+
             throw_error("set_startup_data", "after all the reworking, this mode still has to be checked...");
         }
         else if(dPDE.heating_mode==7)
@@ -165,7 +165,7 @@ void set_startup_data(string filename,
                  << " xinj = " << dPDE.xinj << endl;
             cout << " and DN/N_inj = " << dPDE.DN_N_inj << endl;
         }
-        
+
         if(dPDE.include_photon_injection_decay)
         {
             cout << " Continuous Photon injection problem"
@@ -177,7 +177,7 @@ void set_startup_data(string filename,
     if(inp.verbosity>=0) cout << endl;
 
     if(wait==1) wait_f_r();
-    
+
     return;
 }
 
@@ -247,7 +247,7 @@ void read_startup_data_parser(string filename,
     //==============================================================================================
     parser_read(pfc, "Reionization model", ival, found, show_params);
     if(found) inp.cosm_pars.Rec.reion_model=ival;
-    
+
     parser_read(pfc, "Yp", dval, found, show_params);
     if(found) inp.cosm_pars.Yp=dval;
 
@@ -313,7 +313,7 @@ void read_startup_data_parser(string filename,
 
     parser_read(pfc, "include collisions", ival, found, show_params);
     if(found) inp.SPDE_pars.def_PDE_vars.include_collisions=ival;
-    
+
     //---------------------------------------------------------------------------------------------
     // annihilation cases
     //---------------------------------------------------------------------------------------------
@@ -424,42 +424,42 @@ void read_startup_data_parser(string filename,
     //---------------------------------------------------------------------------------------------
     parser_read(pfc, "include photon injection from decaying particle", ival, found, show_params);
     if(found) inp.SPDE_pars.def_PDE_vars.include_photon_injection_decay=ival;
-    
+
     if(inp.SPDE_pars.def_PDE_vars.include_photon_injection_decay)
     {
         parser_read(pfc, "photon injection f_dec", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.f_dec=dval;
-        
+
         if(inp.SPDE_pars.def_PDE_vars.f_dec==0.0)
         {
             parser_read(pfc, "photon injection DN_N_dec", dval, found, show_params);
             if(found) inp.SPDE_pars.def_PDE_vars.DN_N_dec=dval;
-            
+
             if(inp.SPDE_pars.def_PDE_vars.DN_N_dec==0.0)
             {
                 parser_read(pfc, "photon injection Drho_rho_dec", dval, found, show_params);
                 if(found) inp.SPDE_pars.def_PDE_vars.Drho_rho_dec=dval;
             }
         }
-        
+
         parser_read(pfc, "photon injection type", ival, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.type_dec=ival;
-        
+
         parser_read(pfc, "photon injection x_dec", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.x_dec=dval;
-        
+
         parser_read(pfc, "photon injection mX_dec_in_eV", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.x_dec=dval/(2.0*inp.cosm_pars.T0*const_kB/const_e);
-        
+
         parser_read(pfc, "photon injection Gamma_dec", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.Gamma_dec=dval;
-        
+
         parser_read(pfc, "photon injection sig_dec", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.sig_dec=dval;
-        
+
         parser_read(pfc, "photon injection HFdens", ival, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.HFdens=ival;
-        
+
         parser_read(pfc, "photon injection eps_dec", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.eps=dval;
     }
@@ -469,13 +469,13 @@ void read_startup_data_parser(string filename,
     //==============================================================================================
     parser_read(pfc, "write output", ival, found, show_params);
     if(found) inp.SPDE_pars.write_outputs=ival;
-    
+
     parser_read(pfc, "path for output", sval, found, show_params);
     if(found) inp.SPDE_pars.path=inp.path=sval;
-    
+
     parser_read(pfc, "addition to filename at end", sval, found, show_params);
     if(found) inp.SPDE_pars.addname=inp.addname=sval;
-   
+
     //==============================================================================================
     // Settings for Grace output et al.
     //==============================================================================================
@@ -487,7 +487,7 @@ void read_startup_data_parser(string filename,
 
     parser_read(pfc, "save JPEG from video", ival, found, show_params);
     if(found) inp.SPDE_pars.Grace_JPEG_save=ival;
-    
+
     //==============================================================================================
     // create directories if they do not exist
     //==============================================================================================
@@ -498,7 +498,7 @@ void read_startup_data_parser(string filename,
     bool dir_message=(inp.verbosity>1 ? 1 : 0);
     if(inp.SPDE_pars.write_outputs>0)
         create_directory_if_it_does_not_exist(inp.path, dir_message);
-    
+
     if(inp.SPDE_pars.Grace_file_save){
         create_directory_if_it_does_not_exist(inp.path+"/temp", dir_message);
         create_directory_if_it_does_not_exist(inp.path+"/temp"+"/Sol", dir_message);
@@ -517,7 +517,7 @@ void read_startup_data_parser(string filename,
     // set parameters
     //==============================================================================================
     set_startup_data(filename, inp, cos, wait);
-    
+
     //----------------------------------------------------------------------------------------------
     // set proper upper frequency once cosmology object is initialized
     //----------------------------------------------------------------------------------------------
@@ -528,7 +528,7 @@ void read_startup_data_parser(string filename,
         double zend=max(inp.SPDE_pars.ze, cos.t_to_z(1.0/inp.SPDE_pars.def_PDE_vars.Gamma_dec)/3.0);
         inp.SPDE_pars.xmax=max(150.0, inp.SPDE_pars.def_PDE_vars.x_dec*5.0/(1.0+zend));
         //inp.SPDE_pars.ze=max(inp.SPDE_pars.ze, min(200.0, zend/5.0));
-        
+
         //------------------------------------------------------------------------------------------
         // minimal frequency
         //------------------------------------------------------------------------------------------
@@ -537,7 +537,7 @@ void read_startup_data_parser(string filename,
         inp.SPDE_pars.xmin=(inp.SPDE_pars.ze<1300.0 ? min(xmin_s, xdec_thick) : xmin_s);
         // add extra points
         inp.SPDE_pars.npts+=(int)(log(xmin_s/inp.SPDE_pars.xmin)*inp.SPDE_pars.npts/Dlnx_tot);
-        
+
         if(inp.verbosity>=0)
             cout << " adding np= "
                  << log(xmin_s/inp.SPDE_pars.xmin)*inp.SPDE_pars.npts/Dlnx_tot

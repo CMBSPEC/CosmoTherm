@@ -65,7 +65,26 @@ double taudot_partial_int;
 int source_mem_index;
 
 //==================================================================================================
+// Energy branching ratios as defined in Arxiv:1603.02496
+double SD_branching_ratio_y(double z)
+{
+    if (z < 1100) return 0;
 
+    return 1/(1 + pow((1+z)/(6e4),2.58));
+}
+
+double SD_branching_ratio_mu(double z)
+{
+    double Jbb = exp(-pow(z/2e6,5/2));
+    return Jbb*(1-exp(-pow((1+z)/(5.8e4),1.88)));
+}
+
+double SD_branching_ratio_T(double z)
+{
+    return 1 - SD_branching_ratio_y(z) - SD_branching_ratio_mu(z);
+}
+
+//==================================================================================================
 double eta_loc(double z)
 {
     return Anisotropies_ptr->eta_spl(z);

@@ -22,6 +22,12 @@
 using namespace std;
 using namespace ODE_solver;
 
+// Energy branching ratios as defined in Arxiv:1603.02496
+double SD_branching_ratio_y(double z);
+double SD_branching_ratio_mu(double z);
+double SD_branching_ratio_T(double z);
+
+//==================================================================================================
 double eta_loc(double z);
 
 double kD_loc(double z);
