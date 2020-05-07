@@ -2388,8 +2388,7 @@ void Aniso_output_controller::generate_Sac()
                                   this,
                                   &IDk.neval, &temp_sac);
         // Give Sac in convenient units
-        double dtau_fac=fabs(cosm.dtau_C_dz(z));
-        Sac.push_back(temp_sac*dtau_fac*(1+z));
+        Sac.push_back(temp_sac);
     }
 
     return;
@@ -2401,9 +2400,7 @@ vector<double> Aniso_output_controller::y_amplitude()
     vector<double> rVec;
 
     for (z_ind=0; z_ind<(int)solution_data[0].size(); z_ind++)
-    {
         rVec.push_back( Sac[z_ind]*SD_branching_ratio_y(zvec[z_ind]) );
-    }
 
     return rVec;
 }
@@ -2414,9 +2411,7 @@ vector<double> Aniso_output_controller::mu_amplitude()
     vector<double> rVec;
 
     for (z_ind=0; z_ind<(int)solution_data[0].size(); z_ind++)
-    {
         rVec.push_back( Sac[z_ind]*SD_branching_ratio_mu(zvec[z_ind]) );
-    }
 
     return rVec;
 }
@@ -2471,7 +2466,7 @@ void Aniso_output_controller::integrated_outputs(string name)
         double zz = zvec[j];
         ofile << zz << " "
         << 1.0/(1.0+zz) << " "
-        << Sac[j] << " "
+        << Sac[j]*fabs(cosm.dtau_C_dz(zz))*(1+zz) << " "
         << y_vec[j] << " "
         << mu_vec[j] << " "
         << endl;

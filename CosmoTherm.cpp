@@ -507,13 +507,21 @@ int main(int narg, char *args[])
         ofile.open(fname.c_str());
         if(!ofile) throw_error("CosmoTherm(Aniso_TKite)", "Unable to open output file " + fname, 1);
         ofile.precision(16);
+        ofile << "# z a S_{ac} J_y J_{\\mu} y \\mu" << endl;
 
         for (int k=0; k<(int)zvec.size(); k++)
+        {
+            double temp_Sac = heat_approx(zvec[k], SPDE_pars.def_PDE_vars.nS, cosmos);
             ofile << zvec[k] << " " << 1.0/(1.0+zvec[k]) << " "
                   //<< compute_heating_rate_higher_order(zvec[k], 1.0e-6)*(1+zvec[k])
                   //<< compute_partial_heating_rate(zvec[k], log(1.0e-6/const_Mpc), log(1.0e5/const_Mpc))*(1+zvec[k])
-                  << heat_approx(zvec[k], SPDE_pars.def_PDE_vars.nS, cosmos)*fabs(cosmos.dtau_C_dz(zvec[k]))*(1+zvec[k])
+                  << temp_Sac*fabs(cosmos.dtau_C_dz(zvec[k]))*(1+zvec[k]) << " "
+                  << SD_branching_ratio_y(zvec[k]) << " "
+                  << SD_branching_ratio_mu(zvec[k]) << " "
+                  << temp_Sac*SD_branching_ratio_y(zvec[k]) << " "
+                  << temp_Sac*SD_branching_ratio_mu(zvec[k]) << " "
                   << endl;
+        }
 
         ofile.close();
     }
