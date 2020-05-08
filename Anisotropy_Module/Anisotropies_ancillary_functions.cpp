@@ -68,14 +68,14 @@ int source_mem_index;
 // Energy branching ratios as defined in Arxiv:1603.02496
 double SD_branching_ratio_y(double z)
 {
-    if (z < 1100) return 0;
+    if (z < 1000) return 0;
 
-    return 1/(1 + pow((1+z)/(6e4),2.58));
+    return 1/(1 + pow((1+z)/(6.0e4),2.58));
 }
 
 double SD_branching_ratio_mu(double z)
 {
-    double Jbb = exp(-pow(z/2e6,5/2));
+    double Jbb = exp(-pow(z/2.0e6,5/2));
     return Jbb*(1-exp(-pow((1+z)/(5.8e4),1.88)));
 }
 
