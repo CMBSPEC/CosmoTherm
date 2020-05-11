@@ -74,7 +74,8 @@ class Anisotropies
 
 private:
 
-    double nS, n_run;
+    double nS, n_run, k0;
+    double Amplitude;
     int index_Nu;
     int index_gamma;
     int index_gamma_P;
@@ -110,16 +111,14 @@ private:
     void close_output_files(vector<ofstream> &ofile);
 
 public:
-    // [TKITE] New test vars
     double kv;
     Anisotropy_z_data Az;
-    double Amplitude;
 
     //==============================================================================================
     // Constructors and Destructors
     //==============================================================================================
     Anisotropies();
-    Anisotropies(double nS, double n_run, Cosmos cosm);
+    Anisotropies(double nS, double n_run, double k0, Cosmos cosm);
 
     ~Anisotropies();
 

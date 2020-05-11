@@ -105,10 +105,11 @@ Anisotropies :: Anisotropies()
     Amplitude=1.0;
 }
 
-Anisotropies :: Anisotropies(double nSv, double n_runv, Cosmos cosmos)
+Anisotropies :: Anisotropies(double nSv, double n_runv, double k0v, Cosmos cosmos)
 {
     verbosity=1;
     Amplitude=1.0;
+    k0 = k0v/const_Mpc;
     nS=nSv;
     n_run=n_runv;
     local_cosm_copy = cosmos;
@@ -211,12 +212,9 @@ double Anisotropies::Theta2_f(double z, double k)
 
 double Anisotropies::P_zeta(double k)
 {
-    double A_zeta=1.0;
-    double k0=0.002/const_Mpc;
-
     //if(k<=1.0/const_Mpc) return 2.0*PI2*1.0e-20*pow(k/k0, nS-1.0+n_run*0.5*log(k/k0))/k/k/k;
 
-    return 2.0*PI2*A_zeta*pow(k/k0, nS-1.0+n_run*0.5*log(k/k0))/k/k/k;
+    return 2.0*PI2*Amplitude*pow(k/k0, nS-1.0+n_run*0.5*log(k/k0))/k/k/k;
 }
 
 //==================================================================================================
@@ -2374,7 +2372,6 @@ void Aniso_output_controller::generate_Sac()
     for (z_ind=0; z_ind<(int)solution_data[0].size(); z_ind++)
     {
         double temp_sac;
-        double z = solution_data[0][z_ind].get_z();
         k_ind=0;
         // Integarate using a lambda function, which passes in this object as optional void *pars
         Integrate_using_Chebyshev(IDk.lgkmin, IDk.lgkmax, -IDk.pmax, 1.0, 1.0,

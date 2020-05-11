@@ -68,15 +68,20 @@ int source_mem_index;
 // Energy branching ratios as defined in Arxiv:1603.02496
 double SD_branching_ratio_y(double z)
 {
-    if (z < 1000) return 0;
+    //if (z < 1000) return 0;
+    if (z > 5e4) return 0;
 
-    return 1/(1 + pow((1+z)/(6.0e4),2.58));
+    //return 1/(1 + pow((1+z)/(6.0e4),2.58));
+    return 1;
 }
 
 double SD_branching_ratio_mu(double z)
 {
+    if (z < 5e4) return 0;
+
     double Jbb = exp(-pow(z/2.0e6,5/2));
-    return Jbb*(1-exp(-pow((1+z)/(5.8e4),1.88)));
+    //return Jbb*(1-exp(-pow((1+z)/(5.8e4),1.88)));
+    return Jbb;
 }
 
 double SD_branching_ratio_T(double z)
@@ -103,7 +108,8 @@ double kD_loc(double z)
 double heat_approx(double z, double nS, Cosmos &cosm)
 {
     double A_zeta=1.0;
-    double k0=0.002/const_Mpc;
+    //double k0=0.002/const_Mpc;
+    double k0=0.05/const_Mpc;
     double kD=kD_loc(z);
     double dkD=cosm.dkm2_D_dz(z);
     double Gamma=Gamma_JC((1.0+nS)*0.5);
