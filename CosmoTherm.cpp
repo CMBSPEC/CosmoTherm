@@ -520,8 +520,8 @@ int main(int narg, char *args[])
                   //<< compute_heating_rate_higher_order(zvec[k], 1.0e-6)*(1+zvec[k])
                   //<< compute_partial_heating_rate(zvec[k], log(1.0e-6/const_Mpc), log(1.0e5/const_Mpc))*(1+zvec[k])
                   << temp_Sac*fabs(cosmos.dtau_C_dz(zvec[k]))*(1+zvec[k]) << " "
-                  << temp_Sac*SD_branching_ratio_y(zvec[k]) << " "
-                  << temp_Sac*SD_branching_ratio_mu(zvec[k]) << " "
+                  << (1.0/4.0)*temp_Sac*SD_branching_ratio_y(zvec[k]) << " "
+                  << 1.401*temp_Sac*SD_branching_ratio_mu(zvec[k]) << " "
                   << SD_branching_ratio_y(zvec[k]) << " "
                   << SD_branching_ratio_mu(zvec[k]) << " "
                   << endl;

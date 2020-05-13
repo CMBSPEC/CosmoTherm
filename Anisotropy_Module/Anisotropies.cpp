@@ -2397,7 +2397,7 @@ vector<double> Aniso_output_controller::y_amplitude()
     vector<double> rVec;
 
     for (z_ind=0; z_ind<(int)solution_data[0].size(); z_ind++)
-        rVec.push_back( (1/4)*Sac[z_ind]*SD_branching_ratio_y(zvec[z_ind]) );
+        rVec.push_back( (1.0/4.0)*Sac[z_ind]*SD_branching_ratio_y(zvec[z_ind]) );
 
     return rVec;
 }

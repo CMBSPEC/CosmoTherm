@@ -72,7 +72,7 @@ double SD_branching_ratio_y(double z)
     if (z > 5e4) return 0;
 
     //return 1/(1 + pow((1+z)/(6.0e4),2.58));
-    return 1;
+    return 1.0;
 }
 
 double SD_branching_ratio_mu(double z)
