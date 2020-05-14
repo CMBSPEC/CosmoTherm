@@ -156,7 +156,8 @@ int main(int narg, char *args[])
             double nS=SPDE_pars.def_PDE_vars.nS;
             double n_run=SPDE_pars.def_PDE_vars.nrun;
             double k0=SPDE_pars.def_PDE_vars.k0;
-            Anisotropies Aniso(nS, n_run, k0, cosmos);
+            Anisotropies Aniso(cosmos);
+            Aniso.set_power_spectrum(nS, n_run, k0, A0);
 
             Aniso.set_perturbation_mode(parameters.pertmode);
 
@@ -389,10 +390,13 @@ int main(int narg, char *args[])
         Aniso_sing_controller output_controller(zvec);
 
         // Create Anisotropies object (contains solver methods)
-        Anisotropies Aniso(SPDE_pars.def_PDE_vars.nS,
-                           SPDE_pars.def_PDE_vars.nrun,
-                           SPDE_pars.def_PDE_vars.k0,
-                           cosmos);
+        double A0=SPDE_pars.def_PDE_vars.A0;
+        double nS=SPDE_pars.def_PDE_vars.nS;
+        double n_run=SPDE_pars.def_PDE_vars.nrun;
+        double k0=SPDE_pars.def_PDE_vars.k0;
+
+        Anisotropies Aniso(cosmos);
+        Aniso.set_power_spectrum(nS, n_run, k0, 1.0);
         Aniso.set_perturbation_mode(parameters.pertmode);
         Aniso.set_verbosity_anisotropy(parameters.verbosity);
         Aniso.kv = IDk.kvals[0];
@@ -444,17 +448,20 @@ int main(int narg, char *args[])
 #endif
         for (int i=0; i<(int)IDk.kvals.size(); i++)
         {
+
             // Create Anisotropies object (contains solver methods)
+            double A0=SPDE_pars.def_PDE_vars.A0;
+            double nS=SPDE_pars.def_PDE_vars.nS;
+            double n_run=SPDE_pars.def_PDE_vars.nrun;
+            double k0=SPDE_pars.def_PDE_vars.k0;
             Anisotropies Aniso;
-            #ifdef OPENMP_ACTIVATED
-            #pragma omp critical
-            #endif
+#ifdef OPENMP_ACTIVATED
+#pragma omp critical
+#endif
             {
-                Aniso=Anisotropies(SPDE_pars.def_PDE_vars.nS,
-                                   SPDE_pars.def_PDE_vars.nrun,
-                                   SPDE_pars.def_PDE_vars.k0,
-                                   cosmos);
+                Aniso=Anisotropies(cosmos);
             }
+            Aniso.set_power_spectrum(nS, n_run, k0, A0);
             Aniso.set_perturbation_mode(parameters.pertmode);
             Aniso.set_verbosity_anisotropy(parameters.verbosity);
             Aniso.kv=IDk.kvals[i];
@@ -499,10 +506,13 @@ int main(int narg, char *args[])
         vector<double> zvec(num_z_points);
         init_xarr(zstart, zend, &zvec[0], num_z_points, 1);
 
-        Anisotropies Aniso(SPDE_pars.def_PDE_vars.nS,
-                           SPDE_pars.def_PDE_vars.nrun,
-                           SPDE_pars.def_PDE_vars.k0,
-                           cosmos);
+        double nS=SPDE_pars.def_PDE_vars.nS;
+        double n_run=SPDE_pars.def_PDE_vars.nrun;
+        double k0=SPDE_pars.def_PDE_vars.k0;
+        double A0=SPDE_pars.def_PDE_vars.A0;
+
+        Anisotropies Aniso(cosmos);
+        Aniso.set_power_spectrum(nS, n_run, k0, A0);
         Aniso.set_perturbation_mode(parameters.pertmode);
         Aniso.set_verbosity_anisotropy(parameters.verbosity);
 
@@ -542,14 +552,15 @@ int main(int narg, char *args[])
         double nS=SPDE_pars.def_PDE_vars.nS;
         double n_run=SPDE_pars.def_PDE_vars.nrun;
         double k0=SPDE_pars.def_PDE_vars.k0;
+        double A0=SPDE_pars.def_PDE_vars.A0;
 
         cout << lmax_g << " " << nS << " " << n_run << " k= " << parameters.k << " Mpc^-1" << endl;
         cout << parameters.path << endl;
         // [TKITE] Removed wait for ease of running
         //wait_f_r();
 
-        Anisotropies Aniso(nS, n_run, k0, cosmos);
-
+        Anisotropies Aniso(cosmos);
+        Aniso.set_power_spectrum(nS, n_run, k0, A0);
         Aniso.set_perturbation_mode(parameters.pertmode);
         Aniso.set_verbosity_anisotropy(parameters.verbosity);
 
@@ -577,14 +588,14 @@ int main(int narg, char *args[])
         double nS=SPDE_pars.def_PDE_vars.nS;
         double n_run=SPDE_pars.def_PDE_vars.nrun;
         double k0=SPDE_pars.def_PDE_vars.k0;
+        double A0=SPDE_pars.def_PDE_vars.A0;
 
         cout << " lmax= " << lmax << " nS= " << nS << " nrun= " << n_run << endl << endl;
         cout << " pert_mode = " << parameters.pertmode << endl << endl;
 
-        Anisotropies Aniso(nS, n_run, k0, cosmos);
-
+        Anisotropies Aniso(cosmos);
+        Aniso.set_power_spectrum(nS, n_run, k0, A0);
         Aniso.set_perturbation_mode(parameters.pertmode);
-
         Aniso.set_verbosity_anisotropy(parameters.verbosity);
 
         vector<double> k_vector;
@@ -604,9 +615,6 @@ int main(int narg, char *args[])
         print_message(" Starting perturbation computation for mode amplitude");
 
         parameters.path+=parameters.addname;
-        double nS=SPDE_pars.def_PDE_vars.nS;
-        double n_run=SPDE_pars.def_PDE_vars.nrun;
-        double k0=SPDE_pars.def_PDE_vars.k0;
         double kref=10.0;
 
         int nNnu=20;
@@ -616,9 +624,14 @@ int main(int narg, char *args[])
 
         cout << " k = " << kref << endl;
 
-        Anisotropies AA(nS, n_run, k0, cosmos);
-        AA.set_perturbation_mode(parameters.pertmode);
+        double nS=SPDE_pars.def_PDE_vars.nS;
+        double n_run=SPDE_pars.def_PDE_vars.nrun;
+        double k0=SPDE_pars.def_PDE_vars.k0;
+        double A0=SPDE_pars.def_PDE_vars.A0;
 
+        Anisotropies AA(cosmos);
+        AA.set_power_spectrum(nS, n_run, k0, A0);
+        AA.set_perturbation_mode(parameters.pertmode);
         AA.set_verbosity_anisotropy(parameters.verbosity);
 
         string path=parameters.path;
@@ -637,8 +650,10 @@ int main(int narg, char *args[])
             parameters.cosm_pars.Rec.include_CF=0;
             set_cosmology(parameters.cosm_pars, cosmos);
 
-            Anisotropies Aniso(nS, n_run, k0, cosmos);
+            Anisotropies Aniso(cosmos);
+            Aniso.set_power_spectrum(nS, n_run, k0, A0);
             Aniso.set_perturbation_mode(parameters.pertmode);
+            Aniso.set_verbosity_anisotropy(parameters.verbosity);
 
             parameters.path=path+"."+int_to_string(k, 3);
 
@@ -712,14 +727,14 @@ int main(int narg, char *args[])
         double nS=SPDE_pars.def_PDE_vars.nS;
         double n_run=SPDE_pars.def_PDE_vars.nrun;
         double k0=SPDE_pars.def_PDE_vars.k0;
+        double A0=SPDE_pars.def_PDE_vars.A0;
 
         cout << " lmax= " << lmax << " nS= " << nS << " nrun= " << n_run << endl;
         cout << " pert_mode = " << parameters.pertmode << endl << endl;
 
-        Anisotropies Aniso(nS, n_run, k0, cosmos);
-
+        Anisotropies Aniso(cosmos);
+        Aniso.set_power_spectrum(nS, n_run, k0, A0);
         Aniso.set_perturbation_mode(parameters.pertmode);
-
         Aniso.set_verbosity_anisotropy(parameters.verbosity);
 
         double kmin=1.0e-4;
@@ -843,14 +858,17 @@ int main(int narg, char *args[])
     {
         print_message(" Starting computation for heating approximations");
         parameters.path+="dQdz"+parameters.addname;
-        double nS=SPDE_pars.def_PDE_vars.nS;
-        double n_run=SPDE_pars.def_PDE_vars.nrun;
-        double k0=SPDE_pars.def_PDE_vars.k0;
 
         cout << parameters.path << endl;
         wait_f_r();
 
-        Anisotropies Aniso(nS, n_run, k0, cosmos);
+        double nS=SPDE_pars.def_PDE_vars.nS;
+        double n_run=SPDE_pars.def_PDE_vars.nrun;
+        double k0=SPDE_pars.def_PDE_vars.k0;
+        double A0=SPDE_pars.def_PDE_vars.A0;
+        Anisotropies Aniso(cosmos);
+        Aniso.set_power_spectrum(nS, n_run, k0, A0);
+        Aniso.set_perturbation_mode(parameters.pertmode);
         Aniso.set_verbosity_anisotropy(parameters.verbosity);
 
         Aniso.compute_approximations(parameters.path, zstart, zend);

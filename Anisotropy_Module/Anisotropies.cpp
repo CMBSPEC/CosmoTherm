@@ -105,13 +105,10 @@ Anisotropies :: Anisotropies()
     Amplitude=1.0;
 }
 
-Anisotropies :: Anisotropies(double nSv, double n_runv, double k0v, Cosmos cosmos)
+Anisotropies :: Anisotropies(Cosmos cosmos)
 {
     verbosity=1;
     Amplitude=1.0;
-    k0 = k0v/const_Mpc;
-    nS=nSv;
-    n_run=n_runv;
     local_cosm_copy = cosmos;
     cosm = &local_cosm_copy;
 
@@ -214,7 +211,17 @@ double Anisotropies::P_zeta(double k)
 {
     //if(k<=1.0/const_Mpc) return 2.0*PI2*1.0e-20*pow(k/k0, nS-1.0+n_run*0.5*log(k/k0))/k/k/k;
 
-    return 2.0*PI2*Amplitude*pow(k/k0, nS-1.0+n_run*0.5*log(k/k0))/k/k/k;
+    return 2.0*PI2*A_zeta*pow(k/k0, nS-1.0+n_run*0.5*log(k/k0))/k/k/k;
+}
+
+void Anisotropies::set_power_spectrum(double nS_in, double nrun_in,
+                                      double k0_in, double A_zeta_in)
+{
+    nS = nS_in;
+    n_run = nrun_in;
+    k0 = k0_in/const_Mpc;
+    A_zeta = A_zeta_in;
+    return;
 }
 
 //==================================================================================================

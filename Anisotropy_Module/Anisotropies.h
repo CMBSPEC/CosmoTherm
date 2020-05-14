@@ -30,7 +30,6 @@ struct Anisotropy_z_data;
 struct Anisotropy_z_data_ODE_Solver;
 class Anisotropies;
 class Aniso_solution_data;
-//class Aniso_output_controller;
 class Aniso_heating_controller;
 class Aniso_sing_controller;
 //==================================================================================================
@@ -75,8 +74,7 @@ class Anisotropies
 {
 
 private:
-
-    double nS, n_run, k0;
+    double nS, n_run, k0, A_zeta;
     double Amplitude;
     int index_Nu;
     int index_gamma;
@@ -120,11 +118,12 @@ public:
     // Constructors and Destructors
     //==============================================================================================
     Anisotropies();
-    Anisotropies(double nS, double n_run, double k0, Cosmos cosm);
+    Anisotropies(Cosmos cosm);
 
     ~Anisotropies();
 
     void set_perturbation_mode(int mode); // mode == 0..2
+    void set_power_spectrum(double nS, double n_run, double k0, double A_zeta=1.0);
     string define_name(string add);
     void set_verbosity_anisotropy(int verb){ verbosity = verb; }
     void show();
@@ -241,56 +240,6 @@ class Aniso_solution_data
     // Function to give an sstream of data
     string get_data_sstream(int mult_to_show);
 };
-
-/*
-class Aniso_output_controller
-{
-    // This object will hold many instances of Aniso_solution_data, for different
-    // z values and different k_values.
-
-    // (CAUTION) Works on assumption that all entries in a vector provided
-    // have the same k
-
-    private:
-    vector<double> zvec;
-    Integral_data_k IDk;
-    Cosmos cosm;
-    double ns, nrun;
-    vector<vector<Aniso_solution_data> > solution_data;
-    int multipoles_to_show;
-    vector<double> Sac;
-
-    // Physics functions
-    void generate_Sac();
-
-    public:
-    // Some indices for ease of integrating
-    int z_ind, k_ind;
-    // Constructors
-    Aniso_output_controller(vector<double> zvec_in, Integral_data_k IDk_in,
-                            Cosmos cosm_in);
-
-    // Accessor functions
-    void add_run(vector<Aniso_solution_data> entry, int index);
-    vector<double> get_zvec(){ return zvec; }
-    void show();
-    int get_k_index(double k_search);
-
-    // Function to order the k values from lowest to highest
-    //void sort_by_k();
-
-    // Physics functions
-    vector<double> integrated_Sac(){ generate_Sac(); return Sac; }
-    vector<double> mu_amplitude();
-    vector<double> y_amplitude();
-
-    // Output functions
-    string get_data_sstream();
-    void k_outputs(string name);
-    void integrated_outputs(string name);
-
-};
-*/
 
 class Aniso_heating_controller
 {
