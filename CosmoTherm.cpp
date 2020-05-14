@@ -215,6 +215,7 @@ int main(int narg, char *args[])
                 double Jd =results[3];
 
                 cout << " Visibility [mu ratios] = " << parameters.SPDE_pars.ze << " " << Jmu << endl;
+                cout << endl;
                 ofile << zsarr[k] << " " << Jmu << " " << Jf << " " << Jd << endl;
             }
             
