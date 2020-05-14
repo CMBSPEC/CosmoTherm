@@ -187,36 +187,38 @@ int main(int narg, char *args[])
         else if(heating_mode==7)
         {
             parameters.SPDE_pars.def_PDE_vars.heating_mode=6;
+            Do_careful_initial_part();
+            Do_temperature_shift();
 
-            int nzp=30;
+            int nzp=40;
             vector<double> zsarr(nzp);
-            vector<double> Jarr(nzp);
-            init_xarr(5.0e+4, 1.0e+7, &zsarr[0], nzp, 1, 0);
+            init_xarr(6.0e+5, 8.0e+6, &zsarr[0], nzp, 1, 0);
             
+            string name=parameters.path+"J_func"+parameters.addname;
+            ofstream ofile(name.c_str());
+            ofile.precision(10);
+
+            //===============================================================================
+            // output spectral distortion visibility function
+            //===============================================================================
             for(int k=nzis; k<nzie; k++)
             {
-                parameters.SPDE_pars.ze=2.0e+4;
-                parameters.SPDE_pars.ze=zsarr[k]*0.98;
+                parameters.SPDE_pars.ze=2.0e+5;
                 parameters.SPDE_pars.zs=zsarr[k];
                 parameters.SPDE_pars.addname=".k_"+int_to_string(k, 2)+parameters.addname;
 
                 vector<double> results;
                 Solve_Thermalization_Problem(parameters.SPDE_pars, cosmos, results);
-                
-                cout << parameters.SPDE_pars.ze << " " << results[0] << endl;
-                
-                Jarr[k]=results[0];
+
+                double Jmu=results[0];
+                double Jf =results[2];
+                double Jd =results[3];
+
+                cout << " Visibility [mu ratios] = " << parameters.SPDE_pars.ze << " " << Jmu << endl;
+                ofile << zsarr[k] << " " << Jmu << " " << Jf << " " << Jd << endl;
             }
             
-            //===============================================================================
-            // output spectral distortion visibility function
-            //===============================================================================
-            string name=parameters.path+"J_func."+label+parameters.addname;
-            ofstream ofile(name.c_str());
-            ofile.precision(10);
-            
-            for(int k=nzis; k<nzie; k++) ofile << zsarr[k] << " " << Jarr[k] << endl;
-            
+
             ofile.close();
         }
         
