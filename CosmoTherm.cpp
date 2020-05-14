@@ -386,7 +386,7 @@ int main(int narg, char *args[])
 
         Integral_data_k IDk;
         IDk.kvals.push_back(parameters.k/const_Mpc);
-        Aniso_output_controller output_controller(zvec, IDk, cosmos);
+        Aniso_sing_controller output_controller(zvec);
 
         // Create Anisotropies object (contains solver methods)
         Anisotropies Aniso(SPDE_pars.def_PDE_vars.nS,
@@ -407,7 +407,7 @@ int main(int narg, char *args[])
         // Add data to output controller
         output_controller.add_run(solution_data, 0);
         output_controller.show();
-        output_controller.k_outputs(parameters.path + "k." + parameters.addname);
+        output_controller.create_output_file(parameters.path + "k." + parameters.addname);
     }
 
     else if(parameters.runmode=="Aniso_TKite")
@@ -434,7 +434,10 @@ int main(int narg, char *args[])
         init_xarr(zstart, zend, &zvec[0], num_z_points, 1);
 
         // Create output controller object (Contains data and all output methods)
-        Aniso_output_controller output_controller(zvec, IDk, cosmos);
+        Aniso_heating_controller output_controller(zvec, IDk, cosmos);
+        output_controller.set_power_spectrum(SPDE_pars.def_PDE_vars.nS,
+                                             SPDE_pars.def_PDE_vars.nrun,
+                                             SPDE_pars.def_PDE_vars.k0/const_Mpc);
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for ordered default(none), schedule(dynamic,1), shared(IDk, output_controller, cout, parameters, cosmos, SPDE_pars)
@@ -451,9 +454,9 @@ int main(int narg, char *args[])
                                    SPDE_pars.def_PDE_vars.nrun,
                                    SPDE_pars.def_PDE_vars.k0,
                                    cosmos);
-                Aniso.set_perturbation_mode(parameters.pertmode);
-                Aniso.set_verbosity_anisotropy(parameters.verbosity);
             }
+            Aniso.set_perturbation_mode(parameters.pertmode);
+            Aniso.set_verbosity_anisotropy(parameters.verbosity);
             Aniso.kv=IDk.kvals[i];
 
             // Create output vector

@@ -30,7 +30,9 @@ struct Anisotropy_z_data;
 struct Anisotropy_z_data_ODE_Solver;
 class Anisotropies;
 class Aniso_solution_data;
-class Aniso_output_controller;
+//class Aniso_output_controller;
+class Aniso_heating_controller;
+class Aniso_sing_controller;
 //==================================================================================================
 
 struct Integral_data_k
@@ -240,15 +242,14 @@ class Aniso_solution_data
     string get_data_sstream(int mult_to_show);
 };
 
+/*
 class Aniso_output_controller
 {
-    /*
-    This object will hold many instances of Aniso_solution_data, for different
-    z values and different k_values.
+    // This object will hold many instances of Aniso_solution_data, for different
+    // z values and different k_values.
 
-    (CAUTION) Works on assumption that all entries in a vector provided
-    have the same k
-    */
+    // (CAUTION) Works on assumption that all entries in a vector provided
+    // have the same k
 
     private:
     vector<double> zvec;
@@ -288,8 +289,82 @@ class Aniso_output_controller
     void k_outputs(string name);
     void integrated_outputs(string name);
 
-    // Misc
-    void debug();
+};
+*/
+
+class Aniso_heating_controller
+{
+    /*
+    This object stores the heating rates of each k mode at each moment of z
+    sampled. This requires far less memory than other controllers
+
+    (CAUTION) Works on assumption that all entries in a vector provided
+    have the same k
+    */
+
+    private:
+    vector<double> zvec;
+    Integral_data_k IDk;
+    Cosmos cosm;
+    double ns, nrun, k0, A_zeta;
+    vector<double> integrated_Sac;
+    // Main data here in format dQ_dz[k][z]
+    vector<vector<double> > solution_data;
+
+    // Physics functions
+    double P_zeta(double k_in);
+    void generate_Sac();
+
+    public:
+    // Some indices for ease of integrating
+    int z_ind, k_ind;
+    // Constructors
+    Aniso_heating_controller(vector<double> zvec_in, Integral_data_k IDk_in,
+                            Cosmos cosm_in);
+
+    // Accessor functions
+    void set_power_spectrum(double ns_in, double nrun_in,
+                            double k0_in, double A_zeta_in=1.0);
+    void add_run(vector<Aniso_solution_data> entry, int index);
+    vector<double> get_zvec(){ return zvec; }
+    void show();
+
+    // Physics functions
+    vector<double> get_integrated_Sac(){ generate_Sac(); return integrated_Sac; }
+    vector<double> y_amplitude();
+    vector<double> mu_amplitude();
+
+    // Output functions
+    void integrated_outputs(string name);
+};
+
+class Aniso_sing_controller
+{
+    /*
+    This object will hold all relevant data for a single k mode. This is a lot
+    of data, but gives complete control over it
+
+    (CAUTION) Works on assumption that all entries in a vector provided
+    have the same k
+    */
+
+    private:
+    vector<double> zvec;
+    vector<Aniso_solution_data> solution_data;
+    int multipoles_to_show;
+
+    public:
+    // Constructors
+    Aniso_sing_controller(vector<double> zvec_in, int mult_to_show = 8);
+
+    // Accessor functions
+    void add_run(vector<Aniso_solution_data> entry, int index);
+    vector<double> get_zvec(){ return zvec; }
+    void show();
+
+    // Output functions
+    string get_data_sstream();
+    void create_output_file(string name);
 };
 
 #endif
