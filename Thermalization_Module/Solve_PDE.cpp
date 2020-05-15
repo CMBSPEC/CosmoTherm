@@ -1001,6 +1001,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         cout << "\n ====================================================="
              << "===================================================== \n" << endl;
 
+        cout << " z = " << zs << " --> " << zout << endl;
         cout << " DN_N_shift= " << DN_N_shift << " DN_N_f " << DN_N_f
              << " J_N= " << DN_N_f/settings.initial.DN_N_inj << endl;
         cout << " Drho_rho_shift= " << Drho_rho_shift << " Drho_rho_f " << Drho_rho_f

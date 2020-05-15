@@ -201,7 +201,7 @@ int main(int narg, char *args[])
             //===============================================================================
             // output spectral distortion visibility function
             //===============================================================================
-            for(int k=nzis; k<nzie; k++)
+            for(int k=0; k<nzp; k++)
             {
                 parameters.SPDE_pars.ze=2.0e+5;
                 parameters.SPDE_pars.zs=zsarr[k];
@@ -218,7 +218,6 @@ int main(int narg, char *args[])
                 cout << endl;
                 ofile << zsarr[k] << " " << Jmu << " " << Jf << " " << Jd << endl;
             }
-            
 
             ofile.close();
         }
