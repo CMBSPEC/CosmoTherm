@@ -110,7 +110,8 @@ double heat_approx(double z, double nS, Cosmos &cosm)
     double A_zeta=1.0;
     //double k0=0.002/const_Mpc;
     double k0=0.05/const_Mpc;
-    double kD=kD_loc(z);
+    //double kD=kD_loc(z);
+    double kD=cosm.k_D(z);
     double dkD=cosm.dkm2_D_dz(z);
     double Gamma=Gamma_JC((1.0+nS)*0.5);
 

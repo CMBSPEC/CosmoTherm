@@ -2306,8 +2306,8 @@ double Aniso_solution_data::Sac()
 // Functions for Aniso_heating_controller
 //==================================================================================================
 Aniso_heating_controller::Aniso_heating_controller(vector<double> zvec_in,
-                                                 Integral_data_k IDk_in,
-                                                 Cosmos cosm_in)
+                                                   Integral_data_k IDk_in,
+                                                   Cosmos cosm_in)
 {
     zvec = zvec_in;
     IDk = IDk_in;
@@ -2327,7 +2327,7 @@ void Aniso_heating_controller::generate_Sac()
     for (z_ind=0; z_ind<(int)solution_data[0].size(); z_ind++)
     {
         double temp_sac;
-        if (zvec[z_ind] > 2e5)
+        if (zvec[z_ind] > 2.0e5)
         {
             temp_sac = heat_approx(zvec[z_ind], ns, cosm);
             integrated_Sac.push_back(temp_sac);
