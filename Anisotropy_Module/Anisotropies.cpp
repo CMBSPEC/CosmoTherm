@@ -2312,46 +2312,13 @@ Aniso_heating_controller::Aniso_heating_controller(vector<double> zvec_in,
     zvec = zvec_in;
     IDk = IDk_in;
     solution_data = vector<vector<double> >(IDk.kvals.size());
+    integrated_Sac = vector<double>(zvec.size());
     cosm = cosm_in;
 }
 
 double Aniso_heating_controller::P_zeta(double k_in)
 {
     return 2.0*PI2*A_zeta*pow(k_in/k0, ns-1.0+nrun*0.5*log(k_in/k0))/k_in/k_in/k_in;
-}
-
-void Aniso_heating_controller::generate_Sac()
-{
-    if (integrated_Sac.size() > 0) return;
-
-    for (z_ind=0; z_ind<(int)solution_data[0].size(); z_ind++)
-    {
-        double temp_sac;
-        if (zvec[z_ind] > 2.0e5)
-        {
-            temp_sac = heat_approx(zvec[z_ind], ns, cosm);
-            integrated_Sac.push_back(temp_sac);
-            continue;
-        }
-
-        k_ind=0;
-        // Integarate using a lambda function, which passes in this object as optional void *pars
-        Integrate_using_Chebyshev(IDk.lgkmin, IDk.lgkmax, -IDk.pmax, 1.0, 1.0,
-                                  [](double k_search, void *pars) -> double
-                                  {
-                                      Aniso_heating_controller *d = (Aniso_heating_controller *)pars;
-                                      double k = d->IDk.kvals[d->k_ind];
-                                      double rVal = d->solution_data[d->k_ind][d->z_ind];
-                                      rVal *= FOURPI*d->P_zeta(k)*pow(k/TWOPI, 3);
-                                      d->k_ind++;
-                                      return rVal;
-                                  },
-                                  this,
-                                  &IDk.neval, &temp_sac);
-        integrated_Sac.push_back(temp_sac);
-    }
-
-    return;
 }
 
 void Aniso_heating_controller::set_power_spectrum(double ns_in, double nrun_in,
@@ -2368,6 +2335,47 @@ void Aniso_heating_controller::add_run(vector<Aniso_solution_data> entry, int in
 {
     for (int i=0; i<(int)entry.size(); i++)
         solution_data[index].push_back(entry[i].Sac());
+    return;
+}
+
+void Aniso_heating_controller::generate_Sac()
+{
+    static bool generated = false;
+    if (generated || solution_data.empty()) return;
+    generated = true;
+
+    for (z_ind=0; z_ind<(int)zvec.size(); z_ind++)
+    {
+        double temp_sac;
+        k_ind=0;
+        // Integarate using a lambda function, which passes in this object as optional void *pars
+        Integrate_using_Chebyshev(IDk.lgkmin, IDk.lgkmax, -IDk.pmax, 1.0, 1.0,
+                                  [](double k_search, void *pars) -> double
+                                  {
+                                      Aniso_heating_controller *d = (Aniso_heating_controller *)pars;
+                                      double k = d->IDk.kvals[d->k_ind];
+                                      double rVal = d->solution_data[d->k_ind][d->z_ind];
+                                      rVal *= FOURPI*d->P_zeta(k)*pow(k/TWOPI, 3);
+                                      d->k_ind++;
+                                      return rVal;
+                                  },
+                                  this,
+                                  &IDk.neval, &temp_sac);
+        integrated_Sac[z_ind] = temp_sac;
+    }
+
+    return;
+}
+
+void Aniso_heating_controller::fill_with_TC(double zmin)
+{
+    z_ind=0;
+    while(zvec[z_ind] > zmin && z_ind < (int)zvec.size())
+    {
+        integrated_Sac[z_ind] = heat_approx(zvec[z_ind], ns, cosm);
+        z_ind++;
+    }
+
     return;
 }
 
@@ -2388,7 +2396,7 @@ vector<double> Aniso_heating_controller::y_amplitude()
     generate_Sac();
     vector<double> rVec;
 
-    for (z_ind=0; z_ind<(int)solution_data[0].size(); z_ind++)
+    for (z_ind=0; z_ind<(int)zvec.size(); z_ind++)
         rVec.push_back( 0.25*integrated_Sac[z_ind]*SD_branching_ratio_y(zvec[z_ind]) );
 
     return rVec;
@@ -2399,7 +2407,7 @@ vector<double> Aniso_heating_controller::mu_amplitude()
     generate_Sac();
     vector<double> rVec;
 
-    for (z_ind=0; z_ind<(int)solution_data[0].size(); z_ind++)
+    for (z_ind=0; z_ind<(int)zvec.size(); z_ind++)
         rVec.push_back( 1.401*integrated_Sac[z_ind]*SD_branching_ratio_mu(zvec[z_ind]) );
 
     return rVec;
@@ -2411,7 +2419,7 @@ void Aniso_heating_controller::integrated_outputs(string name)
     ofstream ofile;
     string fname = name + ".dat";
     ofile.open(fname.c_str());
-    if(!ofile) throw_error("CosmoTherm(Aniso_TKite)", "Unable to open output file " + fname, 1);
+    if(!ofile) throw_error("Aniso_heating_controller::integrated_outputs", "Unable to open output file " + fname, 1);
     ofile.precision(16);
 
     generate_Sac();
@@ -2429,6 +2437,25 @@ void Aniso_heating_controller::integrated_outputs(string name)
         << mu_vec[z_ind] << " "
         << endl;
     }
+
+    ofile.close();
+    return;
+}
+
+void Aniso_heating_controller::dQ_dz_table(string name)
+{
+    generate_Sac();
+
+    ofstream ofile;
+    string fname = name + ".dat";
+    ofile.open(fname.c_str());
+    if(!ofile) throw_error("Aniso_heating_controller::dQ_dz_table", "Unable to open output file " + fname, 1);
+    ofile.precision(16);
+
+    for (z_ind=0; z_ind<(int)zvec.size(); z_ind++)
+        ofile << zvec[z_ind] << " "
+              << 4*integrated_Sac[z_ind]*fabs(cosm.dtau_C_dz(zvec[z_ind]))
+              << endl;
 
     ofile.close();
     return;

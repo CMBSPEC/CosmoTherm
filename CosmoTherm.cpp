@@ -485,9 +485,10 @@ int main(int narg, char *args[])
         }
 
         output_controller.show();
-
-        //output_controller.k_outputs(parameters.path + "k." + parameters.addname);
+        output_controller.generate_Sac();
+        output_controller.fill_with_TC(2.0e5);
         output_controller.integrated_outputs(parameters.path + "int." + parameters.addname);
+        output_controller.dQ_dz_table(parameters.path + "dQdz." + parameters.addname);
     }
 
     else if(parameters.runmode=="Heat_approx")
@@ -506,43 +507,17 @@ int main(int narg, char *args[])
         vector<double> zvec(num_z_points);
         init_xarr(zstart, zend, &zvec[0], num_z_points, 1);
 
-        double nS=SPDE_pars.def_PDE_vars.nS;
-        double n_run=SPDE_pars.def_PDE_vars.nrun;
-        double k0=SPDE_pars.def_PDE_vars.k0;
-        double A0=SPDE_pars.def_PDE_vars.A0;
+        Aniso_heating_controller output_controller(zvec, IDk, cosmos);
+        output_controller.set_power_spectrum(SPDE_pars.def_PDE_vars.nS,
+                                             SPDE_pars.def_PDE_vars.nrun,
+                                             SPDE_pars.def_PDE_vars.k0/const_Mpc);
 
-        Anisotropies Aniso(cosmos);
-        Aniso.set_power_spectrum(nS, n_run, k0, A0);
-        Aniso.set_perturbation_mode(parameters.pertmode);
-        Aniso.set_verbosity_anisotropy(parameters.verbosity);
-
-        extern Anisotropies *Anisotropies_ptr;
-        Anisotropies_ptr = &Aniso;
-
-        ofstream ofile;
-        string fname = parameters.path + "int." + parameters.addname + ".dat";
-        ofile.open(fname.c_str());
-        if(!ofile) throw_error("CosmoTherm(Aniso_TKite)", "Unable to open output file " + fname, 1);
-        ofile.precision(16);
-        ofile << "# z a S_{ac} y \\mu J_y J_{\\mu}" << endl;
-
-        for (int k=0; k<(int)zvec.size(); k++)
-        {
-            double temp_Sac = heat_approx(zvec[k], SPDE_pars.def_PDE_vars.nS, cosmos);
-            ofile << zvec[k] << " " << 1.0/(1.0+zvec[k]) << " "
-                  //<< compute_heating_rate_higher_order(zvec[k], 1.0e-6)*(1+zvec[k])
-                  //<< compute_partial_heating_rate(zvec[k], log(1.0e-6/const_Mpc), log(1.0e5/const_Mpc))*(1+zvec[k])
-                  << temp_Sac*fabs(cosmos.dtau_C_dz(zvec[k]))*(1+zvec[k]) << " "
-                  << (1.0/4.0)*temp_Sac*SD_branching_ratio_y(zvec[k]) << " "
-                  << 1.401*temp_Sac*SD_branching_ratio_mu(zvec[k]) << " "
-                  << SD_branching_ratio_y(zvec[k]) << " "
-                  << SD_branching_ratio_mu(zvec[k]) << " "
-                  << endl;
-        }
-
-        ofile.close();
+        output_controller.fill_with_TC();
+        output_controller.integrated_outputs(parameters.path + "int." + parameters.addname);
+        output_controller.dQ_dz_table(parameters.path + "dQdz." + parameters.addname);
     }
 
+    //=======================================================================================
     else if(parameters.runmode=="Aniso_sing")
     {
         print_message(" Starting perturbation computation");
@@ -573,7 +548,6 @@ int main(int narg, char *args[])
                                           false); // [TODO] implement sing+fast
     }
 
-    //=======================================================================================
     else if(parameters.runmode=="Aniso")
     {
         print_message(" Starting perturbation computation");

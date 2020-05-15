@@ -69,7 +69,7 @@ int source_mem_index;
 double SD_branching_ratio_y(double z)
 {
     //if (z < 1000) return 0;
-    if (z > 5e4) return 0;
+    if (z > 5.0e4) return 0;
 
     //return 1/(1 + pow((1+z)/(6.0e4),2.58));
     return 1.0;
@@ -77,9 +77,9 @@ double SD_branching_ratio_y(double z)
 
 double SD_branching_ratio_mu(double z)
 {
-    if (z < 5e4) return 0;
+    if (z < 5.0e4) return 0;
 
-    double Jbb = exp(-pow(z/2.0e6,5/2));
+    double Jbb = exp(-pow(z/2.0e6,2.5));
     //return Jbb*(1-exp(-pow((1+z)/(5.8e4),1.88)));
     return Jbb;
 }
