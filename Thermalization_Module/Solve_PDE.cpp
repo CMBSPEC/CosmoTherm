@@ -477,7 +477,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     
     if(hmode==0) exten=".cooling";
     else if(hmode==1) exten+=".annihilation";
-    else if(hmode==2) exten+=".decay";
+    else if(hmode==2 || hmode==10) exten+=".decay";
     else if(hmode==3) exten+=".delta";
     else if(hmode==4) exten+=".acoustic";
     else if(hmode==5) exten+=".loaded";
@@ -520,7 +520,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     if(hmode==5)
         startup.initial.mem_index_heating=load_energy_injection_history(inp_SPDE.heating_file_name);
     
-    if(hmode==6 || hmode==9) solve_g_energetics=0;
+    if(hmode==6 || hmode==9) solve_g_energetics=0;// [ARAVE] possibly add "|| hmode==10"
 
     //==============================================================================================
     // Solve for total energetics
@@ -988,7 +988,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
                          Sol_D.xarr, Sz.y);
     }
 
-    if(hmode== 6 || 9)
+    if(hmode==6 || hmode==9 || hmode==10)
     {
         double DN_N_shift=3.0*define_PDE::Get_DT_Tg_shift_tot();
         double DN_N_f    =3.0*define_PDE::Get_DT_Tg_shift_tot()
