@@ -2452,7 +2452,7 @@ void Aniso_heating_controller::dQ_dz_table(string name)
     if(!ofile) throw_error("Aniso_heating_controller::dQ_dz_table", "Unable to open output file " + fname, 1);
     ofile.precision(16);
 
-    for (z_ind=0; z_ind<(int)zvec.size(); z_ind++)
+    for (z_ind=(int)zvec.size()-1; z_ind>=0; z_ind--)
         ofile << zvec[z_ind] << " "
               << 4*integrated_Sac[z_ind]*fabs(cosm.dtau_C_dz(zvec[z_ind]))
               << endl;
