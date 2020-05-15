@@ -396,7 +396,7 @@ int main(int narg, char *args[])
         double k0=SPDE_pars.def_PDE_vars.k0;
 
         Anisotropies Aniso(cosmos);
-        Aniso.set_power_spectrum(nS, n_run, k0, 1.0);
+        Aniso.set_power_spectrum(nS, n_run, k0, A0);
         Aniso.set_perturbation_mode(parameters.pertmode);
         Aniso.set_verbosity_anisotropy(parameters.verbosity);
         Aniso.kv = IDk.kvals[0];

@@ -89,13 +89,6 @@ string Anisotropies::define_name(string add)
     return r;
 }
 
-void Anisotropies::show()
-{
-  cout  << "Anisotropies object with:\n"
-        << "nS = " << nS
-        << ", n_run = " << n_run << endl;
-  return;
-}
 //==================================================================================================
 // Constructors and Destructors
 //==================================================================================================
@@ -2334,6 +2327,13 @@ void Aniso_heating_controller::generate_Sac()
     for (z_ind=0; z_ind<(int)solution_data[0].size(); z_ind++)
     {
         double temp_sac;
+        if (zvec[z_ind] > 2e5)
+        {
+            temp_sac = heat_approx(zvec[z_ind], ns, cosm);
+            integrated_Sac.push_back(temp_sac);
+            continue;
+        }
+
         k_ind=0;
         // Integarate using a lambda function, which passes in this object as optional void *pars
         Integrate_using_Chebyshev(IDk.lgkmin, IDk.lgkmax, -IDk.pmax, 1.0, 1.0,

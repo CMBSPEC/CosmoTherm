@@ -191,7 +191,8 @@ double y_av_approx_sup(double z, double nS, double kcut, Cosmos &cosm)
 double P_zeta(double k, double nS, double n_run)
 {
     double A_zeta=1.0;
-    double k0=0.002/const_Mpc;
+    //double k0=0.002/const_Mpc;
+    double k0=0.05/const_Mpc;
 
     //if(k<=1.0/const_Mpc) return 2.0*PI2*1.0e-20*pow(k/k0, nS-1.0+n_run*0.5*log(k/k0))/k/k/k;
 
