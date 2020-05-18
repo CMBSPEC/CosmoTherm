@@ -210,13 +210,11 @@ int main(int narg, char *args[])
                 vector<double> results;
                 Solve_Thermalization_Problem(parameters.SPDE_pars, cosmos, results);
 
-                double Jmu=results[0];
-                double Jf =results[2];
-                double Jd =results[3];
+                double Jmu=results[0], Jd =results[1];
 
                 cout << " Visibility [mu ratios] = " << parameters.SPDE_pars.ze << " " << Jmu << endl;
                 cout << endl;
-                ofile << zsarr[k] << " " << Jmu << " " << Jf << " " << Jd << endl;
+                ofile << zsarr[k] << " " << Jmu << " " << Jd << endl;
             }
 
             ofile.close();
@@ -257,12 +255,12 @@ int main(int narg, char *args[])
             Do_careful_initial_part();
             Do_temperature_shift();
 
-            int num_lt=40;
-            double z_lt_max= 2.e+5;
-            double z_lt_min= 1.e+7;
+            int num_lt=5;
+            double z_lt_max= 2.0e+5;
+            double z_lt_min= 1.0e+6;
             
-            vector<double> z_lt_arr( num_lt );
-            init_xarr( z_lt_min, z_lt_max, &z_lt_arr[0], num_lt, 1, 0);
+            vector<double> z_lt_arr(num_lt);
+            init_xarr(z_lt_min, z_lt_max, &z_lt_arr[0], num_lt, 1, 0);
             
             string name=parameters.path+"J_func"+parameters.addname;
             ofstream ofile(name.c_str());
@@ -273,29 +271,26 @@ int main(int narg, char *args[])
                   << "\t3:Jf"
                   << "\t4:Jd\n";
             
-            parameters.SPDE_pars.ze=1.0e+5;
+            parameters.SPDE_pars.ze=1.0e+4;
 
             //===============================================================================
             // output spectral distortion visibility function
             //===============================================================================
             for(int i_hl=0; i_hl<num_lt; i_hl++)
             {
-                parameters.SPDE_pars.def_PDE_vars.z_X= z_lt_arr[i_hl];
-                parameters.SPDE_pars.def_PDE_vars.f_X= 4.0*z_lt_arr[i_hl];
-                parameters.SPDE_pars.zs=z_lt_arr[i_hl]*2.0e+0;
-
+                parameters.SPDE_pars.def_PDE_vars.z_X=     z_lt_arr[i_hl];
+                parameters.SPDE_pars.def_PDE_vars.f_X= 2.0*z_lt_arr[i_hl];
+                parameters.SPDE_pars.zs              = 4.0*z_lt_arr[i_hl];
                 parameters.SPDE_pars.addname=".z_X_"+int_to_string(i_hl, 2)+parameters.addname;
                 
                 vector<double> results;
                 Solve_Thermalization_Problem(parameters.SPDE_pars, cosmos, results);
 
-                double Jmu=results[0];
-                double Jf =results[2];
-                double Jd =results[3];
+                double Jmu=results[0], Jd =results[1];
 
                 cout << " Visibility [mu ratios] = " << parameters.SPDE_pars.ze << " " << Jmu << endl;
                 cout << endl;
-                ofile << z_lt_arr[i_hl] << " " << Jmu << " " << Jf << " " << Jd << endl;
+                ofile << z_lt_arr[i_hl] << " " << Jmu << " " << Jd << endl;
             }
 
             ofile.close();

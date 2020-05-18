@@ -950,18 +950,13 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
 	// do last output
     //==============================================================================================
     double Tg=define_PDE::Get_Tg(), Te=(1.0+Sz.y[nx])*Tg;
+    double DN_N_shift=0, DN_N_f=0, Drho_rho_shift=0, Drho_rho_f=0;
 
     if(outputs.save_final_spec)
     {
         string info=create_parameter_info(settings, cosm.Get_T_CMB0());
         output_solution(outputs.Dn_file, info, zout, define_PDE::Get_yg(), T0, Tg, Te, Sol_D.xarr, Sz.y);
     }
-
-    //==============================================================================================
-    // pass back some info
-    //==============================================================================================
-    double Jfunc=compute_mu(Sol_D.xarr[Sol_D.index_x10], Sz.y[Sol_D.index_x10], Tg, Te)/mu_x10;
-    results.push_back(Jfunc);
 
     //==============================================================================================
     if(hmode==7) output_Greens(path, exten, zs, settings.initial.z_h, zout,
@@ -986,17 +981,12 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
                          define_PDE::Get_Drho_rho_d()/Drho_rho,
                          Drho_rho,
                          Sol_D.xarr, Sz.y);
-    }
 
-    if(hmode==2 || 6 || 9)
-    {
-        double DN_N_shift=3.0*define_PDE::Get_DT_Tg_shift_tot();
-        double DN_N_f    =3.0*define_PDE::Get_DT_Tg_shift_tot()
-                             +define_PDE::Get_DG21_G21();
+        DN_N_shift    =3.0*define_PDE::Get_DT_Tg_shift_tot();
+        DN_N_f        =3.0*define_PDE::Get_DT_Tg_shift_tot() +define_PDE::Get_DG21_G21();
         
-        double Drho_rho_shift=4.0*define_PDE::Get_DT_Tg_shift_tot();
-        double Drho_rho_f    =4.0*define_PDE::Get_DT_Tg_shift_tot()
-                                 +define_PDE::Get_DG31_G31();
+        Drho_rho_shift=4.0*define_PDE::Get_DT_Tg_shift_tot();
+        Drho_rho_f    =4.0*define_PDE::Get_DT_Tg_shift_tot() +define_PDE::Get_DG31_G31();
         
         cout << "\n ====================================================="
              << "===================================================== \n" << endl;
@@ -1017,13 +1007,28 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
 
         cout << "\n ====================================================="
              << "===================================================== " << endl;
-        
+    }
+
+    //==============================================================================================
+    // pass back some info
+    //==============================================================================================
+    double Jfunc=compute_mu(Sol_D.xarr[Sol_D.index_x10], Sz.y[Sol_D.index_x10], Tg, Te)/mu_x10;
+    results.push_back(Jfunc);
+
+    if(hmode==9)
+    {
         results.push_back(DN_N_f/settings.initial.DN_N_inj);
         results.push_back(Drho_rho_f/settings.derived.Drho_rho_inj);
         results.push_back(define_PDE::Get_Drho_rho_d()/settings.derived.Drho_rho_inj);
         results.push_back((Drho_rho_f-(4.0/3.0)*DN_N_f)/settings.derived.Drho_rho_inj);
     }
-    
+
+    if(hmode==2 || 6)
+    {
+        results.push_back(define_PDE::Get_Drho_rho_d()/settings.derived.Drho_rho_inj);
+    }
+
+
     //==============================================================================================
 	// Flush the output buffer and close Grace 
     //==============================================================================================
