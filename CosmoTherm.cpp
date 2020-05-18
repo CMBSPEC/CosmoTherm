@@ -261,17 +261,22 @@ int main(int narg, char *args[])
             double z_lt_max= 2.e+5;
             double z_lt_min= 2.e+6;
             
-            vector<double> zs_arr( num_lt );
-            init_xarr( z_lt_min, z_lt_max, &zs_arr[0], num_lt, 1, 0);
+            vector<double> z_lt_arr( num_lt );
+            init_xarr( z_lt_min, z_lt_max, &z_lt_arr[0], num_lt, 1, 0);
             
             string name=parameters.path+"J_func"+parameters.addname;
             ofstream ofile(name.c_str());
             ofile.precision(10);
             
+            ofile << "# 1:z_lifetime"
+                  << "\t2:Jmu"
+                  << "\t3:Jf"
+                  << "\t4:Jd\n";
+            
             double z_start= 1.0e+8;
             double z_end= 1.0e+5;
             
-            parameters.SPDE_pars.def_PDE_vars.f_X= 5.0e+3; // 5.0e+4 in .ini, reduced to be safe
+            parameters.SPDE_pars.def_PDE_vars.f_X= 5.0e+4; // 5.0e+4 in .ini, reduced to be safe
         
             parameters.SPDE_pars.zs=z_start;
             parameters.SPDE_pars.ze=z_end;
@@ -281,6 +286,9 @@ int main(int narg, char *args[])
             //===============================================================================
             for(int i_hl=0; i_hl<num_lt; i_hl++)
             {
+                parameters.SPDE_pars.def_PDE_vars.z_X= z_lt_arr[i_hl];
+                parameters.SPDE_pars.addname=".z_X_"+int_to_string(i_hl, 2)+parameters.addname;
+                
                 vector<double> results;
                 Solve_Thermalization_Problem(parameters.SPDE_pars, cosmos, results);
 
@@ -290,7 +298,7 @@ int main(int narg, char *args[])
 
                 cout << " Visibility [mu ratios] = " << parameters.SPDE_pars.ze << " " << Jmu << endl;
                 cout << endl;
-                ofile << zs_arr[i_hl] << " " << Jmu << " " << Jf << " " << Jd << endl;
+                ofile << z_lt_arr[i_hl] << " " << Jmu << " " << Jf << " " << Jd << endl;
             }
 
             ofile.close();
