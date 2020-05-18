@@ -259,7 +259,7 @@ int main(int narg, char *args[])
 
             int num_lt=40;
             double z_lt_max= 2.e+5;
-            double z_lt_min= 2.e+6;
+            double z_lt_min= 1.e+7;
             
             vector<double> z_lt_arr( num_lt );
             init_xarr( z_lt_min, z_lt_max, &z_lt_arr[0], num_lt, 1, 0);
@@ -273,13 +273,7 @@ int main(int narg, char *args[])
                   << "\t3:Jf"
                   << "\t4:Jd\n";
             
-            double z_start= 1.0e+8;
-            double z_end= 1.0e+5;
-            
-            parameters.SPDE_pars.def_PDE_vars.f_X= 5.0e+4; // 5.0e+4 in .ini, reduced to be safe
-        
-            parameters.SPDE_pars.zs=z_start;
-            parameters.SPDE_pars.ze=z_end;
+            parameters.SPDE_pars.ze=1.0e+5;
 
             //===============================================================================
             // output spectral distortion visibility function
@@ -287,6 +281,9 @@ int main(int narg, char *args[])
             for(int i_hl=0; i_hl<num_lt; i_hl++)
             {
                 parameters.SPDE_pars.def_PDE_vars.z_X= z_lt_arr[i_hl];
+                parameters.SPDE_pars.def_PDE_vars.f_X= 4.0*z_lt_arr[i_hl];
+                parameters.SPDE_pars.zs=z_lt_arr[i_hl]*2.0e+0;
+
                 parameters.SPDE_pars.addname=".z_X_"+int_to_string(i_hl, 2)+parameters.addname;
                 
                 vector<double> results;
