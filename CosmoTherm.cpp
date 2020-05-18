@@ -286,11 +286,11 @@ int main(int narg, char *args[])
                 vector<double> results;
                 Solve_Thermalization_Problem(parameters.SPDE_pars, cosmos, results);
 
-                double Jmu=results[0], Jd =results[1];
+                double Jd=results[1];
 
-                cout << " Visibility [mu ratios] = " << parameters.SPDE_pars.ze << " " << Jmu << endl;
+                cout << " Visibility [mu ratios] = " << parameters.SPDE_pars.ze << " " << Jd << endl;
                 cout << endl;
-                ofile << z_lt_arr[i_hl] << " " << Jmu << " " << Jd << endl;
+                ofile << z_lt_arr[i_hl] << " " << Jd << endl;
             }
 
             ofile.close();

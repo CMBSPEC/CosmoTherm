@@ -1035,7 +1035,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
 #ifdef GRACE_DEFINED
 	if(output_GRACE && GraceIsOpen())
     {
-        if(RP.show_messages>=0) wait_f_r(" reached final redshift ");
+        if(RP.show_messages>=1) wait_f_r(" reached final redshift ");
         GraceClose();
     }
 #endif
