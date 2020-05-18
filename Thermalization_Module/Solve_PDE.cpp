@@ -84,7 +84,7 @@ struct Run_parameters_PDE
     Run_parameters_PDE()
     {
         do_temperature_shift=0;
-        eps_thresh=0.5;
+        eps_thresh=0.25;
         do_fine_start=0;
         show_messages=0;
         glob_message_injection=0;

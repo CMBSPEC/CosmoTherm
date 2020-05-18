@@ -192,7 +192,7 @@ int main(int narg, char *args[])
 
             int nzp=40;
             vector<double> zsarr(nzp);
-            init_xarr(6.0e+5, 8.0e+6, &zsarr[0], nzp, 1, 0);
+            init_xarr(6.0e+5, 6.0e+6, &zsarr[0], nzp, 1, 0);
             
             string name=parameters.path+"J_func"+parameters.addname;
             ofstream ofile(name.c_str());
