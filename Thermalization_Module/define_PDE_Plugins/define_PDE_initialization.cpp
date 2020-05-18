@@ -322,7 +322,7 @@ void initialze_PDE_def_vars(double zs, double ze,
     if(Drho_rho==1.0e+300) Drho_rho=Drho_rho_est;
     
     // save info if photon injection case
-    if(DEF.inputs.initial.heating_mode==9) DEF.inputs.derived.Drho_rho_inj=Drho_rho;
+    if(DEF.inputs.initial.heating_mode==2 || 9) DEF.inputs.derived.Drho_rho_inj=Drho_rho;
     
     //==============================================================================================
     // setup for frequency-dependent functions
