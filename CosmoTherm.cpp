@@ -255,10 +255,10 @@ int main(int narg, char *args[])
             Do_careful_initial_part();
             Do_temperature_shift();
 
-            int num_lt=40;
-            double z_lt_max= 2.0e+5;
-            double z_lt_min= 5.0e+7;
-            
+            int num_lt=50;
+            double z_lt_min= 2.0e+5;
+            double z_lt_max= 2.0e+7;
+
             vector<double> z_lt_arr(num_lt);
             init_xarr(z_lt_min, z_lt_max, &z_lt_arr[0], num_lt, 1, 0);
             
