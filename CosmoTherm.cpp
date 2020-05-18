@@ -125,7 +125,7 @@ int main(int narg, char *args[])
         
         Set_verbosity_PDE_Solver(parameters.verbosity-1);
 
-        if(heating_mode<=5 || heating_mode>=9)
+        if(heating_mode<=5 || (heating_mode>=9 && heating_mode!= 10)) //[ARAVE] I don't want to touch stuff, but maybe a switch case would be more suitable
         {
             No_careful_initial_part();  // Do not run extra finely at the beginning
             //Do_careful_initial_part();  // Do extra finely at the beginning
@@ -246,6 +246,61 @@ int main(int narg, char *args[])
                 Solve_Thermalization_Problem(parameters.SPDE_pars, cosmos);
             }
         }
+        //===================================================================================
+        //
+        // compute visibility function for particle injection
+        //
+        //===================================================================================
+        else if(heating_mode==10)
+        {
+            parameters.SPDE_pars.def_PDE_vars.heating_mode=2;
+            Do_careful_initial_part();
+            Do_temperature_shift();
+
+            int num_lt=40;
+            double z_lt_max= 2.e+5;
+            double z_lt_min= 1.e+7;
+            
+            vector<double> z_lt_arr( num_lt );
+            init_xarr( z_lt_min, z_lt_max, &z_lt_arr[0], num_lt, 1, 0);
+            
+            string name=parameters.path+"J_func"+parameters.addname;
+            ofstream ofile(name.c_str());
+            ofile.precision(10);
+            
+            ofile << "# 1:z_lifetime"
+                  << "\t2:Jmu"
+                  << "\t3:Jf"
+                  << "\t4:Jd\n";
+            
+            parameters.SPDE_pars.ze=1.0e+5;
+
+            //===============================================================================
+            // output spectral distortion visibility function
+            //===============================================================================
+            for(int i_hl=0; i_hl<num_lt; i_hl++)
+            {
+                parameters.SPDE_pars.def_PDE_vars.z_X= z_lt_arr[i_hl];
+                parameters.SPDE_pars.def_PDE_vars.f_X= 4.0*z_lt_arr[i_hl];
+                parameters.SPDE_pars.zs=z_lt_arr[i_hl]*2.0e+0;
+
+                parameters.SPDE_pars.addname=".z_X_"+int_to_string(i_hl, 2)+parameters.addname;
+                
+                vector<double> results;
+                Solve_Thermalization_Problem(parameters.SPDE_pars, cosmos, results);
+
+                double Jmu=results[0];
+                double Jf =results[2];
+                double Jd =results[3];
+
+                cout << " Visibility [mu ratios] = " << parameters.SPDE_pars.ze << " " << Jmu << endl;
+                cout << endl;
+                ofile << z_lt_arr[i_hl] << " " << Jmu << " " << Jf << " " << Jd << endl;
+            }
+
+            ofile.close();
+        }
+        
     }
     
     //=======================================================================================

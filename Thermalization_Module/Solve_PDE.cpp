@@ -988,7 +988,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
                          Sol_D.xarr, Sz.y);
     }
 
-    if(hmode== 6 || 9)
+    if(hmode==2 || 6 || 9)
     {
         double DN_N_shift=3.0*define_PDE::Get_DT_Tg_shift_tot();
         double DN_N_f    =3.0*define_PDE::Get_DT_Tg_shift_tot()
