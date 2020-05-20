@@ -1823,7 +1823,7 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> zoutput, double k_inv_M
     //==============================================================================================
     double dzmax_fac=0.2, dzmin_fac=1.0e-5; //[TODO] put these in precision ifile!
     double zin=zoutput[0];
-    int maxorder=5;
+    int maxorder=6;
     // This integer is 0 for superhorizon modes, 1 for active evolution, and 2 for fully damped
     int evolution_stage = 0;
 
@@ -2397,7 +2397,9 @@ vector<double> Aniso_heating_controller::y_amplitude()
     vector<double> rVec;
 
     for (z_ind=0; z_ind<(int)zvec.size(); z_ind++)
-        rVec.push_back( 0.25*integrated_Sac[z_ind]*SD_branching_ratio_y(zvec[z_ind]) );
+        rVec.push_back( 0.25*4.0*integrated_Sac[z_ind]
+                            *SD_branching_ratio_y(zvec[z_ind])
+                            *fabs(cosm.dtau_C_dz(zvec[z_ind])) );
 
     return rVec;
 }
@@ -2408,7 +2410,9 @@ vector<double> Aniso_heating_controller::mu_amplitude()
     vector<double> rVec;
 
     for (z_ind=0; z_ind<(int)zvec.size(); z_ind++)
-        rVec.push_back( 1.401*integrated_Sac[z_ind]*SD_branching_ratio_mu(zvec[z_ind]) );
+        rVec.push_back( 1.401*4.0*integrated_Sac[z_ind]
+                                 *SD_branching_ratio_mu(zvec[z_ind])
+                                 *fabs(cosm.dtau_C_dz(zvec[z_ind])) );
 
     return rVec;
 }
@@ -2426,13 +2430,15 @@ void Aniso_heating_controller::integrated_outputs(string name)
     vector<double> y_vec = y_amplitude();
     vector<double> mu_vec = mu_amplitude();
 
-    ofile << "# z a S_{ac} y \\mu" << endl;
+    ofile << "# z a S_{ac} S_{ac}\\dot{\\tau}/H/A_\\zeta d(Q/\\rho_\\gamma)/dz y \\mu" << endl;
     for (z_ind=0; z_ind<(int)zvec.size(); z_ind++)
     {
         double zz = zvec[z_ind];
         ofile << zz << " "
         << 1.0/(1.0+zz) << " "
+        << integrated_Sac[z_ind] << " "
         << integrated_Sac[z_ind]*fabs(cosm.dtau_C_dz(zz))*(1+zz) << " "
+        << 4*integrated_Sac[z_ind]*fabs(cosm.dtau_C_dz(zz)) << " "
         << y_vec[z_ind] << " "
         << mu_vec[z_ind] << " "
         << endl;
@@ -2453,9 +2459,13 @@ void Aniso_heating_controller::dQ_dz_table(string name)
     ofile.precision(16);
 
     for (z_ind=(int)zvec.size()-1; z_ind>=0; z_ind--)
-        ofile << zvec[z_ind] << " "
-              << 4*integrated_Sac[z_ind]*fabs(cosm.dtau_C_dz(zvec[z_ind]))
+    {
+        double zz = zvec[z_ind];
+        ofile << zz << " "
+              << 4.0*integrated_Sac[z_ind]*fabs(cosm.dtau_C_dz(zz))
               << endl;
+
+    }
 
     ofile.close();
     return;
