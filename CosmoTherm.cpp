@@ -433,7 +433,7 @@ int main(int narg, char *args[])
 
         // Even spacing in logz space
         // [TODO] Add zpts to the runfile
-        int num_z_points = 3000;
+        int num_z_points = 1000;
         vector<double> zvec(num_z_points);
         init_xarr(zstart, zend, &zvec[0], num_z_points, 1);
 
@@ -441,7 +441,8 @@ int main(int narg, char *args[])
         Aniso_heating_controller output_controller(zvec, IDk, cosmos);
         output_controller.set_power_spectrum(SPDE_pars.def_PDE_vars.nS,
                                              SPDE_pars.def_PDE_vars.nrun,
-                                             SPDE_pars.def_PDE_vars.k0/const_Mpc);
+                                             SPDE_pars.def_PDE_vars.k0/const_Mpc,
+                                             SPDE_pars.def_PDE_vars.A0);
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for ordered default(none), schedule(dynamic,1), shared(IDk, output_controller, cout, parameters, cosmos, SPDE_pars)
@@ -510,7 +511,8 @@ int main(int narg, char *args[])
         Aniso_heating_controller output_controller(zvec, IDk, cosmos);
         output_controller.set_power_spectrum(SPDE_pars.def_PDE_vars.nS,
                                              SPDE_pars.def_PDE_vars.nrun,
-                                             SPDE_pars.def_PDE_vars.k0/const_Mpc);
+                                             SPDE_pars.def_PDE_vars.k0/const_Mpc,
+                                             SPDE_pars.def_PDE_vars.A0);
 
         output_controller.fill_with_TC();
         output_controller.integrated_outputs(parameters.path + "int." + parameters.addname);

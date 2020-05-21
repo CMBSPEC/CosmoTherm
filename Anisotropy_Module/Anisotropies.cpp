@@ -2372,7 +2372,7 @@ void Aniso_heating_controller::fill_with_TC(double zmin)
     z_ind=0;
     while(zvec[z_ind] > zmin && z_ind < (int)zvec.size())
     {
-        integrated_Sac[z_ind] = heat_approx(zvec[z_ind], ns, cosm);
+        integrated_Sac[z_ind] = A_zeta*heat_approx(zvec[z_ind], ns, cosm);
         z_ind++;
     }
 
@@ -2430,7 +2430,16 @@ void Aniso_heating_controller::integrated_outputs(string name)
     vector<double> y_vec = y_amplitude();
     vector<double> mu_vec = mu_amplitude();
 
-    ofile << "# z a S_{ac} S_{ac}\\dot{\\tau}/H/A_\\zeta d(Q/\\rho_\\gamma)/dz y \\mu" << endl;
+    ofile << "# "
+          << "z "
+          << "a "
+          << "S_{ac} "
+          << "\\frac{\\dot{\\tau}}{HA_\\zeta}\\,\\,S_{ac} "
+          << "\\frac{d}{dz}(Q/\\rho_\\gamma) "
+          << "(1+z)\\frac{d}{dz}(Q/\\rho_\\gamma) "
+          << "y "
+          << "\\mu "
+          << endl;
     for (z_ind=0; z_ind<(int)zvec.size(); z_ind++)
     {
         double zz = zvec[z_ind];
@@ -2439,6 +2448,7 @@ void Aniso_heating_controller::integrated_outputs(string name)
         << integrated_Sac[z_ind] << " "
         << integrated_Sac[z_ind]*fabs(cosm.dtau_C_dz(zz))*(1+zz) << " "
         << 4*integrated_Sac[z_ind]*fabs(cosm.dtau_C_dz(zz)) << " "
+        << (1+zz)*4*integrated_Sac[z_ind]*fabs(cosm.dtau_C_dz(zz)) << " "
         << y_vec[z_ind] << " "
         << mu_vec[z_ind] << " "
         << endl;
