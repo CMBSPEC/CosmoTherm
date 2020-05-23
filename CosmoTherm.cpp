@@ -373,17 +373,15 @@ int main(int narg, char *args[])
     // computing the acoustic heating rates accurately
     //
     //=======================================================================================
-    else if(parameters.runmode=="Aniso_TKite_sing")
+    else if(parameters.runmode=="Aniso_sing")
     {
         print_message(" Starting perturbation computation");
 
         parameters.path+="Aniso.";
 
         // Even spacing in logz space
-        // [TODO] Add zpts to the runfile
-        int num_z_points = 5000;
-        vector<double> zvec(num_z_points);
-        init_xarr(zstart, zend, &zvec[0], num_z_points, 1);
+        vector<double> zvec(parameters.zpts);
+        init_xarr(zstart, zend, &zvec[0], parameters.zpts, 1);
 
         Integral_data_k IDk;
         IDk.kvals.push_back(parameters.k/const_Mpc);
@@ -414,7 +412,7 @@ int main(int narg, char *args[])
         output_controller.create_output_file(parameters.path + "k." + parameters.addname);
     }
 
-    else if(parameters.runmode=="Aniso_TKite")
+    else if(parameters.runmode=="Aniso_heating")
     {
         print_message(" Starting perturbation computation");
 
@@ -433,15 +431,14 @@ int main(int narg, char *args[])
 
         // Even spacing in logz space
         // [TODO] Add zpts to the runfile
-        int num_z_points = 1000;
-        vector<double> zvec(num_z_points);
-        init_xarr(zstart, zend, &zvec[0], num_z_points, 1);
+        vector<double> zvec(parameters.zpts);
+        init_xarr(zstart, zend, &zvec[0], parameters.zpts, 1);
 
         // Create output controller object (Contains data and all output methods)
         Aniso_heating_controller output_controller(zvec, IDk, cosmos);
         output_controller.set_power_spectrum(SPDE_pars.def_PDE_vars.nS,
                                              SPDE_pars.def_PDE_vars.nrun,
-                                             SPDE_pars.def_PDE_vars.k0/const_Mpc,
+                                             SPDE_pars.def_PDE_vars.k0,
                                              SPDE_pars.def_PDE_vars.A0);
 
 #ifdef OPENMP_ACTIVATED
@@ -487,7 +484,7 @@ int main(int narg, char *args[])
 
         output_controller.show();
         output_controller.generate_Sac();
-        output_controller.fill_with_TC(2.0e5);
+        output_controller.fill_with_TC(parameters.TC_cutoff);
         output_controller.integrated_outputs(parameters.path + "int." + parameters.addname);
         output_controller.dQ_dz_table(parameters.path + "dQdz." + parameters.addname);
     }
@@ -504,14 +501,13 @@ int main(int narg, char *args[])
         IDk.lgkmax=log(parameters.kmax/const_Mpc);
 
         // Even spacing in logz space
-        int num_z_points = 3000;
-        vector<double> zvec(num_z_points);
-        init_xarr(zstart, zend, &zvec[0], num_z_points, 1);
+        vector<double> zvec(parameters.zpts);
+        init_xarr(zstart, zend, &zvec[0], parameters.zpts, 1);
 
         Aniso_heating_controller output_controller(zvec, IDk, cosmos);
         output_controller.set_power_spectrum(SPDE_pars.def_PDE_vars.nS,
                                              SPDE_pars.def_PDE_vars.nrun,
-                                             SPDE_pars.def_PDE_vars.k0/const_Mpc,
+                                             SPDE_pars.def_PDE_vars.k0,
                                              SPDE_pars.def_PDE_vars.A0);
 
         output_controller.fill_with_TC();
@@ -520,7 +516,7 @@ int main(int narg, char *args[])
     }
 
     //=======================================================================================
-    else if(parameters.runmode=="Aniso_sing")
+    else if(parameters.runmode=="Aniso_sing_old")
     {
         print_message(" Starting perturbation computation");
 
@@ -550,7 +546,7 @@ int main(int narg, char *args[])
                                           false); // [TODO] implement sing+fast
     }
 
-    else if(parameters.runmode=="Aniso")
+    else if(parameters.runmode=="Aniso_old")
     {
         print_message(" Starting perturbation computation");
         if (parameters.kpts == 1)
@@ -586,7 +582,7 @@ int main(int narg, char *args[])
     }
 
     //=======================================================================================
-    else if(parameters.runmode=="Aniso_ampl")
+    else if(parameters.runmode=="Aniso_ampl_old")
     {
         print_message(" Starting perturbation computation for mode amplitude");
 
@@ -694,7 +690,7 @@ int main(int narg, char *args[])
     }
 
     //=======================================================================================
-    else if(parameters.runmode=="Aniso_regs")
+    else if(parameters.runmode=="Aniso_regs_old")
     {
         print_message(" Starting perturbation computation for different k-ranges");
 
@@ -830,7 +826,7 @@ int main(int narg, char *args[])
     }
 
     //=======================================================================================
-    else if(parameters.runmode=="Approx")
+    else if(parameters.runmode=="Approx_old")
     {
         print_message(" Starting computation for heating approximations");
         parameters.path+="dQdz"+parameters.addname;

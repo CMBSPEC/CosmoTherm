@@ -2326,7 +2326,7 @@ void Aniso_heating_controller::set_power_spectrum(double ns_in, double nrun_in,
 {
     ns = ns_in;
     nrun = nrun_in;
-    k0 = k0_in;
+    k0 = k0_in/const_Mpc;
     A_zeta = A_zeta_in;
     return;
 }
@@ -2369,6 +2369,8 @@ void Aniso_heating_controller::generate_Sac()
 
 void Aniso_heating_controller::fill_with_TC(double zmin)
 {
+    if (zmin < 0) return;
+
     z_ind=0;
     while(zvec[z_ind] > zmin && z_ind < (int)zvec.size())
     {
