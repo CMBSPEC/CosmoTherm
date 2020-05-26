@@ -304,7 +304,7 @@ class Aniso_heating_controller
                             double k0_in, double A_zeta_in=1.0);
     void add_run(vector<Aniso_solution_data> entry, int index);
     void generate_Sac();
-    void fill_with_TC(double zmin=-1.0);
+    void fill_with_TC(double zmin=0);
     vector<double> get_zvec(){ return zvec; }
     void show();
 
