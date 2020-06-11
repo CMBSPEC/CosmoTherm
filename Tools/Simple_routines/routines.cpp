@@ -312,6 +312,9 @@ double factorial_corrfac(int n)
                  );
 }
 
+double scaled_BesselK1(double x)   // modified Bessel function exp(x) K1(x)
+{ return gsl_sf_bessel_Kn_scaled(1, x); }
+
 double scaled_BesselK2(double x)   // modified Bessel function exp(x) K2(x)
 { return gsl_sf_bessel_Kn_scaled(2, x); }
 
@@ -340,29 +343,44 @@ void throw_error(string funcname, string message, int k)
 //
 //===================================================================================
 vector<bool> allocvec;
+vector<int> empty_spots;
 vector<string> strvec;
 vector<gsl_interp_accel *> accvec; 
 vector<gsl_spline *> splinevec; 
 
 int calc_spline_coeffies_JC(int nxi, const double *za, const double *ya, string variable)
 {
-    if(variable=="") strvec.push_back("variable name was not given");
-    else strvec.push_back(variable);
+    // find free spot
+    int element;
+
+    if(empty_spots.size()>0)
+    {
+        element=empty_spots.back();
+        empty_spots.pop_back();
+    }
+    else
+    {
+        strvec.push_back("");
+
+        gsl_interp_accel *acc;
+        gsl_spline *spline;
+
+        accvec.push_back(acc);
+        splinevec.push_back(spline);
+
+        allocvec.push_back(1);
+        element=allocvec.size()-1;
+    }
+
+    if(variable=="") strvec[element]="variable name was not given";
+    else strvec[element]=variable;
     
-    gsl_interp_accel *acc;
-    accvec.push_back(acc);
-    //
-    gsl_spline *spline;
-    splinevec.push_back(spline);
-    //
-    int element=splinevec.size()-1;
-    
-    accvec[element]=gsl_interp_accel_alloc();
+    accvec   [element]=gsl_interp_accel_alloc();
     splinevec[element]=gsl_spline_alloc(gsl_interp_cspline, nxi);
     
-    gsl_spline_init (splinevec[element], za, ya, nxi);
+    gsl_spline_init(splinevec[element], za, ya, nxi);
     
-    allocvec.push_back(1);
+    allocvec[element]=1;
     
     return element;
 }
@@ -375,10 +393,10 @@ void update_spline_coeffies_JC(int memindex, int nxi,
     if(allocvec[memindex])
     {
         if(variable!="") strvec[memindex]=variable;
-        gsl_spline_free (splinevec[memindex]);
-        gsl_interp_accel_free (accvec[memindex]);
+        gsl_spline_free(splinevec[memindex]);
+        gsl_interp_accel_free(accvec[memindex]);
         
-        accvec[memindex]=gsl_interp_accel_alloc();
+        accvec   [memindex]=gsl_interp_accel_alloc();
         splinevec[memindex]=gsl_spline_alloc(gsl_interp_cspline, nxi);  
         
         gsl_spline_init(splinevec[memindex], za, ya, nxi);
@@ -422,11 +440,12 @@ void free_spline_JC(int memindex, string mess)
         {
             // cout << " free_spline_JC:: called by " << mess << endl;
             strvec[memindex]=" splines were deleted by " + mess;
-            gsl_spline_free (splinevec[memindex]);
-            gsl_interp_accel_free (accvec[memindex]);
+            gsl_spline_free(splinevec[memindex]);
+            gsl_interp_accel_free(accvec[memindex]);
         }
     
         allocvec[memindex]=0;
+        empty_spots.push_back(memindex);
     }
     
     return;
@@ -592,6 +611,8 @@ void polint_routines(const double *xa, const double *ya, int n, const double x, 
 void polint_JC(const double *xa, const double *ya, int na, const double x, 
                int &istart, int npol, double *y, double *dy)
 {
+    if(na<=npol) throw_error("polint_JC", "more points needed", 2);
+    
     // npol-1 is degree of the interpolating polynomial
     long unsigned int j=istart;
     locate_JC(xa, na-1, x, &j);      // find index corresponding to x (start at i=istart)
@@ -667,6 +688,21 @@ void init_xarr(double x0, double xm, double *xarr, int npts, int method_flag, in
 
 void init_xarr(double x0, double xm, double *xarr, int npts, int method_flag)
 { init_xarr(x0, xm, xarr, npts, method_flag, 1); return; }
+
+int init_xarr(double x0, double xm, vector<double> &xarr, int npts, int method_flag, int mess_flg)
+{
+    xarr.resize(npts);
+    init_xarr(x0, xm, &xarr[0], npts, method_flag, mess_flg);
+    return npts;
+}
+
+int init_xarr(double x0, double xm, vector<double> &xarr, int logdens, int mess_flg)
+{
+    int np=(int)max(5, log10(xm/x0)*logdens);
+    xarr.resize(np);
+    init_xarr(x0, xm, &xarr[0], np, 1, mess_flg);
+    return xarr.size();
+}
 
 //======================================================================================
 void wait_f_r()
@@ -843,7 +879,7 @@ double find_root(double (* func)(double *), double x1, double x2, double xacc)
     f=func(&x1);
     fmid=func(&x2);
     if (f*fmid >= 0.0)
-    { cerr << " Root must be bracketed for bisection" << endl; return x2;}
+    { cerr << " Root must be bracketed for bisection " << x1 << " " << x2 << endl; return x2;}
     
     rtb = f < 0.0 ? (dx=x2-x1,x1) : (dx=x1-x2,x2);
     
@@ -871,7 +907,7 @@ double find_root_brent(double (* func)(double *), double x1, double x2, double x
     double fa=func(&a),fb=func(&b),fc,p,q,r,s,tol1,xm;
     
     if (fa*fb >= 0.0)
-    { cerr << " Root must be bracketed for bisection" << endl; return x2; }
+    { cerr << " Root must be bracketed for bisection " << x1 << " " << x2 << endl; return x2; }
     
     fc=fb;
     for (iter=0;iter<find_root_brent_ITMAX;iter++) {
@@ -947,8 +983,8 @@ double find_root_brent(double (* func)(double *, void *p), void *para,
     double fa=func(&a, para),fb=func(&b, para),fc,p,q,r,s,tol1,xm;
     
     if (fa*fb >= 0.0)
-    { cerr << " Root must be bracketed for bisection" << endl; return x2; }
-    
+    { cerr << " Root must be bracketed for bisection " << x1 << " " << x2 << endl; return x2; }
+
     fc=fb;
     for (iter=0;iter<find_root_brent_ITMAX;iter++) {
         if (fb*fc>=0.0) {

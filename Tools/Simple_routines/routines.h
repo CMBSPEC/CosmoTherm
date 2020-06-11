@@ -36,6 +36,7 @@ double Gamma_JC(const double &x, const double &a);   // incomplete Gamma-functio
 double Ei_JC(double x);             // Ei(x) = - E_1(x) = - int_{-x}^infty e^{-t}/t dt
 double ex_Ei_JC(double x);          // exp(x) Ei(x)
 
+double scaled_BesselK1(double x);   // modified Bessel function exp(x) K1(x)
 double scaled_BesselK2(double x);   // modified Bessel function exp(x) K2(x)
 
 double max(double a, double b);
@@ -94,6 +95,12 @@ void polint_JC(const double *xa, const double *ya, int na, const double x, int &
 //======================================================================================
 void init_xarr(double x0, double xm, double *xarr, int npts, int method_flag, int mess_flg);
 void init_xarr(double x0, double xm, double *xarr, int npts, int method_flag);
+
+int init_xarr(double x0, double xm, vector<double> &xarr, int npts,
+              int method_flag, int mess_flg=0);
+
+int init_xarr(double x0, double xm, vector<double> &xarr, int logdens,
+              int mess_flg=0);
 
 //======================================================================================
 void wait_f_r();

@@ -297,6 +297,21 @@ namespace ODE_solver
     int ODE_Solver_Interpolate_Solution(double z,
                                         ODE_Solver_data &ODE_Solver_info,
                                         ODE_solver_Solution &Sz);
+
+void A_times_b_is_c(const ODE_solver_matrix &Jac,
+                    const vector<double> &b,
+                    vector<double> &c);
+
+int ODE_Solver_Solve_LA_system(ODE_solver_matrix &Jac,
+                               vector<double > &b,
+                               vector<double > &x,
+                               double tol,
+                               int verbose=0);
+
+void ODE_Solver_Solve_LA_system_Gaussian(ODE_solver_matrix &M,
+                                         vector<double > &b,
+                                         vector<double > &x,
+                                         int verbose=0);
 }
 
 #endif

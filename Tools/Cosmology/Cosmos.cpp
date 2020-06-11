@@ -1350,7 +1350,7 @@ double Cosmos::g_visi(double z)
 //====================================================================================
 // important integrals for photon injection
 //====================================================================================
-struct Gamma_int_Data{ double Gamma; Cosmos *c; };
+struct Gamma_int_Data{ double Gamma;double zstart; double zend;Cosmos *c; };
 
 double dDrho_rho_dec_int_GSL(double log1z, void *p)
 {
@@ -1363,12 +1363,38 @@ double dDrho_rho_dec_int_GSL(double log1z, void *p)
 
 double Cosmos::Drho_rho_dec_int(double Gamma_dec, double ze)
 {
-    Gamma_int_Data d={Gamma_dec, this};
+    Gamma_int_Data d={Gamma_dec, 0., 0., this};
     double z_end=max(ze, t_to_z(10.0/Gamma_dec));
     double epsInt=1.0e-12, epsabs=0.0, a=log(1.0+z_end), b=log(1.0+1.0e+15), r=0.0;
     void *p=&d;
     
     r=Integrate_gk_GSL(6, a, b, epsInt, epsabs, dDrho_rho_dec_int_GSL, p);
+
+    return r;
+}
+
+double dPI_barI_int_GSL(double log1z, void *p)
+{
+    Gamma_int_Data *d =(Gamma_int_Data *) p;
+    double z=exp(log1z)-1.0;
+    double zstart = d->zstart;
+    double t_of_z = d->c->t(z);
+    double t_of_zstart = d->c->t(zstart);
+    double delta_t = t_of_z - t_of_zstart;
+    double numerator =  exp(-d->Gamma*delta_t-pow((1.0+z)/1.98e+6, 2.5));
+    double E_of_z = d->c->H(z)/d->c->H(0.);
+    double denominator = E_of_z*pow(1.+z,1.);
+    return numerator/denominator;
+}
+
+double Cosmos::PI_barI_int(double Gamma_dec, double zs, double ze)
+{
+    Gamma_int_Data d={Gamma_dec, zs, ze, this};
+    double z_end=max(ze, t_to_z(10.0/Gamma_dec));
+    double epsInt=1.0e-12, epsabs=0.0, a=log(1.0+z_end), b=log(1.0+zs), r=0.0;
+    void *p=&d;
+
+    r=Integrate_gk_GSL(6, a, b, epsInt, epsabs, dPI_barI_int_GSL, p);
     
     return r;
 }

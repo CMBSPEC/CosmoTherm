@@ -182,7 +182,7 @@ namespace ODE_solver
     double ODE_solver_matrix::Get_element(int c, int r)
     {
         unsigned long j=Get_element_index(c, r);
-        return (j==dim*dim+10 ? 0.0 : A[j]);
+        return (j==(unsigned long)dim*dim+10 ? 0.0 : A[j]);
     }
 
     void ODE_solver_matrix::show_entry(int c, int r)
@@ -191,7 +191,7 @@ namespace ODE_solver
         
         unsigned long j=Get_element_index(c, r);
         
-        if(j==dim*dim+10) cout << " no entry (==0.0) " << endl;
+        if(j==(unsigned long)dim*dim+10) cout << " no entry (==0.0) " << endl;
         else cout << scientific << " Jij = " << A[j] << endl;
     }
 
@@ -320,6 +320,7 @@ namespace ODE_solver
             if (rho_1 == 0) 
             {
                 tol = norm(r) / normb;
+                max_iter = k;
                 return 2;
             }
             
@@ -346,6 +347,7 @@ namespace ODE_solver
             {
                 for(int i=0; i<neq; i++) x[i] += alpha * phat[i];
                 tol = resid;
+                max_iter = k;
                 return 0;
             }
             //------------------------------------------------------
@@ -374,6 +376,7 @@ namespace ODE_solver
             if (omega == 0) 
             {
                 tol = norm(r) / normb;
+                max_iter = k;
                 return 3;
             }
         }
@@ -600,7 +603,7 @@ namespace ODE_solver
     void ODE_Solver_Solve_LA_system_Gaussian(ODE_solver_matrix &M,
                                              vector<double > &b,
                                              vector<double > &x,
-                                             int verbose=0)
+                                             int verbose)
     {
         if(verbose>0) M.show_whole_matrix(b);
 
@@ -747,14 +750,14 @@ namespace ODE_solver
                                    vector<double > &b, 
                                    vector<double > &x, 
                                    double tol, 
-                                   int verbose=0)
+                                   int verbose)
     {
         int ifail=0, maxit = 50000;                       // Maximum iterations
         
         //for(unsigned int i=0; i<x.size(); i++) x[i]=0.0; // reset x-vector
         
-        //ifail = BiCGSTAB_JC(Jac, b, x, maxit, tol);      // Solve linear system
-        ifail = BiCGSTAB_JC_II(Jac, b, x, maxit, tol);      // Solve linear system
+        ifail = BiCGSTAB_JC(Jac, b, x, maxit, tol);      // Solve linear system
+        //ifail = BiCGSTAB_JC_II(Jac, b, x, maxit, tol);      // Solve linear system
         //ifail = BiCGSTAB_JC_III(Jac, b, x, maxit, tol);      // Solve linear system
 
         if(verbose>0 && ifail!=0)
@@ -1534,7 +1537,7 @@ namespace ODE_solver
         // estimate errors
         //--------------------------------------------------------
         double power, fac=1.0e+10, dum;
-        int max_err_time=-1, err_type;
+        int max_err_time=-1, err_type=0;
         //--------------------------------------------------------
         if(loc_order<=1) power=1.0;
         else power=1.0/loc_order;
@@ -2908,7 +2911,7 @@ namespace ODE_solver
 
                 ODE_Solver_Solve_LA_system_Gaussian(*ODE_Solver_info.Jacobian_ptr,
                                                     ODE_Solver_info.F,
-                                                    ODE_Solver_info.dY, mess-1);
+                                                    ODE_Solver_info.dY, mess);
 
 //                ODE_Solver_Solve_LA_system_GSL(*ODE_Solver_info.Jacobian_ptr,
 //                                               ODE_Solver_info.F,
@@ -2951,7 +2954,7 @@ namespace ODE_solver
                 if(rel!=0.0 && dY>=max(dy_rel, abs))
                 {
                     converged=0; 
-                    if(mess>=1) // && zout < 1500)
+                    if(mess>=2) // && zout < 1500)
                     {
                         cout << neq << " " << ODE_Solver_info.nODE << " ";
 

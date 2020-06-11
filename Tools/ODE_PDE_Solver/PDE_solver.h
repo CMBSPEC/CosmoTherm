@@ -129,6 +129,8 @@ void compute_derivatives(const vector<double> &yi,
                          PDE_Stepper_Data &PDE_D, 
                          vector<double> &dy, vector<double> &ddy);
 
+double Int_li_xj_II(int j, int k, vector<double> &xi);
+
 #endif
 
 //==================================================================================================
