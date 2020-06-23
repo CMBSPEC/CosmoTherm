@@ -512,7 +512,8 @@ void read_startup_data_parser(string filename,
         // minimal frequency
         //------------------------------------------------------------------------------------------
         double xmin_s=inp.SPDE_pars.xmin;
-        double xdec_thick=inp.SPDE_pars.def_PDE_vars.x_dec/(1300.0)/3.0;
+        //double xdec_thick=inp.SPDE_pars.def_PDE_vars.x_dec/(1300.0)/3.0;
+        double xdec_thick=max(1.0e-9, inp.SPDE_pars.def_PDE_vars.x_dec/1000.0/3.0);
         inp.SPDE_pars.xmin=(inp.SPDE_pars.ze<1300.0 ? min(xmin_s, xdec_thick) : xmin_s);
         // add extra points
         inp.SPDE_pars.npts+=(int)(log(xmin_s/inp.SPDE_pars.xmin)*inp.SPDE_pars.npts/Dlnx_tot);
