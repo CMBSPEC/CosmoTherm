@@ -156,8 +156,9 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
 
         // for very low frequency injection use effective heating until recombination
         startup.derived.x_crit=xmin*3.0;
-        startup.derived.z_crit=max(1.0e+3, startup.initial.x_dec/startup.derived.x_crit-1.0);
-        
+        //startup.derived.z_crit=max(1.0e+3, startup.initial.x_dec/startup.derived.x_crit-1.0);
+        startup.derived.z_crit=startup.initial.x_dec/startup.derived.x_crit-1.0;
+
         // set normalization of injection profile using f_dec or DN_N
         startup.derived.finj=startup.initial.f_dec;
         
