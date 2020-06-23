@@ -521,6 +521,7 @@ public:
     double tau_Lyc(double x, double z, double zs);  // between z and zs>z
     double tau_Lyc(double x, double z);             // between from z until z=0
     double tau_KN(double x, double z);
+    double tau_KN_all(double x, double z);          // includes also bound electrons
     double compute_z_for_given_y(double y_val);
     double compute_x_abs(double z, double tauval=1.0);
     double compute_x_abs(double z, double xmin, double xmax, double tauval=1.0);

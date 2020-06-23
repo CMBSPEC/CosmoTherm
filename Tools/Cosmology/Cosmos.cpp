@@ -1183,6 +1183,19 @@ double dtauKN_dz_GSL(double logz, void *p)
     return -z1*D->cosm->dtau_C_dz(z)*sigma_KN_sigT(Omega);
 }
 
+double dtauKN_all_dz_GSL(double logz, void *p)
+{
+    Data_for_Integral_KN *D =(Data_for_Integral_KN *) p;
+    double z1=exp(logz), z=z1-1.0;
+    double Omega=D->xi*D->cosm->ThetaCMB(z), Eg_keV=Omega*const_me;
+    double Ne=D->cosm->Ne(z), Neff=Ne;
+    if(Eg_keV>2.6) Neff+=D->cosm->N1s(z);
+    if(Eg_keV>3.5) Neff+=2.0*D->cosm->NHeI1s(z);
+    if(Eg_keV>5.3) Neff+=D->cosm->NHeII1s(z);
+
+    return -z1*D->cosm->dtau_C_dz(z) * Neff/Ne * sigma_KN_sigT(Omega);
+}
+
 // energy loss per scattering in eV
 double DE_per_scat_KN(double Omega)
 {
@@ -1201,6 +1214,16 @@ double Cosmos :: tau_KN(double x, double z)
     
     double epsInt=1.0e-5, epsabs=0.0, i=log(1.0), f=log(1.0+z);
     return Integrate_using_Patterson_adaptive(i, f, epsInt, epsabs, dtauKN_dz_GSL, &D);
+}
+
+double Cosmos :: tau_KN_all(double x, double z)
+{
+    Data_for_Integral_KN D;
+    D.cosm=this;
+    D.xi=x;
+
+    double epsInt=1.0e-5, epsabs=0.0, i=log(1.0), f=log(1.0+z);
+    return Integrate_using_Patterson_adaptive(i, f, epsInt, epsabs, dtauKN_all_dz_GSL, &D);
 }
 
 //========================================================================================
@@ -1248,8 +1271,9 @@ double func_compute_z_abs(double *lzabs, void *p)
     double z1=exp(*lzabs), z=z1-1.0;
     
     // Compton scattering
-    double G=d->c->tau_KN(d->x, z);
-    
+    //double G=d->c->tau_KN(d->x, z);
+    double G=d->c->tau_KN_all(d->x, z);
+
     return G/d->val-1.0;
 }
 

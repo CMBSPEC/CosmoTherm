@@ -62,6 +62,8 @@ using namespace std;
 #include "./CosmoTherm_Plugins/initial_setup.cpp"
 #include "./CosmoTherm_Plugins/functions_Aniso_runmodes.cpp"
 
+#include "./Cooling_and_absorption_regimes.cpp"
+
 //==================================================================================================
 //
 // main call of CosmoTherm. Here parameters and runmodes are handled.
@@ -113,7 +115,13 @@ int main(int narg, char *args[])
     const inputs_Solve_PDE SPDE_pars=parameters.SPDE_pars;
     int heating_mode=SPDE_pars.def_PDE_vars.heating_mode;
     double zstart=SPDE_pars.zs, zend=SPDE_pars.ze;
-    
+
+    //output_tau_ff_Fig(parameters.path+"tau_ff"+parameters.addname, 0.1, 2.0e+5, cosmos);
+    //output_Regimes_Fig(parameters.path+"Regimes"+parameters.addname, 0.0009, 2.0e+5, cosmos);
+    output_Regimes_Fig_z(parameters.path+"Regimes_x"+parameters.addname, 1.0e-8, 1.0e+10, cosmos);
+    //output_Regimes_Fig_cool(parameters.path+"Regimes_cool"+parameters.addname, 0.0009, 2.0e+6, cosmos);
+    exit(0);
+
     //=======================================================================================
     //
     // all default modes for heating and photon injection rate problems.
