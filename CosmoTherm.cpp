@@ -408,7 +408,6 @@ int main(int narg, char *args[])
 
         // Add data to output controller
         output_controller.add_run(solution_data, 0);
-        output_controller.show();
         output_controller.create_output_file(parameters.path + "k." + parameters.addname);
     }
 
@@ -435,7 +434,8 @@ int main(int narg, char *args[])
         init_xarr(zstart, zend, &zvec[0], parameters.zpts, 1);
 
         // Create output controller object (Contains data and all output methods)
-        Aniso_heating_controller output_controller(zvec, IDk, cosmos);
+        //Aniso_heating_controller output_controller(zvec, IDk, cosmos);
+        Aniso_Snew_controller output_controller(zvec, IDk, cosmos);
         output_controller.set_power_spectrum(SPDE_pars.def_PDE_vars.nS,
                                              SPDE_pars.def_PDE_vars.nrun,
                                              SPDE_pars.def_PDE_vars.k0,
@@ -482,11 +482,10 @@ int main(int narg, char *args[])
                  << 100*(i+1)/(int)IDk.kvals.size() << "%" << endl;
         }
 
-        output_controller.show();
-        output_controller.generate_Sac();
-        output_controller.fill_with_TC(parameters.TC_cutoff);
+        output_controller.perform_integration();
+        //output_controller.fill_with_TC(parameters.TC_cutoff);
         output_controller.integrated_outputs(parameters.path + "int." + parameters.addname);
-        output_controller.dQ_dz_table(parameters.path + "dQdz." + parameters.addname);
+        //output_controller.dQ_dz_table(parameters.path + "dQdz." + parameters.addname);
     }
 
     else if(parameters.runmode=="Heat_approx")

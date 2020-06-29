@@ -197,6 +197,7 @@ class Aniso_solution_data
     vector<double> Nu;
     double psi;
     double ns, nrun;
+    double new_source_term;
 
     public:
     // Constructors
@@ -216,6 +217,7 @@ class Aniso_solution_data
     double get_delta_b(){ return delta_b; }
     double get_v_b(){ return v_b; }
     double get_psi(){ return psi; }
+    double get_new_source_term(){ return new_source_term; }
 
     // Equations numbers and indices
     int get_n_gamma(){ return (int)Theta.size(); }
@@ -228,6 +230,7 @@ class Aniso_solution_data
 
     // Physics functions
     double Sac();
+    double new_source_term_2();
 
     // Predefined format vector of outputs:
     // z k phi delta_dm v_dm delta_b v_b Theta Theta_P Nu Psi
@@ -270,24 +273,26 @@ public:
     void create_output_file(string name);
 };
 
-class Aniso_heating_controller
+class integrated_quantity_base
 {
     /*
-    This object stores the heating rates of each k mode at each moment of z
-    sampled. This requires far less memory than other controllers
+    This object stores a double for each k mode at each moment of z
+    sampled. This requires far less memory than other controllers.
+
+    This class will be specialised for different source functions.
 
     (CAUTION) Works on assumption that all entries in a vector provided
-    have the same k
+    have the same k, and are in the correct Chebyshev order.
     */
 
-    private:
+    protected:
     vector<double> zvec;
     Integral_data_k IDk;
     Cosmos cosm;
     double ns, nrun, k0, A_zeta;
-    vector<double> integrated_Sac;
-    // Main data here in format dQ_dz[k][z]
-    vector<vector<double> > solution_data;
+    vector<double> integrated_vals;
+    // Main data here in format data[k][z]
+    vector<vector<double> > raw_vals;
 
     // Physics functions
     double P_zeta(double k_in);
@@ -296,26 +301,65 @@ class Aniso_heating_controller
     // Some indices for ease of integrating
     int z_ind, k_ind;
     // Constructors
-    Aniso_heating_controller(vector<double> zvec_in, Integral_data_k IDk_in,
+    integrated_quantity_base(vector<double> zvec_in, Integral_data_k IDk_in,
                              Cosmos cosm_in);
 
     // Accessor functions
     void set_power_spectrum(double ns_in, double nrun_in,
                             double k0_in, double A_zeta_in=1.0);
+    virtual double raw_val_from_solution_data(Aniso_solution_data entry) = 0;
     void add_run(vector<Aniso_solution_data> entry, int index);
-    void generate_Sac();
-    void fill_with_TC(double zmin=0);
+    void perform_integration();
     vector<double> get_zvec(){ return zvec; }
-    void show();
 
     // Physics functions
-    vector<double> get_integrated_Sac(){ generate_Sac(); return integrated_Sac; }
+    vector<double> get_integrated_vals(){ perform_integration(); return integrated_vals; }
+
+    // Output functions
+    virtual string output_header();
+    virtual void integrated_outputs(string name);
+};
+
+class Aniso_heating_controller: public integrated_quantity_base
+{
+    /*
+    Derived class from integrated_quantity_base with functions specially
+    for S_{ac} and heating rates
+    */
+
+    public:
+    Aniso_heating_controller(vector<double> zvec_in, Integral_data_k IDk_in,
+                             Cosmos cosm_in);
+
+    // Accessor functions
+    double raw_val_from_solution_data(Aniso_solution_data entry);
+    void fill_with_TC(double zmin=-1);
+
+    // Physics functions
     vector<double> y_amplitude();
     vector<double> mu_amplitude();
 
     // Output functions
     void integrated_outputs(string name);
     void dQ_dz_table(string name);
+};
+
+class Aniso_Snew_controller: public integrated_quantity_base
+{
+    /*
+    Derived class from integrated_quantity_base for S_{new}
+    */
+
+    public:
+    Aniso_Snew_controller(vector<double> zvec_in,
+                          Integral_data_k IDk_in,
+                          Cosmos cosm_in);
+
+    // Accessor functions
+    double raw_val_from_solution_data(Aniso_solution_data entry);
+
+    // Output functions
+    string output_header();
 };
 
 #endif
