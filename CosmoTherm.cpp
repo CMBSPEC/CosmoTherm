@@ -503,15 +503,16 @@ int main(int narg, char *args[])
         vector<double> zvec(parameters.zpts);
         init_xarr(zstart, zend, &zvec[0], parameters.zpts, 1);
 
-        Aniso_heating_controller output_controller(zvec, IDk, cosmos);
+        Aniso_Snew_controller output_controller(zvec, IDk, cosmos);
+        //Aniso_heating_controller output_controller(zvec, IDk, cosmos);
         output_controller.set_power_spectrum(SPDE_pars.def_PDE_vars.nS,
                                              SPDE_pars.def_PDE_vars.nrun,
                                              SPDE_pars.def_PDE_vars.k0,
                                              SPDE_pars.def_PDE_vars.A0);
 
-        output_controller.fill_with_TC();
+        output_controller.fill_with_TC(0);
         output_controller.integrated_outputs(parameters.path + "int." + parameters.addname);
-        output_controller.dQ_dz_table(parameters.path + "dQdz." + parameters.addname);
+        //output_controller.dQ_dz_table(parameters.path + "dQdz." + parameters.addname);
     }
 
     //=======================================================================================

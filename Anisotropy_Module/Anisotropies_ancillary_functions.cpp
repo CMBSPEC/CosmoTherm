@@ -121,6 +121,30 @@ double heat_approx(double z, double nS, Cosmos &cosm)
     return A_zeta*alpha*pow(2.0,-(nS+3.0)/2.0)*pow(kD/k0, nS-1.0)*kD*kD*fabs(fac*dkD)*Gamma;
 }
 
+double Snew_approx(double z, double nS, Cosmos &cosm)
+{
+    double A_zeta=1.0;
+    double k0=0.05/const_Mpc;
+    double kD=cosm.k_D(z);
+    double rs=cosm.r_s(z);
+    double R_bg = cosm.R_bg(z);
+    double Gamma=Gamma_JC((1.0+nS)*0.5);
+    double alpha=1.0/pow(1.0+4.0/15.0*cosm.R_Nu(z), 2);
+
+    // First order
+    //return alpha/45.0*rs*pow(2.0,(7.0-nS)*0.5)*pow(k0, 1.0-nS)*pow(kD,1.0+nS)*Gamma/(1+R_bg);
+    // Second order
+    //return -alpha/135.0/(1+R_bg)*rs*pow(2.0,(5.0-nS)*0.5)*pow(k0, 1.0-nS)*pow(kD,1.0+nS)*Gamma*(-6.0 + (1+nS)*kD*kD*rs*rs);
+    // Third order
+    //return alpha/675.0/(1+R_bg)*rs*pow(2.0,(1.0-nS)*0.5)*pow(k0, 1.0-nS)*pow(kD,1.0+nS)*Gamma*(120.0 + (1+nS)*kD*kD*rs*rs*(-20.0 + kD*kD*(3+nS)*rs*rs));
+    // Test func
+    //return kD*kD*rs*rs;
+    // Approximate Fit
+    double rval = cosm.dtau_C_dz(z)*alpha/45.0*rs*pow(2.0,(7.0-nS)*0.5)*pow(k0, 1.0-nS)*pow(kD,1.0+nS)*Gamma/(1+R_bg);
+    if (kD*rs < 1) return rval;
+    else return rval*pow(10,0.024)*pow(kD*rs,-2.0*0.984697);
+}
+
 //==================================================================================================
 // effective source function for E
 //==================================================================================================

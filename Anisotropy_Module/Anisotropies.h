@@ -357,6 +357,7 @@ class Aniso_Snew_controller: public integrated_quantity_base
 
     // Accessor functions
     double raw_val_from_solution_data(Aniso_solution_data entry);
+    void fill_with_TC(double zmin=-1);
 
     // Output functions
     string output_header();

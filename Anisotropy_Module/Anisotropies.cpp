@@ -2205,9 +2205,10 @@ Aniso_solution_data::Aniso_solution_data(const ODE_solver_Solution &S_sol, Aniso
     new_source_term = Aniso.Az.kappa*(del_rho_m0+4.0*del_rho_r0)-k*k*phi;
     new_source_term /= 3.0*Aniso.Az.Hc;
     new_source_term += Aniso.Az.Hc*psi;
+    new_source_term *= Aniso.Az.deta_dz;
 
     // S_new = 4*Theta[0]*phi'/H/dtaudz
-    new_source_term *= 4*Theta[0]/Aniso.Az.Hc;///Aniso.cosm->dtau_C_dz(z);
+    new_source_term *= 4*Theta[0];///Aniso.Az.Hc;///Aniso.cosm->dtau_C_dz(z);
 
     return;
 }
@@ -2363,7 +2364,7 @@ void integrated_quantity_base::add_run(vector<Aniso_solution_data> entry, int in
 void integrated_quantity_base::perform_integration()
 {
     static bool integrated = false;
-    if (integrated || integrated_vals.empty()) return;
+    if (integrated || raw_vals.empty()) return;
     integrated = true;
 
     for (z_ind=0; z_ind<(int)zvec.size(); z_ind++)
@@ -2738,6 +2739,20 @@ Aniso_Snew_controller::Aniso_Snew_controller(vector<double> zvec_in,
 double Aniso_Snew_controller::raw_val_from_solution_data(Aniso_solution_data entry)
 {
     return entry.get_new_source_term();
+}
+void Aniso_Snew_controller::fill_with_TC(double zmin)
+{
+    if (zmin < 0) return;
+
+    z_ind=0;
+    while(zvec[z_ind] > zmin && z_ind < (int)zvec.size())
+    {
+        integrated_vals[z_ind] = A_zeta*Snew_approx(zvec[z_ind], ns, cosm);
+        //integrated_vals[z_ind] = 1.0*Snew_approx(zvec[z_ind], ns, cosm);
+        z_ind++;
+    }
+
+    return;
 }
 
 string Aniso_Snew_controller::output_header()
