@@ -943,7 +943,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
                 << define_PDE::Get_dXHeI1s_dz_phot() << " "
                 << define_PDE::Get_dXHeII1s_dz_phot() << " ";
             
-            cout << str.str() << endl;
+            cout << " " << str.str() << endl;
             outputs.Xe_file << str.str() << endl;
         }
 
