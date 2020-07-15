@@ -783,6 +783,13 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         update_ye(zout, dz);
         update_DGi_Integrals(Sol_D.xarr, Sz.y);
 
+        //================================================================================
+        // check for nan and inf
+        //================================================================================
+        double DlnG21=define_PDE::Get_DG21_G21();
+        if(isinf(DlnG21) || isnan(DlnG21))
+            throw_error("Solve_Thermalization_Problem", "code crashed nan/inf", 2);
+
 //        //================================================================================
 //        // solve independent Xi
 //        //================================================================================
