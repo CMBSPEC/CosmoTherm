@@ -18,3 +18,6 @@ CosmoTherm.xcworkspace/xcuserdata/jchluba.xcuserdatad/UserInterfaceState.xcusers
 CosmoTherm.xcworkspace/xcuserdata/jchluba.xcuserdatad/WorkspaceSettings.xcsettings
 CosmoTherm.xcworkspace/xcuserdata/jchluba.xcuserdatad/xcdebugger/Breakpoints_v2.xcbkptlist
 Development/Cosmology/Recfast++/Recfast++
+CosmoTherm
+Tools/Cosmology/Recfast++/libRecfast++.a
+libCosmoTherm.a
