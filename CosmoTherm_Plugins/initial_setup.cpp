@@ -443,6 +443,9 @@ void read_startup_data_parser(string filename,
         
         parser_read(pfc, "photon injection eps_dec", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.eps=dval;
+
+        parser_read(pfc, "photon injection energy norm", ival, found, show_params);
+        if(found) inp.SPDE_pars.def_PDE_vars.pi_energy_norm=ival;
     }
 
     //==============================================================================================

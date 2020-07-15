@@ -173,12 +173,30 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
             else if(startup.initial.Drho_rho_dec!=0.0)
             {
                 double x0=startup.initial.x_dec;
-                double zCMB;
-                if(x0<startup.derived.x_crit) zCMB=1.0e+3;
-                //else zCMB=(x0<=100.0 ? 0.0 : min(800.0, x0/100.0));
-                else zCMB=(x0<=100.0 ? 0.0 : min(10.0, x0/100.0));
-                double Ir=cosm.Drho_rho_dec_int(Gamma_dec, zCMB); // late injection hardly reaches CMB
-                startup.derived.finj=startup.initial.Drho_rho_dec/(G21_Int_pl*x0/G31_Int_pl*Ir);
+                double G2 = G21_Int_pl;
+                double G3 = G31_Int_pl;
+                double Drho_rho = startup.initial.Drho_rho_dec;
+
+                //Guess for finj using various normalization conditions on Drho/rho_tot
+                if (startup.initial.pi_energy_norm == 0) // Boris Bolliet convention
+                {
+                    double Mpc_over_km = 3.08567782e19;
+                    double Gamma_70 = Gamma_dec*Mpc_over_km/70.;
+                    double h_70 = cosm.Get_h100()*(100./70.);
+                    double barI = cosm.PI_barI_int(Gamma_dec,zs,ze);
+
+                    startup.derived.finj = G3/G2*Drho_rho/(x0*barI)*h_70/Gamma_70;
+                }
+                else if (startup.initial.pi_energy_norm == 1) // JC
+                {
+                    double zCMB;
+                    if(x0<startup.derived.x_crit) zCMB=1.0e+3;
+                    //else zCMB=(x0<=100.0 ? 0.0 : min(800.0, x0/100.0));
+                    else zCMB=(x0<=100.0 ? 0.0 : min(10.0, x0/100.0));
+                    double Ir=cosm.Drho_rho_dec_int(Gamma_dec, zCMB); // late injection hardly reaches CMB
+
+                    startup.derived.finj = G3/G2*Drho_rho/(x0*Ir);
+                }
             }
             else throw_error("compute_derived_vars_and_update_settings", " no injection rate set", 1);
         }
