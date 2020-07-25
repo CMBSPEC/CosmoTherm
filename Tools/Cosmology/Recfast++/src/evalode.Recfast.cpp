@@ -28,6 +28,7 @@
 #include "Magnetic_fields.Recfast.h"
 #include "Variation_constants.Recfast.h"
 #include "Reionization.Recfast.h"
+#include "Collisions.Recfast.h"
 
 using namespace std;
 using namespace Recfastpp_Cosmology;        // defined in cosmology.Recfast.h
@@ -52,10 +53,10 @@ double Boltzmann(double E, double T ){ return max(1.0e-300, exp(-E/(RF_kBoltz*T)
 //========================================================================================
 // Saha-Boltzmann factor for detailed balance relations
 //========================================================================================
-double SahaBoltz(double gi, double gc, double ge, double E_ion, double mu_red, double T)
+double SahaBoltz(double gi, double gc, double E_ion, double mu_red, double T)
 {
     double qe = pow(2.0*RF_PI*RF_mElect*mu_red*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck), 1.5);
-    return ge * gi/(2.0*gc) / qe * exp(min(680.0, E_ion/(RF_kBoltz*T)));
+    return gi/(2.0*gc) / qe * exp(min(680.0, E_ion/(RF_kBoltz*T)));
 }
 
 //========================================================================================
@@ -71,7 +72,7 @@ double alphaH_func(double TM)
 // photo-ionization rate HI where T=TM or Tr depending on the setting of 'eval_ion_Tr'
 //----------------------------------------------------------------------------------------
 double betaH_func(double T)
-{ return alphaH_func(T)/SahaBoltz(2.0, 1.0, 1.0, RF_EionH2s, 1.0/(1.0+RF_me_mp), T); }
+{ return alphaH_func(T)/SahaBoltz(2.0, 1.0, RF_EionH2s, 1.0/(1.0+RF_me_mp), T); }
 
 //========================================================================================
 // case B recombination rate for neutral Helium (in m^3 / s)
@@ -87,7 +88,7 @@ double alphaHe_func(double TM)
 // photo-ionization rate HeI where T=TM or Tr depending on the setting of 'eval_ion_Tr'
 //----------------------------------------------------------------------------------------
 double betaHe_func(double T)
-{ return alphaHe_func(T)/SahaBoltz(1.0, 2.0, 1.0, RF_EionHe2s, 1.0/(1.0+RF_me_malp), T); }
+{ return alphaHe_func(T)/SahaBoltz(1.0, 2.0, RF_EionHe2s, 1.0/(1.0+RF_me_malp), T); }
 
 //========================================================================================
 // evaluation of Recfast-system
@@ -245,8 +246,10 @@ void evaluate_Recfast_System(double z, double y[], double fvec[], int n)
     // add terms due to DM decay
     //====================================================================================
     if(RecVars.f_dec>0.0)
-        evaluate_DM_decay_terms(z, Hz, t_cos, xe, xHI, xHeI, xHeII, CHI, CHeI, CHeII,
-                                RecVars.f_dec, RecVars.Gamma_dec, fvec);
+        evaluate_DM_decay_terms(z, Hz, t_cos, xe, xHI, xHeI, xHeII,
+                                CHI, CHeI, CHeII,
+                                RecVars.f_dec, RecVars.Gamma_dec,
+                                RecVars.decay_scenario, fvec);
     
     //====================================================================================
     // add terms due to magnetic field heating
@@ -263,10 +266,10 @@ void evaluate_Recfast_System(double z, double y[], double fvec[], int n)
 
     //====================================================================================
     // add collisional processes for cases with potentially lots of heating
-    // JC TODO: need to add full detailed balance
     //====================================================================================
-//    if(RecVars.B0>0.0 || RecVars.f_ann>0.0 || RecVars.f_dec>0.0 || RecVars.reion_model>0)
-//        evaluate_magnetic_field_heating_RF_colls(z, Hz, fHe, nH, xe, xHI, xHeI, TM, fvec);
+    if(RecVars.B0>0.0 || RecVars.f_ann>0.0 || RecVars.f_dec>0.0 || RecVars.reion_model>0)
+//        evaluate_collisions_RF(z, Hz, fHe, nH, xe, xHI, xHeI, TM, fvec);
+        evaluate_collisions_BD_RF(z, Hz, fHe, nH, xe, xHI, xHII, xHeI, xHeII, TM, fvec);
 
     return;
 }

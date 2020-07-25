@@ -16,6 +16,8 @@
 #ifndef DM_ANNIHILATION_DECAY_H
 #define DM_ANNIHILATION_DECAY_H
 
+#include <string>
+
 //===========================================================================================
 // evaluation of ODE terms given heating rate
 //===========================================================================================
@@ -41,7 +43,8 @@ void evaluate_DM_annihilation_terms(double z, double Hz, double Xe,
 void evaluate_DM_decay_terms(double z, double Hz, double t_cos, double Xe,
                              double XHI, double XHeI, double XHeII,
                              double CHI, double CHeI, double CHeII,
-                             double fdec, double Gamma_dec, double fvec[]);
+                             double fdec, double Gamma_dec,
+                             std::string scenario, double fvec[]);
 
 #endif
 //===========================================================================================

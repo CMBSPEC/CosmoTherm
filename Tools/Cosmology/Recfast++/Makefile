@@ -21,7 +21,8 @@ OBJSLIB = ./Recfast++.o \
 	   ./src/Magnetic_fields.Recfast.o \
 	   ./src/Variation_constants.Recfast.o \
 	   ./src/Rec_corrs_CT.Recfast.o \
-	   ./src/Reionization.Recfast.o
+	   ./src/Reionization.Recfast.o \
+	   ./src/Collisions.Recfast.o
 
 OBJS = ./src/parser.Recfast.o
 

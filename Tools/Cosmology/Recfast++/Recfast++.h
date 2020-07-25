@@ -97,6 +97,8 @@ struct RecPars
     double f_ann;              // annihilation cases
     double f_dec, Gamma_dec;   // decay cases
     
+    string decay_scenario;     // "standard", "heating"
+    
     double B0, nB;             // primordial magnetic fields
     bool turb, ambi;           // add turbulent decay and / or ambipolar diffusion
     bool KK_or_PF_Lorentz;     // KK or PF integral for Lorentz force
@@ -134,6 +136,7 @@ struct RecPars
         include_CF=1;
         f_ann=0.0;
         f_dec=0.0; Gamma_dec=0.0;
+        decay_scenario="standard";
         B0=nB=0.0; turb=ambi=0; KK_or_PF_Lorentz=0;
         aS=mS=1.0; pS=0.0; RM=0;
         do_separate_H_He=eval_ion_Tr=0;
@@ -154,7 +157,7 @@ struct RecPars
         str << " Recfast fudge F = " << F << endl;
         str << " Include correction function: " << include_CF << endl;
         str << " f_ann = " << f_ann << endl;
-        str << " f_dec = " << f_dec << " Gamma_dec = " << Gamma_dec << endl;
+        str << " f_dec = " << f_dec << " Gamma_dec = " << Gamma_dec << " " << decay_scenario << endl;
         str << " B0 = " << B0 << " nB = " << nB << endl;
         str << " turb = " << turb << " ambi = " << ambi << endl;
         str << " KK_or_PF_Lorentz = " << KK_or_PF_Lorentz << endl;

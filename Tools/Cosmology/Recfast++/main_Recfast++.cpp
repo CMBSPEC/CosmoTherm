@@ -242,6 +242,9 @@ void read_parameter_file(string fname, main_Settings &inp)
         if(inp.Rec.Gamma_dec<0) throw_error_RF("read_parameter_file", "Gamma_dec >=0", 1);
     }
     
+    parser_read(pfc, "decay scenario", sval, found, show_params);
+    if(found) inp.Rec.decay_scenario=sval;
+
     //----------------------------------------------------------------------------------------------
     // magnetic field heating
     //----------------------------------------------------------------------------------------------
@@ -319,7 +322,7 @@ void read_parameter_file(string fname, main_Settings &inp)
 }
 
 //====================================================================================================================
-void write_Recfast_output(string oname, const RFSolution &RFSol, int verbosity)
+void write_Recfast_output(string oname, const RFSolution &RFSol, int verbosity, double val=0.0)
 {
     if(verbosity>-1)
         cout << " Recfast++ :: write_Recfast_output : writing output into: " << oname << endl;
@@ -330,6 +333,7 @@ void write_Recfast_output(string oname, const RFSolution &RFSol, int verbosity)
     ofile << "################################################################" << endl;
     ofile << "# Output from " << RECFASTPP_VERSION << ". The Colums are:      " << endl;
     ofile << "# z | Xe = Ne/NH | TM [K] | XHI | XHII | XHeI | XHeII | XHeIII  " << endl;
+    ofile << "# " << val << endl;
     ofile << "################################################################" << endl;
     
     for(int i=0; i<(int)RFSol.za.size(); i++)
@@ -382,7 +386,7 @@ int main(int narg, char *args[])
     //====================================================================================
     string oname=InputPars.path+"Xe_Recfast++";
     if(InputPars.Rec.f_ann!=0.0) oname+=".DM_annihilations";
-    if(InputPars.Rec.f_dec!=0.0) oname+=".DM_decay";
+    if(InputPars.Rec.f_dec!=0.0) oname+=".DM_decay_"+InputPars.Rec.decay_scenario;
     if(InputPars.Rec.include_CF==1) oname+=".Rec_corrs_CT2010";
     
     if(InputPars.Rec.B0>0.0)

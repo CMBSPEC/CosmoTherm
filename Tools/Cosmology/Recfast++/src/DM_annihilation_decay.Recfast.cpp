@@ -118,10 +118,10 @@ void evaluate_DM_annihilation_terms(double z, double Hz, double Xe,
 // fdec      == fraction of dark matter that is decaying. 0<= fdec <= 1
 // Gamma_dec == decay rate in sec. This is >~ 10^-17 sec for long-lived particles
 //===========================================================================================
-void evaluate_DM_decay_terms(double z, double Hz, double t_cos, double Xe,
-                             double XHI, double XHeI, double XHeII,
-                             double CHI, double CHeI, double CHeII,
-                             double fdec, double Gamma_dec, double fvec[])
+void evaluate_DM_decay_terms_std(double z, double Hz, double t_cos, double Xe,
+                                 double XHI, double XHeI, double XHeII,
+                                 double CHI, double CHeI, double CHeII,
+                                 double fdec, double Gamma_dec, double fvec[])
 {
     //=======================================================================================
     // total energy deposition in eV per hydrogen nucleus and per dz
@@ -129,13 +129,62 @@ void evaluate_DM_decay_terms(double z, double Hz, double t_cos, double Xe,
     double rho_cdm_NH=Omega_cdm()/Omega_H() * 938.28e+6; // eV
     double f_eff=0.1; // energy transfer efficiency factor
     double dE_dz=-rho_cdm_NH * f_eff * fdec*Gamma_dec*exp(-Gamma_dec*t_cos)/(Hz*(1.0+z));
-    
+
     //=======================================================================================
     // add corresponding terms
     //=======================================================================================
     evaluate_ionization_heating_excitation_terms(z, Hz, Xe, XHI, XHeI, XHeII,
                                                  CHI, CHeI, CHeII, dE_dz, fvec);
-    
+
+    return;
+}
+
+//===========================================================================================
+// evaluation of ODE terms for decay assuming full heating
+//-------------------------------------------------------------------------------------------
+// fdec      == fraction of dark matter that is decaying. 0<= fdec <= 1
+// Gamma_dec == decay rate in sec. This is >~ 10^-17 sec for long-lived particles
+//===========================================================================================
+void evaluate_DM_decay_terms_heat(double z, double Hz, double t_cos, double Xe,
+                                  double fdec, double Gamma_dec, double fvec[])
+{
+    //=======================================================================================
+    // total energy deposition in eV per hydrogen nucleus and per dz
+    //=======================================================================================
+    double rho_cdm_NH=Omega_cdm()/Omega_H() * 938.28e+6; // eV
+    double dE_dz=-rho_cdm_NH * fdec*Gamma_dec*exp(-Gamma_dec*t_cos)/(Hz*(1.0+z));
+
+    //=======================================================================================
+    // term for temperature equation
+    //=======================================================================================
+    double fheat=2.0/3.0*1.602176487e-19/RF_kBoltz/(1.0+f_He()+Xe);
+
+    fvec[4]+= fheat*dE_dz;
+
+    return;
+}
+
+//===========================================================================================
+// evaluation of ODE terms for decay
+//-------------------------------------------------------------------------------------------
+// fdec      == fraction of dark matter that is decaying. 0<= fdec <= 1
+// Gamma_dec == decay rate in sec. This is >~ 10^-17 sec for long-lived particles
+//===========================================================================================
+void evaluate_DM_decay_terms(double z, double Hz, double t_cos, double Xe,
+                             double XHI, double XHeI, double XHeII,
+                             double CHI, double CHeI, double CHeII,
+                             double fdec, double Gamma_dec,
+                             std::string scenario, double fvec[])
+{
+    if(scenario=="standard")
+        evaluate_DM_decay_terms_std(z, Hz, t_cos, Xe, XHI, XHeI, XHeII,
+                                    CHI, CHeI, CHeII, fdec, Gamma_dec, fvec);
+
+    else if(scenario=="heating")
+        evaluate_DM_decay_terms_heat(z, Hz, t_cos, Xe, fdec, Gamma_dec, fvec);
+
+    else cerr << " decay scenario not recognized " << endl;
+
     return;
 }
 
