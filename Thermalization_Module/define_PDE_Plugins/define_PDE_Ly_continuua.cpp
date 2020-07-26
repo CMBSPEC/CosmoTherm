@@ -13,8 +13,8 @@ namespace add_Lyc_absorption_functions
     //==============================================================================================
     // settings
     //==============================================================================================
-    bool include_level_departure   =1;  // departure of poluations
-    bool include_departure_BB      =1;  // departure from blackbody part
+    bool include_level_departure =0;  // departure of populations
+    bool include_departure_BB    =0;  // departure from blackbody part
     bool include_HI_Lyc  =1;
     bool include_HeI_Lyc =1;
     bool include_HeII_Lyc=1;
@@ -125,6 +125,11 @@ void add_Lyc_absorption_species_I(int k, double x, double xc, double Tg, double 
     return;
 }
 
+//==================================================================================================
+//
+// Lyman-c absorption of hydrogen, HeI and HeII [more stable version without mu_i]
+//
+//==================================================================================================
 void add_Lyc_absorption_species(int k, double x, double xc, double Tg, double Drho,
                                 double N1s, double NeNc_gT, double csigma,
                                 double &Ci, double &Di,
@@ -134,25 +139,44 @@ void add_Lyc_absorption_species(int k, double x, double xc, double Tg, double Dr
     if(x<xc) return;
 
     //----------------------------------------------------------------------------------------------
+    // with tauc=(N1s-NeNc_gT*exp(xec-xe))*csigma
+    // == - tauc * Dn - tauc * ng + NeNc_gT*exp(xec-xe)*csigma
+    //----------------------------------------------------------------------------------------------
     double rho=1.0+Drho, xe=x/rho, xec=xc/rho;
     double tauc=(N1s-NeNc_gT*exp(xec-xe))*csigma;
+    double fe=1.0/one_minus_exp_mx(xe), fg=1.0/one_minus_exp_mx(x); // == 1+n
+    double ne=exp(-xe)*fe;
 
     // absorption terms
     Ci_Lyc=-tauc;
-    //Di_Lyc= NeNc_gT*exp(xec-xe)*csigma-tauc*ng;
-    //Di_Lyc =(NeNc_gT-N1s*exp(-xec))*csigma*exp(xec-xe)/one_minus_exp_mx(xe);
-    //Di_Lyc+=-tauc*(exp(-x)-exp(-xe))/one_minus_exp_mx(xe)/one_minus_exp_mx(x); // -tauc [ng-ne]
-//    Di_Lyc = NeNc_gT*exp(xec-xe)*csigma/one_minus_exp_mx(x);
-//    Di_Lyc+=-N1s*csigma*exp(-x)/one_minus_exp_mx(x);
+
+    Di_Lyc=0.0;
+    if(include_departure_BB)    // <--> -tauc [ng-ne]
+        Di_Lyc+=-tauc*(exp(-x)-exp(-xe))*fe*fg;
+
+    if(include_level_departure) // <--> csigma Neq exp(-xe) - tauc ne == (Neq-N1s) csigma ne
+        Di_Lyc+= (NeNc_gT*exp(xec-xe)-N1s*exp(-xe))*csigma*fe;
 
     // total absorption terms
     Ci+=Ci_Lyc;
-//    Di+=Di_Lyc;
+    Di+=Di_Lyc;
 
     // derivative with respect to Drho
     double dtauc_Drho= NeNc_gT*exp(xec-xe)*csigma * (1.5+xec-xe)/rho;
     dCi_Drho=-dtauc_Drho;
-//    dDi_Drho=-dtauc_Drho/one_minus_exp_mx(x);
+
+    // when both ng-ne and Neq-Ni included dDi_Drho==-dtauc_Drho*(1+ng)
+    dDi_Drho=0.0;
+    if(include_departure_BB)
+    {
+        dDi_Drho+=-dtauc_Drho*(exp(-x)-exp(-xe))*fe*fg;
+        dDi_Drho+= tauc * ne*fe * xe/rho;
+    }
+    if(include_level_departure)
+    {
+        dDi_Drho+=-(dtauc_Drho+N1s*exp(-xe)*xe/rho*csigma)*fe;
+        dDi_Drho+=(NeNc_gT*exp(xec-xe)-N1s*exp(-xe))*csigma * ne*fe * xe/rho;
+    }
 
     return;
 }
