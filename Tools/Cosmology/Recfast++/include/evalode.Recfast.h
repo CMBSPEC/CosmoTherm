@@ -29,9 +29,9 @@ const RecPars& Get_evalode_Vars();
 //========================================================================================
 // evaluation of Recfast-system
 //========================================================================================
-void evaluate_Recfast_System(double z, double y[], double fvec[], int n);
+void evaluate_Recfast_System(double z, double y[], double fvec[], int n, bool eval_all=1);
 // function call without HeIII evolution
-void evaluate_Recfast_System_HIHeIHeII(double z, double y[], double fvec[], int n);
+void evaluate_Recfast_System_HIHeIHeII(double z, double y[], double fvec[], int n, bool eval_all=1);
 
 //========================================================================================
 // wrapper for ODE-solver

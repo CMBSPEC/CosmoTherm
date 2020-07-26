@@ -152,7 +152,7 @@ PDE_Stepper_Data *PDE_ptr=NULL;
 // initialization of frequency grid, memory and PDE variables
 //==================================================================================================
 #include "./Solve_PDE_Plugins/Solve_PDE_initialization.cpp"
-#include "./Solve_PDE_Plugins/Solve_PDE_Xi.cpp"
+//#include "./Solve_PDE_Plugins/Solve_PDE_Xi.cpp"
 
 //==================================================================================================
 // for xmgrace output
@@ -621,16 +621,16 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     int nptsx=settings.initial.nptsx;
     Evolve_Atomic_line_spectrum_Solver_Info Dn1_Solver_Data(nptsx, Sol_D.xarr[0], Sol_D.xarr.back());
 
-    //==============================================================================================
-    // setup for independent Xi solution
-    //==============================================================================================
-    dODE_Xi.init(cosm, zs, inp_dPDE.include_collisions, inp_dPDE.include_Lyc_absorption);
-    SSI_PDE.update_Solution_Info(zs, Sz.y[nx], define_PDE::Get_Tg(), 0, 0, 0);
-    vars_PDE_def RTVars_II=RTVars;
-    RTVars_II.runflags.use_Xi_solutions=1; // use the precomputed solutions here
+//    //==============================================================================================
+//    // setup for independent Xi solution
+//    //==============================================================================================
+//    dODE_Xi.init(cosm, zs, inp_dPDE.include_collisions, inp_dPDE.include_Lyc_absorption);
+//    SSI_PDE.update_Solution_Info(zs, Sz.y[nx], define_PDE::Get_Tg(), 0, 0, 0);
+//    vars_PDE_def RTVars_II=RTVars;
+//    RTVars_II.runflags.use_Xi_solutions=1; // use the precomputed solutions here
     ODE_solver_Solution Sz_II=Sz;
-    ODE_Solver_data ODE_Solver_info_PDE_II;
-    ODE_Solver_set_up_solution_and_memory(Sz, tols, ODE_Solver_info_PDE_II, fcn_jac_PDE, RP.num_jac_PDE);
+//    ODE_Solver_data ODE_Solver_info_PDE_II;
+//    ODE_Solver_set_up_solution_and_memory(Sz, tols, ODE_Solver_info_PDE_II, fcn_jac_PDE, RP.num_jac_PDE);
 
     //==============================================================================================
     // output to grace (JPEG)

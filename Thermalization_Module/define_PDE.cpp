@@ -47,6 +47,7 @@
 #include "Integration_routines.h"
 #include "Reionization.Recfast.h"
 #include "Magnetic_fields.Recfast.h"
+#include "Collisions.Recfast.h"
 
 //==================================================================================================
 // for atomic source term

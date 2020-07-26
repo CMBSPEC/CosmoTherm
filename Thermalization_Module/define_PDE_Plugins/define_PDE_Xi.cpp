@@ -15,7 +15,7 @@ void evaluate_all_Xi_parts(double z, double XHI, double XHeI, double XHeII, doub
     for(int k=0; k<5; k++) fvec[k]=0.0;
 
     // usual Recfast terms. Here also reionization terms are added if switched on.
-    evaluate_Recfast_System_HIHeIHeII(z, yval, fvec, 5);
+    evaluate_Recfast_System_HIHeIHeII(z, yval, fvec, 5, 0);
     
     frho_Xi[1]+=fvec[0];
     frho_Xi[2]+=fvec[1];
@@ -60,13 +60,13 @@ void do_derivative_Recfast_part(double z, int ind,
     for(int k=0; k<5; k++) fvecp1[k]=fvecm1[k]=0.0;
 
     double y0=yval[ind];
-    double Dy=y0*1.0e-6+1.0e-40, drhop_dz=0.0, drhom_dz=0.0;
+    double Dy=y0*1.0e-7+1.0e-40, drhop_dz=0.0, drhom_dz=0.0;
 
     //-----------------------------------------------------------------------
     // usual Recfast terms
     //-----------------------------------------------------------------------
     yval[ind]=y0+Dy;
-    evaluate_Recfast_System_HIHeIHeII(z, yval, fvecp1, 5);
+    evaluate_Recfast_System_HIHeIHeII(z, yval, fvecp1, 5, 0);
 
     // add collisional ionization
     update_densities(z, DEF, yval[0], yval[1], yval[2]);
@@ -77,7 +77,7 @@ void do_derivative_Recfast_part(double z, int ind,
     // usual Recfast terms
     //-----------------------------------------------------------------------
     yval[ind]=y0-Dy;
-    evaluate_Recfast_System_HIHeIHeII(z, yval, fvecm1, 5);
+    evaluate_Recfast_System_HIHeIHeII(z, yval, fvecm1, 5, 0);
 
     // add collisional ionization
     update_densities(z, DEF, yval[0], yval[1], yval[2]);

@@ -8,6 +8,22 @@
 #define COLLISIONS_H
 
 //========================================================================================
+// approximations from Draine [based on Bell et al. 1983]
+//========================================================================================
+double Ric_expxc_HI (double Tm);
+double Ric_expxc_HeI(double Tm);
+
+//========================================================================================
+// improved collison rates
+//========================================================================================
+double Ric_expxc_HI_Bell(double xc);
+double Ric_HI_Bell(double xc);
+double Ric_expxc_HeI_Bell(double xc);
+double Ric_HeI_Bell(double xc);
+double Ric_expxc_HeII_Bell(double xc);
+double Ric_HeII_Bell(double xc);
+
+//========================================================================================
 // evaluation of ODE terms for collisions according to JPFRM2015
 // https://ui.adsabs.harvard.edu/abs/2015MNRAS.451.2244C/abstract
 //========================================================================================

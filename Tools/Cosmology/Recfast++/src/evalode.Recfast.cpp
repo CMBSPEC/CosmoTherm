@@ -93,7 +93,7 @@ double betaHe_func(double T)
 //========================================================================================
 // evaluation of Recfast-system
 //========================================================================================
-void evaluate_Recfast_System(double z, double y[], double fvec[], int n)
+void evaluate_Recfast_System(double z, double y[], double fvec[], int n, bool eval_all)
 {
     if(n!=6) throw_error_RF("evaluate_Recfast_System", "check system", 1);
     
@@ -236,6 +236,11 @@ void evaluate_Recfast_System(double z, double y[], double fvec[], int n)
     fvec[5] = dt_dz;
 
     //====================================================================================
+    // scipt extra terms if not requested
+    //====================================================================================
+    if(!eval_all) return;
+
+    //====================================================================================
     // add terms due to DM annihilation
     //====================================================================================
     if(RecVars.f_ann>0.0)
@@ -277,7 +282,7 @@ void evaluate_Recfast_System(double z, double y[], double fvec[], int n)
 //========================================================================================
 // function call without HeIII evolution
 //========================================================================================
-void evaluate_Recfast_System_HIHeIHeII(double z, double y[], double f[], int n)
+void evaluate_Recfast_System_HIHeIHeII(double z, double y[], double f[], int n, bool eval_all)
 {
     static double yp[6], fp[6];
 
@@ -285,7 +290,7 @@ void evaluate_Recfast_System_HIHeIHeII(double z, double y[], double f[], int n)
     yp[1]=y[1]; yp[2]=y[2]; yp[3]=f_He()-y[1]-y[2]; // He
     yp[4]=y[3]; yp[5]=y[4];                         // TM and t_cos
 
-    evaluate_Recfast_System(z, yp, fp, 6);
+    evaluate_Recfast_System(z, yp, fp, 6, eval_all);
 
     f[0]=fp[0]; f[1]=fp[1]; f[2]=fp[2]; f[3]=fp[4]; f[4]=fp[5];
 

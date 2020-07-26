@@ -62,8 +62,7 @@ struct initial_def_PDE_vars
                                  //
     int include_collisions;      // include collisional processes from ground-state
                                  // 0: no collisions
-                                 // 1: include ionizations
-                                 // 2: heating terms
+                                 // 1: with collisions
                                  // [comment: not active if evolve_Xe=0]
     //==================================================================================
 
