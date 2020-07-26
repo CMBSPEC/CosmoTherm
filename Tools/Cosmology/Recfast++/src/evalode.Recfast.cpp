@@ -236,7 +236,7 @@ void evaluate_Recfast_System(double z, double y[], double fvec[], int n, bool ev
     fvec[5] = dt_dz;
 
     //====================================================================================
-    // scipt extra terms if not requested
+    // skip extra terms if not requested
     //====================================================================================
     if(!eval_all) return;
 
