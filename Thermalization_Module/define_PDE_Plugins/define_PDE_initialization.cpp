@@ -161,7 +161,8 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
 
         // set normalization of injection profile using f_dec or DN_N
         startup.derived.finj=startup.initial.f_dec;
-        
+        //startup.derived.finj=1.31e+4*startup.initial.f_dec/startup.initial.x_dec;
+
         if(startup.derived.finj==0.0)
         {
             double Gamma_dec=startup.initial.Gamma_dec;
