@@ -132,6 +132,7 @@ string create_parameter_info(const inputs_def_PDE &settings, double T0)
         str << "# m_X = " << settings.initial.x_dec*2.0*const_kB/const_e*T0 << " eV" << endl;
         str << "# Gamma_dec = " << settings.initial.Gamma_dec << endl;
         str << "# f_dec = " << settings.derived.finj << endl;
+        str << "# f_dm = " << settings.derived.f_dm << endl;
         str << "########################################################################" << endl;
     }
     

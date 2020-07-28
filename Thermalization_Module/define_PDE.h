@@ -194,7 +194,7 @@ struct derived_def_PDE_vars
     double t_cosmic_end; // cosmic time at ending redshift
     double x_crit;       // critical frequency for following injection with PDE
     double z_crit;       // redshift at which x_dec_max == x_crit
-    double finj;
+    double finj, f_dm;
     
     //================================================================================
     // default values set through constructors. This will do adiabatic heating case
@@ -207,7 +207,7 @@ struct derived_def_PDE_vars
         t_cosmic_in=0.0;
         t_cosmic_end=0.0;
         x_crit=1.0e-4;
-        finj=0.0;
+        finj=f_dm=0.0;
     }
     
     //================================================================================
@@ -221,7 +221,7 @@ struct derived_def_PDE_vars
         str << " Drho_rho_inj= " << Drho_rho_inj << " sig_inj= " << sig_inj << endl;
         str << " initial cosmic time = " << t_cosmic_in << endl;
         str << " ending cosmic time = " << t_cosmic_end << endl;
-        str << " finj = " << finj << endl;
+        str << " finj = " << finj << " f_dm = " << f_dm << endl;
         str << " x_crit= " << x_crit << " z_crit= " << z_crit << endl;
         str << endl;
     }

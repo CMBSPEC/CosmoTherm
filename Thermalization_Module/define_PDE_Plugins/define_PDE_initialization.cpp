@@ -161,7 +161,8 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
 
         // set normalization of injection profile using f_dec or DN_N
         startup.derived.finj=startup.initial.f_dec;
-        //startup.derived.finj=1.31e+4*startup.initial.f_dec/startup.initial.x_dec;
+        //startup.derived.finj=G31_Int_pl/G21_Int_pl*cosm.Get_O_DM()/cosm.Get_O_g()
+        //                            * startup.initial.f_dec/startup.initial.x_dec;
 
         if(startup.derived.finj==0.0)
         {
@@ -201,6 +202,10 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
             }
             else throw_error("compute_derived_vars_and_update_settings", " no injection rate set", 1);
         }
+
+        // set f_dm from f_inj
+        startup.derived.f_dm=startup.derived.finj*startup.initial.x_dec
+                               /( G3/G2 * cosm.Get_O_DM()/cosm.Get_O_g() );
     }
 
     //==============================================================================================
