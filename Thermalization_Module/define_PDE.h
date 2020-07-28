@@ -96,6 +96,7 @@ struct initial_def_PDE_vars
     // photon injection by decaying particle
     int type_dec, HFdens;
     int pi_energy_norm; // 0: Drho_rho_tot_estimate simple; 1: Drho_rho_tot_estimate jens
+    bool pi_stim;       // 0: vacuum decay; 1: include CMB stimulated decay
     bool include_photon_injection_decay;
     double DN_N_dec, Drho_rho_dec, f_dec, x_dec, Gamma_dec, sig_dec, eps;
 
@@ -129,6 +130,7 @@ struct initial_def_PDE_vars
         f_dec=x_dec=Gamma_dec=sig_dec=DN_N_dec=Drho_rho_dec=eps=0.0;
         type_dec = 0; HFdens=100;
         pi_energy_norm = 0;
+        pi_stim = 0;
     }
     
     //==================================================================================

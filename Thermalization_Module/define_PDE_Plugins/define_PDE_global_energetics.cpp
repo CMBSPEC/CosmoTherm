@@ -7,7 +7,7 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col)
 {
     vars_PDE_def &DEF=Get_def_PDE();
 
-    f[0]=f[1]=f[2]=0.0;
+    f[0]=f[1]=f[2]=f[3]=f[4]=f[5]=0.0;
         
     double zn= *z, z3=pow(1.0+zn, 3), z4=z3*(1.0+zn);
     //
@@ -29,6 +29,14 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col)
     Hubble_tot=DEF.Hz;
     
     double dz_dt=-Hubble_tot*(1.0+zn);
+
+    //==============================================================================================
+    // parameters for decaying particle solutions
+    //==============================================================================================
+    double Gamma_X=DEF.inputs.initial.Gamma_dec;
+    double xav=DEF.inputs.initial.x_dec/(1.0+zn);
+    double ninj=exp(-xav)/one_minus_exp_mx(xav);
+    double dlnrhofac=G21_Int_pl/G31_Int_pl * xav * Gamma_X/dz_dt * exp(-pow((1.0+zn)/2.0e+6, 2.5));
 
     if(col==-1)
     {
@@ -63,6 +71,18 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col)
         //==========================================================================================
         double Sav=source_Sac_ptr(zn);
         f[1]+=-4.0*rho_g*Sav/z4;        
+
+        //==========================================================================================
+        // decaying particle solutions
+        //==========================================================================================
+        // compute ln NX a^3 without and with CMB stimulated decay
+        f[3]=-Gamma_X/dz_dt;                 // standard free decay
+        f[4]=-Gamma_X/dz_dt*(1.0+2.0*ninj);  // including stimulated decay
+
+        // compute total ln Drho a^4 for finj == 1
+        f[5] = dlnrhofac;
+        // stimulated terms or not
+        f[5]*= (DEF.inputs.initial.pi_stim ? (1.0+2.0*ninj) * exp(y[4]) : exp(y[3]));
     }
     else
     {
@@ -123,7 +143,6 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col)
         
         else if(col==2)
         {
-            
             //======================================================================================
             // Compton term
             //======================================================================================
@@ -141,6 +160,22 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col)
             // convert to redshift
             //======================================================================================
             for(int i=0; i<3; i++) f[i]/=dz_dt;        
+        }
+
+        else if(col==3)
+        {
+            // compute total ln Drho a^4 for finj == 1
+            f[5] = dlnrhofac;
+            // stimulated terms or not
+            f[5]*= (DEF.inputs.initial.pi_stim ? 0.0 : exp(y[3]));
+        }
+
+        else if(col==4)
+        {
+            // compute total ln Drho a^4 for finj == 1
+            f[5] = dlnrhofac;
+            // stimulated terms or not
+            f[5]*= (DEF.inputs.initial.pi_stim ? (1.0+2.0*ninj) * exp(y[4]) : 1.0);
         }
     }
 
