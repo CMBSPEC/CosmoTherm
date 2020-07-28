@@ -34,7 +34,11 @@ void update_densities(double z, vars_PDE_def &DEF, double XHI=-1.0, double XHeI=
     DEF.dtau_C_dz=DEF.dtau_C_dt*DEF.dt_dz;
     DEF.alpha_h  =1.5*( DEF.Ne + DEF.NH + DEF.NHe);
     DEF.dyg_dlnz =const_kb_mec2*DEF.cosm->TCMB(z)*DEF.dtau_C_dt/DEF.Hz;
-   
+
+    // for decay with stimulated terms
+    if(DEF.inputs.initial.pi_stim) DEF.t_dec = t_dec_stim(z, DEF.inputs.initial.x_dec, *DEF.cosm);
+    else DEF.t_dec = DEF.t_cos;
+    
     return;
 }
 

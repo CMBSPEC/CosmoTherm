@@ -184,8 +184,8 @@ double Solve_global_energetics(double zs, double ze, Cosmos &cosm,
     Sz_e.y[0]=0.0;
     Sz_e.y[1]=0.0;
     Sz_e.y[2]=0.0;
-    Sz_e.y[3]=1.0;  // y == NX0 == NX a^3  well before decay
-    Sz_e.y[4]=1.0;  // y == NX0 == NX a^3  well before decay
+    Sz_e.y[3]=0.0;  // y == ln NX a^3  well before decay
+    Sz_e.y[4]=0.0;  // y == ln NX a^3  well before decay
     Sz_e.y[5]=0.0;  // y == Drho/rho_tot
 
     ODE_Solver_set_up_solution_and_memory(Sz_e, tols_e, ODE_Solver_info_PDE_e, fcn_jac_energy, 0);
@@ -237,6 +237,9 @@ double Solve_global_energetics(double zs, double ze, Cosmos &cosm,
 
             // NX solutions
             ofile  << NXa3 << " " << NXa3stim << " "
+            // t_cos and t_dec which are essentially the integrals of dln NX a^3 / dz
+                   << -Sz_e.y[3]/Gamma_X << " " << cosm.t(zout) << " "
+                   << -Sz_e.y[4]/Gamma_X << " " << t_dec_stim(zout, DEF.inputs.initial.x_dec, cosm) << " "
             // dln rho a^4 / ln z
                    << fac*NXa3 << " " << fac*(1.0+2.0*ninj)*NXa3stim << " "
             // ln rho a^4 for finj=1

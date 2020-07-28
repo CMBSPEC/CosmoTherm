@@ -390,6 +390,7 @@ struct vars_PDE_def
     double NHeI, NHeII, NHeIII;
     double Xe, Xp, XHI, XHeI, XHeII, XHeIII;
     double dtau_C_dt, dtau_C_dz, alpha_h, kappa_g_h, dyg_dlnz;
+    double t_dec;      // total elapsed time for decay (can include stimulated terms)
 
     // temperature variables
     double Tz, Tg, Te, Tg_in, Tg_N_in, Tg_rho_in;
@@ -631,6 +632,9 @@ namespace add_Lyc_absorption_functions
 void output_Lyc_info(ofstream &file, double z,
                      const vars_PDE_def &V,
                      const ODE_solver::ODE_solver_Solution &Sz);
+
+// decay times with stimulated terms
+double t_dec_stim(double z, double xinj0, Cosmos &cosm);
 
 #endif
 

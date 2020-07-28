@@ -22,10 +22,9 @@ void add_photon_injection_decaying_particle(double z,
     // no photon injections while xav < x_crit (1-5 sigma) [should be tiny before that anyways]
     if(xav<=V.inputs.derived.x_crit*(1.0-5.0*sig_dec)) return;
 
-    double delta_t = abs(V.t_cos-V.inputs.derived.t_cosmic_in);
     double Gamma_dec=V.inputs.initial.Gamma_dec;
     double f_dec=V.inputs.derived.finj * tanh_switch(z, z_crit, 0.5*sig_dec*(1.0+z_crit));
-    double Ainj= V.dt_dz * f_dec * Gamma_dec * exp(-Gamma_dec*delta_t) * G21_Int_pl;
+    double Ainj= V.dt_dz * f_dec * Gamma_dec * exp(-Gamma_dec*V.t_dec) * G21_Int_pl;
     double eps = V.inputs.initial.eps;
     
 #ifdef OPENMP_ACTIVATED
@@ -115,15 +114,41 @@ double compute_heating_term_photon_inj_dec_Drho_rho_g_dt(double z, const vars_PD
     // no heating when xav > x_crit (1+5 sigma) [should be tiny by then anyways]
     if(xav>=V.inputs.derived.x_crit*(1.0+5.0*sig_dec)) return 0.0;
 
-    double delta_t = abs(V.t_cos-V.inputs.derived.t_cosmic_in);
     double Gamma_dec=V.inputs.initial.Gamma_dec;
 
     double f_dec=V.inputs.derived.finj * ( 1.0-tanh_switch(z, z_crit, 0.5*sig_dec*(1.0+z_crit)) );
     
     // analytic integral Drho/rho for Gaussian case
-    double Drho_rho_g_dt = f_dec * Gamma_dec * exp(-Gamma_dec*delta_t) * xav * G21_Int_pl/G31_Int_pl;
+    double Drho_rho_g_dt = f_dec * Gamma_dec * exp(-Gamma_dec*V.t_dec) * xav * G21_Int_pl/G31_Int_pl;
     
     return Drho_rho_g_dt;
+}
+
+//==================================================================================================
+// enhanced time integral with stimulated terms
+//==================================================================================================
+struct t_dec_data
+{
+    Cosmos *c;
+    double xinj0;
+};
+
+double dt_dec_stim_dlnz(double lnz, void *p)
+{
+    t_dec_data *d=(t_dec_data *)p;
+
+    double z=exp(lnz)-1.0;
+    double xav=d->xinj0/(1.0+z);
+    double ninj=exp(-xav)/one_minus_exp_mx(xav);
+
+    return -(1.0+z)*d->c->dt_dz(z)*(1.0+2.0*ninj);
+}
+
+double t_dec_stim(double z, double xinj0, Cosmos &cosm)
+{
+    double epsInt=1.0e-7, epsabs=0.0, a=log(z+1.0), b=log(1.0e+16);
+    t_dec_data p={&cosm, xinj0};
+    return Integrate_using_Patterson_adaptive(a, b, epsInt, epsabs, dt_dec_stim_dlnz, &p);
 }
 
 //==================================================================================================

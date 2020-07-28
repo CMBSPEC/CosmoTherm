@@ -151,18 +151,21 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
     //----------------------------------------------------------------------------------------------
     if(startup.initial.include_photon_injection_decay)
     {
+        double G2 = G21_Int_pl;
+        double G3 = G31_Int_pl;
+        double xinj0=startup.initial.x_dec;
+
         startup.derived.t_cosmic_in=cosm.t(zs);
         startup.derived.t_cosmic_end=cosm.t(ze);
 
         // for very low frequency injection use effective heating until recombination
         startup.derived.x_crit=xmin*3.0;
-        //startup.derived.z_crit=max(1.0e+3, startup.initial.x_dec/startup.derived.x_crit-1.0);
-        startup.derived.z_crit=startup.initial.x_dec/startup.derived.x_crit-1.0;
+        //startup.derived.z_crit=max(1.0e+3, xinj0/startup.derived.x_crit-1.0);
+        startup.derived.z_crit=xinj0/startup.derived.x_crit-1.0;
 
         // set normalization of injection profile using f_dec or DN_N
         startup.derived.finj=startup.initial.f_dec;
-        //startup.derived.finj=G31_Int_pl/G21_Int_pl*cosm.Get_O_DM()/cosm.Get_O_g()
-        //                            * startup.initial.f_dec/startup.initial.x_dec;
+        //startup.derived.finj=G3/G2*cosm.Get_O_DM()/cosm.Get_O_g()*startup.initial.f_dec/xinj0;
 
         if(startup.derived.finj==0.0)
         {
@@ -174,9 +177,6 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
             }
             else if(startup.initial.Drho_rho_dec!=0.0)
             {
-                double x0=startup.initial.x_dec;
-                double G2 = G21_Int_pl;
-                double G3 = G31_Int_pl;
                 double Drho_rho = startup.initial.Drho_rho_dec;
 
                 //Guess for finj using various normalization conditions on Drho/rho_tot
@@ -187,25 +187,24 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
                     double h_70 = cosm.Get_h100()*(100./70.);
                     double barI = cosm.PI_barI_int(Gamma_dec,zs,ze);
 
-                    startup.derived.finj = G3/G2*Drho_rho/(x0*barI)*h_70/Gamma_70;
+                    startup.derived.finj = G3/G2*Drho_rho/(xinj0*barI)*h_70/Gamma_70;
                 }
                 else if (startup.initial.pi_energy_norm == 1) // JC
                 {
                     double zCMB;
-                    if(x0<startup.derived.x_crit) zCMB=1.0e+3;
-                    //else zCMB=(x0<=100.0 ? 0.0 : min(800.0, x0/100.0));
-                    else zCMB=(x0<=100.0 ? 0.0 : min(10.0, x0/100.0));
+                    if(xinj0<startup.derived.x_crit) zCMB=1.0e+3;
+                    //else zCMB=(xinj0<=100.0 ? 0.0 : min(800.0, xinj0/100.0));
+                    else zCMB=(xinj0<=100.0 ? 0.0 : min(10.0, xinj0/100.0));
                     double Ir=cosm.Drho_rho_dec_int(Gamma_dec, zCMB); // late injection hardly reaches CMB
 
-                    startup.derived.finj = G3/G2*Drho_rho/(x0*Ir);
+                    startup.derived.finj = G3/G2*Drho_rho/(xinj0*Ir);
                 }
             }
             else throw_error("compute_derived_vars_and_update_settings", " no injection rate set", 1);
         }
 
         // set f_dm from f_inj
-        startup.derived.f_dm=startup.derived.finj*startup.initial.x_dec
-                               /( G3/G2 * cosm.Get_O_DM()/cosm.Get_O_g() );
+        startup.derived.f_dm=startup.derived.finj*xinj0 /( G3/G2*cosm.Get_O_DM()/cosm.Get_O_g() );
     }
 
     //==============================================================================================
