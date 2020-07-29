@@ -175,7 +175,7 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col)
             // compute total ln Drho a^4 for finj == 1
             f[5] = dlnrhofac;
             // stimulated terms or not
-            f[5]*= (DEF.inputs.initial.pi_stim ? (1.0+2.0*ninj) * exp(y[4]) : 1.0);
+            f[5]*= (DEF.inputs.initial.pi_stim ? (1.0+2.0*ninj) * exp(y[4]) : 0.0);
         }
     }
 
