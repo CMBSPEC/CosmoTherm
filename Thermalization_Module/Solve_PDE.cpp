@@ -168,6 +168,7 @@ PDE_Stepper_Data *PDE_ptr=NULL;
 //==================================================================================================
 double Solve_global_energetics(double zs, double ze, Cosmos &cosm,
                                string path, string endname,
+                               inputs_def_PDE &startup,
                                bool write_file)
 {
     cout << " Computing solution for total energetics of the Universe. " << endl; 
@@ -177,7 +178,7 @@ double Solve_global_energetics(double zs, double ze, Cosmos &cosm,
     ODE_solver_accuracies tols_e(neq);
     ODE_Solver_data ODE_Solver_info_PDE_e;
     
-    tols_e.rel.resize(neq, 1.0e-5);
+    tols_e.rel.resize(neq, 1.0e-6);
     tols_e.abs.resize(neq, 1.0e-80);
     
     Sz_e.z=zs;
@@ -214,7 +215,7 @@ double Solve_global_energetics(double zs, double ze, Cosmos &cosm,
         //================================================================================
         // comment JC: might have to do finer resolution for Greens function cases
         //================================================================================
-        ODE_Solver_Solve_history(zin, zout, 1.0e-8*zin, 0.001*zin, Sz_e, ODE_Solver_info_PDE_e);
+        ODE_Solver_Solve_history(zin, zout, 1.0e-8*zin, 0.2*fabs(zin-ze), Sz_e, ODE_Solver_info_PDE_e);
         
         if(write_file)
         {
@@ -232,7 +233,7 @@ double Solve_global_energetics(double zs, double ze, Cosmos &cosm,
             double Gamma_X=DEF.inputs.initial.Gamma_dec;
             double xav=DEF.inputs.initial.x_dec/(1.0+zout);
             double ninj=exp(-xav)/one_minus_exp_mx(xav);
-            double fac=G21_Int_pl/G31_Int_pl * xav * DEF.inputs.derived.finj * Gamma_X / cosm.H(zout);
+            double fac=G21_Int_pl/G31_Int_pl * xav * Gamma_X / cosm.H(zout);
             double NXa3=exp(Sz_e.y[3]), NXa3stim=exp(Sz_e.y[4]);
 
             // NX solutions
@@ -240,7 +241,7 @@ double Solve_global_energetics(double zs, double ze, Cosmos &cosm,
             // t_cos and t_dec which are essentially the integrals of dln NX a^3 / dz
                    << -Sz_e.y[3]/Gamma_X << " " << cosm.t(zout) << " "
                    << -Sz_e.y[4]/Gamma_X << " " << t_dec_stim(zout, DEF.inputs.initial.x_dec, cosm) << " "
-            // dln rho a^4 / ln z
+            // dln rho a^4 / ln z for finj=1
                    << fac*NXa3 << " " << fac*(1.0+2.0*ninj)*NXa3stim << " "
             // ln rho a^4 for finj=1
                    << Sz_e.y[5]
@@ -253,9 +254,11 @@ double Solve_global_energetics(double zs, double ze, Cosmos &cosm,
 
     if(write_file) ofile.close();
     ODE_Solver_info_PDE_e.clear();
-    
+
+    // save Dlnrho_finj1
+    startup.derived.Dlnrho_finj1=Sz_e.y[5];
+
     cout << "\n Done. " << endl << endl; 
-    exit(0);
     
     return Sz_e.y[1]*pow(1.0+zout, 4)/cosm.rho_g_1_cm3(zout); // Drho_rho
 }
@@ -555,7 +558,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     {
         initialze_PDE_def_vars(zs, ze, Sol_D.xarr, Sol_D.yarr, cosm, startup, Drho_rho, 0, 0);
         
-        Drho_rho=Solve_global_energetics(zs, ze, cosm, path, exten, outputs.save_rest);
+        Drho_rho=Solve_global_energetics(zs, ze, cosm, path, exten, startup, outputs.save_rest);
     }
     
     //==============================================================================================
@@ -1068,7 +1071,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
 #ifdef GRACE_DEFINED
 	if(output_GRACE && GraceIsOpen())
     {
-        if(RP.show_messages>=1) wait_f_r(" reached final redshift ");
+        if(RP.show_messages>=0) wait_f_r(" reached final redshift ");
         GraceClose();
     }
 #endif

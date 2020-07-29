@@ -199,6 +199,24 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
 
                     startup.derived.finj = G3/G2*Drho_rho/(xinj0*Ir);
                 }
+                else if(startup.initial.pi_energy_norm == 2 && startup.derived.Dlnrho_finj1!=0.0)
+                {
+                    double Drho_rho = startup.initial.Drho_rho_dec;
+                    startup.derived.finj = Drho_rho/startup.derived.Dlnrho_finj1;
+//
+//                    cout << startup.derived.finj << " " << startup.derived.Dlnrho_finj1 << endl;
+//
+//                    double Mpc_over_km = 3.08567782e19;
+//                    double Gamma_70 = Gamma_dec*Mpc_over_km/70.;
+//                    double h_70 = cosm.Get_h100()*(100./70.);
+//                    double barI = cosm.PI_barI_int(Gamma_dec,zs,ze);
+//
+//                    cout << G3/G2*Drho_rho/(xinj0*barI)*h_70/Gamma_70 << endl;
+//
+//                    double Ir=cosm.Drho_rho_dec_int(Gamma_dec, ze);
+//                    cout << G3/G2*Drho_rho/(xinj0*Ir) << endl;
+                }
+                else throw_error("compute_derived_vars_and_update_settings", "norm wrong", 3);
             }
             else throw_error("compute_derived_vars_and_update_settings", " no injection rate set", 1);
         }

@@ -23,7 +23,8 @@ void add_photon_injection_decaying_particle(double z,
     if(xav<=V.inputs.derived.x_crit*(1.0-5.0*sig_dec)) return;
 
     double Gamma_dec=V.inputs.initial.Gamma_dec;
-    double f_dec=V.inputs.derived.finj * tanh_switch(z, z_crit, 0.5*sig_dec*(1.0+z_crit));
+    double f_stim=(V.inputs.initial.pi_stim ? 1.0+2.0*exp(-xav)/one_minus_exp_mx(xav) : 1.0);
+    double f_dec=f_stim * V.inputs.derived.finj * tanh_switch(z, z_crit, 0.5*sig_dec*(1.0+z_crit));
     double Ainj= V.dt_dz * f_dec * Gamma_dec * exp(-Gamma_dec*V.t_dec) * G21_Int_pl;
     double eps = V.inputs.initial.eps;
     
@@ -115,8 +116,9 @@ double compute_heating_term_photon_inj_dec_Drho_rho_g_dt(double z, const vars_PD
     if(xav>=V.inputs.derived.x_crit*(1.0+5.0*sig_dec)) return 0.0;
 
     double Gamma_dec=V.inputs.initial.Gamma_dec;
+    double f_stim=(V.inputs.initial.pi_stim ? 1.0+2.0*exp(-xav)/one_minus_exp_mx(xav) : 1.0);
 
-    double f_dec=V.inputs.derived.finj * ( 1.0-tanh_switch(z, z_crit, 0.5*sig_dec*(1.0+z_crit)) );
+    double f_dec=f_stim * V.inputs.derived.finj * ( 1.0-tanh_switch(z, z_crit, 0.5*sig_dec*(1.0+z_crit)) );
     
     // analytic integral Drho/rho for Gaussian case
     double Drho_rho_g_dt = f_dec * Gamma_dec * exp(-Gamma_dec*V.t_dec) * xav * G21_Int_pl/G31_Int_pl;

@@ -36,7 +36,7 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col)
     double Gamma_X=DEF.inputs.initial.Gamma_dec;
     double xav=DEF.inputs.initial.x_dec/(1.0+zn);
     double ninj=exp(-xav)/one_minus_exp_mx(xav);
-    double dlnrhofac=G21_Int_pl/G31_Int_pl * xav * Gamma_X/dz_dt * exp(-pow((1.0+zn)/2.0e+6, 2.5));
+    double dlnrhofac=G21_Int_pl/G31_Int_pl * xav * Gamma_X/dz_dt * exp(-pow((1.0+zn)/1.98e+6, 2.5));
 
     if(col==-1)
     {

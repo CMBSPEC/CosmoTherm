@@ -436,8 +436,8 @@ void write_title_string(double positionx, double positiony, double size, int Te_
     GracePrintf(("STRING CHAR SIZE "+strsize.str()).c_str());
     
     string command;
-    std::ostringstream strT, strTb;
-    strT.precision(3); strTb.precision(3);
+    std::ostringstream strT, strTb, strTc;
+    strT.precision(3); strTb.precision(3); strTc.precision(3);
 
     if(Te_mode==0 && !inputs.initial.include_Hubble) command="\\4No energy injection";
     else if(Te_mode==0 && inputs.initial.include_Hubble) command="\\4Hubble expansion";
@@ -500,8 +500,10 @@ void write_title_string(double positionx, double positiony, double size, int Te_
         command="\\4Continous Photon injection";
         strT << scientific << inputs.initial.x_dec;
         strTb << scientific << inputs.derived.finj;
+        strTc << scientific << inputs.derived.f_dm;
         command+=" (\\1x\\0\\sinj\\N = " + strT.str() + " | ";
-        command+="\\1f\\0\\sinj\\N = " + strTb.str() + " )";
+        command+="\\1f\\0\\sinj\\N = " + strTb.str() + " | ";
+        command+="\\1f\\0\\sdm\\N = " + strTc.str() + " )";
     }
     int len0=18, len=command.size()+5;
     
@@ -863,7 +865,7 @@ void output_Grace_normal_output(double zout, bool write_to_disk,
     // Title with redshift info (just for Graph 0)
     //==============================================================================================
     GracePrintf("CLEAR STRING");
-    write_title_string(0.65, 0.95, 1.2, Te_mode);
+    write_title_string(0.66, 0.95, 1.2, Te_mode);
     write_redshift_info("0.1, 0.915", "0.96", zout);
 
     //==============================================================================================

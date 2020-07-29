@@ -133,6 +133,7 @@ string create_parameter_info(const inputs_def_PDE &settings, double T0)
         str << "# Gamma_dec = " << settings.initial.Gamma_dec << endl;
         str << "# f_dec = " << settings.derived.finj << endl;
         str << "# f_dm = " << settings.derived.f_dm << endl;
+        str << "# stimulated decay = " << settings.initial.pi_stim << endl;
         str << "########################################################################" << endl;
     }
     

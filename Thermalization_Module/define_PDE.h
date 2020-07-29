@@ -95,7 +95,10 @@ struct initial_def_PDE_vars
 
     // photon injection by decaying particle
     int type_dec, HFdens;
-    int pi_energy_norm; // 0: Drho_rho_tot_estimate simple; 1: Drho_rho_tot_estimate jens
+    int pi_energy_norm; // 0: Drho_rho_tot estimate simple;
+                        // 1: Drho_rho_tot estimate jens
+                        // 2: uses 'solve energetics' to get Drho_rho_tot estimate
+                        //    (stimulated terms can be included there)
     bool pi_stim;       // 0: vacuum decay; 1: include CMB stimulated decay
     bool include_photon_injection_decay;
     double DN_N_dec, Drho_rho_dec, f_dec, x_dec, Gamma_dec, sig_dec, eps;
@@ -168,6 +171,7 @@ struct initial_def_PDE_vars
         str << " f_dec = " << f_dec << " x_dec = " << x_dec << " eps = " << eps << endl;
         str << " DN_N_dec = " << DN_N_dec << " Drho_rho_dec = " << Drho_rho_dec << endl;
         str << " Gamma_dec = " << Gamma_dec << " sig_dec = " << sig_dec << endl;
+        str << " pi_energy_norm = " << pi_energy_norm << " pi_stim = " << pi_stim << endl;
         //==============================================================================
         str << endl;
     }
@@ -197,6 +201,7 @@ struct derived_def_PDE_vars
     double x_crit;       // critical frequency for following injection with PDE
     double z_crit;       // redshift at which x_dec_max == x_crit
     double finj, f_dm;
+    double Dlnrho_finj1; // Drho/rho|tot computed with solve energetics and finj=1
     
     //================================================================================
     // default values set through constructors. This will do adiabatic heating case
@@ -210,6 +215,7 @@ struct derived_def_PDE_vars
         t_cosmic_end=0.0;
         x_crit=1.0e-4;
         finj=f_dm=0.0;
+        Dlnrho_finj1=1.0;
     }
     
     //================================================================================
@@ -224,6 +230,7 @@ struct derived_def_PDE_vars
         str << " initial cosmic time = " << t_cosmic_in << endl;
         str << " ending cosmic time = " << t_cosmic_end << endl;
         str << " finj = " << finj << " f_dm = " << f_dm << endl;
+        str << " Dlnrho_finj1 = " << Dlnrho_finj1 << endl;
         str << " x_crit= " << x_crit << " z_crit= " << z_crit << endl;
         str << endl;
     }
