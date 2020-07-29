@@ -233,8 +233,8 @@ double Solve_global_energetics(double zs, double ze, Cosmos &cosm,
             double Gamma_X=DEF.inputs.initial.Gamma_dec;
             double xav=DEF.inputs.initial.x_dec/(1.0+zout);
             double ninj=exp(-xav)/one_minus_exp_mx(xav);
-            double fac=G21_Int_pl/G31_Int_pl * xav * Gamma_X / cosm.H(zout)
-                            * exp( -pow((1.0+zout)/1.98e+6, 2.5) )/(1.0+zout);
+            double fac=G21_Int_pl/G31_Int_pl * xav * Gamma_X / cosm.H(zout) // /(1.0+zout)
+                                             * exp( -pow((1.0+zout)/1.98e+6, 2.5) );
             double NXa3=exp(Sz_e.y[3]), NXa3stim=exp(Sz_e.y[4]);
 
             // NX solutions

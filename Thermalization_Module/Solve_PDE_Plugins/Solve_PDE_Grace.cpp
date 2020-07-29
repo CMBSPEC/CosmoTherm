@@ -865,7 +865,7 @@ void output_Grace_normal_output(double zout, bool write_to_disk,
     // Title with redshift info (just for Graph 0)
     //==============================================================================================
     GracePrintf("CLEAR STRING");
-    write_title_string(0.66, 0.95, 1.2, Te_mode);
+    write_title_string(0.66, 0.96, 1.2, Te_mode);
     write_redshift_info("0.1, 0.915", "0.96", zout);
 
     //==============================================================================================
