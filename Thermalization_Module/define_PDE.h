@@ -95,7 +95,11 @@ struct initial_def_PDE_vars
 
     // photon injection by decaying particle
     int type_dec, HFdens;
-    int pi_energy_norm; // 0: Drho_rho_tot_estimate simple; 1: Drho_rho_tot_estimate jens
+    int pi_energy_norm; // 0: Drho_rho_tot estimate simple;
+                        // 1: Drho_rho_tot estimate jens
+                        // 2: uses 'solve energetics' to get Drho_rho_tot estimate
+                        //    (stimulated terms can be included there)
+    bool pi_stim;       // 0: vacuum decay; 1: include CMB stimulated decay
     bool include_photon_injection_decay;
     double DN_N_dec, Drho_rho_dec, f_dec, x_dec, Gamma_dec, sig_dec, eps;
 
@@ -129,6 +133,7 @@ struct initial_def_PDE_vars
         f_dec=x_dec=Gamma_dec=sig_dec=DN_N_dec=Drho_rho_dec=eps=0.0;
         type_dec = 0; HFdens=100;
         pi_energy_norm = 0;
+        pi_stim = 0;
     }
     
     //==================================================================================
@@ -166,6 +171,7 @@ struct initial_def_PDE_vars
         str << " f_dec = " << f_dec << " x_dec = " << x_dec << " eps = " << eps << endl;
         str << " DN_N_dec = " << DN_N_dec << " Drho_rho_dec = " << Drho_rho_dec << endl;
         str << " Gamma_dec = " << Gamma_dec << " sig_dec = " << sig_dec << endl;
+        str << " pi_energy_norm = " << pi_energy_norm << " pi_stim = " << pi_stim << endl;
         //==============================================================================
         str << endl;
     }
@@ -194,7 +200,8 @@ struct derived_def_PDE_vars
     double t_cosmic_end; // cosmic time at ending redshift
     double x_crit;       // critical frequency for following injection with PDE
     double z_crit;       // redshift at which x_dec_max == x_crit
-    double finj;
+    double finj, f_dm;
+    double Dlnrho_finj1; // Drho/rho|tot computed with solve energetics and finj=1
     
     //================================================================================
     // default values set through constructors. This will do adiabatic heating case
@@ -207,7 +214,8 @@ struct derived_def_PDE_vars
         t_cosmic_in=0.0;
         t_cosmic_end=0.0;
         x_crit=1.0e-4;
-        finj=0.0;
+        finj=f_dm=0.0;
+        Dlnrho_finj1=1.0;
     }
     
     //================================================================================
@@ -221,7 +229,8 @@ struct derived_def_PDE_vars
         str << " Drho_rho_inj= " << Drho_rho_inj << " sig_inj= " << sig_inj << endl;
         str << " initial cosmic time = " << t_cosmic_in << endl;
         str << " ending cosmic time = " << t_cosmic_end << endl;
-        str << " finj = " << finj << endl;
+        str << " finj = " << finj << " f_dm = " << f_dm << endl;
+        str << " Dlnrho_finj1 = " << Dlnrho_finj1 << endl;
         str << " x_crit= " << x_crit << " z_crit= " << z_crit << endl;
         str << endl;
     }
@@ -388,6 +397,7 @@ struct vars_PDE_def
     double NHeI, NHeII, NHeIII;
     double Xe, Xp, XHI, XHeI, XHeII, XHeIII;
     double dtau_C_dt, dtau_C_dz, alpha_h, kappa_g_h, dyg_dlnz;
+    double t_dec;      // total elapsed time for decay (can include stimulated terms)
 
     // temperature variables
     double Tz, Tg, Te, Tg_in, Tg_N_in, Tg_rho_in;
@@ -629,6 +639,9 @@ namespace add_Lyc_absorption_functions
 void output_Lyc_info(ofstream &file, double z,
                      const vars_PDE_def &V,
                      const ODE_solver::ODE_solver_Solution &Sz);
+
+// decay times with stimulated terms
+double t_dec_stim(double z, double xinj0, Cosmos &cosm);
 
 #endif
 
