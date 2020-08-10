@@ -92,7 +92,9 @@ void show_recombination_settings(const CosmoPars &Cosmo, const RecPars &Rec)
         cout << " DM-annihilations with efficiency " << Rec.f_ann << " will be included " << endl;
     
     if(Rec.f_dec!=0.0)
-        cout << " DM-decay parameters f_dec= " << Rec.f_dec << " and Gamma_dec= " << Rec.Gamma_dec << endl;
+        cout << " DM-decay parameters f_dec= " << Rec.f_dec
+             << " Gamma_dec= " << Rec.Gamma_dec
+             << " and xinj0= " << Rec.xinj0 << endl;
     
     if(Rec.include_CF)
         cout << " Including recombination corrections following Chluba & Thomas 2010 / Hart & Chluba 2017" << endl;
@@ -240,6 +242,10 @@ void read_parameter_file(string fname, main_Settings &inp)
         parser_read(pfc, "Gamma_dec", dval, found, show_params);
         if(found) inp.Rec.Gamma_dec=dval;
         if(inp.Rec.Gamma_dec<0) throw_error_RF("read_parameter_file", "Gamma_dec >=0", 1);
+
+        parser_read(pfc, "xinj0", dval, found, show_params);
+        if(found) inp.Rec.xinj0=dval;
+        if(inp.Rec.xinj0<=0) throw_error_RF("read_parameter_file", "xinj0>0", 1);
     }
     
     parser_read(pfc, "decay scenario", sval, found, show_params);

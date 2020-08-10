@@ -16,6 +16,8 @@
 #include <cmath>
 #include <iostream>
 #include <cstdlib>
+#include <fstream>
+#include <vector>
 
 #include "Recfast++.h"
 #include "cosmology.Recfast.h"
@@ -140,13 +142,77 @@ void evaluate_DM_decay_terms_std(double z, double Hz, double t_cos, double Xe,
 }
 
 //===========================================================================================
+// read xinj-thick
+//===========================================================================================
+vector<double> data_xinj_thick_z;
+vector<double> data_xinj_thick_x;
+int data_xinj_thick_start=0;
+
+void read_xinj_thick()
+{
+    string fname=(string)RECFASTPPPATH+"./src/Data/xinj-thick-reion.dat";
+    ifstream ifile(fname.c_str());
+    double dumx, dumz;
+
+    do
+    {
+        ifile >> dumx;
+        ifile >> dumz;
+
+        if(ifile)
+        {
+            data_xinj_thick_x.push_back(log(dumx));
+            data_xinj_thick_z.push_back(log(dumz));
+        }
+    }
+    while(ifile);
+
+    return;
+}
+
+//===========================================================================================
+// compute heating efficiency
+//===========================================================================================
+double compute_f_heat_thick(double z, double xinj0)
+{
+    if(data_xinj_thick_z.size()==0) read_xinj_thick();
+
+    //=======================================================================================
+    // find next k index with z>z(k); z array ordered as z[0]>z[1]>...z[-1]
+    //=======================================================================================
+    int ind=data_xinj_thick_start, nz=data_xinj_thick_z.size();
+    if(ind<0 || ind>nz) ind=0;
+
+    double lnz=log(max(0.0075995866, z));
+    while(lnz<=data_xinj_thick_z[ind] && ind<nz-1) ind++;           // search decending
+    if(ind>0) while(lnz>=data_xinj_thick_z[ind-1] && ind>0) ind--;  // search ascending
+
+    data_xinj_thick_start=ind;
+    if(ind<1) data_xinj_thick_start=1;
+    if(ind>nz-1) data_xinj_thick_start=nz-2;
+
+    //=======================================================================================
+    // simple linear interpolation
+    //=======================================================================================
+    double dz=lnz-data_xinj_thick_z[ind-1];
+    double df_dz=(data_xinj_thick_x[ind]-data_xinj_thick_x[ind-1])
+                /(data_xinj_thick_z[ind]-data_xinj_thick_z[ind-1]);
+    double xinj_thick=exp(data_xinj_thick_x[ind-1]+df_dz*dz);
+
+    return exp(-xinj0/xinj_thick/(1.0+z));
+
+}
+
+//===========================================================================================
 // evaluation of ODE terms for decay assuming full heating
 //-------------------------------------------------------------------------------------------
 // fdec      == fraction of dark matter that is decaying. 0<= fdec <= 1
 // Gamma_dec == decay rate in sec. This is >~ 10^-17 sec for long-lived particles
+// xinj0     == injection frequency at z=0; this is needed when computing the heating rate
 //===========================================================================================
 void evaluate_DM_decay_terms_heat(double z, double Hz, double t_cos, double Xe,
-                                  double fdec, double Gamma_dec, double fvec[])
+                                  double fdec, double Gamma_dec, double xinj0,
+                                  double fvec[])
 {
     //=======================================================================================
     // total energy deposition in eV per hydrogen nucleus and per dz
@@ -159,7 +225,12 @@ void evaluate_DM_decay_terms_heat(double z, double Hz, double t_cos, double Xe,
     //=======================================================================================
     double fheat=2.0/3.0*1.602176487e-19/RF_kBoltz/(1.0+f_He()+Xe);
 
-    fvec[4]+= fheat*dE_dz;
+    //=======================================================================================
+    // term for temperature equation
+    //=======================================================================================
+    double f_heat_ff=compute_f_heat_thick(z, xinj0);
+
+    fvec[4]+= fheat*f_heat_ff*dE_dz;
 
     return;
 }
@@ -169,11 +240,12 @@ void evaluate_DM_decay_terms_heat(double z, double Hz, double t_cos, double Xe,
 //-------------------------------------------------------------------------------------------
 // fdec      == fraction of dark matter that is decaying. 0<= fdec <= 1
 // Gamma_dec == decay rate in sec. This is >~ 10^-17 sec for long-lived particles
+// xinj0     == injection frequency at z=0; this is needed when computing the heating rate
 //===========================================================================================
 void evaluate_DM_decay_terms(double z, double Hz, double t_cos, double Xe,
                              double XHI, double XHeI, double XHeII,
                              double CHI, double CHeI, double CHeII,
-                             double fdec, double Gamma_dec,
+                             double fdec, double Gamma_dec, double xinj0,
                              std::string scenario, double fvec[])
 {
     if(scenario=="standard")
@@ -181,7 +253,7 @@ void evaluate_DM_decay_terms(double z, double Hz, double t_cos, double Xe,
                                     CHI, CHeI, CHeII, fdec, Gamma_dec, fvec);
 
     else if(scenario=="heating")
-        evaluate_DM_decay_terms_heat(z, Hz, t_cos, Xe, fdec, Gamma_dec, fvec);
+        evaluate_DM_decay_terms_heat(z, Hz, t_cos, Xe, fdec, Gamma_dec, xinj0, fvec);
 
     else cerr << " decay scenario not recognized " << endl;
 

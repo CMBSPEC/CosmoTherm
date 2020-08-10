@@ -253,9 +253,9 @@ void evaluate_Recfast_System(double z, double y[], double fvec[], int n, bool ev
     if(RecVars.f_dec>0.0)
         evaluate_DM_decay_terms(z, Hz, t_cos, xe, xHI, xHeI, xHeII,
                                 CHI, CHeI, CHeII,
-                                RecVars.f_dec, RecVars.Gamma_dec,
+                                RecVars.f_dec, RecVars.Gamma_dec, RecVars.xinj0,
                                 RecVars.decay_scenario, fvec);
-    
+
     //====================================================================================
     // add terms due to magnetic field heating
     //====================================================================================

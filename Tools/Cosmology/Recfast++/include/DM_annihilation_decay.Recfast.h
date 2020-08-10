@@ -39,11 +39,12 @@ void evaluate_DM_annihilation_terms(double z, double Hz, double Xe,
 //-------------------------------------------------------------------------------------------
 // fdec      == fraction of dark matter that is decaying. 0<= fdec <= 1
 // Gamma_dec == decay rate in sec. This is >~ 10^-17 sec for long-lived particles
+// xinj0     == injection frequency at z=0; this is needed when computing the heating rate
 //===========================================================================================
 void evaluate_DM_decay_terms(double z, double Hz, double t_cos, double Xe,
                              double XHI, double XHeI, double XHeII,
                              double CHI, double CHeI, double CHeII,
-                             double fdec, double Gamma_dec,
+                             double fdec, double Gamma_dec, double xinj0,
                              std::string scenario, double fvec[]);
 
 #endif
