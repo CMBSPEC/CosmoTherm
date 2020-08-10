@@ -1254,4 +1254,31 @@ void output_special_functions(Cosmos &cosm, string &path, string &addname)
 }
 
 //==================================================================================================
+// critical
+//==================================================================================================
+void output_t_stim(string path, Cosmos &cosm)
+{
+    string fname=path+"./t_stim.dat";
+    ofstream ofile(fname.c_str());
+    ofile.precision(8);
+
+    vector<double> xarr;
+    init_xarr(1.0e-8, 1000.0, xarr, 500, 1, 0);
+
+    for(int i=0; i<(int)xarr.size(); i++)
+    {
+        double x=xarr[i];
+
+        ofile << x << " " << 1.0/cosm.t(0.0) << " " << 1.0/t_dec_stim(0.0, x, cosm)
+                   << " " << cosm.H(0)*x/7.0 << endl;
+    }
+
+    //cout << cosm.H(0) << endl;
+
+    ofile.close();
+
+    return;
+}
+
+//==================================================================================================
 //==================================================================================================

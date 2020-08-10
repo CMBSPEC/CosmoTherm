@@ -561,7 +561,9 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         
         Drho_rho=Solve_global_energetics(zs, ze, cosm, path, exten, startup, outputs.save_rest);
     }
-    
+
+    output_t_stim("./", cosm);
+
     //==============================================================================================
     // Setup initial variables for PDE setup routine; here also the initial spectrum is computed.
     // The initial spectrum depends on the chosen runmode.
