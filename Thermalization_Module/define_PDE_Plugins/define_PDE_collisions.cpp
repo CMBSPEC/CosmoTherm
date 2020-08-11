@@ -75,8 +75,6 @@ void add_1s_collisions(double z, const vars_PDE_def &V, double &drho_dz, double 
 //==================================================================================================
 void add_1s_collisions_drho(double z, double Te, double &drho_dz, double dfXi_coll[])
 {
-    throw_error("add_1s_collisions_drho", "not working yet...", 2);
-
     const vars_PDE_def &V=Get_def_PDE();
 
     if(V.inputs.initial.include_collisions==0) return;
