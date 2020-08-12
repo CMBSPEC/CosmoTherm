@@ -232,7 +232,10 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
     startup.derived.RF_Settings.reion_model=cosm.Get_RecRF().reion_model;
     startup.derived.RF_Settings.collisions=0; // collisions are added separately
     startup.derived.RF_Settings.eval_ion_Tr=1;
+
+    //----------------------------------------------------------------------------------------------
     // give details of Recfast++ settings
+    //----------------------------------------------------------------------------------------------
     //cosm.Get_RecRF().show();
     //startup.derived.RF_Settings.show();
 
