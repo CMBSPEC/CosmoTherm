@@ -272,6 +272,9 @@ public:
     void display_cosmology();
     void dump_cosmology(string filename);
 
+    const CosmoPars& Get_CosmoRF(){ return CosmoRF; }
+    const RecPars& Get_RecRF(){ return RecRF; }
+
     double Get_h100() const { return h100;}
     double Get_Y_p() const { return Y_p;} 
     double Get_Nnu() const { return Nnu;}

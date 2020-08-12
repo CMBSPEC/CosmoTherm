@@ -202,7 +202,9 @@ struct derived_def_PDE_vars
     double z_crit;       // redshift at which x_dec_max == x_crit
     double finj, f_dm;
     double Dlnrho_finj1; // Drho/rho|tot computed with solve energetics and finj=1
-    
+
+    RecPars RF_Settings;
+
     //================================================================================
     // default values set through constructors. This will do adiabatic heating case
     //================================================================================
@@ -232,6 +234,7 @@ struct derived_def_PDE_vars
         str << " finj = " << finj << " f_dm = " << f_dm << endl;
         str << " Dlnrho_finj1 = " << Dlnrho_finj1 << endl;
         str << " x_crit= " << x_crit << " z_crit= " << z_crit << endl;
+        RF_Settings.create_sstring(str);
         str << endl;
     }
 

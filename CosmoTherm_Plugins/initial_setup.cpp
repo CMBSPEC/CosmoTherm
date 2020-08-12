@@ -33,7 +33,7 @@ void set_cosmology(Cosmos::parameters &cosm_pars, Cosmos &cosmos, int mess=0)
 
 //==================================================================================================
 //
-// setting the startup parameters according to param[12]
+// setting the startup parameters according to Parameters_form_initfile inp
 //
 //==================================================================================================
 void set_startup_data(string filename,
@@ -69,12 +69,8 @@ void set_startup_data(string filename,
     Cosmos::parameters vars_C=inp.cosm_pars;
     vars_C.Rec.f_ann=fDM_cosmo;
     vars_C.Rec.include_CF=1;
-    
-    //vars_C.Rec.B0=6.0;
-    //vars_C.Rec.nB=-2.9;
-    //vars_C.Rec.turb=0;
-    //vars_C.Rec.ambi=1;
-    
+    vars_C.Rec.eval_ion_Tr=1;
+
     //----------------------------------------------------------------------------------------------
     // reionization
     //----------------------------------------------------------------------------------------------
@@ -82,8 +78,8 @@ void set_startup_data(string filename,
     {
         vars_C.Rec.eval_ion_Tr=1;
         //vars_C.Rec.do_separate_H_He=1;
+        vars_C.Rec.collisions=2;
     }
-    vars_C.Rec.eval_ion_Tr=1;
 
     set_cosmology(vars_C, cos, inp.verbosity);
     

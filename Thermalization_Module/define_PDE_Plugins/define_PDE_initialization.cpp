@@ -226,6 +226,17 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
     }
 
     //==============================================================================================
+    // modify settings for Recfast++ calls
+    //==============================================================================================
+    startup.derived.RF_Settings.include_CF=0; // no correction function
+    startup.derived.RF_Settings.reion_model=cosm.Get_RecRF().reion_model;
+    startup.derived.RF_Settings.collisions=0; // collisions are added separately
+    startup.derived.RF_Settings.eval_ion_Tr=1;
+    // give details of Recfast++ settings
+    //cosm.Get_RecRF().show();
+    //startup.derived.RF_Settings.show();
+
+    //==============================================================================================
     // don't include cooling term when calculating J_function or Greens functions!
     //==============================================================================================
     bool condition=!(heating_mode==6 || heating_mode==7 || heating_mode==9);
