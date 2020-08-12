@@ -141,5 +141,19 @@ void evaluate_reionization_terms(double z, double Hz, double Xe,
 }
 
 //===========================================================================================
+// evaluate of ODE heating terms from reionization
+//===========================================================================================
+void evaluate_reionization_Te_terms(double z, double Hz, double Xe,
+                                    double XHI, double XHeI, double XHeII,
+                                    double &f_Te)
+{
+    double fvec[]={0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+    evaluate_reionization_terms(z, Hz, Xe, XHI, XHeI, XHeII, 0, 0, 0, fvec);
+    f_Te=fvec[4];
+    return;
+}
+
+
+//===========================================================================================
 //===========================================================================================
 

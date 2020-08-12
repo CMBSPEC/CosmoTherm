@@ -93,7 +93,7 @@ double betaHe_func(double T)
 //========================================================================================
 // evaluation of Recfast-system
 //========================================================================================
-void evaluate_Recfast_System(double z, double y[], double fvec[], int n, bool eval_all)
+void evaluate_Recfast_System(double z, double y[], double fvec[], int n)
 {
     if(n!=6) throw_error_RF("evaluate_Recfast_System", "check system", 1);
     
@@ -224,21 +224,16 @@ void evaluate_Recfast_System(double z, double y[], double fvec[], int n, bool ev
     CHeII = (1.0+KHeII*A2gHeII*nHeII      )/(1.0+KHeII*(A2gHeII+betaHeII)*nHeII      );
 
     //====================================================================================
-    // derivatives; 0 == HI, 1 == HeI, 2 == HeII, 3 == TM, 4 == t_cos
+    // derivatives; 0 == HI, 1 == HeI, 2 == HeII, 3 == HeIII, 4 == TM, 5 == t_cos
     //====================================================================================
     double dt_dz=-1.0/(Hz*(1.0+z));
     
     fvec[0] = (alphaHI  *xe*xHII  *nH - betaHI  *xHI  *BHI  )*CHI  * dt_dz;
     fvec[1] = (alphaHeI *xe*xHeII *nH - betaHeI *xHeI *BHeI )*CHeI * dt_dz;
-    fvec[2] = (alphaHeII*xe*xHeIII*nH - betaHeII*xHeII*BHeII)*CHeII* dt_dz - fvec[1];
     fvec[3] =-(alphaHeII*xe*xHeIII*nH - betaHeII*xHeII*BHeII)*CHeII* dt_dz;
+    fvec[2] =-(fvec[3] + fvec[1]);
     fvec[4] = Comp*xe/(1.0+xe+fHe)*(TM-TR) + 2.0*TM/(1.0+z);
     fvec[5] = dt_dz;
-
-    //====================================================================================
-    // skip extra terms if not requested
-    //====================================================================================
-    if(!eval_all) return;
 
     //====================================================================================
     // add terms due to DM annihilation
@@ -272,8 +267,10 @@ void evaluate_Recfast_System(double z, double y[], double fvec[], int n, bool ev
     //====================================================================================
     // add collisional processes for cases with potentially lots of heating
     //====================================================================================
-    if(RecVars.B0>0.0 || RecVars.f_ann>0.0 || RecVars.f_dec>0.0 || RecVars.reion_model>0)
-//        evaluate_collisions_RF(z, Hz, fHe, nH, xe, xHI, xHeI, TM, fvec);
+    if(RecVars.collisions==1)
+        evaluate_collisions_RF(z, Hz, fHe, nH, xe, xHI, xHeI, TM, fvec);
+    
+    if(RecVars.collisions==2)
         evaluate_collisions_BD_RF(z, Hz, fHe, nH, xe, xHI, xHII, xHeI, xHeII, TM, fvec);
 
     return;
@@ -282,7 +279,7 @@ void evaluate_Recfast_System(double z, double y[], double fvec[], int n, bool ev
 //========================================================================================
 // function call without HeIII evolution
 //========================================================================================
-void evaluate_Recfast_System_HIHeIHeII(double z, double y[], double f[], int n, bool eval_all)
+void evaluate_Recfast_System_HIHeIHeII(double z, double y[], double f[], int n)
 {
     static double yp[6], fp[6];
 
@@ -290,9 +287,25 @@ void evaluate_Recfast_System_HIHeIHeII(double z, double y[], double f[], int n, 
     yp[1]=y[1]; yp[2]=y[2]; yp[3]=f_He()-y[1]-y[2]; // He
     yp[4]=y[3]; yp[5]=y[4];                         // TM and t_cos
 
-    evaluate_Recfast_System(z, yp, fp, 6, eval_all);
+    evaluate_Recfast_System(z, yp, fp, 6);
 
     f[0]=fp[0]; f[1]=fp[1]; f[2]=fp[2]; f[3]=fp[4]; f[4]=fp[5];
+
+    return;
+}
+
+//========================================================================================
+// function call without HeIII evolution and specified settings
+//========================================================================================
+void evaluate_Recfast_System_HIHeIHeII(double z, double y[], double f[], int n,
+                                       const RecPars &RecInputs)
+{
+    const RecPars current_settings=Get_evalode_Vars();
+    Set_evalode_Vars(RecInputs);
+
+    evaluate_Recfast_System_HIHeIHeII(z, y, f, n);
+
+    Set_evalode_Vars(current_settings);
 
     return;
 }

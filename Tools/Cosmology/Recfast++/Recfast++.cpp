@@ -202,8 +202,9 @@ int Xe_frac(const CosmoPars &Cosmo, const RecPars &Rec, RFSolution &RFSol)
         // 0 == xHI
         // 1 == xHeI  = nHeI /nH
         // 2 == xHeII = nHeII/nH
-        // 3 == TM (matter temperature)
-        // 4 == t(z) total cosmic time
+        // 3 == xHeIII= nHeIII/nH
+        // 4 == TM (matter temperature)
+        // 5 == t(z) total cosmic time
         //================================================================================
         
         //================================================================================
@@ -217,7 +218,7 @@ int Xe_frac(const CosmoPars &Cosmo, const RecPars &Rec, RFSolution &RFSol)
         Sz.dy.resize(6);
 
         //================================================================================
-        // solve for Xe(z) using XHI, XHeI and XHeII
+        // solve for Xe(z) using XHI, XHeI, XHeII and XHeIII
         //================================================================================
         Sz.y[0]=RFSol.XHI[j];   // set initial values
         Sz.y[1]=RFSol.XHeI[j];

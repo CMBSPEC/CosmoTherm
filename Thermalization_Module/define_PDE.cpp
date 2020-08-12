@@ -563,9 +563,9 @@ void def_drho_dz(double z,
     //==============================================================================================
     // add reionization heating terms [no terms added if Recfast++ solution was not including them]
     //==============================================================================================
-    double fvec[6]={0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
-    evaluate_reionization_terms(z, DEF.Hz, DEF.Xe, DEF.XHI, DEF.XHeI, DEF.XHeII,0.0,0.0,0.0,fvec);
-    drho_dz+=fvec[4]/DEF.Tg;
+    double f_Te;
+    evaluate_reionization_Te_terms(z, DEF.Hz, DEF.Xe, DEF.XHI, DEF.XHeI, DEF.XHeII, f_Te);
+    drho_dz+=f_Te/DEF.Tg;
 
     return;
 }

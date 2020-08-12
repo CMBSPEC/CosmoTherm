@@ -189,7 +189,7 @@ void define_ODE_Xi_Recfast(double z, double XHI, double XHeI, double XHeII, doub
     for(int k=0; k<5; k++) fvec[k]=0.0;
 
     // usual Recfast terms
-    evaluate_Recfast_System_HIHeIHeII(z, yval, fvec, 5); // JC: may want to add Tg explicitly
+    evaluate_Recfast_System_HIHeIHeII(z, yval, fvec); // JC: may want to add Tg explicitly
     
     for(int k=0; k<3; k++) f_Xi[k]=fvec[k];
 

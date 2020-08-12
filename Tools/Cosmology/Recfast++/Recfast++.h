@@ -98,7 +98,7 @@ struct RecPars
     double f_dec, Gamma_dec;   // decay cases
     double xinj0;              // injection frequency for estimate of heating efficiency
 
-    string decay_scenario;     // "standard", "heating"
+    string decay_scenario;     // "standard", "heating", "heating-stim" 
     
     double B0, nB;             // primordial magnetic fields
     bool turb, ambi;           // add turbulent decay and / or ambipolar diffusion
@@ -111,7 +111,8 @@ struct RecPars
     // reionization parameters
     //========================================================================================
     int reion_model;           // 0: none; 1: Poulin et al.; 2: JC
-    
+    int collisions;            // 0: none; 1: using JPFRM2015 rates; 2: Bell 1983
+
     //========================================================================================
     // parameters that are set internally (depending on runmode)
     //========================================================================================
@@ -142,6 +143,7 @@ struct RecPars
         aS=mS=1.0; pS=0.0; RM=0;
         do_separate_H_He=eval_ion_Tr=0;
         reion_model=0;
+        collisions=0;
     }
     
     //========================================================================================
@@ -167,7 +169,7 @@ struct RecPars
         str << " mode for variation of constants: " << RM << endl;
         str << " do separate H and He correction function: " << do_separate_H_He << endl;
         str << " evaluate beta(T=Tr): " << eval_ion_Tr << endl;
-        str << " reion_model= " << reion_model << endl;
+        str << " reion_model= " << reion_model << " collisions = " << collisions << endl;
         str << endl;
     }
 

@@ -147,17 +147,24 @@ void evaluate_DM_decay_terms_std(double z, double Hz, double t_cos, double Xe,
 vector<double> data_xinj_thick_z;
 vector<double> data_xinj_thick_x;
 int data_xinj_thick_start=0;
+const RecPars& Get_evalode_Vars();
 
 void read_xinj_thick()
 {
-    string fname=(string)RECFASTPPPATH+"./src/Data/xinj-thick-reion.dat";
+    string fname;
+    if(Get_evalode_Vars().reion_model>0)
+    //    fname=(string)RECFASTPPPATH+"./src/Data/xinj-thick-reion.dat";
+    //else fname=(string)RECFASTPPPATH+"./src/Data/xinj-thick-no-reion.dat";
+        fname=(string)RECFASTPPPATH+"./src/Data/tau-abs-reion.dat";
+    else fname=(string)RECFASTPPPATH+"./src/Data/tau-abs-no-reion.dat";
+
     ifstream ifile(fname.c_str());
     double dumx, dumz;
 
     do
     {
-        ifile >> dumx;
-        ifile >> dumz;
+        //ifile >> dumx; ifile >> dumz;
+        ifile >> dumz; ifile >> dumx;
 
         if(ifile)
         {
@@ -198,8 +205,13 @@ double compute_f_heat_thick(double z, double xinj0)
     double df_dz=(data_xinj_thick_x[ind]-data_xinj_thick_x[ind-1])
                 /(data_xinj_thick_z[ind]-data_xinj_thick_z[ind-1]);
     double xinj_thick=exp(data_xinj_thick_x[ind-1]+df_dz*dz);
+    
+    double xinj=xinj0/(1.0+z);
+    //double tau=pow(xinj_thick/xinj, 2)*log(2.25/xinj)/log(2.25/xinj_thick);
+    //double tau=pow(xinj_thick/xinj, 2);
+    double tau=xinj_thick*pow(1.0e-4/xinj, 2); //*log(2.25/xinj)/log(2.25/1.0e-4);
 
-    return exp(-xinj0/xinj_thick/(1.0+z));
+    return 1.0-exp(-tau);
 
 }
 
@@ -212,7 +224,7 @@ double compute_f_heat_thick(double z, double xinj0)
 //===========================================================================================
 void evaluate_DM_decay_terms_heat(double z, double Hz, double t_cos, double Xe,
                                   double fdec, double Gamma_dec, double xinj0,
-                                  double fvec[])
+                                  bool stim, double fvec[])
 {
     //=======================================================================================
     // total energy deposition in eV per hydrogen nucleus and per dz
@@ -230,7 +242,14 @@ void evaluate_DM_decay_terms_heat(double z, double Hz, double t_cos, double Xe,
     //=======================================================================================
     double f_heat_ff=compute_f_heat_thick(z, xinj0);
 
-    fvec[4]+= fheat*f_heat_ff*dE_dz;
+    //=======================================================================================
+    // stimulated decay rate also for evaluation of t_cos
+    //=======================================================================================
+    double xinj=xinj0/(1.0+z);
+    double fstim=(stim ? 1.0+2.0/(exp(xinj)-1.0) : 1.0);
+
+    fvec[4]+= fheat*f_heat_ff*fstim*dE_dz;
+    fvec[5]*= fstim;
 
     return;
 }
@@ -253,7 +272,10 @@ void evaluate_DM_decay_terms(double z, double Hz, double t_cos, double Xe,
                                     CHI, CHeI, CHeII, fdec, Gamma_dec, fvec);
 
     else if(scenario=="heating")
-        evaluate_DM_decay_terms_heat(z, Hz, t_cos, Xe, fdec, Gamma_dec, xinj0, fvec);
+        evaluate_DM_decay_terms_heat(z, Hz, t_cos, Xe, fdec, Gamma_dec, xinj0, 0, fvec);
+
+    else if(scenario=="heating-stim")
+        evaluate_DM_decay_terms_heat(z, Hz, t_cos, Xe, fdec, Gamma_dec, xinj0, 1, fvec);
 
     else cerr << " decay scenario not recognized " << endl;
 

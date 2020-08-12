@@ -314,6 +314,11 @@ void read_parameter_file(string fname, main_Settings &inp)
 
     if(inp.Rec.reion_model>0){ inp.Rec.eval_ion_Tr=1; } //inp.Rec.do_separate_H_He=1; }
     
+    parser_read(pfc, "add collisions", ival, found, show_params);
+    if(found) inp.Rec.collisions=ival;
+    else if(inp.Rec.reion_model>0 || inp.Rec.B0>0 || inp.Rec.f_dec>0 || inp.Rec.f_ann>0)
+        inp.Rec.collisions=2;
+
     //==============================================================================================
     // cleanup
     //==============================================================================================
