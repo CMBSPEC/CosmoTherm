@@ -177,12 +177,14 @@ namespace ODE_solver
             fcn_col_ptr=NULL;
             fcn_col_para_ptr=NULL;
             check_jacobian=0; // to check consistency of Jacobian
-            check_z=0.0;
+            check_z=0.0;      // check performed at z<=check_z
             check_Jacobian_eps=0.0;
         }
 
-        void Set_Jacobian_check(double z, double eps)
+        void check_Jacobian(double z, double eps)
         { check_jacobian=1; check_z=z; check_Jacobian_eps=eps; }
+
+        void uncheck_Jacobian(){ check_jacobian=0;}
 
         void clear();
         void set_verbosity(int verb) { verbosity=verb; }
