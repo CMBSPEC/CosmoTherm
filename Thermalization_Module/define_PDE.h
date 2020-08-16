@@ -646,6 +646,31 @@ void output_Lyc_info(ofstream &file, double z,
 // decay times with stimulated terms
 double t_dec_stim(double z, double xinj0, Cosmos &cosm);
 
+//==================================================================================================
+//
+// solver for late evolution
+//
+//==================================================================================================
+struct Distortion_solution
+{
+    double z;
+    int nx;
+    vector<double> x, Dn;
+
+    void init(int nxv)
+    {
+        nx=nxv;
+        x.resize(nx); Dn.resize(nx);
+    }
+};
+
+void PDE_CODE_def_late(int neq, double z,
+                       const Distortion_solution &DS_in,
+                       Distortion_solution &DS_out,
+                       double Drho, double XHI, double XHeI, double XHeII,
+                       PDE_Stepper_Data &PDE_D,
+                       double *y, double *f, int col);
+
 #endif
 
 //==================================================================================================
