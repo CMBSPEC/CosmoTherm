@@ -54,7 +54,7 @@ void def_thermalization_late(double z,
     //==============================================================================================
     // reset everything
     //==============================================================================================
-    for(int k=0; k<(int)xi.size(); k++) Ci[k]=Di[k]=0.0;
+    for(int k=0; k<(int)xi.size(); k++) Ci[k]=Di[k]=Cem[k]=Dem[k]=0.0;
 
     //==============================================================================================
     // electron scattering
@@ -98,11 +98,15 @@ void evolve_distortion_no_scattering(double z,
     //==================================================================================================
     for(int k=0; k<nx; k++)
     {
-        double tau=0*Ci_late[k]*(DS_in.z-z);
-        DS_out.Dn[k] = DS_in.Dn[k] * exp(-tau) - Di_late[k]*one_minus_exp_mx(tau);
+        double Dz=(DS_in.z-z);
+        double tau=Ci_late[k]*Dz;
 
-        //cout << DS_in.x[k] << " " << tau << " " << DS_in.Dn[k] << " " << DS_out.Dn[k] << " " << DS_in.z-z << endl;
-        //cout << k << " " << Di_late[k] << " " << Di_late[k]*(1.0-exp(-tau)) << endl;
+        //DS_out.Dn[k] = DS_in.Dn[k] * exp(-tau) - Di_late[k]*one_minus_exp_mx(tau);
+        //DS_out.Dn[k] = DS_in.Dn[k] * exp(-tau) - Di_late[k] * Dz * exp(-tau);
+        DS_out.Dn[k] = DS_in.Dn[k] * exp(-tau) - Di_late[k]/Ci_late[k]*one_minus_exp_mx(tau);
+
+        //cout << tau << " " << DS_in.z-z << endl;
+        //cout << DS_in.x[k] << " " << tau << " " << DS_in.Dn[k] << " " << DS_out.Dn[k] << endl;
     }
 
     DS_out.z=z;

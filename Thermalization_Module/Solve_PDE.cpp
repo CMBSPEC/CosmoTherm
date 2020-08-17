@@ -380,15 +380,21 @@ void Solve_History_late(double zin, double zout,
     // evolve solution for rho, XHI, XHeI, XHeII
     //==================================================================================================
     double Dlnztot=log(zout)-log(zin);
-    int nlnz=5;
+    //double Dlnz=0.001;
+    //int nlnz=(int)max(5, abs(Dlnztot)/Dlnz);
+    int nlnz=1;
     double zs=zin, ze;
+    vector<double> DDn(nx);
+
     for(int k=0; k<nlnz; k++)
     {
         ze=zs*exp(Dlnztot/nlnz);
 
         ODE_Solver_Solve_history(zs, ze, abs(ze-zs), abs(ze-zs), Sz_late, ODE_Solver_info_late);
 
-        cout << DS_in.z << " " << DS_out.z << " " << Sz_late.z << endl;
+        //for(int i=0; i<nx; i++) DDn[i]=DS_out.Dn[i]-DS_in.Dn[i];
+        //output_Grace(zs, 0, DS_in.x, DS_in.Dn, DDn, DS_in.x, DDn, DDn, "", 1, 1, "");
+        //wait_f_r();
 
         zs=ze;
         DS_in.z=DS_out.z;
@@ -896,11 +902,11 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         //================================================================================
         // this is where the ODE is solved
         //================================================================================
-        if(zin>=2.0e+3)
+        if(zin>=inp_SPDE.zlate)
             ODE_Solver_Solve_history_PDE_ODE_OAE(zin, zout, zcrit, Dzl, Dzm, Sz,
                                                  ODE_Solver_info_PDE, nODE, 0, maxorder);
-        else
-            Solve_History_late(zin, zout, Dzl, Dzm, Sol_D.xarr, Sz);
+
+        else Solve_History_late(zin, zout, Dzl, Dzm, Sol_D.xarr, Sz);
 
         //================================================================================
         // approximate update for ye-parameter & Gi integrals
