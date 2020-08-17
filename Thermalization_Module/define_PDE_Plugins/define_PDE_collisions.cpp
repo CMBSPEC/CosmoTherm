@@ -32,9 +32,27 @@ void compute_collision_rates(double Ne, double Te, double &CicHI, double &CicHeI
 }
 
 //==================================================================================================
+void add_1s_collisions_RFpp(double z, const vars_PDE_def &V, double &drho_dz, double dfXi_coll[])
+{
+    double fvec[]={0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+    evaluate_collisions_BD_RF(z, V.Hz, V.cosm->fHe(), V.NH*1.0e+6, V.Xe,
+                              V.XHI, V.Xp, V.XHeI, V.XHeII, V.Te, fvec);
+
+    dfXi_coll[0]+=fvec[0];
+    dfXi_coll[1]+=fvec[1];
+    dfXi_coll[2]+=fvec[2];
+    drho_dz     +=fvec[4]/V.Tg;
+
+    return;
+}
+
+//==================================================================================================
 void add_1s_collisions(double z, const vars_PDE_def &V, double &drho_dz, double dfXi_coll[])
 {
     if(V.inputs.initial.include_collisions==0) return;
+
+//    // explicitly use Recfast++ setup for collisions
+//    if(z<=1.0e+3){ add_1s_collisions_RFpp(z, V, drho_dz, dfXi_coll); return; }
 
     double NHI1s =define_PDE::Get_NHI1s();
     double NHeI1s=define_PDE::Get_NHeI1s(), NHeII1s=define_PDE::Get_NHeII1s();

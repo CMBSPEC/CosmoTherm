@@ -155,6 +155,7 @@ void compute_Te_eq_and_Integrals(const vector<double> &xarr,
         double dum=yarr[k]*Int_wx3[k];
         D1+=dum;
         D2+=dum*xarr[k]*xi_x[k];
+        //D2+=dum*xarr[k]*(xi_x[k]+yarr[k]); // not working non-linear terms...
         D3+=dum/xarr[k];
     }
     
@@ -164,8 +165,9 @@ void compute_Te_eq_and_Integrals(const vector<double> &xarr,
     
     G31=G31_Int_pl+DG31;
     I4=I4_Int_pl+DI4;
-    Teq=Tg*(1.0+DI4/I4)/(1.0+DG31/G31);
-    
+    //Teq=Tg*(1.0+DI4/I4)/(1.0+DG31/G31);
+    Teq=Tg*(1.0+DI4/(4.0*G31)-DG31/G31);
+
     return;
 }
 

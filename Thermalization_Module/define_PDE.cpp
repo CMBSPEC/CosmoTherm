@@ -142,28 +142,12 @@ void add_electron_scattering(double z, const vars_PDE_def &V,
         Bi[k]+= D_x * (4.0/x+xi_T);
         Ci[k]+= D_x * xi_T * (4.0/x+V.Fx.dlnxi_dx[k]);
         Di[k]+=-D_x * V.Dphi * V.Fx.chi_x[k] * (4.0/x-V.Fx.xi_x[k]);
-    }       
-    
-    return;
-}
 
-//==================================================================================================
-void add_electron_scattering_linearized(double z, vars_PDE_def &V,
-                                        const vector<double> &xi,
-                                        vector<double> &Ai, vector<double> &Bi,
-                                        vector<double> &Ci, vector<double> &Di)
-{
-#ifdef OPENMP_ACTIVATED
-#pragma omp parallel for default(shared)
-#endif
-    for(int k=0; k<(int)xi.size(); k++)
-    {
-        double x=xi[k], D_x=V.dtau_C_dz*V.Th_e*x*x;
-        
-        Ai[k]+= D_x;
-        Bi[k]+= D_x * (4.0/x+V.Fx.xi_x[k]);
-        Ci[k]+= D_x * V.Fx.xi_x[k] * (4.0/x+V.Fx.dlnxi_dx[k]);
-        Di[k]+=-D_x * V.Dphi * V.Fx.chi_x[k] * (4.0/x-V.Fx.xi_x[k]);
+        //-------------------------------------------------------------
+        // linearized terms for Bi and Ci; others are unchanged
+        //-------------------------------------------------------------
+        //Bi[k]+= D_x * (4.0/x+V.Fx.xi_x[k]);
+        //Ci[k]+= D_x * V.Fx.xi_x[k] * (4.0/x+V.Fx.dlnxi_dx[k]);
     }
     
     return;
@@ -189,32 +173,19 @@ void add_photon_emission(double z, vars_PDE_def &V,
 
         Ci[k]+= -D_x * one_minus_exp_mx(V.phi *x);
         Di[k]+= -D_x * one_minus_exp_mx(V.Dphi*x) * V.Fx.exp_mx[k] / V.Fx.one_m_exp_mx[k];
+
+        //-------------------------------------------------------------
+        // linearized
+        //-------------------------------------------------------------
+        //Ci[k]+= D_x * (-V.Fx.one_m_exp_mx[k]);
+        //Di[k]+= D_x * (-V.Dphi*x) * V.Fx.exp_mx[k] / V.Fx.one_m_exp_mx[k];
+
         //-------------------------------------------------------------
         // alternative way of writing this for small Dxe/xe (CKS2012)
+        //-------------------------------------------------------------
         //Di[k]+=-D_x * (-V.Fx.chi_x[k]*x) * one_minus_exp_mx(-xi[k]) * V.Drho;
     }
 
-    return;
-}
-
-//==================================================================================================
-void add_photon_emission_linearized(double z, vars_PDE_def &V,
-                                    const vector<double> &xi,
-                                    vector<double> &Ci, vector<double> &Di)
-{
-#ifdef OPENMP_ACTIVATED
-#pragma omp parallel for default(shared)
-#endif
-    for(int k=0; k<(int)xi.size(); k++)
-    {
-        double x=xi[k];
-        double K_x=V.Gaunt(x, V.Tg, V.Tg, V.Np, V.NHeII, V.NHeIII);
-        double D_x=V.dtau_C_dz*K_x/pow(x, 3);
-        
-        Ci[k]+= D_x * (-V.Fx.one_m_exp_mx[k]);
-        Di[k]+= D_x * (-V.Dphi*x) * V.Fx.exp_mx[k] / V.Fx.one_m_exp_mx[k];
-    }
-    
     return;
 }
 
@@ -414,7 +385,6 @@ void def_thermalization_matter_emission(double z, const vector<double> &xi,
     //----------------------------------------------------------------------------------------------
     // standard DC and ff terms
     //----------------------------------------------------------------------------------------------
-    //if(runflags.emission) add_photon_emission_linearized(z, DEF, xi, Cem, Dem);
     if(runflags.emission) add_photon_emission(z, DEF, xi, Cem, Dem);
     
     //----------------------------------------------------------------------------------------------
@@ -449,7 +419,6 @@ void def_thermalization(double z,
     //==============================================================================================
     // electron scattering
     //==============================================================================================
-    //if(DEF.runflags.escattering) add_electron_scattering_linearized(z, DEF, xi, Ai, Bi, Ci, Di);
     if(DEF.runflags.escattering) add_electron_scattering(z, DEF, xi, Ai, Bi, Ci, Di);
 
     //==============================================================================================
