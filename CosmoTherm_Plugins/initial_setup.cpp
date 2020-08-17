@@ -260,7 +260,10 @@ void read_startup_data_parser(string filename,
     
     parser_read(pfc, "zend", dval, found, show_params);
     if(found) inp.SPDE_pars.ze=dval;
-    
+
+    parser_read(pfc, "zlate", dval, found, show_params);
+    if(found) inp.SPDE_pars.zlate=dval;
+
     parser_read(pfc, "xmin", dval, found, show_params);
     if(found) inp.SPDE_pars.xmin=dval;
     

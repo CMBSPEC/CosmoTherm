@@ -939,7 +939,7 @@ namespace ODE_solver
 
         //===============================================================================
         // derivatives with respect to Xj.
-        // A two-point formula is used. It has accuracy O(h^2)
+        // A four-point formula is used. It has accuracy O(h^4)
         //===============================================================================
         // get f(yj+2Dyj)
         y[col]=y0+2*Dyj;
@@ -2674,6 +2674,7 @@ namespace ODE_solver
         double eps=SD.check_Jacobian_eps;
 
         ODE_solver_jac_2p(neq, J, z, Dz, y, &JijN[0], SD);
+        //ODE_solver_jac_4p(neq, J, z, Dz, y, &JijN[0], SD);
 
         for(int row=0; row<neq; row++)
         if(fabs(JijN[row]-Jij[row])>fabs(eps*Jij[row]) && fabs(Jij[row])>1.0e-16)
@@ -2727,7 +2728,7 @@ namespace ODE_solver
         {   
             Jac_func(neq, J, z, Dz, y, &Jij[0], SD);
 
-            if(SD.check_jacobian && !SD.num_jac)
+            if(SD.check_jacobian && !SD.num_jac && z<=SD.check_z)
                 check_Jacobian_setup(neq, J, z, Dz, y, Jij, SD);
             
             for(int row=0; row<SD.index_ODE; row++)
@@ -2752,7 +2753,7 @@ namespace ODE_solver
         {   
             Jac_func(neq, J, z, Dz, y, &Jij[0], SD);
 
-            if(SD.check_jacobian && !SD.num_jac)
+            if(SD.check_jacobian && !SD.num_jac && z<=SD.check_z)
                 check_Jacobian_setup(neq, J, z, Dz, y, Jij, SD);
             
             //===========================================================================
@@ -2806,7 +2807,7 @@ namespace ODE_solver
         {
             Jac_func(neq, J, z, Dz, y, &Jij[0], SD);
 
-            if(SD.check_jacobian && !SD.num_jac)
+            if(SD.check_jacobian && !SD.num_jac && z<=SD.check_z)
                 check_Jacobian_setup(neq, J, z, Dz, y, Jij, SD);
 
             for(; i<Jac.A.size() && J==Jac.col[i]; i++) Jac.A[i]=Jij[Jac.row[i]];

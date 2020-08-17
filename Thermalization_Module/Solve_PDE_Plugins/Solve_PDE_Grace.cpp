@@ -1150,7 +1150,7 @@ void output_Grace(double zout, bool write_to_disk,
                                     x2arr, y2arr, y2arr_S,
                                     exten, output_count, Te_mode, path);
 
-    //if(zout < 5000.0) wait_f_r();
+    //if(zout < 2000.0) wait_f_r();
     //wait_f_r();
 
     return;

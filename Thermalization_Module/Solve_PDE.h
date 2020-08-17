@@ -38,6 +38,7 @@ struct inputs_Solve_PDE
 
     // redshifts
     double zs, ze;
+    double zlate;           // redshift below which only sources are integrated [semi-analytic...]
 
     // file for external heating rate
     string heating_file_name;
@@ -62,7 +63,7 @@ struct inputs_Solve_PDE
     inputs_Solve_PDE()
     {
         xmin=1.0e-5; xmax=100.0; npts=5000;
-        zs=1.0e+7; ze=200.0;
+        zs=1.0e+7; ze=200.0, zlate=-1.0;
         heating_file_name="./dQdz.dat";
         write_outputs=1;
         path="./"; addname=".dat";
@@ -76,7 +77,7 @@ struct inputs_Solve_PDE
         str << " inputs_Solve_PDE :: show() " << endl;
         str << setfill('=') << setw(80) << "=" << endl;
         str << " xmin= " << xmin << " xmax= " << xmax << " npts= " << npts << endl;
-        str << " zs= " << zs << " ze= " << ze << endl;
+        str << " zs= " << zs << " ze= " << ze << " zlate= " << zlate << endl;
         str << " heating_file_name= " << heating_file_name << endl;
         str << " write_outputs= " << write_outputs << endl;
         str << " path= " << path << " addname= " << addname << endl;
