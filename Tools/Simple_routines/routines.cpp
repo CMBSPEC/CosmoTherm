@@ -337,6 +337,12 @@ void throw_error(string funcname, string message, int k)
     exit(k);
 }
 
+void throw_error(string funcname, string message, double val, int k)
+{
+    cerr << " " << funcname << " : " << message << val << endl;
+    exit(k);
+}
+
 //===================================================================================
 //
 // Spline interpolation using the GSL libray

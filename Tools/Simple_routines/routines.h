@@ -54,6 +54,7 @@ bool isnan_JC(double a);
 
 // simple error message
 void throw_error(string funcname, string message, int k=1);
+void throw_error(string funcname, string message, double val, int k=1);
 
 //======================================================================================
 // routines for interpolation; based in GSL
