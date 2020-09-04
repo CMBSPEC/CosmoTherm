@@ -660,27 +660,27 @@ double Cosmos :: E_Int(double zh, double z, double pow)
 // Saha equations and solutions [restructured Dec 2017, JC]
 // main assumption: only ground-state is signifantly populated
 //========================================================================================
-double Cosmos :: SahaBoltz_HeIII(double T)
+double Cosmos :: SahaBoltz_HeIII(double T, double fE, double fm)
 {
     // HeII ionization energy in [J] --> nu = 1.315817072 10^16 Hz
     //double RF_EionHeII =8.7186944e-18;
     double RF_EionHeII =4.0*const_EH_inf_ergs*1.0e-7/(1.0+const_me_malp);
     
-    double c1 = 2.0*PI*RF_mElect/(1.0+const_me_malp)*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
+    double c1 = 2.0*PI*RF_mElect*fm/(1.0+const_me_malp)*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
     double NHm3=NH(Ttoz(T))*1.0e+6;
-    double g = pow(c1, 1.5)*exp(-RF_EionHeII/(RF_kBoltz*T))/NHm3, d=1.0+fHe()-g;
+    double g = pow(c1, 1.5)*exp(-RF_EionHeII*fE/(RF_kBoltz*T))/NHm3, d=1.0+fHe()-g;
     double Xe= 0.5*(d + sqrt(d*d + 4.0*g*(1.0+2.0*fHe())));
     
     return Xe;
 }
 
-double Cosmos :: SahaBoltz_HeII(double T)
+double Cosmos :: SahaBoltz_HeII(double T, double fE, double fm)
 {
     double RF_EionHeI  =3.93933e-18;         // HeI ionization energy in [J]
     
-    double c1 = 2.0*PI*RF_mElect/(1.0+const_me_malp)*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
+    double c1 = 2.0*PI*RF_mElect*fm/(1.0+const_me_malp)*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
     double NHm3=NH(Ttoz(T))*1.0e+6;
-    double g = 4.0*pow(c1, 1.5)*exp(-RF_EionHeI/(RF_kBoltz*T))/NHm3, d=1.0-g;
+    double g = 4.0*pow(c1, 1.5)*exp(-RF_EionHeI*fE/(RF_kBoltz*T))/NHm3, d=1.0-g;
     double Xe= 0.5*(d + sqrt(d*d + 4.0*g*(1.0+fHe())));
     
     return Xe;
@@ -689,45 +689,45 @@ double Cosmos :: SahaBoltz_HeII(double T)
 //========================================================================================
 // these solutions just assume that Xe is given
 //========================================================================================
-double Cosmos :: SahaBoltz_HeII1s(double T)
+double Cosmos :: SahaBoltz_HeII1s(double T, double fE, double fm)
 {
     double RF_EionHeI  =3.93933e-18;         // HeI ionization energy in [J]
     double RF_EionHeII =4.0*const_EH_inf_ergs*1.0e-7/(1.0+const_me_malp);
     
-    double c1 = 2.0*PI*RF_mElect/(1.0+const_me_malp)*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
+    double c1 = 2.0*PI*RF_mElect*fm/(1.0+const_me_malp)*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
     double NHm3=NH(Ttoz(T))*1.0e+6;
-    double gHeI  = 4.0*pow(c1, 1.5)*exp(-RF_EionHeI /(RF_kBoltz*T))/NHm3;
-    double gHeII =     pow(c1, 1.5)*exp(-RF_EionHeII/(RF_kBoltz*T))/NHm3;
+    double gHeI  = 4.0*pow(c1, 1.5)*exp(-RF_EionHeI *fE/(RF_kBoltz*T))/NHm3;
+    double gHeII =     pow(c1, 1.5)*exp(-RF_EionHeII*fE/(RF_kBoltz*T))/NHm3;
     double Xe=Xe_Seager(Ttoz(T));
     double XHeI1s=fHe()*gHeI*Xe/(gHeI*(Xe+gHeII)+Xe*Xe);
     
     return XHeI1s;
 }
 
-double Cosmos :: SahaBoltz_HeI1s(double T)
+double Cosmos :: SahaBoltz_HeI1s(double T, double fE, double fm)
 {
     double RF_EionHeI  =3.93933e-18;         // HeI ionization energy in [J]
     double RF_EionHeII =4.0*const_EH_inf_ergs*1.0e-7/(1.0+const_me_malp);
 
-    double c1 = 2.0*PI*RF_mElect/(1.0+const_me_malp)*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
+    double c1 = 2.0*PI*RF_mElect*fm/(1.0+const_me_malp)*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
     double NHm3=NH(Ttoz(T))*1.0e+6;
-    double gHeI  = 4.0*pow(c1, 1.5)*exp(-RF_EionHeI /(RF_kBoltz*T))/NHm3;
-    double gHeII =     pow(c1, 1.5)*exp(-RF_EionHeII/(RF_kBoltz*T))/NHm3;
+    double gHeI  = 4.0*pow(c1, 1.5)*exp(-RF_EionHeI *fE/(RF_kBoltz*T))/NHm3;
+    double gHeII =     pow(c1, 1.5)*exp(-RF_EionHeII*fE/(RF_kBoltz*T))/NHm3;
     double Xe=Xe_Seager(Ttoz(T));
     double XHeI1s=fHe()*Xe*Xe/(gHeI*(Xe+gHeII)+Xe*Xe);
     
     return XHeI1s;
 }
 
-double Cosmos :: SahaBoltz_HI1s(double T)
+double Cosmos :: SahaBoltz_HI1s(double T, double fE, double fm)
 {
     // HI ionization energy in [J]
     //double RF_EionHI   =2.17869e-18;
     double RF_EionHI   =const_EH_inf_ergs*1.0e-7/(1.0+const_me_mp);
     
-    double c1 = 2.0*PI*RF_mElect/(1.0+const_me_mp)*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
+    double c1 = 2.0*PI*RF_mElect*fm/(1.0+const_me_mp)*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
     double NHm3=NH(Ttoz(T))*1.0e+6;
-    double g = pow(c1, 1.5)*exp(-RF_EionHI/(RF_kBoltz*T))/NHm3;
+    double g = pow(c1, 1.5)*exp(-RF_EionHI*fE/(RF_kBoltz*T))/NHm3;
     double Xe=Xe_Seager(Ttoz(T));
     double X1s=Xe/(Xe+g);
     
@@ -739,7 +739,7 @@ double Cosmos :: SahaBoltz_HI1s(double T)
 // full equation: Xe == gH/(gH+Xe) + fHe*gHeI*(2.0*gHeII+Xe)/(gHeI*(gHeII+Xe)+Xe*Xe)
 // zeroth order solution is given by Seager solution. Then correction is obtained here
 //========================================================================================
-double Cosmos :: XeSaha_corr(double z)
+double Cosmos :: XeSaha_corr(double z, double fE, double fm)
 {
     if(z<3000.0) return 0.0;
     
@@ -748,12 +748,12 @@ double Cosmos :: XeSaha_corr(double z)
     double RF_EionHeI  =3.93933e-18;         // HeI ionization energy in [J]
     double RF_EionHeII =4.0*const_EH_inf_ergs*1.0e-7/(1.0+const_me_malp);
 
-    double c1 = 2.0*PI*RF_mElect*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
+    double c1 = 2.0*PI*RF_mElect*fm*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
     double NHm3=NH(z)*1.0e+6;
     
-    double gHI   =     pow(c1/(1.0+const_me_mp), 1.5)*exp(-RF_EionHI  /(RF_kBoltz*T))/NHm3;
-    double gHeI  = 4.0*pow(c1/(1.0+const_me_malp), 1.5)*exp(-RF_EionHeI /(RF_kBoltz*T))/NHm3;
-    double gHeII =     pow(c1/(1.0+const_me_malp), 1.5)*exp(-RF_EionHeII/(RF_kBoltz*T))/NHm3;
+    double gHI   =     pow(c1/(1.0+const_me_mp  ), 1.5)*exp(-RF_EionHI  *fE/(RF_kBoltz*T))/NHm3;
+    double gHeI  = 4.0*pow(c1/(1.0+const_me_malp), 1.5)*exp(-RF_EionHeI *fE/(RF_kBoltz*T))/NHm3;
+    double gHeII =     pow(c1/(1.0+const_me_malp), 1.5)*exp(-RF_EionHeII*fE/(RF_kBoltz*T))/NHm3;
     
     double Xe=Xe_Seager(z);  // this is Xe^(0)
     

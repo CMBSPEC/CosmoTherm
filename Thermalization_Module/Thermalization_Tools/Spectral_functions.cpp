@@ -17,6 +17,7 @@
 #include <vector>
 
 #include "physical_consts.h"
+#include "routines.h"
 #include "Spectral_functions.h"
 
 using namespace std;
@@ -26,14 +27,14 @@ using namespace std;
 // spectral functions
 //
 //==================================================================================================
-double one_minus_exp_mx(double x) // == 1 - exp(-x)
-{
-    //==============================================================================================
-    // for small x use series expansion for 1-exp(-x)
-    //==============================================================================================
-    if(x<=0.001) return x*(1.0+(-0.5+(1.0/6+(-1.0/24+(1.0/120-1.0/720*x)*x)*x)*x)*x);
-    else return 1.0-exp(-x);
-}
+//double one_minus_exp_mx(double x) // == 1 - exp(-x)
+//{
+//    //==============================================================================================
+//    // for small x use series expansion for 1-exp(-x)
+//    //==============================================================================================
+//    if(x<=0.001) return x*(1.0+(-0.5+(1.0/6+(-1.0/24+(1.0/120-1.0/720*x)*x)*x)*x)*x);
+//    else return 1.0-exp(-x);
+//}
 
 double one_plus_2_np(double x)   // == 1 + 2 np  == xi(x) in CosmoTherm paper
 { return (1.0+exp(-x))/one_minus_exp_mx(x); }
@@ -43,9 +44,9 @@ double m_np_1_plus_np(double x)  // == -np(1+np) == zeta(x) in CosmoTherm paper
 
     
 //==================================================================================================
-double nbb_func(double x){ return exp(-x)/one_minus_exp_mx(x); }          // == 1/[exp(x)-1]
+//double nbb_func(double x){ return exp(-x)/one_minus_exp_mx(x); }          // == 1/[exp(x)-1]
 
-double nG_func(double x){ return x*exp(-x)/pow(one_minus_exp_mx(x), 2); } // == -np(1+np)
+double nG_func(double x){ return x*exp(-x)/pow(one_minus_exp_mx(x), 2); } // == x np(1+np)
 
 double nY_func(double x){ return nG_func(x)*(x*(1.0+exp(-x))/one_minus_exp_mx(x)-4.0); }
 

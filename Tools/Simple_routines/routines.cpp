@@ -319,6 +319,20 @@ double scaled_BesselK2(double x)   // modified Bessel function exp(x) K2(x)
 { return gsl_sf_bessel_Kn_scaled(2, x); }
 
 //======================================================================================
+double one_minus_exp_mx(double x)
+{
+    //==================================================================================
+    // for small x use series expansion for 1-exp(-x)
+    //==================================================================================
+    if(x<=0.001) return x*(1.0+(-0.5+(1.0/6+(-1.0/24+(1.0/120-1.0/720*x)*x)*x)*x)*x);
+    else return 1.0-exp(-x);
+}
+
+double nbb_func(double x){ return exp(-x)/one_minus_exp_mx(x); }      // == 1/[exp(x)-1]
+
+double nbbp1_func(double x){ return 1.0/one_minus_exp_mx(x); }        // == 1+nbb(x)
+
+//======================================================================================
 // checking for nan
 //======================================================================================
 bool isnan_JC(double a)
@@ -460,7 +474,7 @@ void free_spline_JC(int memindex, string mess)
 void free_all_splines_JC()
 {
     cout << "\n %------------------------------------------------% " << endl;
-    cout << " % Clearing all GSL-splines (routines.cpp) " << endl;
+    cout << " % Clearing all GSL-splines (routines.cpp)        %" << endl;
     cout << " %------------------------------------------------%\n " << endl;
     
     for(int k=0; k<(int)splinevec.size(); k++)
@@ -1280,6 +1294,60 @@ double Harmonic_number_Im(double x)
     }
     
     return x*r;
+}
+
+//======================================================================================
+// Check variable range
+//======================================================================================
+bool check_xrange(double x, const vector<double> &xa, bool show, string mess)
+{
+    double xmin=min(xa[0], xa.back()), xmax=max(xa[0], xa.back());
+
+    if(x<xmin || x>xmax)
+    {
+        if(show)
+            cerr << " " + mess+ " not inside table "
+                 << " xmin = " << xmin
+                 << " x = " << x
+                 << " xmax = " << xmax << "\n";
+
+        return 0;
+    }
+
+    return 1;
+}
+
+bool check_lgxrange(double lgx, const vector<double> &lgxa, bool show, string mess)
+{
+    double lgxmin=min(lgxa[0], lgxa.back()), lgxmax=max(lgxa[0], lgxa.back());
+
+    if(lgx<lgxmin || lgx>lgxmax)
+    {
+        if(show)
+            cerr << " " + mess+ " not inside table "
+                 << " xmin = " << exp(lgxmin)
+                 << " x = " << exp(lgx)
+                 << " xmax = " << exp(lgxmax) << "\n";
+
+        return 0;
+    }
+
+    return 1;
+}
+
+//======================================================================================
+// get index with x[i] < x assuming there is a constant grid
+// grid is in ascending order
+//======================================================================================
+unsigned int get_start_index_interpol(double x, const vector<double> &xa, int npol)
+{
+    double Dx=xa[1]-xa[0], DD=x-xa[0];
+    unsigned int nx=xa.size(), ix=floor(DD/Dx);
+
+    if(ix>1) ix--;
+    if(ix>nx-npol) ix=nx-npol;
+
+    return ix;
 }
 
 //======================================================================================

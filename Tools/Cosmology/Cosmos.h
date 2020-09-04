@@ -382,17 +382,20 @@ public:
     //====================================================================================
     // 30.06.2009 & Dec 2017 [JC]
     //====================================================================================
-    double SahaBoltz_HeIII(double T);  // Xe^Saha during HeIII --> HeII recombination
-    double SahaBoltz_HeII(double T);   // Xe^Saha during HeII  --> HeI  recombination
+    // Xe^Saha during HeIII --> HeII recombination
+    double SahaBoltz_HeIII(double T, double fE=1.0, double fm=1.0);
+    // Xe^Saha during HeII  --> HeI  recombination
+    double SahaBoltz_HeII(double T, double fE=1.0, double fm=1.0);
 
-    double SahaBoltz_HeII1s(double T);
-    double SahaBoltz_HeI1s(double T);
-    double SahaBoltz_HI1s(double T);
+    double SahaBoltz_HeII1s(double T, double fE=1.0, double fm=1.0);
+    double SahaBoltz_HeI1s(double T, double fE=1.0, double fm=1.0);
+    double SahaBoltz_HI1s(double T, double fE=1.0, double fm=1.0);
     
     double XHeII1s(double z);
     double XHeI1s(double z);
     double X1s(double z);
-    double XeSaha_corr(double z);     // correction to Saha problem
+    // correction to Saha problem
+    double XeSaha_corr(double z, double fE=1.0, double fm=1.0);
 
     //====================================================================================
     // (approximate) free proton fraction from Recfast

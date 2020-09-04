@@ -47,6 +47,10 @@ double log10factorial(int n);
 double log10factorial_full(int n);
 double factorial_corrfac(int n);
 
+double one_minus_exp_mx(double x);                   // == 1-exp(-x)
+double nbb_func(double x);                           // == 1/(exp(x)-1)
+double nbbp1_func(double x);                         // == 1+nbb(x)
+
 //======================================================================================
 // checking for nan
 //======================================================================================
@@ -168,6 +172,18 @@ complex<double> LnLambda_func(complex<double> a, complex<double> b,
 
 double Harmonic_number_Re(double x);              // Re[H(i x)] is computed, x>0
 double Harmonic_number_Im(double x);              // Im[H(i x)] is computed, x>0
+
+//======================================================================================
+// Check variable range
+//======================================================================================
+bool check_xrange  (double x  , const vector<double> &xa  , bool show=1, string mess="x");
+bool check_lgxrange(double lgx, const vector<double> &lgxa, bool show=1, string mess="x");
+
+//======================================================================================
+// get index with x[i] < x assuming there is a constant grid
+// grid is in ascending order
+//======================================================================================
+unsigned int get_start_index_interpol(double x, const vector<double> &xa, int npol);
 
 #endif
 //======================================================================================
