@@ -54,30 +54,30 @@ void throw_error_RF(string funcname, string message, int k)
 //====================================================================================================================
 namespace RF_Saha {
 
-double SahaBoltz_HeII1s(double Xe, double NHm3, double fHe, double T)
+double SahaBoltz_HeII1s(double Xe, double NHm3, double fHe, double T, const Variables_Fund_Consts &VC_Data)
 {
-    double c1 = 2.0*RF_PI*RF_mElect/(1.0+RF_me_malp)*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
-    double gHeI  = 4.0*pow(c1, 1.5)*exp(-RF_EionHeI /(RF_kBoltz*T))/NHm3;
-    double gHeII =     pow(c1, 1.5)*exp(-RF_EionHeII/(RF_kBoltz*T))/NHm3;
+    double c1 = 2.0*RF_PI*RF_mElect*VC_Data.fm/(1.0+RF_me_malp)*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
+    double gHeI  = 4.0*pow(c1, 1.5)*exp(-RF_EionHeI *VC_Data.fT/(RF_kBoltz*T))/NHm3;
+    double gHeII =     pow(c1, 1.5)*exp(-RF_EionHeII*VC_Data.fT/(RF_kBoltz*T))/NHm3;
     double XHeI1s=fHe*gHeI*Xe/(gHeI*(Xe+gHeII)+Xe*Xe);
     
     return XHeI1s;
 }
 
-double SahaBoltz_HeI1s(double Xe, double NHm3, double fHe, double T)
+double SahaBoltz_HeI1s(double Xe, double NHm3, double fHe, double T, const Variables_Fund_Consts &VC_Data)
 {
-    double c1 = 2.0*RF_PI*RF_mElect/(1.0+RF_me_malp)*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
-    double gHeI  = 4.0*pow(c1, 1.5)*exp(-RF_EionHeI /(RF_kBoltz*T))/NHm3;
-    double gHeII =     pow(c1, 1.5)*exp(-RF_EionHeII/(RF_kBoltz*T))/NHm3;
+    double c1 = 2.0*RF_PI*RF_mElect*VC_Data.fm/(1.0+RF_me_malp)*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
+    double gHeI  = 4.0*pow(c1, 1.5)*exp(-RF_EionHeI *VC_Data.fT/(RF_kBoltz*T))/NHm3;
+    double gHeII =     pow(c1, 1.5)*exp(-RF_EionHeII*VC_Data.fT/(RF_kBoltz*T))/NHm3;
     double XHeI1s=fHe*Xe*Xe/(gHeI*(Xe+gHeII)+Xe*Xe);
     
     return XHeI1s;
 }
 
-double SahaBoltz_HI1s(double Xe, double NHm3, double T)
+double SahaBoltz_HI1s(double Xe, double NHm3, double T, const Variables_Fund_Consts &VC_Data)
 {
-    double c1 = 2.0*RF_PI*RF_mElect/(1.0+RF_me_mp)*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
-    double g = pow(c1, 1.5)*exp(-RF_EionHI/(RF_kBoltz*T))/NHm3;
+    double c1 = 2.0*RF_PI*RF_mElect*VC_Data.fm/(1.0+RF_me_mp)*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
+    double g = pow(c1, 1.5)*exp(-RF_EionHI*VC_Data.fT/(RF_kBoltz*T))/NHm3;
     double X1s=Xe/(Xe+g);
     
     return X1s;
@@ -101,10 +101,10 @@ void evaluate_Saha_solution(double z, int j, RFSolution &RFSol, const Variables_
     RFSol.za[j]     = z;
     RFSol.Xe[j]     = 1.0+2.0*fHe;
     RFSol.TM[j]     = Te_QS(z, RFSol.Xe[j], VC_Data.fC);
-    RFSol.XHI[j]    = SahaBoltz_HI1s(RFSol.Xe[j], NH(z), RFSol.TM[j]);
+    RFSol.XHI[j]    = SahaBoltz_HI1s(RFSol.Xe[j], NH(z), RFSol.TM[j], VC_Data);
     RFSol.XHII[j]   = 1.0-RFSol.XHI[j];
-    RFSol.XHeI[j]   = SahaBoltz_HeI1s (RFSol.Xe[j], NH(z), fHe, RFSol.TM[j]);
-    RFSol.XHeII[j]  = SahaBoltz_HeII1s(RFSol.Xe[j], NH(z), fHe, RFSol.TM[j]);
+    RFSol.XHeI[j]   = SahaBoltz_HeI1s (RFSol.Xe[j], NH(z), fHe, RFSol.TM[j], VC_Data);
+    RFSol.XHeII[j]  = SahaBoltz_HeII1s(RFSol.Xe[j], NH(z), fHe, RFSol.TM[j], VC_Data);
     RFSol.XHeIII[j] = fHe-RFSol.XHeI[j]-RFSol.XHeII[j];
 
     static double y[6]={RFSol.XHI[j], RFSol.XHeI[j], RFSol.XHeII[j], RFSol.XHeIII[j], RFSol.TM[j], 0.0}, f[6];
@@ -252,6 +252,7 @@ int Xe_frac(const CosmoPars &Cosmo, const RecPars &Rec, RFSolution &RFSol)
             {
                 Set_var_const_scale_factors(ze, VC_Data); // 04.12.16: added JC
                 Recombination_correction_factor(ze/VC_Data.fT, RFSol.Xe[i], RFSol.XHII[i], RFSol.XHeII[i]);
+                RFSol.Xe[i]+=2.0*RFSol.XHeIII[i];
             }
 
             RFSol.dXHI[i]   = Sz.dy[0];
@@ -277,6 +278,8 @@ int Xe_frac_rescaled(const CosmoPars &Cosmo, const RecPars &Rec, const vector<do
                      vector<double> &TM,
                      double Xe_Hi, double Xe_Hei, double Xei, double TMi, double dXei)
 {
+    cerr << " This function needs fixing! " << endl; exit(1);
+
     //====================================================================================
     // Set the cosmology object and evalode parts
     //====================================================================================
@@ -370,6 +373,7 @@ int Xe_frac_rescaled(const CosmoPars &Cosmo, const RecPars &Rec, const vector<do
             {
                 Set_var_const_scale_factors(ze, VC_Data); // 04.12.16: added JC
                 Recombination_correction_factor(ze/VC_Data.fT, Xe[i], Xe_H[i], Xe_He[i]);
+                //RFSol.Xe[i]+=2.0*RFSol.XHeIII[i];
             }
         }
     }
