@@ -251,8 +251,9 @@ int Xe_frac(const CosmoPars &Cosmo, const RecPars &Rec, RFSolution &RFSol)
             if(Rec.include_CF==1)
             {
                 Set_var_const_scale_factors(ze, VC_Data); // 04.12.16: added JC
-                Recombination_correction_factor(ze/VC_Data.fT, RFSol.Xe[i], RFSol.XHII[i], RFSol.XHeII[i]);
-                RFSol.Xe[i]+=2.0*RFSol.XHeIII[i];
+                Recombination_correction_factor(ze/VC_Data.fT,
+                                                RFSol.Xe[i], RFSol.XHII[i],
+                                                RFSol.XHeII[i], RFSol.XHeIII[i]);
             }
 
             RFSol.dXHI[i]   = Sz.dy[0];
@@ -372,8 +373,8 @@ int Xe_frac_rescaled(const CosmoPars &Cosmo, const RecPars &Rec, const vector<do
             if(Rec.include_CF==1)
             {
                 Set_var_const_scale_factors(ze, VC_Data); // 04.12.16: added JC
-                Recombination_correction_factor(ze/VC_Data.fT, Xe[i], Xe_H[i], Xe_He[i]);
-                //RFSol.Xe[i]+=2.0*RFSol.XHeIII[i];
+                // TODO: check
+                Recombination_correction_factor(ze/VC_Data.fT, Xe[i], Xe_H[i], Xe_He[i], Xe_He[i]);
             }
         }
     }

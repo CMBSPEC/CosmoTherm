@@ -182,7 +182,9 @@ double Recombination_correction_factor(double z, int cflag)
     return interpolate_data(z, cflag);
 }
 
-void Recombination_correction_factor(double z, double &Xe, double &Xe_H, double &Xe_He)
+void Recombination_correction_factor(double z,
+                                     double &Xe, double &Xe_H,
+                                     double &Xe_He, double &Xe_HeIII)
 {
     bool RF_separate_corr = Get_evalode_Vars().do_separate_H_He;
     
@@ -193,7 +195,7 @@ void Recombination_correction_factor(double z, double &Xe, double &Xe_H, double 
         // and helium separately and then add the resultant Xe
         Xe_H *=Recombination_correction_factor(z, 2);
         Xe_He*=Recombination_correction_factor(z, 3);
-        Xe = Xe_H+Xe_He;
+        Xe = Xe_H+Xe_He+2.0*Xe_HeIII;
     }
     
     return;
