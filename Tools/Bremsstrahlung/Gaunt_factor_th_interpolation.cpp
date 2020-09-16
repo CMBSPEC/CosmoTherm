@@ -123,6 +123,27 @@ void read_gaunt_factor_table_th(string fname, Gaunt_factor_th_table &G)
 //==================================================================================================
 // interpolation function for all cases
 //==================================================================================================
+double do_interpol(double lgx, const double *lgxa, const double *ya)
+{
+    //===========================================================================
+    // output with 4 point interpolation
+    //===========================================================================
+    double D[4], a[4], DD3=pow(lgxa[1]-lgxa[0], 3), r=0.0;
+
+    for(int m=0; m<4; m++) D[m]=lgx-lgxa[m];
+
+    a[0]= D[1]*D[2]*D[3]/(-6.0*DD3);
+    a[1]= D[0]*D[2]*D[3]/( 2.0*DD3);
+    a[2]= D[0]*D[1]*D[3]/(-2.0*DD3);
+    a[3]= D[0]*D[1]*D[2]/( 6.0*DD3);
+
+    for(int m=0; m<4; m++) r+=a[m]*ya[m];
+    return r;
+}
+
+//==================================================================================================
+// interpolation function for all cases
+//==================================================================================================
 double compute_Gaunt_th_interpolated(double The, double x, Gaunt_factor_th_table &GT)
 {
     //----------------------------------------------------------------------------------------------
@@ -154,35 +175,40 @@ double compute_Gaunt_th_interpolated(double The, double x, Gaunt_factor_th_table
     //----------------------------------------------------------------------------------------------
     // do interpolation
     //----------------------------------------------------------------------------------------------
-    double logThe=log(The);
-    double logx  =log(x  );
-
-    int nx  =GT.lxarr .size();
-    int nThe=GT.lThearr.size();
     int nint=4;
+    double logThe=log(The);
+    double logx  =log(x);
+
+//    int nx  =GT.lxarr.size();
+//    int nThe=GT.lThearr.size();
+//
+//    // locate closes w and p1 indices
+//    locate_JC(&GT.lxarr [0] , nx  , logx  , &GT.search_ind_x  );
+//    locate_JC(&GT.lThearr[0], nThe, logThe, &GT.search_ind_The);
+//
+//    // avoid boundary extrapolation
+//    if(GT.search_ind_x +nint-1 >=nx  ) GT.search_ind_x  -=GT.search_ind_x  +nint-nx  ;
+//    if(GT.search_ind_The+nint-1>=nThe) GT.search_ind_The-=GT.search_ind_The+nint-nThe;
     
-    // locate closes w and p1 indices
-    locate_JC(&GT.lxarr [0] , nx  , logx  , &GT.search_ind_x  );
-    locate_JC(&GT.lThearr[0], nThe, logThe, &GT.search_ind_The);
-    
-    // avoid boundary extrapolation
-    if(GT.search_ind_x +nint-1 >=nx  ) GT.search_ind_x  -=GT.search_ind_x  +nint-nx  ;
-    if(GT.search_ind_The+nint-1>=nThe) GT.search_ind_The-=GT.search_ind_The+nint-nThe;
-    
+    GT.search_ind_x  =get_start_index_interpol(logx  , GT.lxarr  , nint);
+    GT.search_ind_The=get_start_index_interpol(logThe, GT.lThearr, nint);
+
     // interpolate along p1 direction first
     double y, dy;
-    vector<double> Gw(nint);
+    static vector<double> Gw(nint);
     int The_index=GT.search_ind_The;
 
     for(int s=0; s<nint; s++)
     {
         int x_index=GT.search_ind_x+s;
         
-        polint_JC(&GT.lThearr[The_index], &GT.Garr[x_index][The_index], nint, logThe, nint-1, &Gw[s], &dy);
+        Gw[s]=do_interpol(logThe, &GT.lThearr[The_index], &GT.Garr[x_index][The_index]);
+//        polint_JC(&GT.lThearr[The_index], &GT.Garr[x_index][The_index], nint, logThe, nint-1, &Gw[s], &dy);
     }
     
     // now do a simple interpolation along w direction
-    polint_JC(&GT.lxarr[GT.search_ind_x], &Gw[0], nint, logx, nint-1, &y, &dy);
+    y=do_interpol(logx, &GT.lxarr[GT.search_ind_x], &Gw[0]);
+//    polint_JC(&GT.lxarr[GT.search_ind_x], &Gw[0], nint, logx, nint-1, &y, &dy);
 
     return exp(y);
 }
