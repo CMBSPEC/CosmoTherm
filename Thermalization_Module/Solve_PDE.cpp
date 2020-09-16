@@ -352,7 +352,7 @@ void Solve_History_late(double zin, double zout,
     {
         Sz_late.allocate_memory(4);
         tols_late.allocate_memory(4);
-        tols_late.rel.resize(4, 1.0e-8);
+        tols_late.rel.resize(4, 1.0e-6);
         tols_late.abs.resize(4, 1.0e-40);
 
         Sz_late.z=zin;
@@ -382,7 +382,7 @@ void Solve_History_late(double zin, double zout,
     double Dlnztot=log(zout)-log(zin);
     //double Dlnz=0.001;
     //int nlnz=(int)max(5, abs(Dlnztot)/Dlnz);
-    int nlnz=1;
+    int nlnz=4;
     double zs=zin, ze;
     vector<double> DDn(nx);
 
