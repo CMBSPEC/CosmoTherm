@@ -201,13 +201,13 @@ double compute_Gaunt_th_interpolated(double The, double x, Gaunt_factor_th_table
     for(int s=0; s<nint; s++)
     {
         int x_index=GT.search_ind_x+s;
-        
+
         Gw[s]=do_interpol(logThe, &GT.lThearr[The_index], &GT.Garr[x_index][The_index]);
 //        polint_JC(&GT.lThearr[The_index], &GT.Garr[x_index][The_index], nint, logThe, nint-1, &Gw[s], &dy);
     }
     
     // now do a simple interpolation along w direction
-    y=do_interpol(logx, &GT.lxarr[GT.search_ind_x], &Gw[0]);
+    y=do_interpol(logx, &GT.lxarr[GT.search_ind_x], &Gw[0]); dy=0;
 //    polint_JC(&GT.lxarr[GT.search_ind_x], &Gw[0], nint, logx, nint-1, &y, &dy);
 
     return exp(y);
@@ -232,6 +232,7 @@ double R_The(double The)
     return sqrt(PI*The/2.0)/scaled_BesselK2(1.0/The);
 }
 
+//==================================================================================================
 double Gaunt_th_interpolated(double The, double xe, int Z)
 {
     if(Z>2) throw_error("Gaunt_th_interpolated",
