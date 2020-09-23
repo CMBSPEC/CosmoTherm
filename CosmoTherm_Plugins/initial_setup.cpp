@@ -509,9 +509,9 @@ void read_startup_data_parser(string filename,
     {
         //------------------------------------------------------------------------------------------
         double Dlnx_tot=log(inp.SPDE_pars.xmax/inp.SPDE_pars.xmin);
-        double zend=max(inp.SPDE_pars.ze, cos.t_to_z(1.0/inp.SPDE_pars.def_PDE_vars.Gamma_dec)/3.0);
-        inp.SPDE_pars.xmax=max(150.0, inp.SPDE_pars.def_PDE_vars.x_dec*5.0/(1.0+zend));
-        //inp.SPDE_pars.ze=max(inp.SPDE_pars.ze, min(200.0, zend/5.0));
+        // zend here is the end of injection estimated as exp(-GX t ) ~ exp(-10)
+        double zend=max(inp.SPDE_pars.ze, cos.t_to_z(10.0/inp.SPDE_pars.def_PDE_vars.Gamma_dec));
+        inp.SPDE_pars.xmax=max(150.0, inp.SPDE_pars.def_PDE_vars.x_dec/(1.0+zend));
         
         //------------------------------------------------------------------------------------------
         // minimal frequency
