@@ -501,7 +501,7 @@ void write_title_string(double positionx, double positiony, double size, int Te_
         strT << scientific << inputs.initial.x_dec;
         strTb << scientific << inputs.derived.finj;
         strTc << scientific << inputs.derived.f_dm;
-        command+=" (\\1x\\0\\sinj\\N = " + strT.str() + " | ";
+        command+=" (\\1x\\0\\sinj,0\\N = " + strT.str() + " | ";
         command+="\\1f\\0\\sinj\\N = " + strTb.str() + " | ";
         command+="\\1f\\0\\sdm\\N = " + strTc.str() + " )";
     }
