@@ -847,6 +847,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         }
         
         if((inp_dPDE.include_Lyc_absorption || inp_dPDE.include_photon_injection_decay) && zin<=1.0e+4)
+        //if((inp_dPDE.include_Lyc_absorption || inp_dPDE.include_photon_injection_decay) &&
+        //   (zin<=1.5e+5 && settings.initial.x_dec/(1.0+zin)>1.0e+3))
         {
             time_fac=1.0;
             int nref=nx-30, Dnref=4;
