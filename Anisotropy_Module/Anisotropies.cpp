@@ -220,11 +220,6 @@ void Anisotropies::set_power_spectrum(double nS_in, double nrun_in,
 //==================================================================================================
 // definition of ODE system
 //==================================================================================================
-// TODO
-// If p can point to the Aniso_ptr then this can be made safer
-// global variable at the moment, could be changed if running more aniso objects
-// Can this really be safe? e.g. Accessing spline simulataneously
-// Should we just make local copies for each k?
 void glob_ODEdef_anisotropies(int *neq, double *z, double *y, double *f, int col, void *p)
 {
     Anisotropy_z_data_ODE_Solver *d=(Anisotropy_z_data_ODE_Solver *)p;
@@ -2186,12 +2181,12 @@ Aniso_solution_data::Aniso_solution_data(const ODE_solver_Solution &S_sol, Aniso
     delta_b = S_sol.y[3];
     v_b = S_sol.y[4];
 
-    for (int k=0; k<Aniso.get_n_gamma(); k++)
-                    Theta.push_back(S_sol.y[Aniso.get_index_gamma()+k]);
-    for (int k=0; k<Aniso.get_n_gamma_P(); k++)
-                    Theta_P.push_back(S_sol.y[Aniso.get_index_gamma_P()+k]);
-    for (int k=0; k<Aniso.get_n_Nu(); k++)
-                    Nu.push_back(S_sol.y[Aniso.get_index_Nu()+k]);
+    for (int i=0; i<Aniso.get_n_gamma(); i++)
+                    Theta.push_back(S_sol.y[Aniso.get_index_gamma()+i]);
+    for (int i=0; i<Aniso.get_n_gamma_P(); i++)
+                    Theta_P.push_back(S_sol.y[Aniso.get_index_gamma_P()+i]);
+    for (int i=0; i<Aniso.get_n_Nu(); i++)
+                    Nu.push_back(S_sol.y[Aniso.get_index_Nu()+i]);
 
     psi = Aniso.Az.Psi_m_Phi + phi;
 
@@ -2622,6 +2617,7 @@ double Aniso_heating_controller::raw_val_from_solution_data(Aniso_solution_data 
 {
     return entry.Sac();
 }
+
 void Aniso_heating_controller::fill_with_TC(double zmin)
 {
     if (zmin < 0) return;
@@ -2740,6 +2736,7 @@ double Aniso_Snew_controller::raw_val_from_solution_data(Aniso_solution_data ent
 {
     return entry.get_new_source_term();
 }
+
 void Aniso_Snew_controller::fill_with_TC(double zmin)
 {
     if (zmin < 0) return;
@@ -2763,10 +2760,12 @@ string Aniso_Snew_controller::output_header()
 //==================================================================================================
 // Functions for Aniso_sing_controller
 //==================================================================================================
-Aniso_sing_controller::Aniso_sing_controller(vector<double> zvec_in, int mult_to_show)
+Aniso_sing_controller::Aniso_sing_controller(vector<double> zvec_in, Cosmos cosmos, int mult_to_show)
 {
     zvec = zvec_in;
     multipoles_to_show = mult_to_show;
+    local_cosm_copy = cosmos;
+    cosm = &local_cosm_copy;
 }
 
 void Aniso_sing_controller::add_run(vector<Aniso_solution_data> entry, int index)
@@ -2804,6 +2803,46 @@ void Aniso_sing_controller::create_output_file(string name)
     ofile << solution_data[0].generate_header(multipoles_to_show) << endl;
     for (int j=0; j<(int)solution_data.size(); j++)
             ofile << solution_data[j].get_data_sstream(multipoles_to_show) << endl;
+
+    ofile.close();
+    return;
+}
+
+// Output file to test validity of analytic approximations
+void Aniso_sing_controller::analytic_approx_comp(string name)
+{
+
+    // Create Anisotropies object (contains analytic approx methods)
+    Cosmos cosm = Cosmos();
+    Anisotropies Aniso(local_cosm_copy);
+    Aniso.set_power_spectrum(0.96, 0, 0.05, 2.1e-9);
+    Aniso.set_perturbation_mode(0);
+    Aniso.set_verbosity_anisotropy(-1);
+    Aniso.kv = solution_data[0].get_k();
+
+    ofstream ofile;
+    string fname = name + ".dat";
+    ofile.open(fname.c_str());
+    if(!ofile) throw_error("CosmoTherm(Aniso_TKite)", "Unable to open output file " + fname, 1);
+    ofile.precision(16);
+
+    ofile << "# z"
+          << " $\\Theta_0$ $\\Theta^{\\rm\\,approx}_0$"
+          << " $\\Theta_1$ $\\Theta^{\\rm\\,approx}_1$"
+          << " $\\Theta_2$ $\\Theta^{\\rm\\,approx}_2$"
+          << " $\\Phi$ $\\Phi^{\\rm\\,approx}$"
+          << endl;
+    for (int j=0; j<(int)solution_data.size(); j++)
+            ofile << solution_data[j].get_z()
+                  << " " << solution_data[j].get_Theta(0)
+                  << " " << Aniso.Theta0_f(solution_data[j].get_z(), solution_data[j].get_k())
+                  << " " << solution_data[j].get_Theta(1)
+                  << " " << Aniso.Theta1_f(solution_data[j].get_z(), solution_data[j].get_k())
+                  << " " << solution_data[j].get_Theta(2)
+                  << " " << Aniso.Theta2_f(solution_data[j].get_z(), solution_data[j].get_k())
+                  << " " << solution_data[j].get_phi()
+                  << " " << Aniso.Phi_f(solution_data[j].get_z(), solution_data[j].get_k())
+                  << endl;
 
     ofile.close();
     return;
