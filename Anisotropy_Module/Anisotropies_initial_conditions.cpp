@@ -232,7 +232,7 @@ void Anisotropies::define_initial_conditions(double z, double ktau, double *y, i
     //define_initial_conditions_initial_velocity(z, ktau, y, neq);
     //return;
 
-    if(pert_mode==0) define_initial_conditions_adiabatic(z, ktau, y, neq-n_rec);
+    if(pert_mode==0)      define_initial_conditions_adiabatic(z, ktau, y, neq-n_rec);
     else if(pert_mode==1) define_initial_conditions_isobaryon(z, ktau, y, neq-n_rec);
     else if(pert_mode==2) define_initial_conditions_isoCDM(z, ktau, y, neq-n_rec);
     else if(pert_mode==3) define_initial_conditions_isoNu(z, ktau, y, neq-n_rec);

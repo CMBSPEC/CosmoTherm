@@ -206,6 +206,7 @@ class Aniso_solution_data
 
     // Trivial accessor functions
     vector<double> get_Theta(){ return Theta; }
+    double get_Theta(int index){ return Theta[index]; }
     vector<double> get_Theta_P(){ return Theta_P; }
     vector<double> get_Nu(){ return Nu; }
     double get_k(){ return k; }
@@ -258,10 +259,12 @@ private:
     vector<double> zvec;
     vector<Aniso_solution_data> solution_data;
     int multipoles_to_show;
+    Cosmos local_cosm_copy;
+    Cosmos *cosm;
 
 public:
     // Constructors
-    Aniso_sing_controller(vector<double> zvec_in, int mult_to_show = 8);
+    Aniso_sing_controller(vector<double> zvec_in, Cosmos cosmos, int mult_to_show = 8);
 
     // Accessor functions
     void add_run(vector<Aniso_solution_data> entry, int index);
@@ -271,6 +274,8 @@ public:
     // Output functions
     string get_data_sstream();
     void create_output_file(string name);
+    void analytic_approx_comp(string name);
+
 };
 
 class integrated_quantity_base

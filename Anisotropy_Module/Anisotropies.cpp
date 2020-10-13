@@ -220,11 +220,6 @@ void Anisotropies::set_power_spectrum(double nS_in, double nrun_in,
 //==================================================================================================
 // definition of ODE system
 //==================================================================================================
-// TODO
-// If p can point to the Aniso_ptr then this can be made safer
-// global variable at the moment, could be changed if running more aniso objects
-// Can this really be safe? e.g. Accessing spline simulataneously
-// Should we just make local copies for each k?
 void glob_ODEdef_anisotropies(int *neq, double *z, double *y, double *f, int col, void *p)
 {
     Anisotropy_z_data_ODE_Solver *d=(Anisotropy_z_data_ODE_Solver *)p;
@@ -1851,7 +1846,7 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> zoutput, double k_inv_M
             define_initial_conditions(ze, kv*eta_spl(ze), &(Sz.y[0]), neq);
             update_Anisotropy_z_data(ze, Az);
 
-            if (true)//(kv*cosm->r_s(ze) > 0.005)
+            if (kv*cosm->r_s(ze) > 0.005)
             {
                 evolution_stage++;
                 ODE_Solver_info.reset_Solver_Info();
@@ -1870,7 +1865,7 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> zoutput, double k_inv_M
                                                  Sz, ODE_Solver_info,
                                                  neq, 0, maxorder);
 
-            if (false)//(ze>2000 && kv > 3*cosm->k_D(ze))
+            if (ze>2000 && kv > 3*cosm->k_D(ze))
             {
                 evolution_stage++;
                 if (verbosity > 0) cout << "Mode fully damped at z=" << ze << endl;
@@ -2186,12 +2181,12 @@ Aniso_solution_data::Aniso_solution_data(const ODE_solver_Solution &S_sol, Aniso
     delta_b = S_sol.y[3];
     v_b = S_sol.y[4];
 
-    for (int k=0; k<Aniso.get_n_gamma(); k++)
-                    Theta.push_back(S_sol.y[Aniso.get_index_gamma()+k]);
-    for (int k=0; k<Aniso.get_n_gamma_P(); k++)
-                    Theta_P.push_back(S_sol.y[Aniso.get_index_gamma_P()+k]);
-    for (int k=0; k<Aniso.get_n_Nu(); k++)
-                    Nu.push_back(S_sol.y[Aniso.get_index_Nu()+k]);
+    for (int i=0; i<Aniso.get_n_gamma(); i++)
+                    Theta.push_back(S_sol.y[Aniso.get_index_gamma()+i]);
+    for (int i=0; i<Aniso.get_n_gamma_P(); i++)
+                    Theta_P.push_back(S_sol.y[Aniso.get_index_gamma_P()+i]);
+    for (int i=0; i<Aniso.get_n_Nu(); i++)
+                    Nu.push_back(S_sol.y[Aniso.get_index_Nu()+i]);
 
     psi = Aniso.Az.Psi_m_Phi + phi;
 
@@ -2347,13 +2342,6 @@ void integrated_quantity_base::set_power_spectrum(double ns_in, double nrun_in,
     return;
 }
 
-//double integrated_quantity_base::raw_val_from_solution_data(Aniso_solution_data entry)
-//{
-//    cout << "Did you forget to overload the 'raw_val_from_solution_data' function?"
-//         << endl;
-//    return 1;
-//}
-
 void integrated_quantity_base::add_run(vector<Aniso_solution_data> entry, int index)
 {
     for (int i=0; i<(int)entry.size(); i++)
@@ -2421,193 +2409,6 @@ void integrated_quantity_base::integrated_outputs(string name)
     return;
 }
 
-/*
-//==================================================================================================
-// Functions for Aniso_heating_controller
-//==================================================================================================
-Aniso_heating_controller::Aniso_heating_controller(vector<double> zvec_in,
-                                                   Integral_data_k IDk_in,
-                                                   Cosmos cosm_in)
-{
-    zvec = zvec_in;
-    IDk = IDk_in;
-    solution_data = vector<vector<double> >(IDk.kvals.size());
-    integrated_Sac = vector<double>(zvec.size());
-    cosm = cosm_in;
-}
-
-double Aniso_heating_controller::P_zeta(double k_in)
-{
-    return 2.0*PI2*A_zeta*pow(k_in/k0, ns-1.0+nrun*0.5*log(k_in/k0))/k_in/k_in/k_in;
-}
-
-void Aniso_heating_controller::set_power_spectrum(double ns_in, double nrun_in,
-                                                  double k0_in, double A_zeta_in)
-{
-    ns = ns_in;
-    nrun = nrun_in;
-    k0 = k0_in/const_Mpc;
-    A_zeta = A_zeta_in;
-    return;
-}
-
-void Aniso_heating_controller::add_run(vector<Aniso_solution_data> entry, int index)
-{
-    for (int i=0; i<(int)entry.size(); i++)
-        solution_data[index].push_back(entry[i].get_new_source_term());
-        //solution_data[index].push_back(entry[i].Sac());
-    return;
-}
-
-void Aniso_heating_controller::generate_Sac()
-{
-    static bool generated = false;
-    if (generated || solution_data.empty()) return;
-    generated = true;
-
-    for (z_ind=0; z_ind<(int)zvec.size(); z_ind++)
-    {
-        double temp_sac;
-        k_ind=0;
-        // Integarate using a lambda function, which passes in this object as optional void *pars
-        Integrate_using_Chebyshev(IDk.lgkmin, IDk.lgkmax, -IDk.pmax, 1.0, 1.0,
-                                  [](double k_search, void *pars) -> double
-                                  {
-                                      Aniso_heating_controller *d = (Aniso_heating_controller *)pars;
-                                      double k = d->IDk.kvals[d->k_ind];
-                                      double rVal = d->solution_data[d->k_ind][d->z_ind];
-                                      rVal *= FOURPI*d->P_zeta(k)*pow(k/TWOPI, 3);
-                                      d->k_ind++;
-                                      return rVal;
-                                  },
-                                  this,
-                                  &IDk.neval, &temp_sac);
-        integrated_Sac[z_ind] = temp_sac;
-    }
-
-    return;
-}
-
-void Aniso_heating_controller::fill_with_TC(double zmin)
-{
-    if (zmin < 0) return;
-
-    z_ind=0;
-    while(zvec[z_ind] > zmin && z_ind < (int)zvec.size())
-    {
-        integrated_Sac[z_ind] = A_zeta*heat_approx(zvec[z_ind], ns, cosm);
-        z_ind++;
-    }
-
-    return;
-}
-
-void Aniso_heating_controller::show()
-{
-    cout << " Aniso_heating_controller object with "
-    << solution_data.size()
-    << " run(s), of length " << zvec.size() << ":" << endl;
-
-    cout << " k=" << exp(IDk.lgkmin*const_Mpc) << " Mpc^-1";
-    if (solution_data.size() > 1)
-        cout << "\t->\tk=" << exp(IDk.lgkmax*const_Mpc)  << " Mpc^-1\n";
-    return;
-}
-
-vector<double> Aniso_heating_controller::y_amplitude()
-{
-    generate_Sac();
-    vector<double> rVec;
-
-    for (z_ind=0; z_ind<(int)zvec.size(); z_ind++)
-        rVec.push_back( 0.25*4.0*integrated_Sac[z_ind]
-                            *SD_branching_ratio_y(zvec[z_ind])
-                            *fabs(cosm.dtau_C_dz(zvec[z_ind])) );
-
-    return rVec;
-}
-
-vector<double> Aniso_heating_controller::mu_amplitude()
-{
-    generate_Sac();
-    vector<double> rVec;
-
-    for (z_ind=0; z_ind<(int)zvec.size(); z_ind++)
-        rVec.push_back( 1.401*4.0*integrated_Sac[z_ind]
-                                 *SD_branching_ratio_mu(zvec[z_ind])
-                                 *fabs(cosm.dtau_C_dz(zvec[z_ind])) );
-
-    return rVec;
-}
-
-// Output function that returns data integrated over kmodes
-void Aniso_heating_controller::integrated_outputs(string name)
-{
-    ofstream ofile;
-    string fname = name + ".dat";
-    ofile.open(fname.c_str());
-    if(!ofile) throw_error("Aniso_heating_controller::integrated_outputs", "Unable to open output file " + fname, 1);
-    ofile.precision(16);
-
-    generate_Sac();
-    vector<double> y_vec = y_amplitude();
-    vector<double> mu_vec = mu_amplitude();
-
-    ofile << "# "
-          << "z "
-          << "a "
-          //<< "S_{ac\\rm} "
-          << "S_{new\\rm} "
-          //<< "\\frac{\\dot{\\tau}}{HA_\\zeta}\\,\\,S_{ac} "
-          << "\\frac{\\dot{\\tau}}{HA_\\zeta}\\,\\,S_{new\\rm} "
-          << "\\frac{d}{dz}(Q/\\rho_\\gamma) "
-          << "(1+z)\\frac{d}{dz}(Q/\\rho_\\gamma) "
-          << "y "
-          << "\\mu "
-          << endl;
-    for (z_ind=0; z_ind<(int)zvec.size(); z_ind++)
-    {
-        double zz = zvec[z_ind];
-        ofile << zz << " "
-        << 1.0/(1.0+zz) << " "
-        << integrated_Sac[z_ind] << " "
-        << integrated_Sac[z_ind]*fabs(cosm.dtau_C_dz(zz))*(1+zz) << " "
-        << 4*integrated_Sac[z_ind]*fabs(cosm.dtau_C_dz(zz)) << " "
-        << (1+zz)*4*integrated_Sac[z_ind]*fabs(cosm.dtau_C_dz(zz)) << " "
-        << y_vec[z_ind] << " "
-        << mu_vec[z_ind] << " "
-        << endl;
-    }
-
-    ofile.close();
-    return;
-}
-
-void Aniso_heating_controller::dQ_dz_table(string name)
-{
-    generate_Sac();
-
-    ofstream ofile;
-    string fname = name + ".dat";
-    ofile.open(fname.c_str());
-    if(!ofile) throw_error("Aniso_heating_controller::dQ_dz_table", "Unable to open output file " + fname, 1);
-    ofile.precision(16);
-
-    for (z_ind=(int)zvec.size()-1; z_ind>=0; z_ind--)
-    {
-        double zz = zvec[z_ind];
-        ofile << zz << " "
-              << 4.0*integrated_Sac[z_ind]*fabs(cosm.dtau_C_dz(zz))
-              << endl;
-
-    }
-
-    ofile.close();
-    return;
-}
-
-*/
-
 //==================================================================================================
 // Functions for Aniso_heating_controller
 //==================================================================================================
@@ -2622,6 +2423,7 @@ double Aniso_heating_controller::raw_val_from_solution_data(Aniso_solution_data 
 {
     return entry.Sac();
 }
+
 void Aniso_heating_controller::fill_with_TC(double zmin)
 {
     if (zmin < 0) return;
@@ -2740,6 +2542,7 @@ double Aniso_Snew_controller::raw_val_from_solution_data(Aniso_solution_data ent
 {
     return entry.get_new_source_term();
 }
+
 void Aniso_Snew_controller::fill_with_TC(double zmin)
 {
     if (zmin < 0) return;
@@ -2763,10 +2566,12 @@ string Aniso_Snew_controller::output_header()
 //==================================================================================================
 // Functions for Aniso_sing_controller
 //==================================================================================================
-Aniso_sing_controller::Aniso_sing_controller(vector<double> zvec_in, int mult_to_show)
+Aniso_sing_controller::Aniso_sing_controller(vector<double> zvec_in, Cosmos cosmos, int mult_to_show)
 {
     zvec = zvec_in;
     multipoles_to_show = mult_to_show;
+    local_cosm_copy = cosmos;
+    cosm = &local_cosm_copy;
 }
 
 void Aniso_sing_controller::add_run(vector<Aniso_solution_data> entry, int index)
@@ -2804,6 +2609,46 @@ void Aniso_sing_controller::create_output_file(string name)
     ofile << solution_data[0].generate_header(multipoles_to_show) << endl;
     for (int j=0; j<(int)solution_data.size(); j++)
             ofile << solution_data[j].get_data_sstream(multipoles_to_show) << endl;
+
+    ofile.close();
+    return;
+}
+
+// Output file to test validity of analytic approximations
+void Aniso_sing_controller::analytic_approx_comp(string name)
+{
+
+    // Create Anisotropies object (contains analytic approx methods)
+    Cosmos cosm = Cosmos();
+    Anisotropies Aniso(local_cosm_copy);
+    Aniso.set_power_spectrum(0.96, 0, 0.05, 2.1e-9);
+    Aniso.set_perturbation_mode(0);
+    Aniso.set_verbosity_anisotropy(-1);
+    Aniso.kv = solution_data[0].get_k();
+
+    ofstream ofile;
+    string fname = name + ".dat";
+    ofile.open(fname.c_str());
+    if(!ofile) throw_error("CosmoTherm(Aniso_TKite)", "Unable to open output file " + fname, 1);
+    ofile.precision(16);
+
+    ofile << "# z"
+          << " $\\Theta_0$ $\\Theta^{\\rm\\,approx}_0$"
+          << " $\\Theta_1$ $\\Theta^{\\rm\\,approx}_1$"
+          << " $\\Theta_2$ $\\Theta^{\\rm\\,approx}_2$"
+          << " $\\Phi$ $\\Phi^{\\rm\\,approx}$"
+          << endl;
+    for (int j=0; j<(int)solution_data.size(); j++)
+            ofile << solution_data[j].get_z()
+                  << " " << solution_data[j].get_Theta(0)
+                  << " " << Aniso.Theta0_f(solution_data[j].get_z(), solution_data[j].get_k())
+                  << " " << solution_data[j].get_Theta(1)
+                  << " " << Aniso.Theta1_f(solution_data[j].get_z(), solution_data[j].get_k())
+                  << " " << solution_data[j].get_Theta(2)
+                  << " " << Aniso.Theta2_f(solution_data[j].get_z(), solution_data[j].get_k())
+                  << " " << solution_data[j].get_phi()
+                  << " " << Aniso.Phi_f(solution_data[j].get_z(), solution_data[j].get_k())
+                  << endl;
 
     ofile.close();
     return;

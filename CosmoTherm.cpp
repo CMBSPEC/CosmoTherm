@@ -385,7 +385,7 @@ int main(int narg, char *args[])
 
         Integral_data_k IDk;
         IDk.kvals.push_back(parameters.k/const_Mpc);
-        Aniso_sing_controller output_controller(zvec);
+        Aniso_sing_controller output_controller(zvec, cosmos);
 
         // Create Anisotropies object (contains solver methods)
         double A0=SPDE_pars.def_PDE_vars.A0;
@@ -401,14 +401,15 @@ int main(int narg, char *args[])
 
         vector<Aniso_solution_data> solution_data;
         Aniso.solve_anisotropy_TKite(output_controller.get_zvec(),
-                                     IDk.kvals[0]*const_Mpc,
-                                     solution_data,
-                                     parameters.lmax, parameters.lmax,
-                                     false);
+                                    IDk.kvals[0]*const_Mpc,
+                                    solution_data,
+                                    parameters.lmax, parameters.lmax,
+                                    false);
 
         // Add data to output controller
         output_controller.add_run(solution_data, 0);
         output_controller.create_output_file(parameters.path + "k." + parameters.addname);
+        //output_controller.analytic_approx_comp(parameters.path + "analytic_k_" + int_to_string(i) + ".dat");
     }
 
     else if(parameters.runmode=="Aniso_heating")
@@ -429,20 +430,19 @@ int main(int narg, char *args[])
                                     &IDk, &IDk.neval, &res);
 
         // Even spacing in logz space
-        // [TODO] Add zpts to the runfile
         vector<double> zvec(parameters.zpts);
         init_xarr(zstart, zend, &zvec[0], parameters.zpts, 1);
 
         // Create output controller object (Contains data and all output methods)
-        //Aniso_heating_controller output_controller(zvec, IDk, cosmos);
-        Aniso_Snew_controller output_controller(zvec, IDk, cosmos);
+        Aniso_heating_controller output_controller(zvec, IDk, cosmos);
+        //Aniso_Snew_controller output_controller(zvec, IDk, cosmos);
         output_controller.set_power_spectrum(SPDE_pars.def_PDE_vars.nS,
                                              SPDE_pars.def_PDE_vars.nrun,
                                              SPDE_pars.def_PDE_vars.k0,
                                              SPDE_pars.def_PDE_vars.A0);
 
 #ifdef OPENMP_ACTIVATED
-#pragma omp parallel for ordered default(none), schedule(dynamic,1), shared(IDk, output_controller, cout, parameters, cosmos, SPDE_pars)
+#pragma omp parallel for ordered default(none), schedule(dynamic,2), shared(IDk, output_controller, cout, parameters, cosmos, SPDE_pars)
 #endif
         for (int i=0; i<(int)IDk.kvals.size(); i++)
         {
@@ -483,7 +483,7 @@ int main(int narg, char *args[])
         }
 
         output_controller.perform_integration();
-        //output_controller.fill_with_TC(parameters.TC_cutoff);
+        output_controller.fill_with_TC(parameters.TC_cutoff);
         output_controller.integrated_outputs(parameters.path + "int." + parameters.addname);
         //output_controller.dQ_dz_table(parameters.path + "dQdz." + parameters.addname);
     }
