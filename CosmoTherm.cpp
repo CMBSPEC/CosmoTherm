@@ -401,10 +401,10 @@ int main(int narg, char *args[])
 
         vector<Aniso_solution_data> solution_data;
         Aniso.solve_anisotropy_TKite(output_controller.get_zvec(),
-                                     IDk.kvals[0]*const_Mpc,
-                                     solution_data,
-                                     parameters.lmax, parameters.lmax,
-                                     false);
+                                    IDk.kvals[0]*const_Mpc,
+                                    solution_data,
+                                    parameters.lmax, parameters.lmax,
+                                    false);
 
         // Add data to output controller
         output_controller.add_run(solution_data, 0);
@@ -442,7 +442,7 @@ int main(int narg, char *args[])
                                              SPDE_pars.def_PDE_vars.A0);
 
 #ifdef OPENMP_ACTIVATED
-#pragma omp parallel for ordered default(none), schedule(dynamic,1), shared(IDk, output_controller, cout, parameters, cosmos, SPDE_pars)
+#pragma omp parallel for ordered default(none), schedule(dynamic,2), shared(IDk, output_controller, cout, parameters, cosmos, SPDE_pars)
 #endif
         for (int i=0; i<(int)IDk.kvals.size(); i++)
         {
@@ -483,7 +483,7 @@ int main(int narg, char *args[])
         }
 
         output_controller.perform_integration();
-        //output_controller.fill_with_TC(parameters.TC_cutoff);
+        output_controller.fill_with_TC(parameters.TC_cutoff);
         output_controller.integrated_outputs(parameters.path + "int." + parameters.addname);
         //output_controller.dQ_dz_table(parameters.path + "dQdz." + parameters.addname);
     }
