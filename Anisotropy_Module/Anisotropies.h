@@ -318,6 +318,12 @@ class integrated_quantity_base
     vector<double> get_zvec(){ return zvec; }
 
     // Physics functions
+    vector<double> y_amplitude();
+    vector<double> mu_amplitude();
+    double total_y();
+    double total_mu();
+
+    // Physics functions
     vector<double> get_integrated_vals(){ perform_integration(); return integrated_vals; }
 
     // Output functions
@@ -339,10 +345,6 @@ class Aniso_heating_controller: public integrated_quantity_base
     // Accessor functions
     double raw_val_from_solution_data(Aniso_solution_data entry);
     void fill_with_TC(double zmin=-1);
-
-    // Physics functions
-    vector<double> y_amplitude();
-    vector<double> mu_amplitude();
 
     // Output functions
     void integrated_outputs(string name);
@@ -366,6 +368,9 @@ class Aniso_Snew_controller: public integrated_quantity_base
 
     // Output functions
     string output_header();
+
+    // Output functions
+    void integrated_outputs(string name);
 };
 
 #endif

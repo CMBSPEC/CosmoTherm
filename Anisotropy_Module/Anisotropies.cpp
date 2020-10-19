@@ -1846,7 +1846,7 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> zoutput, double k_inv_M
             define_initial_conditions(ze, kv*eta_spl(ze), &(Sz.y[0]), neq);
             update_Anisotropy_z_data(ze, Az);
 
-            if (kv*cosm->r_s(ze) > 0.005)
+            if (true)//(kv*cosm->r_s(ze) > 0.005)
             {
                 evolution_stage++;
                 ODE_Solver_info.reset_Solver_Info();
@@ -1868,6 +1868,7 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> zoutput, double k_inv_M
             if (ze>2000 && kv > 3*cosm->k_D(ze))
             {
                 evolution_stage++;
+                Sz.y[index_gamma+0] = 0;
                 if (verbosity > 0) cout << "Mode fully damped at z=" << ze << endl;
             }
         }
@@ -2200,10 +2201,10 @@ Aniso_solution_data::Aniso_solution_data(const ODE_solver_Solution &S_sol, Aniso
     new_source_term = Aniso.Az.kappa*(del_rho_m0+4.0*del_rho_r0)-k*k*phi;
     new_source_term /= 3.0*Aniso.Az.Hc;
     new_source_term += Aniso.Az.Hc*psi;
-    new_source_term *= Aniso.Az.deta_dz;
 
     // S_new = 4*Theta[0]*phi'/H/dtaudz
-    new_source_term *= 4*Theta[0];///Aniso.Az.Hc;///Aniso.cosm->dtau_C_dz(z);
+    //new_source_term *= Theta[0]/Aniso.Az.Hc;///Aniso.cosm->dtau_C_dz(z);
+    new_source_term *= -Theta[0]*Aniso.cosm->deta_dz(z)*Aniso.cosm->dz_dt(z);
 
     return;
 }
@@ -2363,7 +2364,7 @@ void integrated_quantity_base::perform_integration()
         Integrate_using_Chebyshev(IDk.lgkmin, IDk.lgkmax, -IDk.pmax, 1.0, 1.0,
                                   [](double k_search, void *pars) -> double
                                   {
-                                      Aniso_heating_controller *d = (Aniso_heating_controller *)pars;
+                                      integrated_quantity_base *d = (integrated_quantity_base *)pars;
                                       double k = d->IDk.kvals[d->k_ind];
                                       double rVal = d->raw_vals[d->k_ind][d->z_ind];
                                       rVal *= FOURPI*d->P_zeta(k)*pow(k/TWOPI, 3);
@@ -2376,6 +2377,80 @@ void integrated_quantity_base::perform_integration()
     }
 
     return;
+}
+
+vector<double> integrated_quantity_base::y_amplitude()
+{
+    perform_integration();
+    vector<double> rVec;
+
+    for (z_ind=0; z_ind<(int)zvec.size(); z_ind++)
+        rVec.push_back( 0.25*4.0*integrated_vals[z_ind]
+                            *SD_branching_ratio_y(zvec[z_ind])
+                            *fabs(cosm.dtau_C_dz(zvec[z_ind])) );
+
+    return rVec;
+}
+
+vector<double> integrated_quantity_base::mu_amplitude()
+{
+    perform_integration();
+    vector<double> rVec;
+
+    for (z_ind=0; z_ind<(int)zvec.size(); z_ind++)
+        rVec.push_back( 1.401*4.0*integrated_vals[z_ind]
+                                 *SD_branching_ratio_mu(zvec[z_ind])
+                                 *fabs(cosm.dtau_C_dz(zvec[z_ind])) );
+
+    return rVec;
+}
+
+double integrated_quantity_base::total_y()
+{
+    perform_integration();
+    double rval;
+    int throw_away;
+    // Integarate using a lambda function, which passes in this object as optional void *pars
+    Integrate_using_Chebyshev(log(zvec[zvec.size()-1]), log(zvec[0]), -13, 1e-10, 1e-15,
+                              [](double z_search, void *pars) -> double
+                              {
+                                  integrated_quantity_base *d = (integrated_quantity_base *)pars;
+                                  unsigned long index = 0;
+                                  locate_JC(&d->zvec[0], d->zvec.size(), exp(z_search), &index);
+                                  double rVal = 0.25*4.0*d->integrated_vals[index]
+                                                *SD_branching_ratio_y(d->zvec[index])
+                                                *fabs(d->cosm.dtau_C_dz(d->zvec[index]))
+                                                *d->zvec[index];
+                                                ///d->cosm.dz_dt(d->zvec[index]);
+                                  return rVal;
+                              },
+                              this,
+                              &throw_away, &rval);
+    return rval;
+}
+
+double integrated_quantity_base::total_mu()
+{
+    perform_integration();
+    double rval;
+    int throw_away;
+    // Integarate using a lambda function, which passes in this object as optional void *pars
+    Integrate_using_Chebyshev(log(zvec[zvec.size()-1]), log(zvec[0]), -13, 1.0, 1.0,
+                              [](double z_search, void *pars) -> double
+                              {
+                                  integrated_quantity_base *d = (integrated_quantity_base *)pars;
+                                  unsigned long index = 0;
+                                  locate_JC(&d->zvec[0], d->zvec.size(), exp(z_search), &index);
+                                  double rVal = 1.401*4.0*d->integrated_vals[index]
+                                                *SD_branching_ratio_mu(d->zvec[index])
+                                                *fabs(d->cosm.dtau_C_dz(d->zvec[index]))
+                                                *d->zvec[index];
+                                                ///d->cosm.dz_dt(d->zvec[index]);
+                                  return rVal;
+                              },
+                              this,
+                              &throw_away, &rval);
+    return rval;
 }
 
 string integrated_quantity_base::output_header()
@@ -2438,32 +2513,6 @@ void Aniso_heating_controller::fill_with_TC(double zmin)
     return;
 }
 
-vector<double> Aniso_heating_controller::y_amplitude()
-{
-    perform_integration();
-    vector<double> rVec;
-
-    for (z_ind=0; z_ind<(int)zvec.size(); z_ind++)
-        rVec.push_back( 0.25*4.0*integrated_vals[z_ind]
-                            *SD_branching_ratio_y(zvec[z_ind])
-                            *fabs(cosm.dtau_C_dz(zvec[z_ind])) );
-
-    return rVec;
-}
-
-vector<double> Aniso_heating_controller::mu_amplitude()
-{
-    perform_integration();
-    vector<double> rVec;
-
-    for (z_ind=0; z_ind<(int)zvec.size(); z_ind++)
-        rVec.push_back( 1.401*4.0*integrated_vals[z_ind]
-                                 *SD_branching_ratio_mu(zvec[z_ind])
-                                 *fabs(cosm.dtau_C_dz(zvec[z_ind])) );
-
-    return rVec;
-}
-
 // Output function that returns data integrated over kmodes
 void Aniso_heating_controller::integrated_outputs(string name)
 {
@@ -2494,8 +2543,8 @@ void Aniso_heating_controller::integrated_outputs(string name)
         << 1.0/(1.0+zz) << " "
         << integrated_vals[z_ind] << " "
         << integrated_vals[z_ind]*fabs(cosm.dtau_C_dz(zz))*(1+zz) << " "
-        << 4*integrated_vals[z_ind]*fabs(cosm.dtau_C_dz(zz)) << " "
-        << (1+zz)*4*integrated_vals[z_ind]*fabs(cosm.dtau_C_dz(zz)) << " "
+        << 4.0*integrated_vals[z_ind]*fabs(cosm.dtau_C_dz(zz)) << " "
+        << (1+zz)*4.0*integrated_vals[z_ind]*fabs(cosm.dtau_C_dz(zz)) << " "
         << y_vec[z_ind] << " "
         << mu_vec[z_ind] << " "
         << endl;
@@ -2561,6 +2610,47 @@ void Aniso_Snew_controller::fill_with_TC(double zmin)
 string Aniso_Snew_controller::output_header()
 {
     return "# z a S_{new\\rm} \\frac{\\dot{\\tau}}{HA_\\zeta}\\,\\,S_{new\\rm} ";
+}
+
+// Output function that returns data integrated over kmodes
+void Aniso_Snew_controller::integrated_outputs(string name)
+{
+    ofstream ofile;
+    string fname = name + ".dat";
+    ofile.open(fname.c_str());
+    if(!ofile) throw_error("Aniso_heating_controller::integrated_outputs", "Unable to open output file " + fname, 1);
+    ofile.precision(16);
+
+    perform_integration();
+    vector<double> y_vec = y_amplitude();
+    vector<double> mu_vec = mu_amplitude();
+
+    ofile << "# "
+          << "z "
+          << "a "
+          << "S_{ac\\rm} "
+          << "\\frac{\\dot{\\tau}}{HA_\\zeta}\\,\\,S_{ac} "
+          << "\\frac{d}{dz}(Q/\\rho_\\gamma) "
+          << "(1+z)\\frac{d}{dz}(Q/\\rho_\\gamma) "
+          << "y "
+          << "\\mu "
+          << endl;
+    for (z_ind=0; z_ind<(int)zvec.size(); z_ind++)
+    {
+        double zz = zvec[z_ind];
+        ofile << zz << " "
+        << 1.0/(1.0+zz) << " "
+        << integrated_vals[z_ind] << " "
+        << integrated_vals[z_ind]*fabs(cosm.dtau_C_dz(zz))*(1+zz) << " "
+        << 4*integrated_vals[z_ind]*fabs(cosm.dtau_C_dz(zz)) << " "
+        << (1+zz)*4*integrated_vals[z_ind]*fabs(cosm.dtau_C_dz(zz)) << " "
+        << y_vec[z_ind] << " "
+        << mu_vec[z_ind] << " "
+        << endl;
+    }
+
+    ofile.close();
+    return;
 }
 
 //==================================================================================================

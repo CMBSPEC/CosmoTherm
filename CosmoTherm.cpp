@@ -434,15 +434,15 @@ int main(int narg, char *args[])
         init_xarr(zstart, zend, &zvec[0], parameters.zpts, 1);
 
         // Create output controller object (Contains data and all output methods)
-        Aniso_heating_controller output_controller(zvec, IDk, cosmos);
-        //Aniso_Snew_controller output_controller(zvec, IDk, cosmos);
+        //Aniso_heating_controller output_controller(zvec, IDk, cosmos);
+        Aniso_Snew_controller output_controller(zvec, IDk, cosmos);
         output_controller.set_power_spectrum(SPDE_pars.def_PDE_vars.nS,
                                              SPDE_pars.def_PDE_vars.nrun,
                                              SPDE_pars.def_PDE_vars.k0,
                                              SPDE_pars.def_PDE_vars.A0);
 
 #ifdef OPENMP_ACTIVATED
-#pragma omp parallel for ordered default(none), schedule(dynamic,2), shared(IDk, output_controller, cout, parameters, cosmos, SPDE_pars)
+#pragma omp parallel for ordered default(none), schedule(dynamic,1), shared(IDk, output_controller, cout, parameters, cosmos, SPDE_pars)
 #endif
         for (int i=0; i<(int)IDk.kvals.size(); i++)
         {
@@ -483,8 +483,11 @@ int main(int narg, char *args[])
         }
 
         output_controller.perform_integration();
-        output_controller.fill_with_TC(parameters.TC_cutoff);
+        //output_controller.fill_with_TC(parameters.TC_cutoff);
         output_controller.integrated_outputs(parameters.path + "int." + parameters.addname);
+        cout << output_controller.total_y()
+             << " " << output_controller.total_mu()
+             << endl;
         //output_controller.dQ_dz_table(parameters.path + "dQdz." + parameters.addname);
     }
 
@@ -503,8 +506,8 @@ int main(int narg, char *args[])
         vector<double> zvec(parameters.zpts);
         init_xarr(zstart, zend, &zvec[0], parameters.zpts, 1);
 
-        Aniso_Snew_controller output_controller(zvec, IDk, cosmos);
-        //Aniso_heating_controller output_controller(zvec, IDk, cosmos);
+        Aniso_heating_controller output_controller(zvec, IDk, cosmos);
+        //Aniso_Snew_controller output_controller(zvec, IDk, cosmos);
         output_controller.set_power_spectrum(SPDE_pars.def_PDE_vars.nS,
                                              SPDE_pars.def_PDE_vars.nrun,
                                              SPDE_pars.def_PDE_vars.k0,
@@ -512,6 +515,9 @@ int main(int narg, char *args[])
 
         output_controller.fill_with_TC(0);
         output_controller.integrated_outputs(parameters.path + "int." + parameters.addname);
+        cout << output_controller.total_y()
+             << " " << output_controller.total_mu()
+             << endl;
         //output_controller.dQ_dz_table(parameters.path + "dQdz." + parameters.addname);
     }
 
