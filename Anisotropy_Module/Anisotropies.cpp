@@ -217,6 +217,12 @@ void Anisotropies::set_power_spectrum(double nS_in, double nrun_in,
     return;
 }
 
+double Anisotropies::Snew_approx(double z, double k)
+{
+    double dphi_dz = (Phi_f(0.9999*z,k)-Phi_f(1.0001*z,k))/0.0002/z;
+    return -4*(Theta0_f(z,k))*dphi_dz;
+}
+
 //==================================================================================================
 // definition of ODE system
 //==================================================================================================
@@ -2347,6 +2353,13 @@ void integrated_quantity_base::add_run(vector<Aniso_solution_data> entry, int in
 {
     for (int i=0; i<(int)entry.size(); i++)
         raw_vals[index].push_back(raw_val_from_solution_data(entry[i]));
+    return;
+}
+
+void integrated_quantity_base::add_run(vector<double> entry, int index)
+{
+    for (int i=0; i<(int)entry.size(); i++)
+        raw_vals[index].push_back(entry[i]);
     return;
 }
 

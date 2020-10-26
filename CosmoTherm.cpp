@@ -434,8 +434,8 @@ int main(int narg, char *args[])
         init_xarr(zstart, zend, &zvec[0], parameters.zpts, 1);
 
         // Create output controller object (Contains data and all output methods)
-        //Aniso_heating_controller output_controller(zvec, IDk, cosmos);
-        Aniso_Snew_controller output_controller(zvec, IDk, cosmos);
+        Aniso_heating_controller output_controller(zvec, IDk, cosmos);
+        //Aniso_Snew_controller output_controller(zvec, IDk, cosmos);
         output_controller.set_power_spectrum(SPDE_pars.def_PDE_vars.nS,
                                              SPDE_pars.def_PDE_vars.nrun,
                                              SPDE_pars.def_PDE_vars.k0,
@@ -472,6 +472,77 @@ int main(int narg, char *args[])
                                          solution_data,
                                          parameters.lmax, parameters.lmax,
                                          false);
+
+            // Add data to output controller
+            output_controller.add_run(solution_data, i);
+
+            // Print out status update
+            // (will be slightly out of order, but gives an idea of time)
+            cout << " " << i+1 << "/" << (int)IDk.kvals.size() << "~"
+                 << 100*(i+1)/(int)IDk.kvals.size() << "%" << endl;
+        }
+
+        output_controller.perform_integration();
+        output_controller.fill_with_TC(parameters.TC_cutoff);
+        output_controller.integrated_outputs(parameters.path + "int." + parameters.addname);
+        cout << output_controller.total_y()
+             << " " << output_controller.total_mu()
+             << endl;
+        //output_controller.dQ_dz_table(parameters.path + "dQdz." + parameters.addname);
+    }
+
+    else if(parameters.runmode=="Snew_approx")
+    {
+        print_message(" Starting perturbation computation");
+
+        parameters.path+="Aniso.";
+
+        Integral_data_k IDk;
+        IDk.pmax=(int)(log(1.0*parameters.kpts)/log(2.0)+1);
+        IDk.lgkmin=log(parameters.kmin/const_Mpc);
+        IDk.lgkmax=log(parameters.kmax/const_Mpc);
+
+        // Let Chebyshev choose k spacing
+        double res=0.0;
+        Integrate_using_Chebyshev(IDk.lgkmin, IDk.lgkmax, -IDk.pmax, 1.0, 1.0,
+                                    func_kval,
+                                    &IDk, &IDk.neval, &res);
+
+        // Even spacing in logz space
+        vector<double> zvec(parameters.zpts);
+        init_xarr(zstart, zend, &zvec[0], parameters.zpts, 1);
+
+        // Create output controller object (Contains data and all output methods)
+        //Aniso_heating_controller output_controller(zvec, IDk, cosmos);
+        Aniso_Snew_controller output_controller(zvec, IDk, cosmos);
+        output_controller.set_power_spectrum(SPDE_pars.def_PDE_vars.nS,
+                                             SPDE_pars.def_PDE_vars.nrun,
+                                             SPDE_pars.def_PDE_vars.k0,
+                                             SPDE_pars.def_PDE_vars.A0);
+
+         // Create Anisotropies object (contains solver methods)
+         double A0=SPDE_pars.def_PDE_vars.A0;
+         double nS=SPDE_pars.def_PDE_vars.nS;
+         double n_run=SPDE_pars.def_PDE_vars.nrun;
+         double k0=SPDE_pars.def_PDE_vars.k0;
+         Anisotropies Aniso = Anisotropies(cosmos);
+         Aniso.set_power_spectrum(nS, n_run, k0, A0);
+         Aniso.set_perturbation_mode(parameters.pertmode);
+         Aniso.set_verbosity_anisotropy(parameters.verbosity);
+         Aniso.kv=1.0;
+
+#ifdef OPENMP_ACTIVATED
+#pragma omp parallel for ordered default(none), schedule(dynamic,1), shared(Aniso, IDk, output_controller, cout, parameters, cosmos, SPDE_pars)
+#endif
+        for (int i=0; i<(int)IDk.kvals.size(); i++)
+        {
+            // Create output vector
+            vector<double> solution_data;
+            // Run simulation
+            for (int j=0; j<(int)output_controller.get_zvec().size(); j++)
+            {
+                solution_data.push_back( Aniso.Snew_approx(output_controller.get_zvec()[j], IDk.kvals[i]) );
+            }
 
             // Add data to output controller
             output_controller.add_run(solution_data, i);

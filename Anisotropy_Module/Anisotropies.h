@@ -149,6 +149,7 @@ public:
     double Theta0_f(double z, double k);
     double Theta1_f(double z, double k);
     double Theta2_f(double z, double k);
+    double Snew_approx(double z, double k);
     //
     double Get_nS(){ return nS; }
     double Get_nrun(){ return n_run; }
@@ -314,6 +315,7 @@ class integrated_quantity_base
                             double k0_in, double A_zeta_in=1.0);
     virtual double raw_val_from_solution_data(Aniso_solution_data entry) = 0;
     void add_run(vector<Aniso_solution_data> entry, int index);
+    void add_run(vector<double> entry, int index);
     void perform_integration();
     vector<double> get_zvec(){ return zvec; }
 
