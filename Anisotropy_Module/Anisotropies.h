@@ -146,9 +146,11 @@ public:
     double P_zeta(double k);
     //
     double Phi_f(double z, double k);
+    double dphi_f_dz(double z, double k);
     double Theta0_f(double z, double k);
     double Theta1_f(double z, double k);
     double Theta2_f(double z, double k);
+    double Theta0_f_crossing(double z, double k);
     double Snew_approx(double z, double k);
     //
     double Get_nS(){ return nS; }
@@ -199,6 +201,7 @@ class Aniso_solution_data
     double psi;
     double ns, nrun;
     double new_source_term;
+    double new_source_term_approx;
 
     public:
     // Constructors

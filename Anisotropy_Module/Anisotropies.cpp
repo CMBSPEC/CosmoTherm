@@ -149,6 +149,19 @@ double Anisotropies::Phi_f(double z, double k)
     return 3.0*Phi0*(sin(keta3)-keta3*cos(keta3))/keta3/keta3/keta3;
 }
 
+double Anisotropies::dphi_f_dz(double z, double k)
+{
+    double keta3 = k*eta_spl(z)/sqrt(3.0);
+    double keta = k*eta_spl(z);
+
+    double C=0.5; // 2*C==xi in WMAP papers
+    double R_Nu=cosm->R_Nu(1.0e+16);
+    double Psi=20.0*C/(15.0+4.0*R_Nu);
+    double Phi0=-(1.0+0.4*R_Nu)*Psi;
+
+    return cosm->deta_dz(z)*3.0*k*Phi0*(9.0*keta*cos(keta3)+sqrt(3.0)*(-9+keta*keta)*sin(keta3))/keta/keta/keta/keta;
+}
+
 double Anisotropies::Theta0_f(double z, double k)
 {
     double rs=cosm->r_s(z), Diff=exp(-pow(k/kD_spl(z), 2));
@@ -200,6 +213,11 @@ double Anisotropies::Theta2_f(double z, double k)
     return 4.0/9.0*k/taud*Theta1_f(z, k);
 }
 
+double Anisotropies::Theta0_f_crossing(double z, double k)
+{
+     return -2.0*10.0/(15.0+4.0*cosm->R_Nu(1e10))/4.0 - Phi_f(z,k) + Phi_f(1e10,k);
+}
+
 double Anisotropies::P_zeta(double k)
 {
     //if(k<=1.0/const_Mpc) return 2.0*PI2*1.0e-20*pow(k/k0, nS-1.0+n_run*0.5*log(k/k0))/k/k/k;
@@ -219,8 +237,7 @@ void Anisotropies::set_power_spectrum(double nS_in, double nrun_in,
 
 double Anisotropies::Snew_approx(double z, double k)
 {
-    double dphi_dz = (Phi_f(0.9999*z,k)-Phi_f(1.0001*z,k))/0.0002/z;
-    return -4*(Theta0_f(z,k))*dphi_dz;
+    return 4*Theta0_f_crossing(z,k)*dphi_f_dz(z,k);
 }
 
 //==================================================================================================
@@ -2211,6 +2228,7 @@ Aniso_solution_data::Aniso_solution_data(const ODE_solver_Solution &S_sol, Aniso
     // S_new = 4*Theta[0]*phi'/H/dtaudz
     //new_source_term *= Theta[0]/Aniso.Az.Hc;///Aniso.cosm->dtau_C_dz(z);
     new_source_term *= -Theta[0]*Aniso.cosm->deta_dz(z)*Aniso.cosm->dz_dt(z);
+    new_source_term_approx = Aniso.Snew_approx(z,k);
 
     return;
 }
@@ -2239,6 +2257,7 @@ vector<double> Aniso_solution_data::get_data_vec(int mult_to_show)
     rVec.push_back(psi);
     rVec.push_back(Sac());
     rVec.push_back(new_source_term);
+    rVec.push_back(new_source_term_approx);
 
     return rVec;
 }
@@ -2299,7 +2318,8 @@ string Aniso_solution_data::generate_header(int mult_to_show)
 
     rVal << " \\Psi";
     rVal << " \\mathcal{S}_{ac\\rm}";
-    rVal << " \\dot{\\tau}\\mathcal{S}_{new\\rm}";
+    rVal << " \\mathcal{S}_{new\\rm}";
+    rVal << " \\mathcal{S}_{new,approx\\rm}";
 
     return rVal.str();
 }
@@ -2737,20 +2757,26 @@ void Aniso_sing_controller::analytic_approx_comp(string name)
 
     ofile << "# z"
           << " $\\Theta_0$ $\\Theta^{\\rm\\,approx}_0$"
+          << " $\\Theta_0$ $\\Theta^{\\rm\\,crossing}_0$"
           << " $\\Theta_1$ $\\Theta^{\\rm\\,approx}_1$"
           << " $\\Theta_2$ $\\Theta^{\\rm\\,approx}_2$"
           << " $\\Phi$ $\\Phi^{\\rm\\,approx}$"
+          << " $\\mathcal{S}_{new\\rm}$ $\\mathcal{S}_{new,approx\\rm}$"
           << endl;
     for (int j=0; j<(int)solution_data.size(); j++)
             ofile << solution_data[j].get_z()
                   << " " << solution_data[j].get_Theta(0)
                   << " " << Aniso.Theta0_f(solution_data[j].get_z(), solution_data[j].get_k())
+                  << " " << solution_data[j].get_Theta(0)
+                  << " " << Aniso.Theta0_f_crossing(solution_data[j].get_z(), solution_data[j].get_k())
                   << " " << solution_data[j].get_Theta(1)
                   << " " << Aniso.Theta1_f(solution_data[j].get_z(), solution_data[j].get_k())
                   << " " << solution_data[j].get_Theta(2)
                   << " " << Aniso.Theta2_f(solution_data[j].get_z(), solution_data[j].get_k())
                   << " " << solution_data[j].get_phi()
                   << " " << Aniso.Phi_f(solution_data[j].get_z(), solution_data[j].get_k())
+                  << " " << solution_data[j].get_new_source_term()
+                  << " " << Aniso.Snew_approx(solution_data[j].get_z(), solution_data[j].get_k())
                   << endl;
 
     ofile.close();
