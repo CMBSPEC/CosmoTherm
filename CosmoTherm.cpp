@@ -482,9 +482,10 @@ int main(int narg, char *args[])
                  << 100*(i+1)/(int)IDk.kvals.size() << "%" << endl;
         }
 
-        output_controller.perform_integration();
-        output_controller.fill_with_TC(parameters.TC_cutoff);
-        output_controller.integrated_outputs(parameters.path + "int." + parameters.addname);
+        output_controller.perform_k_integration();
+        //output_controller.fill_with_TC(parameters.TC_cutoff);
+        //output_controller.integrated_outputs(parameters.path + "int." + parameters.addname);
+        output_controller.output_z_integrated_vals(parameters.path + "window." + parameters.addname);
         cout << output_controller.total_y()
              << " " << output_controller.total_mu()
              << endl;
@@ -553,7 +554,7 @@ int main(int narg, char *args[])
                  << 100*(i+1)/(int)IDk.kvals.size() << "%" << endl;
         }
 
-        output_controller.perform_integration();
+        output_controller.perform_k_integration();
         //output_controller.fill_with_TC(parameters.TC_cutoff);
         output_controller.integrated_outputs(parameters.path + "int." + parameters.addname);
         cout << output_controller.total_y()

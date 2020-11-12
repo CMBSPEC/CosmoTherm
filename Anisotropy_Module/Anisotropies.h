@@ -299,7 +299,8 @@ class integrated_quantity_base
     Integral_data_k IDk;
     Cosmos cosm;
     double ns, nrun, k0, A_zeta;
-    vector<double> integrated_vals;
+    vector<double> k_integrated_vals;
+    vector<double> z_integrated_vals;
     // Main data here in format data[k][z]
     vector<vector<double> > raw_vals;
 
@@ -319,7 +320,8 @@ class integrated_quantity_base
     virtual double raw_val_from_solution_data(Aniso_solution_data entry) = 0;
     void add_run(vector<Aniso_solution_data> entry, int index);
     void add_run(vector<double> entry, int index);
-    void perform_integration();
+    void perform_k_integration();
+    void perform_z_integration();
     vector<double> get_zvec(){ return zvec; }
 
     // Physics functions
@@ -329,11 +331,13 @@ class integrated_quantity_base
     double total_mu();
 
     // Physics functions
-    vector<double> get_integrated_vals(){ perform_integration(); return integrated_vals; }
+    vector<double> get_k_integrated_vals(){ perform_k_integration(); return k_integrated_vals; }
+    vector<double> get_z_integrated_vals(){ perform_z_integration(); return z_integrated_vals; }
 
     // Output functions
     virtual string output_header();
     virtual void integrated_outputs(string name);
+    void output_z_integrated_vals(string name);
 };
 
 class Aniso_heating_controller: public integrated_quantity_base
