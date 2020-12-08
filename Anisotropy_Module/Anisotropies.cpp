@@ -2227,7 +2227,7 @@ Aniso_solution_data::Aniso_solution_data(const ODE_solver_Solution &S_sol, Aniso
 
     // S_new = 4*Theta[0]*phi'/H/dtaudz
     //new_source_term *= Theta[0]/Aniso.Az.Hc;///Aniso.cosm->dtau_C_dz(z);
-    new_source_term *= -Theta[0]*Aniso.cosm->deta_dz(z)*Aniso.cosm->dz_dt(z);
+    new_source_term *= -Theta[0]*Aniso.cosm->deta_dz(z);//*Aniso.cosm->dz_dt(z);
     new_source_term_approx = Aniso.Snew_approx(z,k);
 
     return;
