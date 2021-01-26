@@ -36,6 +36,7 @@
 #include "parser.h"
 #include "Cosmos.h"
 #include "Anisotropies.h"
+#include "GW_evolution.h"
 #include "Integration_routines.h"
 #include "Anisotropies_ancillary_functions.h"
 #include <gsl/gsl_sort_double.h>
@@ -592,7 +593,21 @@ int main(int narg, char *args[])
              << endl;
         //output_controller.dQ_dz_table(parameters.path + "dQdz." + parameters.addname);
     }
+    //=======================================================================================
+    else if(parameters.runmode=="GW_transfer")
+    {
+        print_message(" Starting GW transfer computation");
 
+        parameters.path+="GW.";
+
+        // Even spacing in logz space
+        vector<double> etavec(parameters.zpts);
+        init_xarr(cosmos.eta(SPDE_pars.zs)/const_Mpc, cosmos.eta(SPDE_pars.ze)/const_Mpc, &etavec[0], parameters.zpts, 1);
+
+        GW_evol GW_obj(cosmos, etavec, parameters.k, SPDE_pars.zs);
+        GW_obj.solve_transfer();
+        GW_obj.write_output(parameters.path + parameters.addname);
+    }
     //=======================================================================================
     else if(parameters.runmode=="Aniso_sing_old")
     {

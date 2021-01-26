@@ -2560,7 +2560,7 @@ void integrated_quantity_base::output_z_integrated_vals(string name)
 
     // Find indices for correct order of data
     vector<int> indices(IDk.kvals.size());
-    iota(indices.begin(), indices.end(), 0);
+    //iota(indices.begin(), indices.end(), 0);
 
     sort(indices.begin(), indices.end(), [this](int x, int y){ return IDk.kvals[x] < IDk.kvals[y]; } );
 
