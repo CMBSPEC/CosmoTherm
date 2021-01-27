@@ -605,7 +605,7 @@ int main(int narg, char *args[])
         init_xarr(cosmos.eta(SPDE_pars.zs)/const_Mpc, cosmos.eta(SPDE_pars.ze)/const_Mpc, &etavec[0], parameters.zpts, 1);
 
         GW_evol GW_obj(cosmos, etavec, parameters.k, SPDE_pars.zs);
-        GW_obj.solve_transfer();
+        GW_obj.solve_transfer_N_times(15, parameters.path, parameters.addname);
         GW_obj.write_output(parameters.path + parameters.addname);
     }
     //=======================================================================================
