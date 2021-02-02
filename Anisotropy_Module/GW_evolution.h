@@ -16,13 +16,12 @@ using namespace std;
 class GW_evol
 {
 public:
-    double H, Om_m, Om_rel, Om_L, H0, kv, z_start, eta_nu, z_eq, eta_eq;
+    double H, Om_m, Om_rel, Om_L, H0, kv, a_start, eta_nu, z_eq, eta_eq;
     int verbosity, mem_index_nu_damping;
     vector<double> eta_vals, a_vals, h_vals, hprime_vals, prev_hprime_vals;
     Cosmos cosmos;
 
-    GW_evol(Cosmos &cosmos_in, vector<double> etavec_in,
-            double k_in, double z_start_in);
+    GW_evol(Cosmos &cosmos_in, int zpts_in, double k_in);
 
     ~GW_evol();
 

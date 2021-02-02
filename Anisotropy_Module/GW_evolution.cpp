@@ -21,21 +21,11 @@
 using namespace std;
 using namespace ODE_solver;
 
-GW_evol::GW_evol(Cosmos &cosmos_in, vector<double> etavec_in,
-                 double k_in, double z_start_in)
+GW_evol::GW_evol(Cosmos &cosmos_in, int zpts_in, double k_in)
 {
-    for (int i=0; i<(int)etavec_in.size(); i++)
-        eta_vals.push_back(etavec_in[i]);
-    int length = eta_vals.size();
-    h_vals.resize(length, 0.0);
-    hprime_vals.resize(length, 0.0);
-    prev_hprime_vals.resize(length, 0.0);
-    a_vals.resize(length, 0.0);
-    kv = k_in;
     cosmos = cosmos_in;
-    z_start = z_start_in;
+    kv = k_in;
 
-    // TODO: Get these from cosmos
     H0 = cosmos.Get_H0()*const_Mpc*1.0e-5/3.0e+5;
     Om_m = cosmos.Get_O_m();
     Om_rel = cosmos.Get_O_rel();
@@ -44,6 +34,18 @@ GW_evol::GW_evol(Cosmos &cosmos_in, vector<double> etavec_in,
     z_eq = cosmos.get_z_eq();
     eta_eq = cosmos.get_eta_eq();
     eta_nu = cosmos.eta(1.0e+6/cosmos.Get_T_CMB0_eV())/const_Mpc;
+
+    double eta_start = 0.001/kv;
+    double eta_end = min(pow(3.0e+11, 0.5)/kv, cosmos.eta(0.0)/const_Mpc);
+    eta_vals.resize(zpts_in, 0.0);
+    init_xarr(eta_start, eta_end, &eta_vals[0], zpts_in, 1);
+
+    a_start = eta_start*H0*pow(Om_rel, 0.5);
+
+    h_vals.resize(zpts_in, 0.0);
+    hprime_vals.resize(zpts_in, 0.0);
+    prev_hprime_vals.resize(zpts_in, 0.0);
+    a_vals.resize(zpts_in, 0.0);
 
     mem_index_nu_damping = -1;
 
@@ -78,7 +80,7 @@ void GW_evol::define_initial_conditions(double *y)
 {
     y[0] = 1.0;
     y[1] = 0.0;
-    y[2] = 1.0/(1.0+z_start);
+    y[2] = a_start;
     return;
 }
 
@@ -117,8 +119,8 @@ void GW_evol::solve_transfer()
     Sz.dy.resize(neq, 0.0);
 
     // Initialize standard tolerance
-    tols.rel.resize(neq, 1.0e-4);
-    tols.abs.resize(neq, 1.0e-30);
+    tols.rel.resize(neq, 1.0e-5);
+    tols.abs.resize(neq, 1.0e-20);
 
     ODE_Solver_info.p = this;
 
@@ -284,10 +286,13 @@ vector<double> GW_evol::get_damping_vec()
         for (int j=0; j<i-1; j++)
         {
             // Make general parameter
-            if (eta_vals[j] > eta_nu)
-            rval += (eta_vals[j+1]-eta_vals[j])
-            *damping_kernal(kv, eta_f, eta_vals[j])
-            *hprime_vals[j];
+            if (eta_vals[j] < eta_nu)
+                continue;
+            rval += (eta_vals[j+1]-eta_vals[j])*(
+                damping_kernal(kv, eta_f, eta_vals[j])*hprime_vals[j]
+                +4*damping_kernal(kv, eta_f, (eta_vals[j]+eta_vals[j+1])/2.0)*(hprime_vals[j]+hprime_vals[j+1])/2.0
+                +damping_kernal(kv, eta_f, eta_vals[j+1])*hprime_vals[j+1]
+            )/6.0;
         }
         damping_vals[i] = prefac*rval;
     }
