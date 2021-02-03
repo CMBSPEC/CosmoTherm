@@ -601,10 +601,12 @@ int main(int narg, char *args[])
         parameters.path+="GW.";
 
         GW_evol GW_obj(cosmos, parameters.zpts, parameters.k);
-        GW_obj.verbosity = 2;
-        //GW_obj.solve_transfer_N_times(15, parameters.path, parameters.addname);
-        GW_obj.solve_transfer();
+        GW_obj.verbosity = 1;
+        //GW_obj.solve_transfer();
+        GW_obj.solve_transfer_N_times(5);
+        //GW_obj.solve_till_convergence();
         GW_obj.write_output(parameters.path + parameters.addname);
+        GW_obj.write_run_details(parameters.path + parameters.addname);
     }
     //=======================================================================================
     else if(parameters.runmode=="Aniso_sing_old")

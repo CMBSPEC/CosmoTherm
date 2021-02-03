@@ -18,7 +18,8 @@ class GW_evol
 public:
     double H, Om_m, Om_rel, Om_L, H0, kv, a_start, eta_nu, z_eq, eta_eq;
     int verbosity, mem_index_nu_damping;
-    vector<double> eta_vals, a_vals, h_vals, hprime_vals, prev_hprime_vals;
+    vector<double> eta_vals, a_vals, h_vals, hprime_vals;
+    vector<double> prev_hprime_vals, free_h_vals, free_hprime_vals;
     Cosmos cosmos;
 
     GW_evol(Cosmos &cosmos_in, int zpts_in, double k_in);
@@ -37,11 +38,11 @@ public:
 
     void solve_transfer();
 
-    void solve_transfer_N_times(int iterations, string path="None", string add="None");
+    void solve_transfer_N_times(int iterations);
+
+    void solve_till_convergence(double converg_lim=1.0e-10);
 
     double convergence_test();
-
-    void write_output(string name);
 
     static double approx_h(double k, double eta, double eta_eq);
 
@@ -50,6 +51,10 @@ public:
     static double damping_kernal(double k, double eta, double eta_dummy);
 
     vector<double> get_damping_vec();
+
+    void write_output(string name);
+
+    void write_run_details(string name);
 };
 
 #endif

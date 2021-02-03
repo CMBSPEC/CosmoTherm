@@ -46,6 +46,8 @@ GW_evol::GW_evol(Cosmos &cosmos_in, int zpts_in, double k_in)
     hprime_vals.resize(zpts_in, 0.0);
     prev_hprime_vals.resize(zpts_in, 0.0);
     a_vals.resize(zpts_in, 0.0);
+    free_h_vals.resize(zpts_in, 0.0);
+    free_hprime_vals.resize(zpts_in, 0.0);
 
     mem_index_nu_damping = -1;
 
@@ -101,7 +103,7 @@ void GW_evol::def_GW_ODE(double eta, double *y, double *f, int col)
 
 void GW_evol::solve_transfer()
 {
-    if (verbosity > 0)
+    if (verbosity > 1)
         cout << " Computing solution for k= " << kv << " Mpc^-1" << endl;
 
     //==============================================================================================
@@ -157,7 +159,7 @@ void GW_evol::solve_transfer()
     //==============================================================================================
     for (int eta_counter=1; eta_counter<(int)eta_vals.size(); eta_counter++){
         double etaout = eta_vals[eta_counter];
-        if (verbosity > 1) cout << "Starting loop with eta=" << etaout << " Mpc^-1." << endl;
+        if (verbosity > 2) cout << "Starting loop with eta=" << etaout << " Mpc^-1." << endl;
 
         ODE_Solver_Solve_history_PDE_ODE_OAE(etain, etaout,
                                              dzmin_fac*fabs(etaout-etain),
@@ -170,7 +172,7 @@ void GW_evol::solve_transfer()
          a_vals[eta_counter] =  Sz.y[2];
          etain = etaout;
 
-         if(verbosity > 1)
+         if(verbosity > 2)
          {
              cout << " h=" << Sz.y[0]
                   << " hprime=" << Sz.y[1]
@@ -186,12 +188,12 @@ void GW_evol::solve_transfer()
     tols.clear();
     ODE_Solver_info.clear();
 
-    if (verbosity > 0)
+    if (verbosity > 1)
     cout << "Done!" << endl << endl;
     return;
 }
 
-void GW_evol::solve_transfer_N_times(int iterations, string path, string add)
+void GW_evol::solve_transfer_N_times(int iterations)
 {
     for (int i=0; i<iterations; i++)
     {
@@ -201,8 +203,33 @@ void GW_evol::solve_transfer_N_times(int iterations, string path, string add)
         set_damping_term(get_damping_vec());
         for (int j=0; j<(int)eta_vals.size(); j++)
             prev_hprime_vals[j] = hprime_vals[j];
-        if (path != "None" && add != "None")
-            write_output(path + "it" + int_to_string(i) + "." + add);
+
+        if (i!=0) continue;
+
+        for (int j=0; j<(int)eta_vals.size(); j++)
+        {
+            free_h_vals[j] = h_vals[j];
+            free_hprime_vals[j] = hprime_vals[j];
+        }
+    }
+}
+
+void GW_evol::solve_till_convergence(double converg_lim)
+{
+    while (true)
+    {
+        solve_transfer();
+        double current_converge = convergence_test();
+
+        if (verbosity > 0)
+        cout << current_converge << endl;
+
+        if (current_converge < converg_lim)
+            break;
+
+        set_damping_term(get_damping_vec());
+        for (int j=0; j<(int)eta_vals.size(); j++)
+            prev_hprime_vals[j] = hprime_vals[j];
     }
 }
 
@@ -211,39 +238,12 @@ double GW_evol::convergence_test()
     double rval = 0.0;
     for (int i=0; i<(int)eta_vals.size(); i++)
     {
-        rval += pow(prev_hprime_vals[i] - hprime_vals[i], 2.0);
+        double x = abs(hprime_vals[i]);
+        double y = abs(prev_hprime_vals[i]);
+        if (x != 0 || y != 0)
+            rval += pow((x-y)/(x+y), 2.0);
     }
     return rval/eta_vals.size();
-}
-
-void GW_evol::write_output(string name)
-{
-    ofstream ofile;
-    string fname = name + ".dat";
-    ofile.open(fname.c_str());
-    if(!ofile) throw_error("GW_evol::write_output", "Unable to open output file " + fname, 1);
-    ofile.precision(16);
-
-    vector<double> damping_vec = get_damping_vec();
-    set_damping_term(damping_vec);
-
-    ofile << "# \\eta a H h h' h_{\\rm\\,approx} h'_{\\rm\\,approx} \\mathcal{S}_{\\nu} \\mathcal{S}_{\\nu}^{\\rm\\,interp}" << endl;
-    for (int i=0; i<(int)eta_vals.size(); i++)
-    {
-        double eta = eta_vals[i];
-        algebraic_update(a_vals[i]);
-        ofile << eta_vals[i]
-              << " " << a_vals[i]
-              << " " << H
-              << " " << h_vals[i]
-              << " " << hprime_vals[i]
-              << " " << approx_h(kv, eta, eta_eq)
-              << " " << approx_hprime(kv, eta, eta_eq)
-              << " " << damping_vec[i]
-              << " " << nu_damp_spl(eta)
-              << endl;
-    }
-    ofile.close();
 }
 
 double GW_evol::approx_h(double k, double eta, double eta_eq)
@@ -305,4 +305,84 @@ double GW_evol::nu_damp_spl(double eta)
     if (mem_index_nu_damping == -1)
         return 0.0;
     return calc_spline_JC(log(eta), mem_index_nu_damping);
+}
+
+void GW_evol::write_output(string name)
+{
+    ofstream ofile;
+    string fname = name + ".dat";
+    ofile.open(fname.c_str());
+    if(!ofile) throw_error("GW_evol::write_output", "Unable to open output file " + fname, 1);
+    ofile.precision(16);
+
+    vector<double> damping_vec = get_damping_vec();
+
+    ofile << "# \\eta a H h_{\\rm\\,free} h'_{\\rm\\,free} h_{\\rm\\,damp} h'_{\\rm\\,damp} h_{\\rm\\,approx} h'_{\\rm\\,approx} \\mathcal{S}_{\\nu}" << endl;
+    for (int i=0; i<(int)eta_vals.size(); i++)
+    {
+        double eta = eta_vals[i];
+        algebraic_update(a_vals[i]);
+        ofile << eta_vals[i]
+              << " " << a_vals[i]
+              << " " << H
+              << " " << free_h_vals[i]
+              << " " << free_hprime_vals[i]
+              << " " << h_vals[i]
+              << " " << hprime_vals[i]
+              << " " << approx_h(kv, eta, eta_eq)
+              << " " << approx_hprime(kv, eta, eta_eq)
+              << " " << damping_vec[i]
+              << endl;
+    }
+    ofile.close();
+}
+
+void GW_evol::write_run_details(string name)
+{
+    ofstream ofile;
+    string fname = name + ".json";
+    ofile.open(fname.c_str());
+    if(!ofile) throw_error("GW_evol::write_output", "Unable to open output file " + fname, 1);
+    ofile.precision(16);
+    ofile << "{";
+
+    // Write basic info
+    ofile << "\"kv\": \"" << kv <<"\"";
+
+    // Write out envelope points
+    ofile << ",\n\"free_envelope\": \"";
+    int counter = 0;
+    for (int i=1; i<(int)eta_vals.size()-1; i++)
+    {
+        if (free_hprime_vals[i]*free_hprime_vals[i+1] <= 0)
+        {
+            if (counter != 0) ofile << ", ";
+            ofile << "(" << (eta_vals[i]+eta_vals[i+1])/2.0
+                  << ", " << (free_h_vals[i]+free_h_vals[i+1])/2.0 << ")";
+            counter++;
+        }
+        if (counter == -1)
+            break;
+    }
+    ofile << "\"";
+
+    // Write out envelope points
+    ofile << ",\n\"damp_envelope\": \"";
+    counter = 0;
+    for (int i=1; i<(int)eta_vals.size()-1; i++)
+    {
+        if (hprime_vals[i]*hprime_vals[i+1] <= 0)
+        {
+            if (counter != 0) ofile << ", ";
+            ofile << "(" << (eta_vals[i]+eta_vals[i+1])/2.0
+                  << ", " << (h_vals[i]+h_vals[i+1])/2.0 << ")";
+            counter++;
+        }
+        if (counter == -1)
+            break;
+    }
+    ofile << "\"";
+
+    ofile << "}";
+    ofile.close();
 }
