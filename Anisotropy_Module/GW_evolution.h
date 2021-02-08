@@ -20,6 +20,7 @@ public:
     double H, Om_m, Om_rel, Om_L, H0, kv;
     double a_start, eta_nu, z_eq, eta_eq, eta_lambda, eta_0;
     int verbosity, mem_index_nu_damping;
+    bool converged;
     vector<double> eta_vals, a_vals, h_vals, hprime_vals;
     vector<double> prev_hprime_vals, free_h_vals, free_hprime_vals;
     Cosmos cosmos;
@@ -42,7 +43,7 @@ public:
 
     void solve_transfer_N_times(int iterations);
 
-    void solve_till_convergence(double converg_lim=1.0e-10);
+    void solve_till_convergence(double converg_lim=5.0e-5, int iteration_lim=50);
 
     double convergence_test();
 

@@ -601,10 +601,7 @@ int main(int narg, char *args[])
         parameters.path+="GW.";
 
         GW_evol GW_obj(cosmos, parameters.zpts, parameters.k);
-        GW_obj.verbosity = 1;
-        //GW_obj.solve_transfer();
-        GW_obj.solve_transfer_N_times(5);
-        //GW_obj.solve_till_convergence();
+        GW_obj.solve_till_convergence();
         GW_obj.write_output(parameters.path + parameters.addname);
         GW_obj.write_run_details(parameters.path + parameters.addname);
     }
@@ -614,13 +611,21 @@ int main(int narg, char *args[])
 
         parameters.path+="GW.";
 
-        GW_evol GW_obj(cosmos, parameters.zpts, parameters.k);
-        GW_obj.verbosity = 1;
-        //GW_obj.solve_transfer();
-        GW_obj.solve_transfer_N_times(5);
-        //GW_obj.solve_till_convergence();
-        GW_obj.write_output(parameters.path + parameters.addname);
-        GW_obj.write_run_details(parameters.path + parameters.addname);
+        // Even spacing in logz space
+        vector<double> kvec(parameters.kpts);
+        init_xarr(parameters.kmin, parameters.kmax, &kvec[0], parameters.kpts, 1, 0);
+
+#ifdef OPENMP_ACTIVATED
+#pragma omp parallel for ordered default(none), schedule(dynamic,1), shared(cout, parameters, cosmos, kvec)
+#endif
+        for (int i=0; i<(int)kvec.size(); i++)
+        {
+            cout << i << "/" << kvec.size() << endl;
+            GW_evol GW_obj(cosmos, parameters.zpts, kvec[i]);
+            GW_obj.solve_till_convergence();
+            GW_obj.write_output(parameters.path + "k" + int_to_string(i) + "." + parameters.addname);
+            GW_obj.write_run_details(parameters.path + "k" + int_to_string(i) + "." + parameters.addname);
+        }
     }
     //=======================================================================================
     else if(parameters.runmode=="Aniso_sing_old")

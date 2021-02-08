@@ -41,7 +41,7 @@ GW_evol::GW_evol(Cosmos &cosmos_in, int zpts_in, double k_in)
     double eta_start = min(0.05/kv, 0.05*eta_eq);
     double eta_end = min(pow(5.0e+7, 0.5)/kv, eta_0);
     eta_vals.resize(zpts_in, 0.0);
-    init_xarr(eta_start, eta_end, &eta_vals[0], zpts_in, 1);
+    init_xarr(eta_start, eta_end, &eta_vals[0], zpts_in, 1, 0);
 
     a_start = eta_start*H0*pow(Om_rel, 0.5);
 
@@ -53,7 +53,7 @@ GW_evol::GW_evol(Cosmos &cosmos_in, int zpts_in, double k_in)
     free_hprime_vals.resize(zpts_in, 0.0);
 
     mem_index_nu_damping = -1;
-
+    converged = false;
     verbosity = 0;
     return;
 }
@@ -222,22 +222,33 @@ void GW_evol::solve_transfer_N_times(int iterations)
     }
 }
 
-void GW_evol::solve_till_convergence(double converg_lim)
+void GW_evol::solve_till_convergence(double converg_lim, int iteration_lim)
 {
-    while (true)
+    double converge;
+    for (int i=0; i<iteration_lim; i++)
     {
         solve_transfer();
-        double current_converge = convergence_test();
 
-        if (verbosity > 0)
-        cout << current_converge << endl;
-
-        if (current_converge < converg_lim)
-            break;
-
-        set_damping_term(get_damping_vec());
-        for (int j=0; j<(int)eta_vals.size(); j++)
-            prev_hprime_vals[j] = hprime_vals[j];
+        if (i==0)
+        {
+            for (int j=0; j<(int)eta_vals.size(); j++)
+            {
+                free_h_vals[j] = h_vals[j];
+                free_hprime_vals[j] = hprime_vals[j];
+            }
+        }
+        else
+        {
+            converge = convergence_test();
+            if (converge < converg_lim)
+            {
+                converged = true;
+                break;
+            }
+            set_damping_term(get_damping_vec());
+            for (int j=0; j<(int)eta_vals.size(); j++)
+                prev_hprime_vals[j] = hprime_vals[j];
+        }
     }
 }
 
@@ -431,12 +442,12 @@ void GW_evol::write_run_details(string name)
     ofile.precision(16);
 
     // Write basic info
-    ofile << "{";
-    ofile << "\"kv\": \"" << kv <<"\"";
+    ofile << "{\"kv\": \"" << kv <<"\"";
     ofile << ",\n\"eta_eq\": \"" << eta_eq <<"\"";
     ofile << ",\n\"eta_nu\": \"" << eta_nu <<"\"";
     ofile << ",\n\"eta_lambda\": \"" << eta_lambda <<"\"";
     ofile << ",\n\"eta_0\": \"" << eta_0 <<"\"";
+    ofile << ",\n\"converged\": \"" << converged <<"\"";
 
     vector<double> temp_etas;
     vector<double> temp_env;
