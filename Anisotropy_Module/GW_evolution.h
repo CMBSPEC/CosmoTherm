@@ -1,6 +1,6 @@
 //==================================================================================================
 // Author: Tom Kite (Jan 2021)
-// Last modification: Jan 2021
+// Last modification: Feb 2021
 // University of Manchester
 // All rights reserved.
 //==================================================================================================
@@ -9,6 +9,7 @@
 #define GW_EVOL_H
 
 #include <vector>
+#include <tuple>
 #include "Cosmos.h"
 
 using namespace std;
@@ -16,7 +17,8 @@ using namespace std;
 class GW_evol
 {
 public:
-    double H, Om_m, Om_rel, Om_L, H0, kv, a_start, eta_nu, z_eq, eta_eq;
+    double H, Om_m, Om_rel, Om_L, H0, kv;
+    double a_start, eta_nu, z_eq, eta_eq, eta_lambda, eta_0;
     int verbosity, mem_index_nu_damping;
     vector<double> eta_vals, a_vals, h_vals, hprime_vals;
     vector<double> prev_hprime_vals, free_h_vals, free_hprime_vals;
@@ -51,6 +53,10 @@ public:
     static double damping_kernal(double k, double eta, double eta_dummy);
 
     vector<double> get_damping_vec();
+
+    tuple<vector<double>, vector<double>> get_envelope_points(vector<double> h_vals, vector<double> valsprime);
+
+    vector<double> get_envelope_interp(vector<double> vals, vector<double> valsprime);
 
     void write_output(string name);
 

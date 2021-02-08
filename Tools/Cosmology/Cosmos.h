@@ -521,6 +521,7 @@ public:
     double k_eq();                                                                    // k_eq=(2 Om H0^2 a0/aeq)^0.5
     double get_z_eq(){ return z_eq; }
     double get_eta_eq(){ return eta(z_eq); }
+    double get_eta_lambda(){ return eta( pow(O_L/O_m, 1.0/3.0) - 1.0 ); }
 
     //====================================================================================
     // y-parameters && free-free functions

@@ -1,12 +1,13 @@
 //==================================================================================================
 // Author: Tom Kite (Jan 2021)
-// Last modification: Jan 2021
+// Last modification: Feb 2021
 // University of Manchester
 // All rights reserved.
 //==================================================================================================
 
 #include <vector>
 #include <string>
+#include <tuple>
 #include <iostream>
 #include <fstream>
 #include <cmath>
@@ -32,11 +33,13 @@ GW_evol::GW_evol(Cosmos &cosmos_in, int zpts_in, double k_in)
     Om_L = cosmos.Get_O_L();
 
     z_eq = cosmos.get_z_eq();
-    eta_eq = cosmos.get_eta_eq();
+    eta_eq = cosmos.get_eta_eq()/const_Mpc;
     eta_nu = cosmos.eta(1.0e+6/cosmos.Get_T_CMB0_eV())/const_Mpc;
+    eta_lambda = cosmos.get_eta_lambda()/const_Mpc;
+    eta_0 = cosmos.eta(0.0)/const_Mpc;
 
-    double eta_start = 0.001/kv;
-    double eta_end = min(pow(3.0e+11, 0.5)/kv, cosmos.eta(0.0)/const_Mpc);
+    double eta_start = min(0.05/kv, 0.05*eta_eq);
+    double eta_end = min(pow(5.0e+7, 0.5)/kv, eta_0);
     eta_vals.resize(zpts_in, 0.0);
     init_xarr(eta_start, eta_end, &eta_vals[0], zpts_in, 1);
 
@@ -61,6 +64,11 @@ GW_evol::~GW_evol()
     a_vals.clear();
     h_vals.clear();
     hprime_vals.clear();
+    prev_hprime_vals.clear();
+    free_h_vals.clear();
+    free_hprime_vals.clear();
+    if (mem_index_nu_damping != -1)
+        free_spline_JC(mem_index_nu_damping);
 }
 
 void GW_evol::set_damping_term(vector<double> damp_in)
@@ -238,10 +246,10 @@ double GW_evol::convergence_test()
     double rval = 0.0;
     for (int i=0; i<(int)eta_vals.size(); i++)
     {
-        double x = abs(hprime_vals[i]);
-        double y = abs(prev_hprime_vals[i]);
-        if (x != 0 || y != 0)
-            rval += pow((x-y)/(x+y), 2.0);
+        double x = hprime_vals[i];
+        double y = prev_hprime_vals[i];
+        if (x > 1.0e-5/eta_vals[i])
+            rval += abs((x-y)/x);
     }
     return rval/eta_vals.size();
 }
@@ -300,6 +308,70 @@ vector<double> GW_evol::get_damping_vec()
     return damping_vals;
 }
 
+tuple<vector<double>, vector<double>> GW_evol::get_envelope_points(vector<double> vals, vector<double> valsprime)
+{
+    vector<double> etas;
+    vector<double> env_vals;
+
+    double prev_eta = eta_vals[0];
+
+    for (int i=1; i<(int)eta_vals.size()-1; i++)
+    {
+        if (valsprime[i]*valsprime[i+1] > 0)
+            continue;
+        double x1 = eta_vals[i];
+        double x2 = eta_vals[i+1];
+        double y1 = vals[i];
+        double y2 = vals[i+1];
+        double dy1 = valsprime[i];
+        double dy2 = valsprime[i+1];
+        double eta_temp = (x1-dy1*(x2-x1)/(dy2-dy1));
+        double val_temp = y1+(y2-y1)*(eta_temp-x1)/(x2-x1);
+        etas.push_back(eta_temp);
+        env_vals.push_back(val_temp);
+        if (eta_temp - prev_eta <= 3.0*(eta_vals[i+1]-eta_vals[i]))
+            break;
+        prev_eta = eta_temp;
+    }
+
+        return make_tuple(etas, env_vals);
+}
+
+vector<double> GW_evol::get_envelope_interp(vector<double> vals, vector<double> valsprime)
+{
+
+    auto env_data = get_envelope_points(vals, valsprime);
+    vector<double> temp_etas = get<0>(env_data);
+    vector<double> temp_env = get<1>(env_data);
+    vector<double> rval;
+    for (int i=0; i<(int)temp_etas.size(); i++)
+    {
+        temp_etas[i] = log(temp_etas[i]);
+        temp_env[i] = abs(temp_env[i]);
+    }
+
+    int temp_mem_index = calc_spline_coeffies_JC(temp_etas.size(), &temp_etas[0],
+                                                 &temp_env[0], "GW_evol::temp_spline");
+
+    for (int i=0; i<(int)eta_vals.size(); i++)
+    {
+        if (exp(temp_etas[0]) <= eta_vals[i] && eta_vals[i] <= exp(temp_etas[temp_etas.size()-1]))
+        {
+            rval.push_back(calc_spline_JC(log(eta_vals[i]), temp_mem_index));
+        }
+        else
+        {
+            rval.push_back(-1.0);
+        }
+    }
+
+    temp_etas.clear();
+    temp_env.clear();
+    free_spline_JC(temp_mem_index);
+
+    return rval;
+}
+
 double GW_evol::nu_damp_spl(double eta)
 {
     if (mem_index_nu_damping == -1)
@@ -316,8 +388,19 @@ void GW_evol::write_output(string name)
     ofile.precision(16);
 
     vector<double> damping_vec = get_damping_vec();
+    //vector<double> free_env = get_free_envelope();
+    //vector<double> damp_env = get_damp_envelope();
+    vector<double> free_env = get_envelope_interp(free_h_vals, free_hprime_vals);
+    vector<double> damp_env = get_envelope_interp(h_vals, hprime_vals);
 
-    ofile << "# \\eta a H h_{\\rm\\,free} h'_{\\rm\\,free} h_{\\rm\\,damp} h'_{\\rm\\,damp} h_{\\rm\\,approx} h'_{\\rm\\,approx} \\mathcal{S}_{\\nu}" << endl;
+    ofile << "# \\eta a H"
+          << " h_{\\rm\\,free} h'_{\\rm\\,free}"
+          << " h^{\\rm\\,envelope}_{\\rm\\,free}"
+          << " h_{\\rm\\,damp} h'_{\\rm\\,damp}"
+          << " h^{\\rm\\,envelope}_{\\rm\\,damp}"
+          << " h_{\\rm\\,approx} h'_{\\rm\\,approx}"
+          << " \\mathcal{S}_{\\nu}"
+          << endl;
     for (int i=0; i<(int)eta_vals.size(); i++)
     {
         double eta = eta_vals[i];
@@ -327,8 +410,10 @@ void GW_evol::write_output(string name)
               << " " << H
               << " " << free_h_vals[i]
               << " " << free_hprime_vals[i]
+              << " " << free_env[i]
               << " " << h_vals[i]
               << " " << hprime_vals[i]
+              << " " << damp_env[i]
               << " " << approx_h(kv, eta, eta_eq)
               << " " << approx_hprime(kv, eta, eta_eq)
               << " " << damping_vec[i]
@@ -344,45 +429,48 @@ void GW_evol::write_run_details(string name)
     ofile.open(fname.c_str());
     if(!ofile) throw_error("GW_evol::write_output", "Unable to open output file " + fname, 1);
     ofile.precision(16);
-    ofile << "{";
 
     // Write basic info
+    ofile << "{";
     ofile << "\"kv\": \"" << kv <<"\"";
+    ofile << ",\n\"eta_eq\": \"" << eta_eq <<"\"";
+    ofile << ",\n\"eta_nu\": \"" << eta_nu <<"\"";
+    ofile << ",\n\"eta_lambda\": \"" << eta_lambda <<"\"";
+    ofile << ",\n\"eta_0\": \"" << eta_0 <<"\"";
+
+    vector<double> temp_etas;
+    vector<double> temp_env;
+    auto env_data = get_envelope_points(free_h_vals, free_hprime_vals);
+    temp_etas = get<0>(env_data);
+    temp_env = get<1>(env_data);
 
     // Write out envelope points
     ofile << ",\n\"free_envelope\": \"";
-    int counter = 0;
-    for (int i=1; i<(int)eta_vals.size()-1; i++)
+    for (int i=0; i<(int)temp_etas.size(); i++)
     {
-        if (free_hprime_vals[i]*free_hprime_vals[i+1] <= 0)
-        {
-            if (counter != 0) ofile << ", ";
-            ofile << "(" << (eta_vals[i]+eta_vals[i+1])/2.0
-                  << ", " << (free_h_vals[i]+free_h_vals[i+1])/2.0 << ")";
-            counter++;
-        }
-        if (counter == -1)
-            break;
+            if (i != 0) ofile << ", ";
+            ofile << "(" << temp_etas[i]
+                  << ", " << temp_env[i] << ")";
     }
     ofile << "\"";
 
+    env_data = get_envelope_points(h_vals, hprime_vals);
+    temp_etas = get<0>(env_data);
+    temp_env = get<1>(env_data);
+
     // Write out envelope points
     ofile << ",\n\"damp_envelope\": \"";
-    counter = 0;
-    for (int i=1; i<(int)eta_vals.size()-1; i++)
+    for (int i=0; i<(int)temp_etas.size(); i++)
     {
-        if (hprime_vals[i]*hprime_vals[i+1] <= 0)
-        {
-            if (counter != 0) ofile << ", ";
-            ofile << "(" << (eta_vals[i]+eta_vals[i+1])/2.0
-                  << ", " << (h_vals[i]+h_vals[i+1])/2.0 << ")";
-            counter++;
-        }
-        if (counter == -1)
-            break;
+            if (i != 0) ofile << ", ";
+            ofile << "(" << temp_etas[i]
+                  << ", " << temp_env[i] << ")";
     }
     ofile << "\"";
 
     ofile << "}";
     ofile.close();
+
+    temp_etas.clear();
+    temp_env.clear();
 }
