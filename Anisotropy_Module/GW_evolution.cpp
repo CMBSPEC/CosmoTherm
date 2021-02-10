@@ -40,6 +40,8 @@ GW_evol::GW_evol(Cosmos &cosmos_in, int zpts_in, double k_in)
 
     double eta_start = min(0.05/kv, 0.05*eta_eq);
     double eta_end = min(pow(5.0e+7, 0.5)/kv, eta_0);
+    if (eta_end > eta_eq/10.0)
+        eta_end = eta_0;
     eta_vals.resize(zpts_in, 0.0);
     init_xarr(eta_start, eta_end, &eta_vals[0], zpts_in, 1, 0);
 
@@ -129,7 +131,7 @@ void GW_evol::solve_transfer()
     Sz.dy.resize(neq, 0.0);
 
     // Initialize standard tolerance
-    tols.rel.resize(neq, 1.0e-5);
+    tols.rel.resize(neq, 1.0e-6);
     tols.abs.resize(neq, 1.0e-20);
 
     ODE_Solver_info.p = this;
@@ -269,16 +271,28 @@ double GW_evol::approx_h(double k, double eta, double eta_eq)
 {
     if (eta <= eta_eq)
         return gsl_sf_bessel_j0(k*eta);
-    double norm = gsl_sf_bessel_j0(k*eta_eq)/(3.0*gsl_sf_bessel_j1(k*eta_eq)/(k*eta_eq));
-    return 3.0*norm*gsl_sf_bessel_j1(k*eta)/(k*eta);
+    //double norm = gsl_sf_bessel_j0(k*eta_eq)/(3.0*gsl_sf_bessel_j1(k*eta_eq)/(k*eta_eq));
+    //return 3.0*norm*gsl_sf_bessel_j1(k*eta)/(k*eta);
+    if (k>1.0/eta_eq)
+    {
+        double A_fac = 3.0/(2.0*k*eta_eq) - cos(2.0*k*eta_eq)/(2.0*k*eta_eq) +  sin(2.0*k*eta_eq)/(k*eta_eq*k*eta_eq);
+        double B_fac = -1.0 + 1.0/(k*eta_eq*k*eta_eq) - cos(2.0*k*eta_eq)/(k*eta_eq*k*eta_eq) -  sin(2.0*k*eta_eq)/(2.0*k*eta_eq);
+        return eta_eq/eta*(A_fac*gsl_sf_bessel_j1(k*eta) + B_fac*gsl_sf_bessel_y1(k*eta));
+    }
+    return 3.0*gsl_sf_bessel_j1(k*eta)/(k*eta);
 }
 
 double GW_evol::approx_hprime(double k, double eta, double eta_eq)
 {
     if (eta <= eta_eq)
-        return -k*gsl_sf_bessel_j0(k*eta);
-    double norm = gsl_sf_bessel_j0(k*eta_eq)/(3.0*gsl_sf_bessel_j1(k*eta_eq)/(k*eta_eq));
-    return -k*3.0*norm*gsl_sf_bessel_j1(k*eta)/(k*eta);
+        return -k*gsl_sf_bessel_j1(k*eta);
+    if (k>1.0/eta_eq)
+    {
+        double A_fac = 3.0/(2.0*k*eta_eq) - cos(2.0*k*eta_eq)/(2.0*k*eta_eq) +  sin(2.0*k*eta_eq)/(k*eta_eq*k*eta_eq);
+        double B_fac = -1.0 + 1.0/(k*eta_eq*k*eta_eq) - cos(2.0*k*eta_eq)/(k*eta_eq*k*eta_eq) -  sin(2.0*k*eta_eq)/(2.0*k*eta_eq);
+        return -k*eta_eq/eta*(A_fac*gsl_sf_bessel_j2(k*eta) + B_fac*gsl_sf_bessel_y2(k*eta));
+    }
+    return -k*3.0*gsl_sf_bessel_j2(k*eta)/(k*eta);
 }
 
 double GW_evol::damping_kernal(double k, double eta, double eta_dummy)
@@ -340,7 +354,7 @@ tuple<vector<double>, vector<double>> GW_evol::get_envelope_points(vector<double
         double val_temp = y1+(y2-y1)*(eta_temp-x1)/(x2-x1);
         etas.push_back(eta_temp);
         env_vals.push_back(val_temp);
-        if (eta_temp - prev_eta <= 3.0*(eta_vals[i+1]-eta_vals[i]))
+        if (eta_temp - prev_eta <= 10.0*(eta_vals[i+1]-eta_vals[i]))
             break;
         prev_eta = eta_temp;
     }
@@ -355,6 +369,7 @@ vector<double> GW_evol::get_envelope_interp(vector<double> vals, vector<double> 
     vector<double> temp_etas = get<0>(env_data);
     vector<double> temp_env = get<1>(env_data);
     vector<double> rval;
+    rval.resize(eta_vals.size(), 0.0);
     for (int i=0; i<(int)temp_etas.size(); i++)
     {
         temp_etas[i] = log(temp_etas[i]);
@@ -364,16 +379,38 @@ vector<double> GW_evol::get_envelope_interp(vector<double> vals, vector<double> 
     int temp_mem_index = calc_spline_coeffies_JC(temp_etas.size(), &temp_etas[0],
                                                  &temp_env[0], "GW_evol::temp_spline");
 
+    double log_gradient = -1.0;
+    int first_ind = -1;
+    int last_ind = -1;
+
     for (int i=0; i<(int)eta_vals.size(); i++)
     {
-        if (exp(temp_etas[0]) <= eta_vals[i] && eta_vals[i] <= exp(temp_etas[temp_etas.size()-1]))
+        if (eta_vals[i] <= exp(temp_etas[0]))
+            first_ind = i+1;
+        else if (eta_vals[i] <= exp(temp_etas[temp_etas.size()-1]))
         {
-            rval.push_back(calc_spline_JC(log(eta_vals[i]), temp_mem_index));
+            rval[i] = calc_spline_JC(log(eta_vals[i]), temp_mem_index);
+            last_ind = i;
         }
         else
-        {
-            rval.push_back(-1.0);
-        }
+            break;
+    }
+
+    for (int i=first_ind-1; i>=0; i--)
+    {
+        if (eta_vals[i] < eta_eq)
+            log_gradient = -1.0;
+        else
+            log_gradient = -2.0;
+        rval[i] = rval[i+1]*exp(log_gradient*log(eta_vals[i]/eta_vals[i+1]));
+    }
+    for (int i=last_ind+1; i<(int)eta_vals.size(); i++)
+    {
+        if (eta_vals[i] < eta_eq)
+            log_gradient = -1.0;
+        else
+            log_gradient = -2.0;
+        rval[i] = rval[i-1]*exp(log_gradient*log(eta_vals[i]/eta_vals[i-1]));
     }
 
     temp_etas.clear();
@@ -399,8 +436,6 @@ void GW_evol::write_output(string name)
     ofile.precision(16);
 
     vector<double> damping_vec = get_damping_vec();
-    //vector<double> free_env = get_free_envelope();
-    //vector<double> damp_env = get_damp_envelope();
     vector<double> free_env = get_envelope_interp(free_h_vals, free_hprime_vals);
     vector<double> damp_env = get_envelope_interp(h_vals, hprime_vals);
 
@@ -443,6 +478,8 @@ void GW_evol::write_run_details(string name)
 
     // Write basic info
     ofile << "{\"kv\": \"" << kv <<"\"";
+    ofile << ",\n\"eta_start\": \"" << eta_vals[0] <<"\"";
+    ofile << ",\n\"eta_end\": \"" << eta_vals[eta_vals.size()-1] <<"\"";
     ofile << ",\n\"eta_eq\": \"" << eta_eq <<"\"";
     ofile << ",\n\"eta_nu\": \"" << eta_nu <<"\"";
     ofile << ",\n\"eta_lambda\": \"" << eta_lambda <<"\"";
