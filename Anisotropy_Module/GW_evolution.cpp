@@ -22,9 +22,8 @@
 using namespace std;
 using namespace ODE_solver;
 
-GW_evol::GW_evol(Cosmos &cosmos_in, int zpts_in, double k_in)
+GW_evol::GW_evol(Cosmos &cosmos, int zpts_in, double k_in)
 {
-    cosmos = cosmos_in;
     kv = k_in;
 
     H0 = cosmos.Get_H0()*const_Mpc*1.0e-5/3.0e+5;
@@ -37,6 +36,7 @@ GW_evol::GW_evol(Cosmos &cosmos_in, int zpts_in, double k_in)
     eta_nu = cosmos.eta(1.0e+6/cosmos.Get_T_CMB0_eV())/const_Mpc;
     eta_lambda = cosmos.get_eta_lambda()/const_Mpc;
     eta_0 = cosmos.eta(0.0)/const_Mpc;
+    f_nu_0 = (cosmos.Get_O_rel()-cosmos.Get_O_g())/cosmos.Get_O_rel();
 
     double eta_start = min(0.05/kv, 0.05*eta_eq);
     double eta_end = min(pow(5.0e+7, 0.5)/kv, eta_0);
@@ -78,7 +78,10 @@ void GW_evol::set_damping_term(vector<double> damp_in)
     vector<double> log_eta(eta_vals.size());
     for (int i=0; i<(int)eta_vals.size(); i++)
         log_eta[i] = log(eta_vals[i]);
-    mem_index_nu_damping = calc_spline_coeffies_JC(eta_vals.size(), &log_eta[0], &damp_in[0], "GW_evol::nu_damp");
+    if (mem_index_nu_damping == -1)
+        mem_index_nu_damping = calc_spline_coeffies_JC(eta_vals.size(), &log_eta[0], &damp_in[0], "GW_evol::nu_damp");
+    else
+        update_spline_coeffies_JC(mem_index_nu_damping, eta_vals.size(), &log_eta[0], &damp_in[0], "GW_evol::nu_damp");
     log_eta.clear();
 }
 
@@ -303,10 +306,7 @@ double GW_evol::damping_kernal(double k, double eta, double eta_dummy)
 
 vector<double> GW_evol::get_damping_vec()
 {
-    double O_g = cosmos.Get_O_g();
-    double O_rel = cosmos.Get_O_rel();
-    double f_nu_0 = (O_rel - O_g)/O_rel;
-    double a_eq = 1/(1+z_eq);
+    double a_eq = 1.0/(1.0+z_eq);
     vector<double> damping_vals(eta_vals.size());
 
     for (int i=0; i<(int)eta_vals.size(); i++)
@@ -361,6 +361,68 @@ tuple<vector<double>, vector<double>> GW_evol::get_envelope_points(vector<double
 
         return make_tuple(etas, env_vals);
 }
+
+// Attempted envelope point finding by interpolating the data. Didn't give great results
+/*
+tuple<vector<double>, vector<double>> GW_evol::get_envelope_points(vector<double> vals, vector<double> valsprime)
+{
+
+    vector<double> log_etas;
+    for (int i=0; i<(int)eta_vals.size(); i++)
+        log_etas.push_back(log(eta_vals[i]));
+
+    int temp_mem_index_val = calc_spline_coeffies_JC(log_etas.size(), &log_etas[0],
+                                                     &vals[0], "GW_evol::temp_spline_val");
+    int temp_mem_index_prime = calc_spline_coeffies_JC(log_etas.size(), &log_etas[0],
+                                                       &valsprime[0], "GW_evol::temp_spline_prime");
+
+    log_etas.clear();
+
+    vector<double> etas;
+    vector<double> vals_interp, valsprime_interp;
+    etas.resize(20000, 0.0);
+    init_xarr(eta_vals[1], eta_vals[eta_vals.size()-2], &etas[0], 20000, 1, 0);
+    for (int i=0; i<(int)etas.size(); i++)
+    {
+        vals_interp.push_back(calc_spline_JC(log(etas[i]), temp_mem_index_val));
+        valsprime_interp.push_back(calc_spline_JC(log(etas[i]), temp_mem_index_prime));
+    }
+
+    free_spline_JC(temp_mem_index_val);
+    free_spline_JC(temp_mem_index_prime);
+
+    vector<double> rval_eta_vals;
+    vector<double> rval_env_vals;
+    double prev_eta = etas[0];
+
+    // START HERE
+
+    for (int i=1; i<(int)etas.size()-1; i++)
+    {
+        if (valsprime_interp[i]*valsprime_interp[i+1] > 0)
+            continue;
+        double x1 = etas[i];
+        double x2 = etas[i+1];
+        double y1 = vals_interp[i];
+        double y2 = vals_interp[i+1];
+        double dy1 = valsprime_interp[i];
+        double dy2 = valsprime_interp[i+1];
+        double eta_temp = (x1-dy1*(x2-x1)/(dy2-dy1));
+        double val_temp = y1+(y2-y1)*(eta_temp-x1)/(x2-x1);
+        rval_eta_vals.push_back(eta_temp);
+        rval_env_vals.push_back(val_temp);
+        if (eta_temp - prev_eta <= 50.0*(etas[i+1]-etas[i]))
+            break;
+        prev_eta = eta_temp;
+    }
+
+    etas.clear();
+    vals_interp.clear();
+    valsprime_interp.clear();
+
+    return make_tuple(rval_eta_vals, rval_env_vals);
+}
+*/
 
 vector<double> GW_evol::get_envelope_interp(vector<double> vals, vector<double> valsprime)
 {

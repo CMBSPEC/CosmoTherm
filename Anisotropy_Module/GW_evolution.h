@@ -18,14 +18,13 @@ class GW_evol
 {
 public:
     double H, Om_m, Om_rel, Om_L, H0, kv;
-    double a_start, eta_nu, z_eq, eta_eq, eta_lambda, eta_0;
+    double a_start, eta_nu, z_eq, eta_eq, eta_lambda, eta_0, f_nu_0;
     int verbosity, mem_index_nu_damping;
     bool converged;
     vector<double> eta_vals, a_vals, h_vals, hprime_vals;
     vector<double> prev_hprime_vals, free_h_vals, free_hprime_vals;
-    Cosmos cosmos;
 
-    GW_evol(Cosmos &cosmos_in, int zpts_in, double k_in);
+    GW_evol(Cosmos &cosmos, int zpts_in, double k_in);
 
     ~GW_evol();
 
