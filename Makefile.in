@@ -224,6 +224,7 @@ INC_PATH = -I$(TOOLS_DIR)/Definitions \
 	   $(RF_INC_PATH) -I$(GSL_INC_PATH) -I$(GR_INC_PATH) -I.
 
 ./Anisotropy_Module/Anisotropies.o: EXTRAFLAG= -std=c++11
+./Anisotropy_Module/GW_evolution.o: EXTRAFLAG= -std=c++11
 .cpp.o:
 	@echo "Producing object-file $@"
 	$(CC) $(EXTRAFLAG) $(CXXFLAGSLOC) $(INC_PATH) -c $< -o $@
