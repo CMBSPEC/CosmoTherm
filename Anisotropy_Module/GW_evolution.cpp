@@ -450,8 +450,6 @@ vector<double> GW_evol::get_envelope_interp(vector<double> vals, vector<double> 
     int first_ind = -1;
     int last_ind = -1;
 
-    // TODO: POTENTIALLY UNSAFE
-
     for (int i=0; i<(int)eta_vals.size(); i++)
     {
         if (eta_vals[i] < exp(temp_etas[0]))
@@ -471,7 +469,10 @@ vector<double> GW_evol::get_envelope_interp(vector<double> vals, vector<double> 
             log_gradient = -1.0;
         else
             log_gradient = -2.0;
-        rval[i] = rval[i+1]*exp(log_gradient*log(eta_vals[i]/eta_vals[i+1]));
+        double to_push = rval[i+1]*exp(log_gradient*log(eta_vals[i]/eta_vals[i+1]));
+        if (to_push > 1.0)
+            to_push = 1.0;
+        rval[i] = to_push;
     }
     for (int i=last_ind+1; i<(int)eta_vals.size(); i++)
     {
