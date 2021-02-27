@@ -513,7 +513,7 @@ void GW_evol::write_output(string name)
     vector<double> free_env = get_envelope_interp(free_h_vals, free_hprime_vals);
     vector<double> damp_env = get_envelope_interp(h_vals, hprime_vals);
 
-    ofile << "# \\eta a H"
+    ofile << "# \\eta\\,[\\rm\\,Mpc] a H"
           << " h_{\\rm\\,free} h'_{\\rm\\,free}"
           << " h^{\\rm\\,envelope}_{\\rm\\,free}"
           << " h_{\\rm\\,damp} h'_{\\rm\\,damp}"
@@ -558,9 +558,14 @@ void GW_evol::write_run_details(string name)
     ofile << ",\n\"eta_start\": \"" << eta_vals[0] <<"\"";
     ofile << ",\n\"eta_end\": \"" << eta_vals[eta_vals.size()-1] <<"\"";
     ofile << ",\n\"eta_eq\": \"" << eta_eq <<"\"";
+    ofile << ",\n\"z_eq\": \"" << z_eq <<"\"";
     ofile << ",\n\"eta_nu\": \"" << eta_nu <<"\"";
     ofile << ",\n\"eta_lambda\": \"" << eta_lambda <<"\"";
     ofile << ",\n\"eta_0\": \"" << eta_0 <<"\"";
+    ofile << ",\n\"Om_m\": \"" << Om_m <<"\"";
+    ofile << ",\n\"Om_rel\": \"" << Om_rel <<"\"";
+    ofile << ",\n\"Om_L\": \"" << Om_L <<"\"";
+    ofile << ",\n\"H0\": \"" << H0 <<"\"";
     ofile << ",\n\"converged\": \"" << converged <<"\"";
 
     vector<double> temp_etas;
