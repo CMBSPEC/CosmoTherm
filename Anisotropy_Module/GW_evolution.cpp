@@ -430,7 +430,7 @@ vector<double> GW_evol::get_envelope_interp(vector<double> vals, vector<double> 
     vector<double> rval;
     rval.resize(eta_vals.size(), 0.0);
 
-    if (temp_etas.size() < 1)
+    if (temp_etas.size() < 2)
     {
         temp_etas.clear();
         temp_env.clear();
