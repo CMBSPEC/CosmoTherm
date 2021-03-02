@@ -28,11 +28,7 @@ public:
 
     ~GW_evol();
 
-    void set_damping_term(vector<double> damp_in);
-
-    double nu_damp_spl(double eta);
-
-    void algebraic_update(double z);
+    void algebraic_update(double a);
 
     void define_initial_conditions(double *y);
 
@@ -52,15 +48,19 @@ public:
 
     static double damping_kernal(double k, double eta, double eta_dummy);
 
+    void set_damping_spl(int ind_skip=100);
+
+    double get_damp_spl(double eta);
+
     vector<double> get_damping_vec();
 
     tuple<vector<double>, vector<double>> get_envelope_points(vector<double> h_vals, vector<double> valsprime);
 
     vector<double> get_envelope_interp(vector<double> vals, vector<double> valsprime);
 
-    void write_output(string name);
+    void write_output(string name, int ind_skip=10);
 
-    void write_run_details(string name);
+    void write_run_json(string name);
 };
 
 #endif

@@ -604,7 +604,7 @@ int main(int narg, char *args[])
         GW_obj.verbosity = 2;
         GW_obj.solve_till_convergence();
         GW_obj.write_output(parameters.path + parameters.addname);
-        GW_obj.write_run_details(parameters.path + parameters.addname);
+        GW_obj.write_run_json(parameters.path + parameters.addname);
     }
     else if(parameters.runmode=="GW_transfer_grid")
     {
@@ -625,7 +625,7 @@ int main(int narg, char *args[])
             GW_evol GW_obj(cosmos, parameters.zpts, kvec[i]);
             GW_obj.solve_till_convergence();
             GW_obj.write_output(parameters.path + "k" + int_to_string(i) + "." + parameters.addname);
-            GW_obj.write_run_details(parameters.path + "k" + int_to_string(i) + "." + parameters.addname);
+            GW_obj.write_run_json(parameters.path + "k" + int_to_string(i) + "." + parameters.addname);
         }
     }
     //=======================================================================================
