@@ -38,7 +38,7 @@ GW_evol::GW_evol(Cosmos &cosmos, int zpts_in, double k_in)
     eta_0 = cosmos.eta(0.0)/const_Mpc;
     f_nu_0 = (cosmos.Get_O_rel()-cosmos.Get_O_g())/cosmos.Get_O_rel();
 
-    double eta_start = min(0.0001/kv, 0.05*eta_eq);
+    double eta_start = 0.0001/kv;
     double eta_end = min(pow(5.0e+7, 0.5)/kv, eta_0);
     eta_vals.resize(zpts_in, 0.0);
     init_xarr(eta_start, eta_end, &eta_vals[0], zpts_in, 1, 0);
@@ -52,16 +52,27 @@ GW_evol::GW_evol(Cosmos &cosmos, int zpts_in, double k_in)
     free_h_vals.resize(zpts_in, 0.0);
     free_hprime_vals.resize(zpts_in, 0.0);
 
-    mem_index_nu_damping = -1;
     converged = false;
     verbosity = 0;
+
+    vector<double> temp_zeros(eta_vals.size());
+    vector<double> temp_log_etas(eta_vals.size());
+    for (int i=0; i<(int)eta_vals.size(); i++)
+    {
+        temp_log_etas[i] = log(eta_vals[i]);
+    }
+    mem_index_nu_damping = calc_spline_coeffies_JC(eta_vals.size(), &temp_log_etas[0], &temp_zeros[0], "GW_evol::nu_damp");
+    mem_index_envelope = calc_spline_coeffies_JC(eta_vals.size(), &temp_log_etas[0], &temp_zeros[0], "GW_evol::env_interp");
+
+    temp_zeros.clear();
+    temp_log_etas.clear();
     return;
 }
 
 GW_evol::~GW_evol()
 {
-    if (mem_index_nu_damping != -1)
-        free_spline_JC(mem_index_nu_damping);
+    free_spline_JC(mem_index_nu_damping);
+    free_spline_JC(mem_index_envelope);
     eta_vals.clear();
     a_vals.clear();
     h_vals.clear();
@@ -196,9 +207,9 @@ void GW_evol::solve_transfer_N_times(int iterations)
     for (int i=0; i<iterations; i++)
     {
         solve_transfer();
+        set_damping_spl();
         if (i != 0)
             cout << convergence_test() << endl;
-        set_damping_spl();
         for (int j=0; j<(int)eta_vals.size(); j++)
             prev_hprime_vals[j] = hprime_vals[j];
 
@@ -218,6 +229,7 @@ void GW_evol::solve_till_convergence(double converg_lim, int iteration_lim)
     for (int i=0; i<iteration_lim; i++)
     {
         solve_transfer();
+        set_damping_spl();
 
         if (i==0)
         {
@@ -225,22 +237,23 @@ void GW_evol::solve_till_convergence(double converg_lim, int iteration_lim)
             {
                 free_h_vals[j] = h_vals[j];
                 free_hprime_vals[j] = hprime_vals[j];
-            }
-        }
-        else
-        {
-            converge = convergence_test();
-            if (verbosity > 1)
-                cout << converge << endl;
-            if (converge < converg_lim)
-            {
-                converged = true;
-                break;
-            }
-            set_damping_spl();
-            for (int j=0; j<(int)eta_vals.size(); j++)
                 prev_hprime_vals[j] = hprime_vals[j];
+            }
+            continue;
         }
+
+        converge = convergence_test();
+        if (verbosity > 1)
+            cout << converge << endl;
+
+        if (converge < converg_lim)
+        {
+            converged = true;
+            break;
+        }
+
+        for (int j=0; j<(int)eta_vals.size(); j++)
+            prev_hprime_vals[j] = hprime_vals[j];
     }
 }
 
@@ -292,17 +305,16 @@ double GW_evol::damping_kernal(double k, double eta, double eta_dummy)
 void GW_evol::set_damping_spl(int ind_skip)
 {
     double a_eq = 1.0/(1.0+z_eq);
-    vector<double> damping_vals;
-    vector<double> log_eta_vals;
+    vector<double> damping_vals, log_eta_vals;
 
-    for (int i=0; i<(int)eta_vals.size(); i+=ind_skip)
+    for (int i=0; i<(int)eta_vals.size()-1; i+=ind_skip)
     {
         double eta_f = eta_vals[i];
         double a_f = a_vals[i];
         algebraic_update(a_f);
         double prefac = -24.0*f_nu_0*pow(a_f*H, 2.0)/(1.0+a_f/a_eq);
         double rval = 0.0;
-        for (int j=0; j<i-ind_skip-1; j+=ind_skip)
+        for (int j=0; j<i-ind_skip; j+=ind_skip)
         {
             // TODO: Make general parameter
             if (eta_vals[j] < eta_nu)
@@ -317,13 +329,10 @@ void GW_evol::set_damping_spl(int ind_skip)
         log_eta_vals.push_back(log(eta_vals[i]));
     }
 
-    damping_vals.push_back(0);
+    damping_vals.push_back(damping_vals[damping_vals.size()-1]);
     log_eta_vals.push_back(log(eta_vals[eta_vals.size()-1]));
 
-    if (mem_index_nu_damping == -1)
-        mem_index_nu_damping = calc_spline_coeffies_JC(log_eta_vals.size(), &log_eta_vals[0], &damping_vals[0], "GW_evol::nu_damp");
-    else
-        update_spline_coeffies_JC(mem_index_nu_damping, log_eta_vals.size(), &log_eta_vals[0], &damping_vals[0], "GW_evol::nu_damp");
+    update_spline_coeffies_JC(mem_index_nu_damping, log_eta_vals.size(), &log_eta_vals[0], &damping_vals[0], "GW_evol::nu_damp");
 
     damping_vals.clear();
     log_eta_vals.clear();
@@ -331,21 +340,10 @@ void GW_evol::set_damping_spl(int ind_skip)
 
 double GW_evol::get_damp_spl(double eta)
 {
-    if (mem_index_nu_damping == -1)
-    return 0.0;
-    if (eta > eta_vals[eta_vals.size()-1])
-    eta = eta_vals[eta_vals.size()-1];
-    else if (eta < eta_vals[0])
-    eta = eta_vals[0];
-    return calc_spline_JC(log(eta), mem_index_nu_damping);
-}
+    if (eta <= eta_vals[0] || eta >= eta_vals[eta_vals.size()-1])
+        return 0.0;
 
-vector<double> GW_evol::get_damping_vec()
-{
-    vector<double> damping_vals(eta_vals.size());
-    for (int i=0; i<(int)eta_vals.size(); i++)
-        damping_vals[i] = get_damp_spl(eta_vals[i]);
-    return damping_vals;
+    return calc_spline_JC(log(eta), mem_index_nu_damping);
 }
 
 tuple<vector<double>, vector<double>> GW_evol::get_envelope_points(vector<double> vals, vector<double> valsprime)
@@ -374,7 +372,7 @@ tuple<vector<double>, vector<double>> GW_evol::get_envelope_points(vector<double
         prev_eta = eta_temp;
     }
 
-        return make_tuple(etas, env_vals);
+    return make_tuple(etas, env_vals);
 }
 
 vector<double> GW_evol::get_envelope_interp(vector<double> vals, vector<double> valsprime)
@@ -399,8 +397,7 @@ vector<double> GW_evol::get_envelope_interp(vector<double> vals, vector<double> 
         temp_env[i] = abs(temp_env[i]);
     }
 
-    int temp_mem_index = calc_spline_coeffies_JC(temp_etas.size(), &temp_etas[0],
-                                                 &temp_env[0], "GW_evol::temp_spline");
+    update_spline_coeffies_JC(mem_index_envelope, temp_etas.size(), &temp_etas[0], &temp_env[0], "GW_evol::temp_spline");
 
     double log_gradient;
     int first_ind = -1;
@@ -410,9 +407,9 @@ vector<double> GW_evol::get_envelope_interp(vector<double> vals, vector<double> 
     {
         if (eta_vals[i] < exp(temp_etas[0]))
             first_ind = i+1;
-        else if (eta_vals[i] <= exp(temp_etas[temp_etas.size()-1]))
+        else if (log(eta_vals[i]) < temp_etas[temp_etas.size()-1])
         {
-            rval[i] = calc_spline_JC(log(eta_vals[i]), temp_mem_index);
+            rval[i] = calc_spline_JC(log(eta_vals[i]), mem_index_envelope);
             last_ind = i;
         }
         else
@@ -441,8 +438,6 @@ vector<double> GW_evol::get_envelope_interp(vector<double> vals, vector<double> 
 
     temp_etas.clear();
     temp_env.clear();
-    free_spline_JC(temp_mem_index);
-
     return rval;
 }
 
@@ -454,7 +449,6 @@ void GW_evol::write_output(string name, int ind_skip)
     if(!ofile) throw_error("GW_evol::write_output", "Unable to open output file " + fname, 1);
     ofile.precision(16);
 
-    vector<double> damping_vec = get_damping_vec();
     vector<double> free_env = get_envelope_interp(free_h_vals, free_hprime_vals);
     vector<double> damp_env = get_envelope_interp(h_vals, hprime_vals);
 
@@ -481,11 +475,10 @@ void GW_evol::write_output(string name, int ind_skip)
               << " " << damp_env[i]
               << " " << approx_h(kv, eta, eta_eq)
               << " " << approx_hprime(kv, eta, eta_eq)
-              << " " << damping_vec[i]
+              << " " << get_damp_spl(eta)
               << endl;
     }
     ofile.close();
-    damping_vec.clear();
     free_env.clear();
     damp_env.clear();
 }

@@ -19,10 +19,12 @@ class GW_evol
 public:
     double H, Om_m, Om_rel, Om_L, H0, kv;
     double a_start, eta_nu, z_eq, eta_eq, eta_lambda, eta_0, f_nu_0;
-    int verbosity, mem_index_nu_damping;
+    int verbosity, mem_index_nu_damping, mem_index_envelope;
     bool converged;
     vector<double> eta_vals, a_vals, h_vals, hprime_vals;
     vector<double> prev_hprime_vals, free_h_vals, free_hprime_vals;
+
+    GW_evol();
 
     GW_evol(Cosmos &cosmos, int zpts_in, double k_in);
 
@@ -52,13 +54,11 @@ public:
 
     double get_damp_spl(double eta);
 
-    vector<double> get_damping_vec();
-
     tuple<vector<double>, vector<double>> get_envelope_points(vector<double> h_vals, vector<double> valsprime);
 
     vector<double> get_envelope_interp(vector<double> vals, vector<double> valsprime);
 
-    void write_output(string name, int ind_skip=10);
+    void write_output(string name, int ind_skip=20);
 
     void write_run_json(string name);
 };
