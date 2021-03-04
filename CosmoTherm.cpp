@@ -608,6 +608,7 @@ int main(int narg, char *args[])
         GW_obj->write_run_json(parameters.path + parameters.addname);
         delete GW_obj;
     }
+
     else if(parameters.runmode=="GW_transfer_grid")
     {
         print_message(" Starting GW transfer computation");
@@ -618,19 +619,11 @@ int main(int narg, char *args[])
         vector<double> kvec(parameters.kpts);
         init_xarr(parameters.kmin, parameters.kmax, &kvec[0], parameters.kpts, 1, 0);
 
-        //vector<GW_evol> GW_objects;
-        //for (int i=0; i<omp_get_num_threads(); i++)
-        //{
-        //    GW_objects.push_back(GW_evol(cosmos, parameters.zpts, 1.0));
-        //}
-
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for ordered default(none), schedule(dynamic,1), shared(cout, parameters, cosmos, kvec)
 #endif
         for (int i=0; i<(int)kvec.size(); i++)
         {
-            //GW_evol GW_obj = GW_objects[omp_get_thread_num()];
-            //GW_obj.kv = kvec[i]
             GW_evol *GW_obj;
 #ifdef OPENMP_ACTIVATED
 #pragma omp critical
@@ -640,7 +633,7 @@ int main(int narg, char *args[])
             }
             cout << i+1 << "/" << kvec.size() << endl;
             GW_obj->solve_till_convergence();
-            GW_obj->write_output(parameters.path + "k" + int_to_string(i) + "." + parameters.addname);
+            GW_obj->write_reduced_output(parameters.path + "k" + int_to_string(i) + "." + parameters.addname);
             GW_obj->write_run_json(parameters.path + "k" + int_to_string(i) + "." + parameters.addname);
             delete GW_obj;
         }

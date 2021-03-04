@@ -60,6 +60,8 @@ public:
 
     void write_output(string name, int ind_skip=20);
 
+    void write_reduced_output(string name, int ind_skip=20);
+
     void write_run_json(string name);
 };
 

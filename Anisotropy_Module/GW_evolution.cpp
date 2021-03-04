@@ -483,6 +483,39 @@ void GW_evol::write_output(string name, int ind_skip)
     damp_env.clear();
 }
 
+void GW_evol::write_reduced_output(string name, int ind_skip)
+{
+    ofstream ofile;
+    string fname = name + ".dat";
+    ofile.open(fname.c_str());
+    if(!ofile) throw_error("GW_evol::write_output", "Unable to open output file " + fname, 1);
+    ofile.precision(16);
+
+    vector<double> free_env = get_envelope_interp(free_h_vals, free_hprime_vals);
+    vector<double> damp_env = get_envelope_interp(h_vals, hprime_vals);
+
+    ofile << "# \\eta\\,[\\rm\\,Mpc]"
+          << " h_{\\rm\\,free} h'_{\\rm\\,free}"
+          << " h^{\\rm\\,envelope}_{\\rm\\,free}"
+          << " h_{\\rm\\,damp} h'_{\\rm\\,damp}"
+          << " h^{\\rm\\,envelope}_{\\rm\\,damp}"
+          << endl;
+    for (int i=0; i<(int)eta_vals.size(); i+=ind_skip)
+    {
+        ofile << eta_vals[i]
+              << " " << free_h_vals[i]
+              << " " << free_hprime_vals[i]
+              << " " << free_env[i]
+              << " " << h_vals[i]
+              << " " << hprime_vals[i]
+              << " " << damp_env[i]
+              << endl;
+    }
+    ofile.close();
+    free_env.clear();
+    damp_env.clear();
+}
+
 void GW_evol::write_run_json(string name)
 {
     ofstream ofile;
