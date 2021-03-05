@@ -39,7 +39,7 @@ GW_evol::GW_evol(Cosmos &cosmos, int zpts_in, double k_in)
     f_nu_0 = (cosmos.Get_O_rel()-cosmos.Get_O_g())/cosmos.Get_O_rel();
 
     double eta_start = 0.0001/kv;
-    double eta_end = min(pow(5.0e+7, 0.5)/kv, eta_0);
+    double eta_end = min(pow(5.0e+9, 0.5)/kv, eta_0);
     eta_vals.resize(zpts_in, 0.0);
     init_xarr(eta_start, eta_end, &eta_vals[0], zpts_in, 1, 0);
 
@@ -460,7 +460,7 @@ void GW_evol::write_output(string name, int ind_skip)
           << " h_{\\rm\\,approx} h'_{\\rm\\,approx}"
           << " \\mathcal{S}_{\\nu}"
           << endl;
-    for (int i=0; i<(int)eta_vals.size(); i+=ind_skip)
+    for (int i=(int)eta_vals.size()-1; i>=0; i-=ind_skip)
     {
         double eta = eta_vals[i];
         algebraic_update(a_vals[i]);
@@ -500,7 +500,7 @@ void GW_evol::write_reduced_output(string name, int ind_skip)
           << " h_{\\rm\\,damp} h'_{\\rm\\,damp}"
           << " h^{\\rm\\,envelope}_{\\rm\\,damp}"
           << endl;
-    for (int i=0; i<(int)eta_vals.size(); i+=ind_skip)
+    for (int i=(int)eta_vals.size()-1; i>=0; i-=ind_skip)
     {
         ofile << eta_vals[i]
               << " " << free_h_vals[i]
