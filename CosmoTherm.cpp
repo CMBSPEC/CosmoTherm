@@ -609,13 +609,77 @@ int main(int narg, char *args[])
         delete GW_obj;
     }
 
+    else if(parameters.runmode=="GW_transfer_today")
+    {
+        print_message(" Starting GW transfer computation");
+
+        parameters.path+="GW.";
+
+        // Even spacing in logk space
+        vector<double> kvec(parameters.kpts);
+        vector<double> h_vec(parameters.kpts);
+        vector<double> hprime_vec(parameters.kpts);
+        vector<double> h_damp_vec(parameters.kpts);
+        vector<double> hprime_damp_vec(parameters.kpts);
+        init_xarr(parameters.kmin, parameters.kmax, &kvec[0], parameters.kpts, 1, 0);
+
+#ifdef OPENMP_ACTIVATED
+#pragma omp parallel for ordered default(none), schedule(dynamic,1), shared(cout, parameters, cosmos, kvec, h_vec, hprime_vec, h_damp_vec, hprime_damp_vec)
+#endif
+        for (int i=0; i<(int)kvec.size(); i++)
+        {
+            GW_evol *GW_obj;
+#ifdef OPENMP_ACTIVATED
+#pragma omp critical
+#endif
+            {
+                GW_obj = new GW_evol(cosmos, parameters.zpts, kvec[i]);
+            }
+            cout << i+1 << "/" << kvec.size() << endl;
+            GW_obj->solve_till_convergence();
+
+            h_vec[i] = GW_obj->free_h_vals[parameters.zpts-1];
+            hprime_vec[i] = GW_obj->free_hprime_vals[parameters.zpts-1];
+            h_damp_vec[i] = GW_obj->h_vals[parameters.zpts-1];
+            hprime_damp_vec[i] = GW_obj->hprime_vals[parameters.zpts-1];
+
+            delete GW_obj;
+        }
+
+        ofstream ofile;
+        string fname = parameters.path + parameters.addname + ".dat";
+        ofile.open(fname.c_str());
+        if(!ofile) throw_error("GW_evol::write_output", "Unable to open output file " + fname, 1);
+        ofile.precision(16);
+
+        ofile << "# k\\,[\\rm\\,Mpc^{-1}]"
+              << " h_{\\rm\\,free} h'_{\\rm\\,free}"
+              << " h_{\\rm\\,damp} h'_{\\rm\\,damp}"
+              << endl;
+        for (int i=0; i<parameters.kpts; i++)
+        {
+            ofile << kvec[i]
+                  << " " << h_vec[i]
+                  << " " << hprime_vec[i]
+                  << " " << h_damp_vec[i]
+                  << " " << hprime_damp_vec[i]
+                  << endl;
+        }
+        ofile.close();
+        kvec.clear();
+        h_vec.clear();
+        hprime_vec.clear();
+        h_damp_vec.clear();
+        hprime_damp_vec.clear();
+    }
+
     else if(parameters.runmode=="GW_transfer_grid")
     {
         print_message(" Starting GW transfer computation");
 
         parameters.path+="GW.";
 
-        // Even spacing in logz space
+        // Even spacing in logk space
         vector<double> kvec(parameters.kpts);
         init_xarr(parameters.kmin, parameters.kmax, &kvec[0], parameters.kpts, 1, 0);
 
@@ -637,6 +701,7 @@ int main(int narg, char *args[])
             GW_obj->write_run_json(parameters.path + "k" + int_to_string(i) + "." + parameters.addname);
             delete GW_obj;
         }
+        kvec.clear();
     }
     //=======================================================================================
     else if(parameters.runmode=="Aniso_sing_old")
