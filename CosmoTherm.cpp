@@ -633,7 +633,7 @@ int main(int narg, char *args[])
 #pragma omp critical
 #endif
             {
-                GW_obj = new GW_evol(cosmos, parameters.zpts, kvec[i]);
+                GW_obj = new GW_evol(cosmos, parameters.zpts, kvec[i], true);
             }
             cout << i+1 << "/" << kvec.size() << endl;
             GW_obj->solve_till_convergence();

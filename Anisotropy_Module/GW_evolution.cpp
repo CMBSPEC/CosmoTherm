@@ -22,7 +22,7 @@
 using namespace std;
 using namespace ODE_solver;
 
-GW_evol::GW_evol(Cosmos &cosmos, int zpts_in, double k_in)
+GW_evol::GW_evol(Cosmos &cosmos, int zpts_in, double k_in, bool force_eta_0)
 {
     kv = k_in;
 
@@ -40,6 +40,8 @@ GW_evol::GW_evol(Cosmos &cosmos, int zpts_in, double k_in)
 
     double eta_start = 0.0001/kv;
     double eta_end = min(pow(5.0e+9, 0.5)/kv, eta_0);
+    if (force_eta_0)
+        eta_end = eta_0;
     eta_vals.resize(zpts_in, 0.0);
     init_xarr(eta_start, eta_end, &eta_vals[0], zpts_in, 1, 0);
 

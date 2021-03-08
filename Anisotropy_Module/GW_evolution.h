@@ -24,9 +24,7 @@ public:
     vector<double> eta_vals, a_vals, h_vals, hprime_vals;
     vector<double> prev_hprime_vals, free_h_vals, free_hprime_vals;
 
-    GW_evol();
-
-    GW_evol(Cosmos &cosmos, int zpts_in, double k_in);
+    GW_evol(Cosmos &cosmos, int zpts_in, double k_in, bool force_eta_0=false);
 
     ~GW_evol();
 
