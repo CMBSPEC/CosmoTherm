@@ -643,7 +643,12 @@ int main(int narg, char *args[])
             h_damp_vec[i] = GW_obj->h_vals[parameters.zpts-1];
             hprime_damp_vec[i] = GW_obj->hprime_vals[parameters.zpts-1];
 
-            delete GW_obj;
+#ifdef OPENMP_ACTIVATED
+#pragma omp critical
+#endif
+            {
+                delete GW_obj;
+            }
         }
 
         ofstream ofile;
@@ -699,7 +704,13 @@ int main(int narg, char *args[])
             GW_obj->solve_till_convergence();
             GW_obj->write_reduced_output(parameters.path + "k" + int_to_string(i) + "." + parameters.addname);
             GW_obj->write_run_json(parameters.path + "k" + int_to_string(i) + "." + parameters.addname);
-            delete GW_obj;
+
+#ifdef OPENMP_ACTIVATED
+#pragma omp critical
+#endif
+            {
+                delete GW_obj;
+            }
         }
         kvec.clear();
     }
