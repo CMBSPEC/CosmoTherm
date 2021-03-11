@@ -561,7 +561,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     //==============================================================================================
     //string pa=inp_SPDE.path, add=".dat";
     //output_special_functions(cosm, pa, add);  // [JC: defined in "./Solve_PDE_outputs.cpp"]
-    
+    //output_t_stim("./", cosm);                // stimulated decay lifetime relation [JC]
+
     //==============================================================================================
     // general variables
     //==============================================================================================
@@ -658,8 +659,6 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         
         Drho_rho=Solve_global_energetics(zs, ze, cosm, path, exten, startup, outputs.save_rest);
     }
-
-    output_t_stim("./", cosm);
 
     //==============================================================================================
     // Setup initial variables for PDE setup routine; here also the initial spectrum is computed.

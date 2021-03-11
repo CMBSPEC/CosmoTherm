@@ -143,7 +143,8 @@ int main(int narg, char *args[])
         
         Set_verbosity_PDE_Solver(parameters.verbosity-1);
 
-        if(heating_mode<=5 || (heating_mode>=9 && heating_mode!= 10)) //[ARAVE] I don't want to touch stuff, but maybe a switch case would be more suitable
+        //[ARAVE] I don't want to touch stuff, but maybe a switch case would be more suitable
+        if(heating_mode<=5 || (heating_mode>=9 && heating_mode!= 10))
         {
             No_careful_initial_part();  // Do not run extra finely at the beginning
             //Do_careful_initial_part();  // Do extra finely at the beginning
