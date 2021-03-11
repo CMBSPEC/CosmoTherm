@@ -37,7 +37,7 @@ ifeq ($(USE_GRACE),-D GRACE_DEFINED)
     GR          = grace_np
     GR_INC_PATH = /opt/local/include/
     GR_LIB_PATH = /opt/local/lib/
-    LIBSGR  = -L$(GR_LIB_PATH)  -l$(GR)
+    LIBSGR  = -L$(GR_LIB_PATH) -l$(GR)
 endif
 
 #===============================================================================

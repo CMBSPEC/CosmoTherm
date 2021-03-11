@@ -86,7 +86,7 @@ void set_startup_data(string filename,
     //==============================================================================================
     // determine heating mode and give message
     //==============================================================================================
-    print_message(" Heating-mode ");
+    print_message(" Heating-mode #" + int_to_string(dPDE.heating_mode));
 
     if(inp.verbosity>=0)
     {

@@ -122,6 +122,16 @@ int main(int narg, char *args[])
     //output_Regimes_Fig_cool(parameters.path+"Regimes_cool"+parameters.addname, 0.0009, 2.0e+6, cosmos);
     //exit(0);
 
+//    cout << cosmos.t(2e+6) << " " << cosmos.t(3e+5) << " " << 2.0*sqrt(2.0/cosmos.Get_H0()/sqrt(cosmos.Get_O_rel()))
+//        << " " << cosmos.Get_O_rel()*pow(cosmos.Get_h100(), 2)
+//        << " " << cosmos.Get_O_g()*pow(cosmos.Get_h100(), 2) << endl;
+//
+//    cout << 2.0*(sqrt(2.0)-1.0)*sqrt(cosmos.Get_O_g())/cosmos.H(0.0)/cosmos.Get_O_m()*const_cl/const_Mpc
+//         << " "
+//         << 2.0*(sqrt(2.0)-1.0)*sqrt(cosmos.Get_O_rel())/cosmos.H(0.0)/cosmos.Get_O_m()*const_cl/const_Mpc
+//         << " " << cosmos.Get_O_g() << " " << cosmos.Get_O_rel() << endl;
+//    exit(0);
+
     //=======================================================================================
     //
     // all default modes for heating and photon injection rate problems.
