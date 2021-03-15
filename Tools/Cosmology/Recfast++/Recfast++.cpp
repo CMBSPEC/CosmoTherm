@@ -124,6 +124,58 @@ void evaluate_Saha_solution(double z, int j, RFSolution &RFSol, const Variables_
 }
 
 //====================================================================================================================
+// set initial solution for ODE solver from RFSolution
+//====================================================================================================================
+void set_initial_ODE_sol(double zs, int j, const RFSolution &RFSol, ODE_solver_Solution &Sz)
+{
+    Sz.z=zs;
+    Sz.y[0]=RFSol.XHI[j];   // set initial values
+    Sz.y[1]=RFSol.XHeI[j];
+    Sz.y[2]=RFSol.XHeII[j];
+    Sz.y[3]=RFSol.XHeIII[j];
+    Sz.y[4]=RFSol.TM[j];
+    Sz.y[5]=t_cos_rad(zs);  // just used internally
+
+    return;
+}
+
+//====================================================================================================================
+// copy ODE solver solution to RFSolution
+//====================================================================================================================
+void save_solution(double ze, bool include_CF,
+                   const ODE_solver_Solution &Sz,
+                   Variables_Fund_Consts &VC_Data,
+                   RFSolution &RFSol, int iz)
+{
+    RFSol.XHI[iz]   = Sz.y[0];
+    RFSol.XHeI[iz]  = Sz.y[1];
+    RFSol.XHeII[iz] = Sz.y[2];
+    RFSol.XHeIII[iz]= Sz.y[3];
+    RFSol.TM[iz]    = Sz.y[4];
+
+    RFSol.XHII[iz]  = 1.0-RFSol.XHI[iz];
+    RFSol.Xe[iz]    = RFSol.XHII[iz]+RFSol.XHeII[iz]+2.0*RFSol.XHeIII[iz];
+
+    if(include_CF==1)
+    {
+        Set_var_const_scale_factors(ze, VC_Data); // 04.12.16: added JC
+        Recombination_correction_factor(ze/VC_Data.fT,
+                                        RFSol.Xe[iz], RFSol.XHII[iz],
+                                        RFSol.XHeII[iz], RFSol.XHeIII[iz]);
+    }
+
+    RFSol.dXHI[iz]   = Sz.dy[0];
+    RFSol.dXHII[iz]  =-Sz.dy[0];
+    RFSol.dXHeI[iz]  = Sz.dy[1];
+    RFSol.dXHeII[iz] = Sz.dy[2];
+    RFSol.dXHeIII[iz]= Sz.dy[3];
+    RFSol.dTM[iz]    = Sz.dy[4];
+    RFSol.dXe[iz]    = RFSol.dXHII[iz]+RFSol.dXHeII[iz]+2.0*RFSol.dXHeIII[iz];
+
+    return;
+}
+
+//====================================================================================================================
 // compute ionization history like in Recfast-module
 //====================================================================================================================
 int Xe_frac(const CosmoPars &Cosmo, const RecPars &Rec, RFSolution &RFSol)
@@ -133,6 +185,7 @@ int Xe_frac(const CosmoPars &Cosmo, const RecPars &Rec, RFSolution &RFSol)
     //====================================================================================
     Set_Cosmology(Cosmo);
     Set_evalode_Vars(Rec);
+    int neq_RF=6;
 
     long int j=0, nz=Rec.npts;
     if(RFSol.Get_nz()!=nz) RFSol.init(nz);
@@ -213,21 +266,15 @@ int Xe_frac(const CosmoPars &Cosmo, const RecPars &Rec, RFSolution &RFSol)
         ODE_solver_Solution Sz;
         zs=RFSol.za[j];
 
-        Sz.z=zs;
-        Sz.y.resize(6);
-        Sz.dy.resize(6);
+        Sz.y.resize(neq_RF);
+        Sz.dy.resize(neq_RF);
 
         //================================================================================
         // solve for Xe(z) using XHI, XHeI, XHeII and XHeIII
         //================================================================================
-        Sz.y[0]=RFSol.XHI[j];   // set initial values
-        Sz.y[1]=RFSol.XHeI[j];
-        Sz.y[2]=RFSol.XHeII[j];
-        Sz.y[3]=RFSol.XHeIII[j];
-        Sz.y[4]=RFSol.TM[j];
-        Sz.y[5]=t_cos_rad(zs);  // just used internally
+        set_initial_ODE_sol(zs, j, RFSol, Sz);
 
-        ODE_Solver_set_up_solution_and_memory(zs, Sz, fcn);
+        ODE_Solver_set_up_solution_and_memory(zs, Sz, fcn_Recfast_pp);
         
         for(i=j+1; i<nz; i++)
         {
@@ -238,31 +285,8 @@ int Xe_frac(const CosmoPars &Cosmo, const RecPars &Rec, RFSolution &RFSol)
             //============================================================================
             // save step
             //============================================================================
+            save_solution(ze, Rec.include_CF, Sz, VC_Data, RFSol, i);
             zs=ze;
-            RFSol.XHI[i]   = Sz.y[0];
-            RFSol.XHeI[i]  = Sz.y[1];
-            RFSol.XHeII[i] = Sz.y[2];
-            RFSol.XHeIII[i]= Sz.y[3];
-            RFSol.TM[i]    = Sz.y[4];
-            
-            RFSol.XHII[i]  = 1.0-RFSol.XHI[i];
-            RFSol.Xe[i]    = RFSol.XHII[i]+RFSol.XHeII[i]+2.0*RFSol.XHeIII[i];
-            
-            if(Rec.include_CF==1)
-            {
-                Set_var_const_scale_factors(ze, VC_Data); // 04.12.16: added JC
-                Recombination_correction_factor(ze/VC_Data.fT,
-                                                RFSol.Xe[i], RFSol.XHII[i],
-                                                RFSol.XHeII[i], RFSol.XHeIII[i]);
-            }
-
-            RFSol.dXHI[i]   = Sz.dy[0];
-            RFSol.dXHII[i]  =-Sz.dy[0];
-            RFSol.dXHeI[i]  = Sz.dy[1];
-            RFSol.dXHeII[i] = Sz.dy[2];
-            RFSol.dXHeIII[i]=-Sz.dy[3];
-            RFSol.dTM[i]    = Sz.dy[4];
-            RFSol.dXe[i]    = RFSol.dXHII[i]+RFSol.dXHeII[i]+2.0*RFSol.dXHeIII[i];
         }
     }
     
@@ -270,44 +294,26 @@ int Xe_frac(const CosmoPars &Cosmo, const RecPars &Rec, RFSolution &RFSol)
 }
 
 //====================================================================================================================
-// to start computation with a given initial solution at low z
-// zarr contains the points at which the solution should be obtained
-// rescaling of f_Xe from initial condition is used; For this dXei is needed
+// to start computation with a given initial solution at low z. RFSol should contains the
+// points at which the solution should be obtained and the initial values and derivatives
 //====================================================================================================================
-int Xe_frac_rescaled(const CosmoPars &Cosmo, const RecPars &Rec, const vector<double> &zarr,
-                     vector<double> &Xe_H, vector<double> &Xe_He, vector<double> &Xe,
-                     vector<double> &TM,
-                     double Xe_Hi, double Xe_Hei, double Xei, double TMi, double dXei)
+int Xe_frac_rescaled(const CosmoPars &Cosmo, const RecPars &Rec, RFSolution &RFSol)
 {
-    cerr << " This function needs fixing! " << endl; exit(1);
-
     //====================================================================================
     // Set the cosmology object and evalode parts
     //====================================================================================
     Set_Cosmology(Cosmo);
     Set_evalode_Vars(Rec);
+    int neq_RF=6;
 
     //====================================================================================
     // allocate memory for data (if needed)
     //====================================================================================
     long int i, j=0, nz=Rec.npts;
     
-    if(nz!=(int)zarr.size())
+    if(nz!=(int)RFSol.za.size())
         throw_error_RF("Xe_frac_rescaled", "redshift settings inconsistent", 1);
-    
-    if(nz!=(int)Xe_H.size()) Xe_H.resize(nz);
-    if(nz!=(int)Xe_He.size()) Xe_He.resize(nz);
-    if(nz!=(int)Xe.size()) Xe.resize(nz);
-    if(nz!=(int)TM.size()) TM.resize(nz);
-    
-    //====================================================================================
-    // Set in starting values
-    //====================================================================================
-    Xe_H[j] = Xe_Hi;
-    Xe_He[j]= Xe_Hei;
-    TM[j]   = TMi;
-    Xe[j]   = Xei;
-    
+
     //====================================================================================
     // inclusion of fundamental constants [04.12.16: added JC]
     //====================================================================================
@@ -329,53 +335,56 @@ int Xe_frac_rescaled(const CosmoPars &Cosmo, const RecPars &Rec, const vector<do
         // set up Solution memory for ODE-solver
         //================================================================================
         ODE_solver_Solution Sz;
-        zs=zarr[j];
-        //
-        Sz.z=zs;
-        Sz.y.resize(4);
-        Sz.y[0]=Xe_He[j];
-        Sz.y[1]=Xe_H[j];
-        Sz.y[2]=TM[j];
-        Sz.y[3]=t_cos_rad(zs);  // just used internally
-        //
-        Sz.dy.resize(4);
-        ODE_Solver_set_up_solution_and_memory(zs, Sz, fcn_rescaled);        
-        
+        zs=RFSol.za[j];
+
+        Sz.y.resize(neq_RF);
+        Sz.dy.resize(neq_RF);
+
+        //================================================================================
+        // solve for Xe(z) using XHI, XHeI, XHeII and XHeIII
+        //================================================================================
+        set_initial_ODE_sol(zs, j, RFSol, Sz);
+
         //================================================================================
         // determine rescaling factor
         //================================================================================
-        double fcn_Xe[4];
-        int neq=4;
-        fcn(&neq, &zs, &Sz.y[0], fcn_Xe);
-        double ff=dXei/fcn_Xe[1];
-        set_rescaling(ff);
+        vector<double> fcn_evals(neq_RF, 0.0), ff(neq_RF, 1.0);
+        fcn_Recfast_pp(&neq_RF, &zs, &Sz.y[0], &fcn_evals[0]);
+
+        // rescale derivative
+        ff[0]=RFSol.dXHI[j]/fcn_evals[0];
+        // Helium parts often are switched off...
+        ff[1]=RFSol.dXHeI[j]/(1.0e-300+fcn_evals[1]);
+        ff[2]=RFSol.dXHeII[j]/(1.0e-300+fcn_evals[2]);
+        ff[3]=RFSol.dXHeIII[j]/(1.0e-300+fcn_evals[3]);
+        ff[4]=RFSol.dTM[j]/fcn_evals[4];
+        set_rescalings(ff);
         
-        if(Rec.verbosity>=1) cout << " Xe_frac:: rescale factor= " << ff << endl;
+        if(Rec.verbosity>=1)
+        {
+            cout << " Xe_frac_rescaled:: rescaling factors " << endl;
+
+            for(int k=0; k<neq_RF; k++)
+                cout << " var = " << k << " ff = " << ff[k] << endl;
+        }
         
+        ODE_Solver_set_up_solution_and_memory(zs, Sz, fcn_Recfast_pp_rescaled);
+
         //================================================================================
         // solve for Xe(z)
         //================================================================================
         for(i=j+1; i<nz; i++)
         {
-            ze=zarr[i];
+            ze=RFSol.za[i];
 
             ODE_Solver_Solve_history(zs, ze, Sz);
             
             //============================================================================
             // save step
             //============================================================================
+            save_solution(ze, Rec.include_CF, Sz, VC_Data, RFSol, i);
+
             zs=ze;
-            Xe_He[i]= Sz.y[0];
-            Xe_H[i] = Sz.y[1];
-            TM[i]   = Sz.y[2];
-            Xe[i]   = Xe_H[i]+Xe_He[i];
-            Xe[i]   = Xe_H[i]+Xe_He[i];
-            if(Rec.include_CF==1)
-            {
-                Set_var_const_scale_factors(ze, VC_Data); // 04.12.16: added JC
-                // TODO: check
-                Recombination_correction_factor(ze/VC_Data.fT, Xe[i], Xe_H[i], Xe_He[i], Xe_He[i]);
-            }
         }
     }
     

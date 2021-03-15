@@ -793,19 +793,18 @@ double Cosmos :: X1s(double z)
 // helium nuclei (assumption: only ground-state is signifantly populated)
 //========================================================================================
 double Cosmos :: NHeIII(double z)
-{ return max(fHe()-XHeI1s(z)-XHeII1s(z)*NH(z), 1.0e-20*NH(z)); }
+// BUG fixed 15.03.2021: real density was (badly) misestimated [JC]
+//{ return max(fHe()-XHeI1s(z)-XHeII1s(z)*NH(z), 1.0e-20*NH(z)); }
+{ return max(fHe()-XHeI1s(z)-XHeII1s(z), 1.0e-20)*NH(z); }
 
 double Cosmos :: NHeII(double z){ return XHeII1s(z)*NH(z); }
 double Cosmos :: NHeI(double z){ return XHeI1s(z)*NH(z); }
 
 //========================================================================================
-// compute Recfast system with a given initial solution at low z
+// compute Recfast++ system with a given initial solution at low z
 //========================================================================================
-int Cosmos :: recombine_using_Recfast_system(int nzpts, double zi, double ze, double fDM,
-                                             double Xe_Hi, double Xe_Hei, double Xei, double TMi,
-                                             double dXei, const vector<double> &zarr,
-                                             vector<double> &Xe_H, vector<double> &Xe_He,
-                                             vector<double> &Xe, vector<double> &TM)
+int Cosmos :: recombine_using_Recfast_system(int nzpts, double zi, double ze,
+                                             double fDM, RFSolution &RFSol)
 {
     RecPars Rec=RecRF;
     Rec.npts=nzpts; Rec.zstart=zi; Rec.zend=ze;
@@ -828,15 +827,17 @@ int Cosmos :: recombine_using_Recfast_system(int nzpts, double zi, double ze, do
         cout << " Fudge factor for H recombination: " << Rec.F << endl;
         cout << " DM-annihilation " << Rec.f_ann << endl;
 
-        cout << "\n and initial values " << Xe_Hi << " " << Xe_Hei << " " 
-             << Xei << " " << TMi << endl << endl;
+        cout << "\n and initial values "
+             << RFSol.XHI[0] << " " << RFSol.XHII[0] << " "
+             << RFSol.XHeI[0] << " " << RFSol.XHeII[0] << " " << RFSol.XHeIII[0] << " "
+             << RFSol.Xe[0] << " " << RFSol.TM[0] << endl << endl;
     }
     
     // call with hubble function of cosmology object!
     GSL_cosmosptr=this;
     Recfastpp_Cosmology::set_H_pointer(Hfunction);
     
-    Xe_frac_rescaled(CosmoRF, Rec, zarr, Xe_H, Xe_He, Xe, TM, Xe_Hi, Xe_Hei, Xei, TMi, dXei);
+    Xe_frac_rescaled(CosmoRF, Rec, RFSol);
 
     Recfastpp_Cosmology::reset_H_pointer();
     GSL_cosmosptr=NULL;

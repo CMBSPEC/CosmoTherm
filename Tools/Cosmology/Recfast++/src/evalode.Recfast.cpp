@@ -20,6 +20,7 @@
 #include <cmath>
 #include <iostream>
 #include <cstdlib>
+#include <vector>
 
 #include "Recfast++.h"
 #include "cosmology.Recfast.h"
@@ -313,7 +314,7 @@ void evaluate_Recfast_System_HIHeIHeII(double z, double y[], double f[], int n,
 //========================================================================================
 // wrapper for ODE-solver
 //========================================================================================
-void fcn(int *neq, double *z, double *y, double *f)
+void fcn_Recfast_pp(int *neq, double *z, double *y, double *f)
 {
     evaluate_Recfast_System(*z, y, f, *neq);
     return;
@@ -323,14 +324,19 @@ void fcn(int *neq, double *z, double *y, double *f)
 // wrapper for ODE-solver with rescaled derivative for Xe
 // this is important to stitch the recfast solution to the output of the multi-level code
 //========================================================================================
-double fcn_rescaled_fac=1.0;
-void set_rescaling(double ff){ fcn_rescaled_fac=ff; return; }
+vector<double> fcn_rescaled_fac(6);
 
-void fcn_rescaled(int *neq, double *z, double *y, double *f)
+void set_rescalings(const vector<double> &ff){ fcn_rescaled_fac=ff; return; }
+
+void fcn_Recfast_pp_rescaled(int *neq, double *z, double *y, double *f)
 {
-    throw_error_RF("fcn_rescaled", "not working yet!", 1);
+    if(fcn_rescaled_fac.size()!=*neq)
+        throw_error_RF("fcn_rescaled", "check system", 1);
+
     evaluate_Recfast_System(*z, y, f, *neq);
-    f[1]*=fcn_rescaled_fac;
+
+    for(int i=0; i<*neq; i++) f[i]*=fcn_rescaled_fac[i];
+
     return;
 }
 

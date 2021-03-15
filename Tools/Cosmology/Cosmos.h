@@ -334,11 +334,8 @@ public:
     //====================================================================================
     // compute Recfast system with a given initial solution at low z
     //====================================================================================
-    int recombine_using_Recfast_system(int nzpts, double zi, double ze, double fDM, 
-                                       double Xe_Hi, double Xe_Hei, double Xei, double TMi, 
-                                       double dXei, const vector<double> &zarr,
-                                       vector<double> &Xe_H, vector<double> &Xe_He,
-                                       vector<double> &Xe, vector<double> &TM);
+    int recombine_using_Recfast_system(int nzpts, double zi, double ze,
+                                       double fDM, RFSolution &RFSol);
 
     //====================================================================================
     // Xe & X1s

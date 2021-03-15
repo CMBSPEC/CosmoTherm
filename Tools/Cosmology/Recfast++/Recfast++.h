@@ -225,14 +225,11 @@ void throw_error_RF(string funcname, string message, int k);
 int Xe_frac(const CosmoPars &Cosmo, const RecPars &Rec, RFSolution &RFSol);
 
 //====================================================================================================================
-// to start computation with a given initial solution at low z
-// zarr contains the points at which the solution should be obtained
-// rescaling of f_Xe from initial condition is used; For this dXei is needed
+// to start computation with a given initial solution at low z. RFSol should contains the
+// points at which the solution should be obtained and the initial values and derivatives
 //====================================================================================================================
-int Xe_frac_rescaled(const CosmoPars &Cosmo, const RecPars &Rec, const vector<double> &zarr,
-                     vector<double> &Xe_H, vector<double> &Xe_He, vector<double> &Xe,
-                     vector<double> &TM,
-                     double Xe_Hi, double Xe_Hei, double Xei, double TMi, double dXei);
+int Xe_frac_rescaled(const CosmoPars &Cosmo, const RecPars &Rec, RFSolution &RFSol);
+
 #endif
 //====================================================================================================================
 //====================================================================================================================
