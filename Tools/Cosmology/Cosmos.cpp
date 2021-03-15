@@ -280,14 +280,18 @@ void Cosmos :: init_Hubble(double (* Hptr)(const double *))
 }
 
 //========================================================================================
-Cosmos :: Cosmos(){ spline_memory_allocated=0; reset_sigT_function(); }
+Cosmos :: Cosmos(){ splines_are_charged=0; reset_sigT_function(); }
 Cosmos :: Cosmos(const parameters &pars)
 { 
-    spline_memory_allocated=0; 
+    splines_are_charged=0;
     init(pars);
 }
 
-Cosmos :: ~Cosmos(){}
+Cosmos :: ~Cosmos()
+{
+    clear_splines();
+    clear_Hubble();
+}
 
 //========================================================================================
 // private functions
@@ -344,7 +348,13 @@ void Cosmos :: calc_dependent_consts()
 }
 
 //========================================================================================
-double Hfunction(double z){ return GSL_cosmosptr->H(z); }
+double Hfunction(double z)
+{
+    // failsafe [added 15.03.2021, JC]
+    if(GSL_cosmosptr==NULL) throw_error("Hfunction", "Hubble pointer not set", 1);
+
+    return GSL_cosmosptr->H(z);
+}
 
 int Cosmos :: recombination_history(int nzpts, double zstart, double zend,
                                     RFSolution &RFSol)
@@ -383,107 +393,94 @@ int Cosmos :: recombination_history(int nzpts, double zstart, double zend,
 }
 
 //========================================================================================
+int Cosmos :: set_spline(int &memindex, int M,
+                         const vector<double> &zGSL,
+                         const vector<double> &YGSL,
+                         string tag)
+{
+    tag="Cosmos :: calc_coeff_X_spline: " + tag;
+
+    if(!splines_are_charged)
+        memindex=calc_spline_coeffies_JC(M, &zGSL[0], &YGSL[0], tag);
+    else
+        update_spline_coeffies_JC(memindex, M, &zGSL[0], &YGSL[0], tag);
+
+    return 0;
+}
+
+//========================================================================================
 int Cosmos :: calc_coeff_X_spline(int M, double zstart, double zend)
 {
     RFSolution RFSol;
     vector<double> zGSL(M), YGSL(M);
 
     if(Cosmos_mess_flag>=1)
-        cout << "\n Cosmos::calc_coeff_X_spline:" 
+        cout << "\n Cosmos::calc_coeff_X_spline:"
              << "\n calculating coeffients for X spline interpolation..." << endl;
-    
+
     //====================================================================================
     // here arrays are filled with values
     //====================================================================================
     recombination_history(M, zstart, zend, RFSol);
-    
+
     //====================================================================================
     // resort zarray and Xe array so that ordering is zarray[0]<zarray[1]< ...
     //====================================================================================
-    for(int j=0, i=M-1; i>=0; i--, j++) 
+    for(int j=0, i=M-1; i>=0; i--, j++)
     {
         zGSL[j]=RFSol.za[i];
         YGSL[j]=log(RFSol.Xe[i]);
     }
-    if(!spline_memory_allocated) 
-        memindex_Xe=calc_spline_coeffies_JC(M, &zGSL[0], &YGSL[0],
-                                            "Cosmos :: calc_coeff_X_spline: Xe");
-    else 
-        update_spline_coeffies_JC(memindex_Xe, M, &zGSL[0], &YGSL[0],
-                                  "Cosmos :: calc_coeff_X_spline: Xe");
+
+    set_spline(memindex_Xe, M, zGSL, YGSL, "Xe");
 
     //====================================================================================
     // dXe
     //====================================================================================
     for(int j=0, i=M-1; i>=0; i--, j++) YGSL[j]=RFSol.dXe[i];
-    if(!spline_memory_allocated) 
-        memindex_dXe=calc_spline_coeffies_JC(M, &zGSL[0], &YGSL[0],
-                                             "Cosmos :: calc_coeff_X_spline: dXe");
-    else 
-        update_spline_coeffies_JC(memindex_dXe, M, &zGSL[0], &YGSL[0],
-                                  "Cosmos :: calc_coeff_X_spline: dXe");
+
+    set_spline(memindex_dXe, M, zGSL, YGSL, "dXe");
 
     //====================================================================================
     // XH1s
     //====================================================================================
     for(int j=0, i=M-1; i>=0; i--, j++) YGSL[j]=log(RFSol.XHI[i]);
-    if(!spline_memory_allocated) 
-        memindex_XHI=calc_spline_coeffies_JC(M, &zGSL[0], &YGSL[0],
-                                             "Cosmos :: calc_coeff_X_spline: XHI");
-    else 
-        update_spline_coeffies_JC(memindex_XHI, M, &zGSL[0], &YGSL[0],
-                                  "Cosmos :: calc_coeff_X_spline: XHI");
-                                   
+
+    set_spline(memindex_XHI, M, zGSL, YGSL, "XHI");
+
     //====================================================================================
     // dXH1s
     //====================================================================================
     for(int j=0, i=M-1; i>=0; i--, j++) YGSL[j]=RFSol.dXHI[i];
-    if(!spline_memory_allocated) 
-        memindex_dXHI=calc_spline_coeffies_JC(M, &zGSL[0], &YGSL[0],
-                                              "Cosmos :: calc_coeff_X_spline: dXHI");
-    else 
-        update_spline_coeffies_JC(memindex_dXHI, M, &zGSL[0], &YGSL[0],
-                                  "Cosmos :: calc_coeff_X_spline: dXHI");
-                                   
+
+    set_spline(memindex_dXHI, M, zGSL, YGSL, "dXHI");
+
     //====================================================================================
-    // rho=Te/Tg 
+    // rho=Te/Tg
     //====================================================================================
     for(int j=0, i=M-1; i>=0; i--, j++) YGSL[j]=RFSol.TM[i]/TCMB(RFSol.za[i]);
-    if(!spline_memory_allocated) 
-        memindex_rho=calc_spline_coeffies_JC(M, &zGSL[0], &YGSL[0],
-                                             "Cosmos :: calc_coeff_X_spline: rho");
-    else 
-        update_spline_coeffies_JC(memindex_rho, M, &zGSL[0], &YGSL[0],
-                                  "Cosmos :: calc_coeff_X_spline: rho");
-                                   
+    set_spline(memindex_rho, M, zGSL, YGSL, "rho");
+
     //====================================================================================
     // XHeI
     //====================================================================================
     for(int j=0, i=M-1; i>=0; i--, j++) YGSL[j]=log(RFSol.XHeI[i]);
-    if(!spline_memory_allocated) 
-        memindex_XHeI=calc_spline_coeffies_JC(M, &zGSL[0], &YGSL[0],
-                                              "Cosmos :: calc_coeff_X_spline: XHeI");
-    else 
-        update_spline_coeffies_JC(memindex_XHeI, M, &zGSL[0], &YGSL[0],
-                                  "Cosmos :: calc_coeff_X_spline: XHeI");
+
+    set_spline(memindex_XHeI, M, zGSL, YGSL, "XHeI");
 
     //====================================================================================
     // XHeII
     //====================================================================================
     for(int j=0, i=M-1; i>=0; i--, j++) YGSL[j]=log(max(RFSol.XHeII[i], 1.0e-40));
-    if(!spline_memory_allocated)
-        memindex_XHeII=calc_spline_coeffies_JC(M, &zGSL[0], &YGSL[0],
-                                               "Cosmos :: calc_coeff_X_spline: XHeII");
-    else
-        update_spline_coeffies_JC(memindex_XHeII, M, &zGSL[0], &YGSL[0],
-                                  "Cosmos :: calc_coeff_X_spline: XHeII");
+
+    set_spline(memindex_XHeII, M, zGSL, YGSL, "XHeII");
 
     //====================================================================================
     // clean up
     //====================================================================================
     zGSL.clear(); YGSL.clear();
 
-    spline_memory_allocated=1;
+    splines_are_charged=1;
 
     return 0;
 }
@@ -494,12 +491,17 @@ int Cosmos :: calc_coeff_X_spline(int M, double zstart, double zend)
 void Cosmos :: check_splines()
 {   
     if(splines_are_charged) return; 
-    else
-    { 
-        cerr << " Cosmos::check_splines: recombination splines are not armed."
-             << " Exiting. " << endl; 
-        exit(0); 
-    }
+    else throw_error("Cosmos::check_splines", "recombination splines are not set.", 1);
+}
+
+void Cosmos :: clear_splines()
+{
+    if(splines_are_charged) return;
+
+    free_spline_JC(memindex_Xe); free_spline_JC(memindex_dXe);
+    free_spline_JC(memindex_XHI); free_spline_JC(memindex_dXHI);
+    free_spline_JC(memindex_XHeI); free_spline_JC(memindex_XHeII);
+    free_spline_JC(memindex_rho);
 }
 
 double Cosmos :: calc_spline(double z, int memindex)    

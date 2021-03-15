@@ -22,3 +22,7 @@ CosmoTherm
 Tools/Cosmology/Recfast++/libRecfast++.a
 libCosmoTherm.a
 t_stim.dat
+output/Dn.delta.PDE_ODE_3e4.dat
+output/Lyc_Info.delta.PDE_ODE_3e4.dat
+output/Xi_Sols.delta.PDE_ODE_3e4.dat
+output/parameter_info.delta.PDE_ODE_3e4.dat

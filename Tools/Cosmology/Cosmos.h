@@ -154,6 +154,11 @@ private:
     //====================================================================================
     // spline setup
     //====================================================================================
+    int set_spline(int &memindex, int M,
+                   const vector<double> &zGSL,
+                   const vector<double> &YGSL,
+                   string tag);
+
     int calc_coeff_X_spline(int M, double zstart, double zend);
     
     int n_Xe;
@@ -162,9 +167,9 @@ private:
     int memindex_XHeI, memindex_XHeII;
     int memindex_rho;
     bool splines_are_charged;
-    bool spline_memory_allocated;
 
     void check_splines();
+    void clear_splines();
     double calc_spline(double z, int memindex);
     double calc_spline_log(double z, int memindex);
     //====================================================================================
