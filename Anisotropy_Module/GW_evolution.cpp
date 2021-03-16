@@ -29,8 +29,43 @@ void glob_ODEdef_GW(int *neq, double *z, double *y, double *f, int col, void *p)
     return;
 }
 
-GW_evol::GW_evol(Cosmos &cosmos, int zpts_in, double k_in, bool force_eta_0)
+GW_evol::GW_evol()
 {
+    vector<double> temp_x(3);
+    vector<double> temp_y(3);
+    temp_x[0] = 0.0;
+    temp_x[1] = 1.0;
+    temp_x[2] = 2.0;
+    mem_index_nu_damping = calc_spline_coeffies_JC(temp_x.size(), &temp_x[0], &temp_y[0], "GW_evol::nu_damp");
+    mem_index_envelope = calc_spline_coeffies_JC(temp_x.size(), &temp_x[0], &temp_y[0], "GW_evol::env_interp");
+
+    temp_x.clear();
+    temp_y.clear();
+}
+
+GW_evol::~GW_evol()
+{
+    free_spline_JC(mem_index_nu_damping);
+    free_spline_JC(mem_index_envelope);
+    eta_vals.clear();
+    a_vals.clear();
+    h_vals.clear();
+    hprime_vals.clear();
+    prev_hprime_vals.clear();
+    free_h_vals.clear();
+    free_hprime_vals.clear();
+}
+
+void GW_evol::init(Cosmos &cosmos, int zpts_in, double k_in, bool force_eta_0)
+{
+    eta_vals.clear();
+    a_vals.clear();
+    h_vals.clear();
+    hprime_vals.clear();
+    prev_hprime_vals.clear();
+    free_h_vals.clear();
+    free_hprime_vals.clear();
+
     kv = k_in;
 
     H0 = cosmos.Get_H0()*const_Mpc/const_cl;
@@ -46,7 +81,7 @@ GW_evol::GW_evol(Cosmos &cosmos, int zpts_in, double k_in, bool force_eta_0)
     f_nu_0 = (cosmos.Get_O_rel()-cosmos.Get_O_g())/cosmos.Get_O_rel();
     eta_star = 4.0/H0*pow(Om_rel,0.5)/Om_m;
 
-    double eta_start = 0.0001/kv;
+    double eta_start = 0.1/kv;
     double eta_end = min(pow(5.0e+7, 0.5)/kv, eta_0);
     if (force_eta_0)
         eta_end = eta_0;
@@ -65,31 +100,16 @@ GW_evol::GW_evol(Cosmos &cosmos, int zpts_in, double k_in, bool force_eta_0)
     converged = false;
     verbosity = 0;
 
-    vector<double> temp_zeros(eta_vals.size());
-    vector<double> temp_log_etas(eta_vals.size());
-    for (int i=0; i<(int)eta_vals.size(); i++)
+    vector<double> log_etas(zpts_in);
+    vector<double> damping_vals(zpts_in, 0.0);
+    for (int i=0; i<zpts_in; i++)
     {
-        temp_log_etas[i] = log(eta_vals[i]);
+        log_etas[i] = log(eta_vals[i]);
     }
-    mem_index_nu_damping = calc_spline_coeffies_JC(eta_vals.size(), &temp_log_etas[0], &temp_zeros[0], "GW_evol::nu_damp");
-    mem_index_envelope = calc_spline_coeffies_JC(eta_vals.size(), &temp_log_etas[0], &temp_zeros[0], "GW_evol::env_interp");
 
-    temp_zeros.clear();
-    temp_log_etas.clear();
+    update_spline_coeffies_JC(mem_index_nu_damping, log_etas.size(), &log_etas[0], &damping_vals[0], "GW_evol::nu_damp");
+
     return;
-}
-
-GW_evol::~GW_evol()
-{
-    free_spline_JC(mem_index_nu_damping);
-    free_spline_JC(mem_index_envelope);
-    eta_vals.clear();
-    a_vals.clear();
-    h_vals.clear();
-    hprime_vals.clear();
-    prev_hprime_vals.clear();
-    free_h_vals.clear();
-    free_hprime_vals.clear();
 }
 
 double GW_evol::get_H(double a)
@@ -118,7 +138,6 @@ void GW_evol::def_GW_ODE(double eta, double *y, double *f, int col)
 
     return;
 }
-
 
 void GW_evol::solve_transfer()
 {

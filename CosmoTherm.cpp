@@ -601,7 +601,8 @@ int main(int narg, char *args[])
 
         parameters.path+="GW.";
 
-        GW_evol *GW_obj = new GW_evol(cosmos, parameters.zpts, parameters.k);
+        GW_evol *GW_obj = new GW_evol();
+        GW_obj->init(cosmos, parameters.zpts, parameters.k);
         GW_obj->verbosity = 2;
         GW_obj->solve_till_convergence();
         GW_obj->write_output(parameters.path + parameters.addname);
@@ -621,50 +622,30 @@ int main(int narg, char *args[])
 
         vector<double> h_vec(parameters.kpts);
         vector<double> hprime_vec(parameters.kpts);
-        vector<double> h_env_vec(parameters.kpts);
-        vector<double> hprime_env_vec(parameters.kpts);
-
         vector<double> h_damp_vec(parameters.kpts);
         vector<double> hprime_damp_vec(parameters.kpts);
-        vector<double> h_damp_env_vec(parameters.kpts);
-        vector<double> hprime_damp_env_vec(parameters.kpts);
 
+        GW_evol* GW_solvers = new GW_evol[omp_get_max_threads()];
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for ordered default(none), \
         schedule(dynamic,1), \
-        shared(cout, parameters, cosmos, kvec, h_vec, hprime_vec, h_damp_vec, \
-        hprime_damp_vec, h_env_vec, hprime_env_vec, h_damp_env_vec, hprime_damp_env_vec)
+        shared(cout, parameters, cosmos, kvec, h_vec, hprime_vec, h_damp_vec, hprime_damp_vec, GW_solvers)
 #endif
         for (int i=0; i<(int)kvec.size(); i++)
         {
-            GW_evol *GW_obj;
-#ifdef OPENMP_ACTIVATED
-#pragma omp critical
-#endif
-            {
-                GW_obj = new GW_evol(cosmos, parameters.zpts, kvec[i], true);
-            }
+            GW_evol* GW_obj = &GW_solvers[omp_get_thread_num()];
             cout << i+1 << "/" << kvec.size() << endl;
+
+            GW_obj->init(cosmos, parameters.zpts, kvec[i], true);
             GW_obj->solve_till_convergence();
 
             h_vec[i] = GW_obj->free_h_vals[parameters.zpts-1];
             hprime_vec[i] = GW_obj->free_hprime_vals[parameters.zpts-1];
-            h_env_vec[i] = GW_obj->get_envelope_interp(GW_obj->free_h_vals, GW_obj->free_hprime_vals)[parameters.zpts-1];
-            hprime_env_vec[i] = kvec[i]*h_env_vec[i];
-
             h_damp_vec[i] = GW_obj->h_vals[parameters.zpts-1];
             hprime_damp_vec[i] = GW_obj->hprime_vals[parameters.zpts-1];
-            h_damp_env_vec[i] = GW_obj->get_envelope_interp(GW_obj->h_vals, GW_obj->hprime_vals)[parameters.zpts-1];
-            hprime_damp_env_vec[i] = kvec[i]*h_damp_env_vec[i];
-
-#ifdef OPENMP_ACTIVATED
-#pragma omp critical
-#endif
-            {
-                delete GW_obj;
-            }
         }
+        delete[] GW_solvers;
 
         ofstream ofile;
         string fname = parameters.path + parameters.addname + ".dat";
@@ -683,12 +664,8 @@ int main(int narg, char *args[])
             ofile << kvec[i]
                   << " " << h_vec[i]
                   << " " << hprime_vec[i]
-                  << " " << h_env_vec[i]
-                  << " " << hprime_env_vec[i]
                   << " " << h_damp_vec[i]
                   << " " << hprime_damp_vec[i]
-                  << " " << h_damp_env_vec[i]
-                  << " " << hprime_damp_env_vec[i]
                   << endl;
         }
         ofile.close();
@@ -709,30 +686,22 @@ int main(int narg, char *args[])
         vector<double> kvec(parameters.kpts);
         init_xarr(parameters.kmin, parameters.kmax, &kvec[0], parameters.kpts, 1, 0);
 
+        GW_evol* GW_solvers = new GW_evol[omp_get_max_threads()];
+
 #ifdef OPENMP_ACTIVATED
-#pragma omp parallel for ordered default(none), schedule(dynamic,1), shared(cout, parameters, cosmos, kvec)
+#pragma omp parallel for ordered default(none), schedule(dynamic,1), shared(cout, parameters, cosmos, kvec, GW_solvers)
 #endif
         for (int i=0; i<(int)kvec.size(); i++)
         {
-            GW_evol *GW_obj;
-#ifdef OPENMP_ACTIVATED
-#pragma omp critical
-#endif
-            {
-                GW_obj = new GW_evol(cosmos, parameters.zpts, kvec[i]);
-            }
+            GW_evol* GW_obj = &GW_solvers[omp_get_thread_num()];
             cout << i+1 << "/" << kvec.size() << endl;
+
+            GW_obj->init(cosmos, parameters.zpts, kvec[i]);
             GW_obj->solve_till_convergence();
             GW_obj->write_reduced_output(parameters.path + "k" + int_to_string(i) + "." + parameters.addname);
             GW_obj->write_run_json(parameters.path + "k" + int_to_string(i) + "." + parameters.addname);
-
-#ifdef OPENMP_ACTIVATED
-#pragma omp critical
-#endif
-            {
-                delete GW_obj;
-            }
         }
+        delete[] GW_solvers;
         kvec.clear();
     }
     //=======================================================================================
