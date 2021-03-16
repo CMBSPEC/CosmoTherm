@@ -17,8 +17,8 @@ using namespace std;
 class GW_evol
 {
 public:
-    double H, Om_m, Om_rel, Om_L, H0, kv;
-    double a_start, eta_nu, z_eq, eta_eq, eta_lambda, eta_0, f_nu_0;
+    double Om_m, Om_rel, Om_L, H0, kv;
+    double a_start, eta_nu, z_eq, eta_eq, eta_star, eta_lambda, eta_0, f_nu_0;
     int verbosity, mem_index_nu_damping, mem_index_envelope;
     bool converged;
     vector<double> eta_vals, a_vals, h_vals, hprime_vals;
@@ -28,7 +28,7 @@ public:
 
     ~GW_evol();
 
-    void algebraic_update(double a);
+    double get_H(double a);
 
     void define_initial_conditions(double *y);
 
@@ -48,7 +48,7 @@ public:
 
     static double damping_kernal(double k, double eta, double eta_dummy);
 
-    void set_damping_spl(int ind_skip=100);
+    void set_damping_spl(int ind_skip=10);
 
     double get_damp_spl(double eta);
 
@@ -56,9 +56,9 @@ public:
 
     vector<double> get_envelope_interp(vector<double> vals, vector<double> valsprime);
 
-    void write_output(string name, int ind_skip=20);
+    void write_output(string name, int ind_skip=1);
 
-    void write_reduced_output(string name, int ind_skip=20);
+    void write_reduced_output(string name, int ind_skip=1);
 
     void write_run_json(string name);
 };

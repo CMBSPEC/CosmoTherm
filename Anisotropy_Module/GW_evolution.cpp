@@ -22,24 +22,32 @@
 using namespace std;
 using namespace ODE_solver;
 
+void glob_ODEdef_GW(int *neq, double *z, double *y, double *f, int col, void *p)
+{
+    GW_evol *d = (GW_evol *)p;
+    d->def_GW_ODE(*z, y, f, col);
+    return;
+}
+
 GW_evol::GW_evol(Cosmos &cosmos, int zpts_in, double k_in, bool force_eta_0)
 {
     kv = k_in;
 
-    H0 = cosmos.Get_H0()*const_Mpc*1.0e-5/3.0e+5;
+    H0 = cosmos.Get_H0()*const_Mpc/const_cl;
     Om_m = cosmos.Get_O_m();
     Om_rel = cosmos.Get_O_rel();
     Om_L = cosmos.Get_O_L();
 
     z_eq = cosmos.get_z_eq();
     eta_eq = cosmos.get_eta_eq()/const_Mpc;
-    eta_nu = cosmos.eta(1.0e+6/cosmos.Get_T_CMB0_eV())/const_Mpc;
+    eta_nu = cosmos.eta(2.0e+6/cosmos.Get_T_CMB0_eV())/const_Mpc;
     eta_lambda = cosmos.get_eta_lambda()/const_Mpc;
     eta_0 = cosmos.eta(0.0)/const_Mpc;
     f_nu_0 = (cosmos.Get_O_rel()-cosmos.Get_O_g())/cosmos.Get_O_rel();
+    eta_star = 4.0/H0*pow(Om_rel,0.5)/Om_m;
 
     double eta_start = 0.0001/kv;
-    double eta_end = min(pow(5.0e+9, 0.5)/kv, eta_0);
+    double eta_end = min(pow(5.0e+7, 0.5)/kv, eta_0);
     if (force_eta_0)
         eta_end = eta_0;
     eta_vals.resize(zpts_in, 0.0);
@@ -84,10 +92,9 @@ GW_evol::~GW_evol()
     free_hprime_vals.clear();
 }
 
-void GW_evol::algebraic_update(double a)
+double GW_evol::get_H(double a)
 {
-    H = H0*pow(Om_m/pow(a, 3.0) + Om_rel/pow(a, 4.0) + Om_L, 0.5);
-    return;
+    return H0*pow((Om_m + Om_rel/a)/(a*a*a) + Om_L, 0.5);
 }
 
 void GW_evol::define_initial_conditions(double *y)
@@ -100,18 +107,18 @@ void GW_evol::define_initial_conditions(double *y)
 
 void GW_evol::def_GW_ODE(double eta, double *y, double *f, int col)
 {
-    double h = y[0];
-    double h_prime = y[1];
-    double a = y[2];
+    //double h = y[0];
+    //double h_prime = y[1];
+    //double a = y[2];
+    double H = get_H(y[2]);
 
-    algebraic_update(a);
-
-    f[0] = h_prime;
-    f[1] = -kv*kv*h - 2.0*a*H*h_prime + get_damp_spl(eta);
-    f[2] = a*a*H;
+    f[0] = y[1];
+    f[1] = -kv*kv*y[0] - 2.0*y[2]*H*y[1] + get_damp_spl(eta);
+    f[2] = y[2]*y[2]*H;
 
     return;
 }
+
 
 void GW_evol::solve_transfer()
 {
@@ -141,7 +148,7 @@ void GW_evol::solve_transfer()
     //==============================================================================================
     // redshift loop variables
     //==============================================================================================
-    double dzmax_fac = 1.0, dzmin_fac = 1.0e-5;
+    double dzmax_fac = 1.0, dzmin_fac = 1.0e-3;
     double etain = eta_vals[0];
     int maxorder = 6;
 
@@ -156,6 +163,7 @@ void GW_evol::solve_transfer()
     a_vals[0] =  Sz.y[2];
 
     ODE_Solver_info.reset_Solver_Info();
+    /*
     ODE_Solver_set_up_solution_and_memory(Sz, tols,
                                           ODE_Solver_info,
                                           [](int *neq, double *z, double *y, double *f, int col, void *p)
@@ -163,6 +171,11 @@ void GW_evol::solve_transfer()
                                               GW_evol *d = (GW_evol *)p;
                                               d->def_GW_ODE(*z, y, f, col);
                                           },
+                                          1);
+    */
+    ODE_Solver_set_up_solution_and_memory(Sz, tols,
+                                          ODE_Solver_info,
+                                          glob_ODEdef_GW,
                                           1);
 
     //==============================================================================================
@@ -188,7 +201,7 @@ void GW_evol::solve_transfer()
              cout << " h=" << Sz.y[0]
                   << " hprime=" << Sz.y[1]
                   << " a= " << Sz.y[2]
-                  << " H=" << 3.0e5*H << " km/s/Mpc"
+                  << " H=" << 3.0e5*get_H(Sz.y[2]) << " km/s/Mpc"
                   << " k=" << kv << " Mpc^-1"
                   << " damping= " << get_damp_spl(etain)
                   << endl;
@@ -274,28 +287,24 @@ double GW_evol::convergence_test()
 
 double GW_evol::approx_h(double k, double eta, double eta_eq)
 {
+    if (k<1.0/eta_eq)
+        return 3.0*gsl_sf_bessel_j1(k*eta)/(k*eta);
     if (eta <= eta_eq)
         return gsl_sf_bessel_j0(k*eta);
-    if (k>1.0/eta_eq)
-    {
-        double A_fac = 3.0/(2.0*k*eta_eq) - cos(2.0*k*eta_eq)/(2.0*k*eta_eq) +  sin(2.0*k*eta_eq)/(k*eta_eq*k*eta_eq);
-        double B_fac = -1.0 + 1.0/(k*eta_eq*k*eta_eq) - cos(2.0*k*eta_eq)/(k*eta_eq*k*eta_eq) -  sin(2.0*k*eta_eq)/(2.0*k*eta_eq);
-        return eta_eq/eta*(A_fac*gsl_sf_bessel_j1(k*eta) + B_fac*gsl_sf_bessel_y1(k*eta));
-    }
-    return 3.0*gsl_sf_bessel_j1(k*eta)/(k*eta);
+    double A_fac = 3.0/(2.0*k*eta_eq) - cos(2.0*k*eta_eq)/(2.0*k*eta_eq) +  sin(2.0*k*eta_eq)/(k*eta_eq*k*eta_eq);
+    double B_fac = -1.0 + 1.0/(k*eta_eq*k*eta_eq) - cos(2.0*k*eta_eq)/(k*eta_eq*k*eta_eq) -  sin(2.0*k*eta_eq)/(2.0*k*eta_eq);
+    return eta_eq/eta*(A_fac*gsl_sf_bessel_j1(k*eta) + B_fac*gsl_sf_bessel_y1(k*eta));
 }
 
 double GW_evol::approx_hprime(double k, double eta, double eta_eq)
 {
+    if (k<1.0/eta_eq)
+        return -k*3.0*gsl_sf_bessel_j2(k*eta)/(k*eta);
     if (eta <= eta_eq)
         return -k*gsl_sf_bessel_j1(k*eta);
-    if (k>1.0/eta_eq)
-    {
-        double A_fac = 3.0/(2.0*k*eta_eq) - cos(2.0*k*eta_eq)/(2.0*k*eta_eq) +  sin(2.0*k*eta_eq)/(k*eta_eq*k*eta_eq);
-        double B_fac = -1.0 + 1.0/(k*eta_eq*k*eta_eq) - cos(2.0*k*eta_eq)/(k*eta_eq*k*eta_eq) -  sin(2.0*k*eta_eq)/(2.0*k*eta_eq);
-        return -k*eta_eq/eta*(A_fac*gsl_sf_bessel_j2(k*eta) + B_fac*gsl_sf_bessel_y2(k*eta));
-    }
-    return -k*3.0*gsl_sf_bessel_j2(k*eta)/(k*eta);
+    double A_fac = 3.0/(2.0*k*eta_eq) - cos(2.0*k*eta_eq)/(2.0*k*eta_eq) +  sin(2.0*k*eta_eq)/(k*eta_eq*k*eta_eq);
+    double B_fac = -1.0 + 1.0/(k*eta_eq*k*eta_eq) - cos(2.0*k*eta_eq)/(k*eta_eq*k*eta_eq) -  sin(2.0*k*eta_eq)/(2.0*k*eta_eq);
+    return -k*eta_eq/eta*(A_fac*gsl_sf_bessel_j2(k*eta) + B_fac*gsl_sf_bessel_y2(k*eta));
 }
 
 double GW_evol::damping_kernal(double k, double eta, double eta_dummy)
@@ -313,7 +322,7 @@ void GW_evol::set_damping_spl(int ind_skip)
     {
         double eta_f = eta_vals[i];
         double a_f = a_vals[i];
-        algebraic_update(a_f);
+        double H = get_H(a_f);
         double prefac = -24.0*f_nu_0*pow(a_f*H, 2.0)/(1.0+a_f/a_eq);
         double rval = 0.0;
         for (int j=0; j<i-ind_skip; j+=ind_skip)
@@ -465,7 +474,7 @@ void GW_evol::write_output(string name, int ind_skip)
     for (int i=(int)eta_vals.size()-1; i>=0; i-=ind_skip)
     {
         double eta = eta_vals[i];
-        algebraic_update(a_vals[i]);
+        double H = get_H(a_vals[i]);
         ofile << eta_vals[i]
               << " " << a_vals[i]
               << " " << H
@@ -493,29 +502,20 @@ void GW_evol::write_reduced_output(string name, int ind_skip)
     if(!ofile) throw_error("GW_evol::write_output", "Unable to open output file " + fname, 1);
     ofile.precision(16);
 
-    vector<double> free_env = get_envelope_interp(free_h_vals, free_hprime_vals);
-    vector<double> damp_env = get_envelope_interp(h_vals, hprime_vals);
-
     ofile << "# \\eta\\,[\\rm\\,Mpc]"
           << " h_{\\rm\\,free} h'_{\\rm\\,free}"
-          << " h^{\\rm\\,envelope}_{\\rm\\,free}"
           << " h_{\\rm\\,damp} h'_{\\rm\\,damp}"
-          << " h^{\\rm\\,envelope}_{\\rm\\,damp}"
           << endl;
     for (int i=(int)eta_vals.size()-1; i>=0; i-=ind_skip)
     {
         ofile << eta_vals[i]
               << " " << free_h_vals[i]
               << " " << free_hprime_vals[i]
-              << " " << free_env[i]
               << " " << h_vals[i]
               << " " << hprime_vals[i]
-              << " " << damp_env[i]
               << endl;
     }
     ofile.close();
-    free_env.clear();
-    damp_env.clear();
 }
 
 void GW_evol::write_run_json(string name)
@@ -534,12 +534,14 @@ void GW_evol::write_run_json(string name)
     ofile << ",\n\"z_eq\": \"" << z_eq <<"\"";
     ofile << ",\n\"eta_nu\": \"" << eta_nu <<"\"";
     ofile << ",\n\"eta_lambda\": \"" << eta_lambda <<"\"";
+    ofile << ",\n\"eta_star\": \"" << eta_star <<"\"";
     ofile << ",\n\"eta_0\": \"" << eta_0 <<"\"";
     ofile << ",\n\"Om_m\": \"" << Om_m <<"\"";
     ofile << ",\n\"Om_rel\": \"" << Om_rel <<"\"";
     ofile << ",\n\"Om_L\": \"" << Om_L <<"\"";
     ofile << ",\n\"H0\": \"" << H0 <<"\"";
     ofile << ",\n\"converged\": \"" << converged <<"\"";
+
 
     vector<double> temp_etas;
     vector<double> temp_env;

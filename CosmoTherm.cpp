@@ -617,14 +617,24 @@ int main(int narg, char *args[])
 
         // Even spacing in logk space
         vector<double> kvec(parameters.kpts);
-        vector<double> h_vec(parameters.kpts);
-        vector<double> hprime_vec(parameters.kpts);
-        vector<double> h_damp_vec(parameters.kpts);
-        vector<double> hprime_damp_vec(parameters.kpts);
         init_xarr(parameters.kmin, parameters.kmax, &kvec[0], parameters.kpts, 1, 0);
 
+        vector<double> h_vec(parameters.kpts);
+        vector<double> hprime_vec(parameters.kpts);
+        vector<double> h_env_vec(parameters.kpts);
+        vector<double> hprime_env_vec(parameters.kpts);
+
+        vector<double> h_damp_vec(parameters.kpts);
+        vector<double> hprime_damp_vec(parameters.kpts);
+        vector<double> h_damp_env_vec(parameters.kpts);
+        vector<double> hprime_damp_env_vec(parameters.kpts);
+
+
 #ifdef OPENMP_ACTIVATED
-#pragma omp parallel for ordered default(none), schedule(dynamic,1), shared(cout, parameters, cosmos, kvec, h_vec, hprime_vec, h_damp_vec, hprime_damp_vec)
+#pragma omp parallel for ordered default(none), \
+        schedule(dynamic,1), \
+        shared(cout, parameters, cosmos, kvec, h_vec, hprime_vec, h_damp_vec, \
+        hprime_damp_vec, h_env_vec, hprime_env_vec, h_damp_env_vec, hprime_damp_env_vec)
 #endif
         for (int i=0; i<(int)kvec.size(); i++)
         {
@@ -640,8 +650,13 @@ int main(int narg, char *args[])
 
             h_vec[i] = GW_obj->free_h_vals[parameters.zpts-1];
             hprime_vec[i] = GW_obj->free_hprime_vals[parameters.zpts-1];
+            h_env_vec[i] = GW_obj->get_envelope_interp(GW_obj->free_h_vals, GW_obj->free_hprime_vals)[parameters.zpts-1];
+            hprime_env_vec[i] = kvec[i]*h_env_vec[i];
+
             h_damp_vec[i] = GW_obj->h_vals[parameters.zpts-1];
             hprime_damp_vec[i] = GW_obj->hprime_vals[parameters.zpts-1];
+            h_damp_env_vec[i] = GW_obj->get_envelope_interp(GW_obj->h_vals, GW_obj->hprime_vals)[parameters.zpts-1];
+            hprime_damp_env_vec[i] = kvec[i]*h_damp_env_vec[i];
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp critical
@@ -659,15 +674,21 @@ int main(int narg, char *args[])
 
         ofile << "# k\\,[\\rm\\,Mpc^{-1}]"
               << " h_{\\rm\\,free} h'_{\\rm\\,free}"
+              << " h^{\\rm\\,envelope}_{\\rm\\,free} h'^{\\rm\\,envelope}_{\\rm\\,free}"
               << " h_{\\rm\\,damp} h'_{\\rm\\,damp}"
+              << " h^{\\rm\\,envelope}_{\\rm\\,damp} h'^{\\rm\\,envelope}_{\\rm\\,damp}"
               << endl;
         for (int i=0; i<parameters.kpts; i++)
         {
             ofile << kvec[i]
                   << " " << h_vec[i]
                   << " " << hprime_vec[i]
+                  << " " << h_env_vec[i]
+                  << " " << hprime_env_vec[i]
                   << " " << h_damp_vec[i]
                   << " " << hprime_damp_vec[i]
+                  << " " << h_damp_env_vec[i]
+                  << " " << hprime_damp_env_vec[i]
                   << endl;
         }
         ofile.close();
