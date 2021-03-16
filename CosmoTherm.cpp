@@ -634,9 +634,10 @@ int main(int narg, char *args[])
 #endif
         for (int i=0; i<(int)kvec.size(); i++)
         {
-            GW_evol* GW_obj = &GW_solvers[omp_get_thread_num()];
-            cout << i+1 << "/" << kvec.size() << endl;
+            if ((i+1)%100 == 0)
+                cout << i+1 << "/" << kvec.size() << endl;
 
+            GW_evol* GW_obj = &GW_solvers[omp_get_thread_num()];
             GW_obj->init(cosmos, parameters.zpts, kvec[i], true);
             GW_obj->solve_till_convergence();
 
@@ -693,9 +694,10 @@ int main(int narg, char *args[])
 #endif
         for (int i=0; i<(int)kvec.size(); i++)
         {
-            GW_evol* GW_obj = &GW_solvers[omp_get_thread_num()];
-            cout << i+1 << "/" << kvec.size() << endl;
+            if ((i+1)%100 == 0)
+                cout << i+1 << "/" << kvec.size() << endl;
 
+            GW_evol* GW_obj = &GW_solvers[omp_get_thread_num()];
             GW_obj->init(cosmos, parameters.zpts, kvec[i]);
             GW_obj->solve_till_convergence();
             GW_obj->write_reduced_output(parameters.path + "k" + int_to_string(i) + "." + parameters.addname);
