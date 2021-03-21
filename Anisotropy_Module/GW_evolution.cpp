@@ -1,6 +1,6 @@
 //==================================================================================================
 // Author: Tom Kite (Jan 2021)
-// Last modification: Feb 2021
+// Last modification: March 2021
 // University of Manchester
 // All rights reserved.
 //==================================================================================================
@@ -88,7 +88,7 @@ void GW_evol::init(Cosmos &cosmos, int zpts_in, double k_in, bool force_eta_0)
     eta_vals.resize(zpts_in, 0.0);
     init_xarr(eta_start, eta_end, &eta_vals[0], zpts_in, 1, 0);
 
-    a_start = eta_start*H0*pow(Om_rel, 0.5);
+    a_start = eta_start*H0*pow(Om_rel, 0.5) + pow(eta_start*H0/2.0, 2.0)*Om_m;
 
     h_vals.resize(zpts_in, 0.0);
     hprime_vals.resize(zpts_in, 0.0);
@@ -160,14 +160,14 @@ void GW_evol::solve_transfer()
 
     // Initialize standard tolerance
     tols.rel.resize(neq, 1.0e-6);
-    tols.abs.resize(neq, 1.0e-20);
+    tols.abs.resize(neq, 1.0e-15);
 
     ODE_Solver_info.p = this;
 
     //==============================================================================================
     // redshift loop variables
     //==============================================================================================
-    double dzmax_fac = 1.0, dzmin_fac = 1.0e-3;
+    double dzmax_fac = 1.0, dzmin_fac = 1.0e-4;
     double etain = eta_vals[0];
     int maxorder = 6;
 
@@ -304,26 +304,26 @@ double GW_evol::convergence_test()
     return rval/eta_vals.size();
 }
 
-double GW_evol::approx_h(double k, double eta, double eta_eq)
+double GW_evol::approx_h(double k, double eta, double eta_star)
 {
-    if (k<1.0/eta_eq)
+    if (k<1.0/eta_star)
         return 3.0*gsl_sf_bessel_j1(k*eta)/(k*eta);
-    if (eta <= eta_eq)
+    if (eta <= eta_star)
         return gsl_sf_bessel_j0(k*eta);
-    double A_fac = 3.0/(2.0*k*eta_eq) - cos(2.0*k*eta_eq)/(2.0*k*eta_eq) +  sin(2.0*k*eta_eq)/(k*eta_eq*k*eta_eq);
-    double B_fac = -1.0 + 1.0/(k*eta_eq*k*eta_eq) - cos(2.0*k*eta_eq)/(k*eta_eq*k*eta_eq) -  sin(2.0*k*eta_eq)/(2.0*k*eta_eq);
-    return eta_eq/eta*(A_fac*gsl_sf_bessel_j1(k*eta) + B_fac*gsl_sf_bessel_y1(k*eta));
+    double A_fac = 3.0/(2.0*k*eta_star) - cos(2.0*k*eta_star)/(2.0*k*eta_star) +  sin(2.0*k*eta_star)/(k*eta_star*k*eta_star);
+    double B_fac = -1.0 + 1.0/(k*eta_star*k*eta_star) - cos(2.0*k*eta_star)/(k*eta_star*k*eta_star) -  sin(2.0*k*eta_star)/(2.0*k*eta_star);
+    return eta_star/eta*(A_fac*gsl_sf_bessel_j1(k*eta) + B_fac*gsl_sf_bessel_y1(k*eta));
 }
 
-double GW_evol::approx_hprime(double k, double eta, double eta_eq)
+double GW_evol::approx_hprime(double k, double eta, double eta_star)
 {
-    if (k<1.0/eta_eq)
+    if (k<1.0/eta_star)
         return -k*3.0*gsl_sf_bessel_j2(k*eta)/(k*eta);
-    if (eta <= eta_eq)
+    if (eta <= eta_star)
         return -k*gsl_sf_bessel_j1(k*eta);
-    double A_fac = 3.0/(2.0*k*eta_eq) - cos(2.0*k*eta_eq)/(2.0*k*eta_eq) +  sin(2.0*k*eta_eq)/(k*eta_eq*k*eta_eq);
-    double B_fac = -1.0 + 1.0/(k*eta_eq*k*eta_eq) - cos(2.0*k*eta_eq)/(k*eta_eq*k*eta_eq) -  sin(2.0*k*eta_eq)/(2.0*k*eta_eq);
-    return -k*eta_eq/eta*(A_fac*gsl_sf_bessel_j2(k*eta) + B_fac*gsl_sf_bessel_y2(k*eta));
+    double A_fac = 3.0/(2.0*k*eta_star) - cos(2.0*k*eta_star)/(2.0*k*eta_star) +  sin(2.0*k*eta_star)/(k*eta_star*k*eta_star);
+    double B_fac = -1.0 + 1.0/(k*eta_star*k*eta_star) - cos(2.0*k*eta_star)/(k*eta_star*k*eta_star) -  sin(2.0*k*eta_star)/(2.0*k*eta_star);
+    return -k*eta_star/eta*(A_fac*gsl_sf_bessel_j2(k*eta) + B_fac*gsl_sf_bessel_y2(k*eta));
 }
 
 double GW_evol::damping_kernal(double k, double eta, double eta_dummy)
@@ -448,7 +448,7 @@ vector<double> GW_evol::get_envelope_interp(vector<double> vals, vector<double> 
 
     for (int i=first_ind-1; i>=0; i--)
     {
-        if (eta_vals[i] < eta_eq)
+        if (eta_vals[i] < eta_star)
             log_gradient = -1.0;
         else
             log_gradient = -2.0;
@@ -459,7 +459,7 @@ vector<double> GW_evol::get_envelope_interp(vector<double> vals, vector<double> 
     }
     for (int i=last_ind+1; i<(int)eta_vals.size(); i++)
     {
-        if (eta_vals[i] < eta_eq)
+        if (eta_vals[i] < eta_star)
             log_gradient = -1.0;
         else
             log_gradient = -2.0;
@@ -503,8 +503,8 @@ void GW_evol::write_output(string name, int ind_skip)
               << " " << h_vals[i]
               << " " << hprime_vals[i]
               << " " << damp_env[i]
-              << " " << approx_h(kv, eta, eta_eq)
-              << " " << approx_hprime(kv, eta, eta_eq)
+              << " " << approx_h(kv, eta, eta_star)
+              << " " << approx_hprime(kv, eta, eta_star)
               << " " << get_damp_spl(eta)
               << endl;
     }
@@ -546,19 +546,19 @@ void GW_evol::write_run_json(string name)
     ofile.precision(16);
 
     // Write basic info
-    ofile << "{\"kv\": \"" << kv <<"\"";
-    ofile << ",\n\"eta_start\": \"" << eta_vals[0] <<"\"";
-    ofile << ",\n\"eta_end\": \"" << eta_vals[eta_vals.size()-1] <<"\"";
-    ofile << ",\n\"eta_eq\": \"" << eta_eq <<"\"";
-    ofile << ",\n\"z_eq\": \"" << z_eq <<"\"";
-    ofile << ",\n\"eta_nu\": \"" << eta_nu <<"\"";
-    ofile << ",\n\"eta_lambda\": \"" << eta_lambda <<"\"";
-    ofile << ",\n\"eta_star\": \"" << eta_star <<"\"";
-    ofile << ",\n\"eta_0\": \"" << eta_0 <<"\"";
-    ofile << ",\n\"Om_m\": \"" << Om_m <<"\"";
-    ofile << ",\n\"Om_rel\": \"" << Om_rel <<"\"";
-    ofile << ",\n\"Om_L\": \"" << Om_L <<"\"";
-    ofile << ",\n\"H0\": \"" << H0 <<"\"";
+    ofile << "{\"kv\": " << kv;
+    ofile << ",\n\"eta_start\": " << eta_vals[0];
+    ofile << ",\n\"eta_end\": " << eta_vals[eta_vals.size()-1];
+    ofile << ",\n\"eta_eq\": " << eta_eq;
+    ofile << ",\n\"z_eq\": " << z_eq;
+    ofile << ",\n\"eta_nu\": " << eta_nu;
+    ofile << ",\n\"eta_lambda\": " << eta_lambda;
+    ofile << ",\n\"eta_star\": " << eta_star;
+    ofile << ",\n\"eta_0\": " << eta_0;
+    ofile << ",\n\"Om_m\": " << Om_m;
+    ofile << ",\n\"Om_rel\": " << Om_rel;
+    ofile << ",\n\"Om_L\": " << Om_L;
+    ofile << ",\n\"H0\": " << H0;
     ofile << ",\n\"converged\": \"" << converged <<"\"";
 
 

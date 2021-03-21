@@ -1,6 +1,6 @@
 //==================================================================================================
 // Author: Tom Kite (Jan 2021)
-// Last modification: Feb 2021
+// Last modification: March 2021
 // University of Manchester
 // All rights reserved.
 //==================================================================================================
@@ -44,9 +44,9 @@ public:
 
     double convergence_test();
 
-    static double approx_h(double k, double eta, double eta_eq);
+    static double approx_h(double k, double eta, double eta_star);
 
-    static double approx_hprime(double k, double eta, double eta_eq);
+    static double approx_hprime(double k, double eta, double eta_star);
 
     static double damping_kernal(double k, double eta, double eta_dummy);
 
