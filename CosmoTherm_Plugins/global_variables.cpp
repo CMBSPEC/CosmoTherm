@@ -13,7 +13,12 @@ struct Parameters_form_initfile {
     int pertmode;                    // for anisotropy computations
     int lmax, kpts;
     double kmin, kmax;               // in Mpc^-1
-    
+
+    // driver info for energy injection Greens function setup [see https://arxiv.org/pdf/1304.6120]
+    int Greens_nz;                   // number of intermediate heating redshifts
+    double Greens_zlow, Greens_zup;  // lower and upper heating redshift
+    double Greens_zend;              // ending redshift for run of Cosmotherm
+
     //==============================================================================================
     // cosmological parameter structure as defined in Cosmos.h --> Class Cosmos
     //==============================================================================================
@@ -32,6 +37,11 @@ struct Parameters_form_initfile {
         runmode="default";
         path="./outputs/"; addname=".dat";
         verbosity=0;
+
+        Greens_nz=0;        // 400 was the setting for
+        Greens_zup =5.0e+6; // this was the original setting;
+        Greens_zlow=1.0e+3; // this was the original setting;
+        Greens_zend=200.0;  // this was the original setting;
     }
 
     void show() const
@@ -40,6 +50,10 @@ struct Parameters_form_initfile {
         cout << " runmode= " << runmode << endl;
         cout << " path= " << path << " addname= " << addname << endl;
         cout << " verbosity= " << verbosity << endl;
+        cout << " Greens: nz = " << Greens_nz << endl;
+        cout << " Greens: zlow= " << scientific << Greens_zlow
+             << " zup " << Greens_zup
+             << " zend= " << Greens_zend;
         cout << endl;
     }
 };

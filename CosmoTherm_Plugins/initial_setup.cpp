@@ -220,6 +220,21 @@ void read_startup_data_parser(string filename,
     if(found) inp.kmax=dval;
 
     //==============================================================================================
+    // energy injection Greens function mode
+    //==============================================================================================
+    parser_read(pfc, "Greens: number of z points", ival, found, show_params);
+    if(found) inp.Greens_nz=ival;
+
+    parser_read(pfc, "Greens: upper heating redshift", dval, found, show_params);
+    if(found) inp.Greens_zup=dval;
+
+    parser_read(pfc, "Greens: lower heating redshift", dval, found, show_params);
+    if(found) inp.Greens_zlow=dval;
+
+    parser_read(pfc, "Greens: run ending redshift", dval, found, show_params);
+    if(found) inp.Greens_zend=dval;
+
+    //==============================================================================================
     // cosmological parameters
     //==============================================================================================
     parser_read(pfc, "Reionization model", ival, found, show_params);

@@ -66,6 +66,42 @@ using namespace std;
 
 //==================================================================================================
 //
+// do delta-function energy injections [added 06.04.2013 and modified 22.03.2021]
+//
+//==================================================================================================
+// for details see https://arxiv.org/pdf/1304.6120
+//--------------------------------------------------------------------------------------------------
+void compute_Greens_function_z(Parameters_form_initfile &pars, Cosmos &cosm, int nzis, int nzie)
+{
+    Do_careful_initial_part();
+    Do_temperature_shift();
+
+    pars.SPDE_pars.def_PDE_vars.heating_mode=3;   // single energy injections
+    pars.SPDE_pars.Grace_video=0;
+    pars.SPDE_pars.zlate=0.0;                     // do not use late solver
+    pars.SPDE_pars.def_PDE_vars.include_Hubble=0; // no Hubble cooling included
+
+    int nzp=pars.Greens_nz;
+    vector<double> zsarr(nzp);
+    init_xarr(pars.Greens_zlow, pars.Greens_zup, &zsarr[0], nzp, 1, 0);
+
+    for(int k=nzis; k<nzie; k++)
+    {
+        pars.SPDE_pars.ze=pars.Greens_zend;
+        pars.SPDE_pars.zs=zsarr[k]*1.02; // start heating a bit before injection redshift
+        pars.SPDE_pars.def_PDE_vars.z_h=zsarr[k];      // heating redshift
+
+        pars.SPDE_pars.addname=".k_"+int_to_string(k, 3)+pars.addname;
+
+        cout << " Greens run for z_h= " << pars.SPDE_pars.def_PDE_vars.z_h << endl;
+        
+        Solve_Thermalization_Problem(pars.SPDE_pars, cosm);
+    }
+}
+
+
+//==================================================================================================
+//
 // main call of CosmoTherm. Here parameters and runmodes are handled.
 //
 //==================================================================================================
@@ -238,31 +274,6 @@ int main(int narg, char *args[])
 
             ofile.close();
         }
-        
-        //===================================================================================
-        //
-        // do delta-function energy injections [added 06.04.2013]
-        //
-        //===================================================================================
-        else if(heating_mode==8)
-        {
-            parameters.SPDE_pars.def_PDE_vars.heating_mode=7;
-            
-            int nzp=40;
-            vector<double> zsarr(nzp);
-            init_xarr(zend, zstart, &zsarr[0], nzp, 1, 0);
-            
-            for(int k=nzis; k<nzie; k++)
-            {
-                parameters.SPDE_pars.ze=200.0;
-                parameters.SPDE_pars.zs=zsarr[k]*1.02; // start heating a bit before injection redshift
-                parameters.SPDE_pars.def_PDE_vars.z_h=zsarr[k];     // heating redshift
-                
-                parameters.SPDE_pars.addname=".k_"+int_to_string(k, 3)+parameters.addname;
-                
-                Solve_Thermalization_Problem(parameters.SPDE_pars, cosmos);
-            }
-        }
         //===================================================================================
         //
         // compute visibility function for particle injection
@@ -314,8 +325,18 @@ int main(int narg, char *args[])
 
             ofile.close();
         }
-        
+        else if(heating_mode==8)
+            throw_error("CosmoTherm", "mode was removed. Use 'heating mode = Greens'", 1);
     }
+
+    //===================================================================================
+    //
+    // do delta-function energy injections [added 06.04.2013 and modified 22.03.2021]
+    //
+    //===================================================================================
+    else if(parameters.runmode=="Greens")
+
+        compute_Greens_function_z(parameters, cosmos, nzis, nzie);
     
     //=======================================================================================
     //
