@@ -899,7 +899,9 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
 
         if(inp_dPDE.include_Lyc_absorption && zin<=1.5e+4) zcrit=zout;
         if(inp_dPDE.include_photon_injection_decay && zin<=1.5e+4) zcrit=zout;
-//        zcrit=zout;
+
+        // without this, the heating part might be missed
+        if(hmode==3 || hmode==7) zcrit=zout;
             
         //================================================================================
         // this is where the ODE is solved
