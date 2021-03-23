@@ -72,6 +72,7 @@ struct Run_parameters_PDE
     double eps_thresh;              // default == 0.5, threshold for temperature shifting
     bool do_fine_start;             // default == 0
     bool num_jac_PDE;               // numerical derivative just for testing
+    bool overshoot;                 // decide if overshooting is allowed
     
     // verbosity
     int show_messages;
@@ -86,6 +87,7 @@ struct Run_parameters_PDE
         do_temperature_shift=0;
         eps_thresh=0.5;
         do_fine_start=0;
+        overshoot=1;
         show_messages=0;
         glob_message_injection=0;
         num_jac_PDE=0;
@@ -530,6 +532,45 @@ double set_dz_step(double zs, double zin, double zlast_Tshift, double dz_z, doub
 
 //==================================================================================================
 //
+// maximal order of ODE solver
+//
+//==================================================================================================
+int Set_maxorder_ODE(const initial_def_PDE_vars &inp_dPDE, double zin)
+{
+    int maxorder=6;                                // maximal order of implicit scheme
+
+    if(inp_dPDE.include_Lyc_absorption && zin<1.0e+5) maxorder=4;
+    if(inp_dPDE.include_Lyc_absorption && zin<1.0e+4) maxorder=3;
+    if(inp_dPDE.include_Lyc_absorption && zin<5.0e+3) maxorder=2;
+
+    if(inp_dPDE.include_photon_injection_decay && zin<1.0e+5) maxorder=4;
+    if(inp_dPDE.include_photon_injection_decay && zin<1.5e+4) maxorder=3;
+
+    return maxorder;
+}
+
+//==================================================================================================
+//
+// overshooting settings
+//
+//==================================================================================================
+double Set_zcrit_ODE(const initial_def_PDE_vars &inp_dPDE, double zin, double zout)
+{
+    if(!RP.overshoot) return zout;
+
+    double zcrit=0.0; //( RP.do_XH_XHe ? zout : 0.0 ); zout; //
+
+    if(inp_dPDE.include_Lyc_absorption && zin<=1.5e+4) zcrit=zout;
+    if(inp_dPDE.include_photon_injection_decay && zin<=1.5e+4) zcrit=zout;
+
+    // without this, the heating part might be missed
+    if(inp_dPDE.heating_mode==3 || inp_dPDE.heating_mode==7) zcrit=zout;
+
+    return zcrit;
+}
+
+//==================================================================================================
+//
 // call solver to get solutions at different redshifts
 //
 //    mode==0: no extra heating;
@@ -883,25 +924,16 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         // do time-step. This really is where all the action is happening
         //
         //================================================================================
-        int maxorder=6;                                // maximal order of implicit scheme
-        
-        if(inp_dPDE.include_Lyc_absorption && zin<1.0e+5) maxorder=4;
-        if(inp_dPDE.include_Lyc_absorption && zin<1.0e+4) maxorder=3;
-        if(inp_dPDE.include_Lyc_absorption && zin<5.0e+3) maxorder=2;
 
-        if(inp_dPDE.include_photon_injection_decay && zin<1.0e+5) maxorder=4;
-        if(inp_dPDE.include_photon_injection_decay && zin<1.5e+4) maxorder=3;
+        //--------------------------------------------------------------------------------
+        // maximal order of implicit scheme [usually 6 but depends on mode]
+        //--------------------------------------------------------------------------------
+        int maxorder=Set_maxorder_ODE(inp_dPDE, zin);
 
         //--------------------------------------------------------------------------------
         // control overshooting
         //--------------------------------------------------------------------------------
-        double zcrit=0.0; //( RP.do_XH_XHe ? zout : 0.0 ); zout; //
-
-        if(inp_dPDE.include_Lyc_absorption && zin<=1.5e+4) zcrit=zout;
-        if(inp_dPDE.include_photon_injection_decay && zin<=1.5e+4) zcrit=zout;
-
-        // without this, the heating part might be missed
-        if(hmode==3 || hmode==7) zcrit=zout;
+        double zcrit=Set_zcrit_ODE(inp_dPDE, zin, zout);
             
         //================================================================================
         // this is where the ODE is solved
