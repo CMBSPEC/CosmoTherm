@@ -1,7 +1,7 @@
 //==================================================================================================
 // for passing on the data about cosmology and initial parameters
 //==================================================================================================
-struct Parameters_form_initfile {
+struct Parameters_from_initfile {
 
     //==============================================================================================
     // CosmoTherm run variables
@@ -32,7 +32,7 @@ struct Parameters_form_initfile {
     //==============================================================================================
     // defaults
     //==============================================================================================
-    Parameters_form_initfile()
+    Parameters_from_initfile()
     {
         runmode="default";
         path="./outputs/"; addname=".dat";
@@ -46,7 +46,7 @@ struct Parameters_form_initfile {
 
     void show() const
     {
-        cout << " Parameters_form_initfile: " << endl;
+        cout << " Parameters_from_initfile: " << endl;
         cout << " runmode= " << runmode << endl;
         cout << " path= " << path << " addname= " << addname << endl;
         cout << " verbosity= " << verbosity << endl;
@@ -58,7 +58,7 @@ struct Parameters_form_initfile {
     }
 };
 
-Parameters_form_initfile parameters;
+Parameters_from_initfile parameters;
 
 //==================================================================================================
 // for Cosmology object

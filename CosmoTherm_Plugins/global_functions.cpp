@@ -29,7 +29,7 @@ void print_error(string mess)
 }
 
 //==================================================================================================
-void write_info(Parameters_form_initfile &p, Cosmos &cosmos,
+void write_info(Parameters_from_initfile &p, Cosmos &cosmos,
                 double mu, double y, double Drho_rho,
                 double nS, double n_run)
 {

@@ -32,7 +32,7 @@
 //==================================================================================================
 struct inputs_Solve_PDE
 {
-    // frequeny grid
+    // frequency grid
     double xmin, xmax;
     int npts;
 
@@ -102,7 +102,7 @@ struct inputs_Solve_PDE
 void Set_verbosity_PDE_Solver(int v);
 void Silence_PDE_Solver();
 
-void Do_careful_initial_part();        // if set, then the inital 0.02 of redshift range are sampled
+void Do_careful_initial_part();        // if set, then the inital 2% of redshift range is sampled
                                        // very finely. This can be required for high accuracy
 
 void No_careful_initial_part();

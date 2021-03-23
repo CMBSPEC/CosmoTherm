@@ -33,11 +33,11 @@ void set_cosmology(Cosmos::parameters &cosm_pars, Cosmos &cosmos, int mess=0)
 
 //==================================================================================================
 //
-// setting the startup parameters according to Parameters_form_initfile inp
+// setting the startup parameters according to Parameters_from_initfile inp
 //
 //==================================================================================================
 void set_startup_data(string filename,
-                      const Parameters_form_initfile &inp,
+                      const Parameters_from_initfile &inp,
                       Cosmos &cos, int wait=0)
 {
     initial_def_PDE_vars dPDE=inp.SPDE_pars.def_PDE_vars;
@@ -175,7 +175,7 @@ void set_startup_data(string filename,
 
 //==================================================================================================
 void read_startup_data_parser(string filename,
-                              Parameters_form_initfile &inp,
+                              Parameters_from_initfile &inp,
                               Cosmos &cos, int wait=0)
 {
     //==============================================================================================
