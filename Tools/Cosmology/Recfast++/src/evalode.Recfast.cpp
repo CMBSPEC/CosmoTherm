@@ -330,7 +330,7 @@ void set_rescalings(const vector<double> &ff){ fcn_rescaled_fac=ff; return; }
 
 void fcn_Recfast_pp_rescaled(int *neq, double *z, double *y, double *f)
 {
-    if(fcn_rescaled_fac.size()!=*neq)
+    if((int)fcn_rescaled_fac.size()!=*neq)
         throw_error_RF("fcn_rescaled", "check system", 1);
 
     evaluate_Recfast_System(*z, y, f, *neq);
