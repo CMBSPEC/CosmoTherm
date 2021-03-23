@@ -131,6 +131,7 @@ namespace ODE_solver
         bool num_jac;
         bool check_jacobian; // to check consistency of Jacobian
         double check_Jacobian_eps, check_z;
+        string LA_solver;
 
         ODE_solver_Solution Stemp;
         ODE_solver_Solution *Sptr;
@@ -176,9 +177,15 @@ namespace ODE_solver
             nPDE=nODE=nOAE=index_ODE=index_OAE=0;
             fcn_col_ptr=NULL;
             fcn_col_para_ptr=NULL;
-            check_jacobian=0; // to check consistency of Jacobian
-            check_z=0.0;      // check performed at z<=check_z
+            check_jacobian=0;    // to check consistency of Jacobian
+            check_z=0.0;         // check performed at z<=check_z
             check_Jacobian_eps=0.0;
+            
+            LA_solver="default"; // uses pre-selected default
+                                 // other options (availability depends on selected ODE solver)
+                                 // 'Gaussian': Gaussian elimination learning structure
+                                 // 'Gaussian-GSL': Gaussian elimiation GSL (very slow)
+                                 // 'BICG' : Bi-conjugate gradient method with sparse routine
         }
 
         void check_Jacobian(double z, double eps)
@@ -304,20 +311,23 @@ namespace ODE_solver
                                         ODE_Solver_data &ODE_Solver_info,
                                         ODE_solver_Solution &Sz);
 
-void A_times_b_is_c(const ODE_solver_matrix &Jac,
-                    const vector<double> &b,
-                    vector<double> &c);
+    //==============================================================================================
+    // some useful matrix routines for solving A x = b and multiplying A x to obtain c
+    //==============================================================================================
+    void A_times_b_is_c(const ODE_solver_matrix &Jac,
+                        const vector<double> &b,
+                        vector<double> &c);
 
-int ODE_Solver_Solve_LA_system(ODE_solver_matrix &Jac,
-                               vector<double > &b,
-                               vector<double > &x,
-                               double tol,
-                               int verbose=0);
+    int ODE_Solver_Solve_LA_system(ODE_solver_matrix &Jac,
+                                   vector<double > &b,
+                                   vector<double > &x,
+                                   double tol,
+                                   int verbose=0);
 
-void ODE_Solver_Solve_LA_system_Gaussian(ODE_solver_matrix &M,
-                                         vector<double > &b,
-                                         vector<double > &x,
-                                         int verbose=0);
+    int ODE_Solver_Solve_LA_system_Gaussian(ODE_solver_matrix &M,
+                                            vector<double > &b,
+                                            vector<double > &x,
+                                            int verbose=0);
 }
 
 #endif

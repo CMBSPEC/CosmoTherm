@@ -600,7 +600,7 @@ namespace ODE_solver
     //===================================================================================
     // Gaussian elimination using matrix routines [ solves A * x == b ]
     //===================================================================================
-    void ODE_Solver_Solve_LA_system_Gaussian(ODE_solver_matrix &M,
+    int ODE_Solver_Solve_LA_system_Gaussian(ODE_solver_matrix &M,
                                              vector<double > &b,
                                              vector<double > &x,
                                              int verbose)
@@ -691,7 +691,7 @@ namespace ODE_solver
             wait_f_r(" Gauss-JC solver ");
         }
         
-        return;
+        return 0;
     }
 
     //===================================================================================
@@ -700,7 +700,6 @@ namespace ODE_solver
     int ODE_Solver_Solve_LA_system_GSL(ODE_solver_matrix &M, 
                                        vector<double > &bi, 
                                        vector<double > &x, 
-                                       double tol, 
                                        int verbose=0)
     {
         //cout << " Entering GSL " << endl;
@@ -2158,10 +2157,20 @@ namespace ODE_solver
             //--------------------------------------------------------
             // solve equation for dY
             //--------------------------------------------------------
-            LA_error=ODE_Solver_Solve_LA_system_GSL(*ODE_Solver_info.Jacobian_ptr, 
-                                                    ODE_Solver_info.F, 
-                                                    ODE_Solver_info.dY, tolJac, 1);
-            
+            if(ODE_Solver_info.LA_solver=="default" ||
+               ODE_Solver_info.LA_solver=="Gaussian")
+                LA_error=ODE_Solver_Solve_LA_system_Gaussian(*ODE_Solver_info.Jacobian_ptr,
+                                                             ODE_Solver_info.F,
+                                                             ODE_Solver_info.dY, 1);
+
+            else if(ODE_Solver_info.LA_solver=="Gaussian-GSL")
+                LA_error=ODE_Solver_Solve_LA_system_GSL(*ODE_Solver_info.Jacobian_ptr,
+                                                        ODE_Solver_info.F,
+                                                        ODE_Solver_info.dY, 1);
+
+            else throw_error("ODE_Solver_compute_new_Solution",
+                             "LA-solver not available", 1);
+
             //--------------------------------------------------------
             // if nan was produced return main
             //--------------------------------------------------------
@@ -2445,13 +2454,23 @@ namespace ODE_solver
             //--------------------------------------------------------
             // solve equation for dY
             //--------------------------------------------------------
-            LA_error=ODE_Solver_Solve_LA_system_Anisotropies(*ODE_Solver_info.Jacobian_ptr, 
-                                                             ODE_Solver_info.F, 
-                                                             ODE_Solver_info.dY, n_Nu, 1);
-           
-//            LA_error=ODE_Solver_Solve_LA_system_GSL(*ODE_Solver_info.Jacobian_ptr,
-//                                                    ODE_Solver_info.F,
-//                                                    ODE_Solver_info.dY, 1);
+            if(ODE_Solver_info.LA_solver=="default")
+                LA_error=ODE_Solver_Solve_LA_system_Anisotropies(*ODE_Solver_info.Jacobian_ptr,
+                                                                 ODE_Solver_info.F,
+                                                                 ODE_Solver_info.dY, n_Nu, 1);
+
+            else if(ODE_Solver_info.LA_solver=="Gaussian")
+                LA_error=ODE_Solver_Solve_LA_system_Gaussian(*ODE_Solver_info.Jacobian_ptr,
+                                                             ODE_Solver_info.F,
+                                                             ODE_Solver_info.dY, 1);
+
+            else if(ODE_Solver_info.LA_solver=="Gaussian-GSL")
+                LA_error=ODE_Solver_Solve_LA_system_GSL(*ODE_Solver_info.Jacobian_ptr,
+                                                        ODE_Solver_info.F,
+                                                        ODE_Solver_info.dY, 1);
+
+            else throw_error("ODE_Solver_compute_new_Solution_Anisotropies",
+                             "LA-solver not available", 1);
 
             //--------------------------------------------------------
             // if nan was produced return main
@@ -2906,17 +2925,21 @@ namespace ODE_solver
                 //-----------------------------------------------------------------------
                 // solve equation for dY
                 //-----------------------------------------------------------------------
-//                ODE_Solver_Solve_LA_system(*ODE_Solver_info.Jacobian_ptr,
-//                                           ODE_Solver_info.F,
-//                                           ODE_Solver_info.dY, 1.0e-10, mess);
+                if(ODE_Solver_info.LA_solver=="default" ||
+                   ODE_Solver_info.LA_solver=="BICG")
+                    ODE_Solver_Solve_LA_system(*ODE_Solver_info.Jacobian_ptr,
+                                               ODE_Solver_info.F,
+                                               ODE_Solver_info.dY, 1.0e-10, mess);
 
-                ODE_Solver_Solve_LA_system_Gaussian(*ODE_Solver_info.Jacobian_ptr,
-                                                    ODE_Solver_info.F,
-                                                    ODE_Solver_info.dY, mess);
+                else if(ODE_Solver_info.LA_solver=="Gaussian")
+                    ODE_Solver_Solve_LA_system_Gaussian(*ODE_Solver_info.Jacobian_ptr,
+                                                        ODE_Solver_info.F,
+                                                        ODE_Solver_info.dY, mess);
 
-//                ODE_Solver_Solve_LA_system_GSL(*ODE_Solver_info.Jacobian_ptr,
-//                                               ODE_Solver_info.F,
-//                                               ODE_Solver_info.dY, 1.0e-7, mess);
+                else if(ODE_Solver_info.LA_solver=="Gaussian-GSL")
+                    ODE_Solver_Solve_LA_system_GSL(*ODE_Solver_info.Jacobian_ptr,
+                                                   ODE_Solver_info.F,
+                                                   ODE_Solver_info.dY, mess);
 
                 //-----------------------------------------------------------------------
                 // update current solution
