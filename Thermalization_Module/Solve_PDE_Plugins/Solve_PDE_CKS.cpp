@@ -16,11 +16,15 @@
 // to compute solution for spectrum
 //
 //==================================================================================================
-void fcn_jac_PDE_CKS(int *neq, double *z, double *y, double *f, int col)
+void fcn_jac_PDE_CKS(int *neq, double *z, double *y, double *f, int col, void *p)
 {
-    for(int k=0; k<*neq-1; k++) Sol_ptr->yarr[k]=y[k];
+    ODE_PDE_info *d=(ODE_PDE_info *)p;
+
+    for(int k=0; k<*neq-1; k++) d->Sol_D->yarr[k]=y[k];
     
-    PDE_CODE_def_CKS(*neq, *z, Sol_ptr->xarr, Sol_ptr->yarr, y[Sol_ptr->xarr.size()], *PDE_ptr, f, col);
+    PDE_CODE_def_CKS(*neq, *z,
+                     d->Sol_D->xarr, d->Sol_D->yarr,
+                     y[d->Sol_D->xarr.size()], *d->PDE_D, f, col);
     
     return;
 }
@@ -124,9 +128,10 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE, Cosmos &
     
     init_PDE_memory_and_grid(Sol_D, inp_SPDE);
     init_PDE_Solver(Sol_D.xarr, 1, cosm, zs, PDE_D, Sz, tols);
-    
-    Sol_ptr=&Sol_D;
-    PDE_ptr=&PDE_D;
+
+    ODE_PDE_info All_Solver_data;
+    All_Solver_data.Sol_D=&Sol_D;
+    All_Solver_data.PDE_D=&PDE_D;
     
     //==============================================================================================
     // Solve for total energetics
@@ -153,7 +158,8 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE, Cosmos &
     Sz.z=zs;
     for(int i=0; i<nx; i++) Sz.y[i]=Sol_D.yarr[i];
     Sz.y[nx]=define_PDE::Get_Drhoe();
-    
+
+    ODE_Solver_info_PDE.p=&All_Solver_data;
     ODE_Solver_set_up_solution_and_memory(Sz, tols, ODE_Solver_info_PDE, fcn_jac_PDE_CKS, 0);
     
     //==============================================================================================
@@ -180,8 +186,13 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE, Cosmos &
     //==============================================================================================
     cout << " Entering PDE run. " << endl;
 
+    //==============================================================================================
+    // store information relevant to outputs
+    //==============================================================================================
+    General_Solution_info Sol_info_z(cosm.TCMB(0));
+    Sol_info_z.update(zs);
+
     double zin=zs, zout, dz;
-    double T0=cosm.TCMB(0);
     do
     {
         //================================================================================
@@ -205,21 +216,16 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE, Cosmos &
         // approximate update for ye-parameter
         //================================================================================
         update_ye(zout, dz);
-        
-        //================================================================================
-        double Tz=cosm.TCMB(zout);
-        double Tg=Tz*define_PDE::Get_Tg_fac(), Te=(1.0+Sz.y[nx])*Tg;
+        Sol_info_z.update(zs);
+
         double y_lower=Sz.y[0];
         double y_upper=Sz.y[nx-1];
-        double ye=define_PDE::Get_ye();
-        double Dye=define_PDE::Get_Dye();
-        double yg=define_PDE::Get_yg();
-        
+
         //================================================================================
         if(RP.show_messages>=3)
             cout << " " << zs << " --> " << zout << " # " << output_count 
                  << " " << y_lower << " " << y_upper 
-                 << " " << Sz.y.back() << " " << Te << endl;
+                 << " " << Sz.y[nx] << " " << Sol_info_z.Te << endl;
 
         //================================================================================
         // write results (for all output times)
@@ -228,8 +234,8 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE, Cosmos &
         {
             double Tg_eff=define_PDE::Get_Tg_eff_rho();
             
-            output_temperature_solution(outputs.Te_file, zout, Te, Tg, Tz, Tg_eff, cosm);
-            output_ye_solution(outputs.ye_file, zout, ye, Dye, yg);
+            output_temperature_solution(outputs.Te_file, Sol_info_z, Tg_eff, cosm);
+            output_ye_solution(outputs.ye_file, Sol_info_z);
         }
         
         if(outputs.save_Xi_Drho_sol)
@@ -243,7 +249,7 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE, Cosmos &
         //================================================================================
         if(output_spec && !(output_count%output_step_spec))
             
-            output_solution(output_count, path, exten, zout, yg, T0, Te, Tg, Sol_D.xarr, Sz.y);
+            output_solution(output_count, path, exten, Sol_info_z, Sol_D.xarr, Sz.y);
 
         //================================================================================
         // output to grace (JPEG)
@@ -268,10 +274,10 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE, Cosmos &
     //==============================================================================================
 	// do last output
     //==============================================================================================
-    double Tg=cosm.TCMB(zout)*define_PDE::Get_Tg_fac(), Te=(1.0+Sz.y.back())*Tg;
+    Sol_info_z.update(zout);
     
     if(outputs.save_final_spec)
-        output_solution(Dn_file, "", zout, define_PDE::Get_yg(), T0, Te, Tg, Sol_D.xarr, Sz.y);
+        output_solution(Dn_file, "", Sol_info_z, Sol_D.xarr, Sz.y);
 
     wait_f_r();
     
@@ -283,12 +289,6 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE, Cosmos &
 #endif
     
     close_files_SPDE(outputs);
-
-    //==============================================================================================
-	// reset global pointers
-    //==============================================================================================
-    Sol_ptr=NULL;
-    PDE_ptr=NULL;
 
     return;
 }

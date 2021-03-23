@@ -10,6 +10,7 @@ struct File_outputs
     bool save_Xi_Drho_sol;
     bool save_rest;
     bool save_Xe_etc;
+    bool save_Lyc_info;
 
     ofstream Dn_file;    // distortion output
     ofstream Te_file;    // temperatures
@@ -18,14 +19,14 @@ struct File_outputs
     ofstream Xi_file;    // solutions to populations
     ofstream rho_file;   // energy densities
     ofstream Xe_file;    // Xe, Xp, etc
-    ofstream DXi_file;   // DXi from iteration
+    //ofstream DXi_file;   // DXi from iteration
     ofstream Lyc_file;   // Lyc-info
 
     // default values
     File_outputs()
     {
         save_final_spec=1;
-        save_temp_sol=save_Xi_Drho_sol=save_rest=save_Xe_etc=0;
+        save_temp_sol=save_Xi_Drho_sol=save_rest=save_Xe_etc=save_Lyc_info=0;
     }
 };
 
@@ -64,9 +65,9 @@ void open_files_SPDE(string path, string exten, File_outputs &outs)
     if(outs.save_Xe_etc)
         open_file(outs.Xe_file, path+"Xe_Xp_etc"+exten, 16);
 
-    open_file(outs.DXi_file, path+"Xi_Sols"+exten, 16);
+    //open_file(outs.DXi_file, path+"Xi_Sols"+exten, 16);
 
-    open_file(outs.Lyc_file, path+"Lyc_Info"+exten, 16);
+    if(outs.save_Lyc_info) open_file(outs.Lyc_file, path+"Lyc_Info"+exten, 16);
 
     return;
 }
@@ -90,8 +91,8 @@ void close_files_SPDE(File_outputs &outs)
 
     if(outs.save_Xe_etc) outs.Xe_file.close();
     
-    outs.DXi_file.close();
-    outs.Lyc_file.close();
+    //outs.DXi_file.close();
+    if(outs.save_Lyc_info) outs.Lyc_file.close();
 }
 
 //==================================================================================================
@@ -145,9 +146,12 @@ string create_parameter_info(const inputs_def_PDE &settings, double T0)
 // temperature and ye output
 //
 //==================================================================================================
-void output_temperature_solution(ofstream &ofile, double zout,
-                                 double Te, double Tg, double Tz, double Tg_eff, Cosmos &cosm)
+void output_temperature_solution(ofstream &ofile,
+                                 const General_Solution_info &Sol_info,
+                                 double Tg_eff, Cosmos &cosm)
 {
+    double zout=Sol_info.z, Te=Sol_info.Te, Tg=Sol_info.Tg, Tz=Sol_info.Tz;
+
     ofile << zout << " "
           << Te << " " << Te/Tg-1.0 << " " << fabs(Te/Tg-1.0) << " "
           << Tg_eff << " " << Tg_eff/Tg-1.0 << " " << fabs(Tg_eff/Tg-1.0) << " "
@@ -161,9 +165,9 @@ void output_temperature_solution(ofstream &ofile, double zout,
     return;
 }
 
-void output_ye_solution(ofstream &ofile, double zout, double ye, double Dye, double yg)
+void output_ye_solution(ofstream &ofile, const General_Solution_info &Sol_info)
 {
-    ofile << zout << " " << ye << " " << Dye << " " << yg << endl;
+    ofile << Sol_info.z << " " << Sol_info.ye << " " << Sol_info.Dye << " " << Sol_info.yg << endl;
     
     return;
 }
@@ -180,6 +184,7 @@ void output_rho_solution(ofstream &ofile, double zout)
 }
 
 
+//==================================================================================================
 void output_Xi_solution(ofstream &ofile, double zout, Cosmos &cosm)
 {
     ofile << zout << " "
@@ -191,22 +196,65 @@ void output_Xi_solution(ofstream &ofile, double zout, Cosmos &cosm)
 }
 
 //==================================================================================================
+void output_Xi_solution_full(ofstream &ofile,
+                             const General_Solution_info &Sol_info,
+                             const Run_parameters_PDE &RP,
+                             ODE_solver_Solution &Sz, int nx,
+                             Cosmos &cosm)
+{
+    double zout=Sol_info.z, Tg=Sol_info.Tg, Te=Sol_info.Te;
+
+    if(!RP.do_XH_XHe)
+    {
+        Sz.y[nx+1]=cosm.X1s(zout);
+        Sz.y[nx+2]=cosm.XHeI1s(zout);
+        Sz.y[nx+3]=cosm.XHeII1s(zout);
+    }
+
+    std::ostringstream str;
+    str << zout << " ";
+    str << Sz.y[nx+1] << " " << 1.0-Sz.y[nx+1] << " ";
+    str << Sz.y[nx+2] << " " << Sz.y[nx+3] << " "
+        << cosm.fHe()-Sz.y[nx+2]-Sz.y[nx+3] << " ";
+    // Xe
+    str << 1.0-Sz.y[nx+1]+2.0*(cosm.fHe()-Sz.y[nx+2])-Sz.y[nx+3] << " "
+        << cosm.Xe(zout) << " ";
+    // Te
+    str << Te << " " << Te/Tg << " Drho= " << Te/Tg-1.0 << " ";
+    // remaining solutions [if added]
+    //for(int n=4; n<nODE; n++) str << Sz.y[nx+n] << " ";
+    str << " Ly-c: "
+        << define_PDE::Get_dXHI1s_dz_phot() << " "
+        << define_PDE::Get_dXHeI1s_dz_phot() << " "
+        << define_PDE::Get_dXHeII1s_dz_phot() << " ";
+
+    cout << " " << str.str() << endl;
+    ofile << str.str() << endl;
+
+    return;
+}
+
+//==================================================================================================
 //
 // to output solution for spectrum
 //
 //==================================================================================================
-void output_solution(ofstream &ofile, string info, double zout, double yg,
-                     double T0, double Tg, double Te,
+void output_solution(ofstream &ofile, string info,
+                     const General_Solution_info &Sol_info,
                      vector<double> &xarr, vector<double> &yarr)
 {
     if(info!="") ofile << info << "#" << endl;
     else ofile << "########################################################################" << endl;
-    ofile << "# spectral distortion at z= " << scientific << zout << endl;
-    ofile << "# and                    yg= " << scientific << yg << endl;
+    ofile << "# spectral distortion at z= " << scientific << Sol_info.z << endl;
+    ofile << "# and                    yg= " << scientific << Sol_info.yg << endl;
     ofile << "# columns are: x, x^3*Dn_x, x^3*n_x, Dn_x/nPl_x, (T-TCMB)/TCMB, ";
     ofile << " DI [1e-26 W m^-2 s^-1 Hz^-1 sr^-1], DI_CMB [1e-26 W m^-2 s^-1 Hz^-1 sr^-1],";
     ofile << " mug, mue, K_x\n#" << endl;
     ofile << "########################################################################" << endl;
+
+    double T0=Sol_info.T0;
+    double Tg=Sol_info.Tg;
+    double Te=Sol_info.Te;
 
     double fac=2.0*const_h/const_cl/const_cl/pow(const_h_kb/T0, 3)*1.0e+26/1.0e+3; // ~ 2.701e+8
     
@@ -235,15 +283,14 @@ void output_solution(ofstream &ofile, string info, double zout, double yg,
 
 //==================================================================================================
 void output_solution(int output_count, string path, string endname,
-                     double zout, double yg,
-                     double T0, double Tg, double Te,
+                     const General_Solution_info &Sol_info,
                      vector<double> &xarr, vector<double> &yarr)
 {
     string fname=path+"./temp/Sol/sol."+int_to_string(output_count, 6)+endname;
     ofstream ofile(fname.c_str());
     ofile.precision(16);
     
-    output_solution(ofile, "", zout, yg, T0, Tg, Te, xarr, yarr);
+    output_solution(ofile, "", Sol_info, xarr, yarr);
     
     //wait_f_r();
     
@@ -252,8 +299,8 @@ void output_solution(int output_count, string path, string endname,
 
 //==================================================================================================
 void output_Greens(string path, string endname,
-                   double zs, double zh, double ze,
-                   double T0, double Tg, double Te, double Tz,
+                   double zs, double zh,
+                   const General_Solution_info &Sol_info,
                    double Teff, double TeffN,
                    double J_bb,
                    vector<double> &xarr, vector<double> &yarr)
@@ -261,7 +308,9 @@ void output_Greens(string path, string endname,
     string fname=path+"./Dn_0"+endname;
     ofstream ofile(fname.c_str());
     ofile.precision(16);
-    
+
+    double ze=Sol_info.z, Tg=Sol_info.Tg, Te=Sol_info.Te, Tz=Sol_info.Te, T0=Sol_info.T0;
+
     ofile << "# spectral distortion at z= " << scientific << ze << endl;
     ofile << "# columns are: x, nu [GHz], x^3*Dn_x, (T-TCMB)/TCMB, ";
     ofile << " DI [1e-26 W m^-2 s^-1 Hz^-1 sr^-1], mug\n#" << endl;
@@ -293,8 +342,8 @@ void output_Greens(string path, string endname,
 
 //==================================================================================================
 void output_Greens_nu(string path, string endname,
-                      double zs, double x0, double ze,
-                      double T0, double Tg, double Te, double Tz,
+                      double zs, double x0,
+                      const General_Solution_info &Sol_info,
                       double Teff, double TeffN,
                       double J_bb, double Drho_rho_in,
                       vector<double> &xarr, vector<double> &yarr)
@@ -303,6 +352,8 @@ void output_Greens_nu(string path, string endname,
     ofstream ofile(fname.c_str());
     ofile.precision(8);
     
+    double ze=Sol_info.z, Tg=Sol_info.Tg, Te=Sol_info.Te, Tz=Sol_info.Te, T0=Sol_info.T0;
+
     ofile << "# spectral distortion at z= " << scientific << ze << endl;
     ofile << "# columns are: x, nu [GHz], x^3*Dn_x, (T-TCMB)/TCMB, ";
     ofile << " DI [1e-26 W m^-2 s^-1 Hz^-1 sr^-1], mug\n#" << endl;
@@ -347,20 +398,19 @@ void output_Greens_nu(string path, string endname,
 //
 //==================================================================================================
 void output_solution_with_analytics(int output_count, string path, string endname,
-                                    double zout, double Tg, double Te,
+                                    const General_Solution_info &Sol_info,
                                     vector<double> &xarr, vector<double> &yarr, Cosmos &cosm)
 {
     return;
     
     //if(zout>5.0e+5) return;
-    
-    //zout = 5.9992078782410836e+06;
-    //zout = 4.8081056113527121e+05;
-    
+
     string fname=path+"./temp/Sol/Sol_ana.w_match.DK"+int_to_string(output_count, 6)+endname;
     ofstream ofile(fname.c_str());
     ofile.precision(16);
     
+    double zout=Sol_info.z, Tg=Sol_info.Tg, Te=Sol_info.Te;
+
     ofile << "# spectral distortion at z= " << scientific << zout << endl;
     ofile << "# columns are: x, mu_num, mu_num_Te, mu_0, mu_1, ";
     ofile << "\n#" << endl;

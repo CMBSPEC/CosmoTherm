@@ -2176,8 +2176,8 @@ vector<string> Anisotropies::solve_anisotropy_fast(string path, double zs, doubl
                                                    int nk, int n_g, int n_N)
 {
     cout << " Computing solution for k= " << k_inv_Mpc_min << " Mpc^-1 " 
-         << " to " << k_inv_Mpc_max << " Mpc^-1 with nk= " << nk << endl; 
-    
+         << " to " << k_inv_Mpc_max << " Mpc^-1 with nk= " << nk << endl;
+
     Anisotropies_ptr=this;
     
     //==============================================================================================
@@ -2242,7 +2242,7 @@ vector<string> Anisotropies::solve_anisotropy_fast(string path, double zs, doubl
         D[l].kv=kvals[l];
         ODE_Solver_info[l].p=&D[l];
     }
-    
+
     Sz_glob=Sz;
     nk_glob=nk;
     
