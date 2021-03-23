@@ -110,6 +110,9 @@ void No_careful_initial_part();
 void Do_temperature_shift();
 void No_temperature_shift();
 
+void allow_overshooting();             // allow internal control of overshooting
+void no_overshooting();                // deactivate overshooting
+
 //==================================================================================================
 //
 // call solver to get solutions at different redshifts

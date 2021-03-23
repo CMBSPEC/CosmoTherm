@@ -121,6 +121,12 @@ void No_temperature_shift(){ RP.do_temperature_shift=0; return; }
 void Set_verbosity_PDE_Solver(int v){ RP.show_messages=v; return; }
 void Silence_PDE_Solver(){ RP.show_messages=-1; return; }
 
+//--------------------------------------------------------------------------------------------------
+// control overshooting, overwriting internal setting
+//--------------------------------------------------------------------------------------------------
+void allow_overshooting(){ RP.overshoot=1; return; }
+void no_overshooting(){ RP.overshoot=0; return; }
+
 //==================================================================================================
 //
 // structure to communicate solution

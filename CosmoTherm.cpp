@@ -263,6 +263,7 @@ void compute_Greens_function_z(Parameters_from_initfile &pars, Cosmos &cosm, int
 
     Do_careful_initial_part();
     Do_temperature_shift();
+    no_overshooting();
 
     pars.SPDE_pars.def_PDE_vars.heating_mode=7;   // single energy injections
     pars.SPDE_pars.Grace_video=1;
