@@ -34,8 +34,10 @@
 
 #include <vector>
 #include <string>
+#include "ODE_solver_LA.h"
 
 using namespace std;
+using namespace ODE_solver_LA;
 
 namespace ODE_solver
 {
@@ -66,60 +68,6 @@ namespace ODE_solver
         ODE_solver_accuracies(int neqv){ neq=neqv; allocate_memory(neqv); }
     };
     
-    //==============================================================================================
-    struct ODE_solver_el_info_ind_col
-    {
-        unsigned long index;
-        int col;
-        
-        void show_entry()
-        {
-            cout << " ODE_solver_el_info_ind_col::show_entry :"
-                 << " index = " << index << " col = " << col << " ";
-        }
-    };
-
-    struct ODE_solver_el_info_ind_row
-    {
-        unsigned long index;
-        int row;
-        
-        void show_entry()
-        {
-            cout << " ODE_solver_el_info_ind_row::show_entry :"
-                 << " index = " << index << " row = " << row << " ";
-        }
-    };
-
-    struct ODE_solver_matrix
-    {
-        int dim;
-        vector<double> A;
-        vector<int> row;    // index --> row
-        vector<int> col;    // index --> col
-        vector<int> diags;  // diag  --> index
-        
-        // additional ways to slice matrix
-        vector<int> col_to_ind_row_diag;
-        vector<int> row_to_ind_col_diag;
-        vector<vector<ODE_solver_el_info_ind_row> > col_to_ind_row;  // col --> <index, row>
-        vector<vector<ODE_solver_el_info_ind_col> > row_to_ind_col;  // row --> <index, col>
-        
-        ODE_solver_matrix(){ dim=0; }
-        
-        void clear();
-        void save_info(int dimv, int c, int r, double Jij);
-        
-        unsigned long Get_element_index(int c, int r);
-        double Get_element(int c, int r);
-
-        void show_entry(int c, int r);
-        void show_entries_col(int c);
-        void show_entries_row(int c);
-        void show_whole_matrix();
-        void show_whole_matrix(vector<double > &b);
-    };
-
     //==============================================================================================
     struct ODE_Solver_data
     {
@@ -310,24 +258,6 @@ namespace ODE_solver
     int ODE_Solver_Interpolate_Solution(double z,
                                         ODE_Solver_data &ODE_Solver_info,
                                         ODE_solver_Solution &Sz);
-
-    //==============================================================================================
-    // some useful matrix routines for solving A x = b and multiplying A x to obtain c
-    //==============================================================================================
-    void A_times_b_is_c(const ODE_solver_matrix &Jac,
-                        const vector<double> &b,
-                        vector<double> &c);
-
-    int ODE_Solver_Solve_LA_system(ODE_solver_matrix &Jac,
-                                   vector<double > &b,
-                                   vector<double > &x,
-                                   double tol,
-                                   int verbose=0);
-
-    int ODE_Solver_Solve_LA_system_Gaussian(ODE_solver_matrix &M,
-                                            vector<double > &b,
-                                            vector<double > &x,
-                                            int verbose=0);
 }
 
 #endif
