@@ -195,18 +195,22 @@ void output_Xi_solution(ofstream &ofile, double zout, Cosmos &cosm)
 // to output solution for spectrum
 //
 //==================================================================================================
-void output_solution(ofstream &ofile, string info, double zout, double yg,
-                     double T0, double Tg, double Te,
+void output_solution(ofstream &ofile, string info,
+                     const General_Solution_info &Sol_info,
                      vector<double> &xarr, vector<double> &yarr)
 {
     if(info!="") ofile << info << "#" << endl;
     else ofile << "########################################################################" << endl;
-    ofile << "# spectral distortion at z= " << scientific << zout << endl;
-    ofile << "# and                    yg= " << scientific << yg << endl;
+    ofile << "# spectral distortion at z= " << scientific << Sol_info.z << endl;
+    ofile << "# and                    yg= " << scientific << Sol_info.yg << endl;
     ofile << "# columns are: x, x^3*Dn_x, x^3*n_x, Dn_x/nPl_x, (T-TCMB)/TCMB, ";
     ofile << " DI [1e-26 W m^-2 s^-1 Hz^-1 sr^-1], DI_CMB [1e-26 W m^-2 s^-1 Hz^-1 sr^-1],";
     ofile << " mug, mue, K_x\n#" << endl;
     ofile << "########################################################################" << endl;
+
+    double T0=Sol_info.T0;
+    double Tg=Sol_info.Tg;
+    double Te=Sol_info.Te;
 
     double fac=2.0*const_h/const_cl/const_cl/pow(const_h_kb/T0, 3)*1.0e+26/1.0e+3; // ~ 2.701e+8
     
@@ -235,15 +239,14 @@ void output_solution(ofstream &ofile, string info, double zout, double yg,
 
 //==================================================================================================
 void output_solution(int output_count, string path, string endname,
-                     double zout, double yg,
-                     double T0, double Tg, double Te,
+                     const General_Solution_info &Sol_info,
                      vector<double> &xarr, vector<double> &yarr)
 {
     string fname=path+"./temp/Sol/sol."+int_to_string(output_count, 6)+endname;
     ofstream ofile(fname.c_str());
     ofile.precision(16);
     
-    output_solution(ofile, "", zout, yg, T0, Tg, Te, xarr, yarr);
+    output_solution(ofile, "", Sol_info, xarr, yarr);
     
     //wait_f_r();
     
