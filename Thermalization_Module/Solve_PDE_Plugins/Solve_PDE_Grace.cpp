@@ -1005,7 +1005,7 @@ void output_Grace_normal_output(double zout, bool write_to_disk,
                 
                 // interpolate spectrum Dn(x) --> Dn(x*)
                 if(x<xarr[0]) yarr[i]=yarr[0];
-                else if(x>xarr[xarr.size()-1]) Dnu=yarr[xarr.size()-1];
+                else if(x>xarr.back()) Dnu=yarr.back();
                 else Dnu=calc_spline_JC(x, mem);
                 Dnu*=pow(xxx, 3); // 270e+6 is conversion to Jy/sr
                 

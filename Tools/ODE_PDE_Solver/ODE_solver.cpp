@@ -449,6 +449,9 @@ namespace ODE_solver
                                                                int col, void *p),
                                                bool num_jac)
     {
+        if(ODE_Solver_info.p==NULL) throw_error("ODE_Solver_set_up_solution_and_memory",
+                                                "set initial parameter pointer *p", 1);
+
         ODE_Solver_info.fcn_col_para_ptr=fcn_ptr;
         ODE_Solver_info.num_jac=num_jac;
         ODE_Solver_setup(Sz, tols, ODE_Solver_info);

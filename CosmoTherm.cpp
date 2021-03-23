@@ -76,7 +76,7 @@ using namespace std;
 //    3: Quasi-instantaneous injection
 //    4: Damping of acoustic waves (simple version)
 //    5: Tabulated energy injection history (Using external file)
-//    6: load source functions according to CKS2012 [TODO: JC need to check...]
+//    6: load source functions according to CKS2012
 //    7: initialize with cont mu and solve for several redshifts (see CosmoTherm.cpp)
 //    8: visibility function for decaying particle scenario [--> switches to heating mode 2]
 //    9: photon injection
@@ -120,6 +120,8 @@ void run_CosmoTherm_default(Parameters_from_initfile &pars, Cosmos &cosm,
     //===================================================================================
     else if(heating_mode==6)
     {
+        throw_error("run_CosmoTherm_default", "mode not working right now", 2);
+        
         int lmax=10;
         double A0=SPDE_pars.def_PDE_vars.A0;
         double nS=SPDE_pars.def_PDE_vars.nS;
