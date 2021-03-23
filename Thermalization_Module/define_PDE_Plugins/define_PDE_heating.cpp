@@ -52,7 +52,7 @@ double q_dot_delta(double t_cos, double Xp, double ZHe, double f_h, double t_h, 
 //====================================================================================================================
 double q_dot_delta_full_z(double z, double f_h, double z_h, double sig_h, double Hz, double rho)
 {
-    // f_h has not factor of (1+zh)^4
+    // f_h has no factor of (1+zh)^4
     return f_h * Gaussian(z, z_h, sig_h) * rho * (1.0+z)*Hz;
 }
 

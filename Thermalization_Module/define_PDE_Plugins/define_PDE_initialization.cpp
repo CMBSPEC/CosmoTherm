@@ -122,7 +122,7 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
     if(heating_mode==7)
     {
         startup.derived.t_h=cosm.t(inpI.z_h);
-        startup.derived.sig_h=0.001*inpI.z_h;
+        startup.derived.sig_h=0.01*inpI.z_h;
         startup.derived.dz_h=startup.derived.sig_h;
     }
     

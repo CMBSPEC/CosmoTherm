@@ -147,9 +147,7 @@ void set_startup_data(string filename,
         }
         else if(dPDE.heating_mode==8)
         {
-            cout << " Quasi-instantaneous heating at several redshifts starting at"
-                 << " z_h = " << dPDE.z_h << endl;
-            cout << " Assumed efficiency parameter f_h = " << dPDE.f_h << endl;
+            cout << " Decaying particle visibility computation. " << endl;
         }
         else if(dPDE.heating_mode==9)
         {
@@ -218,21 +216,6 @@ void read_startup_data_parser(string filename,
 
     parser_read(pfc, "kmax in Mpc^-1", dval, found, show_params);
     if(found) inp.kmax=dval;
-
-    //==============================================================================================
-    // energy injection Greens function mode
-    //==============================================================================================
-    parser_read(pfc, "Greens: number of z points", ival, found, show_params);
-    if(found) inp.Greens_nz=ival;
-
-    parser_read(pfc, "Greens: upper heating redshift", dval, found, show_params);
-    if(found) inp.Greens_zup=dval;
-
-    parser_read(pfc, "Greens: lower heating redshift", dval, found, show_params);
-    if(found) inp.Greens_zlow=dval;
-
-    parser_read(pfc, "Greens: run ending redshift", dval, found, show_params);
-    if(found) inp.Greens_zend=dval;
 
     //==============================================================================================
     // cosmological parameters
@@ -321,7 +304,7 @@ void read_startup_data_parser(string filename,
     //---------------------------------------------------------------------------------------------
     // decaying particle cases
     //---------------------------------------------------------------------------------------------
-    if(inp.SPDE_pars.def_PDE_vars.heating_mode==2)
+    if(inp.SPDE_pars.def_PDE_vars.heating_mode==2 || inp.SPDE_pars.def_PDE_vars.heating_mode==8)
     {
         parser_read(pfc, "f_X", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.f_X=dval;
@@ -333,7 +316,7 @@ void read_startup_data_parser(string filename,
     //---------------------------------------------------------------------------------------------
     // delta-function energy release around heating redshift z_h
     //---------------------------------------------------------------------------------------------
-    if(inp.SPDE_pars.def_PDE_vars.heating_mode==3 || inp.SPDE_pars.def_PDE_vars.heating_mode==8)
+    if(inp.SPDE_pars.def_PDE_vars.heating_mode==3 || inp.runmode=="Greens")
     {
         parser_read(pfc, "f_h", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.f_h=dval;
@@ -381,7 +364,8 @@ void read_startup_data_parser(string filename,
     //---------------------------------------------------------------------------------------------
     // photon injection problems
     //---------------------------------------------------------------------------------------------
-    if(inp.SPDE_pars.def_PDE_vars.heating_mode==9)
+    if(inp.SPDE_pars.def_PDE_vars.heating_mode==9 ||
+       inp.runmode=="Greens_nu" || inp.runmode=="Greens_nu_z")
     {
         parser_read(pfc, "injection frequency xinj", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.xinj=dval;
@@ -463,6 +447,24 @@ void read_startup_data_parser(string filename,
 
         parser_read(pfc, "photon injection stimulated", ival, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.pi_stim=(bool)ival;
+    }
+
+    //==============================================================================================
+    // energy injection Greens function mode
+    //==============================================================================================
+    if(inp.runmode=="Greens")
+    {
+        parser_read(pfc, "Greens: number of z points", ival, found, show_params);
+        if(found) inp.Greens_nz=ival;
+
+        parser_read(pfc, "Greens: upper heating redshift", dval, found, show_params);
+        if(found) inp.Greens_zup=dval;
+
+        parser_read(pfc, "Greens: lower heating redshift", dval, found, show_params);
+        if(found) inp.Greens_zlow=dval;
+
+        parser_read(pfc, "Greens: run ending redshift", dval, found, show_params);
+        if(found) inp.Greens_zend=dval;
     }
 
     //==============================================================================================
