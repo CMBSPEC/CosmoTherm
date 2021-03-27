@@ -130,11 +130,36 @@ void GW_evol::def_GW_ODE(double eta, double *y, double *f, int col)
     //double h = y[0];
     //double h_prime = y[1];
     //double a = y[2];
-    double H = get_H(y[2]);
 
-    f[0] = y[1];
-    f[1] = -kv*kv*y[0] - 2.0*y[2]*H*y[1] + get_damp_spl(eta);
-    f[2] = y[2]*y[2]*H;
+    if (col<0)
+    {
+        double H = get_H(y[2]);
+        f[0] = y[1];
+        f[1] = -kv*kv*y[0] - 2.0*y[2]*H*y[1] + get_damp_spl(eta);
+        f[2] = y[2]*y[2]*H;
+    }
+    else if (col==0)
+    {
+        f[0] = 0.0;
+        f[1] = -kv*kv;
+        f[2] = 0.0;
+    }
+    else if (col==1)
+    {
+        double H = get_H(y[2]);
+        f[0] = 1.0;
+        f[1] = -2.0*y[2]*H;
+        f[2] = 0.0;
+    }
+    else
+    {
+        double H = get_H(y[2]);
+        f[0] = 0.0;
+        f[1] = -2.0*H*y[1];
+        f[2] = 2.0*y[2]*H;
+    }
+
+
 
     return;
 }
@@ -167,7 +192,7 @@ void GW_evol::solve_transfer()
     //==============================================================================================
     // redshift loop variables
     //==============================================================================================
-    double dzmax_fac = 1.0, dzmin_fac = 1.0e-4;
+    double dzmax_fac = 0.5, dzmin_fac = 1.0e-4;
     double etain = eta_vals[0];
     int maxorder = 6;
 
@@ -182,20 +207,10 @@ void GW_evol::solve_transfer()
     a_vals[0] =  Sz.y[2];
 
     ODE_Solver_info.reset_Solver_Info();
-    /*
-    ODE_Solver_set_up_solution_and_memory(Sz, tols,
-                                          ODE_Solver_info,
-                                          [](int *neq, double *z, double *y, double *f, int col, void *p)
-                                          {
-                                              GW_evol *d = (GW_evol *)p;
-                                              d->def_GW_ODE(*z, y, f, col);
-                                          },
-                                          1);
-    */
     ODE_Solver_set_up_solution_and_memory(Sz, tols,
                                           ODE_Solver_info,
                                           glob_ODEdef_GW,
-                                          1);
+                                          0);
 
     //==============================================================================================
     // Start main loop
@@ -205,6 +220,7 @@ void GW_evol::solve_transfer()
         if (verbosity > 2) cout << "Starting loop with eta=" << etaout << " Mpc^-1." << endl;
 
         ODE_Solver_Solve_history_PDE_ODE_OAE(etain, etaout,
+                                             etaout + PI/2.0/kv,
                                              dzmin_fac*fabs(etaout-etain),
                                              dzmax_fac*fabs(etaout-etain),
                                              Sz, ODE_Solver_info,
