@@ -21,7 +21,7 @@ public:
     double a_start, eta_nu, z_eq, eta_eq, eta_star, eta_lambda, eta_0, f_nu_0;
     int verbosity, mem_index_nu_damping, mem_index_envelope;
     bool converged;
-    vector<double> eta_vals, a_vals, h_vals, hprime_vals;
+    vector<double> eta_vals, log_eta_vals, a_vals, h_vals, hprime_vals;
     vector<double> prev_hprime_vals, free_h_vals, free_hprime_vals;
 
     GW_evol();

@@ -602,7 +602,7 @@ int main(int narg, char *args[])
         parameters.path+="GW.";
 
         GW_evol *GW_obj = new GW_evol();
-        GW_obj->init(cosmos, parameters.zpts, parameters.k, true);
+        GW_obj->init(cosmos, parameters.zpts, parameters.k, false);
         GW_obj->verbosity = 2;
         GW_obj->solve_till_convergence();
         GW_obj->write_output(parameters.path + parameters.addname);
