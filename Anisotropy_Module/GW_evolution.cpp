@@ -392,6 +392,7 @@ void GW_evol::set_damping_spl()
 
 void GW_evol::set_damping_spl()
 {
+    int ind_skip = 5;
     double a_eq = 1.0/(1.0+z_eq);
     vector<double> damping_vals, leta_vals;
     update_spline_coeffies_JC(mem_index_hprime, log_eta_vals.size(), &log_eta_vals[0], &hprime_vals[0], "GW_evol::h_prime");
@@ -401,7 +402,7 @@ void GW_evol::set_damping_spl()
 
     int dump = 0;
 
-    for (int i=1; i<(int)log_eta_vals.size()-1; i+=10)
+    for (int i=1; i<(int)log_eta_vals.size()-1; i+=ind_skip)
     {
         integration_var_eta_f = eta_vals[i];
         double a_f = a_vals[i];
