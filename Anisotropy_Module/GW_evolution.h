@@ -19,10 +19,11 @@ class GW_evol
 public:
     double Om_m, Om_rel, Om_L, H0, kv;
     double a_start, eta_nu, z_eq, eta_eq, eta_star, eta_lambda, eta_0, f_nu_0;
-    int verbosity, mem_index_nu_damping, mem_index_envelope;
+    int verbosity, mem_index_nu_damping, mem_index_envelope, mem_index_hprime;
     bool converged;
     vector<double> eta_vals, log_eta_vals, a_vals, h_vals, hprime_vals;
     vector<double> prev_hprime_vals, free_h_vals, free_hprime_vals;
+    double integration_var_eta_f;
 
     GW_evol();
 
@@ -50,7 +51,7 @@ public:
 
     static double damping_kernal(double k, double eta, double eta_dummy);
 
-    void set_damping_spl(int ind_skip=10);
+    void set_damping_spl();
 
     double get_damp_spl(double eta);
 
