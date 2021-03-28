@@ -392,7 +392,7 @@ void GW_evol::set_damping_spl()
 
 void GW_evol::set_damping_spl()
 {
-    int ind_skip = 5;
+    int ind_skip = 10;
     double a_eq = 1.0/(1.0+z_eq);
     vector<double> damping_vals, leta_vals;
     update_spline_coeffies_JC(mem_index_hprime, log_eta_vals.size(), &log_eta_vals[0], &hprime_vals[0], "GW_evol::h_prime");
@@ -410,7 +410,7 @@ void GW_evol::set_damping_spl()
         double prefac = -24.0*f_nu_0*pow(a_f*H, 2.0)/(1.0+a_f/a_eq);
         double rval = 0.0;
         // Integarate using a lambda function, which passes in this object as optional void *pars
-        Integrate_using_Chebyshev(log_eta_vals[0], log_eta_vals[i], -5, 1.0, 1.0,
+        Integrate_using_Chebyshev(log_eta_vals[0], log_eta_vals[i], -4, 1.0, 1.0,
                                   [](double eta_search, void *pars) -> double
                                   {
                                       GW_evol *d = (GW_evol *)pars;
