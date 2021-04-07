@@ -706,6 +706,11 @@ int main(int narg, char *args[])
         delete[] GW_solvers;
         kvec.clear();
     }
+
+    else if(parameters.runmode=="GW_transfer_window")
+    {
+        generate_GW_window();
+    }
     //=======================================================================================
     else if(parameters.runmode=="Aniso_sing_old")
     {

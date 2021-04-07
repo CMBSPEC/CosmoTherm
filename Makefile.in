@@ -126,7 +126,8 @@ OBJSANISO = ./Anisotropy_Module/Anisotropies.o \
             ./Anisotropy_Module/Anisotropies_initial_conditions.o \
             ./Anisotropy_Module/Anisotropies_ancillary_functions.o \
 			./Anisotropy_Module/evalode_perturbed_Rec.o \
-			./Anisotropy_Module/GW_evolution.o
+			./Anisotropy_Module/GW_evolution.o \
+			./Anisotropy_Module/GW_window.o
 
 OBJSSOURCE = ./Atomic_Source_Module/Collisional_cross_sections.o \
 			 ./Atomic_Source_Module/LA_solver.o \

@@ -29,7 +29,11 @@ public:
 
     ~GW_evol();
 
-    void init(Cosmos &cosmos, int zpts_in, double k_in, bool force_eta_0=false);
+    void init(Cosmos &cosmos, int zpts_in, double k_in, double eta_start, double eta_end);
+
+    void init(Cosmos &cosmos, int zpts_in, double k_in, bool force_eta_0);
+
+    void init(Cosmos &cosmos, int zpts_in, double k_in);
 
     double get_H(double a);
 
@@ -65,5 +69,15 @@ public:
 
     void write_run_json(string name);
 };
+
+// GW window functions
+double branching_ratio_mu(double z);
+double Th_Theta_2_a(double xi);
+double Th_Theta_c(double xi);
+double Th_Theta(double xi);
+double Th_func_heat_nu(double eta, double k);
+double GW_window_integrand(double lnz, void *p);
+double GW_window(double k, double z_min, double z_max);
+void generate_GW_window();
 
 #endif

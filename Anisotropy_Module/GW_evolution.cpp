@@ -59,6 +59,7 @@ GW_evol::~GW_evol()
     free_hprime_vals.clear();
 }
 
+/*
 void GW_evol::init(Cosmos &cosmos, int zpts_in, double k_in, bool force_eta_0)
 {
     eta_vals.clear();
@@ -113,6 +114,77 @@ void GW_evol::init(Cosmos &cosmos, int zpts_in, double k_in, bool force_eta_0)
     update_spline_coeffies_JC(mem_index_nu_damping, log_eta_vals.size(), &log_eta_vals[0], &damping_vals[0], "GW_evol::nu_damp");
     damping_vals.clear();
 
+    return;
+}
+*/
+
+void GW_evol::init(Cosmos &cosmos, int zpts_in, double k_in, double eta_start, double eta_end)
+{
+    eta_vals.clear();
+    log_eta_vals.clear();
+    a_vals.clear();
+    h_vals.clear();
+    hprime_vals.clear();
+    prev_hprime_vals.clear();
+    free_h_vals.clear();
+    free_hprime_vals.clear();
+
+    kv = k_in;
+
+    H0 = cosmos.Get_H0()*const_Mpc/const_cl;
+    Om_m = cosmos.Get_O_m();
+    Om_rel = cosmos.Get_O_rel();
+    Om_L = cosmos.Get_O_L();
+
+    z_eq = cosmos.get_z_eq();
+    eta_eq = cosmos.get_eta_eq()/const_Mpc;
+    eta_nu = cosmos.eta(2.0e+6/cosmos.Get_T_CMB0_eV())/const_Mpc;
+    eta_lambda = cosmos.get_eta_lambda()/const_Mpc;
+    eta_0 = cosmos.eta(0.0)/const_Mpc;
+    f_nu_0 = (cosmos.Get_O_rel()-cosmos.Get_O_g())/cosmos.Get_O_rel();
+    eta_star = 4.0/H0*pow(Om_rel,0.5)/Om_m;
+
+    eta_vals.resize(zpts_in, 0.0);
+    init_xarr(eta_start, eta_end, &eta_vals[0], zpts_in, 1, 0);
+    eta_vals[zpts_in-1] = eta_end;
+
+    log_eta_vals.resize(zpts_in, 0.0);
+    for (int i=0; i<(int)eta_vals.size(); i++)
+        log_eta_vals[i] = log(eta_vals[i]);
+
+    a_start = eta_start*H0*pow(Om_rel, 0.5) + pow(eta_start*H0/2.0, 2.0)*Om_m;
+
+    h_vals.resize(zpts_in, 0.0);
+    hprime_vals.resize(zpts_in, 0.0);
+    prev_hprime_vals.resize(zpts_in, 0.0);
+    a_vals.resize(zpts_in, 0.0);
+    free_h_vals.resize(zpts_in, 0.0);
+    free_hprime_vals.resize(zpts_in, 0.0);
+
+    converged = false;
+    verbosity = 0;
+
+    vector<double> damping_vals(zpts_in, 0.0);
+    update_spline_coeffies_JC(mem_index_nu_damping, log_eta_vals.size(), &log_eta_vals[0], &damping_vals[0], "GW_evol::nu_damp");
+    damping_vals.clear();
+
+    return;
+}
+
+void GW_evol::init(Cosmos &cosmos, int zpts_in, double k_in, bool force_eta_0)
+{
+    if (force_eta_0)
+        init(cosmos, zpts_in, k_in, 0.1/k_in, cosmos.eta(0.0)/const_Mpc);
+    else
+        init(cosmos, zpts_in, k_in);
+    return;
+}
+
+void GW_evol::init(Cosmos &cosmos, int zpts_in, double k_in)
+{
+    init(cosmos, zpts_in, k_in,
+         0.1/k_in,
+         min(pow(5.0e+7, 0.5)/k_in, cosmos.eta(0.0)/const_Mpc));
     return;
 }
 
@@ -392,7 +464,9 @@ void GW_evol::set_damping_spl()
 
 void GW_evol::set_damping_spl()
 {
-    int ind_skip = 10;
+    int ind_skip = eta_vals.size() / 2000;
+    if (ind_skip < 1)
+        ind_skip = 1;
     double a_eq = 1.0/(1.0+z_eq);
     vector<double> damping_vals, leta_vals;
     update_spline_coeffies_JC(mem_index_hprime, log_eta_vals.size(), &log_eta_vals[0], &hprime_vals[0], "GW_evol::h_prime");
@@ -409,17 +483,20 @@ void GW_evol::set_damping_spl()
         double H = get_H(a_f);
         double prefac = -24.0*f_nu_0*pow(a_f*H, 2.0)/(1.0+a_f/a_eq);
         double rval = 0.0;
-        // Integarate using a lambda function, which passes in this object as optional void *pars
-        Integrate_using_Chebyshev(log_eta_vals[0], log_eta_vals[i], -4, 1.0, 1.0,
-                                  [](double eta_search, void *pars) -> double
-                                  {
-                                      GW_evol *d = (GW_evol *)pars;
-                                      double integrand = d->damping_kernal(d->kv, d->integration_var_eta_f, exp(eta_search));
-                                      integrand *= calc_spline_JC(eta_search, d->mem_index_hprime);
-                                      return exp(eta_search)*integrand;
-                                  },
-                                  this,
-                                  &dump, &rval);
+        if (eta_vals[i] > eta_nu)
+        {
+            // Integarate using a lambda function, which passes in this object as optional void *pars
+            Integrate_using_Chebyshev(log_eta_vals[0], log_eta_vals[i], -5, 1.0, 1.0,
+                                      [](double eta_search, void *pars) -> double
+                                      {
+                                          GW_evol *d = (GW_evol *)pars;
+                                          double integrand = d->damping_kernal(d->kv, d->integration_var_eta_f, exp(eta_search));
+                                          integrand *= calc_spline_JC(eta_search, d->mem_index_hprime);
+                                          return exp(eta_search)*integrand;
+                                      },
+                                      this,
+                                      &dump, &rval);
+        }
         damping_vals.push_back(prefac*rval);
         leta_vals.push_back(log_eta_vals[i]);
     }
