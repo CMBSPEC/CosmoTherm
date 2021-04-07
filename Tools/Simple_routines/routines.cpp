@@ -666,9 +666,9 @@ void init_xarr(double x0, double xm, double *xarr, int npts, int method_flag, in
 {
     if(method_flag!=0 && method_flag!=1 && method_flag!=2) 
     {
-    cout << " Choose initialisation strategy for x-array" 
-         << " (0 for linear or 1 for log or 2 for log-linear) !" << endl;
-    cin  >> method_flag;
+        cout << " Choose initialisation strategy for x-array"
+             << " (0 for linear or 1 for log or 2 for log-linear) !" << endl;
+        cin  >> method_flag;
     }
     
     double dx=0.0;
@@ -677,50 +677,50 @@ void init_xarr(double x0, double xm, double *xarr, int npts, int method_flag, in
     // linear
     if(method_flag==0)
     {
-      if(mess_flg==1) cout << "\n Initializing linear in x with " << npts 
-                           << " points\n" << endl;
-    dx=(xm-x0)/(npts-1);
-    // filling array    
-    for(xarr[0]=x0, i=1; i<npts; i++) xarr[i]=xarr[i-1]+dx;
+        if(mess_flg==1) cout << "\n Initializing linear in x with " << npts
+                             << " points\n" << endl;
+        dx=(xm-x0)/(npts-1);
+        // filling array
+        for(xarr[0]=x0, i=1; i<npts; i++) xarr[i]=xarr[i-1]+dx;
     }
-    
-    // log     
+
+    // log
     if(method_flag==1)
     {
-    if(mess_flg==1) cout << "\n Initializing logarithmic in x with " << npts 
-                         << " points\n" << endl;
-    dx=pow(xm/x0, 1.0/(double)(npts-1));
-    // filling array
-    for(xarr[0]=x0, i=1; i<npts; i++) xarr[i]=xarr[i-1]*dx;
+        if(mess_flg==1) cout << "\n Initializing logarithmic in x with " << npts
+                             << " points\n" << endl;
+        dx=pow(xm/x0, 1.0/(double)(npts-1));
+        // filling array
+        for(xarr[0]=x0, i=1; i<npts; i++) xarr[i]=xarr[i-1]*dx;
     }
-    
-    // log (1/4) - linear (3/4)   
+
+    // log (1/4) - linear (3/4)
     if(method_flag==2)
     {
-    if(mess_flg==1) cout << "\n Initializing first 1/30 logarithmic the last 29/30 linear in x with " 
-                 << npts << " points\n" << endl;
-    init_xarr(x0, xm/30.0, xarr, npts/4, 1, 0);
-    init_xarr(xm/30.0, xm, &xarr[npts/4-1], npts-(npts/4-1), 0, 0);
+        if(mess_flg==1) cout << "\n Initializing first 1/30 logarithmic the last 29/30 linear in x with "
+                             << npts << " points\n" << endl;
+        init_xarr(x0, xm/30.0, xarr, npts/4, 1, 0);
+        init_xarr(xm/30.0, xm, &xarr[npts/4-1], npts-(npts/4-1), 0, 0);
     }
-    
+
     return;
-}  
+}
 
 void init_xarr(double x0, double xm, double *xarr, int npts, int method_flag)
 { init_xarr(x0, xm, xarr, npts, method_flag, 1); return; }
 
-int init_xarr(double x0, double xm, vector<double> &xarr, int npts, int method_flag, int mess_flg)
+int init_xarr(double x0, double xm, vector<double> &xarr, int npts, int method_flag, bool mess)
 {
     xarr.resize(npts);
-    init_xarr(x0, xm, &xarr[0], npts, method_flag, mess_flg);
+    init_xarr(x0, xm, &xarr[0], npts, method_flag, mess);
     return npts;
 }
 
-int init_xarr(double x0, double xm, vector<double> &xarr, int logdens, int mess_flg)
+int init_xarr_dens(double x0, double xm, vector<double> &xarr, int logdens, bool mess)
 {
     int np=(int)max(5, log10(xm/x0)*logdens);
     xarr.resize(np);
-    init_xarr(x0, xm, &xarr[0], np, 1, mess_flg);
+    init_xarr(x0, xm, &xarr[0], np, 1, mess);
     return xarr.size();
 }
 

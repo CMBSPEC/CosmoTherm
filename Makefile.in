@@ -82,10 +82,26 @@ RF_LIB_PATH = $(TOOLS_DIR)/Cosmology/Recfast++/
 LIBSRF  = -L$(RF_LIB_PATH) -l$(RF)
 
 #===============================================================================
+# CSpack part
+#===============================================================================
+CS          = CSpack
+CS_INC_PATH = -I$(TOOLS_DIR)/CSpack/.
+CS_LIB_PATH = $(TOOLS_DIR)/CSpack/.
+LIBSCS  = -L$(CS_LIB_PATH) -l$(CS)
+
+OBJSCS = $(TOOLS_DIR)/CSpack/CSpack_functions.o \
+        $(TOOLS_DIR)/CSpack/CSpack_kernels.o \
+        $(TOOLS_DIR)/CSpack/CSpack_kernel_moments.o \
+        $(TOOLS_DIR)/CSpack/CSpack_scattering_matrix.o \
+        $(TOOLS_DIR)/CSpack/CSpack_energy_losses.o \
+        $(TOOLS_DIR)/CSpack/CSpack_kernel_representation.o \
+        $(TOOLS_DIR)/CSpack/CSpack_equilibrium_solutions.o
+
+#===============================================================================
 # Required external libs
 #===============================================================================
 LIBS    = -L/usr/local/lib/ -L/opt/local/lib/ \
-           $(LIBSRF) $(LIBSGSL) $(LIBSGR) $(LIBOPENMI) -lm
+           $(LIBSRF) $(LIBSGSL) $(LIBSGR) $(LIBOPENMI) $(LIBSCS) -lm
 
 #===============================================================================
 # object files
@@ -137,9 +153,9 @@ OBJS = $(OBJSDEV) $(OBJSPDE) $(OBJSANISO) $(OBJSSOURCE)
 # program 
 #===============================================================================
 
-all: Recfast++lib CosmoThermlib Sourcetermlib CosmoTherm
+all: Recfast++lib CosmoThermlib Sourcetermlib CSpacklib CosmoTherm
 
-lib: Recfast++lib CosmoThermlib
+lib: Recfast++lib CosmoThermlib CSpacklib
 
 bin: Recfast++lib Sourcetermlib CosmoTherm
 
@@ -155,6 +171,11 @@ CosmoThermlib: $(OBJS)
 Recfast++lib:
 		@echo "\n Creating Recfast++ library\n"
 		cd $(TOOLS_DIR)/Cosmology/Recfast++; make lib CC=$(CC);
+		@echo "\n done...\n";
+
+CSpacklib: $(OBJSCS)
+		@echo "\n Creating CSpack library\n"
+		ar rvs $(CS_LIB_PATH)/libCSpack.a $?
 		@echo "\n done...\n";
 
 convertAniso: Recfast++lib $(OBJS) convert_Anisotropy_output.o
@@ -215,6 +236,7 @@ INC_PATH = -I$(TOOLS_DIR)/Definitions \
        -I$(TOOLS_DIR)/ODE_PDE_Solver \
        -I$(TOOLS_DIR)/Compton_Kernel \
        -I$(TOOLS_DIR)/Bremsstrahlung \
+       $(CS_INC_PATH) \
        -I./Thermalization_Module \
        -I./Thermalization_Module/Thermalization_Tools \
        -I./Anisotropy_Module \
