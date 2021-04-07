@@ -89,8 +89,10 @@ void A_times_b_is_c(const Sparse_Matrix &Jac,
 //
 //    for(unsigned int i=0; i<Jac.A.size(); i++)
 //        c[Jac.row[i]]+= Jac.A[i] * b[Jac.col[i]];
-    
+
+#ifdef OPENMP_ACTIVATED
 #pragma omp parallel for default(shared) schedule(dynamic)
+#endif
     for(int row=0; row<(int)b.size(); row++)
     {
         register double r=0.0;

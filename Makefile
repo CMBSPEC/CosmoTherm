@@ -37,7 +37,8 @@ clean:
 	rm -f ./CosmoTherm_Plugins/*.o 
 
 cleanPDE:
-	rm -f ./Thermalization_Module/*.o ./Thermalization_Module/*~
+	cd ./Thermalization_Module/; rm -f *.o *~;
+	cd ./Thermalization_Module/Thermalization_Tools/; rm -f *.o *~;
 
 cleanall:
 	rm -f *.o *~ CosmoTherm libCosmoTherm.a

@@ -5,7 +5,7 @@
 //==================================================================================================
 void print_message(string mess)
 {
-    if(show_Thermalize_mess>=0)
+    if(parameters.verbosity>=0)
     {
         cout << "\n ====================================================="
         << "===================================================== " << endl;
@@ -29,7 +29,7 @@ void print_error(string mess)
 }
 
 //==================================================================================================
-void write_info(Parameters_form_initfile &p, Cosmos &cosmos,
+void write_info(Parameters_from_initfile &p, Cosmos &cosmos,
                 double mu, double y, double Drho_rho,
                 double nS, double n_run)
 {

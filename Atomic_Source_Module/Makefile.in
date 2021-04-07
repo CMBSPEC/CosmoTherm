@@ -1,12 +1,6 @@
 #===============================================================================
 # compiler selection
 #===============================================================================
-#OPENMPVAR = -D NOOPENMP
-#LIBOPENMP =
-
-OPENMPVAR = -fopenmp
-LIBOPENMP = -lgomp
-
 #CCC= g++
 #CC= g++
 #C= gcc
@@ -14,6 +8,17 @@ LIBOPENMP = -lgomp
 CCC= g++-mp-6
 CC= g++-mp-6
 C= gcc-mp-6
+
+#===============================================================================
+# compiler flags
+#===============================================================================
+CXXFLAGS = -Wall -pedantic -O3
+
+#===============================================================================
+# linker flags [useful for debugging...]
+#===============================================================================
+#LXXFLAGS = -pg -v
+#LXXFLAGS = -v
 
 #===============================================================================
 # GSL lib
@@ -41,18 +46,33 @@ ifeq ($(RUNSCINET),yes)
 endif
 
 #===============================================================================
-LIBS = $(LIBOPENMP) $(LIBSGSL) -lm
+# grace lib (for outputs with xmgrace from the diffusion modules)
+#===============================================================================
+# If grace support should be used uncomment the next 5 definitions
+# and set them accordingly.
+#===============================================================================
+USE_GRACE   = -D GRACE_DEFINED
+GR          = grace_np
+GR_INC_PATH = /opt/local/include/
+GR_LIB_PATH = /opt/local/lib/
+LIBSGR  = -L$(GR_LIB_PATH)  -l$(GR)
+CXXFLAGS += $(USE_GRACE)
 
 #===============================================================================
-# compiler flags
+# (partial) openmp support
 #===============================================================================
-CXXFLAGS = -Wall -pedantic -O3 $(OPENMPVAR)
+# If openmp support should be used uncomment the next definition
+# and set the flags accordingly.
+#===============================================================================
+USE_OPENMP   = -D OPENMP_ACTIVATED
+
+ifeq ($(USE_OPENMP),-D OPENMP_ACTIVATED)
+CXXFLAGS += $(USE_OPENMP) -fopenmp
+LIBOPENMP = -lgomp
+endif
 
 #===============================================================================
-# linker flags [useful for debugging...]
-#===============================================================================
-#LXXFLAGS = -pg -v
-#LXXFLAGS = -v
+LIBS = $(LIBOPENMP) $(LIBSGR) $(LIBSGSL) -lm
 
 #===============================================================================
 # object files

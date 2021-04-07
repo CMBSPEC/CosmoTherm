@@ -27,11 +27,11 @@
 #include "physical_consts.h"
 #include "routines.h"
 #include "Integration_routines.h"
-#include "ODE_solver_Rec.h"
+#include "ODE_solver.h"
 #include <gsl/gsl_sort_double.h>
 
 using namespace std;
-using namespace ODE_solver_Rec;
+using namespace ODE_solver;
 
 bool num_jac=0;
 bool include_Pol=1;
@@ -1011,9 +1011,7 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
     
     define_initial_conditions(zs, ktau, &Sz.y[0], neq);
 
-    ODE_Solver_info.Snewptr=NULL;
-    
-    ODE_Solver_set_up_solution_and_memory_Anisotropies(Sz, tols, ODE_Solver_info, 
+    ODE_Solver_set_up_solution_and_memory_Anisotropies(Sz, tols, ODE_Solver_info,
                                                        glob_ODEdef_anisotropies, num_jac);
             
     //==============================================================================================
@@ -1146,7 +1144,7 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
     ofileNu.close();
     ofileg.close();
     
-    clear_SolverData(ODE_Solver_info);
+    ODE_Solver_info.clear();
     
     cout << "\n Done. " << endl << endl; 
 
@@ -1771,8 +1769,7 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
     //==============================================================================================
     // allocate memory
     //==============================================================================================
-    set_verbosity(0);
-    ODE_solver_Solution *Sz=new ODE_solver_Solution[nk]; 
+    ODE_solver_Solution *Sz=new ODE_solver_Solution[nk];
     ODE_solver_accuracies *tols=new ODE_solver_accuracies[nk]; 
     ODE_Solver_data *ODE_Solver_info=new ODE_Solver_data[nk];
     Anisotropy_z_data_ODE_Solver *D=new Anisotropy_z_data_ODE_Solver[nk];
@@ -1840,9 +1837,9 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
             Sz[l].z=zin;
             define_initial_conditions(zin, kvals[l]*eta, &Sz[l].y[0], neq);
 
-            ODE_Solver_info[l].Snewptr=NULL;
-            
-            ODE_Solver_set_up_solution_and_memory_Anisotropies(Sz[l], tols[l], 
+            ODE_Solver_info[l].reset_Solver_Info();
+            ODE_Solver_info[l].set_verbosity(0);
+            ODE_Solver_set_up_solution_and_memory_Anisotropies(Sz[l], tols[l],
                                                                ODE_Solver_info[l], 
                                                                glob_ODEdef_anisotropies, 
                                                                num_jac);
@@ -2159,8 +2156,8 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
     ofileen.close();
     for(int i=0; i<6; i++) ofilezg[i].close();
     
-    for(int l=0; l<nk; l++) clear_memory(Sz[l], tols[l]);
-    for(int l=lmin+1; l<nk; l++) clear_SolverData(ODE_Solver_info[l]);
+    for(int l=0; l<nk; l++){ Sz[l].clear(), tols[l].clear(); }
+    for(int l=lmin+1; l<nk; l++) ODE_Solver_info[l].clear();
     
     delete [] Sz;
     delete [] tols;
@@ -2173,14 +2170,14 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
 }
 
 //==================================================================================================
-void Anisotropies::solve_anisotropy_fast(string path, double zs, double ze, 
-                                         double k_inv_Mpc_min, double k_inv_Mpc_max, 
-                                         string &end, 
-                                         int nk, int n_g, int n_N)
+vector<string> Anisotropies::solve_anisotropy_fast(string path, double zs, double ze,
+                                                   double k_inv_Mpc_min, double k_inv_Mpc_max,
+                                                   string &end,
+                                                   int nk, int n_g, int n_N)
 {
     cout << " Computing solution for k= " << k_inv_Mpc_min << " Mpc^-1 " 
-         << " to " << k_inv_Mpc_max << " Mpc^-1 with nk= " << nk << endl; 
-    
+         << " to " << k_inv_Mpc_max << " Mpc^-1 with nk= " << nk << endl;
+
     Anisotropies_ptr=this;
     
     //==============================================================================================
@@ -2228,8 +2225,7 @@ void Anisotropies::solve_anisotropy_fast(string path, double zs, double ze,
     //==============================================================================================
     // allocate memory
     //==============================================================================================
-    set_verbosity(0);
-    ODE_solver_Solution *Sz=new ODE_solver_Solution[nk]; 
+    ODE_solver_Solution *Sz=new ODE_solver_Solution[nk];
     ODE_solver_accuracies *tols=new ODE_solver_accuracies[nk]; 
     ODE_Solver_data *ODE_Solver_info=new ODE_Solver_data[nk];
     Anisotropy_z_data_ODE_Solver *D=new Anisotropy_z_data_ODE_Solver[nk];
@@ -2246,20 +2242,21 @@ void Anisotropies::solve_anisotropy_fast(string path, double zs, double ze,
         D[l].kv=kvals[l];
         ODE_Solver_info[l].p=&D[l];
     }
-    
+
     Sz_glob=Sz;
     nk_glob=nk;
     
     //==============================================================================================
     // output files
     //==============================================================================================
-    string fname=path+".sources.z"+end;
-    ofstream ofilez(fname.c_str());
+    vector<string> fnames;
+    fnames.push_back(path+".sources.z"+end);
+    ofstream ofilez(fnames.back().c_str());
     ofilez.precision(16);
     
     //==============================================================================================
-    fname=path+".heating.var_nS"+end;
-    ofstream ofilenS(fname.c_str());
+    fnames.push_back(path+".heating.var_nS"+end);
+    ofstream ofilenS(fnames.back().c_str());
     ofilenS.precision(16);
 
     double nSmin=-2.0, nSmax=5.0, Dn=0.05;
@@ -2301,8 +2298,8 @@ void Anisotropies::solve_anisotropy_fast(string path, double zs, double ze,
             Sz[l].z=zin;
             define_initial_conditions(zin, kvals[l]*eta, &Sz[l].y[0], neq);
             
-            ODE_Solver_info[l].Snewptr=NULL;
-            
+            ODE_Solver_info[l].reset_Solver_Info();
+            ODE_Solver_info[l].set_verbosity(0);
             ODE_Solver_set_up_solution_and_memory_Anisotropies(Sz[l], tols[l], 
                                                                ODE_Solver_info[l], 
                                                                glob_ODEdef_anisotropies, 
@@ -2429,7 +2426,7 @@ void Anisotropies::solve_anisotropy_fast(string path, double zs, double ze,
             //============================================================================
             // gamma
             //============================================================================
-            fname=path+".gamma.k"+end;
+            string fname=path+".gamma.k"+end;
             ofstream ofile(fname.c_str());
             ofile.precision(16);
             
@@ -2499,9 +2496,9 @@ void Anisotropies::solve_anisotropy_fast(string path, double zs, double ze,
     ofilez.close();
     ofilenS.close();
     
-    for(int l=0; l<nk; l++) clear_memory(Sz[l], tols[l]);
-    for(int l=lmin+1; l<nk; l++) clear_SolverData(ODE_Solver_info[l]);
-    
+    for(int l=0; l<nk; l++){ Sz[l].clear(), tols[l].clear(); }
+    for(int l=lmin+1; l<nk; l++) ODE_Solver_info[l].clear();
+
     delete [] Sz;
     delete [] tols;
     delete [] ODE_Solver_info;
@@ -2509,7 +2506,7 @@ void Anisotropies::solve_anisotropy_fast(string path, double zs, double ze,
     
     cout << "\n Done. " << endl << endl; 
     
-    return;
+    return fnames;
 }
 
 //==================================================================================================
@@ -2716,7 +2713,8 @@ void Anisotropies :: compute_mu_y_rho(double zmuy, double Ax,
                                       double &mu, double &y, double &Drho_rho)
 {
     string path=THERMALIZEPATH;
-    load_source_func(path+"./temp/Source.sources.z.Dod.fast.dat");
+    string end=define_name(".fast.dat");
+    load_source_func(path+"./temp/Source.sources.z"+end);
     
     mu=1.4*compute_integrated_rate_num(zmuy, 4.0e+7, Ax);
     y=0.25*compute_integrated_rate_num(200.0, zmuy, Ax);

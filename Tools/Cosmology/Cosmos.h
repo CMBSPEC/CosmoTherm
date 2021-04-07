@@ -1,8 +1,11 @@
 //========================================================================================
 // Author: Jens Chluba (May 2003)
+// Last modification: March 2020
 // CITA, University of Toronto
 // All rights reserved.
 //========================================================================================
+// 03.03.2020: setup with Recfast++ v2.2 added. Functionality more limited though [JC]
+// 19.05.2018: updated Recfast++ part with better parameter control [JC]
 // 09.02.2018: initialization parameters now passed on as structure [JC]
 // 10.01.2018: added DTe-function for high redshifts
 // 04.12.2017: restructured Saha solution parts
@@ -51,12 +54,15 @@
 #ifndef COSMOS_H
 #define COSMOS_H
 
+#include <sstream>
+#include <iomanip>
 #include <iostream>
 #include <cmath>
 #include <string>
 #include <vector>
 
 #include "physical_consts.h"
+#include "Recfast++.h"
 
 using namespace std;
 
@@ -114,9 +120,6 @@ private:
     double O_mh2;                               // matter energy density 
     double O_bh2;                               // baryon energy density 
     double O_L;                                 // cosmological constant
-    double fudge;                               // Recfast fudge factor
-    double fDM_annihilation;                    // DM annihilation efficiency
-    bool CR_correction;                         // include CosmoRec correction functions
 
     //====================================================================================
     // dependent consts
@@ -134,7 +137,6 @@ private:
     // auxilliary variables
     //====================================================================================
     void set_initials(double Nnuval);
-    double power;
     
     //====================================================================================
     // auxilliary functions
@@ -144,29 +146,30 @@ private:
     //====================================================================================
     // setup for Xe & X1s etc
     //====================================================================================
-    int recombination_history(int nzpts, double zs, double ze, double *zarr, double *Xe_H, 
-                              double *Xe_He, double *Xe, double *TM);
-    
-    int recombination_history(int nzpts, double zs, double ze, double *zarr,
-                              double *Xe_H, double *Xe_He, double *Xe, 
-                              double *dXe, double *dX_H, double *TM);
+    CosmoPars CosmoRF;
+    RecPars RecRF;
+
+    int recombination_history(int nzpts, double zstart, double zend, RFSolution &RFSol);
 
     //====================================================================================
     // spline setup
     //====================================================================================
+    int set_spline(int &memindex, int M,
+                   const vector<double> &zGSL,
+                   const vector<double> &YGSL,
+                   string tag);
+
     int calc_coeff_X_spline(int M, double zstart, double zend);
     
     int n_Xe;
-    int memindex_Xe;
-    int memindex_dXe; 
-    int memindex_XeH; 
-    int memindex_dXeH; 
-    int memindex_rho; 
-    int memindex_XeHe; 
+    int memindex_Xe, memindex_dXe;
+    int memindex_XHI, memindex_dXHI;
+    int memindex_XHeI, memindex_XHeII;
+    int memindex_rho;
     bool splines_are_charged;
-    bool spline_memory_allocated;
 
     void check_splines();
+    void clear_splines();
     double calc_spline(double z, int memindex);
     double calc_spline_log(double z, int memindex);
     //====================================================================================
@@ -191,11 +194,6 @@ public:
     struct parameters
     {
         //================================================================================
-        // initialization of redshift dependent function interpolations
-        //================================================================================
-        double zstart, zend;
-        
-        //================================================================================
         // usual cosmological parameters
         //================================================================================
         double h100, T0, Yp, Nnu;
@@ -203,28 +201,57 @@ public:
         double Omega_L, Omega_k; // if Omega_L <= 0 set internally assuming Omega_tot=1
         
         //================================================================================
-        // recombination specific
+        // recombination specific for Recfast++
         //================================================================================
-        double fudge;                 // old recfast recombination fudge factor
-        double fDM_annihilation;      // DM annihilation efficiency
-        bool CR_correction;           // switch to include CosmoRec correction functions
+        RecPars Rec; // some settings will be overwritten in init(const parameters &pars)
         
         //================================================================================
         // default values set through constructor
         //================================================================================
         parameters()
         {
-            zstart=1.0e+6; zend=0.0;
             h100=0.71; T0=2.726; Yp=0.24, Nnu=3.046;
-            Omega_m=0.26, Omega_b=0.044, Omega_L=0.0; Omega_k=0.0;
-            fudge=1.14; fDM_annihilation=0; CR_correction=1;
+            Omega_m=0.31, Omega_b=0.044, Omega_L=0.0; Omega_k=0.0;
         }
+        
+        //================================================================================
+        // show parameters
+        //================================================================================
+        void create_sstring(std::ostringstream &str, bool show_dPDE=1) const
+        {
+            str << setfill('=') << setw(80) << "=" << endl;
+            str << " Cosmos :: parameters :: show()" << endl;
+            str << setfill('=') << setw(80) << "=" << endl;
+            str << " Yp= " << Yp << " T0= " << T0 << endl;
+            str << " Omega_m= " << Omega_m   << " Omega_b= " << Omega_b
+                 << " Omega_L= " << Omega_L   << " Omega_k= " << Omega_k
+                 << " Neff= " << Nnu << endl;
+            str << " Hubble constant in units of 100 km s^-1 Mpc^-1: " << h100 << endl;
+            
+            Rec.create_sstring(str);
+        }
+
+        //================================================================================
+        void show() const
+        { std::ostringstream str; create_sstring(str); cout << str.str() << endl; }
     };
 
     //====================================================================================
-    // variables directly accessible
+    // show cosmology parameters
     //====================================================================================
-    double zs, ze;
+    void create_sstring(std::ostringstream &str) const
+    {
+        str << setfill('=') << setw(80) << "=" << endl;
+        str << " Cosmos :: show()" << endl;
+        str << setfill('=') << setw(80) << "=" << endl << endl;
+        CosmoRF.create_sstring(str);
+        RecRF.create_sstring(str);
+        str << setfill('=') << setw(80) << "=" << endl << endl;
+    }
+    
+    //================================================================================
+    void show() const
+    { std::ostringstream str; create_sstring(str); cout << str.str() << endl; }
 
     //====================================================================================
     // Konstructors and Destructors
@@ -250,6 +277,10 @@ public:
     void display_cosmology();
     void dump_cosmology(string filename);
 
+    const CosmoPars& Get_CosmoRF(){ return CosmoRF; }
+    const RecPars& Get_RecRF(){ return RecRF; }
+
+    double Get_h100() const { return h100;}
     double Get_Y_p() const { return Y_p;} 
     double Get_Nnu() const { return Nnu;}
     //
@@ -266,11 +297,12 @@ public:
     double Get_O_L() const   { return O_L;    } 
     // 
     double Get_O_g() const  { return O_g;   } 
-    double Get_rho_c() const { return rho_c; } 
+    double Get_O_rel() const  { return O_rel;   }
+    double Get_rho_c() const { return rho_c; }
     double Get_rho_g() const { return rho_g; } 
     double Get_T27()   const { return T27;   } 
     double Get_T_CMB0() const{ return T_CMB0;} 
-    double Get_power() const { return power; } 
+    double Get_T_CMB0_eV() const{ return T_CMB0*const_kB/const_e;}
 
     //====================================================================================
     // CMB temperature
@@ -302,10 +334,8 @@ public:
     //====================================================================================
     // compute Recfast system with a given initial solution at low z
     //====================================================================================
-    int recombine_using_Recfast_system(int nzpts, double zi, double ze, double fDM, 
-                                       double Xe_Hi, double Xe_Hei, double Xei, double TMi, 
-                                       double dXei, const double *zarr, double *Xe_H, 
-                                       double *Xe_He, double *Xe, double *TM);
+    int recombine_using_Recfast_system(int nzpts, double zi, double ze,
+                                       double fDM, RFSolution &RFSol);
 
     //====================================================================================
     // Xe & X1s
@@ -342,29 +372,32 @@ public:
     double dX1s_dz(double z)
     { 
         if(z>=zsRe) return 0.0; 
-        return -calc_spline(z, memindex_dXeH);
+        return calc_spline(z, memindex_dXHI);
     } 
     
     double dX1s_dt(double z)
     { 
         if(z>=zsRe) return 0.0; 
-        return +H(z)*(1.0+z)*calc_spline(z, memindex_dXeH);
+        return -H(z)*(1.0+z)*calc_spline(z, memindex_dXHI);
     } 
 
     //====================================================================================
     // 30.06.2009 & Dec 2017 [JC]
     //====================================================================================
-    double SahaBoltz_HeIII(double T);  // Xe^Saha during HeIII --> HeII recombination
-    double SahaBoltz_HeII(double T);   // Xe^Saha during HeII  --> HeI  recombination
+    // Xe^Saha during HeIII --> HeII recombination
+    double SahaBoltz_HeIII(double T, double fE=1.0, double fm=1.0);
+    // Xe^Saha during HeII  --> HeI  recombination
+    double SahaBoltz_HeII(double T, double fE=1.0, double fm=1.0);
 
-    double SahaBoltz_HeII1s(double T);
-    double SahaBoltz_HeI1s(double T);
-    double SahaBoltz_HI1s(double T);
+    double SahaBoltz_HeII1s(double T, double fE=1.0, double fm=1.0);
+    double SahaBoltz_HeI1s(double T, double fE=1.0, double fm=1.0);
+    double SahaBoltz_HI1s(double T, double fE=1.0, double fm=1.0);
     
     double XHeII1s(double z);
     double XHeI1s(double z);
     double X1s(double z);
-    double XeSaha_corr(double z);     // correction to Saha problem
+    // correction to Saha problem
+    double XeSaha_corr(double z, double fE=1.0, double fm=1.0);
 
     //====================================================================================
     // (approximate) free proton fraction from Recfast
@@ -398,6 +431,7 @@ public:
     double NHeI(double z);                                                          // number density of HeI    1/cm^3
     double NHeII(double z);                                                         // number density of HeII   1/cm^3
     double NHeIII(double z);                                                        // number density of HeIII  1/cm^3
+    double XHeIII(double z) { return NHeIII(z)/NH(z); }
     //
     double fHe(double Ypv){ return Ypv/(4.0*fac_mHemH)/(1.0-Ypv); }                 // nHe/nH
     double fHe()          { return fHe(Y_p); }                                      // nHe/nH
@@ -428,7 +462,8 @@ public:
     //====================================================================================
     // cosmological time
     //====================================================================================
-    double t(double z);                 
+    double t(double z);
+    double t_to_z(double t);
 
     //====================================================================================
     // times for energy exchange
@@ -491,10 +526,26 @@ public:
     double y_gamma(double zlow, double zup);
     double y_elect(double zlow, double zup);
     double tau_ff(double x, double z);
+    double tau_Lyc(double x, double z, double zs);  // between z and zs>z
+    double tau_Lyc(double x, double z);             // between from z until z=0
+    double tau_KN(double x, double z);
+    double tau_KN_all(double x, double z);          // includes also bound electrons
     double compute_z_for_given_y(double y_val);
-    double compute_x_abs(double z, double val=1.0);
+    double compute_x_abs(double z, double tauval=1.0);
+    double compute_x_abs(double z, double xmin, double xmax, double tauval=1.0);
+    double compute_z_abs(double x, double tauval=1.0);
+    double compute_z_abs(double x, double zmin, double zmax, double tauval=1.0);
     double compute_x_h_low(double z);
     double compute_x_h_high(double z);
+    // energy loss rates
+    double compute_loss_Compton_Coll_ion(double z, double Emin, double Emax);
+    double compute_photon_energy_non_thermal(double z, double Emin, double Emax);
+
+    //====================================================================================
+    // important integrals for photon injection
+    //====================================================================================
+    double Drho_rho_dec_int(double Gamma_dec, double zend=0.0);
+    double PI_barI_int(double Gamma_dec, double zstart, double zend);
 };
 
 #endif

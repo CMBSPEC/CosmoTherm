@@ -5,7 +5,8 @@
 //
 // Purpose: collection of several simple routines
 //======================================================================================
-// Feb 2018: added Gaussian function (why not earlier??) and tanh-switch
+// Jun 2018: Functionality to create directory
+// Feb 2018: added Gaussian function and tanh-switch
 // Oct 2013: added Ei(x) function
 // Jul 2012: fixed a memory problem with gsl-1.15 compatibility of splines.
 // Jun 2012: fixed a memory issue with spline setup routines.
@@ -17,7 +18,10 @@
 #include <fstream>
 #include <cmath>
 #include <vector>
-
+#include <complex>
+#include <sys/stat.h>
+#include <sys/types.h>
+#include <dirent.h>
 #include "routines.h"
 #include "Definitions.h"
 
@@ -26,6 +30,7 @@
 #include <gsl/gsl_sf_coupling.h>
 #include <gsl/gsl_sf_gamma.h>
 #include <gsl/gsl_sf_expint.h>
+#include <gsl/gsl_sf_bessel.h>
 
 //======================================================================================
 // for xmgrace output
@@ -39,11 +44,11 @@ using namespace std;
 //======================================================================================
 // Special functions
 //======================================================================================
-double Gaussian(double x, double x0, double sigma)         // simple normlized Gaussian
+double Gaussian(double x, double x0, double sigma)         // simple normalized Gaussian
 { return exp(-min(200.0, pow( (x-x0)/sigma, 2)/2.0))/sqrt(TWOPI)/sigma; }
 
 double tanh_switch(double x, double x0, double sigma)      // simple tanh-switch
-{ return (1.0-tanh((x-x0)/sigma))/2.0; }
+{ return (1.0-tanh((x-x0)/sigma))/2.0; }                   // x << x0 --> 1
 
 //======================================================================================
 // Dawson integral; Based on Antia
@@ -307,6 +312,26 @@ double factorial_corrfac(int n)
                  );
 }
 
+double scaled_BesselK1(double x)   // modified Bessel function exp(x) K1(x)
+{ return gsl_sf_bessel_Kn_scaled(1, x); }
+
+double scaled_BesselK2(double x)   // modified Bessel function exp(x) K2(x)
+{ return gsl_sf_bessel_Kn_scaled(2, x); }
+
+//======================================================================================
+double one_minus_exp_mx(double x)
+{
+    //==================================================================================
+    // for small x use series expansion for 1-exp(-x)
+    //==================================================================================
+    if(x<=0.001) return x*(1.0+(-0.5+(1.0/6+(-1.0/24+(1.0/120-1.0/720*x)*x)*x)*x)*x);
+    else return 1.0-exp(-x);
+}
+
+double nbb_func(double x){ return exp(-x)/one_minus_exp_mx(x); }      // == 1/[exp(x)-1]
+
+double nbbp1_func(double x){ return 1.0/one_minus_exp_mx(x); }        // == 1+nbb(x)
+
 //======================================================================================
 // checking for nan
 //======================================================================================
@@ -319,35 +344,63 @@ bool isnan_JC(double a)
 #endif
 }
 
+// simple error message
+void throw_error(string funcname, string message, int k)
+{
+    cerr << " " << funcname << " : " << message << endl;
+    exit(k);
+}
+
+void throw_error(string funcname, string message, double val, int k)
+{
+    cerr << " " << funcname << " : " << message << val << endl;
+    exit(k);
+}
+
 //===================================================================================
 //
 // Spline interpolation using the GSL libray
 //
 //===================================================================================
 vector<bool> allocvec;
+vector<int> empty_spots;
 vector<string> strvec;
 vector<gsl_interp_accel *> accvec; 
 vector<gsl_spline *> splinevec; 
 
 int calc_spline_coeffies_JC(int nxi, const double *za, const double *ya, string variable)
 {
-    if(variable=="") strvec.push_back("variable name was not given");
-    else strvec.push_back(variable);
+    // find free spot
+    int element;
+
+    if(empty_spots.size()>0)
+    {
+        element=empty_spots.back();
+        empty_spots.pop_back();
+    }
+    else
+    {
+        strvec.push_back("");
+
+        gsl_interp_accel *acc;
+        gsl_spline *spline;
+
+        accvec.push_back(acc);
+        splinevec.push_back(spline);
+
+        allocvec.push_back(1);
+        element=allocvec.size()-1;
+    }
+
+    if(variable=="") strvec[element]="variable name was not given";
+    else strvec[element]=variable;
     
-    gsl_interp_accel *acc;
-    accvec.push_back(acc);
-    //
-    gsl_spline *spline;
-    splinevec.push_back(spline);
-    //
-    int element=splinevec.size()-1;
-    
-    accvec[element]=gsl_interp_accel_alloc();
+    accvec   [element]=gsl_interp_accel_alloc();
     splinevec[element]=gsl_spline_alloc(gsl_interp_cspline, nxi);
     
-    gsl_spline_init (splinevec[element], za, ya, nxi);
+    gsl_spline_init(splinevec[element], za, ya, nxi);
     
-    allocvec.push_back(1);
+    allocvec[element]=1;
     
     return element;
 }
@@ -360,19 +413,15 @@ void update_spline_coeffies_JC(int memindex, int nxi,
     if(allocvec[memindex])
     {
         if(variable!="") strvec[memindex]=variable;
-        gsl_spline_free (splinevec[memindex]);
-        gsl_interp_accel_free (accvec[memindex]);
+        gsl_spline_free(splinevec[memindex]);
+        gsl_interp_accel_free(accvec[memindex]);
         
-        accvec[memindex]=gsl_interp_accel_alloc();
+        accvec   [memindex]=gsl_interp_accel_alloc();
         splinevec[memindex]=gsl_spline_alloc(gsl_interp_cspline, nxi);  
         
         gsl_spline_init(splinevec[memindex], za, ya, nxi);
     }
-    else
-    { 
-        cerr << " update_spline_coeffies_JC::This part of memory was not set... " << endl; 
-        exit(0); 
-    }
+    else throw_error("update_spline_coeffies_JC", "This part of memory was not set...");
 
     return;
 }
@@ -411,11 +460,12 @@ void free_spline_JC(int memindex, string mess)
         {
             // cout << " free_spline_JC:: called by " << mess << endl;
             strvec[memindex]=" splines were deleted by " + mess;
-            gsl_spline_free (splinevec[memindex]);
-            gsl_interp_accel_free (accvec[memindex]);
+            gsl_spline_free(splinevec[memindex]);
+            gsl_interp_accel_free(accvec[memindex]);
         }
     
         allocvec[memindex]=0;
+        empty_spots.push_back(memindex);
     }
     
     return;
@@ -424,7 +474,7 @@ void free_spline_JC(int memindex, string mess)
 void free_all_splines_JC()
 {
     cout << "\n %------------------------------------------------% " << endl;
-    cout << " % Clearing all GSL-splines (routines.cpp) " << endl;
+    cout << " % Clearing all GSL-splines (routines.cpp)        %" << endl;
     cout << " %------------------------------------------------%\n " << endl;
     
     for(int k=0; k<(int)splinevec.size(); k++)
@@ -581,6 +631,8 @@ void polint_routines(const double *xa, const double *ya, int n, const double x, 
 void polint_JC(const double *xa, const double *ya, int na, const double x, 
                int &istart, int npol, double *y, double *dy)
 {
+    if(na<=npol) throw_error("polint_JC", "more points needed", 2);
+    
     // npol-1 is degree of the interpolating polynomial
     long unsigned int j=istart;
     locate_JC(xa, na-1, x, &j);      // find index corresponding to x (start at i=istart)
@@ -657,6 +709,21 @@ void init_xarr(double x0, double xm, double *xarr, int npts, int method_flag, in
 void init_xarr(double x0, double xm, double *xarr, int npts, int method_flag)
 { init_xarr(x0, xm, xarr, npts, method_flag, 1); return; }
 
+int init_xarr(double x0, double xm, vector<double> &xarr, int npts, int method_flag, int mess_flg)
+{
+    xarr.resize(npts);
+    init_xarr(x0, xm, &xarr[0], npts, method_flag, mess_flg);
+    return npts;
+}
+
+int init_xarr(double x0, double xm, vector<double> &xarr, int logdens, int mess_flg)
+{
+    int np=(int)max(5, log10(xm/x0)*logdens);
+    xarr.resize(np);
+    init_xarr(x0, xm, &xarr[0], np, 1, mess_flg);
+    return xarr.size();
+}
+
 //======================================================================================
 void wait_f_r()
 {
@@ -670,7 +737,7 @@ void wait_f_r(string mess)
 {
     char c;
     cout << mess << endl;
-    cout << " To go on press return " << endl;
+    cout << " To go on press return! " << endl;
     cin.get(c);
     return;
 }
@@ -679,7 +746,7 @@ void wait_f_r(int mess)
 {
     char c;
     cout << mess << endl;
-    cout << " To go on press return " << endl;
+    cout << " To go on press return! " << endl;
     cin.get(c);
     return;
 }
@@ -688,7 +755,7 @@ void wait_f_r(double mess)
 {
     char c;
     cout << mess << endl;
-    cout << " To go on press return " << endl;
+    cout << " To go on press return! " << endl;
     cin.get(c);
     return;
 }
@@ -832,7 +899,7 @@ double find_root(double (* func)(double *), double x1, double x2, double xacc)
     f=func(&x1);
     fmid=func(&x2);
     if (f*fmid >= 0.0)
-    { cerr << " Root must be bracketed for bisection" << endl; return x2;}
+    { cerr << " Root must be bracketed for bisection " << x1 << " " << x2 << endl; return x2;}
     
     rtb = f < 0.0 ? (dx=x2-x1,x1) : (dx=x1-x2,x2);
     
@@ -860,7 +927,7 @@ double find_root_brent(double (* func)(double *), double x1, double x2, double x
     double fa=func(&a),fb=func(&b),fc,p,q,r,s,tol1,xm;
     
     if (fa*fb >= 0.0)
-    { cerr << " Root must be bracketed for bisection" << endl; return x2; }
+    { cerr << " Root must be bracketed for bisection " << x1 << " " << x2 << endl; return x2; }
     
     fc=fb;
     for (iter=0;iter<find_root_brent_ITMAX;iter++) {
@@ -936,8 +1003,8 @@ double find_root_brent(double (* func)(double *, void *p), void *para,
     double fa=func(&a, para),fb=func(&b, para),fc,p,q,r,s,tol1,xm;
     
     if (fa*fb >= 0.0)
-    { cerr << " Root must be bracketed for bisection" << endl; return x2; }
-    
+    { cerr << " Root must be bracketed for bisection " << x1 << " " << x2 << endl; return x2; }
+
     fc=fb;
     for (iter=0;iter<find_root_brent_ITMAX;iter++) {
         if (fb*fc>=0.0) {
@@ -1005,11 +1072,7 @@ double find_root_brent(double (* func)(double *, void *p), void *para,
 #ifdef GRACE_DEFINED
 void plot_xy_function(const vector<double> &xarr, const vector<double> &yarr, int flg=0)
 {
-    if (GraceOpen(1028) == -1) 
-	{
-		cerr << " can't run grace " << endl; 
-		exit(-1);
-	}
+    if(GraceOpen(1028) == -1) throw_error("plot_xy_function", "can't run grace", -1);
 	
 	//===============================================================
 	// Send some initialization commands to Grace 
@@ -1047,9 +1110,7 @@ void plot_xy_function(const vector<double> &xarr, const vector<double> &yarr, in
 #else
 void plot_xy_function(const vector<double> &xarr, const vector<double> &yarr, int flg=0)
 {
-    cerr << " plot_xy_function::Grace support was not activated. Exiting. " << endl;
-    exit(0);
-    return;
+    throw_error("plot_xy_function", "Grace support was not activated. Exiting.");
 }
 #endif
 
@@ -1130,6 +1191,163 @@ double DC_sumprod(const vector<double> &yarr, const vector<double> &zarr)
 
     int N=floor(M/2);
     return DC_sumprod(&yarr[0], &zarr[0], N)+DC_sumprod(&yarr[N], &zarr[N], M-N);
+}
+
+//======================================================================================
+// for checking and creating directories
+//======================================================================================
+bool check_if_dir_exists(string test_dir)
+{
+    DIR* dir = opendir(test_dir.c_str());
+    if (dir)
+    {
+        closedir(dir);
+        return 1; //Directory exists.
+    }
+    else return 0; //Directory does not exist.
+}
+
+void create_directory_if_it_does_not_exist(string dir, bool message)
+{
+    if(check_if_dir_exists(dir)) return;
+    else
+    {
+        if(message) cout << " Creating directory " << dir << endl;
+        mkdir(dir.c_str(), S_IRWXU | S_IRWXG | S_IROTH | S_IXOTH);
+    }
+    
+    return;
+}
+
+void change_to_executable(string fname)
+{
+    cout << " changing " << fname << " to executable." << endl;
+    chmod(fname.c_str(), S_IRWXU|S_IRGRP|S_IXGRP|S_IROTH);
+    return;
+}
+
+//======================================================================================
+complex<double> LnGamma_func(complex<double> z)
+{
+    if(real(z)==0 && imag(z)==0) return 1.0;
+    
+    if(abs(z)>10.0)
+        return z*log(z)-z-0.5*log(z/TWOPI)+( 1.0/12.0-( 1.0/360.0-1.0/(1260.0*z*z) )/(z*z) )/z;
+    
+    if(abs(z)<0.01) return z*(-0.57721566490153286061 +
+                              z*(0.82246703342411321824 +
+                                 z*(-0.40068563438653142847 +
+                                    z*(0.27058080842778454788 +
+                                       z*(-0.20738555102867398527 +
+                                          z*(0.16955717699740818995 +
+                                           z*(-0.14404989676884611812 +
+                                            z*(0.12550966952474304242 +
+                                             z*(-0.11133426586956469049 +
+                                              z*(0.10009945751278180853 +
+                                               z*(-0.090954017145829042233 +
+                                                z*(0.083353840546109004025 +
+                                                 z*(-0.076932516411352191473 +
+                                                  z*(0.071432946295361336059 +
+                                                   (-0.066668705882420468033 + 0.062500955141213040742*z)*z)
+                                                    ))))))))))))) - log(z);
+
+    complex<double> I(0,1);
+    gsl_sf_result lnr, ar;
+    gsl_sf_lngamma_complex_e(real(z), imag(z), &lnr, &ar);
+    
+    return lnr.val+I*ar.val;
+}
+
+complex<double> LnLambda_func(complex<double> a, complex<double> b, complex<double> c, complex<double> d)
+{
+    return (LnGamma_func(a)-LnGamma_func(c))+(LnGamma_func(b)-LnGamma_func(d));
+}
+
+double Harmonic_number_Re(double x)
+{
+    double ix2=1.0/(x*x);
+    
+    if(x>10.0) return EULERGAMMA - 0.5*log(ix2)
+        + ix2/12*(1.0+ix2*(1.0/10+ix2*(1.0/21+ix2*(1.0/20+ix2*(1.0/11+ix2*691/2730)))));
+    
+    double x2=x*x, r=1.0/(1.0+x2);
+    for(int m=2; m<=20000; m++)
+    {
+        double dr=1.0/((x2+m*m)*m);
+        r+=dr;
+        if(abs(dr/r)<1.0e-10) break;
+    }
+    
+    return x2*r;
+}
+
+double Harmonic_number_Im(double x)
+{
+    if(x>10.0) return (PI-1.0/x)/2.0 + TWOPI*(1.0/tanh(PI*x)-1.0);
+    
+    double x2=x*x, r=1.0/(1.0+x2);
+    for(int m=2; m<=20000; m++)
+    {
+        double dr=1.0/(x2+m*m);
+        r+=dr;
+        if(abs(dr/r)<1.0e-10) break;
+    }
+    
+    return x*r;
+}
+
+//======================================================================================
+// Check variable range
+//======================================================================================
+bool check_xrange(double x, const vector<double> &xa, bool show, string mess)
+{
+    double xmin=min(xa[0], xa.back()), xmax=max(xa[0], xa.back());
+
+    if(x<xmin || x>xmax)
+    {
+        if(show)
+            cerr << " " + mess+ " not inside table "
+                 << " xmin = " << xmin
+                 << " x = " << x
+                 << " xmax = " << xmax << "\n";
+
+        return 0;
+    }
+
+    return 1;
+}
+
+bool check_lgxrange(double lgx, const vector<double> &lgxa, bool show, string mess)
+{
+    double lgxmin=min(lgxa[0], lgxa.back()), lgxmax=max(lgxa[0], lgxa.back());
+
+    if(lgx<lgxmin || lgx>lgxmax)
+    {
+        if(show)
+            cerr << " " + mess+ " not inside table "
+                 << " xmin = " << exp(lgxmin)
+                 << " x = " << exp(lgx)
+                 << " xmax = " << exp(lgxmax) << "\n";
+
+        return 0;
+    }
+
+    return 1;
+}
+
+//======================================================================================
+// get index with x[i] < x assuming there is a constant grid
+// grid is in ascending order
+//======================================================================================
+unsigned int get_start_index_interpol(double x, const vector<double> &xa, int npol)
+{
+    double Dx=xa[1]-xa[0], DD=x-xa[0];
+    unsigned int nx=xa.size(), ix=floor(DD/Dx);
+
+    if(ix>1) ix--;
+    if(ix>nx-npol) ix=nx-npol;
+
+    return ix;
 }
 
 //======================================================================================

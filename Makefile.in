@@ -1,8 +1,8 @@
 #===============================================================================
 # choose c++ compiler
 #===============================================================================
-#CC= g++
-CC= g++-mp-6
+CC= g++
+#CC= g++-mp-6
 
 #===============================================================================
 # compiler flags
@@ -26,26 +26,32 @@ GSL_LIB_PATH = /usr/local/lib/
 LIBSGSL = -L$(GSL_LIB_PATH) -l$(GSL) -lgslcblas
 
 #===============================================================================
-# (partial) openmp support
-#===============================================================================
-# If openmp support should be used uncomment the next 3 definitions 
-# and set them accordingly.
-#===============================================================================
-#USE_OPENMP   = -D OPENMP_ACTIVATED
-#CXXFLAGS    += -fopenmp
-LIBOPENMI    = -lgomp
-
-#===============================================================================
 # grace lib (for outputs with xmgrace from the diffusion modules)
 #===============================================================================
-# If grace support should be used uncomment the next 3 definitions 
-# and set them accordingly.
+# If grace support should be used uncomment the next and set the subsequent
+# definitions accordingly.
 #===============================================================================
 USE_GRACE   = -D GRACE_DEFINED
-GR          = grace_np
-GR_INC_PATH = /opt/local/include/
-GR_LIB_PATH = /opt/local/lib/
-LIBSGR  = -L$(GR_LIB_PATH)  -l$(GR)
+
+ifeq ($(USE_GRACE),-D GRACE_DEFINED)
+    GR          = grace_np
+    GR_INC_PATH = /opt/local/include/
+    GR_LIB_PATH = /opt/local/lib/
+    LIBSGR  = -L$(GR_LIB_PATH) -l$(GR)
+endif
+
+#===============================================================================
+# (partial) openmp support
+#===============================================================================
+# If openmp support should be used uncomment next line and set the subsequent
+# definitions accordingly. [JC not working yet...]
+#===============================================================================
+#USE_OPENMP   = -D OPENMP_ACTIVATED
+
+ifeq ($(USE_OPENMP),-D OPENMP_ACTIVATED)
+CXXFLAGS    += -fopenmp
+LIBOPENMI    = -lgomp
+endif
 
 
 #===============================================================================
@@ -58,28 +64,28 @@ LIBSGR  = -L$(GR_LIB_PATH)  -l$(GR)
 #===============================================================================
 #===============================================================================
 
+
 #===============================================================================
 # passing the CosmoRec path on to the compiler
 #===============================================================================
 CXXFLAGSLOC = $(CXXFLAGS) $(USE_GRACE) $(USE_OPENMP) \
-              -D THERMALIZEPATH=\"$(PWD)/\"
+              -D THERMALIZEPATH=\"$(PWD)/\" \
+              -D BREMSSTRAHLUNGPATH=\"$(PWD)/Tools/Bremsstrahlung/\"
+
+#===============================================================================
+# Recfast++ part
+#===============================================================================
+RF          = Recfast++
+RF_INC_PATH = -I$(TOOLS_DIR)/Cosmology/Recfast++/include/ \
+              -I$(TOOLS_DIR)/Cosmology/Recfast++/.
+RF_LIB_PATH = $(TOOLS_DIR)/Cosmology/Recfast++/
+LIBSRF  = -L$(RF_LIB_PATH) -l$(RF)
 
 #===============================================================================
 # Required external libs
 #===============================================================================
-LIBS    = $(LIBSGSL) $(LIBSGR) $(LIBOPENMI) -lm
-
-#===============================================================================
-# Recfast++ object files
-#===============================================================================
-OBJSRecfast++ = $(TOOLS_DIR)/Cosmology/Recfast++/src/recombination.Recfast.o \
-		$(TOOLS_DIR)/Cosmology/Recfast++/src/ODE_solver.Recfast.o \
-		$(TOOLS_DIR)/Cosmology/Recfast++/src/cosmology.Recfast.o \
-		$(TOOLS_DIR)/Cosmology/Recfast++/src/evalode.Recfast.o \
-		$(TOOLS_DIR)/Cosmology/Recfast++/src/DM_annihilation.Recfast.o \
-		$(TOOLS_DIR)/Cosmology/Recfast++/src/Magnetic_fields.Recfast.o \
-		$(TOOLS_DIR)/Cosmology/Recfast++/src/Rec_corrs_CT.Recfast.o \
-        $(TOOLS_DIR)/Cosmology/Recfast++/src/Variation_constants.Recfast.o
+LIBS    = -L/usr/local/lib/ -L/opt/local/lib/ \
+           $(LIBSRF) $(LIBSGSL) $(LIBSGR) $(LIBOPENMI) -lm
 
 #===============================================================================
 # object files
@@ -91,7 +97,8 @@ OBJSDEV = $(TOOLS_DIR)/Simple_routines/File.o \
 	   $(TOOLS_DIR)/Integration/Patterson.o \
 	   $(TOOLS_DIR)/Integration/Integration_routines.GSL.o \
 	   $(TOOLS_DIR)/Integration/Chebyshev_Int.o \
-       $(TOOLS_DIR)/ODE_PDE_Solver/ODE_solver_Rec.o \
+       $(TOOLS_DIR)/ODE_PDE_Solver/ODE_solver_LA.o \
+       $(TOOLS_DIR)/ODE_PDE_Solver/ODE_solver.o \
 	   $(TOOLS_DIR)/ODE_PDE_Solver/PDE_solver.o \
 	   $(TOOLS_DIR)/Line_profiles/Voigtprofiles.o \
 	   $(TOOLS_DIR)/Line_profiles/HI_matrix_elements.o \
@@ -105,15 +112,16 @@ OBJSDEV = $(TOOLS_DIR)/Simple_routines/File.o \
 	   $(TOOLS_DIR)/Hydrogenic/Recombination_Integrals.o \
 	   $(TOOLS_DIR)/Hydrogenic/Quadrupole_lines_HI.o \
 	   $(TOOLS_DIR)/Compton_Kernel/Compton_Kernel.o \
-	   $(TOOLS_DIR)/Bremsstrahlung/Bremsstrahlung.o 
-       
+	   $(TOOLS_DIR)/Bremsstrahlung/Bremsstrahlung.o \
+       $(TOOLS_DIR)/Bremsstrahlung/Gaunt_factor_th_interpolation.o \
+       $(TOOLS_DIR)/Bremsstrahlung/Gaunt_factors.o
+
 OBJSPDE = ./Thermalization_Module/Solve_PDE.o \
         ./Thermalization_Module/define_PDE.o \
-        ./Thermalization_Module/compute_Te.o \
-        ./Thermalization_Module/analytic_solutions.o \
-        ./Thermalization_Module/Greens_function_nu.o \
-        ./Thermalization_Module/Spectral_functions.o \
-        ./Thermalization_Module/Gaunt_factors.o
+        ./Thermalization_Module/Thermalization_Tools/compute_Te.o \
+        ./Thermalization_Module/Thermalization_Tools/analytic_solutions.o \
+        ./Thermalization_Module/Thermalization_Tools/Greens_function_nu.o \
+        ./Thermalization_Module/Thermalization_Tools/Spectral_functions.o
 
 OBJSANISO = ./Anisotropy_Module/Anisotropies.o
 
@@ -123,43 +131,77 @@ OBJSSOURCE = ./Atomic_Source_Module/Collisional_cross_sections.o \
              ./Atomic_Source_Module/Transition_matrix_setup_Thermalization.o \
              ./Thermalization_Module/define_PDE_Atomic_Source_term.o
 
-OBJS = $(OBJSRecfast++) $(OBJSDEV) $(OBJSPDE) $(OBJSANISO) $(OBJSSOURCE)
+OBJS = $(OBJSDEV) $(OBJSPDE) $(OBJSANISO) $(OBJSSOURCE)
 
 #===============================================================================
 # program 
 #===============================================================================
 
-all: Recfast++ CosmoThermlib Sourcetermlib CosmoTherm 
+all: Recfast++lib CosmoThermlib Sourcetermlib CosmoTherm
 
-lib: CosmoThermlib
+lib: Recfast++lib CosmoThermlib
 
-bin: Recfast++ Sourcetermlib CosmoTherm
+bin: Recfast++lib Sourcetermlib CosmoTherm
 
-CosmoTherm:  libCosmoTherm.a CosmoTherm.o
+CosmoTherm: CosmoThermlib CosmoTherm.o
 	   	@echo "\n Linking CosmoTherm binary\n"
-	   	$(CC) $(LXXFLAGS) CosmoTherm.o $(LIBS) -L. -lCosmoTherm -o CosmoTherm
+	   	$(CC) $(LXXFLAGS) CosmoTherm.o -L. -lCosmoTherm $(LIBS) -o CosmoTherm
 
-CosmoThermlib: $(OBJS) CosmoTherm.o
+CosmoThermlib: $(OBJS)
 		@echo "\n Creating CosmoTherm library\n"
 		ar rvs ./libCosmoTherm.a $?
+		@echo "\n done...\n";
 
-Recfast++: 
-		cd $(TOOLS_DIR)/Cosmology/Recfast++; make CC=$(CC);
+Recfast++lib:
+		@echo "\n Creating Recfast++ library\n"
+		cd $(TOOLS_DIR)/Cosmology/Recfast++; make lib CC=$(CC);
+		@echo "\n done...\n";
 
-convertAniso: Recfast++ $(OBJS) convert_Anisotropy_output.o
+convertAniso: Recfast++lib $(OBJS) convert_Anisotropy_output.o
 	   	@echo "\n Linking convert_Anisotropy_output binary\n"
 	   	$(CC) $(LXXFLAGS) $(OBJS) convert_Anisotropy_output.o $(LIBS) -o convert_Anisotropy_output
 	   
-Analyticmu: Recfast++ $(OBJS) Analytic_approx_mu.o
+Analyticmu: Recfast++lib $(OBJS) Analytic_approx_mu.o
 	   	@echo "\n Linking Analytic_approx_mu binary\n"
 	   	$(CC) $(LXXFLAGS) $(OBJS) Analytic_approx_mu.o $(LIBS) -o Analytic_approx_mu
 
 Sourcetermlib:
 		@echo "\ncreating source_term object files..."
 		cd ./Atomic_Source_Module/;
-		make lib CCC=$(CC) CC=$(CC) CXXFLAGS='-Wall -pedantic -O3 -fopenmp' DEV_DIR=.$(TOOLS_DIR);
-		@echo "done...";
+		make lib CCC=$(CC) CC=$(CC) CXXFLAGS='$(CXXFLAGSLOC)' DEV_DIR=.$(TOOLS_DIR);
+		@echo "\n done...\n";
 		
+#===============================================================================
+# dependencies
+#===============================================================================
+./CosmoTherm.o: ./CosmoTherm.cpp \
+			    ./CosmoTherm_Plugins/functions_Aniso_runmodes.cpp \
+			    ./CosmoTherm_Plugins/global_functions.cpp \
+			    ./CosmoTherm_Plugins/global_variables.cpp \
+			    ./CosmoTherm_Plugins/initial_setup.cpp
+
+./Thermalization_Module/Solve_PDE.o: ./Thermalization_Module/Solve_PDE.cpp \
+			  ./Thermalization_Module/Solve_PDE_Plugins/Solve_PDE_CKS.cpp \
+			  ./Thermalization_Module/Solve_PDE_Plugins/Solve_PDE_Grace.cpp \
+			  ./Thermalization_Module/Solve_PDE_Plugins/Solve_PDE_initialization.cpp \
+			  ./Thermalization_Module/Solve_PDE_Plugins/Solve_PDE_Xi.cpp \
+              ./Thermalization_Module/Solve_PDE_Plugins/Solve_PDE_outputs.cpp \
+              ./Thermalization_Module/Solve_PDE_Plugins/Solve_PDE_energetics.cpp
+
+./Thermalization_Module/define_PDE.o: ./Thermalization_Module/define_PDE.cpp \
+			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_CKS.cpp \
+			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_global_energetics.cpp \
+			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_heating.cpp \
+			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_initialization.cpp \
+			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_Kernel.cpp \
+			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_nu.cpp \
+			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_photon_injection_decay.cpp \
+			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_Ly_continuua.cpp \
+			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_variable_access_and_update.cpp \
+              ./Thermalization_Module/define_PDE_Plugins/define_PDE_collisions.cpp \
+              ./Thermalization_Module/define_PDE_Plugins/define_PDE_Xi.cpp \
+              ./Thermalization_Module/define_PDE_Plugins/define_PDE_late.cpp
+
 #===============================================================================
 # rules
 #===============================================================================
@@ -167,7 +209,6 @@ Sourcetermlib:
 INC_PATH = -I$(TOOLS_DIR)/Definitions \
 	   -I$(TOOLS_DIR)/Integration \
        -I$(TOOLS_DIR)/Cosmology \
-	   -I$(TOOLS_DIR)/Cosmology/Recfast++/include \
 	   -I$(TOOLS_DIR)/Hydrogenic \
        -I$(TOOLS_DIR)/Line_profiles \
 	   -I$(TOOLS_DIR)/Simple_routines \
@@ -175,9 +216,11 @@ INC_PATH = -I$(TOOLS_DIR)/Definitions \
        -I$(TOOLS_DIR)/Compton_Kernel \
        -I$(TOOLS_DIR)/Bremsstrahlung \
        -I./Thermalization_Module \
+       -I./Thermalization_Module/Thermalization_Tools \
        -I./Anisotropy_Module \
        -I./Atomic_Source_Module \
-	   -I$(GSL_INC_PATH) -I$(GR_INC_PATH) -I.
+       -I/usr/local/include/ -I/opt/local/include/ \
+	   $(RF_INC_PATH) -I$(GSL_INC_PATH) -I$(GR_INC_PATH) -I.
 
 .cpp.o:
 	@echo "Producing object-file $@"

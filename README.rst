@@ -1,37 +1,49 @@
 
 ====================================================================================================
-CosmoTherm (Development version, 2018) 
+CosmoTherm (Development version, 2019) 
 ====================================================================================================
 
-:Main author: Jens Chluba (JBCA) 
+**Main author:** Jens Chluba (JBCA)
 
-:With contributions from: Boris Bolliet (JBCA) 
+**With contributions from:** Boris Bolliet, Andrea Ravenni and Abir Sarkar (JBCA)
 
-A c++ code for solving several cosmological thermalization scenarios.
+CosmoTherm is a flexible c++ code for solving several cosmological thermalization scenarios. It was
+first developed by JC at CITA in 2011 and is based on work carried out by JC during his Ph.D @ MPA.
 
+----------------------------------------------------------------------------------------------------
+
+----------------------------------------------------------------------------------------------------
 Compiling CosmoTherm and getting started
 ----------------------------------------------------------------------------------------------------
 
 - Change in makefile:
 
-The makefile is called Makefile.in
+   The makefile is called Makefile.in
 
-May need to be modified, as follows:
+   May need to be modified, as follows:
 
-CC=Chose your CC compiler (not clang if you use openmp) for instance, g++.
+   CC=Chose your CC compiler (not clang if you use openmp) for instance, g++.
 
 - Prerequisites:
 
-GSL Library, https://www.gnu.org/software/gsl/
+   GSL Library, https://www.gnu.org/software/gsl/
 
-XMGrace is optional, for continuous plotting of the solutions.
-(download at http://plasma-gate.weizmann.ac.il/Grace/) 
+   XMGrace is optional, for continuous plotting of the solutions.
+   (download at http://plasma-gate.weizmann.ac.il/Grace/ or use ports / homebrew)
 
 - To compile:
 
    $ make tidy
 
    $ make
+
+- Different levels of Cleaning:
+
+   $ make tidy     (clean everything that was produced)
+
+   $ make clean    (CosmoTherm file cleaning)
+
+   $ make cleanPDE (PDE part cleaning)
 
 
 Running CosmoTherm
@@ -45,7 +57,7 @@ The file called parameters.ini is an explanatory input parameter file.
 
    $  ./CosmoTherm runfiles/parameters.ini
    
-(The default computation takes ~ thirty seconds.)
+   (The default computation takes ~ thirty seconds.)
 
 
 Output and Plotting

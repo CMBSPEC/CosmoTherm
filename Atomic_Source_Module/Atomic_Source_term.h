@@ -8,6 +8,7 @@
 // 
 // Date: Oct-Nov 2017
 //====================================================================================================================
+// 15.04.2018: added options for normalization of photon production rate in bin
 // 08.01.2018: added escape probabilies and setup for pre-computed N1s solution
 
 #ifndef _ATOMIC_SOURCE_TERM_
@@ -37,8 +38,11 @@
 #include "LA_solver.h"
 
 //====================================================================================================================
-void Set_do_Nnu();    // return N_nu=<2 nu^2/c^2 * dnx_dt>_bin
-void unSet_do_Nnu();  // return <dnx_dt>_bin
+void Set_do_Nnu();         // return N_nu=<2 nu^2/c^2 * dnx_dt>_bin
+void unSet_do_Nnu();       // return <dnx_dt>_bin
+
+void Set_Norm_per_Dnu();   // <dn_dt>_bin / Dnu_bin
+void unSet_Norm_per_Dnu(); // <dn_dt>_bin
 
 double one_m_expmx(double x);
 

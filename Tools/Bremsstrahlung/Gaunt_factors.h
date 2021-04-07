@@ -1,0 +1,59 @@
+//==================================================================================================
+//
+// Purpose: Define Gaunt factors for Bremsstrahlung and Double Compton emission
+//
+//==================================================================================================
+//
+// Author: Jens Chluba
+// first implementation: June 2011
+// last modification   : Oct  2013
+//
+//==================================================================================================
+// Oct 29th 2013: implemented separate nr and relativistic Gaunt-factors
+// Oct  8th 2013: included switches for relativistic corrections to Gaunt-factors
+
+#ifndef Gaunt_factors_H
+#define Gaunt_factors_H
+
+//==================================================================================================
+//
+// only Double Compton emission
+//
+//==================================================================================================
+double Gaunt_fac_DC_nr(double x, double Tg, double Te,
+                       double Np, double NHeII, double NHeIII);
+
+double Gaunt_fac_DC(double x, double Tg, double Te,
+                    double Np, double NHeII, double NHeIII);
+
+//==================================================================================================
+//
+// only Bremsstrahlung
+//
+//==================================================================================================
+double Gaunt_fac_BR_nr(double x, double Tg, double Te,
+                       double Np, double NHeII, double NHeIII);
+
+double Gaunt_fac_BR(double x, double Tg, double Te,
+                    double Np, double NHeII, double NHeIII);
+
+double Gaunt_fac_BR_brpack(double x, double Tg, double Te,
+                           double Np, double NHeII, double NHeIII);
+
+//==================================================================================================
+//
+// Double Compton + Bremsstrahlung
+//
+//==================================================================================================
+double Gaunt_fac_DC_BR_nr(double x, double Tg, double Te,
+                          double Np, double NHeII, double NHeIII);
+
+double Gaunt_fac_DC_BR(double x, double Tg, double Te,
+                       double Np, double NHeII, double NHeIII);
+
+double Gaunt_fac_DC_BR_brpack(double x, double Tg, double Te,
+                              double Np, double NHeII, double NHeIII);
+
+#endif
+//==================================================================================================
+//==================================================================================================

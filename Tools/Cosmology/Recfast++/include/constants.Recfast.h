@@ -48,29 +48,20 @@ namespace RECFAST_physical_constants
     const double RF_sigmaT =6.6524616e-29;             // Thomson cross section in m^2 
     
     //====================================================================================================
-    // 28.05.2008
-    // This is an option which is included to account for the fact that
-    // the helium mass is not 4*mH (Wong et al 2008). 
-    //====================================================================================================
-    const double RF_mHe4_mH  = 3.97152594;         // ratio computed from NIST values
-    const double RF_fac_mHemH=RF_mHe4_mH/4.0;      // Wong, Moss, Scott, 2008 --> helium mass is not 4*mH 
-    //const double RF_fac_mHemH=1.0;               // In this case helium mass is assumed to be 4*mH 
-
-    //====================================================================================================  
     // Mega-parsec
     //====================================================================================================  
-    const double RF_Mpc     =3.08568025e+24;       // June 2010; from web
+    const double RF_Mpc     =3.08568025e+22;       // in meters; June 2010; from web
 }
 
 //========================================================================================================
 // Define atomic data for H and He
 // This part is from the c-version of Recfast
 //========================================================================================================
-using namespace RECFAST_physical_constants;
-
 namespace RECFAST_atomic_constants
 {
-    //====================================================================================================  
+    using namespace RECFAST_physical_constants;
+
+    //====================================================================================================
     // two-photon transition rates
     //====================================================================================================  
     // hydrogen
@@ -82,10 +73,20 @@ namespace RECFAST_atomic_constants
     // helium 2gamma rate
     //====================================================================================================
     //const double RF_Lam2s1sHe=52.607; // HeI 2s-1s two photon rate in [s^-1] from Labzowsky 2005
-    const double RF_Lam2s1sHe=51.3;     // HeI 2s-1s two photon rate in [s^-1] 
-    
-    //====================================================================================================  
-    // transition wavelenght
+    const double RF_Lam2s1sHe  =51.3;   // HeI  2s-1s two photon rate in [s^-1]
+    const double RF_Lam2s1sHeII=526.57; // HeII 2s-1s two photon rate in [s^-1]
+
+    //====================================================================================================
+    // 28.05.2008
+    // This is an option which is included to account for the fact that
+    // the helium mass is not 4*mH (Wong et al 2008).
+    //====================================================================================================
+    const double RF_mHe4_mH  = 3.97152594;         // ratio computed from NIST values
+    const double RF_fac_mHemH=RF_mHe4_mH/4.0;      // Wong, Moss, Scott, 2008 --> helium mass is not 4*mH
+    //const double RF_fac_mHemH=1.0;               // In this case helium mass is assumed to be 4*mH
+
+    //====================================================================================================
+    // transition wavelength
     //====================================================================================================  
     // hydrogen
     const double RF_LyalphaH=1.215670e-07;  // H Lyman alpha wavelength in [m] 
@@ -108,7 +109,8 @@ namespace RECFAST_atomic_constants
     
     //====================================================================================================  
     // hydrogen
-    const double RF_EionH2s=(RF_L_H_ion-RF_L_H_alpha)*RF_cLight*RF_hPlanck; // H 2s ionization energy in [J] 
+    const double RF_EionHI = RF_L_H_ion*RF_cLight*RF_hPlanck;               // HI ionization energy in [J]
+    const double RF_EionH2s=(RF_L_H_ion-RF_L_H_alpha)*RF_cLight*RF_hPlanck; // H 2s ionization energy in [J]
     const double RF_E2s1sH = RF_L_H_alpha*RF_cLight*RF_hPlanck;             // H 2s energy from 1s in [J]
     
     // helium
@@ -117,7 +119,11 @@ namespace RECFAST_atomic_constants
     const double RF_EionHeI =3.93933e-18;   // HeI ionization energy in [J]
     
     const double RF_E2s1sHe=3.30301387e-18; // HeI 2s energy from 1s^2 in [J]       --> nu = 4.984877142 10^15 Hz
-    const double RF_E2p2sHe=9.64908313e-20; // HeI 2p - 2s energy difference in [J] --> nu = 1.456230456 10^14 Hz 
+    const double RF_E2p2sHe=9.64908313e-20; // HeI 2p - 2s energy difference in [J] --> nu = 1.456230456 10^14 Hz
+
+    // mass ratios and Ryberg constant
+    const double RF_me_mp   = 0.0; //5.4461702177e-4;    // --  | NIST 2008, error 4.3e-10, old: --
+    const double RF_me_malp = 0.0; //1.37093355570e-4;   // --  | NIST 2008, error 4.2e-10, old: me_mp/4.0;
 }
 
 #endif

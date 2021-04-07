@@ -1,0 +1,1334 @@
+//==================================================================================================
+//
+// decide which outputs
+//
+//==================================================================================================
+struct File_outputs
+{
+    bool save_final_spec;
+    bool save_temp_sol;
+    bool save_Xi_Drho_sol;
+    bool save_rest;
+    bool save_Xe_etc;
+    bool save_Lyc_info;
+
+    ofstream Dn_file;    // distortion output
+    ofstream Te_file;    // temperatures
+    ofstream ye_file;    // solution for y(z)
+    ofstream f_z_file;   // general redshift dependent functions
+    ofstream Xi_file;    // solutions to populations
+    ofstream rho_file;   // energy densities
+    ofstream Xe_file;    // Xe, Xp, etc
+    //ofstream DXi_file;   // DXi from iteration
+    ofstream Lyc_file;   // Lyc-info
+
+    // default values
+    File_outputs()
+    {
+        save_final_spec=1;
+        save_temp_sol=save_Xi_Drho_sol=save_rest=save_Xe_etc=save_Lyc_info=0;
+    }
+};
+
+//==================================================================================================
+//
+// simple prep
+//
+//==================================================================================================
+void open_file(ofstream &f, string fname, int prec)
+{
+    f.open(fname.c_str());
+    f.precision(prec);
+    return;
+}
+
+void open_files_SPDE(string path, string exten, File_outputs &outs)
+{
+    if(outs.save_final_spec)
+        open_file(outs.Dn_file, path+"Dn"+exten, 16);
+
+    if(outs.save_temp_sol)
+    {
+        open_file(outs.Te_file, path+"Temperatures"+exten, 16);
+        open_file(outs.ye_file, path+"ye"+exten, 16);
+    }
+
+    if(outs.save_Xi_Drho_sol)
+    {
+        open_file(outs.rho_file, path+"Energies"+exten, 16);
+        open_file(outs.Xi_file, path+"Xi"+exten, 16);
+    }
+    
+    if(outs.save_rest)
+        open_file(outs.f_z_file, path+"functions_z"+exten, 16);
+    
+    if(outs.save_Xe_etc)
+        open_file(outs.Xe_file, path+"Xe_Xp_etc"+exten, 16);
+
+    //open_file(outs.DXi_file, path+"Xi_Sols"+exten, 16);
+
+    if(outs.save_Lyc_info) open_file(outs.Lyc_file, path+"Lyc_Info"+exten, 16);
+
+    return;
+}
+
+void close_files_SPDE(File_outputs &outs)
+{
+    if(outs.save_final_spec) outs.Dn_file.close();
+    
+    if(outs.save_temp_sol)
+    {
+        outs.Te_file.close();
+        outs.ye_file.close();
+    }
+    if(outs.save_Xi_Drho_sol)
+    {
+        outs.rho_file.close();
+        outs.Xi_file.close();
+    }
+    
+    if(outs.save_rest) outs.f_z_file.close();
+
+    if(outs.save_Xe_etc) outs.Xe_file.close();
+    
+    //outs.DXi_file.close();
+    if(outs.save_Lyc_info) outs.Lyc_file.close();
+}
+
+//==================================================================================================
+//
+// dump all parameter info
+//
+//==================================================================================================
+void write_parameter_info(string path, string exten,
+                          const Cosmos &cosm,
+                          const inputs_Solve_PDE &sPDE,
+                          const inputs_def_PDE &dPDE)
+{
+    std::ostringstream str;
+    cosm.create_sstring(str);
+    sPDE.create_sstring(str, 0);
+    dPDE.create_sstring(str);
+    
+    ofstream ofile((path+"parameter_info"+exten).c_str());
+    ofile << str.str();
+    ofile.close();
+    
+    return;
+}
+
+//==================================================================================================
+//
+// create header for runmode
+//
+//==================================================================================================
+string create_parameter_info(const inputs_def_PDE &settings, double T0)
+{
+    std::ostringstream str;
+    
+    if(settings.initial.include_photon_injection_decay)
+    {
+        str << "########################################################################" << endl;
+        str << "# x_dec = " << settings.initial.x_dec << endl;
+        str << "# m_X = " << settings.initial.x_dec*2.0*const_kB/const_e*T0 << " eV" << endl;
+        str << "# Gamma_dec = " << settings.initial.Gamma_dec << endl;
+        str << "# f_dec = " << settings.derived.finj << endl;
+        str << "# f_dm = " << settings.derived.f_dm << endl;
+        str << "# stimulated decay = " << settings.initial.pi_stim << endl;
+        str << "########################################################################" << endl;
+    }
+    
+    return str.str();
+}
+
+//==================================================================================================
+//
+// temperature and ye output
+//
+//==================================================================================================
+void output_temperature_solution(ofstream &ofile,
+                                 const General_Solution_info &Sol_info,
+                                 double Tg_eff, Cosmos &cosm)
+{
+    double zout=Sol_info.z, Te=Sol_info.Te, Tg=Sol_info.Tg, Tz=Sol_info.Tz;
+
+    ofile << zout << " "
+          << Te << " " << Te/Tg-1.0 << " " << fabs(Te/Tg-1.0) << " "
+          << Tg_eff << " " << Tg_eff/Tg-1.0 << " " << fabs(Tg_eff/Tg-1.0) << " "
+          //
+          << Tz << " " << Te/Tz-1.0 << " " << fabs(Te/Tz-1.0) << " "
+          << Tg_eff << " " << Tg_eff/Tz-1.0 << " " << fabs(Tg_eff/Tz-1.0) << " "
+          //
+          << cosm.Te(zout) << " " << cosm.TCMB(zout) << " "
+          << endl;
+    
+    return;
+}
+
+void output_ye_solution(ofstream &ofile, const General_Solution_info &Sol_info)
+{
+    ofile << Sol_info.z << " " << Sol_info.ye << " " << Sol_info.Dye << " " << Sol_info.yg << endl;
+    
+    return;
+}
+
+void output_rho_solution(ofstream &ofile, double zout)
+{
+    ofile << zout << " "
+          << define_PDE::Get_DG21_G21() << " " << define_PDE::Get_DG31_G31() << " "
+          << define_PDE::Get_DT_Tg_shift_tot() << " " << define_PDE::Get_DTg_Tz_i() << " "
+          << define_PDE::Get_DTg_N_Tz_i()
+          << endl;
+
+    return;
+}
+
+
+//==================================================================================================
+void output_Xi_solution(ofstream &ofile, double zout, Cosmos &cosm)
+{
+    ofile << zout << " "
+          << define_PDE::Get_Xe() << " " << define_PDE::Get_Te_Tg() << " "
+          << cosm.Xe(zout) << " " << cosm.Te_Tg(zout)
+          << endl;
+    
+    return;
+}
+
+//==================================================================================================
+void output_Xi_solution_full(ofstream &ofile,
+                             const General_Solution_info &Sol_info,
+                             const Run_parameters_PDE &RP,
+                             ODE_solver_Solution &Sz, int nx,
+                             Cosmos &cosm)
+{
+    double zout=Sol_info.z, Tg=Sol_info.Tg, Te=Sol_info.Te;
+
+    if(!RP.do_XH_XHe)
+    {
+        Sz.y[nx+1]=cosm.X1s(zout);
+        Sz.y[nx+2]=cosm.XHeI1s(zout);
+        Sz.y[nx+3]=cosm.XHeII1s(zout);
+    }
+
+    std::ostringstream str;
+    str << zout << " ";
+    str << Sz.y[nx+1] << " " << 1.0-Sz.y[nx+1] << " ";
+    str << Sz.y[nx+2] << " " << Sz.y[nx+3] << " "
+        << cosm.fHe()-Sz.y[nx+2]-Sz.y[nx+3] << " ";
+    // Xe
+    str << 1.0-Sz.y[nx+1]+2.0*(cosm.fHe()-Sz.y[nx+2])-Sz.y[nx+3] << " "
+        << cosm.Xe(zout) << " ";
+    // Te
+    str << Te << " " << Te/Tg << " Drho= " << Te/Tg-1.0 << " ";
+    // remaining solutions [if added]
+    //for(int n=4; n<nODE; n++) str << Sz.y[nx+n] << " ";
+    str << " Ly-c: "
+        << define_PDE::Get_dXHI1s_dz_phot() << " "
+        << define_PDE::Get_dXHeI1s_dz_phot() << " "
+        << define_PDE::Get_dXHeII1s_dz_phot() << " ";
+
+    cout << " " << str.str() << endl;
+    ofile << str.str() << endl;
+
+    return;
+}
+
+//==================================================================================================
+//
+// to output solution for spectrum
+//
+//==================================================================================================
+void output_solution(ofstream &ofile, string info,
+                     const General_Solution_info &Sol_info,
+                     vector<double> &xarr, vector<double> &yarr)
+{
+    if(info!="") ofile << info << "#" << endl;
+    else ofile << "########################################################################" << endl;
+    ofile << "# spectral distortion at z= " << scientific << Sol_info.z << endl;
+    ofile << "# and                    yg= " << scientific << Sol_info.yg << endl;
+    ofile << "# columns are: x, x^3*Dn_x, x^3*n_x, Dn_x/nPl_x, (T-TCMB)/TCMB, ";
+    ofile << " DI [1e-26 W m^-2 s^-1 Hz^-1 sr^-1], DI_CMB [1e-26 W m^-2 s^-1 Hz^-1 sr^-1],";
+    ofile << " mug, mue, K_x\n#" << endl;
+    ofile << "########################################################################" << endl;
+
+    double T0=Sol_info.T0;
+    double Tg=Sol_info.Tg;
+    double Te=Sol_info.Te;
+
+    double fac=2.0*const_h/const_cl/const_cl/pow(const_h_kb/T0, 3)*1.0e+26/1.0e+3; // ~ 2.701e+8
+    
+    for(int i=0; i<(int)xarr.size(); i++)
+    {
+        double x=xarr[i];
+        double npl_x=nbb_func(x);
+        double G_x=nG_func(x);
+        double DT_T=define_PDE::Get_Tg_fac()-1.0;
+        
+        ofile << x
+              << " " << yarr[i]*pow(x, 3) << " " << (yarr[i]+npl_x)*pow(x, 3)
+              << " " << (x<150.0 ? yarr[i]/npl_x : 0.0)
+              << " " << (x<150.0 ? compute_Tg_x(x, yarr[i], define_PDE::Get_Tg_fac())-1.0 : 0.0)
+              << " " << fac*yarr[i]*pow(x, 3)
+              << " " << fac*(yarr[i]+G_x*DT_T)*pow(x, 3)
+              << " " << (x<150.0 ? compute_mu(x, yarr[i], Tg, Tg) : 0.0)
+              << " " << (x<150.0 ? compute_mu(x, yarr[i], Tg, Te) : 0.0)
+              << endl;
+    }
+    
+    ofile.close();
+    
+    return;
+}
+
+//==================================================================================================
+void output_solution(int output_count, string path, string endname,
+                     const General_Solution_info &Sol_info,
+                     vector<double> &xarr, vector<double> &yarr)
+{
+    string fname=path+"./temp/Sol/sol."+int_to_string(output_count, 6)+endname;
+    ofstream ofile(fname.c_str());
+    ofile.precision(16);
+    
+    output_solution(ofile, "", Sol_info, xarr, yarr);
+    
+    //wait_f_r();
+    
+    return;
+}
+
+//==================================================================================================
+void output_Greens(string path, string endname,
+                   double zs, double zh,
+                   const General_Solution_info &Sol_info,
+                   double Teff, double TeffN,
+                   double J_bb,
+                   vector<double> &xarr, vector<double> &yarr)
+{
+    string fname=path+"./Dn_0"+endname;
+    ofstream ofile(fname.c_str());
+    ofile.precision(16);
+
+    double ze=Sol_info.z, Tg=Sol_info.Tg, Te=Sol_info.Te, Tz=Sol_info.Te, T0=Sol_info.T0;
+
+    ofile << "# spectral distortion at z= " << scientific << ze << endl;
+    ofile << "# columns are: x, nu [GHz], x^3*Dn_x, (T-TCMB)/TCMB, ";
+    ofile << " DI [1e-26 W m^-2 s^-1 Hz^-1 sr^-1], mug\n#" << endl;
+    
+    ofile << "# below zh || ze || Drho/rho || Te || Tg || Tz || Teff || TeffN || T0 || J_bb" << endl;
+    ofile << "# " << zh << " " << ze << " " << compute_Drho_rho(ze, zs)
+          << " " << Te << " " << Tg << " " << Tz
+          << " " << Teff << " " << TeffN << " " << T0 << " " << J_bb << "\n#" << endl;
+    
+    double fac=2.0*const_h/const_cl/const_cl/pow(const_h_kb/T0, 3)*1.0e+26/1.0e+3; // ~ 2.701e+8
+    
+    for(int i=0; i<(int)xarr.size(); i++)
+    {
+        double x=xarr[i], nuGHz=x/(const_h_kb/T0)/1.0e+9;
+        
+        if(!(x<1.0e-3 || x>40.0))
+            ofile << scientific << x << " "
+                  << nuGHz << " " << yarr[i]*pow(x, 3) << " "
+                  << compute_Tg_x(x, yarr[i], define_PDE::Get_Tg_fac())-1.0 << " "
+                  << fac*yarr[i]*pow(x, 3) << " "
+                  << compute_mu(x, yarr[i], Tg, Tg) << " "
+                  << endl;
+    }
+    
+    ofile.close();
+    
+    return;
+}
+
+//==================================================================================================
+void output_Greens_nu(string path, string endname,
+                      double zs, double x0,
+                      const General_Solution_info &Sol_info,
+                      double Teff, double TeffN,
+                      double J_bb, double Drho_rho_in,
+                      vector<double> &xarr, vector<double> &yarr)
+{
+    string fname=path+"./Dn_0"+endname;
+    ofstream ofile(fname.c_str());
+    ofile.precision(8);
+    
+    double ze=Sol_info.z, Tg=Sol_info.Tg, Te=Sol_info.Te, Tz=Sol_info.Te, T0=Sol_info.T0;
+
+    ofile << "# spectral distortion at z= " << scientific << ze << endl;
+    ofile << "# columns are: x, nu [GHz], x^3*Dn_x, (T-TCMB)/TCMB, ";
+    ofile << " DI [1e-26 W m^-2 s^-1 Hz^-1 sr^-1], mug\n#" << endl;
+    
+    double DN_N_in=Get_initial_def_PDE().DN_N_inj;
+    
+    ofile << "# below x0 || ze || Drho/rho || Te || Tg || Tz || Teff || TeffN || T0 || J_bb "
+          << "|| DN_N_in || Drho_rho_in" << endl;
+    ofile << "# " << x0 << " " << ze << " " << compute_Drho_rho(ze, zs)
+          << " " << Te << " " << Tg << " " << Tz
+          << " " << Teff << " " << TeffN << " " << T0 << " " << J_bb
+          << " " << DN_N_in << " " << Drho_rho_in << "\n#" << endl;
+    
+    double fac=2.0*const_h/const_cl/const_cl/pow(const_h_kb/T0, 3)*1.0e+26/1.0e+3; // ~ 2.701e+8
+    double norm=DN_N_in;
+    
+    for(int i=0; i<(int)xarr.size(); i++)
+    {
+        double x=xarr[i], nuGHz=x/(const_h_kb/T0)/1.0e+9;
+        
+        if(!(x<1.0e-3 || x>40.0))
+            ofile << scientific << x << " "
+                  << nuGHz << " " << yarr[i]/norm*pow(x, 3) << " "
+                  << yarr[i]/norm/x0*pow(x, 3) << " "
+                  << (compute_Tg_x(x, yarr[i], define_PDE::Get_Tg_fac())-1.0)/norm << " "
+                  << (compute_Tg_x(x, yarr[i], define_PDE::Get_Tg_fac())-1.0)/norm/x0 << " "
+                  << fac*yarr[i]/norm*pow(x, 3) << " "
+                  << fac*yarr[i]/norm/x0*pow(x, 3) << " "
+                  << compute_mu(x, yarr[i], Tg, Tg)/norm << " "
+                  << compute_mu(x, yarr[i], Tg, Tg)/norm/x0 << " "
+                  << endl;
+    }
+    
+    ofile.close();
+    
+    return;
+}
+
+//==================================================================================================
+//
+// to outputs for approximiations and special functions
+//
+//==================================================================================================
+void output_solution_with_analytics(int output_count, string path, string endname,
+                                    const General_Solution_info &Sol_info,
+                                    vector<double> &xarr, vector<double> &yarr, Cosmos &cosm)
+{
+    return;
+    
+    //if(zout>5.0e+5) return;
+
+    string fname=path+"./temp/Sol/Sol_ana.w_match.DK"+int_to_string(output_count, 6)+endname;
+    ofstream ofile(fname.c_str());
+    ofile.precision(16);
+    
+    double zout=Sol_info.z, Tg=Sol_info.Tg, Te=Sol_info.Te;
+
+    ofile << "# spectral distortion at z= " << scientific << zout << endl;
+    ofile << "# columns are: x, mu_num, mu_num_Te, mu_0, mu_1, ";
+    ofile << "\n#" << endl;
+    
+    double xc=compute_xc(Tg,
+                         define_PDE::Get_Np(),
+                         define_PDE::Get_NHeII(),
+                         define_PDE::Get_NHeIII());
+
+    cout << kappa_integral_O1(zout, cosm) << " " << xc << " " << zout << endl;
+    cout << kappa_integral_O1_log_only(zout, cosm) << " " << xc << " " << zout << endl;
+    
+    double DN_N=define_PDE::Get_DG21_G21();
+    double DE_E=define_PDE::Get_DG31_G31();
+    double DelTeffN=define_PDE::Get_DTg_eff_N()/define_PDE::Get_Tg();
+
+    double mu_norm=(3.0*DE_E-4.0*DN_N)/2.1419;
+    
+    cout << mu_norm << endl;
+    
+    //wait_f_r();
+    
+    for(int i=0; i<(int)xarr.size(); i++)
+    {
+        double x=xarr[i];
+        ofile << x
+              << " " << compute_mu(x, yarr[i], Tg, Tg)
+              << " " << compute_mu(x, yarr[i], Tg, Te)
+              << " " << compute_mu(x, yarr[i]+temperature_shift(x, DelTeffN), Tg*(1.0+DelTeffN), Te)/mu_norm
+              << " " << mu_sol_O0(1.0, x, zout, cosm)
+              << " " << mu_sol_O1_log_only(1.0, x, zout, cosm)
+              << " " << mu_sol_O1(1.0, x, zout, cosm)
+              << " " << mu_sol_Khatri(1.0, x, zout, cosm)
+              << " " <<  D_em_func(x, xc, Tg,
+                                   define_PDE::Get_Np(),
+                                   define_PDE::Get_NHeII(),
+                                   define_PDE::Get_NHeIII())
+              << " " <<  D_em_func(x, compute_xc(Tg,
+                                                 define_PDE::Get_Np(),
+                                                 define_PDE::Get_NHeII(),
+                                                 define_PDE::Get_NHeIII(), 0.5), Tg,
+                                   define_PDE::Get_Np(),
+                                   define_PDE::Get_NHeII(),
+                                   define_PDE::Get_NHeIII())
+              << endl;
+    }
+    
+    ofile.close();
+    
+    wait_f_r();
+    
+    return;
+}
+
+//==================================================================================================
+//==================================================================================================
+//
+// Below are non-standard function with lots of commented outputs for figure.
+//
+//==================================================================================================
+//==================================================================================================
+
+//==================================================================================================
+//
+// some redshift dependent functions of interest
+//
+//==================================================================================================
+void output_fz_functions(ofstream &file, double zs, double ze, Cosmos &cosm)
+{
+    int np=1000;
+    vector<double> zarr(np);
+    init_xarr(ze, zs, &zarr[0], np, 1, 0);
+    
+    cout << "\n Computing some redshift dependent functions. I" << endl;
+    
+    for(int k=0; k<np; k++)
+    {
+        double NH=cosm.NH(zarr[k]);
+        double Te_Rec=cosm.Te(zarr[k]), Tz=cosm.TCMB(zarr[k]);
+        double DH_H=compute_DHz_Hz(0.0, zarr[k]);
+        double Dr_r=compute_Drho_rho(0.0, zarr[k]);
+        double Teff=Tz*pow(1.0-Dr_r, 0.25);
+        
+        file << zarr[k] 
+             << " " << cosm.H(zarr[k]) << " " << DH_H << " " << fabs(DH_H) 
+             << " " << cosm.rho_g_g_cm3(zarr[k]) << " " << Dr_r << " " << fabs(Dr_r)
+             << " " << Tz << " " << Teff/Tz-1.0 << " " << fabs(Teff/Tz-1.0)
+             << " " << Te_Rec/Tz-1.0 << " " << fabs(Te_Rec/Tz-1.0) 
+             << " " << cosm.N1s(zarr[k])/NH << " " << cosm.NHeI(zarr[k])/NH
+             << " " << cosm.NHeII(zarr[k])/NH << " " << cosm.NHeIII(zarr[k])/NH
+             << " " << cosm.Xe(zarr[k]) << " " << cosm.X1s(zarr[k])
+             << " " << cosm.XHeI1s(zarr[k]) << " " << cosm.XHeII1s(zarr[k])
+             << " " << cosm.XeSaha_corr(zarr[k]) << " " << cosm.Xe(zarr[k]) + cosm.XeSaha_corr(zarr[k])
+             << endl;
+    }
+    
+    zarr.clear();
+    
+    cout << " Done. " << endl << endl; 
+    
+    return;
+}
+
+//==================================================================================================
+//
+// xcritical frequencies
+//
+//==================================================================================================
+void output_xc_functions(ofstream &file, double zs, double ze, Cosmos &cosm)
+{
+    int np=100;
+    vector<double> zarr(np);
+    init_xarr(ze, zs, &zarr[0], np, 1, 0);
+    
+    cout << "\n Computing some redshift dependent functions. II " << endl;
+    
+    for(int k=0; k<np; k++)
+    {
+        double xc=compute_xc(cosm.TCMB(zarr[k]), cosm.Np(zarr[k]), cosm.NHeII(zarr[k]), cosm.NHeIII(zarr[k]));
+        double xcstar=compute_xc(cosm.TCMB(zarr[k]), cosm.Np(zarr[k]), cosm.NHeII(zarr[k]), cosm.NHeIII(zarr[k]), 0.5);
+        double xc_dc=8.599e-3*sqrt(zarr[k]/2.0e+6);
+        //double xc_br=1.182e-3*pow(zarr[k]/2.0e+6, -0.692);
+        double xc_br=1.231e-3*pow(zarr[k]/2.0e+6, -0.672);
+        double xc_dc_rel=8.599e-3*sqrt(zarr[k]/2.0e+6)/sqrt(1.0+14.16*const_kb_mec2*cosm.TCMB(zarr[k])-xc_dc/2.0);
+        double xctot=sqrt(xc_dc_rel*xc_dc_rel+xc_br*xc_br);
+        
+        file << zarr[k]
+             << " " << xc << " " << xcstar << " " << xc_dc << " " << xc_br << " " << xc_dc_rel << " " << xctot
+             << " " << fabs(compute_dlnxc_nr_dy(zarr[k], cosm))/xc/2.0
+             << " " << fabs(compute_dlnxc_dy(zarr[k], cosm))/xc/2.0
+             << " " << fabs(compute_dlnxc_dy(zarr[k], cosm))/2.0
+             << " " << -0.7769*xc << " " << compute_dlnxc_dy(zarr[k], cosm)/2.0
+             << endl;
+        
+        cout << zarr[k] << endl;
+    }
+    
+    zarr.clear();
+    
+    cout << " Done. " << endl << endl;
+    
+    return;
+}
+
+//==================================================================================================
+//
+// emission integral
+//
+//==================================================================================================
+void output_Imu_integral(ofstream &file, double zs, double ze, Cosmos &cosm)
+{
+    int np=50;
+    vector<double> zarr(np);
+    init_xarr(ze, zs, &zarr[0], np, 1, 0);
+    
+    cout << "\n Computing some redshift dependent functions. III " << endl;
+    
+    for(int k=0; k<np; k++)
+    {
+        double z=zarr[k];
+        
+        double DImu_O0_no=DImu_integral_O0_no_norm(z, cosm);
+        double DImu_O0=DImu_integral_O0(z, cosm);
+        double DImu_O1=DImu_integral_O1(z, cosm);
+        double DImu_O1_log_only=DImu_integral_O1_log_only(z, cosm);
+
+        file << z
+             << " " << DImu_O0_no*100.0 << " " << DImu_O0*100.0
+             << " " << DImu_O1_log_only*100.0 << " " << DImu_O1*100.0
+             << endl;
+    }
+    
+    zarr.clear();
+    
+    cout << " Done. " << endl << endl;
+    
+    return;
+}
+
+//==================================================================================================
+//
+// visibility function
+//
+//==================================================================================================
+void output_tau_mu_functions(ofstream &file, double zs, double ze, Cosmos &cosm)
+{
+    int np=100;
+    vector<double> zarr(np);
+    init_xarr(ze, zs, &zarr[0], np, 1, 0);
+    
+    cout << "\n Computing some redshift dependent functions. IV " << endl;
+    
+    double zmudc=Get_zmu_DC(cosm);
+    
+    for(int k=0; k<np; k++)
+    {
+        double xc=compute_xc(cosm.TCMB(zarr[k]), cosm.Np(zarr[k]), cosm.NHeII(zarr[k]), cosm.NHeIII(zarr[k]));
+        double tauDC=pow(zarr[k]/zmudc, 2.5);
+        double tauDC_num=tau_mu_Int_DC(zarr[k], cosm, 1.0);
+        
+        double DtauDC=Dtau_mu_Int_DC(zarr[k], cosm, 1.0);
+        double tau_O0=tau_mu_Int_O0(zarr[k], cosm, 1.0);
+        double tau_O1_log_only=tau_mu_Int_O1_log_only(zarr[k], cosm, 1.0);
+        double tau_O1=tau_mu_Int_O1(zarr[k], cosm, 1.0);
+        double tau_Khatri=tau_mu_Int_Khatri(zarr[k], cosm, 1.0);
+
+        file << zarr[k] << " " << xc
+        //<< " " << Int_Energy_mu0(xc) << " " << -1.1106 + 0.494*xc
+        //<< " " << Int_Energy_mu1_log(xc) << " " << -(1.212 - 1.111*log(xc))
+        //<< " " << Int_Energy_mu1_Dmu(xc) << " " << -(1.212 - 1.111*log(xc))
+        //<< " " << Int_Energy_mu1_Dem(zarr[k], cosm)/3.0 << " " << -(1.212 - 1.111*log(xc))
+        //
+        << " " << tauDC << " " << tauDC_num
+        << " " << DtauDC
+        << " " << tau_O0
+        << " " << tau_O1_log_only
+        << " " << tau_O1
+        << " " << tau_Khatri
+        //
+        << " " << (exp(-DtauDC)-1.0)*100.0
+        << " " << (exp(-(DtauDC+tau_O0))-1.0)*100.0
+        << " " << (exp(-(DtauDC+tau_O1_log_only))-1.0)*100.0
+        << " " << (exp(-(DtauDC+tau_O1))-1.0)*100.0
+        << " " << (exp(-(DtauDC+tau_Khatri))-1.0)*100.0
+        //
+        << " " << exp(-tauDC)
+        << " " << exp(-DtauDC-tauDC)
+        << " " << exp(-(DtauDC+tau_O0+tauDC))
+        << " " << exp(-(DtauDC+tau_O1_log_only+tauDC))
+        << " " << exp(-(DtauDC+tau_O1+tauDC))
+        << " " << exp(-(DtauDC+tau_Khatri+tauDC))
+        << endl;
+    }
+    
+    zarr.clear();
+    
+    cout << " Done. " << endl << endl;
+    
+    return;
+}
+
+//==================================================================================================
+void output_Normalization_constant(ofstream &file, double zs, double ze, Cosmos &cosm)
+{
+    int np=500;
+    vector<double> zarr(np);
+    init_xarr(ze, zs, &zarr[0], np, 1, 0);
+    
+    cout << "\n Computing some redshift dependent functions. V " << endl;
+    
+    for(int k=0; k<np; k++)
+    {
+        double xc=compute_xc(cosm.TCMB(zarr[k]), cosm.Np(zarr[k]), cosm.NHeII(zarr[k]), cosm.NHeIII(zarr[k]));
+        double z=zarr[k];
+        
+        file << z << " " << xc
+             << " " << A_standard(z, cosm) << " " << A_standard_approx(z, cosm)
+             << " " << A_standard_plus_log(z, cosm) << " " << A_standard_plus_log_approx(z, cosm)
+             << " " << A_all(z, cosm) << " " << A_all_approx(z, cosm)
+             << endl;
+    }
+    
+    zarr.clear();
+    
+    cout << " Done. " << endl << endl;
+    
+    return;
+}
+
+//==================================================================================================
+//
+// xcritical frequencies
+//
+//==================================================================================================
+void output_Regimes_z(ofstream &file, double xs, double xe, Cosmos &cosm)
+{
+    int np=4000;
+    vector<double> xarr(np);
+    init_xarr(xs, xe, &xarr[0], np, 1, 0);
+    
+    cout << "\n Computing some redshift dependent functions. VI* " << endl;
+    
+    for(int k=0; k<np; k++)
+    {
+        double zabs=cosm.compute_z_abs(xarr[k], 1.0);
+        file << zabs << " " << xarr[k] << " " << " " << xarr[k]*cosm.Get_T_CMB0_eV() << endl;
+        
+        cout << xarr[k] << endl;
+    }
+    
+    xarr.clear();
+    
+    cout << " Done. " << endl << endl;
+    
+    return;
+}
+
+void output_Regimes(ofstream &file, double zs, double ze, Cosmos &cosm)
+{
+    int np=4000;
+    vector<double> zarr(np);
+    init_xarr(ze, zs, &zarr[0], np, 1, 0);
+    
+    cout << "\n Computing some redshift dependent functions. VI " << endl;
+    
+    //double xabs=10.0;
+    double Ekin0=1.0e+8;
+    
+    //cout << cosm.compute_loss_Compton_Coll_ion(1.0e+3) << endl;
+    //exit(0);
+    
+    for(int k=np-1; k>=0; k--)
+    //for(int k=0; k<np; k++)
+    {
+/*
+        double xc=compute_xc(cosm.TCMB(zarr[k]), cosm.Np(zarr[k]), cosm.NHeII(zarr[k]), cosm.NHeIII(zarr[k]));
+        double xabs=cosm.compute_x_abs(zarr[k]);
+        double xpair=2.0/cosm.ThetaCMB(zarr[k]);
+        double xrecoil=1.0/cosm.y_gamma(0.0, zarr[k]);
+        double xDoppler= 2.0*sqrt(log(2.0)*cosm.y_gamma(0.0, zarr[k]))/cosm.y_gamma(0.0, zarr[k]);
+
+        file << zarr[k] << " " << xc << " "
+             << max(xrecoil, 4.0) << " " << 4.0+xrecoil << " " << xpair << " "
+             << xDoppler << " "
+             << max(xDoppler, xrecoil) << " " << (4.0-xDoppler > 1.0 ? 4.0-xDoppler : 2.0-xDoppler) << " "
+             << xabs << " " << min(xc, xabs) << " "
+             << 3.6016 << " "
+             << endl;
+*/
+        //xabs=cosm.compute_x_abs(zarr[k], xabs/3.0, xabs*3.0, 1.0);
+        //xabs=cosm.compute_x_abs(zarr[k], max(10.0, xabs/3.0), min(xabs*3.0, 1.0e+9), 1.0);
+/*        xabs=cosm.compute_x_abs(zarr[k], max(10.0, xabs/3.0), min(xabs*3.0, 1.0e+9), 1.0);
+        file << zarr[k] << " " << xabs << " " << " " << xabs*cosm.Get_T_CMB0_eV()
+             << cosm.tau_ff(1.0e-6, zarr[k]) << " "
+             << cosm.tau_ff(1.0e-5, zarr[k]) << " "
+             << cosm.tau_Lyc(10.0, zarr[k]) << " "
+             << cosm.tau_Lyc(100.0, zarr[k]) << " "
+             << cosm.Xe(zarr[k]) << " "
+             << 1.0e-6/cosm.Get_T_CMB0_eV()/(1.0+zarr[k]) << " "
+             << 1.0e-3/cosm.Get_T_CMB0_eV()/(1.0+zarr[k]) << " "
+             << 1.0e+0/cosm.Get_T_CMB0_eV()/(1.0+zarr[k]) << " "
+             << 1.0e+3/cosm.Get_T_CMB0_eV()/(1.0+zarr[k]) << " "
+             << 10.2/cosm.Get_T_CMB0_eV()/(1.0+zarr[k]) << " "
+             << 13.6/cosm.Get_T_CMB0_eV()/(1.0+zarr[k]) << endl;
+*/
+        double Emin=(Ekin0==1.0e+8 ? 14.0   : max(Ekin0/10.0, 60.0));
+        double Emax=(Ekin0==1.0e+8 ? 1.0e+8 : min(Ekin0*10.0, 1.0e+8));
+
+        Emin=1.0; Emax=1.0e+9;
+        
+        Ekin0=cosm.compute_loss_Compton_Coll_ion(zarr[k], Emin, Emax);
+        double Eg=cosm.compute_photon_energy_non_thermal(zarr[k], Ekin0/2.0, Ekin0*2.0);
+        
+        file << zarr[k] << " "
+             << Ekin0/1.0e+3 << " "
+             << Ekin0/cosm.Get_T_CMB0_eV()/(1.0+zarr[k]) << " "
+             << cosm.Get_T_CMB0_eV()*(1.0+zarr[k])/1.0e+3 << " "
+             << Eg/1.0e+3 << endl;
+
+        cout << zarr[k] << endl;
+    }
+    
+    zarr.clear();
+    
+    cout << " Done. " << endl << endl;
+
+    return;
+}
+
+//==================================================================================================
+//
+// redshifts
+//
+//==================================================================================================
+void output_Regimes_redshifts(ofstream &file, double xl, double xu, Cosmos &cosm)
+{
+    int np=10;
+    vector<double> xarr(np);
+    init_xarr(xl, xu, &xarr[0], np, 1, 0);
+    
+    cout << "\n Computing some frequency dependent functions. VII " << endl;
+    
+    double za=cosm.compute_z_for_given_y(1.0e-4);
+    double z0=cosm.compute_z_for_given_y(1.0e-3);
+    double z1=cosm.compute_z_for_given_y(1.0e-2);
+    double z2=cosm.compute_z_for_given_y(1.0e-1);
+    double z3=cosm.compute_z_for_given_y(1.0);
+    double zVa=2.0e+6;  // J_bb~ 33%
+    double zV0=2.7e+6;  // J_bb~ 10%
+    double zV1=3.56e+6; // J_bb~  1%
+    double zV2=4.2e+6;  // J_bb~0.1%
+    
+    for(int k=0; k<np; k++)
+    {
+        file << xarr[k] << " "
+             << za << " " << z0 << " " << z1 << " " << z2 << " " << z3 << " "
+             << zVa << " " << zV0 << " " << zV1 << " " << zV2 << " "
+             << 5.0e+5 << " " << 7.3e+5 << " " << 1.0e+6
+             << endl;
+        
+        cout << xarr[k] << endl;
+    }
+    
+    xarr.clear();
+    
+    cout << " Done. " << endl << endl;
+    
+    return;
+}
+
+void output_tau_ff_redshifts(ofstream &file, double ze, double zs, Cosmos &cosm)
+{
+    int np=200;
+    vector<double> zarr(np);
+    init_xarr(ze, zs, &zarr[0], np, 1, 0);
+    
+    cout << "\n Computing some redshift dependent functions. VIII " << endl;
+    
+    for(int k=0; k<np; k++)
+    {
+        double xheat=cosm.compute_x_abs(zarr[k], -log(0.01));
+        double tauff=cosm.tau_ff(0.1, zarr[k]);
+        double x_hl=cosm.compute_x_h_low(zarr[k]);
+        double y_g=cosm.y_gamma(0.0, zarr[k]);
+        double xDoppler_recoil=(exp(4.0*y_g)-1.0)/y_g;
+        double x_hh=cosm.compute_x_h_high(zarr[k]);
+        
+        
+        file << zarr[k] << " " << tauff << " " << tauff*pow(0.1, 2)/log(2.25/0.1) << " "
+             << xheat << " "
+             << cosm.tau_ff(1e-4, zarr[k]) << " " << cosm.tau_ff(1e-3, zarr[k]) << " "
+             << cosm.tau_ff(1e-2, zarr[k]) << " " << cosm.tau_ff(1e-1, zarr[k]) << " "
+             << cosm.tau_ff(1e-0, zarr[k]) << " " << x_hl << " " << xDoppler_recoil << " "
+             << x_hh << " " << 57857.0/(1.0+zarr[k]) << " "
+             << endl;
+        
+        cout << zarr[k] << endl;
+    }
+    
+    zarr.clear();
+    
+    cout << " Done. " << endl << endl;
+    
+    return;
+}
+
+//==================================================================================================
+//
+// redshifts
+//
+//==================================================================================================
+void output_Greens_approximations(ofstream &file, double xl, double xu, Cosmos &cosm)
+{
+    int np=1000;
+    vector<double> xarr(np);
+    init_xarr(xl, xu, &xarr[0], np, 1, 0);
+    
+    cout << "\n Computing some frequency dependent functions. IX " << endl;
+    
+    double z=3.0e+4, T0=2.726;
+    double yg=cosm.y_gamma(0.0, z);
+    for(int k=0; k<np; k++)
+    {
+        double x=xarr[k], nuGHz=x/(const_h_kb/T0)/1.0e+9;
+
+        file << x << " " << nuGHz << " "
+             << Greens_low_z(z, 0.001, x, yg, cosm.tau_ff(0.001, z)) << " "
+             << Greens_low_z(z, 0.01, x, yg, cosm.tau_ff(0.01, z)) << " "
+             << Greens_low_z(z, 0.1, x, yg, cosm.tau_ff(0.1, z)) << " "
+             << Greens_low_z(z, 1.0, x, yg, cosm.tau_ff(1.0, z)) << " "
+             << Greens_low_z(z, 1.5, x, yg, cosm.tau_ff(1.5, z)) << " "
+             //
+             << Greens_low_z_high_freq(z, 1.0e-3, x, yg, cosm.tau_ff(1.0e-3, z)) << " "
+             << Greens_low_z_high_freq(z, 1.0e-2, x, yg, cosm.tau_ff(1.0e-2, z)) << " "
+             << Greens_low_z_high_freq(z, 1.0e-1, x, yg, cosm.tau_ff(1.0e-1, z)) << " "
+             << Greens_low_z_high_freq(z, 1.0, x, yg, cosm.tau_ff(1.0, z)) << " "
+             << Greens_low_z_high_freq(z, 1.5, x, yg, cosm.tau_ff(1.5, z)) << " "
+             << Greens_low_z_high_freq(z, 3.6, x, yg) << " "
+             << Greens_low_z_high_freq(z, 4.0, x, yg) << " "
+             << Greens_low_z_high_freq(z, 5.0, x, yg) << " "
+             << Greens_low_z_high_freq(z, 10.0, x, yg) << " "
+             << Greens_low_z_high_freq(z, 15.0, x, yg) << " "
+             << Greens_low_z_high_freq(z, 20.0, x, yg) << " "
+             << endl;
+        
+        cout << x << endl;
+    }
+    
+    xarr.clear();
+    
+    cout << " Done. " << endl << endl;
+    
+    return;
+}
+
+void output_Greens_approximations_x0_z(ofstream &file, double xl, double xu, double x0, Cosmos &cosm)
+{
+    int np=1000;
+    vector<double> xarr(np);
+    init_xarr(xl, xu, &xarr[0], np, 1, 0);
+    
+    cout << "\n Computing some frequency dependent functions. X " << endl;
+    
+    double T0=2.726;
+    
+    int nz=6;
+    double za[6]={5e+3, 1e+4, 2e+4, 3e+4, 4e+4, 5e+4};
+    
+    for(int k=0; k<np; k++)
+    {
+        double x=xarr[k], nuGHz=x/(const_h_kb/T0)/1.0e+9;
+        
+        file << x << " " << nuGHz << " ";
+        
+        for(int l=0; l<nz; l++)
+        {
+            double yg=cosm.y_gamma(0.0, za[l]);
+        
+             file << Greens_low_z_high_freq(za[l], x0, x, yg)*270.0 << " ";
+        }
+        
+        file << endl;
+        
+        cout << x << endl;
+    }
+    
+    xarr.clear();
+    
+    cout << " Done. " << endl << endl;
+    
+    return;
+}
+
+//==================================================================================================
+//
+// redshifts
+//
+//==================================================================================================
+//double ztd_func(double nB){ return 1065.0*pow(2.0/(nB+5.0), 1.0/17.0); }
+
+double klamtd_func(double nB){ return 0.12/const_Mpc*exp(-pow(2.0/(nB+5.0), -0.3)); }
+double ktd_func(double B0, double nB)
+{ return 390.0/const_Mpc*sqrt(2.0/(nB+5.0))/B0*exp(-pow(2.0/(nB+5.0), -0.3)); }
+
+//==================================================================================================
+//double ztd_func(double nB){ return 1068.0-1.0; }
+//double ztd_func(double nB){ return 1040.0-1.0; }
+double ztd_func(double nB){ return 820.0-1.0; }
+
+double dQ_turb_early(double z, double Bdiff, double nB, Cosmos &cosm)
+{
+    double zdiff=9.0e+6*pow(Bdiff, -2.0);
+    double m=2.0*(nB+3.0)/(nB+5.0);
+    double B2=Bdiff*Bdiff*pow(z/zdiff, m);
+    double rg=9.5e-8*B2; // == rhoB/rhog
+    
+    return m*rg; // == rho^-4 dQb/dln z
+}
+
+double dQ_fs(double z, double B0, double nB, Cosmos &cosm)
+{
+    double ztd=ztd_func(nB);
+    double klam_td=cosm.k_lambda(ztd);
+    double klam=cosm.k_lambda(z);
+    double m=2.0*(nB+3.0)/(nB+5.0);
+    double B2=B0*B0*pow(klam/klam_td, m);
+    double rg=9.5e-8*B2; // == rhoB/rhog
+    double NesigTa=cosm.dtau_deta(z), H=cosm.H(z);
+    
+    return m/2.0*rg*klam*klam*const_cl*(1.0+z)/NesigTa/H; // == rho^-4 dQb/dln z
+}
+
+double dQ_turb(double z, double B0, double nB, Cosmos &cosm)
+{
+    double ztd=ztd_func(nB);
+    double m=2.0*(nB+3.0)/(nB+5.0);
+    double B2=B0*B0;
+    double rg=9.5e-8*B2; // == rhoB/rhog
+
+    double NesigTc=cosm.dtau_deta(ztd)*(1.0+ztd)*const_cl;
+    double tautd=cosm.R_bg(ztd)*cosm.H(ztd)/(NesigTc);
+    
+    //cout << ztd << " " << nB << " " << tautd << " " << rg/pow(1.0+log( (1.0+ztd)/(1.0+z) )/m/tautd, m+1)/tautd << " " << log( (1.0+ztd)/(1.0+z) )/m/tautd << endl;
+    
+    return rg/pow(1.0+log( (1.0+ztd)/(1.0+z) )/m/tautd, m+1)/tautd; // == rho^-4 dQb/dln z
+
+    //return m*rg/pow(1.0+log( (1.0+ztd)/(1.0+z) )/m/tautd, m+1)/tautd; // == rho^-4 dQb/dln z
+
+    //return rg/pow(1.0+log( (1.0+ztd)/(1.0+z) )/m, m+1); // == rho^-4 dQb/dln z
+    
+    //return m*rg/pow(1.0+log( (1.0+ztd)/(1.0+z) ), m+1); // == rho^-4 dQb/dln z
+}
+
+double dQ_turb_estimate(double z, double B0, double nB, Cosmos &cosm)
+{
+    double ztd=ztd_func(nB);
+
+    double klam_td=cosm.k_lambda(ztd);
+    double klam=cosm.k_lambda(z);
+    double m=2.0*(nB+3.0)/(nB+5.0);
+    double B2=B0*B0*pow(klam/klam_td, m);
+    double rg=9.5e-8*B2; // == rhoB/rhog
+    
+    double NesigTc=cosm.dtau_deta(ztd)*(1.0+ztd)*const_cl;
+    double teddy_d=cosm.R_bg(ztd)/(NesigTc);
+    double teddy=teddy_d * pow(B2/(B0*B0), -1.0/m) * pow( (1.0+ztd)/(1.0+z) , 1.5);
+    double tau=teddy*cosm.H(z);
+
+    return rg/tau;      // == rho^-4 dQb/dln z
+}
+
+double dQ_dlnz_mag(double z, double B0, double nB, Cosmos &cosm)
+{
+    //return dQ_turb_estimate(z, B0, nB, cosm);
+    return dQ_fs(z, B0, nB, cosm);
+    
+    double ztd=ztd_func(nB);
+    
+    double Bdiff=pow(838.0, (nB+3.0)/(3.0*nB+11.0))*pow(B0, (nB+5.0)/(3.0*nB+11.0));
+    double zfs=7.3e+4*pow(Bdiff, -4.0/3.0);
+    double zdiff=9.0e+6*pow(Bdiff, -2.0);
+    
+    double dz=50.0;
+    if(ztd-dz < z && ztd+dz > z)
+    {
+        double s1=(1.0+tanh((z-ztd)/10.0))/2.0;
+        return dQ_turb(min(z, ztd), B0, nB, cosm)*(1.0-s1)+dQ_fs(z, B0, nB, cosm)*s1;
+    }
+    else if(z<ztd-dz) return dQ_turb(z, B0, nB, cosm);
+    else if(z<zfs) return dQ_fs(z, B0, nB, cosm);
+    else if(z>zfs && z<zdiff) return 0.0;
+    
+    return dQ_turb_early(z, Bdiff, nB, cosm);
+}
+
+double rho_B_rho_g(double z, double B0, double nB, Cosmos &cosm)
+{
+    double ztd=ztd_func(nB);
+    
+    double Bdiff=pow(888.0, (nB+3.0)/(3.0*nB+11.0))*pow(B0, (nB+5.0)/(3.0*nB+11.0));
+    double zfs=7.3e+4*pow(Bdiff, -4.0/3.0);
+    double zdiff=9.0e+6*pow(Bdiff, -2.0);
+    double r0=9.5e-8*B0*B0;
+
+    double m=2.0*(nB+3.0)/(nB+5.0);
+    
+    if(z<ztd)
+    {
+        double NesigTc=cosm.dtau_deta(ztd)*(1.0+ztd)*const_cl;
+        double tautd=cosm.R_bg(ztd)*cosm.H(ztd)/(NesigTc);
+        
+        return r0/pow(1.0+1.0/m/tautd*log((1.0+ztd)/(1.0+z)), m);
+        //return r0/pow(1.0+1.0/tautd*log((1.0+ztd)/(1.0+z)), m);
+        //return r0/pow(1.0+log((1.0+ztd)/(1.0+z)), m);
+    }
+    else if(z<zfs)
+    {
+        double klam_td=cosm.k_lambda(ztd);
+        double klam=cosm.k_lambda(z);
+        return r0*pow(klam/klam_td, m);
+    }
+    else if(z<zdiff)
+    {
+        double klam_td=cosm.k_lambda(ztd);
+        double klam=cosm.k_lambda(zfs);
+        
+        //cout << nB << " " << klam / klam_td << endl;
+        //wait_f_r();
+        return r0*pow(klam/klam_td, m);
+        
+        return r0*pow(Bdiff/B0, 2);
+    }
+
+    return r0*pow(Bdiff/B0, 2)*pow((1.0+z)/(1.0+zdiff), m);
+}
+
+void output_kD_redshifts(ofstream &file, double ze, double zs, Cosmos &cosm)
+{
+    int np=400;
+    vector<double> zarr(np);
+    init_xarr(ze, zs, &zarr[0], np, 1, 0);
+    
+    cout << "\n Computing some redshift dependent functions. XI " << endl;
+    
+    for(int k=0; k<np; k++)
+    {
+        double kD=cosm.k_D(zarr[k]);
+        double klam=cosm.k_lambda(zarr[k]);
+        double NesigTa=cosm.dtau_deta(zarr[k]);
+
+        file << zarr[k] << " " << kD*const_Mpc << " " << klam*const_Mpc
+                        << " " << const_Mpc*NesigTa/(sqrt(1.5*cosm.R_bg(zarr[k])))
+                        << " " << const_Mpc*NesigTa/(sqrt(cosm.R_bg(zarr[k])))  // /sqrt(cosm.R_bg(zarr[k])/(1.0+cosm.R_bg(zarr[k])))
+                        << " " << const_Mpc*NesigTa;
+        
+        //file << " " << dQ_dlnz_mag(zarr[k], 1.0, -2.9, cosm) << " ";
+        //file << " " << dQ_dlnz_mag(zarr[k], 1.0, -2.5, cosm) << " ";
+        //file << " " << dQ_dlnz_mag(zarr[k], 1.0, -2.0, cosm) << " ";
+        //file << " " << dQ_dlnz_mag(zarr[k], 1.0, -1.0, cosm) << " ";
+        //file << " " << dQ_dlnz_mag(zarr[k], 1.0,  0.0, cosm) << " ";
+        //file << " " << dQ_dlnz_mag(zarr[k], 1.0,  1.0, cosm) << " ";
+        //file << " " << dQ_fs      (zarr[k], 1.0, -2.99, cosm) << " ";
+        //file << " " << dQ_dlnz_mag(zarr[k], 1.0, -2.99, cosm) << " ";
+
+        file << " " << dQ_dlnz_mag(zarr[k], 1.0, -2.9, cosm)/dQ_dlnz_mag(1.0e+3, 1.0, -2.9, cosm) << " ";
+        file << " " << dQ_dlnz_mag(zarr[k], 1.0, -2.5, cosm)/dQ_dlnz_mag(1.0e+3, 1.0, -2.5, cosm) << " ";
+        file << " " << dQ_dlnz_mag(zarr[k], 1.0, -2.0, cosm)/dQ_dlnz_mag(1.0e+3, 1.0, -2.0, cosm) << " ";
+        file << " " << dQ_dlnz_mag(zarr[k], 1.0, -1.0, cosm)/dQ_dlnz_mag(1.0e+3, 1.0, -1.0, cosm) << " ";
+        file << " " << dQ_dlnz_mag(zarr[k], 1.0,  0.0, cosm)/dQ_dlnz_mag(1.0e+3, 1.0,  0.0, cosm) << " ";
+
+        file << endl;
+        
+        cout << zarr[k] << endl;
+    }
+    
+    zarr.clear();
+    
+    cout << " Done. " << endl << endl;
+    
+    return;
+}
+
+void output_rB_redshifts(ofstream &file, double ze, double zs, Cosmos &cosm)
+{
+    int np=400;
+    vector<double> zarr(np);
+    init_xarr(ze, zs, &zarr[0], np, 1, 0);
+    
+    cout << "\n Computing some redshift dependent functions. XII " << endl;
+    
+    for(int k=0; k<np; k++)
+    {
+        file << zarr[k] << " " << cosm.k_D(zarr[k])*const_Mpc << " " << cosm.k_lambda(zarr[k])*const_Mpc
+             << " " << rho_B_rho_g(zarr[k], 1.0, -2.9, cosm)
+             << " " << rho_B_rho_g(zarr[k], 1.0, -2.5, cosm)
+             << " " << rho_B_rho_g(zarr[k], 1.0, -2.0, cosm)
+             << " " << rho_B_rho_g(zarr[k], 1.0, -1.0, cosm);
+        
+        file << endl;
+        
+        cout << zarr[k] << endl;
+    }
+    
+    zarr.clear();
+    
+    cout << " Done. " << endl << endl;
+    
+    return;
+}
+
+//==================================================================================================
+void output_special_functions(Cosmos &cosm, string &path, string &addname)
+{
+    //==============================================================================================
+    // outputs/names/etc
+    //==============================================================================================
+    string fname, exten=addname;
+    ofstream xc_file;
+/*
+    vector<double> Gammarr(1000);
+    init_xarr(1.0e-26, 1.0e-6, &Gammarr[0], 1000, 1, 0);
+    ofstream ofile("./plot.dat");
+    ofile.precision(16);
+    double t0=cos.t(0.0);
+    for(int k=0; k<1000; k++)
+    {
+        double z=cos.t_to_z(1.0/Gammarr[k]);
+        ofile << Gammarr[k] << " " << 1.0+z << " "
+        << cos.Drho_rho_dec_int(Gammarr[k]) << " "
+        << cos.Drho_rho_dec_int(Gammarr[k])/(t0*Gammarr[k]/2.0)<< " "
+        << cos.Drho_rho_dec_int(Gammarr[k])*2.0*sqrt(t0*Gammarr[k]/sqrt(cos.Get_O_rel()))
+        << endl;
+    }
+    
+    ofile.close();
+    exit(1);
+*/
+    
+/*    //==============================================================================================
+    // output Greens approximations
+    //==============================================================================================
+    fname=path+"Greens_approx_x0_0.1.V"+exten;
+    xc_file.open(fname.c_str());
+    xc_file.precision(16);
+    cout << fname << endl;
+    //output_Greens_approximations_x0_z(xc_file, 1e-4, 3.0e+1, 1.0, cosm);
+    output_Greens_approximations_x0_z(xc_file, 1e-4, 3.0e+1, 0.1, cosm);
+    //output_Greens_approximations_x0_z(xc_file, 1e-4, 3.0e+1, 15.0, cosm);
+    //output_Greens_approximations_x0_z(xc_file, 1e-4, 3.0e+1, 5.0, cosm);
+    xc_file.close();
+    exit(0);
+
+    //==============================================================================================
+    // output Greens approximations
+    //==============================================================================================
+    fname=path+"Greens_approx_z3.0e+4.V"+exten;
+    xc_file.open(fname.c_str());
+    xc_file.precision(16);
+    cout << fname << endl;
+    output_Greens_approximations(xc_file, 1e-4, 3.0e+1, cosm);
+    xc_file.close();
+    exit(0);
+*/
+    //==============================================================================================
+    // output Regimes
+    //==============================================================================================
+/*    fname=path+"Regimes_z.all"+exten;
+    xc_file.open(fname.c_str());
+    xc_file.precision(16);
+    cout << fname << endl;
+    output_Regimes_redshifts(xc_file, 1e-6, 1.0e+5, cosm);
+    xc_file.close();
+    exit(0);
+*/
+    //==============================================================================================
+    // output Regimes
+    //==============================================================================================
+/*    fname=path+"tau_KN"+exten;
+    xc_file.open(fname.c_str());
+    xc_file.precision(16);
+    cout << fname << endl;
+    output_Regimes_z(xc_file, 1.0e-8, 1.0e+10, cosm);
+    xc_file.close();
+    exit(0);
+*/
+    //fname=path+"tau_ff.full_scatt_II"+exten;
+    fname=path+"tau_lyc"+exten;
+    //fname=path+"dQB_dlnz_new_klam.dat"+exten;
+    //fname=path+"dQB_dlnz_test_ztd.dat"+exten;
+    xc_file.open(fname.c_str());
+    xc_file.precision(16);
+    cout << fname << endl;
+    output_Regimes(xc_file, 1e+7, 1.0e-3, cosm);
+    //output_Regimes(xc_file, 1e+7, 3.0e+5, cosm);
+    //output_tau_ff_redshifts(xc_file, 10.0, 1.0e+3, cosm);
+    //output_kD_redshifts(xc_file, 100.0, 1.0e+4, cosm);
+    //output_rB_redshifts(xc_file, 400.0, 5.0e+6, cosm);
+    xc_file.close();
+    exit(0);
+
+    //==============================================================================================
+    // output critical frequency
+    //==============================================================================================
+    fname=path+"xc.all"+exten;
+    xc_file.open(fname.c_str());
+    xc_file.precision(16);
+    cout << fname << endl;
+    output_xc_functions(xc_file, 5e+7, 5e+4, cosm);
+    xc_file.close();
+    exit(0);
+    
+    //==============================================================================================
+    // output Imu-integral
+    //==============================================================================================
+    fname=path+"Imu.nr"+exten;
+    xc_file.open(fname.c_str());
+    xc_file.precision(16);
+    cout << fname << endl;
+    output_Imu_integral(xc_file, 5e+7, 5e+4, cosm);
+    xc_file.close();
+    
+    //    cout << cosm.Get_O_r() << " " << cosm.Get_H0() << endl;
+    
+    //==============================================================================================
+    // output visibility
+    //==============================================================================================
+    fname=path+"Vis.nr_no_match.DC_IV"+exten;
+    //fname=path+"Vis.nr_match.w_dxc_term"+exten;
+    //fname=path+"Vis.nr_match.DK"+exten;
+    //fname=path+"Vis.nr_match.DK.w_dxc_term"+exten;
+    xc_file.open(fname.c_str());
+    xc_file.precision(16);
+    cout << fname << endl;
+    output_tau_mu_functions(xc_file, 1e+7, 5e+4, cosm);
+    xc_file.close();
+    exit(0);
+    
+    //==============================================================================================
+    // output Imu-integral
+    //==============================================================================================
+    fname=path+"A_norm"+exten;
+    xc_file.open(fname.c_str());
+    xc_file.precision(16);
+    cout << fname << endl;
+    output_Normalization_constant(xc_file, 5e+7, 5e+4, cosm);
+    xc_file.close();
+    exit(0);
+    
+
+    return;
+}
+
+//==================================================================================================
+// critical
+//==================================================================================================
+void output_t_stim(string path, Cosmos &cosm)
+{
+    string fname=path+"./t_stim.dat";
+    ofstream ofile(fname.c_str());
+    ofile.precision(8);
+
+    vector<double> xarr;
+    init_xarr(1.0e-8, 1000.0, xarr, 500, 1, 0);
+
+    for(int i=0; i<(int)xarr.size(); i++)
+    {
+        double x=xarr[i];
+
+        ofile << x << " " << 1.0/cosm.t(0.0) << " " << 1.0/t_dec_stim(0.0, x, cosm)
+                   << " " << cosm.H(0)*x/7.0 << endl;
+    }
+
+    //cout << cosm.H(0) << endl;
+
+    ofile.close();
+
+    return;
+}
+
+//==================================================================================================
+//==================================================================================================

@@ -9,8 +9,10 @@
 // last modification   : Feb  2018
 //
 //==================================================================================================
+// 29.05.2018: tidied up code into sub-files
 // 11.02.2018: added structures to communicate run-parameters
-// 09.11.2017: added general control of run parameters
+// 08.11.2017: memory was wasted when resetting Tg [JC]
+// 05.06.2015: tidied code up; created extra file for special output functions
 // 03.04.2012: added runmode that starts with mu=const
 // 08.04.2013: added possibility to reset reference temperature
 // 14.10.2013: changed step-size setting and update function for temperature shift
@@ -18,110 +20,78 @@
 #ifndef Solve_PDE_H
 #define Solve_PDE_H
 
+#include <sstream>
+#include <iomanip>
 #include "Cosmos.h"
+#include "define_PDE.h"
 
 //==================================================================================================
-// these structure are used to pass on all the starting parameters to the PDE-problem setup. It is
-// then converted to parameters in the 'inputs_PDE_def' structure that contains copies of the
-// startup parameters but also additional derived parameters.
+//
+// structure with additional information relevant to the Solve_PDE-part only
+//
 //==================================================================================================
-struct common_Solve_PDE_def_PDE_vars
+struct inputs_Solve_PDE
 {
-    // heating mode
-    int heating_mode;
+    // frequency grid
+    double xmin, xmax;
+    int npts;
 
     // redshifts
     double zs, ze;
-
-    // delta-function energy release around heating redshift z_h
-    double f_h, z_h;
-    
-    // annihilation cases
-    double f_ann;
-    
-    // decaying particle cases
-    double f_X, z_X;
-    
-    // acoustic heating cases using approximations
-    double A0, k0, nS, nrun;
-    
-    // photon injection problems
-    double xinj, DN_N_inj;
-    
-    // constant initialization for mu
-    double mu_in;
-
-    //================================================================================
-    // default values set through constructor. This will do adiabatic heating case
-    //================================================================================
-    common_Solve_PDE_def_PDE_vars()
-    {
-        heating_mode=0;
-        zs=1.0e+7; ze=200.0;
-        f_h=z_h=0;
-        f_ann=0.0;
-        f_X=z_X=0.0;
-        A0=2.207e-9, k0=0.05; nS=0.96; nrun=0.0;
-        xinj=DN_N_inj=0.0;
-        mu_in=0.0;
-    }
-    
-    //================================================================================
-    void show_common_Solve_PDE_def_PDE_vars()
-    {
-        cout << " common_Solve_PDE_def_PDE_vars :: show_common_Solve_PDE_def_PDE_vars()" << endl;
-        cout << " heating_mode= " << heating_mode << endl;
-        cout << " zs= " << zs << " ze= " << ze << endl;
-        cout << " f_h= " << f_h << " z_h= " << z_h << endl;
-        cout << " f_ann= " << f_ann << endl;
-        cout << " f_X= " << f_X << " z_X= " << z_X << endl;
-        cout << " A0= " << A0 << " k0= " << k0
-             << " nS= " << nS << " nrun= " << nrun << endl;
-        cout << " xinj= " << xinj << " DN_N_inj= " << DN_N_inj << endl;
-        cout << " mu_in= " << mu_in << endl;
-        cout << endl;
-        
-        return;
-    }
-};
-
-//==================================================================================================
-// structure with additional information relevant to the Solve_PDE-part only
-//==================================================================================================
-struct inputs_Solve_PDE : common_Solve_PDE_def_PDE_vars
-{
-    // frequeny grid
-    double xmin, xmax;
-    int npts;
+    double zlate;           // redshift below which only sources are integrated [semi-analytic...]
 
     // file for external heating rate
     string heating_file_name;
     
     // file name setup
+    int write_outputs;      // <=0: none;
+                            //   1: just spectrum at final redshift
+                            //   2: 1 + temperature info
+                            //   3: 2 + Xi and rho info
+                            // >=4: all standard outputs
     string path, addname;
+    
+    // Settings for Grace output et al.
+    bool Grace_video, Grace_file_save, Grace_JPEG_save;
+    
+    // input variables for def_PDE part
+    initial_def_PDE_vars def_PDE_vars;
     
     //================================================================================
     // default values set through constructor. This will do adiabatic heating case
     //================================================================================
-    inputs_Solve_PDE() : common_Solve_PDE_def_PDE_vars()
+    inputs_Solve_PDE()
     {
         xmin=1.0e-5; xmax=100.0; npts=5000;
+        zs=1.0e+7; ze=200.0, zlate=-1.0;
         heating_file_name="./dQdz.dat";
+        write_outputs=1;
         path="./"; addname=".dat";
+        Grace_video=1; Grace_file_save=0; Grace_JPEG_save=0;
     }
 
     //================================================================================
-    void show_Solve_PDE_pars()
+    void create_sstring(std::ostringstream &str, bool show_dPDE=1) const
     {
-        show_common_Solve_PDE_def_PDE_vars();
-        cout << " inputs_Solve_PDE :: show_Solve_PDE_pars() " << endl;
-        cout << " xmin= " << xmin << " xmax= " << xmax << " npts= " << npts << endl;
-        cout << " heating_file_name= " << heating_file_name << endl;
-        cout << " path= " << path << " addname= " << addname << endl;
-        cout << endl;
-
-        return;
+        str << setfill('=') << setw(80) << "=" << endl;
+        str << " inputs_Solve_PDE :: show() " << endl;
+        str << setfill('=') << setw(80) << "=" << endl;
+        str << " xmin= " << xmin << " xmax= " << xmax << " npts= " << npts << endl;
+        str << " zs= " << zs << " ze= " << ze << " zlate= " << zlate << endl;
+        str << " heating_file_name= " << heating_file_name << endl;
+        str << " write_outputs= " << write_outputs << endl;
+        str << " path= " << path << " addname= " << addname << endl;
+        str << " show Grace video= " << Grace_video
+             << " save Grace files= " << Grace_file_save
+             << " save Grace JPEG= " << Grace_JPEG_save << endl;
+        str << endl;
+        
+        if(show_dPDE) def_PDE_vars.create_sstring(str);
     }
+    
+    //================================================================================
+    void show() const
+    { std::ostringstream str; create_sstring(str); cout << str.str() << endl; }
 };
 
 //==================================================================================================
@@ -131,7 +101,8 @@ struct inputs_Solve_PDE : common_Solve_PDE_def_PDE_vars
 //==================================================================================================
 void Set_verbosity_PDE_Solver(int v);
 void Silence_PDE_Solver();
-void Do_careful_initial_part();        // if set, then the inital 0.02 of redshift range are sampled
+
+void Do_careful_initial_part();        // if set, then the inital 2% of redshift range is sampled
                                        // very finely. This can be required for high accuracy
 
 void No_careful_initial_part();
@@ -139,35 +110,37 @@ void No_careful_initial_part();
 void Do_temperature_shift();
 void No_temperature_shift();
 
+void allow_overshooting();             // allow internal control of overshooting
+void no_overshooting();                // deactivate overshooting
+
 //==================================================================================================
 //
 // call solver to get solutions at different redshifts
 //
-//    mode==0: no extra heating;   mode==1: DM annihilation;
-//    mode==2: decaying particles; mode==3: quasi-instantaneous injection
-//    mode==4: damping of acoustic waves; mode==5: tabulated energy injection history
+//    mode==0: no extra heating;
+//    mode==1: DM annihilation;
+//    mode==2: decaying particles;
+//    mode==3: quasi-instantaneous injection
+//    mode==4: damping of acoustic waves;
+//    mode==5: tabulated energy injection history
 //    mode==6: const mu=1.4 Drho/rho at zi
 //    mode==7: delta-function energy release to determine Greens-function
 //    mode==8: open mode at this point
 //    mode==9: photon injection Greens function with initial setting
 //
 //==================================================================================================
-void Solve_Thermalization_Problem(inputs_Solve_PDE &inputs_SPDEs, Cosmos &cosm,
+void Solve_Thermalization_Problem(const inputs_Solve_PDE &inputs_SPDE, Cosmos &cosm,
                                   vector<double> &results);
 
-void Solve_Thermalization_Problem(inputs_Solve_PDE &inputs_SPDE, Cosmos &cosm);
+void Solve_Thermalization_Problem(const inputs_Solve_PDE &inputs_SPDE, Cosmos &cosm);
 
 //==================================================================================================
 //
 // Solve the thermalization problem for energy release from acoustic modes
 //
 //==================================================================================================
-void Solve_Thermalization_Problem_CKS(double xmin, double xmax, 
-                                      double zs, double ze, 
-                                      double nS, double n_run, double Axi,
-                                      string source_file,
-                                      int npts, Cosmos &cosm, 
-                                      string &path, string &addname);
+void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inputs_SPDE, Cosmos &cosm,
+                                      string source_file);
 
 #endif
 

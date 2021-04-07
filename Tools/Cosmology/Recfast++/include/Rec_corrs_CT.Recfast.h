@@ -22,6 +22,11 @@ void read_recombination_correction(int mflag=1);
 //========================================================================================
 // correction factor 1+DNe/Ne as explained by Rubino-Martin et al. 2010 and LH & JC, 2017
 //========================================================================================
-void Recombination_correction_factor(double z, double &Xe, double &Xe_H, double &Xe_He);
+void Recombination_correction_factor(double z,
+                                     double &Xe, double &Xe_H,
+                                     double &Xe_He, double &Xe_HeIII);
 
 #endif
+
+//========================================================================================
+//========================================================================================
