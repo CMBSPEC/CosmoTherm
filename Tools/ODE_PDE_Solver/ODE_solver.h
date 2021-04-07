@@ -27,6 +27,10 @@
 //
 // 15/06/2011: set max order to 5; This was making the code a bit faster;
 //             tidied the code a bit;
+//--------------------------------------------------------------------------------------------------
+// Solver details: https://ui.adsabs.harvard.edu/abs/2010MNRAS.407..599C/abstract
+// Applications  : https://ui.adsabs.harvard.edu/abs/2011MNRAS.412..748C/abstract
+//                 https://ui.adsabs.harvard.edu/abs/2012MNRAS.419.1294C/abstract
 //==================================================================================================
 
 #ifndef _ODE_SOLVER_REC_H_
