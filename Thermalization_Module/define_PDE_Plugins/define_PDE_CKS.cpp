@@ -124,7 +124,7 @@ void initialze_PDE_def_vars_CKS(int mode, const vector<double> &xa, Cosmos &cosm
     //==============================================================================================
     // these are x-dependent functions that will remain the same for the whole computation
     //==============================================================================================
-#ifdef OPENMP_ACTIVATED    
+#ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)	
 #endif	
     for(int i=0; i<np; i++)
@@ -184,9 +184,6 @@ void initialze_PDE_def_vars_CKS(int mode,
         Te=Tz;
     }
     
-#ifdef OPENMP_ACTIVATED    
-#pragma omp parallel for default(shared)	
-#endif	
     for(int i=0; i<(int)xa.size(); i++) ya[i]=0.0;
     
     //==============================================================================================
@@ -224,7 +221,7 @@ void add_source_term_Sac(double z, const vars_PDE_def &V,
 {
     double kappa_scatt=-1.0;
     
-#ifdef OPENMP_ACTIVATED    
+#ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)	
 #endif	
     for(int k=0; k<(int)xi.size(); k++) 
@@ -246,7 +243,7 @@ void add_source_all_terms(double z, const vars_PDE_def &V,
     double kappa_scatt=-1.0;
     double kappa_emission=-1.0;
     
-#ifdef OPENMP_ACTIVATED    
+#ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)	
 #endif	
     for(int k=0; k<(int)xi.size(); k++) 
@@ -348,12 +345,10 @@ void PDE_CODE_def_CKS(int neq, double z,
     //==============================================================================================
     // reset everything in jacobian mode 
     //==============================================================================================
-    if(col!=-1){
-#ifdef OPENMP_ACTIVATED    
-#pragma omp parallel for default(shared)	
-#endif	
+    if(col!=-1)
+    {
         for(int i=0; i<neq; i++) f[i]=0.0;
-            }
+    }
     
     //==============================================================================================
     // choose with type of boundary condition 
@@ -372,7 +367,7 @@ void PDE_CODE_def_CKS(int neq, double z,
         //==========================================================================================
         compute_derivatives(yi, PDE_D, PDE_D.dyi, PDE_D.ddyi);
         
-#ifdef OPENMP_ACTIVATED    
+#ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)	
 #endif	
         for(int i=1; i<(int)xi.size()-1; i++) 
@@ -497,7 +492,7 @@ void PDE_CODE_def_CKS(int neq, double z,
     {
         double kap=DEF.dtau_C_dz;
         
-#ifdef OPENMP_ACTIVATED    
+#ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)	
 #endif	
         for(int ind=1; ind<neq-2; ind++) // !! do not include boundary terms here !!

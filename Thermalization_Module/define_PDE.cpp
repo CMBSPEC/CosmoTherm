@@ -62,6 +62,10 @@
 //==================================================================================================
 using namespace std;
 
+#ifdef OPENMP_ACTIVATED
+//#define OPENMP_ACTIVATED_DEFPDE
+#endif
+
 //==================================================================================================
 // pointers to PDE data
 //==================================================================================================
@@ -130,7 +134,7 @@ void add_electron_scattering(double z, const vars_PDE_def &V,
                              vector<double> &Ai, vector<double> &Bi, 
                              vector<double> &Ci, vector<double> &Di)
 {
-#ifdef OPENMP_ACTIVATED
+#ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)	
 #endif	
     for(int k=0; k<(int)xi.size(); k++) 
@@ -162,7 +166,7 @@ void add_photon_emission(double z, vars_PDE_def &V,
                          const vector<double> &xi, 
                          vector<double> &Ci, vector<double> &Di)
 {
-#ifdef OPENMP_ACTIVATED
+#ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)	
 #endif	
     for(int k=0; k<(int)xi.size(); k++) 
@@ -238,7 +242,7 @@ void compute_boundary_condition_BB_Te(int i,
     // boundary condition using blackbody at Te
     //==========================================================================================
     if(col==i) f[i]=-1.0;
-    else if(col==xi.size())
+    else if(col==(int)xi.size())
     {
         // dne/dDrho == exp(xe)/(exp(xe)-1)^2 * xe * phi
         double xe=xi[i]*DEF.phi, exp_mxe=exp(-xe);
@@ -278,7 +282,7 @@ void compute_boundary_condition_Flux(int i,
     else if(col==i+2-offset) f[i]=PDE_D.LG.dli_dx[i][2];
     else if(col==i+3-offset) f[i]=PDE_D.LG.dli_dx[i][3];
     else if(col==i+4-offset) f[i]=PDE_D.LG.dli_dx[i][4];
-    else if(col==xi.size())
+    else if(col==(int)xi.size())
     {
         f[i] =-DEF.phi*DEF.phi*DEF.Fx.xi_x [i]*yi[i]; // dphi /dDrho=-phi^2
         f[i]+= DEF.phi*DEF.phi*DEF.Fx.chi_x[i];       // dDphi/dDrho=-phi^2 [JC: sign error]
@@ -871,7 +875,7 @@ void PDE_CODE_def(int neq, double z,
         //==========================================================================================
         compute_derivatives(yi, PDE_D, PDE_D.dyi, PDE_D.ddyi);
         
-#ifdef OPENMP_ACTIVATED    
+#ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)	
 #endif	
         for(int i=1; i<nx-1; i++)
@@ -1028,7 +1032,7 @@ void PDE_CODE_def(int neq, double z,
             compute_rho_derivative_emission(z, Drho, xi, yi, DEF.dCem_drho,
                                             DEF.dDem_drho, &f[ind_Xi]);
 
-#ifdef OPENMP_ACTIVATED
+#ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)	
 #endif
         for(int ind=1; ind<nx-1; ind++) // !! do not include boundary terms here !!
@@ -1072,7 +1076,7 @@ void PDE_CODE_def(int neq, double z,
         compute_Xi_derivative_Dn_Te(z, iX, Drho, XHI, XHeI, XHeII, xi, yi,
                                     DEF.dCem_dXi, DEF.dDem_dXi, &f[ind_Te]);
 
-#ifdef OPENMP_ACTIVATED
+#ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)
 #endif
         for(int ind=1; ind<nx-1; ind++) // !! do not include boundary terms here !!

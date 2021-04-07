@@ -28,7 +28,7 @@ void add_photon_injection_decaying_particle(double z,
     double Ainj= V.dt_dz * f_dec * Gamma_dec * exp(-Gamma_dec*V.t_dec) * G21_Int_pl;
     double eps = V.inputs.initial.eps;
     
-#ifdef OPENMP_ACTIVATED
+#ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)
 #endif
     for(int k=0; k<(int)xi.size(); k++)
@@ -50,7 +50,7 @@ void add_DC_photon_injection_decaying_particle(double z, vars_PDE_def &V,
 {
     double kappa_emission=V.dtau_C_dz;
     
-#ifdef OPENMP_ACTIVATED
+#ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)
 #endif
     for(int k=0; k<(int)xi.size(); k++)
@@ -85,7 +85,7 @@ void add_photon_absorption(double z,
     double f_abs=1.0e-18 * pow(1.0+z, -3);
     double Ainj= V.dt_dz * f_abs * G21_Int_pl;
     
-#ifdef OPENMP_ACTIVATED
+#ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)
 #endif
     for(int k=0; k<(int)xi.size(); k++)

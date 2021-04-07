@@ -7,7 +7,7 @@ void add_emission_e_scat_linearized_no_Drho(double z, vars_PDE_def &V,
     double kappa_emission=V.dtau_C_dz;
     double kappa_electron_sc=kappa_emission*V.Th_z;
     
-#ifdef OPENMP_ACTIVATED
+#ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)
 #endif
     for(int k=0; k<(int)xi.size(); k++)
@@ -80,10 +80,8 @@ void PDE_CODE_def_no_Drho(int neq, double z,
     //==============================================================================================
     // reset everything in jacobian mode 
     //==============================================================================================
-    if(col!=-1){
-#ifdef OPENMP_ACTIVATED    
-#pragma omp parallel for default(shared)	
-#endif	
+    if(col!=-1)
+    {
         for(int i=0; i<neq; i++) f[i]=0.0;
     }
     
@@ -103,7 +101,7 @@ void PDE_CODE_def_no_Drho(int neq, double z,
         //==========================================================================================
         compute_derivatives(yi, PDE_D, PDE_D.dyi, PDE_D.ddyi);
         
-#ifdef OPENMP_ACTIVATED    
+#ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)	
 #endif	
         for(int i=1; i<(int)xi.size()-1; i++) 

@@ -676,7 +676,7 @@ void def_PDE_Dn1(double z, const vector<double> &xi,
     //================================================================================================================
     // eval PDE terms
     //================================================================================================================
-#ifdef OPENMP_ACTIVATED
+#ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)
 #endif
     for(int k=0; k<(int)xi.size(); k++)

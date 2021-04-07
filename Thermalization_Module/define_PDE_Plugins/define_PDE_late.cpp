@@ -28,7 +28,7 @@ void init_ABCD_late(int nx)
 void add_electron_scattering_late(double z, const vars_PDE_def &V,
                                   const vector<double> &xi, vector<double> &Di)
 {
-#ifdef OPENMP_ACTIVATED
+#ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)	
 #endif	
     for(int k=0; k<(int)xi.size(); k++) 
@@ -86,7 +86,7 @@ void evolve_distortion_no_scattering(double z,
                                      vector<double> &Cem, vector<double> &Dem)
 {
     int nx=DS_in.nx;
-    if(Ci_late.size()!=nx) init_ABCD_late(nx);
+    if((int)Ci_late.size()!=nx) init_ABCD_late(nx);
 
     //==================================================================================================
     // compute all emission and absorption terms
