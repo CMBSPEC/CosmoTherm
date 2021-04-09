@@ -37,6 +37,9 @@
 #include "PDE_solver.h"
 #include "ODE_solver.h"
 #include "Spectral_functions.h"
+#include "CSpack.h"
+
+using namespace CSpack_scattering_matrix;
 
 //==================================================================================================
 // these structure are used to pass on all the starting parameters to the PDE-problem setup. It is
@@ -400,6 +403,7 @@ struct vars_PDE_def
     double NHeI, NHeII, NHeIII;
     double Xe, Xp, XHI, XHeI, XHeII, XHeIII;
     double dtau_C_dt, dtau_C_dz, alpha_h, kappa_g_h, dyg_dlnz;
+    double convert_drhog_dz;
     double t_dec;      // total elapsed time for decay (can include stimulated terms)
 
     // temperature variables
@@ -670,6 +674,116 @@ void PDE_CODE_def_late(int neq, double z,
                        double Drho, double XHI, double XHeI, double XHeII,
                        PDE_Stepper_Data &PDE_D,
                        double *y, double *f, int col);
+
+//==================================================================================================
+struct Solver_data_setup
+{
+    int npx;
+    vector<double> x, npl;
+    vector<double> Int_wi, Int_wix3;
+
+    vector<double> G, Y, Bv;
+    vector<vector<double> > fstim, expf, B;
+    double wx3B;
+
+    string kernel;
+    string tag;
+    double kernel_eps;
+
+    Msc_representation_Te Msc_The;  // representation of scattering matrix for exact kernel
+
+    vector<double> sigarr;
+
+    double Thz_old;                 // to define thresholds for updating the matrix
+
+    // scattering matrix (npx, npx) in explicit form
+    vector<vector<double> > Msc;
+
+    void allocate(int npx)
+    {
+        this->npx =npx;
+
+        x.resize(npx);
+        npl.resize(npx);
+        Int_wi.resize(npx); Int_wix3.resize(npx);
+
+        G.resize(npx); Y.resize(npx); Bv.resize(npx);
+        fstim.resize(npx, vector<double>(npx, 0.0));
+        expf.resize(npx, vector<double>(npx, 0.0));
+        B.resize(npx, vector<double>(npx, 0.0));
+        sigarr.resize(npx);
+        Msc.resize(npx, vector<double>(npx, 0.0));
+
+        Thz_old=1.0e+30;
+        kernel_eps=1.0e-20;
+    }
+
+    //================================================================================================
+    // initialize structures
+    //================================================================================================
+    void init(vector<double> &x,
+              vector<double> &Int_wi,
+              string kernel="SS_C",
+              string tag="solution")
+    {
+        allocate(x.size());
+
+        this->kernel=kernel;
+        this->tag=tag;
+        this->x=x;
+        this->Int_wi=Int_wi;
+
+        for(int i=0; i<npx; i++)
+        {
+            npl[i]=nbb_func(x[i]); // uses numerically stable version for 1/[exp(x)-1]
+
+            double n1=nbbp1_func(x[i]); // == 1+npl
+            G[i]=x[i]*npl[i]*n1;
+            Y[i]=x[i]*(1.0+exp(-x[i]))/one_minus_exp_mx(x[i])-4.0;
+            Int_wix3[i]=Int_wi[i]*pow(x[i], 3);
+
+            for(int j=0; j<npx; j++)
+            {
+                fstim[i][j]=nbbp1_func(x[j])/n1; // == (1+nplp)/(1+npl)
+                expf[i][j]=exp(x[i]-x[j]);
+                B[i][j]=G[i]*fstim[i][j]*(x[j]/x[i]-1.0);
+            }
+        }
+    }
+
+    Solver_data_setup(vector<double> &x,
+                      vector<double> &Int_wi,
+                      string kernel="SS_C",
+                      string tag="solution")
+    {
+        init(x, Int_wi, kernel, tag);
+    }
+
+    Solver_data_setup(){};
+
+    //================================================================================================
+    // setup scattering matrix representation for exact kernel if requested
+    //================================================================================================
+    void prepare_Msc(double Themin, double Themax)
+    {
+        if(kernel!="exact-Msc") return;
+
+        cout << " prepare_Msc : setting up scattering matrix representation. " << endl;
+
+        Msc_The.init(x, Int_wi, Themin/1.01, Themax*1.01, 10, kernel_eps, 1.0e-4, -1, 0);
+
+        cout << " prepare_Msc : done. " << endl;
+    }
+};
+
+void PDE_CSpack_def(int neq, double z,
+                    const vector<double> &xi,
+                    vector<double> &yi,
+                    double Drho,
+                    double XHI, double XHeI, double XHeII,
+                    PDE_Stepper_Data &PDE_D,
+                    Solver_data_setup &SD,
+                    double *f, int col);
 
 #endif
 

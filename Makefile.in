@@ -214,14 +214,14 @@ Sourcetermlib:
 			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_global_energetics.cpp \
 			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_heating.cpp \
 			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_initialization.cpp \
-			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_Kernel.cpp \
 			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_nu.cpp \
 			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_photon_injection_decay.cpp \
 			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_Ly_continuua.cpp \
 			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_variable_access_and_update.cpp \
               ./Thermalization_Module/define_PDE_Plugins/define_PDE_collisions.cpp \
               ./Thermalization_Module/define_PDE_Plugins/define_PDE_Xi.cpp \
-              ./Thermalization_Module/define_PDE_Plugins/define_PDE_late.cpp
+              ./Thermalization_Module/define_PDE_Plugins/define_PDE_late.cpp \
+              ./Thermalization_Module/define_PDE_Plugins/define_PDE_CSpack.cpp
 
 #===============================================================================
 # rules

@@ -291,8 +291,8 @@ void init_PDE_Solver(vector<double> &xarr, int nODE,
 
 //==================================================================================================
 void update_errors_Lyc_all(const vector<double> &xa,
-                           const ODE_solver_Solution &Sz,
                            double Tg, Cosmos &cosm, double z,
+                           const ODE_solver_Solution &Sz,
                            ODE_solver_accuracies &tols,
                            ODE_Solver_data &ODE_Solver_info)
 {

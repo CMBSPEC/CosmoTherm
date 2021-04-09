@@ -58,6 +58,12 @@
 // Compton scattering Kernel corrections
 //==================================================================================================
 #include "Compton_Kernel.h"
+#include "CSpack.h"
+
+using namespace CSpack_functions;
+using namespace CSpack_kernels;
+using namespace CSpack_kernel_moments;
+using namespace CSpack_scattering_matrix;
 
 //==================================================================================================
 using namespace std;
@@ -530,7 +536,7 @@ void def_drho_dz(double z,
         //------------------------------------------------------------------------------------------
         // convert int x^3 dn_dt dx to drho/dz
         //------------------------------------------------------------------------------------------
-        drho_dz+=-(rho_g/DEF.G31) * dDI_dz / (DEF.alpha_h*DEF.Th_g);
+        drho_dz+=DEF.convert_drhog_dz * dDI_dz;
     }
 
     //==============================================================================================
@@ -601,7 +607,7 @@ void def_d2rho_dzdrho(double z,
         //------------------------------------------------------------------------------------------
         // convert int x^3 dn_dt dx to d2rho/dzdrho
         //------------------------------------------------------------------------------------------
-        d2rho_dzdrho+=-(rho_g/DEF.G31) * d2DI_dzdrho / (DEF.alpha_h*DEF.Th_g);
+        d2rho_dzdrho+=DEF.convert_drhog_dz * d2DI_dzdrho;
     }
 
     return;
@@ -727,7 +733,7 @@ void compute_Xi_derivative_Dn_Te(double z, int iX,
 
     int nx=xi.size();
     double DXHI=0.0, DXHeI=0.0, DXHeII=0.0, f[4];
-    double DXi, eps=1.0e-7, drho_dzdXi;
+    double DXi=0.0, eps=1.0e-7, drho_dzdXi;
 
     //==========================================================================================
     // terms f(Xi-DXi)
@@ -781,12 +787,6 @@ void compute_Xi_derivative_Dn_Te(double z, int iX,
 
     return;
 }
-
-//==================================================================================================
-void electron_kernel_corr_func(double z, const vars_PDE_def &V,
-                               const vector<double> &xi, const vector<double> &yi,
-                               double xKmin, double xKmax,
-                               vector<double> &corr_v);
 
 //==================================================================================================
 void PDE_CODE_def(int neq, double z,
@@ -914,32 +914,6 @@ void PDE_CODE_def(int neq, double z,
 //                                        xi, dnx_dz, DEF.b1s_HI, DEF.b1s_HeII);
 //
 //            for(int i=1; i<nx-1; i++) f[i]+=dnx_dz[i];
-//        }
-//
-//        //==========================================================================================
-//        // add Compton Kernel corrections
-//        //==========================================================================================
-//        if(runflags.include_Kernel && runflags.escattering && z<4.8e+6 && z>1.0e+5)
-//        {
-//            double xKmin=0.0001, xKmax=50.0;
-//            vector<double> corr_v(nx);
-//            electron_kernel_corr_func(z, DEF, xi, yi, xKmin, xKmax, corr_v);
-//
-//            //add_electron_scattering(z, DEF, xi, PDE_D.Ai, PDE_D.Bi, PDE_D.Ci, PDE_D.Di);
-//
-//            int sel=1000;
-//            cout << corr_v[sel] << " "
-//                 << PDE_D.Ai[sel]*PDE_D.ddyi[sel]+PDE_D.Bi[sel]*PDE_D.dyi[sel]
-//                   +PDE_D.Ci[sel]*yi[sel]+PDE_D.Di[sel] << endl;
-//
-//            // add Kernel description and remove Kompaneetz terms
-//            for(int i=1; i<nx-1; i++)
-//                if(xi[i]>xKmin && xi[i]<xKmax)
-//                    f[i]+=corr_v[i];
-//                    //-(PDE_D.Ai[i]*PDE_D.ddyi[i]+PDE_D.Bi[i]*PDE_D.dyi[i]+PDE_D.Ci[i]*yi[i]+PDE_D.Di[i]);
-//
-//            // restore state of A, B, C, D arrays
-//            //def_thermalization(z, xi, PDE_D.Ai, PDE_D.Bi, PDE_D.Ci, PDE_D.Di, DEF.Cem, DEF.Dem);
 //        }
     }
     
@@ -1161,10 +1135,10 @@ void PDE_CODE_def(int neq, double z,
 
 //==================================================================================================
 //
-// to include Kernel corrections to Compton scattering
+// setup problem using full kernel
 //
 //==================================================================================================
-#include "./define_PDE_Plugins/define_PDE_Kernel.cpp"
+#include "./define_PDE_Plugins/define_PDE_CSpack.cpp"
 
 //==================================================================================================
 //
