@@ -487,9 +487,8 @@ void initialze_PDE_Integral_weights(const vector<double> &xa, const vector<doubl
     
     for(int i=0; i<(int)DEF.Int_wx2.size(); i++)
     {
-        double x2=pow(xa[i], 2);
-        DEF.Int_wx2[i]*=x2;
-        DEF.Int_wx3[i]*=x2*xa[i];
+        DEF.Int_wx2[i]*=pow(xa[i], 2);
+        DEF.Int_wx3[i]*=pow(xa[i], 3);
     }
     
     return;
