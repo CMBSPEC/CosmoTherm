@@ -230,12 +230,18 @@ void PDE_CODE_def_no_Drho(int neq, double z,
     //==============================================================================================    
 /*    if(DEF.include_distortion && col>=2 && col<neq-2) // modified Dec 3rd, 2013
     {
+        f[neq-1]=4.0*DEF.rho-xi[col]*DEF.Fx.xi_x[col];
+        f[neq-1]*=DEF.Th_g * DEF.dtau_C_dz;
+
         f[neq-1]=pow(xi[col], 4)*(DEF.Fx.xi_x[col]-4.0/xi[col]*DEF.rho);
         
         if(DEF.include_H_DCBR)
+        //##################################################################################
+        // JC: for sure no longer correct --> check
+        //##################################################################################
             f[neq-1]+=-DEF.K_x[col]*one_minus_exp_mx(-DEF.phi*xi[col])/DEF.Th_g;
         
-        f[neq-1]*=DEF.kappa_g_h*PDE_D.LG.Int_li[col];
+        f[neq-1]*=DEF.convert_drhog_dz * DEF.Int_wx3[col];
     }
 */
     return;

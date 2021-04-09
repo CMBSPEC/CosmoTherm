@@ -402,7 +402,7 @@ struct vars_PDE_def
     double Np, NHI;
     double NHeI, NHeII, NHeIII;
     double Xe, Xp, XHI, XHeI, XHeII, XHeIII;
-    double dtau_C_dt, dtau_C_dz, alpha_h, kappa_g_h, dyg_dlnz;
+    double dtau_C_dt, dtau_C_dz, alpha_h, dyg_dlnz;
     double convert_drhog_dz;
     double t_dec;      // total elapsed time for decay (can include stimulated terms)
 

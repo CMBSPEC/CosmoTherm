@@ -58,7 +58,6 @@ void update_temperatures(double z, vars_PDE_def &DEF, double Drho)
     DEF.Th_g=const_kb_mec2*DEF.Tg;
     DEF.Th_e=const_kb_mec2*DEF.Te;
     //
-    DEF.kappa_g_h=compute_rho_g(DEF.Tg, 1.0)*DEF.dtau_C_dz/DEF.alpha_h;
     DEF.convert_drhog_dz=-compute_rho_g(DEF.Tg, 1.0)/ (DEF.alpha_h*DEF.Th_g);
     
     return;

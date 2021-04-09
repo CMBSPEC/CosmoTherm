@@ -578,13 +578,16 @@ void PDE_CODE_def_CKS(int neq, double z,
     if(col>=runflags.indbuf_low && col<neq-1-runflags.indbuf_high)
     {
         if(runflags.include_distortion_Te_cooling)
-            f[neq-1]=pow(xi[col], 4)*(DEF.Fx.xi_x[col]-4.0/xi[col]*DEF.rho);
-        
+            f[neq-1]=4.0*DEF.rho-xi[col]*DEF.Fx.xi_x[col];
+        f[neq-1]*=DEF.Th_g * DEF.dtau_C_dz;
+
         if(runflags.include_H_DCBR)
+            //##################################################################################
+            // JC: for sure no longer correct --> check
             //##################################################################################
             //f[neq-1]+=-DEF.K_x[col]*DEF.Fx.exp_mx[col]*one_minus_exp_mx(-DEF.phi*xi[col])/DEF.Th_g;
         
-        f[neq-1]*=DEF.kappa_g_h*PDE_D.LG.Int_li[col];
+        f[neq-1]*=DEF.convert_drhog_dz * DEF.Int_wx3[col];
     }
     
     return;

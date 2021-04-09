@@ -1084,7 +1084,8 @@ void PDE_CODE_def(int neq, double z,
         
         // did partial integration by hand assuming Dn/npl << 1
         if(runflags.include_distortion_Te_cooling)
-            f[ind_Te]+= xi[col]*DEF.Fx.xi_x[col]-4.0*DEF.rho;
+            f[ind_Te]+= 4.0*DEF.rho-xi[col]*DEF.Fx.xi_x[col];
+        f[ind_Te]*=DEF.Th_g * DEF.dtau_C_dz;
 
         double Cemtot=0.0;
         if(runflags.include_H_DCBR)
@@ -1096,8 +1097,8 @@ void PDE_CODE_def(int neq, double z,
                 Cemtot+=compute_dI_dzdyi_Lyc(DEF, col)/xi[col];  // 1/x to allow w x3 to be used
         }
 
-        f[ind_Te]+=-Cemtot/(DEF.Th_g * DEF.dtau_C_dz);
-        f[ind_Te]*= DEF.kappa_g_h * DEF.Int_wx3[col];
+        f[ind_Te]+=Cemtot;
+        f[ind_Te]*=DEF.convert_drhog_dz * DEF.Int_wx3[col];
 
         // coupling of populations to distortions part
         if(iV.evolve_Xe && runflags.include_Xi_Dn_coupling)
