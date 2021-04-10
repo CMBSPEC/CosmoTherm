@@ -311,9 +311,6 @@ struct Step_Size_Data
         Dzmax=fabs(zin);           // maximal and minimal step;
         Dzmin=fabs(dz)/1.0e+4;     // usually enough to just use dz
 
-        Dzmax=fabs(zin-zout);           // maximal and minimal step;
-        Dzmin=fabs(Dzmax)/1.0e+4;     // usually enough to just use dz
-
         return;
     }
 
@@ -623,7 +620,7 @@ void show_message_temperature_shift(double zs, double zout, int nx,
 //==================================================================================================
 int Set_maxorder_ODE(double zin, const initial_def_PDE_vars &inp_dPDE)
 {
-    int maxorder=2;                                // maximal order of implicit scheme
+    int maxorder=6;                                // maximal order of implicit scheme
 
     if(inp_dPDE.include_Lyc_absorption && zin<1.0e+5) maxorder=4;
     if(inp_dPDE.include_Lyc_absorption && zin<1.0e+4) maxorder=3;
@@ -667,9 +664,8 @@ void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col, void *p)
     //        include_departure_BB_on();
     //    }
 
-    //PDE_CODE_def(*neq, *z, d->Sol_D->xarr, d->Sol_D->yarr, Drho, XHI, XHeI, XHeII, *d->PDE_D, f, col);
+    PDE_CODE_def(*neq, *z, d->Sol_D->xarr, d->Sol_D->yarr, Drho, XHI, XHeI, XHeII, *d->PDE_D, f, col);
     //PDE_CODE_def_no_Drho(*neq, *z, d->Sol_D->xarr, d->Sol_D->yarr, Drho, *d->PDE_D, f, col);
-    PDE_CSpack_def(*neq, *z, d->Sol_D->xarr, d->Sol_D->yarr, Drho, XHI, XHeI, XHeII, *d->PDE_D, d->SD, f, col);
 
     //    include_level_departure_off();
     //    include_departure_BB_off();
@@ -842,18 +838,12 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         Sz.y[nx+3]=cosm.XHeII1s(zs);
     }
 
-    //All_Solver_data.SD.init(Sol_D.xarr, PDE_D.LG.Int_li, "exact-Msc", "CSpack");
-    All_Solver_data.SD.init(Sol_D.xarr, PDE_D.LG.Int_li, "exact", "CSpack");
-    //All_Solver_data.SD.init(Sol_D.xarr, PDE_D.LG.Int_li, "SS_C", "CSpack");
-    //All_Solver_data.SD.prepare_Msc(cosm.ThetaCMB(ze), cosm.ThetaCMB(zs));
-
     ODE_Solver_info_PDE.p=&All_Solver_data;
-    //ODE_Solver_info_PDE.LA_solver="Gaussian";
-    ODE_Solver_info_PDE.LA_solver="BICG";
+    ODE_Solver_info_PDE.LA_solver="Gaussian";
+    //ODE_Solver_info_PDE.LA_solver="BICG";
     //ODE_Solver_info_PDE.LA_solver="Gaussian-GSL";
     //ODE_Solver_info_PDE.check_Jacobian(zs, 1.0e-4);
-    nODE=neq;
-//    RP.num_jac_PDE=0;
+    //RP.num_jac_PDE=0;
     ODE_Solver_set_up_solution_and_memory(Sz, tols, ODE_Solver_info_PDE, fcn_jac_PDE, RP.num_jac_PDE);
     
     //==============================================================================================
@@ -949,8 +939,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         //================================================================================
         // find optimal dz. This depends on runmodes, so please check function
         //================================================================================
-        //SSD.set_dz_z_curr(Sol_D, RP, TSD, settings);
-        SSD.set_dz_z_curr_yparameter(cosm, define_PDE::Get_ye());
+        SSD.set_dz_z_curr(Sol_D, RP, TSD, settings);
+        //SSD.set_dz_z_curr_yparameter(cosm, define_PDE::Get_ye());
         
         //================================================================================
         // control of redshift variables

@@ -260,7 +260,6 @@ void init_PDE_Solver(vector<double> &xarr, int nODE,
 {
     init_PDE_Stepper_Data(PDE_D, xarr.size());
     setup_Lagrange_interpolation_coefficients_O2_CODE(PDE_D, xarr, 1);
-    Integral_weights(xarr, PDE_D.LG.Int_li);
     reset_PDE_solver_variables();
     
     int nx=xarr.size();
