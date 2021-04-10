@@ -61,6 +61,8 @@
 using namespace std;
 using namespace ODE_solver;
 
+void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col, void *p);
+
 //==================================================================================================
 //
 // General control of runs
@@ -167,6 +169,7 @@ struct ODE_PDE_info
 {
     Solution_PDE_Data *Sol_D;
     PDE_Stepper_Data *PDE_D;
+    Solver_data_setup SD;
 };
 
 //==================================================================================================
@@ -243,6 +246,11 @@ struct General_Solution_info
 #include "./Solve_PDE_Plugins/Solve_PDE_energetics.cpp"
 
 //==================================================================================================
+// late evolution
+//==================================================================================================
+#include "./Solve_PDE_Plugins/Solve_PDE_late_evolution.cpp"
+
+//==================================================================================================
 //
 // to output methods for solution, Green's function, approximiations and special functions
 //
@@ -253,144 +261,264 @@ struct General_Solution_info
 #include "./Solve_PDE_Plugins/Solve_PDE_outputs.cpp"
 
 //==================================================================================================
-//
-// to compute solution for spectrum
-//
-//==================================================================================================
-void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col, void *p)
+struct Temperature_Shift_Data
 {
-    ODE_PDE_info *d=(ODE_PDE_info *)p;
+    int last_reset, count_T_reset;
+    double z_last_Tshift, eps;
 
-    int nx=d->Sol_D->xarr.size();      // number of frequency points
+    double Tgin0;    // initial temperature Tg
+    double Tglast0;  // temperature at last shift
+    double DTgin0;   //
+    double DTgcurr0; //
 
-    // copy spectrum to local structures
-    for(int k=0; k<nx; k++) d->Sol_D->yarr[k]=y[k];
-    
-    // old system setup
-    int ind_Te=nx;
-    double Drho=y[ind_Te];
-    double XHI  =(ind_Te+1<*neq ? y[ind_Te+1] : -1.0);
-    double XHeI =(ind_Te+1<*neq ? y[ind_Te+2] : -1.0);
-    double XHeII=(ind_Te+1<*neq ? y[ind_Te+3] : -1.0);
-
-//    if(Get_def_PDE().runflags.use_Xi_solutions)
-//    {
-//        XHI=SSI_Xi.Get_DXHI(*z)+Get_def_PDE().cosm->X1s(*z);
-//        XHeI=SSI_Xi.Get_DXHeI(*z)+Get_def_PDE().cosm->XHeI1s(*z);
-//        XHeII=SSI_Xi.Get_DXHeII(*z)+Get_def_PDE().cosm->XHeII1s(*z);
-//
-//        //cout << *z << " " << XHI << " " << XHeI << " " << XHeII << endl;
-//        include_level_departure_on();
-//        include_departure_BB_on();
-//    }
-    
-    PDE_CODE_def(*neq, *z, d->Sol_D->xarr, d->Sol_D->yarr, Drho, XHI, XHeI, XHeII, *d->PDE_D, f, col);
-    //PDE_CODE_def_no_Drho(*neq, *z, d->Sol_D->xarr, d->Sol_D->yarr, Drho, *d->PDE_D, f, col);
-
-//    include_level_departure_off();
-//    include_departure_BB_off();
-
-    return;
-}
-
-//==================================================================================================
-//
-// late evolution
-//
-//==================================================================================================
-ODE_solver_Solution Sz_late;
-ODE_solver_accuracies tols_late;
-ODE_Solver_data ODE_Solver_info_late;
-Distortion_solution DS_in, DS_out;
-
-//==================================================================================================
-void fcn_jac_late(int *neq, double *z, double *y, double *f, int col, void *p)
-{
-    ODE_PDE_info *d=(ODE_PDE_info *)p;
-
-    int ind_Te=0;
-    double Drho=y[ind_Te];
-    double XHI  =(ind_Te+1<*neq ? y[ind_Te+1] : -1.0);
-    double XHeI =(ind_Te+1<*neq ? y[ind_Te+2] : -1.0);
-    double XHeII=(ind_Te+1<*neq ? y[ind_Te+3] : -1.0);
-
-    PDE_CODE_def_late(*neq, *z, DS_in, DS_out, Drho, XHI, XHeI, XHeII, *d->PDE_D, y, f, col);
-
-    return;
-}
-
-//==================================================================================================
-void Solve_History_late(double zin, double zout,
-                        double Dz_in, double Dz_max,
-                        const vector<double> &xi,
-                        ODE_solver_Solution &Sz_full)
-{
-    int nx=xi.size(), iTe=nx;
-
-    //==================================================================================================
-    // initial setup
-    //==================================================================================================
-    if(Sz_late.y.size()==0)
+    Temperature_Shift_Data(double zs)
     {
-        Sz_late.allocate_memory(4);
-        tols_late.allocate_memory(4);
-        tols_late.rel.resize(4, 1.0e-6);
-        tols_late.abs.resize(4, 1.0e-40);
+        last_reset=count_T_reset=0;
+        Tgin0   =define_PDE::Get_Tg()/(1.0+zs);
+        Tglast0 =define_PDE::Get_Tg()/(1.0+zs);
+        DTgin0  =(define_PDE::Get_Tg()-define_PDE::Get_Tz())/(1.0+zs);
+        DTgcurr0=define_PDE::Get_DTg_eff_N()/(1.0+zs);
+    }
+};
 
-        Sz_late.z=zin;
-        Sz_late.y[0]=Sz_full.y[iTe];
-        Sz_late.y[1]=Sz_full.y[iTe+1];
-        Sz_late.y[2]=Sz_full.y[iTe+2];
-        Sz_late.y[3]=Sz_full.y[iTe+3];
+//==================================================================================================
+struct Step_Size_Data
+{
+    double zs, ze;                 // overall starting and ending redshifts
+    double zin, zout;              // current initial and final redshifts for run
+    double dz, dz_z, dz_z_curr;    // control of steps
+    double time_fac;               // increase time factor to have more intermediate outputs
+    double Dzmin, Dzmax, zcrit;    // minimal & maximal step internally used for solver + zcrit
 
-        ODE_Solver_set_up_solution_and_memory(Sz_late, tols_late, ODE_Solver_info_late, fcn_jac_late, 1);
+    Step_Size_Data(double zs, double ze)
+    {
+        this->zs=zs; this->ze=ze;
+        zin=zs; zout=zs;
+        dz=0.0;
+        dz_z=3.0e-4;
+        dz_z_curr=dz_z;
+        time_fac=2.0;
+        Dzmin=1.0e-6; Dzmax=1.0;
+        zcrit=ze;
+    }
 
-        DS_in.z=DS_out.z=zin;
-        DS_in.init(nx);
-        DS_out.init(nx);
+    void update_Solver_Timestep()
+    {
+        dz=-dz_z_curr*zin/time_fac;
+        zout=max(ze, zin+dz);
 
-        for(int i=0; i<nx; i++)
+        //Dzmax=fabs(0.25*zin);    // maximal and minimal step;
+        Dzmax=fabs(zin);           // maximal and minimal step;
+        Dzmin=fabs(dz)/1.0e+4;     // usually enough to just use dz
+
+        Dzmax=fabs(zin-zout);           // maximal and minimal step;
+        Dzmin=fabs(Dzmax)/1.0e+4;     // usually enough to just use dz
+
+        return;
+    }
+
+    //==============================================================================================
+    //
+    // step-size control
+    //
+    //==============================================================================================
+    void set_dz_z_curr(const Solution_PDE_Data &Sol_D,
+                       Run_parameters_PDE &RP,
+                       const Temperature_Shift_Data &TSD,
+                       const inputs_def_PDE &inp_def_PDE)
+    {
+        int hmode=inp_def_PDE.initial.heating_mode;
+
+        //================================================================================
+        // start with smaller steps initally [if wanted / needed]
+        //================================================================================
+        if(RP.do_fine_start && zout>zs*min(0.98, 1.0 - 2*dz_z) && hmode!=9)
         {
-            DS_in .x [i]=xi[i];
-            DS_out.x [i]=xi[i];
-            DS_in .Dn[i]=Sz_full.y[i];
-            DS_out.Dn[i]=Sz_full.y[i];
+            //dz_z_curr=dz_z/20.0; // very safe. This was used previously
+            dz_z_curr=dz_z/5.0;
         }
+
+        //================================================================================
+        // if there is some quasi-instantaneous energy release: resolve well in z
+        //================================================================================
+        if(hmode==3 || hmode==7)
+        {
+            double z_h=inp_def_PDE.initial.z_h, dz_h=inp_def_PDE.derived.dz_h, dsig_zh=fabs(dz_h/z_h);
+
+            // to make sure one is not missing the peak of heating
+            if(fabs(zout-z_h)<=1.3*dz_z*z_h) dz_z_curr=dsig_zh;
+
+            if(fabs(zout-z_h)<=3.0*dz_h)
+            {
+                dz_z_curr=dsig_zh/20.0;
+
+                if(RP.glob_message_injection==0 && fabs(zout-z_h)<=3.0*dz_h)
+                {
+                    cout << " beginning of energy injection epoch" << endl << endl;
+                    RP.glob_message_injection=1;
+                }
+            }
+            else if(RP.glob_message_injection==1)
+            {
+                cout << " end of energy injection epoch" << endl << endl;
+                RP.glob_message_injection=2;
+            }
+        }
+
+        //================================================================================
+        // sample finely at the initial stages for delta(x-x0) injection. This criterion
+        // is based on the y-parameter.
+        //================================================================================
+        if(hmode==9)
+            dz_z_curr=max(0.1*define_PDE::Get_yg(), 1.0e-3)/define_PDE::Get_dyg_dlnz();
+
+        //================================================================================
+        // sample finely around Helium recombination era
+        //================================================================================
+        //if(inp_def_PDE.initial.include_Atomic_Source_term && zout<=1.0e+4 && zout>=1.0e+3)
+        //    dz_z_curr=min(dz_z_curr, 0.005);
+
+        //================================================================================
+        // check if a smaller / larger step-size is better. This uses the dependence on
+        // the speed at which the temperature shift increases as criterion
+        //================================================================================
+        double Dz_fac=1.0;
+        if(zin<zs*0.9999 && hmode!=9 && zin!=TSD.z_last_Tshift)
+        {
+            double deps_dz=TSD.eps/(zin-TSD.z_last_Tshift);
+            double dz_est=-RP.eps_thresh/fabs(deps_dz);
+            Dz_fac=max(min(dz_est/dz, 1.5), 0.5);
+            if(Dz_fac<1.1 && Dz_fac>0.9) Dz_fac=1.0;
+
+            if(RP.show_messages>=2)
+                cout << " estimated Dz " << dz_est << " " << dz << " " << Dz_fac << endl;
+        }
+
+        dz_z_curr=max(min(dz_z_curr*Dz_fac, 0.15), dz_z); // for 0.1 there was noise around z~2x10^3
+
+        if(inp_def_PDE.initial.include_Atomic_Source_term && zout<1.8e+3) dz_z_curr=0.01;
+
+        //================================================================================
+        // at late times when comptonization is slow, determine things using position
+        // of photon injection line, if this mode is activated
+        //================================================================================
+        //if(zin<5.0e+4) dz_z_curr=min(dz_z_curr, 0.1);
+        //if(zin<1.0e+4) dz_z_curr=min(dz_z_curr, 0.05);
+        if(zin<2.0e+2) dz_z_curr=min(dz_z_curr, 0.30);
+
+        if((inp_def_PDE.initial.include_Lyc_absorption ||
+            inp_def_PDE.initial.include_photon_injection_decay) && zin<=1.0e+4)
+            //if((inp_def_PDE.initial.include_Lyc_absorption ||
+            //    inp_def_PDE.initial.include_photon_injection_decay) &&
+            //   (zin<=1.5e+5 && inp_def_PDE.initial.x_dec/(1.0+zin)>1.0e+3))
+        {
+            int nx=Sol_D.xarr.size(), nref=nx-30, Dnref=4;
+            double xfac=Sol_D.xarr[nref]/Sol_D.xarr[nref-Dnref];
+            //(1+zin)/(1+zout)==xfac <--> zout == (1+zin)/xfac-1.0
+            dz_z_curr=(xfac-1.0)/xfac*(1.0+zin)/zin;
+        }
+
+        return;
     }
 
-    //==================================================================================================
-    // evolve solution for rho, XHI, XHeI, XHeII
-    //==================================================================================================
-    double Dlnztot=log(zout)-log(zin);
-    //double Dlnz=0.001;
-    //int nlnz=(int)max(5, abs(Dlnztot)/Dlnz);
-    int nlnz=4;
-    double zs=zin, ze;
-    vector<double> DDn(nx);
-
-    for(int k=0; k<nlnz; k++)
+    void set_dz_z_curr_yparameter(Cosmos &cosm, double ye)
     {
-        ze=zs*exp(Dlnztot/nlnz);
+        double Dy_y  =1.0e-2;
+        double Dymin =5.0e-5;
 
-        ODE_Solver_Solve_history(zs, ze, abs(ze-zs), abs(ze-zs), Sz_late, ODE_Solver_info_late);
+        double dtau_dz=cosm.dtau_C_dz(zin);
+        double Thz=cosm.ThetaCMB(zin);
 
-        //for(int i=0; i<nx; i++) DDn[i]=DS_out.Dn[i]-DS_in.Dn[i];
-        //output_Grace(zs, 0, DS_in.x, DS_in.Dn, DDn, DS_in.x, DDn, DDn, "", 1, 1, "");
-        //wait_f_r();
+        double Dy=max(Dymin, ye*Dy_y);
+        double dy_dz=dtau_dz*Thz;
 
-        zs=ze;
-        DS_in.z=DS_out.z;
-        for(int i=0; i<nx; i++) DS_in.Dn[i]=DS_out.Dn[i];
+        dz_z_curr=fabs(max(Dy/dy_dz, ze-zin)/zin);
+
+        return;
     }
 
     //==================================================================================================
-    // copy solution back
+    //
+    // step-size control
+    //
     //==================================================================================================
-    for(int i=0  ; i<nx   ; i++) Sz_full.y[i]=DS_out.Dn[i];
-    for(int i=iTe; i<iTe+4; i++) Sz_full.y[i]=Sz_late.y[i-iTe];
+    void set_time_fac(const initial_def_PDE_vars &inp_dPDE,
+                      const vector<double> &xa,
+                      Cosmos &cosm,
+                      ODE_solver_Solution &Sz,
+                      ODE_solver_accuracies &tols,
+                      ODE_Solver_data &ODE_Solver_info_PDE)
+    {
+        //if(zin<=3000.0) time_fac=100.0;
+        //if(zin<=1500.0) time_fac=4.0;
+        //if(RP.do_XH_XHe && zin<=10000.0) time_fac=25.0;
 
-    return;
-}
+        if(inp_dPDE.include_Lyc_absorption)
+        {
+            update_errors_Lyc_all(xa, define_PDE::Get_Tg(), cosm, zin,
+                                  Sz, tols, ODE_Solver_info_PDE);
+
+            if(zin<=5.0e+5) time_fac=10.0;
+            if(zin<=1.5e+3) time_fac=15.0;
+        }
+
+        if(inp_dPDE.include_photon_injection_decay)
+        {
+            update_errors_photon_inject(xa, inp_dPDE.x_dec,
+                                        Sz, tols, ODE_Solver_info_PDE);
+
+            if(zin<=5.0e+5) time_fac=5.0;
+            if(zin<=1.5e+3) time_fac=10.0;
+            if(zin<=2.0e+2) time_fac=15.0;
+        }
+
+        if((inp_dPDE.include_Lyc_absorption || inp_dPDE.include_photon_injection_decay) && zin<=1.0e+4)
+            //if((inp_dPDE.include_Lyc_absorption || inp_dPDE.include_photon_injection_decay) &&
+            //   (zin<=1.5e+5 && inp_dPDE.x_dec/(1.0+zin)>1.0e+3))
+        {
+            time_fac=1.0;
+        }
+
+        return;
+    }
+
+    //==================================================================================================
+    //
+    // overshooting settings
+    //
+    //==================================================================================================
+    void Set_zcrit_ODE(const initial_def_PDE_vars &inp_dPDE,
+                       const Run_parameters_PDE &RP)
+    {
+        if(!RP.overshoot){ zcrit=zout; return; }
+
+        zcrit=ze; //( RP.do_XH_XHe ? zout : 0.0 ); zout; //
+
+        if(inp_dPDE.include_Lyc_absorption && zin<=1.5e+4) zcrit=zout;
+        if(inp_dPDE.include_photon_injection_decay && zin<=1.5e+4) zcrit=zout;
+
+        // without this, the heating part might be missed
+        if(inp_dPDE.heating_mode==3 || inp_dPDE.heating_mode==7) zcrit=zout;
+
+        return;
+    }
+
+    //==================================================================================================
+    //
+    // show settings
+    //
+    //==================================================================================================
+    void show()
+    {
+        cout << "\n Step_Size_Data::show(): " << endl
+             << scientific
+             << " zs= " << zs << " ze= " << ze
+             << "\n zin= " << zin << " zout= " << zout
+             << "\n dz_z_curr = " << dz_z_curr << " dz_z = " << dz_z
+             << "\n Dzmin = " << Dzmin << " Dzmax = " << Dzmax << " zcrit= " << zcrit
+             << endl << endl;
+    }
+};
 
 //==================================================================================================
 //
@@ -425,35 +553,16 @@ void reset_CMB_temperature(const vector<double> &xa,
 // check if the difference between Te and Tg exceeds threshold
 //
 //==================================================================================================
-struct Temperature_Shift_Data
-{
-    int last_reset, count_T_reset;
-    double z_last_Tshift, eps;
-
-    double Tgin0;    // initial temperature Tg
-    double Tglast0;  // temperature at last shift
-    double DTgin0;   //
-    double DTgcurr0; //
-
-    Temperature_Shift_Data(double zs)
-    {
-        last_reset=count_T_reset=0;
-        Tgin0   =define_PDE::Get_Tg()/(1.0+zs);
-        Tglast0 =define_PDE::Get_Tg()/(1.0+zs);
-        DTgin0  =(define_PDE::Get_Tg()-define_PDE::Get_Tz())/(1.0+zs);
-        DTgcurr0=define_PDE::Get_DTg_eff_N()/(1.0+zs);
-    }
-};
-
-//==================================================================================================
-void check_temperature_shift(const Solution_PDE_Data &Sol_D,
+void check_temperature_shift(const Step_Size_Data &SSD,
+                             const Solution_PDE_Data &Sol_D,
                              const Run_parameters_PDE &RP,
-                             double zs, double zin,
                              Temperature_Shift_Data &TSD,
                              ODE_solver_Solution &Sz,
                              ODE_solver_accuracies &tols,
                              ODE_Solver_data &ODE_Solver_info_PDE)
 {
+    double zs=SSD.zs, zin=SSD.zin;
+    
     TSD.DTgcurr0=define_PDE::Get_DTg_eff_N()/(1.0+zin);
     TSD.eps=fabs(TSD.DTgcurr0*(1.0+zin)/define_PDE::Get_Tg()
                  *nG_func(Sol_D.xarr[Sol_D.index_x5])  // x exp(x)/(exp(x)-1)^2
@@ -509,105 +618,12 @@ void show_message_temperature_shift(double zs, double zout, int nx,
 
 //==================================================================================================
 //
-// step-size control
-//
-//==================================================================================================
-double set_dz_step(double zs, double zin, double dz_z, double dz_z_curr,
-                   double dz, double zout,
-                   Run_parameters_PDE &RP,
-                   const Temperature_Shift_Data &TSD,
-                   const inputs_def_PDE &inp_def_PDE)
-{
-    int hmode=inp_def_PDE.initial.heating_mode;
-    
-    //================================================================================
-    // start with smaller steps initally [if wanted / needed]
-    //================================================================================
-    if(RP.do_fine_start && zout>zs*min(0.98, 1.0 - 2*dz_z) && hmode!=9)
-    {
-        //dz_z_curr=dz_z/20.0; // very safe. This was used previously
-        dz_z_curr=dz_z/5.0;
-    }
-    
-    //================================================================================
-    // if there is some quasi-instantaneous energy release: resolve well in z
-    //================================================================================
-    if(hmode==3 || hmode==7)
-    {
-        double z_h=inp_def_PDE.initial.z_h, dz_h=inp_def_PDE.derived.dz_h, dsig_zh=fabs(dz_h/z_h);
-
-        // to make sure one is not missing the peak of heating
-        if(fabs(zout-z_h)<=1.3*dz_z*z_h) dz_z_curr=dsig_zh;
-        
-        if(fabs(zout-z_h)<=3.0*dz_h)
-        {
-            dz_z_curr=dsig_zh/20.0;
-            
-            if(RP.glob_message_injection==0 && fabs(zout-z_h)<=3.0*dz_h)
-            {
-                cout << " beginning of energy injection epoch" << endl << endl;
-                RP.glob_message_injection=1;
-            }
-        }
-        else if(RP.glob_message_injection==1)
-        {
-            cout << " end of energy injection epoch" << endl << endl;
-            RP.glob_message_injection=2;
-        }
-    }
-    
-    //================================================================================
-    // sample finely at the initial stages for delta(x-x0) injection. This criterion
-    // is based on the y-parameter.
-    //================================================================================
-    if(hmode==9)
-        dz_z_curr=max(0.1*define_PDE::Get_yg(), 1.0e-3)/define_PDE::Get_dyg_dlnz();
-    
-    //================================================================================
-    // sample finely around Helium recombination era
-    //================================================================================
-    //if(inp_def_PDE.initial.include_Atomic_Source_term && zout<=1.0e+4 && zout>=1.0e+3)
-    //    dz_z_curr=min(dz_z_curr, 0.005);
- 
-    //================================================================================
-    // check if a smaller / larger step-size is better. This uses the dependence on
-    // the speed at which the temperature shift increases as criterion
-    //================================================================================
-    double Dz_fac=1.0;
-    if(zin<zs*0.9999 && hmode!=9 && zin!=TSD.z_last_Tshift)
-    {
-        double deps_dz=TSD.eps/(zin-TSD.z_last_Tshift);
-        double dz_est=-RP.eps_thresh/fabs(deps_dz);
-        Dz_fac=max(min(dz_est/dz, 1.5), 0.5);
-        if(Dz_fac<1.1 && Dz_fac>0.9) Dz_fac=1.0;
-        
-        if(RP.show_messages>=2)
-            cout << " estimated Dz " << dz_est << " " << dz << " " << Dz_fac << endl;
-    }
-    
-    dz_z_curr=max(min(dz_z_curr*Dz_fac, 0.15), dz_z); // for 0.1 there was noise around z~2x10^3
-
-    if(inp_def_PDE.initial.include_Atomic_Source_term && zout<1.8e+3) dz_z_curr=0.01;
-    
-    //================================================================================
-    // at late times when comptonization is slow, determine things using position
-    // of photon injection line, if this mode is activated
-    //================================================================================
-    //if(zin<5.0e+4) dz_z_curr=min(dz_z_curr, 0.1);
-    //if(zin<1.0e+4) dz_z_curr=min(dz_z_curr, 0.05);
-    if(zin<2.0e+2) dz_z_curr=min(dz_z_curr, 0.30);
-    
-    return dz_z_curr;
-}
-
-//==================================================================================================
-//
 // maximal order of ODE solver
 //
 //==================================================================================================
-int Set_maxorder_ODE(const initial_def_PDE_vars &inp_dPDE, double zin)
+int Set_maxorder_ODE(double zin, const initial_def_PDE_vars &inp_dPDE)
 {
-    int maxorder=6;                                // maximal order of implicit scheme
+    int maxorder=2;                                // maximal order of implicit scheme
 
     if(inp_dPDE.include_Lyc_absorption && zin<1.0e+5) maxorder=4;
     if(inp_dPDE.include_Lyc_absorption && zin<1.0e+4) maxorder=3;
@@ -621,24 +637,44 @@ int Set_maxorder_ODE(const initial_def_PDE_vars &inp_dPDE, double zin)
 
 //==================================================================================================
 //
-// overshooting settings
+// to compute solution for spectrum
 //
 //==================================================================================================
-double Set_zcrit_ODE(const initial_def_PDE_vars &inp_dPDE,
-                     const Run_parameters_PDE &RP,
-                     double zin, double zout, double ze)
+void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col, void *p)
 {
-    if(!RP.overshoot) return zout;
+    ODE_PDE_info *d=(ODE_PDE_info *)p;
 
-    double zcrit=ze; //( RP.do_XH_XHe ? zout : 0.0 ); zout; //
+    int nx=d->Sol_D->xarr.size();      // number of frequency points
 
-    if(inp_dPDE.include_Lyc_absorption && zin<=1.5e+4) zcrit=zout;
-    if(inp_dPDE.include_photon_injection_decay && zin<=1.5e+4) zcrit=zout;
+    // copy spectrum to local structures
+    for(int k=0; k<nx; k++) d->Sol_D->yarr[k]=y[k];
 
-    // without this, the heating part might be missed
-    if(inp_dPDE.heating_mode==3 || inp_dPDE.heating_mode==7) zcrit=zout;
+    // old system setup
+    int ind_Te=nx;
+    double Drho=y[ind_Te];
+    double XHI  =(ind_Te+1<*neq ? y[ind_Te+1] : -1.0);
+    double XHeI =(ind_Te+1<*neq ? y[ind_Te+2] : -1.0);
+    double XHeII=(ind_Te+1<*neq ? y[ind_Te+3] : -1.0);
 
-    return zcrit;
+    //    if(Get_def_PDE().runflags.use_Xi_solutions)
+    //    {
+    //        XHI=SSI_Xi.Get_DXHI(*z)+Get_def_PDE().cosm->X1s(*z);
+    //        XHeI=SSI_Xi.Get_DXHeI(*z)+Get_def_PDE().cosm->XHeI1s(*z);
+    //        XHeII=SSI_Xi.Get_DXHeII(*z)+Get_def_PDE().cosm->XHeII1s(*z);
+    //
+    //        //cout << *z << " " << XHI << " " << XHeI << " " << XHeII << endl;
+    //        include_level_departure_on();
+    //        include_departure_BB_on();
+    //    }
+
+    //PDE_CODE_def(*neq, *z, d->Sol_D->xarr, d->Sol_D->yarr, Drho, XHI, XHeI, XHeII, *d->PDE_D, f, col);
+    //PDE_CODE_def_no_Drho(*neq, *z, d->Sol_D->xarr, d->Sol_D->yarr, Drho, *d->PDE_D, f, col);
+    PDE_CSpack_def(*neq, *z, d->Sol_D->xarr, d->Sol_D->yarr, Drho, XHI, XHeI, XHeII, *d->PDE_D, d->SD, f, col);
+
+    //    include_level_departure_off();
+    //    include_departure_BB_off();
+
+    return;
 }
 
 //==================================================================================================
@@ -681,7 +717,6 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     //==============================================================================================
     RP.restart();
 
-    const double dz_z=3.0e-4;
     double Drho_rho=1.0e+300;
 
     int nODE=1+(inp_dPDE.evolve_Xe ? 3 : 0);    // add three equations [HI, HeI and HeII]
@@ -737,6 +772,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
     //==============================================================================================
     Solution_PDE_Data Sol_D;
     PDE_Stepper_Data PDE_D;
+
     vars_PDE_def RTVars;
     Set_vars_PDE_def(RTVars);
     
@@ -760,6 +796,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
 	// load dQ/dz/rho from file
     //==============================================================================================
     // pass on interpolation information for external heating function
+    //----------------------------------------------------------------------------------------------
     if(hmode==5)
         startup.initial.mem_index_heating=load_energy_injection_history(inp_SPDE.heating_file_name);
     
@@ -805,7 +842,18 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         Sz.y[nx+3]=cosm.XHeII1s(zs);
     }
 
+    //All_Solver_data.SD.init(Sol_D.xarr, PDE_D.LG.Int_li, "exact-Msc", "CSpack");
+    All_Solver_data.SD.init(Sol_D.xarr, PDE_D.LG.Int_li, "exact", "CSpack");
+    //All_Solver_data.SD.init(Sol_D.xarr, PDE_D.LG.Int_li, "SS_C", "CSpack");
+    //All_Solver_data.SD.prepare_Msc(cosm.ThetaCMB(ze), cosm.ThetaCMB(zs));
+
     ODE_Solver_info_PDE.p=&All_Solver_data;
+    //ODE_Solver_info_PDE.LA_solver="Gaussian";
+    ODE_Solver_info_PDE.LA_solver="BICG";
+    //ODE_Solver_info_PDE.LA_solver="Gaussian-GSL";
+    //ODE_Solver_info_PDE.check_Jacobian(zs, 1.0e-4);
+    nODE=neq;
+//    RP.num_jac_PDE=0;
     ODE_Solver_set_up_solution_and_memory(Sz, tols, ODE_Solver_info_PDE, fcn_jac_PDE, RP.num_jac_PDE);
     
     //==============================================================================================
@@ -888,104 +936,65 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
 	// the main run
     //
     //==============================================================================================
-    double zin=zs, zout=zs, dz=0.0, dz_z_curr=dz_z;
-    double time_fac=2.0; // increase time factor to have more intermediate outputs
+    Step_Size_Data SSD(zs, ze);
+
     do
     {
         //================================================================================
         // check if the difference between Te and Tg becomes large. If so, shift to new
         // reference blackbody and restart calculation
         //================================================================================
-        check_temperature_shift(Sol_D, RP, zs, zin, TSD, Sz, tols, ODE_Solver_info_PDE);
+        check_temperature_shift(SSD, Sol_D, RP, TSD, Sz, tols, ODE_Solver_info_PDE);
 
         //================================================================================
         // find optimal dz. This depends on runmodes, so please check function
         //================================================================================
-        dz_z_curr=set_dz_step(zs, zin, dz_z, dz_z_curr, dz, zout, RP, TSD, settings);
+        //SSD.set_dz_z_curr(Sol_D, RP, TSD, settings);
+        SSD.set_dz_z_curr_yparameter(cosm, define_PDE::Get_ye());
         
         //================================================================================
-        // control of redshift variables TODO: move to separate function
+        // control of redshift variables
         //================================================================================
-        //if(zin<=3000.0) time_fac=100.0;
-        //if(zin<=1500.0) time_fac=4.0;
-        //if(RP.do_XH_XHe && zin<=10000.0) time_fac=25.0;
+        SSD.set_time_fac(inp_dPDE, Sol_D.xarr, cosm, Sz, tols, ODE_Solver_info_PDE);
         
-        if(inp_dPDE.include_Lyc_absorption)
-        {
-            update_errors_Lyc_all(Sol_D.xarr, Sz, define_PDE::Get_Tg(),
-                                  cosm, zin, tols, ODE_Solver_info_PDE);
-            
-            if(zin<=5.0e+5) time_fac=10.0;
-            if(zin<=1.5e+3) time_fac=15.0;
-        }
-
-        if(inp_dPDE.include_photon_injection_decay)
-        {
-            update_errors_photon_inject(Sol_D.xarr, settings.initial.x_dec,
-                                        Sz, tols, ODE_Solver_info_PDE);
-            
-            if(zin<=5.0e+5) time_fac=5.0;
-            if(zin<=1.5e+3) time_fac=10.0;
-            if(zin<=2.0e+2) time_fac=15.0;
-        }
-        
-        if((inp_dPDE.include_Lyc_absorption || inp_dPDE.include_photon_injection_decay) && zin<=1.0e+4)
-        //if((inp_dPDE.include_Lyc_absorption || inp_dPDE.include_photon_injection_decay) &&
-        //   (zin<=1.5e+5 && settings.initial.x_dec/(1.0+zin)>1.0e+3))
-        {
-            time_fac=1.0;
-            int nref=nx-30, Dnref=4;
-            double xfac=Sol_D.xarr[nref]/Sol_D.xarr[nref-Dnref];
-            //(1+zin)/(1+zout)==xfac <--> zout == (1+zin)/xfac-1.0
-            dz_z_curr=(xfac-1.0)/xfac*(1.0+zin)/zin;
-        }
+        //--------------------------------------------------------------------------------
+        // control overshooting [no overshooting for zcrit == zout]
+        //--------------------------------------------------------------------------------
+        SSD.Set_zcrit_ODE(inp_dPDE, RP);
 
         //================================================================================
         // set redshift variables
         //================================================================================
-        dz=-dz_z_curr*zin/time_fac;
-        zout=max(ze, zin+dz);
+        SSD.update_Solver_Timestep();
 
-        //double Dzm=fabs(0.25*zin);      // maximal and minimal step;
-        double Dzm=fabs(zin);           // maximal and minimal step;
-        double Dzl=fabs(dz)/1.0e+4;     // usually enough to just use dz
+        if(RP.show_messages>=2) SSD.show();
 
-        if(RP.show_messages>=2)
-            cout << scientific << " zout= " << zout
-                 << " dz_z_curr = " << dz_z_curr << " dz_z = " << dz_z
-                 << " Dzm = " << Dzm << " Dzl = " << Dzl
-                 << " dsig_zh= " << settings.derived.sig_h/(1.0+settings.initial.z_h) << endl;
-        
         if(RP.show_messages>=1) Sol_info_z.show_DlnN_Dlnrho_Tg();
         
         //--------------------------------------------------------------------------------
         // maximal order of implicit scheme [usually 6 but depends on mode]
         //--------------------------------------------------------------------------------
-        int maxorder=Set_maxorder_ODE(inp_dPDE, zin);
+        int maxorder=Set_maxorder_ODE(SSD.zin, inp_dPDE);
 
-        //--------------------------------------------------------------------------------
-        // control overshooting [no overshooting for zcrit == zout]
-        //--------------------------------------------------------------------------------
-        double zcrit=Set_zcrit_ODE(inp_dPDE, RP, zin, zout, ze);
-            
         //================================================================================
         //
         // do time-step. This really is where all the action is happening
         //
         //================================================================================
-        if(zin>=inp_SPDE.zlate)
-            ODE_Solver_Solve_history_PDE_ODE_OAE(zin, zout, zcrit, Dzl, Dzm, Sz,
+        if(SSD.zin>=inp_SPDE.zlate)
+            ODE_Solver_Solve_history_PDE_ODE_OAE(SSD.zin, SSD.zout, SSD.zcrit,
+                                                 SSD.Dzmin, SSD.Dzmax, Sz,
                                                  ODE_Solver_info_PDE, nODE, 0, maxorder);
 
-        else Solve_History_late(zin, zout, Dzl, Dzm, Sol_D.xarr, Sz);
+        else Solve_History_late(SSD.zin, SSD.zout, SSD.Dzmin, SSD.Dzmax, Sol_D.xarr, Sz);
 
         //================================================================================
         // approximate update for ye-parameter & Gi integrals
         //================================================================================
-        fcn_jac_PDE(&neq, &zout, &Sz.y[0], &Sz.dy[0], -1, ODE_Solver_info_PDE.p);
-        update_ye(zout, dz);
+        fcn_jac_PDE(&neq, &SSD.zout, &Sz.y[0], &Sz.dy[0], -1, ODE_Solver_info_PDE.p);
+        update_ye(SSD.zout, SSD.dz);
         update_DGi_Integrals(Sol_D.xarr, Sz.y);
-        Sol_info_z.update(zout);
+        Sol_info_z.update(SSD.zout);
 
 //        //================================================================================
 //        // solve independent Xi
@@ -1016,7 +1025,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         //================================================================================
         if(RP.show_messages>=3)
 
-            show_message_temperature_shift(zs, zout, nx, RP, TSD, Sol_info_z, Sz);
+            show_message_temperature_shift(zs, SSD.zout, nx, RP, TSD, Sol_info_z, Sz);
 
         //================================================================================
         // some general info from run
@@ -1026,7 +1035,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
             cout << "\n ====================================================="
                  << "===================================================== \n" << endl;
             
-            cout << " z= " << zout
+            cout << " z= " << SSD.zout
                  << " DG21_G21= " << Sol_info_z.DN_N_ints
                  << " DG31_G31= " << Sol_info_z.Drho_rho_ints
                  << " xinj= " << settings.initial.xinj
@@ -1056,8 +1065,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
 
         if(outputs.save_Xi_Drho_sol)
         {
-            output_rho_solution(outputs.rho_file, zout);
-            output_Xi_solution(outputs.Xi_file, zout, cosm);
+            output_rho_solution(outputs.rho_file, SSD.zout);
+            output_Xi_solution(outputs.Xi_file, SSD.zout, cosm);
         }
         
         //================================================================================
@@ -1076,7 +1085,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         //================================================================================
         if(inp_dPDE.include_Atomic_Source_term) // && zin<1.0e+6 && zin>700.0)
         {
-            Evolve_Atomic_line_spectrum(zout, Sol_info_z.Te, Sol_info_z.Tg,
+            Evolve_Atomic_line_spectrum(SSD.zout, Sol_info_z.Te, Sol_info_z.Tg,
                                         Sol_D.xarr, Sz.y, cosm,
                                         inp_dPDE.nShells, inp_dPDE.bb_trans, inp_dPDE.fb_trans,
                                         Dn1_Solver_Data, xat_arr, Dn_atomic, Dn_atomic_S);
@@ -1088,7 +1097,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
 #ifdef GRACE_DEFINED
         if (!(RP.output_count%GR_output_step) && output_GRACE && GraceIsOpen())
             
-            output_Grace(zout, write_JPEG_GRACE,
+            output_Grace(SSD.zout, write_JPEG_GRACE,
 //                         Sol_D.xarr, Sz_II.y, Sz.y,
                          Sol_D.xarr, Sz.y, Sz_II.y,
                          xat_arr, Dn_atomic, Dn_atomic_S,
@@ -1111,19 +1120,19 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         //================================================================================
         if(outputs.save_Lyc_info)
 
-            output_Lyc_info(outputs.Lyc_file, zout, RTVars, Sz);
+            output_Lyc_info(outputs.Lyc_file, SSD.zout, RTVars, Sz);
 
         //================================================================================
         // update redshift for next step
         //================================================================================
-        zin=zout;
+        SSD.zin=SSD.zout;
     }
-    while(zout>ze);
+    while(SSD.zout>SSD.ze);
     
     //==============================================================================================
 	// do last output
     //==============================================================================================
-    Sol_info_z.update(zout);
+    Sol_info_z.update(SSD.zout);
 
     if(outputs.save_final_spec)
     {
@@ -1164,7 +1173,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
         cout << "\n ====================================================="
              << "===================================================== \n" << endl;
 
-        cout << " z = " << zs << " --> " << zout << endl;
+        cout << " z = " << zs << " --> " << SSD.zout << endl;
         cout << " DN_N_shift= " << DN_N_shift << " DN_N_f " << DN_N_f
              << " J_N= " << DN_N_f/settings.initial.DN_N_inj << endl;
         cout << " Drho_rho_shift= " << Drho_rho_shift << " Drho_rho_f " << Drho_rho_f

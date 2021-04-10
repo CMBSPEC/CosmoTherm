@@ -701,7 +701,7 @@ struct Solver_data_setup
 
     void allocate(int npx)
     {
-        this->npx =npx;
+        this->npx=npx;
 
         x.resize(npx);
         npl.resize(npx);
@@ -715,7 +715,7 @@ struct Solver_data_setup
         Msc.resize(npx, vector<double>(npx, 0.0));
 
         Thz_old=1.0e+30;
-        kernel_eps=1.0e-20;
+        kernel_eps=1.0e-6;
     }
 
     //================================================================================================
