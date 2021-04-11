@@ -36,6 +36,7 @@ double kD_loc(double z);
 // effective heating rate dQ/dtau (per 4 rho_gamma)
 //==================================================================================================
 double heat_approx(double z, double nS, Cosmos &cosm);
+double Snew_approx(double z, double nS, Cosmos &cosm);
 
 //==================================================================================================
 // effective source function for E

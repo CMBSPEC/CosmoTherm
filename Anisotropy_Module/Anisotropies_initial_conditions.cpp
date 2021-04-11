@@ -37,12 +37,12 @@ using namespace ODE_solver;
 
 
 extern int pert_mode;  // 0: adiabatic
-                  // 1: baryon isocurvature
-                  // 2: CDM isocurvature
-                  // 3: Neutrino isocurvature density mode
-                  // 4: Neutrino isocurvature velocity mode
-                  // 5: compensated isocurvature mode
-                  // 6: compensated adiabatic and neutrino-isocurvature mode
+                       // 1: baryon isocurvature
+                       // 2: CDM isocurvature
+                       // 3: Neutrino isocurvature density mode
+                       // 4: Neutrino isocurvature velocity mode
+                       // 5: compensated isocurvature mode
+                       // 6: compensated adiabatic and neutrino-isocurvature mode
 
 //==================================================================================================
 // initial conditions
@@ -69,6 +69,9 @@ void Anisotropies::define_initial_conditions_adiabatic(double z, double ktau, do
     //
     y[index_gamma+0]+=delta_g/4.0*Amplitude;
     y[index_gamma+1]+=theta_c/3.0*Amplitude;
+
+    Az.Psi_m_Phi=Psi-y[0]; //[TKITE] added this for psi updates without full ODE evolution
+    // MUST ADD PSI EVOLUTION IN OTHER INITIAL CONDITIONS
 
     return;
 }
@@ -229,7 +232,7 @@ void Anisotropies::define_initial_conditions(double z, double ktau, double *y, i
     //define_initial_conditions_initial_velocity(z, ktau, y, neq);
     //return;
 
-    if(pert_mode==0) define_initial_conditions_adiabatic(z, ktau, y, neq-n_rec);
+    if(pert_mode==0)      define_initial_conditions_adiabatic(z, ktau, y, neq-n_rec);
     else if(pert_mode==1) define_initial_conditions_isobaryon(z, ktau, y, neq-n_rec);
     else if(pert_mode==2) define_initial_conditions_isoCDM(z, ktau, y, neq-n_rec);
     else if(pert_mode==3) define_initial_conditions_isoNu(z, ktau, y, neq-n_rec);

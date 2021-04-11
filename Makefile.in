@@ -125,7 +125,9 @@ OBJSPDE = ./Thermalization_Module/Solve_PDE.o \
 OBJSANISO = ./Anisotropy_Module/Anisotropies.o \
             ./Anisotropy_Module/Anisotropies_initial_conditions.o \
             ./Anisotropy_Module/Anisotropies_ancillary_functions.o \
-			./Anisotropy_Module/evalode_perturbed_Rec.o
+			./Anisotropy_Module/evalode_perturbed_Rec.o \
+			./Anisotropy_Module/GW_evolution.o \
+			./Anisotropy_Module/GW_window.o
 
 OBJSSOURCE = ./Atomic_Source_Module/Collisional_cross_sections.o \
 			 ./Atomic_Source_Module/LA_solver.o \
@@ -222,6 +224,8 @@ INC_PATH = -I$(TOOLS_DIR)/Definitions \
        -I/usr/local/include/ -I/opt/local/include/ \
 	   $(RF_INC_PATH) -I$(GSL_INC_PATH) -I$(GR_INC_PATH) -I.
 
+./Anisotropy_Module/Anisotropies.o: EXTRAFLAG= -std=c++11
+./Anisotropy_Module/GW_evolution.o: EXTRAFLAG= -std=c++11
 .cpp.o:
 	@echo "Producing object-file $@"
-	$(CC) $(CXXFLAGSLOC) $(INC_PATH) -c $< -o $@
+	$(CC) $(EXTRAFLAG) $(CXXFLAGSLOC) $(INC_PATH) -c $< -o $@

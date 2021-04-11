@@ -28,6 +28,7 @@
 #include <cmath>
 #include <limits.h>
 #include <vector>
+#include <omp.h>
 
 //==================================================================================================
 // required libs
@@ -36,6 +37,7 @@
 #include "parser.h"
 #include "Cosmos.h"
 #include "Anisotropies.h"
+#include "GW_evolution.h"
 #include "Integration_routines.h"
 #include "Anisotropies_ancillary_functions.h"
 #include <gsl/gsl_sort_double.h>
@@ -373,21 +375,19 @@ int main(int narg, char *args[])
     // computing the acoustic heating rates accurately
     //
     //=======================================================================================
-    else if(parameters.runmode=="Aniso_TKite_sing")
+    else if(parameters.runmode=="Aniso_sing")
     {
         print_message(" Starting perturbation computation");
 
         parameters.path+="Aniso.";
 
         // Even spacing in logz space
-        // [TODO] Add zpts to the runfile
-        int num_z_points = 5000;
-        vector<double> zvec(num_z_points);
-        init_xarr(zstart, zend, &zvec[0], num_z_points, 1);
+        vector<double> zvec(parameters.zpts);
+        init_xarr(zstart, zend, &zvec[0], parameters.zpts, 1);
 
         Integral_data_k IDk;
         IDk.kvals.push_back(parameters.k/const_Mpc);
-        Aniso_sing_controller output_controller(zvec);
+        Aniso_sing_controller output_controller(zvec, cosmos);
 
         // Create Anisotropies object (contains solver methods)
         double A0=SPDE_pars.def_PDE_vars.A0;
@@ -403,18 +403,18 @@ int main(int narg, char *args[])
 
         vector<Aniso_solution_data> solution_data;
         Aniso.solve_anisotropy_TKite(output_controller.get_zvec(),
-                                     IDk.kvals[0]*const_Mpc,
-                                     solution_data,
-                                     parameters.lmax, parameters.lmax,
-                                     false);
+                                    IDk.kvals[0]*const_Mpc,
+                                    solution_data,
+                                    parameters.lmax, parameters.lmax,
+                                    false);
 
         // Add data to output controller
         output_controller.add_run(solution_data, 0);
-        output_controller.show();
         output_controller.create_output_file(parameters.path + "k." + parameters.addname);
+        output_controller.analytic_approx_comp(parameters.path + "analytic_k_" + parameters.addname);
     }
 
-    else if(parameters.runmode=="Aniso_TKite")
+    else if(parameters.runmode=="Aniso_heating")
     {
         print_message(" Starting perturbation computation");
 
@@ -432,16 +432,16 @@ int main(int narg, char *args[])
                                     &IDk, &IDk.neval, &res);
 
         // Even spacing in logz space
-        // [TODO] Add zpts to the runfile
-        int num_z_points = 3000;
-        vector<double> zvec(num_z_points);
-        init_xarr(zstart, zend, &zvec[0], num_z_points, 1);
+        vector<double> zvec(parameters.zpts);
+        init_xarr(zstart, zend, &zvec[0], parameters.zpts, 1);
 
         // Create output controller object (Contains data and all output methods)
         Aniso_heating_controller output_controller(zvec, IDk, cosmos);
+        //Aniso_Snew_controller output_controller(zvec, IDk, cosmos);
         output_controller.set_power_spectrum(SPDE_pars.def_PDE_vars.nS,
                                              SPDE_pars.def_PDE_vars.nrun,
-                                             SPDE_pars.def_PDE_vars.k0/const_Mpc);
+                                             SPDE_pars.def_PDE_vars.k0,
+                                             SPDE_pars.def_PDE_vars.A0);
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for ordered default(none), schedule(dynamic,1), shared(IDk, output_controller, cout, parameters, cosmos, SPDE_pars)
@@ -484,11 +484,85 @@ int main(int narg, char *args[])
                  << 100*(i+1)/(int)IDk.kvals.size() << "%" << endl;
         }
 
-        output_controller.show();
-        output_controller.generate_Sac();
-        output_controller.fill_with_TC(2.0e5);
+        output_controller.perform_k_integration();
+        //output_controller.fill_with_TC(parameters.TC_cutoff);
+        //output_controller.integrated_outputs(parameters.path + "int." + parameters.addname);
+        output_controller.output_z_integrated_vals(parameters.path + "window." + parameters.addname);
+        cout << output_controller.total_y()
+             << " " << output_controller.total_mu()
+             << endl;
+        //output_controller.dQ_dz_table(parameters.path + "dQdz." + parameters.addname);
+    }
+
+    else if(parameters.runmode=="Snew_approx")
+    {
+        print_message(" Starting perturbation computation");
+
+        parameters.path+="Aniso.";
+
+        Integral_data_k IDk;
+        IDk.pmax=(int)(log(1.0*parameters.kpts)/log(2.0)+1);
+        IDk.lgkmin=log(parameters.kmin/const_Mpc);
+        IDk.lgkmax=log(parameters.kmax/const_Mpc);
+
+        // Let Chebyshev choose k spacing
+        double res=0.0;
+        Integrate_using_Chebyshev(IDk.lgkmin, IDk.lgkmax, -IDk.pmax, 1.0, 1.0,
+                                    func_kval,
+                                    &IDk, &IDk.neval, &res);
+
+        // Even spacing in logz space
+        vector<double> zvec(parameters.zpts);
+        init_xarr(zstart, zend, &zvec[0], parameters.zpts, 1);
+
+        // Create output controller object (Contains data and all output methods)
+        //Aniso_heating_controller output_controller(zvec, IDk, cosmos);
+        Aniso_Snew_controller output_controller(zvec, IDk, cosmos);
+        output_controller.set_power_spectrum(SPDE_pars.def_PDE_vars.nS,
+                                             SPDE_pars.def_PDE_vars.nrun,
+                                             SPDE_pars.def_PDE_vars.k0,
+                                             SPDE_pars.def_PDE_vars.A0);
+
+         // Create Anisotropies object (contains solver methods)
+         double A0=SPDE_pars.def_PDE_vars.A0;
+         double nS=SPDE_pars.def_PDE_vars.nS;
+         double n_run=SPDE_pars.def_PDE_vars.nrun;
+         double k0=SPDE_pars.def_PDE_vars.k0;
+         Anisotropies Aniso = Anisotropies(cosmos);
+         Aniso.set_power_spectrum(nS, n_run, k0, A0);
+         Aniso.set_perturbation_mode(parameters.pertmode);
+         Aniso.set_verbosity_anisotropy(parameters.verbosity);
+         Aniso.kv=1.0;
+
+#ifdef OPENMP_ACTIVATED
+#pragma omp parallel for ordered default(none), schedule(dynamic,1), shared(Aniso, IDk, output_controller, cout, parameters, cosmos, SPDE_pars)
+#endif
+        for (int i=0; i<(int)IDk.kvals.size(); i++)
+        {
+            // Create output vector
+            vector<double> solution_data;
+            // Run simulation
+            for (int j=0; j<(int)output_controller.get_zvec().size(); j++)
+            {
+                solution_data.push_back( Aniso.Snew_approx(output_controller.get_zvec()[j], IDk.kvals[i]) );
+            }
+
+            // Add data to output controller
+            output_controller.add_run(solution_data, i);
+
+            // Print out status update
+            // (will be slightly out of order, but gives an idea of time)
+            cout << " " << i+1 << "/" << (int)IDk.kvals.size() << "~"
+                 << 100*(i+1)/(int)IDk.kvals.size() << "%" << endl;
+        }
+
+        output_controller.perform_k_integration();
+        //output_controller.fill_with_TC(parameters.TC_cutoff);
         output_controller.integrated_outputs(parameters.path + "int." + parameters.addname);
-        output_controller.dQ_dz_table(parameters.path + "dQdz." + parameters.addname);
+        cout << output_controller.total_y()
+             << " " << output_controller.total_mu()
+             << endl;
+        //output_controller.dQ_dz_table(parameters.path + "dQdz." + parameters.addname);
     }
 
     else if(parameters.runmode=="Heat_approx")
@@ -503,22 +577,142 @@ int main(int narg, char *args[])
         IDk.lgkmax=log(parameters.kmax/const_Mpc);
 
         // Even spacing in logz space
-        int num_z_points = 3000;
-        vector<double> zvec(num_z_points);
-        init_xarr(zstart, zend, &zvec[0], num_z_points, 1);
+        vector<double> zvec(parameters.zpts);
+        init_xarr(zstart, zend, &zvec[0], parameters.zpts, 1);
 
         Aniso_heating_controller output_controller(zvec, IDk, cosmos);
+        //Aniso_Snew_controller output_controller(zvec, IDk, cosmos);
         output_controller.set_power_spectrum(SPDE_pars.def_PDE_vars.nS,
                                              SPDE_pars.def_PDE_vars.nrun,
-                                             SPDE_pars.def_PDE_vars.k0/const_Mpc);
+                                             SPDE_pars.def_PDE_vars.k0,
+                                             SPDE_pars.def_PDE_vars.A0);
 
-        output_controller.fill_with_TC();
+        output_controller.fill_with_TC(0);
         output_controller.integrated_outputs(parameters.path + "int." + parameters.addname);
-        output_controller.dQ_dz_table(parameters.path + "dQdz." + parameters.addname);
+        cout << output_controller.total_y()
+             << " " << output_controller.total_mu()
+             << endl;
+        //output_controller.dQ_dz_table(parameters.path + "dQdz." + parameters.addname);
+    }
+    //=======================================================================================
+    else if(parameters.runmode=="GW_transfer")
+    {
+        print_message(" Starting GW transfer computation");
+
+        parameters.path+="GW.";
+
+        GW_evol *GW_obj = new GW_evol();
+        GW_obj->init(cosmos, parameters.zpts, parameters.k, false);
+        GW_obj->verbosity = 2;
+        GW_obj->solve_till_convergence();
+        GW_obj->write_output(parameters.path + parameters.addname);
+        GW_obj->write_run_json(parameters.path + parameters.addname);
+        delete GW_obj;
     }
 
+    else if(parameters.runmode=="GW_transfer_today")
+    {
+        print_message(" Starting GW transfer computation");
+
+        parameters.path+="GW.";
+
+        // Even spacing in logk space
+        vector<double> kvec(parameters.kpts);
+        init_xarr(parameters.kmin, parameters.kmax, &kvec[0], parameters.kpts, 1, 0);
+
+        vector<double> h_vec(parameters.kpts);
+        vector<double> hprime_vec(parameters.kpts);
+        vector<double> h_damp_vec(parameters.kpts);
+        vector<double> hprime_damp_vec(parameters.kpts);
+
+        GW_evol* GW_solvers = new GW_evol[omp_get_max_threads()];
+
+#ifdef OPENMP_ACTIVATED
+#pragma omp parallel for ordered default(none), \
+        schedule(dynamic,1), \
+        shared(cout, parameters, cosmos, kvec, h_vec, hprime_vec, h_damp_vec, hprime_damp_vec, GW_solvers)
+#endif
+        for (int i=0; i<(int)kvec.size(); i++)
+        {
+            if ((i+1)%100 == 0)
+                cout << i+1 << "/" << kvec.size() << endl;
+
+            GW_evol* GW_obj = &GW_solvers[omp_get_thread_num()];
+            GW_obj->init(cosmos, parameters.zpts, kvec[i], true);
+            GW_obj->solve_till_convergence();
+
+            h_vec[i] = GW_obj->free_h_vals[parameters.zpts-1];
+            hprime_vec[i] = GW_obj->free_hprime_vals[parameters.zpts-1];
+            h_damp_vec[i] = GW_obj->h_vals[parameters.zpts-1];
+            hprime_damp_vec[i] = GW_obj->hprime_vals[parameters.zpts-1];
+        }
+        delete[] GW_solvers;
+
+        ofstream ofile;
+        string fname = parameters.path + parameters.addname + ".dat";
+        ofile.open(fname.c_str());
+        if(!ofile) throw_error("GW_evol::write_output", "Unable to open output file " + fname, 1);
+        ofile.precision(16);
+
+        ofile << "# k\\,[\\rm\\,Mpc^{-1}]"
+              << " h_{\\rm\\,free} h'_{\\rm\\,free}"
+              << " h^{\\rm\\,envelope}_{\\rm\\,free} h'^{\\rm\\,envelope}_{\\rm\\,free}"
+              << " h_{\\rm\\,damp} h'_{\\rm\\,damp}"
+              << " h^{\\rm\\,envelope}_{\\rm\\,damp} h'^{\\rm\\,envelope}_{\\rm\\,damp}"
+              << endl;
+        for (int i=0; i<parameters.kpts; i++)
+        {
+            ofile << kvec[i]
+                  << " " << h_vec[i]
+                  << " " << hprime_vec[i]
+                  << " " << h_damp_vec[i]
+                  << " " << hprime_damp_vec[i]
+                  << endl;
+        }
+        ofile.close();
+        kvec.clear();
+        h_vec.clear();
+        hprime_vec.clear();
+        h_damp_vec.clear();
+        hprime_damp_vec.clear();
+    }
+
+    else if(parameters.runmode=="GW_transfer_grid")
+    {
+        print_message(" Starting GW transfer computation");
+
+        parameters.path+="GW.";
+
+        // Even spacing in logk space
+        vector<double> kvec(parameters.kpts);
+        init_xarr(parameters.kmin, parameters.kmax, &kvec[0], parameters.kpts, 1, 0);
+
+        GW_evol* GW_solvers = new GW_evol[omp_get_max_threads()];
+
+#ifdef OPENMP_ACTIVATED
+#pragma omp parallel for ordered default(none), schedule(dynamic,1), shared(cout, parameters, cosmos, kvec, GW_solvers)
+#endif
+        for (int i=0; i<(int)kvec.size(); i++)
+        {
+            if ((i+1)%100 == 0)
+                cout << i+1 << "/" << kvec.size() << endl;
+
+            GW_evol* GW_obj = &GW_solvers[omp_get_thread_num()];
+            GW_obj->init(cosmos, parameters.zpts, kvec[i]);
+            GW_obj->solve_till_convergence();
+            GW_obj->write_reduced_output(parameters.path + "k" + int_to_string(i) + "." + parameters.addname);
+            GW_obj->write_run_json(parameters.path + "k" + int_to_string(i) + "." + parameters.addname);
+        }
+        delete[] GW_solvers;
+        kvec.clear();
+    }
+
+    else if(parameters.runmode=="GW_transfer_window")
+    {
+        generate_GW_window();
+    }
     //=======================================================================================
-    else if(parameters.runmode=="Aniso_sing")
+    else if(parameters.runmode=="Aniso_sing_old")
     {
         print_message(" Starting perturbation computation");
 
@@ -548,7 +742,7 @@ int main(int narg, char *args[])
                                           false); // [TODO] implement sing+fast
     }
 
-    else if(parameters.runmode=="Aniso")
+    else if(parameters.runmode=="Aniso_old")
     {
         print_message(" Starting perturbation computation");
         if (parameters.kpts == 1)
@@ -584,7 +778,7 @@ int main(int narg, char *args[])
     }
 
     //=======================================================================================
-    else if(parameters.runmode=="Aniso_ampl")
+    else if(parameters.runmode=="Aniso_ampl_old")
     {
         print_message(" Starting perturbation computation for mode amplitude");
 
@@ -692,7 +886,7 @@ int main(int narg, char *args[])
     }
 
     //=======================================================================================
-    else if(parameters.runmode=="Aniso_regs")
+    else if(parameters.runmode=="Aniso_regs_old")
     {
         print_message(" Starting perturbation computation for different k-ranges");
 
@@ -828,7 +1022,7 @@ int main(int narg, char *args[])
     }
 
     //=======================================================================================
-    else if(parameters.runmode=="Approx")
+    else if(parameters.runmode=="Approx_old")
     {
         print_message(" Starting computation for heating approximations");
         parameters.path+="dQdz"+parameters.addname;

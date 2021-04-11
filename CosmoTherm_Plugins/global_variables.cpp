@@ -11,9 +11,10 @@ struct Parameters_form_initfile {
     int verbosity;                   // level of messages printed while running
 
     int pertmode;                    // for anisotropy computations
-    int lmax, kpts;
+    int lmax, kpts, zpts;
     double k, kmin, kmax;            // in Mpc^-1
     int aniso_fast;
+    double TC_cutoff;                // cutoff < 0 means no TC limit applied
 
     //==============================================================================================
     // cosmological parameter structure as defined in Cosmos.h --> Class Cosmos

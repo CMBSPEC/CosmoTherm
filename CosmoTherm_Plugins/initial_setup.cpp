@@ -227,6 +227,9 @@ void read_startup_data_parser(string filename,
     parser_read(pfc, "anisotropy lmax", ival, found, show_params);
     if(found) inp.lmax=ival;
 
+    parser_read(pfc, "anisotropy zpts", ival, found, show_params);
+    if(found) inp.zpts=ival;
+
     parser_read(pfc, "anisotropy kpts", ival, found, show_params);
     if(found) inp.kpts=ival;
 
@@ -241,6 +244,9 @@ void read_startup_data_parser(string filename,
 
     parser_read(pfc, "run anisotropies fast", ival, found, show_params);
     if(found) inp.aniso_fast=ival;
+
+    parser_read(pfc, "TC limit cutoff", dval, found, show_params);
+    if(found) inp.TC_cutoff=dval;
 
     //==============================================================================================
     // cosmological parameters
