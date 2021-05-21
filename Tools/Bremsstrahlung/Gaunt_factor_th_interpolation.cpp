@@ -194,7 +194,7 @@ double compute_Gaunt_th_interpolated(double The, double x, Gaunt_factor_th_table
     GT.search_ind_The=get_start_index_interpol(logThe, GT.lThearr, nint);
 
     // interpolate along p1 direction first
-    double y, dy;
+    double y;
     static vector<double> Gw(nint);
     int The_index=GT.search_ind_The;
 
@@ -207,7 +207,7 @@ double compute_Gaunt_th_interpolated(double The, double x, Gaunt_factor_th_table
     }
     
     // now do a simple interpolation along w direction
-    y=do_interpol(logx, &GT.lxarr[GT.search_ind_x], &Gw[0]); dy=0;
+    y=do_interpol(logx, &GT.lxarr[GT.search_ind_x], &Gw[0]);
 //    polint_JC(&GT.lxarr[GT.search_ind_x], &Gw[0], nint, logx, nint-1, &y, &dy);
 
     return exp(y);

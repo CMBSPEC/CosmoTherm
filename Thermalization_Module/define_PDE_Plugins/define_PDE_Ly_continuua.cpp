@@ -192,8 +192,8 @@ void add_Lyc_absorption(double z,
     double Ne=V.Ne, Np=V.Np;
     double Tg=V.Tg, Te=V.Te, Drho=V.Drho;
 
-    double NHI1s =define_PDE::Get_NHI1s();
-    double NHeI1s=define_PDE::Get_NHeI1s(), NHeII1s=define_PDE::Get_NHeII1s();
+    double NHI1s =V.Get_NHI1s();
+    double NHeI1s=V.Get_NHeI1s(), NHeII1s=V.Get_NHeII1s();
     
     double NHI1s_gT=Ne*Np*gHI1s_eq(Te);
     double NHeI1s_gT=Ne*V.NHeII*gHeI1s_eq(Te), NHeII1s_gT=Ne*V.NHeIII*gHeII1s_eq(Te);
@@ -339,8 +339,8 @@ void output_Lyc_info(ofstream &file, double z,
 {
     double Ne=V.Ne, Np=V.Np, Te=V.Te;
 
-    double NHI1s =define_PDE::Get_NHI1s();
-    double NHeI1s=define_PDE::Get_NHeI1s(), NHeII1s=define_PDE::Get_NHeII1s();
+    double NHI1s =V.Get_NHI1s();
+    double NHeI1s=V.Get_NHeI1s(), NHeII1s=V.Get_NHeII1s();
 
     double NHI1s_eq=Ne*Np*gHI1s_eq(Te);
     double NHeI1s_eq=Ne*V.NHeII*gHeI1s_eq(Te), NHeII1s_eq=Ne*V.NHeIII*gHeII1s_eq(Te);

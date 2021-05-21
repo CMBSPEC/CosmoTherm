@@ -470,79 +470,123 @@ struct vars_PDE_def
         dXHI1s_dz_phot=dXHeI1s_dz_phot=dXHeII1s_dz_phot=0.0;
         dXHI1s_dz_phot_Drho=dXHeI1s_dz_phot_Drho=dXHeII1s_dz_phot_Drho=0.0;
     }
+
+    //==============================================================================================
+    // initialization
+    //==============================================================================================
+    void init(double zs, double ze, double xmin,
+              Cosmos &cosm, inputs_def_PDE startup,
+              double &Drho_rho, bool Sac_on, bool show_mess=0);
+
+    vars_PDE_def(double zs, double ze, double xmin,
+                 Cosmos &cosm, inputs_def_PDE startup,
+                 double &Drho_rho, bool Sac_on, bool show_mess=0)
+    {
+        vars_PDE_def();
+        init(zs, ze, xmin, cosm, startup, Drho_rho, Sac_on, show_mess);
+    }
+
+    //==============================================================================================
+    // important functions for update
+    //==============================================================================================
+    void update_densities(double z, double XHI=-1.0, double XHeI=-1.0, double XHeII=-1.0);
+    void update_temperatures(double z, double Drho);
+    void update_ye(double z, double Dz);
+    void update_DGi_Integrals(const vector<double> &xarr, const vector<double> &yarr);
+
+    //==============================================================================================
+    // access some variables
+    //==============================================================================================
+    double Get_Te() const { return Te; }
+    double Get_Tz() const { return Tz; }
+    double Get_Tg() const { return Tg; }
+    double Get_Te_Tg() const { return Get_Te()/Get_Tg(); } // == Te/Tg
+    double Get_Tg_fac() const { return Tg_fac; }
+
+    //==============================================================================================
+    // integrals over numerical solution
+    //==============================================================================================
+    // fractional number density in current distortion
+    double Get_DG21_G21() const { return DG21/G21_Int_pl; }
+
+    // fractional energy density in current distortion
+    double Get_DG31_G31() const { return DG31/G31_Int_pl; }
+
+    // fractional energy density in current distortion ONLY
+    double Get_Drho_rho_d() const { return (3.0*Get_DG31_G31()-4.0*Get_DG21_G21())/3.0; }
+
+    // effective chemical potential mu=(3 DE_E-4DN_N)/kappa^c
+    double Get_mueff() const { return (3.0*Get_DG31_G31()-4.0*Get_DG21_G21())/kappa_Int_pl; }
+
+    //==============================================================================================
+    // effective temperature with respect to rho
+    //==============================================================================================
+    double Get_Tg_eff_rho() const { return Get_Tg()*pow(1.0+Get_DG31_G31(), 0.25); }
+
+    //==============================================================================================
+    // effective temperature with respect to N
+    //==============================================================================================
+    double Get_Tg_eff_N() const {return Get_Tg()*pow(1.0+Get_DG21_G21(), 1.0/3.0);}
+
+    double Get_DTg_eff_N() const // JC mod May, 2015
+    {
+        double del=Get_DG21_G21();
+
+        if(fabs(del) < 1.0e-4)
+            return Get_Tg()*del/3.0*( 1.0-del/3.0*(1.0-del*(5.0/9.0-10.0/27.0*del)) );
+
+        return Get_Tg()*( pow(1.0+del, 1.0/3.0)-1.0 );
+    }
+
+    //==============================================================================================
+    // y-parameters
+    //==============================================================================================
+    double Get_ye() const { return ye; }             // == int The * Ne sigT c dt
+    double Get_Dye() const { return Dye; }           // == int (The-Thg) * Ne sigT c dt
+    double Get_yg() const { return yg; }             // == int Thg * Ne sigT c dt
+    double Get_dyg_dlnz() const { return dyg_dlnz; } // == Thg * Ne sigT c / H
+    double Get_Drhoe() const { return Drho; }        // JC mod Oct 14th, 2013: this is more accurate
+
+    //==============================================================================================
+    // densities
+    //==============================================================================================
+    double Get_Xe() const { return Xe; }
+    double Get_Xp() const { return Xp; }
+    double Get_XHI() const { return XHI; }
+    double Get_XHeI() const { return XHeI; }
+    double Get_XHeII() const { return XHeII; }
+    double Get_XHeIII() const { return XHeIII; }
+
+    double Get_Ne() const { return Ne; }
+    double Get_Np() const { return Np; }
+    double Get_NHI() const { return NHI; }
+    double Get_NHeI() const { return NHeI; }
+    double Get_NHeII() const { return NHeII; }
+    double Get_NHeIII() const { return NHeIII; }
+
+    double Get_XHI1s() const { return XHI; }
+    double Get_XHeI1s() const { return XHeI; }
+    double Get_XHeII1s() const { return XHeII; }
+    double Get_NHI1s() const { return NHI; }
+    double Get_NHeI1s() const { return NHeI; }
+    double Get_NHeII1s() const { return NHeII; }
+
+    //==============================================================================================
+    // initial energy and number densities of photons etc
+    //==============================================================================================
+    double Get_Tg_i() const { return Tg_in; }
+    double Get_Tg_rho_i() const { return Tg_rho_in; }
+    double Get_Tg_N_i() const { return Tg_N_in; }
+    double Get_DTg_Tz_i() const { return DTg_Tz_in; }
+    double Get_DTg_rho_Tz_i() const { return DTg_rho_Tz_in; }
+    double Get_DTg_N_Tz_i() const { return DTg_N_Tz_in; }
+    double Get_DT_Tg_shift_tot() const { return DT_Tg_shift_tot; }
+
+    // Ly-c net rate correction
+    double Get_dXHI1s_dz_phot() const { return dXHI1s_dz_phot; }
+    double Get_dXHeI1s_dz_phot() const { return dXHeI1s_dz_phot; }
+    double Get_dXHeII1s_dz_phot() const { return dXHeII1s_dz_phot; }
 };
-
-//==================================================================================================
-//
-// to directly access computational settings from structures
-//
-//==================================================================================================
-const inputs_def_PDE& Get_inputs_def_PDE();
-const initial_def_PDE_vars& Get_initial_def_PDE();
-const derived_def_PDE_vars& Get_derived_def_PDE();
-vars_PDE_def& Get_def_PDE();
-void Set_vars_PDE_def(vars_PDE_def& DEF);
-
-//==================================================================================================
-//
-// access to PDE data
-//
-//==================================================================================================
-namespace define_PDE
-{
-    double Get_Te();
-    double Get_Tz();
-    double Get_Tg();
-    double Get_Te_Tg();       // == Te/Tg
-    double Get_Tg_fac();
-    double Get_Tg_eff_rho();
-    double Get_Tg_eff_N();
-    double Get_DTg_eff_N();   // JC mod Oct 14th, 2013
-    double Get_DG21_G21();    // fractional number density in current distortion
-    double Get_DG31_G31();    // fractional energy density in current distortion
-    double Get_Drho_rho_d();  // fractional energy density in current distortion ONLY
-    double Get_mueff();       // effective chemical potential mu=(3 DE_E-4DN_N)/kappa^c
-    double Get_ye();          // == int The * Ne sigT c dt
-    double Get_Dye();         // == int (The-Thg) * Ne sigT c dt
-    double Get_yg();          // == int Thg * Ne sigT c dt
-    double Get_dyg_dlnz();    // == Thg * Ne sigT c / H
-    double Get_Drhoe();
-    
-    double Get_Xe();          // access fractions
-    double Get_Xp();
-    double Get_XHI();
-    double Get_XHeI();
-    double Get_XHeII();
-    double Get_XHeIII();
-
-    double Get_Ne();          // access densities
-    double Get_Np();
-    double Get_NHI();
-    double Get_NHeI();
-    double Get_NHeII();
-    double Get_NHeIII();
-
-    double Get_XHI1s();       // access ground states
-    double Get_XHeI1s();
-    double Get_XHeII1s();
-    double Get_NHI1s();
-    double Get_NHeI1s();
-    double Get_NHeII1s();
-
-    double Get_dXHI1s_dz_phot();            // HI Ly-c net rate correction
-    double Get_dXHeI1s_dz_phot();           // HeI Ly-c net rate correction
-    double Get_dXHeII1s_dz_phot();          // HeII Ly-c net rate correction
-
-    double Get_Tg_i();
-    double Get_Tg_rho_i();
-    double Get_Tg_N_i();
-    double Get_DTg_Tz_i();
-    double Get_DTg_rho_Tz_i();
-    double Get_DTg_N_Tz_i();
-    double Get_DT_Tg_shift_tot();
-    
-    vector<double> & Get_Kx();
-}
 
 //==================================================================================================
 //
@@ -551,12 +595,8 @@ namespace define_PDE
 //==================================================================================================
 double compute_N_g(double Tg, double G21=2.404113806319189);
 double compute_rho_g(double Tg, double G31=6.493939402266829);
-
-void update_ye(double z, double Dz);
-double compute_Drho_rho(double ze, double z);
-double compute_DHz_Hz(double ze, double z);
-
-void update_DGi_Integrals(const vector<double> &xarr, const vector<double> &yarr);
+double compute_Drho_rho(vars_PDE_def &DEF, double ze, double z);
+double compute_DHz_Hz(vars_PDE_def &DEF, double ze, double z);
 
 //==================================================================================================
 //
@@ -567,22 +607,24 @@ void update_DGi_Integrals(const vector<double> &xarr, const vector<double> &yarr
 //==================================================================================================
 // set initial data and functions and initial condition for Te
 //==================================================================================================
-void initialze_PDE_def_vars(double zs, double ze,
-                            const vector<double> &xa, vector<double> &ya,
-                            Cosmos &cosm, const inputs_def_PDE &startup,
-                            double &Drho_rho, bool Sac_on, bool show_mess=1);
+void initialze_x_vars(vars_PDE_def &DEF,
+                      const vector<double> &xa, vector<double> &ya,
+                      bool show_mess);
 
-void reinitialize_PDE_def_vars(const vector<double> &xa,
-                               vector<double> &ya, double zrein,
+void reinitialize_vars_PDE_def(vars_PDE_def &DEF, double zrein, 
+                               const vector<double> &xa, vector<double> &ya,
                                bool show_mess);
 
-void initialze_PDE_Integral_weights(const vector<double> &xa, const vector<double> &Int_li);
+void initialze_PDE_Integral_weights(vars_PDE_def &DEF,
+                                    const vector<double> &xa,
+                                    const vector<double> &Int_li);
 
 void PDE_CODE_def(int neq, double z,
                   const vector<double> &xi, 
                   vector<double> &yi, 
                   double Drho,
                   double XHI, double XHeI, double XHeII,
+                  vars_PDE_def &DEF,
                   PDE_Stepper_Data &PDE_D,
                   double *f, int col);
 
@@ -595,6 +637,7 @@ void PDE_CODE_def_no_Drho(int neq, double z,
                           const vector<double> &xi,
                           vector<double> &yi,
                           double Drho,
+                          vars_PDE_def &DEF,
                           PDE_Stepper_Data &PDE_D,
                           double *f, int col);
 
@@ -610,7 +653,7 @@ void PDE_CODE_def_no_Drho(int neq, double z,
 void load_source_functions(double Axi, vector<string> &sources);
 void load_source_functions_all(double Axi, string sources);
 
-void initialze_PDE_def_vars_CKS(int mode, 
+void initialze_PDE_def_vars_CKS(vars_PDE_def &DEF, int mode,
                                 const vector<double> &xa, 
                                 vector<double> &ya, 
                                 Cosmos &cosm, double zs, double ze,
@@ -621,6 +664,7 @@ void PDE_CODE_def_CKS(int neq, double z,
                       const vector<double> &xi, 
                       vector<double> &yi, 
                       double Drho,
+                      vars_PDE_def &DEF,
                       PDE_Stepper_Data &PDE_D,
                       double *f, int col);
 
@@ -629,8 +673,13 @@ void PDE_CODE_def_CKS(int neq, double z,
 // Define ODE for problem of global energetics
 //
 //==================================================================================================
-void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col);
+void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col, void *p);
 
+//==================================================================================================
+//
+// For atomic emission routines
+//
+//==================================================================================================
 void include_level_departure_on();
 void include_level_departure_off();
 void include_departure_BB_on();
@@ -671,8 +720,8 @@ struct Distortion_solution
 void PDE_CODE_def_late(int neq, double z,
                        const Distortion_solution &DS_in,
                        Distortion_solution &DS_out,
+                       vars_PDE_def &DEF,
                        double Drho, double XHI, double XHeI, double XHeII,
-                       PDE_Stepper_Data &PDE_D,
                        double *y, double *f, int col);
 
 //==================================================================================================

@@ -1,9 +1,10 @@
 //==================================================================================================
 // setup for frequecy-dependent functions to improve performance
 //==================================================================================================
-void initialze_PDE_def_vars_x(int emission_mode, const vector<double> &xa,
-                              vars_PDE_def &DEF, bool show_mess)
+void initialze_PDE_def_vars_x(vars_PDE_def &DEF, const vector<double> &xa, bool show_mess)
 {
+    int emission_mode=DEF.inputs.initial.emission_mode;
+
     if(show_mess) cout << " initialze_PDE_def_vars_x:: entering x-dependent setup." << endl;
     
     //==============================================================================================
@@ -55,12 +56,13 @@ void initialze_PDE_def_vars_x(int emission_mode, const vector<double> &xa,
 void compute_derived_vars_and_update_settings(double zs, double ze,
                                               double &Drho_rho,
                                               Cosmos &cosm,
-                                              inputs_def_PDE &startup, double xmin)
+                                              inputs_def_PDE &startup,
+                                              double xmin)
 {
     //==============================================================================================
     // general parameters
     //==============================================================================================
-    const initial_def_PDE_vars inpI=startup.initial;
+    const initial_def_PDE_vars &inpI=startup.initial;
     int heating_mode=inpI.heating_mode;
     
     //==============================================================================================
@@ -249,22 +251,66 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
 }
 
 //==================================================================================================
-void compute_all_runtime_parameters_and_initial_distortion(double zs, double Drho_rho,
-                                                           const inputs_def_PDE &inp,
-                                                           const vector<double> &xa,
-                                                           vector<double> &ya,
-                                                           Cosmos &cosm, vars_PDE_def &DEF,
-                                                           bool show_mess)
+void set_initial_distortion(const vars_PDE_def &DEF, const vector<double> &xa, vector<double> &ya)
 {
     //==============================================================================================
     // general parameters
     //==============================================================================================
+    const inputs_def_PDE &inp=DEF.inputs;
+    int heating_mode=inp.initial.heating_mode;
+
+    //==============================================================================================
+    //
+    // initial spectrum
+    //
+    //==============================================================================================
+    int nx=xa.size();
+    for(int i=0; i<nx; i++) ya[i]=0.0; // no distortion
+
+    if(heating_mode==6) // const mu with x==xe
+    {
+        double mu_in=inp.initial.mu_in;
+
+        for(int i=0; i<nx; i++)
+        {
+            double xg=xa[i], xe=DEF.Tg_fac*xa[i];
+            // Dn = 1/[exp(xe+mu)-1] - 1/[exp(x)-1]
+            ya[i]=( exp(-mu_in)/one_minus_exp_mx(xe+mu_in)-exp(xe-xg)/one_minus_exp_mx(xg) )*exp(-xe);
+        }
+    }
+
+    if(heating_mode==9) // injection at x0 using a narrow Gaussian
+    {
+        double xinj=inp.initial.xinj, sig_inj=inp.derived.sig_inj;
+        double DN_inj=G21_Int_pl*inp.initial.DN_N_inj;
+
+        for(int i=0; i<nx; i++)
+        {
+            double x=xa[i];
+            ya[i]=DN_inj/pow(x, 2)*Gaussian(x, xinj, sig_inj);
+        }
+
+        cout << " Dn_max= " << DN_inj/pow(xinj, 2) * Gaussian(xinj, xinj, sig_inj) << endl;
+    }
+
+    return;
+}
+
+//==================================================================================================
+void compute_initial_runtime_parameters(double zs, double Drho_rho,
+                                        vars_PDE_def &DEF,
+                                        bool show_mess)
+{
+    //==============================================================================================
+    // general parameters
+    //==============================================================================================
+    const inputs_def_PDE &inp=DEF.inputs;
     int heating_mode=inp.initial.heating_mode;
     
     //==============================================================================================
     // compute the initial temperature and rescale if requested
     //==============================================================================================
-    double Tz=cosm.TCMB(zs), Teff=Tz/pow(1.0+Drho_rho, 0.25), Te;
+    double Tz=DEF.cosm->TCMB(zs), Teff=Tz/pow(1.0+Drho_rho, 0.25), Te;
     
     if(DEF.runflags.rescale_Tg) {
         DEF.Tg_fac=Teff/Tz;
@@ -274,51 +320,22 @@ void compute_all_runtime_parameters_and_initial_distortion(double zs, double Drh
         DEF.Tg_fac=1.0;
         Te=Tz;
     }
-    
-    //==============================================================================================
-    //
-    // initial spectrum
-    //
-    //==============================================================================================
-    int nx=xa.size();
-    for(int i=0; i<nx; i++) ya[i]=0.0; // no distortion
-    
+
     if(heating_mode==6) // const mu with x==xe
     {
         double mu_in=inp.initial.mu_in;
         Teff=Tz/pow(1.-1.110626535*mu_in + 0.7599088773*mu_in*mu_in, 0.25); // 2. order approx
         DEF.Tg_fac=Teff/Tz;
         Te=Tz;
-        
-        for(int i=0; i<nx; i++)
-        {
-            double xg=xa[i], xe=DEF.Tg_fac*xa[i];
-            // Dn = 1/[exp(xe+mu)-1] - 1/[exp(x)-1]
-            ya[i]=( exp(-mu_in)/one_minus_exp_mx(xe+mu_in)-exp(xe-xg)/one_minus_exp_mx(xg) )*exp(-xe);
-        }
     }
-    
-    if(heating_mode==9) // injection at x0 using a narrow Gaussian
-    {
-        double xinj=inp.initial.xinj, sig_inj=inp.derived.sig_inj;
-        double DN_inj=G21_Int_pl*inp.initial.DN_N_inj;
-        
-        for(int i=0; i<nx; i++)
-        {
-            double x=xa[i];
-            ya[i]=DN_inj/pow(x, 2)*Gaussian(x, xinj, sig_inj);
-        }
-        
-        cout << " Dn_max= " << DN_inj/pow(xinj, 2) * Gaussian(xinj, xinj, sig_inj) << endl;
-    }
-    
+
     //==============================================================================================
     //
     // update simple functions and starting values for solver
     //
     //==============================================================================================
-    update_densities(zs, DEF);
-    update_temperatures(zs, DEF, Te/Tz/DEF.Tg_fac-1.0);
+    DEF.update_densities(zs);
+    DEF.update_temperatures(zs, Te/Tz/DEF.Tg_fac-1.0);
     
     DEF.Tg_in=Teff/(1.0+zs);
     DEF.Tg_rho_in=Teff/(1.0+zs);
@@ -337,7 +354,7 @@ void compute_all_runtime_parameters_and_initial_distortion(double zs, double Drh
     //==============================================================================================
     if(show_mess)
     {
-        cout << " compute_all_runtime_parameters_and_initial_distortion():" << endl;
+        cout << " compute_initial_runtime_parameters():" << endl;
         cout << " initial Tg = " << DEF.Tg  << " Te= " << DEF.Te
              << " Te/Tg= " << DEF.rho << " Drho==DTe/Tg = " << DEF.Drho
              << " DT_eff/Tz= " << Teff/Tz-1.0 << endl;
@@ -349,53 +366,44 @@ void compute_all_runtime_parameters_and_initial_distortion(double zs, double Drh
 }
 
 //==================================================================================================
-void initialze_PDE_def_vars(double zs, double ze,
-                            const vector<double> &xa, vector<double> &ya,
-                            Cosmos &cosm, const inputs_def_PDE &startup,
-                            double &Drho_rho, bool Sac_on, bool show_mess)
+void vars_PDE_def::init(double zs, double ze, double xmin,
+                        Cosmos &cosm, inputs_def_PDE startup,
+                        double &Drho_rho, bool Sac_on, bool show_mess)
 {
-    vars_PDE_def &DEF=Get_def_PDE();
-
     //==============================================================================================
     // set pointer to Cosmos object, which was initialized outside
     //==============================================================================================
+    vars_PDE_def &DEF=*this;
     DEF.cosm=&cosm;
 
     //==============================================================================================
     // update startup parameters according to settings and compute derived parameters
     //==============================================================================================
-    inputs_def_PDE startup_copy=startup;
-    compute_derived_vars_and_update_settings(zs, ze, Drho_rho, cosm, startup_copy, xa[0]);
+    compute_derived_vars_and_update_settings(zs, ze, Drho_rho, cosm, startup, xmin);
 
     // copy everything after changing settings
-    DEF.inputs=startup_copy;
+    DEF.inputs=startup;
     DEF.inputs_set=1;
-    
+
     //==============================================================================================
     // compute estimate for total Drho/rho [has to be done after setting startup data]
     //==============================================================================================
-    double Drho_rho_est=compute_Drho_rho(ze, zs);
+    double Drho_rho_est=compute_Drho_rho(DEF, ze, zs);
     if(Drho_rho==1.0e+300) Drho_rho=Drho_rho_est;
-    
+
     // save info if photon injection case
     if(DEF.inputs.initial.heating_mode==2 || 9) DEF.inputs.derived.Drho_rho_inj=Drho_rho;
-    
-    //==============================================================================================
-    // setup for frequency-dependent functions
-    //==============================================================================================
-    initialze_PDE_def_vars_x(startup.initial.emission_mode, xa, DEF, show_mess);
-    
+
     //==============================================================================================
     // for cosmological dissipation problem
     //==============================================================================================
     if(!Sac_on) source_Sac_ptr=source_Sac_zero; //1.58689e-09
     else source_Sac_ptr=source_Sac_heat;
-    
+
     //==============================================================================================
-    // compute local variables for run in DEF structure and also initialize spectrum
+    // compute initial runtime parameters needed for simplest computations
     //==============================================================================================
-    compute_all_runtime_parameters_and_initial_distortion(zs, Drho_rho, DEF.inputs,
-                                                          xa, ya, cosm, DEF, show_mess);
+    compute_initial_runtime_parameters(zs, Drho_rho, DEF, show_mess);
 
     //==============================================================================================
     // display input variables and derived parameters as needed
@@ -407,23 +415,40 @@ void initialze_PDE_def_vars(double zs, double ze,
         //exit(0);
         //wait_f_r();
     }
-    
+
     return;
 }
 
 //==================================================================================================
-void reinitialize_PDE_def_vars(const vector<double> &xa,
-                               vector<double> &ya, double zrein,
+void initialze_x_vars(vars_PDE_def &DEF,
+                      const vector<double> &xa, vector<double> &ya,
+                      bool show_mess)
+{
+    //==============================================================================================
+    // setup for frequency-dependent functions
+    //==============================================================================================
+    initialze_PDE_def_vars_x(DEF, xa, show_mess);
+
+    //==============================================================================================
+    // initialize distortion
+    //==============================================================================================
+    set_initial_distortion(DEF, xa, ya);
+
+    return;
+}
+
+//==================================================================================================
+void reinitialize_vars_PDE_def(vars_PDE_def &DEF, double zrein,
+                               const vector<double> &xa, vector<double> &ya,
                                bool show_mess)
 {
-    vars_PDE_def &DEF=Get_def_PDE();
     int nx=xa.size();
     
     //==============================================================================================
     // temperature solutions at zrein
     //==============================================================================================
-    double Tz=DEF.Tz, Tg_old=DEF.Tg, Teff=define_PDE::Get_Tg_eff_N();
-    double DTref_Tg=define_PDE::Get_DTg_eff_N()/Tg_old;
+    double Tz=DEF.Tz, Tg_old=DEF.Tg, Teff=DEF.Get_Tg_eff_N();
+    double DTref_Tg=DEF.Get_DTg_eff_N()/Tg_old;
 
     // rescale temperature Tg --> Tg* = Teff_Num (set by number conservation)
     double Tref=Teff;
@@ -461,8 +486,8 @@ void reinitialize_PDE_def_vars(const vector<double> &xa,
     //==============================================================================================
     // update simple functions
     //==============================================================================================
-    update_densities(zrein, DEF, define_PDE::Get_XHI(), define_PDE::Get_XHeI(), define_PDE::Get_XHeII());
-    update_temperatures(zrein, DEF, (DEF.Drho-DTref_Tg)/(1.0+DTref_Tg) ); // JC: checked May 2015
+    DEF.update_densities(zrein, DEF.Get_XHI(), DEF.Get_XHeI(), DEF.Get_XHeII());
+    DEF.update_temperatures(zrein, (DEF.Drho-DTref_Tg)/(1.0+DTref_Tg) ); // JC: checked May 2015
     
     //==============================================================================================
     if(show_mess)
@@ -479,10 +504,8 @@ void reinitialize_PDE_def_vars(const vector<double> &xa,
 //==============================================================================================
 // initialize Integral_weights
 //==============================================================================================
-void initialze_PDE_Integral_weights(const vector<double> &xa, const vector<double> &Int_li)
+void initialze_PDE_Integral_weights(vars_PDE_def &DEF, const vector<double> &xa, const vector<double> &Int_li)
 {
-    vars_PDE_def &DEF=Get_def_PDE();
-    
     DEF.Int_wx2=Int_li; DEF.Int_wx3=Int_li;
     
     for(int i=0; i<(int)DEF.Int_wx2.size(); i++)

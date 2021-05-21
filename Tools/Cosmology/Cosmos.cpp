@@ -532,7 +532,8 @@ void Cosmos :: display_cosmology()
          << "\t Omega_L   : " << O_L   << "\t Omega_k   : " << O_k << endl;
     cout << " Omega_m h2: " << O_mh2 << "\t Omega_b h2: " << O_bh2
          << "\t Omega_L h2: " << O_Lh2 << "\t Omega_k h2: " << O_kh2 << endl;
-    cout << " Omega_gamma h2: " << O_gh2 << "\t Omega_rel h2: " << O_relh2 
+    cout << " Omega_gamma   : " << O_g << "\t Omega_rel   : " << O_rel << endl;
+    cout << " Omega_gamma h2: " << O_gh2 << "\t Omega_rel h2: " << O_relh2
          << "\t Nnu= " << Nnu << endl;
     cout << " Hubble constant in units of 100 km s^-1 Mpc^-1: " << h100
          << " 1Mpc= " << const_Mpc << " cm " << endl;

@@ -54,8 +54,8 @@ void add_1s_collisions(double z, const vars_PDE_def &V, double &drho_dz, double 
 //    // explicitly use Recfast++ setup for collisions
 //    if(z<=1.0e+3){ add_1s_collisions_RFpp(z, V, drho_dz, dfXi_coll); return; }
 
-    double NHI1s =define_PDE::Get_NHI1s();
-    double NHeI1s=define_PDE::Get_NHeI1s(), NHeII1s=define_PDE::Get_NHeII1s();
+    double NHI1s =V.Get_NHI1s();
+    double NHeI1s=V.Get_NHeI1s(), NHeII1s=V.Get_NHeII1s();
 
     double NHI1s_eq =V.Ne*V.Np*gHI1s_eq(V.Te);
     double NHeI1s_eq=V.Ne*V.NHeII*gHeI1s_eq(V.Te), NHeII1s_eq=V.Ne*V.NHeIII*gHeII1s_eq(V.Te);
@@ -91,14 +91,12 @@ void add_1s_collisions(double z, const vars_PDE_def &V, double &drho_dz, double 
 }
 
 //==================================================================================================
-void add_1s_collisions_drho(double z, double Te, double &drho_dz, double dfXi_coll[])
+void add_1s_collisions_drho(double z, const vars_PDE_def &V, double Te, double &drho_dz, double dfXi_coll[])
 {
-    const vars_PDE_def &V=Get_def_PDE();
-
     if(V.inputs.initial.include_collisions==0) return;
 
-    double NHI1s =define_PDE::Get_NHI1s();
-    double NHeI1s=define_PDE::Get_NHeI1s(), NHeII1s=define_PDE::Get_NHeII1s();
+    double NHI1s =V.Get_NHI1s();
+    double NHeI1s=V.Get_NHeI1s(), NHeII1s=V.Get_NHeII1s();
 
     double NHI1s_eq =V.Ne*V.Np*gHI1s_eq(Te);
     double NHeI1s_eq=V.Ne*V.NHeII*gHeI1s_eq(Te), NHeII1s_eq=V.Ne*V.NHeIII*gHeII1s_eq(Te);

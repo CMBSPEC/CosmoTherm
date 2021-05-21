@@ -43,14 +43,13 @@ void add_electron_scattering_late(double z, const vars_PDE_def &V,
 }
 
 //==================================================================================================
-void def_thermalization_late(double z,
+void def_thermalization_late(double z, vars_PDE_def &DEF,
                              const vector<double> &xi,
                              vector<double> &Ci, vector<double> &Di,
                              vector<double> &Cem, vector<double> &Dem)
 {
-    vars_PDE_def &DEF=Get_def_PDE();
-    const initial_def_PDE_vars &iV=Get_initial_def_PDE();
-    
+    const initial_def_PDE_vars &iV=DEF.inputs.initial;
+
     //==============================================================================================
     // reset everything
     //==============================================================================================
@@ -64,7 +63,7 @@ void def_thermalization_late(double z,
     //==============================================================================================
     // matter-photon emission processes [separate info used to compute heating integrals]
     //==============================================================================================
-    def_thermalization_matter_emission(z, xi, Cem, Dem);
+    def_thermalization_matter_emission(z, DEF, xi, Cem, Dem);
 
     //----------------------------------------------------------------------------------------------
     // add matter-photon emission processes back
@@ -80,7 +79,7 @@ void def_thermalization_late(double z,
 }
 
 //==================================================================================================
-void evolve_distortion_no_scattering(double z,
+void evolve_distortion_no_scattering(double z, vars_PDE_def &DEF,
                                      const Distortion_solution &DS_in,
                                      Distortion_solution &DS_out,
                                      vector<double> &Cem, vector<double> &Dem)
@@ -91,7 +90,7 @@ void evolve_distortion_no_scattering(double z,
     //==================================================================================================
     // compute all emission and absorption terms
     //==================================================================================================
-    def_thermalization_late(z, DS_in.x, Ci_late, Di_late, Cem, Dem);
+    def_thermalization_late(z, DEF, DS_in.x, Ci_late, Di_late, Cem, Dem);
 
     //==================================================================================================
     // evolve spectrum according to opacity terms
@@ -119,12 +118,11 @@ void evolve_distortion_no_scattering(double z,
 void PDE_CODE_def_late(int neq, double z,
                        const Distortion_solution &DS_in,
                        Distortion_solution &DS_out,
+                       vars_PDE_def &DEF,
                        double Drho, double XHI, double XHeI, double XHeII,
-                       PDE_Stepper_Data &PDE_D,
                        double *y, double *f, int col)
 {
-    vars_PDE_def &DEF=Get_def_PDE();
-    const initial_def_PDE_vars &iV=Get_initial_def_PDE();
+    const initial_def_PDE_vars &iV=DEF.inputs.initial;
 
     //==============================================================================================
     // switch off DC emission at very late times
@@ -135,9 +133,9 @@ void PDE_CODE_def_late(int neq, double z,
     //==============================================================================================
     // update time-dependent variables
     //==============================================================================================
-    update_densities(z, DEF, XHI, XHeI, XHeII);
-    update_temperatures(z, DEF, Drho);
-    evolve_distortion_no_scattering(z, DS_in, DS_out, DEF.Cem, DEF.Dem);
+    DEF.update_densities(z, XHI, XHeI, XHeII);
+    DEF.update_temperatures(z, Drho);
+    evolve_distortion_no_scattering(z, DEF, DS_in, DS_out, DEF.Cem, DEF.Dem);
 
     //==============================================================================================
     // reset everything all the time just to be safe
@@ -164,7 +162,7 @@ void PDE_CODE_def_late(int neq, double z,
         //==========================================================================================
         // follow ground-state populations
         //==========================================================================================
-        if(iV.evolve_Xe) evaluate_all_Xi_parts(z, XHI, XHeI, XHeII, DEF.Te, f);
+        if(iV.evolve_Xe) evaluate_all_Xi_parts(z, XHI, XHeI, XHeII, DEF, f);
     }
 
     return;

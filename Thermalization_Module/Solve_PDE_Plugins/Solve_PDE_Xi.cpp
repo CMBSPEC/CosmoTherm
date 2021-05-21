@@ -343,7 +343,8 @@ void evolve_Xi(double zin, double zout, ofstream &ofile)
     
     double Drho=SSI_PDE.Get_Drho(zout);
 
-    cout << " A " << zin << " " << zout << " " << dODE_Xi.Xe << " " << DXe << " " << dODE_Xi.XHI << " " << DXHI1s << endl;
+    cout << " A "
+         << zin << " " << zout << " " << dODE_Xi.Xe << " " << DXe << " " << dODE_Xi.XHI << " " << DXHI1s << endl;
     
     fcn_ODE_Xi(&neq, &zout, &Sz_Xi.y[0], &Sz_Xi.dy[0], -1);
     

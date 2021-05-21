@@ -6,9 +6,14 @@
 double Solve_global_energetics(double zs, double ze, Cosmos &cosm,
                                string path, string endname,
                                inputs_def_PDE &startup,
-                               bool write_file)
+                               bool write_file,
+                               bool Sac_on)
 {
     cout << " Computing solution for total energetics of the Universe. " << endl;
+
+    vars_PDE_def DEF;
+    double Drho_rho=1.0e+300;
+    DEF.init(zs, ze, 1.0e-40, cosm, startup, Drho_rho, 0, 1);
 
     int neq=6;
     ODE_solver_Solution Sz_e(neq);
@@ -26,6 +31,7 @@ double Solve_global_energetics(double zs, double ze, Cosmos &cosm,
     Sz_e.y[4]=0.0;  // y == ln NX a^3  well before decay
     Sz_e.y[5]=0.0;  // y == Drho/rho_tot
 
+    ODE_Solver_info_PDE_e.p=&DEF;
     ODE_Solver_set_up_solution_and_memory(Sz_e, tols_e, ODE_Solver_info_PDE_e, fcn_jac_energy, 0);
 
     ofstream ofile;
@@ -57,33 +63,32 @@ double Solve_global_energetics(double zs, double ze, Cosmos &cosm,
         if(write_file)
         {
             ofile << zout
-            << " " << fabs(Sz_e.y[0])
-            << " " << const_me_gr*fabs(Sz_e.y[0])*pow(1.0+zout, 3)
-            << " " << Sz_e.y[1] << " " << fabs(Sz_e.y[1])
-            << " " << const_me_gr*Sz_e.y[1]*pow(1.0+zout, 4)
-            << " " << const_me_gr*fabs(Sz_e.y[1])*pow(1.0+zout, 4)
-            << " " << Sz_e.y[2] << " " << fabs(Sz_e.y[2])
-            << " " << compute_Drho_rho(zout, zs)*cosm.rho_g_1_cm3(0.0) << " ";
+                  << " " << fabs(Sz_e.y[0])
+                  << " " << const_me_gr*fabs(Sz_e.y[0])*pow(1.0+zout, 3)
+                  << " " << Sz_e.y[1] << " " << fabs(Sz_e.y[1])
+                  << " " << const_me_gr*Sz_e.y[1]*pow(1.0+zout, 4)
+                  << " " << const_me_gr*fabs(Sz_e.y[1])*pow(1.0+zout, 4)
+                  << " " << Sz_e.y[2] << " " << fabs(Sz_e.y[2])
+                  << " " << compute_Drho_rho(DEF, zout, zs)*cosm.rho_g_1_cm3(0.0) << " ";
 
             // decay scenarios
-            vars_PDE_def &DEF=Get_def_PDE();
             double Gamma_X=DEF.inputs.initial.Gamma_dec;
             double xav=DEF.inputs.initial.x_dec/(1.0+zout);
             double ninj=exp(-xav)/one_minus_exp_mx(xav);
             double fac=G21_Int_pl/G31_Int_pl * xav * Gamma_X / cosm.H(zout) // /(1.0+zout)
-            * exp( -pow((1.0+zout)/1.98e+6, 2.5) );
+                                             * exp( -pow((1.0+zout)/1.98e+6, 2.5) );
             double NXa3=exp(Sz_e.y[3]), NXa3stim=exp(Sz_e.y[4]);
 
             // NX solutions
             ofile  << NXa3 << " " << NXa3stim << " "
             // t_cos and t_dec which are essentially the integrals of dln NX a^3 / dz
-            << -Sz_e.y[3]/Gamma_X << " " << cosm.t(zout) << " "
-            << -Sz_e.y[4]/Gamma_X << " " << t_dec_stim(zout, DEF.inputs.initial.x_dec, cosm) << " "
+                   << -Sz_e.y[3]/Gamma_X << " " << cosm.t(zout) << " "
+                   << -Sz_e.y[4]/Gamma_X << " " << t_dec_stim(zout, DEF.inputs.initial.x_dec, cosm) << " "
             // dln rho a^4 / ln z for finj=1
-            << fac*NXa3 << " " << fac*(1.0+2.0*ninj)*NXa3stim << " "
+                   << fac*NXa3 << " " << fac*(1.0+2.0*ninj)*NXa3stim << " "
             // ln rho a^4 for finj=1
-            << Sz_e.y[5]
-            << endl;
+                   << Sz_e.y[5]
+                   << endl;
         }
 
         zin=zout;
@@ -97,6 +102,8 @@ double Solve_global_energetics(double zs, double ze, Cosmos &cosm,
     startup.derived.Dlnrho_finj1=Sz_e.y[5];
 
     cout << "\n Done. " << endl << endl;
+
+    cout << Sz_e.y[1]*pow(1.0+zout, 4)/cosm.rho_g_1_cm3(zout) << endl;
 
     return Sz_e.y[1]*pow(1.0+zout, 4)/cosm.rho_g_1_cm3(zout); // Drho_rho
 }

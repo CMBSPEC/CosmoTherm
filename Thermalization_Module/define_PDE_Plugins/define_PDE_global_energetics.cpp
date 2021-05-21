@@ -3,9 +3,9 @@
 // to compute solution for total energetics of the problem
 //
 //==================================================================================================
-void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col)
+void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col, void *p)
 {
-    vars_PDE_def &DEF=Get_def_PDE();
+    vars_PDE_def &DEF=*(vars_PDE_def *)p;
 
     f[0]=f[1]=f[2]=f[3]=f[4]=f[5]=0.0;
         
@@ -14,9 +14,9 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col)
     double rho_x =y[0]*z3; // y[0]==a^3 rho_x
     double Drho_g=y[1]*z4; // y[1]==a^4 Drho_g
     double Drho  =y[2];    // y[2]==rho-1; rho=Te/Tg
-    
-    update_densities(zn, DEF);
-    update_temperatures(zn, DEF, Drho);
+
+    DEF.update_densities(zn);
+    DEF.update_temperatures(zn, Drho);
     
     double rho_g=compute_rho_g(DEF.Tg)+Drho_g;
     
@@ -50,7 +50,9 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col)
         // heating because of energy injection (here only Xp, NH, etc are needed in DEF)
         //==========================================================================================
         double Qdot=qfac*compute_heating_term(zn, DEF, DEF.alpha_h, DEF.Th_g);
-        
+
+        cout << zn << " " << Qdot << endl;
+
         f[0]+=-Qdot*DEF.alpha_h*DEF.Th_g/z3;
         f[2]+= Qdot;
         
@@ -65,7 +67,7 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col)
         //==========================================================================================
         // Hubble term
         //==========================================================================================
-        if(Get_initial_def_PDE().include_Hubble) f[2]+=-Hubble_tot*(1.0+Drho);
+        if(DEF.inputs.initial.include_Hubble) f[2]+=-Hubble_tot*(1.0+Drho);
 
         //==========================================================================================
         // convert to redshift
@@ -160,7 +162,7 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col)
             //======================================================================================
             // Hubble term
             //======================================================================================
-            if(Get_initial_def_PDE().include_Hubble) f[2]+=-Hubble_tot;
+            if(DEF.inputs.initial.include_Hubble) f[2]+=-Hubble_tot;
 
             //======================================================================================
             // convert to redshift

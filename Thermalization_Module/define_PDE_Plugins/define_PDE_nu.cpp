@@ -31,12 +31,10 @@ void add_emission_e_scat_linearized_no_Drho(double z, vars_PDE_def &V,
 // Define PDE for thermalization problem
 //
 //==================================================================================================
-void def_thermalization_no_Drho(double z, const vector<double> &xi,
+void def_thermalization_no_Drho(double z, vars_PDE_def &DEF, const vector<double> &xi,
                                 vector<double> &Ai, vector<double> &Bi,
                                 vector<double> &Ci, vector<double> &Di)
 {
-    vars_PDE_def &DEF=Get_def_PDE();
-
     //==============================================================================================
     // both on emission and absorption and electron scattering
     //==============================================================================================
@@ -55,11 +53,10 @@ void PDE_CODE_def_no_Drho(int neq, double z,
                           const vector<double> &xi,
                           vector<double> &yi,
                           double Drho,
+                          vars_PDE_def &DEF,
                           PDE_Stepper_Data &PDE_D,
                           double *f, int col)
 {
-    vars_PDE_def &DEF=Get_def_PDE();
-    
     //==============================================================================================
     // update time-dependent variables 
     //==============================================================================================
@@ -68,13 +65,13 @@ void PDE_CODE_def_no_Drho(int neq, double z,
         DEF.rho_pre=1.0+Drho;
         DEF.z_pre=z;
         
-        update_densities(z, DEF);
-        update_temperatures(z, DEF, Drho);
+        DEF.update_densities(z);
+        DEF.update_temperatures(z, Drho);
         
         //==========================================================================================
         // variables needed to set up PDE part 
         //==========================================================================================
-        def_thermalization_no_Drho(z, xi, PDE_D.Ai, PDE_D.Bi, PDE_D.Ci, PDE_D.Di);
+        def_thermalization_no_Drho(z, DEF, xi, PDE_D.Ai, PDE_D.Bi, PDE_D.Ci, PDE_D.Di);
     }
     
     //==============================================================================================

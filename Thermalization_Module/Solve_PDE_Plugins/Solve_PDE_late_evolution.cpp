@@ -11,7 +11,7 @@ Distortion_solution DS_in, DS_out;
 //==================================================================================================
 void fcn_jac_late(int *neq, double *z, double *y, double *f, int col, void *p)
 {
-    ODE_PDE_info *d=(ODE_PDE_info *)p;
+    vars_PDE_def *DEF=(vars_PDE_def *)p;
 
     int ind_Te=0;
     double Drho=y[ind_Te];
@@ -19,7 +19,7 @@ void fcn_jac_late(int *neq, double *z, double *y, double *f, int col, void *p)
     double XHeI =(ind_Te+1<*neq ? y[ind_Te+2] : -1.0);
     double XHeII=(ind_Te+1<*neq ? y[ind_Te+3] : -1.0);
 
-    PDE_CODE_def_late(*neq, *z, DS_in, DS_out, Drho, XHI, XHeI, XHeII, *d->PDE_D, y, f, col);
+    PDE_CODE_def_late(*neq, *z, DS_in, DS_out, *DEF, Drho, XHI, XHeI, XHeII, y, f, col);
 
     return;
 }
@@ -28,6 +28,7 @@ void fcn_jac_late(int *neq, double *z, double *y, double *f, int col, void *p)
 void Solve_History_late(double zin, double zout,
                         double Dz_in, double Dz_max,
                         const vector<double> &xi,
+                        vars_PDE_def &DEF,
                         ODE_solver_Solution &Sz_full)
 {
     int nx=xi.size(), iTe=nx;
@@ -80,7 +81,7 @@ void Solve_History_late(double zin, double zout,
         ODE_Solver_Solve_history(zs, ze, abs(ze-zs), abs(ze-zs), Sz_late, ODE_Solver_info_late);
 
         //for(int i=0; i<nx; i++) DDn[i]=DS_out.Dn[i]-DS_in.Dn[i];
-        //output_Grace(zs, 0, DS_in.x, DS_in.Dn, DDn, DS_in.x, DDn, DDn, "", 1, 1, "");
+        //output_Grace(zs, 0, settings, DS_in.x, DS_in.Dn, DDn, DS_in.x, DDn, DDn, "", 1, 1, "");
         //wait_f_r();
 
         zs=ze;

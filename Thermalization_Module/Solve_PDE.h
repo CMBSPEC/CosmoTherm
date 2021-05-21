@@ -27,6 +27,78 @@
 
 //==================================================================================================
 //
+// General control of runs
+//
+//==================================================================================================
+struct Solver_Run_parameters
+{
+    bool do_temperature_shift;      // default == 0
+    double eps_thresh;              // default == 0.5, threshold for temperature shifting
+    bool do_fine_start;             // default == 0
+    bool num_jac_PDE;               // numerical derivative just for testing
+    bool overshoot;                 // decide if overshooting is allowed
+    bool solve_g_energetics;
+
+    // verbosity
+    int show_messages;
+    int glob_message_injection;
+
+    // Xp and XHeII evolution
+    bool do_XH_XHe;
+
+    int output_count;
+
+    // default values
+    Solver_Run_parameters()
+    {
+        do_temperature_shift=0;
+        eps_thresh=0.5;
+        do_fine_start=0;
+        overshoot=1;
+        solve_g_energetics=1;
+        show_messages=0;
+        glob_message_injection=0;
+        num_jac_PDE=0;
+        do_XH_XHe=0;
+        output_count=0;
+    }
+
+    void restart()
+    {
+        output_count=0;
+        solve_g_energetics=1;
+    }
+
+    //--------------------------------------------------------------------------------------------------
+    // settings for output steps
+    //--------------------------------------------------------------------------------------------------
+    void Do_careful_initial_part()      // if set, then the inital 0.02 of redshift range is sampled
+                                        // very finely. This can be required for high accuracy
+    { do_fine_start=1; return; }
+
+    void No_careful_initial_part(){ do_fine_start=0; return; }
+
+    //--------------------------------------------------------------------------------------------------
+    // perform temperature shifts between outputs
+    //--------------------------------------------------------------------------------------------------
+    void Do_temperature_shift(){ do_temperature_shift=1; return; }
+    void No_temperature_shift(){ do_temperature_shift=0; return; }
+
+    //--------------------------------------------------------------------------------------------------
+    // flags for message output
+    //--------------------------------------------------------------------------------------------------
+    void Set_verbosity_PDE_Solver(int v){ show_messages=v; return; }
+    void Silence_PDE_Solver(){ show_messages=-1; return; }
+
+    //--------------------------------------------------------------------------------------------------
+    // control overshooting, overwriting internal setting
+    //--------------------------------------------------------------------------------------------------
+    void allow_overshooting(){ overshoot=1; return; }
+    void no_overshooting(){ overshoot=0; return; }
+};
+
+//==================================================================================================
+//
 // structure with additional information relevant to the Solve_PDE-part only
 //
 //==================================================================================================
@@ -56,6 +128,9 @@ struct inputs_Solve_PDE
     
     // input variables for def_PDE part
     initial_def_PDE_vars def_PDE_vars;
+
+    // main run parameters for solver
+    Solver_Run_parameters RP;
     
     //================================================================================
     // default values set through constructor. This will do adiabatic heating case
@@ -96,25 +171,6 @@ struct inputs_Solve_PDE
 
 //==================================================================================================
 //
-// General control of runs
-//
-//==================================================================================================
-void Set_verbosity_PDE_Solver(int v);
-void Silence_PDE_Solver();
-
-void Do_careful_initial_part();        // if set, then the inital 2% of redshift range is sampled
-                                       // very finely. This can be required for high accuracy
-
-void No_careful_initial_part();
-
-void Do_temperature_shift();
-void No_temperature_shift();
-
-void allow_overshooting();             // allow internal control of overshooting
-void no_overshooting();                // deactivate overshooting
-
-//==================================================================================================
-//
 // call solver to get solutions at different redshifts
 //
 //    mode==0: no extra heating;
@@ -129,17 +185,20 @@ void no_overshooting();                // deactivate overshooting
 //    mode==9: photon injection Greens function with initial setting
 //
 //==================================================================================================
-void Solve_Thermalization_Problem(const inputs_Solve_PDE &inputs_SPDE, Cosmos &cosm,
+void Solve_Thermalization_Problem(const inputs_Solve_PDE &inputs_SPDE,
+                                  Cosmos &cosm,
                                   vector<double> &results);
 
-void Solve_Thermalization_Problem(const inputs_Solve_PDE &inputs_SPDE, Cosmos &cosm);
+void Solve_Thermalization_Problem(const inputs_Solve_PDE &inputs_SPDE,
+                                  Cosmos &cosm);
 
 //==================================================================================================
 //
 // Solve the thermalization problem for energy release from acoustic modes
 //
 //==================================================================================================
-void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inputs_SPDE, Cosmos &cosm,
+void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inputs_SPDE,
+                                      Cosmos &cosm,
                                       string source_file);
 
 #endif

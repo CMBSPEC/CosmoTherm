@@ -150,15 +150,14 @@ void initialze_PDE_def_vars_CKS(int mode, const vector<double> &xa, Cosmos &cosm
 }
 
 //==================================================================================================
-void initialze_PDE_def_vars_CKS(int mode, 
+void initialze_PDE_def_vars_CKS(vars_PDE_def &DEF,
+                                int mode,
                                 const vector<double> &xa, 
                                 vector<double> &ya, 
                                 Cosmos &cosm, double zs, double ze, 
                                 double nS, double n_run, 
                                 double Drho_rho, bool show_mess)
 {
-    vars_PDE_def &DEF=Get_def_PDE();
-
     initialze_PDE_def_vars_CKS(mode, xa, cosm, DEF, show_mess);
     
     //==============================================================================================
@@ -171,7 +170,7 @@ void initialze_PDE_def_vars_CKS(int mode,
     //==============================================================================================
     // compute the initial spectrum and temperature
     //==============================================================================================
-    double Drho_rho_est=compute_Drho_rho(ze, zs);
+    double Drho_rho_est=compute_Drho_rho(DEF, ze, zs);
     if(Drho_rho==1.0e+300) Drho_rho=Drho_rho_est;
     double Tz=DEF.cosm->TCMB(zs), Teff=Tz*pow(1.0-Drho_rho, 0.25), Te;
     
@@ -189,8 +188,8 @@ void initialze_PDE_def_vars_CKS(int mode,
     //==============================================================================================
     // update simple functions
     //==============================================================================================
-    update_densities(zs, DEF);
-    update_temperatures(zs, DEF, Te/Tz/DEF.Tg_fac-1.0);
+    DEF.update_densities(zs);
+    DEF.update_temperatures(zs, Te/Tz/DEF.Tg_fac-1.0);
     //
     DEF.ye=DEF.Dye=DEF.yg=0.0;
     DEF.yg_temp = DEF.Th_g*DEF.dtau_C_dt/(1.0+zs)/DEF.Hz;
@@ -277,12 +276,11 @@ void add_source_all_terms(double z, const vars_PDE_def &V,
 // Define PDE for thermalization problem
 //
 //==================================================================================================
-void def_thermalization_CKS(double z, const vector<double> &xi, 
+void def_thermalization_CKS(vars_PDE_def &DEF,
+                            double z, const vector<double> &xi,
                             vector<double> &Ai, vector<double> &Bi, 
                             vector<double> &Ci, vector<double> &Di)
 {
-    vars_PDE_def &DEF=Get_def_PDE();
-
     //==============================================================================================
     // reset everything
     //==============================================================================================
@@ -316,12 +314,12 @@ void PDE_CODE_def_CKS(int neq, double z,
                       const vector<double> &xi, 
                       vector<double> &yi, 
                       double Drho,
+                      vars_PDE_def &DEF,
                       PDE_Stepper_Data &PDE_D,
                       double *f, int col)
 {
     throw_error("PDE_CODE_def_CKS", "needs fixing...", 1);
     
-    vars_PDE_def &DEF=Get_def_PDE();
     const define_PDE_runflags &runflags=DEF.runflags;
 
     //==============================================================================================
@@ -331,15 +329,14 @@ void PDE_CODE_def_CKS(int neq, double z,
     {
         DEF.rho_pre=1.0+Drho;
         DEF.z_pre=z;
-        //
-        update_densities(z, DEF);
-        update_temperatures(z, DEF, Drho);
+        DEF.update_densities(z);
+        DEF.update_temperatures(z, Drho);
         update_sources(z, DEF);
         
         //==========================================================================================
         // variables needed to set up PDE part 
         //==========================================================================================
-        def_thermalization_CKS(z, xi, PDE_D.Ai, PDE_D.Bi, PDE_D.Ci, PDE_D.Di);
+        def_thermalization_CKS(DEF, z, xi, PDE_D.Ai, PDE_D.Bi, PDE_D.Ci, PDE_D.Di);
     }
     
     //==============================================================================================

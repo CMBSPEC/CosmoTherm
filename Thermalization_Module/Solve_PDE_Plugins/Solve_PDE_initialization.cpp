@@ -195,7 +195,7 @@ void init_PDE_memory_and_grid_phot_inj(Solution_PDE_Data &Sol, const inputs_Solv
     //==============================================================
     // prepare grid without line
     //==============================================================
-    int n_line=500;
+    int n_line=500; // TODO: this setup is buggy
     init_PDE_xarr_log_linear_linear(Sol.xarr, xmin, xmax, npts-n_line);
     //init_PDE_xarr_log(Sol.xarr, xmin, xmax, npts-n_line);
     //init_PDE_xarr_log_linear(Sol.xarr, xmin, xmax, npts-n_line);

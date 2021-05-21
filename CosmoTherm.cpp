@@ -82,35 +82,37 @@ using namespace std;
 //    9: photon injection
 //
 //==================================================================================================
-void run_CosmoTherm_default(Parameters_from_initfile &pars, Cosmos &cosm,
-                            const inputs_Solve_PDE &SPDE_pars, int heating_mode)
+void run_CosmoTherm_default(const Parameters_from_initfile &pars, Cosmos &cosm)
 {
-    print_message(" Starting thermalization computation");
+    if(pars.verbosity>=0) print_message(" Starting thermalization computation");
 
-    Set_verbosity_PDE_Solver(parameters.verbosity-1);
+    inputs_Solve_PDE SPDE_pars=pars.SPDE_pars;
+    SPDE_pars.RP.Set_verbosity_PDE_Solver(pars.verbosity-1);
 
     //===================================================================================
     //
     // heating modes 0-5 and 9
     //
     //===================================================================================
+    int heating_mode=SPDE_pars.def_PDE_vars.heating_mode;
+
     if(heating_mode<=5 || heating_mode==9)
     {
-        No_careful_initial_part();  // Do not run extra finely at the beginning
-        //Do_careful_initial_part();  // Do extra finely at the beginning
-        No_temperature_shift();
+        SPDE_pars.RP.No_careful_initial_part();  // Do not run extra finely at the beginning
+        //SPDE_pars.RP.Do_careful_initial_part();  // Do extra finely at the beginning
+        SPDE_pars.RP.No_temperature_shift();
 
         // do delta-function injection in nu and z for specified case [added 19.12.2013]
         if(heating_mode==9)
         {
-            Do_careful_initial_part();
-            parameters.SPDE_pars.ze=200.0;
+            SPDE_pars.RP.Do_careful_initial_part();
+            SPDE_pars.ze=200.0;
         }
 
         //===========================================================================
         // CosmoTherm call
         //===========================================================================
-        Solve_Thermalization_Problem(parameters.SPDE_pars, cosmos);
+        Solve_Thermalization_Problem(SPDE_pars, cosm);
     }
 
     //===================================================================================
@@ -126,9 +128,9 @@ void run_CosmoTherm_default(Parameters_from_initfile &pars, Cosmos &cosm,
         double A0=SPDE_pars.def_PDE_vars.A0;
         double nS=SPDE_pars.def_PDE_vars.nS;
         double n_run=SPDE_pars.def_PDE_vars.nrun;
-        Anisotropies Aniso(nS, n_run, cosmos);
+        Anisotropies Aniso(nS, n_run, cosm);
 
-        Aniso.set_perturbation_mode(parameters.pertmode);
+        Aniso.set_perturbation_mode(pars.pertmode);
         //Aniso.compute_mu_y_estimates(5.0e+4, 0.7, 1.3, 2.4e-9);
 
         //===========================================================================
@@ -145,12 +147,12 @@ void run_CosmoTherm_default(Parameters_from_initfile &pars, Cosmos &cosm,
         double mu, y, Drho_rho;
         Aniso.compute_mu_y_rho(5.0e+4, A0, mu, y, Drho_rho);
 
-        write_info(parameters, cosmos, mu, y, Drho_rho, nS, n_run);
+        write_info(pars, cosm, mu, y, Drho_rho, nS, n_run);
 
         //===========================================================================
         // CosmoTherm call
         //===========================================================================
-        Solve_Thermalization_Problem_CKS(SPDE_pars, cosmos, fnames[0]);
+        Solve_Thermalization_Problem_CKS(SPDE_pars, cosm, fnames[0]);
     }
 
     //===================================================================================
@@ -160,15 +162,15 @@ void run_CosmoTherm_default(Parameters_from_initfile &pars, Cosmos &cosm,
     //===================================================================================
     else if(heating_mode==7)
     {
-        parameters.SPDE_pars.def_PDE_vars.heating_mode=6;
-        Do_careful_initial_part();
-        Do_temperature_shift();
+        SPDE_pars.def_PDE_vars.heating_mode=6;
+        SPDE_pars.RP.Do_careful_initial_part();
+        SPDE_pars.RP.Do_temperature_shift();
 
         int nzp=40;
         vector<double> zsarr(nzp);
         init_xarr(6.0e+5, 6.0e+6, &zsarr[0], nzp, 1, 0);
 
-        string name=parameters.path+"J_func"+parameters.addname;
+        string name=pars.path+"J_func"+pars.addname;
         ofstream ofile(name.c_str());
         ofile.precision(10);
 
@@ -177,19 +179,19 @@ void run_CosmoTherm_default(Parameters_from_initfile &pars, Cosmos &cosm,
         //===============================================================================
         for(int k=0; k<nzp; k++)
         {
-            parameters.SPDE_pars.ze=2.0e+5;
-            parameters.SPDE_pars.zs=zsarr[k];
-            parameters.SPDE_pars.addname=".k_"+int_to_string(k, 2)+parameters.addname;
+            SPDE_pars.ze=2.0e+5;
+            SPDE_pars.zs=zsarr[k];
+            SPDE_pars.addname=".k_"+int_to_string(k, 2)+pars.addname;
 
             //===========================================================================
             // CosmoTherm call
             //===========================================================================
             vector<double> results;
-            Solve_Thermalization_Problem(parameters.SPDE_pars, cosmos, results);
+            Solve_Thermalization_Problem(SPDE_pars, cosm, results);
 
             double Jmu=results[0], Jd =results[1];
 
-            cout << " Visibility [mu ratios] = " << parameters.SPDE_pars.ze << " " << Jmu << endl;
+            cout << " Visibility [mu ratios] = " << SPDE_pars.ze << " " << Jmu << endl;
             cout << endl;
             ofile << zsarr[k] << " " << Jmu << " " << Jd << endl;
         }
@@ -203,9 +205,9 @@ void run_CosmoTherm_default(Parameters_from_initfile &pars, Cosmos &cosm,
     //===================================================================================
     else if(heating_mode==8)
     {
-        parameters.SPDE_pars.def_PDE_vars.heating_mode=2;
-        Do_careful_initial_part();
-        Do_temperature_shift();
+        SPDE_pars.def_PDE_vars.heating_mode=2;
+        SPDE_pars.RP.Do_careful_initial_part();
+        SPDE_pars.RP.Do_temperature_shift();
 
         int num_lt=50;
         double z_lt_min= 2.0e+5;
@@ -214,13 +216,13 @@ void run_CosmoTherm_default(Parameters_from_initfile &pars, Cosmos &cosm,
         vector<double> z_lt_arr(num_lt);
         init_xarr(z_lt_min, z_lt_max, &z_lt_arr[0], num_lt, 1, 0);
 
-        string name=parameters.path+"J_func"+parameters.addname;
+        string name=pars.path+"J_func"+pars.addname;
         ofstream ofile(name.c_str());
         ofile.precision(10);
 
         ofile << "# 1:z_lifetime" << "\t2:Jmu" << "\t3:Jf" << "\t4:Jd\n";
 
-        parameters.SPDE_pars.ze=1.0e+4;
+        SPDE_pars.ze=1.0e+4;
 
         //===============================================================================
         // output spectral distortion visibility function
@@ -228,19 +230,19 @@ void run_CosmoTherm_default(Parameters_from_initfile &pars, Cosmos &cosm,
         for(int i_hl=0; i_hl<num_lt; i_hl++)
         {
             vector<double> results;
-            parameters.SPDE_pars.def_PDE_vars.z_X=     z_lt_arr[i_hl];
-            parameters.SPDE_pars.def_PDE_vars.f_X= 2.0*z_lt_arr[i_hl];
-            parameters.SPDE_pars.zs              = 4.0*z_lt_arr[i_hl];
-            parameters.SPDE_pars.addname=".z_X_"+int_to_string(i_hl, 2)+parameters.addname;
+            SPDE_pars.def_PDE_vars.z_X=     z_lt_arr[i_hl];
+            SPDE_pars.def_PDE_vars.f_X= 2.0*z_lt_arr[i_hl];
+            SPDE_pars.zs              = 4.0*z_lt_arr[i_hl];
+            SPDE_pars.addname=".z_X_"+int_to_string(i_hl, 2)+pars.addname;
 
             //===========================================================================
             // CosmoTherm call
             //===========================================================================
-            Solve_Thermalization_Problem(parameters.SPDE_pars, cosmos, results);
+            Solve_Thermalization_Problem(SPDE_pars, cosm, results);
 
             double Jd=results[1];
 
-            cout << " Visibility [mu ratios] = " << parameters.SPDE_pars.ze << " " << Jd << endl;
+            cout << " Visibility [mu ratios] = " << SPDE_pars.ze << " " << Jd << endl;
             cout << endl;
             ofile << z_lt_arr[i_hl] << " " << Jd << endl;
         }
@@ -259,18 +261,20 @@ void run_CosmoTherm_default(Parameters_from_initfile &pars, Cosmos &cosm,
 //==================================================================================================
 // for details see https://arxiv.org/pdf/1304.6120
 //--------------------------------------------------------------------------------------------------
-void compute_Greens_function_z(Parameters_from_initfile &pars, Cosmos &cosm, int nzis, int nzie)
+void compute_Greens_function_z(const Parameters_from_initfile &pars, Cosmos &cosm,
+                               int nzis, int nzie)
 {
-    print_message(" Starting thermalization computation for heating Greens function");
+    if(pars.verbosity>=0) print_message(" Starting thermalization computation for heating Greens function");
 
-    Do_careful_initial_part();
-    Do_temperature_shift();
-    no_overshooting();
+    inputs_Solve_PDE SPDE_pars=pars.SPDE_pars;
+    SPDE_pars.RP.Do_careful_initial_part();
+    SPDE_pars.RP.Do_temperature_shift();
+    SPDE_pars.RP.no_overshooting();
 
-    pars.SPDE_pars.def_PDE_vars.heating_mode=7;   // single energy injections
-    pars.SPDE_pars.Grace_video=1;
-    pars.SPDE_pars.zlate=0.0;                     // do not use late solver
-    pars.SPDE_pars.def_PDE_vars.include_Hubble=0; // no Hubble cooling included
+    SPDE_pars.def_PDE_vars.heating_mode=7;   // single energy injections
+    SPDE_pars.Grace_video=1;
+    SPDE_pars.zlate=0.0;                     // do not use late solver
+    SPDE_pars.def_PDE_vars.include_Hubble=0; // no Hubble cooling included
 
     int nzp=pars.Greens_nz;
     vector<double> zsarr(nzp);
@@ -278,18 +282,18 @@ void compute_Greens_function_z(Parameters_from_initfile &pars, Cosmos &cosm, int
 
     for(int k=nzis; k<nzie; k++)
     {
-        pars.SPDE_pars.ze=pars.Greens_zend;
-        pars.SPDE_pars.zs=zsarr[k]*1.02; // start heating a bit before injection redshift
-        pars.SPDE_pars.def_PDE_vars.z_h=zsarr[k];      // heating redshift
+        SPDE_pars.ze=pars.Greens_zend;
+        SPDE_pars.zs=zsarr[k]*1.02; // start heating a bit before injection redshift
+        SPDE_pars.def_PDE_vars.z_h=zsarr[k];      // heating redshift
 
-        pars.SPDE_pars.addname=".k_"+int_to_string(k, 3)+pars.addname;
+        SPDE_pars.addname=".k_"+int_to_string(k, 3)+pars.addname;
 
-        cout << " Greens run for z_h= " << pars.SPDE_pars.def_PDE_vars.z_h << endl;
+        cout << " Greens run for z_h= " << SPDE_pars.def_PDE_vars.z_h << endl;
         
         //===========================================================================
         // CosmoTherm call
         //===========================================================================
-        Solve_Thermalization_Problem(pars.SPDE_pars, cosm);
+        Solve_Thermalization_Problem(SPDE_pars, cosm);
     }
 }
 
@@ -298,13 +302,15 @@ void compute_Greens_function_z(Parameters_from_initfile &pars, Cosmos &cosm, int
 // do delta-function injection at various nu [added 19.12.2013]
 //
 //=======================================================================================
-void compute_Greens_function_nu(Parameters_from_initfile &pars, Cosmos &cosm)
+void compute_Greens_function_nu(const Parameters_from_initfile &pars,
+                                Cosmos &cosm)
 {
-    parameters.SPDE_pars.def_PDE_vars.heating_mode=9;
-    parameters.SPDE_pars.ze=200.0;
-    parameters.SPDE_pars.def_PDE_vars.DN_N_inj=-1.0e-8;
+    inputs_Solve_PDE SPDE_pars=pars.SPDE_pars;
+    SPDE_pars.def_PDE_vars.heating_mode=9;
+    SPDE_pars.ze=200.0;
+    SPDE_pars.def_PDE_vars.DN_N_inj=-1.0e-8;
 
-    string addnm=parameters.addname;
+    string addnm=pars.addname;
 
     //int nx0=10;
     //double x0arr[10]={0.001, 0.005, 0.01, 0.05, 0.1, 0.5, 1.0, 3.6, 5.0, 10.0};
@@ -315,28 +321,28 @@ void compute_Greens_function_nu(Parameters_from_initfile &pars, Cosmos &cosm)
     double x0arr[30];
     init_xarr(1.0e-3, 15.0, &x0arr[0], nx0, 1, 0);
 
-    ofstream ofile((parameters.path+"Jfunc_x0"+addnm).c_str());
+    ofstream ofile((pars.path+"Jfunc_x0"+addnm).c_str());
     ofile.precision(16);
 
     // save initial values for x-range
-    double xmin=parameters.SPDE_pars.xmin, xmax=parameters.SPDE_pars.xmax;
+    double xmin=SPDE_pars.xmin, xmax=SPDE_pars.xmax;
 
     for(int k=nx0-1; k>=0; k--)
     {
         vector<double> results;
         //string addnmk=x0starr[k]+addnm;
-        parameters.SPDE_pars.addname=int_to_string(k)+addnm;
+        SPDE_pars.addname=int_to_string(k)+addnm;
         double xlow=xmin, xup=xmax;
 
         // to allow varying frequency range
-        parameters.SPDE_pars.xmin=xlow;
-        parameters.SPDE_pars.xmax=xup;
-        parameters.SPDE_pars.def_PDE_vars.xinj=x0arr[k];
+        SPDE_pars.xmin=xlow;
+        SPDE_pars.xmax=xup;
+        SPDE_pars.def_PDE_vars.xinj=x0arr[k];
 
         //===========================================================================
         // CosmoTherm call
         //===========================================================================
-        Solve_Thermalization_Problem(parameters.SPDE_pars, cosmos, results);
+        Solve_Thermalization_Problem(SPDE_pars, cosm, results);
 
         ofile << scientific << x0arr[k] << " " << results[1] << " " << results[2]
               << " " << results[3] << " " << results[4]
@@ -353,13 +359,15 @@ void compute_Greens_function_nu(Parameters_from_initfile &pars, Cosmos &cosm)
 // do delta-function injection at nu0 and various redshifts [added 19.12.2013]
 //
 //=======================================================================================
-void compute_Greens_function_nu_z(Parameters_from_initfile &pars, Cosmos &cosm)
+void compute_Greens_function_nu_z(const Parameters_from_initfile &pars,
+                                  Cosmos &cosm)
 {
-    parameters.SPDE_pars.def_PDE_vars.heating_mode=9;
-    parameters.SPDE_pars.ze=200.0;
-    parameters.SPDE_pars.def_PDE_vars.DN_N_inj=-1.0e-7;
+    inputs_Solve_PDE SPDE_pars=pars.SPDE_pars;
+    SPDE_pars.def_PDE_vars.heating_mode=9;
+    SPDE_pars.ze=200.0;
+    SPDE_pars.def_PDE_vars.DN_N_inj=-1.0e-7;
 
-    string addnm=parameters.addname;
+    string addnm=pars.addname;
 
     int nx0=14;
     double zarr[14]={5.0e+3, 1.0e+4, 2.0e+4, 3.0e+4, 4.0e+4, 5.0e+4,
@@ -371,19 +379,19 @@ void compute_Greens_function_nu_z(Parameters_from_initfile &pars, Cosmos &cosm)
                        ".zi_8.0e+4", ".zi_9.0e+4", ".zi_1.0e+5", ".zi_1.5e+5",
                        ".zi_2.0e+5", ".zi_3.0e+5"};
 
-    ofstream ofile((parameters.path+"Jfunc_x0"+addnm).c_str());
+    ofstream ofile((pars.path+"Jfunc_x0"+addnm).c_str());
     ofile.precision(16);
 
     for(int k=0; k<nx0; k++)
     {
         vector<double> results;
-        parameters.SPDE_pars.addname=zstarr[k]+addnm;
-        parameters.SPDE_pars.zs=zarr[k];
+        SPDE_pars.addname=zstarr[k]+addnm;
+        SPDE_pars.zs=zarr[k];
 
         //===========================================================================
         // CosmoTherm call
         //===========================================================================
-        Solve_Thermalization_Problem(parameters.SPDE_pars, cosmos, results);
+        Solve_Thermalization_Problem(SPDE_pars, cosm, results);
 
         ofile << scientific << zarr[k] << " " << results[1] << " " << results[2]
               << " " << results[3] << " " << results[4]
@@ -428,19 +436,23 @@ int main(int narg, char *args[])
     // reading input data. For any empty entry, default values will be set
     // [see ./CosmoTherm_Plugins/initial_setup.cpp --> read_startup_data_parser()]
     //=======================================================================================
+    Parameters_from_initfile parameters;
+    Cosmos cosmos;
     read_startup_data_parser(filename, parameters, cosmos);
     
     // runmode chosen in terminal overwrites the one set in .ini file
     if(narg==3) parameters.runmode=args[narg-2];
-    print_message("The chosen run mode is '" + parameters.runmode +"'");
+    if(parameters.verbosity>=0)
+        print_message("The chosen run mode is '" + parameters.runmode +"'");
     
     //=======================================================================================
     // general local variables
     //=======================================================================================
-    const inputs_Solve_PDE SPDE_pars=parameters.SPDE_pars;
-    int heating_mode=SPDE_pars.def_PDE_vars.heating_mode;
-    double zstart=SPDE_pars.zs, zend=SPDE_pars.ze;
+    double zstart=parameters.SPDE_pars.zs, zend=parameters.SPDE_pars.ze;
 
+    //=======================================================================================
+    // selected outputs
+    //=======================================================================================
     //output_tau_ff_Fig(parameters.path+"tau_ff"+parameters.addname, 0.1, 2.0e+5, cosmos);
     //output_Regimes_Fig(parameters.path+"Regimes"+parameters.addname, 0.0009, 2.0e+5, cosmos);
     //output_Regimes_Fig_z(parameters.path+"Regimes_x"+parameters.addname, 1.0e-8, 1.0e+10, cosmos);
@@ -454,7 +466,7 @@ int main(int narg, char *args[])
     //=======================================================================================
     if(parameters.runmode=="default")
 
-        run_CosmoTherm_default(parameters, cosmos, SPDE_pars, heating_mode);
+        run_CosmoTherm_default(parameters, cosmos);
 
     //=======================================================================================
     //
@@ -490,12 +502,12 @@ int main(int narg, char *args[])
     //=======================================================================================
     else if(parameters.runmode=="Aniso_sing")
     {
-        print_message(" Starting perturbation computation");
+        if(parameters.verbosity>=0) print_message(" Starting perturbation computation");
         
         parameters.path+=parameters.addname;
         int lmax=parameters.lmax;
-        double nS=SPDE_pars.def_PDE_vars.nS;
-        double n_run=SPDE_pars.def_PDE_vars.nrun;
+        double nS=parameters.SPDE_pars.def_PDE_vars.nS;
+        double n_run=parameters.SPDE_pars.def_PDE_vars.nrun;
         
         cout << lmax << " " << nS << " " << n_run << endl;
         cout << parameters.path << endl;
@@ -511,12 +523,12 @@ int main(int narg, char *args[])
     //=======================================================================================
     else if(parameters.runmode=="Aniso" || parameters.runmode=="Aniso_fast")
     {
-        print_message(" Starting perturbation computation");
+        if(parameters.verbosity>=0) print_message(" Starting perturbation computation");
 
         parameters.path+=parameters.addname;
         int lmax=parameters.lmax;
-        double nS=SPDE_pars.def_PDE_vars.nS;
-        double n_run=SPDE_pars.def_PDE_vars.nrun;
+        double nS=parameters.SPDE_pars.def_PDE_vars.nS;
+        double n_run=parameters.SPDE_pars.def_PDE_vars.nrun;
 
         cout << " lmax= " << lmax << " nS= " << nS << " nrun= " << n_run << endl << endl;
         cout << " pert_mode = " << parameters.pertmode << endl << endl;
@@ -525,11 +537,12 @@ int main(int narg, char *args[])
 
         Aniso.set_perturbation_mode(parameters.pertmode);
 
-        if(parameters.runmode=="Aniso")   Aniso.solve_anisotropy(parameters.path, 
-                                                   zstart, zend,
-                                                   parameters.kmin, parameters.kmax,
-                                                   parameters.kpts, lmax, lmax);
-        else 
+        if(parameters.runmode=="Aniso")
+            Aniso.solve_anisotropy(parameters.path,
+                                   zstart, zend,
+                                   parameters.kmin, parameters.kmax,
+                                   parameters.kpts, lmax, lmax);
+        else
             Aniso.solve_anisotropy_fast(parameters.path, 
                                         zstart, zend,
                                         parameters.kmin, parameters.kmax, ending,
@@ -539,11 +552,12 @@ int main(int narg, char *args[])
     //=======================================================================================
     else if(parameters.runmode=="Aniso_ampl")
     {
-        print_message(" Starting perturbation computation for mode amplitude");
+        if(parameters.verbosity>=0)
+            print_message(" Starting perturbation computation for mode amplitude");
         
         parameters.path+=parameters.addname;
-        double nS=SPDE_pars.def_PDE_vars.nS;
-        double n_run=SPDE_pars.def_PDE_vars.nrun;
+        double nS=parameters.SPDE_pars.def_PDE_vars.nS;
+        double n_run=parameters.SPDE_pars.def_PDE_vars.nrun;
         double kref=10.0;
 
         int nNnu=20;
@@ -636,12 +650,13 @@ int main(int narg, char *args[])
     //=======================================================================================
     else if(parameters.runmode=="Aniso_regs")
     {
-        print_message(" Starting perturbation computation for different k-ranges");
+        if(parameters.verbosity>=0)
+            print_message(" Starting perturbation computation for different k-ranges");
         
         parameters.path+=parameters.addname;
         int lmax=parameters.lmax;
-        double nS=SPDE_pars.def_PDE_vars.nS;
-        double n_run=SPDE_pars.def_PDE_vars.nrun;
+        double nS=parameters.SPDE_pars.def_PDE_vars.nS;
+        double n_run=parameters.SPDE_pars.def_PDE_vars.nrun;
 
         cout << " lmax= " << lmax << " nS= " << nS << " nrun= " << n_run << endl;
         cout << " pert_mode = " << parameters.pertmode << endl << endl;
@@ -668,7 +683,7 @@ int main(int narg, char *args[])
         //========================================================================
         // combine all heating rates to one file
         //========================================================================
-        print_message(" Reading heating rates ");
+        if(parameters.verbosity>=0) print_message(" Reading heating rates ");
         vector<double> nvals;
         vector<vector<double> > reg_vals;
         vector<vector<vector<double> > > all_rates(nreg);
@@ -710,7 +725,7 @@ int main(int narg, char *args[])
         //========================================================================
         // output all rates
         //========================================================================
-        print_message(" Writing heating rates ");
+        if(parameters.verbosity>=0) print_message(" Writing heating rates ");
         nm=parameters.path+".all_regs.heating.var_nS"+ending;
         ofstream ofile(nm.c_str());
         ofile.precision(16);
@@ -751,7 +766,7 @@ int main(int narg, char *args[])
         //========================================================================
         // output y and mu - tntegrals
         //========================================================================
-        print_message(" Writing y/mu-Ints ");
+        if(parameters.verbosity>=0) print_message(" Writing y/mu-Ints ");
         nm=parameters.path+".y_mu_Ints"+ending;
         ofile.open(nm.c_str());
         ofile.precision(16);
@@ -766,10 +781,11 @@ int main(int narg, char *args[])
     //=======================================================================================
     else if(parameters.runmode=="Approx")
     {
-        print_message(" Starting computation for heating approximations");
+        if(parameters.verbosity>=0)
+            print_message(" Starting computation for heating approximations");
         parameters.path+="dQdz"+parameters.addname;
-        double nS=SPDE_pars.def_PDE_vars.nS;
-        double n_run=SPDE_pars.def_PDE_vars.nrun;
+        double nS=parameters.SPDE_pars.def_PDE_vars.nS;
+        double n_run=parameters.SPDE_pars.def_PDE_vars.nrun;
 
         cout << parameters.path << endl;
         wait_f_r();
@@ -792,7 +808,7 @@ int main(int narg, char *args[])
     //=======================================================================================
     free_all_splines_JC();
     
-    print_message((string)(" Exiting ")+CosmoThermVersion);
+    if(parameters.verbosity>=0) print_message((string)(" Exiting ")+CosmoThermVersion);
     
     return 0;
 }

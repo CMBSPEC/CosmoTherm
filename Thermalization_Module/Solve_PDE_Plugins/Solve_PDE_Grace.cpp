@@ -75,10 +75,10 @@ void add_vertical_line(string set, double x, double ymin=-1.0e+10, double ymax=1
     return;
 }
 
-void add_vertical_lines_H_He(string set, bool include_HeII,
+void add_vertical_lines_H_He(string set, const vars_PDE_def &DEF,
                              double yl=-1.0e+10, double yu=1.0e+10)
 {
-    double Tz=define_PDE::Get_Tz();
+    double Tz=DEF.Get_Tz();
     using namespace add_Lyc_absorption_functions;
 
     add_vertical_line(set, nu_ion_Lyc_HI()*const_h/const_kB/Tz, yl, yu);
@@ -380,7 +380,7 @@ void prepare_Grace_normal_runs(double xmax)
 //==================================================================================================
 // grace output
 //==================================================================================================
-void prepare_Grace(bool write_to_disk, double xmax)
+void prepare_Grace(bool write_to_disk, double xmax, const inputs_def_PDE &inputs)
 {
     string canv_size=(small_canvas ? "1100x780" : "2880x15000");
     
@@ -389,13 +389,13 @@ void prepare_Grace(bool write_to_disk, double xmax)
     
     if(small_canvas)
     {
-        if(xmax>160.0 && Get_initial_def_PDE().include_photon_injection_decay)
+        if(xmax>160.0 && inputs.initial.include_photon_injection_decay)
             GracePrintf("PAGE RESIZE 820, 512");
         else GracePrintf("PAGE RESIZE 690, 512");
     }
     else
     {
-        if(xmax>160.0 && Get_initial_def_PDE().include_photon_injection_decay)
+        if(xmax>160.0 && inputs.initial.include_photon_injection_decay)
             GracePrintf("PAGE SIZE 1110, 692");
         else GracePrintf("PAGE SIZE 915, 688");
     }
@@ -414,7 +414,7 @@ void prepare_Grace(bool write_to_disk, double xmax)
     //===============================================================
     // select plot setup
     //===============================================================
-    if(xmax>160.0 && Get_initial_def_PDE().include_photon_injection_decay)
+    if(xmax>160.0 && inputs.initial.include_photon_injection_decay)
         prepare_Grace_high_frequency(xmax);
     
     else prepare_Grace_normal_runs(xmax);
@@ -423,10 +423,9 @@ void prepare_Grace(bool write_to_disk, double xmax)
 }
 
 //==================================================================================================
-void write_title_string(double positionx, double positiony, double size, int Te_mode)
+void write_title_string(double positionx, double positiony,
+                        double size, int Te_mode, const vars_PDE_def &DEF)
 {
-    const inputs_def_PDE inputs=Get_inputs_def_PDE();
-    
     GracePrintf("with STRING");
     GracePrintf("STRING ON");
     GracePrintf("STRING LOCTYPE VIEW");
@@ -439,28 +438,28 @@ void write_title_string(double positionx, double positiony, double size, int Te_
     std::ostringstream strT, strTb, strTc;
     strT.precision(3); strTb.precision(3); strTc.precision(3);
 
-    if(Te_mode==0 && !inputs.initial.include_Hubble) command="\\4No energy injection";
-    else if(Te_mode==0 && inputs.initial.include_Hubble) command="\\4Hubble expansion";
+    if(Te_mode==0 && !DEF.inputs.initial.include_Hubble) command="\\4No energy injection";
+    else if(Te_mode==0 && DEF.inputs.initial.include_Hubble) command="\\4Hubble expansion";
 
     else if(Te_mode==1)
     {
         command="\\4Annihilating particle";
-        strT << inputs.initial.f_ann;
+        strT << DEF.inputs.initial.f_ann;
         command+=" ( \\1f\\0\\sann\\N = " + strT.str() + " )";
     }
     else if(Te_mode==2)
     {
         command="\\4Decaying particle";
-        strT << 1.0/inputs.derived.Gamma_X;
-        strTb << inputs.initial.f_X;
+        strT << 1.0/DEF.inputs.derived.Gamma_X;
+        strTb << DEF.inputs.initial.f_X;
         command+=" ( \\1t\\0\\sX\\N = " + strT.str() + " and ";
         command+="\\1f\\0\\sX\\N = " + strTb.str() + " )";
     }
     else if(Te_mode==3)
     {
         command="\\4Quasi-instantaneous energy release";
-        strT << inputs.initial.f_h;
-        strTb << inputs.initial.z_h;
+        strT << DEF.inputs.initial.f_h;
+        strTb << DEF.inputs.initial.z_h;
         command+=" ( \\1f\\0\\s\\xd\\0\\N = " + strT.str() + " and ";
         command+="\\1z\\0\\sh\\N = " + strTb.str() + " )";
     }
@@ -468,8 +467,8 @@ void write_title_string(double positionx, double positiony, double size, int Te_
     {
         //command="\\4Dissipation of acoustic modes (Hu1994)";
         command="\\4Dissipation of acoustic modes (approx CKS2012)";
-        strT << inputs.initial.nS;
-        strTb << inputs.initial.nrun;
+        strT << DEF.inputs.initial.nS;
+        strTb << DEF.inputs.initial.nrun;
         command+=" ( \\1n\\0\\sS\\0\\N = " + strT.str() + " and ";
         command+="\\1n\\0\\srun\\N = " + strTb.str() + " )";
     }
@@ -480,27 +479,27 @@ void write_title_string(double positionx, double positiony, double size, int Te_
     else if(Te_mode==6)
     {
         command="\\4Dissipation of acoustic modes (CKS2012)";
-        strT << inputs.initial.nS;
-        strTb << inputs.initial.nrun;
+        strT << DEF.inputs.initial.nS;
+        strTb << DEF.inputs.initial.nrun;
         command+=" ( \\1n\\0\\sS\\0\\N = " + strT.str() + " and ";
         command+="\\1n\\0\\srun\\N = " + strTb.str() + " )";
     }
     else if(Te_mode==9)
     {
         command="\\4Photon injection problem";
-        strT << inputs.initial.xinj;
-        strTb << inputs.initial.DN_N_inj;
+        strT << DEF.inputs.initial.xinj;
+        strTb << DEF.inputs.initial.DN_N_inj;
         command+=" ( \\1x\\0\\s0\\0\\N = " + strT.str() + " and ";
         command+="\\xD\\1N\\0/\\1N\\0\\N = " + strTb.str() + " )";
     }
     
-    if(Get_initial_def_PDE().include_photon_injection_decay)
+    if(DEF.inputs.initial.include_photon_injection_decay)
     {
         //command+="\\4 + Continous Photon injection";
         command="\\4Continous Photon injection";
-        strT << scientific << inputs.initial.x_dec;
-        strTb << scientific << inputs.derived.finj;
-        strTc << scientific << inputs.derived.f_dm;
+        strT << scientific << DEF.inputs.initial.x_dec;
+        strTb << scientific << DEF.inputs.derived.finj;
+        strTc << scientific << DEF.inputs.derived.f_dm;
         command+=" (\\1x\\0\\sinj,0\\N = " + strT.str() + " | ";
         command+="\\1f\\0\\sinj\\N = " + strTb.str() + " | ";
         command+="\\1f\\0\\sdm\\N = " + strTc.str() + " )";
@@ -518,7 +517,7 @@ void write_title_string(double positionx, double positiony, double size, int Te_
 }
 
 //==================================================================================================
-void write_redshift_info(string position, string size, double zout)
+void write_redshift_info(string position, string size, const vars_PDE_def &DEF, double zout)
 {
     GracePrintf("with STRING");
     GracePrintf("STRING ON");
@@ -539,24 +538,24 @@ void write_redshift_info(string position, string size, double zout)
     command="STRING DEF \"\\1z\\0 = "+dumstr+"   ||   ";
     
     strs.str("");
-    strs << scientific << define_PDE::Get_Drhoe(); // == Te/Tg-1
+    strs << scientific << DEF.Get_Drhoe(); // == Te/Tg-1
     dumstr=strs.str();
     command+="\\xD\\1T\\s\\0e\\N / \\1T\\s\\xg\\N\\0 = "+dumstr+"   ||   ";
     
     strs.str("");
-    strs << scientific << define_PDE::Get_Tg_eff_rho()/define_PDE::Get_Tz()-1.0;
+    strs << scientific << DEF.Get_Tg_eff_rho()/DEF.Get_Tz()-1.0;
     dumstr=strs.str();
     command+="\\xD\\1T\\s\\0eff\\N / \\1T\\s\\1z\\N\\0 = "+dumstr+"   ||   ";
     
     strs.str("");
     strs.precision(5);
-    strs << scientific << define_PDE::Get_ye();
+    strs << scientific << DEF.Get_ye();
     dumstr=strs.str();
     command+="\\1y\\s\\0e\\N = "+dumstr+"   ||   ";
 
     strs.str("");
     strs.precision(3);
-    strs << scientific << define_PDE::Get_Xe();
+    strs << scientific << DEF.Get_Xe();
     dumstr=strs.str();
     command+="\\1X\\s\\0e\\N = "+dumstr+"\"";
     //==============================================================================================
@@ -569,8 +568,7 @@ void write_redshift_info(string position, string size, double zout)
 //==================================================================================================
 // output figure when high frequency calculations are required
 //==================================================================================================
-void output_Grace_high_frequency_case(double zout,
-                                      bool write_to_disk,
+void output_Grace_high_frequency_case(double zout, bool write_to_disk, const vars_PDE_def &DEF,
                                       const vector<double> &xarr, vector<double> &yarr, vector<double> &yarrII,
                                       const vector<double> &x2arr, vector<double> &y2arr, vector<double> &y2arr_S,
                                       string exten, int output_count, int Te_mode, string path)
@@ -585,8 +583,8 @@ void output_Grace_high_frequency_case(double zout,
     GracePrintf(command.c_str());
     
     GracePrintf("CLEAR STRING");
-    write_title_string(0.66, 0.96, 1.3, Te_mode);
-    write_redshift_info("0.23, 0.875", "0.97", zout);
+    write_title_string(0.66, 0.96, 1.3, Te_mode, DEF);
+    write_redshift_info("0.23, 0.875", "0.97", DEF, zout);
 
     //==============================================================================================
     // preparations for G0
@@ -639,7 +637,7 @@ void output_Grace_high_frequency_case(double zout,
     //==============================================================================================
     // effective temperature shift with respect to photon number
     //==============================================================================================
-    double DelTeffN=define_PDE::Get_DTg_eff_N()/define_PDE::Get_Tg();
+    double DelTeffN=DEF.Get_DTg_eff_N()/DEF.Get_Tg();
     
     //==============================================================================================
     // find maximum of DI and then compare with DI_atomic
@@ -724,15 +722,15 @@ void output_Grace_high_frequency_case(double zout,
     G2_y_min=(G2_y_min == 0.0 ? 2.0 : G2_y_min>0.0 ? 0.2*G2_y_min : 4.0*G2_y_min);
     G2_y_max=(G2_y_max == 0.0 ? 2.0 : G2_y_max>0.0 ? 4.0*G2_y_max : 0.2*G2_y_max);
 
-    if(Get_initial_def_PDE().include_Atomic_Source_term || Get_initial_def_PDE().include_Lyc_absorption)
+    if(DEF.inputs.initial.include_Atomic_Source_term || DEF.inputs.initial.include_Lyc_absorption)
     {
-        add_vertical_lines_H_He("g0.s5", initial_def_PDE_vars().include_HeII, G0_y_min, G0_y_max);
-        add_vertical_lines_H_He("g2.s5", initial_def_PDE_vars().include_HeII, G2_y_min, G2_y_max);
+        add_vertical_lines_H_He("g0.s5", DEF, G0_y_min, G0_y_max);
+        add_vertical_lines_H_He("g2.s5", DEF, G2_y_min, G2_y_max);
     }
     
-    if(Get_initial_def_PDE().include_photon_injection_decay)
+    if(DEF.inputs.initial.include_photon_injection_decay)
     {
-        double xav=Get_initial_def_PDE().x_dec/(1.0+zout);
+        double xav=DEF.inputs.initial.x_dec/(1.0+zout);
         add_vertical_line("g0.s6", xav, G0_y_min, G0_y_max);
         add_vertical_line("g2.s6", xav, G2_y_min, G2_y_max);
     }
@@ -747,11 +745,11 @@ void output_Grace_high_frequency_case(double zout,
         double xxx=xarr[i];
         if(xxx>10.0) break;
         
-        double DTg_Tg=compute_Tg_x(xxx, yarr[i], define_PDE::Get_Tg_fac())-1.0;
+        double DTg_Tg=compute_Tg_x(xxx, yarr[i], DEF.Get_Tg_fac())-1.0;
         //------------------------------------------------------------------------------------------
         // JC mod Oct 14th, 2013: slightly different though!
         //------------------------------------------------------------------------------------------
-        //double DTg_Tg=compute_DTg_x(xxx, yarr[i], define_PDE::Get_Tg_fac());
+        //double DTg_Tg=compute_DTg_x(xxx, yarr[i], DEF.Get_Tg_fac());
         //------------------------------------------------------------------------------------------
         if(DTg_Tg != DTg_Tg) DTg_Tg = 0.;
         
@@ -781,11 +779,11 @@ void output_Grace_high_frequency_case(double zout,
         if(xxx<=10.0) continue;
         if(abs(yarr[i])<=1.0e-60) continue;  // do not plot noise...
         
-        double DTg_Tg=compute_Tg_x(xxx, yarr[i], define_PDE::Get_Tg_fac())-1.0;
+        double DTg_Tg=compute_Tg_x(xxx, yarr[i], DEF.Get_Tg_fac())-1.0;
         //------------------------------------------------------------------------------------------
         // JC mod Oct 14th, 2013: slightly different though!
         //------------------------------------------------------------------------------------------
-        //double DTg_Tg=compute_DTg_x(xxx, yarr[i], define_PDE::Get_Tg_fac());
+        //double DTg_Tg=compute_DTg_x(xxx, yarr[i], DEF.Get_Tg_fac());
         //------------------------------------------------------------------------------------------
         if(DTg_Tg != DTg_Tg) DTg_Tg = 0.;
         if(xxx<=150.0)
@@ -818,15 +816,15 @@ void output_Grace_high_frequency_case(double zout,
     G3_y_min=(G3_y_min == 0.0 ? 2.0 : G3_y_min>0.0 ? 0.2*G3_y_min : 4.0*G3_y_min);
     G3_y_max=(G3_y_max == 0.0 ? 2.0 : G3_y_max>0.0 ? 4.0*G3_y_max : 0.2*G3_y_max);
 
-    if(Get_initial_def_PDE().include_Atomic_Source_term || Get_initial_def_PDE().include_Lyc_absorption)
+    if(DEF.inputs.initial.include_Atomic_Source_term || DEF.inputs.initial.include_Lyc_absorption)
     {
-        add_vertical_lines_H_He("g1.s5", initial_def_PDE_vars().include_HeII, G1_y_min, G1_y_max);
-        add_vertical_lines_H_He("g3.s5", initial_def_PDE_vars().include_HeII, G3_y_min, G3_y_max);
+        add_vertical_lines_H_He("g1.s5", DEF, G1_y_min, G1_y_max);
+        add_vertical_lines_H_He("g3.s5", DEF, G3_y_min, G3_y_max);
     }
     
-    if(Get_initial_def_PDE().include_photon_injection_decay)
+    if(DEF.inputs.initial.include_photon_injection_decay)
     {
-        double xav=Get_initial_def_PDE().x_dec/(1.0+zout);
+        double xav=DEF.inputs.initial.x_dec/(1.0+zout);
         add_vertical_line("g1.s6", xav, G1_y_min, G1_y_max);
         add_vertical_line("g3.s6", xav, G3_y_min, G3_y_max);
     }
@@ -855,7 +853,7 @@ void output_Grace_high_frequency_case(double zout,
 //==================================================================================================
 // output figure
 //==================================================================================================
-void output_Grace_normal_output(double zout, bool write_to_disk,
+void output_Grace_normal_output(double zout, bool write_to_disk, const vars_PDE_def &DEF,
                                 const vector<double> &xarr, vector<double> &yarr, vector<double> &yarrII,
                                 const vector<double> &x2arr, vector<double> &y2arr, vector<double> &y2arr_S,
                                 string exten, int output_count,
@@ -865,8 +863,8 @@ void output_Grace_normal_output(double zout, bool write_to_disk,
     // Title with redshift info (just for Graph 0)
     //==============================================================================================
     GracePrintf("CLEAR STRING");
-    write_title_string(0.66, 0.96, 1.2, Te_mode);
-    write_redshift_info("0.1, 0.915", "0.96", zout);
+    write_title_string(0.66, 0.96, 1.2, Te_mode, DEF);
+    write_redshift_info("0.1, 0.915", "0.96", DEF, zout);
 
     //==============================================================================================
     // preparations for G0
@@ -883,7 +881,7 @@ void output_Grace_normal_output(double zout, bool write_to_disk,
         GracePrintf("G0.s0 LEGEND \"\\4Total Signal\"");
         GracePrintf("G0.s1 LEGEND \"\\4Temperature removed\"");
         
-        if(Get_initial_def_PDE().include_Atomic_Source_term)
+        if(DEF.inputs.initial.include_Atomic_Source_term)
         {
             GracePrintf("G0.s2 LEGEND \"\\4Atomic emission (rescaled)\"");
             GracePrintf("G0.s3 LEGEND \"\\4Atomic emission (rescaled, simple)\"");
@@ -904,7 +902,7 @@ void output_Grace_normal_output(double zout, bool write_to_disk,
     //==============================================================================================
     // effective temperature shift with respect to photon number
     //==============================================================================================
-    double DelTeffN=define_PDE::Get_DTg_eff_N()/define_PDE::Get_Tg();
+    double DelTeffN=DEF.Get_DTg_eff_N()/DEF.Get_Tg();
     
     //==============================================================================================
     // find index with x~5 and compute G(x) [used as criterion to shift temperature]
@@ -915,8 +913,8 @@ void output_Grace_normal_output(double zout, bool write_to_disk,
     double xref=xarr[index_x5];
     double munorm=compute_mu(xref,
                              yarr[index_x5]+temperature_shift(xref, DelTeffN),
-                             define_PDE::Get_Tg()*(1.0+DelTeffN),
-                             define_PDE::Get_Te());
+                             DEF.Get_Tg()*(1.0+DelTeffN),
+                             DEF.Get_Te());
     
     //==============================================================================================
     // find maximum of DI and then compare with DI_atomic
@@ -930,8 +928,8 @@ void output_Grace_normal_output(double zout, bool write_to_disk,
     // approximations for mu following C13 (arXiv:1312.6030)
     //==============================================================================================
     //double xc=8.599e-3*sqrt(zout/2.0e+6);
-    double xc=compute_xc(define_PDE::Get_Tg(), define_PDE::Get_Np(),
-                         define_PDE::Get_NHeII(), define_PDE::Get_NHeIII());
+    double xc=compute_xc(DEF.Get_Tg(), DEF.Get_Np(),
+                         DEF.Get_NHeII(), DEF.Get_NHeIII());
     
     double normfac0=exp(-xc/xref);
     
@@ -970,8 +968,8 @@ void output_Grace_normal_output(double zout, bool write_to_disk,
         {
             double mucorr=compute_mu(xxx,
                                      yarr[i]+temperature_shift(xxx, DelTeffN),
-                                     define_PDE::Get_Tg()*(1.0+DelTeffN),
-                                     define_PDE::Get_Te());
+                                     DEF.Get_Tg()*(1.0+DelTeffN),
+                                     DEF.Get_Te());
             
             double muappr0=munorm*exp(-xc/xxx)/normfac0;
             //
@@ -1000,7 +998,7 @@ void output_Grace_normal_output(double zout, bool write_to_disk,
             {
                 //JC: This still does not make 100% sense... please Check again!
                 
-                double DTref_Tgin=define_PDE::Get_DT_Tg_shift_tot();
+                double DTref_Tgin=DEF.Get_DT_Tg_shift_tot();
                 double xs=xxx, x=xs/(1.0+DTref_Tgin);
                 
                 // interpolate spectrum Dn(x) --> Dn(x*)
@@ -1027,7 +1025,7 @@ void output_Grace_normal_output(double zout, bool write_to_disk,
         //==========================================================================================
         // other outputs if wanted...
         //==========================================================================================
-        //vector<double> K=define_PDE::Get_Kx();
+        //vector<double> K=DEF.Get_Kx();
         //GracePrintf("G0.s0 point %10.40f, %10.40f", xxx, K[i]);
         
         // double exp_x=exp(-xxx), n_pl=exp_x/(1.0-exp_x);
@@ -1067,11 +1065,11 @@ void output_Grace_normal_output(double zout, bool write_to_disk,
         double xxx=xarr[i];
         if(xxx>10.0) break;
         
-        double DTg_Tg=compute_Tg_x(xxx, yarr[i], define_PDE::Get_Tg_fac())-1.0;
+        double DTg_Tg=compute_Tg_x(xxx, yarr[i], DEF.Get_Tg_fac())-1.0;
         //------------------------------------------------------------------------------------------
         // JC mod Oct 14th, 2013: slightly different though!
         //------------------------------------------------------------------------------------------
-        //double DTg_Tg=compute_DTg_x(xxx, yarr[i], define_PDE::Get_Tg_fac());
+        //double DTg_Tg=compute_DTg_x(xxx, yarr[i], DEF.Get_Tg_fac());
         //------------------------------------------------------------------------------------------
         if(DTg_Tg != DTg_Tg) DTg_Tg = 0.;
         GracePrintf("G1.s0 point %10.40f, %10.40f", xxx, DTg_Tg);
@@ -1088,11 +1086,11 @@ void output_Grace_normal_output(double zout, bool write_to_disk,
         double xxx=xarr[i];
         if(xxx<=10.0) continue;
         
-        double DTg_Tg=compute_Tg_x(xxx, yarr[i], define_PDE::Get_Tg_fac())-1.0;
+        double DTg_Tg=compute_Tg_x(xxx, yarr[i], DEF.Get_Tg_fac())-1.0;
         //------------------------------------------------------------------------------------------
         // JC mod Oct 14th, 2013: slightly different though!
         //------------------------------------------------------------------------------------------
-        //double DTg_Tg=compute_DTg_x(xxx, yarr[i], define_PDE::Get_Tg_fac());
+        //double DTg_Tg=compute_DTg_x(xxx, yarr[i], DEF.Get_Tg_fac());
         //------------------------------------------------------------------------------------------
         if(DTg_Tg != DTg_Tg) DTg_Tg = 0.;
         if(xxx<=150.0) GracePrintf("G1.s0 point %10.40f, %10.40f", xxx, DTg_Tg);
@@ -1101,12 +1099,12 @@ void output_Grace_normal_output(double zout, bool write_to_disk,
     //==============================================================================================
     // add vertical lines where Ly-c is
     //==============================================================================================
-    if(Get_initial_def_PDE().include_Atomic_Source_term || Get_initial_def_PDE().include_Lyc_absorption)
-        add_vertical_lines_H_He("g1.s1", initial_def_PDE_vars().include_HeII);
+    if(DEF.inputs.initial.include_Atomic_Source_term || DEF.inputs.initial.include_Lyc_absorption)
+        add_vertical_lines_H_He("g1.s1", DEF);
     
-    if(Get_initial_def_PDE().include_photon_injection_decay)
+    if(DEF.inputs.initial.include_photon_injection_decay)
     {
-        double xav=Get_initial_def_PDE().x_dec/(1.0+zout);
+        double xav=DEF.inputs.initial.x_dec/(1.0+zout);
         add_vertical_line("g1.s2", xav);
     }
 
@@ -1133,19 +1131,19 @@ void output_Grace_normal_output(double zout, bool write_to_disk,
 }
 
 //==================================================================================================
-void output_Grace(double zout, bool write_to_disk,
+void output_Grace(double zout, bool write_to_disk, const vars_PDE_def &DEF,
                   const vector<double> &xarr, vector<double> &yarr, vector<double> &yarrII,
                   const vector<double> &x2arr, vector<double> &y2arr, vector<double> &y2arr_S,
                   string exten, int output_count,
                   int Te_mode, string path)
 {
-    if(xarr.back()>160.0 && Get_initial_def_PDE().include_photon_injection_decay)
-        output_Grace_high_frequency_case(zout, write_to_disk,
+    if(xarr.back()>160.0 && DEF.inputs.initial.include_photon_injection_decay)
+        output_Grace_high_frequency_case(zout, write_to_disk, DEF,
                                          xarr, yarr, yarrII,
                                          x2arr, y2arr, y2arr_S,
                                          exten, output_count, Te_mode, path);
 
-    else output_Grace_normal_output(zout, write_to_disk,
+    else output_Grace_normal_output(zout, write_to_disk, DEF,
                                     xarr, yarr, yarrII,
                                     x2arr, y2arr, y2arr_S,
                                     exten, output_count, Te_mode, path);

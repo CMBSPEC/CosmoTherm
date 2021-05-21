@@ -40,7 +40,7 @@ void set_startup_data(string filename,
                       const Parameters_from_initfile &inp,
                       Cosmos &cos, int wait=0)
 {
-    initial_def_PDE_vars dPDE=inp.SPDE_pars.def_PDE_vars;
+    const initial_def_PDE_vars &dPDE=inp.SPDE_pars.def_PDE_vars;
     
     if(inp.verbosity>=0) cout << endl;
     
@@ -86,7 +86,7 @@ void set_startup_data(string filename,
     //==============================================================================================
     // determine heating mode and give message
     //==============================================================================================
-    print_message(" Heating-mode #" + int_to_string(dPDE.heating_mode));
+    if(inp.verbosity>=0) print_message(" Heating-mode #" + int_to_string(dPDE.heating_mode));
 
     if(inp.verbosity>=0)
     {
