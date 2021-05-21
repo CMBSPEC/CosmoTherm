@@ -51,8 +51,6 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col, void *p)
         //==========================================================================================
         double Qdot=qfac*compute_heating_term(zn, DEF, DEF.alpha_h, DEF.Th_g);
 
-        cout << zn << " " << Qdot << endl;
-
         f[0]+=-Qdot*DEF.alpha_h*DEF.Th_g/z3;
         f[2]+= Qdot;
         
