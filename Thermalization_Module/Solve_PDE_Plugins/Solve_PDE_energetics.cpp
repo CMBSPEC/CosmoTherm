@@ -103,8 +103,6 @@ double Solve_global_energetics(double zs, double ze, Cosmos &cosm,
 
     cout << "\n Done. " << endl << endl;
 
-    cout << Sz_e.y[1]*pow(1.0+zout, 4)/cosm.rho_g_1_cm3(zout) << endl;
-
     return Sz_e.y[1]*pow(1.0+zout, 4)/cosm.rho_g_1_cm3(zout); // Drho_rho
 }
 

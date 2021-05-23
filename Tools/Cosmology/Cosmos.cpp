@@ -626,7 +626,7 @@ double Cosmos :: t_to_z(double t)
     double lz1=log(1.0), lz2=log(1.0+1.0e+15), lzacc=1.0e-8;
     void *p=&d;
     
-    return exp(find_root_brent(func_compute_time2z, p, lz1, lz2, lzacc))-1.0;
+    return exp(find_root_brent(func_compute_time2z, p, lz1, lz2, lzacc, "t_to_z"))-1.0;
 }
 
 //========================================================================================
@@ -1013,7 +1013,8 @@ double Cosmos :: compute_z_for_given_y(double y_val)
     Search_Data d={0, 0, y_val, this};
     void *p=&d;
     double lz1=log(1.0), lz2=log(1.0e+6), lzacc=1.0e-8;
-    return exp(find_root_brent(func_compute_y, p, lz1, lz2, lzacc));
+    return exp(find_root_brent(func_compute_y, p, lz1, lz2, lzacc,
+                               "compute_z_for_given_y"));
 }
 
 //========================================================================================
@@ -1258,7 +1259,8 @@ double Cosmos :: compute_x_abs(double z, double xmin, double xmax, double tauval
     void *p=&d;
     double lx1=log(xmin), lx2=log(xmax), lxacc=1.0e-4;
     
-    return exp(find_root_brent(func_compute_x_abs, p, lx1, lx2, lxacc));
+    return exp(find_root_brent(func_compute_x_abs, p, lx1, lx2, lxacc,
+                               "compute_x_abs"));
 }
 
 double Cosmos :: compute_x_abs(double z, double tauval)
@@ -1289,7 +1291,7 @@ double Cosmos :: compute_z_abs(double x, double zmin, double zmax, double tauval
     void *p=&d;
     double lz1=log(1.0+zmin), lz2=log(1.0+zmax), lzacc=1.0e-4;
     
-    return exp(find_root_brent(func_compute_z_abs, p, lz1, lz2, lzacc))-1.0;
+    return exp(find_root_brent(func_compute_z_abs, p, lz1, lz2, lzacc, "compute_z_abs"))-1.0;
 }
 
 double Cosmos :: compute_z_abs(double x, double tauval)
@@ -1317,7 +1319,8 @@ double Cosmos :: compute_x_h_low(double z)
     void *p=&d;
     double lx1=log(1.0e-10), lx2=log(1.0), lxacc=1.0e-8;
     
-    return exp(find_root_brent(func_compute_x_h_low, p, lx1, lx2, lxacc));
+    return exp(find_root_brent(func_compute_x_h_low, p, lx1, lx2, lxacc,
+                               "compute_x_h_low"));
 }
 
 //========================================================================================
@@ -1342,7 +1345,8 @@ double Cosmos :: compute_x_h_high(double z)
     void *p=&d;
     double lx1=log(1.0e-10), lx2=log(100.0), lxacc=1.0e-8;
     
-    return exp(find_root_brent(func_compute_x_h_high, p, lx1, lx2, lxacc));
+    return exp(find_root_brent(func_compute_x_h_high, p, lx1, lx2, lxacc,
+                               "compute_x_h_high"));
 }
 
 //========================================================================================
@@ -1522,7 +1526,8 @@ double Cosmos :: compute_loss_Compton_Coll_ion(double z, double Emin, double Ema
     void *p=&d;
     double lE1=log(Emin), lE2=log(Emax), lEacc=1.0e-5;
     
-    return exp(find_root_brent(func_compute_loss_Compton_Coll_ion, p, lE1, lE2, lEacc));
+    return exp(find_root_brent(func_compute_loss_Compton_Coll_ion, p, lE1, lE2, lEacc,
+                               "compute_loss_Compton_Coll_ion"));
 }
 
 //========================================================================================
@@ -1542,7 +1547,8 @@ double Cosmos :: compute_photon_energy_non_thermal(double z, double Emin, double
     void *p=&d;
     double lE1=log(Ekin), lE2=log(2.0e+9), lEacc=1.0e-5;
     
-    return exp(find_root_brent(func_compute_photon_energy_non_thermal, p, lE1, lE2, lEacc));
+    return exp(find_root_brent(func_compute_photon_energy_non_thermal, p, lE1, lE2, lEacc,
+                               "compute_photon_energy_non_thermal"));
 }
 
 //========================================================================================

@@ -421,10 +421,7 @@ void output_solution_with_analytics(int output_count, string path, string endnam
     ofile << "# columns are: x, mu_num, mu_num_Te, mu_0, mu_1, ";
     ofile << "\n#" << endl;
     
-    double xc=compute_xc(Tg,
-                         DEF.Get_Np(),
-                         DEF.Get_NHeII(),
-                         DEF.Get_NHeIII());
+    double xc=compute_xc(Tg, DEF.Get_Np(), DEF.Get_NHeII(), DEF.Get_NHeIII());
 
     cout << kappa_integral_O1(zout, cosm) << " " << xc << " " << zout << endl;
     cout << kappa_integral_O1_log_only(zout, cosm) << " " << xc << " " << zout << endl;

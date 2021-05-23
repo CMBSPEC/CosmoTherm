@@ -128,7 +128,7 @@ string int_to_string(int i, int ni);
 double find_root(double (* func)(double *), double x1, double x2, double xacc);
 double find_root_brent(double (* func)(double *), double x1, double x2, double xacc);
 double find_root_brent(double (* func)(double *, void *p), void *p, 
-                       double x1, double x2, double xacc);
+                       double x1, double x2, double xacc, string call="");
 
 //======================================================================================
 // for xmgrace output

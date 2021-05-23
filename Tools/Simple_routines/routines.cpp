@@ -899,7 +899,7 @@ double find_root(double (* func)(double *), double x1, double x2, double xacc)
     f=func(&x1);
     fmid=func(&x2);
     if (f*fmid >= 0.0)
-    { cerr << " Root must be bracketed for bisection " << x1 << " " << x2 << endl; return x2;}
+    { cerr << " Root must be bracketed for bisection (I) " << x1 << " " << x2 << endl; return x2;}
     
     rtb = f < 0.0 ? (dx=x2-x1,x1) : (dx=x1-x2,x2);
     
@@ -927,7 +927,7 @@ double find_root_brent(double (* func)(double *), double x1, double x2, double x
     double fa=func(&a),fb=func(&b),fc,p,q,r,s,tol1,xm;
     
     if (fa*fb >= 0.0)
-    { cerr << " Root must be bracketed for bisection " << x1 << " " << x2 << endl; return x2; }
+    { cerr << " Root must be bracketed for bisection (II) " << x1 << " " << x2 << endl; return x2; }
     
     fc=fb;
     for (iter=0;iter<find_root_brent_ITMAX;iter++) {
@@ -993,7 +993,7 @@ double find_root_brent(double (* func)(double *), double x1, double x2, double x
 // Brent's method
 // xacc is relative accuracy
 double find_root_brent(double (* func)(double *, void *p), void *para, 
-                       double x1, double x2, double xacc)
+                       double x1, double x2, double xacc, string call)
 {
     const int find_root_brent_ITMAX=100;
     const double find_root_brent_EPS=1.0e-10;
@@ -1003,7 +1003,11 @@ double find_root_brent(double (* func)(double *, void *p), void *para,
     double fa=func(&a, para),fb=func(&b, para),fc,p,q,r,s,tol1,xm;
     
     if (fa*fb >= 0.0)
-    { cerr << " Root must be bracketed for bisection " << x1 << " " << x2 << endl; return x2; }
+    {
+        cerr << " find_root_brent:: " << call << endl;
+        cerr << " Root must be bracketed for bisection (III) " << x1 << " " << x2 << endl;
+        return x2;
+    }
 
     fc=fb;
     for (iter=0;iter<find_root_brent_ITMAX;iter++) {

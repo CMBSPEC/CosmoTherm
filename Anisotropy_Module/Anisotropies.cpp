@@ -1598,7 +1598,8 @@ void compute_integrated_balanced_rate(string path, string end,
         dd[2]=nSarr[k];
         void *p=&dd;
         
-        r=find_root_brent(func_for_brent, p, -0.5, 0.5, 1.0e-3);
+        r=find_root_brent(func_for_brent, p, -0.5, 0.5, 1.0e-3,
+                          "compute_integrated_balanced_rate");
         
         cout << dd[2] << " " << r 
                       << " " << log(compute_integrated_rate(ze, zs, dd[2], 0.0, 1.0)) 

@@ -308,6 +308,8 @@ struct Step_Size_Data
         if(zin<zs*0.9999 && hmode!=9 && zin!=TSD.z_last_Tshift)
         {
             double deps_dz=TSD.eps/(zin-TSD.z_last_Tshift);
+            cout << RP.eps_thresh << " " << TSD.eps << " " << TSD.z_last_Tshift << endl;
+
             double dz_est=-RP.eps_thresh/fabs(deps_dz);
             Dz_fac=max(min(dz_est/dz, 1.5), 0.5);
             if(Dz_fac<1.1 && Dz_fac>0.9) Dz_fac=1.0;
@@ -684,6 +686,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     else if(hmode==5) exten+=".loaded";
     else if(hmode==6) exten+=".const_mu";
     else if(hmode==7){ exten+=".Greens"; }
+    //else if(hmode==8){ exten+="new_mode"; }
     else if(hmode==9){ exten+=".Greens_nu"; }
     else throw_error("Solve_Thermalization_Problem", "this runmode does not exist. Exiting.");
 
@@ -716,8 +719,6 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     All_Solver_data.PDE_D=&PDE_D;
     All_Solver_data.V=&RTVars;
 
-    double Drho_rho=1.0e+300;
-
     //==============================================================================================
 	// load dQ/dz/rho from file
     //==============================================================================================
@@ -729,8 +730,10 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     if(hmode==6 || hmode==9) RP.solve_g_energetics=0;
 
     //==============================================================================================
-    // Solve for total energetics
+    // Solve for total energetics to set several initial values
     //==============================================================================================
+    double Drho_rho=1.0e+300;
+
     if(RP.solve_g_energetics)
         Drho_rho=Solve_global_energetics(zs, ze, cosm, path, exten, startup, outputs.save_rest, 0);
 

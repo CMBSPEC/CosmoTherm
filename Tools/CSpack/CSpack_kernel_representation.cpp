@@ -100,8 +100,8 @@ double find_root_CS(double (* func)(double *, void *p), void *p,
     if(x1==x2) return x1;
     
     double x;
-    if(x1>x2) x=find_root_brent(func, p, x2, x1, xacc);
-    else x=find_root_brent(func, p, x2, x1, xacc);
+    if(x1>x2) x=find_root_brent(func, p, x2, x1, xacc, "find_root_CS");
+    else x=find_root_brent(func, p, x2, x1, xacc, "find_root_CS");
 
     return x;
 }

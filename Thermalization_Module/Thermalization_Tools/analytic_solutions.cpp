@@ -180,7 +180,8 @@ double compute_xc_nr(double Tg, double Np, double NHeII, double NHeIII, double f
     void *p=&d;
     double lx1=log(1.0e-5), lx2=log(1.0), lxacc=1.0e-8;
     
-    return exp(find_root_brent(compute_xc_nr_func, p, lx1, lx2, lxacc));
+    return exp(find_root_brent(compute_xc_nr_func, p, lx1, lx2, lxacc,
+                               "compute_xc_nr"));
 }
 
 //==================================================================================================
@@ -198,7 +199,8 @@ double compute_xc_DC_nr(double Tg, double Np, double NHeII, double NHeIII, doubl
     void *p=&d;
     double lx1=log(1.0e-5), lx2=log(1.0), lxacc=1.0e-8;
     
-    return exp(find_root_brent(compute_xc_DC_nr_func, p, lx1, lx2, lxacc));
+    return exp(find_root_brent(compute_xc_DC_nr_func, p, lx1, lx2, lxacc,
+                               "compute_xc_DC_nr"));
 }
 
 //==================================================================================================
@@ -231,9 +233,9 @@ double compute_xc(double Tg, double Np, double NHeII, double NHeIII, double fac)
 {
     double d[]={Tg, Np, NHeII, NHeIII, fac};
     void *p=&d;
-    double lx1=log(1.0e-5), lx2=log(5.0e+1), lxacc=1.0e-8;
-    
-    return exp(find_root_brent(compute_xc_func, p, lx1, lx2, lxacc));
+    double lx1=log(1.0e-6), lx2=log(5.0e+2), lxacc=1.0e-8;
+
+    return exp(find_root_brent(compute_xc_func, p, lx1, lx2, lxacc, "compute_xc"));
 }
 
 double compute_dlnxc_dy(double z, Cosmos &cosm, double fac)

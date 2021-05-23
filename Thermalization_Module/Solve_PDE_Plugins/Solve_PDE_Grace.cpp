@@ -928,8 +928,7 @@ void output_Grace_normal_output(double zout, bool write_to_disk, const vars_PDE_
     // approximations for mu following C13 (arXiv:1312.6030)
     //==============================================================================================
     //double xc=8.599e-3*sqrt(zout/2.0e+6);
-    double xc=compute_xc(DEF.Get_Tg(), DEF.Get_Np(),
-                         DEF.Get_NHeII(), DEF.Get_NHeIII());
+    double xc=compute_xc(DEF.Get_Tg(), DEF.Get_Np(), DEF.Get_NHeII(), DEF.Get_NHeIII());
     
     double normfac0=exp(-xc/xref);
     

@@ -294,7 +294,8 @@ double compute_x_abs(double z, double xmin, double xmax, double tauval, Cosmos &
     Search_Data_abs d={&c, z, tauval};
     double lx1=log(xmin), lx2=log(xmax), lxacc=1.0e-4;
 
-    return exp(find_root_brent(root_func_compute_x_abs, &d, lx1, lx2, lxacc));
+    return exp(find_root_brent(root_func_compute_x_abs, &d, lx1, lx2, lxacc,
+                               "compute_x_abs"));
 }
 
 double compute_x_abs(double z, double tauval, Cosmos &c)
@@ -323,7 +324,8 @@ double compute_x_abs_Lyc(double z, double xmin, double xmax, double tauval, Cosm
     Search_Data_abs d={&c, z, tauval};
     double lx1=log(xmin), lx2=log(xmax), lxacc=1.0e-4;
 
-    return exp(find_root_brent(root_func_compute_x_abs_Lyc, &d, lx1, lx2, lxacc));
+    return exp(find_root_brent(root_func_compute_x_abs_Lyc, &d, lx1, lx2, lxacc,
+                               "compute_x_abs_Lyc"));
 }
 
 double compute_x_abs_Lyc(double z, double tauval, Cosmos &c)
@@ -357,7 +359,8 @@ double compute_loss_Compton_Coll_ion(double z, double Emin, double Emax, Cosmos 
     void *p=&d;
     double lE1=log(Emin), lE2=log(Emax), lEacc=1.0e-5;
 
-    return exp(find_root_brent(root_func_compute_loss_Compton_Coll_ion, p, lE1, lE2, lEacc));
+    return exp(find_root_brent(root_func_compute_loss_Compton_Coll_ion, p, lE1, lE2, lEacc,
+                               "compute_loss_Compton_Coll_ion"));
 }
 
 //========================================================================================
@@ -377,7 +380,8 @@ double compute_Ecrit_gamma(double z, double Ecrit_eV, double Egmin, double Egmax
 
     double lE1=log(Egmin), lE2=log(Egmax), lEacc=1.0e-5;
 
-    return exp(find_root_brent(root_func_compute_Ecrit_gamma, p, lE1, lE2, lEacc));
+    return exp(find_root_brent(root_func_compute_Ecrit_gamma, p, lE1, lE2, lEacc,
+                               "compute_Ecrit_gamma"));
 }
 
 //========================================================================================
@@ -397,7 +401,8 @@ double compute_Ecrit_gamma(double z, double Ecrit_eV, double Egmin, double Egmax
 //    void *p=&d;
 //    double lE1=log(Ekin), lE2=log(2.0e+9), lEacc=1.0e-5;
 //
-//    return exp(find_root_brent(func_compute_photon_energy_non_thermal, p, lE1, lE2, lEacc));
+//    return exp(find_root_brent(func_compute_photon_energy_non_thermal, p, lE1, lE2, lEacc,
+//                               "compute_photon_energy_non_thermal"));
 //}
 
 //==================================================================================================
