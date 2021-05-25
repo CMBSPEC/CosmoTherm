@@ -11,6 +11,10 @@
 //==================================================================================================
 
 //==================================================================================================
+//
+// various grids
+//
+//==================================================================================================
 void init_PDE_xarr_log(vector<double> &xarr, double xmin, double xmax, int npts)
 {
     xarr.resize(npts, 0.0);
@@ -137,24 +141,12 @@ void init_PDE_xarr_log_linear_linear_log(vector<double> &xarr, double xmin, doub
     return;
 }
 
-//==============================================================================================
-// find index with x~10 and x~5
-//==============================================================================================
-void find_frequency_indices_i10_i5(Solution_PDE_Data &Sol)
-{
-    Sol.index_x10=0;
-    do Sol.index_x10++;
-    while(Sol.xarr[Sol.index_x10]<=10.0 && Sol.index_x10<(int)Sol.xarr.size());
-
-    Sol.index_x5=0;
-    do Sol.index_x5++;
-    while(Sol.xarr[Sol.index_x5]<=5.0 && Sol.index_x5<(int)Sol.xarr.size());
-    
-    return;
-}
-
 //==================================================================================================
-void init_PDE_memory_and_grid(Solution_PDE_Data &Sol, const inputs_Solve_PDE &inp)
+//
+// grid and memory initialization
+//
+//==================================================================================================
+void init_PDE_memory_and_grid(Solution_Data &Sol, const inputs_Solve_PDE &inp)
 {    
     int npts=inp.npts, HFdens=inp.def_PDE_vars.HFdens;
     double xmin=inp.xmin, xmax=inp.xmax;
@@ -177,17 +169,17 @@ void init_PDE_memory_and_grid(Solution_PDE_Data &Sol, const inputs_Solve_PDE &in
     //==============================================================
     // allocate memory
     //==============================================================
-    Sol.npts=(int)Sol.xarr.size();
-    Sol.yarr.resize(Sol.npts, 1.0e-300);
+    Sol.nx=(int)Sol.xarr.size();
+    Sol.yarr.resize(Sol.nx, 1.0e-300);
 
     // find index with x~10 and x~5
-    find_frequency_indices_i10_i5(Sol);
+    Sol.find_frequency_indices_i10_i5();
 
     return;
 }
 
 //==================================================================================================
-void init_PDE_memory_and_grid_phot_inj(Solution_PDE_Data &Sol, const inputs_Solve_PDE &inp)
+void init_PDE_memory_and_grid_phot_inj(Solution_Data &Sol, const inputs_Solve_PDE &inp)
 {
     int npts=inp.npts;
     double xmin=inp.xmin, xmax=inp.xmax, x0=inp.def_PDE_vars.xinj;
@@ -222,11 +214,11 @@ void init_PDE_memory_and_grid_phot_inj(Solution_PDE_Data &Sol, const inputs_Solv
     //==============================================================
     // allocate memory
     //==============================================================
-    Sol.npts=(int)Sol.xarr.size();
-    Sol.yarr.resize(Sol.npts, 1.0e-300);
+    Sol.nx=(int)Sol.xarr.size();
+    Sol.yarr.resize(Sol.nx, 1.0e-300);
 
     // find index with x~10 and x~5
-    find_frequency_indices_i10_i5(Sol);
+    Sol.find_frequency_indices_i10_i5();
 
     return;
 }
@@ -252,39 +244,51 @@ void update_errors_Lyc(Cosmos &cosm, double z, int nx, ODE_solver_accuracies &to
 }
 
 //==================================================================================================
-void init_PDE_Solver(vector<double> &xarr, int nODE,
-                     Cosmos &cosm, double z,
-                     PDE_Stepper_Data &PDE_D,
+void init_ODE_Solver(int nODE, double z,
+                     ODE_PDE_info &ASD,
                      ODE_solver_Solution &Sz,
                      ODE_solver_accuracies &tols)
 {
-    init_PDE_Stepper_Data(PDE_D, xarr.size());
-    setup_Lagrange_interpolation_coefficients_O2_CODE(PDE_D, xarr, 1);
-    reset_PDE_solver_variables();
+    int nx =ASD.Sol_D.nx;
+    int neq=nx+nODE;
     
-    int nx=xarr.size();
-    int np=nx+nODE;
-    Sz.allocate_memory(np);
-    tols.allocate_memory(np);
-    
-    // PDE part
+    Sz.allocate_memory(neq);
+    tols.allocate_memory(neq);
+
+    //==============================================================================================
+    // set initial solution
+    //==============================================================================================
+    Sz.z=z;
+    for(int i=0; i<nx; i++) Sz.y[i]=ASD.Sol_D.yarr[i]; // initialize spectrum
+    Sz.y[nx]=ASD.V.Get_Drhoe();                        // initialize electron temperature
+
+    if(nODE>1){                                        // initialize extra equations (if activated)
+        Sz.y[nx+1]=ASD.V.cosm->X1s(z);
+        Sz.y[nx+2]=ASD.V.cosm->XHeI1s(z);
+        Sz.y[nx+3]=ASD.V.cosm->XHeII1s(z);
+    }
+
+    //==============================================================================================
+    // error settings
+    //==============================================================================================
     for(int i=0; i<nx; i++)
     {
+        double x=ASD.Sol_D.xarr[i];
         tols.rel[i]=rel_tol;
 
         // absolute errors
-        if(xarr[i]<40.0) tols.abs[i]=max(eps_fac_abs*nbb_func(xarr[i]), Sz.y[i]*tols.rel[i]/10.0);
-        else tols.abs[i]=abs_DI_Jy_sr/(270.0e+6*pow(xarr[i], 3));
+        if(x<40.0) tols.abs[i]=max(eps_fac_abs*nbb_func(x), Sz.y[i]*tols.rel[i]/10.0);
+        else tols.abs[i]=abs_DI_Jy_sr/(270.0e+6*pow(x, 3));
 
         // set minimal absolute error
         tols.abs[i]=max(tols.abs[i], abs_tol_min);
     }
-    
+
     // Te and other ODEs
-    for(int i=nx; i<np; i++) tols.rel[i]=rel_tol/2.0;
+    for(int i=nx; i<neq; i++) tols.rel[i]=rel_tol/2.0;
 
     tols.abs[nx]=1.0e-12;
-    if(nODE>1) update_errors_Lyc(cosm, z, nx, tols);
+    if(nODE>1) update_errors_Lyc(*ASD.V.cosm, z, nx, tols);
 
     return;
 }

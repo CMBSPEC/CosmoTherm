@@ -315,12 +315,12 @@ void PDE_CODE_def_CKS(int neq, double z,
                       vector<double> &yi, 
                       double Drho,
                       vars_PDE_def &DEF,
-                      PDE_Stepper_Data &PDE_D,
                       double *f, int col)
 {
     throw_error("PDE_CODE_def_CKS", "needs fixing...", 1);
     
     const define_PDE_runflags &runflags=DEF.runflags;
+    PDE_Stepper_Data &PDE_D=DEF.PDE_D;
 
     //==============================================================================================
     // update time-dependent variables 
@@ -572,7 +572,7 @@ void PDE_CODE_def_CKS(int neq, double z,
     //==============================================================================================
     // include distortions into temperature equation
     //==============================================================================================    
-    if(col>=runflags.indbuf_low && col<neq-1-runflags.indbuf_high)
+    if(col>=1 && col<neq-1-1)
     {
         if(runflags.include_distortion_Te_cooling)
             f[neq-1]=4.0*DEF.rho-xi[col]*DEF.Fx.xi_x[col];

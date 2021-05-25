@@ -132,7 +132,7 @@ OBJSDEV = $(TOOLS_DIR)/Simple_routines/File.o \
        $(TOOLS_DIR)/Bremsstrahlung/Gaunt_factor_th_interpolation.o \
        $(TOOLS_DIR)/Bremsstrahlung/Gaunt_factors.o
 
-OBJSPDE = ./Thermalization_Module/Solve_PDE.o \
+OBJSPDE = ./Thermalization_Module/Solution_handling.o ./Thermalization_Module/Solve_PDE.o \
         ./Thermalization_Module/define_PDE.o \
         ./Thermalization_Module/Thermalization_Tools/compute_Te.o \
         ./Thermalization_Module/Thermalization_Tools/analytic_solutions.o \
@@ -214,7 +214,6 @@ Sourcetermlib:
 			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_global_energetics.cpp \
 			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_heating.cpp \
 			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_initialization.cpp \
-			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_nu.cpp \
 			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_photon_injection_decay.cpp \
 			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_Ly_continuua.cpp \
 			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_variable_access_and_update.cpp \

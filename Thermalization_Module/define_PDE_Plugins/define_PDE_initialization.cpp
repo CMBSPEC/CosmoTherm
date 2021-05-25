@@ -251,7 +251,7 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
 }
 
 //==================================================================================================
-void set_initial_distortion(const vars_PDE_def &DEF, const vector<double> &xa, vector<double> &ya)
+void initialze_distortion(const vars_PDE_def &DEF, const vector<double> &xa, vector<double> &ya)
 {
     //==============================================================================================
     // general parameters
@@ -420,8 +420,35 @@ void vars_PDE_def::init(double zs, double ze, double xmin,
 }
 
 //==================================================================================================
-void initialze_x_vars(vars_PDE_def &DEF,
-                      const vector<double> &xa, vector<double> &ya,
+void init_PDE_Solver(vector<double> &xarr, PDE_Stepper_Data &PDE_D)
+{
+    init_PDE_Stepper_Data(PDE_D, xarr.size());
+    setup_Lagrange_interpolation_coefficients_O2_CODE(PDE_D, xarr, 1);
+    reset_PDE_solver_variables();
+
+    return;
+}
+
+//==================================================================================================
+// initialize Integral_weights
+//==================================================================================================
+void initialze_PDE_Integral_weights(vars_PDE_def &DEF,
+                                    const vector<double> &xa, const vector<double> &Int_li)
+{
+    DEF.Int_wx2=Int_li; DEF.Int_wx3=Int_li;
+
+    for(int i=0; i<(int)DEF.Int_wx2.size(); i++)
+    {
+        DEF.Int_wx2[i]*=pow(xa[i], 2);
+        DEF.Int_wx3[i]*=pow(xa[i], 3);
+    }
+
+    return;
+}
+
+//==================================================================================================
+void initialze_x_vars(vector<double> &xa,
+                      vars_PDE_def &DEF,
                       bool show_mess)
 {
     //==============================================================================================
@@ -430,16 +457,20 @@ void initialze_x_vars(vars_PDE_def &DEF,
     initialze_PDE_def_vars_x(DEF, xa, show_mess);
 
     //==============================================================================================
-    // initialize distortion
+    // setup PDE discretization
     //==============================================================================================
-    set_initial_distortion(DEF, xa, ya);
+    init_PDE_Solver(xa, DEF.PDE_D);
+
+    initialze_PDE_Integral_weights(DEF, xa, DEF.PDE_D.LG.Int_li);
 
     return;
 }
 
 //==================================================================================================
-void reinitialize_vars_PDE_def(vars_PDE_def &DEF, double zrein,
-                               const vector<double> &xa, vector<double> &ya,
+void reinitialize_vars_PDE_def(double zrein,
+                               const vector<double> &xa,
+                               vector<double> &ya,
+                               vars_PDE_def &DEF,
                                bool show_mess)
 {
     int nx=xa.size();
@@ -494,28 +525,13 @@ void reinitialize_vars_PDE_def(vars_PDE_def &DEF, double zrein,
     {
         cout << " shifted temperature Tg = " << DEF.Tg  << " Te= " << DEF.Te
              << " Te/Tg= " << DEF.rho << " Drho==DTe/Tg = " << DEF.Drho
-             << " DTref_Tg= " << DTref_Tg << " DT_Tg_shift = " << (DEF.Drho-DTref_Tg)/(1.0+DTref_Tg)
+             << " DTref_Tg= " << DTref_Tg
+             << " DT_Tg_shift = " << (DEF.Drho-DTref_Tg)/(1.0+DTref_Tg)
              << endl << endl;
     }
     
     return;
 }
  
-//==============================================================================================
-// initialize Integral_weights
-//==============================================================================================
-void initialze_PDE_Integral_weights(vars_PDE_def &DEF, const vector<double> &xa, const vector<double> &Int_li)
-{
-    DEF.Int_wx2=Int_li; DEF.Int_wx3=Int_li;
-    
-    for(int i=0; i<(int)DEF.Int_wx2.size(); i++)
-    {
-        DEF.Int_wx2[i]*=pow(xa[i], 2);
-        DEF.Int_wx3[i]*=pow(xa[i], 3);
-    }
-    
-    return;
-}
-
 //==================================================================================================
 //==================================================================================================

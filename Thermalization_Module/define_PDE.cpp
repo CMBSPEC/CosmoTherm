@@ -41,7 +41,9 @@
 #include "Cosmos.h"
 #include "Gaunt_factors.h"
 #include "PDE_solver.h"
+#include "Solution_handling.h"
 #include "define_PDE.h"
+
 #include "compute_Te.h"
 #include "Spectral_functions.h"
 #include "Integration_routines.h"
@@ -258,9 +260,10 @@ void compute_boundary_condition_Flux(int i,
                                      const vars_PDE_def &DEF,
                                      const vector<double> &xi,
                                      const vector<double> &yi,
-                                     const PDE_Stepper_Data &PDE_D,
                                      double *f, int col)
 {
+    const PDE_Stepper_Data &PDE_D=DEF.PDE_D;
+
     //==========================================================================================
     // boundary condition using dDn/dx + phi * Dn * (1+2 n_0) + DTe/Te * chi == 0
     //------------------------------------------------------------------------------------------
@@ -393,7 +396,13 @@ void def_thermalization_matter_emission(double z, vars_PDE_def &DEF,
     //----------------------------------------------------------------------------------------------
     if(iV.include_Atomic_Source_term && runflags.Atomic_approx==1 && z < runflags.z_crit_atomic)
         add_photon_emission_atomic(z, DEF, xi, Cem, Dem);
-    
+
+    //----------------------------------------------------------------------------------------------
+    // set emission coefficients ==0 in buffer region
+    //----------------------------------------------------------------------------------------------
+    for(int i=0; i<runflags.indbuf_low; i++) Cem[i]=Dem[i]=0.0;
+    for(int i=(int)xi.size()-1; i>=(int)xi.size()-runflags.indbuf_high; i--) Cem[i]=Dem[i]=0.0;
+
     return;
 }
 
@@ -443,15 +452,14 @@ void def_thermalization(double z, vars_PDE_def &DEF,
 //==================================================================================================
 // compute the emission integral heating/cooling terms
 //==================================================================================================
-double compute_dDI_dz_emission(double z, const define_PDE_runflags &runflags,
+double compute_dDI_dz_emission(double z,
                                const vector<double> &xi, const vector<double> &yi,
                                const vector<double> &Int_wx3,
                                const vector<double> &Ci, const vector<double> &Di)
 {
     double dDI_dz=0.0;
 
-    for(int k=0+runflags.indbuf_low; k<(int)xi.size()-runflags.indbuf_high; k++)
-        dDI_dz+= Int_wx3[k] * (Ci[k]*yi[k]+Di[k]);
+    for(int k=0; k<(int)xi.size(); k++) dDI_dz+= Int_wx3[k] * (Ci[k]*yi[k]+Di[k]);
     
     return dDI_dz;
 }
@@ -509,7 +517,7 @@ void def_drho_dz(double z,
     if(runflags.include_H_DCBR)
     {
         // == int x^3 dn_dz dx
-        double dDI_dz=compute_dDI_dz_emission(z, runflags, xi, yi, DEF.Int_wx3, Cem, Dem);
+        double dDI_dz=compute_dDI_dz_emission(z, xi, yi, DEF.Int_wx3, Cem, Dem);
 
         //------------------------------------------------------------------------------------------
         // subtract terms from Lyc that are lost for ionization
@@ -580,7 +588,7 @@ void def_d2rho_dzdrho(double z,
     if(runflags.include_H_DCBR)
     {
         // == int x^3 dn_dzdrho dx
-        double d2DI_dzdrho=compute_dDI_dz_emission(z, runflags, xi, yi, DEF.Int_wx3, dCem_drho, dDem_drho);
+        double d2DI_dzdrho=compute_dDI_dz_emission(z, xi, yi, DEF.Int_wx3, dCem_drho, dDem_drho);
         
         //------------------------------------------------------------------------------------------
         // subtract terms from Lyc that are lost for ionization
@@ -777,11 +785,11 @@ void PDE_CODE_def(int neq, double z,
                   double Drho,
                   double XHI, double XHeI, double XHeII,
                   vars_PDE_def &DEF,
-                  PDE_Stepper_Data &PDE_D,
                   double *f, int col)
 {
     const define_PDE_runflags &runflags=DEF.runflags;
     const initial_def_PDE_vars &iV=DEF.inputs.initial;
+    PDE_Stepper_Data &PDE_D=DEF.PDE_D;
 
     int nx=xi.size();
     int ind_Te=nx, ind_Xi=nx+1;
@@ -835,13 +843,13 @@ void PDE_CODE_def(int neq, double z,
     // set boundary condition [they are always required and only affect f[0] and f[nx-1]
     //==============================================================================================
     if(l_bound_D==0) compute_boundary_condition_BB_Te(0, DEF, xi, yi, f, col);
-    else if(l_bound_D==1) compute_boundary_condition_Flux(0, DEF, xi, yi, PDE_D, f, col);
+    else if(l_bound_D==1) compute_boundary_condition_Flux(0, DEF, xi, yi, f, col);
     else if(l_bound_D==2) compute_boundary_condition_derivative_extrapol_low(xi, yi, f, col);
     else if(l_bound_D==3) compute_boundary_condition_inner_y1(xi, yi, f, col);
     else throw_error("PDE_CODE_def", "lower boundary condition invalid", -1);
     
     if(u_bound_D==0) compute_boundary_condition_BB_Te(nx-1, DEF, xi, yi, f, col);
-    else if(u_bound_D==1) compute_boundary_condition_Flux(nx-1, DEF, xi, yi, PDE_D, f, col);
+    else if(u_bound_D==1) compute_boundary_condition_Flux(nx-1, DEF, xi, yi, f, col);
     else if(u_bound_D==2) compute_boundary_condition_derivative_extrapol_up(xi, yi, f, col);
     else if(u_bound_D==3) compute_boundary_condition_value(y_up, xi, yi, f, col);
     else throw_error("PDE_CODE_def", "upper boundary condition invalid", -1);
@@ -985,8 +993,7 @@ void PDE_CODE_def(int neq, double z,
     else if(col==ind_Te)
     {
         // prepares terms for drho/dz/dDrho too but not evaluated here
-        if(runflags.emission)
-            compute_rho_derivative_emission(z, DEF, Drho, xi, yi, &f[ind_Xi]);
+        if(runflags.emission) compute_rho_derivative_emission(z, DEF, Drho, xi, yi, &f[ind_Xi]);
 
 #ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)	
@@ -1059,7 +1066,7 @@ void PDE_CODE_def(int neq, double z,
     //==============================================================================================
     // include effect of distortions into temperature equation
     //==============================================================================================    
-    if(col>=runflags.indbuf_low && col<nx-1-runflags.indbuf_high) // modified Dec 3rd, 2013
+    if(col>=runflags.indbuf_low && col<=nx-1-runflags.indbuf_high) // modified Dec 3rd, 2013
     {
         f[ind_Te]=0.0;
         
@@ -1107,13 +1114,6 @@ void PDE_CODE_def(int neq, double z,
 //
 //==================================================================================================
 #include "./define_PDE_Plugins/define_PDE_CKS.cpp"
-
-//==================================================================================================
-//
-// PDE setup with Drho not coupling back on photons
-//
-//==================================================================================================
-#include "./define_PDE_Plugins/define_PDE_nu.cpp"
 
 //==================================================================================================
 //

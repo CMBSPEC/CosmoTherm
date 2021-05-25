@@ -37,7 +37,7 @@ struct Solver_Run_parameters
     bool do_fine_start;             // default == 0
     bool num_jac_PDE;               // numerical derivative just for testing
     bool overshoot;                 // decide if overshooting is allowed
-    bool solve_g_energetics;
+    bool solve_g_energetics;        // default == 1; estimates energetics using ODE solve.
 
     // verbosity
     int show_messages;
@@ -61,12 +61,6 @@ struct Solver_Run_parameters
         num_jac_PDE=0;
         do_XH_XHe=0;
         output_count=0;
-    }
-
-    void restart()
-    {
-        output_count=0;
-        solve_g_energetics=1;
     }
 
     //--------------------------------------------------------------------------------------------------
@@ -105,8 +99,8 @@ struct Solver_Run_parameters
 struct inputs_Solve_PDE
 {
     // frequency grid
-    double xmin, xmax;
     int npts;
+    double xmin, xmax;
 
     // redshifts
     double zs, ze;
@@ -173,16 +167,20 @@ struct inputs_Solve_PDE
 //
 // call solver to get solutions at different redshifts
 //
-//    mode==0: no extra heating;
-//    mode==1: DM annihilation;
-//    mode==2: decaying particles;
-//    mode==3: quasi-instantaneous injection
-//    mode==4: damping of acoustic waves;
-//    mode==5: tabulated energy injection history
-//    mode==6: const mu=1.4 Drho/rho at zi
-//    mode==7: delta-function energy release to determine Greens-function
-//    mode==8: open mode at this point
-//    mode==9: photon injection Greens function with initial setting
+//--------------------------------------------------------------------------------------------------
+// Heating modes are set using 'inputs_SPDE.def_PDE_vars.heating_mode'
+//--------------------------------------------------------------------------------------------------
+//
+//    heating_mode==0: no extra heating;
+//    heating_mode==1: DM annihilation;
+//    heating_mode==2: decaying particles;
+//    heating_mode==3: quasi-instantaneous injection
+//    heating_mode==4: damping of acoustic waves;
+//    heating_mode==5: tabulated energy injection history
+//    heating_mode==6: const mu=1.4 Drho/rho at zi
+//    heating_mode==7: delta-function energy release to determine Greens-function
+//    heating_mode==8: open mode at this point
+//    heating_mode==9: photon injection Greens function with initial setting
 //
 //==================================================================================================
 void Solve_Thermalization_Problem(const inputs_Solve_PDE &inputs_SPDE,

@@ -119,7 +119,7 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE,
     //==============================================================================================
     // Setup memory and initial grid, as well as the PDE solver
     //==============================================================================================
-    Solution_PDE_Data Sol_D;
+    Solution_Data Sol_D;
     PDE_Stepper_Data PDE_D;
     vars_PDE_def RTVars;
 
@@ -156,7 +156,7 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE,
     //==============================================================================================
     // Setup ODE solver
     //==============================================================================================
-    int nx=Sol_D.xarr.size();
+    int nx=Sol_D.nx;
     
     Sz.z=zs;
     for(int i=0; i<nx; i++) Sz.y[i]=Sol_D.yarr[i];

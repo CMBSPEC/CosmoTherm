@@ -425,6 +425,11 @@ struct vars_PDE_def
     Frequency_functions_on_grid Fx;
 
     //==============================================================================================
+    // PDE discretization
+    //==============================================================================================
+    PDE_Stepper_Data PDE_D;
+
+    //==============================================================================================
     // add Ci, Di for matter-photon emission processes to handle derivatives and integrals better
     //==============================================================================================
     vector<double> Cem, Dem, dCem_drho, dDem_drho, dCem_dXi, dDem_dXi, dCemtemp, dDemtemp;
@@ -533,7 +538,7 @@ struct vars_PDE_def
         double del=Get_DG21_G21();
 
         if(fabs(del) < 1.0e-4)
-            return Get_Tg()*del/3.0*( 1.0-del/3.0*(1.0-del*(5.0/9.0-10.0/27.0*del)) );
+            return Get_Tg()*del/3.0*( 1.0-del/3.0*(1.0-del*5.0/27.0*(3.0-2.0*del)) );
 
         return Get_Tg()*( pow(1.0+del, 1.0/3.0)-1.0 );
     }
@@ -599,25 +604,21 @@ double compute_Drho_rho(vars_PDE_def &DEF, double ze, double z);
 double compute_DHz_Hz(vars_PDE_def &DEF, double ze, double z);
 
 //==================================================================================================
-//
-// Define PDE with CODE for thermalization problem
-//
-//==================================================================================================
-
-//==================================================================================================
 // set initial data and functions and initial condition for Te
 //==================================================================================================
-void initialze_x_vars(vars_PDE_def &DEF,
-                      const vector<double> &xa, vector<double> &ya,
+void initialze_x_vars(vector<double> &xa,
+                      vars_PDE_def &DEF,
                       bool show_mess);
 
-void reinitialize_vars_PDE_def(vars_PDE_def &DEF, double zrein, 
-                               const vector<double> &xa, vector<double> &ya,
-                               bool show_mess);
+void initialze_distortion(const vars_PDE_def &DEF,
+                          const vector<double> &xa,
+                          vector<double> &ya);
 
-void initialze_PDE_Integral_weights(vars_PDE_def &DEF,
-                                    const vector<double> &xa,
-                                    const vector<double> &Int_li);
+void reinitialize_vars_PDE_def(double zrein,
+                               const vector<double> &xa,
+                               vector<double> &ya,
+                               vars_PDE_def &DEF,
+                               bool show_mess);
 
 void PDE_CODE_def(int neq, double z,
                   const vector<double> &xi, 
@@ -625,21 +626,7 @@ void PDE_CODE_def(int neq, double z,
                   double Drho,
                   double XHI, double XHeI, double XHeII,
                   vars_PDE_def &DEF,
-                  PDE_Stepper_Data &PDE_D,
                   double *f, int col);
-
-//==================================================================================================
-//
-// PDE setup with Drho not coupling back on photons (useful for photon injection calculations)
-//
-//==================================================================================================
-void PDE_CODE_def_no_Drho(int neq, double z,
-                          const vector<double> &xi,
-                          vector<double> &yi,
-                          double Drho,
-                          vars_PDE_def &DEF,
-                          PDE_Stepper_Data &PDE_D,
-                          double *f, int col);
 
 //==================================================================================================
 //
@@ -665,7 +652,6 @@ void PDE_CODE_def_CKS(int neq, double z,
                       vector<double> &yi, 
                       double Drho,
                       vars_PDE_def &DEF,
-                      PDE_Stepper_Data &PDE_D,
                       double *f, int col);
 
 //==================================================================================================
@@ -830,7 +816,6 @@ void PDE_CSpack_def(int neq, double z,
                     vector<double> &yi,
                     double Drho,
                     double XHI, double XHeI, double XHeII,
-                    PDE_Stepper_Data &PDE_D,
                     Solver_data_setup &SD,
                     double *f, int col);
 

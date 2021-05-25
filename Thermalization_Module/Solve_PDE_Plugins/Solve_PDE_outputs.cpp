@@ -242,8 +242,7 @@ void output_Xi_solution_full(ofstream &ofile,
 //==================================================================================================
 void output_solution(ofstream &ofile, string info,
                      const General_Solution_info &Sol_info,
-                     const vars_PDE_def &DEF,
-                     vector<double> &xarr, vector<double> &yarr)
+                     const ODE_PDE_info &ASD)
 {
     if(info!="") ofile << info << "#" << endl;
     else ofile << "########################################################################" << endl;
@@ -260,21 +259,22 @@ void output_solution(ofstream &ofile, string info,
 
     double fac=2.0*const_h/const_cl/const_cl/pow(const_h_kb/T0, 3)*1.0e+26/1.0e+3; // ~ 2.701e+8
     
-    for(int i=0; i<(int)xarr.size(); i++)
+    for(int i=0; i<ASD.Sol_D.nx; i++)
     {
-        double x=xarr[i];
+        double x=ASD.Sol_D.xarr[i];
+        double y=ASD.Sol_D.yarr[i];
         double npl_x=nbb_func(x);
         double G_x=nG_func(x);
-        double DT_T=DEF.Get_Tg_fac()-1.0;
+        double DT_T=ASD.V.Get_Tg_fac()-1.0;
         
         ofile << x
-              << " " << yarr[i]*pow(x, 3) << " " << (yarr[i]+npl_x)*pow(x, 3)
-              << " " << (x<150.0 ? yarr[i]/npl_x : 0.0)
-              << " " << (x<150.0 ? compute_Tg_x(x, yarr[i], DEF.Get_Tg_fac())-1.0 : 0.0)
-              << " " << fac*yarr[i]*pow(x, 3)
-              << " " << fac*(yarr[i]+G_x*DT_T)*pow(x, 3)
-              << " " << (x<150.0 ? compute_mu(x, yarr[i], Tg, Tg) : 0.0)
-              << " " << (x<150.0 ? compute_mu(x, yarr[i], Tg, Te) : 0.0)
+              << " " << y*pow(x, 3) << " " << (y+npl_x)*pow(x, 3)
+              << " " << (x<150.0 ? y/npl_x : 0.0)
+              << " " << (x<150.0 ? compute_Tg_x(x, y, ASD.V.Get_Tg_fac())-1.0 : 0.0)
+              << " " << fac*y*pow(x, 3)
+              << " " << fac*(y+G_x*DT_T)*pow(x, 3)
+              << " " << (x<150.0 ? compute_mu(x, y, Tg, Tg) : 0.0)
+              << " " << (x<150.0 ? compute_mu(x, y, Tg, Te) : 0.0)
               << endl;
     }
     
@@ -286,14 +286,13 @@ void output_solution(ofstream &ofile, string info,
 //==================================================================================================
 void output_solution(int output_count, string path, string endname,
                      const General_Solution_info &Sol_info,
-                     const vars_PDE_def &DEF,
-                     vector<double> &xarr, vector<double> &yarr)
+                     const ODE_PDE_info &ASD)
 {
     string fname=path+"./temp/Sol/sol."+int_to_string(output_count, 6)+endname;
     ofstream ofile(fname.c_str());
     ofile.precision(16);
     
-    output_solution(ofile, "", Sol_info, DEF, xarr, yarr);
+    output_solution(ofile, "", Sol_info, ASD);
     
     //wait_f_r();
     
@@ -404,8 +403,7 @@ void output_Greens_nu(string path, string endname,
 //==================================================================================================
 void output_solution_with_analytics(int output_count, string path, string endname,
                                     const General_Solution_info &Sol_info,
-                                    const vars_PDE_def &DEF,
-                                    vector<double> &xarr, vector<double> &yarr, Cosmos &cosm)
+                                    ODE_PDE_info &ASD)
 {
     return;
     
@@ -416,19 +414,20 @@ void output_solution_with_analytics(int output_count, string path, string endnam
     ofile.precision(16);
     
     double zout=Sol_info.z, Tg=Sol_info.Tg, Te=Sol_info.Te;
+    Cosmos &cosm=*ASD.V.cosm;
 
     ofile << "# spectral distortion at z= " << scientific << zout << endl;
     ofile << "# columns are: x, mu_num, mu_num_Te, mu_0, mu_1, ";
     ofile << "\n#" << endl;
     
-    double xc=compute_xc(Tg, DEF.Get_Np(), DEF.Get_NHeII(), DEF.Get_NHeIII());
+    double xc=compute_xc(Tg, ASD.V.Get_Np(), ASD.V.Get_NHeII(), ASD.V.Get_NHeIII());
 
     cout << kappa_integral_O1(zout, cosm) << " " << xc << " " << zout << endl;
     cout << kappa_integral_O1_log_only(zout, cosm) << " " << xc << " " << zout << endl;
     
-    double DN_N=DEF.Get_DG21_G21();
-    double DE_E=DEF.Get_DG31_G31();
-    double DelTeffN=DEF.Get_DTg_eff_N()/DEF.Get_Tg();
+    double DN_N=ASD.V.Get_DG21_G21();
+    double DE_E=ASD.V.Get_DG31_G31();
+    double DelTeffN=ASD.V.Get_DTg_eff_N()/ASD.V.Get_Tg();
 
     double mu_norm=(3.0*DE_E-4.0*DN_N)/2.1419;
     
@@ -436,28 +435,30 @@ void output_solution_with_analytics(int output_count, string path, string endnam
     
     //wait_f_r();
     
-    for(int i=0; i<(int)xarr.size(); i++)
+    for(int i=0; i<ASD.Sol_D.nx; i++)
     {
-        double x=xarr[i];
+        double x=ASD.Sol_D.xarr[i];
+        double y=ASD.Sol_D.yarr[i];
+
         ofile << x
-              << " " << compute_mu(x, yarr[i], Tg, Tg)
-              << " " << compute_mu(x, yarr[i], Tg, Te)
-              << " " << compute_mu(x, yarr[i]+temperature_shift(x, DelTeffN), Tg*(1.0+DelTeffN), Te)/mu_norm
+              << " " << compute_mu(x, y, Tg, Tg)
+              << " " << compute_mu(x, y, Tg, Te)
+              << " " << compute_mu(x, y+temperature_shift(x, DelTeffN), Tg*(1.0+DelTeffN), Te)/mu_norm
               << " " << mu_sol_O0(1.0, x, zout, cosm)
               << " " << mu_sol_O1_log_only(1.0, x, zout, cosm)
               << " " << mu_sol_O1(1.0, x, zout, cosm)
               << " " << mu_sol_Khatri(1.0, x, zout, cosm)
               << " " <<  D_em_func(x, xc, Tg,
-                                   DEF.Get_Np(),
-                                   DEF.Get_NHeII(),
-                                   DEF.Get_NHeIII())
+                                   ASD.V.Get_Np(),
+                                   ASD.V.Get_NHeII(),
+                                   ASD.V.Get_NHeIII())
               << " " <<  D_em_func(x, compute_xc(Tg,
-                                                 DEF.Get_Np(),
-                                                 DEF.Get_NHeII(),
-                                                 DEF.Get_NHeIII(), 0.5), Tg,
-                                   DEF.Get_Np(),
-                                   DEF.Get_NHeII(),
-                                   DEF.Get_NHeIII())
+                                                 ASD.V.Get_Np(),
+                                                 ASD.V.Get_NHeII(),
+                                                 ASD.V.Get_NHeIII(), 0.5), Tg,
+                                   ASD.V.Get_Np(),
+                                   ASD.V.Get_NHeII(),
+                                   ASD.V.Get_NHeIII())
               << endl;
     }
     
