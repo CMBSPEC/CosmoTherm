@@ -239,7 +239,7 @@ double compute_DHz_Hz(vars_PDE_def &DEF, double ze, double z)
 
 //====================================================================================================================
 //
-// heating because of energy injection 
+// heating because of energy injection (Hubble is not included here)
 //
 //====================================================================================================================
 double compute_heating_term(double z, const vars_PDE_def &DEF, double alpha_h_star, double Th_g)

@@ -126,7 +126,6 @@ struct Step_Size_Data
         if(zin<zs*0.9999 && hmode!=9 && zin!=TSD.z_last_Tshift)
         {
             double deps_dz=TSD.eps/(zin-TSD.z_last_Tshift);
-            cout << RP.eps_thresh << " " << TSD.eps << " " << TSD.z_last_Tshift << endl;
 
             double dz_est=-RP.eps_thresh/fabs(deps_dz);
             Dz_fac=max(min(dz_est/dz, 1.5), 0.5);
