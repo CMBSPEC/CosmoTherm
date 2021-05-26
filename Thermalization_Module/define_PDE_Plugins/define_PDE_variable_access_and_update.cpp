@@ -3,12 +3,12 @@
 // update all redshift dependent variables
 //
 //==================================================================================================
-void vars_PDE_def::update_densities(double z, double XHI, double XHeI, double XHeII)
+void vars_PDE_def::update_densities(double z, double XHIv, double XHeIv, double XHeIIv)
 {
     // update main fractions using solutions if available
-    this->XHI   =(XHI  ==-1.0 ? cosm->X1s(z)    : XHI  );
-    this->XHeI  =(XHeI ==-1.0 ? cosm->XHeI1s(z) : XHeI );
-    this->XHeII =(XHeII==-1.0 ? cosm->XHeII1s(z): XHeII);
+    XHI   =(XHIv  ==-1.0 ? cosm->X1s(z)    : XHIv  );
+    XHeI  =(XHeIv ==-1.0 ? cosm->XHeI1s(z) : XHeIv );
+    XHeII =(XHeIIv==-1.0 ? cosm->XHeII1s(z): XHeIIv);
 
     Xp    =1.0-XHI;
     XHeIII=cosm->fHe()-XHeI-XHeII;
@@ -43,10 +43,10 @@ void vars_PDE_def::update_densities(double z, double XHI, double XHeI, double XH
 }
 
 //==================================================================================================
-void vars_PDE_def::update_temperatures(double z, double Drho)
+void vars_PDE_def::update_temperatures(double z, double Drhov)
 {
+    Drho=Drhov;
     rho=1.0+Drho;
-    this->Drho=Drho;
     //
     Tz=cosm->TCMB(z);
     Tg=Tz*Tg_fac;
