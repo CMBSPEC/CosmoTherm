@@ -178,12 +178,12 @@ struct General_Solution_info
 //==================================================================================================
 void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col, void *p)
 {
-    ODE_PDE_info *d=(ODE_PDE_info *)p;
+    ODE_PDE_info &d=*(ODE_PDE_info *)p;
 
-    int nx=d->Sol_D.nx;      // number of frequency points
+    int nx=d.Sol_D.nx;      // number of frequency points
 
     // copy spectrum to local structures
-    for(int k=0; k<nx; k++) d->Sol_D.yarr[k]=y[k];
+    for(int k=0; k<nx; k++) d.Sol_D.yarr[k]=y[k];
 
     // old system setup
     int ind_Te=nx;
@@ -192,18 +192,18 @@ void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col, void *p)
     double XHeI =(ind_Te+1<*neq ? y[ind_Te+2] : -1.0);
     double XHeII=(ind_Te+1<*neq ? y[ind_Te+3] : -1.0);
 
-    //    if(d->V->runflags.use_Xi_solutions)
+    //    if(d.V->runflags.use_Xi_solutions)
     //    {
-    //        XHI=SSI_Xi.Get_DXHI(*z)+d->V->cosm->X1s(*z);
-    //        XHeI=SSI_Xi.Get_DXHeI(*z)+d->V->cosm->XHeI1s(*z);
-    //        XHeII=SSI_Xi.Get_DXHeII(*z)+d->V->cosm->XHeII1s(*z);
+    //        XHI=SSI_Xi.Get_DXHI(*z)+d.V->cosm->X1s(*z);
+    //        XHeI=SSI_Xi.Get_DXHeI(*z)+d.V->cosm->XHeI1s(*z);
+    //        XHeII=SSI_Xi.Get_DXHeII(*z)+d.V->cosm->XHeII1s(*z);
     //
     //        //cout << *z << " " << XHI << " " << XHeI << " " << XHeII << endl;
     //        include_level_departure_on();
     //        include_departure_BB_on();
     //    }
 
-    PDE_CODE_def(*neq, *z, d->Sol_D.xarr, d->Sol_D.yarr, Drho, XHI, XHeI, XHeII, d->V, f, col);
+    PDE_CODE_def(*neq, *z, d.Sol_D.xarr, d.Sol_D.yarr, Drho, XHI, XHeI, XHeII, d.V, f, col);
 
     //    include_level_departure_off();
     //    include_departure_BB_off();
