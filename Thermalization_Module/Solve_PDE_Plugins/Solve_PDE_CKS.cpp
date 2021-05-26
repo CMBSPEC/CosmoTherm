@@ -128,7 +128,7 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE,
     ODE_Solver_data ODE_Solver_info_PDE;
     
     init_PDE_memory_and_grid(Sol_D, inp_SPDE);
-    init_PDE_Solver(Sol_D.xarr, 1, cosm, zs, PDE_D, Sz, tols);
+    init_PDE_Solver(Sol_D.x, 1, cosm, zs, PDE_D, Sz, tols);
 
     ODE_PDE_info All_Solver_data;
     All_Solver_data.Sol_D=&Sol_D;
@@ -145,8 +145,8 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE,
     // Setup initial variables for PDE setup routine; here also the initial spectrum is computed.
     // The initial spectrum depends on the chosen runmode.
     //==============================================================================================
-    initialze_PDE_def_vars_CKS(RTVars, em_mode, Sol_D.xarr, Sol_D.yarr, cosm, zs, ze, nS, n_run, Drho_rho);
-    initialze_PDE_Integral_weights(RTVars, Sol_D.xarr, PDE_D.LG.Int_li);
+    initialze_PDE_def_vars_CKS(RTVars, em_mode, Sol_D.x, Sol_D.Dnx, cosm, zs, ze, nS, n_run, Drho_rho);
+    initialze_PDE_Integral_weights(RTVars, Sol_D.x, PDE_D.LG.Int_li);
 
     //==============================================================================================
     // to access all initial data set for PDE problem (defined in define_PDE.h)
@@ -159,7 +159,7 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE,
     int nx=Sol_D.nx;
     
     Sz.z=zs;
-    for(int i=0; i<nx; i++) Sz.y[i]=Sol_D.yarr[i];
+    for(int i=0; i<nx; i++) Sz.y[i]=Sol_D.Dnx[i];
     Sz.y[nx]=RTVars.Get_Drhoe();
 
     ODE_Solver_info_PDE.p=&All_Solver_data;
@@ -169,7 +169,7 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE,
 	// prepare grace output
     //==============================================================================================
 #ifdef GRACE_DEFINED
-	if(output_GRACE) prepare_Grace(write_JPEG_GRACE, Sol_D.xarr.back(), settings);
+	if(output_GRACE) prepare_Grace(write_JPEG_GRACE, Sol_D.x.back(), settings);
 #endif
     
     //==============================================================================================
@@ -250,7 +250,7 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE,
         //================================================================================
         if(output_spec && !(output_count%output_step_spec))
             
-            output_solution(output_count, path, exten, Sol_info_z, RTVars, Sol_D.xarr, Sz.y);
+            output_solution(output_count, path, exten, Sol_info_z, RTVars, Sol_D.x, Sz.y);
 
         //================================================================================
         // output to grace (JPEG)
@@ -259,8 +259,8 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE,
         if (!(output_count%GR_output_step) && output_GRACE && GraceIsOpen())
             
             output_Grace(zout, write_JPEG_GRACE, RTVars,
-                         Sol_D.xarr, Sz.y, Sz.y,
-                         Sol_D.xarr, Sz.y, Sz.y,
+                         Sol_D.x, Sz.y, Sz.y,
+                         Sol_D.x, Sz.y, Sz.y,
                          exten, output_count, 6, path);
 #endif
         
@@ -278,7 +278,7 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE,
     Sol_info_z.update(zout, RTVars);
     
     if(outputs.save_final_spec)
-        output_solution(Dn_file, "", Sol_info_z, RTVars, Sol_D.xarr, Sz.y);
+        output_solution(Dn_file, "", Sol_info_z, RTVars, Sol_D.x, Sz.y);
 
     wait_f_r();
     

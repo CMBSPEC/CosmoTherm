@@ -37,11 +37,11 @@ void Solution_Data::find_frequency_indices_i10_i5()
 {
     index_x10=0;
     do index_x10++;
-    while(xarr[index_x10]<=10.0 && index_x10<(int)xarr.size());
+    while(x[index_x10]<=10.0 && index_x10<(int)x.size());
 
     index_x5=0;
     do index_x5++;
-    while(xarr[index_x5]<=5.0 && index_x5<(int)xarr.size());
+    while(x[index_x5]<=5.0 && index_x5<(int)x.size());
 
     return;
 }

@@ -6,6 +6,7 @@
 void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col, void *p)
 {
     vars_PDE_def &DEF=*(vars_PDE_def *)p;
+    Cosmos &cosm=*DEF.cosm;
 
     f[0]=f[1]=f[2]=f[3]=f[4]=f[5]=0.0;
         
@@ -15,12 +16,12 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col, void *p)
     double Drho_g=y[1]*z4; // y[1]==a^4 Drho_g
     double Drho  =y[2];    // y[2]==rho-1; rho=Te/Tg
 
-    DEF.update_densities(zn);
+    DEF.update_densities(zn, cosm.X1s(zn), cosm.XHeI1s(zn), cosm.XHeII1s(zn));
     DEF.update_temperatures(zn, Drho);
-    
+
     double rho_g=compute_rho_g(DEF.Tg)+Drho_g;
     
-    double rho_tot_0=DEF.cosm->rho_tot(zn);
+    double rho_tot_0=cosm.rho_tot(zn);
     double rho_tot=rho_tot_0+const_me_gr*(rho_x+Drho_g);
     double Hubble_tot=sqrt(8.0*PI*const_G*rho_tot/3.0);
 

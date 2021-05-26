@@ -310,7 +310,8 @@ void compute_initial_runtime_parameters(double zs, double Drho_rho,
     //==============================================================================================
     // compute the initial temperature and rescale if requested
     //==============================================================================================
-    double Tz=DEF.cosm->TCMB(zs), Teff=Tz/pow(1.0+Drho_rho, 0.25), Te;
+    Cosmos &cosm=*DEF.cosm;
+    double Tz=cosm.TCMB(zs), Teff=Tz/pow(1.0+Drho_rho, 0.25), Te;
     
     if(DEF.runflags.rescale_Tg) {
         DEF.Tg_fac=Teff/Tz;
@@ -334,7 +335,7 @@ void compute_initial_runtime_parameters(double zs, double Drho_rho,
     // update simple functions and starting values for solver
     //
     //==============================================================================================
-    DEF.update_densities(zs);
+    DEF.update_densities(zs, cosm.X1s(zs), cosm.XHeI1s(zs), cosm.XHeII1s(zs));
     DEF.update_temperatures(zs, Te/Tz/DEF.Tg_fac-1.0);
     
     DEF.Tg_in=Teff/(1.0+zs);
@@ -433,7 +434,8 @@ void init_PDE_Solver(vector<double> &xarr, PDE_Stepper_Data &PDE_D)
 // initialize Integral_weights
 //==================================================================================================
 void initialze_PDE_Integral_weights(vars_PDE_def &DEF,
-                                    const vector<double> &xa, const vector<double> &Int_li)
+                                    const vector<double> &xa,
+                                    const vector<double> &Int_li)
 {
     DEF.Int_wx2=Int_li; DEF.Int_wx3=Int_li;
 

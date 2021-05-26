@@ -154,7 +154,7 @@ struct Step_Size_Data
             //   (zin<=1.5e+5 && inp_def_PDE.initial.x_dec/(1.0+zin)>1.0e+3))
         {
             int nx=Sol_D.nx, nref=nx-30, Dnref=4;
-            double xfac=Sol_D.xarr[nref]/Sol_D.xarr[nref-Dnref];
+            double xfac=Sol_D.x[nref]/Sol_D.x[nref-Dnref];
             //(1+zin)/(1+zout)==xfac <--> zout == (1+zin)/xfac-1.0
             dz_z_curr=(xfac-1.0)/xfac*(1.0+zin)/zin;
         }
@@ -192,7 +192,6 @@ struct Step_Size_Data
     {
         //if(zin<=3000.0) time_fac=100.0;
         //if(zin<=1500.0) time_fac=4.0;
-        //if(RP.do_XH_XHe && zin<=10000.0) time_fac=25.0;
 
         const initial_def_PDE_vars &inp_dPDE=DEF.inputs.initial;
 
@@ -235,7 +234,7 @@ struct Step_Size_Data
     {
         if(!RP.overshoot){ zcrit=zout; return; }
 
-        zcrit=ze; //( RP.do_XH_XHe ? zout : 0.0 ); zout; //
+        zcrit=ze; // zout; //
 
         if(inp_dPDE.include_Lyc_absorption && zin<=1.5e+4) zcrit=zout;
         if(inp_dPDE.include_photon_injection_decay && zin<=1.5e+4) zcrit=zout;
@@ -311,8 +310,8 @@ void check_temperature_shift(const Step_Size_Data &SSD,
 
     TSD.DTgcurr0=DEF.Get_DTg_eff_N()/(1.0+zin);
     TSD.eps=fabs(TSD.DTgcurr0*(1.0+zin)/DEF.Get_Tg()
-                 *nG_func(Sol_D.xarr[Sol_D.index_x5])  // x exp(x)/(exp(x)-1)^2
-                 /(1.0e-50+Sol_D.yarr[Sol_D.index_x5]));
+                 *nG_func(Sol_D.x[Sol_D.index_x5])  // x exp(x)/(exp(x)-1)^2
+                 /(1.0e-50+Sol_D.Dnx[Sol_D.index_x5]));
 
     //================================================================================
     // remove temperature shift if deemed best
@@ -323,12 +322,12 @@ void check_temperature_shift(const Step_Size_Data &SSD,
 
         if(zin>=8.0e+4 && fabs(TSD.eps)>=RP.eps_thresh)
         {
-            reset_CMB_temperature(Sol_D.xarr, RP, DEF, Sz, tols, ODE_Solver_info_PDE, 1);
+            reset_CMB_temperature(Sol_D.x, RP, DEF, Sz, tols, ODE_Solver_info_PDE, 1);
             TSD.z_last_Tshift=zin;
         }
         else if(5.0e+4<zin || zin<8.0e+4)
         {
-            reset_CMB_temperature(Sol_D.xarr, RP, DEF, Sz, tols, ODE_Solver_info_PDE, 1);
+            reset_CMB_temperature(Sol_D.x, RP, DEF, Sz, tols, ODE_Solver_info_PDE, 1);
             TSD.Tglast0=DEF.Get_Tg()/(1.0+zin);
             if(TSD.count_T_reset++ == 5) TSD.last_reset=1;
 
@@ -339,19 +338,18 @@ void check_temperature_shift(const Step_Size_Data &SSD,
 }
 
 //==================================================================================================
-void show_message_temperature_shift(double zs, double zout, int nx,
-                                    const Solver_Run_parameters &RP,
+void show_message_temperature_shift(double zs, double zout,
                                     const vars_PDE_def &DEF,
+                                    const Solver_Run_parameters &RP,
                                     const Temperature_Shift_Data &TSD,
-                                    const General_Solution_info &GSI,
-                                    ODE_solver_Solution &Sz)
+                                    const General_Solution_info &GSI)
 {
-    double y_lower=Sz.y[0];
-    double y_upper=Sz.y[nx-1];
+    double y_lower=DEF.Dnx[0];
+    double y_upper=DEF.Dnx.back();
 
     cout << " " << zs << " --> " << zout << " # " << RP.output_count
     << " " << y_lower << " " << y_upper
-    << " " << Sz.y.back() << " " << GSI.Te
+         << " " << DEF.Drho << " " << GSI.Te
     << scientific
     << "\n Teff = " << DEF.Get_Tg_eff_rho()
     << " TeffN = " << DEF.Get_Tg_eff_N()

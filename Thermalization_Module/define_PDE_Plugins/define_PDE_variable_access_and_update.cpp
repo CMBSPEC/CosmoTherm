@@ -47,17 +47,17 @@ void vars_PDE_def::update_temperatures(double z, double Drhov)
 {
     Drho=Drhov;
     rho=1.0+Drho;
-    //
+
     Tz=cosm->TCMB(z);
     Tg=Tz*Tg_fac;
     Te=Tg*rho;
     phi =  1.0/rho;
     Dphi=-Drho/rho;
-    //
+
     Th_z=const_kb_mec2*Tz;
     Th_g=const_kb_mec2*Tg;
     Th_e=const_kb_mec2*Te;
-    //
+
     convert_drhog_dz=-compute_rho_g(Tg, 1.0)/ (alpha_h*Th_g);
     
     return;

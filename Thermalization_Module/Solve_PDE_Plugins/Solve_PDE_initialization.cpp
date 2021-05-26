@@ -155,22 +155,22 @@ void init_PDE_memory_and_grid(Solution_Data &Sol, const inputs_Solve_PDE &inp)
     // prepare grid
     //==============================================================
     if(xmax>150.0 && inp.def_PDE_vars.include_photon_injection_decay)
-        init_PDE_xarr_log_linear_linear_log(Sol.xarr, xmin, xmax, npts, HFdens);
+        init_PDE_xarr_log_linear_linear_log(Sol.x, xmin, xmax, npts, HFdens);
     else
     {
         //wait_f_r("here");
-        //init_PDE_xarr_log(Sol.xarr, xmin, xmax, npts);
-        //init_PDE_xarr_log_linear_dens(Sol.xarr, xmin, xmax, npts);
-        //init_PDE_xarr_log_linear(Sol.xarr, xmin, xmax, npts);
-        //init_PDE_xarr_log_linear_linear(Sol.xarr, xmin, xmax, npts);
-        init_PDE_xarr_log_linear_log(Sol.xarr, xmin, xmax, npts, 300, 15.0);
+        //init_PDE_xarr_log(Sol.x, xmin, xmax, npts);
+        //init_PDE_xarr_log_linear_dens(Sol.x, xmin, xmax, npts);
+        //init_PDE_xarr_log_linear(Sol.x, xmin, xmax, npts);
+        //init_PDE_xarr_log_linear_linear(Sol.x, xmin, xmax, npts);
+        init_PDE_xarr_log_linear_log(Sol.x, xmin, xmax, npts, 300, 15.0);
     }
     
     //==============================================================
     // allocate memory
     //==============================================================
-    Sol.nx=(int)Sol.xarr.size();
-    Sol.yarr.resize(Sol.nx, 1.0e-300);
+    Sol.nx=(int)Sol.x.size();
+    Sol.Dnx.resize(Sol.nx, 1.0e-300);
 
     // find index with x~10 and x~5
     Sol.find_frequency_indices_i10_i5();
@@ -188,10 +188,10 @@ void init_PDE_memory_and_grid_phot_inj(Solution_Data &Sol, const inputs_Solve_PD
     // prepare grid without line
     //==============================================================
     int n_line=500; // TODO: this setup is buggy
-    init_PDE_xarr_log_linear_linear(Sol.xarr, xmin, xmax, npts-n_line);
-    //init_PDE_xarr_log(Sol.xarr, xmin, xmax, npts-n_line);
-    //init_PDE_xarr_log_linear(Sol.xarr, xmin, xmax, npts-n_line);
-    //init_PDE_xarr_log(Sol.xarr, xmin, xmax, npts);
+    init_PDE_xarr_log_linear_linear(Sol.x, xmin, xmax, npts-n_line);
+    //init_PDE_xarr_log(Sol.x, xmin, xmax, npts-n_line);
+    //init_PDE_xarr_log_linear(Sol.x, xmin, xmax, npts-n_line);
+    //init_PDE_xarr_log(Sol.x, xmin, xmax, npts);
 
     //==============================================================
     // add grid points around line
@@ -199,23 +199,23 @@ void init_PDE_memory_and_grid_phot_inj(Solution_Data &Sol, const inputs_Solve_PD
     vector<double> xline(n_line);
     init_xarr(max(xmin, x0/2.0), min(xmax, x0*2.0), &xline[0], n_line, 0, 0);
 
-    vector<double>::iterator it = Sol.xarr.begin();
+    vector<double>::iterator it = Sol.x.begin();
     for(int k=0, j=0; k<npts-1; k++)
     {
-        if(Sol.xarr[k]==xline[j])
-            Sol.xarr.insert(it+k+1, xline[j++]*(1.0+1.0e-14));
+        if(Sol.x[k]==xline[j])
+            Sol.x.insert(it+k+1, xline[j++]*(1.0+1.0e-14));
         
-        if(Sol.xarr[k]<xline[j] && Sol.xarr[k+1]>xline[j])
-            Sol.xarr.insert(it+k+1, xline[j++]);
+        if(Sol.x[k]<xline[j] && Sol.x[k+1]>xline[j])
+            Sol.x.insert(it+k+1, xline[j++]);
 
-        it = Sol.xarr.begin();
+        it = Sol.x.begin();
     }
     
     //==============================================================
     // allocate memory
     //==============================================================
-    Sol.nx=(int)Sol.xarr.size();
-    Sol.yarr.resize(Sol.nx, 1.0e-300);
+    Sol.nx=(int)Sol.x.size();
+    Sol.Dnx.resize(Sol.nx, 1.0e-300);
 
     // find index with x~10 and x~5
     Sol.find_frequency_indices_i10_i5();
@@ -259,7 +259,7 @@ void init_ODE_Solver(int nODE, double z,
     // set initial solution
     //==============================================================================================
     Sz.z=z;
-    for(int i=0; i<nx; i++) Sz.y[i]=ASD.Sol_D.yarr[i]; // initialize spectrum
+    for(int i=0; i<nx; i++) Sz.y[i]=ASD.Sol_D.Dnx[i]; // initialize spectrum
     Sz.y[nx]=ASD.V.Get_Drhoe();                        // initialize electron temperature
 
     if(nODE>1){                                        // initialize extra equations (if activated)
@@ -273,7 +273,7 @@ void init_ODE_Solver(int nODE, double z,
     //==============================================================================================
     for(int i=0; i<nx; i++)
     {
-        double x=ASD.Sol_D.xarr[i];
+        double x=ASD.Sol_D.x[i];
         tols.rel[i]=rel_tol;
 
         // absolute errors

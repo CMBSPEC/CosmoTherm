@@ -333,9 +333,7 @@ double compute_dI_dzdyi_Lyc(const vars_PDE_def &V, int k)
 }
 
 //==================================================================================================
-void output_Lyc_info(ofstream &file, double z,
-                     const vars_PDE_def &V,
-                     const ODE_solver::ODE_solver_Solution &Sz)
+void output_Lyc_info(ofstream &file, double z, const vars_PDE_def &V)
 {
     double Ne=V.Ne, Np=V.Np, Te=V.Te;
 

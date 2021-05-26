@@ -35,7 +35,7 @@
 #include <sstream>
 #include <iomanip>
 #include "PDE_solver.h"
-#include "ODE_solver.h"
+#include "Solution_handling.h"
 #include "Spectral_functions.h"
 #include "CSpack.h"
 
@@ -384,7 +384,7 @@ struct define_PDE_runflags
 };
 
 //==================================================================================================
-struct vars_PDE_def
+struct vars_PDE_def : Solution_Data
 {
     bool inputs_set;
     inputs_def_PDE inputs;
@@ -398,10 +398,11 @@ struct vars_PDE_def
     //==============================================================================================
     // information about state of the solution
     //==============================================================================================
+    int nODE;                         // number of ODEs. Usually this is 1 or 4
     double Hz, Ne, NH, NHe, t_cos, dt_dz;
     double Np, NHI;
     double NHeI, NHeII, NHeIII;
-    double Xe, Xp, XHI, XHeI, XHeII, XHeIII;
+    double Xe, Xp, XHeIII;            // XHI, XHeI & XHeII already available in Solution_Data
     double dtau_C_dt, dtau_C_dz, alpha_h, dyg_dlnz;
     double convert_drhog_dz;
     double t_dec;      // total elapsed time for decay (can include stimulated terms)
@@ -469,6 +470,7 @@ struct vars_PDE_def
     //==============================================================================================
     vars_PDE_def()
     {
+        nODE=0;
         rho_pre=-1.0e+300;
         z_pre=XHI_pre=XHeI_pre=XHeII_pre=-1.0;
         inputs_set=0;
@@ -591,6 +593,14 @@ struct vars_PDE_def
     double Get_dXHI1s_dz_phot() const { return dXHI1s_dz_phot; }
     double Get_dXHeI1s_dz_phot() const { return dXHeI1s_dz_phot; }
     double Get_dXHeII1s_dz_phot() const { return dXHeII1s_dz_phot; }
+
+    void show()
+    {
+        cout << " Densities :" << endl;
+        cout << " XHI = " << XHI << " Xp = " << Xp << endl;
+        cout << " XHeI = " << XHeI << " XHeII = " << XHeII << " XHeIII = " << XHeIII << endl;
+        return;
+    }
 };
 
 //==================================================================================================
@@ -678,9 +688,7 @@ namespace add_Lyc_absorption_functions
     double nu_ion_Lyc_HeII();
 }
 
-void output_Lyc_info(ofstream &file, double z,
-                     const vars_PDE_def &V,
-                     const ODE_solver::ODE_solver_Solution &Sz);
+void output_Lyc_info(ofstream &file, double z, const vars_PDE_def &V);
 
 // decay times with stimulated terms
 double t_dec_stim(double z, double xinj0, Cosmos &cosm);
