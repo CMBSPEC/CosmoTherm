@@ -605,9 +605,10 @@ struct vars_PDE_def : Solution_Data
 
     void show()
     {
-        cout << " Densities :" << endl;
+        cout << " Densities at z= " << z << endl;
         cout << " XHI = " << XHI << " Xp = " << Xp << endl;
         cout << " XHeI = " << XHeI << " XHeII = " << XHeII << " XHeIII = " << XHeIII << endl;
+        cout << " " << convert_drhog_dz << " " << dtau_C_dz << endl;
         return;
     }
 };

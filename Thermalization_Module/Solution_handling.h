@@ -25,7 +25,7 @@
 struct Solution_Data
 {
     int nx;                  // number of frequency points
-    //double z;                // current redshift
+    double z;                // current redshift
     vector<double> x;        // x == hnu/kTg, where Tg scales as (1+z) but need not be == TCMB(z)
     vector<double> Dnx;      // Dnx  == nx-npl(x, Tg) is the distortion
 
@@ -52,7 +52,7 @@ struct Solution_Data
     double Dnx5(){ return Dnx[index_x5]; }
     double Dnx10(){ return Dnx[index_x10]; }
 
-    void update_Solution(const double *y, int neq);
+    void update_Solution(double z, const double *y, int neq);
 };
 
 #endif

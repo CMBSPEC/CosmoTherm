@@ -63,8 +63,10 @@ void Solution_Data::find_frequency_indices_i10_i5()
     return;
 }
 
-void Solution_Data::update_Solution(const double *y, int neq)
+void Solution_Data::update_Solution(double z, const double *y, int neq)
 {
+    this->z=z;
+    
     // copy spectrum to local structures
     for(int k=0; k<nx; k++) Dnx[k]=y[k];
 
