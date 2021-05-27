@@ -418,7 +418,7 @@ void vars_PDE_def::init(double zs, double ze,
 
 void vars_PDE_def::update_Solution(double z, const double *y, int neq)
 {
-    Solution_Data::update_Solution(y, neq);
+    Solution_Data::update_Solution(z, y, neq);
 
     // update main fractions using cosmology output
     if(nODE==1)
