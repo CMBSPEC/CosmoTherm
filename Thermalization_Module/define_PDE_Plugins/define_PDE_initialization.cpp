@@ -251,12 +251,12 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
 }
 
 //==================================================================================================
-void initialze_distortion(const vars_PDE_def &DEF, const vector<double> &xa, vector<double> &ya)
+void vars_PDE_def::initialize_distortion()
 {
     //==============================================================================================
     // general parameters
     //==============================================================================================
-    const inputs_def_PDE &inp=DEF.inputs;
+    const inputs_def_PDE &inp=inputs;
     int heating_mode=inp.initial.heating_mode;
 
     //==============================================================================================
@@ -264,8 +264,7 @@ void initialze_distortion(const vars_PDE_def &DEF, const vector<double> &xa, vec
     // initial spectrum
     //
     //==============================================================================================
-    int nx=xa.size();
-    for(int i=0; i<nx; i++) ya[i]=0.0; // no distortion
+    for(int i=0; i<nx; i++) Dnx[i]=0.0; // no distortion
 
     if(heating_mode==6) // const mu with x==xe
     {
@@ -273,9 +272,9 @@ void initialze_distortion(const vars_PDE_def &DEF, const vector<double> &xa, vec
 
         for(int i=0; i<nx; i++)
         {
-            double xg=xa[i], xe=DEF.Tg_fac*xa[i];
+            double xg=x[i], xe=Tg_fac*xg;
             // Dn = 1/[exp(xe+mu)-1] - 1/[exp(x)-1]
-            ya[i]=( exp(-mu_in)/one_minus_exp_mx(xe+mu_in)-exp(xe-xg)/one_minus_exp_mx(xg) )*exp(-xe);
+            Dnx[i]=( exp(-mu_in)/one_minus_exp_mx(xe+mu_in)-exp(xe-xg)/one_minus_exp_mx(xg) )*exp(-xe);
         }
     }
 
@@ -284,11 +283,7 @@ void initialze_distortion(const vars_PDE_def &DEF, const vector<double> &xa, vec
         double xinj=inp.initial.xinj, sig_inj=inp.derived.sig_inj;
         double DN_inj=G21_Int_pl*inp.initial.DN_N_inj;
 
-        for(int i=0; i<nx; i++)
-        {
-            double x=xa[i];
-            ya[i]=DN_inj/pow(x, 2)*Gaussian(x, xinj, sig_inj);
-        }
+        for(int i=0; i<nx; i++) Dnx[i]=DN_inj/pow(x[i], 2)*Gaussian(x[i], xinj, sig_inj);
 
         cout << " Dn_max= " << DN_inj/pow(xinj, 2) * Gaussian(xinj, xinj, sig_inj) << endl;
     }
@@ -367,7 +362,7 @@ void compute_initial_runtime_parameters(double zs, double Drho_rho,
 }
 
 //==================================================================================================
-void vars_PDE_def::init(double zs, double ze, double xmin,
+void vars_PDE_def::init(double zs, double ze,
                         Cosmos &cosm, inputs_def_PDE startup,
                         double &Drho_rho, bool Sac_on, bool show_mess)
 {
@@ -376,6 +371,7 @@ void vars_PDE_def::init(double zs, double ze, double xmin,
     //==============================================================================================
     vars_PDE_def &DEF=*this;
     DEF.cosm=&cosm;
+    double xmin=(DEF.x.size()>0 ? DEF.x[0] : 1.0e-30);
 
     //==============================================================================================
     // update startup parameters according to settings and compute derived parameters
@@ -420,6 +416,21 @@ void vars_PDE_def::init(double zs, double ze, double xmin,
     return;
 }
 
+void vars_PDE_def::update_Solution(double z, const double *y, int neq)
+{
+    Solution_Data::update_Solution(y, neq);
+
+    // update main fractions using cosmology output
+    if(nODE==1)
+    {
+        XHI   =cosm->X1s(z)    ;
+        XHeI  =cosm->XHeI1s(z) ;
+        XHeII =cosm->XHeII1s(z);
+    }
+
+    return;
+}
+
 //==================================================================================================
 void init_PDE_Solver(vector<double> &xarr, PDE_Stepper_Data &PDE_D)
 {
@@ -449,46 +460,38 @@ void initialze_PDE_Integral_weights(vars_PDE_def &DEF,
 }
 
 //==================================================================================================
-void initialze_x_vars(vector<double> &xa,
-                      vars_PDE_def &DEF,
-                      bool show_mess)
+void vars_PDE_def::initialize_x_vars(bool show_mess)
 {
     //==============================================================================================
     // setup for frequency-dependent functions
     //==============================================================================================
-    initialze_PDE_def_vars_x(DEF, xa, show_mess);
+    initialze_PDE_def_vars_x(*this, x, show_mess);
 
     //==============================================================================================
     // setup PDE discretization
     //==============================================================================================
-    init_PDE_Solver(xa, DEF.PDE_D);
+    init_PDE_Solver(x, PDE_D);
 
-    initialze_PDE_Integral_weights(DEF, xa, DEF.PDE_D.LG.Int_li);
+    initialze_PDE_Integral_weights(*this, x, PDE_D.LG.Int_li);
 
     return;
 }
 
 //==================================================================================================
-void reinitialize_vars_PDE_def(double zrein,
-                               const vector<double> &xa,
-                               vector<double> &ya,
-                               vars_PDE_def &DEF,
-                               bool show_mess)
+void vars_PDE_def::reinitialize_vars_PDE_def(double zrein, vector<double> &ya, bool show_mess)
 {
-    int nx=xa.size();
-    
     //==============================================================================================
     // temperature solutions at zrein
     //==============================================================================================
-    double Tz=DEF.Tz, Tg_old=DEF.Tg, Teff=DEF.Get_Tg_eff_N();
-    double DTref_Tg=DEF.Get_DTg_eff_N()/Tg_old;
+    double Tg_old=Tg, Teff=Get_Tg_eff_N();
+    double DTref_Tg=Get_DTg_eff_N()/Tg_old;
 
     // rescale temperature Tg --> Tg* = Teff_Num (set by number conservation)
     double Tref=Teff;
     
-    DEF.Tg_fac=Tref/Tz;
-    DEF.Tg=Tref;
-    DEF.DT_Tg_shift_tot+=DTref_Tg + DEF.DT_Tg_shift_tot*DTref_Tg;  // Tg*/Tgin=(1+D)=(1+D1)*(1+D2)
+    Tg_fac=Tref/Tz;
+    Tg=Tref;
+    DT_Tg_shift_tot+=DTref_Tg + DT_Tg_shift_tot*DTref_Tg;  // Tg*/Tgin=(1+D)=(1+D1)*(1+D2)
     
     //==============================================================================================
     // shift spectrum from one blackbody to the other. This means Dn(x) == n(x)-npl(x) has to be
@@ -498,37 +501,42 @@ void reinitialize_vars_PDE_def(double zrein,
     // step using interpolation of the old Dn'(x) tables to finally obtain Dn'(x').
     //==============================================================================================
     // 1) shift temperature of reference blackbody
-    for(int i=0; i<nx; i++) ya[i]+=-temperature_shift_pre(xa[i], DTref_Tg);
+    for(int i=0; i<nx; i++) ya[i]+=-temperature_shift_pre(x[i], DTref_Tg);
     
     // 2) prepare interpolation and then do a shift on the x-array
-    int mem=calc_spline_coeffies_JC(nx, &xa[0], &ya[0], "spec");
+    int mem=calc_spline_coeffies_JC(nx, &x[0], &ya[0], "spec");
     
     for(int i=0; i<nx; i++)
     {
         // remember that in the new coordinates x now represents x' = x/(1+DT_T) or x = x' (1+DT_T)
-        double xp=xa[i], x=xp*Tref/Tg_old;
+        double xp=x[i], xv=xp*Tref/Tg_old;
         
         // interpolate spectrum Dn(x) --> Dn(x') [which does nothing but shift the x-axis]
-        if(x<xa[0]) ya[i]=ya[0];
-        else if(x>xa[nx-1]) ya[i]=ya[nx-1];
-        else ya[i]=calc_spline_JC(x, mem);
+        if(xv<x[0]) ya[i]=ya[0];
+        else if(xv>x[nx-1]) ya[i]=ya[nx-1];
+        else ya[i]=calc_spline_JC(xv, mem);
     }
     
     free_spline_JC(mem);
-    
+
+    // set new temperature shift after transformation [ JC: checked May 2015 ]
+    if((int)ya.size()==nx) throw_error("reinitialize_vars_PDE_def", "unusual!", 1);
+    ya[nx]=(Drho-DTref_Tg)/(1.0+DTref_Tg);
+
     //==============================================================================================
     // update simple functions
     //==============================================================================================
-    DEF.update_densities(zrein, DEF.Get_XHI(), DEF.Get_XHeI(), DEF.Get_XHeII());
-    DEF.update_temperatures(zrein, (DEF.Drho-DTref_Tg)/(1.0+DTref_Tg) ); // JC: checked May 2015
+    update_Solution(zrein, &ya[0], ya.size());
+    update_densities(zrein);
+    update_temperatures(zrein);
     
     //==============================================================================================
     if(show_mess)
     {
-        cout << " shifted temperature Tg = " << DEF.Tg  << " Te= " << DEF.Te
-             << " Te/Tg= " << DEF.rho << " Drho==DTe/Tg = " << DEF.Drho
+        cout << " shifted temperature Tg = " << Tg  << " Te= " << Te
+             << " Te/Tg= " << rho << " Drho==DTe/Tg = " << Drho
              << " DTref_Tg= " << DTref_Tg
-             << " DT_Tg_shift = " << (DEF.Drho-DTref_Tg)/(1.0+DTref_Tg)
+             << " DT_Tg_shift = " << (Drho-DTref_Tg)/(1.0+DTref_Tg)
              << endl << endl;
     }
     

@@ -63,6 +63,9 @@ void vars_PDE_def::update_temperatures(double z, double Drhov)
     return;
 }
 
+void vars_PDE_def::update_temperatures(double z)
+{ update_temperatures(z, Drho); return; }
+
 //==================================================================================================
 // compute approximate ye-parameter
 //==================================================================================================
@@ -97,10 +100,9 @@ void vars_PDE_def::update_ye(double z, double Dz)
 //==================================================================================================
 // update Gi integrals
 //==================================================================================================
-void vars_PDE_def::update_DGi_Integrals(const vector<double> &xarr,
-                                        const vector<double> &yarr)
+void vars_PDE_def::update_DGi_Integrals()
 {
-    compute_DGi_Integrals(xarr, yarr, Int_wx3, G31, DG31, G21, DG21);
+    compute_DGi_Integrals(x, Dnx, Int_wx3, G31, DG31, G21, DG21);
     
     return;
 }

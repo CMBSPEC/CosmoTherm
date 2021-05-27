@@ -61,9 +61,8 @@ struct Step_Size_Data
     // step-size control
     //
     //==============================================================================================
-    void set_dz_z_curr(const Solution_Data &Sol_D,
+    void set_dz_z_curr(Solver_Run_parameters &RP,
                        const vars_PDE_def &DEF,
-                       Solver_Run_parameters &RP,
                        const Temperature_Shift_Data &TSD,
                        const inputs_def_PDE &inp_def_PDE)
     {
@@ -153,8 +152,8 @@ struct Step_Size_Data
             //    inp_def_PDE.initial.include_photon_injection_decay) &&
             //   (zin<=1.5e+5 && inp_def_PDE.initial.x_dec/(1.0+zin)>1.0e+3))
         {
-            int nx=Sol_D.nx, nref=nx-30, Dnref=4;
-            double xfac=Sol_D.x[nref]/Sol_D.x[nref-Dnref];
+            int nx=DEF.nx, nref=nx-30, Dnref=4;
+            double xfac=DEF.x[nref]/DEF.x[nref-Dnref];
             //(1+zin)/(1+zout)==xfac <--> zout == (1+zin)/xfac-1.0
             dz_z_curr=(xfac-1.0)/xfac*(1.0+zin)/zin;
         }
@@ -184,9 +183,6 @@ struct Step_Size_Data
     //
     //==================================================================================================
     void set_time_fac(const vars_PDE_def &DEF,
-                      const vector<double> &xa,
-                      Cosmos &cosm,
-                      ODE_solver_Solution &Sz,
                       ODE_solver_accuracies &tols,
                       ODE_Solver_data &ODE_Solver_info_PDE)
     {
@@ -197,8 +193,9 @@ struct Step_Size_Data
 
         if(inp_dPDE.include_Lyc_absorption)
         {
-            update_errors_Lyc_all(xa, DEF.Get_Tg(), cosm, zin,
-                                  Sz, tols, ODE_Solver_info_PDE);
+            update_errors_Lyc_all(DEF.x, DEF.Dnx,
+                                  zin, DEF.Get_Tg(), *DEF.cosm,
+                                  tols, ODE_Solver_info_PDE);
 
             if(zin<=5.0e+5) time_fac=10.0;
             if(zin<=1.5e+3) time_fac=15.0;
@@ -206,8 +203,9 @@ struct Step_Size_Data
 
         if(inp_dPDE.include_photon_injection_decay)
         {
-            update_errors_photon_inject(xa, inp_dPDE.x_dec,
-                                        Sz, tols, ODE_Solver_info_PDE);
+            update_errors_photon_inject(DEF.x, DEF.Dnx,
+                                        zin, inp_dPDE.x_dec,
+                                        tols, ODE_Solver_info_PDE);
 
             if(zin<=5.0e+5) time_fac=5.0;
             if(zin<=1.5e+3) time_fac=10.0;
@@ -267,8 +265,7 @@ struct Step_Size_Data
 // shift spectrum from one reference temperature to the other
 //
 //==================================================================================================
-void reset_CMB_temperature(const vector<double> &xa,
-                           const Solver_Run_parameters &RP,
+void reset_CMB_temperature(const Solver_Run_parameters &RP,
                            vars_PDE_def &DEF,
                            ODE_solver_Solution &Sz,
                            ODE_solver_accuracies &tols,
@@ -278,13 +275,11 @@ void reset_CMB_temperature(const vector<double> &xa,
     //==============================================================================================
     // shift reference spectrum from Tg-->Te
     //==============================================================================================
-    reinitialize_vars_PDE_def(Sz.z, xa, Sz.y, DEF, show_mess);
+    DEF.reinitialize_vars_PDE_def(Sz.z, Sz.y, show_mess);
 
     //==============================================================================================
-    // Setup ODE solver [in y-array Te comes right after PDE part --> y[nx] <--> Te]
+    // Setup ODE solver infor
     //==============================================================================================
-    Sz.y[xa.size()]=DEF.Get_Drhoe();
-
     ODE_Solver_info_PDE.clear(); // memory was wasted when resetting Tg [JC: Nov 8th 2017]
     ODE_Solver_info_PDE.reset_Solver_Info();
     ODE_Solver_set_up_solution_and_memory(Sz, tols, ODE_Solver_info_PDE, fcn_jac_PDE, RP.num_jac_PDE);
@@ -298,7 +293,6 @@ void reset_CMB_temperature(const vector<double> &xa,
 //
 //==================================================================================================
 void check_temperature_shift(const Step_Size_Data &SSD,
-                             const Solution_Data &Sol_D,
                              const Solver_Run_parameters &RP,
                              vars_PDE_def &DEF,
                              Temperature_Shift_Data &TSD,
@@ -310,8 +304,8 @@ void check_temperature_shift(const Step_Size_Data &SSD,
 
     TSD.DTgcurr0=DEF.Get_DTg_eff_N()/(1.0+zin);
     TSD.eps=fabs(TSD.DTgcurr0*(1.0+zin)/DEF.Get_Tg()
-                 *nG_func(Sol_D.x[Sol_D.index_x5])  // x exp(x)/(exp(x)-1)^2
-                 /(1.0e-50+Sol_D.Dnx[Sol_D.index_x5]));
+                 // x exp(x)/(exp(x)-1)^2
+                 *nG_func(DEF.x5())/(1.0e-50+DEF.Dnx5()));
 
     //================================================================================
     // remove temperature shift if deemed best
@@ -322,12 +316,12 @@ void check_temperature_shift(const Step_Size_Data &SSD,
 
         if(zin>=8.0e+4 && fabs(TSD.eps)>=RP.eps_thresh)
         {
-            reset_CMB_temperature(Sol_D.x, RP, DEF, Sz, tols, ODE_Solver_info_PDE, 1);
+            reset_CMB_temperature(RP, DEF, Sz, tols, ODE_Solver_info_PDE, 1);
             TSD.z_last_Tshift=zin;
         }
         else if(5.0e+4<zin || zin<8.0e+4)
         {
-            reset_CMB_temperature(Sol_D.x, RP, DEF, Sz, tols, ODE_Solver_info_PDE, 1);
+            reset_CMB_temperature(RP, DEF, Sz, tols, ODE_Solver_info_PDE, 1);
             TSD.Tglast0=DEF.Get_Tg()/(1.0+zin);
             if(TSD.count_T_reset++ == 5) TSD.last_reset=1;
 

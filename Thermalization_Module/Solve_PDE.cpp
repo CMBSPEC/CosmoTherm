@@ -192,6 +192,8 @@ void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col, void *p)
     double XHeI =(ind_Te+1<*neq ? y[ind_Te+2] : -1.0);
     double XHeII=(ind_Te+1<*neq ? y[ind_Te+3] : -1.0);
 
+    d.V.update_Solution(*z, y, *neq);
+
     //    if(d.V->runflags.use_Xi_solutions)
     //    {
     //        XHI=SSI_Xi.Get_DXHI(*z)+d.V->cosm->X1s(*z);
@@ -326,22 +328,18 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     ODE_PDE_info ASD;
     ASD.V.nODE=1+(inp_dPDE.evolve_Xe ? 3 : 0);             // add three equations [HI, HeI and HeII]
 
-    if(hmode!=9) init_PDE_memory_and_grid(ASD.Sol_D, inp_SPDE);
-    else init_PDE_memory_and_grid_phot_inj(ASD.Sol_D, inp_SPDE);
+    if(hmode!=9) init_PDE_memory_and_grid(ASD.V, inp_SPDE);
+    else init_PDE_memory_and_grid_phot_inj(ASD.V, inp_SPDE);
 
     //==============================================================================================
     // Setup initial variables for PDE setup routines + set the initial spectrum.
     // The initial spectrum depends on the chosen runmode (pass on through ASD.V).
     //==============================================================================================
-    ASD.V.init(zs, ze, ASD.Sol_D.x[0], cosm, startup, Drho_rho, 0, 1);
-    initialze_x_vars(ASD.Sol_D.x, ASD.V, 1);
-    initialze_distortion(ASD.V, ASD.Sol_D.x, ASD.Sol_D.Dnx);
+    ASD.V.init(zs, ze, cosm, startup, Drho_rho, 0, 1);
+    ASD.V.initialize_x_vars(1);
+    ASD.V.initialize_distortion();
 
-    ASD.V.index_x5=ASD.Sol_D.index_x5;
-    ASD.V.index_x10=ASD.Sol_D.index_x10;
-    ASD.V.nx=ASD.Sol_D.nx;
-    ASD.V.x=ASD.Sol_D.x;
-    ASD.V.Dnx=ASD.Sol_D.Dnx;
+    ASD.Sol_D=ASD.V;
 
     //==============================================================================================
     // to access all initial data set for PDE problem (defined in define_PDE.h)
@@ -401,7 +399,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     ODE_solver_accuracies tols;
     ODE_Solver_data ODE_Solver_info_PDE;
 
-    init_ODE_Solver(ASD.V.nODE, zs, ASD, Sz, tols);
+    init_ODE_Solver(zs, ASD.V, Sz, tols);
 
     ODE_Solver_info_PDE.p=&ASD;
     ODE_Solver_info_PDE.LA_solver="Gaussian";
@@ -454,18 +452,18 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
         // check if the difference between Te and Tg becomes large. If so, shift to new
         // reference blackbody and restart calculation
         //================================================================================
-        check_temperature_shift(SSD, ASD.Sol_D, RP, ASD.V, TSD, Sz, tols, ODE_Solver_info_PDE);
+        check_temperature_shift(SSD, RP, ASD.V, TSD, Sz, tols, ODE_Solver_info_PDE);
 
         //================================================================================
         // find optimal dz. This depends on runmodes, so please check function
         //================================================================================
-        SSD.set_dz_z_curr(ASD.Sol_D, ASD.V, RP, TSD, settings);
+        SSD.set_dz_z_curr(RP, ASD.V, TSD, settings);
         //SSD.set_dz_z_curr_yparameter(cosm, ASD.V.Get_ye());
         
         //================================================================================
         // control of redshift variables
         //================================================================================
-        SSD.set_time_fac(ASD.V, ASD.Sol_D.x, cosm, Sz, tols, ODE_Solver_info_PDE);
+        SSD.set_time_fac(ASD.V, tols, ODE_Solver_info_PDE);
         
         //--------------------------------------------------------------------------------
         // control overshooting [no overshooting for zcrit == zout]
@@ -496,7 +494,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
                                                  SSD.Dzmin, SSD.Dzmax, Sz,
                                                  ODE_Solver_info_PDE, ASD.V.nODE, 0, maxorder);
 
-        else Solve_History_late(SSD.zin, SSD.zout, SSD.Dzmin, SSD.Dzmax, ASD.Sol_D.x, ASD.V, Sz);
+        else Solve_History_late(SSD.zin, SSD.zout, SSD.Dzmin, SSD.Dzmax, ASD.V, Sz);
 
         //================================================================================
         // approximate update for ye-parameter & Gi integrals
@@ -507,7 +505,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
         ASD.V.Dnx=ASD.Sol_D.Dnx;
 
         ASD.V.update_ye(SSD.zout, SSD.dz);
-        ASD.V.update_DGi_Integrals(ASD.Sol_D.x, Sz.y);
+        ASD.V.update_DGi_Integrals();
         Sol_info_z.update(SSD.zout, ASD.V);
 
 //        //================================================================================
@@ -528,7 +526,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
 //
 //        // approximate update for ye-parameter & Gi integrals
 //        ASD.V.update_ye(zout, dz);
-//        ASD.V.update_DGi_Integrals(ASD.Sol_D.x, Sz_II.y);
+//        ASD.V.update_DGi_Integrals();
 //
 //        //================================================================================
 //        // return to the usual run settings

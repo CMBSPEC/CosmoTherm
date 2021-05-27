@@ -481,25 +481,33 @@ struct vars_PDE_def : Solution_Data
     //==============================================================================================
     // initialization
     //==============================================================================================
-    void init(double zs, double ze, double xmin,
+    void init(double zs, double ze,
               Cosmos &cosm, inputs_def_PDE startup,
               double &Drho_rho, bool Sac_on, bool show_mess=0);
 
-    vars_PDE_def(double zs, double ze, double xmin,
+    vars_PDE_def(double zs, double ze,
                  Cosmos &cosm, inputs_def_PDE startup,
                  double &Drho_rho, bool Sac_on, bool show_mess=0)
     {
         vars_PDE_def();
-        init(zs, ze, xmin, cosm, startup, Drho_rho, Sac_on, show_mess);
+        init(zs, ze, cosm, startup, Drho_rho, Sac_on, show_mess);
     }
 
+    void init(const vector<double> &xa){ Solution_Data::init(xa); return; }
+    void update_Solution(double z, const double *y, int neq);
+
+    void initialize_x_vars(bool show_mess);
+    void initialize_distortion();
+    void reinitialize_vars_PDE_def(double zrein, vector<double> &ya, bool show_mess);
+    
     //==============================================================================================
     // important functions for update
     //==============================================================================================
     void update_densities(double z, double XHI=-1.0, double XHeI=-1.0, double XHeII=-1.0);
+    void update_temperatures(double z);
     void update_temperatures(double z, double Drho);
     void update_ye(double z, double Dz);
-    void update_DGi_Integrals(const vector<double> &xarr, const vector<double> &yarr);
+    void update_DGi_Integrals();
 
     //==============================================================================================
     // access some variables
@@ -616,20 +624,6 @@ double compute_DHz_Hz(vars_PDE_def &DEF, double ze, double z);
 //==================================================================================================
 // set initial data and functions and initial condition for Te
 //==================================================================================================
-void initialze_x_vars(vector<double> &xa,
-                      vars_PDE_def &DEF,
-                      bool show_mess);
-
-void initialze_distortion(const vars_PDE_def &DEF,
-                          const vector<double> &xa,
-                          vector<double> &ya);
-
-void reinitialize_vars_PDE_def(double zrein,
-                               const vector<double> &xa,
-                               vector<double> &ya,
-                               vars_PDE_def &DEF,
-                               bool show_mess);
-
 void PDE_CODE_def(int neq, double z,
                   const vector<double> &xi, 
                   vector<double> &yi, 

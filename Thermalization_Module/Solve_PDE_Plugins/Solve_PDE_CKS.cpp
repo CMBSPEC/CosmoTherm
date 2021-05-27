@@ -18,13 +18,13 @@
 //==================================================================================================
 void fcn_jac_PDE_CKS(int *neq, double *z, double *y, double *f, int col, void *p)
 {
-    ODE_PDE_info *d=(ODE_PDE_info *)p;
+    ODE_PDE_info &d=*(ODE_PDE_info *)p;
 
-    for(int k=0; k<*neq-1; k++) d->Sol_D->yarr[k]=y[k];
+    for(int k=0; k<*neq-1; k++) d.Sol_D->yarr[k]=y[k];
     
     PDE_CODE_def_CKS(*neq, *z,
-                     d->Sol_D->xarr, d->Sol_D->yarr,
-                     y[d->Sol_D->xarr.size()], *d->V, *d->PDE_D, f, col);
+                     d.Sol_D->xarr, d.Sol_D->yarr,
+                     y[d.Sol_D->xarr.size()], *d.V, *d.PDE_D, f, col);
     
     return;
 }
