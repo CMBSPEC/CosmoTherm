@@ -289,12 +289,12 @@ void def_thermalization_CKS(vars_PDE_def &DEF,
     //==============================================================================================
     // emission and absorption term only
     //==============================================================================================
-    if(DEF.runflags.emission) add_photon_emission(z, DEF, xi, Ci, Di);
+    if(DEF.runflags.emission) add_photon_emission(z, DEF, Ci, Di);
 
     //==============================================================================================
     // electron scattering only
     //==============================================================================================
-    if(DEF.runflags.escattering) add_electron_scattering(z, DEF, xi, Ai, Bi, Ci, Di);
+    if(DEF.runflags.escattering) add_electron_scattering(z, DEF, DEF.PDE_D);
 
     //==============================================================================================
     // source terms of distortions
@@ -378,7 +378,7 @@ void PDE_CODE_def_CKS(int neq, double z,
         //==========================================================================================
         // ODE for Drho 
         //==========================================================================================
-        def_drho_dz(z, xi, yi, DEF, PDE_D.Ci, PDE_D.Di, f[neq-1]);
+        def_drho_dz(z, DEF, yi, PDE_D.Ci, PDE_D.Di, f[neq-1]);
         
         //==========================================================================================
         // boundary conditions
@@ -545,7 +545,7 @@ void PDE_CODE_def_CKS(int neq, double z,
         // rhoe derivative itself
         //==========================================================================================
         throw_error("PDE_CODE_def_CKS", "unlikely to work", 2);
-        def_d2rho_dzdrho(z, xi, yi, DEF, DEF.dCem_drho, DEF.dDem_drho, f[neq-1]);
+        def_d2rho_dzdrho(z, DEF, yi, DEF.dCem_drho, DEF.dDem_drho, f[neq-1]);
         
         //==========================================================================================
         // boundary terms

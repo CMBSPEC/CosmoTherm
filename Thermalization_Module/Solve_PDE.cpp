@@ -205,7 +205,7 @@ void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col, void *p)
     //        include_departure_BB_on();
     //    }
 
-    PDE_CODE_def(*neq, *z, d.Sol_D.x, d.Sol_D.Dnx, Drho, XHI, XHeI, XHeII, d.V, f, col);
+    PDE_CODE_def(*neq, *z, Drho, XHI, XHeI, XHeII, d.V, f, col);
 
     //    include_level_departure_off();
     //    include_departure_BB_off();
@@ -500,10 +500,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
         // approximate update for ye-parameter & Gi integrals
         //================================================================================
         fcn_jac_PDE(&neq, &SSD.zout, &Sz.y[0], &Sz.dy[0], -1, ODE_Solver_info_PDE.p);
-        ASD.V.nx=ASD.Sol_D.nx;
-        ASD.V.x=ASD.Sol_D.x;
-        ASD.V.Dnx=ASD.Sol_D.Dnx;
 
+        ASD.V.Dnx=ASD.Sol_D.Dnx;
         ASD.V.update_ye(SSD.zout, SSD.dz);
         ASD.V.update_DGi_Integrals();
         Sol_info_z.update(SSD.zout, ASD.V);

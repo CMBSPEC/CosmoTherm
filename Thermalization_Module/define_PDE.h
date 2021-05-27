@@ -625,8 +625,6 @@ double compute_DHz_Hz(vars_PDE_def &DEF, double ze, double z);
 // set initial data and functions and initial condition for Te
 //==================================================================================================
 void PDE_CODE_def(int neq, double z,
-                  const vector<double> &xi, 
-                  vector<double> &yi, 
                   double Drho,
                   double XHI, double XHeI, double XHeII,
                   vars_PDE_def &DEF,
