@@ -180,7 +180,7 @@ void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col, void *p)
 {
     ODE_PDE_info &d=*(ODE_PDE_info *)p;
 
-    int nx=d.Sol_D.nx;      // number of frequency points
+    int nx=d.V.nx;      // number of frequency points
 
     // copy spectrum to local structures
     for(int k=0; k<nx; k++) d.Sol_D.Dnx[k]=y[k];
@@ -188,9 +188,9 @@ void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col, void *p)
     // old system setup
     int ind_Te=nx;
     double Drho=y[ind_Te];
-    double XHI  =(ind_Te+1<*neq ? y[ind_Te+1] : -1.0);
-    double XHeI =(ind_Te+1<*neq ? y[ind_Te+2] : -1.0);
-    double XHeII=(ind_Te+1<*neq ? y[ind_Te+3] : -1.0);
+    double XHI  =(d.V.nODE>=4 ? y[ind_Te+1] : -1.0);
+    double XHeI =(d.V.nODE>=4 ? y[ind_Te+2] : -1.0);
+    double XHeII=(d.V.nODE>=4 ? y[ind_Te+3] : -1.0);
 
     d.V.update_Solution(*z, y, *neq);
 

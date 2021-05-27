@@ -503,7 +503,8 @@ struct vars_PDE_def : Solution_Data
     //==============================================================================================
     // important functions for update
     //==============================================================================================
-    void update_densities(double z, double XHI=-1.0, double XHeI=-1.0, double XHeII=-1.0);
+    void update_densities(double z);
+    void update_densities(double z, double XHI, double XHeI, double XHeII);
     void update_temperatures(double z);
     void update_temperatures(double z, double Drho);
     void update_ye(double z, double Dz);
