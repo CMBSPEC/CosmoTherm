@@ -220,7 +220,8 @@ Sourcetermlib:
 			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_variable_access_and_update.cpp \
               ./Thermalization_Module/define_PDE_Plugins/define_PDE_collisions.cpp \
               ./Thermalization_Module/define_PDE_Plugins/define_PDE_Xi.cpp \
-              ./Thermalization_Module/define_PDE_Plugins/define_PDE_late.cpp
+              ./Thermalization_Module/define_PDE_Plugins/define_PDE_late.cpp \
+              ./Thermalization_Module/define_PDE_Plugins/define_PDE_CSpack.cpp
 
 #===============================================================================
 # rules

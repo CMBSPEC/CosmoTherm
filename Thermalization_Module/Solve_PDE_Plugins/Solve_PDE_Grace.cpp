@@ -976,8 +976,11 @@ void output_Grace_normal_output(double zout, bool write_to_disk,
     //==============================================================================================
     // temperature part
     //==============================================================================================
-    int i=0;
-    plot_solution_DT(i, DEF, *Sols[i], scale[i], Te_mode, 10.0, 150.0);
+    //int i=0;
+    //plot_solution_DT(i, DEF, *Sols[i], scale[i], Te_mode, 10.0, 150.0);
+
+    for(int i=0; i<numSols; i++)
+        plot_solution_DT(i, DEF, *Sols[i], scale[i], Te_mode, 10.0, 150.0);
 
     //==============================================================================================
     // add vertical lines where Ly-c is

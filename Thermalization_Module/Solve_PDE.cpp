@@ -63,10 +63,11 @@ using namespace std;
 using namespace ODE_solver;
 
 void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col, void *p);
+void fcn_jac_CSpack(int *neq, double *z, double *y, double *f, int col, void *p);
 
 //==================================================================================================
 //
-// Structures that are used by void fcn_jac_PDE and void fcn_jac_PDE_CKS
+// Structures that are used by ODE setup routines
 //
 //==================================================================================================
 struct ODE_PDE_info
@@ -175,6 +176,18 @@ struct General_Solution_info
 // to compute solution for spectrum
 //
 //==================================================================================================
+void fcn_jac_CSpack(int *neq, double *z, double *y, double *f, int col, void *p)
+{
+    ODE_PDE_info &d=*(ODE_PDE_info *)p;
+
+    d.V.update_Solution(*z, y);
+
+    PDE_CSpack_def(*neq, *z, d.V, d.SD, f, col);
+
+    return;
+}
+
+//==================================================================================================
 void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col, void *p)
 {
     ODE_PDE_info &d=*(ODE_PDE_info *)p;
@@ -199,6 +212,7 @@ void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col, void *p)
 
     return;
 }
+
 
 //==================================================================================================
 //
@@ -325,17 +339,6 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     ASD.V.init(zs, ze, cosm, startup, Drho_rho, 0, 1);
     ASD.V.initialize_x_vars(1);
     ASD.V.initialize_distortion();
-    ASD.V.DH.init("Total Signal", 0);
-    
-//    GracePrintf("G0.s1 LEGEND \"\\4Temperature removed\"");
-//
-//    if(DEF.inputs.initial.include_Atomic_Source_term)
-//    {
-//        GracePrintf("G0.s2 LEGEND \"\\4Atomic emission (rescaled)\"");
-//        GracePrintf("G0.s3 LEGEND \"\\4Atomic emission (rescaled, simple)\"");
-//    }
-//
-//    GracePrintf("G0.s4 LEGEND \"\\41. correction\"");
 
     //==============================================================================================
     // to access all initial data set for PDE problem (defined in define_PDE.h)
@@ -403,7 +406,30 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     //ODE_Solver_info_PDE.LA_solver="Gaussian-GSL";
     //ODE_Solver_info_PDE.check_Jacobian(zs, 1.0e-4);
     //RP.num_jac_PDE=0;
-    ODE_Solver_set_up_solution_and_memory(Sz, tols, ODE_Solver_info_PDE, fcn_jac_PDE, RP.num_jac_PDE);
+    ODE_Solver_set_up_solution_and_memory(Sz, tols, ODE_Solver_info_PDE,
+                                          fcn_jac_PDE, RP.num_jac_PDE);
+
+    //==============================================================================================
+    // Kernel solver; use same initial setup
+    //==============================================================================================
+    ODE_PDE_info ASD_K=ASD;
+    ODE_solver_Solution Sz_K=Sz;
+    ODE_solver_accuracies tols_K=tols;
+    ODE_Solver_data ODE_Solver_info_PDE_K;
+
+    ASD_K.SD.init(ASD_K.V.x, ASD_K.V.PDE_D.LG.Int_li, "exact", "CSpack");
+    //ASD_K.SD.init(ASD_K.V.x, ASD_K.V.PDE_D.LG.Int_li, "SS_C", "CSpack");
+    //ASD_K.SD.prepare_Msc(cosm.ThetaCMB(ze), cosm.ThetaCMB(zs));
+
+    ODE_Solver_info_PDE_K.p=&ASD_K;
+    ODE_Solver_info_PDE_K.LA_solver="Gaussian";
+    //ODE_Solver_info_PDE_K.LA_solver="BICG";
+    //ODE_Solver_info_PDE_K.LA_solver="Gaussian-GSL";
+    //ODE_Solver_info_PDE_K.check_Jacobian(zs, 1.0e-4);
+    //RP.num_jac_PDE=0;
+    ASD_K.V.nODE=neq;
+    ODE_Solver_set_up_solution_and_memory(Sz_K, tols_K, ODE_Solver_info_PDE_K,
+                                          fcn_jac_CSpack, RP.num_jac_PDE);
 
     //==============================================================================================
     // arrays for atomic transition spectrum
@@ -427,7 +453,12 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     // output to grace (JPEG)
     //==============================================================================================
     vector<Solution_Data *> all_sets;
+
+    ASD.V.DH.init("Total Signal", 0);
     all_sets.push_back(&ASD.V);
+
+    ASD_K.V.DH.init("Total Signal (kernel)", 0);
+    all_sets.push_back(&ASD_K.V);
 
     Solution_Data S2=ASD.V;
     S2.DH.init("Total Signal (shifted)", 1);
@@ -505,6 +536,21 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
         ASD.V.update_ye(SSD.zout, SSD.dz);
         ASD.V.update_DGi_Integrals();
         Sol_info_z.update(SSD.zout, ASD.V);
+
+        //================================================================================
+        // do solution with kernel
+        //================================================================================
+        Sz_K=Sz;
+
+        ODE_Solver_Solve_history_PDE_ODE_OAE(SSD.zin, SSD.zout, SSD.zcrit,
+                                             SSD.Dzmin, SSD.Dzmax, Sz_K,
+                                             ODE_Solver_info_PDE_K, ASD_K.V.nODE, 0, maxorder);
+
+        fcn_jac_CSpack(&neq, &SSD.zout, &Sz_K.y[0], &Sz_K.dy[0], -1, ODE_Solver_info_PDE_K.p);
+
+        ASD_K.V.update_ye(SSD.zout, SSD.dz);
+        ASD_K.V.update_DGi_Integrals();
+        Sol_info_z.update(SSD.zout, ASD_K.V);
 
 //        //================================================================================
 //        // solve independent Xi

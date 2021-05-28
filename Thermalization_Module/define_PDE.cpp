@@ -1012,7 +1012,7 @@ void PDE_CODE_def(int neq, double z, vars_PDE_def &DEF, double *f, int col)
         // do numerical derivative of Xi terms with respect to Drho
         //==========================================================================================
         if(iV.evolve_Xe)
-            do_derivative_Recfast_part(z, DEF, 3, XHI, XHeI, XHeII, DEF.Te, Drho, &f[ind_Te]);
+            do_derivative_Recfast_part(z, DEF, 3, XHI, XHeI, XHeII, Drho, &f[ind_Te]);
     }
     //==============================================================================================
     // derivatives with respect to XHI, XHeI and XHeII
@@ -1052,7 +1052,7 @@ void PDE_CODE_def(int neq, double z, vars_PDE_def &DEF, double *f, int col)
         //==========================================================================================
         // do numerical derivative of Xi terms with respect to Xj
         //==========================================================================================
-        do_derivative_Recfast_part(z, DEF, iX, XHI, XHeI, XHeII, DEF.Te, Drho, &f[ind_Te]);
+        do_derivative_Recfast_part(z, DEF, iX, XHI, XHeI, XHeII, Drho, &f[ind_Te]);
     }
 
     //==============================================================================================
@@ -1060,8 +1060,6 @@ void PDE_CODE_def(int neq, double z, vars_PDE_def &DEF, double *f, int col)
     //==============================================================================================    
     if(col>=runflags.indbuf_low && col<=nx-1-runflags.indbuf_high) // modified Dec 3rd, 2013
     {
-        f[ind_Te]=0.0;
-        
         // did partial integration by hand assuming Dn/npl << 1
         if(runflags.include_distortion_Te_cooling)
             f[ind_Te]+= 4.0*DEF.rho-DEF.x[col]*DEF.Fx.xi_x[col];
@@ -1106,6 +1104,13 @@ void PDE_CODE_def(int neq, double z, vars_PDE_def &DEF, double *f, int col)
 //
 //==================================================================================================
 #include "./define_PDE_Plugins/define_PDE_CKS.cpp"
+
+//==================================================================================================
+//
+// setup problem using full kernel
+//
+//==================================================================================================
+#include "./define_PDE_Plugins/define_PDE_CSpack.cpp"
 
 //==================================================================================================
 //

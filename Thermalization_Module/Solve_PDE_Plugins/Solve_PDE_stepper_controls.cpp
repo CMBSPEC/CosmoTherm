@@ -362,7 +362,7 @@ void show_message_temperature_shift(double zs, double zout,
 //==================================================================================================
 int Set_maxorder_ODE(double zin, const initial_def_PDE_vars &inp_dPDE)
 {
-    int maxorder=6;                                // maximal order of implicit scheme
+    int maxorder=4;                                // maximal order of implicit scheme
 
     if(inp_dPDE.include_Lyc_absorption && zin<1.0e+5) maxorder=4;
     if(inp_dPDE.include_Lyc_absorption && zin<1.0e+4) maxorder=3;

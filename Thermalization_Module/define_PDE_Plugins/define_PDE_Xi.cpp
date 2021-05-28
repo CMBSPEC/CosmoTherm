@@ -106,15 +106,15 @@ void evaluate_all_Xi_parts(double z, double XHI, double XHeI, double XHeII,
 
 //==================================================================================================
 void do_derivative_Recfast_part(double z, vars_PDE_def &DEF, int ind,
-                                double XHI, double XHeI, double XHeII, double Te,
-                                double Drho, double f_Te_Xi[], bool verbose=0)
+                                double XHI, double XHeI, double XHeII, double Drho,
+                                double f_Te_Xi[], bool verbose=0)
 {
     //-----------------------------------------------------------------------
     // rho derivative
     //-----------------------------------------------------------------------
     if(ind==3)
     {
-        add_1s_collisions_drho(z, DEF, Te, f_Te_Xi[0], &f_Te_Xi[1]);
+        add_1s_collisions_drho(z, DEF, DEF.Te, f_Te_Xi[0], &f_Te_Xi[1]);
         return;
     }
 
@@ -124,7 +124,7 @@ void do_derivative_Recfast_part(double z, vars_PDE_def &DEF, int ind,
     static double yval[5], fvecp1[5], fvecm1[5];
     RecPars RFS=DEF.inputs.derived.RF_Settings;
 
-    yval[0]=XHI; yval[1]=XHeI; yval[2]=XHeII; yval[3]=Te; yval[4]=0.0;
+    yval[0]=XHI; yval[1]=XHeI; yval[2]=XHeII; yval[3]=DEF.Te; yval[4]=0.0;
     for(int k=0; k<5; k++) fvecp1[k]=fvecm1[k]=0.0;
 
     double y0=yval[ind];

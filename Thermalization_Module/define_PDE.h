@@ -748,7 +748,7 @@ struct Solver_data_setup
         Msc.resize(npx, vector<double>(npx, 0.0));
 
         Thz_old=1.0e+30;
-        kernel_eps=1.0e-6;
+        kernel_eps=1.0e-8;
     }
 
     //================================================================================================
@@ -803,20 +803,16 @@ struct Solver_data_setup
 
         cout << " prepare_Msc : setting up scattering matrix representation. " << endl;
 
-        Msc_The.init(x, Int_wi, Themin/1.01, Themax*1.01, 10, kernel_eps, 1.0e-4, -1, 0);
+        Msc_The.init(x, Int_wi, Themin/1.01, Themax*1.01, 10, kernel_eps, 1.0e-6, -1, 0);
 
         cout << " prepare_Msc : done. " << endl;
     }
 };
 
 void PDE_CSpack_def(int neq, double z,
-                    const vector<double> &xi,
-                    vector<double> &yi,
-                    double Drho,
-                    double XHI, double XHeI, double XHeII,
+                    vars_PDE_def &DEF,
                     Solver_data_setup &SD,
                     double *f, int col);
-
 #endif
 
 //==================================================================================================
