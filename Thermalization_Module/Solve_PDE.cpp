@@ -71,7 +71,6 @@ void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col, void *p);
 //==================================================================================================
 struct ODE_PDE_info
 {
-    Solution_Data Sol_D;
     vars_PDE_def V;
     Solver_data_setup SD;
 };
@@ -183,7 +182,7 @@ void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col, void *p)
     int nx=d.V.nx;      // number of frequency points
 
     // copy spectrum to local structures
-    for(int k=0; k<nx; k++) d.Sol_D.Dnx[k]=y[k];
+    for(int k=0; k<nx; k++) d.V.Dnx[k]=y[k];
 
     // old system setup
     int ind_Te=nx;
@@ -338,8 +337,6 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     ASD.V.init(zs, ze, cosm, startup, Drho_rho, 0, 1);
     ASD.V.initialize_x_vars(1);
     ASD.V.initialize_distortion();
-
-    ASD.Sol_D=ASD.V;
 
     //==============================================================================================
     // to access all initial data set for PDE problem (defined in define_PDE.h)
@@ -501,7 +498,6 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
         //================================================================================
         fcn_jac_PDE(&neq, &SSD.zout, &Sz.y[0], &Sz.dy[0], -1, ODE_Solver_info_PDE.p);
 
-        ASD.V.Dnx=ASD.Sol_D.Dnx;
         ASD.V.update_ye(SSD.zout, SSD.dz);
         ASD.V.update_DGi_Integrals();
         Sol_info_z.update(SSD.zout, ASD.V);
