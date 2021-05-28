@@ -41,7 +41,7 @@ void vars_PDE_def::update_densities(double z, double XHIv, double XHeIv, double 
     if(inputs.initial.pi_stim) t_dec = t_dec_stim(z, inputs.initial.x_dec, *cosm);
     else t_dec = t_cos;
     
-    this->show();
+    //this->show();
     
     return;
 }
