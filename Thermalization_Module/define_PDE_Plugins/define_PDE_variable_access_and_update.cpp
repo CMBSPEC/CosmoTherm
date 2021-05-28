@@ -5,10 +5,12 @@
 //==================================================================================================
 void vars_PDE_def::update_densities(double z, double XHIv, double XHeIv, double XHeIIv)
 {
+    this->z=z;
+
     // update main fractions using solutions if available
-    XHI   =(XHIv  ==-1.0 ? cosm->X1s(z)    : XHIv  );
-    XHeI  =(XHeIv ==-1.0 ? cosm->XHeI1s(z) : XHeIv );
-    XHeII =(XHeIIv==-1.0 ? cosm->XHeII1s(z): XHeIIv);
+    XHI   =XHIv;
+    XHeI  =XHeIv;
+    XHeII =XHeIIv;
 
     Xp    =1.0-XHI;
     XHeIII=cosm->fHe()-XHeI-XHeII;
@@ -44,12 +46,22 @@ void vars_PDE_def::update_densities(double z, double XHIv, double XHeIv, double 
     return;
 }
 
+// use internal XHI, XHeI & XHeII or cosmos if nODE==1
 void vars_PDE_def::update_densities(double z)
-{ update_densities(z, -1.0, -1.0, -1.0); return; }
+{
+    if(nODE==1) update_densities_cosm(z);
+    else update_densities(z, XHI, XHeI, XHeII);
+    return;
+}
+
+// use cosmology object to update
+void vars_PDE_def::update_densities_cosm(double z)
+{ update_densities(z, cosm->X1s(z), cosm->XHeI1s(z), cosm->XHeII1s(z)); return; }
 
 //==================================================================================================
 void vars_PDE_def::update_temperatures(double z, double Drhov)
 {
+    this->z=z;
     Drho=Drhov;
     rho=1.0+Drho;
 
@@ -68,6 +80,7 @@ void vars_PDE_def::update_temperatures(double z, double Drhov)
     return;
 }
 
+// use stored Drho
 void vars_PDE_def::update_temperatures(double z)
 { update_temperatures(z, Drho); return; }
 

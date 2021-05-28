@@ -804,8 +804,8 @@ void PDE_CODE_def(int neq, double z, vars_PDE_def &DEF, double *f, int col)
         DEF.XHeI_pre=XHeI;
         DEF.XHeII_pre=XHeII;
         
-        DEF.update_densities(z, XHI, XHeI, XHeII);
-        DEF.update_temperatures(z, Drho);
+        DEF.update_densities(z);
+        DEF.update_temperatures(z);
         
         def_thermalization(z, DEF);
     }

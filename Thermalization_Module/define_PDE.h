@@ -468,7 +468,7 @@ struct vars_PDE_def : Solution_Data
     //==============================================================================================
     // default values
     //==============================================================================================
-    vars_PDE_def()
+    vars_PDE_def() : Solution_Data()
     {
         nODE=0;
         rho_pre=-1.0e+300;
@@ -503,10 +503,11 @@ struct vars_PDE_def : Solution_Data
     //==============================================================================================
     // important functions for update
     //==============================================================================================
-    void update_densities(double z);
     void update_densities(double z, double XHI, double XHeI, double XHeII);
-    void update_temperatures(double z);
+    void update_densities(double z);      // use internal XHI, XHeI & XHeII or cosmos if nODE==1
+    void update_densities_cosm(double z); // use cosmology object to update
     void update_temperatures(double z, double Drho);
+    void update_temperatures(double z);   // use stored Drho
     void update_ye(double z, double Dz);
     void update_DGi_Integrals();
 
@@ -608,7 +609,6 @@ struct vars_PDE_def : Solution_Data
         cout << " Densities at z= " << z << endl;
         cout << " XHI = " << XHI << " Xp = " << Xp << endl;
         cout << " XHeI = " << XHeI << " XHeII = " << XHeII << " XHeIII = " << XHeIII << endl;
-        cout << " " << convert_drhog_dz << " " << dtau_C_dz << endl;
         return;
     }
 };

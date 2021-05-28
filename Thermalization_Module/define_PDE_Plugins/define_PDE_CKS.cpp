@@ -188,7 +188,7 @@ void initialze_PDE_def_vars_CKS(vars_PDE_def &DEF,
     //==============================================================================================
     // update simple functions
     //==============================================================================================
-    DEF.update_densities(zs);
+    DEF.update_densities_cosm(zs);
     DEF.update_temperatures(zs, Te/Tz/DEF.Tg_fac-1.0);
     //
     DEF.ye=DEF.Dye=DEF.yg=0.0;
@@ -329,7 +329,7 @@ void PDE_CODE_def_CKS(int neq, double z,
     {
         DEF.rho_pre=1.0+Drho;
         DEF.z_pre=z;
-        DEF.update_densities(z);
+        DEF.update_densities_cosm(z);
         DEF.update_temperatures(z, Drho);
         update_sources(z, DEF);
         

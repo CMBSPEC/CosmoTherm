@@ -305,8 +305,7 @@ void compute_initial_runtime_parameters(double zs, double Drho_rho,
     //==============================================================================================
     // compute the initial temperature and rescale if requested
     //==============================================================================================
-    Cosmos &cosm=*DEF.cosm;
-    double Tz=cosm.TCMB(zs), Teff=Tz/pow(1.0+Drho_rho, 0.25), Te;
+    double Tz=DEF.cosm->TCMB(zs), Teff=Tz/pow(1.0+Drho_rho, 0.25), Te;
     
     if(DEF.runflags.rescale_Tg) {
         DEF.Tg_fac=Teff/Tz;
@@ -330,7 +329,7 @@ void compute_initial_runtime_parameters(double zs, double Drho_rho,
     // update simple functions and starting values for solver
     //
     //==============================================================================================
-    DEF.update_densities(zs, cosm.X1s(zs), cosm.XHeI1s(zs), cosm.XHeII1s(zs));
+    DEF.update_densities_cosm(zs);
     DEF.update_temperatures(zs, Te/Tz/DEF.Tg_fac-1.0);
     
     DEF.Tg_in=Teff/(1.0+zs);
