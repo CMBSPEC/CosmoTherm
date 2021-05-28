@@ -169,7 +169,7 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE,
 	// prepare grace output
     //==============================================================================================
 #ifdef GRACE_DEFINED
-	if(output_GRACE) prepare_Grace(write_JPEG_GRACE, Sol_D.x.back(), settings);
+	if(output_GRACE) prepare_Grace(write_JPEG_GRACE, settings, 1.0e-4, Sol_D.x.back(), "DIx");
 #endif
     
     //==============================================================================================

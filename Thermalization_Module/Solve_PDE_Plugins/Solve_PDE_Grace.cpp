@@ -3,12 +3,8 @@
 //==================================================================================================
 #include <grace_np.h>
 
-//string print_sel="mu";
-string print_sel="DIx";
-
-bool remove_DT=0;
-bool auto_scale_full=0;
 bool small_canvas=0;
+string print_sel="DIx"; // "mu"
 
 //==================================================================================================
 // set x and y axis label and tick sizes
@@ -317,7 +313,7 @@ void prepare_Grace_high_frequency(double xmax)
 //==================================================================================================
 // grace output
 //==================================================================================================
-void prepare_Grace_normal_runs(double xmax)
+void prepare_Grace_normal_runs(double xmin, double xmax)
 {
     GracePrintf("ARRANGE(2, 1, 0.12, 0.1, 0.08)");
 
@@ -330,22 +326,16 @@ void prepare_Grace_normal_runs(double xmax)
     prepare_Title_and_Subtitle("G0");
 
     set_axis_label_fonts("G0", "1.2", "1.0");
-    set_axis_label("G0", "x", "");                                // empty
-    set_axis_label("G0", "y", "\\xD\\1I\\s\\1x\\N\\4 [ Jy/sr ]"); // DI [ Jy/sr ]
+    set_axis_label("G0", "x", "");                                 // empty
+    set_axis_label("G0", "y", "\\xD\\1I\\s\\1x\\N\\4 [ Jy/sr ]");  // DI [ Jy/sr ]
+    if(print_sel=="mu") set_axis_label("G0", "y", "\\xm\\1\\sx");  // mu_x
 
     //===============================================================
     // overall setup for G0
     //===============================================================
-    set_world("G0", 0.0001, 150, -2.0e-6, 2.0e-6);
+    set_world("G0", xmin, xmax, -2.0e-6, 2.0e-6);
     set_view ("G0", 0.18, 1.28, 0.52, 0.89);
 
-    if(print_sel=="mu")
-    {
-        GracePrintf("world xmax 150.0");
-        GracePrintf("world xmin 0.5");
-        set_axis_label("G0", "y", "\\xm\\1\\sx");  // mu_x
-    }
-    
     //===============================================================
     // setting for axis and scaling
     //===============================================================
@@ -380,11 +370,16 @@ void prepare_Grace_normal_runs(double xmax)
 //==================================================================================================
 // grace output
 //==================================================================================================
-void prepare_Grace(bool write_to_disk, double xmax, const inputs_def_PDE &inputs)
+void prepare_Grace(bool write_to_disk,
+                   const inputs_def_PDE &inputs,
+                   double xmin, double xmax)
 {
     string canv_size=(small_canvas ? "1100x780" : "2880x15000");
     
-    if(GraceOpenVA((char *)"xmgrace", 2048, "-geometry", canv_size.c_str(), "-nosafe", "-noask", NULL) == -1)
+    if( GraceOpenVA((char *)"xmgrace", 2048, "-geometry",
+                   canv_size.c_str(),
+                   "-nosafe", "-noask", NULL) == -1 )
+
         throw_error("prepare_Grace", "can't run grace", -1);
     
     if(small_canvas)
@@ -417,14 +412,15 @@ void prepare_Grace(bool write_to_disk, double xmax, const inputs_def_PDE &inputs
     if(xmax>160.0 && inputs.initial.include_photon_injection_decay)
         prepare_Grace_high_frequency(xmax);
     
-    else prepare_Grace_normal_runs(xmax);
+    else prepare_Grace_normal_runs(xmin, xmax);
     
     return;
 }
 
 //==================================================================================================
 void write_title_string(double positionx, double positiony,
-                        double size, int Te_mode, const vars_PDE_def &DEF)
+                        double size, int Te_mode,
+                        const vars_PDE_def &DEF)
 {
     GracePrintf("with STRING");
     GracePrintf("STRING ON");
@@ -568,294 +564,456 @@ void write_redshift_info(string position, string size, const vars_PDE_def &DEF, 
 //==================================================================================================
 // output figure when high frequency calculations are required
 //==================================================================================================
-void output_Grace_high_frequency_case(double zout, bool write_to_disk, const vars_PDE_def &DEF,
-                                      const vector<double> &xarr, vector<double> &yarr, vector<double> &yarrII,
-                                      const vector<double> &x2arr, vector<double> &y2arr, vector<double> &y2arr_S,
+void output_Grace_high_frequency_case(double zout, bool write_to_disk,
+                                      const vars_PDE_def &DEF,
+                                      const vector<Solution_Data *> &Sols,
                                       string exten, int output_count, int Te_mode, string path)
 {
-    //==============================================================================================
-    GracePrintf("FOCUS G0");
-    string command="TITLE \"\\4Low Frequency\"";
-    GracePrintf(command.c_str());
-    
-    GracePrintf("FOCUS G2");
-    command="TITLE \"\\4High Frequency\"";
-    GracePrintf(command.c_str());
-    
-    GracePrintf("CLEAR STRING");
-    write_title_string(0.66, 0.96, 1.3, Te_mode, DEF);
-    write_redshift_info("0.23, 0.875", "0.97", DEF, zout);
+//    //==============================================================================================
+//    GracePrintf("FOCUS G0");
+//    string command="TITLE \"\\4Low Frequency\"";
+//    GracePrintf(command.c_str());
+//
+//    GracePrintf("FOCUS G2");
+//    command="TITLE \"\\4High Frequency\"";
+//    GracePrintf(command.c_str());
+//
+//    GracePrintf("CLEAR STRING");
+//    write_title_string(0.66, 0.96, 1.3, Te_mode, DEF);
+//    write_redshift_info("0.23, 0.875", "0.97", DEF, zout);
+//
+//    //==============================================================================================
+//    // preparations for G0
+//    //==============================================================================================
+//    kill_all_data("G0", 7);
+//    set_linestyle("G0.s0", 1, 1.5, 1);
+//    set_linestyle("G0.s1", 2, 1.0, 3);
+//    set_linestyle("G0.s2", 4, 2.0, 3);
+//    set_linestyle("G0.s3", 4, 1.0, 4);
+//    set_linestyle("G0.s4", 2, 2.0, 1);
+//    set_linestyle("G0.s5", 2, 1.0, 3);
+//    set_linestyle("G0.s6", 4, 1.5, 3);
+//    set_linestyle("G0.s7", 2, 1.5, 3);
+//
+//    //==============================================================================================
+//    // preparations for G2
+//    //==============================================================================================
+//    kill_all_data("G2", 7);
+//    set_linestyle("G2.s0", 1, 1.5, 1);
+//    set_linestyle("G2.s1", 2, 1.0, 3);
+//    set_linestyle("G2.s2", 4, 2.0, 3);
+//    set_linestyle("G2.s3", 4, 1.0, 4);
+//    set_linestyle("G2.s4", 2, 2.0, 1);
+//    set_linestyle("G2.s5", 2, 1.0, 3);
+//    set_linestyle("G2.s6", 4, 1.5, 3);
+//    set_linestyle("G2.s7", 2, 1.5, 3);
+//
+//    //==============================================================================================
+//    // preparations for G1
+//    //==============================================================================================
+//    kill_all_data("G1", 7);
+//    set_linestyle("G1.s0", 1, 1.5, 1);
+//    set_linestyle("G1.s1", 2, 1.0, 3);
+//    set_linestyle("G1.s2", 2, 1.0, 3);
+//    set_linestyle("G1.s5", 2, 1.0, 3);
+//    set_linestyle("G1.s6", 4, 1.5, 3);
+//    set_linestyle("G1.s7", 2, 1.5, 3);
+//
+//    //==============================================================================================
+//    // preparations for G3
+//    //==============================================================================================
+//    kill_all_data("G3", 7);
+//    set_linestyle("G3.s0", 1, 1.5, 1);
+//    set_linestyle("G3.s1", 2, 1.0, 3);
+//    set_linestyle("G3.s2", 2, 1.0, 3);
+//    set_linestyle("G3.s5", 2, 1.0, 3);
+//    set_linestyle("G3.s6", 4, 1.5, 3);
+//    set_linestyle("G3.s7", 2, 1.5, 3);
+//
+//    //==============================================================================================
+//    // effective temperature shift with respect to photon number
+//    //==============================================================================================
+//    double DelTeffN=DEF.Get_DTg_eff_N()/DEF.Get_Tg();
+//
+//    //==============================================================================================
+//    // find maximum of DI and then compare with DI_atomic
+//    //==============================================================================================
+//    double DI1max=find_maximum_DI(50.0, xarr, yarr);
+//    double DI2max=find_maximum_DI(50.0, x2arr, y2arr);
+//    double scale_DI2=(DI2max>=1.0e-30 ? DI1max/DI2max : 1.0);
+//    if(scale_DI2!=1.0) cout << " factor = " << scale_DI2 << endl;
+//
+//    //==============================================================================================
+//    // main output
+//    //==============================================================================================
+//    int mem=calc_spline_coeffies_JC((int)xarr.size(), &xarr[0], &yarr[0], "spec");
+//    //int mem2=(x2arr.size()>10 ? calc_spline_coeffies_JC((int)x2arr.size(), &x2arr[0], &y2arr[0], "spec 2") : -10);
+//
+//    //==============================================================================================
+//    // Dn part
+//    //==============================================================================================
+//    double G0_y_max=-1.0e+10, G0_y_min=1.0e+10;
+//    double G1_y_max=-1.0e+10, G1_y_min=1.0e+10;
+//    double G2_y_max=-1.0e+10, G2_y_min=1.0e+10;
+//    double G3_y_max=-1.0e+10, G3_y_min=1.0e+10;
+//
+//    for (int i = 0; i < (int)xarr.size(); i++)
+//    {
+//        double xxx=xarr[i];
+//        double Dnx=yarr[i]*pow(xxx, 3)*270.0e+6;
+//        double DnxII=(yarrII.size()==yarr.size() ? yarrII[i] : 0.0)*pow(xxx, 3)*270.0e+6;
+//
+//        //======================================================================================
+//        // shift by number conservation if requested [JC mod Oct 13th, 2013]
+//        //======================================================================================
+//        double Dnxeff=(remove_DT ? temperature_shift(xxx, DelTeffN)*pow(xxx, 3) : 0.0)*270.0e+6;
+//        if(Dnx != Dnx) Dnx = 0.;
+//        if(Dnxeff != Dnxeff) Dnxeff = 0.;
+//
+//        GracePrintf("G0.s0 point %10.40f, %10.40f", xxx, Dnx);
+//        if(remove_DT) GracePrintf("G0.s1 point %10.40f, %10.40f", xxx, Dnx+Dnxeff);
+//        GracePrintf("G0.s7 point %10.40f, %10.40f", xxx, DnxII);
+//
+//        GracePrintf("G2.s0 point %10.40f, %10.40f", xxx, Dnx);
+//        if(remove_DT) GracePrintf("G2.s1 point %10.40f, %10.40f", xxx, Dnx+Dnxeff);
+//        GracePrintf("G2.s7 point %10.40f, %10.40f", xxx, DnxII);
+//
+//        //======================================================================================
+//        // check what is maximum and minimum
+//        //======================================================================================
+//        G0_y_max=max(G0_y_max, Dnx); G0_y_min=min(G0_y_min, Dnx);
+//        if(xxx>150.){ G2_y_max=max(G2_y_max, Dnx); G2_y_min=min(G2_y_min, Dnx); }
+//    }
+//
+//    //==============================================================================================
+//    // distortion from atomic transitions
+//    //==============================================================================================
+//    if(print_sel=="DIx")
+//        for (int i = 0; i < (int)x2arr.size(); i++)
+//        {
+//            double xxx=x2arr[i];
+//            double DI_atom=scale_DI2 * y2arr[i]*pow(xxx, 3)*270.0e+6;
+//            if(DI_atom != DI_atom) DI_atom = 0.;
+//            GracePrintf("G0.s2 point %10.40f, %10.40f", xxx, DI_atom);
+//            DI_atom=scale_DI2 * y2arr_S[i]*pow(xxx, 3)*270.0e+6;
+//            if(DI_atom != DI_atom) DI_atom = 0.;
+//            GracePrintf("G0.s3 point %10.40f, %10.40f", xxx, DI_atom);
+//            GracePrintf("G2.s2 point %10.40f, %10.40f", xxx, DI_atom);
+//            DI_atom=scale_DI2 * y2arr_S[i]*pow(xxx, 3)*270.0e+6;
+//            if(DI_atom != DI_atom) DI_atom = 0.;
+//            GracePrintf("G2.s3 point %10.40f, %10.40f", xxx, DI_atom);
+//        }
+//
+//    //==============================================================================================
+//    GracePrintf("FOCUS G0");
+//    GracePrintf("AUTOSCALE YAXES");
+//    GracePrintf("FOCUS G2");
+//    GracePrintf("AUTOSCALE YAXES");
+//
+//    //==============================================================================================
+//    // add vertical lines where Ly-c is
+//    //==============================================================================================
+//    G0_y_min=(G0_y_min == 0.0 ? 2.0 : G0_y_min>0.0 ? 0.2*G0_y_min : 4.0*G0_y_min);
+//    G0_y_max=(G0_y_max == 0.0 ? 2.0 : G0_y_max>0.0 ? 4.0*G0_y_max : 0.2*G0_y_max);
+//    G2_y_min=(G2_y_min == 0.0 ? 2.0 : G2_y_min>0.0 ? 0.2*G2_y_min : 4.0*G2_y_min);
+//    G2_y_max=(G2_y_max == 0.0 ? 2.0 : G2_y_max>0.0 ? 4.0*G2_y_max : 0.2*G2_y_max);
+//
+//    if(DEF.inputs.initial.include_Atomic_Source_term || DEF.inputs.initial.include_Lyc_absorption)
+//    {
+//        add_vertical_lines_H_He("g0.s5", DEF, G0_y_min, G0_y_max);
+//        add_vertical_lines_H_He("g2.s5", DEF, G2_y_min, G2_y_max);
+//    }
+//
+//    if(DEF.inputs.initial.include_photon_injection_decay)
+//    {
+//        double xav=DEF.inputs.initial.x_dec/(1.0+zout);
+//        add_vertical_line("g0.s6", xav, G0_y_min, G0_y_max);
+//        add_vertical_line("g2.s6", xav, G2_y_min, G2_y_max);
+//    }
+//
+//    //==============================================================================================
+//    //
+//    // temperature part I
+//    //
+//    //==============================================================================================
+//    for (int i = 0; i < (int)xarr.size(); i++)
+//    {
+//        double xxx=xarr[i];
+//        if(xxx>10.0) break;
+//
+//        double DTg_Tg=compute_Tg_x(xxx, yarr[i], DEF.Get_Tg_fac())-1.0;
+//        //------------------------------------------------------------------------------------------
+//        // JC mod Oct 14th, 2013: slightly different though!
+//        //------------------------------------------------------------------------------------------
+//        //double DTg_Tg=compute_DTg_x(xxx, yarr[i], DEF.Get_Tg_fac());
+//        //------------------------------------------------------------------------------------------
+//        if(DTg_Tg != DTg_Tg) DTg_Tg = 0.;
+//
+//        GracePrintf("G1.s0 point %10.40f, %10.40f", xxx, DTg_Tg);
+//        GracePrintf("G3.s0 point %10.40f, %10.40f", xxx, DTg_Tg);
+//
+//        //==========================================================================================
+//        // check what is maximum and minimum
+//        //==========================================================================================
+//        G1_y_max=max(G1_y_max, DTg_Tg); G1_y_min=min(G1_y_min, DTg_Tg);
+//        G3_y_max=max(G3_y_max, DTg_Tg); G3_y_min=min(G3_y_min, DTg_Tg);
+//    }
+//
+//    GracePrintf("FOCUS G1");
+//    GracePrintf("AUTOSCALE YAXES");
+//    GracePrintf("FOCUS G3");
+//    GracePrintf("AUTOSCALE YAXES");
+//
+//    //==============================================================================================
+//    //
+//    // temperature part II (after rescaling...)
+//    //
+//    //==============================================================================================
+//    for (int i = 0; i < (int)xarr.size(); i++)
+//    {
+//        double xxx=xarr[i];
+//        if(xxx<=10.0) continue;
+//        if(abs(yarr[i])<=1.0e-60) continue;  // do not plot noise...
+//
+//        double DTg_Tg=compute_Tg_x(xxx, yarr[i], DEF.Get_Tg_fac())-1.0;
+//        //------------------------------------------------------------------------------------------
+//        // JC mod Oct 14th, 2013: slightly different though!
+//        //------------------------------------------------------------------------------------------
+//        //double DTg_Tg=compute_DTg_x(xxx, yarr[i], DEF.Get_Tg_fac());
+//        //------------------------------------------------------------------------------------------
+//        if(DTg_Tg != DTg_Tg) DTg_Tg = 0.;
+//        if(xxx<=150.0)
+//        {
+//            GracePrintf("G1.s0 point %10.40f, %10.40f", xxx, DTg_Tg);
+//
+//            //======================================================================================
+//            // check what is maximum and minimum
+//            //======================================================================================
+//            G1_y_max=max(G1_y_max, DTg_Tg); G1_y_min=min(G1_y_min, DTg_Tg);
+//        }
+//
+//        if(xxx<=300.0)
+//        {
+//            GracePrintf("G3.s0 point %10.40f, %10.40f", xxx, DTg_Tg);
+//            G3_y_max=max(G3_y_max, DTg_Tg); G3_y_min=min(G3_y_min, DTg_Tg);
+//        }
+//    }
+//
+//    GracePrintf("FOCUS G1");
+//    if(auto_scale_full) GracePrintf("AUTOSCALE YAXES");
+//    GracePrintf("FOCUS G3");
+//    GracePrintf("AUTOSCALE YAXES");
+//
+//    //==============================================================================================
+//    // add vertical lines where Ly-c is
+//    //==============================================================================================
+//    G1_y_min=(G1_y_min == 0.0 ? 2.0 : G1_y_min>0.0 ? 0.2*G1_y_min : 4.0*G1_y_min);
+//    G1_y_max=(G1_y_max == 0.0 ? 2.0 : G1_y_max>0.0 ? 4.0*G1_y_max : 0.2*G1_y_max);
+//    G3_y_min=(G3_y_min == 0.0 ? 2.0 : G3_y_min>0.0 ? 0.2*G3_y_min : 4.0*G3_y_min);
+//    G3_y_max=(G3_y_max == 0.0 ? 2.0 : G3_y_max>0.0 ? 4.0*G3_y_max : 0.2*G3_y_max);
+//
+//    if(DEF.inputs.initial.include_Atomic_Source_term || DEF.inputs.initial.include_Lyc_absorption)
+//    {
+//        add_vertical_lines_H_He("g1.s5", DEF, G1_y_min, G1_y_max);
+//        add_vertical_lines_H_He("g3.s5", DEF, G3_y_min, G3_y_max);
+//    }
+//
+//    if(DEF.inputs.initial.include_photon_injection_decay)
+//    {
+//        double xav=DEF.inputs.initial.x_dec/(1.0+zout);
+//        add_vertical_line("g1.s6", xav, G1_y_min, G1_y_max);
+//        add_vertical_line("g3.s6", xav, G3_y_min, G3_y_max);
+//    }
+//
+//    //==============================================================================================
+//    // write output to disc if needed
+//    //==============================================================================================
+//    if(write_to_disk)
+//    {
+//        string namef=path+"./temp/JPEG/sol"+exten+"."+int_to_string(output_count, 5)+".jpg";
+//        string command="PRINT TO \""+namef+"\"";
+//        GracePrintf(command.c_str());
+//        GracePrintf("PRINT");
+//    }
+//
+//    //==============================================================================================
+//    // refresh figure
+//    //==============================================================================================
+//    GracePrintf("redraw");
+//
+//    free_spline_JC(mem);
+//
+    return;
+}
 
-    //==============================================================================================
-    // preparations for G0
-    //==============================================================================================
-    kill_all_data("G0", 7);
-    set_linestyle("G0.s0", 1, 1.5, 1);
-    set_linestyle("G0.s1", 2, 1.0, 3);
-    set_linestyle("G0.s2", 4, 2.0, 3);
-    set_linestyle("G0.s3", 4, 1.0, 4);
-    set_linestyle("G0.s4", 2, 2.0, 1);
-    set_linestyle("G0.s5", 2, 1.0, 3);
-    set_linestyle("G0.s6", 4, 1.5, 3);
-    set_linestyle("G0.s7", 2, 1.5, 3);
-
-    //==============================================================================================
-    // preparations for G2
-    //==============================================================================================
-    kill_all_data("G2", 7);
-    set_linestyle("G2.s0", 1, 1.5, 1);
-    set_linestyle("G2.s1", 2, 1.0, 3);
-    set_linestyle("G2.s2", 4, 2.0, 3);
-    set_linestyle("G2.s3", 4, 1.0, 4);
-    set_linestyle("G2.s4", 2, 2.0, 1);
-    set_linestyle("G2.s5", 2, 1.0, 3);
-    set_linestyle("G2.s6", 4, 1.5, 3);
-    set_linestyle("G2.s7", 2, 1.5, 3);
-
-    //==============================================================================================
-    // preparations for G1
-    //==============================================================================================
-    kill_all_data("G1", 7);
-    set_linestyle("G1.s0", 1, 1.5, 1);
-    set_linestyle("G1.s1", 2, 1.0, 3);
-    set_linestyle("G1.s2", 2, 1.0, 3);
-    set_linestyle("G1.s5", 2, 1.0, 3);
-    set_linestyle("G1.s6", 4, 1.5, 3);
-    set_linestyle("G1.s7", 2, 1.5, 3);
-
-    //==============================================================================================
-    // preparations for G3
-    //==============================================================================================
-    kill_all_data("G3", 7);
-    set_linestyle("G3.s0", 1, 1.5, 1);
-    set_linestyle("G3.s1", 2, 1.0, 3);
-    set_linestyle("G3.s2", 2, 1.0, 3);
-    set_linestyle("G3.s5", 2, 1.0, 3);
-    set_linestyle("G3.s6", 4, 1.5, 3);
-    set_linestyle("G3.s7", 2, 1.5, 3);
-
-    //==============================================================================================
-    // effective temperature shift with respect to photon number
-    //==============================================================================================
-    double DelTeffN=DEF.Get_DTg_eff_N()/DEF.Get_Tg();
-    
-    //==============================================================================================
-    // find maximum of DI and then compare with DI_atomic
-    //==============================================================================================
-    double DI1max=find_maximum_DI(50.0, xarr, yarr);
-    double DI2max=find_maximum_DI(50.0, x2arr, y2arr);
-    double scale_DI2=(DI2max>=1.0e-30 ? DI1max/DI2max : 1.0);
-    if(scale_DI2!=1.0) cout << " factor = " << scale_DI2 << endl;
-    
+//==================================================================================================
+void plot_solution_DIx(int m,
+                       const vars_PDE_def &DEF,
+                       const Solution_Data &SD,
+                       double scale,
+                       int Te_mode)
+{
     //==============================================================================================
     // main output
     //==============================================================================================
-    int mem=calc_spline_coeffies_JC((int)xarr.size(), &xarr[0], &yarr[0], "spec");
-    //int mem2=(x2arr.size()>10 ? calc_spline_coeffies_JC((int)x2arr.size(), &x2arr[0], &y2arr[0], "spec 2") : -10);
-    
-    //==============================================================================================
-    // Dn part
-    //==============================================================================================
-    double G0_y_max=-1.0e+10, G0_y_min=1.0e+10;
-    double G1_y_max=-1.0e+10, G1_y_min=1.0e+10;
-    double G2_y_max=-1.0e+10, G2_y_min=1.0e+10;
-    double G3_y_max=-1.0e+10, G3_y_min=1.0e+10;
-    
-    for (int i = 0; i < (int)xarr.size(); i++)
+    int mem=-10;
+    if(Te_mode==9) mem=calc_spline_coeffies_JC(SD.nx, &SD.x[0], &SD.Dnx[0], "spec");
+
+    for(int i=0; i<SD.nx; i++)
     {
-        double xxx=xarr[i];
-        double Dnx=yarr[i]*pow(xxx, 3)*270.0e+6;
-        double DnxII=(yarrII.size()==yarr.size() ? yarrII[i] : 0.0)*pow(xxx, 3)*270.0e+6;
+        double x=SD.x[i], Dnx=0.0;
 
-        //======================================================================================
-        // shift by number conservation if requested [JC mod Oct 13th, 2013]
-        //======================================================================================
-        double Dnxeff=(remove_DT ? temperature_shift(xxx, DelTeffN)*pow(xxx, 3) : 0.0)*270.0e+6;
-        if(Dnx != Dnx) Dnx = 0.;
-        if(Dnxeff != Dnxeff) Dnxeff = 0.;
-        
-        GracePrintf("G0.s0 point %10.40f, %10.40f", xxx, Dnx);
-        if(remove_DT) GracePrintf("G0.s1 point %10.40f, %10.40f", xxx, Dnx+Dnxeff);
-        GracePrintf("G0.s7 point %10.40f, %10.40f", xxx, DnxII);
-
-        GracePrintf("G2.s0 point %10.40f, %10.40f", xxx, Dnx);
-        if(remove_DT) GracePrintf("G2.s1 point %10.40f, %10.40f", xxx, Dnx+Dnxeff);
-        GracePrintf("G2.s7 point %10.40f, %10.40f", xxx, DnxII);
-
-        //======================================================================================
-        // check what is maximum and minimum
-        //======================================================================================
-        G0_y_max=max(G0_y_max, Dnx); G0_y_min=min(G0_y_min, Dnx);
-        if(xxx>150.){ G2_y_max=max(G2_y_max, Dnx); G2_y_min=min(G2_y_min, Dnx); }
-    }
-    
-    //==============================================================================================
-    // distortion from atomic transitions
-    //==============================================================================================
-    if(print_sel=="DIx")
-        for (int i = 0; i < (int)x2arr.size(); i++)
+        if(Te_mode==9)
         {
-            double xxx=x2arr[i];
-            double DI_atom=scale_DI2 * y2arr[i]*pow(xxx, 3)*270.0e+6;
-            if(DI_atom != DI_atom) DI_atom = 0.;
-            GracePrintf("G0.s2 point %10.40f, %10.40f", xxx, DI_atom);
-            DI_atom=scale_DI2 * y2arr_S[i]*pow(xxx, 3)*270.0e+6;
-            if(DI_atom != DI_atom) DI_atom = 0.;
-            GracePrintf("G0.s3 point %10.40f, %10.40f", xxx, DI_atom);
-            GracePrintf("G2.s2 point %10.40f, %10.40f", xxx, DI_atom);
-            DI_atom=scale_DI2 * y2arr_S[i]*pow(xxx, 3)*270.0e+6;
-            if(DI_atom != DI_atom) DI_atom = 0.;
-            GracePrintf("G2.s3 point %10.40f, %10.40f", xxx, DI_atom);
+            //TODO: This still does not make 100% sense... please Check again! [JC]
+            double DTref_Tgin=DEF.Get_DT_Tg_shift_tot();
+            double xv=x/(1.0+DTref_Tgin);
+
+            // interpolate spectrum Dn(x) --> Dn(x*)
+            if(xv<SD.x[0]) Dnx=SD.Dnx[0];
+            else if(xv>SD.x.back()) Dnx=SD.Dnx.back();
+            else Dnx=calc_spline_JC(xv, mem);
+
+            // the solver treats the temperature part separately. Thus, shift back.
+            Dnx+=temperature_shift(x, -DTref_Tgin/(1.0+DTref_Tgin));
         }
-    
-    //==============================================================================================
-    GracePrintf("FOCUS G0");
-    GracePrintf("AUTOSCALE YAXES");
-    GracePrintf("FOCUS G2");
-    GracePrintf("AUTOSCALE YAXES");
-
-    //==============================================================================================
-    // add vertical lines where Ly-c is
-    //==============================================================================================
-    G0_y_min=(G0_y_min == 0.0 ? 2.0 : G0_y_min>0.0 ? 0.2*G0_y_min : 4.0*G0_y_min);
-    G0_y_max=(G0_y_max == 0.0 ? 2.0 : G0_y_max>0.0 ? 4.0*G0_y_max : 0.2*G0_y_max);
-    G2_y_min=(G2_y_min == 0.0 ? 2.0 : G2_y_min>0.0 ? 0.2*G2_y_min : 4.0*G2_y_min);
-    G2_y_max=(G2_y_max == 0.0 ? 2.0 : G2_y_max>0.0 ? 4.0*G2_y_max : 0.2*G2_y_max);
-
-    if(DEF.inputs.initial.include_Atomic_Source_term || DEF.inputs.initial.include_Lyc_absorption)
-    {
-        add_vertical_lines_H_He("g0.s5", DEF, G0_y_min, G0_y_max);
-        add_vertical_lines_H_He("g2.s5", DEF, G2_y_min, G2_y_max);
-    }
-    
-    if(DEF.inputs.initial.include_photon_injection_decay)
-    {
-        double xav=DEF.inputs.initial.x_dec/(1.0+zout);
-        add_vertical_line("g0.s6", xav, G0_y_min, G0_y_max);
-        add_vertical_line("g2.s6", xav, G2_y_min, G2_y_max);
-    }
-    
-    //==============================================================================================
-    //
-    // temperature part I
-    //
-    //==============================================================================================
-    for (int i = 0; i < (int)xarr.size(); i++)
-    {
-        double xxx=xarr[i];
-        if(xxx>10.0) break;
-        
-        double DTg_Tg=compute_Tg_x(xxx, yarr[i], DEF.Get_Tg_fac())-1.0;
-        //------------------------------------------------------------------------------------------
-        // JC mod Oct 14th, 2013: slightly different though!
-        //------------------------------------------------------------------------------------------
-        //double DTg_Tg=compute_DTg_x(xxx, yarr[i], DEF.Get_Tg_fac());
-        //------------------------------------------------------------------------------------------
-        if(DTg_Tg != DTg_Tg) DTg_Tg = 0.;
-        
-        GracePrintf("G1.s0 point %10.40f, %10.40f", xxx, DTg_Tg);
-        GracePrintf("G3.s0 point %10.40f, %10.40f", xxx, DTg_Tg);
-
-        //==========================================================================================
-        // check what is maximum and minimum
-        //==========================================================================================
-        G1_y_max=max(G1_y_max, DTg_Tg); G1_y_min=min(G1_y_min, DTg_Tg);
-        G3_y_max=max(G3_y_max, DTg_Tg); G3_y_min=min(G3_y_min, DTg_Tg);
-    }
-    
-    GracePrintf("FOCUS G1");
-    GracePrintf("AUTOSCALE YAXES");
-    GracePrintf("FOCUS G3");
-    GracePrintf("AUTOSCALE YAXES");
-    
-    //==============================================================================================
-    //
-    // temperature part II (after rescaling...)
-    //
-    //==============================================================================================
-    for (int i = 0; i < (int)xarr.size(); i++)
-    {
-        double xxx=xarr[i];
-        if(xxx<=10.0) continue;
-        if(abs(yarr[i])<=1.0e-60) continue;  // do not plot noise...
-        
-        double DTg_Tg=compute_Tg_x(xxx, yarr[i], DEF.Get_Tg_fac())-1.0;
-        //------------------------------------------------------------------------------------------
-        // JC mod Oct 14th, 2013: slightly different though!
-        //------------------------------------------------------------------------------------------
-        //double DTg_Tg=compute_DTg_x(xxx, yarr[i], DEF.Get_Tg_fac());
-        //------------------------------------------------------------------------------------------
-        if(DTg_Tg != DTg_Tg) DTg_Tg = 0.;
-        if(xxx<=150.0)
+        else
         {
-            GracePrintf("G1.s0 point %10.40f, %10.40f", xxx, DTg_Tg);
+            Dnx=SD.Dnx[i];
 
             //======================================================================================
-            // check what is maximum and minimum
+            // shift by number conservation if requested [JC mod Oct 13th, 2013]
             //======================================================================================
-            G1_y_max=max(G1_y_max, DTg_Tg); G1_y_min=min(G1_y_min, DTg_Tg);
+            Dnx+=(SD.DH.remove_DT ? temperature_shift(x, DEF.Get_DTg_eff_N()/DEF.Get_Tg()) : 0.0);
         }
 
-        if(xxx<=300.0)
-        {
-            GracePrintf("G3.s0 point %10.40f, %10.40f", xxx, DTg_Tg);
-            G3_y_max=max(G3_y_max, DTg_Tg); G3_y_min=min(G3_y_min, DTg_Tg);
-        }
-    }
-    
-    GracePrintf("FOCUS G1");
-    if(auto_scale_full) GracePrintf("AUTOSCALE YAXES");
-    GracePrintf("FOCUS G3");
-    GracePrintf("AUTOSCALE YAXES");
+        Dnx*=pow(x, 3); // DIx=x^3 Dnx
+        Dnx*=270.0e+6;  // 270e+6 is conversion to Jy/sr
+        Dnx*=scale;
 
-    //==============================================================================================
-    // add vertical lines where Ly-c is
-    //==============================================================================================
-    G1_y_min=(G1_y_min == 0.0 ? 2.0 : G1_y_min>0.0 ? 0.2*G1_y_min : 4.0*G1_y_min);
-    G1_y_max=(G1_y_max == 0.0 ? 2.0 : G1_y_max>0.0 ? 4.0*G1_y_max : 0.2*G1_y_max);
-    G3_y_min=(G3_y_min == 0.0 ? 2.0 : G3_y_min>0.0 ? 0.2*G3_y_min : 4.0*G3_y_min);
-    G3_y_max=(G3_y_max == 0.0 ? 2.0 : G3_y_max>0.0 ? 4.0*G3_y_max : 0.2*G3_y_max);
+        GracePrintf(("G0.s"+int_to_string(m)+" point %10.40f, %10.40f").c_str(), x, Dnx);
+    }
 
-    if(DEF.inputs.initial.include_Atomic_Source_term || DEF.inputs.initial.include_Lyc_absorption)
-    {
-        add_vertical_lines_H_He("g1.s5", DEF, G1_y_min, G1_y_max);
-        add_vertical_lines_H_He("g3.s5", DEF, G3_y_min, G3_y_max);
-    }
-    
-    if(DEF.inputs.initial.include_photon_injection_decay)
-    {
-        double xav=DEF.inputs.initial.x_dec/(1.0+zout);
-        add_vertical_line("g1.s6", xav, G1_y_min, G1_y_max);
-        add_vertical_line("g3.s6", xav, G3_y_min, G3_y_max);
-    }
-    
-    //==============================================================================================
-    // write output to disc if needed
-    //==============================================================================================
-    if(write_to_disk)
-    {
-        string namef=path+"./temp/JPEG/sol"+exten+"."+int_to_string(output_count, 5)+".jpg";
-        string command="PRINT TO \""+namef+"\"";
-        GracePrintf(command.c_str());
-        GracePrintf("PRINT");
-    }
-    
-    //==============================================================================================
-    // refresh figure
-    //==============================================================================================
-    GracePrintf("redraw");
-
-    free_spline_JC(mem);
+    if(Te_mode==9) free_spline_JC(mem);
 
     return;
 }
 
 //==================================================================================================
+void plot_solution_DT(int m,
+                      const vars_PDE_def &DEF,
+                      const Solution_Data &SD,
+                      double scale,
+                      int Te_mode)
+{
+    //==============================================================================================
+    // temperature part I, which will be used to rescale solution
+    //==============================================================================================
+    bool did_rescale=0;
+    double xscale=10.0, xstop=150.0;
+
+    for(int i=0; i<SD.nx; i++)
+    {
+        double x=SD.x[i];
+        if(x>xscale && !did_rescale)
+        {
+            GracePrintf("FOCUS G1");
+            GracePrintf("AUTOSCALE YAXES");
+            did_rescale=1;
+        }
+        else if(x>xstop) break;
+
+        double DTg_Tg=compute_Tg_x(x, SD.Dnx[i], DEF.Get_Tg_fac())-1.0;
+
+        //------------------------------------------------------------------------------------------
+        // JC mod Oct 14th, 2013: slightly different though!
+        //------------------------------------------------------------------------------------------
+        //double DTg_Tg=compute_DTg_x(x, SD.Dnx[i], DEF.Get_Tg_fac());
+        //------------------------------------------------------------------------------------------
+
+        if(DTg_Tg != DTg_Tg) DTg_Tg = 0.;
+
+        GracePrintf(("G1.s"+int_to_string(m)+" point %10.40f, %10.40f").c_str(), x, DTg_Tg);
+    }
+
+    return;
+}
+
+////==================================================================================================
+//void plot_solution_mu()
+//{
+//    //==============================================================================================
+//    // approximations for mu following C13 (arXiv:1312.6030)
+//    //==============================================================================================
+//    //double xc=8.599e-3*sqrt(zout/2.0e+6);
+//    double xc=compute_xc(DEF.Get_Tg(), DEF.Get_Np(), DEF.Get_NHeII(), DEF.Get_NHeIII());
+//
+//    double normfac0=exp(-xc/xref);
+//
+//    double dlogmudy_a=-0.7769*xc;
+//    //    double dlogmudy_a=-(0.7769-0.1007)*xc;
+//    double Aa=1.0-(1.091-log(xc))*dlogmudy_a;
+//    double normfaca=Aa*exp(-xc/xref)+dlogmudy_a*log(xref/xc)*exp(-xc/xref);
+//
+//    //double dlogmudy_b=1.1106/2.1419/4.0*dlogmudy_a;
+//    //double Ab=1.0-(1.091-log(xc))*dlogmudy_b;
+//    //double normfacb=Ab*exp(-xc/xref)+dlogmudy_b*log(xref/xc)*exp(-xc/xref);
+//
+//    //double dlogmudy_b=-0.7769*xc;
+//    //double Ab=-2.19229*(1.0-0.8364256*xc*log(xc))/xc*dlogmudy_b;
+//    //double normfacb=Ab*exp(-xc/xref)+dlogmudy_b*log(xref/xc)*exp(-xc/xref);
+//
+//    double dlogmudy_b=-0.7769*xc/1.7;
+//    double Ab=1.0+0.336*pow(xc, 0.598);
+//    double normfacb=Ab*exp(-xc/xref)+dlogmudy_b*log(xref/xc)*exp(-xc/xref)+D_mu_func(xref, xc)*dlogmudy_b;
+//
+////==============================================================================================
+//// find index with x~5 and compute G(x) [used as criterion to shift temperature]
+////==============================================================================================
+//double xref=DEF.x5(), yref=DEF.Dnx5();
+//double munorm=compute_mu(xref, yref+temperature_shift(xref, DelTeffN),
+//                         DEF.Get_Tg()*(1.0+DelTeffN), DEF.Get_Te());
+//
+//    for (int i = 0; i < (int)xarr.size(); i++)
+//    {
+//        double xxx=xarr[i];
+//
+//        //==========================================================================================
+//        if(print_sel=="mu")
+//        {
+//            double mucorr=compute_mu(xxx,
+//                                     yarr[i]+temperature_shift(xxx, DelTeffN),
+//                                     DEF.Get_Tg()*(1.0+DelTeffN),
+//                                     DEF.Get_Te());
+//
+//            double muappr0=munorm*exp(-xc/xxx)/normfac0;
+//            //
+//            double muappr1a=munorm*exp(-xc/xxx)/normfaca;
+//            muappr1a*=Aa+dlogmudy_a*log(xxx/xc);
+//            //
+//            double muappr1b=munorm*exp(-xc/xxx)/normfacb;
+//            muappr1b*=Ab+dlogmudy_b*log(xxx/xc);
+//            muappr1b+=D_mu_func(xxx, xc)*dlogmudy_b*munorm/normfacb;
+//
+//            //double mu=log(1.0/(n_pl+yarr[i])+1.0)-xxx;
+//            //GracePrintf("G0.s0 point %10.40f, %10.40f", xxx, mu);
+//
+//            GracePrintf("G0.s0 point %10.40f, %10.40f", xxx, mucorr);
+//            GracePrintf("G0.s1 point %10.40f, %10.40f", xxx, muappr0);
+//            GracePrintf("G0.s2 point %10.40f, %10.40f", xxx, muappr1a);
+//            GracePrintf("G0.s3 point %10.40f, %10.40f", xxx, muappr1b);
+//        }
+//    }
+//
+//    return;
+//}
+
+//==================================================================================================
 // output figure
 //==================================================================================================
-void output_Grace_normal_output(double zout, bool write_to_disk, const vars_PDE_def &DEF,
-                                const vector<double> &xarr, vector<double> &yarr, vector<double> &yarrII,
-                                const vector<double> &x2arr, vector<double> &y2arr, vector<double> &y2arr_S,
+void output_Grace_normal_output(double zout, bool write_to_disk,
+                                const vars_PDE_def &DEF,
+                                const vector<Solution_Data *> &Sols,
                                 string exten, int output_count,
                                 int Te_mode, string path)
 {
@@ -876,225 +1034,55 @@ void output_Grace_normal_output(double zout, bool write_to_disk, const vars_PDE_
     set_linestyle("G0.s3", 4, 1.0, 4);
     set_linestyle("G0.s4", 2, 1.5, 3);
 
-    if(print_sel=="DIx")
-    {
-        GracePrintf("G0.s0 LEGEND \"\\4Total Signal\"");
-        GracePrintf("G0.s1 LEGEND \"\\4Temperature removed\"");
-        
-        if(DEF.inputs.initial.include_Atomic_Source_term)
-        {
-            GracePrintf("G0.s2 LEGEND \"\\4Atomic emission (rescaled)\"");
-            GracePrintf("G0.s3 LEGEND \"\\4Atomic emission (rescaled, simple)\"");
-        }
-
-        GracePrintf("G0.s4 LEGEND \"\\41. correction\"");
-    }
-    
     //==============================================================================================
     // preparations for G1
     //==============================================================================================
     kill_all_data("G1", 4);
     set_linestyle("G1.s0", 1, 1.5, 1);
     set_linestyle("G1.s1", 2, 1.0, 3);
-    set_linestyle("G1.s2", 4, 1.5, 3);
+    set_linestyle("G1.s2", 4, 2.0, 3);
+    set_linestyle("G1.s3", 4, 1.0, 4);
     set_linestyle("G1.s4", 2, 1.5, 3);
 
     //==============================================================================================
-    // effective temperature shift with respect to photon number
+    // legends
     //==============================================================================================
-    double DelTeffN=DEF.Get_DTg_eff_N()/DEF.Get_Tg();
-    
-    //==============================================================================================
-    // find index with x~5 and compute G(x) [used as criterion to shift temperature]
-    //==============================================================================================
-    int index_x5=xarr.size()-2;
-    //do index_x5--;
-    //while(xarr[index_x5]>=1.0);
-    double xref=xarr[index_x5];
-    double munorm=compute_mu(xref,
-                             yarr[index_x5]+temperature_shift(xref, DelTeffN),
-                             DEF.Get_Tg()*(1.0+DelTeffN),
-                             DEF.Get_Te());
-    
-    //==============================================================================================
-    // find maximum of DI and then compare with DI_atomic
-    //==============================================================================================
-    double DI1max=find_maximum_DI(50.0, xarr, yarr);
-    double DI2max=find_maximum_DI(50.0, x2arr, y2arr);
-    double scale_DI2=(DI2max>=1.0e-30 ? DI1max/DI2max : 1.0);
-    if(scale_DI2!=1.0) cout << " factor = " << scale_DI2 << endl;
-    
-    //==============================================================================================
-    // approximations for mu following C13 (arXiv:1312.6030)
-    //==============================================================================================
-    //double xc=8.599e-3*sqrt(zout/2.0e+6);
-    double xc=compute_xc(DEF.Get_Tg(), DEF.Get_Np(), DEF.Get_NHeII(), DEF.Get_NHeIII());
-    
-    double normfac0=exp(-xc/xref);
-    
-    double dlogmudy_a=-0.7769*xc;
-    //    double dlogmudy_a=-(0.7769-0.1007)*xc;
-    double Aa=1.0-(1.091-log(xc))*dlogmudy_a;
-    double normfaca=Aa*exp(-xc/xref)+dlogmudy_a*log(xref/xc)*exp(-xc/xref);
-    
-    //double dlogmudy_b=1.1106/2.1419/4.0*dlogmudy_a;
-    //double Ab=1.0-(1.091-log(xc))*dlogmudy_b;
-    //double normfacb=Ab*exp(-xc/xref)+dlogmudy_b*log(xref/xc)*exp(-xc/xref);
-    
-    //double dlogmudy_b=-0.7769*xc;
-    //double Ab=-2.19229*(1.0-0.8364256*xc*log(xc))/xc*dlogmudy_b;
-    //double normfacb=Ab*exp(-xc/xref)+dlogmudy_b*log(xref/xc)*exp(-xc/xref);
-    
-    double dlogmudy_b=-0.7769*xc/1.7;
-    double Ab=1.0+0.336*pow(xc, 0.598);
-    double normfacb=Ab*exp(-xc/xref)+dlogmudy_b*log(xref/xc)*exp(-xc/xref)+D_mu_func(xref, xc)*dlogmudy_b;
-    
-    //==============================================================================================
-    // main output
-    //==============================================================================================
-    int mem=calc_spline_coeffies_JC((int)xarr.size(), &xarr[0], &yarr[0], "spec");
-    //int mem2=(x2arr.size()>10 ? calc_spline_coeffies_JC((int)x2arr.size(), &x2arr[0], &y2arr[0], "spec 2") : -10);
+    int numSols=Sols.size();
+    for(int i=0; i<numSols; i++)
+        GracePrintf(("G0.s"+int_to_string(i)+" LEGEND \"\\4" + Sols[i]->DH.tag + "\"").c_str());
 
     //==============================================================================================
-    // Dn part
+    // find maximum of DI to make sure to rescale to similar levels if requested
     //==============================================================================================
-    for (int i = 0; i < (int)xarr.size(); i++)
+    vector<double> DImax(numSols), scale(numSols, 1.0);
+    for(int i=0; i<numSols; i++) DImax[i]=find_maximum_DI(50.0, Sols[i]->x, Sols[i]->Dnx);
+
+    for(int i=1; i<numSols; i++)
     {
-        double xxx=xarr[i];
-
-        //==========================================================================================
-        if(print_sel=="mu")
+        if(Sols[i]->DH.rescale)
         {
-            double mucorr=compute_mu(xxx,
-                                     yarr[i]+temperature_shift(xxx, DelTeffN),
-                                     DEF.Get_Tg()*(1.0+DelTeffN),
-                                     DEF.Get_Te());
-            
-            double muappr0=munorm*exp(-xc/xxx)/normfac0;
-            //
-            double muappr1a=munorm*exp(-xc/xxx)/normfaca;
-            muappr1a*=Aa+dlogmudy_a*log(xxx/xc);
-            //
-            double muappr1b=munorm*exp(-xc/xxx)/normfacb;
-            muappr1b*=Ab+dlogmudy_b*log(xxx/xc);
-            muappr1b+=D_mu_func(xxx, xc)*dlogmudy_b*munorm/normfacb;
-            
-            //double mu=log(1.0/(n_pl+yarr[i])+1.0)-xxx;
-            //GracePrintf("G0.s0 point %10.40f, %10.40f", xxx, mu);
-            
-            GracePrintf("G0.s0 point %10.40f, %10.40f", xxx, mucorr);
-            GracePrintf("G0.s1 point %10.40f, %10.40f", xxx, muappr0);
-            GracePrintf("G0.s2 point %10.40f, %10.40f", xxx, muappr1a);
-            GracePrintf("G0.s3 point %10.40f, %10.40f", xxx, muappr1b);
+            scale[i]=DImax[i]/DImax[0];
+            cout << " scale factor for solution " << i << " is " << scale[i] << endl;
         }
-        
-        //==========================================================================================
-        if(print_sel=="DIx")
-        {
-            double Dnu=yarr[i]*pow(xxx, 3)*270.0e+6;
-            
-            if(Te_mode==9)
-            {
-                //JC: This still does not make 100% sense... please Check again!
-                
-                double DTref_Tgin=DEF.Get_DT_Tg_shift_tot();
-                double xs=xxx, x=xs/(1.0+DTref_Tgin);
-                
-                // interpolate spectrum Dn(x) --> Dn(x*)
-                if(x<xarr[0]) yarr[i]=yarr[0];
-                else if(x>xarr.back()) Dnu=yarr.back();
-                else Dnu=calc_spline_JC(x, mem);
-                Dnu*=pow(xxx, 3); // 270e+6 is conversion to Jy/sr
-                
-                // the solver treats the temperature part separately. Thus, shift back.
-                Dnu+=temperature_shift(xs, -DTref_Tgin/(1.0+DTref_Tgin))*pow(xxx, 3);
-                
-                Dnu*=270.0e+6; // 270e+6 is conversion to Jy/sr
-            }
-            
-            //======================================================================================
-            // shift by number conservation if requested [JC mod Oct 13th, 2013]
-            //======================================================================================
-            double Dnueff=(remove_DT ? temperature_shift(xxx, DelTeffN)*pow(xxx, 3) : 0.0)*270.0e+6;
-            
-            GracePrintf("G0.s0 point %10.40f, %10.40f", xxx, Dnu);
-            if(remove_DT) GracePrintf("G0.s1 point %10.40f, %10.40f", xxx, Dnu+Dnueff);
-        }
-
-        //==========================================================================================
-        // other outputs if wanted...
-        //==========================================================================================
-        //vector<double> K=DEF.Get_Kx();
-        //GracePrintf("G0.s0 point %10.40f, %10.40f", xxx, K[i]);
-        
-        // double exp_x=exp(-xxx), n_pl=exp_x/(1.0-exp_x);
-        // double DI_em=xxx*K[i]*( 1.0 - (n_pl+yarr[i])*(pow(exp_x, -Tg/Te)-1.0) );
-        //GracePrintf("G0.s0 point %10.40f, %10.40f", xxx, DI_em*1.0e+20);
-        
-        //double xe=xxx, exp_xe=exp(-xe), n_ple=exp_xe/(1.0-exp_xe);
-        //yt=pow(xe, 3)*Dye*n_ple*xe/(1.0-exp_xe)*(xe*(1.0+exp_xe)/(1.0-exp_xe)-4.0);
-        //yt=yarr[i]/n_pl;
-        //GracePrintf("g0.s1 point %10.40f, %10.40f", xxx, yt);
-        
-        //yt=pow(xe, 3)*superposition_of_bb(xxx, 1.0, Dye);
-        //GracePrintf("g0.s2 point %10.40f, %10.40f", xxx, yt);
     }
 
     //==============================================================================================
-    // distortion from atomic transitions
+    // DInu part
     //==============================================================================================
-    if(print_sel=="DIx")
-        for (int i = 0; i < (int)x2arr.size(); i++)
-        {
-            double xxx=x2arr[i];
-            double DI_atom=scale_DI2 * y2arr[i]*pow(xxx, 3)*270.0e+6;
-            GracePrintf("G0.s2 point %10.40f, %10.40f", xxx, DI_atom);
-            DI_atom=scale_DI2 * y2arr_S[i]*pow(xxx, 3)*270.0e+6;
-            GracePrintf("G0.s3 point %10.40f, %10.40f", xxx, DI_atom);
-        }
+    for(int i=0; i<numSols; i++)
+    {
+        if(print_sel=="DIx") plot_solution_DIx(i, DEF, *Sols[i], scale[i], Te_mode);
+        //else if(print_sel=="mu") plot_solution_mu();
+    }
 
     GracePrintf("FOCUS G0");
     GracePrintf("AUTOSCALE YAXES");
 
     //==============================================================================================
-    // temperature part I
+    // temperature part
     //==============================================================================================
-    for (int i = 0; i < (int)xarr.size(); i++)
-    {
-        double xxx=xarr[i];
-        if(xxx>10.0) break;
-        
-        double DTg_Tg=compute_Tg_x(xxx, yarr[i], DEF.Get_Tg_fac())-1.0;
-        //------------------------------------------------------------------------------------------
-        // JC mod Oct 14th, 2013: slightly different though!
-        //------------------------------------------------------------------------------------------
-        //double DTg_Tg=compute_DTg_x(xxx, yarr[i], DEF.Get_Tg_fac());
-        //------------------------------------------------------------------------------------------
-        if(DTg_Tg != DTg_Tg) DTg_Tg = 0.;
-        GracePrintf("G1.s0 point %10.40f, %10.40f", xxx, DTg_Tg);
-    }
+    int i=0; plot_solution_DT(i, DEF, *Sols[i], scale[i], Te_mode);
 
-    GracePrintf("FOCUS G1");
-    GracePrintf("AUTOSCALE YAXES");
-    
-    //==============================================================================================
-    // temperature part II (after rescaling...)
-    //==============================================================================================
-    for (int i = 0; i < (int)xarr.size(); i++)
-    {
-        double xxx=xarr[i];
-        if(xxx<=10.0) continue;
-        
-        double DTg_Tg=compute_Tg_x(xxx, yarr[i], DEF.Get_Tg_fac())-1.0;
-        //------------------------------------------------------------------------------------------
-        // JC mod Oct 14th, 2013: slightly different though!
-        //------------------------------------------------------------------------------------------
-        //double DTg_Tg=compute_DTg_x(xxx, yarr[i], DEF.Get_Tg_fac());
-        //------------------------------------------------------------------------------------------
-        if(DTg_Tg != DTg_Tg) DTg_Tg = 0.;
-        if(xxx<=150.0) GracePrintf("G1.s0 point %10.40f, %10.40f", xxx, DTg_Tg);
-    }
-    
     //==============================================================================================
     // add vertical lines where Ly-c is
     //==============================================================================================
@@ -1106,7 +1094,6 @@ void output_Grace_normal_output(double zout, bool write_to_disk, const vars_PDE_
         double xav=DEF.inputs.initial.x_dec/(1.0+zout);
         add_vertical_line("g1.s2", xav);
     }
-
     
     //==============================================================================================
     // write output to disc if needed
@@ -1124,27 +1111,21 @@ void output_Grace_normal_output(double zout, bool write_to_disk, const vars_PDE_
     //==============================================================================================
     GracePrintf("redraw");
     
-    free_spline_JC(mem);
-    
     return;
 }
 
 //==================================================================================================
-void output_Grace(double zout, bool write_to_disk, const vars_PDE_def &DEF,
-                  const vector<double> &xarr, vector<double> &yarr, vector<double> &yarrII,
-                  const vector<double> &x2arr, vector<double> &y2arr, vector<double> &y2arr_S,
+void output_Grace(double zout, bool write_to_disk,
+                  const vars_PDE_def &DEF,
+                  const vector<Solution_Data *> &Sols,
                   string exten, int output_count,
                   int Te_mode, string path)
 {
-    if(xarr.back()>160.0 && DEF.inputs.initial.include_photon_injection_decay)
-        output_Grace_high_frequency_case(zout, write_to_disk, DEF,
-                                         xarr, yarr, yarrII,
-                                         x2arr, y2arr, y2arr_S,
+    if(DEF.x.back()>160.0 && DEF.inputs.initial.include_photon_injection_decay)
+        output_Grace_high_frequency_case(zout, write_to_disk, DEF, Sols,
                                          exten, output_count, Te_mode, path);
 
-    else output_Grace_normal_output(zout, write_to_disk, DEF,
-                                    xarr, yarr, yarrII,
-                                    x2arr, y2arr, y2arr_S,
+    else output_Grace_normal_output(zout, write_to_disk, DEF, Sols,
                                     exten, output_count, Te_mode, path);
 
     //if(zout < 2000.0) wait_f_r();

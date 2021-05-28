@@ -325,6 +325,17 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     ASD.V.init(zs, ze, cosm, startup, Drho_rho, 0, 1);
     ASD.V.initialize_x_vars(1);
     ASD.V.initialize_distortion();
+    ASD.V.DH.init("Total Signal", 0);
+    
+//    GracePrintf("G0.s1 LEGEND \"\\4Temperature removed\"");
+//
+//    if(DEF.inputs.initial.include_Atomic_Source_term)
+//    {
+//        GracePrintf("G0.s2 LEGEND \"\\4Atomic emission (rescaled)\"");
+//        GracePrintf("G0.s3 LEGEND \"\\4Atomic emission (rescaled, simple)\"");
+//    }
+//
+//    GracePrintf("G0.s4 LEGEND \"\\41. correction\"");
 
     //==============================================================================================
     // to access all initial data set for PDE problem (defined in define_PDE.h)
@@ -336,7 +347,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
 	// prepare grace output
     //==============================================================================================
 #ifdef GRACE_DEFINED
-	if(output_GRACE) prepare_Grace(write_JPEG_GRACE, ASD.V.x.back(), settings);
+	if(output_GRACE) prepare_Grace(write_JPEG_GRACE, settings, 1.0e-4, ASD.V.x.back());
 #endif
     
     //==============================================================================================
@@ -408,19 +419,20 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
 //    SSI_PDE.update_Solution_Info(zs, Sz.y[nx], ASD.V.Get_Tg(), 0, 0, 0);
 //    vars_PDE_def RTVars_II=ASD.V;
 //    RTVars_II.runflags.use_Xi_solutions=1; // use the precomputed solutions here
-    ODE_solver_Solution Sz_II=Sz;
+//    ODE_solver_Solution Sz_II=Sz;
 //    ODE_Solver_data ODE_Solver_info_PDE_II;
 //    ODE_Solver_set_up_solution_and_memory(Sz, tols, ODE_Solver_info_PDE_II, fcn_jac_PDE, RP.num_jac_PDE);
 
     //==============================================================================================
     // output to grace (JPEG)
     //==============================================================================================
+    vector<Solution_Data *> all_sets;
+    all_sets.push_back(&ASD.V);
+
 #ifdef GRACE_DEFINED
     if (!(RP.output_count%GR_output_step) && output_GRACE && GraceIsOpen())
         
-        output_Grace(zs, write_JPEG_GRACE, ASD.V,
-                     ASD.V.x, ASD.V.Dnx, Sz_II.y,
-                     ASD.V.x, ASD.V.Dnx, ASD.V.Dnx,
+        output_Grace(zs, write_JPEG_GRACE, ASD.V, all_sets,
                      exten, RP.output_count, hmode, path);
 #endif
     
@@ -586,10 +598,10 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
 #ifdef GRACE_DEFINED
         if (!(RP.output_count%GR_output_step) && output_GRACE && GraceIsOpen())
             
-            output_Grace(SSD.zout, write_JPEG_GRACE, ASD.V,
+            output_Grace(SSD.zout, write_JPEG_GRACE, ASD.V, all_sets,
 //                         ASD.V.x, Sz_II.y, Sz.y,
-                         ASD.V.x, ASD.V.Dnx, Sz_II.y,
-                         xat_arr, Dn_atomic, Dn_atomic_S,
+//                         ASD.V.x, ASD.V.Dnx, Sz_II.y,
+//                         xat_arr, Dn_atomic, Dn_atomic_S,
                          exten, RP.output_count, hmode, path);
 #endif
         

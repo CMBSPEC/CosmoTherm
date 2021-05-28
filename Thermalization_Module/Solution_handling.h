@@ -19,6 +19,46 @@
 
 //==================================================================================================
 //
+// data for handling the outputs
+//
+//==================================================================================================
+struct Data_handling
+{
+    string tag;
+    string print_sel;
+
+    bool rescale;
+    bool remove_DT;
+    bool auto_scale_full;
+
+    Data_handling()
+    {
+        tag="please name dataset";
+        rescale=0;
+        remove_DT=0;
+        auto_scale_full=0;
+    }
+
+    void init(string tag, bool remove_DT, bool auto_scale_full=0)
+    {
+        this->tag=tag;
+        this->remove_DT=remove_DT;
+        this->auto_scale_full=auto_scale_full;
+        return;
+    }
+
+    void show()
+    {
+        cout << " Data_handling::" << endl;
+        cout << " tag= " << tag << endl;
+        cout << " rescale = " << rescale << endl;
+        cout << " remove_DT= " << remove_DT << " auto_scale_full= " << auto_scale_full << endl;
+        return;
+    }
+};
+
+//==================================================================================================
+//
 // structure to communicate solution
 //
 //==================================================================================================
@@ -34,6 +74,9 @@ struct Solution_Data
 
     // info about frequency grid
     int index_x10, index_x5;        // index at which xarr[i]== 10 and 5
+
+    // data for handling the outputs
+    Data_handling DH;
 
     void init(int nx);
     void init(const vector<double> &xa);
