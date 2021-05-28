@@ -463,7 +463,7 @@ double compute_dDI_dz_emission(double z,
 //==================================================================================================
 void def_drho_dz(double z,
                  vars_PDE_def &DEF,
-                 const vector<double> &Dnx,
+                 const vector<double> &yi,
                  const vector<double> &Cem,
                  const vector<double> &Dem,
                  double &drho_dz)
@@ -484,7 +484,7 @@ void def_drho_dz(double z,
     if(runflags.include_distortion_Te_cooling)
     {
         double Teq;
-        compute_Te_eq_and_Integrals(DEF.x, Dnx, DEF.Int_wx3, DEF.Fx.xi_x,
+        compute_Te_eq_and_Integrals(DEF.x, yi, DEF.Int_wx3, DEF.Fx.xi_x,
                                     DEF.Tg, DEF.G31, DEF.DG31, DEF.DG21,
                                     DEF.I4, DEF.DI4, Teq);
         
@@ -510,7 +510,7 @@ void def_drho_dz(double z,
     if(runflags.include_H_DCBR)
     {
         // == int x^3 dn_dz dx
-        double dDI_dz=compute_dDI_dz_emission(z, DEF.x, Dnx, DEF.Int_wx3, Cem, Dem);
+        double dDI_dz=compute_dDI_dz_emission(z, DEF.x, yi, DEF.Int_wx3, Cem, Dem);
 
         //------------------------------------------------------------------------------------------
         // subtract terms from Lyc that are lost for ionization
@@ -539,7 +539,7 @@ void def_drho_dz(double z,
 //==================================================================================================
 void def_d2rho_dzdrho(double z,
                       vars_PDE_def &DEF,
-                      const vector<double> &Dnx,
+                      const vector<double> &yi,
                       const vector<double> &dCem_drho,
                       const vector<double> &dDem_drho,
                       double &d2rho_dzdrho)
@@ -555,7 +555,7 @@ void def_d2rho_dzdrho(double z,
     if(runflags.include_distortion_Te_cooling)
     {
         double Teq;
-        compute_Te_eq_and_Integrals(DEF.x, Dnx, DEF.Int_wx3, DEF.Fx.xi_x,
+        compute_Te_eq_and_Integrals(DEF.x, yi, DEF.Int_wx3, DEF.Fx.xi_x,
                                     DEF.Tg, DEF.G31, DEF.DG31, DEF.DG21,
                                     DEF.I4, DEF.DI4, Teq);
 
@@ -580,7 +580,7 @@ void def_d2rho_dzdrho(double z,
     if(runflags.include_H_DCBR)
     {
         // == int x^3 dn_dzdrho dx
-        double d2DI_dzdrho=compute_dDI_dz_emission(z, DEF.x, Dnx, DEF.Int_wx3, dCem_drho, dDem_drho);
+        double d2DI_dzdrho=compute_dDI_dz_emission(z, DEF.x, yi, DEF.Int_wx3, dCem_drho, dDem_drho);
         
         //------------------------------------------------------------------------------------------
         // subtract terms from Lyc that are lost for ionization
@@ -601,7 +601,8 @@ void def_d2rho_dzdrho(double z,
 // compute numerical derivatives of emission terms with respect to rho.
 //==================================================================================================
 void compute_rho_derivative_emission(double z,
-                                     vars_PDE_def &DEF, double Drho,
+                                     vars_PDE_def &DEF,
+                                     double Drho,
                                      const vector<double> &yi,
                                      // will contain dDX_drho afterwards
                                      double f_Xi[])
@@ -667,7 +668,8 @@ void compute_rho_derivative_emission(double z,
 //==================================================================================================
 // compute terms needed to obtain numerical derivatives of emission terms
 //==================================================================================================
-void update_relevant_emission_terms(double z, vars_PDE_def &DEF,
+void update_relevant_emission_terms(double z,
+                                    vars_PDE_def &DEF,
                                     double Drho, double XHI, double XHeI, double XHeII,
                                     const vector<double> &yi,
                                     vector<double> &dCem, vector<double> &dDem,

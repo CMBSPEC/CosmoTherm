@@ -545,7 +545,7 @@ void PDE_CODE_def_CKS(int neq, double z,
         // rhoe derivative itself
         //==========================================================================================
         throw_error("PDE_CODE_def_CKS", "unlikely to work", 2);
-        def_d2rho_dzdrho(z, DEF, yi, DEF.dCem_drho, DEF.dDem_drho, f[neq-1]);
+        def_d2rho_dzdrho(z, DEF, DEF.Dnx, DEF.dCem_drho, DEF.dDem_drho, f[neq-1]);
         
         //==========================================================================================
         // boundary terms
