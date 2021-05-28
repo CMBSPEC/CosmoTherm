@@ -146,52 +146,50 @@ void init_PDE_xarr_log_linear_linear_log(vector<double> &xarr, double xmin, doub
 // grid and memory initialization
 //
 //==================================================================================================
-void init_PDE_memory_and_grid(Solution_Data &Sol, const inputs_Solve_PDE &inp)
+void init_PDE_memory_and_grid(vars_PDE_def &V, const inputs_Solve_PDE &inp)
 {    
     int npts=inp.npts, HFdens=inp.def_PDE_vars.HFdens;
     double xmin=inp.xmin, xmax=inp.xmax;
+    vector<double> xa(npts);
 
     //==============================================================
     // prepare grid
     //==============================================================
     if(xmax>150.0 && inp.def_PDE_vars.include_photon_injection_decay)
-        init_PDE_xarr_log_linear_linear_log(Sol.xarr, xmin, xmax, npts, HFdens);
+        init_PDE_xarr_log_linear_linear_log(xa, xmin, xmax, npts, HFdens);
     else
     {
         //wait_f_r("here");
-        //init_PDE_xarr_log(Sol.xarr, xmin, xmax, npts);
-        //init_PDE_xarr_log_linear_dens(Sol.xarr, xmin, xmax, npts);
-        //init_PDE_xarr_log_linear(Sol.xarr, xmin, xmax, npts);
-        //init_PDE_xarr_log_linear_linear(Sol.xarr, xmin, xmax, npts);
-        init_PDE_xarr_log_linear_log(Sol.xarr, xmin, xmax, npts, 300, 15.0);
+        //init_PDE_xarr_log(xa, xmin, xmax, npts);
+        //init_PDE_xarr_log_linear_dens(xa, xmin, xmax, npts);
+        //init_PDE_xarr_log_linear(xa, xmin, xmax, npts);
+        //init_PDE_xarr_log_linear_linear(xa, xmin, xmax, npts);
+        init_PDE_xarr_log_linear_log(xa, xmin, xmax, npts, 300, 15.0);
     }
     
     //==============================================================
-    // allocate memory
+    // allocate solution memory
     //==============================================================
-    Sol.nx=(int)Sol.xarr.size();
-    Sol.yarr.resize(Sol.nx, 1.0e-300);
-
-    // find index with x~10 and x~5
-    Sol.find_frequency_indices_i10_i5();
+    V.init(xa);
 
     return;
 }
 
 //==================================================================================================
-void init_PDE_memory_and_grid_phot_inj(Solution_Data &Sol, const inputs_Solve_PDE &inp)
+void init_PDE_memory_and_grid_phot_inj(vars_PDE_def &V, const inputs_Solve_PDE &inp)
 {
     int npts=inp.npts;
     double xmin=inp.xmin, xmax=inp.xmax, x0=inp.def_PDE_vars.xinj;
-    
+    vector<double> xa(npts);
+
     //==============================================================
     // prepare grid without line
     //==============================================================
     int n_line=500; // TODO: this setup is buggy
-    init_PDE_xarr_log_linear_linear(Sol.xarr, xmin, xmax, npts-n_line);
-    //init_PDE_xarr_log(Sol.xarr, xmin, xmax, npts-n_line);
-    //init_PDE_xarr_log_linear(Sol.xarr, xmin, xmax, npts-n_line);
-    //init_PDE_xarr_log(Sol.xarr, xmin, xmax, npts);
+    init_PDE_xarr_log_linear_linear(xa, xmin, xmax, npts-n_line);
+    //init_PDE_xarr_log(xa, xmin, xmax, npts-n_line);
+    //init_PDE_xarr_log_linear(xa, xmin, xmax, npts-n_line);
+    //init_PDE_xarr_log(xa, xmin, xmax, npts);
 
     //==============================================================
     // add grid points around line
@@ -199,26 +197,22 @@ void init_PDE_memory_and_grid_phot_inj(Solution_Data &Sol, const inputs_Solve_PD
     vector<double> xline(n_line);
     init_xarr(max(xmin, x0/2.0), min(xmax, x0*2.0), &xline[0], n_line, 0, 0);
 
-    vector<double>::iterator it = Sol.xarr.begin();
+    vector<double>::iterator it = xa.begin();
     for(int k=0, j=0; k<npts-1; k++)
     {
-        if(Sol.xarr[k]==xline[j])
-            Sol.xarr.insert(it+k+1, xline[j++]*(1.0+1.0e-14));
+        if(xa[k]==xline[j])
+            xa.insert(it+k+1, xline[j++]*(1.0+1.0e-14));
         
-        if(Sol.xarr[k]<xline[j] && Sol.xarr[k+1]>xline[j])
-            Sol.xarr.insert(it+k+1, xline[j++]);
+        if(xa[k]<xline[j] && xa[k+1]>xline[j])
+            xa.insert(it+k+1, xline[j++]);
 
-        it = Sol.xarr.begin();
+        it = xa.begin();
     }
     
     //==============================================================
-    // allocate memory
+    // allocate solution memory
     //==============================================================
-    Sol.nx=(int)Sol.xarr.size();
-    Sol.yarr.resize(Sol.nx, 1.0e-300);
-
-    // find index with x~10 and x~5
-    Sol.find_frequency_indices_i10_i5();
+    V.init(xa);
 
     return;
 }
@@ -244,13 +238,13 @@ void update_errors_Lyc(Cosmos &cosm, double z, int nx, ODE_solver_accuracies &to
 }
 
 //==================================================================================================
-void init_ODE_Solver(int nODE, double z,
-                     ODE_PDE_info &ASD,
+void init_ODE_Solver(double z,
+                     const vars_PDE_def &V,
                      ODE_solver_Solution &Sz,
                      ODE_solver_accuracies &tols)
 {
-    int nx =ASD.Sol_D.nx;
-    int neq=nx+nODE;
+    int nx =V.nx;
+    int neq=V.nx+V.nODE;
     
     Sz.allocate_memory(neq);
     tols.allocate_memory(neq);
@@ -259,13 +253,13 @@ void init_ODE_Solver(int nODE, double z,
     // set initial solution
     //==============================================================================================
     Sz.z=z;
-    for(int i=0; i<nx; i++) Sz.y[i]=ASD.Sol_D.yarr[i]; // initialize spectrum
-    Sz.y[nx]=ASD.V.Get_Drhoe();                        // initialize electron temperature
+    for(int i=0; i<nx; i++) Sz.y[i]=V.Dnx[i]; // initialize spectrum
+    Sz.y[nx]=V.Drho;                          // initialize electron temperature
 
-    if(nODE>1){                                        // initialize extra equations (if activated)
-        Sz.y[nx+1]=ASD.V.cosm->X1s(z);
-        Sz.y[nx+2]=ASD.V.cosm->XHeI1s(z);
-        Sz.y[nx+3]=ASD.V.cosm->XHeII1s(z);
+    if(V.nODE>1){                             // initialize extra equations (if activated)
+        Sz.y[nx+1]=V.XHI;
+        Sz.y[nx+2]=V.XHeI;
+        Sz.y[nx+3]=V.XHeII;
     }
 
     //==============================================================================================
@@ -273,7 +267,7 @@ void init_ODE_Solver(int nODE, double z,
     //==============================================================================================
     for(int i=0; i<nx; i++)
     {
-        double x=ASD.Sol_D.xarr[i];
+        double x=V.x[i];
         tols.rel[i]=rel_tol;
 
         // absolute errors
@@ -288,15 +282,15 @@ void init_ODE_Solver(int nODE, double z,
     for(int i=nx; i<neq; i++) tols.rel[i]=rel_tol/2.0;
 
     tols.abs[nx]=1.0e-12;
-    if(nODE>1) update_errors_Lyc(*ASD.V.cosm, z, nx, tols);
+    if(V.nODE>1) update_errors_Lyc(*V.cosm, z, nx, tols);
 
     return;
 }
 
 //==================================================================================================
 void update_errors_Lyc_all(const vector<double> &xa,
-                           double Tg, Cosmos &cosm, double z,
-                           const ODE_solver_Solution &Sz,
+                           const vector<double> &ya,
+                           double z, double Tg, Cosmos &cosm,
                            ODE_solver_accuracies &tols,
                            ODE_Solver_data &ODE_Solver_info)
 {
@@ -315,19 +309,19 @@ void update_errors_Lyc_all(const vector<double> &xa,
         // absolute error around injection region
         if(xa[i]>xHI/down_factor && xa[i]<xHI*up_factor)
         {
-            tols.abs[i]=fabs(Sz.y[i])*tols.rel[i]/precision_fac;
+            tols.abs[i]=fabs(ya[i])*tols.rel[i]/precision_fac;
         }
 
         // absolute error around injection region
         else if(xa[i]>xHeI/down_factor && xa[i]<xHeI*up_factor)
         {
-            tols.abs[i]=fabs(Sz.y[i])*tols.rel[i]/precision_fac;
+            tols.abs[i]=fabs(ya[i])*tols.rel[i]/precision_fac;
         }
 
         // absolute error around injection region
         else if(xa[i]>xHeII/down_factor && xa[i]<xHeII*up_factor)
         {
-            tols.abs[i]=fabs(Sz.y[i])*tols.rel[i]/precision_fac;
+            tols.abs[i]=fabs(ya[i])*tols.rel[i]/precision_fac;
         }
 
         // set minimal absolute error
@@ -343,31 +337,32 @@ void update_errors_Lyc_all(const vector<double> &xa,
 }
 
 //==================================================================================================
-void update_errors_photon_inject(const vector<double> &xarr, double xinj,
-                                 const ODE_solver_Solution &Sz,
+void update_errors_photon_inject(const vector<double> &xa,
+                                 const vector<double> &ya,
+                                 double z, double xinj,
                                  ODE_solver_accuracies &tols,
                                  ODE_Solver_data &ODE_Solver_info)
 {
-    double xav=xinj/(1.0+Sz.z), Syinj=0.0;
+    double xav=xinj/(1.0+z), Syinj=0.0;
     double up_down_factor=5.0;
     
-    for(int i=0; i<(int)xarr.size(); i++)
+    for(int i=0; i<(int)xa.size(); i++)
     {
         tols.rel[i]=rel_tol;
 
         // absolute errors starting point
-        if(xarr[i]<40.0) tols.abs[i]=max(eps_fac_abs*nbb_func(xarr[i]), Sz.y[i]*tols.rel[i]/10.0);
-        else tols.abs[i]=abs_DI_Jy_sr/(270.0e+6*pow(xarr[i], 3));
+        if(xa[i]<40.0) tols.abs[i]=max(eps_fac_abs*nbb_func(xa[i]), ya[i]*tols.rel[i]/10.0);
+        else tols.abs[i]=abs_DI_Jy_sr/(270.0e+6*pow(xa[i], 3));
         
         // absolute error around injection region
-        if(xarr[i]>xav/up_down_factor && xarr[i]<xav*up_down_factor)
+        if(xa[i]>xav/up_down_factor && xa[i]<xav*up_down_factor)
         {
-            Syinj=fabs(Sz.y[i])*pow(xarr[i], 3);
-            tols.abs[i]=Syinj/pow(xarr[i], 3)*tols.rel[i]/10.0;
+            Syinj=fabs(ya[i])*pow(xa[i], 3);
+            tols.abs[i]=Syinj/pow(xa[i], 3)*tols.rel[i]/10.0;
         }
         // absolute error above injection region
-        else if(xarr[i]>=xav*up_down_factor && Syinj!=0.0)
-            tols.abs[i]=Syinj/pow(xarr[i], 3)*tols.rel[i]/10.0;
+        else if(xa[i]>=xav*up_down_factor && Syinj!=0.0)
+            tols.abs[i]=Syinj/pow(xa[i], 3)*tols.rel[i]/10.0;
 
         // set minimal absolute error
         tols.abs[i]=max(tols.abs[i], abs_tol_min);

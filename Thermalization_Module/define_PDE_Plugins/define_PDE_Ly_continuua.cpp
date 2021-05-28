@@ -184,7 +184,6 @@ void add_Lyc_absorption_species(int k, double x, double xc, double Tg, double Dr
 //==================================================================================================
 void add_Lyc_absorption(double z,
                         vars_PDE_def &V,
-                        const vector<double> &xi,
                         vector<double> &Ci,
                         vector<double> &Di)
 {
@@ -201,7 +200,7 @@ void add_Lyc_absorption(double z,
     bool index_is_set=0;
     double fac_smooth=1.0; // to allow for modelling of sigma with smooth transition at x<xc
 
-    for(int k=Lyc_index_HI; k<(int)xi.size(); k++)
+    for(int k=Lyc_index_HI; k<V.nx; k++)
     {
         V.Cx_HI1s[k]=V.Cx_HeI1s[k]=V.Cx_HeII1s[k]=0.0;
         V.Dx_HI1s[k]=V.Dx_HeI1s[k]=V.Dx_HeII1s[k]=0.0;
@@ -211,14 +210,14 @@ void add_Lyc_absorption(double z,
         double xc=const_h_kb*nu_ion_Lyc_HI()/Tg, sigma, csigma;
         
         // safe HI Ly-c index for faster integral evaluation [safty buffer of -10 added]
-        if(xi[k]>=xc/fac_smooth && !index_is_set) { Lyc_index_HI=max(0, k-10); index_is_set=1; }
+        if(V.x[k]>=xc/fac_smooth && !index_is_set) { Lyc_index_HI=max(0, k-10); index_is_set=1; }
 
-        if(xi[k]>=xc/fac_smooth && include_HI_Lyc)
+        if(V.x[k]>=xc/fac_smooth && include_HI_Lyc)
         {
             // to model smooth transition to x<xc
-            sigma=(xi[k]<xc ? sigma_Lyc_HI_nuc() : sigma_Lyc_HI(xi[k]*Tg/const_h_kb));
+            sigma=(V.x[k]<xc ? sigma_Lyc_HI_nuc() : sigma_Lyc_HI(V.x[k]*Tg/const_h_kb));
             csigma=kappa_Lyc*sigma;
-            add_Lyc_absorption_species(k, xi[k], xc, Tg, Drho,
+            add_Lyc_absorption_species(k, V.x[k], xc, Tg, Drho,
                                        NHI1s, NHI1s_gT, csigma,
                                        Ci[k], Di[k],
                                        V.Cx_HI1s[k], V.Dx_HI1s[k],
@@ -226,12 +225,12 @@ void add_Lyc_absorption(double z,
         }
 
         xc=const_h_kb*nu_ion_Lyc_HeI()/Tg;
-        if(xi[k]>=xc/fac_smooth && include_HeI_Lyc)
+        if(V.x[k]>=xc/fac_smooth && include_HeI_Lyc)
         {
             // to model smooth transition to x<xc
-            sigma=(xi[k]<xc ? sigma_Lyc_HeI_nuc() : sigma_Lyc_HeI(xi[k]*Tg/const_h_kb));
+            sigma=(V.x[k]<xc ? sigma_Lyc_HeI_nuc() : sigma_Lyc_HeI(V.x[k]*Tg/const_h_kb));
             csigma=kappa_Lyc*sigma;
-            add_Lyc_absorption_species(k, xi[k], xc, Tg, Drho,
+            add_Lyc_absorption_species(k, V.x[k], xc, Tg, Drho,
                                        NHeI1s, NHeI1s_gT, csigma,
                                        Ci[k], Di[k],
                                        V.Cx_HeI1s[k], V.Dx_HeI1s[k],
@@ -239,12 +238,12 @@ void add_Lyc_absorption(double z,
         }
 
         xc=const_h_kb*nu_ion_Lyc_HeII()/Tg;
-        if(xi[k]>=xc/fac_smooth && include_HeII_Lyc)
+        if(V.x[k]>=xc/fac_smooth && include_HeII_Lyc)
         {
             // to model smooth transition to x<xc
-            sigma=(xi[k]<xc ? sigma_Lyc_HeII_nuc() : sigma_Lyc_HeII(xi[k]*Tg/const_h_kb));
+            sigma=(V.x[k]<xc ? sigma_Lyc_HeII_nuc() : sigma_Lyc_HeII(V.x[k]*Tg/const_h_kb));
             csigma=kappa_Lyc*sigma;
-            add_Lyc_absorption_species(k, xi[k], xc, Tg, Drho,
+            add_Lyc_absorption_species(k, V.x[k], xc, Tg, Drho,
                                        NHeII1s, NHeII1s_gT, csigma,
                                        Ci[k], Di[k],
                                        V.Cx_HeII1s[k], V.Dx_HeII1s[k],
@@ -333,9 +332,7 @@ double compute_dI_dzdyi_Lyc(const vars_PDE_def &V, int k)
 }
 
 //==================================================================================================
-void output_Lyc_info(ofstream &file, double z,
-                     const vars_PDE_def &V,
-                     const ODE_solver::ODE_solver_Solution &Sz)
+void output_Lyc_info(ofstream &file, double z, const vars_PDE_def &V)
 {
     double Ne=V.Ne, Np=V.Np, Te=V.Te;
 

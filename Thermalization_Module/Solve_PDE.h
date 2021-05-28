@@ -43,9 +43,7 @@ struct Solver_Run_parameters
     int show_messages;
     int glob_message_injection;
 
-    // Xp and XHeII evolution
-    bool do_XH_XHe;
-
+    // output counter for files and Grace
     int output_count;
 
     // default values
@@ -59,7 +57,6 @@ struct Solver_Run_parameters
         show_messages=0;
         glob_message_injection=0;
         num_jac_PDE=0;
-        do_XH_XHe=0;
         output_count=0;
     }
 

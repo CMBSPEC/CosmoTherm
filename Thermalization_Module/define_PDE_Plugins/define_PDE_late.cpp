@@ -63,7 +63,7 @@ void def_thermalization_late(double z, vars_PDE_def &DEF,
     //==============================================================================================
     // matter-photon emission processes [separate info used to compute heating integrals]
     //==============================================================================================
-    def_thermalization_matter_emission(z, DEF, xi, Cem, Dem);
+    def_thermalization_matter_emission(z, DEF, Cem, Dem);
 
     //----------------------------------------------------------------------------------------------
     // add matter-photon emission processes back
@@ -73,7 +73,7 @@ void def_thermalization_late(double z, vars_PDE_def &DEF,
     //==============================================================================================
     // add external photon injection for decaying particles (depends on lifetime and abundance)
     //==============================================================================================
-    if(iV.include_photon_injection_decay) add_photon_injection_decaying_particle(z, DEF, xi, Di);
+    if(iV.include_photon_injection_decay) add_photon_injection_decaying_particle(z, DEF, Di);
     
     return;
 }
@@ -157,7 +157,7 @@ void PDE_CODE_def_late(int neq, double z,
         //==========================================================================================
         // ODE for Drho
         //==========================================================================================
-        def_drho_dz(z, DS_out.x, DS_out.Dn, DEF, DEF.Cem, DEF.Dem, f[0]);
+        def_drho_dz(z, DEF, DS_out.Dn, DEF.Cem, DEF.Dem, f[0]);
 
         //==========================================================================================
         // follow ground-state populations

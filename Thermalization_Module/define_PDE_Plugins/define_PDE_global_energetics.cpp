@@ -15,9 +15,9 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col, void *p)
     double Drho_g=y[1]*z4; // y[1]==a^4 Drho_g
     double Drho  =y[2];    // y[2]==rho-1; rho=Te/Tg
 
-    DEF.update_densities(zn);
+    DEF.update_densities_cosm(zn);
     DEF.update_temperatures(zn, Drho);
-    
+
     double rho_g=compute_rho_g(DEF.Tg)+Drho_g;
     
     double rho_tot_0=DEF.cosm->rho_tot(zn);

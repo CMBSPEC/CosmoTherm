@@ -12,7 +12,6 @@
 //==================================================================================================
 void add_photon_injection_decaying_particle(double z,
                                             const vars_PDE_def &V,
-                                            const vector<double> &xi,
                                             vector<double> &Di)
 {
     double xav = V.inputs.initial.x_dec/(1.0+z);
@@ -31,9 +30,9 @@ void add_photon_injection_decaying_particle(double z,
 #ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)
 #endif
-    for(int k=0; k<(int)xi.size(); k++)
+    for(int k=0; k<V.nx; k++)
     {
-        double x=xi[k];
+        double x=V.x[k];
         Di[k] += Ainj * Gaussian(x, xav, sig_dec*xav)/pow(x, 2) * (1.0-eps);
         Di[k] += Ainj * eps * exp(-x/xav)/ pow(x, 3);
     }

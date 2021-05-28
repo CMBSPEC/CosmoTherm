@@ -5,10 +5,12 @@
 //==================================================================================================
 void vars_PDE_def::update_densities(double z, double XHIv, double XHeIv, double XHeIIv)
 {
+    this->z=z;
+
     // update main fractions using solutions if available
-    XHI   =(XHIv  ==-1.0 ? cosm->X1s(z)    : XHIv  );
-    XHeI  =(XHeIv ==-1.0 ? cosm->XHeI1s(z) : XHeIv );
-    XHeII =(XHeIIv==-1.0 ? cosm->XHeII1s(z): XHeIIv);
+    XHI   =XHIv;
+    XHeI  =XHeIv;
+    XHeII =XHeIIv;
 
     Xp    =1.0-XHI;
     XHeIII=cosm->fHe()-XHeI-XHeII;
@@ -39,29 +41,48 @@ void vars_PDE_def::update_densities(double z, double XHIv, double XHeIv, double 
     if(inputs.initial.pi_stim) t_dec = t_dec_stim(z, inputs.initial.x_dec, *cosm);
     else t_dec = t_cos;
     
+    //this->show();
+    
     return;
 }
+
+// use internal XHI, XHeI & XHeII or cosmos if nODE==1
+void vars_PDE_def::update_densities(double z)
+{
+    if(nODE==1) update_densities_cosm(z);
+    else update_densities(z, XHI, XHeI, XHeII);
+    return;
+}
+
+// use cosmology object to update
+void vars_PDE_def::update_densities_cosm(double z)
+{ update_densities(z, cosm->X1s(z), cosm->XHeI1s(z), cosm->XHeII1s(z)); return; }
 
 //==================================================================================================
 void vars_PDE_def::update_temperatures(double z, double Drhov)
 {
+    this->z=z;
     Drho=Drhov;
     rho=1.0+Drho;
-    //
+
     Tz=cosm->TCMB(z);
     Tg=Tz*Tg_fac;
     Te=Tg*rho;
     phi =  1.0/rho;
     Dphi=-Drho/rho;
-    //
+
     Th_z=const_kb_mec2*Tz;
     Th_g=const_kb_mec2*Tg;
     Th_e=const_kb_mec2*Te;
-    //
+
     convert_drhog_dz=-compute_rho_g(Tg, 1.0)/ (alpha_h*Th_g);
     
     return;
 }
+
+// use stored Drho
+void vars_PDE_def::update_temperatures(double z)
+{ update_temperatures(z, Drho); return; }
 
 //==================================================================================================
 // compute approximate ye-parameter
@@ -97,10 +118,9 @@ void vars_PDE_def::update_ye(double z, double Dz)
 //==================================================================================================
 // update Gi integrals
 //==================================================================================================
-void vars_PDE_def::update_DGi_Integrals(const vector<double> &xarr,
-                                        const vector<double> &yarr)
+void vars_PDE_def::update_DGi_Integrals()
 {
-    compute_DGi_Integrals(xarr, yarr, Int_wx3, G31, DG31, G21, DG21);
+    compute_DGi_Integrals(x, Dnx, Int_wx3, G31, DG31, G21, DG21);
     
     return;
 }

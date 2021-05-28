@@ -13,7 +13,7 @@ double Solve_global_energetics(double zs, double ze, Cosmos &cosm,
 
     vars_PDE_def DEF;
     double Drho_rho=1.0e+300;
-    DEF.init(zs, ze, 1.0e-40, cosm, startup, Drho_rho, 0, 1);
+    DEF.init(zs, ze, cosm, startup, Drho_rho, 0, 1);
 
     int neq=6;
     ODE_solver_Solution Sz_e(neq);

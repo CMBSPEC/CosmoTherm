@@ -35,7 +35,7 @@
 #include <sstream>
 #include <iomanip>
 #include "PDE_solver.h"
-#include "ODE_solver.h"
+#include "Solution_handling.h"
 #include "Spectral_functions.h"
 #include "CSpack.h"
 
@@ -384,7 +384,7 @@ struct define_PDE_runflags
 };
 
 //==================================================================================================
-struct vars_PDE_def
+struct vars_PDE_def : Solution_Data
 {
     bool inputs_set;
     inputs_def_PDE inputs;
@@ -398,10 +398,11 @@ struct vars_PDE_def
     //==============================================================================================
     // information about state of the solution
     //==============================================================================================
+    int nODE;                         // number of ODEs. Usually this is 1 or 4
     double Hz, Ne, NH, NHe, t_cos, dt_dz;
     double Np, NHI;
     double NHeI, NHeII, NHeIII;
-    double Xe, Xp, XHI, XHeI, XHeII, XHeIII;
+    double Xe, Xp, XHeIII;            // XHI, XHeI & XHeII already available in Solution_Data
     double dtau_C_dt, dtau_C_dz, alpha_h, dyg_dlnz;
     double convert_drhog_dz;
     double t_dec;      // total elapsed time for decay (can include stimulated terms)
@@ -412,8 +413,8 @@ struct vars_PDE_def
     double Th_g, Th_e, Th_z;
     double Tg_fac, DT_Tg_shift_tot;
 
-    // rho = Te/Tg and phi = 1/rho; Drho = rho - 1, Dphi = phi-1
-    double rho, phi, Drho, Dphi;
+    // rho = Te/Tg and phi = 1/rho; Dphi = phi-1
+    double rho, phi, Dphi;            // Drho = rho - 1 available in Solution_Data
     double ye, Dye, ye_temp, Dye_temp, yg, yg_temp;
     
     double G31, DG31, G21, DG21, I4, DI4;
@@ -467,8 +468,9 @@ struct vars_PDE_def
     //==============================================================================================
     // default values
     //==============================================================================================
-    vars_PDE_def()
+    vars_PDE_def() : Solution_Data()
     {
+        nODE=0;
         rho_pre=-1.0e+300;
         z_pre=XHI_pre=XHeI_pre=XHeII_pre=-1.0;
         inputs_set=0;
@@ -479,25 +481,35 @@ struct vars_PDE_def
     //==============================================================================================
     // initialization
     //==============================================================================================
-    void init(double zs, double ze, double xmin,
+    void init(double zs, double ze,
               Cosmos &cosm, inputs_def_PDE startup,
               double &Drho_rho, bool Sac_on, bool show_mess=0);
 
-    vars_PDE_def(double zs, double ze, double xmin,
+    vars_PDE_def(double zs, double ze,
                  Cosmos &cosm, inputs_def_PDE startup,
                  double &Drho_rho, bool Sac_on, bool show_mess=0)
     {
         vars_PDE_def();
-        init(zs, ze, xmin, cosm, startup, Drho_rho, Sac_on, show_mess);
+        init(zs, ze, cosm, startup, Drho_rho, Sac_on, show_mess);
     }
 
+    void init(const vector<double> &xa){ Solution_Data::init(xa); return; }
+    void update_Solution(double z, const double *y);
+
+    void initialize_x_vars(bool show_mess);
+    void initialize_distortion();
+    void reinitialize_vars_PDE_def(double zrein, vector<double> &ya, bool show_mess);
+    
     //==============================================================================================
     // important functions for update
     //==============================================================================================
-    void update_densities(double z, double XHI=-1.0, double XHeI=-1.0, double XHeII=-1.0);
+    void update_densities(double z, double XHI, double XHeI, double XHeII);
+    void update_densities(double z);      // use internal XHI, XHeI & XHeII or cosmos if nODE==1
+    void update_densities_cosm(double z); // use cosmology object to update
     void update_temperatures(double z, double Drho);
+    void update_temperatures(double z);   // use stored Drho
     void update_ye(double z, double Dz);
-    void update_DGi_Integrals(const vector<double> &xarr, const vector<double> &yarr);
+    void update_DGi_Integrals();
 
     //==============================================================================================
     // access some variables
@@ -591,6 +603,14 @@ struct vars_PDE_def
     double Get_dXHI1s_dz_phot() const { return dXHI1s_dz_phot; }
     double Get_dXHeI1s_dz_phot() const { return dXHeI1s_dz_phot; }
     double Get_dXHeII1s_dz_phot() const { return dXHeII1s_dz_phot; }
+
+    void show()
+    {
+        cout << " Densities at z= " << z << endl;
+        cout << " XHI = " << XHI << " Xp = " << Xp << endl;
+        cout << " XHeI = " << XHeI << " XHeII = " << XHeII << " XHeIII = " << XHeIII << endl;
+        return;
+    }
 };
 
 //==================================================================================================
@@ -606,27 +626,7 @@ double compute_DHz_Hz(vars_PDE_def &DEF, double ze, double z);
 //==================================================================================================
 // set initial data and functions and initial condition for Te
 //==================================================================================================
-void initialze_x_vars(vector<double> &xa,
-                      vars_PDE_def &DEF,
-                      bool show_mess);
-
-void initialze_distortion(const vars_PDE_def &DEF,
-                          const vector<double> &xa,
-                          vector<double> &ya);
-
-void reinitialize_vars_PDE_def(double zrein,
-                               const vector<double> &xa,
-                               vector<double> &ya,
-                               vars_PDE_def &DEF,
-                               bool show_mess);
-
-void PDE_CODE_def(int neq, double z,
-                  const vector<double> &xi, 
-                  vector<double> &yi, 
-                  double Drho,
-                  double XHI, double XHeI, double XHeII,
-                  vars_PDE_def &DEF,
-                  double *f, int col);
+void PDE_CODE_def(int neq, double z, vars_PDE_def &DEF, double *f, int col);
 
 //==================================================================================================
 //
@@ -678,9 +678,7 @@ namespace add_Lyc_absorption_functions
     double nu_ion_Lyc_HeII();
 }
 
-void output_Lyc_info(ofstream &file, double z,
-                     const vars_PDE_def &V,
-                     const ODE_solver::ODE_solver_Solution &Sz);
+void output_Lyc_info(ofstream &file, double z, const vars_PDE_def &V);
 
 // decay times with stimulated terms
 double t_dec_stim(double z, double xinj0, Cosmos &cosm);

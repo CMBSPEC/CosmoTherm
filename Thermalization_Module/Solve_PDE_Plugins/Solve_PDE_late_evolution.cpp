@@ -27,11 +27,10 @@ void fcn_jac_late(int *neq, double *z, double *y, double *f, int col, void *p)
 //==================================================================================================
 void Solve_History_late(double zin, double zout,
                         double Dz_in, double Dz_max,
-                        const vector<double> &xi,
                         vars_PDE_def &DEF,
                         ODE_solver_Solution &Sz_full)
 {
-    int nx=xi.size(), iTe=nx;
+    int nx=DEF.nx, iTe=nx;
 
     //==============================================================================================
     // initial setup
@@ -57,8 +56,8 @@ void Solve_History_late(double zin, double zout,
 
         for(int i=0; i<nx; i++)
         {
-            DS_in .x [i]=xi[i];
-            DS_out.x [i]=xi[i];
+            DS_in .x [i]=DEF.x[i];
+            DS_out.x [i]=DEF.x[i];
             DS_in .Dn[i]=Sz_full.y[i];
             DS_out.Dn[i]=Sz_full.y[i];
         }

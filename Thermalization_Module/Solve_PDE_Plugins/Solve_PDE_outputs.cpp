@@ -200,26 +200,16 @@ void output_Xi_solution(ofstream &ofile, double zout, const vars_PDE_def &DEF)
 void output_Xi_solution_full(ofstream &ofile,
                              const General_Solution_info &Sol_info,
                              const Solver_Run_parameters &RP,
-                             const vars_PDE_def &DEF,
-                             ODE_solver_Solution &Sz, int nx)
+                             const vars_PDE_def &DEF)
 {
     double zout=Sol_info.z, Tg=Sol_info.Tg, Te=Sol_info.Te;
 
-    if(!RP.do_XH_XHe)
-    {
-        Sz.y[nx+1]=DEF.cosm->X1s(zout);
-        Sz.y[nx+2]=DEF.cosm->XHeI1s(zout);
-        Sz.y[nx+3]=DEF.cosm->XHeII1s(zout);
-    }
-
     std::ostringstream str;
     str << zout << " ";
-    str << Sz.y[nx+1] << " " << 1.0-Sz.y[nx+1] << " ";
-    str << Sz.y[nx+2] << " " << Sz.y[nx+3] << " "
-        << DEF.cosm->fHe()-Sz.y[nx+2]-Sz.y[nx+3] << " ";
+    str << DEF.XHI << " " << DEF.Xp << " ";
+    str << DEF.XHeI  << " " << DEF.XHeII << " " << DEF.XHeIII << " ";
     // Xe
-    str << 1.0-Sz.y[nx+1]+2.0*(DEF.cosm->fHe()-Sz.y[nx+2])-Sz.y[nx+3] << " "
-        << DEF.cosm->Xe(zout) << " ";
+    str << DEF.Xe << " " << DEF.cosm->Xe(zout) << " ";
     // Te
     str << Te << " " << Te/Tg << " Drho= " << Te/Tg-1.0 << " ";
     // remaining solutions [if added]
@@ -242,7 +232,7 @@ void output_Xi_solution_full(ofstream &ofile,
 //==================================================================================================
 void output_solution(ofstream &ofile, string info,
                      const General_Solution_info &Sol_info,
-                     const ODE_PDE_info &ASD)
+                     const vars_PDE_def &V)
 {
     if(info!="") ofile << info << "#" << endl;
     else ofile << "########################################################################" << endl;
@@ -259,18 +249,18 @@ void output_solution(ofstream &ofile, string info,
 
     double fac=2.0*const_h/const_cl/const_cl/pow(const_h_kb/T0, 3)*1.0e+26/1.0e+3; // ~ 2.701e+8
     
-    for(int i=0; i<ASD.Sol_D.nx; i++)
+    for(int i=0; i<V.nx; i++)
     {
-        double x=ASD.Sol_D.xarr[i];
-        double y=ASD.Sol_D.yarr[i];
+        double x=V.x[i];
+        double y=V.Dnx[i];
         double npl_x=nbb_func(x);
         double G_x=nG_func(x);
-        double DT_T=ASD.V.Get_Tg_fac()-1.0;
+        double DT_T=V.Get_Tg_fac()-1.0;
         
         ofile << x
               << " " << y*pow(x, 3) << " " << (y+npl_x)*pow(x, 3)
               << " " << (x<150.0 ? y/npl_x : 0.0)
-              << " " << (x<150.0 ? compute_Tg_x(x, y, ASD.V.Get_Tg_fac())-1.0 : 0.0)
+              << " " << (x<150.0 ? compute_Tg_x(x, y, V.Get_Tg_fac())-1.0 : 0.0)
               << " " << fac*y*pow(x, 3)
               << " " << fac*(y+G_x*DT_T)*pow(x, 3)
               << " " << (x<150.0 ? compute_mu(x, y, Tg, Tg) : 0.0)
@@ -286,13 +276,13 @@ void output_solution(ofstream &ofile, string info,
 //==================================================================================================
 void output_solution(int output_count, string path, string endname,
                      const General_Solution_info &Sol_info,
-                     const ODE_PDE_info &ASD)
+                     const vars_PDE_def &V)
 {
     string fname=path+"./temp/Sol/sol."+int_to_string(output_count, 6)+endname;
     ofstream ofile(fname.c_str());
     ofile.precision(16);
     
-    output_solution(ofile, "", Sol_info, ASD);
+    output_solution(ofile, "", Sol_info, V);
     
     //wait_f_r();
     
@@ -403,7 +393,7 @@ void output_Greens_nu(string path, string endname,
 //==================================================================================================
 void output_solution_with_analytics(int output_count, string path, string endname,
                                     const General_Solution_info &Sol_info,
-                                    ODE_PDE_info &ASD)
+                                    const vars_PDE_def &V)
 {
     return;
     
@@ -414,20 +404,20 @@ void output_solution_with_analytics(int output_count, string path, string endnam
     ofile.precision(16);
     
     double zout=Sol_info.z, Tg=Sol_info.Tg, Te=Sol_info.Te;
-    Cosmos &cosm=*ASD.V.cosm;
+    Cosmos &cosm=*V.cosm;
 
     ofile << "# spectral distortion at z= " << scientific << zout << endl;
     ofile << "# columns are: x, mu_num, mu_num_Te, mu_0, mu_1, ";
     ofile << "\n#" << endl;
     
-    double xc=compute_xc(Tg, ASD.V.Get_Np(), ASD.V.Get_NHeII(), ASD.V.Get_NHeIII());
+    double xc=compute_xc(Tg, V.Get_Np(), V.Get_NHeII(), V.Get_NHeIII());
 
     cout << kappa_integral_O1(zout, cosm) << " " << xc << " " << zout << endl;
     cout << kappa_integral_O1_log_only(zout, cosm) << " " << xc << " " << zout << endl;
     
-    double DN_N=ASD.V.Get_DG21_G21();
-    double DE_E=ASD.V.Get_DG31_G31();
-    double DelTeffN=ASD.V.Get_DTg_eff_N()/ASD.V.Get_Tg();
+    double DN_N=V.Get_DG21_G21();
+    double DE_E=V.Get_DG31_G31();
+    double DelTeffN=V.Get_DTg_eff_N()/V.Get_Tg();
 
     double mu_norm=(3.0*DE_E-4.0*DN_N)/2.1419;
     
@@ -435,10 +425,10 @@ void output_solution_with_analytics(int output_count, string path, string endnam
     
     //wait_f_r();
     
-    for(int i=0; i<ASD.Sol_D.nx; i++)
+    for(int i=0; i<V.nx; i++)
     {
-        double x=ASD.Sol_D.xarr[i];
-        double y=ASD.Sol_D.yarr[i];
+        double x=V.x[i];
+        double y=V.Dnx[i];
 
         ofile << x
               << " " << compute_mu(x, y, Tg, Tg)
@@ -449,16 +439,16 @@ void output_solution_with_analytics(int output_count, string path, string endnam
               << " " << mu_sol_O1(1.0, x, zout, cosm)
               << " " << mu_sol_Khatri(1.0, x, zout, cosm)
               << " " <<  D_em_func(x, xc, Tg,
-                                   ASD.V.Get_Np(),
-                                   ASD.V.Get_NHeII(),
-                                   ASD.V.Get_NHeIII())
+                                   V.Get_Np(),
+                                   V.Get_NHeII(),
+                                   V.Get_NHeIII())
               << " " <<  D_em_func(x, compute_xc(Tg,
-                                                 ASD.V.Get_Np(),
-                                                 ASD.V.Get_NHeII(),
-                                                 ASD.V.Get_NHeIII(), 0.5), Tg,
-                                   ASD.V.Get_Np(),
-                                   ASD.V.Get_NHeII(),
-                                   ASD.V.Get_NHeIII())
+                                                 V.Get_Np(),
+                                                 V.Get_NHeII(),
+                                                 V.Get_NHeIII(), 0.5), Tg,
+                                   V.Get_Np(),
+                                   V.Get_NHeII(),
+                                   V.Get_NHeIII())
               << endl;
     }
     
