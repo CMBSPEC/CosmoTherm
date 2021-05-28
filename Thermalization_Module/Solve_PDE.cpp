@@ -179,19 +179,7 @@ void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col, void *p)
 {
     ODE_PDE_info &d=*(ODE_PDE_info *)p;
 
-    int nx=d.V.nx;      // number of frequency points
-
-    // copy spectrum to local structures
-    for(int k=0; k<nx; k++) d.V.Dnx[k]=y[k];
-
-    // old system setup
-    int ind_Te=nx;
-    double Drho=y[ind_Te];
-    double XHI  =(d.V.nODE>=4 ? y[ind_Te+1] : -1.0);
-    double XHeI =(d.V.nODE>=4 ? y[ind_Te+2] : -1.0);
-    double XHeII=(d.V.nODE>=4 ? y[ind_Te+3] : -1.0);
-
-    d.V.update_Solution(*z, y, *neq);
+    d.V.update_Solution(*z, y);
 
     //    if(d.V->runflags.use_Xi_solutions)
     //    {
@@ -204,7 +192,7 @@ void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col, void *p)
     //        include_departure_BB_on();
     //    }
 
-    PDE_CODE_def(*neq, *z, Drho, XHI, XHeI, XHeII, d.V, f, col);
+    PDE_CODE_def(*neq, *z, d.V, f, col);
 
     //    include_level_departure_off();
     //    include_departure_BB_off();

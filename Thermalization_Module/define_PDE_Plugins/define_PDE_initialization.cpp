@@ -416,11 +416,11 @@ void vars_PDE_def::init(double zs, double ze,
     return;
 }
 
-void vars_PDE_def::update_Solution(double z, const double *y, int neq)
+void vars_PDE_def::update_Solution(double z, const double *y)
 {
-    Solution_Data::update_Solution(z, y, neq);
+    Solution_Data::update_Solution(z, y, nx+nODE);
 
-    // update main fractions using cosmology output
+    // update main fractions using cosmology output if y was not used
     if(nODE==1)
     {
         XHI   =cosm->X1s(z)    ;
@@ -520,13 +520,13 @@ void vars_PDE_def::reinitialize_vars_PDE_def(double zrein, vector<double> &ya, b
     free_spline_JC(mem);
 
     // set new temperature shift after transformation [ JC: checked May 2015 ]
-    if((int)ya.size()==nx) throw_error("reinitialize_vars_PDE_def", "unusual!", 1);
+    if((int)ya.size()==nx) throw_error("reinitialize_vars_PDE_def", "very unusual!", 1);
     ya[nx]=(Drho-DTref_Tg)/(1.0+DTref_Tg);
 
     //==============================================================================================
     // update simple functions
     //==============================================================================================
-    update_Solution(zrein, &ya[0], ya.size());
+    update_Solution(zrein, &ya[0]);
     update_densities(zrein);
     update_temperatures(zrein);
     

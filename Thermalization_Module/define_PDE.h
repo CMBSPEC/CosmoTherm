@@ -413,8 +413,8 @@ struct vars_PDE_def : Solution_Data
     double Th_g, Th_e, Th_z;
     double Tg_fac, DT_Tg_shift_tot;
 
-    // rho = Te/Tg and phi = 1/rho; Drho = rho - 1, Dphi = phi-1
-    double rho, phi, Drho, Dphi;
+    // rho = Te/Tg and phi = 1/rho; Dphi = phi-1
+    double rho, phi, Dphi;            // Drho = rho - 1 available in Solution_Data
     double ye, Dye, ye_temp, Dye_temp, yg, yg_temp;
     
     double G31, DG31, G21, DG21, I4, DI4;
@@ -494,7 +494,7 @@ struct vars_PDE_def : Solution_Data
     }
 
     void init(const vector<double> &xa){ Solution_Data::init(xa); return; }
-    void update_Solution(double z, const double *y, int neq);
+    void update_Solution(double z, const double *y);
 
     void initialize_x_vars(bool show_mess);
     void initialize_distortion();
@@ -626,11 +626,7 @@ double compute_DHz_Hz(vars_PDE_def &DEF, double ze, double z);
 //==================================================================================================
 // set initial data and functions and initial condition for Te
 //==================================================================================================
-void PDE_CODE_def(int neq, double z,
-                  double Drho,
-                  double XHI, double XHeI, double XHeII,
-                  vars_PDE_def &DEF,
-                  double *f, int col);
+void PDE_CODE_def(int neq, double z, vars_PDE_def &DEF, double *f, int col);
 
 //==================================================================================================
 //

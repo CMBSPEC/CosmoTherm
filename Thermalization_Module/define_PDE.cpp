@@ -772,11 +772,7 @@ void compute_Xi_derivative_Dn_Te(double z, vars_PDE_def &DEF, int iX,
 }
 
 //==================================================================================================
-void PDE_CODE_def(int neq, double z,
-                  double Drho,
-                  double XHI, double XHeI, double XHeII,
-                  vars_PDE_def &DEF,
-                  double *f, int col)
+void PDE_CODE_def(int neq, double z, vars_PDE_def &DEF, double *f, int col)
 {
     const define_PDE_runflags &runflags=DEF.runflags;
     const initial_def_PDE_vars &iV=DEF.inputs.initial;
@@ -784,6 +780,9 @@ void PDE_CODE_def(int neq, double z,
 
     int nx=DEF.nx;
     int ind_Te=nx, ind_Xi=nx+1;
+
+    double Drho=DEF.Drho;
+    double XHI=DEF.XHI, XHeI=DEF.XHeI, XHeII=DEF.XHeII;
 
     //==============================================================================================
     // switch off DC emission at very late times
