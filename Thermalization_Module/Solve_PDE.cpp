@@ -429,6 +429,10 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     vector<Solution_Data *> all_sets;
     all_sets.push_back(&ASD.V);
 
+    Solution_Data S2=ASD.V;
+    S2.DH.init("Total Signal (shifted)", 1);
+    //all_sets.push_back(&S2);
+
 #ifdef GRACE_DEFINED
     if (!(RP.output_count%GR_output_step) && output_GRACE && GraceIsOpen())
         
@@ -595,6 +599,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
         //================================================================================
         // output to grace (JPEG)
         //================================================================================
+        S2.Dnx=ASD.V.Dnx;
+
 #ifdef GRACE_DEFINED
         if (!(RP.output_count%GR_output_step) && output_GRACE && GraceIsOpen())
             
