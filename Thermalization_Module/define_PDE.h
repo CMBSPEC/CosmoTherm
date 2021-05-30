@@ -398,7 +398,7 @@ struct vars_PDE_def : Solution_Data
     //==============================================================================================
     // information about state of the solution
     //==============================================================================================
-    int nODE;                         // number of ODEs. Usually this is 1 or 4
+    int nODE, neq;                    // number of ODEs. Usually this is 1 or 4
     double Hz, Ne, NH, NHe, t_cos, dt_dz;
     double Np, NHI;
     double NHeI, NHeII, NHeIII;
@@ -434,7 +434,7 @@ struct vars_PDE_def : Solution_Data
     // add Ci, Di for matter-photon emission processes to handle derivatives and integrals better
     //==============================================================================================
     vector<double> Cem, Dem, dCem_drho, dDem_drho, dCem_dXi, dDem_dXi, dCemtemp, dDemtemp;
-    vector<double> Int_wx2, Int_wx3;  // weights for energy and number density integrals
+    vector<double> Int_w, Int_wx2, Int_wx3;  // weights for energy and number density integrals
 
     //==============================================================================================
     // Gaunt factor data for passing on and avoiding updates
@@ -626,6 +626,10 @@ double compute_DHz_Hz(vars_PDE_def &DEF, double ze, double z);
 //==================================================================================================
 // set initial data and functions and initial condition for Te
 //==================================================================================================
+void initialze_PDE_Integral_weights(vars_PDE_def &DEF,
+                                    const vector<double> &xa,
+                                    const vector<double> &Int_w);
+
 void PDE_CODE_def(int neq, double z, vars_PDE_def &DEF, double *f, int col);
 
 //==================================================================================================
@@ -713,8 +717,6 @@ struct Solver_data_setup
 {
     int npx;
     vector<double> x, npl;
-    vector<double> Int_wi, Int_wix3;
-
     vector<double> G, Y, Bv;
     vector<vector<double> > fstim, expf, B;
     double wx3B;
@@ -738,7 +740,6 @@ struct Solver_data_setup
 
         x.resize(npx);
         npl.resize(npx);
-        Int_wi.resize(npx); Int_wix3.resize(npx);
 
         G.resize(npx); Y.resize(npx); Bv.resize(npx);
         fstim.resize(npx, vector<double>(npx, 0.0));
@@ -754,8 +755,7 @@ struct Solver_data_setup
     //================================================================================================
     // initialize structures
     //================================================================================================
-    void init(vector<double> &x,
-              vector<double> &Int_wi,
+    void init(const vector<double> &x,
               string kernel="SS_C",
               string tag="solution")
     {
@@ -764,7 +764,6 @@ struct Solver_data_setup
         this->kernel=kernel;
         this->tag=tag;
         this->x=x;
-        this->Int_wi=Int_wi;
 
         for(int i=0; i<npx; i++)
         {
@@ -773,7 +772,6 @@ struct Solver_data_setup
             double n1=nbbp1_func(x[i]); // == 1+npl
             G[i]=x[i]*npl[i]*n1;
             Y[i]=x[i]*(1.0+exp(-x[i]))/one_minus_exp_mx(x[i])-4.0;
-            Int_wix3[i]=Int_wi[i]*pow(x[i], 3);
 
             for(int j=0; j<npx; j++)
             {
@@ -784,12 +782,11 @@ struct Solver_data_setup
         }
     }
 
-    Solver_data_setup(vector<double> &x,
-                      vector<double> &Int_wi,
+    Solver_data_setup(const vector<double> &x,
                       string kernel="SS_C",
                       string tag="solution")
     {
-        init(x, Int_wi, kernel, tag);
+        init(x, kernel, tag);
     }
 
     Solver_data_setup(){};
@@ -797,13 +794,13 @@ struct Solver_data_setup
     //================================================================================================
     // setup scattering matrix representation for exact kernel if requested
     //================================================================================================
-    void prepare_Msc(double Themin, double Themax)
+    void prepare_Msc(double Themin, double Themax, const vector<double> &Int_wi)
     {
         if(kernel!="exact-Msc") return;
 
         cout << " prepare_Msc : setting up scattering matrix representation. " << endl;
 
-        Msc_The.init(x, Int_wi, Themin/1.01, Themax*1.01, 10, kernel_eps, 1.0e-6, -1, 0);
+        Msc_The.init(x, Int_wi, Themin/1.01, Themax*1.01, 20, kernel_eps, 1.0e-6, -1, 0);
 
         cout << " prepare_Msc : done. " << endl;
     }

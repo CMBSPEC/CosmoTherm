@@ -326,7 +326,7 @@ double compute_TDC_BR(const vector<double> &xarr,
 //==================================================================================================
 double compute_TDC_BR(const vector<double> &xarr, 
                       const vector<double> &yarr,
-                      const vector<double> &Int_li,
+                      const vector<double> &Int_w,
                       double phi,
                       const vars_PDE_def &DEF)
 {
@@ -341,7 +341,7 @@ double compute_TDC_BR(const vector<double> &xarr,
         double dF=one_minus_exp_mx(xe-x) * DEF.Fx.exp_mx[k] / DEF.Fx.one_m_exp_mx[k];
         dF+=one_minus_exp_mx(xe)*yarr[k];
 
-        r+=-K_x*dF*Int_li[k];
+        r+=-K_x*dF*Int_w[k];
     }
 
     return r;
@@ -366,15 +366,15 @@ double compute_TDC_BR_drho(const vector<double> &xarr,
 //==================================================================================================
 double compute_TDC_BR_drho(const vector<double> &xarr, 
                            const vector<double> &yarr,
-                           const vector<double> &Int_li,
+                           const vector<double> &Int_w,
                            const vars_PDE_def &DEF)
 {
     double drho=DEF.Te/DEF.Tg*1.0e-8;
     double phi=DEF.Tg/(DEF.Te+drho*DEF.Tg);
-    double dHDCBR_drho=compute_TDC_BR(xarr, yarr, Int_li, phi, DEF);
+    double dHDCBR_drho=compute_TDC_BR(xarr, yarr, Int_w, phi, DEF);
     
     phi=DEF.Tg/(DEF.Te-drho*DEF.Tg);
-    dHDCBR_drho-=compute_TDC_BR(xarr, yarr, Int_li, phi, DEF);
+    dHDCBR_drho-=compute_TDC_BR(xarr, yarr, Int_w, phi, DEF);
     dHDCBR_drho/=2.0*drho;
     
     return dHDCBR_drho;
@@ -397,7 +397,7 @@ void compute_TDC_BR_drho(const vector<double> &xarr,
 //==================================================================================================
 double compute_TDC_BR_drho_linearized(const vector<double> &xarr,
                                       const vector<double> &yarr,
-                                      const vector<double> &Int_li,
+                                      const vector<double> &Int_w,
                                       const vars_PDE_def &DEF)
 {
     double dHDCBR_drho=0.0;
@@ -408,7 +408,7 @@ double compute_TDC_BR_drho_linearized(const vector<double> &xarr,
         double dF=x*DEF.Fx.exp_mx[k]/DEF.Fx.one_m_exp_mx[k];
         double K_x=DEF.Gaunt(x, DEF.Tg, DEF.Tg, DEF.Np, DEF.NHeII, DEF.NHeIII);
         
-        dHDCBR_drho+=K_x*dF*Int_li[k];
+        dHDCBR_drho+=K_x*dF*Int_w[k];
     }
 
     return dHDCBR_drho;

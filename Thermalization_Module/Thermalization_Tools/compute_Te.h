@@ -63,7 +63,7 @@ double compute_TDC_BR(const vector<double> &xarr,
 
 double compute_TDC_BR(const vector<double> &xarr, 
                       const vector<double> &yarr,
-                      const vector<double> &Int_li,
+                      const vector<double> &Int_w,
                       double phi, const vars_PDE_def &DEF);
 
 double compute_TDC_BR_drho(const vector<double> &xarr, 
@@ -72,7 +72,7 @@ double compute_TDC_BR_drho(const vector<double> &xarr,
 
 double compute_TDC_BR_drho(const vector<double> &xarr, 
                            const vector<double> &yarr,
-                           const vector<double> &Int_li,
+                           const vector<double> &Int_w,
                            const vars_PDE_def &DEF);
 
 void compute_TDC_BR_drho(const vector<double> &xarr, 
@@ -85,7 +85,7 @@ void compute_TDC_BR_drho(const vector<double> &xarr,
 //==================================================================================================
 double compute_TDC_BR_drho_linearized(const vector<double> &xarr,
                                       const vector<double> &yarr,
-                                      const vector<double> &Int_li,
+                                      const vector<double> &Int_w,
                                       const vars_PDE_def &DEF);
 #endif
 //==================================================================================================

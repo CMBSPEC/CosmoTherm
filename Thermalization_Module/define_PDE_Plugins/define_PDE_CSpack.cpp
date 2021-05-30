@@ -1,5 +1,7 @@
 //==================================================================================================
-void update_sigma_tot_etc_ODE(Solver_data_setup &SD, const vector<vector<double> > &Msc)
+void update_sigma_tot_etc_ODE(const vars_PDE_def &DEF,
+                              const vector<vector<double> > &Msc,
+                              Solver_data_setup &SD)
 {
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for default(shared) schedule(dynamic)
@@ -13,8 +15,8 @@ void update_sigma_tot_etc_ODE(Solver_data_setup &SD, const vector<vector<double>
         {
             if(Msc[i][j]!=0.0)
             {
-                SD.sigarr[i]+= Msc[i][j] * SD.fstim[i][j];
-                SD.Bv[i]    += Msc[i][j] * SD.B    [i][j];
+                SD.sigarr[i]+= SD.Msc[i][j] * SD.fstim[i][j];
+                SD.Bv[i]    += SD.Msc[i][j] * SD.B    [i][j];
             }
         }
     }
@@ -23,7 +25,7 @@ void update_sigma_tot_etc_ODE(Solver_data_setup &SD, const vector<vector<double>
 #endif
 
     SD.wx3B=0.0;
-    for(int i=0; i<SD.npx; i++) SD.wx3B+=SD.Int_wix3[i]*SD.Bv[i];
+    for(int i=0; i<SD.npx; i++) SD.wx3B+=DEF.Int_wx3[i]*SD.Bv[i];
 
     return;
 }
@@ -32,11 +34,10 @@ void update_sigma_tot_etc_ODE(Solver_data_setup &SD, const vector<vector<double>
 void fcn_jac_electron_scattering_CSpack(double zin,
                                         const vars_PDE_def &DEF,
                                         Solver_data_setup &SD,
-                                        const vector<double> &Dnx, double Drho,
                                         double *f, int col)
 {
     int npx=SD.npx;
-    double Thz=DEF.Th_g, dtau_dz=DEF.dtau_C_dz, fac_drhog_dz=DEF.convert_drhog_dz;
+    double Thz=DEF.Th_g, dtau_dz=DEF.dtau_C_dz;
 
     //===================================================================================
     // check if the scattering matrix needs updating
@@ -47,14 +48,14 @@ void fcn_jac_electron_scattering_CSpack(double zin,
         {
             SD.Thz_old=Thz;
             SD.Msc_The.Get_Msc(Thz, SD.Msc);
-            update_sigma_tot_etc_ODE(SD, SD.Msc);
+            update_sigma_tot_etc_ODE(DEF, SD.Msc, SD);
         }
     }
-    else if(fabs(SD.Thz_old/Thz-1.0)>1.0e-3)
+    else if(fabs(SD.Thz_old/Thz-1.0)>5.0e-4)
     {
         SD.Thz_old=Thz;
-        compute_scattering_matrix(SD.x, Thz, SD.Int_wi, SD.Msc, SD.kernel, SD.kernel_eps);
-        update_sigma_tot_etc_ODE(SD, SD.Msc);
+        compute_scattering_matrix(SD.x, Thz, DEF.Int_w, SD.Msc, SD.kernel, SD.kernel_eps);
+        update_sigma_tot_etc_ODE(DEF, SD.Msc, SD);
     }
 
     //===================================================================================
@@ -71,9 +72,9 @@ void fcn_jac_electron_scattering_CSpack(double zin,
             {
                 if(SD.Msc[i][j]!=0.0)
                 {
-                    double Delta=SD.expf[j][i]*SD.fstim[j][i]*Dnx[j]
-                                              -SD.fstim[i][j]*Dnx[i]
-                                              -SD.B    [i][j]*Drho;
+                    double Delta=SD.expf[j][i]*SD.fstim[j][i]*DEF.Dnx[j]
+                                              -SD.fstim[i][j]*DEF.Dnx[i]
+                                              -SD.B    [i][j]*DEF.Drho;
 
                     f[i]+=SD.Msc[i][j]*Delta;
                 }
@@ -87,7 +88,7 @@ void fcn_jac_electron_scattering_CSpack(double zin,
 #endif
 
         // temperature equation
-        for(int i=0; i<npx; i++) f[npx]+=SD.Int_wix3[i]*f[i];
+        for(int i=0; i<npx; i++) f[npx]+=DEF.Int_wx3[i]*f[i];
     }
     //===================================================================================
     // evaluate derivatives with respect to y_col
@@ -110,7 +111,7 @@ void fcn_jac_electron_scattering_CSpack(double zin,
             f[row]*=dtau_dz;
 
             // temperature equation part
-            f[npx]+=SD.Int_wix3[row]*f[row];
+            f[npx]+=DEF.Int_wx3[row]*f[row];
         }
     }
     else if(col == npx) // index of DTe/Tz equation
@@ -119,7 +120,7 @@ void fcn_jac_electron_scattering_CSpack(double zin,
         f[npx]=-dtau_dz*SD.wx3B;
     }
 
-    f[npx]*=fac_drhog_dz;
+    f[npx]*=DEF.convert_drhog_dz;
 
     return;
 }
@@ -177,7 +178,7 @@ void def_drho_dz_CSpack(double z,
     //==============================================================================================
     // return result after converting to redshift
     //==============================================================================================
-    drho_dz+= drho_dt * DEF.dt_dz;  //TODO: check '+='
+    drho_dz+= drho_dt * DEF.dt_dz;
 
     //==============================================================================================
     // photon emission cooling / heating
@@ -231,7 +232,7 @@ void def_d2rho_dzdrho_CSpack(double z,
     //==============================================================================================
     // return result after converting to redshift
     //==============================================================================================
-    d2rho_dzdrho+= d2rho_dtdrho * DEF.dt_dz; //TODO: check '+='
+    d2rho_dzdrho+= d2rho_dtdrho * DEF.dt_dz;
 
     //==============================================================================================
     // photon emission cooling / heating
@@ -304,7 +305,7 @@ void PDE_CSpack_def(int neq, double z,
     //==============================================================================================
     // add all electron scattering terms
     //==============================================================================================
-    fcn_jac_electron_scattering_CSpack(z, DEF, SD, DEF.Dnx, Drho, f, col);
+    fcn_jac_electron_scattering_CSpack(z, DEF, SD, f, col);
 
     //==============================================================================================
     //
@@ -342,7 +343,7 @@ void PDE_CSpack_def(int neq, double z,
     // jacobian evaluation mode
     //
     //==============================================================================================
-    else if(runflags.indbuf_low<=col && col<nx-runflags.indbuf_high)
+    else if(0<=col && col<nx)
     {
         // scattering terms are set inside fcn_jac_electron_scattering_CSpack(...)
         // add emission terms still
@@ -381,7 +382,7 @@ void PDE_CSpack_def(int neq, double z,
     //==============================================================================================
     else if(col==ind_Xi+0 || col==ind_Xi+1 || col==ind_Xi+2)
     {
-        if(!iV.evolve_Xe) throw_error("PDE_CODE_def", "something is wrong", 1);
+        if(!iV.evolve_Xe) throw_error("PDE_CSpack_def", "something is wrong", 1);
 
         int iX=col-ind_Xi;
         // Xe = 1-XHI + XHeII + 2*(fHe-XHeI-XHeII)
@@ -410,7 +411,7 @@ void PDE_CSpack_def(int neq, double z,
     //==============================================================================================
     // include effect of distortions into temperature equation
     //==============================================================================================
-    if(col>=runflags.indbuf_low && col<nx-1-runflags.indbuf_high) // modified Dec 3rd, 2013
+    if(col>=0 && col<nx)
     {
         double Cemtot=0.0;
         if(runflags.include_H_DCBR)
@@ -422,8 +423,8 @@ void PDE_CSpack_def(int neq, double z,
                 Cemtot+=compute_dI_dzdyi_Lyc(DEF, col)/DEF.x[col];  // 1/x to allow w x3 to be used
         }
 
-        f[ind_Te]+=Cemtot;
-        f[ind_Te]*=DEF.convert_drhog_dz * DEF.Int_wx3[col];
+        // important not to overwrite the temperature equation
+        f[ind_Te]+=Cemtot * DEF.Int_wx3[col] * DEF.convert_drhog_dz;
 
         // coupling of populations to distortions part
         if(iV.evolve_Xe && runflags.include_Xi_Dn_coupling)

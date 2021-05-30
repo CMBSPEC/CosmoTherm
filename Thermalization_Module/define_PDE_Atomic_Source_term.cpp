@@ -441,7 +441,7 @@ void compute_Lyc_terms_atomic(double z, Cosmos &cosm, int nShells, int Z,
 double compute_T_atomic(double z,
                         const vector<double> &xarr,
                         const vector<double> &yarr,
-                        const vector<double> Int_li,
+                        const vector<double> Int_w,
                         double phi, int nShells,
                         const vars_PDE_def &DEF)
 {
@@ -461,7 +461,7 @@ double compute_T_atomic(double z,
         
         double K_x=sigma[k]*DEF.NH*pow(x, 3);
         
-        r+=K_x*dF*Int_li[k];
+        r+=K_x*dF*Int_w[k];
     }
     
     return r;
@@ -471,16 +471,16 @@ double compute_T_atomic(double z,
 double compute_T_atomic_drho(double z,
                              const vector<double> &xarr,
                              const vector<double> &yarr,
-                             const vector<double> Int_li,
+                             const vector<double> Int_w,
                              int nShells,
                              const vars_PDE_def &DEF)
 {
     double drho=DEF.Te/DEF.Tg*1.0e-8;
     double phi=DEF.Tg/(DEF.Te+drho*DEF.Tg);
-    double dHatomic_drho=compute_T_atomic(z, xarr, yarr, Int_li, phi, nShells, DEF);
+    double dHatomic_drho=compute_T_atomic(z, xarr, yarr, Int_w, phi, nShells, DEF);
     
     phi=DEF.Tg/(DEF.Te-drho*DEF.Tg);
-    dHatomic_drho-=compute_T_atomic(z, xarr, yarr, Int_li, phi, nShells, DEF);
+    dHatomic_drho-=compute_T_atomic(z, xarr, yarr, Int_w, phi, nShells, DEF);
     dHatomic_drho/=2.0*drho;
     
     return dHatomic_drho;
@@ -720,7 +720,7 @@ double compute_Drho_eq1_atomic(double z, Cosmos &cosm,
                                const vector<double> &Dn1,
                                const vector<double> &dn_dz_arr,
                                double Tg, double Te0, double Dphi1,
-                               const vector<double> Int_li)
+                               const vector<double> Int_w)
 {
     double Ne=cosm.Ne(z), NH=cosm.NH(z), NHe=cosm.NHe(z);
     double Th_g=const_kb_mec2*Tg;
@@ -737,7 +737,7 @@ double compute_Drho_eq1_atomic(double z, Cosmos &cosm,
         double x=xa1[k];
         double exp_mx=exp(-x), one_m_exp_mx=one_minus_exp_mx(x), npl=exp_mx/one_m_exp_mx;
         double dI4_4dG3_dx=pow(x, 3)*Dn1[k]*(x*(1.0+2.0*npl)-4.0);
-        r+=dI4_4dG3_dx * Int_li[k];
+        r+=dI4_4dG3_dx * Int_w[k];
         
         if(add_ff_eff) {
             double dHDC_BR_dx=0.0, dHDC_BR_dxdphi1=0.0;
@@ -746,12 +746,12 @@ double compute_Drho_eq1_atomic(double z, Cosmos &cosm,
             dHDC_BR_dx+=K_x * (-Dn1[k]*one_m_exp_mx ) / Th_g;
             dHDC_BR_dxdphi1+=K_x * (- x*exp_mx/one_m_exp_mx ) / Th_g;
 
-            r+= -dHDC_BR_dx * Int_li[k];                    // '-' because energy is taken from electrons
-            dr_dphi1+=-dHDC_BR_dxdphi1 * Int_li[k];
+            r+= -dHDC_BR_dx * Int_w[k];                    // '-' because energy is taken from electrons
+            dr_dphi1+=-dHDC_BR_dxdphi1 * Int_w[k];
         }
         
         //double dn1_dtauC=-dn_dz_arr[k]*Hz*(1.0+z)/dtau_C_dt;
-        //r+= -pow(x, 3) * dn1_dtauC / Th_g * Int_li[k];  // '-' because energy is taken from electrons
+        //r+= -pow(x, 3) * dn1_dtauC / Th_g * Int_w[k];  // '-' because energy is taken from electrons
     }
     r/=4.0*G31_Int_pl;
     dr_dphi1/=4.0*G31_Int_pl;

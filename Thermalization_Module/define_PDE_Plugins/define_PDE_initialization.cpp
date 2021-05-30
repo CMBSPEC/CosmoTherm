@@ -445,9 +445,9 @@ void init_PDE_Solver(vector<double> &xarr, PDE_Stepper_Data &PDE_D)
 //==================================================================================================
 void initialze_PDE_Integral_weights(vars_PDE_def &DEF,
                                     const vector<double> &xa,
-                                    const vector<double> &Int_li)
+                                    const vector<double> &Int_w)
 {
-    DEF.Int_wx2=Int_li; DEF.Int_wx3=Int_li;
+    DEF.Int_w=Int_w; DEF.Int_wx2=Int_w; DEF.Int_wx3=Int_w;
 
     for(int i=0; i<(int)DEF.Int_wx2.size(); i++)
     {

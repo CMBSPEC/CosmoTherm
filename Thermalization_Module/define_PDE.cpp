@@ -1058,7 +1058,7 @@ void PDE_CODE_def(int neq, double z, vars_PDE_def &DEF, double *f, int col)
     //==============================================================================================
     // include effect of distortions into temperature equation
     //==============================================================================================    
-    if(col>=runflags.indbuf_low && col<=nx-1-runflags.indbuf_high) // modified Dec 3rd, 2013
+    if(col>=runflags.indbuf_low && col<nx-runflags.indbuf_high) // modified Dec 3rd, 2013
     {
         // did partial integration by hand assuming Dn/npl << 1
         if(runflags.include_distortion_Te_cooling)

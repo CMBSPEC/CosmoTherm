@@ -53,14 +53,14 @@ void compute_Lyc_terms_atomic(double z, Cosmos &cosm, int nShells, int Z,
 double compute_T_atomic(double z,
                         const vector<double> &xarr,
                         const vector<double> &yarr,
-                        const vector<double> Int_li,
+                        const vector<double> Int_w,
                         double phi, int nShells,
                         const vars_PDE_def &DEF);
 
 double compute_T_atomic_drho(double z,
                              const vector<double> &xarr,
                              const vector<double> &yarr,
-                             const vector<double> Int_li,
+                             const vector<double> Int_w,
                              int nShells,
                              const vars_PDE_def &DEF);
 

@@ -1594,7 +1594,8 @@ namespace ODE_solver
         //ODE_solver_jac_4p(neq, J, z, Dz, y, &JijN[0], SD);
 
         for(int row=0; row<neq; row++)
-        if(fabs(JijN[row]-Jij[row])>fabs(eps*Jij[row]) && fabs(Jij[row])>1.0e-16)
+//        if(fabs(JijN[row]-Jij[row])>fabs(eps*Jij[row]) && fabs(Jij[row])>1.0e-16)
+        if(fabs(JijN[row]-Jij[row])>fabs(eps*Jij[row]) && fabs(JijN[row])>1.0e-16)
         {
             cout << " Element (" << row << ", " << J
                  << ") inconsistent at relative level >~" << eps << endl;

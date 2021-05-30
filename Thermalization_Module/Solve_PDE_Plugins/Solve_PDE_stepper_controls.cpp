@@ -360,17 +360,21 @@ void show_message_temperature_shift(double zs, double zout,
 // maximal order of ODE solver
 //
 //==================================================================================================
-int Set_maxorder_ODE(double zin, const initial_def_PDE_vars &inp_dPDE)
+int Set_maxorder_ODE(double zin, const initial_def_PDE_vars &inp_dPDE, string mode)
 {
-    int maxorder=4;                                // maximal order of implicit scheme
+    int maxorder=6;                                // maximal order of implicit scheme
 
-    if(inp_dPDE.include_Lyc_absorption && zin<1.0e+5) maxorder=4;
-    if(inp_dPDE.include_Lyc_absorption && zin<1.0e+4) maxorder=3;
-    if(inp_dPDE.include_Lyc_absorption && zin<5.0e+3) maxorder=2;
+    if(mode=="PDE")
+    {
+        if(inp_dPDE.include_Lyc_absorption && zin<1.0e+5) maxorder=4;
+        if(inp_dPDE.include_Lyc_absorption && zin<1.0e+4) maxorder=3;
+        if(inp_dPDE.include_Lyc_absorption && zin<5.0e+3) maxorder=2;
 
-    if(inp_dPDE.include_photon_injection_decay && zin<1.0e+5) maxorder=4;
-    if(inp_dPDE.include_photon_injection_decay && zin<1.5e+4) maxorder=3;
-
+        if(inp_dPDE.include_photon_injection_decay && zin<1.0e+5) maxorder=4;
+        if(inp_dPDE.include_photon_injection_decay && zin<1.5e+4) maxorder=3;
+    }
+    else maxorder=4;
+    
     return maxorder;
 }
 
