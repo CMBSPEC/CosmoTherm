@@ -332,8 +332,8 @@ void initialize_all(double Drho_rho, int hmode,
         init_PDE_memory_and_grid_log(ASD.V, inp);
 
         // overwrite integral weights
-        Integral_weights(ASD.V.x, ASD.V.Int_w);
-//        //Integral_weights_logx(ASD.V.x, ASD.V.Int_w);
+        //Integral_weights(ASD.V.x, ASD.V.Int_w);
+        Integral_weights_logx(ASD.V.x, ASD.V.Int_w);
         initialze_PDE_Integral_weights(ASD.V, ASD.V.x, ASD.V.Int_w);
 
         ASD.SD.init(ASD.V.x, ASD.mode, "CSpack");
