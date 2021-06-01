@@ -398,7 +398,7 @@ void def_thermalization_matter_emission(double z,
     // set emission coefficients ==0 in buffer region
     //----------------------------------------------------------------------------------------------
     for(int i=0; i<runflags.indbuf_low; i++) Cem[i]=Dem[i]=0.0;
-    for(int i=DEF.nx-1; i>=DEF.nx-runflags.indbuf_high; i--) Cem[i]=Dem[i]=0.0;
+    for(int i=DEF.nx-1; i>DEF.nx-1-runflags.indbuf_high; i--) Cem[i]=Dem[i]=0.0;
 
     return;
 }

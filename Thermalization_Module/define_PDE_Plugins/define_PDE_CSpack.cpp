@@ -362,7 +362,7 @@ void PDE_CSpack_def(int neq, double z,
 #ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)
 #endif
-            for(int ind=1; ind<nx-1; ind++) // !! do not include boundary terms here !!
+            for(int ind=0; ind<nx; ind++) // !! do not include boundary terms here !!
                 f[ind]+=DEF.dCem_drho[ind]*DEF.Dnx[ind] + DEF.dDem_drho[ind];
         }
 
@@ -398,7 +398,7 @@ void PDE_CSpack_def(int neq, double z,
 #ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)
 #endif
-            for(int ind=1; ind<nx-1; ind++) // !! do not include boundary terms here !!
+            for(int ind=0; ind<nx; ind++) // !! do not include boundary terms here !!
                 f[ind]+=DEF.dCem_dXi[ind]*DEF.Dnx[ind]+DEF.dDem_dXi[ind];
         }
         
