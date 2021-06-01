@@ -136,12 +136,12 @@ struct General_Solution_info
     }
 
     //==============================================================================================
-    void show_DlnN_Dlnrho_Tg()
+    void show_DlnN_Dlnrho_Tg(string mode)
     {
         cout << scientific
              << " DN/N= " << DN_N_ints
              << " Drho/rho= " << Drho_rho_ints << " (both from int x^k Dn dx) "
-             << " Tg= " << Tg << endl;
+             << " Tg= " << Tg << " (" << mode << ")" << endl;
     }
 
 };
@@ -309,7 +309,7 @@ void All_Runtime_Data::advance_solution(const Solver_Run_parameters &RP,
     //================================================================================
     Solution_update(SSD);
 
-    if(RP.show_messages>=1) SI.show_DlnN_Dlnrho_Tg();
+    if(RP.show_messages>=1) SI.show_DlnN_Dlnrho_Tg(ASD.mode);
 
     return;
 }
@@ -518,7 +518,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     //==============================================================================================
     // Request various solutions
     //==============================================================================================
-    int nSols=1;
+    int nSols=2;
     vector<All_Runtime_Data> ARD(nSols);
 
     //----------------------------------------------------------------------------------------------
@@ -528,10 +528,10 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     ARD[0].ASD.V.DH.init("Total Signal", 0);
 //    ARD[0].ASD.V.DH.init("Total Signal (shifted)", 1);
 
-////    ARD[1].ASD.mode="SS_C";
-//    ARD[1].ASD.mode="exact";
-////    ARD[1].ASD.mode="exact-Msc";
-//    ARD[1].ASD.V.DH.init("Total Signal (exact)", 0);
+//    ARD[1].ASD.mode="SS_C";
+    ARD[1].ASD.mode="exact";
+//    ARD[1].ASD.mode="exact-Msc";
+    ARD[1].ASD.V.DH.init("Total Signal (exact)", 0);
 
     //----------------------------------------------------------------------------------------------
     // reference set used for common info of all sets

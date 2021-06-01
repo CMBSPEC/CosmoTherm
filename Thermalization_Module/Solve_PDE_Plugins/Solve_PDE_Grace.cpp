@@ -109,11 +109,12 @@ string convert_Grace_command(string start, T val)
 }
 
 //==================================================================================================
-void prepare_Title_and_Subtitle(string focused_graph)
+void prepare_Title_and_Subtitle(string focused_graph, bool add=0)
 {
     GracePrintf(("FOCUS "+focused_graph).c_str());
     
-    GracePrintf("LEGEND 0.2, 0.87");
+    if(!add) GracePrintf("LEGEND 0.2, 0.87");
+    else GracePrintf("LEGEND 0.22, 0.84");
     GracePrintf("LEGEND CHAR SIZE 1.0");
     GracePrintf("TITLE SIZE 1.2");
     GracePrintf("SUBTITLE SIZE 0.95");
@@ -253,7 +254,7 @@ void prepare_Grace_high_frequency(double xmax)
     // Send some initialization commands to Grace [G0]
     //
     //===============================================================
-    prepare_Title_and_Subtitle("G0");
+    prepare_Title_and_Subtitle("G0", 1);
 
     set_axis_label_fonts("G0", "1.2", "1.0");
     set_axis_label("G0", "x", "");                                // empty
@@ -268,7 +269,7 @@ void prepare_Grace_high_frequency(double xmax)
     // Send some initialization commands to Grace [G1]
     //
     //===============================================================
-    prepare_Title_and_Subtitle("G1");
+    prepare_Title_and_Subtitle("G1", 1);
 
     set_axis_label_fonts("G1", "1.2", "1.0");
     set_axis_label("G1", "x", "\\1x = h\\xn\\0/\\1kT\\s\\xg");    // x = hnu/kTg
@@ -283,7 +284,7 @@ void prepare_Grace_high_frequency(double xmax)
     // Send some initialization commands to Grace [G2]
     //
     //===============================================================
-    prepare_Title_and_Subtitle("G2");
+    prepare_Title_and_Subtitle("G2", 1);
 
     set_world("G2", xsplit, xmax, -2.0e-6, 2.0e-6);
     set_view ("G2", 0.817, 1.45, 0.48, 0.85);
@@ -297,7 +298,7 @@ void prepare_Grace_high_frequency(double xmax)
     // Send some initialization commands to Grace [G3]
     //
     //===============================================================
-    prepare_Title_and_Subtitle("G3");
+    prepare_Title_and_Subtitle("G3", 1);
 
     set_axis_label_fonts("G3", "1.2", "1.0");
     set_axis_label("G3", "x", "\\1x = h\\xn\\0/\\1kT\\s\\xg");    // x = hnu/kTg
