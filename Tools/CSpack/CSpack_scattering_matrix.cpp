@@ -258,7 +258,7 @@ void compute_scattering_matrix(const vector<double> &xarr, double theta,
             // P(nu-->nu') here for all pairs i == col and j == row
             Msc[i][j]= kernel(om0, omp, theta) * omega_fac;
 
-            if(abs(Msc[i][j]/Msc[i][i])<epsilon && j-(i+1)>4) break;
+            if(abs(Msc[i][j]/Msc[i][i])<epsilon && j-(i+1)>=4) break;
         }
 
         for(int j=i-1; j>=0; j--) //xp<x
@@ -269,7 +269,7 @@ void compute_scattering_matrix(const vector<double> &xarr, double theta,
             // P(nu-->nu') here for all pairs i == col and j == row
             Msc[i][j]= kernel(om0, omp, theta) * omega_fac;
 
-            if(abs(Msc[i][j]/Msc[i][i])<epsilon && i-1-j>4) break;
+            if(abs(Msc[i][j]/Msc[i][i])<epsilon && i-1-j>=4) break;
         }
     }
 #ifdef OPENMP_ACTIVATED
