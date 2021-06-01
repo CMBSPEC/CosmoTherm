@@ -53,6 +53,8 @@ void File_outputs::open_files()
 {
     File_outputs &outs=*this;
 
+    create_directory_if_it_does_not_exist(outs.path, 1);
+
     if(outs.save_final_spec)
         open_file(outs.Dn_file, outs.path+"Dn"+outs.exten, 16);
 
@@ -158,10 +160,10 @@ string create_parameter_info(const inputs_def_PDE &settings, double T0)
 //
 //==================================================================================================
 void output_temperature_solution(ofstream &ofile,
-                                 const General_Solution_info &Sol_info,
+                                 const General_Solution_info &SI,
                                  const vars_PDE_def &DEF)
 {
-    double zout=Sol_info.z, Te=Sol_info.Te, Tg=Sol_info.Tg, Tz=Sol_info.Tz;
+    double zout=SI.z, Te=SI.Te, Tg=SI.Tg, Tz=SI.Tz;
     double Tg_eff=DEF.Get_Tg_eff_rho();
 
     ofile << zout << " "
@@ -177,9 +179,9 @@ void output_temperature_solution(ofstream &ofile,
     return;
 }
 
-void output_ye_solution(ofstream &ofile, const General_Solution_info &Sol_info)
+void output_ye_solution(ofstream &ofile, const General_Solution_info &SI)
 {
-    ofile << Sol_info.z << " " << Sol_info.ye << " " << Sol_info.Dye << " " << Sol_info.yg << endl;
+    ofile << SI.z << " " << SI.ye << " " << SI.Dye << " " << SI.yg << endl;
     
     return;
 }
@@ -209,11 +211,11 @@ void output_Xi_solution(ofstream &ofile, double zout, const vars_PDE_def &DEF)
 
 //==================================================================================================
 void output_Xi_solution_full(ofstream &ofile,
-                             const General_Solution_info &Sol_info,
+                             const General_Solution_info &SI,
                              const Solver_Run_parameters &RP,
                              const vars_PDE_def &DEF)
 {
-    double zout=Sol_info.z, Tg=Sol_info.Tg, Te=Sol_info.Te;
+    double zout=SI.z, Tg=SI.Tg, Te=SI.Te;
 
     std::ostringstream str;
     str << zout << " ";
@@ -242,21 +244,21 @@ void output_Xi_solution_full(ofstream &ofile,
 //
 //==================================================================================================
 void output_solution(ofstream &ofile, string info,
-                     const General_Solution_info &Sol_info,
+                     const General_Solution_info &SI,
                      const vars_PDE_def &V)
 {
     if(info!="") ofile << info << "#" << endl;
     else ofile << "########################################################################" << endl;
-    ofile << "# spectral distortion at z= " << scientific << Sol_info.z << endl;
-    ofile << "# and                    yg= " << scientific << Sol_info.yg << endl;
+    ofile << "# spectral distortion at z= " << scientific << SI.z << endl;
+    ofile << "# and                    yg= " << scientific << SI.yg << endl;
     ofile << "# columns are: x, x^3*Dn_x, x^3*n_x, Dn_x/nPl_x, (T-TCMB)/TCMB, ";
     ofile << " DI [1e-26 W m^-2 s^-1 Hz^-1 sr^-1], DI_CMB [1e-26 W m^-2 s^-1 Hz^-1 sr^-1],";
     ofile << " mug, mue, K_x\n#" << endl;
     ofile << "########################################################################" << endl;
 
-    double T0=Sol_info.T0;
-    double Tg=Sol_info.Tg;
-    double Te=Sol_info.Te;
+    double T0=SI.T0;
+    double Tg=SI.Tg;
+    double Te=SI.Te;
 
     double fac=2.0*const_h/const_cl/const_cl/pow(const_h_kb/T0, 3)*1.0e+26/1.0e+3; // ~ 2.701e+8
     
@@ -286,14 +288,14 @@ void output_solution(ofstream &ofile, string info,
 
 //==================================================================================================
 void output_solution(int output_count, string path, string endname,
-                     const General_Solution_info &Sol_info,
+                     const General_Solution_info &SI,
                      const vars_PDE_def &V)
 {
     string fname=path+"./temp/Sol/sol."+int_to_string(output_count, 6)+endname;
     ofstream ofile(fname.c_str());
     ofile.precision(16);
     
-    output_solution(ofile, "", Sol_info, V);
+    output_solution(ofile, "", SI, V);
     
     //wait_f_r();
     
@@ -303,7 +305,7 @@ void output_solution(int output_count, string path, string endname,
 //==================================================================================================
 void output_Greens(string path, string endname,
                    double zs, double zh,
-                   const General_Solution_info &Sol_info,
+                   const General_Solution_info &SI,
                    vars_PDE_def &DEF,
                    double Teff, double TeffN,
                    double J_bb,
@@ -313,7 +315,7 @@ void output_Greens(string path, string endname,
     ofstream ofile(fname.c_str());
     ofile.precision(16);
 
-    double ze=Sol_info.z, Tg=Sol_info.Tg, Te=Sol_info.Te, Tz=Sol_info.Te, T0=Sol_info.T0;
+    double ze=SI.z, Tg=SI.Tg, Te=SI.Te, Tz=SI.Te, T0=SI.T0;
 
     ofile << "# spectral distortion at z= " << scientific << ze << endl;
     ofile << "# columns are: x, nu [GHz], x^3*Dn_x, (T-TCMB)/TCMB, ";
@@ -347,7 +349,7 @@ void output_Greens(string path, string endname,
 //==================================================================================================
 void output_Greens_nu(string path, string endname,
                       double zs, double x0,
-                      const General_Solution_info &Sol_info,
+                      const General_Solution_info &SI,
                       vars_PDE_def &DEF,
                       double Teff, double TeffN,
                       double J_bb, double Drho_rho_in,
@@ -357,7 +359,7 @@ void output_Greens_nu(string path, string endname,
     ofstream ofile(fname.c_str());
     ofile.precision(8);
     
-    double ze=Sol_info.z, Tg=Sol_info.Tg, Te=Sol_info.Te, Tz=Sol_info.Te, T0=Sol_info.T0;
+    double ze=SI.z, Tg=SI.Tg, Te=SI.Te, Tz=SI.Te, T0=SI.T0;
 
     ofile << "# spectral distortion at z= " << scientific << ze << endl;
     ofile << "# columns are: x, nu [GHz], x^3*Dn_x, (T-TCMB)/TCMB, ";
@@ -403,7 +405,7 @@ void output_Greens_nu(string path, string endname,
 //
 //==================================================================================================
 void output_solution_with_analytics(int output_count, string path, string endname,
-                                    const General_Solution_info &Sol_info,
+                                    const General_Solution_info &SI,
                                     const vars_PDE_def &V)
 {
     return;
@@ -414,7 +416,7 @@ void output_solution_with_analytics(int output_count, string path, string endnam
     ofstream ofile(fname.c_str());
     ofile.precision(16);
     
-    double zout=Sol_info.z, Tg=Sol_info.Tg, Te=Sol_info.Te;
+    double zout=SI.z, Tg=SI.Tg, Te=SI.Te;
     Cosmos &cosm=*V.cosm;
 
     ofile << "# spectral distortion at z= " << scientific << zout << endl;
@@ -476,13 +478,13 @@ void output_all_files(File_outputs &outputs,
                       const vars_PDE_def &V,
                       const Step_Size_Data &SSD,
                       const Solver_Run_parameters &RP,
-                      const General_Solution_info &Sol_info,
+                      const General_Solution_info &SI,
                       string path, string exten)
 {
     if(outputs.save_temp_sol)
     {
-        output_temperature_solution(outputs.Te_file, Sol_info, V);
-        output_ye_solution(outputs.ye_file, Sol_info);
+        output_temperature_solution(outputs.Te_file, SI, V);
+        output_ye_solution(outputs.ye_file, SI);
     }
 
     if(outputs.save_Xi_Drho_sol)
@@ -496,7 +498,7 @@ void output_all_files(File_outputs &outputs,
     //================================================================================
     if(outputs.save_Xe_etc)
 
-        output_Xi_solution_full(outputs.Xe_file, Sol_info, RP, V);
+        output_Xi_solution_full(outputs.Xe_file, SI, RP, V);
 
     //================================================================================
     // output info about lyc
@@ -510,8 +512,8 @@ void output_all_files(File_outputs &outputs,
     //================================================================================
     if(output_spec && !(RP.output_count%output_step_spec))
     {
-        output_solution(RP.output_count, path, exten, Sol_info, V);
-        output_solution_with_analytics(RP.output_count, path, exten, Sol_info, V);
+        output_solution(RP.output_count, path, exten, SI, V);
+        output_solution_with_analytics(RP.output_count, path, exten, SI, V);
     }
 
     return;

@@ -194,8 +194,8 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE,
     //==============================================================================================
     // store information relevant to outputs
     //==============================================================================================
-    General_Solution_info Sol_info_z(cosm.TCMB(0));
-    Sol_info_z.update(zs, RTVars);
+    General_Solution_info SI(cosm.TCMB(0));
+    SI.update(zs, RTVars);
 
     double zin=zs, zout, dz;
     do
@@ -221,7 +221,7 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE,
         // approximate update for ye-parameter
         //================================================================================
         RTVars.update_ye(zout, dz);
-        Sol_info_z.update(zs, RTVars);
+        SI.update(zs, RTVars);
 
         double y_lower=Sz.y[0];
         double y_upper=Sz.y[nx-1];
@@ -230,15 +230,15 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE,
         if(RP.show_messages>=3)
             cout << " " << zs << " --> " << zout << " # " << output_count 
                  << " " << y_lower << " " << y_upper 
-                 << " " << Sz.y[nx] << " " << Sol_info_z.Te << endl;
+                 << " " << Sz.y[nx] << " " << SI.Te << endl;
 
         //================================================================================
         // write results (for all output times)
         //================================================================================
         if(outputs.save_temp_sol)
         {
-            output_temperature_solution(outputs.Te_file, Sol_info_z, RTVars);
-            output_ye_solution(outputs.ye_file, Sol_info_z);
+            output_temperature_solution(outputs.Te_file, SI, RTVars);
+            output_ye_solution(outputs.ye_file, SI);
         }
         
         if(outputs.save_Xi_Drho_sol)
@@ -252,7 +252,7 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE,
         //================================================================================
         if(output_spec && !(output_count%output_step_spec))
             
-            output_solution(output_count, path, exten, Sol_info_z, RTVars, Sol_D.x, Sz.y);
+            output_solution(output_count, path, exten, SI, RTVars, Sol_D.x, Sz.y);
 
         //================================================================================
         // output to grace (JPEG)
@@ -277,10 +277,10 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE,
     //==============================================================================================
 	// do last output
     //==============================================================================================
-    Sol_info_z.update(zout, RTVars);
+    SI.update(zout, RTVars);
     
     if(outputs.save_final_spec)
-        output_solution(Dn_file, "", Sol_info_z, RTVars, Sol_D.x, Sz.y);
+        output_solution(Dn_file, "", SI, RTVars, Sol_D.x, Sz.y);
 
     wait_f_r();
     

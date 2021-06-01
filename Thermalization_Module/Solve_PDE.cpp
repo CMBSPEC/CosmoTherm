@@ -97,10 +97,16 @@ struct General_Solution_info
     double ye, yg, Dye;
     double DN_N_ints, Drho_rho_ints;
 
-    General_Solution_info(double T0)
+    void init(double T0)
     {
         this->T0=T0;
         ye=yg=Dye=0.0;
+    }
+
+    General_Solution_info() { this->init(2.7255); };
+    General_Solution_info(double T0)
+    {
+        this->init(T0);
     }
 
     //==============================================================================================
@@ -234,10 +240,168 @@ struct All_Runtime_Data
     ODE_solver_accuracies tols;
     ODE_Solver_data ODE_info;
 
-    General_Solution_info Sol_info_z;
-    Temperature_Shift_Data TSD;
-    Step_Size_Data SSD;
+    General_Solution_info SI;
+
+    All_Runtime_Data(){};
+
+    void initialize_all(double Drho_rho, int hmode,
+                        const inputs_def_PDE &startup,
+                        const inputs_Solve_PDE &inp,
+                        Cosmos &cosm);
+
+    void advance_solution(const Solver_Run_parameters &RP,
+                          const inputs_Solve_PDE &inp_SPDE,
+                          const Step_Size_Data &SSD,
+                          const Temperature_Shift_Data &TSD);
+
+    void Solution_update(const Step_Size_Data &SSD)
+    {
+        double z=SSD.zout;
+        ASD.fcn(&ASD.V.neq, &z, &Sz.y[0], &Sz.dy[0], -1, ODE_info.p);
+
+        ASD.V.update_ye(SSD.zout, SSD.dz);
+        ASD.V.update_DGi_Integrals();
+
+        SI.update(SSD.zout, ASD.V);
+    }
 };
+
+void All_Runtime_Data::advance_solution(const Solver_Run_parameters &RP,
+                                        const inputs_Solve_PDE &inp_SPDE,
+                                        const Step_Size_Data &SSD,
+                                        const Temperature_Shift_Data &TSD)
+{
+    //================================================================================
+    // simplify access to data
+    //================================================================================
+    inputs_def_PDE settings=ASD.V.inputs;
+    initial_def_PDE_vars inp_dPDE=settings.initial;
+
+    //================================================================================
+    // maximal order of implicit scheme [usually 6 but depends on mode]
+    //================================================================================
+    int maxorder=Set_maxorder_ODE(SSD.zin, inp_dPDE, ASD.mode);
+
+    //================================================================================
+    //
+    // prepare time-step
+    //
+    //================================================================================
+    if(TSD.do_shift) reset_CMB_temperature(RP, ASD, Sz, tols, ODE_info, 1);
+
+    update_errors(SSD.zin, ASD.V, tols, ODE_info);
+
+    //================================================================================
+    //
+    // do time-step. This really is where all the action is happening
+    //
+    //================================================================================
+    if(SSD.zin>=inp_SPDE.zlate)
+
+        ODE_Solver_Solve_history_PDE_ODE_OAE(SSD.zin, SSD.zout, SSD.zcrit,
+                                             SSD.Dzmin, SSD.Dzmax, Sz,
+                                             ODE_info, ASD.V.nODE, 0, maxorder);
+
+    else Solve_History_late(SSD.zin, SSD.zout, SSD.Dzmin, SSD.Dzmax, ASD.V, Sz);
+
+    //================================================================================
+    // do approximate update for ye-parameter & Gi integrals
+    //================================================================================
+    Solution_update(SSD);
+
+    if(RP.show_messages>=1) SI.show_DlnN_Dlnrho_Tg();
+
+    return;
+}
+
+//==================================================================================================
+void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
+                                      const inputs_def_PDE &startup,
+                                      const inputs_Solve_PDE &inp,
+                                      Cosmos &cosm)
+{
+    double zs=inp.zs, ze=inp.ze;
+
+    ASD.V.nODE=1+(startup.initial.evolve_Xe ? 3 : 0); // add three equations [HI, HeI and HeII]
+
+    //==============================================================================================
+    // Setup memory and initial grid, as well as the ODE solver
+    //==============================================================================================
+    if(ASD.mode=="PDE")
+    {
+        ASD.fcn=fcn_jac_PDE;
+
+        if(hmode!=9) init_PDE_memory_and_grid(ASD.V, inp);
+        else init_PDE_memory_and_grid_phot_inj(ASD.V, inp);
+
+        ODE_info.LA_solver="Gaussian";
+    }
+    else if(ASD.mode=="exact" || ASD.mode=="exact-Msc" || ASD.mode=="SS_C")
+    {
+        ASD.fcn=fcn_jac_CSpack;
+
+        init_PDE_memory_and_grid_log(ASD.V, inp);
+
+        // overwrite integral weights
+        //Integral_weights(ASD.V.x, ASD.V.Int_w);
+        Integral_weights_logx(ASD.V.x, ASD.V.Int_w);
+        initialze_PDE_Integral_weights(ASD.V, ASD.V.x, ASD.V.Int_w);
+
+        ASD.SD.init(ASD.V.x, ASD.mode, "CSpack");
+        ASD.SD.prepare_Msc(cosm.ThetaCMB(ze), cosm.ThetaCMB(zs), ASD.V.Int_w);
+
+        // no need to consider buffer area
+        ASD.V.runflags.indbuf_low=ASD.V.runflags.indbuf_high=0;
+
+        ODE_info.LA_solver="Gaussian";
+        //ODE_info.LA_solver="BICG";
+        //ODE_info.LA_solver="Gaussian-GSL";
+    }
+    else throw_error("initialize_all", "no valid mode chosen", 3);
+
+    //==============================================================================================
+    // Setup initial variables for PDE setup routines + set the initial spectrum.
+    // The initial spectrum depends on the chosen runmode (pass on through ASD.V).
+    //==============================================================================================
+    ASD.V.init(zs, ze, cosm, startup, Drho_rho, 0, 1);
+    ASD.V.initialize_x_vars(1);
+    ASD.V.initialize_distortion();
+
+    //==============================================================================================
+    // Setup local ODE solver
+    //==============================================================================================
+    init_ODE_Solver(zs, ASD.V, Sz, tols);
+
+    ODE_info.p=&ASD;
+    //ODE_info.check_Jacobian(zs, 1.0e-4);
+    //RP.num_jac_PDE=0;
+
+    if(ASD.mode=="PDE") ASD.V.neq=ASD.V.nx+ASD.V.nODE;
+    else if(ASD.mode=="exact" || ASD.mode=="SS_C")
+    { ASD.V.nODE+=ASD.V.nx; ASD.V.neq=ASD.V.nODE; }
+
+    ODE_Solver_set_up_solution_and_memory(Sz, tols, ODE_info, ASD.fcn, inp.RP.num_jac_PDE);
+
+    //==============================================================================================
+    // other parts of solver info
+    //==============================================================================================
+    SI.init(cosm.TCMB(0));
+    SI.update(zs, ASD.V);
+
+    //----------------------------------------------------------------------------------------------
+    // compute mu(x==10)
+    //----------------------------------------------------------------------------------------------
+    ASD.mu_x10=compute_mu(ASD.V.x10(), ASD.V.Dnx10(), SI.Tg, SI.Te);
+
+    // use estimated value of mu0 instead of == 0
+    if(hmode==3 || hmode==7)
+    {
+        ASD.mu_x10=1.401*Drho_rho;
+        cout << " estimated mu== " << ASD.mu_x10 << endl;
+    }
+
+    return;
+}
 
 //==================================================================================================
 //
@@ -264,6 +428,13 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
                                   vector<double> &results)
 {
     //==============================================================================================
+    // special function outputs if wanted...
+    //==============================================================================================
+    //string pa=inp_SPDE.path, add=".dat";
+    //output_special_functions(cosm, pa, add);  // [JC: defined in "./Solve_PDE_outputs.cpp"]
+    //output_t_stim("./", cosm);                // stimulated decay lifetime relation [JC]
+
+    //==============================================================================================
     // locally used variables (for conveniences)
     //==============================================================================================
     initial_def_PDE_vars inp_dPDE=inp_SPDE.def_PDE_vars;
@@ -272,17 +443,12 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     int hmode=inp_dPDE.heating_mode;
     double zs=inp_SPDE.zs, ze=inp_SPDE.ze;
     
+    //----------------------------------------------------------------------------------------------
     // copy input data to structures in defPDE
+    //----------------------------------------------------------------------------------------------
     inputs_def_PDE startup;
     startup.initial=inp_dPDE;
     
-    //==============================================================================================
-    // special function outputs if wanted...
-    //==============================================================================================
-    //string pa=inp_SPDE.path, add=".dat";
-    //output_special_functions(cosm, pa, add);  // [JC: defined in "./Solve_PDE_outputs.cpp"]
-    //output_t_stim("./", cosm);                // stimulated decay lifetime relation [JC]
-
     //==============================================================================================
     // control of output
     //==============================================================================================
@@ -309,7 +475,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     else if(hmode==5) exten+=".loaded";
     else if(hmode==6) exten+=".const_mu";
     else if(hmode==7){ exten+=".Greens"; }
-    //else if(hmode==8){ exten+="new_mode"; }
+    //else if(hmode==8){ exten+="empty_mode"; }
     else if(hmode==9){ exten+=".Greens_nu"; }
     else throw_error("Solve_Thermalization_Problem", "this runmode does not exist. Exiting.");
 
@@ -350,31 +516,34 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
         Drho_rho=Solve_global_energetics(zs, ze, cosm, startup, outputs.save_rest, path, exten, 0);
 
     //==============================================================================================
-    // Setup memory and initial grid, as well as the ODE solver
+    // Request various solutions
     //==============================================================================================
     int nSols=2;
-    vector<ODE_PDE_info> ASD(nSols);
-    vector<ODE_solver_Solution> Sz(nSols);
-    vector<ODE_solver_accuracies> tols(nSols);
-    vector<ODE_Solver_data> ODE_info(nSols);
+    vector<All_Runtime_Data> ARD(nSols);
 
     //----------------------------------------------------------------------------------------------
     // select setup
     //----------------------------------------------------------------------------------------------
-    ASD[0].mode="PDE";
-    ASD[0].V.DH.init("Total Signal", 0);
-//    ASD[0].V.DH.init("Total Signal (shifted)", 1);
+    ARD[0].ASD.mode="PDE";
+    ARD[0].ASD.V.DH.init("Total Signal", 0);
+//    ARD[0].ASD.V.DH.init("Total Signal (shifted)", 1);
 
-//    ASD[1].mode="SS_C";
-    ASD[1].mode="exact";
-//    ASD[1].mode="exact-Msc";
-    ASD[1].V.DH.init("Total Signal (kernel)", 0);
+//    ARD[1].ASD.mode="SS_C";
+    ARD[1].ASD.mode="exact";
+//    ARD[1].ASD.mode="exact-Msc";
+    ARD[1].ASD.V.DH.init("Total Signal (kernel)", 0);
+
+    //----------------------------------------------------------------------------------------------
+    // reference set used for common info of all sets
+    //----------------------------------------------------------------------------------------------
+    ODE_PDE_info &ASD_ref=ARD[0].ASD;
+    General_Solution_info &SI_ref=ARD[0].SI;
 
     //----------------------------------------------------------------------------------------------
     // initialize each case
     //----------------------------------------------------------------------------------------------
     for(int k=0; k<nSols; k++)
-        initialize_all(Drho_rho, hmode, startup, inp_SPDE, cosm, ASD[k], Sz[k], tols[k], ODE_info[k]);
+        ARD[k].initialize_all(Drho_rho, hmode, startup, inp_SPDE, cosm);
 
 //    //==============================================================================================
 //    // arrays for atomic transition spectrum
@@ -398,67 +567,59 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     // to handle outputs to grace (JPEG)
     //==============================================================================================
     vector<Solution_Data *> all_sets;
-    for(int k=0; k<nSols; k++) all_sets.push_back(&ASD[k].V);
-
-    //==============================================================================================
-    // store information relevant to outputs
-    //==============================================================================================
-    General_Solution_info Sol_info_z(cosm.TCMB(0));
-    Sol_info_z.update(zs, ASD[0].V);
-
-    //----------------------------------------------------------------------------------------------
-    // compute mu(x==10)
-    //----------------------------------------------------------------------------------------------
-    ASD[0].mu_x10=compute_mu(ASD[0].V.x10(), ASD[0].V.Dnx10(), Sol_info_z.Tg, Sol_info_z.Te);
-
-    // use estimated value of mu0 instead of == 0
-    if(hmode==3 || hmode==7)
-    {
-        ASD[0].mu_x10=1.401*Drho_rho;
-        cout << " estimated mu== " << ASD[0].mu_x10 << endl;
-    }
-
-    //==============================================================================================
-    // save initial temperatures and temperature difference
-    //==============================================================================================
-    Temperature_Shift_Data TSD(zs, ASD[0].V);
-    Step_Size_Data SSD(zs, ze);
+    for(int k=0; k<nSols; k++) all_sets.push_back(&ARD[k].ASD.V);
 
     //==============================================================================================
     // to access all initial data set for PDE problem (defined in define_PDE.h)
     //==============================================================================================
-    inputs_def_PDE settings=ASD[0].V.inputs;
+    inputs_def_PDE settings=ASD_ref.V.inputs;
     write_parameter_info(path, exten, cosm, inp_SPDE, settings);
-
-    //==============================================================================================
-    // prepare grace output
-    //==============================================================================================
-#ifdef GRACE_DEFINED
-    if(output_GRACE) prepare_Grace(write_JPEG_GRACE, settings, 1.0e-4, ASD[0].V.x.back());
-#endif
 
     //==============================================================================================
     // open files for main outputs
     //==============================================================================================
-    outputs.open_files();
+    vector<File_outputs> all_outputs(nSols);
 
-    //==============================================================================================
-    // output simple redshift dependent functions
-    //==============================================================================================
-    if(outputs.save_rest) output_fz_functions(outputs.f_z_file, zs, ze, cosm, ASD[0].V);
+    for(int k=0; k<nSols; k++)
+    {
+        all_outputs[k].save_final_spec=outputs.save_final_spec;
+        all_outputs[k].save_temp_sol=outputs.save_temp_sol;
+        all_outputs[k].save_Xi_Drho_sol=outputs.save_Xi_Drho_sol;
+        all_outputs[k].save_rest=outputs.save_rest;
+        all_outputs[k].save_Xe_etc=outputs.save_Xe_etc;
+        all_outputs[k].save_Lyc_info=outputs.save_Lyc_info;
+        all_outputs[k].path=outputs.path;
+        all_outputs[k].exten=outputs.exten;
+        
+        all_outputs[k].path+=ARD[k].ASD.mode+"/";
+        all_outputs[k].open_files();
 
-    //==============================================================================================
-    // output initial condition
-    //==============================================================================================
-    if(output_spec) output_solution(RP.output_count++, path, exten, Sol_info_z, ASD[0].V);
+        //------------------------------------------------------------------------------------------
+        // output simple redshift dependent functions
+        //------------------------------------------------------------------------------------------
+        if(all_outputs[k].save_rest)
+            output_fz_functions(all_outputs[k].f_z_file, zs, ze, cosm, ARD[k].ASD.V);
+
+        //------------------------------------------------------------------------------------------
+        // output initial condition
+        //------------------------------------------------------------------------------------------
+        if(output_spec) output_solution(RP.output_count,
+                                        all_outputs[k].path,
+                                        all_outputs[k].exten,
+                                        ARD[k].SI, ARD[k].ASD.V);
+    }
+
+    RP.output_count++;
 
     //==============================================================================================
     // output to grace (JPEG)
     //==============================================================================================
 #ifdef GRACE_DEFINED
-    if (!(RP.output_count%GR_output_step) && output_GRACE && GraceIsOpen())
-        
-        output_Grace(zs, write_JPEG_GRACE, ASD[0].V, all_sets,
+    if(output_GRACE) prepare_Grace(write_JPEG_GRACE, settings, 1.0e-4, ASD_ref.V.x.back());
+
+    if(output_GRACE && GraceIsOpen())
+
+        output_Grace(zs, write_JPEG_GRACE, ASD_ref.V, all_sets,
                      RP.output_count, hmode, path, exten);
 #endif
     
@@ -469,68 +630,45 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
 	// the main run
     //
     //==============================================================================================
+    // these settings have to be the same for all solutions
+    //----------------------------------------------------------------------------------------------
+    Temperature_Shift_Data TSD(zs, ASD_ref.V);
+    Step_Size_Data SSD(zs, ze);
+
     do
     {
         //================================================================================
         // check if the difference between Te and Tg becomes large. If so, shift to new
-        // reference blackbody and restart calculation
+        // reference blackbody and restart calculation. Reset the same for all solutions.
         //================================================================================
-        check_temperature_shift(SSD, RP, ASD[0].V, TSD, Sz[0], tols[0], ODE_info[0]);
+        check_temperature_shift(SSD, RP, ASD_ref.V, TSD);
 
         //================================================================================
         // find optimal dz. This depends on runmodes, so please check function
         //================================================================================
-        SSD.set_dz_z_curr(RP, ASD[0].V, TSD, settings);
-        //SSD.set_dz_z_curr_yparameter(cosm, ASD[0].V.Get_ye());
-        
+        SSD.set_dz_z_curr(RP, ASD_ref.V, TSD, settings);
+
         //================================================================================
         // control of redshift variables
         //================================================================================
-        SSD.set_time_fac(ASD[0].V, tols[0], ODE_info[0]);
-        
+        SSD.set_time_fac(ASD_ref.V);
+
         //--------------------------------------------------------------------------------
         // control overshooting [no overshooting for zcrit == zout]
         //--------------------------------------------------------------------------------
         SSD.Set_zcrit_ODE(inp_dPDE, RP);
 
-        //================================================================================
+        //--------------------------------------------------------------------------------
         // set redshift variables
-        //================================================================================
+        //--------------------------------------------------------------------------------
         SSD.update_Solver_Timestep();
 
         if(RP.show_messages>=2) SSD.show();
 
-        if(RP.show_messages>=1) Sol_info_z.show_DlnN_Dlnrho_Tg();
-        
-        //--------------------------------------------------------------------------------
-        // maximal order of implicit scheme [usually 6 but depends on mode]
-        //--------------------------------------------------------------------------------
-        int maxorder=Set_maxorder_ODE(SSD.zin, inp_dPDE, ASD[0].mode);
-
         //================================================================================
-        //
-        // do time-step. This really is where all the action is happening
-        //
+        // main time-step
         //================================================================================
-        for(int k=0; k<nSols; k++)
-        {
-            if(SSD.zin>=inp_SPDE.zlate)
-                ODE_Solver_Solve_history_PDE_ODE_OAE(SSD.zin, SSD.zout, SSD.zcrit,
-                                                     SSD.Dzmin, SSD.Dzmax, Sz[k],
-                                                     ODE_info[k], ASD[k].V.nODE, 0, maxorder);
-
-            else Solve_History_late(SSD.zin, SSD.zout, SSD.Dzmin, SSD.Dzmax, ASD[k].V, Sz[k]);
-
-            //================================================================================
-            // approximate update for ye-parameter & Gi integrals
-            //================================================================================
-            ASD[k].fcn(&ASD[k].V.neq, &SSD.zout, &Sz[k].y[0], &Sz[k].dy[0], -1, ODE_info[k].p);
-
-            ASD[k].V.update_ye(SSD.zout, SSD.dz);
-            ASD[k].V.update_DGi_Integrals();
-        }
-
-        Sol_info_z.update(SSD.zout, ASD[0].V);
+        for(int k=0; k<nSols; k++) ARD[k].advance_solution(RP, inp_SPDE, SSD, TSD);
 
 //        //================================================================================
 //        // solve independent Xi
@@ -557,7 +695,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
 //        //================================================================================
 //        if(inp_dPDE.include_Atomic_Source_term) // && zin<1.0e+6 && zin>700.0)
 //        {
-//            Evolve_Atomic_line_spectrum(SSD.zout, Sol_info_z.Te, Sol_info_z.Tg,
+//            Evolve_Atomic_line_spectrum(SSD.zout, SI.Te, SI.Tg,
 //                                        ASD.V.x, ASD.V.Dnx, cosm,
 //                                        inp_dPDE.nShells, inp_dPDE.bb_trans, inp_dPDE.fb_trans,
 //                                        Dn1_Solver_Data, xat_arr, Dn_atomic, Dn_atomic_S);
@@ -566,13 +704,16 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
         //================================================================================
         // return to the usual run settings
         //================================================================================
-        show_stepper_info(zs, ASD[0], SSD, RP, TSD, Sol_info_z);
+        show_stepper_info(zs, SSD, RP, TSD, ASD_ref, SI_ref);
 
         //================================================================================
         // write results
         //================================================================================
-        output_all_files(outputs, output_spec, output_step_spec,
-                         ASD[0].V, SSD, RP, Sol_info_z, path, exten);
+        for(int k=0; k<nSols; k++)
+
+            output_all_files(all_outputs[k], output_spec, output_step_spec,
+                             ARD[k].ASD.V, SSD, RP, ARD[k].SI,
+                             all_outputs[k].path, all_outputs[k].exten);
 
         //================================================================================
         // output to grace (JPEG)
@@ -580,17 +721,17 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
 #ifdef GRACE_DEFINED
         if (!(RP.output_count%GR_output_step) && output_GRACE && GraceIsOpen())
             
-            output_Grace(SSD.zout, write_JPEG_GRACE, ASD[0].V, all_sets,
+            output_Grace(SSD.zout, write_JPEG_GRACE, ASD_ref.V, all_sets,
                          RP.output_count, hmode, path, exten);
 #endif
-        
-        RP.output_count++;
-        
+
         if(RP.show_messages>=2) cout << endl;
 
         //================================================================================
-        // update redshift for next step
+        // update info for next step
         //================================================================================
+        RP.output_count++;
+        TSD.do_shift=0;
         SSD.zin=SSD.zout;
     }
     while(SSD.zout>SSD.ze);
@@ -598,43 +739,46 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     //==============================================================================================
 	// do last output
     //==============================================================================================
-    Sol_info_z.update(SSD.zout, ASD[0].V);
-
-    if(outputs.save_final_spec)
+    for(int k=0; k<nSols; k++)
     {
-        string info=create_parameter_info(settings, cosm.Get_T_CMB0());
-        output_solution(outputs.Dn_file, info, Sol_info_z, ASD[0].V);
+        ARD[k].Solution_update(SSD);
+
+        if(outputs.save_final_spec)
+        {
+            string info=create_parameter_info(settings, cosm.Get_T_CMB0());
+            output_solution(all_outputs[k].Dn_file, info, ARD[k].SI, ARD[k].ASD.V);
+        }
     }
 
     //==============================================================================================
     if(hmode==7) output_Greens(path, exten, zs, settings.initial.z_h,
-                               Sol_info_z, ASD[0].V,
-                               ASD[0].V.Get_Tg_eff_rho(),
-                               ASD[0].V.Get_Tg_eff_N(),
+                               SI_ref, ASD_ref.V,
+                               ASD_ref.V.Get_Tg_eff_rho(),
+                               ASD_ref.V.Get_Tg_eff_N(),
                                // distortion visibility function
-                               //Sol_info_z.Drho_rho_ints/Drho_rho,
-                               ASD[0].V.Get_Drho_rho_d()/Drho_rho,
-                               ASD[0].V.x, ASD[0].V.Dnx);
+                               //SI_ref.Drho_rho_ints/Drho_rho,
+                               ASD_ref.V.Get_Drho_rho_d()/Drho_rho,
+                               ASD_ref.V.x, ASD_ref.V.Dnx);
 
     //==============================================================================================
     if(hmode==9)
     {
         double x0=settings.initial.xinj;
         output_Greens_nu(path, exten, zs, x0,
-                         Sol_info_z, ASD[0].V,
-                         ASD[0].V.Get_Tg_eff_rho(),
-                         ASD[0].V.Get_Tg_eff_N(),
+                         SI_ref, ASD_ref.V,
+                         ASD_ref.V.Get_Tg_eff_rho(),
+                         ASD_ref.V.Get_Tg_eff_N(),
                          // distortion visibility function
-                         //Sol_info_z.Drho_rho_ints/Drho_rho,
-                         ASD[0].V.Get_Drho_rho_d()/Drho_rho,
+                         //SI_ref.Drho_rho_ints/Drho_rho,
+                         ASD_ref.V.Get_Drho_rho_d()/Drho_rho,
                          Drho_rho,
-                         ASD[0].V.x, ASD[0].V.Dnx);
+                         ASD_ref.V.x, ASD_ref.V.Dnx);
 
-        double DN_N_shift    =3.0*ASD[0].V.Get_DT_Tg_shift_tot();
-        double DN_N_f        =DN_N_shift+Sol_info_z.DN_N_ints;
+        double DN_N_shift    =3.0*ASD_ref.V.Get_DT_Tg_shift_tot();
+        double DN_N_f        =DN_N_shift+SI_ref.DN_N_ints;
         
-        double Drho_rho_shift=4.0*ASD[0].V.Get_DT_Tg_shift_tot();
-        double Drho_rho_f    =Drho_rho_shift+Sol_info_z.Drho_rho_ints;
+        double Drho_rho_shift=4.0*ASD_ref.V.Get_DT_Tg_shift_tot();
+        double Drho_rho_f    =Drho_rho_shift+SI_ref.Drho_rho_ints;
         
         cout << "\n ====================================================="
              << "===================================================== \n" << endl;
@@ -644,12 +788,12 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
              << " J_N= " << DN_N_f/settings.initial.DN_N_inj << endl;
         cout << " Drho_rho_shift= " << Drho_rho_shift << " Drho_rho_f " << Drho_rho_f
              << " J_rho_tot= " << Drho_rho_f/Drho_rho
-             << " J_dist = " << ASD[0].V.Get_Drho_rho_d()/settings.derived.Drho_rho_inj << endl;
+             << " J_dist = " << ASD_ref.V.Get_Drho_rho_d()/settings.derived.Drho_rho_inj << endl;
         
-        cout << " DG21_G21= " << Sol_info_z.DN_N_ints
-             << " DG31_G31= " << Sol_info_z.Drho_rho_ints << endl;
-        cout << " DT_Tg_shift= " << ASD[0].V.Get_DT_Tg_shift_tot()
-             << " DTg_Tz_in= " << ASD[0].V.Get_DTg_Tz_i()
+        cout << " DG21_G21= " << SI_ref.DN_N_ints
+             << " DG31_G31= " << SI_ref.Drho_rho_ints << endl;
+        cout << " DT_Tg_shift= " << ASD_ref.V.Get_DT_Tg_shift_tot()
+             << " DTg_Tz_in= " << ASD_ref.V.Get_DTg_Tz_i()
              << " DN_N_i= " << settings.initial.DN_N_inj
              << " Drho_rho_i= " << settings.derived.Drho_rho_inj << endl;
 
@@ -660,23 +804,22 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     //==============================================================================================
     // pass back visibility info
     //==============================================================================================
-    double Jfunc=compute_mu(ASD[0].V.x10(), ASD[0].V.Dnx10(),
-                            Sol_info_z.Tg, Sol_info_z.Te) / ASD[0].mu_x10;
+    double Jfunc=compute_mu(ASD_ref.V.x10(), ASD_ref.V.Dnx10(), SI_ref.Tg, SI_ref.Te)/ASD_ref.mu_x10;
     results.push_back(Jfunc);
 
     if(hmode==2 || 6)
     {
-        results.push_back(ASD[0].V.Get_Drho_rho_d()/settings.derived.Drho_rho_inj);
+        results.push_back(ASD_ref.V.Get_Drho_rho_d()/settings.derived.Drho_rho_inj);
     }
 
     if(hmode==9)
     {
-        double DN_N_f    =3.0*ASD[0].V.Get_DT_Tg_shift_tot()+Sol_info_z.DN_N_ints;
-        double Drho_rho_f=4.0*ASD[0].V.Get_DT_Tg_shift_tot()+Sol_info_z.Drho_rho_ints;
+        double DN_N_f    =3.0*ASD_ref.V.Get_DT_Tg_shift_tot()+SI_ref.DN_N_ints;
+        double Drho_rho_f=4.0*ASD_ref.V.Get_DT_Tg_shift_tot()+SI_ref.Drho_rho_ints;
 
         results.push_back(DN_N_f/settings.initial.DN_N_inj);
         results.push_back(Drho_rho_f/settings.derived.Drho_rho_inj);
-        results.push_back(ASD[0].V.Get_Drho_rho_d()/settings.derived.Drho_rho_inj);
+        results.push_back(ASD_ref.V.Get_Drho_rho_d()/settings.derived.Drho_rho_inj);
         results.push_back((Drho_rho_f-(4.0/3.0)*DN_N_f)/settings.derived.Drho_rho_inj);
     }
 
@@ -694,12 +837,9 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     outputs.close_files();
     
     //==============================================================================================
-	// reset global pointers
+	// clear all memory
     //==============================================================================================
-    ASD.clear();
-    Sz.clear();
-    tols.clear();
-    ODE_info.clear();
+    ARD.clear();
 
     return;
 }

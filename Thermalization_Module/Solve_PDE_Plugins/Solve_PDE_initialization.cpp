@@ -304,74 +304,6 @@ void init_ODE_Solver(double z,
 }
 
 //==================================================================================================
-void initialize_all(double Drho_rho, int hmode,
-                    const inputs_def_PDE &startup,
-                    const inputs_Solve_PDE &inp,
-                    Cosmos &cosm,
-                    ODE_PDE_info &ASD,
-                    ODE_solver_Solution &Sz,
-                    ODE_solver_accuracies &tols,
-                    ODE_Solver_data &ODE_Solver_info)
-{
-    double zs=inp.zs, ze=inp.ze;
-
-    ASD.V.nODE=1+(startup.initial.evolve_Xe ? 3 : 0); // add three equations [HI, HeI and HeII]
-
-    if(ASD.mode=="PDE")
-    {
-        ASD.fcn=fcn_jac_PDE;
-
-        if(hmode!=9) init_PDE_memory_and_grid(ASD.V, inp);
-        else init_PDE_memory_and_grid_phot_inj(ASD.V, inp);
-    }
-    else if(ASD.mode=="exact" || ASD.mode=="exact-Msc" || ASD.mode=="SS_C")
-    {
-        ASD.fcn=fcn_jac_CSpack;
-
-        init_PDE_memory_and_grid_log(ASD.V, inp);
-
-        // overwrite integral weights
-        //Integral_weights(ASD.V.x, ASD.V.Int_w);
-        Integral_weights_logx(ASD.V.x, ASD.V.Int_w);
-        initialze_PDE_Integral_weights(ASD.V, ASD.V.x, ASD.V.Int_w);
-
-        ASD.SD.init(ASD.V.x, ASD.mode, "CSpack");
-        ASD.SD.prepare_Msc(cosm.ThetaCMB(ze), cosm.ThetaCMB(zs), ASD.V.Int_w);
-
-        // no need to consider buffer area
-        ASD.V.runflags.indbuf_low=ASD.V.runflags.indbuf_high=0;
-    }
-    else throw_error("initialize_all", "no valid mode chosen", 3);
-
-    //==============================================================================================
-    // Setup initial variables for PDE setup routines + set the initial spectrum.
-    // The initial spectrum depends on the chosen runmode (pass on through ASD.V).
-    //==============================================================================================
-    ASD.V.init(zs, ze, cosm, startup, Drho_rho, 0, 1);
-    ASD.V.initialize_x_vars(1);
-    ASD.V.initialize_distortion();
-
-    //==============================================================================================
-    // Setup local ODE solver
-    //==============================================================================================
-    init_ODE_Solver(zs, ASD.V, Sz, tols);
-
-    ODE_Solver_info.p=&ASD;
-    ODE_Solver_info.LA_solver="Gaussian";
-    //ODE_Solver_info.LA_solver="BICG";
-    //ODE_Solver_info.LA_solver="Gaussian-GSL";
-    //ODE_Solver_info.check_Jacobian(zs, 1.0e-4);
-    //RP.num_jac_PDE=0;
-
-    if(ASD.mode=="PDE") ASD.V.neq=ASD.V.nx+ASD.V.nODE;
-    else if(ASD.mode=="exact" || ASD.mode=="SS_C")
-    { ASD.V.nODE+=ASD.V.nx; ASD.V.neq=ASD.V.nODE; }
-
-    ODE_Solver_set_up_solution_and_memory(Sz, tols, ODE_Solver_info, ASD.fcn, inp.RP.num_jac_PDE);
-
-    return;
-}
-//==================================================================================================
 void update_errors_Lyc_all(const vector<double> &xa,
                            const vector<double> &ya,
                            double z, double Tg, Cosmos &cosm,
@@ -453,6 +385,29 @@ void update_errors_photon_inject(const vector<double> &xa,
     }
 
     ODE_Solver_set_errors(tols, ODE_Solver_info);
+
+    return;
+}
+
+//==================================================================================================
+//
+// general error updates
+//
+//==================================================================================================
+void update_errors(double zin,
+                   const vars_PDE_def &DEF,
+                   ODE_solver_accuracies &tols,
+                   ODE_Solver_data &ODE_info)
+{
+    const initial_def_PDE_vars &inp_dPDE=DEF.inputs.initial;
+
+    if(inp_dPDE.include_Lyc_absorption)
+
+        update_errors_Lyc_all(DEF.x, DEF.Dnx, zin, DEF.Get_Tg(), *DEF.cosm, tols, ODE_info);
+
+    if(inp_dPDE.include_photon_injection_decay)
+
+        update_errors_photon_inject(DEF.x, DEF.Dnx, zin, inp_dPDE.x_dec, tols, ODE_info);
 
     return;
 }

@@ -13,14 +13,22 @@ struct Temperature_Shift_Data
     double DTgin0;   //
     double DTgcurr0; //
 
-    Temperature_Shift_Data(double zs, const vars_PDE_def &DEF)
+    bool do_shift;
+
+    void init(double zs, const vars_PDE_def &DEF)
     {
         last_reset=count_T_reset=0;
         Tgin0   =DEF.Get_Tg()/(1.0+zs);
         Tglast0 =DEF.Get_Tg()/(1.0+zs);
         DTgin0  =(DEF.Get_Tg()-DEF.Get_Tz())/(1.0+zs);
         DTgcurr0=DEF.Get_DTg_eff_N()/(1.0+zs);
+
+        do_shift=0;
     }
+
+    Temperature_Shift_Data(){}
+    Temperature_Shift_Data(double zs, const vars_PDE_def &DEF)
+    { this->init(zs, DEF); }
 };
 
 //==================================================================================================
@@ -32,7 +40,7 @@ struct Step_Size_Data
     double time_fac;               // increase time factor to have more intermediate outputs
     double Dzmin, Dzmax, zcrit;    // minimal & maximal step internally used for solver + zcrit
 
-    Step_Size_Data(double zs, double ze)
+    void init(double zs, double ze)
     {
         this->zs=zs; this->ze=ze;
         zin=zs; zout=zs;
@@ -42,6 +50,13 @@ struct Step_Size_Data
         time_fac=2.0;
         Dzmin=1.0e-6; Dzmax=1.0;
         zcrit=ze;
+    }
+
+    Step_Size_Data(){ this->init(2.0e+6, 200.0); };
+
+    Step_Size_Data(double zs, double ze)
+    {
+        this->init(zs, ze);
     }
 
     void update_Solver_Timestep()
@@ -182,9 +197,7 @@ struct Step_Size_Data
     // step-size control
     //
     //==================================================================================================
-    void set_time_fac(const vars_PDE_def &DEF,
-                      ODE_solver_accuracies &tols,
-                      ODE_Solver_data &ODE_Solver_info_PDE)
+    void set_time_fac(const vars_PDE_def &DEF)
     {
         //if(zin<=3000.0) time_fac=100.0;
         //if(zin<=1500.0) time_fac=4.0;
@@ -193,20 +206,12 @@ struct Step_Size_Data
 
         if(inp_dPDE.include_Lyc_absorption)
         {
-            update_errors_Lyc_all(DEF.x, DEF.Dnx,
-                                  zin, DEF.Get_Tg(), *DEF.cosm,
-                                  tols, ODE_Solver_info_PDE);
-
             if(zin<=5.0e+5) time_fac=10.0;
             if(zin<=1.5e+3) time_fac=15.0;
         }
 
         if(inp_dPDE.include_photon_injection_decay)
         {
-            update_errors_photon_inject(DEF.x, DEF.Dnx,
-                                        zin, inp_dPDE.x_dec,
-                                        tols, ODE_Solver_info_PDE);
-
             if(zin<=5.0e+5) time_fac=5.0;
             if(zin<=1.5e+3) time_fac=10.0;
             if(zin<=2.0e+2) time_fac=15.0;
@@ -266,23 +271,23 @@ struct Step_Size_Data
 //
 //==================================================================================================
 void reset_CMB_temperature(const Solver_Run_parameters &RP,
-                           vars_PDE_def &DEF,
+                           ODE_PDE_info &ASD,
                            ODE_solver_Solution &Sz,
                            ODE_solver_accuracies &tols,
-                           ODE_Solver_data &ODE_Solver_info_PDE,
+                           ODE_Solver_data &ODE_info,
                            bool show_mess=0)
 {
     //==============================================================================================
     // shift reference spectrum from Tg-->Te
     //==============================================================================================
-    DEF.reinitialize_vars_PDE_def(Sz.z, Sz.y, show_mess);
+    ASD.V.reinitialize_vars_PDE_def(Sz.z, Sz.y, show_mess);
 
     //==============================================================================================
     // Setup ODE solver infor
     //==============================================================================================
-    ODE_Solver_info_PDE.clear(); // memory was wasted when resetting Tg [JC: Nov 8th 2017]
-    ODE_Solver_info_PDE.reset_Solver_Info();
-    ODE_Solver_set_up_solution_and_memory(Sz, tols, ODE_Solver_info_PDE, fcn_jac_PDE, RP.num_jac_PDE);
+    ODE_info.clear(); // memory was wasted when resetting Tg [JC: Nov 8th 2017]
+    ODE_info.reset_Solver_Info();
+    ODE_Solver_set_up_solution_and_memory(Sz, tols, ODE_info, ASD.fcn, RP.num_jac_PDE);
 
     return;
 }
@@ -295,10 +300,7 @@ void reset_CMB_temperature(const Solver_Run_parameters &RP,
 void check_temperature_shift(const Step_Size_Data &SSD,
                              const Solver_Run_parameters &RP,
                              vars_PDE_def &DEF,
-                             Temperature_Shift_Data &TSD,
-                             ODE_solver_Solution &Sz,
-                             ODE_solver_accuracies &tols,
-                             ODE_Solver_data &ODE_Solver_info_PDE)
+                             Temperature_Shift_Data &TSD)
 {
     double zs=SSD.zs, zin=SSD.zin;
 
@@ -316,12 +318,12 @@ void check_temperature_shift(const Step_Size_Data &SSD,
 
         if(zin>=8.0e+4 && fabs(TSD.eps)>=RP.eps_thresh)
         {
-            reset_CMB_temperature(RP, DEF, Sz, tols, ODE_Solver_info_PDE, 1);
+            TSD.do_shift=1;
             TSD.z_last_Tshift=zin;
         }
         else if(5.0e+4<zin || zin<8.0e+4)
         {
-            reset_CMB_temperature(RP, DEF, Sz, tols, ODE_Solver_info_PDE, 1);
+            TSD.do_shift=1;
             TSD.Tglast0=DEF.Get_Tg()/(1.0+zin);
             if(TSD.count_T_reset++ == 5) TSD.last_reset=1;
 
@@ -373,25 +375,25 @@ int Set_maxorder_ODE(double zin, const initial_def_PDE_vars &inp_dPDE, string mo
         if(inp_dPDE.include_photon_injection_decay && zin<1.0e+5) maxorder=4;
         if(inp_dPDE.include_photon_injection_decay && zin<1.5e+4) maxorder=3;
     }
-    else maxorder=4;
+    else maxorder=6;
     
     return maxorder;
 }
 
 //==================================================================================================
 void show_stepper_info(double zs,
-                       const ODE_PDE_info &ASD,
                        const Step_Size_Data &SSD,
                        const Solver_Run_parameters &RP,
                        const Temperature_Shift_Data &TSD,
-                       const General_Solution_info &Sol_info_z)
+                       const ODE_PDE_info &ASD,
+                       const General_Solution_info &SI)
 {
     inputs_def_PDE settings=ASD.V.inputs;
 
     //================================================================================
     if(RP.show_messages>=3)
 
-        show_message_temperature_shift(zs, SSD.zout, ASD.V, RP, TSD, Sol_info_z);
+        show_message_temperature_shift(zs, SSD.zout, ASD.V, RP, TSD, SI);
 
     //================================================================================
     // some general info from run
@@ -399,21 +401,21 @@ void show_stepper_info(double zs,
     if(RP.show_messages>=1)
     {
         cout << "\n ====================================================="
-        << "===================================================== \n" << endl;
+             << "===================================================== \n" << endl;
 
         cout << " z= " << SSD.zout
-        << " DG21_G21= " << Sol_info_z.DN_N_ints
-        << " DG31_G31= " << Sol_info_z.Drho_rho_ints
-        << " xinj= " << settings.initial.xinj
-        << " x_dec= " << settings.initial.x_dec << endl;
+             << " DG21_G21= " << SI.DN_N_ints
+             << " DG31_G31= " << SI.Drho_rho_ints
+             << " xinj= " << settings.initial.xinj
+             << " x_dec= " << settings.initial.x_dec << endl;
 
         cout << " DT_Tg_shift= " << ASD.V.Get_DT_Tg_shift_tot()
-        << " DTg_Tz_in= " << ASD.V.Get_DTg_Tz_i()
-        << " DTg_N_Tz_in= " << ASD.V.Get_DTg_N_Tz_i()
-        << " DN_N_i= " << settings.initial.DN_N_inj << endl;
+             << " DTg_Tz_in= " << ASD.V.Get_DTg_Tz_i()
+             << " DTg_N_Tz_in= " << ASD.V.Get_DTg_N_Tz_i()
+             << " DN_N_i= " << settings.initial.DN_N_inj << endl;
 
         cout << "\n ====================================================="
-        << "===================================================== " << endl;
+             << "===================================================== " << endl;
     }
 
     if(RP.show_messages>=5) wait_f_r();
