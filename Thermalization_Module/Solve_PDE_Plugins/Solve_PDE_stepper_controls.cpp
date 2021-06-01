@@ -344,15 +344,15 @@ void show_message_temperature_shift(double zs, double zout,
     double y_upper=DEF.Dnx.back();
 
     cout << " " << zs << " --> " << zout << " # " << RP.output_count
-    << " " << y_lower << " " << y_upper
+         << " " << y_lower << " " << y_upper
          << " " << DEF.Drho << " " << GSI.Te
-    << scientific
-    << "\n Teff = " << DEF.Get_Tg_eff_rho()
-    << " TeffN = " << DEF.Get_Tg_eff_N()
-    << " Tgin0 = " << TSD.Tgin0 << " Tglast0 " << TSD.Tglast0
-    << " Tz0  = " << GSI.Tz/(1.0+zout)
-    << "\n DTgin0 = " << TSD.DTgin0 << " DTgcurr0 = " << TSD.DTgcurr0
-    << endl;
+         << scientific
+         << "\n Teff = " << DEF.Get_Tg_eff_rho()
+         << " TeffN = " << DEF.Get_Tg_eff_N()
+         << " Tgin0 = " << TSD.Tgin0 << " Tglast0 " << TSD.Tglast0
+         << " Tz0  = " << GSI.Tz/(1.0+zout)
+         << "\n DTgin0 = " << TSD.DTgin0 << " DTgcurr0 = " << TSD.DTgcurr0
+         << endl;
 
     return;
 }
@@ -366,17 +366,13 @@ int Set_maxorder_ODE(double zin, const initial_def_PDE_vars &inp_dPDE, string mo
 {
     int maxorder=6;                                // maximal order of implicit scheme
 
-    if(mode=="PDE")
-    {
-        if(inp_dPDE.include_Lyc_absorption && zin<1.0e+5) maxorder=4;
-        if(inp_dPDE.include_Lyc_absorption && zin<1.0e+4) maxorder=3;
-        if(inp_dPDE.include_Lyc_absorption && zin<5.0e+3) maxorder=2;
+    if(inp_dPDE.include_Lyc_absorption && zin<1.0e+5) maxorder=4;
+    if(inp_dPDE.include_Lyc_absorption && zin<1.0e+4) maxorder=3;
+    if(inp_dPDE.include_Lyc_absorption && zin<5.0e+3) maxorder=2;
 
-        if(inp_dPDE.include_photon_injection_decay && zin<1.0e+5) maxorder=4;
-        if(inp_dPDE.include_photon_injection_decay && zin<1.5e+4) maxorder=3;
-    }
-    else maxorder=6;
-    
+    if(inp_dPDE.include_photon_injection_decay && zin<1.0e+5) maxorder=4;
+    if(inp_dPDE.include_photon_injection_decay && zin<1.5e+4) maxorder=3;
+
     return maxorder;
 }
 

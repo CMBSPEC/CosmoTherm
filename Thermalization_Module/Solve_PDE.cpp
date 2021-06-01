@@ -518,7 +518,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     //==============================================================================================
     // Request various solutions
     //==============================================================================================
-    int nSols=2;
+    int nSols=1;
     vector<All_Runtime_Data> ARD(nSols);
 
     //----------------------------------------------------------------------------------------------
@@ -528,10 +528,10 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     ARD[0].ASD.V.DH.init("Total Signal", 0);
 //    ARD[0].ASD.V.DH.init("Total Signal (shifted)", 1);
 
-//    ARD[1].ASD.mode="SS_C";
-    ARD[1].ASD.mode="exact";
-//    ARD[1].ASD.mode="exact-Msc";
-    ARD[1].ASD.V.DH.init("Total Signal (exact)", 0);
+////    ARD[1].ASD.mode="SS_C";
+//    ARD[1].ASD.mode="exact";
+////    ARD[1].ASD.mode="exact-Msc";
+//    ARD[1].ASD.V.DH.init("Total Signal (exact)", 0);
 
     //----------------------------------------------------------------------------------------------
     // reference set used for common info of all sets
@@ -654,14 +654,14 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
         SSD.set_time_fac(ASD_ref.V);
 
         //--------------------------------------------------------------------------------
-        // control overshooting [no overshooting for zcrit == zout]
-        //--------------------------------------------------------------------------------
-        SSD.Set_zcrit_ODE(inp_dPDE, RP);
-
-        //--------------------------------------------------------------------------------
         // set redshift variables
         //--------------------------------------------------------------------------------
         SSD.update_Solver_Timestep();
+
+        //--------------------------------------------------------------------------------
+        // control overshooting [no overshooting for zcrit == zout]
+        //--------------------------------------------------------------------------------
+        SSD.Set_zcrit_ODE(inp_dPDE, RP);
 
         if(RP.show_messages>=2) SSD.show();
 
