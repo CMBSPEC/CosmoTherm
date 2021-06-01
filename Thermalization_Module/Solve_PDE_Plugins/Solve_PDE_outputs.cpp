@@ -5,6 +5,8 @@
 //==================================================================================================
 struct File_outputs
 {
+    string path, exten;
+
     bool save_final_spec;
     bool save_temp_sol;
     bool save_Xi_Drho_sol;
@@ -25,9 +27,14 @@ struct File_outputs
     // default values
     File_outputs()
     {
+        path="./";
+        exten="";
         save_final_spec=1;
         save_temp_sol=save_Xi_Drho_sol=save_rest=save_Xe_etc=save_Lyc_info=0;
     }
+
+    void open_files();
+    void close_files();
 };
 
 //==================================================================================================
@@ -42,38 +49,42 @@ void open_file(ofstream &f, string fname, int prec)
     return;
 }
 
-void open_files_SPDE(string path, string exten, File_outputs &outs)
+void File_outputs::open_files()
 {
+    File_outputs &outs=*this;
+
     if(outs.save_final_spec)
-        open_file(outs.Dn_file, path+"Dn"+exten, 16);
+        open_file(outs.Dn_file, outs.path+"Dn"+outs.exten, 16);
 
     if(outs.save_temp_sol)
     {
-        open_file(outs.Te_file, path+"Temperatures"+exten, 16);
-        open_file(outs.ye_file, path+"ye"+exten, 16);
+        open_file(outs.Te_file, outs.path+"Temperatures"+outs.exten, 16);
+        open_file(outs.ye_file, outs.path+"ye"+outs.exten, 16);
     }
 
     if(outs.save_Xi_Drho_sol)
     {
-        open_file(outs.rho_file, path+"Energies"+exten, 16);
-        open_file(outs.Xi_file, path+"Xi"+exten, 16);
+        open_file(outs.rho_file, outs.path+"Energies"+outs.exten, 16);
+        open_file(outs.Xi_file, outs.path+"Xi"+outs.exten, 16);
     }
     
     if(outs.save_rest)
-        open_file(outs.f_z_file, path+"functions_z"+exten, 16);
+        open_file(outs.f_z_file, outs.path+"functions_z"+outs.exten, 16);
     
     if(outs.save_Xe_etc)
-        open_file(outs.Xe_file, path+"Xe_Xp_etc"+exten, 16);
+        open_file(outs.Xe_file, outs.path+"Xe_Xp_etc"+outs.exten, 16);
 
-    //open_file(outs.DXi_file, path+"Xi_Sols"+exten, 16);
+    //open_file(outs.DXi_file, outs.path+"Xi_Sols"+outs.exten, 16);
 
-    if(outs.save_Lyc_info) open_file(outs.Lyc_file, path+"Lyc_Info"+exten, 16);
+    if(outs.save_Lyc_info) open_file(outs.Lyc_file, outs.path+"Lyc_Info"+outs.exten, 16);
 
     return;
 }
 
-void close_files_SPDE(File_outputs &outs)
+void File_outputs::close_files()
 {
+    File_outputs &outs=*this;
+
     if(outs.save_final_spec) outs.Dn_file.close();
     
     if(outs.save_temp_sol)

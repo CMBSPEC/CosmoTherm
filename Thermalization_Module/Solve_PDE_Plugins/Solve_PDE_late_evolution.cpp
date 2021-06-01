@@ -80,7 +80,7 @@ void Solve_History_late(double zin, double zout,
         ODE_Solver_Solve_history(zs, ze, abs(ze-zs), abs(ze-zs), Sz_late, ODE_Solver_info_late);
 
         //for(int i=0; i<nx; i++) DDn[i]=DS_out.Dn[i]-DS_in.Dn[i];
-        //output_Grace(zs, 0, settings, DS_in.x, DS_in.Dn, DDn, DS_in.x, DDn, DDn, "", 1, 1, "");
+        //output_Grace(zs, 0, settings, DS_in.x, DS_in.Dn, DDn, DS_in.x, DDn, DDn, 1, 1, "", "");
         //wait_f_r();
 
         zs=ze;

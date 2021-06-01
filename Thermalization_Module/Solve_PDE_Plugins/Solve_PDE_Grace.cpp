@@ -732,7 +732,8 @@ void plot_solution_DT(int m,
 void output_Grace_high_frequency_case(double zout, bool write_to_disk,
                                       const vars_PDE_def &DEF,
                                       const vector<Solution_Data *> &Sols,
-                                      string exten, int output_count, int Te_mode, string path)
+                                      int output_count, int Te_mode,
+                                      string path, string exten)
 {
     //==============================================================================================
     GracePrintf("FOCUS G0");
@@ -909,8 +910,8 @@ void output_Grace_high_frequency_case(double zout, bool write_to_disk,
 void output_Grace_normal_output(double zout, bool write_to_disk,
                                 const vars_PDE_def &DEF,
                                 const vector<Solution_Data *> &Sols,
-                                string exten, int output_count,
-                                int Te_mode, string path)
+                                int output_count, int Te_mode,
+                                string path, string exten)
 {
     //==============================================================================================
     // Title with redshift info (just for Graph 0)
@@ -1019,15 +1020,15 @@ void output_Grace_normal_output(double zout, bool write_to_disk,
 void output_Grace(double zout, bool write_to_disk,
                   const vars_PDE_def &DEF,
                   const vector<Solution_Data *> &Sols,
-                  string exten, int output_count,
-                  int Te_mode, string path)
+                  int output_count, int Te_mode,
+                  string path, string exten)
 {
     if(DEF.x.back()>160.0 && DEF.inputs.initial.include_photon_injection_decay)
         output_Grace_high_frequency_case(zout, write_to_disk, DEF, Sols,
-                                         exten, output_count, Te_mode, path);
+                                         output_count, Te_mode, path, exten);
 
     else output_Grace_normal_output(zout, write_to_disk, DEF, Sols,
-                                    exten, output_count, Te_mode, path);
+                                    output_count, Te_mode, path, exten);
 
     //if(zout < 2000.0) wait_f_r();
     //wait_f_r();

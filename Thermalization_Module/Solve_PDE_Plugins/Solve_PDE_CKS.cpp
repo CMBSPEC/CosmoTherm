@@ -71,25 +71,27 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE,
     if(inp_SPDE.write_outputs>=3) outputs.save_Xi_Drho_sol=1;
     if(inp_SPDE.write_outputs> 3) outputs.save_rest=1;
 
+    //----------------------------------------------------------------------------------------------
+    // extension for filename
+    //----------------------------------------------------------------------------------------------
+    string exten=".CRS_damping";
+    
+    exten+=addname;
+
+    outputs.path=path; outputs.exten=exten;
+
     //==============================================================================================
     // output for Grace
     //==============================================================================================
     bool output_spec=inp_SPDE.Grace_file_save;  // output spectrum to file (folder ./temp/Sol/)
     int output_step_spec=1;                     // defines steps between outputs to limit file number
-    
+
 #ifdef GRACE_DEFINED
     bool output_GRACE=inp_SPDE.Grace_video;         // to show movie or not
     bool write_JPEG_GRACE=inp_SPDE.Grace_JPEG_save; // write files to disk (in ./temp/JPEG/)
     int GR_output_step=1;                           // how many steps are shown in movie
 #endif
 
-    //==============================================================================================
-    // extension for filename
-    //==============================================================================================
-    string exten=".CRS_damping";
-    
-    exten+=addname;
-    
     //==============================================================================================
     // filenames for source functions
     //==============================================================================================
@@ -104,9 +106,9 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE,
     sources[5]=path_f+"/Modules/Dissipation_Sources/out1.dat";
     load_source_functions(Axi, sources);
 */    
-    //==============================================================================================
+    //----------------------------------------------------------------------------------------------
     // load source terms according to CKS2012
-    //==============================================================================================
+    //----------------------------------------------------------------------------------------------
 //    load_source_functions_all(Axi, path_f+"/Modules/Dissipation_Sources/Sources.nS_0.96.nrun_0.dat");
 //    load_source_functions_all(Axi, path_f+"/Modules/Dissipation_Sources/Sources.nS_0.96.nrun_m0.0336.dat");
 //    load_source_functions_all(Axi, path_f+"/Modules/Dissipation_Sources/Sources.nS_0.96.nrun_m0.0265.dat");
@@ -139,7 +141,7 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE,
     // Solve for total energetics
     //==============================================================================================
     if(RP.solve_g_energetics)
-        Drho_rho=Solve_global_energetics(zs, ze, cosm, path, exten, startup, outputs.save_rest, 0);
+        Drho_rho=Solve_global_energetics(zs, ze, cosm, startup, outputs.save_rest, path, exten, 0);
 
     //==============================================================================================
     // Setup initial variables for PDE setup routine; here also the initial spectrum is computed.
@@ -177,7 +179,7 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE,
     //==============================================================================================
     ofstream Dn_file, rho_file, rho_z_file, f_z_file;
     
-    open_files_SPDE(path, exten, outputs);
+    outputs.open_files();
     
     //==============================================================================================
     // output simple redshift dependent functions
@@ -261,7 +263,7 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE,
             output_Grace(zout, write_JPEG_GRACE, RTVars,
                          Sol_D.x, Sz.y, Sz.y,
                          Sol_D.x, Sz.y, Sz.y,
-                         exten, output_count, 6, path);
+                         output_count, 6, path, exten);
 #endif
         
         output_count++;
@@ -289,7 +291,7 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE,
 	if(output_GRACE && GraceIsOpen()) GraceClose();
 #endif
     
-    close_files_SPDE(outputs);
+    outputs.close_files();
 
     return;
 }

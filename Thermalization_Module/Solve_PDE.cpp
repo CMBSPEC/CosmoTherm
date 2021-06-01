@@ -222,6 +222,22 @@ void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col, void *p)
     return;
 }
 
+//==================================================================================================
+//
+// all runtime data required to perform calculation
+//
+//==================================================================================================
+struct All_Runtime_Data
+{
+    ODE_PDE_info ASD;
+    ODE_solver_Solution Sz;
+    ODE_solver_accuracies tols;
+    ODE_Solver_data ODE_info;
+
+    General_Solution_info Sol_info_z;
+    Temperature_Shift_Data TSD;
+    Step_Size_Data SSD;
+};
 
 //==================================================================================================
 //
@@ -251,7 +267,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     // locally used variables (for conveniences)
     //==============================================================================================
     initial_def_PDE_vars inp_dPDE=inp_SPDE.def_PDE_vars;
-    Solver_Run_parameters RP=inp_SPDE.RP; // use copy of initial Solver run parameters
+    Solver_Run_parameters RP=inp_SPDE.RP;               // use copy of initial Solver run parameters
     
     int hmode=inp_dPDE.heating_mode;
     double zs=inp_SPDE.zs, ze=inp_SPDE.ze;
@@ -280,21 +296,9 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     if(inp_dPDE.evolve_Xe) outputs.save_Xe_etc=1;
     if(inp_dPDE.include_Lyc_absorption) outputs.save_Lyc_info=1;
 
-    //==============================================================================================
-	// output for Grace
-    //==============================================================================================
-    bool output_spec=inp_SPDE.Grace_file_save;  // output spectrum to file (folder ./temp/Sol/)
-    int output_step_spec=1;                     // defines steps between outputs to limit file number
-    
-#ifdef GRACE_DEFINED
-	bool output_GRACE=inp_SPDE.Grace_video;         // to show movie or not
-    bool write_JPEG_GRACE=inp_SPDE.Grace_JPEG_save; // write files to disk (in ./temp/JPEG/)
-	int GR_output_step=1;                           // how many steps are shown in movie
-#endif
-    
-    //==============================================================================================
+    //----------------------------------------------------------------------------------------------
     // extension for filename
-    //==============================================================================================
+    //----------------------------------------------------------------------------------------------
     string path=inp_SPDE.path, exten="";
     
     if(hmode==0) exten=".cooling";
@@ -311,9 +315,22 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
 
     if(inp_dPDE.include_photon_injection_decay) exten+=".photon_inj";
         
-    exten+=".PDE_ODE";
     exten+=inp_SPDE.addname;
+
+    outputs.path=path; outputs.exten=exten;
     
+    //==============================================================================================
+    // output for Grace
+    //==============================================================================================
+    bool output_spec=inp_SPDE.Grace_file_save;  // output spectrum to file (folder ./temp/Sol/)
+    int output_step_spec=1;                     // defines steps between outputs to limit file number
+
+#ifdef GRACE_DEFINED
+    bool output_GRACE=inp_SPDE.Grace_video;         // to show movie or not
+    bool write_JPEG_GRACE=inp_SPDE.Grace_JPEG_save; // write files to disk (in ./temp/JPEG/)
+    int GR_output_step=1;                           // how many steps are shown in movie
+#endif
+
     //==============================================================================================
 	// load dQ/dz/rho from file
     //==============================================================================================
@@ -324,13 +341,13 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     
     if(hmode==6 || hmode==9) RP.solve_g_energetics=0;
 
-    //==============================================================================================
+    //----------------------------------------------------------------------------------------------
     // Solve for total energetics to set several initial values
-    //==============================================================================================
+    //----------------------------------------------------------------------------------------------
     double Drho_rho=1.0e+300;
 
     if(RP.solve_g_energetics)
-        Drho_rho=Solve_global_energetics(zs, ze, cosm, path, exten, startup, outputs.save_rest, 0);
+        Drho_rho=Solve_global_energetics(zs, ze, cosm, startup, outputs.save_rest, path, exten, 0);
 
     //==============================================================================================
     // Setup memory and initial grid, as well as the ODE solver
@@ -341,6 +358,9 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     vector<ODE_solver_accuracies> tols(nSols);
     vector<ODE_Solver_data> ODE_info(nSols);
 
+    //----------------------------------------------------------------------------------------------
+    // select setup
+    //----------------------------------------------------------------------------------------------
     ASD[0].mode="PDE";
     ASD[0].V.DH.init("Total Signal", 0);
 //    ASD[0].V.DH.init("Total Signal (shifted)", 1);
@@ -350,6 +370,9 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
 //    ASD[1].mode="exact-Msc";
     ASD[1].V.DH.init("Total Signal (kernel)", 0);
 
+    //----------------------------------------------------------------------------------------------
+    // initialize each case
+    //----------------------------------------------------------------------------------------------
     for(int k=0; k<nSols; k++)
         initialize_all(Drho_rho, hmode, startup, inp_SPDE, cosm, ASD[k], Sz[k], tols[k], ODE_info[k]);
 
@@ -417,7 +440,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     //==============================================================================================
     // open files for main outputs
     //==============================================================================================
-    open_files_SPDE(path, exten, outputs);
+    outputs.open_files();
 
     //==============================================================================================
     // output simple redshift dependent functions
@@ -436,7 +459,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     if (!(RP.output_count%GR_output_step) && output_GRACE && GraceIsOpen())
         
         output_Grace(zs, write_JPEG_GRACE, ASD[0].V, all_sets,
-                     exten, RP.output_count, hmode, path);
+                     RP.output_count, hmode, path, exten);
 #endif
     
     cout << " Entering PDE run. " << endl;
@@ -558,7 +581,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
         if (!(RP.output_count%GR_output_step) && output_GRACE && GraceIsOpen())
             
             output_Grace(SSD.zout, write_JPEG_GRACE, ASD[0].V, all_sets,
-                         exten, RP.output_count, hmode, path);
+                         RP.output_count, hmode, path, exten);
 #endif
         
         RP.output_count++;
@@ -668,7 +691,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     }
 #endif
     
-    close_files_SPDE(outputs);
+    outputs.close_files();
     
     //==============================================================================================
 	// reset global pointers

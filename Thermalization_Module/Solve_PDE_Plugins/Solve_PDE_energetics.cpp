@@ -4,9 +4,8 @@
 //
 //==================================================================================================
 double Solve_global_energetics(double zs, double ze, Cosmos &cosm,
-                               string path, string endname,
                                inputs_def_PDE &startup,
-                               bool write_file,
+                               bool write_file, string path, string endname,
                                bool Sac_on)
 {
     cout << " Computing solution for total energetics of the Universe. " << endl;
