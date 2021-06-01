@@ -379,4 +379,47 @@ int Set_maxorder_ODE(double zin, const initial_def_PDE_vars &inp_dPDE, string mo
 }
 
 //==================================================================================================
+void show_stepper_info(double zs,
+                       const ODE_PDE_info &ASD,
+                       const Step_Size_Data &SSD,
+                       const Solver_Run_parameters &RP,
+                       const Temperature_Shift_Data &TSD,
+                       const General_Solution_info &Sol_info_z)
+{
+    inputs_def_PDE settings=ASD.V.inputs;
+
+    //================================================================================
+    if(RP.show_messages>=3)
+
+        show_message_temperature_shift(zs, SSD.zout, ASD.V, RP, TSD, Sol_info_z);
+
+    //================================================================================
+    // some general info from run
+    //================================================================================
+    if(RP.show_messages>=1)
+    {
+        cout << "\n ====================================================="
+        << "===================================================== \n" << endl;
+
+        cout << " z= " << SSD.zout
+        << " DG21_G21= " << Sol_info_z.DN_N_ints
+        << " DG31_G31= " << Sol_info_z.Drho_rho_ints
+        << " xinj= " << settings.initial.xinj
+        << " x_dec= " << settings.initial.x_dec << endl;
+
+        cout << " DT_Tg_shift= " << ASD.V.Get_DT_Tg_shift_tot()
+        << " DTg_Tz_in= " << ASD.V.Get_DTg_Tz_i()
+        << " DTg_N_Tz_in= " << ASD.V.Get_DTg_N_Tz_i()
+        << " DN_N_i= " << settings.initial.DN_N_inj << endl;
+
+        cout << "\n ====================================================="
+        << "===================================================== " << endl;
+    }
+
+    if(RP.show_messages>=5) wait_f_r();
+
+    return;
+}
+
+//==================================================================================================
 //==================================================================================================

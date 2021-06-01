@@ -460,6 +460,53 @@ void output_solution_with_analytics(int output_count, string path, string endnam
 }
 
 //==================================================================================================
+void output_all_files(File_outputs &outputs,
+                      bool output_spec, int output_step_spec,
+                      const vars_PDE_def &V,
+                      const Step_Size_Data &SSD,
+                      const Solver_Run_parameters &RP,
+                      const General_Solution_info &Sol_info,
+                      string path, string exten)
+{
+    if(outputs.save_temp_sol)
+    {
+        output_temperature_solution(outputs.Te_file, Sol_info, V);
+        output_ye_solution(outputs.ye_file, Sol_info);
+    }
+
+    if(outputs.save_Xi_Drho_sol)
+    {
+        output_rho_solution(outputs.rho_file, SSD.zout, V);
+        output_Xi_solution(outputs.Xi_file, SSD.zout, V);
+    }
+
+    //================================================================================
+    // output extra equations solution
+    //================================================================================
+    if(outputs.save_Xe_etc)
+
+        output_Xi_solution_full(outputs.Xe_file, Sol_info, RP, V);
+
+    //================================================================================
+    // output info about lyc
+    //================================================================================
+    if(outputs.save_Lyc_info)
+
+        output_Lyc_info(outputs.Lyc_file, SSD.zout, V);
+
+    //================================================================================
+    // write spectral distortion
+    //================================================================================
+    if(output_spec && !(RP.output_count%output_step_spec))
+    {
+        output_solution(RP.output_count, path, exten, Sol_info, V);
+        output_solution_with_analytics(RP.output_count, path, exten, Sol_info, V);
+    }
+
+    return;
+}
+
+//==================================================================================================
 //==================================================================================================
 //
 // Below are non-standard function with lots of commented outputs for figure.

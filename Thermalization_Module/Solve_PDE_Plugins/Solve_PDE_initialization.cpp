@@ -314,20 +314,19 @@ void initialize_all(double Drho_rho, int hmode,
                     ODE_Solver_data &ODE_Solver_info)
 {
     double zs=inp.zs, ze=inp.ze;
-    void (*fcn)(int *neq, double *z, double *y, double *f, int col, void *p)=NULL;
 
     ASD.V.nODE=1+(startup.initial.evolve_Xe ? 3 : 0); // add three equations [HI, HeI and HeII]
 
     if(ASD.mode=="PDE")
     {
-        fcn=fcn_jac_PDE;
+        ASD.fcn=fcn_jac_PDE;
 
         if(hmode!=9) init_PDE_memory_and_grid(ASD.V, inp);
         else init_PDE_memory_and_grid_phot_inj(ASD.V, inp);
     }
     else if(ASD.mode=="exact" || ASD.mode=="exact-Msc" || ASD.mode=="SS_C")
     {
-        fcn=fcn_jac_CSpack;
+        ASD.fcn=fcn_jac_CSpack;
 
         init_PDE_memory_and_grid_log(ASD.V, inp);
 
@@ -368,7 +367,7 @@ void initialize_all(double Drho_rho, int hmode,
     else if(ASD.mode=="exact" || ASD.mode=="SS_C")
     { ASD.V.nODE+=ASD.V.nx; ASD.V.neq=ASD.V.nODE; }
 
-    ODE_Solver_set_up_solution_and_memory(Sz, tols, ODE_Solver_info, fcn, inp.RP.num_jac_PDE);
+    ODE_Solver_set_up_solution_and_memory(Sz, tols, ODE_Solver_info, ASD.fcn, inp.RP.num_jac_PDE);
 
     return;
 }
