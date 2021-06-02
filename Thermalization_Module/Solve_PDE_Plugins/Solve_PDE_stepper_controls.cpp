@@ -22,7 +22,6 @@ struct Temperature_Shift_Data
         Tglast0 =DEF.Get_Tg()/(1.0+zs);
         DTgin0  =(DEF.Get_Tg()-DEF.Get_Tz())/(1.0+zs);
         DTgcurr0=DEF.Get_DTg_eff_N()/(1.0+zs);
-
         do_shift=0;
     }
 
@@ -256,12 +255,12 @@ struct Step_Size_Data
     void show()
     {
         cout << "\n Step_Size_Data::show(): " << endl
-        << scientific
-        << " zs= " << zs << " ze= " << ze
-        << "\n zin= " << zin << " zout= " << zout
-        << "\n dz_z_curr = " << dz_z_curr << " dz_z = " << dz_z
-        << "\n Dzmin = " << Dzmin << " Dzmax = " << Dzmax << " zcrit= " << zcrit
-        << endl << endl;
+             << scientific
+             << " zs= " << zs << " ze= " << ze
+             << "\n zin= " << zin << " zout= " << zout
+             << "\n dz_z_curr = " << dz_z_curr << " dz_z = " << dz_z
+             << "\n Dzmin = " << Dzmin << " Dzmax = " << Dzmax << " zcrit= " << zcrit
+             << endl << endl;
     }
 };
 
@@ -305,9 +304,8 @@ void check_temperature_shift(const Step_Size_Data &SSD,
     double zs=SSD.zs, zin=SSD.zin;
 
     TSD.DTgcurr0=DEF.Get_DTg_eff_N()/(1.0+zin);
-    TSD.eps=fabs(TSD.DTgcurr0*(1.0+zin)/DEF.Get_Tg()
-                 // x exp(x)/(exp(x)-1)^2
-                 *nG_func(DEF.x5())/(1.0e-50+DEF.Dnx5()));
+    // use G(x) = x exp(x)/(exp(x)-1)^2 for estimate of precision
+    TSD.eps=fabs(TSD.DTgcurr0*(1.0+zin)/DEF.Get_Tg()*nG_func(DEF.x5())/(1.0e-50+DEF.Dnx5()));
 
     //================================================================================
     // remove temperature shift if deemed best

@@ -623,7 +623,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
                      RP.output_count, hmode, path, exten);
 #endif
     
-    cout << " Entering PDE run. " << endl;
+    cout << " Entering main run. " << endl;
 
     //==============================================================================================
     //

@@ -532,7 +532,8 @@ void vars_PDE_def::reinitialize_vars_PDE_def(double zrein, vector<double> &ya, b
     //==============================================================================================
     if(show_mess)
     {
-        cout << " shifted temperature Tg = " << Tg  << " Te= " << Te
+        cout << " shifted temperature at z= " << zrein
+             << " Tg = " << Tg  << " Te= " << Te
              << " Te/Tg= " << rho << " Drho==DTe/Tg = " << Drho
              << " DTref_Tg= " << DTref_Tg
              << " DT_Tg_shift = " << (Drho-DTref_Tg)/(1.0+DTref_Tg)
