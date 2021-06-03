@@ -119,6 +119,8 @@ void Integral_weights_logx(vector<double> &xarr, vector<double> &Int_wi)
 //==================================================================================================
 struct Integral_Info_Mij
 {
+    int i, k; // k== 0, 1
+    const vector<double> *xa;
     double theta, om0, theta_g;
     double (*kernel)(double omega0, double omega, double theta);
     Kernel_representation *KR;
@@ -126,6 +128,7 @@ struct Integral_Info_Mij
 
     Integral_Info_Mij()
     {
+        xa=NULL;
         kernel=NULL;
         KR=NULL;
         add_stim=0;
@@ -153,6 +156,14 @@ void Get_oml_omu(int i, const vector<double> &xa, double theta, double &oml, dou
     return;
 }
 
+double Weight_Polynomial(int i, int k, double x, const vector<double> &xa)
+{
+    //return 1.0;
+    if(k==0) return 1.0;
+    if(k==1) return (x-xa[i])/(xa[i+1]-xa[i-1]);
+    return 0.0;
+}
+
 //==================================================================================================
 double dMij_bin_averaged(double om, void *p)
 {
@@ -160,14 +171,18 @@ double dMij_bin_averaged(double om, void *p)
 
     double stim=(d.add_stim ? one_minus_exp_mx(d.om0/d.theta_g)/one_minus_exp_mx(om/d.theta_g) : 1.0);
 
-    return d.kernel(d.om0, om, d.theta) * stim;
+    return d.kernel(d.om0, om, d.theta) * stim * Weight_Polynomial(d.i, d.k, om/d.theta_g, *d.xa);
 }
 
-double Mij_bin_averaged(double om0, double oml, double omp, double omu, double theta,
+double Mij_bin_averaged(int i, int k, const vector<double> &xa,
+                        double om0, double oml, double omp, double omu, double theta,
                         double (*kernel)(double omega0, double omega, double theta),
                         bool add_stim=0)
 {
     Integral_Info_Mij d;
+    d.i=i;
+    d.k=k;
+    d.xa=&xa;
     d.theta=theta;
     d.om0=om0;
     d.theta_g=theta;
@@ -178,7 +193,7 @@ double Mij_bin_averaged(double om0, double oml, double omp, double omu, double t
     double epsrel=1.0e-6, epsabs=1.0e-50;
     double r=0.0;
 
-    if(a<om0 && om0<b)
+    if(a<om0 && om0<b) // split integral across cusp...
     {
         r=Integrate_using_Patterson_adaptive(a, om0, epsrel, epsabs, dMij_bin_averaged, &d);
         r+=Integrate_using_Patterson_adaptive(om0, b, epsrel, epsabs, dMij_bin_averaged, &d);
@@ -195,25 +210,31 @@ double dMij_bin_averaged_KR(double om, void *p)
 
     double stim=(d.add_stim ? one_minus_exp_mx(d.om0/d.theta_g)/one_minus_exp_mx(om/d.theta_g) : 1.0);
 
-    return d.KR->Kernel(om) * stim;
+    return d.KR->Kernel(om) * stim * Weight_Polynomial(d.i, d.k, om/d.theta_g, *d.xa);
 }
 
-double Mij_bin_averaged(double om0, double oml, double omp, double omu, double theta,
+double Mij_bin_averaged(int i, int k, const vector<double> &xa,
+                        double om0, double oml, double omp, double omu, double theta,
                         Kernel_representation &KR,
                         bool add_stim=0)
 {
     Integral_Info_Mij d;
+    d.i=i;
+    d.k=k;
+    d.xa=&xa;
     d.theta=theta;
     d.om0=om0;
     d.theta_g=theta;
     d.KR=&KR;
     d.add_stim=add_stim;
 
-    double a=oml, b=omu;
+    double a=max(oml, KR.Get_omega_min()), b=min(omu, KR.Get_omega_max());
     double epsrel=1.0e-6, epsabs=1.0e-50;
     double r=0.0;
 
-    if(a<om0 && om0<b)
+    if(a>=b) return 0.0;
+
+    if(a<om0 && om0<b) // split integral across cusp...
     {
         r=Integrate_using_Patterson_adaptive(a, om0, epsrel, epsabs, dMij_bin_averaged_KR, &d);
         r+=Integrate_using_Patterson_adaptive(om0, b, epsrel, epsabs, dMij_bin_averaged_KR, &d);
@@ -405,6 +426,27 @@ void compute_scattering_matrix(const vector<double> &xarr, double theta,
 // epsilon: optional parameter to compress matrix density [eps<1.0e-4 recommended]
 // add_stim: optional parameter to add stimulated scattering effect in blackbody radiation field
 //==================================================================================================
+void fill_Msc_bin_averaged(int i, int j, const vector<double> &xarr, double theta,
+                           vector<vector<double> > &Msc,
+                           vector<Kernel_representation> &KR)
+{
+    double om0=xarr[i]*theta, oml, omp=xarr[j]*theta, omu;
+
+    // get limits of frequency bing
+    Get_oml_omu(j, xarr, theta, oml, omu);
+
+    Msc[i][j]+=Mij_bin_averaged(j, 0, xarr, om0, oml, omp, omu, theta, KR[i]);
+
+    if(j>0 && j<(int)xarr.size()-1)
+    {
+        double Mtemp=Mij_bin_averaged(j, 1, xarr, om0, oml, omp, omu, theta, KR[i]);
+        Msc[i][j+1]+=Mtemp;
+        Msc[i][j-1]-=Mtemp;
+    }
+
+    return;
+}
+
 void compute_scattering_matrix_bin_averaged(const vector<double> &xarr, double theta,
                                             vector<vector<double> > &Msc,
                                             string type,
@@ -455,33 +497,19 @@ void compute_scattering_matrix_bin_averaged(const vector<double> &xarr, double t
         // reset matrix
         for(int j=0; j<npx; j++) Msc[i][j]=0.0;
 
-        double om0=xarr[i]*theta, oml, omu;
-
         // diagonal element for reference
-        Get_oml_omu(i, xarr, theta, oml, omu);
-        //Msc[i][i]=Mij_bin_averaged(om0, oml, om0, omu, theta, kernel);
-        Msc[i][i]=Mij_bin_averaged(om0, oml, om0, omu, theta, KR[i]);
+        fill_Msc_bin_averaged(i, i, xarr, theta, Msc, KR);
 
         for(int j=i+1; j<npx; j++) //xp>x
         {
-            double omp=xarr[j]*theta;
-
-            // P(nu-->nu') here for all pairs i == col and j == row
-            Get_oml_omu(j, xarr, theta, oml, omu);
-            //Msc[i][j]=Mij_bin_averaged(om0, oml, omp, omu, theta, kernel);
-            Msc[i][j]=Mij_bin_averaged(om0, oml, omp, omu, theta, KR[i]);
+            fill_Msc_bin_averaged(i, j, xarr, theta, Msc, KR);
 
             if(abs(Msc[i][j]/Msc[i][i])<epsilon) break;
         }
 
         for(int j=i-1; j>=0; j--) //xp<x
         {
-            double omp=xarr[j]*theta;
-
-            // P(nu-->nu') here for all pairs i == col and j == row
-            Get_oml_omu(j, xarr, theta, oml, omu);
-            //Msc[i][j]=Mij_bin_averaged(om0, oml, omp, omu, theta, kernel);
-            Msc[i][j]=Mij_bin_averaged(om0, oml, omp, omu, theta, KR[i]);
+            fill_Msc_bin_averaged(i, j, xarr, theta, Msc, KR);
 
             if(abs(Msc[i][j]/Msc[i][i])<epsilon) break;
         }
