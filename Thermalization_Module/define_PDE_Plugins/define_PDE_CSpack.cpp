@@ -54,7 +54,8 @@ void fcn_jac_electron_scattering_CSpack(double zin,
     else if(fabs(SD.Thz_old/Thz-1.0)>5.0e-4)
     {
         SD.Thz_old=Thz;
-        compute_scattering_matrix(SD.x, Thz, DEF.Int_w, SD.Msc, SD.kernel, SD.kernel_eps);
+        //compute_scattering_matrix(SD.x, Thz, DEF.Int_w, SD.Msc, SD.kernel, SD.kernel_eps);
+        compute_scattering_matrix_bin_averaged(SD.x, Thz, SD.Msc, SD.kernel, SD.kernel_eps, 0);
         update_sigma_tot_etc_ODE(DEF, SD.Msc, SD);
     }
 

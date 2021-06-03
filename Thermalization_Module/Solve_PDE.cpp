@@ -524,6 +524,9 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     //----------------------------------------------------------------------------------------------
     // select setup
     //----------------------------------------------------------------------------------------------
+//    ARD[0].ASD.mode="exact";
+//    ARD[0].ASD.V.DH.init("Total Signal (exact)", 0);
+
     ARD[0].ASD.mode="PDE";
     ARD[0].ASD.V.DH.init("Total Signal", 0);
 //    ARD[0].ASD.V.DH.init("Total Signal (shifted)", 1);

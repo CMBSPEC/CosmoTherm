@@ -4,6 +4,7 @@
 //==================================================================================================
 
 #include "routines.h"
+#include "Patterson.h"
 
 #include "CSpack.h"
 #include "ODE_solver_LA.h"
@@ -116,6 +117,113 @@ void Integral_weights_logx(vector<double> &xarr, vector<double> &Int_wi)
 }
 
 //==================================================================================================
+struct Integral_Info_Mij
+{
+    double theta, om0, theta_g;
+    double (*kernel)(double omega0, double omega, double theta);
+    Kernel_representation *KR;
+    bool add_stim;
+
+    Integral_Info_Mij()
+    {
+        kernel=NULL;
+        KR=NULL;
+        add_stim=0;
+    }
+};
+
+void Get_oml_omu(int i, const vector<double> &xa, double theta, double &oml, double &omu)
+{
+    if(i==0)
+    {
+        oml=xa[0]*theta;
+        omu=xa[1]*theta;
+    }
+    else if(i==(int)xa.size()-1)
+    {
+        oml=xa[(int)xa.size()-2]*theta;
+        omu=xa[(int)xa.size()-1]*theta;
+    }
+    else
+    {
+        oml=(xa[i]+xa[i-1])/2.0*theta;
+        omu=(xa[i]+xa[i+1])/2.0*theta;
+    }
+
+    return;
+}
+
+//==================================================================================================
+double dMij_bin_averaged(double om, void *p)
+{
+    Integral_Info_Mij &d=*(Integral_Info_Mij *)p;
+
+    double stim=(d.add_stim ? one_minus_exp_mx(d.om0/d.theta_g)/one_minus_exp_mx(om/d.theta_g) : 1.0);
+
+    return d.kernel(d.om0, om, d.theta) * stim;
+}
+
+double Mij_bin_averaged(double om0, double oml, double omp, double omu, double theta,
+                        double (*kernel)(double omega0, double omega, double theta),
+                        bool add_stim=0)
+{
+    Integral_Info_Mij d;
+    d.theta=theta;
+    d.om0=om0;
+    d.theta_g=theta;
+    d.kernel=kernel;
+    d.add_stim=add_stim;
+
+    double a=oml, b=omu;
+    double epsrel=1.0e-6, epsabs=1.0e-50;
+    double r=0.0;
+
+    if(a<om0 && om0<b)
+    {
+        r=Integrate_using_Patterson_adaptive(a, om0, epsrel, epsabs, dMij_bin_averaged, &d);
+        r+=Integrate_using_Patterson_adaptive(om0, b, epsrel, epsabs, dMij_bin_averaged, &d);
+    }
+    else r=Integrate_using_Patterson_adaptive(a, b, epsrel, epsabs, dMij_bin_averaged, &d);
+
+    return r;
+}
+
+//==================================================================================================
+double dMij_bin_averaged_KR(double om, void *p)
+{
+    Integral_Info_Mij &d=*(Integral_Info_Mij *)p;
+
+    double stim=(d.add_stim ? one_minus_exp_mx(d.om0/d.theta_g)/one_minus_exp_mx(om/d.theta_g) : 1.0);
+
+    return d.KR->Kernel(om) * stim;
+}
+
+double Mij_bin_averaged(double om0, double oml, double omp, double omu, double theta,
+                        Kernel_representation &KR,
+                        bool add_stim=0)
+{
+    Integral_Info_Mij d;
+    d.theta=theta;
+    d.om0=om0;
+    d.theta_g=theta;
+    d.KR=&KR;
+    d.add_stim=add_stim;
+
+    double a=oml, b=omu;
+    double epsrel=1.0e-6, epsabs=1.0e-50;
+    double r=0.0;
+
+    if(a<om0 && om0<b)
+    {
+        r=Integrate_using_Patterson_adaptive(a, om0, epsrel, epsabs, dMij_bin_averaged_KR, &d);
+        r+=Integrate_using_Patterson_adaptive(om0, b, epsrel, epsabs, dMij_bin_averaged_KR, &d);
+    }
+    else r=Integrate_using_Patterson_adaptive(a, b, epsrel, epsabs, dMij_bin_averaged_KR, &d);
+
+    return r;
+}
+
+//==================================================================================================
 // Routines for scattering matrix setups
 //--------------------------------------------------------------------------------------------------
 // inputs :
@@ -161,6 +269,10 @@ void compute_scattering_matrix(const vector<double> &xarr, double theta,
     for(int i=0; i<npx; i++)
         KR[i].init(omin, xarr[i]*theta, omax, nK, theta, epsilon, epsilon, 2, stim);
 
+// TODO: interpolation can also be done in parallel...
+//#ifdef OPENMP_ACTIVATED
+//#pragma omp parallel for default(shared) schedule(dynamic)
+//#endif
     for(int i=0; i<npx; i++) //x
     {
         // reset matrix
@@ -278,6 +390,108 @@ void compute_scattering_matrix(const vector<double> &xarr, double theta,
 
     if(verbosity_scat_matrix>0)
         cout << " compute_scattering_matrix :: done." << endl << endl;
+}
+
+//==================================================================================================
+// Routines for scattering matrix setups
+//--------------------------------------------------------------------------------------------------
+// inputs:
+// xarr  : contains frequency grid points x=h nu/kTe = omega/theta
+// theta : kTe/mc^2
+//
+// outputs: Msc = int Pij dxj_bin * theta
+//
+// type   : type of kernel to be used explicitly ['exact', 'SS_K', 'SS_C']
+// epsilon: optional parameter to compress matrix density [eps<1.0e-4 recommended]
+// add_stim: optional parameter to add stimulated scattering effect in blackbody radiation field
+//==================================================================================================
+void compute_scattering_matrix_bin_averaged(const vector<double> &xarr, double theta,
+                                            vector<vector<double> > &Msc,
+                                            string type,
+                                            double epsilon,
+                                            bool add_stim)
+{
+    string funcname="compute_scattering_matrix_bin_averaged";
+    if(verbosity_scat_matrix>0)
+        cout << " " + funcname + " :: setting up scattering matrix for The= " << theta << endl;
+
+    int npx=xarr.size();
+
+    double (*kernel)(double omega0, double omega, double theta)=NULL;
+
+    if(type=="exact") kernel=thermal_kernel_exact;
+    else if(type=="SS_K") kernel=thermal_kernel_SS_K;
+    else if(type=="SS_C") kernel=thermal_kernel_SS_C;
+    else throw_error(funcname, "kernel type not available", 1);
+
+    // create matrix
+    if((int)Msc.size()!=npx)
+    {
+        Msc.clear();
+        vector<double> zeros(npx, 0.0);
+        for(int i=0; i<npx; i++) Msc.push_back(zeros);
+    }
+
+    // make vector of Kernel representations
+    int nK=20;
+    vector<Kernel_representation> KR(npx);
+    double omin=xarr[0]*theta/1.1, omax=xarr.back()*theta*1.1;
+    for(int i=0; i<npx; i++) KR[i].allocate_splines(nK);
+
+#ifdef OPENMP_ACTIVATED
+#pragma omp parallel for default(shared) schedule(dynamic)
+#endif
+    for(int i=0; i<npx; i++)
+        KR[i].init(omin, xarr[i]*theta, omax, nK, theta, epsilon, epsilon, -1, 0);
+#ifdef OPENMP_ACTIVATED
+#pragma omp barrier
+#endif
+
+#ifdef OPENMP_ACTIVATED
+#pragma omp parallel for default(shared) schedule(dynamic)
+#endif
+    for(int i=0; i<npx; i++) //x
+    {
+        // reset matrix
+        for(int j=0; j<npx; j++) Msc[i][j]=0.0;
+
+        double om0=xarr[i]*theta, oml, omu;
+
+        // diagonal element for reference
+        Get_oml_omu(i, xarr, theta, oml, omu);
+        //Msc[i][i]=Mij_bin_averaged(om0, oml, om0, omu, theta, kernel);
+        Msc[i][i]=Mij_bin_averaged(om0, oml, om0, omu, theta, KR[i]);
+
+        for(int j=i+1; j<npx; j++) //xp>x
+        {
+            double omp=xarr[j]*theta;
+
+            // P(nu-->nu') here for all pairs i == col and j == row
+            Get_oml_omu(j, xarr, theta, oml, omu);
+            //Msc[i][j]=Mij_bin_averaged(om0, oml, omp, omu, theta, kernel);
+            Msc[i][j]=Mij_bin_averaged(om0, oml, omp, omu, theta, KR[i]);
+
+            if(abs(Msc[i][j]/Msc[i][i])<epsilon) break;
+        }
+
+        for(int j=i-1; j>=0; j--) //xp<x
+        {
+            double omp=xarr[j]*theta;
+
+            // P(nu-->nu') here for all pairs i == col and j == row
+            Get_oml_omu(j, xarr, theta, oml, omu);
+            //Msc[i][j]=Mij_bin_averaged(om0, oml, omp, omu, theta, kernel);
+            Msc[i][j]=Mij_bin_averaged(om0, oml, omp, omu, theta, KR[i]);
+
+            if(abs(Msc[i][j]/Msc[i][i])<epsilon) break;
+        }
+    }
+#ifdef OPENMP_ACTIVATED
+#pragma omp barrier
+#endif
+
+    if(verbosity_scat_matrix>0)
+        cout << " " + funcname + " :: done." << endl << endl;
 }
 
 //==================================================================================================

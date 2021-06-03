@@ -749,7 +749,7 @@ struct Solver_data_setup
         Msc.resize(npx, vector<double>(npx, 0.0));
 
         Thz_old=1.0e+30;
-        kernel_eps=1.0e-8;
+        kernel_eps=1.0e-6;
     }
 
     //================================================================================================
