@@ -1833,6 +1833,7 @@ namespace ODE_solver
                 else if(ODE_Solver_info.LA_solver=="BICG")
                     ODE_Solver_Solve_LA_system(*ODE_Solver_info.Jacobian_ptr,
                                                ODE_Solver_info.F,
+                                               //ODE_Solver_info.dY, reltol/5.0, mess);
                                                ODE_Solver_info.dY, 1.0e-10, mess);
 
                 else if(ODE_Solver_info.LA_solver=="Gaussian-GSL")

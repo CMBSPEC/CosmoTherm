@@ -585,8 +585,8 @@ namespace ODE_solver_LA
 
         //for(unsigned int i=0; i<x.size(); i++) x[i]=0.0; // reset x-vector
 
-        ifail = BiCGSTAB_JC(Jac, b, x, maxit, tol);      // Solve linear system
-        //ifail = BiCGSTAB_JC_II(Jac, b, x, maxit, tol);      // Solve linear system
+        //ifail = BiCGSTAB_JC(Jac, b, x, maxit, tol);      // initial version of Solve linear system
+        ifail = BiCGSTAB_JC_II(Jac, b, x, maxit, tol);      // has better convergence
         //ifail = BiCGSTAB_JC_III(Jac, b, x, maxit, tol);      // Solve linear system
 
         if(verbose>0 && ifail!=0)
