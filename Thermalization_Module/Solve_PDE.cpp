@@ -51,6 +51,8 @@
 #include "Solve_PDE.h"
 #include "Solution_handling.h"
 
+#include "./Solve_PDE_Plugins/Solve_PDE_weights.cpp"
+
 //==================================================================================================
 // for atomic source term
 //==================================================================================================
@@ -344,7 +346,8 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
 
         // overwrite integral weights
         //Integral_weights(ASD.V.x, ASD.V.Int_w);
-        Integral_weights_logx(ASD.V.x, ASD.V.Int_w);
+        //Integral_weights_logx(ASD.V.x, ASD.V.Int_w);
+        compute_all_Lagrange_Polynomial_weights(4, ASD.V.x, ASD.V.Int_w);
         initialze_PDE_Integral_weights(ASD.V, ASD.V.x, ASD.V.Int_w);
 
         ASD.SD.init(ASD.V.x, ASD.mode, "CSpack");
