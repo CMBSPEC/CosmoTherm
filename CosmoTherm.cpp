@@ -102,7 +102,7 @@ void run_CosmoTherm_default(const Parameters_from_initfile &pars, Cosmos &cosm)
         //SPDE_pars.RP.Do_careful_initial_part();  // Do extra finely at the beginning
         SPDE_pars.RP.No_temperature_shift();
         //SPDE_pars.RP.Do_temperature_shift();
-        //SPDE_pars.RP.no_overshooting();
+        SPDE_pars.RP.no_overshooting();
 
         // do delta-function injection in nu and z for specified case [added 19.12.2013]
         if(heating_mode==9)
