@@ -164,11 +164,9 @@ struct Lagrange_Polynomial_integral_data
 double dLagrange_Polynomial_weight(double x, void *p)
 {
     Lagrange_Polynomial_integral_data &d=*(Lagrange_Polynomial_integral_data *)p;
-    double fac=(d.fw==NULL ? 1.0 : d.fw(x, d.pfw));
+    double fw=(d.fw==NULL ? 1.0 : d.fw(x, d.pfw));
 
-    cout << fac << endl;
-
-    return fac*Lagrange_Polynomial(x, d.m, d.order, d.xak);
+    return fw*Lagrange_Polynomial(x, d.m, d.order, d.xak);
 }
 
 void Lagrange_Polynomial_weights(int i, int order, const vector<double> &xa,
@@ -193,9 +191,11 @@ void Lagrange_Polynomial_weights(int i, int order, const vector<double> &xa,
     double xu=(i==nx-1 ? xa.back() : (xa[i]+xa[i+1])/2.0);
     double epsrel=1.0e-6, epsabs=1.0e-50;
 
+    double fwi=(LD.fw==NULL ? 1.0 : LD.fw(xa[i], LD.pfw)); // to fix normalization
+
     for(LD.m=0; LD.m<=order; LD.m++)
         w[istart+LD.m]+=Integrate_using_Patterson_adaptive(xl, xu, epsrel, epsabs,
-                                                           dLagrange_Polynomial_weight, &LD);
+                                                           dLagrange_Polynomial_weight, &LD)/fwi;
 
     return;
 }
