@@ -63,6 +63,7 @@
 //==================================================================================================
 using namespace std;
 using namespace ODE_solver;
+using namespace CSpack_weights;
 
 void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col, void *p);
 void fcn_jac_CSpack(int *neq, double *z, double *y, double *f, int col, void *p);

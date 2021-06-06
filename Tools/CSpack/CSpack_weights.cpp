@@ -1,6 +1,17 @@
 //==================================================================================================
-//  Created by Abir Sarkar on 15/11/2019 and modified by JC. These functions are based on
-//  Sarkar, Chluba and Lee, MNRAS, 2019 (https://ui.adsabs.harvard.edu/abs/2019MNRAS.490.3705S/abstract)
+//
+// Integral weights using Lagrange interpolation polynomial
+//
+//==================================================================================================
+// Integral int g(x) dx is written as sum_i wi gi. The function g(x) is expressed in terms of
+// Lagrange polynomials. An extra weigt function f(x) can be introduced to write
+// int f(x) g(x) dx = sum_i wfi gi.
+//==================================================================================================
+//
+// Author: Jens Chluba
+// first implementation: June 2021
+// last modification   : June 2021
+//
 //==================================================================================================
 
 #include "routines.h"
@@ -119,8 +130,6 @@ void Integral_weights_logx(vector<double> &xarr, vector<double> &Int_wi)
     return;
 }
 
-}
-
 //==================================================================================================
 double Lagrange_Polynomial(double x, int m, int order, const double *xak)
 {
@@ -224,6 +233,8 @@ void compute_all_Lagrange_Polynomial_weights(int order, const vector<double> &xa
     for(int i=0; i<nx; i++) Lagrange_Polynomial_weights(i, order, xa, LD, w);
 
     return;
+}
+
 }
 
 //==================================================================================================
