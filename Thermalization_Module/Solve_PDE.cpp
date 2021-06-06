@@ -318,7 +318,7 @@ void All_Runtime_Data::advance_solution(const Solver_Run_parameters &RP,
 }
 
 //==================================================================================================
-double weight_func(double x, void *p){ return pow(x, 2); }
+double weight_func(double x, void *p){ return pow(x, 3); }          // optimized for energy integral
 
 void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
                                       const inputs_def_PDE &startup,
@@ -350,7 +350,6 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
         // overwrite integral weights
         //Integral_weights(ASD.V.x, ASD.V.Int_w);
         //Integral_weights_logx(ASD.V.x, ASD.V.Int_w);
-
         //compute_all_Lagrange_Polynomial_weights(4, ASD.V.x, ASD.V.Int_w);
         compute_all_Lagrange_Polynomial_weights(4, ASD.V.x, ASD.V.Int_w, weight_func);
 

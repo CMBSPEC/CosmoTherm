@@ -43,6 +43,11 @@ void compute_all_Lagrange_Polynomial_weights(int order, const vector<double> &xa
 //==================================================================================================
 // compute weights using extra weight function
 //==================================================================================================
+void Lagrange_Polynomial_weights(int i, int order,
+                                 const vector<double> &xa, vector<double> &w,
+                                 double (*fw)(double x, void *pfw), void *pfw,
+                                 bool do_norm=1);
+
 void compute_all_Lagrange_Polynomial_weights(int order, const vector<double> &xa, vector<double> &w,
                                              double (*fw)(double x, void *pfw), void *pfw=NULL);
 }

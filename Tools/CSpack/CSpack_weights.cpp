@@ -171,7 +171,8 @@ double dLagrange_Polynomial_weight(double x, void *p)
 
 void Lagrange_Polynomial_weights(int i, int order, const vector<double> &xa,
                                  Lagrange_Polynomial_integral_data &LD,
-                                 vector<double> &w)
+                                 vector<double> &w,
+                                 bool do_norm=1)
 {
     // order == order of polynomial. This means order+1 points are used
     int nx=(int)xa.size();
@@ -191,13 +192,30 @@ void Lagrange_Polynomial_weights(int i, int order, const vector<double> &xa,
     double xu=(i==nx-1 ? xa.back() : (xa[i]+xa[i+1])/2.0);
     double epsrel=1.0e-6, epsabs=1.0e-50;
 
-    double fwi=(LD.fw==NULL ? 1.0 : LD.fw(xa[i], LD.pfw)); // to fix normalization
+    // to fix normalization
+    double fwi=(do_norm==1 ? (LD.fw==NULL ? 1.0 : LD.fw(xa[i], LD.pfw)) : 1.0);
 
     for(LD.m=0; LD.m<=order; LD.m++)
         w[istart+LD.m]+=Integrate_using_Patterson_adaptive(xl, xu, epsrel, epsabs,
                                                            dLagrange_Polynomial_weight, &LD)/fwi;
 
     return;
+}
+
+//==================================================================================================
+// compute one weight coefficient
+//==================================================================================================
+void Lagrange_Polynomial_weights(int i, int order,
+                                 const vector<double> &xa, vector<double> &w,
+                                 double (*fw)(double x, void *pfw), void *pfw,
+                                 bool do_norm)
+{
+    Lagrange_Polynomial_integral_data LD;
+    LD.order=order;
+    LD.fw=fw;
+    LD.pfw=pfw;
+
+    Lagrange_Polynomial_weights(i, order, xa, LD, w, do_norm);
 }
 
 //==================================================================================================

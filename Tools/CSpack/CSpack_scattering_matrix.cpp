@@ -11,6 +11,7 @@
 using namespace std;
 using namespace CSpack_functions;
 using namespace CSpack_kernels;
+using namespace CSpack_weights;
 
 //==================================================================================================
 // main functions in namespace
@@ -20,145 +21,6 @@ namespace CSpack_scattering_matrix {
 int verbosity_scat_matrix=0;
 
 void set_verbosity(int verb){ verbosity_scat_matrix=verb; return; }
-
-//==================================================================================================
-struct Integral_Info_Mij
-{
-    int i, k; // k== 0, 1
-    const vector<double> *xa;
-    double theta, om0, theta_g;
-    double (*kernel)(double omega0, double omega, double theta);
-    Kernel_representation *KR;
-    bool add_stim;
-
-    Integral_Info_Mij()
-    {
-        xa=NULL;
-        kernel=NULL;
-        KR=NULL;
-        add_stim=0;
-    }
-};
-
-void Get_oml_omu(int i, const vector<double> &xa, double theta, double &oml, double &omu)
-{
-    if(i==0)
-    {
-        oml=xa[0]*theta;
-        omu=xa[1]*theta;
-    }
-    else if(i==(int)xa.size()-1)
-    {
-        oml=xa[(int)xa.size()-2]*theta;
-        omu=xa[(int)xa.size()-1]*theta;
-    }
-    else
-    {
-        oml=(xa[i]+xa[i-1])/2.0*theta;
-        omu=(xa[i]+xa[i+1])/2.0*theta;
-    }
-
-    return;
-}
-
-double Weight_Polynomial(int i, int k, double x, const vector<double> &xa)
-{
-    //return 1.0;
-    if(k==0) return 1.0;
-    if(k==1) return (x-xa[i])/(xa[i+1]-xa[i-1]);
-    return 0.0;
-}
-
-//==================================================================================================
-double dMij_bin_averaged(double om, void *p)
-{
-    Integral_Info_Mij &d=*(Integral_Info_Mij *)p;
-
-    double stim=(d.add_stim ? one_minus_exp_mx(d.om0/d.theta_g)/one_minus_exp_mx(om/d.theta_g) : 1.0);
-
-    return d.kernel(d.om0, om, d.theta) * stim * Weight_Polynomial(d.i, d.k, om/d.theta_g, *d.xa);
-}
-
-double Mij_bin_averaged(int i, int k, const vector<double> &xa,
-                        double om0, double oml, double omp, double omu, double theta,
-                        double (*kernel)(double omega0, double omega, double theta),
-                        bool add_stim=0)
-{
-    Integral_Info_Mij d;
-    d.i=i;
-    d.k=k;
-    d.xa=&xa;
-    d.theta=theta;
-    d.om0=om0;
-    d.theta_g=theta;
-    d.kernel=kernel;
-    d.add_stim=add_stim;
-
-//    // use analytic formula for non-relativistic limit
-//    if(d.om0<1.0e-4 && d.theta<1.0e-4) d.kernel=thermal_kernel_SS_C;
-//    else d.kernel=thermal_kernel_exact;
-//    d.kernel=thermal_kernel_SS_C;
-
-    double a=oml, b=omu;
-    double epsrel=1.0e-6, epsabs=1.0e-50;
-    double r=0.0;
-
-    if(a<om0 && om0<b) // split integral across cusp...
-    {
-        r=Integrate_using_Patterson_adaptive(a, om0, epsrel, epsabs, dMij_bin_averaged, &d);
-        r+=Integrate_using_Patterson_adaptive(om0, b, epsrel, epsabs, dMij_bin_averaged, &d);
-    }
-    else r=Integrate_using_Patterson_adaptive(a, b, epsrel, epsabs, dMij_bin_averaged, &d);
-
-    return r;
-}
-
-//==================================================================================================
-double dMij_bin_averaged_KR(double om, void *p)
-{
-    Integral_Info_Mij &d=*(Integral_Info_Mij *)p;
-
-    double stim=(d.add_stim ? one_minus_exp_mx(d.om0/d.theta_g)/one_minus_exp_mx(om/d.theta_g) : 1.0);
-
-    return d.KR->Kernel(om) * stim * Weight_Polynomial(d.i, d.k, om/d.theta_g, *d.xa);
-}
-
-double Mij_bin_averaged(int i, int k, const vector<double> &xa,
-                        double om0, double oml, double omp, double omu, double theta,
-                        Kernel_representation &KR,
-                        bool add_stim=0)
-{
-    Integral_Info_Mij d;
-    d.i=i;
-    d.k=k;
-    d.xa=&xa;
-    d.theta=theta;
-    d.om0=om0;
-    d.theta_g=theta;
-    d.KR=&KR;
-    d.add_stim=add_stim;
-
-    double a=max(oml, KR.Get_omega_min()), b=min(omu, KR.Get_omega_max());
-    double epsrel=1.0e-6, epsabs=1.0e-50;
-    double r=0.0;
-
-    if(a>=b) return 0.0;
-
-    if(a<om0 && om0<b) // split integral across cusp...
-    {
-        r=Integrate_using_Patterson_adaptive(a, om0, epsrel, epsabs, dMij_bin_averaged_KR, &d);
-        r+=Integrate_using_Patterson_adaptive(om0, b, epsrel, epsabs, dMij_bin_averaged_KR, &d);
-    }
-    else r=Integrate_using_Patterson_adaptive(a, b, epsrel, epsabs, dMij_bin_averaged_KR, &d);
-
-//    if(isinf(r) || isnan(r))
-//    {
-//        cout << i << " " << k << " " << theta << endl;
-//        throw_error("matrix element bad", "", 1);
-//    }
-    
-    return r;
-}
 
 //==================================================================================================
 // Routines for scattering matrix setups
@@ -196,9 +58,7 @@ void compute_scattering_matrix(const vector<double> &xarr, double theta,
 
     // make vector of Kernel representations
     KR.resize(npx);
-    //double omin=xarr[0]*theta/300.0, omax=xarr.back()*theta*300.0;
     double omin=xarr[0]*theta/3.0, omax=xarr.back()*theta*3.0;
-    //double omin=xarr[0]*theta, omax=xarr.back()*theta;
     for(int i=0; i<npx; i++) KR[i].allocate_splines(nK);
 
 #ifdef OPENMP_ACTIVATED
@@ -299,8 +159,12 @@ void compute_scattering_matrix(const vector<double> &xarr, double theta,
 
         double om0=xarr[i]*theta, omp=xarr[i]*theta;
 
-        //if(om0<1.0e-4 && theta<1.0e-4) kernel=thermal_kernel_SS_C;
-        //else kernel=thermal_kernel_exact;
+        // avoid errors at low energies using exact expressions
+        if(type=="exact")
+        {
+            if(om0<1.0e-4 && theta<1.0e-4) kernel=thermal_kernel_SS_C;
+            else kernel=thermal_kernel_exact;
+        }
 
         // diagonal element for reference
         Msc[i][i]= Int_wi[i] * theta * kernel(om0, omp, theta);
@@ -334,6 +198,48 @@ void compute_scattering_matrix(const vector<double> &xarr, double theta,
 }
 
 //==================================================================================================
+// routines to do bin averaging
+//==================================================================================================
+struct Integral_Mij_bin_average
+{
+    Kernel_representation *KR;
+    bool add_stim;
+    double x0, theta_g;
+
+    Integral_Mij_bin_average()
+    {
+        KR=NULL;
+        add_stim=0;
+    }
+};
+
+double Kernel_weight_func(double x, void *p) // x == hnu/kTg == om/theta_g
+{
+    Integral_Mij_bin_average &IM=*(Integral_Mij_bin_average *)p;
+
+    double om=x*IM.theta_g;
+    double stim=(IM.add_stim ? one_minus_exp_mx(IM.x0)/one_minus_exp_mx(x) : 1.0);
+
+    return IM.KR->Kernel(om) * stim * IM.theta_g;
+}
+
+void fill_Msc_bin_averaged_II(int i, int j, const vector<double> &xarr, double theta,
+                              vector<vector<double> > &Msc,
+                              vector<Kernel_representation> &KR,
+                              bool add_stim=0)
+{
+    Integral_Mij_bin_average IM;
+    IM.KR=&KR[i];
+    IM.add_stim=add_stim;
+    IM.x0=xarr[i];
+    IM.theta_g=theta;
+
+    Lagrange_Polynomial_weights(j, 1, xarr, Msc[i], Kernel_weight_func, &IM, 0);
+
+    return;
+}
+
+//==================================================================================================
 // Routines for scattering matrix setups
 //--------------------------------------------------------------------------------------------------
 // inputs:
@@ -346,6 +252,216 @@ void compute_scattering_matrix(const vector<double> &xarr, double theta,
 // epsilon: optional parameter to compress matrix density [eps<1.0e-4 recommended]
 // add_stim: optional parameter to add stimulated scattering effect in blackbody radiation field
 //==================================================================================================
+void compute_scattering_matrix_bin_averaged_II(const vector<double> &xarr, double theta,
+                                               vector<vector<double> > &Msc,
+                                               string type,
+                                               double epsilon, bool add_stim)
+{
+    string funcname="compute_scattering_matrix_bin_averaged";
+    if(verbosity_scat_matrix>0)
+        cout << " " + funcname + " :: setting up scattering matrix for The= " << theta << endl;
+
+    int npx=xarr.size();
+
+    // create matrix
+    if((int)Msc.size()!=npx)
+    {
+        Msc.clear();
+        vector<double> zeros(npx, 0.0);
+        for(int i=0; i<npx; i++) Msc.push_back(zeros);
+    }
+
+    // make vector of Kernel representations
+    int nK=30;
+    vector<Kernel_representation> KR(npx);
+    double omin=xarr[0]*theta/1.1, omax=xarr.back()*theta*1.1;
+    for(int i=0; i<npx; i++) KR[i].allocate_splines(nK);
+
+#ifdef OPENMP_ACTIVATED
+#pragma omp parallel for default(shared) schedule(dynamic)
+#endif
+    for(int i=0; i<npx; i++)
+        KR[i].init(omin, xarr[i]*theta, omax, nK, theta, epsilon, epsilon, -1, 0);
+#ifdef OPENMP_ACTIVATED
+#pragma omp barrier
+#endif
+
+#ifdef OPENMP_ACTIVATED
+#pragma omp parallel for default(shared) schedule(dynamic)
+#endif
+    for(int i=0; i<npx; i++) //x
+    {
+        // reset matrix
+        for(int j=0; j<npx; j++) Msc[i][j]=0.0;
+
+        // diagonal element for reference
+        fill_Msc_bin_averaged_II(i, i, xarr, theta, Msc, KR, add_stim);
+
+        for(int j=i+1; j<npx; j++) //xp>x
+        {
+            fill_Msc_bin_averaged_II(i, j, xarr, theta, Msc, KR, add_stim);
+
+            if(abs(Msc[i][j]/Msc[i][i])<epsilon) break;
+        }
+
+        for(int j=i-1; j>=0; j--) //xp<x
+        {
+            fill_Msc_bin_averaged_II(i, j, xarr, theta, Msc, KR, add_stim);
+
+            if(abs(Msc[i][j]/Msc[i][i])<epsilon) break;
+        }
+    }
+#ifdef OPENMP_ACTIVATED
+#pragma omp barrier
+#endif
+
+    if(verbosity_scat_matrix>0)
+        cout << " " + funcname + " :: done." << endl << endl;
+}
+
+//==================================================================================================
+//
+// old versions
+//
+//==================================================================================================
+struct Integral_Info_Mij
+{
+    int i, k; // k== 0, 1
+    const vector<double> *xa;
+    double theta, om0, theta_g;
+    double (*kernel)(double omega0, double omega, double theta);
+    Kernel_representation *KR;
+    bool add_stim;
+
+    Integral_Info_Mij()
+    {
+        xa=NULL;
+        kernel=NULL;
+        KR=NULL;
+        add_stim=0;
+    }
+};
+
+void Get_oml_omu(int i, const vector<double> &xa, double theta, double &oml, double &omu)
+{
+    if(i==0)
+    {
+        oml=xa[0]*theta;
+        omu=xa[1]*theta;
+    }
+    else if(i==(int)xa.size()-1)
+    {
+        oml=xa[(int)xa.size()-2]*theta;
+        omu=xa[(int)xa.size()-1]*theta;
+    }
+    else
+    {
+        oml=(xa[i]+xa[i-1])/2.0*theta;
+        omu=(xa[i]+xa[i+1])/2.0*theta;
+    }
+
+    return;
+}
+
+double Weight_Polynomial(int i, int k, double x, const vector<double> &xa)
+{
+    //return 1.0;
+    if(k==0) return 1.0;
+    if(k==1) return (x-xa[i])/(xa[i+1]-xa[i-1]);
+    return 0.0;
+}
+
+//==================================================================================================
+double dMij_bin_averaged(double om, void *p)
+{
+    Integral_Info_Mij &d=*(Integral_Info_Mij *)p;
+
+    double stim=(d.add_stim ? one_minus_exp_mx(d.om0/d.theta_g)/one_minus_exp_mx(om/d.theta_g) : 1.0);
+
+    return d.kernel(d.om0, om, d.theta) * stim * Weight_Polynomial(d.i, d.k, om/d.theta_g, *d.xa);
+}
+
+double Mij_bin_averaged(int i, int k, const vector<double> &xa,
+                        double om0, double oml, double omp, double omu, double theta,
+                        double (*kernel)(double omega0, double omega, double theta),
+                        bool add_stim=0)
+{
+    Integral_Info_Mij d;
+    d.i=i;
+    d.k=k;
+    d.xa=&xa;
+    d.theta=theta;
+    d.om0=om0;
+    d.theta_g=theta;
+    d.kernel=kernel;
+    d.add_stim=add_stim;
+
+    //    // use analytic formula for non-relativistic limit
+    //    if(d.om0<1.0e-4 && d.theta<1.0e-4) d.kernel=thermal_kernel_SS_C;
+    //    else d.kernel=thermal_kernel_exact;
+    //    d.kernel=thermal_kernel_SS_C;
+
+    double a=oml, b=omu;
+    double epsrel=1.0e-6, epsabs=1.0e-50;
+    double r=0.0;
+
+    if(a<om0 && om0<b) // split integral across cusp...
+    {
+        r=Integrate_using_Patterson_adaptive(a, om0, epsrel, epsabs, dMij_bin_averaged, &d);
+        r+=Integrate_using_Patterson_adaptive(om0, b, epsrel, epsabs, dMij_bin_averaged, &d);
+    }
+    else r=Integrate_using_Patterson_adaptive(a, b, epsrel, epsabs, dMij_bin_averaged, &d);
+
+    return r;
+}
+
+//==================================================================================================
+double dMij_bin_averaged_KR(double om, void *p)
+{
+    Integral_Info_Mij &d=*(Integral_Info_Mij *)p;
+
+    double stim=(d.add_stim ? one_minus_exp_mx(d.om0/d.theta_g)/one_minus_exp_mx(om/d.theta_g) : 1.0);
+
+    return d.KR->Kernel(om) * stim * Weight_Polynomial(d.i, d.k, om/d.theta_g, *d.xa);
+}
+
+double Mij_bin_averaged(int i, int k, const vector<double> &xa,
+                        double om0, double oml, double omp, double omu, double theta,
+                        Kernel_representation &KR,
+                        bool add_stim=0)
+{
+    Integral_Info_Mij d;
+    d.i=i;
+    d.k=k;
+    d.xa=&xa;
+    d.theta=theta;
+    d.om0=om0;
+    d.theta_g=theta;
+    d.KR=&KR;
+    d.add_stim=add_stim;
+
+    double a=max(oml, KR.Get_omega_min()), b=min(omu, KR.Get_omega_max());
+    double epsrel=1.0e-6, epsabs=1.0e-50;
+    double r=0.0;
+
+    if(a>=b) return 0.0;
+
+    if(a<om0 && om0<b) // split integral across cusp...
+    {
+        r=Integrate_using_Patterson_adaptive(a, om0, epsrel, epsabs, dMij_bin_averaged_KR, &d);
+        r+=Integrate_using_Patterson_adaptive(om0, b, epsrel, epsabs, dMij_bin_averaged_KR, &d);
+    }
+    else r=Integrate_using_Patterson_adaptive(a, b, epsrel, epsabs, dMij_bin_averaged_KR, &d);
+
+    //    if(isinf(r) || isnan(r))
+    //    {
+    //        cout << i << " " << k << " " << theta << endl;
+    //        throw_error("matrix element bad", "", 1);
+    //    }
+
+    return r;
+}
+
 void fill_Msc_bin_averaged(int i, int j, const vector<double> &xarr, double theta,
                            vector<vector<double> > &Msc,
                            double (*kernel)(double omega0, double omega, double theta),
@@ -390,6 +506,19 @@ void fill_Msc_bin_averaged(int i, int j, const vector<double> &xarr, double thet
     return;
 }
 
+//==================================================================================================
+// Routines for scattering matrix setups
+//--------------------------------------------------------------------------------------------------
+// inputs:
+// xarr  : contains frequency grid points x=h nu/kTe = omega/theta
+// theta : kTe/mc^2
+//
+// outputs: Msc = int Pij dxj_bin * theta
+//
+// type   : type of kernel to be used explicitly ['exact', 'SS_K', 'SS_C']
+// epsilon: optional parameter to compress matrix density [eps<1.0e-4 recommended]
+// add_stim: optional parameter to add stimulated scattering effect in blackbody radiation field
+//==================================================================================================
 void compute_scattering_matrix_bin_averaged(const vector<double> &xarr, double theta,
                                             vector<vector<double> > &Msc,
                                             string type,
