@@ -189,6 +189,11 @@ double Mij_bin_averaged(int i, int k, const vector<double> &xa,
     d.kernel=kernel;
     d.add_stim=add_stim;
 
+//    // use analytic formula for non-relativistic limit
+//    if(d.om0<1.0e-4 && d.theta<1.0e-4) d.kernel=thermal_kernel_SS_C;
+//    else d.kernel=thermal_kernel_exact;
+//    d.kernel=thermal_kernel_SS_C;
+
     double a=oml, b=omu;
     double epsrel=1.0e-6, epsabs=1.0e-50;
     double r=0.0;
@@ -241,6 +246,12 @@ double Mij_bin_averaged(int i, int k, const vector<double> &xa,
     }
     else r=Integrate_using_Patterson_adaptive(a, b, epsrel, epsabs, dMij_bin_averaged_KR, &d);
 
+//    if(isinf(r) || isnan(r))
+//    {
+//        cout << i << " " << k << " " << theta << endl;
+//        throw_error("matrix element bad", "", 1);
+//    }
+    
     return r;
 }
 
@@ -280,7 +291,8 @@ void compute_scattering_matrix(const vector<double> &xarr, double theta,
 
     // make vector of Kernel representations
     KR.resize(npx);
-    double omin=xarr[0]*theta/300.0, omax=xarr.back()*theta*300.0;
+    //double omin=xarr[0]*theta/300.0, omax=xarr.back()*theta*300.0;
+    double omin=xarr[0]*theta/3.0, omax=xarr.back()*theta*3.0;
     //double omin=xarr[0]*theta, omax=xarr.back()*theta;
     for(int i=0; i<npx; i++) KR[i].allocate_splines(nK);
 
@@ -288,44 +300,46 @@ void compute_scattering_matrix(const vector<double> &xarr, double theta,
 #pragma omp parallel for default(shared) schedule(dynamic)
 #endif
     for(int i=0; i<npx; i++)
-        KR[i].init(omin, xarr[i]*theta, omax, nK, theta, epsilon, epsilon, 2, stim);
+        KR[i].init(omin, xarr[i]*theta, omax, nK, theta, epsilon, epsilon, -1, stim);
+#ifdef OPENMP_ACTIVATED
+#pragma omp barrier
+#endif
 
-// TODO: interpolation can also be done in parallel...
-//#ifdef OPENMP_ACTIVATED
-//#pragma omp parallel for default(shared) schedule(dynamic)
-//#endif
+#ifdef OPENMP_ACTIVATED
+#pragma omp parallel for default(shared) schedule(dynamic)
+#endif
     for(int i=0; i<npx; i++) //x
     {
         // reset matrix
         for(int j=0; j<npx; j++) Msc[i][j]=0.0;
 
-        double omega_fac=Int_wi[i] * theta; // dnu' weight
-        double om0=xarr[i]*theta;
+        double omp=xarr[i]*theta;
         // diagonal element for reference
-        Msc[i][i]= KR[i].Kernel(om0) * omega_fac;
+        Msc[i][i]= Int_wi[i] * theta * KR[i].Kernel(omp);
 
         for(int j=i+1; j<npx; j++) //xp>x
         {
-            double omega_fac=Int_wi[j] * theta; // dnu' weight
-            double omp=xarr[j]*theta;
+            omp=xarr[j]*theta;
 
             // P(nu-->nu') here for all pairs i == col and j == row
-            Msc[i][j]= KR[i].Kernel(omp) * omega_fac;
+            Msc[i][j]= Int_wi[j] * theta * KR[i].Kernel(omp);
 
             if(abs(Msc[i][j]/Msc[i][i])<epsilon) break;
         }
 
         for(int j=i-1; j>=0; j--) //xp<x
         {
-            double omega_fac=Int_wi[j] * theta; // dnu' weight
-            double omp=xarr[j]*theta;
+            omp=xarr[j]*theta;
 
             // P(nu-->nu') here for all pairs i == col and j == row
-            Msc[i][j]= KR[i].Kernel(omp) * omega_fac;
+            Msc[i][j]= Int_wi[j] * theta * KR[i].Kernel(omp);
 
             if(abs(Msc[i][j]/Msc[i][i])<epsilon) break;
         }
     }
+#ifdef OPENMP_ACTIVATED
+#pragma omp barrier
+#endif
 
     if(verbosity_scat_matrix>0)
         cout << " compute_scattering_matrix :: done." << endl << endl;
@@ -378,29 +392,30 @@ void compute_scattering_matrix(const vector<double> &xarr, double theta,
         // reset matrix
         for(int j=0; j<npx; j++) Msc[i][j]=0.0;
 
-        double omega_fac=Int_wi[i] * theta; // dnu' weight
-        double om0=xarr[i]*theta;
+        double om0=xarr[i]*theta, omp=xarr[i]*theta;
+
+        //if(om0<1.0e-4 && theta<1.0e-4) kernel=thermal_kernel_SS_C;
+        //else kernel=thermal_kernel_exact;
+
         // diagonal element for reference
-        Msc[i][i]= kernel(om0, om0, theta) * omega_fac;
+        Msc[i][i]= Int_wi[i] * theta * kernel(om0, omp, theta);
 
         for(int j=i+1; j<npx; j++) //xp>x
         {
-            double omega_fac=Int_wi[j] * theta; // dnu' weight
-            double omp=xarr[j]*theta;
+            omp=xarr[j]*theta;
 
             // P(nu-->nu') here for all pairs i == col and j == row
-            Msc[i][j]= kernel(om0, omp, theta) * omega_fac;
+            Msc[i][j]= Int_wi[j] * theta * kernel(om0, omp, theta);
 
             if(abs(Msc[i][j]/Msc[i][i])<epsilon && j-(i+1)>=4) break;
         }
 
         for(int j=i-1; j>=0; j--) //xp<x
         {
-            double omega_fac=Int_wi[j] * theta; // dnu' weight
-            double omp=xarr[j]*theta;
+            omp=xarr[j]*theta;
 
             // P(nu-->nu') here for all pairs i == col and j == row
-            Msc[i][j]= kernel(om0, omp, theta) * omega_fac;
+            Msc[i][j]= Int_wi[j] * theta * kernel(om0, omp, theta);
 
             if(abs(Msc[i][j]/Msc[i][i])<epsilon && i-1-j>=4) break;
         }
@@ -428,18 +443,41 @@ void compute_scattering_matrix(const vector<double> &xarr, double theta,
 //==================================================================================================
 void fill_Msc_bin_averaged(int i, int j, const vector<double> &xarr, double theta,
                            vector<vector<double> > &Msc,
-                           vector<Kernel_representation> &KR)
+                           double (*kernel)(double omega0, double omega, double theta),
+                           bool add_stim=0)
 {
     double om0=xarr[i]*theta, oml, omp=xarr[j]*theta, omu;
 
-    // get limits of frequency bing
+    // get limits of frequency bin
     Get_oml_omu(j, xarr, theta, oml, omu);
 
-    Msc[i][j]+=Mij_bin_averaged(j, 0, xarr, om0, oml, omp, omu, theta, KR[i]);
+    Msc[i][j]+=Mij_bin_averaged(j, 0, xarr, om0, oml, omp, omu, theta, kernel, add_stim);
+
+//    if(j>0 && j<(int)xarr.size()-1)
+//    {
+//        double Mtemp=Mij_bin_averaged(j, 1, xarr, om0, oml, omp, omu, theta, kernel, add_stim);
+//        Msc[i][j+1]+=Mtemp;
+//        Msc[i][j-1]-=Mtemp;
+//    }
+
+    return;
+}
+
+void fill_Msc_bin_averaged(int i, int j, const vector<double> &xarr, double theta,
+                           vector<vector<double> > &Msc,
+                           vector<Kernel_representation> &KR,
+                           bool add_stim=0)
+{
+    double om0=xarr[i]*theta, oml, omp=xarr[j]*theta, omu;
+
+    // get limits of frequency bin
+    Get_oml_omu(j, xarr, theta, oml, omu);
+
+    Msc[i][j]+=Mij_bin_averaged(j, 0, xarr, om0, oml, omp, omu, theta, KR[i], add_stim);
 
     if(j>0 && j<(int)xarr.size()-1)
     {
-        double Mtemp=Mij_bin_averaged(j, 1, xarr, om0, oml, omp, omu, theta, KR[i]);
+        double Mtemp=Mij_bin_averaged(j, 1, xarr, om0, oml, omp, omu, theta, KR[i], add_stim);
         Msc[i][j+1]+=Mtemp;
         Msc[i][j-1]-=Mtemp;
     }
@@ -459,12 +497,11 @@ void compute_scattering_matrix_bin_averaged(const vector<double> &xarr, double t
 
     int npx=xarr.size();
 
-    double (*kernel)(double omega0, double omega, double theta)=NULL;
-
-    if(type=="exact") kernel=thermal_kernel_exact;
-    else if(type=="SS_K") kernel=thermal_kernel_SS_K;
-    else if(type=="SS_C") kernel=thermal_kernel_SS_C;
-    else throw_error(funcname, "kernel type not available", 1);
+//    double (*kernel)(double omega0, double omega, double theta)=NULL;
+//    if(type=="exact") kernel=thermal_kernel_exact;
+//    else if(type=="SS_K") kernel=thermal_kernel_SS_K;
+//    else if(type=="SS_C") kernel=thermal_kernel_SS_C;
+//    else throw_error(funcname, "kernel type not available", 1);
 
     // create matrix
     if((int)Msc.size()!=npx)
@@ -475,7 +512,7 @@ void compute_scattering_matrix_bin_averaged(const vector<double> &xarr, double t
     }
 
     // make vector of Kernel representations
-    int nK=20;
+    int nK=30;
     vector<Kernel_representation> KR(npx);
     double omin=xarr[0]*theta/1.1, omax=xarr.back()*theta*1.1;
     for(int i=0; i<npx; i++) KR[i].allocate_splines(nK);
@@ -498,18 +535,21 @@ void compute_scattering_matrix_bin_averaged(const vector<double> &xarr, double t
         for(int j=0; j<npx; j++) Msc[i][j]=0.0;
 
         // diagonal element for reference
-        fill_Msc_bin_averaged(i, i, xarr, theta, Msc, KR);
+        //fill_Msc_bin_averaged(i, i, xarr, theta, Msc, kernel, add_stim);
+        fill_Msc_bin_averaged(i, i, xarr, theta, Msc, KR, add_stim);
 
         for(int j=i+1; j<npx; j++) //xp>x
         {
-            fill_Msc_bin_averaged(i, j, xarr, theta, Msc, KR);
+            //fill_Msc_bin_averaged(i, j, xarr, theta, Msc, kernel, add_stim);
+            fill_Msc_bin_averaged(i, j, xarr, theta, Msc, KR, add_stim);
 
             if(abs(Msc[i][j]/Msc[i][i])<epsilon) break;
         }
 
         for(int j=i-1; j>=0; j--) //xp<x
         {
-            fill_Msc_bin_averaged(i, j, xarr, theta, Msc, KR);
+            //fill_Msc_bin_averaged(i, j, xarr, theta, Msc, kernel, add_stim);
+            fill_Msc_bin_averaged(i, j, xarr, theta, Msc, KR, add_stim);
 
             if(abs(Msc[i][j]/Msc[i][i])<epsilon) break;
         }

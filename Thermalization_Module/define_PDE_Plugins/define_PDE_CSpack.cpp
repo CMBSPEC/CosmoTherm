@@ -24,8 +24,12 @@ void update_sigma_tot_etc_ODE(const vars_PDE_def &DEF,
 #pragma omp barrier
 #endif
 
-    SD.wx3B=0.0;
-    for(int i=0; i<SD.npx; i++) SD.wx3B+=DEF.Int_wx3[i]*SD.Bv[i];
+    SD.wx3B=SD.wx3YG=0.0;
+    for(int i=0; i<SD.npx; i++)
+    {
+        SD.wx3B +=DEF.Int_wx3[i]*SD.Bv[i];
+        SD.wx3YG+=DEF.Int_wx3[i]*SD.Y[i]*SD.G[i];
+    }
 
     return;
 }
@@ -54,8 +58,9 @@ void fcn_jac_electron_scattering_CSpack(double zin,
     else if(fabs(SD.Thz_old/Thz-1.0)>5.0e-4)
     {
         SD.Thz_old=Thz;
-        //compute_scattering_matrix(SD.x, Thz, DEF.Int_w, SD.Msc, SD.kernel, SD.kernel_eps);
-        compute_scattering_matrix_bin_averaged(SD.x, Thz, SD.Msc, SD.kernel, SD.kernel_eps, 0);
+        compute_scattering_matrix(SD.x, Thz, DEF.Int_w, SD.Msc, SD.kernel, SD.kernel_eps);
+        //compute_scattering_matrix(SD.x, Thz, DEF.Int_w, 20, SD.Msc, SD.KR, SD.kernel_eps, 0);
+        //compute_scattering_matrix_bin_averaged(SD.x, Thz, SD.Msc, SD.kernel, SD.kernel_eps, 0);
         update_sigma_tot_etc_ODE(DEF, SD.Msc, SD);
     }
 
@@ -90,6 +95,10 @@ void fcn_jac_electron_scattering_CSpack(double zin,
 
         // temperature equation
         for(int i=0; i<npx; i++) f[npx]+=DEF.Int_wx3[i]*f[i];
+
+        // non-relativistic limit
+//        for(int i=0; i<npx; i++)
+//            f[npx]+=-Thz*dtau_dz*DEF.Int_wx3[i]*SD.Y[i]*(DEF.Dnx[i]-DEF.Drho*SD.G[i]);
     }
     //===================================================================================
     // evaluate derivatives with respect to y_col
@@ -114,11 +123,18 @@ void fcn_jac_electron_scattering_CSpack(double zin,
             // temperature equation part
             f[npx]+=DEF.Int_wx3[row]*f[row];
         }
+
+        // non-relativistic limit
+//        f[npx]=-Thz*dtau_dz*DEF.Int_wx3[col]*SD.Y[col];
     }
     else if(col == npx) // index of DTe/Tz equation
     {
         for(int row=0; row<npx; row++) f[row]=-dtau_dz*SD.Bv[row];
+
+        // temperature equation part
         f[npx]=-dtau_dz*SD.wx3B;
+        // non-relativistic limit
+//        f[npx]= Thz*dtau_dz*SD.wx3YG;
     }
 
     f[npx]*=DEF.convert_drhog_dz;

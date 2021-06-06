@@ -449,7 +449,7 @@ void initialze_PDE_Integral_weights(vars_PDE_def &DEF,
 {
     DEF.Int_w=Int_w; DEF.Int_wx2=Int_w; DEF.Int_wx3=Int_w;
 
-    for(int i=0; i<(int)DEF.Int_wx2.size(); i++)
+    for(int i=0; i<(int)DEF.Int_w.size(); i++)
     {
         DEF.Int_wx2[i]*=pow(xa[i], 2);
         DEF.Int_wx3[i]*=pow(xa[i], 3);
