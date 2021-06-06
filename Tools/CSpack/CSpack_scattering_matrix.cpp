@@ -220,10 +220,11 @@ double Kernel_weight_func(double x, void *p) // x == hnu/kTg == om/theta_g
     double om=x*IM.theta_g;
     double stim=(IM.add_stim ? one_minus_exp_mx(IM.x0)/one_minus_exp_mx(x) : 1.0);
 
-    return IM.KR->Kernel(om) * stim * IM.theta_g;
+    return IM.KR->Kernel(om) * stim * IM.theta_g;  // domp = theta_g dx --> factor of theta_g
 }
 
-void fill_Msc_bin_averaged_II(int i, int j, const vector<double> &xarr, double theta,
+void fill_Msc_bin_averaged_II(int i, int j, const vector<double> &xarr,
+                              double theta, double theta_g,
                               vector<vector<double> > &Msc,
                               vector<Kernel_representation> &KR,
                               bool add_stim=0)
@@ -232,10 +233,10 @@ void fill_Msc_bin_averaged_II(int i, int j, const vector<double> &xarr, double t
     IM.KR=&KR[i];
     IM.add_stim=add_stim;
     IM.x0=xarr[i];
-    IM.theta_g=theta;
+    IM.theta_g=theta_g;
 
     // order >=2 is recommended to get good energy conservation
-    Lagrange_Polynomial_weights(j, 2, xarr, Msc[i], Kernel_weight_func, &IM, 0);
+    Lagrange_Polynomial_weights(j, 3, xarr, Msc[i], Kernel_weight_func, &IM, 0);
 
     return;
 }
@@ -244,8 +245,9 @@ void fill_Msc_bin_averaged_II(int i, int j, const vector<double> &xarr, double t
 // Routines for scattering matrix setups
 //--------------------------------------------------------------------------------------------------
 // inputs:
-// xarr  : contains frequency grid points x=h nu/kTe = omega/theta
-// theta : kTe/mc^2
+// xarr    : contains frequency grid points x=h nu/kTg = omega/theta_g
+// theta   : kTe/mc^2
+// theta_g : kTg/mc^2
 //
 // outputs: Msc = int Pij dxj_bin * theta
 //
@@ -253,7 +255,8 @@ void fill_Msc_bin_averaged_II(int i, int j, const vector<double> &xarr, double t
 // epsilon: optional parameter to compress matrix density [eps<1.0e-4 recommended]
 // add_stim: optional parameter to add stimulated scattering effect in blackbody radiation field
 //==================================================================================================
-void compute_scattering_matrix_bin_averaged_II(const vector<double> &xarr, double theta,
+void compute_scattering_matrix_bin_averaged_II(const vector<double> &xarr,
+                                               double theta, double theta_g,
                                                vector<vector<double> > &Msc,
                                                string type,
                                                double epsilon, bool add_stim)
@@ -275,14 +278,14 @@ void compute_scattering_matrix_bin_averaged_II(const vector<double> &xarr, doubl
     // make vector of Kernel representations
     int nK=30;
     vector<Kernel_representation> KR(npx);
-    double omin=xarr[0]*theta/3.0, omax=xarr.back()*theta*3.0;
+    double omin=xarr[0]*theta_g/3.0, omax=xarr.back()*theta_g*3.0;
     for(int i=0; i<npx; i++) KR[i].allocate_splines(nK);
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for default(shared) schedule(dynamic)
 #endif
     for(int i=0; i<npx; i++)
-        KR[i].init(omin, xarr[i]*theta, omax, nK, theta, epsilon/2.0, epsilon/2.0, -1, 0);
+        KR[i].init(omin, xarr[i]*theta_g, omax, nK, theta, epsilon/2.0, epsilon/2.0, -1, 0);
 #ifdef OPENMP_ACTIVATED
 #pragma omp barrier
 #endif
@@ -296,18 +299,18 @@ void compute_scattering_matrix_bin_averaged_II(const vector<double> &xarr, doubl
         for(int j=0; j<npx; j++) Msc[i][j]=0.0;
 
         // diagonal element for reference
-        fill_Msc_bin_averaged_II(i, i, xarr, theta, Msc, KR, add_stim);
+        fill_Msc_bin_averaged_II(i, i, xarr, theta, theta_g, Msc, KR, add_stim);
 
         for(int j=i+1; j<npx; j++) //xp>x
         {
-            fill_Msc_bin_averaged_II(i, j, xarr, theta, Msc, KR, add_stim);
+            fill_Msc_bin_averaged_II(i, j, xarr, theta, theta_g, Msc, KR, add_stim);
 
             if(abs(Msc[i][j]/Msc[i][i])<epsilon) break;
         }
 
         for(int j=i-1; j>=0; j--) //xp<x
         {
-            fill_Msc_bin_averaged_II(i, j, xarr, theta, Msc, KR, add_stim);
+            fill_Msc_bin_averaged_II(i, j, xarr, theta, theta_g, Msc, KR, add_stim);
 
             if(abs(Msc[i][j]/Msc[i][i])<epsilon) break;
         }

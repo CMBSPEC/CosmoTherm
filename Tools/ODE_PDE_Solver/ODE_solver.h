@@ -145,6 +145,8 @@ namespace ODE_solver
 
         void uncheck_Jacobian(){ check_jacobian=0;}
 
+        void clear_Jacobian(){ Jacobian_ptr->clear(); }
+
         void clear();
         void set_verbosity(int verb) { verbosity=verb; }
     };

@@ -273,11 +273,11 @@ struct All_Runtime_Data
     {
         double clear_fac=3.0;
 
-        if(z<=zs/pow(clear_fac, clearstep))
+        if(z<=zs/pow(clear_fac, clearstep) && ASD.mode!="PDE")
         {
             ODE_info.clear_Jacobian();
             clearstep++;
-            cout << " Clearing Jacobian at z= " << z << "("<< ASD.mode << ")" << endl;
+            cout << " Clearing Jacobian at z= " << z << " (mode: '"<< ASD.mode << "')" << endl;
         }
     }
 };

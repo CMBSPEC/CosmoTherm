@@ -41,7 +41,7 @@ void fcn_jac_electron_scattering_CSpack(double zin,
                                         double *f, int col)
 {
     int npx=SD.npx;
-    double Thz=DEF.Th_g, dtau_dz=DEF.dtau_C_dz;
+    double The=DEF.Th_e, Thz=DEF.Th_g, dtau_dz=DEF.dtau_C_dz;
 
     //===================================================================================
     // check if the scattering matrix needs updating
@@ -61,7 +61,8 @@ void fcn_jac_electron_scattering_CSpack(double zin,
         //compute_scattering_matrix(SD.x, Thz, DEF.Int_w, SD.Msc, SD.kernel, SD.kernel_eps);
         //compute_scattering_matrix(SD.x, Thz, DEF.Int_w, 20, SD.Msc, SD.KR, SD.kernel_eps, 0);
         //compute_scattering_matrix_bin_averaged(SD.x, Thz, SD.Msc, SD.kernel, SD.kernel_eps, 0);
-        compute_scattering_matrix_bin_averaged_II(SD.x, Thz, SD.Msc, SD.kernel, SD.kernel_eps, 0);
+        compute_scattering_matrix_bin_averaged_II(SD.x, The, Thz, SD.Msc, SD.kernel, SD.kernel_eps, 0);
+
         update_sigma_tot_etc_ODE(DEF, SD.Msc, SD);
     }
 
@@ -95,121 +96,12 @@ void fcn_jac_electron_scattering_CSpack(double zin,
 #endif
 
         // temperature equation
-        for(int i=0; i<npx; i++) f[npx]+=DEF.Int_wx3[i]*f[i];
-
-        // non-relativistic limit
-        //for(int i=0; i<npx; i++)
-        //    f[npx]+=-Thz*dtau_dz*DEF.Int_wx3[i]*SD.Y[i]*(DEF.Dnx[i]-DEF.Drho*SD.G[i]);
-    }
-    //===================================================================================
-    // evaluate derivatives with respect to y_col
-    // i==row and j==col
-    //===================================================================================
-    else if(0<=col && col<npx)
-    {
-        for(int row=0; row<npx; row++)
-        {
-            // P(nu' --> nu) is used here so switch cols and rows
-            if(SD.Msc[row][col]!=0.0) // this avoids nans
-                f[row]=SD.Msc[row][col] * SD.expf[col][row] * SD.fstim[col][row];
-
-            else f[row]=0.0;
-
-            // add elements to diagonal
-            if(row==col) f[col]+=-SD.sigarr[col];
-
-            // transform to computational variable
-            f[row]*=dtau_dz;
-
-            // temperature equation part
-            f[npx]+=DEF.Int_wx3[row]*f[row];
-        }
-
-        // non-relativistic limit
-        //f[npx]=-Thz*dtau_dz*DEF.Int_wx3[col]*SD.Y[col];
-    }
-    else if(col == npx) // index of DTe/Tz equation
-    {
-        for(int row=0; row<npx; row++) f[row]=-dtau_dz*SD.Bv[row];
-
-        // temperature equation part
-        f[npx]=-dtau_dz*SD.wx3B;
-
-        // non-relativistic limit
-        //f[npx]= Thz*dtau_dz*SD.wx3YG;
-    }
-
-    f[npx]*=DEF.convert_drhog_dz;
-
-    return;
-}
-
-//==================================================================================================
-void fcn_jac_electron_scattering_CSpack_full(double zin,
-                                             const vars_PDE_def &DEF,
-                                             Solver_data_setup &SD,
-                                             double *f, int col)
-{
-    int npx=SD.npx;
-    double Thz=DEF.Th_e, dtau_dz=DEF.dtau_C_dz;
-
-    //===================================================================================
-    // check if the scattering matrix needs updating
-    //===================================================================================
-    if(SD.kernel=="exact-Msc")
-    {
-        if(SD.Thz_old!=Thz)
-        {
-            SD.Thz_old=Thz;
-            SD.Msc_The.Get_Msc(Thz, SD.Msc);
-            update_sigma_tot_etc_ODE(DEF, SD.Msc, SD);
-        }
-    }
-    else if(fabs(SD.Thz_old/Thz-1.0)>5.0e-4)
-    {
-        SD.Thz_old=Thz;
-        //compute_scattering_matrix(SD.x, Thz, DEF.Int_w, SD.Msc, SD.kernel, SD.kernel_eps);
-        //compute_scattering_matrix(SD.x, Thz, DEF.Int_w, 20, SD.Msc, SD.KR, SD.kernel_eps, 0);
-        //compute_scattering_matrix_bin_averaged(SD.x, Thz, SD.Msc, SD.kernel, SD.kernel_eps, 0);
-        compute_scattering_matrix_bin_averaged_II(SD.x, Thz, SD.Msc, SD.kernel, SD.kernel_eps, 0);
-        update_sigma_tot_etc_ODE(DEF, SD.Msc, SD);
-    }
-
-    //===================================================================================
-    // evaluate right hand side of ODE + OAE system
-    //===================================================================================
-    if(col<0) // return f(z, y)
-    {
-#ifdef OPENMP_ACTIVATED
-#pragma omp parallel for default(shared) schedule(dynamic)
-#endif
         for(int i=0; i<npx; i++)
         {
-            for(int j=0; j<npx; j++)
-            {
-                if(SD.Msc[i][j]!=0.0)
-                {
-                    double Delta=SD.expf[j][i]*SD.fstim[j][i]*DEF.Dnx[j]
-                                -SD.fstim[i][j]*DEF.Dnx[i]
-                                -SD.B    [i][j]*DEF.Drho;
-
-                    f[i]+=SD.Msc[i][j]*Delta;
-                }
-            }
-
-            // transform to computational variable
-            f[i]*=dtau_dz;
+            if(zin>=SD.znonrel) f[npx]+=DEF.Int_wx3[i]*f[i];
+            // non-relativistic limit of temperature equation
+            else f[npx]+=-Thz*dtau_dz*DEF.Int_wx3[i]*SD.Y[i]*(DEF.Dnx[i]-DEF.Drho*SD.G[i]);
         }
-#ifdef OPENMP_ACTIVATED
-#pragma omp barrier
-#endif
-
-        // temperature equation
-        for(int i=0; i<npx; i++) f[npx]+=DEF.Int_wx3[i]*f[i];
-
-        // non-relativistic limit
-        //for(int i=0; i<npx; i++)
-        //    f[npx]+=-Thz*dtau_dz*DEF.Int_wx3[i]*SD.Y[i]*(DEF.Dnx[i]-DEF.Drho*SD.G[i]);
     }
     //===================================================================================
     // evaluate derivatives with respect to y_col
@@ -232,21 +124,20 @@ void fcn_jac_electron_scattering_CSpack_full(double zin,
             f[row]*=dtau_dz;
 
             // temperature equation part
-            f[npx]+=DEF.Int_wx3[row]*f[row];
+            if(zin>=SD.znonrel) f[npx]+=DEF.Int_wx3[row]*f[row];
         }
 
-        // non-relativistic limit
-        //f[npx]=-Thz*dtau_dz*DEF.Int_wx3[col]*SD.Y[col];
+        // non-relativistic limit of temperature equation
+        if(zin<SD.znonrel) f[npx]=-Thz*dtau_dz*DEF.Int_wx3[col]*SD.Y[col];
     }
     else if(col == npx) // index of DTe/Tz equation
     {
         for(int row=0; row<npx; row++) f[row]=-dtau_dz*SD.Bv[row];
 
         // temperature equation part
-        f[npx]=-dtau_dz*SD.wx3B;
-
-        // non-relativistic limit
-        //f[npx]= Thz*dtau_dz*SD.wx3YG;
+        if(zin>=SD.znonrel) f[npx]=-dtau_dz*SD.wx3B;
+        // non-relativistic limit of temperature equation
+        else f[npx]= Thz*dtau_dz*SD.wx3YG;
     }
 
     f[npx]*=DEF.convert_drhog_dz;
@@ -474,7 +365,7 @@ void PDE_CSpack_def(int neq, double z,
     //==============================================================================================
     else if(0<=col && col<nx)
     {
-        // scattering terms are set inside fcn_jac_electron_scattering_CSpack(...)
+        // scattering terms are set inside electron scattering setup
         // add emission terms still
         f[col]+=PDE_D.Ci[col];
     }

@@ -724,6 +724,7 @@ struct Solver_data_setup
     string kernel;
     string tag;
     double kernel_eps;
+    double znonrel;                 // use non-relativistic limit of temperature equation below
 
     Msc_representation_Te Msc_The;  // representation of scattering matrix for exact kernel
 
@@ -750,7 +751,8 @@ struct Solver_data_setup
         Msc.resize(npx, vector<double>(npx, 0.0));
 
         Thz_old=1.0e+30;
-        kernel_eps=1.0e-6;
+        kernel_eps=1.0e-8;
+        znonrel=1.0e+4;
     }
 
     //================================================================================================

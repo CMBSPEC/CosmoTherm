@@ -82,8 +82,9 @@ void compute_scattering_matrix_bin_averaged(const vector<double> &xarr, double t
 // Routines for scattering matrix setups
 //--------------------------------------------------------------------------------------------------
 // inputs:
-// xarr  : contains frequency grid points x=h nu/kTe = omega/theta
-// theta : kTe/mc^2
+// xarr    : contains frequency grid points x=h nu/kTg = omega/theta_g
+// theta   : kTe/mc^2
+// theta_g : kTg/mc^2
 //
 // outputs: Msc = int Pij dxj_bin * theta
 //
@@ -91,7 +92,8 @@ void compute_scattering_matrix_bin_averaged(const vector<double> &xarr, double t
 // epsilon: optional parameter to compress matrix density [eps<1.0e-4 recommended]
 // add_stim: optional parameter to add stimulated scattering effect in blackbody radiation field
 //==================================================================================================
-void compute_scattering_matrix_bin_averaged_II(const vector<double> &xarr, double theta,
+void compute_scattering_matrix_bin_averaged_II(const vector<double> &xarr,
+                                               double theta, double theta_g,
                                                vector<vector<double> > &Msc,
                                                string type,
                                                double epsilon, bool add_stim=0);
