@@ -719,7 +719,7 @@ struct Solver_data_setup
     vector<double> x, npl;
     vector<double> G, Y, Bv;
     vector<vector<double> > fstim, expf, B;
-    double wx3B;
+    double wx3B, wx3YG;
 
     string kernel;
     string tag;
@@ -733,7 +733,8 @@ struct Solver_data_setup
 
     // scattering matrix (npx, npx) in explicit form
     vector<vector<double> > Msc;
-
+    vector<Kernel_representation> KR;
+    
     void allocate(int npx)
     {
         this->npx=npx;
