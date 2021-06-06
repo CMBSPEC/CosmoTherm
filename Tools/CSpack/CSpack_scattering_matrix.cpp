@@ -7,7 +7,6 @@
 #include "Patterson.h"
 
 #include "CSpack.h"
-#include "ODE_solver_LA.h"
 
 using namespace std;
 using namespace CSpack_functions;
@@ -21,100 +20,6 @@ namespace CSpack_scattering_matrix {
 int verbosity_scat_matrix=0;
 
 void set_verbosity(int verb){ verbosity_scat_matrix=verb; return; }
-
-//==================================================================================================
-// weights using f(x) = L(x) [5 point Lagrange polynomial] and integrating over
-// x in [xa, xb] around xj
-//==================================================================================================
-double Int_li_xj_II(double x1, double x2, double x3, double x4, double xj,
-                    double xa, double xb)
-{
-    double r=(pow(xb, 5)-pow(xa, 5))/5.0;
-    r+=-(x1+x2+x3+x4)/4.0 * (pow(xb, 4)-pow(xa, 4));
-    r+=(x1*(x2+x3+x4)+x2*(x3+x4)+x3*x4)/3.0 * (pow(xb, 3)-pow(xa, 3));
-    r+=-(x1*(x2*x3+x2*x4+x3*x4)+x2*x3*x4)/2.0 * (xb-xa) * (xb+xa);
-    r+= x1*x2*x3*x4 * (xb-xa);
-
-    return r /(x1-xj)/(x2-xj)/(x3-xj)/(x4-xj);
-}
-
-double Int_li_xj_II(int j, int k, vector<double> &xi)
-{
-    //    double xa=(xi[j]+xi[j-1])/2.0, xb=(xi[j+1]+xi[j])/2.0;
-    double xa=xi[j], xb=xi[j+1];
-    double x1, x2, x3, x4;
-
-    if(k==-2){ x1=xi[j-1]; x2=xi[j]; x3=xi[j+1]; x4=xi[j+2]; }
-    else if(k==-1){ x1=xi[j-2]; x2=xi[j]; x3=xi[j+1]; x4=xi[j+2]; }
-    else if(k== 0){ x1=xi[j-2]; x2=xi[j-1]; x3=xi[j+1]; x4=xi[j+2]; }
-    else if(k== 1){ x1=xi[j-2]; x2=xi[j-1]; x3=xi[j]; x4=xi[j+2]; }
-    else if(k== 2){ x1=xi[j-2]; x2=xi[j-1]; x3=xi[j]; x4=xi[j+1]; }
-    else { return 0.0; }
-
-    double r=Int_li_xj_II(x1, x2, x3, x4, xi[j+k], xa, xb);
-
-    return r;
-}
-
-//==================================================================================================
-void Integral_weights_trapz(vector<double> &xarr, vector<double> &Int_wi)
-{
-    int np=xarr.size();
-    Int_wi.resize(np, 0.0);
-
-    //================================================================
-    // initial points around lower boundary
-    //================================================================
-    int ix=0;
-    Int_wi[ix]+=(xarr[ix+1]-xarr[ix])/2.0; ix++;
-    for(; ix<np-1; ix++) Int_wi[ix]+=(xarr[ix+1]-xarr[ix-1])/2.0;
-    Int_wi[ix]+=(xarr[ix]-xarr[ix-1])/2.0;
-
-    return;
-}
-
-//==================================================================================================
-void Integral_weights(vector<double> &xarr, vector<double> &Int_wi)
-{
-    int np=xarr.size();
-    Int_wi.resize(np, 0.0);
-
-    //================================================================
-    // initial points around lower boundary
-    //================================================================
-    int ix=0;
-    Int_wi[ix]+=(xarr[ix+1]-xarr[ix])/2.0; ix++;
-    for(; ix<2; ix++) Int_wi[ix]+=(xarr[ix+1]-xarr[ix-1])/2.0;
-    Int_wi[ix]+=(xarr[ix]-xarr[ix-1])/2.0;
-
-    //================================================================
-    // internal points with 5-point formula
-    //================================================================
-    for(ix=2; ix<np-3; ix++)
-        for(int k=-2; k<3; k++) Int_wi[ix+k]+=Int_li_xj_II(ix, k, xarr);
-
-    //================================================================
-    // finish off using simple trapeziodal rule
-    //================================================================
-    Int_wi[ix]+=(xarr[ix+1]-xarr[ix])/2.0; ix++;
-    for(; ix<np-1; ix++) Int_wi[ix]+=(xarr[ix+1]-xarr[ix-1])/2.0;
-    Int_wi[ix]+=(xarr[ix]-xarr[ix-1])/2.0;
-
-    return;
-}
-
-//==================================================================================================
-void Integral_weights_logx(vector<double> &xarr, vector<double> &Int_wi)
-{
-    vector<double> lgx=xarr;
-    for(int i=0; i<(int)lgx.size(); i++) lgx[i]=log(lgx[i]);
-
-    Integral_weights(lgx, Int_wi);
-
-    for(int i=0; i<(int)lgx.size(); i++) Int_wi[i]*=xarr[i];
-
-    return;
-}
 
 //==================================================================================================
 struct Integral_Info_Mij
@@ -961,8 +866,8 @@ void Integral_weights(const double *xarr, double *Int_wi, int npointsx)
     vector<double> vecx(npointsx), vecw;
     for(int i=0; i<npointsx; i++) vecx[i]=xarr[i];
 
-    //CSpack_scattering_matrix::Integral_weights_trapz(vecx, vecw); // simplest rule
-    CSpack_scattering_matrix::Integral_weights(vecx, vecw); // 5 points rule [more accurate]
+    //CSpack_weights::Integral_weights_trapz(vecx, vecw); // simplest rule
+    CSpack_weights::Integral_weights(vecx, vecw); // 5 points rule [more accurate]
 
     for(int i=0; i<npointsx; i++) Int_wi[i]=vecw[i];
 

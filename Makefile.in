@@ -95,7 +95,8 @@ OBJSCS = $(TOOLS_DIR)/CSpack/CSpack_functions.o \
         $(TOOLS_DIR)/CSpack/CSpack_scattering_matrix.o \
         $(TOOLS_DIR)/CSpack/CSpack_energy_losses.o \
         $(TOOLS_DIR)/CSpack/CSpack_kernel_representation.o \
-        $(TOOLS_DIR)/CSpack/CSpack_equilibrium_solutions.o
+        $(TOOLS_DIR)/CSpack/CSpack_equilibrium_solutions.o \
+        $(TOOLS_DIR)/CSpack/CSpack_weights.o
 
 #===============================================================================
 # Required external libs
@@ -208,8 +209,7 @@ Sourcetermlib:
 			  ./Thermalization_Module/Solve_PDE_Plugins/Solve_PDE_Xi.cpp \
               ./Thermalization_Module/Solve_PDE_Plugins/Solve_PDE_outputs.cpp \
               ./Thermalization_Module/Solve_PDE_Plugins/Solve_PDE_energetics.cpp \
-              ./Thermalization_Module/Solve_PDE_Plugins/Solve_PDE_stepper_controls.cpp \
-              ./Thermalization_Module/Solve_PDE_Plugins/Solve_PDE_weights.cpp
+              ./Thermalization_Module/Solve_PDE_Plugins/Solve_PDE_stepper_controls.cpp
 
 ./Thermalization_Module/define_PDE.o: ./Thermalization_Module/define_PDE.cpp \
 			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_CKS.cpp \

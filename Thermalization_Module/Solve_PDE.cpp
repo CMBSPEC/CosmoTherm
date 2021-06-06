@@ -43,6 +43,8 @@
 #include "Cosmos.h"
 #include "ODE_solver.h"
 #include "PDE_solver.h"
+#include "CSpack.h"
+
 #include "define_PDE.h"
 #include "compute_Te.h"
 #include "Spectral_functions.h"
@@ -50,8 +52,6 @@
 #include "Greens_function_nu.h"
 #include "Solve_PDE.h"
 #include "Solution_handling.h"
-
-#include "./Solve_PDE_Plugins/Solve_PDE_weights.cpp"
 
 //==================================================================================================
 // for atomic source term

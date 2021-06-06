@@ -61,6 +61,10 @@ void Kernel_representation::init(double omin, double om0, double omax, int npv, 
     wmin=omin/omega0; wmax=omax/omega0;
 
     string type="exact";
+
+    // use analytic formula for non-relativistic limit
+    //if(om0<1.0e-4 && The<1.0e-4) type="SS_C";
+
     P0=thermal_kernel_all(omega0, omega0, Theta, type);
 
     if(np==-1) allocate_splines(npv);
