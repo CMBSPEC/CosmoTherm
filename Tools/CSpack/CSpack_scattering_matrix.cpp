@@ -234,7 +234,8 @@ void fill_Msc_bin_averaged_II(int i, int j, const vector<double> &xarr, double t
     IM.x0=xarr[i];
     IM.theta_g=theta;
 
-    Lagrange_Polynomial_weights(j, 1, xarr, Msc[i], Kernel_weight_func, &IM, 0);
+    // order >=2 is recommended to get good energy conservation
+    Lagrange_Polynomial_weights(j, 2, xarr, Msc[i], Kernel_weight_func, &IM, 0);
 
     return;
 }
@@ -274,14 +275,14 @@ void compute_scattering_matrix_bin_averaged_II(const vector<double> &xarr, doubl
     // make vector of Kernel representations
     int nK=30;
     vector<Kernel_representation> KR(npx);
-    double omin=xarr[0]*theta/1.1, omax=xarr.back()*theta*1.1;
+    double omin=xarr[0]*theta/3.0, omax=xarr.back()*theta*3.0;
     for(int i=0; i<npx; i++) KR[i].allocate_splines(nK);
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for default(shared) schedule(dynamic)
 #endif
     for(int i=0; i<npx; i++)
-        KR[i].init(omin, xarr[i]*theta, omax, nK, theta, epsilon, epsilon, -1, 0);
+        KR[i].init(omin, xarr[i]*theta, omax, nK, theta, epsilon/2.0, epsilon/2.0, -1, 0);
 #ifdef OPENMP_ACTIVATED
 #pragma omp barrier
 #endif
@@ -548,7 +549,7 @@ void compute_scattering_matrix_bin_averaged(const vector<double> &xarr, double t
     // make vector of Kernel representations
     int nK=30;
     vector<Kernel_representation> KR(npx);
-    double omin=xarr[0]*theta/1.1, omax=xarr.back()*theta*1.1;
+    double omin=xarr[0]*theta/3.0, omax=xarr.back()*theta*3.0;
     for(int i=0; i<npx; i++) KR[i].allocate_splines(nK);
 
 #ifdef OPENMP_ACTIVATED
