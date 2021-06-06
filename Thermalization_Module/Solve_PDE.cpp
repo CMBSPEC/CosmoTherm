@@ -238,6 +238,7 @@ void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col, void *p)
 //==================================================================================================
 struct All_Runtime_Data
 {
+    int clearstep;
     ODE_PDE_info ASD;
     ODE_solver_Solution Sz;
     ODE_solver_accuracies tols;
@@ -245,7 +246,7 @@ struct All_Runtime_Data
 
     General_Solution_info SI;
 
-    All_Runtime_Data(){};
+    All_Runtime_Data(){ clearstep = 1; };
 
     void initialize_all(double Drho_rho, int hmode,
                         const inputs_def_PDE &startup,
@@ -266,6 +267,18 @@ struct All_Runtime_Data
         ASD.V.update_DGi_Integrals();
 
         SI.update(SSD.zout, ASD.V);
+    }
+
+    void check_clear_Jacobian(double zs, double z)
+    {
+        double clear_fac=3.0;
+
+        if(z<=zs/pow(clear_fac, clearstep))
+        {
+            ODE_info.clear_Jacobian();
+            clearstep++;
+            cout << " Clearing Jacobian at z= " << z << "("<< ASD.mode << ")" << endl;
+        }
     }
 };
 
@@ -293,6 +306,9 @@ void All_Runtime_Data::advance_solution(const Solver_Run_parameters &RP,
     if(TSD.do_shift) reset_CMB_temperature(RP, ASD, Sz, tols, ODE_info, 1);
 
     update_errors(SSD.zin, ASD.V, tols, ODE_info);
+
+    // clear Jacobian from time to time as it becomes more and more sparse
+    check_clear_Jacobian(inp_SPDE.zs, SSD.zin);
 
     //================================================================================
     //
