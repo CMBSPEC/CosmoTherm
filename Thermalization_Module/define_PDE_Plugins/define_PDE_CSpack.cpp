@@ -149,27 +149,16 @@ void fcn_jac_electron_scattering_CSpack(double zin,
 void def_thermalization_CSpack(double z, vars_PDE_def &DEF)
 {
     const initial_def_PDE_vars &iV=DEF.inputs.initial;
-    PDE_Stepper_Data &PDE_D=DEF.PDE_D;
-
-    //==============================================================================================
-    // reset everything
-    //==============================================================================================
-    for(int k=0; k<DEF.nx; k++) PDE_D.Ai[k]=PDE_D.Bi[k]=PDE_D.Ci[k]=PDE_D.Di[k]=0.0;
 
     //==============================================================================================
     // matter-photon emission processes [separate info used to compute heating integrals]
     //==============================================================================================
     def_thermalization_matter_emission(z, DEF, DEF.Cem, DEF.Dem);
 
-    //----------------------------------------------------------------------------------------------
-    // add matter-photon emission processes back
-    //----------------------------------------------------------------------------------------------
-    for(int k=0; k<DEF.nx; k++){ PDE_D.Ci[k]+=DEF.Cem[k]; PDE_D.Di[k]+=DEF.Dem[k]; }
-
     //==============================================================================================
     // add external photon injection for decaying particles (depends on lifetime and abundance)
     //==============================================================================================
-    if(iV.include_photon_injection_decay) add_photon_injection_decaying_particle(z, DEF, PDE_D.Di);
+    if(iV.include_photon_injection_decay) add_photon_injection_decaying_particle(z, DEF, DEF.Dem);
 }
 
 //==================================================================================================
@@ -285,7 +274,6 @@ void PDE_CSpack_def(int neq, double z,
 {
     const define_PDE_runflags &runflags=DEF.runflags;
     const initial_def_PDE_vars &iV=DEF.inputs.initial;
-    PDE_Stepper_Data &PDE_D=DEF.PDE_D;
 
     int nx=DEF.nx;
     int ind_Te=nx, ind_Xi=nx+1;
@@ -339,8 +327,8 @@ void PDE_CSpack_def(int neq, double z,
 #endif
         for(int i=0; i<nx; i++)
         {
-            f[i]+=PDE_D.Ci[i]*DEF.Dnx[i];
-            f[i]+=PDE_D.Di[i];
+            f[i]+=DEF.Cem[i]*DEF.Dnx[i];
+            f[i]+=DEF.Dem[i];
         }
 
         //------------------------------------------------------------------------------------------
@@ -367,7 +355,7 @@ void PDE_CSpack_def(int neq, double z,
     {
         // scattering terms are set inside electron scattering setup
         // add emission terms still
-        f[col]+=PDE_D.Ci[col];
+        f[col]+=DEF.Cem[col];
     }
     //==============================================================================================
     // derivatives with respect to Drho

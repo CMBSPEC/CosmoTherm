@@ -204,7 +204,7 @@ struct Integral_Mij_bin_average
 {
     Kernel_representation *KR;
     bool add_stim;
-    double x0, theta_g;
+    double x0, om0, theta, theta_g;
 
     Integral_Mij_bin_average()
     {
@@ -220,7 +220,12 @@ double Kernel_weight_func(double x, void *p) // x == hnu/kTg == om/theta_g
     double om=x*IM.theta_g;
     double stim=(IM.add_stim ? one_minus_exp_mx(IM.x0)/one_minus_exp_mx(x) : 1.0);
 
-    return IM.KR->Kernel(om) * stim * IM.theta_g;  // domp = theta_g dx --> factor of theta_g
+    double K=0.0;
+    if(IM.om0<1.0e-4 && IM.theta_g<1.0e-4) K=thermal_kernel_SS_C(IM.om0, om, IM.theta);
+    else K=IM.KR->Kernel(om);
+    //else K=thermal_kernel_exact(IM.om0, om, IM.theta);
+
+    return K * stim * IM.theta_g; // domp = theta_g dx --> factor of theta_g
 }
 
 void fill_Msc_bin_averaged_II(int i, int j, const vector<double> &xarr,
@@ -232,7 +237,9 @@ void fill_Msc_bin_averaged_II(int i, int j, const vector<double> &xarr,
     Integral_Mij_bin_average IM;
     IM.KR=&KR[i];
     IM.add_stim=add_stim;
-    IM.x0=xarr[i];
+    IM.x0 =xarr[i];
+    IM.om0=IM.x0*theta;
+    IM.theta=theta;
     IM.theta_g=theta_g;
 
     // order >=2 is recommended to get good energy conservation
