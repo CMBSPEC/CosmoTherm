@@ -224,6 +224,7 @@ double Kernel_weight_func(double x, void *p) // x == hnu/kTg == om/theta_g
     if(IM.om0<1.0e-4 && IM.theta_g<1.0e-4) K=thermal_kernel_SS_C(IM.om0, om, IM.theta);
     else K=IM.KR->Kernel(om);
     //else K=thermal_kernel_exact(IM.om0, om, IM.theta);
+    //K=IM.KR->Kernel(om);
 
     return K * stim * IM.theta_g; // domp = theta_g dx --> factor of theta_g
 }
@@ -238,7 +239,7 @@ void fill_Msc_bin_averaged_II(int i, int j, const vector<double> &xarr,
     IM.KR=&KR[i];
     IM.add_stim=add_stim;
     IM.x0 =xarr[i];
-    IM.om0=IM.x0*theta;
+    IM.om0=IM.x0*theta_g;
     IM.theta=theta;
     IM.theta_g=theta_g;
 
