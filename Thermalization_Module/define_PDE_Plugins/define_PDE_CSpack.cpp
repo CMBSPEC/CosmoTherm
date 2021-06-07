@@ -362,9 +362,9 @@ void PDE_CSpack_def(int neq, double z,
     //==============================================================================================
     else if(col==ind_Te)
     {
-        // prepares terms for drho/dz/dDrho too but not evaluated here
         if(runflags.emission)
         {
+            // prepares terms for drho/dz/dDrho too but not evaluated here
             compute_rho_derivative_emission(z, DEF, Drho, DEF.Dnx, &f[ind_Xi]);
 
 #ifdef OPENMP_ACTIVATED_DEFPDE

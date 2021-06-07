@@ -956,6 +956,13 @@ void PDE_CODE_def(int neq, double z, vars_PDE_def &DEF, double *f, int col)
                 +PDE_D.Bi[k]*PDE_D.LG.dli_dx  [k][2-(k-col)];
 
         f[col]+=PDE_D.Ci[col];
+
+//        // non-linear terms
+//        f[col]+=PDE_D.Ei[col]*PDE_D.dyi  [col];
+//        f[col]+=PDE_D.Fi[col]*2.0*DEF.Dnx[col];
+//
+//        for(int k=col-2; k<=col+2; k++)
+//            f[k]+=PDE_D.Ei[k]*DEF.Dnx[k]*PDE_D.LG.dli_dx[k][2-(k-col)];
     }
     //==============================================================================================
     else if(nx-5<=col && col<=nx-2)
@@ -1037,13 +1044,14 @@ void PDE_CODE_def(int neq, double z, vars_PDE_def &DEF, double *f, int col)
         {
             if(runflags.escattering)
             {
-                double x=DEF.x[ind], xi_T=DEF.phi*DEF.Fx.xi_x[ind];
-                double D_x=dXe_dXi*DEF.dtau_C_dz*DEF.Th_e*x*x;
+                f[ind]+= PDE_D.Ai[ind]*PDE_D.ddyi[ind]*dXe_dXi;
+                f[ind]+= PDE_D.Bi[ind]*PDE_D.dyi [ind]*dXe_dXi;
+                f[ind]+= PDE_D.Ci[ind]*  DEF.Dnx [ind]*dXe_dXi;
+                f[ind]+= PDE_D.Di[ind]                *dXe_dXi;
 
-                f[ind]+= D_x                *PDE_D.ddyi[ind];
-                f[ind]+= D_x * (4.0/x+xi_T) *PDE_D.dyi [ind];
-                f[ind]+= D_x * xi_T * (4.0/x+DEF.Fx.dlnxi_dx[ind]) * DEF.Dnx[ind];
-                f[ind]+=-D_x * DEF.Dphi * DEF.Fx.chi_x[ind] * (4.0/x-DEF.Fx.xi_x[ind]);
+//                // non-linear terms
+//                f[ind]+= PDE_D.Ei[ind]*DEF.Dnx[ind]*PDE_D.dyi [ind]*dXe_dXi;
+//                f[ind]+= PDE_D.Fi[ind]*DEF.Dnx[ind]*DEF.Dnx   [ind]*dXe_dXi;
             }
 
             if(runflags.emission) f[ind]+=DEF.dCem_dXi[ind]*DEF.Dnx[ind]+DEF.dDem_dXi[ind];
