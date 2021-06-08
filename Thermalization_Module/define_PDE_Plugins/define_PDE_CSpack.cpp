@@ -100,7 +100,8 @@ void fcn_jac_electron_scattering_CSpack(double z,
         {
             if(z>=SD.znonrel) f[ind_Te]+=DEF.Int_wx3[i]*f[i];
             // non-relativistic limit of temperature equation
-            else f[ind_Te]+=-dy_dz*DEF.Int_wx3[i]*SD.Y[i]*(DEF.Dnx[i]-DEF.Drho*SD.G[i]);
+            //else f[ind_Te]+=-dy_dz*DEF.Int_wx3[i]*SD.Y[i]*(DEF.Dnx[i]-DEF.Drho*SD.G[i]);
+            else f[ind_Te]+=dy_dz*DEF.Int_wx3[i]*(DEF.Drho*(4.0*DEF.Dnx[i]+SD.G[i])-SD.Y[i]*DEF.Dnx[i]);
         }
     }
     //===================================================================================

@@ -281,7 +281,9 @@ struct Frequency_functions_on_grid
     vector<double> chi_x;          // == -n_pl(n_pl+1) = - exp(x)/[exp(x)-1]^2
     vector<double> xi_x;           // ==  2n_pl+1 = [exp(x)+1]/[exp(x)-1] = coth(x/2)
     vector<double> dlnxi_dx;       // == -2 n_pl(n_pl+1)/(2n_pl+1) = - 2 exp(-x)/[1-exp(-2x)]
-    
+    vector<double> Y;              // == x coth(x/2) - 4 == x xi_x - 4
+    vector<double> G;              // == x exp(x)/[exp(x)-1]^2 == - x * chi_x
+
     Frequency_functions_on_grid(){}
     
     Frequency_functions_on_grid(const vector<double> &xa, bool exclude_CMB=0)
@@ -293,7 +295,9 @@ struct Frequency_functions_on_grid
         chi_x   .resize(np);
         xi_x    .resize(np);
         dlnxi_dx.resize(np);
-        
+        Y.resize(np);
+        G.resize(np);
+
         //==========================================================================================
         // these are x-dependent functions that will remain the same for the whole computation
         //==========================================================================================
@@ -305,7 +309,9 @@ struct Frequency_functions_on_grid
             chi_x   [i]=-n_plx [i]/one_m_exp_mx[i];
             xi_x    [i]=(1.0+exp_mx[i])/one_m_exp_mx[i];
             dlnxi_dx[i]=-2.0*exp_mx[i] /one_minus_exp_mx(2.0*xa[i]);
-            
+            Y       [i]= xa[i] * xi_x[i] - 4.0;
+            G       [i]=-xa[i] * chi_x[i];
+
             if(exclude_CMB) {
                 chi_x[i]=dlnxi_dx[i]=0.0;
                 xi_x[i]=1.0;
@@ -625,6 +631,7 @@ void initialze_PDE_Integral_weights(vars_PDE_def &DEF,
                                     const vector<double> &xa,
                                     const vector<double> &Int_w);
 
+void PDE_CODE_def_old(int neq, double z, vars_PDE_def &DEF, double *f, int col);
 void PDE_CODE_def(int neq, double z, vars_PDE_def &DEF, double *f, int col);
 
 //==================================================================================================

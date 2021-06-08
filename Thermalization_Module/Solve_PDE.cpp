@@ -66,6 +66,7 @@ using namespace ODE_solver;
 using namespace CSpack_weights;
 
 void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col, void *p);
+void fcn_jac_PDE_old(int *neq, double *z, double *y, double *f, int col, void *p);
 void fcn_jac_CSpack(int *neq, double *z, double *y, double *f, int col, void *p);
 
 //==================================================================================================
@@ -206,6 +207,18 @@ void fcn_jac_CSpack(int *neq, double *z, double *y, double *f, int col, void *p)
 }
 
 //==================================================================================================
+void fcn_jac_PDE_old(int *neq, double *z, double *y, double *f, int col, void *p)
+{
+    ODE_PDE_info &d=*(ODE_PDE_info *)p;
+
+    d.V.update_Solution(*z, y);
+
+    PDE_CODE_def_old(*neq, *z, d.V, f, col);
+
+    return;
+}
+
+//==================================================================================================
 void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col, void *p)
 {
     ODE_PDE_info &d=*(ODE_PDE_info *)p;
@@ -306,9 +319,10 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
     //==============================================================================================
     // Setup memory and initial grid, as well as the ODE solver
     //==============================================================================================
-    if(ASD.mode=="PDE")
+    if(ASD.mode=="PDE" || ASD.mode=="PDE-old")
     {
-        ASD.fcn=fcn_jac_PDE;
+        if(ASD.mode=="PDE") ASD.fcn=fcn_jac_PDE;
+        else if(ASD.mode=="PDE-old"){ ASD.fcn=fcn_jac_PDE_old; ASD.mode="PDE"; }
 
         if(hmode!=9) init_PDE_memory_and_grid(ASD.V, inp);
         else init_PDE_memory_and_grid_phot_inj(ASD.V, inp);
@@ -562,10 +576,13 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     ARD[0].ASD.V.DH.init("Total Signal", 0);
 //    ARD[0].ASD.V.DH.init("Total Signal (shifted)", 1);
 
-//    ARD[1].ASD.mode="SS_C";
-    ARD[1].ASD.mode="exact";
-//    ARD[1].ASD.mode="exact-Msc";
-    ARD[1].ASD.V.DH.init("Total Signal (exact)", 0);
+    ARD[1].ASD.mode="PDE-old";
+    ARD[1].ASD.V.DH.init("Total Signal (old setup)", 0);
+
+////    ARD[1].ASD.mode="SS_C";
+//    ARD[1].ASD.mode="exact";
+////    ARD[1].ASD.mode="exact-Msc";
+//    ARD[1].ASD.V.DH.init("Total Signal (exact)", 0);
 
     //----------------------------------------------------------------------------------------------
     // reference set used for common info of all sets

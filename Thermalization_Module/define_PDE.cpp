@@ -395,9 +395,9 @@ void def_thermalization_matter_emission(double z,
     if(iV.include_Atomic_Source_term && runflags.Atomic_approx==1 && z < runflags.z_crit_atomic)
         add_photon_emission_atomic(z, DEF, Cem, Dem);
 
-    //==============================================================================================
+    //----------------------------------------------------------------------------------------------
     // add external photon injection for decaying particles (depends on lifetime and abundance)
-    //==============================================================================================
+    //----------------------------------------------------------------------------------------------
     if(iV.include_photon_injection_decay) add_photon_injection_decaying_particle(z, DEF, Dem);
 
     //----------------------------------------------------------------------------------------------
@@ -462,6 +462,13 @@ double compute_dDI_dz_emission(double z,
 //==================================================================================================
 // normal temperature equation (rho_e)
 //==================================================================================================
+void def_drho_dz_CSpack(double z,
+                        vars_PDE_def &DEF,
+                        const vector<double> &yi,
+                        const vector<double> &Cem,
+                        const vector<double> &Dem,
+                        double &drho_dz);
+
 void def_drho_dz(double z,
                  vars_PDE_def &DEF,
                  const vector<double> &yi,
@@ -538,6 +545,13 @@ void def_drho_dz(double z,
 //==================================================================================================
 // derivative of the temperature equation with respect to rho_e
 //==================================================================================================
+void def_d2rho_dzdrho_CSpack(double z,
+                             vars_PDE_def &DEF,
+                             const vector<double> &yi,
+                             const vector<double> &dCem_drho,
+                             const vector<double> &dDem_drho,
+                             double &d2rho_dzdrho);
+
 void def_d2rho_dzdrho(double z,
                       vars_PDE_def &DEF,
                       const vector<double> &yi,
@@ -739,7 +753,7 @@ void compute_Xi_derivative_Dn_Te(double z, vars_PDE_def &DEF, int iX,
     if(iV.include_Lyc_absorption && iV.evolve_Xe) for(int k=1; k<4; k++) f_Te_Xi[k]=-f[k];
 
     drho_dzdXi=0.0;
-    def_drho_dz(z, DEF, yi, DEF.dCemtemp, DEF.dDemtemp, drho_dzdXi);
+    def_drho_dz(z, DEF, yi, DEF.dCemtemp, DEF.dDemtemp, drho_dzdXi); // TODO: make more transparent
     f_Te_Xi[0]=-drho_dzdXi;
 
     //==========================================================================================
@@ -756,7 +770,7 @@ void compute_Xi_derivative_Dn_Te(double z, vars_PDE_def &DEF, int iX,
     if(iV.include_Lyc_absorption && iV.evolve_Xe) for(int k=1; k<4; k++) f_Te_Xi[k]+=f[k];
 
     drho_dzdXi=0.0;
-    def_drho_dz(z, DEF, yi, DEF.dCemtemp, DEF.dDemtemp, drho_dzdXi);
+    def_drho_dz(z, DEF, yi, DEF.dCemtemp, DEF.dDemtemp, drho_dzdXi); // TODO: make more transparent
     f_Te_Xi[0]+=drho_dzdXi;
 
     //==========================================================================================
@@ -803,7 +817,9 @@ void fcn_jac_electron_scattering_PDE(double z,
     if(z<1.0e+3) l_bound_D=2;
 
     //==============================================================================================
+    //
     // set boundary condition [they are always required and only affect f[0] and f[nx-1]
+    //
     //==============================================================================================
     if(l_bound_D==0) compute_boundary_condition_BB_Te(DEF, DEF.Dnx, 0, f, col);
     else if(l_bound_D==1) compute_boundary_condition_Flux(DEF, DEF.Dnx, 0, f, col);
@@ -841,6 +857,12 @@ void fcn_jac_electron_scattering_PDE(double z,
 
             f[i]=DEF.fsc[i];
         }
+
+        // electron temperature equation [do in serial!]
+        for(int i=1; i<nx-1; i++)
+            //f[ind_Te]+=-dy_dz*DEF.Int_wx3[i]*DEF.Fx.Y[i]*(DEF.Dnx[i]-DEF.Drho*DEF.Fx.G[i]);
+            f[ind_Te]+=dy_dz*DEF.Int_wx3[i]*(DEF.Drho*(4.0*DEF.Dnx[i]+DEF.Fx.G[i])-DEF.Fx.Y[i]*DEF.Dnx[i]);
+        f[ind_Te]*=DEF.convert_drhog_dz;
     }
 
     //==============================================================================================
@@ -915,11 +937,10 @@ void fcn_jac_electron_scattering_PDE(double z,
             f[ind]+=D_xg*DEF.Fx.chi_x[ind]*(4.0/DEF.x[ind]-DEF.Fx.xi_x[ind]);
         }
 
-//        // temperature equation part
-//        double Int=0.0;
-//        for(int row=1; row<nx-1; row++) Int+=DEF.Int_wx3[row]*(4.0*DEF.Dnx[row]+SD.G[row]);
-//
-//        f[ind_Te]+=DEF.convert_drhog_dz*dy_dz*Int;
+        // temperature equation part
+        double Int=0.0;
+        for(int row=1; row<nx-1; row++) Int+=DEF.Int_wx3[row]*(4.0*DEF.Dnx[row]+DEF.Fx.G[row]);
+        f[ind_Te]+=DEF.convert_drhog_dz*dy_dz*Int;
     }
     //==============================================================================================
     // derivatives with respect to XHI, XHeI and XHeII
@@ -935,8 +956,7 @@ void fcn_jac_electron_scattering_PDE(double z,
 #ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)
 #endif
-        for(int ind=1; ind<nx-1; ind++) // !! do not include boundary terms here !!
-            f[ind]+= DEF.fsc[ind]*dXe_dXi;
+        for(int ind=1; ind<nx-1; ind++) f[ind]+= DEF.fsc[ind]*dXe_dXi;
     }
 
     //==============================================================================================
@@ -944,9 +964,9 @@ void fcn_jac_electron_scattering_PDE(double z,
     //==============================================================================================
     if(col>=1 && col<nx-1) // modified Dec 3rd, 2013
     {
-//        // did partial integration by hand assuming Dn/npl << 1
-//        f[ind_Te]+=4.0*DEF.rho-DEF.x[col]*DEF.Fx.xi_x[col];
-//        f[ind_Te]*=DEF.convert_drhog_dz * dy_dz * DEF.Int_wx3[col];
+        // did partial integration by hand assuming Dn/npl << 1
+        double d2Dn_dzdDni=4.0*DEF.rho-DEF.x[col]*DEF.Fx.xi_x[col];
+        f[ind_Te]+=DEF.convert_drhog_dz * dy_dz * DEF.Int_wx3[col] * d2Dn_dzdDni;
     }
 
     return;
@@ -1022,7 +1042,7 @@ void PDE_CODE_def(int neq, double z, vars_PDE_def &DEF, double *f, int col)
         //==========================================================================================
         // ODE for Drho
         //==========================================================================================
-        def_drho_dz(z, DEF, DEF.Dnx, DEF.Cem, DEF.Dem, f[ind_Te]);
+        def_drho_dz_CSpack(z, DEF, DEF.Dnx, DEF.Cem, DEF.Dem, f[ind_Te]);
 
         //==========================================================================================
         // follow ground-state populations
@@ -1099,7 +1119,7 @@ void PDE_CODE_def(int neq, double z, vars_PDE_def &DEF, double *f, int col)
         //==========================================================================================
         // rhoe derivative itself
         //==========================================================================================
-        def_d2rho_dzdrho(z, DEF, DEF.Dnx, DEF.dCem_drho, DEF.dDem_drho, f[ind_Te]);
+        def_d2rho_dzdrho_CSpack(z, DEF, DEF.Dnx, DEF.dCem_drho, DEF.dDem_drho, f[ind_Te]);
         
         //==========================================================================================
         // do numerical derivative of Xi terms with respect to Drho
@@ -1119,6 +1139,7 @@ void PDE_CODE_def(int neq, double z, vars_PDE_def &DEF, double *f, int col)
         //==========================================================================================
         // coupling terms Dn & Te <--> Xi
         //==========================================================================================
+        // TODO: needs to be checked again!
         compute_Xi_derivative_Dn_Te(z, DEF, iX, Drho, XHI, XHeI, XHeII, DEF.Dnx, &f[ind_Te]);
 
         if(runflags.emission)
@@ -1167,6 +1188,13 @@ void PDE_CODE_def(int neq, double z, vars_PDE_def &DEF, double *f, int col)
 
     return;
 }
+
+//==================================================================================================
+//
+// old PDE setup (potentially buggy)
+//
+//==================================================================================================
+#include "./define_PDE_Plugins/define_PDE_old.cpp"
 
 //==================================================================================================
 //
