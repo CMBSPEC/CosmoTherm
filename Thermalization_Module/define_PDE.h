@@ -338,8 +338,6 @@ struct define_PDE_runflags
     
     bool include_Xi_Dn_coupling;
 
-    int indbuf_low, indbuf_high;
-
     //----------------------------------------------------------------------------------------------
     // Atomic transition module parameters
     //----------------------------------------------------------------------------------------------
@@ -368,10 +366,6 @@ struct define_PDE_runflags
         
         // settings for Jacobian matrix and population coupling
         include_Xi_Dn_coupling=1;
-
-        // for compton scattering integrals
-        indbuf_low=1;
-        indbuf_high=1;
 
         // Atomic transition module parameters
         Atomic_approx=1;
@@ -730,7 +724,7 @@ struct Solver_data_setup
 
     vector<double> sigarr;
 
-    double Thz_old;                 // to define thresholds for updating the matrix
+    double Thg_old;                 // to define thresholds for updating the matrix
 
     // scattering matrix (npx, npx) in explicit form
     vector<vector<double> > Msc;
@@ -750,7 +744,7 @@ struct Solver_data_setup
         sigarr.resize(npx);
         Msc.resize(npx, vector<double>(npx, 0.0));
 
-        Thz_old=1.0e+30;
+        Thg_old=1.0e+30;
         kernel_eps=1.0e-8;
         znonrel=1.0e+4;
     }

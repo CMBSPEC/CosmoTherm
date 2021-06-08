@@ -397,8 +397,8 @@ void def_thermalization_matter_emission(double z,
     //----------------------------------------------------------------------------------------------
     // set emission coefficients ==0 in buffer region
     //----------------------------------------------------------------------------------------------
-    for(int i=0; i<runflags.indbuf_low; i++) Cem[i]=Dem[i]=0.0;
-    for(int i=DEF.nx-1; i>DEF.nx-1-runflags.indbuf_high; i--) Cem[i]=Dem[i]=0.0;
+    Cem[0]=Dem[0]=0.0;
+    Cem.back()=Dem.back()=0.0;
 
     return;
 }
@@ -477,6 +477,11 @@ void def_drho_dz(double z,
     double drho_dt=compute_heating_term(z, DEF, DEF.alpha_h, DEF.Th_g);
 
     //==============================================================================================
+    // Hubble term
+    //==============================================================================================
+    if(iV.include_Hubble) drho_dt+=-DEF.Hz*DEF.rho;
+    
+    //==============================================================================================
     // Compton term
     //==============================================================================================
     double rho_g=compute_rho_g(DEF.Tg), Drho_eq=0.0;
@@ -487,18 +492,13 @@ void def_drho_dz(double z,
         compute_Te_eq_and_Integrals(DEF.x, yi, DEF.Int_wx3, DEF.Fx.xi_x,
                                     DEF.Tg, DEF.G31, DEF.DG31, DEF.DG21,
                                     DEF.I4, DEF.DI4, Teq);
-        
+
         rho_g=compute_rho_g(DEF.Tg, DEF.G31);
         Drho_eq=(0.25*DEF.DI4-DEF.DG31)/DEF.G31;
     }
 
     drho_dt+= 4.0*rho_g/DEF.alpha_h * DEF.dtau_C_dt * (Drho_eq-DEF.Drho);
-    
-    //==============================================================================================
-    // Hubble term
-    //==============================================================================================
-    if(iV.include_Hubble) drho_dt+=-DEF.Hz*DEF.rho;
-    
+
     //==============================================================================================
     // return result after converting to redshift
     //==============================================================================================
@@ -774,6 +774,188 @@ void compute_Xi_derivative_Dn_Te(double z, vars_PDE_def &DEF, int iX,
 }
 
 //==================================================================================================
+void fcn_jac_electron_scattering_PDE(double z,
+                                     vars_PDE_def &DEF,
+                                     Solver_data_setup &SD,
+                                     double *f, int col)
+{
+    const define_PDE_runflags &runflags=DEF.runflags;
+    const initial_def_PDE_vars &iV=DEF.inputs.initial;
+    PDE_Stepper_Data &PDE_D=DEF.PDE_D;
+
+    int nx=DEF.nx, ind_Te=nx, ind_Xi=nx+1;
+    double dy_dz=DEF.Th_g*DEF.dtau_C_dz;
+
+    //==============================================================================================
+    //
+    // choose which type of boundary condition
+    //
+    //==============================================================================================
+    int l_bound_D=0;    // 0: n=ne; 1: Flux condition, 2: derivative-extrapolation
+    int u_bound_D=1;    // 0: n=ne; 1: Flux condition, 2: derivative-extrapolation
+
+    //if(!iV.include_photon_injection_decay)
+    u_bound_D=(z<1200.0 && runflags.derivative_extrapolation ? 2 : u_bound_D);
+    //u_bound_D=(iV.x_dec/(1.0+z)<DEF.x.back() ? 1 : 3);
+    if(iV.include_photon_injection_decay && DEF.x.back()>500.0) u_bound_D=3;
+    double y_up=1.0e-300;
+    // late time evolution of lower boundary
+    if(z<1.0e+3) l_bound_D=2;
+
+    //==============================================================================================
+    // set boundary condition [they are always required and only affect f[0] and f[nx-1]
+    //==============================================================================================
+    if(l_bound_D==0) compute_boundary_condition_BB_Te(DEF, DEF.Dnx, 0, f, col);
+    else if(l_bound_D==1) compute_boundary_condition_Flux(DEF, DEF.Dnx, 0, f, col);
+    else if(l_bound_D==2) compute_boundary_condition_derivative_extrapol_low(DEF, DEF.Dnx, f, col);
+    else if(l_bound_D==3) compute_boundary_condition_inner_y1(DEF, DEF.Dnx, f, col);
+    else throw_error("PDE_CODE_def", "lower boundary condition invalid", -1);
+
+    if(u_bound_D==0) compute_boundary_condition_BB_Te(DEF, DEF.Dnx, nx-1, f, col);
+    else if(u_bound_D==1) compute_boundary_condition_Flux(DEF, DEF.Dnx, nx-1, f, col);
+    else if(u_bound_D==2) compute_boundary_condition_derivative_extrapol_up(DEF, DEF.Dnx, f, col);
+    else if(u_bound_D==3) compute_boundary_condition_value(DEF, DEF.Dnx, y_up, f, col);
+    else throw_error("PDE_CODE_def", "upper boundary condition invalid", -1);
+
+    //==============================================================================================
+    //
+    // f evaluation mode
+    //
+    //==============================================================================================
+    if(col==-1)
+    {
+        //==========================================================================================
+        // PDE
+        //==========================================================================================
+        compute_derivatives(DEF.Dnx, PDE_D, PDE_D.dyi, PDE_D.ddyi);
+
+#ifdef OPENMP_ACTIVATED_DEFPDE
+#pragma omp parallel for default(shared)
+#endif
+        for(int i=1; i<nx-1; i++)
+        {
+            f[i] =PDE_D.Ai[i]*PDE_D.ddyi[i];
+            f[i]+=PDE_D.Bi[i]*PDE_D.dyi [i];
+            f[i]+=PDE_D.Ci[i]*DEF.Dnx[i];
+            f[i]+=PDE_D.Di[i];
+        }
+    }
+
+    //==============================================================================================
+    //
+    // jacobian evaluation mode
+    //
+    //==============================================================================================
+    else if(col==0)
+    {
+        f[1]=PDE_D.Ai[1]*PDE_D.LG.d2li_d2x[1][0]
+            +PDE_D.Bi[1]*PDE_D.LG.dli_dx  [1][0];
+
+        f[2]=PDE_D.Ai[2]*PDE_D.LG.d2li_d2x[2][0]
+            +PDE_D.Bi[2]*PDE_D.LG.dli_dx  [2][0];
+    }
+    //==============================================================================================
+    else if(1<=col && col<=4)
+    {
+        f[1]=PDE_D.Ai[1]*PDE_D.LG.d2li_d2x[1][col]
+            +PDE_D.Bi[1]*PDE_D.LG.dli_dx  [1][col];
+
+        for(int k=2; k<=col+2; k++)
+            f[k]=PDE_D.Ai[k]*PDE_D.LG.d2li_d2x[k][2-(k-col)]
+                +PDE_D.Bi[k]*PDE_D.LG.dli_dx  [k][2-(k-col)];
+
+        f[col]+=PDE_D.Ci[col];
+    }
+    //==============================================================================================
+    else if(4<col && col<nx-5)
+    {
+        for(int k=col-2; k<=col+2; k++)
+            f[k]=PDE_D.Ai[k]*PDE_D.LG.d2li_d2x[k][2-(k-col)]
+                +PDE_D.Bi[k]*PDE_D.LG.dli_dx  [k][2-(k-col)];
+
+        f[col]+=PDE_D.Ci[col];
+    }
+    //==============================================================================================
+    else if(nx-5<=col && col<=nx-2)
+    {
+        f[nx-2]=PDE_D.Ai[nx-2]*PDE_D.LG.d2li_d2x[nx-2][3-((nx-2)-col)]
+               +PDE_D.Bi[nx-2]*PDE_D.LG.dli_dx  [nx-2][3-((nx-2)-col)];
+
+        for(int k=col-2; k<=nx-3; k++)
+        {
+            f[k]=PDE_D.Ai[k]*PDE_D.LG.d2li_d2x[k][2-(k-col)]
+                +PDE_D.Bi[k]*PDE_D.LG.dli_dx  [k][2-(k-col)];
+        }
+
+        f[col]+=PDE_D.Ci[col];
+    }
+    //==============================================================================================
+    else if(col==nx-1)
+    {
+        f[col-1]=PDE_D.Ai[col-1]*PDE_D.LG.d2li_d2x[col-1][4]
+                +PDE_D.Bi[col-1]*PDE_D.LG.dli_dx  [col-1][4];
+        f[col-2]=PDE_D.Ai[col-2]*PDE_D.LG.d2li_d2x[col-2][4]
+                +PDE_D.Bi[col-2]*PDE_D.LG.dli_dx  [col-2][4];
+    }
+    //==============================================================================================
+    // derivatives with respect to Drho
+    //==============================================================================================
+    else if(col==ind_Te)
+    {
+#ifdef OPENMP_ACTIVATED_DEFPDE
+#pragma omp parallel for default(shared)
+#endif
+        for(int ind=1; ind<nx-1; ind++) // !! do not include boundary terms here !!
+        {
+            double D_xg=dy_dz*pow(DEF.x[ind], 2);
+            f[ind]+=D_xg               *PDE_D.ddyi[ind];
+            f[ind]+=D_xg*4.0/DEF.x[ind]*PDE_D.dyi [ind];
+            f[ind]+=D_xg*DEF.Fx.chi_x[ind]*(4.0/DEF.x[ind]-DEF.Fx.xi_x[ind]);
+        }
+
+        // temperature equation part
+        double Int=0.0;
+        for(int row=1; row<nx-1; row++) Int+=DEF.Int_wx3[row]*(4.0*DEF.Dnx[row]+SD.G[row]);
+
+        f[ind_Te]+=DEF.convert_drhog_dz*dy_dz*Int;
+    }
+    //==============================================================================================
+    // derivatives with respect to XHI, XHeI and XHeII
+    //==============================================================================================
+    else if(col==ind_Xi+0 || col==ind_Xi+1 || col==ind_Xi+2)
+    {
+        if(!iV.evolve_Xe) throw_error("fcn_jac_electron_scattering_PDE", "something is wrong", 1);
+
+        int iX=col-ind_Xi;
+        // Xe = 1-XHI + XHeII + 2*(fHe-XHeI-XHeII)
+        double dXe_dXi=(iX==1 ? -2.0 : -1.0)/DEF.Xe;
+
+#ifdef OPENMP_ACTIVATED_DEFPDE
+#pragma omp parallel for default(shared)
+#endif
+        for(int ind=1; ind<nx-1; ind++) // !! do not include boundary terms here !!
+        {
+            f[ind]+= PDE_D.Ai[ind]*PDE_D.ddyi[ind]*dXe_dXi;
+            f[ind]+= PDE_D.Bi[ind]*PDE_D.dyi [ind]*dXe_dXi;
+            f[ind]+= PDE_D.Ci[ind]*  DEF.Dnx [ind]*dXe_dXi;
+            f[ind]+= PDE_D.Di[ind]                *dXe_dXi;
+        }
+    }
+
+    //==============================================================================================
+    // include effect of distortions into temperature equation
+    //==============================================================================================
+    if(col>=1 && col<nx-1) // modified Dec 3rd, 2013
+    {
+        // did partial integration by hand assuming Dn/npl << 1
+        f[ind_Te]+=4.0*DEF.rho-DEF.x[col]*DEF.Fx.xi_x[col];
+        f[ind_Te]*=DEF.convert_drhog_dz * dy_dz * DEF.Int_wx3[col];
+    }
+
+    return;
+}
+
+//==================================================================================================
 void PDE_CODE_def(int neq, double z, vars_PDE_def &DEF, double *f, int col)
 {
     const define_PDE_runflags &runflags=DEF.runflags;
@@ -1002,7 +1184,7 @@ void PDE_CODE_def(int neq, double z, vars_PDE_def &DEF, double *f, int col)
             if(runflags.escattering)    // bug fixed, Feb 7th 2019, JC
             {
                 double D_xg=DEF.Th_g*DEF.dtau_C_dz*pow(DEF.x[ind], 2);
-                f[ind]+=D_xg            *PDE_D.ddyi[ind];
+                f[ind]+=D_xg               *PDE_D.ddyi[ind];
                 f[ind]+=D_xg*4.0/DEF.x[ind]*PDE_D.dyi [ind];
                 f[ind]+=D_xg*DEF.Fx.chi_x[ind]*(4.0/DEF.x[ind]-DEF.Fx.xi_x[ind]);
             }
@@ -1066,7 +1248,7 @@ void PDE_CODE_def(int neq, double z, vars_PDE_def &DEF, double *f, int col)
     //==============================================================================================
     // include effect of distortions into temperature equation
     //==============================================================================================    
-    if(col>=runflags.indbuf_low && col<nx-runflags.indbuf_high) // modified Dec 3rd, 2013
+    if(col>=1 && col<nx-1) // modified Dec 3rd, 2013
     {
         // did partial integration by hand assuming Dn/npl << 1
         if(runflags.include_distortion_Te_cooling)

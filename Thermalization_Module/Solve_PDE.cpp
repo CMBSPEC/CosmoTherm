@@ -263,6 +263,15 @@ struct All_Runtime_Data
         double z=SSD.zout;
         ASD.fcn(&ASD.V.neq, &z, &Sz.y[0], &Sz.dy[0], -1, ODE_info.p);
 
+//        if(z<1.0e+6) cout << z << " (mode: '"<< ASD.mode << "') " << Sz.dy.back() << endl;
+//
+//        if(z<1.0e+3 && ASD.mode!="PDE")
+//        {
+//            vector<double> f1=Sz.dy;
+//            fcn_jac_PDE(&ASD.V.neq, &z, &Sz.y[0], &f1[0], -1, ODE_info.p);
+//            cout << z << " compare " << Sz.dy.back() << " " << f1.back() << endl;
+//        }
+
         ASD.V.update_ye(SSD.zout, SSD.dz);
         ASD.V.update_DGi_Integrals();
 
@@ -281,57 +290,6 @@ struct All_Runtime_Data
         }
     }
 };
-
-void All_Runtime_Data::advance_solution(const Solver_Run_parameters &RP,
-                                        const inputs_Solve_PDE &inp_SPDE,
-                                        const Step_Size_Data &SSD,
-                                        const Temperature_Shift_Data &TSD)
-{
-    //================================================================================
-    // simplify access to data
-    //================================================================================
-    inputs_def_PDE settings=ASD.V.inputs;
-    initial_def_PDE_vars inp_dPDE=settings.initial;
-
-    //================================================================================
-    // maximal order of implicit scheme [usually 6 but depends on mode]
-    //================================================================================
-    int maxorder=Set_maxorder_ODE(SSD.zin, inp_dPDE, ASD.mode);
-
-    //================================================================================
-    //
-    // prepare time-step
-    //
-    //================================================================================
-    if(TSD.do_shift) reset_CMB_temperature(RP, ASD, Sz, tols, ODE_info, 1);
-
-    update_errors(SSD.zin, ASD.V, tols, ODE_info);
-
-    // clear Jacobian from time to time as it becomes more and more sparse
-    check_clear_Jacobian(inp_SPDE.zs, SSD.zin);
-
-    //================================================================================
-    //
-    // do time-step. This really is where all the action is happening
-    //
-    //================================================================================
-    if(SSD.zin>=inp_SPDE.zlate)
-
-        ODE_Solver_Solve_history_PDE_ODE_OAE(SSD.zin, SSD.zout, SSD.zcrit,
-                                             SSD.Dzmin, SSD.Dzmax, Sz,
-                                             ODE_info, ASD.V.nODE, 0, maxorder);
-
-    else Solve_History_late(SSD.zin, SSD.zout, SSD.Dzmin, SSD.Dzmax, ASD.V, Sz);
-
-    //================================================================================
-    // do approximate update for ye-parameter & Gi integrals
-    //================================================================================
-    Solution_update(SSD);
-
-    if(RP.show_messages>=1) SI.show_DlnN_Dlnrho_Tg(ASD.mode);
-
-    return;
-}
 
 //==================================================================================================
 double weight_func(double x, void *p){ return pow(x, 3); }          // optimized for energy integral
@@ -373,9 +331,6 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
 
         ASD.SD.init(ASD.V.x, ASD.mode, "CSpack");
         ASD.SD.prepare_Msc(cosm.ThetaCMB(ze), cosm.ThetaCMB(zs), ASD.V.Int_w);
-
-        // no need to consider buffer area
-        ASD.V.runflags.indbuf_low=ASD.V.runflags.indbuf_high=0;
 
         ODE_info.LA_solver="Gaussian";
         //ODE_info.LA_solver="BICG";
@@ -423,6 +378,58 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
         ASD.mu_x10=1.401*Drho_rho;
         cout << " estimated mu== " << ASD.mu_x10 << endl;
     }
+
+    return;
+}
+
+//==================================================================================================
+void All_Runtime_Data::advance_solution(const Solver_Run_parameters &RP,
+                                        const inputs_Solve_PDE &inp_SPDE,
+                                        const Step_Size_Data &SSD,
+                                        const Temperature_Shift_Data &TSD)
+{
+    //================================================================================
+    // simplify access to data
+    //================================================================================
+    inputs_def_PDE settings=ASD.V.inputs;
+    initial_def_PDE_vars inp_dPDE=settings.initial;
+
+    //================================================================================
+    // maximal order of implicit scheme [usually 6 but depends on mode]
+    //================================================================================
+    int maxorder=Set_maxorder_ODE(SSD.zin, inp_dPDE, ASD.mode);
+
+    //================================================================================
+    //
+    // prepare time-step
+    //
+    //================================================================================
+    if(TSD.do_shift) reset_CMB_temperature(RP, ASD, Sz, tols, ODE_info, 1);
+
+    update_errors(SSD.zin, ASD.V, tols, ODE_info);
+
+    // clear Jacobian from time to time as it becomes more and more sparse
+    check_clear_Jacobian(inp_SPDE.zs, SSD.zin);
+
+    //================================================================================
+    //
+    // do time-step. This really is where all the action is happening
+    //
+    //================================================================================
+    if(SSD.zin>=inp_SPDE.zlate)
+
+        ODE_Solver_Solve_history_PDE_ODE_OAE(SSD.zin, SSD.zout, SSD.zcrit,
+                                             SSD.Dzmin, SSD.Dzmax, Sz,
+                                             ODE_info, ASD.V.nODE, 0, maxorder);
+
+    else Solve_History_late(SSD.zin, SSD.zout, SSD.Dzmin, SSD.Dzmax, ASD.V, Sz);
+
+    //================================================================================
+    // do approximate update for ye-parameter & Gi integrals
+    //================================================================================
+    Solution_update(SSD);
+
+    if(RP.show_messages>=1) SI.show_DlnN_Dlnrho_Tg(ASD.mode);
 
     return;
 }
