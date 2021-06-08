@@ -567,13 +567,13 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     ARD[0].ASD.V.DH.init("Total Signal", 0);
 //    ARD[0].ASD.V.DH.init("Total Signal (shifted)", 1);
 
-    ARD[1].ASD.mode="PDE-old";
-    ARD[1].ASD.V.DH.init("Total Signal (old setup)", 0);
+//    ARD[1].ASD.mode="PDE-old";
+//    ARD[1].ASD.V.DH.init("Total Signal (old setup)", 0);
 
-////    ARD[1].ASD.mode="SS_C";
-//    ARD[1].ASD.mode="exact";
-////    ARD[1].ASD.mode="exact-Msc";
-//    ARD[1].ASD.V.DH.init("Total Signal (exact)", 0);
+//    ARD[1].ASD.mode="SS_C";
+    ARD[1].ASD.mode="exact";
+//    ARD[1].ASD.mode="exact-Msc";
+    ARD[1].ASD.V.DH.init("Total Signal (exact)", 0);
 
     //----------------------------------------------------------------------------------------------
     // reference set used for common info of all sets
