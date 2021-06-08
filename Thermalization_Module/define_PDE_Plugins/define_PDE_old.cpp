@@ -3,9 +3,9 @@
 // electron scattering term
 //
 //==================================================================================================
-void add_electron_scattering(double z,
-                             const vars_PDE_def &V,
-                             PDE_Stepper_Data &PDE_D)
+void add_electron_scattering_old(double z,
+                                 const vars_PDE_def &V,
+                                 PDE_Stepper_Data &PDE_D)
 {
 #ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)	
@@ -86,7 +86,7 @@ void def_thermalization_old(double z, vars_PDE_def &DEF)
     //==============================================================================================
     // electron scattering
     //==============================================================================================
-    if(DEF.runflags.escattering) add_electron_scattering(z, DEF, PDE_D);
+    if(DEF.runflags.escattering) add_electron_scattering_old(z, DEF, PDE_D);
 
     //==============================================================================================
     // matter-photon emission processes [separate info used to compute heating integrals]
@@ -361,46 +361,7 @@ void PDE_CODE_def_old(int neq, double z, vars_PDE_def &DEF, double *f, int col)
         // follow ground-state populations
         //==========================================================================================
         if(iV.evolve_Xe) evaluate_all_Xi_parts(z, XHI, XHeI, XHeII, DEF, &f[ind_Te]);
-        
-//        //==========================================================================================
-//        // add atomic emission and absorption term
-//        //==========================================================================================
-//        if(iV.include_Atomic_Source_term && runflags.Atomic_approx==2 && z<runflags.z_crit_atomic)
-//        {
-//            cout << " adding atomic transistions " << endl;
-//            vector<double> dnx_dz(nx);
-//            compute_source_terms_atomic(z, *(DEF.cosm), iV.nShells, DEF.x, DEF.Dnx,
-//                                        DEF.Tg, DEF.Te,
-//                                        iV.bb_trans, iV.fb_trans,
-//                                        DEF.x, dnx_dz, DEF.b1s_HI, DEF.b1s_HeII);
-//
-//            for(int i=1; i<nx-1; i++) f[i]+=dnx_dz[i];
-//        }
     }
-    
-    //==============================================================================================
-    //
-    // f correction evaluation mode. This includes Integral equation parts that would make the
-    // Jacobian matrix dense but can be treated as a perturbation.
-    //
-    //==============================================================================================
-//    if(col==-2)
-//    {
-//        cout << " correction evaluation " << endl;
-//        for(int i=0; i<neq; i++) f[i]=0.0;
-//
-//        if(iV.include_Atomic_Source_term && z<z_crit_atomic)
-//        {
-//            vector<double> dnx_dz(nx);
-//
-//            cout << nx << " " << neq << endl;
-//            compute_source_terms_atomic(z, *(DEF.cosm), iV.nShells, DEF.x, DEF.Dnx,
-//                                        DEF.Tg, DEF.Te,
-//                                        iV.bb_trans, iV.fb_trans,
-//                                        DEF.x, dnx_dz, DEF.b1s_HI, DEF.b1s_HeII);
-//        }
-//    }
-
     //==============================================================================================
     //
     // jacobian evaluation mode

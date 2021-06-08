@@ -276,15 +276,6 @@ struct All_Runtime_Data
         double z=SSD.zout;
         ASD.fcn(&ASD.V.neq, &z, &Sz.y[0], &Sz.dy[0], -1, ODE_info.p);
 
-//        if(z<1.0e+6) cout << z << " (mode: '"<< ASD.mode << "') " << Sz.dy.back() << endl;
-//
-//        if(z<1.0e+3 && ASD.mode!="PDE")
-//        {
-//            vector<double> f1=Sz.dy;
-//            fcn_jac_PDE(&ASD.V.neq, &z, &Sz.y[0], &f1[0], -1, ODE_info.p);
-//            cout << z << " compare " << Sz.dy.back() << " " << f1.back() << endl;
-//        }
-
         ASD.V.update_ye(SSD.zout, SSD.dz);
         ASD.V.update_DGi_Integrals();
 
@@ -295,7 +286,7 @@ struct All_Runtime_Data
     {
         double clear_fac=3.0;
 
-        if(z<=zs/pow(clear_fac, clearstep) && ASD.mode!="PDE")
+        if(z<=zs/pow(clear_fac, clearstep) && !(ASD.mode=="PDE" || ASD.mode=="PDE-old"))
         {
             ODE_info.clear_Jacobian();
             clearstep++;
@@ -322,7 +313,7 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
     if(ASD.mode=="PDE" || ASD.mode=="PDE-old")
     {
         if(ASD.mode=="PDE") ASD.fcn=fcn_jac_PDE;
-        else if(ASD.mode=="PDE-old"){ ASD.fcn=fcn_jac_PDE_old; ASD.mode="PDE"; }
+        else if(ASD.mode=="PDE-old") ASD.fcn=fcn_jac_PDE_old;
 
         if(hmode!=9) init_PDE_memory_and_grid(ASD.V, inp);
         else init_PDE_memory_and_grid_phot_inj(ASD.V, inp);
@@ -369,7 +360,7 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
     //ODE_info.check_Jacobian(zs, 1.0e-4);
     //RP.num_jac_PDE=0;
 
-    if(ASD.mode=="PDE") ASD.V.neq=ASD.V.nx+ASD.V.nODE;
+    if(ASD.mode!="PDE" || ASD.mode!="PDE-old") ASD.V.neq=ASD.V.nx+ASD.V.nODE;
     else if(ASD.mode=="exact" || ASD.mode=="SS_C")
     { ASD.V.nODE+=ASD.V.nx; ASD.V.neq=ASD.V.nODE; }
 

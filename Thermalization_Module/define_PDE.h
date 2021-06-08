@@ -405,7 +405,7 @@ struct vars_PDE_def : Solution_Data
     double Xe, Xp, XHeIII;            // XHI, XHeI & XHeII already available in Solution_Data
     double dtau_C_dt, dtau_C_dz, alpha_h, dyg_dlnz;
     double convert_drhog_dz;
-    double t_dec;      // total elapsed time for decay (can include stimulated terms)
+    double t_dec;                     // total elapsed time for decay (can include stimulated terms)
 
     // temperature variables
     double Tz, Tg, Te, Tg_in, Tg_N_in, Tg_rho_in;
@@ -414,7 +414,7 @@ struct vars_PDE_def : Solution_Data
     double Tg_fac, DT_Tg_shift_tot;
 
     // rho = Te/Tg and phi = 1/rho; Dphi = phi-1
-    double rho, phi, Dphi;            // Drho = rho - 1 available in Solution_Data
+    double rho, phi, Dphi, fe;        // Drho = rho - 1 available in Solution_Data
     double ye, Dye, ye_temp, Dye_temp, yg, yg_temp;
     
     double G31, DG31, G21, DG21, I4, DI4;
@@ -718,10 +718,10 @@ void PDE_CODE_def_late(int neq, double z,
 struct Solver_data_setup
 {
     int npx;
-    vector<double> x, npl;
+    vector<double> x, npl, fsc;
     vector<double> G, Y, Bv;
     vector<vector<double> > fstim, expf, B;
-    double wx3B, wx3YG;
+    double wx3B, wx3YG, fe;
 
     string kernel;
     string tag;
@@ -744,6 +744,7 @@ struct Solver_data_setup
 
         x.resize(npx);
         npl.resize(npx);
+        fsc.resize(npx);
 
         G.resize(npx); Y.resize(npx); Bv.resize(npx);
         fstim.resize(npx, vector<double>(npx, 0.0));

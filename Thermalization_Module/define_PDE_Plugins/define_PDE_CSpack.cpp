@@ -40,7 +40,7 @@ void fcn_jac_electron_scattering_CSpack(double z,
                                         Solver_data_setup &SD,
                                         double *f, int col)
 {
-    int npx=SD.npx, ind_Te=npx;
+    int npx=SD.npx, ind_Te=npx, ind_Xi=npx+1;
     double The=DEF.Th_e, Thg=DEF.Th_g, dtau_dz=DEF.dtau_C_dz, dy_dz=Thg*dtau_dz;
 
     //===================================================================================
@@ -90,6 +90,7 @@ void fcn_jac_electron_scattering_CSpack(double z,
 
             // transform to computational variable
             f[i]*=dtau_dz;
+            SD.fsc[i]=f[i]; // save Compton terms to evaluate dfe/dXi below
         }
 #ifdef OPENMP_ACTIVATED
 #pragma omp barrier
@@ -103,6 +104,8 @@ void fcn_jac_electron_scattering_CSpack(double z,
             //else f[ind_Te]+=-dy_dz*DEF.Int_wx3[i]*SD.Y[i]*(DEF.Dnx[i]-DEF.Drho*SD.G[i]);
             else f[ind_Te]+=dy_dz*DEF.Int_wx3[i]*(DEF.Drho*(4.0*DEF.Dnx[i]+SD.G[i])-SD.Y[i]*DEF.Dnx[i]);
         }
+
+        SD.fe=f[ind_Te]; // save Compton term to evaluate dfe/dXi below
     }
     //===================================================================================
     // evaluate derivatives with respect to y_col
@@ -147,15 +150,18 @@ void fcn_jac_electron_scattering_CSpack(double z,
         //else f[ind_Te]=dy_dz*SD.wx3YG;
         else f[ind_Te]=dy_dz*Int;
     }
-    // TODO: this will need taking care of
-//    else if(col==ind_Xi+0 || col==ind_Xi+1 || col==ind_Xi+2)
-//    {
-//        if(!iV.evolve_Xe) throw_error("PDE_CSpack_def", "something is wrong", 1);
-//
-//        int iX=col-ind_Xi;
-//        // Xe = 1-XHI + XHeII + 2*(fHe-XHeI-XHeII)
-//        double dXe_dXi=(iX==1 ? -2.0 : -1.0)/DEF.Xe;
-//    }
+    else if(col==ind_Xi+0 || col==ind_Xi+1 || col==ind_Xi+2)
+    {
+        if(!DEF.inputs.initial.evolve_Xe)
+            throw_error("fcn_jac_electron_scattering_CSpack", "something is wrong", 1);
+
+        int iX=col-ind_Xi;
+        // Xe = 1-XHI + XHeII + 2*(fHe-XHeI-XHeII)
+        double dXe_dXi=(iX==1 ? -2.0 : -1.0)/DEF.Xe;
+
+        for(int row=0; row<npx; row++) f[row]+= SD.fsc[row]*dXe_dXi;
+        f[ind_Te]+=SD.fe*dXe_dXi;
+    }
 
     f[ind_Te]*=DEF.convert_drhog_dz;
 
@@ -176,111 +182,6 @@ void def_thermalization_CSpack(double z, vars_PDE_def &DEF)
     // add external photon injection for decaying particles (depends on lifetime and abundance)
     //==============================================================================================
     if(iV.include_photon_injection_decay) add_photon_injection_decaying_particle(z, DEF, DEF.Dem);
-}
-
-//==================================================================================================
-// normal temperature equation (rho_e)
-//==================================================================================================
-void def_drho_dz_CSpack(double z,
-                        vars_PDE_def &DEF,
-                        const vector<double> &yi,
-                        const vector<double> &Cem,
-                        const vector<double> &Dem,
-                        double &drho_dz)
-{
-    const define_PDE_runflags &runflags=DEF.runflags;
-    const initial_def_PDE_vars &iV=DEF.inputs.initial;
-
-    //==============================================================================================
-    // heating because of energy injection
-    //==============================================================================================
-    double drho_dt=compute_heating_term(z, DEF, DEF.alpha_h, DEF.Th_g);
-
-    //==============================================================================================
-    // Hubble term
-    //==============================================================================================
-    if(iV.include_Hubble) drho_dt+=-DEF.Hz*DEF.rho;
-
-    //==============================================================================================
-    // return result after converting to redshift
-    //==============================================================================================
-    drho_dz+= drho_dt * DEF.dt_dz;
-
-    //==============================================================================================
-    // photon emission cooling / heating
-    //==============================================================================================
-    if(runflags.include_H_DCBR)
-    {
-        // == int x^3 dn_dz dx
-        double dDI_dz=compute_dDI_dz_emission(z, DEF.x, yi, DEF.Int_wx3, Cem, Dem);
-
-        //------------------------------------------------------------------------------------------
-        // subtract terms from Lyc that are lost for ionization
-        //------------------------------------------------------------------------------------------
-        if(iV.include_Lyc_absorption && runflags.Lyc_cooling)
-            dDI_dz+=compute_dI_dz_Lyc(DEF);
-
-        //------------------------------------------------------------------------------------------
-        // convert int x^3 dn_dt dx to drho/dz
-        //------------------------------------------------------------------------------------------
-        drho_dz+=DEF.convert_drhog_dz * dDI_dz;
-    }
-
-    //==============================================================================================
-    // add reionization heating terms [no terms added if Recfast++ solution was not including them]
-    //==============================================================================================
-    double f_Te;
-    evaluate_reionization_Te_terms(z, DEF.Hz, DEF.Xe, DEF.XHI, DEF.XHeI, DEF.XHeII, f_Te);
-    drho_dz+=f_Te/DEF.Tg;
-
-    return;
-}
-
-//==================================================================================================
-// derivative of the temperature equation with respect to rho_e
-//==================================================================================================
-void def_d2rho_dzdrho_CSpack(double z,
-                             vars_PDE_def &DEF,
-                             const vector<double> &yi,
-                             const vector<double> &dCem_drho,
-                             const vector<double> &dDem_drho,
-                             double &d2rho_dzdrho)
-{
-    const define_PDE_runflags &runflags=DEF.runflags;
-    const initial_def_PDE_vars &iV=DEF.inputs.initial;
-    double d2rho_dtdrho=0.0;
-
-    //==============================================================================================
-    // Hubble term
-    //==============================================================================================
-    if(iV.include_Hubble) d2rho_dtdrho+=-DEF.Hz;
-
-    //==============================================================================================
-    // return result after converting to redshift
-    //==============================================================================================
-    d2rho_dzdrho+= d2rho_dtdrho * DEF.dt_dz;
-
-    //==============================================================================================
-    // photon emission cooling / heating
-    //==============================================================================================
-    if(runflags.include_H_DCBR)
-    {
-        // == int x^3 dn_dzdrho dx
-        double d2DI_dzdrho=compute_dDI_dz_emission(z, DEF.x, yi, DEF.Int_wx3, dCem_drho, dDem_drho);
-
-        //------------------------------------------------------------------------------------------
-        // subtract terms from Lyc that are lost for ionization
-        //------------------------------------------------------------------------------------------
-        if(iV.include_Lyc_absorption && runflags.Lyc_cooling)
-            d2DI_dzdrho+=compute_dI_dz_Lyc_Drho(DEF);
-
-        //------------------------------------------------------------------------------------------
-        // convert int x^3 dn_dt dx to d2rho/dzdrho
-        //------------------------------------------------------------------------------------------
-        d2rho_dzdrho+=DEF.convert_drhog_dz * d2DI_dzdrho;
-    }
-
-    return;
 }
 
 //==================================================================================================
@@ -358,7 +259,7 @@ void PDE_CSpack_def(int neq, double z,
         //==========================================================================================
         // ODE for Drho
         //==========================================================================================
-        def_drho_dz_CSpack(z, DEF, DEF.Dnx, DEF.Cem, DEF.Dem, f[ind_Te]);
+        def_drho_dz(z, DEF, DEF.Dnx, DEF.Cem, DEF.Dem, f[ind_Te]);
 
         //==========================================================================================
         // follow ground-state populations
@@ -396,7 +297,7 @@ void PDE_CSpack_def(int neq, double z,
         //==========================================================================================
         // rhoe derivative itself
         //==========================================================================================
-        def_d2rho_dzdrho_CSpack(z, DEF, DEF.Dnx, DEF.dCem_drho, DEF.dDem_drho, f[ind_Te]);
+        def_d2rho_dzdrho(z, DEF, DEF.Dnx, DEF.dCem_drho, DEF.dDem_drho, f[ind_Te]);
 
         //==========================================================================================
         // do numerical derivative of Xi terms with respect to Drho
