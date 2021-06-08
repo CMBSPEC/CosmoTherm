@@ -294,7 +294,7 @@ void def_thermalization_CKS(vars_PDE_def &DEF,
     //==============================================================================================
     // electron scattering only
     //==============================================================================================
-    if(DEF.runflags.escattering) add_electron_scattering(z, DEF, DEF.PDE_D);
+    if(DEF.runflags.escattering) add_electron_scattering(z, DEF, DEF.Asc, DEF.Bsc, DEF.Csc, DEF.Dsc);
 
     //==============================================================================================
     // source terms of distortions

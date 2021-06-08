@@ -146,6 +146,15 @@ void fcn_jac_electron_scattering_CSpack(double z,
         //else f[ind_Te]=dy_dz*SD.wx3YG;
         else f[ind_Te]=dy_dz*Int;
     }
+    // TODO: this will need taking care of
+//    else if(col==ind_Xi+0 || col==ind_Xi+1 || col==ind_Xi+2)
+//    {
+//        if(!iV.evolve_Xe) throw_error("PDE_CSpack_def", "something is wrong", 1);
+//
+//        int iX=col-ind_Xi;
+//        // Xe = 1-XHI + XHeII + 2*(fHe-XHeI-XHeII)
+//        double dXe_dXi=(iX==1 ? -2.0 : -1.0)/DEF.Xe;
+//    }
 
     f[ind_Te]*=DEF.convert_drhog_dz;
 
@@ -319,7 +328,7 @@ void PDE_CSpack_def(int neq, double z,
     for(int i=0; i<neq; i++) f[i]=0.0;
 
     //==============================================================================================
-    // add all electron scattering terms
+    // add all electron scattering terms first
     //==============================================================================================
     fcn_jac_electron_scattering_CSpack(z, DEF, SD, f, col);
     //fcn_jac_electron_scattering_PDE(z, DEF, SD, f, col);
@@ -334,7 +343,7 @@ void PDE_CSpack_def(int neq, double z,
 #ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)
 #endif
-        for(int i=0; i<nx; i++)
+        for(int i=1; i<nx-1; i++)
         {
             f[i]+=DEF.Cem[i]*DEF.Dnx[i];
             f[i]+=DEF.Dem[i];
@@ -379,7 +388,7 @@ void PDE_CSpack_def(int neq, double z,
 #ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)
 #endif
-            for(int ind=0; ind<nx; ind++) // !! do not include boundary terms here !!
+            for(int ind=1; ind<nx-1; ind++) // !! do not include boundary terms here !!
                 f[ind]+=DEF.dCem_drho[ind]*DEF.Dnx[ind] + DEF.dDem_drho[ind];
         }
 
@@ -402,8 +411,6 @@ void PDE_CSpack_def(int neq, double z,
         if(!iV.evolve_Xe) throw_error("PDE_CSpack_def", "something is wrong", 1);
 
         int iX=col-ind_Xi;
-        // Xe = 1-XHI + XHeII + 2*(fHe-XHeI-XHeII)
-        double dXe_dXi=(iX==1 ? -2.0 : -1.0)/DEF.Xe; // TODO: this will need taking care of
 
         //==========================================================================================
         // coupling terms Dn & Te <--> Xi
@@ -415,7 +422,7 @@ void PDE_CSpack_def(int neq, double z,
 #ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)
 #endif
-            for(int ind=0; ind<nx; ind++) // !! do not include boundary terms here !!
+            for(int ind=1; ind<nx-1; ind++) // !! do not include boundary terms here !!
                 f[ind]+=DEF.dCem_dXi[ind]*DEF.Dnx[ind]+DEF.dDem_dXi[ind];
         }
         
@@ -431,6 +438,7 @@ void PDE_CSpack_def(int neq, double z,
     if(1<=col && col<nx-1) // modified Dec 3rd, 2013
     {
         double Cemtot=0.0;
+        
         if(runflags.include_H_DCBR)
         {
             Cemtot+=DEF.Cem[col];
