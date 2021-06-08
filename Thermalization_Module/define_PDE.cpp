@@ -930,7 +930,20 @@ void fcn_jac_electron_scattering_PDE(double z,
 }
 
 //==================================================================================================
-void PDE_CODE_def(int neq, double z, vars_PDE_def &DEF, double *f, int col)
+//
+// setup problem using full kernel
+//
+//==================================================================================================
+#include "./define_PDE_Plugins/define_PDE_CSpack.cpp"
+
+//==================================================================================================
+//
+// setup problem using PDE
+//
+//==================================================================================================
+void PDE_CODE_def(int neq, double z,
+                  vars_PDE_def &DEF, Solver_data_setup &SD,
+                  double *f, int col, string mode)
 {
     const define_PDE_runflags &runflags=DEF.runflags;
     const initial_def_PDE_vars &iV=DEF.inputs.initial;
@@ -962,7 +975,8 @@ void PDE_CODE_def(int neq, double z, vars_PDE_def &DEF, double *f, int col)
         DEF.update_densities(z);
         DEF.update_temperatures(z);
         
-        def_thermalization(z, DEF);
+        if(mode=="PDE" || mode=="PDE-old") def_thermalization(z, DEF);
+        else def_thermalization_CSpack(z, DEF);
     }
     
     //==============================================================================================
@@ -973,7 +987,8 @@ void PDE_CODE_def(int neq, double z, vars_PDE_def &DEF, double *f, int col)
     //==============================================================================================
     // add all electron scattering terms first
     //==============================================================================================
-    fcn_jac_electron_scattering_PDE(z, DEF, f, col);
+    if(mode=="PDE" || mode=="PDE-old") fcn_jac_electron_scattering_PDE(z, DEF, f, col);
+    else fcn_jac_electron_scattering_CSpack(z, DEF, SD, f, col);
 
     //==============================================================================================
     //
@@ -1145,6 +1160,14 @@ void PDE_CODE_def(int neq, double z, vars_PDE_def &DEF, double *f, int col)
     return;
 }
 
+void PDE_CODE_def(int neq, double z, vars_PDE_def &DEF, double *f, int col)
+{
+    Solver_data_setup SD;
+    PDE_CODE_def(neq, z, DEF, SD, f, col, "PDE");
+    return;
+}
+
+
 //==================================================================================================
 //
 // old PDE setup (potentially buggy)
@@ -1165,13 +1188,6 @@ void PDE_CODE_def(int neq, double z, vars_PDE_def &DEF, double *f, int col)
 //
 //==================================================================================================
 #include "./define_PDE_Plugins/define_PDE_CKS.cpp"
-
-//==================================================================================================
-//
-// setup problem using full kernel
-//
-//==================================================================================================
-#include "./define_PDE_Plugins/define_PDE_CSpack.cpp"
 
 //==================================================================================================
 //

@@ -221,7 +221,6 @@ void PDE_CSpack_def(int neq, double z,
         DEF.update_temperatures(z);
 
         def_thermalization_CSpack(z, DEF);
-        //def_thermalization(z, DEF);
     }
 
     //==============================================================================================
@@ -233,7 +232,6 @@ void PDE_CSpack_def(int neq, double z,
     // add all electron scattering terms first
     //==============================================================================================
     fcn_jac_electron_scattering_CSpack(z, DEF, SD, f, col);
-    //fcn_jac_electron_scattering_PDE(z, DEF, SD, f, col);
 
     //==============================================================================================
     //
@@ -266,6 +264,7 @@ void PDE_CSpack_def(int neq, double z,
         //==========================================================================================
         if(iV.evolve_Xe) evaluate_all_Xi_parts(z, XHI, XHeI, XHeII, DEF, &f[ind_Te]);
     }
+    
     //==============================================================================================
     //
     // jacobian evaluation mode

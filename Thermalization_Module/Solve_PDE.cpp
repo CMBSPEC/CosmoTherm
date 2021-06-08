@@ -236,7 +236,8 @@ void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col, void *p)
     //        include_departure_BB_on();
     //    }
 
-    PDE_CODE_def(*neq, *z, d.V, f, col);
+    //PDE_CODE_def(*neq, *z, d.V, f, col);
+    PDE_CODE_def(*neq, *z, d.V, d.SD, f, col, d.mode);
 
     //    include_level_departure_off();
     //    include_departure_BB_off();
@@ -322,7 +323,7 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
     }
     else if(ASD.mode=="exact" || ASD.mode=="exact-Msc" || ASD.mode=="SS_C")
     {
-        ASD.fcn=fcn_jac_CSpack;
+        ASD.fcn=fcn_jac_PDE;
 
         init_PDE_memory_and_grid_log(ASD.V, inp);
 
