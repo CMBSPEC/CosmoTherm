@@ -367,9 +367,7 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
     //ODE_info.check_Jacobian(zs, 1.0e-4);
     //RP.num_jac_PDE=0;
 
-    // TODO: figure out why this fixes the problem --> suspicion: boundary condition
     ASD.V.neq=ASD.V.nx+ASD.V.nODE;
-//    if(ASD.mode=="exact" || ASD.mode=="SS_C") ASD.V.nODE+=ASD.V.nx;
 
     ODE_Solver_set_up_solution_and_memory(Sz, tols, ODE_info, ASD.fcn, inp.RP.num_jac_PDE);
 
@@ -405,6 +403,7 @@ void All_Runtime_Data::advance_solution(const Solver_Run_parameters &RP,
     //================================================================================
     inputs_def_PDE settings=ASD.V.inputs;
     initial_def_PDE_vars inp_dPDE=settings.initial;
+    int nODE_S=ASD.V.nODE+((ASD.mode=="exact" || ASD.mode=="SS_C") ? ASD.V.nx : 0);
 
     //================================================================================
     // maximal order of implicit scheme [usually 6 but depends on mode]
@@ -432,7 +431,7 @@ void All_Runtime_Data::advance_solution(const Solver_Run_parameters &RP,
 
         ODE_Solver_Solve_history_PDE_ODE_OAE(SSD.zin, SSD.zout, SSD.zcrit,
                                              SSD.Dzmin, SSD.Dzmax, Sz,
-                                             ODE_info, ASD.V.nODE, 0, maxorder);
+                                             ODE_info, nODE_S, 0, maxorder);
 
     else Solve_History_late(SSD.zin, SSD.zout, SSD.Dzmin, SSD.Dzmax, ASD.V, Sz);
 
