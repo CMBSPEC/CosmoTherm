@@ -321,6 +321,7 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
         else init_PDE_memory_and_grid_phot_inj(ASD.V, inp);
 
         ODE_info.LA_solver="Gaussian";
+        //ODE_info.do_check_nonzero_ODE=1;
     }
     else if(ASD.mode=="exact" || ASD.mode=="exact-Msc" || ASD.mode=="SS_C")
     {
@@ -345,6 +346,7 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
         ODE_info.LA_solver="Gaussian";
         //ODE_info.LA_solver="BICG";
         //ODE_info.LA_solver="Gaussian-GSL";
+        ODE_info.do_check_nonzero_ODE=1;
     }
     else throw_error("initialize_all", "no valid mode chosen", 3);
 
