@@ -83,6 +83,7 @@ namespace ODE_solver
         bool num_jac;
         bool check_jacobian; // to check consistency of Jacobian
         double check_Jacobian_eps, check_z;
+        bool do_check_nonzero_ODE; // check if ODE part entries are !=0.0
         string LA_solver;
 
         ODE_solver_Solution Stemp;
@@ -132,6 +133,7 @@ namespace ODE_solver
             check_jacobian=0;    // to check consistency of Jacobian
             check_z=0.0;         // check performed at z<=check_z
             check_Jacobian_eps=0.0;
+            do_check_nonzero_ODE=0;
             
             LA_solver="default"; // uses pre-selected default
                                  // other options (availability depends on selected ODE solver)

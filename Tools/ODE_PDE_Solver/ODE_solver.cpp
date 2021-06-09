@@ -107,6 +107,26 @@ namespace ODE_solver
 
     //===================================================================================
     //
+    // convert to Jacobian
+    //
+    //===================================================================================
+    void ODE_solver_convert_jac(int col, double Dz, double *r, ODE_Solver_data &SD)
+    {
+        // PDE + ODE part; for OAE part and boundary conditions nothing needs to be done
+        for(int k=1; k<SD.index_ODE-1; k++) r[k]=-Dz*r[k];
+        for(int k=SD.index_ODE; k<SD.index_OAE; k++) r[k]=-Dz*r[k];
+
+        //===========================================================================
+        // add unity to the i==j element for inner points of PDE and all ODEs
+        //===========================================================================
+        if( (col>0 && col<SD.index_ODE-1) ||
+            (col>=SD.index_ODE && col<SD.index_OAE) ) r[col]+=1.0;
+
+        return;
+    }
+
+    //===================================================================================
+    //
     // to get the Jacobian from user
     //
     //===================================================================================
@@ -118,15 +138,7 @@ namespace ODE_solver
         //===============================================================================
         // define jacobian
         //===============================================================================
-        // PDE + ODE part; for OAE part and boundary conditions nothing needs to be done
-        for(int k=1; k<SD.index_ODE-1; k++) r[k]=-Dz*r[k];
-        for(int k=SD.index_ODE; k<SD.index_OAE; k++) r[k]=-Dz*r[k];
-
-        //===========================================================================
-        // add unity to the i==j element for inner points of PDE and all ODEs
-        //===========================================================================
-        if( (col>0 && col<SD.index_ODE-1) ||
-            (col>=SD.index_ODE && col<SD.index_OAE) ) r[col]+=1.0;
+        ODE_solver_convert_jac(col, Dz, r, SD);
 
         return;
     }
@@ -187,16 +199,8 @@ namespace ODE_solver
         //===============================================================================
         // define jacobian
         //===============================================================================
-        // PDE + ODE part; for OAE part and boundary conditions nothing needs to be done
-        for(int k=1; k<SD.index_ODE-1; k++) r[k]=-Dz*r[k];
-        for(int k=SD.index_ODE; k<SD.index_OAE; k++) r[k]=-Dz*r[k];
+        ODE_solver_convert_jac(col, Dz, r, SD);
 
-        //===========================================================================
-        // add unity to the i==j element for inner points of PDE and all ODEs
-        //===========================================================================
-        if( (col>0 && col<SD.index_ODE-1) || 
-            (col>=SD.index_ODE && col<SD.index_OAE) ) r[col]+=1.0;   
-        
         return; 
     }
 
@@ -245,15 +249,7 @@ namespace ODE_solver
         //===============================================================================
         // define jacobian
         //===============================================================================
-        // PDE + ODE part; for OAE part and boundary conditions nothing needs to be done
-        for(int k=1; k<SD.index_ODE-1; k++) r[k]=-Dz*r[k];
-        for(int k=SD.index_ODE; k<SD.index_OAE; k++) r[k]=-Dz*r[k];
-
-        //===========================================================================
-        // add unity to the i==j element for inner points of PDE and all ODEs
-        //===========================================================================
-        if( (col>0 && col<SD.index_ODE-1) ||
-           (col>=SD.index_ODE && col<SD.index_OAE) ) r[col]+=1.0;
+        ODE_solver_convert_jac(col, Dz, r, SD);
 
         return;
     }
@@ -1641,7 +1637,7 @@ namespace ODE_solver
         
         if(SD.num_jac) Jac_func=ODE_solver_jac_2p;
         else Jac_func=ODE_solver_jac_user;
-        
+
         for(int J=0; J<SD.index_ODE; J++)
         {   
             Jac_func(neq, J, z, Dz, y, &Jij[0], SD);
@@ -1651,9 +1647,9 @@ namespace ODE_solver
             
             for(int row=0; row<SD.index_ODE; row++)
                 if(Jij[row]!=0.0
-                   // lower boundary condition
+                   // always save lower boundary condition
                    || (row<=2 && J<=4)
-                   // upper boundary condition
+                   // always save upper boundary condition
                    || (row>=SD.index_ODE-3 && row<=SD.index_ODE-1 && SD.index_ODE-5<=J))
                     
                     Jac.save_info(neq, J, row, Jij[row]);
@@ -1661,7 +1657,12 @@ namespace ODE_solver
             //===========================================================================
             // for ode part ALL elements are saved
             //===========================================================================
-            for(int row=SD.index_ODE; row<neq; row++) Jac.save_info(neq, J, row, Jij[row]);
+            if(SD.do_check_nonzero_ODE)
+            {
+                for(int row=SD.index_ODE; row<neq; row++)
+                    if(Jij[row]!=0.0) Jac.save_info(neq, J, row, Jij[row]);
+            }
+            else for(int row=SD.index_ODE; row<neq; row++) Jac.save_info(neq, J, row, Jij[row]);
         }
         
         //===============================================================================
@@ -1677,11 +1678,17 @@ namespace ODE_solver
             //===========================================================================
             // for ode part ALL elements are saved
             //===========================================================================
-            for(int row=0; row<neq; row++) Jac.save_info(neq, J, row, Jij[row]);
+            if(SD.do_check_nonzero_ODE)
+            {
+                for(int row=0; row<neq; row++)
+                    if(Jij[row]!=0.0) Jac.save_info(neq, J, row, Jij[row]);
+            }
+            else for(int row=0; row<neq; row++) Jac.save_info(neq, J, row, Jij[row]);
         }
 
-        if(mess==1) cout << " Number of non-zero elements = " << Jac.A.size() 
-                         << ". Full matrix has " << neq*neq << " elements " << endl;
+        if(mess>=1) cout << " Number of non-zero elements = " << Jac.A.size()
+                         << ". Full matrix has " << neq*neq << " elements."
+                         << " The sparseness is " << 1.0*Jac.A.size()/(neq*neq) << endl;
         
         if((int)Jac.diags.size()!=neq) cerr << " Hmmm. That should not happen... " << endl;
 
