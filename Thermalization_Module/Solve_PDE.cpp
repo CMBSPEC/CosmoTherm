@@ -338,6 +338,9 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
         ASD.SD.init(ASD.V.x, ASD.mode, "CSpack");
         ASD.SD.prepare_Msc(cosm.ThetaCMB(ze), cosm.ThetaCMB(zs), ASD.V.Int_w);
 
+        // no need to exclude buffer area
+        ASD.V.runflags.buf=0;
+
         ODE_info.LA_solver="Gaussian";
         //ODE_info.LA_solver="BICG";
         //ODE_info.LA_solver="Gaussian-GSL";
