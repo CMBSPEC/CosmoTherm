@@ -164,7 +164,7 @@ void def_drho_dz_old(double z,
     if(runflags.include_H_DCBR)
     {
         // == int x^3 dn_dz dx
-        double dDI_dz=compute_dDI_dz_emission(z, DEF.x, yi, DEF.Int_wx3, Cem, Dem);
+        double dDI_dz=compute_dDI_dz_emission(z, DEF, yi, Cem, Dem);
 
         //------------------------------------------------------------------------------------------
         // subtract terms from Lyc that are lost for ionization
@@ -234,7 +234,7 @@ void def_d2rho_dzdrho_old(double z,
     if(runflags.include_H_DCBR)
     {
         // == int x^3 dn_dzdrho dx
-        double d2DI_dzdrho=compute_dDI_dz_emission(z, DEF.x, yi, DEF.Int_wx3, dCem_drho, dDem_drho);
+        double d2DI_dzdrho=compute_dDI_dz_emission(z, DEF, yi, dCem_drho, dDem_drho);
         
         //------------------------------------------------------------------------------------------
         // subtract terms from Lyc that are lost for ionization

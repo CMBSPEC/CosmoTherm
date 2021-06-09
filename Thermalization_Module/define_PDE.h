@@ -344,6 +344,9 @@ struct define_PDE_runflags
     
     bool include_Xi_Dn_coupling;
 
+    // do not include boundary terms when doing PDE setup
+    int buf;
+
     //----------------------------------------------------------------------------------------------
     // Atomic transition module parameters
     //----------------------------------------------------------------------------------------------
@@ -372,6 +375,9 @@ struct define_PDE_runflags
         
         // settings for Jacobian matrix and population coupling
         include_Xi_Dn_coupling=1;
+
+        // for compton scattering integrals
+        buf=1;
 
         // Atomic transition module parameters
         Atomic_approx=1;

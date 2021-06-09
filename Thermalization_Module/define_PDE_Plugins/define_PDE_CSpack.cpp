@@ -193,8 +193,7 @@ void PDE_CSpack_def(int neq, double z,
     const define_PDE_runflags &runflags=DEF.runflags;
     const initial_def_PDE_vars &iV=DEF.inputs.initial;
 
-    int nx=DEF.nx;
-    int ind_Te=nx, ind_Xi=nx+1;
+    int nx=DEF.nx, ind_Te=nx, ind_Xi=nx+1;
 
     double Drho=DEF.Drho;
     double XHI=DEF.XHI, XHeI=DEF.XHeI, XHeII=DEF.XHeII;
@@ -243,7 +242,7 @@ void PDE_CSpack_def(int neq, double z,
 #ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)
 #endif
-        for(int i=1; i<nx-1; i++)
+        for(int i=0; i<nx; i++)
         {
             f[i]+=DEF.Cem[i]*DEF.Dnx[i];
             f[i]+=DEF.Dem[i];
@@ -270,7 +269,7 @@ void PDE_CSpack_def(int neq, double z,
     // jacobian evaluation mode
     //
     //==============================================================================================
-    else if(1<=col && col<nx-1)
+    else if(0<=col && col<nx)
     {
         // scattering terms are set inside electron scattering setup
         // add emission terms still
@@ -289,7 +288,7 @@ void PDE_CSpack_def(int neq, double z,
 #ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)
 #endif
-            for(int ind=1; ind<nx-1; ind++) // !! do not include boundary terms here !!
+            for(int ind=0; ind<nx; ind++)
                 f[ind]+=DEF.dCem_drho[ind]*DEF.Dnx[ind] + DEF.dDem_drho[ind];
         }
 
@@ -323,7 +322,7 @@ void PDE_CSpack_def(int neq, double z,
 #ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)
 #endif
-            for(int ind=1; ind<nx-1; ind++) // !! do not include boundary terms here !!
+            for(int ind=0; ind<nx; ind++)
                 f[ind]+=DEF.dCem_dXi[ind]*DEF.Dnx[ind]+DEF.dDem_dXi[ind];
         }
         
@@ -336,7 +335,7 @@ void PDE_CSpack_def(int neq, double z,
     //==============================================================================================
     // include effect of distortions into temperature equation
     //==============================================================================================
-    if(1<=col && col<nx-1) // modified Dec 3rd, 2013
+    if(0<=col && col<nx)
     {
         double Cemtot=0.0;
         

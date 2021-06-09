@@ -400,12 +400,6 @@ void def_thermalization_matter_emission(double z,
     //----------------------------------------------------------------------------------------------
     if(iV.include_photon_injection_decay) add_photon_injection_decaying_particle(z, DEF, Dem);
 
-    //----------------------------------------------------------------------------------------------
-    // set emission coefficients ==0 in buffer region
-    //----------------------------------------------------------------------------------------------
-    Cem[0]=Dem[0]=0.0;
-    Cem.back()=Dem.back()=0.0;
-
     return;
 }
 
@@ -447,14 +441,14 @@ void def_thermalization(double z, vars_PDE_def &DEF)
 //==================================================================================================
 // compute the emission integral heating/cooling terms
 //==================================================================================================
-double compute_dDI_dz_emission(double z,
-                               const vector<double> &xi, const vector<double> &yi,
-                               const vector<double> &Int_wx3,
+double compute_dDI_dz_emission(double z, const vars_PDE_def &DEF,
+                               const vector<double> &yi,
                                const vector<double> &Ci, const vector<double> &Di)
 {
-    double dDI_dz=0.0;
+    int nx=DEF.nx, nl=DEF.runflags.buf, nu=nx-DEF.runflags.buf;
 
-    for(int k=0; k<(int)xi.size(); k++) dDI_dz+= Int_wx3[k] * (Ci[k]*yi[k]+Di[k]);
+    double dDI_dz=0.0;
+    for(int k=nl; k<nu; k++) dDI_dz+= DEF.Int_wx3[k] * (Ci[k]*yi[k]+Di[k]);
     
     return dDI_dz;
 }
@@ -493,7 +487,7 @@ void def_drho_dz(double z,
     if(runflags.include_H_DCBR)
     {
         // == int x^3 dn_dz dx
-        double dDI_dz=compute_dDI_dz_emission(z, DEF.x, yi, DEF.Int_wx3, Cem, Dem);
+        double dDI_dz=compute_dDI_dz_emission(z, DEF, yi, Cem, Dem);
 
         //------------------------------------------------------------------------------------------
         // subtract terms from Lyc that are lost for ionization
@@ -547,7 +541,7 @@ void def_d2rho_dzdrho(double z,
     if(runflags.include_H_DCBR)
     {
         // == int x^3 dn_dzdrho dx
-        double d2DI_dzdrho=compute_dDI_dz_emission(z, DEF.x, yi, DEF.Int_wx3, dCem_drho, dDem_drho);
+        double d2DI_dzdrho=compute_dDI_dz_emission(z, DEF, yi, dCem_drho, dDem_drho);
 
         //------------------------------------------------------------------------------------------
         // subtract terms from Lyc that are lost for ionization
@@ -577,7 +571,7 @@ void compute_rho_derivative_emission(double z,
     const initial_def_PDE_vars &iV=DEF.inputs.initial;
     vector<double> &dCem=DEF.dCem_drho, &dDem=DEF.dDem_drho;
 
-    int nx=DEF.nx;
+    int nx=DEF.nx, nl=DEF.runflags.buf, nu=nx-DEF.runflags.buf;
 
     //==============================================================================================
     // BR and DC terms
@@ -592,7 +586,7 @@ void compute_rho_derivative_emission(double z,
         DEF.update_temperatures(z, Drho-dDrho);
         for(int k=0; k<nx; k++) DEF.dCemtemp[k]=DEF.dDemtemp[k]=0.0;
         add_photon_emission(z, DEF, DEF.dCemtemp, DEF.dDemtemp);
-        for(int ind=1; ind<nx-1; ind++){ dCem[ind]=-DEF.dCemtemp[ind]; dDem[ind]=-DEF.dDemtemp[ind]; }
+        for(int ind=nl; ind<nu; ind++){ dCem[ind]=-DEF.dCemtemp[ind]; dDem[ind]=-DEF.dDemtemp[ind]; }
 
         //==========================================================================================
         // terms f(rho+Drho)
@@ -600,7 +594,7 @@ void compute_rho_derivative_emission(double z,
         DEF.update_temperatures(z, Drho+dDrho);
         for(int k=0; k<nx; k++) DEF.dCemtemp[k]=DEF.dDemtemp[k]=0.0;
         add_photon_emission(z, DEF, DEF.dCemtemp, DEF.dDemtemp);
-        for(int ind=1; ind<nx-1; ind++){ dCem[ind]+=DEF.dCemtemp[ind]; dDem[ind]+=DEF.dDemtemp[ind]; }
+        for(int ind=nl; ind<nu; ind++){ dCem[ind]+=DEF.dCemtemp[ind]; dDem[ind]+=DEF.dDemtemp[ind]; }
 
         //==========================================================================================
         // reset all rho-dependent values that were affected
@@ -610,7 +604,7 @@ void compute_rho_derivative_emission(double z,
         //==========================================================================================
         // convert to derivative
         //==========================================================================================
-        for(int ind=1; ind<nx-1; ind++){ dCem[ind]/=2.0*dDrho; dDem[ind]/=2.0*dDrho;  }
+        for(int ind=nl; ind<nu; ind++){ dCem[ind]/=2.0*dDrho; dDem[ind]/=2.0*dDrho;  }
     }
 
     //==============================================================================================
@@ -618,7 +612,7 @@ void compute_rho_derivative_emission(double z,
     //==============================================================================================
     if(iV.include_Lyc_absorption)
     {
-        for(int ind=1; ind<nx-1; ind++)
+        for(int ind=nl; ind<nu; ind++)
         {
             dCem[ind]+=DEF.dCx_HI1s_Drho[ind]+DEF.dCx_HeI1s_Drho[ind]+DEF.dCx_HeII1s_Drho[ind];
             dDem[ind]+=DEF.dDx_HI1s_Drho[ind]+DEF.dDx_HeI1s_Drho[ind]+DEF.dDx_HeII1s_Drho[ind];
@@ -684,7 +678,7 @@ void compute_Xi_derivative_Dn_Te(double z, vars_PDE_def &DEF, int iX,
     const initial_def_PDE_vars &iV=DEF.inputs.initial;
     vector<double> &dCem=DEF.dCem_dXi, &dDem=DEF.dDem_dXi;
 
-    int nx=DEF.nx;
+    int nx=DEF.nx, nl=DEF.runflags.buf, nu=nx-DEF.runflags.buf;
     double DXHI=0.0, DXHeI=0.0, DXHeII=0.0, f[4];
     double DXi=0.0, eps=1.0e-7, drho_dzdXi;
 
@@ -698,7 +692,7 @@ void compute_Xi_derivative_Dn_Te(double z, vars_PDE_def &DEF, int iX,
     update_relevant_emission_terms(z, DEF, Drho, XHI0-DXHI, XHeI0-DXHeI, XHeII0-DXHeII,
                                    yi, DEF.dCemtemp, DEF.dDemtemp, f);
 
-    for(int ind=1; ind<nx-1; ind++){ dCem[ind]=-DEF.dCemtemp[ind]; dDem[ind]=-DEF.dDemtemp[ind]; }
+    for(int ind=nl; ind<nu; ind++){ dCem[ind]=-DEF.dCemtemp[ind]; dDem[ind]=-DEF.dDemtemp[ind]; }
 
     //------------------------------------------------------------------------------------------
     // terms from Lyc
@@ -715,7 +709,7 @@ void compute_Xi_derivative_Dn_Te(double z, vars_PDE_def &DEF, int iX,
     update_relevant_emission_terms(z, DEF, Drho, XHI0+DXHI, XHeI0+DXHeI, XHeII0+DXHeII,
                                    yi, DEF.dCemtemp, DEF.dDemtemp, f);
 
-    for(int ind=1; ind<nx-1; ind++){ dCem[ind]+=DEF.dCemtemp[ind]; dDem[ind]+=DEF.dDemtemp[ind]; }
+    for(int ind=nl; ind<nu; ind++){ dCem[ind]+=DEF.dCemtemp[ind]; dDem[ind]+=DEF.dDemtemp[ind]; }
 
     //------------------------------------------------------------------------------------------
     // terms from Lyc
@@ -729,7 +723,7 @@ void compute_Xi_derivative_Dn_Te(double z, vars_PDE_def &DEF, int iX,
     //==========================================================================================
     // convert to derivative
     //==========================================================================================
-    for(int ind=1; ind<nx-1; ind++){ dCem[ind]/=2.0*DXi; dDem[ind]/=2.0*DXi;  }
+    for(int ind=nl; ind<nu; ind++){ dCem[ind]/=2.0*DXi; dDem[ind]/=2.0*DXi;  }
     for(int k=0; k<4; k++) f_Te_Xi[k]/=2.0*DXi;
 
     //==========================================================================================
@@ -750,7 +744,8 @@ void fcn_jac_electron_scattering_PDE(double z,
     const initial_def_PDE_vars &iV=DEF.inputs.initial;
     PDE_Stepper_Data &PDE_D=DEF.PDE_D;
 
-    int nx=DEF.nx, ind_Te=nx, ind_Xi=nx+1;
+    int nx=DEF.nx, nl=DEF.runflags.buf, nu=nx-DEF.runflags.buf;
+    int ind_Te=nx, ind_Xi=nx+1;
     double dy_dz=DEF.Th_g*DEF.dtau_C_dz;
 
     //==============================================================================================
@@ -801,7 +796,7 @@ void fcn_jac_electron_scattering_PDE(double z,
 #ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)
 #endif
-        for(int i=1; i<nx-1; i++)
+        for(int i=nl; i<nu; i++)
         {
             DEF.fsc[i] =DEF.Asc[i]*PDE_D.ddyi[i]; // save evaluation for later
             DEF.fsc[i]+=DEF.Bsc[i]*PDE_D.dyi [i];
@@ -812,7 +807,7 @@ void fcn_jac_electron_scattering_PDE(double z,
         }
 
         // electron temperature equation [do in serial!]
-        for(int i=1; i<nx-1; i++)
+        for(int i=nl; i<nu; i++)
             //f[ind_Te]+=-dy_dz*DEF.Int_wx3[i]*DEF.Fx.Y[i]*(DEF.Dnx[i]-DEF.Drho*DEF.Fx.G[i]);
             f[ind_Te]+=dy_dz*DEF.Int_wx3[i]*(DEF.Drho*(4.0*DEF.Dnx[i]+DEF.Fx.G[i])-DEF.Fx.Y[i]*DEF.Dnx[i]);
 
@@ -883,7 +878,7 @@ void fcn_jac_electron_scattering_PDE(double z,
 #ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)
 #endif
-        for(int ind=1; ind<nx-1; ind++) // !! do not include boundary terms here !!
+        for(int ind=nl; ind<nu; ind++)
         {
             double D_xg=dy_dz*pow(DEF.x[ind], 2);
             f[ind]+=D_xg               *PDE_D.ddyi[ind];
@@ -893,7 +888,9 @@ void fcn_jac_electron_scattering_PDE(double z,
 
         // temperature equation part
         double Int=0.0;
-        for(int row=1; row<nx-1; row++) Int+=DEF.Int_wx3[row]*(4.0*DEF.Dnx[row]+DEF.Fx.G[row]);
+        for(int row=nl; row<nu; row++)
+            Int+=DEF.Int_wx3[row]*(4.0*DEF.Dnx[row]+DEF.Fx.G[row]);
+
         f[ind_Te]+=dy_dz*Int;
     }
     //==============================================================================================
@@ -910,14 +907,14 @@ void fcn_jac_electron_scattering_PDE(double z,
 #ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)
 #endif
-        for(int ind=1; ind<nx-1; ind++) f[ind]+= DEF.fsc[ind]*dXe_dXi;
+        for(int ind=nl; ind<nu; ind++) f[ind]+= DEF.fsc[ind]*dXe_dXi;
         f[ind_Te]+=DEF.fe*dXe_dXi;
     }
 
     //==============================================================================================
     // include effect of Compton scattering into temperature equation
     //==============================================================================================
-    if(col>=1 && col<nx-1) // modified Dec 3rd, 2013
+    if(nl<=col && col<nu)
     {
         // did partial integration by hand assuming Dn/npl << 1
         double d2Dn_dzdDni=4.0*DEF.rho-DEF.x[col]*DEF.Fx.xi_x[col];
@@ -948,7 +945,7 @@ void PDE_CODE_def(int neq, double z,
     const define_PDE_runflags &runflags=DEF.runflags;
     const initial_def_PDE_vars &iV=DEF.inputs.initial;
 
-    int nx=DEF.nx;
+    int nx=DEF.nx, nl=DEF.runflags.buf, nu=nx-DEF.runflags.buf;
     int ind_Te=nx, ind_Xi=nx+1;
 
     double Drho=DEF.Drho;
@@ -1000,7 +997,7 @@ void PDE_CODE_def(int neq, double z,
 #ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)	
 #endif	
-        for(int i=1; i<nx-1; i++)
+        for(int i=nl; i<nu; i++)
         {
             f[i]+=DEF.Cem[i]*DEF.Dnx[i];
             f[i]+=DEF.Dem[i];
@@ -1065,7 +1062,7 @@ void PDE_CODE_def(int neq, double z,
     // jacobian evaluation mode
     //
     //==============================================================================================
-    else if(1<=col && col<nx-1)
+    else if(nl<=col && col<nu)
     {
         // scattering terms are set inside electron scattering setup
         // add emission terms still
@@ -1084,7 +1081,7 @@ void PDE_CODE_def(int neq, double z,
 #ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)
 #endif
-            for(int ind=1; ind<nx-1; ind++) // !! do not include boundary terms here !!
+            for(int ind=nl; ind<nu; ind++)
                 f[ind]+=DEF.dCem_drho[ind]*DEF.Dnx[ind] + DEF.dDem_drho[ind];
         }
 
@@ -1118,8 +1115,7 @@ void PDE_CODE_def(int neq, double z,
 #ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)
 #endif
-            for(int ind=1; ind<nx-1; ind++) // !! do not include boundary terms here !!
-                f[ind]+=DEF.dCem_dXi[ind]*DEF.Dnx[ind]+DEF.dDem_dXi[ind];
+            for(int ind=nl; ind<nu; ind++)                f[ind]+=DEF.dCem_dXi[ind]*DEF.Dnx[ind]+DEF.dDem_dXi[ind];
         }
 
         //==========================================================================================
@@ -1131,7 +1127,7 @@ void PDE_CODE_def(int neq, double z,
     //==============================================================================================
     // include effect of distortions into temperature equation
     //==============================================================================================    
-    if(1<=col && col<nx-1) // modified Dec 3rd, 2013
+    if(nl<=col && col<nu)
     {
         double Cemtot=0.0;
 
