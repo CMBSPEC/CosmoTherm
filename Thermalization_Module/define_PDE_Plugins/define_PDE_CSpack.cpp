@@ -177,11 +177,6 @@ void def_thermalization_CSpack(double z, vars_PDE_def &DEF)
     // matter-photon emission processes [separate info used to compute heating integrals]
     //==============================================================================================
     def_thermalization_matter_emission(z, DEF, DEF.Cem, DEF.Dem);
-
-    //==============================================================================================
-    // add external photon injection for decaying particles (depends on lifetime and abundance)
-    //==============================================================================================
-    if(iV.include_photon_injection_decay) add_photon_injection_decaying_particle(z, DEF, DEF.Dem);
 }
 
 //==================================================================================================
