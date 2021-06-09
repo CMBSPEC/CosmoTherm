@@ -145,7 +145,7 @@ void def_drho_dz_old(double z,
         double Teq;
         compute_Te_eq_and_Integrals(DEF.x, yi, DEF.Int_wx3, DEF.Fx.xi_x,
                                     DEF.Tg, DEF.G31, DEF.DG31, DEF.DG21,
-                                    DEF.I4, DEF.DI4, Teq);
+                                    DEF.I4, DEF.DI4, Teq, runflags.buf);
 
         rho_g=compute_rho_g(DEF.Tg, DEF.G31);
         Drho_eq=(0.25*DEF.DI4-DEF.DG31)/DEF.G31;
@@ -211,7 +211,7 @@ void def_d2rho_dzdrho_old(double z,
         double Teq;
         compute_Te_eq_and_Integrals(DEF.x, yi, DEF.Int_wx3, DEF.Fx.xi_x,
                                     DEF.Tg, DEF.G31, DEF.DG31, DEF.DG21,
-                                    DEF.I4, DEF.DI4, Teq);
+                                    DEF.I4, DEF.DI4, Teq, runflags.buf);
 
         rho_g=compute_rho_g(DEF.Tg, DEF.G31);
     }

@@ -171,8 +171,6 @@ void fcn_jac_electron_scattering_CSpack(double z,
 //==================================================================================================
 void def_thermalization_CSpack(double z, vars_PDE_def &DEF)
 {
-    const initial_def_PDE_vars &iV=DEF.inputs.initial;
-
     //==============================================================================================
     // matter-photon emission processes [separate info used to compute heating integrals]
     //==============================================================================================
