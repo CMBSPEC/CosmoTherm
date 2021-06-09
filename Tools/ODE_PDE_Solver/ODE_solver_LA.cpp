@@ -659,7 +659,7 @@ namespace ODE_solver_LA
                     // eliminate sub-diagonal elements
                     int n_eli_row=M.col_to_ind_row[c].size();
                     // conservative estimate of start index
-                    // [JC: may need checking for general cases...]
+                    // [TODO: may need checking for general cases... JC]
                     int eli_row_start=max(0, M.col_to_ind_row_diag[c]-(c-r));
                     
                     for(int eli_row=eli_row_start; eli_row<n_eli_row; eli_row++)
