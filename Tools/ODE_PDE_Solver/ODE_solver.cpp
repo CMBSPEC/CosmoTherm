@@ -68,6 +68,7 @@ namespace ODE_solver
         SD.nPDE=nPDE;
         SD.nODE=nODE;
         SD.nOAE=nOAE;
+        SD.neq=nPDE+nODE+nOAE;
         
         SD.index_ODE=nPDE;
         SD.index_OAE=SD.index_ODE+nODE;

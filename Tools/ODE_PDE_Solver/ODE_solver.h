@@ -110,6 +110,7 @@ namespace ODE_solver
         int nPDE; // number of pde points (including boundary condition)
         int nODE; // number of odes 
         int nOAE; // number of ades
+        int neq;  // total number of equations
         int index_ODE, index_OAE;
         // to pass on parameters for the setup
         void *p;
@@ -127,7 +128,7 @@ namespace ODE_solver
             verbosity=0;
             reset_Solver_Info();
             p=NULL;
-            nPDE=nODE=nOAE=index_ODE=index_OAE=0;
+            nPDE=nODE=nOAE=neq=index_ODE=index_OAE=0;
             fcn_col_ptr=NULL;
             fcn_col_para_ptr=NULL;
             check_jacobian=0;    // to check consistency of Jacobian
