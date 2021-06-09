@@ -635,7 +635,7 @@ void plot_solution_DT(int m,
             GracePrintf("AUTOSCALE YAXES");
             did_rescale=1;
         }
-        else if(x>xstop) break;
+        else if(x>xstop*(1.0+1.0e-3)) break; // small offset added to avoid last point not shown
 
         double DTg_Tg=compute_Tg_x(x, SD.Dnx[i], SD.Grace_Tg_fac)-1.0;
 
@@ -858,7 +858,7 @@ void output_Grace_high_frequency_case(double zout, bool write_to_disk,
     // temperature part
     //==============================================================================================
     int i=0;
-    plot_solution_DT(i, *Sols[i], scale[i], Te_mode, 10.0, 150.01, "G1");
+    plot_solution_DT(i, *Sols[i], scale[i], Te_mode, 10.0, 150.0, "G1");
     plot_solution_DT(i, *Sols[i], scale[i], Te_mode, 10.0, Sols[i]->x.back(), "G3");
 
     GracePrintf("FOCUS G1");
@@ -975,7 +975,7 @@ void output_Grace_normal_output(double zout, bool write_to_disk,
     // temperature part
     //==============================================================================================
     for(int i=0; i<numSols; i++)
-        plot_solution_DT(i, *Sols[i], scale[i], Te_mode, 10.0, 150.01);
+        plot_solution_DT(i, *Sols[i], scale[i], Te_mode, 10.0, 150.0);
 
     //==============================================================================================
     // add vertical lines where Ly-c is
