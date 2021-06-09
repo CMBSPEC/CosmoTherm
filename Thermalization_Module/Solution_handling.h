@@ -96,6 +96,11 @@ struct Solution_Data
     double Dnx10(){ return Dnx[index_x10]; }
 
     void update_Solution(double z, const double *y, int neq);
+
+    // info for Grace
+    double Grace_DT_Tg_shift_tot;
+    double Grace_DTg_Tg_eff_N;
+    double Grace_Tg_fac;
 };
 
 #endif

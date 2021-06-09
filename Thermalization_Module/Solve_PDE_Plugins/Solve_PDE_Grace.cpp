@@ -71,10 +71,8 @@ void add_vertical_line(string set, double x, double ymin=-1.0e+10, double ymax=1
     return;
 }
 
-void add_vertical_lines_H_He(string set, const vars_PDE_def &DEF,
-                             double yl=-1.0e+10, double yu=1.0e+10)
+void add_vertical_lines_H_He(string set, double Tz, double yl=-1.0e+10, double yu=1.0e+10)
 {
-    double Tz=DEF.Get_Tz();
     using namespace add_Lyc_absorption_functions;
 
     add_vertical_line(set, nu_ion_Lyc_HI()*const_h/const_kB/Tz, yl, yu);
@@ -564,7 +562,6 @@ void write_redshift_info(string position, string size, const vars_PDE_def &DEF, 
 
 //==================================================================================================
 void plot_solution_DIx(int m,
-                       const vars_PDE_def &DEF,
                        const Solution_Data &SD,
                        double scale,
                        int Te_mode,
@@ -583,7 +580,7 @@ void plot_solution_DIx(int m,
         if(Te_mode==9)
         {
             //TODO: This still does not make 100% sense... please Check again! [JC]
-            double DTref_Tgin=DEF.Get_DT_Tg_shift_tot();
+            double DTref_Tgin=SD.Grace_DT_Tg_shift_tot;
             double xv=x/(1.0+DTref_Tgin);
 
             // interpolate spectrum Dn(x) --> Dn(x*)
@@ -601,7 +598,7 @@ void plot_solution_DIx(int m,
             //======================================================================================
             // shift by number conservation if requested [JC mod Oct 13th, 2013]
             //======================================================================================
-            Dnx+=(SD.DH.remove_DT ? temperature_shift(x, DEF.Get_DTg_eff_N()/DEF.Get_Tg()) : 0.0);
+            Dnx+=(SD.DH.remove_DT ? temperature_shift(x, SD.Grace_DTg_Tg_eff_N) : 0.0);
         }
 
         Dnx*=pow(x, 3); // DIx=x^3 Dnx
@@ -618,7 +615,6 @@ void plot_solution_DIx(int m,
 
 //==================================================================================================
 void plot_solution_DT(int m,
-                      const vars_PDE_def &DEF,
                       const Solution_Data &SD,
                       double scale,
                       int Te_mode,
@@ -641,12 +637,12 @@ void plot_solution_DT(int m,
         }
         else if(x>xstop) break;
 
-        double DTg_Tg=compute_Tg_x(x, SD.Dnx[i], DEF.Get_Tg_fac())-1.0;
+        double DTg_Tg=compute_Tg_x(x, SD.Dnx[i], SD.Grace_Tg_fac)-1.0;
 
         //------------------------------------------------------------------------------------------
         // JC mod Oct 14th, 2013: slightly different though!
         //------------------------------------------------------------------------------------------
-        //double DTg_Tg=compute_DTg_x(x, SD.Dnx[i], DEF.Get_Tg_fac());
+        //double DTg_Tg=compute_DTg_x(x, SD.Dnx[i], SD.Grace_Tg_fac);
         //------------------------------------------------------------------------------------------
 
         if(DTg_Tg != DTg_Tg) DTg_Tg = 0.;
@@ -826,8 +822,8 @@ void output_Grace_high_frequency_case(double zout, bool write_to_disk,
     {
         if(print_sel=="DIx")
         {
-            plot_solution_DIx(i, DEF, *Sols[i], scale[i], Te_mode, "G0");
-            plot_solution_DIx(i, DEF, *Sols[i], scale[i], Te_mode, "G2");
+            plot_solution_DIx(i, *Sols[i], scale[i], Te_mode, "G0");
+            plot_solution_DIx(i, *Sols[i], scale[i], Te_mode, "G2");
         }
     }
 
@@ -847,8 +843,8 @@ void output_Grace_high_frequency_case(double zout, bool write_to_disk,
 
     if(DEF.inputs.initial.include_Atomic_Source_term || DEF.inputs.initial.include_Lyc_absorption)
     {
-        add_vertical_lines_H_He("g0.s5", DEF, G0_y_min, G0_y_max);
-        add_vertical_lines_H_He("g2.s5", DEF, G2_y_min, G2_y_max);
+        add_vertical_lines_H_He("g0.s5", DEF.Get_Tz(), G0_y_min, G0_y_max);
+        add_vertical_lines_H_He("g2.s5", DEF.Get_Tz(), G2_y_min, G2_y_max);
     }
 
     if(DEF.inputs.initial.include_photon_injection_decay)
@@ -862,8 +858,8 @@ void output_Grace_high_frequency_case(double zout, bool write_to_disk,
     // temperature part
     //==============================================================================================
     int i=0;
-    plot_solution_DT(i, DEF, *Sols[i], scale[i], Te_mode, 10.0, 150.0, "G1");
-    plot_solution_DT(i, DEF, *Sols[i], scale[i], Te_mode, 10.0, Sols[i]->x.back(), "G3");
+    plot_solution_DT(i, *Sols[i], scale[i], Te_mode, 10.0, 150.01, "G1");
+    plot_solution_DT(i, *Sols[i], scale[i], Te_mode, 10.0, Sols[i]->x.back(), "G3");
 
     GracePrintf("FOCUS G1");
     if(Sols[i]->DH.auto_scale_full) GracePrintf("AUTOSCALE YAXES");
@@ -875,8 +871,8 @@ void output_Grace_high_frequency_case(double zout, bool write_to_disk,
     //==============================================================================================
     if(DEF.inputs.initial.include_Atomic_Source_term || DEF.inputs.initial.include_Lyc_absorption)
     {
-        add_vertical_lines_H_He("g1.s5", DEF, G1_y_min, G1_y_max);
-        add_vertical_lines_H_He("g3.s5", DEF, G3_y_min, G3_y_max);
+        add_vertical_lines_H_He("g1.s5", DEF.Get_Tz(), G1_y_min, G1_y_max);
+        add_vertical_lines_H_He("g3.s5", DEF.Get_Tz(), G3_y_min, G3_y_max);
     }
 
     if(DEF.inputs.initial.include_photon_injection_decay)
@@ -968,7 +964,7 @@ void output_Grace_normal_output(double zout, bool write_to_disk,
     //==============================================================================================
     for(int i=0; i<numSols; i++)
     {
-        if(print_sel=="DIx") plot_solution_DIx(i, DEF, *Sols[i], scale[i], Te_mode);
+        if(print_sel=="DIx") plot_solution_DIx(i, *Sols[i], scale[i], Te_mode);
         //else if(print_sel=="mu") plot_solution_mu();
     }
 
@@ -978,18 +974,15 @@ void output_Grace_normal_output(double zout, bool write_to_disk,
     //==============================================================================================
     // temperature part
     //==============================================================================================
-    //int i=0;
-    //plot_solution_DT(i, DEF, *Sols[i], scale[i], Te_mode, 10.0, 150.0);
-
     for(int i=0; i<numSols; i++)
-        plot_solution_DT(i, DEF, *Sols[i], scale[i], Te_mode, 10.0, 150.0);
+        plot_solution_DT(i, *Sols[i], scale[i], Te_mode, 10.0, 150.01);
 
     //==============================================================================================
     // add vertical lines where Ly-c is
     //==============================================================================================
     if(DEF.inputs.initial.include_Atomic_Source_term || DEF.inputs.initial.include_Lyc_absorption)
     {
-        add_vertical_lines_H_He("g1.s1", DEF);
+        add_vertical_lines_H_He("g1.s1", DEF.Get_Tz());
     }
     
     if(DEF.inputs.initial.include_photon_injection_decay)

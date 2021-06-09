@@ -516,7 +516,8 @@ struct vars_PDE_def : Solution_Data
     void update_temperatures(double z, double Drho);
     void update_temperatures(double z);   // use stored Drho
     void update_ye(double z, double Dz);
-    void update_DGi_Integrals();
+    void update_DGi_Integrals();          // energy and number integrals
+    void update_Grace_info();             // to pass on info to Grace
 
     //==============================================================================================
     // access some variables
@@ -552,15 +553,18 @@ struct vars_PDE_def : Solution_Data
     //==============================================================================================
     double Get_Tg_eff_N() const {return Get_Tg()*pow(1.0+Get_DG21_G21(), 1.0/3.0);}
 
-    double Get_DTg_eff_N() const // JC mod May, 2015
+    double Get_DTg_Tg_eff_N() const // JC mod May, 2015
     {
         double del=Get_DG21_G21();
 
         if(fabs(del) < 1.0e-4)
-            return Get_Tg()*del/3.0*( 1.0-del/3.0*(1.0-del*5.0/27.0*(3.0-2.0*del)) );
+            return del/3.0*( 1.0-del/3.0*(1.0-del*5.0/27.0*(3.0-2.0*del)) );
 
-        return Get_Tg()*( pow(1.0+del, 1.0/3.0)-1.0 );
+        return pow(1.0+del, 1.0/3.0)-1.0;
     }
+
+    double Get_DTg_eff_N() const // JC mod May, 2015
+    { return Get_Tg()*Get_DTg_Tg_eff_N(); }
 
     //==============================================================================================
     // y-parameters

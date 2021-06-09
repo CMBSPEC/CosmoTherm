@@ -430,7 +430,7 @@ void output_solution_with_analytics(int output_count, string path, string endnam
     
     double DN_N=V.Get_DG21_G21();
     double DE_E=V.Get_DG31_G31();
-    double DelTeffN=V.Get_DTg_eff_N()/V.Get_Tg();
+    double DelTeffN=V.Get_DTg_Tg_eff_N();
 
     double mu_norm=(3.0*DE_E-4.0*DN_N)/2.1419;
     
