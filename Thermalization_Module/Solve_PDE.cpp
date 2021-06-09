@@ -361,9 +361,12 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
     //ODE_info.check_Jacobian(zs, 1.0e-4);
     //RP.num_jac_PDE=0;
 
-    if(ASD.mode!="PDE" || ASD.mode!="PDE-old") ASD.V.neq=ASD.V.nx+ASD.V.nODE;
-    else if(ASD.mode=="exact" || ASD.mode=="SS_C")
-    { ASD.V.nODE+=ASD.V.nx; ASD.V.neq=ASD.V.nODE; }
+    // TODO: figure out why this fixes the problem --> suspicion: boundary condition
+    //if(ASD.mode!="PDE" || ASD.mode!="PDE-old") ASD.V.neq=ASD.V.nx+ASD.V.nODE;
+    //else if(ASD.mode=="exact" || ASD.mode=="SS_C")
+    //{ ASD.V.nODE+=ASD.V.nx; ASD.V.neq=ASD.V.nODE; }
+    ASD.V.neq=ASD.V.nx+ASD.V.nODE;
+    if(ASD.mode=="exact" || ASD.mode=="SS_C") ASD.V.nODE+=ASD.V.nx;
 
     ODE_Solver_set_up_solution_and_memory(Sz, tols, ODE_info, ASD.fcn, inp.RP.num_jac_PDE);
 
