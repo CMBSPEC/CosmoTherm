@@ -279,6 +279,7 @@ struct All_Runtime_Data
 
         ASD.V.update_ye(SSD.zout, SSD.dz);
         ASD.V.update_DGi_Integrals();
+        ASD.V.update_Grace_info();
 
         SI.update(SSD.zout, ASD.V);
     }
@@ -365,11 +366,8 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
     //RP.num_jac_PDE=0;
 
     // TODO: figure out why this fixes the problem --> suspicion: boundary condition
-    //if(ASD.mode!="PDE" || ASD.mode!="PDE-old") ASD.V.neq=ASD.V.nx+ASD.V.nODE;
-    //else if(ASD.mode=="exact" || ASD.mode=="SS_C")
-    //{ ASD.V.nODE+=ASD.V.nx; ASD.V.neq=ASD.V.nODE; }
     ASD.V.neq=ASD.V.nx+ASD.V.nODE;
-    if(ASD.mode=="exact" || ASD.mode=="SS_C") ASD.V.nODE+=ASD.V.nx;
+//    if(ASD.mode=="exact" || ASD.mode=="SS_C") ASD.V.nODE+=ASD.V.nx;
 
     ODE_Solver_set_up_solution_and_memory(Sz, tols, ODE_info, ASD.fcn, inp.RP.num_jac_PDE);
 
