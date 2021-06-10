@@ -244,7 +244,7 @@ void fill_Msc_bin_averaged_II(int i, int j, const vector<double> &xarr,
     IM.theta_g=theta_g;
 
     // order >=2 is recommended to get good energy conservation
-    Lagrange_Polynomial_weights(j, 3, xarr, Msc[i], Kernel_weight_func, &IM, 0);
+    Lagrange_Polynomial_weights(j, 4, xarr, Msc[i], Kernel_weight_func, &IM, 0);
 
     return;
 }

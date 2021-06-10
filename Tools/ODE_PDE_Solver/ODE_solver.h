@@ -95,7 +95,7 @@ namespace ODE_solver
 
         ODE_solver_matrix *Jacobian_ptr;
 
-        vector<double> F, dY;
+        vector<double> F, dY, Fcorr1, Fcorr2;
 
         double Dz_z_last;
         double zstart_solver;
@@ -135,6 +135,7 @@ namespace ODE_solver
             check_z=0.0;         // check performed at z<=check_z
             check_Jacobian_eps=0.0;
             do_check_nonzero_ODE=0;
+            max_it=0;
             
             LA_solver="default"; // uses pre-selected default
                                  // other options (availability depends on selected ODE solver)

@@ -58,7 +58,6 @@ void fcn_jac_electron_scattering_CSpack(double z,
     else if(fabs(SD.Thg_old/Thg-1.0)>5.0e-4)
     {
         SD.Thg_old=Thg;
-        //cout << " here " << endl;
         //compute_scattering_matrix(SD.x, Thg, DEF.Int_w, SD.Msc, SD.kernel, SD.kernel_eps);
         //compute_scattering_matrix(SD.x, Thg, DEF.Int_w, 20, SD.Msc, SD.KR, SD.kernel_eps, 0);
         //compute_scattering_matrix_bin_averaged(SD.x, Thg, SD.Msc, SD.kernel, SD.kernel_eps, 0);
@@ -66,8 +65,6 @@ void fcn_jac_electron_scattering_CSpack(double z,
 
         update_sigma_tot_etc_ODE(DEF, SD.Msc, SD);
     }
-
-    //cout << " BB " << endl;
 
     //===================================================================================
     // evaluate right hand side of ODE + OAE system

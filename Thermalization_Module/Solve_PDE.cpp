@@ -230,20 +230,30 @@ void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col, void *p)
 
     //PDE_CODE_def(*neq, *z, d.V, f, col);
 
-    if(d.mode=="PDE-corr")
+    if(d.mode!="PDE-corr") PDE_CODE_def(*neq, *z, d.V, d.SD, f, col, d.mode);
+    // attempt to set up perturbative treatment. It is not working...
+    else
     {
-        if(col>-2) PDE_CODE_def(*neq, *z, d.V, d.SD, f, col, "PDE");
+        if(col>=0) PDE_CODE_def(*neq, *z, d.V, d.SD, f, col, "PDE");
         else
         {
-            PDE_CODE_def(*neq, *z, d.V, d.SD, f, -1, "exact");
-            
-            for(int i=0; i<*neq; i++) cout << i << " " << f[i] << endl;
+            vector<double> f2(*neq);
+            PDE_CODE_def(*neq, *z, d.V, d.SD, &f2[0], -1, "PDE");
+            PDE_CODE_def(*neq, *z, d.V, d.SD,  f    , -1, "exact");
 
-            f[0]=f[*neq-1-d.V.nODE]=0.0;
-            wait_f_r();
+            if(col==-1){ f[0]=f2[0]; f[*neq-1-d.V.nODE]=f2[*neq-1-d.V.nODE]; }
+            else
+            {
+                // evaluate f(y)-f0(y)
+                for(int i=0; i<*neq; i++) f[i]-=f2[i];
+                f[0]=f[*neq-1-d.V.nODE]=0.0;
+                f[*neq-1]=0.0;
+            }
+
+            // make sure to overwrite algebraic boundary equations
+            f[0]=f2[0]; f[*neq-1-d.V.nODE]=f2[*neq-1-d.V.nODE];
         }
     }
-    else PDE_CODE_def(*neq, *z, d.V, d.SD, f, col, d.mode);
 
     //    include_level_departure_off();
     //    include_departure_BB_off();
@@ -323,6 +333,14 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
 
         if(hmode!=9) init_PDE_memory_and_grid(ASD.V, inp);
         else init_PDE_memory_and_grid_phot_inj(ASD.V, inp);
+        //init_PDE_memory_and_grid_log(ASD.V, inp);
+
+        // prepare for correction function call when requested
+        if(ASD.mode=="PDE-corr")
+        {
+            ODE_info.max_it=1;
+            ASD.SD.init(ASD.V.x, "exact", "CSpack");
+        }
 
         ODE_info.LA_solver="Gaussian";
         //ODE_info.do_check_nonzero_ODE=1;
