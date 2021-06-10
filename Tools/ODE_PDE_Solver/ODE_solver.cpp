@@ -371,6 +371,8 @@ namespace ODE_solver
         //------------------------------------------------------------- 
         ODE_Solver_info.F.resize(neq);
         ODE_Solver_info.dY.resize(neq);
+        ODE_Solver_info.Fcorr1.resize(neq);
+        ODE_Solver_info.Fcorr2.resize(neq);
         ODE_Solver_info.Sptr=NULL;
         
         if(ODE_Solver_info.Snewptr==NULL)
@@ -416,8 +418,7 @@ namespace ODE_solver
         //  
         ODE_Solver_info.n_up=0;
         ODE_Solver_info.n_down=0;
-        ODE_Solver_info.max_it=0;
-        
+
         //===============================================================================
         // Copy absolute & relative accuracies
         //===============================================================================
@@ -1753,7 +1754,8 @@ namespace ODE_solver
     // setting up the equation system for matrix solver
     //
     //===================================================================================
-    int ODE_Solver_compute_new_Solution_PDE_ODE_OAE(int order, const double zout, 
+    int ODE_Solver_compute_new_Solution_PDE_ODE_OAE(int order,
+                                                    const double zout,
                                                     const double reltol, 
                                                     ODE_Solver_data &ODE_Solver_info, 
                                                     ODE_solver_Solution * &Snew,
@@ -1850,6 +1852,17 @@ namespace ODE_solver
                                                    ODE_Solver_info.dY, mess);
 
                 //-----------------------------------------------------------------------
+                // get f(y)-f0(y)
+                //-----------------------------------------------------------------------
+                if(it<ODE_Solver_info.max_it)
+                {
+                    ODE_solver_f(neq, zout,
+                                 &ODE_Solver_info.Sguessptr->y[0],
+                                 &ODE_Solver_info.Fcorr1[0], -2,
+                                 ODE_Solver_info);
+                }
+
+                //-----------------------------------------------------------------------
                 // update current solution
                 //-----------------------------------------------------------------------
 #ifdef OPENMP_ACTIVATED_ODE
@@ -1864,9 +1877,23 @@ namespace ODE_solver
                 if(it<ODE_Solver_info.max_it)
                 {
                     // compute delta fb(Y^(0))
-                    //ODE_Solver_info.fcn_col_ptr(&neq, &zout,
-                    //                            &ODE_Solver_info.Sguessptr->y[0],
-                    //                            &ODE_Solver_info.F[0], -2);
+                    ODE_solver_f(neq, zout,
+                                 &ODE_Solver_info.Sguessptr->y[0],
+                                 &ODE_Solver_info.Fcorr2[0], -2,
+                                 ODE_Solver_info);
+
+                    for(int i=0; i<neq; i++)
+                    {
+                        ODE_Solver_info.F[i] = ODE_Solver_info.Fcorr2[i]-ODE_Solver_info.Fcorr1[i];
+                        ODE_Solver_info.F[i]*=-Dz*delta;
+                        
+                        //cout << ODE_Solver_info.F[i] << " ";
+                        //cout << ODE_Solver_info.Fcorr1[i] << " " << ODE_Solver_info.Fcorr2[i] << endl;
+                        //ODE_Solver_info.F[i]=0.0;
+                    }
+
+                    //cout << endl;
+                    //wait_f_r();
                 }
             }
             
