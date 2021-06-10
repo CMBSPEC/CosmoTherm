@@ -85,7 +85,13 @@ struct ODE_PDE_info
     ODE_PDE_info()
     {
         fcn=NULL;
-        mode="PDE"; // other modes == "exact", "exact-Msc" and "SS_C"
+        mode="PDE"; // Available modes:
+                    // "PDE"      : PDE setup with Kompaneets equation
+                    // "PDE-old"  : old PDE setup with Kompaneets equation (CS2012)
+                    // "PDE-corr" : PDE setup with iterative exact kernel correction
+                    // "exact"    : exact CSpack scattering kernel
+                    // "exact-Msc": exact CSpack scattering kernel with interpolation over Te
+                    // "SS_C"     : SS_C  CSpack scattering kernel (not working for general cases)
     }
 };
 
@@ -195,18 +201,6 @@ struct General_Solution_info
 // to compute solution for spectrum
 //
 //==================================================================================================
-void fcn_jac_CSpack(int *neq, double *z, double *y, double *f, int col, void *p)
-{
-    ODE_PDE_info &d=*(ODE_PDE_info *)p;
-
-    d.V.update_Solution(*z, y);
-
-    PDE_CSpack_def(*neq, *z, d.V, d.SD, f, col);
-
-    return;
-}
-
-//==================================================================================================
 void fcn_jac_PDE_old(int *neq, double *z, double *y, double *f, int col, void *p)
 {
     ODE_PDE_info &d=*(ODE_PDE_info *)p;
@@ -237,7 +231,21 @@ void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col, void *p)
     //    }
 
     //PDE_CODE_def(*neq, *z, d.V, f, col);
-    PDE_CODE_def(*neq, *z, d.V, d.SD, f, col, d.mode);
+
+    if(d.mode=="PDE-corr")
+    {
+        if(col>-2) PDE_CODE_def(*neq, *z, d.V, d.SD, f, col, "PDE");
+        else
+        {
+            PDE_CODE_def(*neq, *z, d.V, d.SD, f, -1, "exact");
+            
+            for(int i=0; i<*neq; i++) cout << i << " " << f[i] << endl;
+
+            f[0]=f[*neq-1-d.V.nODE]=0.0;
+            wait_f_r();
+        }
+    }
+    else PDE_CODE_def(*neq, *z, d.V, d.SD, f, col, d.mode);
 
     //    include_level_departure_off();
     //    include_departure_BB_off();
@@ -288,7 +296,7 @@ struct All_Runtime_Data
     {
         double clear_fac=3.0;
 
-        if(z<=zs/pow(clear_fac, clearstep) && !(ASD.mode=="PDE" || ASD.mode=="PDE-old"))
+        if(z<=zs/pow(clear_fac, clearstep) && ASD.mode.compare(0, 3, "PDE")!=0)
         {
             ODE_info.clear_Jacobian();
             clearstep++;

@@ -751,7 +751,8 @@ struct Solver_data_setup
     void allocate(int npx)
     {
         this->npx=npx;
-
+        kernel="";
+        
         x.resize(npx);
         npl.resize(npx);
         fsc.resize(npx);
@@ -825,11 +826,6 @@ struct Solver_data_setup
 void PDE_CODE_def(int neq, double z,
                   vars_PDE_def &DEF, Solver_data_setup &SD,
                   double *f, int col, string mode="PDE");
-
-void PDE_CSpack_def(int neq, double z,
-                    vars_PDE_def &DEF,
-                    Solver_data_setup &SD,
-                    double *f, int col);
 #endif
 
 //==================================================================================================

@@ -1753,7 +1753,8 @@ namespace ODE_solver
     // setting up the equation system for matrix solver
     //
     //===================================================================================
-    int ODE_Solver_compute_new_Solution_PDE_ODE_OAE(int order, const double zout, 
+    int ODE_Solver_compute_new_Solution_PDE_ODE_OAE(int order,
+                                                    const double zout,
                                                     const double reltol, 
                                                     ODE_Solver_data &ODE_Solver_info, 
                                                     ODE_solver_Solution * &Snew,
@@ -1864,9 +1865,10 @@ namespace ODE_solver
                 if(it<ODE_Solver_info.max_it)
                 {
                     // compute delta fb(Y^(0))
-                    //ODE_Solver_info.fcn_col_ptr(&neq, &zout,
-                    //                            &ODE_Solver_info.Sguessptr->y[0],
-                    //                            &ODE_Solver_info.F[0], -2);
+                    ODE_solver_f(neq, zout,
+                                 &ODE_Solver_info.Sguessptr->y[0],
+                                 &ODE_Solver_info.F[0], -2,
+                                 ODE_Solver_info);
                 }
             }
             
