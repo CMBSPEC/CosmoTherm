@@ -503,7 +503,7 @@ struct vars_PDE_def : Solution_Data
     void init(const vector<double> &xa){ Solution_Data::init(xa); return; }
     void update_Solution(double z, const double *y);
 
-    void initialize_x_vars(bool show_mess);
+    void initialize_x_vars(string mode, bool show_mess);
     void initialize_distortion();
     void reinitialize_vars_PDE_def(double zrein, vector<double> &ya, bool show_mess);
     
@@ -637,10 +637,6 @@ double compute_DHz_Hz(vars_PDE_def &DEF, double ze, double z);
 //==================================================================================================
 // set initial data and functions and initial condition for Te
 //==================================================================================================
-void initialze_PDE_Integral_weights(vars_PDE_def &DEF,
-                                    const vector<double> &xa,
-                                    const vector<double> &Int_w);
-
 void PDE_CODE_def_old(int neq, double z, vars_PDE_def &DEF, double *f, int col);
 void PDE_CODE_def(int neq, double z, vars_PDE_def &DEF, double *f, int col);
 

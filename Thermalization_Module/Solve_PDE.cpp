@@ -63,7 +63,6 @@
 //==================================================================================================
 using namespace std;
 using namespace ODE_solver;
-using namespace CSpack_weights;
 
 void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col, void *p);
 void fcn_jac_PDE_old(int *neq, double *z, double *y, double *f, int col, void *p);
@@ -305,8 +304,6 @@ struct All_Runtime_Data
 };
 
 //==================================================================================================
-double weight_func(double x, void *p){ return pow(x, 3); }          // optimized for energy integral
-
 void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
                                       const inputs_def_PDE &startup,
                                       const inputs_Solve_PDE &inp,
@@ -336,14 +333,6 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
 
         init_PDE_memory_and_grid_log(ASD.V, inp);
 
-        // overwrite integral weights
-        //Integral_weights(ASD.V.x, ASD.V.Int_w);
-        //Integral_weights_logx(ASD.V.x, ASD.V.Int_w);
-        //compute_all_Lagrange_Polynomial_weights(4, ASD.V.x, ASD.V.Int_w);
-        compute_all_Lagrange_Polynomial_weights(4, ASD.V.x, ASD.V.Int_w, weight_func);
-
-        initialze_PDE_Integral_weights(ASD.V, ASD.V.x, ASD.V.Int_w);
-
         ASD.SD.init(ASD.V.x, ASD.mode, "CSpack");
 
         // no need to exclude buffer area
@@ -362,7 +351,7 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
     //==============================================================================================
     ASD.V.neq=ASD.V.nx+ASD.V.nODE;
     ASD.V.init(zs, ze, cosm, startup, Drho_rho, 0, 1);
-    ASD.V.initialize_x_vars(1);
+    ASD.V.initialize_x_vars(ASD.mode, 1);
     ASD.V.initialize_distortion();
     ASD.SD.prepare_Msc(cosm.ThetaCMB(ze), cosm.ThetaCMB(zs), ASD.V.Int_w);
 

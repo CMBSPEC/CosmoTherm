@@ -779,6 +779,7 @@ void Msc_representation::update_moments(const vector<double> &xearr,
 
     int npx=xearr.size();
 
+    Sigmas.clear();
     Sigmas.resize(maxMom+1, vector<double>(npx, 0.0));
 
 #ifdef OPENMP_ACTIVATED
@@ -876,6 +877,7 @@ void Msc_representation_Te :: init(const vector<double> &xearr,
     npThe=init_xarr_dens(The_min, The_max, The_arr, logdens_The, 0);
 
     Msc_The.resize(npThe);
+    Msc_full.clear();
     Msc_full.resize(xearr.size(), vector<double>(xearr.size(), 0.0));
     Msc_sparse.clear();
 
@@ -925,7 +927,7 @@ double Msc_representation_Te :: Msc(int i, int j, double The)
 //==================================================================================================
 void Msc_representation_Te :: Get_Msc(double The, vector<vector<double> > &Msc)
 {
-    if((int)Msc.size()!=npx) Msc.resize(npx, vector<double>(npx, 0.0));
+    if((int)Msc.size()!=npx) Msc.resize(npx, vector<double>(npx));
 
     if(fabs(The_curr/The-1.0)>eps_interpol)
     {

@@ -74,6 +74,7 @@ double Int_li_xj_II(int j, int k, vector<double> &xi)
 void Integral_weights_trapz(vector<double> &xarr, vector<double> &Int_wi)
 {
     int np=xarr.size();
+    Int_wi.clear();
     Int_wi.resize(np, 0.0);
 
     //================================================================
@@ -91,6 +92,7 @@ void Integral_weights_trapz(vector<double> &xarr, vector<double> &Int_wi)
 void Integral_weights(vector<double> &xarr, vector<double> &Int_wi)
 {
     int np=xarr.size();
+    Int_wi.clear();
     Int_wi.resize(np, 0.0);
 
     //================================================================
@@ -133,7 +135,7 @@ void Integral_weights_logx(vector<double> &xarr, vector<double> &Int_wi)
 //==================================================================================================
 double Lagrange_Polynomial(double x, int m, int order, const double *xak)
 {
-    // xak[0, 1, ... ,order-1]
+    // xak[0, 1, ... , order]
     // m is index of required term
     double lx=1.0;
     for(int k=0; k<=order; k++) lx*=(m!=k ? (x-xak[k])/(xak[m]-xak[k]) : 1.0);
@@ -224,6 +226,7 @@ void Lagrange_Polynomial_weights(int i, int order,
 void compute_all_Lagrange_Polynomial_weights(int order, const vector<double> &xa, vector<double> &w)
 {
     int nx=(int)xa.size();
+    w.clear();
     w.resize(nx, 0.0);
 
     Lagrange_Polynomial_integral_data LD;
@@ -241,6 +244,7 @@ void compute_all_Lagrange_Polynomial_weights(int order, const vector<double> &xa
                                              double (*fw)(double x, void *pfw), void *pfw)
 {
     int nx=(int)xa.size();
+    w.clear();
     w.resize(nx, 0.0);
 
     Lagrange_Polynomial_integral_data LD;
