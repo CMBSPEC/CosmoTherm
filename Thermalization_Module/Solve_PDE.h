@@ -50,7 +50,7 @@ struct Solver_Run_parameters
     Solver_Run_parameters()
     {
         do_temperature_shift=0;
-        eps_thresh=0.5;
+        eps_thresh=0.1;
         do_fine_start=0;
         overshoot=1;
         solve_g_energetics=1;

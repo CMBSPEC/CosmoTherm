@@ -120,9 +120,19 @@ void vars_PDE_def::update_ye(double z, double Dz)
 //==================================================================================================
 void vars_PDE_def::update_DGi_Integrals()
 {
-    compute_DGi_Integrals(x, Dnx, Int_wx3, G31, DG31, G21, DG21);
+    compute_DGi_Integrals(x, Dnx, Int_wx3, G31, DG31, G21, DG21, runflags.buf);
     
     return;
+}
+
+//==================================================================================================
+// to pass on info to Grace
+//==================================================================================================
+void vars_PDE_def::update_Grace_info()
+{
+    Grace_DT_Tg_shift_tot=Get_DT_Tg_shift_tot();
+    Grace_DTg_Tg_eff_N=Get_DTg_Tg_eff_N();
+    Grace_Tg_fac=Get_Tg_fac();
 }
 
 //==================================================================================================

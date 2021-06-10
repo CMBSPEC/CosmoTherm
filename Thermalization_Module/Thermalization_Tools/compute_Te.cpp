@@ -32,7 +32,6 @@ using namespace std;
 // accuracy for integrator
 //==================================================================================================
 double epsrel_Te_Ints=1.0e-6;
-int indbuf_low=1, indbuf_high=1;
 
 //==================================================================================================
 //
@@ -80,7 +79,8 @@ void compute_Te_eq_and_Integrals(const vector<double> &xarr,
                                  double Tg,
                                  double &G21, double &DG21,
                                  double &G31, double &DG31,
-                                 double &I4, double &DI4, double &Teq)
+                                 double &I4, double &DI4, double &Teq,
+                                 int buf)
 {
     int np=xarr.size();
     
@@ -97,7 +97,7 @@ void compute_Te_eq_and_Integrals(const vector<double> &xarr,
     //==============================================================================================
     // Integrals
     //==============================================================================================
-    double xmin=log(max(1.0e-6, xarr[indbuf_low])), xmax=log(xarr[np-1-indbuf_high]);
+    double xmin=log(max(1.0e-6, xarr[buf])), xmax=log(xarr[np-1-buf]);
     double epsrel=epsrel_Te_Ints, epsabs=1.0e-20;
 
     DG21=Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, DG21_integral);
@@ -117,12 +117,13 @@ void compute_DGi_Integrals(const vector<double> &xarr,
                            const vector<double> &yarr,
                            const vector<double> &Int_wx3,
                            double &G31, double &DG31,
-                           double &G21, double &DG21)
+                           double &G21, double &DG21,
+                           int buf)
 {
     double D1=0.0;
     double D2=0.0;
     
-    for(int k=indbuf_low; k<(int)xarr.size()-indbuf_high; k++)
+    for(int k=buf; k<(int)xarr.size()-buf; k++)
     {
         double dum=yarr[k]*Int_wx3[k];
         D1+=dum;
@@ -144,13 +145,14 @@ void compute_Te_eq_and_Integrals(const vector<double> &xarr,
                                  const vector<double> &Int_wx3,
                                  const vector<double> &xi_x,
                                  double Tg, double &G31, double &DG31, double &DG21,
-                                 double &I4, double &DI4, double &Teq)
+                                 double &I4, double &DI4, double &Teq,
+                                 int buf)
 {
     double D1=0.0;
     double D2=0.0;
     double D3=0.0;
 
-    for(int k=indbuf_low; k<(int)xarr.size()-indbuf_high; k++)
+    for(int k=buf; k<(int)xarr.size()-buf; k++)
     {
         double dum=yarr[k]*Int_wx3[k];
         D1+=dum;
@@ -190,7 +192,8 @@ void compute_TDC_BR_Integrals(const vector<double> &xarr,
                               const vector<double> &K_x,
                               double Tg, double Te, 
                               double &drho_dtau, 
-                              double &drho_dtau_drho_e)
+                              double &drho_dtau_drho_e,
+                              int buf)
 {
     int np=xarr.size();
     vector<double> Fwork(np, 0.0);
@@ -215,7 +218,7 @@ void compute_TDC_BR_Integrals(const vector<double> &xarr,
     //==============================================================================================
     // Integrals
     //==============================================================================================
-    double xmin=log(max(1.0e-6, xarr[indbuf_low])), xmax=log(xarr[np-1-indbuf_high]);
+    double xmin=log(max(1.0e-6, xarr[buf])), xmax=log(xarr[np-1-buf]);
     double epsrel=epsrel_Te_Ints, epsabs=1.0e-20;
     drho_dtau=Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, Dn_func_TDC_BR_Ints);
 
@@ -247,7 +250,8 @@ void compute_TDC_BR_C_Integrals(const vector<double> &xarr,
                                 const vector<double> &n_plx,
                                 const vector<double> &K_x,
                                 double Tg, double Te, 
-                                double &drho_dtau)
+                                double &drho_dtau,
+                                int buf)
 {
     int np=xarr.size();
     vector<double> Fwork(np, 0.0);
@@ -272,7 +276,7 @@ void compute_TDC_BR_C_Integrals(const vector<double> &xarr,
     //==============================================================================================
     // Integrals
     //==============================================================================================
-    double xmin=log(max(1.0e-6, xarr[indbuf_low])), xmax=log(xarr[np-1-indbuf_high]);
+    double xmin=log(max(1.0e-6, xarr[buf])), xmax=log(xarr[np-1-buf]);
     double epsrel=epsrel_Te_Ints, epsabs=1.0e-20;
     drho_dtau=Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, Dn_func_TDC_BR_Ints);
     
@@ -317,7 +321,7 @@ double compute_TDC_BR(const vector<double> &xarr,
     //==============================================================================================
     // Integrals
     //==============================================================================================
-    double xmin=log(max(1.0e-6, xarr[indbuf_low])), xmax=log(xarr[np-1-indbuf_high]);
+    double xmin=log(max(1.0e-6, xarr[DEF.runflags.buf])), xmax=log(xarr[np-1-DEF.runflags.buf]);
     double epsrel=epsrel_Te_Ints, epsabs=1.0e-20;
     
     return Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, Dn_func_TDC_BR_Ints);
@@ -332,7 +336,7 @@ double compute_TDC_BR(const vector<double> &xarr,
 {
     double r=0.0;
     
-    for(int k=indbuf_low; k<(int)xarr.size()-indbuf_high; k++)
+    for(int k=DEF.runflags.buf; k<(int)xarr.size()-DEF.runflags.buf; k++)
     {
         double x=xarr[k], xe=phi*x;
         
@@ -402,7 +406,7 @@ double compute_TDC_BR_drho_linearized(const vector<double> &xarr,
 {
     double dHDCBR_drho=0.0;
     
-    for(int k=indbuf_low; k<(int)xarr.size()-indbuf_high; k++)
+    for(int k=DEF.runflags.buf; k<(int)xarr.size()-DEF.runflags.buf; k++)
     {
         double x=xarr[k];
         double dF=x*DEF.Fx.exp_mx[k]/DEF.Fx.one_m_exp_mx[k];

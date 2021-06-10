@@ -281,7 +281,9 @@ struct Frequency_functions_on_grid
     vector<double> chi_x;          // == -n_pl(n_pl+1) = - exp(x)/[exp(x)-1]^2
     vector<double> xi_x;           // ==  2n_pl+1 = [exp(x)+1]/[exp(x)-1] = coth(x/2)
     vector<double> dlnxi_dx;       // == -2 n_pl(n_pl+1)/(2n_pl+1) = - 2 exp(-x)/[1-exp(-2x)]
-    
+    vector<double> Y;              // == x coth(x/2) - 4 == x xi_x - 4
+    vector<double> G;              // == x exp(x)/[exp(x)-1]^2 == - x * chi_x
+
     Frequency_functions_on_grid(){}
     
     Frequency_functions_on_grid(const vector<double> &xa, bool exclude_CMB=0)
@@ -293,7 +295,9 @@ struct Frequency_functions_on_grid
         chi_x   .resize(np);
         xi_x    .resize(np);
         dlnxi_dx.resize(np);
-        
+        Y.resize(np);
+        G.resize(np);
+
         //==========================================================================================
         // these are x-dependent functions that will remain the same for the whole computation
         //==========================================================================================
@@ -305,7 +309,9 @@ struct Frequency_functions_on_grid
             chi_x   [i]=-n_plx [i]/one_m_exp_mx[i];
             xi_x    [i]=(1.0+exp_mx[i])/one_m_exp_mx[i];
             dlnxi_dx[i]=-2.0*exp_mx[i] /one_minus_exp_mx(2.0*xa[i]);
-            
+            Y       [i]= xa[i] * xi_x[i] - 4.0;
+            G       [i]=-xa[i] * chi_x[i];
+
             if(exclude_CMB) {
                 chi_x[i]=dlnxi_dx[i]=0.0;
                 xi_x[i]=1.0;
@@ -338,6 +344,9 @@ struct define_PDE_runflags
     
     bool include_Xi_Dn_coupling;
 
+    // do not include boundary terms when doing PDE setup
+    int buf;
+
     //----------------------------------------------------------------------------------------------
     // Atomic transition module parameters
     //----------------------------------------------------------------------------------------------
@@ -366,6 +375,9 @@ struct define_PDE_runflags
         
         // settings for Jacobian matrix and population coupling
         include_Xi_Dn_coupling=1;
+
+        // for compton scattering integrals
+        buf=1;
 
         // Atomic transition module parameters
         Atomic_approx=1;
@@ -399,7 +411,7 @@ struct vars_PDE_def : Solution_Data
     double Xe, Xp, XHeIII;            // XHI, XHeI & XHeII already available in Solution_Data
     double dtau_C_dt, dtau_C_dz, alpha_h, dyg_dlnz;
     double convert_drhog_dz;
-    double t_dec;      // total elapsed time for decay (can include stimulated terms)
+    double t_dec;                     // total elapsed time for decay (can include stimulated terms)
 
     // temperature variables
     double Tz, Tg, Te, Tg_in, Tg_N_in, Tg_rho_in;
@@ -408,7 +420,7 @@ struct vars_PDE_def : Solution_Data
     double Tg_fac, DT_Tg_shift_tot;
 
     // rho = Te/Tg and phi = 1/rho; Dphi = phi-1
-    double rho, phi, Dphi;            // Drho = rho - 1 available in Solution_Data
+    double rho, phi, Dphi, fe;        // Drho = rho - 1 available in Solution_Data
     double ye, Dye, ye_temp, Dye_temp, yg, yg_temp;
     
     double G31, DG31, G21, DG21, I4, DI4;
@@ -427,6 +439,7 @@ struct vars_PDE_def : Solution_Data
     //==============================================================================================
     // add Ci, Di for matter-photon emission processes to handle derivatives and integrals better
     //==============================================================================================
+    vector<double> Asc, Bsc, Csc, Dsc, fsc;
     vector<double> Cem, Dem, dCem_drho, dDem_drho, dCem_dXi, dDem_dXi, dCemtemp, dDemtemp;
     vector<double> Int_w, Int_wx2, Int_wx3;  // weights for energy and number density integrals
 
@@ -490,7 +503,7 @@ struct vars_PDE_def : Solution_Data
     void init(const vector<double> &xa){ Solution_Data::init(xa); return; }
     void update_Solution(double z, const double *y);
 
-    void initialize_x_vars(bool show_mess);
+    void initialize_x_vars(string mode, bool show_mess);
     void initialize_distortion();
     void reinitialize_vars_PDE_def(double zrein, vector<double> &ya, bool show_mess);
     
@@ -503,7 +516,8 @@ struct vars_PDE_def : Solution_Data
     void update_temperatures(double z, double Drho);
     void update_temperatures(double z);   // use stored Drho
     void update_ye(double z, double Dz);
-    void update_DGi_Integrals();
+    void update_DGi_Integrals();          // energy and number integrals
+    void update_Grace_info();             // to pass on info to Grace
 
     //==============================================================================================
     // access some variables
@@ -539,15 +553,18 @@ struct vars_PDE_def : Solution_Data
     //==============================================================================================
     double Get_Tg_eff_N() const {return Get_Tg()*pow(1.0+Get_DG21_G21(), 1.0/3.0);}
 
-    double Get_DTg_eff_N() const // JC mod May, 2015
+    double Get_DTg_Tg_eff_N() const // JC mod May, 2015
     {
         double del=Get_DG21_G21();
 
         if(fabs(del) < 1.0e-4)
-            return Get_Tg()*del/3.0*( 1.0-del/3.0*(1.0-del*5.0/27.0*(3.0-2.0*del)) );
+            return del/3.0*( 1.0-del/3.0*(1.0-del*5.0/27.0*(3.0-2.0*del)) );
 
-        return Get_Tg()*( pow(1.0+del, 1.0/3.0)-1.0 );
+        return pow(1.0+del, 1.0/3.0)-1.0;
     }
+
+    double Get_DTg_eff_N() const // JC mod May, 2015
+    { return Get_Tg()*Get_DTg_Tg_eff_N(); }
 
     //==============================================================================================
     // y-parameters
@@ -620,10 +637,7 @@ double compute_DHz_Hz(vars_PDE_def &DEF, double ze, double z);
 //==================================================================================================
 // set initial data and functions and initial condition for Te
 //==================================================================================================
-void initialze_PDE_Integral_weights(vars_PDE_def &DEF,
-                                    const vector<double> &xa,
-                                    const vector<double> &Int_w);
-
+void PDE_CODE_def_old(int neq, double z, vars_PDE_def &DEF, double *f, int col);
 void PDE_CODE_def(int neq, double z, vars_PDE_def &DEF, double *f, int col);
 
 //==================================================================================================
@@ -710,10 +724,10 @@ void PDE_CODE_def_late(int neq, double z,
 struct Solver_data_setup
 {
     int npx;
-    vector<double> x, npl;
+    vector<double> x, npl, fsc;
     vector<double> G, Y, Bv;
     vector<vector<double> > fstim, expf, B;
-    double wx3B, wx3YG;
+    double wx3B, wx3YG, fe;
 
     string kernel;
     string tag;
@@ -733,9 +747,11 @@ struct Solver_data_setup
     void allocate(int npx)
     {
         this->npx=npx;
-
+        kernel="";
+        
         x.resize(npx);
         npl.resize(npx);
+        fsc.resize(npx);
 
         G.resize(npx); Y.resize(npx); Bv.resize(npx);
         fstim.resize(npx, vector<double>(npx, 0.0));
@@ -803,10 +819,9 @@ struct Solver_data_setup
     }
 };
 
-void PDE_CSpack_def(int neq, double z,
-                    vars_PDE_def &DEF,
-                    Solver_data_setup &SD,
-                    double *f, int col);
+void PDE_CODE_def(int neq, double z,
+                  vars_PDE_def &DEF, Solver_data_setup &SD,
+                  double *f, int col, string mode="PDE");
 #endif
 
 //==================================================================================================

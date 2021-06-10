@@ -17,6 +17,9 @@ void initialze_PDE_def_vars_x(vars_PDE_def &DEF, const vector<double> &xa, bool 
     // add Ci, Di for matter-photon emission processes to handle derivatives and integrals better
     //==============================================================================================
     int nx=xa.size();
+    DEF.Asc.resize(nx, 0.0); DEF.Bsc.resize(nx, 0.0);
+    DEF.Csc.resize(nx, 0.0); DEF.Dsc.resize(nx, 0.0);
+    DEF.fsc.resize(nx, 0.0);
     DEF.Cem.resize(nx, 0.0); DEF.Dem.resize(nx, 0.0);
     DEF.dCem_drho.resize(nx, 0.0); DEF.dDem_drho.resize(nx, 0.0);
     DEF.dCem_dXi.resize(nx, 0.0); DEF.dDem_dXi.resize(nx, 0.0);
@@ -435,7 +438,6 @@ void init_PDE_Solver(vector<double> &xarr, PDE_Stepper_Data &PDE_D)
 {
     init_PDE_Stepper_Data(PDE_D, xarr.size());
     setup_Lagrange_interpolation_coefficients_O2_CODE(PDE_D, xarr, 1);
-    reset_PDE_solver_variables();
 
     return;
 }
@@ -459,7 +461,9 @@ void initialze_PDE_Integral_weights(vars_PDE_def &DEF,
 }
 
 //==================================================================================================
-void vars_PDE_def::initialize_x_vars(bool show_mess)
+double weight_func(double x, void *p){ return pow(x, 3); }          // optimized for energy integral
+
+void vars_PDE_def::initialize_x_vars(string mode, bool show_mess)
 {
     //==============================================================================================
     // setup for frequency-dependent functions
@@ -467,10 +471,19 @@ void vars_PDE_def::initialize_x_vars(bool show_mess)
     initialze_PDE_def_vars_x(*this, x, show_mess);
 
     //==============================================================================================
-    // setup PDE discretization
+    // setup PDE discretization [this is not used in kernel mode but it is good to have it anyways]
     //==============================================================================================
-    init_PDE_Solver(x, PDE_D);
+    init_PDE_Solver(x, PDE_D);             // TODO: check if using dn/dlnx and d^2n/dlnx^2 is better
 
+//    if(mode.compare(0, 3, "PDE")!=0) // explicitly compute integral weights
+//    {
+        //Integral_weights_trapz(x, PDE_D.LG.Int_li);
+        //Integral_weights(x, PDE_D.LG.Int_li);
+        //Integral_weights_logx(x, PDE_D.LG.Int_li);
+        //compute_all_Lagrange_Polynomial_weights(4, x, PDE_D.LG.Int_li);
+        compute_all_Lagrange_Polynomial_weights(4, x, PDE_D.LG.Int_li, weight_func);
+//    }
+    
     initialze_PDE_Integral_weights(*this, x, PDE_D.LG.Int_li);
 
     return;

@@ -294,7 +294,7 @@ void def_thermalization_CKS(vars_PDE_def &DEF,
     //==============================================================================================
     // electron scattering only
     //==============================================================================================
-    if(DEF.runflags.escattering) add_electron_scattering(z, DEF, DEF.PDE_D);
+    if(DEF.runflags.escattering) add_electron_scattering_old(z, DEF, DEF.PDE_D);
 
     //==============================================================================================
     // source terms of distortions
@@ -378,7 +378,7 @@ void PDE_CODE_def_CKS(int neq, double z,
         //==========================================================================================
         // ODE for Drho 
         //==========================================================================================
-        def_drho_dz(z, DEF, yi, PDE_D.Ci, PDE_D.Di, f[neq-1]);
+        def_drho_dz_old(z, DEF, yi, PDE_D.Ci, PDE_D.Di, f[neq-1]);
         
         //==========================================================================================
         // boundary conditions
@@ -545,7 +545,7 @@ void PDE_CODE_def_CKS(int neq, double z,
         // rhoe derivative itself
         //==========================================================================================
         throw_error("PDE_CODE_def_CKS", "unlikely to work", 2);
-        def_d2rho_dzdrho(z, DEF, DEF.Dnx, DEF.dCem_drho, DEF.dDem_drho, f[neq-1]);
+        def_d2rho_dzdrho_old(z, DEF, DEF.Dnx, DEF.dCem_drho, DEF.dDem_drho, f[neq-1]);
         
         //==========================================================================================
         // boundary terms

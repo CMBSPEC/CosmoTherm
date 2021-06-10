@@ -83,6 +83,7 @@ namespace ODE_solver
         bool num_jac;
         bool check_jacobian; // to check consistency of Jacobian
         double check_Jacobian_eps, check_z;
+        bool do_check_nonzero_ODE; // check if ODE part entries are !=0.0
         string LA_solver;
 
         ODE_solver_Solution Stemp;
@@ -94,7 +95,7 @@ namespace ODE_solver
 
         ODE_solver_matrix *Jacobian_ptr;
 
-        vector<double> F, dY;
+        vector<double> F, dY, Fcorr1, Fcorr2;
 
         double Dz_z_last;
         double zstart_solver;
@@ -109,6 +110,7 @@ namespace ODE_solver
         int nPDE; // number of pde points (including boundary condition)
         int nODE; // number of odes 
         int nOAE; // number of ades
+        int neq;  // total number of equations
         int index_ODE, index_OAE;
         // to pass on parameters for the setup
         void *p;
@@ -126,12 +128,14 @@ namespace ODE_solver
             verbosity=0;
             reset_Solver_Info();
             p=NULL;
-            nPDE=nODE=nOAE=index_ODE=index_OAE=0;
+            nPDE=nODE=nOAE=neq=index_ODE=index_OAE=0;
             fcn_col_ptr=NULL;
             fcn_col_para_ptr=NULL;
             check_jacobian=0;    // to check consistency of Jacobian
             check_z=0.0;         // check performed at z<=check_z
             check_Jacobian_eps=0.0;
+            do_check_nonzero_ODE=0;
+            max_it=0;
             
             LA_solver="default"; // uses pre-selected default
                                  // other options (availability depends on selected ODE solver)
