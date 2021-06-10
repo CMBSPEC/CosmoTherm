@@ -67,7 +67,6 @@ using namespace CSpack_weights;
 
 void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col, void *p);
 void fcn_jac_PDE_old(int *neq, double *z, double *y, double *f, int col, void *p);
-void fcn_jac_CSpack(int *neq, double *z, double *y, double *f, int col, void *p);
 
 //==================================================================================================
 //
@@ -320,10 +319,10 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
     //==============================================================================================
     // Setup memory and initial grid, as well as the ODE solver
     //==============================================================================================
-    if(ASD.mode=="PDE" || ASD.mode=="PDE-old")
+    if(ASD.mode.compare(0, 3, "PDE")==0)
     {
-        if(ASD.mode=="PDE") ASD.fcn=fcn_jac_PDE;
-        else if(ASD.mode=="PDE-old") ASD.fcn=fcn_jac_PDE_old;
+        if(ASD.mode=="PDE-old") ASD.fcn=fcn_jac_PDE_old;
+        else ASD.fcn=fcn_jac_PDE;
 
         if(hmode!=9) init_PDE_memory_and_grid(ASD.V, inp);
         else init_PDE_memory_and_grid_phot_inj(ASD.V, inp);
@@ -331,7 +330,7 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
         ODE_info.LA_solver="Gaussian";
         //ODE_info.do_check_nonzero_ODE=1;
     }
-    else if(ASD.mode=="exact" || ASD.mode=="exact-Msc" || ASD.mode=="SS_C")
+    else if(ASD.mode.compare(0, 5, "exact")==0 || ASD.mode=="SS_C")
     {
         ASD.fcn=fcn_jac_PDE;
 
@@ -346,7 +345,6 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
         initialze_PDE_Integral_weights(ASD.V, ASD.V.x, ASD.V.Int_w);
 
         ASD.SD.init(ASD.V.x, ASD.mode, "CSpack");
-        ASD.SD.prepare_Msc(cosm.ThetaCMB(ze), cosm.ThetaCMB(zs), ASD.V.Int_w);
 
         // no need to exclude buffer area
         ASD.V.runflags.buf=0;
@@ -362,9 +360,11 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
     // Setup initial variables for PDE setup routines + set the initial spectrum.
     // The initial spectrum depends on the chosen runmode (pass on through ASD.V).
     //==============================================================================================
+    ASD.V.neq=ASD.V.nx+ASD.V.nODE;
     ASD.V.init(zs, ze, cosm, startup, Drho_rho, 0, 1);
     ASD.V.initialize_x_vars(1);
     ASD.V.initialize_distortion();
+    ASD.SD.prepare_Msc(cosm.ThetaCMB(ze), cosm.ThetaCMB(zs), ASD.V.Int_w);
 
     //==============================================================================================
     // Setup local ODE solver
@@ -374,8 +374,6 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
     ODE_info.p=&ASD;
     //ODE_info.check_Jacobian(zs, 1.0e-4);
     //RP.num_jac_PDE=0;
-
-    ASD.V.neq=ASD.V.nx+ASD.V.nODE;
 
     ODE_Solver_set_up_solution_and_memory(Sz, tols, ODE_info, ASD.fcn, inp.RP.num_jac_PDE);
 
@@ -581,13 +579,19 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     ARD[0].ASD.V.DH.init("Total Signal", 0);
 //    ARD[0].ASD.V.DH.init("Total Signal (shifted)", 1);
 
+//    ARD[1].ASD.mode="PDE-corr";
+//    ARD[1].ASD.V.DH.init("Total Signal (kernel corrections)", 0);
+//    //    ARD[1].ASD.V.DH.init("Total Signal (old setup shifted)", 1);
+
 //    ARD[1].ASD.mode="PDE-old";
 //    ARD[1].ASD.V.DH.init("Total Signal (old setup)", 0);
+////    ARD[1].ASD.V.DH.init("Total Signal (old setup shifted)", 1);
 
 //    ARD[1].ASD.mode="SS_C";
     ARD[1].ASD.mode="exact";
 //    ARD[1].ASD.mode="exact-Msc";
     ARD[1].ASD.V.DH.init("Total Signal (exact)", 0);
+//    ARD[1].ASD.V.DH.init("Total Signal (exact shifted)", 1);
 
     //----------------------------------------------------------------------------------------------
     // reference set used for common info of all sets

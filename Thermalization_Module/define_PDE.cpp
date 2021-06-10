@@ -66,6 +66,7 @@ using namespace CSpack_functions;
 using namespace CSpack_kernels;
 using namespace CSpack_kernel_moments;
 using namespace CSpack_scattering_matrix;
+using namespace CSpack_weights;
 
 //==================================================================================================
 using namespace std;

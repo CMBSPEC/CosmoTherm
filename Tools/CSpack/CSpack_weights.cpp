@@ -229,7 +229,7 @@ void compute_all_Lagrange_Polynomial_weights(int order, const vector<double> &xa
     Lagrange_Polynomial_integral_data LD;
     LD.order=order;
 
-    for(int i=0; i<nx; i++) Lagrange_Polynomial_weights(i, order, xa, LD, w);
+    for(int i=0; i<nx; i++) Lagrange_Polynomial_weights(i, order, xa, LD, w, 0);
 
     return;
 }
@@ -248,7 +248,7 @@ void compute_all_Lagrange_Polynomial_weights(int order, const vector<double> &xa
     LD.fw=fw;
     LD.pfw=pfw;
 
-    for(int i=0; i<nx; i++) Lagrange_Polynomial_weights(i, order, xa, LD, w);
+    for(int i=0; i<nx; i++) Lagrange_Polynomial_weights(i, order, xa, LD, w, 1);
 
     return;
 }
