@@ -304,7 +304,7 @@ struct All_Runtime_Data
     {
         double clear_fac=3.0;
 
-        if(z<=zs/pow(clear_fac, clearstep) && ASD.mode.compare(0, 3, "PDE")!=0)
+        if((1.0+z)<=(1.0+zs)/pow(clear_fac, clearstep) && ASD.mode.compare(0, 3, "PDE")!=0)
         {
             ODE_info.clear_Jacobian();
             clearstep++;
@@ -356,8 +356,8 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
         // no need to exclude buffer area
         ASD.V.runflags.buf=0;
 
-        ODE_info.LA_solver="Gaussian";
-        //ODE_info.LA_solver="BICG";
+        //ODE_info.LA_solver="Gaussian";
+        ODE_info.LA_solver="BICG";
         //ODE_info.LA_solver="Gaussian-GSL";
         ODE_info.do_check_nonzero_ODE=1;
     }
@@ -583,8 +583,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
 //    ARD[0].ASD.V.DH.init("Total Signal (exact)", 0);
 
     ARD[0].ASD.mode="PDE";
-    ARD[0].ASD.V.DH.init("Total Signal", 0);
-//    ARD[0].ASD.V.DH.init("Total Signal (shifted)", 1);
+//    ARD[0].ASD.V.DH.init("Total Signal", 0);
+    ARD[0].ASD.V.DH.init("Total Signal (shifted)", 1);
 
 //    ARD[1].ASD.mode="PDE-corr";
 //    ARD[1].ASD.V.DH.init("Total Signal (kernel corrections)", 0);
@@ -597,8 +597,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
 //    ARD[1].ASD.mode="SS_C";
     ARD[1].ASD.mode="exact";
 //    ARD[1].ASD.mode="exact-Msc";
-    ARD[1].ASD.V.DH.init("Total Signal (exact)", 0);
-//    ARD[1].ASD.V.DH.init("Total Signal (exact shifted)", 1);
+//    ARD[1].ASD.V.DH.init("Total Signal (exact)", 0);
+    ARD[1].ASD.V.DH.init("Total Signal (exact shifted)", 1);
 
     //----------------------------------------------------------------------------------------------
     // reference set used for common info of all sets
