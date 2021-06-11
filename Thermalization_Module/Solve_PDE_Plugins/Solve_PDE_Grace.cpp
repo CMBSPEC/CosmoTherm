@@ -4,7 +4,7 @@
 #include <grace_np.h>
 
 bool small_canvas=0;
-string print_sel="DI"; // "DIx"; // "mu"
+string print_sel="Ix"; // "DIx"; // "mu"
 
 //==================================================================================================
 // set x and y axis label and tick sizes
@@ -340,7 +340,7 @@ void prepare_Grace_normal_runs(double xmin, double xmax)
     //===============================================================
     setup_axis_ticks_LOG_LIN("G0", 0, 1);
 
-    if(print_sel=="DI")
+    if(print_sel=="Ix")
     {
         set_world("G0", xmin, xmax, 1.0e-9, 1.0e+9);
         setup_axis_ticks_LOG_LOG("G0", 0, 1);
@@ -607,7 +607,7 @@ void plot_solution_DIx(int m,
             Dnx+=(SD.DH.remove_DT ? temperature_shift(x, SD.Grace_DTg_Tg_eff_N) : 0.0);
         }
 
-        if(print_sel=="DI") Dnx+=nbb_func(x);
+        if(print_sel=="Ix") Dnx+=nbb_func(x);
 
         Dnx*=pow(x, 3); // DIx=x^3 Dnx
         Dnx*=270.0e+6;  // 270e+6 is conversion to Jy/sr
@@ -972,12 +972,12 @@ void output_Grace_normal_output(double zout, bool write_to_disk,
     //==============================================================================================
     for(int i=0; i<numSols; i++)
     {
-        if(print_sel=="DIx") plot_solution_DIx(i, *Sols[i], scale[i], Te_mode);
+        if(print_sel=="DIx" || print_sel=="Ix") plot_solution_DIx(i, *Sols[i], scale[i], Te_mode);
         //else if(print_sel=="mu") plot_solution_mu();
     }
 
     GracePrintf("FOCUS G0");
-    if(print_sel!="DI") GracePrintf("AUTOSCALE YAXES");
+    if(print_sel!="Ix") GracePrintf("AUTOSCALE YAXES");
 
     //==============================================================================================
     // temperature part
