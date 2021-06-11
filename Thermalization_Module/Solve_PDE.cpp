@@ -269,6 +269,7 @@ void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col, void *p)
 struct All_Runtime_Data
 {
     int clearstep;
+    double nx_fac;
     ODE_PDE_info ASD;
     ODE_solver_Solution Sz;
     ODE_solver_accuracies tols;
@@ -276,11 +277,11 @@ struct All_Runtime_Data
 
     General_Solution_info SI;
 
-    All_Runtime_Data(){ clearstep = 1; };
+    All_Runtime_Data(){ clearstep = 1; nx_fac=1.0; };
 
     void initialize_all(double Drho_rho, int hmode,
                         const inputs_def_PDE &startup,
-                        const inputs_Solve_PDE &inp,
+                        inputs_Solve_PDE inp,
                         Cosmos &cosm);
 
     void advance_solution(const Solver_Run_parameters &RP,
@@ -316,13 +317,14 @@ struct All_Runtime_Data
 //==================================================================================================
 void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
                                       const inputs_def_PDE &startup,
-                                      const inputs_Solve_PDE &inp,
+                                      inputs_Solve_PDE inp,
                                       Cosmos &cosm)
 {
     double zs=inp.zs, ze=inp.ze;
 
     ASD.V.nODE=1+(startup.initial.evolve_Xe ? 3 : 0); // add three equations [HI, HeI and HeII]
-
+    inp.npts*=nx_fac;                                 // increase number of points by some factor
+                                                      // (e.g., PDE needs more points than kernel)
     //==============================================================================================
     // Setup memory and initial grid, as well as the ODE solver
     //==============================================================================================
@@ -462,6 +464,13 @@ void All_Runtime_Data::advance_solution(const Solver_Run_parameters &RP,
 
 //==================================================================================================
 //
+// defines various setups for comparative runs
+//
+//==================================================================================================
+#include "./Solve_PDE_Plugins/Solve_PDE_setups.cpp"
+
+//==================================================================================================
+//
 // call solver to get solutions at different redshifts
 //
 //--------------------------------------------------------------------------------------------------
@@ -575,36 +584,24 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     //==============================================================================================
     // Request various solutions
     //==============================================================================================
-    int nSols=2;
-    vector<All_Runtime_Data> ARD(nSols);
+    int nSols;
+    vector<All_Runtime_Data> ARD;
 
     //----------------------------------------------------------------------------------------------
-    // select setup
+    // comparison of PDE treatments
     //----------------------------------------------------------------------------------------------
-//    ARD[0].ASD.mode="exact";
-//    ARD[0].ASD.V.DH.init("Total Signal (exact)", 0);
+    nSols=compare_PDE_treatments(ARD, 1);
 
-    ARD[0].ASD.mode="PDE";
-    ARD[0].ASD.V.DH.init("Total Signal", 0);
-//    ARD[0].ASD.V.DH.init("Total Signal (shifted)", 1);
+    //----------------------------------------------------------------------------------------------
+    // standard comparisons of PDE and kernel
+    //----------------------------------------------------------------------------------------------
+    //nSols=compare_PDE_kernel(ARD, 1);
 
-//    ARD[1].ASD.mode="PDE-non-linear";
-//    ARD[1].ASD.V.DH.init("Total Signal (non-linear)", 0);
-////    ARD[1].ASD.V.DH.init("Total Signal (non-linear, shifted)", 1);
-
-//    ARD[1].ASD.mode="PDE-corr";
-//    ARD[1].ASD.V.DH.init("Total Signal (kernel corrections)", 0);
-//    //    ARD[1].ASD.V.DH.init("Total Signal (old setup shifted)", 1);
-
-//    ARD[1].ASD.mode="PDE-old";
-//    ARD[1].ASD.V.DH.init("Total Signal (old setup)", 0);
-////    ARD[1].ASD.V.DH.init("Total Signal (old setup shifted)", 1);
-
-//    ARD[1].ASD.mode="SS_C";
-    ARD[1].ASD.mode="exact";
-//    ARD[1].ASD.mode="exact-Msc";
-//    ARD[1].ASD.V.DH.init("Total Signal (exact)", 0);
-    ARD[1].ASD.V.DH.init("Total Signal (exact shifted)", 1);
+    //----------------------------------------------------------------------------------------------
+    // convergence study for # of x points
+    //----------------------------------------------------------------------------------------------
+    //nSols=convergence_npoints(ARD, "PDE");
+    //nSols=convergence_npoints(ARD, "exact");
 
     //----------------------------------------------------------------------------------------------
     // reference set used for common info of all sets
@@ -615,8 +612,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     //----------------------------------------------------------------------------------------------
     // initialize each case
     //----------------------------------------------------------------------------------------------
-    for(int k=0; k<nSols; k++)
-        ARD[k].initialize_all(Drho_rho, hmode, startup, inp_SPDE, cosm);
+    for(int k=0; k<nSols; k++) ARD[k].initialize_all(Drho_rho, hmode, startup, inp_SPDE, cosm);
 
 //    //==============================================================================================
 //    // arrays for atomic transition spectrum

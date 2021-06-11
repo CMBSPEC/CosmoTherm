@@ -462,6 +462,7 @@ void initialze_PDE_Integral_weights(vars_PDE_def &DEF,
 }
 
 //==================================================================================================
+//double weight_func(double x, void *p){ return pow(x, 2); }          // optimized for number integral
 double weight_func(double x, void *p){ return pow(x, 3); }          // optimized for energy integral
 
 void vars_PDE_def::initialize_x_vars(string mode, bool show_mess)
@@ -482,7 +483,7 @@ void vars_PDE_def::initialize_x_vars(string mode, bool show_mess)
         //Integral_weights(x, PDE_D.LG.Int_li);
         //Integral_weights_logx(x, PDE_D.LG.Int_li);
         //compute_all_Lagrange_Polynomial_weights(4, x, PDE_D.LG.Int_li);
-        compute_all_Lagrange_Polynomial_weights(4, x, PDE_D.LG.Int_li, weight_func);
+        compute_all_Lagrange_Polynomial_weights(5, x, PDE_D.LG.Int_li, weight_func);
 //    }
     
     initialze_PDE_Integral_weights(*this, x, PDE_D.LG.Int_li);
