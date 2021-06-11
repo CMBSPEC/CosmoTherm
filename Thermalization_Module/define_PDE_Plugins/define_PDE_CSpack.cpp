@@ -41,7 +41,7 @@ void fcn_jac_electron_scattering_CSpack(double z,
                                         double *f, int col)
 {
     int npx=SD.npx, ind_Te=npx, ind_Xi=npx+1;
-    double The=DEF.Th_e, Thg=DEF.Th_g, dtau_dz=DEF.dtau_C_dz, dy_dz=Thg*dtau_dz;
+    double The=DEF.Th_e, Thg=DEF.Th_g, dtau_dz=DEF.dtau_C_dz, dyg_dz=Thg*dtau_dz;
 
     //===================================================================================
     // check if the scattering matrix needs updating
@@ -101,8 +101,8 @@ void fcn_jac_electron_scattering_CSpack(double z,
         {
             if(z>=SD.znonrel) f[ind_Te]+=DEF.Int_wx3[i]*f[i];
             // non-relativistic limit of temperature equation
-            //else f[ind_Te]+=-dy_dz*DEF.Int_wx3[i]*SD.Y[i]*(DEF.Dnx[i]-DEF.Drho*SD.G[i]);
-            else f[ind_Te]+=dy_dz*DEF.Int_wx3[i]*(DEF.Drho*(4.0*DEF.Dnx[i]+SD.G[i])-SD.Y[i]*DEF.Dnx[i]);
+            //else f[ind_Te]+=-dyg_dz*DEF.Int_wx3[i]*SD.Y[i]*(DEF.Dnx[i]-DEF.Drho*SD.G[i]);
+            else f[ind_Te]+=dyg_dz*DEF.Int_wx3[i]*(DEF.Drho*(4.0*DEF.Dnx[i]+SD.G[i])-SD.Y[i]*DEF.Dnx[i]);
         }
 
         SD.fe=f[ind_Te]; // save Compton term to evaluate dfe/dXi below
@@ -132,23 +132,24 @@ void fcn_jac_electron_scattering_CSpack(double z,
         }
 
         // non-relativistic limit of temperature equation
-        //if(z<SD.znonrel) f[ind_Te]=-dy_dz*DEF.Int_wx3[col]*SD.Y[col];
-        if(z<SD.znonrel) f[ind_Te]=dy_dz*DEF.Int_wx3[col]*(4.0*DEF.rho-DEF.x[col]*DEF.Fx.xi_x[col]);
+        //if(z<SD.znonrel) f[ind_Te]=-dyg_dz*DEF.Int_wx3[col]*SD.Y[col];
+        if(z<SD.znonrel) f[ind_Te]=dyg_dz*DEF.Int_wx3[col]*(4.0*DEF.rho-DEF.x[col]*DEF.Fx.xi_x[col]);
     }
     else if(col==ind_Te) // index of DTe/Tz equation
     {
         double Int=0.0;
         for(int row=0; row<npx; row++)
         {
-            f[row]=-dtau_dz*SD.Bv[row];
+            f[row]=SD.fsc[i]/The-dtau_dz*SD.Bv[row]; // Mij ~ The --> dMij/dDrho ~ Mij/The
+
             if(z<SD.znonrel) Int+=DEF.Int_wx3[row]*(4.0*DEF.Dnx[row]+SD.G[row]);
         }
 
         // temperature equation part
-        if(z>=SD.znonrel) f[ind_Te]=-dtau_dz*SD.wx3B;
+        if(z>=SD.znonrel) f[ind_Te]=SD.fe/The-dtau_dz*SD.wx3B;
         // non-relativistic limit of temperature equation
-        //else f[ind_Te]=dy_dz*SD.wx3YG;
-        else f[ind_Te]=dy_dz*Int;
+        //else f[ind_Te]=dyg_dz*SD.wx3YG;
+        else f[ind_Te]=dyg_dz*Int;
     }
     else if(col==ind_Xi+0 || col==ind_Xi+1 || col==ind_Xi+2)
     {
