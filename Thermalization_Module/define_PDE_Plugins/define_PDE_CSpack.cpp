@@ -140,7 +140,7 @@ void fcn_jac_electron_scattering_CSpack(double z,
         double Int=0.0;
         for(int row=0; row<npx; row++)
         {
-            f[row]=SD.fsc[i]/The-dtau_dz*SD.Bv[row]; // Mij ~ The --> dMij/dDrho ~ Mij/The
+            f[row]=SD.fsc[row]/The-dtau_dz*SD.Bv[row]; // Mij ~ The --> dMij/dDrho ~ Mij/The
 
             if(z<SD.znonrel) Int+=DEF.Int_wx3[row]*(4.0*DEF.Dnx[row]+SD.G[row]);
         }
