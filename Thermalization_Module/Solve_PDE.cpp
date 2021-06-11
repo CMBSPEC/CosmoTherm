@@ -585,12 +585,12 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
 //    ARD[0].ASD.V.DH.init("Total Signal (exact)", 0);
 
     ARD[0].ASD.mode="PDE";
-//    ARD[0].ASD.V.DH.init("Total Signal", 0);
-    ARD[0].ASD.V.DH.init("Total Signal (shifted)", 1);
+    ARD[0].ASD.V.DH.init("Total Signal", 0);
+//    ARD[0].ASD.V.DH.init("Total Signal (shifted)", 1);
 
     ARD[1].ASD.mode="PDE-non-linear";
-//    ARD[1].ASD.V.DH.init("Total Signal (non-linear)", 0);
-    ARD[1].ASD.V.DH.init("Total Signal (non-linear, shifted)", 1);
+    ARD[1].ASD.V.DH.init("Total Signal (non-linear)", 0);
+//    ARD[1].ASD.V.DH.init("Total Signal (non-linear, shifted)", 1);
 
 //    ARD[1].ASD.mode="PDE-corr";
 //    ARD[1].ASD.V.DH.init("Total Signal (kernel corrections)", 0);
