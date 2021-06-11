@@ -13,6 +13,8 @@
 // first implementation: June  2011
 //
 //==================================================================================================
+// 10.06.2021: big rework of PDE setup + addition of kernel treatment [JC]
+// 31.03.2019: fixed bugs in Flux boundary condition and emission term contribution to rho [JC]
 // 22.08.2018: reworked Jacobian setup [JC]
 // 22.08.2018: added Ly-c absorption switch [JC]
 // 02.08.2018: added control of Te cooling terms and buffer region for emission / scatt integrals
@@ -329,6 +331,7 @@ struct define_PDE_runflags
 {
     bool emission;
     bool escattering;
+    bool add_nonlinear_terms;  // for non-linear terms in Dnx [SKA]
     
     //----------------------------------------------------------------------------------------------
     // use derivative extrapolation for upper boundary condition at low z [JC, Nov 2017]
@@ -364,6 +367,7 @@ struct define_PDE_runflags
     {
         emission=1;
         escattering=1;
+        add_nonlinear_terms=0;
         
         derivative_extrapolation=1; // derivative extrapolation
         
@@ -439,7 +443,7 @@ struct vars_PDE_def : Solution_Data
     //==============================================================================================
     // add Ci, Di for matter-photon emission processes to handle derivatives and integrals better
     //==============================================================================================
-    vector<double> Asc, Bsc, Csc, Dsc, fsc;
+    vector<double> Asc, Bsc, Csc, Dsc, Esc, Fsc, fsc;
     vector<double> Cem, Dem, dCem_drho, dDem_drho, dCem_dXi, dDem_dXi, dCemtemp, dDemtemp;
     vector<double> Int_w, Int_wx2, Int_wx3;  // weights for energy and number density integrals
 
