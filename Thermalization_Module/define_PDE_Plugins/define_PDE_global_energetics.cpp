@@ -9,7 +9,7 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col, void *p)
 
     f[0]=f[1]=f[2]=f[3]=f[4]=f[5]=0.0;
         
-    double zn= *z, z3=pow(1.0+zn, 3), z4=z3*(1.0+zn);
+    double zn= *z, z3=pow(1.0+zn, 3), z4=pow(1.0+zn, 4);
 
     double rho_x =y[0]*z3; // y[0]==a^3 rho_x
     double Drho_g=y[1]*z4; // y[1]==a^4 Drho_g

@@ -23,9 +23,9 @@ double Solve_global_energetics(double zs, double ze, Cosmos &cosm,
     tols_e.abs.resize(neq, 1.0e-80);
 
     Sz_e.z=zs;
-    Sz_e.y[0]=0.0;
-    Sz_e.y[1]=0.0;
-    Sz_e.y[2]=0.0;
+    Sz_e.y[0]=0.0;  // y ==a^3 rho_x
+    Sz_e.y[1]=0.0;  // y ==a^4 Drho_g
+    Sz_e.y[2]=0.0;  // y ==rho-1; rho=Te/Tg
     Sz_e.y[3]=0.0;  // y == ln NX a^3  well before decay
     Sz_e.y[4]=0.0;  // y == ln NX a^3  well before decay
     Sz_e.y[5]=0.0;  // y == Drho/rho_tot

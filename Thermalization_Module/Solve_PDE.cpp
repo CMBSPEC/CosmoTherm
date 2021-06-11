@@ -590,7 +590,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     //----------------------------------------------------------------------------------------------
     // comparison of PDE treatments
     //----------------------------------------------------------------------------------------------
-    nSols=compare_PDE_treatments(ARD, 1);
+    //nSols=compare_PDE_treatments(ARD, 1);
+    nSols=compare_PDE_linear_nonlinear(ARD, 1);
 
     //----------------------------------------------------------------------------------------------
     // standard comparisons of PDE and kernel
@@ -600,8 +601,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     //----------------------------------------------------------------------------------------------
     // convergence study for # of x points
     //----------------------------------------------------------------------------------------------
-    //nSols=convergence_npoints(ARD, "PDE");
-    //nSols=convergence_npoints(ARD, "exact");
+    //nSols=convergence_npoints(ARD, "PDE", 1);
+    //nSols=convergence_npoints(ARD, "exact", 1);
 
     //----------------------------------------------------------------------------------------------
     // reference set used for common info of all sets

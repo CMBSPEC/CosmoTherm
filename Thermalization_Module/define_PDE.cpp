@@ -843,6 +843,7 @@ void fcn_jac_electron_scattering_PDE(double z,
     //==============================================================================================
     else if(col==0)
     {
+        // non-linear corrections seen to not matter here [JC]
         f[1]=DEF.Asc[1]*PDE_D.LG.d2li_d2x[1][0]
             +DEF.Bsc[1]*PDE_D.LG.dli_dx  [1][0];
 
@@ -852,6 +853,7 @@ void fcn_jac_electron_scattering_PDE(double z,
     //==============================================================================================
     else if(1<=col && col<=4)
     {
+        // non-linear corrections seen to not matter here [JC]
         f[1]=DEF.Asc[1]*PDE_D.LG.d2li_d2x[1][col]
             +DEF.Bsc[1]*PDE_D.LG.dli_dx  [1][col];
 
@@ -883,6 +885,7 @@ void fcn_jac_electron_scattering_PDE(double z,
     //==============================================================================================
     else if(nx-5<=col && col<=nx-2)
     {
+        // non-linear corrections irrelevant [JC]
         f[nx-2]=DEF.Asc[nx-2]*PDE_D.LG.d2li_d2x[nx-2][3-((nx-2)-col)]
                +DEF.Bsc[nx-2]*PDE_D.LG.dli_dx  [nx-2][3-((nx-2)-col)];
 
@@ -897,6 +900,7 @@ void fcn_jac_electron_scattering_PDE(double z,
     //==============================================================================================
     else if(col==nx-1)
     {
+        // non-linear corrections irrelevant [JC]
         f[col-1]=DEF.Asc[col-1]*PDE_D.LG.d2li_d2x[col-1][4]
                 +DEF.Bsc[col-1]*PDE_D.LG.dli_dx  [col-1][4];
         f[col-2]=DEF.Asc[col-2]*PDE_D.LG.d2li_d2x[col-2][4]
