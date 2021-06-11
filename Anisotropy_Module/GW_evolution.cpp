@@ -59,65 +59,6 @@ GW_evol::~GW_evol()
     free_hprime_vals.clear();
 }
 
-/*
-void GW_evol::init(Cosmos &cosmos, int zpts_in, double k_in, bool force_eta_0)
-{
-    eta_vals.clear();
-    log_eta_vals.clear();
-    a_vals.clear();
-    h_vals.clear();
-    hprime_vals.clear();
-    prev_hprime_vals.clear();
-    free_h_vals.clear();
-    free_hprime_vals.clear();
-
-    kv = k_in;
-
-    H0 = cosmos.Get_H0()*const_Mpc/const_cl;
-    Om_m = cosmos.Get_O_m();
-    Om_rel = cosmos.Get_O_rel();
-    Om_L = cosmos.Get_O_L();
-
-    z_eq = cosmos.get_z_eq();
-    eta_eq = cosmos.get_eta_eq()/const_Mpc;
-    eta_nu = cosmos.eta(2.0e+6/cosmos.Get_T_CMB0_eV())/const_Mpc;
-    eta_lambda = cosmos.get_eta_lambda()/const_Mpc;
-    eta_0 = cosmos.eta(0.0)/const_Mpc;
-    f_nu_0 = (cosmos.Get_O_rel()-cosmos.Get_O_g())/cosmos.Get_O_rel();
-    eta_star = 4.0/H0*pow(Om_rel,0.5)/Om_m;
-
-    double eta_start = 0.1/kv;
-    double eta_end = min(pow(5.0e+7, 0.5)/kv, eta_0);
-    if (force_eta_0)
-        eta_end = eta_0;
-
-    eta_vals.resize(zpts_in, 0.0);
-    init_xarr(eta_start, eta_end, &eta_vals[0], zpts_in, 1, 0);
-
-    log_eta_vals.resize(zpts_in, 0.0);
-    for (int i=0; i<(int)eta_vals.size(); i++)
-        log_eta_vals[i] = log(eta_vals[i]);
-
-    a_start = eta_start*H0*pow(Om_rel, 0.5) + pow(eta_start*H0/2.0, 2.0)*Om_m;
-
-    h_vals.resize(zpts_in, 0.0);
-    hprime_vals.resize(zpts_in, 0.0);
-    prev_hprime_vals.resize(zpts_in, 0.0);
-    a_vals.resize(zpts_in, 0.0);
-    free_h_vals.resize(zpts_in, 0.0);
-    free_hprime_vals.resize(zpts_in, 0.0);
-
-    converged = false;
-    verbosity = 0;
-
-    vector<double> damping_vals(zpts_in, 0.0);
-    update_spline_coeffies_JC(mem_index_nu_damping, log_eta_vals.size(), &log_eta_vals[0], &damping_vals[0], "GW_evol::nu_damp");
-    damping_vals.clear();
-
-    return;
-}
-*/
-
 void GW_evol::init(Cosmos &cosmos, int zpts_in, double k_in, double eta_start, double eta_end)
 {
     eta_vals.clear();
@@ -182,9 +123,10 @@ void GW_evol::init(Cosmos &cosmos, int zpts_in, double k_in, bool force_eta_0)
 
 void GW_evol::init(Cosmos &cosmos, int zpts_in, double k_in)
 {
-    init(cosmos, zpts_in, k_in,
-         0.1/k_in,
-         min(pow(5.0e+7, 0.5)/k_in, cosmos.eta(0.0)/const_Mpc));
+    init(cosmos, zpts_in, k_in, 0.05/k_in, 3000.0/k_in);
+    //init(cosmos, zpts_in, k_in,
+    //     0.05/k_in,
+    //     min(pow(5.0e+7, 0.5)/k_in, cosmos.eta(0.0)/const_Mpc));
     return;
 }
 
@@ -464,7 +406,7 @@ void GW_evol::set_damping_spl()
 
 void GW_evol::set_damping_spl()
 {
-    int ind_skip = eta_vals.size() / 2000;
+    int ind_skip = eta_vals.size() / 20000;
     if (ind_skip < 1)
         ind_skip = 1;
     double a_eq = 1.0/(1.0+z_eq);
@@ -486,7 +428,7 @@ void GW_evol::set_damping_spl()
         if (eta_vals[i] > eta_nu)
         {
             // Integarate using a lambda function, which passes in this object as optional void *pars
-            Integrate_using_Chebyshev(log_eta_vals[0], log_eta_vals[i], -5, 1.0, 1.0,
+            Integrate_using_Chebyshev(log_eta_vals[0], log_eta_vals[i], -8, 1.0, 1.0,
                                       [](double eta_search, void *pars) -> double
                                       {
                                           GW_evol *d = (GW_evol *)pars;
@@ -702,6 +644,7 @@ void GW_evol::write_run_json(string name)
     ofile << ",\n\"Om_L\": " << Om_L;
     ofile << ",\n\"H0\": " << H0;
     ofile << ",\n\"converged\": \"" << converged <<"\"";
+    ofile << ",\n\"f_nu_0\": " << f_nu_0;
 
 
     vector<double> temp_etas;

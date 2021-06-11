@@ -9,7 +9,7 @@
 #define GW_EVOL_H
 
 #include <vector>
-#include <tuple>
+//#include <tuple>
 #include "Cosmos.h"
 
 using namespace std;
@@ -59,7 +59,7 @@ public:
 
     double get_damp_spl(double eta);
 
-    tuple<vector<double>, vector<double>> get_envelope_points(vector<double> h_vals, vector<double> valsprime);
+    //tuple<vector<double>, vector<double>> get_envelope_points(vector<double> h_vals, vector<double> valsprime);
 
     vector<double> get_envelope_interp(vector<double> vals, vector<double> valsprime);
 
