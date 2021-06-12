@@ -488,11 +488,11 @@ void def_drho_dz(double z,
     //==============================================================================================
     // Compton term
     //==============================================================================================
-    double rho_g=compute_rho_g(DEF.Tg);
+    double rho_g=compute_rho_g(DEF.Tg), Teq;
 
     if(runflags.include_distortion_Te_cooling)
     {
-        double Teq;
+        DEF.I4=DEF.Drho;
         compute_Te_eq_and_Integrals(DEF.x, yi, DEF.Int_wx3, DEF.Fx.xi_x,
                                     DEF.Tg, DEF.G31, DEF.DG31, DEF.DG21,
                                     DEF.I4, DEF.DI4, Teq, runflags.buf);
@@ -504,15 +504,19 @@ void def_drho_dz(double z,
     for(int i=1; i<(int)DEF.x.size(); i++)
     {
         //dum+=-DEF.Fx.Y[i]*(DEF.Dnx[i]-DEF.Drho*DEF.Fx.G[i]);
-        dum+=DEF.Int_wx3[i]*(DEF.Fx.Y[i]*DEF.Dnx[i]-DEF.Drho*(4.0*DEF.Dnx[i]+DEF.Fx.G[i]));
-        //dum+=DEF.Int_wx3[i]*(DEF.Fx.Y[i]*DEF.Dnx[i]-4.0*DEF.Drho*(DEF.Dnx[i]+DEF.Fx.n_plx[i]));
+        //dum+=DEF.Int_wx3[i]*(DEF.Fx.Y[i]*DEF.Dnx[i]-DEF.Drho*(4.0*DEF.Dnx[i]+DEF.Fx.G[i]));
+        dum+=DEF.Int_wx3[i]*(DEF.Fx.Y[i]*DEF.Dnx[i]-4.0*DEF.Drho*(DEF.Dnx[i]+DEF.Fx.n_plx[i]));
     }
 
-    cout << dum << " " << DEF.DI4-4.0*DEF.DG31-4.0*DEF.Drho*DEF.G31
-         << " " << DEF.DI4 << " " << -4.0*DEF.DG31-4.0*DEF.Drho*DEF.G31 << endl;
+    // cancelation issues visible here...
+    //cout << dum << " " << DEF.DI4-4.0*DEF.DG31-4.0*DEF.Drho*DEF.G31
+    //     << " " << DEF.DI4 << " " << -4.0*DEF.DG31-4.0*DEF.Drho*DEF.G31 << endl;
     //wait_f_r();
 
+    cout << dum << " " << Teq << endl;
+
     //drho_dt+= rho_g/DEF.alpha_h * DEF.dtau_C_dt * (DEF.DI4-4.0*DEF.DG31-4.0*DEF.Drho*DEF.G31);
+    //drho_dt+= rho_g/DEF.alpha_h * DEF.dtau_C_dt * dum;
     drho_dt+= rho_g/DEF.alpha_h * DEF.dtau_C_dt * dum;
 
     //==============================================================================================
