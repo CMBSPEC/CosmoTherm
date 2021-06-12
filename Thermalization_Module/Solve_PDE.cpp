@@ -590,8 +590,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     //----------------------------------------------------------------------------------------------
     // comparison of PDE treatments
     //----------------------------------------------------------------------------------------------
-    //nSols=compare_PDE_treatments(ARD, 1);
-    nSols=compare_PDE_linear_nonlinear(ARD, 1);
+    nSols=compare_PDE_treatments(ARD, 1);
+    //nSols=compare_PDE_linear_nonlinear(ARD, 1);
 
     //----------------------------------------------------------------------------------------------
     // standard comparisons of PDE and kernel

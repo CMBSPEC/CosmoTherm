@@ -97,7 +97,7 @@ struct Solution_Data
 
     void update_Solution(double z, const double *y, int neq);
 
-    // info for Grace
+    // general info that is also used by Grace
     double Grace_DT_Tg_shift_tot;
     double Grace_DTg_Tg_eff_N;
     double Grace_Tg_fac;
