@@ -826,8 +826,8 @@ void fcn_jac_electron_scattering_PDE(double z,
         for(int i=nl; i<nu; i++)
         {
             //double dum=-DEF.Fx.Y[i]*(DEF.Dnx[i]-DEF.Drho*DEF.Fx.G[i]);
-            //double dum=DEF.Drho*(4.0*DEF.Dnx[i]+DEF.Fx.G[i])-DEF.Fx.Y[i]*DEF.Dnx[i];
-            double dum=4.0*DEF.Drho*(DEF.Dnx[i]+DEF.Fx.n_plx[i])-DEF.Fx.Y[i]*DEF.Dnx[i];
+            double dum=DEF.Drho*(4.0*DEF.Dnx[i]+DEF.Fx.G[i])-DEF.Fx.Y[i]*DEF.Dnx[i];
+            //double dum=4.0*DEF.Drho*(DEF.Dnx[i]+DEF.Fx.n_plx[i])-DEF.Fx.Y[i]*DEF.Dnx[i];
             // add non-linear term, if requested [SKA]
             if(runflags.add_nonlinear_terms) dum+=-DEF.x[i]*DEF.Dnx[i]*DEF.Dnx[i];
             // add to temperature equation integral
