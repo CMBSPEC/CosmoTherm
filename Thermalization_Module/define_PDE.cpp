@@ -486,40 +486,6 @@ void def_drho_dz(double z,
     if(iV.include_Hubble) drho_dt+=-DEF.Hz*DEF.rho;
 
     //==============================================================================================
-    // Compton term
-    //==============================================================================================
-    double rho_g=compute_rho_g(DEF.Tg), Teq;
-
-    if(runflags.include_distortion_Te_cooling)
-    {
-        DEF.I4=DEF.Drho;
-        compute_Te_eq_and_Integrals(DEF.x, yi, DEF.Int_wx3, DEF.Fx.xi_x,
-                                    DEF.Tg, DEF.G31, DEF.DG31, DEF.DG21,
-                                    DEF.I4, DEF.DI4, Teq, runflags.buf);
-
-        rho_g=compute_rho_g(DEF.Tg, 1.0);
-    }
-
-    double dum=0.0;
-    for(int i=1; i<(int)DEF.x.size(); i++)
-    {
-        //dum+=-DEF.Fx.Y[i]*(DEF.Dnx[i]-DEF.Drho*DEF.Fx.G[i]);
-        //dum+=DEF.Int_wx3[i]*(DEF.Fx.Y[i]*DEF.Dnx[i]-DEF.Drho*(4.0*DEF.Dnx[i]+DEF.Fx.G[i]));
-        dum+=DEF.Int_wx3[i]*(DEF.Fx.Y[i]*DEF.Dnx[i]-4.0*DEF.Drho*(DEF.Dnx[i]+DEF.Fx.n_plx[i]));
-    }
-
-    // cancelation issues visible here...
-    //cout << dum << " " << DEF.DI4-4.0*DEF.DG31-4.0*DEF.Drho*DEF.G31
-    //     << " " << DEF.DI4 << " " << -4.0*DEF.DG31-4.0*DEF.Drho*DEF.G31 << endl;
-    //wait_f_r();
-
-    cout << dum << " " << Teq << endl;
-
-    //drho_dt+= rho_g/DEF.alpha_h * DEF.dtau_C_dt * (DEF.DI4-4.0*DEF.DG31-4.0*DEF.Drho*DEF.G31);
-    //drho_dt+= rho_g/DEF.alpha_h * DEF.dtau_C_dt * dum;
-    drho_dt+= rho_g/DEF.alpha_h * DEF.dtau_C_dt * dum;
-
-    //==============================================================================================
     // return result after converting to redshift
     //==============================================================================================
     drho_dz+= drho_dt * DEF.dt_dz;
@@ -856,19 +822,19 @@ void fcn_jac_electron_scattering_PDE(double z,
             f[i]=DEF.fsc[i];  // save Compton terms to evaluate dfe/dXi below
         }
 
-//        // electron temperature equation [do in serial!]
-//        for(int i=nl; i<nu; i++)
-//        {
-//            //double dum=-DEF.Fx.Y[i]*(DEF.Dnx[i]-DEF.Drho*DEF.Fx.G[i]);
-//            //double dum=DEF.Drho*(4.0*DEF.Dnx[i]+DEF.Fx.G[i])-DEF.Fx.Y[i]*DEF.Dnx[i];
-//            double dum=4.0*DEF.Drho*(DEF.Dnx[i]+DEF.Fx.n_plx[i])-DEF.Fx.Y[i]*DEF.Dnx[i];
-//            // add non-linear term, if requested [SKA]
-//            if(runflags.add_nonlinear_terms) dum+=-DEF.x[i]*DEF.Dnx[i]*DEF.Dnx[i];
-//            // add to temperature equation integral
-//            f[ind_Te]+=dyg_dz*DEF.Int_wx3[i]*dum;
-//        }
-//
-//        DEF.fe=f[ind_Te];     // save Compton term to evaluate dfe/dXi below
+        // electron temperature equation [do in serial!]
+        for(int i=nl; i<nu; i++)
+        {
+            //double dum=-DEF.Fx.Y[i]*(DEF.Dnx[i]-DEF.Drho*DEF.Fx.G[i]);
+            //double dum=DEF.Drho*(4.0*DEF.Dnx[i]+DEF.Fx.G[i])-DEF.Fx.Y[i]*DEF.Dnx[i];
+            double dum=4.0*DEF.Drho*(DEF.Dnx[i]+DEF.Fx.n_plx[i])-DEF.Fx.Y[i]*DEF.Dnx[i];
+            // add non-linear term, if requested [SKA]
+            if(runflags.add_nonlinear_terms) dum+=-DEF.x[i]*DEF.Dnx[i]*DEF.Dnx[i];
+            // add to temperature equation integral
+            f[ind_Te]+=dyg_dz*DEF.Int_wx3[i]*dum;
+        }
+
+        DEF.fe=f[ind_Te];     // save Compton term to evaluate dfe/dXi below
     }
 
     //==============================================================================================

@@ -140,6 +140,7 @@ void def_drho_dz_old(double z,
     //==============================================================================================
     double rho_g=compute_rho_g(DEF.Tg), Drho_eq=0.0;
 
+    // old treatment with cancelation issues
     if(runflags.include_distortion_Te_cooling)
     {
         double Teq;
@@ -152,6 +153,35 @@ void def_drho_dz_old(double z,
     }
 
     drho_dt+= 4.0*rho_g/DEF.alpha_h * DEF.dtau_C_dt * (Drho_eq-DEF.Drho);
+
+//    // to demonstrate cancelation issues
+//    double dum=0.0;
+//    for(int i=1; i<(int)DEF.x.size(); i++)
+//    {
+//        //dum+=-DEF.Fx.Y[i]*(DEF.Dnx[i]-DEF.Drho*DEF.Fx.G[i]);
+//        //dum+=DEF.Int_wx3[i]*(DEF.Fx.Y[i]*DEF.Dnx[i]-DEF.Drho*(4.0*DEF.Dnx[i]+DEF.Fx.G[i]));
+//        dum+=DEF.Int_wx3[i]*(DEF.Fx.Y[i]*DEF.Dnx[i]-4.0*DEF.Drho*(DEF.Dnx[i]+DEF.Fx.n_plx[i]));
+//    }
+//
+//    // cancelation issues visible here...
+//    cout << dum << " " << DEF.DI4-4.0*DEF.DG31-4.0*DEF.Drho*DEF.G31
+//         << " " << DEF.DI4 << " " << -4.0*DEF.DG31-4.0*DEF.Drho*DEF.G31 << endl;
+//    wait_f_r();
+
+//    if(runflags.include_distortion_Te_cooling)
+//    {
+//        double Int=0.0;
+//        for(int i=runflags.buf; i<(int)DEF.x.size()-runflags.buf; i++)
+//        {
+//            //Int+=-DEF.Fx.Y[i]*(DEF.Dnx[i]-DEF.Drho*DEF.Fx.G[i]);
+//            //Int+=DEF.Int_wx3[i]*(DEF.Fx.Y[i]*DEF.Dnx[i]-DEF.Drho*(4.0*DEF.Dnx[i]+DEF.Fx.G[i]));
+//            Int+=DEF.Int_wx3[i]*(DEF.Fx.Y[i]*DEF.Dnx[i]-4.0*DEF.Drho*(DEF.Dnx[i]+DEF.Fx.n_plx[i]));
+//        }
+//
+//        rho_g=compute_rho_g(DEF.Tg, Int);
+//    }
+//
+//    drho_dt+= rho_g/DEF.alpha_h * DEF.dtau_C_dt;
 
     //==============================================================================================
     // return result after converting to redshift
@@ -206,6 +236,7 @@ void def_d2rho_dzdrho_old(double z,
     //==============================================================================================
     double rho_g=compute_rho_g(DEF.Tg);
     
+    // old treatment with cancelation issues
     if(runflags.include_distortion_Te_cooling)
     {
         double Teq;
@@ -215,8 +246,23 @@ void def_d2rho_dzdrho_old(double z,
 
         rho_g=compute_rho_g(DEF.Tg, DEF.G31);
     }
-    
+
     double d2rho_dtdrho=-4.0*rho_g/DEF.alpha_h * DEF.dtau_C_dt;
+
+//    if(runflags.include_distortion_Te_cooling)
+//    {
+//        double Int=0.0;
+//        for(int i=runflags.buf; i<(int)DEF.x.size()-runflags.buf; i++)
+//        {
+//            //Int+=-DEF.Fx.Y[i]*(-DEF.Drho*DEF.Fx.G[i]);
+//            //Int+=DEF.Int_wx3[i]*(-DEF.Drho*(4.0*DEF.Dnx[i]+DEF.Fx.G[i]));
+//            Int+=DEF.Int_wx3[i]*(-4.0*DEF.Drho*(DEF.Dnx[i]+DEF.Fx.n_plx[i]));
+//        }
+//
+//        rho_g=compute_rho_g(DEF.Tg, Int);
+//    }
+//
+//    double d2rho_dtdrho= rho_g/DEF.alpha_h * DEF.dtau_C_dt;
 
     //==============================================================================================
     // Hubble term
