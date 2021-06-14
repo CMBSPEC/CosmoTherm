@@ -30,8 +30,15 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col, void *p)
     double qfac=1.0;
     double Hfac=0.0;
     Hubble_tot=DEF.Hz;
-    
-    double dz_dt=-Hubble_tot*(1.0+zn);
+
+    //==============================================================================================
+    // This to include the change in Hubble
+    //==============================================================================================
+//    double qfac=1.0;
+//    double Hfac=1.0;
+
+    double dz_dt  =-Hubble_tot*(1.0+zn);
+    double dz_dt_0=-DEF.Hz    *(1.0+zn);
 
     //==============================================================================================
     // parameters for decaying particle solutions
@@ -79,11 +86,11 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col, void *p)
         f[1]+=-4.0*rho_g*Sav/z4;        
 
         //==========================================================================================
-        // decaying particle solutions
+        // decaying particle solutions (this is done at background level)
         //==========================================================================================
         // compute ln NX a^3 without and with CMB stimulated decay
-        f[3]=-Gamma_X/dz_dt;                 // standard free decay
-        f[4]=-Gamma_X/dz_dt*(1.0+2.0*ninj);  // including stimulated decay
+        f[3]=-Gamma_X/dz_dt_0;                 // standard free decay
+        f[4]=-Gamma_X/dz_dt_0*(1.0+2.0*ninj);  // including stimulated decay
 
         // compute total ln Drho a^4 for finj == 1
         f[5] = dlnrhofac;
@@ -115,7 +122,7 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col, void *p)
             //======================================================================================
             double dH_dyX=-0.5*const_me_gr*z3/dz_dt/rho_tot*Hfac;
 
-            for(int i=0; i<3; i++) f[i]*=dH_dyX;        
+            for(int i=0; i<3; i++) f[i]*=dH_dyX;
         }
         
         else if(col==1)

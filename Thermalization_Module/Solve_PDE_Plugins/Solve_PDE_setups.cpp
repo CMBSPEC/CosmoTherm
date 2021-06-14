@@ -61,8 +61,8 @@ int compare_PDE_treatments(vector<All_Runtime_Data> &ARD, bool shifted=0)
 int compare_PDE_linear_nonlinear(vector<All_Runtime_Data> &ARD, bool shifted=0)
 {
     vector<Comparisons> choices(2);
-    choices[0].mode="PDE"; choices[0].nx_fac=4.0;
-    choices[1].mode="PDE-non-linear"; choices[1].nx_fac=4.0;
+    choices[1].mode="PDE"; choices[1].nx_fac=4.0;
+    choices[0].mode="PDE-non-linear"; choices[0].nx_fac=4.0;
 
     return compare_settings(ARD, choices, shifted);
 }

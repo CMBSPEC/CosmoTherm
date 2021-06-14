@@ -310,7 +310,8 @@ void compute_initial_runtime_parameters(double zs, double Drho_rho,
     // compute the initial temperature and rescale if requested
     //==============================================================================================
     double Tz=DEF.cosm->TCMB(zs), Teff=Tz/pow(1.0+Drho_rho, 0.25), Te;
-    
+    //double Tz=DEF.cosm->TCMB(zs), Teff=Tz*pow(1.0-Drho_rho, 0.25), Te;
+
     if(DEF.runflags.rescale_Tg) {
         DEF.Tg_fac=Teff/Tz;
         Te=Teff;

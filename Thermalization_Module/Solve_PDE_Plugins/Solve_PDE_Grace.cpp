@@ -4,7 +4,7 @@
 #include <grace_np.h>
 
 bool small_canvas=0;
-string print_sel="DIx"; // "DIx"; // "mu"
+string print_sel="Ix"; // "DIx"; // "mu"
 
 //==================================================================================================
 // set x and y axis label and tick sizes
