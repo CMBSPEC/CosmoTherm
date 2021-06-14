@@ -309,8 +309,9 @@ void compute_initial_runtime_parameters(double zs, double Drho_rho,
     //==============================================================================================
     // compute the initial temperature and rescale if requested
     //==============================================================================================
-    double Tz=DEF.cosm->TCMB(zs), Teff=Tz/pow(1.0+Drho_rho, 0.25), Te;
-    //double Tz=DEF.cosm->TCMB(zs), Teff=Tz*pow(1.0-Drho_rho, 0.25), Te;
+    if(Drho_rho>=1.0) throw_error("compute_initial_runtime_parameters", "not allowed", 1);
+    //double Tz=DEF.cosm->TCMB(zs), Teff=Tz/pow(1.0+Drho_rho, 0.25), Te;
+    double Tz=DEF.cosm->TCMB(zs), Teff=Tz*pow(1.0-Drho_rho, 0.25), Te;
 
     if(DEF.runflags.rescale_Tg) {
         DEF.Tg_fac=Teff/Tz;
@@ -358,7 +359,7 @@ void compute_initial_runtime_parameters(double zs, double Drho_rho,
         cout << " initial Tg = " << DEF.Tg  << " Te= " << DEF.Te
              << " Te/Tg= " << DEF.rho << " Drho==DTe/Tg = " << DEF.Drho
              << " DT_eff/Tz= " << Teff/Tz-1.0 << endl;
-        cout << endl;
+        //cout << endl;
         //wait_f_r();
     }
 
@@ -412,6 +413,7 @@ void vars_PDE_def::init(double zs, double ze,
     if(show_mess)
     {
         cout << " Drho/rho= " << Drho_rho << " Drho/rho|_est= " << Drho_rho_est << endl;
+        cout << endl;
         //DEF.inputs.show();
         //exit(0);
         //wait_f_r();

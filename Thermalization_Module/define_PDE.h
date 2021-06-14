@@ -676,6 +676,7 @@ void PDE_CODE_def_CKS(int neq, double z,
 //
 //==================================================================================================
 void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col, void *p);
+void fcn_jac_large_energy(int *neq, double *z, double *y, double *f, int col, void *p);
 
 //==================================================================================================
 //
