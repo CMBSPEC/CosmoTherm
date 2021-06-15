@@ -408,7 +408,7 @@ struct vars_PDE_def : Solution_Data
     //==============================================================================================
     // information about state of the solution
     //==============================================================================================
-    int nODE, neq;                    // number of ODEs. Usually this is 1 or 4
+    int nODE, nOAE, neq;                    // number of ODEs. Usually this is 1 or 4
     double Hz, Ne, NH, NHe, t_cos, dt_dz;
     double Np, NHI;
     double NHeI, NHeII, NHeIII;
@@ -427,7 +427,7 @@ struct vars_PDE_def : Solution_Data
     double rho, phi, Dphi, fe;        // Drho = rho - 1 available in Solution_Data
     double ye, Dye, ye_temp, Dye_temp, yg, yg_temp;
     
-    double G31, DG31, G21, DG21, I4, DI4;
+    double G31, DG31, G21, DG21, I4, DI4, Idc, Idc_new;
     double H_DCBR, dH_DCBR_drho, rho_eq;
     
     //==============================================================================================
@@ -443,7 +443,7 @@ struct vars_PDE_def : Solution_Data
     //==============================================================================================
     // add Ci, Di for matter-photon emission processes to handle derivatives and integrals better
     //==============================================================================================
-    vector<double> Asc, Bsc, Csc, Dsc, Esc, Fsc, fsc;
+    vector<double> Asc, Bsc, Csc, Dsc, Esc, Fsc, fsc, Gdc, Gbr;
     vector<double> Cem, Dem, dCem_drho, dDem_drho, dCem_dXi, dDem_dXi, dCemtemp, dDemtemp;
     vector<double> Int_w, Int_wx2, Int_wx3;  // weights for energy and number density integrals
 
@@ -460,9 +460,6 @@ struct vars_PDE_def : Solution_Data
     double dXHI1s_dz_phot, dXHeI1s_dz_phot, dXHeII1s_dz_phot;
     double dXHI1s_dz_phot_Drho, dXHeI1s_dz_phot_Drho, dXHeII1s_dz_phot_Drho;
 
-    double (*Gaunt)(double x, double Tg, double Te,
-                    double Np, double NHeII, double NHeIII);
-    
     //==============================================================================================
     // for acoustic damping problem (Jan 2012)
     //==============================================================================================
@@ -481,7 +478,7 @@ struct vars_PDE_def : Solution_Data
     //==============================================================================================
     vars_PDE_def() : Solution_Data()
     {
-        nODE=0;
+        nODE=nOAE=0;
         rho_pre=-1.0e+300;
         z_pre=XHI_pre=XHeI_pre=XHeII_pre=-1.0;
         inputs_set=0;
@@ -522,7 +519,8 @@ struct vars_PDE_def : Solution_Data
     void update_ye(double z, double Dz);
     void update_DGi_Integrals();          // energy and number integrals
     void update_Grace_info();             // to pass on info to Grace
-
+    void update_Gaunt_factors();
+    
     //==============================================================================================
     // access some variables
     //==============================================================================================

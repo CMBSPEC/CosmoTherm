@@ -259,8 +259,7 @@ void init_ODE_Solver(double z,
                      ODE_solver_Solution &Sz,
                      ODE_solver_accuracies &tols)
 {
-    int nx =V.nx;
-    int neq=V.nx+V.nODE;
+    int nx =V.nx, neq=V.neq;
     
     Sz.allocate_memory(neq);
     tols.allocate_memory(neq);
@@ -277,6 +276,8 @@ void init_ODE_Solver(double z,
         Sz.y[nx+2]=V.XHeI;
         Sz.y[nx+3]=V.XHeII;
     }
+
+    if(V.nOAE==1) Sz.y[neq-1]=(V.inputs.initial.exclude_CMB ? 0.0 : 25.97575760907);
 
     //==============================================================================================
     // error settings

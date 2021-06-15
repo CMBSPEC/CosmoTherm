@@ -231,29 +231,30 @@ void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col, void *p)
     //PDE_CODE_def(*neq, *z, d.V, f, col);
 
     if(d.mode!="PDE-corr") PDE_CODE_def(*neq, *z, d.V, d.SD, f, col, d.mode);
-    // attempt to set up perturbative treatment. It is not working...
-    else
-    {
-        if(col>=0) PDE_CODE_def(*neq, *z, d.V, d.SD, f, col, "PDE");
-        else
-        {
-            vector<double> f2(*neq);
-            PDE_CODE_def(*neq, *z, d.V, d.SD, &f2[0], -1, "PDE");
-            PDE_CODE_def(*neq, *z, d.V, d.SD,  f    , -1, "exact");
 
-            if(col==-1){ f[0]=f2[0]; f[*neq-1-d.V.nODE]=f2[*neq-1-d.V.nODE]; }
-            else
-            {
-                // evaluate f(y)-f0(y)
-                for(int i=0; i<*neq; i++) f[i]-=f2[i];
-                f[0]=f[*neq-1-d.V.nODE]=0.0;
-                f[*neq-1]=0.0;
-            }
-
-            // make sure to overwrite algebraic boundary equations
-            f[0]=f2[0]; f[*neq-1-d.V.nODE]=f2[*neq-1-d.V.nODE];
-        }
-    }
+//    // attempt to set up perturbative treatment. It is not working...
+//    else
+//    {
+//        if(col>=0) PDE_CODE_def(*neq, *z, d.V, d.SD, f, col, "PDE");
+//        else
+//        {
+//            vector<double> f2(*neq);
+//            PDE_CODE_def(*neq, *z, d.V, d.SD, &f2[0], -1, "PDE");
+//            PDE_CODE_def(*neq, *z, d.V, d.SD,  f    , -1, "exact");
+//
+//            if(col==-1){ f[0]=f2[0]; f[*neq-1-d.V.nODE]=f2[*neq-1-d.V.nODE]; }
+//            else
+//            {
+//                // evaluate f(y)-f0(y)
+//                for(int i=0; i<*neq; i++) f[i]-=f2[i];
+//                f[0]=f[*neq-1-d.V.nODE]=0.0;
+//                f[*neq-1]=0.0;
+//            }
+//
+//            // make sure to overwrite algebraic boundary equations
+//            f[0]=f2[0]; f[*neq-1-d.V.nODE]=f2[*neq-1-d.V.nODE];
+//        }
+//    }
 
     //    include_level_departure_off();
     //    include_departure_BB_off();
@@ -371,7 +372,8 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
     // Setup initial variables for PDE setup routines + set the initial spectrum.
     // The initial spectrum depends on the chosen runmode (pass on through ASD.V).
     //==============================================================================================
-    ASD.V.neq=ASD.V.nx+ASD.V.nODE;
+    ASD.V.nOAE=(ASD.mode=="PDE-old" ? 0 : 1); // one OAE at the end for double emissivity
+    ASD.V.neq=ASD.V.nx+ASD.V.nODE+ASD.V.nOAE;
     ASD.V.init(zs, ze, cosm, startup, Drho_rho, 0, 1);
     ASD.V.initialize_x_vars(ASD.mode, 1);
     ASD.V.initialize_distortion();
@@ -448,7 +450,7 @@ void All_Runtime_Data::advance_solution(const Solver_Run_parameters &RP,
 
         ODE_Solver_Solve_history_PDE_ODE_OAE(SSD.zin, SSD.zout, SSD.zcrit,
                                              SSD.Dzmin, SSD.Dzmax, Sz,
-                                             ODE_info, nODE_S, 0, maxorder);
+                                             ODE_info, nODE_S, ASD.V.nOAE, maxorder);
 
     else Solve_History_late(SSD.zin, SSD.zout, SSD.Dzmin, SSD.Dzmax, ASD.V, Sz);
 

@@ -283,140 +283,140 @@ void compute_TDC_BR_C_Integrals(const vector<double> &xarr,
     return;
 }
 
-
-//==================================================================================================
-// 
-// Compute numerical derivative with respect to rho
 //
-//==================================================================================================
-double compute_TDC_BR(const vector<double> &xarr, 
-                      const vector<double> &yarr,
-                      double phi,
-                      const vars_PDE_def &DEF)
-{
-    int np=xarr.size();
-    vector<double> Fwork(np, 0.0);
-    
-    //==============================================================================================
-    for(int k=0; k<np; k++) 
-    {
-        double nx=DEF.Fx.n_plx[k]+yarr[k], x=xarr[k];
-        double exp_mxe=pow(DEF.Fx.exp_mx[k], phi);
-        
-        double K_x=DEF.Gaunt(x, DEF.Tg, DEF.Te, DEF.Np, DEF.NHeII, DEF.NHeIII);
-        
-        Fwork[k]=K_x*( exp_mxe - nx*one_minus_exp_mx(phi*x) );
-    }
-    
-    //==============================================================================================
-    // Set the splines required for integral
-    //==============================================================================================
-    if(!Te_Ints_splines_are_set)
-    {
-        Te_Ints_memindex=calc_spline_coeffies_JC(np, &xarr[0], &Fwork[0], "compute_TDC_BR");
-        Te_Ints_splines_are_set=1;        
-    }
-    else update_spline_coeffies_JC(Te_Ints_memindex, np, &xarr[0], &Fwork[0]);
-    
-    //==============================================================================================
-    // Integrals
-    //==============================================================================================
-    double xmin=log(max(1.0e-6, xarr[DEF.runflags.buf])), xmax=log(xarr[np-1-DEF.runflags.buf]);
-    double epsrel=epsrel_Te_Ints, epsabs=1.0e-20;
-    
-    return Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, Dn_func_TDC_BR_Ints);
-}
-
-//==================================================================================================
-double compute_TDC_BR(const vector<double> &xarr, 
-                      const vector<double> &yarr,
-                      const vector<double> &Int_w,
-                      double phi,
-                      const vars_PDE_def &DEF)
-{
-    double r=0.0;
-    
-    for(int k=DEF.runflags.buf; k<(int)xarr.size()-DEF.runflags.buf; k++)
-    {
-        double x=xarr[k], xe=phi*x;
-        
-        double K_x=DEF.Gaunt(x, DEF.Tg, DEF.Te, DEF.Np, DEF.NHeII, DEF.NHeIII);
-
-        double dF=one_minus_exp_mx(xe-x) * DEF.Fx.exp_mx[k] / DEF.Fx.one_m_exp_mx[k];
-        dF+=one_minus_exp_mx(xe)*yarr[k];
-
-        r+=-K_x*dF*Int_w[k];
-    }
-
-    return r;
-}
-
-//==================================================================================================
-double compute_TDC_BR_drho(const vector<double> &xarr, 
-                           const vector<double> &yarr,
-                           const vars_PDE_def &DEF)
-{
-    double drho=DEF.Te/DEF.Tg*1.0e-8;
-    double phi=DEF.Tg/(DEF.Te+drho*DEF.Tg);
-    double dHDCBR_drho=compute_TDC_BR(xarr, yarr, phi, DEF);
-    
-    phi=DEF.Tg/(DEF.Te-drho*DEF.Tg);
-    dHDCBR_drho-=compute_TDC_BR(xarr, yarr, phi, DEF);
-    dHDCBR_drho/=2.0*drho;
-    
-    return dHDCBR_drho;
-}
-
-//==================================================================================================
-double compute_TDC_BR_drho(const vector<double> &xarr, 
-                           const vector<double> &yarr,
-                           const vector<double> &Int_w,
-                           const vars_PDE_def &DEF)
-{
-    double drho=DEF.Te/DEF.Tg*1.0e-8;
-    double phi=DEF.Tg/(DEF.Te+drho*DEF.Tg);
-    double dHDCBR_drho=compute_TDC_BR(xarr, yarr, Int_w, phi, DEF);
-    
-    phi=DEF.Tg/(DEF.Te-drho*DEF.Tg);
-    dHDCBR_drho-=compute_TDC_BR(xarr, yarr, Int_w, phi, DEF);
-    dHDCBR_drho/=2.0*drho;
-    
-    return dHDCBR_drho;
-}
-
-//==================================================================================================
-void compute_TDC_BR_drho(const vector<double> &xarr, 
-                         const vector<double> &yarr,
-                         const vars_PDE_def &DEF,
-                         double &HDCBR, double &dHDCBR_drho)
-{
-    dHDCBR_drho=compute_TDC_BR_drho(xarr, yarr, DEF);
-    HDCBR=compute_TDC_BR(xarr, yarr, DEF.phi, DEF);
-    
-    return;
-}
-
-//==================================================================================================
-// emission integral derivative with respect to rho assuming (rho - 1) << 1
-//==================================================================================================
-double compute_TDC_BR_drho_linearized(const vector<double> &xarr,
-                                      const vector<double> &yarr,
-                                      const vector<double> &Int_w,
-                                      const vars_PDE_def &DEF)
-{
-    double dHDCBR_drho=0.0;
-    
-    for(int k=DEF.runflags.buf; k<(int)xarr.size()-DEF.runflags.buf; k++)
-    {
-        double x=xarr[k];
-        double dF=x*DEF.Fx.exp_mx[k]/DEF.Fx.one_m_exp_mx[k];
-        double K_x=DEF.Gaunt(x, DEF.Tg, DEF.Tg, DEF.Np, DEF.NHeII, DEF.NHeIII);
-        
-        dHDCBR_drho+=K_x*dF*Int_w[k];
-    }
-
-    return dHDCBR_drho;
-}
+////==================================================================================================
+//// 
+//// Compute numerical derivative with respect to rho
+////
+////==================================================================================================
+//double compute_TDC_BR(const vector<double> &xarr, 
+//                      const vector<double> &yarr,
+//                      double phi,
+//                      const vars_PDE_def &DEF)
+//{
+//    int np=xarr.size();
+//    vector<double> Fwork(np, 0.0);
+//    
+//    //==============================================================================================
+//    for(int k=0; k<np; k++) 
+//    {
+//        double nx=DEF.Fx.n_plx[k]+yarr[k], x=xarr[k];
+//        double exp_mxe=pow(DEF.Fx.exp_mx[k], phi);
+//        
+//        double K_x=DEF.Gaunt(x, DEF.Tg, DEF.Te, DEF.Np, DEF.NHeII, DEF.NHeIII);
+//        
+//        Fwork[k]=K_x*( exp_mxe - nx*one_minus_exp_mx(phi*x) );
+//    }
+//    
+//    //==============================================================================================
+//    // Set the splines required for integral
+//    //==============================================================================================
+//    if(!Te_Ints_splines_are_set)
+//    {
+//        Te_Ints_memindex=calc_spline_coeffies_JC(np, &xarr[0], &Fwork[0], "compute_TDC_BR");
+//        Te_Ints_splines_are_set=1;        
+//    }
+//    else update_spline_coeffies_JC(Te_Ints_memindex, np, &xarr[0], &Fwork[0]);
+//    
+//    //==============================================================================================
+//    // Integrals
+//    //==============================================================================================
+//    double xmin=log(max(1.0e-6, xarr[DEF.runflags.buf])), xmax=log(xarr[np-1-DEF.runflags.buf]);
+//    double epsrel=epsrel_Te_Ints, epsabs=1.0e-20;
+//    
+//    return Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, Dn_func_TDC_BR_Ints);
+//}
+//
+////==================================================================================================
+//double compute_TDC_BR(const vector<double> &xarr, 
+//                      const vector<double> &yarr,
+//                      const vector<double> &Int_w,
+//                      double phi,
+//                      const vars_PDE_def &DEF)
+//{
+//    double r=0.0;
+//    
+//    for(int k=DEF.runflags.buf; k<(int)xarr.size()-DEF.runflags.buf; k++)
+//    {
+//        double x=xarr[k], xe=phi*x;
+//        
+//        double K_x=DEF.Gaunt(x, DEF.Tg, DEF.Te, DEF.Np, DEF.NHeII, DEF.NHeIII);
+//
+//        double dF=one_minus_exp_mx(xe-x) * DEF.Fx.exp_mx[k] / DEF.Fx.one_m_exp_mx[k];
+//        dF+=one_minus_exp_mx(xe)*yarr[k];
+//
+//        r+=-K_x*dF*Int_w[k];
+//    }
+//
+//    return r;
+//}
+//
+////==================================================================================================
+//double compute_TDC_BR_drho(const vector<double> &xarr, 
+//                           const vector<double> &yarr,
+//                           const vars_PDE_def &DEF)
+//{
+//    double drho=DEF.Te/DEF.Tg*1.0e-8;
+//    double phi=DEF.Tg/(DEF.Te+drho*DEF.Tg);
+//    double dHDCBR_drho=compute_TDC_BR(xarr, yarr, phi, DEF);
+//    
+//    phi=DEF.Tg/(DEF.Te-drho*DEF.Tg);
+//    dHDCBR_drho-=compute_TDC_BR(xarr, yarr, phi, DEF);
+//    dHDCBR_drho/=2.0*drho;
+//    
+//    return dHDCBR_drho;
+//}
+//
+////==================================================================================================
+//double compute_TDC_BR_drho(const vector<double> &xarr, 
+//                           const vector<double> &yarr,
+//                           const vector<double> &Int_w,
+//                           const vars_PDE_def &DEF)
+//{
+//    double drho=DEF.Te/DEF.Tg*1.0e-8;
+//    double phi=DEF.Tg/(DEF.Te+drho*DEF.Tg);
+//    double dHDCBR_drho=compute_TDC_BR(xarr, yarr, Int_w, phi, DEF);
+//    
+//    phi=DEF.Tg/(DEF.Te-drho*DEF.Tg);
+//    dHDCBR_drho-=compute_TDC_BR(xarr, yarr, Int_w, phi, DEF);
+//    dHDCBR_drho/=2.0*drho;
+//    
+//    return dHDCBR_drho;
+//}
+//
+////==================================================================================================
+//void compute_TDC_BR_drho(const vector<double> &xarr, 
+//                         const vector<double> &yarr,
+//                         const vars_PDE_def &DEF,
+//                         double &HDCBR, double &dHDCBR_drho)
+//{
+//    dHDCBR_drho=compute_TDC_BR_drho(xarr, yarr, DEF);
+//    HDCBR=compute_TDC_BR(xarr, yarr, DEF.phi, DEF);
+//    
+//    return;
+//}
+//
+////==================================================================================================
+//// emission integral derivative with respect to rho assuming (rho - 1) << 1
+////==================================================================================================
+//double compute_TDC_BR_drho_linearized(const vector<double> &xarr,
+//                                      const vector<double> &yarr,
+//                                      const vector<double> &Int_w,
+//                                      const vars_PDE_def &DEF)
+//{
+//    double dHDCBR_drho=0.0;
+//    
+//    for(int k=DEF.runflags.buf; k<(int)xarr.size()-DEF.runflags.buf; k++)
+//    {
+//        double x=xarr[k];
+//        double dF=x*DEF.Fx.exp_mx[k]/DEF.Fx.one_m_exp_mx[k];
+//        double K_x=DEF.Gaunt(x, DEF.Tg, DEF.Tg, DEF.Np, DEF.NHeII, DEF.NHeIII);
+//        
+//        dHDCBR_drho+=K_x*dF*Int_w[k];
+//    }
+//
+//    return dHDCBR_drho;
+//}
 
 
 //==================================================================================================

@@ -21,6 +21,7 @@ void initialze_PDE_def_vars_x(vars_PDE_def &DEF, const vector<double> &xa, bool 
     DEF.Csc.resize(nx, 0.0); DEF.Dsc.resize(nx, 0.0);
     DEF.Esc.resize(nx, 0.0); DEF.Fsc.resize(nx, 0.0);  // for non-linear terms [SKA]
     DEF.fsc.resize(nx, 0.0);
+    DEF.Gdc.resize(nx, 0.0); DEF.Gbr.resize(nx, 0.0);
     DEF.Cem.resize(nx, 0.0); DEF.Dem.resize(nx, 0.0);
     DEF.dCem_drho.resize(nx, 0.0); DEF.dDem_drho.resize(nx, 0.0);
     DEF.dCem_dXi.resize(nx, 0.0); DEF.dDem_dXi.resize(nx, 0.0);
@@ -46,12 +47,8 @@ void initialze_PDE_def_vars_x(vars_PDE_def &DEF, const vector<double> &xa, bool 
     DEF.dDx_HeII1s_Drho.resize(nx, 0.0);
 
     if(emission_mode<0){ DEF.runflags.emission=0; }
-    else if(emission_mode==0){ DEF.Gaunt=Gaunt_fac_DC_BR; }
-    else if(emission_mode==1){ DEF.Gaunt=Gaunt_fac_DC; }
-    else if(emission_mode==2){ DEF.Gaunt=Gaunt_fac_BR; }
-    else if(emission_mode==3){ DEF.Gaunt=Gaunt_fac_BR_brpack; }
-    else if(emission_mode==4){ DEF.Gaunt=Gaunt_fac_DC_BR_brpack; }
-    else throw_error("initialze_PDE_def_vars_x", "Sorry this emission mode does not exist.");
+    else if(emission_mode>4)
+        throw_error("initialze_PDE_def_vars_x", "Sorry this emission mode does not exist.");
     
     return;
 }
@@ -433,6 +430,8 @@ void vars_PDE_def::update_Solution(double z, const double *y)
         XHeI  =cosm->XHeI1s(z) ;
         XHeII =cosm->XHeII1s(z);
     }
+
+    if(nOAE==1) Idc=y[neq-1];
 
     return;
 }

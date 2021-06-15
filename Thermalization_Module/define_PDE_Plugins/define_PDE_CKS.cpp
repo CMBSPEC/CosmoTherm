@@ -137,10 +137,7 @@ void initialze_PDE_def_vars_CKS(int mode, const vector<double> &xa, Cosmos &cosm
     //==============================================================================================
 
     if(mode<0){ DEF.runflags.emission=0; }
-    else if(mode==0){ DEF.Gaunt=Gaunt_fac_DC_BR; }
-    else if(mode==1){ DEF.Gaunt=Gaunt_fac_DC; }
-    else if(mode==2){ DEF.Gaunt=Gaunt_fac_BR; }
-    else
+    else if(mode>4)
     { 
         cerr << " initialze_PDE_def_vars_CKS::Sorry this emission mode does not exist." << endl; 
         exit(0);
@@ -331,6 +328,7 @@ void PDE_CODE_def_CKS(int neq, double z,
         DEF.z_pre=z;
         DEF.update_densities_cosm(z);
         DEF.update_temperatures(z, Drho);
+        DEF.update_Gaunt_factors();
         update_sources(z, DEF);
         
         //==========================================================================================
@@ -509,35 +507,35 @@ void PDE_CODE_def_CKS(int neq, double z,
                 //==================================================================================
                 // derivative of K_x_p_exp_xe
                 //==================================================================================
-                double drho=DEF.rho*1.0e-8;
-                
-                double K_x_p=DEF.Gaunt(xi[ind], DEF.Tg, DEF.Te+drho*DEF.Tg,
-                                       DEF.Np, DEF.NHeII, DEF.NHeIII);
-                
-                double K_x_m=DEF.Gaunt(xi[ind], DEF.Tg, DEF.Te-drho*DEF.Tg,
-                                       DEF.Np, DEF.NHeII, DEF.NHeIII);
-                
-                if(K_x_p==0.0 || K_x_m==0.0) continue;
-                
-                //==================================================================================
-                // Source term
-                //==================================================================================
-                double nx=DEF.Fx.n_plx[ind]+yi[ind];
-                double dF=-one_minus_exp_mx(DEF.Dphi*xi[ind])*DEF.Fx.exp_mx[ind]/DEF.Fx.one_m_exp_mx[ind];
-                dF+=-yi[ind]*one_minus_exp_mx(DEF.phi*xi[ind]);
-                
-                //==================================================================================
-                // derivatives with respect to rho
-                //==================================================================================
-                double dK_x_drho=(K_x_p-K_x_m)/(2.0*drho);
-                double exp_mxe=pow(DEF.Fx.exp_mx[ind], DEF.phi);
-                //##################################################################################
-                //double dF_drho=dF*dK_x_drho+DEF.K_x[ind]*exp_mxe*DEF.phi*DEF.phi*xi[ind]*(1.0+nx);
-                //##################################################################################
-                double dF_drho=dF*dK_x_drho+exp_mxe*DEF.phi*DEF.phi*xi[ind]*(1.0+nx);;
-                dF_drho*=kap/(x2*xi[ind]);
-
-                f[ind]+=dF_drho;
+//                double drho=DEF.rho*1.0e-8;
+//                
+//                double K_x_p=DEF.Gaunt(xi[ind], DEF.Tg, DEF.Te+drho*DEF.Tg,
+//                                       DEF.Np, DEF.NHeII, DEF.NHeIII);
+//                
+//                double K_x_m=DEF.Gaunt(xi[ind], DEF.Tg, DEF.Te-drho*DEF.Tg,
+//                                       DEF.Np, DEF.NHeII, DEF.NHeIII);
+//                
+//                if(K_x_p==0.0 || K_x_m==0.0) continue;
+//                
+//                //==================================================================================
+//                // Source term
+//                //==================================================================================
+//                double nx=DEF.Fx.n_plx[ind]+yi[ind];
+//                double dF=-one_minus_exp_mx(DEF.Dphi*xi[ind])*DEF.Fx.exp_mx[ind]/DEF.Fx.one_m_exp_mx[ind];
+//                dF+=-yi[ind]*one_minus_exp_mx(DEF.phi*xi[ind]);
+//                
+//                //==================================================================================
+//                // derivatives with respect to rho
+//                //==================================================================================
+//                double dK_x_drho=(K_x_p-K_x_m)/(2.0*drho);
+//                double exp_mxe=pow(DEF.Fx.exp_mx[ind], DEF.phi);
+//                //##################################################################################
+//                //double dF_drho=dF*dK_x_drho+DEF.K_x[ind]*exp_mxe*DEF.phi*DEF.phi*xi[ind]*(1.0+nx);
+//                //##################################################################################
+//                double dF_drho=dF*dK_x_drho+exp_mxe*DEF.phi*DEF.phi*xi[ind]*(1.0+nx);;
+//                dF_drho*=kap/(x2*xi[ind]);
+//
+//                f[ind]+=dF_drho;
             }
         }        
         
