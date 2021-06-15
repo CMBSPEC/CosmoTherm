@@ -37,3 +37,4 @@ temp/Source.gamma.k.adiabatic.w_Pol.fast.dat
 temp/Source.heating.var_nS.adiabatic.w_Pol.fast.dat
 temp/Source.sources.z.adiabatic.w_Pol.fast.dat
 Tools/CSpack/libCSpack.a
+test.dat
