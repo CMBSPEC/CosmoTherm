@@ -277,7 +277,7 @@ void init_ODE_Solver(double z,
         Sz.y[nx+3]=V.XHeII;
     }
 
-    if(V.nOAE==1) Sz.y[neq-1]=(V.inputs.initial.exclude_CMB ? 0.0 : 25.97575760907);
+    if(V.nOAE==1) Sz.y[neq-1]=(V.inputs.initial.exclude_CMB ? 0.0 : I4_Int_pl);
 
     //==============================================================================================
     // error settings

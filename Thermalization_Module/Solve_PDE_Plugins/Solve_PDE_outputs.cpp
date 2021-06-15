@@ -174,6 +174,9 @@ void output_temperature_solution(ofstream &ofile,
           << Tg_eff << " " << Tg_eff/Tz-1.0 << " " << fabs(Tg_eff/Tz-1.0) << " "
           //
           << DEF.cosm->Te(zout) << " " << DEF.cosm->TCMB(zout) << " "
+          // DC emissivity info
+          << pow(DEF.Th_z, 2)*I4_Int_pl << " " << pow(DEF.Th_g, 2)*DEF.Idc << " "
+          << pow(DEF.Th_g/DEF.Th_z, 2)*DEF.Idc/I4_Int_pl-1.0 << " "
           << endl;
     
     return;

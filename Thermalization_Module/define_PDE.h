@@ -427,7 +427,7 @@ struct vars_PDE_def : Solution_Data
     double rho, phi, Dphi, fe;        // Drho = rho - 1 available in Solution_Data
     double ye, Dye, ye_temp, Dye_temp, yg, yg_temp;
     
-    double G31, DG31, G21, DG21, I4, DI4, Idc, Idc_new;
+    double G31, DG31, G21, DG21, I4, DI4, Idc;
     double H_DCBR, dH_DCBR_drho, rho_eq;
     
     //==============================================================================================
@@ -443,7 +443,8 @@ struct vars_PDE_def : Solution_Data
     //==============================================================================================
     // add Ci, Di for matter-photon emission processes to handle derivatives and integrals better
     //==============================================================================================
-    vector<double> Asc, Bsc, Csc, Dsc, Esc, Fsc, fsc, Gdc, Gbr;
+    vector<double> Asc, Bsc, Csc, Dsc, Esc, Fsc, fsc;
+    vector<double> Gdc, Gbr, Gtot;
     vector<double> Cem, Dem, dCem_drho, dDem_drho, dCem_dXi, dDem_dXi, dCemtemp, dDemtemp;
     vector<double> Int_w, Int_wx2, Int_wx3;  // weights for energy and number density integrals
 
@@ -484,6 +485,7 @@ struct vars_PDE_def : Solution_Data
         inputs_set=0;
         dXHI1s_dz_phot=dXHeI1s_dz_phot=dXHeII1s_dz_phot=0.0;
         dXHI1s_dz_phot_Drho=dXHeI1s_dz_phot_Drho=dXHeII1s_dz_phot_Drho=0.0;
+        Idc=I4_Int_pl;
     }
 
     //==============================================================================================

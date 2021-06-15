@@ -173,17 +173,16 @@ void add_photon_emission(double z,
     for(int k=0; k<V.nx; k++)
     {
         double x=V.x[k];
-        double K_x=V.Gdc[k]+V.Gbr[k];
-        double D_x=V.dtau_C_dz*K_x/pow(x, 3);
+        double D_x=V.dtau_C_dz*V.Gtot[k]/pow(x, 3);
 
         Ci[k]+= -D_x * one_minus_exp_mx(V.phi *x);
-        Di[k]+= -D_x * one_minus_exp_mx(V.Dphi*x) * V.Fx.exp_mx[k] / V.Fx.one_m_exp_mx[k];
+        Di[k]+= -D_x * one_minus_exp_mx(V.Dphi*x) * V.Fx.n_plx[k];
 
         //-------------------------------------------------------------
         // linearized
         //-------------------------------------------------------------
         //Ci[k]+= D_x * (-V.Fx.one_m_exp_mx[k]);
-        //Di[k]+= D_x * (-V.Dphi*x) * V.Fx.exp_mx[k] / V.Fx.one_m_exp_mx[k];
+        //Di[k]+= D_x * (-V.Dphi*x) * V.Fx.n_plx[k];
 
         //-------------------------------------------------------------
         // alternative way of writing this for small Dxe/xe (CKS2012)
@@ -754,22 +753,32 @@ void fcn_jac_DC_emissivity(double z, vars_PDE_def &DEF, double *f, int col)
 
     if(col==-1)
     {
-        DEF.Idc_new=0.0;
+        double Idc_new=0.0;
         for(int i=nl; i<nu; i++)
         {
-            double n=DEF.Fx.n_plx[i]+DEF.Dnx[i];
-            DEF.Idc_new+=DEF.Int_wx3[i]*DEF.x[i]*n*(1.0+n);
+            double n=DEF.Fx.n_plx[i]+0*DEF.Dnx[i];
+            Idc_new+=DEF.Int_wx3[i]*DEF.x[i]*n*(1.0+n);
         }
 
-        f[ind_DC]=DEF.Idc-DEF.Idc_new;
+        f[ind_DC]=DEF.Idc-Idc_new;
     }
     else if(nl<=col && col<nu)
     {
         double n=DEF.Fx.n_plx[col]+DEF.Dnx[col];
-        f[ind_DC]=DEF.Int_wx3[col]*DEF.x[col]*(1.0+2.0*n);
+        f[ind_DC]=-0*DEF.Int_wx3[col]*DEF.x[col]*(1.0+2.0*n);
     }
     else if(col==ind_DC)
     {
+        for(int i=nl; i<nu; i++)
+        {
+            double x=DEF.x[i];
+            double D_x=DEF.dtau_C_dz * (DEF.Gdc[i]/DEF.Idc) /pow(x, 3);
+
+            double Delta=-D_x * ( one_minus_exp_mx(DEF.phi *x)*DEF.Dnx[i]
+                                 +one_minus_exp_mx(DEF.Dphi*x)*DEF.Fx.n_plx[i] );
+            f[i] = Delta;
+        }
+
         f[ind_DC]=1.0;
     }
 
@@ -1038,7 +1047,7 @@ void PDE_CODE_def(int neq, double z,
         DEF.update_temperatures(z);
         DEF.update_Gaunt_factors();
 
-        if(mode=="PDE") def_thermalization(z, DEF);
+        if(mode.compare(0, 3, "PDE")==0) def_thermalization(z, DEF);
         else def_thermalization_CSpack(z, DEF);
     }
     
@@ -1050,7 +1059,7 @@ void PDE_CODE_def(int neq, double z,
     //==============================================================================================
     // add all electron scattering terms first
     //==============================================================================================
-    if(mode=="PDE") fcn_jac_electron_scattering_PDE(z, DEF, f, col);
+    if(mode.compare(0, 3, "PDE")==0) fcn_jac_electron_scattering_PDE(z, DEF, f, col);
     else fcn_jac_electron_scattering_CSpack(z, DEF, SD, f, col);
 
     //==============================================================================================

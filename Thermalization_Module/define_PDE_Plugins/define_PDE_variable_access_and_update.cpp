@@ -131,7 +131,13 @@ void vars_PDE_def::update_Gaunt_factors()
         for(int i=nl; i<nu; i++) Gbr[i]=Gaunt_fac_BR_brpack(x[i], Tg, Te, Np, NHeII, NHeIII);
 
     if(z>2.0e+3 && (emission_mode==0 || emission_mode==1 || emission_mode==4))
-        for(int i=nl; i<nu; i++) Gdc[i]=Gaunt_fac_DC(x[i], Tg, Te, Np, NHeII, NHeIII);
+    {
+        double fc=(nOAE==1 ? Idc/I4_Int_pl : 1.0);
+
+        for(int i=nl; i<nu; i++) Gdc[i]=fc*Gaunt_fac_DC(x[i], Tg, Te, Np, NHeII, NHeIII);
+    }
+
+    for(int i=0; i<nx; i++) Gtot[i]=Gdc[i]+Gbr[i];
 
     return;
 }

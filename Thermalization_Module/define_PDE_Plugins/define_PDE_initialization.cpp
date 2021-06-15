@@ -21,7 +21,7 @@ void initialze_PDE_def_vars_x(vars_PDE_def &DEF, const vector<double> &xa, bool 
     DEF.Csc.resize(nx, 0.0); DEF.Dsc.resize(nx, 0.0);
     DEF.Esc.resize(nx, 0.0); DEF.Fsc.resize(nx, 0.0);  // for non-linear terms [SKA]
     DEF.fsc.resize(nx, 0.0);
-    DEF.Gdc.resize(nx, 0.0); DEF.Gbr.resize(nx, 0.0);
+    DEF.Gdc.resize(nx, 0.0); DEF.Gbr.resize(nx, 0.0); DEF.Gtot.resize(nx, 0.0);
     DEF.Cem.resize(nx, 0.0); DEF.Dem.resize(nx, 0.0);
     DEF.dCem_drho.resize(nx, 0.0); DEF.dDem_drho.resize(nx, 0.0);
     DEF.dCem_dXi.resize(nx, 0.0); DEF.dDem_dXi.resize(nx, 0.0);

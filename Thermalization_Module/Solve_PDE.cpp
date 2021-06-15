@@ -334,7 +334,7 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
         if(ASD.mode=="PDE-old") ASD.fcn=fcn_jac_PDE_old;
         else ASD.fcn=fcn_jac_PDE;
 
-        if(ASD.mode=="PDE-non-linear"){ ASD.V.runflags.add_nonlinear_terms=1; ASD.mode="PDE"; }
+        if(ASD.mode=="PDE-non-linear") ASD.V.runflags.add_nonlinear_terms=1;
 
         if(hmode!=9) init_PDE_memory_and_grid(ASD.V, inp);
         else init_PDE_memory_and_grid_phot_inj(ASD.V, inp);
@@ -594,8 +594,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     //----------------------------------------------------------------------------------------------
     // comparison of PDE treatments
     //----------------------------------------------------------------------------------------------
-    //nSols=compare_PDE_treatments(ARD, 1);
-    nSols=compare_PDE_linear_nonlinear(ARD, 1);
+    nSols=compare_PDE_treatments(ARD, 1);
+    //nSols=compare_PDE_linear_nonlinear(ARD, 1);
 
     //----------------------------------------------------------------------------------------------
     // standard comparisons of PDE and kernel
