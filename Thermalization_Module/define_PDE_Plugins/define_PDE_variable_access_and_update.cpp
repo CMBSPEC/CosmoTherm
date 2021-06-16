@@ -160,6 +160,7 @@ void vars_PDE_def::update_Grace_info()
     Grace_DT_Tg_shift_tot=Get_DT_Tg_shift_tot();
     Grace_DTg_Tg_eff_N=Get_DTg_Tg_eff_N();
     Grace_Tg_fac=Get_Tg_fac();
+    Grace_Teq_fac=Get_Tg()/Get_Tz();
 }
 
 //==================================================================================================
