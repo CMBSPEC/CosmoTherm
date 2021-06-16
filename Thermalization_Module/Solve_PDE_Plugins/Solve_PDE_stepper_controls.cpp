@@ -408,6 +408,10 @@ void show_stepper_info(double zs,
              << " DTg_N_Tz_in= " << ASD.V.Get_DTg_N_Tz_i()
              << " DN_N_i= " << settings.initial.DN_N_inj << endl;
 
+        cout << " DIdc/Idc_pl = " << ASD.V.Idc/I4_Int_pl-1.0
+             << " (Th_g/ThCMB)^2 Idc/Idc_pl-1 = "
+             << pow(ASD.V.Th_g/ASD.V.Th_z, 2)*ASD.V.Idc/I4_Int_pl-1.0<< endl;
+
         cout << "\n ====================================================="
              << "===================================================== " << endl;
     }
