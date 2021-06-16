@@ -508,7 +508,7 @@ struct vars_PDE_def : Solution_Data
 
     void initialize_x_vars(string mode, bool show_mess);
     void initialize_distortion();
-    void reinitialize_vars_PDE_def(double zrein, vector<double> &ya, bool show_mess);
+    void reinitialize_vars_PDE_def(string mode, double zrein, vector<double> &ya, bool show_mess);
     
     //==============================================================================================
     // important functions for update
@@ -552,6 +552,19 @@ struct vars_PDE_def : Solution_Data
     //==============================================================================================
     double Get_Tg_eff_rho() const { return Get_Tg()*pow(1.0+Get_DG31_G31(), 0.25); }
 
+    double Get_DTg_Tg_eff_rho() const
+    {
+        double del=Get_DG31_G31();
+
+        if(fabs(del) < 1.0e-4)
+            return del/4.0*( 1.0-3.0/8.0*del*(1.0-7.0/12.0*del*(1.0-11.0/16.0*del)) );
+
+        return pow(1.0+del, 0.25)-1.0;
+    }
+
+    double Get_DTg_eff_rho() const // JC mod May, 2015
+    { return Get_Tg()*Get_DTg_Tg_eff_rho(); }
+
     //==============================================================================================
     // effective temperature with respect to N
     //==============================================================================================
@@ -562,7 +575,7 @@ struct vars_PDE_def : Solution_Data
         double del=Get_DG21_G21();
 
         if(fabs(del) < 1.0e-4)
-            return del/3.0*( 1.0-del/3.0*(1.0-del*5.0/27.0*(3.0-2.0*del)) );
+            return del/3.0*( 1.0-del/3.0*(1.0-5.0/9.0*del*(1.0-2.0/3.0*del)) );
 
         return pow(1.0+del, 1.0/3.0)-1.0;
     }
