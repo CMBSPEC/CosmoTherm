@@ -753,20 +753,16 @@ void fcn_jac_DC_emissivity(double z, vars_PDE_def &DEF, double *f, int col)
 
     if(col==-1)
     {
-        double Idc_new=0.0;
+        DEF.DIdc=0.0;
         for(int i=nl; i<nu; i++)
-        {
-            double n=DEF.Fx.n_plx[i]+DEF.Dnx[i];
-            Idc_new+=DEF.Int_wx3[i]*DEF.x[i]*n*(1.0+n);
-        }
+            DEF.DIdc+=DEF.Int_wx3[i]*DEF.x[i]*DEF.Dnx[i]*(1.0+2.0*DEF.Fx.n_plx[i]+DEF.Dnx[i]);
 
-        f[ind_DC]=DEF.Idc-Idc_new;
+        f[ind_DC]=DEF.Idc-(DEF.DIdc+I4_Int_pl);
     }
+    
     else if(nl<=col && col<nu)
-    {
-        double n=DEF.Fx.n_plx[col]+DEF.Dnx[col];
-        f[ind_DC]=-DEF.Int_wx3[col]*DEF.x[col]*(1.0+2.0*n);
-    }
+        f[ind_DC]=-DEF.Int_wx3[col]*DEF.x[col]*(1.0+2.0*(DEF.Fx.n_plx[col]+DEF.Dnx[col]));
+
     else if(col==ind_DC)
     {
         for(int i=nl; i<nu; i++)
