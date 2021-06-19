@@ -140,13 +140,13 @@ void fcn_jac_electron_scattering_CSpack(double z,
         double Int=0.0;
         for(int row=0; row<npx; row++)
         {
-            f[row]=SD.fsc[row]/The-dtau_dz*SD.Bv[row]; // Mij ~ The --> dMij/dDrho ~ Mij/The
+            f[row]=SD.fsc[row]*Thg/The-dtau_dz*SD.Bv[row]; // Mij ~ The --> dMij/dDrho ~ Mij*Thg/The
 
             if(z<SD.znonrel) Int+=DEF.Int_wx3[row]*(4.0*DEF.Dnx[row]+SD.G[row]);
         }
 
         // temperature equation part
-        if(z>=SD.znonrel) f[ind_Te]=SD.fe/The-dtau_dz*SD.wx3B;
+        if(z>=SD.znonrel) f[ind_Te]=SD.fe*Thg/The-dtau_dz*SD.wx3B;
         // non-relativistic limit of temperature equation
         //else f[ind_Te]=dyg_dz*SD.wx3YG;
         else f[ind_Te]=dyg_dz*Int;
@@ -165,6 +165,99 @@ void fcn_jac_electron_scattering_CSpack(double z,
     }
 
     f[ind_Te]*=DEF.convert_drhog_dz;
+
+    return;
+}
+
+//==================================================================================================
+//
+// derivatives with respect to Drho
+//
+//==================================================================================================
+void fcn_jac_electron_scattering_CSpack_full(double z,
+                                             vars_PDE_def &DEF,
+                                             Solver_data_setup &SD,
+                                             double *f, int col);
+
+void df_dDrho_CSpack_num(double z,
+                         vars_PDE_def &DEF,
+                         Solver_data_setup &SD,
+                         double *f)
+{
+    int npx=SD.npx, ind_Te=npx;
+
+    vector<double> fm(DEF.neq, 0.0), fp(DEF.neq, 0.0);
+
+    double Drho0=DEF.Drho;
+    double dDrho=Drho0*1.0e-7+1.0e-14;
+
+    // evaluate f_-
+    DEF.Drho=Drho0-dDrho;
+    DEF.update_temperatures(z);
+    fcn_jac_electron_scattering_CSpack_full(z, DEF, SD, &fm[0], -1);
+
+    // evaluate f_+
+    DEF.Drho=Drho0+dDrho;
+    DEF.update_temperatures(z);
+    fcn_jac_electron_scattering_CSpack_full(z, DEF, SD, &fp[0], -1);
+
+    // restore state
+    DEF.Drho=Drho0;
+    DEF.update_temperatures(z);
+
+    for(int k=0; k<DEF.neq; k++) f[k]=(fp[k]-fm[k])/(2.0*dDrho);
+    f[ind_Te]/=DEF.convert_drhog_dz;
+
+    return;
+}
+
+void df_dDrho_CSpack_approx(double z,
+                            vars_PDE_def &DEF,
+                            Solver_data_setup &SD,
+                            double *f)
+{
+    int npx=SD.npx, ind_Te=npx;
+    double The=DEF.Th_e, Thg=DEF.Th_g, dtau_dz=DEF.dtau_C_dz, dyg_dz=Thg*dtau_dz;
+
+    // add explicit temperature terms
+#ifdef OPENMP_ACTIVATED
+#pragma omp parallel for default(shared) schedule(dynamic)
+#endif
+    for(int i=0; i<npx; i++)
+    {
+        for(int j=0; j<npx; j++)
+        {
+            if(SD.Msc[i][j]!=0.0)
+            {
+                double Dx=DEF.x[j]-DEF.x[i];
+                double expDxDphim1=-exp(-Dx*DEF.Drho/DEF.rho)*Dx/DEF.rho/DEF.rho;
+
+                double dDelta2dDrho=expDxDphim1*(SD.fstim[i][j]*SD.G[i]/DEF.x[i]
+                                                 +SD.expf [j][i]*( DEF.Dnx[j]
+                                                                  + SD.npl[i]*DEF.Dnx[j]
+                                                                  + SD.npl[j]*DEF.Dnx[i]
+                                                                  +DEF.Dnx[i]*DEF.Dnx[j] )
+                                                 );
+
+                // main scaling Mij~The
+                f[i]+=(The/SD.Th_old)*SD.Msc[i][j]*dDelta2dDrho;
+            }
+        }
+
+        // transform to computational variable
+        f[i]*=dtau_dz;
+        f[i]+=SD.fsc[i]*Thg/SD.Th_old; // part of derivative terms using Mij~The
+    }
+#ifdef OPENMP_ACTIVATED
+#pragma omp barrier
+#endif
+    // temperature equation [do in serial!]
+    for(int i=0; i<npx; i++)
+    {
+        if(z>=SD.znonrel) f[ind_Te]+=DEF.Int_wx3[i]*f[i];
+        // non-relativistic limit of temperature equation
+        else f[ind_Te]+=dyg_dz*DEF.Int_wx3[i]*(4.0*DEF.Dnx[i]+SD.G[i]);
+    }
 
     return;
 }
@@ -288,8 +381,8 @@ void fcn_jac_electron_scattering_CSpack_full(double z,
                     {
                         double expDxDphim1=-one_minus_exp_mx((DEF.x[k]-DEF.x[col])*DEF.Drho/DEF.rho);
                         double Del=SD.fstim[col][k]
-                                  -expDxDphim1*(1.0+SD.npl[k]+DEF.Dnx[k])
-                                  +DEF.Dnx[k]*one_minus_exp_mx(DEF.x[k]-DEF.x[col]);
+                                  -expDxDphim1*SD.expf[k][col]*(SD.npl[k]+DEF.Dnx[k])
+                                  +DEF.Dnx[k]*one_minus_exp_mx(DEF.x[col]-DEF.x[k]);
 
                          // main scaling Mij~The
                         dum+=(The/SD.Th_old)*SD.Msc[col][k]*Del;
@@ -303,7 +396,7 @@ void fcn_jac_electron_scattering_CSpack_full(double z,
             f[row]*=dtau_dz;
 
             // temperature equation part
-            if(z>=SD.znonrel) f[ind_Te]=DEF.Int_wx3[row]*f[row];
+            if(z>=SD.znonrel) f[ind_Te]+=DEF.Int_wx3[row]*f[row];
         }
 
         // non-relativistic limit of temperature equation
@@ -319,28 +412,8 @@ void fcn_jac_electron_scattering_CSpack_full(double z,
     }
     else if(col==ind_Te) // index of DTe/Tz equation
     {
-        // do numerical derivative
-        vector<double> fm(DEF.neq, 0.0), fp(DEF.neq, 0.0);
-
-        double Drho0=DEF.Drho;
-        double dDrho=Drho0*1.0e-7+1.0e-14;
-
-        // evaluate f_-
-        DEF.Drho=Drho0-dDrho;
-        DEF.update_temperatures(z);
-        fcn_jac_electron_scattering_CSpack_full(z, DEF, SD, &fm[0], -1);
-
-        // evaluate f_+
-        DEF.Drho=Drho0+dDrho;
-        DEF.update_temperatures(z);
-        fcn_jac_electron_scattering_CSpack_full(z, DEF, SD, &fp[0], -1);
-
-        // restore state
-        DEF.Drho=Drho0;
-        DEF.update_temperatures(z);
-
-        for(int k=0; k<DEF.neq; k++) f[k]=(fp[k]-fm[k])/(2.0*dDrho);
-        f[ind_Te]/=DEF.convert_drhog_dz;
+        df_dDrho_CSpack_approx(z, DEF, SD, f); // approximate analytic derivative
+        //df_dDrho_CSpack_num(z, DEF, SD, f);    // do numerical derivative
     }
     else if(DEF.inputs.initial.evolve_Xe && (col==ind_Xi+0 || col==ind_Xi+1 || col==ind_Xi+2))
     {
