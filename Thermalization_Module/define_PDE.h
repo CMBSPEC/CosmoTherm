@@ -756,7 +756,7 @@ struct Solver_data_setup
 
     vector<double> sigarr;
 
-    double Thg_old;                 // to define thresholds for updating the matrix
+    double Th_old;                 // to define thresholds for updating the matrix
 
     // scattering matrix (npx, npx) in explicit form
     vector<vector<double> > Msc;
@@ -778,7 +778,7 @@ struct Solver_data_setup
         sigarr.resize(npx);
         Msc.resize(npx, vector<double>(npx, 0.0));
 
-        Thg_old=1.0e+30;
+        Th_old=1.0e+30;
         kernel_eps=1.0e-8;
         znonrel=1.0e+4;
     }

@@ -48,16 +48,16 @@ void fcn_jac_electron_scattering_CSpack(double z,
     //===================================================================================
     if(SD.kernel=="exact-Msc")
     {
-        if(SD.Thg_old!=Thg)
+        if(SD.Th_old!=Thg)
         {
-            SD.Thg_old=Thg;
+            SD.Th_old=Thg;
             SD.Msc_The.Get_Msc(Thg, SD.Msc);
             update_sigma_tot_etc_ODE(DEF, SD.Msc, SD);
         }
     }
-    else if(fabs(SD.Thg_old/Thg-1.0)>5.0e-4)
+    else if(fabs(SD.Th_old/Thg-1.0)>5.0e-4)
     {
-        SD.Thg_old=Thg;
+        SD.Th_old=Thg;
         //compute_scattering_matrix(SD.x, Thg, DEF.Int_w, SD.Msc, SD.kernel, SD.kernel_eps);
         //compute_scattering_matrix(SD.x, Thg, DEF.Int_w, 20, SD.Msc, SD.KR, SD.kernel_eps, 0);
         //compute_scattering_matrix_bin_averaged(SD.x, Thg, SD.Msc, SD.kernel, SD.kernel_eps, 0);
