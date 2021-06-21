@@ -211,6 +211,7 @@ void df_dDrho_CSpack_num(double z,
     return;
 }
 
+//==================================================================================================
 void df_dDrho_CSpack_approx(double z,
                             vars_PDE_def &DEF,
                             Solver_data_setup &SD,
@@ -232,15 +233,15 @@ void df_dDrho_CSpack_approx(double z,
                 double Dx=DEF.x[j]-DEF.x[i];
                 double expDxDphim1=-exp(-Dx*DEF.Drho/DEF.rho)*Dx/DEF.rho/DEF.rho;
 
-                double dDelta2dDrho=expDxDphim1*(SD.fstim[i][j]*SD.G[i]/DEF.x[i]
-                                                +SD.expf [j][i]*( DEF.Dnx[j]
-                                                                 + SD.npl[i]*DEF.Dnx[j]
-                                                                 + SD.npl[j]*DEF.Dnx[i]
-                                                                 +DEF.Dnx[i]*DEF.Dnx[j] )
+                double dF2dDrho=expDxDphim1*(SD.fstim[i][j]*SD.G[i]/DEF.x[i]
+                                            +SD.expf [j][i]*( DEF.Dnx[j]
+                                                             + SD.npl[i]*DEF.Dnx[j]
+                                                             + SD.npl[j]*DEF.Dnx[i]
+                                                             +DEF.Dnx[i]*DEF.Dnx[j] )
                                                  );
 
                 // main scaling Mij~The
-                f[i]+=(The/SD.Th_old)*SD.Msc[i][j]*dDelta2dDrho;
+                f[i]+=(The/SD.Th_old)*SD.Msc[i][j]*dF2dDrho;
             }
         }
 
@@ -377,11 +378,11 @@ void fcn_jac_electron_scattering_CSpack_full(double z,
                 {
                     if(SD.Msc[row][k]!=0.0)
                     {
+                        double F1=SD.fstim[col][k]+DEF.Dnx[k]*one_minus_exp_mx(DEF.x[col]-DEF.x[k]);
                         double expDxDphim1=-one_minus_exp_mx((DEF.x[k]-DEF.x[col])*DEF.Drho/DEF.rho);
-                        double Del=SD.fstim[col][k]+DEF.Dnx[k]*one_minus_exp_mx(DEF.x[col]-DEF.x[k])
-                                  -expDxDphim1*SD.expf[k][col]*(SD.npl[k]+DEF.Dnx[k]);
+                        double F2=-expDxDphim1*SD.expf[k][col]*(SD.npl[k]+DEF.Dnx[k]);
 
-                        dum+=SD.Msc[col][k]*Del;
+                        dum+=SD.Msc[col][k]*(F1+F2);
                     }
                 }
 
@@ -408,8 +409,8 @@ void fcn_jac_electron_scattering_CSpack_full(double z,
     }
     else if(col==ind_Te) // index of DTe/Tz equation
     {
-        //df_dDrho_CSpack_approx(z, DEF, SD, f); // approximate analytic derivative --> 8338.654u 271.598s 389.9%
-        df_dDrho_CSpack_num(z, DEF, SD, f);    // do numerical derivative --> 7151.477u 227.957s 1104.8%
+        df_dDrho_CSpack_approx(z, DEF, SD, f); // approximate analytic derivative --> 8338.654u 271.598s 389.9%
+        //df_dDrho_CSpack_num(z, DEF, SD, f);    // do numerical derivative --> 7151.477u 227.957s 1104.8%
     }
     else if(DEF.inputs.initial.evolve_Xe && (col==ind_Xi+0 || col==ind_Xi+1 || col==ind_Xi+2))
     {
