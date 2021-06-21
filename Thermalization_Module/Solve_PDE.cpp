@@ -422,7 +422,7 @@ void All_Runtime_Data::advance_solution(const Solver_Run_parameters &RP,
     //================================================================================
     inputs_def_PDE settings=ASD.V.inputs;
     initial_def_PDE_vars inp_dPDE=settings.initial;
-    int nODE_S=ASD.V.nODE+((ASD.mode=="exact" || ASD.mode=="SS_C") ? ASD.V.nx : 0);
+    int nODE_S=ASD.V.nODE+((ASD.mode.compare(0, 5, "exact")==0 || ASD.mode=="SS_C") ? ASD.V.nx : 0);
 
     //================================================================================
     // maximal order of implicit scheme [usually 6 but depends on mode]
