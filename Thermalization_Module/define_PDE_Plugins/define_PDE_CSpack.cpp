@@ -409,8 +409,8 @@ void fcn_jac_electron_scattering_CSpack_full(double z,
     }
     else if(col==ind_Te) // index of DTe/Tz equation
     {
-        //df_dDrho_CSpack_approx(z, DEF, SD, f); // approximate analytic derivative --> 8338.654u 271.598s 389.9%
-        df_dDrho_CSpack_num(z, DEF, SD, f);    // do numerical derivative --> 7151.477u 227.957s 1104.8%
+        df_dDrho_CSpack_approx(z, DEF, SD, f); // approximate analytic derivative --> 8338.654u 271.598s 389.9%
+        //df_dDrho_CSpack_num(z, DEF, SD, f);    // do numerical derivative --> 7151.477u 227.957s 1104.8%
     }
     else if(DEF.inputs.initial.evolve_Xe && (col==ind_Xi+0 || col==ind_Xi+1 || col==ind_Xi+2))
     {
