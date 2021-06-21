@@ -275,10 +275,11 @@ struct All_Runtime_Data
     ODE_solver_Solution Sz;
     ODE_solver_accuracies tols;
     ODE_Solver_data ODE_info;
+    double clear_jac_The;
 
     General_Solution_info SI;
 
-    All_Runtime_Data(){ clearstep = 1; nx_fac=1.0; };
+    All_Runtime_Data(){ clearstep = 1; nx_fac=1.0; clear_jac_The=-1.0; };
 
     void initialize_all(double Drho_rho, int hmode,
                         const inputs_def_PDE &startup,
@@ -302,9 +303,17 @@ struct All_Runtime_Data
         SI.update(SSD.zout, ASD.V);
     }
 
-    void check_clear_Jacobian(double zs, double z)
+    void check_clear_Jacobian(double zs, double z, double The)
     {
         double clear_fac=3.0;
+
+        if(clear_jac_The==-1.0) clear_jac_The=The;
+        else if(1.5*clear_jac_The<=The)
+        {
+            clear_jac_The=The;
+            ODE_info.clear_Jacobian();
+            cout << " Clearing Jacobian at z= " << z << " (mode: '"<< ASD.mode << "')" << endl;
+        }
 
         if((1.0+z)<=(1.0+zs)/pow(clear_fac, clearstep) && ASD.mode.compare(0, 3, "PDE")!=0)
         {
@@ -441,7 +450,7 @@ void All_Runtime_Data::advance_solution(const Solver_Run_parameters &RP,
     update_errors(SSD.zin, ASD.V, tols, ODE_info);
 
     // clear Jacobian from time to time as it becomes more and more sparse
-    check_clear_Jacobian(inp_SPDE.zs, SSD.zin);
+    check_clear_Jacobian(inp_SPDE.zs, SSD.zin, ASD.V.Th_e);
 
     //================================================================================
     //
@@ -602,7 +611,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     //----------------------------------------------------------------------------------------------
     // standard comparisons of PDE and kernel
     //----------------------------------------------------------------------------------------------
-    //nSols=compare_PDE_kernel(ARD, 1);
+    nSols=compare_PDE_kernel(ARD, 1);
 
     //----------------------------------------------------------------------------------------------
     // convergence study for # of x points
@@ -613,7 +622,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     //----------------------------------------------------------------------------------------------
     // setup single case run
     //----------------------------------------------------------------------------------------------
-    nSols=single_case(ARD, "exact", 1);
+    //nSols=single_case(ARD, "exact", 1);
 
     //----------------------------------------------------------------------------------------------
     // reference set used for common info of all sets
