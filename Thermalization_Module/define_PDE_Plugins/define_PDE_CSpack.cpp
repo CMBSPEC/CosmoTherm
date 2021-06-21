@@ -233,10 +233,10 @@ void df_dDrho_CSpack_approx(double z,
                 double expDxDphim1=-exp(-Dx*DEF.Drho/DEF.rho)*Dx/DEF.rho/DEF.rho;
 
                 double dDelta2dDrho=expDxDphim1*(SD.fstim[i][j]*SD.G[i]/DEF.x[i]
-                                                 +SD.expf [j][i]*( DEF.Dnx[j]
-                                                                  + SD.npl[i]*DEF.Dnx[j]
-                                                                  + SD.npl[j]*DEF.Dnx[i]
-                                                                  +DEF.Dnx[i]*DEF.Dnx[j] )
+                                                +SD.expf [j][i]*( DEF.Dnx[j]
+                                                                 + SD.npl[i]*DEF.Dnx[j]
+                                                                 + SD.npl[j]*DEF.Dnx[i]
+                                                                 +DEF.Dnx[i]*DEF.Dnx[j] )
                                                  );
 
                 // main scaling Mij~The
@@ -246,7 +246,7 @@ void df_dDrho_CSpack_approx(double z,
 
         // transform to computational variable
         f[i]*=dtau_dz;
-        f[i]+=SD.fsc[i]*Thg/SD.Th_old; // part of derivative terms using Mij~The
+        f[i]+=SD.fsc[i]*Thg/The; // part of derivative terms using Mij~The
     }
 #ifdef OPENMP_ACTIVATED
 #pragma omp barrier
@@ -309,25 +309,24 @@ void fcn_jac_electron_scattering_CSpack_full(double z,
             {
                 if(SD.Msc[i][j]!=0.0)
                 {
-                    double Delta1=SD.expf[j][i]*(SD.fstim[j][i]+DEF.Dnx[i])*DEF.Dnx[j]
-                                               -(SD.fstim[i][j]+DEF.Dnx[j])*DEF.Dnx[i];
+                    double F1=SD.expf[j][i]*(SD.fstim[j][i]+DEF.Dnx[i])*DEF.Dnx[j]
+                                           -(SD.fstim[i][j]+DEF.Dnx[j])*DEF.Dnx[i];
 
                     double expDxDphim1=-one_minus_exp_mx((DEF.x[j]-DEF.x[i])*DEF.Drho/DEF.rho);
 
-                    double Delta2=expDxDphim1*(SD.fstim[i][j]*SD.G[i]/DEF.x[i]
-                                              +SD.expf [j][i]*( DEF.Dnx[j]
-                                                               + SD.npl[i]*DEF.Dnx[j]
-                                                               + SD.npl[j]*DEF.Dnx[i]
-                                                               +DEF.Dnx[i]*DEF.Dnx[j] )
+                    double F2=expDxDphim1*(SD.fstim[i][j]*SD.G[i]/DEF.x[i]
+                                          +SD.expf [j][i]*( DEF.Dnx[j]
+                                                           + SD.npl[i]*DEF.Dnx[j]
+                                                           + SD.npl[j]*DEF.Dnx[i]
+                                                           +DEF.Dnx[i]*DEF.Dnx[j] )
                                                );
 
-                    // main scaling Mij~The
-                    f[i]+=(The/SD.Th_old)*SD.Msc[i][j]*(Delta1+Delta2);
+                    f[i]+=SD.Msc[i][j]*(F1+F2);
                 }
             }
 
             // transform to computational variable
-            f[i]*=dtau_dz;
+            f[i]*=(The/SD.Th_old)*dtau_dz; // main scaling Mij~The
             SD.fsc[i]=f[i]; // save Compton terms to evaluate dfe/dXi below
         }
 #ifdef OPENMP_ACTIVATED
@@ -361,12 +360,11 @@ void fcn_jac_electron_scattering_CSpack_full(double z,
         {
             if(SD.Msc[row][col]!=0.0)
             {
-                double Delta1=SD.fstim[col][row];
+                double F1=SD.fstim[col][row];
                 double expDxDphim1=-one_minus_exp_mx((DEF.x[col]-DEF.x[row])*DEF.Drho/DEF.rho);
-                double Delta2=expDxDphim1*(1.0+SD.npl[row]+DEF.Dnx[row]);
+                double F2=expDxDphim1*(1.0+SD.npl[row]+DEF.Dnx[row]);
 
-                 // main scaling Mij~The
-                f[row]=(The/SD.Th_old)*SD.Msc[row][col]*SD.expf[col][row]*(Delta1+Delta2);
+                f[row]=SD.Msc[row][col]*SD.expf[col][row]*(F1+F2);
             }
 
             else f[row]=0.0;
@@ -384,8 +382,7 @@ void fcn_jac_electron_scattering_CSpack_full(double z,
                                   -expDxDphim1*SD.expf[k][col]*(SD.npl[k]+DEF.Dnx[k])
                                   +DEF.Dnx[k]*one_minus_exp_mx(DEF.x[col]-DEF.x[k]);
 
-                         // main scaling Mij~The
-                        dum+=(The/SD.Th_old)*SD.Msc[col][k]*Del;
+                        dum+=SD.Msc[col][k]*Del;
                     }
                 }
 
@@ -393,7 +390,7 @@ void fcn_jac_electron_scattering_CSpack_full(double z,
             }
 
             // transform to computational variable
-            f[row]*=dtau_dz;
+            f[row]*=(The/SD.Th_old)*dtau_dz; // main scaling Mij~The
 
             // temperature equation part
             if(z>=SD.znonrel) f[ind_Te]+=DEF.Int_wx3[row]*f[row];
@@ -412,8 +409,8 @@ void fcn_jac_electron_scattering_CSpack_full(double z,
     }
     else if(col==ind_Te) // index of DTe/Tz equation
     {
-        df_dDrho_CSpack_approx(z, DEF, SD, f); // approximate analytic derivative
-        //df_dDrho_CSpack_num(z, DEF, SD, f);    // do numerical derivative
+        //df_dDrho_CSpack_approx(z, DEF, SD, f); // approximate analytic derivative --> 8338.654u 271.598s 389.9%
+        df_dDrho_CSpack_num(z, DEF, SD, f);    // do numerical derivative --> 7151.477u 227.957s 1104.8%
     }
     else if(DEF.inputs.initial.evolve_Xe && (col==ind_Xi+0 || col==ind_Xi+1 || col==ind_Xi+2))
     {

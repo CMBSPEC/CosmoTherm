@@ -90,5 +90,13 @@ int convergence_npoints(vector<All_Runtime_Data> &ARD, string sel_mode="PDE", bo
     return (int)ARD.size();
 }
 
+int single_case(vector<All_Runtime_Data> &ARD, string sel_mode="PDE", bool shifted=0)
+{
+    vector<Comparisons> choices(1);
+    choices[0].mode=sel_mode; choices[0].nx_fac=1.0;
+
+    return compare_settings(ARD, choices, shifted);
+}
+
 //==================================================================================================
 //==================================================================================================
