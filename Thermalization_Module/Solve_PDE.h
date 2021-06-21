@@ -162,6 +162,25 @@ struct inputs_Solve_PDE
 
 //==================================================================================================
 //
+// structures to return solution info
+//
+//==================================================================================================
+struct Results_Data
+{
+    double Drho_rho_inj; // total injected Drho_rho
+    double Drho_rho_d;   // total Drho_rho in distortion
+
+    double Jmu;   // distortion visibility based on final mu value at x=10
+    double Jd;    // distortion visibility based on final distortion energy density
+
+    // from photon injection greens function paper [JC 2015 http://arxiv.org/abs/1506.06582]
+    double JN;    // distortion visibility based on final photon number
+    double Jrho;  // distortion visibility based on final photon energy density
+    double JrhoN; // distortion visibility based on final difference between photon energy and number
+};
+
+//==================================================================================================
+//
 // call solver to get solutions at different redshifts
 //
 //--------------------------------------------------------------------------------------------------
@@ -182,7 +201,11 @@ struct inputs_Solve_PDE
 //==================================================================================================
 void Solve_Thermalization_Problem(const inputs_Solve_PDE &inputs_SPDE,
                                   Cosmos &cosm,
-                                  vector<double> &results);
+                                  vector<Results_Data> &results);
+
+void Solve_Thermalization_Problem(const inputs_Solve_PDE &inputs_SPDE,
+                                  Cosmos &cosm,
+                                  Results_Data &results);
 
 void Solve_Thermalization_Problem(const inputs_Solve_PDE &inputs_SPDE,
                                   Cosmos &cosm);

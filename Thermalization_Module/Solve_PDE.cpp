@@ -495,7 +495,7 @@ void All_Runtime_Data::advance_solution(const Solver_Run_parameters &RP,
 //==================================================================================================
 void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
                                   Cosmos &cosm,
-                                  vector<double> &results)
+                                  vector<Results_Data> &results)
 {
     //==============================================================================================
     // special function outputs if wanted...
@@ -845,6 +845,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     if(hmode==9)
     {
         double x0=settings.initial.xinj;
+
         output_Greens_nu(path, exten, zs, x0,
                          SI_ref, ASD_ref.V,
                          ASD_ref.V.Get_Tg_eff_rho(),
@@ -855,11 +856,11 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
                          Drho_rho,
                          ASD_ref.V.x, ASD_ref.V.Dnx);
 
-        double DN_N_shift    =3.0*ASD_ref.V.Get_DT_Tg_shift_tot();
-        double DN_N_f        =DN_N_shift+SI_ref.DN_N_ints;
+        double DN_N_shift    =ASD_ref.V.Get_DN_N_shift();
+        double DN_N_f        =ASD_ref.V.Get_DN_N_tot();
         
-        double Drho_rho_shift=4.0*ASD_ref.V.Get_DT_Tg_shift_tot();
-        double Drho_rho_f    =Drho_rho_shift+SI_ref.Drho_rho_ints;
+        double Drho_rho_shift=ASD_ref.V.Get_Drho_rho_shift();
+        double Drho_rho_f    =ASD_ref.V.Get_Drho_rho_tot();
         
         cout << "\n ====================================================="
              << "===================================================== \n" << endl;
@@ -883,25 +884,24 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     }
 
     //==============================================================================================
-    // pass back visibility info
+    // pass back info to calling program
     //==============================================================================================
-    double Jfunc=compute_mu(ASD_ref.V.x10(), ASD_ref.V.Dnx10(), SI_ref.Tg, SI_ref.Te)/ASD_ref.mu_x10;
-    results.push_back(Jfunc);
+    results.resize(nSols);
+    double Drho_rho_inj=settings.derived.Drho_rho_inj;
 
-    if(hmode==2 || 6)
+    for(int k=0; k<nSols; k++)
     {
-        results.push_back(ASD_ref.V.Get_Drho_rho_d()/settings.derived.Drho_rho_inj);
-    }
+        ODE_PDE_info &ASD=ARD[k].ASD;
+        results[k].Drho_rho_inj=Drho_rho_inj;
+        results[k].Drho_rho_d=ASD.V.Get_Drho_rho_d();
 
-    if(hmode==9)
-    {
-        double DN_N_f    =3.0*ASD_ref.V.Get_DT_Tg_shift_tot()+SI_ref.DN_N_ints;
-        double Drho_rho_f=4.0*ASD_ref.V.Get_DT_Tg_shift_tot()+SI_ref.Drho_rho_ints;
+        results[k].Jmu=compute_mu(ASD.V.x10(), ASD.V.Dnx10(), ARD[k].SI.Tg, ARD[k].SI.Te)/ASD.mu_x10;
+        results[k].Jd =ASD.V.Get_Drho_rho_d()/Drho_rho_inj;
 
-        results.push_back(DN_N_f/settings.initial.DN_N_inj);
-        results.push_back(Drho_rho_f/settings.derived.Drho_rho_inj);
-        results.push_back(ASD_ref.V.Get_Drho_rho_d()/settings.derived.Drho_rho_inj);
-        results.push_back((Drho_rho_f-(4.0/3.0)*DN_N_f)/settings.derived.Drho_rho_inj);
+        // from photon injection greens function paper [JC 2015 http://arxiv.org/abs/1506.06582]
+        results[k].JN  =ASD.V.Get_DN_N_tot()/settings.initial.DN_N_inj;
+        results[k].Jrho=ASD.V.Get_Drho_rho_tot()/Drho_rho_inj;
+        results[k].JrhoN=(ASD.V.Get_Drho_rho_tot()-(4.0/3.0)*ASD.V.Get_DN_N_tot())/Drho_rho_inj;
     }
 
     //==============================================================================================
@@ -926,11 +926,23 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
 }
 
 //==================================================================================================
+void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
+                                  Cosmos &cosm, Results_Data &results)
+{
+    vector<Results_Data> results_loc;
+    Solve_Thermalization_Problem(inp_SPDE, cosm, results_loc);
+
+    results=results_loc[0];
+    
+    return;
+}
+
+//==================================================================================================
 void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm)
 {
-    vector<double> results;
-    Solve_Thermalization_Problem(inp_SPDE, cosm, results);
-    
+    vector<Results_Data> results_loc;
+    Solve_Thermalization_Problem(inp_SPDE, cosm, results_loc);
+
     return;
 }
 

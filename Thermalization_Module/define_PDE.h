@@ -631,6 +631,11 @@ struct vars_PDE_def : Solution_Data
     double Get_DTg_N_Tz_i() const { return DTg_N_Tz_in; }
     double Get_DT_Tg_shift_tot() const { return DT_Tg_shift_tot; }
 
+    double Get_DN_N_shift() const { return 3.0*Get_DT_Tg_shift_tot(); }
+    double Get_Drho_rho_shift() const { return 4.0*Get_DT_Tg_shift_tot(); }
+    double Get_DN_N_tot() const { return 3.0*Get_DT_Tg_shift_tot()+Get_DG21_G21(); }
+    double Get_Drho_rho_tot() const { return 4.0*Get_DT_Tg_shift_tot()+Get_DG31_G31(); }
+
     // Ly-c net rate correction
     double Get_dXHI1s_dz_phot() const { return dXHI1s_dz_phot; }
     double Get_dXHeI1s_dz_phot() const { return dXHeI1s_dz_phot; }
