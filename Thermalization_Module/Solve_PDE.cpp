@@ -324,6 +324,9 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
     double zs=inp.zs, ze=inp.ze;
 
     ASD.V.nODE=1+(startup.initial.evolve_Xe ? 3 : 0); // add three equations [HI, HeI and HeII]
+    // add one OAE at the end for DC emissivity if requested and not mode "PDE-old"
+    ASD.V.nOAE=(!startup.initial.solve_Idc_integral || ASD.mode=="PDE-old" ? 0 : 1);
+
     inp.npts*=nx_fac;                                 // increase number of points by some factor
                                                       // (e.g., PDE needs more points than kernel)
     //==============================================================================================
@@ -372,7 +375,6 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
     // Setup initial variables for PDE setup routines + set the initial spectrum.
     // The initial spectrum depends on the chosen runmode (pass on through ASD.V).
     //==============================================================================================
-    ASD.V.nOAE=(ASD.mode=="PDE-old" ? 0 : 1); // one OAE at the end for double emissivity
     ASD.V.neq=ASD.V.nx+ASD.V.nODE+ASD.V.nOAE;
     ASD.V.init(zs, ze, cosm, startup, Drho_rho, 0, 1);
     ASD.V.initialize_x_vars(ASD.mode, 1);
