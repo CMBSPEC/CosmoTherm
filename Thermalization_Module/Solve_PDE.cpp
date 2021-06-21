@@ -308,7 +308,7 @@ struct All_Runtime_Data
         double clear_fac=3.0;
 
         if(clear_jac_The==-1.0) clear_jac_The=The;
-        else if(1.5*clear_jac_The<=The)
+        else if(1.5*clear_jac_The<=The || clear_jac_The/clear_fac>=The)
         {
             clear_jac_The=The;
             ODE_info.clear_Jacobian();
