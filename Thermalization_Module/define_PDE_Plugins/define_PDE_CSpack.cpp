@@ -360,11 +360,11 @@ void fcn_jac_electron_scattering_CSpack_full(double z,
         {
             if(SD.Msc[row][col]!=0.0)
             {
-                double F1=SD.fstim[col][row];
+                double F1=SD.expf[col][row]*SD.fstim[col][row]-DEF.Dnx[row]*one_minus_exp_mx(DEF.x[row]-DEF.x[col]);
                 double expDxDphim1=-one_minus_exp_mx((DEF.x[col]-DEF.x[row])*DEF.Drho/DEF.rho);
-                double F2=expDxDphim1*(1.0+SD.npl[row]+DEF.Dnx[row]);
+                double F2=expDxDphim1*SD.expf[col][row]*(1.0+SD.npl[row]+DEF.Dnx[row]);
 
-                f[row]=SD.Msc[row][col]*SD.expf[col][row]*(F1+F2);
+                f[row]=SD.Msc[row][col]*(F1+F2);
             }
 
             else f[row]=0.0;
@@ -378,9 +378,8 @@ void fcn_jac_electron_scattering_CSpack_full(double z,
                     if(SD.Msc[row][k]!=0.0)
                     {
                         double expDxDphim1=-one_minus_exp_mx((DEF.x[k]-DEF.x[col])*DEF.Drho/DEF.rho);
-                        double Del=SD.fstim[col][k]
-                                  -expDxDphim1*SD.expf[k][col]*(SD.npl[k]+DEF.Dnx[k])
-                                  +DEF.Dnx[k]*one_minus_exp_mx(DEF.x[col]-DEF.x[k]);
+                        double Del=SD.fstim[col][k]+DEF.Dnx[k]*one_minus_exp_mx(DEF.x[col]-DEF.x[k])
+                                  -expDxDphim1*SD.expf[k][col]*(SD.npl[k]+DEF.Dnx[k]);
 
                         dum+=SD.Msc[col][k]*Del;
                     }
