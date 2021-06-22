@@ -260,6 +260,7 @@ void run_CosmoTherm_default(const Parameters_from_initfile &pars, Cosmos &cosm)
 void large_energy_loop_fX(const Parameters_from_initfile &pars, Cosmos &cosm)
 {
     inputs_Solve_PDE SPDE_pars=pars.SPDE_pars;
+    SPDE_pars.RP.Set_verbosity_PDE_Solver(pars.verbosity-1);
 
     SPDE_pars.def_PDE_vars.heating_mode=2;
     //SPDE_pars.RP.Do_careful_initial_part();
@@ -330,6 +331,8 @@ void compute_Greens_function_z(const Parameters_from_initfile &pars, Cosmos &cos
     if(pars.verbosity>=0) print_message(" Starting thermalization computation for heating Greens function");
 
     inputs_Solve_PDE SPDE_pars=pars.SPDE_pars;
+    SPDE_pars.RP.Set_verbosity_PDE_Solver(pars.verbosity-1);
+
     SPDE_pars.RP.Do_careful_initial_part();
     SPDE_pars.RP.Do_temperature_shift();
     SPDE_pars.RP.no_overshooting();
@@ -369,6 +372,8 @@ void compute_Greens_function_nu(const Parameters_from_initfile &pars,
                                 Cosmos &cosm)
 {
     inputs_Solve_PDE SPDE_pars=pars.SPDE_pars;
+    SPDE_pars.RP.Set_verbosity_PDE_Solver(pars.verbosity-1);
+
     SPDE_pars.def_PDE_vars.heating_mode=9;
     SPDE_pars.ze=200.0;
     SPDE_pars.def_PDE_vars.DN_N_inj=-1.0e-8;
@@ -426,6 +431,8 @@ void compute_Greens_function_nu_z(const Parameters_from_initfile &pars,
                                   Cosmos &cosm)
 {
     inputs_Solve_PDE SPDE_pars=pars.SPDE_pars;
+    SPDE_pars.RP.Set_verbosity_PDE_Solver(pars.verbosity-1);
+
     SPDE_pars.def_PDE_vars.heating_mode=9;
     SPDE_pars.ze=200.0;
     SPDE_pars.def_PDE_vars.DN_N_inj=-1.0e-7;
