@@ -203,7 +203,7 @@ void run_CosmoTherm_default(const Parameters_from_initfile &pars, Cosmos &cosm)
     // compute visibility function for particle injection
     //
     //===================================================================================
-    else if(heating_mode==8)
+    else if(heating_mode==8) // TODO: use this to build large injection runmode
     {
         SPDE_pars.def_PDE_vars.heating_mode=2;
         SPDE_pars.RP.Do_careful_initial_part();
