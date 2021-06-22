@@ -3,6 +3,10 @@
 // to compute solution for total energetics of the problem
 //
 //==================================================================================================
+// 22/07/2021: removed possibility to treat changes to Hubble in 'void fcn_jac_energy(...)'.
+//             We have new version for large distortions below. [JC]
+//
+//==================================================================================================
 void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col, void *p)
 {
     vars_PDE_def &DEF=*(vars_PDE_def *)p;
@@ -11,7 +15,6 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col, void *p)
         
     double zn= *z, z3=pow(1.0+zn, 3), z4=pow(1.0+zn, 4);
 
-    double rho_x =y[0]*z3; // y[0]==a^3 rho_x
     double Drho_g=y[1]*z4; // y[1]==a^4 Drho_g
     double Drho  =y[2];    // y[2]==rho-1; rho=Te/Tg
 
@@ -19,32 +22,10 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col, void *p)
     DEF.update_temperatures(zn, Drho);
 
     double rho_g=compute_rho_g(DEF.Tg)+Drho_g;
-    
-    double rho_tot_0=DEF.cosm->rho_tot(zn);
-    double rho_tot=rho_tot_0+const_me_gr*(rho_x+Drho_g);
-    double Hubble_tot=sqrt(8.0*PI*const_G*rho_tot/3.0);
+    double dz_dt=-DEF.Hz*(1.0+zn);
 
     //==============================================================================================
-    // switching back to using the standard Hubble background [JC]
-    //==============================================================================================
-    double qfac=1.0;
-    double Hfac=0.0;
-    Hubble_tot=DEF.Hz;
-
-    //==============================================================================================
-    // This to include the change in Hubble
-    //==============================================================================================
-//    double qfac=1.0;
-//    double Hfac=1.0;
-
-    double dz_dt  =-Hubble_tot*(1.0+zn);
-    double dz_dt_0=-DEF.Hz    *(1.0+zn);
-
-    //==============================================================================================
-    // parameters for decaying particle solutions
-    //----------------------------------------------------------------------------------------------
-    // TODO: should really decouple the stimulated decay etc computation from the
-    // TODO: standard background computation. Not required but in one runmode [JC]
+    // parameters for decaying particle solutions with stimulated decay if activated [BB, JC]
     //==============================================================================================
     double Gamma_X=DEF.inputs.initial.Gamma_dec;
     double xav=DEF.inputs.initial.x_dec/(1.0+zn);
@@ -56,7 +37,7 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col, void *p)
         //==========================================================================================
         // heating because of energy injection (here only Xp, NH, etc are needed in DEF)
         //==========================================================================================
-        double Qdot=qfac*compute_heating_term(zn, DEF, DEF.alpha_h, DEF.Th_g);
+        double Qdot=compute_heating_term(zn, DEF, DEF.alpha_h, DEF.Th_g);
 
         f[0]+=-Qdot*DEF.alpha_h*DEF.Th_g/z3;
         f[2]+= Qdot;
@@ -72,7 +53,7 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col, void *p)
         //==========================================================================================
         // Hubble term
         //==========================================================================================
-        if(DEF.inputs.initial.include_Hubble) f[2]+=-Hubble_tot*(1.0+Drho);
+        if(DEF.inputs.initial.include_Hubble) f[2]+=-DEF.Hz*(1.0+Drho);
 
         //==========================================================================================
         // convert to redshift
@@ -89,8 +70,8 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col, void *p)
         // decaying particle solutions (this is done at background level)
         //==========================================================================================
         // compute ln NX a^3 without and with CMB stimulated decay
-        f[3]=-Gamma_X/dz_dt_0;                 // standard free decay
-        f[4]=-Gamma_X/dz_dt_0*(1.0+2.0*ninj);  // including stimulated decay
+        f[3]=-Gamma_X/dz_dt;                 // standard free decay
+        f[4]=-Gamma_X/dz_dt*(1.0+2.0*ninj);  // including stimulated decay
 
         // compute total ln Drho a^4 for finj == 1
         f[5] = dlnrhofac;
@@ -99,50 +80,15 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col, void *p)
     }
     else
     {
-        if(col==0)
-        {
-            //======================================================================================
-            // heating because of energy injection (here only Xp, NH, etc are needed in DEF)
-            //======================================================================================
-            double Qdot=qfac*compute_heating_term(zn, DEF, DEF.alpha_h, DEF.Th_g);
-            
-            f[0]+=-Qdot*DEF.alpha_h*DEF.Th_g/z3;
-            f[2]+= Qdot;
-            
-            //======================================================================================
-            // Compton term
-            //======================================================================================
-            double Ge=-4.0*rho_g*DEF.dtau_C_dt*DEF.Th_g*Drho;
-            
-            f[1]+=-Ge/z4;
-            f[2]+= Ge/(DEF.alpha_h*DEF.Th_g);
-            
-            //======================================================================================
-            // convert to redshift
-            //======================================================================================
-            double dH_dyX=-0.5*const_me_gr*z3/dz_dt/rho_tot*Hfac;
+        if(col==0){}
 
-            for(int i=0; i<3; i++) f[i]*=dH_dyX;
-        }
-        
         else if(col==1)
         {
-            double dH_dyg=-0.5*const_me_gr*z4/dz_dt/rho_tot*Hfac;
-
-            //======================================================================================
-            // heating because of energy injection (here only Xp, NH, etc are needed in DEF)
-            //======================================================================================
-            double Qdot=qfac*compute_heating_term(zn, DEF, DEF.alpha_h, DEF.Th_g);
-            
-            f[0]+=-Qdot*DEF.alpha_h*DEF.Th_g/z3*dH_dyg;
-            f[2]+= Qdot*dH_dyg;
-            
             //======================================================================================
             // Compton term
             //======================================================================================
-            double Ge=-4.0*Drho_g*DEF.dtau_C_dt*DEF.Th_g*Drho;
             double dGe_dy_g=-4.0*z4*DEF.dtau_C_dt*DEF.Th_g*Drho;
-            double dGe_H_drho_g=dGe_dy_g/dz_dt+Ge*dH_dyg;
+            double dGe_H_drho_g=dGe_dy_g/dz_dt;
             
             f[1]+=-dGe_H_drho_g/z4;
             f[2]+= dGe_H_drho_g/(DEF.alpha_h*DEF.Th_g);
@@ -167,7 +113,7 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col, void *p)
             //======================================================================================
             // Hubble term
             //======================================================================================
-            if(DEF.inputs.initial.include_Hubble) f[2]+=-Hubble_tot;
+            if(DEF.inputs.initial.include_Hubble) f[2]+=-DEF.Hz;
 
             //======================================================================================
             // convert to redshift

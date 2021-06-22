@@ -138,9 +138,10 @@ void def_drho_dz_old(double z,
     //==============================================================================================
     // Compton term
     //==============================================================================================
-    double rho_g=compute_rho_g(DEF.Tg), Drho_eq=0.0;
+    double rho_g=compute_rho_g(DEF.Tg);
 
 //    // old treatment with cancelation issues
+//    double Drho_eq=0.0
 //    if(runflags.include_distortion_Te_cooling)
 //    {
 //        double Teq;
