@@ -254,6 +254,103 @@ void run_CosmoTherm_default(const Parameters_from_initfile &pars, Cosmos &cosm)
 
 //==================================================================================================
 //
+// run-mode for large energy release with varying f_X but fixed z_X
+//
+//==================================================================================================
+void large_energy_loop_fX(const Parameters_from_initfile &pars, Cosmos &cosm)
+{
+    inputs_Solve_PDE SPDE_pars=pars.SPDE_pars;
+
+    SPDE_pars.def_PDE_vars.heating_mode=2;
+    SPDE_pars.RP.Do_careful_initial_part();
+    SPDE_pars.RP.Do_temperature_shift();
+
+
+
+    int num_lt=3;
+
+    double z_lt_min= 2.0e+4;
+
+    double z_lt_max= 4.0e+4;
+
+
+
+    vector<double> z_lt_arr(num_lt);
+
+    init_xarr(z_lt_min, z_lt_max, &z_lt_arr[0], num_lt, 1, 0);
+
+
+
+    string name=pars.path+"J_func"+pars.addname;
+
+    ofstream ofile(name.c_str());
+
+    ofile.precision(10);
+
+
+
+    ofile << "# 1:z_lifetime" << "\t2:Jmu" << "\t3:Jf" << "\t4:Jd\n";
+
+
+
+    SPDE_pars.ze=1.0e+4;
+
+    SPDE_pars.def_PDE_vars.z_X=2.0e+4;
+
+
+
+    //===============================================================================
+
+    // output spectral distortion visibility function
+
+    //===============================================================================
+
+    for(int i_hl=0; i_hl<num_lt; i_hl++)
+
+    {
+
+        vector<Results_Data> results;
+
+        SPDE_pars.def_PDE_vars.f_X= 200000.0*z_lt_arr[i_hl];
+
+        SPDE_pars.zs              = 4.0*z_lt_arr[i_hl];
+
+        SPDE_pars.addname=".f_X_"+int_to_string(i_hl, 2)+pars.addname;
+
+
+
+        //===========================================================================
+
+        // CosmoTherm call
+
+        //===========================================================================
+
+        Solve_Thermalization_Problem(SPDE_pars, cosm, results);
+
+
+
+        cout << " Visibility [mu ratios] = " << SPDE_pars.ze << " " << results[0].Jd << " " << results[1].Jd << endl;
+
+        cout << endl;
+
+        //  printf("%.10lf %.10lf %.10lf\n",SPDE_pars.ze,results[0].Jd,results[1].Jd);
+
+        ofile << z_lt_arr[i_hl] << " " << results[0].Jd << " " << results[1].Jd<< endl;
+
+    }
+
+
+
+    ofile.close();
+
+
+
+    return;
+
+}
+
+//==================================================================================================
+//
 // do delta-function energy injections [added 06.04.2013 and modified 22.03.2021]
 //
 //==================================================================================================
@@ -477,6 +574,15 @@ int main(int narg, char *args[])
     if(parameters.runmode=="default")
 
         run_CosmoTherm_default(parameters, cosmos);
+
+    //=======================================================================================
+    //
+    // large energy release with loop over fX but fixed zX
+    //
+    //=======================================================================================
+    else if(parameters.runmode=="large_energy_fX")
+
+        large_energy_loop_fX(parameters, cosmos);
 
     //=======================================================================================
     //
