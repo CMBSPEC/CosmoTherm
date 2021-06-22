@@ -167,6 +167,8 @@ struct inputs_Solve_PDE
 //==================================================================================================
 struct Results_Data
 {
+    string solver_mode;  // stores solver mode (e.g., "PDE" or "exact" or "PDE-non-linear")
+
     double Drho_rho_inj; // total injected Drho_rho
     double Drho_rho_d;   // total Drho_rho in distortion
 
@@ -177,6 +179,11 @@ struct Results_Data
     double JN;    // distortion visibility based on final photon number
     double Jrho;  // distortion visibility based on final photon energy density
     double JrhoN; // distortion visibility based on final difference between photon energy and number
+
+    Results_Data()
+    {
+        solver_mode="";
+    }
 };
 
 //==================================================================================================

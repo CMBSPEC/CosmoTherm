@@ -49,7 +49,7 @@ endif
 USE_OPENMP   = -D OPENMP_ACTIVATED
 
 ifeq ($(USE_OPENMP),-D OPENMP_ACTIVATED)
-CXXFLAGS    += -fopenmp
+CXXFLAGS    += -fopenmp -pthread
 LIBOPENMI    = -lgomp
 endif
 
@@ -96,7 +96,8 @@ OBJSCS = $(TOOLS_DIR)/CSpack/CSpack_functions.o \
         $(TOOLS_DIR)/CSpack/CSpack_energy_losses.o \
         $(TOOLS_DIR)/CSpack/CSpack_kernel_representation.o \
         $(TOOLS_DIR)/CSpack/CSpack_equilibrium_solutions.o \
-        $(TOOLS_DIR)/CSpack/CSpack_weights.o
+        $(TOOLS_DIR)/CSpack/CSpack_weights.o \
+        $(TOOLS_DIR)/Compton_Kernel/Compton_Kernel.o
 
 #===============================================================================
 # Required external libs
@@ -128,7 +129,6 @@ OBJSDEV = $(TOOLS_DIR)/Simple_routines/File.o \
 	   $(TOOLS_DIR)/Hydrogenic/Atom.o \
 	   $(TOOLS_DIR)/Hydrogenic/Recombination_Integrals.o \
 	   $(TOOLS_DIR)/Hydrogenic/Quadrupole_lines_HI.o \
-	   $(TOOLS_DIR)/Compton_Kernel/Compton_Kernel.o \
 	   $(TOOLS_DIR)/Bremsstrahlung/Bremsstrahlung.o \
        $(TOOLS_DIR)/Bremsstrahlung/Gaunt_factor_th_interpolation.o \
        $(TOOLS_DIR)/Bremsstrahlung/Gaunt_factors.o

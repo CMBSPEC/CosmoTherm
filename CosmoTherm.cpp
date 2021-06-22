@@ -28,6 +28,7 @@
 #include <cmath>
 #include <limits.h>
 #include <vector>
+#include <omp.h>
 
 //==================================================================================================
 // required libs
@@ -407,6 +408,17 @@ void compute_Greens_function_nu_z(const Parameters_from_initfile &pars,
 //==================================================================================================
 int main(int narg, char *args[])
 {
+    //=======================================================================================
+    // System call to clear screen
+    //=======================================================================================
+    system("clear");
+
+    int numthreads=min(omp_get_max_threads(), 32);
+    string str_numthreads=int_to_string(numthreads);
+    system(("export OMP_NUM_THREADS="+str_numthreads).c_str());
+    setenv("OMP_NUM_THREADS", str_numthreads.c_str(), true);
+    omp_set_num_threads(numthreads);
+
     //=======================================================================================
     // preparing all arguments
     //=======================================================================================
