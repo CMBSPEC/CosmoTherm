@@ -3,7 +3,7 @@
 outputs*
 plots*
 runfiles_old/
-runfiles-*
+runfiles-*/
 runfiles/tmp*
 Boris/Comparison.agr
 Boris/Dn.cooling.photon_inj.PDE_ODE.test_95d71545465c.dat
