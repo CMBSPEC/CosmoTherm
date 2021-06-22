@@ -62,8 +62,7 @@ using namespace std;
 #include "./CosmoTherm_Plugins/global_functions.cpp"
 #include "./CosmoTherm_Plugins/initial_setup.cpp"
 #include "./CosmoTherm_Plugins/functions_Aniso_runmodes.cpp"
-
-#include "./Cooling_and_absorption_regimes.cpp"
+#include "./CosmoTherm_Plugins/Cooling_and_absorption_regimes.cpp"
 
 //==================================================================================================
 //
