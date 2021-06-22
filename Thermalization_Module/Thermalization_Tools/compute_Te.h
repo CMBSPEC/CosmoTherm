@@ -52,41 +52,41 @@ void compute_TDC_BR_C_Integrals(const vector<double> &xarr,
                                 double Tg, double Te, 
                                 double &drho_dtau, int buf);
 
-//==================================================================================================
-// 
-// Compute numerical derivative with respect to rho
+////==================================================================================================
+//// 
+//// Compute numerical derivative with respect to rho
+////
+////==================================================================================================
+//double compute_TDC_BR(const vector<double> &xarr, 
+//                      const vector<double> &yarr,
+//                      double phi, const vars_PDE_def &DEF);
 //
-//==================================================================================================
-double compute_TDC_BR(const vector<double> &xarr, 
-                      const vector<double> &yarr,
-                      double phi, const vars_PDE_def &DEF);
-
-double compute_TDC_BR(const vector<double> &xarr, 
-                      const vector<double> &yarr,
-                      const vector<double> &Int_w,
-                      double phi, const vars_PDE_def &DEF);
-
-double compute_TDC_BR_drho(const vector<double> &xarr, 
-                           const vector<double> &yarr,
-                           const vars_PDE_def &DEF);
-
-double compute_TDC_BR_drho(const vector<double> &xarr, 
-                           const vector<double> &yarr,
-                           const vector<double> &Int_w,
-                           const vars_PDE_def &DEF);
-
-void compute_TDC_BR_drho(const vector<double> &xarr, 
-                         const vector<double> &yarr,
-                         const vars_PDE_def &DEF,
-                         double &HDCBR, double &dHDCBR_drho);
-
-//==================================================================================================
-// emission integral derivative with respect to rho assuming (rho - 1) << 1
-//==================================================================================================
-double compute_TDC_BR_drho_linearized(const vector<double> &xarr,
-                                      const vector<double> &yarr,
-                                      const vector<double> &Int_w,
-                                      const vars_PDE_def &DEF);
+//double compute_TDC_BR(const vector<double> &xarr, 
+//                      const vector<double> &yarr,
+//                      const vector<double> &Int_w,
+//                      double phi, const vars_PDE_def &DEF);
+//
+//double compute_TDC_BR_drho(const vector<double> &xarr, 
+//                           const vector<double> &yarr,
+//                           const vars_PDE_def &DEF);
+//
+//double compute_TDC_BR_drho(const vector<double> &xarr, 
+//                           const vector<double> &yarr,
+//                           const vector<double> &Int_w,
+//                           const vars_PDE_def &DEF);
+//
+//void compute_TDC_BR_drho(const vector<double> &xarr, 
+//                         const vector<double> &yarr,
+//                         const vars_PDE_def &DEF,
+//                         double &HDCBR, double &dHDCBR_drho);
+//
+////==================================================================================================
+//// emission integral derivative with respect to rho assuming (rho - 1) << 1
+////==================================================================================================
+//double compute_TDC_BR_drho_linearized(const vector<double> &xarr,
+//                                      const vector<double> &yarr,
+//                                      const vector<double> &Int_w,
+//                                      const vars_PDE_def &DEF);
 #endif
 //==================================================================================================
 //==================================================================================================

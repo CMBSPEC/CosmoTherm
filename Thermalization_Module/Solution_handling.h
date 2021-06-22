@@ -81,14 +81,6 @@ struct Solution_Data
     void init(int nx);
     void init(const vector<double> &xa);
     
-    Solution_Data()
-    {
-        nx=0;
-        index_x10=index_x5=0;
-        Drho=0.0;             // Drho is expected to be always used
-        XHI=XHeI=XHeII=-1.0;  // values when solution is not using this
-    }
-
     void find_frequency_indices_i10_i5();
     double x5(){ return x[index_x5]; }
     double x10(){ return x[index_x10]; }
@@ -97,10 +89,20 @@ struct Solution_Data
 
     void update_Solution(double z, const double *y, int neq);
 
-    // info for Grace
+    // general info that is also used by Grace
     double Grace_DT_Tg_shift_tot;
     double Grace_DTg_Tg_eff_N;
     double Grace_Tg_fac;
+    double Grace_Teq_fac;
+
+    Solution_Data()
+    {
+        nx=0;
+        index_x10=index_x5=0;
+        Drho=0.0;             // Drho is expected to be always used
+        XHI=XHeI=XHeII=-1.0;  // values when solution is not using this
+        Grace_Teq_fac=1.0;
+    }
 };
 
 #endif

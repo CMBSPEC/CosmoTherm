@@ -19,7 +19,9 @@ void initialze_PDE_def_vars_x(vars_PDE_def &DEF, const vector<double> &xa, bool 
     int nx=xa.size();
     DEF.Asc.resize(nx, 0.0); DEF.Bsc.resize(nx, 0.0);
     DEF.Csc.resize(nx, 0.0); DEF.Dsc.resize(nx, 0.0);
+    DEF.Esc.resize(nx, 0.0); DEF.Fsc.resize(nx, 0.0);  // for non-linear terms [SKA]
     DEF.fsc.resize(nx, 0.0);
+    DEF.Gdc.resize(nx, 0.0); DEF.Gbr.resize(nx, 0.0); DEF.Gtot.resize(nx, 0.0);
     DEF.Cem.resize(nx, 0.0); DEF.Dem.resize(nx, 0.0);
     DEF.dCem_drho.resize(nx, 0.0); DEF.dDem_drho.resize(nx, 0.0);
     DEF.dCem_dXi.resize(nx, 0.0); DEF.dDem_dXi.resize(nx, 0.0);
@@ -45,12 +47,8 @@ void initialze_PDE_def_vars_x(vars_PDE_def &DEF, const vector<double> &xa, bool 
     DEF.dDx_HeII1s_Drho.resize(nx, 0.0);
 
     if(emission_mode<0){ DEF.runflags.emission=0; }
-    else if(emission_mode==0){ DEF.Gaunt=Gaunt_fac_DC_BR; }
-    else if(emission_mode==1){ DEF.Gaunt=Gaunt_fac_DC; }
-    else if(emission_mode==2){ DEF.Gaunt=Gaunt_fac_BR; }
-    else if(emission_mode==3){ DEF.Gaunt=Gaunt_fac_BR_brpack; }
-    else if(emission_mode==4){ DEF.Gaunt=Gaunt_fac_DC_BR_brpack; }
-    else throw_error("initialze_PDE_def_vars_x", "Sorry this emission mode does not exist.");
+    else if(emission_mode>4)
+        throw_error("initialze_PDE_def_vars_x", "Sorry this emission mode does not exist.");
     
     return;
 }
@@ -118,7 +116,7 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
     //----------------------------------------------------------------------------------------------
     if(heating_mode==6)
     {
-        startup.derived.Drho_rho_inj=Drho_rho=inpI.mu_in/1.401;
+        Drho_rho=inpI.mu_in/1.401;
     }
     
     //----------------------------------------------------------------------------------------------
@@ -145,7 +143,7 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
         if(inpI.DN_N_inj<0) startup.initial.DN_N_inj*=-pow(inpI.xinj, 2);
         // -->
         startup.derived.sig_inj=0.01*inpI.xinj;
-        startup.derived.Drho_rho_inj=Drho_rho=G21_Int_pl/G31_Int_pl*inpI.xinj*inpI.DN_N_inj;
+        Drho_rho=G21_Int_pl/G31_Int_pl*inpI.xinj*inpI.DN_N_inj;
         
         cout << " N-injection parameters: xinj= " << inpI.xinj
              << " DN/N= " << inpI.DN_N_inj << " Drho/rho= " << Drho_rho << endl;
@@ -308,8 +306,10 @@ void compute_initial_runtime_parameters(double zs, double Drho_rho,
     //==============================================================================================
     // compute the initial temperature and rescale if requested
     //==============================================================================================
-    double Tz=DEF.cosm->TCMB(zs), Teff=Tz/pow(1.0+Drho_rho, 0.25), Te;
-    
+    if(Drho_rho>=1.0) throw_error("compute_initial_runtime_parameters", "not allowed", 1);
+    //double Tz=DEF.cosm->TCMB(zs), Teff=Tz/pow(1.0+Drho_rho, 0.25), Te;
+    double Tz=DEF.cosm->TCMB(zs), Teff=Tz*pow(1.0-Drho_rho, 0.25), Te;
+
     if(DEF.runflags.rescale_Tg) {
         DEF.Tg_fac=Teff/Tz;
         Te=Teff;
@@ -356,7 +356,7 @@ void compute_initial_runtime_parameters(double zs, double Drho_rho,
         cout << " initial Tg = " << DEF.Tg  << " Te= " << DEF.Te
              << " Te/Tg= " << DEF.rho << " Drho==DTe/Tg = " << DEF.Drho
              << " DT_eff/Tz= " << Teff/Tz-1.0 << endl;
-        cout << endl;
+        //cout << endl;
         //wait_f_r();
     }
 
@@ -390,8 +390,8 @@ void vars_PDE_def::init(double zs, double ze,
     double Drho_rho_est=compute_Drho_rho(DEF, ze, zs);
     if(Drho_rho==1.0e+300) Drho_rho=Drho_rho_est;
 
-    // save info if photon injection case
-    if(DEF.inputs.initial.heating_mode==2 || 9) DEF.inputs.derived.Drho_rho_inj=Drho_rho;
+    // save info for distortion visibility
+    DEF.inputs.derived.Drho_rho_inj=Drho_rho;
 
     //==============================================================================================
     // for cosmological dissipation problem
@@ -410,6 +410,7 @@ void vars_PDE_def::init(double zs, double ze,
     if(show_mess)
     {
         cout << " Drho/rho= " << Drho_rho << " Drho/rho|_est= " << Drho_rho_est << endl;
+        cout << endl;
         //DEF.inputs.show();
         //exit(0);
         //wait_f_r();
@@ -429,6 +430,8 @@ void vars_PDE_def::update_Solution(double z, const double *y)
         XHeI  =cosm->XHeI1s(z) ;
         XHeII =cosm->XHeII1s(z);
     }
+
+    if(nOAE==1) Idc=y[neq-1];
 
     return;
 }
@@ -461,6 +464,7 @@ void initialze_PDE_Integral_weights(vars_PDE_def &DEF,
 }
 
 //==================================================================================================
+//double weight_func(double x, void *p){ return pow(x, 2); }          // optimized for number integral
 double weight_func(double x, void *p){ return pow(x, 3); }          // optimized for energy integral
 
 void vars_PDE_def::initialize_x_vars(string mode, bool show_mess)
@@ -481,7 +485,7 @@ void vars_PDE_def::initialize_x_vars(string mode, bool show_mess)
         //Integral_weights(x, PDE_D.LG.Int_li);
         //Integral_weights_logx(x, PDE_D.LG.Int_li);
         //compute_all_Lagrange_Polynomial_weights(4, x, PDE_D.LG.Int_li);
-        compute_all_Lagrange_Polynomial_weights(4, x, PDE_D.LG.Int_li, weight_func);
+        compute_all_Lagrange_Polynomial_weights(5, x, PDE_D.LG.Int_li, weight_func);
 //    }
     
     initialze_PDE_Integral_weights(*this, x, PDE_D.LG.Int_li);
@@ -490,7 +494,7 @@ void vars_PDE_def::initialize_x_vars(string mode, bool show_mess)
 }
 
 //==================================================================================================
-void vars_PDE_def::reinitialize_vars_PDE_def(double zrein, vector<double> &ya, bool show_mess)
+void vars_PDE_def::reinitialize_vars_PDE_def(string mode, double zrein, vector<double> &ya, bool show_mess)
 {
     //==============================================================================================
     // temperature solutions at zrein
@@ -545,8 +549,8 @@ void vars_PDE_def::reinitialize_vars_PDE_def(double zrein, vector<double> &ya, b
     //==============================================================================================
     if(show_mess)
     {
-        cout << " shifted temperature at z= " << zrein
-             << " Tg = " << Tg  << " Te= " << Te
+        cout << " shifted temperature (" << mode << ") at z= " << zrein
+             << "\n Temperatures were Tg = " << Tg  << " Te= " << Te
              << " Te/Tg= " << rho << " Drho==DTe/Tg = " << Drho
              << " DTref_Tg= " << DTref_Tg
              << " DT_Tg_shift = " << (Drho-DTref_Tg)/(1.0+DTref_Tg)

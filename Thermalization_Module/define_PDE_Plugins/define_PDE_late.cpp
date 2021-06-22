@@ -125,16 +125,12 @@ void PDE_CODE_def_late(int neq, double z,
     const initial_def_PDE_vars &iV=DEF.inputs.initial;
 
     //==============================================================================================
-    // switch off DC emission at very late times
-    //==============================================================================================
-    if(z<2.0e+3 && (iV.emission_mode==0 || iV.emission_mode==2)) DEF.Gaunt=Gaunt_fac_BR;
-    if(z<2.0e+3 &&  iV.emission_mode==4) DEF.Gaunt=Gaunt_fac_BR_brpack;
-
-    //==============================================================================================
     // update time-dependent variables
     //==============================================================================================
     DEF.update_densities(z, XHI, XHeI, XHeII);
     DEF.update_temperatures(z, Drho);
+    DEF.update_Gaunt_factors();
+    
     evolve_distortion_no_scattering(z, DEF, DS_in, DS_out, DEF.Cem, DEF.Dem);
 
     //==============================================================================================

@@ -116,6 +116,33 @@ void vars_PDE_def::update_ye(double z, double Dz)
 }
 
 //==================================================================================================
+// update Gaunt factors
+//==================================================================================================
+void vars_PDE_def::update_Gaunt_factors()
+{
+    int emission_mode=inputs.initial.emission_mode;
+    int nl=runflags.buf, nu=nx-runflags.buf;
+
+    for(int i=0; i<nx; i++) Gdc[i]=Gbr[i]=0.0;
+
+    if(emission_mode==0 || emission_mode==2)
+        for(int i=nl; i<nu; i++) Gbr[i]=Gaunt_fac_BR(x[i], Tg, Te, Np, NHeII, NHeIII);
+    else if(emission_mode==4)
+        for(int i=nl; i<nu; i++) Gbr[i]=Gaunt_fac_BR_brpack(x[i], Tg, Te, Np, NHeII, NHeIII);
+
+    if(z>2.0e+3 && (emission_mode==0 || emission_mode==1 || emission_mode==4))
+    {
+        double fc=(nOAE==1 ? Idc/I4_Int_pl : 1.0);
+
+        for(int i=nl; i<nu; i++) Gdc[i]=fc*Gaunt_fac_DC(x[i], Tg, Te, Np, NHeII, NHeIII);
+    }
+
+    for(int i=0; i<nx; i++) Gtot[i]=Gdc[i]+Gbr[i];
+
+    return;
+}
+
+//==================================================================================================
 // update Gi integrals
 //==================================================================================================
 void vars_PDE_def::update_DGi_Integrals()
@@ -133,6 +160,7 @@ void vars_PDE_def::update_Grace_info()
     Grace_DT_Tg_shift_tot=Get_DT_Tg_shift_tot();
     Grace_DTg_Tg_eff_N=Get_DTg_Tg_eff_N();
     Grace_Tg_fac=Get_Tg_fac();
+    Grace_Teq_fac=Get_Tg()/Get_Tz();
 }
 
 //==================================================================================================

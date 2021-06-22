@@ -9,7 +9,7 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col, void *p)
 
     f[0]=f[1]=f[2]=f[3]=f[4]=f[5]=0.0;
         
-    double zn= *z, z3=pow(1.0+zn, 3), z4=z3*(1.0+zn);
+    double zn= *z, z3=pow(1.0+zn, 3), z4=pow(1.0+zn, 4);
 
     double rho_x =y[0]*z3; // y[0]==a^3 rho_x
     double Drho_g=y[1]*z4; // y[1]==a^4 Drho_g
@@ -30,8 +30,15 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col, void *p)
     double qfac=1.0;
     double Hfac=0.0;
     Hubble_tot=DEF.Hz;
-    
-    double dz_dt=-Hubble_tot*(1.0+zn);
+
+    //==============================================================================================
+    // This to include the change in Hubble
+    //==============================================================================================
+//    double qfac=1.0;
+//    double Hfac=1.0;
+
+    double dz_dt  =-Hubble_tot*(1.0+zn);
+    double dz_dt_0=-DEF.Hz    *(1.0+zn);
 
     //==============================================================================================
     // parameters for decaying particle solutions
@@ -79,11 +86,11 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col, void *p)
         f[1]+=-4.0*rho_g*Sav/z4;        
 
         //==========================================================================================
-        // decaying particle solutions
+        // decaying particle solutions (this is done at background level)
         //==========================================================================================
         // compute ln NX a^3 without and with CMB stimulated decay
-        f[3]=-Gamma_X/dz_dt;                 // standard free decay
-        f[4]=-Gamma_X/dz_dt*(1.0+2.0*ninj);  // including stimulated decay
+        f[3]=-Gamma_X/dz_dt_0;                 // standard free decay
+        f[4]=-Gamma_X/dz_dt_0*(1.0+2.0*ninj);  // including stimulated decay
 
         // compute total ln Drho a^4 for finj == 1
         f[5] = dlnrhofac;
@@ -115,7 +122,7 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col, void *p)
             //======================================================================================
             double dH_dyX=-0.5*const_me_gr*z3/dz_dt/rho_tot*Hfac;
 
-            for(int i=0; i<3; i++) f[i]*=dH_dyX;        
+            for(int i=0; i<3; i++) f[i]*=dH_dyX;
         }
         
         else if(col==1)
@@ -184,6 +191,95 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col, void *p)
             f[5]*= (DEF.inputs.initial.pi_stim ? (1.0+2.0*ninj) * exp(y[4]) : 0.0);
         }
     }
+
+    return;
+}
+
+//==================================================================================================
+//
+// Large energy release setup
+//
+//==================================================================================================
+void fcn_jac_large_energy(int *neq, double *z, double *y, double *f, int col, void *p)
+{
+    bool include_hubble_change=0;
+
+    vars_PDE_def &DEF=*(vars_PDE_def *)p;
+
+    f[0]=f[1]=0.0;
+
+    double zn= *z, z3=pow(1.0+zn, 3), z4=pow(1.0+zn, 4);
+
+    double rho_X =y[0]*z3; // y[0]==a^3 rho_X  [ in g/cm^3 ]
+    double Drho_g=y[1]*z4; // y[1]==a^4 Drho_g [ in g/cm^3 ]
+
+    DEF.update_densities_cosm(zn);
+    DEF.update_temperatures(zn, 0.0);
+
+    double rho_g_ref=compute_rho_g(DEF.Tg)*const_me_gr;  // reference CMB in g/cm^3
+    double rho_CMB  =DEF.cosm->rho_g_g_cm3(zn);          // standard background CMB in g/cm^3
+    double rho_g    =rho_g_ref+Drho_g;                   // total photon energy density in g/cm^3
+
+    double rho_tot_0=DEF.cosm->rho_tot(zn);              // background density in g/cm^3
+    double rho_tot=rho_tot_0+rho_X+rho_g-rho_CMB;
+    double Hloc =(include_hubble_change ? sqrt(8.0*PI*const_G*rho_tot/3.0) : DEF.Hz);
+    double dz_dt=-Hloc*(1.0+zn);
+
+//    cout << " z= " << zn << " " << rho_CMB << " " << Drho_g << " " << Drho_g/rho_CMB << endl;
+//    cout << " " << rho_tot_0 << " " << rho_CMB << " " << rho_X << endl;
+//    cout << " " << sqrt(8.0*PI*const_G*rho_tot/3.0) << " " << DEF.Hz << " " << DEF.inputs.derived.Gamma_X << endl;
+//    wait_f_r();
+//    cout << rho_X << " " << Drho_g << " " << DEF.inputs.derived.Gamma_X << endl;
+//    cout << rho_X+rho_g-rho_CMB << " rho_tot = " << rho_tot << endl;
+//    cout << rho_g_ref - rho_CMB << " rho_g-rho_CMB_0 = " << rho_g-rho_CMB << " " << rho_CMB << endl;
+
+    //==============================================================================================
+    // parameters for decaying particle solutions
+    //----------------------------------------------------------------------------------------------
+    double Gamma_X=DEF.inputs.derived.Gamma_X; // TODO: better explicitly use given lifetime
+                                               // TODO: (independent of Hubble conversion)
+    double Qdot=Gamma_X*y[0];
+
+    if(col==-1)
+    {
+        f[0]+=-Qdot;
+        f[1]+= Qdot/(1.0+zn);
+    }
+    else
+    {
+        if(col==0)
+        {
+            f[0]+=-Gamma_X;
+            f[1]+= Gamma_X/(1.0+zn);
+
+            //======================================================================================
+            // include redshifting derivative if activated
+            //======================================================================================
+            if(include_hubble_change)
+            {
+                double dH_dyX=-0.5*z3/rho_tot;
+                f[0]+=-Qdot*dH_dyX;
+                f[1]+= Qdot*dH_dyX/(1.0+zn);
+            }
+        }
+        else if(col==1)
+        {
+            //======================================================================================
+            // include redshifting derivative if activated
+            //======================================================================================
+            if(include_hubble_change)
+            {
+                double dH_dyg=-0.5*z4/rho_tot;
+                f[0]+=-Qdot*dH_dyg;
+                f[1]+= Qdot*dH_dyg/(1.0+zn);
+            }
+        }
+    }
+
+    //==========================================================================================
+    // convert to redshift
+    //==========================================================================================
+    for(int i=0; i<2; i++) f[i]/=dz_dt;
 
     return;
 }

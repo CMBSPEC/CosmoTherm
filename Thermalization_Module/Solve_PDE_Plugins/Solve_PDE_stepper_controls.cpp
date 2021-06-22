@@ -279,7 +279,7 @@ void reset_CMB_temperature(const Solver_Run_parameters &RP,
     //==============================================================================================
     // shift reference spectrum from Tg-->Te
     //==============================================================================================
-    ASD.V.reinitialize_vars_PDE_def(Sz.z, Sz.y, show_mess);
+    ASD.V.reinitialize_vars_PDE_def(ASD.mode, Sz.z, Sz.y, show_mess);
 
     //==============================================================================================
     // Setup ODE solver infor
@@ -305,7 +305,9 @@ void check_temperature_shift(const Step_Size_Data &SSD,
 
     TSD.DTgcurr0=DEF.Get_DTg_eff_N()/(1.0+zin);
     // use G(x) = x exp(x)/(exp(x)-1)^2 for estimate of precision
-    TSD.eps=fabs(TSD.DTgcurr0*(1.0+zin)/DEF.Get_Tg()*nG_func(DEF.x5())/(1.0e-50+DEF.Dnx5()));
+    //TSD.eps=fabs(DEF.Get_DTg_Tg_eff_N()*nG_func(DEF.x5())/(1.0e-50+DEF.Dnx5()));
+    // use energy densities as criterion [comment: should give quite similar results...]
+    TSD.eps=fabs(DEF.Get_DTg_Tg_eff_N()/(1.0e-50+DEF.Get_DTg_Tg_eff_rho()));
 
     //================================================================================
     // remove temperature shift if deemed best
@@ -407,6 +409,10 @@ void show_stepper_info(double zs,
              << " DTg_Tz_in= " << ASD.V.Get_DTg_Tz_i()
              << " DTg_N_Tz_in= " << ASD.V.Get_DTg_N_Tz_i()
              << " DN_N_i= " << settings.initial.DN_N_inj << endl;
+
+        cout << " DIdc/Idc_pl = " << ASD.V.DIdc/I4_Int_pl
+             << " (Th_g/ThCMB)^2 Idc/Idc_pl-1 = "
+             << pow(ASD.V.Th_g/ASD.V.Th_z, 2)*ASD.V.Idc/I4_Int_pl-1.0<< endl;
 
         cout << "\n ====================================================="
              << "===================================================== " << endl;

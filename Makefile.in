@@ -209,7 +209,8 @@ Sourcetermlib:
 			  ./Thermalization_Module/Solve_PDE_Plugins/Solve_PDE_Xi.cpp \
               ./Thermalization_Module/Solve_PDE_Plugins/Solve_PDE_outputs.cpp \
               ./Thermalization_Module/Solve_PDE_Plugins/Solve_PDE_energetics.cpp \
-              ./Thermalization_Module/Solve_PDE_Plugins/Solve_PDE_stepper_controls.cpp
+              ./Thermalization_Module/Solve_PDE_Plugins/Solve_PDE_stepper_controls.cpp \
+              ./Thermalization_Module/Solve_PDE_Plugins/Solve_PDE_setups.cpp
 
 ./Thermalization_Module/define_PDE.o: ./Thermalization_Module/define_PDE.cpp \
 			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_CKS.cpp \
@@ -222,7 +223,8 @@ Sourcetermlib:
               ./Thermalization_Module/define_PDE_Plugins/define_PDE_collisions.cpp \
               ./Thermalization_Module/define_PDE_Plugins/define_PDE_Xi.cpp \
               ./Thermalization_Module/define_PDE_Plugins/define_PDE_late.cpp \
-              ./Thermalization_Module/define_PDE_Plugins/define_PDE_CSpack.cpp
+              ./Thermalization_Module/define_PDE_Plugins/define_PDE_CSpack.cpp \
+              ./Thermalization_Module/define_PDE_Plugins/define_PDE_old.cpp
 
 #===============================================================================
 # rules
