@@ -605,12 +605,12 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     // comparison of PDE treatments
     //----------------------------------------------------------------------------------------------
     //nSols=compare_PDE_treatments(ARD, 1);
-    //nSols=compare_PDE_linear_nonlinear(ARD, 1);
+    nSols=compare_PDE_linear_nonlinear(ARD, 1);
 
     //----------------------------------------------------------------------------------------------
     // standard comparisons of PDE and kernel
     //----------------------------------------------------------------------------------------------
-    nSols=compare_PDE_kernel(ARD, 1);
+    //nSols=compare_PDE_kernel(ARD, 1);
 
     //----------------------------------------------------------------------------------------------
     // convergence study for # of x points
@@ -900,6 +900,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     for(int k=0; k<nSols; k++)
     {
         ODE_PDE_info &ASD=ARD[k].ASD;
+        results[k].solver_mode=ASD.mode;
         results[k].Drho_rho_inj=Drho_rho_inj;
         results[k].Drho_rho_d=ASD.V.Get_Drho_rho_d();
 
