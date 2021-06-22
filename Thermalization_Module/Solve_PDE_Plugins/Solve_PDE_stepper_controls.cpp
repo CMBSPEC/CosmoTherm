@@ -273,12 +273,12 @@ void reset_CMB_temperature(const Solver_Run_parameters &RP,
                            ODE_PDE_info &ASD,
                            ODE_solver_Solution &Sz,
                            ODE_solver_accuracies &tols,
-                           ODE_Solver_data &ODE_info,
-                           bool show_mess=0)
+                           ODE_Solver_data &ODE_info)
 {
     //==============================================================================================
     // shift reference spectrum from Tg-->Te
     //==============================================================================================
+    bool show_mess=(RP.show_messages>=1 ? 1 : 0);
     ASD.V.reinitialize_vars_PDE_def(ASD.mode, Sz.z, Sz.y, show_mess);
 
     //==============================================================================================

@@ -444,7 +444,7 @@ void All_Runtime_Data::advance_solution(const Solver_Run_parameters &RP,
     // prepare time-step
     //
     //================================================================================
-    if(TSD.do_shift) reset_CMB_temperature(RP, ASD, Sz, tols, ODE_info, 1);
+    if(TSD.do_shift) reset_CMB_temperature(RP, ASD, Sz, tols, ODE_info);
 
     update_errors(SSD.zin, ASD.V, tols, ODE_info);
 

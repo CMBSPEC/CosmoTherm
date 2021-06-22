@@ -86,13 +86,17 @@ void set_startup_data(string filename,
     //==============================================================================================
     // determine heating mode and give message
     //==============================================================================================
-    if(inp.verbosity>=0) print_message(" Heating-mode #" + int_to_string(dPDE.heating_mode));
+    if(inp.verbosity>=0 && inp.runmode=="default")
+        print_message(" Heating-mode #" + int_to_string(dPDE.heating_mode));
 
     if(inp.verbosity>=0)
     {
         if(vars_C.Rec.reion_model>0)
             cout << " Adding simple reionization treatment model " << vars_C.Rec.reion_model << endl;
+    }
 
+    if(inp.verbosity>=0 && inp.runmode=="default")
+    {
         if(dPDE.heating_mode==0)
             cout << " No external heating is included into computation." << endl;
 
@@ -307,7 +311,8 @@ void read_startup_data_parser(string filename,
     //---------------------------------------------------------------------------------------------
     // decaying particle cases
     //---------------------------------------------------------------------------------------------
-    if(inp.SPDE_pars.def_PDE_vars.heating_mode==2 || inp.SPDE_pars.def_PDE_vars.heating_mode==8)
+    if(inp.SPDE_pars.def_PDE_vars.heating_mode==2 || inp.SPDE_pars.def_PDE_vars.heating_mode==8 ||
+       inp.runmode=="large_energy_fX")
     {
         parser_read(pfc, "f_X", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.f_X=dval;

@@ -262,91 +262,59 @@ void large_energy_loop_fX(const Parameters_from_initfile &pars, Cosmos &cosm)
     inputs_Solve_PDE SPDE_pars=pars.SPDE_pars;
 
     SPDE_pars.def_PDE_vars.heating_mode=2;
-    SPDE_pars.RP.Do_careful_initial_part();
+    //SPDE_pars.RP.Do_careful_initial_part();
     SPDE_pars.RP.Do_temperature_shift();
 
-
-
-    int num_lt=3;
-
-    double z_lt_min= 2.0e+4;
-
-    double z_lt_max= 4.0e+4;
-
-
-
-    vector<double> z_lt_arr(num_lt);
-
-    init_xarr(z_lt_min, z_lt_max, &z_lt_arr[0], num_lt, 1, 0);
-
-
-
-    string name=pars.path+"J_func"+pars.addname;
-
-    ofstream ofile(name.c_str());
-
-    ofile.precision(10);
-
-
-
-    ofile << "# 1:z_lifetime" << "\t2:Jmu" << "\t3:Jf" << "\t4:Jd\n";
-
-
-
+    int num_zX=10;
+    double zX_min= 2.0e+5, zX_max= 5.0e+6;
+    double f=SPDE_pars.def_PDE_vars.f_X/SPDE_pars.def_PDE_vars.z_X; // using f_X = f*z_X
     SPDE_pars.ze=1.0e+4;
 
-    SPDE_pars.def_PDE_vars.z_X=2.0e+4;
+    vector<double> zX_arr(num_zX);
+    init_xarr(zX_min, zX_max, &zX_arr[0], num_zX, 1, 0);
 
+    string name=pars.path+"large_distortions"+pars.addname;
+    ofstream ofile(name.c_str());
+    ofile.precision(10);
 
+    ofile << "# using fX = f * zX with f = " << f << " ze = " << SPDE_pars.ze << endl;
+    ofile << "# 1:zX" << "\t2:Drho_rho_in" << "\t3:Drho_rho_d" << "\t4:Jd";
 
     //===============================================================================
-
     // output spectral distortion visibility function
-
     //===============================================================================
-
-    for(int i_hl=0; i_hl<num_lt; i_hl++)
-
+    for(int i_hl=0; i_hl<num_zX; i_hl++)
     {
-
         vector<Results_Data> results;
-
-        SPDE_pars.def_PDE_vars.f_X= 200000.0*z_lt_arr[i_hl];
-
-        SPDE_pars.zs              = 4.0*z_lt_arr[i_hl];
-
-        SPDE_pars.addname=".f_X_"+int_to_string(i_hl, 2)+pars.addname;
-
-
+        SPDE_pars.def_PDE_vars.z_X=     zX_arr[i_hl];
+        SPDE_pars.def_PDE_vars.f_X= f * zX_arr[i_hl];
+        SPDE_pars.zs              = 5.0*zX_arr[i_hl];
+        SPDE_pars.addname=".z_X_"+int_to_string(i_hl, 3)+pars.addname;
 
         //===========================================================================
-
         // CosmoTherm call
-
         //===========================================================================
-
         Solve_Thermalization_Problem(SPDE_pars, cosm, results);
 
+        ofile << zX_arr[i_hl] << " " << SPDE_pars.def_PDE_vars.f_X << " ";
 
+        for(int k=0; k<(int)results.size(); k++)
+        {
+            cout << " Energy visibility for solver-mode " << results[k].solver_mode
+                 << " at ze = " << SPDE_pars.ze << " is " << results[k].Jd << endl;
 
-        cout << " Visibility [mu ratios] = " << SPDE_pars.ze << " " << results[0].Jd << " " << results[1].Jd << endl;
+            ofile << results[k].Drho_rho_inj << " "
+                  << results[k].Drho_rho_d << " "
+                  << results[k].Jd << " ";
+        }
 
         cout << endl;
-
-        //  printf("%.10lf %.10lf %.10lf\n",SPDE_pars.ze,results[0].Jd,results[1].Jd);
-
-        ofile << z_lt_arr[i_hl] << " " << results[0].Jd << " " << results[1].Jd<< endl;
-
+        ofile << endl;
     }
-
-
 
     ofile.close();
 
-
-
     return;
-
 }
 
 //==================================================================================================
