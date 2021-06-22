@@ -100,9 +100,9 @@ void run_CosmoTherm_default(const Parameters_from_initfile &pars, Cosmos &cosm)
     {
         SPDE_pars.RP.No_careful_initial_part();  // Do not run extra finely at the beginning
         //SPDE_pars.RP.Do_careful_initial_part();  // Do extra finely at the beginning
-        SPDE_pars.RP.No_temperature_shift();
-        //SPDE_pars.RP.Do_temperature_shift();
-        //SPDE_pars.RP.no_overshooting();
+        //SPDE_pars.RP.No_temperature_shift();
+        SPDE_pars.RP.Do_temperature_shift();
+        SPDE_pars.RP.no_overshooting();
 
         // do delta-function injection in nu and z for specified case [added 19.12.2013]
         if(heating_mode==9)
@@ -188,14 +188,12 @@ void run_CosmoTherm_default(const Parameters_from_initfile &pars, Cosmos &cosm)
             //===========================================================================
             // CosmoTherm call
             //===========================================================================
-            vector<double> results;
+            Results_Data results;
             Solve_Thermalization_Problem(SPDE_pars, cosm, results);
 
-            double Jmu=results[0], Jd =results[1];
-
-            cout << " Visibility [mu ratios] = " << SPDE_pars.ze << " " << Jmu << endl;
+            cout << " Visibility [mu ratios] = " << SPDE_pars.ze << " " << results.Jmu << endl;
             cout << endl;
-            ofile << zsarr[k] << " " << Jmu << " " << Jd << endl;
+            ofile << zsarr[k] << " " << results.Jmu << " " << results.Jd << endl;
         }
 
         ofile.close();
@@ -231,7 +229,7 @@ void run_CosmoTherm_default(const Parameters_from_initfile &pars, Cosmos &cosm)
         //===============================================================================
         for(int i_hl=0; i_hl<num_lt; i_hl++)
         {
-            vector<double> results;
+            Results_Data results;
             SPDE_pars.def_PDE_vars.z_X=     z_lt_arr[i_hl];
             SPDE_pars.def_PDE_vars.f_X= 2.0*z_lt_arr[i_hl];
             SPDE_pars.zs              = 4.0*z_lt_arr[i_hl];
@@ -242,11 +240,9 @@ void run_CosmoTherm_default(const Parameters_from_initfile &pars, Cosmos &cosm)
             //===========================================================================
             Solve_Thermalization_Problem(SPDE_pars, cosm, results);
 
-            double Jd=results[1];
-
-            cout << " Visibility [mu ratios] = " << SPDE_pars.ze << " " << Jd << endl;
+            cout << " Visibility [mu ratios] = " << SPDE_pars.ze << " " << results.Jd << endl;
             cout << endl;
-            ofile << z_lt_arr[i_hl] << " " << Jd << endl;
+            ofile << z_lt_arr[i_hl] << " " << results.Jd << endl;
         }
 
         ofile.close();
@@ -331,7 +327,7 @@ void compute_Greens_function_nu(const Parameters_from_initfile &pars,
 
     for(int k=nx0-1; k>=0; k--)
     {
-        vector<double> results;
+        Results_Data results;
         //string addnmk=x0starr[k]+addnm;
         SPDE_pars.addname=int_to_string(k)+addnm;
         double xlow=xmin, xup=xmax;
@@ -346,11 +342,11 @@ void compute_Greens_function_nu(const Parameters_from_initfile &pars,
         //===========================================================================
         Solve_Thermalization_Problem(SPDE_pars, cosm, results);
 
-        ofile << scientific << x0arr[k] << " " << results[1] << " " << results[2]
-              << " " << results[3] << " " << results[4]
-              << " " << results[2]/results[1]
-              << " " << 1.401*x0arr[k]*0.3702*results[3]
-              << endl;
+        ofile << scientific << x0arr[k] << " " << results.JN << " " << results.Jrho
+                                        << " " << results.Jd << " " << results.JrhoN
+                                        << " " << results.Jrho/results.JN
+                                        << " " << 1.401*x0arr[k]*0.3702*results.Jd
+                                        << endl;
     }
 
     ofile.close();
@@ -386,7 +382,7 @@ void compute_Greens_function_nu_z(const Parameters_from_initfile &pars,
 
     for(int k=0; k<nx0; k++)
     {
-        vector<double> results;
+        Results_Data results;
         SPDE_pars.addname=zstarr[k]+addnm;
         SPDE_pars.zs=zarr[k];
 
@@ -395,9 +391,10 @@ void compute_Greens_function_nu_z(const Parameters_from_initfile &pars,
         //===========================================================================
         Solve_Thermalization_Problem(SPDE_pars, cosm, results);
 
-        ofile << scientific << zarr[k] << " " << results[1] << " " << results[2]
-              << " " << results[3] << " " << results[4]
-              << " " << results[2]/results[1] << endl;
+        ofile << scientific << zarr[k] << " " << results.JN << " " << results.Jrho
+                                       << " " << results.Jd << " " << results.JrhoN
+                                       << " " << results.Jrho/results.JN
+                                       << endl;
     }
 
     ofile.close();

@@ -231,29 +231,30 @@ void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col, void *p)
     //PDE_CODE_def(*neq, *z, d.V, f, col);
 
     if(d.mode!="PDE-corr") PDE_CODE_def(*neq, *z, d.V, d.SD, f, col, d.mode);
-    // attempt to set up perturbative treatment. It is not working...
-    else
-    {
-        if(col>=0) PDE_CODE_def(*neq, *z, d.V, d.SD, f, col, "PDE");
-        else
-        {
-            vector<double> f2(*neq);
-            PDE_CODE_def(*neq, *z, d.V, d.SD, &f2[0], -1, "PDE");
-            PDE_CODE_def(*neq, *z, d.V, d.SD,  f    , -1, "exact");
 
-            if(col==-1){ f[0]=f2[0]; f[*neq-1-d.V.nODE]=f2[*neq-1-d.V.nODE]; }
-            else
-            {
-                // evaluate f(y)-f0(y)
-                for(int i=0; i<*neq; i++) f[i]-=f2[i];
-                f[0]=f[*neq-1-d.V.nODE]=0.0;
-                f[*neq-1]=0.0;
-            }
-
-            // make sure to overwrite algebraic boundary equations
-            f[0]=f2[0]; f[*neq-1-d.V.nODE]=f2[*neq-1-d.V.nODE];
-        }
-    }
+//    // attempt to set up perturbative treatment. It is not working...
+//    else
+//    {
+//        if(col>=0) PDE_CODE_def(*neq, *z, d.V, d.SD, f, col, "PDE");
+//        else
+//        {
+//            vector<double> f2(*neq);
+//            PDE_CODE_def(*neq, *z, d.V, d.SD, &f2[0], -1, "PDE");
+//            PDE_CODE_def(*neq, *z, d.V, d.SD,  f    , -1, "exact");
+//
+//            if(col==-1){ f[0]=f2[0]; f[*neq-1-d.V.nODE]=f2[*neq-1-d.V.nODE]; }
+//            else
+//            {
+//                // evaluate f(y)-f0(y)
+//                for(int i=0; i<*neq; i++) f[i]-=f2[i];
+//                f[0]=f[*neq-1-d.V.nODE]=0.0;
+//                f[*neq-1]=0.0;
+//            }
+//
+//            // make sure to overwrite algebraic boundary equations
+//            f[0]=f2[0]; f[*neq-1-d.V.nODE]=f2[*neq-1-d.V.nODE];
+//        }
+//    }
 
     //    include_level_departure_off();
     //    include_departure_BB_off();
@@ -274,10 +275,11 @@ struct All_Runtime_Data
     ODE_solver_Solution Sz;
     ODE_solver_accuracies tols;
     ODE_Solver_data ODE_info;
+    double clear_jac_The;
 
     General_Solution_info SI;
 
-    All_Runtime_Data(){ clearstep = 1; nx_fac=1.0; };
+    All_Runtime_Data(){ clearstep = 1; nx_fac=1.0; clear_jac_The=-1.0; };
 
     void initialize_all(double Drho_rho, int hmode,
                         const inputs_def_PDE &startup,
@@ -301,11 +303,18 @@ struct All_Runtime_Data
         SI.update(SSD.zout, ASD.V);
     }
 
-    void check_clear_Jacobian(double zs, double z)
+    void check_clear_Jacobian(double zs, double z, double The)
     {
         double clear_fac=3.0;
 
-        if((1.0+z)<=(1.0+zs)/pow(clear_fac, clearstep) && ASD.mode.compare(0, 3, "PDE")!=0)
+        if(clear_jac_The==-1.0) clear_jac_The=The;
+        else if(1.5*clear_jac_The<=The || clear_jac_The/clear_fac>=The)
+        {
+            clear_jac_The=The;
+            ODE_info.clear_Jacobian();
+            cout << " Clearing Jacobian at z= " << z << " (mode: '"<< ASD.mode << "')" << endl;
+        }
+        else if((1.0+z)<=(1.0+zs)/pow(clear_fac, clearstep) && ASD.mode.compare(0, 3, "PDE")!=0)
         {
             ODE_info.clear_Jacobian();
             clearstep++;
@@ -323,6 +332,9 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
     double zs=inp.zs, ze=inp.ze;
 
     ASD.V.nODE=1+(startup.initial.evolve_Xe ? 3 : 0); // add three equations [HI, HeI and HeII]
+    // add one OAE at the end for DC emissivity if requested and not mode "PDE-old"
+    ASD.V.nOAE=(!startup.initial.solve_Idc_integral || ASD.mode=="PDE-old" ? 0 : 1);
+
     inp.npts*=nx_fac;                                 // increase number of points by some factor
                                                       // (e.g., PDE needs more points than kernel)
     //==============================================================================================
@@ -333,7 +345,7 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
         if(ASD.mode=="PDE-old") ASD.fcn=fcn_jac_PDE_old;
         else ASD.fcn=fcn_jac_PDE;
 
-        if(ASD.mode=="PDE-non-linear"){ ASD.V.runflags.add_nonlinear_terms=1; ASD.mode="PDE"; }
+        if(ASD.mode=="PDE-non-linear") ASD.V.runflags.add_nonlinear_terms=1;
 
         if(hmode!=9) init_PDE_memory_and_grid(ASD.V, inp);
         else init_PDE_memory_and_grid_phot_inj(ASD.V, inp);
@@ -371,7 +383,7 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
     // Setup initial variables for PDE setup routines + set the initial spectrum.
     // The initial spectrum depends on the chosen runmode (pass on through ASD.V).
     //==============================================================================================
-    ASD.V.neq=ASD.V.nx+ASD.V.nODE;
+    ASD.V.neq=ASD.V.nx+ASD.V.nODE+ASD.V.nOAE;
     ASD.V.init(zs, ze, cosm, startup, Drho_rho, 0, 1);
     ASD.V.initialize_x_vars(ASD.mode, 1);
     ASD.V.initialize_distortion();
@@ -420,7 +432,7 @@ void All_Runtime_Data::advance_solution(const Solver_Run_parameters &RP,
     //================================================================================
     inputs_def_PDE settings=ASD.V.inputs;
     initial_def_PDE_vars inp_dPDE=settings.initial;
-    int nODE_S=ASD.V.nODE+((ASD.mode=="exact" || ASD.mode=="SS_C") ? ASD.V.nx : 0);
+    int nODE_S=ASD.V.nODE+((ASD.mode.compare(0, 5, "exact")==0 || ASD.mode=="SS_C") ? ASD.V.nx : 0);
 
     //================================================================================
     // maximal order of implicit scheme [usually 6 but depends on mode]
@@ -437,7 +449,7 @@ void All_Runtime_Data::advance_solution(const Solver_Run_parameters &RP,
     update_errors(SSD.zin, ASD.V, tols, ODE_info);
 
     // clear Jacobian from time to time as it becomes more and more sparse
-    check_clear_Jacobian(inp_SPDE.zs, SSD.zin);
+    check_clear_Jacobian(inp_SPDE.zs, SSD.zin, ASD.V.Th_e);
 
     //================================================================================
     //
@@ -448,7 +460,7 @@ void All_Runtime_Data::advance_solution(const Solver_Run_parameters &RP,
 
         ODE_Solver_Solve_history_PDE_ODE_OAE(SSD.zin, SSD.zout, SSD.zcrit,
                                              SSD.Dzmin, SSD.Dzmax, Sz,
-                                             ODE_info, nODE_S, 0, maxorder);
+                                             ODE_info, nODE_S, ASD.V.nOAE, maxorder);
 
     else Solve_History_late(SSD.zin, SSD.zout, SSD.Dzmin, SSD.Dzmax, ASD.V, Sz);
 
@@ -491,7 +503,7 @@ void All_Runtime_Data::advance_solution(const Solver_Run_parameters &RP,
 //==================================================================================================
 void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
                                   Cosmos &cosm,
-                                  vector<double> &results)
+                                  vector<Results_Data> &results)
 {
     //==============================================================================================
     // special function outputs if wanted...
@@ -586,25 +598,30 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     //==============================================================================================
     // Request various solutions
     //==============================================================================================
-    int nSols;
+    int nSols=0;
     vector<All_Runtime_Data> ARD;
 
     //----------------------------------------------------------------------------------------------
     // comparison of PDE treatments
     //----------------------------------------------------------------------------------------------
     //nSols=compare_PDE_treatments(ARD, 1);
-    nSols=compare_PDE_linear_nonlinear(ARD, 1);
+    //nSols=compare_PDE_linear_nonlinear(ARD, 1);
 
     //----------------------------------------------------------------------------------------------
     // standard comparisons of PDE and kernel
     //----------------------------------------------------------------------------------------------
-    //nSols=compare_PDE_kernel(ARD, 1);
+    nSols=compare_PDE_kernel(ARD, 1);
 
     //----------------------------------------------------------------------------------------------
     // convergence study for # of x points
     //----------------------------------------------------------------------------------------------
     //nSols=convergence_npoints(ARD, "PDE", 1);
     //nSols=convergence_npoints(ARD, "exact", 1);
+
+    //----------------------------------------------------------------------------------------------
+    // setup single case run
+    //----------------------------------------------------------------------------------------------
+    //nSols=single_case(ARD, "exact", 1);
 
     //----------------------------------------------------------------------------------------------
     // reference set used for common info of all sets
@@ -836,6 +853,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     if(hmode==9)
     {
         double x0=settings.initial.xinj;
+
         output_Greens_nu(path, exten, zs, x0,
                          SI_ref, ASD_ref.V,
                          ASD_ref.V.Get_Tg_eff_rho(),
@@ -846,11 +864,11 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
                          Drho_rho,
                          ASD_ref.V.x, ASD_ref.V.Dnx);
 
-        double DN_N_shift    =3.0*ASD_ref.V.Get_DT_Tg_shift_tot();
-        double DN_N_f        =DN_N_shift+SI_ref.DN_N_ints;
+        double DN_N_shift    =ASD_ref.V.Get_DN_N_shift();
+        double DN_N_f        =ASD_ref.V.Get_DN_N_tot();
         
-        double Drho_rho_shift=4.0*ASD_ref.V.Get_DT_Tg_shift_tot();
-        double Drho_rho_f    =Drho_rho_shift+SI_ref.Drho_rho_ints;
+        double Drho_rho_shift=ASD_ref.V.Get_Drho_rho_shift();
+        double Drho_rho_f    =ASD_ref.V.Get_Drho_rho_tot();
         
         cout << "\n ====================================================="
              << "===================================================== \n" << endl;
@@ -874,25 +892,24 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     }
 
     //==============================================================================================
-    // pass back visibility info
+    // pass back info to calling program
     //==============================================================================================
-    double Jfunc=compute_mu(ASD_ref.V.x10(), ASD_ref.V.Dnx10(), SI_ref.Tg, SI_ref.Te)/ASD_ref.mu_x10;
-    results.push_back(Jfunc);
+    results.resize(nSols);
+    double Drho_rho_inj=settings.derived.Drho_rho_inj;
 
-    if(hmode==2 || 6)
+    for(int k=0; k<nSols; k++)
     {
-        results.push_back(ASD_ref.V.Get_Drho_rho_d()/settings.derived.Drho_rho_inj);
-    }
+        ODE_PDE_info &ASD=ARD[k].ASD;
+        results[k].Drho_rho_inj=Drho_rho_inj;
+        results[k].Drho_rho_d=ASD.V.Get_Drho_rho_d();
 
-    if(hmode==9)
-    {
-        double DN_N_f    =3.0*ASD_ref.V.Get_DT_Tg_shift_tot()+SI_ref.DN_N_ints;
-        double Drho_rho_f=4.0*ASD_ref.V.Get_DT_Tg_shift_tot()+SI_ref.Drho_rho_ints;
+        results[k].Jmu=compute_mu(ASD.V.x10(), ASD.V.Dnx10(), ARD[k].SI.Tg, ARD[k].SI.Te)/ASD.mu_x10;
+        results[k].Jd =ASD.V.Get_Drho_rho_d()/Drho_rho_inj;
 
-        results.push_back(DN_N_f/settings.initial.DN_N_inj);
-        results.push_back(Drho_rho_f/settings.derived.Drho_rho_inj);
-        results.push_back(ASD_ref.V.Get_Drho_rho_d()/settings.derived.Drho_rho_inj);
-        results.push_back((Drho_rho_f-(4.0/3.0)*DN_N_f)/settings.derived.Drho_rho_inj);
+        // from photon injection greens function paper [JC 2015 http://arxiv.org/abs/1506.06582]
+        results[k].JN  =ASD.V.Get_DN_N_tot()/settings.initial.DN_N_inj;
+        results[k].Jrho=ASD.V.Get_Drho_rho_tot()/Drho_rho_inj;
+        results[k].JrhoN=(ASD.V.Get_Drho_rho_tot()-(4.0/3.0)*ASD.V.Get_DN_N_tot())/Drho_rho_inj;
     }
 
     //==============================================================================================
@@ -917,11 +934,23 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
 }
 
 //==================================================================================================
+void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
+                                  Cosmos &cosm, Results_Data &results)
+{
+    vector<Results_Data> results_loc;
+    Solve_Thermalization_Problem(inp_SPDE, cosm, results_loc);
+
+    results=results_loc[0];
+    
+    return;
+}
+
+//==================================================================================================
 void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm)
 {
-    vector<double> results;
-    Solve_Thermalization_Problem(inp_SPDE, cosm, results);
-    
+    vector<Results_Data> results_loc;
+    Solve_Thermalization_Problem(inp_SPDE, cosm, results_loc);
+
     return;
 }
 

@@ -38,9 +38,11 @@ int compare_settings(vector<All_Runtime_Data> &ARD, vector<Comparisons> &choices
 //==================================================================================================
 int compare_PDE_kernel(vector<All_Runtime_Data> &ARD, bool shifted=0)
 {
-    vector<Comparisons> choices(2);
-    choices[0].mode="PDE"; choices[0].nx_fac=4.0;
+    vector<Comparisons> choices(3);
+    //choices[0].mode="PDE"; choices[0].nx_fac=4.0;
+    choices[0].mode="PDE-non-linear"; choices[0].nx_fac=8.0;
     choices[1].mode="exact"; choices[1].nx_fac=1.0;
+    choices[2].mode="PDE"; choices[2].nx_fac=8.0;
     //choices[1].mode="SS_C"; choices[1].nx_fac=1.0;
     //choices[1].mode="exact-Msc"; choices[1].nx_fac=1.0;
 
@@ -86,6 +88,14 @@ int convergence_npoints(vector<All_Runtime_Data> &ARD, string sel_mode="PDE", bo
     ARD[2].ASD.V.DH.init("Total Signal ("+sel_mode+", nfac=4, shifted)", shifted);
 
     return (int)ARD.size();
+}
+
+int single_case(vector<All_Runtime_Data> &ARD, string sel_mode="PDE", bool shifted=0)
+{
+    vector<Comparisons> choices(1);
+    choices[0].mode=sel_mode; choices[0].nx_fac=1.0;
+
+    return compare_settings(ARD, choices, shifted);
 }
 
 //==================================================================================================

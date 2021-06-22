@@ -291,7 +291,10 @@ void read_startup_data_parser(string filename,
 
     parser_read(pfc, "include collisions", ival, found, show_params);
     if(found) inp.SPDE_pars.def_PDE_vars.include_collisions=ival;
-    
+
+    parser_read(pfc, "solve DC emission integral", ival, found, show_params);
+    if(found) inp.SPDE_pars.def_PDE_vars.solve_Idc_integral=ival;
+
     //---------------------------------------------------------------------------------------------
     // annihilation cases
     //---------------------------------------------------------------------------------------------

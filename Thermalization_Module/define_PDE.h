@@ -69,6 +69,7 @@ struct initial_def_PDE_vars
                                  // 0: no collisions
                                  // 1: with collisions
                                  // [comment: not active if evolve_Xe=0]
+    bool solve_Idc_integral;     // to explicitly solve int x^4 n(1+n) dx for DC
     //==================================================================================
 
     // delta-function energy release around heating redshift z_h
@@ -120,6 +121,7 @@ struct initial_def_PDE_vars
         include_Lyc_absorption=0;
         evolve_Xe=0;
         include_collisions=0;
+        solve_Idc_integral=0;
         //
         f_h=z_h=0;
         f_ann=0.0;
@@ -154,6 +156,8 @@ struct initial_def_PDE_vars
         str << " emission/absorption mode= " << emission_mode << endl;
         str << " include Lyc absorption = " << include_Lyc_absorption << endl;
         str << " evolve Xe = " << evolve_Xe << endl;
+        str << " include collisions = " << include_collisions << endl;
+        str << " solve Idc integral = " << solve_Idc_integral << endl;
         //==============================================================================
         str << " f_h= " << f_h << " z_h= " << z_h << endl;
         str << " f_ann= " << f_ann << endl;
@@ -408,7 +412,7 @@ struct vars_PDE_def : Solution_Data
     //==============================================================================================
     // information about state of the solution
     //==============================================================================================
-    int nODE, neq;                    // number of ODEs. Usually this is 1 or 4
+    int nODE, nOAE, neq;                    // number of ODEs. Usually this is 1 or 4
     double Hz, Ne, NH, NHe, t_cos, dt_dz;
     double Np, NHI;
     double NHeI, NHeII, NHeIII;
@@ -427,7 +431,7 @@ struct vars_PDE_def : Solution_Data
     double rho, phi, Dphi, fe;        // Drho = rho - 1 available in Solution_Data
     double ye, Dye, ye_temp, Dye_temp, yg, yg_temp;
     
-    double G31, DG31, G21, DG21, I4, DI4;
+    double G31, DG31, G21, DG21, I4, DI4, Idc, DIdc;
     double H_DCBR, dH_DCBR_drho, rho_eq;
     
     //==============================================================================================
@@ -444,6 +448,7 @@ struct vars_PDE_def : Solution_Data
     // add Ci, Di for matter-photon emission processes to handle derivatives and integrals better
     //==============================================================================================
     vector<double> Asc, Bsc, Csc, Dsc, Esc, Fsc, fsc;
+    vector<double> Gdc, Gbr, Gtot;
     vector<double> Cem, Dem, dCem_drho, dDem_drho, dCem_dXi, dDem_dXi, dCemtemp, dDemtemp;
     vector<double> Int_w, Int_wx2, Int_wx3;  // weights for energy and number density integrals
 
@@ -460,9 +465,6 @@ struct vars_PDE_def : Solution_Data
     double dXHI1s_dz_phot, dXHeI1s_dz_phot, dXHeII1s_dz_phot;
     double dXHI1s_dz_phot_Drho, dXHeI1s_dz_phot_Drho, dXHeII1s_dz_phot_Drho;
 
-    double (*Gaunt)(double x, double Tg, double Te,
-                    double Np, double NHeII, double NHeIII);
-    
     //==============================================================================================
     // for acoustic damping problem (Jan 2012)
     //==============================================================================================
@@ -481,12 +483,13 @@ struct vars_PDE_def : Solution_Data
     //==============================================================================================
     vars_PDE_def() : Solution_Data()
     {
-        nODE=0;
+        nODE=nOAE=0;
         rho_pre=-1.0e+300;
         z_pre=XHI_pre=XHeI_pre=XHeII_pre=-1.0;
         inputs_set=0;
         dXHI1s_dz_phot=dXHeI1s_dz_phot=dXHeII1s_dz_phot=0.0;
         dXHI1s_dz_phot_Drho=dXHeI1s_dz_phot_Drho=dXHeII1s_dz_phot_Drho=0.0;
+        Idc=I4_Int_pl; DIdc=0.0;
     }
 
     //==============================================================================================
@@ -509,7 +512,7 @@ struct vars_PDE_def : Solution_Data
 
     void initialize_x_vars(string mode, bool show_mess);
     void initialize_distortion();
-    void reinitialize_vars_PDE_def(double zrein, vector<double> &ya, bool show_mess);
+    void reinitialize_vars_PDE_def(string mode, double zrein, vector<double> &ya, bool show_mess);
     
     //==============================================================================================
     // important functions for update
@@ -522,7 +525,8 @@ struct vars_PDE_def : Solution_Data
     void update_ye(double z, double Dz);
     void update_DGi_Integrals();          // energy and number integrals
     void update_Grace_info();             // to pass on info to Grace
-
+    void update_Gaunt_factors();
+    
     //==============================================================================================
     // access some variables
     //==============================================================================================
@@ -552,6 +556,19 @@ struct vars_PDE_def : Solution_Data
     //==============================================================================================
     double Get_Tg_eff_rho() const { return Get_Tg()*pow(1.0+Get_DG31_G31(), 0.25); }
 
+    double Get_DTg_Tg_eff_rho() const
+    {
+        double del=Get_DG31_G31();
+
+        if(fabs(del) < 1.0e-4)
+            return del/4.0*( 1.0-3.0/8.0*del*(1.0-7.0/12.0*del*(1.0-11.0/16.0*del)) );
+
+        return pow(1.0+del, 0.25)-1.0;
+    }
+
+    double Get_DTg_eff_rho() const // JC mod May, 2015
+    { return Get_Tg()*Get_DTg_Tg_eff_rho(); }
+
     //==============================================================================================
     // effective temperature with respect to N
     //==============================================================================================
@@ -562,7 +579,7 @@ struct vars_PDE_def : Solution_Data
         double del=Get_DG21_G21();
 
         if(fabs(del) < 1.0e-4)
-            return del/3.0*( 1.0-del/3.0*(1.0-del*5.0/27.0*(3.0-2.0*del)) );
+            return del/3.0*( 1.0-del/3.0*(1.0-5.0/9.0*del*(1.0-2.0/3.0*del)) );
 
         return pow(1.0+del, 1.0/3.0)-1.0;
     }
@@ -613,6 +630,11 @@ struct vars_PDE_def : Solution_Data
     double Get_DTg_rho_Tz_i() const { return DTg_rho_Tz_in; }
     double Get_DTg_N_Tz_i() const { return DTg_N_Tz_in; }
     double Get_DT_Tg_shift_tot() const { return DT_Tg_shift_tot; }
+
+    double Get_DN_N_shift() const { return 3.0*Get_DT_Tg_shift_tot(); }
+    double Get_Drho_rho_shift() const { return 4.0*Get_DT_Tg_shift_tot(); }
+    double Get_DN_N_tot() const { return 3.0*Get_DT_Tg_shift_tot()+Get_DG21_G21(); }
+    double Get_Drho_rho_tot() const { return 4.0*Get_DT_Tg_shift_tot()+Get_DG31_G31(); }
 
     // Ly-c net rate correction
     double Get_dXHI1s_dz_phot() const { return dXHI1s_dz_phot; }
@@ -743,7 +765,7 @@ struct Solver_data_setup
 
     vector<double> sigarr;
 
-    double Thg_old;                 // to define thresholds for updating the matrix
+    double Th_old;                 // to define thresholds for updating the matrix
 
     // scattering matrix (npx, npx) in explicit form
     vector<vector<double> > Msc;
@@ -765,7 +787,7 @@ struct Solver_data_setup
         sigarr.resize(npx);
         Msc.resize(npx, vector<double>(npx, 0.0));
 
-        Thg_old=1.0e+30;
+        Th_old=1.0e+30;
         kernel_eps=1.0e-8;
         znonrel=1.0e+4;
     }

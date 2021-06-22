@@ -313,12 +313,6 @@ void PDE_CODE_def_old(int neq, double z, vars_PDE_def &DEF, double *f, int col)
     double XHI=DEF.XHI, XHeI=DEF.XHeI, XHeII=DEF.XHeII;
 
     //==============================================================================================
-    // switch off DC emission at very late times
-    //==============================================================================================
-    if(z<2.0e+3 && (iV.emission_mode==0 || iV.emission_mode==2)) DEF.Gaunt=Gaunt_fac_BR;
-    if(z<2.0e+3 &&  iV.emission_mode==4) DEF.Gaunt=Gaunt_fac_BR_brpack;
-
-    //==============================================================================================
     // update time-dependent variables 
     //==============================================================================================
     if(DEF.rho_pre!=Drho || DEF.z_pre!=z ||
@@ -332,6 +326,7 @@ void PDE_CODE_def_old(int neq, double z, vars_PDE_def &DEF, double *f, int col)
         
         DEF.update_densities(z);
         DEF.update_temperatures(z);
+        DEF.update_Gaunt_factors();
         
         def_thermalization_old(z, DEF);
     }

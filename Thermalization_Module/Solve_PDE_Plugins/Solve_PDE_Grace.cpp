@@ -615,7 +615,11 @@ void plot_solution_DIx(int m,
 
         GracePrintf((graph+".s"+int_to_string(m)+" point %10.40f, %10.40f").c_str(), x, Dnx);
         if(print_sel=="Ix" && m==0)
-            GracePrintf((graph+".s5 point %10.40f, %10.40f").c_str(), x, npl*pow(x, 3)*270.0e+6);
+        {
+            double neq=nbb_func(x);
+            //double neq=nbb_func(x*SD.Grace_Teq_fac)/pow(SD.Grace_Teq_fac, 4);
+            GracePrintf((graph+".s5 point %10.40f, %10.40f").c_str(), x, neq*pow(x, 3)*270.0e+6);
+        }
     }
 
     if(Te_mode==9) free_spline_JC(mem);
