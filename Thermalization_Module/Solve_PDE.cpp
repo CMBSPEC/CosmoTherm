@@ -906,10 +906,12 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
 
         results[k].Jmu=compute_mu(ASD.V.x10(), ASD.V.Dnx10(), ARD[k].SI.Tg, ARD[k].SI.Te)/ASD.mu_x10;
         results[k].Jd =ASD.V.Get_Drho_rho_d()/Drho_rho_inj;
+        results[k].Jd_large=ASD.V.Get_Drho_rho_large_d()/Drho_rho_inj;
 
         // from photon injection greens function paper [JC 2015 http://arxiv.org/abs/1506.06582]
         results[k].JN  =ASD.V.Get_DN_N_tot()/settings.initial.DN_N_inj;
         results[k].Jrho=ASD.V.Get_Drho_rho_tot()/Drho_rho_inj;
+        results[k].Tg_fac=ASD.V.Get_Tg_fac();
         results[k].JrhoN=(ASD.V.Get_Drho_rho_tot()-(4.0/3.0)*ASD.V.Get_DN_N_tot())/Drho_rho_inj;
     }
 

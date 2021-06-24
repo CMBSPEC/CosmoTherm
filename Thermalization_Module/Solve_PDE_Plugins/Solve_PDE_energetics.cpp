@@ -42,7 +42,7 @@ double Solve_global_energetics(double zs, double ze, Cosmos &cosm,
         ofile.precision(16);
     }
 
-    double dz_z=1.0e-2;
+    double dz_z=1.0e-3;
     double zin=zs, zout, dz;
     do
     {
@@ -51,7 +51,7 @@ double Solve_global_energetics(double zs, double ze, Cosmos &cosm,
         //================================================================================
         dz=-dz_z*zin;
         zout=max(ze, zin+dz);
-        if(ze<=1.0 && zout-ze<1.0e-2) zout=ze;
+        if(ze<=1.0 && zout-ze<1.0e-3) zout=ze;
 
         //================================================================================
         // do time-step
@@ -163,7 +163,7 @@ double func_Solve_energetics(double *Drho_rho, void *p)
 //    ofstream ofile("./test.dat");
 //    ofile.precision(10);
     
-    double dz_z=1.0e-2;
+    double dz_z=1.0e-3;
     double zin=D.zs, zout, dz;
     do
     {
@@ -172,7 +172,7 @@ double func_Solve_energetics(double *Drho_rho, void *p)
         //================================================================================
         dz=-dz_z*zin;
         zout=max(D.ze, zin+dz);
-        if(D.ze<=1.0 && zout-D.ze<1.0e-2) zout=D.ze;
+        if(D.ze<=1.0 && zout-D.ze<1.0e-3) zout=D.ze;
 
         //================================================================================
         // do time-step

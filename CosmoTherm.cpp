@@ -262,12 +262,12 @@ void large_energy_loop_fX(const Parameters_from_initfile &pars, Cosmos &cosm)
     inputs_Solve_PDE SPDE_pars=pars.SPDE_pars;
     SPDE_pars.RP.Set_verbosity_PDE_Solver(pars.verbosity-1);
 
-    SPDE_pars.def_PDE_vars.heating_mode=2;
+    SPDE_pars.def_PDE_vars.heating_mode=3;
     //SPDE_pars.RP.Do_careful_initial_part();
     SPDE_pars.RP.Do_temperature_shift();
 
     int num_zX=10;
-    double zX_min= 2.0e+5, zX_max= 5.0e+6;
+    double zX_min= 2.0e+5, zX_max= 2.0e+7;
     double f=SPDE_pars.def_PDE_vars.f_X/SPDE_pars.def_PDE_vars.z_X; // using f_X = f*z_X
     SPDE_pars.ze=1.0e+4;
 
@@ -287,8 +287,9 @@ void large_energy_loop_fX(const Parameters_from_initfile &pars, Cosmos &cosm)
     for(int i_hl=0; i_hl<num_zX; i_hl++)
     {
         vector<Results_Data> results;
-        SPDE_pars.def_PDE_vars.z_X=     zX_arr[i_hl];
-        SPDE_pars.def_PDE_vars.f_X= f * zX_arr[i_hl];
+        SPDE_pars.def_PDE_vars.z_h=     zX_arr[i_hl];
+        //SPDE_pars.def_PDE_vars.f_h= 1e-1*f * zX_arr[i_hl];
+        SPDE_pars.def_PDE_vars.f_h=0.2;
         SPDE_pars.zs              = 5.0*zX_arr[i_hl];
         SPDE_pars.addname=".z_X_"+int_to_string(i_hl, 3)+pars.addname;
 
@@ -306,7 +307,9 @@ void large_energy_loop_fX(const Parameters_from_initfile &pars, Cosmos &cosm)
 
             ofile << results[k].Drho_rho_inj << " "
                   << results[k].Drho_rho_d << " "
-                  << results[k].Jd << " ";
+                  << results[k].Jd << " "
+                  << results[k].Tg_fac << " "
+                  << results[k].Jd_large << " " ;
         }
 
         cout << endl;
@@ -484,11 +487,11 @@ int main(int narg, char *args[])
     //=======================================================================================
     system("clear");
 
-    int numthreads=min(omp_get_max_threads(), 32);
-    string str_numthreads=int_to_string(numthreads);
-    system(("export OMP_NUM_THREADS="+str_numthreads).c_str());
-    setenv("OMP_NUM_THREADS", str_numthreads.c_str(), true);
-    omp_set_num_threads(numthreads);
+   // int numthreads=min(omp_get_max_threads(), 32);
+   // string str_numthreads=int_to_string(numthreads);
+   // system(("export OMP_NUM_THREADS="+str_numthreads).c_str());
+   // setenv("OMP_NUM_THREADS", str_numthreads.c_str(), true);
+   // omp_set_num_threads(numthreads);
 
     //=======================================================================================
     // preparing all arguments

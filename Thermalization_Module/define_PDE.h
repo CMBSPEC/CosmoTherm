@@ -547,6 +547,11 @@ struct vars_PDE_def : Solution_Data
 
     // fractional energy density in current distortion ONLY // TODO: check for large distortions
     double Get_Drho_rho_d() const { return (3.0*Get_DG31_G31()-4.0*Get_DG21_G21())/3.0; }
+    
+    //fractional energy density for large distortions
+    double Get_Drho_rho_large_d() const { return
+        pow((Get_Tg()/Get_Tz()),4.0)*((1.0+Get_DG31_G31())-pow((1.0+Get_DG21_G21()),4.0/3.0));
+    }
 
     // effective chemical potential mu=(3 DE_E-4DN_N)/kappa^c
     double Get_mueff() const { return (3.0*Get_DG31_G31()-4.0*Get_DG21_G21())/kappa_Int_pl; }

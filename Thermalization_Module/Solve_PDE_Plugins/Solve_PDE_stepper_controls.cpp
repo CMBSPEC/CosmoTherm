@@ -44,7 +44,7 @@ struct Step_Size_Data
         this->zs=zs; this->ze=ze;
         zin=zs; zout=zs;
         dz=0.0;
-        dz_z=3.0e-4;
+        dz_z=3.0e-5;
         dz_z_curr=dz_z;
         time_fac=2.0;
         Dzmin=1.0e-6; Dzmax=1.0;
