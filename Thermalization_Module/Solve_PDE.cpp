@@ -308,17 +308,20 @@ struct All_Runtime_Data
         double clear_fac=3.0;
 
         if(clear_jac_The==-1.0) clear_jac_The=The;
-        else if(1.5*clear_jac_The<=The || clear_jac_The/clear_fac>=The)
+        else if(ASD.mode.compare(0, 3, "PDE")!=0)
         {
-            clear_jac_The=The;
-            ODE_info.clear_Jacobian();
-            cout << " Clearing Jacobian at z= " << z << " (mode: '"<< ASD.mode << "')" << endl;
-        }
-        else if((1.0+z)<=(1.0+zs)/pow(clear_fac, clearstep) && ASD.mode.compare(0, 3, "PDE")!=0)
-        {
-            ODE_info.clear_Jacobian();
-            clearstep++;
-            cout << " Clearing Jacobian at z= " << z << " (mode: '"<< ASD.mode << "')" << endl;
+            if(1.5*clear_jac_The<=The || clear_jac_The/clear_fac>=The)
+            {
+                clear_jac_The=The;
+                ODE_info.clear_Jacobian();
+                cout << " Clearing Jacobian at z= " << z << " (mode: '"<< ASD.mode << "')" << endl;
+            }
+            else if((1.0+z)<=(1.0+zs)/pow(clear_fac, clearstep))
+            {
+                ODE_info.clear_Jacobian();
+                clearstep++;
+                cout << " Clearing Jacobian at z= " << z << " (mode: '"<< ASD.mode << "')" << endl;
+            }
         }
     }
 };
