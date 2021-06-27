@@ -487,11 +487,11 @@ int main(int narg, char *args[])
     //=======================================================================================
     system("clear");
 
-   // int numthreads=min(omp_get_max_threads(), 32);
-   // string str_numthreads=int_to_string(numthreads);
-   // system(("export OMP_NUM_THREADS="+str_numthreads).c_str());
-   // setenv("OMP_NUM_THREADS", str_numthreads.c_str(), true);
-   // omp_set_num_threads(numthreads);
+    int numthreads=min(omp_get_max_threads(), 32);
+    string str_numthreads=int_to_string(numthreads);
+    system(("export OMP_NUM_THREADS="+str_numthreads).c_str());
+    setenv("OMP_NUM_THREADS", str_numthreads.c_str(), true);
+    omp_set_num_threads(numthreads);
 
     //=======================================================================================
     // preparing all arguments
