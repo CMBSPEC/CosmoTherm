@@ -275,8 +275,8 @@ void compute_visibility(const Parameters_from_initfile &pars, Cosmos &cosm)
     SPDE_pars.def_PDE_vars.include_Hubble=0; // no Hubble cooling included
     SPDE_pars.ze=1.0e+4;
 
-    int num_zX=3;
-    double zX_min= 5.0e+6, zX_max= 2.0e+7;
+    int num_zX=30;
+    double zX_min= 5.0e+5, zX_max= 1.0e+7;
 
     vector<double> zX_arr(num_zX);
     init_xarr(zX_min, zX_max, &zX_arr[0], num_zX, 1, 0);

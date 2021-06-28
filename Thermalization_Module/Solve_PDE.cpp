@@ -609,7 +609,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     //----------------------------------------------------------------------------------------------
     // comparison of PDE treatments
     //----------------------------------------------------------------------------------------------
-    nSols=compare_PDE_treatments(ARD, print_sel, T_shift);
+    //nSols=compare_PDE_treatments(ARD, print_sel, T_shift);
     //nSols=compare_PDE_linear_nonlinear(ARD, print_sel, T_shift);
 
     //----------------------------------------------------------------------------------------------
@@ -627,7 +627,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     //----------------------------------------------------------------------------------------------
     // setup single case run
     //----------------------------------------------------------------------------------------------
-    //nSols=single_case(ARD, "exact", print_sel, T_shift);
+    nSols=single_case(ARD, "exact", print_sel, T_shift);
 
     //----------------------------------------------------------------------------------------------
     // reference set used for common info of all sets
