@@ -458,7 +458,7 @@ void write_title_string(double positionx, double positiony,
     }
     else if(Te_mode==3)
     {
-        command="\\4Quasi-instantaneous energy release";
+        command="\\4Quasi-instantaneous energy release (time)";
         strT << DEF.inputs.initial.f_h;
         strTb << DEF.inputs.initial.z_h;
         command+=" ( \\1f\\0\\s\\xd\\0\\N = " + strT.str() + " and ";
@@ -484,6 +484,14 @@ void write_title_string(double positionx, double positiony,
         strTb << DEF.inputs.initial.nrun;
         command+=" ( \\1n\\0\\sS\\0\\N = " + strT.str() + " and ";
         command+="\\1n\\0\\srun\\N = " + strTb.str() + " )";
+    }
+    else if(Te_mode==7)
+    {
+        command="\\4Quasi-instantaneous energy release (redshift)";
+        strT << DEF.inputs.initial.f_h;
+        strTb << DEF.inputs.initial.z_h;
+        command+=" ( \\1f\\0\\s\\xd\\0\\N = " + strT.str() + " and ";
+        command+="\\1z\\0\\sh\\N = " + strTb.str() + " )";
     }
     else if(Te_mode==9)
     {
