@@ -276,10 +276,10 @@ void compute_visibility(const Parameters_from_initfile &pars, Cosmos &cosm)
     SPDE_pars.ze=1.0e+4;
 
     int num_zX=30;
-    double zX_min= 5.0e+5, zX_max= 1.0e+7;
+    double zv_min= 5.0e+5, zv_max= 1.0e+7;
 
-    vector<double> zX_arr(num_zX);
-    init_xarr(zX_min, zX_max, &zX_arr[0], num_zX, 1, 0);
+    vector<double> zv_arr(num_zX);
+    init_xarr(zv_min, zv_max, &zv_arr[0], num_zX, 1, 0);
 
     string name=pars.path+"visibility"+pars.addname;
     ofstream ofile(name.c_str());
@@ -308,24 +308,26 @@ void compute_visibility(const Parameters_from_initfile &pars, Cosmos &cosm)
 
         if(SPDE_pars.def_PDE_vars.heating_mode==2)
         {
-            SPDE_pars.def_PDE_vars.z_X=     zX_arr[i_hl];
-            SPDE_pars.def_PDE_vars.f_X= f * zX_arr[i_hl];
-            SPDE_pars.zs              = 5.0*zX_arr[i_hl];
+            SPDE_pars.def_PDE_vars.z_X=     zv_arr[i_hl];
+            SPDE_pars.def_PDE_vars.f_X= f * zv_arr[i_hl];
+            SPDE_pars.zs              = 5.0*zv_arr[i_hl];
             SPDE_pars.addname=".z_X_"+int_to_string(i_hl, 3)+pars.addname;
+
+            ofile << zv_arr[i_hl] << " " << SPDE_pars.def_PDE_vars.f_X << " ";
         }
         else if(SPDE_pars.def_PDE_vars.heating_mode==3 || SPDE_pars.def_PDE_vars.heating_mode==7)
         {
-            SPDE_pars.def_PDE_vars.z_h=        zX_arr[i_hl];
-            SPDE_pars.zs              = fs_fac*zX_arr[i_hl];
+            SPDE_pars.def_PDE_vars.z_h=        zv_arr[i_hl];
+            SPDE_pars.zs              = fs_fac*zv_arr[i_hl];
             SPDE_pars.addname=".z_h_"+int_to_string(i_hl, 3)+pars.addname;
+            
+            ofile << zv_arr[i_hl] << " " << SPDE_pars.def_PDE_vars.f_h << " ";
         }
 
         //===========================================================================
         // CosmoTherm call
         //===========================================================================
         Solve_Thermalization_Problem(SPDE_pars, cosm, results);
-
-        ofile << zX_arr[i_hl] << " " << SPDE_pars.def_PDE_vars.f_X << " ";
 
         for(int k=0; k<(int)results.size(); k++)
         {
