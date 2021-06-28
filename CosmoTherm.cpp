@@ -254,32 +254,44 @@ void run_CosmoTherm_default(const Parameters_from_initfile &pars, Cosmos &cosm)
 
 //==================================================================================================
 //
-// run-mode for large energy release with varying f_X but fixed z_X
+// run-mode to compute distortion visibility for large energy release cases [added SKA&JC]
 //
 //==================================================================================================
-void large_energy_loop_fX(const Parameters_from_initfile &pars, Cosmos &cosm)
+void compute_visibility(const Parameters_from_initfile &pars, Cosmos &cosm)
 {
     inputs_Solve_PDE SPDE_pars=pars.SPDE_pars;
     SPDE_pars.RP.Set_verbosity_PDE_Solver(pars.verbosity-1);
 
-    SPDE_pars.def_PDE_vars.heating_mode=3;
-    //SPDE_pars.RP.Do_careful_initial_part();
+    if(!(SPDE_pars.def_PDE_vars.heating_mode==2 || SPDE_pars.def_PDE_vars.heating_mode==3))
+        throw_error("compute_visibility", "please choose heating mode == 2 or 3", 1);
+
+    SPDE_pars.RP.Do_careful_initial_part();
     SPDE_pars.RP.Do_temperature_shift();
+    SPDE_pars.def_PDE_vars.include_Hubble=0; // no Hubble cooling included
+    SPDE_pars.ze=1.0e+4;
 
     int num_zX=3;
     double zX_min= 5.0e+6, zX_max= 2.0e+7;
-    double f=SPDE_pars.def_PDE_vars.f_X/SPDE_pars.def_PDE_vars.z_X; // using f_X = f*z_X
-    SPDE_pars.ze=1.0e+4;
 
     vector<double> zX_arr(num_zX);
     init_xarr(zX_min, zX_max, &zX_arr[0], num_zX, 1, 0);
 
-    string name=pars.path+"large_distortions"+pars.addname;
+    string name=pars.path+"visibility"+pars.addname;
     ofstream ofile(name.c_str());
     ofile.precision(10);
 
-    ofile << "# using fX = f * zX with f = " << f << " ze = " << SPDE_pars.ze << endl;
-    ofile << "# 1:zX" << "\t2:Drho_rho_in" << "\t3:Drho_rho_d" << "\t4:Jd";
+    //===============================================================================
+    // using f_X = f*z_X to set total distortion level
+    //===============================================================================
+    double f=SPDE_pars.def_PDE_vars.f_X/SPDE_pars.def_PDE_vars.z_X;
+
+    if(SPDE_pars.def_PDE_vars.heating_mode==2)
+        ofile << "# using fX = f * zX with f = " << f << " ze = " << SPDE_pars.ze << endl;
+    else if(SPDE_pars.def_PDE_vars.heating_mode==3)
+        ofile << "# using fh = " << SPDE_pars.def_PDE_vars.f_h << " ze = " << SPDE_pars.ze << endl;
+
+    ofile << "# 1:z_X/z_h" << "\t2:Drho_rho_inj" << "\t3:Drho_rho_d"
+                           << "\t4:Jd" << "\t5:Tg_fac" << "\t6:Jd_large";
 
     //===============================================================================
     // output spectral distortion visibility function
@@ -287,14 +299,20 @@ void large_energy_loop_fX(const Parameters_from_initfile &pars, Cosmos &cosm)
     for(int i_hl=0; i_hl<num_zX; i_hl++)
     {
         vector<Results_Data> results;
-//        SPDE_pars.def_PDE_vars.z_X=     zX_arr[i_hl];
-//        SPDE_pars.def_PDE_vars.f_X= f * zX_arr[i_hl];
-//        SPDE_pars.zs              = 5.0*zX_arr[i_hl];
 
-        SPDE_pars.def_PDE_vars.z_h=     zX_arr[i_hl];
-        SPDE_pars.def_PDE_vars.f_h= 0.2;
-        SPDE_pars.zs              = 1.3*zX_arr[i_hl];
-        SPDE_pars.addname=".z_X_"+int_to_string(i_hl, 3)+pars.addname;
+        if(SPDE_pars.def_PDE_vars.heating_mode==2)
+        {
+            SPDE_pars.def_PDE_vars.z_X=     zX_arr[i_hl];
+            SPDE_pars.def_PDE_vars.f_X= f * zX_arr[i_hl];
+            SPDE_pars.zs              = 5.0*zX_arr[i_hl];
+            SPDE_pars.addname=".z_X_"+int_to_string(i_hl, 3)+pars.addname;
+        }
+        else if(SPDE_pars.def_PDE_vars.heating_mode==3)
+        {
+            SPDE_pars.def_PDE_vars.z_h=     zX_arr[i_hl];
+            SPDE_pars.zs              = 1.1*zX_arr[i_hl];
+            SPDE_pars.addname=".z_h_"+int_to_string(i_hl, 3)+pars.addname;
+        }
 
         //===========================================================================
         // CosmoTherm call
@@ -561,9 +579,9 @@ int main(int narg, char *args[])
     // large energy release with loop over fX but fixed zX
     //
     //=======================================================================================
-    else if(parameters.runmode=="large_energy_fX")
+    else if(parameters.runmode=="visibility")
 
-        large_energy_loop_fX(parameters, cosmos);
+        compute_visibility(parameters, cosmos);
 
     //=======================================================================================
     //
