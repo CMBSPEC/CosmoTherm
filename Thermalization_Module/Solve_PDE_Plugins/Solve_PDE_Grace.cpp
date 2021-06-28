@@ -4,7 +4,6 @@
 #include <grace_np.h>
 
 bool small_canvas=0;
-string print_sel="Ix"; // "DIx"; // "mu"
 
 //==================================================================================================
 // set x and y axis label and tick sizes
@@ -312,7 +311,7 @@ void prepare_Grace_high_frequency(double xmax)
 //==================================================================================================
 // grace output
 //==================================================================================================
-void prepare_Grace_normal_runs(double xmin, double xmax)
+void prepare_Grace_normal_runs(double xmin, double xmax, string print_sel)
 {
     GracePrintf("ARRANGE(2, 1, 0.12, 0.1, 0.08)");
 
@@ -377,7 +376,8 @@ void prepare_Grace_normal_runs(double xmin, double xmax)
 //==================================================================================================
 void prepare_Grace(bool write_to_disk,
                    const inputs_def_PDE &inputs,
-                   double xmin, double xmax)
+                   double xmin, double xmax,
+                   string print_sel="DIx")
 {
     string canv_size=(small_canvas ? "1100x780" : "2880x15000");
     
@@ -417,7 +417,7 @@ void prepare_Grace(bool write_to_disk,
     if(xmax>160.0 && inputs.initial.include_photon_injection_decay)
         prepare_Grace_high_frequency(xmax);
     
-    else prepare_Grace_normal_runs(xmin, xmax);
+    else prepare_Grace_normal_runs(xmin, xmax, print_sel);
     
     return;
 }
@@ -604,17 +604,18 @@ void plot_solution_DIx(int m,
             //======================================================================================
             // shift by number conservation if requested [JC mod Oct 13th, 2013]
             //======================================================================================
-            Dnx+=(SD.DH.remove_DT && print_sel!="Ix" ? temperature_shift(x, SD.Grace_DTg_Tg_eff_N) : 0.0);
+            Dnx+=(SD.DH.remove_DT && SD.DH.print_sel!="Ix" ?
+                  temperature_shift(x, SD.Grace_DTg_Tg_eff_N) : 0.0);
         }
 
-        if(print_sel=="Ix") Dnx+=npl;
+        if(SD.DH.print_sel=="Ix") Dnx+=npl;
 
         Dnx*=pow(x, 3); // DIx=x^3 Dnx
         Dnx*=270.0e+6;  // 270e+6 is conversion to Jy/sr
         Dnx*=scale;
 
         GracePrintf((graph+".s"+int_to_string(m)+" point %10.40f, %10.40f").c_str(), x, Dnx);
-        if(print_sel=="Ix" && m==0)
+        if(SD.DH.print_sel=="Ix" && m==0)
         {
             double neq=nbb_func(x);
             //double neq=nbb_func(x*SD.Grace_Teq_fac)/pow(SD.Grace_Teq_fac, 4);
@@ -708,7 +709,7 @@ void plot_solution_DT(int m,
 //        double xxx=xarr[i];
 //
 //        //==========================================================================================
-//        if(print_sel=="mu")
+//        if(SD.DH.print_sel=="mu")
 //        {
 //            double mucorr=compute_mu(xxx,
 //                                     yarr[i]+temperature_shift(xxx, DelTeffN),
@@ -834,7 +835,7 @@ void output_Grace_high_frequency_case(double zout, bool write_to_disk,
     //==============================================================================================
     for(int i=0; i<numSols; i++)
     {
-        if(print_sel=="DIx")
+        if(Sols[i]->DH.print_sel=="DIx")
         {
             plot_solution_DIx(i, *Sols[i], scale[i], Te_mode, "G0");
             plot_solution_DIx(i, *Sols[i], scale[i], Te_mode, "G2");
@@ -979,12 +980,14 @@ void output_Grace_normal_output(double zout, bool write_to_disk,
     //==============================================================================================
     for(int i=0; i<numSols; i++)
     {
-        if(print_sel=="DIx" || print_sel=="Ix") plot_solution_DIx(i, *Sols[i], scale[i], Te_mode);
-        //else if(print_sel=="mu") plot_solution_mu();
+        if(Sols[i]->DH.print_sel=="DIx" ||
+           Sols[i]->DH.print_sel=="Ix")
+            plot_solution_DIx(i, *Sols[i], scale[i], Te_mode);
+        //else if(Sols[i]->DH.print_sel=="mu") plot_solution_mu();
     }
 
     GracePrintf("FOCUS G0");
-    if(print_sel!="Ix") GracePrintf("AUTOSCALE YAXES");
+    if(Sols[0]->DH.print_sel!="Ix") GracePrintf("AUTOSCALE YAXES");
 
     //==============================================================================================
     // temperature part

@@ -266,8 +266,8 @@ void large_energy_loop_fX(const Parameters_from_initfile &pars, Cosmos &cosm)
     //SPDE_pars.RP.Do_careful_initial_part();
     SPDE_pars.RP.Do_temperature_shift();
 
-    int num_zX=10;
-    double zX_min= 2.0e+5, zX_max= 2.0e+7;
+    int num_zX=3;
+    double zX_min= 5.0e+6, zX_max= 2.0e+7;
     double f=SPDE_pars.def_PDE_vars.f_X/SPDE_pars.def_PDE_vars.z_X; // using f_X = f*z_X
     SPDE_pars.ze=1.0e+4;
 
@@ -287,10 +287,13 @@ void large_energy_loop_fX(const Parameters_from_initfile &pars, Cosmos &cosm)
     for(int i_hl=0; i_hl<num_zX; i_hl++)
     {
         vector<Results_Data> results;
+//        SPDE_pars.def_PDE_vars.z_X=     zX_arr[i_hl];
+//        SPDE_pars.def_PDE_vars.f_X= f * zX_arr[i_hl];
+//        SPDE_pars.zs              = 5.0*zX_arr[i_hl];
+
         SPDE_pars.def_PDE_vars.z_h=     zX_arr[i_hl];
-        //SPDE_pars.def_PDE_vars.f_h= 1e-1*f * zX_arr[i_hl];
-        SPDE_pars.def_PDE_vars.f_h=0.2;
-        SPDE_pars.zs              = 5.0*zX_arr[i_hl];
+        SPDE_pars.def_PDE_vars.f_h= 0.2;
+        SPDE_pars.zs              = 1.3*zX_arr[i_hl];
         SPDE_pars.addname=".z_X_"+int_to_string(i_hl, 3)+pars.addname;
 
         //===========================================================================

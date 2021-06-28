@@ -25,7 +25,7 @@
 struct Data_handling
 {
     string tag;
-    string print_sel;
+    string print_sel;  // "DIx" or "Ix" or "mu"
 
     bool rescale;
     bool remove_DT;
@@ -34,14 +34,16 @@ struct Data_handling
     Data_handling()
     {
         tag="please name dataset";
+        print_sel="DIx";
         rescale=0;
         remove_DT=0;
         auto_scale_full=0;
     }
 
-    void init(string tag, bool remove_DT, bool auto_scale_full=0)
+    void init(string tag, string print_sel, bool remove_DT, bool auto_scale_full=0)
     {
         this->tag=tag;
+        this->print_sel=print_sel;
         this->remove_DT=remove_DT;
         this->auto_scale_full=auto_scale_full;
         return;
@@ -51,6 +53,7 @@ struct Data_handling
     {
         cout << " Data_handling::" << endl;
         cout << " tag= " << tag << endl;
+        cout << " print_sel = " << print_sel << endl;
         cout << " rescale = " << rescale << endl;
         cout << " remove_DT= " << remove_DT << " auto_scale_full= " << auto_scale_full << endl;
         return;

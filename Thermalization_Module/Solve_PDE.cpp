@@ -602,29 +602,31 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     // Request various solutions
     //==============================================================================================
     int nSols=0;
+    string print_sel="DIx";
+    bool T_shift=1;
     vector<All_Runtime_Data> ARD;
 
     //----------------------------------------------------------------------------------------------
     // comparison of PDE treatments
     //----------------------------------------------------------------------------------------------
-    //nSols=compare_PDE_treatments(ARD, 1);
-    nSols=compare_PDE_linear_nonlinear(ARD, 1);
+    //nSols=compare_PDE_treatments(ARD, print_sel, T_shift);
+    //nSols=compare_PDE_linear_nonlinear(ARD, print_sel, T_shift);
 
     //----------------------------------------------------------------------------------------------
     // standard comparisons of PDE and kernel
     //----------------------------------------------------------------------------------------------
-    //nSols=compare_PDE_kernel(ARD, 1);
+    nSols=compare_PDE_kernel(ARD, print_sel, T_shift);
 
     //----------------------------------------------------------------------------------------------
     // convergence study for # of x points
     //----------------------------------------------------------------------------------------------
-    //nSols=convergence_npoints(ARD, "PDE", 1);
-    //nSols=convergence_npoints(ARD, "exact", 1);
+    //nSols=convergence_npoints(ARD, "PDE", print_sel, T_shift);
+    //nSols=convergence_npoints(ARD, "exact", print_sel, T_shift);
 
     //----------------------------------------------------------------------------------------------
     // setup single case run
     //----------------------------------------------------------------------------------------------
-    //nSols=single_case(ARD, "exact", 1);
+    //nSols=single_case(ARD, "exact", print_sel, T_shift);
 
     //----------------------------------------------------------------------------------------------
     // reference set used for common info of all sets
@@ -707,7 +709,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     // output to grace (JPEG)
     //==============================================================================================
 #ifdef GRACE_DEFINED
-    if(output_GRACE) prepare_Grace(write_JPEG_GRACE, settings, 1.0e-4, ASD_ref.V.x.back());
+    if(output_GRACE) prepare_Grace(write_JPEG_GRACE, settings, 1.0e-4, ASD_ref.V.x.back(), print_sel);
 
     if(output_GRACE && GraceIsOpen())
 
