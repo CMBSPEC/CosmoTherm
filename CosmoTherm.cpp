@@ -262,11 +262,16 @@ void compute_visibility(const Parameters_from_initfile &pars, Cosmos &cosm)
     inputs_Solve_PDE SPDE_pars=pars.SPDE_pars;
     SPDE_pars.RP.Set_verbosity_PDE_Solver(pars.verbosity-1);
 
-    if(!(SPDE_pars.def_PDE_vars.heating_mode==2 || SPDE_pars.def_PDE_vars.heating_mode==3))
-        throw_error("compute_visibility", "please choose heating mode == 2 or 3", 1);
+    if(!(SPDE_pars.def_PDE_vars.heating_mode==2 ||
+         SPDE_pars.def_PDE_vars.heating_mode==3 ||
+         SPDE_pars.def_PDE_vars.heating_mode==7))
+        throw_error("compute_visibility", "please choose heating mode == 2, 3 or 7", 1);
 
-    SPDE_pars.RP.Do_careful_initial_part();
+    SPDE_pars.RP.No_careful_initial_part();
+    //SPDE_pars.RP.Do_careful_initial_part();
     SPDE_pars.RP.Do_temperature_shift();
+    SPDE_pars.RP.no_overshooting();
+    SPDE_pars.RP.eps_thresh=0.001;           // it turns out to be very important at high z
     SPDE_pars.def_PDE_vars.include_Hubble=0; // no Hubble cooling included
     SPDE_pars.ze=1.0e+4;
 
@@ -284,10 +289,11 @@ void compute_visibility(const Parameters_from_initfile &pars, Cosmos &cosm)
     // using f_X = f*z_X to set total distortion level
     //===============================================================================
     double f=SPDE_pars.def_PDE_vars.f_X/SPDE_pars.def_PDE_vars.z_X;
+    double fs_fac=SPDE_pars.def_PDE_vars.heating_mode==3 ? 1.1 : 1.01;
 
     if(SPDE_pars.def_PDE_vars.heating_mode==2)
         ofile << "# using fX = f * zX with f = " << f << " ze = " << SPDE_pars.ze << endl;
-    else if(SPDE_pars.def_PDE_vars.heating_mode==3)
+    else if(SPDE_pars.def_PDE_vars.heating_mode==3 || SPDE_pars.def_PDE_vars.heating_mode==7)
         ofile << "# using fh = " << SPDE_pars.def_PDE_vars.f_h << " ze = " << SPDE_pars.ze << endl;
 
     ofile << "# 1:z_X/z_h" << "\t2:Drho_rho_inj" << "\t3:Drho_rho_d"
@@ -307,10 +313,10 @@ void compute_visibility(const Parameters_from_initfile &pars, Cosmos &cosm)
             SPDE_pars.zs              = 5.0*zX_arr[i_hl];
             SPDE_pars.addname=".z_X_"+int_to_string(i_hl, 3)+pars.addname;
         }
-        else if(SPDE_pars.def_PDE_vars.heating_mode==3)
+        else if(SPDE_pars.def_PDE_vars.heating_mode==3 || SPDE_pars.def_PDE_vars.heating_mode==7)
         {
-            SPDE_pars.def_PDE_vars.z_h=     zX_arr[i_hl];
-            SPDE_pars.zs              = 1.1*zX_arr[i_hl];
+            SPDE_pars.def_PDE_vars.z_h=        zX_arr[i_hl];
+            SPDE_pars.zs              = fs_fac*zX_arr[i_hl];
             SPDE_pars.addname=".z_h_"+int_to_string(i_hl, 3)+pars.addname;
         }
 

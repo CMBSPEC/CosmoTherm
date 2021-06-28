@@ -44,10 +44,10 @@ struct Step_Size_Data
         this->zs=zs; this->ze=ze;
         zin=zs; zout=zs;
         dz=0.0;
-        dz_z=3.0e-5;
+        dz_z=1.0e-4;
         dz_z_curr=dz_z;
         time_fac=2.0;
-        Dzmin=1.0e-6; Dzmax=1.0;
+        Dzmin=1.0e-8; Dzmax=1.0;
         zcrit=ze;
     }
 
@@ -278,7 +278,7 @@ void reset_CMB_temperature(const Solver_Run_parameters &RP,
     //==============================================================================================
     // shift reference spectrum from Tg-->Te
     //==============================================================================================
-    bool show_mess=(RP.show_messages>=1 ? 1 : 0);
+    bool show_mess=(RP.show_messages>=0 ? 1 : 0);
     ASD.V.reinitialize_vars_PDE_def(ASD.mode, Sz.z, Sz.y, show_mess);
 
     //==============================================================================================

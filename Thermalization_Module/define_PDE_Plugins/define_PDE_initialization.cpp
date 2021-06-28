@@ -479,14 +479,14 @@ void vars_PDE_def::initialize_x_vars(string mode, bool show_mess)
     //==============================================================================================
     init_PDE_Solver(x, PDE_D);             // TODO: check if using dn/dlnx and d^2n/dlnx^2 is better
 
-//    if(mode.compare(0, 3, "PDE")!=0) // explicitly compute integral weights
-//    {
+    if(mode.compare(0, 3, "PDE")!=0) // explicitly compute integral weights
+    {
         //Integral_weights_trapz(x, PDE_D.LG.Int_li);
         //Integral_weights(x, PDE_D.LG.Int_li);
         //Integral_weights_logx(x, PDE_D.LG.Int_li);
         //compute_all_Lagrange_Polynomial_weights(4, x, PDE_D.LG.Int_li);
         compute_all_Lagrange_Polynomial_weights(5, x, PDE_D.LG.Int_li, weight_func);
-//    }
+    }
     
     initialze_PDE_Integral_weights(*this, x, PDE_D.LG.Int_li);
 
@@ -494,7 +494,8 @@ void vars_PDE_def::initialize_x_vars(string mode, bool show_mess)
 }
 
 //==================================================================================================
-void vars_PDE_def::reinitialize_vars_PDE_def(string mode, double zrein, vector<double> &ya, bool show_mess)
+void vars_PDE_def::reinitialize_vars_PDE_def(string mode, double zrein,
+                                             vector<double> &ya, bool show_mess)
 {
     //==============================================================================================
     // temperature solutions at zrein

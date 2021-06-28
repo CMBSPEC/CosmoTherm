@@ -311,8 +311,9 @@ void read_startup_data_parser(string filename,
     //---------------------------------------------------------------------------------------------
     // decaying particle cases
     //---------------------------------------------------------------------------------------------
-    if(inp.SPDE_pars.def_PDE_vars.heating_mode==2 || inp.SPDE_pars.def_PDE_vars.heating_mode==8 ||
-       inp.runmode=="large_energy_fX")
+    if(inp.SPDE_pars.def_PDE_vars.heating_mode==2 ||
+       inp.SPDE_pars.def_PDE_vars.heating_mode==8 ||
+       inp.runmode=="visibility")
     {
         parser_read(pfc, "f_X", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.f_X=dval;
@@ -324,7 +325,9 @@ void read_startup_data_parser(string filename,
     //---------------------------------------------------------------------------------------------
     // delta-function energy release around heating redshift z_h
     //---------------------------------------------------------------------------------------------
-    if(inp.SPDE_pars.def_PDE_vars.heating_mode==3 || inp.runmode=="Greens")
+    if(inp.SPDE_pars.def_PDE_vars.heating_mode==3 ||
+       inp.runmode=="Greens" ||
+       inp.runmode=="visibility")
     {
         parser_read(pfc, "f_h", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.f_h=dval;
@@ -363,7 +366,7 @@ void read_startup_data_parser(string filename,
     //---------------------------------------------------------------------------------------------
     // constant initialization for mu
     //---------------------------------------------------------------------------------------------
-    if(inp.SPDE_pars.def_PDE_vars.heating_mode==7)
+    if(inp.SPDE_pars.def_PDE_vars.heating_mode==7 && inp.runmode!="visibility")
     {
         parser_read(pfc, "initial mu-parameter", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.mu_in=dval;

@@ -303,7 +303,7 @@ struct All_Runtime_Data
         SI.update(SSD.zout, ASD.V);
     }
 
-    void check_clear_Jacobian(double zs, double z, double The)
+    void check_clear_Jacobian(double zs, double z, double The, bool show=0)
     {
         double clear_fac=3.0;
 
@@ -314,13 +314,13 @@ struct All_Runtime_Data
             {
                 clear_jac_The=The;
                 ODE_info.clear_Jacobian();
-                cout << " Clearing Jacobian at z= " << z << " (mode: '"<< ASD.mode << "')" << endl;
+                if(show) cout << " Clearing Jacobian at z= " << z << " (mode: '"<< ASD.mode << "')" << endl;
             }
             else if((1.0+z)<=(1.0+zs)/pow(clear_fac, clearstep))
             {
                 ODE_info.clear_Jacobian();
                 clearstep++;
-                cout << " Clearing Jacobian at z= " << z << " (mode: '"<< ASD.mode << "')" << endl;
+                if(show) cout << " Clearing Jacobian at z= " << z << " (mode: '"<< ASD.mode << "')" << endl;
             }
         }
     }
@@ -452,7 +452,7 @@ void All_Runtime_Data::advance_solution(const Solver_Run_parameters &RP,
     update_errors(SSD.zin, ASD.V, tols, ODE_info);
 
     // clear Jacobian from time to time as it becomes more and more sparse
-    check_clear_Jacobian(inp_SPDE.zs, SSD.zin, ASD.V.Th_e);
+    check_clear_Jacobian(inp_SPDE.zs, SSD.zin, ASD.V.Th_e, RP.show_messages>=0 ? 1:0);
 
     //================================================================================
     //
@@ -495,11 +495,11 @@ void All_Runtime_Data::advance_solution(const Solver_Run_parameters &RP,
 //    heating_mode==0: no extra heating;
 //    heating_mode==1: DM annihilation;
 //    heating_mode==2: decaying particles;
-//    heating_mode==3: quasi-instantaneous injection
+//    heating_mode==3: quasi-instantaneous injection (Gaussian in cosmic time)
 //    heating_mode==4: damping of acoustic waves;
 //    heating_mode==5: tabulated energy injection history
 //    heating_mode==6: const mu=1.4 Drho/rho at zi
-//    heating_mode==7: delta-function energy release to determine Greens-function
+//    heating_mode==7: delta-function energy release to determine Greens-function (Gaussian in z)
 //    heating_mode==8: open mode at this point
 //    heating_mode==9: photon injection Greens function with initial setting
 //
@@ -609,17 +609,18 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     //----------------------------------------------------------------------------------------------
     // comparison of PDE treatments
     //----------------------------------------------------------------------------------------------
-    //nSols=compare_PDE_treatments(ARD, print_sel, T_shift);
+    nSols=compare_PDE_treatments(ARD, print_sel, T_shift);
     //nSols=compare_PDE_linear_nonlinear(ARD, print_sel, T_shift);
 
     //----------------------------------------------------------------------------------------------
     // standard comparisons of PDE and kernel
     //----------------------------------------------------------------------------------------------
-    nSols=compare_PDE_kernel(ARD, print_sel, T_shift);
+    //nSols=compare_PDE_kernel(ARD, print_sel, T_shift);
 
     //----------------------------------------------------------------------------------------------
     // convergence study for # of x points
     //----------------------------------------------------------------------------------------------
+    //nSols=convergence_npoints(ARD, "PDE-non-linear", print_sel, T_shift);
     //nSols=convergence_npoints(ARD, "PDE", print_sel, T_shift);
     //nSols=convergence_npoints(ARD, "exact", print_sel, T_shift);
 

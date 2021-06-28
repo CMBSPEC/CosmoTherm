@@ -199,11 +199,11 @@ struct Results_Data
 //    heating_mode==0: no extra heating;
 //    heating_mode==1: DM annihilation;
 //    heating_mode==2: decaying particles;
-//    heating_mode==3: quasi-instantaneous injection
+//    heating_mode==3: quasi-instantaneous injection (Gaussian in cosmic time)
 //    heating_mode==4: damping of acoustic waves;
 //    heating_mode==5: tabulated energy injection history
 //    heating_mode==6: const mu=1.4 Drho/rho at zi
-//    heating_mode==7: delta-function energy release to determine Greens-function
+//    heating_mode==7: delta-function energy release to determine Greens-function (Gaussian in z)
 //    heating_mode==8: open mode at this point
 //    heating_mode==9: photon injection Greens function with initial setting
 //
