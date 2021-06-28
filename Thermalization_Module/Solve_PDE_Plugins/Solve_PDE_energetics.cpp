@@ -13,7 +13,7 @@ double Solve_global_energetics(double zs, double ze, Cosmos &cosm,
 
     vars_PDE_def DEF;
     double Drho_rho=1.0e+300;
-    DEF.init(zs, ze, cosm, startup, Drho_rho, 0, 1);
+    DEF.init(zs, ze, cosm, startup, Drho_rho, 0, 0);
 
     int neq=6;
     ODE_solver_Solution Sz_e(neq);
@@ -42,7 +42,7 @@ double Solve_global_energetics(double zs, double ze, Cosmos &cosm,
         ofile.precision(16);
     }
 
-    double dz_z=1.0e-3;
+    double dz_z=5.0e-4;
     double zin=zs, zout, dz;
     do
     {
@@ -58,7 +58,7 @@ double Solve_global_energetics(double zs, double ze, Cosmos &cosm,
         //================================================================================
         // comment JC: might have to do finer resolution for Greens function cases
         //================================================================================
-        ODE_Solver_Solve_history(zin, zout, 1.0e-8*zin, 0.2*fabs(zin-ze), Sz_e, ODE_Solver_info_PDE_e);
+        ODE_Solver_Solve_history(zin, zout, 1.0e-8*zin, fabs(zin-ze), Sz_e, ODE_Solver_info_PDE_e);
 
         if(write_file)
         {
@@ -163,7 +163,7 @@ double func_Solve_energetics(double *Drho_rho, void *p)
 //    ofstream ofile("./test.dat");
 //    ofile.precision(10);
     
-    double dz_z=1.0e-3;
+    double dz_z=5.0e-4;
     double zin=D.zs, zout, dz;
     do
     {
@@ -179,7 +179,7 @@ double func_Solve_energetics(double *Drho_rho, void *p)
         //================================================================================
         // comment JC: might have to do finer resolution for Greens function cases
         //================================================================================
-        ODE_Solver_Solve_history(zin, zout, 1.0e-8*zin, 0.2*fabs(zin-D.ze), Sz_e, ODE_Solver_info_PDE_e);
+        ODE_Solver_Solve_history(zin, zout, 1.0e-8*zin, fabs(zin-D.ze), Sz_e, ODE_Solver_info_PDE_e);
 
         zin=zout;
 
