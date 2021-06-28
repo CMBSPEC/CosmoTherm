@@ -184,7 +184,7 @@ double func_Solve_energetics(double *Drho_rho, void *p)
         zin=zout;
 
 //        ofile << zout << " " << Sz_e.y[0]/(1.0+zout) << " " << Sz_e.y[1] << " "
-//              << Sz_e.y[1]+D.cosm->rho_g_g_cm3(0.0)*pow(DEF.Tg_fac, 4) << " " << D.cosm->rho_g_g_cm3(0.0)<< endl;
+//              << Sz_e.y[1]+D.cosm->rho_g_g_cm3(0.0)*pow(DEF.Tg_Tz, 4) << " " << D.cosm->rho_g_g_cm3(0.0)<< endl;
     }
     while(zout>D.ze);
 
@@ -192,7 +192,7 @@ double func_Solve_energetics(double *Drho_rho, void *p)
     Sz_e.clear(); tols_e.clear();
 
     double rho_CMB_fin=D.cosm->rho_g_g_cm3(zout);
-    double rho_g_ref_fin  =rho_CMB_fin*pow(DEF.Tg_fac, 4);
+    double rho_g_ref_fin  =rho_CMB_fin*pow(DEF.Tg_Tz, 4);
     double Drho_g=Sz_e.y[1]*pow(1.0+zout, 4)+rho_g_ref_fin-rho_CMB_fin; // this is the total Drho_g
     double Drho_rhoCMB=Drho_g/rho_CMB_fin;
     double Drho_rhoin =Drho_g/rho_g_ref_fin;
@@ -200,11 +200,11 @@ double func_Solve_energetics(double *Drho_rho, void *p)
     if(D.show) cout << " func_Solve_energetics:: called with Drho/rho = " << *Drho_rho
                     << " Got Drho/rho_in = " << Drho_rhoin
                     << " and Drho/rho_CMB = " << Drho_rhoCMB
-                    << " DTeff/TCMB " << DEF.Tg_fac-1.0 << endl;
+                    << " DTeff/TCMB " << DEF.Tg_Tz-1.0 << endl;
     //wait_f_r();
 //    ofile.close();
 
-    return Sz_e.y[1]+D.cosm->rho_g_g_cm3(0.0)*pow(DEF.Tg_fac, 4)-D.cosm->rho_g_g_cm3(0.0);
+    return Sz_e.y[1]+D.cosm->rho_g_g_cm3(0.0)*pow(DEF.Tg_Tz, 4)-D.cosm->rho_g_g_cm3(0.0);
     //return *Drho_rho-Drho_rhoin; // these should start to agree if everything is done correctly
 }
 

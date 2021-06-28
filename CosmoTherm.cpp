@@ -297,7 +297,7 @@ void compute_visibility(const Parameters_from_initfile &pars, Cosmos &cosm)
         ofile << "# using fh = " << SPDE_pars.def_PDE_vars.f_h << " ze = " << SPDE_pars.ze << endl;
 
     ofile << "# 1:z_X/z_h" << "\t2:Drho_rho_inj" << "\t3:Drho_rho_d"
-                           << "\t4:Jd" << "\t5:Tg_fac" << "\t6:Jd_large" << endl;
+                           << "\t4:Jd" << "\t5:Tg_Tz" << endl;
 
     //===============================================================================
     // output spectral distortion visibility function
@@ -335,8 +335,7 @@ void compute_visibility(const Parameters_from_initfile &pars, Cosmos &cosm)
             ofile << results[k].Drho_rho_inj << " "
                   << results[k].Drho_rho_d << " "
                   << results[k].Jd << " "
-                  << results[k].Tg_fac << " "
-                  << results[k].Jd_large << " " ;
+                  << results[k].Tg_Tz << " ";
         }
 
         cout << endl;

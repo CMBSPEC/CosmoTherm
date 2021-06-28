@@ -406,8 +406,8 @@ void show_stepper_info(double zs,
              << " x_dec= " << settings.initial.x_dec << endl;
 
         cout << " DT_Tg_shift= " << ASD.V.Get_DT_Tg_shift_tot()
-             << " DTg_Tz_in= " << ASD.V.Get_DTg_Tz_i()
-             << " DTg_N_Tz_in= " << ASD.V.Get_DTg_N_Tz_i()
+             << " DTg_Tz_rho_in= " << ASD.V.Get_DTg_Tz_rho_in()
+             << " DTg_Tz_N_in= " << ASD.V.Get_DTg_Tz_N_in()
              << " DN_N_i= " << settings.initial.DN_N_inj << endl;
 
         cout << " DIdc/Idc_pl = " << ASD.V.DIdc/I4_Int_pl

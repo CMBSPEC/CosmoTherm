@@ -174,13 +174,12 @@ struct Results_Data
 
     double Jmu;          // distortion visibility based on final mu value at x=10
     double Jd;           // distortion visibility based on final distortion energy density
-    double Jd_large;     // distortion visibility based on final distortion energy density in large limit
 
     // from photon injection greens function paper [JC 2015 http://arxiv.org/abs/1506.06582]
     double JN;           // distortion visibility based on final photon number
     double Jrho;         // distortion visibility based on final photon energy density
     double JrhoN;        // distortion visibility based on final difference between photon energy and number
-    double Tg_fac;
+    double Tg_Tz;
 
     Results_Data()
     {

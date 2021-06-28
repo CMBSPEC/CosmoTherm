@@ -889,7 +889,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
         cout << " DG21_G21= " << SI_ref.DN_N_ints
              << " DG31_G31= " << SI_ref.Drho_rho_ints << endl;
         cout << " DT_Tg_shift= " << ASD_ref.V.Get_DT_Tg_shift_tot()
-             << " DTg_Tz_in= " << ASD_ref.V.Get_DTg_Tz_i()
+             << " DTg_Tz_rho_in= " << ASD_ref.V.Get_DTg_Tz_rho_in()
              << " DN_N_i= " << settings.initial.DN_N_inj
              << " Drho_rho_i= " << settings.derived.Drho_rho_inj << endl;
 
@@ -912,12 +912,11 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
 
         results[k].Jmu=compute_mu(ASD.V.x10(), ASD.V.Dnx10(), ARD[k].SI.Tg, ARD[k].SI.Te)/ASD.mu_x10;
         results[k].Jd =ASD.V.Get_Drho_rho_d()/Drho_rho_inj;
-        results[k].Jd_large=ASD.V.Get_Drho_rho_large_d()/Drho_rho_inj;
 
         // from photon injection greens function paper [JC 2015 http://arxiv.org/abs/1506.06582]
         results[k].JN  =ASD.V.Get_DN_N_tot()/settings.initial.DN_N_inj;
         results[k].Jrho=ASD.V.Get_Drho_rho_tot()/Drho_rho_inj;
-        results[k].Tg_fac=ASD.V.Get_Tg_fac();
+        results[k].Tg_Tz=ASD.V.Get_Tg_Tz();
         results[k].JrhoN=(ASD.V.Get_Drho_rho_tot()-(4.0/3.0)*ASD.V.Get_DN_N_tot())/Drho_rho_inj;
     }
 

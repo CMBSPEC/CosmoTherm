@@ -172,11 +172,11 @@ void initialze_PDE_def_vars_CKS(vars_PDE_def &DEF,
     double Tz=DEF.cosm->TCMB(zs), Teff=Tz*pow(1.0-Drho_rho, 0.25), Te;
     
     if(DEF.runflags.rescale_Tg) {
-        DEF.Tg_fac=Teff/Tz;
+        DEF.Tg_Tz=Teff/Tz;
         Te=Teff;
     }
     else {
-        DEF.Tg_fac=1.0;
+        DEF.Tg_Tz=1.0;
         Te=Tz;
     }
     
@@ -186,7 +186,7 @@ void initialze_PDE_def_vars_CKS(vars_PDE_def &DEF,
     // update simple functions
     //==============================================================================================
     DEF.update_densities_cosm(zs);
-    DEF.update_temperatures(zs, Te/Tz/DEF.Tg_fac-1.0);
+    DEF.update_temperatures(zs, Te/Tz/DEF.Tg_Tz-1.0);
     //
     DEF.ye=DEF.Dye=DEF.yg=0.0;
     DEF.yg_temp = DEF.Th_g*DEF.dtau_C_dt/(1.0+zs)/DEF.Hz;

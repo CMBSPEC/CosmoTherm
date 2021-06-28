@@ -422,10 +422,13 @@ struct vars_PDE_def : Solution_Data
     double t_dec;                     // total elapsed time for decay (can include stimulated terms)
 
     // temperature variables
-    double Tz, Tg, Te, Tg_in, Tg_N_in, Tg_rho_in;
-    double DTg_Tz_in, DTg_N_Tz_in, DTg_rho_Tz_in;
-    double Th_g, Th_e, Th_z;
-    double Tg_fac, DT_Tg_shift_tot;
+    double Tz, Tg, Te;                // Tz == TCMB(z) = T0*(1+z)
+                                      // Tg == reference blackbody with Tref0 * (1+z)
+                                      // Te == electron temperature
+    double Tg_in, Tg_N_in, Tg_rho_in;
+    double DTg_Tz_N_in, DTg_Tz_rho_in;
+    double Th_z, Th_g, Th_e;
+    double Tg_Tz, DT_Tg_shift_tot;
 
     // rho = Te/Tg and phi = 1/rho; Dphi = phi-1
     double rho, phi, Dphi, fe;        // Drho = rho - 1 available in Solution_Data
@@ -534,7 +537,7 @@ struct vars_PDE_def : Solution_Data
     double Get_Tz() const { return Tz; }
     double Get_Tg() const { return Tg; }
     double Get_Te_Tg() const { return Get_Te()/Get_Tg(); } // == Te/Tg
-    double Get_Tg_fac() const { return Tg_fac; }
+    double Get_Tg_Tz() const { return Tg_Tz; }
 
     //==============================================================================================
     // integrals over numerical solution
@@ -545,12 +548,13 @@ struct vars_PDE_def : Solution_Data
     // fractional energy density in current distortion
     double Get_DG31_G31() const { return DG31/G31_Int_pl; }
 
-    // fractional energy density in current distortion ONLY // TODO: check for large distortions
-    double Get_Drho_rho_d() const { return (3.0*Get_DG31_G31()-4.0*Get_DG21_G21())/3.0; }
-    
-    //fractional energy density for large distortions
-    double Get_Drho_rho_large_d() const { return
-        pow((Get_Tg()/Get_Tz()),4.0)*((1.0+Get_DG31_G31())-pow((1.0+Get_DG21_G21()),4.0/3.0));
+    // fractional energy density in current distortion ONLY
+    double Get_Drho_rho_d() const
+    {
+        double r=0.0;
+        if(fabs(Get_DG21_G21())<1.0e-8) r=Get_DG31_G31()-4.0/3.0*Get_DG21_G21();
+        else r=pow(Get_Tg_Tz(), 4)*(1.0+Get_DG31_G31()-pow(1.0+Get_DG21_G21(), 4.0/3.0));
+        return r;
     }
 
     // effective chemical potential mu=(3 DE_E-4DN_N)/kappa^c
@@ -628,12 +632,11 @@ struct vars_PDE_def : Solution_Data
     //==============================================================================================
     // initial energy and number densities of photons etc
     //==============================================================================================
-    double Get_Tg_i() const { return Tg_in; }
-    double Get_Tg_rho_i() const { return Tg_rho_in; }
-    double Get_Tg_N_i() const { return Tg_N_in; }
-    double Get_DTg_Tz_i() const { return DTg_Tz_in; }
-    double Get_DTg_rho_Tz_i() const { return DTg_rho_Tz_in; }
-    double Get_DTg_N_Tz_i() const { return DTg_N_Tz_in; }
+    double Get_Tg_in() const { return Tg_in; }
+    double Get_Tg_rho_in() const { return Tg_rho_in; }
+    double Get_Tg_N_in() const { return Tg_N_in; }
+    double Get_DTg_Tz_rho_in() const { return DTg_Tz_rho_in; }
+    double Get_DTg_Tz_N_in() const { return DTg_Tz_N_in; }
     double Get_DT_Tg_shift_tot() const { return DT_Tg_shift_tot; }
 
     double Get_DN_N_shift() const { return 3.0*Get_DT_Tg_shift_tot(); }

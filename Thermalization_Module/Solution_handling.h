@@ -95,7 +95,7 @@ struct Solution_Data
     // general info that is also used by Grace
     double Grace_DT_Tg_shift_tot;
     double Grace_DTg_Tg_eff_N;
-    double Grace_Tg_fac;
+    double Grace_Tg_Tz;
     double Grace_Teq_fac;
 
     Solution_Data()

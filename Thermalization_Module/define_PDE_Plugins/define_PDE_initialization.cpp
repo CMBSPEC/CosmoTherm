@@ -273,7 +273,7 @@ void vars_PDE_def::initialize_distortion()
 
         for(int i=0; i<nx; i++)
         {
-            double xg=x[i], xe=Tg_fac*xg;
+            double xg=x[i], xe=Tg_Tz*xg;
             // Dn = 1/[exp(xe+mu)-1] - 1/[exp(x)-1]
             Dnx[i]=( exp(-mu_in)/one_minus_exp_mx(xe+mu_in)-exp(xe-xg)/one_minus_exp_mx(xg) )*exp(-xe);
         }
@@ -310,12 +310,14 @@ void compute_initial_runtime_parameters(double zs, double Drho_rho,
     //double Tz=DEF.cosm->TCMB(zs), Teff=Tz/pow(1.0+Drho_rho, 0.25), Te;
     double Tz=DEF.cosm->TCMB(zs), Teff=Tz*pow(1.0-Drho_rho, 0.25), Te;
 
-    if(DEF.runflags.rescale_Tg) {
-        DEF.Tg_fac=Teff/Tz;
+    if(DEF.runflags.rescale_Tg)
+    {
+        DEF.Tg_Tz=Teff/Tz;
         Te=Teff;
     }
-    else {
-        DEF.Tg_fac=1.0;
+    else
+    {
+        DEF.Tg_Tz=1.0;
         Te=Tz;
     }
 
@@ -323,7 +325,7 @@ void compute_initial_runtime_parameters(double zs, double Drho_rho,
     {
         double mu_in=inp.initial.mu_in;
         Teff=Tz/pow(1.-1.110626535*mu_in + 0.7599088773*mu_in*mu_in, 0.25); // 2. order approx
-        DEF.Tg_fac=Teff/Tz;
+        DEF.Tg_Tz=Teff/Tz;
         Te=Tz;
     }
 
@@ -333,17 +335,16 @@ void compute_initial_runtime_parameters(double zs, double Drho_rho,
     //
     //==============================================================================================
     DEF.update_densities_cosm(zs);
-    DEF.update_temperatures(zs, Te/Tz/DEF.Tg_fac-1.0);
+    DEF.update_temperatures(zs, Te/Tz/DEF.Tg_Tz-1.0);
     
     DEF.Tg_in=Teff/(1.0+zs);
     DEF.Tg_rho_in=Teff/(1.0+zs);
     DEF.Tg_N_in=Teff/(1.0+zs)*pow(1.0+DEF.inputs.initial.DN_N_inj, 1.0/3.0);
     
     DEF.DT_Tg_shift_tot=0.0;     // cumulative temperature shift (initially == 0)
-    DEF.DTg_Tz_in=-0.25*Drho_rho;
-    DEF.DTg_rho_Tz_in=-0.25*Drho_rho;
-    DEF.DTg_N_Tz_in=DEF.inputs.initial.DN_N_inj/3.0-Drho_rho/4.0;
-    
+    DEF.DTg_Tz_rho_in=DEF.Tg/DEF.Tz-1.0;
+    DEF.DTg_Tz_N_in=DEF.inputs.initial.DN_N_inj/3.0-Drho_rho/4.0;
+
     DEF.yg_temp = DEF.Th_g*DEF.dtau_C_dt/(1.0+zs)/DEF.Hz;
     DEF.ye_temp = DEF.rho*DEF.yg_temp;
     DEF.Dye_temp= DEF.Drho*DEF.yg_temp;
@@ -506,7 +507,7 @@ void vars_PDE_def::reinitialize_vars_PDE_def(string mode, double zrein,
     // rescale temperature Tg --> Tg* = Teff_Num (set by number conservation)
     double Tref=Teff;
     
-    Tg_fac=Tref/Tz;
+    Tg_Tz=Tref/Tz;
     Tg=Tref;
     DT_Tg_shift_tot+=DTref_Tg + DT_Tg_shift_tot*DTref_Tg;  // Tg*/Tgin=(1+D)=(1+D1)*(1+D2)
     
