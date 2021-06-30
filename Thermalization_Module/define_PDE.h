@@ -515,6 +515,7 @@ struct vars_PDE_def : Solution_Data
 
     void initialize_x_vars(string mode, bool show_mess);
     void initialize_distortion();
+    void reinitialize_vars_PDE_def_old(string mode, double zrein, vector<double> &ya, bool show_mess);
     void reinitialize_vars_PDE_def(string mode, double zrein, vector<double> &ya, bool show_mess);
     
     //==============================================================================================

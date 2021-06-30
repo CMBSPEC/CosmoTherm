@@ -271,7 +271,7 @@ void compute_visibility(const Parameters_from_initfile &pars, Cosmos &cosm)
     //SPDE_pars.RP.Do_careful_initial_part();
     SPDE_pars.RP.Do_temperature_shift();
     SPDE_pars.RP.no_overshooting();
-    SPDE_pars.RP.eps_thresh=0.1;             // it turns out to be very important at high z
+    SPDE_pars.RP.eps_thresh=0.01;           // it turns out to be very important at high z
     SPDE_pars.def_PDE_vars.include_Hubble=0; // no Hubble cooling included
     SPDE_pars.ze=1.0e+4;
 
@@ -302,7 +302,7 @@ void compute_visibility(const Parameters_from_initfile &pars, Cosmos &cosm)
     //===============================================================================
     // output spectral distortion visibility function
     //===============================================================================
-    for(int i_hl=8; i_hl<num_zX; i_hl++)
+    for(int i_hl=0; i_hl<num_zX; i_hl++)
     {
         vector<Results_Data> results;
 

@@ -53,19 +53,37 @@ double nY_func(double x){ return nG_func(x)*(x*(1.0+exp(-x))/one_minus_exp_mx(x)
 double nM_func(double x){ return nG_func(x)*(alpha_mu-1.0/x); }
 
 //==================================================================================================
-double temperature_shift_pre(double x, double DelT) // == npl[x /(1+DelT)]-npl[(x )]
+double temperature_shift_pre(double x, double DT_T) // == npl[x /(1+DT_T)]-npl[(x)]
 {
-    double gh=one_minus_exp_mx(x);
-    double G=x*exp(-x)/gh/gh;
-    return G*DelT*(1.0+DelT*(0.5*x*(1.0+exp(-x))/gh-1.0));
+    double xs=x/(1.0+DT_T);
+    double gh =one_minus_exp_mx(x );
+    double ghs=one_minus_exp_mx(xs);
+
+    return exp(-xs)*one_minus_exp_mx( x*DT_T/(1.0+DT_T) )/gh/ghs;
 }
 
-double temperature_shift(double xp, double DelT) // == npl[xp*(1+DelT)]-npl[(xp)]
+double temperature_shift(double x, double DT_T) // == npl[x*(1+DT_T)]-npl[(x)]
 {
-    double gh=one_minus_exp_mx(xp);
-    double Gs=xp*exp(-xp)/gh/gh;
-    return -Gs*DelT*(1.0-0.5*DelT*xp*(1.0+exp(-xp))/gh);
+    double xs=x*(1.0+DT_T);
+    double gh =one_minus_exp_mx(x );
+    double ghs=one_minus_exp_mx(xs);
+
+    return exp(-xs)*one_minus_exp_mx( -x*DT_T )/gh/ghs;
 }
+
+//double temperature_shift_pre(double x, double DelT) // == npl[x /(1+DelT)]-npl[(x )]
+//{
+//    double gh=one_minus_exp_mx(x);
+//    double G=x*exp(-x)/gh/gh;
+//    return G*DelT*(1.0+DelT*(0.5*x*(1.0+exp(-x))/gh-1.0));
+//}
+//
+//double temperature_shift(double xp, double DelT) // == npl[xp*(1+DelT)]-npl[(xp)]
+//{
+//    double gh=one_minus_exp_mx(xp);
+//    double Gs=xp*exp(-xp)/gh/gh;
+//    return -Gs*DelT*(1.0-0.5*DelT*xp*(1.0+exp(-xp))/gh);
+//}
 
 //==================================================================================================
 //

@@ -495,14 +495,14 @@ void vars_PDE_def::initialize_x_vars(string mode, bool show_mess)
 }
 
 //==================================================================================================
-void vars_PDE_def::reinitialize_vars_PDE_def(string mode, double zrein,
-                                             vector<double> &ya, bool show_mess)
+void vars_PDE_def::reinitialize_vars_PDE_def_old(string mode, double zrein,
+                                                 vector<double> &ya, bool show_mess)
 {
     //==============================================================================================
     // temperature solutions at zrein
     //==============================================================================================
     double Tg_old=Tg, Teff=Get_Tg_eff_N();
-    double DTref_Tg=Get_DTg_eff_N()/Tg_old;
+    double DTref_Tg=Get_DTg_Tg_eff_N(); // == (1+DG2/G2^pl)^{1/3}-1
 
     // rescale temperature Tg --> Tg* = Teff_Num (set by number conservation)
     double Tref=Teff;
@@ -561,6 +561,72 @@ void vars_PDE_def::reinitialize_vars_PDE_def(string mode, double zrein,
     
     return;
 }
- 
+
+//==================================================================================================
+void vars_PDE_def::reinitialize_vars_PDE_def(string mode, double zrein,
+                                             vector<double> &ya, bool show_mess)
+{
+    //==============================================================================================
+    // temperature solutions at zrein
+    //==============================================================================================
+    // shift temperature Tg --> Tg* = Teff_Num (set by number conservation)
+    double Tref=Get_Tg_eff_N();
+    double DTref_Tg=Get_DTg_Tg_eff_N(); // T_{s+1}/T_s-1 == (1+DG2/G2^pl)^{1/3}-1
+
+    Tg_Tz=Tref/Tz;
+    Tg=Tref;
+
+    //----------------------------------------------------------------------------------------------
+    // starting point is current DT_Tg_shift_tot = Ts/Tin-1 --> 1/Tin == (1+DT_Tg_shift_tot)/Ts
+    // want T_{s+1}/Tin-1 = T_{s+1}/T_s (1+DT_Tg_shift_tot) - 1
+    //                    = DTref_Tg + T_{s+1}/T_s * DT_Tg_shift_tot
+    //                    = DTref_Tg + (1+DTref_Tg) * DT_Tg_shift_tot
+    // --> add DTref_Tg*(1 + DT_Tg_shift_tot) to old value
+    //----------------------------------------------------------------------------------------------
+    DT_Tg_shift_tot+=DTref_Tg*(1.0 + DT_Tg_shift_tot);
+
+    // prepare interpolation on old x-array
+    int mem=calc_spline_coeffies_JC(nx, &x[0], &ya[0], "spec");
+
+    for(int i=0; i<nx; i++)
+    {
+        // x^*=x(1+DT_T)
+        double xv=x[i], xs=xv*(1.0+DTref_Tg);
+        //double Dn_pl=temperature_shift_pre(xv, DTref_Tg);
+        double Dn_pl=temperature_shift(xv, DTref_Tg);
+
+        // interpolate spectrum Dn(x) at xs
+        if(xs<x[0]) ya[i]=Dn_pl+ya[0]+(ya[1]-ya[0])*log(xs/x[0])/log(x[1]/x[0]);
+        else if(xs>x[nx-1]) ya[i]=Dn_pl+ya[nx-1]+(ya[nx-1]-ya[nx-2])*log(xs/x[nx-1])/log(x[nx-1]/x[nx-2]);
+        else ya[i]=Dn_pl+calc_spline_JC(xs, mem);
+    }
+
+    free_spline_JC(mem);
+
+    // set new temperature shift after transformation [ JC: checked May 2015 ]
+    if((int)ya.size()==nx) throw_error("reinitialize_vars_PDE_def", "very unusual!", 1);
+    ya[nx]=(Drho-DTref_Tg)/(1.0+DTref_Tg); // == Te/T_{s+1}-1
+
+    //==============================================================================================
+    // update simple functions
+    //==============================================================================================
+    update_Solution(zrein, &ya[0]);
+    update_densities(zrein);
+    update_temperatures(zrein);
+    update_Gaunt_factors();
+
+    //==============================================================================================
+    if(show_mess)
+    {
+        cout << " shifted temperature (" << mode << ") at z= " << zrein
+        << "\n New temperatures are Tg = " << Tg  << " Te= " << Te
+        << " Te/Tg= " << rho << " Drho==DTe/Tg = " << Drho
+        << " with shift DTref_Tg= " << DTref_Tg
+        << " and total shift DT_Tin= " << DT_Tg_shift_tot << endl << endl;
+    }
+
+    return;
+}
+
 //==================================================================================================
 //==================================================================================================
