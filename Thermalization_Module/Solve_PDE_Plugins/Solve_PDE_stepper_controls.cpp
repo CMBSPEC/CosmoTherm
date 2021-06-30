@@ -305,31 +305,31 @@ void check_temperature_shift(const Step_Size_Data &SSD,
 
     TSD.DTgcurr0=DEF.Get_DTg_eff_N()/(1.0+zin);
     // use G(x) = x exp(x)/(exp(x)-1)^2 for estimate of precision
-    //TSD.eps=fabs(DEF.Get_DTg_Tg_eff_N()*nG_func(DEF.x5())/(1.0e-50+DEF.Dnx5()));
+    //TSD.eps=DEF.Get_DTg_Tg_eff_N()*nG_func(DEF.x5())/(1.0e-300+DEF.Dnx5());
     // use energy densities as criterion [comment: should give quite similar results...]
-    TSD.eps=fabs(DEF.Get_DTg_Tg_eff_N()/(1.0e-50+DEF.Get_DTg_Tg_eff_rho()));
+    TSD.eps=(DEF.Get_Drho_rho_T())/(1.0e-300+DEF.Get_Drho_rho());
 
     //================================================================================
     // remove temperature shift if deemed best
     //================================================================================
     if(TSD.last_reset==0 && zs>5.0e+4 && zin!=zs && RP.do_temperature_shift)
     {
-        if(RP.show_messages>=1) cout << " eps = " << fabs(TSD.eps) << endl;
+        if(RP.show_messages>=1) cout << " eps = " << fabs(TSD.eps)
+                                     << " thresh = " << RP.eps_thresh << endl;
 
         if(zin>=8.0e+4 && fabs(TSD.eps)>=RP.eps_thresh)
         {
             TSD.do_shift=1;
+            TSD.Tglast0=DEF.Get_Tg()/(1.0+zin);
             TSD.z_last_Tshift=zin;
         }
-        else if(5.0e+4<zin || zin<8.0e+4)
+        else if(zin<8.0e+4)
         {
             TSD.do_shift=1;
             TSD.Tglast0=DEF.Get_Tg()/(1.0+zin);
-            if(TSD.count_T_reset++ == 5) TSD.last_reset=1;
-
             TSD.z_last_Tshift=zin;
+            TSD.last_reset=1;
         }
-        else if(zin<=5.0e+4) TSD.last_reset=2;
     }
 }
 

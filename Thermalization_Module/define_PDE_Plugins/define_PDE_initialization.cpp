@@ -465,8 +465,8 @@ void initialze_PDE_Integral_weights(vars_PDE_def &DEF,
 }
 
 //==================================================================================================
-//double weight_func(double x, void *p){ return pow(x, 2); }          // optimized for number integral
-double weight_func(double x, void *p){ return pow(x, 3); }          // optimized for energy integral
+double weight_func(double x, void *p){ return pow(x, 2); }          // optimized for number integral
+//double weight_func(double x, void *p){ return pow(x, 3); }          // optimized for energy integral
 
 void vars_PDE_def::initialize_x_vars(string mode, bool show_mess)
 {

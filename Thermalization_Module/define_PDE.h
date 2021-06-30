@@ -542,18 +542,34 @@ struct vars_PDE_def : Solution_Data
     //==============================================================================================
     // integrals over numerical solution
     //==============================================================================================
-    // fractional number density in current distortion
+    // fractional number density in current Dnx
     double Get_DG21_G21() const { return DG21/G21_Int_pl; }
 
-    // fractional energy density in current distortion
+    // fractional energy density in current Dnx
     double Get_DG31_G31() const { return DG31/G31_Int_pl; }
 
-    // fractional energy density in current distortion ONLY
+    //==============================================================================================
+    // energy density contributions
+    //==============================================================================================
+    // total fractional energy density in current Dnx relative to final CMB
+    double Get_Drho_rho() const
+    { return pow(Get_Tg_Tz(), 4)*Get_DG31_G31(); }
+
+    // fractional energy density in current distortion part relative to final CMB
     double Get_Drho_rho_d() const
     {
         double r=0.0;
-        if(fabs(Get_DG21_G21())<1.0e-8) r=Get_DG31_G31()-4.0/3.0*Get_DG21_G21();
-        else r=pow(Get_Tg_Tz(), 4)*(1.0+Get_DG31_G31()-pow(1.0+Get_DG21_G21(), 4.0/3.0));
+        if(fabs(Get_DG21_G21())<1.0e-8) r=pow(Get_Tg_Tz(), 4)*(Get_DG31_G31()-4.0/3.0*Get_DG21_G21());
+        else r=pow(Get_Tg_Tz(), 4)*(Get_DG31_G31()+1.0-pow(1.0+Get_DG21_G21(), 4.0/3.0));
+        return r;
+    }
+
+    // fractional energy density in current temperature part relative to final CMB
+    double Get_Drho_rho_T() const
+    {
+        double r=0.0;
+        if(fabs(Get_DG21_G21())<1.0e-8) r=pow(Get_Tg_Tz(), 4)*4.0/3.0*Get_DG21_G21();
+        else r=pow(Get_Tg_Tz(), 4)*(pow(1.0+Get_DG21_G21(), 4.0/3.0)-1.0);
         return r;
     }
 
@@ -581,7 +597,7 @@ struct vars_PDE_def : Solution_Data
     //==============================================================================================
     // effective temperature with respect to N
     //==============================================================================================
-    double Get_Tg_eff_N() const {return Get_Tg()*pow(1.0+Get_DG21_G21(), 1.0/3.0);}
+    double Get_Tg_eff_N() const { return Get_Tg()*pow(1.0+Get_DG21_G21(), 1.0/3.0); }
 
     double Get_DTg_Tg_eff_N() const // JC mod May, 2015
     {
