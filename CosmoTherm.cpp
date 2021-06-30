@@ -275,8 +275,8 @@ void compute_visibility(const Parameters_from_initfile &pars, Cosmos &cosm)
     SPDE_pars.def_PDE_vars.include_Hubble=0; // no Hubble cooling included
     SPDE_pars.ze=1.0e+4;
 
-    int num_zX=10;
-    double zv_min= 5.0e+5, zv_max= 1.0e+7;
+    int num_zX=40;
+    double zv_min= 5.0e+5, zv_max= 2.0e+7;
 
     vector<double> zv_arr(num_zX);
     init_xarr(zv_min, zv_max, &zv_arr[0], num_zX, 1, 0);
@@ -304,6 +304,7 @@ void compute_visibility(const Parameters_from_initfile &pars, Cosmos &cosm)
     //===============================================================================
     for(int i_hl=0; i_hl<num_zX; i_hl++)
     {
+        std::ostringstream str;
         vector<Results_Data> results;
 
         if(SPDE_pars.def_PDE_vars.heating_mode==2)
@@ -313,6 +314,8 @@ void compute_visibility(const Parameters_from_initfile &pars, Cosmos &cosm)
             SPDE_pars.zs              = 5.0*zv_arr[i_hl];
             SPDE_pars.addname=".z_X_"+int_to_string(i_hl, 3)+pars.addname;
 
+            str << " Entering run for z_X = " << zv_arr[i_hl]
+                << " with f_X = " << SPDE_pars.def_PDE_vars.f_X;
             ofile << zv_arr[i_hl] << " " << SPDE_pars.def_PDE_vars.f_X << " ";
         }
         else if(SPDE_pars.def_PDE_vars.heating_mode==3 || SPDE_pars.def_PDE_vars.heating_mode==7)
@@ -321,12 +324,16 @@ void compute_visibility(const Parameters_from_initfile &pars, Cosmos &cosm)
             SPDE_pars.zs              = fs_fac*zv_arr[i_hl];
             SPDE_pars.addname=".z_h_"+int_to_string(i_hl, 3)+pars.addname;
 
+            str << " Entering run for z_h = " << zv_arr[i_hl]
+                << " with f_h = " << SPDE_pars.def_PDE_vars.f_h;
             ofile << zv_arr[i_hl] << " " << SPDE_pars.def_PDE_vars.f_h << " ";
         }
 
         //===========================================================================
         // CosmoTherm call
         //===========================================================================
+        print_message(str.str());
+
         Solve_Thermalization_Problem(SPDE_pars, cosm, results);
 
         for(int k=0; k<(int)results.size(); k++)
