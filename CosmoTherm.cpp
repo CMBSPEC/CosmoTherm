@@ -267,8 +267,8 @@ void compute_visibility(const Parameters_from_initfile &pars, Cosmos &cosm)
          SPDE_pars.def_PDE_vars.heating_mode==7))
         throw_error("compute_visibility", "please choose heating mode == 2, 3 or 7", 1);
 
-    SPDE_pars.RP.No_careful_initial_part();
-    //SPDE_pars.RP.Do_careful_initial_part();
+    //SPDE_pars.RP.No_careful_initial_part();
+    SPDE_pars.RP.Do_careful_initial_part();
     SPDE_pars.RP.Do_temperature_shift();
     SPDE_pars.RP.no_overshooting();
     SPDE_pars.RP.eps_thresh=0.01;           // it turns out to be very important at high z
@@ -296,8 +296,8 @@ void compute_visibility(const Parameters_from_initfile &pars, Cosmos &cosm)
     else if(SPDE_pars.def_PDE_vars.heating_mode==3 || SPDE_pars.def_PDE_vars.heating_mode==7)
         ofile << "# using fh = " << SPDE_pars.def_PDE_vars.f_h << " ze = " << SPDE_pars.ze << endl;
 
-    ofile << "# 1:z_X/z_h" << "\t2:Drho_rho_inj" << "\t3:Drho_rho_d"
-                           << "\t4:Jd" << "\t5:Tg_Tz" << endl;
+    ofile << "# 1:z_X or z_h" << "\t2:Drho_rho_inj" << "\t3:Drho_rho_d"
+          << "\t4:Jd" << "\t5:Tg_Tz" << "\t6:Te_Tg" << endl;
 
     //===============================================================================
     // output spectral distortion visibility function
@@ -344,7 +344,8 @@ void compute_visibility(const Parameters_from_initfile &pars, Cosmos &cosm)
             ofile << results[k].Drho_rho_inj << " "
                   << results[k].Drho_rho_d << " "
                   << results[k].Jd << " "
-                  << results[k].Tg_Tz << " ";
+                  << results[k].Tg_Tz << " "
+                  << results[k].Te_Tg << " ";
         }
 
         cout << endl;

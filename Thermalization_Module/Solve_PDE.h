@@ -179,7 +179,7 @@ struct Results_Data
     double JN;           // distortion visibility based on final photon number
     double Jrho;         // distortion visibility based on final photon energy density
     double JrhoN;        // distortion visibility based on final difference between photon energy and number
-    double Tg_Tz;
+    double Tg_Tz, Te_Tg;
 
     Results_Data()
     {

@@ -917,6 +917,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
         results[k].JN  =ASD.V.Get_DN_N_tot()/settings.initial.DN_N_inj;
         results[k].Jrho=ASD.V.Get_Drho_rho_tot()/Drho_rho_inj;
         results[k].Tg_Tz=ASD.V.Get_Tg_Tz();
+        results[k].Te_Tg=ASD.V.Get_Te_Tg();
         results[k].JrhoN=(ASD.V.Get_Drho_rho_tot()-(4.0/3.0)*ASD.V.Get_DN_N_tot())/Drho_rho_inj;
     }
 
