@@ -627,7 +627,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     //----------------------------------------------------------------------------------------------
     // setup single case run
     //----------------------------------------------------------------------------------------------
-    nSols=single_case(ARD, "exact", print_sel, T_shift);
+    nSols=single_case(ARD, "PDE-non-linear", print_sel, T_shift);
 
     //----------------------------------------------------------------------------------------------
     // reference set used for common info of all sets

@@ -270,14 +270,14 @@ void compute_visibility(const Parameters_from_initfile &pars, Cosmos &cosm)
     if(pars.Vis.scenario=="decay") SPDE_pars.RP.No_careful_initial_part();
     else SPDE_pars.RP.Do_careful_initial_part();
     SPDE_pars.RP.Do_temperature_shift();
-    SPDE_pars.RP.no_overshooting();
-    SPDE_pars.RP.eps_thresh=0.01;            // it turns out to be very important at high z
+    //SPDE_pars.RP.no_overshooting();
+    SPDE_pars.RP.eps_thresh=0.05;            // it turns out to be very important at high z
     SPDE_pars.def_PDE_vars.include_Hubble=0; // no Hubble cooling included
     SPDE_pars.ze=pars.Vis.zend;
 
     int nzp=pars.Vis.nz;
     vector<double> zv_arr(nzp);
-    init_xarr(pars.Vis.zlow, pars.Vis.zup, &zv_arr[0], nzp, 1, 0);
+    init_xarr(pars.Vis.zlow, pars.Vis.zup, &zv_arr[0], nzp, 0, 0);
 
     string name=pars.path+"visibility."+pars.Vis.scenario+pars.addname;
     ofstream ofile(name.c_str());
