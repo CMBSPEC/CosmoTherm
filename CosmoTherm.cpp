@@ -287,7 +287,7 @@ void compute_visibility(const Parameters_from_initfile &pars, Cosmos &cosm)
     // using f_X = f*z_X to set total distortion level
     //===============================================================================
     double start_fac=1.0;
-    if(pars.Vis.scenario=="decay") start_fac=10.0;
+    if(pars.Vis.scenario=="decay") start_fac=3.0;
     else if(pars.Vis.scenario=="delta-t") start_fac=1.1;
     else if(pars.Vis.scenario=="delta-z") start_fac=1.01;
     
@@ -308,7 +308,7 @@ void compute_visibility(const Parameters_from_initfile &pars, Cosmos &cosm)
         if(pars.Vis.scenario=="decay")
         {
             SPDE_pars.def_PDE_vars.z_X=           zv_arr[i_hl];
-            SPDE_pars.zs              = start_fac*zv_arr[i_hl];
+            SPDE_pars.zs              = max(1.0e+7, start_fac*zv_arr[i_hl]);
             SPDE_pars.addname=".z_X_"+int_to_string(i_hl, 3)+pars.addname;
 
             double Gamma_dec=1.0/cosm.t(SPDE_pars.def_PDE_vars.z_X);
@@ -349,9 +349,12 @@ void compute_visibility(const Parameters_from_initfile &pars, Cosmos &cosm)
             cout << " Energy visibility for solver-mode " << results[k].solver_mode
                  << " at ze = " << SPDE_pars.ze << " is " << results[k].Jd << endl;
 
-            ofile << results[k].Drho_rho_inj << " "
+            //ofile << results[k].Drho_rho_inj << " "
+            ofile << pars.Vis.Drho_rho << " "
                   << results[k].Drho_rho_d << " "
-                  << results[k].Jd << " "
+                  //<< results[k].Jd << " "
+                  // use corrected total energy since zstart was set to avoid long loss period
+                  << results[k].Drho_rho_d/pars.Vis.Drho_rho << " "
                   << results[k].Tg_Tz << " "
                   << results[k].Te_Tg << " ";
         }
