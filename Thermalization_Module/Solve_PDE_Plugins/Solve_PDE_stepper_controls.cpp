@@ -304,10 +304,13 @@ void check_temperature_shift(const Step_Size_Data &SSD,
     double zs=SSD.zs, zin=SSD.zin;
 
     TSD.DTgcurr0=DEF.Get_DTg_eff_N()/(1.0+zin);
-    // use G(x) = x exp(x)/(exp(x)-1)^2 for estimate of precision
+
+    // use G(x) = x exp(x)/(exp(x)-1)^2 to estimate temperature shift contribution
     //TSD.eps=DEF.Get_DTg_Tg_eff_N()*nG_func(DEF.x5())/(1.0e-300+DEF.Dnx5());
-    // use energy densities as criterion [comment: should give quite similar results...]
+
+    // use energy densities as criterion [comment: should all give quite similar results...]
     TSD.eps=(DEF.Get_Drho_rho_T())/(1.0e-300+DEF.Get_Drho_rho());
+    //TSD.eps=(DEF.Get_Drho_rho_T())/(1.0e-300+DEF.Get_Drho_rho_d());
 
     //================================================================================
     // remove temperature shift if deemed best

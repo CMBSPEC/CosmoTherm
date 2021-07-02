@@ -270,8 +270,8 @@ void compute_visibility(const Parameters_from_initfile &pars, Cosmos &cosm)
     if(pars.Vis.scenario=="decay") SPDE_pars.RP.No_careful_initial_part();
     else SPDE_pars.RP.Do_careful_initial_part();
     SPDE_pars.RP.Do_temperature_shift();
-    //SPDE_pars.RP.no_overshooting();
-    SPDE_pars.RP.eps_thresh=0.05;            // it turns out to be very important at high z
+    SPDE_pars.RP.no_overshooting();
+    SPDE_pars.RP.eps_thresh=0.75;            // it turns out to be very important at high z
     SPDE_pars.def_PDE_vars.include_Hubble=0; // no Hubble cooling included
     SPDE_pars.ze=pars.Vis.zend;
 
