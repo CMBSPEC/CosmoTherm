@@ -277,7 +277,7 @@ void compute_visibility(const Parameters_from_initfile &pars, Cosmos &cosm)
 
     int nzp=pars.Vis.nz;
     vector<double> zv_arr(nzp);
-    init_xarr(pars.Vis.zlow, pars.Vis.zup, &zv_arr[0], nzp, 0, 0);
+    init_xarr(pars.Vis.zlow, pars.Vis.zup, &zv_arr[0], nzp, 1, 0);
 
     string name=pars.path+"visibility."+pars.Vis.scenario+pars.addname;
     ofstream ofile(name.c_str());
