@@ -1,3 +1,49 @@
+//==============================================================================================
+// Info for 'Greens' and 'visibility' runmodes
+//==============================================================================================
+struct Greens_info
+{
+    int nz;                      // number of intermediate heating redshifts
+    double zlow, zup;            // lower and upper heating redshift
+    double zend;                 // ending redshift for run of Cosmotherm
+    double Drho_rho;             // total energy injection
+
+    Greens_info()
+    {
+        nz=0;                    // 400 was the setting for Greens paper
+        zup =5.0e+6;             // this was the original setting;
+        zlow=1.0e+3;             // this was the original setting;
+        zend=200.0;              // this was the original setting;
+        Drho_rho=1.0e-5;
+    }
+
+    void show() const
+    {
+        cout << " nz = " << nz << endl;
+        cout << " zlow= " << scientific << zlow
+             << " zup " << zup << " zend= " << zend << endl;
+        cout << " Drho_rho = " << scientific << Drho_rho << endl;
+    }
+};
+
+struct Visibility_info : Greens_info
+{
+    string scenario;             // 'decay'   == decaying particle case
+                                 // 'delta-t' == quasi-instantaneous at t = tcos(z_h)
+                                 // 'delta-z' == quasi-instantaneous in z = z_h
+
+    Visibility_info() : Greens_info()
+    {
+        scenario="delta-z";
+    }
+
+    void show() const
+    {
+        cout << " scenario = " << scenario << endl;
+        Greens_info::show();
+    }
+};
+
 //==================================================================================================
 // for passing on the data about cosmology and initial parameters
 //==================================================================================================
@@ -15,9 +61,10 @@ struct Parameters_from_initfile {
     double kmin, kmax;               // in Mpc^-1
 
     // driver info for energy injection Greens function setup [see https://arxiv.org/pdf/1304.6120]
-    int Greens_nz;                   // number of intermediate heating redshifts
-    double Greens_zlow, Greens_zup;  // lower and upper heating redshift
-    double Greens_zend;              // ending redshift for run of Cosmotherm
+    Greens_info Greens;
+
+    // visibility function setups
+    Visibility_info Vis;
 
     //==============================================================================================
     // cosmological parameter structure as defined in Cosmos.h --> Class Cosmos
@@ -37,11 +84,6 @@ struct Parameters_from_initfile {
         runmode="default";
         path="./outputs/"; addname=".dat";
         verbosity=0;
-
-        Greens_nz=0;        // 400 was the setting for
-        Greens_zup =5.0e+6; // this was the original setting;
-        Greens_zlow=1.0e+3; // this was the original setting;
-        Greens_zend=200.0;  // this was the original setting;
     }
 
     void show() const
@@ -50,11 +92,17 @@ struct Parameters_from_initfile {
         cout << " runmode= " << runmode << endl;
         cout << " path= " << path << " addname= " << addname << endl;
         cout << " verbosity= " << verbosity << endl;
-        cout << " Greens: nz = " << Greens_nz << endl;
-        cout << " Greens: zlow= " << scientific << Greens_zlow
-             << " zup " << Greens_zup
-             << " zend= " << Greens_zend;
-        cout << endl;
+
+        if(runmode=="Greens")
+        {
+            cout << " Greens function setup: " << endl;
+            Greens.show();
+        }
+        else if(runmode=="visibility")
+        {
+            cout << " Visibility setup: " << endl;
+            Vis.show();
+        }
     }
 };
 

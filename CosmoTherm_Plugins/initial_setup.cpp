@@ -299,90 +299,89 @@ void read_startup_data_parser(string filename,
     parser_read(pfc, "solve DC emission integral", ival, found, show_params);
     if(found) inp.SPDE_pars.def_PDE_vars.solve_Idc_integral=ival;
 
-    //---------------------------------------------------------------------------------------------
-    // annihilation cases
-    //---------------------------------------------------------------------------------------------
-    if(inp.SPDE_pars.def_PDE_vars.heating_mode==1)
+    if(inp.runmode=="default")
     {
-        parser_read(pfc, "f_ann", dval, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.f_ann=dval;
-    }
-    
-    //---------------------------------------------------------------------------------------------
-    // decaying particle cases
-    //---------------------------------------------------------------------------------------------
-    if(inp.SPDE_pars.def_PDE_vars.heating_mode==2 ||
-       inp.SPDE_pars.def_PDE_vars.heating_mode==8 ||
-       inp.runmode=="visibility")
-    {
-        parser_read(pfc, "f_X", dval, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.f_X=dval;
-        
-        parser_read(pfc, "z_X", dval, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.z_X=dval;
-    }
-    
-    //---------------------------------------------------------------------------------------------
-    // delta-function energy release around heating redshift z_h
-    //---------------------------------------------------------------------------------------------
-    if(inp.SPDE_pars.def_PDE_vars.heating_mode==3 ||
-       inp.runmode=="Greens" ||
-       inp.runmode=="visibility")
-    {
-        parser_read(pfc, "f_h", dval, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.f_h=dval;
-        
-        parser_read(pfc, "z_h", dval, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.z_h=dval;
-    }
+        //-----------------------------------------------------------------------------------------
+        // annihilation cases
+        //-----------------------------------------------------------------------------------------
+        if(inp.SPDE_pars.def_PDE_vars.heating_mode==1)
+        {
+            parser_read(pfc, "f_ann", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.f_ann=dval;
+        }
 
-    //---------------------------------------------------------------------------------------------
-    // acoustic heating cases using approximations
-    //---------------------------------------------------------------------------------------------
-    if(inp.SPDE_pars.def_PDE_vars.heating_mode==4 || inp.SPDE_pars.def_PDE_vars.heating_mode==6)
-    {
-        parser_read(pfc, "amplitude of scalar perturbation A0", dval, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.A0=dval;
-        
-        parser_read(pfc, "pivot scale k0", dval, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.k0=dval;
-        
-        parser_read(pfc, "spectral index nS", dval, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.nS=dval;
-        
-        parser_read(pfc, "running of spectral index nrun", dval, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.nrun=dval;
-    }
-    
-    //---------------------------------------------------------------------------------------------
-    // file for external heating rate
-    //---------------------------------------------------------------------------------------------
-    if(inp.SPDE_pars.def_PDE_vars.heating_mode==5)
-    {
-        parser_read(pfc, "file with heating rate", sval, found, show_params);
-        if(found) inp.SPDE_pars.heating_file_name=sval;
-    }
+        //-----------------------------------------------------------------------------------------
+        // decaying particle cases
+        //-----------------------------------------------------------------------------------------
+        if(inp.SPDE_pars.def_PDE_vars.heating_mode==2 || inp.SPDE_pars.def_PDE_vars.heating_mode==8)
+        {
+            parser_read(pfc, "f_X", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.f_X=dval;
 
-    //---------------------------------------------------------------------------------------------
-    // constant initialization for mu
-    //---------------------------------------------------------------------------------------------
-    if(inp.SPDE_pars.def_PDE_vars.heating_mode==7 && inp.runmode!="visibility")
-    {
-        parser_read(pfc, "initial mu-parameter", dval, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.mu_in=dval;
-    }
+            parser_read(pfc, "z_X", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.z_X=dval;
+        }
 
-    //---------------------------------------------------------------------------------------------
-    // photon injection problems
-    //---------------------------------------------------------------------------------------------
-    if(inp.SPDE_pars.def_PDE_vars.heating_mode==9 ||
-       inp.runmode=="Greens_nu" || inp.runmode=="Greens_nu_z")
-    {
-        parser_read(pfc, "injection frequency xinj", dval, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.xinj=dval;
-        
-        parser_read(pfc, "fractional DN/N around xinj", dval, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.DN_N_inj=dval;
+        //-----------------------------------------------------------------------------------------
+        // delta-function energy release around heating redshift z_h
+        //-----------------------------------------------------------------------------------------
+
+        if(inp.SPDE_pars.def_PDE_vars.heating_mode==3)
+        {
+            parser_read(pfc, "f_h", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.f_h=dval;
+
+            parser_read(pfc, "z_h", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.z_h=dval;
+        }
+
+        //-----------------------------------------------------------------------------------------
+        // acoustic heating cases using approximations
+        //-----------------------------------------------------------------------------------------
+        if(inp.SPDE_pars.def_PDE_vars.heating_mode==4 || inp.SPDE_pars.def_PDE_vars.heating_mode==6)
+        {
+            parser_read(pfc, "amplitude of scalar perturbation A0", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.A0=dval;
+
+            parser_read(pfc, "pivot scale k0", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.k0=dval;
+
+            parser_read(pfc, "spectral index nS", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.nS=dval;
+
+            parser_read(pfc, "running of spectral index nrun", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.nrun=dval;
+        }
+
+        //-----------------------------------------------------------------------------------------
+        // file for external heating rate
+        //-----------------------------------------------------------------------------------------
+        if(inp.SPDE_pars.def_PDE_vars.heating_mode==5)
+        {
+            parser_read(pfc, "file with heating rate", sval, found, show_params);
+            if(found) inp.SPDE_pars.heating_file_name=sval;
+        }
+
+        //-----------------------------------------------------------------------------------------
+        // constant initialization for mu
+        //-----------------------------------------------------------------------------------------
+        if(inp.SPDE_pars.def_PDE_vars.heating_mode==7)
+        {
+            parser_read(pfc, "initial mu-parameter", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.mu_in=dval;
+        }
+
+        //-----------------------------------------------------------------------------------------
+        // photon injection problems
+        //-----------------------------------------------------------------------------------------
+        if(inp.SPDE_pars.def_PDE_vars.heating_mode==9)
+        {
+            parser_read(pfc, "injection frequency xinj", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.xinj=dval;
+
+            parser_read(pfc, "fractional DN/N around xinj", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.DN_N_inj=dval;
+        }
     }
 
     //---------------------------------------------------------------------------------------------
@@ -466,16 +465,55 @@ void read_startup_data_parser(string filename,
     if(inp.runmode=="Greens")
     {
         parser_read(pfc, "Greens: number of z points", ival, found, show_params);
-        if(found) inp.Greens_nz=ival;
+        if(found) inp.Greens.nz=ival;
 
         parser_read(pfc, "Greens: upper heating redshift", dval, found, show_params);
-        if(found) inp.Greens_zup=dval;
+        if(found) inp.Greens.zup=dval;
 
         parser_read(pfc, "Greens: lower heating redshift", dval, found, show_params);
-        if(found) inp.Greens_zlow=dval;
+        if(found) inp.Greens.zlow=dval;
 
         parser_read(pfc, "Greens: run ending redshift", dval, found, show_params);
-        if(found) inp.Greens_zend=dval;
+        if(found) inp.Greens.zend=dval;
+
+        parser_read(pfc, "Greens: Drho/rho", dval, found, show_params);
+        if(found) inp.Greens.Drho_rho=dval;
+    }
+
+    //-----------------------------------------------------------------------------------------
+    // photon injection problems
+    //-----------------------------------------------------------------------------------------
+    if(inp.runmode=="Greens_nu" || inp.runmode=="Greens_nu_z")
+    {
+        parser_read(pfc, "injection frequency xinj", dval, found, show_params);
+        if(found) inp.SPDE_pars.def_PDE_vars.xinj=dval;
+
+        parser_read(pfc, "fractional DN/N around xinj", dval, found, show_params);
+        if(found) inp.SPDE_pars.def_PDE_vars.DN_N_inj=dval;
+    }
+
+    //==============================================================================================
+    // visibility function mode
+    //==============================================================================================
+    if(inp.runmode=="visibility")
+    {
+        parser_read(pfc, "visibility: scenario", sval, found, show_params);
+        if(found) inp.Vis.scenario=sval;
+
+        parser_read(pfc, "visibility: number of z points", ival, found, show_params);
+        if(found) inp.Vis.nz=ival;
+
+        parser_read(pfc, "visibility: upper heating redshift", dval, found, show_params);
+        if(found) inp.Vis.zup=dval;
+
+        parser_read(pfc, "visibility: lower heating redshift", dval, found, show_params);
+        if(found) inp.Vis.zlow=dval;
+
+        parser_read(pfc, "visibility: run ending redshift", dval, found, show_params);
+        if(found) inp.Vis.zend=dval;
+
+        parser_read(pfc, "visibility: Drho/rho", dval, found, show_params);
+        if(found) inp.Vis.Drho_rho=dval;
     }
 
     //==============================================================================================
@@ -561,8 +599,9 @@ void read_startup_data_parser(string filename,
     //==============================================================================================
     // to check parameters if needed
     //==============================================================================================
+    if(inp.verbosity>1) inp.show();
     if(inp.verbosity>2) inp.SPDE_pars.show();
-    
+
     return;
 }
 

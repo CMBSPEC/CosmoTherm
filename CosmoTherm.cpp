@@ -200,10 +200,10 @@ void run_CosmoTherm_default(const Parameters_from_initfile &pars, Cosmos &cosm)
     }
     //===================================================================================
     //
-    // compute visibility function for particle injection
+    // compute visibility function for particle injection [older version, JC]
     //
     //===================================================================================
-    else if(heating_mode==8) // TODO: use this to build large injection runmode
+    else if(heating_mode==8)
     {
         SPDE_pars.def_PDE_vars.heating_mode=2;
         SPDE_pars.RP.Do_careful_initial_part();
@@ -262,67 +262,73 @@ void compute_visibility(const Parameters_from_initfile &pars, Cosmos &cosm)
     inputs_Solve_PDE SPDE_pars=pars.SPDE_pars;
     SPDE_pars.RP.Set_verbosity_PDE_Solver(pars.verbosity-1);
 
-    if(!(SPDE_pars.def_PDE_vars.heating_mode==2 ||
-         SPDE_pars.def_PDE_vars.heating_mode==3 ||
-         SPDE_pars.def_PDE_vars.heating_mode==7))
-        throw_error("compute_visibility", "please choose heating mode == 2, 3 or 7", 1);
+    if(pars.Vis.scenario=="decay") SPDE_pars.def_PDE_vars.heating_mode=2;
+    else if(pars.Vis.scenario=="delta-t") SPDE_pars.def_PDE_vars.heating_mode=3;
+    else if(pars.Vis.scenario=="delta-z")  SPDE_pars.def_PDE_vars.heating_mode=7;
+    else throw_error("compute_visibility", "please choose valid scenario", 1);
 
     //SPDE_pars.RP.No_careful_initial_part();
     SPDE_pars.RP.Do_careful_initial_part();
     SPDE_pars.RP.Do_temperature_shift();
     SPDE_pars.RP.no_overshooting();
-    SPDE_pars.RP.eps_thresh=0.01;           // it turns out to be very important at high z
+    SPDE_pars.RP.eps_thresh=0.01;            // it turns out to be very important at high z
     SPDE_pars.def_PDE_vars.include_Hubble=0; // no Hubble cooling included
-    SPDE_pars.ze=1.0e+4;
+    SPDE_pars.ze=pars.Vis.zend;
 
-    int num_zX=40;
-    double zv_min= 5.0e+5, zv_max= 2.0e+7;
+    int nzp=pars.Vis.nz;
+    vector<double> zv_arr(nzp);
+    init_xarr(pars.Vis.zlow, pars.Vis.zup, &zv_arr[0], nzp, 1, 0);
 
-    vector<double> zv_arr(num_zX);
-    init_xarr(zv_min, zv_max, &zv_arr[0], num_zX, 1, 0);
-
-    string name=pars.path+"visibility"+pars.addname;
+    string name=pars.path+"visibility."+pars.Vis.scenario+pars.addname;
     ofstream ofile(name.c_str());
     ofile.precision(10);
 
     //===============================================================================
     // using f_X = f*z_X to set total distortion level
     //===============================================================================
-    double f=SPDE_pars.def_PDE_vars.f_X/SPDE_pars.def_PDE_vars.z_X;
-    double fs_fac=SPDE_pars.def_PDE_vars.heating_mode==3 ? 1.1 : 1.01;
+    double start_fac=1.0;
+    if(pars.Vis.scenario=="decay") start_fac=10.0;
+    else if(pars.Vis.scenario=="delta-t") start_fac=1.1;
+    else if(pars.Vis.scenario=="delta-z") start_fac=1.01;
+    
+    ofile << "# using Drho/rho = " << pars.Vis.Drho_rho << " ze = " << SPDE_pars.ze << endl;
 
-    if(SPDE_pars.def_PDE_vars.heating_mode==2)
-        ofile << "# using fX = f * zX with f = " << f << " ze = " << SPDE_pars.ze << endl;
-    else if(SPDE_pars.def_PDE_vars.heating_mode==3 || SPDE_pars.def_PDE_vars.heating_mode==7)
-        ofile << "# using fh = " << SPDE_pars.def_PDE_vars.f_h << " ze = " << SPDE_pars.ze << endl;
-
-    ofile << "# 1:z_X or z_h" << "\t2:Drho_rho_inj" << "\t3:Drho_rho_d"
-          << "\t4:Jd" << "\t5:Tg_Tz" << "\t6:Te_Tg" << endl;
+    if(pars.Vis.scenario=="decay")
+         ofile << "# z_X | f_X | Drho_rho_d | Jd | Tg_Tz | Te_Tg" << endl;
+    else ofile << "# z_h | f_h | Drho_rho_d | Jd | Tg_Tz | Te_Tg" << endl;
 
     //===============================================================================
     // output spectral distortion visibility function
     //===============================================================================
-    for(int i_hl=0; i_hl<num_zX; i_hl++)
+    for(int i_hl=0; i_hl<nzp; i_hl++)
     {
         std::ostringstream str;
         vector<Results_Data> results;
 
-        if(SPDE_pars.def_PDE_vars.heating_mode==2)
+        if(pars.Vis.scenario=="decay")
         {
-            SPDE_pars.def_PDE_vars.z_X=     zv_arr[i_hl];
-            SPDE_pars.def_PDE_vars.f_X= f * zv_arr[i_hl];
-            SPDE_pars.zs              = 5.0*zv_arr[i_hl];
+            SPDE_pars.def_PDE_vars.z_X=           zv_arr[i_hl];
+            SPDE_pars.zs              = start_fac*zv_arr[i_hl];
             SPDE_pars.addname=".z_X_"+int_to_string(i_hl, 3)+pars.addname;
+
+            double Gamma_dec=1.0/cosm.t(SPDE_pars.def_PDE_vars.z_X);
+            double I_dec=cosm.Drho_rho_dec_tot_int(Gamma_dec, 1.0e+10, SPDE_pars.ze);
+
+            // compute f_X
+            SPDE_pars.def_PDE_vars.f_X=pars.Vis.Drho_rho/I_dec
+                                      *const_me*1.0e+3*cosm.rho_g_1_cm3(0)/cosm.NH(0);
 
             str << " Entering run for z_X = " << zv_arr[i_hl]
                 << " with f_X = " << SPDE_pars.def_PDE_vars.f_X;
             ofile << zv_arr[i_hl] << " " << SPDE_pars.def_PDE_vars.f_X << " ";
         }
-        else if(SPDE_pars.def_PDE_vars.heating_mode==3 || SPDE_pars.def_PDE_vars.heating_mode==7)
+        else
         {
-            SPDE_pars.def_PDE_vars.z_h=        zv_arr[i_hl];
-            SPDE_pars.zs              = fs_fac*zv_arr[i_hl];
+            SPDE_pars.def_PDE_vars.z_h=           zv_arr[i_hl];
+            SPDE_pars.zs              = start_fac*zv_arr[i_hl];
             SPDE_pars.addname=".z_h_"+int_to_string(i_hl, 3)+pars.addname;
+
+            SPDE_pars.def_PDE_vars.f_h= pars.Vis.Drho_rho;
 
             str << " Entering run for z_h = " << zv_arr[i_hl]
                 << " with f_h = " << SPDE_pars.def_PDE_vars.f_h;
@@ -381,15 +387,16 @@ void compute_Greens_function_z(const Parameters_from_initfile &pars, Cosmos &cos
     SPDE_pars.zlate=0.0;                     // do not use late solver
     SPDE_pars.def_PDE_vars.include_Hubble=0; // no Hubble cooling included
 
-    int nzp=pars.Greens_nz;
+    int nzp=pars.Greens.nz;
     vector<double> zsarr(nzp);
-    init_xarr(pars.Greens_zlow, pars.Greens_zup, &zsarr[0], nzp, 1, 0);
+    init_xarr(pars.Greens.zlow, pars.Greens.zup, &zsarr[0], nzp, 1, 0);
 
     for(int k=nzis; k<nzie; k++)
     {
-        SPDE_pars.ze=pars.Greens_zend;
+        SPDE_pars.ze=pars.Greens.zend;
         SPDE_pars.zs=zsarr[k]*1.02; // start heating a bit before injection redshift
-        SPDE_pars.def_PDE_vars.z_h=zsarr[k];      // heating redshift
+        SPDE_pars.def_PDE_vars.z_h=zsarr[k];             // heating redshift
+        SPDE_pars.def_PDE_vars.f_h=pars.Greens.Drho_rho; // total energy injection
 
         SPDE_pars.addname=".k_"+int_to_string(k, 3)+pars.addname;
 
