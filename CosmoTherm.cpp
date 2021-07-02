@@ -622,7 +622,7 @@ int main(int narg, char *args[])
         for(int r=0; r<nr; r++)
         {
             parr[r].Vis.Drho_rho=eps_rho_arr[r];
-            parr[r].addname="r_"+int_to_string(r, 3)+parr[r].addname;
+            parr[r].addname=".r_"+int_to_string(r, 3)+parr[r].addname;
             compute_visibility(parr[r], carr[r]);
         }
     }
