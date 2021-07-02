@@ -104,7 +104,8 @@ struct Solution_Data
         index_x10=index_x5=0;
         Drho=0.0;             // Drho is expected to be always used
         XHI=XHeI=XHeII=-1.0;  // values when solution is not using this
-        Grace_Teq_fac=1.0;
+        Grace_Teq_fac=Grace_Tg_Tz=1.0;
+        Grace_DT_Tg_shift_tot=Grace_DTg_Tg_eff_N=0.0;
     }
 };
 
