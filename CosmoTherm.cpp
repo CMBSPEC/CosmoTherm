@@ -294,7 +294,7 @@ void compute_visibility(const Parameters_from_initfile &pars, Cosmos &cosm)
     ofile << "# using Drho/rho = " << pars.Vis.Drho_rho << " ze = " << SPDE_pars.ze << endl;
 
     if(pars.Vis.scenario=="decay")
-         ofile << "# z_X | f_X | Drho_rho_d | Jd | Tg_Tz | Te_Tg" << endl;
+         ofile << "# z_X | Gamma_X | t_X | f_X | Drho_rho_d | Jd | Tg_Tz | Te_Tg" << endl;
     else ofile << "# z_h | f_h | Drho_rho_d | Jd | Tg_Tz | Te_Tg" << endl;
 
     //===============================================================================
@@ -320,7 +320,9 @@ void compute_visibility(const Parameters_from_initfile &pars, Cosmos &cosm)
 
             str << " Entering run for z_X = " << zv_arr[i_hl]
                 << " with f_X = " << SPDE_pars.def_PDE_vars.f_X;
-            ofile << zv_arr[i_hl] << " " << SPDE_pars.def_PDE_vars.f_X << " ";
+            ofile << zv_arr[i_hl] << " "
+                  << Gamma_dec << " " << 1.0/Gamma_dec << " "
+                  << SPDE_pars.def_PDE_vars.f_X << " ";
         }
         else
         {
