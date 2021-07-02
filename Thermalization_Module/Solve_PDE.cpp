@@ -620,14 +620,14 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     //----------------------------------------------------------------------------------------------
     // convergence study for # of x points
     //----------------------------------------------------------------------------------------------
-    //nSols=convergence_npoints(ARD, "PDE-non-linear", print_sel, T_shift);
+    nSols=convergence_npoints(ARD, "PDE-non-linear", print_sel, T_shift);
     //nSols=convergence_npoints(ARD, "PDE", print_sel, T_shift);
     //nSols=convergence_npoints(ARD, "exact", print_sel, T_shift);
 
     //----------------------------------------------------------------------------------------------
     // setup single case run
     //----------------------------------------------------------------------------------------------
-    nSols=single_case(ARD, "PDE-non-linear", print_sel, T_shift);
+    //nSols=single_case(ARD, "PDE-non-linear", print_sel, T_shift);
 
     //----------------------------------------------------------------------------------------------
     // reference set used for common info of all sets

@@ -607,8 +607,25 @@ int main(int narg, char *args[])
     //
     //=======================================================================================
     else if(parameters.runmode=="visibility")
+    {
+        //compute_visibility(parameters, cosmos);
 
-        compute_visibility(parameters, cosmos);
+        int nr=40;
+        vector<double> eps_rho_arr(nr);
+        init_xarr(1.0e-4, 0.5, &eps_rho_arr[0], nr, 1, 0);
+        vector<Parameters_from_initfile> parr(nr, parameters);
+        vector<Cosmos> carr(nr, cosmos);
+
+#ifdef OPENMP_ACTIVATED
+#pragma omp parallel for
+#endif
+        for(int r=0; r<nr; r++)
+        {
+            parr[r].Vis.Drho_rho=eps_rho_arr[r];
+            parr[r].addname="r_"+int_to_string(r, 3)+parr[r].addname;
+            compute_visibility(parr[r], carr[r]);
+        }
+    }
 
     //=======================================================================================
     //
