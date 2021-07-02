@@ -267,8 +267,8 @@ void compute_visibility(const Parameters_from_initfile &pars, Cosmos &cosm)
     else if(pars.Vis.scenario=="delta-z")  SPDE_pars.def_PDE_vars.heating_mode=7;
     else throw_error("compute_visibility", "please choose valid scenario", 1);
 
-    //SPDE_pars.RP.No_careful_initial_part();
-    SPDE_pars.RP.Do_careful_initial_part();
+    if(pars.Vis.scenario=="decay") SPDE_pars.RP.No_careful_initial_part();
+    else SPDE_pars.RP.Do_careful_initial_part();
     SPDE_pars.RP.Do_temperature_shift();
     SPDE_pars.RP.no_overshooting();
     SPDE_pars.RP.eps_thresh=0.01;            // it turns out to be very important at high z
