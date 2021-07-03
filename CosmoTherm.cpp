@@ -612,26 +612,26 @@ int main(int narg, char *args[])
     //=======================================================================================
     else if(parameters.runmode=="visibility")
     {
-        compute_visibility(parameters, cosmos);
+        //compute_visibility(parameters, cosmos);
 
-//        int nr=40;
-//        vector<double> eps_rho_arr(nr);
-//        init_xarr(1.0e-4, 0.5, &eps_rho_arr[0], nr, 1, 0);
-//
-//        // setup independent cosmologies for all threads
-//        vector<Parameters_from_initfile> parr(nr, parameters);
-//        vector<Cosmos> carr(nr);
-//        for(int r=0; r<nr; r++) set_cosmology(parr[r].cosm_pars, carr[r], 0);
-//        
-//#ifdef OPENMP_ACTIVATED
-//#pragma omp parallel for
-//#endif
-//        for(int r=0; r<nr; r++)
-//        {
-//            parr[r].Vis.Drho_rho=eps_rho_arr[r];
-//            parr[r].addname=".r_"+int_to_string(r, 3)+parr[r].addname;
-//            compute_visibility(parr[r], carr[r]);
-//        }
+        int nr=40;
+        vector<double> eps_rho_arr(nr);
+        init_xarr(1.0e-4, 0.5, &eps_rho_arr[0], nr, 1, 0);
+
+        // setup independent cosmologies for all threads
+        vector<Parameters_from_initfile> parr(nr, parameters);
+        vector<Cosmos> carr(nr);
+        for(int r=0; r<nr; r++) set_cosmology(parr[r].cosm_pars, carr[r], 0);
+        
+#ifdef OPENMP_ACTIVATED
+#pragma omp parallel for
+#endif
+        for(int r=0; r<nr; r++)
+        {
+            parr[r].Vis.Drho_rho=eps_rho_arr[r];
+            parr[r].addname=".r_"+int_to_string(r, 3)+parr[r].addname;
+            compute_visibility(parr[r], carr[r]);
+        }
     }
 
     //=======================================================================================
