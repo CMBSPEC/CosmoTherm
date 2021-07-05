@@ -612,64 +612,52 @@ int main(int narg, char *args[])
     else if(parameters.runmode=="visibility")
     {
         compute_visibility(parameters, cosmos);
-
-//        int nr=40;
-//        vector<double> eps_rho_arr(nr);
-//        init_xarr(1.0e-4, 0.5, &eps_rho_arr[0], nr, 1, 0);
-//
-//        // setup independent cosmologies for all threads
-//        vector<Parameters_from_initfile> parr(nr, parameters);
-//        vector<Cosmos> carr(nr);
-//        for(int r=0; r<nr; r++) set_cosmology(parr[r].cosm_pars, carr[r], 0);
-//        
-//#ifdef OPENMP_ACTIVATED
-//#pragma omp parallel for default(shared) schedule(dynamic, 1)
-//#endif
-//        for(int r=0; r<nr; r++)
-//        {
-//            parr[r].Vis.Drho_rho=eps_rho_arr[r];
-//            parr[r].addname=".r_"+int_to_string(r, 3)+parr[r].addname;
-//            compute_visibility(parr[r], carr[r]);
-//        }
     }
 
     // to setup multiple runs using submission script
-    else if(parameters.runmode=="visibility-genscript")
+    else if(parameters.runmode=="visibility-batch")
     {
         file_content pfc;
         parser_read_file(filename, pfc, 0);
 
-        int nr=40;
+        int nr=50;
         vector<double> eps_rho_arr(nr);
         init_xarr(1.0e-4, 0.5, &eps_rho_arr[0], nr, 1, 0);
 
         string path="./runfiles-vis/";
         create_directory_if_it_does_not_exist(path, 1);
-        string filejob=path+"/job.batch";
+        string filejob=path+"job.batch";
         ofstream call_file(filejob.c_str());
+        call_file << "cd .." << endl;
 
         for(int r=0; r<nr; r++)
         {
             std::ostringstream str;
-            string npfile="./runfile-vis/parameters."+int_to_string(r, 3)+".dat";
+            str.clear();
+            string npfile=path+"parameters."+int_to_string(r, 3)+".dat";
             ofstream pfile(npfile.c_str());
 
-            for(int l=0; l<(int)pfc.lines.size(); l++)
+            pfile << "runmode = visibility " << endl;
+
+            for(int l=1; l<(int)pfc.lines.size(); l++)
                 pfile << pfc.lines[l] << endl;
 
-            str << "visibility: Drho/rho = " << eps_rho_arr[r] << endl;
-            str << "addition to filename at end = ." << int_to_string(r, 3) << ".dat" << endl;
+            str << endl << "visibility: Drho/rho = " << eps_rho_arr[r] << endl;
+            str << "addition to filename at end = .Dlnrho_" << int_to_string(r, 3) << ".dat" << endl;
 
             pfile << str.str();
             pfile.close();
 
-            call_file << "./CosmoTherm " + npfile << " >> " +npfile+"-log &" << endl;
+            call_file << "./CosmoTherm " + npfile << " > " +npfile+"-log &" << endl;
         }
 
         call_file.close();
 
         // make runfile executable
         change_to_executable(filejob);
+
+        // make runfile executable
+        system(("cd "+path+"; ./job.batch").c_str());
     }
 
     //=======================================================================================
