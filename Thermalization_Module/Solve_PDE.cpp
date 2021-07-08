@@ -597,7 +597,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
 //        Drho_rho=Solve_global_energetics(zs, ze, cosm, startup, outputs.save_rest, path, exten, 0);
 
     startup.initial.include_hubble_change=1;
-    Drho_rho=0.1;
+    Drho_rho=0.5;
     Drho_rho=Solve_global_energetics_large(zs, ze, Drho_rho, cosm, startup);
 
     //==============================================================================================

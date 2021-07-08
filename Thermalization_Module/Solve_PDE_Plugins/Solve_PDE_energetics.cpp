@@ -177,7 +177,7 @@ double func_Solve_energetics(double *f_X, void *p)
         //================================================================================
         // set step-size
         //================================================================================
-        if(fabs(D.zs/zin-1.0)<0.01) dz_z=1.0e-5;
+        if(fabs(D.zs/zin-1.0)<0.001) dz_z=3.0e-6;
         else dz_z=dz_z_0;
 
         dz=-dz_z*zin;
@@ -190,7 +190,7 @@ double func_Solve_energetics(double *f_X, void *p)
         // comment JC: might have to do finer resolution for Greens function cases
         //================================================================================
         ODE_Solver_Solve_history_PDE_ODE_OAE(zin, zout, zout,
-                                             1.0e-7*zin, fabs(zin-zout),
+                                             1.0e-8*zin, fabs(zin-zout),
                                              Sz_e, ODE_Solver_info_PDE_e,
                                              neq-1, 1, 5);
 
