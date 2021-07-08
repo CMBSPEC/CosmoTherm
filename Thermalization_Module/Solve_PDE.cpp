@@ -592,11 +592,14 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     // Solve for total energetics to set several initial values
     //----------------------------------------------------------------------------------------------
     double Drho_rho=1.0e+300;
+//
+//    if(RP.solve_g_energetics)
+//        Drho_rho=Solve_global_energetics(zs, ze, cosm, startup, outputs.save_rest, path, exten, 0);
 
-    if(RP.solve_g_energetics)
-        Drho_rho=Solve_global_energetics(zs, ze, cosm, startup, outputs.save_rest, path, exten, 0);
-
-    //Drho_rho=Solve_global_energetics_large(zs, ze, cosm, startup);
+    startup.initial.include_hubble_change=1;
+    Drho_rho=0.7;
+    Solve_global_energetics_large(zs, ze, Drho_rho, cosm, startup);
+    exit(1);
 
     //==============================================================================================
     // Request various solutions

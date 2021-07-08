@@ -17,9 +17,9 @@ void vars_PDE_def::update_densities(double z, double XHIv, double XHeIv, double 
     Xe    =Xp+XHeII+2.0*XHeIII;
 
     // background values
-    Hz    =cosm->H(z);
+    Hz    =cosm->H(z);          // TODO: @SKA add DH_H function here
     dt_dz =-1.0/(Hz*(1.0+z));
-    t_cos =cosm->t(z);
+    t_cos =cosm->t(z);          // TODO: @SKA add t(z) function here
     NH    =cosm->NH(z);
     NHe   =cosm->NHe(z);
 

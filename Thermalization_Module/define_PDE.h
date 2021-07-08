@@ -70,6 +70,8 @@ struct initial_def_PDE_vars
                                  // 1: with collisions
                                  // [comment: not active if evolve_Xe=0]
     bool solve_Idc_integral;     // to explicitly solve int x^4 n(1+n) dx for DC
+                                 //
+    bool include_hubble_change;  // explicitly treat DH from injection process
     //==================================================================================
 
     // delta-function energy release around heating redshift z_h
@@ -122,6 +124,7 @@ struct initial_def_PDE_vars
         evolve_Xe=0;
         include_collisions=0;
         solve_Idc_integral=0;
+        include_hubble_change=0;
         //
         f_h=z_h=0;
         f_ann=0.0;
@@ -724,6 +727,7 @@ void PDE_CODE_def_CKS(int neq, double z,
 //==================================================================================================
 void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col, void *p);
 void fcn_jac_large_energy(int *neq, double *z, double *y, double *f, int col, void *p);
+double compute_DH_H(double zn, const double *y, const vars_PDE_def &DEF, int i=-1);
 
 //==================================================================================================
 //
