@@ -597,9 +597,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
 //        Drho_rho=Solve_global_energetics(zs, ze, cosm, startup, outputs.save_rest, path, exten, 0);
 
     startup.initial.include_hubble_change=1;
-    Drho_rho=0.7;
-    Solve_global_energetics_large(zs, ze, Drho_rho, cosm, startup);
-    exit(1);
+    Drho_rho=0.1;
+    Drho_rho=Solve_global_energetics_large(zs, ze, Drho_rho, cosm, startup);
 
     //==============================================================================================
     // Request various solutions
@@ -623,14 +622,14 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     //----------------------------------------------------------------------------------------------
     // convergence study for # of x points
     //----------------------------------------------------------------------------------------------
-    nSols=convergence_npoints(ARD, "PDE-non-linear", print_sel, T_shift);
+    //nSols=convergence_npoints(ARD, "PDE-non-linear", print_sel, T_shift);
     //nSols=convergence_npoints(ARD, "PDE", print_sel, T_shift);
     //nSols=convergence_npoints(ARD, "exact", print_sel, T_shift);
 
     //----------------------------------------------------------------------------------------------
     // setup single case run
     //----------------------------------------------------------------------------------------------
-    //nSols=single_case(ARD, "PDE-non-linear", print_sel, T_shift);
+    nSols=single_case(ARD, "PDE-non-linear", print_sel, T_shift);
 
     //----------------------------------------------------------------------------------------------
     // reference set used for common info of all sets

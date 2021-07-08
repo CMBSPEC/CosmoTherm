@@ -208,12 +208,16 @@ struct derived_def_PDE_vars
     double Drho_rho_inj, sig_inj;
     
     // derived parameters for decaying particle photon injection
-    double t_cosmic_in;  // cosmic time at starting redshift
-    double t_cosmic_end; // cosmic time at ending redshift
-    double x_crit;       // critical frequency for following injection with PDE
-    double z_crit;       // redshift at which x_dec_max == x_crit
+    double t_cosmic_in;   // cosmic time at starting redshift
+    double t_cosmic_end;  // cosmic time at ending redshift
+    double x_crit;        // critical frequency for following injection with PDE
+    double z_crit;        // redshift at which x_dec_max == x_crit
     double finj, f_dm;
-    double Dlnrho_finj1; // Drho/rho|tot computed with solve energetics and finj=1
+    double Dlnrho_finj1;  // Drho/rho|tot computed with solve energetics and finj=1
+
+    // for large distortion cases
+    int mem_DH_H, mem_tz; // spline interpolation memory index (if set)
+    double zu, zl;
 
     RecPars RF_Settings;
 
@@ -230,6 +234,8 @@ struct derived_def_PDE_vars
         x_crit=1.0e-4;
         finj=f_dm=0.0;
         Dlnrho_finj1=1.0;
+        mem_DH_H=mem_tz=-19;
+        zu=zl=-1.0;
     }
     
     //================================================================================
@@ -521,6 +527,12 @@ struct vars_PDE_def : Solution_Data
     void reinitialize_vars_PDE_def_old(string mode, double zrein, vector<double> &ya, bool show_mess);
     void reinitialize_vars_PDE_def(string mode, double zrein, vector<double> &ya, bool show_mess);
     
+    //==============================================================================================
+    // interpolation functions (used in large energy release case)
+    //==============================================================================================
+    double calc_tz(double z);
+    double calc_Hz(double z);
+
     //==============================================================================================
     // important functions for update
     //==============================================================================================

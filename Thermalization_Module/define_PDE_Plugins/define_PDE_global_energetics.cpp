@@ -200,32 +200,32 @@ void fcn_jac_large_energy(int *neq, double *z, double *y, double *f, int col, vo
     // here all dy/dt functions
     if(col==-1)
     {
-        f[0]+=-Qdot;
-        f[1]+= Qdot/(1.0+zn);
-        f[2]+= 1.0;
-        f[3]+= y[3]-DH_H;
+        f[0]=-Qdot;
+        f[1]= Qdot/(1.0+zn);
+        f[2]= 1.0;
+        f[3]= y[3]-DH_H;
     }
     else
     {
         if(col==0)
         {
-            f[0]+=-Gamma_X;
-            f[1]+= Gamma_X/(1.0+zn);
-            f[3]+=-compute_DH_H(zn, y, DEF, 0);
+            f[0]=-Gamma_X;
+            f[1]= Gamma_X/(1.0+zn);
+            f[3]=-compute_DH_H(zn, y, DEF, 0);
         }
         else if(col==1)
         {
-            f[3]+=-compute_DH_H(zn, y, DEF, 1);
+            f[3]=-compute_DH_H(zn, y, DEF, 1);
         }
         else if(col==2){}
         else if(col==3) // y[3]==DH_H
         {
             double dfdDH_H=(DEF.inputs.initial.include_hubble_change ? -1.0/(1.0+y[3]) : 0.0);
-            f[0]+=-Qdot * dfdDH_H;
-            f[1]+= Qdot/(1.0+zn) * dfdDH_H;
-            f[2]+= 1.0 * dfdDH_H;
+            f[0]=-Qdot * dfdDH_H;
+            f[1]= Qdot/(1.0+zn) * dfdDH_H;
+            f[2]= 1.0 * dfdDH_H;
             
-            f[3]+= 1.0;
+            f[3]= 1.0;
         }
     }
 

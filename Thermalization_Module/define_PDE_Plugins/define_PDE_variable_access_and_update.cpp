@@ -17,9 +17,9 @@ void vars_PDE_def::update_densities(double z, double XHIv, double XHeIv, double 
     Xe    =Xp+XHeII+2.0*XHeIII;
 
     // background values
-    Hz    =cosm->H(z);          // TODO: @SKA add DH_H function here
+    Hz    =calc_Hz(z);
     dt_dz =-1.0/(Hz*(1.0+z));
-    t_cos =cosm->t(z);          // TODO: @SKA add t(z) function here
+    t_cos =calc_tz(z);
     NH    =cosm->NH(z);
     NHe   =cosm->NHe(z);
 
@@ -162,6 +162,36 @@ void vars_PDE_def::update_Grace_info()
     Grace_Tg_Tz=Get_Tg_Tz();
     Grace_Teq_fac=Get_Tg()/Get_Tz();
 }
+
+//==============================================================================================
+// interpolation functions (used in large energy release case)
+//==============================================================================================
+double vars_PDE_def::calc_tz(double z)
+{
+    if(inputs.derived.mem_tz==-19) return cosm->t(z);
+
+    if(z<inputs.derived.zu && z>inputs.derived.zl)
+        return exp(calc_spline_JC(log(z), inputs.derived.mem_tz, "vars_PDE_def::tz"));
+
+    return cosm->t(z);
+}
+
+double vars_PDE_def::calc_Hz(double z)
+{
+    if(inputs.derived.mem_DH_H==-19) return cosm->H(z);
+
+    if(z<inputs.derived.zu && z>inputs.derived.zl)
+        return exp(calc_spline_JC(log(z), inputs.derived.mem_DH_H, "vars_PDE_def::Hz"));
+
+    return cosm->H(z);
+
+//    double DH_H=0.0;
+//    if(z<inputs.derived.zu && z>inputs.derived.zl)
+//        DH_H=calc_spline_JC(log(z), inputs.derived.mem_DH_H, "vars_PDE_def::Hz");
+//
+//    return cosm->H(z)*(1.0+DH_H);
+}
+
 
 //==================================================================================================
 //==================================================================================================

@@ -119,7 +119,7 @@ struct Solve_energetics_Data
     const inputs_def_PDE *startup;
     vars_PDE_def DEF;
 
-    vector<double> lza, lta, DH_H, H;
+    vector<double> lza, ta, DH_H, H;
     vector<double> rho_X, Drho_g, Dlnrho_CMB;
 
     Solve_energetics_Data()
@@ -132,7 +132,7 @@ struct Solve_energetics_Data
     void clear_z_info()
     {
         lza.clear();
-        lta.clear();
+        ta.clear();
         DH_H.clear();
         H.clear();
         rho_X.clear();
@@ -170,13 +170,16 @@ double func_Solve_energetics(double *f_X, void *p)
     ODE_Solver_info_PDE_e.LA_solver="Gaussian";
     ODE_Solver_set_up_solution_and_memory(Sz_e, tols_e, ODE_Solver_info_PDE_e, fcn_jac_large_energy, 0);
 
-    double dz_z=5.0e-3;
+    double dz_z, dz_z_0=5.0e-3;
     double zin=D.zs, zout, dz;
     do
     {
         //================================================================================
         // set step-size
         //================================================================================
+        if(fabs(D.zs/zin-1.0)<0.01) dz_z=1.0e-5;
+        else dz_z=dz_z_0;
+
         dz=-dz_z*zin;
         zout=max(D.ze, zin+dz);
         if(D.ze<=1.0 && zout-D.ze<1.0e-2) zout=D.ze;
@@ -187,18 +190,15 @@ double func_Solve_energetics(double *f_X, void *p)
         // comment JC: might have to do finer resolution for Greens function cases
         //================================================================================
         ODE_Solver_Solve_history_PDE_ODE_OAE(zin, zout, zout,
-                                             1.0e-8*zin, fabs(zin-zout)*0.5,
+                                             1.0e-7*zin, fabs(zin-zout),
                                              Sz_e, ODE_Solver_info_PDE_e,
-                                             neq-1, 1, 4);
+                                             neq-1, 1, 5);
 
         // save information for calling program
         D.lza.push_back(log(zout));
-        D.lta.push_back(log(Sz_e.y[2]));
+        D.ta.push_back(Sz_e.y[2]);
         D.DH_H.push_back(Sz_e.y[3]);
         D.H.push_back(D.DEF.Hz*(1.0+Sz_e.y[3]));
-
-        //cout << Sz_e.y[0] << " " << Sz_e.y[1] << " " << Sz_e.y[2] << " " << Sz_e.y[3] << endl;
-        //wait_f_r();
 
         D.Drho_g.push_back(Sz_e.y[1]);
         D.rho_X.push_back(Sz_e.y[0]);
@@ -225,9 +225,9 @@ double func_Solve_energetics(double *f_X, void *p)
 
 //==================================================================================================
 double Solve_global_energetics_large(double zs, double ze,
-                                     double &Drho_rho_CMB,
+                                     double Drho_rho_CMB,
                                      Cosmos &cosm,
-                                     const inputs_def_PDE &startup)
+                                     inputs_def_PDE &startup)
 {
     string func=" Solve_global_energetics_large ::";
     cout << func << " Computing f_X from total energetics of the Universe " << endl;
@@ -255,35 +255,54 @@ double Solve_global_energetics_large(double zs, double ze,
                                f_X_min, f_X_max, f_X_err,
                                "Solve_global_energetics_large");
 
-    // TODO: @SKA: we still need to
-    // a) setup splines for t(z) & DH_H(z) for computations in CosmoTherm
-    // b) make sure overall variables are set right (e.g., Tg_Tz @ z=zs)
-
+    // correct Drho_rho_CMB value by part z>zs (which is assumed to thermalize)
     int nz=D.lza.size();
     double Drho_rho_CMB_early;        // part of release before z=zs
     polint_JC(&D.lza[0], &D.Dlnrho_CMB[0], nz, log(zs), 4, &Drho_rho_CMB_early, &f_X_err);
     Drho_rho_CMB-=Drho_rho_CMB_early; // subtract from final values (assuming perfect thermalization)
 
+    // setup splines for t(z) and DH_H(z) interpolation
+    if(startup.initial.include_hubble_change)
+    {
+        vector<double> xa(nz), ya(nz);
+        for(int k=0; k<nz; k++){ xa[nz-1-k]=D.lza[k]; ya[nz-1-k]=log(D.ta[k]); }
+        startup.derived.mem_tz  =calc_spline_coeffies_JC(nz, &xa[0], &ya[0], "lnta");
+
+        for(int k=0; k<nz; k++){ ya[nz-1-k]=log(D.H[k]); }
+        startup.derived.mem_DH_H=calc_spline_coeffies_JC(nz, &xa[0], &ya[0], "H");
+
+        startup.derived.zu=zs/1.01;
+        startup.derived.zl=ze*1.01;
+    }
+
+    // update value f_X
+    startup.initial.f_X=f_X;
+
+    // show results
     cout << "\n" << func << " estimated f_X_est= " << f_X_est << endl;
     cout << func << " required  f_X    = " << f_X << endl;
     cout << func << " total Dlnrho_CMB = " << Drho_rho_CMB << " at z < zs = " << zs
          << " --> DTeff/TCMB_initial = " << pow(1.0-Drho_rho_CMB, 0.25)-1.0 << endl;
     cout << func << " Done. " << endl << endl;
 
+    // output results to file
     ofstream ofile("./test_Hubble.dat");
     ofile.precision(10);
 
     for(int k=0; k<nz; k++)
     {
-        double z=exp(D.lza[k]), Hz=cosm.H(z);
-        ofile << z << " " << exp(D.lta[k]) << " " << D.DH_H[k] << " "
-              << D.H[k] << " " << Hz << " " << D.H[k]/Hz << " "
+        double z=exp(D.lza[k]), Hz=cosm.H(z), H=D.H[k];
+        ofile << z << " " << D.ta[k] << " " << D.DH_H[k] << " "
+              << H << " " << Hz << " " << H/Hz << " "
               << D.rho_X[k] << " " << D.Drho_g[k] << " " << D.Dlnrho_CMB[k] << endl;
     }
 
     ofile.close();
 
-    return f_X;
+    // clean things up
+    D.clear_z_info();
+
+    return Drho_rho_CMB;
 }
 
 //==================================================================================================
