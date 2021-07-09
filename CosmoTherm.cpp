@@ -388,7 +388,7 @@ void compute_Greens_function_z(const Parameters_from_initfile &pars, Cosmos &cos
     SPDE_pars.RP.Do_temperature_shift();
     SPDE_pars.RP.no_overshooting();
 
-    SPDE_pars.def_PDE_vars.heating_mode=7;   // single energy injections
+    SPDE_pars.def_PDE_vars.heating_mode=7;   // single energy injections in z
     SPDE_pars.Grace_video=1;
     SPDE_pars.zlate=0.0;                     // do not use late solver
     SPDE_pars.def_PDE_vars.include_Hubble=0; // no Hubble cooling included

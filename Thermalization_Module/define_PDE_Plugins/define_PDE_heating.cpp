@@ -40,17 +40,17 @@ double q_dot_decay(double t_cos, double NH, double Xp, double ZHe, double f_X, d
 }
 
 //====================================================================================================================
-double q_dot_delta(double t_cos, double Xp, double ZHe, double f_h, double t_h, double sig_h, double fHe)
+double q_dot_delta_t(double t_cos, double Xp, double ZHe, double f_h, double t_h, double sig_h, double fHe)
 {
     // f_h includes a factor of (1+zh)^4
     return f_h * Gaussian(t_cos, t_h, sig_h) * g_heat(Xp, ZHe, fHe)/(const_me*1.0e+3);
 }
 
 //====================================================================================================================
-double q_dot_delta_full_z(double z, double f_h, double z_h, double sig_h, double Hz, double rho)
+double q_dot_delta_z(double z, double f_h, double z_h, double sig_h, double Hz, double rho_g)
 {
     // f_h has no factor of (1+zh)^4
-    return f_h * Gaussian(z, z_h, sig_h) * rho * (1.0+z)*Hz;
+    return f_h * Gaussian(z, z_h, sig_h) * rho_g * (1.0+z)*Hz;
 }
 
 //====================================================================================================================
@@ -137,7 +137,7 @@ double dDrho_rho_dz_int(double logzp1, void *p)
     
     else if(inpI.heating_mode==2) Qdot+=q_dot_decay(DEF.cosm->t(z), NH, Xp, ZHe, inpI.f_X, inpD.Gamma_X, fHe);
     
-    else if(inpI.heating_mode==3) Qdot+=q_dot_delta(DEF.cosm->t(z),Xp,ZHe,inpI.f_h, inpD.t_h, inpD.sig_h, fHe);
+    else if(inpI.heating_mode==3) Qdot+=q_dot_delta_t(DEF.cosm->t(z),Xp,ZHe,inpI.f_h, inpD.t_h, inpD.sig_h, fHe);
 
     //else if(inp.heating_mode==4) Qdot+=q_dot_acoustic_Hu(z, Xp, ZHe, Tz, Hz, inp.nS);
     else if(inpI.heating_mode==4) Qdot+=q_dot_acoustic_CKS(*DEF.cosm,z,inpI.A0,inpI.k0,inpI.nS,inpI.nrun, Hz, Tz);
@@ -146,7 +146,7 @@ double dDrho_rho_dz_int(double logzp1, void *p)
 
     else if(inpI.heating_mode==6) Qdot=0.0;
 
-    else if(inpI.heating_mode==7) Qdot=q_dot_delta_full_z(z, inpI.f_h, inpI.z_h, inpD.sig_h, Hz, rg);
+    else if(inpI.heating_mode==7) Qdot=q_dot_delta_z(z, inpI.f_h, inpI.z_h, inpD.sig_h, Hz, rg);
 
     if(inpI.include_photon_injection_decay)
     {
@@ -265,7 +265,7 @@ double compute_heating_term(double z, const vars_PDE_def &DEF, double alpha_h_st
     
     //===========================================================================================================
     else if(inpI.heating_mode==3)
-        Q_dot=q_dot_delta(DEF.t_cos, DEF.Xp, 1.0-DEF.NHeI/DEF.NHe, inpI.f_h, inpD.t_h, inpD.sig_h, fHe);
+        Q_dot=q_dot_delta_t(DEF.t_cos, DEF.Xp, 1.0-DEF.NHeI/DEF.NHe, inpI.f_h, inpD.t_h, inpD.sig_h, fHe);
 
     //===========================================================================================================
     else if(inpI.heating_mode==4)
@@ -281,7 +281,7 @@ double compute_heating_term(double z, const vars_PDE_def &DEF, double alpha_h_st
 
     //===========================================================================================================
     else if(inpI.heating_mode==7)
-        Q_dot=q_dot_delta_full_z(z, inpI.f_h, inpI.z_h, inpD.sig_h, DEF.Hz, compute_rho_g(DEF.Tz));
+        Q_dot=q_dot_delta_z(z, inpI.f_h, inpI.z_h, inpD.sig_h, DEF.Hz, compute_rho_g(DEF.Tz));
 
     //===========================================================================================================
     if(inpI.include_photon_injection_decay)
