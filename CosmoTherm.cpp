@@ -103,11 +103,11 @@ void run_CosmoTherm_default(const Parameters_from_initfile &pars, Cosmos &cosm)
         SPDE_pars.RP.No_careful_initial_part();  // Do not run extra finely at the beginning
         //SPDE_pars.RP.Do_careful_initial_part();  // Do extra finely at the beginning
 
-        //SPDE_pars.RP.No_temperature_shift();
-        SPDE_pars.RP.Do_temperature_shift();
+        SPDE_pars.RP.No_temperature_shift();
+        //SPDE_pars.RP.Do_temperature_shift();
 
-        //SPDE_pars.RP.Do_overshooting()
-        SPDE_pars.RP.No_overshooting();
+        SPDE_pars.RP.Do_overshooting();
+        //SPDE_pars.RP.No_overshooting();
 
         //===========================================================================
         // CosmoTherm call
@@ -197,19 +197,13 @@ void compute_visibility(const Parameters_from_initfile &pars, Cosmos &cosm)
             SPDE_pars.def_PDE_vars.z_X=           zv_arr[i_hl];
             SPDE_pars.zs              = max(1.0e+7, start_fac*zv_arr[i_hl]);
             SPDE_pars.addname=".z_X_"+int_to_string(i_hl, 3)+pars.addname;
-
+            SPDE_pars.def_PDE_vars.f_X=SPDE_pars.def_PDE_vars.z_X;
+            SPDE_pars.def_PDE_vars.Drho_rho=pars.Vis.Drho_rho;
             double Gamma_dec=1.0/cosm.t(SPDE_pars.def_PDE_vars.z_X);
-            double I_dec=cosm.Drho_rho_dec_tot_int(Gamma_dec, 1.0e+10, SPDE_pars.ze);
-
-            // compute f_X
-            SPDE_pars.def_PDE_vars.f_X=pars.Vis.Drho_rho/I_dec
-                                      *const_me*1.0e+3*cosm.rho_g_1_cm3(0)/cosm.NH(0);
-
+            
             str << " Entering run for z_X = " << zv_arr[i_hl]
-                << " with f_X = " << SPDE_pars.def_PDE_vars.f_X;
-            ofile << Gamma_dec << " "
-                  << 1.0/Gamma_dec << " "
-                  << SPDE_pars.def_PDE_vars.f_X << " ";
+                << " with Drho/rho = " << SPDE_pars.def_PDE_vars.Drho_rho;
+            ofile << Gamma_dec << " " << 1.0/Gamma_dec << " ";
         }
         else if(pars.Vis.scenario=="const-mu")
         {
@@ -245,6 +239,8 @@ void compute_visibility(const Parameters_from_initfile &pars, Cosmos &cosm)
             cout << " Energy visibility for solver-mode " << results[k].solver_mode
                  << " at ze = " << SPDE_pars.ze << " is " << results[k].Jd << endl;
 
+            if(pars.Vis.scenario=="decay") ofile << results[k].f_X << " ";
+
             ofile << results[k].Drho_rho_d << " "
                   //<< results[k].Jd << " "
                   // use corrected total energy since zstart was set to avoid long loss period
@@ -273,7 +269,8 @@ void compute_visibility(const Parameters_from_initfile &pars, Cosmos &cosm)
 void compute_Greens_function_z(const Parameters_from_initfile &pars, Cosmos &cosm,
                                int nzis, int nzie)
 {
-    if(pars.verbosity>=0) print_message(" Starting thermalization computation for heating Greens function");
+    if(pars.verbosity>=0)
+        print_message(" Starting thermalization computation for heating Greens function");
 
     inputs_Solve_PDE SPDE_pars=pars.SPDE_pars;
     SPDE_pars.RP.Set_verbosity_PDE_Solver(pars.verbosity-1);
@@ -284,9 +281,10 @@ void compute_Greens_function_z(const Parameters_from_initfile &pars, Cosmos &cos
 
     SPDE_pars.def_PDE_vars.heating_mode=3;   // single energy injections in z
     SPDE_pars.def_PDE_vars.variable="redshift";
-    SPDE_pars.Grace_video=1;
-    SPDE_pars.zlate=0.0;                     // do not use late solver
     SPDE_pars.def_PDE_vars.include_Hubble=0; // no Hubble cooling included
+    SPDE_pars.ze=200.0;
+    SPDE_pars.zlate=0.0;                     // do not use late solver
+    SPDE_pars.Greens_outputs=="Greens";
 
     int nzp=pars.Greens.nz;
     vector<double> zsarr(nzp);
@@ -315,6 +313,8 @@ void compute_Greens_function_z(const Parameters_from_initfile &pars, Cosmos &cos
 // do delta-function injection at various nu [added 19.12.2013]
 //
 //=======================================================================================
+// for details see https://arxiv.org/pdf/1506.06582
+//---------------------------------------------------------------------------------------
 void compute_Greens_function_nu(const Parameters_from_initfile &pars,
                                 Cosmos &cosm)
 {
@@ -322,8 +322,11 @@ void compute_Greens_function_nu(const Parameters_from_initfile &pars,
     SPDE_pars.RP.Set_verbosity_PDE_Solver(pars.verbosity-1);
 
     SPDE_pars.def_PDE_vars.heating_mode=7;
+    SPDE_pars.def_PDE_vars.include_Hubble=0; // no Hubble cooling included
+    SPDE_pars.def_PDE_vars.DN_N=-1.0e-8;
     SPDE_pars.ze=200.0;
-    SPDE_pars.def_PDE_vars.DN_N_inj=-1.0e-8;
+    SPDE_pars.zlate=0.0;                     // do not use late solver
+    SPDE_pars.Greens_outputs=="Greens-nu";
 
     string addnm=pars.addname;
 
@@ -374,6 +377,8 @@ void compute_Greens_function_nu(const Parameters_from_initfile &pars,
 // do delta-function injection at nu0 and various redshifts [added 19.12.2013]
 //
 //=======================================================================================
+// for details see https://arxiv.org/pdf/1506.06582
+//---------------------------------------------------------------------------------------
 void compute_Greens_function_nu_z(const Parameters_from_initfile &pars,
                                   Cosmos &cosm)
 {
@@ -381,8 +386,11 @@ void compute_Greens_function_nu_z(const Parameters_from_initfile &pars,
     SPDE_pars.RP.Set_verbosity_PDE_Solver(pars.verbosity-1);
 
     SPDE_pars.def_PDE_vars.heating_mode=7;
+    SPDE_pars.def_PDE_vars.include_Hubble=0; // no Hubble cooling included
+    SPDE_pars.def_PDE_vars.DN_N=-1.0e-7;
     SPDE_pars.ze=200.0;
-    SPDE_pars.def_PDE_vars.DN_N_inj=-1.0e-7;
+    SPDE_pars.zlate=0.0;                     // do not use late solver
+    SPDE_pars.Greens_outputs=="Greens-nu";
 
     string addnm=pars.addname;
 

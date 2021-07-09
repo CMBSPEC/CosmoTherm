@@ -459,9 +459,9 @@ void write_title_string(double positionx, double positiony,
     else if(Te_mode==3)
     {
         if(DEF.inputs.initial.variable=="time")
-            command="\\4Quasi-instantaneous energy release (in t)";
+            command="\\4Quasi-instantaneous energy release in t";
         if(DEF.inputs.initial.variable=="redshift")
-            command="\\4Quasi-instantaneous energy release (in z)";
+            command="\\4Quasi-instantaneous energy release in z";
 
         strT << DEF.inputs.initial.f_h;
         strTb << DEF.inputs.initial.z_h;
@@ -486,7 +486,7 @@ void write_title_string(double positionx, double positiony,
     }
     else if(Te_mode==6)
     {
-        command="\\4constant initial \\xm\\0 = ";
+        command="\\4Constant initial \\xm\\0 = ";
         strT << DEF.inputs.initial.mu_in;
         command+=strT.str();
     }
@@ -494,7 +494,7 @@ void write_title_string(double positionx, double positiony,
     {
         command="\\4Photon injection problem";
         strT << DEF.inputs.initial.xinj;
-        strTb << DEF.inputs.initial.DN_N_inj;
+        strTb << DEF.inputs.initial.DN_N;
         command+=" ( \\1x\\0\\s0\\0\\N = " + strT.str() + " and ";
         command+="\\xD\\1N\\0/\\1N\\0\\N = " + strTb.str() + " )";
     }

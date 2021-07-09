@@ -72,6 +72,9 @@ struct initial_def_PDE_vars
     bool solve_Idc_integral;     // to explicitly solve int x^4 n(1+n) dx for DC
     //==================================================================================
 
+    // DN_N and Drho_rho which can be used to fix normalizations in various cases
+    double DN_N, Drho_rho;
+
     // annihilation cases
     double f_ann;
     
@@ -89,7 +92,7 @@ struct initial_def_PDE_vars
                                  // 'Hu' : for Hu et al. 1996 approximation
     
     // photon injection problems
-    double xinj, DN_N_inj;
+    double xinj;
     
     // constant initialization for mu
     double mu_in;
@@ -109,9 +112,10 @@ struct initial_def_PDE_vars
                         // 1: Drho_rho_tot estimate jens
                         // 2: uses 'solve energetics' to get Drho_rho_tot estimate
                         //    (stimulated terms can be included there)
+
     bool pi_stim;       // 0: vacuum decay; 1: include CMB stimulated decay
     bool include_photon_injection_decay;
-    double DN_N_dec, Drho_rho_dec, f_dec, x_dec, Gamma_dec, sig_dec, eps;
+    double f_dec, x_dec, Gamma_dec, sig_dec, eps;
 
     //==================================================================================
     // default values set through constructor. This will do adiabatic heating case
@@ -128,12 +132,14 @@ struct initial_def_PDE_vars
         solve_Idc_integral=0;
         include_hubble_change=0;
         //
+        DN_N=Drho_rho=0.0;
+        //
         f_ann=0.0;
         f_X=z_X=0.0;
         f_h=z_h=0; variable="redshift";
         //
-        A0=2.207e-9, k0=0.05; nS=0.96; nrun=0.0; treatment="CKS"
-        xinj=DN_N_inj=0.0;
+        A0=2.207e-9, k0=0.05; nS=0.96; nrun=0.0; treatment="CKS";
+        xinj=0.0;
         mu_in=0.0;
         mem_index_heating=-109;
         //
@@ -143,7 +149,7 @@ struct initial_def_PDE_vars
         include_HeII=0;
         //
         include_photon_injection_decay=0;
-        f_dec=x_dec=Gamma_dec=sig_dec=DN_N_dec=Drho_rho_dec=eps=0.0;
+        f_dec=x_dec=Gamma_dec=sig_dec=eps=0.0;
         type_dec = 0; HFdens=100;
         pi_energy_norm = 0;
         pi_stim = 0;
@@ -172,7 +178,7 @@ struct initial_def_PDE_vars
         str << " A0= " << A0 << " k0= " << k0
             << " nS= " << nS << " nrun= " << nrun << endl;
         str << " treatment = " << treatment << endl;
-        str << " xinj= " << xinj << " DN_N_inj= " << DN_N_inj << endl;
+        str << " xinj= " << xinj << " DN_N_inj= " << DN_N << endl;
         str << " mu_in= " << mu_in << endl;
         str << " mem_index_heating= " << mem_index_heating << endl;
         //==============================================================================
@@ -186,7 +192,7 @@ struct initial_def_PDE_vars
         str << " photon injection type = " << type_dec << endl;
         str << " photon injection HFdens = " << HFdens << endl;
         str << " f_dec = " << f_dec << " x_dec = " << x_dec << " eps = " << eps << endl;
-        str << " DN_N_dec = " << DN_N_dec << " Drho_rho_dec = " << Drho_rho_dec << endl;
+        str << " DN_N_dec = " << DN_N << " Drho_rho_dec = " << Drho_rho << endl;
         str << " Gamma_dec = " << Gamma_dec << " sig_dec = " << sig_dec << endl;
         str << " pi_energy_norm = " << pi_energy_norm << " pi_stim = " << pi_stim << endl;
         //==============================================================================

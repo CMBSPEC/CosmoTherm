@@ -168,7 +168,7 @@ void initialze_PDE_def_vars_CKS(vars_PDE_def &DEF,
     // compute the initial spectrum and temperature
     //==============================================================================================
     double Drho_rho_est=compute_Drho_rho(DEF, ze, zs);
-    if(Drho_rho==1.0e+300) Drho_rho=Drho_rho_est;
+    if(Drho_rho==0.0) Drho_rho=Drho_rho_est;
     double Tz=DEF.cosm->TCMB(zs), Teff=Tz*pow(1.0-Drho_rho, 0.25), Te;
     
     if(DEF.runflags.rescale_Tg) {

@@ -113,10 +113,13 @@ void set_startup_data(string filename,
             cout << " Heating by decaying particles."
                  << "\n Effective lifetime of particle 1/Gamma_X = " << cos.t(dPDE.z_X)
                  << " sec (or z_X = " << dPDE.z_X << ")" << endl;
-            cout << " Assumed efficiency parameter f_X = " << dPDE.f_X << " eV"
-                 << " or f_X/z_X= " << dPDE.f_X/dPDE.z_X << endl;
+
+            if(dPDE.Drho_rho==0.0)
+                cout << " Assumed efficiency parameter f_X = " << dPDE.f_X << " eV"
+                     << " or f_X/z_X= " << dPDE.f_X/dPDE.z_X << endl;
+            else cout << " Will determine f_X to yield Drho/rho = " << dPDE.Drho_rho << endl;
             
-            if(dPDE.f_X/dPDE.z_X>160.0)
+            if(dPDE.Drho_rho==0.0 && dPDE.f_X/dPDE.z_X>160.0)
                 cout << " WARNING: You are exceeding the recommended values by a lot."
                      << " No garantee for results can be given...." << endl;
         }
@@ -153,7 +156,7 @@ void set_startup_data(string filename,
         {
             cout << " Photon injection problem with"
                  << " xinj = " << dPDE.xinj << endl;
-            cout << " and DN/N_inj = " << dPDE.DN_N_inj << endl;
+            cout << " and DN/N_inj = " << dPDE.DN_N << endl;
         }
         
         if(dPDE.include_photon_injection_decay)
@@ -326,8 +329,8 @@ void read_startup_data_parser(string filename,
             parser_read(pfc, "decay: Drho/rho_CMB", dval, found, show_params);
             if(found)
             {
-                inp.SPDE_pars.def_PDE_vars.f_X=1.0;
-                inp.SPDE_pars.def_PDE_vars.z_X=dval;
+                inp.SPDE_pars.def_PDE_vars.f_X=inp.SPDE_pars.def_PDE_vars.z_X;
+                inp.SPDE_pars.def_PDE_vars.Drho_rho=dval;
             }
         }
 
@@ -341,6 +344,9 @@ void read_startup_data_parser(string filename,
 
             parser_read(pfc, "z_h", dval, found, show_params);
             if(found) inp.SPDE_pars.def_PDE_vars.z_h=dval;
+
+            parser_read(pfc, "delta: variable", sval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.variable=sval;
         }
 
         //-----------------------------------------------------------------------------------------
@@ -361,7 +367,7 @@ void read_startup_data_parser(string filename,
             if(found) inp.SPDE_pars.def_PDE_vars.nrun=dval;
 
             parser_read(pfc, "treatment", sval, found, show_params);
-            if(found) inp.SPDE_pars.treatment=sval;
+            if(found) inp.SPDE_pars.def_PDE_vars.treatment=sval;
         }
 
         //-----------------------------------------------------------------------------------------
@@ -391,7 +397,7 @@ void read_startup_data_parser(string filename,
             if(found) inp.SPDE_pars.def_PDE_vars.xinj=dval;
 
             parser_read(pfc, "fractional DN/N around xinj", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.DN_N_inj=dval;
+            if(found) inp.SPDE_pars.def_PDE_vars.DN_N=dval;
         }
     }
 
@@ -433,12 +439,12 @@ void read_startup_data_parser(string filename,
         if(inp.SPDE_pars.def_PDE_vars.f_dec==0.0)
         {
             parser_read(pfc, "photon injection DN_N_dec", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.DN_N_dec=dval;
+            if(found) inp.SPDE_pars.def_PDE_vars.DN_N=dval;
             
-            if(inp.SPDE_pars.def_PDE_vars.DN_N_dec==0.0)
+            if(inp.SPDE_pars.def_PDE_vars.DN_N==0.0)
             {
                 parser_read(pfc, "photon injection Drho_rho_dec", dval, found, show_params);
-                if(found) inp.SPDE_pars.def_PDE_vars.Drho_rho_dec=dval;
+                if(found) inp.SPDE_pars.def_PDE_vars.Drho_rho=dval;
             }
         }
         
@@ -500,7 +506,7 @@ void read_startup_data_parser(string filename,
         if(found) inp.SPDE_pars.def_PDE_vars.xinj=dval;
 
         parser_read(pfc, "fractional DN/N around xinj", dval, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.DN_N_inj=dval;
+        if(found) inp.SPDE_pars.def_PDE_vars.DN_N=dval;
     }
 
     //==============================================================================================

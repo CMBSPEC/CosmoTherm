@@ -350,7 +350,7 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
 
         if(ASD.mode=="PDE-non-linear") ASD.V.runflags.add_nonlinear_terms=1;
 
-        if(hmode!=9) init_PDE_memory_and_grid(ASD.V, inp);
+        if(hmode!=7) init_PDE_memory_and_grid(ASD.V, inp);
         else init_PDE_memory_and_grid_phot_inj(ASD.V, inp);
         //init_PDE_memory_and_grid_log(ASD.V, inp);
 
@@ -546,12 +546,13 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     //----------------------------------------------------------------------------------------------
     string path=inp_SPDE.path, exten="";
 
-    if(hmode==0) exten=".cooling";
+    if(hmode==0 && inp_dPDE.include_Hubble) exten=".cooling";
     else if(hmode==1) exten+=".annihilation";
     else if(hmode==2) exten+=".decay";
     else if(hmode==3 && inp_dPDE.variable=="time") exten+=".delta-t";
     else if(hmode==3 && inp_dPDE.variable=="redshift") exten+=".delta-z";
-    else if(hmode==4) exten+=".acoustic";
+    else if(hmode==4 && inp_dPDE.treatment=="CKS") exten+=".acoustic-CKS";
+    else if(hmode==4 && inp_dPDE.treatment=="Hu") exten+=".acoustic-Hu";
     else if(hmode==5) exten+=".loaded";
     else if(hmode==6) exten+=".const_mu";
     else if(hmode==7){ exten+=".nu_inj"; }
@@ -580,30 +581,28 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     //==============================================================================================
     // pass on interpolation information for external heating function
     //----------------------------------------------------------------------------------------------
-    //TODO: fix
     if(hmode==5)
         startup.initial.mem_index_heating=load_energy_injection_history(inp_SPDE.heating_file_name);
     
-    if(hmode==6 || hmode==9) RP.solve_g_energetics=0;
+    if(hmode==6 || hmode==7) RP.solve_g_energetics=0;
 
-    //----------------------------------------------------------------------------------------------
+    //==============================================================================================
     // Solve for total energetics to set several initial values
-    //----------------------------------------------------------------------------------------------
-    double Drho_rho=1.0e+300;
-//
-//    if(RP.solve_g_energetics)
-//        Drho_rho=Solve_global_energetics(zs, ze, cosm, startup, outputs.save_rest, path, exten, 0);
+    //==============================================================================================
+    double Drho_rho=startup.initial.Drho_rho;
 
-    startup.initial.include_hubble_change=1;
-    Drho_rho=0.5;
-    Drho_rho=Solve_global_energetics_large(zs, ze, Drho_rho, cosm, startup);
+    if(RP.solve_g_energetics)
+    {
+        if(hmode==2 && Drho_rho!=0.0) Drho_rho=Solve_global_energetics_large(zs, ze, cosm, startup);
+        else Drho_rho=Solve_global_energetics(zs, ze, cosm, startup, outputs.save_rest, path, exten);
+    }
 
     //==============================================================================================
     // Request various solutions
     //==============================================================================================
     int nSols=0;
     string print_sel="DIx";
-    bool T_shift=1;
+    bool T_shift=(hmode!=7 ? 1 : 0);
     vector<All_Runtime_Data> ARD;
 
     //----------------------------------------------------------------------------------------------
@@ -756,7 +755,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
         //--------------------------------------------------------------------------------
         // control overshooting [no overshooting for zcrit == zout]
         //--------------------------------------------------------------------------------
-        SSD.Set_zcrit_ODE(inp_dPDE, RP);
+        SSD.Set_zcrit_ODE(ASD_ref.V, RP);
 
         if(RP.show_messages>=2) SSD.show();
 
@@ -846,18 +845,20 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     }
 
     //==============================================================================================
-    // TODO: fix
-    if(hmode==7) output_Greens(path, exten, zs, settings.initial.z_h,
-                               SI_ref, ASD_ref.V,
-                               ASD_ref.V.Get_Tg_eff_rho(),
-                               ASD_ref.V.Get_Tg_eff_N(),
-                               // distortion visibility function
-                               //SI_ref.Drho_rho_ints/Drho_rho,
-                               ASD_ref.V.Get_Drho_rho_d()/Drho_rho,
-                               ASD_ref.V.x, ASD_ref.V.Dnx);
+    // do special outputs for reference case if requested
+    //==============================================================================================
+    if(inp_SPDE.Greens_outputs=="Greens")
+        output_Greens(path, exten, zs, settings.initial.z_h,
+                      SI_ref, ASD_ref.V,
+                      ASD_ref.V.Get_Tg_eff_rho(),
+                      ASD_ref.V.Get_Tg_eff_N(),
+                      // distortion visibility function
+                      //SI_ref.Drho_rho_ints/Drho_rho,
+                      ASD_ref.V.Get_Drho_rho_d()/Drho_rho,
+                      ASD_ref.V.x, ASD_ref.V.Dnx);
 
     //==============================================================================================
-    if(hmode==9)
+    if(inp_SPDE.Greens_outputs=="Greens-nu")
     {
         double x0=settings.initial.xinj;
 
@@ -882,7 +883,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
 
         cout << " z = " << zs << " --> " << SSD.zout << endl;
         cout << " DN_N_shift= " << DN_N_shift << " DN_N_f " << DN_N_f
-             << " J_N= " << DN_N_f/settings.initial.DN_N_inj << endl;
+             << " J_N= " << DN_N_f/settings.initial.DN_N << endl;
         cout << " Drho_rho_shift= " << Drho_rho_shift << " Drho_rho_f " << Drho_rho_f
              << " J_rho_tot= " << Drho_rho_f/Drho_rho
              << " J_dist = " << ASD_ref.V.Get_Drho_rho_d()/settings.derived.Drho_rho_inj << endl;
@@ -891,7 +892,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
              << " DG31_G31= " << SI_ref.Drho_rho_ints << endl;
         cout << " DT_Tg_shift= " << ASD_ref.V.Get_DT_Tg_shift_tot()
              << " DTg_Tz_rho_in= " << ASD_ref.V.Get_DTg_Tz_rho_in()
-             << " DN_N_i= " << settings.initial.DN_N_inj
+             << " DN_N_i= " << settings.initial.DN_N
              << " Drho_rho_i= " << settings.derived.Drho_rho_inj << endl;
 
         cout << "\n ====================================================="
@@ -910,12 +911,14 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
         results[k].solver_mode=ASD.mode;
         results[k].Drho_rho_inj=Drho_rho_inj;
         results[k].Drho_rho_d=ASD.V.Get_Drho_rho_d();
+        
+        if(hmode==2) results[k].f_X=settings.initial.f_X;
 
         results[k].Jmu=compute_mu(ASD.V.x10(), ASD.V.Dnx10(), ARD[k].SI.Tg, ARD[k].SI.Te)/ASD.mu_x10;
         results[k].Jd =ASD.V.Get_Drho_rho_d()/Drho_rho_inj;
 
         // from photon injection greens function paper [JC 2015 http://arxiv.org/abs/1506.06582]
-        results[k].JN  =ASD.V.Get_DN_N_tot()/settings.initial.DN_N_inj;
+        results[k].JN  =ASD.V.Get_DN_N_tot()/settings.initial.DN_N;
         results[k].Jrho=ASD.V.Get_Drho_rho_tot()/Drho_rho_inj;
         results[k].Tg_Tz=ASD.V.Get_Tg_Tz();
         results[k].Te_Tg=ASD.V.Get_Te_Tg();

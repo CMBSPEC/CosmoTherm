@@ -6,13 +6,13 @@
 double Solve_global_energetics(double zs, double ze, Cosmos &cosm,
                                inputs_def_PDE &startup,
                                bool write_file, string path, string endname,
-                               bool Sac_on)
+                               bool Sac_on=0)
 {
     cout << " Solve_global_energetics ::"
          << " Computing solution for total energetics of the Universe. " << endl;
 
     vars_PDE_def DEF;
-    double Drho_rho=1.0e+300;
+    double Drho_rho=startup.initial.Drho_rho;
     DEF.init(zs, ze, cosm, startup, Drho_rho, 0, 0);
 
     int neq=6;
@@ -42,7 +42,7 @@ double Solve_global_energetics(double zs, double ze, Cosmos &cosm,
         ofile.precision(16);
     }
 
-    double dz_z=5.0e-4;
+    double dz_z=1.0e-3;
     double zin=zs, zout, dz;
     do
     {
@@ -177,7 +177,7 @@ double func_Solve_energetics(double *f_X, void *p)
         //================================================================================
         // set step-size
         //================================================================================
-        if(fabs(D.zs/zin-1.0)<0.001) dz_z=3.0e-6;
+        if(fabs(D.zs/zin-1.0)<0.001) dz_z=1.0e-6;
         else dz_z=dz_z_0;
 
         dz=-dz_z*zin;
@@ -225,12 +225,13 @@ double func_Solve_energetics(double *f_X, void *p)
 
 //==================================================================================================
 double Solve_global_energetics_large(double zs, double ze,
-                                     double Drho_rho_CMB,
                                      Cosmos &cosm,
                                      inputs_def_PDE &startup)
 {
     string func=" Solve_global_energetics_large ::";
     cout << func << " Computing f_X from total energetics of the Universe " << endl;
+
+    double Drho_rho_CMB=startup.initial.Drho_rho;
 
     Solve_energetics_Data D;
     D.ze=ze;

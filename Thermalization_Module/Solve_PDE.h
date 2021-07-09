@@ -113,6 +113,10 @@ struct inputs_Solve_PDE
                             //   3: 2 + Xi and rho info
                             // >=4: all standard outputs
     string path, addname;
+
+    // special output setups for spectrum
+    string Greens_outputs;  // 'Greens'    --> energy Greens function
+                            // 'Greens-nu' --> photon-injection Greens function
     
     // Settings for Grace output et al.
     bool Grace_video, Grace_file_save, Grace_JPEG_save;
@@ -133,6 +137,7 @@ struct inputs_Solve_PDE
         heating_file_name="./dQdz.dat";
         write_outputs=1;
         path="./"; addname=".dat";
+        Greens_outputs="";
         Grace_video=1; Grace_file_save=0; Grace_JPEG_save=0;
     }
 
@@ -171,6 +176,7 @@ struct Results_Data
 
     double Drho_rho_inj; // total injected Drho_rho
     double Drho_rho_d;   // total Drho_rho in distortion
+    double f_X;          // derived f_X in decaying particle case
 
     double Jmu;          // distortion visibility based on final mu value at x=10
     double Jd;           // distortion visibility based on final distortion energy density
@@ -184,6 +190,7 @@ struct Results_Data
     Results_Data()
     {
         solver_mode="";
+        f_X=0.0;
     }
 };
 

@@ -85,7 +85,7 @@ struct Step_Size_Data
         //================================================================================
         // start with smaller steps initally [if wanted / needed]
         //================================================================================
-        if(RP.do_fine_start && zout>zs*min(0.98, 1.0 - 2*dz_z) && hmode!=9)
+        if(RP.do_fine_start && zout>zs*min(0.98, 1.0 - 2*dz_z) && hmode!=7)
         {
             //dz_z_curr=dz_z/20.0; // very safe. This was used previously
             dz_z_curr=dz_z/5.0;
@@ -99,13 +99,13 @@ struct Step_Size_Data
             double z_h=inp_def_PDE.initial.z_h, dz_h=inp_def_PDE.derived.dz_h, dsig_zh=fabs(dz_h/z_h);
 
             // to make sure one is not missing the peak of heating
-            if(fabs(zout-z_h)<=1.3*dz_z*z_h) dz_z_curr=dsig_zh;
+            if(fabs(zout-z_h)<=50.0*dz_h) dz_z_curr=dsig_zh;
 
-            if(fabs(zout-z_h)<=3.0*dz_h)
+            if(fabs(zout-z_h)<=5.0*dz_h)
             {
-                dz_z_curr=dsig_zh/20.0;
+                dz_z_curr=dsig_zh/4.0;
 
-                if(RP.glob_message_injection==0 && fabs(zout-z_h)<=3.0*dz_h)
+                if(RP.glob_message_injection==0)
                 {
                     cout << " beginning of energy injection epoch" << endl << endl;
                     RP.glob_message_injection=1;
@@ -135,7 +135,7 @@ struct Step_Size_Data
         // the speed at which the temperature shift increases as criterion
         //================================================================================
         double Dz_fac=1.0;
-        if(zin<zs*0.9999 && hmode!=9 && zin!=TSD.z_last_Tshift)
+        if(zin<zs*0.9999 && hmode!=7 && zin!=TSD.z_last_Tshift)
         {
             double deps_dz=TSD.eps/(zin-TSD.z_last_Tshift);
 
@@ -230,18 +230,23 @@ struct Step_Size_Data
     // overshooting settings
     //
     //==================================================================================================
-    void Set_zcrit_ODE(const initial_def_PDE_vars &inp_dPDE,
+    void Set_zcrit_ODE(const vars_PDE_def &DEF,
                        const Solver_Run_parameters &RP)
     {
         if(!RP.overshoot){ zcrit=zout; return; }
 
         zcrit=ze; // zout; //
 
-        if(inp_dPDE.include_Lyc_absorption && zin<=1.5e+4) zcrit=zout;
-        if(inp_dPDE.include_photon_injection_decay && zin<=1.5e+4) zcrit=zout;
+        if(DEF.inputs.initial.include_Lyc_absorption && zin<=1.5e+4) zcrit=zout;
+        if(DEF.inputs.initial.include_photon_injection_decay && zin<=1.5e+4) zcrit=zout;
 
-        // without this, the heating part might be missed
-        if(inp_dPDE.heating_mode==3) zcrit=zout;
+        // to make sure one is not missing the peak of heating
+        if(DEF.inputs.initial.heating_mode==3)
+        {
+            double z_h=DEF.inputs.initial.z_h, dz_h=DEF.inputs.derived.dz_h;
+
+            if(fabs(zout-z_h)<=50.0*dz_h) zcrit=zout;
+        }
 
         return;
     }
@@ -325,7 +330,7 @@ void check_temperature_shift(const Step_Size_Data &SSD,
             TSD.Tglast0=DEF.Get_Tg()/(1.0+zin);
             TSD.z_last_Tshift=zin;
         }
-        else if(zin<8.0e+4)
+        else if(zin<8.0e+4 && fabs(TSD.eps)!=0.0)
         {
             TSD.do_shift=1;
             TSD.Tglast0=DEF.Get_Tg()/(1.0+zin);
@@ -410,7 +415,7 @@ void show_stepper_info(double zs,
         cout << " DT_Tg_shift= " << ASD.V.Get_DT_Tg_shift_tot()
              << " DTg_Tz_rho_in= " << ASD.V.Get_DTg_Tz_rho_in()
              << " DTg_Tz_N_in= " << ASD.V.Get_DTg_Tz_N_in()
-             << " DN_N_i= " << settings.initial.DN_N_inj << endl;
+             << " DN_N_i= " << settings.initial.DN_N << endl;
 
         cout << " DIdc/Idc_pl = " << ASD.V.DIdc/I4_Int_pl
              << " (Th_g/ThCMB)^2 Idc/Idc_pl-1 = "
