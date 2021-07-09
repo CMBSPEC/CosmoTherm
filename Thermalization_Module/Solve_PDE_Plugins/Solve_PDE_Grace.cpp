@@ -458,7 +458,11 @@ void write_title_string(double positionx, double positiony,
     }
     else if(Te_mode==3)
     {
-        command="\\4Quasi-instantaneous energy release (in t)";
+        if(DEF.inputs.initial.variable=="time")
+            command="\\4Quasi-instantaneous energy release (in t)";
+        if(DEF.inputs.initial.variable=="redshift")
+            command="\\4Quasi-instantaneous energy release (in z)";
+
         strT << DEF.inputs.initial.f_h;
         strTb << DEF.inputs.initial.z_h;
         command+=" ( \\1f\\0\\s\\xd\\0\\N = " + strT.str() + " and ";
@@ -466,8 +470,11 @@ void write_title_string(double positionx, double positiony,
     }
     else if(Te_mode==4)
     {
-        //command="\\4Dissipation of acoustic modes (Hu1994)";
-        command="\\4Dissipation of acoustic modes (approx CKS2012)";
+        if(DEF.inputs.initial.treatment=="CKS")
+            command="\\4Dissipation of acoustic modes (approx CKS2012)";
+        else if(DEF.inputs.initial.treatment=="Hu")
+            command="\\4Dissipation of acoustic modes (Hu1994)";
+
         strT << DEF.inputs.initial.nS;
         strTb << DEF.inputs.initial.nrun;
         command+=" ( \\1n\\0\\sS\\0\\N = " + strT.str() + " and ";
@@ -479,21 +486,11 @@ void write_title_string(double positionx, double positiony,
     }
     else if(Te_mode==6)
     {
-        command="\\4Dissipation of acoustic modes (CKS2012)";
-        strT << DEF.inputs.initial.nS;
-        strTb << DEF.inputs.initial.nrun;
-        command+=" ( \\1n\\0\\sS\\0\\N = " + strT.str() + " and ";
-        command+="\\1n\\0\\srun\\N = " + strTb.str() + " )";
+        command="\\4constant initial \\xm\\0 = ";
+        strT << DEF.inputs.initial.mu_in;
+        command+=strT.str();
     }
     else if(Te_mode==7)
-    {
-        command="\\4Quasi-instantaneous energy release (in z)";
-        strT << DEF.inputs.initial.f_h;
-        strTb << DEF.inputs.initial.z_h;
-        command+=" ( \\1f\\0\\s\\xd\\0\\N = " + strT.str() + " and ";
-        command+="\\1z\\0\\sh\\N = " + strTb.str() + " )";
-    }
-    else if(Te_mode==9)
     {
         command="\\4Photon injection problem";
         strT << DEF.inputs.initial.xinj;
@@ -584,37 +581,17 @@ void plot_solution_DIx(int m,
     //==============================================================================================
     // main output
     //==============================================================================================
-    int mem=-10;
-    if(Te_mode==9) mem=calc_spline_coeffies_JC(SD.nx, &SD.x[0], &SD.Dnx[0], "spec");
-
     for(int i=0; i<SD.nx; i++)
     {
         double x=SD.x[i], Dnx=0.0, npl=nbb_func(x);
 
-        if(Te_mode==9)
-        {
-            //TODO: This still does not make 100% sense... please Check again! [JC]
-            double DTref_Tgin=SD.Grace_DT_Tg_shift_tot;
-            double xv=x/(1.0+DTref_Tgin);
+        Dnx=SD.Dnx[i];
 
-            // interpolate spectrum Dn(x) --> Dn(x*)
-            if(xv<SD.x[0]) Dnx=SD.Dnx[0];
-            else if(xv>SD.x.back()) Dnx=SD.Dnx.back();
-            else Dnx=calc_spline_JC(xv, mem);
-
-            // the solver treats the temperature part separately. Thus, shift back.
-            Dnx+=temperature_shift(x, -DTref_Tgin/(1.0+DTref_Tgin));
-        }
-        else
-        {
-            Dnx=SD.Dnx[i];
-
-            //======================================================================================
-            // shift by number conservation if requested [JC mod Oct 13th, 2013]
-            //======================================================================================
-            Dnx+=(SD.DH.remove_DT && SD.DH.print_sel!="Ix" ?
-                  temperature_shift(x, SD.Grace_DTg_Tg_eff_N) : 0.0);
-        }
+        //======================================================================================
+        // shift by number conservation if requested [JC mod Oct 13th, 2013]
+        //======================================================================================
+        Dnx+=(SD.DH.remove_DT && SD.DH.print_sel!="Ix" ?
+              temperature_shift(x, SD.Grace_DTg_Tg_eff_N) : 0.0);
 
         if(SD.DH.print_sel=="Ix") Dnx+=npl;
 
@@ -630,8 +607,6 @@ void plot_solution_DIx(int m,
             GracePrintf((graph+".s5 point %10.40f, %10.40f").c_str(), x, neq*pow(x, 3)*270.0e+6);
         }
     }
-
-    if(Te_mode==9) free_spline_JC(mem);
 
     return;
 }

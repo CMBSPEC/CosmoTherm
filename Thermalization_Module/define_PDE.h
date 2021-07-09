@@ -70,21 +70,23 @@ struct initial_def_PDE_vars
                                  // 1: with collisions
                                  // [comment: not active if evolve_Xe=0]
     bool solve_Idc_integral;     // to explicitly solve int x^4 n(1+n) dx for DC
-                                 //
-    bool include_hubble_change;  // explicitly treat DH from injection process
     //==================================================================================
 
-    // delta-function energy release around heating redshift z_h
-    double f_h, z_h;
-    
     // annihilation cases
     double f_ann;
     
     // decaying particle cases
     double f_X, z_X;
-    
+    bool include_hubble_change;  // explicitly treat effect on Hubble from injection process
+
+    // delta-function energy release around heating redshift z_h (in time or redshift)
+    double f_h, z_h;
+    string variable;             // 'time': delta in t; 'redshift': delta in z
+
     // acoustic heating cases using approximations
     double A0, k0, nS, nrun;
+    string treatment;            // 'CKS': CKS2012 approximation
+                                 // 'Hu' : for Hu et al. 1996 approximation
     
     // photon injection problems
     double xinj, DN_N_inj;
@@ -126,13 +128,14 @@ struct initial_def_PDE_vars
         solve_Idc_integral=0;
         include_hubble_change=0;
         //
-        f_h=z_h=0;
         f_ann=0.0;
         f_X=z_X=0.0;
-        A0=2.207e-9, k0=0.05; nS=0.96; nrun=0.0;
+        f_h=z_h=0; variable="redshift";
+        //
+        A0=2.207e-9, k0=0.05; nS=0.96; nrun=0.0; treatment="CKS"
         xinj=DN_N_inj=0.0;
         mu_in=0.0;
-        mem_index_heating=10001;
+        mem_index_heating=-109;
         //
         include_Atomic_Source_term=0;
         nptsx=0; nShells=0;
@@ -165,8 +168,10 @@ struct initial_def_PDE_vars
         str << " f_h= " << f_h << " z_h= " << z_h << endl;
         str << " f_ann= " << f_ann << endl;
         str << " f_X= " << f_X << " z_X= " << z_X << endl;
+
         str << " A0= " << A0 << " k0= " << k0
             << " nS= " << nS << " nrun= " << nrun << endl;
+        str << " treatment = " << treatment << endl;
         str << " xinj= " << xinj << " DN_N_inj= " << DN_N_inj << endl;
         str << " mu_in= " << mu_in << endl;
         str << " mem_index_heating= " << mem_index_heating << endl;
@@ -698,6 +703,7 @@ struct vars_PDE_def : Solution_Data
 double compute_N_g(double Tg, double G21=2.404113806319189);
 double compute_rho_g(double Tg, double G31=6.493939402266829);
 double compute_Drho_rho(vars_PDE_def &DEF, double ze, double z);
+// estimated change in Hubble. A more precise treatment is obtained using the energetics solver
 double compute_DHz_Hz(vars_PDE_def &DEF, double ze, double z);
 
 //==================================================================================================

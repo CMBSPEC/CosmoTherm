@@ -415,7 +415,7 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
     ASD.mu_x10=compute_mu(ASD.V.x10(), ASD.V.Dnx10(), SI.Tg, SI.Te);
 
     // use estimated value of mu0 instead of == 0
-    if(hmode==3 || hmode==7)
+    if(hmode==3)
     {
         ASD.mu_x10=1.401*Drho_rho;
         cout << " estimated mu== " << ASD.mu_x10 << endl;
@@ -495,13 +495,11 @@ void All_Runtime_Data::advance_solution(const Solver_Run_parameters &RP,
 //    heating_mode==0: no extra heating;
 //    heating_mode==1: DM annihilation;
 //    heating_mode==2: decaying particles;
-//    heating_mode==3: quasi-instantaneous injection (Gaussian in cosmic time)
+//    heating_mode==3: quasi-instantaneous injection (Gaussian in cosmic time or redshift)
 //    heating_mode==4: damping of acoustic waves;
 //    heating_mode==5: tabulated energy injection history
 //    heating_mode==6: const mu=1.4 Drho/rho at zi
-//    heating_mode==7: delta-function energy release to determine Greens-function (Gaussian in z)
-//    heating_mode==8: open mode at this point
-//    heating_mode==9: photon injection Greens function with initial setting
+//    heating_mode==7: photon injection [following C2015]
 //
 //==================================================================================================
 void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
@@ -547,17 +545,16 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     // extension for filename
     //----------------------------------------------------------------------------------------------
     string path=inp_SPDE.path, exten="";
-    
+
     if(hmode==0) exten=".cooling";
     else if(hmode==1) exten+=".annihilation";
     else if(hmode==2) exten+=".decay";
-    else if(hmode==3) exten+=".delta";
+    else if(hmode==3 && inp_dPDE.variable=="time") exten+=".delta-t";
+    else if(hmode==3 && inp_dPDE.variable=="redshift") exten+=".delta-z";
     else if(hmode==4) exten+=".acoustic";
     else if(hmode==5) exten+=".loaded";
     else if(hmode==6) exten+=".const_mu";
-    else if(hmode==7){ exten+=".Greens"; }
-    //else if(hmode==8){ exten+="empty_mode"; }
-    else if(hmode==9){ exten+=".Greens_nu"; }
+    else if(hmode==7){ exten+=".nu_inj"; }
     else throw_error("Solve_Thermalization_Problem", "this runmode does not exist. Exiting.");
 
     if(inp_dPDE.include_photon_injection_decay) exten+=".photon_inj";
@@ -583,6 +580,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     //==============================================================================================
     // pass on interpolation information for external heating function
     //----------------------------------------------------------------------------------------------
+    //TODO: fix
     if(hmode==5)
         startup.initial.mem_index_heating=load_energy_injection_history(inp_SPDE.heating_file_name);
     
@@ -848,6 +846,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     }
 
     //==============================================================================================
+    // TODO: fix
     if(hmode==7) output_Greens(path, exten, zs, settings.initial.z_h,
                                SI_ref, ASD_ref.V,
                                ASD_ref.V.Get_Tg_eff_rho(),

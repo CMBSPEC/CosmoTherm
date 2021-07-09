@@ -76,7 +76,7 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
     //----------------------------------------------------------------------------------------------
     // decaying particle parameters
     //----------------------------------------------------------------------------------------------
-    if(heating_mode==2)
+    else if(heating_mode==2)
     {
         if(inpI.f_X==0 || inpI.z_X <= 0.0)
         {
@@ -90,9 +90,9 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
     }
     
     //----------------------------------------------------------------------------------------------
-    // delta-function energy injection cases in time
+    // delta-function energy injection cases in time or redshift
     //----------------------------------------------------------------------------------------------
-    if(heating_mode==3)
+    else if(heating_mode==3 && inpI.variable=="time")
     {
         startup.initial.f_h=inpI.f_h*pow(1.0+inpI.z_h, 4); // add factor of (1+z)^4
         // -->
@@ -100,11 +100,17 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
         startup.derived.sig_h=0.025*startup.derived.t_h;
         startup.derived.dz_h=fabs(sqrt(2.4e+19/(startup.derived.t_h-startup.derived.sig_h))-inpI.z_h);
     }
-    
+    else if(heating_mode==3 && inpI.variable=="redshift")
+    {
+        startup.derived.t_h=cosm.t(inpI.z_h);
+        startup.derived.sig_h=0.001*inpI.z_h;
+        startup.derived.dz_h=startup.derived.sig_h;
+    }
+
     //----------------------------------------------------------------------------------------------
     // acoustic heating using CKS 2012 approximation for heating rate
     //----------------------------------------------------------------------------------------------
-    if(heating_mode==4) { }
+    else if(heating_mode==4) { }
     
     //----------------------------------------------------------------------------------------------
     // loaded external heating function. No setting required here
@@ -114,30 +120,12 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
     //----------------------------------------------------------------------------------------------
     // constant initial mu case. No extra heating after initial moment
     //----------------------------------------------------------------------------------------------
-    if(heating_mode==6)
-    {
-        Drho_rho=inpI.mu_in/1.401;
-    }
-    
-    //----------------------------------------------------------------------------------------------
-    // for delta-function d(Q/rho)/dz for Greens function case
-    //----------------------------------------------------------------------------------------------
-    if(heating_mode==7)
-    {
-        startup.derived.t_h=cosm.t(inpI.z_h);
-        startup.derived.sig_h=0.001*inpI.z_h;
-        startup.derived.dz_h=startup.derived.sig_h;
-    }
-    
-    //----------------------------------------------------------------------------------------------
-    // not existing actually
-    //----------------------------------------------------------------------------------------------
-    if(heating_mode==8) { }
-    
+    if(heating_mode==6){ Drho_rho=inpI.mu_in/1.401; }
+
     //----------------------------------------------------------------------------------------------
     // for delta-function in N_nu
     //----------------------------------------------------------------------------------------------
-    if(heating_mode==9)
+    if(heating_mode==7)
     {
         // to keep constant height in DT rescale...
         if(inpI.DN_N_inj<0) startup.initial.DN_N_inj*=-pow(inpI.xinj, 2);
@@ -241,12 +229,6 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
     //----------------------------------------------------------------------------------------------
     //cosm.Get_RecRF().show();
     //startup.derived.RF_Settings.show();
-
-    //==============================================================================================
-    // don't include cooling term when calculating J_function or Greens functions!
-    //==============================================================================================
-    bool condition=!(heating_mode==6 || heating_mode==7 || heating_mode==9);
-    startup.initial.include_Hubble=(condition ? inpI.include_Hubble : 0);
     
     return;
 }
@@ -279,7 +261,7 @@ void vars_PDE_def::initialize_distortion()
         }
     }
 
-    if(heating_mode==9) // injection at x0 using a narrow Gaussian
+    if(heating_mode==7) // injection at x0 using a narrow Gaussian
     {
         double xinj=inp.initial.xinj, sig_inj=inp.derived.sig_inj;
         double DN_inj=G21_Int_pl*inp.initial.DN_N_inj;

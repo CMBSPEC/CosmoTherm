@@ -94,7 +94,7 @@ struct Step_Size_Data
         //================================================================================
         // if there is some quasi-instantaneous energy release: resolve well in z
         //================================================================================
-        if(hmode==3 || hmode==7)
+        if(hmode==3)
         {
             double z_h=inp_def_PDE.initial.z_h, dz_h=inp_def_PDE.derived.dz_h, dsig_zh=fabs(dz_h/z_h);
 
@@ -122,8 +122,7 @@ struct Step_Size_Data
         // sample finely at the initial stages for delta(x-x0) injection. This criterion
         // is based on the y-parameter.
         //================================================================================
-        if(hmode==9)
-            dz_z_curr=max(0.1*DEF.Get_yg(), 1.0e-3)/DEF.Get_dyg_dlnz();
+        if(hmode==7) dz_z_curr=max(0.1*DEF.Get_yg(), 1.0e-3)/DEF.Get_dyg_dlnz();
 
         //================================================================================
         // sample finely around Helium recombination era
@@ -242,7 +241,7 @@ struct Step_Size_Data
         if(inp_dPDE.include_photon_injection_decay && zin<=1.5e+4) zcrit=zout;
 
         // without this, the heating part might be missed
-        if(inp_dPDE.heating_mode==3 || inp_dPDE.heating_mode==7) zcrit=zout;
+        if(inp_dPDE.heating_mode==3) zcrit=zout;
 
         return;
     }
