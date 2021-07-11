@@ -40,7 +40,7 @@
 #include "Cosmos.h"
 #include "Anisotropies.h"
 
-#define CosmoThermVersion "CosmoTherm v1.2b"
+#define CosmoThermVersion "CosmoTherm v1.5"
 
 double const_HI_A2s_1s = const_HI_A2s_1s_0;                         // initial setting of the values
 double const_sigT      = const_sigT_0;
@@ -449,7 +449,8 @@ int main(int narg, char *args[])
     //=======================================================================================
     string filename=args[narg-1], ending;
     
-    if(narg==2){}    // runs 'default' mode according to runfile settings
+    if(narg==2){}    // runs mode according to runfile settings
+    if(narg==3){}    // obtaines mode from command line --> parameters.runmode below
     else throw_error("main", "Too many/few parameters");
      
     //=======================================================================================
