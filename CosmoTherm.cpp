@@ -266,8 +266,7 @@ void compute_visibility(const Parameters_from_initfile &pars, Cosmos &cosm)
 //==================================================================================================
 // for details see https://arxiv.org/pdf/1304.6120
 //--------------------------------------------------------------------------------------------------
-void compute_Greens_function_z(const Parameters_from_initfile &pars, Cosmos &cosm,
-                               int nzis, int nzie)
+void compute_Greens_function_z(const Parameters_from_initfile &pars, Cosmos &cosm)
 {
     if(pars.verbosity>=0)
         print_message(" Starting thermalization computation for heating Greens function");
@@ -282,15 +281,15 @@ void compute_Greens_function_z(const Parameters_from_initfile &pars, Cosmos &cos
     SPDE_pars.def_PDE_vars.heating_mode=3;   // single energy injections in z
     SPDE_pars.def_PDE_vars.variable="redshift";
     SPDE_pars.def_PDE_vars.include_Hubble=0; // no Hubble cooling included
-    SPDE_pars.ze=200.0;
+    SPDE_pars.ze=pars.Greens.zend;
     SPDE_pars.zlate=0.0;                     // do not use late solver
-    SPDE_pars.Greens_outputs=="Greens";
+    SPDE_pars.Greens_outputs="Greens";
 
     int nzp=pars.Greens.nz;
     vector<double> zsarr(nzp);
     init_xarr(pars.Greens.zlow, pars.Greens.zup, &zsarr[0], nzp, 1, 0);
 
-    for(int k=nzis; k<nzie; k++)
+    for(int k=0; k<nzp; k++)
     {
         SPDE_pars.ze=pars.Greens.zend;
         SPDE_pars.zs=zsarr[k]*1.02; // start heating a bit before injection redshift
@@ -326,7 +325,7 @@ void compute_Greens_function_nu(const Parameters_from_initfile &pars,
     SPDE_pars.def_PDE_vars.DN_N=-1.0e-8;
     SPDE_pars.ze=200.0;
     SPDE_pars.zlate=0.0;                     // do not use late solver
-    SPDE_pars.Greens_outputs=="Greens-nu";
+    SPDE_pars.Greens_outputs="Greens-nu";
 
     string addnm=pars.addname;
 
@@ -390,7 +389,7 @@ void compute_Greens_function_nu_z(const Parameters_from_initfile &pars,
     SPDE_pars.def_PDE_vars.DN_N=-1.0e-7;
     SPDE_pars.ze=200.0;
     SPDE_pars.zlate=0.0;                     // do not use late solver
-    SPDE_pars.Greens_outputs=="Greens-nu";
+    SPDE_pars.Greens_outputs="Greens-nu";
 
     string addnm=pars.addname;
 
@@ -452,18 +451,7 @@ int main(int narg, char *args[])
     //=======================================================================================
     string filename=args[narg-1], ending;
     
-    int nzp=30, nzis=0, nzie=nzp;
-    string label="";
-
     if(narg==2){}    // runs 'default' mode according to runfile settings
-    else if(narg==5) // options for distributed computations
-    {
-		label=args[narg-2];
-		string dumstr=args[narg-3];
-		nzie=(int)atof(dumstr.c_str());
-		dumstr=args[narg-4];
-		nzis=(int)atof(dumstr.c_str());
-    }
     else throw_error("main", "Too many/few parameters");
      
     //=======================================================================================
@@ -570,7 +558,7 @@ int main(int narg, char *args[])
     //=======================================================================================
     else if(parameters.runmode=="Greens")
 
-        compute_Greens_function_z(parameters, cosmos, nzis, nzie);
+        compute_Greens_function_z(parameters, cosmos);
     
     //=======================================================================================
     //

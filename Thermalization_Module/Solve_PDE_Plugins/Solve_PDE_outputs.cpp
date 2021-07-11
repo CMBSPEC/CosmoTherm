@@ -314,11 +314,14 @@ void output_Greens(string path, string endname,
                    double J_bb,
                    vector<double> &xarr, vector<double> &yarr)
 {
-    path+="./Greens";
     create_directory_if_it_does_not_exist(path, 1);
-    string fname=path+"./Dn_0"+endname;
+    path+="Greens/";
+    create_directory_if_it_does_not_exist(path, 1);
+    string fname=path+"Dn_0"+endname;
     ofstream ofile(fname.c_str());
     ofile.precision(16);
+
+    cout << fname << endl;
 
     double ze=SI.z, Tg=SI.Tg, Te=SI.Te, Tz=SI.Te, T0=SI.T0;
 
@@ -360,9 +363,10 @@ void output_Greens_nu(string path, string endname,
                       double J_bb, double Drho_rho_in,
                       vector<double> &xarr, vector<double> &yarr)
 {
-    path+="./Greens";
     create_directory_if_it_does_not_exist(path, 1);
-    string fname=path+"./Dn_0"+endname;
+    path+="Greens/";
+    create_directory_if_it_does_not_exist(path, 1);
+    string fname=path+"Dn_0"+endname;
     ofstream ofile(fname.c_str());
     ofile.precision(8);
     

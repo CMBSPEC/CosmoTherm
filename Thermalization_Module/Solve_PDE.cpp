@@ -848,7 +848,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     // do special outputs for reference case if requested
     //==============================================================================================
     if(inp_SPDE.Greens_outputs=="Greens")
-        output_Greens(path, exten, zs, settings.initial.z_h,
+        output_Greens(path+ASD_ref.mode+"/", exten, zs, settings.initial.z_h,
                       SI_ref, ASD_ref.V,
                       ASD_ref.V.Get_Tg_eff_rho(),
                       ASD_ref.V.Get_Tg_eff_N(),
@@ -862,7 +862,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     {
         double x0=settings.initial.xinj;
 
-        output_Greens_nu(path, exten, zs, x0,
+        output_Greens_nu(path+ASD_ref.mode+"/", exten, zs, x0,
                          SI_ref, ASD_ref.V,
                          ASD_ref.V.Get_Tg_eff_rho(),
                          ASD_ref.V.Get_Tg_eff_N(),
