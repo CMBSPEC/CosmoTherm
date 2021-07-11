@@ -72,16 +72,14 @@ using namespace std;
 //
 //==================================================================================================
 //
-//    0: No extra heating (standard adiabatic cooling)
-//    1: Particle annihilation
-//    2: Decaying particles
-//    3: Quasi-instantaneous injection
-//    4: Damping of acoustic waves (simple version)
-//    5: Tabulated energy injection history (Using external file)
-//    6: load source functions according to CKS2012
-//    7: initialize with cont mu and solve for several redshifts (see CosmoTherm.cpp)
-//    8: visibility function for decaying particle scenario [--> switches to heating mode 2]
-//    9: photon injection
+//    heating_mode==0: no extra heating;
+//    heating_mode==1: DM annihilation;
+//    heating_mode==2: decaying particles;
+//    heating_mode==3: quasi-instantaneous injection (Gaussian in cosmic time or redshift)
+//    heating_mode==4: damping of acoustic waves;
+//    heating_mode==5: tabulated energy injection history
+//    heating_mode==6: const mu=1.4 Drho/rho at zi
+//    heating_mode==7: photon injection [following C2015]
 //
 //==================================================================================================
 void run_CosmoTherm_default(const Parameters_from_initfile &pars, Cosmos &cosm)
