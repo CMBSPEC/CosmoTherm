@@ -144,7 +144,7 @@ void compute_visibility(const Parameters_from_initfile &pars, Cosmos &cosm)
         SPDE_pars.def_PDE_vars.variable="redshift";
     }
     else if(pars.Vis.scenario=="const-mu") SPDE_pars.def_PDE_vars.heating_mode=6;
-    else throw_error("compute_visibility", "please choose valid scenario", 1);
+    else throw_error("compute_visibility", "please choose a valid scenario", 1);
 
     //===============================================================================
     // solver settings
