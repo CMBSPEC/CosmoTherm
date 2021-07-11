@@ -76,7 +76,7 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
     //----------------------------------------------------------------------------------------------
     // decaying particle parameters
     //----------------------------------------------------------------------------------------------
-    if(heating_mode==2)
+    else if(heating_mode==2)
     {
         if(inpI.f_X==0 || inpI.z_X <= 0.0)
         {
@@ -90,21 +90,25 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
     }
     
     //----------------------------------------------------------------------------------------------
-    // delta-function energy injection cases in time
+    // delta-function energy injection cases in time or redshift
     //----------------------------------------------------------------------------------------------
-    if(heating_mode==3)
+    else if(heating_mode==3 && inpI.variable=="time")
     {
-        startup.initial.f_h=inpI.f_h*pow(1.0+inpI.z_h, 4); // add factor of (1+z)^4
-        // -->
         startup.derived.t_h=cosm.t(inpI.z_h);
         startup.derived.sig_h=0.025*startup.derived.t_h;
         startup.derived.dz_h=fabs(sqrt(2.4e+19/(startup.derived.t_h-startup.derived.sig_h))-inpI.z_h);
     }
-    
+    else if(heating_mode==3 && inpI.variable=="redshift")
+    {
+        startup.derived.t_h=cosm.t(inpI.z_h);
+        startup.derived.sig_h=0.001*inpI.z_h;
+        startup.derived.dz_h=startup.derived.sig_h;
+    }
+
     //----------------------------------------------------------------------------------------------
     // acoustic heating using CKS 2012 approximation for heating rate
     //----------------------------------------------------------------------------------------------
-    if(heating_mode==4) { }
+    else if(heating_mode==4) { }
     
     //----------------------------------------------------------------------------------------------
     // loaded external heating function. No setting required here
@@ -114,39 +118,21 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
     //----------------------------------------------------------------------------------------------
     // constant initial mu case. No extra heating after initial moment
     //----------------------------------------------------------------------------------------------
-    if(heating_mode==6)
-    {
-        Drho_rho=inpI.mu_in/1.401;
-    }
-    
-    //----------------------------------------------------------------------------------------------
-    // for delta-function d(Q/rho)/dz for Greens function case
-    //----------------------------------------------------------------------------------------------
-    if(heating_mode==7)
-    {
-        startup.derived.t_h=cosm.t(inpI.z_h);
-        startup.derived.sig_h=0.001*inpI.z_h;
-        startup.derived.dz_h=startup.derived.sig_h;
-    }
-    
-    //----------------------------------------------------------------------------------------------
-    // not existing actually
-    //----------------------------------------------------------------------------------------------
-    if(heating_mode==8) { }
-    
+    if(heating_mode==6){ Drho_rho=inpI.mu_in/1.401; }
+
     //----------------------------------------------------------------------------------------------
     // for delta-function in N_nu
     //----------------------------------------------------------------------------------------------
-    if(heating_mode==9)
+    if(heating_mode==7)
     {
         // to keep constant height in DT rescale...
-        if(inpI.DN_N_inj<0) startup.initial.DN_N_inj*=-pow(inpI.xinj, 2);
+        if(inpI.DN_N<0) startup.initial.DN_N*=-pow(inpI.xinj, 2);
         // -->
         startup.derived.sig_inj=0.01*inpI.xinj;
-        Drho_rho=G21_Int_pl/G31_Int_pl*inpI.xinj*inpI.DN_N_inj;
+        Drho_rho=G21_Int_pl/G31_Int_pl*inpI.xinj*inpI.DN_N;
         
         cout << " N-injection parameters: xinj= " << inpI.xinj
-             << " DN/N= " << inpI.DN_N_inj << " Drho/rho= " << Drho_rho << endl;
+             << " DN/N= " << inpI.DN_N << " Drho/rho= " << Drho_rho << endl;
     }
     
     //----------------------------------------------------------------------------------------------
@@ -173,14 +159,14 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
         if(startup.derived.finj==0.0)
         {
             double Gamma_dec=startup.initial.Gamma_dec;
-            if(startup.initial.DN_N_dec!=0.0)
+            if(startup.initial.DN_N!=0.0)
             {
                 double delta_t_tot = abs(startup.derived.t_cosmic_end-startup.derived.t_cosmic_in);
-                startup.derived.finj=startup.initial.DN_N_dec/one_minus_exp_mx(Gamma_dec*delta_t_tot);
+                startup.derived.finj=startup.initial.DN_N/one_minus_exp_mx(Gamma_dec*delta_t_tot);
             }
-            else if(startup.initial.Drho_rho_dec!=0.0)
+            else if(startup.initial.Drho_rho!=0.0)
             {
-                double Drho_rho = startup.initial.Drho_rho_dec;
+                double Drho_rho = startup.initial.Drho_rho;
 
                 //Guess for finj using various normalization conditions on Drho/rho_tot
                 if (startup.initial.pi_energy_norm == 0) // Boris Bolliet convention
@@ -204,7 +190,6 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
                 }
                 else if(startup.initial.pi_energy_norm == 2 && startup.derived.Dlnrho_finj1!=0.0)
                 {
-                    double Drho_rho = startup.initial.Drho_rho_dec;
                     startup.derived.finj = Drho_rho/startup.derived.Dlnrho_finj1;
 //
 //                    cout << startup.derived.finj << " " << startup.derived.Dlnrho_finj1 << endl;
@@ -241,12 +226,6 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
     //----------------------------------------------------------------------------------------------
     //cosm.Get_RecRF().show();
     //startup.derived.RF_Settings.show();
-
-    //==============================================================================================
-    // don't include cooling term when calculating J_function or Greens functions!
-    //==============================================================================================
-    bool condition=!(heating_mode==6 || heating_mode==7 || heating_mode==9);
-    startup.initial.include_Hubble=(condition ? inpI.include_Hubble : 0);
     
     return;
 }
@@ -279,10 +258,10 @@ void vars_PDE_def::initialize_distortion()
         }
     }
 
-    if(heating_mode==9) // injection at x0 using a narrow Gaussian
+    if(heating_mode==7) // injection at x0 using a narrow Gaussian
     {
         double xinj=inp.initial.xinj, sig_inj=inp.derived.sig_inj;
-        double DN_inj=G21_Int_pl*inp.initial.DN_N_inj;
+        double DN_inj=G21_Int_pl*inp.initial.DN_N;
 
         for(int i=0; i<nx; i++) Dnx[i]=DN_inj/pow(x[i], 2)*Gaussian(x[i], xinj, sig_inj);
 
@@ -306,7 +285,7 @@ void compute_initial_runtime_parameters(double zs, double Drho_rho,
     //==============================================================================================
     // compute the initial temperature and rescale if requested
     //==============================================================================================
-    if(Drho_rho>=1.0) throw_error("compute_initial_runtime_parameters", "not allowed", 1);
+    if(Drho_rho>=1.0) throw_error("compute_initial_runtime_parameters", "Drho_rho not allowed", 1);
     //double Tz=DEF.cosm->TCMB(zs), Teff=Tz/pow(1.0+Drho_rho, 0.25), Te;
     double Tz=DEF.cosm->TCMB(zs), Teff=Tz*pow(1.0-Drho_rho, 0.25), Te;
 
@@ -339,11 +318,11 @@ void compute_initial_runtime_parameters(double zs, double Drho_rho,
     
     DEF.Tg_in=Teff/(1.0+zs);
     DEF.Tg_rho_in=Teff/(1.0+zs);
-    DEF.Tg_N_in=Teff/(1.0+zs)*pow(1.0+DEF.inputs.initial.DN_N_inj, 1.0/3.0);
+    DEF.Tg_N_in=Teff/(1.0+zs)*pow(1.0+DEF.inputs.initial.DN_N, 1.0/3.0);
     
     DEF.DT_Tg_shift_tot=0.0;     // cumulative temperature shift (initially == 0)
     DEF.DTg_Tz_rho_in=DEF.Tg/DEF.Tz-1.0;
-    DEF.DTg_Tz_N_in=DEF.inputs.initial.DN_N_inj/3.0-Drho_rho/4.0;
+    DEF.DTg_Tz_N_in=DEF.inputs.initial.DN_N/3.0-Drho_rho/4.0;
 
     DEF.yg_temp = DEF.Th_g*DEF.dtau_C_dt/(1.0+zs)/DEF.Hz;
     DEF.ye_temp = DEF.rho*DEF.yg_temp;
@@ -389,7 +368,7 @@ void vars_PDE_def::init(double zs, double ze,
     // compute estimate for total Drho/rho [has to be done after setting startup data]
     //==============================================================================================
     double Drho_rho_est=compute_Drho_rho(DEF, ze, zs);
-    if(Drho_rho==1.0e+300) Drho_rho=Drho_rho_est;
+    if(Drho_rho==0.0) Drho_rho=Drho_rho_est;
 
     // save info for distortion visibility
     DEF.inputs.derived.Drho_rho_inj=Drho_rho;

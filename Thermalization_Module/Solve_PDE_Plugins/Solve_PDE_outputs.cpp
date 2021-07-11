@@ -314,9 +314,14 @@ void output_Greens(string path, string endname,
                    double J_bb,
                    vector<double> &xarr, vector<double> &yarr)
 {
-    string fname=path+"./Dn_0"+endname;
+    create_directory_if_it_does_not_exist(path, 1);
+    path+="Greens/";
+    create_directory_if_it_does_not_exist(path, 1);
+    string fname=path+"Dn_0"+endname;
     ofstream ofile(fname.c_str());
     ofile.precision(16);
+
+    cout << fname << endl;
 
     double ze=SI.z, Tg=SI.Tg, Te=SI.Te, Tz=SI.Te, T0=SI.T0;
 
@@ -358,7 +363,10 @@ void output_Greens_nu(string path, string endname,
                       double J_bb, double Drho_rho_in,
                       vector<double> &xarr, vector<double> &yarr)
 {
-    string fname=path+"./Dn_0"+endname;
+    create_directory_if_it_does_not_exist(path, 1);
+    path+="Greens-nu/";
+    create_directory_if_it_does_not_exist(path, 1);
+    string fname=path+"Dn_0"+endname;
     ofstream ofile(fname.c_str());
     ofile.precision(8);
     
@@ -368,7 +376,7 @@ void output_Greens_nu(string path, string endname,
     ofile << "# columns are: x, nu [GHz], x^3*Dn_x, (T-TCMB)/TCMB, ";
     ofile << " DI [1e-26 W m^-2 s^-1 Hz^-1 sr^-1], mug\n#" << endl;
     
-    double DN_N_in=DEF.inputs.initial.DN_N_inj;
+    double DN_N_in=DEF.inputs.initial.DN_N;
     
     ofile << "# below x0 || ze || Drho/rho || Te || Tg || Tz || Teff || TeffN || T0 || J_bb "
           << "|| DN_N_in || Drho_rho_in" << endl;

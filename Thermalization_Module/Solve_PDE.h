@@ -84,8 +84,8 @@ struct Solver_Run_parameters
     //--------------------------------------------------------------------------------------------------
     // control overshooting, overwriting internal setting
     //--------------------------------------------------------------------------------------------------
-    void allow_overshooting(){ overshoot=1; return; }
-    void no_overshooting(){ overshoot=0; return; }
+    void Do_overshooting(){ overshoot=1; return; }
+    void No_overshooting(){ overshoot=0; return; }
 };
 
 //==================================================================================================
@@ -113,6 +113,10 @@ struct inputs_Solve_PDE
                             //   3: 2 + Xi and rho info
                             // >=4: all standard outputs
     string path, addname;
+
+    // special output setups for spectrum
+    string Greens_outputs;  // 'Greens'    --> energy Greens function
+                            // 'Greens-nu' --> photon-injection Greens function
     
     // Settings for Grace output et al.
     bool Grace_video, Grace_file_save, Grace_JPEG_save;
@@ -133,6 +137,7 @@ struct inputs_Solve_PDE
         heating_file_name="./dQdz.dat";
         write_outputs=1;
         path="./"; addname=".dat";
+        Greens_outputs="";
         Grace_video=1; Grace_file_save=0; Grace_JPEG_save=0;
     }
 
@@ -171,6 +176,7 @@ struct Results_Data
 
     double Drho_rho_inj; // total injected Drho_rho
     double Drho_rho_d;   // total Drho_rho in distortion
+    double f_X;          // derived f_X in decaying particle case
 
     double Jmu;          // distortion visibility based on final mu value at x=10
     double Jd;           // distortion visibility based on final distortion energy density
@@ -184,6 +190,7 @@ struct Results_Data
     Results_Data()
     {
         solver_mode="";
+        f_X=0.0;
     }
 };
 
@@ -198,13 +205,11 @@ struct Results_Data
 //    heating_mode==0: no extra heating;
 //    heating_mode==1: DM annihilation;
 //    heating_mode==2: decaying particles;
-//    heating_mode==3: quasi-instantaneous injection (Gaussian in cosmic time)
+//    heating_mode==3: quasi-instantaneous injection (Gaussian in cosmic time or redshift)
 //    heating_mode==4: damping of acoustic waves;
 //    heating_mode==5: tabulated energy injection history
 //    heating_mode==6: const mu=1.4 Drho/rho at zi
-//    heating_mode==7: delta-function energy release to determine Greens-function (Gaussian in z)
-//    heating_mode==8: open mode at this point
-//    heating_mode==9: photon injection Greens function with initial setting
+//    heating_mode==7: photon injection [following C2015]
 //
 //==================================================================================================
 void Solve_Thermalization_Problem(const inputs_Solve_PDE &inputs_SPDE,

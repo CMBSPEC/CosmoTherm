@@ -58,7 +58,7 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE,
     
     //==============================================================================================
     int output_count=0;
-    double dz_z=1.0e-2, Drho_rho=1.0e+300;
+    double dz_z=1.0e-2, Drho_rho=startup.initial.Drho_rho;
     int n_sub=5;
     
     //==============================================================================================
@@ -141,7 +141,7 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE,
     // Solve for total energetics
     //==============================================================================================
     if(RP.solve_g_energetics)
-        Drho_rho=Solve_global_energetics(zs, ze, cosm, startup, outputs.save_rest, path, exten, 0);
+        Drho_rho=Solve_global_energetics(zs, ze, cosm, startup, outputs.save_rest, path, exten);
 
     //==============================================================================================
     // Setup initial variables for PDE setup routine; here also the initial spectrum is computed.
