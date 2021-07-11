@@ -531,6 +531,9 @@ void read_startup_data_parser(string filename,
 
         parser_read(pfc, "visibility: Drho/rho", dval, found, show_params);
         if(found) inp.Vis.Drho_rho=dval;
+
+        parser_read(pfc, "visibility: include Hubble change", ival, found, show_params);
+        if(found) inp.SPDE_pars.def_PDE_vars.include_hubble_change=ival;
     }
 
     //==============================================================================================
