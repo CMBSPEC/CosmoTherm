@@ -449,8 +449,8 @@ int main(int narg, char *args[])
     //=======================================================================================
     string filename=args[narg-1], ending;
     
-    if(narg==2){}    // runs mode according to runfile settings
-    if(narg==3){}    // obtaines mode from command line --> parameters.runmode below
+    if(narg==2){}      // runs mode according to runfile settings
+    else if(narg==3){} // obtaines mode from command line --> parameters.runmode below
     else throw_error("main", "Too many/few parameters");
      
     //=======================================================================================
@@ -510,16 +510,16 @@ int main(int narg, char *args[])
         file_content pfc;
         parser_read_file(filename, pfc, 0);
 
-        int nr=50;
+        int nr=64;
         vector<double> eps_rho_arr(nr);
-        init_xarr(1.0e-4, 0.5, &eps_rho_arr[0], nr, 1, 0);
+        init_xarr(1.0e-4, 0.9, &eps_rho_arr[0], nr, 1, 0);
 
         string path="./runfiles-vis/";
         create_directory_if_it_does_not_exist(path, 1);
         string filejob=path+"job.batch";
         ofstream call_file(filejob.c_str());
         call_file << "cd .." << endl;
-        call_file << "setenv OMP_NUM_THREADS 1" << endl;
+        call_file << "export OMP_NUM_THREADS=1" << endl;
 
         for(int r=0; r<nr; r++)
         {
