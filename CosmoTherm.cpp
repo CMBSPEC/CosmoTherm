@@ -519,6 +519,7 @@ int main(int narg, char *args[])
         string filejob=path+"job.batch";
         ofstream call_file(filejob.c_str());
         call_file << "cd .." << endl;
+        call_file << "setenv OMP_NUM_THREADS 1" << endl;
 
         for(int r=0; r<nr; r++)
         {
