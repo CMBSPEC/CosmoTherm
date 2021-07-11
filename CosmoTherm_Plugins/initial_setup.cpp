@@ -500,7 +500,7 @@ void read_startup_data_parser(string filename,
     //-----------------------------------------------------------------------------------------
     // photon injection problems
     //-----------------------------------------------------------------------------------------
-    if(inp.runmode=="Greens_nu" || inp.runmode=="Greens_nu_z")
+    if(inp.runmode=="Greens-nu" || inp.runmode=="Greens-nu-z")
     {
         parser_read(pfc, "injection frequency xinj", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.xinj=dval;

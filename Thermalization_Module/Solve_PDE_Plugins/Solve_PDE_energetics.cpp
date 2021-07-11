@@ -287,7 +287,8 @@ double Solve_global_energetics_large(double zs, double ze,
     cout << func << " Done. " << endl << endl;
 
     // output results to file
-    ofstream ofile("./test_Hubble.dat");
+    create_directory_if_it_does_not_exist("./temp/", 1);
+    ofstream ofile("./temp/test_Hubble.dat");
     ofile.precision(10);
 
     for(int k=0; k<nz; k++)

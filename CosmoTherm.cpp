@@ -565,12 +565,12 @@ int main(int narg, char *args[])
     // do delta-function injection in nu and z Greens function [added 19.12.2013]
     //
     //=======================================================================================
-    else if(parameters.runmode=="Greens_nu")
+    else if(parameters.runmode=="Greens-nu")
 
         compute_Greens_function_nu(parameters, cosmos);
 
     //=======================================================================================
-    else if(parameters.runmode=="Greens_nu_z")
+    else if(parameters.runmode=="Greens-nu-z")
 
         compute_Greens_function_nu_z(parameters, cosmos);
 
