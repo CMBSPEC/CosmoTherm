@@ -174,11 +174,11 @@ void compute_visibility(const Parameters_from_initfile &pars, Cosmos &cosm)
     ofile << "# using Drho/rho = " << pars.Vis.Drho_rho << " ze = " << SPDE_pars.ze << endl;
 
     if(pars.Vis.scenario=="decay") ofile << "# z_X | Gamma_X | t_X | f_X " << endl;
-    else if(pars.Vis.scenario=="const-mu") ofile << "# z_mu " << endl;
+    else if(pars.Vis.scenario=="const-mu") ofile << "# z_mu | Jmu " << endl;
     else ofile << "# z_h | f_h ";
 
     // common to all cases
-    ofile << "| Drho_rho_d | Jd | Jmu | Tg_Tz | Te_Tg " << endl;
+    ofile << "| Drho_rho_d | Jd | Tg_Tz | Te_Tg " << endl;
 
     //===============================================================================
     // output spectral distortion visibility function
@@ -238,18 +238,21 @@ void compute_visibility(const Parameters_from_initfile &pars, Cosmos &cosm)
                  << " at ze = " << SPDE_pars.ze << " is " << results[k].Jd << endl;
 
             if(pars.Vis.scenario=="decay") ofile << results[k].f_X << " ";
+            if(pars.Vis.scenario=="const-mu") ofile << results[k].Jmu << " ";
 
             ofile << results[k].Drho_rho_d << " "
                   //<< results[k].Jd << " "
                   // use corrected total energy since zstart was set to avoid long loss period
                   << results[k].Drho_rho_d/pars.Vis.Drho_rho << " "
-                  << results[k].Jmu << " "
                   << results[k].Tg_Tz << " "
                   << results[k].Te_Tg << " ";
         }
 
         cout << endl;
         ofile << endl;
+
+        // check how small mu is and exit is very small...
+        if(results[0].Drho_rho_d/pars.Vis.Drho_rho<=1.0e-12) break;
     }
 
     ofile.close();
