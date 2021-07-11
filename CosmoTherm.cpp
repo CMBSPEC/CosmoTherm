@@ -335,10 +335,10 @@ void compute_Greens_function_nu(const Parameters_from_initfile &pars,
     //                    ".x0_0.5", ".x0_1.0", ".x0_3.6", ".x0_5.0", ".x0_10.0"};
 
     int nx0=30;
-    double x0arr[30];
-    init_xarr(1.0e-3, 15.0, &x0arr[0], nx0, 1, 0);
+    vector<double> x0arr;
+    init_xarr(1.0e-3, 15.0, x0arr, nx0, 1, 0);
 
-    ofstream ofile((pars.path+"Jfunc_x0"+addnm).c_str());
+    ofstream ofile((pars.path+"visibility.xinj"+addnm).c_str());
     ofile.precision(16);
 
     // save initial values for x-range
@@ -348,7 +348,7 @@ void compute_Greens_function_nu(const Parameters_from_initfile &pars,
     {
         Results_Data results;
         //string addnmk=x0starr[k]+addnm;
-        SPDE_pars.addname=int_to_string(k)+addnm;
+        SPDE_pars.addname="-"+int_to_string(k)+addnm;
         double xlow=xmin, xup=xmax;
 
         // to allow varying frequency range
@@ -403,7 +403,7 @@ void compute_Greens_function_nu_z(const Parameters_from_initfile &pars,
                        ".zi_8.0e+4", ".zi_9.0e+4", ".zi_1.0e+5", ".zi_1.5e+5",
                        ".zi_2.0e+5", ".zi_3.0e+5"};
 
-    ofstream ofile((pars.path+"Jfunc_x0"+addnm).c_str());
+    ofstream ofile((pars.path+"visibility.xinj"+addnm).c_str());
     ofile.precision(16);
 
     for(int k=0; k<nx0; k++)

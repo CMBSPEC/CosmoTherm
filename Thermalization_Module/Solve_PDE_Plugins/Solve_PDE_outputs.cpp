@@ -364,7 +364,7 @@ void output_Greens_nu(string path, string endname,
                       vector<double> &xarr, vector<double> &yarr)
 {
     create_directory_if_it_does_not_exist(path, 1);
-    path+="Greens/";
+    path+="Greens-nu/";
     create_directory_if_it_does_not_exist(path, 1);
     string fname=path+"Dn_0"+endname;
     ofstream ofile(fname.c_str());
