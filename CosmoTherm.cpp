@@ -173,8 +173,8 @@ void compute_visibility(const Parameters_from_initfile &pars, Cosmos &cosm)
 
     ofile << "# using Drho/rho = " << pars.Vis.Drho_rho << " ze = " << SPDE_pars.ze << endl;
 
-    if(pars.Vis.scenario=="decay") ofile << "# z_X | Gamma_X | t_X | f_X " << endl;
-    else if(pars.Vis.scenario=="const-mu") ofile << "# z_mu | Jmu " << endl;
+    if(pars.Vis.scenario=="decay") ofile << "# z_X | Gamma_X | t_X | f_X ";
+    else if(pars.Vis.scenario=="const-mu") ofile << "# z_mu | Jmu ";
     else ofile << "# z_h | f_h ";
 
     // common to all cases
@@ -521,6 +521,7 @@ int main(int narg, char *args[])
         create_directory_if_it_does_not_exist(path, 1);
         string filejob=path+"job.batch";
         ofstream call_file(filejob.c_str());
+        call_file << "echo '\n executing file" + path + "job.batch \n'" << endl;
         call_file << "cd .." << endl;
         call_file << "export OMP_NUM_THREADS=1" << endl;
 
@@ -542,6 +543,7 @@ int main(int narg, char *args[])
             pfile << str.str();
             pfile.close();
 
+            call_file << "echo ' ./CosmoTherm " + npfile << " > " +npfile+"-log &'" << endl;
             call_file << "./CosmoTherm " + npfile << " > " +npfile+"-log &" << endl;
         }
 

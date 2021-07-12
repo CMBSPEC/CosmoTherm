@@ -224,7 +224,6 @@ void fcn_jac_large_energy(int *neq, double *z, double *y, double *f, int col, vo
             f[0]=-Qdot * dfdDH_H;
             f[1]= Qdot/(1.0+zn) * dfdDH_H;
             f[2]= 1.0 * dfdDH_H;
-            
             f[3]= 1.0;
         }
     }
