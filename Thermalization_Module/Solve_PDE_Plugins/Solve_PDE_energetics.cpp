@@ -162,7 +162,8 @@ double func_Solve_energetics(double *f_X, void *p)
     // y ==a^4 Drho_g [with respect to rho_g_in < rho_CMB(z_in)]
     Sz_e.y[1]=0.0;
     // cosmic time variable
-    Sz_e.y[2]=0.0; // Dt=t-t_start assumption is that t_start << t_X so the initial time does not matter
+    // comment: t=t_start assumption is that t_start << t_X so the exact time does not matter [JC]
+    Sz_e.y[2]=D.DEF.cosm->t(D.zs);
     // modification to Hubble (if include_hubble_change==1)
     Sz_e.y[3]=compute_DH_H(D.zs, &Sz_e.y[0], D.DEF); // will model this using OAE
 
