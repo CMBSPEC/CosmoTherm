@@ -126,6 +126,9 @@ struct inputs_Solve_PDE
 
     // main run parameters for solver
     Solver_Run_parameters RP;
+
+    // solver setup
+    string solver;         // == 'exact', 'PDE', 'PDE-non-linear'
     
     //================================================================================
     // default values set through constructor. This will do adiabatic heating case
@@ -139,6 +142,7 @@ struct inputs_Solve_PDE
         path="./"; addname=".dat";
         Greens_outputs="";
         Grace_video=1; Grace_file_save=0; Grace_JPEG_save=0;
+        solver="PDE";
     }
 
     //================================================================================
@@ -153,8 +157,9 @@ struct inputs_Solve_PDE
         str << " write_outputs= " << write_outputs << endl;
         str << " path= " << path << " addname= " << addname << endl;
         str << " show Grace video= " << Grace_video
-             << " save Grace files= " << Grace_file_save
-             << " save Grace JPEG= " << Grace_JPEG_save << endl;
+            << " save Grace files= " << Grace_file_save
+            << " save Grace JPEG= " << Grace_JPEG_save << endl;
+        str << " solver = " << solver << endl;
         str << endl;
         
         if(show_dPDE) def_PDE_vars.create_sstring(str);

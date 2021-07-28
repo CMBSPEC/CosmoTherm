@@ -298,6 +298,13 @@ void read_startup_data_parser(string filename,
     parser_read(pfc, "solve DC emission integral", ival, found, show_params);
     if(found) inp.SPDE_pars.def_PDE_vars.solve_Idc_integral=ival;
 
+    parser_read(pfc, "solver selection", sval, found, show_params);
+    if(found) inp.SPDE_pars.solver=sval;
+    if(!(inp.SPDE_pars.solver=="PDE" ||
+         inp.SPDE_pars.solver=="PDE-non-linear" ||
+         inp.SPDE_pars.solver=="exact")) throw_error("read_startup_data_parser",
+                                                  "solver setup not available", 1);
+
     //---------------------------------------------------------------------------------------------
     // runmode specific variables
     //---------------------------------------------------------------------------------------------
