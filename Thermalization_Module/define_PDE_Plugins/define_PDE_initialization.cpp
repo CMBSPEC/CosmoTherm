@@ -286,7 +286,6 @@ void compute_initial_runtime_parameters(double zs, double Drho_rho,
     // compute the initial temperature and rescale if requested
     //==============================================================================================
     if(Drho_rho>=1.0) throw_error("compute_initial_runtime_parameters", "Drho_rho not allowed", 1);
-    //double Tz=DEF.cosm->TCMB(zs), Teff=Tz/pow(1.0+Drho_rho, 0.25), Te;
     double Tz=DEF.cosm->TCMB(zs), Teff=Tz*pow(1.0-Drho_rho, 0.25), Te;
 
     if(DEF.runflags.rescale_Tg)

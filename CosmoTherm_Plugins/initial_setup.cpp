@@ -339,6 +339,16 @@ void read_startup_data_parser(string filename,
                 inp.SPDE_pars.def_PDE_vars.f_X=inp.SPDE_pars.def_PDE_vars.z_X;
                 inp.SPDE_pars.def_PDE_vars.Drho_rho=dval;
             }
+            else
+            {
+                parser_read(pfc, "decay: Drho/rho_initial", dval, found, show_params);
+
+                if(found)
+                {
+                    inp.SPDE_pars.def_PDE_vars.f_X=inp.SPDE_pars.def_PDE_vars.z_X;
+                    inp.SPDE_pars.def_PDE_vars.Drho_rho=dval/(1.0+dval);
+                }
+            }
         }
 
         //-----------------------------------------------------------------------------------------
