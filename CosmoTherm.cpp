@@ -29,6 +29,7 @@
 #include <limits.h>
 #include <vector>
 #include <omp.h>
+#include <tuple>
 
 //==================================================================================================
 // required libs
@@ -62,6 +63,7 @@ using namespace std;
 // these are several Module (i.e. plugin) that are directly loaded when compiling. If there are
 // changes to these files one should usually type "make clean" before "make"
 //==================================================================================================
+#include "global_variables.h"
 #include "./CosmoTherm_Plugins/global_variables.cpp"
 #include "./CosmoTherm_Plugins/global_functions.cpp"
 #include "./CosmoTherm_Plugins/initial_setup.cpp"
@@ -597,119 +599,59 @@ int main(int narg, char *args[])
     //=======================================================================================
     else if(parameters.runmode=="GW_transfer")
     {
-        print_message(" Starting GW transfer computation");
+        GW_macro_args args(parameters);
+        args.gstar = false;
+        args.today = false;
+        args.precision_damping = true;
 
-        parameters.path+="GW.";
-
-        GW_evol *GW_obj = new GW_evol();
-        GW_obj->init(cosmos, parameters.zpts, parameters.k, false);
-        GW_obj->verbosity = 2;
-        GW_obj->solve_till_convergence();
-        GW_obj->write_output(parameters.path + parameters.addname);
-        GW_obj->write_run_json(parameters.path + parameters.addname);
-        delete GW_obj;
+        GW_sing_macro(args);
     }
 
     else if(parameters.runmode=="GW_transfer_today")
     {
-        print_message(" Starting GW transfer computation");
+        GW_macro_args args(parameters);
+        args.gstar = false;
+        args.precision_damping = false;
 
-        parameters.path+="GW.";
-
-        // Even spacing in logk space
-        vector<double> kvec(parameters.kpts);
-        init_xarr(parameters.kmin, parameters.kmax, &kvec[0], parameters.kpts, 1, 0);
-
-        vector<double> h_vec(parameters.kpts);
-        vector<double> hprime_vec(parameters.kpts);
-        vector<double> h_damp_vec(parameters.kpts);
-        vector<double> hprime_damp_vec(parameters.kpts);
-
-        GW_evol* GW_solvers = new GW_evol[omp_get_max_threads()];
-
-#ifdef OPENMP_ACTIVATED
-#pragma omp parallel for ordered default(none), \
-        schedule(dynamic,1), \
-        shared(cout, parameters, cosmos, kvec, h_vec, hprime_vec, h_damp_vec, hprime_damp_vec, GW_solvers)
-#endif
-        for (int i=0; i<(int)kvec.size(); i++)
-        {
-            if ((i+1)%100 == 0)
-                cout << i+1 << "/" << kvec.size() << endl;
-
-            GW_evol* GW_obj = &GW_solvers[omp_get_thread_num()];
-            GW_obj->init(cosmos, parameters.zpts, kvec[i], true);
-            GW_obj->solve_till_convergence();
-
-            h_vec[i] = GW_obj->free_h_vals[parameters.zpts-1];
-            hprime_vec[i] = GW_obj->free_hprime_vals[parameters.zpts-1];
-            h_damp_vec[i] = GW_obj->h_vals[parameters.zpts-1];
-            hprime_damp_vec[i] = GW_obj->hprime_vals[parameters.zpts-1];
-        }
-        delete[] GW_solvers;
-
-        ofstream ofile;
-        string fname = parameters.path + parameters.addname + ".dat";
-        ofile.open(fname.c_str());
-        if(!ofile) throw_error("GW_evol::write_output", "Unable to open output file " + fname, 1);
-        ofile.precision(16);
-
-        ofile << "# k\\,[\\rm\\,Mpc^{-1}]"
-              << " h_{\\rm\\,free} h'_{\\rm\\,free}"
-              << " h^{\\rm\\,envelope}_{\\rm\\,free} h'^{\\rm\\,envelope}_{\\rm\\,free}"
-              << " h_{\\rm\\,damp} h'_{\\rm\\,damp}"
-              << " h^{\\rm\\,envelope}_{\\rm\\,damp} h'^{\\rm\\,envelope}_{\\rm\\,damp}"
-              << endl;
-        for (int i=0; i<parameters.kpts; i++)
-        {
-            ofile << kvec[i]
-                  << " " << h_vec[i]
-                  << " " << hprime_vec[i]
-                  << " " << h_damp_vec[i]
-                  << " " << hprime_damp_vec[i]
-                  << endl;
-        }
-        ofile.close();
-        kvec.clear();
-        h_vec.clear();
-        hprime_vec.clear();
-        h_damp_vec.clear();
-        hprime_damp_vec.clear();
+        //GW_today_macro(args);
+        GW_today_env_macro(args);
     }
 
     else if(parameters.runmode=="GW_transfer_grid")
     {
-        print_message(" Starting GW transfer computation");
+        GW_macro_args args(parameters);
+        args.gstar = false;
+        args.today = true;
+        args.precision_damping = false;
 
-        parameters.path+="GW.";
-
-        // Even spacing in logk space
-        vector<double> kvec(parameters.kpts);
-        init_xarr(parameters.kmin, parameters.kmax, &kvec[0], parameters.kpts, 1, 0);
-
-        GW_evol* GW_solvers = new GW_evol[omp_get_max_threads()];
-
-#ifdef OPENMP_ACTIVATED
-#pragma omp parallel for ordered default(none), schedule(dynamic,1), shared(cout, parameters, cosmos, kvec, GW_solvers)
-#endif
-        for (int i=0; i<(int)kvec.size(); i++)
-        {
-            if ((i+1)%100 == 0)
-                cout << i+1 << "/" << kvec.size() << endl;
-
-            GW_evol* GW_obj = &GW_solvers[omp_get_thread_num()];
-            GW_obj->init(cosmos, parameters.zpts, kvec[i]);
-            GW_obj->solve_till_convergence();
-            GW_obj->write_reduced_output(parameters.path + "k" + int_to_string(i) + "." + parameters.addname);
-            GW_obj->write_run_json(parameters.path + "k" + int_to_string(i) + "." + parameters.addname);
-        }
-        delete[] GW_solvers;
-        kvec.clear();
+        GW_grid_macro(args);
     }
 
-    else if(parameters.runmode=="GW_transfer_window")
+    else if(parameters.runmode=="GW_transfer_gstar")
     {
-        generate_GW_window();
+        GW_macro_args args(parameters);
+        args.precision_damping = true;
+
+        GW_gstar_macro(args);
+    }
+
+    else if(parameters.runmode=="GW_transfer_damping")
+    {
+        GW_macro_args args(parameters);
+        args.gstar = true;
+        args.precision_damping = true;
+
+        GW_damping_width_macro(args);
+    }
+
+    else if(parameters.runmode=="GW_fnu0")
+    {
+        GW_macro_args args(parameters);
+        args.gstar = false;
+        args.today = false;
+        args.precision_damping = true;
+
+        GW_fnu0_macro(args);
     }
     //=======================================================================================
     else if(parameters.runmode=="Aniso_sing_old")

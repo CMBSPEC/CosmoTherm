@@ -31,8 +31,6 @@ using namespace std;
 //==================================================================================================
 // Global variables
 //==================================================================================================
-//#include "Solve_PDE.h"
-//#include "../CosmoTherm_Plugins/global_variables.cpp"
 extern Cosmos cosmos;
 GW_evol* GW_solvers;
 

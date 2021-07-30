@@ -323,7 +323,7 @@ bool isnan_JC(double a)
 #if defined(__APPLE__)
     return !(a==a);
 #else
-    return isnan(a);
+    return ::isnan(a);
 #endif
 }
 
@@ -1243,3 +1243,89 @@ double Harmonic_number_Im(double x)
 
 //======================================================================================
 //======================================================================================
+
+double polyval(double x, vector<double> coeffs)
+{
+    double rval = 0.0;
+    for (size_t i=0; i<coeffs.size(); i++)
+        rval += coeffs[i]*pow(x, (double)i);
+    return rval;
+}
+
+tuple<double, double> find_parabolic_peak(double x1, double y1, double x2, double y2, double x3, double y3)
+{
+    double dx2 = x2 - x1;
+    double dy2 = y2 - y1;
+    double dx3 = x3 - x1;
+    double dy3 = y3 - y1;
+
+    double a = (dy3/dx3 - dy2/dx2)/(x3 - x2);
+    double b = dy2/dx2 - (dy3/dx3 - dy2/dx2)*dx2/(x3-x2);
+
+    return make_tuple(x1-b/2.0/a, y1-b*b/4.0/a);
+}
+
+tuple<double, double> find_parabolic_peak(tuple<double, double> p1, tuple<double, double> p2, tuple<double, double> p3)
+{
+    double x1 = get<0>(p1);
+    double y1 = get<1>(p1);
+    double x2 = get<0>(p2);
+    double y2 = get<1>(p2);
+    double x3 = get<0>(p3);
+    double y3 = get<1>(p3);
+
+    return find_parabolic_peak(x1, y1, x2, y2, x3, y3);
+}
+
+vector<size_t> arg_local_extrema(vector<double> x_vals, vector<double> y_vals)
+{
+    vector<size_t> rval;
+    for (size_t i=1; i<x_vals.size()-1; i++)
+    {
+        if (y_vals[i-1] < y_vals[i] && y_vals[i] > y_vals[i+1])
+            rval.push_back(i);
+        else if (y_vals[i-1] > y_vals[i] && y_vals[i] < y_vals[i+1])
+            rval.push_back(i);
+    }
+
+    return rval;
+}
+
+tuple<vector<double>, vector<double>> find_local_extrema(vector<double> x_vals, vector<double> y_vals)
+{
+    vector<double> x_ext, y_ext;
+    vector<size_t> indices = arg_local_extrema(x_vals, y_vals);
+
+    for (size_t i=0; i<indices.size(); i++)
+    {
+        size_t index = indices[i];
+        auto point = find_parabolic_peak(x_vals[index-1], y_vals[index-1],
+                                         x_vals[index], y_vals[index],
+                                         x_vals[index+1], y_vals[index+1]);
+        x_ext.push_back(get<0>(point));
+        y_ext.push_back(get<1>(point));
+    }
+
+    return make_tuple(x_ext, y_ext);
+}
+
+vector<double> log_arr(vector<double> my_arr)
+{
+    for (size_t i=0; i<my_arr.size(); i++)
+        my_arr[i] = log(my_arr[i]);
+    return my_arr;
+}
+
+vector<double> log_abs_arr(vector<double> my_arr)
+{
+    for (size_t i=0; i<my_arr.size(); i++)
+        my_arr[i] = log(abs(my_arr[i]));
+    return my_arr;
+}
+
+vector<double> exp_arr(vector<double> my_arr)
+{
+    for (size_t i=0; i<my_arr.size(); i++)
+        my_arr[i] = exp(my_arr[i]);
+    return my_arr;
+}

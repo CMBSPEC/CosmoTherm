@@ -7,7 +7,7 @@ CC= g++
 #===============================================================================
 # compiler flags
 #===============================================================================
-CXXFLAGS = -Wall -pedantic -O2
+CXXFLAGS = -Wall -pedantic -O2 -std=c++11
 #CXXFLAGS = -Wall -pedantic -pg -O2
 #CXXFLAGS = -Wall -pedantic -g -O1
 
@@ -94,6 +94,7 @@ OBJSDEV = $(TOOLS_DIR)/Simple_routines/File.o \
 	   $(TOOLS_DIR)/Simple_routines/routines.o \
 	   $(TOOLS_DIR)/Simple_routines/parser.o \
 	   $(TOOLS_DIR)/Cosmology/Cosmos.o \
+	   $(TOOLS_DIR)/Cosmology/saikawa_shirai_gstar.o \
 	   $(TOOLS_DIR)/Integration/Patterson.o \
 	   $(TOOLS_DIR)/Integration/Integration_routines.GSL.o \
 	   $(TOOLS_DIR)/Integration/Chebyshev_Int.o \
@@ -220,12 +221,11 @@ INC_PATH = -I$(TOOLS_DIR)/Definitions \
        -I./Thermalization_Module \
        -I./Thermalization_Module/Thermalization_Tools \
        -I./Anisotropy_Module \
-       -I./Atomic_Source_Module \
+			 -I./Atomic_Source_Module \
+       -I./CosmoTherm_Plugins \
        -I/usr/local/include/ -I/opt/local/include/ \
 	   $(RF_INC_PATH) -I$(GSL_INC_PATH) -I$(GR_INC_PATH) -I.
 
-./Anisotropy_Module/Anisotropies.o: EXTRAFLAG= -std=c++11
-./Anisotropy_Module/GW_evolution.o: EXTRAFLAG= -std=c++11
 .cpp.o:
 	@echo "Producing object-file $@"
 	$(CC) $(EXTRAFLAG) $(CXXFLAGSLOC) $(INC_PATH) -c $< -o $@

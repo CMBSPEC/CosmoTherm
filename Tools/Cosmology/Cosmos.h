@@ -310,6 +310,7 @@ public:
     //====================================================================================
     double TCMB(double z)    {return T_CMB0*(1.0+z);}
     double Ttoz(double T_g)  {return T_g/T_CMB0-1.0;}
+    double Get_T_CMB_eV(double z) {return TCMB(z)*const_kB/const_e;}
 
     //====================================================================================
     // CMB temperature Theta = k Tg / me c^2
