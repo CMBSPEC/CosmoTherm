@@ -2,7 +2,7 @@
 // Author: Jens Chluba
 // first implemtation: Oct 2010
 // last modification : Aug 2015
-// 
+//
 // Purpose: carry out the integrals over photoionization cross sections
 //====================================================================================================================
 

@@ -14,26 +14,58 @@
 
 #include "Cosmos.h"
 #include "physical_consts.h"
+#include "ODE_solver.h"
 
 using namespace std;
+using namespace ODE_solver;
+
+
+double func_kval(double logkv, void *pars);
 
 //==================================================================================================
+// Forward declare all classes/structs
+class Aniso_solution_data;
+struct Integral_data_k;
+struct Anisotropy_z_data;
+struct Anisotropy_z_data_ODE_Solver;
+class Anisotropies;
+class Aniso_solution_data;
+class Aniso_heating_controller;
+class Aniso_sing_controller;
+//==================================================================================================
+
+struct Integral_data_k
+{
+    vector<double> kvals;
+    int pmax, neval;
+    double lgkmin, lgkmax;
+
+    Integral_data_k()
+    {
+        kvals.clear();
+        pmax=neval=0;
+        lgkmin=lgkmax=0.0;
+    }
+};
+
 struct Anisotropy_z_data
-{    
+{
     double zv;
     double Hz, a;
     double Hc, kappa;
     double R, dtau_deta, sig_s2;
     double eta, deta_dz;
-    
+
     double rho_dm, rho_b;
     double rho_g, rho_Nu;
-    
+
     double Psi_m_Phi;
+
+    double TCMB, NH;
 };
 
 struct Anisotropy_z_data_ODE_Solver
-{    
+{
     double kv;
     Anisotropy_z_data Az;
 };
@@ -42,15 +74,21 @@ class Anisotropies
 {
 
 private:
-    
-    double nS, n_run;
+    double nS, n_run, k0, A_zeta;
+    double Amplitude;
     int index_Nu;
     int index_gamma;
     int index_gamma_P;
-    int n_Nu, n_gamma, n_gamma_P;
-    
+    int index_rec;
+    int index_mu, index_y;
+    int n_Nu, n_gamma, n_gamma_P, n_rec;
+    int n_mu, n_y;
+
     int mem_index_eta;
     int mem_index_kD;
+
+    int verbosity;
+
 
     void define_initial_conditions_adiabatic(double z, double ktau, double *y, int neq);
     void define_initial_conditions_isobaryon(double z, double ktau, double *y, int neq);
@@ -59,68 +97,289 @@ private:
     void define_initial_conditions_isoNuv(double z, double ktau, double *y, int neq);
     void define_initial_conditions_initial_velocity(double z, double ktau, double *y, int neq);
     void define_initial_conditions(double z, double kv, double *y, int neq);
-    
+
+    void update_Anisotropy_z_data(double z, Anisotropy_z_data &Az);
+
+    void compute_jacobian(int *neq, double *z, double *y, double *f, int col,
+                          double kv, Anisotropy_z_data &Az);
+
+    void ODE_evaluation(int *neq, double *z, double *y, double *f, int col,
+                        double kv, Anisotropy_z_data &Az);
+
+    void prepare_output_files(vector<ofstream> &ofile, string sspecie, string end, int numk);
+
+    void close_output_files(vector<ofstream> &ofile);
+
 public:
+    double kv;
+    Anisotropy_z_data Az;
 
     //==============================================================================================
     // Constructors and Destructors
     //==============================================================================================
     Anisotropies();
-    Anisotropies(double nS, double n_run, Cosmos &cosm);
-    
+    Anisotropies(Cosmos cosm);
+
     ~Anisotropies();
-    
+
     void set_perturbation_mode(int mode); // mode == 0..2
+    void set_power_spectrum(double nS, double n_run, double k0, double A_zeta=1.0);
     string define_name(string add);
+    void set_verbosity_anisotropy(int verb){ verbosity = verb; }
+    void show();
+
+    //==============================================================================================
+    // some accessor functions
+    //==============================================================================================
+    int get_index_gamma(){ return index_gamma; }
+    int get_index_gamma_P(){ return index_gamma_P; }
+    int get_index_Nu(){ return index_Nu; }
+    int get_n_gamma(){ return n_gamma; }
+    int get_n_gamma_P(){ return n_gamma_P; }
+    int get_n_Nu(){ return n_Nu; }
 
     //==============================================================================================
     // some cosmological functions
     //==============================================================================================
+    Cosmos local_cosm_copy;
     Cosmos *cosm;
     double P_zeta(double k);
     //
     double Phi_f(double z, double k);
+    double dphi_f_dz(double z, double k);
     double Theta0_f(double z, double k);
     double Theta1_f(double z, double k);
     double Theta2_f(double z, double k);
+    double Theta0_f_crossing(double z, double k);
+    double Snew_approx(double z, double k);
     //
     double Get_nS(){ return nS; }
     double Get_nrun(){ return n_run; }
     void Set_nS(double val){ nS=val; return; }
     void Set_nrun(double val){ n_run=val; return; }
-    
+
     double eta_spl(double z);
     double kD_spl(double z);
-        
+
     //==============================================================================================
     // solver modes
     //==============================================================================================
-    void update_Anisotropy_z_data(double z, Anisotropy_z_data &Az);
-    
-    void compute_jacobian(int *neq, double *z, double *y, double *f, int col, 
-                          double kv, Anisotropy_z_data &Az);
-    
-    void ODEdef_anisotropies(int *neq, double *z, double *y, double *f, int col, 
+    void ODEdef_anisotropies(int *neq, double *z, double *y, double *f, int col,
                              double kv, Anisotropy_z_data &Az);
-    
-    void solve_anisotropy(string path, double zs, double ze, double k_Mpc, 
-                          int n_gamma=4, int n_Nu=4);
-    
-    void solve_anisotropy(string path, double zs, double ze, 
-                          double k_inv_Mpc_min, double k_inv_Mpc_max, 
-                          int nk=2, int n_gamma=4, int n_Nu=4);
-    
-    vector<string> solve_anisotropy_fast(string path, double zs, double ze,
-                                         double k_inv_Mpc_min, double k_inv_Mpc_max,
-                                         string &end,
-                                         int nk=2, int n_gamma=4, int n_Nu=4);
+
+    void solve_anisotropy_TKite(vector<double> zoutput, double k_inv_Mpc,
+                          vector<Aniso_solution_data> &data_out,
+                          int n_gamma=4, int n_Nu=4,
+                          bool is_fast=false);
+
+    void solve_anisotropy(string path, double zs, double ze,
+                          vector<double> k_inv_Mpc,
+                          int nk=2, int n_gamma=4, int n_Nu=4,
+                          bool is_fast=false);
 
     void compute_approximations(string path, double zs, double ze);
-    
+
     //==============================================================================================
     void compute_mu_y_rho(double zmuy, double Ax, double &mu, double &y, double &Drho_rho);
-    
+
     void compute_mu_y_estimates(double zmuy, double nS_l, double nS_u, double Ax);
+};
+
+class Aniso_solution_data
+{
+    /*
+    This object will contain all important data from the Anisotropies solver,
+    which can then be fed into the output controller for file creation.
+    */
+
+    private:
+    double k, z;
+    double phi, delta_dm, v_dm, delta_b, v_b;
+    vector<double> Theta;
+    vector<double> Theta_P;
+    vector<double> Nu;
+    double psi;
+    double ns, nrun;
+    double new_source_term;
+    double new_source_term_approx;
+
+    public:
+    // Constructors
+    Aniso_solution_data(const ODE_solver_Solution &S_sol,
+                        Anisotropies &Aniso);
+
+    // Trivial accessor functions
+    vector<double> get_Theta(){ return Theta; }
+    double get_Theta(int index){ return Theta[index]; }
+    vector<double> get_Theta_P(){ return Theta_P; }
+    vector<double> get_Nu(){ return Nu; }
+    double get_k(){ return k; }
+    double get_z(){ return z; }
+    double get_a(){ return 1.0/(1.0+z); }
+    double get_phi(){ return phi; }
+    double get_delta_dm(){ return delta_dm; }
+    double get_v_dm(){ return v_dm; }
+    double get_delta_b(){ return delta_b; }
+    double get_v_b(){ return v_b; }
+    double get_psi(){ return psi; }
+    double get_new_source_term(){ return new_source_term; }
+
+    // Equations numbers and indices
+    int get_n_gamma(){ return (int)Theta.size(); }
+    int get_n_gamma_P(){ return (int)Theta_P.size(); }
+    int get_n_Nu(){ return (int)Nu.size(); }
+    int get_index_gamma(){ return 5; }
+    int get_index_gamma_P(){ return 5 + (int)Theta.size(); }
+    int get_index_Nu(){ return 5 + (int)Theta.size() + (int)Theta_P.size(); }
+    int get_neq(){ return 5+get_n_gamma()+get_n_gamma_P()+get_n_Nu(); }
+
+    // Physics functions
+    double Sac();
+    double new_source_term_2();
+
+    // Predefined format vector of outputs:
+    // z k phi delta_dm v_dm delta_b v_b Theta Theta_P Nu Psi
+    vector<double> get_data_vec(int mult_to_show);
+
+    // Show function, data with labels
+    void show();
+    // Function to generate an axis label header
+    string generate_header(int mult_to_show);
+    // Function to give an sstream of data
+    string get_data_sstream(int mult_to_show);
+};
+
+class Aniso_sing_controller
+{
+    /*
+    This object will hold all relevant data for a single k mode. This is a lot
+    of data, but gives complete control over it
+
+    (CAUTION) Works on assumption that all entries in a vector provided
+    have the same k
+    */
+
+private:
+    vector<double> zvec;
+    vector<Aniso_solution_data> solution_data;
+    int multipoles_to_show;
+    Cosmos local_cosm_copy;
+    Cosmos *cosm;
+
+public:
+    // Constructors
+    Aniso_sing_controller(vector<double> zvec_in, Cosmos cosmos, int mult_to_show = 8);
+
+    // Accessor functions
+    void add_run(vector<Aniso_solution_data> entry, int index);
+    vector<double> get_zvec(){ return zvec; }
+    void show();
+
+    // Output functions
+    string get_data_sstream();
+    void create_output_file(string name);
+    void analytic_approx_comp(string name);
+
+};
+
+class integrated_quantity_base
+{
+    /*
+    This object stores a double for each k mode at each moment of z
+    sampled. This requires far less memory than other controllers.
+
+    This class will be specialised for different source functions.
+
+    (CAUTION) Works on assumption that all entries in a vector provided
+    have the same k, and are in the correct Chebyshev order.
+    */
+
+    protected:
+    vector<double> zvec;
+    Integral_data_k IDk;
+    Cosmos cosm;
+    double ns, nrun, k0, A_zeta;
+    vector<double> k_integrated_vals;
+    vector<double> z_integrated_vals;
+    // Main data here in format data[k][z]
+    vector<vector<double> > raw_vals;
+
+    // Physics functions
+    double P_zeta(double k_in);
+
+    public:
+    // Some indices for ease of integrating
+    int z_ind, k_ind;
+    // Constructors
+    integrated_quantity_base(vector<double> zvec_in, Integral_data_k IDk_in,
+                             Cosmos cosm_in);
+
+    // Accessor functions
+    void set_power_spectrum(double ns_in, double nrun_in,
+                            double k0_in, double A_zeta_in=1.0);
+    virtual double raw_val_from_solution_data(Aniso_solution_data entry) = 0;
+    void add_run(vector<Aniso_solution_data> entry, int index);
+    void add_run(vector<double> entry, int index);
+    void perform_k_integration();
+    void perform_z_integration();
+    vector<double> get_zvec(){ return zvec; }
+
+    // Physics functions
+    vector<double> y_amplitude();
+    vector<double> mu_amplitude();
+    double total_y();
+    double total_mu();
+
+    // Physics functions
+    vector<double> get_k_integrated_vals(){ perform_k_integration(); return k_integrated_vals; }
+    vector<double> get_z_integrated_vals(){ perform_z_integration(); return z_integrated_vals; }
+
+    // Output functions
+    virtual string output_header();
+    virtual void integrated_outputs(string name);
+    void output_z_integrated_vals(string name);
+};
+
+class Aniso_heating_controller: public integrated_quantity_base
+{
+    /*
+    Derived class from integrated_quantity_base with functions specially
+    for S_{ac} and heating rates
+    */
+
+    public:
+    Aniso_heating_controller(vector<double> zvec_in, Integral_data_k IDk_in,
+                             Cosmos cosm_in);
+
+    // Accessor functions
+    double raw_val_from_solution_data(Aniso_solution_data entry);
+    void fill_with_TC(double zmin=-1);
+
+    // Output functions
+    void integrated_outputs(string name);
+    void dQ_dz_table(string name);
+};
+
+class Aniso_Snew_controller: public integrated_quantity_base
+{
+    /*
+    Derived class from integrated_quantity_base for S_{new}
+    */
+
+    public:
+    Aniso_Snew_controller(vector<double> zvec_in,
+                          Integral_data_k IDk_in,
+                          Cosmos cosm_in);
+
+    // Accessor functions
+    double raw_val_from_solution_data(Aniso_solution_data entry);
+    void fill_with_TC(double zmin=-1);
+
+    // Output functions
+    string output_header();
+
+    // Output functions
+    void integrated_outputs(string name);
 };
 
 #endif
