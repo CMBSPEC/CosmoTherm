@@ -41,7 +41,7 @@ struct Parameters_from_initfile {
     int verbosity;                   // level of messages printed while running
 
     int pertmode;                    // for anisotropy computations
-    int lmax, kpts;
+    int lmax, kpts, zpts;
     double kmin, kmax;               // in Mpc^-1
 
     // driver info for energy injection Greens function setup [see https://arxiv.org/pdf/1304.6120]

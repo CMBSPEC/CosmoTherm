@@ -377,6 +377,7 @@ void GW_evol::solve_transfer()
     ODE_Solver_data ODE_Solver_info;
 
     Sz.neq = neq;
+    tols.neq = neq;
 
     // Initialize solutions and derivatives
     Sz.y.resize(neq, 0.0);
@@ -405,11 +406,13 @@ void GW_evol::solve_transfer()
     hprime_vals[0] =  Sz.y[1];
     a_vals[0] =  Sz.y[2];
 
+
     ODE_Solver_info.reset_Solver_Info();
     ODE_Solver_set_up_solution_and_memory(Sz, tols,
                                           ODE_Solver_info,
                                           glob_ODEdef_GW,
                                           0);
+
 
     //==============================================================================================
     // Start main loop
@@ -907,7 +910,7 @@ void GW_evol::write_run_json(string name)
     ofile << ",\n\"Om_rel\": " << Om_rel;
     ofile << ",\n\"Om_L\": " << Om_L;
     ofile << ",\n\"H0\": " << H0;
-    ofile << ",\n\"converged\": \"" << converged <<"\"";
+    ofile << ",\n\"converged\":"  << converged;
     ofile << ",\n\"f_nu_0\": " << f_nu_0;
 
 
@@ -919,14 +922,16 @@ void GW_evol::write_run_json(string name)
     temp_env = get<1>(env_data);
 
     // Write out envelope points
-    ofile << ",\n\"free_envelope\": \"";
+    ofile << ",\n\"free_envelope_x\": [";
     for (int i=0; i<(int)temp_etas.size(); i++)
-    {
-            if (i != 0) ofile << ", ";
-            ofile << "(" << temp_etas[i]
-                  << ", " << temp_env[i] << ")";
-    }
-    ofile << "\"";
+            ofile << temp_etas[i] << ", ";
+    ofile << "]";
+
+    ofile << ",\n\"free_envelope_y\": [";
+    for (int i=0; i<(int)temp_etas.size(); i++)
+            ofile << temp_env[i] << ", ";
+    ofile << "]";
+
     temp_etas.clear();
     temp_env.clear();
 
@@ -936,14 +941,16 @@ void GW_evol::write_run_json(string name)
     temp_env = get<1>(env_data);
 
     // Write out envelope points
-    ofile << ",\n\"damp_envelope\": \"";
+    ofile << ",\n\"damp_envelope_x\": [";
     for (int i=0; i<(int)temp_etas.size(); i++)
-    {
-            if (i != 0) ofile << ", ";
-            ofile << "(" << temp_etas[i]
-                  << ", " << temp_env[i] << ")";
-    }
-    ofile << "\"";
+            ofile << temp_etas[i] << ", ";
+    ofile << "]";
+
+    ofile << ",\n\"damp_envelope_y\": [";
+    for (int i=0; i<(int)temp_etas.size(); i++)
+            ofile << temp_env[i] << ", ";
+    ofile << "]";
+
     temp_etas.clear();
     temp_env.clear();
 
@@ -1008,7 +1015,7 @@ GW_macro_args::GW_macro_args(Parameters_from_initfile params)
     kval = params.kmin;
     kmin = params.kmin;
     kmax = params.kmax;
-    zpts = params.Greens.nz;
+    zpts = params.zpts;
     kpts = params.kpts;
     path =  params.path;
     addname =  "GW." + params.addname;
@@ -1022,7 +1029,7 @@ void GW_macro_args::set_args(Parameters_from_initfile params)
     kval = params.kmin;
     kmin = params.kmin;
     kmax = params.kmax;
-    zpts = params.Greens.nz;
+    zpts = params.zpts;
     kpts = params.kpts;
     path =  params.path;
     addname =  "GW." + params.addname;
@@ -1048,22 +1055,17 @@ void GW_sing_macro(GW_macro_args args)
 
     GW_evol *GW_obj = new GW_evol();
     GW_obj->verbosity = 2;
-    cout << "A" << endl;
     GW_obj->include_gstar = args.gstar;
     GW_obj->set_precision_damping_params(args.precision_damping);
-    cout << "B" << endl;
 
     args.show();
 
     GW_obj->init(cosmos, args.zpts, args.kval, args.today);
-    cout << "C" << endl;
 
     //GW_obj->write_debug_file(args.path + "debug" + args.addname);
     GW_obj->solve_till_convergence();
-    cout << "D" << endl;
     GW_obj->write_output(args.path + args.addname);
     GW_obj->write_run_json(args.path + args.addname);
-    cout << "E" << endl;
 
     delete GW_obj;
 }

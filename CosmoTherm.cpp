@@ -643,8 +643,8 @@ int main(int narg, char *args[])
         parameters.path+="Aniso.";
 
         // Even spacing in logz space
-        vector<double> zvec(parameters.Greens.nz);
-        init_xarr(zstart, zend, &zvec[0], parameters.Greens.nz, 1);
+        vector<double> zvec(parameters.zpts);
+        init_xarr(zstart, zend, &zvec[0], parameters.zpts, 1);
 
         Integral_data_k IDk;
         IDk.kvals.push_back(parameters.kmin/const_Mpc);
@@ -693,8 +693,8 @@ int main(int narg, char *args[])
                                     &IDk, &IDk.neval, &res);
 
         // Even spacing in logz space
-        vector<double> zvec(parameters.Greens.nz);
-        init_xarr(zstart, zend, &zvec[0], parameters.Greens.nz, 1);
+        vector<double> zvec(parameters.zpts);
+        init_xarr(zstart, zend, &zvec[0], parameters.zpts, 1);
 
         // Create output controller object (Contains data and all output methods)
         Aniso_heating_controller output_controller(zvec, IDk, cosmos);
@@ -773,8 +773,8 @@ int main(int narg, char *args[])
                                     &IDk, &IDk.neval, &res);
 
         // Even spacing in logz space
-        vector<double> zvec(parameters.Greens.nz);
-        init_xarr(zstart, zend, &zvec[0], parameters.Greens.nz, 1);
+        vector<double> zvec(parameters.zpts);
+        init_xarr(zstart, zend, &zvec[0], parameters.zpts, 1);
 
         // Create output controller object (Contains data and all output methods)
         //Aniso_heating_controller output_controller(zvec, IDk, cosmos);
@@ -838,8 +838,8 @@ int main(int narg, char *args[])
         IDk.lgkmax=log(parameters.kmax/const_Mpc);
 
         // Even spacing in logz space
-        vector<double> zvec(parameters.Greens.nz);
-        init_xarr(zstart, zend, &zvec[0], parameters.Greens.nz, 1);
+        vector<double> zvec(parameters.zpts);
+        init_xarr(zstart, zend, &zvec[0], parameters.zpts, 1);
 
         Aniso_heating_controller output_controller(zvec, IDk, cosmos);
         //Aniso_Snew_controller output_controller(zvec, IDk, cosmos);
