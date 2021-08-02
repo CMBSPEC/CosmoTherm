@@ -203,15 +203,6 @@ void read_startup_data_parser(string filename,
     if(found) inp.verbosity=ival;
 
     //==============================================================================================
-    // CosmoTherm specific variables
-    //==============================================================================================
-    parser_read(pfc, "path for output", sval, found, show_params);
-    if(found) inp.path=sval;
-
-    parser_read(pfc, "addition to filename at end", sval, found, show_params);
-    if(found) inp.addname=sval;
-
-    //==============================================================================================
     // anisotropy mode
     //==============================================================================================
     parser_read(pfc, "anisotropy mode", ival, found, show_params);
@@ -220,26 +211,14 @@ void read_startup_data_parser(string filename,
     parser_read(pfc, "anisotropy lmax", ival, found, show_params);
     if(found) inp.lmax=ival;
 
-    parser_read(pfc, "anisotropy zpts", ival, found, show_params);
-    if(found) inp.zpts=ival;
-
     parser_read(pfc, "anisotropy kpts", ival, found, show_params);
     if(found) inp.kpts=ival;
 
-    parser_read(pfc, "anisotropy k in Mpc^-1", dval, found, show_params);
-    if(found) inp.k=dval;
-
-    parser_read(pfc, "anisotropy kmin in Mpc^-1", dval, found, show_params);
+    parser_read(pfc, "kmin in Mpc^-1", dval, found, show_params);
     if(found) inp.kmin=dval;
 
-    parser_read(pfc, "anisotropy kmax in Mpc^-1", dval, found, show_params);
+    parser_read(pfc, "kmax in Mpc^-1", dval, found, show_params);
     if(found) inp.kmax=dval;
-
-    parser_read(pfc, "run anisotropies fast", ival, found, show_params);
-    if(found) inp.aniso_fast=ival;
-
-    parser_read(pfc, "TC limit cutoff", dval, found, show_params);
-    if(found) inp.TC_cutoff=dval;
 
     //==============================================================================================
     // cosmological parameters
@@ -601,8 +580,6 @@ void read_startup_data_parser(string filename,
     //==============================================================================================
     // create directories if they do not exist
     //==============================================================================================
-    inp.SPDE_pars.path=inp.path;
-    inp.SPDE_pars.addname=inp.addname;
     if(inp.SPDE_pars.write_outputs<1) inp.SPDE_pars.Grace_file_save=inp.SPDE_pars.Grace_JPEG_save=0;
 
     bool dir_message=(inp.verbosity>1 ? 1 : 0);

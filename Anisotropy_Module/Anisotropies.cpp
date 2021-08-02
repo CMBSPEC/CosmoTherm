@@ -1111,12 +1111,10 @@ void Anisotropies::solve_anisotropy(string path, double zs, double ze,
             define_initial_conditions(zin, IDk.kvals[l]*eta, &Sz[l].y[0], neq);
 
             ODE_Solver_info[l].reset_Solver_Info();
-            ODE_Solver_info[l].set_verbosity(0);
-            ODE_Solver_set_up_solution_and_memory_Anisotropies(Sz[l], tols[l],
-                                                               ODE_Solver_info[l],
-                                                               glob_ODEdef_anisotropies,
-                                                               num_jac);
-
+            ODE_Solver_set_up_solution_and_memory(Sz[l], tols[l],
+                                                  ODE_Solver_info[l],
+                                                  glob_ODEdef_anisotropies,
+                                                  num_jac);
             lmin--;
         }
 
@@ -1847,27 +1845,7 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> zoutput, double k_inv_M
     int evolution_stage = 0;
 
     //==============================================================================================
-    ODE_solver_Solution *Sz=new ODE_solver_Solution[nk];
-    ODE_solver_accuracies *tols=new ODE_solver_accuracies[nk];
-    ODE_Solver_data *ODE_Solver_info=new ODE_Solver_data[nk];
-    Anisotropy_z_data_ODE_Solver *D=new Anisotropy_z_data_ODE_Solver[nk];
-
-    for(int l=0; l<nk; l++)
-    {
-        Sz[l].y .resize(neq, 1.0e-40);
-        Sz[l].dy.resize(neq, 0.0);
-
-        tols[l].rel.resize(neq, 1.0e-4);
-        tols[l].abs.resize(neq, 1.0e-30);
-
-        D[l].Az.zv=-1.0;
-        D[l].kv=kvals[l];
-        ODE_Solver_info[l].p=&D[l];
-    }
-
-    Sz_glob=Sz;
-    nk_glob=nk;
-
+    // Initialise perturbation
     //==============================================================================================
     Sz.z=zin;
     define_initial_conditions(zin, kv*eta_spl(zin), &(Sz.y[0]), neq);

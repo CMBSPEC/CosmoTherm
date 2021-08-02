@@ -1183,22 +1183,78 @@ namespace ODE_solver
 
         Dz_z=min(Dz_z, Dz_z_max);
 
-            if(LA_error==0)
-            {
-                for(int k=0; k<ODE_Solver_info.tols.neq; k++)
-                {
-                    double rel=ODE_Solver_info.tols.rel[k];
-                    double abs=ODE_Solver_info.tols.abs[k];
-                    double dY=fabs(ODE_Solver_info.dY[k]);
-                    double dy_rel=rel*fabs(ODE_Solver_info.Sguessptr->y[k]);
+        //===========================================================================
+        // for initial step reduce the accuracy
+        //===========================================================================
+        // make sure that max order is not set larger
+        ODE_Solver_info.order=(int)min(ODE_Solver_info.order, maxorder);
 
-                    if(rel!=0.0 && dY>=max(dy_rel, abs))
+        //===========================================================================
+        // try some small step for very first integration
+        //===========================================================================
+        if(ODE_Solver_info.Dz_z_last==0.0) Dz_z=ODE_Solver_info.tolSol/2.0;
+
+        do{
+            if(ODE_Solver_info.direction==1)
+            {
+                if(zin<0.0) zout=max(zin*(1.0+Dz_z), zend);
+                else if(zin>ODE_Solver_info.tolSol) zout=max(zin*(1.0-Dz_z), zend);
+                else zout=max(-ODE_Solver_info.tolSol, zend);
+            }
+            else
+            {
+                if(zin<-ODE_Solver_info.tolSol) zout=min(zin*(1.0-Dz_z), zend);
+                else if(zin>0.0) zout=min(zin*(1.0+Dz_z), zend);
+                else zout=min(ODE_Solver_info.tolSol, zend);
+            }
+
+            LAerror=ODE_Solver_compute_new_Solution(ODE_Solver_info.order, zout,
+                                                    ODE_Solver_info.tolSol,
+                                                    ODE_Solver_info,
+                                                    ODE_Solver_info.Snewptr,
+                                                    ODE_Solver_info.Snptr);
+
+            if(LAerror==1)
+            {
+                LAerror=0;
+                Dz_z/=2.0;
+                Dz_z=max(Dz_z, 1.0e-10);
+                zout=zin;
+                redo_run=1;
+            }
+            else if(LAerror==10){ return 10; }
+            else if(LAerror==0)
+            {
+                //--------------------------------------------------------
+                // estimate error and next possible stepsize
+                //--------------------------------------------------------
+                redo_run=0;
+                redo_run=ODE_Solver_estimate_error_and_next_possible_step_size(ODE_Solver_info.order,
+                                                                               zin, zout, zend, Dz_z,
+                                                                               Dz_z_max, ODE_Solver_info,
+                                                                               *ODE_Solver_info.Snewptr,
+                                                                               ODE_Solver_info.Snptr,
+                                                                               messflag);
+
+                //--------------------------------------------------------
+                // accepting the current step if 'redo_run==0'
+                //--------------------------------------------------------
+                if(redo_run==0)
+                {
+                    ODE_Solver_info.Sptr=ODE_Solver_info.Snptr[5];
+                    for(int k=5; k>0; k--) ODE_Solver_info.Snptr[k]=ODE_Solver_info.Snptr[k-1];
+                    ODE_Solver_info.Snptr[0]=ODE_Solver_info.Snewptr;
+                    ODE_Solver_info.Snewptr=ODE_Solver_info.Sptr;
+                    ODE_Solver_info.Sptr=NULL;
+                    ODE_Solver_info.count++;
+
+                    if(ODE_Solver_info.count>=ODE_Solver_info.order+1)
                     {
-                        converged=0;
-                        if(mess>=2)
-                            cout << " " << k << " " << dY << " " << dy_rel << " " << abs << endl;
-                        break;
+                        ODE_Solver_info.order=(int)min(ODE_Solver_info.order+1, maxorder);
+                        ODE_Solver_info.count=1;
                     }
+                    //
+                    zin=zout;
                 }
                 else{ redo_run=1; ODE_Solver_info.Jac_is_set=0; }
             }
@@ -1370,8 +1426,8 @@ namespace ODE_solver
         while(converged==0);
 
         if(mess>=1) cout << "\n Number of Jacobian iterations " << Jac_loops
-                         << " needed for propagation from z= " << zin
-                         << " by Dz= " << zin-zout << endl;
+            << " needed for propagation from z= " << zin
+            << " by Dz= " << zin-zout << endl;
 
         //--------------------------------------------------------
         // swap variables, so that Snew contains new solution
@@ -1389,10 +1445,10 @@ namespace ODE_solver
     // do time-step
     //
     //===================================================================================
-    int ODE_Solver_Solve_history(double zs, double zend,
-                                 double Dz_in, double Dz_max,
-                                 ODE_solver_Solution &Sz,
-                                 ODE_Solver_data &ODE_Solver_info)
+    int ODE_Solver_Solve_history_Anisotropies(double zs, double zend,
+                                              double Dz_in, double Dz_max,
+                                              ODE_solver_Solution &Sz,
+                                              ODE_Solver_data &ODE_Solver_info, int n_Nu)
     {
         if(ODE_Solver_info.Snewptr==NULL)
         {
@@ -1453,11 +1509,11 @@ namespace ODE_solver
                 else zout=min(ODE_Solver_info.tolSol, zend);
             }
 
-            LAerror=ODE_Solver_compute_new_Solution(ODE_Solver_info.order, zout,
-                                                    ODE_Solver_info.tolSol,
-                                                    ODE_Solver_info,
-                                                    ODE_Solver_info.Snewptr,
-                                                    ODE_Solver_info.Snptr);
+            LAerror=ODE_Solver_compute_new_Solution_Anisotropies(ODE_Solver_info.order, zout,
+                                                                 ODE_Solver_info.tolSol,
+                                                                 ODE_Solver_info,
+                                                                 ODE_Solver_info.Snewptr,
+                                                                 ODE_Solver_info.Snptr, n_Nu);
 
             if(LAerror==1)
             {
@@ -1480,6 +1536,8 @@ namespace ODE_solver
                                                                                *ODE_Solver_info.Snewptr,
                                                                                ODE_Solver_info.Snptr,
                                                                                messflag);
+
+                redo_run=0;
 
                 //--------------------------------------------------------
                 // accepting the current step if 'redo_run==0'

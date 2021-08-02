@@ -1,5 +1,5 @@
 //==================================================================================================
-// Author: Jens Chluba 
+// Author: Jens Chluba
 // first implementation: Jan 2010
 // last modification   : Mar 2020
 //==================================================================================================
@@ -25,7 +25,7 @@ double Chebyshev_test_fcn_log(double lgx, void *pars);
 
 //==================================================================================================
 // Driver that loops over the different Chebyshev rules
-// 
+//
 // a : lower bound of integral
 // b : upper bound of integral (constraint: a<b)
 //
@@ -59,9 +59,9 @@ int Integrate_using_Chebyshev(double a, double b, double epsrel, double epsabs,
 
 //==================================================================================================
 // Driver that loops over the different Chebyshev rules
-// 
+//
 // a : lower bound of integral
-// x0: point inside the integration region (a< x0 < (a+b)/2); it allows 
+// x0: point inside the integration region (a< x0 < (a+b)/2); it allows
 //     deforming the integration domain. If set outside this range x0=(3*a+b)/4.
 // b : upper bound of integral (constraint: a<b)
 //

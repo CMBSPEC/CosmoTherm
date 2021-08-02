@@ -14,6 +14,7 @@
 #include <gsl/gsl_sf_bessel.h>
 #include <omp.h>
 
+#include "global_variables.h"
 #include "ODE_solver.h"
 #include "GW_evolution.h"
 #include "parser.h"
@@ -22,10 +23,9 @@
 #include "Cosmos.h"
 #include "physical_consts.h"
 #include "saikawa_shirai_gstar.h"
-#include "global_variables.h"
 
 extern void print_message(string str);
-extern Cosmos cosmos;
+//extern Cosmos cosmos;
 
 using namespace std;
 using namespace ODE_solver;
@@ -1003,12 +1003,12 @@ GW_macro_args::GW_macro_args()
     addname = "GW.";
 }
 
-GW_macro_args::GW_macro_args(Parameters_form_initfile params)
+GW_macro_args::GW_macro_args(Parameters_from_initfile params)
 {
-    kval = params.k;
+    kval = params.kmin;
     kmin = params.kmin;
     kmax = params.kmax;
-    zpts = params.zpts;
+    zpts = params.Greens.nz;
     kpts = params.kpts;
     path =  params.path;
     addname =  "GW." + params.addname;
@@ -1017,15 +1017,29 @@ GW_macro_args::GW_macro_args(Parameters_form_initfile params)
     precision_damping = false;
 }
 
-void GW_macro_args::set_args(Parameters_form_initfile params)
+void GW_macro_args::set_args(Parameters_from_initfile params)
 {
-    kval = params.k;
+    kval = params.kmin;
     kmin = params.kmin;
     kmax = params.kmax;
-    zpts = params.zpts;
+    zpts = params.Greens.nz;
     kpts = params.kpts;
     path =  params.path;
     addname =  "GW." + params.addname;
+}
+
+void GW_macro_args::show()
+{
+    cout << "kval: " << kval << "\n"
+         << "kmin: " << kmin << "\n"
+         << "kmax: " << kmax << "\n"
+         << "zpts: " << zpts << "\n"
+         << "kpts: " << kpts << "\n"
+         << "gstar: " << gstar << "\n"
+         << "today: " << today << "\n"
+         << "precision_damping: " << precision_damping << "\n"
+         << "path: " << path << "\n"
+         << "addname: " << addname << endl;
 }
 
 void GW_sing_macro(GW_macro_args args)
@@ -1034,16 +1048,22 @@ void GW_sing_macro(GW_macro_args args)
 
     GW_evol *GW_obj = new GW_evol();
     GW_obj->verbosity = 2;
-
+    cout << "A" << endl;
     GW_obj->include_gstar = args.gstar;
     GW_obj->set_precision_damping_params(args.precision_damping);
+    cout << "B" << endl;
+
+    args.show();
 
     GW_obj->init(cosmos, args.zpts, args.kval, args.today);
+    cout << "C" << endl;
 
     //GW_obj->write_debug_file(args.path + "debug" + args.addname);
     GW_obj->solve_till_convergence();
+    cout << "D" << endl;
     GW_obj->write_output(args.path + args.addname);
     GW_obj->write_run_json(args.path + args.addname);
+    cout << "E" << endl;
 
     delete GW_obj;
 }

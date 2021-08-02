@@ -34,19 +34,19 @@ static int Chebyshev_pmax=16;
 //
 //==================================================================================================
 double Chebyshev_test_fcn(double x, void *pars)
-{ 
+{
     return 1.0/(1.0+0.1*sin(10.0*x));
     //return 1.0/(1.0+x*x);
-    //return 1.0/(exp(x)-1.0)/x; 
-    //return x*x*x*x/(exp(x)-1.0); 
-    //return x*x*x/(exp(x)-1.0); 
-    //return x*x/(exp(x)-1.0); 
+    //return 1.0/(exp(x)-1.0)/x;
+    //return x*x*x*x/(exp(x)-1.0);
+    //return x*x*x/(exp(x)-1.0);
+    //return x*x/(exp(x)-1.0);
     //return x*x;
 }
 
 double Chebyshev_test_fcn_log(double lgx, void *pars)
-{ 
-    double x=exp(lgx); 
+{
+    double x=exp(lgx);
     return x*Chebyshev_test_fcn(x, pars);
 }
 
@@ -64,7 +64,7 @@ struct Chebyshev_vars
 
 //==================================================================================================
 double Chebyshev_Int_f1(double mu, Chebyshev_vars& v)
-{ 
+{
     double dx_dmu=v.c/pow(v.a-mu, 2);
     double x=v.lambda*(v.b+mu)/(v.a-mu);
     return dx_dmu*v.fptr(x, v.pars);
@@ -72,7 +72,7 @@ double Chebyshev_Int_f1(double mu, Chebyshev_vars& v)
 
 //==================================================================================================
 double Chebyshev_Int_f2(double mu, Chebyshev_vars& v)
-{ 
+{
     double dx_dmu=v.a;
     double x=v.a*mu+v.b;
     return dx_dmu*v.fptr(x, v.pars);
@@ -100,14 +100,14 @@ void compute_nested_Chebyshev_table(int p, vector<vector<double> > &xi, vector<v
     // checks whether computation is necessary
     //==================================================================================
     if(p<=(int)wi.size()-1) return;
-    
+
     //==================================================================================
     int mess=0;
     vector<double> dum;
     double theta_k, tt;
-    
+
     if(mess>=1) cout << " Updating nested Table for Chebychev integration rules with p= " << p << endl;
-          
+
     //==================================================================================
     // empty element for p=0
     //==================================================================================
@@ -118,74 +118,74 @@ void compute_nested_Chebyshev_table(int p, vector<vector<double> > &xi, vector<v
         wi.push_back(dum);
         xi.push_back(dum);
     }
-    
+
     //==================================================================================
     for(int pl=(int)wi.size(); pl<=p; pl++)
     {
         int nmax=(int)pow(2.0, pl)-1;
-        
+
         if(mess>=1)
         {
             cout.precision(16);
             cout << "\n nmax " << nmax << endl;
             cout << " wi " << endl;
         }
-        
+
         //==============================================================================
         dum.clear();
-        for(int k=1; k<nmax/2+2; k++) 
+        for(int k=1; k<nmax/2+2; k++)
         {
             theta_k=PI*k/(nmax+1);
             tt=sum_Chebyshev_weights(nmax, theta_k);
             dum.push_back(tt);
         }
-        
-        if(mess>=1) for(int i=0; i<(int)dum.size(); i++) cout << dum[i] << ", ";      
+
+        if(mess>=1) for(int i=0; i<(int)dum.size(); i++) cout << dum[i] << ", ";
         wi.push_back(dum);
-        
+
         if(mess>=1) cout << "\n xi " << endl;
-        
+
         //==============================================================================
         dum.clear();
         if(pl==1) dum.push_back(0.0);
-        else 
+        else
         {
-            for(int k=1; k<nmax/2+1; k+=2) 
+            for(int k=1; k<nmax/2+1; k+=2)
             {
                 theta_k=PI*k/(nmax+1);
                 tt=cos(theta_k);
-                dum.push_back(tt);  
+                dum.push_back(tt);
             }
         }
-        
-        if(mess>=1) for(int i=0; i<(int)dum.size(); i++) cout << dum[i] << ", ";      
+
+        if(mess>=1) for(int i=0; i<(int)dum.size(); i++) cout << dum[i] << ", ";
         xi.push_back(dum);
 
         if(mess>=1) wait_f_r("\n");
     }
     if(mess>=1) wait_f_r("\n");
     //==================================================================================
-    
+
     return;
 }
- 
+
 //==================================================================================================
 //
 // Functions to compute the integral
 //
 //==================================================================================================
-void compute_integral_function_Chebyshev(int p, Chebyshev_vars& v, 
-                                         vector<double> &Chebyshev_fvals, 
+void compute_integral_function_Chebyshev(int p, Chebyshev_vars& v,
+                                         vector<double> &Chebyshev_fvals,
                                          double (*f)(double, Chebyshev_vars&),
                                          int *neval, double *r)
 {
     int debug=0;
-    
+
     //==============================================================================
     *neval=(int)pow(2.0, p)-1;
     *r=0.0;
     compute_nested_Chebyshev_table(p, Chebyshev_xi, Chebyshev_wi);
-    
+
     //==============================================================================
     // only add new points
     //==============================================================================
@@ -214,12 +214,12 @@ void compute_integral_function_Chebyshev(int p, Chebyshev_vars& v,
         mu=Chebyshev_xi[p][k];
         loc_fvals[2*k]=f(mu, v)+f(-mu, v);
     }
-    
+
     //==============================================================================
     // finish last point (computed f(mu=0) outside)
     //==============================================================================
-    loc_fvals[2*nxi-1]=Chebyshev_fvals[index_f]; 
-    
+    loc_fvals[2*nxi-1]=Chebyshev_fvals[index_f];
+
     //==============================================================================
     // save things for next call
     //==============================================================================
@@ -230,10 +230,10 @@ void compute_integral_function_Chebyshev(int p, Chebyshev_vars& v,
     // compute integral
     //==============================================================================
     *r=DC_sumprod(Chebyshev_fvals, Chebyshev_wi[p]);
-    
-    if(debug>=1) cout << "\n order " << p << " neval= " << *neval << " " << *r << endl; 
+
+    if(debug>=1) cout << "\n order " << p << " neval= " << *neval << " " << *r << endl;
     if(debug>=2) wait_f_r();
-    
+
     return;
 }
 
@@ -255,22 +255,22 @@ void compute_integral_function_Chebyshev(int p, Chebyshev_vars& v,
 //
 // mess: optional message label for debugging
 //==================================================================================================
-int Integrate_using_Chebyshev(double a, double b, int pmax, double epsrel, double epsabs, 
+int Integrate_using_Chebyshev(double a, double b, int pmax, double epsrel, double epsabs,
                               double (*fptr)(double, void *pars), void *pars,
                               int *neval, double *r, string mess)
 {
     int debug=0;
     bool error_check=1;
-    
+
     if(pmax<0){ error_check=0; pmax=-pmax; }
-    
+
     //==============================================================================================
-    *r=0.0; 
+    *r=0.0;
     *neval=0;
     if(a>=b) return 2;
-    
+
     if(debug>=2) cout << " Entering chebyshev integrator xl= " << a << " xu= " << b << endl;
-    
+
     //==============================================================================================
     // parameters for transformation formula
     //==============================================================================================
@@ -279,48 +279,48 @@ int Integrate_using_Chebyshev(double a, double b, int pmax, double epsrel, doubl
     v.a=(b-a)*0.5;
     v.b=(b+a)*0.5;
     v.pars=pars;
-    
+
     if(debug>=3) cout << " a = " << v.a << " b= " << v.b << endl;
-    
+
     //==============================================================================================
     double fi=Chebyshev_Int_f2(0.0, v);
     vector<double> fvals(1, fi);
-    
+
     //==============================================================================
     // Integral for 1-point formula
     //==============================================================================
     *r=2.0*fi;
-    *neval=1;    
+    *neval=1;
     if(debug>=2) cout << " f(mu=0.0)= " << fi << endl << endl;
-    
+
     double r1, Dr;
     for(int it=2; it<=pmax; it++)
     {
         compute_integral_function_Chebyshev(it, v, fvals, Chebyshev_Int_f2, neval, &r1);
         Dr= *r-r1;
         *r=r1;
-        
+
         //==========================================================================
         // check error
         //==========================================================================
         if(fabs(Dr)<=max(epsabs, fabs( *r)*epsrel) && error_check)
         {
             if(debug>=1) cout << " result= " << *r << " neval= " << *neval << endl;
-            
+
             return 0;
         }
     }
-    
+
     if(!error_check) return 1;
-    
+
     //==============================================================================================
     // reaching below here means the intgration failed
     //==============================================================================================
     cout << " Integral did not converge using Chebyshev rules up to pmax= " << pmax << "."
-         << "\n Other parameters/variables were " << a << " " << b 
-         << " " << *r << " " << *neval << " mess= " << mess << endl; 
-    
-    return 1;           
+         << "\n Other parameters/variables were " << a << " " << b
+         << " " << *r << " " << *neval << " mess= " << mess << endl;
+
+    return 1;
 }
 
 //==================================================================================================
@@ -371,16 +371,16 @@ int Integrate_using_Chebyshev(double a, double x0, double b, double epsrel, doub
     int debug=0;
 
     //==============================================================================================
-    *r=0.0; 
+    *r=0.0;
     *neval=0;
     if(a>=b) return 2;
-    
-    if(debug>=2) cout << " Entering chebyshev integrator xl= " << a << " xu= " << b 
+
+    if(debug>=2) cout << " Entering chebyshev integrator xl= " << a << " xu= " << b
                       << " x0= " << x0 << endl;
-    
+
     //==============================================================================================
     if(x0<=a || x0>=(a+b)/2.0*(1.0-1.0e-2) ) x0=(3.0*a+b)/4.0;            // in this case Lambda ~ 1
-    
+
     //==============================================================================================
     // parameters for transformation formula
     //==============================================================================================
@@ -392,13 +392,13 @@ int Integrate_using_Chebyshev(double a, double x0, double b, double epsrel, doub
     v.c=v.lambda*(v.a+v.b);
     v.pars=pars;
 
-    if(debug>=3) cout << " a = " << v.a << " b= " << v.b 
-                      << " c= "  << v.c << " lam= " << v.lambda 
+    if(debug>=3) cout << " a = " << v.a << " b= " << v.b
+                      << " c= "  << v.c << " lam= " << v.lambda
                       << " x0= " << x0 << endl;
 
-    if(v.lambda==0.0) cout << " Integrate_using_Chebyshev:: check x0 " << x0 
-                           << " a= " << a << " b= " << b << endl; 
-    
+    if(v.lambda==0.0) cout << " Integrate_using_Chebyshev:: check x0 " << x0
+                           << " a= " << a << " b= " << b << endl;
+
     //==============================================================================================
     double fi=Chebyshev_Int_f1(0.0, v);
     vector<double> fvals(1, fi);
@@ -407,35 +407,35 @@ int Integrate_using_Chebyshev(double a, double x0, double b, double epsrel, doub
     // Integral for 1-point formula
     //==============================================================================
     *r=2.0*fi;
-    *neval=1;    
+    *neval=1;
     if(debug>=2) cout << " f(mu=0.0)= " << fi << endl << endl;
-    
+
     double r1, Dr;
     for(int it=2; it<=Chebyshev_pmax; it++)
     {
         compute_integral_function_Chebyshev(it, v, fvals, Chebyshev_Int_f1, neval, &r1);
         Dr= *r-r1;
         *r=r1;
-        
+
         //==========================================================================
         // check error
         //==========================================================================
         if(fabs(Dr)<=max(epsabs, fabs( *r)*epsrel))
         {
             if(debug>=1) cout << " result= " << *r << " neval= " << *neval << endl;
-            
+
             return 0;
         }
     }
-    
+
     //==============================================================================================
     // reaching below here means the intgration failed
     //==============================================================================================
     cout << " Integral did not converge using Chebyshev rules up to pmax= " << Chebyshev_pmax << "."
-         << "\n Other parameters/variables were " << a << " " << x0 << " " << b 
-         << " " << *r << " " << *neval << " mess= " << mess << endl; 
-    
-    return 1;           
+         << "\n Other parameters/variables were " << a << " " << x0 << " " << b
+         << " " << *r << " " << *neval << " mess= " << mess << endl;
+
+    return 1;
 }
 
 //==================================================================================================

@@ -35,20 +35,32 @@ void Visibility_info::show() const
 }
 //==================================================================================================
 
-Parameters_form_initfile::Parameters_form_initfile()
+
+Parameters_from_initfile::Parameters_from_initfile()
 {
     runmode="default";
     path="./outputs/"; addname=".dat";
     verbosity=0;
 }
 
-void Parameters_form_initfile::show() const
+void Parameters_from_initfile::show() const
 {
-    cout << " Parameters_form_initfile: " << endl;
+    cout << " Parameters_from_initfile: " << endl;
     cout << " runmode= " << runmode << endl;
     cout << " path= " << path << " addname= " << addname << endl;
     cout << " verbosity= " << verbosity << endl;
-    cout << endl;
+
+    if(runmode=="Greens")
+    {
+        cout << " Greens function setup: " << endl;
+        Greens.show();
+    }
+    else if(runmode=="visibility")
+    {
+        cout << " Visibility setup: " << endl;
+        Vis.show();
+    }
 }
+
 //==================================================================================================
 //==================================================================================================

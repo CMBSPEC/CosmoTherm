@@ -72,6 +72,9 @@ using namespace std;
 #include "./CosmoTherm_Plugins/functions_Aniso_runmodes.cpp"
 #include "./CosmoTherm_Plugins/Cooling_and_absorption_regimes.cpp"
 
+Cosmos cosmos;
+Parameters_from_initfile parameters;
+
 //==================================================================================================
 //
 // Available heating modes (i.e., Mechanisms) with parameters set below
@@ -471,8 +474,7 @@ int main(int narg, char *args[])
     // reading input data. For any empty entry, default values will be set
     // [see ./CosmoTherm_Plugins/initial_setup.cpp --> read_startup_data_parser()]
     //=======================================================================================
-    Parameters_from_initfile parameters;
-    Cosmos cosmos;
+
     read_startup_data_parser(filename, parameters, cosmos);
 
     // runmode chosen in terminal overwrites the one set in .ini file
@@ -641,18 +643,18 @@ int main(int narg, char *args[])
         parameters.path+="Aniso.";
 
         // Even spacing in logz space
-        vector<double> zvec(parameters.zpts);
-        init_xarr(zstart, zend, &zvec[0], parameters.zpts, 1);
+        vector<double> zvec(parameters.Greens.nz);
+        init_xarr(zstart, zend, &zvec[0], parameters.Greens.nz, 1);
 
         Integral_data_k IDk;
-        IDk.kvals.push_back(parameters.k/const_Mpc);
+        IDk.kvals.push_back(parameters.kmin/const_Mpc);
         Aniso_sing_controller output_controller(zvec, cosmos);
 
         // Create Anisotropies object (contains solver methods)
-        double A0=SPDE_pars.def_PDE_vars.A0;
-        double nS=SPDE_pars.def_PDE_vars.nS;
-        double n_run=SPDE_pars.def_PDE_vars.nrun;
-        double k0=SPDE_pars.def_PDE_vars.k0;
+        double A0=parameters.SPDE_pars.def_PDE_vars.A0;
+        double nS=parameters.SPDE_pars.def_PDE_vars.nS;
+        double n_run=parameters.SPDE_pars.def_PDE_vars.nrun;
+        double k0=parameters.SPDE_pars.def_PDE_vars.k0;
 
         Anisotropies Aniso(cosmos);
         Aniso.set_power_spectrum(nS, n_run, k0, A0);
@@ -691,28 +693,28 @@ int main(int narg, char *args[])
                                     &IDk, &IDk.neval, &res);
 
         // Even spacing in logz space
-        vector<double> zvec(parameters.zpts);
-        init_xarr(zstart, zend, &zvec[0], parameters.zpts, 1);
+        vector<double> zvec(parameters.Greens.nz);
+        init_xarr(zstart, zend, &zvec[0], parameters.Greens.nz, 1);
 
         // Create output controller object (Contains data and all output methods)
         Aniso_heating_controller output_controller(zvec, IDk, cosmos);
         //Aniso_Snew_controller output_controller(zvec, IDk, cosmos);
-        output_controller.set_power_spectrum(SPDE_pars.def_PDE_vars.nS,
-                                             SPDE_pars.def_PDE_vars.nrun,
-                                             SPDE_pars.def_PDE_vars.k0,
-                                             SPDE_pars.def_PDE_vars.A0);
+        output_controller.set_power_spectrum(parameters.SPDE_pars.def_PDE_vars.nS,
+                                             parameters.SPDE_pars.def_PDE_vars.nrun,
+                                             parameters.SPDE_pars.def_PDE_vars.k0,
+                                             parameters.SPDE_pars.def_PDE_vars.A0);
 
 #ifdef OPENMP_ACTIVATED
-#pragma omp parallel for ordered default(none), schedule(dynamic,1), shared(IDk, output_controller, cout, parameters, cosmos, SPDE_pars)
+#pragma omp parallel for ordered default(none), schedule(dynamic,1), shared(IDk, output_controller, cout, parameters, cosmos)
 #endif
         for (int i=0; i<(int)IDk.kvals.size(); i++)
         {
 
             // Create Anisotropies object (contains solver methods)
-            double A0=SPDE_pars.def_PDE_vars.A0;
-            double nS=SPDE_pars.def_PDE_vars.nS;
-            double n_run=SPDE_pars.def_PDE_vars.nrun;
-            double k0=SPDE_pars.def_PDE_vars.k0;
+            double A0=parameters.SPDE_pars.def_PDE_vars.A0;
+            double nS=parameters.SPDE_pars.def_PDE_vars.nS;
+            double n_run=parameters.SPDE_pars.def_PDE_vars.nrun;
+            double k0=parameters.SPDE_pars.def_PDE_vars.k0;
             Anisotropies Aniso;
 #ifdef OPENMP_ACTIVATED
 #pragma omp critical
@@ -771,22 +773,22 @@ int main(int narg, char *args[])
                                     &IDk, &IDk.neval, &res);
 
         // Even spacing in logz space
-        vector<double> zvec(parameters.zpts);
-        init_xarr(zstart, zend, &zvec[0], parameters.zpts, 1);
+        vector<double> zvec(parameters.Greens.nz);
+        init_xarr(zstart, zend, &zvec[0], parameters.Greens.nz, 1);
 
         // Create output controller object (Contains data and all output methods)
         //Aniso_heating_controller output_controller(zvec, IDk, cosmos);
         Aniso_Snew_controller output_controller(zvec, IDk, cosmos);
-        output_controller.set_power_spectrum(SPDE_pars.def_PDE_vars.nS,
-                                             SPDE_pars.def_PDE_vars.nrun,
-                                             SPDE_pars.def_PDE_vars.k0,
-                                             SPDE_pars.def_PDE_vars.A0);
+        output_controller.set_power_spectrum(parameters.SPDE_pars.def_PDE_vars.nS,
+                                             parameters.SPDE_pars.def_PDE_vars.nrun,
+                                             parameters.SPDE_pars.def_PDE_vars.k0,
+                                             parameters.SPDE_pars.def_PDE_vars.A0);
 
          // Create Anisotropies object (contains solver methods)
-         double A0=SPDE_pars.def_PDE_vars.A0;
-         double nS=SPDE_pars.def_PDE_vars.nS;
-         double n_run=SPDE_pars.def_PDE_vars.nrun;
-         double k0=SPDE_pars.def_PDE_vars.k0;
+         double A0=parameters.SPDE_pars.def_PDE_vars.A0;
+         double nS=parameters.SPDE_pars.def_PDE_vars.nS;
+         double n_run=parameters.SPDE_pars.def_PDE_vars.nrun;
+         double k0=parameters.SPDE_pars.def_PDE_vars.k0;
          Anisotropies Aniso = Anisotropies(cosmos);
          Aniso.set_power_spectrum(nS, n_run, k0, A0);
          Aniso.set_perturbation_mode(parameters.pertmode);
@@ -794,7 +796,7 @@ int main(int narg, char *args[])
          Aniso.kv=1.0;
 
 #ifdef OPENMP_ACTIVATED
-#pragma omp parallel for ordered default(none), schedule(dynamic,1), shared(Aniso, IDk, output_controller, cout, parameters, cosmos, SPDE_pars)
+#pragma omp parallel for ordered default(none), schedule(dynamic,1), shared(Aniso, IDk, output_controller, cout, parameters, cosmos)
 #endif
         for (int i=0; i<(int)IDk.kvals.size(); i++)
         {
@@ -836,15 +838,15 @@ int main(int narg, char *args[])
         IDk.lgkmax=log(parameters.kmax/const_Mpc);
 
         // Even spacing in logz space
-        vector<double> zvec(parameters.zpts);
-        init_xarr(zstart, zend, &zvec[0], parameters.zpts, 1);
+        vector<double> zvec(parameters.Greens.nz);
+        init_xarr(zstart, zend, &zvec[0], parameters.Greens.nz, 1);
 
         Aniso_heating_controller output_controller(zvec, IDk, cosmos);
         //Aniso_Snew_controller output_controller(zvec, IDk, cosmos);
-        output_controller.set_power_spectrum(SPDE_pars.def_PDE_vars.nS,
-                                             SPDE_pars.def_PDE_vars.nrun,
-                                             SPDE_pars.def_PDE_vars.k0,
-                                             SPDE_pars.def_PDE_vars.A0);
+        output_controller.set_power_spectrum(parameters.SPDE_pars.def_PDE_vars.nS,
+                                             parameters.SPDE_pars.def_PDE_vars.nrun,
+                                             parameters.SPDE_pars.def_PDE_vars.k0,
+                                             parameters.SPDE_pars.def_PDE_vars.A0);
 
         output_controller.fill_with_TC(0);
         output_controller.integrated_outputs(parameters.path + "int." + parameters.addname);
@@ -910,6 +912,8 @@ int main(int narg, char *args[])
 
         GW_fnu0_macro(args);
     }
+
+    /*
     //=======================================================================================
     else if(parameters.runmode=="Aniso_sing_old")
     {
@@ -922,7 +926,7 @@ int main(int narg, char *args[])
         double k0=SPDE_pars.def_PDE_vars.k0;
         double A0=SPDE_pars.def_PDE_vars.A0;
 
-        cout << lmax_g << " " << nS << " " << n_run << " k= " << parameters.k << " Mpc^-1" << endl;
+        cout << lmax_g << " " << nS << " " << n_run << " k= " << parameters.kmin << " Mpc^-1" << endl;
         cout << parameters.path << endl;
         // [TKITE] Removed wait for ease of running
         //wait_f_r();
@@ -933,7 +937,7 @@ int main(int narg, char *args[])
         Aniso.set_verbosity_anisotropy(parameters.verbosity);
 
         vector<double> k_vector;
-        k_vector.push_back(parameters.k);
+        k_vector.push_back(parameters.kmin);
 
         Aniso.solve_anisotropy(parameters.path, zstart, zend,
                                           k_vector,
@@ -1249,7 +1253,7 @@ int main(int narg, char *args[])
 
         Aniso.compute_approximations(parameters.path, zstart, zend);
     }
-
+    */
     //=======================================================================================
     else
     {

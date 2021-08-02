@@ -164,9 +164,11 @@ struct GW_macro_args
 
     GW_macro_args();
 
-    GW_macro_args(Parameters_form_initfile params);
+    GW_macro_args(Parameters_from_initfile params);
 
-    void set_args(Parameters_form_initfile params);
+    void set_args(Parameters_from_initfile params);
+
+    void show();
 };
 
 void GW_sing_macro(GW_macro_args args);

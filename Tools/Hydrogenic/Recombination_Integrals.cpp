@@ -363,7 +363,7 @@ double Integrate_Ric_Rci_JC_Patterson(double lga, double lgb, double epsrel, dou
 //====================================================================================================================
 double Integrate_Ric_Rci_JC_Chebyshev(int choice, double xl, double xu,
                                       double epsrel, double epsabs,
-                                      double (*fptr)(double), double xc)
+                                      double (*fptr)(double, void *), double xc)
 {
     int debug=0;
     //===========================================================================================================
@@ -457,7 +457,7 @@ inline void message_Chebyshev(string mess, double r, int neval, double a, double
 //====================================================================================================================
 double Integrate_Ric_Rci_JC_Chebyshev_log(int choice, string mess, double lgxl, double lgxu,
                                           double epsrel, double epsabs,
-                                          double (*fptr)(double), double lgxc)
+                                          double (*fptr)(double, void *), double lgxc)
 {
     int debug=0;
     //===========================================================================================================
@@ -566,8 +566,10 @@ double Integrate_Ric_Rci_JC_Chebyshev_log(int choice, string mess, double lgxl, 
 //====================================================================================================================
 double Integrate_Ric_Rci_JC_Chebyshev_log(int choice, double lgxl, double lgxu,
                                           double epsrel, double epsabs,
-                                          double (*fptr)(double), double lgxc)
-{ return Integrate_Ric_Rci_JC_Chebyshev_log(choice, "", lgxl, lgxu, epsrel, epsabs, fptr, lgxc); }
+                                          double (*fptr)(double, void *), double lgxc)
+{
+    return Integrate_Ric_Rci_JC_Chebyshev_log(choice, "", lgxl, lgxu, epsrel, epsabs, fptr, lgxc);
+}
 
 //====================================================================================================================
 //====================================================================================================================
