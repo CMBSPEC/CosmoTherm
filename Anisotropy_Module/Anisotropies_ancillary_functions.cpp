@@ -383,7 +383,7 @@ double interpolate_power_yg1(double logkv, void *pars)
 //==================================================================================================
 double interpolate_power_polarization(double logkv, void *pars)
 {
-    if(!include_Pol) return 1.0e-300;
+    //if(!include_Pol) return 1.0e-300;
 
     double kv=exp(logkv);
     Integral_data_k *d=(Integral_data_k *)pars;

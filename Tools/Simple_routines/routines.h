@@ -67,6 +67,8 @@ void throw_error(string funcname, string message, double val, int k=1);
 int calc_spline_coeffies_JC(int nxi, const double *za, const double *ya,
                             string variable="");
 
+int set_trivial_spline(string variable="");
+
 void update_spline_coeffies_JC(int memindex, int nxi,
                                const double *za, const double *ya,
                                string variable="");
@@ -74,8 +76,11 @@ void update_spline_coeffies_JC(int memindex, int nxi,
 double calc_spline_JC(double x, int memindex, string mess="");
 
 void free_spline_JC(int memindex, string mess="");
+
 void free_all_splines_JC();
+
 void show_spline_memory();
+
 
 //======================================================================================
 // load tables of data (added Jan 2012)

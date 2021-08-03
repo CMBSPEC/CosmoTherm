@@ -23,6 +23,7 @@
 
 #include "Anisotropies.h"
 #include "Cosmos.h"
+#include "Anisotropies_ancillary_functions.h"
 #include "evalode_perturbed_Rec.h"
 #include "Definitions.h"
 #include "physical_consts.h"
@@ -30,19 +31,9 @@
 #include "Integration_routines.h"
 #include "ODE_solver.h"
 #include <gsl/gsl_sort_double.h>
-#include "Anisotropies_ancillary_functions.h"
 
 using namespace std;
 using namespace ODE_solver;
-
-
-extern int pert_mode;  // 0: adiabatic
-                       // 1: baryon isocurvature
-                       // 2: CDM isocurvature
-                       // 3: Neutrino isocurvature density mode
-                       // 4: Neutrino isocurvature velocity mode
-                       // 5: compensated isocurvature mode
-                       // 6: compensated adiabatic and neutrino-isocurvature mode
 
 //==================================================================================================
 // initial conditions

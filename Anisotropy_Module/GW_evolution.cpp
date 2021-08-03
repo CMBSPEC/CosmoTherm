@@ -24,7 +24,7 @@
 #include "physical_consts.h"
 #include "saikawa_shirai_gstar.h"
 
-extern void print_message(string str);
+void print_message(string str);
 
 using namespace std;
 using namespace ODE_solver;
@@ -62,22 +62,13 @@ GW_evol::GW_evol()
     set_default_tuned_params();
     include_gstar = false;
 
-    // Allocate memory for interps
-    vector<double> temp_x(3);
-    vector<double> temp_y(3);
-    temp_x[0] = 0.0;
-    temp_x[1] = 1.0;
-    temp_x[2] = 2.0;
-    mem_index_nu_damping = calc_spline_coeffies_JC(temp_x.size(), &temp_x[0], &temp_y[0], "GW_evol::nu_damp");
-    mem_index_hprime = calc_spline_coeffies_JC(temp_x.size(), &temp_x[0], &temp_y[0], "GW_evol::h_prime");
-    mem_index_envelope = calc_spline_coeffies_JC(temp_x.size(), &temp_x[0], &temp_y[0], "GW_evol::env_interp");
-    memindex_a_of_eta = calc_spline_coeffies_JC(temp_x.size(), &temp_x[0], &temp_y[0], "GW_evol::a_of_eta");
-    memindex_T_of_a = calc_spline_coeffies_JC(temp_x.size(), &temp_x[0], &temp_y[0], "GW_evol::T_of_a");
-    memindex_gstar_s = calc_spline_coeffies_JC(temp_x.size(), &temp_x[0], &temp_y[0], "GW_evol::gstar_s");
-    memindex_gstar_rho = calc_spline_coeffies_JC(temp_x.size(), &temp_x[0], &temp_y[0], "GW_evol::gstar_rho");
-    temp_x.clear();
-    temp_y.clear();
-
+    mem_index_nu_damping = set_trivial_spline("GW_evol::nu_damp");
+    mem_index_hprime = set_trivial_spline("GW_evol::h_prime");
+    mem_index_envelope = set_trivial_spline("GW_evol::env_interp");
+    memindex_a_of_eta = set_trivial_spline("GW_evol::a_of_eta");
+    memindex_T_of_a = set_trivial_spline("GW_evol::T_of_a");
+    memindex_gstar_s = set_trivial_spline("GW_evol::gstar_s");
+    memindex_gstar_rho = set_trivial_spline("GW_evol::gstar_rho");
 
     // Build full gstar interps
     vector<double> T_arr(5000);

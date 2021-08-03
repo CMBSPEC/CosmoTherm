@@ -74,6 +74,7 @@ using namespace std;
 
 Cosmos cosmos;
 Parameters_from_initfile parameters;
+size_t sys_dump;
 
 //==================================================================================================
 //
@@ -446,12 +447,12 @@ int main(int narg, char *args[])
     //=======================================================================================
     // System call to clear screen
     //=======================================================================================
-    system("clear");
+    sys_dump = system("clear");
 
 #ifdef OPENMP_ACTIVATED
     int numthreads=min(omp_get_max_threads(), 32);
     string str_numthreads=int_to_string(numthreads);
-    system(("export OMP_NUM_THREADS="+str_numthreads).c_str());
+    sys_dump = system(("export OMP_NUM_THREADS="+str_numthreads).c_str());
     setenv("OMP_NUM_THREADS", str_numthreads.c_str(), true);
     omp_set_num_threads(numthreads);
 #endif
@@ -561,7 +562,7 @@ int main(int narg, char *args[])
         change_to_executable(filejob);
 
         // make runfile executable
-        system(("cd "+path+"; ./job.batch").c_str());
+        sys_dump = system(("cd "+path+"; ./job.batch").c_str());
     }
 
     //=======================================================================================
@@ -656,18 +657,17 @@ int main(int narg, char *args[])
         double n_run=parameters.SPDE_pars.def_PDE_vars.nrun;
         double k0=parameters.SPDE_pars.def_PDE_vars.k0;
 
-        Anisotropies Aniso(cosmos);
+        Anisotropies Aniso(parameters.kmin/const_Mpc, cosmos);
         Aniso.set_power_spectrum(nS, n_run, k0, A0);
         Aniso.set_perturbation_mode(parameters.pertmode);
         Aniso.set_verbosity_anisotropy(parameters.verbosity);
         Aniso.kv = IDk.kvals[0];
 
         vector<Aniso_solution_data> solution_data;
-        Aniso.solve_anisotropy_TKite(output_controller.get_zvec(),
-                                    IDk.kvals[0]*const_Mpc,
-                                    solution_data,
-                                    parameters.lmax, parameters.lmax,
-                                    false);
+        Aniso.solve_anisotropy(output_controller.get_zvec(),
+                               solution_data,
+                               parameters.lmax, parameters.lmax,
+                               false);
 
         // Add data to output controller
         output_controller.add_run(solution_data, 0);
@@ -689,8 +689,7 @@ int main(int narg, char *args[])
         // Let Chebyshev choose k spacing
         double res=0.0;
         Integrate_using_Chebyshev(IDk.lgkmin, IDk.lgkmax, -IDk.pmax, 1.0, 1.0,
-                                    func_kval,
-                                    &IDk, &IDk.neval, &res);
+                                  func_kval, &IDk, &IDk.neval, &res);
 
         // Even spacing in logz space
         vector<double> zvec(parameters.zpts);
@@ -720,21 +719,19 @@ int main(int narg, char *args[])
 #pragma omp critical
 #endif
             {
-                Aniso=Anisotropies(cosmos);
+                Aniso=Anisotropies(IDk.kvals[i], cosmos);
             }
             Aniso.set_power_spectrum(nS, n_run, k0, A0);
             Aniso.set_perturbation_mode(parameters.pertmode);
             Aniso.set_verbosity_anisotropy(parameters.verbosity);
-            Aniso.kv=IDk.kvals[i];
 
             // Create output vector
             vector<Aniso_solution_data> solution_data;
             // Run simulation
-            Aniso.solve_anisotropy_TKite(output_controller.get_zvec(),
-                                         IDk.kvals[i]*const_Mpc,
-                                         solution_data,
-                                         parameters.lmax, parameters.lmax,
-                                         false);
+            Aniso.solve_anisotropy(output_controller.get_zvec(),
+                                   solution_data,
+                                   parameters.lmax, parameters.lmax,
+                                   false);
 
             // Add data to output controller
             output_controller.add_run(solution_data, i);
@@ -769,8 +766,7 @@ int main(int narg, char *args[])
         // Let Chebyshev choose k spacing
         double res=0.0;
         Integrate_using_Chebyshev(IDk.lgkmin, IDk.lgkmax, -IDk.pmax, 1.0, 1.0,
-                                    func_kval,
-                                    &IDk, &IDk.neval, &res);
+                                  func_kval, &IDk, &IDk.neval, &res);
 
         // Even spacing in logz space
         vector<double> zvec(parameters.zpts);
@@ -789,11 +785,10 @@ int main(int narg, char *args[])
          double nS=parameters.SPDE_pars.def_PDE_vars.nS;
          double n_run=parameters.SPDE_pars.def_PDE_vars.nrun;
          double k0=parameters.SPDE_pars.def_PDE_vars.k0;
-         Anisotropies Aniso = Anisotropies(cosmos);
+         Anisotropies Aniso = Anisotropies(1.0/const_Mpc, cosmos);
          Aniso.set_power_spectrum(nS, n_run, k0, A0);
          Aniso.set_perturbation_mode(parameters.pertmode);
          Aniso.set_verbosity_anisotropy(parameters.verbosity);
-         Aniso.kv=1.0;
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for ordered default(none), schedule(dynamic,1), shared(Aniso, IDk, output_controller, cout, parameters, cosmos)

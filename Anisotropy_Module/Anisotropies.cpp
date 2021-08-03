@@ -36,17 +36,6 @@
 using namespace std;
 using namespace ODE_solver;
 
-bool num_jac=false;
-bool include_Pol=true;
-
-int pert_mode=0;  // 0: adiabatic
-                  // 1: baryon isocurvature
-                  // 2: CDM isocurvature
-                  // 3: Neutrino isocurvature density mode
-                  // 4: Neutrino isocurvature velocity mode
-                  // 5: compensated isocurvature mode
-                  // 6: compensated adiabatic and neutrino-isocurvature mode
-
 int nk_glob, index_rho_gamma, index_v_b, n_gamma_glob, index_pol;
 
 //==================================================================================================
@@ -92,21 +81,21 @@ string Anisotropies::define_name(string add)
 //==================================================================================================
 // Constructors and Destructors
 //==================================================================================================
-Anisotropies :: Anisotropies()
-{
-    verbosity=1;
-    Amplitude=1.0;
-}
+Anisotropies::Anisotropies(){}
 
-Anisotropies :: Anisotropies(Cosmos cosmos)
+Anisotropies::Anisotropies(double k_in, Cosmos cosmos)
 {
-    verbosity=1;
-    Amplitude=1.0;
+    kv = k_in;
+
+    mem_index_kD = set_trivial_spline("Anisotropies::kD");
+    mem_index_eta = set_trivial_spline("Anisotropies::eta");
+
+    // [TODO] [TKITE] Fix this absolute nonesense
     local_cosm_copy = cosmos;
     cosm = &local_cosm_copy;
 
     // setup splines for eta and kD
-    int n_spline=10000;
+    int n_spline = 10000;
     vector<double> loga(n_spline);
     vector<double> eta(n_spline);
     vector<double> kD(n_spline);
@@ -120,15 +109,19 @@ Anisotropies :: Anisotropies(Cosmos cosmos)
         eta[i]=log(cosm->eta(z));
     }
 
-    mem_index_kD=calc_spline_coeffies_JC(n_spline, &loga[0], &kD[0], "Anisotropies::kD");
-    mem_index_eta=calc_spline_coeffies_JC(n_spline, &loga[0], &eta[0], "Anisotropies::eta");
+    update_spline_coeffies_JC(mem_index_kD, n_spline, &loga[0], &kD[0], "Anisotropies::kD");
+    update_spline_coeffies_JC(mem_index_eta, n_spline, &loga[0], &eta[0], "Anisotropies::eta");
 
     loga.clear();
     eta.clear();
     kD.clear();
 }
 
-Anisotropies :: ~Anisotropies(){ n_rec=0; }
+Anisotropies::~Anisotropies()
+{
+    free_spline_JC(mem_index_kD);
+    free_spline_JC(mem_index_eta);
+}
 
 //==================================================================================================
 // some cosmological functions
@@ -244,13 +237,6 @@ double Anisotropies::Snew_approx(double z, double k)
 // definition of ODE system
 //==================================================================================================
 void glob_ODEdef_anisotropies(int *neq, double *z, double *y, double *f, int col, void *p)
-{
-    Anisotropy_z_data_ODE_Solver *d=(Anisotropy_z_data_ODE_Solver *)p;
-    Anisotropies_ptr->ODEdef_anisotropies(neq,  z,  y,  f, col, d->kv, d->Az);
-    return;
-}
-
-void glob_ODEdef_anisotropies_TKite(int *neq, double *z, double *y, double *f, int col, void *p)
 {
     Anisotropies *d=(Anisotropies *)p;
     d->ODEdef_anisotropies(neq,  z,  y,  f, col, d->kv, d->Az);
@@ -823,6 +809,7 @@ void Anisotropies::ODEdef_anisotropies(int *neq, double *z, double *y, double *f
 }
 
 //==================================================================================================
+// [TODO] [TKITE] Better place for this?
 double func_kval(double logkv, void *pars)
 {
     Integral_data_k *d=(Integral_data_k *)pars;
@@ -832,962 +819,15 @@ double func_kval(double logkv, void *pars)
 }
 
 //==================================================================================================
-void Anisotropies::solve_anisotropy(string path, double zs, double ze,
-                                    vector<double> k_inv_Mpc,
-                                    int nk, int n_g, int n_N, bool is_fast)
-{
-    if( (k_inv_Mpc.size() == 1) && nk != 1 ){
-      throw_error("solve_anisotropy", "nk does not match k vector size", 1);
-    }
-
-    cout << " Computing solution for k= " << k_inv_Mpc[0] << " Mpc^-1 ";
-    if(nk != 1) cout << " to " << k_inv_Mpc[1] << " Mpc^-1 with nk= " << nk;
-    cout << endl;
-
-    Anisotropies_ptr=this;
-    verbosity = Anisotropies_ptr->verbosity;
-
-    //==============================================================================================
-    // array dimensions
-    //==============================================================================================
-    // total number of equations
-    int neq= 5;
-
-    // Neutrino equations
-    index_Nu= neq;
-    n_Nu= (int)max(n_N, 4);
-    neq += n_Nu;
-
-    // Photons equations
-    index_gamma= neq;
-    n_gamma= (int)max(n_g, 4);
-    neq += n_gamma;
-
-    // Polarization recombination equations
-    //if(include_Pol) n_gamma_P=n_gamma; //[ARAVE] to be removed?
-    //else n_gamma_P=10;
-    index_gamma_P= neq;
-    n_gamma_P= n_gamma;
-    neq += n_gamma_P;
-
-    // Recombination (homogeneous + perturbations) equations
-    if (nk==1){
-      index_rec= neq;
-      n_rec= 6; // XeHe, XeH, Te + same but perturbed
-      neq += n_rec;
-    }
-    else{
-      n_rec = 0;
-    }
-
-//
-//     // mu-distortions equations
-//     index_mu= neq;
-//     n_mu= 4; //[ARAVE] random stuff here
-//     neq += n_mu;
-//
-//     // y-distortions equations
-//     index_y= neq;
-//     n_y= 4; //[ARAVE] random stuff here
-//     neq += n_y;
-
-    //[ARAVE] why are the following lines missing in the single k implementation?
-    index_v_b=index_Nu-1;
-    index_rho_gamma=index_gamma;
-    index_pol=index_gamma_P;
-    n_gamma_glob=n_gamma;
-
-    string end= is_fast? define_name(".fast.dat") : define_name(".dat");
-
-    //==============================================================================================
-    // setup array in k
-    //==============================================================================================
-    Integral_data_k IDk;
-
-    // if run for single wavelenght there is no need to set the array of k's.
-    if(nk == 1) IDk.kvals.push_back(k_inv_Mpc[0]/const_Mpc);
-
-    else
-    {
-        IDk.pmax=(int)(log(1.0*nk)/log(2.0)+1);
-        IDk.lgkmin=log(k_inv_Mpc[0]/const_Mpc);
-        IDk.lgkmax=log(k_inv_Mpc[1]/const_Mpc);
-
-        cout << " will need refinement level ~ " << IDk.pmax << endl;
-
-        // define vector of kvalues choosing the optimal ones for Chebyshev integration
-        double res=0.0;
-        Integrate_using_Chebyshev(IDk.lgkmin, IDk.lgkmax, -IDk.pmax, 1.0, 1.0,
-                                  func_kval,
-                                  &IDk, &IDk.neval, &res);
-
-        nk=(int)IDk.kvals.size();
-
-        // sort vector
-        gsl_sort (&IDk.kvals[0], 1, nk);
-    }
-
-    //==============================================================================================
-    // allocate memory
-    //==============================================================================================
-    ODE_solver_Solution *Sz=new ODE_solver_Solution[nk];
-    ODE_solver_accuracies *tols=new ODE_solver_accuracies[nk];
-    ODE_Solver_data *ODE_Solver_info=new ODE_Solver_data[nk];
-    Anisotropy_z_data_ODE_Solver *D=new Anisotropy_z_data_ODE_Solver[nk];
-
-    // Vector of numbers to make code match more generally
-    vector<double> precision_vals;
-    if (nk==1){
-      precision_vals.push_back(1.0e-50);
-      precision_vals.push_back(0.0);
-      precision_vals.push_back(1.0e-4);
-      precision_vals.push_back(1.0e-40);
-      precision_vals.push_back(1.0e-6);
-    }
-    else if (is_fast){
-      precision_vals.push_back(1.0e-40);
-      precision_vals.push_back(0.0);
-      precision_vals.push_back(1.0e-4);
-      precision_vals.push_back(1.0e-30);
-      precision_vals.push_back(1.0e-6);
-    }
-    else{
-      precision_vals.push_back(1.0e-40);
-      precision_vals.push_back(0.0);
-      precision_vals.push_back(1.0e-4);
-      precision_vals.push_back(1.0e-40);
-      precision_vals.push_back(1.0e-6);
-    }
-
-    for(int l=0; l<nk; l++)
-    {
-        //Initialize solutions and derivatives
-        Sz[l].y .resize(neq, precision_vals[0]); //[ARAVE] This is initialized to 1.0e-50 in single wavelenght.  check if it is irrelevant or not
-        Sz[l].dy.resize(neq, precision_vals[1]);
-
-        //Initialize standard tollerance
-        tols[l].rel.resize(neq, precision_vals[2]);//[TODO] should we remove the hardcoded precision parameters?
-        tols[l].abs.resize(neq, precision_vals[3]);
-
-        //Increased precision is needed for the recombination part. Hardcoded here
-        for(int k=0; k<n_rec; k++) tols[l].rel[index_rec+k]=precision_vals[4];
-
-        D[l].Az.zv=-1.0;
-        D[l].kv=IDk.kvals[l];
-        ODE_Solver_info[l].p=&D[l];
-    }
-
-    Sz_glob=Sz;
-    nk_glob=nk;
-
-    //==============================================================================================
-    // output files
-    //==============================================================================================
-
-    string fname;
-    //[ARAVE] this is a temporary workaround because I want the new function to produce exactly the same output for comparison
-    // It will need to be cleaned a bit when we'll decide exactly what info we want to print
-
-    //single mode
-    ofstream ofile;
-
-    //multiple modes
-    ofstream ofilez;
-    ofstream ofileen;
-
-    //fast
-    ofstream ofilezsource;
-    ofstream ofilenS;
-
-    if(nk == 1)
-    {
-        fname=path+end;
-        ofile.open(fname.c_str());
-        if(!ofile) throw_error("solve_anisotropy", "Unable to open output file " + fname, 1);
-        ofile.precision(16);
-    }
-    else if(is_fast)
-    {
-        fname=path+".sources.z"+end;
-        ofilezsource.open(fname.c_str());
-        if(!ofilezsource) throw_error("solve_anisotropy", "Unable to open output file " + fname, 1);
-        ofilezsource.precision(16);
-
-        fname=path+".heating.var_nS"+end;
-        ofilenS.open(fname.c_str());
-        if(!ofilenS) throw_error("solve_anisotropy", "Unable to open output file " + fname, 1);
-        ofilenS.precision(16);
-    }
-    else
-    {
-        fname=path+".heat.z"+end;
-        ofilez.open(fname.c_str());
-        if(!ofilez) throw_error("solve_anisotropy", "Unable to open output file " + fname, 1);
-        ofilez.precision(16);
-
-        fname=path+".ensemble.z"+end;
-        ofileen.open(fname.c_str());
-        if(!ofileen) throw_error("solve_anisotropy", "Unable to open output file " + fname, 1);
-        ofileen.precision(16);
-    }
-
-    const int num_output_k= 6; //[ARAVE] this *has* to go in the .ini file
-    vector<ofstream> ofileznu (num_output_k);
-    vector<ofstream> ofilezrec (num_output_k);
-    vector<ofstream> ofilezg (num_output_k);
-
-    if(!is_fast) prepare_output_files(ofilezg, path+".gamma.z", end, nk);
-
-    if (!is_fast && nk==1)
-    {
-        prepare_output_files(ofileznu, path+".Nu.z", end, nk);
-        prepare_output_files(ofilezrec, path+".recombination.z", end, nk);
-    }
-
-
-    //==============================================================================================
-    // nS vector for mode fast
-    //==============================================================================================
-    double nSmin=-2.0, nSmax=5.0, Dn=0.05;
-    vector<double> nvec;
-
-    if(is_fast){
-        for(double nval=nSmin; nval<=nSmax; nval+=Dn) nvec.push_back(nval);
-
-        ofilenS << "# heating rates for nS= " << nSmin << " to " << nSmax << " in steps " << Dn << endl;
-        ofilenS << "# " << nvec.size()+2 << endl;
-        ofilenS << "# ";
-        for(int c=0; c<(int)nvec.size(); c++) ofilenS << nvec[c] << " ";
-        ofilenS << endl;
-    }
-
-    //==============================================================================================
-    // redshift loop
-    //==============================================================================================
-    double dz_z=1.0e-2, dzmax_fac=1.0e-1; //[TODO] put these in precision ifile!
-    double zin=zs, zout, dz, k_horizon, kD;
-    int lmin=nk-1, lmax=nk-1, lzero=nk-1;
-    int outcount=0, outcount_k=0;
-    // How often do you want to print to screen?
-    int outstep=20;
-    // How often do you want to produce a file?
-    int outstep_k=1000;
-
-    if (is_fast){
-      dz_z=5.0e-3;
-      dzmax_fac=5.0e-1;
-      outstep = 5;
-    }
-    if (nk == 1){
-      dz_z=2.0e-3;
-    }
-
-    do // while(zout>ze);
-    {
-        //================================================================================
-        // set step-size
-        //================================================================================
-        dz=-dz_z*zin;
-        zout=max(ze, zin+dz);
-
-        //================================================================================
-        // switch between evolving and not evolving
-        //================================================================================
-        k_horizon=1.0/cosm->r_s(zout);
-        kD=kD_loc(zout);
-
-        //================================================================================
-        // initial condition & memory when mode will be evolved
-        //================================================================================
-        double eta=eta_loc(zin);
-        double horizon_mult = 0.0001;
-        if (is_fast){
-          horizon_mult = 0.005;
-        }
-
-        for(int l=lmin; l>=0 && (IDk.kvals[l]>horizon_mult*k_horizon || zout<=1.0e+4); l--)
-        {
-            Sz[l].z=zin;
-            define_initial_conditions(zin, IDk.kvals[l]*eta, &Sz[l].y[0], neq);
-
-            ODE_Solver_info[l].reset_Solver_Info();
-            ODE_Solver_set_up_solution_and_memory(Sz[l], tols[l],
-                                                  ODE_Solver_info[l],
-                                                  glob_ODEdef_anisotropies,
-                                                  num_jac);
-            lmin--;
-        }
-
-        //[ARAVE] why is this commented out in fast mode?
-        //[TKITE] I found no change in output with this commented out (tested only with sensible values)
-        // Should we remove it? Or at least make it general?
-
-        /*
-        if(!is_fast){
-            for(int l=lmax; l>=0 && IDk.kvals[l]>4.0*kD && zout>1.0e+4; l--) lmax--;
-        }
-        */
-        //[ARAVE] to improve readability maybe replace with
-        // while(lmax >=0 && IDk.kvals[lmax]>4.0*kD && zout>1.0e+4) lmax--;
-        // also, zout is not a function of lmax, are we sure the condition is needed?
-
-        eta=eta_loc(zout);
-
-        if(!(outcount%outstep) && verbosity > 0)
-        {
-          cout << " redshift= " << zin
-               << " sound horizon scale= " << k_horizon*const_Mpc
-               << " Mpc^-1 and damping scale kD= " << kD*const_Mpc << " Mpc^-1 "
-               << " ( kmin= " << IDk.kvals[(int)max(lmin,0)]*const_Mpc << " lmin = " << lmin+1
-               << " | kmax= " << IDk.kvals[(int)max(lmax,0)]*const_Mpc << " lmax = " << lmax+1
-               << " ) " << endl
-               << zout << " " << Sz[0].y[0]
-               << " rec: " << Sz[0].y[index_rec+0] << " "
-                           << Sz[0].y[index_rec+1] << " "
-                           << Sz[0].y[index_rec+2] << endl;
-        }
-
-        //================================================================================
-        // do time-step
-        //================================================================================
-        int maxorder=5;
-#ifdef OPENMP_ACTIVATED
-#pragma omp parallel for default(shared)
-#endif
-        for(int l=lmin+1; l<=lmax; l++)
-            ODE_Solver_Solve_history_PDE_ODE_OAE(zin, zout,
-                                                 1.0e-6*fabs(zout-zin),
-                                                 dzmax_fac*fabs(zout-zin),
-                                                 Sz[l], ODE_Solver_info[l],
-                                                 neq, 0, maxorder);
-
-
-#ifdef OPENMP_ACTIVATED
-#pragma omp parallel for default(shared)
-#endif
-        for(int l=0; l<=lmin; l++)
-        {
-            Sz[l].z=zout;
-            define_initial_conditions(zout, IDk.kvals[l]*eta, &Sz[l].y[0], neq);
-        }
-
-        if(is_fast)
-        {
-#ifdef OPENMP_ACTIVATED
-#pragma omp parallel for default(shared)
-#endif
-            //[ARAVE] what is this thing doing?
-            for(int l=lmax+1; l<lzero; l++)
-            {
-                Sz[l].z=zout;
-                for(int s=0; s<neq; s++) Sz[l].y[s]=Sz[l].dy[s]=1.0e-300;
-            }
-
-            lzero=lmax+1;
-        }
-
-        //================================================================================
-        // Set Output
-        //================================================================================
-        //[ARAVE] write a nice function that take care of all the output
-
-        //================================================================================
-        // photon solution as function of k
-        //================================================================================
-
-        if(!(outcount%outstep_k) && nk != 1 && !is_fast)
-        {
-            //============================================================================
-            // phi, delta_dm, v_dm, delta_b, v_b
-            //============================================================================
-            fname=path+".phi_etc.k."+int_to_string(outcount_k, 3)+end;
-            ofstream ofile(fname.c_str());
-            ofile.precision(16);
-
-            ofile << "# solutions for phi, delta_dm, v_dm, delta_b, v_b at z= "
-                  << scientific << zout
-                  << "\n#" << endl;
-
-            for(int l=0; l<nk; l++)
-            {
-                ofile << IDk.kvals[l]*const_Mpc;
-                for(int m=0; m<=4; m++) ofile << " " << Sz[l].y[m];
-                ofile << endl;
-            }
-
-            ofile.close();
-
-            //============================================================================
-            // Nu
-            //============================================================================
-            fname=path+".Nu.k."+int_to_string(outcount_k, 3)+end;
-            ofile.open(fname.c_str());
-            ofile.precision(16);
-
-            ofile << "# solutions for the Nu_l at z= "
-            << scientific << zout
-            << "\n# first ~10 mode functions for Nu are shown.\n#" << endl;
-
-            for(int l=0; l<nk; l++)
-            {
-                ofile << IDk.kvals[l]*const_Mpc;
-                for(int m=0; m<=10; m++) ofile << " " << Sz[l].y[index_Nu+m];
-                ofile << endl;
-            }
-
-            ofile.close();
-
-            //============================================================================
-            // gamma
-            //============================================================================
-            fname=path+".gamma.k."+int_to_string(outcount_k, 3)+end;
-            ofile.open(fname.c_str());
-            ofile.precision(16);
-
-            ofile << "# solutions for the theta_l of the photon field at z= "
-                  << scientific << zout
-                  << "\n# first ~10 mode functions for gamma are shown.\n#" << endl;
-
-            for(int l=0; l<nk; l++)
-            {
-                ofile << IDk.kvals[l]*const_Mpc;
-                for(int m=0; m<=10; m++) ofile << " " << Sz[l].y[index_gamma+m];
-                ofile << endl;
-            }
-
-            ofile.close();
-
-            //============================================================================
-            // Pol
-            //============================================================================
-            fname=path+".Pol.k."+int_to_string(outcount_k, 3)+end;
-            ofile.open(fname.c_str());
-            ofile.precision(16);
-
-            ofile << "# solutions for the Pol_l of the photon field at z= "
-            << scientific << zout
-            << "\n# first ~10 mode functions for Pol are shown.\n#" << endl;
-
-            for(int l=0; l<nk; l++)
-            {
-                ofile << IDk.kvals[l]*const_Mpc;
-                for(int m=0; m<10; m++){
-                  ofile << " " << Sz[l].y[index_gamma_P+m];
-                }
-                ofile << endl;
-            }
-
-            ofile.close();
-            outcount_k++;
-        }
-
-        //================================================================================
-        // solutions as function of z for selected k-modes
-        //================================================================================
-        if(nk == 1)
-        {
-            //================================================================================
-            // output phi, dark matter & baryon
-            //================================================================================
-            ofile << 1.0/(1.0+zout) << " " << zout;
-            for(int i=0; i<5; i++) ofile << " " << Sz[0].y[i];
-
-            //================================================================================
-            // approximation for potential
-            //================================================================================
-            ofile << " " << Phi_f(zout, IDk.kvals[0]);
-
-            //================================================================================
-            // approximation for monopole and dipole
-            //================================================================================
-            ofile << " " << Theta0_f(zout, IDk.kvals[0])
-                  << " " << Theta1_f(zout, IDk.kvals[0])
-                  << " " << Theta2_f(zout, IDk.kvals[0]);
-
-            //================================================================================
-            // [ARAVE] what is this? We already printed it before...
-            //================================================================================
-            //for(int i=0; i<5; i++) ofile << " " << Sz[0].y[i];
-
-            // [TKITE] Added this in to match old code, but I am unsure of its relevance
-            vector<double> dyn(neq);
-            define_initial_conditions(zout, IDk.kvals[0]*eta_loc(zout), &dyn[0], neq);
-
-            for(int i=0; i<5; i++) ofile << " " << dyn[i];
-
-            ofile << " " << D[0].Az.Psi_m_Phi;
-
-            ofile << endl;
-
-            //================================================================================
-            // output neutrinos
-            //================================================================================
-            ofileznu[0] << 1.0/(1.0+zout) << " " << zout;
-            for(int i=0; i<n_Nu; i++) ofileznu[0] << " " << Sz[0].y[index_Nu+i];
-
-            //for(int i=0; i<3; i++) ofileznu[0] << " " << "pippo" /*dyn[index_Nu+i]*/;
-
-            ofileznu[0] << endl;
-
-            //================================================================================
-            // check scaling [ARAVE] what's all this? do we want to maintain it? note that it's set to 1 in the end regardless of the pert_mode
-            //================================================================================
-            double scale=1.0;
-
-            if(pert_mode==0) scale=1.0/(1.0+4.0/15.0*cosm->R_Nu(zout));
-
-            else if(pert_mode==1)
-            {
-                double k_eq=cosm->k_eq();
-                double fac=cosm->Get_O_b()/cosm->Get_O_m();
-
-                scale=-fac*sqrt(6.0)/4.0*(k_eq/IDk.kvals[0])*(1.0-4.0/15.0*cosm->R_Nu(zout));
-                //scale=-fac*sqrt(6.0)/4.0*(k_eq/kv)/(1.0+2.0/5.0*cosm->R_Nu(zout));
-            }
-
-            else if(pert_mode==2 || pert_mode==5)
-            {
-                double k_eq=cosm->k_eq();
-                double fac=cosm->Get_O_DM()/cosm->Get_O_m();
-
-                scale=-fac*sqrt(6.0)/4.0*(k_eq/IDk.kvals[0])*(1.0-4.0/15.0*cosm->R_Nu(zout));
-                //scale=-fac*sqrt(6.0)/4.0*(k_eq/kv)/(1.0+2.0/5.0*cosm->R_Nu(zout));
-            }
-
-            else if(pert_mode==3)
-                scale=-2.0/5.0*cosm->R_Nu(zout)/(1.0-cosm->R_Nu(zout))/(1.0+3.0/5.0*cosm->R_Nu(zout));
-    //            scale=-2.0/5.0*cosm->R_Nu(zout)/(1.0-cosm->R_Nu(zout))/(1.0+8.0/15.0*cosm->R_Nu(zout));
-
-            else if(pert_mode==4)
-                scale=-cosm->R_Nu(zout)/(1.0-cosm->R_Nu(zout))*sqrt(3.0)*3.0/5.0/(1.0+6.0/5.0*cosm->R_Nu(zout));
-
-            scale*=1.0e-20+exp(-pow(IDk.kvals[0]/kD_spl(zout), 2));
-
-            //================================================================================
-            // no scaling
-            //================================================================================
-            scale=1.0;
-
-            //================================================================================
-            // output photons
-            //================================================================================
-            ofilezg[0] << 1.0/(1.0+zout) << " " << zout;
-            for(int i=0; i<n_gamma; i++) ofilezg[0] << " " << Sz[0].y[index_gamma+i]/scale*pow(-1.0, i)*sqrt(2.0*i+1.0);
-
-            // [TKITE] Removed this line to compare to old files
-            //for(int i=0; i<2; i++) ofilezg[0] << " " << "pippo" /*dyn[index_gamma+i]*/;
-
-            ofilezg[0] << " " << Sz[0].y[index_gamma]/(1.0e-20+exp(-pow(IDk.kvals[0]/kD_spl(zout), 2))) << " "
-                << cos(cosm->r_s(zout)*IDk.kvals[0]) << " " << sin(cosm->r_s(zout)*IDk.kvals[0]) << endl;
-
-            //================================================================================
-            // output recombination
-            //================================================================================
-            if(zout>=3500.0)
-            {
-                double fHe=cosm->fHe();
-                Sz[0].y[index_rec+0]=SahaBoltz_Xe_HeI(D[0].Az.TCMB, fHe, 1.0+fHe, D[0].Az.NH);
-                Sz[0].y[index_rec+1]=SahaBoltz_Xe_HI (D[0].Az.TCMB, fHe, 1.0+fHe, D[0].Az.NH);
-                Sz[0].y[index_rec+3+0]=SahaBoltz_Xe_HeI(D[0].Az.TCMB, fHe, 1.0+fHe, D[0].Az.NH);
-                Sz[0].y[index_rec+3+1]=SahaBoltz_Xe_HI (D[0].Az.TCMB, fHe, 1.0+fHe, D[0].Az.NH);
-            }
-
-            ofilezrec[0] << 1.0/(1.0+zout) << " " << zout;
-            for(int i=0; i<n_rec; i++) ofilezrec[0] << " " << Sz[0].y[index_rec+i];
-            double Xe_ref=Sz[0].y[index_rec+0] + Sz[0].y[index_rec+1];
-            double Te_ref=Sz[0].y[index_rec+2];
-            double Xe_pert=Sz[0].y[index_rec+3+0] + Sz[0].y[index_rec+3+1];
-            double Te_pert=Sz[0].y[index_rec+3+2];
-
-            ofilezrec[0] << " " << Xe_ref << " " << Te_ref/D[0].Az.TCMB
-                << " " << Xe_pert-Xe_ref << " " << Xe_pert/Xe_ref-1.0
-                << " " << (Te_pert-Te_ref)/D[0].Az.TCMB << " " << Te_pert/Te_ref-1.0
-                << " " << -Sz[0].y[index_gamma]/Amplitude << " " << -Sz[0].y[3]/Amplitude
-                << " " << -(Xe_pert/Xe_ref-1.0)/Amplitude << " " << -(Te_pert/Te_ref-1.0)/Amplitude;
-            ofilezrec[0] << endl;
-
-            //================================================================================
-
-        }
-        else if(!(outcount%outstep) && !is_fast)
-        {
-            output_photon_solution(ofilezg[0], index_gamma, n_gamma, Sz[(nk-1)/5]);
-            output_photon_solution(ofilezg[1], index_gamma, n_gamma, Sz[(nk-1)/4]);
-            output_photon_solution(ofilezg[2], index_gamma, n_gamma, Sz[(nk-1)/3]);
-            output_photon_solution(ofilezg[3], index_gamma, n_gamma, Sz[(nk-1)/2]);
-            output_photon_solution(ofilezg[4], index_gamma, n_gamma, Sz[(nk-1)*3/4]);
-            output_photon_solution(ofilezg[5], index_gamma, n_gamma, Sz[nk-1]);
-        }
-
-        //================================================================================
-        // compute power
-        //================================================================================
-        if(!(outcount%outstep) && nk != 1)
-        {
-            if(is_fast)
-            {
-                //============================================================================
-                // total heating rate
-                //============================================================================
-                double dtau_fac=fabs(cosm->dtau_C_dz(zout));
-
-                ofilezsource << zout << " " << 1.0/(1.0+zout);
-
-                double Sac=0;
-                Integrate_using_Chebyshev(IDk.lgkmin, IDk.lgkmax, -IDk.pmax, 1.0, 1.0,
-                                          interpolate_power_Sac,
-                                          &IDk, &IDk.neval, &Sac);
-
-                //============================================================================
-                // high redshift contribution
-                //============================================================================
-    //            if(pert_mode==0) // only for adiabatic modes the analytic solution works ok...
-    //                Sac+=compute_heating_rate_higher_order(zout, k_inv_Mpc_max)/dtau_fac;
-
-                //============================================================================
-                // polarization term
-                //============================================================================
-                double TPol=0;
-                Integrate_using_Chebyshev(IDk.lgkmin, IDk.lgkmax, -IDk.pmax, 1.0, 1.0,
-                                          interpolate_power_polarization,
-                                          &IDk, &IDk.neval, &TPol);
-
-                Sac+=-0.5*TPol;
-                Sac*=(1.0+zout);
-
-                //============================================================================
-                // output of source terms
-                //============================================================================
-                ofilezsource << " " << Sac*dtau_fac;
-                ofilezsource << " " << -0.5*TPol*dtau_fac*(1.0+zout);
-                if (verbosity > 0) cout << " total heating all(!): " << Sac*dtau_fac << endl;
-
-                // just set S = 0 at low redshifts...
-                Sac*=exp(-pow(5.0e+3/zout, 2));
-
-                double csR=cosm->c_s(zout)*cosm->R_bg(zout);
-                //
-                double yg1=(10.0/9.0+27.0/8.0*csR*csR)/(1.0+27.0/8.0*csR*csR)*dtau_fac*Sac;
-                double betaThetag1=27.0/8.0*csR/(1.0+27.0/8.0*csR*csR)*dtau_fac*Sac;
-                //
-                double SH=(10.0/9.0-54.0/8.0*csR+27.0/8.0*csR*csR)/(1.0+27.0/8.0*csR*csR)*dtau_fac*Sac;
-                double SE=(1.0/9.0-27.0/20.0*csR+54.0/25.0*csR*csR)/(1.0+27.0/8.0*csR*csR)*dtau_fac*Sac;
-                //
-                double Sea =0.3*SE +2.70*yg1 +0.12 *betaThetag1;
-                double SYSZ=0.3*SE +2.70*SH  +12.16*betaThetag1;
-
-                ofilezsource << " " << SH << " " << SE;
-                ofilezsource << " " << Sea << " " << SYSZ;
-                ofilezsource << " " << yg1;
-
-                if (verbosity > 0)
-                {
-                  cout << " SH: " << SH << " SE: " << SE << endl;
-                  cout << " Sea: " << Sea << " SYSZ: " << SYSZ << endl;
-                  cout << " yg1: " << yg1 << endl;
-                }
-
-
-                //============================================================================
-                //============================================================================
-                ofilezsource << endl;
-
-                //============================================================================
-                // gamma [TKITE] I added this block in to match old code
-                //============================================================================
-                fname=path+".gamma.k"+end;
-                ofstream ofile(fname.c_str());
-                ofile.precision(16);
-
-                ofile << "# solutions for the theta_l of the photon field at z= "
-                    << scientific << zout
-                    << "\n# first ~10 mode functions for gamma are shown.\n#" << endl;
-
-                for(int l=0; l<nk; l++)
-                {
-                    ofile << IDk.kvals[l]*const_Mpc;
-                    for(int m=0; m<=5; m++) ofile << " " << Sz[l].y[index_gamma+m];
-                    ofile << endl;
-                }
-
-                ofile.close();
-
-                //============================================================================
-                // output heating rate, Sav, for several values of nS
-                //============================================================================
-                ofilenS << 1.0/(1.0+zout) << " " << zout;
-
-                double save_ns=this->Get_nS();
-                double save_nrun=this->Get_nrun();
-                this->Set_nrun(0.0);
-
-                for(double nval=nSmin; nval<=nSmax; nval+=Dn)
-                {
-                    this->Set_nS(nval);
-
-                    //========================================================================
-                    // temperature term
-                    //========================================================================
-                    double Sac=0;
-                    Integrate_using_Chebyshev(IDk.lgkmin, IDk.lgkmax, -IDk.pmax, 1.0, 1.0,
-                                              interpolate_power_Sac,
-                                              &IDk, &IDk.neval, &Sac);
-
-                    //========================================================================
-                    // polarization term
-                    //========================================================================
-                    double TPol=0;
-                    Integrate_using_Chebyshev(IDk.lgkmin, IDk.lgkmax, -IDk.pmax, 1.0, 1.0,
-                                              interpolate_power_polarization,
-                                              &IDk, &IDk.neval, &TPol);
-
-                    Sac+=-0.5*TPol;
-                    Sac*=(1.0+zout);
-
-                    ofilenS << " " << 4.0*Sac*dtau_fac;
-                }
-
-                this->Set_nS(save_ns);
-                this->Set_nrun(save_nrun);
-
-                ofilenS << endl;
-
-                //============================================================================
-                //============================================================================
-            }
-            else
-            {
-                ofileen << 1.0/(1.0+zout) << " " << zout;
-
-                //============================================================================
-                // monopole -- octupole
-                //============================================================================
-                double T0=0;
-                double T1=0;
-                double T2=0;
-                double T3=0;
-
-                Integrate_using_Chebyshev(IDk.lgkmin, IDk.lgkmax, -IDk.pmax, 1.0, 1.0,
-                                          interpolate_power_Theta2_0,
-                                          &IDk, &IDk.neval, &T0);
-
-                Integrate_using_Chebyshev(IDk.lgkmin, IDk.lgkmax, -IDk.pmax, 1.0, 1.0,
-                                          interpolate_power_Theta2_1,
-                                          &IDk, &IDk.neval, &T1);
-
-                Integrate_using_Chebyshev(IDk.lgkmin, IDk.lgkmax, -IDk.pmax, 1.0, 1.0,
-                                          interpolate_power_Theta2_2,
-                                          &IDk, &IDk.neval, &T2);
-
-                Integrate_using_Chebyshev(IDk.lgkmin, IDk.lgkmax, -IDk.pmax, 1.0, 1.0,
-                                          interpolate_power_Theta2_3,
-                                          &IDk, &IDk.neval, &T3);
-
-                ofileen << " " << T0;
-                ofileen << " " << T1;
-                ofileen << " " << T2;
-                ofileen << " " << T3;
-
-                if (verbosity > 0)
-                {
-                  cout << " Theta0^2 = " << T0 << endl;
-                  cout << " Theta1^2 = " << T1 << endl;
-                  cout << " Theta2^2 = " << T2 << endl;
-                  cout << " Theta3^2 = " << T3 << endl;
-                }
-
-                //============================================================================
-                // total Theta^2 sum
-                //============================================================================
-                double Thigh=0;
-                double TPol=0;
-
-                Integrate_using_Chebyshev(IDk.lgkmin, IDk.lgkmax, -IDk.pmax, 1.0, 1.0,
-                                          interpolate_power_Theta2_high,
-                                          &IDk, &IDk.neval, &Thigh);
-
-                Integrate_using_Chebyshev(IDk.lgkmin, IDk.lgkmax, -IDk.pmax, 1.0, 1.0,
-                                          interpolate_power_polarization,
-                                          &IDk, &IDk.neval, &TPol);
-
-                ofileen << " " << Thigh;
-                ofileen << " " << TPol;
-
-                if (verbosity > 0)
-                {
-                  cout << " Theta^2_up = " << Thigh << endl;
-                  cout << " T2Pol = " << TPol << endl;
-                }
-
-                //============================================================================
-                // velocity terms
-                //============================================================================
-                double res=0;
-                Integrate_using_Chebyshev(IDk.lgkmin, IDk.lgkmax, -IDk.pmax, 1.0, 1.0,
-                                          interpolate_power_betac2,
-                                          &IDk, &IDk.neval, &res);
-
-                ofileen << " " << res;
-                if (verbosity > 0) cout << " betac^2 " << res << endl;
-
-                res=0;
-                Integrate_using_Chebyshev(IDk.lgkmin, IDk.lgkmax, -IDk.pmax, 1.0, 1.0,
-                                          interpolate_power_betacTheta_1,
-                                          &IDk, &IDk.neval, &res);
-
-                ofileen << " " << res;
-                if (verbosity > 0) cout << " betac*Theta1 " << res << endl;
-
-                res=0;
-                Integrate_using_Chebyshev(IDk.lgkmin, IDk.lgkmax, -IDk.pmax, 1.0, 1.0,
-                                          interpolate_power_betac3Theta_1,
-                                          &IDk, &IDk.neval, &res);
-
-                ofileen << " " << res;
-                if (verbosity > 0) cout << " (betac- 3 Theta1)^2 " << res << endl;
-                double Theta2_g_1=res/3.0;
-
-                res=0;
-                Integrate_using_Chebyshev(IDk.lgkmin, IDk.lgkmax, -IDk.pmax, 1.0, 1.0,
-                                          interpolate_power_betacTheta_g_1,
-                                          &IDk, &IDk.neval, &res);
-
-                ofileen << " " << res;
-                if (verbosity > 0) cout << " betac*Theta1^g_1 " << res << endl;
-    //            double betac_Theta_g_1=res;
-
-                //============================================================================
-                // total heating rate
-                //============================================================================
-                double heat_appr=heat_approx(zout, nS, *cosm);
-                double dtau_fac=fabs(cosm->dtau_C_dz(zout));
-
-                ofilez << 1.0/(1.0+zout) << " " << zout;
-                ofilez << " " << Theta2_g_1+9.0/2.0*T2-0.5*TPol;
-                ofilez << " " << Theta2_g_1+9.0/2.0*T2-0.5*TPol+Thigh;
-                ofilez << " " << (Theta2_g_1+9.0/2.0*T2-0.5*TPol)*dtau_fac;
-                ofilez << " " << (Theta2_g_1+9.0/2.0*T2-0.5*TPol+Thigh)*dtau_fac;
-
-                if (verbosity > 0)
-                {
-                  cout << " total heating: " << Theta2_g_1+9.0/2.0*T2-0.5*TPol << endl;
-                  cout << " total heating all(!): " << Theta2_g_1+9.0/2.0*T2-0.5*TPol+Thigh << endl;
-                  cout << " total heating approx: " << heat_appr << endl;
-                  cout << " total heating (dz): " << (Theta2_g_1+9.0/2.0*T2-0.5*TPol)*dtau_fac << endl;
-                  cout << " total heating all(!): " << (Theta2_g_1+9.0/2.0*T2-0.5*TPol+Thigh)*dtau_fac << endl;
-                  cout << " total heating approx (dz): " << heat_appr*dtau_fac << endl << endl;
-                }
-
-                //============================================================================
-                // source terms
-                //============================================================================
-                double Tz_fac=2.0*cosm->ThetaCMB(zout);
-                double kcut=0.001/const_Mpc;
-                double E_appr=source_E_approx(zout, nS, kcut, *cosm);
-                double H_appr=source_H_approx(zout, nS, kcut, *cosm);
-
-                ofilez << " " << Tz_fac*(-6.0/5.0*Theta2_g_1+T2/2.0-0.3*T3);
-                ofilez << " " << Tz_fac*(3.0*Theta2_g_1+5.0*T2);
-                ofilez << " " << Tz_fac*(3.0*Theta2_g_1+5.0*T2+Thigh);
-                ofilez << " " << Tz_fac*(3.0*Theta2_g_1+5.0*T2)*dtau_fac;
-                ofilez << " " << Tz_fac*(3.0*Theta2_g_1+5.0*T2+Thigh)*dtau_fac;
-
-                if (verbosity > 0)
-                {
-                  cout << " total source E: " << Tz_fac*(-6.0/5.0*Theta2_g_1+T2/2.0-0.3*T3) << endl;
-                  cout << " total source E approx: " << E_appr << endl;
-                  cout << " total source E approx (dz): " << E_appr*dtau_fac << endl;
-                  cout << endl;
-                  cout << " total source H: " << Tz_fac*(3.0*Theta2_g_1+5.0*T2) << endl;
-                  cout << " total source H all (!): " << Tz_fac*(3.0*Theta2_g_1+5.0*T2+Thigh) << endl;
-                  cout << " total source H approx: " << H_appr << endl;
-                  cout << endl;
-                  cout << " total source H (dz): " << Tz_fac*(3.0*Theta2_g_1+5.0*T2)*dtau_fac << endl;
-                  cout << " total source H all (dz): " << Tz_fac*(3.0*Theta2_g_1+5.0*T2+Thigh)*dtau_fac << endl;
-                  cout << " total source H approx (dz): " << H_appr*dtau_fac << endl;
-                }
-
-                //============================================================================
-                // averaged spectrum
-                //============================================================================
-                ofilez << " " << T0+3.0*T1+5.0*T2;
-                ofilez << " " << T0+3.0*T1+5.0*T2+Thigh;
-                ofilez << " " << 5.0*T2+Thigh;
-
-                if (verbosity > 0)
-                {
-                  cout << " averaged spectrum: " << T0+3.0*T1+5.0*T2 << endl;
-                  cout << " averaged spectrum all (!): " << T0+3.0*T1+5.0*T2+Thigh << endl;
-                  cout << " averaged spectrum no mono/dipole (!): " << 5.0*T2+Thigh << endl;
-                  cout << " averaged spectrum approx: " << H_appr/Tz_fac << endl << endl;
-                }
-
-                //============================================================================
-                //============================================================================
-                ofileen << endl;
-                ofilez << endl;
-            }
-        }
-
-        //================================================================================
-        //================================================================================
-
-        zin=zout;
-        outcount++;
-    }
-    while(zout>ze);
-
-    //==============================================================================================
-    // close all output files
-    //==============================================================================================
-
-    if(nk == 1) ofile.close();
-    else if(is_fast)
-    {
-        ofilezsource.close();
-        ofilenS.close();
-    }
-    else
-    {
-        ofilez.close();
-        ofileen.close();
-    }
-
-    if(!is_fast || nk==1)
-    {
-        close_output_files(ofilezg);
-        close_output_files(ofileznu);
-        close_output_files(ofilezrec);
-    }
-
-    for(int l=0; l<nk; l++){ Sz[l].clear(); tols[l].clear(); }
-    for(int l=lmin+1; l<nk; l++) ODE_Solver_info[l].clear();
-
-    //==============================================================================================
-    // free structures
-    //==============================================================================================
-
-    delete [] Sz;
-    delete [] tols;
-    delete [] ODE_Solver_info;
-    delete [] D;
-
-    cout << "\n Done. " << endl << endl;
-
-    return;
-}
-
-//==================================================================================================
 // New solver that works a single kmode, and just updates a solver info (no output here)
 //==================================================================================================
-void Anisotropies::solve_anisotropy_TKite(vector<double> zoutput, double k_inv_Mpc,
-                                          vector<Aniso_solution_data> &data_out,
-                                          int n_g, int n_N,
-                                          bool is_fast)
+void Anisotropies::solve_anisotropy(vector<double> zoutput,
+                                    vector<Aniso_solution_data> &data_out,
+                                    int n_g, int n_N,
+                                    bool is_fast)
 {
-    cout << " Computing solution for k= " << k_inv_Mpc << " Mpc^-1 " << endl;
-
-    verbosity = this->verbosity;
+    double k_Mpc = kv*const_Mpc;
+    cout << " Computing solution for k= " << k_Mpc << " Mpc^-1 " << endl;
 
     //==============================================================================================
     // array dimensions
@@ -1832,7 +872,7 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> zoutput, double k_inv_M
     tols.rel.resize(neq, 1.0e-4); //[TODO] should we remove the hardcoded precision parameters?
     tols.abs.resize(neq, 1.0e-30);
 
-    this->Az.zv=-1.0;
+    Az.zv=-1.0;
     ODE_Solver_info.p=this;
 
     //==============================================================================================
@@ -1875,7 +915,7 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> zoutput, double k_inv_M
                 ODE_Solver_info.reset_Solver_Info();
                 ODE_Solver_set_up_solution_and_memory(Sz, tols,
                                                       ODE_Solver_info,
-                                                      glob_ODEdef_anisotropies_TKite,
+                                                      glob_ODEdef_anisotropies,
                                                       num_jac);
                 if (verbosity > 0) cout << "Mode entered at z=" << ze << endl;
             }
@@ -1913,7 +953,7 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> zoutput, double k_inv_M
             cout << " redshift= " << ze
                  << " sound horizon scale= " << k_horizon*const_Mpc
                  << " Mpc^-1 and damping scale kD= " << kD*const_Mpc << " Mpc^-1 "
-                 << " ( k= " << k_inv_Mpc  << " Mpc^-1 ) "
+                 << " ( k= " << k_Mpc  << " Mpc^-1 ) "
                  << " phi= " << Sz.y[0]
                  << endl;
         }
@@ -1932,7 +972,9 @@ void Anisotropies::solve_anisotropy_TKite(vector<double> zoutput, double k_inv_M
     return;
 }
 
+
 //==================================================================================================
+/*
 void Anisotropies::compute_approximations(string path, double zs, double ze)
 {
     cout << " Computing approximations " << endl;
@@ -1949,18 +991,18 @@ void Anisotropies::compute_approximations(string path, double zs, double ze)
     ofstream ofilez(fname.c_str());
     ofilez.precision(16);
 
-/*    solve_anisotropy_fast("./temp/Source", 1.0e+14, 200.0,
+    solve_anisotropy_fast("./temp/Source", 1.0e+14, 200.0,
                           1.0e-4, 1.0e+0, 200, 10, 10);
     double mu, y, Drho_rho;
     compute_mu_y_rho(5.0e+4, 2.4e-9, mu, y, Drho_rho);
 
     cout << mu << " " << y << endl;
     exit(0);
-*/
+
     //==============================================================================================
     // compute nS <--> n_run relation
     //==============================================================================================
-/*    compute_mu_y_parts(path, end, 9.1e+4, 0.5, 1.5, 2.4e-9);
+    compute_mu_y_parts(path, end, 9.1e+4, 0.5, 1.5, 2.4e-9);
     exit(0);
 
     compute_integrated_balanced_rate(path, end, 5.0e+4, 2.0e+6, 0.5, 1.5, 2.4e-9);
@@ -1969,7 +1011,6 @@ void Anisotropies::compute_approximations(string path, double zs, double ze)
     cout << compute_integrated_rate(5.0e+4, 2.0e+6, 0.96, -0.0265, 2.4e-9) << " "
          << 5.6e-10*log(2.0e+6/5.0e+4)<< endl;
     wait_f_r();
-*/
 
     //==============================================================================================
     // simple integral approximations
@@ -2076,38 +1117,12 @@ void Anisotropies::compute_approximations(string path, double zs, double ze)
 
     return;
 }
-
-//==================================================================================================
-void Anisotropies::prepare_output_files(vector<ofstream> &ofile, string sspecie, string end, int numk)
-{
-    string fname;
-    if(numk == 1)
-    {
-        fname= sspecie+end;
-        ofile[0].open(fname.c_str());
-        ofile[0].precision(16);
-        if(!ofile[0]) throw_error("solve_anisotropy", "Unable to open output file " + fname, 1);
-    }
-    else{
-        for(int i=0; i<(int)ofile.size(); i++)
-        {
-            fname= sspecie+".selected_k."+int_to_string(i, 2)+end;
-            ofile[i].open(fname.c_str());
-            ofile[i].precision(16);
-            if(!ofile[i]) throw_error("solve_anisotropy", "Unable to open output file " + fname, 1);
-        }
-    }
-}
-
-void Anisotropies::close_output_files(vector<ofstream> &ofile)
-{
-    for (int i=0; i<(int)ofile.size(); i++) ofile[i].close();
-}
-
+*/
 //==================================================================================================
 // approximate description of mu/y distortion
 //==================================================================================================
-void Anisotropies :: compute_mu_y_rho(double zmuy, double Ax,
+/*
+void Anisotropies::compute_mu_y_rho(double zmuy, double Ax,
                                       double &mu, double &y, double &Drho_rho)
 {
     string path=THERMALIZEPATH;
@@ -2121,8 +1136,9 @@ void Anisotropies :: compute_mu_y_rho(double zmuy, double Ax,
 
     return;
 }
-
+*/
 //==================================================================================================
+/*
 void Anisotropies :: compute_mu_y_estimates(double zmuy, double nS_l, double nS_u, double Ax)
 {
     string path_f=THERMALIZEPATH, ending;
@@ -2191,6 +1207,7 @@ void Anisotropies :: compute_mu_y_estimates(double zmuy, double nS_l, double nS_
 
     return;
 }
+*/
 
 //==================================================================================================
 // Functions for Aniso_solution_data
@@ -2227,7 +1244,8 @@ Aniso_solution_data::Aniso_solution_data(const ODE_solver_Solution &S_sol, Aniso
 
     // S_new = 4*Theta[0]*phi'/H/dtaudz
     //new_source_term *= Theta[0]/Aniso.Az.Hc;///Aniso.cosm->dtau_C_dz(z);
-    new_source_term *= -Theta[0]*Aniso.cosm->deta_dz(z);//*Aniso.cosm->dz_dt(z);
+    new_source_term *= -Theta[0]*Aniso.cosm->deta_dz(z);
+    // /*Aniso.cosm->dz_dt(z);
     new_source_term_approx = Aniso.Snew_approx(z,k);
 
     return;
@@ -2803,7 +1821,7 @@ void Aniso_sing_controller::analytic_approx_comp(string name)
 
     // Create Anisotropies object (contains analytic approx methods)
     Cosmos cosm = Cosmos();
-    Anisotropies Aniso(local_cosm_copy);
+    Anisotropies Aniso(solution_data[0].get_k(), local_cosm_copy);
     Aniso.set_power_spectrum(0.96, 0, 0.05, 2.1e-9);
     Aniso.set_perturbation_mode(0);
     Aniso.set_verbosity_anisotropy(-1);

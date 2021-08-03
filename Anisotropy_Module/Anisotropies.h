@@ -74,21 +74,16 @@ class Anisotropies
 {
 
 private:
-    double nS, n_run, k0, A_zeta;
-    double Amplitude;
-    int index_Nu;
-    int index_gamma;
-    int index_gamma_P;
-    int index_rec;
-    int index_mu, index_y;
-    int n_Nu, n_gamma, n_gamma_P, n_rec;
-    int n_mu, n_y;
+    double nS, n_run, k0, A_zeta, Amplitude;
+    int index_Nu, index_gamma, index_gamma_P, index_rec, index_mu, index_y;
+    int n_Nu, n_gamma, n_gamma_P, n_rec, n_mu, n_y;
+    int mem_index_eta, mem_index_kD;
 
-    int mem_index_eta;
-    int mem_index_kD;
+    int pert_mode = 0;
+    int verbosity = 0;
 
-    int verbosity;
-
+    bool num_jac = false;
+    bool include_Pol = true;
 
     void define_initial_conditions_adiabatic(double z, double ktau, double *y, int neq);
     void define_initial_conditions_isobaryon(double z, double ktau, double *y, int neq);
@@ -106,10 +101,6 @@ private:
     void ODE_evaluation(int *neq, double *z, double *y, double *f, int col,
                         double kv, Anisotropy_z_data &Az);
 
-    void prepare_output_files(vector<ofstream> &ofile, string sspecie, string end, int numk);
-
-    void close_output_files(vector<ofstream> &ofile);
-
 public:
     double kv;
     Anisotropy_z_data Az;
@@ -118,7 +109,7 @@ public:
     // Constructors and Destructors
     //==============================================================================================
     Anisotropies();
-    Anisotropies(Cosmos cosm);
+    Anisotropies(double k_in, Cosmos cosm);
 
     ~Anisotropies();
 
@@ -167,22 +158,18 @@ public:
     void ODEdef_anisotropies(int *neq, double *z, double *y, double *f, int col,
                              double kv, Anisotropy_z_data &Az);
 
-    void solve_anisotropy_TKite(vector<double> zoutput, double k_inv_Mpc,
+    void solve_anisotropy(vector<double> zoutput,
                           vector<Aniso_solution_data> &data_out,
                           int n_gamma=4, int n_Nu=4,
                           bool is_fast=false);
 
-    void solve_anisotropy(string path, double zs, double ze,
-                          vector<double> k_inv_Mpc,
-                          int nk=2, int n_gamma=4, int n_Nu=4,
-                          bool is_fast=false);
-
-    void compute_approximations(string path, double zs, double ze);
+    // [TODO] [TKITE] Various functions to implement...
+    //void compute_approximations(string path, double zs, double ze);
 
     //==============================================================================================
-    void compute_mu_y_rho(double zmuy, double Ax, double &mu, double &y, double &Drho_rho);
+    //void compute_mu_y_rho(double zmuy, double Ax, double &mu, double &y, double &Drho_rho);
 
-    void compute_mu_y_estimates(double zmuy, double nS_l, double nS_u, double Ax);
+    //void compute_mu_y_estimates(double zmuy, double nS_l, double nS_u, double Ax);
 };
 
 class Aniso_solution_data

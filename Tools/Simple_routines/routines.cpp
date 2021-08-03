@@ -405,6 +405,13 @@ int calc_spline_coeffies_JC(int nxi, const double *za, const double *ya, string 
     return element;
 }
 
+int set_trivial_spline(string variable)
+{
+    vector<double> temp_x{0.0, 1.0, 2.0};
+    vector<double> temp_y{0.0, 1.0, 2.0};
+    return calc_spline_coeffies_JC(3, &temp_x[0], &temp_y[0], variable);
+}
+
 //===================================================================================
 void update_spline_coeffies_JC(int memindex, int nxi,
                                const double *za, const double *ya,
