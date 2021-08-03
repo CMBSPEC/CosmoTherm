@@ -660,7 +660,7 @@ int main(int narg, char *args[])
         Anisotropies Aniso(parameters.kmin/const_Mpc, cosmos);
         Aniso.set_power_spectrum(nS, n_run, k0, A0);
         Aniso.set_perturbation_mode(parameters.pertmode);
-        Aniso.set_verbosity_anisotropy(parameters.verbosity);
+        Aniso.set_verbosity(parameters.verbosity);
         Aniso.kv = IDk.kvals[0];
 
         vector<Aniso_solution_data> solution_data;
@@ -723,7 +723,7 @@ int main(int narg, char *args[])
             }
             Aniso.set_power_spectrum(nS, n_run, k0, A0);
             Aniso.set_perturbation_mode(parameters.pertmode);
-            Aniso.set_verbosity_anisotropy(parameters.verbosity);
+            Aniso.set_verbosity(parameters.verbosity);
 
             // Create output vector
             vector<Aniso_solution_data> solution_data;
@@ -788,7 +788,7 @@ int main(int narg, char *args[])
          Anisotropies Aniso = Anisotropies(1.0/const_Mpc, cosmos);
          Aniso.set_power_spectrum(nS, n_run, k0, A0);
          Aniso.set_perturbation_mode(parameters.pertmode);
-         Aniso.set_verbosity_anisotropy(parameters.verbosity);
+         Aniso.set_verbosity(parameters.verbosity);
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for ordered default(none), schedule(dynamic,1), shared(Aniso, IDk, output_controller, cout, parameters, cosmos)
@@ -929,7 +929,7 @@ int main(int narg, char *args[])
         Anisotropies Aniso(cosmos);
         Aniso.set_power_spectrum(nS, n_run, k0, A0);
         Aniso.set_perturbation_mode(parameters.pertmode);
-        Aniso.set_verbosity_anisotropy(parameters.verbosity);
+        Aniso.set_verbosity(parameters.verbosity);
 
         vector<double> k_vector;
         k_vector.push_back(parameters.kmin);
@@ -961,7 +961,7 @@ int main(int narg, char *args[])
         Anisotropies Aniso(cosmos);
         Aniso.set_power_spectrum(nS, n_run, k0, A0);
         Aniso.set_perturbation_mode(parameters.pertmode);
-        Aniso.set_verbosity_anisotropy(parameters.verbosity);
+        Aniso.set_verbosity(parameters.verbosity);
 
         vector<double> k_vector;
         k_vector.push_back(parameters.kmin);
@@ -1005,7 +1005,7 @@ int main(int narg, char *args[])
         Anisotropies AA(cosmos);
         AA.set_power_spectrum(nS, n_run, k0, A0);
         AA.set_perturbation_mode(parameters.pertmode);
-        AA.set_verbosity_anisotropy(parameters.verbosity);
+        AA.set_verbosity(parameters.verbosity);
 
         string path=parameters.path;
         ofstream resfile((parameters.path+".fit_Amplitudes"+AA.define_name(".dat")).c_str());
@@ -1026,7 +1026,7 @@ int main(int narg, char *args[])
             Anisotropies Aniso(cosmos);
             Aniso.set_power_spectrum(nS, n_run, k0, A0);
             Aniso.set_perturbation_mode(parameters.pertmode);
-            Aniso.set_verbosity_anisotropy(parameters.verbosity);
+            Aniso.set_verbosity(parameters.verbosity);
 
             parameters.path=path+"."+int_to_string(k, 3);
 
@@ -1107,7 +1107,7 @@ int main(int narg, char *args[])
         Anisotropies Aniso(cosmos);
         Aniso.set_power_spectrum(nS, n_run, k0, A0);
         Aniso.set_perturbation_mode(parameters.pertmode);
-        Aniso.set_verbosity_anisotropy(parameters.verbosity);
+        Aniso.set_verbosity(parameters.verbosity);
 
         double kmin=1.0e-4;
         int nkp=14, nreg=9;
@@ -1244,7 +1244,7 @@ int main(int narg, char *args[])
         Anisotropies Aniso(cosmos);
         Aniso.set_power_spectrum(nS, n_run, k0, A0);
         Aniso.set_perturbation_mode(parameters.pertmode);
-        Aniso.set_verbosity_anisotropy(parameters.verbosity);
+        Aniso.set_verbosity(parameters.verbosity);
 
         Aniso.compute_approximations(parameters.path, zstart, zend);
     }

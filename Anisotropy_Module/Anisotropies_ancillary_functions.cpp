@@ -124,7 +124,6 @@ double heat_approx(double z, double nS, Cosmos &cosm)
 
 double Snew_approx(double z, double nS, Cosmos &cosm)
 {
-    double A_zeta=1.0;
     double k0=0.05/const_Mpc;
     double kD=cosm.k_D(z);
     double rs=cosm.r_s(z);
@@ -225,7 +224,7 @@ double P_zeta(double k, double nS, double n_run)
     return 2.0*PI2*A_zeta*pow(k/k0, nS-1.0+n_run*0.5*log(k/k0))/k/k/k;
 }
 
-double P_zeta(double k){ return Anisotropies_ptr->P_zeta(k); } // [ARAVE] useless wrapper
+double P_zeta(double k){ return Anisotropies_ptr->P_zeta.eval(k); } // [ARAVE] useless wrapper
 
 
 //==================================================================================================
@@ -508,8 +507,8 @@ double dcompute_integrated_rate_dz(double logz)
 //==================================================================================================
 double compute_integrated_rate(double ze, double zs, double nS, double nrun, double Ax)
 {
-    Anisotropies_ptr->Set_nS(nS);
-    Anisotropies_ptr->Set_nrun(nrun);
+    Anisotropies_ptr->P_zeta.nS = nS;
+    Anisotropies_ptr->P_zeta.n_run = nrun;
 
     double f=4.0*Ax;
     return f*Integrate_using_Patterson_adaptive(log(ze), log(zs), 1.0e-4, 1.0e-20,
@@ -526,8 +525,8 @@ double dcompute_integrated_rate_dz_full(double logz)
 //==================================================================================================
 double compute_integrated_rate_full(double ze, double zs, double nS, double nrun, double Ax)
 {
-    Anisotropies_ptr->Set_nS(nS);
-    Anisotropies_ptr->Set_nrun(nrun);
+    Anisotropies_ptr->P_zeta.nS = nS;
+    Anisotropies_ptr->P_zeta.n_run = nrun;
 
     double f=4.0*Ax;
     return f*Integrate_using_Patterson_adaptive(log(ze), log(zs), 1.0e-4, 1.0e-20,

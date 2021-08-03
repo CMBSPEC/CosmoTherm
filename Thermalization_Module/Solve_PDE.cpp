@@ -139,7 +139,7 @@ struct General_Solution_info
         //================================================================================
         // check for nan and inf
         //================================================================================
-        if(isinf(DN_N_ints) || isnan(DN_N_ints))
+        if(::isinf(DN_N_ints) || ::isnan(DN_N_ints))
             throw_error("General_Solution_info", "code crashed nan/inf", 2);
     }
 

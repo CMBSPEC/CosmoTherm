@@ -36,51 +36,70 @@
 using namespace std;
 using namespace ODE_solver;
 
+
+//============================================================================//
+//====================== Questionable Global Variables =======================//
+//============================================================================//
 int nk_glob, index_rho_gamma, index_v_b, n_gamma_glob, index_pol;
-
-//==================================================================================================
-// to point towards object
-//==================================================================================================
 Anisotropies *Anisotropies_ptr; // [ARAVE] Global pointer???
-
 ODE_solver_Solution *Sz_glob; // [ARAVE] check if thread safe ...
 
-//==================================================================================================
-// set name
-//==================================================================================================
-void Anisotropies::set_perturbation_mode(int mode)
+
+//============================================================================//
+//========================= Simple Filling Function ==========================//
+//============================================================================//
+// [TODO] [TKITE] Better place for this?
+double func_kval(double logkv, void *pars)
 {
-    if(mode<0 || mode>6){ throw_error("Anisotropies::set_perturbation_mode",
-                                      "Invalid perturbation mode"); }
+    Integral_data_k *d=(Integral_data_k *)pars;
+    d->kvals.push_back(exp(logkv));
 
-    pert_mode=mode;
-
-    return;
+    return 1.0;
 }
 
-string Anisotropies::define_name(string add)
+
+//============================================================================//
+//========================== Power spectrum object ===========================//
+//============================================================================//
+power_spectrum::power_spectrum()
 {
-    string r;
-
-    if(pert_mode==0) r=".adiabatic";
-    else if(pert_mode==1) r=".isobaryon";
-    else if(pert_mode==2) r=".isoCDM";
-    else if(pert_mode==3) r=".isoNu";
-    else if(pert_mode==4) r=".isoNuv";
-    else if(pert_mode==5) r=".isocomp";
-    else if(pert_mode==6) r=".isoNug";
-    else{ cerr << " Mode does not exist. Exiting." << endl; exit(0); }
-
-    if(include_Pol) r+=".w_Pol";
-
-    r+=add;
-
-    return r;
+    nS = 0.96;
+    n_run = 0;
+    k0_Mpc = 0.05;
+    A_zeta = 2.1e-9;
 }
 
-//==================================================================================================
+power_spectrum::power_spectrum(double nS_in, double n_run_in, double k0_Mpc_in, double A_zeta_in)
+{
+    nS = nS_in;
+    n_run = n_run_in;
+    k0_Mpc = k0_Mpc_in;
+    A_zeta = A_zeta_in;
+}
+
+power_spectrum::~power_spectrum(){}
+
+void power_spectrum::set_power_spectrum(double nS_in, double n_run_in, double k0_Mpc_in, double A_zeta_in)
+{
+    nS = nS_in;
+    n_run = n_run_in;
+    k0_Mpc = k0_Mpc_in;
+    A_zeta = A_zeta_in;
+}
+
+double power_spectrum::eval(double k)
+{
+    //if(k<=1.0/const_Mpc) return 2.0*PI2*1.0e-20*pow(k/k0, nS-1.0+n_run*0.5*log(k/k0))/k/k/k;
+    return 2.0*PI2*A_zeta*pow(k/k0_Mpc, nS-1.0+n_run*0.5*log(k/k0_Mpc))/k/k/k;
+}
+
+
+//============================================================================//
+//============================ Anisotropies Class ============================//
+//============================================================================//
+
+//============================================================================//
 // Constructors and Destructors
-//==================================================================================================
 Anisotropies::Anisotropies(){}
 
 Anisotropies::Anisotropies(double k_in, Cosmos cosmos)
@@ -123,119 +142,26 @@ Anisotropies::~Anisotropies()
     free_spline_JC(mem_index_eta);
 }
 
-//==================================================================================================
-// some cosmological functions
-//==================================================================================================
-double Anisotropies::eta_spl(double z){ return exp(calc_spline_JC(log(1.0/(1.0+z)), mem_index_eta)); }
-double Anisotropies::kD_spl(double z){ return exp(calc_spline_JC(log(1.0/(1.0+z)), mem_index_kD)); }
 
-double Anisotropies::Phi_f(double z, double k)
+//============================================================================//
+// Setting functions
+void Anisotropies::set_perturbation_mode(int mode)
 {
-    double keta3=k*eta_spl(z)/sqrt(3.0);
+    if(mode<0 || mode>6){ throw_error("Anisotropies::set_perturbation_mode",
+                                      "Invalid perturbation mode"); }
 
-    double C=0.5; // 2*C==xi in WMAP papers
-    double R_Nu=cosm->R_Nu(1.0e+16);
-    double Psi=20.0*C/(15.0+4.0*R_Nu);
-    double Phi0=-(1.0+0.4*R_Nu)*Psi;
+    pert_mode=mode;
 
-    if(fabs(keta3)<5.0e-5) return Phi0*(1.0-keta3*keta3/10.0*(1.0-keta3*keta3/28.0));
-    return 3.0*Phi0*(sin(keta3)-keta3*cos(keta3))/keta3/keta3/keta3;
-}
-
-double Anisotropies::dphi_f_dz(double z, double k)
-{
-    double keta3 = k*eta_spl(z)/sqrt(3.0);
-    double keta = k*eta_spl(z);
-
-    double C=0.5; // 2*C==xi in WMAP papers
-    double R_Nu=cosm->R_Nu(1.0e+16);
-    double Psi=20.0*C/(15.0+4.0*R_Nu);
-    double Phi0=-(1.0+0.4*R_Nu)*Psi;
-
-    return cosm->deta_dz(z)*3.0*k*Phi0*(9.0*keta*cos(keta3)+sqrt(3.0)*(-9+keta*keta)*sin(keta3))/keta/keta/keta/keta;
-}
-
-double Anisotropies::Theta0_f(double z, double k)
-{
-    double rs=cosm->r_s(z), Diff=exp(-pow(k/kD_spl(z), 2));
-
-    if(pert_mode==0)
-    {
-        double C=0.5; // 2*C==xi in WMAP papers
-        double R_Nu=cosm->R_Nu(z);
-        double Psi=20.0*C/(15.0+4.0*R_Nu);
-        double Theta0_0=fabs(Psi/2.0);
-
-        return 3.0*Theta0_0*cos(k*rs)*Diff;
-    }
-    else if(pert_mode==1 || pert_mode==2)
-    {
-        double R_Nu=cosm->R_Nu(z);
-        double k_eq=cosm->k_eq();
-        double fac=cosm->Get_O_b()/cosm->Get_O_m();
-        if(pert_mode==2) fac=cosm->Get_O_DM()/cosm->Get_O_m();
-
-        return -fac*sqrt(6.0)/4.0*(k_eq/k)*(1.0-4.0/15.0*R_Nu)*sin(k*rs)*Diff;
-    }
-    else if(pert_mode==3)
-    {
-        double R_Nu=cosm->R_Nu(z);
-
-        return -2.0/5.0*R_Nu/(1.0-R_Nu)/(1.0+3.0/5.0*R_Nu)*cos(k*rs)*Diff;
-    }
-
-    return 0;
-}
-
-double Anisotropies::Theta1_f(double z, double k)
-{
-    double rs=cosm->r_s(z), Diff=exp(-pow(k/kD_spl(z), 2));
-
-    double C=0.5; // 2*C==xi in WMAP papers
-    double R_Nu=cosm->R_Nu(1.0e+16);
-    double Psi=20.0*C/(15.0+4.0*R_Nu);
-    double Theta0_0=fabs(Psi/2.0);
-
-    return sqrt(3.0)*Theta0_0*sin(k*rs)*Diff;
-}
-
-double Anisotropies::Theta2_f(double z, double k)
-{
-    double taud=cosm->dtau_deta(z);
-
-    return 4.0/9.0*k/taud*Theta1_f(z, k);
-}
-
-double Anisotropies::Theta0_f_crossing(double z, double k)
-{
-     return -2.0*10.0/(15.0+4.0*cosm->R_Nu(1e10))/4.0 - Phi_f(z,k) + Phi_f(1e10,k);
-}
-
-double Anisotropies::P_zeta(double k)
-{
-    //if(k<=1.0/const_Mpc) return 2.0*PI2*1.0e-20*pow(k/k0, nS-1.0+n_run*0.5*log(k/k0))/k/k/k;
-
-    return 2.0*PI2*A_zeta*pow(k/k0, nS-1.0+n_run*0.5*log(k/k0))/k/k/k;
-}
-
-void Anisotropies::set_power_spectrum(double nS_in, double nrun_in,
-                                      double k0_in, double A_zeta_in)
-{
-    nS = nS_in;
-    n_run = nrun_in;
-    k0 = k0_in/const_Mpc;
-    A_zeta = A_zeta_in;
     return;
 }
 
-double Anisotropies::Snew_approx(double z, double k)
+void Anisotropies::set_power_spectrum(double nS_in, double nrun_in, double k0_in, double A_zeta_in)
 {
-    return 4*Theta0_f_crossing(z,k)*dphi_f_dz(z,k);
+    P_zeta.set_power_spectrum(nS_in, nrun_in, k0_in, A_zeta_in);
 }
 
-//==================================================================================================
+//============================================================================//
 // definition of ODE system
-//==================================================================================================
 void glob_ODEdef_anisotropies(int *neq, double *z, double *y, double *f, int col, void *p)
 {
     Anisotropies *d=(Anisotropies *)p;
@@ -243,33 +169,6 @@ void glob_ODEdef_anisotropies(int *neq, double *z, double *y, double *f, int col
     return;
 }
 
-//==================================================================================================
-void Anisotropies::update_Anisotropy_z_data(double z, Anisotropy_z_data &Az)
-{
-    if(Az.zv!=z)
-    {
-        Az.zv=z;
-        Az.Hz=cosm->H(z);
-        Az.a=1.0/(1.0+z);
-        Az.Hc=Az.a*Az.Hz/const_cl;
-        Az.kappa=FOURPI*const_G*pow(Az.a/const_cl, 2);
-        Az.R=cosm->R_bg(z);
-        Az.dtau_deta=-cosm->dtau_deta(z);
-        Az.eta=eta_spl(z);
-        Az.deta_dz=cosm->deta_dz(z);
-        Az.rho_dm=cosm->rho_dm(z);
-        Az.rho_b=cosm->rho_baryon(z);
-        Az.rho_g=cosm->rho_gamma(z);
-        Az.rho_Nu=cosm->rho_Nu(z);
-        Az.sig_s2=pow(cosm->c_sb(z), 2);
-        Az.TCMB=cosm->TCMB(z);
-        Az.NH=cosm->NH(z);
-    }
-
-    return;
-}
-
-//==================================================================================================
 void Anisotropies::compute_jacobian(int *neq, double *z, double *y, double *f, int col,
                                     double kv, Anisotropy_z_data &Az)
 {
@@ -652,7 +551,6 @@ void Anisotropies::compute_jacobian(int *neq, double *z, double *y, double *f, i
     return;
 }
 
-//==================================================================================================
 void Anisotropies::ODE_evaluation(int *neq, double *z, double *y, double *f, int col,
                                   double kv, Anisotropy_z_data &Az)
 {
@@ -779,7 +677,6 @@ void Anisotropies::ODE_evaluation(int *neq, double *z, double *y, double *f, int
     return;
 }
 
-//==================================================================================================
 void Anisotropies::ODEdef_anisotropies(int *neq, double *z, double *y, double *f, int col,
                                        double kv, Anisotropy_z_data &Az)
 {
@@ -808,19 +705,135 @@ void Anisotropies::ODEdef_anisotropies(int *neq, double *z, double *y, double *f
     return;
 }
 
-//==================================================================================================
-// [TODO] [TKITE] Better place for this?
-double func_kval(double logkv, void *pars)
+void Anisotropies::update_Anisotropy_z_data(double z, Anisotropy_z_data &Az)
 {
-    Integral_data_k *d=(Integral_data_k *)pars;
-    d->kvals.push_back(exp(logkv));
+    if(Az.zv!=z)
+    {
+        Az.zv=z;
+        Az.Hz=cosm->H(z);
+        Az.a=1.0/(1.0+z);
+        Az.Hc=Az.a*Az.Hz/const_cl;
+        Az.kappa=FOURPI*const_G*pow(Az.a/const_cl, 2);
+        Az.R=cosm->R_bg(z);
+        Az.dtau_deta=-cosm->dtau_deta(z);
+        Az.eta=eta_spl(z);
+        Az.deta_dz=cosm->deta_dz(z);
+        Az.rho_dm=cosm->rho_dm(z);
+        Az.rho_b=cosm->rho_baryon(z);
+        Az.rho_g=cosm->rho_gamma(z);
+        Az.rho_Nu=cosm->rho_Nu(z);
+        Az.sig_s2=pow(cosm->c_sb(z), 2);
+        Az.TCMB=cosm->TCMB(z);
+        Az.NH=cosm->NH(z);
+    }
 
-    return 1.0;
+    return;
+}
+//============================================================================//
+// Spline access functions
+double Anisotropies::eta_spl(double z)
+{
+    return exp(calc_spline_JC(log(1.0/(1.0+z)), mem_index_eta));
 }
 
-//==================================================================================================
-// New solver that works a single kmode, and just updates a solver info (no output here)
-//==================================================================================================
+double Anisotropies::kD_spl(double z)
+{
+    return exp(calc_spline_JC(log(1.0/(1.0+z)), mem_index_kD));
+}
+
+
+//============================================================================//
+// Some cosmological functions
+double Anisotropies::Phi_f(double z, double k)
+{
+    double keta3=k*eta_spl(z)/sqrt(3.0);
+
+    double C=0.5; // 2*C==xi in WMAP papers
+    double R_Nu=cosm->R_Nu(1.0e+16);
+    double Psi=20.0*C/(15.0+4.0*R_Nu);
+    double Phi0=-(1.0+0.4*R_Nu)*Psi;
+
+    if(fabs(keta3)<5.0e-5) return Phi0*(1.0-keta3*keta3/10.0*(1.0-keta3*keta3/28.0));
+    return 3.0*Phi0*(sin(keta3)-keta3*cos(keta3))/keta3/keta3/keta3;
+}
+
+double Anisotropies::dphi_f_dz(double z, double k)
+{
+    double keta3 = k*eta_spl(z)/sqrt(3.0);
+    double keta = k*eta_spl(z);
+
+    double C=0.5; // 2*C==xi in WMAP papers
+    double R_Nu=cosm->R_Nu(1.0e+16);
+    double Psi=20.0*C/(15.0+4.0*R_Nu);
+    double Phi0=-(1.0+0.4*R_Nu)*Psi;
+
+    return cosm->deta_dz(z)*3.0*k*Phi0*(9.0*keta*cos(keta3)+sqrt(3.0)*(-9+keta*keta)*sin(keta3))/keta/keta/keta/keta;
+}
+
+double Anisotropies::Theta0_f(double z, double k)
+{
+    double rs=cosm->r_s(z), Diff=exp(-pow(k/kD_spl(z), 2));
+
+    if(pert_mode==0)
+    {
+        double C=0.5; // 2*C==xi in WMAP papers
+        double R_Nu=cosm->R_Nu(z);
+        double Psi=20.0*C/(15.0+4.0*R_Nu);
+        double Theta0_0=fabs(Psi/2.0);
+
+        return 3.0*Theta0_0*cos(k*rs)*Diff;
+    }
+    else if(pert_mode==1 || pert_mode==2)
+    {
+        double R_Nu=cosm->R_Nu(z);
+        double k_eq=cosm->k_eq();
+        double fac=cosm->Get_O_b()/cosm->Get_O_m();
+        if(pert_mode==2) fac=cosm->Get_O_DM()/cosm->Get_O_m();
+
+        return -fac*sqrt(6.0)/4.0*(k_eq/k)*(1.0-4.0/15.0*R_Nu)*sin(k*rs)*Diff;
+    }
+    else if(pert_mode==3)
+    {
+        double R_Nu=cosm->R_Nu(z);
+
+        return -2.0/5.0*R_Nu/(1.0-R_Nu)/(1.0+3.0/5.0*R_Nu)*cos(k*rs)*Diff;
+    }
+
+    return 0;
+}
+
+double Anisotropies::Theta1_f(double z, double k)
+{
+    double rs=cosm->r_s(z), Diff=exp(-pow(k/kD_spl(z), 2));
+
+    double C=0.5; // 2*C==xi in WMAP papers
+    double R_Nu=cosm->R_Nu(1.0e+16);
+    double Psi=20.0*C/(15.0+4.0*R_Nu);
+    double Theta0_0=fabs(Psi/2.0);
+
+    return sqrt(3.0)*Theta0_0*sin(k*rs)*Diff;
+}
+
+double Anisotropies::Theta2_f(double z, double k)
+{
+    double taud=cosm->dtau_deta(z);
+
+    return 4.0/9.0*k/taud*Theta1_f(z, k);
+}
+
+double Anisotropies::Theta0_f_crossing(double z, double k)
+{
+     return -2.0*10.0/(15.0+4.0*cosm->R_Nu(1e10))/4.0 - Phi_f(z,k) + Phi_f(1e10,k);
+}
+
+double Anisotropies::Snew_approx(double z, double k)
+{
+    return 4*Theta0_f_crossing(z,k)*dphi_f_dz(z,k);
+}
+
+
+//============================================================================//
+// Main solver function
 void Anisotropies::solve_anisotropy(vector<double> zoutput,
                                     vector<Aniso_solution_data> &data_out,
                                     int n_g, int n_N,
@@ -863,6 +876,7 @@ void Anisotropies::solve_anisotropy(vector<double> zoutput,
     ODE_Solver_data ODE_Solver_info;
 
     Sz.neq = neq;
+    tols.neq = neq;
 
     //Initialize solutions and derivatives
     Sz.y .resize(neq, 0.0);
@@ -881,8 +895,6 @@ void Anisotropies::solve_anisotropy(vector<double> zoutput,
     double dzmax_fac=0.2, dzmin_fac=1.0e-5; //[TODO] put these in precision ifile!
     double zin=zoutput[0];
     int maxorder=6;
-    // This integer is 0 for superhorizon modes, 1 for active evolution, and 2 for fully damped
-    int evolution_stage = 0;
 
     //==============================================================================================
     // Initialise perturbation
@@ -890,6 +902,12 @@ void Anisotropies::solve_anisotropy(vector<double> zoutput,
     Sz.z=zin;
     define_initial_conditions(zin, kv*eta_spl(zin), &(Sz.y[0]), neq);
     update_Anisotropy_z_data(zin, Az);
+
+    ODE_Solver_info.reset_Solver_Info();
+    ODE_Solver_set_up_solution_and_memory(Sz, tols,
+                                          ODE_Solver_info,
+                                          glob_ODEdef_anisotropies,
+                                          num_jac);
 
     data_out.push_back( Aniso_solution_data(Sz, *this) );
 
@@ -903,43 +921,12 @@ void Anisotropies::solve_anisotropy(vector<double> zoutput,
         //================================================================================
         // do time-step
         //================================================================================
-        if (evolution_stage == 0)
-        {
-            Sz.z=ze;
-            define_initial_conditions(ze, kv*eta_spl(ze), &(Sz.y[0]), neq);
-            update_Anisotropy_z_data(ze, Az);
+        ODE_Solver_Solve_history_PDE_ODE_OAE(zin, ze,
+                                             dzmin_fac*fabs(ze-zin),
+                                             dzmax_fac*fabs(ze-zin),
+                                             Sz, ODE_Solver_info,
+                                             neq, 0, maxorder);
 
-            if (true)//(kv*cosm->r_s(ze) > 0.005)
-            {
-                evolution_stage++;
-                ODE_Solver_info.reset_Solver_Info();
-                ODE_Solver_set_up_solution_and_memory(Sz, tols,
-                                                      ODE_Solver_info,
-                                                      glob_ODEdef_anisotropies,
-                                                      num_jac);
-                if (verbosity > 0) cout << "Mode entered at z=" << ze << endl;
-            }
-        }
-        else if (evolution_stage == 1)
-        {
-            ODE_Solver_Solve_history_PDE_ODE_OAE(zin, ze,
-                                                 dzmin_fac*fabs(ze-zin),
-                                                 dzmax_fac*fabs(ze-zin),
-                                                 Sz, ODE_Solver_info,
-                                                 neq, 0, maxorder);
-
-            if (false)//(ze>2000 && kv > 3*cosm->k_D(ze))
-            {
-                evolution_stage++;
-                Sz.y[index_gamma+0] = 0;
-                if (verbosity > 0) cout << "Mode fully damped at z=" << ze << endl;
-            }
-        }
-        else
-        {
-            Sz.z=ze;
-            update_Anisotropy_z_data(ze, Az);
-        }
 
         data_out.push_back( Aniso_solution_data(Sz, *this) );
 
@@ -974,6 +961,7 @@ void Anisotropies::solve_anisotropy(vector<double> zoutput,
 
 
 //==================================================================================================
+// Functions to be implemented!
 /*
 void Anisotropies::compute_approximations(string path, double zs, double ze)
 {
@@ -1209,9 +1197,9 @@ void Anisotropies :: compute_mu_y_estimates(double zmuy, double nS_l, double nS_
 }
 */
 
-//==================================================================================================
-// Functions for Aniso_solution_data
-//==================================================================================================
+//============================================================================//
+//============================= Analysis Classes =============================//
+//============================================================================//
 Aniso_solution_data::Aniso_solution_data(const ODE_solver_Solution &S_sol, Anisotropies &Aniso)
 {
     k = Aniso.kv;
@@ -1230,9 +1218,6 @@ Aniso_solution_data::Aniso_solution_data(const ODE_solver_Solution &S_sol, Aniso
                     Nu.push_back(S_sol.y[Aniso.get_index_Nu()+i]);
 
     psi = Aniso.Az.Psi_m_Phi + phi;
-
-    ns = Aniso.Get_nS();
-    nrun = Aniso.Get_nrun();
 
     // Phi' from Jacobian
     double del_rho_m0 = Aniso.Az.rho_dm*delta_dm + Aniso.Az.rho_b*delta_b;
@@ -1312,8 +1297,6 @@ string Aniso_solution_data::get_data_sstream(int mult_to_show)
     return rVal.str();
 }
 
-// This function creates a header that will make axis labels in python much easier
-// The code is laid out in many lines to later add true/false flags easily
 string Aniso_solution_data::generate_header(int mult_to_show)
 {
     stringstream rVal;
@@ -1342,7 +1325,6 @@ string Aniso_solution_data::generate_header(int mult_to_show)
     return rVal.str();
 }
 
-// Returns the Sac at a given z for a given k
 double Aniso_solution_data::Sac()
 {
     double dum = 3.0*pow(Theta[1]-v_b/3.0, 2);
@@ -1373,19 +1355,9 @@ integrated_quantity_base::integrated_quantity_base(vector<double> zvec_in,
     cosm = cosm_in;
 }
 
-double integrated_quantity_base::P_zeta(double k_in)
+void integrated_quantity_base::set_power_spectrum(double ns_in, double nrun_in, double k0_in, double A_zeta_in)
 {
-    return 2.0*PI2*A_zeta*pow(k_in/k0, ns-1.0+nrun*0.5*log(k_in/k0))/k_in/k_in/k_in;
-}
-
-void integrated_quantity_base::set_power_spectrum(double ns_in, double nrun_in,
-                                                  double k0_in, double A_zeta_in)
-{
-    ns = ns_in;
-    nrun = nrun_in;
-    k0 = k0_in/const_Mpc;
-    A_zeta = A_zeta_in;
-    return;
+    P_zeta.set_power_spectrum(ns_in, nrun_in, k0_in, A_zeta_in);
 }
 
 void integrated_quantity_base::add_run(vector<Aniso_solution_data> entry, int index)
@@ -1419,7 +1391,7 @@ void integrated_quantity_base::perform_k_integration()
                                       integrated_quantity_base *d = (integrated_quantity_base *)pars;
                                       double k = d->IDk.kvals[d->k_ind];
                                       double rVal = d->raw_vals[d->k_ind][d->z_ind];
-                                      rVal *= FOURPI*d->P_zeta(k)*pow(k/TWOPI, 3);
+                                      rVal *= FOURPI*d->P_zeta.eval(k)*pow(k/TWOPI, 3);
                                       d->k_ind++;
                                       return rVal;
                                   },
@@ -1617,7 +1589,7 @@ void Aniso_heating_controller::fill_with_TC(double zmin)
     z_ind=0;
     while(zvec[z_ind] > zmin && z_ind < (int)zvec.size())
     {
-        k_integrated_vals[z_ind] = A_zeta*heat_approx(zvec[z_ind], ns, cosm);
+        k_integrated_vals[z_ind] = P_zeta.A_zeta*heat_approx(zvec[z_ind], P_zeta.nS, cosm);
         z_ind++;
     }
 
@@ -1710,8 +1682,8 @@ void Aniso_Snew_controller::fill_with_TC(double zmin)
     z_ind=0;
     while(zvec[z_ind] > zmin && z_ind < (int)zvec.size())
     {
-        k_integrated_vals[z_ind] = A_zeta*Snew_approx(zvec[z_ind], ns, cosm);
-        //k_integrated_vals[z_ind] = 1.0*Snew_approx(zvec[z_ind], ns, cosm);
+        k_integrated_vals[z_ind] = P_zeta.A_zeta*Snew_approx(zvec[z_ind], P_zeta.nS, cosm);
+        //k_integrated_vals[z_ind] = 1.0*Snew_approx(zvec[z_ind], P_zeta.nS, cosm);
         z_ind++;
     }
 
@@ -1824,7 +1796,7 @@ void Aniso_sing_controller::analytic_approx_comp(string name)
     Anisotropies Aniso(solution_data[0].get_k(), local_cosm_copy);
     Aniso.set_power_spectrum(0.96, 0, 0.05, 2.1e-9);
     Aniso.set_perturbation_mode(0);
-    Aniso.set_verbosity_anisotropy(-1);
+    Aniso.set_verbosity(-1);
     Aniso.kv = solution_data[0].get_k();
 
     ofstream ofile;

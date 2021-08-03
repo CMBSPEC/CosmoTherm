@@ -22,18 +22,22 @@ using namespace ODE_solver;
 
 double func_kval(double logkv, void *pars);
 
-//==================================================================================================
+//============================================================================//
 // Forward declare all classes/structs
 class Aniso_solution_data;
+class power_spectrum;
 struct Integral_data_k;
 struct Anisotropy_z_data;
-struct Anisotropy_z_data_ODE_Solver;
 class Anisotropies;
 class Aniso_solution_data;
 class Aniso_heating_controller;
 class Aniso_sing_controller;
-//==================================================================================================
+//============================================================================//
 
+
+//============================================================================//
+//======================== Trivial Component Classes =========================//
+//============================================================================//
 struct Integral_data_k
 {
     vector<double> kvals;
@@ -64,17 +68,29 @@ struct Anisotropy_z_data
     double TCMB, NH;
 };
 
-struct Anisotropy_z_data_ODE_Solver
+struct power_spectrum
 {
-    double kv;
-    Anisotropy_z_data Az;
+    double nS, n_run, k0_Mpc, A_zeta;
+
+    power_spectrum();
+
+    power_spectrum(double nS_in, double n_run_in, double k0_in, double A_zeta_in);
+
+    ~power_spectrum();
+
+    void set_power_spectrum(double nS_in, double n_run_in, double k0_in, double A_zeta_in);
+
+    double eval(double k);
 };
 
+
+//============================================================================//
+//============================ Main Solver Class =============================//
+//============================================================================//
 class Anisotropies
 {
 
 private:
-    double nS, n_run, k0, A_zeta, Amplitude;
     int index_Nu, index_gamma, index_gamma_P, index_rec, index_mu, index_y;
     int n_Nu, n_gamma, n_gamma_P, n_rec, n_mu, n_y;
     int mem_index_eta, mem_index_kD;
@@ -102,6 +118,7 @@ private:
                         double kv, Anisotropy_z_data &Az);
 
 public:
+    power_spectrum P_zeta;
     double kv;
     Anisotropy_z_data Az;
 
@@ -114,9 +131,8 @@ public:
     ~Anisotropies();
 
     void set_perturbation_mode(int mode); // mode == 0..2
-    void set_power_spectrum(double nS, double n_run, double k0, double A_zeta=1.0);
-    string define_name(string add);
-    void set_verbosity_anisotropy(int verb){ verbosity = verb; }
+    void set_power_spectrum(double nS, double n_run, double k0, double A_zeta);
+    void set_verbosity(int verb){ verbosity = verb; }
     void show();
 
     //==============================================================================================
@@ -134,7 +150,6 @@ public:
     //==============================================================================================
     Cosmos local_cosm_copy;
     Cosmos *cosm;
-    double P_zeta(double k);
     //
     double Phi_f(double z, double k);
     double dphi_f_dz(double z, double k);
@@ -144,10 +159,6 @@ public:
     double Theta0_f_crossing(double z, double k);
     double Snew_approx(double z, double k);
     //
-    double Get_nS(){ return nS; }
-    double Get_nrun(){ return n_run; }
-    void Set_nS(double val){ nS=val; return; }
-    void Set_nrun(double val){ n_run=val; return; }
 
     double eta_spl(double z);
     double kD_spl(double z);
@@ -172,6 +183,10 @@ public:
     //void compute_mu_y_estimates(double zmuy, double nS_l, double nS_u, double Ax);
 };
 
+
+//============================================================================//
+//=========================== Simple Bridge Class ============================//
+//============================================================================//
 class Aniso_solution_data
 {
     /*
@@ -236,6 +251,10 @@ class Aniso_solution_data
     string get_data_sstream(int mult_to_show);
 };
 
+
+//============================================================================//
+//=========================== Analysis Controllers ===========================//
+//============================================================================//
 class Aniso_sing_controller
 {
     /*
@@ -285,16 +304,16 @@ class integrated_quantity_base
     vector<double> zvec;
     Integral_data_k IDk;
     Cosmos cosm;
-    double ns, nrun, k0, A_zeta;
     vector<double> k_integrated_vals;
     vector<double> z_integrated_vals;
     // Main data here in format data[k][z]
     vector<vector<double> > raw_vals;
 
     // Physics functions
-    double P_zeta(double k_in);
+    double P_zeta_eval(double k_in);
 
     public:
+    power_spectrum P_zeta;
     // Some indices for ease of integrating
     int z_ind, k_ind;
     // Constructors
