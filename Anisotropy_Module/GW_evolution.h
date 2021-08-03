@@ -161,12 +161,15 @@ struct GW_macro_args
     int zpts, kpts;
     bool gstar, today, precision_damping;
     string path, addname;
+    Cosmos *cosm;
 
     GW_macro_args();
 
-    GW_macro_args(Parameters_from_initfile params);
+    GW_macro_args(Parameters_from_initfile params, Cosmos *cosmos);
 
     void set_args(Parameters_from_initfile params);
+
+    void set_cosmology(Cosmos *cosmos);
 
     void show();
 };

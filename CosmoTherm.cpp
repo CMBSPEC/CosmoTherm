@@ -858,7 +858,7 @@ int main(int narg, char *args[])
     //=======================================================================================
     else if(parameters.runmode=="GW_transfer")
     {
-        GW_macro_args args(parameters);
+        GW_macro_args args(parameters, &cosmos);
         args.gstar = false;
         args.today = false;
         args.precision_damping = true;
@@ -868,7 +868,7 @@ int main(int narg, char *args[])
 
     else if(parameters.runmode=="GW_transfer_today")
     {
-        GW_macro_args args(parameters);
+        GW_macro_args args(parameters, &cosmos);
         args.gstar = false;
         args.precision_damping = false;
 
@@ -878,7 +878,7 @@ int main(int narg, char *args[])
 
     else if(parameters.runmode=="GW_transfer_grid")
     {
-        GW_macro_args args(parameters);
+        GW_macro_args args(parameters, &cosmos);
         args.gstar = false;
         args.today = true;
         args.precision_damping = false;
@@ -888,7 +888,7 @@ int main(int narg, char *args[])
 
     else if(parameters.runmode=="GW_transfer_gstar")
     {
-        GW_macro_args args(parameters);
+        GW_macro_args args(parameters, &cosmos);
         args.precision_damping = true;
 
         GW_gstar_macro(args);
@@ -896,7 +896,7 @@ int main(int narg, char *args[])
 
     else if(parameters.runmode=="GW_transfer_damping")
     {
-        GW_macro_args args(parameters);
+        GW_macro_args args(parameters, &cosmos);
         args.gstar = true;
         args.precision_damping = true;
 
@@ -905,7 +905,7 @@ int main(int narg, char *args[])
 
     else if(parameters.runmode=="GW_fnu0")
     {
-        GW_macro_args args(parameters);
+        GW_macro_args args(parameters, &cosmos);
         args.gstar = false;
         args.today = false;
         args.precision_damping = true;

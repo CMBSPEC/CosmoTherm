@@ -25,7 +25,6 @@
 #include "saikawa_shirai_gstar.h"
 
 extern void print_message(string str);
-//extern Cosmos cosmos;
 
 using namespace std;
 using namespace ODE_solver;
@@ -1010,7 +1009,7 @@ GW_macro_args::GW_macro_args()
     addname = "GW.";
 }
 
-GW_macro_args::GW_macro_args(Parameters_from_initfile params)
+GW_macro_args::GW_macro_args(Parameters_from_initfile params, Cosmos *cosmos)
 {
     kval = params.kmin;
     kmin = params.kmin;
@@ -1022,6 +1021,7 @@ GW_macro_args::GW_macro_args(Parameters_from_initfile params)
     gstar = false;
     today = false;
     precision_damping = false;
+    cosm = cosmos;
 }
 
 void GW_macro_args::set_args(Parameters_from_initfile params)
@@ -1033,6 +1033,11 @@ void GW_macro_args::set_args(Parameters_from_initfile params)
     kpts = params.kpts;
     path =  params.path;
     addname =  "GW." + params.addname;
+}
+
+void GW_macro_args::set_cosmology(Cosmos *cosmos)
+{
+    cosm = cosmos;
 }
 
 void GW_macro_args::show()
@@ -1060,7 +1065,7 @@ void GW_sing_macro(GW_macro_args args)
 
     args.show();
 
-    GW_obj->init(cosmos, args.zpts, args.kval, args.today);
+    GW_obj->init(*args.cosm, args.zpts, args.kval, args.today);
 
     //GW_obj->write_debug_file(args.path + "debug" + args.addname);
     GW_obj->solve_till_convergence();
@@ -1087,7 +1092,7 @@ void GW_today_macro(GW_macro_args args)
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for ordered default(none), schedule(dynamic,1), \
-    shared(cout, cosmos, kvec, h_vec, hprime_vec, h_damp_vec, hprime_damp_vec, GW_solvers, args)
+    shared(cout, kvec, h_vec, hprime_vec, h_damp_vec, hprime_damp_vec, GW_solvers, args)
 #endif
     for (int i=0; i<(int)kvec.size(); i++)
     {
@@ -1099,7 +1104,7 @@ void GW_today_macro(GW_macro_args args)
         GW_obj->include_gstar = args.gstar;
         GW_obj->set_precision_damping_params(args.precision_damping);
 
-        GW_obj->init(cosmos, args.zpts, kvec[i], true);
+        GW_obj->init(*args.cosm, args.zpts, kvec[i], true);
         GW_obj->solve_till_convergence();
 
         h_vec[i] = GW_obj->free_h_vals[args.zpts-1];
@@ -1155,7 +1160,7 @@ void GW_today_env_macro(GW_macro_args args)
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for ordered default(none), schedule(dynamic,1), \
-    shared(cout, cosmos, kvec, h_vec, hprime_vec, h_damp_vec, hprime_damp_vec, GW_solvers, args)
+    shared(cout, kvec, h_vec, hprime_vec, h_damp_vec, hprime_damp_vec, GW_solvers, args)
 #endif
     for (int i=0; i<(int)kvec.size(); i++)
     {
@@ -1163,7 +1168,7 @@ void GW_today_env_macro(GW_macro_args args)
             cout << i+1 << "/" << kvec.size() << endl;
 
         GW_evol* GW_obj = &GW_solvers[omp_get_thread_num()];
-        GW_obj->init(cosmos, args.zpts, kvec[i], 0.001/kvec[i], min(cosmos.eta(0.0)/const_Mpc + 24.0*PI/kvec[i], 18000));
+        GW_obj->init(*args.cosm, args.zpts, kvec[i], 0.001/kvec[i], min(args.cosm->eta(0.0)/const_Mpc + 24.0*PI/kvec[i], 18000));
         GW_obj->solve_till_convergence();
 
         GW_obj->set_envelope_spline(GW_obj->free_h_vals);
@@ -1220,7 +1225,7 @@ void GW_grid_macro(GW_macro_args args)
     GW_evol* GW_solvers = new GW_evol[omp_get_max_threads()];
 
 #ifdef OPENMP_ACTIVATED
-#pragma omp parallel for ordered default(none), schedule(dynamic,1), shared(cout, args, cosmos, kvec, GW_solvers)
+#pragma omp parallel for ordered default(none), schedule(dynamic,1), shared(cout, args, kvec, GW_solvers)
 #endif
     for (int i=0; i<(int)kvec.size(); i++)
     {
@@ -1232,7 +1237,7 @@ void GW_grid_macro(GW_macro_args args)
         GW_obj->include_gstar = args.gstar;
         GW_obj->set_precision_damping_params(args.precision_damping);
 
-        GW_obj->init(cosmos, args.zpts, kvec[i], args.today);
+        GW_obj->init(*args.cosm, args.zpts, kvec[i], args.today);
         GW_obj->solve_till_convergence();
         GW_obj->write_reduced_output(args.path + "k" + int_to_string(i) + "." + args.addname);
         GW_obj->write_run_json(args.path + "k" + int_to_string(i) + "." + args.addname);
@@ -1258,7 +1263,7 @@ void GW_gstar_macro(GW_macro_args args)
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for ordered default(none), schedule(dynamic,1), \
-    shared(cout, args, cosmos, kvec, gstar_off_free, gstar_off_damped, gstar_on_free, gstar_on_damped, GW_solvers)
+    shared(cout, args, kvec, gstar_off_free, gstar_off_damped, gstar_on_free, gstar_on_damped, GW_solvers)
 #endif
   for (int i=0; i<(int)kvec.size(); i++)
   {
@@ -1268,12 +1273,12 @@ void GW_gstar_macro(GW_macro_args args)
       GW_evol* GW_obj_on = &GW_solvers[2*omp_get_thread_num()];
       GW_obj_on->include_gstar = true;
       GW_obj_on->set_precision_damping_params(args.precision_damping);
-      GW_obj_on->init(cosmos, args.zpts, kvec[i], 0.001/kvec[i], 107.0/kvec[i]);
+      GW_obj_on->init(*args.cosm, args.zpts, kvec[i], 0.001/kvec[i], 107.0/kvec[i]);
 
       GW_evol* GW_obj_off = &GW_solvers[2*omp_get_thread_num()+1];
       GW_obj_off->include_gstar = false;
       GW_obj_off->set_precision_damping_params(args.precision_damping);
-      GW_obj_off->init(cosmos, args.zpts, kvec[i], 0.001/kvec[i], 107.0/kvec[i]);
+      GW_obj_off->init(*args.cosm, args.zpts, kvec[i], 0.001/kvec[i], 107.0/kvec[i]);
 
       if (kvec[i] > 1.0e+6)
       {
@@ -1353,7 +1358,7 @@ void GW_damping_width_macro(GW_macro_args args)
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for ordered default(none), schedule(dynamic,1), \
-    shared(cout, args, cosmos, kvec, D_vals, GW_solvers, j)
+    shared(cout, args, kvec, D_vals, GW_solvers, j)
 #endif
   for (int i=0; i<(int)kvec.size(); i++)
   {
@@ -1365,7 +1370,7 @@ void GW_damping_width_macro(GW_macro_args args)
       GW_obj->set_precision_damping_params(args.precision_damping);
 
       GW_obj->smooth_damping_width = 1.0*j/10.0;
-      GW_obj->init(cosmos, args.zpts, kvec[i], 0.001/kvec[i], 250.0/kvec[i]);
+      GW_obj->init(*args.cosm, args.zpts, kvec[i], 0.001/kvec[i], 250.0/kvec[i]);
       GW_obj->solve_till_convergence();
       D_vals[i] = GW_obj->get_damping_factor();
   }
@@ -1400,7 +1405,7 @@ void GW_fnu0_macro(GW_macro_args args)
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for ordered default(none), schedule(dynamic,1), \
-    shared(cout, cosmos, fnu0_vec, D_vec, GW_solvers, args)
+    shared(cout, fnu0_vec, D_vec, GW_solvers, args)
 #endif
     for (int i=0; i<(int)fnu0_vec.size(); i++)
     {
@@ -1412,7 +1417,7 @@ void GW_fnu0_macro(GW_macro_args args)
         GW_obj->include_gstar = args.gstar;
         GW_obj->set_precision_damping_params(args.precision_damping);
 
-        GW_obj->init(cosmos, args.zpts, 300.0, args.today);
+        GW_obj->init(*args.cosm, args.zpts, 300.0, args.today);
         GW_obj->f_nu_0 = fnu0_vec[i];
         GW_obj->solve_till_convergence();
 
