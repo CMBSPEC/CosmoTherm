@@ -96,7 +96,8 @@ class Anisotropies
 private:
     int index_Nu, index_gamma, index_gamma_P, index_rec, index_mu, index_y;
     int n_Nu, n_gamma, n_gamma_P, n_rec, n_mu, n_y;
-    int mem_index_eta, mem_index_kD;
+    int mem_index_eta = -1;
+    int mem_index_kD= -1;
 
     int pert_mode = 0;
     int verbosity = 0;
@@ -129,7 +130,10 @@ public:
     // Constructors and Destructors
     //==============================================================================================
     Anisotropies();
+    Anisotropies(Cosmos *cosm_ptr_in);
     Anisotropies(double k_in, Cosmos *cosm_ptr_in);
+    Anisotropies(Parameters_from_initfile params, double k_in, Cosmos *cosm_ptr_in);
+    void init_splines();
 
     ~Anisotropies();
 
@@ -172,10 +176,7 @@ public:
     void ODEdef_anisotropies(int *neq, double *z, double *y, double *f, int col,
                              double kv, Anisotropy_z_data &Az);
 
-    void solve_anisotropy(vector<double> zoutput,
-                          vector<Aniso_solution_data> &data_out,
-                          int n_gamma=4, int n_Nu=4,
-                          bool is_fast=false);
+    void solve_anisotropy(vector<double> zoutput, vector<Aniso_solution_data> &data_out);
 
     // [TODO] [TKITE] Various functions to implement...
     //void compute_approximations(string path, double zs, double ze);

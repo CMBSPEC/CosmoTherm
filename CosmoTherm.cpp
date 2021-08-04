@@ -484,11 +484,6 @@ int main(int narg, char *args[])
         print_message("The chosen run mode is '" + parameters.runmode +"'");
 
     //=======================================================================================
-    // general local variables
-    //=======================================================================================
-    double zstart=parameters.SPDE_pars.zs, zend=parameters.SPDE_pars.ze;
-
-    //=======================================================================================
     // selected outputs
     //=======================================================================================
     //output_tau_ff_Fig(parameters.path+"tau_ff"+parameters.addname, 0.1, 2.0e+5, cosmos);
@@ -645,21 +640,13 @@ int main(int narg, char *args[])
 
         // Even spacing in logz space
         vector<double> zvec(parameters.zpts);
-        init_xarr(zstart, zend, &zvec[0], parameters.zpts, 1, 0);
+        init_xarr(parameters.SPDE_pars.zs, parameters.SPDE_pars.ze, &zvec[0], parameters.zpts, 1, 0);
 
+        Anisotropies *Aniso = new Anisotropies(parameters, parameters.kmin/const_Mpc, &cosmos);
         Aniso_sing_controller *output_controller = new Aniso_sing_controller(zvec, &cosmos);
 
-        // Create Anisotropies object (contains solver methods)
-        Anisotropies *Aniso = new Anisotropies(parameters.kmin/const_Mpc, &cosmos);
-        //Aniso.set_power_spectrum(parameters);
-        Aniso->set_perturbation_mode(parameters.pertmode);
-        Aniso->set_verbosity(parameters.verbosity);
-
         vector<Aniso_solution_data> solution_data;
-        Aniso->solve_anisotropy(output_controller->get_zvec(),
-                                solution_data,
-                                parameters.lmax, parameters.lmax,
-                                false);
+        Aniso->solve_anisotropy(output_controller->get_zvec(), solution_data);
 
         // Add data to output controller
         output_controller->add_run(solution_data, 0);
@@ -688,7 +675,7 @@ int main(int narg, char *args[])
 
         // Even spacing in logz space
         vector<double> zvec(parameters.zpts);
-        init_xarr(zstart, zend, &zvec[0], parameters.zpts, 1, 0);
+        init_xarr(parameters.SPDE_pars.zs, parameters.SPDE_pars.ze, &zvec[0], parameters.zpts, 1, 0);
 
         // Create output controller object (Contains data and all output methods)
         Aniso_heating_controller output_controller(zvec, IDk, &cosmos);
@@ -707,7 +694,7 @@ int main(int narg, char *args[])
 #pragma omp critical
 #endif
             {
-                Aniso=Anisotropies(IDk.kvals[i], &cosmos);
+                Aniso=Anisotropies(parameters, IDk.kvals[i], &cosmos);
             }
             Aniso.set_power_spectrum(parameters);
             Aniso.set_perturbation_mode(parameters.pertmode);
@@ -716,10 +703,7 @@ int main(int narg, char *args[])
             // Create output vector
             vector<Aniso_solution_data> solution_data;
             // Run simulation
-            Aniso.solve_anisotropy(output_controller.get_zvec(),
-                                   solution_data,
-                                   parameters.lmax, parameters.lmax,
-                                   false);
+            Aniso.solve_anisotropy(output_controller.get_zvec(), solution_data);
 
             // Add data to output controller
             output_controller.add_run(solution_data, i);
@@ -758,7 +742,7 @@ int main(int narg, char *args[])
 
         // Even spacing in logz space
         vector<double> zvec(parameters.zpts);
-        init_xarr(zstart, zend, &zvec[0], parameters.zpts, 1, 0);
+        init_xarr(parameters.SPDE_pars.zs, parameters.SPDE_pars.ze, &zvec[0], parameters.zpts, 1, 0);
 
         // Create output controller object (Contains data and all output methods)
         //Aniso_heating_controller output_controller(zvec, IDk, cosmos);
@@ -766,7 +750,7 @@ int main(int narg, char *args[])
         output_controller.set_power_spectrum(parameters);
 
          // Create Anisotropies object (contains solver methods)
-         Anisotropies Aniso = Anisotropies(1.0/const_Mpc, &cosmos);
+         Anisotropies Aniso = Anisotropies(parameters, 1.0/const_Mpc, &cosmos);
          Aniso.set_power_spectrum(parameters);
          Aniso.set_perturbation_mode(parameters.pertmode);
          Aniso.set_verbosity(parameters.verbosity);
@@ -815,7 +799,7 @@ int main(int narg, char *args[])
 
         // Even spacing in logz space
         vector<double> zvec(parameters.zpts);
-        init_xarr(zstart, zend, &zvec[0], parameters.zpts, 1, 0);
+        init_xarr(parameters.SPDE_pars.zs, parameters.SPDE_pars.ze, &zvec[0], parameters.zpts, 1, 0);
 
         Aniso_heating_controller output_controller(zvec, IDk, &cosmos);
         //Aniso_Snew_controller output_controller(zvec, IDk, &cosmos);

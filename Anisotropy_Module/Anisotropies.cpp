@@ -75,7 +75,10 @@ power_spectrum::power_spectrum(double nS_in, double n_run_in, double k0_Mpc_in, 
     A_zeta = A_zeta_in;
 }
 
-power_spectrum::~power_spectrum(){}
+power_spectrum::~power_spectrum()
+{
+    return;
+}
 
 void power_spectrum::set_power_spectrum(double nS_in, double n_run_in, double k0_Mpc_in, double A_zeta_in)
 {
@@ -106,17 +109,56 @@ double power_spectrum::eval(double k)
 
 //============================================================================//
 // Constructors and Destructors
-Anisotropies::Anisotropies(){}
+Anisotropies::Anisotropies()
+{
+    init_splines();
+}
+
+Anisotropies::Anisotropies(Parameters_from_initfile params, double k_in, Cosmos *cosm_ptr_in)
+{
+    n_Nu = params.lmax; n_gamma = params.lmax; n_gamma_P = params.lmax;
+    n_rec = 0; n_mu = 0; n_y = 0;
+    kv = k_in;
+    cosm_ptr = cosm_ptr_in;
+    init_splines();
+
+    set_perturbation_mode(params.pertmode);
+    set_verbosity(params.verbosity);
+}
 
 Anisotropies::Anisotropies(double k_in, Cosmos *cosm_ptr_in)
 {
+    n_Nu = 4; n_gamma = 4; n_gamma_P = 4;
+    n_rec = 0; n_mu = 0; n_y = 0;
     kv = k_in;
+    cosm_ptr = cosm_ptr_in;
+    init_splines();
+}
+
+Anisotropies::Anisotropies(Cosmos *cosm_ptr_in)
+{
+    n_Nu = 4; n_gamma = 4; n_gamma_P = 4;
+    n_rec = 0; n_mu = 0; n_y = 0;
+    kv = 1.0;
+    cosm_ptr = cosm_ptr_in;
+    init_splines();
+}
+
+Anisotropies::~Anisotropies()
+{
+    if (mem_index_kD != -1)
+        free_spline_JC(mem_index_kD);
+    if (mem_index_eta != -1)
+        free_spline_JC(mem_index_eta);
+}
+
+void Anisotropies::init_splines()
+{
+    if (mem_index_kD != -1 && mem_index_eta != -1)
+        return;
 
     mem_index_kD = set_trivial_spline("Anisotropies::kD");
     mem_index_eta = set_trivial_spline("Anisotropies::eta");
-
-    // [TODO] [TKITE] Fix this absolute nonesense
-    cosm_ptr = cosm_ptr_in;
 
     // setup splines for eta and kD
     int n_spline = 10000;
@@ -140,13 +182,6 @@ Anisotropies::Anisotropies(double k_in, Cosmos *cosm_ptr_in)
     eta.clear();
     kD.clear();
 }
-
-Anisotropies::~Anisotropies()
-{
-    free_spline_JC(mem_index_kD);
-    free_spline_JC(mem_index_eta);
-}
-
 
 //============================================================================//
 // Setting functions
@@ -844,10 +879,7 @@ double Anisotropies::Snew_approx(double z, double k)
 
 //============================================================================//
 // Main solver function
-void Anisotropies::solve_anisotropy(vector<double> zoutput,
-                                    vector<Aniso_solution_data> &data_out,
-                                    int n_g, int n_N,
-                                    bool is_fast)
+void Anisotropies::solve_anisotropy(vector<double> zoutput, vector<Aniso_solution_data> &data_out)
 {
     double k_Mpc = kv*const_Mpc;
     cout << " Computing solution for k= " << k_Mpc << " Mpc^-1 " << endl;
@@ -861,12 +893,12 @@ void Anisotropies::solve_anisotropy(vector<double> zoutput,
 
     // Neutrino equations
     index_Nu = neq;
-    n_Nu = (int)max(n_N, 4);
+    n_Nu = (int)max(n_Nu, 4);
     neq += n_Nu;
 
     // Photons equations
     index_gamma = neq;
-    n_gamma = (int)max(n_g, 4);
+    n_gamma = (int)max(n_gamma, 4);
     neq += n_gamma;
 
     // Polarization recombination equations
@@ -947,10 +979,9 @@ void Anisotropies::solve_anisotropy(vector<double> zoutput,
         if(verbosity > 0)
         {
             double k_horizon=1.0/cosm_ptr->r_s(ze);
-            double kD=cosm_ptr->k_D(ze);
             cout << " redshift= " << ze
                  << " sound horizon scale= " << k_horizon*const_Mpc
-                 << " Mpc^-1 and damping scale kD= " << kD*const_Mpc << " Mpc^-1 "
+                 << " Mpc^-1 and damping scale kD= " << kD_spl(ze)*const_Mpc << " Mpc^-1 "
                  << " ( k= " << k_Mpc  << " Mpc^-1 ) "
                  << " phi= " << Sz.y[0]
                  << endl;
