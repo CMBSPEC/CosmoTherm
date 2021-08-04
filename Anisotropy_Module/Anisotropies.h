@@ -13,6 +13,7 @@
 #include <string>
 
 #include "Cosmos.h"
+#include "global_variables.h"
 #include "physical_consts.h"
 #include "ODE_solver.h"
 
@@ -80,6 +81,8 @@ struct power_spectrum
 
     void set_power_spectrum(double nS_in, double n_run_in, double k0_in, double A_zeta_in);
 
+    void set_power_spectrum(Parameters_from_initfile params);
+
     double eval(double k);
 };
 
@@ -126,12 +129,13 @@ public:
     // Constructors and Destructors
     //==============================================================================================
     Anisotropies();
-    Anisotropies(double k_in, Cosmos cosm);
+    Anisotropies(double k_in, Cosmos *cosm_ptr_in);
 
     ~Anisotropies();
 
     void set_perturbation_mode(int mode); // mode == 0..2
     void set_power_spectrum(double nS, double n_run, double k0, double A_zeta);
+    void set_power_spectrum(Parameters_from_initfile params);
     void set_verbosity(int verb){ verbosity = verb; }
     void show();
 
@@ -148,8 +152,7 @@ public:
     //==============================================================================================
     // some cosmological functions
     //==============================================================================================
-    Cosmos local_cosm_copy;
-    Cosmos *cosm;
+    Cosmos *cosm_ptr;
     //
     double Phi_f(double z, double k);
     double dphi_f_dz(double z, double k);
@@ -269,12 +272,11 @@ private:
     vector<double> zvec;
     vector<Aniso_solution_data> solution_data;
     int multipoles_to_show;
-    Cosmos local_cosm_copy;
-    Cosmos *cosm;
+    Cosmos *cosm_ptr;
 
 public:
     // Constructors
-    Aniso_sing_controller(vector<double> zvec_in, Cosmos cosmos, int mult_to_show = 8);
+    Aniso_sing_controller(vector<double> zvec_in, Cosmos *cosm_ptr_in, int mult_to_show = 8);
 
     // Accessor functions
     void add_run(vector<Aniso_solution_data> entry, int index);
@@ -303,7 +305,7 @@ class integrated_quantity_base
     protected:
     vector<double> zvec;
     Integral_data_k IDk;
-    Cosmos cosm;
+    Cosmos *cosm_ptr;
     vector<double> k_integrated_vals;
     vector<double> z_integrated_vals;
     // Main data here in format data[k][z]
@@ -318,11 +320,11 @@ class integrated_quantity_base
     int z_ind, k_ind;
     // Constructors
     integrated_quantity_base(vector<double> zvec_in, Integral_data_k IDk_in,
-                             Cosmos cosm_in);
+                             Cosmos *cosm_ptr_in);
 
     // Accessor functions
-    void set_power_spectrum(double ns_in, double nrun_in,
-                            double k0_in, double A_zeta_in=1.0);
+    void set_power_spectrum(double ns_in, double nrun_in, double k0_in, double A_zeta_in);
+    void set_power_spectrum(Parameters_from_initfile params);
     virtual double raw_val_from_solution_data(Aniso_solution_data entry) = 0;
     void add_run(vector<Aniso_solution_data> entry, int index);
     void add_run(vector<double> entry, int index);
@@ -355,7 +357,7 @@ class Aniso_heating_controller: public integrated_quantity_base
 
     public:
     Aniso_heating_controller(vector<double> zvec_in, Integral_data_k IDk_in,
-                             Cosmos cosm_in);
+                             Cosmos *cosm_ptr_in);
 
     // Accessor functions
     double raw_val_from_solution_data(Aniso_solution_data entry);
@@ -375,7 +377,7 @@ class Aniso_Snew_controller: public integrated_quantity_base
     public:
     Aniso_Snew_controller(vector<double> zvec_in,
                           Integral_data_k IDk_in,
-                          Cosmos cosm_in);
+                          Cosmos *cosm_ptr_in);
 
     // Accessor functions
     double raw_val_from_solution_data(Aniso_solution_data entry);

@@ -94,42 +94,42 @@ double SD_branching_ratio_T(double z)
 double eta_loc(double z)
 {
     return Anisotropies_ptr->eta_spl(z);
-//    return Anisotropies_ptr->cosm->eta(z);
+//    return Anisotropies_ptr->cosm_ptr->eta(z);
 }
 
 double kD_loc(double z)
 {
     return Anisotropies_ptr->kD_spl(z);
-//    return Anisotropies_ptr->cosm->k_D(z);
+//    return Anisotropies_ptr->cosm_ptr->k_D(z);
 }
 
 //==================================================================================================
 // effective heating rate dQ/dtau (per 4 rho_gamma)
 //==================================================================================================
-double heat_approx(double z, double nS, Cosmos &cosm)
+double heat_approx(double z, double nS, Cosmos *cosm_ptr)
 {
     double A_zeta=1.0;
     //double k0=0.002/const_Mpc;
     double k0=0.05/const_Mpc;
     //double kD=kD_loc(z);
-    double kD=cosm.k_D(z);
-    double dkD=cosm.dkm2_D_dz(z);
+    double kD=cosm_ptr->k_D(z);
+    double dkD=cosm_ptr->dkm2_D_dz(z);
     double Gamma=Gamma_JC((1.0+nS)*0.5);
 
-    double fac=1.0/cosm.dtau_C_dz(z)/sqrt(1.0+cosm.R_bg(z));
-    double alpha=1.0/pow(1.0+4.0/15.0*cosm.R_Nu(z), 2);
+    double fac=1.0/cosm_ptr->dtau_C_dz(z)/sqrt(1.0+cosm_ptr->R_bg(z));
+    double alpha=1.0/pow(1.0+4.0/15.0*cosm_ptr->R_Nu(z), 2);
 
     return A_zeta*alpha*pow(2.0,-(nS+3.0)/2.0)*pow(kD/k0, nS-1.0)*kD*kD*fabs(fac*dkD)*Gamma;
 }
 
-double Snew_approx(double z, double nS, Cosmos &cosm)
+double Snew_approx(double z, double nS, Cosmos *cosm_ptr)
 {
     double k0=0.05/const_Mpc;
-    double kD=cosm.k_D(z);
-    double rs=cosm.r_s(z);
-    double R_bg = cosm.R_bg(z);
+    double kD=cosm_ptr->k_D(z);
+    double rs=cosm_ptr->r_s(z);
+    double R_bg = cosm_ptr->R_bg(z);
     double Gamma=Gamma_JC((1.0+nS)*0.5);
-    double alpha=1.0/pow(1.0+4.0/15.0*cosm.R_Nu(z), 2);
+    double alpha=1.0/pow(1.0+4.0/15.0*cosm_ptr->R_Nu(z), 2);
 
     // First order
     //return alpha/45.0*rs*pow(2.0,(7.0-nS)*0.5)*pow(k0, 1.0-nS)*pow(kD,1.0+nS)*Gamma/(1+R_bg);
@@ -140,7 +140,7 @@ double Snew_approx(double z, double nS, Cosmos &cosm)
     // Test func
     //return kD*kD*rs*rs;
     // Approximate Fit
-    double rval = cosm.dtau_C_dz(z)*alpha/45.0*rs*pow(2.0,(7.0-nS)*0.5)*pow(k0, 1.0-nS)*pow(kD,1.0+nS)*Gamma/(1+R_bg);
+    double rval = cosm_ptr->dtau_C_dz(z)*alpha/45.0*rs*pow(2.0,(7.0-nS)*0.5)*pow(k0, 1.0-nS)*pow(kD,1.0+nS)*Gamma/(1+R_bg);
     if (kD*rs < 1) return rval;
     else return rval*pow(10,0.024)*pow(kD*rs,-2.0*0.984697);
 }
@@ -148,16 +148,16 @@ double Snew_approx(double z, double nS, Cosmos &cosm)
 //==================================================================================================
 // effective source function for E
 //==================================================================================================
-double source_E_approx(double z, double nS, double kcut, Cosmos &cosm)
+double source_E_approx(double z, double nS, double kcut, Cosmos *cosm_ptr)
 {
     double A_zeta=1.0;
     double k0=0.002/const_Mpc;
     double kD=kD_loc(z);
     double Gamma=Gamma_JC(2.0*pow(kcut/kD, 2), (nS-1.0)*0.5);
 
-    double R=cosm.R_bg(z);
-    double fac=3.0/5.0*cosm.ThetaCMB(z)*(1.0+5.0/3.0*R)/(1.0+R);
-    double alpha=1.0/pow(1.0+4.0/15.0*cosm.R_Nu(z), 2);
+    double R=cosm_ptr->R_bg(z);
+    double fac=3.0/5.0*cosm_ptr->ThetaCMB(z)*(1.0+5.0/3.0*R)/(1.0+R);
+    double alpha=1.0/pow(1.0+4.0/15.0*cosm_ptr->R_Nu(z), 2);
 
     return fac*A_zeta*alpha*pow(2.0,-(nS+1.0)/2.0)*pow(kD/k0, nS-1.0)*Gamma;
 }
@@ -165,16 +165,16 @@ double source_E_approx(double z, double nS, double kcut, Cosmos &cosm)
 //==================================================================================================
 // effective source function for H
 //==================================================================================================
-double source_H_approx(double z, double nS, double kcut, Cosmos &cosm)
+double source_H_approx(double z, double nS, double kcut, Cosmos *cosm_ptr)
 {
     double A_zeta=1.0;
     double k0=0.002/const_Mpc;
     double kD=kD_loc(z);
     double Gamma=Gamma_JC(2.0*pow(kcut/kD, 2), (nS-1.0)*0.5);
 
-    double R=cosm.R_bg(z);
-    double fac=cosm.ThetaCMB(z)*(1.0+0.5*R)/(1.0+R);
-    double alpha=1.0/pow(1.0+4.0/15.0*cosm.R_Nu(z), 2);
+    double R=cosm_ptr->R_bg(z);
+    double fac=cosm_ptr->ThetaCMB(z)*(1.0+0.5*R)/(1.0+R);
+    double alpha=1.0/pow(1.0+4.0/15.0*cosm_ptr->R_Nu(z), 2);
 
     return fac*A_zeta*alpha*pow(2.0,-(nS+1.0)/2.0)*pow(kD/k0, nS-1.0)*Gamma;
 }
@@ -182,7 +182,7 @@ double source_H_approx(double z, double nS, double kcut, Cosmos &cosm)
 //==================================================================================================
 // effective source function for H
 //==================================================================================================
-double y_av_approx_sub(double z, double nS, Cosmos &cosm)
+double y_av_approx_sub(double z, double nS, Cosmos *cosm_ptr)
 {
     double A_zeta=1.0;
     double k0=0.002/const_Mpc;
@@ -190,14 +190,14 @@ double y_av_approx_sub(double z, double nS, Cosmos &cosm)
     double kh=1.0/eta_loc(z);
     double Gamma=Gamma_JC(2.0*pow(kh/kD, 2), (nS-1.0)*0.5);
 
-    double R=cosm.R_bg(z);
+    double R=cosm_ptr->R_bg(z);
     double fac=(1.0+0.5*R)/(1.0+R);
-    double alpha=1.0/pow(1.0+4.0/15.0*cosm.R_Nu(z), 2);
+    double alpha=1.0/pow(1.0+4.0/15.0*cosm_ptr->R_Nu(z), 2);
 
     return fac*A_zeta*alpha*pow(2.0,-(nS+1.0)/2.0)*pow(kD/k0, nS-1.0)*Gamma;
 }
 
-double y_av_approx_sup(double z, double nS, double kcut, Cosmos &cosm)
+double y_av_approx_sup(double z, double nS, double kcut, Cosmos *cosm_ptr)
 {
     double A_zeta=1.0;
     double k0=0.002/const_Mpc;
@@ -205,7 +205,7 @@ double y_av_approx_sup(double z, double nS, double kcut, Cosmos &cosm)
     double Gamma=(1.0-pow(kh/kcut, nS-1.0))/(1.0-nS);
 
     double fac=1.0/9.0;
-    double alpha=1.0/pow(1.0+4.0/15.0*cosm.R_Nu(z), 2);
+    double alpha=1.0/pow(1.0+4.0/15.0*cosm_ptr->R_Nu(z), 2);
 
     return fac*A_zeta*alpha*pow(kcut/k0, nS-1.0)*Gamma;
 }
@@ -410,13 +410,13 @@ double int_partial_heating_rate(double logkv, void *pars)
 
 double compute_partial_heating_rate(double z, double lgkmin, double lgkmax)
 {
-    rs_partial_int=Anisotropies_ptr->cosm->r_s(z);
+    rs_partial_int=Anisotropies_ptr->cosm_ptr->r_s(z);
     kD_partial_int=kD_loc(z);
-    dkD_partial_int=Anisotropies_ptr->cosm->dkm2_D_dz(z);
+    dkD_partial_int=Anisotropies_ptr->cosm_ptr->dkm2_D_dz(z);
 
     int neval=0;
     double r=0.0;
-    double alpha_nu=1.0/pow(1.0+4.0/15.0*Anisotropies_ptr->cosm->R_Nu(1.0e+16), 2);
+    double alpha_nu=1.0/pow(1.0+4.0/15.0*Anisotropies_ptr->cosm_ptr->R_Nu(1.0e+16), 2);
 
     Integrate_using_Chebyshev(lgkmin, lgkmax, 16, 1.0e-5, 1.0e-80,
                               int_partial_heating_rate, &neval, &r);
@@ -445,16 +445,16 @@ double int_heating_rate_higher_order(double logkv, void *pars)
 double compute_heating_rate_higher_order(double z, double kmin_inv_Mpc)
 {
     z_partial_int=z;
-    rs_partial_int=Anisotropies_ptr->cosm->r_s(z);
+    rs_partial_int=Anisotropies_ptr->cosm_ptr->r_s(z);
     kD_partial_int=kD_loc(z);
-    dkD_partial_int=Anisotropies_ptr->cosm->dkm2_D_dz(z);
-    R_partial_int=Anisotropies_ptr->cosm->R_bg(z);
-    taudot_partial_int=Anisotropies_ptr->cosm->dtau_deta(z);
-    cs_partial_int=Anisotropies_ptr->cosm->c_s(z);
+    dkD_partial_int=Anisotropies_ptr->cosm_ptr->dkm2_D_dz(z);
+    R_partial_int=Anisotropies_ptr->cosm_ptr->R_bg(z);
+    taudot_partial_int=Anisotropies_ptr->cosm_ptr->dtau_deta(z);
+    cs_partial_int=Anisotropies_ptr->cosm_ptr->c_s(z);
 
     int neval=0;
     double r, r1=0.0;
-    double alpha_nu=1.0/pow(1.0+4.0/15.0*Anisotropies_ptr->cosm->R_Nu(1.0e+16), 2);
+    double alpha_nu=1.0/pow(1.0+4.0/15.0*Anisotropies_ptr->cosm_ptr->R_Nu(1.0e+16), 2);
 
     Integrate_using_Chebyshev(log(max(1.0e-6, kmin_inv_Mpc)/const_Mpc),
                               log(max(1.0e-4, kmin_inv_Mpc)/const_Mpc),

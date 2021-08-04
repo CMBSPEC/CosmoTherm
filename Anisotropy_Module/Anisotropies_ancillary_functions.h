@@ -35,25 +35,25 @@ double kD_loc(double z);
 //==================================================================================================
 // effective heating rate dQ/dtau (per 4 rho_gamma)
 //==================================================================================================
-double heat_approx(double z, double nS, Cosmos &cosm);
-double Snew_approx(double z, double nS, Cosmos &cosm);
+double heat_approx(double z, double nS, Cosmos *cosm_ptr);
+double Snew_approx(double z, double nS, Cosmos *cosm_ptr);
 
 //==================================================================================================
 // effective source function for E
 //==================================================================================================
-double source_E_approx(double z, double nS, double kcut, Cosmos &cosm);
+double source_E_approx(double z, double nS, double kcut, Cosmos *cosm_ptr);
 
 //==================================================================================================
 // effective source function for H
 //==================================================================================================
-double source_H_approx(double z, double nS, double kcut, Cosmos &cosm);
+double source_H_approx(double z, double nS, double kcut, Cosmos *cosm_ptr);
 
 //==================================================================================================
 // effective source function for H
 //==================================================================================================
-double y_av_approx_sub(double z, double nS, Cosmos &cosm);
+double y_av_approx_sub(double z, double nS, Cosmos *cosm_ptr);
 
-double y_av_approx_sup(double z, double nS, double kcut, Cosmos &cosm);
+double y_av_approx_sup(double z, double nS, double kcut, Cosmos *cosm_ptr);
 
 //==================================================================================================
 // power spectrum
