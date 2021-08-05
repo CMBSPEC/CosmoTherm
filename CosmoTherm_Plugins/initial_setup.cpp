@@ -571,15 +571,25 @@ void read_startup_data_parser(string filename,
     //==============================================================================================
     // Settings for Grace output et al.
     //==============================================================================================
+#ifdef GRACE_DEFINED
     parser_read(pfc, "show video", ival, found, show_params);
     if(found) inp.SPDE_pars.Grace_video=ival;
 
-    parser_read(pfc, "save files from video", ival, found, show_params);
-    if(found) inp.SPDE_pars.Grace_file_save=ival;
+    if(inp.SPDE_pars.Grace_video)
+    {
+        parser_read(pfc, "save files from video", ival, found, show_params);
+        if(found) inp.SPDE_pars.Grace_file_save=ival;
 
-    parser_read(pfc, "save JPEG from video", ival, found, show_params);
-    if(found) inp.SPDE_pars.Grace_JPEG_save=ival;
+        parser_read(pfc, "save JPEG from video", ival, found, show_params);
+        if(found) inp.SPDE_pars.Grace_JPEG_save=ival;
 
+        parser_read(pfc, "Grace: plot type", sval, found, show_params);
+        if(found) inp.SPDE_pars.Grace_print_sel=sval;
+
+        if(!(inp.SPDE_pars.Grace_print_sel=="DIx" || inp.SPDE_pars.Grace_print_sel=="Ix"))
+            throw_error("read_startup_data_parser", "Plot type not available", 14);
+    }
+#endif
     //==============================================================================================
     // create directories if they do not exist
     //==============================================================================================

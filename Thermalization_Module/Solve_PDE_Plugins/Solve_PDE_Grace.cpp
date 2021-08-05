@@ -324,9 +324,14 @@ void prepare_Grace_normal_runs(double xmin, double xmax, string print_sel)
     prepare_Title_and_Subtitle("G0");
 
     set_axis_label_fonts("G0", "1.2", "1.0");
-    set_axis_label("G0", "x", "");                                 // empty
-    set_axis_label("G0", "y", "\\xD\\1I\\s\\1x\\N\\4 [ Jy/sr ]");  // DI [ Jy/sr ]
-    if(print_sel=="mu") set_axis_label("G0", "y", "\\xm\\1\\sx");  // mu_x
+    set_axis_label("G0", "x", "");                                      // empty
+
+    if(print_sel=="DIx")
+        set_axis_label("G0", "y", "\\xD\\1I\\s\\1x\\N\\4 [ Jy/sr ]");  // DI [ Jy/sr ]
+    else if(print_sel=="Ix")
+        set_axis_label("G0", "y", "\\1I\\s\\1x\\N\\4 [ Jy/sr ]");      // I [ Jy/sr ]
+    else if(print_sel=="mu") set_axis_label("G0", "y", "\\xm\\1\\sx"); // mu_x
+    else throw_error("prepare_Grace_normal_runs", "plot type not available", 1);
 
     //===============================================================
     // overall setup for G0
