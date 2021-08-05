@@ -40,7 +40,6 @@
 #include "Solution_handling.h"
 #include "Spectral_functions.h"
 #include "CSpack.h"
-#include "routines.h"
 
 using namespace CSpack_scattering_matrix;
 
