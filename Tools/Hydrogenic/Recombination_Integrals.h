@@ -2,7 +2,7 @@
 // Author: Jens Chluba
 // first implemtation: Oct 2010
 // last modification : Aug 2015
-//
+// 
 // Purpose: carry out the integrals over photoionization cross sections
 //====================================================================================================================
 
@@ -31,11 +31,11 @@ double Integrate_Ric_Rci_JC_Chebyshev(int choice, double xl, double xu,
 
 double Integrate_Ric_Rci_JC_Chebyshev_log(int choice, double lgxl, double lgxu,
                                           double epsrel, double epsabs,
-                                          double (*fptr)(double, void *), double lgxc=1.0); // f(x) in log scale
+                                          double (*fptr)(double), double lgxc=1.0);           // f(x) in log scale
 
 double Integrate_Ric_Rci_JC_Chebyshev_log(int choice, string mess, double lgxl, double lgxu,
                                           double epsrel, double epsabs,
-                                          double (*fptr)(double, void *), double lgxc=1.0); // f(x) in log scale
+                                          double (*fptr)(double), double lgxc=1.0);           // f(x) in log scale
 
 #endif
 
