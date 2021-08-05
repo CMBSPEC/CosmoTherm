@@ -120,6 +120,7 @@ struct inputs_Solve_PDE
     
     // Settings for Grace output et al.
     bool Grace_video, Grace_file_save, Grace_JPEG_save;
+    string Grace_print_sel; // values DIx and Ix (the latter for total Ix)
     
     // input variables for def_PDE part
     initial_def_PDE_vars def_PDE_vars;
@@ -142,6 +143,7 @@ struct inputs_Solve_PDE
         path="./"; addname=".dat";
         Greens_outputs="";
         Grace_video=1; Grace_file_save=0; Grace_JPEG_save=0;
+        Grace_print_sel="DIx";
         solver="PDE";
     }
 

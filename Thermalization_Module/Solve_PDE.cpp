@@ -601,7 +601,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     // Request various solutions
     //==============================================================================================
     int nSols=0;
-    string print_sel="DIx";
+    string print_sel=inp_SPDE.Grace_print_sel;
     bool T_shift=(hmode!=7 ? 1 : 0);
     vector<All_Runtime_Data> ARD;
 
