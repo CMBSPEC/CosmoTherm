@@ -191,13 +191,13 @@ void GW_fnu0_macro(GW_macro_args args);
 // ========================================================================== //
 // ============================ Window Functions ============================ //
 // ========================================================================== //
-double branching_ratio_mu(double z);
-double Th_Theta_2_a(double xi);
-double Th_Theta_c(double xi);
-double Th_Theta(double xi);
-double Th_func_heat_nu(double eta, double k);
-double GW_window_integrand(double lnz, void *p);
-double GW_window(double k, double z_min, double z_max);
-void generate_GW_window();
+//double branching_ratio_mu(double z);
+//double Th_Theta_2_a(double xi);
+//double Th_Theta_c(double xi);
+//double Th_Theta(double xi);
+//double Th_func_heat_nu(double eta, double k);
+//double GW_window_integrand(double lnz, void *p);
+//double GW_window(double k, double z_min, double z_max);
+//void generate_GW_window();
 
 #endif

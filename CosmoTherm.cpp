@@ -72,10 +72,6 @@ using namespace std;
 #include "./CosmoTherm_Plugins/functions_Aniso_runmodes.cpp"
 #include "./CosmoTherm_Plugins/Cooling_and_absorption_regimes.cpp"
 
-Cosmos cosmos;
-Parameters_from_initfile parameters;
-size_t sys_dump;
-
 //==================================================================================================
 //
 // Available heating modes (i.e., Mechanisms) with parameters set below
@@ -447,7 +443,7 @@ int main(int narg, char *args[])
     //=======================================================================================
     // System call to clear screen
     //=======================================================================================
-    sys_dump = system("clear");
+    size_t sys_dump = system("clear");
 
 #ifdef OPENMP_ACTIVATED
     int numthreads=min(omp_get_max_threads(), 32);
@@ -475,7 +471,8 @@ int main(int narg, char *args[])
     // reading input data. For any empty entry, default values will be set
     // [see ./CosmoTherm_Plugins/initial_setup.cpp --> read_startup_data_parser()]
     //=======================================================================================
-
+    Cosmos cosmos;
+    Parameters_from_initfile parameters;
     read_startup_data_parser(filename, parameters, cosmos);
 
     // runmode chosen in terminal overwrites the one set in .ini file

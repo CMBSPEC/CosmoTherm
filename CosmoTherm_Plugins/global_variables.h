@@ -68,7 +68,4 @@ struct Parameters_from_initfile {
     void show() const;
 };
 
-extern Parameters_from_initfile parameters;
-extern Cosmos cosmos;
-
 #endif
