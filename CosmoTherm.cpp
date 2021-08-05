@@ -28,7 +28,6 @@
 #include <cmath>
 #include <limits.h>
 #include <vector>
-//#include <tuple>
 #ifdef OPENMP_ACTIVATED
 #include <omp.h>
 #endif
@@ -43,9 +42,8 @@
 #include "GW_evolution.h"
 #include "Integration_routines.h"
 #include "Anisotropies_ancillary_functions.h"
-#include <gsl/gsl_sort_double.h>
 
-#define CosmoThermVersion "CosmoTherm v1.5"
+#define CosmoThermVersion "CosmoTherm v2.0"
 
 double const_HI_A2s_1s = const_HI_A2s_1s_0;                         // initial setting of the values
 double const_sigT      = const_sigT_0;
@@ -443,12 +441,12 @@ int main(int narg, char *args[])
     //=======================================================================================
     // System call to clear screen
     //=======================================================================================
-    size_t sys_dump = system("clear");
+    system("clear");
 
 #ifdef OPENMP_ACTIVATED
     int numthreads=min(omp_get_max_threads(), 32);
     string str_numthreads=int_to_string(numthreads);
-    sys_dump = system(("export OMP_NUM_THREADS="+str_numthreads).c_str());
+    system(("export OMP_NUM_THREADS="+str_numthreads).c_str());
     setenv("OMP_NUM_THREADS", str_numthreads.c_str(), true);
     omp_set_num_threads(numthreads);
 #endif
@@ -471,8 +469,9 @@ int main(int narg, char *args[])
     // reading input data. For any empty entry, default values will be set
     // [see ./CosmoTherm_Plugins/initial_setup.cpp --> read_startup_data_parser()]
     //=======================================================================================
-    Cosmos cosmos;
     Parameters_from_initfile parameters;
+    Cosmos cosmos;
+
     read_startup_data_parser(filename, parameters, cosmos);
 
     // runmode chosen in terminal overwrites the one set in .ini file
@@ -554,7 +553,7 @@ int main(int narg, char *args[])
         change_to_executable(filejob);
 
         // make runfile executable
-        sys_dump = system(("cd "+path+"; ./job.batch").c_str());
+        system(("cd "+path+"; ./job.batch").c_str());
     }
 
     //=======================================================================================
