@@ -49,6 +49,7 @@ int Integrate_using_Chebyshev(double a, double b, double epsrel, double epsabs,
                               double (*fptr)(double, void *pars), void *pars,
                               int *neval, double *r, string mess="");
 
+//==================================================================================================
 int Integrate_using_Chebyshev(double a, double b, int pmax, double epsrel, double epsabs,
                               double (*fptr)(double, void *pars),
                               int *neval, double *r, string mess="");
@@ -56,6 +57,13 @@ int Integrate_using_Chebyshev(double a, double b, int pmax, double epsrel, doubl
 int Integrate_using_Chebyshev(double a, double b, double epsrel, double epsabs,
                               double (*fptr)(double, void *pars),
                               int *neval, double *r, string mess="");
+
+//==================================================================================================
+int Integrate_using_Chebyshev(double a, double b, int pmax, double epsrel, double epsabs,
+                              double (*fptr)(double), int *neval, double *r, string mess="");
+
+int Integrate_using_Chebyshev(double a, double b, double epsrel, double epsabs,
+                              double (*fptr)(double), int *neval, double *r, string mess="");
 
 //==================================================================================================
 // Driver that loops over the different Chebyshev rules
@@ -83,6 +91,9 @@ int Integrate_using_Chebyshev(double a, double x0, double b, double epsrel, doub
 int Integrate_using_Chebyshev(double a, double x0, double b, double epsrel, double epsabs,
                               double (*fptr)(double, void *pars),
                               int *neval, double *r, string mess="");
+
+int Integrate_using_Chebyshev(double a, double x0, double b, double epsrel, double epsabs,
+                              double (*fptr)(double), int *neval, double *r, string mess="");
 
 #endif
 
