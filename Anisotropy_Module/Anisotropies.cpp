@@ -48,7 +48,6 @@ ODE_solver_Solution *Sz_glob; // [ARAVE] check if thread safe ...
 //============================================================================//
 //========================= Simple Filling Function ==========================//
 //============================================================================//
-// [TODO] [TKITE] Better place for this?
 double func_kval(double logkv, void *pars)
 {
     Integral_data_k *d=(Integral_data_k *)pars;
@@ -210,11 +209,28 @@ void Anisotropies::set_power_spectrum(Parameters_from_initfile params)
 
 //============================================================================//
 // definition of ODE system
-void glob_ODEdef_anisotropies(int *neq, double *z, double *y, double *f, int col, void *p)
+void Anisotropies::set_ODE_indices()
 {
-    Anisotropies *d=(Anisotropies *)p;
-    d->ODEdef_anisotropies(neq,  z,  y,  f, col, d->kv, d->z_data);
-    return;
+    neq = 5;
+
+    // Neutrino equations
+    index_Nu = neq;
+    n_Nu = (int)max(n_Nu, 4);
+    neq += n_Nu;
+
+    // Photons equations
+    index_gamma = neq;
+    n_gamma = (int)max(n_gamma, 4);
+    neq += n_gamma;
+
+    // Polarization recombination equations
+    index_gamma_P = neq;
+    n_gamma_P = n_gamma;
+    neq += n_gamma_P;
+
+    // Recombination (homogeneous + perturbations) equations
+    index_rec = neq;
+    n_rec = 0;
 }
 
 void Anisotropies::compute_jacobian(int *neq, double *z, double *y, double *f, int col,
@@ -724,8 +740,7 @@ void Anisotropies::ODE_evaluation(int *neq, double *z, double *y, double *f, int
     return;
 }
 
-void Anisotropies::ODEdef_anisotropies(int *neq, double *z, double *y, double *f, int col,
-                                       double kv, Anisotropy_z_data &z_data)
+void Anisotropies::ODEdef_anisotropies(int *neq, double *z, double *y, double *f, int col)
 {
     update_Anisotropy_z_data(*z);
 
@@ -754,27 +769,25 @@ void Anisotropies::ODEdef_anisotropies(int *neq, double *z, double *y, double *f
 
 void Anisotropies::update_Anisotropy_z_data(double z)
 {
-    if(z_data.zv!=z)
-    {
-        z_data.zv=z;
-        z_data.Hz=cosm_ptr->H(z);
-        z_data.a=1.0/(1.0+z);
-        z_data.Hc=z_data.a*z_data.Hz/const_cl;
-        z_data.kappa=FOURPI*const_G*pow(z_data.a/const_cl, 2);
-        z_data.R=cosm_ptr->R_bg(z);
-        z_data.dtau_deta=-cosm_ptr->dtau_deta(z);
-        z_data.eta=eta_spl(z);
-        z_data.deta_dz=cosm_ptr->deta_dz(z);
-        z_data.rho_dm=cosm_ptr->rho_dm(z);
-        z_data.rho_b=cosm_ptr->rho_baryon(z);
-        z_data.rho_g=cosm_ptr->rho_gamma(z);
-        z_data.rho_Nu=cosm_ptr->rho_Nu(z);
-        z_data.sig_s2=pow(cosm_ptr->c_sb(z), 2);
-        z_data.TCMB=cosm_ptr->TCMB(z);
-        z_data.NH=cosm_ptr->NH(z);
-    }
+    if(z_data.zv == z)
+        return;
 
-    return;
+    z_data.zv=z;
+    z_data.Hz=cosm_ptr->H(z);
+    z_data.a=1.0/(1.0+z);
+    z_data.Hc=z_data.a*z_data.Hz/const_cl;
+    z_data.kappa=FOURPI*const_G*pow(z_data.a/const_cl, 2);
+    z_data.R=cosm_ptr->R_bg(z);
+    z_data.dtau_deta=-cosm_ptr->dtau_deta(z);
+    z_data.eta=eta_spl(z);
+    z_data.deta_dz=cosm_ptr->deta_dz(z);
+    z_data.rho_dm=cosm_ptr->rho_dm(z);
+    z_data.rho_b=cosm_ptr->rho_baryon(z);
+    z_data.rho_g=cosm_ptr->rho_gamma(z);
+    z_data.rho_Nu=cosm_ptr->rho_Nu(z);
+    z_data.sig_s2=pow(cosm_ptr->c_sb(z), 2);
+    z_data.TCMB=cosm_ptr->TCMB(z);
+    z_data.NH=cosm_ptr->NH(z);
 }
 //============================================================================//
 // Spline access functions
@@ -878,7 +891,6 @@ double Anisotropies::Snew_approx(double z, double k)
     return 4*Theta0_f_crossing(z,k)*dphi_f_dz(z,k);
 }
 
-
 //============================================================================//
 // Main solver function
 void Anisotropies::solve_anisotropy(vector<double> zoutput, vector<Aniso_solution_data> &data_out)
@@ -886,76 +898,44 @@ void Anisotropies::solve_anisotropy(vector<double> zoutput, vector<Aniso_solutio
     cout << " Computing solution for k= " << kv_Mpc << " Mpc^-1 " << endl;
 
     //==============================================================================================
-    // array dimensions
-    //==============================================================================================
-    // [TODO] [TKITE] create an index allocation function
-    // Total number of equations
-    int neq= 5;
-
-    // Neutrino equations
-    index_Nu = neq;
-    n_Nu = (int)max(n_Nu, 4);
-    neq += n_Nu;
-
-    // Photons equations
-    index_gamma = neq;
-    n_gamma = (int)max(n_gamma, 4);
-    neq += n_gamma;
-
-    // Polarization recombination equations
-    index_gamma_P= neq;
-    n_gamma_P= n_gamma;
-    neq += n_gamma_P;
-
-    // Recombination (homogeneous + perturbations) equations
-    index_rec = neq;
-    n_rec = 0;
-
-    //==============================================================================================
     // allocate memory
     //==============================================================================================
-    ODE_solver_Solution Sz;
+    ODE_solver_Solution ODE_sol;
     ODE_solver_accuracies tols;
     ODE_Solver_data ODE_Solver_info;
 
-    Sz.neq = neq;
+    set_ODE_indices();
+
+    ODE_sol.neq = neq;
     tols.neq = neq;
-
-    //Initialize solutions and derivatives
-    Sz.y .resize(neq, 0.0);
-    Sz.dy.resize(neq, 0.0);
-
-    //Initialize standard tolerance
-    // [TODO] [TKITE] create tolerance variables with 'mode setting' functions
-    tols.rel.resize(neq, 1.0e-5);
-    tols.abs.resize(neq, 1.0e-30);
+    ODE_sol.y .resize(neq, 0.0);
+    ODE_sol.dy.resize(neq, 0.0);
+    tols.rel.resize(neq, tol_rel);
+    tols.abs.resize(neq, tol_abs);
 
     z_data.zv=-1.0;
     ODE_Solver_info.p=this;
 
     //==============================================================================================
-    // redshift loop variables
-    //==============================================================================================
-    // [TODO] [TKITE] create tolerance variables with 'mode setting' functions
-    double dzmax_fac=0.2, dzmin_fac=1.0e-5; //[TODO] put these in precision ifile!
-    double zin=zoutput[0];
-    int maxorder=6;
-
-    //==============================================================================================
     // Initialise perturbation
     //==============================================================================================
-    Sz.z=zin;
-    if (verbosity > 0) cout << "Starting keta: " << kv*eta_spl(Sz.z) << "." << endl;
-    define_initial_conditions(zin, kv*eta_spl(Sz.z), &(Sz.y[0]), neq);
-    update_Anisotropy_z_data(zin);
+    ODE_sol.z=zoutput[0];
+    if (verbosity > 0) cout << "Starting keta: " << kv*eta_spl(ODE_sol.z) << "." << endl;
+    define_initial_conditions(ODE_sol.z, kv*eta_spl(ODE_sol.z), &(ODE_sol.y[0]), neq);
+    update_Anisotropy_z_data(ODE_sol.z);
 
     ODE_Solver_info.reset_Solver_Info();
-    ODE_Solver_set_up_solution_and_memory(Sz, tols,
+    ODE_Solver_set_up_solution_and_memory(ODE_sol, tols,
                                           ODE_Solver_info,
-                                          glob_ODEdef_anisotropies,
+                                          [](int *neq, double *z, double *y, double *f, int col, void *p)
+                                          {
+                                              Anisotropies *d=(Anisotropies *)p;
+                                              d->ODEdef_anisotropies(neq,  z,  y,  f, col);
+                                              return;
+                                          },
                                           num_jac);
 
-    data_out.push_back( Aniso_solution_data(Sz, *this) );
+    data_out.push_back( Aniso_solution_data(&ODE_sol, this) );
 
     //==============================================================================================
     // Start main loop
@@ -967,14 +947,14 @@ void Anisotropies::solve_anisotropy(vector<double> zoutput, vector<Aniso_solutio
         //================================================================================
         // do time-step
         //================================================================================
-        ODE_Solver_Solve_history_PDE_ODE_OAE(zin, ze,
-                                             dzmin_fac*fabs(ze-zin),
-                                             dzmax_fac*fabs(ze-zin),
-                                             Sz, ODE_Solver_info,
-                                             neq, 0, maxorder);
+        ODE_Solver_Solve_history_PDE_ODE_OAE(ODE_sol.z, ze,
+                                             dzmin_fac*fabs(ze-ODE_sol.z),
+                                             dzmax_fac*fabs(ze-ODE_sol.z),
+                                             ODE_sol, ODE_Solver_info,
+                                             neq, 0, solver_maxorder);
 
         // [TODO] [TKITE] can this be more efficient with pointers
-        data_out.push_back( Aniso_solution_data(Sz, *this) );
+        data_out.push_back( Aniso_solution_data(&ODE_sol, this) );
 
         //================================================================================
         // Print information to screen
@@ -986,16 +966,14 @@ void Anisotropies::solve_anisotropy(vector<double> zoutput, vector<Aniso_solutio
                  << " sound horizon scale= " << k_horizon*const_Mpc
                  << " Mpc^-1 and damping scale kD= " << kD_spl(ze)*const_Mpc << " Mpc^-1 "
                  << " ( k= " << kv_Mpc  << " Mpc^-1 ) "
-                 << " phi= " << Sz.y[0]
+                 << " phi= " << ODE_sol.y[0]
                  << endl;
         }
-
-        zin=ze;
     }
 
 
     // Clear memory and free structures
-    Sz.clear();
+    ODE_sol.clear();
     tols.clear();
     ODE_Solver_info.clear();
 
@@ -1245,38 +1223,38 @@ void Anisotropies :: compute_mu_y_estimates(double zmuy, double nS_l, double nS_
 //============================================================================//
 //============================= Analysis Classes =============================//
 //============================================================================//
-Aniso_solution_data::Aniso_solution_data(const ODE_solver_Solution &S_sol, Anisotropies &Aniso)
+Aniso_solution_data::Aniso_solution_data(const ODE_solver_Solution *S_sol, Anisotropies *Aniso)
 {
-    k = Aniso.kv;
-    z = S_sol.z;
-    phi = S_sol.y[0];
-    delta_dm = S_sol.y[1];
-    v_dm = S_sol.y[2];
-    delta_b = S_sol.y[3];
-    v_b = S_sol.y[4];
+    k = Aniso->kv;
+    z = S_sol->z;
+    phi = S_sol->y[0];
+    delta_dm = S_sol->y[1];
+    v_dm = S_sol->y[2];
+    delta_b = S_sol->y[3];
+    v_b = S_sol->y[4];
 
-    for (int i=0; i<Aniso.get_n_gamma(); i++)
-                    Theta.push_back(S_sol.y[Aniso.get_index_gamma()+i]);
-    for (int i=0; i<Aniso.get_n_gamma_P(); i++)
-                    Theta_P.push_back(S_sol.y[Aniso.get_index_gamma_P()+i]);
-    for (int i=0; i<Aniso.get_n_Nu(); i++)
-                    Nu.push_back(S_sol.y[Aniso.get_index_Nu()+i]);
+    for (int i=0; i<Aniso->get_n_gamma(); i++)
+                    Theta.push_back(S_sol->y[Aniso->get_index_gamma()+i]);
+    for (int i=0; i<Aniso->get_n_gamma_P(); i++)
+                    Theta_P.push_back(S_sol->y[Aniso->get_index_gamma_P()+i]);
+    for (int i=0; i<Aniso->get_n_Nu(); i++)
+                    Nu.push_back(S_sol->y[Aniso->get_index_Nu()+i]);
 
-    psi = Aniso.z_data.Psi_m_Phi + phi;
+    psi = Aniso->z_data.Psi_m_Phi + phi;
 
     // Phi' from Jacobian
-    double del_rho_m0 = Aniso.z_data.rho_dm*delta_dm + Aniso.z_data.rho_b*delta_b;
-    double del_rho_r0 = Aniso.z_data.rho_g*Theta[0] + Aniso.z_data.rho_Nu*Nu[0];
+    double del_rho_m0 = Aniso->z_data.rho_dm*delta_dm + Aniso->z_data.rho_b*delta_b;
+    double del_rho_r0 = Aniso->z_data.rho_g*Theta[0] + Aniso->z_data.rho_Nu*Nu[0];
 
-    new_source_term = Aniso.z_data.kappa*(del_rho_m0+4.0*del_rho_r0)-k*k*phi;
-    new_source_term /= 3.0*Aniso.z_data.Hc;
-    new_source_term += Aniso.z_data.Hc*psi;
+    new_source_term = Aniso->z_data.kappa*(del_rho_m0+4.0*del_rho_r0)-k*k*phi;
+    new_source_term /= 3.0*Aniso->z_data.Hc;
+    new_source_term += Aniso->z_data.Hc*psi;
 
     // S_new = 4*Theta[0]*phi'/H/dtaudz
-    //new_source_term *= Theta[0]/Aniso.z_data.Hc;///Aniso.cosm_ptr->dtau_C_dz(z);
-    new_source_term *= -Theta[0]*Aniso.cosm_ptr->deta_dz(z);
-    // /*Aniso.cosm_ptr->dz_dt(z);
-    new_source_term_approx = Aniso.Snew_approx(z,k);
+    //new_source_term *= Theta[0]/Aniso->z_data.Hc;///Aniso->cosm_ptr->dtau_C_dz(z);
+    new_source_term *= -Theta[0]*Aniso->cosm_ptr->deta_dz(z);
+    // /*Aniso->cosm_ptr->dz_dt(z);
+    new_source_term_approx = Aniso->Snew_approx(z,k);
 
     return;
 }

@@ -94,16 +94,28 @@ class Anisotropies
 {
 
 private:
+    // Solver indices
     int index_Nu, index_gamma, index_gamma_P, index_rec, index_mu, index_y;
-    int n_Nu, n_gamma, n_gamma_P, n_rec, n_mu, n_y;
-    int mem_index_eta = -1;
-    int mem_index_kD= -1;
+    int n_Nu, n_gamma, n_gamma_P, n_rec, n_mu, n_y, neq;
 
+    // Run parameters
     int pert_mode = 0;
     int verbosity = 0;
 
+    // ODE options
     bool num_jac = false;
     bool include_Pol = true;
+
+    // Spline indices
+    int mem_index_eta = -1;
+    int mem_index_kD= -1;
+
+    // Precision parameters
+    double tol_rel = 1.0e-5;
+    double tol_abs = 1.0e-30;
+    double dzmax_fac = 0.2;
+    double dzmin_fac = 1.0e-5;
+    int solver_maxorder = 6;
 
     void define_initial_conditions_adiabatic(double z, double ktau, double *y, int neq);
     void define_initial_conditions_isobaryon(double z, double ktau, double *y, int neq);
@@ -113,7 +125,6 @@ private:
     void define_initial_conditions_initial_velocity(double z, double ktau, double *y, int neq);
     void define_initial_conditions(double z, double kv, double *y, int neq);
 
-    // [TODO] [TKITE] remove these z_data args?
     void update_Anisotropy_z_data(double z);
 
     void compute_jacobian(int *neq, double *z, double *y, double *f, int col, double kv);
@@ -123,7 +134,6 @@ private:
 public:
     power_spectrum P_zeta;
     double kv_Mpc, kv;
-    // [TODO] [TKITE] Give intuitive name
     Anisotropy_z_data z_data;
     Cosmos *cosm_ptr;
 
@@ -173,8 +183,9 @@ public:
     //==============================================================================================
     // solver modes
     //==============================================================================================
-    void ODEdef_anisotropies(int *neq, double *z, double *y, double *f, int col,
-                             double kv, Anisotropy_z_data &z_data);
+    void set_ODE_indices();
+
+    void ODEdef_anisotropies(int *neq, double *z, double *y, double *f, int col);
 
     void solve_anisotropy(vector<double> zoutput, vector<Aniso_solution_data> &data_out);
 
@@ -211,8 +222,7 @@ class Aniso_solution_data
 
     public:
     // Constructors
-    Aniso_solution_data(const ODE_solver_Solution &S_sol,
-                        Anisotropies &Aniso);
+    Aniso_solution_data(const ODE_solver_Solution *S_sol, Anisotropies *Aniso);
 
     // Trivial accessor functions
     vector<double> get_Theta(){ return Theta; }
