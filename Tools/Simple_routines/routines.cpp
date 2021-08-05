@@ -405,6 +405,7 @@ int calc_spline_coeffies_JC(int nxi, const double *za, const double *ya, string 
     return element;
 }
 
+//===================================================================================
 int set_trivial_spline(string variable)
 {
     vector<double> temp_x{0.0, 1.0, 2.0};
@@ -786,8 +787,7 @@ void locate_JC(const double xx[], unsigned long n, double x, unsigned long *j)
 
     jl=0;
     ju=n;
-    while (ju-jl > 1)
-    {
+    while (ju-jl > 1){
         jm=(ju+jl) >> 1;
         if ( (x >= xx[jm]) == ascnd)
             jl=jm;

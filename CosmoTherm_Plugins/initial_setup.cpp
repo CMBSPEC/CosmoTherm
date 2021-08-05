@@ -590,6 +590,7 @@ void read_startup_data_parser(string filename,
             throw_error("read_startup_data_parser", "Plot type not available", 14);
     }
 #endif
+
     //==============================================================================================
     // create directories if they do not exist
     //==============================================================================================
