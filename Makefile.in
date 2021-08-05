@@ -31,7 +31,7 @@ LIBSGSL = -L$(GSL_LIB_PATH) -l$(GSL) -lgslcblas
 # If grace support should be used uncomment the next and set the subsequent
 # definitions accordingly.
 #===============================================================================
-#USE_GRACE   = -D GRACE_DEFINED
+USE_GRACE   = -D GRACE_DEFINED
 
 ifeq ($(USE_GRACE),-D GRACE_DEFINED)
     GR          = grace_np
@@ -256,4 +256,4 @@ INC_PATH = -I$(TOOLS_DIR)/Definitions \
 
 .cpp.o:
 	@echo "Producing object-file $@"
-	$(CC) $(EXTRAFLAG) $(CXXFLAGSLOC) $(INC_PATH) -c $< -o $@
+	$(CC) $(CXXFLAGSLOC) $(INC_PATH) -c $< -o $@

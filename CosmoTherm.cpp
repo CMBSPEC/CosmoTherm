@@ -471,7 +471,6 @@ int main(int narg, char *args[])
     //=======================================================================================
     Parameters_from_initfile parameters;
     Cosmos cosmos;
-
     read_startup_data_parser(filename, parameters, cosmos);
 
     // runmode chosen in terminal overwrites the one set in .ini file

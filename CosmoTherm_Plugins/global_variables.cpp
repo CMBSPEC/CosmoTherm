@@ -1,10 +1,11 @@
-//==============================================================================================
-// Info for 'Greens' and 'visibility' runmodes
+//==================================================================================================
+// Info for 'Greens' and 'visibility' runmodes and
 // for passing on the data about cosmology and initial parameters
 //==================================================================================================
 
 #include "global_variables.h"
 
+//==================================================================================================
 Greens_info::Greens_info()
 {
     nz=0;                    // 400 was the setting for Greens paper
