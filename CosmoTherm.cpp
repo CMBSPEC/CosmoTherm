@@ -642,7 +642,7 @@ int main(int narg, char *args[])
         vector<double> zvec(parameters.zpts);
         init_xarr(parameters.SPDE_pars.zs, parameters.SPDE_pars.ze, &zvec[0], parameters.zpts, 1, 0);
 
-        Anisotropies *Aniso = new Anisotropies(parameters, parameters.kmin/const_Mpc, &cosmos);
+        Anisotropies *Aniso = new Anisotropies(parameters, parameters.kmin, &cosmos);
         Aniso_sing_controller *output_controller = new Aniso_sing_controller(zvec, &cosmos);
 
         vector<Aniso_solution_data> solution_data;
@@ -750,7 +750,7 @@ int main(int narg, char *args[])
         output_controller.set_power_spectrum(parameters);
 
          // Create Anisotropies object (contains solver methods)
-         Anisotropies Aniso = Anisotropies(parameters, 1.0/const_Mpc, &cosmos);
+         Anisotropies Aniso = Anisotropies(parameters, 1.0, &cosmos);
          Aniso.set_power_spectrum(parameters);
          Aniso.set_perturbation_mode(parameters.pertmode);
          Aniso.set_verbosity(parameters.verbosity);

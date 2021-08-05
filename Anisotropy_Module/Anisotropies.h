@@ -113,18 +113,19 @@ private:
     void define_initial_conditions_initial_velocity(double z, double ktau, double *y, int neq);
     void define_initial_conditions(double z, double kv, double *y, int neq);
 
-    void update_Anisotropy_z_data(double z, Anisotropy_z_data &Az);
+    // [TODO] [TKITE] remove these z_data args?
+    void update_Anisotropy_z_data(double z);
 
-    void compute_jacobian(int *neq, double *z, double *y, double *f, int col,
-                          double kv, Anisotropy_z_data &Az);
+    void compute_jacobian(int *neq, double *z, double *y, double *f, int col, double kv);
 
-    void ODE_evaluation(int *neq, double *z, double *y, double *f, int col,
-                        double kv, Anisotropy_z_data &Az);
+    void ODE_evaluation(int *neq, double *z, double *y, double *f, int col, double kv);
 
 public:
     power_spectrum P_zeta;
-    double kv;
-    Anisotropy_z_data Az;
+    double kv_Mpc, kv;
+    // [TODO] [TKITE] Give intuitive name
+    Anisotropy_z_data z_data;
+    Cosmos *cosm_ptr;
 
     //==============================================================================================
     // Constructors and Destructors
@@ -156,7 +157,6 @@ public:
     //==============================================================================================
     // some cosmological functions
     //==============================================================================================
-    Cosmos *cosm_ptr;
     //
     double Phi_f(double z, double k);
     double dphi_f_dz(double z, double k);
@@ -174,7 +174,7 @@ public:
     // solver modes
     //==============================================================================================
     void ODEdef_anisotropies(int *neq, double *z, double *y, double *f, int col,
-                             double kv, Anisotropy_z_data &Az);
+                             double kv, Anisotropy_z_data &z_data);
 
     void solve_anisotropy(vector<double> zoutput, vector<Aniso_solution_data> &data_out);
 
@@ -259,6 +259,7 @@ class Aniso_solution_data
 //============================================================================//
 //=========================== Analysis Controllers ===========================//
 //============================================================================//
+// [TODO] [TKITE] better constructors for all of these
 class Aniso_sing_controller
 {
     /*

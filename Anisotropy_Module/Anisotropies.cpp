@@ -118,7 +118,8 @@ Anisotropies::Anisotropies(Parameters_from_initfile params, double k_in, Cosmos 
 {
     n_Nu = params.lmax; n_gamma = params.lmax; n_gamma_P = params.lmax;
     n_rec = 0; n_mu = 0; n_y = 0;
-    kv = k_in;
+    kv_Mpc = k_in;
+    kv = kv_Mpc/const_Mpc;
     cosm_ptr = cosm_ptr_in;
     init_splines();
 
@@ -130,7 +131,8 @@ Anisotropies::Anisotropies(double k_in, Cosmos *cosm_ptr_in)
 {
     n_Nu = 4; n_gamma = 4; n_gamma_P = 4;
     n_rec = 0; n_mu = 0; n_y = 0;
-    kv = k_in;
+    kv_Mpc = k_in;
+    kv = kv_Mpc/const_Mpc;
     cosm_ptr = cosm_ptr_in;
     init_splines();
 }
@@ -139,7 +141,8 @@ Anisotropies::Anisotropies(Cosmos *cosm_ptr_in)
 {
     n_Nu = 4; n_gamma = 4; n_gamma_P = 4;
     n_rec = 0; n_mu = 0; n_y = 0;
-    kv = 1.0;
+    kv_Mpc = 1.0;
+    kv = kv_Mpc/const_Mpc;
     cosm_ptr = cosm_ptr_in;
     init_splines();
 }
@@ -210,12 +213,12 @@ void Anisotropies::set_power_spectrum(Parameters_from_initfile params)
 void glob_ODEdef_anisotropies(int *neq, double *z, double *y, double *f, int col, void *p)
 {
     Anisotropies *d=(Anisotropies *)p;
-    d->ODEdef_anisotropies(neq,  z,  y,  f, col, d->kv, d->Az);
+    d->ODEdef_anisotropies(neq,  z,  y,  f, col, d->kv, d->z_data);
     return;
 }
 
 void Anisotropies::compute_jacobian(int *neq, double *z, double *y, double *f, int col,
-                                    double kv, Anisotropy_z_data &Az)
+                                    double kv)
 {
     if(col==0)
     {
@@ -223,8 +226,8 @@ void Anisotropies::compute_jacobian(int *neq, double *z, double *y, double *f, i
         // potential Phi (after this step f[0] is still derivative with respect to conformal time)
         //==========================================================================================
         f[0]=-kv*kv;
-        f[0]/=3.0*Az.Hc;
-        f[0]+=-Az.Hc;
+        f[0]/=3.0*z_data.Hc;
+        f[0]+=-z_data.Hc;
 
         //==========================================================================================
         // dark matter density and velocity (velocities are in units of c)
@@ -255,8 +258,8 @@ void Anisotropies::compute_jacobian(int *neq, double *z, double *y, double *f, i
         //==========================================================================================
         // potential Phi (after this step f[0] is still derivative with respect to conformal time)
         //==========================================================================================
-        f[0]=Az.kappa*Az.rho_dm;
-        f[0]/=3.0*Az.Hc;
+        f[0]=z_data.kappa*z_data.rho_dm;
+        f[0]/=3.0*z_data.Hc;
 
         //==========================================================================================
         // dark matter density and velocity (velocities are in units of c)
@@ -284,15 +287,15 @@ void Anisotropies::compute_jacobian(int *neq, double *z, double *y, double *f, i
         // dark matter density and velocity (velocities are in units of c)
         //==========================================================================================
         f[1]=-kv;
-        f[2]=-Az.Hc;
+        f[2]=-z_data.Hc;
     }
     else if(col==3)
     {
         //==========================================================================================
         // potential Phi (after this step f[0] is still derivative with respect to conformal time)
         //==========================================================================================
-        f[0]=Az.kappa*Az.rho_b;
-        f[0]/=3.0*Az.Hc;
+        f[0]=z_data.kappa*z_data.rho_b;
+        f[0]/=3.0*z_data.Hc;
 
         //==========================================================================================
         // dark matter density and velocity (velocities are in units of c)
@@ -303,7 +306,7 @@ void Anisotropies::compute_jacobian(int *neq, double *z, double *y, double *f, i
         // baryon density and velocity
         //==========================================================================================
         f[3]=-3.0*f[0];
-        f[4]=kv*Az.sig_s2;
+        f[4]=kv*z_data.sig_s2;
 
         //==========================================================================================
         // Neutrino moments (massless)
@@ -321,20 +324,20 @@ void Anisotropies::compute_jacobian(int *neq, double *z, double *y, double *f, i
         // baryon density and velocity
         //==========================================================================================
         f[3]=-kv;
-        f[4]=-Az.Hc+Az.dtau_deta/Az.R;
+        f[4]=-z_data.Hc+z_data.dtau_deta/z_data.R;
 
         //==========================================================================================
         // Photon moments
         //==========================================================================================
-        f[index_gamma+1]=-Az.dtau_deta/3.0;
+        f[index_gamma+1]=-z_data.dtau_deta/3.0;
     }
     else if(col==index_Nu+0)
     {
         //==========================================================================================
         // potential Phi (after this step f[0] is still derivative with respect to conformal time)
         //==========================================================================================
-        f[0]=Az.kappa*4.0*Az.rho_Nu;
-        f[0]/=3.0*Az.Hc;
+        f[0]=z_data.kappa*4.0*z_data.rho_Nu;
+        f[0]/=3.0*z_data.Hc;
 
         //==========================================================================================
         // dark matter density and velocity (velocities are in units of c)
@@ -367,12 +370,12 @@ void Anisotropies::compute_jacobian(int *neq, double *z, double *y, double *f, i
     }
     else if(col==index_Nu+2)
     {
-        double Psi=-8.0*Az.kappa/kv/kv*Az.rho_Nu;
+        double Psi=-8.0*z_data.kappa/kv/kv*z_data.rho_Nu;
 
         //==========================================================================================
         // potential Phi (after this step f[0] is still derivative with respect to conformal time)
         //==========================================================================================
-        f[0]+=Az.Hc*Psi;
+        f[0]+=z_data.Hc*Psi;
 
         //==========================================================================================
         // dark matter density and velocity (velocities are in units of c)
@@ -412,7 +415,7 @@ void Anisotropies::compute_jacobian(int *neq, double *z, double *y, double *f, i
         l=col-index_Nu+1;
         if(index_Nu+l<index_gamma) f[index_Nu+l]=kv/(2.0+1.0/l);
 
-        if(col+1==index_gamma) f[col]=-(1.0+l)/Az.eta;
+        if(col+1==index_gamma) f[col]=-(1.0+l)/z_data.eta;
         if(col+2==index_gamma) f[col+1]=kv;
     }
     else if(col==index_gamma)
@@ -420,8 +423,8 @@ void Anisotropies::compute_jacobian(int *neq, double *z, double *y, double *f, i
         //==========================================================================================
         // potential Phi (after this step f[0] is still derivative with respect to conformal time)
         //==========================================================================================
-        f[0]=Az.kappa*4.0*Az.rho_g;
-        f[0]/=3.0*Az.Hc;
+        f[0]=z_data.kappa*4.0*z_data.rho_g;
+        f[0]/=3.0*z_data.Hc;
 
         //==========================================================================================
         // dark matter density and velocity (velocities are in units of c)
@@ -449,23 +452,23 @@ void Anisotropies::compute_jacobian(int *neq, double *z, double *y, double *f, i
         //==========================================================================================
         // baryon density and velocity
         //==========================================================================================
-        f[4]=-3.0*Az.dtau_deta/Az.R;
+        f[4]=-3.0*z_data.dtau_deta/z_data.R;
 
         //==========================================================================================
         // Photon moments
         //==========================================================================================
         f[index_gamma+0]=-kv;
-        f[index_gamma+1]=Az.dtau_deta;
+        f[index_gamma+1]=z_data.dtau_deta;
         f[index_gamma+2]=0.4*kv;
     }
     else if(col==index_gamma+2)
     {
-        double Psi=-8.0*Az.kappa/kv/kv*Az.rho_g;
+        double Psi=-8.0*z_data.kappa/kv/kv*z_data.rho_g;
 
         //==========================================================================================
         // potential Phi (after this step f[0] is still derivative with respect to conformal time)
         //==========================================================================================
-        f[0]+=Az.Hc*Psi;
+        f[0]+=z_data.Hc*Psi;
 
         //==========================================================================================
         // dark matter density and velocity (velocities are in units of c)
@@ -490,7 +493,7 @@ void Anisotropies::compute_jacobian(int *neq, double *z, double *y, double *f, i
         //==========================================================================================
         f[index_gamma+0]=-f[0];
         f[index_gamma+1]=kv*(Psi-2.0)/3.0;
-        f[index_gamma+2]=0.9*Az.dtau_deta;
+        f[index_gamma+2]=0.9*z_data.dtau_deta;
         f[index_gamma+3] =kv/(2.0+1.0/3.0);
 
         //==========================================================================================
@@ -498,8 +501,8 @@ void Anisotropies::compute_jacobian(int *neq, double *z, double *y, double *f, i
         //==========================================================================================
         if(include_Pol)
         {
-            f[index_gamma_P+0]=-0.5*Az.dtau_deta;
-            f[index_gamma_P+2]=-0.1*Az.dtau_deta;
+            f[index_gamma_P+0]=-0.5*z_data.dtau_deta;
+            f[index_gamma_P+2]=-0.1*z_data.dtau_deta;
         }
     }
     else if(col>index_gamma+2 && col<index_gamma_P)
@@ -511,12 +514,12 @@ void Anisotropies::compute_jacobian(int *neq, double *z, double *y, double *f, i
         f[index_gamma+l] =-(1.0+1.0/l)*kv/(2.0+1.0/l);
 
         l=col-index_gamma;
-        f[index_gamma+l]+=Az.dtau_deta;
+        f[index_gamma+l]+=z_data.dtau_deta;
 
         l=col-index_gamma+1;
         if(index_gamma+l<index_gamma_P) f[index_gamma+l] =kv/(2.0+1.0/l);
 
-        if(col+1==index_gamma_P) f[col]=-(1.0+l)/Az.eta+Az.dtau_deta;
+        if(col+1==index_gamma_P) f[col]=-(1.0+l)/z_data.eta+z_data.dtau_deta;
         if(col+2==index_gamma_P) f[col+1]=kv;
     }
     else if(col==index_gamma_P && include_Pol)
@@ -524,14 +527,14 @@ void Anisotropies::compute_jacobian(int *neq, double *z, double *y, double *f, i
         //==========================================================================================
         // Photon moments
         //==========================================================================================
-        f[index_gamma+2]=-0.1*Az.dtau_deta;
+        f[index_gamma+2]=-0.1*z_data.dtau_deta;
 
         //==========================================================================================
         // Polarization moments
         //==========================================================================================
-        f[index_gamma_P+0]=0.5*Az.dtau_deta;
+        f[index_gamma_P+0]=0.5*z_data.dtau_deta;
         f[index_gamma_P+1]=kv;
-        f[index_gamma_P+2]=-0.1*Az.dtau_deta;
+        f[index_gamma_P+2]=-0.1*z_data.dtau_deta;
     }
     else if(col==index_gamma_P+1 && include_Pol)
     {
@@ -539,7 +542,7 @@ void Anisotropies::compute_jacobian(int *neq, double *z, double *y, double *f, i
         // Polarization moments
         //==========================================================================================
         f[index_gamma_P+0]=-kv;
-        f[index_gamma_P+1]=Az.dtau_deta;
+        f[index_gamma_P+1]=z_data.dtau_deta;
         f[index_gamma_P+2]=0.4*kv;
     }
     else if(col==index_gamma_P+2 && include_Pol)
@@ -547,14 +550,14 @@ void Anisotropies::compute_jacobian(int *neq, double *z, double *y, double *f, i
         //==========================================================================================
         // Photon moments
         //==========================================================================================
-        f[index_gamma+2]=-0.1*Az.dtau_deta;
+        f[index_gamma+2]=-0.1*z_data.dtau_deta;
 
         //==========================================================================================
         // Polarization moments
         //==========================================================================================
-        f[index_gamma_P+0]=-0.5*Az.dtau_deta;
+        f[index_gamma_P+0]=-0.5*z_data.dtau_deta;
         f[index_gamma_P+1]=-2.0*kv/3.0;
-        f[index_gamma_P+2]= 0.9*Az.dtau_deta;
+        f[index_gamma_P+2]= 0.9*z_data.dtau_deta;
         f[index_gamma_P+3] =kv/(2.0+1.0/3.0);
     }
     else if(col>index_gamma_P+2 && col<index_rec && include_Pol)
@@ -566,12 +569,12 @@ void Anisotropies::compute_jacobian(int *neq, double *z, double *y, double *f, i
         f[index_gamma_P+l] =-(1.0+1.0/l)*kv/(2.0+1.0/l);
 
         l=col-index_gamma_P;
-        f[index_gamma_P+l]+=Az.dtau_deta;
+        f[index_gamma_P+l]+=z_data.dtau_deta;
 
         l=col-index_gamma_P+1;
         if(index_gamma_P+l<*neq) f[index_gamma_P+l] =kv/(2.0+1.0/l);
 
-        if(col+1==index_gamma_P) f[col]=-(1.0+l)/Az.eta+Az.dtau_deta;
+        if(col+1==index_gamma_P) f[col]=-(1.0+l)/z_data.eta+z_data.dtau_deta;
         if(col+2==index_gamma_P) f[col+1]=kv;
     }
     else if(col>=index_rec && n_rec>0)
@@ -579,25 +582,24 @@ void Anisotropies::compute_jacobian(int *neq, double *z, double *y, double *f, i
         int rec_col=col-index_rec;
 
         if(rec_col<3)
-            evaluate_Recfast_System_dyi(rec_col, Az.zv, Az.Hz, Az.NH,
-                                        cosm_ptr->fHe(), Az.TCMB,
+            evaluate_Recfast_System_dyi(rec_col, z_data.zv, z_data.Hz, z_data.NH,
+                                        cosm_ptr->fHe(), z_data.TCMB,
                                         &y[index_rec], &f[index_rec], 3);
 
         if(rec_col>=3 && rec_col<6 )
-            evaluate_Recfast_System_dyi(rec_col, Az.zv, Az.Hz, Az.NH*(1.0+y[3]),
-                                        cosm_ptr->fHe(), Az.TCMB*(1.0+y[index_gamma+0]),
+            evaluate_Recfast_System_dyi(rec_col, z_data.zv, z_data.Hz, z_data.NH*(1.0+y[3]),
+                                        cosm_ptr->fHe(), z_data.TCMB*(1.0+y[index_gamma+0]),
                                         &y[index_rec+3], &f[index_rec+3], 3);
 
         throw_error("Anisotropies::compute_jacobian", "analytic jacobian not working yet", -1);
 
-        for(int k=0; k<n_rec; k++) f[index_rec+k]/=Az.deta_dz;
+        for(int k=0; k<n_rec; k++) f[index_rec+k]/=z_data.deta_dz;
     }
 
     return;
 }
 
-void Anisotropies::ODE_evaluation(int *neq, double *z, double *y, double *f, int col,
-                                  double kv, Anisotropy_z_data &Az)
+void Anisotropies::ODE_evaluation(int *neq, double *z, double *y, double *f, int col, double kv)
 {
     //==========================================================================================
     // solutions
@@ -625,35 +627,35 @@ void Anisotropies::ODE_evaluation(int *neq, double *z, double *y, double *f, int
     //==========================================================================================
     // derived variables
     //==========================================================================================
-    double del_rho_m0=Az.rho_dm*delta_dm+Az.rho_b*delta_b;
-    double del_rho_r0=Az.rho_g*Theta0+Az.rho_Nu*Nu0;
-    double del_rho_r2=Az.rho_g*Theta2+Az.rho_Nu*Nu2;
+    double del_rho_m0=z_data.rho_dm*delta_dm+z_data.rho_b*delta_b;
+    double del_rho_r0=z_data.rho_g*Theta0+z_data.rho_Nu*Nu0;
+    double del_rho_r2=z_data.rho_g*Theta2+z_data.rho_Nu*Nu2;
 
-    double Psi=-8.0*Az.kappa/kv/kv*del_rho_r2-Phi;
+    double Psi=-8.0*z_data.kappa/kv/kv*del_rho_r2-Phi;
 
-    Az.Psi_m_Phi=Psi-Phi;
+    z_data.Psi_m_Phi=Psi-Phi;
 
     //==========================================================================================
     // potential Phi (after this step f[0] is still derivative with respect to conformal time)
     //==========================================================================================
-    f[0]=Az.kappa*(del_rho_m0+4.0*del_rho_r0)-kv*kv*Phi;
-    f[0]/=3.0*Az.Hc;
-    f[0]+=Az.Hc*Psi;
+    f[0]=z_data.kappa*(del_rho_m0+4.0*del_rho_r0)-kv*kv*Phi;
+    f[0]/=3.0*z_data.Hc;
+    f[0]+=z_data.Hc*Psi;
 
     //==========================================================================================
     // dark matter density and velocity (velocities are in units of c)
     //==========================================================================================
     f[1]=-3.0*f[0]-kv*vt_dm;
-    f[2]=kv*Psi-Az.Hc*vt_dm;
+    f[2]=kv*Psi-z_data.Hc*vt_dm;
 
     //==========================================================================================
     // baryon density and velocity
     //==========================================================================================
     f[3]=-3.0*f[0]-kv*vt_b;
-    f[4]=kv*Psi-Az.Hc*vt_b+kv*Az.sig_s2*delta_b+Az.dtau_deta/Az.R*(vt_b-3.0*Theta1);
+    f[4]=kv*Psi-z_data.Hc*vt_b+kv*z_data.sig_s2*delta_b+z_data.dtau_deta/z_data.R*(vt_b-3.0*Theta1);
 
     // add a velocity driving term and see what happens...
-    //if(Az.zv<1.0e+4) f[4]+=Az.dtau_deta/Az.R*1.0e+0*cos(Az.eta*kv);
+    //if(z_data.zv<1.0e+4) f[4]+=z_data.dtau_deta/z_data.R*1.0e+0*cos(z_data.eta*kv);
 
     //==========================================================================================
     // Neutrino moments (massless)
@@ -665,7 +667,7 @@ void Anisotropies::ODE_evaluation(int *neq, double *z, double *y, double *f, int
     for(l=2; l<n_Nu-1; l++)
         f[index_Nu+l] =kv/(2.0+1.0/l)*(y[index_Nu+l-1]-(1.0+1.0/l)*y[index_Nu+l+1]);
 
-    double Nulmaxp1=(2.0*l+1.0)/kv/Az.eta*y[index_Nu+l]-y[index_Nu+l-1];
+    double Nulmaxp1=(2.0*l+1.0)/kv/z_data.eta*y[index_Nu+l]-y[index_Nu+l-1];
     //
     f[index_Nu+l] =kv/(2.0+1.0/l)*(y[index_Nu+l-1]-(1.0+1.0/l)*Nulmaxp1);
 
@@ -673,34 +675,34 @@ void Anisotropies::ODE_evaluation(int *neq, double *z, double *y, double *f, int
     // Photon moments
     //==========================================================================================
     f[index_gamma+0]=-f[0]-kv*Theta1;
-    f[index_gamma+1]=kv*(Psi+Theta0-2.0*Theta2)/3.0+Az.dtau_deta*(Theta1-vt_b/3.0);
-    f[index_gamma+2] =0.4*kv*(Theta1-1.5*y[index_gamma+3]) + 0.9*Az.dtau_deta*Theta2;
-    if(include_Pol) f[index_gamma+2]+=-0.1*Az.dtau_deta*(G0+G2);
+    f[index_gamma+1]=kv*(Psi+Theta0-2.0*Theta2)/3.0+z_data.dtau_deta*(Theta1-vt_b/3.0);
+    f[index_gamma+2] =0.4*kv*(Theta1-1.5*y[index_gamma+3]) + 0.9*z_data.dtau_deta*Theta2;
+    if(include_Pol) f[index_gamma+2]+=-0.1*z_data.dtau_deta*(G0+G2);
 
     for(l=3; l<n_gamma-1; l++)
     {
         f[index_gamma+l] =kv/(2.0+1.0/l)*(y[index_gamma+l-1]-(1.0+1.0/l)*y[index_gamma+l+1]);
-        f[index_gamma+l]+=Az.dtau_deta*y[index_gamma+l];
+        f[index_gamma+l]+=z_data.dtau_deta*y[index_gamma+l];
     }
 
-    f[index_gamma+l]=kv*y[index_gamma+l-1]-( (1.0+l)/Az.eta-Az.dtau_deta )*y[index_gamma+l];
+    f[index_gamma+l]=kv*y[index_gamma+l-1]-( (1.0+l)/z_data.eta-z_data.dtau_deta )*y[index_gamma+l];
 
     //==========================================================================================
     // Photon polarization moments
     //==========================================================================================
     if(include_Pol)
     {
-        f[index_gamma_P+0]=-kv*G1+Az.dtau_deta*(G0-0.5*(Theta2+G0+G2));
-        f[index_gamma_P+1]=kv*(G0-2.0*G2)/3.0+Az.dtau_deta*G1;
-        f[index_gamma_P+2]=0.4*kv*(G1-1.5*y[index_gamma_P+3]) +Az.dtau_deta*(G2-0.1*(Theta2+G0+G2));
+        f[index_gamma_P+0]=-kv*G1+z_data.dtau_deta*(G0-0.5*(Theta2+G0+G2));
+        f[index_gamma_P+1]=kv*(G0-2.0*G2)/3.0+z_data.dtau_deta*G1;
+        f[index_gamma_P+2]=0.4*kv*(G1-1.5*y[index_gamma_P+3]) +z_data.dtau_deta*(G2-0.1*(Theta2+G0+G2));
 
         for(l=3; l<n_gamma_P-1; l++)
         {
             f[index_gamma_P+l] =kv/(2.0+1.0/l)*(y[index_gamma_P+l-1]-(1.0+1.0/l)*y[index_gamma_P+l+1]);
-            f[index_gamma_P+l]+=Az.dtau_deta*y[index_gamma_P+l];
+            f[index_gamma_P+l]+=z_data.dtau_deta*y[index_gamma_P+l];
         }
 
-        f[index_gamma_P+l]=kv*y[index_gamma_P+l-1]-( (1.0+l)/Az.eta-Az.dtau_deta )*y[index_gamma_P+l];
+        f[index_gamma_P+l]=kv*y[index_gamma_P+l-1]-( (1.0+l)/z_data.eta-z_data.dtau_deta )*y[index_gamma_P+l];
     }
 
     //==========================================================================================
@@ -708,24 +710,24 @@ void Anisotropies::ODE_evaluation(int *neq, double *z, double *y, double *f, int
     //==========================================================================================
     if(n_rec>0)
     {
-        evaluate_Recfast_System(Az.zv, Az.Hz, Az.NH, cosm_ptr->fHe(), Az.TCMB,
+        evaluate_Recfast_System(z_data.zv, z_data.Hz, z_data.NH, cosm_ptr->fHe(), z_data.TCMB,
                                 &y[index_rec], &f[index_rec], 3);
 
-        double delta_H=Psi-f[3]/3.0/Az.Hc;
-        evaluate_Recfast_System(Az.zv, Az.Hz*(1.0+delta_H), Az.NH*(1.0+delta_b),
-                                cosm_ptr->fHe(), Az.TCMB*(1.0+Theta0),
+        double delta_H=Psi-f[3]/3.0/z_data.Hc;
+        evaluate_Recfast_System(z_data.zv, z_data.Hz*(1.0+delta_H), z_data.NH*(1.0+delta_b),
+                                cosm_ptr->fHe(), z_data.TCMB*(1.0+Theta0),
                                 &y[index_rec+3], &f[index_rec+3], 3);
 
-        for(int k=0; k<n_rec; k++) f[index_rec+k]/=Az.deta_dz;
+        for(int k=0; k<n_rec; k++) f[index_rec+k]/=z_data.deta_dz;
     }
 
     return;
 }
 
 void Anisotropies::ODEdef_anisotropies(int *neq, double *z, double *y, double *f, int col,
-                                       double kv, Anisotropy_z_data &Az)
+                                       double kv, Anisotropy_z_data &z_data)
 {
-    update_Anisotropy_z_data(*z, Az);
+    update_Anisotropy_z_data(*z);
 
     //==============================================================================================
     // reset everything
@@ -735,41 +737,41 @@ void Anisotropies::ODEdef_anisotropies(int *neq, double *z, double *y, double *f
     //==============================================================================================
     // compute jacobian
     //==============================================================================================
-    if(col>=0 && !num_jac) compute_jacobian(neq, z, y, f, col, kv, Az);
+    if(col>=0 && !num_jac) compute_jacobian(neq, z, y, f, col, kv);
 
     //==============================================================================================
     // normal ODE evalutaion
     //==============================================================================================
-    else ODE_evaluation(neq, z, y, f, col, kv, Az);
+    else ODE_evaluation(neq, z, y, f, col, kv);
 
     //==============================================================================================
     // convert from conformal time to redshift
     //==============================================================================================
-    for(int i=0; i<*neq; i++) f[i]*=Az.deta_dz; // recombination equations already dX/dz
+    for(int i=0; i<*neq; i++) f[i]*=z_data.deta_dz; // recombination equations already dX/dz
 
     return;
 }
 
-void Anisotropies::update_Anisotropy_z_data(double z, Anisotropy_z_data &Az)
+void Anisotropies::update_Anisotropy_z_data(double z)
 {
-    if(Az.zv!=z)
+    if(z_data.zv!=z)
     {
-        Az.zv=z;
-        Az.Hz=cosm_ptr->H(z);
-        Az.a=1.0/(1.0+z);
-        Az.Hc=Az.a*Az.Hz/const_cl;
-        Az.kappa=FOURPI*const_G*pow(Az.a/const_cl, 2);
-        Az.R=cosm_ptr->R_bg(z);
-        Az.dtau_deta=-cosm_ptr->dtau_deta(z);
-        Az.eta=eta_spl(z);
-        Az.deta_dz=cosm_ptr->deta_dz(z);
-        Az.rho_dm=cosm_ptr->rho_dm(z);
-        Az.rho_b=cosm_ptr->rho_baryon(z);
-        Az.rho_g=cosm_ptr->rho_gamma(z);
-        Az.rho_Nu=cosm_ptr->rho_Nu(z);
-        Az.sig_s2=pow(cosm_ptr->c_sb(z), 2);
-        Az.TCMB=cosm_ptr->TCMB(z);
-        Az.NH=cosm_ptr->NH(z);
+        z_data.zv=z;
+        z_data.Hz=cosm_ptr->H(z);
+        z_data.a=1.0/(1.0+z);
+        z_data.Hc=z_data.a*z_data.Hz/const_cl;
+        z_data.kappa=FOURPI*const_G*pow(z_data.a/const_cl, 2);
+        z_data.R=cosm_ptr->R_bg(z);
+        z_data.dtau_deta=-cosm_ptr->dtau_deta(z);
+        z_data.eta=eta_spl(z);
+        z_data.deta_dz=cosm_ptr->deta_dz(z);
+        z_data.rho_dm=cosm_ptr->rho_dm(z);
+        z_data.rho_b=cosm_ptr->rho_baryon(z);
+        z_data.rho_g=cosm_ptr->rho_gamma(z);
+        z_data.rho_Nu=cosm_ptr->rho_Nu(z);
+        z_data.sig_s2=pow(cosm_ptr->c_sb(z), 2);
+        z_data.TCMB=cosm_ptr->TCMB(z);
+        z_data.NH=cosm_ptr->NH(z);
     }
 
     return;
@@ -881,13 +883,12 @@ double Anisotropies::Snew_approx(double z, double k)
 // Main solver function
 void Anisotropies::solve_anisotropy(vector<double> zoutput, vector<Aniso_solution_data> &data_out)
 {
-    double k_Mpc = kv*const_Mpc;
-    cout << " Computing solution for k= " << k_Mpc << " Mpc^-1 " << endl;
+    cout << " Computing solution for k= " << kv_Mpc << " Mpc^-1 " << endl;
 
     //==============================================================================================
     // array dimensions
     //==============================================================================================
-    // [TODO] Could move somewhere better?!
+    // [TODO] [TKITE] create an index allocation function
     // Total number of equations
     int neq= 5;
 
@@ -925,15 +926,17 @@ void Anisotropies::solve_anisotropy(vector<double> zoutput, vector<Aniso_solutio
     Sz.dy.resize(neq, 0.0);
 
     //Initialize standard tolerance
-    tols.rel.resize(neq, 1.0e-5); //[TODO] should we remove the hardcoded precision parameters?
+    // [TODO] [TKITE] create tolerance variables with 'mode setting' functions
+    tols.rel.resize(neq, 1.0e-5);
     tols.abs.resize(neq, 1.0e-30);
 
-    Az.zv=-1.0;
+    z_data.zv=-1.0;
     ODE_Solver_info.p=this;
 
     //==============================================================================================
     // redshift loop variables
     //==============================================================================================
+    // [TODO] [TKITE] create tolerance variables with 'mode setting' functions
     double dzmax_fac=0.2, dzmin_fac=1.0e-5; //[TODO] put these in precision ifile!
     double zin=zoutput[0];
     int maxorder=6;
@@ -942,9 +945,9 @@ void Anisotropies::solve_anisotropy(vector<double> zoutput, vector<Aniso_solutio
     // Initialise perturbation
     //==============================================================================================
     Sz.z=zin;
-    if (verbosity > 0) cout << "Starting keta: " << kv*eta_spl(zin) << "." << endl;
-    define_initial_conditions(zin, kv*eta_spl(zin), &(Sz.y[0]), neq);
-    update_Anisotropy_z_data(zin, Az);
+    if (verbosity > 0) cout << "Starting keta: " << kv*eta_spl(Sz.z) << "." << endl;
+    define_initial_conditions(zin, kv*eta_spl(Sz.z), &(Sz.y[0]), neq);
+    update_Anisotropy_z_data(zin);
 
     ODE_Solver_info.reset_Solver_Info();
     ODE_Solver_set_up_solution_and_memory(Sz, tols,
@@ -970,7 +973,7 @@ void Anisotropies::solve_anisotropy(vector<double> zoutput, vector<Aniso_solutio
                                              Sz, ODE_Solver_info,
                                              neq, 0, maxorder);
 
-
+        // [TODO] [TKITE] can this be more efficient with pointers
         data_out.push_back( Aniso_solution_data(Sz, *this) );
 
         //================================================================================
@@ -982,7 +985,7 @@ void Anisotropies::solve_anisotropy(vector<double> zoutput, vector<Aniso_solutio
             cout << " redshift= " << ze
                  << " sound horizon scale= " << k_horizon*const_Mpc
                  << " Mpc^-1 and damping scale kD= " << kD_spl(ze)*const_Mpc << " Mpc^-1 "
-                 << " ( k= " << k_Mpc  << " Mpc^-1 ) "
+                 << " ( k= " << kv_Mpc  << " Mpc^-1 ) "
                  << " phi= " << Sz.y[0]
                  << endl;
         }
@@ -996,7 +999,7 @@ void Anisotropies::solve_anisotropy(vector<double> zoutput, vector<Aniso_solutio
     tols.clear();
     ODE_Solver_info.clear();
 
-    cout << " Done." << endl << endl;
+    if (verbosity > 0) cout << " Done." << endl << endl;
 
     return;
 }
@@ -1259,18 +1262,18 @@ Aniso_solution_data::Aniso_solution_data(const ODE_solver_Solution &S_sol, Aniso
     for (int i=0; i<Aniso.get_n_Nu(); i++)
                     Nu.push_back(S_sol.y[Aniso.get_index_Nu()+i]);
 
-    psi = Aniso.Az.Psi_m_Phi + phi;
+    psi = Aniso.z_data.Psi_m_Phi + phi;
 
     // Phi' from Jacobian
-    double del_rho_m0 = Aniso.Az.rho_dm*delta_dm + Aniso.Az.rho_b*delta_b;
-    double del_rho_r0 = Aniso.Az.rho_g*Theta[0] + Aniso.Az.rho_Nu*Nu[0];
+    double del_rho_m0 = Aniso.z_data.rho_dm*delta_dm + Aniso.z_data.rho_b*delta_b;
+    double del_rho_r0 = Aniso.z_data.rho_g*Theta[0] + Aniso.z_data.rho_Nu*Nu[0];
 
-    new_source_term = Aniso.Az.kappa*(del_rho_m0+4.0*del_rho_r0)-k*k*phi;
-    new_source_term /= 3.0*Aniso.Az.Hc;
-    new_source_term += Aniso.Az.Hc*psi;
+    new_source_term = Aniso.z_data.kappa*(del_rho_m0+4.0*del_rho_r0)-k*k*phi;
+    new_source_term /= 3.0*Aniso.z_data.Hc;
+    new_source_term += Aniso.z_data.Hc*psi;
 
     // S_new = 4*Theta[0]*phi'/H/dtaudz
-    //new_source_term *= Theta[0]/Aniso.Az.Hc;///Aniso.cosm_ptr->dtau_C_dz(z);
+    //new_source_term *= Theta[0]/Aniso.z_data.Hc;///Aniso.cosm_ptr->dtau_C_dz(z);
     new_source_term *= -Theta[0]*Aniso.cosm_ptr->deta_dz(z);
     // /*Aniso.cosm_ptr->dz_dt(z);
     new_source_term_approx = Aniso.Snew_approx(z,k);
