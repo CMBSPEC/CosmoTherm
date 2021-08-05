@@ -2,6 +2,7 @@
 // Author: Jens Chluba (Oct. 2014)
 // Johns Hopkins University
 //========================================================================================
+// 23.07.2020: moved collisional functions to separate file
 // 21.02.2018: added separate function to evaluate collisions
 // 30.03.2017: added set functions for parameters related to PMF [JC]
 // 01.12.2016: added settings for transition from no heating before z>1088
@@ -21,8 +22,6 @@
 #include "Magnetic_fields.Recfast.h"
 
 using namespace std;
-using namespace RECFAST_physical_constants; // defined in constants.Recfast.h
-using namespace RECFAST_atomic_constants;
 
 //========================================================================================
 // define kD mapping for given B0 and nB
@@ -132,47 +131,18 @@ double Gamma_ambi_RF(double z, double Tm, double nbar, double Xp, double B0, dou
 // evaluation of ODE terms for magnetic heating
 //========================================================================================
 void evaluate_magnetic_field_heating_RF(double z, double Hz, double fHe, double NH,
-                                        double xp, double xHep, double Tm, double nbar,
+                                        double Xe, double Xp, double Tm, double nbar,
                                         double B0, double nB, double fvec[])
 {
-    double Xe=xp+xHep;
 //    double fheat=2.0/3.0/RF_kBoltz/NH;    // old expression for heat capacity
     double fheat=2.0/3.0/RF_kBoltz/(1.0+fHe+Xe)/NH;
     
     double dE_dz=0.0;
     if(Get_evalode_Vars().turb) dE_dz+=Gamma_decay_RF(z, Hz, B0, nB)/Hz/(1.0+z);
-    if(Get_evalode_Vars().ambi) dE_dz+=Gamma_ambi_RF(z, Tm, nbar, xp, B0, nB)/Hz/(1.0+z);
+    if(Get_evalode_Vars().ambi) dE_dz+=Gamma_ambi_RF(z, Tm, nbar, Xp, B0, nB)/Hz/(1.0+z);
     
-    fvec[2]-=fheat*dE_dz;
+    fvec[4]-=fheat*dE_dz;
    
-    return;
-}
-
-//========================================================================================
-// evaluation of ODE terms for collisions
-//========================================================================================
-void evaluate_magnetic_field_heating_RF_colls(double z, double Hz, double fHe, double NH,
-                                              double xp, double xHep, double Tm, double fvec[])
-{
-    double Xe=xp+xHep;
-    double dE_dz=0.0, fheat=2.0/3.0/RF_kBoltz/(1.0+fHe+Xe)/NH;
-    
-    //====================================================================================
-    // add collisional ionization for H & He (kci in m^3 / sec from Bell et al. 1983)
-    // Usually this does not make a difference due to the exponential suppression.
-    //====================================================================================
-    double kciH =5.466e-9*1.0e-6*1.07*sqrt(Tm/1.0e+4)*exp(-157821.462/Tm);
-    double kciHe=5.466e-9*1.0e-6*0.37*sqrt(Tm/1.0e+4)*exp(-285471.174/Tm);
-    
-    fvec[0]-=kciHe*Xe*(fHe-xHep)*NH/Hz/(1.0+z);
-    fvec[1]-=kciH *Xe*(1.0 - xp)*NH/Hz/(1.0+z);
-    
-    // cooling terms
-    dE_dz-=13.6*1.602176487e-19*kciH *Xe*(1.0 - xp)*NH*NH/Hz/(1.0+z);
-    dE_dz-=24.6*1.602176487e-19*kciHe*Xe*(fHe-xHep)*NH*NH/Hz/(1.0+z);
-    
-    fvec[2]-=fheat*dE_dz;
-    
     return;
 }
 

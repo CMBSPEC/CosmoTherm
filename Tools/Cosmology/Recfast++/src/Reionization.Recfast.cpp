@@ -18,7 +18,6 @@
 #include "Reionization.Recfast.h"
 
 using namespace std;
-using namespace RECFAST_physical_constants; // defined in constants.Recfast.h
 using namespace Recfastpp_Cosmology;        // defined in cosmology.Recfast.h
 
 //===========================================================================================
@@ -91,12 +90,13 @@ double evaluate_dEdz_Poulin_Xray(const RecPars &Rec, double z, double Hz)
 //===========================================================================================
 // evaluation of ODE terms from reionization
 //===========================================================================================
-void evaluate_reionization_terms(double z, double Hz,
-                                 double xp, double xHep,
-                                 double CHe, double CH,
+void evaluate_reionization_terms(double z, double Hz, double Xe,
+                                 double XHI, double XHeI, double XHeII,
+                                 double CHI, double CHeI, double CHeII,
                                  double fvec[])
 {
     RecPars Rec=Get_evalode_Vars();
+    if(Rec.reion_model<=0) return;
 
     //=======================================================================================
     // using similar methods as for DM decay and annihilation
@@ -109,32 +109,50 @@ void evaluate_reionization_terms(double z, double Hz,
     //=======================================================================================
     // add corresponding terms
     //=======================================================================================
-    double fvectemp[]={0.0, 0.0, 0.0};
-    evaluate_ionization_heating_excitation_terms(z, Hz, xp, xHep, CHe, CH, dE_dz, fvectemp);
+    double fvectemp[]={0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+    evaluate_ionization_heating_excitation_terms(z, Hz, Xe, XHI, XHeI, XHeII,
+                                                 CHI, CHeI, CHeII, dE_dz, fvectemp);
     
-    if(Rec.reion_model==1)
+    if(Rec.reion_model==1) // no He reionization terms
     {
-        if(z<200.0) fvec[0]=0.0;
-        fvec[1]+=fvectemp[1];
+        fvec[0]+=fvectemp[0];
+        if(z<200.0) fvec[1]=fvec[2]=fvec[3]=0.0; // avoid late time evolution
 
         // evaluate X-ray heating
         dE_dz=evaluate_dEdz_Poulin_Xray(Rec, z, Hz);
         
-        fvectemp[0]=fvectemp[1]=fvectemp[2]=0.0;
-        evaluate_ionization_heating_excitation_terms(z, Hz, xp, xHep, CHe, CH, dE_dz, fvectemp);
+        fvectemp[0]=fvectemp[1]=fvectemp[2]=fvectemp[3]=fvectemp[4]=fvectemp[5]=0.0;
+        evaluate_ionization_heating_excitation_terms(z, Hz, Xe, XHI, XHeI, XHeII,
+                                                     CHI, CHeI, CHeII, dE_dz, fvectemp);
         
-        fvec[1]+=fvectemp[1];
-        fvec[2]+=fvectemp[2];
+        fvec[0]+=fvectemp[0];
+        fvec[4]+=fvectemp[4];
     }
     else
     {
         fvec[0]+=fvectemp[0];
         fvec[1]+=fvectemp[1];
         fvec[2]+=fvectemp[2];
+        fvec[3]+=fvectemp[3];
+        fvec[4]+=fvectemp[4];
     }
     
     return;
 }
+
+//===========================================================================================
+// evaluate of ODE heating terms from reionization
+//===========================================================================================
+void evaluate_reionization_Te_terms(double z, double Hz, double Xe,
+                                    double XHI, double XHeI, double XHeII,
+                                    double &f_Te)
+{
+    double fvec[]={0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+    evaluate_reionization_terms(z, Hz, Xe, XHI, XHeI, XHeII, 0, 0, 0, fvec);
+    f_Te=fvec[4];
+    return;
+}
+
 
 //===========================================================================================
 //===========================================================================================

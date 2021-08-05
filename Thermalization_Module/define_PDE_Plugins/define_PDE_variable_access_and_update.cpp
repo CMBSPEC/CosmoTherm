@@ -3,218 +3,195 @@
 // update all redshift dependent variables
 //
 //==================================================================================================
-void update_densities(double z, vars_PDE_def &DEF, double XHI=-1.0, double XHeI=-1.0, double XHeII=-1.0)
+void vars_PDE_def::update_densities(double z, double XHIv, double XHeIv, double XHeIIv)
 {
-    // update main fractions using solutions if available
-    DEF.XHI   =(XHI  ==-1.0 ? DEF.cosm->X1s(z)    : XHI  );
-    DEF.XHeI  =(XHeI ==-1.0 ? DEF.cosm->XHeI1s(z) : XHeI );
-    DEF.XHeII =(XHeII==-1.0 ? DEF.cosm->XHeII1s(z): XHeII);
+    this->z=z;
 
-    DEF.Xp    =1.0-DEF.XHI;
-    DEF.XHeIII=DEF.cosm->fHe()-DEF.XHeI-DEF.XHeII;
-    DEF.Xe    =DEF.Xp+DEF.XHeII+2.0*DEF.XHeIII;
+    // update main fractions using solutions if available
+    XHI   =XHIv;
+    XHeI  =XHeIv;
+    XHeII =XHeIIv;
+
+    Xp    =1.0-XHI;
+    XHeIII=cosm->fHe()-XHeI-XHeII;
+    Xe    =Xp+XHeII+2.0*XHeIII;
 
     // background values
-    DEF.Hz    =DEF.cosm->H(z);
-    DEF.dt_dz =-1.0/(DEF.Hz*(1.0+z));
-    DEF.t_cos =DEF.cosm->t(z);
-    DEF.NH    =DEF.cosm->NH(z);
-    DEF.NHe   =DEF.cosm->NHe(z);
+    Hz    =calc_Hz(z);
+    dt_dz =-1.0/(Hz*(1.0+z));
+    t_cos =calc_tz(z);
+    NH    =cosm->NH(z);
+    NHe   =cosm->NHe(z);
 
     // update derived densities
-    DEF.Np    =DEF.NH*DEF.Xp;
-    DEF.NHI   =DEF.NH*DEF.XHI;
-    DEF.NHeI  =DEF.NH*DEF.XHeI;
-    DEF.NHeII =DEF.NH*DEF.XHeII;
-    DEF.NHeIII=DEF.NH*DEF.XHeIII;
-    DEF.Ne    =DEF.NH*DEF.Xe;
+    Np    =NH*Xp;
+    NHI   =NH*XHI;
+    NHeI  =NH*XHeI;
+    NHeII =NH*XHeII;
+    NHeIII=NH*XHeIII;
+    Ne    =NH*Xe;
 
     // optical depths
-    DEF.dtau_C_dt=const_cl*const_sigT*DEF.Ne;
-    DEF.dtau_C_dz=DEF.dtau_C_dt*DEF.dt_dz;
-    DEF.alpha_h  =1.5*( DEF.Ne + DEF.NH + DEF.NHe);
-    DEF.dyg_dlnz =const_kb_mec2*DEF.cosm->TCMB(z)*DEF.dtau_C_dt/DEF.Hz;
-   
-    return;
-}
+    dtau_C_dt=const_cl*const_sigT*Ne;
+    dtau_C_dz=dtau_C_dt*dt_dz;
+    alpha_h  =1.5*( Ne + NH + NHe);
+    dyg_dlnz =const_kb_mec2*cosm->TCMB(z)*dtau_C_dt/Hz;
 
-//==================================================================================================
-void update_temperatures(double z, vars_PDE_def &DEF, double Drho)
-{
-    DEF.rho=1.0+Drho;
-    DEF.Drho=Drho;
-    //
-    DEF.Tz=DEF.cosm->TCMB(z);
-    DEF.Tg=DEF.Tz*DEF.Tg_fac;
-    DEF.Te=DEF.Tg*DEF.rho;
-    DEF.phi =  1.0/DEF.rho;
-    DEF.Dphi=-Drho/DEF.rho;
-    //
-    DEF.Th_z=const_kb_mec2*DEF.Tz;
-    DEF.Th_g=const_kb_mec2*DEF.Tg;
-    DEF.Th_e=const_kb_mec2*DEF.Te;
-    //
-    DEF.kappa_g_h=compute_rho_g(DEF.Tg, 1.0)*DEF.dtau_C_dz/DEF.alpha_h;
+    // for decay with stimulated terms
+    if(inputs.initial.pi_stim) t_dec = t_dec_stim(z, inputs.initial.x_dec, *cosm);
+    else t_dec = t_cos;
+    
+    //this->show();
     
     return;
 }
+
+// use internal XHI, XHeI & XHeII or cosmos if nODE==1
+void vars_PDE_def::update_densities(double z)
+{
+    if(nODE==1) update_densities_cosm(z);
+    else update_densities(z, XHI, XHeI, XHeII);
+    return;
+}
+
+// use cosmology object to update
+void vars_PDE_def::update_densities_cosm(double z)
+{ update_densities(z, cosm->X1s(z), cosm->XHeI1s(z), cosm->XHeII1s(z)); return; }
+
+//==================================================================================================
+void vars_PDE_def::update_temperatures(double z, double Drhov)
+{
+    this->z=z;
+    Drho=Drhov;
+    rho=1.0+Drho;
+
+    Tz=cosm->TCMB(z);
+    Tg=Tz*Tg_Tz;
+    Te=Tg*rho;
+    phi =  1.0/rho;
+    Dphi=-Drho/rho;
+
+    Th_z=const_kb_mec2*Tz;
+    Th_g=const_kb_mec2*Tg;
+    Th_e=const_kb_mec2*Te;
+
+    convert_drhog_dz=-compute_rho_g(Tg, 1.0)/ (alpha_h*Th_g);
+    
+    return;
+}
+
+// use stored Drho
+void vars_PDE_def::update_temperatures(double z)
+{ update_temperatures(z, Drho); return; }
 
 //==================================================================================================
 // compute approximate ye-parameter
 //==================================================================================================
-void update_ye(double z, double Dz)
+void vars_PDE_def::update_ye(double z, double Dz)
 {
-    vars_PDE_def &DEF=Get_def_PDE();
-    
     //==============================================================================================
     // Compton y-parameter
     //==============================================================================================
-    double new_yg_Int = DEF.Th_g*DEF.dtau_C_dt/(1.0+z)/DEF.Hz;
-    double new_ye_Int = DEF.rho*new_yg_Int;
-    double new_Dye_Int= DEF.Drho*new_yg_Int; // bug-fixed here... Oct 15th 2013
+    double new_yg_Int = Th_g*dtau_C_dt/(1.0+z)/Hz;
+    double new_ye_Int = rho*new_yg_Int;
+    double new_Dye_Int= Drho*new_yg_Int; // bug-fixed here... Oct 15th 2013
     
-    double dum_I=new_ye_Int+DEF.ye_temp;
+    double dum_I=new_ye_Int+ye_temp;
     dum_I*=-Dz*0.5;
-    DEF.ye+=dum_I;
+    ye+=dum_I;
     
-    dum_I=new_Dye_Int+DEF.Dye_temp;
+    dum_I=new_Dye_Int+Dye_temp;
     dum_I*=-Dz*0.5;
-    DEF.Dye+=dum_I;
+    Dye+=dum_I;
     
-    dum_I=new_yg_Int+DEF.yg_temp;
+    dum_I=new_yg_Int+yg_temp;
     dum_I*=-Dz*0.5;
-    DEF.yg+=dum_I;
+    yg+=dum_I;
     
-    DEF.ye_temp =new_ye_Int;
-    DEF.Dye_temp=new_Dye_Int;
-    DEF.yg_temp =new_yg_Int;
+    ye_temp =new_ye_Int;
+    Dye_temp=new_Dye_Int;
+    yg_temp =new_yg_Int;
     
+    return;
+}
+
+//==================================================================================================
+// update Gaunt factors
+//==================================================================================================
+void vars_PDE_def::update_Gaunt_factors()
+{
+    int emission_mode=inputs.initial.emission_mode;
+    int nl=runflags.buf, nu=nx-runflags.buf;
+
+    for(int i=0; i<nx; i++) Gdc[i]=Gbr[i]=0.0;
+
+    if(emission_mode==0 || emission_mode==2)
+        for(int i=nl; i<nu; i++) Gbr[i]=Gaunt_fac_BR(x[i], Tg, Te, Np, NHeII, NHeIII);
+    else if(emission_mode==4)
+        for(int i=nl; i<nu; i++) Gbr[i]=Gaunt_fac_BR_brpack(x[i], Tg, Te, Np, NHeII, NHeIII);
+
+    if(z>2.0e+3 && (emission_mode==0 || emission_mode==1 || emission_mode==4))
+    {
+        double fc=(nOAE==1 ? Idc/I4_Int_pl : 1.0);
+
+        for(int i=nl; i<nu; i++) Gdc[i]=fc*Gaunt_fac_DC(x[i], Tg, Te, Np, NHeII, NHeIII);
+    }
+
+    for(int i=0; i<nx; i++) Gtot[i]=Gdc[i]+Gbr[i];
+
     return;
 }
 
 //==================================================================================================
 // update Gi integrals
 //==================================================================================================
-void update_DGi_Integrals(const vector<double> &xarr,
-                          const vector<double> &yarr)
+void vars_PDE_def::update_DGi_Integrals()
 {
-    vars_PDE_def &DEF=Get_def_PDE();
-    
-    compute_DGi_Integrals(xarr, yarr, DEF.Int_wx3, DEF.G31, DEF.DG31, DEF.G21, DEF.DG21);
+    compute_DGi_Integrals(x, Dnx, Int_wx3, G31, DG31, G21, DG21, runflags.buf);
     
     return;
 }
 
 //==================================================================================================
-//
-// access some variables
-//
+// to pass on info to Grace
 //==================================================================================================
-namespace define_PDE
+void vars_PDE_def::update_Grace_info()
 {
-    double Get_Te() { return Get_def_PDE().Te; }
-    
-    double Get_Tz() { return Get_def_PDE().Tz; }
-    
-    double Get_Tg() { return Get_def_PDE().Tg; }
-    
-    double Get_Te_Tg() { return Get_Te()/Get_Tg(); } // == Te/Tg
-    
-    double Get_Tg_fac() { return Get_def_PDE().Tg_fac; }
-    
-    //==============================================================================================
-    // effective temperature with respect to rho
-    //==============================================================================================
-    double Get_Tg_eff_rho() {return Get_Tg()*pow(1.0+Get_DG31_G31(), 0.25);}
-    
-    //==============================================================================================
-    // effective temperature with respect to N
-    //==============================================================================================
-    double Get_Tg_eff_N() {return Get_Tg()*pow(1.0+Get_DG21_G21(), 1.0/3.0);}
-    
-    double Get_DTg_eff_N() // JC mod May, 2015
-    {
-        double del=Get_DG21_G21();
-        
-        if(fabs(del) < 1.0e-4)
-            return Get_Tg()*del/3.0*( 1.0-del*(1.0/3.0-del*(5.0/27.0-10.0/81.0*del)) );
-        
-        return Get_Tg()*( pow(1.0+del, 1.0/3.0)-1.0 );
-    }
-    
-    //==============================================================================================
-    // integrals over numerical solution
-    //==============================================================================================
-    // fractional number density in current distortion
-    double Get_DG21_G21() { return Get_def_PDE().DG21/G21_Int_pl; }
-    
-    // fractional energy density in current distortion
-    double Get_DG31_G31() { return Get_def_PDE().DG31/G31_Int_pl; }
-    
-    // fractional energy density in current distortion ONLY
-    double Get_Drho_rho_d() { return (3.0*Get_DG31_G31()-4.0*Get_DG21_G21())/3.0; }
-    
-    // effective chemical potential mu=(3 DE_E-4DN_N)/kappa^c
-    double Get_mueff() { return (3.0*Get_DG31_G31()-4.0*Get_DG21_G21())/kappa_Int_pl; }
-    
-    //==============================================================================================
-    // y-parameters
-    //==============================================================================================
-    // == int The * Ne sigT c dt
-    double Get_ye() { return Get_def_PDE().ye; }
-    
-    // == int (The-Thg) * Ne sigT c dt
-    double Get_Dye() { return Get_def_PDE().Dye; }
-    
-    // == int Thg * Ne sigT c dt
-    double Get_yg() { return Get_def_PDE().yg; }
-    
-    // == Thg * Ne sigT c / H
-    double Get_dyg_dlnz() { return Get_def_PDE().dyg_dlnz; }
-    
-    // JC mod Oct 14th, 2013: this is more accurate
-    double Get_Drhoe() { return Get_def_PDE().Drho; }
-    
-    //==============================================================================================
-    // densities
-    //==============================================================================================
-    double Get_Xe() { return Get_def_PDE().Xe; }
-    double Get_Xp() { return Get_def_PDE().Xp; }
-    double Get_XHI() { return Get_def_PDE().XHI; }
-    double Get_XHeI() { return Get_def_PDE().XHeI; }
-    double Get_XHeII() { return Get_def_PDE().XHeII; }
-    double Get_XHeIII() { return Get_def_PDE().XHeIII; }
-
-    double Get_Ne() { return Get_def_PDE().Ne; }
-    double Get_Np() { return Get_def_PDE().Np; }
-    double Get_NHI(){ return Get_def_PDE().NHI; }
-    double Get_NHeI(){ return Get_def_PDE().NHeI; }
-    double Get_NHeII(){ return Get_def_PDE().NHeII; }
-    double Get_NHeIII(){ return Get_def_PDE().NHeIII; }
-
-    double Get_XHI1s() { return Get_def_PDE().XHI; }
-    double Get_XHeI1s() { return Get_def_PDE().XHeI; }
-    double Get_XHeII1s() { return Get_def_PDE().XHeII; }
-    double Get_NHI1s(){ return Get_def_PDE().NHI; }
-    double Get_NHeI1s(){ return Get_def_PDE().NHeI; }
-    double Get_NHeII1s(){ return Get_def_PDE().NHeII; }
-
-    //==============================================================================================
-    // initial energy and number densities of photons etc
-    //==============================================================================================
-    double Get_Tg_i() { return Get_def_PDE().Tg_in; }
-    double Get_Tg_rho_i() { return Get_def_PDE().Tg_rho_in; }
-    double Get_Tg_N_i() { return Get_def_PDE().Tg_N_in; }
-    double Get_DTg_Tz_i() { return Get_def_PDE().DTg_Tz_in; }
-    double Get_DTg_rho_Tz_i() { return Get_def_PDE().DTg_rho_Tz_in; }
-    double Get_DTg_N_Tz_i() { return Get_def_PDE().DTg_N_Tz_in; }
-    double Get_DT_Tg_shift_tot() { return Get_def_PDE().DT_Tg_shift_tot; }
-
-    // Ly-c net rate correction
-    double Get_dXHI1s_dz_phot() { return Get_def_PDE().dXHI1s_dz_phot; }
-    double Get_dXHeI1s_dz_phot() { return Get_def_PDE().dXHeI1s_dz_phot; }
-    double Get_dXHeII1s_dz_phot() { return Get_def_PDE().dXHeII1s_dz_phot; }
+    Grace_DT_Tg_shift_tot=Get_DT_Tg_shift_tot();
+    Grace_DTg_Tg_eff_N=Get_DTg_Tg_eff_N();
+    Grace_Tg_Tz=Get_Tg_Tz();
+    Grace_Teq_fac=Get_Tg()/Get_Tz();
 }
+
+//==============================================================================================
+// interpolation functions (used in large energy release case)
+//==============================================================================================
+double vars_PDE_def::calc_tz(double z)
+{
+    if(inputs.derived.mem_tz==-19) return cosm->t(z);
+
+    if(z<inputs.derived.zu && z>inputs.derived.zl)
+        return exp(calc_spline_JC(log(z), inputs.derived.mem_tz, "vars_PDE_def::tz"));
+
+    return cosm->t(z);
+}
+
+double vars_PDE_def::calc_Hz(double z)
+{
+    if(inputs.derived.mem_DH_H==-19) return cosm->H(z);
+
+    if(z<inputs.derived.zu && z>inputs.derived.zl)
+        return exp(calc_spline_JC(log(z), inputs.derived.mem_DH_H, "vars_PDE_def::Hz"));
+
+    return cosm->H(z);
+
+//    double DH_H=0.0;
+//    if(z<inputs.derived.zu && z>inputs.derived.zl)
+//        DH_H=calc_spline_JC(log(z), inputs.derived.mem_DH_H, "vars_PDE_def::Hz");
+//
+//    return cosm->H(z)*(1.0+DH_H);
+}
+
 
 //==================================================================================================
 //==================================================================================================

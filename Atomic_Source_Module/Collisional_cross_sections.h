@@ -22,6 +22,16 @@ double Cic_exp_Mihalas_HI_HeI(double Ne, double nuic, double Te, double sig_ic_0
 double Cic_exp_Mihalas_HeII(double Ne, double nuic, double Te, double sig_ic_0);
 
 //-------------------------------------------------------------------------------------
+// improved collison rates from ground state
+//-------------------------------------------------------------------------------------
+double Cic_expxc_HI_Bell(double Ne, double xc);
+double Cic_HI_Bell(double Ne, double xc);
+double Cic_expxc_HeI_Bell(double Ne, double xc);
+double Cic_HeI_Bell(double Ne, double xc);
+double Cic_expxc_HeII_Bell(double Ne, double xc);
+double Cic_HeII_Bell(double Ne, double xc);
+
+//-------------------------------------------------------------------------------------
 // l-mixing rate for impact of ion with M_ion, Z_ion, g_ion
 //-------------------------------------------------------------------------------------
 double Cnl_nlp(double M_ion, int Z_ion, double N_ion,

@@ -35,7 +35,7 @@ using namespace add_Lyc_Rates;
 
 //==================================================================================================
 void compute_Ly_c_rates(const vector<double> &x, const vector<double> &Dn,
-                        const vector<double> &Int_li,
+                        const vector<double> &Int_w,
                         double Drho, double Xe, double XHI1s, double XHeI1s, double XHeII1s,
                         Cosmos &cosm)
 {

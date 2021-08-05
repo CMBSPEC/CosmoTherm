@@ -22,6 +22,12 @@
 using namespace std;
 using namespace ODE_solver;
 
+// Energy branching ratios as defined in Arxiv:1603.02496
+double SD_branching_ratio_y(double z);
+double SD_branching_ratio_mu(double z);
+double SD_branching_ratio_T(double z);
+
+//==================================================================================================
 double eta_loc(double z);
 
 double kD_loc(double z);
@@ -29,64 +35,67 @@ double kD_loc(double z);
 //==================================================================================================
 // effective heating rate dQ/dtau (per 4 rho_gamma)
 //==================================================================================================
-double heat_approx(double z, double nS, Cosmos &cosm);
+double heat_approx(double z, double nS, Cosmos *cosm_ptr);
+double Snew_approx(double z, double nS, Cosmos *cosm_ptr);
 
 //==================================================================================================
 // effective source function for E
 //==================================================================================================
-double source_E_approx(double z, double nS, double kcut, Cosmos &cosm);
+double source_E_approx(double z, double nS, double kcut, Cosmos *cosm_ptr);
 
 //==================================================================================================
 // effective source function for H
 //==================================================================================================
-double source_H_approx(double z, double nS, double kcut, Cosmos &cosm);
+double source_H_approx(double z, double nS, double kcut, Cosmos *cosm_ptr);
 
 //==================================================================================================
 // effective source function for H
 //==================================================================================================
-double y_av_approx_sub(double z, double nS, Cosmos &cosm);
+double y_av_approx_sub(double z, double nS, Cosmos *cosm_ptr);
 
-double y_av_approx_sup(double z, double nS, double kcut, Cosmos &cosm);
+double y_av_approx_sup(double z, double nS, double kcut, Cosmos *cosm_ptr);
 
 //==================================================================================================
 // power spectrum
 //==================================================================================================
 double P_zeta(double k); // [ARAVE] useless wrapper
+double P_zeta(double k, double nS, double nrun);
 
 //==================================================================================================
-double interpolate_power_betac2(double logkv);
 
-double interpolate_power_betacTheta_1(double logkv);
+double interpolate_power_betac2(double logkv, void *);
 
-double interpolate_power_betac3Theta_1(double logkv);
+double interpolate_power_betacTheta_1(double logkv, void *);
 
-double interpolate_power_betacTheta_g_1(double logkv);
+double interpolate_power_betac3Theta_1(double logkv, void *);
 
-double interpolate_power_Theta2_0(double logkv);
+double interpolate_power_betacTheta_g_1(double logkv, void *);
 
-double interpolate_power_Theta2_1(double logkv);
+double interpolate_power_Theta2_0(double logkv, void *);
 
-double interpolate_power_Theta2_2(double logkv);
+double interpolate_power_Theta2_1(double logkv, void *);
 
-double interpolate_power_Theta2_3(double logkv);
+double interpolate_power_Theta2_2(double logkv, void *);
 
-double interpolate_power_Theta2_high(double logkv);
+double interpolate_power_Theta2_3(double logkv, void *);
 
-double interpolate_power_Sac(double logkv);
+double interpolate_power_Theta2_high(double logkv, void *);
 
-double interpolate_power_yg1(double logkv);
+double interpolate_power_Sac(double logkv, void *);
 
-double interpolate_power_polarization(double logkv);
+double interpolate_power_yg1(double logkv, void *);
+
+double interpolate_power_polarization(double logkv, void *);
 
 //==================================================================================================
 // approximation for partial heating rate taking the integral explicitly
 //==================================================================================================
-double int_partial_heating_rate(double logkv);
+double int_partial_heating_rate(double logkv, void *);
 
 double compute_partial_heating_rate(double z, double lgkmin, double lgkmax);
 
 //==================================================================================================
-double int_heating_rate_higher_order(double logkv);
+double int_heating_rate_higher_order(double logkv, void *);
 
 double compute_heating_rate_higher_order(double z, double kmin_inv_Mpc=1.0e-6);
 

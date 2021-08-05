@@ -1,56 +1,67 @@
 //==================================================================================================
+// Info for 'Greens' and 'visibility' runmodes and
 // for passing on the data about cosmology and initial parameters
 //==================================================================================================
-struct Parameters_form_initfile {
 
-    //==============================================================================================
-    // CosmoTherm run variables
-    //==============================================================================================
-    string runmode;
-    string path, addname;            // output path and extension at end of name
-    int verbosity;                   // level of messages printed while running
-
-    int pertmode;                    // for anisotropy computations
-    int lmax, kpts;
-    double k, kmin, kmax;            // in Mpc^-1
-    int aniso_fast;
-
-    //==============================================================================================
-    // cosmological parameter structure as defined in Cosmos.h --> Class Cosmos
-    //==============================================================================================
-    Cosmos::parameters cosm_pars;    // defaults initially according to Cosmos-object settings
-
-    //==============================================================================================
-    // These are defined in Solve_PDE.h and provide the interface to the PDE problem setup.
-    //==============================================================================================
-    inputs_Solve_PDE SPDE_pars;
-
-    //==============================================================================================
-    // defaults
-    //==============================================================================================
-    Parameters_form_initfile()
-    {
-        runmode="default";
-        path="./outputs/"; addname=".dat";
-        verbosity=0;
-    }
-
-    void show() const
-    {
-        cout << " Parameters_form_initfile: " << endl;
-        cout << " runmode= " << runmode << endl;
-        cout << " path= " << path << " addname= " << addname << endl;
-        cout << " verbosity= " << verbosity << endl;
-        cout << endl;
-    }
-};
-
-Parameters_form_initfile parameters;
+#include "global_variables.h"
 
 //==================================================================================================
-// for Cosmology object
+Greens_info::Greens_info()
+{
+    nz=0;                    // 400 was the setting for Greens paper
+    zup =5.0e+6;             // this was the original setting;
+    zlow=1.0e+3;             // this was the original setting;
+    zend=200.0;              // this was the original setting;
+    Drho_rho=1.0e-5;
+}
+
+void Greens_info::show() const
+{
+    cout << " nz = " << nz << endl;
+    cout << " zlow= " << scientific << zlow
+         << " zup " << zup << " zend= " << zend << endl;
+    cout << " Drho_rho = " << scientific << Drho_rho << endl;
+}
 //==================================================================================================
-Cosmos cosmos;
+
+Visibility_info::Visibility_info() : Greens_info()
+{
+    scenario="delta-z";
+}
+
+void Visibility_info::show() const
+{
+    cout << " scenario = " << scenario << endl;
+    Greens_info::show();
+}
+//==================================================================================================
+
+
+Parameters_from_initfile::Parameters_from_initfile()
+{
+    runmode="default";
+    path="./outputs/"; addname=".dat";
+    verbosity=0;
+}
+
+void Parameters_from_initfile::show() const
+{
+    cout << " Parameters_from_initfile: " << endl;
+    cout << " runmode= " << runmode << endl;
+    cout << " path= " << path << " addname= " << addname << endl;
+    cout << " verbosity= " << verbosity << endl;
+
+    if(runmode=="Greens")
+    {
+        cout << " Greens function setup: " << endl;
+        Greens.show();
+    }
+    else if(runmode=="visibility")
+    {
+        cout << " Visibility setup: " << endl;
+        Vis.show();
+    }
+}
 
 //==================================================================================================
 //==================================================================================================

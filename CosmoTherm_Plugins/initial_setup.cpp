@@ -33,14 +33,14 @@ void set_cosmology(Cosmos::parameters &cosm_pars, Cosmos &cosmos, int mess=0)
 
 //==================================================================================================
 //
-// setting the startup parameters according to param[12]
+// setting the startup parameters according to Parameters_from_initfile inp
 //
 //==================================================================================================
 void set_startup_data(string filename,
-                      const Parameters_form_initfile &inp,
+                      const Parameters_from_initfile &inp,
                       Cosmos &cos, int wait=0)
 {
-    initial_def_PDE_vars dPDE=inp.SPDE_pars.def_PDE_vars;
+    const initial_def_PDE_vars &dPDE=inp.SPDE_pars.def_PDE_vars;
 
     if(inp.verbosity>=0) cout << endl;
 
@@ -68,15 +68,9 @@ void set_startup_data(string filename,
     double fDM_cosmo=(dPDE.heating_mode==1 ? dPDE.f_ann : 0.0);
     Cosmos::parameters vars_C=inp.cosm_pars;
     vars_C.Rec.f_ann=fDM_cosmo;
-    vars_C.Rec.include_CF=0;
-    
-    set_cosmology(vars_C, cos, inp.verbosity);
-    
-    //vars_C.Rec.B0=6.0;
-    //vars_C.Rec.nB=-2.9;
-    //vars_C.Rec.turb=0;
-    //vars_C.Rec.ambi=1;
-    
+    vars_C.Rec.include_CF=1;
+    vars_C.Rec.eval_ion_Tr=1;
+
     //----------------------------------------------------------------------------------------------
     // reionization
     //----------------------------------------------------------------------------------------------
@@ -84,22 +78,26 @@ void set_startup_data(string filename,
     {
         vars_C.Rec.eval_ion_Tr=1;
         //vars_C.Rec.do_separate_H_He=1;
+        vars_C.Rec.collisions=2;
     }
-    vars_C.Rec.eval_ion_Tr=1;
 
     set_cosmology(vars_C, cos, inp.verbosity);
-    
+
     //==============================================================================================
     // determine heating mode and give message
     //==============================================================================================
-    print_message(" Heating-mode ");
+    if(inp.verbosity>=0 && inp.runmode=="default")
+        print_message(" Heating-mode #" + int_to_string(dPDE.heating_mode));
 
     if(inp.verbosity>=0)
     {
         if(vars_C.Rec.reion_model>0)
             cout << " Adding simple reionization treatment model " << vars_C.Rec.reion_model << endl;
+    }
 
-        if(dPDE.heating_mode==0 && inp.verbosity>=0)
+    if(inp.verbosity>=0 && inp.runmode=="default")
+    {
+        if(dPDE.heating_mode==0)
             cout << " No external heating is included into computation." << endl;
 
         else if(dPDE.heating_mode==1)
@@ -108,24 +106,32 @@ void set_startup_data(string filename,
                  << "\n Injection efficiency f_ann = " << dPDE.f_ann << " eV s^-1"  << endl;
 
             if(dPDE.f_ann>1.0e-23)
-                cout << " Warning: You are exceeding the Planck limit from CMB." << endl;
+                cout << " WARNING: You are exceeding the Planck limit from CMB." << endl;
         }
         else if(dPDE.heating_mode==2)
         {
             cout << " Heating by decaying particles."
                  << "\n Effective lifetime of particle 1/Gamma_X = " << cos.t(dPDE.z_X)
                  << " sec (or z_X = " << dPDE.z_X << ")" << endl;
-            cout << " Assumed efficiency parameter f_X = " << dPDE.f_X << " eV"
-                 << " or f_X/z_X= " << dPDE.f_X/dPDE.z_X << endl;
 
-            if(dPDE.f_X/dPDE.z_X>160.0)
-                cout << " You are exceeding the recommended values by a lot."
+            if(dPDE.Drho_rho==0.0)
+                cout << " Assumed efficiency parameter f_X = " << dPDE.f_X << " eV"
+                     << " or f_X/z_X= " << dPDE.f_X/dPDE.z_X << endl;
+            else cout << " Will determine f_X to yield Drho/rho = " << dPDE.Drho_rho << endl;
+
+            if(dPDE.Drho_rho==0.0 && dPDE.f_X/dPDE.z_X>160.0)
+                cout << " WARNING: You are exceeding the recommended values by a lot."
                      << " No garantee for results can be given...." << endl;
         }
         else if(dPDE.heating_mode==3)
         {
-            cout << " Quasi-instantaneous heating."
-                 << "\n Injection occurs at z_h = " << dPDE.z_h << endl;
+            cout << " Quasi-instantaneous heating";
+
+            if(dPDE.variable=="time") cout << " in time." << endl;
+            else if(dPDE.variable=="redshift") cout << " in redshift." << endl;
+            else throw_error("set_startup_data", "delta variable not allowed", 1);
+
+            cout << " Injection occurs at z_h = " << dPDE.z_h << endl;
             cout << " Assumed efficiency parameter f_h = " << dPDE.f_h << endl;
         }
         else if(dPDE.heating_mode==4)
@@ -133,6 +139,7 @@ void set_startup_data(string filename,
             cout << " Damping of accousting modes with power spectrum parameters "
                  << "\n A0 = " << dPDE.A0 << " k0 = " << dPDE.k0 << endl;
             cout << " nS = " << dPDE.nS << " nrun = " << dPDE.nrun << endl;
+            cout << " treatment = " << dPDE.treatment << endl;
         }
         else if(dPDE.heating_mode==5)
         {
@@ -141,31 +148,17 @@ void set_startup_data(string filename,
         }
         else if(dPDE.heating_mode==6)
         {
-            cout << " Damping of accousting modes using detailed CKS2012 with power spectrum parameters "
-                 << "\n A0 = " << dPDE.A0 << " k0 = " << dPDE.k0 << endl;
-            cout << " nS = " << dPDE.nS << " nrun = " << dPDE.nrun << endl;
-            
-            throw_error("set_startup_data", "after all the reworking, this mode still has to be checked...");
-        }
-        else if(dPDE.heating_mode==7)
-        {
             cout << " Initializing with constant mu."
                  << "\n Injection occurs at z_in = " << inp.SPDE_pars.zs << endl;
             cout << " Assumed initial mu = " << dPDE.mu_in << endl;
         }
-        else if(dPDE.heating_mode==8)
-        {
-            cout << " Quasi-instantaneous heating at several redshifts starting at"
-                 << " z_h = " << dPDE.z_h << endl;
-            cout << " Assumed efficiency parameter f_h = " << dPDE.f_h << endl;
-        }
-        else if(dPDE.heating_mode==9)
+        else if(dPDE.heating_mode==7)
         {
             cout << " Photon injection problem with"
                  << " xinj = " << dPDE.xinj << endl;
-            cout << " and DN/N_inj = " << dPDE.DN_N_inj << endl;
+            cout << " and DN/N_inj = " << dPDE.DN_N << endl;
         }
-        
+
         if(dPDE.include_photon_injection_decay)
         {
             cout << " Continuous Photon injection problem"
@@ -177,13 +170,13 @@ void set_startup_data(string filename,
     if(inp.verbosity>=0) cout << endl;
 
     if(wait==1) wait_f_r();
-    
+
     return;
 }
 
 //==================================================================================================
 void read_startup_data_parser(string filename,
-                              Parameters_form_initfile &inp,
+                              Parameters_from_initfile &inp,
                               Cosmos &cos, int wait=0)
 {
     //==============================================================================================
@@ -210,44 +203,35 @@ void read_startup_data_parser(string filename,
     if(found) inp.verbosity=ival;
 
     //==============================================================================================
-    // CosmoTherm specific variables
-    //==============================================================================================
-    parser_read(pfc, "path for output", sval, found, show_params);
-    if(found) inp.path=sval;
-
-    parser_read(pfc, "addition to filename at end", sval, found, show_params);
-    if(found) inp.addname=sval;
-
-    //==============================================================================================
     // anisotropy mode
     //==============================================================================================
-    parser_read(pfc, "anisotropy mode", ival, found, show_params);
+    parser_read(pfc, "Anisotropy: mode", ival, found, show_params);
     if(found) inp.pertmode=ival;
 
-    parser_read(pfc, "anisotropy lmax", ival, found, show_params);
+    parser_read(pfc, "Anisotropy: lmax", ival, found, show_params);
     if(found) inp.lmax=ival;
 
-    parser_read(pfc, "anisotropy kpts", ival, found, show_params);
+    parser_read(pfc, "Anisotropy: zpts", ival, found, show_params);
+    if(found) inp.zpts=ival;
+
+    parser_read(pfc, "Anisotropy: kpts", ival, found, show_params);
     if(found) inp.kpts=ival;
 
-    parser_read(pfc, "anisotropy k in Mpc^-1", dval, found, show_params);
+    parser_read(pfc, "Anisotropy: k in Mpc^-1", dval, found, show_params);
     if(found) inp.k=dval;
 
-    parser_read(pfc, "anisotropy kmin in Mpc^-1", dval, found, show_params);
+    parser_read(pfc, "Anisotropy: kmin in Mpc^-1", dval, found, show_params);
     if(found) inp.kmin=dval;
 
-    parser_read(pfc, "anisotropy kmax in Mpc^-1", dval, found, show_params);
+    parser_read(pfc, "Anisotropy: kmax in Mpc^-1", dval, found, show_params);
     if(found) inp.kmax=dval;
-
-    parser_read(pfc, "run anisotropies fast", ival, found, show_params);
-    if(found) inp.aniso_fast=ival;
 
     //==============================================================================================
     // cosmological parameters
     //==============================================================================================
     parser_read(pfc, "Reionization model", ival, found, show_params);
     if(found) inp.cosm_pars.Rec.reion_model=ival;
-    
+
     parser_read(pfc, "Yp", dval, found, show_params);
     if(found) inp.cosm_pars.Yp=dval;
 
@@ -284,6 +268,9 @@ void read_startup_data_parser(string filename,
     parser_read(pfc, "zend", dval, found, show_params);
     if(found) inp.SPDE_pars.ze=dval;
 
+    parser_read(pfc, "zlate", dval, found, show_params);
+    if(found) inp.SPDE_pars.zlate=dval;
+
     parser_read(pfc, "xmin", dval, found, show_params);
     if(found) inp.SPDE_pars.xmin=dval;
 
@@ -313,86 +300,128 @@ void read_startup_data_parser(string filename,
 
     parser_read(pfc, "include collisions", ival, found, show_params);
     if(found) inp.SPDE_pars.def_PDE_vars.include_collisions=ival;
-    
+
+    parser_read(pfc, "solve DC emission integral", ival, found, show_params);
+    if(found) inp.SPDE_pars.def_PDE_vars.solve_Idc_integral=ival;
+
+    parser_read(pfc, "solver selection", sval, found, show_params);
+    if(found) inp.SPDE_pars.solver=sval;
+    if(!(inp.SPDE_pars.solver=="PDE" ||
+         inp.SPDE_pars.solver=="PDE-non-linear" ||
+         inp.SPDE_pars.solver=="exact")) throw_error("read_startup_data_parser",
+                                                  "solver setup not available", 1);
+
     //---------------------------------------------------------------------------------------------
-    // annihilation cases
+    // runmode specific variables
     //---------------------------------------------------------------------------------------------
-    if(inp.SPDE_pars.def_PDE_vars.heating_mode==1)
+    if(inp.runmode=="default")
     {
-        parser_read(pfc, "f_ann", dval, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.f_ann=dval;
-    }
+        //-----------------------------------------------------------------------------------------
+        // annihilation cases
+        //-----------------------------------------------------------------------------------------
+        if(inp.SPDE_pars.def_PDE_vars.heating_mode==1)
+        {
+            parser_read(pfc, "f_ann", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.f_ann=dval;
+        }
 
-    //---------------------------------------------------------------------------------------------
-    // decaying particle cases
-    //---------------------------------------------------------------------------------------------
-    if(inp.SPDE_pars.def_PDE_vars.heating_mode==2)
-    {
-        parser_read(pfc, "f_X", dval, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.f_X=dval;
+        //-----------------------------------------------------------------------------------------
+        // decaying particle cases
+        //-----------------------------------------------------------------------------------------
+        if(inp.SPDE_pars.def_PDE_vars.heating_mode==2)
+        {
+            parser_read(pfc, "f_X", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.f_X=dval;
 
-        parser_read(pfc, "z_X", dval, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.z_X=dval;
-    }
+            parser_read(pfc, "z_X", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.z_X=dval;
 
-    //---------------------------------------------------------------------------------------------
-    // delta-function energy release around heating redshift z_h
-    //---------------------------------------------------------------------------------------------
-    if(inp.SPDE_pars.def_PDE_vars.heating_mode==3 || inp.SPDE_pars.def_PDE_vars.heating_mode==8)
-    {
-        parser_read(pfc, "f_h", dval, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.f_h=dval;
+            parser_read(pfc, "decay: include Hubble change", ival, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.include_hubble_change=ival;
 
-        parser_read(pfc, "z_h", dval, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.z_h=dval;
-    }
+            parser_read(pfc, "decay: Drho/rho_CMB", dval, found, show_params);
+            if(found)
+            {
+                inp.SPDE_pars.def_PDE_vars.f_X=inp.SPDE_pars.def_PDE_vars.z_X;
+                inp.SPDE_pars.def_PDE_vars.Drho_rho=dval;
+            }
+            else
+            {
+                parser_read(pfc, "decay: Drho/rho_initial", dval, found, show_params);
 
-    //---------------------------------------------------------------------------------------------
-    // acoustic heating cases using approximations
-    //---------------------------------------------------------------------------------------------
-    if(inp.SPDE_pars.def_PDE_vars.heating_mode==4 || inp.SPDE_pars.def_PDE_vars.heating_mode==6)
-    {
-        parser_read(pfc, "amplitude of scalar perturbation A0", dval, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.A0=dval;
+                if(found)
+                {
+                    inp.SPDE_pars.def_PDE_vars.f_X=inp.SPDE_pars.def_PDE_vars.z_X;
+                    inp.SPDE_pars.def_PDE_vars.Drho_rho=dval/(1.0+dval);
+                }
+            }
+        }
 
-        parser_read(pfc, "pivot scale k0", dval, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.k0=dval;
+        //-----------------------------------------------------------------------------------------
+        // delta-function energy release around heating redshift z_h (in time)
+        //-----------------------------------------------------------------------------------------
+        if(inp.SPDE_pars.def_PDE_vars.heating_mode==3)
+        {
+            parser_read(pfc, "f_h", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.f_h=dval;
 
-        parser_read(pfc, "spectral index nS", dval, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.nS=dval;
+            parser_read(pfc, "z_h", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.z_h=dval;
 
-        parser_read(pfc, "running of spectral index nrun", dval, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.nrun=dval;
-    }
+            parser_read(pfc, "delta: variable", sval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.variable=sval;
+        }
 
-    //---------------------------------------------------------------------------------------------
-    // file for external heating rate
-    //---------------------------------------------------------------------------------------------
-    if(inp.SPDE_pars.def_PDE_vars.heating_mode==5)
-    {
-        parser_read(pfc, "file with heating rate", sval, found, show_params);
-        if(found) inp.SPDE_pars.heating_file_name=sval;
-    }
+        //-----------------------------------------------------------------------------------------
+        // acoustic heating cases using approximations
+        //-----------------------------------------------------------------------------------------
+        if(inp.SPDE_pars.def_PDE_vars.heating_mode==4)
+        {
+            parser_read(pfc, "amplitude of scalar perturbation A0", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.A0=dval;
 
-    //---------------------------------------------------------------------------------------------
-    // constant initialization for mu
-    //---------------------------------------------------------------------------------------------
-    if(inp.SPDE_pars.def_PDE_vars.heating_mode==7)
-    {
-        parser_read(pfc, "initial mu-parameter", dval, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.mu_in=dval;
-    }
+            parser_read(pfc, "pivot scale k0", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.k0=dval;
 
-    //---------------------------------------------------------------------------------------------
-    // photon injection problems
-    //---------------------------------------------------------------------------------------------
-    if(inp.SPDE_pars.def_PDE_vars.heating_mode==9)
-    {
-        parser_read(pfc, "injection frequency xinj", dval, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.xinj=dval;
+            parser_read(pfc, "spectral index nS", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.nS=dval;
 
-        parser_read(pfc, "fractional DN/N around xinj", dval, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.DN_N_inj=dval;
+            parser_read(pfc, "running of spectral index nrun", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.nrun=dval;
+
+            parser_read(pfc, "treatment", sval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.treatment=sval;
+        }
+
+        //-----------------------------------------------------------------------------------------
+        // file for external heating rate
+        //-----------------------------------------------------------------------------------------
+        if(inp.SPDE_pars.def_PDE_vars.heating_mode==5)
+        {
+            parser_read(pfc, "file with heating rate", sval, found, show_params);
+            if(found) inp.SPDE_pars.heating_file_name=sval;
+        }
+
+        //-----------------------------------------------------------------------------------------
+        // constant initialization for mu
+        //-----------------------------------------------------------------------------------------
+        if(inp.SPDE_pars.def_PDE_vars.heating_mode==6)
+        {
+            parser_read(pfc, "initial mu-parameter", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.mu_in=dval;
+        }
+
+        //-----------------------------------------------------------------------------------------
+        // photon injection problems
+        //-----------------------------------------------------------------------------------------
+        if(inp.SPDE_pars.def_PDE_vars.heating_mode==7)
+        {
+            parser_read(pfc, "injection frequency xinj", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.xinj=dval;
+
+            parser_read(pfc, "fractional DN/N around xinj", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.DN_N=dval;
+        }
     }
 
     //---------------------------------------------------------------------------------------------
@@ -424,44 +453,110 @@ void read_startup_data_parser(string filename,
     //---------------------------------------------------------------------------------------------
     parser_read(pfc, "include photon injection from decaying particle", ival, found, show_params);
     if(found) inp.SPDE_pars.def_PDE_vars.include_photon_injection_decay=ival;
-    
+
     if(inp.SPDE_pars.def_PDE_vars.include_photon_injection_decay)
     {
         parser_read(pfc, "photon injection f_dec", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.f_dec=dval;
-        
+
         if(inp.SPDE_pars.def_PDE_vars.f_dec==0.0)
         {
             parser_read(pfc, "photon injection DN_N_dec", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.DN_N_dec=dval;
-            
-            if(inp.SPDE_pars.def_PDE_vars.DN_N_dec==0.0)
+            if(found) inp.SPDE_pars.def_PDE_vars.DN_N=dval;
+
+            if(inp.SPDE_pars.def_PDE_vars.DN_N==0.0)
             {
                 parser_read(pfc, "photon injection Drho_rho_dec", dval, found, show_params);
-                if(found) inp.SPDE_pars.def_PDE_vars.Drho_rho_dec=dval;
+                if(found) inp.SPDE_pars.def_PDE_vars.Drho_rho=dval;
             }
         }
-        
+
         parser_read(pfc, "photon injection type", ival, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.type_dec=ival;
-        
+
         parser_read(pfc, "photon injection x_dec", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.x_dec=dval;
-        
+
         parser_read(pfc, "photon injection mX_dec_in_eV", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.x_dec=dval/(2.0*inp.cosm_pars.T0*const_kB/const_e);
-        
+
         parser_read(pfc, "photon injection Gamma_dec", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.Gamma_dec=dval;
-        
+
         parser_read(pfc, "photon injection sig_dec", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.sig_dec=dval;
-        
+
         parser_read(pfc, "photon injection HFdens", ival, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.HFdens=ival;
-        
+
         parser_read(pfc, "photon injection eps_dec", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.eps=dval;
+
+        parser_read(pfc, "photon injection energy norm", ival, found, show_params);
+        if(found) inp.SPDE_pars.def_PDE_vars.pi_energy_norm=ival;
+
+        parser_read(pfc, "photon injection stimulated", ival, found, show_params);
+        if(found) inp.SPDE_pars.def_PDE_vars.pi_stim=(bool)ival;
+    }
+
+    //==============================================================================================
+    // energy injection Greens function mode
+    //==============================================================================================
+    if(inp.runmode=="Greens")
+    {
+        parser_read(pfc, "Greens: number of z points", ival, found, show_params);
+        if(found) inp.Greens.nz=ival;
+
+        parser_read(pfc, "Greens: upper heating redshift", dval, found, show_params);
+        if(found) inp.Greens.zup=dval;
+
+        parser_read(pfc, "Greens: lower heating redshift", dval, found, show_params);
+        if(found) inp.Greens.zlow=dval;
+
+        parser_read(pfc, "Greens: run ending redshift", dval, found, show_params);
+        if(found) inp.Greens.zend=dval;
+
+        parser_read(pfc, "Greens: Drho/rho", dval, found, show_params);
+        if(found) inp.Greens.Drho_rho=dval;
+    }
+
+    //-----------------------------------------------------------------------------------------
+    // photon injection problems
+    //-----------------------------------------------------------------------------------------
+    if(inp.runmode=="Greens-nu" || inp.runmode=="Greens-nu-z")
+    {
+        parser_read(pfc, "injection frequency xinj", dval, found, show_params);
+        if(found) inp.SPDE_pars.def_PDE_vars.xinj=dval;
+
+        parser_read(pfc, "fractional DN/N around xinj", dval, found, show_params);
+        if(found) inp.SPDE_pars.def_PDE_vars.DN_N=dval;
+    }
+
+    //==============================================================================================
+    // visibility function mode
+    //==============================================================================================
+    if(inp.runmode=="visibility")
+    {
+        parser_read(pfc, "visibility: scenario", sval, found, show_params);
+        if(found) inp.Vis.scenario=sval;
+
+        parser_read(pfc, "visibility: number of z points", ival, found, show_params);
+        if(found) inp.Vis.nz=ival;
+
+        parser_read(pfc, "visibility: upper heating redshift", dval, found, show_params);
+        if(found) inp.Vis.zup=dval;
+
+        parser_read(pfc, "visibility: lower heating redshift", dval, found, show_params);
+        if(found) inp.Vis.zlow=dval;
+
+        parser_read(pfc, "visibility: run ending redshift", dval, found, show_params);
+        if(found) inp.Vis.zend=dval;
+
+        parser_read(pfc, "visibility: Drho/rho", dval, found, show_params);
+        if(found) inp.Vis.Drho_rho=dval;
+
+        parser_read(pfc, "visibility: include Hubble change", ival, found, show_params);
+        if(found) inp.SPDE_pars.def_PDE_vars.include_hubble_change=ival;
     }
 
     //==============================================================================================
@@ -469,36 +564,45 @@ void read_startup_data_parser(string filename,
     //==============================================================================================
     parser_read(pfc, "write output", ival, found, show_params);
     if(found) inp.SPDE_pars.write_outputs=ival;
-    
+
     parser_read(pfc, "path for output", sval, found, show_params);
     if(found) inp.SPDE_pars.path=inp.path=sval;
-    
+
     parser_read(pfc, "addition to filename at end", sval, found, show_params);
     if(found) inp.SPDE_pars.addname=inp.addname=sval;
-   
+
     //==============================================================================================
     // Settings for Grace output et al.
     //==============================================================================================
+#ifdef GRACE_DEFINED
     parser_read(pfc, "show video", ival, found, show_params);
     if(found) inp.SPDE_pars.Grace_video=ival;
 
-    parser_read(pfc, "save files from video", ival, found, show_params);
-    if(found) inp.SPDE_pars.Grace_file_save=ival;
+    if(inp.SPDE_pars.Grace_video)
+    {
+        parser_read(pfc, "save files from video", ival, found, show_params);
+        if(found) inp.SPDE_pars.Grace_file_save=ival;
 
-    parser_read(pfc, "save JPEG from video", ival, found, show_params);
-    if(found) inp.SPDE_pars.Grace_JPEG_save=ival;
-    
+        parser_read(pfc, "save JPEG from video", ival, found, show_params);
+        if(found) inp.SPDE_pars.Grace_JPEG_save=ival;
+
+        parser_read(pfc, "Grace: plot type", sval, found, show_params);
+        if(found) inp.SPDE_pars.Grace_print_sel=sval;
+
+        if(!(inp.SPDE_pars.Grace_print_sel=="DIx" || inp.SPDE_pars.Grace_print_sel=="Ix"))
+            throw_error("read_startup_data_parser", "Plot type not available", 14);
+    }
+#endif
+
     //==============================================================================================
     // create directories if they do not exist
     //==============================================================================================
-    inp.SPDE_pars.path=inp.path;
-    inp.SPDE_pars.addname=inp.addname;
     if(inp.SPDE_pars.write_outputs<1) inp.SPDE_pars.Grace_file_save=inp.SPDE_pars.Grace_JPEG_save=0;
 
     bool dir_message=(inp.verbosity>1 ? 1 : 0);
     if(inp.SPDE_pars.write_outputs>0)
         create_directory_if_it_does_not_exist(inp.path, dir_message);
-    
+
     if(inp.SPDE_pars.Grace_file_save){
         create_directory_if_it_does_not_exist(inp.path+"/temp", dir_message);
         create_directory_if_it_does_not_exist(inp.path+"/temp"+"/Sol", dir_message);
@@ -517,7 +621,7 @@ void read_startup_data_parser(string filename,
     // set parameters
     //==============================================================================================
     set_startup_data(filename, inp, cos, wait);
-    
+
     //----------------------------------------------------------------------------------------------
     // set proper upper frequency once cosmology object is initialized
     //----------------------------------------------------------------------------------------------
@@ -525,19 +629,20 @@ void read_startup_data_parser(string filename,
     {
         //------------------------------------------------------------------------------------------
         double Dlnx_tot=log(inp.SPDE_pars.xmax/inp.SPDE_pars.xmin);
-        double zend=max(inp.SPDE_pars.ze, cos.t_to_z(1.0/inp.SPDE_pars.def_PDE_vars.Gamma_dec)/3.0);
-        inp.SPDE_pars.xmax=max(150.0, inp.SPDE_pars.def_PDE_vars.x_dec*5.0/(1.0+zend));
-        //inp.SPDE_pars.ze=max(inp.SPDE_pars.ze, min(200.0, zend/5.0));
-        
+        // zend here is the end of injection estimated as exp(-GX t ) ~ exp(-10)
+        double zend=max(inp.SPDE_pars.ze, cos.t_to_z(10.0/inp.SPDE_pars.def_PDE_vars.Gamma_dec));
+        inp.SPDE_pars.xmax=max(150.0, inp.SPDE_pars.def_PDE_vars.x_dec/(1.0+zend));
+
         //------------------------------------------------------------------------------------------
         // minimal frequency
         //------------------------------------------------------------------------------------------
         double xmin_s=inp.SPDE_pars.xmin;
-        double xdec_thick=inp.SPDE_pars.def_PDE_vars.x_dec/(1300.0)/3.0;
-        inp.SPDE_pars.xmin=(inp.SPDE_pars.ze<1300.0 ? min(xmin_s, xdec_thick) : xmin_s);
+        //double xdec_thick=inp.SPDE_pars.def_PDE_vars.x_dec/(1300.0)/3.0;
+        double xdec_thick=max(1.0e-9, inp.SPDE_pars.def_PDE_vars.x_dec/1000.0/3.0);
+        inp.SPDE_pars.xmin=(inp.SPDE_pars.ze<1000.0 ? min(xmin_s, xdec_thick) : xmin_s);
         // add extra points
         inp.SPDE_pars.npts+=(int)(log(xmin_s/inp.SPDE_pars.xmin)*inp.SPDE_pars.npts/Dlnx_tot);
-        
+
         if(inp.verbosity>=0)
             cout << " adding np= "
                  << log(xmin_s/inp.SPDE_pars.xmin)*inp.SPDE_pars.npts/Dlnx_tot
@@ -548,6 +653,7 @@ void read_startup_data_parser(string filename,
     //==============================================================================================
     // to check parameters if needed
     //==============================================================================================
+    if(inp.verbosity>1) inp.show();
     if(inp.verbosity>2) inp.SPDE_pars.show();
 
     return;

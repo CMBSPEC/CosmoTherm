@@ -152,6 +152,7 @@ void add_1s_collisions(double z, double NH, double dt_dz,
                        double NHI1s, double NHeI1s, double NHeII1s, double NHeIII,
                        double dfXi_coll[])
 {
+    throw_error("add_1s_collisions v2", "not checked right now", 2);
     double NHI1s_eq =Ne*Np*gHI1s_eq(Te);
     double NHeI1s_eq=Ne*NHeII1s*gHeI1s_eq(Te), NHeII1s_eq=Ne*NHeIII*gHeII1s_eq(Te);
 
@@ -169,6 +170,7 @@ void add_1s_collisions(double z, double NH, double dt_dz,
     xec=const_h_kb*nu_ion_Lyc_HeI()/Te;
     DR= CicHeI * (NHeI1s_eq -NHeI1s *exp(-xec)) * dt_dz;
     dfXi_coll[1]+=DR/NH;
+    dfXi_coll[2]-=DR/NH;
 
     xec=const_h_kb*nu_ion_Lyc_HeII()/Te;
     DR= CicHeII* (NHeII1s_eq-NHeII1s*exp(-xec)) * dt_dz;
@@ -187,7 +189,7 @@ void define_ODE_Xi_Recfast(double z, double XHI, double XHeI, double XHeII, doub
     for(int k=0; k<5; k++) fvec[k]=0.0;
 
     // usual Recfast terms
-    evaluate_Recfast_System_HIHeIHeII(z, yval, fvec, 5); // JC: may want to add Tg explicitly
+    evaluate_Recfast_System_HIHeIHeII(z, yval, fvec, 5, Get_derived_def_PDE().RF_Settings); 
     
     for(int k=0; k<3; k++) f_Xi[k]=fvec[k];
 
@@ -341,7 +343,8 @@ void evolve_Xi(double zin, double zout, ofstream &ofile)
     
     double Drho=SSI_PDE.Get_Drho(zout);
 
-    cout << " A " << zin << " " << zout << " " << dODE_Xi.Xe << " " << DXe << " " << dODE_Xi.XHI << " " << DXHI1s << endl;
+    cout << " A "
+         << zin << " " << zout << " " << dODE_Xi.Xe << " " << DXe << " " << dODE_Xi.XHI << " " << DXHI1s << endl;
     
     fcn_ODE_Xi(&neq, &zout, &Sz_Xi.y[0], &Sz_Xi.dy[0], -1);
     

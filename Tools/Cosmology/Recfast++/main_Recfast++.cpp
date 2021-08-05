@@ -92,7 +92,9 @@ void show_recombination_settings(const CosmoPars &Cosmo, const RecPars &Rec)
         cout << " DM-annihilations with efficiency " << Rec.f_ann << " will be included " << endl;
     
     if(Rec.f_dec!=0.0)
-        cout << " DM-decay parameters f_dec= " << Rec.f_dec << " and Gamma_dec= " << Rec.Gamma_dec << endl;
+        cout << " DM-decay parameters f_dec= " << Rec.f_dec
+             << " Gamma_dec= " << Rec.Gamma_dec
+             << " and xinj0= " << Rec.xinj0 << endl;
     
     if(Rec.include_CF)
         cout << " Including recombination corrections following Chluba & Thomas 2010 / Hart & Chluba 2017" << endl;
@@ -232,7 +234,7 @@ void read_parameter_file(string fname, main_Settings &inp)
     parser_read(pfc, "f_dec", dval, found, show_params);
     //if(found) inp.Rec.f_dec=min(1.0, max(0.0, dval));    // to make sure f_dec >=0 and f_dec<=1
     if(found) inp.Rec.f_dec=dval;
-    if(inp.Rec.f_dec<0) throw_error_RF("read_parameter_file", "f_dec >=0", 1);
+    if(inp.Rec.f_dec<0 || inp.Rec.f_dec>1.0) throw_error_RF("read_parameter_file", "0<=f_dec<=1", 1);
 
     if(inp.Rec.f_dec>0)
     {
@@ -240,8 +242,15 @@ void read_parameter_file(string fname, main_Settings &inp)
         parser_read(pfc, "Gamma_dec", dval, found, show_params);
         if(found) inp.Rec.Gamma_dec=dval;
         if(inp.Rec.Gamma_dec<0) throw_error_RF("read_parameter_file", "Gamma_dec >=0", 1);
+
+        parser_read(pfc, "xinj0", dval, found, show_params);
+        if(found) inp.Rec.xinj0=dval;
+        if(inp.Rec.xinj0<=0) throw_error_RF("read_parameter_file", "xinj0>0", 1);
     }
     
+    parser_read(pfc, "decay scenario", sval, found, show_params);
+    if(found) inp.Rec.decay_scenario=sval;
+
     //----------------------------------------------------------------------------------------------
     // magnetic field heating
     //----------------------------------------------------------------------------------------------
@@ -305,6 +314,11 @@ void read_parameter_file(string fname, main_Settings &inp)
 
     if(inp.Rec.reion_model>0){ inp.Rec.eval_ion_Tr=1; } //inp.Rec.do_separate_H_He=1; }
     
+    parser_read(pfc, "add collisions", ival, found, show_params);
+    if(found) inp.Rec.collisions=ival;
+    else if(inp.Rec.reion_model>0 || inp.Rec.B0>0 || inp.Rec.f_dec>0 || inp.Rec.f_ann>0)
+        inp.Rec.collisions=2;
+
     //==============================================================================================
     // cleanup
     //==============================================================================================
@@ -319,10 +333,7 @@ void read_parameter_file(string fname, main_Settings &inp)
 }
 
 //====================================================================================================================
-void write_Recfast_output(string oname, const vector<double> &zarr,
-                          const vector<double> &Xe_H, const vector<double> &Xe_He,
-                          const vector<double> &Xe, const vector<double> &TM,
-                          int verbosity)
+void write_Recfast_output(string oname, const RFSolution &RFSol, int verbosity, double val=0.0)
 {
     if(verbosity>-1)
         cout << " Recfast++ :: write_Recfast_output : writing output into: " << oname << endl;
@@ -330,13 +341,16 @@ void write_Recfast_output(string oname, const vector<double> &zarr,
     ofstream ofile(oname.c_str());
     ofile.precision(8);
     
-    ofile << "###############################################################" << endl;
-    ofile << "# Output from " << RECFASTPP_VERSION << ". The Colums are:     " << endl;
-    ofile << "# z | Xe = Ne/NH | Xe_H = Ne_H/NH | Xe_He = Ne_He/NH | TM [K]  " << endl;
-    ofile << "###############################################################" << endl;
+    ofile << "################################################################" << endl;
+    ofile << "# Output from " << RECFASTPP_VERSION << ". The Colums are:      " << endl;
+    ofile << "# z | Xe = Ne/NH | TM [K] | XHI | XHII | XHeI | XHeII | XHeIII  " << endl;
+    ofile << "# " << val << endl;
+    ofile << "################################################################" << endl;
     
-    for(int i=0; i<(int)zarr.size(); i++)
-        ofile << zarr[i] << " " << Xe[i] << " " << Xe_H[i] << " " << Xe_He[i] << " " << TM[i] << endl;
+    for(int i=0; i<(int)RFSol.za.size(); i++)
+        ofile << RFSol.za[i] << " " << RFSol.Xe[i] << " " << RFSol.TM[i] << " "
+              << RFSol.XHI[i] << " " << RFSol.XHII[i] << " "
+              << RFSol.XHeI[i] << " " << RFSol.XHeII[i] << " " << RFSol.XHeIII[i] << endl;
     
     ofile.close();
     
@@ -375,15 +389,15 @@ int main(int narg, char *args[])
     //====================================================================================
     // main code call to get Recfast++ recombination history
     //====================================================================================
-    vector<double> zarr, Xe_H, Xe_He, Xe, TM;
-    Xe_frac(InputPars.Cosmo, InputPars.Rec, zarr, Xe_H, Xe_He, Xe, TM);
+    RFSolution RFSol;
+    Xe_frac(InputPars.Cosmo, InputPars.Rec, RFSol);
 
     //====================================================================================
     // write outputs to file
     //====================================================================================
     string oname=InputPars.path+"Xe_Recfast++";
     if(InputPars.Rec.f_ann!=0.0) oname+=".DM_annihilations";
-    if(InputPars.Rec.f_dec!=0.0) oname+=".DM_decay";
+    if(InputPars.Rec.f_dec!=0.0) oname+=".DM_decay_"+InputPars.Rec.decay_scenario;
     if(InputPars.Rec.include_CF==1) oname+=".Rec_corrs_CT2010";
     
     if(InputPars.Rec.B0>0.0)
@@ -411,7 +425,7 @@ int main(int narg, char *args[])
 
     oname+=InputPars.addname;
     
-    write_Recfast_output(oname, zarr, Xe_H, Xe_He, Xe, TM, InputPars.verbosity);
+    write_Recfast_output(oname, RFSol, InputPars.verbosity);
 
     if(InputPars.verbosity>-1) cout << " Recfast++ :: Run completed. Exiting. " << endl;
 

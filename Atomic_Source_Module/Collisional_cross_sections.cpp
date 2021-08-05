@@ -132,6 +132,62 @@ double Cic_exp_Mihalas_HeII(double Ne, double nuic, double Te, double sig_ic_0)
 }
 
 //-------------------------------------------------------------------------------------
+// rate coefficients based on Bell et al. 1983 [in cm^3 / s]
+//-------------------------------------------------------------------------------------
+double Ric_expxc_Bell_CT(double xc, double ai[], double gamma, double bi[])
+{
+    double r=0.0;
+    if(1.0/xc<0.1) r=ai[0]*pow(log10(1.0/xc), 0); // leading order term only at small T
+    else if(1.0/xc<10.0) for(int k=0; k<=5; k++) r+=ai[k]*pow(log10(1.0/xc), k);
+    else
+    {
+        r=gamma*log(1.0/xc);
+        for(int k=0; k<=2; k++) r+=bi[k]*pow(xc, k);
+        r*=xc*exp(xc);
+    }
+
+    return r/sqrt(xc);
+}
+
+//========================================================================================
+double Ric_Bell_CT(double xc, double ai[], double gamma, double bi[])
+{  return Ric_expxc_Bell_CT(xc, ai, gamma, bi) * exp(-xc); }
+
+//========================================================================================
+double aiHI_Bell_CT[]={2.3742e-8, -3.6866e-9, -1.0366e-8, -3.8010e-9, 3.4159e-9, 1.6834e-9};
+double gamma_HI_CT = 2.4617e-8;
+double biHI_Bell_CT[]={9.5986e-8, -9.2463e-7, 3.9973e-6};
+
+double aiHeI_Bell_CT[]={1.4999e-8, 5.6656e-10, -6.0821e-9, -3.5894e-9, 1.5529e-9, 1.3207e-9};
+double gamma_HeI_CT = 3.1373e-8;
+double biHeI_Bell_CT[]={4.7893e-8, -7.7359e-7, 3.7366e-6};
+
+double aiHeII_Bell_CT[]={3.4356e-9, -1.6865e-9, -6.9236e-10, 9.7863e-11, 1.5591e-10, 6.2236e-11};
+double gamma_HeII_CT = 3.0772e-9;
+double biHeII_Bell_CT[]={1.1902e-8, -1.1514e-7, 5.0489e-7};
+
+//-------------------------------------------------------------------------------------
+// improved collison rates from ground state
+//-------------------------------------------------------------------------------------
+double Cic_expxc_HI_Bell(double Ne, double xc)
+{ return Ne*Ric_expxc_Bell_CT(xc, aiHI_Bell_CT, gamma_HI_CT, biHI_Bell_CT); }
+
+double Cic_HI_Bell(double Ne, double xc)
+{ return Ne*Ric_Bell_CT(xc, aiHI_Bell_CT, gamma_HI_CT, biHI_Bell_CT); }
+
+double Cic_expxc_HeI_Bell(double Ne, double xc)
+{ return Ne*Ric_expxc_Bell_CT(xc, aiHeI_Bell_CT, gamma_HeI_CT, biHeI_Bell_CT); }
+
+double Cic_HeI_Bell(double Ne, double xc)
+{ return Ne*Ric_Bell_CT(xc, aiHeI_Bell_CT, gamma_HeI_CT, biHeI_Bell_CT); }
+
+double Cic_expxc_HeII_Bell(double Ne, double xc)
+{ return Ne*Ric_expxc_Bell_CT(xc, aiHeII_Bell_CT, gamma_HeII_CT, biHeII_Bell_CT); }
+
+double Cic_HeII_Bell(double Ne, double xc)
+{ return Ne*Ric_Bell_CT(xc, aiHeII_Bell_CT, gamma_HeII_CT, biHeII_Bell_CT); }
+
+//-------------------------------------------------------------------------------------
 // l-mixing rate for impact of ion with M_ion, Z_ion, g_ion
 //-------------------------------------------------------------------------------------
 double Cnl_nlp(double M_ion, int Z_ion, double N_ion,

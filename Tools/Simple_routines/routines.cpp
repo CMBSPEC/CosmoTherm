@@ -100,7 +100,7 @@ static double Dawson_b3[7] = { 4.999999999999999987e-01, -3.613797954897864312e+
 double Dawson_Int(const double &x)
 {
     double xa,y,fn,fd,f;
-    
+
     xa=fabs(x);
     if(xa<2.5) {
         y=x*x;
@@ -110,7 +110,7 @@ double Dawson_Int(const double &x)
                 +Dawson_a[4])*y+Dawson_a[3])*y+Dawson_a[2])*y+Dawson_a[1])*y+Dawson_a[0])*y+1;
         f=x*fn/fd;
     }
-    
+
     else if(xa<4.0) {
         y=x*x;
         fn=((((((((Dawson_b1[9]*y+Dawson_b1[8])*y+Dawson_b1[7])*y+Dawson_b1[6])*y
@@ -121,7 +121,7 @@ double Dawson_Int(const double &x)
             +Dawson_a1[0])*y+1;
         f=x*fn/fd;
     }
-    
+
     else if(xa<5.5) {
         y=x*x;
         fn=(((((((Dawson_b2[8]*y+Dawson_b2[7])*y+Dawson_b2[6])*y+Dawson_b2[5])*y
@@ -130,7 +130,7 @@ double Dawson_Int(const double &x)
                +Dawson_a2[3])*y+Dawson_a2[2])*y+Dawson_a2[1])*y+Dawson_a2[0])*y+1;
         f=x*fn/fd;
     }
-    
+
     else {
         y=1./(x*x);
         fn=(((((Dawson_b3[6]*y+Dawson_b3[5])*y+Dawson_b3[4])*y+Dawson_b3[3])*y
@@ -167,7 +167,7 @@ double erf_b1[8] = {5.641895835477562749e-01,  1.687403209467950089e+01,
 double erf_JC(const double &x)
 {
     double fn,fd,f,y;
-    
+
     if(fabs(x)<2.0) {
         /*  Use approximation for Erf(x)/x */
         y=x*x;
@@ -177,7 +177,7 @@ double erf_JC(const double &x)
              +erf_a[1])*y+erf_a[0])*y+1;
         f=x*fn/fd;
     }
-    
+
     else {
         /*  Use approximation for x*Exp(x^2)*Erfc(x) */
         y=1.0/(x*x);
@@ -216,7 +216,7 @@ static double erfc_b1[8] = {5.641895835477562749e-01,  1.687403209467950089e+01,
 double erfc_JC(const double &x)
 {
     double fn,fd,f,y;
-    
+
     if(fabs(x)<2.0) {
         /*  Use approximation for Erf(x)/x */
         y=x*x;
@@ -226,7 +226,7 @@ double erfc_JC(const double &x)
              +erfc_a[1])*y+erfc_a[0])*y+1;
         f=1.-x*fn/fd;
     }
-    
+
     else {
         /*  Use approximation for x*Exp(x^2)*Erfc(x) */
         y=1.0/(x*x);
@@ -270,7 +270,7 @@ double dfactorial(double dn)
 { if(dn<=1.0) return 1.0; return dn*dfactorial(dn-1.0); }
 
 double factorial(int n)
-{ 
+{
     if(n>=20) return sqrt(TWOPI*(n+1.0))*exp(-(n+1.0))*pow(n+1.0, n)*
         (1.0+8.333333333333e-2/(n+1.0)
          +3.472222222222e-3/(n+1.0)/(n+1.0)
@@ -278,14 +278,14 @@ double factorial(int n)
          -2.294720936214e-4/(n+1.0)/(n+1.0)/(n+1.0)/(n+1.0)
          +7.840392217201e-4/(n+1.0)/(n+1.0)/(n+1.0)/(n+1.0)/(n+1.0)
          +6.972813758366e-5/(n+1.0)/(n+1.0)/(n+1.0)/(n+1.0)/(n+1.0)/(n+1.0)
-         -5.921664373537e-4/(n+1.0)/(n+1.0)/(n+1.0)/(n+1.0)/(n+1.0)/(n+1.0)/(n+1.0) 
+         -5.921664373537e-4/(n+1.0)/(n+1.0)/(n+1.0)/(n+1.0)/(n+1.0)/(n+1.0)/(n+1.0)
          );
-    
-    return dfactorial( (double) n); 
+
+    return dfactorial( (double) n);
 }
 
 double log10factorial(int n)
-{ 
+{
     if(n>=20) return 0.5*log10(TWOPI*(n+1.0))+n*log10(n+1.0)-(n+1.0)*0.43429448190325176
         +log10(
                1.0+8.333333333333e-2/(n+1.0)
@@ -294,36 +294,53 @@ double log10factorial(int n)
                -2.294720936214e-4/(n+1.0)/(n+1.0)/(n+1.0)/(n+1.0)
                +7.840392217201e-4/(n+1.0)/(n+1.0)/(n+1.0)/(n+1.0)/(n+1.0)
                +6.972813758366e-5/(n+1.0)/(n+1.0)/(n+1.0)/(n+1.0)/(n+1.0)/(n+1.0)
-               -5.921664373537e-4/(n+1.0)/(n+1.0)/(n+1.0)/(n+1.0)/(n+1.0)/(n+1.0)/(n+1.0) 
+               -5.921664373537e-4/(n+1.0)/(n+1.0)/(n+1.0)/(n+1.0)/(n+1.0)/(n+1.0)/(n+1.0)
                );
-    
-    return dlog10factorial( (double) n); 
+
+    return dlog10factorial( (double) n);
 }
 
 double factorial_corrfac(int n)
-{ 
+{
     return      (1.0+8.333333333333e-2/(n+1.0)
                  +3.472222222222e-3/(n+1.0)/(n+1.0)
                  -2.681327160494e-3/(n+1.0)/(n+1.0)/(n+1.0)
                  -2.294720936214e-4/(n+1.0)/(n+1.0)/(n+1.0)/(n+1.0)
                  +7.840392217201e-4/(n+1.0)/(n+1.0)/(n+1.0)/(n+1.0)/(n+1.0)
                  +6.972813758366e-5/(n+1.0)/(n+1.0)/(n+1.0)/(n+1.0)/(n+1.0)/(n+1.0)
-                 -5.921664373537e-4/(n+1.0)/(n+1.0)/(n+1.0)/(n+1.0)/(n+1.0)/(n+1.0)/(n+1.0) 
+                 -5.921664373537e-4/(n+1.0)/(n+1.0)/(n+1.0)/(n+1.0)/(n+1.0)/(n+1.0)/(n+1.0)
                  );
 }
 
+double scaled_BesselK1(double x)   // modified Bessel function exp(x) K1(x)
+{ return gsl_sf_bessel_Kn_scaled(1, x); }
+
 double scaled_BesselK2(double x)   // modified Bessel function exp(x) K2(x)
 { return gsl_sf_bessel_Kn_scaled(2, x); }
+
+//======================================================================================
+double one_minus_exp_mx(double x)
+{
+    //==================================================================================
+    // for small x use series expansion for 1-exp(-x)
+    //==================================================================================
+    if(x<=0.001) return x*(1.0+(-0.5+(1.0/6+(-1.0/24+(1.0/120-1.0/720*x)*x)*x)*x)*x);
+    else return 1.0-exp(-x);
+}
+
+double nbb_func(double x){ return exp(-x)/one_minus_exp_mx(x); }      // == 1/[exp(x)-1]
+
+double nbbp1_func(double x){ return 1.0/one_minus_exp_mx(x); }        // == 1+nbb(x)
 
 //======================================================================================
 // checking for nan
 //======================================================================================
 bool isnan_JC(double a)
 {
-#if defined(__APPLE__) 
+#if defined(__APPLE__)
     return !(a==a);
-#else 
-    return isnan(a);
+#else
+    return ::isnan(a);
 #endif
 }
 
@@ -334,53 +351,82 @@ void throw_error(string funcname, string message, int k)
     exit(k);
 }
 
+void throw_error(string funcname, string message, double val, int k)
+{
+    cerr << " " << funcname << " : " << message << val << endl;
+    exit(k);
+}
+
 //===================================================================================
 //
 // Spline interpolation using the GSL libray
 //
 //===================================================================================
 vector<bool> allocvec;
+vector<int> empty_spots;
 vector<string> strvec;
-vector<gsl_interp_accel *> accvec; 
-vector<gsl_spline *> splinevec; 
+vector<gsl_interp_accel *> accvec;
+vector<gsl_spline *> splinevec;
 
 int calc_spline_coeffies_JC(int nxi, const double *za, const double *ya, string variable)
 {
-    if(variable=="") strvec.push_back("variable name was not given");
-    else strvec.push_back(variable);
-    
-    gsl_interp_accel *acc;
-    accvec.push_back(acc);
-    //
-    gsl_spline *spline;
-    splinevec.push_back(spline);
-    //
-    int element=splinevec.size()-1;
-    
-    accvec[element]=gsl_interp_accel_alloc();
+    // find free spot
+    int element;
+
+    if(empty_spots.size()>0)
+    {
+        element=empty_spots.back();
+        empty_spots.pop_back();
+    }
+    else
+    {
+        strvec.push_back("");
+
+        gsl_interp_accel *acc;
+        gsl_spline *spline;
+
+        accvec.push_back(acc);
+        splinevec.push_back(spline);
+
+        allocvec.push_back(1);
+        element=allocvec.size()-1;
+    }
+
+    if(variable=="") strvec[element]="variable name was not given";
+    else strvec[element]=variable;
+
+    accvec   [element]=gsl_interp_accel_alloc();
     splinevec[element]=gsl_spline_alloc(gsl_interp_cspline, nxi);
-    
-    gsl_spline_init (splinevec[element], za, ya, nxi);
-    
-    allocvec.push_back(1);
-    
+
+    gsl_spline_init(splinevec[element], za, ya, nxi);
+
+    allocvec[element]=1;
+
     return element;
 }
 
 //===================================================================================
-void update_spline_coeffies_JC(int memindex, int nxi, 
-                               const double *za, const double *ya, 
+int set_trivial_spline(string variable)
+{
+    vector<double> temp_x{0.0, 1.0, 2.0};
+    vector<double> temp_y{0.0, 1.0, 2.0};
+    return calc_spline_coeffies_JC(3, &temp_x[0], &temp_y[0], variable);
+}
+
+//===================================================================================
+void update_spline_coeffies_JC(int memindex, int nxi,
+                               const double *za, const double *ya,
                                string variable)
 {
     if(allocvec[memindex])
     {
         if(variable!="") strvec[memindex]=variable;
-        gsl_spline_free (splinevec[memindex]);
-        gsl_interp_accel_free (accvec[memindex]);
-        
-        accvec[memindex]=gsl_interp_accel_alloc();
-        splinevec[memindex]=gsl_spline_alloc(gsl_interp_cspline, nxi);  
-        
+        gsl_spline_free(splinevec[memindex]);
+        gsl_interp_accel_free(accvec[memindex]);
+
+        accvec   [memindex]=gsl_interp_accel_alloc();
+        splinevec[memindex]=gsl_spline_alloc(gsl_interp_cspline, nxi);
+
         gsl_spline_init(splinevec[memindex], za, ya, nxi);
     }
     else throw_error("update_spline_coeffies_JC", "This part of memory was not set...");
@@ -390,27 +436,27 @@ void update_spline_coeffies_JC(int memindex, int nxi,
 
 //===================================================================================
 double calc_spline_JC(double x, int memindex, string mess)
-{   
-/*  
+{
+/*
     cout.precision(16);
-    cout << " x= "<< x << " memory index: " << memindex 
-         << " called by: " << mess 
-         << " name of variable: " << strvec[memindex] 
-         << " xmin= " << splinevec[memindex]->interp->xmin 
+    cout << " x= "<< x << " memory index: " << memindex
+         << " called by: " << mess
+         << " name of variable: " << strvec[memindex]
+         << " xmin= " << splinevec[memindex]->interp->xmin
          << " xmax= " << splinevec[memindex]->interp->xmax << endl;
 */
     // no extrapolation but this is needed to make GSL not complain if x~xmin or xmax
-    if(x<=splinevec[memindex]->interp->xmin*(1.0+1.0e-14) && 
-       x>=splinevec[memindex]->interp->xmin*(1.0-1.0e-14)) 
-        
+    if(x<=splinevec[memindex]->interp->xmin*(1.0+1.0e-14) &&
+       x>=splinevec[memindex]->interp->xmin*(1.0-1.0e-14))
+
         x=splinevec[memindex]->interp->xmin*(1.0+1.0e-14);
-    
+
     if(x>=splinevec[memindex]->interp->xmax*(1.0-1.0e-14) &&
-       x<=splinevec[memindex]->interp->xmax*(1.0+1.0e-14)) 
-        
+       x<=splinevec[memindex]->interp->xmax*(1.0+1.0e-14))
+
         x=splinevec[memindex]->interp->xmax*(1.0-1.0e-14);
-    
-    return gsl_spline_eval(splinevec[memindex], x, accvec[memindex]); 
+
+    return gsl_spline_eval(splinevec[memindex], x, accvec[memindex]);
 }
 
 //===================================================================================
@@ -422,22 +468,23 @@ void free_spline_JC(int memindex, string mess)
         {
             // cout << " free_spline_JC:: called by " << mess << endl;
             strvec[memindex]=" splines were deleted by " + mess;
-            gsl_spline_free (splinevec[memindex]);
-            gsl_interp_accel_free (accvec[memindex]);
+            gsl_spline_free(splinevec[memindex]);
+            gsl_interp_accel_free(accvec[memindex]);
         }
-    
+
         allocvec[memindex]=0;
+        empty_spots.push_back(memindex);
     }
-    
+
     return;
 }
 
 void free_all_splines_JC()
 {
     cout << "\n %------------------------------------------------% " << endl;
-    cout << " % Clearing all GSL-splines (routines.cpp) " << endl;
+    cout << " % Clearing all GSL-splines (routines.cpp)        %" << endl;
     cout << " %------------------------------------------------%\n " << endl;
-    
+
     for(int k=0; k<(int)splinevec.size(); k++)
     {
         if(allocvec[k])
@@ -446,23 +493,23 @@ void free_all_splines_JC()
             gsl_interp_accel_free (accvec[k]);
         }
     }
-    
+
     splinevec.clear();
     accvec.clear();
     strvec.clear();
     allocvec.clear();
-    
+
     return;
 }
 
 //===================================================================================
 void show_spline_memory()
 {
-    for(int i=0; i<(int)strvec.size(); i++) 
+    for(int i=0; i<(int)strvec.size(); i++)
         cout << " memory index: " << i << " name of variable: " << strvec[i] << endl;
-    
+
     if(strvec.size()==0) cout << " show_spline_memory:: No splines allocated. " << endl;
-    
+
     return;
 }
 
@@ -470,68 +517,68 @@ void show_spline_memory()
 //======================================================================================
 // load tables of data (added Jan 2012)
 //======================================================================================
-void load_data_from_file(string fname, int cols, vector<int> &spline_mem_indices, 
+void load_data_from_file(string fname, int cols, vector<int> &spline_mem_indices,
                          bool logx, bool logy)
 {
     cout << " load_data_from_file :: loading data from file " << fname << endl;
     cout << " logx= " << logx << " logy= " << logy << endl;
-    
+
     ifstream ifile(fname.c_str());
     spline_mem_indices.resize(cols, -1);
-    
+
     vector<double> vdum(cols);
     vector<vector<double> > Xi_Data;
-    
+
     while(ifile)
     {
-        for(int i=0; i<cols && ifile; i++) ifile >> vdum[i]; 
+        for(int i=0; i<cols && ifile; i++) ifile >> vdum[i];
         if(ifile) Xi_Data.push_back(vdum);
     }
-    
+
     cout << " load_data_from_file :: setting up splines " << endl;
-    
+
     vector<double> xarr(Xi_Data.size());
     vector<double> yarr(Xi_Data.size());
-    
+
     if(Xi_Data[0][0]<Xi_Data[1][0])
-    {       
-        
+    {
+
         if(logx) for(int i=0; i< (int)Xi_Data.size(); i++) xarr[i] = log(Xi_Data[i][0]);
         else for(int i=0; i< (int)Xi_Data.size(); i++) xarr[i] = Xi_Data[i][0];
-        
+
         for(int c=1; c<cols; c++)
         {
             if(logy) for(int i=0; i<(int)Xi_Data.size(); i++) yarr[i] = log(Xi_Data[i][c]);
             else for(int i=0; i<(int)Xi_Data.size(); i++) yarr[i] = Xi_Data[i][c];
-            
-            spline_mem_indices[c-1]=calc_spline_coeffies_JC((int)Xi_Data.size(), 
-                                                            &xarr[0], &yarr[0], 
+
+            spline_mem_indices[c-1]=calc_spline_coeffies_JC((int)Xi_Data.size(),
+                                                            &xarr[0], &yarr[0],
                                                             " load_data_from_file ");
         }
     }
-    else 
+    else
     {
         int nmax=Xi_Data.size()-1;
-        
+
         if(logx) for(int i=0; i<(int)Xi_Data.size(); i++) xarr[nmax-i] = log(Xi_Data[i][0]);
         else for(int i=0; i< (int)Xi_Data.size(); i++) xarr[nmax-i] = Xi_Data[i][0];
-        
+
         for(int c=1; c<cols; c++)
         {
             if(logy) for(int i=0; i<(int)Xi_Data.size(); i++) yarr[nmax-i] = log(Xi_Data[i][c]);
             else for(int i=0; i<(int)Xi_Data.size(); i++) yarr[nmax-i] = Xi_Data[i][c];
-            
-            spline_mem_indices[c-1]=calc_spline_coeffies_JC((int)Xi_Data.size(), 
-                                                            &xarr[0], &yarr[0], 
+
+            spline_mem_indices[c-1]=calc_spline_coeffies_JC((int)Xi_Data.size(),
+                                                            &xarr[0], &yarr[0],
                                                             " load_data_from_file ");
-        }        
+        }
     }
-    
+
     vdum.clear();
     Xi_Data.clear();
     xarr.clear();
     yarr.clear();
-    
+
     return;
 }
 
@@ -554,7 +601,7 @@ void polint_routines(const double *xa, const double *ya, int n, const double x, 
 {
     int i,m,ns=0;
     double den,dif,dift,ho,hp,w;
-    
+
     vector<double> c(n),d(n);
     dif=fabs(x-xa[0]);
     for (i=0;i<n;i++) {
@@ -572,13 +619,13 @@ void polint_routines(const double *xa, const double *ya, int n, const double x, 
             hp=xa[i+m]-x;
             w=c[i+1]-d[i];
             if ((den=ho-hp) == 0.0)
-            { 
-                cout << " polint error " << ho << " " << x << " " << hp << " " 
-                     << i << " " << xa[i] << " " << ya[i] << " " 
-                     << m << " " << xa[i+m] << " " << ya[i+m] 
-                     << endl; 
-                
-                wait_f_r(); 
+            {
+                cout << " polint error " << ho << " " << x << " " << hp << " "
+                     << i << " " << xa[i] << " " << ya[i] << " "
+                     << m << " " << xa[i+m] << " " << ya[i+m]
+                     << endl;
+
+                wait_f_r();
             }
             den=w/den;
             d[i]=hp*den;
@@ -589,27 +636,29 @@ void polint_routines(const double *xa, const double *ya, int n, const double x, 
 }
 
 //======================================================================================
-void polint_JC(const double *xa, const double *ya, int na, const double x, 
+void polint_JC(const double *xa, const double *ya, int na, const double x,
                int &istart, int npol, double *y, double *dy)
 {
+    if(na<=npol) throw_error("polint_JC", "more points needed", 2);
+
     // npol-1 is degree of the interpolating polynomial
     long unsigned int j=istart;
     locate_JC(xa, na-1, x, &j);      // find index corresponding to x (start at i=istart)
     istart=j;
-    
-    if(istart==na-1){ *y=0.0; *dy=0.0; return; } // no point above x[j]! 
+
+    if(istart==na-1){ *y=0.0; *dy=0.0; return; } // no point above x[j]!
 
     int npol_loc=(int)min(na, npol); // can only use as many as na points for interpolation
     int nlow=(npol_loc-1)/2; //, nup=npol_loc-1-nlow; // nlow+nup+1 == npol_loc!!!
     int ks=(int)min(max(istart-nlow, 0), na-1-npol_loc);  // defining region arround index
 
     polint_routines(&xa[ks], &ya[ks], npol_loc, x, *y, *dy);
-        
+
     return;
 }
 
 //======================================================================================
-void polint_JC(const double *xa, const double *ya, int na, const double x, 
+void polint_JC(const double *xa, const double *ya, int na, const double x,
                int npol, double *y, double *dy)
 {
     // npol-1 is degree of the interpolating polynomial
@@ -623,50 +672,65 @@ void polint_JC(const double *xa, const double *ya, int na, const double x,
 //======================================================================================
 void init_xarr(double x0, double xm, double *xarr, int npts, int method_flag, int mess_flg)
 {
-    if(method_flag!=0 && method_flag!=1 && method_flag!=2) 
+    if(method_flag!=0 && method_flag!=1 && method_flag!=2)
     {
-    cout << " Choose initialisation strategy for x-array" 
-         << " (0 for linear or 1 for log or 2 for log-linear) !" << endl;
-    cin  >> method_flag;
+        cout << " Choose initialisation strategy for x-array"
+             << " (0 for linear or 1 for log or 2 for log-linear) !" << endl;
+        cin  >> method_flag;
     }
-    
+
     double dx=0.0;
     int i;
-    
+
     // linear
     if(method_flag==0)
     {
-      if(mess_flg==1) cout << "\n Initializing linear in x with " << npts 
-                           << " points\n" << endl;
-    dx=(xm-x0)/(npts-1);
-    // filling array    
-    for(xarr[0]=x0, i=1; i<npts; i++) xarr[i]=xarr[i-1]+dx;
+        if(mess_flg==1) cout << "\n Initializing linear in x with " << npts
+                             << " points\n" << endl;
+        dx=(xm-x0)/(npts-1);
+        // filling array
+        for(xarr[0]=x0, i=1; i<npts; i++) xarr[i]=xarr[i-1]+dx;
     }
-    
-    // log     
+
+    // log
     if(method_flag==1)
     {
-    if(mess_flg==1) cout << "\n Initializing logarithmic in x with " << npts 
-                         << " points\n" << endl;
-    dx=pow(xm/x0, 1.0/(double)(npts-1));
-    // filling array
-    for(xarr[0]=x0, i=1; i<npts; i++) xarr[i]=xarr[i-1]*dx;
+        if(mess_flg==1) cout << "\n Initializing logarithmic in x with " << npts
+                             << " points\n" << endl;
+        dx=pow(xm/x0, 1.0/(double)(npts-1));
+        // filling array
+        for(xarr[0]=x0, i=1; i<npts; i++) xarr[i]=xarr[i-1]*dx;
     }
-    
-    // log (1/4) - linear (3/4)   
+
+    // log (1/4) - linear (3/4)
     if(method_flag==2)
     {
-    if(mess_flg==1) cout << "\n Initializing first 1/30 logarithmic the last 29/30 linear in x with " 
-                 << npts << " points\n" << endl;
-    init_xarr(x0, xm/30.0, xarr, npts/4, 1, 0);
-    init_xarr(xm/30.0, xm, &xarr[npts/4-1], npts-(npts/4-1), 0, 0);
+        if(mess_flg==1) cout << "\n Initializing first 1/30 logarithmic the last 29/30 linear in x with "
+                             << npts << " points\n" << endl;
+        init_xarr(x0, xm/30.0, xarr, npts/4, 1, 0);
+        init_xarr(xm/30.0, xm, &xarr[npts/4-1], npts-(npts/4-1), 0, 0);
     }
-    
+
     return;
-}  
+}
 
 void init_xarr(double x0, double xm, double *xarr, int npts, int method_flag)
 { init_xarr(x0, xm, xarr, npts, method_flag, 1); return; }
+
+int init_xarr(double x0, double xm, vector<double> &xarr, int npts, int method_flag, bool mess)
+{
+    xarr.resize(npts);
+    init_xarr(x0, xm, &xarr[0], npts, method_flag, mess);
+    return npts;
+}
+
+int init_xarr_dens(double x0, double xm, vector<double> &xarr, int logdens, bool mess)
+{
+    int np=(int)max(5, log10(xm/x0)*logdens);
+    xarr.resize(np);
+    init_xarr(x0, xm, &xarr[0], np, 1, mess);
+    return xarr.size();
+}
 
 //======================================================================================
 void wait_f_r()
@@ -707,23 +771,23 @@ void wait_f_r(double mess)
 //======================================================================================
 void locate_JC(const double xx[], unsigned long n, double x, unsigned long *j)
 {
-    // returns index j with xx[j]<= x; outside the boundaries it 
+    // returns index j with xx[j]<= x; outside the boundaries it
     // will return the upper or lower index.
     unsigned long ju,jm,jl;
     int ascnd=(xx[n-1] > xx[0]);
-    
+
     if(ascnd==1){
         if(x <= xx[0]){ *j=0; return; }
         if(x >= xx[n-1]){ *j=n-1; return; }
     }
     else{
         if(x >= xx[0]){ *j=0; return; }
-        if(x <= xx[n-1]){ *j=n-1; return; } 
+        if(x <= xx[n-1]){ *j=n-1; return; }
     }
-    
+
     jl=0;
     ju=n;
-    while (ju-jl > 1) {
+    while (ju-jl > 1){
         jm=(ju+jl) >> 1;
         if ( (x >= xx[jm]) == ascnd)
             jl=jm;
@@ -731,7 +795,7 @@ void locate_JC(const double xx[], unsigned long n, double x, unsigned long *j)
             ju=jm;
     }
     *j=jl;
-    
+
     return;
 }
 
@@ -791,28 +855,28 @@ void hunt(const double xx[], unsigned long n, double x, unsigned long *jlo)
 string int_to_string(int i)
 {
     if(i==0) return "0";
-    
+
     char   buf[16];
     int dig=10, num=0;
     string name="";
-    
+
     if(i<0)
     {
         name="-";
         i=-i;
     }
-    
+
     while(i>=dig) dig*=10;
-    
+
     while(dig!=1)
     {
         dig/=10;
         num = (int)(i/dig);
-        sprintf(buf, "%d", num); 
+        sprintf(buf, "%d", num);
         name += *buf;
         i-=num*dig;
     }
-    
+
     return name;
 }
 
@@ -822,7 +886,7 @@ string int_to_string(int i, int ni)
     int len=name.length();
 
     for(int l=len; l<ni; l++) name="0"+name;
-    
+
     return name;
 }
 
@@ -839,14 +903,14 @@ double find_root(double (* func)(double *), double x1, double x2, double xacc)
     const int find_root_JMAX=40;
     int j;
     double dx,f,fmid,xmid,rtb;
-    
+
     f=func(&x1);
     fmid=func(&x2);
     if (f*fmid >= 0.0)
-    { cerr << " Root must be bracketed for bisection" << endl; return x2;}
-    
+    { cerr << " Root must be bracketed for bisection (I) " << x1 << " " << x2 << endl; return x2;}
+
     rtb = f < 0.0 ? (dx=x2-x1,x1) : (dx=x1-x2,x2);
-    
+
     for (j=0;j<find_root_JMAX;j++) {
         dx*= 0.5;
         xmid=rtb+dx;
@@ -854,7 +918,7 @@ double find_root(double (* func)(double *), double x1, double x2, double xacc)
         if (fmid <= 0.0) rtb=xmid;
         if (fabs(dx/xmid) < xacc || fmid == 0.0) return rtb;
     }
-    
+
     cerr << "Too many bisections in find_root" << endl;
     return x2;
 }
@@ -865,14 +929,14 @@ double find_root_brent(double (* func)(double *), double x1, double x2, double x
 {
     const int find_root_brent_ITMAX=100;
     const double find_root_brent_EPS=1.0e-10;
-    
+
     int iter;
     double a=x1,b=x2,c=x2,d=0.0,e=0.0 ,min1,min2;
     double fa=func(&a),fb=func(&b),fc,p,q,r,s,tol1,xm;
-    
+
     if (fa*fb >= 0.0)
-    { cerr << " Root must be bracketed for bisection" << endl; return x2; }
-    
+    { cerr << " Root must be bracketed for bisection (II) " << x1 << " " << x2 << endl; return x2; }
+
     fc=fb;
     for (iter=0;iter<find_root_brent_ITMAX;iter++) {
         if (fb*fc>=0.0) {
@@ -880,7 +944,7 @@ double find_root_brent(double (* func)(double *), double x1, double x2, double x
             fc=fa;
             e=d=b-a;
         }
-        
+
         if (fabs(fc) < fabs(fb)) {
             a=b;
             b=c;
@@ -889,12 +953,12 @@ double find_root_brent(double (* func)(double *), double x1, double x2, double x
             fb=fc;
             fc=fa;
         }
-        
+
         tol1=2.0*find_root_brent_EPS*fabs(b)+fabs(xacc*b);
         xm=0.5*(c-b);
-        
+
         if (fabs(xm) <= tol1 || fb == 0.0) return b;
-        
+
         if (fabs(e) >= tol1 && fabs(fa) > fabs(fb)) {
             s=fb/fa;
             if (a == c) {
@@ -929,26 +993,30 @@ double find_root_brent(double (* func)(double *), double x1, double x2, double x
             b += SIGN(tol1,xm);
         fb=func(&b);
     }
-    
+
     cerr << "Maximum number of iterations exceeded in find_root_brent" << endl;
     return x2;
 }
 
 // Brent's method
 // xacc is relative accuracy
-double find_root_brent(double (* func)(double *, void *p), void *para, 
-                       double x1, double x2, double xacc)
+double find_root_brent(double (* func)(double *, void *p), void *para,
+                       double x1, double x2, double xacc, string call)
 {
     const int find_root_brent_ITMAX=100;
     const double find_root_brent_EPS=1.0e-10;
-    
+
     int iter;
     double a=x1,b=x2,c=x2,d=0.0,e=0.0 ,min1,min2;
     double fa=func(&a, para),fb=func(&b, para),fc,p,q,r,s,tol1,xm;
-    
+
     if (fa*fb >= 0.0)
-    { cerr << " Root must be bracketed for bisection" << endl; return x2; }
-    
+    {
+        cerr << " find_root_brent:: " << call << endl;
+        cerr << " Root must be bracketed for bisection (III) " << x1 << " " << x2 << endl;
+        return x2;
+    }
+
     fc=fb;
     for (iter=0;iter<find_root_brent_ITMAX;iter++) {
         if (fb*fc>=0.0) {
@@ -956,7 +1024,7 @@ double find_root_brent(double (* func)(double *, void *p), void *para,
             fc=fa;
             e=d=b-a;
         }
-        
+
         if (fabs(fc) < fabs(fb)) {
             a=b;
             b=c;
@@ -965,12 +1033,12 @@ double find_root_brent(double (* func)(double *, void *p), void *para,
             fb=fc;
             fc=fa;
         }
-        
+
         tol1=2.0*find_root_brent_EPS*fabs(b)+fabs(xacc*b);
         xm=0.5*(c-b);
-        
+
         if (fabs(xm) <= tol1 || fb == 0.0) return b;
-        
+
         if (fabs(e) >= tol1 && fabs(fa) > fabs(fb)) {
             s=fb/fa;
             if (a == c) {
@@ -1005,7 +1073,7 @@ double find_root_brent(double (* func)(double *, void *p), void *para,
             b += SIGN(tol1,xm);
         fb=func(&b, para);
     }
-    
+
     cerr << "Maximum number of iterations exceeded in find_root_brent" << endl;
     return x2;
 }
@@ -1017,38 +1085,38 @@ double find_root_brent(double (* func)(double *, void *p), void *para,
 void plot_xy_function(const vector<double> &xarr, const vector<double> &yarr, int flg=0)
 {
     if(GraceOpen(1028) == -1) throw_error("plot_xy_function", "can't run grace", -1);
-	
+
 	//===============================================================
-	// Send some initialization commands to Grace 
+	// Send some initialization commands to Grace
 	//===============================================================
 	GracePrintf("s0 COLOR 1");
 	GracePrintf("s0 LINESTYLE 1");
 	GracePrintf("s0 on");
-    
+
     if(flg==2) GracePrintf("XAXES SCALE LOGARITHMIC");
     else GracePrintf("XAXES SCALE NORMAL");
 	if(flg==0) GracePrintf("YAXES SCALE NORMAL");
     else GracePrintf("YAXES SCALE LOGARITHMIC");
-	
+
 	//===============================================================
 	// plot set
 	//===============================================================
-    for(int i=0; i<(int)xarr.size(); i++) 
+    for(int i=0; i<(int)xarr.size(); i++)
     {
         GracePrintf("g0.s0 point %10.16f, %10.16f", xarr[i], yarr[i]);
     }
-    
+
     GracePrintf("AUTOTICKS");
     GracePrintf("AUTOSCALE s0");
-	GracePrintf("PRINT");	
+	GracePrintf("PRINT");
 	GracePrintf("redraw");
-    
+
 	//===============================================================
 	// wait before cleaning up
 	//===============================================================
     wait_f_r();
     GraceClose();
-    
+
 	return;
 }
 #else
@@ -1078,7 +1146,7 @@ double Wigner_3J_Symbol(int j1, int j2, int j3, int m1, int m2, int m3)
 //======================================================================================
 double DC_sum(const double *yarr, int M)
 {
-    if(M<=4) 
+    if(M<=4)
     {
         double r=yarr[0];
         for(int i=1; i<M; i++) r+=yarr[i];
@@ -1093,8 +1161,8 @@ double DC_sum(const double *yarr, int M)
 double DC_sum(const vector<double> &yarr)
 {
     int M=yarr.size();
-    
-    if(M<=4) 
+
+    if(M<=4)
     {
         double r=yarr[0];
         for(int i=1; i<M; i++) r+=yarr[i];
@@ -1110,7 +1178,7 @@ double DC_sum(const vector<double> &yarr)
 //======================================================================================
 double DC_sumprod(const double *yarr, const double *zarr, int M)
 {
-    if(M<=4) 
+    if(M<=4)
     {
         double r=yarr[0]*zarr[0];
         for(int i=1; i<M; i++) r+=yarr[i]*zarr[i];
@@ -1125,8 +1193,8 @@ double DC_sumprod(const double *yarr, const double *zarr, int M)
 double DC_sumprod(const vector<double> &yarr, const vector<double> &zarr)
 {
     int M=yarr.size();
-    
-    if(M<=4) 
+
+    if(M<=4)
     {
         double r=yarr[0]*zarr[0];
         for(int i=1; i<M; i++) r+=yarr[i]*zarr[i];
@@ -1159,7 +1227,7 @@ void create_directory_if_it_does_not_exist(string dir, bool message)
         if(message) cout << " Creating directory " << dir << endl;
         mkdir(dir.c_str(), S_IRWXU | S_IRWXG | S_IROTH | S_IXOTH);
     }
-    
+
     return;
 }
 
@@ -1174,10 +1242,10 @@ void change_to_executable(string fname)
 complex<double> LnGamma_func(complex<double> z)
 {
     if(real(z)==0 && imag(z)==0) return 1.0;
-    
+
     if(abs(z)>10.0)
         return z*log(z)-z-0.5*log(z/TWOPI)+( 1.0/12.0-( 1.0/360.0-1.0/(1260.0*z*z) )/(z*z) )/z;
-    
+
     if(abs(z)<0.01) return z*(-0.57721566490153286061 +
                               z*(0.82246703342411321824 +
                                  z*(-0.40068563438653142847 +
@@ -1198,7 +1266,7 @@ complex<double> LnGamma_func(complex<double> z)
     complex<double> I(0,1);
     gsl_sf_result lnr, ar;
     gsl_sf_lngamma_complex_e(real(z), imag(z), &lnr, &ar);
-    
+
     return lnr.val+I*ar.val;
 }
 
@@ -1210,10 +1278,10 @@ complex<double> LnLambda_func(complex<double> a, complex<double> b, complex<doub
 double Harmonic_number_Re(double x)
 {
     double ix2=1.0/(x*x);
-    
+
     if(x>10.0) return EULERGAMMA - 0.5*log(ix2)
         + ix2/12*(1.0+ix2*(1.0/10+ix2*(1.0/21+ix2*(1.0/20+ix2*(1.0/11+ix2*691/2730)))));
-    
+
     double x2=x*x, r=1.0/(1.0+x2);
     for(int m=2; m<=20000; m++)
     {
@@ -1221,14 +1289,14 @@ double Harmonic_number_Re(double x)
         r+=dr;
         if(abs(dr/r)<1.0e-10) break;
     }
-    
+
     return x2*r;
 }
 
 double Harmonic_number_Im(double x)
 {
     if(x>10.0) return (PI-1.0/x)/2.0 + TWOPI*(1.0/tanh(PI*x)-1.0);
-    
+
     double x2=x*x, r=1.0/(1.0+x2);
     for(int m=2; m<=20000; m++)
     {
@@ -1236,9 +1304,149 @@ double Harmonic_number_Im(double x)
         r+=dr;
         if(abs(dr/r)<1.0e-10) break;
     }
-    
+
     return x*r;
 }
 
 //======================================================================================
+// Check variable range
 //======================================================================================
+bool check_xrange(double x, const vector<double> &xa, bool show, string mess)
+{
+    double xmin=min(xa[0], xa.back()), xmax=max(xa[0], xa.back());
+
+    if(x<xmin || x>xmax)
+    {
+        if(show)
+            cerr << " " + mess+ " not inside table "
+                 << " xmin = " << xmin
+                 << " x = " << x
+                 << " xmax = " << xmax << "\n";
+
+        return 0;
+    }
+
+    return 1;
+}
+
+bool check_lgxrange(double lgx, const vector<double> &lgxa, bool show, string mess)
+{
+    double lgxmin=min(lgxa[0], lgxa.back()), lgxmax=max(lgxa[0], lgxa.back());
+
+    if(lgx<lgxmin || lgx>lgxmax)
+    {
+        if(show)
+            cerr << " " + mess+ " not inside table "
+                 << " xmin = " << exp(lgxmin)
+                 << " x = " << exp(lgx)
+                 << " xmax = " << exp(lgxmax) << "\n";
+
+        return 0;
+    }
+
+    return 1;
+}
+
+//======================================================================================
+// get index with x[i] < x assuming there is a constant grid
+// grid is in ascending order
+//======================================================================================
+unsigned int get_start_index_interpol(double x, const vector<double> &xa, int npol)
+{
+    double Dx=xa[1]-xa[0], DD=x-xa[0];
+    unsigned int nx=xa.size(), ix=floor(DD/Dx);
+
+    if(ix>1) ix--;
+    if(ix>nx-npol) ix=nx-npol;
+
+    return ix;
+}
+
+//======================================================================================
+//======================================================================================
+
+double polyval(double x, vector<double> coeffs)
+{
+    double rval = 0.0;
+    for (size_t i=0; i<coeffs.size(); i++)
+        rval += coeffs[i]*pow(x, (double)i);
+    return rval;
+}
+
+tuple<double, double> find_parabolic_peak(double x1, double y1, double x2, double y2, double x3, double y3)
+{
+    double dx2 = x2 - x1;
+    double dy2 = y2 - y1;
+    double dx3 = x3 - x1;
+    double dy3 = y3 - y1;
+
+    double a = (dy3/dx3 - dy2/dx2)/(x3 - x2);
+    double b = dy2/dx2 - (dy3/dx3 - dy2/dx2)*dx2/(x3-x2);
+
+    return make_tuple(x1-b/2.0/a, y1-b*b/4.0/a);
+}
+
+tuple<double, double> find_parabolic_peak(tuple<double, double> p1, tuple<double, double> p2, tuple<double, double> p3)
+{
+    double x1 = get<0>(p1);
+    double y1 = get<1>(p1);
+    double x2 = get<0>(p2);
+    double y2 = get<1>(p2);
+    double x3 = get<0>(p3);
+    double y3 = get<1>(p3);
+
+    return find_parabolic_peak(x1, y1, x2, y2, x3, y3);
+}
+
+vector<size_t> arg_local_extrema(vector<double> x_vals, vector<double> y_vals)
+{
+    vector<size_t> rval;
+    for (size_t i=1; i<x_vals.size()-1; i++)
+    {
+        if (y_vals[i-1] < y_vals[i] && y_vals[i] > y_vals[i+1])
+            rval.push_back(i);
+        else if (y_vals[i-1] > y_vals[i] && y_vals[i] < y_vals[i+1])
+            rval.push_back(i);
+    }
+
+    return rval;
+}
+
+tuple<vector<double>, vector<double>> find_local_extrema(vector<double> x_vals, vector<double> y_vals)
+{
+    vector<double> x_ext, y_ext;
+    vector<size_t> indices = arg_local_extrema(x_vals, y_vals);
+
+    for (size_t i=0; i<indices.size(); i++)
+    {
+        size_t index = indices[i];
+        auto point = find_parabolic_peak(x_vals[index-1], y_vals[index-1],
+                                         x_vals[index], y_vals[index],
+                                         x_vals[index+1], y_vals[index+1]);
+        x_ext.push_back(get<0>(point));
+        y_ext.push_back(get<1>(point));
+    }
+
+    return make_tuple(x_ext, y_ext);
+}
+
+vector<double> log_arr(vector<double> my_arr)
+{
+    for (size_t i=0; i<my_arr.size(); i++)
+        my_arr[i] = log(my_arr[i]);
+    return my_arr;
+}
+
+vector<double> log_abs_arr(vector<double> my_arr)
+{
+    for (size_t i=0; i<my_arr.size(); i++)
+        my_arr[i] = log(abs(my_arr[i]));
+    return my_arr;
+}
+
+vector<double> exp_arr(vector<double> my_arr)
+{
+    for (size_t i=0; i<my_arr.size(); i++)
+        my_arr[i] = exp(my_arr[i]);
+    return my_arr;
+}

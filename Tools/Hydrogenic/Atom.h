@@ -1,13 +1,14 @@
 //====================================================================================================================
-// Author: Jens Chluba
+// Author: Jens Chluba and Luke Hart
 //
 // first implementation: June 2005
-// last change         : Aug  2014
+// last change         : Aug  2020
 //====================================================================================================================
-// 04.08.2014: added recombination rate setup that avoids l-by-l setup with recursions (does not work well yet...)
+// 28.08.2020: parallel setup is now possible [JC]
+// Oct-Dec 2016: added scaling of hydrogenic atom with alpha and me, LH
 // 01.08.2014: fixed bug for transition data when quadrupole lines are activated
-// July 2014: tidied up the code; checked verbosity and recombination rates communication;
-// May  2011: Support for electric quadrupole lines were added.
+// July  2014: tidied up the code; checked verbosity and recombination rates communication;
+// May   2011: Support for electric quadrupole lines were added.
 //====================================================================================================================
 
 #ifndef ATOM_H
@@ -20,6 +21,7 @@
 //====================================================================================================================
 #include <vector>
 
+#include "routines.h"
 #include "Rec_Phot_BB.h"
 #include "Voigtprofiles.h"
 #include "physical_consts.h"
@@ -56,7 +58,7 @@ class Electron_Level
         int mess_flag;                                 // for level of message output
         int Recombination_flag;                        // 0: no Recombination rates required
                                                        // 1: Storey & Hummer
-                                                       // 2: Karzas & Latter
+                                                       // 2: Storey & Hummer with interpolation
         
         double Dnu;                                    // transition frequency to ground state
         double DE;                                     // energy difference to ground state
@@ -67,7 +69,18 @@ class Electron_Level
         double AE2;                                    // total Einstein A coefficient for quadrupole lines;
         double Gamma;
         double Gamma_Q_E2;
-        
+    
+        //============================================================================================================
+        // added by LH, Oct-Dec, 2016 [comment: change to mu=1/(1+me/mA) are neglected]
+        //============================================================================================================
+        double FSC_scale;                              // Scaling of the fine structure constant alpha/alpha_ref
+        double ME_scale;                               // Scaling of the electron mass me/me_ref
+        double energy_scale;                           // Scaling of the energy based on FSC and ME scaling
+        double sig_scale;                              // Scaling of the photoionisation cross section with FSC and ME
+        double rate_scale_A;                           // Scaling of the rates R_c_nl
+        double rate_scale_B;                           // Scaling of the rates R_nl_c
+        //============================================================================================================
+    
         Transition_Data_A ZERO_Data;                   // contains all the transition data up to nn-1 (i.e. downwards)
         vector<Transition_Data_A> A_values_down_lm1;   // The data is ordered with respect to n
         vector<Transition_Data_A> A_values_down_lp1; 
@@ -99,7 +112,6 @@ class Electron_Level
         // for photoionization and recombination rate from/to the level (nn, ll)
         Rec_Phot_BB_SH Interaction_with_Photons_SH;     
         Rec_Phot_BB_SH_QSP Interaction_with_Photons_SH_QSP;     
-        Rec_Phot_BB_SH_QSP_II Interaction_with_Photons_SH_QSP_II;
 
         bool Atom_activate_Quadrupole_lines;
 
@@ -121,22 +133,18 @@ class Electron_Level
         void init(int n, int l, int nm, int Z, double Np, bool Qlines_on, 
                   int Rec_flag=0, int mflag=1);        
             
-        //============================================================================================================
-        // Konstructor with quadrupole line support and new recombination rate setup
-        //============================================================================================================
-        Electron_Level(int n, int l, int nm, int Z, double Np, bool Qlines_on,
-                       vector<double> &lgxi, vector<double> &lggaunt, int mflag=1);
+        void init_parallel(int n, int l, int nm, int Z, double Np, bool Qlines_on,
+                           int Rec_flag=0, int mflag=1);
     
-        void init(int n, int l, int nm, int Z, double Np, bool Qlines_on,
-                  vector<double> &lgxi, vector<double> &lggaunt, int mflag=1);
+        void arm_spline_parallel();
     
         //============================================================================================================
-        double DE_ul(int nu, int nl){return Z*Z*const_EH_inf*mu_red*(1.0/nl/nl-1.0/nu/nu); }           // in eV
-        double nu_ul(int nu, int nl){ return Z*Z*const_EH_inf_Hz*mu_red*(1.0/nl/nl-1.0/nu/nu); }       // in Hz
-        double E_ion(int n){return Z*Z*const_EH_inf*mu_red/n/n; }                                      // in eV
-        double E_ion_ergs(int n){return Z*Z*const_EH_inf_ergs*mu_red/n/n; }                            // in ergs
-        double nu_ion(int n){ return Z*Z*const_EH_inf_Hz*mu_red/n/n; }                                 // in Hz
-        double lambda_ul(int nu, int nl){ return const_cl/nu_ul(nu, nl); }                             // in cm
+        double DE_ul(int nu, int nl){return Z*Z*const_EH_inf*energy_scale*mu_red*(1.0/nl/nl-1.0/nu/nu); }   // in eV
+        double nu_ul(int nu, int nl){return Z*Z*const_EH_inf_Hz*energy_scale*mu_red*(1.0/nl/nl-1.0/nu/nu);} // in Hz
+        double E_ion(int n){return Z*Z*const_EH_inf*energy_scale*mu_red/n/n; }                              // in eV
+        double E_ion_ergs(int n){return Z*Z*const_EH_inf_ergs*energy_scale*mu_red/n/n; }                    // in ergs
+        double nu_ion(int n){ return Z*Z*const_EH_inf_Hz*energy_scale*mu_red/n/n; }                         // in Hz
+        double lambda_ul(int nu, int nl){ return const_cl/nu_ul(nu, nl); }                                  // in cm
         
         int Get_n() const { return nn;} 
         int Get_l() const { return ll;} 
@@ -187,9 +195,10 @@ class Electron_Level
         double Get_nu21(const int &np, const int &lp) const;
         double Get_lambda21(const int &np, const int &lp) const;
         double Get_f21(const int &np, const int &lp) const
-        { return Get_A21(np, lp)*pow(Get_lambda21(np, lp), 2)/(2.0*FOURPI*const_PIe2_mec); }
+        { return Get_A21(np, lp)*pow(Get_lambda21(np, lp), 2)/(2.0*FOURPI*const_PIe2_mec*FSC_scale/ME_scale); }
         double Get_f12(const int &np, const int &lp) const
-        { return Get_A21(np, lp)*pow(Get_lambda21(np, lp), 2)/(2.0*FOURPI*const_PIe2_mec)*(2.0*ll+1.0)/(2.0*lp+1.0); }
+        { return Get_A21(np, lp)*pow(Get_lambda21(np, lp), 2)/(2.0*FOURPI*const_PIe2_mec*FSC_scale/ME_scale)
+                                *(2.0*ll+1.0)/(2.0*lp+1.0); }
         
         int Get_n_up() const { return B_values.size(); }
         int Get_B_data_np(const unsigned int &i){ return B_values[i].np; }
@@ -219,6 +228,18 @@ class Electron_Level
         double g_phot_ion_lim(double nu);
         double phi_phot_ion(double nu);                                     // ionization profile
         double phi_phot_rec(double nu, double Tg, int ind_flg=1);           // recombination profile
+    
+        //============================================================================================================
+        // Rescaling and resetting of scaling functions for the electron level in question [LH, Oct-Dec 2016]
+        //============================================================================================================
+        // Scale the electron variables by mass and fine structure constant scaling
+        void rescale_level(double alpha_scale, double me_scale);
+        // Reset the scaling we have used
+        void reset_level();
+        
+        // Access functions for the fine structure constant scaling and the electron mass scaling
+        double get_FSC_scale() { return this->FSC_scale; }
+        double get_ME_scale() { return this->ME_scale; }
 };
 
 //====================================================================================================================
@@ -249,8 +270,8 @@ class Atomic_Shell
         //============================================================================================================
         Atomic_Shell(int n, int nm, int Z, double Np, bool Qlines_on, int Rec_flag=0, int mflag=1);
         void init(int n, int nm, int Z, double Np, bool Qlines_on, int Rec_flag=0, int mflag=1);
-
-        int Get_n(){ return nn;}
+        
+        int Get_n(){ return nn;} 
         int Get_nmax(){ return nmax;}
         int Get_Z() const{ return Z; } 
         double Get_Np() const{ return Np; } 
@@ -262,6 +283,12 @@ class Atomic_Shell
         void display_all_level();
         void display_level(unsigned int i);
         void display_general_data_of_level(unsigned int i);
+        
+        //============================================================================================================
+        // Rescaling and resetting of scaling functions for the electron level in question [LH, Oct-Dec 2016]
+        //============================================================================================================
+        void rescale_shell(double alpha_scale, double me_scale);
+        void reset_shell();
     };
 
 //====================================================================================================================
@@ -317,10 +344,24 @@ class Atom
         int Get_Level_index(const unsigned int &n, const unsigned int &l) const { return l+n*(n-1)/2; } // n>=1
         int Get_n_of_Level(const unsigned int &i) const { return Level_Map[i].n; }
         int Get_l_of_Level(const unsigned int &i) const { return Level_Map[i].l; }
+
+        int Get_n(int i) const { return Level_Map[i].n; }
+        int Get_l(int i) const { return Level_Map[i].l; }
+        int Get_S(const unsigned int &i) const
+        { throw_error("Get_S","Invalid! Hydrogenic does not have an 'S' level!",0); return 0;}
+        int Get_J(const unsigned int &i) const
+        { throw_error("Get_J","Invalid! Hydrogenic does not have a 'J' level!",0); return 0; }
+
         unsigned int Get_total_number_of_Levels() const { return Level_Map.size(); }
         int Get_number_of_Levels_until(int nmax) const { return nmax*(nmax+1)/2; }
         
         void display_general_data_of_Shell(unsigned int i);
+        
+        //============================================================================================================
+        // Rescaling and resetting of scaling functions for the electron level in question [LH, Oct-Dec 2016]
+        //============================================================================================================
+        void rescale_atom(double alpha_scale, double me_scale);
+        void reset_atom();
     };
 
 //====================================================================================================================
@@ -344,6 +385,12 @@ class Gas_of_Atoms : public Atom
         Voigtprofile_Dawson phi_HI_nD1s[101];
         bool Atom_activate_Quadrupole_lines;
 
+        //============================================================================================================
+        // Voigt Initialisation [LH, Oct-Dec, 2016]
+        //============================================================================================================
+        // would like to call this both inside the initialisation and also during the rescaling of the energy levels
+        void voigt_init(int mflag=0);
+    
     public:
         
         Voigtprofile_Dawson& HI_Lyn_profile(int n);
@@ -381,22 +428,37 @@ class Gas_of_Atoms : public Atom
         void Set_population_of_level(const unsigned int &i, const double &x);
         double Get_population_of_level(const unsigned int &n, const unsigned int &l) const;
         void Set_population_of_level(const unsigned int &n, const unsigned int &l, const double &x);
-        
+
         void Set_T(double TT){ T=TT; return; }
         double Get_T() const { return T; }
         void Set_N(double NN){ N=NN; return; }
         double Get_N() const { return N; }
         
         double Get_A(unsigned int n, unsigned int l, unsigned int np, unsigned int lp) const;
-        
+
         double X(const unsigned int &i){ return Get_population_of_level(i); }
         double X(const unsigned int &n, const unsigned int &l){ return Get_population_of_level(n, l); }
-        
+        void Set_Xi(const unsigned int &n, const unsigned int &l, const double &x)
+        { Set_population_of_level(n, l, x); }
+        void Set_Xi(const unsigned int &i, const double &x)
+        { Set_population_of_level(i, x); }
+
+        // ionization frequency in Hz
+        double Get_nu_ul(int i, int j) const { return Level(j).Get_nu_ion()-Level(i).Get_nu_ion(); }
+        double Get_gw(int i) const { return Level(i).Get_gw(); } // spin weight of level
+        double Get_gc() const { return 2.0; }                    // spin weight of continuum particle
+        double Get_nu_ion(int i) const { return Level(i).Get_nu_ion(); }
+        double Xi(const unsigned int &i){ return X(i); }
+        double Xi(const unsigned int &n, const unsigned int &l){ return X(n, l); }
+        double Get_mu_red() const { return Level(0).Get_mu_red(); }
+        bool Are_Quadrupole_lines_on() { return Atom_activate_Quadrupole_lines; }
+        double R_ic(const unsigned int &i, double T) { return Level(i).R_nl_c(T); }
+
         double X_tot() const;
         double X_tot(int nlow) const;                             // sum of all populations with n>=nlow
         double R_rec_tot_BB(int nlow, double T, double rho=1.0);  // total recombination rate from nlow upwards
         double R_phot_tot_BB(int nlow, double T);                 // total photoionization rate from nlow upwards
-        
+
         void clear_Interaction_w_photons();
         // for extensive numerical applications
         void update_Ric_BB(double T);
@@ -425,11 +487,17 @@ class Gas_of_Atoms : public Atom
         double Ni_NeNc_LTE(unsigned int n, unsigned int l, double TM);
         double Ni_NeNc_LTE(unsigned int i, double TM);
         
-        double Xi_Saha(unsigned int n, unsigned int l, double Xe, double Xc, double NH, double TM, double z);
-        double Xi_Saha(unsigned int i, double Xe, double Xc, double NH, double TM, double z);
+        double Xi_Saha(unsigned int n, unsigned int l, double Xe, double Xc, double NH, double TM);
+        double Xi_Saha(unsigned int i, double Xe, double Xc, double NH, double TM);
         
         double Ni_Saha(unsigned int n, unsigned int l, double Ne, double Nc, double TM);
         double Ni_Saha(unsigned int i, double Ne, double Nc, double TM);
+        
+        //============================================================================================================
+        // Rescaling and resetting of scaling functions for the electron level in question [LH, Oct-Dec 2016]
+        //============================================================================================================
+        void rescale_gas(double alpha_scale, double me_scale);
+        void reset_gas();
     };
 
 #endif

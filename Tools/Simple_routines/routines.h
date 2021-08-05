@@ -1,5 +1,5 @@
 //======================================================================================
-// Author: Jens Chluba 
+// Author: Jens Chluba
 // first implementation: Jan 2002
 // last modification: Feb 2018
 //
@@ -19,6 +19,7 @@
 #include <string>
 #include <vector>
 #include <complex>
+#include <tuple>
 
 using namespace std;
 
@@ -36,6 +37,7 @@ double Gamma_JC(const double &x, const double &a);   // incomplete Gamma-functio
 double Ei_JC(double x);             // Ei(x) = - E_1(x) = - int_{-x}^infty e^{-t}/t dt
 double ex_Ei_JC(double x);          // exp(x) Ei(x)
 
+double scaled_BesselK1(double x);   // modified Bessel function exp(x) K1(x)
 double scaled_BesselK2(double x);   // modified Bessel function exp(x) K2(x)
 
 double max(double a, double b);
@@ -46,6 +48,10 @@ double log10factorial(int n);
 double log10factorial_full(int n);
 double factorial_corrfac(int n);
 
+double one_minus_exp_mx(double x);                   // == 1-exp(-x)
+double nbb_func(double x);                           // == 1/(exp(x)-1)
+double nbbp1_func(double x);                         // == 1+nbb(x)
+
 //======================================================================================
 // checking for nan
 //======================================================================================
@@ -53,22 +59,28 @@ bool isnan_JC(double a);
 
 // simple error message
 void throw_error(string funcname, string message, int k=1);
+void throw_error(string funcname, string message, double val, int k=1);
 
 //======================================================================================
 // routines for interpolation; based in GSL
 //======================================================================================
-int calc_spline_coeffies_JC(int nxi, const double *za, const double *ya, 
+int calc_spline_coeffies_JC(int nxi, const double *za, const double *ya,
                             string variable="");
 
-void update_spline_coeffies_JC(int memindex, int nxi, 
-                               const double *za, const double *ya, 
+int set_trivial_spline(string variable="");
+
+void update_spline_coeffies_JC(int memindex, int nxi,
+                               const double *za, const double *ya,
                                string variable="");
 
 double calc_spline_JC(double x, int memindex, string mess="");
 
 void free_spline_JC(int memindex, string mess="");
+
 void free_all_splines_JC();
+
 void show_spline_memory();
+
 
 //======================================================================================
 // load tables of data (added Jan 2012)
@@ -83,10 +95,10 @@ void load_data_from_file_loglog(string fname, int cols, vector<int> &spline_mem_
 //======================================================================================
 // npol-1 is degree of the interpolating polynomial
 //======================================================================================
-void polint_JC(const double *xa, const double *ya, int na, const double x, int npol, 
+void polint_JC(const double *xa, const double *ya, int na, const double x, int npol,
                double *y, double *dy);
 
-void polint_JC(const double *xa, const double *ya, int na, const double x, int &istart, 
+void polint_JC(const double *xa, const double *ya, int na, const double x, int &istart,
                int npol, double *y, double *dy);
 
 //======================================================================================
@@ -94,6 +106,11 @@ void polint_JC(const double *xa, const double *ya, int na, const double x, int &
 //======================================================================================
 void init_xarr(double x0, double xm, double *xarr, int npts, int method_flag, int mess_flg);
 void init_xarr(double x0, double xm, double *xarr, int npts, int method_flag);
+
+int init_xarr(double x0, double xm, vector<double> &xarr,
+              int npts, int method_flag, bool mess);
+
+int init_xarr_dens(double x0, double xm, vector<double> &xarr, int logdens, bool mess=0);
 
 //======================================================================================
 void wait_f_r();
@@ -116,8 +133,8 @@ string int_to_string(int i, int ni);
 //======================================================================================
 double find_root(double (* func)(double *), double x1, double x2, double xacc);
 double find_root_brent(double (* func)(double *), double x1, double x2, double xacc);
-double find_root_brent(double (* func)(double *, void *p), void *p, 
-                       double x1, double x2, double xacc);
+double find_root_brent(double (* func)(double *, void *p), void *p,
+                       double x1, double x2, double xacc, string call="");
 
 //======================================================================================
 // for xmgrace output
@@ -160,6 +177,39 @@ complex<double> LnLambda_func(complex<double> a, complex<double> b,
 
 double Harmonic_number_Re(double x);              // Re[H(i x)] is computed, x>0
 double Harmonic_number_Im(double x);              // Im[H(i x)] is computed, x>0
+
+
+//======================================================================================
+// Check variable range
+//======================================================================================
+bool check_xrange  (double x  , const vector<double> &xa  , bool show=1, string mess="x");
+bool check_lgxrange(double lgx, const vector<double> &lgxa, bool show=1, string mess="x");
+
+//======================================================================================
+// get index with x[i] < x assuming there is a constant grid
+// grid is in ascending order
+//======================================================================================
+unsigned int get_start_index_interpol(double x, const vector<double> &xa, int npol);
+
+// ========================================================================== //
+// ============================== TK Functions ============================== //
+// ========================================================================== //
+
+double polyval(double x, vector<double> coeffs);
+
+tuple<double, double> find_parabolic_peak(double x1, double y1, double x2, double y2, double x3, double y3);
+
+tuple<double, double> find_parabolic_peak(tuple<double, double> p1, tuple<double, double> p2, tuple<double, double> p3);
+
+vector<size_t> arg_local_extrema(vector<double> x_vals, vector<double> y_vals);
+
+tuple<vector<double>, vector<double>> find_local_extrema(vector<double> x_vals, vector<double> y_vals);
+
+vector<double> log_arr(vector<double> my_arr);
+
+vector<double> log_abs_arr(vector<double> my_arr);
+
+vector<double> exp_arr(vector<double> my_arr);
 
 #endif
 //======================================================================================

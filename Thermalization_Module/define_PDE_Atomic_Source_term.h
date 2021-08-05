@@ -28,20 +28,20 @@ void compute_source_terms_atomic(double z, Cosmos &cosm, int nShells,
                                  const vector<double> &xat_arr, // frequency array for atomic transition distortion
                                  vector<double> &dnx_dz,        // atomic emission
                                  double &b1s_HI, double &b1s_HeII,
-                                 bool do_output=0);
+                                 bool include_HeII, bool do_output=0);
 
 void compute_sigma_atomic(double z, Cosmos &cosm, int nShells,
                           const vector<double> &xarr,
                           double Tg, double Te,
                           bool do_bb, bool do_fb,
                           vector<double> &sigma,
-                          bool do_output=0);
+                          bool include_HeII, bool do_output=0);
 
 void compute_sigmaLyc_atomic(double z, Cosmos &cosm, int nShells,
                              const vector<double> &xarr,
                              double Tg, double Te,
                              vector<double> &sigma,
-                             bool do_output=0);
+                             bool include_HeII, bool do_output=0);
 
 void compute_Lyc_terms_atomic(double z, Cosmos &cosm, int nShells, int Z,
                               const vector<double> &xarr,
@@ -53,14 +53,14 @@ void compute_Lyc_terms_atomic(double z, Cosmos &cosm, int nShells, int Z,
 double compute_T_atomic(double z,
                         const vector<double> &xarr,
                         const vector<double> &yarr,
-                        const vector<double> Int_li,
+                        const vector<double> Int_w,
                         double phi, int nShells,
                         const vars_PDE_def &DEF);
 
 double compute_T_atomic_drho(double z,
                              const vector<double> &xarr,
                              const vector<double> &yarr,
-                             const vector<double> Int_li,
+                             const vector<double> Int_w,
                              int nShells,
                              const vars_PDE_def &DEF);
 

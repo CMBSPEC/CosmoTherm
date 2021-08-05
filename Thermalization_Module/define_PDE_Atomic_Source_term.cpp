@@ -147,7 +147,7 @@ void compute_source_terms_atomic(double z, Cosmos &cosm, int nShells,
                                  const vector<double> &xat_arr, // frequency array for atomic transition distortion
                                  vector<double> &dnx_dz,        // atomic emission
                                  double &b1s_HI, double &b1s_HeII,
-                                 bool do_output)
+                                 bool include_HeII, bool do_output)
 {
     //================================================================================================================
     // Atomic species
@@ -200,7 +200,7 @@ void compute_source_terms_atomic(double z, Cosmos &cosm, int nShells,
     //compute_source_term_Lyc_eq(P, HIA, It_Data.xea, Dn_n_function, It_Data.dn_dt_HI);
     
     // HeII contribution
-    if(Get_initial_def_PDE().include_HeII)
+    if(include_HeII)
     {
         P.N1s_eq=P.Ne*P.NHeIII*fi_eq(1, 0, P.Te, HeIIA);
         P.N1s=P.N1s_eq; // no real HeII sol used at this point
@@ -270,7 +270,7 @@ void compute_sigma_atomic(double z, Cosmos &cosm, int nShells,
                           double Tg, double Te,
                           bool do_bb, bool do_fb,
                           vector<double> &sigma,
-                          bool do_output)
+                          bool include_HeII, bool do_output)
 {
     //================================================================================================================
     // Atomic species
@@ -296,7 +296,7 @@ void compute_sigma_atomic(double z, Cosmos &cosm, int nShells,
     // HI contribution
     compute_cross_sections_atomic(Tg, Te, HIA, xarr, do_bb, do_fb, It_Data.dn_dt_HI);
     // HeII contribution
-    if(Get_initial_def_PDE().include_HeII)
+    if(include_HeII)
         compute_cross_sections_atomic(Tg, Te, HeIIA, xarr, do_bb, do_fb, It_Data.dn_dt_HeII);
     
     //================================================================================================================
@@ -324,7 +324,7 @@ void compute_sigmaLyc_atomic(double z, Cosmos &cosm, int nShells,
                              const vector<double> &xarr,
                              double Tg, double Te,
                              vector<double> &sigma,
-                             bool do_output)
+                             bool include_HeII, bool do_output)
 {
     //================================================================================================================
     // Atomic species
@@ -346,7 +346,7 @@ void compute_sigmaLyc_atomic(double z, Cosmos &cosm, int nShells,
         double XHI1s=cosm.X1s(z);
         sigma[k]=HIA.Level(0).sig_phot_ion(nu)*exp(-xarr[k]*Tg/Te)*XHI1s/(const_sigT*It_Data.D.Ne);
         // helium II
-        //if(Get_initial_def_PDE().include_HeII)
+        //if(include_HeII)
         //{
         //    double XHeII1s=It_Data.D.NHeIII/It_Data.D.NH;
         //    sigma[k]+=HeIIA.Level(0).sig_phot_ion(nu)*exp(-xarr[k]*Tg/Te)*XHeII1s/(const_sigT*It_Data.D.Ne);
@@ -394,7 +394,7 @@ void compute_Lyc_terms_atomic(double z, Cosmos &cosm, int nShells, int Z,
         DN1s=N1s-N1s_eq;
     }
     // helium II
-    else if(Z==2 && Get_initial_def_PDE().include_HeII)
+    else if(Z==2)
     {
         N1s_eq=It_Data.D.Ne*It_Data.D.NHeIII*fi_eq(1, 0, Te, HeIIA);
         //N1s=It_Data.D.NHeII;
@@ -416,7 +416,7 @@ void compute_Lyc_terms_atomic(double z, Cosmos &cosm, int nShells, int Z,
         double sigma=0.0;
         if(Z==1) sigma=HIA.Level(0).sig_phot_ion(nu);
         // helium II
-        else if(Z==2 && Get_initial_def_PDE().include_HeII) sigma=HeIIA.Level(0).sig_phot_ion(nu);
+        else if(Z==2) sigma=HeIIA.Level(0).sig_phot_ion(nu);
         
         // convert to dn/dz
         sigma*=-const_cl/cosm.H(z)/(1.0+z);
@@ -441,15 +441,16 @@ void compute_Lyc_terms_atomic(double z, Cosmos &cosm, int nShells, int Z,
 double compute_T_atomic(double z,
                         const vector<double> &xarr,
                         const vector<double> &yarr,
-                        const vector<double> Int_li,
+                        const vector<double> Int_w,
                         double phi, int nShells,
                         const vars_PDE_def &DEF)
 {
     double r=0.0;
 
     vector<double> sigma(xarr.size());
-    //compute_sigma_atomic(z, *(V.cosm), nShells, xi, DEF.Tg, DEF.Te, do_bb, do_fb, sigma, 1);
-    compute_sigmaLyc_atomic(z, *(DEF.cosm), nShells, xarr, DEF.Tg, DEF.Te, sigma, 1);
+    bool include_HeII=DEF.inputs.initial.include_HeII;
+    //compute_sigma_atomic(z, *(V.cosm), nShells, xi, DEF.Tg, DEF.Te, do_bb, do_fb, sigma, include_HeII, 1);
+    compute_sigmaLyc_atomic(z, *(DEF.cosm), nShells, xarr, DEF.Tg, DEF.Te, sigma, include_HeII, 1);
 
     for(int k=5; k<(int)xarr.size()-5; k++)
     {
@@ -460,7 +461,7 @@ double compute_T_atomic(double z,
         
         double K_x=sigma[k]*DEF.NH*pow(x, 3);
         
-        r+=K_x*dF*Int_li[k];
+        r+=K_x*dF*Int_w[k];
     }
     
     return r;
@@ -470,16 +471,16 @@ double compute_T_atomic(double z,
 double compute_T_atomic_drho(double z,
                              const vector<double> &xarr,
                              const vector<double> &yarr,
-                             const vector<double> Int_li,
+                             const vector<double> Int_w,
                              int nShells,
                              const vars_PDE_def &DEF)
 {
     double drho=DEF.Te/DEF.Tg*1.0e-8;
     double phi=DEF.Tg/(DEF.Te+drho*DEF.Tg);
-    double dHatomic_drho=compute_T_atomic(z, xarr, yarr, Int_li, phi, nShells, DEF);
+    double dHatomic_drho=compute_T_atomic(z, xarr, yarr, Int_w, phi, nShells, DEF);
     
     phi=DEF.Tg/(DEF.Te-drho*DEF.Tg);
-    dHatomic_drho-=compute_T_atomic(z, xarr, yarr, Int_li, phi, nShells, DEF);
+    dHatomic_drho-=compute_T_atomic(z, xarr, yarr, Int_w, phi, nShells, DEF);
     dHatomic_drho/=2.0*drho;
     
     return dHatomic_drho;
@@ -676,7 +677,7 @@ void def_PDE_Dn1(double z, const vector<double> &xi,
     //================================================================================================================
     // eval PDE terms
     //================================================================================================================
-#ifdef OPENMP_ACTIVATED
+#ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)
 #endif
     for(int k=0; k<(int)xi.size(); k++)
@@ -719,7 +720,7 @@ double compute_Drho_eq1_atomic(double z, Cosmos &cosm,
                                const vector<double> &Dn1,
                                const vector<double> &dn_dz_arr,
                                double Tg, double Te0, double Dphi1,
-                               const vector<double> Int_li)
+                               const vector<double> Int_w)
 {
     double Ne=cosm.Ne(z), NH=cosm.NH(z), NHe=cosm.NHe(z);
     double Th_g=const_kb_mec2*Tg;
@@ -736,7 +737,7 @@ double compute_Drho_eq1_atomic(double z, Cosmos &cosm,
         double x=xa1[k];
         double exp_mx=exp(-x), one_m_exp_mx=one_minus_exp_mx(x), npl=exp_mx/one_m_exp_mx;
         double dI4_4dG3_dx=pow(x, 3)*Dn1[k]*(x*(1.0+2.0*npl)-4.0);
-        r+=dI4_4dG3_dx * Int_li[k];
+        r+=dI4_4dG3_dx * Int_w[k];
         
         if(add_ff_eff) {
             double dHDC_BR_dx=0.0, dHDC_BR_dxdphi1=0.0;
@@ -745,12 +746,12 @@ double compute_Drho_eq1_atomic(double z, Cosmos &cosm,
             dHDC_BR_dx+=K_x * (-Dn1[k]*one_m_exp_mx ) / Th_g;
             dHDC_BR_dxdphi1+=K_x * (- x*exp_mx/one_m_exp_mx ) / Th_g;
 
-            r+= -dHDC_BR_dx * Int_li[k];                    // '-' because energy is taken from electrons
-            dr_dphi1+=-dHDC_BR_dxdphi1 * Int_li[k];
+            r+= -dHDC_BR_dx * Int_w[k];                    // '-' because energy is taken from electrons
+            dr_dphi1+=-dHDC_BR_dxdphi1 * Int_w[k];
         }
         
         //double dn1_dtauC=-dn_dz_arr[k]*Hz*(1.0+z)/dtau_C_dt;
-        //r+= -pow(x, 3) * dn1_dtauC / Th_g * Int_li[k];  // '-' because energy is taken from electrons
+        //r+= -pow(x, 3) * dn1_dtauC / Th_g * Int_w[k];  // '-' because energy is taken from electrons
     }
     r/=4.0*G31_Int_pl;
     dr_dphi1/=4.0*G31_Int_pl;

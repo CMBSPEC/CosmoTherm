@@ -31,22 +31,22 @@ const RecPars& Get_evalode_Vars();
 //========================================================================================
 void evaluate_Recfast_System(double z, double y[], double fvec[], int n);
 
-//========================================================================================
-// evaluation of Recfast-system using HI, HeI and HeII
-//========================================================================================
+// function calls without HeIII evolution
 void evaluate_Recfast_System_HIHeIHeII(double z, double y[], double fvec[], int n);
+void evaluate_Recfast_System_HIHeIHeII(double z, double y[], double fvec[], int n,
+                                       const RecPars &RecInputs);
 
 //========================================================================================
 // wrapper for ODE-solver
 //========================================================================================
-void fcn(int *neq, double *z, double *y, double *f);
+void fcn_Recfast_pp(int *neq, double *z, double *y, double *f);
 
 //========================================================================================
 // wrapper for ODE-solver with rescaled derivative for Xe
 // this is important to stitch the recfast solution to the output of the multi-level code
 //========================================================================================
-void set_rescaling(double ff);
-void fcn_rescaled(int *neq, double *z, double *y, double *f);
+void set_rescalings(const vector<double> &ff);
+void fcn_Recfast_pp_rescaled(int *neq, double *z, double *y, double *f);
 
 #endif
 //========================================================================================

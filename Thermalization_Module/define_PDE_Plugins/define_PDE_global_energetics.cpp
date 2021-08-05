@@ -3,40 +3,42 @@
 // to compute solution for total energetics of the problem
 //
 //==================================================================================================
-void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col)
+// 22/07/2021: removed possibility to treat changes to Hubble in 'void fcn_jac_energy(...)'.
+//             We have new version for large distortions below. [JC]
+//
+//==================================================================================================
+void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col, void *p)
 {
-    vars_PDE_def &DEF=Get_def_PDE();
+    vars_PDE_def &DEF=*(vars_PDE_def *)p;
 
-    f[0]=f[1]=f[2]=0.0;
+    f[0]=f[1]=f[2]=f[3]=f[4]=f[5]=0.0;
         
-    double zn= *z, z3=pow(1.0+zn, 3), z4=z3*(1.0+zn);
-    //
-    double rho_x =y[0]*z3; // y[0]==a^3 rho_x
+    double zn= *z, z3=pow(1.0+zn, 3), z4=pow(1.0+zn, 4);
+
     double Drho_g=y[1]*z4; // y[1]==a^4 Drho_g
     double Drho  =y[2];    // y[2]==rho-1; rho=Te/Tg
-    
-    update_densities(zn, DEF);
-    update_temperatures(zn, DEF, Drho);
-    
+
+    DEF.update_densities_cosm(zn);
+    DEF.update_temperatures(zn, Drho);
+
     double rho_g=compute_rho_g(DEF.Tg)+Drho_g;
-    
-    double rho_tot_0=DEF.cosm->rho_tot(zn);
-    double rho_tot=rho_tot_0+const_me_gr*(rho_x+Drho_g);
-    double Hubble_tot=sqrt(8.0*PI*const_G*rho_tot/3.0);
-    
-    double qfac=1.0;
-    double Hfac=0.0;
-    Hubble_tot=DEF.Hz;
-    
-    double dz_dt=-Hubble_tot*(1.0+zn);
+    double dz_dt=-DEF.Hz*(1.0+zn);
+
+    //==============================================================================================
+    // parameters for decaying particle solutions with stimulated decay if activated [BB, JC]
+    //==============================================================================================
+    double Gamma_X=DEF.inputs.initial.Gamma_dec;
+    double xav=DEF.inputs.initial.x_dec/(1.0+zn);
+    double ninj=(xav==0.0 ? 0.0 : exp(-xav)/one_minus_exp_mx(xav)); // fixes nan in computation [JC]
+    double dlnrhofac=G21_Int_pl/G31_Int_pl * xav * Gamma_X/dz_dt * exp(-pow((1.0+zn)/1.98e+6, 2.5));
 
     if(col==-1)
     {
         //==========================================================================================
         // heating because of energy injection (here only Xp, NH, etc are needed in DEF)
         //==========================================================================================
-        double Qdot=qfac*compute_heating_term(zn, DEF, DEF.alpha_h, DEF.Th_g);
-        
+        double Qdot=compute_heating_term(zn, DEF, DEF.alpha_h, DEF.Th_g);
+
         f[0]+=-Qdot*DEF.alpha_h*DEF.Th_g/z3;
         f[2]+= Qdot;
         
@@ -51,7 +53,7 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col)
         //==========================================================================================
         // Hubble term
         //==========================================================================================
-        if(Get_initial_def_PDE().include_Hubble) f[2]+=-Hubble_tot*(1.0+Drho);
+        if(DEF.inputs.initial.include_Hubble) f[2]+=-DEF.Hz*(1.0+Drho);
 
         //==========================================================================================
         // convert to redshift
@@ -63,53 +65,30 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col)
         //==========================================================================================
         double Sav=source_Sac_ptr(zn);
         f[1]+=-4.0*rho_g*Sav/z4;        
+
+        //==========================================================================================
+        // decaying particle solutions (this is done at background level)
+        //==========================================================================================
+        // compute ln NX a^3 without and with CMB stimulated decay
+        f[3]=-Gamma_X/dz_dt;                 // standard free decay
+        f[4]=-Gamma_X/dz_dt*(1.0+2.0*ninj);  // including stimulated decay
+
+        // compute total ln Drho a^4 for finj == 1
+        f[5] = dlnrhofac;
+        // stimulated terms or not
+        f[5]*= (DEF.inputs.initial.pi_stim ? (1.0+2.0*ninj) * exp(y[4]) : exp(y[3]));
     }
     else
     {
-        if(col==0)
-        {
-            //======================================================================================
-            // heating because of energy injection (here only Xp, NH, etc are needed in DEF)
-            //======================================================================================
-            double Qdot=qfac*compute_heating_term(zn, DEF, DEF.alpha_h, DEF.Th_g);
-            
-            f[0]+=-Qdot*DEF.alpha_h*DEF.Th_g/z3;
-            f[2]+= Qdot;
-            
-            //======================================================================================
-            // Compton term
-            //======================================================================================
-            double Ge=-4.0*rho_g*DEF.dtau_C_dt*DEF.Th_g*Drho;
-            
-            f[1]+=-Ge/z4;
-            f[2]+= Ge/(DEF.alpha_h*DEF.Th_g);
-            
-            //======================================================================================
-            // convert to redshift
-            //======================================================================================
-            double dH_dyX=-0.5*const_me_gr*z3/dz_dt/rho_tot*Hfac;
+        if(col==0){}
 
-            for(int i=0; i<3; i++) f[i]*=dH_dyX;        
-        }
-        
         else if(col==1)
         {
-            double dH_dyg=-0.5*const_me_gr*z4/dz_dt/rho_tot*Hfac;
-
-            //======================================================================================
-            // heating because of energy injection (here only Xp, NH, etc are needed in DEF)
-            //======================================================================================
-            double Qdot=qfac*compute_heating_term(zn, DEF, DEF.alpha_h, DEF.Th_g);
-            
-            f[0]+=-Qdot*DEF.alpha_h*DEF.Th_g/z3*dH_dyg;
-            f[2]+= Qdot*dH_dyg;
-            
             //======================================================================================
             // Compton term
             //======================================================================================
-            double Ge=-4.0*Drho_g*DEF.dtau_C_dt*DEF.Th_g*Drho;
             double dGe_dy_g=-4.0*z4*DEF.dtau_C_dt*DEF.Th_g*Drho;
-            double dGe_H_drho_g=dGe_dy_g/dz_dt+Ge*dH_dyg;
+            double dGe_H_drho_g=dGe_dy_g/dz_dt;
             
             f[1]+=-dGe_H_drho_g/z4;
             f[2]+= dGe_H_drho_g/(DEF.alpha_h*DEF.Th_g);
@@ -123,7 +102,6 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col)
         
         else if(col==2)
         {
-            
             //======================================================================================
             // Compton term
             //======================================================================================
@@ -135,14 +113,125 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col)
             //======================================================================================
             // Hubble term
             //======================================================================================
-            if(Get_initial_def_PDE().include_Hubble) f[2]+=-Hubble_tot;
+            if(DEF.inputs.initial.include_Hubble) f[2]+=-DEF.Hz;
 
             //======================================================================================
             // convert to redshift
             //======================================================================================
             for(int i=0; i<3; i++) f[i]/=dz_dt;        
         }
+
+        else if(col==3)
+        {
+            // compute total ln Drho a^4 for finj == 1
+            f[5] = dlnrhofac;
+            // stimulated terms or not
+            f[5]*= (DEF.inputs.initial.pi_stim ? 0.0 : exp(y[3]));
+        }
+
+        else if(col==4)
+        {
+            // compute total ln Drho a^4 for finj == 1
+            f[5] = dlnrhofac;
+            // stimulated terms or not
+            f[5]*= (DEF.inputs.initial.pi_stim ? (1.0+2.0*ninj) * exp(y[4]) : 0.0);
+        }
     }
+
+    return;
+}
+
+//==================================================================================================
+//
+// Large energy release setup
+//
+//==================================================================================================
+double compute_DH_H(double zn, const double *y, const vars_PDE_def &DEF, int i)
+{
+    if(!DEF.inputs.initial.include_hubble_change) return 0.0;
+
+    double z3=pow(1.0+zn, 3), z4=pow(1.0+zn, 4);
+    double rho_X =y[0]*z3;                               // y[0]==a^3 rho_X  [ in g/cm^3 ]
+    double Drho_g=y[1]*z4;                               // y[1]==a^4 Drho_g [ in g/cm^3 ]
+
+    double rho_g_ref=compute_rho_g(DEF.Tg)*const_me_gr;  // reference CMB in g/cm^3
+    double rho_CMB  =DEF.cosm->rho_g_g_cm3(zn);          // standard background CMB in g/cm^3
+    double rho_g    =rho_g_ref+Drho_g;                   // total photon energy density in g/cm^3
+
+    double rho_tot_0=DEF.cosm->rho_tot(zn);              // background density in g/cm^3
+    double rho_tot  =rho_tot_0+rho_X+rho_g-rho_CMB;
+    double Hloc     =sqrt(8.0*PI*const_G*rho_tot/3.0);
+
+    //    cout << " z= " << zn << " " << rho_CMB << " " << Drho_g << " " << Drho_g/rho_CMB << endl;
+    //    cout << " " << rho_tot_0 << " " << rho_CMB << " " << rho_X << endl;
+    //    cout << " " << sqrt(8.0*PI*const_G*rho_tot/3.0) << " " << DEF.Hz << endl;
+    //    cout << rho_X << " " << Drho_g << " " << DEF.inputs.derived.Gamma_X << endl;
+    //    cout << rho_X+rho_g-rho_CMB << " rho_tot = " << rho_tot << endl;
+    //    cout << rho_g_ref - rho_CMB << " rho_g-rho_CMB_0 = " << rho_g-rho_CMB << " " << rho_CMB << endl;
+
+    if(i==0) return 0.5*Hloc/DEF.Hz * z3/rho_tot;
+    if(i==1) return 0.5*Hloc/DEF.Hz * z4/rho_tot;
+
+    return Hloc/DEF.Hz-1.0;
+}
+
+//==================================================================================================
+void fcn_jac_large_energy(int *neq, double *z, double *y, double *f, int col, void *p)
+{
+    vars_PDE_def &DEF=*(vars_PDE_def *)p;
+
+    f[0]=f[1]=f[2]=f[3]=0.0;
+
+    double zn=*z;
+
+    DEF.update_densities_cosm(zn);
+    DEF.update_temperatures(zn, 0.0);
+
+    //double rho_tot;
+    double DH_H=compute_DH_H(zn, y, DEF), Hloc=DEF.Hz*(1.0+y[3]);
+    double dz_dt=-Hloc*(1.0+zn);
+
+    //----------------------------------------------------------------------------------------------
+    // parameters for decaying particle solutions
+    //----------------------------------------------------------------------------------------------
+    double Gamma_X=DEF.inputs.derived.Gamma_X;
+    double Qdot=Gamma_X*y[0];
+
+    // here all dy/dt functions
+    if(col==-1)
+    {
+        f[0]=-Qdot;
+        f[1]= Qdot/(1.0+zn);
+        f[2]= 1.0;
+        f[3]= y[3]-DH_H;
+    }
+    else
+    {
+        if(col==0)
+        {
+            f[0]=-Gamma_X;
+            f[1]= Gamma_X/(1.0+zn);
+            f[3]=-compute_DH_H(zn, y, DEF, 0);
+        }
+        else if(col==1)
+        {
+            f[3]=-compute_DH_H(zn, y, DEF, 1);
+        }
+        else if(col==2){}
+        else if(col==3) // y[3]==DH_H
+        {
+            double dfdDH_H=(DEF.inputs.initial.include_hubble_change ? -1.0/(1.0+y[3]) : 0.0);
+            f[0]=-Qdot * dfdDH_H;
+            f[1]= Qdot/(1.0+zn) * dfdDH_H;
+            f[2]= 1.0 * dfdDH_H;
+            f[3]= 1.0;
+        }
+    }
+
+    //==========================================================================================
+    // convert to redshift for ODEs
+    //==========================================================================================
+    for(int i=0; i<3; i++) f[i]/=dz_dt;
 
     return;
 }

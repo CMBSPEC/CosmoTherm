@@ -31,6 +31,10 @@ using namespace std;
 
 int define_PDEsolver_verbosity=0;
 
+#ifdef OPENMP_ACTIVATED
+//#define OPENMP_ACTIVATED_PDE
+#endif
+
 //==================================================================================================
 //
 // global structure
@@ -214,7 +218,7 @@ void setup_Lagrange_interpolation_coefficients_O1(PDE_Stepper_Data &PDE_D, vecto
     //====================================================================
     // all intereor points
     //====================================================================
-#ifdef OPENMP_ACTIVATED    
+#ifdef OPENMP_ACTIVATED_PDE
 #pragma omp parallel for default(shared)	
 #endif	
     for(int i=1; i<np-1; i++)
@@ -345,7 +349,7 @@ void setup_Lagrange_interpolation_coefficients_O2(PDE_Stepper_Data &PDE_D, vecto
     //====================================================================
     // the rest
     //====================================================================
-#ifdef OPENMP_ACTIVATED    
+#ifdef OPENMP_ACTIVATED_PDE
 #pragma omp parallel for default(shared)	
 #endif	
     for(i=2; i<np-2; i++)
@@ -416,7 +420,7 @@ void Step_PDE_O2t(double theta, double zs, double ze,
     compute_lambda_i_02(dz*kap  , i, 1, *PDE_D.Aip_ptr,*PDE_D.Bip_ptr,
                         *PDE_D.Cip_ptr, PDE_D, PDE_D.lambdap[i]); 
     
-#ifdef OPENMP_ACTIVATED    
+#ifdef OPENMP_ACTIVATED_PDE
 #pragma omp parallel for default(shared)	
 #endif	
     for(i=2; i<npxi-2; i++)
@@ -438,7 +442,7 @@ void Step_PDE_O2t(double theta, double zs, double ze,
     //================================================================================= 
     // initialize all b-vectors with common parts
     //================================================================================= 
-#ifdef OPENMP_ACTIVATED    
+#ifdef OPENMP_ACTIVATED_PDE
 #pragma omp parallel for default(shared)	
 #endif	
     for(i=1; i<npxi-1; i++) PDE_D.bi[i]=eta*(*PDE_D.Dip_ptr)[i]-(*PDE_D.Di_ptr)[i];
@@ -451,7 +455,7 @@ void Step_PDE_O2t(double theta, double zs, double ze,
     i=2;
     PDE_D.bi[i]-=PDE_D.lambda[i][0]*yi_low; // JC changed sign 28.02.2011
 
-#ifdef OPENMP_ACTIVATED    
+#ifdef OPENMP_ACTIVATED_PDE
 #pragma omp parallel for default(shared)	
 #endif	
     for(i=2; i<npxi-2; i++) 
@@ -678,7 +682,7 @@ void setup_Lagrange_interpolation_coefficients_O2_Int(PDE_Stepper_Data &PDE_D,
     //====================================================================
     // the rest
     //====================================================================
-#ifdef OPENMP_ACTIVATED    
+#ifdef OPENMP_ACTIVATED_PDE
 #pragma omp parallel for default(shared)	
 #endif	
     for(i=2; i<np-2; i++)
@@ -739,7 +743,7 @@ void Step_PDE_O2t_Int(double theta, int it_max, double zs, double ze,
     compute_lambda_i_02(dz*kap  , i, 1, *PDE_D.Aip_ptr,*PDE_D.Bip_ptr,
                         *PDE_D.Cip_ptr, PDE_D, PDE_D.lambdap[i]); 
     
-#ifdef OPENMP_ACTIVATED    
+#ifdef OPENMP_ACTIVATED_PDE
 #pragma omp parallel for default(shared)	
 #endif	
     for(i=2; i<npxi-2; i++)
@@ -1192,7 +1196,7 @@ void setup_Lagrange_interpolation_coefficients_O2_CODE(PDE_Stepper_Data &PDE_D,
     //====================================================================
     // the rest
     //====================================================================
-#ifdef OPENMP_ACTIVATED    
+#ifdef OPENMP_ACTIVATED_PDE
 #pragma omp parallel for default(shared)	
 #endif	
     for(i=2; i<np-2; i++)
@@ -1266,7 +1270,7 @@ void compute_derivatives(const vector<double> &yi,
                          vector<double> &dy, vector<double> &ddy)
 {       
     //==========================================================================
-#ifdef OPENMP_ACTIVATED    
+#ifdef OPENMP_ACTIVATED_PDE
 #pragma omp parallel for default(shared)	
 #endif	
     for(int i=2; i<(int)yi.size()-2; i++)

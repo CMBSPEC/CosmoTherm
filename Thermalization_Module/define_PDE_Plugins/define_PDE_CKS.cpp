@@ -124,7 +124,7 @@ void initialze_PDE_def_vars_CKS(int mode, const vector<double> &xa, Cosmos &cosm
     //==============================================================================================
     // these are x-dependent functions that will remain the same for the whole computation
     //==============================================================================================
-#ifdef OPENMP_ACTIVATED    
+#ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)	
 #endif	
     for(int i=0; i<np; i++)
@@ -137,10 +137,7 @@ void initialze_PDE_def_vars_CKS(int mode, const vector<double> &xa, Cosmos &cosm
     //==============================================================================================
 
     if(mode<0){ DEF.runflags.emission=0; }
-    else if(mode==0){ DEF.Gaunt=Gaunt_fac_DC_BR; }
-    else if(mode==1){ DEF.Gaunt=Gaunt_fac_DC; }
-    else if(mode==2){ DEF.Gaunt=Gaunt_fac_BR; }
-    else
+    else if(mode>4)
     { 
         cerr << " initialze_PDE_def_vars_CKS::Sorry this emission mode does not exist." << endl; 
         exit(0);
@@ -150,15 +147,14 @@ void initialze_PDE_def_vars_CKS(int mode, const vector<double> &xa, Cosmos &cosm
 }
 
 //==================================================================================================
-void initialze_PDE_def_vars_CKS(int mode, 
+void initialze_PDE_def_vars_CKS(vars_PDE_def &DEF,
+                                int mode,
                                 const vector<double> &xa, 
                                 vector<double> &ya, 
                                 Cosmos &cosm, double zs, double ze, 
                                 double nS, double n_run, 
                                 double Drho_rho, bool show_mess)
 {
-    vars_PDE_def &DEF=Get_def_PDE();
-
     initialze_PDE_def_vars_CKS(mode, xa, cosm, DEF, show_mess);
     
     //==============================================================================================
@@ -171,29 +167,26 @@ void initialze_PDE_def_vars_CKS(int mode,
     //==============================================================================================
     // compute the initial spectrum and temperature
     //==============================================================================================
-    double Drho_rho_est=compute_Drho_rho(ze, zs);
-    if(Drho_rho==1.0e+300) Drho_rho=Drho_rho_est;
+    double Drho_rho_est=compute_Drho_rho(DEF, ze, zs);
+    if(Drho_rho==0.0) Drho_rho=Drho_rho_est;
     double Tz=DEF.cosm->TCMB(zs), Teff=Tz*pow(1.0-Drho_rho, 0.25), Te;
     
     if(DEF.runflags.rescale_Tg) {
-        DEF.Tg_fac=Teff/Tz;
+        DEF.Tg_Tz=Teff/Tz;
         Te=Teff;
     }
     else {
-        DEF.Tg_fac=1.0;
+        DEF.Tg_Tz=1.0;
         Te=Tz;
     }
     
-#ifdef OPENMP_ACTIVATED    
-#pragma omp parallel for default(shared)	
-#endif	
     for(int i=0; i<(int)xa.size(); i++) ya[i]=0.0;
     
     //==============================================================================================
     // update simple functions
     //==============================================================================================
-    update_densities(zs, DEF);
-    update_temperatures(zs, DEF, Te/Tz/DEF.Tg_fac-1.0);
+    DEF.update_densities_cosm(zs);
+    DEF.update_temperatures(zs, Te/Tz/DEF.Tg_Tz-1.0);
     //
     DEF.ye=DEF.Dye=DEF.yg=0.0;
     DEF.yg_temp = DEF.Th_g*DEF.dtau_C_dt/(1.0+zs)/DEF.Hz;
@@ -224,7 +217,7 @@ void add_source_term_Sac(double z, const vars_PDE_def &V,
 {
     double kappa_scatt=-1.0;
     
-#ifdef OPENMP_ACTIVATED    
+#ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)	
 #endif	
     for(int k=0; k<(int)xi.size(); k++) 
@@ -246,7 +239,7 @@ void add_source_all_terms(double z, const vars_PDE_def &V,
     double kappa_scatt=-1.0;
     double kappa_emission=-1.0;
     
-#ifdef OPENMP_ACTIVATED    
+#ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)	
 #endif	
     for(int k=0; k<(int)xi.size(); k++) 
@@ -280,12 +273,11 @@ void add_source_all_terms(double z, const vars_PDE_def &V,
 // Define PDE for thermalization problem
 //
 //==================================================================================================
-void def_thermalization_CKS(double z, const vector<double> &xi, 
+void def_thermalization_CKS(vars_PDE_def &DEF,
+                            double z, const vector<double> &xi,
                             vector<double> &Ai, vector<double> &Bi, 
                             vector<double> &Ci, vector<double> &Di)
 {
-    vars_PDE_def &DEF=Get_def_PDE();
-
     //==============================================================================================
     // reset everything
     //==============================================================================================
@@ -294,12 +286,12 @@ void def_thermalization_CKS(double z, const vector<double> &xi,
     //==============================================================================================
     // emission and absorption term only
     //==============================================================================================
-    if(DEF.runflags.emission) add_photon_emission(z, DEF, xi, Ci, Di);
+    if(DEF.runflags.emission) add_photon_emission(z, DEF, Ci, Di);
 
     //==============================================================================================
     // electron scattering only
     //==============================================================================================
-    if(DEF.runflags.escattering) add_electron_scattering(z, DEF, xi, Ai, Bi, Ci, Di);
+    if(DEF.runflags.escattering) add_electron_scattering_old(z, DEF, DEF.PDE_D);
 
     //==============================================================================================
     // source terms of distortions
@@ -319,13 +311,13 @@ void PDE_CODE_def_CKS(int neq, double z,
                       const vector<double> &xi, 
                       vector<double> &yi, 
                       double Drho,
-                      PDE_Stepper_Data &PDE_D,
+                      vars_PDE_def &DEF,
                       double *f, int col)
 {
     throw_error("PDE_CODE_def_CKS", "needs fixing...", 1);
     
-    vars_PDE_def &DEF=Get_def_PDE();
     const define_PDE_runflags &runflags=DEF.runflags;
+    PDE_Stepper_Data &PDE_D=DEF.PDE_D;
 
     //==============================================================================================
     // update time-dependent variables 
@@ -334,26 +326,24 @@ void PDE_CODE_def_CKS(int neq, double z,
     {
         DEF.rho_pre=1.0+Drho;
         DEF.z_pre=z;
-        //
-        update_densities(z, DEF);
-        update_temperatures(z, DEF, Drho);
+        DEF.update_densities_cosm(z);
+        DEF.update_temperatures(z, Drho);
+        DEF.update_Gaunt_factors();
         update_sources(z, DEF);
         
         //==========================================================================================
         // variables needed to set up PDE part 
         //==========================================================================================
-        def_thermalization_CKS(z, xi, PDE_D.Ai, PDE_D.Bi, PDE_D.Ci, PDE_D.Di);
+        def_thermalization_CKS(DEF, z, xi, PDE_D.Ai, PDE_D.Bi, PDE_D.Ci, PDE_D.Di);
     }
     
     //==============================================================================================
     // reset everything in jacobian mode 
     //==============================================================================================
-    if(col!=-1){
-#ifdef OPENMP_ACTIVATED    
-#pragma omp parallel for default(shared)	
-#endif	
+    if(col!=-1)
+    {
         for(int i=0; i<neq; i++) f[i]=0.0;
-            }
+    }
     
     //==============================================================================================
     // choose with type of boundary condition 
@@ -372,7 +362,7 @@ void PDE_CODE_def_CKS(int neq, double z,
         //==========================================================================================
         compute_derivatives(yi, PDE_D, PDE_D.dyi, PDE_D.ddyi);
         
-#ifdef OPENMP_ACTIVATED    
+#ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)	
 #endif	
         for(int i=1; i<(int)xi.size()-1; i++) 
@@ -386,7 +376,7 @@ void PDE_CODE_def_CKS(int neq, double z,
         //==========================================================================================
         // ODE for Drho 
         //==========================================================================================
-        def_drho_dz(z, xi, yi, DEF, f[neq-1]);
+        def_drho_dz_old(z, DEF, yi, PDE_D.Ci, PDE_D.Di, f[neq-1]);
         
         //==========================================================================================
         // boundary conditions
@@ -497,7 +487,7 @@ void PDE_CODE_def_CKS(int neq, double z,
     {
         double kap=DEF.dtau_C_dz;
         
-#ifdef OPENMP_ACTIVATED    
+#ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)	
 #endif	
         for(int ind=1; ind<neq-2; ind++) // !! do not include boundary terms here !!
@@ -517,42 +507,43 @@ void PDE_CODE_def_CKS(int neq, double z,
                 //==================================================================================
                 // derivative of K_x_p_exp_xe
                 //==================================================================================
-                double drho=DEF.rho*1.0e-8;
-                
-                double K_x_p=DEF.Gaunt(xi[ind], DEF.Tg, DEF.Te+drho*DEF.Tg,
-                                       DEF.Np, DEF.NHeII, DEF.NHeIII);
-                
-                double K_x_m=DEF.Gaunt(xi[ind], DEF.Tg, DEF.Te-drho*DEF.Tg,
-                                       DEF.Np, DEF.NHeII, DEF.NHeIII);
-                
-                if(K_x_p==0.0 || K_x_m==0.0) continue;
-                
-                //==================================================================================
-                // Source term
-                //==================================================================================
-                double nx=DEF.Fx.n_plx[ind]+yi[ind];
-                double dF=-one_minus_exp_mx(DEF.Dphi*xi[ind])*DEF.Fx.exp_mx[ind]/DEF.Fx.one_m_exp_mx[ind];
-                dF+=-yi[ind]*one_minus_exp_mx(DEF.phi*xi[ind]);
-                
-                //==================================================================================
-                // derivatives with respect to rho
-                //==================================================================================
-                double dK_x_drho=(K_x_p-K_x_m)/(2.0*drho);
-                double exp_mxe=pow(DEF.Fx.exp_mx[ind], DEF.phi);
-                //##################################################################################
-                //double dF_drho=dF*dK_x_drho+DEF.K_x[ind]*exp_mxe*DEF.phi*DEF.phi*xi[ind]*(1.0+nx);
-                //##################################################################################
-                double dF_drho=dF*dK_x_drho+exp_mxe*DEF.phi*DEF.phi*xi[ind]*(1.0+nx);;
-                dF_drho*=kap/(x2*xi[ind]);
-
-                f[ind]+=dF_drho;
+//                double drho=DEF.rho*1.0e-8;
+//                
+//                double K_x_p=DEF.Gaunt(xi[ind], DEF.Tg, DEF.Te+drho*DEF.Tg,
+//                                       DEF.Np, DEF.NHeII, DEF.NHeIII);
+//                
+//                double K_x_m=DEF.Gaunt(xi[ind], DEF.Tg, DEF.Te-drho*DEF.Tg,
+//                                       DEF.Np, DEF.NHeII, DEF.NHeIII);
+//                
+//                if(K_x_p==0.0 || K_x_m==0.0) continue;
+//                
+//                //==================================================================================
+//                // Source term
+//                //==================================================================================
+//                double nx=DEF.Fx.n_plx[ind]+yi[ind];
+//                double dF=-one_minus_exp_mx(DEF.Dphi*xi[ind])*DEF.Fx.exp_mx[ind]/DEF.Fx.one_m_exp_mx[ind];
+//                dF+=-yi[ind]*one_minus_exp_mx(DEF.phi*xi[ind]);
+//                
+//                //==================================================================================
+//                // derivatives with respect to rho
+//                //==================================================================================
+//                double dK_x_drho=(K_x_p-K_x_m)/(2.0*drho);
+//                double exp_mxe=pow(DEF.Fx.exp_mx[ind], DEF.phi);
+//                //##################################################################################
+//                //double dF_drho=dF*dK_x_drho+DEF.K_x[ind]*exp_mxe*DEF.phi*DEF.phi*xi[ind]*(1.0+nx);
+//                //##################################################################################
+//                double dF_drho=dF*dK_x_drho+exp_mxe*DEF.phi*DEF.phi*xi[ind]*(1.0+nx);;
+//                dF_drho*=kap/(x2*xi[ind]);
+//
+//                f[ind]+=dF_drho;
             }
         }        
         
         //==========================================================================================
         // rhoe derivative itself
         //==========================================================================================
-        def_d2rho_dzdrho(z, xi, yi, DEF, f[neq-1]);
+        throw_error("PDE_CODE_def_CKS", "unlikely to work", 2);
+        def_d2rho_dzdrho_old(z, DEF, DEF.Dnx, DEF.dCem_drho, DEF.dDem_drho, f[neq-1]);
         
         //==========================================================================================
         // boundary terms
@@ -579,16 +570,19 @@ void PDE_CODE_def_CKS(int neq, double z,
     //==============================================================================================
     // include distortions into temperature equation
     //==============================================================================================    
-    if(col>=runflags.indbuf_low && col<neq-1-runflags.indbuf_high)
+    if(col>=1 && col<neq-1-1)
     {
         if(runflags.include_distortion_Te_cooling)
-            f[neq-1]=pow(xi[col], 4)*(DEF.Fx.xi_x[col]-4.0/xi[col]*DEF.rho);
-        
+            f[neq-1]=4.0*DEF.rho-xi[col]*DEF.Fx.xi_x[col];
+        f[neq-1]*=DEF.Th_g * DEF.dtau_C_dz;
+
         if(runflags.include_H_DCBR)
+            //##################################################################################
+            // JC: for sure no longer correct --> check
             //##################################################################################
             //f[neq-1]+=-DEF.K_x[col]*DEF.Fx.exp_mx[col]*one_minus_exp_mx(-DEF.phi*xi[col])/DEF.Th_g;
         
-        f[neq-1]*=DEF.kappa_g_h*PDE_D.LG.Int_li[col];
+        f[neq-1]*=DEF.convert_drhog_dz * DEF.Int_wx3[col];
     }
     
     return;

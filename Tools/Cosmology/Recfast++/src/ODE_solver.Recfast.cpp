@@ -273,7 +273,10 @@ void ODE_solver_f_RECFAST(int *neq, double *z, double *y, double *f)
 //==================================================================================================
 // to get the numerical Jacobian on the system
 //==================================================================================================
-inline double ODE_solver_df_dx_4point(const double &fp2, const double &fp1, 
+inline double ODE_solver_df_dx_2point(const double &fp1, const double &fm1, const double &h)
+{ return (fp1-fm1)/(2.0*h); }
+
+inline double ODE_solver_df_dx_4point(const double &fp2, const double &fp1,
                                       const double &fm1, const double &fm2, 
                                       const double &h)
 { return (8.0*(fp1-fm1)+fm2-fp2)/(12.0*h); }
@@ -284,7 +287,7 @@ void ODE_solver_jac(int neq, int col, double z, double Dz, double *y, double *r)
     // r[i] is reset here
     // y[i] should contain the solution at z
     //===========================================================================   
-    double y0=y[col], Dyj=y[col]*1.0e-12;
+    double y0=y[col], Dyj=max(y[col]*1.0e-6, 1.0e-14);
     
     vector<double> fp2(neq), fp1(neq), fm1(neq), fm2(neq);
     
@@ -293,17 +296,13 @@ void ODE_solver_jac(int neq, int col, double z, double Dz, double *y, double *r)
     // a four-point formula is used. It has accuracy O(h^4)
     //===========================================================================
     // get f(yj+2 Dyj)
-    y[col]=y0+2.0*Dyj;
-    ODE_solver_f(neq, z, &y[0], &fp2[0]);
+    //y[col]=y0+2.0*Dyj; ODE_solver_f(neq, z, &y[0], &fp2[0]);
     // get f(yj+Dyj)
-    y[col]=y0+Dyj;
-    ODE_solver_f(neq, z, &y[0], &fp1[0]);
+    y[col]=y0+Dyj; ODE_solver_f(neq, z, &y[0], &fp1[0]);
     // get f(yj-Dyj)
-    y[col]=y0-Dyj;
-    ODE_solver_f(neq, z, &y[0], &fm1[0]);
+    y[col]=y0-Dyj; ODE_solver_f(neq, z, &y[0], &fm1[0]);
     // get f(yj-2 Dyj)
-    y[col]=y0-2.0*Dyj;
-    ODE_solver_f(neq, z, &y[0], &fm2[0]);
+    //y[col]=y0-2.0*Dyj; ODE_solver_f(neq, z, &y[0], &fm2[0]);
     // restore y again
     y[col]=y0;
     
@@ -311,8 +310,9 @@ void ODE_solver_jac(int neq, int col, double z, double Dz, double *y, double *r)
     // define numerical derivative
     //===========================================================================
     for(int k=0; k<neq; k++) 
-        r[k]=-Dz*ODE_solver_df_dx_4point(fp2[k], fp1[k], fm1[k], fm2[k], Dyj);
-        
+        //r[k]=-Dz*ODE_solver_df_dx_4point(fp2[k], fp1[k], fm1[k], fm2[k], Dyj);
+        r[k]=-Dz*ODE_solver_df_dx_2point(fp1[k], fm1[k], Dyj);
+
     //===========================================================================
     // add unity to the i==j element
     //===========================================================================
@@ -356,7 +356,7 @@ void ODE_Solver_set_up_solution_and_memory(double z, ODE_solver_Solution &Sz,
                                            void (*fcn_ptr)(int *neq, double *z, double *y, double *f))
 {
     int neq=Sz.y.size();
-    if(neq!=4){ cerr << " please set initial condition for system \n "; exit(0); }
+    if(neq!=6){ cerr << " please set initial condition for system \n "; exit(0); }
     
     ODE_Solver_info.fcn_ptr=fcn_ptr;
     
@@ -400,10 +400,12 @@ void ODE_Solver_set_up_solution_and_memory(double z, ODE_solver_Solution &Sz,
     //===================================================================================
     // Absolute accuracies
     //===================================================================================
-    ODE_Solver_info.abs_vector[0]=1.0e-10;
-    ODE_Solver_info.abs_vector[1]=1.0e-8;
-    ODE_Solver_info.abs_vector[2]=1.0e-10;
-    ODE_Solver_info.abs_vector[3]=1.0e-40;
+    ODE_Solver_info.abs_vector[0]=1.0e-12;
+    ODE_Solver_info.abs_vector[1]=1.0e-12;
+    ODE_Solver_info.abs_vector[2]=1.0e-12;
+    ODE_Solver_info.abs_vector[3]=1.0e-12;
+    ODE_Solver_info.abs_vector[4]=1.0e-40;
+    ODE_Solver_info.abs_vector[5]=1.0e-40;
 
     //===================================================================================
     // other data
@@ -941,7 +943,7 @@ int ODE_Solver_compute_new_Solution(int order, const double zout, const double r
 int ODE_Solver_Solve_history(double zs, double zend, ODE_solver_Solution &Sz)
 {   
     double zout=zs, zin=zs;
-    double tolSol=1.0e-8;
+    double tolSol=1.0e-6;
     double Dz_z=max(1.0e-8, ODE_Solver_info.Dz_z_last), Dz_z_max=10.0/zs;
     int redo_run=0, LAerror=0;
     int maxorder=4;
@@ -1010,3 +1012,6 @@ int ODE_Solver_Solve_history(double zs, double zend, ODE_solver_Solution &Sz)
     
     return 0;
 }
+
+//==================================================================================================
+//==================================================================================================

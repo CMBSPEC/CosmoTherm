@@ -47,7 +47,6 @@ int pert_mode=0;  // 0: adiabatic
                   // 6: compensated adiabatic and neutrino-isocurvature mode*/
 
 extern bool include_Pol;
-extern vector<double> kvals;
 extern Anisotropies *Anisotropies_ptr;
 
 extern ODE_solver_Solution *Sz_glob; // [ARAVE] check if thread safe...
@@ -66,49 +65,99 @@ double taudot_partial_int;
 int source_mem_index;
 
 //==================================================================================================
+// Energy branching ratios as defined in Arxiv:1603.02496
+double SD_branching_ratio_y(double z)
+{
+    //if (z < 1000) return 0;
+    if (z > 5.0e+4) return 0;
+    if (z < 1.1e+3) return 0;
 
+    //return 1/(1 + pow((1+z)/(6.0e4),2.58));
+    return 1.0;
+}
+
+double SD_branching_ratio_mu(double z)
+{
+    if (z < 5.0e4) return 0;
+
+    double Jbb = exp(-pow(z/2.0e6,2.5));
+    //return Jbb*(1-exp(-pow((1+z)/(5.8e4),1.88)));
+    return Jbb;
+}
+
+double SD_branching_ratio_T(double z)
+{
+    return 1 - SD_branching_ratio_y(z) - SD_branching_ratio_mu(z);
+}
+
+//==================================================================================================
 double eta_loc(double z)
 {
     return Anisotropies_ptr->eta_spl(z);
-//    return Anisotropies_ptr->cosm->eta(z);
+//    return Anisotropies_ptr->cosm_ptr->eta(z);
 }
 
 double kD_loc(double z)
 {
     return Anisotropies_ptr->kD_spl(z);
-//    return Anisotropies_ptr->cosm->k_D(z);
+//    return Anisotropies_ptr->cosm_ptr->k_D(z);
 }
 
 //==================================================================================================
 // effective heating rate dQ/dtau (per 4 rho_gamma)
 //==================================================================================================
-double heat_approx(double z, double nS, Cosmos &cosm)
+double heat_approx(double z, double nS, Cosmos *cosm_ptr)
 {
     double A_zeta=1.0;
-    double k0=0.002/const_Mpc;
-    double kD=kD_loc(z);
-    double dkD=cosm.dkm2_D_dz(z);
+    //double k0=0.002/const_Mpc;
+    double k0=0.05/const_Mpc;
+    //double kD=kD_loc(z);
+    double kD=cosm_ptr->k_D(z);
+    double dkD=cosm_ptr->dkm2_D_dz(z);
     double Gamma=Gamma_JC((1.0+nS)*0.5);
 
-    double fac=1.0/cosm.dtau_C_dz(z)/sqrt(1.0+cosm.R_bg(z));
-    double alpha=1.0/pow(1.0+4.0/15.0*cosm.R_Nu(z), 2);
+    double fac=1.0/cosm_ptr->dtau_C_dz(z)/sqrt(1.0+cosm_ptr->R_bg(z));
+    double alpha=1.0/pow(1.0+4.0/15.0*cosm_ptr->R_Nu(z), 2);
 
     return A_zeta*alpha*pow(2.0,-(nS+3.0)/2.0)*pow(kD/k0, nS-1.0)*kD*kD*fabs(fac*dkD)*Gamma;
+}
+
+double Snew_approx(double z, double nS, Cosmos *cosm_ptr)
+{
+    double k0=0.05/const_Mpc;
+    double kD=cosm_ptr->k_D(z);
+    double rs=cosm_ptr->r_s(z);
+    double R_bg = cosm_ptr->R_bg(z);
+    double Gamma=Gamma_JC((1.0+nS)*0.5);
+    double alpha=1.0/pow(1.0+4.0/15.0*cosm_ptr->R_Nu(z), 2);
+
+    // First order
+    //return alpha/45.0*rs*pow(2.0,(7.0-nS)*0.5)*pow(k0, 1.0-nS)*pow(kD,1.0+nS)*Gamma/(1+R_bg);
+    // Second order
+    //return -alpha/135.0/(1+R_bg)*rs*pow(2.0,(5.0-nS)*0.5)*pow(k0, 1.0-nS)*pow(kD,1.0+nS)*Gamma*(-6.0 + (1+nS)*kD*kD*rs*rs);
+    // Third order
+    //return alpha/675.0/(1+R_bg)*rs*pow(2.0,(1.0-nS)*0.5)*pow(k0, 1.0-nS)*pow(kD,1.0+nS)*Gamma*(120.0 + (1+nS)*kD*kD*rs*rs*(-20.0 + kD*kD*(3+nS)*rs*rs));
+    // Test func
+    //return kD*kD*rs*rs;
+    // Approximate Fit
+    double rval = cosm_ptr->dtau_C_dz(z)*alpha/45.0*rs*pow(2.0,(7.0-nS)*0.5)*pow(k0, 1.0-nS)*pow(kD,1.0+nS)*Gamma/(1+R_bg);
+    if (kD*rs < 1) return rval;
+    else return rval*pow(10,0.024)*pow(kD*rs,-2.0*0.984697);
 }
 
 //==================================================================================================
 // effective source function for E
 //==================================================================================================
-double source_E_approx(double z, double nS, double kcut, Cosmos &cosm)
+double source_E_approx(double z, double nS, double kcut, Cosmos *cosm_ptr)
 {
     double A_zeta=1.0;
     double k0=0.002/const_Mpc;
     double kD=kD_loc(z);
     double Gamma=Gamma_JC(2.0*pow(kcut/kD, 2), (nS-1.0)*0.5);
 
-    double R=cosm.R_bg(z);
-    double fac=3.0/5.0*cosm.ThetaCMB(z)*(1.0+5.0/3.0*R)/(1.0+R);
-    double alpha=1.0/pow(1.0+4.0/15.0*cosm.R_Nu(z), 2);
+    double R=cosm_ptr->R_bg(z);
+    double fac=3.0/5.0*cosm_ptr->ThetaCMB(z)*(1.0+5.0/3.0*R)/(1.0+R);
+    double alpha=1.0/pow(1.0+4.0/15.0*cosm_ptr->R_Nu(z), 2);
 
     return fac*A_zeta*alpha*pow(2.0,-(nS+1.0)/2.0)*pow(kD/k0, nS-1.0)*Gamma;
 }
@@ -116,16 +165,16 @@ double source_E_approx(double z, double nS, double kcut, Cosmos &cosm)
 //==================================================================================================
 // effective source function for H
 //==================================================================================================
-double source_H_approx(double z, double nS, double kcut, Cosmos &cosm)
+double source_H_approx(double z, double nS, double kcut, Cosmos *cosm_ptr)
 {
     double A_zeta=1.0;
     double k0=0.002/const_Mpc;
     double kD=kD_loc(z);
     double Gamma=Gamma_JC(2.0*pow(kcut/kD, 2), (nS-1.0)*0.5);
 
-    double R=cosm.R_bg(z);
-    double fac=cosm.ThetaCMB(z)*(1.0+0.5*R)/(1.0+R);
-    double alpha=1.0/pow(1.0+4.0/15.0*cosm.R_Nu(z), 2);
+    double R=cosm_ptr->R_bg(z);
+    double fac=cosm_ptr->ThetaCMB(z)*(1.0+0.5*R)/(1.0+R);
+    double alpha=1.0/pow(1.0+4.0/15.0*cosm_ptr->R_Nu(z), 2);
 
     return fac*A_zeta*alpha*pow(2.0,-(nS+1.0)/2.0)*pow(kD/k0, nS-1.0)*Gamma;
 }
@@ -133,7 +182,7 @@ double source_H_approx(double z, double nS, double kcut, Cosmos &cosm)
 //==================================================================================================
 // effective source function for H
 //==================================================================================================
-double y_av_approx_sub(double z, double nS, Cosmos &cosm)
+double y_av_approx_sub(double z, double nS, Cosmos *cosm_ptr)
 {
     double A_zeta=1.0;
     double k0=0.002/const_Mpc;
@@ -141,14 +190,14 @@ double y_av_approx_sub(double z, double nS, Cosmos &cosm)
     double kh=1.0/eta_loc(z);
     double Gamma=Gamma_JC(2.0*pow(kh/kD, 2), (nS-1.0)*0.5);
 
-    double R=cosm.R_bg(z);
+    double R=cosm_ptr->R_bg(z);
     double fac=(1.0+0.5*R)/(1.0+R);
-    double alpha=1.0/pow(1.0+4.0/15.0*cosm.R_Nu(z), 2);
+    double alpha=1.0/pow(1.0+4.0/15.0*cosm_ptr->R_Nu(z), 2);
 
     return fac*A_zeta*alpha*pow(2.0,-(nS+1.0)/2.0)*pow(kD/k0, nS-1.0)*Gamma;
 }
 
-double y_av_approx_sup(double z, double nS, double kcut, Cosmos &cosm)
+double y_av_approx_sup(double z, double nS, double kcut, Cosmos *cosm_ptr)
 {
     double A_zeta=1.0;
     double k0=0.002/const_Mpc;
@@ -156,7 +205,7 @@ double y_av_approx_sup(double z, double nS, double kcut, Cosmos &cosm)
     double Gamma=(1.0-pow(kh/kcut, nS-1.0))/(1.0-nS);
 
     double fac=1.0/9.0;
-    double alpha=1.0/pow(1.0+4.0/15.0*cosm.R_Nu(z), 2);
+    double alpha=1.0/pow(1.0+4.0/15.0*cosm_ptr->R_Nu(z), 2);
 
     return fac*A_zeta*alpha*pow(kcut/k0, nS-1.0)*Gamma;
 }
@@ -164,13 +213,26 @@ double y_av_approx_sup(double z, double nS, double kcut, Cosmos &cosm)
 //==================================================================================================
 // power spectrum
 //==================================================================================================
-double P_zeta(double k){ return Anisotropies_ptr->P_zeta(k); } // [ARAVE] useless wrapper
+double P_zeta(double k, double nS, double n_run)
+{
+    double A_zeta=1.0;
+    //double k0=0.002/const_Mpc;
+    double k0=0.05/const_Mpc;
+
+    //if(k<=1.0/const_Mpc) return 2.0*PI2*1.0e-20*pow(k/k0, nS-1.0+n_run*0.5*log(k/k0))/k/k/k;
+
+    return 2.0*PI2*A_zeta*pow(k/k0, nS-1.0+n_run*0.5*log(k/k0))/k/k/k;
+}
+
+double P_zeta(double k){ return Anisotropies_ptr->P_zeta.eval(k); } // [ARAVE] useless wrapper
+
 
 //==================================================================================================
-double interpolate_power_betac2(double logkv)
+double interpolate_power_betac2(double logkv, void *pars)
 {
     double kv=exp(logkv);
-    locate_JC(&kvals[0], nk_glob, kv, &start_index);
+    Integral_data_k *d=(Integral_data_k *)pars;
+    locate_JC(&d->kvals[0], nk_glob, kv, &start_index);
 
     double fac=FOURPI*P_zeta(kv)*pow(kv/TWOPI, 3);
 
@@ -178,10 +240,11 @@ double interpolate_power_betac2(double logkv)
 }
 
 //==================================================================================================
-double interpolate_power_betacTheta_1(double logkv)
+double interpolate_power_betacTheta_1(double logkv, void *pars)
 {
     double kv=exp(logkv);
-    locate_JC(&kvals[0], nk_glob, kv, &start_index);
+    Integral_data_k *d=(Integral_data_k *)pars;
+    locate_JC(&d->kvals[0], nk_glob, kv, &start_index);
 
     double fac=FOURPI*P_zeta(kv)*pow(kv/TWOPI, 3);
 
@@ -189,10 +252,11 @@ double interpolate_power_betacTheta_1(double logkv)
 }
 
 //==================================================================================================
-double interpolate_power_betac3Theta_1(double logkv)
+double interpolate_power_betac3Theta_1(double logkv, void *pars)
 {
     double kv=exp(logkv);
-    locate_JC(&kvals[0], nk_glob, kv, &start_index);
+    Integral_data_k *d=(Integral_data_k *)pars;
+    locate_JC(&d->kvals[0], nk_glob, kv, &start_index);
 
     double fac=FOURPI*P_zeta(kv)*pow(kv/TWOPI, 3);
 
@@ -201,10 +265,11 @@ double interpolate_power_betac3Theta_1(double logkv)
 }
 
 //==================================================================================================
-double interpolate_power_betacTheta_g_1(double logkv)
+double interpolate_power_betacTheta_g_1(double logkv, void *pars)
 {
     double kv=exp(logkv);
-    locate_JC(&kvals[0], nk_glob, kv, &start_index);
+    Integral_data_k *d=(Integral_data_k *)pars;
+    locate_JC(&d->kvals[0], nk_glob, kv, &start_index);
 
     double fac=FOURPI*P_zeta(kv)*pow(kv/TWOPI, 3);
 
@@ -213,10 +278,11 @@ double interpolate_power_betacTheta_g_1(double logkv)
 }
 
 //==================================================================================================
-double interpolate_power_Theta2_0(double logkv)
+double interpolate_power_Theta2_0(double logkv, void *pars)
 {
     double kv=exp(logkv);
-    locate_JC(&kvals[0], nk_glob, kv, &start_index);
+    Integral_data_k *d=(Integral_data_k *)pars;
+    locate_JC(&d->kvals[0], nk_glob, kv, &start_index);
 
     double fac=FOURPI*P_zeta(kv)*pow(kv/TWOPI, 3);
 
@@ -224,10 +290,11 @@ double interpolate_power_Theta2_0(double logkv)
 }
 
 //==================================================================================================
-double interpolate_power_Theta2_1(double logkv)
+double interpolate_power_Theta2_1(double logkv, void *pars)
 {
     double kv=exp(logkv);
-    locate_JC(&kvals[0], nk_glob, kv, &start_index);
+    Integral_data_k *d=(Integral_data_k *)pars;
+    locate_JC(&d->kvals[0], nk_glob, kv, &start_index);
 
     double fac=FOURPI*P_zeta(kv)*pow(kv/TWOPI, 3);
 
@@ -235,10 +302,11 @@ double interpolate_power_Theta2_1(double logkv)
 }
 
 //==================================================================================================
-double interpolate_power_Theta2_2(double logkv)
+double interpolate_power_Theta2_2(double logkv, void *pars)
 {
     double kv=exp(logkv);
-    locate_JC(&kvals[0], nk_glob, kv, &start_index);
+    Integral_data_k *d=(Integral_data_k *)pars;
+    locate_JC(&d->kvals[0], nk_glob, kv, &start_index);
 
     double fac=FOURPI*P_zeta(kv)*pow(kv/TWOPI, 3);
 
@@ -246,10 +314,11 @@ double interpolate_power_Theta2_2(double logkv)
 }
 
 //==================================================================================================
-double interpolate_power_Theta2_3(double logkv)
+double interpolate_power_Theta2_3(double logkv, void *pars)
 {
     double kv=exp(logkv);
-    locate_JC(&kvals[0], nk_glob, kv, &start_index);
+    Integral_data_k *d=(Integral_data_k *)pars;
+    locate_JC(&d->kvals[0], nk_glob, kv, &start_index);
 
     double fac=FOURPI*P_zeta(kv)*pow(kv/TWOPI, 3);
 
@@ -257,10 +326,11 @@ double interpolate_power_Theta2_3(double logkv)
 }
 
 //==================================================================================================
-double interpolate_power_Theta2_high(double logkv)
+double interpolate_power_Theta2_high(double logkv, void *pars)
 {
     double kv=exp(logkv);
-    locate_JC(&kvals[0], nk_glob, kv, &start_index);
+    Integral_data_k *d=(Integral_data_k *)pars;
+    locate_JC(&d->kvals[0], nk_glob, kv, &start_index);
 
     double fac=FOURPI*P_zeta(kv)*pow(kv/TWOPI, 3);
 
@@ -272,10 +342,11 @@ double interpolate_power_Theta2_high(double logkv)
 }
 
 //==================================================================================================
-double interpolate_power_Sac(double logkv)
+double interpolate_power_Sac(double logkv, void *pars)
 {
     double kv=exp(logkv);
-    locate_JC(&kvals[0], nk_glob, kv, &start_index);
+    Integral_data_k *d=(Integral_data_k *)pars;
+    locate_JC(&d->kvals[0], nk_glob, kv, &start_index);
 
     double fac=FOURPI*P_zeta(kv)*pow(kv/TWOPI, 3);
 
@@ -291,10 +362,11 @@ double interpolate_power_Sac(double logkv)
 }
 
 //==================================================================================================
-double interpolate_power_yg1(double logkv)
+double interpolate_power_yg1(double logkv, void *pars)
 {
     double kv=exp(logkv);
-    locate_JC(&kvals[0], nk_glob, kv, &start_index);
+    Integral_data_k *d=(Integral_data_k *)pars;
+    locate_JC(&d->kvals[0], nk_glob, kv, &start_index);
 
     double fac=FOURPI*P_zeta(kv)*pow(kv/TWOPI, 3);
 
@@ -308,12 +380,13 @@ double interpolate_power_yg1(double logkv)
 }
 
 //==================================================================================================
-double interpolate_power_polarization(double logkv)
+double interpolate_power_polarization(double logkv, void *pars)
 {
-    if(!include_Pol) return 1.0e-300;
+    //if(!include_Pol) return 1.0e-300;
 
     double kv=exp(logkv);
-    locate_JC(&kvals[0], nk_glob, kv, &start_index);
+    Integral_data_k *d=(Integral_data_k *)pars;
+    locate_JC(&d->kvals[0], nk_glob, kv, &start_index);
 
     double fac=FOURPI*P_zeta(kv)*pow(kv/TWOPI, 3);
 
@@ -324,7 +397,7 @@ double interpolate_power_polarization(double logkv)
 //==================================================================================================
 // approximation for partial heating rate taking the integral explicitly
 //==================================================================================================
-double int_partial_heating_rate(double logkv)
+double int_partial_heating_rate(double logkv, void *pars)
 {
     double rs=rs_partial_int;
     double kD=kD_partial_int;
@@ -337,13 +410,13 @@ double int_partial_heating_rate(double logkv)
 
 double compute_partial_heating_rate(double z, double lgkmin, double lgkmax)
 {
-    rs_partial_int=Anisotropies_ptr->cosm->r_s(z);
+    rs_partial_int=Anisotropies_ptr->cosm_ptr->r_s(z);
     kD_partial_int=kD_loc(z);
-    dkD_partial_int=Anisotropies_ptr->cosm->dkm2_D_dz(z);
+    dkD_partial_int=Anisotropies_ptr->cosm_ptr->dkm2_D_dz(z);
 
     int neval=0;
     double r=0.0;
-    double alpha_nu=1.0/pow(1.0+4.0/15.0*Anisotropies_ptr->cosm->R_Nu(1.0e+16), 2);
+    double alpha_nu=1.0/pow(1.0+4.0/15.0*Anisotropies_ptr->cosm_ptr->R_Nu(1.0e+16), 2);
 
     Integrate_using_Chebyshev(lgkmin, lgkmax, 16, 1.0e-5, 1.0e-80,
                               int_partial_heating_rate, &neval, &r);
@@ -352,7 +425,7 @@ double compute_partial_heating_rate(double z, double lgkmin, double lgkmax)
 }
 
 //==================================================================================================
-double int_heating_rate_higher_order(double logkv)
+double int_heating_rate_higher_order(double logkv, void *pars)
 {
     double rs=rs_partial_int;
     double kD=kD_partial_int;
@@ -372,16 +445,16 @@ double int_heating_rate_higher_order(double logkv)
 double compute_heating_rate_higher_order(double z, double kmin_inv_Mpc)
 {
     z_partial_int=z;
-    rs_partial_int=Anisotropies_ptr->cosm->r_s(z);
+    rs_partial_int=Anisotropies_ptr->cosm_ptr->r_s(z);
     kD_partial_int=kD_loc(z);
-    dkD_partial_int=Anisotropies_ptr->cosm->dkm2_D_dz(z);
-    R_partial_int=Anisotropies_ptr->cosm->R_bg(z);
-    taudot_partial_int=Anisotropies_ptr->cosm->dtau_deta(z);
-    cs_partial_int=Anisotropies_ptr->cosm->c_s(z);
+    dkD_partial_int=Anisotropies_ptr->cosm_ptr->dkm2_D_dz(z);
+    R_partial_int=Anisotropies_ptr->cosm_ptr->R_bg(z);
+    taudot_partial_int=Anisotropies_ptr->cosm_ptr->dtau_deta(z);
+    cs_partial_int=Anisotropies_ptr->cosm_ptr->c_s(z);
 
     int neval=0;
     double r, r1=0.0;
-    double alpha_nu=1.0/pow(1.0+4.0/15.0*Anisotropies_ptr->cosm->R_Nu(1.0e+16), 2);
+    double alpha_nu=1.0/pow(1.0+4.0/15.0*Anisotropies_ptr->cosm_ptr->R_Nu(1.0e+16), 2);
 
     Integrate_using_Chebyshev(log(max(1.0e-6, kmin_inv_Mpc)/const_Mpc),
                               log(max(1.0e-4, kmin_inv_Mpc)/const_Mpc),
@@ -434,8 +507,8 @@ double dcompute_integrated_rate_dz(double logz)
 //==================================================================================================
 double compute_integrated_rate(double ze, double zs, double nS, double nrun, double Ax)
 {
-    Anisotropies_ptr->Set_nS(nS);
-    Anisotropies_ptr->Set_nrun(nrun);
+    Anisotropies_ptr->P_zeta.nS = nS;
+    Anisotropies_ptr->P_zeta.n_run = nrun;
 
     double f=4.0*Ax;
     return f*Integrate_using_Patterson_adaptive(log(ze), log(zs), 1.0e-4, 1.0e-20,
@@ -452,8 +525,8 @@ double dcompute_integrated_rate_dz_full(double logz)
 //==================================================================================================
 double compute_integrated_rate_full(double ze, double zs, double nS, double nrun, double Ax)
 {
-    Anisotropies_ptr->Set_nS(nS);
-    Anisotropies_ptr->Set_nrun(nrun);
+    Anisotropies_ptr->P_zeta.nS = nS;
+    Anisotropies_ptr->P_zeta.n_run = nrun;
 
     double f=4.0*Ax;
     return f*Integrate_using_Patterson_adaptive(log(ze), log(zs), 1.0e-4, 1.0e-20,

@@ -59,6 +59,7 @@ cleanallDEV:
 	rm -f $(TOOLS_DIR)/ODE_PDE_Solver/*.o $(TOOLS_DIR)/ODE_PDE_Solver/*~
 	rm -f $(TOOLS_DIR)/Compton_Kernel/*.o $(TOOLS_DIR)/Compton_Kernel/*~
 	rm -f $(TOOLS_DIR)/Bremsstrahlung/*.o $(TOOLS_DIR)/Bremsstrahlung/*~
+	rm -f $(TOOLS_DIR)/CSpack/*.o $(TOOLS_DIR)/CSpack/*~ $(TOOLS_DIR)/CSpack/*.a
 	cd $(TOOLS_DIR)/Cosmology/Recfast++/; make tidy;
 
 tidy:

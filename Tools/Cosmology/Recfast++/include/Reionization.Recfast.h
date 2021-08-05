@@ -11,12 +11,19 @@
 #define REIONIZATION_H
 
 //===========================================================================================
-// evaluation of ODE terms for annihilation
+// evaluation of ODE terms for reionization
 //===========================================================================================
-void evaluate_reionization_terms(double z, double Hz,
-                                 double xp, double xHep,
-                                 double CHe, double CH,
+void evaluate_reionization_terms(double z, double Hz, double Xe,
+                                 double XHI, double XHeI, double XHeII,
+                                 double CHI, double CHeI, double CHeII,
                                  double fvec[]);
+
+//===========================================================================================
+// evaluate of ODE heating terms from reionization
+//===========================================================================================
+void evaluate_reionization_Te_terms(double z, double Hz, double Xe,
+                                    double XHI, double XHeI, double XHeII,
+                                    double &f_Te);
 
 #endif
 //===========================================================================================

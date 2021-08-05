@@ -22,7 +22,7 @@ int verbosity_LA_solver=0;
 namespace LA_solver
 {
     void set_verbosity(int verb){ verbosity_LA_solver=verb; return; }
-    
+
     //===================================================================================
     void wait_f_r(string mess)
     {
@@ -32,19 +32,19 @@ namespace LA_solver
         cin.get(c);
         return;
     }
-    
+
     void wait_f_r()
     {
         wait_f_r("");
         return;
     }
-    
+
     bool isnan_loc(double a)
     {
 #if defined(__APPLE__)
         return !(a==a);
 #else
-        return isnan(a);
+        return ::isnan(a);
 #endif
     }
 
@@ -116,7 +116,7 @@ void Get_inverse_diags(int dim, const Sparse_Matrix &Jac, vector<double> &d)
     for(int i=0; i<dim; i++)
     {
         d[i]=Jac.A[Jac.diags[i]];
-        
+
         if(d[i]==0)
         {
             cerr << " error in preconditioner for element: " << i << endl;
@@ -124,7 +124,7 @@ void Get_inverse_diags(int dim, const Sparse_Matrix &Jac, vector<double> &d)
         }
         else d[i]=1.0/d[i];
     }
-    
+
     return;
 }
 
@@ -146,7 +146,7 @@ void show_col_entries(int cl, const Sparse_Matrix &Jac, const vector<double > &b
                  << " b= " << b[Jac.col[i]]<< endl;
         }
     }
-    
+
     wait_f_r();
     return;
 }
@@ -157,7 +157,7 @@ double Get_element(int c, int r, const Sparse_Matrix &Jac)
     {
         if(c==Jac.col[i] && r==Jac.row[i]) return Jac.A[i];
     }
-    
+
     return 0.0;
 }
 
@@ -173,10 +173,10 @@ void show_whole_matrix(const Sparse_Matrix &Jac, const vector<double > &b)
             cout.width(4);
             cout << left << scientific << Get_element(c, r, Jac) << "  ";
         }
-        
+
         cout << "  ||  " << b[r] << endl << endl;
     }
-    
+
     wait_f_r();
     return;
 }
@@ -212,15 +212,15 @@ int BiCGSTAB_JC(const Sparse_Matrix &Jac, const vector<double> &b,
     vector<double> p(neq), phat(neq), s(neq), shat(neq);
     vector<double> t(neq), v(neq), r(neq), rtilde(neq);
     vector<double> invdiag(neq);
-    
+
     //------------------------------------------------------
     // this is to precondition the Matrix (i.e. A=M*Atilde)
     // here simply the inverse diagonal elements are used
     //------------------------------------------------------
     Get_inverse_diags(neq, Jac, invdiag);
-    
+
     double normb = norm(b);
-    
+
     //------------------------------------------------------
     // r = b - A*x
     //------------------------------------------------------
@@ -228,21 +228,21 @@ int BiCGSTAB_JC(const Sparse_Matrix &Jac, const vector<double> &b,
     for(int i=0; i<neq; i++) r[i]=b[i]-r[i];
     //
     rtilde = r;
-    
+
     if (normb == 0.0) normb = 1;
-    
+
     if ((resid = norm(r) / normb) <= tol)
     {
         tol = resid;
         max_iter = 0;
         return 0;
     }
-    
+
     for (int k = 1; k <= max_iter; k++)
     {
         rho_1 = dot(rtilde, r);
         if (rho_1 == 0) { tol = norm(r) / normb; return 2; }
-        
+
         if (k == 1) p = r;
         else
         {
@@ -253,15 +253,15 @@ int BiCGSTAB_JC(const Sparse_Matrix &Jac, const vector<double> &b,
         // preconditioning phat
         //------------------------------------------------------
         for(int i=0; i<neq; i++) phat[i]=invdiag[i]*p[i];
-        
+
         //------------------------------------------------------
         // v = A * phat;
         //------------------------------------------------------
         A_times_b_is_c(Jac, phat, v);
-        
+
         alpha = rho_1 / dot(rtilde, v);
         for(int i=0; i<neq; i++) s[i] = r[i] - alpha * v[i];
-        
+
         if ((resid = norm(s)/normb) < tol)
         {
             for(int i=0; i<neq; i++) x[i] += alpha * phat[i];
@@ -272,16 +272,16 @@ int BiCGSTAB_JC(const Sparse_Matrix &Jac, const vector<double> &b,
         // preconditioning shat
         //------------------------------------------------------
         for(int i=0; i<neq; i++) shat[i]=invdiag[i]*s[i];
-        
+
         //------------------------------------------------------
         // t = A * shat;
         //------------------------------------------------------
         A_times_b_is_c(Jac, shat, t);
-        
+
         omega = dot(t,s) / dot(t,t);
         for(int i=0; i<neq; i++) x[i] += alpha * phat[i] + omega * shat[i];
         for(int i=0; i<neq; i++) r[i] = s[i] - omega * t[i];
-        
+
         rho_2 = rho_1;
         if ((resid = norm(r) / normb) < tol)
         {
@@ -289,10 +289,10 @@ int BiCGSTAB_JC(const Sparse_Matrix &Jac, const vector<double> &b,
             max_iter = k;
             return 0;
         }
-        
+
         if (omega == 0){ tol = norm(r) / normb; return 3; }
     }
-    
+
     tol = resid;
     return 1;
 }
@@ -310,13 +310,13 @@ int BiCGSTAB_JC_II(const Sparse_Matrix &Jac, const vector<double> &b,
     vector<double> p(neq), phat(neq), s(neq), shat(neq);
     vector<double> t(neq), v(neq), r(neq), rtilde(neq);
     vector<double> invdiag(neq), xold;
-    
+
     //------------------------------------------------------
     // this is to precondition the Matrix (i.e. A=M*Atilde)
     // here simply the inverse diagonal elements are used
     //------------------------------------------------------
     Get_inverse_diags(neq, Jac, invdiag);
-    
+
     double normb = norm(b);
     // trivial equation A * x = 0
     if(normb==0.0){ for(int i=0; i<neq; i++) x[i]=0.0; return 5; }
@@ -328,19 +328,19 @@ int BiCGSTAB_JC_II(const Sparse_Matrix &Jac, const vector<double> &b,
     for(int i=0; i<neq; i++) r[i]=b[i]-r[i];
     rtilde = r;
     xold = x;
-    
+
     if ((resid = norm(r) / normb) <= tol)
     {
         tol = resid;
         max_iter = 0;
         return 0;
     }
-    
+
     for (int k = 1; k <= max_iter; k++)
     {
         rho_1 = dot(rtilde, r);
         if (rho_1 == 0) { tol = norm(r) / normb; return 2; }
-        
+
         if (k == 1) p = r;
         else
         {
@@ -351,12 +351,12 @@ int BiCGSTAB_JC_II(const Sparse_Matrix &Jac, const vector<double> &b,
         // preconditioning phat
         //------------------------------------------------------
         for(int i=0; i<neq; i++) phat[i]=invdiag[i]*p[i];
-        
+
         //------------------------------------------------------
         // v = A * phat;
         //------------------------------------------------------
         A_times_b_is_c(Jac, phat, v);
-        
+
         alpha = rho_1 / dot(rtilde, v);
         for(int i=0; i<neq; i++) s[i] = r[i] - alpha * v[i];
 
@@ -374,17 +374,17 @@ int BiCGSTAB_JC_II(const Sparse_Matrix &Jac, const vector<double> &b,
         // preconditioning shat
         //------------------------------------------------------
         for(int i=0; i<neq; i++) shat[i]=invdiag[i]*s[i];
-        
+
         //------------------------------------------------------
         // t = A * shat;
         //------------------------------------------------------
         A_times_b_is_c(Jac, shat, t);
-        
+
         omega = dot(t,s) / dot(t,t);
         //
         for(int i=0; i<neq; i++) x[i] += alpha * phat[i] + omega * shat[i];
         for(int i=0; i<neq; i++) r[i] = s[i] - omega * t[i];
-        
+
         rho_2 = rho_1;
 
         //------------------------------------------------------
@@ -399,7 +399,7 @@ int BiCGSTAB_JC_II(const Sparse_Matrix &Jac, const vector<double> &b,
             if(dx>tol){ iterate_again=1; break; }
         }
         resid=sqrt(resid)/neq;
-        
+
         //------------------------------------------------------
         // return result if converged
         //------------------------------------------------------
@@ -409,16 +409,16 @@ int BiCGSTAB_JC_II(const Sparse_Matrix &Jac, const vector<double> &b,
             max_iter = k;
             return 0;
         }
-        
+
         if (omega == 0) { tol = norm(r) / normb; return 3; }
-        
+
         xold = x;
     }
-    
+
     tol = resid;
     return 1;
 }
-    
+
 //===================================================================================
 // Solving the Matrix Equation A*x == b for x using GSL
 //===================================================================================
@@ -428,11 +428,11 @@ int Solver_Solve_LA_system_GSL(const Sparse_Matrix &M,
                                double tol, int verbose=0)
 {
     //cout << " Entering GSL " << endl;
-    
+
     int npxi=bi.size();
-    
+
     vector<double> a_data(npxi*npxi, 0.0), bicopy(npxi);
-    
+
     for(unsigned long int i=0; i<M.A.size(); i++) // go through all entries
     {
         int ind=M.col[i]+npxi*M.row[i];
@@ -444,20 +444,20 @@ int Solver_Solve_LA_system_GSL(const Sparse_Matrix &M,
     gsl_matrix_view m=gsl_matrix_view_array (&a_data[0], npxi, npxi);
     gsl_vector_view b=gsl_vector_view_array (&bicopy[0], npxi);
     gsl_vector *x_GSL = gsl_vector_alloc (npxi);
-    
+
     int s;
     gsl_permutation * p = gsl_permutation_alloc (npxi);
     //cout << " LU decomposition " << endl;
     gsl_linalg_LU_decomp (&m.matrix, p, &s);
     //cout << " LU solve " << endl;
     gsl_linalg_LU_solve (&m.matrix, p, &b.vector, x_GSL);
-    
+
     for(int k=0; k<npxi; k++) x[k]=x_GSL->data[k];
-    
+
     gsl_permutation_free (p);
     gsl_vector_free (x_GSL);
     a_data.clear();
-    
+
     return 0;
 }
 
@@ -470,9 +470,9 @@ int Solver_Solve_LA_system_BCG(const Sparse_Matrix &Jac,
                                double tol, int verbose=0)
 {
     int ifail=0, maxit = 5000;                       // Maximum iterations
-    
+
     //for(unsigned int i=0; i<x.size(); i++) x[i]=1.0; // reset x-vector
-    
+
     ifail = BiCGSTAB_JC_II(Jac, b, x, maxit, tol);      // Solve linear system
     //ifail = BiCGSTAB_JC(Jac, b, x, maxit, tol);      // Solve linear system
 
@@ -484,11 +484,11 @@ int Solver_Solve_LA_system_BCG(const Sparse_Matrix &Jac,
         cout << " tolerance achieved  : " << tol << endl;
         cout << " Something bad happened to the ODE system. Restarting solver. "
              << endl;
-        
+
         if(isnan_loc(tol)) ifail=10;
     }
 //    cout << maxit << endl;
-    
+
     return ifail;
 }
 }
@@ -503,7 +503,7 @@ int Solve_LA_system(const Sparse_Matrix &Jac,
 {
     //LA_solver::show_col_entries(0, Jac, b);
     //LA_solver::show_whole_matrix(Jac, b);
-    
+
     //return LA_solver::Solver_Solve_LA_system_GSL(Jac, b, x, tol, verbose);
     return LA_solver::Solver_Solve_LA_system_BCG(Jac, b, x, tol, verbose);
 }

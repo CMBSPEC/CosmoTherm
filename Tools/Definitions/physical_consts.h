@@ -77,6 +77,7 @@ const double const_mp_gr   = 1.672621637e-24;  // gr  | NIST 2008, error 5.0e-8,
 const double const_mp      = 938.272013e+3;    // keV | NIST 2008, error 2.5e-8, old: 938.271998e+3; 
 const double const_mn_gr   = 1.674927211e-24;  // gr  | NIST 2008, error 5.0e-8, old: -- 
 const double const_mn      = 939.565346e+3;    // keV | NIST 2008, error 2.5e-8, old: 939.565330e+3;
+const double const_mec2    = const_me_gr*pow(const_cl, 2); // ergs
 
 const double const_me_mp   = 5.4461702177e-4;  // --  | NIST 2008, error 4.3e-10, old: --
 const double const_me_malp = 1.37093355570e-4; // --  | NIST 2008, error 4.2e-10, old: me_mp/4.0;
@@ -158,18 +159,26 @@ const double const_Mpc     =3.08568025e+24;      // June 2010; from web
 // for conversions
 //-------------------------------------------------------------------------------------------------------
 const double const_h_kb    = const_h/const_kB;                           // K sec
-const double const_kb_mec2 = const_kB/const_me_gr/const_cl/const_cl;     // K^-1 sec
-const double const_h_mec2 = const_h/const_me_gr/const_cl/const_cl;       // sec
+const double const_kb_mec2 = const_kB/const_mec2;                        // K^-1 sec
+const double const_h_mec2 = const_h/const_mec2;                          // sec
 const double const_hcl_kb  = const_h_kb*const_cl;                        // K cm
 
 //-------------------------------------------------------------------------------------------------------
 // bremsstrahlung emission coefficient
 //-------------------------------------------------------------------------------------------------------
-const double const_kappa_br= 1.0/(2.0*PI)/sqrt(6.0*PI)*pow(const_lambdac, 3.0)*const_alpha; // cm^3
+const double const_kappa_br= const_alpha/(2.0*PI)/sqrt(6.0*PI)*pow(const_lambdac, 3.0); // cm^3
 
 //-------------------------------------------------------------------------------------------------------
 // DC emission coefficient
 //-------------------------------------------------------------------------------------------------------
 const double const_kappa_dc= 4.0*const_alpha/(3.0*PI);
+
+//-------------------------------------------------------------------------------------------------------
+// Stephan-Boltzmann constant
+//-------------------------------------------------------------------------------------------------------
+const double const_sigma_SB     =PI2/60.0*pow(const_kB, 4)/pow(const_hbar, 3)/pow(const_cl, 2);
+const double const_a_bb_rad     =4.0*const_sigma_SB/const_cl;
+const double const_rhog_1_cm3   =const_a_bb_rad/const_mec2;
+const double const_rhog_ergs_cm3=const_a_bb_rad/const_mec2;
 
 #endif

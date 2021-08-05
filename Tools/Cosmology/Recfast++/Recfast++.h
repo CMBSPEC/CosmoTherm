@@ -4,6 +4,7 @@
 // CITA, University of Toronto
 // All rights reserved.
 //====================================================================================================================
+// 03.03.2020: fixed Saha solution with correct reduced mass
 // 20.05.2018: all recombination settings are now centrally controlled (JC)
 // 23.04.2018: added structures to controll all the parameters and data passed on
 // 21.02.2018: added cosmic time setup for internal use and decaying particles
@@ -25,7 +26,7 @@
 #ifndef RECFAST_PP_H
 #define RECFAST_PP_H
 
-#define RECFASTPP_VERSION "Recfast++ v2.1"
+#define RECFASTPP_VERSION "Recfast++ v2.2"
 
 #include <stdlib.h>
 #include <iostream>
@@ -34,9 +35,12 @@
 #include <sstream>
 #include <iomanip>
 
-#include "constants.Recfast.h"
+//#include "constants.Recfast.h"
+#include "constants.CosmoRec.h" // atomic and physical constants consistent with CosmoRec/CosmoSpec
 
 using namespace std;
+using namespace RECFAST_physical_constants;
+using namespace RECFAST_atomic_constants;
 
 //====================================================================================================================
 struct CosmoPars
@@ -92,6 +96,9 @@ struct RecPars
     bool include_CF;           // correction function switch
     double f_ann;              // annihilation cases
     double f_dec, Gamma_dec;   // decay cases
+    double xinj0;              // injection frequency for estimate of heating efficiency
+
+    string decay_scenario;     // "standard", "heating", "heating-stim" 
     
     double B0, nB;             // primordial magnetic fields
     bool turb, ambi;           // add turbulent decay and / or ambipolar diffusion
@@ -104,7 +111,8 @@ struct RecPars
     // reionization parameters
     //========================================================================================
     int reion_model;           // 0: none; 1: Poulin et al.; 2: JC
-    
+    int collisions;            // 0: none; 1: using JPFRM2015 rates; 2: Bell 1983
+
     //========================================================================================
     // parameters that are set internally (depending on runmode)
     //========================================================================================
@@ -129,11 +137,13 @@ struct RecPars
         F=1.14;
         include_CF=1;
         f_ann=0.0;
-        f_dec=0.0; Gamma_dec=0.0;
+        f_dec=0.0; Gamma_dec=0.0; xinj0=1.0;
+        decay_scenario="standard";
         B0=nB=0.0; turb=ambi=0; KK_or_PF_Lorentz=0;
         aS=mS=1.0; pS=0.0; RM=0;
         do_separate_H_He=eval_ion_Tr=0;
         reion_model=0;
+        collisions=0;
     }
     
     //========================================================================================
@@ -150,7 +160,8 @@ struct RecPars
         str << " Recfast fudge F = " << F << endl;
         str << " Include correction function: " << include_CF << endl;
         str << " f_ann = " << f_ann << endl;
-        str << " f_dec = " << f_dec << " Gamma_dec = " << Gamma_dec << endl;
+        str << " f_dec = " << f_dec << " Gamma_dec = " << Gamma_dec << " xinj0= " << xinj0 << endl;
+        str << " scenario = " << decay_scenario << endl;
         str << " B0 = " << B0 << " nB = " << nB << endl;
         str << " turb = " << turb << " ambi = " << ambi << endl;
         str << " KK_or_PF_Lorentz = " << KK_or_PF_Lorentz << endl;
@@ -158,13 +169,49 @@ struct RecPars
         str << " mode for variation of constants: " << RM << endl;
         str << " do separate H and He correction function: " << do_separate_H_He << endl;
         str << " evaluate beta(T=Tr): " << eval_ion_Tr << endl;
-        str << " reion_model= " << reion_model << endl;
+        str << " reion_model= " << reion_model << " collisions = " << collisions << endl;
         str << endl;
     }
 
     //========================================================================================
     void show() const
     { std::ostringstream str; create_sstring(str); cout << str.str() << endl; }
+};
+
+//====================================================================================================================
+struct RFSolution
+{
+    int nz;
+    vector<double> za;
+    vector<double> XHI, XHII, dXHI, dXHII;
+    vector<double> XHeI, XHeII, XHeIII, dXHeI, dXHeII, dXHeIII;
+    vector<double> Xe, TM, dXe, dTM;
+    
+    RFSolution(){ clear(); }
+    
+    RFSolution(int nzv){ init(nzv); }
+    
+    void init(int nzv)
+    {
+        nz=nzv;
+        za.resize(nz);
+        XHI.resize(nz); XHII.resize(nz); dXHI.resize(nz); dXHII.resize(nz);
+        XHeI.resize(nz); XHeII.resize(nz); XHeIII.resize(nz);
+        dXHeI.resize(nz); dXHeII.resize(nz); dXHeIII.resize(nz);
+        Xe.resize(nz); TM.resize(nz); dXe.resize(nz); dTM.resize(nz);
+    }
+
+    void clear()
+    {
+        nz=0;
+        za.clear();
+        XHI.clear(); XHII.clear(); dXHI.clear(); dXHII.clear();
+        XHeI.clear(); XHeII.clear(); XHeIII.clear();
+        dXHeI.clear(); dXHeII.clear(); dXHeIII.clear();
+        Xe.clear(); TM.clear(); dXe.clear(); dTM.clear();
+    }
+    
+    int Get_nz(){ return nz; }
 };
 
 //====================================================================================================================
@@ -175,27 +222,13 @@ void throw_error_RF(string funcname, string message, int k);
 //====================================================================================================================
 // compute ionization history like in Recfast-module
 //====================================================================================================================
-int Xe_frac(const CosmoPars &Cosmo, const RecPars &Rec, vector<double> &zarr,
-            vector<double> &Xe_H, vector<double> &Xe_He, vector<double> &Xe,
-            vector<double> &TM);
-
-int Xe_frac(const CosmoPars &Cosmo, const RecPars &Rec, vector<double> &zarr,
-            vector<double> &Xe_H, vector<double> &Xe_He, vector<double> &Xe,
-            vector<double> &dXe, vector<double> &TM);
-
-int Xe_frac(const CosmoPars &Cosmo, const RecPars &Rec, vector<double> &zarr,
-            vector<double> &Xe_H, vector<double> &Xe_He, vector<double> &Xe,
-            vector<double> &dXe, vector<double> &dX_H, vector<double> &TM);
+int Xe_frac(const CosmoPars &Cosmo, const RecPars &Rec, RFSolution &RFSol);
 
 //====================================================================================================================
-// to start computation with a given initial solution at low z
-// zarr contains the points at which the solution should be obtained
-// rescaling of f_Xe from initial condition is used; For this dXei is needed
+// to start computation with a given initial solution at low z. RFSol should contains the
+// points at which the solution should be obtained and the initial values and derivatives
 //====================================================================================================================
-int Xe_frac_rescaled(const CosmoPars &Cosmo, const RecPars &Rec, const vector<double> &zarr,
-                     vector<double> &Xe_H, vector<double> &Xe_He, vector<double> &Xe,
-                     vector<double> &TM,
-                     double Xe_Hi, double Xe_Hei, double Xei, double TMi, double dXei);
+int Xe_frac_rescaled(const CosmoPars &Cosmo, const RecPars &Rec, RFSolution &RFSol);
 
 #endif
 //====================================================================================================================

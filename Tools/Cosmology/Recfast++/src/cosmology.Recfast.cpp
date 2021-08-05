@@ -16,7 +16,6 @@
 #include "cosmology.Recfast.h"
 
 using namespace std;
-using namespace RECFAST_physical_constants; // defined in constants.Recfast.h
 
 namespace Recfastpp_Cosmology
 {

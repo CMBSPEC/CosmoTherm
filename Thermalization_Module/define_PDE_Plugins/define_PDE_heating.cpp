@@ -26,38 +26,33 @@ double compute_rho_g(double Tg, double G31)
 // functions for energy injection rates [usually dE/dt / (me c^2) ]
 //
 //====================================================================================================================
-double g_heat(double Xp, double ZHe) // ZHe==ZHeII + ZHeIII
+double g_heat(double Xp, double ZHe, double fHe) // ZHe==ZHeII + ZHeIII
+{ return (1.0+2.0*(Xp+fHe*ZHe)/(1.0+fHe) )/3.0; }
+
+//====================================================================================================================
+double q_dot_annihilation(double z, double NH, double f_ann)
+{ return f_ann*NH*pow(1.0+z, 3)/(const_me*1.0e+3); }
+
+//====================================================================================================================
+double q_dot_decay(double t_cos, double NH, double f_X, double Gamma_X)
 { 
-    double fHe=Get_def_PDE().cosm->fHe();
-    return (1.0+2.0*(Xp+fHe*ZHe)/(1.0+fHe) )/3.0; 
+    return f_X*Gamma_X*NH*exp(-Gamma_X*t_cos)/(const_me*1.0e+3);
 }
 
 //====================================================================================================================
-double q_dot_annihilation(double z, double NH, double Xp, double ZHe, double f_ann)
-{ return f_ann*NH*pow(1.0+z, 3)*g_heat(Xp, ZHe)/(const_me*1.0e+3); }
-
-//====================================================================================================================
-double q_dot_decay(double t_cos, double NH, double Xp, double ZHe, double f_X, double Gamma_X)
-{ 
-    return f_X*Gamma_X*NH*exp(-Gamma_X*t_cos)*g_heat(Xp, ZHe)/(const_me*1.0e+3); 
-}
-
-//====================================================================================================================
-double q_dot_delta(double t_cos, double Xp, double ZHe, double f_h, double t_h, double sig_h)
+double q_dot_delta_t(double t_cos, double f_h, double t_h, double sig_h, double rho_g)
 {
-    // f_h includes a factor of (1+zh)^4
-    return f_h * Gaussian(t_cos, t_h, sig_h) * g_heat(Xp, ZHe)/(const_me*1.0e+3);
+    return f_h * Gaussian(t_cos, t_h, sig_h) * rho_g;
 }
 
 //====================================================================================================================
-double q_dot_delta_full_z(double z, double f_h, double z_h, double sig_h, double Hz, double rho)
+double q_dot_delta_z(double z, double f_h, double z_h, double sig_h, double Hz, double rho_g)
 {
-    // f_h has not factor of (1+zh)^4
-    return f_h * Gaussian(z, z_h, sig_h) * rho * (1.0+z)*Hz;
+    return f_h * Gaussian(z, z_h, sig_h) * rho_g * (1.0+z)*Hz;
 }
 
 //====================================================================================================================
-double q_dot_acoustic_Hu(double z, double Xp, double ZHe, double Tg, double Hz, double nS)
+double q_dot_acoustic_Hu(double z, double Tg, double Hz, double nS)
 { 
     double Fn=5.2e-9*pow(nS, -2.1)*pow(0.045, nS-1.0);
     double rho_g_t=compute_rho_g(Tg);
@@ -84,32 +79,30 @@ double dQdz_dlnk_func_int(double logk, void *p)
     return 2.0*D2*P_back*2.0*k*k*dkDm2_dz*exp(-2.0*pow(k/kD, 2));
 }
 
-double q_dot_acoustic_CKS(double zh, double A0, double k0, double nS, double nrun, double Hz, double Tg)
+double q_dot_acoustic_CKS(Cosmos &cosm, double z, double A0, double k0, double nS, double nrun, double Hz, double Tg)
 {
-    const vars_PDE_def &DEF=Get_def_PDE();
-
-    double kD=DEF.cosm->k_D(zh);
+    double kD=cosm.k_D(z);
     double epsrel=1.0e-4, epsabs=1.0e-20;
-    double R_Nu=DEF.cosm->R_Nu(1.0e+16);
+    double R_Nu=cosm.R_Nu(1.0e+16);
     
-    double data[7]={kD*const_Mpc, DEF.cosm->dkm2_D_dz(zh)/const_Mpc/const_Mpc,
+    double data[7]={kD*const_Mpc, cosm.dkm2_D_dz(z)/const_Mpc/const_Mpc,
                     pow(1.0+4.0/15.0*R_Nu, -2), A0, k0, nS, nrun};
     void *p=(void *)data;
-    
-    double xmin=log(0.12), xmax=log(4.0*kD*const_Mpc);
+
+    double xmin=log(0.12), xmax=log(5.0*kD*const_Mpc);
     double r=Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, dQdz_dlnk_func_int, p);
     
-    return Hz*(1.0+zh)*compute_rho_g(Tg)*r;  // == dE/dt
+    return Hz*(1.0+z)*compute_rho_g(Tg)*r;  // == dE/dt
 }
 
 //====================================================================================================================
-double q_dot_loaded(double z, double Xp, double ZHe, double Tg, double Hz, int mem_i)
+double q_dot_loaded(double z, double Tg, double Hz, int mem_i)
 { 
     double rho_g_t=compute_rho_g(Tg);
     double dQ_dz_rho_g=calc_spline_JC(z, mem_i);
     
-    cout << z << " q_dot_loaded: " << rho_g_t*Hz*(1.0+z)*dQ_dz_rho_g
-              << " " << q_dot_acoustic_Hu(z, Xp, ZHe, Tg, Hz, 0.97) << endl;
+    //cout << z << " q_dot_loaded: " << rho_g_t*Hz*(1.0+z)*dQ_dz_rho_g
+    //          << " " << q_dot_acoustic_Hu(z, Tg, Hz, 0.97) << endl;
     
     return rho_g_t*Hz*(1.0+z)*dQ_dz_rho_g; 
 }
@@ -119,13 +112,14 @@ double q_dot_loaded(double z, double Xp, double ZHe, double Tg, double Hz, int m
 // to compute the total Drho/rho
 //
 //====================================================================================================================
-double dDrho_rho_dz_int(double logzp1)
+double dDrho_rho_dz_int(double logzp1, void *p)
 {
     //if(z<=1.0e+3) return 0;
     
-    const vars_PDE_def &DEF=Get_def_PDE();
-    const initial_def_PDE_vars inpI=Get_initial_def_PDE();
-    const derived_def_PDE_vars inpD=Get_derived_def_PDE();
+    vars_PDE_def &DEF=*(vars_PDE_def *)p;
+
+    const initial_def_PDE_vars &inpI=DEF.inputs.initial;
+    const derived_def_PDE_vars &inpD=DEF.inputs.derived;
 
     double z=exp(logzp1)-1.0;
     double Hz=DEF.cosm->H(z), Tz=DEF.cosm->TCMB(z);
@@ -133,24 +127,42 @@ double dDrho_rho_dz_int(double logzp1)
     double Xp=DEF.cosm->Xp(z);
     double ZHe=1.0-DEF.cosm->NHeI(z)/DEF.cosm->NHe(z);
     double Qdot=0.0, rg=compute_rho_g(Tz);
+    double fHe=DEF.cosm->fHe();
+    double gh=g_heat(Xp, ZHe, fHe);
         
-    if(inpI.include_Hubble) Qdot+=-1.5*const_kb_mec2*Tz*NH*(1.0+DEF.cosm->fHe()+DEF.cosm->Ne(z)/NH)*Hz;
+    if(inpI.include_Hubble) Qdot+=-1.5*const_kb_mec2*Tz*NH*(1.0+fHe+DEF.cosm->Ne(z)/NH)*Hz;
 
-    if(inpI.heating_mode==1) Qdot+=q_dot_annihilation(z, NH, Xp, ZHe, inpI.f_ann);
+    //===========================================================================================================
+    if(inpI.heating_mode==1) Qdot+=gh*q_dot_annihilation(z, NH, inpI.f_ann);
     
-    else if(inpI.heating_mode==2) Qdot+=q_dot_decay(DEF.cosm->t(z), NH, Xp, ZHe, inpI.f_X, inpD.Gamma_X);
+    //===========================================================================================================
+    else if(inpI.heating_mode==2) Qdot+=gh*q_dot_decay(DEF.cosm->t(z), NH, inpI.f_X, inpD.Gamma_X);
     
-    else if(inpI.heating_mode==3) Qdot+=q_dot_delta(DEF.cosm->t(z),Xp,ZHe,inpI.f_h, inpD.t_h, inpD.sig_h);
+    //===========================================================================================================
+    else if(inpI.heating_mode==3 && inpI.variable=="time")
+        Qdot+=gh*q_dot_delta_t(DEF.cosm->t(z), inpI.f_h, inpD.t_h, inpD.sig_h, rg);
 
-    //else if(inp.heating_mode==4) Qdot+=q_dot_acoustic_Hu(z, Xp, ZHe, Tz, Hz, inp.nS);
-    else if(inpI.heating_mode==4) Qdot+=q_dot_acoustic_CKS(z, inpI.A0, inpI.k0, inpI.nS, inpI.nrun, Hz, Tz);
-    
-    else if(inpI.heating_mode==5) Qdot+=q_dot_loaded(z, Xp, ZHe, Tz, Hz, inpI.mem_index_heating);
+    else if(inpI.heating_mode==3 && inpI.variable=="redshift")
+        Qdot+=gh*q_dot_delta_z(z, inpI.f_h, inpI.z_h, inpD.sig_h, Hz, rg);
 
-    else if(inpI.heating_mode==6) Qdot=0.0;
+    //===========================================================================================================
+    else if(inpI.heating_mode==4 && inpI.treatment=="CKS")
+        Qdot+=q_dot_acoustic_CKS(*DEF.cosm, z, inpI.A0, inpI.k0, inpI.nS, inpI.nrun, Hz, Tz);
 
-    else if(inpI.heating_mode==7) Qdot=q_dot_delta_full_z(z, inpI.f_h, inpI.z_h, inpD.sig_h, Hz, rg);
+    else if(inpI.heating_mode==4 && inpI.treatment=="Hu")
+        Qdot+=q_dot_acoustic_Hu(z, Tz, Hz, inpI.nS);
 
+    //===========================================================================================================
+    else if(inpI.heating_mode==5 && inpI.mem_index_heating!=-109)
+        Qdot+=gh*q_dot_loaded(z, Tz, Hz, inpI.mem_index_heating);
+
+    //===========================================================================================================
+    else if(inpI.heating_mode==6) Qdot+=0.0;
+
+    //===========================================================================================================
+    else if(inpI.heating_mode==7) Qdot+=0.0;
+
+    //===========================================================================================================
     if(inpI.include_photon_injection_decay)
     {
         double Drho_rho_g_dt=compute_heating_term_photon_inj_dec_Drho_rho_g_dt(z, DEF);
@@ -161,70 +173,77 @@ double dDrho_rho_dz_int(double logzp1)
 }
 
 //====================================================================================================================
-double compute_Drho_rho(double ze, double z)
+double compute_Drho_rho(vars_PDE_def &DEF, double ze, double z)
 {
-    const vars_PDE_def &DEF=Get_def_PDE();
-
     if(!DEF.inputs_set) throw_error("compute_Drho_rho", "inputs not set!", -1);
 
-    const initial_def_PDE_vars inpI=Get_initial_def_PDE();
-    const derived_def_PDE_vars inpD=Get_derived_def_PDE();
+    const initial_def_PDE_vars &inpI=DEF.inputs.initial;
+    const derived_def_PDE_vars &inpD=DEF.inputs.derived;
 
     double xmin=log(1.0+ze), xmax=log(1.0+z);
     double z_h=inpI.z_h, dz_h=inpD.dz_h;
     double epsrel=1.0e-7, epsabs=1.0e-60, r=0.0;
     
-    if(inpI.heating_mode==3 || inpI.heating_mode==7)
+    if(inpI.heating_mode==3)
     {
         xmax=log( 1.0+max(ze, min(z , z_h-10.0*dz_h)) );
-        r+=Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, dDrho_rho_dz_int);
+        r+=Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, dDrho_rho_dz_int, &DEF);
 
         xmin=xmax;
         xmax=log( 1.0+max(ze, min(z , z_h-5.0*dz_h)) );
-        r+=Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, dDrho_rho_dz_int);
+        r+=Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, dDrho_rho_dz_int, &DEF);
 
         xmin=xmax;
         xmax=log( 1.0+max(ze, min(z , z_h-2.0*dz_h)) );
-        r+=Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, dDrho_rho_dz_int);
+        r+=Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, dDrho_rho_dz_int, &DEF);
 
         xmin=xmax;
         xmax=log( 1.0+max(ze, min(z , z_h+2.0*dz_h)) );
-        r+=Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, dDrho_rho_dz_int);
+        r+=Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, dDrho_rho_dz_int, &DEF);
 
         xmin=xmax;
         xmax=log( 1.0+max(ze, min(z , z_h+5.0*dz_h)) );
-        r+=Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, dDrho_rho_dz_int);
+        r+=Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, dDrho_rho_dz_int, &DEF);
 
         xmin=xmax;
         xmax=log( 1.0+max(ze, min(z , z_h+10.0*dz_h)) );
-        r+=Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, dDrho_rho_dz_int);
+        r+=Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, dDrho_rho_dz_int, &DEF);
         
         xmin=xmax;
         xmax=log(1.0+z);
     }
     
-    r+=Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, dDrho_rho_dz_int);
+    r+=Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, dDrho_rho_dz_int, &DEF);
 
     return r;
 }
 
 //====================================================================================================================
-double dDHz_dz_int(double logzp1)
+// estimated change in Hubble. A more precise treatment is obtained using the energetics solver
+//====================================================================================================================
+struct DH_data
 {
-    double dr=dDrho_rho_dz_int(logzp1);
+    double z;
+    vars_PDE_def *DEF;
+};
+
+double dDHz_dz_int(double logzp1, void *p)
+{
+    DH_data *d=(DH_data *)p;
+    double dr=dDrho_rho_dz_int(logzp1, d->DEF);
     double z=exp(logzp1)-1.0;
     
-    return ((1.0+z)/(1.0+Get_def_PDE().zdum)-1.0)*dr;
+    return ((1.0+z)/(1.0+d->z)-1.0)*dr;
 }
 
 //====================================================================================================================
-double compute_DHz_Hz(double ze, double z)
+double compute_DHz_Hz(vars_PDE_def &DEF, double ze, double z)
 {
-    vars_PDE_def &DEF=Get_def_PDE();
-
     if(!DEF.inputs_set) throw_error("compute_DHz_Hz", "inputs not set!", -1);
     
-    DEF.zdum=z;
+    DH_data d;
+    d.z=z;
+    d.DEF=&DEF;
     
     double Tz=DEF.cosm->TCMB(z);
     double fac=0.5*const_me_gr*compute_rho_g(Tz)/DEF.cosm->rho_tot(z);
@@ -232,53 +251,59 @@ double compute_DHz_Hz(double ze, double z)
     double xmin=log(1.0+ze), xmax=log(1.0+z);
     double epsrel=1.0e-6, epsabs=1.0e-20;
     
-    return fac*Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, dDHz_dz_int);
+    return fac*Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, dDHz_dz_int, &d);
 }
 
 //====================================================================================================================
 //
-// heating because of energy injection 
+// heating because of energy injection [Hubble is not (!) included here]
 //
 //====================================================================================================================
 double compute_heating_term(double z, const vars_PDE_def &DEF, double alpha_h_star, double Th_g)
 {
     if(!DEF.inputs_set) throw_error("compute_heating_term", "inputs not set!", -1);
 
-    const initial_def_PDE_vars inpI=Get_initial_def_PDE();
-    const derived_def_PDE_vars inpD=Get_derived_def_PDE();
-    
+    const initial_def_PDE_vars &inpI=DEF.inputs.initial;
+    const derived_def_PDE_vars &inpD=DEF.inputs.derived;
+
     //===========================================================================================================
     // here Q_dot the equivalent of q_dot/alpha_h_star/Th_g in 1/sec, with q_dot = dE / dt / (me c^2)
     //===========================================================================================================
     double Q_dot=0.0;
-    
+    double fHe=DEF.cosm->fHe();
+    double gh=g_heat(DEF.Xp, 1.0-DEF.NHeI/DEF.NHe, fHe);
+
     //===========================================================================================================
     if(inpI.heating_mode==1)
-        Q_dot=q_dot_annihilation(z, DEF.NH, DEF.Xp, 1.0-DEF.NHeI/DEF.NHe, inpI.f_ann);
+        Q_dot=gh*q_dot_annihilation(z, DEF.NH, inpI.f_ann);
     
     //===========================================================================================================
     else if(inpI.heating_mode==2)
-        Q_dot=q_dot_decay(DEF.t_cos, DEF.NH, DEF.Xp, 1.0-DEF.NHeI/DEF.NHe, inpI.f_X, inpD.Gamma_X);
+        Q_dot=gh*q_dot_decay(DEF.t_cos, DEF.NH, inpI.f_X, inpD.Gamma_X);
     
     //===========================================================================================================
-    else if(inpI.heating_mode==3)
-        Q_dot=q_dot_delta(DEF.t_cos, DEF.Xp, 1.0-DEF.NHeI/DEF.NHe, inpI.f_h, inpD.t_h, inpD.sig_h);
+    else if(inpI.heating_mode==3 && inpI.variable=="time")
+        Q_dot=gh*q_dot_delta_t(DEF.t_cos, inpI.f_h, inpD.t_h, inpD.sig_h, compute_rho_g(DEF.Tz));
+
+    else if(inpI.heating_mode==3 && inpI.variable=="redshift")
+        Q_dot=gh*q_dot_delta_z(z, inpI.f_h, inpI.z_h, inpD.sig_h, DEF.Hz, compute_rho_g(DEF.Tz));
 
     //===========================================================================================================
-    else if(inpI.heating_mode==4)
-        //Q_dot=q_dot_acoustic_Hu(z, DEF.Xp, 1.0-DEF.NHeI/DEF.NHe, DEF.Tg, DEF.Hz, inpI.nS);
-        Q_dot=q_dot_acoustic_CKS(z, inpI.A0, inpI.k0, inpI.nS, inpI.nrun, DEF.Hz, DEF.Tg);
-    
+    else if(inpI.heating_mode==4 && inpI.treatment=="CKS")
+        Q_dot=q_dot_acoustic_CKS(*DEF.cosm, z, inpI.A0, inpI.k0, inpI.nS, inpI.nrun, DEF.Hz, DEF.Tg);
+
+    else if(inpI.heating_mode==4 && inpI.treatment=="Hu")
+        Q_dot=q_dot_acoustic_Hu(z, DEF.Tg, DEF.Hz, inpI.nS);
+
     //===========================================================================================================
-    else if(inpI.heating_mode==5)
-        Q_dot=q_dot_loaded(z, DEF.Xp, 1.0-DEF.NHeI/DEF.NHe, DEF.Tg, DEF.Hz, inpI.mem_index_heating);
+    else if(inpI.heating_mode==5 && inpI.mem_index_heating!=-109)
+        Q_dot=gh*q_dot_loaded(z, DEF.Tg, DEF.Hz, inpI.mem_index_heating);
     
     //===========================================================================================================
     else if(inpI.heating_mode==6) Q_dot=0.0;
 
     //===========================================================================================================
-    else if(inpI.heating_mode==7)
-        Q_dot=q_dot_delta_full_z(z, inpI.f_h, inpI.z_h, inpD.sig_h, DEF.Hz, compute_rho_g(DEF.Tz));
+    else if(inpI.heating_mode==7) Q_dot=0.0;
 
     //===========================================================================================================
     if(inpI.include_photon_injection_decay)
@@ -286,7 +311,7 @@ double compute_heating_term(double z, const vars_PDE_def &DEF, double alpha_h_st
         double Drho_rho_g_dt=compute_heating_term_photon_inj_dec_Drho_rho_g_dt(z, DEF);
         Q_dot+=Drho_rho_g_dt*compute_rho_g(DEF.Tz);
     }
-    
+
     return Q_dot/alpha_h_star/Th_g;
 }
 
