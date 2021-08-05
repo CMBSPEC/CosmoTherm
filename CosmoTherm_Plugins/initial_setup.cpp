@@ -205,22 +205,25 @@ void read_startup_data_parser(string filename,
     //==============================================================================================
     // anisotropy mode
     //==============================================================================================
-    parser_read(pfc, "anisotropy mode", ival, found, show_params);
+    parser_read(pfc, "Anisotropy: mode", ival, found, show_params);
     if(found) inp.pertmode=ival;
 
-    parser_read(pfc, "anisotropy lmax", ival, found, show_params);
+    parser_read(pfc, "Anisotropy: lmax", ival, found, show_params);
     if(found) inp.lmax=ival;
 
-    parser_read(pfc, "anisotropy zpts", ival, found, show_params);
+    parser_read(pfc, "Anisotropy: zpts", ival, found, show_params);
     if(found) inp.zpts=ival;
 
-    parser_read(pfc, "anisotropy kpts", ival, found, show_params);
+    parser_read(pfc, "Anisotropy: kpts", ival, found, show_params);
     if(found) inp.kpts=ival;
 
-    parser_read(pfc, "kmin in Mpc^-1", dval, found, show_params);
+    parser_read(pfc, "Anisotropy: k in Mpc^-1", dval, found, show_params);
+    if(found) inp.k=dval;
+
+    parser_read(pfc, "Anisotropy: kmin in Mpc^-1", dval, found, show_params);
     if(found) inp.kmin=dval;
 
-    parser_read(pfc, "kmax in Mpc^-1", dval, found, show_params);
+    parser_read(pfc, "Anisotropy: kmax in Mpc^-1", dval, found, show_params);
     if(found) inp.kmax=dval;
 
     //==============================================================================================
