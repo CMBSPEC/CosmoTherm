@@ -18,15 +18,15 @@
 void set_cosmology(Cosmos::parameters &cosm_pars, Cosmos &cosmos, int mess=0)
 {
     if(mess>=2) print_message(" Initializing cosmology object ");
-    
+
     //==============================================================================================
     // initializing cosmos object
     //==============================================================================================
     cosmos.init(cosm_pars);
     cosmos.init_splines();
-    
+
     if(mess>=2) cosmos.display_cosmology();
-    
+
     return;
 }
 
@@ -41,9 +41,9 @@ void set_startup_data(string filename,
                       Cosmos &cos, int wait=0)
 {
     const initial_def_PDE_vars &dPDE=inp.SPDE_pars.def_PDE_vars;
-    
+
     if(inp.verbosity>=0) cout << endl;
-    
+
     if(inp.verbosity>=1)
     {
         if(filename!="") cout << " Using cosmological parameters corresponding to " << filename << endl;
@@ -55,7 +55,7 @@ void set_startup_data(string filename,
         cout << " Hubble constant in units of 100 km s-1 Mpc-1: " << inp.cosm_pars.h100 << endl;
         cout << " Fudge factor for H recombination: " << inp.cosm_pars.Rec.F << endl;
     }
-            
+
     if(inp.verbosity>=0)
     {
         cout << "\n output-path: " << inp.path << endl;
@@ -82,7 +82,7 @@ void set_startup_data(string filename,
     }
 
     set_cosmology(vars_C, cos, inp.verbosity);
-    
+
     //==============================================================================================
     // determine heating mode and give message
     //==============================================================================================
@@ -104,7 +104,7 @@ void set_startup_data(string filename,
         {
             cout << " Heating by annihilating particles."
                  << "\n Injection efficiency f_ann = " << dPDE.f_ann << " eV s^-1"  << endl;
-            
+
             if(dPDE.f_ann>1.0e-23)
                 cout << " WARNING: You are exceeding the Planck limit from CMB." << endl;
         }
@@ -118,7 +118,7 @@ void set_startup_data(string filename,
                 cout << " Assumed efficiency parameter f_X = " << dPDE.f_X << " eV"
                      << " or f_X/z_X= " << dPDE.f_X/dPDE.z_X << endl;
             else cout << " Will determine f_X to yield Drho/rho = " << dPDE.Drho_rho << endl;
-            
+
             if(dPDE.Drho_rho==0.0 && dPDE.f_X/dPDE.z_X>160.0)
                 cout << " WARNING: You are exceeding the recommended values by a lot."
                      << " No garantee for results can be given...." << endl;
@@ -158,7 +158,7 @@ void set_startup_data(string filename,
                  << " xinj = " << dPDE.xinj << endl;
             cout << " and DN/N_inj = " << dPDE.DN_N << endl;
         }
-        
+
         if(dPDE.include_photon_injection_decay)
         {
             cout << " Continuous Photon injection problem"
@@ -166,11 +166,11 @@ void set_startup_data(string filename,
             cout << " and photon injection type = " << dPDE.type_dec << endl;
         }
     }
-    
+
     if(inp.verbosity>=0) cout << endl;
-    
+
     if(wait==1) wait_f_r();
-    
+
     return;
 }
 
@@ -186,16 +186,16 @@ void read_startup_data_parser(string filename,
     bool found, show_params=(inp.verbosity>0 ? 1 : 0);
     double dval;
     string sval;
-    
+
     file_content pfc;
     parser_read_file(filename, pfc, 0);
-    
+
     //==============================================================================================
     // run mode
     //==============================================================================================
     parser_read(pfc, "runmode", sval, found, show_params);
     if(found) inp.runmode=sval;
-    
+
     //==============================================================================================
     // reset verbosity level
     //==============================================================================================
@@ -211,9 +211,12 @@ void read_startup_data_parser(string filename,
     parser_read(pfc, "anisotropy lmax", ival, found, show_params);
     if(found) inp.lmax=ival;
 
+    parser_read(pfc, "anisotropy zpts", ival, found, show_params);
+    if(found) inp.zpts=ival;
+
     parser_read(pfc, "anisotropy kpts", ival, found, show_params);
     if(found) inp.kpts=ival;
-    
+
     parser_read(pfc, "kmin in Mpc^-1", dval, found, show_params);
     if(found) inp.kmin=dval;
 
@@ -225,7 +228,7 @@ void read_startup_data_parser(string filename,
     //==============================================================================================
     parser_read(pfc, "Reionization model", ival, found, show_params);
     if(found) inp.cosm_pars.Rec.reion_model=ival;
-    
+
     parser_read(pfc, "Yp", dval, found, show_params);
     if(found) inp.cosm_pars.Yp=dval;
 
@@ -255,10 +258,10 @@ void read_startup_data_parser(string filename,
     //==============================================================================================
     parser_read(pfc, "npts", ival, found, show_params);
     if(found) inp.SPDE_pars.npts=ival;
-    
+
     parser_read(pfc, "zstart", dval, found, show_params);
     if(found) inp.SPDE_pars.zs=dval;
-    
+
     parser_read(pfc, "zend", dval, found, show_params);
     if(found) inp.SPDE_pars.ze=dval;
 
@@ -267,13 +270,13 @@ void read_startup_data_parser(string filename,
 
     parser_read(pfc, "xmin", dval, found, show_params);
     if(found) inp.SPDE_pars.xmin=dval;
-    
+
     parser_read(pfc, "xmax", dval, found, show_params);
     if(found) inp.SPDE_pars.xmax=dval;
-    
+
     parser_read(pfc, "Heating mode", ival, found, show_params);
     if(found) inp.SPDE_pars.def_PDE_vars.heating_mode=ival;
-    
+
     //---------------------------------------------------------------------------------------------
     // common settings for PDE problem
     //---------------------------------------------------------------------------------------------
@@ -431,58 +434,58 @@ void read_startup_data_parser(string filename,
 
         parser_read(pfc, "number of Shells", ival, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.nShells=ival;
-        
+
         parser_read(pfc, "include bound-bound transitions", ival, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.bb_trans=ival;
-        
+
         parser_read(pfc, "include free-bound transitions", ival, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.fb_trans=ival;
-        
+
         parser_read(pfc, "include helium II", ival, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.include_HeII=(bool)ival;
     }
-    
+
     //---------------------------------------------------------------------------------------------
     // parameters for photon injection from decaying particles [added Boris Bolliet, May 2018]
     //---------------------------------------------------------------------------------------------
     parser_read(pfc, "include photon injection from decaying particle", ival, found, show_params);
     if(found) inp.SPDE_pars.def_PDE_vars.include_photon_injection_decay=ival;
-    
+
     if(inp.SPDE_pars.def_PDE_vars.include_photon_injection_decay)
     {
         parser_read(pfc, "photon injection f_dec", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.f_dec=dval;
-        
+
         if(inp.SPDE_pars.def_PDE_vars.f_dec==0.0)
         {
             parser_read(pfc, "photon injection DN_N_dec", dval, found, show_params);
             if(found) inp.SPDE_pars.def_PDE_vars.DN_N=dval;
-            
+
             if(inp.SPDE_pars.def_PDE_vars.DN_N==0.0)
             {
                 parser_read(pfc, "photon injection Drho_rho_dec", dval, found, show_params);
                 if(found) inp.SPDE_pars.def_PDE_vars.Drho_rho=dval;
             }
         }
-        
+
         parser_read(pfc, "photon injection type", ival, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.type_dec=ival;
-        
+
         parser_read(pfc, "photon injection x_dec", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.x_dec=dval;
-        
+
         parser_read(pfc, "photon injection mX_dec_in_eV", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.x_dec=dval/(2.0*inp.cosm_pars.T0*const_kB/const_e);
-        
+
         parser_read(pfc, "photon injection Gamma_dec", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.Gamma_dec=dval;
-        
+
         parser_read(pfc, "photon injection sig_dec", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.sig_dec=dval;
-        
+
         parser_read(pfc, "photon injection HFdens", ival, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.HFdens=ival;
-        
+
         parser_read(pfc, "photon injection eps_dec", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.eps=dval;
 
@@ -558,13 +561,13 @@ void read_startup_data_parser(string filename,
     //==============================================================================================
     parser_read(pfc, "write output", ival, found, show_params);
     if(found) inp.SPDE_pars.write_outputs=ival;
-    
+
     parser_read(pfc, "path for output", sval, found, show_params);
     if(found) inp.SPDE_pars.path=inp.path=sval;
-    
+
     parser_read(pfc, "addition to filename at end", sval, found, show_params);
     if(found) inp.SPDE_pars.addname=inp.addname=sval;
-   
+
     //==============================================================================================
     // Settings for Grace output et al.
     //==============================================================================================
@@ -596,7 +599,7 @@ void read_startup_data_parser(string filename,
     bool dir_message=(inp.verbosity>1 ? 1 : 0);
     if(inp.SPDE_pars.write_outputs>0)
         create_directory_if_it_does_not_exist(inp.path, dir_message);
-    
+
     if(inp.SPDE_pars.Grace_file_save){
         create_directory_if_it_does_not_exist(inp.path+"/temp", dir_message);
         create_directory_if_it_does_not_exist(inp.path+"/temp"+"/Sol", dir_message);
@@ -615,7 +618,7 @@ void read_startup_data_parser(string filename,
     // set parameters
     //==============================================================================================
     set_startup_data(filename, inp, cos, wait);
-    
+
     //----------------------------------------------------------------------------------------------
     // set proper upper frequency once cosmology object is initialized
     //----------------------------------------------------------------------------------------------
@@ -626,7 +629,7 @@ void read_startup_data_parser(string filename,
         // zend here is the end of injection estimated as exp(-GX t ) ~ exp(-10)
         double zend=max(inp.SPDE_pars.ze, cos.t_to_z(10.0/inp.SPDE_pars.def_PDE_vars.Gamma_dec));
         inp.SPDE_pars.xmax=max(150.0, inp.SPDE_pars.def_PDE_vars.x_dec/(1.0+zend));
-        
+
         //------------------------------------------------------------------------------------------
         // minimal frequency
         //------------------------------------------------------------------------------------------
@@ -636,7 +639,7 @@ void read_startup_data_parser(string filename,
         inp.SPDE_pars.xmin=(inp.SPDE_pars.ze<1000.0 ? min(xmin_s, xdec_thick) : xmin_s);
         // add extra points
         inp.SPDE_pars.npts+=(int)(log(xmin_s/inp.SPDE_pars.xmin)*inp.SPDE_pars.npts/Dlnx_tot);
-        
+
         if(inp.verbosity>=0)
             cout << " adding np= "
                  << log(xmin_s/inp.SPDE_pars.xmin)*inp.SPDE_pars.npts/Dlnx_tot

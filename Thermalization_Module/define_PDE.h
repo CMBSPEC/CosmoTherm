@@ -40,6 +40,7 @@
 #include "Solution_handling.h"
 #include "Spectral_functions.h"
 #include "CSpack.h"
+#include "routines.h"
 
 using namespace CSpack_scattering_matrix;
 
@@ -77,7 +78,7 @@ struct initial_def_PDE_vars
 
     // annihilation cases
     double f_ann;
-    
+
     // decaying particle cases
     double f_X, z_X;
     bool include_hubble_change;  // explicitly treat effect on Hubble from injection process
@@ -90,16 +91,16 @@ struct initial_def_PDE_vars
     double A0, k0, nS, nrun;
     string treatment;            // 'CKS': CKS2012 approximation
                                  // 'Hu' : for Hu et al. 1996 approximation
-    
+
     // photon injection problems
     double xinj;
-    
+
     // constant initialization for mu
     double mu_in;
-    
+
     // to pass on interpolation function for heating rate from file
     int mem_index_heating;
-    
+
     // atomic transitions
     bool include_Atomic_Source_term;
     int nptsx, nShells;
@@ -154,7 +155,7 @@ struct initial_def_PDE_vars
         pi_energy_norm = 0;
         pi_stim = 0;
     }
-    
+
     //==================================================================================
     void create_sstring(std::ostringstream &str) const
     {
@@ -211,13 +212,13 @@ struct derived_def_PDE_vars
 {
     // extra parameters for delta function energy release
     double sig_h, t_h, dz_h;
-    
+
     // derived parameter decaying particle cases
     double t_X, Gamma_X;
-    
+
     // derived parameter photon injection problems
     double Drho_rho_inj, sig_inj;
-    
+
     // derived parameters for decaying particle photon injection
     double t_cosmic_in;   // cosmic time at starting redshift
     double t_cosmic_end;  // cosmic time at ending redshift
@@ -248,7 +249,7 @@ struct derived_def_PDE_vars
         mem_DH_H=mem_tz=-19;
         zu=zl=-1.0;
     }
-    
+
     //================================================================================
     void create_sstring(std::ostringstream &str) const
     {
@@ -281,7 +282,7 @@ struct inputs_def_PDE
 {
     initial_def_PDE_vars initial;
     derived_def_PDE_vars derived;
-    
+
     //================================================================================
     void create_sstring(std::ostringstream &str) const
     {
@@ -297,7 +298,7 @@ struct inputs_def_PDE
     void show() const
     { std::ostringstream str; create_sstring(str); cout << str.str() << endl; }
 };
-    
+
 //==================================================================================================
 struct Frequency_functions_on_grid
 {
@@ -311,7 +312,7 @@ struct Frequency_functions_on_grid
     vector<double> G;              // == x exp(x)/[exp(x)-1]^2 == - x * chi_x
 
     Frequency_functions_on_grid(){}
-    
+
     Frequency_functions_on_grid(const vector<double> &xa, bool exclude_CMB=0)
     {
         int np=xa.size();
@@ -356,19 +357,19 @@ struct define_PDE_runflags
     bool emission;
     bool escattering;
     bool add_nonlinear_terms;  // for non-linear terms in Dnx [SKA]
-    
+
     //----------------------------------------------------------------------------------------------
     // use derivative extrapolation for upper boundary condition at low z [JC, Nov 2017]
     //----------------------------------------------------------------------------------------------
     bool derivative_extrapolation;
-    
+
     //----------------------------------------------------------------------------------------------
     // these are settings for temperature evolution equation
     //----------------------------------------------------------------------------------------------
     bool include_distortion_Te_cooling, include_H_DCBR, rescale_Tg;
     bool coll_cooling;
     bool Lyc_cooling;
-    
+
     bool include_Xi_Dn_coupling;
 
     // do not include boundary terms when doing PDE setup
@@ -392,15 +393,15 @@ struct define_PDE_runflags
         emission=1;
         escattering=1;
         add_nonlinear_terms=0;
-        
+
         derivative_extrapolation=1; // derivative extrapolation
-        
+
         include_distortion_Te_cooling=1;
         include_H_DCBR=1;
         rescale_Tg=1;
         coll_cooling=0;
         Lyc_cooling=1;
-        
+
         // settings for Jacobian matrix and population coupling
         include_Xi_Dn_coupling=1;
 
@@ -453,10 +454,10 @@ struct vars_PDE_def : Solution_Data
     // rho = Te/Tg and phi = 1/rho; Dphi = phi-1
     double rho, phi, Dphi, fe;        // Drho = rho - 1 available in Solution_Data
     double ye, Dye, ye_temp, Dye_temp, yg, yg_temp;
-    
+
     double G31, DG31, G21, DG21, I4, DI4, Idc, DIdc;
     double H_DCBR, dH_DCBR_drho, rho_eq;
-    
+
     //==============================================================================================
     // n_pl(x), exp(-x) etc
     //==============================================================================================
@@ -493,7 +494,7 @@ struct vars_PDE_def : Solution_Data
     //==============================================================================================
     double Sac, SYSZ, SH, Sea, SE, yg1;
     vector<double> Gx, YSZx, Hx, Ex;
-    
+
     //==============================================================================================
     // temporary data used in computation
     //==============================================================================================
@@ -537,7 +538,7 @@ struct vars_PDE_def : Solution_Data
     void initialize_distortion();
     void reinitialize_vars_PDE_def_old(string mode, double zrein, vector<double> &ya, bool show_mess);
     void reinitialize_vars_PDE_def(string mode, double zrein, vector<double> &ya, bool show_mess);
-    
+
     //==============================================================================================
     // interpolation functions (used in large energy release case)
     //==============================================================================================
@@ -556,7 +557,7 @@ struct vars_PDE_def : Solution_Data
     void update_DGi_Integrals();          // energy and number integrals
     void update_Grace_info();             // to pass on info to Grace
     void update_Gaunt_factors();
-    
+
     //==============================================================================================
     // access some variables
     //==============================================================================================
@@ -731,15 +732,15 @@ void load_source_functions(double Axi, vector<string> &sources);
 void load_source_functions_all(double Axi, string sources);
 
 void initialze_PDE_def_vars_CKS(vars_PDE_def &DEF, int mode,
-                                const vector<double> &xa, 
-                                vector<double> &ya, 
+                                const vector<double> &xa,
+                                vector<double> &ya,
                                 Cosmos &cosm, double zs, double ze,
-                                double nS, double n_run, 
+                                double nS, double n_run,
                                 double Drho_rho, bool show_mess=1);
 
-void PDE_CODE_def_CKS(int neq, double z, 
-                      const vector<double> &xi, 
-                      vector<double> &yi, 
+void PDE_CODE_def_CKS(int neq, double z,
+                      const vector<double> &xi,
+                      vector<double> &yi,
                       double Drho,
                       vars_PDE_def &DEF,
                       double *f, int col);
@@ -823,12 +824,12 @@ struct Solver_data_setup
     // scattering matrix (npx, npx) in explicit form
     vector<vector<double> > Msc;
     vector<Kernel_representation> KR;
-    
+
     void allocate(int npx)
     {
         this->npx=npx;
         kernel="";
-        
+
         x.resize(npx);
         npl.resize(npx);
         fsc.resize(npx);

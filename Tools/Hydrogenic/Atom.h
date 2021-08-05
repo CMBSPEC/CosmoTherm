@@ -21,6 +21,7 @@
 //====================================================================================================================
 #include <vector>
 
+#include "routines.h"
 #include "Rec_Phot_BB.h"
 #include "Voigtprofiles.h"
 #include "physical_consts.h"
@@ -343,6 +344,14 @@ class Atom
         int Get_Level_index(const unsigned int &n, const unsigned int &l) const { return l+n*(n-1)/2; } // n>=1
         int Get_n_of_Level(const unsigned int &i) const { return Level_Map[i].n; }
         int Get_l_of_Level(const unsigned int &i) const { return Level_Map[i].l; }
+
+        int Get_n(int i) const { return Level_Map[i].n; }
+        int Get_l(int i) const { return Level_Map[i].l; }
+        int Get_S(const unsigned int &i) const
+        { throw_error("Get_S","Invalid! Hydrogenic does not have an 'S' level!",0); return 0;}
+        int Get_J(const unsigned int &i) const
+        { throw_error("Get_J","Invalid! Hydrogenic does not have a 'J' level!",0); return 0; }
+
         unsigned int Get_total_number_of_Levels() const { return Level_Map.size(); }
         int Get_number_of_Levels_until(int nmax) const { return nmax*(nmax+1)/2; }
         

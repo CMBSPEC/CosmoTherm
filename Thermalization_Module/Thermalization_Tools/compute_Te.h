@@ -35,47 +35,47 @@ void compute_Te_eq_and_Integrals(const vector<double> &xarr,
                                  double Tg, double &G31, double &DG31, double &DG21,
                                  double &I4, double &DI4, double &Teq, int buf);
 
-void compute_TDC_BR_Integrals(const vector<double> &xarr, 
+void compute_TDC_BR_Integrals(const vector<double> &xarr,
                               const vector<double> &yarr,
                               const vector<double> &exp_mx,
                               const vector<double> &n_plx,
                               const vector<double> &K_x,
-                              double Tg, double Te, 
-                              double &drho_dtau, 
+                              double Tg, double Te,
+                              double &drho_dtau,
                               double &drho_dtau_drho_e, int buf);
 
-void compute_TDC_BR_C_Integrals(const vector<double> &xarr, 
+void compute_TDC_BR_C_Integrals(const vector<double> &xarr,
                                 const vector<double> &yarr,
                                 const vector<double> &exp_mx,
                                 const vector<double> &n_plx,
                                 const vector<double> &K_x,
-                                double Tg, double Te, 
+                                double Tg, double Te,
                                 double &drho_dtau, int buf);
 
 ////==================================================================================================
-//// 
+////
 //// Compute numerical derivative with respect to rho
 ////
 ////==================================================================================================
-//double compute_TDC_BR(const vector<double> &xarr, 
+//double compute_TDC_BR(const vector<double> &xarr,
 //                      const vector<double> &yarr,
 //                      double phi, const vars_PDE_def &DEF);
 //
-//double compute_TDC_BR(const vector<double> &xarr, 
+//double compute_TDC_BR(const vector<double> &xarr,
 //                      const vector<double> &yarr,
 //                      const vector<double> &Int_w,
 //                      double phi, const vars_PDE_def &DEF);
 //
-//double compute_TDC_BR_drho(const vector<double> &xarr, 
+//double compute_TDC_BR_drho(const vector<double> &xarr,
 //                           const vector<double> &yarr,
 //                           const vars_PDE_def &DEF);
 //
-//double compute_TDC_BR_drho(const vector<double> &xarr, 
+//double compute_TDC_BR_drho(const vector<double> &xarr,
 //                           const vector<double> &yarr,
 //                           const vector<double> &Int_w,
 //                           const vars_PDE_def &DEF);
 //
-//void compute_TDC_BR_drho(const vector<double> &xarr, 
+//void compute_TDC_BR_drho(const vector<double> &xarr,
 //                         const vector<double> &yarr,
 //                         const vars_PDE_def &DEF,
 //                         double &HDCBR, double &dHDCBR_drho);
@@ -90,7 +90,3 @@ void compute_TDC_BR_C_Integrals(const vector<double> &xarr,
 #endif
 //==================================================================================================
 //==================================================================================================
-
-
-
-

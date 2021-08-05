@@ -59,7 +59,7 @@ namespace ODE_solver
         ODE_solver_Solution(){ neq=0; z=0.0; }
         ODE_solver_Solution(int neqv){ neq=neqv; allocate_memory(neqv); }
     };
-    
+
     //==============================================================================================
     struct ODE_solver_accuracies
     {
@@ -71,7 +71,7 @@ namespace ODE_solver
         ODE_solver_accuracies(){ neq=0; }
         ODE_solver_accuracies(int neqv){ neq=neqv; allocate_memory(neqv); }
     };
-    
+
     //==============================================================================================
     struct ODE_Solver_data
     {
@@ -79,7 +79,7 @@ namespace ODE_solver
 
         void (*fcn_col_ptr)(int *neq, double *z, double *y, double *f, int col);
         void (*fcn_col_para_ptr)(int *neq, double *z, double *y, double *f, int col, void *p);
-        
+
         bool num_jac;
         bool check_jacobian; // to check consistency of Jacobian
         double check_Jacobian_eps, check_z;
@@ -108,20 +108,20 @@ namespace ODE_solver
         double direction;
         //
         int nPDE; // number of pde points (including boundary condition)
-        int nODE; // number of odes 
+        int nODE; // number of odes
         int nOAE; // number of ades
         int neq;  // total number of equations
         int index_ODE, index_OAE;
         // to pass on parameters for the setup
         void *p;
         int max_it; // for iterative solution of full matrix problem
-        
+
         void reset_Solver_Info()
         {
             Snewptr=NULL; // this indicates a fresh start is happening
             return;
         }
-        
+
         // default values
         ODE_Solver_data()
         {
@@ -136,7 +136,7 @@ namespace ODE_solver
             check_Jacobian_eps=0.0;
             do_check_nonzero_ODE=0;
             max_it=0;
-            
+
             LA_solver="default"; // uses pre-selected default
                                  // other options (availability depends on selected ODE solver)
                                  // 'Gaussian': Gaussian elimination learning structure
@@ -158,8 +158,8 @@ namespace ODE_solver
     //==============================================================================================
     // ODE_Solver_set_up_solution_and_memory::
     //
-    // This routine has to be called before the solver is called. In particular the memory is set 
-    // and the function pointer for the ODE evaluation is given. 
+    // This routine has to be called before the solver is called. In particular the memory is set
+    // and the function pointer for the ODE evaluation is given.
     //
     // ODE_solver_Solution Sz.z should be set to the initial redshift;
     // ODE_solver_Solution rtol[] & atol[] should contain the relative error request;
@@ -172,12 +172,12 @@ namespace ODE_solver
     // fn_ptr declares the ODE system according to y'= f(z, y);
     //
     //==============================================================================================
-    void ODE_Solver_set_up_solution_and_memory(ODE_solver_Solution &Sz, 
-                                               ODE_solver_accuracies &tols, 
-                                               ODE_Solver_data &ODE_Solver_info, 
-                                               void (*fcn_ptr)(int *neq, double *z, 
-                                                               double *y, double *f, 
-                                                               int col), 
+    void ODE_Solver_set_up_solution_and_memory(ODE_solver_Solution &Sz,
+                                               ODE_solver_accuracies &tols,
+                                               ODE_Solver_data &ODE_Solver_info,
+                                               void (*fcn_ptr)(int *neq, double *z,
+                                                               double *y, double *f,
+                                                               int col),
                                                bool num_jac=1);
 
     void ODE_Solver_set_up_solution_and_memory(ODE_solver_Solution &Sz,
@@ -192,54 +192,54 @@ namespace ODE_solver
     // to set/reset error requirements
     //==============================================================================================
     void ODE_Solver_set_errors(const ODE_solver_accuracies &tols, ODE_Solver_data &ODE_Solver_info);
-    
+
     //==============================================================================================
-    // This routine has can only be called after the setup was done 
+    // This routine has can only be called after the setup was done
     // (ODE_Solver_set_up_solution_and_memory)
     //
-    // After the cal ODE_solver_Solution Sz will contain the solution at time zend; initially Sz 
+    // After the cal ODE_solver_Solution Sz will contain the solution at time zend; initially Sz
     // should contain the solution at zs. Previous solutions will also be stored by the routine.
     //
     //==============================================================================================
     int ODE_Solver_Solve_history(double zs, double zend,
-                                 double Dz_in, double Dz_max, 
-                                 ODE_solver_Solution &Sz, 
+                                 double Dz_in, double Dz_max,
+                                 ODE_solver_Solution &Sz,
                                  ODE_Solver_data &ODE_Solver_info);
-    
+
     //==============================================================================================
-    // This routine has can only be called after the setup was done 
+    // This routine has can only be called after the setup was done
     // (ODE_Solver_set_up_solution_and_memory)
     //
-    // After the cal ODE_solver_Solution Sz will contain the solution at time zend; initially Sz 
+    // After the cal ODE_solver_Solution Sz will contain the solution at time zend; initially Sz
     // should contain the solution at zs. Previous solutions will also be stored by the routine.
     //
     // This routine is tailored for the problem of CMB anisotropies (Dodelson formulation)!!!
     //
     //==============================================================================================
-    void ODE_Solver_set_up_solution_and_memory_Anisotropies(ODE_solver_Solution &Sz, 
-                                                            ODE_solver_accuracies &tols, 
-                                                            ODE_Solver_data &ODE_Solver_info, 
-                                                            void (*fcn_ptr)(int *neq, double *z, 
-                                                                            double *y, double *f, 
-                                                                            int col, void *p), 
+    void ODE_Solver_set_up_solution_and_memory_Anisotropies(ODE_solver_Solution &Sz,
+                                                            ODE_solver_accuracies &tols,
+                                                            ODE_Solver_data &ODE_Solver_info,
+                                                            void (*fcn_ptr)(int *neq, double *z,
+                                                                            double *y, double *f,
+                                                                            int col, void *p),
                                                             bool num_jac=1);
 
     int ODE_Solver_Solve_history_Anisotropies(double zs, double zend,
-                                              double Dz_in, double Dz_max, 
-                                              ODE_solver_Solution &Sz, 
+                                              double Dz_in, double Dz_max,
+                                              ODE_solver_Solution &Sz,
                                               ODE_Solver_data &ODE_Solver_info, int n_Nu);
-    
+
     //==============================================================================================
-    // This routine has can only be called after the setup was done 
+    // This routine has can only be called after the setup was done
     // (ODE_Solver_set_up_solution_and_memory)
     //
-    // After the cal ODE_solver_Solution Sz will contain the solution at time zend; initially Sz 
+    // After the cal ODE_solver_Solution Sz will contain the solution at time zend; initially Sz
     // should contain the solution at zs. Previous solutions will also be stored by the routine.
     //
-    // Furthermore, this routine allows to treat PDE + ODE + OAE systems. The PDE is assumed to come 
-    // first while the next nODE elements are the ODEs followed by OAE ordinary equations. The 
-    // boundary conditions are assumed to be given as algebraic equations in the setup routines.  
-    // This is the assumes structure: bc, 1, 2, ..., nPDE-3, nPDE-2, bc, nODE, nOAE. 
+    // Furthermore, this routine allows to treat PDE + ODE + OAE systems. The PDE is assumed to come
+    // first while the next nODE elements are the ODEs followed by OAE ordinary equations. The
+    // boundary conditions are assumed to be given as algebraic equations in the setup routines.
+    // This is the assumes structure: bc, 1, 2, ..., nPDE-3, nPDE-2, bc, nODE, nOAE.
     //
     //==============================================================================================
     // Oct 15th, 2013: added adaptive step-size control; Dz_in < Dz < Dz_max will be ensured;
@@ -248,10 +248,10 @@ namespace ODE_solver
     //==============================================================================================
     int ODE_Solver_Solve_history_PDE_ODE_OAE(double zs, double zend,
                                              double Dz_in, double Dz_max,
-                                             ODE_solver_Solution &Sz, 
+                                             ODE_solver_Solution &Sz,
                                              ODE_Solver_data &ODE_Solver_info,
                                              int nODE, int nOAE, int setmaxorder=5);
-    
+
     //----------------------------------------------------------------------------------------------
     // version with overshooting allow until z == zcrit (if zcrit==zend --> no overshooting)
     //----------------------------------------------------------------------------------------------

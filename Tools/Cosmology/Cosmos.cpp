@@ -97,9 +97,9 @@ Photoionization_cross_section_SH LycHeII(1, 0, 2, const_malpha_mp);
 Hubble :: Hubble(){ loaded=pointer=0; mem_index_Hz=-10; ext_Hptr=NULL; }
 
 Hubble :: Hubble(const vector<double> &z, const vector<double> &Hz)
-{ 
+{
     loaded=pointer=0; mem_index_Hz=-10; ext_Hptr=NULL;
-    init(z, Hz); 
+    init(z, Hz);
 }
 
 Hubble :: Hubble(double (*Hptr)(const double *))
@@ -112,56 +112,56 @@ Hubble :: ~Hubble(){ if(loaded) clear(); }
 //========================================================================================
 void Hubble :: init(const double *z, const double *Hz, const int nz)
 {
-    vector<double> lz(nz), lHz(nz);  
-    
+    vector<double> lz(nz), lHz(nz);
+
     // check ordering
-    if(z[0]<z[1]) 
+    if(z[0]<z[1])
     {
         if(z[0]==0) lz[0]=log(1.0e-10);
         else lz[0]=log(z[0]);
-        
-        zmin=exp(lz[0]); 
+
+        zmin=exp(lz[0]);
         zmax=z[nz-1];
-        
-        for(int k=1; k<nz; k++) 
+
+        for(int k=1; k<nz; k++)
         {
             lz[k]=log(z[k]);
-            lHz[k]=log(Hz[k]);            
+            lHz[k]=log(Hz[k]);
         }
     }
-    else 
+    else
     {
         if(z[nz-1]==0) lz[0]=log(1.0e-10);
         else lz[0]=log(z[nz-1]);
-        
-        zmin=exp(lz[0]); 
+
+        zmin=exp(lz[0]);
         zmax=z[0];
-        
-        for(int k=1; k<nz; k++) 
+
+        for(int k=1; k<nz; k++)
         {
             lz[k]=log(z[nz-1-k]);
-            lHz[k]=log(Hz[nz-1-k]);            
+            lHz[k]=log(Hz[nz-1-k]);
         }
     }
-    
-    if(mem_index_Hz==-10) 
+
+    if(mem_index_Hz==-10)
         mem_index_Hz=calc_spline_coeffies_JC(nz, &lz[0], &lHz[0], "Hubble:: Hz");
-    
+
     else update_spline_coeffies_JC(mem_index_Hz, nz, &lz[0], &lHz[0], "Hubble:: Hz");
-    
+
     loaded=1;
     lz.clear();
     lHz.clear();
-    
+
     return;
 }
 
 void Hubble :: init(const vector<double> &z, const vector<double> &Hz)
 {
     int nz=z.size();
-    
+
     init(&z[0], &Hz[0], nz);
-    
+
     return;
 }
 
@@ -175,10 +175,10 @@ void Hubble :: init(double (*Hptr)(const double *))
 void Hubble :: clear()
 {
     if(mem_index_Hz!=-10) free_spline_JC(mem_index_Hz);
-    loaded=pointer=0; 
+    loaded=pointer=0;
     mem_index_Hz=-10;
     ext_Hptr=NULL;
-    
+
     return;
 }
 
@@ -186,18 +186,18 @@ bool Hubble :: check_limits(double z)
 {
     if(pointer) return 1;
     else if(loaded==1 && z>zmin && z<zmax) return 1;
-    
+
     return 0;
 }
 
 //========================================================================================
 double Hubble :: H(double z)
 {
-    if(pointer) return ext_Hptr(&z); 
+    if(pointer) return ext_Hptr(&z);
     else if(loaded) return exp(calc_spline_JC(log(z), mem_index_Hz, " Hubble:: H(z)"));
-        
+
     cerr << " Hubble:: Hubble was not initialized " << endl;
-    
+
     return 0;
 }
 //========================================================================================
@@ -216,29 +216,29 @@ double Hubble :: H(double z)
 void Cosmos :: init(const parameters &pars)
 {
     h100=pars.h100; T_CMB0=pars.T0; Y_p=pars.Yp; Nnu=pars.Nnu;
-    
+
     O_m=pars.Omega_m; O_b=pars.Omega_b; O_L=pars.Omega_L, O_k=pars.Omega_k;
 
     //====================================================================================
     // compute Omega_L assuming Omega_tot=1.0 if requested
     //====================================================================================
     if(O_L<=0.0) O_L=1.0-O_m-O_k-calc_Orel(T_CMB0, Nnu, h100);
-    
+
     set_initials(Nnu);
 
     //====================================================================================
     // for Xe-spline interpolations...
     //====================================================================================
     calc_dependent_consts();
- 
+
     splines_are_charged=0;
-    
-    //RF_hPlanck  =6.62606876E-34;      // Planck's constant [Js]    
-    //RF_kBoltz   =1.3806503E-23;       // Boltzman's constant [J/K] 
-    //RF_mElect   =9.10938188E-31;      // Electron mass [kg]  
-    RF_hPlanck  =const_h*1.0e-7;      // Planck's constant [Js]    
-    RF_kBoltz   =const_kB_J;          // Boltzman's constant [J/K] 
-    RF_mElect   =const_me_gr*1.0e-3;  // Electron mass [kg]        
+
+    //RF_hPlanck  =6.62606876E-34;      // Planck's constant [Js]
+    //RF_kBoltz   =1.3806503E-23;       // Boltzman's constant [J/K]
+    //RF_mElect   =9.10938188E-31;      // Electron mass [kg]
+    RF_hPlanck  =const_h*1.0e-7;      // Planck's constant [Js]
+    RF_kBoltz   =const_kB_J;          // Boltzman's constant [J/K]
+    RF_mElect   =const_me_gr*1.0e-3;  // Electron mass [kg]
 
     //====================================================================================
     // to set default model for varying consts [JC]
@@ -261,28 +261,28 @@ void Cosmos :: init(const parameters &pars)
 void Cosmos :: init_Hubble(const vector<double> &z, const vector<double> &Hz)
 {
     loaded_Hz.init(z, Hz);
-    
+
     return;
 }
 
 void Cosmos :: init_Hubble(const double *z, const double *Hz, const int nz)
 {
     loaded_Hz.init(z, Hz, nz);
-    
+
     return;
 }
 
 void Cosmos :: init_Hubble(double (* Hptr)(const double *))
 {
     loaded_Hz.init(Hptr);
-    
+
     return;
 }
 
 //========================================================================================
 Cosmos :: Cosmos(){ splines_are_charged=0; reset_sigT_function(); }
 Cosmos :: Cosmos(const parameters &pars)
-{ 
+{
     splines_are_charged=0;
     init(pars);
 }
@@ -299,7 +299,7 @@ Cosmos :: ~Cosmos()
 void Cosmos :: set_initials(double Nnuval)
 {
     g_rel=1.0+Nnuval*(7.0/8.0)*pow(4.0/11.0, 4.0/3.0);
-    
+
     // parameters for recombination history
     n_Xe=6000;
     zsRe=2.5e+4;
@@ -317,17 +317,17 @@ void Cosmos :: init_splines()
 
 void Cosmos :: calc_dependent_consts()
 {
-    h2=h100*h100; H0=100.0*h100*(1.0e+3*1.0e+2)/const_Mpc;  // H = h *100 * km/s/Mpc 
-                                                            //   = h *100 * 10^5  cm/s/Mpc  
+    h2=h100*h100; H0=100.0*h100*(1.0e+3*1.0e+2)/const_Mpc;  // H = h *100 * km/s/Mpc
+                                                            //   = h *100 * 10^5  cm/s/Mpc
     T27=T_CMB0/2.7; Theta_CMB0=TtoTheta(T_CMB0); Theta27=T27;
 
-    rho_c=3.0*pow(H0, 2)/(8.0*PI*const_G);                  //  1.87882e-29 h2    g cm^-3  
+    rho_c=3.0*pow(H0, 2)/(8.0*PI*const_G);                  //  1.87882e-29 h2    g cm^-3
 
     rho_g=PI*PI/15.0*const_kB*T_CMB0                        //  4.47378e-34 T27^4 g cm^-3
           *pow(const_kB*T_CMB0/(const_hbar*const_cl), 3)/pow(const_cl, 2);
 
     rho_g_gr=rho_g/const_me_gr;
-    
+
     // relativistic contributions
     O_g=rho_g/rho_c; O_gh2=O_g*h2;
     O_rel=O_g*g_rel; O_relh2=O_rel*h2;
@@ -365,21 +365,21 @@ int Cosmos :: recombination_history(int nzpts, double zstart, double zend,
     if(Cosmos_mess_flag>=2)
     {
         cout << "\n Cosmos :: recombination_history: " << endl;
-        cout << " running recombination_history with the following parameters: " << endl;   
-        
+        cout << " running recombination_history with the following parameters: " << endl;
+
         cout << " zs: " << Rec.zstart << "\t ze: " << Rec.zend
              << "\t nzpts: " << nzpts << endl;
         cout << " Y_p: " << Y_p << "\t TCMB: " << T_CMB0 << endl;
         cout << " Omega_m: " << O_m << "\t Omega_b: " << O_b
              << "\n Omega_L: " << O_L << "\t Omega_k: " << O_k << endl;
-        cout << " Omega_gamma h2: " << O_gh2 << "\t Omega_rel h2: " << O_relh2 
+        cout << " Omega_gamma h2: " << O_gh2 << "\t Omega_rel h2: " << O_relh2
              << " Nnu= " << Nnu << endl;
         cout << " Hubble constant in units of 100 km s-1 Mpc-1: " << h100 << endl;
         cout << " Fudge factor for H recombination: " << Rec.F << endl;
         cout << " DM-annihilation " << Rec.f_ann << endl;
         cout << " Chluba & Thomas correction function: " << Rec.include_CF << endl;
     }
-    
+
     // call with hubble function of cosmology object!
     GSL_cosmosptr=this;
     Recfastpp_Cosmology::set_H_pointer(Hfunction);
@@ -388,7 +388,7 @@ int Cosmos :: recombination_history(int nzpts, double zstart, double zend,
 
     Recfastpp_Cosmology::reset_H_pointer();
     GSL_cosmosptr=NULL;
-    
+
     return 0;
 }
 
@@ -489,8 +489,8 @@ int Cosmos :: calc_coeff_X_spline(int M, double zstart, double zend)
 // local spline-functions
 //========================================================================================
 void Cosmos :: check_splines()
-{   
-    if(splines_are_charged) return; 
+{
+    if(splines_are_charged) return;
     else throw_error("Cosmos::check_splines", "recombination splines are not set.", 1);
 }
 
@@ -504,15 +504,15 @@ void Cosmos :: clear_splines()
     free_spline_JC(memindex_rho);
 }
 
-double Cosmos :: calc_spline(double z, int memindex)    
-{   
-    check_splines(); 
-    return calc_spline_JC(z, memindex, " Cosmos::calc_spline "); 
+double Cosmos :: calc_spline(double z, int memindex)
+{
+    check_splines();
+    return calc_spline_JC(z, memindex, " Cosmos::calc_spline ");
 }
 double Cosmos :: calc_spline_log(double z, int memindex)
-{ 
-    check_splines(); 
-    return exp(calc_spline_JC(z, memindex, " Cosmos::calc_spline_log ")); 
+{
+    check_splines();
+    return exp(calc_spline_JC(z, memindex, " Cosmos::calc_spline_log "));
 }
 
 //========================================================================================
@@ -543,7 +543,7 @@ void Cosmos :: display_cosmology()
          << "--------------------------------------------*" << endl;
     cout << "*------------------------------------------------"
          << "------------------------------------------*\n" << endl;
-    
+
     return;
 }
 
@@ -553,13 +553,13 @@ void Cosmos :: dump_cosmology(string filename)
     ofstream f;
     f.open(filename.c_str());
     f.precision(8);
-    
+
     f << " Y_p: " << Y_p << "\t fHe: " << fHe() << "\t TCMB: " << T_CMB0 << endl;
     f << " Omega_m   : " << O_m   << "\t Omega_b   : " << O_b
       << "\t Omega_L   : " << O_L   << "\t Omega_k   : " << O_k << endl;
     f << " Omega_m h2: " << O_mh2 << "\t Omega_b h2: " << O_bh2
       << "\t Omega_L h2: " << O_Lh2 << "\t Omega_k h2: " << O_kh2 << endl;
-    f << " Omega_gamma h2: " << O_gh2 << "\t Omega_rel h2: " << O_relh2 
+    f << " Omega_gamma h2: " << O_gh2 << "\t Omega_rel h2: " << O_relh2
       << "\t Nnu= " << Nnu << endl;
     f << " Hubble constant in units of 100 km s^-1 Mpc^-1: " << h100
       << " 1Mpc= " << const_Mpc << " cm " << endl;
@@ -575,24 +575,24 @@ void Cosmos :: dump_cosmology(string filename)
 //========================================================================================
 double Cosmos :: H(double z)
 {
-    if(loaded_Hz.check_limits(z)) return loaded_Hz.H(z); 
-    
+    if(loaded_Hz.check_limits(z)) return loaded_Hz.H(z);
+
     //====================================================================================
     // This is equivalent with Seager 2000 ApJSS 128
-    // return H0*sqrt(O_L+zp1*zp1*(O_k+zp1*O_m*(1.0+zp1/(1.0+z_eq)))); 
+    // return H0*sqrt(O_L+zp1*zp1*(O_k+zp1*O_m*(1.0+zp1/(1.0+z_eq))));
     // (Seager 2000 ApJSS 128)
     //====================================================================================
     double zp1=1.0+z;
-    return H0*sqrt(O_L+zp1*zp1*(O_k+zp1*(O_m+O_rel*zp1)));       
+    return H0*sqrt(O_L+zp1*zp1*(O_k+zp1*(O_m+O_rel*zp1)));
 }
 
 //========================================================================================
 // cosmological time
 //========================================================================================
 double dtdz_GSL(double logz, void *p)
-{ 
+{
     Cosmos *c =(Cosmos *) p;
-    double zz=exp(logz); 
+    double zz=exp(logz);
     return -zz*c->dt_dz(zz-1.0);
 }
 
@@ -600,8 +600,8 @@ double Cosmos :: t(double z)
 {
     double epsInt=1.0e-12, epsabs=0.0, a=log(1.0+z), b=log(1.0+1.0e+15), r=0.0;
     void *p=this;
-    
-    r=Integrate_gk_GSL(6, a, b, epsInt, epsabs, dtdz_GSL, p);  
+
+    r=Integrate_gk_GSL(6, a, b, epsInt, epsabs, dtdz_GSL, p);
 
     return r;
 }
@@ -621,21 +621,21 @@ double func_compute_time2z(double *l1z, void *p)
 double Cosmos :: t_to_z(double t)
 {
     if(t>=Cosmos::t(0.0)) return 0.0;
-    
+
     Search_Data_time_to_z d={t, this};
     double lz1=log(1.0), lz2=log(1.0+1.0e+15), lzacc=1.0e-8;
     void *p=&d;
-    
+
     return exp(find_root_brent(func_compute_time2z, p, lz1, lz2, lzacc, "t_to_z"))-1.0;
 }
 
 //========================================================================================
 // Spitzer formula
 //========================================================================================
-double Cosmos :: t_ep(double z)                                                
-{ 
+double Cosmos :: t_ep(double z)
+{
     return t_eg(z)*sqrt(PI/2.0)*const_mp/(20.0*const_me)*(1.0-Y_p/2.0)
-                  /(1.0-Y_p)*pow(TCMB(z)*(1.0+const_me/const_mp), 1.5); 
+                  /(1.0-Y_p)*pow(TCMB(z)*(1.0+const_me/const_mp), 1.5);
 }
 
 //========================================================================================
@@ -644,9 +644,9 @@ double Cosmos :: t_ep(double z)
 struct Integral_Info{ Cosmos *c; double var; };
 
 double dE_GSL(double logz, void *p)
-{ 
+{
     Integral_Info *d =(Integral_Info *) p;
-    double z1=exp(logz); 
+    double z1=exp(logz);
     return -z1*pow(z1, d->var)*d->c->dt_dz(z1-1.0);
 }
 
@@ -668,24 +668,24 @@ double Cosmos :: SahaBoltz_HeIII(double T, double fE, double fm)
     // HeII ionization energy in [J] --> nu = 1.315817072 10^16 Hz
     //double RF_EionHeII =8.7186944e-18;
     double RF_EionHeII =4.0*const_EH_inf_ergs*1.0e-7/(1.0+const_me_malp);
-    
+
     double c1 = 2.0*PI*RF_mElect*fm/(1.0+const_me_malp)*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
     double NHm3=NH(Ttoz(T))*1.0e+6;
     double g = pow(c1, 1.5)*exp(-RF_EionHeII*fE/(RF_kBoltz*T))/NHm3, d=1.0+fHe()-g;
     double Xe= 0.5*(d + sqrt(d*d + 4.0*g*(1.0+2.0*fHe())));
-    
+
     return Xe;
 }
 
 double Cosmos :: SahaBoltz_HeII(double T, double fE, double fm)
 {
     double RF_EionHeI  =3.93933e-18;         // HeI ionization energy in [J]
-    
+
     double c1 = 2.0*PI*RF_mElect*fm/(1.0+const_me_malp)*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
     double NHm3=NH(Ttoz(T))*1.0e+6;
     double g = 4.0*pow(c1, 1.5)*exp(-RF_EionHeI*fE/(RF_kBoltz*T))/NHm3, d=1.0-g;
     double Xe= 0.5*(d + sqrt(d*d + 4.0*g*(1.0+fHe())));
-    
+
     return Xe;
 }
 
@@ -696,14 +696,14 @@ double Cosmos :: SahaBoltz_HeII1s(double T, double fE, double fm)
 {
     double RF_EionHeI  =3.93933e-18;         // HeI ionization energy in [J]
     double RF_EionHeII =4.0*const_EH_inf_ergs*1.0e-7/(1.0+const_me_malp);
-    
+
     double c1 = 2.0*PI*RF_mElect*fm/(1.0+const_me_malp)*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
     double NHm3=NH(Ttoz(T))*1.0e+6;
     double gHeI  = 4.0*pow(c1, 1.5)*exp(-RF_EionHeI *fE/(RF_kBoltz*T))/NHm3;
     double gHeII =     pow(c1, 1.5)*exp(-RF_EionHeII*fE/(RF_kBoltz*T))/NHm3;
     double Xe=Xe_Seager(Ttoz(T));
     double XHeI1s=fHe()*gHeI*Xe/(gHeI*(Xe+gHeII)+Xe*Xe);
-    
+
     return XHeI1s;
 }
 
@@ -718,7 +718,7 @@ double Cosmos :: SahaBoltz_HeI1s(double T, double fE, double fm)
     double gHeII =     pow(c1, 1.5)*exp(-RF_EionHeII*fE/(RF_kBoltz*T))/NHm3;
     double Xe=Xe_Seager(Ttoz(T));
     double XHeI1s=fHe()*Xe*Xe/(gHeI*(Xe+gHeII)+Xe*Xe);
-    
+
     return XHeI1s;
 }
 
@@ -727,13 +727,13 @@ double Cosmos :: SahaBoltz_HI1s(double T, double fE, double fm)
     // HI ionization energy in [J]
     //double RF_EionHI   =2.17869e-18;
     double RF_EionHI   =const_EH_inf_ergs*1.0e-7/(1.0+const_me_mp);
-    
+
     double c1 = 2.0*PI*RF_mElect*fm/(1.0+const_me_mp)*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
     double NHm3=NH(Ttoz(T))*1.0e+6;
     double g = pow(c1, 1.5)*exp(-RF_EionHI*fE/(RF_kBoltz*T))/NHm3;
     double Xe=Xe_Seager(Ttoz(T));
     double X1s=Xe/(Xe+g);
-    
+
     return X1s;
 }
 
@@ -745,7 +745,7 @@ double Cosmos :: SahaBoltz_HI1s(double T, double fE, double fm)
 double Cosmos :: XeSaha_corr(double z, double fE, double fm)
 {
     if(z<3000.0) return 0.0;
-    
+
     double T=TCMB(z);
     double RF_EionHI   =const_EH_inf_ergs*1.0e-7/(1.0+const_me_mp);
     double RF_EionHeI  =3.93933e-18;         // HeI ionization energy in [J]
@@ -753,21 +753,21 @@ double Cosmos :: XeSaha_corr(double z, double fE, double fm)
 
     double c1 = 2.0*PI*RF_mElect*fm*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
     double NHm3=NH(z)*1.0e+6;
-    
+
     double gHI   =     pow(c1/(1.0+const_me_mp  ), 1.5)*exp(-RF_EionHI  *fE/(RF_kBoltz*T))/NHm3;
     double gHeI  = 4.0*pow(c1/(1.0+const_me_malp), 1.5)*exp(-RF_EionHeI *fE/(RF_kBoltz*T))/NHm3;
     double gHeII =     pow(c1/(1.0+const_me_malp), 1.5)*exp(-RF_EionHeII*fE/(RF_kBoltz*T))/NHm3;
-    
+
     double Xe=Xe_Seager(z);  // this is Xe^(0)
-    
+
     // compute correction terms
     double h1=gHI/(gHI+Xe);
     double h2=fHe()*gHeI*(2.0*gHeII+Xe)/(gHeI*(gHeII+Xe)+Xe*Xe);
     double D1=Xe-h1-h2;
-    
+
     double g1=h1/(gHI+Xe);
     double g2=fHe()*gHeI*(gHeI*gHeII+(4.0*gHeII+Xe)*Xe)/pow(gHeI*(gHeII+Xe)+Xe*Xe, 2);
-    
+
     return D1*(1.0-(g1+g2)*(1.0-(g1+g2)));
 }
 
@@ -811,12 +811,12 @@ int Cosmos :: recombine_using_Recfast_system(int nzpts, double zi, double ze,
     Rec.npts=nzpts; Rec.zstart=zi; Rec.zend=ze;
     Rec.f_ann=fDM;
     Rec.include_CF=0;
-    
+
     if(Cosmos_mess_flag>=2)
     {
         cout << "\n Cosmos :: recombination_history: " << endl;
         cout << " running recombination_history with the following parameters: " << endl;
-        
+
         cout << " zs: " << Rec.zstart << "\t ze: " << Rec.zend
              << "\t nzpts: " << nzpts << endl;
         cout << " Y_p: " << Y_p << "\t TCMB: " << T_CMB0 << endl;
@@ -833,16 +833,16 @@ int Cosmos :: recombine_using_Recfast_system(int nzpts, double zi, double ze,
              << RFSol.XHeI[0] << " " << RFSol.XHeII[0] << " " << RFSol.XHeIII[0] << " "
              << RFSol.Xe[0] << " " << RFSol.TM[0] << endl << endl;
     }
-    
+
     // call with hubble function of cosmology object!
     GSL_cosmosptr=this;
     Recfastpp_Cosmology::set_H_pointer(Hfunction);
-    
+
     Xe_frac_rescaled(CosmoRF, Rec, RFSol);
 
     Recfastpp_Cosmology::reset_H_pointer();
     GSL_cosmosptr=NULL;
-    
+
     return 0;
 }
 
@@ -853,9 +853,9 @@ int Cosmos :: recombine_using_Recfast_system(int nzpts, double zi, double ze,
 double eff_fact_pol=16.0/15.0;
 
 double dr_s_GSL(double logz, void *p)
-{ 
+{
     Cosmos *c =(Cosmos *) p;
-    double z1=exp(logz), z=z1-1.0; 
+    double z1=exp(logz), z=z1-1.0;
     return z1*const_cl/c->H(z)*c->c_s(z);
 }
 
@@ -869,7 +869,7 @@ double Cosmos :: r_s(double z) // 'sound horizon'
 
 //====================================================================================
 double dk_D_GSL(double logz, void *p)
-{ 
+{
     Cosmos *c =(Cosmos *) p;
     double z1=exp(logz), z=z1-1.0;
     double R=c->R_bg(z);
@@ -883,7 +883,7 @@ double Cosmos :: k_D(double z) // 'damping wavenumber'
     void *p=this;
 
     r=Integrate_using_Patterson_adaptive(a, b, epsInt, epsabs, dk_D_GSL, p);
-    
+
     return sqrt(1.0/r);
 }
 
@@ -902,9 +902,9 @@ double Cosmos :: k_lambda(double z) // 'damping wavenumber' for magnetic stuff
 {
     double epsInt=1.0e-7, epsabs=0.0, a=log(z+1.0), b=log(1.0e+16), r=0.0;
     void *p=this;
-    
+
     r=Integrate_using_Patterson_adaptive(a, b, epsInt, epsabs, dk_lambda_GSL, p);
-    
+
     return sqrt(1.0/r);
 }
 
@@ -913,7 +913,7 @@ double Cosmos :: dkm2_D_deta(double z) // eta-derivative of 1/kD^2
 {
     double R=R_bg(z);
     double tau_d=dtau_deta(z);
-    
+
     return 1.0/(6.0*(1.0+R))*(R*R/(1.0+R)+eff_fact_pol)/tau_d;
 }
 
@@ -921,7 +921,7 @@ double Cosmos :: dkm2_D_dz(double z) // z-derivative of 1/kD^2
 {
     double R=R_bg(z);
     double tau_d=dtau_deta(z);
-    
+
     return const_cl/H(z)/(6.0*(1.0+R))*(R*R/(1.0+R)+eff_fact_pol)/tau_d;
 }
 
@@ -929,9 +929,9 @@ double Cosmos :: dkm2_D_dz(double z) // z-derivative of 1/kD^2
 // 'sound speed' of baryons
 //====================================================================================
 double Cosmos :: dTe_dz(double z)
-{ 
+{
     double dz=z*1.0e-6;
-    return ( Te(z+dz)-Te(z-dz) )/(2.0*dz); 
+    return ( Te(z+dz)-Te(z-dz) )/(2.0*dz);
 }
 
 double Cosmos :: c_sb(double z)
@@ -940,7 +940,7 @@ double Cosmos :: c_sb(double z)
     double mu_mol=const_mp_gr/(1.0-Y_p)/(1.0+fHe()+Xev);
     double Tb=Te(z);
     double cs2=const_kB*Tb/(const_cl*const_cl)/mu_mol;
-    
+
     cs2*=1.0+z/Tb/3.0*dTe_dz(z);  // Ma & Bertschinger 1995
 //    cs2*=1.0;                     // Lewis 2007 (10.1103/PhysRevD.76.063001), with Delta_Tg ~ 0
 //    cs2*=5.0/3.0;
@@ -948,12 +948,12 @@ double Cosmos :: c_sb(double z)
 
     return sqrt(cs2);
 }
-    
+
 double Cosmos :: k_eq()
 {
     // k_eq=(2 Om H0^2 a0/aeq)^0.5
     double a0_aeq=Get_O_m()/Get_O_r()-1.0;
-    
+
     return sqrt(2.0*Get_O_m()*a0_aeq)*Get_H0()/const_cl;
 }
 
@@ -1025,13 +1025,13 @@ double dtau_ff_GSL(double logz, void *p)
     Integral_Info *d =(Integral_Info *) p;
     double z=exp(logz)-1.0;
     double x=d->var;
-    
+
     double Thg=d->c->ThetaCMB(z);
     double Np=d->c->Np(z), NHeII=d->c->NHeII(z), NHeIII=d->c->NHeIII(z);
     double gff=( x<0.37 ? sqrt(3.0)/PI*log(2.25/x) : 1.0);
     double KBR=const_alpha/TWOPI*pow(const_lambdac, 3)/sqrt(3.0*TWOPI)/pow(Thg, 3.5)*gff*(Np+NHeII+4.0*NHeIII);
     double dtau_dt=1.0/d->c->t_eg(z);
-    
+
     return -(1.0+z)*dtau_dt*d->c->dt_dz(z)*KBR*(1.0-exp(-x))/pow(x, 3);
 }
 
@@ -1040,25 +1040,25 @@ double dtau_ff_GSL_e(double logz, void *p)
     Integral_Info *d =(Integral_Info *) p;
     double z=exp(logz)-1.0;
     double x=d->var;
-    
+
     double Thg=d->c->ThetaCMB(z);
     double The=Thg*d->c->Te_Tg(z);
     double Np=d->c->Np(z), NHeII=d->c->NHeII(z), NHeIII=d->c->NHeIII(z);
     //double yg=d->c->y_gamma(z, glob_ygzs);
     //double xe=x*Thg/The*exp(yg);
     double xe=x*Thg/The;
-    
+
     //if(z<=10.0){ Np=Ne=d->c->NH(z); The=d->c->ThetaCMB(3600.0); }
-    
+
     //double gff=( xe<0.37 ? sqrt(3.0)/PI*log( 2.25/xe ) : 1.0);                    // Hu1995
     double gff=1.0+log(1.0+exp(sqrt(3.0)/PI*( log(2.25/xe)+0.5*log(The) )+1.425));  // Draine 2011
     //double gff2=1.0+log(1.0+exp(sqrt(3.0)/PI*( log(1.125/xe)+0.5*log(The) )+1.425));// Draine 2011
     //double gffN=(Np+NHeII)*gff+4.0*NHeIII*gff2;
-    
+
     double KBR=const_alpha/TWOPI*pow(const_lambdac, 3)/sqrt(3.0*TWOPI)/pow(The, 3.5)*gff*(Np+NHeII+4.0*NHeIII);
     //double KBR=const_alpha/TWOPI*pow(const_lambdac, 3)/sqrt(3.0*TWOPI)/pow(The, 3.5)*gffN;
     double dtau_dt=1.0/d->c->t_eg(z);
-    
+
     //return -(1.0+z)*dtau_dt*d->c->dt_dz(z)*KBR/pow(xe, 2);
     return -(1.0+z)*dtau_dt*d->c->dt_dz(z)*KBR*(1.0-exp(-xe))/pow(xe, 3);
 }
@@ -1108,13 +1108,13 @@ double nu_ion_Lyc_HeII(){ return LycHeII.Get_nu_ionization(); }
 double Integrand_tau_Lyc(double lgzt, void *p)
 {
     Data_for_Integral *V=((Data_for_Integral *) p);
-    
+
     double zt=exp(lgzt)-1.0;
     // at zt = z --> nu_zt == nu_z; at zt>z --> nu_zt > nu_z
     double nu_zt = V->nu_z*(1.0+zt)/(1.0+V->z);
     double fac_z=V->Ni(zt, *V->cosm)/V->cosm->H(zt)/(1.0+zt);
     double sigma_nl=V->sigma(nu_zt);
-    
+
     return (1.0+zt)*const_cl*sigma_nl*fac_z;
 }
 
@@ -1130,7 +1130,7 @@ double tau_Lyc_func(double x, double z, double zs, Cosmos &cosm,
     IData.z=z; IData.nu_z=x*cosm.TCMB(z)/const_h_kb; IData.cosm=&cosm;
     void *p=&IData;
     double epsrel=1.0e-6, epsabs=1.0e-100;
-    
+
     // when is nu_c == nu_z * (1+zc)/(1+z) --> z_c = nu_c/nu_z*(1+z)-1
     //              == redshift at which current photon dropped below nuc
     double zmin=max(z, nu_ion()/IData.nu_z*(1.0+IData.z)-1.0);
@@ -1173,7 +1173,7 @@ double sigma_KN_sigT(double Omega)
 {
     double w=Omega;
     if(Omega<0.001) return 1.0-2.0*w+26.0*w*w/5.0-133.0*w*w*w/10.0+1144.0*w*w*w*w/35.0;
-        
+
     return (-3.0*((-2.0*w*(2.0 + w*(1.0 + w)*(8.0 + w)))/pow(1.0 + 2.0*w, 2) +
                 (2.0 - (-2.0 + w)*w)*log(1.0 + 2.0*w)))/(8.0*pow(w,3));
 }
@@ -1216,7 +1216,7 @@ double Cosmos :: tau_KN(double x, double z)
     Data_for_Integral_KN D;
     D.cosm=this;
     D.xi=x;
-    
+
     double epsInt=1.0e-5, epsabs=0.0, i=log(1.0), f=log(1.0+z);
     return Integrate_using_Patterson_adaptive(i, f, epsInt, epsabs, dtauKN_dz_GSL, &D);
 }
@@ -1238,7 +1238,7 @@ double func_compute_x_abs(double *lxabs, void *p)
 {
     Search_Data *d=((Search_Data *)p);
     double x=exp(*lxabs);
-    
+
     // free-free
     //double G=d->c->tau_ff(x, d->z); //+1.2e-21*pow(1.0+d->val, 3)*exp(-2.0*x)/x/x;
     // Ly-c
@@ -1247,18 +1247,18 @@ double func_compute_x_abs(double *lxabs, void *p)
     //double sr2yg=sqrt(2.0*d->c->y_gamma(0.0, d->val));
     //double F=Dawson_Int(sr2yg);
     //double G=0*d->c->tau_ff(x, d->val)+1.9e-6*(sr2yg-F)/x/x;
-    
+
     return G/d->val-1.0;
 }
 
 double Cosmos :: compute_x_abs(double z, double xmin, double xmax, double tauval)
 {
     if(xmin>=xmax) return compute_x_abs(z, tauval);
-    
+
     Search_Data d={z, 0, tauval, this};
     void *p=&d;
     double lx1=log(xmin), lx2=log(xmax), lxacc=1.0e-4;
-    
+
     return exp(find_root_brent(func_compute_x_abs, p, lx1, lx2, lxacc,
                                "compute_x_abs"));
 }
@@ -1275,7 +1275,7 @@ double func_compute_z_abs(double *lzabs, void *p)
 {
     Search_Data *d=((Search_Data *)p);
     double z1=exp(*lzabs), z=z1-1.0;
-    
+
     // Compton scattering
     //double G=d->c->tau_KN(d->x, z);
     double G=d->c->tau_KN_all(d->x, z);
@@ -1286,11 +1286,11 @@ double func_compute_z_abs(double *lzabs, void *p)
 double Cosmos :: compute_z_abs(double x, double zmin, double zmax, double tauval)
 {
     if(zmin>=zmax) return compute_z_abs(x, tauval);
-    
+
     Search_Data d={0, x, tauval, this};
     void *p=&d;
     double lz1=log(1.0+zmin), lz2=log(1.0+zmax), lzacc=1.0e-4;
-    
+
     return exp(find_root_brent(func_compute_z_abs, p, lz1, lz2, lzacc, "compute_z_abs"))-1.0;
 }
 
@@ -1309,7 +1309,7 @@ double func_compute_x_h_low(double *lxabs, void *p)
     //double G=d->c->tau_ff(x, d->z)+1.2e-21*pow(1.0+d->z, 3)*exp(-2.0*x)/x/x;
     double Gt=d->c->tau_ff(x, d->z);
     double Gy=d->c->y_gamma(0.0, d->z);
-    
+
     return 2.0*Gy/Gt-1.0;
 }
 
@@ -1318,7 +1318,7 @@ double Cosmos :: compute_x_h_low(double z)
     Search_Data d={z, 0, 0, this};
     void *p=&d;
     double lx1=log(1.0e-10), lx2=log(1.0), lxacc=1.0e-8;
-    
+
     return exp(find_root_brent(func_compute_x_h_low, p, lx1, lx2, lxacc,
                                "compute_x_h_low"));
 }
@@ -1335,7 +1335,7 @@ double func_compute_x_h_high(double *lxi, void *p)
     double beta=1.0/(1.0+x*x*y/(1.0+x*y));
     //    double alpha=(3.0-2.0*exp(-x))/sqrt(1.0+x*y);
     //    double beta=1.0/(1.0+x*y*( 1.0-exp(-x) ));
-    
+
     return exp(y*(alpha+beta))/(1.0+x*y)-1.0;
 }
 
@@ -1344,7 +1344,7 @@ double Cosmos :: compute_x_h_high(double z)
     Search_Data d={z, 0, 0, this};
     void *p=&d;
     double lx1=log(1.0e-10), lx2=log(100.0), lxacc=1.0e-8;
-    
+
     return exp(find_root_brent(func_compute_x_h_high, p, lx1, lx2, lxacc,
                                "compute_x_h_high"));
 }
@@ -1399,7 +1399,7 @@ double Cosmos::Drho_rho_dec_int(double Gamma_dec, double ze)
     double z_end=max(ze, t_to_z(10.0/Gamma_dec));
     double epsInt=1.0e-12, epsabs=0.0, a=log(1.0+z_end), b=log(1.0+1.0e+15), r=0.0;
     void *p=&d;
-    
+
     r=Integrate_gk_GSL(6, a, b, epsInt, epsabs, dDrho_rho_dec_int_GSL, p);
 
     return r;
@@ -1428,7 +1428,7 @@ double Cosmos::PI_barI_int(double Gamma_dec, double zs, double ze)
     void *p=&d;
 
     r=Integrate_gk_GSL(6, a, b, epsInt, epsabs, dPI_barI_int_GSL, p);
-    
+
     return r;
 }
 
@@ -1462,7 +1462,7 @@ double dE_dt_Compton(double Ekin_eV, double z, Cosmos &cosm)
     double mec2_eV=const_me*1.0e+3;
     double gamma=1.0+Ekin_eV/mec2_eV;
     double eta=sqrt(gamma*gamma-1.0);
-    
+
     return 4.0/3.0*const_cl*const_sigT*eta*eta*mec2_eV*cosm.rho_g_1_cm3(z);
 }
 
@@ -1493,37 +1493,37 @@ double dE_dt_coll_ion_HI(double Ekin_eV, double z, Cosmos &cosm)
     double gamma=1.0+Ekin_eV/mec2_eV;
     double eta=sqrt(gamma*gamma-1.0);
     double beta=eta/gamma;
-    
+
     double sig=sig_ci(Ekin_eV, 13.6, 22.8, -12.0, 1.9, -22.6);
-    
+
     return const_cl*sig*beta*cosm.N1s(z)*(Ekin_eV-13.6);
 }
 
 double dE_dt_coll_ion_HeI(double Ekin_eV, double z, Cosmos &cosm)
 {
     if(Ekin_eV<24.6) return 0.0;
-    
+
     double mec2_eV=const_me*1.0e+3;
     double gamma=1.0+Ekin_eV/mec2_eV;
     double eta=sqrt(gamma*gamma-1.0);
     double beta=eta/gamma;
-    
+
     double sig=sig_ci(Ekin_eV, 24.6, 17.8, -11.0, 7.0, -23.2);
-    
+
     return const_cl*sig*beta*cosm.NHeI1s(z)*(Ekin_eV-24.6);
 }
 
 double dE_dt_coll_ion_HeII(double Ekin_eV, double z, Cosmos &cosm)
 {
     if(Ekin_eV<54.4) return 0.0;
-    
+
     double mec2_eV=const_me*1.0e+3;
     double gamma=1.0+Ekin_eV/mec2_eV;
     double eta=sqrt(gamma*gamma-1.0);
     double beta=eta/gamma;
-    
+
     double sig=sig_ci(Ekin_eV, 54.4, 14.4, -5.6, 1.9, -13.3);
-    
+
     return const_cl*sig*beta*cosm.NHeII1s(z)*(Ekin_eV-54.4);
 }
 
@@ -1536,9 +1536,9 @@ double func_compute_loss_Compton_Coll_ion(double *lE, void *p)
     double dE_ic=dE_dt_coll_ion_HI(Ekin, d->z, *d->c)
                 +dE_dt_coll_ion_HeI(Ekin, d->z, *d->c)
                 +dE_dt_coll_ion_HeII(Ekin, d->z, *d->c);
-    
+
     double dE_ee=dE_dt_ee(Ekin, d->z, *d->c);
-    
+
     //return dE_CS-(dE_ic+dE_ee);
     return dE_ic-dE_ee;
 }
@@ -1548,7 +1548,7 @@ double Cosmos :: compute_loss_Compton_Coll_ion(double z, double Emin, double Ema
     Search_Data d={z, 0, 0, this};
     void *p=&d;
     double lE1=log(Emin), lE2=log(Emax), lEacc=1.0e-5;
-    
+
     return exp(find_root_brent(func_compute_loss_Compton_Coll_ion, p, lE1, lE2, lEacc,
                                "compute_loss_Compton_Coll_ion"));
 }
@@ -1558,7 +1558,7 @@ double func_compute_photon_energy_non_thermal(double *lEg, void *p)
 {
     Search_Data *d=((Search_Data *)p);
     double Omega=exp(*lEg)/(const_me*1.0e+3);
-    
+
     return d->val + DE_per_scat_KN(Omega);
 }
 
@@ -1569,7 +1569,7 @@ double Cosmos :: compute_photon_energy_non_thermal(double z, double Emin, double
     Search_Data d={z, 0, Ekin, this};
     void *p=&d;
     double lE1=log(Ekin), lE2=log(2.0e+9), lEacc=1.0e-5;
-    
+
     return exp(find_root_brent(func_compute_photon_energy_non_thermal, p, lE1, lE2, lEacc,
                                "compute_photon_energy_non_thermal"));
 }
