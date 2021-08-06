@@ -36,8 +36,6 @@
 using namespace std;
 using namespace ODE_solver;
 
-// Test commit
-
 //============================================================================//
 //====================== Questionable Global Variables =======================//
 //============================================================================//
@@ -88,12 +86,12 @@ void power_spectrum::set_power_spectrum(double nS_in, double n_run_in, double k0
     A_zeta = A_zeta_in;
 }
 
-void power_spectrum::set_power_spectrum(Parameters_from_initfile params)
+void power_spectrum::set_power_spectrum(Parameters_from_initfile *params)
 {
-    nS = params.SPDE_pars.def_PDE_vars.A0;
-    n_run = params.SPDE_pars.def_PDE_vars.nS;
-    k0_Mpc = params.SPDE_pars.def_PDE_vars.nrun;
-    A_zeta = params.SPDE_pars.def_PDE_vars.k0;
+    nS = params->SPDE_pars.def_PDE_vars.A0;
+    n_run = params->SPDE_pars.def_PDE_vars.nS;
+    k0_Mpc = params->SPDE_pars.def_PDE_vars.nrun;
+    A_zeta = params->SPDE_pars.def_PDE_vars.k0;
 }
 
 double power_spectrum::eval(double k)
@@ -114,17 +112,17 @@ Anisotropies::Anisotropies()
     init_splines();
 }
 
-Anisotropies::Anisotropies(Parameters_from_initfile params, double k_in, Cosmos *cosm_ptr_in)
+Anisotropies::Anisotropies(Parameters_from_initfile *params, double k_in, Cosmos *cosm_ptr_in)
 {
-    n_Nu = params.lmax; n_gamma = params.lmax; n_gamma_P = params.lmax;
+    n_Nu = params->lmax; n_gamma = params->lmax; n_gamma_P = params->lmax;
     n_rec = 0; n_mu = 0; n_y = 0;
     kv_Mpc = k_in;
     kv = kv_Mpc/const_Mpc;
     cosm_ptr = cosm_ptr_in;
     init_splines();
 
-    set_perturbation_mode(params.pertmode);
-    set_verbosity(params.verbosity);
+    set_perturbation_mode(params->pertmode);
+    set_verbosity(params->verbosity);
 }
 
 Anisotropies::Anisotropies(double k_in, Cosmos *cosm_ptr_in)
@@ -203,7 +201,7 @@ void Anisotropies::set_power_spectrum(double nS_in, double nrun_in, double k0_in
     P_zeta.set_power_spectrum(nS_in, nrun_in, k0_in, A_zeta_in);
 }
 
-void Anisotropies::set_power_spectrum(Parameters_from_initfile params)
+void Anisotropies::set_power_spectrum(Parameters_from_initfile *params)
 {
     P_zeta.set_power_spectrum(params);
 }
@@ -894,7 +892,7 @@ double Anisotropies::Snew_approx(double z, double k)
 
 //============================================================================//
 // Main solver function
-void Anisotropies::solve_anisotropy(vector<double> zoutput, vector<Aniso_solution_data> &data_out)
+void Anisotropies::solve_anisotropy(vector<double> zoutput, vector<Aniso_solution_data> *data_out)
 {
     cout << " Computing solution for k= " << kv_Mpc << " Mpc^-1 " << endl;
 
@@ -936,7 +934,7 @@ void Anisotropies::solve_anisotropy(vector<double> zoutput, vector<Aniso_solutio
                                           },
                                           num_jac);
 
-    data_out.push_back( Aniso_solution_data(&ODE_sol, this) );
+    data_out->push_back( Aniso_solution_data(&ODE_sol, this) );
 
     //==============================================================================================
     // Start main loop
@@ -955,7 +953,7 @@ void Anisotropies::solve_anisotropy(vector<double> zoutput, vector<Aniso_solutio
                                              neq, 0, solver_maxorder);
 
         // [TODO] [TKITE] can this be more efficient with pointers
-        data_out.push_back( Aniso_solution_data(&ODE_sol, this) );
+        data_out->push_back( Aniso_solution_data(&ODE_sol, this) );
 
         //================================================================================
         // Print information to screen
@@ -1365,7 +1363,7 @@ double Aniso_solution_data::Sac()
 }
 
 //==================================================================================================
-// Functions for Aniso_heating_controller
+// Functions for integrated_quantity_base
 //==================================================================================================
 integrated_quantity_base::integrated_quantity_base(vector<double> zvec_in,
                                                    Integral_data_k IDk_in,
@@ -1384,7 +1382,7 @@ void integrated_quantity_base::set_power_spectrum(double ns_in, double nrun_in, 
     P_zeta.set_power_spectrum(ns_in, nrun_in, k0_in, A_zeta_in);
 }
 
-void integrated_quantity_base::set_power_spectrum(Parameters_from_initfile params)
+void integrated_quantity_base::set_power_spectrum(Parameters_from_initfile *params)
 {
     P_zeta.set_power_spectrum(params);
 }
@@ -1768,17 +1766,22 @@ void Aniso_Snew_controller::integrated_outputs(string name)
 //==================================================================================================
 // Functions for Aniso_sing_controller
 //==================================================================================================
-Aniso_sing_controller::Aniso_sing_controller(vector<double> zvec_in, Cosmos *cosm_ptr_in, int mult_to_show)
+Aniso_sing_controller::Aniso_sing_controller(Parameters_from_initfile *params_in, Cosmos *cosm_ptr_in)
 {
-    zvec = zvec_in;
-    multipoles_to_show = mult_to_show;
     cosm_ptr = cosm_ptr_in;
+    params = params_in;
+
+    zvec.resize(params->zpts);
+    init_xarr(params->SPDE_pars.zs, params->SPDE_pars.ze, &zvec[0], params->zpts, 1, 0);
+
+    fill();
 }
 
-void Aniso_sing_controller::add_run(vector<Aniso_solution_data> entry, int index)
+void Aniso_sing_controller::fill()
 {
-    solution_data = entry;
-    return;
+    Anisotropies *Aniso = new Anisotropies(params, params->kmin, cosm_ptr);
+    Aniso->solve_anisotropy(zvec, &solution_data);
+    delete Aniso;
 }
 
 void Aniso_sing_controller::show()
@@ -1802,7 +1805,8 @@ string Aniso_sing_controller::get_data_sstream()
 void Aniso_sing_controller::create_output_file(string name)
 {
     ofstream ofile;
-    string fname = name + ".dat";
+    string fname = params->path + name + params->addname + ".dat";
+
     ofile.open(fname.c_str());
     if(!ofile) throw_error("CosmoTherm(Aniso_TKite)", "Unable to open output file " + fname, 1);
     ofile.precision(16);
@@ -1827,7 +1831,7 @@ void Aniso_sing_controller::analytic_approx_comp(string name)
     Aniso.kv = solution_data[0].get_k();
 
     ofstream ofile;
-    string fname = name + ".dat";
+    string fname = params->path + name + params->addname + ".dat";
     ofile.open(fname.c_str());
     if(!ofile) throw_error("CosmoTherm(Aniso_TKite)", "Unable to open output file " + fname, 1);
     ofile.precision(16);

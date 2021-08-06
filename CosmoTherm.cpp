@@ -630,25 +630,10 @@ int main(int narg, char *args[])
     else if(parameters.runmode=="Aniso_sing")
     {
         print_message(" Starting perturbation computation");
-
         parameters.path+="Aniso.";
-
-        // Even spacing in logz space
-        vector<double> zvec(parameters.zpts);
-        init_xarr(parameters.SPDE_pars.zs, parameters.SPDE_pars.ze, &zvec[0], parameters.zpts, 1, 0);
-
-        Anisotropies *Aniso = new Anisotropies(parameters, parameters.kmin, &cosmos);
-        Aniso_sing_controller *output_controller = new Aniso_sing_controller(zvec, &cosmos);
-
-        vector<Aniso_solution_data> solution_data;
-        Aniso->solve_anisotropy(output_controller->get_zvec(), solution_data);
-
-        // Add data to output controller
-        output_controller->add_run(solution_data, 0);
-        output_controller->create_output_file(parameters.path + "k." + parameters.addname);
-        output_controller->analytic_approx_comp(parameters.path + "analytic_k_" + parameters.addname);
-
-        delete Aniso;
+        Aniso_sing_controller *output_controller = new Aniso_sing_controller(&parameters, &cosmos);
+        output_controller->create_output_file();
+        output_controller->analytic_approx_comp();
         delete output_controller;
     }
 
@@ -675,7 +660,7 @@ int main(int narg, char *args[])
         // Create output controller object (Contains data and all output methods)
         Aniso_heating_controller output_controller(zvec, IDk, &cosmos);
         //Aniso_Snew_controller output_controller(zvec, IDk, &cosmos);
-        output_controller.set_power_spectrum(parameters);
+        output_controller.set_power_spectrum(&parameters);
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for ordered default(none), schedule(dynamic,1), shared(IDk, output_controller, cout, parameters, cosmos)
@@ -689,16 +674,16 @@ int main(int narg, char *args[])
 #pragma omp critical
 #endif
             {
-                Aniso=Anisotropies(parameters, IDk.kvals[i], &cosmos);
+                Aniso=Anisotropies(&parameters, IDk.kvals[i], &cosmos);
             }
-            Aniso.set_power_spectrum(parameters);
+            Aniso.set_power_spectrum(&parameters);
             Aniso.set_perturbation_mode(parameters.pertmode);
             Aniso.set_verbosity(parameters.verbosity);
 
             // Create output vector
             vector<Aniso_solution_data> solution_data;
             // Run simulation
-            Aniso.solve_anisotropy(output_controller.get_zvec(), solution_data);
+            Aniso.solve_anisotropy(output_controller.get_zvec(), &solution_data);
 
             // Add data to output controller
             output_controller.add_run(solution_data, i);
@@ -742,11 +727,11 @@ int main(int narg, char *args[])
         // Create output controller object (Contains data and all output methods)
         //Aniso_heating_controller output_controller(zvec, IDk, cosmos);
         Aniso_Snew_controller output_controller(zvec, IDk, &cosmos);
-        output_controller.set_power_spectrum(parameters);
+        output_controller.set_power_spectrum(&parameters);
 
          // Create Anisotropies object (contains solver methods)
-         Anisotropies Aniso = Anisotropies(parameters, 1.0, &cosmos);
-         Aniso.set_power_spectrum(parameters);
+         Anisotropies Aniso = Anisotropies(&parameters, 1.0, &cosmos);
+         Aniso.set_power_spectrum(&parameters);
          Aniso.set_perturbation_mode(parameters.pertmode);
          Aniso.set_verbosity(parameters.verbosity);
 
@@ -798,7 +783,7 @@ int main(int narg, char *args[])
 
         Aniso_heating_controller output_controller(zvec, IDk, &cosmos);
         //Aniso_Snew_controller output_controller(zvec, IDk, &cosmos);
-        output_controller.set_power_spectrum(parameters);
+        output_controller.set_power_spectrum(&parameters);
 
         output_controller.fill_with_TC(0);
         output_controller.integrated_outputs(parameters.path + "int." + parameters.addname);

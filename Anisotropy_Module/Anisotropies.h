@@ -81,7 +81,7 @@ struct power_spectrum
 
     void set_power_spectrum(double nS_in, double n_run_in, double k0_in, double A_zeta_in);
 
-    void set_power_spectrum(Parameters_from_initfile params);
+    void set_power_spectrum(Parameters_from_initfile *params);
 
     double eval(double k);
 };
@@ -143,14 +143,14 @@ public:
     Anisotropies();
     Anisotropies(Cosmos *cosm_ptr_in);
     Anisotropies(double k_in, Cosmos *cosm_ptr_in);
-    Anisotropies(Parameters_from_initfile params, double k_in, Cosmos *cosm_ptr_in);
+    Anisotropies(Parameters_from_initfile *params, double k_in, Cosmos *cosm_ptr_in);
     void init_splines();
 
     ~Anisotropies();
 
     void set_perturbation_mode(int mode); // mode == 0..2
     void set_power_spectrum(double nS, double n_run, double k0, double A_zeta);
-    void set_power_spectrum(Parameters_from_initfile params);
+    void set_power_spectrum(Parameters_from_initfile *params);
     void set_verbosity(int verb){ verbosity = verb; }
     void show();
 
@@ -187,7 +187,7 @@ public:
 
     void ODEdef_anisotropies(int *neq, double *z, double *y, double *f, int col);
 
-    void solve_anisotropy(vector<double> zoutput, vector<Aniso_solution_data> &data_out);
+    void solve_anisotropy(vector<double> zoutput, vector<Aniso_solution_data> *data_out);
 
     // [TODO] [TKITE] Various functions to implement...
     //void compute_approximations(string path, double zs, double ze);
@@ -283,12 +283,16 @@ class Aniso_sing_controller
 private:
     vector<double> zvec;
     vector<Aniso_solution_data> solution_data;
-    int multipoles_to_show;
+    int multipoles_to_show = 8;
     Cosmos *cosm_ptr;
+    Parameters_from_initfile* params;
 
 public:
     // Constructors
-    Aniso_sing_controller(vector<double> zvec_in, Cosmos *cosm_ptr_in, int mult_to_show = 8);
+    Aniso_sing_controller(Parameters_from_initfile *params, Cosmos *cosm_ptr_in);
+
+    // Fill solutions
+    void fill();
 
     // Accessor functions
     void add_run(vector<Aniso_solution_data> entry, int index);
@@ -297,9 +301,8 @@ public:
 
     // Output functions
     string get_data_sstream();
-    void create_output_file(string name);
-    void analytic_approx_comp(string name);
-
+    void create_output_file(string name="");
+    void analytic_approx_comp(string name="analytic");
 };
 
 class integrated_quantity_base
@@ -336,7 +339,7 @@ class integrated_quantity_base
 
     // Accessor functions
     void set_power_spectrum(double ns_in, double nrun_in, double k0_in, double A_zeta_in);
-    void set_power_spectrum(Parameters_from_initfile params);
+    void set_power_spectrum(Parameters_from_initfile *params);
     virtual double raw_val_from_solution_data(Aniso_solution_data entry) = 0;
     void add_run(vector<Aniso_solution_data> entry, int index);
     void add_run(vector<double> entry, int index);

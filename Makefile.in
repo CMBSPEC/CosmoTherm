@@ -1,8 +1,8 @@
 #===============================================================================
 # choose c++ compiler
 #===============================================================================
-#CC= g++
-CC= g++-mp-6
+CC= g++
+#CC= g++-mp-6
 
 #===============================================================================
 # compiler flags
@@ -31,7 +31,7 @@ LIBSGSL = -L$(GSL_LIB_PATH) -l$(GSL) -lgslcblas
 # If grace support should be used uncomment the next and set the subsequent
 # definitions accordingly.
 #===============================================================================
-USE_GRACE   = -D GRACE_DEFINED
+#USE_GRACE   = -D GRACE_DEFINED
 
 ifeq ($(USE_GRACE),-D GRACE_DEFINED)
     GR          = grace_np
