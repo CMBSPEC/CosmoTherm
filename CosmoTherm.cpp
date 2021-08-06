@@ -444,7 +444,9 @@ int main(int narg, char *args[])
     system("clear");
 
 #ifdef OPENMP_ACTIVATED
-    int numthreads=min(omp_get_max_threads(), 32);
+    // [TKITE] Why was this set so low?
+    //int numthreads=min(omp_get_max_threads(), 32);
+    int numthreads=min(omp_get_max_threads(), 128);
     string str_numthreads=int_to_string(numthreads);
     system(("export OMP_NUM_THREADS="+str_numthreads).c_str());
     setenv("OMP_NUM_THREADS", str_numthreads.c_str(), true);
@@ -643,65 +645,12 @@ int main(int narg, char *args[])
 
         parameters.path+="Aniso.";
 
-        Integral_data_k IDk;
-        IDk.pmax=(int)(log(1.0*parameters.kpts)/log(2.0)+1);
-        IDk.lgkmin=log(parameters.kmin/const_Mpc);
-        IDk.lgkmax=log(parameters.kmax/const_Mpc);
-
-        // Let Chebyshev choose k spacing
-        double res=0.0;
-        Integrate_using_Chebyshev(IDk.lgkmin, IDk.lgkmax, -IDk.pmax, 1.0, 1.0,
-                                  func_kval, &IDk, &IDk.neval, &res);
-
-        // Even spacing in logz space
-        vector<double> zvec(parameters.zpts);
-        init_xarr(parameters.SPDE_pars.zs, parameters.SPDE_pars.ze, &zvec[0], parameters.zpts, 1, 0);
-
-        // Create output controller object (Contains data and all output methods)
-        Aniso_heating_controller output_controller(zvec, IDk, &cosmos);
-        //Aniso_Snew_controller output_controller(zvec, IDk, &cosmos);
-        output_controller.set_power_spectrum(&parameters);
-
-#ifdef OPENMP_ACTIVATED
-#pragma omp parallel for ordered default(none), schedule(dynamic,1), shared(IDk, output_controller, cout, parameters, cosmos)
-#endif
-        for (int i=0; i<(int)IDk.kvals.size(); i++)
-        {
-
-            // Create Anisotropies object (contains solver methods)
-            Anisotropies Aniso;
-#ifdef OPENMP_ACTIVATED
-#pragma omp critical
-#endif
-            {
-                Aniso=Anisotropies(&parameters, IDk.kvals[i], &cosmos);
-            }
-            Aniso.set_power_spectrum(&parameters);
-            Aniso.set_perturbation_mode(parameters.pertmode);
-            Aniso.set_verbosity(parameters.verbosity);
-
-            // Create output vector
-            vector<Aniso_solution_data> solution_data;
-            // Run simulation
-            Aniso.solve_anisotropy(output_controller.get_zvec(), &solution_data);
-
-            // Add data to output controller
-            output_controller.add_run(solution_data, i);
-
-            // Print out status update
-            // (will be slightly out of order, but gives an idea of time)
-            cout << " " << i+1 << "/" << (int)IDk.kvals.size() << "~"
-                 << 100*(i+1)/(int)IDk.kvals.size() << "%" << endl;
-        }
+        Aniso_heating_controller output_controller(&parameters, &cosmos);
 
         output_controller.perform_k_integration();
-        //output_controller.fill_with_TC(parameters.TC_cutoff);
-        //output_controller.integrated_outputs(parameters.path + "int." + parameters.addname);
-        output_controller.output_z_integrated_vals(parameters.path + "window." + parameters.addname);
-        cout << output_controller.total_y()
-             << " " << output_controller.total_mu()
-             << endl;
-        //output_controller.dQ_dz_table(parameters.path + "dQdz." + parameters.addname);
+        output_controller.k_integrated_outputs();
+        //output_controller.output_z_integrated_vals();
+        //cout << output_controller.total_y() << " " << output_controller.total_mu() << endl;
     }
 
     else if(parameters.runmode=="Snew_approx")
@@ -726,7 +675,7 @@ int main(int narg, char *args[])
 
         // Create output controller object (Contains data and all output methods)
         //Aniso_heating_controller output_controller(zvec, IDk, cosmos);
-        Aniso_Snew_controller output_controller(zvec, IDk, &cosmos);
+        Aniso_Snew_controller output_controller(&parameters, &cosmos);
         output_controller.set_power_spectrum(&parameters);
 
          // Create Anisotropies object (contains solver methods)
@@ -759,7 +708,7 @@ int main(int narg, char *args[])
 
         output_controller.perform_k_integration();
         //output_controller.fill_with_TC(parameters.TC_cutoff);
-        output_controller.integrated_outputs(parameters.path + "int." + parameters.addname);
+        output_controller.k_integrated_outputs(parameters.path + "int." + parameters.addname);
         cout << output_controller.total_y()
              << " " << output_controller.total_mu()
              << endl;
@@ -781,12 +730,12 @@ int main(int narg, char *args[])
         vector<double> zvec(parameters.zpts);
         init_xarr(parameters.SPDE_pars.zs, parameters.SPDE_pars.ze, &zvec[0], parameters.zpts, 1, 0);
 
-        Aniso_heating_controller output_controller(zvec, IDk, &cosmos);
-        //Aniso_Snew_controller output_controller(zvec, IDk, &cosmos);
+        Aniso_heating_controller output_controller(&parameters, &cosmos);
+        //Aniso_Snew_controller output_controller(&parameters, &cosmos);
         output_controller.set_power_spectrum(&parameters);
 
         output_controller.fill_with_TC(0);
-        output_controller.integrated_outputs(parameters.path + "int." + parameters.addname);
+        output_controller.k_integrated_outputs(parameters.path + "int." + parameters.addname);
         cout << output_controller.total_y()
              << " " << output_controller.total_mu()
              << endl;

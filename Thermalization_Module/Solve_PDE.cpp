@@ -139,7 +139,7 @@ struct General_Solution_info
         //================================================================================
         // check for nan and inf
         //================================================================================
-        if(isinf(DN_N_ints) || isnan(DN_N_ints))
+        if(::isinf(DN_N_ints) || ::isnan(DN_N_ints))
             throw_error("General_Solution_info", "code crashed nan/inf", 2);
     }
 
@@ -518,16 +518,16 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     //==============================================================================================
     initial_def_PDE_vars inp_dPDE=inp_SPDE.def_PDE_vars;
     Solver_Run_parameters RP=inp_SPDE.RP;               // use copy of initial Solver run parameters
-    
+
     int hmode=inp_dPDE.heating_mode;
     double zs=inp_SPDE.zs, ze=inp_SPDE.ze;
-    
+
     //----------------------------------------------------------------------------------------------
     // copy input data to structures in defPDE
     //----------------------------------------------------------------------------------------------
     inputs_def_PDE startup;
     startup.initial=inp_dPDE;
-    
+
     //==============================================================================================
     // control of output
     //==============================================================================================
@@ -559,11 +559,11 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     else throw_error("Solve_Thermalization_Problem", "this runmode does not exist. Exiting.");
 
     if(inp_dPDE.include_photon_injection_decay) exten+=".photon_inj";
-        
+
     exten+=inp_SPDE.addname;
 
     outputs.path=path; outputs.exten=exten;
-    
+
     //==============================================================================================
     // output for Grace
     //==============================================================================================
@@ -583,7 +583,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     //----------------------------------------------------------------------------------------------
     if(hmode==5)
         startup.initial.mem_index_heating=load_energy_injection_history(inp_SPDE.heating_file_name);
-    
+
     if(hmode==6 || hmode==7) RP.solve_g_energetics=0;
 
     //==============================================================================================
@@ -682,7 +682,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
         all_outputs[k].save_Lyc_info=outputs.save_Lyc_info;
         all_outputs[k].path=outputs.path;
         all_outputs[k].exten=outputs.exten;
-        
+
         all_outputs[k].path+=ARD[k].ASD.mode+"/";
         all_outputs[k].open_files();
 
@@ -714,7 +714,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
         output_Grace(zs, write_JPEG_GRACE, ASD_ref.V, all_sets,
                      RP.output_count, hmode, path, exten);
 #endif
-    
+
     cout << " Entering main run. " << endl;
 
     //==============================================================================================
@@ -812,7 +812,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
         //================================================================================
 #ifdef GRACE_DEFINED
         if (!(RP.output_count%GR_output_step) && output_GRACE && GraceIsOpen())
-            
+
             output_Grace(SSD.zout, write_JPEG_GRACE, ASD_ref.V, all_sets,
                          RP.output_count, hmode, path, exten);
 #endif
@@ -827,7 +827,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
         SSD.zin=SSD.zout;
     }
     while(SSD.zout>SSD.ze);
-    
+
     //==============================================================================================
 	// do last output
     //==============================================================================================
@@ -872,10 +872,10 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
 
         double DN_N_shift    =ASD_ref.V.Get_DN_N_shift();
         double DN_N_f        =ASD_ref.V.Get_DN_N_tot();
-        
+
         double Drho_rho_shift=ASD_ref.V.Get_Drho_rho_shift();
         double Drho_rho_f    =ASD_ref.V.Get_Drho_rho_tot();
-        
+
         cout << "\n ====================================================="
              << "===================================================== \n" << endl;
 
@@ -885,7 +885,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
         cout << " Drho_rho_shift= " << Drho_rho_shift << " Drho_rho_f " << Drho_rho_f
              << " J_rho_tot= " << Drho_rho_f/Drho_rho
              << " J_dist = " << ASD_ref.V.Get_Drho_rho_d()/settings.derived.Drho_rho_inj << endl;
-        
+
         cout << " DG21_G21= " << SI_ref.DN_N_ints
              << " DG31_G31= " << SI_ref.Drho_rho_ints << endl;
         cout << " DT_Tg_shift= " << ASD_ref.V.Get_DT_Tg_shift_tot()
@@ -909,7 +909,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
         results[k].solver_mode=ASD.mode;
         results[k].Drho_rho_inj=Drho_rho_inj;
         results[k].Drho_rho_d=ASD.V.Get_Drho_rho_d();
-        
+
         if(hmode==2) results[k].f_X=settings.initial.f_X;
 
         results[k].Jmu=compute_mu(ASD.V.x10(), ASD.V.Dnx10(), ARD[k].SI.Tg, ARD[k].SI.Te)/ASD.mu_x10;
@@ -924,7 +924,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     }
 
     //==============================================================================================
-	// Flush the output buffer and close Grace 
+	// Flush the output buffer and close Grace
     //==============================================================================================
 #ifdef GRACE_DEFINED
 	if(output_GRACE && GraceIsOpen())
@@ -933,9 +933,9 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
         GraceClose();
     }
 #endif
-    
+
     outputs.close_files();
-    
+
     //==============================================================================================
 	// clear all memory
     //==============================================================================================
@@ -952,7 +952,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     Solve_Thermalization_Problem(inp_SPDE, cosm, results_loc);
 
     results=results_loc[0];
-    
+
     return;
 }
 

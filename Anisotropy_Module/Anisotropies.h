@@ -45,12 +45,9 @@ struct Integral_data_k
     int pmax, neval;
     double lgkmin, lgkmax;
 
-    Integral_data_k()
-    {
-        kvals.clear();
-        pmax=neval=0;
-        lgkmin=lgkmax=0.0;
-    }
+    Integral_data_k();
+
+    void build(Parameters_from_initfile *params);
 };
 
 struct Anisotropy_z_data
@@ -84,6 +81,8 @@ struct power_spectrum
     void set_power_spectrum(Parameters_from_initfile *params);
 
     double eval(double k);
+
+    void show();
 };
 
 
@@ -141,10 +140,12 @@ public:
     // Constructors and Destructors
     //==============================================================================================
     Anisotropies();
-    Anisotropies(Cosmos *cosm_ptr_in);
-    Anisotropies(double k_in, Cosmos *cosm_ptr_in);
+    Anisotropies(Parameters_from_initfile *params, Cosmos *cosm_ptr_in);
     Anisotropies(Parameters_from_initfile *params, double k_in, Cosmos *cosm_ptr_in);
     void init_splines();
+    void allocate_splines();
+    void set_k(double k_in);
+    void init(Parameters_from_initfile *params, Cosmos *cosm_ptr_in);
 
     ~Anisotropies();
 
@@ -269,7 +270,6 @@ class Aniso_solution_data
 //============================================================================//
 //=========================== Analysis Controllers ===========================//
 //============================================================================//
-// [TODO] [TKITE] better constructors for all of these
 class Aniso_sing_controller
 {
     /*
@@ -302,7 +302,7 @@ public:
     // Output functions
     string get_data_sstream();
     void create_output_file(string name="");
-    void analytic_approx_comp(string name="analytic");
+    void analytic_approx_comp(string name="analytic.");
 };
 
 class integrated_quantity_base
@@ -321,6 +321,7 @@ class integrated_quantity_base
     vector<double> zvec;
     Integral_data_k IDk;
     Cosmos *cosm_ptr;
+    Parameters_from_initfile *params;
     vector<double> k_integrated_vals;
     vector<double> z_integrated_vals;
     // Main data here in format data[k][z]
@@ -334,8 +335,9 @@ class integrated_quantity_base
     // Some indices for ease of integrating
     int z_ind, k_ind;
     // Constructors
-    integrated_quantity_base(vector<double> zvec_in, Integral_data_k IDk_in,
-                             Cosmos *cosm_ptr_in);
+    integrated_quantity_base(Parameters_from_initfile *params_in, Cosmos *cosm_ptr_in);
+
+    void fill();
 
     // Accessor functions
     void set_power_spectrum(double ns_in, double nrun_in, double k0_in, double A_zeta_in);
@@ -359,8 +361,9 @@ class integrated_quantity_base
 
     // Output functions
     virtual string output_header();
-    virtual void integrated_outputs(string name);
-    void output_z_integrated_vals(string name);
+    virtual void k_integrated_outputs(string name="k_int.");
+    // [TODO] [TKITE] virtual too?
+    void output_z_integrated_vals(string name="z_int.");
 };
 
 class Aniso_heating_controller: public integrated_quantity_base
@@ -371,15 +374,17 @@ class Aniso_heating_controller: public integrated_quantity_base
     */
 
     public:
-    Aniso_heating_controller(vector<double> zvec_in, Integral_data_k IDk_in,
-                             Cosmos *cosm_ptr_in);
+    Aniso_heating_controller(Parameters_from_initfile *params_in, Cosmos *cosm_ptr_in);
 
     // Accessor functions
     double raw_val_from_solution_data(Aniso_solution_data entry);
     void fill_with_TC(double zmin=-1);
 
     // Output functions
-    void integrated_outputs(string name);
+    string output_header();
+
+    // Output functions
+    void k_integrated_outputs(string name="k_int.");
     void dQ_dz_table(string name);
 };
 
@@ -390,9 +395,7 @@ class Aniso_Snew_controller: public integrated_quantity_base
     */
 
     public:
-    Aniso_Snew_controller(vector<double> zvec_in,
-                          Integral_data_k IDk_in,
-                          Cosmos *cosm_ptr_in);
+    Aniso_Snew_controller(Parameters_from_initfile *params_in, Cosmos *cosm_ptr_in);
 
     // Accessor functions
     double raw_val_from_solution_data(Aniso_solution_data entry);
@@ -402,7 +405,7 @@ class Aniso_Snew_controller: public integrated_quantity_base
     string output_header();
 
     // Output functions
-    void integrated_outputs(string name);
+    void k_integrated_outputs(string name="k_int.");
 };
 
 #endif

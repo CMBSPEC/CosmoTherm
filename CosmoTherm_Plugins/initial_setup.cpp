@@ -217,9 +217,6 @@ void read_startup_data_parser(string filename,
     parser_read(pfc, "Anisotropy: kpts", ival, found, show_params);
     if(found) inp.kpts=ival;
 
-    parser_read(pfc, "Anisotropy: k in Mpc^-1", dval, found, show_params);
-    if(found) inp.k=dval;
-
     parser_read(pfc, "Anisotropy: kmin in Mpc^-1", dval, found, show_params);
     if(found) inp.kmin=dval;
 
@@ -255,6 +252,21 @@ void read_startup_data_parser(string filename,
 
     parser_read(pfc, "N_eff", dval, found, show_params);
     if(found) inp.cosm_pars.Nnu=dval;
+
+    //==============================================================================================
+    // power spectrum parameters
+    //==============================================================================================
+    parser_read(pfc, "amplitude of scalar perturbation A0", dval, found, show_params);
+    if(found) inp.SPDE_pars.def_PDE_vars.A0=dval;
+
+    parser_read(pfc, "pivot scale k0", dval, found, show_params);
+    if(found) inp.SPDE_pars.def_PDE_vars.k0=dval;
+
+    parser_read(pfc, "spectral index nS", dval, found, show_params);
+    if(found) inp.SPDE_pars.def_PDE_vars.nS=dval;
+
+    parser_read(pfc, "running of spectral index nrun", dval, found, show_params);
+    if(found) inp.SPDE_pars.def_PDE_vars.nrun=dval;
 
     //==============================================================================================
     // frequency grid setup and solver settings
@@ -377,18 +389,6 @@ void read_startup_data_parser(string filename,
         //-----------------------------------------------------------------------------------------
         if(inp.SPDE_pars.def_PDE_vars.heating_mode==4)
         {
-            parser_read(pfc, "amplitude of scalar perturbation A0", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.A0=dval;
-
-            parser_read(pfc, "pivot scale k0", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.k0=dval;
-
-            parser_read(pfc, "spectral index nS", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.nS=dval;
-
-            parser_read(pfc, "running of spectral index nrun", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.nrun=dval;
-
             parser_read(pfc, "treatment", sval, found, show_params);
             if(found) inp.SPDE_pars.def_PDE_vars.treatment=sval;
         }

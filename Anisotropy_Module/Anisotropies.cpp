@@ -30,8 +30,10 @@
 #include "routines.h"
 #include "Integration_routines.h"
 #include "ODE_solver.h"
-#include <gsl/gsl_sort_double.h>
 #include "Anisotropies_ancillary_functions.h"
+#ifdef OPENMP_ACTIVATED
+#include <omp.h>
+#endif
 
 using namespace std;
 using namespace ODE_solver;
@@ -55,6 +57,25 @@ double func_kval(double logkv, void *pars)
     return 1.0;
 }
 
+//============================================================================//
+//=========================== k integration object ===========================//
+//============================================================================//
+Integral_data_k::Integral_data_k()
+{
+    pmax=neval=0;
+    lgkmin=lgkmax=0.0;
+}
+
+void Integral_data_k::build(Parameters_from_initfile *params)
+{
+    pmax=(int)(log(1.0*params->kpts)/log(2.0));
+    lgkmin=log(params->kmin/const_Mpc);
+    lgkmax=log(params->kmax/const_Mpc);
+
+    double res=0.0;
+    Integrate_using_Chebyshev(lgkmin, lgkmax, -pmax, 1.0, 1.0,
+                              func_kval, this, &neval, &res);
+}
 
 //============================================================================//
 //========================== Power spectrum object ===========================//
@@ -88,16 +109,22 @@ void power_spectrum::set_power_spectrum(double nS_in, double n_run_in, double k0
 
 void power_spectrum::set_power_spectrum(Parameters_from_initfile *params)
 {
-    nS = params->SPDE_pars.def_PDE_vars.A0;
-    n_run = params->SPDE_pars.def_PDE_vars.nS;
-    k0_Mpc = params->SPDE_pars.def_PDE_vars.nrun;
-    A_zeta = params->SPDE_pars.def_PDE_vars.k0;
+    A_zeta = params->SPDE_pars.def_PDE_vars.A0;
+    nS = params->SPDE_pars.def_PDE_vars.nS;
+    n_run = params->SPDE_pars.def_PDE_vars.nrun;
+    k0_Mpc = params->SPDE_pars.def_PDE_vars.k0;
 }
 
 double power_spectrum::eval(double k)
 {
     //if(k<=1.0/const_Mpc) return 2.0*PI2*1.0e-20*pow(k/k0, nS-1.0+n_run*0.5*log(k/k0))/k/k/k;
-    return 2.0*PI2*A_zeta*pow(k/k0_Mpc, nS-1.0+n_run*0.5*log(k/k0_Mpc))/k/k/k;
+    return 2.0*PI2*A_zeta*pow(k/k0_Mpc*const_Mpc, nS-1.0+n_run*0.5*log(k/k0_Mpc*const_Mpc))/k/k/k;
+}
+
+void power_spectrum::show()
+{
+    cout << "nS: " << nS << ", n_run: " << n_run
+         << ", k0_Mpc: " << k0_Mpc << ", A_zeta: " << A_zeta << endl;
 }
 
 
@@ -109,40 +136,20 @@ double power_spectrum::eval(double k)
 // Constructors and Destructors
 Anisotropies::Anisotropies()
 {
-    init_splines();
+    n_Nu = 4; n_gamma = 4; n_gamma_P = 4;
+    n_rec = 0; n_mu = 0; n_y = 0;
+    allocate_splines();
+}
+
+Anisotropies::Anisotropies(Parameters_from_initfile *params, Cosmos *cosm_ptr_in)
+{
+    init(params, cosm_ptr_in);
 }
 
 Anisotropies::Anisotropies(Parameters_from_initfile *params, double k_in, Cosmos *cosm_ptr_in)
 {
-    n_Nu = params->lmax; n_gamma = params->lmax; n_gamma_P = params->lmax;
-    n_rec = 0; n_mu = 0; n_y = 0;
-    kv_Mpc = k_in;
-    kv = kv_Mpc/const_Mpc;
-    cosm_ptr = cosm_ptr_in;
-    init_splines();
-
-    set_perturbation_mode(params->pertmode);
-    set_verbosity(params->verbosity);
-}
-
-Anisotropies::Anisotropies(double k_in, Cosmos *cosm_ptr_in)
-{
-    n_Nu = 4; n_gamma = 4; n_gamma_P = 4;
-    n_rec = 0; n_mu = 0; n_y = 0;
-    kv_Mpc = k_in;
-    kv = kv_Mpc/const_Mpc;
-    cosm_ptr = cosm_ptr_in;
-    init_splines();
-}
-
-Anisotropies::Anisotropies(Cosmos *cosm_ptr_in)
-{
-    n_Nu = 4; n_gamma = 4; n_gamma_P = 4;
-    n_rec = 0; n_mu = 0; n_y = 0;
-    kv_Mpc = 1.0;
-    kv = kv_Mpc/const_Mpc;
-    cosm_ptr = cosm_ptr_in;
-    init_splines();
+    init(params, cosm_ptr_in);
+    set_k(k_in);
 }
 
 Anisotropies::~Anisotropies()
@@ -153,16 +160,20 @@ Anisotropies::~Anisotropies()
         free_spline_JC(mem_index_eta);
 }
 
+void Anisotropies::allocate_splines()
+{
+    if (mem_index_kD == -1)
+        mem_index_kD = set_trivial_spline("Anisotropies::kD");
+    if (mem_index_eta == -1)
+        mem_index_eta = set_trivial_spline("Anisotropies::eta");
+}
+
 void Anisotropies::init_splines()
 {
-    if (mem_index_kD != -1 && mem_index_eta != -1)
-        return;
-
-    mem_index_kD = set_trivial_spline("Anisotropies::kD");
-    mem_index_eta = set_trivial_spline("Anisotropies::eta");
+    allocate_splines();
 
     // setup splines for eta and kD
-    int n_spline = 10000;
+    int n_spline = 5000;
     vector<double> loga(n_spline);
     vector<double> eta(n_spline);
     vector<double> kD(n_spline);
@@ -182,6 +193,23 @@ void Anisotropies::init_splines()
     loga.clear();
     eta.clear();
     kD.clear();
+}
+
+void Anisotropies::set_k(double k_in)
+{
+    kv_Mpc = k_in;
+    kv = kv_Mpc/const_Mpc;
+}
+
+void Anisotropies::init(Parameters_from_initfile *params, Cosmos *cosm_ptr_in)
+{
+    cosm_ptr = cosm_ptr_in;
+    n_Nu = params->lmax; n_gamma = params->lmax; n_gamma_P = params->lmax;
+    n_rec = 0; n_mu = 0; n_y = 0;
+    init_splines();
+
+    set_perturbation_mode(params->pertmode);
+    set_verbosity(params->verbosity);
 }
 
 //============================================================================//
@@ -894,7 +922,7 @@ double Anisotropies::Snew_approx(double z, double k)
 // Main solver function
 void Anisotropies::solve_anisotropy(vector<double> zoutput, vector<Aniso_solution_data> *data_out)
 {
-    cout << " Computing solution for k= " << kv_Mpc << " Mpc^-1 " << endl;
+    if (verbosity > 0) cout << " Computing solution for k= " << kv_Mpc << " Mpc^-1 " << endl;
 
     //==============================================================================================
     // allocate memory
@@ -1365,16 +1393,55 @@ double Aniso_solution_data::Sac()
 //==================================================================================================
 // Functions for integrated_quantity_base
 //==================================================================================================
-integrated_quantity_base::integrated_quantity_base(vector<double> zvec_in,
-                                                   Integral_data_k IDk_in,
-                                                   Cosmos *cosm_ptr_in)
+integrated_quantity_base::integrated_quantity_base(Parameters_from_initfile *params_in, Cosmos *cosm_ptr_in)
 {
-    zvec = zvec_in;
-    IDk = IDk_in;
+    cosm_ptr = cosm_ptr_in;
+    params = params_in;
+
+    double H0_Mpc = cosm_ptr->Get_H0()*const_Mpc/const_cl;
+    double Om_m = cosm_ptr->Get_O_m();
+    double Om_rel = cosm_ptr->Get_O_rel();
+
+    // [TODO] [TKITE] remove RD assumption
+    //init_xarr(params->SPDE_pars.zs, params->SPDE_pars.ze, &zvec[0], params->zpts, 1, 0);
+    zvec.resize(params->zpts);
+    double eta_s = 0.0001/params->kmax;
+    double eta_e = min(cosm_ptr->eta(0.0)/const_Mpc, 10000.0/params->kmin);
+    double zs = 1.0 / (0.25*pow(eta_s*H0_Mpc, 2.0)*Om_m + eta_s*H0_Mpc*pow(Om_rel, 0.5)) - 1.0;
+    double ze = 1.0 / (0.25*pow(eta_e*H0_Mpc, 2.0)*Om_m + eta_e*H0_Mpc*pow(Om_rel, 0.5)) - 1.0;
+    init_xarr(zs, ze, &zvec[0], params->zpts, 1, 0);
+    IDk.build(params);
+
     raw_vals = vector<vector<double> >(IDk.kvals.size());
     k_integrated_vals = vector<double>(zvec.size());
     z_integrated_vals = vector<double>(IDk.kvals.size());
-    cosm_ptr = cosm_ptr_in;
+    set_power_spectrum(params);
+}
+
+void integrated_quantity_base::fill()
+{
+    Anisotropies* Aniso_solvers = new Anisotropies[omp_get_max_threads()];
+    for (int i=0; i<omp_get_max_threads(); i++)
+        Aniso_solvers[i].init(params, cosm_ptr);
+
+    #ifdef OPENMP_ACTIVATED
+    #pragma omp parallel for ordered default(none), schedule(dynamic, 1), shared(cout, Aniso_solvers)
+    #endif
+        for (size_t i=0; i<IDk.kvals.size(); i++)
+        {
+            if ((i+1)%100 == 0)
+                cout << i+1 << "/" << IDk.kvals.size() << endl;
+
+            Anisotropies* Aniso = &Aniso_solvers[omp_get_thread_num()];
+            Aniso->set_k(IDk.kvals[i]*const_Mpc);
+
+            vector<Aniso_solution_data> solution_data;
+            Aniso->solve_anisotropy(zvec, &solution_data);
+            add_run(solution_data, i);
+            solution_data.clear();
+        }
+
+    delete[] Aniso_solvers;
 }
 
 void integrated_quantity_base::set_power_spectrum(double ns_in, double nrun_in, double k0_in, double A_zeta_in)
@@ -1540,12 +1607,13 @@ string integrated_quantity_base::output_header()
 }
 
 // Output function that returns data integrated over kmodes
-void integrated_quantity_base::integrated_outputs(string name)
+void integrated_quantity_base::k_integrated_outputs(string name)
 {
     ofstream ofile;
-    string fname = name + ".dat";
+    string fname = params->path + name + params->addname + ".dat";
+
     ofile.open(fname.c_str());
-    if(!ofile) throw_error("Aniso_heating_controller::integrated_outputs", "Unable to open output file " + fname, 1);
+    if(!ofile) throw_error("Aniso_heating_controller::k_integrated_outputs", "Unable to open output file " + fname, 1);
     ofile.precision(16);
 
     perform_k_integration();
@@ -1568,7 +1636,8 @@ void integrated_quantity_base::integrated_outputs(string name)
 void integrated_quantity_base::output_z_integrated_vals(string name)
 {
     ofstream ofile;
-    string fname = name + ".dat";
+    string fname = params->path + name + params->addname + ".dat";
+
     ofile.open(fname.c_str());
     if(!ofile) throw_error("Aniso_heating_controller::output_z_integrated_vals", "Unable to open output file " + fname, 1);
     ofile.precision(16);
@@ -1597,11 +1666,11 @@ void integrated_quantity_base::output_z_integrated_vals(string name)
 //==================================================================================================
 // Functions for Aniso_heating_controller
 //==================================================================================================
-Aniso_heating_controller::Aniso_heating_controller(vector<double> zvec_in,
-                                                   Integral_data_k IDk_in,
-                                                   Cosmos *cosm_ptr_in)
-:integrated_quantity_base{zvec_in, IDk_in, cosm_ptr_in}
-{}
+Aniso_heating_controller::Aniso_heating_controller(Parameters_from_initfile *params_in, Cosmos *cosm_ptr_in)
+:integrated_quantity_base{params_in, cosm_ptr_in}
+{
+    fill();
+}
 
 // Accessor functions
 double Aniso_heating_controller::raw_val_from_solution_data(Aniso_solution_data entry)
@@ -1623,13 +1692,19 @@ void Aniso_heating_controller::fill_with_TC(double zmin)
     return;
 }
 
+// Output functions
+string Aniso_heating_controller::output_header()
+{
+    return "# z a S_{ac\\rm} \\frac{\\dot{\\tau}}{HA_\\zeta}\\,\\,S_{ac\\rm} ";
+}
+
 // Output function that returns data integrated over kmodes
-void Aniso_heating_controller::integrated_outputs(string name)
+void Aniso_heating_controller::k_integrated_outputs(string name)
 {
     ofstream ofile;
-    string fname = name + ".dat";
+    string fname = params->path + name + params->addname + ".dat";
     ofile.open(fname.c_str());
-    if(!ofile) throw_error("Aniso_heating_controller::integrated_outputs", "Unable to open output file " + fname, 1);
+    if(!ofile) throw_error("Aniso_heating_controller::k_integrated_outputs", "Unable to open output file " + fname, 1);
     ofile.precision(16);
 
     perform_k_integration();
@@ -1691,11 +1766,11 @@ void Aniso_heating_controller::dQ_dz_table(string name)
 // Functions for Aniso_heating_controller
 //==================================================================================================
 
-Aniso_Snew_controller::Aniso_Snew_controller(vector<double> zvec_in,
-                                             Integral_data_k IDk_in,
-                                             Cosmos *cosm_ptr_in)
-:integrated_quantity_base{zvec_in, IDk_in, cosm_ptr_in}
-{}
+Aniso_Snew_controller::Aniso_Snew_controller(Parameters_from_initfile *params_in, Cosmos *cosm_ptr_in)
+:integrated_quantity_base{params_in, cosm_ptr_in}
+{
+    fill();
+}
 
 double Aniso_Snew_controller::raw_val_from_solution_data(Aniso_solution_data entry)
 {
@@ -1723,12 +1798,12 @@ string Aniso_Snew_controller::output_header()
 }
 
 // Output function that returns data integrated over kmodes
-void Aniso_Snew_controller::integrated_outputs(string name)
+void Aniso_Snew_controller::k_integrated_outputs(string name)
 {
     ofstream ofile;
-    string fname = name + ".dat";
+    string fname = params->path + name + params->addname + ".dat";
     ofile.open(fname.c_str());
-    if(!ofile) throw_error("Aniso_heating_controller::integrated_outputs", "Unable to open output file " + fname, 1);
+    if(!ofile) throw_error("Aniso_heating_controller::k_integrated_outputs", "Unable to open output file " + fname, 1);
     ofile.precision(16);
 
     perform_k_integration();
@@ -1771,8 +1846,17 @@ Aniso_sing_controller::Aniso_sing_controller(Parameters_from_initfile *params_in
     cosm_ptr = cosm_ptr_in;
     params = params_in;
 
+    double H0_Mpc = cosm_ptr->Get_H0()*const_Mpc/const_cl;
+    double Om_m = cosm_ptr->Get_O_m();
+    double Om_rel = cosm_ptr->Get_O_rel();
+
+    //init_xarr(params->SPDE_pars.zs, params->SPDE_pars.ze, &zvec[0], params->zpts, 1, 0);
     zvec.resize(params->zpts);
-    init_xarr(params->SPDE_pars.zs, params->SPDE_pars.ze, &zvec[0], params->zpts, 1, 0);
+    double eta_s = 0.0001/params->kmax;
+    double eta_e = min(cosm_ptr->eta(0.0)/const_Mpc, 10000.0/params->kmin);
+    double zs = 1.0 / (0.25*pow(eta_s*H0_Mpc, 2.0)*Om_m + eta_s*H0_Mpc*pow(Om_rel, 0.5)) - 1.0;
+    double ze = 1.0 / (0.25*pow(eta_e*H0_Mpc, 2.0)*Om_m + eta_e*H0_Mpc*pow(Om_rel, 0.5)) - 1.0;
+    init_xarr(zs, ze, &zvec[0], params->zpts, 1, 0);
 
     fill();
 }
@@ -1824,7 +1908,7 @@ void Aniso_sing_controller::analytic_approx_comp(string name)
 {
 
     // Create Anisotropies object (contains analytic approx methods)
-    Anisotropies Aniso(solution_data[0].get_k(), cosm_ptr);
+    Anisotropies Aniso(params, solution_data[0].get_k(), cosm_ptr);
     Aniso.set_power_spectrum(0.96, 0, 0.05, 2.1e-9);
     Aniso.set_perturbation_mode(0);
     Aniso.set_verbosity(-1);
