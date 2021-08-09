@@ -29,6 +29,7 @@ struct Integral_data_k;
 struct Anisotropy_z_data;
 struct power_spectrum;
 class Anisotropies;
+class Anisotropies_approx;
 class Aniso_solution_data;
 class Aniso_sing_controller;
 class Aniso_integrated_controller;
@@ -86,6 +87,55 @@ struct power_spectrum
     void show();
 };
 
+
+//============================================================================//
+//=========================== Approximations Class ===========================//
+//============================================================================//
+class Anisotropies_approx
+{
+public:
+    int mem_index_eta = -1;
+    int mem_index_kD = -1;
+    int pert_mode = 0;
+    power_spectrum P_zeta;
+    Cosmos *cosm_ptr;
+    Parameters_from_initfile *params;
+    double zz;
+
+    Anisotropies_approx(Parameters_from_initfile *params, Cosmos *cosm_ptr_in);
+    ~Anisotropies_approx();
+    void init_splines();
+    void allocate_splines();
+    void set_perturbation_mode(int mode);
+
+    // Spline accessors
+    double eta_spl(double z);
+    double kD_spl(double z);
+
+    // Approximate base quantities
+    double Phi_f(double z, double k);
+    double dphi_f_dz(double z, double k);
+    double Theta0_f(double z, double k);
+    double Theta1_f(double z, double k);
+    double Theta2_f(double z, double k);
+
+    // Approximate potentials
+    double heat_approx(double z);
+    double Snew_approx(double z);
+    double source_E_approx(double z, double kcut);
+    double source_H_approx(double z, double kcut);
+    double y_av_approx_sub(double z);
+    double y_av_approx_sup(double z, double kcut);
+
+    // Approximate integrated quantities
+    double k_int_heating_rate(double z, double kmin, double kmax);
+    double heating_rate_higher_order_integrand(double logkv, void *pars);
+    double k_int_heating_rate_higher_order(double z, double kmin_inv_Mpc);
+    double full_integrated_rate(double ze, double zs);
+
+    // Output functions
+    void create_output_file(string name="");
+};
 
 //============================================================================//
 //============================ Main Solver Class =============================//
@@ -200,7 +250,6 @@ public:
     //void compute_mu_y_estimates(double zmuy, double nS_l, double nS_u, double Ax);
 };
 
-
 //============================================================================//
 //=========================== Simple Bridge Class ============================//
 //============================================================================//
@@ -222,6 +271,17 @@ class Aniso_solution_data
     Aniso_solution_data(const ODE_solver_Solution *S_sol, Anisotropies *Aniso);
 
     // Trivial accessor functions
+    double get_k(){ return k; }
+    double get_z(){ return z; }
+    double get_a(){ return 1.0/(1.0+z); }
+
+    double get_phi(){ return phi; }
+    double get_psi(){ return psi; }
+    double get_delta_dm(){ return delta_dm; }
+    double get_v_dm(){ return v_dm; }
+    double get_delta_b(){ return delta_b; }
+    double get_v_b(){ return v_b; }
+
     vector<double> get_Theta(){ return Theta; }
     double get_Theta(int index){ return Theta[index]; }
     double get_Theta_monopole(){ return Theta[0]; }
@@ -229,22 +289,15 @@ class Aniso_solution_data
     double get_Theta_quadrupole(){ return Theta[2]; }
     double get_Theta_octopole(){ return Theta[3]; }
     double get_Theta_highell();
+
     vector<double> get_Theta_P(){ return Theta_P; }
     double get_Theta_P_monopole(){ return Theta_P[0]; }
     double get_Theta_P_dipole(){ return Theta_P[1]; }
     double get_Theta_P_quadrupole(){ return Theta_P[2]; }
     double get_Theta_P_octopole(){ return Theta_P[3]; }
+
     vector<double> get_Nu(){ return Nu; }
-    double get_k(){ return k; }
-    double get_z(){ return z; }
-    double get_a(){ return 1.0/(1.0+z); }
-    double get_phi(){ return phi; }
-    double get_delta_dm(){ return delta_dm; }
-    double get_v_dm(){ return v_dm; }
-    double get_delta_b(){ return delta_b; }
-    double get_v_b(){ return v_b; }
-    double get_psi(){ return psi; }
-    double get_new_source_term(){ return new_source_term; }
+
 
     // Equations numbers and indices
     int get_n_gamma(){ return (int)Theta.size(); }
@@ -257,6 +310,7 @@ class Aniso_solution_data
 
     // Physics functions
     double Sac();
+    double get_new_source_term(){ return new_source_term; }
 
     // Predefined format vector of outputs:
     // z k phi delta_dm v_dm delta_b v_b Theta Theta_P Nu Psi
@@ -267,7 +321,6 @@ class Aniso_solution_data
     // Function to generate an axis label header
     string generate_header(int mult_to_show);
 
-    static string integration_header();
     // Function to give an sstream of data
     string get_data_sstream(int mult_to_show);
 };

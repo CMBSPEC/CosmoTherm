@@ -134,11 +134,416 @@ void power_spectrum::show()
 
 
 //============================================================================//
-//============================ Anisotropies Class ============================//
+//=========================== Approximations Class ===========================//
 //============================================================================//
+Anisotropies_approx::Anisotropies_approx(Parameters_from_initfile *params_in, Cosmos *cosm_ptr_in)
+{
+    cosm_ptr = cosm_ptr_in;
+    params = params_in;
+    set_perturbation_mode(params->pertmode);
+    init_splines();
+}
+
+void Anisotropies_approx::init_splines()
+{
+    allocate_splines();
+
+    // setup splines for eta and kD
+    int n_spline = 5000;
+    vector<double> loga(n_spline);
+    vector<double> eta(n_spline);
+    vector<double> kD(n_spline);
+
+    init_xarr(log(1.0e-15), log(1.0), &loga[0], n_spline, 0, 0);
+
+    for(int i=0; i<n_spline; i++)
+    {
+        double z=1.0/exp(loga[i])-1.0;
+        kD[i]=log(cosm_ptr->k_D(z));
+        eta[i]=log(cosm_ptr->eta(z));
+    }
+
+    update_spline_coeffies_JC(mem_index_kD, n_spline, &loga[0], &kD[0], "Anisotropies_approx::kD");
+    update_spline_coeffies_JC(mem_index_eta, n_spline, &loga[0], &eta[0], "Anisotropies_approx::eta");
+
+    loga.clear();
+    eta.clear();
+    kD.clear();
+}
+
+void Anisotropies_approx::allocate_splines()
+{
+    if (mem_index_kD == -1)
+        mem_index_kD = set_trivial_spline("Anisotropies_approx::kD");
+    if (mem_index_eta == -1)
+        mem_index_eta = set_trivial_spline("Anisotropies_approx::eta");
+}
+
+Anisotropies_approx::~Anisotropies_approx()
+{
+    if (mem_index_kD != -1)
+        free_spline_JC(mem_index_kD);
+    if (mem_index_eta != -1)
+        free_spline_JC(mem_index_eta);
+}
+
+void Anisotropies_approx::set_perturbation_mode(int mode)
+{
+    if(mode<0 || mode>6){ throw_error("Anisotropies_approx::set_perturbation_mode", "Invalid perturbation mode"); }
+
+    pert_mode=mode;
+}
 
 //============================================================================//
-// Constructors and Destructors
+// Spline accessors
+double Anisotropies_approx::eta_spl(double z)
+{
+    return exp(calc_spline_JC(log(1.0/(1.0+z)), mem_index_eta));
+}
+
+double Anisotropies_approx::kD_spl(double z)
+{
+    return exp(calc_spline_JC(log(1.0/(1.0+z)), mem_index_kD));
+}
+
+//============================================================================//
+// Base approximations
+double Anisotropies_approx::Phi_f(double z, double k_Mpc)
+{
+    double k = k_Mpc/const_Mpc;
+    double keta3=k*eta_spl(z)/sqrt(3.0);
+
+    double C=0.5; // 2*C==xi in WMAP papers
+    double R_Nu=cosm_ptr->R_Nu(1.0e+16);
+    double Psi=20.0*C/(15.0+4.0*R_Nu);
+    double Phi0=-(1.0+0.4*R_Nu)*Psi;
+
+    if(fabs(keta3)<5.0e-5) return Phi0*(1.0-keta3*keta3/10.0*(1.0-keta3*keta3/28.0));
+    return 3.0*Phi0*(sin(keta3)-keta3*cos(keta3))/keta3/keta3/keta3;
+}
+
+double Anisotropies_approx::dphi_f_dz(double z, double k_Mpc)
+{
+    double k = k_Mpc/const_Mpc;
+    double keta3 = k*eta_spl(z)/sqrt(3.0);
+    double keta = k*eta_spl(z);
+
+    double C=0.5; // 2*C==xi in WMAP papers
+    double R_Nu=cosm_ptr->R_Nu(1.0e+16);
+    double Psi=20.0*C/(15.0+4.0*R_Nu);
+    double Phi0=-(1.0+0.4*R_Nu)*Psi;
+
+    return cosm_ptr->deta_dz(z)*3.0*k*Phi0*(9.0*keta*cos(keta3)+sqrt(3.0)*(-9+keta*keta)*sin(keta3))/keta/keta/keta/keta;
+}
+
+double Anisotropies_approx::Theta0_f(double z, double k_Mpc)
+{
+    double k = k_Mpc/const_Mpc;
+    double rs=cosm_ptr->r_s(z), Diff=exp(-pow(k/kD_spl(z), 2));
+
+    if(pert_mode==0)
+    {
+        double C=0.5; // 2*C==xi in WMAP papers
+        double R_Nu=cosm_ptr->R_Nu(z);
+        double Psi=20.0*C/(15.0+4.0*R_Nu);
+        double Theta0_0=fabs(Psi/2.0);
+
+        return 3.0*Theta0_0*cos(k*rs)*Diff;
+    }
+    else if(pert_mode==1 || pert_mode==2)
+    {
+        double R_Nu=cosm_ptr->R_Nu(z);
+        double k_eq=cosm_ptr->k_eq();
+        double fac=cosm_ptr->Get_O_b()/cosm_ptr->Get_O_m();
+        if(pert_mode==2) fac=cosm_ptr->Get_O_DM()/cosm_ptr->Get_O_m();
+
+        return -fac*sqrt(6.0)/4.0*(k_eq/k)*(1.0-4.0/15.0*R_Nu)*sin(k*rs)*Diff;
+    }
+    else if(pert_mode==3)
+    {
+        double R_Nu=cosm_ptr->R_Nu(z);
+
+        return -2.0/5.0*R_Nu/(1.0-R_Nu)/(1.0+3.0/5.0*R_Nu)*cos(k*rs)*Diff;
+    }
+
+    return 0;
+}
+
+double Anisotropies_approx::Theta1_f(double z, double k_Mpc)
+{
+    double k = k_Mpc/const_Mpc;
+    double rs=cosm_ptr->r_s(z), Diff=exp(-pow(k/kD_spl(z), 2));
+
+    double C=0.5; // 2*C==xi in WMAP papers
+    double R_Nu=cosm_ptr->R_Nu(1.0e+16);
+    double Psi=20.0*C/(15.0+4.0*R_Nu);
+    double Theta0_0=fabs(Psi/2.0);
+
+    return sqrt(3.0)*Theta0_0*sin(k*rs)*Diff;
+}
+
+double Anisotropies_approx::Theta2_f(double z, double k_Mpc)
+{
+    double k = k_Mpc/const_Mpc;
+    double taud=cosm_ptr->dtau_deta(z);
+
+    return 4.0/9.0*k/taud*Theta1_f(z, k);
+}
+
+//============================================================================//
+// Approximate potentials
+double Anisotropies_approx::heat_approx(double z)
+{
+    double A_zeta = P_zeta.A_zeta;
+    double nS = P_zeta.nS;
+    double k0 = P_zeta.k0_Mpc/const_Mpc;
+    double kD = kD_spl(z);
+    double dkD = cosm_ptr->dkm2_D_dz(z);
+    double Gamma = Gamma_JC((1.0+nS)*0.5);
+    double fac = 1.0/cosm_ptr->dtau_C_dz(z)/sqrt(1.0+cosm_ptr->R_bg(z));
+    double alpha = 1.0/pow(1.0+4.0/15.0*cosm_ptr->R_Nu(z), 2.0);
+
+    return A_zeta*alpha*pow(2.0,-(nS+3.0)/2.0)*pow(kD/k0, nS-1.0)*kD*kD*fabs(fac*dkD)*Gamma;
+}
+
+double Anisotropies_approx::Snew_approx(double z)
+{
+    double A_zeta = P_zeta.A_zeta;
+    double nS = P_zeta.nS;
+    double k0 = P_zeta.k0_Mpc/const_Mpc;
+    double kD = kD_spl(z);
+    double rs = cosm_ptr->r_s(z);
+    double R_bg = cosm_ptr->R_bg(z);
+    double Gamma = Gamma_JC((1.0+nS)*0.5);
+    double alpha = 1.0/pow(1.0+4.0/15.0*cosm_ptr->R_Nu(z), 2.0);
+
+    // First order
+    //return alpha/45.0*rs*pow(2.0,(7.0-nS)*0.5)*pow(k0, 1.0-nS)*pow(kD,1.0+nS)*Gamma/(1+R_bg);
+    // Second order
+    //return -alpha/135.0/(1+R_bg)*rs*pow(2.0,(5.0-nS)*0.5)*pow(k0, 1.0-nS)*pow(kD,1.0+nS)*Gamma*(-6.0 + (1+nS)*kD*kD*rs*rs);
+    // Third order
+    //return alpha/675.0/(1+R_bg)*rs*pow(2.0,(1.0-nS)*0.5)*pow(k0, 1.0-nS)*pow(kD,1.0+nS)*Gamma*(120.0 + (1+nS)*kD*kD*rs*rs*(-20.0 + kD*kD*(3+nS)*rs*rs));
+    // Test func
+    //return kD*kD*rs*rs;
+    // Approximate Fit
+    double rval = A_zeta*cosm_ptr->dtau_C_dz(z)*alpha/45.0*rs*pow(2.0,(7.0-nS)*0.5)*pow(k0, 1.0-nS)*pow(kD,1.0+nS)*Gamma/(1+R_bg);
+    if (kD*rs < 1) return rval;
+    else return rval*pow(10,0.024)*pow(kD*rs,-2.0*0.984697);
+}
+
+double Anisotropies_approx::source_E_approx(double z, double kcut_Mpc)
+{
+    double A_zeta = P_zeta.A_zeta;
+    double nS = P_zeta.nS;
+    double k0 = P_zeta.k0_Mpc/const_Mpc;
+    double kD = kD_spl(z);
+    double Gamma = Gamma_JC(2.0*pow(kcut_Mpc/const_Mpc/kD, 2), (nS-1.0)*0.5);
+
+    double R = cosm_ptr->R_bg(z);
+    double fac = 3.0/5.0*cosm_ptr->ThetaCMB(z)*(1.0+5.0/3.0*R)/(1.0+R);
+    double alpha = 1.0/pow(1.0+4.0/15.0*cosm_ptr->R_Nu(z), 2.0);
+
+    return fac*A_zeta*alpha*pow(2.0,-(nS+1.0)/2.0)*pow(kD/k0, nS-1.0)*Gamma;
+}
+
+double Anisotropies_approx::source_H_approx(double z, double kcut_Mpc)
+{
+    double A_zeta = P_zeta.A_zeta;
+    double nS = P_zeta.nS;
+    double k0 = P_zeta.k0_Mpc/const_Mpc;
+    double kD = kD_spl(z);
+    double Gamma = Gamma_JC(2.0*pow(kcut_Mpc/const_Mpc/kD, 2), (nS-1.0)*0.5);
+
+    double R = cosm_ptr->R_bg(z);
+    double fac = cosm_ptr->ThetaCMB(z)*(1.0+0.5*R)/(1.0+R);
+    double alpha = 1.0/pow(1.0+4.0/15.0*cosm_ptr->R_Nu(z), 2.0);
+
+    return fac*A_zeta*alpha*pow(2.0,-(nS+1.0)/2.0)*pow(kD/k0, nS-1.0)*Gamma;
+}
+
+double Anisotropies_approx::y_av_approx_sub(double z)
+{
+    double A_zeta = P_zeta.A_zeta;
+    double nS = P_zeta.nS;
+    double k0 = P_zeta.k0_Mpc/const_Mpc;
+    double kD = kD_spl(z);
+    double kh = 1.0/eta_spl(z);
+    double Gamma = Gamma_JC(2.0*pow(kh/kD, 2), (nS-1.0)*0.5);
+
+    double R = cosm_ptr->R_bg(z);
+    double fac = (1.0+0.5*R)/(1.0+R);
+    double alpha = 1.0/pow(1.0+4.0/15.0*cosm_ptr->R_Nu(z), 2.0);
+
+    return fac*A_zeta*alpha*pow(2.0,-(nS+1.0)/2.0)*pow(kD/k0, nS-1.0)*Gamma;
+}
+
+double Anisotropies_approx::y_av_approx_sup(double z, double kcut_Mpc)
+{
+    double A_zeta = P_zeta.A_zeta;
+    double nS = P_zeta.nS;
+    double k0 = P_zeta.k0_Mpc/const_Mpc;
+    double kh = 1.0/eta_spl(z);
+    double Gamma = (1.0-pow(kh/kcut_Mpc/const_Mpc, nS-1.0))/(1.0-nS);
+
+    double fac = 1.0/9.0;
+    double alpha = 1.0/pow(1.0+4.0/15.0*cosm_ptr->R_Nu(z), 2.0);
+
+    return fac*A_zeta*alpha*pow(kcut_Mpc/const_Mpc/k0, nS-1.0)*Gamma;
+}
+
+//============================================================================//
+// Approximate integrated quantities
+double Anisotropies_approx::k_int_heating_rate(double z, double kmin_inv_Mpc, double kmax_inv_Mpc)
+{
+    zz = z;
+    int neval = 0;
+    double rval = 0.0;
+    double alpha_nu=1.0/pow(1.0+4.0/15.0*cosm_ptr->R_Nu(1.0e+16), 2.0);
+
+    Integrate_using_Chebyshev(log(kmin_inv_Mpc/const_Mpc), log(kmax_inv_Mpc/const_Mpc), 16, 1.0e-5, 1.0e-80,
+                              [](double logkv, void *pars)
+                              {
+                                  Anisotropies_approx *d = (Anisotropies_approx *)pars;
+
+                                  double rs = d->cosm_ptr->r_s(d->zz);
+                                  double kD = d->kD_spl(d->zz);
+                                  double kv = exp(logkv);
+                                  double dkD_partial_int = d->cosm_ptr->dkm2_D_dz(d->zz);
+                                  double fac=d->P_zeta.integration_measure(kv)*dkD_partial_int;
+
+                                  return 2.0*pow(sin(kv*rs)*kv*exp(-kv*kv/kD/kD), 2)*fac;
+                              },
+                              this, &neval, &rval);
+
+    return alpha_nu*rval;
+}
+
+double Anisotropies_approx::heating_rate_higher_order_integrand(double logkv, void *pars)
+{
+    Anisotropies_approx *d = (Anisotropies_approx *)pars;
+
+    double rs = d->cosm_ptr->r_s(d->zz);
+    double kD = kD_spl(d->zz);
+    double R_bg = d->cosm_ptr->R_bg(d->zz);
+    double cs = d->cosm_ptr->c_s(d->zz);
+    double taudot = d->cosm_ptr->dtau_deta(d->zz);
+    double kv = exp(logkv);
+
+    double fac=d->P_zeta.integration_measure(kv)*d->cosm_ptr->dkm2_D_dz(d->zz)/sqrt(1.0+R_bg);
+    double xi=R_bg*R_bg/(1.0+R_bg);
+    double beta=kv*const_cl*cs*R_bg/taudot;
+
+    fac*=(xi/(1.0+beta*beta)+8.0/9.0)/(xi+8.0/9.0);
+//    fac*=(xi/(1.0+beta*beta)+16.0/15.0)/(xi+16.0/15.0);
+
+    if(d->zz>=2e+4) return pow(kv*exp(-kv*kv/kD/kD), 2.0)*fac;
+    else return 2.0*pow(sin(kv*rs)*kv*exp(-kv*kv/kD/kD), 2.0)*fac;
+}
+
+double Anisotropies_approx::k_int_heating_rate_higher_order(double z, double kmin_inv_Mpc)
+{
+    int neval=0;
+    double r, r1=0.0;
+    double alpha_nu=1.0/pow(1.0+4.0/15.0*cosm_ptr->R_Nu(1.0e+16), 2.0);
+
+    Integrate_using_Chebyshev(log(max(1.0e-6, kmin_inv_Mpc)/const_Mpc),
+                              log(max(1.0e-4, kmin_inv_Mpc)/const_Mpc),
+                              16, 1.0e-5, 1.0e-60,
+                              int_heating_rate_higher_order, &neval, &r);
+    r1+=r;
+
+    Integrate_using_Chebyshev(log(max(1.0e-4, kmin_inv_Mpc)/const_Mpc),
+                              log(max(1.0e+0, kmin_inv_Mpc)/const_Mpc),
+                              16, 1.0e-5, 1.0e-60,
+                              int_heating_rate_higher_order, &neval, &r);
+    r1+=r;
+
+    Integrate_using_Chebyshev(log(max(1.0e+0, kmin_inv_Mpc)/const_Mpc),
+                              log(max(1.0e+2, kmin_inv_Mpc)/const_Mpc),
+                              16, 1.0e-5, 1.0e-60,
+                              int_heating_rate_higher_order, &neval, &r);
+    r1+=r;
+
+    Integrate_using_Chebyshev(log(max(1.0e+2, kmin_inv_Mpc)/const_Mpc),
+                              log(max(1.0e+4, kmin_inv_Mpc)/const_Mpc),
+                              16, 1.0e-5, 1.0e-60,
+                              int_heating_rate_higher_order, &neval, &r);
+    r1+=r;
+
+    Integrate_using_Chebyshev(log(max(1.0e+4, kmin_inv_Mpc)/const_Mpc),
+                              log(max(1.0e+5, kmin_inv_Mpc)/const_Mpc),
+                              16, 1.0e-5, 1.0e-60,
+                              int_heating_rate_higher_order, &neval, &r);
+    r1+=r;
+
+    Integrate_using_Chebyshev(log(max(1.0e+5, kmin_inv_Mpc)/const_Mpc),
+                              log(max(1.0e+6, kmin_inv_Mpc)/const_Mpc),
+                              16, 1.0e-5, 1.0e-60,
+                              int_heating_rate_higher_order, &neval, &r);
+    r1+=r;
+
+    return alpha_nu*r1;
+}
+
+double Anisotropies_approx::full_integrated_rate(double ze, double zs)
+{
+    return Integrate_using_Patterson_adaptive(log(ze), log(zs), 1.0e-4, 1.0e-20,
+                                              [](double logz, void *pars)
+                                              {
+                                                  Anisotropies_approx *d = (Anisotropies_approx *)pars;
+
+                                                  double z=exp(logz);
+                                                  return z*d->k_int_heating_rate_higher_order(z, 1.0e-6)*exp(-pow(z/1.98e+6, 2.5));
+                                              },
+                                              this);
+}
+
+//============================================================================//
+// Output functions
+void Anisotropies_approx::create_output_file(string name)
+{
+    ofstream ofile;
+    string fname = params->path + name + params->addname + ".dat";
+
+    ofile.open(fname.c_str());
+    if(!ofile) throw_error("CosmoTherm(Aniso_TKite)", "Unable to open output file " + fname, 1);
+    ofile.precision(16);
+
+    vector<double> zvec(1000);
+    double kval = 10.0;
+    init_xarr(1.0e+8, 1.0e+3, &zvec[0], zvec.size(), 1, 0);
+
+    ofile << "# z a \\phi d\\phi/dz \\Theta_0 \\Theta_1 \\Theta_2 dQ/dz"
+          << " \\mathcal{S}_{new\\rm} \\mathcal{S}_E \\mathcal{S}_H y_{av\\rm}\\,sub"
+          << " y_{av\\rm}\\,sup {full\\,integrated\\,rate\\rm}"
+          << endl;
+    for (size_t i=0; i<zvec.size(); i++)
+    {
+        double z = zvec[i];
+        ofile << z << " "
+              << 1.0/(1.0+z) << " "
+              << Phi_f(z, kval) << " "
+              << dphi_f_dz(z, kval) << " "
+              << Theta0_f(z, kval) << " "
+              << Theta1_f(z, kval) << " "
+              << Theta2_f(z, kval) << " "
+              << heat_approx(z) << " "
+              << Snew_approx(z) << " "
+              << source_E_approx(z, kval) << " "
+              << source_H_approx(z, kval) << " "
+              << y_av_approx_sub(z) << " "
+              << y_av_approx_sup(z, kval) << " "
+              << full_integrated_rate(1.0e+8, 1.0e+3) << " "
+              << endl;
+     }
+
+    ofile.close();
+    return;
+}
+
+//============================================================================//
+//============================ Anisotropies Class ============================//
+//============================================================================//
 Anisotropies::Anisotropies()
 {
     n_Nu = 4; n_gamma = 4; n_gamma_P = 4;
@@ -821,6 +1226,8 @@ void Anisotropies::update_Anisotropy_z_data(double z)
     z_data.TCMB=cosm_ptr->TCMB(z);
     z_data.NH=cosm_ptr->NH(z);
 }
+
+
 //============================================================================//
 // Spline access functions
 double Anisotropies::eta_spl(double z)
@@ -833,95 +1240,6 @@ double Anisotropies::kD_spl(double z)
     return exp(calc_spline_JC(log(1.0/(1.0+z)), mem_index_kD));
 }
 
-
-//============================================================================//
-// Some cosmological functions
-double Anisotropies::Phi_f(double z, double k)
-{
-    double keta3=k*eta_spl(z)/sqrt(3.0);
-
-    double C=0.5; // 2*C==xi in WMAP papers
-    double R_Nu=cosm_ptr->R_Nu(1.0e+16);
-    double Psi=20.0*C/(15.0+4.0*R_Nu);
-    double Phi0=-(1.0+0.4*R_Nu)*Psi;
-
-    if(fabs(keta3)<5.0e-5) return Phi0*(1.0-keta3*keta3/10.0*(1.0-keta3*keta3/28.0));
-    return 3.0*Phi0*(sin(keta3)-keta3*cos(keta3))/keta3/keta3/keta3;
-}
-
-double Anisotropies::dphi_f_dz(double z, double k)
-{
-    double keta3 = k*eta_spl(z)/sqrt(3.0);
-    double keta = k*eta_spl(z);
-
-    double C=0.5; // 2*C==xi in WMAP papers
-    double R_Nu=cosm_ptr->R_Nu(1.0e+16);
-    double Psi=20.0*C/(15.0+4.0*R_Nu);
-    double Phi0=-(1.0+0.4*R_Nu)*Psi;
-
-    return cosm_ptr->deta_dz(z)*3.0*k*Phi0*(9.0*keta*cos(keta3)+sqrt(3.0)*(-9+keta*keta)*sin(keta3))/keta/keta/keta/keta;
-}
-
-double Anisotropies::Theta0_f(double z, double k)
-{
-    double rs=cosm_ptr->r_s(z), Diff=exp(-pow(k/kD_spl(z), 2));
-
-    if(pert_mode==0)
-    {
-        double C=0.5; // 2*C==xi in WMAP papers
-        double R_Nu=cosm_ptr->R_Nu(z);
-        double Psi=20.0*C/(15.0+4.0*R_Nu);
-        double Theta0_0=fabs(Psi/2.0);
-
-        return 3.0*Theta0_0*cos(k*rs)*Diff;
-    }
-    else if(pert_mode==1 || pert_mode==2)
-    {
-        double R_Nu=cosm_ptr->R_Nu(z);
-        double k_eq=cosm_ptr->k_eq();
-        double fac=cosm_ptr->Get_O_b()/cosm_ptr->Get_O_m();
-        if(pert_mode==2) fac=cosm_ptr->Get_O_DM()/cosm_ptr->Get_O_m();
-
-        return -fac*sqrt(6.0)/4.0*(k_eq/k)*(1.0-4.0/15.0*R_Nu)*sin(k*rs)*Diff;
-    }
-    else if(pert_mode==3)
-    {
-        double R_Nu=cosm_ptr->R_Nu(z);
-
-        return -2.0/5.0*R_Nu/(1.0-R_Nu)/(1.0+3.0/5.0*R_Nu)*cos(k*rs)*Diff;
-    }
-
-    return 0;
-}
-
-double Anisotropies::Theta1_f(double z, double k)
-{
-    double rs=cosm_ptr->r_s(z), Diff=exp(-pow(k/kD_spl(z), 2));
-
-    double C=0.5; // 2*C==xi in WMAP papers
-    double R_Nu=cosm_ptr->R_Nu(1.0e+16);
-    double Psi=20.0*C/(15.0+4.0*R_Nu);
-    double Theta0_0=fabs(Psi/2.0);
-
-    return sqrt(3.0)*Theta0_0*sin(k*rs)*Diff;
-}
-
-double Anisotropies::Theta2_f(double z, double k)
-{
-    double taud=cosm_ptr->dtau_deta(z);
-
-    return 4.0/9.0*k/taud*Theta1_f(z, k);
-}
-
-double Anisotropies::Theta0_f_crossing(double z, double k)
-{
-     return -2.0*10.0/(15.0+4.0*cosm_ptr->R_Nu(1e10))/4.0 - Phi_f(z,k) + Phi_f(1e10,k);
-}
-
-double Anisotropies::Snew_approx(double z, double k)
-{
-    return 4*Theta0_f_crossing(z,k)*dphi_f_dz(z,k);
-}
 
 //============================================================================//
 // Main solver function
@@ -1471,6 +1789,8 @@ void Aniso_sing_controller::create_output_file(string name)
 }
 
 // Output file to test validity of analytic approximations
+// [TODO] [TKITE] integrate new approx class into this
+/*
 void Aniso_sing_controller::analytic_approx_comp(string name)
 {
 
@@ -1514,7 +1834,7 @@ void Aniso_sing_controller::analytic_approx_comp(string name)
     ofile.close();
     return;
 }
-
+*/
 
 //==================================================================================================
 // Functions for integrated_quantity_base
@@ -1550,8 +1870,6 @@ vector<double> Aniso_integrated_controller::get_integrated_quantities(Aniso_solu
 {
     vector<double> rval;
 
-    double norm = fabs(cosm_ptr->dtau_C_dz(entry->get_z()))*(1.0+entry->get_z());
-
     double vb = entry->get_v_b();
     double T0 = entry->get_Theta_monopole();
     double T1 = entry->get_Theta_dipole();
@@ -1561,7 +1879,7 @@ vector<double> Aniso_integrated_controller::get_integrated_quantities(Aniso_solu
     double P2 = entry->get_Theta_P_quadrupole();
     double highell = entry->get_Theta_highell();
 
-    rval.push_back(entry->Sac()*norm);
+    rval.push_back(entry->Sac());
     rval.push_back(entry->get_new_source_term());
     // new ones
     rval.push_back(vb*vb);
@@ -1575,6 +1893,10 @@ vector<double> Aniso_integrated_controller::get_integrated_quantities(Aniso_solu
     rval.push_back(highell);
     rval.push_back(3.0*pow(T1 - vb/3.0, 2.0) + 6.0*T2*T2 + highell);
     rval.push_back(T2*(P0 + P2));
+
+    double norm = fabs(cosm_ptr->dtau_C_dz(entry->get_z()))*(1.0+entry->get_z())/P_zeta.A_zeta;
+    for (size_t ind=0; ind<rval.size(); ind++)
+        rval[ind] *= norm;
 
     return rval;
 }
@@ -1696,10 +2018,12 @@ void Aniso_integrated_controller::perform_z_integration()
 // Output function that returns data integrated over kmodes
 string Aniso_integrated_controller::output_header()
 {
+    // norm string:
+    // \\frac{\\dot{\\tau}}{HA_\\zeta}\\times
     string rval;
     rval += "# z a";
-    rval += " \\frac{\\dot{\\tau}}{HA_\\zeta}\\times\\,\\mathcal{S}_{ac\\rm}";
-    rval += " \\frac{\\dot{\\tau}}{HA_\\zeta}\\times\\,\\mathcal{S}_{new\\rm}";
+    rval += " \\mathcal{S}_{ac\\rm}";
+    rval += " \\mathcal{S}_{new\\rm}";
     rval += " \\beta^2";
     rval += " \\beta\\Theta_1";
     rval += " (3\\Theta_1-\\beta)^2";

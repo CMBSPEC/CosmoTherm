@@ -635,7 +635,7 @@ int main(int narg, char *args[])
         parameters.path+="Aniso.";
         Aniso_sing_controller *output_controller = new Aniso_sing_controller(&parameters, &cosmos);
         output_controller->create_output_file();
-        output_controller->analytic_approx_comp();
+        //output_controller->analytic_approx_comp();
         delete output_controller;
     }
 
@@ -645,13 +645,27 @@ int main(int narg, char *args[])
 
         parameters.path+="Aniso.";
 
-        Aniso_integrated_controller output_controller(&parameters, &cosmos);
+        Aniso_integrated_controller *output_controller = new Aniso_integrated_controller(&parameters, &cosmos);
 
-        output_controller.perform_k_integration();
-        output_controller.k_integrated_outputs();
-        //output_controller.output_z_integrated_vals();
-        //cout << output_controller.total_y() << " " << output_controller.total_mu() << endl;
+        output_controller->perform_k_integration();
+        output_controller->k_integrated_outputs();
+        //output_controller->output_z_integrated_vals();
+        //cout << output_controller->total_y() << " " << output_controller->total_mu() << endl;
+
+        delete output_controller;
     }
+
+    else if(parameters.runmode=="Aniso_approx")
+    {
+        print_message(" Starting perturbation computation");
+
+        parameters.path+="Aniso.";
+
+        Anisotropies_approx *Aniso = new Anisotropies_approx(&parameters, &cosmos);
+        Aniso->create_output_file();
+        delete Aniso;
+    }
+
     //=======================================================================================
     else if(parameters.runmode=="GW_transfer")
     {
