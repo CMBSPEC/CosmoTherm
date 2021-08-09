@@ -25,14 +25,13 @@ double func_kval(double logkv, void *pars);
 
 //============================================================================//
 // Forward declare all classes/structs
-class Aniso_solution_data;
-class power_spectrum;
 struct Integral_data_k;
 struct Anisotropy_z_data;
+struct power_spectrum;
 class Anisotropies;
 class Aniso_solution_data;
-class Aniso_heating_controller;
 class Aniso_sing_controller;
+class Aniso_integrated_controller;
 //============================================================================//
 
 
@@ -219,7 +218,7 @@ class Aniso_solution_data
     double psi;
     double ns, nrun;
     double new_source_term;
-    double new_source_term_approx;
+    double Sac_normalised;
 
     public:
     // Constructors
@@ -252,7 +251,8 @@ class Aniso_solution_data
 
     // Physics functions
     double Sac();
-    double new_source_term_2();
+
+    vector<double> get_integrated_quantities();
 
     // Predefined format vector of outputs:
     // z k phi delta_dm v_dm delta_b v_b Theta Theta_P Nu Psi
@@ -305,107 +305,51 @@ public:
     void analytic_approx_comp(string name="analytic.");
 };
 
-class integrated_quantity_base
+class Aniso_integrated_controller
 {
     /*
-    This object stores a double for each k mode at each moment of z
-    sampled. This requires far less memory than other controllers.
-
-    This class will be specialised for different source functions.
-
-    (CAUTION) Works on assumption that all entries in a vector provided
-    have the same k, and are in the correct Chebyshev order.
+    [TODO] [TKITE] write this!
     */
 
-    protected:
+private:
     vector<double> zvec;
     Integral_data_k IDk;
+
     Cosmos *cosm_ptr;
     Parameters_from_initfile *params;
-    vector<double> k_integrated_vals;
-    vector<double> z_integrated_vals;
+
+    vector<vector<double> > k_integrated_vals;
+    vector<vector<double> > z_integrated_vals;
     // Main data here in format data[k][z]
-    vector<vector<double> > raw_vals;
+    vector<vector<vector<double> > > raw_vals;
 
     // Physics functions
     double P_zeta_eval(double k_in);
 
-    public:
+public:
     power_spectrum P_zeta;
     // Some indices for ease of integrating
-    int z_ind, k_ind;
+    int z_ind, k_ind, v_ind;
     // Constructors
-    integrated_quantity_base(Parameters_from_initfile *params_in, Cosmos *cosm_ptr_in);
+    Aniso_integrated_controller(Parameters_from_initfile *params_in, Cosmos *cosm_ptr_in);
 
     void fill();
 
     // Accessor functions
     void set_power_spectrum(double ns_in, double nrun_in, double k0_in, double A_zeta_in);
     void set_power_spectrum(Parameters_from_initfile *params);
-    virtual double raw_val_from_solution_data(Aniso_solution_data entry) = 0;
+
     void add_run(vector<Aniso_solution_data> entry, int index);
-    void add_run(vector<double> entry, int index);
+
     void perform_k_integration();
     void perform_z_integration();
+
     vector<double> get_zvec(){ return zvec; }
 
-    // Physics functions
-    vector<double> y_amplitude();
-    vector<double> mu_amplitude();
-    double total_y();
-    double total_mu();
-
-    // Physics functions
-    vector<double> get_k_integrated_vals(){ perform_k_integration(); return k_integrated_vals; }
-    vector<double> get_z_integrated_vals(){ perform_z_integration(); return z_integrated_vals; }
-
-    // Output functions
-    virtual string output_header();
-    virtual void k_integrated_outputs(string name="k_int.");
-    // [TODO] [TKITE] virtual too?
-    void output_z_integrated_vals(string name="z_int.");
-};
-
-class Aniso_heating_controller: public integrated_quantity_base
-{
-    /*
-    Derived class from integrated_quantity_base with functions specially
-    for S_{ac} and heating rates
-    */
-
-    public:
-    Aniso_heating_controller(Parameters_from_initfile *params_in, Cosmos *cosm_ptr_in);
-
-    // Accessor functions
-    double raw_val_from_solution_data(Aniso_solution_data entry);
-    void fill_with_TC(double zmin=-1);
-
     // Output functions
     string output_header();
-
-    // Output functions
     void k_integrated_outputs(string name="k_int.");
-    void dQ_dz_table(string name);
-};
-
-class Aniso_Snew_controller: public integrated_quantity_base
-{
-    /*
-    Derived class from integrated_quantity_base for S_{new}
-    */
-
-    public:
-    Aniso_Snew_controller(Parameters_from_initfile *params_in, Cosmos *cosm_ptr_in);
-
-    // Accessor functions
-    double raw_val_from_solution_data(Aniso_solution_data entry);
-    void fill_with_TC(double zmin=-1);
-
-    // Output functions
-    string output_header();
-
-    // Output functions
-    void k_integrated_outputs(string name="k_int.");
+    void z_integrated_outputs(string name="z_int.");
 };
 
 #endif
