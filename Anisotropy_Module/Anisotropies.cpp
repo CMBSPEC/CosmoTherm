@@ -141,6 +141,7 @@ Anisotropies_approx::Anisotropies_approx(Parameters_from_initfile *params_in, Co
     cosm_ptr = cosm_ptr_in;
     params = params_in;
     set_perturbation_mode(params->pertmode);
+    P_zeta.set_power_spectrum(params);
     init_splines();
 }
 
@@ -383,7 +384,7 @@ double Anisotropies_approx::y_av_approx_sup(double z, double kcut_Mpc)
     double nS = P_zeta.nS;
     double k0 = P_zeta.k0_Mpc/const_Mpc;
     double kh = 1.0/eta_spl(z);
-    double Gamma = (1.0-pow(kh/kcut_Mpc/const_Mpc, nS-1.0))/(1.0-nS);
+    double Gamma = (1.0-pow(kh/kcut_Mpc*const_Mpc, nS-1.0))/(1.0-nS);
 
     double fac = 1.0/9.0;
     double alpha = 1.0/pow(1.0+4.0/15.0*cosm_ptr->R_Nu(z), 2.0);
@@ -445,47 +446,78 @@ double Anisotropies_approx::k_int_heating_rate_higher_order(double z, double kmi
     int neval=0;
     double r, r1=0.0;
     double alpha_nu=1.0/pow(1.0+4.0/15.0*cosm_ptr->R_Nu(1.0e+16), 2.0);
+    zz = z;
 
     Integrate_using_Chebyshev(log(max(1.0e-6, kmin_inv_Mpc)/const_Mpc),
                               log(max(1.0e-4, kmin_inv_Mpc)/const_Mpc),
                               16, 1.0e-5, 1.0e-60,
-                              int_heating_rate_higher_order, &neval, &r);
+                              [](double logkv, void *pars)
+                              {
+                                  Anisotropies_approx *d = (Anisotropies_approx *)pars;
+                                  return d->heating_rate_higher_order_integrand(logkv, pars);
+                              },
+                              this, &neval, &r);
     r1+=r;
 
     Integrate_using_Chebyshev(log(max(1.0e-4, kmin_inv_Mpc)/const_Mpc),
                               log(max(1.0e+0, kmin_inv_Mpc)/const_Mpc),
                               16, 1.0e-5, 1.0e-60,
-                              int_heating_rate_higher_order, &neval, &r);
+                              [](double logkv, void *pars)
+                              {
+                                  Anisotropies_approx *d = (Anisotropies_approx *)pars;
+                                  return d->heating_rate_higher_order_integrand(logkv, pars);
+                              },
+                              this, &neval, &r);
     r1+=r;
 
     Integrate_using_Chebyshev(log(max(1.0e+0, kmin_inv_Mpc)/const_Mpc),
                               log(max(1.0e+2, kmin_inv_Mpc)/const_Mpc),
                               16, 1.0e-5, 1.0e-60,
-                              int_heating_rate_higher_order, &neval, &r);
+                              [](double logkv, void *pars)
+                              {
+                                  Anisotropies_approx *d = (Anisotropies_approx *)pars;
+                                  return d->heating_rate_higher_order_integrand(logkv, pars);
+                              },
+                              this, &neval, &r);
     r1+=r;
 
     Integrate_using_Chebyshev(log(max(1.0e+2, kmin_inv_Mpc)/const_Mpc),
                               log(max(1.0e+4, kmin_inv_Mpc)/const_Mpc),
                               16, 1.0e-5, 1.0e-60,
-                              int_heating_rate_higher_order, &neval, &r);
+                              [](double logkv, void *pars)
+                              {
+                                  Anisotropies_approx *d = (Anisotropies_approx *)pars;
+                                  return d->heating_rate_higher_order_integrand(logkv, pars);
+                              },
+                              this, &neval, &r);
     r1+=r;
 
     Integrate_using_Chebyshev(log(max(1.0e+4, kmin_inv_Mpc)/const_Mpc),
                               log(max(1.0e+5, kmin_inv_Mpc)/const_Mpc),
                               16, 1.0e-5, 1.0e-60,
-                              int_heating_rate_higher_order, &neval, &r);
+                              [](double logkv, void *pars)
+                              {
+                                  Anisotropies_approx *d = (Anisotropies_approx *)pars;
+                                  return d->heating_rate_higher_order_integrand(logkv, pars);
+                              },
+                              this, &neval, &r);
     r1+=r;
 
     Integrate_using_Chebyshev(log(max(1.0e+5, kmin_inv_Mpc)/const_Mpc),
                               log(max(1.0e+6, kmin_inv_Mpc)/const_Mpc),
                               16, 1.0e-5, 1.0e-60,
-                              int_heating_rate_higher_order, &neval, &r);
+                              [](double logkv, void *pars)
+                              {
+                                  Anisotropies_approx *d = (Anisotropies_approx *)pars;
+                                  return d->heating_rate_higher_order_integrand(logkv, pars);
+                              },
+                              this, &neval, &r);
     r1+=r;
 
     return alpha_nu*r1;
 }
 
-double Anisotropies_approx::full_integrated_rate(double ze, double zs)
+double Anisotropies_approx::full_integrated_rate(double zs, double ze)
 {
     return Integrate_using_Patterson_adaptive(log(ze), log(zs), 1.0e-4, 1.0e-20,
                                               [](double logz, void *pars)
