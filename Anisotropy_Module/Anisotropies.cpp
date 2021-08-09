@@ -121,6 +121,11 @@ double power_spectrum::eval(double k)
     return 2.0*PI2*A_zeta*pow(k/k0_Mpc*const_Mpc, nS-1.0+n_run*0.5*log(k/k0_Mpc*const_Mpc))/k/k/k;
 }
 
+double power_spectrum::integration_measure(double k)
+{
+    return FOURPI*eval(k)*pow(k/TWOPI, 3);
+}
+
 void power_spectrum::show()
 {
     cout << "nS: " << nS << ", n_run: " << n_run
@@ -1282,7 +1287,6 @@ Aniso_solution_data::Aniso_solution_data(const ODE_solver_Solution *S_sol, Aniso
     //new_source_term *= -Theta[0]*Aniso->cosm_ptr->deta_dz(z);
     new_source_term *= -Theta[0]*Aniso->cosm_ptr->deta_dz(z)*fabs(Aniso->cosm_ptr->dtau_C_dz(z))*(1+z);
 
-    Sac_normalised = Sac()*fabs(Aniso->cosm_ptr->dtau_C_dz(z))*(1+z);
 
     return;
 }
@@ -1375,6 +1379,17 @@ string Aniso_solution_data::generate_header(int mult_to_show)
     return rVal.str();
 }
 
+double Aniso_solution_data::get_Theta_highell()
+{
+    if (Theta.size() < 3)
+        return 0.0;
+
+    double rval;
+    for(size_t l=3; l<Theta.size(); l++)
+        rval += (2.0*l+1.0)*pow(Theta[l], 2);
+    return rval;
+}
+
 double Aniso_solution_data::Sac()
 {
     double dum = 3.0*pow(Theta[1]-v_b/3.0, 2);
@@ -1388,17 +1403,6 @@ double Aniso_solution_data::Sac()
     Tpol *=2;
 
     return (dum+Tpol);
-}
-
-vector<double> Aniso_solution_data::get_integrated_quantities()
-{
-    vector<double> rval;
-
-    rval.push_back(Sac());
-    rval.push_back(Sac_normalised);
-    rval.push_back(new_source_term);
-
-    return rval;
 }
 
 //==================================================================================================
@@ -1542,6 +1546,39 @@ Aniso_integrated_controller::Aniso_integrated_controller(Parameters_from_initfil
     fill();
 }
 
+vector<double> Aniso_integrated_controller::get_integrated_quantities(Aniso_solution_data *entry)
+{
+    vector<double> rval;
+
+    double norm = fabs(cosm_ptr->dtau_C_dz(entry->get_z()))*(1.0+entry->get_z());
+
+    double vb = entry->get_v_b();
+    double T0 = entry->get_Theta_monopole();
+    double T1 = entry->get_Theta_dipole();
+    double T2 = entry->get_Theta_quadrupole();
+    double T3 = entry->get_Theta_octopole();
+    double P0 = entry->get_Theta_P_monopole();
+    double P2 = entry->get_Theta_P_quadrupole();
+    double highell = entry->get_Theta_highell();
+
+    rval.push_back(entry->Sac()*norm);
+    rval.push_back(entry->get_new_source_term());
+    // new ones
+    rval.push_back(vb*vb);
+    rval.push_back(fabs(vb*T1));
+    rval.push_back(pow(3.0*T1 - vb, 2.0));
+    rval.push_back(vb*(T1 - vb/3.0));
+    rval.push_back(T0*T0);
+    rval.push_back(T1*T1);
+    rval.push_back(T2*T2);
+    rval.push_back(T3*T3);
+    rval.push_back(highell);
+    rval.push_back(3.0*pow(T1 - vb/3.0, 2.0) + 6.0*T2*T2 + highell);
+    rval.push_back(T2*(P0 + P2));
+
+    return rval;
+}
+
 void Aniso_integrated_controller::fill()
 {
     Anisotropies* Aniso_solvers = new Anisotropies[omp_get_max_threads()];
@@ -1583,7 +1620,7 @@ void Aniso_integrated_controller::add_run(vector<Aniso_solution_data> entry, int
     vector<double> tmp;
     for (int i=0; i<(int)entry.size(); i++)
     {
-        tmp = entry[i].get_integrated_quantities();
+        tmp = get_integrated_quantities(&(entry[i]));
         raw_vals[index].push_back(tmp);
         tmp.clear();
     }
@@ -1609,7 +1646,7 @@ void Aniso_integrated_controller::perform_k_integration()
                                           Aniso_integrated_controller *d = (Aniso_integrated_controller *)pars;
                                           double k = d->IDk.kvals[d->k_ind];
                                           double rVal = d->raw_vals[d->k_ind][d->z_ind][d->v_ind];
-                                          rVal *= FOURPI*d->P_zeta.eval(k)*pow(k/TWOPI, 3);
+                                          rVal *= d->P_zeta.integration_measure(k);
                                           d->k_ind++;
                                           return rVal;
                                       },
@@ -1656,12 +1693,27 @@ void Aniso_integrated_controller::perform_z_integration()
     return;
 }
 
+// Output function that returns data integrated over kmodes
 string Aniso_integrated_controller::output_header()
 {
-    return "# z a \\mathcal{S}_{ac\\rm} \\frac{\\dot{\\tau}}{HA_\\zeta}\\times\\,\\mathcal{S}_{ac\\rm} \\frac{\\dot{\\tau}}{HA_\\zeta}\\times\\,\\mathcal{S}_{new\\rm}";
+    string rval;
+    rval += "# z a";
+    rval += " \\frac{\\dot{\\tau}}{HA_\\zeta}\\times\\,\\mathcal{S}_{ac\\rm}";
+    rval += " \\frac{\\dot{\\tau}}{HA_\\zeta}\\times\\,\\mathcal{S}_{new\\rm}";
+    rval += " \\beta^2";
+    rval += " \\beta\\Theta_1";
+    rval += " (3\\Theta_1-\\beta)^2";
+    rval += " \\beta(\\Theta_1-\\beta/3)";
+    rval += " \\Theta^2_0";
+    rval += " \\Theta^2_1";
+    rval += " \\Theta^2_2";
+    rval += " \\Theta^2_3";
+    rval += " \\Sigma_{\\ell>2}(2\\ell+1)\\Theta^2_\\ell";
+    rval += " 3(\\Theta_1-\\beta/3)^2\\Sigma_{\\ell>1}(2\\ell+1)\\Theta^2_\\ell";
+    rval += " \\Theta_2(\\Theta^{P\\rm}_0+\\Theta^{P\\rm}_2)";
+    return rval;
 }
 
-// Output function that returns data integrated over kmodes
 void Aniso_integrated_controller::k_integrated_outputs(string name)
 {
     ofstream ofile;
@@ -1678,11 +1730,10 @@ void Aniso_integrated_controller::k_integrated_outputs(string name)
     {
         double zz = zvec[z_ind];
         ofile << zz << " "
-        << 1.0/(1.0+zz) << " "
-        << k_integrated_vals[z_ind][0] << " "
-        << k_integrated_vals[z_ind][1] << " "
-        << k_integrated_vals[z_ind][2] << " "
-        << endl;
+        << 1.0/(1.0+zz) << " ";
+        for (v_ind=0; v_ind<(int)raw_vals[0][0].size(); v_ind++)
+            ofile << k_integrated_vals[z_ind][v_ind] << " ";
+        ofile << endl;
     }
 
     ofile.close();
@@ -1710,11 +1761,10 @@ void Aniso_integrated_controller::z_integrated_outputs(string name)
     for (int i=0; i<(int)indices.size(); i++)
     {
         double kk = IDk.kvals[indices[i]];
-        ofile << kk*const_Mpc << " "
-              << z_integrated_vals[indices[i]][0] << " "
-              << z_integrated_vals[indices[i]][1] << " "
-              << z_integrated_vals[indices[i]][2] << " "
-              << endl;
+        ofile << kk*const_Mpc << " ";
+        for (v_ind=0; v_ind<(int)raw_vals[0][0].size(); v_ind++)
+            ofile << k_integrated_vals[z_ind][v_ind] << " ";
+        ofile << endl;
     }
 
     ofile.close();

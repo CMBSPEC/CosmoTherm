@@ -81,6 +81,8 @@ struct power_spectrum
 
     double eval(double k);
 
+    double integration_measure(double k);
+
     void show();
 };
 
@@ -211,14 +213,9 @@ class Aniso_solution_data
 
     private:
     double k, z;
-    double phi, delta_dm, v_dm, delta_b, v_b;
-    vector<double> Theta;
-    vector<double> Theta_P;
-    vector<double> Nu;
-    double psi;
-    double ns, nrun;
+    double phi, psi, delta_dm, v_dm, delta_b, v_b;
+    vector<double> Theta, Theta_P, Nu;
     double new_source_term;
-    double Sac_normalised;
 
     public:
     // Constructors
@@ -227,7 +224,16 @@ class Aniso_solution_data
     // Trivial accessor functions
     vector<double> get_Theta(){ return Theta; }
     double get_Theta(int index){ return Theta[index]; }
+    double get_Theta_monopole(){ return Theta[0]; }
+    double get_Theta_dipole(){ return Theta[1]; }
+    double get_Theta_quadrupole(){ return Theta[2]; }
+    double get_Theta_octopole(){ return Theta[3]; }
+    double get_Theta_highell();
     vector<double> get_Theta_P(){ return Theta_P; }
+    double get_Theta_P_monopole(){ return Theta_P[0]; }
+    double get_Theta_P_dipole(){ return Theta_P[1]; }
+    double get_Theta_P_quadrupole(){ return Theta_P[2]; }
+    double get_Theta_P_octopole(){ return Theta_P[3]; }
     vector<double> get_Nu(){ return Nu; }
     double get_k(){ return k; }
     double get_z(){ return z; }
@@ -252,8 +258,6 @@ class Aniso_solution_data
     // Physics functions
     double Sac();
 
-    vector<double> get_integrated_quantities();
-
     // Predefined format vector of outputs:
     // z k phi delta_dm v_dm delta_b v_b Theta Theta_P Nu Psi
     vector<double> get_data_vec(int mult_to_show);
@@ -262,6 +266,8 @@ class Aniso_solution_data
     void show();
     // Function to generate an axis label header
     string generate_header(int mult_to_show);
+
+    static string integration_header();
     // Function to give an sstream of data
     string get_data_sstream(int mult_to_show);
 };
@@ -332,6 +338,8 @@ public:
     int z_ind, k_ind, v_ind;
     // Constructors
     Aniso_integrated_controller(Parameters_from_initfile *params_in, Cosmos *cosm_ptr_in);
+
+    vector<double> get_integrated_quantities(Aniso_solution_data *entry);
 
     void fill();
 
