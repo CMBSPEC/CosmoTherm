@@ -565,7 +565,7 @@ void Anisotropies_approx::create_output_file(string name)
               << source_H_approx(z, kval) << " "
               << y_av_approx_sub(z) << " "
               << y_av_approx_sup(z, kval) << " "
-              << full_integrated_rate(1.0e+8, 1.0e+3) << " "
+              << k_int_heating_rate_higher_order(z, 1.0e-6) << " "
               << endl;
      }
 

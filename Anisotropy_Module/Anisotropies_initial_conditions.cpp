@@ -73,7 +73,7 @@ void Anisotropies::define_initial_conditions_isobaryon(double z, double ktau, do
 
     double R_Nu=cosm_ptr->R_Nu(z);
     double R_b=cosm_ptr->R_b(z);
-    double tau=C_dg*eta_loc(z);
+    double tau=C_dg*eta_spl(z);
     //
     double Psi=0.5*R_b*tau*(4.0*R_Nu-15.0)/(15.0+2.0*R_Nu);
     double phi=0.5*R_b*tau*(4.0*R_Nu+15.0)/(15.0+2.0*R_Nu);
@@ -107,7 +107,7 @@ void Anisotropies::define_initial_conditions_isoCDM(double z, double ktau, doubl
 
     double R_Nu=cosm_ptr->R_Nu(z);
     double R_c=cosm_ptr->R_c(z);
-    double tau=C_dg*eta_loc(z);
+    double tau=C_dg*eta_spl(z);
     //
     double Psi=0.5*R_c*tau*(4.0*R_Nu-15.0)/(15.0+2.0*R_Nu);
     double phi=0.5*R_c*tau*(4.0*R_Nu+15.0)/(15.0+2.0*R_Nu);
