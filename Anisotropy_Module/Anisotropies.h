@@ -167,13 +167,13 @@ private:
     double dzmin_fac = 1.0e-5;
     int solver_maxorder = 6;
 
-    void define_initial_conditions_adiabatic(double z, double ktau, double *y, int neq);
-    void define_initial_conditions_isobaryon(double z, double ktau, double *y, int neq);
-    void define_initial_conditions_isoCDM(double z, double ktau, double *y, int neq);
-    void define_initial_conditions_isoNu(double z, double ktau, double *y, int neq);
-    void define_initial_conditions_isoNuv(double z, double ktau, double *y, int neq);
-    void define_initial_conditions_initial_velocity(double z, double ktau, double *y, int neq);
-    void define_initial_conditions(double z, double kv, double *y, int neq);
+    void define_initial_conditions_adiabatic(double z, double *y);
+    void define_initial_conditions_isobaryon(double z, double *y);
+    void define_initial_conditions_isoCDM(double z, double *y);
+    void define_initial_conditions_isoNu(double z, double *y);
+    void define_initial_conditions_isoNuv(double z, double *y);
+    void define_initial_conditions_initial_velocity(double z, double *y);
+    void define_initial_conditions(double z, double *y);
 
     void update_Anisotropy_z_data(double z);
 
@@ -187,9 +187,8 @@ public:
     Anisotropy_z_data z_data;
     Cosmos *cosm_ptr;
 
-    //==============================================================================================
+    //==========================================================================
     // Constructors and Destructors
-    //==============================================================================================
     Anisotropies();
     Anisotropies(Parameters_from_initfile *params, Cosmos *cosm_ptr_in);
     Anisotropies(Parameters_from_initfile *params, double k_in, Cosmos *cosm_ptr_in);
@@ -206,9 +205,8 @@ public:
     void set_verbosity(int verb){ verbosity = verb; }
     void show();
 
-    //==============================================================================================
-    // some accessor functions
-    //==============================================================================================
+    //==========================================================================
+    // Accessor functions
     int get_index_gamma(){ return index_gamma; }
     int get_index_gamma_P(){ return index_gamma_P; }
     int get_index_Nu(){ return index_Nu; }
@@ -216,25 +214,13 @@ public:
     int get_n_gamma_P(){ return n_gamma_P; }
     int get_n_Nu(){ return n_Nu; }
 
-    //==============================================================================================
-    // some cosmological functions
-    //==============================================================================================
-    //
-    double Phi_f(double z, double k);
-    double dphi_f_dz(double z, double k);
-    double Theta0_f(double z, double k);
-    double Theta1_f(double z, double k);
-    double Theta2_f(double z, double k);
-    double Theta0_f_crossing(double z, double k);
-    double Snew_approx(double z, double k);
-    //
-
+    //==========================================================================
+    // Spline accessor functions
     double eta_spl(double z);
     double kD_spl(double z);
 
-    //==============================================================================================
+    //==========================================================================
     // solver modes
-    //==============================================================================================
     void set_ODE_indices();
 
     void ODEdef_anisotropies(int *neq, double *z, double *y, double *f, int col);
@@ -261,7 +247,7 @@ class Aniso_solution_data
     */
 
     private:
-    double k, z;
+    double k, k_Mpc, z;
     double phi, psi, delta_dm, v_dm, delta_b, v_b;
     vector<double> Theta, Theta_P, Nu;
     double new_source_term;
@@ -272,6 +258,7 @@ class Aniso_solution_data
 
     // Trivial accessor functions
     double get_k(){ return k; }
+    double get_k_Mpc(){ return k_Mpc; }
     double get_z(){ return z; }
     double get_a(){ return 1.0/(1.0+z); }
 
@@ -362,6 +349,7 @@ public:
     string get_data_sstream();
     void create_output_file(string name="");
     void analytic_approx_comp(string name="analytic.");
+    void create_output_json(string name="");
 };
 
 class Aniso_integrated_controller
@@ -411,6 +399,7 @@ public:
     string output_header();
     void k_integrated_outputs(string name="k_int.");
     void z_integrated_outputs(string name="z_int.");
+    void create_output_json(string name="");
 };
 
 #endif

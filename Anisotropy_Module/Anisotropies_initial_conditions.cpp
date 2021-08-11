@@ -23,7 +23,6 @@
 
 #include "Anisotropies.h"
 #include "Cosmos.h"
-#include "Anisotropies_ancillary_functions.h"
 #include "evalode_perturbed_Rec.h"
 #include "Definitions.h"
 #include "physical_consts.h"
@@ -38,8 +37,9 @@ using namespace ODE_solver;
 //==================================================================================================
 // initial conditions
 //==================================================================================================
-void Anisotropies::define_initial_conditions_adiabatic(double z, double ktau, double *y, int neq)
+void Anisotropies::define_initial_conditions_adiabatic(double z, double *y)
 {
+    double ktau = kv*eta_spl(z);
     double R_Nu=cosm_ptr->R_Nu(z);
     double Psi=10.0/(15.0+4.0*R_Nu);
     double delta_g=-2.0*Psi;
@@ -67,8 +67,9 @@ void Anisotropies::define_initial_conditions_adiabatic(double z, double ktau, do
     return;
 }
 
-void Anisotropies::define_initial_conditions_isobaryon(double z, double ktau, double *y, int neq)
+void Anisotropies::define_initial_conditions_isobaryon(double z, double *y)
 {
+    double ktau = kv*eta_spl(z);
     double C_dg=cosm_ptr->Get_H0()*cosm_ptr->Get_O_m()/sqrt(cosm_ptr->Get_O_r())/4.0/const_cl;
 
     double R_Nu=cosm_ptr->R_Nu(z);
@@ -101,8 +102,9 @@ void Anisotropies::define_initial_conditions_isobaryon(double z, double ktau, do
     return;
 }
 
-void Anisotropies::define_initial_conditions_isoCDM(double z, double ktau, double *y, int neq)
+void Anisotropies::define_initial_conditions_isoCDM(double z, double *y)
 {
+    double ktau = kv*eta_spl(z);
     double C_dg=cosm_ptr->Get_H0()*cosm_ptr->Get_O_m()/sqrt(cosm_ptr->Get_O_r())/4.0/const_cl;
 
     double R_Nu=cosm_ptr->R_Nu(z);
@@ -135,8 +137,9 @@ void Anisotropies::define_initial_conditions_isoCDM(double z, double ktau, doubl
     return;
 }
 
-void Anisotropies::define_initial_conditions_isoNu(double z, double ktau, double *y, int neq)
+void Anisotropies::define_initial_conditions_isoNu(double z, double *y)
 {
+    double ktau = kv*eta_spl(z);
     double R_Nu=cosm_ptr->R_Nu(z);
     double R_g=1.0-R_Nu;
     double phi=-R_Nu/(15.0+4.0*R_Nu);
@@ -169,8 +172,9 @@ void Anisotropies::define_initial_conditions_isoNu(double z, double ktau, double
     return;
 }
 
-void Anisotropies::define_initial_conditions_isoNuv(double z, double ktau, double *y, int neq)
+void Anisotropies::define_initial_conditions_isoNuv(double z, double *y)
 {
+    double ktau = kv*eta_spl(z);
     double R_Nu=cosm_ptr->R_Nu(z);
     double R_g=1.0-R_Nu;
     double Psi=-4.0*R_Nu/(5.0+4.0*R_Nu)/ktau;
@@ -203,7 +207,7 @@ void Anisotropies::define_initial_conditions_isoNuv(double z, double ktau, doubl
     return;
 }
 
-void Anisotropies::define_initial_conditions_initial_velocity(double z, double ktau, double *y, int neq)
+void Anisotropies::define_initial_conditions_initial_velocity(double z, double *y)
 {
     y[4]+=1.0;
     y[index_gamma+1]+=1.0;
@@ -212,7 +216,7 @@ void Anisotropies::define_initial_conditions_initial_velocity(double z, double k
 }
 
 //==================================================================================================
-void Anisotropies::define_initial_conditions(double z, double ktau, double *y, int neq)
+void Anisotropies::define_initial_conditions(double z, double *y)
 {
     for(int k=0; k<neq; k++) y[k]=0;
 
@@ -220,27 +224,27 @@ void Anisotropies::define_initial_conditions(double z, double ktau, double *y, i
     //define_initial_conditions_initial_velocity(z, ktau, y, neq);
     //return;
 
-    if(pert_mode==0)      define_initial_conditions_adiabatic(z, ktau, y, neq-n_rec);
-    else if(pert_mode==1) define_initial_conditions_isobaryon(z, ktau, y, neq-n_rec);
-    else if(pert_mode==2) define_initial_conditions_isoCDM(z, ktau, y, neq-n_rec);
-    else if(pert_mode==3) define_initial_conditions_isoNu(z, ktau, y, neq-n_rec);
-    else if(pert_mode==4) define_initial_conditions_isoNuv(z, ktau, y, neq-n_rec);
+    if(pert_mode==0)      define_initial_conditions_adiabatic(z, y);
+    else if(pert_mode==1) define_initial_conditions_isobaryon(z, y);
+    else if(pert_mode==2) define_initial_conditions_isoCDM(z, y);
+    else if(pert_mode==3) define_initial_conditions_isoNu(z, y);
+    else if(pert_mode==4) define_initial_conditions_isoNuv(z, y);
     else if(pert_mode==5)
     {
-        define_initial_conditions_isoCDM(z, ktau, y, neq-n_rec);
+        define_initial_conditions_isoCDM(z, y);
 
         P_zeta.A_zeta=-cosm_ptr->Get_O_DM()/cosm_ptr->Get_O_b();
 
-        define_initial_conditions_isobaryon(z, ktau, y, neq-n_rec);
+        define_initial_conditions_isobaryon(z, y);
     }
 
     else if(pert_mode==6)
     {
-        define_initial_conditions_adiabatic(z, ktau, y, neq-n_rec);
+        define_initial_conditions_adiabatic(z, y);
 
         P_zeta.A_zeta=4.07;
 
-        define_initial_conditions_isoNu(z, ktau, y, neq-n_rec);
+        define_initial_conditions_isoNu(z, y);
     }
 
     // initial conditions for recombination

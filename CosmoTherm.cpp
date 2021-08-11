@@ -41,7 +41,6 @@
 #include "Anisotropies.h"
 #include "GW_evolution.h"
 #include "Integration_routines.h"
-#include "Anisotropies_ancillary_functions.h"
 
 #define CosmoThermVersion "CosmoTherm v2.0"
 
@@ -635,7 +634,8 @@ int main(int narg, char *args[])
         parameters.path+="Aniso.";
         Aniso_sing_controller *output_controller = new Aniso_sing_controller(&parameters, &cosmos);
         output_controller->create_output_file();
-        //output_controller->analytic_approx_comp();
+        output_controller->analytic_approx_comp();
+        output_controller->create_output_json();
         delete output_controller;
     }
 
@@ -650,6 +650,7 @@ int main(int narg, char *args[])
         output_controller->perform_k_integration();
         output_controller->k_integrated_outputs();
         //output_controller->output_z_integrated_vals();
+        output_controller->create_output_json();
         //cout << output_controller->total_y() << " " << output_controller->total_mu() << endl;
 
         delete output_controller;

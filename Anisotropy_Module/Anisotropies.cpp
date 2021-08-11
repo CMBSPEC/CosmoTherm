@@ -30,21 +30,12 @@
 #include "routines.h"
 #include "Integration_routines.h"
 #include "ODE_solver.h"
-#include "Anisotropies_ancillary_functions.h"
 #ifdef OPENMP_ACTIVATED
 #include <omp.h>
 #endif
 
 using namespace std;
 using namespace ODE_solver;
-
-//============================================================================//
-//====================== Questionable Global Variables =======================//
-//============================================================================//
-int nk_glob, index_rho_gamma, index_v_b, n_gamma_glob, index_pol;
-Anisotropies *Anisotropies_ptr; // [ARAVE] Global pointer???
-ODE_solver_Solution *Sz_glob; // [ARAVE] check if thread safe ...
-
 
 //============================================================================//
 //========================= Simple Filling Function ==========================//
@@ -538,7 +529,7 @@ void Anisotropies_approx::create_output_file(string name)
     string fname = params->path + name + params->addname + ".dat";
 
     ofile.open(fname.c_str());
-    if(!ofile) throw_error("CosmoTherm(Aniso_TKite)", "Unable to open output file " + fname, 1);
+    if(!ofile) throw_error("Anisotropies_approx::create_output_file", "Unable to open output file " + fname, 1);
     ofile.precision(16);
 
     vector<double> zvec(1000);
@@ -1303,7 +1294,7 @@ void Anisotropies::solve_anisotropy(vector<double> zoutput, vector<Aniso_solutio
     //==============================================================================================
     ODE_sol.z=zoutput[0];
     if (verbosity > 0) cout << "Starting keta: " << kv*eta_spl(ODE_sol.z) << "." << endl;
-    define_initial_conditions(ODE_sol.z, kv*eta_spl(ODE_sol.z), &(ODE_sol.y[0]), neq);
+    define_initial_conditions(ODE_sol.z, &(ODE_sol.y[0]));
     update_Anisotropy_z_data(ODE_sol.z);
 
     ODE_Solver_info.reset_Solver_Info();
@@ -1608,6 +1599,7 @@ void Anisotropies :: compute_mu_y_estimates(double zmuy, double nS_l, double nS_
 Aniso_solution_data::Aniso_solution_data(const ODE_solver_Solution *S_sol, Anisotropies *Aniso)
 {
     k = Aniso->kv;
+    k_Mpc = Aniso->kv_Mpc;
     z = S_sol->z;
     phi = S_sol->y[0];
     delta_dm = S_sol->y[1];
@@ -1809,7 +1801,7 @@ void Aniso_sing_controller::create_output_file(string name)
     string fname = params->path + name + params->addname + ".dat";
 
     ofile.open(fname.c_str());
-    if(!ofile) throw_error("CosmoTherm(Aniso_TKite)", "Unable to open output file " + fname, 1);
+    if(!ofile) throw_error("Aniso_sing_controller::create_output_file", "Unable to open output file " + fname, 1);
     ofile.precision(16);
 
     ofile << solution_data[0].generate_header(multipoles_to_show) << endl;
@@ -1821,27 +1813,18 @@ void Aniso_sing_controller::create_output_file(string name)
 }
 
 // Output file to test validity of analytic approximations
-// [TODO] [TKITE] integrate new approx class into this
-/*
 void Aniso_sing_controller::analytic_approx_comp(string name)
 {
-
-    // Create Anisotropies object (contains analytic approx methods)
-    Anisotropies Aniso(params, solution_data[0].get_k(), cosm_ptr);
-    Aniso.set_power_spectrum(0.96, 0, 0.05, 2.1e-9);
-    Aniso.set_perturbation_mode(0);
-    Aniso.set_verbosity(-1);
-    Aniso.kv = solution_data[0].get_k();
+    Anisotropies_approx *Aniso_approx = new Anisotropies_approx(params, cosm_ptr);
 
     ofstream ofile;
     string fname = params->path + name + params->addname + ".dat";
     ofile.open(fname.c_str());
-    if(!ofile) throw_error("CosmoTherm(Aniso_TKite)", "Unable to open output file " + fname, 1);
+    if(!ofile) throw_error("Aniso_sing_controller::analytic_approx_comp", "Unable to open output file " + fname, 1);
     ofile.precision(16);
 
     ofile << "# z"
           << " $\\Theta_0$ $\\Theta^{\\rm\\,approx}_0$"
-          << " $\\Theta_0$ $\\Theta^{\\rm\\,crossing}_0$"
           << " $\\Theta_1$ $\\Theta^{\\rm\\,approx}_1$"
           << " $\\Theta_2$ $\\Theta^{\\rm\\,approx}_2$"
           << " $\\Phi$ $\\Phi^{\\rm\\,approx}$"
@@ -1850,23 +1833,57 @@ void Aniso_sing_controller::analytic_approx_comp(string name)
     for (int j=0; j<(int)solution_data.size(); j++)
             ofile << solution_data[j].get_z()
                   << " " << solution_data[j].get_Theta(0)
-                  << " " << Aniso.Theta0_f(solution_data[j].get_z(), solution_data[j].get_k())
-                  << " " << solution_data[j].get_Theta(0)
-                  << " " << Aniso.Theta0_f_crossing(solution_data[j].get_z(), solution_data[j].get_k())
+                  << " " << Aniso_approx->Theta0_f(solution_data[j].get_z(), solution_data[j].get_k())
                   << " " << solution_data[j].get_Theta(1)
-                  << " " << Aniso.Theta1_f(solution_data[j].get_z(), solution_data[j].get_k())
+                  << " " << Aniso_approx->Theta1_f(solution_data[j].get_z(), solution_data[j].get_k())
                   << " " << solution_data[j].get_Theta(2)
-                  << " " << Aniso.Theta2_f(solution_data[j].get_z(), solution_data[j].get_k())
+                  << " " << Aniso_approx->Theta2_f(solution_data[j].get_z(), solution_data[j].get_k())
                   << " " << solution_data[j].get_phi()
-                  << " " << Aniso.Phi_f(solution_data[j].get_z(), solution_data[j].get_k())
+                  << " " << Aniso_approx->Phi_f(solution_data[j].get_z(), solution_data[j].get_k())
                   << " " << solution_data[j].get_new_source_term()
-                  << " " << Aniso.Snew_approx(solution_data[j].get_z(), solution_data[j].get_k())
+                  << " " << Aniso_approx->Snew_approx(solution_data[j].get_z())
                   << endl;
+
+    delete Aniso_approx;
+    ofile.close();
+    return;
+}
+
+void Aniso_sing_controller::create_output_json(string name)
+{
+    ofstream ofile;
+    string fname = params->path + name + params->addname + ".json";
+
+    ofile.open(fname.c_str());
+    if(!ofile) throw_error("Aniso_sing_controller::create_output_json", "Unable to open output file " + fname, 1);
+    ofile.precision(16);
+
+    //solution_data[0].
+
+    ofile << "{";
+    ofile << "\n\"kv\": " << solution_data[0].get_k();
+    ofile << ",\n\"kv_Mpc\": " << solution_data[0].get_k_Mpc();
+    ofile << ",\n\"z_start\": " << zvec[0];
+    ofile << ",\n\"z_end\": " << zvec[zvec.size()-1];
+    ofile << ",\n\"zpts\": " << zvec.size();
+    ofile << ",\n\"eta_start\": " << cosm_ptr->eta(zvec[0])/const_Mpc;
+    ofile << ",\n\"eta_end\": " << cosm_ptr->eta(zvec[zvec.size()-1])/const_Mpc;
+    ofile << ",\n\"eta_eq\": " << cosm_ptr->eta(cosm_ptr->get_z_eq())/const_Mpc;
+    ofile << ",\n\"z_eq\": " << cosm_ptr->get_z_eq();
+    ofile << ",\n\"a_lambda\": " << pow(cosm_ptr->Get_O_m()/cosm_ptr->Get_O_L(), 1.0/3.0);
+    ofile << ",\n\"eta_star\": " << cosm_ptr->get_eta_star()/const_Mpc;
+    ofile << ",\n\"eta_0\": " << cosm_ptr->eta(0.0)/const_Mpc;
+    ofile << ",\n\"Om_m\": " << cosm_ptr->Get_O_m();
+    ofile << ",\n\"Om_rel\": " << cosm_ptr->Get_O_rel();
+    ofile << ",\n\"Om_gam\": " << cosm_ptr->Get_O_g();
+    ofile << ",\n\"Om_L\": " << cosm_ptr->Get_O_L();
+    ofile << ",\n\"H0_Mpc\": " << cosm_ptr->Get_H0()*const_Mpc/const_cl;
+    ofile << ",\n\"H0\": " << cosm_ptr->Get_H0()*const_Mpc/1.0e+5;
+    ofile << "}";
 
     ofile.close();
     return;
 }
-*/
 
 //==================================================================================================
 // Functions for integrated_quantity_base
@@ -2076,7 +2093,7 @@ void Aniso_integrated_controller::k_integrated_outputs(string name)
     string fname = params->path + name + params->addname + ".dat";
 
     ofile.open(fname.c_str());
-    if(!ofile) throw_error("Aniso_heating_controller::k_integrated_outputs", "Unable to open output file " + fname, 1);
+    if(!ofile) throw_error("Aniso_integrated_controller::k_integrated_outputs", "Unable to open output file " + fname, 1);
     ofile.precision(16);
 
     perform_k_integration();
@@ -2102,7 +2119,7 @@ void Aniso_integrated_controller::z_integrated_outputs(string name)
     string fname = params->path + name + params->addname + ".dat";
 
     ofile.open(fname.c_str());
-    if(!ofile) throw_error("Aniso_heating_controller::output_z_integrated_vals", "Unable to open output file " + fname, 1);
+    if(!ofile) throw_error("Aniso_integrated_controller::output_z_integrated_vals", "Unable to open output file " + fname, 1);
     ofile.precision(16);
 
     perform_z_integration();
@@ -2122,6 +2139,46 @@ void Aniso_integrated_controller::z_integrated_outputs(string name)
             ofile << k_integrated_vals[z_ind][v_ind] << " ";
         ofile << endl;
     }
+
+    ofile.close();
+    return;
+}
+
+void Aniso_integrated_controller::create_output_json(string name)
+{
+    ofstream ofile;
+    string fname = params->path + name + params->addname + ".json";
+
+    ofile.open(fname.c_str());
+    if(!ofile) throw_error("Aniso_integrated_controller::create_output_json", "Unable to open output file " + fname, 1);
+    ofile.precision(16);
+
+    //solution_data[0].
+
+    ofile << "{";
+    ofile << "\n\"kv_min\": " << exp(IDk.lgkmin);
+    ofile << "\n\"kv_max\": " << exp(IDk.lgkmax);
+    ofile << "\n\"kv_min_Mpc\": " << exp(IDk.lgkmin)*const_Mpc;
+    ofile << "\n\"kv_max_Mpc\": " << exp(IDk.lgkmax)*const_Mpc;
+    ofile << ",\n\"kpts\": " << IDk.kvals.size();
+    ofile << ",\n\"z_start\": " << zvec[0];
+    ofile << ",\n\"z_end\": " << zvec[zvec.size()-1];
+    ofile << ",\n\"zpts\": " << zvec.size();
+    ofile << ",\n\"vpts\": " << raw_vals[0][0].size();
+    ofile << ",\n\"eta_start\": " << cosm_ptr->eta(zvec[0])/const_Mpc;
+    ofile << ",\n\"eta_end\": " << cosm_ptr->eta(zvec[zvec.size()-1])/const_Mpc;
+    ofile << ",\n\"eta_eq\": " << cosm_ptr->eta(cosm_ptr->get_z_eq())/const_Mpc;
+    ofile << ",\n\"z_eq\": " << cosm_ptr->get_z_eq();
+    ofile << ",\n\"a_lambda\": " << pow(cosm_ptr->Get_O_m()/cosm_ptr->Get_O_L(), 1.0/3.0);
+    ofile << ",\n\"eta_star\": " << cosm_ptr->get_eta_star()/const_Mpc;
+    ofile << ",\n\"eta_0\": " << cosm_ptr->eta(0.0)/const_Mpc;
+    ofile << ",\n\"Om_m\": " << cosm_ptr->Get_O_m();
+    ofile << ",\n\"Om_rel\": " << cosm_ptr->Get_O_rel();
+    ofile << ",\n\"Om_gam\": " << cosm_ptr->Get_O_g();
+    ofile << ",\n\"Om_L\": " << cosm_ptr->Get_O_L();
+    ofile << ",\n\"H0_Mpc\": " << cosm_ptr->Get_H0()*const_Mpc/const_cl;
+    ofile << ",\n\"H0\": " << cosm_ptr->Get_H0()*const_Mpc/1.0e+5;
+    ofile << "}";
 
     ofile.close();
     return;
