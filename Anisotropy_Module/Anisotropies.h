@@ -22,6 +22,7 @@ using namespace ODE_solver;
 
 
 double func_kval(double logkv, void *pars);
+double z_from_kD_Mpc(double kD_Mpc);
 
 //============================================================================//
 // Forward declare all classes/structs
@@ -254,7 +255,7 @@ class Aniso_solution_data
 
     public:
     // Constructors
-    Aniso_solution_data(const ODE_solver_Solution *S_sol, Anisotropies *Aniso);
+    Aniso_solution_data(ODE_solver_Solution *S_sol, Anisotropies *Aniso);
 
     // Trivial accessor functions
     double get_k(){ return k; }
@@ -376,7 +377,7 @@ private:
 public:
     power_spectrum P_zeta;
     // Some indices for ease of integrating
-    int z_ind, k_ind, v_ind;
+    size_t z_ind, k_ind, v_ind;
     // Constructors
     Aniso_integrated_controller(Parameters_from_initfile *params_in, Cosmos *cosm_ptr_in);
 

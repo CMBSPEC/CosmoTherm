@@ -634,7 +634,7 @@ int main(int narg, char *args[])
         parameters.path+="Aniso.";
         Aniso_sing_controller *output_controller = new Aniso_sing_controller(&parameters, &cosmos);
         output_controller->create_output_file();
-        output_controller->analytic_approx_comp();
+        //output_controller->analytic_approx_comp();
         output_controller->create_output_json();
         delete output_controller;
     }

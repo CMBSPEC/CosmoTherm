@@ -38,7 +38,7 @@ using namespace std;
 using namespace ODE_solver;
 
 //============================================================================//
-//========================= Simple Filling Function ==========================//
+//============================= Simple Functions =============================//
 //============================================================================//
 double func_kval(double logkv, void *pars)
 {
@@ -46,6 +46,12 @@ double func_kval(double logkv, void *pars)
     d->kvals.push_back(exp(logkv));
 
     return 1.0;
+}
+
+double z_from_kD_Mpc(double kD_Mpc)
+{
+    // Dodelson page 233 -> diffusion damping
+    return pow(kD_Mpc/5.5e-5, 4.0/5.0);
 }
 
 //============================================================================//
@@ -675,12 +681,12 @@ void Anisotropies::set_ODE_indices()
 
     // Neutrino equations
     index_Nu = neq;
-    n_Nu = (int)max(n_Nu, 4);
+    n_Nu = max(n_Nu, 4);
     neq += n_Nu;
 
     // Photons equations
     index_gamma = neq;
-    n_gamma = (int)max(n_gamma, 4);
+    n_gamma = max(n_gamma, 4);
     neq += n_gamma;
 
     // Polarization recombination equations
@@ -1596,7 +1602,7 @@ void Anisotropies :: compute_mu_y_estimates(double zmuy, double nS_l, double nS_
 //============================================================================//
 //============================= Analysis Classes =============================//
 //============================================================================//
-Aniso_solution_data::Aniso_solution_data(const ODE_solver_Solution *S_sol, Anisotropies *Aniso)
+Aniso_solution_data::Aniso_solution_data(ODE_solver_Solution *S_sol, Anisotropies *Aniso)
 {
     k = Aniso->kv;
     k_Mpc = Aniso->kv_Mpc;
@@ -1637,28 +1643,28 @@ vector<double> Aniso_solution_data::get_data_vec(int mult_to_show)
 {
     // Predefined format vector of outputs:
     // z k phi delta_dm v_dm delta_b v_b Theta Theta_P Nu Psi
-    vector<double> rVec;
-    rVec.push_back(z);
-    rVec.push_back(get_a());
-    rVec.push_back(k);
-    rVec.push_back(phi);
-    rVec.push_back(delta_dm);
-    rVec.push_back(v_dm);
-    rVec.push_back(delta_b);
-    rVec.push_back(v_b);
+    vector<double> rvec;
+    rvec.push_back(z);
+    rvec.push_back(get_a());
+    rvec.push_back(k);
+    rvec.push_back(phi);
+    rvec.push_back(delta_dm);
+    rvec.push_back(v_dm);
+    rvec.push_back(delta_b);
+    rvec.push_back(v_b);
 
-    for (int k=0; k<(int)min(mult_to_show,Theta.size()); k++)
-                                                        rVec.push_back(Theta[k]);
-    for (int k=0; k<(int)min(mult_to_show,Theta_P.size()); k++)
-                                                        rVec.push_back(Theta_P[k]);
-    for (int k=0; k<(int)min(mult_to_show,Nu.size()); k++)
-                                                        rVec.push_back(Nu[k]);
+    for (size_t k=0; k<min(mult_to_show, Theta.size()); k++)
+        rvec.push_back(Theta[k]);
+    for (size_t k=0; k<min(mult_to_show, Theta_P.size()); k++)
+        rvec.push_back(Theta_P[k]);
+    for (size_t k=0; k<min(mult_to_show, Nu.size()); k++)
+        rvec.push_back(Nu[k]);
 
-    rVec.push_back(psi);
-    rVec.push_back(Sac());
-    rVec.push_back(new_source_term);
+    rvec.push_back(psi);
+    rvec.push_back(Sac());
+    rvec.push_back(new_source_term);
 
-    return rVec;
+    return rvec;
 }
 
 void Aniso_solution_data::show()
@@ -1673,11 +1679,11 @@ void Aniso_solution_data::show()
          << "Psi = " << psi << endl;
 
     cout << "Theta: ";
-    for (int k=0; k<(int)Theta.size(); k++) cout << "\t" << Theta[k];
+    for (size_t k=0; k<Theta.size(); k++) cout << "\t" << Theta[k];
     cout << "\nTheta_P: ";
-    for (int k=0; k<(int)Theta_P.size(); k++) cout << "\t" << Theta_P[k];
+    for (size_t k=0; k<Theta_P.size(); k++) cout << "\t" << Theta_P[k];
     cout << "\nNu: ";
-    for (int k=0; k<(int)Nu.size(); k++) cout << "\t" << Nu[k];
+    for (size_t k=0; k<Nu.size(); k++) cout << "\t" << Nu[k];
     cout << endl;
 
     return;
@@ -1685,40 +1691,40 @@ void Aniso_solution_data::show()
 
 string Aniso_solution_data::get_data_sstream(int mult_to_show)
 {
-    stringstream rVal;
+    stringstream rval;
     vector<double> data_vec = this->get_data_vec(mult_to_show);
-    for (int k=0; k<(int)data_vec.size(); k++)
-                            rVal << data_vec[k] << " ";
+    for (size_t k=0; k<data_vec.size(); k++)
+        rval << data_vec[k] << " ";
 
-    return rVal.str();
+    return rval.str();
 }
 
 string Aniso_solution_data::generate_header(int mult_to_show)
 {
-    stringstream rVal;
-    rVal << "#";
-    rVal << " z";
-    rVal << " a";
-    rVal << " k";
-    rVal << " \\Phi";
-    rVal << " \\delta_{dm}";
-    rVal << " v_{dm}";
-    rVal << " \\delta_{b}";
-    rVal << " v_{b}";
+    stringstream rval;
+    rval << "#";
+    rval << " z";
+    rval << " a";
+    rval << " k";
+    rval << " \\Phi";
+    rval << " \\delta_{dm}";
+    rval << " v_{dm}";
+    rval << " \\delta_{b}";
+    rval << " v_{b}";
 
-    for (int k=0; k<(int)min(mult_to_show,Theta.size()); k++)
-                                                rVal << " \\Theta_{" << k << "}";
-    for (int k=0; k<(int)min(mult_to_show,Theta_P.size()); k++)
-                                                rVal << " \\Theta^P_{" << k << "}";
-    for (int k=0; k<(int)min(mult_to_show,Nu.size()); k++)
-                                                rVal << " \\mathcal{N}_{" << k << "}";
+    for (size_t k=0; k<min(mult_to_show,Theta.size()); k++)
+        rval << " \\Theta_{" << k << "}";
+    for (size_t k=0; k<min(mult_to_show,Theta_P.size()); k++)
+        rval << " \\Theta^P_{" << k << "}";
+    for (size_t k=0; k<min(mult_to_show,Nu.size()); k++)
+        rval << " \\mathcal{N}_{" << k << "}";
 
-    rVal << " \\Psi";
-    rVal << " \\mathcal{S}_{ac\\rm}";
-    rVal << " \\mathcal{S}_{new\\rm}";
-    rVal << " \\mathcal{S}_{new,approx\\rm}";
+    rval << " \\Psi";
+    rval << " \\mathcal{S}_{ac\\rm}";
+    rval << " \\mathcal{S}_{new\\rm}";
+    rval << " \\mathcal{S}_{new,approx\\rm}";
 
-    return rVal.str();
+    return rval.str();
 }
 
 double Aniso_solution_data::get_Theta_highell()
@@ -1761,10 +1767,11 @@ Aniso_sing_controller::Aniso_sing_controller(Parameters_from_initfile *params_in
 
     //init_xarr(params->SPDE_pars.zs, params->SPDE_pars.ze, &zvec[0], params->zpts, 1, 0);
     zvec.resize(params->zpts);
-    double eta_s = 0.0001/params->kmax;
-    double eta_e = min(cosm_ptr->eta(0.0)/const_Mpc, 10000.0/params->kmin);
+    double eta_s = 0.01/params->kmin;
+    //double eta_e = min(cosm_ptr->eta(0.0)/const_Mpc, 1000.0/params->kmin);
     double zs = 1.0 / (0.25*pow(eta_s*H0_Mpc, 2.0)*Om_m + eta_s*H0_Mpc*pow(Om_rel, 0.5)) - 1.0;
-    double ze = 1.0 / (0.25*pow(eta_e*H0_Mpc, 2.0)*Om_m + eta_e*H0_Mpc*pow(Om_rel, 0.5)) - 1.0;
+    //double ze = 1.0 / (0.25*pow(eta_e*H0_Mpc, 2.0)*Om_m + eta_e*H0_Mpc*pow(Om_rel, 0.5)) - 1.0;
+    double ze = z_from_kD_Mpc(params->kmin/10.0);
     init_xarr(zs, ze, &zvec[0], params->zpts, 1, 0);
 
     fill();
@@ -1786,12 +1793,12 @@ void Aniso_sing_controller::show()
 
 string Aniso_sing_controller::get_data_sstream()
 {
-    stringstream rVal;
-    rVal << "# k = " << solution_data[0].get_k() << " #" << endl;
-    for (int j=0; j<(int)solution_data.size(); j++)
-            rVal << solution_data[j].get_data_sstream(multipoles_to_show);
+    stringstream rval;
+    rval << "# k = " << solution_data[0].get_k() << " #" << endl;
+    for (size_t j=0; j<solution_data.size(); j++)
+            rval << solution_data[j].get_data_sstream(multipoles_to_show);
 
-    return rVal.str();
+    return rval.str();
 }
 
 // Output function that returns all data for all k modes
@@ -1805,7 +1812,7 @@ void Aniso_sing_controller::create_output_file(string name)
     ofile.precision(16);
 
     ofile << solution_data[0].generate_header(multipoles_to_show) << endl;
-    for (int j=0; j<(int)solution_data.size(); j++)
+    for (size_t j=0; j<solution_data.size(); j++)
             ofile << solution_data[j].get_data_sstream(multipoles_to_show) << endl;
 
     ofile.close();
@@ -1830,7 +1837,7 @@ void Aniso_sing_controller::analytic_approx_comp(string name)
           << " $\\Phi$ $\\Phi^{\\rm\\,approx}$"
           << " $\\mathcal{S}_{new\\rm}$ $\\mathcal{S}_{new,approx\\rm}$"
           << endl;
-    for (int j=0; j<(int)solution_data.size(); j++)
+    for (size_t j=0; j<solution_data.size(); j++)
             ofile << solution_data[j].get_z()
                   << " " << solution_data[j].get_Theta(0)
                   << " " << Aniso_approx->Theta0_f(solution_data[j].get_z(), solution_data[j].get_k())
@@ -1879,7 +1886,7 @@ void Aniso_sing_controller::create_output_json(string name)
     ofile << ",\n\"Om_L\": " << cosm_ptr->Get_O_L();
     ofile << ",\n\"H0_Mpc\": " << cosm_ptr->Get_H0()*const_Mpc/const_cl;
     ofile << ",\n\"H0\": " << cosm_ptr->Get_H0()*const_Mpc/1.0e+5;
-    ofile << "}";
+    ofile << "\n}";
 
     ofile.close();
     return;
@@ -1900,10 +1907,11 @@ Aniso_integrated_controller::Aniso_integrated_controller(Parameters_from_initfil
     // [TODO] [TKITE] remove RD assumption
     //init_xarr(params->SPDE_pars.zs, params->SPDE_pars.ze, &zvec[0], params->zpts, 1, 0);
     zvec.resize(params->zpts);
-    double eta_s = 0.0001/params->kmax;
-    double eta_e = min(cosm_ptr->eta(0.0)/const_Mpc, 10000.0/params->kmin);
+    double eta_s = 0.01/params->kmax;
+    //double eta_e = min(cosm_ptr->eta(0.0)/const_Mpc, 1000.0/params->kmin);
     double zs = 1.0 / (0.25*pow(eta_s*H0_Mpc, 2.0)*Om_m + eta_s*H0_Mpc*pow(Om_rel, 0.5)) - 1.0;
-    double ze = 1.0 / (0.25*pow(eta_e*H0_Mpc, 2.0)*Om_m + eta_e*H0_Mpc*pow(Om_rel, 0.5)) - 1.0;
+    //double ze = 1.0 / (0.25*pow(eta_e*H0_Mpc, 2.0)*Om_m + eta_e*H0_Mpc*pow(Om_rel, 0.5)) - 1.0;
+    double ze = z_from_kD_Mpc(params->kmin/10.0);
     init_xarr(zs, ze, &zvec[0], params->zpts, 1, 0);
     IDk.build(params);
 
@@ -1989,7 +1997,7 @@ void Aniso_integrated_controller::set_power_spectrum(Parameters_from_initfile *p
 void Aniso_integrated_controller::add_run(vector<Aniso_solution_data> entry, int index)
 {
     vector<double> tmp;
-    for (int i=0; i<(int)entry.size(); i++)
+    for (size_t i=0; i<entry.size(); i++)
     {
         tmp = get_integrated_quantities(&(entry[i]));
         raw_vals[index].push_back(tmp);
@@ -2004,9 +2012,9 @@ void Aniso_integrated_controller::perform_k_integration()
     if (integrated_k || raw_vals.empty()) return;
     integrated_k = true;
 
-    for (v_ind=0; v_ind<(int)raw_vals[0][0].size(); v_ind++)
+    for (v_ind=0; v_ind<raw_vals[0][0].size(); v_ind++)
     {
-        for (z_ind=0; z_ind<(int)zvec.size(); z_ind++)
+        for (z_ind=0; z_ind<zvec.size(); z_ind++)
         {
             double temp_val;
             k_ind=0;
@@ -2016,10 +2024,10 @@ void Aniso_integrated_controller::perform_k_integration()
                                       {
                                           Aniso_integrated_controller *d = (Aniso_integrated_controller *)pars;
                                           double k = d->IDk.kvals[d->k_ind];
-                                          double rVal = d->raw_vals[d->k_ind][d->z_ind][d->v_ind];
-                                          rVal *= d->P_zeta.integration_measure(k);
+                                          double rval = d->raw_vals[d->k_ind][d->z_ind][d->v_ind];
+                                          rval *= d->P_zeta.integration_measure(k);
                                           d->k_ind++;
-                                          return rVal;
+                                          return rval;
                                       },
                                       this,
                                       &IDk.neval, &temp_val);
@@ -2037,9 +2045,9 @@ void Aniso_integrated_controller::perform_z_integration()
     if (integrated_z || raw_vals.empty()) return;
     integrated_z = true;
 
-    for (v_ind=0; v_ind<(int)raw_vals[0][0].size(); v_ind++)
+    for (v_ind=0; v_ind<raw_vals[0][0].size(); v_ind++)
     {
-        for (k_ind=0; k_ind<(int)raw_vals.size(); k_ind++)
+        for (k_ind=0; k_ind<raw_vals.size(); k_ind++)
         {
             double temp_val;
             int throw_away;
@@ -2050,9 +2058,9 @@ void Aniso_integrated_controller::perform_z_integration()
                                           Aniso_integrated_controller *d = (Aniso_integrated_controller *)pars;
                                           unsigned long index = 0;
                                           locate_JC(&d->zvec[0], d->zvec.size(), exp(z_search), &index);
-                                          double rVal = d->raw_vals[d->k_ind][index][d->v_ind];
-                                          rVal *= d->zvec[index];
-                                          return rVal;
+                                          double rval = d->raw_vals[d->k_ind][index][d->v_ind];
+                                          rval *= d->zvec[index];
+                                          return rval;
                                       },
                                       this,
                                       &throw_away, &temp_val);
@@ -2099,12 +2107,12 @@ void Aniso_integrated_controller::k_integrated_outputs(string name)
     perform_k_integration();
 
     ofile << output_header() << endl;
-    for (z_ind=0; z_ind<(int)zvec.size(); z_ind++)
+    for (z_ind=0; z_ind<zvec.size(); z_ind++)
     {
         double zz = zvec[z_ind];
         ofile << zz << " "
         << 1.0/(1.0+zz) << " ";
-        for (v_ind=0; v_ind<(int)raw_vals[0][0].size(); v_ind++)
+        for (v_ind=0; v_ind<raw_vals[0][0].size(); v_ind++)
             ofile << k_integrated_vals[z_ind][v_ind] << " ";
         ofile << endl;
     }
@@ -2131,11 +2139,11 @@ void Aniso_integrated_controller::z_integrated_outputs(string name)
     sort(indices.begin(), indices.end(), [this](int x, int y){ return IDk.kvals[x] < IDk.kvals[y]; } );
 
     ofile << "# k\\,[{Mpc\\rm}^{-1}] {k-space-window-function\\rm} bla bla" << endl;
-    for (int i=0; i<(int)indices.size(); i++)
+    for (size_t i=0; i<indices.size(); i++)
     {
         double kk = IDk.kvals[indices[i]];
         ofile << kk*const_Mpc << " ";
-        for (v_ind=0; v_ind<(int)raw_vals[0][0].size(); v_ind++)
+        for (v_ind=0; v_ind<raw_vals[0][0].size(); v_ind++)
             ofile << k_integrated_vals[z_ind][v_ind] << " ";
         ofile << endl;
     }
@@ -2152,8 +2160,6 @@ void Aniso_integrated_controller::create_output_json(string name)
     ofile.open(fname.c_str());
     if(!ofile) throw_error("Aniso_integrated_controller::create_output_json", "Unable to open output file " + fname, 1);
     ofile.precision(16);
-
-    //solution_data[0].
 
     ofile << "{";
     ofile << "\n\"kv_min\": " << exp(IDk.lgkmin);
@@ -2178,7 +2184,7 @@ void Aniso_integrated_controller::create_output_json(string name)
     ofile << ",\n\"Om_L\": " << cosm_ptr->Get_O_L();
     ofile << ",\n\"H0_Mpc\": " << cosm_ptr->Get_H0()*const_Mpc/const_cl;
     ofile << ",\n\"H0\": " << cosm_ptr->Get_H0()*const_Mpc/1.0e+5;
-    ofile << "}";
+    ofile << "\n}";
 
     ofile.close();
     return;
