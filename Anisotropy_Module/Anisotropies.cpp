@@ -48,10 +48,26 @@ double func_kval(double logkv, void *pars)
     return 1.0;
 }
 
-double z_from_kD_Mpc(double kD_Mpc)
+//double z_from_kD_Mpc(double kD_Mpc)
+//{
+//    double om_b=0.315;
+//    double om_m=0.049;
+//    double Yp=0.24;
+//    double h=0.675;
+//
+//    // Dodelson page 233 -> diffusion damping
+//    return pow(3.1e+6*kD_Mpc*kD_Mpc/(om_b*h*h)/(1.0-Yp/2.0)/pow(om_m*h*h, 0.5), 2.0/5.0);
+//}
+
+double z_from_kD_Mpc(double kD_Mpc, Parameters_from_initfile *params)
 {
+    double om_b = params->cosm_pars.Omega_b;
+    double om_m = params->cosm_pars.Omega_m;
+    double Yp = params->cosm_pars.Yp;
+    double h = params->cosm_pars.h100;
+
     // Dodelson page 233 -> diffusion damping
-    return pow(kD_Mpc/5.5e-5, 4.0/5.0);
+    return pow(3.1e+6*kD_Mpc*kD_Mpc/(om_b*h*h)/(1.0-Yp/2.0)/pow(om_m*h*h, 0.5), 2.0/5.0);
 }
 
 //============================================================================//
@@ -152,7 +168,7 @@ void Anisotropies_approx::init_splines()
     vector<double> eta(n_spline);
     vector<double> kD(n_spline);
 
-    init_xarr(log(1.0e-15), log(1.0), &loga[0], n_spline, 0, 0);
+    init_xarr(log(1.0e-17), log(1.0), &loga[0], n_spline, 0, 0);
 
     for(int i=0; i<n_spline; i++)
     {
@@ -617,7 +633,7 @@ void Anisotropies::init_splines()
     vector<double> eta(n_spline);
     vector<double> kD(n_spline);
 
-    init_xarr(log(1.0e-15), log(1.0), &loga[0], n_spline, 0, 0);
+    init_xarr(log(1.0e-17), log(1.0), &loga[0], n_spline, 0, 0);
 
     for(int i=0; i<n_spline; i++)
     {
@@ -1771,7 +1787,7 @@ Aniso_sing_controller::Aniso_sing_controller(Parameters_from_initfile *params_in
     //double eta_e = min(cosm_ptr->eta(0.0)/const_Mpc, 1000.0/params->kmin);
     double zs = 1.0 / (0.25*pow(eta_s*H0_Mpc, 2.0)*Om_m + eta_s*H0_Mpc*pow(Om_rel, 0.5)) - 1.0;
     //double ze = 1.0 / (0.25*pow(eta_e*H0_Mpc, 2.0)*Om_m + eta_e*H0_Mpc*pow(Om_rel, 0.5)) - 1.0;
-    double ze = z_from_kD_Mpc(params->kmin/10.0);
+    double ze = z_from_kD_Mpc(params->kmin/50.0, params);
     init_xarr(zs, ze, &zvec[0], params->zpts, 1, 0);
 
     fill();
@@ -1911,7 +1927,7 @@ Aniso_integrated_controller::Aniso_integrated_controller(Parameters_from_initfil
     //double eta_e = min(cosm_ptr->eta(0.0)/const_Mpc, 1000.0/params->kmin);
     double zs = 1.0 / (0.25*pow(eta_s*H0_Mpc, 2.0)*Om_m + eta_s*H0_Mpc*pow(Om_rel, 0.5)) - 1.0;
     //double ze = 1.0 / (0.25*pow(eta_e*H0_Mpc, 2.0)*Om_m + eta_e*H0_Mpc*pow(Om_rel, 0.5)) - 1.0;
-    double ze = z_from_kD_Mpc(params->kmin/10.0);
+    double ze = z_from_kD_Mpc(params->kmin/50.0, params);
     init_xarr(zs, ze, &zvec[0], params->zpts, 1, 0);
     IDk.build(params);
 

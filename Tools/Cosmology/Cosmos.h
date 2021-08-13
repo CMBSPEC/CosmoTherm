@@ -491,7 +491,7 @@ public:
     //====================================================================================
     // functions to compute energy release caused by acoustic damping (added 06.05.2017, JC)
     //====================================================================================
-    double eta(double z){ return const_cl*E_Int(1.0e+16, z, 1); }                     // conformal time
+    double eta(double z){ return const_cl*E_Int(1.0e+20, z, 1); }                     // conformal time
     double deta_dz(double z){ return -const_cl/H(z); }                                // d eta/ dz
 
     double Get_O_r() const  { return O_g*g_rel;   }
