@@ -443,9 +443,8 @@ int main(int narg, char *args[])
     system("clear");
 
 #ifdef OPENMP_ACTIVATED
-    // [TKITE] Why was this set so low?
     //int numthreads=min(omp_get_max_threads(), 32);
-    int numthreads=min(omp_get_max_threads(), 128);
+    int numthreads=min(omp_get_max_threads(), 64);
     string str_numthreads=int_to_string(numthreads);
     system(("export OMP_NUM_THREADS="+str_numthreads).c_str());
     setenv("OMP_NUM_THREADS", str_numthreads.c_str(), true);

@@ -609,16 +609,12 @@ Anisotropies::Anisotropies(Parameters_from_initfile *params, double k_in, Cosmos
 
 Anisotropies::~Anisotropies()
 {
-    if (mem_index_kD != -1)
-        free_spline_JC(mem_index_kD);
     if (mem_index_eta != -1)
         free_spline_JC(mem_index_eta);
 }
 
 void Anisotropies::allocate_splines()
 {
-    if (mem_index_kD == -1)
-        mem_index_kD = set_trivial_spline("Anisotropies::kD");
     if (mem_index_eta == -1)
         mem_index_eta = set_trivial_spline("Anisotropies::eta");
 }
@@ -642,7 +638,6 @@ void Anisotropies::init_splines()
         eta[i]=log(cosm_ptr->eta(z));
     }
 
-    update_spline_coeffies_JC(mem_index_kD, n_spline, &loga[0], &kD[0], "Anisotropies::kD");
     update_spline_coeffies_JC(mem_index_eta, n_spline, &loga[0], &eta[0], "Anisotropies::eta");
 
     loga.clear();
@@ -1280,11 +1275,6 @@ double Anisotropies::eta_spl(double z)
     return exp(calc_spline_JC(log(1.0/(1.0+z)), mem_index_eta));
 }
 
-double Anisotropies::kD_spl(double z)
-{
-    return exp(calc_spline_JC(log(1.0/(1.0+z)), mem_index_kD));
-}
-
 
 //============================================================================//
 // Main solver function
@@ -1359,7 +1349,7 @@ void Anisotropies::solve_anisotropy(vector<double> zoutput, vector<Aniso_solutio
             double k_horizon=1.0/cosm_ptr->r_s(ze);
             cout << " redshift= " << ze
                  << " sound horizon scale= " << k_horizon*const_Mpc
-                 << " Mpc^-1 and damping scale kD= " << kD_spl(ze)*const_Mpc << " Mpc^-1 "
+                 << " Mpc^-1 "
                  << " ( k= " << kv_Mpc  << " Mpc^-1 ) "
                  << " phi= " << ODE_sol.y[0]
                  << endl;
@@ -1983,7 +1973,7 @@ void Aniso_integrated_controller::fill()
     int k_counter = 0;
 
 #ifdef OPENMP_ACTIVATED
-#pragma omp parallel for ordered default(none), schedule(dynamic, (int)IDk.kvals.size()/omp_get_max_threads()), shared(cout, Aniso_solvers, k_counter)
+#pragma omp parallel for default(none), schedule(guided) shared(cout, Aniso_solvers, k_counter)
 #endif
         for (size_t i=0; i<IDk.kvals.size(); i++)
         {
@@ -1999,9 +1989,8 @@ void Aniso_integrated_controller::fill()
 #endif
 	    {
 	    	k_counter++;
+            cout << k_counter << "/" << IDk.kvals.size()+1 << endl;
 	    }
-	    if (k_counter%100 == 0)
-		cout << k_counter << "/" << IDk.kvals.size() << endl;
 	}
 
     delete[] Aniso_solvers;

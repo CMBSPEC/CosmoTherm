@@ -159,7 +159,6 @@ private:
 
     // Spline indices
     int mem_index_eta = -1;
-    int mem_index_kD= -1;
 
     // Precision parameters
     double tol_rel = 1.0e-5;
