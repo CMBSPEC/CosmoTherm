@@ -61,9 +61,6 @@ void Anisotropies::define_initial_conditions_adiabatic(double z, double *y)
     y[index_gamma+0]+=delta_g/4.0*P_zeta.A_zeta;
     y[index_gamma+1]+=theta_c/3.0*P_zeta.A_zeta;
 
-    z_data.Psi_m_Phi=Psi-y[0]; //[TKITE] added this for psi updates without full ODE evolution
-    // MUST ADD PSI EVOLUTION IN OTHER INITIAL CONDITIONS
-
     return;
 }
 

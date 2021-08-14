@@ -22,7 +22,7 @@ using namespace ODE_solver;
 
 
 double func_kval(double logkv, void *pars);
-double z_from_kD_Mpc(double kD_Mpc);
+double z_from_kD_Mpc(double kD_Mpc, Parameters_from_initfile *params);
 
 //============================================================================//
 // Forward declare all classes/structs
