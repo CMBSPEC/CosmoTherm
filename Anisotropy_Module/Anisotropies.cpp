@@ -163,12 +163,12 @@ void Anisotropies_approx::init_splines()
     allocate_splines();
 
     // setup splines for eta and kD
-    int n_spline = 5000;
+    int n_spline = 1000;
     vector<double> loga(n_spline);
     vector<double> eta(n_spline);
     vector<double> kD(n_spline);
 
-    init_xarr(log(1.0e-17), log(1.0), &loga[0], n_spline, 0, 0);
+    init_xarr(log(1.0e-15), log(1.0), &loga[0], n_spline, 0, 0);
 
     for(int i=0; i<n_spline; i++)
     {
@@ -253,7 +253,7 @@ double Anisotropies_approx::dphi_f_dz(double z, double k_Mpc)
 double Anisotropies_approx::Theta0_f(double z, double k_Mpc)
 {
     double k = k_Mpc/const_Mpc;
-    double rs=cosm_ptr->r_s(z), Diff=exp(-pow(k/kD_spl(z), 2));
+    double rs=cosm_ptr->r_s(z), Diff=exp(-pow(k/kD_spl(z), 2.0));
 
     if(pert_mode==0)
     {
@@ -448,7 +448,7 @@ double Anisotropies_approx::heating_rate_higher_order_integrand(double logkv, vo
     double beta=kv*const_cl*cs*R_bg/taudot;
 
     fac*=(xi/(1.0+beta*beta)+8.0/9.0)/(xi+8.0/9.0);
-//    fac*=(xi/(1.0+beta*beta)+16.0/15.0)/(xi+16.0/15.0);
+    //fac*=(xi/(1.0+beta*beta)+16.0/15.0)/(xi+16.0/15.0);
 
     if(d->zz>=2e+4) return pow(kv*exp(-kv*kv/kD/kD), 2.0)*fac;
     else return 2.0*pow(sin(kv*rs)*kv*exp(-kv*kv/kD/kD), 2.0)*fac;
@@ -461,69 +461,51 @@ double Anisotropies_approx::k_int_heating_rate_higher_order(double z, double kmi
     double alpha_nu=1.0/pow(1.0+4.0/15.0*cosm_ptr->R_Nu(1.0e+16), 2.0);
     zz = z;
 
+    auto integrand_lambda = [](double logkv, void *pars)
+                            {
+                                Anisotropies_approx *d = (Anisotropies_approx *)pars;
+                                return d->heating_rate_higher_order_integrand(logkv, pars);
+                            };
+
     Integrate_using_Chebyshev(log(max(1.0e-6, kmin_inv_Mpc)/const_Mpc),
                               log(max(1.0e-4, kmin_inv_Mpc)/const_Mpc),
                               16, 1.0e-5, 1.0e-60,
-                              [](double logkv, void *pars)
-                              {
-                                  Anisotropies_approx *d = (Anisotropies_approx *)pars;
-                                  return d->heating_rate_higher_order_integrand(logkv, pars);
-                              },
+                              integrand_lambda,
                               this, &neval, &r);
     r1+=r;
 
     Integrate_using_Chebyshev(log(max(1.0e-4, kmin_inv_Mpc)/const_Mpc),
                               log(max(1.0e+0, kmin_inv_Mpc)/const_Mpc),
                               16, 1.0e-5, 1.0e-60,
-                              [](double logkv, void *pars)
-                              {
-                                  Anisotropies_approx *d = (Anisotropies_approx *)pars;
-                                  return d->heating_rate_higher_order_integrand(logkv, pars);
-                              },
+                              integrand_lambda,
                               this, &neval, &r);
     r1+=r;
 
     Integrate_using_Chebyshev(log(max(1.0e+0, kmin_inv_Mpc)/const_Mpc),
                               log(max(1.0e+2, kmin_inv_Mpc)/const_Mpc),
                               16, 1.0e-5, 1.0e-60,
-                              [](double logkv, void *pars)
-                              {
-                                  Anisotropies_approx *d = (Anisotropies_approx *)pars;
-                                  return d->heating_rate_higher_order_integrand(logkv, pars);
-                              },
+                              integrand_lambda,
                               this, &neval, &r);
     r1+=r;
 
     Integrate_using_Chebyshev(log(max(1.0e+2, kmin_inv_Mpc)/const_Mpc),
                               log(max(1.0e+4, kmin_inv_Mpc)/const_Mpc),
                               16, 1.0e-5, 1.0e-60,
-                              [](double logkv, void *pars)
-                              {
-                                  Anisotropies_approx *d = (Anisotropies_approx *)pars;
-                                  return d->heating_rate_higher_order_integrand(logkv, pars);
-                              },
+                              integrand_lambda,
                               this, &neval, &r);
     r1+=r;
 
     Integrate_using_Chebyshev(log(max(1.0e+4, kmin_inv_Mpc)/const_Mpc),
                               log(max(1.0e+5, kmin_inv_Mpc)/const_Mpc),
                               16, 1.0e-5, 1.0e-60,
-                              [](double logkv, void *pars)
-                              {
-                                  Anisotropies_approx *d = (Anisotropies_approx *)pars;
-                                  return d->heating_rate_higher_order_integrand(logkv, pars);
-                              },
+                              integrand_lambda,
                               this, &neval, &r);
     r1+=r;
 
     Integrate_using_Chebyshev(log(max(1.0e+5, kmin_inv_Mpc)/const_Mpc),
                               log(max(1.0e+6, kmin_inv_Mpc)/const_Mpc),
                               16, 1.0e-5, 1.0e-60,
-                              [](double logkv, void *pars)
-                              {
-                                  Anisotropies_approx *d = (Anisotropies_approx *)pars;
-                                  return d->heating_rate_higher_order_integrand(logkv, pars);
-                              },
+                              integrand_lambda,
                               this, &neval, &r);
     r1+=r;
 
@@ -556,15 +538,17 @@ void Anisotropies_approx::create_output_file(string name)
 
     vector<double> zvec(1000);
     double kval = 10.0;
-    init_xarr(1.0e+8, 1.0e+3, &zvec[0], zvec.size(), 1, 0);
+    init_xarr(1.0e+8, 5.0e+1, &zvec[0], zvec.size(), 1, 0);
 
     ofile << "# z a \\phi d\\phi/dz \\Theta_0 \\Theta_1 \\Theta_2 dQ/dz"
           << " \\mathcal{S}_{new\\rm} \\mathcal{S}_E \\mathcal{S}_H y_{av\\rm}\\,sub"
-          << " y_{av\\rm}\\,sup {full\\,integrated\\,rate\\rm}"
+          << " y_{av\\rm}\\,sup"
+          << " {full\\,integrated\\,rate\\rm}"
           << endl;
     for (size_t i=0; i<zvec.size(); i++)
     {
         double z = zvec[i];
+        double norm = fabs(cosm_ptr->dtau_C_dz(z))*(1.0+z)/P_zeta.A_zeta;
         ofile << z << " "
               << 1.0/(1.0+z) << " "
               << Phi_f(z, kval) << " "
@@ -572,13 +556,13 @@ void Anisotropies_approx::create_output_file(string name)
               << Theta0_f(z, kval) << " "
               << Theta1_f(z, kval) << " "
               << Theta2_f(z, kval) << " "
-              << heat_approx(z) << " "
-              << Snew_approx(z) << " "
+              << heat_approx(z)*norm << " "
+              << Snew_approx(z)*norm << " "
               << source_E_approx(z, kval) << " "
               << source_H_approx(z, kval) << " "
               << y_av_approx_sub(z) << " "
               << y_av_approx_sup(z, kval) << " "
-              << k_int_heating_rate_higher_order(z, 1.0e-6) << " "
+              << k_int_heating_rate_higher_order(z, 1.0e-6)*norm  << " "
               << endl;
      }
 
@@ -1914,9 +1898,7 @@ Aniso_integrated_controller::Aniso_integrated_controller(Parameters_from_initfil
     //init_xarr(params->SPDE_pars.zs, params->SPDE_pars.ze, &zvec[0], params->zpts, 1, 0);
     zvec.resize(params->zpts);
     double eta_s = 0.01/params->kmax;
-    //double eta_e = min(cosm_ptr->eta(0.0)/const_Mpc, 1000.0/params->kmin);
     double zs = 1.0 / (0.25*pow(eta_s*H0_Mpc, 2.0)*Om_m + eta_s*H0_Mpc*pow(Om_rel, 0.5)) - 1.0;
-    //double ze = 1.0 / (0.25*pow(eta_e*H0_Mpc, 2.0)*Om_m + eta_e*H0_Mpc*pow(Om_rel, 0.5)) - 1.0;
     double ze = z_from_kD_Mpc(params->kmin/50.0, params);
     init_xarr(zs, ze, &zvec[0], params->zpts, 1, 0);
     IDk.build(params);
