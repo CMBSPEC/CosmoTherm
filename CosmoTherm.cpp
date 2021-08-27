@@ -651,7 +651,7 @@ int main(int narg, char *args[])
 
         output_controller->perform_k_integration();
         output_controller->k_integrated_outputs();
-        output_controller->output_z_integrated_vals();
+        output_controller->z_integrated_outputs();
         output_controller->create_output_json();
 
         delete output_controller;

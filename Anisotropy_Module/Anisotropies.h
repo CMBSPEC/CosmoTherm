@@ -275,7 +275,7 @@ class Aniso_solution_data
     double get_Theta_dipole(){ return Theta[1]; }
     double get_Theta_quadrupole(){ return Theta[2]; }
     double get_Theta_octopole(){ return Theta[3]; }
-    double get_Theta_highell();
+    double get_Theta_highell(size_t lowest_ell=3);
 
     vector<double> get_Theta_P(){ return Theta_P; }
     double get_Theta_P_monopole(){ return Theta_P[0]; }

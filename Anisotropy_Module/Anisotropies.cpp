@@ -136,7 +136,7 @@ double power_spectrum::eval(double k)
 
 double power_spectrum::integration_measure(double k)
 {
-    return FOURPI*eval(k)*pow(k/TWOPI, 3);
+    return FOURPI*eval(k)*pow(k/TWOPI, 3.0);
 }
 
 void power_spectrum::show()
@@ -286,7 +286,7 @@ double Anisotropies_approx::Theta0_f(double z, double k_Mpc)
 double Anisotropies_approx::Theta1_f(double z, double k_Mpc)
 {
     double k = k_Mpc/const_Mpc;
-    double rs=cosm_ptr->r_s(z), Diff=exp(-pow(k/kD_spl(z), 2));
+    double rs=cosm_ptr->r_s(z), Diff=exp(-pow(k/kD_spl(z), 2.0));
 
     double C=0.5; // 2*C==xi in WMAP papers
     double R_Nu=cosm_ptr->R_Nu(1.0e+16);
@@ -351,7 +351,7 @@ double Anisotropies_approx::source_E_approx(double z, double kcut_Mpc)
     double nS = P_zeta.nS;
     double k0 = P_zeta.k0_Mpc/const_Mpc;
     double kD = kD_spl(z);
-    double Gamma = Gamma_JC(2.0*pow(kcut_Mpc/const_Mpc/kD, 2), (nS-1.0)*0.5);
+    double Gamma = Gamma_JC(2.0*pow(kcut_Mpc/const_Mpc/kD, 2.0), (nS-1.0)*0.5);
 
     double R = cosm_ptr->R_bg(z);
     double fac = 3.0/5.0*cosm_ptr->ThetaCMB(z)*(1.0+5.0/3.0*R)/(1.0+R);
@@ -366,7 +366,7 @@ double Anisotropies_approx::source_H_approx(double z, double kcut_Mpc)
     double nS = P_zeta.nS;
     double k0 = P_zeta.k0_Mpc/const_Mpc;
     double kD = kD_spl(z);
-    double Gamma = Gamma_JC(2.0*pow(kcut_Mpc/const_Mpc/kD, 2), (nS-1.0)*0.5);
+    double Gamma = Gamma_JC(2.0*pow(kcut_Mpc/const_Mpc/kD, 2.0), (nS-1.0)*0.5);
 
     double R = cosm_ptr->R_bg(z);
     double fac = cosm_ptr->ThetaCMB(z)*(1.0+0.5*R)/(1.0+R);
@@ -382,7 +382,7 @@ double Anisotropies_approx::y_av_approx_sub(double z)
     double k0 = P_zeta.k0_Mpc/const_Mpc;
     double kD = kD_spl(z);
     double kh = 1.0/eta_spl(z);
-    double Gamma = Gamma_JC(2.0*pow(kh/kD, 2), (nS-1.0)*0.5);
+    double Gamma = Gamma_JC(2.0*pow(kh/kD, 2.0), (nS-1.0)*0.5);
 
     double R = cosm_ptr->R_bg(z);
     double fac = (1.0+0.5*R)/(1.0+R);
@@ -425,7 +425,7 @@ double Anisotropies_approx::k_int_heating_rate(double z, double kmin_inv_Mpc, do
                                   double dkD_partial_int = d->cosm_ptr->dkm2_D_dz(d->zz);
                                   double fac=d->P_zeta.integration_measure(kv)*dkD_partial_int;
 
-                                  return 2.0*pow(sin(kv*rs)*kv*exp(-kv*kv/kD/kD), 2)*fac;
+                                  return 2.0*pow(sin(kv*rs)*kv*exp(-kv*kv/kD/kD), 2.0)*fac;
                               },
                               this, &neval, &rval);
 
@@ -1237,7 +1237,7 @@ void Anisotropies::update_Anisotropy_z_data(double z)
     z_data.Hz=cosm_ptr->H(z);
     z_data.a=1.0/(1.0+z);
     z_data.Hc=z_data.a*z_data.Hz/const_cl;
-    z_data.kappa=FOURPI*const_G*pow(z_data.a/const_cl, 2);
+    z_data.kappa=FOURPI*const_G*pow(z_data.a/const_cl, 2.0);
     z_data.R=cosm_ptr->R_bg(z);
     z_data.dtau_deta=-cosm_ptr->dtau_deta(z);
     z_data.eta=eta_spl(z);
@@ -1246,7 +1246,7 @@ void Anisotropies::update_Anisotropy_z_data(double z)
     z_data.rho_b=cosm_ptr->rho_baryon(z);
     z_data.rho_g=cosm_ptr->rho_gamma(z);
     z_data.rho_Nu=cosm_ptr->rho_Nu(z);
-    z_data.sig_s2=pow(cosm_ptr->c_sb(z), 2);
+    z_data.sig_s2=pow(cosm_ptr->c_sb(z), 2.0);
     z_data.TCMB=cosm_ptr->TCMB(z);
     z_data.NH=cosm_ptr->NH(z);
 }
@@ -1717,27 +1717,27 @@ string Aniso_solution_data::generate_header(int mult_to_show)
     return rval.str();
 }
 
-double Aniso_solution_data::get_Theta_highell()
+double Aniso_solution_data::get_Theta_highell(size_t lowest_ell)
 {
-    if (Theta.size() < 3)
+    if (Theta.size() < lowest_ell)
         return 0.0;
 
     double rval;
-    for(size_t l=3; l<Theta.size(); l++)
-        rval += (2.0*l+1.0)*pow(Theta[l], 2);
+    for(size_t l=lowest_ell; l<Theta.size(); l++)
+        rval += (2.0*l+1.0)*pow(Theta[l], 2.0);
     return rval;
 }
 
 double Aniso_solution_data::Sac()
 {
-    double dum = 3.0*pow(Theta[1]-v_b/3.0, 2);
-    dum += 4.5*pow(Theta[2], 2);
+    double dum = 3.0*pow(Theta[1]-v_b/3.0, 2.0);
+    dum += 4.5*pow(Theta[2], 2.0);
     dum -= 0.5*Theta[2]*(Theta_P[0]+Theta_P[2]);
-    for (int l=3; l<get_n_gamma(); l++) dum += (2.0*l+1.0)*pow(Theta[l], 2);
+    for (int l=3; l<get_n_gamma(); l++) dum += (2.0*l+1.0)*pow(Theta[l], 2.0);
 
     double Tpol = 3*pow(Theta_P[1],2) + 4.5*pow(Theta_P[2],2) - 0.5*Theta[2]*(Theta_P[0]+Theta_P[2]);
     Tpol += 0.5*Theta_P[0]*(Theta_P[0]-2*Theta_P[2]);
-    for(int l=3; l<get_n_gamma_P(); l++) Tpol+=(2.0*l+1.0)*pow(Theta_P[l], 2);
+    for(int l=3; l<get_n_gamma_P(); l++) Tpol+=(2.0*l+1.0)*pow(Theta_P[l], 2.0);
     Tpol *=2;
 
     return (dum+Tpol);
@@ -1922,14 +1922,14 @@ vector<double> Aniso_integrated_controller::get_integrated_quantities(Aniso_solu
     double T3 = entry->get_Theta_octopole();
     double P0 = entry->get_Theta_P_monopole();
     double P2 = entry->get_Theta_P_quadrupole();
-    double highell = entry->get_Theta_highell();
+    double highell = entry->get_Theta_highell(4);
 
     rval.push_back(entry->Sac());
     rval.push_back(entry->get_new_source_term());
     // new ones
     rval.push_back(vb*vb);
     rval.push_back(fabs(vb*T1));
-    rval.push_back(pow(3.0*T1 - vb, 2.0));
+    rval.push_back(3.0*pow(T1 - vb/3.0, 2.0));
     rval.push_back(vb*(T1 - vb/3.0));
     rval.push_back(T0*T0);
     rval.push_back(T1*T1);
@@ -2072,19 +2072,20 @@ string Aniso_integrated_controller::output_header()
     // norm string:
     // \\frac{\\dot{\\tau}}{HA_\\zeta}\\times
     string rval;
-    rval += "# z a";
+    rval += "# z";
+    rval += " a";
     rval += " \\mathcal{S}_{ac\\rm}";
     rval += " \\mathcal{S}_{new\\rm}";
     rval += " \\beta^2";
     rval += " \\beta\\Theta_1";
-    rval += " (3\\Theta_1-\\beta)^2";
+    rval += " 3(\\Theta_1-\\beta/3)^2";
     rval += " \\beta(\\Theta_1-\\beta/3)";
     rval += " \\Theta^2_0";
     rval += " \\Theta^2_1";
     rval += " \\Theta^2_2";
     rval += " \\Theta^2_3";
-    rval += " \\Sigma_{\\ell>2}(2\\ell+1)\\Theta^2_\\ell";
-    rval += " 3(\\Theta_1-\\beta/3)^2\\Sigma_{\\ell>1}(2\\ell+1)\\Theta^2_\\ell";
+    rval += " \\sum_{\\ell>4}(2\\ell+1)\\Theta^2_\\ell";
+    rval += " 3(\\Theta_1-\\beta/3)^2\\sum_{\\ell>1}(2\\ell+1)\\Theta^2_\\ell";
     rval += " \\Theta_2(\\Theta^{P\\rm}_0+\\Theta^{P\\rm}_2)";
     return rval;
 }
