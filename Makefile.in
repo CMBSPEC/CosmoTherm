@@ -144,9 +144,9 @@ OBJSPDE = ./Thermalization_Module/Solution_handling.o ./Thermalization_Module/So
 OBJSANISO = ./Anisotropy_Module/Anisotropies.o \
             ./Anisotropy_Module/Anisotropies_initial_conditions.o \
 			./Anisotropy_Module/evalode_perturbed_Rec.o \
-			./Anisotropy_Module/GW_evolution.o \
+			./Anisotropy_Module/GW_Module/GW_evolution.o \
 			#./Anisotropy_Module/Anisotropies_ancillary_functions.o \
-			#./Anisotropy_Module/GW_window.o
+			#./Anisotropy_Module/GW_Module/GW_window.o
 
 OBJSSOURCE = ./Atomic_Source_Module/Collisional_cross_sections.o \
 			 ./Atomic_Source_Module/LA_solver.o \
@@ -237,7 +237,7 @@ Sourcetermlib:
 #===============================================================================
 
 INC_PATH = -I$(TOOLS_DIR)/Definitions \
-	   -I$(TOOLS_DIR)/Integration \
+	   	-I$(TOOLS_DIR)/Integration \
        -I$(TOOLS_DIR)/Cosmology \
 	   -I$(TOOLS_DIR)/Hydrogenic \
        -I$(TOOLS_DIR)/Line_profiles \
@@ -248,8 +248,9 @@ INC_PATH = -I$(TOOLS_DIR)/Definitions \
        $(CS_INC_PATH) \
        -I./Thermalization_Module \
        -I./Thermalization_Module/Thermalization_Tools \
-       -I./Anisotropy_Module \
-			 -I./Atomic_Source_Module \
+	   -I./Anisotropy_Module \
+       -I./Anisotropy_Module/GW_Module \
+	   -I./Atomic_Source_Module \
        -I./CosmoTherm_Plugins \
        -I/usr/local/include/ -I/opt/local/include/ \
 	   $(RF_INC_PATH) -I$(GSL_INC_PATH) -I$(GR_INC_PATH) -I.
