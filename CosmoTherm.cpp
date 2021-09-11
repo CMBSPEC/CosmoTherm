@@ -729,11 +729,12 @@ int main(int narg, char *args[])
     //=======================================================================================
     else if(parameters.runmode=="T2_approx")
     {
-        parameters.path+="Aniso.";
+        parameters.path+="T2.";
 
         T2_approx *T2_obj = new T2_approx(&parameters, &cosmos);
-        T2_obj->debug_output("debug.");
-        T2_obj->window_samek_output("window.");
+        //T2_obj->debug_output("debug.");
+        //T2_obj->window_samek_approx_output("window_approx.");
+        T2_obj->window_samek_full_output("window_full.");
         delete T2_obj;
     }
 

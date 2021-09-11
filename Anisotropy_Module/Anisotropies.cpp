@@ -70,6 +70,19 @@ double z_from_kD_Mpc(double kD_Mpc, Parameters_from_initfile *params)
     return pow(3.1e+6*kD_Mpc*kD_Mpc/(om_b*h*h)/(1.0-Yp/2.0)/pow(om_m*h*h, 0.5), 2.0/5.0);
 }
 
+tuple<double, double> full_aniso_z_range(double k, Cosmos* cosmos_ptr, Parameters_from_initfile* params_ptr)
+{
+    double H0_Mpc = cosmos_ptr->Get_H0()*const_Mpc/const_cl;
+    double Om_m = cosmos_ptr->Get_O_m();
+    double Om_rel = cosmos_ptr->Get_O_rel();
+
+    double eta_s = 0.01/k;
+    double zs = 1.0 / (0.25*pow(eta_s*H0_Mpc, 2.0)*Om_m + eta_s*H0_Mpc*pow(Om_rel, 0.5)) - 1.0;
+    double ze = z_from_kD_Mpc(k/50.0, params_ptr);
+    return make_tuple(zs, ze);
+}
+
+
 //============================================================================//
 //=========================== k integration object ===========================//
 //============================================================================//

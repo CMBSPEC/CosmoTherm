@@ -109,7 +109,7 @@ double T2_approx::theta_2(double k, double z)
 
 //============================================================================//
 // Approximate integrated quantities
-double T2_approx::window_T(double k1, double k2, double z, double zmax)
+double T2_approx::window_T_approx(double k1, double k2, double z, double zmax)
 {
     int_var.k1 = k1;
     int_var.k2 = k2;
@@ -156,6 +156,69 @@ double T2_approx::window_T(double k1, double k2, double z, double zmax)
 }
 
 //============================================================================//
+// Full integrated quantities
+double T2_approx::window_T_full(double k1, double k2, double z, double zmax)
+{
+    size_t n_z = 5000;
+
+    auto z1_range = full_aniso_z_range(k1, cosm_ptr, params);
+    auto z2_range = full_aniso_z_range(k2, cosm_ptr, params);
+    double z1s = get<0>(z1_range);
+    double z1e = get<1>(z1_range);
+    double z2s = get<0>(z2_range);
+    double z2e = get<1>(z2_range);
+
+    vector<double> zvec(n_z);
+    vector<Aniso_solution_data> sol_data_k1;
+    vector<Aniso_solution_data> sol_data_k2;
+    vector<double> theta_2_k1;
+    vector<double> theta_2_k2;
+    init_xarr(max(z1s, z2s), min(z1e, z2e), &zvec[0], n_z, 1, 0);
+
+    Anisotropies *Aniso_k1 = new Anisotropies(params, k1, cosm_ptr);
+    Aniso_k1->solve_anisotropy(zvec, &sol_data_k1);
+    delete Aniso_k1;
+
+    if (k2 != k1)
+    {
+        Anisotropies *Aniso_k2 = new Anisotropies(params, k2, cosm_ptr);
+        Aniso_k2->solve_anisotropy(zvec, &sol_data_k2);
+        delete Aniso_k2;
+    }
+    else
+    {
+        sol_data_k2 = sol_data_k1;
+    }
+
+
+    for (size_t i=0; i<n_z; i++)
+    {
+        theta_2_k1.push_back(sol_data_k1[i].get_Theta(2));
+        theta_2_k2.push_back(sol_data_k2[i].get_Theta(2));
+    }
+
+    sol_data_k1.clear();
+    sol_data_k2.clear();
+
+    double rval = 0.0;
+    for (size_t i=0; i<n_z-1; i++)
+    {
+        if (zvec[i] > zmax)
+            continue;
+        if (zvec[i] < z)
+            break;
+        double fac = -15.0*cosm_ptr->dtau_C_dz(zvec[i]);
+        double delta = zvec[i]-zvec[i+1];
+        rval += fac*G_T(zvec[i])*theta_2_k1[i]*theta_2_k2[i]*delta;
+    }
+
+    zvec.clear();
+    theta_2_k1.clear();
+    theta_2_k2.clear();
+    return rval;
+}
+
+//============================================================================//
 // Output functions
 void T2_approx::debug_output(string name)
 {
@@ -194,7 +257,7 @@ void T2_approx::debug_output(string name)
     return;
 }
 
-void T2_approx::window_samek_output(string name)
+void T2_approx::window_samek_approx_output(string name)
 {
     ofstream ofile;
     string fname = params->path + name + params->addname + ".dat";
@@ -220,14 +283,52 @@ void T2_approx::window_samek_output(string name)
         double k_eval = kvec[i];
         ofile << k_eval;
         nu_kD = false;
-        ofile << " " << window_T(k_eval, k_eval, 1.0e3, 1.0e9);
+        ofile << " " << window_T_approx(k_eval, k_eval, 1.0e3, 1.0e9);
         nu_kD = true;
-        ofile << " " << window_T(k_eval, k_eval, 1.0e3, 1.0e9)
-              << " " << window_T(k_eval, k_eval, 1.0e4, 1.0e9)
-              << " " << window_T(k_eval, k_eval, 1.0e5, 1.0e9)
-              << " " << window_T(k_eval, k_eval, 1.0e6, 1.0e9)
-              << " " << window_T(k_eval, k_eval, 1.0e7, 1.0e9)
+        ofile << " " << window_T_approx(k_eval, k_eval, 1.0e3, 1.0e9)
+              << " " << window_T_approx(k_eval, k_eval, 1.0e4, 1.0e9)
+              << " " << window_T_approx(k_eval, k_eval, 1.0e5, 1.0e9)
+              << " " << window_T_approx(k_eval, k_eval, 1.0e6, 1.0e9)
+              << " " << window_T_approx(k_eval, k_eval, 1.0e7, 1.0e9)
               << endl;
+    }
+
+    ofile.close();
+    return;
+}
+
+void T2_approx::window_samek_full_output(string name)
+{
+    ofstream ofile;
+    string fname = params->path + name + params->addname + ".dat";
+
+    ofile.open(fname.c_str());
+    if(!ofile) throw_error("T2_approx::window_samek_output", "Unable to open output file " + fname, 1);
+    ofile.precision(16);
+
+    size_t n_eval = params->kpts;
+    vector<double> kvec(n_eval);
+    init_xarr(params->kmin, params->kmax, &kvec[0], n_eval, 1, 0);
+    //vector<double> zvals{1.0e3, 1.0e4, 1.0e5, 1.0e6, 1.0e7};
+
+    ofile << "# k\\,\\,[{\\rm\\,Mpc}^{-1}]"
+          << " " << "W_T^{z_=10^3}"
+          << " " << "W_T^{z_=10^4}"
+          << " " << "W_T^{z_=10^5}"
+          << " " << "W_T^{z_=10^6}"
+          << " " << "W_T^{z_=10^7}"
+          << endl;
+    for (size_t i=0; i<n_eval; i++)
+    {
+        double k_eval = kvec[i];
+        ofile << k_eval;
+        ofile << " " << window_T_full(k_eval, k_eval, 1.0e3, 1.0e9)
+              << " " << window_T_full(k_eval, k_eval, 1.0e4, 1.0e9)
+              << " " << window_T_full(k_eval, k_eval, 1.0e5, 1.0e9)
+              << " " << window_T_full(k_eval, k_eval, 1.0e6, 1.0e9)
+              << " " << window_T_full(k_eval, k_eval, 1.0e7, 1.0e9)
+              << endl;
+        cout << 100.0*i/n_eval << "%" << endl;
     }
 
     ofile.close();

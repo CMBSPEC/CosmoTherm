@@ -11,6 +11,7 @@
 #include <iostream>
 #include <cmath>
 #include <string>
+#include <tuple>
 
 #include "Cosmos.h"
 #include "global_variables.h"
@@ -23,6 +24,7 @@ using namespace ODE_solver;
 
 double func_kval(double logkv, void *pars);
 double z_from_kD_Mpc(double kD_Mpc, Parameters_from_initfile *params);
+tuple<double, double> full_aniso_z_range(double k, Cosmos* cosmos_ptr, Parameters_from_initfile* params_ptr);
 
 //============================================================================//
 // Forward declare all classes/structs

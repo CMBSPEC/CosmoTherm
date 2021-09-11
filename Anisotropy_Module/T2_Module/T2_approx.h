@@ -54,11 +54,15 @@ public:
     double theta_2(double k, double z);
 
     // Approximate integrated quantities
-    double window_T(double k1, double k2, double z, double zmax=1.0e8);
+    double window_T_approx(double k1, double k2, double z, double zmax=1.0e8);
+
+    // Full integrated quantities
+    double window_T_full(double k1, double k2, double z, double zmax=1.0e8);
 
     // Output functions
     void debug_output(string name="");
-    void window_samek_output(string name="");
+    void window_samek_approx_output(string name="");
+    void window_samek_full_output(string name="");
 };
 
 #endif
