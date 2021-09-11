@@ -1,0 +1,64 @@
+//==============================================================================
+// Author: Tom Kite (Sept 2021)
+// Last modification: Sept 2021
+// University of Manchester
+// All rights reserved.
+//==============================================================================
+
+#ifndef T2_EVOL_H
+#define T2_EVOL_H
+
+#include <vector>
+#include "Cosmos.h"
+#include "Anisotropies.h"
+
+using namespace std;
+
+struct integration_variables
+{
+    double k1 = 100.0;
+    double k2 = 100.0;
+
+    integration_variables(){}
+    ~integration_variables(){}
+};
+
+class T2_approx
+{
+public:
+    int mem_index_eta = -1;
+    int mem_index_kD = -1;
+
+    bool nu_kD = true;
+    size_t n_z_regs = 5000;
+
+    integration_variables int_var;
+
+    power_spectrum P_zeta;
+    Cosmos *cosm_ptr;
+    Parameters_from_initfile *params;
+
+    T2_approx(Parameters_from_initfile *params, Cosmos *cosm_ptr_in);
+    ~T2_approx();
+    void init_splines();
+    void allocate_splines();
+
+    // Spline accessors
+    double eta_spl(double z);
+    double kD_spl(double z);
+
+    // Approximate base quantities
+    double J_bb(double z);
+    double G_T(double z);
+    double kD_to_z_approx(double kD);
+    double theta_2(double k, double z);
+
+    // Approximate integrated quantities
+    double window_T(double k1, double k2, double z, double zmax=1.0e8);
+
+    // Output functions
+    void debug_output(string name="");
+    void window_samek_output(string name="");
+};
+
+#endif

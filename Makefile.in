@@ -145,6 +145,7 @@ OBJSANISO = ./Anisotropy_Module/Anisotropies.o \
             ./Anisotropy_Module/Anisotropies_initial_conditions.o \
 			./Anisotropy_Module/evalode_perturbed_Rec.o \
 			./Anisotropy_Module/GW_Module/GW_evolution.o \
+			./Anisotropy_Module/T2_Module/T2_approx.o \
 			#./Anisotropy_Module/Anisotropies_ancillary_functions.o \
 			#./Anisotropy_Module/GW_Module/GW_window.o
 
@@ -249,7 +250,8 @@ INC_PATH = -I$(TOOLS_DIR)/Definitions \
        -I./Thermalization_Module \
        -I./Thermalization_Module/Thermalization_Tools \
 	   -I./Anisotropy_Module \
-       -I./Anisotropy_Module/GW_Module \
+	   -I./Anisotropy_Module/GW_Module \
+       -I./Anisotropy_Module/T2_Module \
 	   -I./Atomic_Source_Module \
        -I./CosmoTherm_Plugins \
        -I/usr/local/include/ -I/opt/local/include/ \

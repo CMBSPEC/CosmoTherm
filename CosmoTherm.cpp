@@ -40,6 +40,7 @@
 #include "Cosmos.h"
 #include "Anisotropies.h"
 #include "GW_evolution.h"
+#include "T2_approx.h"
 #include "Integration_routines.h"
 
 #define CosmoThermVersion "CosmoTherm v2.0"
@@ -723,6 +724,17 @@ int main(int narg, char *args[])
         args.precision_damping = true;
 
         GW_fnu0_macro(args);
+    }
+
+    //=======================================================================================
+    else if(parameters.runmode=="T2_approx")
+    {
+        parameters.path+="Aniso.";
+
+        T2_approx *T2_obj = new T2_approx(&parameters, &cosmos);
+        T2_obj->debug_output("debug.");
+        T2_obj->window_samek_output("window.");
+        delete T2_obj;
     }
 
     /*
