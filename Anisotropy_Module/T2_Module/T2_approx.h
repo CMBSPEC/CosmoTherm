@@ -28,9 +28,12 @@ class T2_approx
 public:
     int mem_index_eta = -1;
     int mem_index_kD = -1;
+    int mem_index_rs = -1;
+
+    Anisotropies* aniso_solver;
 
     bool nu_kD = true;
-    size_t n_z_regs = 5000;
+    size_t n_z_regs = 10000;
 
     integration_variables int_var;
 
@@ -38,14 +41,17 @@ public:
     Cosmos *cosm_ptr;
     Parameters_from_initfile *params;
 
+    T2_approx();
     T2_approx(Parameters_from_initfile *params, Cosmos *cosm_ptr_in);
     ~T2_approx();
+    void init(Parameters_from_initfile *params, Cosmos *cosm_ptr_in);
     void init_splines();
     void allocate_splines();
 
     // Spline accessors
     double eta_spl(double z);
     double kD_spl(double z);
+    double rs_spl(double z);
 
     // Approximate base quantities
     double J_bb(double z);
@@ -58,6 +64,7 @@ public:
 
     // Full integrated quantities
     double window_T_full(double k1, double k2, double z, double zmax=1.0e8);
+    vector<double> window_T_full_parallel(vector<double> kvec, double z, double zmax=1.0e8);
 
     // Output functions
     void debug_output(string name="");
