@@ -63,8 +63,8 @@ public:
     double window_T_approx(double k1, double k2, double z, double zmax=1.0e8);
 
     // Full integrated quantities
-    double window_T_full(double k1, double k2, double z, double zmax=1.0e8);
-    vector<double> window_T_full_parallel(vector<double> kvec, double z, double zmax=1.0e8);
+    vector<double> window_T_full(double k1, double k2, vector<double> zs, double zmax=1.0e8);
+    vector<vector<double>> window_T_full_parallel(vector<double> kvec, vector<double> zs, double zmax=1.0e8);
 
     // Output functions
     void debug_output(string name="");

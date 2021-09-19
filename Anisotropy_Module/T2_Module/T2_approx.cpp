@@ -190,7 +190,7 @@ double T2_approx::window_T_approx(double k1, double k2, double z, double zmax)
 
 //============================================================================//
 // Full integrated quantities
-double T2_approx::window_T_full(double k1, double k2, double z, double zmax)
+vector<double> T2_approx::window_T_full(double k1, double k2, vector<double> zs, double zmax)
 {
     auto z1_range = full_aniso_z_range(k1, cosm_ptr, params);
     auto z2_range = full_aniso_z_range(k2, cosm_ptr, params);
@@ -228,16 +228,21 @@ double T2_approx::window_T_full(double k1, double k2, double z, double zmax)
     sol_data_k1.clear();
     sol_data_k2.clear();
 
-    double rval = 0.0;
-    for (int i=0; i<params->zpts-1; i++)
+    vector<double> rval(zs.size());
+    for (size_t i=0; i<zs.size(); i++)
     {
-        if (zvec[i] > zmax)
-            continue;
-        if (zvec[i] < z)
-            break;
-        double fac = -15.0*cosm_ptr->dtau_C_dz(zvec[i]);
-        double delta = zvec[i]-zvec[i+1];
-        rval += fac*G_T(zvec[i])*theta_2_k1[i]*theta_2_k2[i]*delta;
+        rval[i] = 0.0;
+        for (int j=0; j<params->zpts-1; j++)
+        {
+            if (zvec[j+1] > zmax)
+                continue;
+            if (zvec[j] < zs[i])
+                break;
+            double fac = -15.0*cosm_ptr->dtau_C_dz(zvec[j])*G_T(zvec[j]);
+            double transfers = (theta_2_k1[j]*theta_2_k2[j]+theta_2_k1[j+1]*theta_2_k2[j+1])/2.0;
+            double delta = zvec[j]-zvec[j+1];
+            rval[i] += fac*transfers*delta;
+        }
     }
 
     zvec.clear();
@@ -246,10 +251,9 @@ double T2_approx::window_T_full(double k1, double k2, double z, double zmax)
     return rval;
 }
 
-vector<double> T2_approx::window_T_full_parallel(vector<double> kvec, double z, double zmax)
+vector<vector<double>> T2_approx::window_T_full_parallel(vector<double> kvec, vector<double> zs, double zmax)
 {
-    // [TODO] Make this take in all z. No need to recalculate each time!
-    vector<double> rval(kvec.size());
+    vector<vector<double>> rval(kvec.size());
 
     T2_approx* solvers = new T2_approx[omp_get_max_threads()];
     for (int i=0; i<omp_get_max_threads(); i++)
@@ -257,11 +261,11 @@ vector<double> T2_approx::window_T_full_parallel(vector<double> kvec, double z, 
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for default(none), schedule(guided) \
-        shared(cout, solvers, rval, kvec, z, zmax)
+        shared(cout, solvers, rval, kvec, zs, zmax)
 #endif
     for (size_t i=0; i<kvec.size(); i++)
     {
-        rval[i] = solvers[omp_get_thread_num()].window_T_full(kvec[i], kvec[i], z, zmax);
+        rval[i] = solvers[omp_get_thread_num()].window_T_full(kvec[i], kvec[i], zs, zmax);
     }
     delete[] solvers;
     return rval;
@@ -378,22 +382,18 @@ void T2_approx::window_samek_full_output(string name)
           << " " << "W_T^{z_=10^7}"
           << endl;
 
-    vector<vector<double>> window_z_k;
-    for (size_t i=0; i<zvals.size(); i++)
-    {
-        window_z_k.push_back( window_T_full_parallel(kvec, zvals[i], 1.0e9) );
-        cout << 100.0*i/zvals.size() << "%" << endl;
-    }
+    vector<vector<double>> window_k_z;
+    window_k_z = window_T_full_parallel(kvec, zvals, 1.0e9);
 
     for (size_t i=0; i<n_eval; i++)
     {
         double k_eval = kvec[i];
         ofile << k_eval;
-        ofile << " " << window_z_k[0][i]
-              << " " << window_z_k[1][i]
-              << " " << window_z_k[2][i]
-              << " " << window_z_k[3][i]
-              << " " << window_z_k[4][i]
+        ofile << " " << window_k_z[i][0]
+              << " " << window_k_z[i][1]
+              << " " << window_k_z[i][2]
+              << " " << window_k_z[i][3]
+              << " " << window_k_z[i][4]
               << endl;
     }
 
