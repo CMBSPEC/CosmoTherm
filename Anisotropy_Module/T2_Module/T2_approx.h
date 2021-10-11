@@ -52,7 +52,7 @@ public:
     T2_approx(Parameters_from_initfile *params, Cosmos *cosm_ptr_in);
     ~T2_approx();
     void init(Parameters_from_initfile *params, Cosmos *cosm_ptr_in);
-    void init_splines();
+    void init_splines(bool force_gen=false);
     void allocate_splines();
 
     // Spline accessors

@@ -43,35 +43,51 @@ void T2_approx::init(Parameters_from_initfile *params_in, Cosmos *cosm_ptr_in)
     nu_kD = true;
 }
 
-void T2_approx::init_splines()
+void T2_approx::init_splines(bool force_gen)
 {
     allocate_splines();
 
-    // setup splines for eta and kD
-    int n_spline = 2000;
-    vector<double> log_a(n_spline);
-    vector<double> log_eta(n_spline);
-    vector<double> log_kD(n_spline);
-    vector<double> log_rs(n_spline);
-
-    init_xarr(log(1.0e-15), log(1.0), &log_a[0], n_spline, 0, 0);
-
-    for(int i=0; i<n_spline; i++)
+    if (force_gen || !does_file_exist("Anisotropy_Module/T2_Module/spline_data/cosmology_spline.dat"))
     {
-        double z = 1.0/exp(log_a[i]) - 1.0;
-        log_eta[i] = log(cosm_ptr->eta(z)/const_Mpc);
-        log_kD[i] = log(cosm_ptr->k_D(z)*const_Mpc);
-        log_rs[i] = log(cosm_ptr->r_s(z)/const_Mpc);
+        // setup splines for eta and kD
+        int n_spline = 20000;
+        vector<double> log_a(n_spline);
+        vector<double> trivial{0.0, 0.0, 0.0};
+        // Indices: eta, kd, rs
+        vector<vector<double>> grid(3);
+
+        init_xarr(log(1.0e-15), log(1.0), &log_a[0], n_spline, 0, 0);
+
+        for(int i=0; i<n_spline; i++)
+        {
+            double z = 1.0/exp(log_a[i]) - 1.0;
+            grid[0].push_back(log(cosm_ptr->eta(z)/const_Mpc));
+            grid[1].push_back(log(cosm_ptr->k_D(z)*const_Mpc));
+            grid[2].push_back(log(cosm_ptr->r_s(z)/const_Mpc));
+        }
+
+        output_grid(grid, log_a, trivial, "Anisotropy_Module/T2_Module/spline_data/cosmology_spline.dat");
+
+        update_spline_coeffies_JC(mem_index_eta, n_spline, &log_a[0], &grid[0][0], "T2_approx::eta");
+        update_spline_coeffies_JC(mem_index_kD, n_spline, &log_a[0],  &grid[1][0], "T2_approx::kD");
+        update_spline_coeffies_JC(mem_index_rs, n_spline, &log_a[0],  &grid[2][0], "T2_approx::rs");
+
+        log_a.clear();
+        grid.clear();
     }
+    else
+    {
+        auto tmp = read_grid("Anisotropy_Module/T2_Module/spline_data/cosmology_spline.dat");
+        vector<double> log_a = get<0>(tmp);
+        vector<vector<double>> grid = get<2>(tmp);
 
-    update_spline_coeffies_JC(mem_index_eta, n_spline, &log_a[0], &log_eta[0], "T2_approx::eta");
-    update_spline_coeffies_JC(mem_index_kD, n_spline, &log_a[0], &log_kD[0], "T2_approx::kD");
-    update_spline_coeffies_JC(mem_index_rs, n_spline, &log_a[0], &log_rs[0], "T2_approx::rs");
+        update_spline_coeffies_JC(mem_index_eta, log_a.size(), &log_a[0], &grid[0][0], "T2_approx::eta");
+        update_spline_coeffies_JC(mem_index_kD, log_a.size(), &log_a[0],  &grid[1][0], "T2_approx::kD");
+        update_spline_coeffies_JC(mem_index_rs, log_a.size(), &log_a[0],  &grid[2][0], "T2_approx::rs");
 
-
-    log_a.clear();
-    log_eta.clear();
-    log_kD.clear();
+        log_a.clear();
+        grid.clear();
+    }
 }
 
 void T2_approx::allocate_splines()
@@ -577,6 +593,7 @@ void T2_approx::window_grid_output(string name)
 
 void T2_approx::window_dk_grid_output(string name)
 {
+    /*
     size_t n_eval = params->kpts;
     vector<double> kx(n_eval);
     vector<double> dky(n_eval);
@@ -593,6 +610,11 @@ void T2_approx::window_dk_grid_output(string name)
         tmp.clear();
         cout << 100.0*(i+1)/dky.size() << "%" << endl;
     }
+    */
+    auto tmp = read_grid("outputs/T2/T2.window_dk_grid..dat.dat");
+    vector<double> kx = get<0>(tmp);
+    vector<double> dky = get<1>(tmp);
+    vector<vector<double>> window = get<2>(tmp);
 
     output_grid(window, kx, dky, params->path + name + params->addname + ".dat");
     return;

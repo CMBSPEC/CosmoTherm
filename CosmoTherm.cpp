@@ -750,11 +750,11 @@ int main(int narg, char *args[])
         //T2_obj->window_mixk_full_output("window_mixk_full.");
 
         //T2_obj->window_grid_output("window_grid.");
-        //T2_obj->window_dk_grid_output("window_dk_grid.");
+        T2_obj->window_dk_grid_output("window_dk_grid.");
 
         //T2_obj->k2_grid_output("k2_grid.");
         //T2_obj->k2_integral_output("k2_int_approx.");
-        T2_obj->PT_output("PT_approx.");
+        //T2_obj->PT_output("PT_approx.");
 
         delete T2_obj;
     }

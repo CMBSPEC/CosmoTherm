@@ -211,7 +211,15 @@ vector<double> log_abs_arr(vector<double> my_arr);
 
 vector<double> exp_arr(vector<double> my_arr);
 
-void output_grid(vector<vector<double>> data, vector<double> xvals, vector<double> yvals, string path_and_name);
+bool does_file_exist(string fname);
+
+void output_1d_data(vector<double> xvals, vector<double> yvals, string fname);
+
+tuple<vector<double>, vector<double>> read_1d_data(string fname);
+
+void output_grid(vector<vector<double>> data, vector<double> xvals, vector<double> yvals, string fname);
+
+tuple<vector<double>, vector<double>, vector<vector<double>>> read_grid(string fname);
 
 double simple_integrate(vector<double> zs, vector<double> ys, double zmin=-1.0, double zmax=-1.0);
 

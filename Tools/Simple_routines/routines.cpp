@@ -1456,29 +1456,114 @@ vector<double> exp_arr(vector<double> my_arr)
     return my_arr;
 }
 
-void output_grid(vector<vector<double>> data, vector<double> xvals, vector<double> yvals, string path_and_name)
+bool does_file_exist(string fname)
+{
+    ifstream ifile(fname.c_str());
+    if(!ifile) return false;
+    ifile.close();
+    return true;
+}
+
+void output_1d_data(vector<double> xvals, vector<double> yvals, string fname)
 {
     ofstream ofile;
 
-    ofile.open(path_and_name.c_str());
-    if(!ofile) throw_error("routines/output_grid", "Unable to open output file " + path_and_name, 1);
+    ofile.open(fname.c_str());
+    if(!ofile) throw_error("routines/output_1d_data", "Unable to open output file " + fname, 1);
     ofile.precision(16);
 
-    ofile << "#";
+    ofile << xvals.size() << " " << yvals.size() << endl;
+
     for (size_t i=0; i<xvals.size(); i++)
-        ofile << " " << xvals[i];
+        ofile << xvals[i] << " ";
+    ofile << endl;
+
+    for (size_t i=0; i<yvals.size(); i++)
+        ofile << yvals[i] << " ";
+    ofile << endl;
+
+    ofile.close();
+    return;
+}
+
+tuple<vector<double>, vector<double>> read_1d_data(string fname)
+{
+    ifstream ifile(fname.c_str());
+    if(!ifile) throw_error("routines/read_1d_data", "Unable to open input file " + fname, 1);
+
+    int nx, ny;
+    ifile >> nx;
+    ifile >> ny;
+
+    vector<double> xvals(nx);
+    vector<double> yvals(ny);
+    for (int i=0; i<nx; i++)
+        ifile >> xvals[i];
+    for (int j=0; j<ny; j++)
+        ifile >> yvals[j];
+
+    ifile.close();
+
+    return make_tuple(xvals, yvals);
+}
+
+void output_grid(vector<vector<double>> data, vector<double> xvals, vector<double> yvals, string fname)
+{
+    ofstream ofile;
+
+    ofile.open(fname.c_str());
+    if(!ofile) throw_error("routines/output_grid", "Unable to open output file " + fname, 1);
+    ofile.precision(16);
+
+    ofile << xvals.size() << " " << yvals.size() << endl;
+
+    for (size_t i=0; i<xvals.size(); i++)
+        ofile << xvals[i] << " ";
+    ofile << endl;
+
+    for (size_t i=0; i<yvals.size(); i++)
+        ofile << yvals[i] << " ";
     ofile << endl;
 
     for (size_t i=0; i<yvals.size(); i++)
     {
-        ofile << yvals[i];
         for (size_t j=0; j<xvals.size(); j++)
-            ofile << " " << data[i][j];
+            ofile << data[i][j] << " ";
         ofile << endl;
     }
 
     ofile.close();
     return;
+}
+
+tuple<vector<double>, vector<double>, vector<vector<double>>> read_grid(string fname)
+{
+    ifstream ifile(fname.c_str());
+    if(!ifile) throw_error("routines/read_grid", "Unable to open input file " + fname, 1);
+
+    int nx, ny;
+    ifile >> nx;
+    ifile >> ny;
+
+    vector<double> xvals(nx);
+    vector<double> yvals(ny);
+    vector<vector<double>> zvals(ny);
+    for (int i=0; i<nx; i++)
+        ifile >> xvals[i];
+    for (int j=0; j<ny; j++)
+        ifile >> yvals[j];
+
+    for (int j=0; j<ny; j++)
+    {
+        vector<double> tmp(nx);
+        for (int i=0; i<nx; i++)
+            ifile >> tmp[i];
+        zvals[j] = tmp;
+    }
+
+    ifile.close();
+
+    return make_tuple(xvals, yvals, zvals);
 }
 
 double simple_integrate(vector<double> zs, vector<double> ys, double zmin, double zmax)
