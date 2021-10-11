@@ -211,6 +211,24 @@ vector<double> log_abs_arr(vector<double> my_arr);
 
 vector<double> exp_arr(vector<double> my_arr);
 
+void output_grid(vector<vector<double>> data, vector<double> xvals, vector<double> yvals, string path_and_name);
+
+double simple_integrate(vector<double> zs, vector<double> ys, double zmin=-1.0, double zmax=-1.0);
+
+vector<double> get_col(vector<vector<double>> matrix, int col);
+
+double patterson_in_regs(double a, double b, double epsrel, double epsabs,
+                         double (*fptr)(double, void *p), void *p, int nregs, int mode);
+
+double patterson_in_regs_parallel(double a, double b, double epsrel, double epsabs,
+                                  double (*fptr)(double, void *p), void *p, int nregs, int mode);
+
+double chebyshev_in_regs(double a, double b, int power,
+                       double (*fptr)(double, void *p), void *p, int nregs, int mode);
+
+double chebyshev_in_regs_parallel(double a, double b, int power,
+                                double (*fptr)(double, void *p), void *p, int nregs, int mode);
+
 #endif
 //======================================================================================
 //======================================================================================

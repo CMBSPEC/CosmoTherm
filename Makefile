@@ -8,19 +8,19 @@ MAKE_COMMAND = make -f Makefile.in TOOLS_DIR=$(TOOLS_DIR)
 #============================================================================================
 # rules
 #============================================================================================
-all: 
+all:
 	$(MAKE_COMMAND) all
 
-lib: 
+lib:
 	$(MAKE_COMMAND) lib
 
-bin: 
+bin:
 	$(MAKE_COMMAND) bin
-	
-convertAniso: 
+
+convertAniso:
 	$(MAKE_COMMAND) convertAniso
 
-Analyticmu: 
+Analyticmu:
 	$(MAKE_COMMAND) Analyticmu
 
 pub:
@@ -28,13 +28,13 @@ pub:
 
 pubtar:
 	make -f Makefile.pub tarball
-	
+
 #============================================================================================
 # rules to clean up
 #============================================================================================
 clean:
 	rm -f *.o
-	rm -f ./CosmoTherm_Plugins/*.o 
+	rm -f ./CosmoTherm_Plugins/*.o
 
 cleanPDE:
 	cd ./Thermalization_Module/; rm -f *.o *~;
@@ -45,6 +45,8 @@ cleanall:
 	rm -f ./CosmoTherm_Plugins/*.o ./CosmoTherm_Plugins/*~
 	make cleanPDE
 	rm -f ./Anisotropy_Module/*.o ./Anisotropy_Module/*.~
+	rm -f ./Anisotropy_Module/GW_Module/*.o ./Anisotropy_Module/GW_Module/*.~
+	rm -f ./Anisotropy_Module/T2_Module/*.o ./Anisotropy_Module/T2_Module/*.~
 	cd ./Atomic_Source_Module/; make clean;
 
 cleanallDEV:

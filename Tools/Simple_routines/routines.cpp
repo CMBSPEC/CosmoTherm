@@ -23,7 +23,12 @@
 #include <sys/types.h>
 #include <dirent.h>
 #include "routines.h"
+#include "Integration_routines.h"
 #include "Definitions.h"
+
+#ifdef OPENMP_ACTIVATED
+#include <omp.h>
+#endif
 
 #include <gsl/gsl_errno.h>
 #include <gsl/gsl_spline.h>
@@ -1449,4 +1454,167 @@ vector<double> exp_arr(vector<double> my_arr)
     for (size_t i=0; i<my_arr.size(); i++)
         my_arr[i] = exp(my_arr[i]);
     return my_arr;
+}
+
+void output_grid(vector<vector<double>> data, vector<double> xvals, vector<double> yvals, string path_and_name)
+{
+    ofstream ofile;
+
+    ofile.open(path_and_name.c_str());
+    if(!ofile) throw_error("routines/output_grid", "Unable to open output file " + path_and_name, 1);
+    ofile.precision(16);
+
+    ofile << "#";
+    for (size_t i=0; i<xvals.size(); i++)
+        ofile << " " << xvals[i];
+    ofile << endl;
+
+    for (size_t i=0; i<yvals.size(); i++)
+    {
+        ofile << yvals[i];
+        for (size_t j=0; j<xvals.size(); j++)
+            ofile << " " << data[i][j];
+        ofile << endl;
+    }
+
+    ofile.close();
+    return;
+}
+
+double simple_integrate(vector<double> zs, vector<double> ys, double zmin, double zmax)
+{
+    double rval = 0.0;
+    for (size_t i=0; i<zs.size()-1; i++)
+    {
+        if (zmin > 0.0 && zs[i] < zmin)
+            break;
+        if (zmax > 0.0 && zs[i] > zmax)
+            continue;
+        rval += (ys[i+1]+ys[i])*(zs[i+1]-zs[i])/2.0;
+    }
+    return rval;
+}
+
+vector<double> get_col(vector<vector<double>> matrix, int col)
+{
+    vector<double> rval;
+    for (size_t i=0; i<matrix.size(); i++)
+        rval.push_back(matrix[i][col]);
+    return rval;
+}
+
+double patterson_in_regs(double a, double b, double epsrel, double epsabs,
+                         double (*fptr)(double, void *p), void *p, int nregs, int mode)
+{
+    if (nregs < 2)
+        return Integrate_using_Patterson_adaptive(a, b,
+                                                  epsrel, epsabs,
+                                                  fptr, p);
+    double rval = 0.0;
+    vector<double> x_range(nregs+1);
+    init_xarr(a, b, &x_range[0], nregs+1, mode, 0);
+
+    for (int i=0; i<nregs; i++)
+        rval += Integrate_using_Patterson_adaptive(x_range[i], x_range[i+1],
+                                                   epsrel, epsabs,
+                                                   fptr, p);
+
+    x_range.clear();
+    return rval;
+}
+
+double patterson_in_regs_parallel(double a, double b, double epsrel, double epsabs,
+                                  double (*fptr)(double, void *p), void *p, int nregs, int mode)
+{
+    if (nregs < 2)
+        return Integrate_using_Patterson_adaptive(a, b,
+                                                  epsrel, epsabs,
+                                                  fptr, p);
+
+    vector<double> rval(nregs);
+    vector<double> x_range(nregs+1);
+    init_xarr(a, b, &x_range[0], nregs+1, mode, 0);
+
+#ifdef OPENMP_ACTIVATED
+#pragma omp parallel for ordered default(none), schedule(dynamic,1), \
+        shared(x_range, rval, epsabs, epsrel, fptr, p, nregs)
+#endif
+    for (size_t i=0; i<rval.size(); i++)
+    {
+        rval[i] = Integrate_using_Patterson_adaptive(x_range[i], x_range[i+1],
+                                                     epsrel, epsabs,
+                                                     fptr, p);
+    }
+
+    double sum = 0.0;
+    for (int i=0; i<nregs; i++)
+        sum += rval[i];
+
+    rval.clear();
+    x_range.clear();
+    return sum;
+}
+
+double chebyshev_in_regs(double a, double b, int power,
+                         double (*fptr)(double, void *p), void *p, int nregs, int mode)
+{
+    if (nregs < 2)
+    {
+        int neval;
+        double rval;
+        Integrate_using_Chebyshev(a, b, -abs(power), 1.0, 1.0, fptr, p, &neval, &rval);
+        return rval;
+    }
+
+    vector<int> neval(nregs);
+    vector<double> rval(nregs);
+    vector<double> x_range(nregs+1);
+    init_xarr(a, b, &x_range[0], nregs+1, mode, 0);
+
+    for (size_t i=0; i<rval.size(); i++)
+    {
+        Integrate_using_Chebyshev(x_range[i], x_range[i+1], -abs(power), 1.0, 1.0, fptr, p, &neval[i], &rval[i]);
+    }
+
+    double sum = 0.0;
+    for (int i=0; i<nregs; i++)
+        sum += rval[i];
+
+    rval.clear();
+    x_range.clear();
+    return sum;
+}
+
+double chebyshev_in_regs_parallel(double a, double b, int power,
+                                  double (*fptr)(double, void *p), void *p, int nregs, int mode)
+{
+    if (nregs < 2)
+    {
+        int neval;
+        double rval;
+        Integrate_using_Chebyshev(a, b, -abs(power), 1.0, 1.0, fptr, p, &neval, &rval);
+        return rval;
+    }
+
+    vector<int> neval(nregs);
+    vector<double> rval(nregs);
+    vector<double> x_range(nregs+1);
+    init_xarr(a, b, &x_range[0], nregs+1, mode, 0);
+
+#ifdef OPENMP_ACTIVATED
+#pragma omp parallel for ordered default(none), schedule(dynamic,1), \
+        shared(x_range, neval, rval, power, fptr, p, nregs)
+#endif
+    for (size_t i=0; i<rval.size(); i++)
+    {
+        Integrate_using_Chebyshev(x_range[i], x_range[i+1], -abs(power), 1.0, 1.0, fptr, p, &neval[i], &rval[i]);
+    }
+
+    double sum = 0.0;
+    for (int i=0; i<nregs; i++)
+        sum += rval[i];
+
+    rval.clear();
+    x_range.clear();
+    return sum;
 }

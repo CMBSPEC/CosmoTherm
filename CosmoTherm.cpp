@@ -668,6 +668,16 @@ int main(int narg, char *args[])
         delete Aniso;
     }
 
+    else if(parameters.runmode=="Aniso_bulk")
+    {
+        print_message(" Starting perturbation computation");
+        parameters.path+="Aniso.";
+
+        Aniso_integrated_controller *output_controller = new Aniso_integrated_controller(&parameters, &cosmos);
+        output_controller->full_grid_output();
+        delete output_controller;
+    }
+
     //=======================================================================================
     else if(parameters.runmode=="GW_transfer")
     {
@@ -733,8 +743,19 @@ int main(int narg, char *args[])
 
         T2_approx *T2_obj = new T2_approx(&parameters, &cosmos);
         //T2_obj->debug_output("debug.");
-        T2_obj->window_samek_approx_output("window_approx.");
-        T2_obj->window_samek_full_output("window_full.");
+        //T2_obj->window_samek_approx_output("window_approx.");
+        //T2_obj->window_samek_full_output("window_full.");
+
+        //T2_obj->window_mixk_approx_output("window_mixk_approx_simp.");
+        //T2_obj->window_mixk_full_output("window_mixk_full.");
+
+        //T2_obj->window_grid_output("window_grid.");
+        //T2_obj->window_dk_grid_output("window_dk_grid.");
+
+        //T2_obj->k2_grid_output("k2_grid.");
+        //T2_obj->k2_integral_output("k2_int_approx.");
+        T2_obj->PT_output("PT_approx.");
+
         delete T2_obj;
     }
 

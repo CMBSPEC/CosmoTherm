@@ -14,6 +14,7 @@
 #endif
 
 #include "T2_approx.h"
+#include "routines.h"
 #include "Integration_routines.h"
 
 //============================================================================//
@@ -47,13 +48,13 @@ void T2_approx::init_splines()
     allocate_splines();
 
     // setup splines for eta and kD
-    int n_spline = 5000;
+    int n_spline = 2000;
     vector<double> log_a(n_spline);
     vector<double> log_eta(n_spline);
     vector<double> log_kD(n_spline);
     vector<double> log_rs(n_spline);
 
-    init_xarr(log(1.0e-10), log(1.0), &log_a[0], n_spline, 0, 0);
+    init_xarr(log(1.0e-15), log(1.0), &log_a[0], n_spline, 0, 0);
 
     for(int i=0; i<n_spline; i++)
     {
@@ -104,6 +105,9 @@ double T2_approx::eta_spl(double z)
 
 double T2_approx::kD_spl(double z)
 {
+    double T_Mev = cosm_ptr->Get_T_CMB_eV(z)/1.0e+6;
+    if (nu_kD && T_Mev>1.5)
+        return 5.0e+4*pow(T_Mev, 2.7);
     if (nu_kD && z > 8.7e+6)
         return 1.0e+5;
     return exp(calc_spline_JC(log(1.0/(1.0+z)), mem_index_kD));
@@ -126,11 +130,6 @@ double T2_approx::G_T(double z)
     return (3.0-J_bb(z))/4.0;
 }
 
-double T2_approx::kD_to_z_approx(double kD)
-{
-    return pow(kD/4.0e-6, 2.0/3.0) - 1.0;
-}
-
 double T2_approx::theta_2(double k, double z)
 {
     double f_nu_0 = (cosm_ptr->Get_O_rel()-cosm_ptr->Get_O_g())/cosm_ptr->Get_O_rel();
@@ -140,53 +139,113 @@ double T2_approx::theta_2(double k, double z)
     return 8.0/15.0*(1.0+z)*k*D*const_cl/const_Mpc/cosm_ptr->dtau_C_dz(z)/cosm_ptr->dz_dt(z)/pow(3.0, 0.5)*sin(k*rs)*exp(-pow(k/kD_spl(z), 2.0));
 }
 
+double T2_approx::theta2_2_approx(double k1, double k2, double z)
+{
+    double f_nu_0 = (cosm_ptr->Get_O_rel()-cosm_ptr->Get_O_g())/cosm_ptr->Get_O_rel();
+    double D = 1.0/(1.0+4.0/15.0*f_nu_0);
+    double rs = rs_spl(z);
+    double fac = k1*k2*pow(8.0/15.0*(1.0+z)*D*const_cl/const_Mpc/cosm_ptr->dtau_C_dz(z)/cosm_ptr->dz_dt(z), 2.0)/3.0;
+    double trig_fac = cos((k1-k2)*rs)/2.0; //- cos((k1+k2)*rs)/2.0;
+    return fac*trig_fac*exp(-(k1*k1 + k2*k2)*pow(kD_spl(z), -2.0));
+}
+
 //============================================================================//
 // Approximate integrated quantities
 double T2_approx::window_T_approx(double k1, double k2, double z, double zmax)
 {
-    int_var.k1 = k1;
-    int_var.k2 = k2;
+    int_var.WT_k1 = min(k1, k2);
+    int_var.WT_k2 = max(k1, k2);
+    k1 = int_var.WT_k1;
+    k2 = int_var.WT_k2;
+
+    // Ooooh, pretty magic numbers :]
+    double m = -0.2954242509439325;
+    double c = -1.2039728043259361;
+    if ( (k2-k1)/k1 > exp(c)*pow(k1, m) )
+        return 0.0;
+
+    int power = 8;
+    double rval = 0.0;
+    int neval = 0;
+    double zl, zh;
+
+    zl = min(z_from_kD_Mpc(k1, params), z_from_kD_Mpc(k2, params))/50.0;
+    zh = max(z_from_kD_Mpc(k1, params), z_from_kD_Mpc(k2, params))*50.0;
+    zl = max(zl, z);
+    zh = min(zh, zmax);
 
     auto integrand = [](double logz, void *pars)
     {
         T2_approx *obj = (T2_approx *)pars;
 
         double z = exp(logz);
-        double k1 = obj->int_var.k1;
-        double k2 = obj->int_var.k2;
-
+        double k1 = obj->int_var.WT_k1;
+        double k2 = obj->int_var.WT_k2;
         double fac = -15.0*obj->cosm_ptr->dtau_C_dz(z);
 
-        return fac*obj->G_T(z)*obj->theta_2(k1, z)*obj->theta_2(k2, z)*z;
+        return fac*obj->G_T(z)*obj->theta2_2_approx(k1, k2, z)*z;
     };
 
-    vector<double> z_regs(n_z_regs);
-    init_xarr(z, zmax, &z_regs[0], n_z_regs, 1, 0);
-
-    double rval = 0.0;
-    double epsrel = 1.0e-5;
-    double epsabs = 1.0e-20;
-
-#ifdef OPENMP_ACTIVATED
-#pragma omp parallel for ordered default(none), schedule(dynamic,1), \
-        shared(cout, z_regs, rval, epsabs, epsrel, integrand)
-#endif
-    for (size_t i=1; i<z_regs.size(); i++)
-    {
-        double tmp =  Integrate_using_Patterson_adaptive(log(z_regs[i-1]), log(z_regs[i]),
-                                                         epsrel, epsabs,
-                                                         integrand, this);
-        #ifdef OPENMP_ACTIVATED
-        #pragma omp critical
-        #endif
-        {
-            rval += tmp;
-        }
-    }
-
-    z_regs.clear();
+    rval = 0.0;
+    Integrate_using_Chebyshev(log(zl), log(zh), -power, 1.0, 1.0, integrand, this, &neval, &rval);
     return rval;
 }
+
+double T2_approx::k2_integral()
+{
+    auto integrand_k2 = [](double logk, void *pars)
+    {
+        T2_approx *obj = (T2_approx *)pars;
+
+        double k1 = obj->int_var.k1;
+        double k2 = exp(logk);
+        double k3 = obj->int_var.k3;
+
+        double z = obj->int_var.z;
+        double zmax = obj->int_var.zmax;
+
+        obj->int_var.k2 = k2;
+
+        double fac = k1*k1/(2.0*k2*k2*k3);
+
+        return fac*obj->window_T_approx(k1, k2, z, zmax)*k2;
+    };
+
+    double k1 = int_var.k1;
+    double k3 = int_var.k3;
+    double kmin = abs(k1-k3);
+    double kmax = k1+k3;
+
+    double rval = 0.0;
+    int neval = 0;
+    Integrate_using_Chebyshev(log(kmin), log(kmax), -8, 1.0, 1.0, integrand_k2, this, &neval, &rval);
+    return rval;
+}
+
+double T2_approx::P_T_approx(double k, double z, double zmax)
+{
+    int_var.k3 = k;
+    int_var.z = z;
+    int_var.zmax = zmax;
+
+    auto integrand_k1 = [](double logk, void *pars)
+    {
+        T2_approx *obj = (T2_approx *)pars;
+
+        double k1 = exp(logk);
+        obj->int_var.k1 = k1;
+
+        return 4.0*PI*PI*obj->k2_integral()/(k1*k1*k1*k1)*k1;
+    };
+
+    //double kmin = kD_Mpc_from_z(z, params)/30.0;
+    //double kmax = kD_Mpc_from_z(zmax, params)*30.0;
+    //int nregs = 1;
+    //return patterson_in_regs(log(kmin), log(kmax), 1.0e-5, 1.0e-20, integrand_k1, this, nregs, 0);
+
+    return patterson_in_regs(log(k), log(1.0e5), 1.0e-5, 1.0e-20, integrand_k1, this, 1, 0);
+}
+
 
 //============================================================================//
 // Full integrated quantities
@@ -228,32 +287,24 @@ vector<double> T2_approx::window_T_full(double k1, double k2, vector<double> zs,
     sol_data_k1.clear();
     sol_data_k2.clear();
 
+    vector<double> integrand(params->zpts);
+    for (int i=0; i<params->zpts; i++)
+        integrand[i] = 15.0*cosm_ptr->dtau_C_dz(zvec[i])*G_T(zvec[i])*theta_2_k1[i]*theta_2_k2[i];
+
     vector<double> rval(zs.size());
     for (size_t i=0; i<zs.size(); i++)
-    {
-        rval[i] = 0.0;
-        for (int j=0; j<params->zpts-1; j++)
-        {
-            if (zvec[j+1] > zmax)
-                continue;
-            if (zvec[j] < zs[i])
-                break;
-            double fac = -15.0*cosm_ptr->dtau_C_dz(zvec[j])*G_T(zvec[j]);
-            double transfers = (theta_2_k1[j]*theta_2_k2[j]+theta_2_k1[j+1]*theta_2_k2[j+1])/2.0;
-            double delta = zvec[j]-zvec[j+1];
-            rval[i] += fac*transfers*delta;
-        }
-    }
+        rval[i] = simple_integrate(zvec, integrand, zs[i], zmax);
 
     zvec.clear();
+    integrand.clear();
     theta_2_k1.clear();
     theta_2_k2.clear();
     return rval;
 }
 
-vector<vector<double>> T2_approx::window_T_full_parallel(vector<double> kvec, vector<double> zs, double zmax)
+vector<vector<double>> T2_approx::window_T_full_parallel(vector<double> kvec1, vector<double> kvec2, vector<double> zs, double zmax)
 {
-    vector<vector<double>> rval(kvec.size());
+    vector<vector<double>> rval(kvec1.size());
 
     T2_approx* solvers = new T2_approx[omp_get_max_threads()];
     for (int i=0; i<omp_get_max_threads(); i++)
@@ -261,11 +312,11 @@ vector<vector<double>> T2_approx::window_T_full_parallel(vector<double> kvec, ve
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for default(none), schedule(guided) \
-        shared(cout, solvers, rval, kvec, zs, zmax)
+        shared(cout, solvers, rval, kvec1, kvec2, zs, zmax)
 #endif
-    for (size_t i=0; i<kvec.size(); i++)
+    for (size_t i=0; i<kvec1.size(); i++)
     {
-        rval[i] = solvers[omp_get_thread_num()].window_T_full(kvec[i], kvec[i], zs, zmax);
+        rval[i] = solvers[omp_get_thread_num()].window_T_full(kvec1[i], kvec2[i], zs, zmax);
     }
     delete[] solvers;
     return rval;
@@ -284,16 +335,24 @@ void T2_approx::debug_output(string name)
     ofile.precision(16);
 
     size_t n_eval = params->zpts;
-    double k_eval = params->kmin;
+    double k_eval = params->kmax;
     vector<double> zvec(n_eval);
-    init_xarr(1.0e8, 1.0e4, &zvec[0], n_eval, 1, 0);
+    auto z_range = full_aniso_z_range(k_eval, cosm_ptr, params);
+    init_xarr(get<0>(z_range), get<1>(z_range), &zvec[0], n_eval, 1, 0);
+
+    vector<Aniso_solution_data> sol_data;
+    aniso_solver->set_k(k_eval);
+    aniso_solver->solve_anisotropy(zvec, &sol_data);
+    nu_kD = true;
 
     ofile << "# z"
           << " " << "\\eta\\,\\,[{\\rm\\,Mpc}]"
           << " " << "k_D\\,\\,[{\\rm\\,Mpc}^{-1}]"
           << " " << "J_{bb\\rm}"
           << " " << "G_T"
-          << " " << "\\mathcal{T}_2"
+          << " " << "\\frac{1}{\\dot{\\tau}aH}"
+          << " " << "\\mathcal{T}^{\\rm\\,Approx}_2"
+          << " " << "\\mathcal{T}^{\\rm\\,Full}_2"
           << endl;
     for (size_t i=0; i<n_eval; i++)
     {
@@ -303,10 +362,13 @@ void T2_approx::debug_output(string name)
               << " " << kD_spl(z_eval)
               << " " << J_bb(z_eval)
               << " " << G_T(z_eval)
+              << " " << 1.0/cosm_ptr->dtau_C_dz(z_eval)/(1.0+z_eval)/(1.0+z_eval)
               << " " << theta_2(k_eval, z_eval)
+              << " " << sol_data[i].get_Theta(2)
               << endl;
     }
 
+    sol_data.clear();
     ofile.close();
     return;
 }
@@ -341,17 +403,17 @@ void T2_approx::window_samek_approx_output(string name)
         double k_eval = kvec[i];
         ofile << k_eval;
         nu_kD = false;
-        ofile << " " << window_T_approx(k_eval, k_eval, 1.0e3, 1.0e9)
-              << " " << window_T_approx(k_eval, k_eval, 1.0e4, 1.0e9)
-              << " " << window_T_approx(k_eval, k_eval, 1.0e5, 1.0e9)
-              << " " << window_T_approx(k_eval, k_eval, 1.0e6, 1.0e9)
-              << " " << window_T_approx(k_eval, k_eval, 1.0e7, 1.0e9);
+        ofile << " " << window_T_approx(k_eval, k_eval, 1.0e3, 1.0e10)
+              << " " << window_T_approx(k_eval, k_eval, 1.0e4, 1.0e10)
+              << " " << window_T_approx(k_eval, k_eval, 1.0e5, 1.0e10)
+              << " " << window_T_approx(k_eval, k_eval, 1.0e6, 1.0e10)
+              << " " << window_T_approx(k_eval, k_eval, 1.0e7, 1.0e10);
         nu_kD = true;
-        ofile << " " << window_T_approx(k_eval, k_eval, 1.0e3, 1.0e9)
-              << " " << window_T_approx(k_eval, k_eval, 1.0e4, 1.0e9)
-              << " " << window_T_approx(k_eval, k_eval, 1.0e5, 1.0e9)
-              << " " << window_T_approx(k_eval, k_eval, 1.0e6, 1.0e9)
-              << " " << window_T_approx(k_eval, k_eval, 1.0e7, 1.0e9)
+        ofile << " " << window_T_approx(k_eval, k_eval, 1.0e3, 1.0e10)
+              << " " << window_T_approx(k_eval, k_eval, 1.0e4, 1.0e10)
+              << " " << window_T_approx(k_eval, k_eval, 1.0e5, 1.0e10)
+              << " " << window_T_approx(k_eval, k_eval, 1.0e6, 1.0e10)
+              << " " << window_T_approx(k_eval, k_eval, 1.0e7, 1.0e10)
               << endl;
         cout << 100.0*i/n_eval << "%" << endl;
     }
@@ -383,7 +445,7 @@ void T2_approx::window_samek_full_output(string name)
           << endl;
 
     vector<vector<double>> window_k_z;
-    window_k_z = window_T_full_parallel(kvec, zvals, 1.0e9);
+    window_k_z = window_T_full_parallel(kvec, zvals, 1.0e10);
 
     for (size_t i=0; i<n_eval; i++)
     {
@@ -395,6 +457,260 @@ void T2_approx::window_samek_full_output(string name)
               << " " << window_k_z[i][3]
               << " " << window_k_z[i][4]
               << endl;
+    }
+
+    ofile.close();
+    return;
+}
+
+void T2_approx::window_mixk_approx_output(string name)
+{
+    ofstream ofile;
+    string fname = params->path + name + params->addname + ".dat";
+
+    ofile.open(fname.c_str());
+    if(!ofile) throw_error("T2_approx::window_mixk_approx_output", "Unable to open output file " + fname, 1);
+    ofile.precision(16);
+
+    size_t n_eval = params->kpts;
+    vector<double> kvec(n_eval);
+    init_xarr(params->kmin, params->kmax, &kvec[0], n_eval, 1, 0);
+
+    ofile << "# k\\,\\,[{\\rm\\,Mpc}^{-1}]"
+          << " \\Delta\\,k/k=0"
+          << " \\Delta\\,k/k=10^{-5}"
+          << " \\Delta\\,k/k=10^{-4}"
+          << " \\Delta\\,k/k=10^{-3}"
+          << " \\Delta\\,k/k=5\\times10^{-3}"
+          << " \\Delta\\,k/k=10^{-2}"
+          << " \\Delta\\,k/k=5\\times10^{-2}"
+          << " \\Delta\\,k/k=10^{-1}"
+          << " \\Delta\\,k/k=1"
+          << endl;
+
+    for (size_t i=0; i<n_eval; i++)
+    {
+        double k_eval = kvec[i];
+        ofile << k_eval
+              << " " << window_T_approx(k_eval, k_eval*(1.0 + 0.0)   , 1.0e3, 1.0e10)
+              << " " << window_T_approx(k_eval, k_eval*(1.0 + 1.0e-5), 1.0e3, 1.0e10)
+              << " " << window_T_approx(k_eval, k_eval*(1.0 + 1.0e-4), 1.0e3, 1.0e10)
+              << " " << window_T_approx(k_eval, k_eval*(1.0 + 1.0e-3), 1.0e3, 1.0e10)
+              << " " << window_T_approx(k_eval, k_eval*(1.0 + 5.0e-3), 1.0e3, 1.0e10)
+              << " " << window_T_approx(k_eval, k_eval*(1.0 + 1.0e-2), 1.0e3, 1.0e10)
+              << " " << window_T_approx(k_eval, k_eval*(1.0 + 5.0e-2), 1.0e3, 1.0e10)
+              << " " << window_T_approx(k_eval, k_eval*(1.0 + 1.0e-1), 1.0e3, 1.0e10)
+              << " " << window_T_approx(k_eval, k_eval*(1.0 + 1.0)   , 1.0e3, 1.0e10)
+              << endl;
+    }
+
+    ofile.close();
+    return;
+}
+
+void T2_approx::window_mixk_full_output(string name)
+{
+    ofstream ofile;
+    string fname = params->path + name + params->addname + ".dat";
+
+    ofile.open(fname.c_str());
+    if(!ofile) throw_error("T2_approx::window_mixk_full_output", "Unable to open output file " + fname, 1);
+    ofile.precision(16);
+
+    size_t n_eval = params->kpts;
+    vector<double> kvec1(n_eval);
+    vector<double> kvec2(n_eval);
+    init_xarr(params->kmin, params->kmax, &kvec1[0], n_eval, 1, 0);
+    vector<double> deltas{0.0, 1.0e-3, 5.0e-3};
+
+    vector<vector<double>> window_k_deltak;
+    for (size_t i=0; i<deltas.size(); i++)
+    {
+        for (size_t j=0; j<kvec2.size(); j++)
+            kvec2[j] = kvec1[j]*(1.0 + deltas[i]);
+
+        window_k_deltak.push_back(window_T_full_parallel(kvec1, kvec2, 1.0e3, 1.0e10));
+    }
+
+    ofile << "# k\\,\\,[{\\rm\\,Mpc}^{-1}]"
+          << " " << "\\Delta\\,k/k=0"
+          << " " << "\\Delta\\,k/k=10^{-3}"
+          << " " << "\\Delta\\,k/k=5\\times10^{-3}"
+          << endl;
+
+    for (size_t i=0; i<n_eval; i++)
+    {
+        double k_eval = kvec1[i];
+        ofile << k_eval;
+        ofile << " " << window_k_deltak[0][i]
+              << " " << window_k_deltak[1][i]
+              << " " << window_k_deltak[2][i]
+              << endl;
+    }
+
+    window_k_deltak.clear();
+    ofile.close();
+    return;
+}
+
+void T2_approx::window_grid_output(string name)
+{
+    size_t n_eval = params->kpts;
+    vector<double> kvec_x(n_eval);
+    vector<double> kvec_y(n_eval);
+    vector<vector<double>> window(kvec_y.size());
+    init_xarr(params->kmin, params->kmax, &kvec_x[0], n_eval, 1, 0);
+    init_xarr(params->kmin, params->kmax, &kvec_y[0], n_eval, 1, 0);
+
+    for (size_t i=0; i<kvec_y.size(); i++)
+    {
+        vector<double> tmp(kvec_x.size());
+        for (size_t j=0; j<kvec_x.size(); j++)
+            tmp[j] = window_T_approx(kvec_x[j], kvec_y[i], 1.0e0, 1.0e13);
+        window[i] = tmp;
+        cout << 100.0*(i+1)/kvec_y.size() << "%" << endl;
+    }
+
+    output_grid(window, kvec_x, kvec_y, params->path + name + params->addname + ".dat");
+    return;
+}
+
+void T2_approx::window_dk_grid_output(string name)
+{
+    size_t n_eval = params->kpts;
+    vector<double> kx(n_eval);
+    vector<double> dky(n_eval);
+    vector<vector<double>> window(dky.size());
+    init_xarr(params->kmin, params->kmax, &kx[0], kx.size(), 1, 0);
+    init_xarr(1.0e-5, 2.0e0, &dky[0], dky.size(), 1, 0);
+
+    for (size_t i=0; i<dky.size(); i++)
+    {
+        vector<double> tmp(kx.size());
+        for (size_t j=0; j<kx.size(); j++)
+            tmp[j] = window_T_approx(kx[j], kx[j]*(1.0+dky[i]), 1.0e3, 1.0e9);
+        window[i] = tmp;
+        tmp.clear();
+        cout << 100.0*(i+1)/dky.size() << "%" << endl;
+    }
+
+    output_grid(window, kx, dky, params->path + name + params->addname + ".dat");
+    return;
+}
+
+void T2_approx::k2_integral_output(string name)
+{
+    ofstream ofile;
+    string fname = params->path + name + params->addname + ".dat";
+
+    ofile.open(fname.c_str());
+    if(!ofile) throw_error("T2_approx::k2_integral_output", "Unable to open output file " + fname, 1);
+    ofile.precision(16);
+
+    size_t n_eval = params->kpts;
+    vector<double> kvec(n_eval);
+    init_xarr(params->kmin, params->kmax, &kvec[0], n_eval, 1, 0);
+    int_var.z = 1.0e3;
+    int_var.zmax = 1.0e10;
+
+    ofile << "# k\\,\\,[{\\rm\\,Mpc}^{-1}]";
+    ofile << " k=1";
+    ofile << " k=10";
+    ofile << " k=10^2";
+    ofile << " k=10^3";
+    ofile << " k=10^4";
+    ofile << " k=10^5";
+    ofile << endl;
+
+    for (size_t i=0; i<n_eval; i++)
+    {
+        double k_eval = kvec[i];
+        int_var.k1 = k_eval;
+        ofile << k_eval;
+
+        int_var.k3 = 1.0e+0;
+        ofile << " " << k2_integral();
+        int_var.k3 = 1.0e+1;
+        ofile << " " << k2_integral();
+        int_var.k3 = 1.0e+2;
+        ofile << " " << k2_integral();
+        int_var.k3 = 1.0e+3;
+        ofile << " " << k2_integral();
+        int_var.k3 = 1.0e+4;
+        ofile << " " << k2_integral();
+        int_var.k3 = 1.0e+5;
+        ofile << " " << k2_integral();
+
+        ofile << endl;
+
+        cout << 100.0*(i+1)/n_eval << "%" << endl;
+    }
+
+    ofile.close();
+    return;
+}
+
+void T2_approx::k2_grid_output(string name)
+{
+    size_t n_eval = params->kpts;
+    vector<double> kvec_x(n_eval);
+    vector<double> kvec_y(n_eval);
+    vector<vector<double>> window(kvec_y.size());
+    init_xarr(params->kmin, params->kmax, &kvec_x[0], n_eval, 1, 0);
+    init_xarr(params->kmin, params->kmax, &kvec_y[0], n_eval, 1, 0);
+
+    int_var.z = 1.0e0;
+    int_var.zmax = 1.0e13;
+
+    for (size_t i=0; i<kvec_y.size(); i++)
+    {
+        int_var.k1 = kvec_y[i];
+        vector<double> tmp(kvec_x.size());
+        for (size_t j=0; j<kvec_x.size(); j++)
+        {
+            int_var.k3 = kvec_x[j];
+            tmp[j] = k2_integral();
+        }
+        window[i] = tmp;
+        cout << 100.0*(i+1)/kvec_y.size() << "%" << endl;
+    }
+
+    output_grid(window, kvec_x, kvec_y, params->path + name + params->addname + ".dat");
+    return;
+}
+
+void T2_approx::PT_output(string name)
+{
+    ofstream ofile;
+    string fname = params->path + name + params->addname + ".dat";
+
+    ofile.open(fname.c_str());
+    if(!ofile) throw_error("T2_approx::PT_output", "Unable to open output file " + fname, 1);
+    ofile.precision(16);
+
+    size_t n_eval = params->kpts;
+    vector<double> kvec(n_eval);
+    init_xarr(params->kmin, params->kmax, &kvec[0], n_eval, 1, 0);
+
+    ofile << "# k\\,\\,[{\\rm\\,Mpc}^{-1}]"
+          //<< " " << "\\mathcal{P}^{(2)}_T(k)\\,\\,z=10^3"
+          //<< " " << "\\mathcal{P}^{(2)}_T(k)\\,\\,z=10^4"
+          //<< " " << "\\mathcal{P}^{(2)}_T(k)\\,\\,z=10^5"
+          //<< " " << "\\mathcal{P}^{(2)}_T(k)\\,\\,z=10^6"
+          << " " << "\\mathcal{P}^{(2)}_T(k)\\,\\,z=10^7"
+          << endl;
+
+    for (size_t i=0; i<n_eval; i++)
+    {
+        double k_eval = kvec[i];
+        ofile << k_eval
+              //<< " " << P_T_approx(k_eval, 1.0e3, 1.0e10)
+              //<< " " << P_T_approx(k_eval, 1.0e4, 1.0e10)
+              //<< " " << P_T_approx(k_eval, 1.0e5, 1.0e10)
+              //<< " " << P_T_approx(k_eval, 1.0e6, 1.0e10)
+              << " " << P_T_approx(k_eval, 1.0e7, 1.0e10)
+              << endl;
+        cout << 100.0*(i+1)/n_eval << "%" << endl;
     }
 
     ofile.close();

@@ -23,6 +23,7 @@ using namespace ODE_solver;
 
 
 double func_kval(double logkv, void *pars);
+double kD_Mpc_from_z(double z, Parameters_from_initfile *params);
 double z_from_kD_Mpc(double kD_Mpc, Parameters_from_initfile *params);
 tuple<double, double> full_aniso_z_range(double k, Cosmos* cosmos_ptr, Parameters_from_initfile* params_ptr);
 
@@ -164,7 +165,7 @@ private:
 
     // Precision parameters
     double tol_rel = 1.0e-5;
-    double tol_abs = 1.0e-30;
+    double tol_abs = 1.0e-50;
     double dzmax_fac = 0.2;
     double dzmin_fac = 1.0e-5;
     int solver_maxorder = 6;
@@ -399,6 +400,7 @@ public:
 
     // Output functions
     string output_header();
+    void full_grid_output(string name="pert_grid.");
     void k_integrated_outputs(string name="k_int.");
     void z_integrated_outputs(string name="z_int.");
     void create_output_json(string name="");

@@ -59,15 +59,17 @@ double func_kval(double logkv, void *pars)
 //    return pow(3.1e+6*kD_Mpc*kD_Mpc/(om_b*h*h)/(1.0-Yp/2.0)/pow(om_m*h*h, 0.5), 2.0/5.0);
 //}
 
+// Alternative from Jens' T2 draft
+// kD = 4.0e-6 (1+z)^3/2
+
+double kD_Mpc_from_z(double z, Parameters_from_initfile *params)
+{
+    return 4.0e-6*pow(1.0+z, 3.0/2.0);
+}
+
 double z_from_kD_Mpc(double kD_Mpc, Parameters_from_initfile *params)
 {
-    double om_b = params->cosm_pars.Omega_b;
-    double om_m = params->cosm_pars.Omega_m;
-    double Yp = params->cosm_pars.Yp;
-    double h = params->cosm_pars.h100;
-
-    // Dodelson page 233 -> diffusion damping
-    return pow(3.1e+6*kD_Mpc*kD_Mpc/(om_b*h*h)/(1.0-Yp/2.0)/pow(om_m*h*h, 0.5), 2.0/5.0);
+    return pow(kD_Mpc/4.0e-6, 2.0/3.0);
 }
 
 tuple<double, double> full_aniso_z_range(double k, Cosmos* cosmos_ptr, Parameters_from_initfile* params_ptr)
@@ -621,7 +623,7 @@ void Anisotropies::init_splines()
     allocate_splines();
 
     // setup splines for eta and kD
-    int n_spline = 5000;
+    int n_spline = 2000;
     vector<double> loga(n_spline);
     vector<double> eta(n_spline);
     vector<double> kD(n_spline);
@@ -655,6 +657,7 @@ void Anisotropies::init(Parameters_from_initfile *params, Cosmos *cosm_ptr_in)
     n_rec = 0; n_mu = 0; n_y = 0;
     init_splines();
 
+    P_zeta.set_power_spectrum(params);
     set_perturbation_mode(params->pertmode);
     set_verbosity(params->verbosity);
 }
@@ -1910,9 +1913,9 @@ Aniso_integrated_controller::Aniso_integrated_controller(Parameters_from_initfil
     // [TODO] [TKITE] remove RD assumption
     //init_xarr(params->SPDE_pars.zs, params->SPDE_pars.ze, &zvec[0], params->zpts, 1, 0);
     zvec.resize(params->zpts);
-    double eta_s = 0.01/params->kmax;
+    double eta_s = 0.5/params->kmax;
     double zs = 1.0 / (0.25*pow(eta_s*H0_Mpc, 2.0)*Om_m + eta_s*H0_Mpc*pow(Om_rel, 0.5)) - 1.0;
-    double ze = z_from_kD_Mpc(params->kmin/50.0, params);
+    double ze = z_from_kD_Mpc(params->kmin/20.0, params);
     init_xarr(zs, ze, &zvec[0], params->zpts, 1, 0);
     IDk.build(params);
 
@@ -2101,6 +2104,111 @@ string Aniso_integrated_controller::output_header()
     rval += " 3(\\Theta_1-\\beta/3)^2\\sum_{\\ell>1}(2\\ell+1)\\Theta^2_\\ell";
     rval += " \\Theta_2(\\Theta^{P\\rm}_0+\\Theta^{P\\rm}_2)";
     return rval;
+}
+
+void Aniso_integrated_controller::full_grid_output(string name)
+{
+    // [TODO] [TKITE] implement this better!
+    vector<string> headers;
+    headers.push_back("\\\\mathcal{S}_{ac\\\\rm}");
+    headers.push_back("\\\\mathcal{S}_{new\\\\rm}");
+    headers.push_back("\\\\beta^2");
+    headers.push_back("\\\\beta\\\\Theta_1");
+    headers.push_back("3(\\\\Theta_1-\\beta/3)^2");
+    headers.push_back("\\\\beta(\\\\Theta_1-\\beta/3)");
+    headers.push_back("\\\\Theta^2_0");
+    headers.push_back("\\\\Theta^2_1");
+    headers.push_back("\\\\Theta^2_2");
+    headers.push_back("\\\\Theta^2_3");
+    headers.push_back("\\\\sum_{\\\\ell>4}(2\\\\ell+1)\\\\Theta^2_\\\\ell");
+    headers.push_back("3(\\\\Theta_1-\\beta/3)^2\\\\sum_{\\\\ell>1}(2\\\\ell+1)\\\\Theta^2_\\\\ell");
+    headers.push_back("\\\\Theta_2(\\\\Theta^{P\\rm}_0+\\\\Theta^{P\\rm}_2)");
+
+    auto get_sub_matrix = [](vector<vector<vector<double>>> matrix, int index)
+    {
+        vector<vector<double>> rval;
+        for (size_t i=0; i<matrix.size(); i++)
+        {
+            vector<double> tmp;
+            for (size_t j=0; j<matrix[i].size(); j++)
+            {
+                tmp.push_back(matrix[i][j][index]);
+            }
+            rval.push_back(tmp);
+        }
+        return rval;
+    };
+
+    auto sort_matrix = [](vector<vector<double>> matrix, vector<int> order)
+    {
+        vector<vector<double>> rval;
+        for (size_t i=0; i<order.size(); i++)
+            rval.push_back(matrix[order[i]]);
+        return rval;
+    };
+
+
+    vector<int> order(IDk.kvals.size());
+    for (int i=0; i<(int)order.size(); i++)
+        order[i] = i;
+    sort(order.begin(), order.end(), [this](int x, int y){ return IDk.kvals[x] < IDk.kvals[y]; } );
+
+    vector<double> kvec;
+    for (size_t i=0; i<order.size(); i++)
+        kvec.push_back(IDk.kvals[order[i]]*const_Mpc);
+
+    for (int v=0; v<(int)raw_vals[0][0].size(); v++)
+    {
+        vector<vector<double>> tmp_data = get_sub_matrix(raw_vals, v);
+        tmp_data = sort_matrix(tmp_data, order);
+        output_grid(tmp_data, zvec, kvec, params->path + name + params->addname + to_string(v) + ".dat");
+    }
+
+    // Output associated json
+    ofstream ofile;
+    string fname = params->path + name + params->addname + ".json";
+
+    ofile.open(fname.c_str());
+    if(!ofile) throw_error("Aniso_integrated_controller::full_grid_output", "Unable to open output file " + fname, 1);
+    ofile.precision(16);
+
+    ofile << "{";
+    ofile << "\n\"kv_min\": " << exp(IDk.lgkmin);
+    ofile << ",\n\"kv_max\": " << exp(IDk.lgkmax);
+    ofile << ",\n\"kv_min_Mpc\": " << exp(IDk.lgkmin)*const_Mpc;
+    ofile << ",\n\"kv_max_Mpc\": " << exp(IDk.lgkmax)*const_Mpc;
+    ofile << ",\n\"kpts\": " << IDk.kvals.size();
+    ofile << ",\n\"z_start\": " << zvec[0];
+    ofile << ",\n\"z_end\": " << zvec[zvec.size()-1];
+    ofile << ",\n\"zpts\": " << zvec.size();
+    ofile << ",\n\"vpts\": " << raw_vals[0][0].size();
+    ofile << ",\n\"eta_start\": " << cosm_ptr->eta(zvec[0])/const_Mpc;
+    ofile << ",\n\"eta_end\": " << cosm_ptr->eta(zvec[zvec.size()-1])/const_Mpc;
+    ofile << ",\n\"eta_eq\": " << cosm_ptr->eta(cosm_ptr->get_z_eq())/const_Mpc;
+    ofile << ",\n\"z_eq\": " << cosm_ptr->get_z_eq();
+    ofile << ",\n\"a_lambda\": " << pow(cosm_ptr->Get_O_m()/cosm_ptr->Get_O_L(), 1.0/3.0);
+    ofile << ",\n\"eta_star\": " << cosm_ptr->get_eta_star()/const_Mpc;
+    ofile << ",\n\"eta_0\": " << cosm_ptr->eta(0.0)/const_Mpc;
+    ofile << ",\n\"Om_m\": " << cosm_ptr->Get_O_m();
+    ofile << ",\n\"Om_rel\": " << cosm_ptr->Get_O_rel();
+    ofile << ",\n\"Om_gam\": " << cosm_ptr->Get_O_g();
+    ofile << ",\n\"Om_L\": " << cosm_ptr->Get_O_L();
+    ofile << ",\n\"H0_Mpc\": " << cosm_ptr->Get_H0()*const_Mpc/const_cl;
+    ofile << ",\n\"H0\": " << cosm_ptr->Get_H0()*const_Mpc/1.0e+5;
+    ofile << ",\n\"headers\": [";
+    for (size_t i=0; i<headers.size(); i++)
+    {
+        if (i != 0)
+            ofile << ", ";
+        ofile << "\"" << headers[i] << "\"";
+    }
+    ofile << "]";
+    ofile << ",\n\"xcol\": \"z\"";
+    ofile << ",\n\"ycol\": \"k\\\\,[{\\\\rm\\\\,Mpc}^{-1}]\"";
+    ofile << "\n}";
+
+    ofile.close();
+    return;
 }
 
 void Aniso_integrated_controller::k_integrated_outputs(string name)
