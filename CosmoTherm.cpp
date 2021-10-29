@@ -742,6 +742,14 @@ int main(int narg, char *args[])
         parameters.path+="T2.";
 
         T2_approx *T2_obj = new T2_approx(&parameters, &cosmos);
+        //T2_obj->load_WT_spline("Anisotropy_Module/T2_Module/spline_data/WT_spline_full.dat");
+        //T2_obj->load_WT_spline("Anisotropy_Module/T2_Module/spline_data/WT_spline_approx.dat");
+
+        //T2_obj->generate_T2_full_spline(20000, 512);
+        //T2_obj->generate_WT_approx_spline(256, 256);
+        //T2_obj->generate_WT_full_spline(256, 256);
+        //T2_obj->generate_k2int_spline(256, 256);
+
         //T2_obj->debug_output("debug.");
         //T2_obj->window_samek_approx_output("window_approx.");
         //T2_obj->window_samek_full_output("window_full.");
@@ -750,7 +758,7 @@ int main(int narg, char *args[])
         //T2_obj->window_mixk_full_output("window_mixk_full.");
 
         //T2_obj->window_grid_output("window_grid.");
-        T2_obj->window_dk_grid_output("window_dk_grid.");
+        //T2_obj->window_dk_grid_output("window_dk_grid.");
 
         //T2_obj->k2_grid_output("k2_grid.");
         //T2_obj->k2_integral_output("k2_int_approx.");

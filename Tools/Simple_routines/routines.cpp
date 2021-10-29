@@ -1588,6 +1588,14 @@ vector<double> get_col(vector<vector<double>> matrix, int col)
     return rval;
 }
 
+vector<vector<double>> transpose_matrix(vector<vector<double>> mat)
+{
+    vector<vector<double>> rval(mat[0].size());
+    for (size_t i=0; i<mat[0].size(); i++)
+        rval[i] = get_col(mat, i);
+    return rval;
+}
+
 double patterson_in_regs(double a, double b, double epsrel, double epsabs,
                          double (*fptr)(double, void *p), void *p, int nregs, int mode)
 {

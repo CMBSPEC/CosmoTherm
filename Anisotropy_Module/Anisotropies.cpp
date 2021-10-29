@@ -72,15 +72,17 @@ double z_from_kD_Mpc(double kD_Mpc, Parameters_from_initfile *params)
     return pow(kD_Mpc/4.0e-6, 2.0/3.0);
 }
 
-tuple<double, double> full_aniso_z_range(double k, Cosmos* cosmos_ptr, Parameters_from_initfile* params_ptr)
+tuple<double, double> full_aniso_z_range(double k, Cosmos* cosm_ptr, Parameters_from_initfile* params)
 {
-    double H0_Mpc = cosmos_ptr->Get_H0()*const_Mpc/const_cl;
-    double Om_m = cosmos_ptr->Get_O_m();
-    double Om_rel = cosmos_ptr->Get_O_rel();
+    double H0_Mpc = cosm_ptr->Get_H0()*const_Mpc/const_cl;
+    double Om_m = cosm_ptr->Get_O_m();
+    double Om_rel = cosm_ptr->Get_O_rel();
 
-    double eta_s = 0.01/k;
+    //init_xarr(params->SPDE_pars.zs, params->SPDE_pars.ze, &zvec[0], params->zpts, 1, 0);
+    double eta_s = 0.05/k;
     double zs = 1.0 / (0.25*pow(eta_s*H0_Mpc, 2.0)*Om_m + eta_s*H0_Mpc*pow(Om_rel, 0.5)) - 1.0;
-    double ze = z_from_kD_Mpc(k/50.0, params_ptr);
+    double ze = z_from_kD_Mpc(k/10.0, params);
+    if (k < 0.1) ze = 0.01;
     return make_tuple(zs, ze);
 }
 
@@ -1641,7 +1643,6 @@ Aniso_solution_data::Aniso_solution_data(ODE_solver_Solution *S_sol, Anisotropie
     //new_source_term *= -Theta[0]*Aniso->cosm_ptr->deta_dz(z);
     new_source_term *= -Theta[0]*Aniso->cosm_ptr->deta_dz(z)*fabs(Aniso->cosm_ptr->dtau_C_dz(z))*(1+z);
 
-
     return;
 }
 
@@ -1767,18 +1768,9 @@ Aniso_sing_controller::Aniso_sing_controller(Parameters_from_initfile *params_in
     cosm_ptr = cosm_ptr_in;
     params = params_in;
 
-    double H0_Mpc = cosm_ptr->Get_H0()*const_Mpc/const_cl;
-    double Om_m = cosm_ptr->Get_O_m();
-    double Om_rel = cosm_ptr->Get_O_rel();
-
-    //init_xarr(params->SPDE_pars.zs, params->SPDE_pars.ze, &zvec[0], params->zpts, 1, 0);
     zvec.resize(params->zpts);
-    double eta_s = 0.01/params->kmin;
-    //double eta_e = min(cosm_ptr->eta(0.0)/const_Mpc, 1000.0/params->kmin);
-    double zs = 1.0 / (0.25*pow(eta_s*H0_Mpc, 2.0)*Om_m + eta_s*H0_Mpc*pow(Om_rel, 0.5)) - 1.0;
-    //double ze = 1.0 / (0.25*pow(eta_e*H0_Mpc, 2.0)*Om_m + eta_e*H0_Mpc*pow(Om_rel, 0.5)) - 1.0;
-    double ze = z_from_kD_Mpc(params->kmin/50.0, params);
-    init_xarr(zs, ze, &zvec[0], params->zpts, 1, 0);
+    auto zs = full_aniso_z_range(params->kmin, cosm_ptr, params);
+    init_xarr(get<0>(zs), get<1>(zs), &zvec[0], params->zpts, 1, 0);
 
     fill();
 }
@@ -1906,17 +1898,11 @@ Aniso_integrated_controller::Aniso_integrated_controller(Parameters_from_initfil
     cosm_ptr = cosm_ptr_in;
     params = params_in;
 
-    double H0_Mpc = cosm_ptr->Get_H0()*const_Mpc/const_cl;
-    double Om_m = cosm_ptr->Get_O_m();
-    double Om_rel = cosm_ptr->Get_O_rel();
-
-    // [TODO] [TKITE] remove RD assumption
-    //init_xarr(params->SPDE_pars.zs, params->SPDE_pars.ze, &zvec[0], params->zpts, 1, 0);
     zvec.resize(params->zpts);
-    double eta_s = 0.5/params->kmax;
-    double zs = 1.0 / (0.25*pow(eta_s*H0_Mpc, 2.0)*Om_m + eta_s*H0_Mpc*pow(Om_rel, 0.5)) - 1.0;
-    double ze = z_from_kD_Mpc(params->kmin/20.0, params);
+    double zs = get<0>(full_aniso_z_range(params->kmax, cosm_ptr, params));
+    double ze = get<1>(full_aniso_z_range(params->kmin, cosm_ptr, params));
     init_xarr(zs, ze, &zvec[0], params->zpts, 1, 0);
+
     IDk.build(params);
 
     raw_vals = vector<vector<vector<double> > >(IDk.kvals.size());

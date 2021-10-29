@@ -225,6 +225,8 @@ double simple_integrate(vector<double> zs, vector<double> ys, double zmin=-1.0, 
 
 vector<double> get_col(vector<vector<double>> matrix, int col);
 
+vector<vector<double>> transpose_matrix(vector<vector<double>> mat);
+
 double patterson_in_regs(double a, double b, double epsrel, double epsabs,
                          double (*fptr)(double, void *p), void *p, int nregs, int mode);
 

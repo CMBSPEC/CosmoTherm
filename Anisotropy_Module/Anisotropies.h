@@ -165,7 +165,7 @@ private:
 
     // Precision parameters
     double tol_rel = 1.0e-5;
-    double tol_abs = 1.0e-50;
+    double tol_abs = 1.0e-30;
     double dzmax_fac = 0.2;
     double dzmin_fac = 1.0e-5;
     int solver_maxorder = 6;
