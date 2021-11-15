@@ -9,6 +9,8 @@
 #define T2_EVOL_H
 
 #include <vector>
+#include <string>
+
 #include "Cosmos.h"
 #include "Anisotropies.h"
 
@@ -20,7 +22,7 @@ struct integration_variables
     //string WT_fname = "Anisotropy_Module/T2_Module/spline_data/WT_spline_full.dat";
     string k2_fname = "Anisotropy_Module/T2_Module/spline_data/k2int_spline.dat";
 
-    int int_power = 12;
+    int int_power = 10;
 
     double WT_k1 = 100.0;
     double WT_k2 = 100.0;
@@ -28,21 +30,62 @@ struct integration_variables
     double WT_kmax = 6.0e5;
     double WT_dkmin = 1.0e-6;
     double WT_dkmax = 3.0;
+    double WT_zmin = 1.0e3;
+    double WT_zmax = 5.0e9;
 
     double k1 = 100.0;
     double k2 = 100.0;
     double k3 = 100.0;
+    double zmin = 1.0e0;
+    double zmax = 1.0e10;
 
-    double z = 1.0;
-    double zmax = 1.0;
 
     integration_variables(){}
     ~integration_variables(){}
 };
 
+class WT_slice
+{
+public:
+    // Data content
+    vector<vector<double>> grid;
+    vector<double> kvals;
+    vector<double> dkvals;
+    double zmin;
+    double zmax;
+
+    // Limits
+    double kmin, kmax, dkmin, dkmax;
+
+    // Spline pointers
+    vector<int> mem_indices;
+
+    // Constructors & Destructors
+    WT_slice(string fname);
+    ~WT_slice();
+
+    // Spline access
+    double eval(double k1, double k2);
+};
+
+class WT_stack
+{
+public:
+    vector<WT_slice> stack;
+
+    WT_stack(string foldername);
+    ~WT_stack();
+
+    double eval(double k1, double k2, double zmin, double zmax);
+};
+
 class T2_approx
 {
 public:
+    bool generated_T2 = false;
+    bool generated_WT = false;
+    bool generated_k2int = false;
+
     int mem_index_eta = -1;
     int mem_index_kD = -1;
     int mem_index_rs = -1;
@@ -56,6 +99,9 @@ public:
 
     vector<double> k2int_spl_lnkx;
     vector<int> mem_indices_k2int;
+
+    WT_slice* WT_approx_slice;
+    WT_stack* WT_approx_stack;
 
     Anisotropies* aniso_solver;
 
@@ -75,15 +121,18 @@ public:
     void allocate_splines();
 
     // Spline generators
-    void generate_T2_full_spline(int nz, int nk);
     void generate_WT_approx_spline(int nk, int ndk, string fname="Anisotropy_Module/T2_Module/spline_data/WT_spline_approx.dat");
     void generate_WT_full_spline(  int nk, int ndk, string fname="Anisotropy_Module/T2_Module/spline_data/WT_spline_full.dat");
     void generate_k2int_spline(int nk, int ndk, string fname="Anisotropy_Module/T2_Module/spline_data/k2int_spline.dat");
 
+    // Stack generators
+    void generate_WTstack_approx(int nk, int ndk, int ndz, string foldername);
+    void generate_WTstack_full(int nk, int ndk, int ndz, string foldername);
+
     // Spline loaders
     void load_T2_spline();
-    void load_WT_spline(string fname="-1");
-    void load_k2int_spline(string fname="-1");
+    void load_WT_spline(string fname="-1", bool force=false);
+    void load_k2int_spline(string fname="-1", bool force=false);
 
     // Spline accessors
     double eta_spl(double z);
@@ -105,7 +154,7 @@ public:
     double window_T_full(double k1, double k2, double z, double zmax);
     double window_T_approx(double k1, double k2, double z, double zmax=1.0e8);
     double k2_integral();
-    double P_T_approx(double k, double z, double zmax=1.0e8);
+    double P_T_approx(double k);
 
     // Full integrated quantities
     //vector<double> window_T_full(double k1, double k2, vector<double> zs, double zmax=1.0e8);
@@ -133,12 +182,7 @@ public:
     // Output functions
     void debug_output(string name="");
     void window_samek_approx_output(string name="");
-    void window_samek_full_output(string name="");
     void window_mixk_approx_output(string name="");
-    void window_mixk_full_output(string name="");
-    void window_dk_grid_output(string name="");
-    void k2_integral_output(string name="");
-    void k2_grid_output(string name="");
     void PT_output(string name="");
 };
 
