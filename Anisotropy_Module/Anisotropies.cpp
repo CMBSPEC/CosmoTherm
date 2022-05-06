@@ -353,31 +353,6 @@ double Anisotropies_approx::heat_approx(double z)
     return A_zeta*alpha*pow(2.0,-(nS+3.0)/2.0)*pow(kD/k0, nS-1.0)*kD*kD*fabs(fac*dkD)*Gamma;
 }
 
-double Anisotropies_approx::Snew_approx(double z)
-{
-    double A_zeta = P_zeta.A_zeta;
-    double nS = P_zeta.nS;
-    double k0 = P_zeta.k0_Mpc/const_Mpc;
-    double kD = kD_spl(z);
-    double rs = cosm_ptr->r_s(z);
-    double R_bg = cosm_ptr->R_bg(z);
-    double Gamma = Gamma_JC((1.0+nS)*0.5);
-    double alpha = 1.0/pow(1.0+4.0/15.0*cosm_ptr->R_Nu(z), 2.0);
-
-    // First order
-    //return alpha/45.0*rs*pow(2.0,(7.0-nS)*0.5)*pow(k0, 1.0-nS)*pow(kD,1.0+nS)*Gamma/(1+R_bg);
-    // Second order
-    //return -alpha/135.0/(1+R_bg)*rs*pow(2.0,(5.0-nS)*0.5)*pow(k0, 1.0-nS)*pow(kD,1.0+nS)*Gamma*(-6.0 + (1+nS)*kD*kD*rs*rs);
-    // Third order
-    //return alpha/675.0/(1+R_bg)*rs*pow(2.0,(1.0-nS)*0.5)*pow(k0, 1.0-nS)*pow(kD,1.0+nS)*Gamma*(120.0 + (1+nS)*kD*kD*rs*rs*(-20.0 + kD*kD*(3+nS)*rs*rs));
-    // Test func
-    //return kD*kD*rs*rs;
-    // Approximate Fit
-    double rval = A_zeta*cosm_ptr->dtau_C_dz(z)*alpha/45.0*rs*pow(2.0,(7.0-nS)*0.5)*pow(k0, 1.0-nS)*pow(kD,1.0+nS)*Gamma/(1+R_bg);
-    if (kD*rs < 1) return rval;
-    else return rval*pow(10,0.024)*pow(kD*rs,-2.0*0.984697);
-}
-
 double Anisotropies_approx::source_E_approx(double z, double kcut_Mpc)
 {
     double A_zeta = P_zeta.A_zeta;
@@ -590,7 +565,6 @@ void Anisotropies_approx::create_output_file(string name)
               << Theta1_f(z, kval) << " "
               << Theta2_f(z, kval) << " "
               << heat_approx(z)*norm << " "
-              << Snew_approx(z)*norm << " "
               << source_E_approx(z, kval) << " "
               << source_H_approx(z, kval) << " "
               << y_av_approx_sub(z) << " "
@@ -1115,36 +1089,36 @@ void Anisotropies::ODE_evaluation(int *neq, double *z, double *y, double *f, int
     //==========================================================================================
     // solutions
     //==========================================================================================
-    double Phi=y[0];
+    double Phi = y[0];
     //
-    double delta_dm=y[1];
-    double vt_dm=y[2];
+    double delta_dm = y[1];
+    double vt_dm = y[2];
     //
-    double delta_b=y[3];
-    double vt_b=y[4];     // vt == i*v
+    double delta_b = y[3];
+    double vt_b = y[4];     // vt == i*v
 
-    double Nu0=y[index_Nu+0];
-    double Nu1=y[index_Nu+1];
-    double Nu2=y[index_Nu+2];
+    double Nu0 = y[index_Nu+0];
+    double Nu1 = y[index_Nu+1];
+    double Nu2 = y[index_Nu+2];
 
-    double Theta0=y[index_gamma+0];
-    double Theta1=y[index_gamma+1];
-    double Theta2=y[index_gamma+2];
+    double Theta0 = y[index_gamma+0];
+    double Theta1 = y[index_gamma+1];
+    double Theta2 = y[index_gamma+2];
 
-    double G0=y[index_gamma_P+0];
-    double G1=y[index_gamma_P+1];
-    double G2=y[index_gamma_P+2];
+    double G0 = y[index_gamma_P+0];
+    double G1 = y[index_gamma_P+1];
+    double G2 = y[index_gamma_P+2];
 
     //==========================================================================================
     // derived variables
     //==========================================================================================
-    double del_rho_m0=z_data.rho_dm*delta_dm+z_data.rho_b*delta_b;
-    double del_rho_r0=z_data.rho_g*Theta0+z_data.rho_Nu*Nu0;
-    double del_rho_r2=z_data.rho_g*Theta2+z_data.rho_Nu*Nu2;
+    double del_rho_m0 = z_data.rho_dm*delta_dm + z_data.rho_b*delta_b;
+    double del_rho_r0 = z_data.rho_g*Theta0 + z_data.rho_Nu*Nu0;
+    double del_rho_r2 = z_data.rho_g*Theta2 + z_data.rho_Nu*Nu2;
 
-    double Psi=-8.0*z_data.kappa/kv/kv*del_rho_r2-Phi;
+    double Psi = -8.0*z_data.kappa/kv/kv*del_rho_r2-Phi;
 
-    z_data.Psi_m_Phi=Psi-Phi;
+    z_data.Psi_m_Phi = Psi-Phi;
 
     //==========================================================================================
     // potential Phi (after this step f[0] is still derivative with respect to conformal time)
@@ -1242,7 +1216,7 @@ void Anisotropies::ODEdef_anisotropies(int *neq, double *z, double *y, double *f
     //==============================================================================================
     // reset everything
     //==============================================================================================
-    for(int i=0; i< *neq; i++) f[i]=0.0;
+    for(int i=0; i<*neq; i++) f[i]=0.0;
 
     //==============================================================================================
     // compute jacobian
@@ -1644,21 +1618,6 @@ Aniso_solution_data::Aniso_solution_data(ODE_solver_Solution *S_sol, Anisotropie
     for (int i=0; i<Aniso->get_n_Nu(); i++)
                     Nu.push_back(S_sol->y[Aniso->get_index_Nu()+i]);
 
-    psi = Aniso->z_data.Psi_m_Phi + phi;
-
-    // Phi' from Jacobian
-    double del_rho_m0 = Aniso->z_data.rho_dm*delta_dm + Aniso->z_data.rho_b*delta_b;
-    double del_rho_r0 = Aniso->z_data.rho_g*Theta[0] + Aniso->z_data.rho_Nu*Nu[0];
-
-    new_source_term = Aniso->z_data.kappa*(del_rho_m0+4.0*del_rho_r0)-k*k*phi;
-    new_source_term /= 3.0*Aniso->z_data.Hc;
-    new_source_term += Aniso->z_data.Hc*psi;
-
-    // S_new = 4*Theta[0]*phi'/H/dtaudz
-    //new_source_term *= Theta[0]/Aniso->z_data.Hc;///Aniso->cosm_ptr->dtau_C_dz(z);
-    //new_source_term *= -Theta[0]*Aniso->cosm_ptr->deta_dz(z);
-    new_source_term *= -Theta[0]*Aniso->cosm_ptr->deta_dz(z)*fabs(Aniso->cosm_ptr->dtau_C_dz(z))*(1+z);
-
     return;
 }
 
@@ -1684,7 +1643,6 @@ vector<double> Aniso_solution_data::get_data_vec(int mult_to_show)
 
     rvec.push_back(psi);
     rvec.push_back(Sac());
-    rvec.push_back(new_source_term);
 
     return rvec;
 }
@@ -1742,7 +1700,6 @@ string Aniso_solution_data::generate_header(int mult_to_show)
 
     rval << " psi";
     rval << " S_ac";
-    rval << " S_new";
 
     return rval.str();
 }
@@ -1863,8 +1820,8 @@ string Aniso_sing_controller::get_data_sstream()
 {
     stringstream rval;
     rval << "# k = " << solution_data[0].get_k() << " #" << endl;
-    for (auto sol : solution_data)
-            rval << sol.get_data_sstream(multipoles_to_show);
+    for (auto& sol : solution_data)
+        rval << sol.get_data_sstream(multipoles_to_show);
 
     return rval.str();
 }
@@ -1903,7 +1860,6 @@ void Aniso_sing_controller::analytic_approx_comp(string name)
           << " $\\Theta_1$ $\\Theta^{\\rm\\,approx}_1$"
           << " $\\Theta_2$ $\\Theta^{\\rm\\,approx}_2$"
           << " $\\Phi$ $\\Phi^{\\rm\\,approx}$"
-          << " $\\mathcal{S}_{new\\rm}$ $\\mathcal{S}_{new,approx\\rm}$"
           << endl;
     for (auto sol : solution_data)
             ofile << sol.get_z()
@@ -1915,8 +1871,6 @@ void Aniso_sing_controller::analytic_approx_comp(string name)
                   << " " << Aniso_approx->Theta2_f(sol.get_z(), sol.get_k())
                   << " " << sol.get_phi()
                   << " " << Aniso_approx->Phi_f(sol.get_z(), sol.get_k())
-                  << " " << sol.get_new_source_term()
-                  << " " << Aniso_approx->Snew_approx(sol.get_z())
                   << endl;
 
     delete Aniso_approx;
@@ -2029,7 +1983,6 @@ vector<double> Aniso_integrated_controller::get_integrated_quantities(Aniso_solu
 
     // Heating rates
     rval.push_back(entry->Sac());
-    rval.push_back(entry->get_new_source_term());
 
     // Partial terms
     rval.push_back(vb*vb);
@@ -2199,7 +2152,6 @@ string Aniso_integrated_controller::output_header()
     rval += "# z";
     rval += " a";
     rval += " S_ac";
-    rval += " S_new";
     rval += " beta2";
     rval += " beta_theta_1";
     rval += " 3(theta_1-beta/3)2";
@@ -2219,21 +2171,20 @@ string Aniso_integrated_controller::output_header()
 
 void Aniso_integrated_controller::full_grid_output(string name)
 {
-    // [TODO] [TKITE] implement this better!
+    // [TODO] [TKITE] Poor cohesion here
     vector<string> headers;
-    headers.push_back("\\\\mathcal{S}_{ac\\\\rm}");
-    headers.push_back("\\\\mathcal{S}_{new\\\\rm}");
-    headers.push_back("\\\\beta^2");
-    headers.push_back("\\\\beta\\\\Theta_1");
-    headers.push_back("3(\\\\Theta_1-\\beta/3)^2");
-    headers.push_back("\\\\beta(\\\\Theta_1-\\beta/3)");
-    headers.push_back("\\\\Theta^2_0");
-    headers.push_back("\\\\Theta^2_1");
-    headers.push_back("\\\\Theta^2_2");
-    headers.push_back("\\\\Theta^2_3");
-    headers.push_back("\\\\sum_{\\\\ell>4}(2\\\\ell+1)\\\\Theta^2_\\\\ell");
-    headers.push_back("3(\\\\Theta_1-\\beta/3)^2\\\\sum_{\\\\ell>1}(2\\\\ell+1)\\\\Theta^2_\\\\ell");
-    headers.push_back("\\\\Theta_2(\\\\Theta^{P\\rm}_0+\\\\Theta^{P\\rm}_2)");
+    headers.push_back("Sac");
+    headers.push_back("beta^2");
+    headers.push_back("betaTheta_1");
+    headers.push_back("3(Theta_1-beta/3)^2");
+    headers.push_back("beta(Theta_1-beta/3)");
+    headers.push_back("Theta^2_0");
+    headers.push_back("Theta^2_1");
+    headers.push_back("Theta^2_2");
+    headers.push_back("Theta^2_3");
+    headers.push_back("sum_{ell>4}(2ell+1)Theta^2_ell");
+    headers.push_back("3(Theta_1-beta/3)^2sum_{ell>1}(2ell+1)Theta^2_ell");
+    headers.push_back("Theta_2(Theta^{Prm}_0+Theta^{Prm}_2)");
 
     auto get_sub_matrix = [](vector<vector<vector<double>>> matrix, int index)
     {
@@ -2258,7 +2209,6 @@ void Aniso_integrated_controller::full_grid_output(string name)
         return rval;
     };
 
-
     vector<int> order(IDk.kvals.size());
     for (int i=0; i<(int)order.size(); i++)
         order[i] = i;
@@ -2275,50 +2225,6 @@ void Aniso_integrated_controller::full_grid_output(string name)
         output_grid(tmp_data, zvec, kvec, params->path + name + params->addname + to_string(v) + ".dat");
     }
 
-    // Output associated json
-    ofstream ofile;
-    string fname = params->path + name + params->addname + ".json";
-
-    ofile.open(fname.c_str());
-    if(!ofile) throw_error("Aniso_integrated_controller::full_grid_output", "Unable to open output file " + fname, 1);
-    ofile.precision(16);
-
-    ofile << "{";
-    ofile << "\n\"kv_min\": " << exp(IDk.lgkmin);
-    ofile << ",\n\"kv_max\": " << exp(IDk.lgkmax);
-    ofile << ",\n\"kv_min_Mpc\": " << exp(IDk.lgkmin)*const_Mpc;
-    ofile << ",\n\"kv_max_Mpc\": " << exp(IDk.lgkmax)*const_Mpc;
-    ofile << ",\n\"kpts\": " << IDk.kvals.size();
-    ofile << ",\n\"z_start\": " << zvec[0];
-    ofile << ",\n\"z_end\": " << zvec[zvec.size()-1];
-    ofile << ",\n\"zpts\": " << zvec.size();
-    ofile << ",\n\"vpts\": " << raw_vals[0][0].size();
-    ofile << ",\n\"eta_start\": " << cosm_ptr->eta(zvec[0])/const_Mpc;
-    ofile << ",\n\"eta_end\": " << cosm_ptr->eta(zvec[zvec.size()-1])/const_Mpc;
-    ofile << ",\n\"eta_eq\": " << cosm_ptr->eta(cosm_ptr->get_z_eq())/const_Mpc;
-    ofile << ",\n\"z_eq\": " << cosm_ptr->get_z_eq();
-    ofile << ",\n\"a_lambda\": " << pow(cosm_ptr->Get_O_m()/cosm_ptr->Get_O_L(), 1.0/3.0);
-    ofile << ",\n\"eta_star\": " << cosm_ptr->get_eta_star()/const_Mpc;
-    ofile << ",\n\"eta_0\": " << cosm_ptr->eta(0.0)/const_Mpc;
-    ofile << ",\n\"Om_m\": " << cosm_ptr->Get_O_m();
-    ofile << ",\n\"Om_rel\": " << cosm_ptr->Get_O_rel();
-    ofile << ",\n\"Om_gam\": " << cosm_ptr->Get_O_g();
-    ofile << ",\n\"Om_L\": " << cosm_ptr->Get_O_L();
-    ofile << ",\n\"H0_Mpc\": " << cosm_ptr->Get_H0()*const_Mpc/const_cl;
-    ofile << ",\n\"H0\": " << cosm_ptr->Get_H0()*const_Mpc/1.0e+5;
-    ofile << ",\n\"headers\": [";
-    for (size_t i=0; i<headers.size(); i++)
-    {
-        if (i != 0)
-            ofile << ", ";
-        ofile << "\"" << headers[i] << "\"";
-    }
-    ofile << "]";
-    ofile << ",\n\"xcol\": \"z\"";
-    ofile << ",\n\"ycol\": \"k\\\\,[{\\\\rm\\\\,Mpc}^{-1}]\"";
-    ofile << "\n}";
-
-    ofile.close();
     return;
 }
 

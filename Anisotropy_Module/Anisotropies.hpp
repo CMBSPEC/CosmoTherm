@@ -128,7 +128,6 @@ public:
 
     // Approximate potentials
     double heat_approx(double z);
-    double Snew_approx(double z);
     double source_E_approx(double z, double kcut);
     double source_H_approx(double z, double kcut);
     double y_av_approx_sub(double z);
@@ -151,22 +150,22 @@ class Anisotropies
 {
 
 private:
-    // Solver indices
+    // Solver indices //
     int index_Nu, index_gamma, index_gamma_P, index_rec, index_mu, index_y;
     int n_Nu, n_gamma, n_gamma_P, n_rec, n_mu, n_y, neq;
 
-    // Run parameters
+    // Run parameters //
     int pert_mode = 0;
     int verbosity = 0;
 
-    // ODE options
+    // ODE options //
     bool num_jac = false;
     bool include_Pol = true;
 
-    // Spline indices
+    // Spline indices //
     int mem_index_eta = -1;
 
-    // Precision parameters
+    // Precision parameters //
     double tol_rel = 1.0e-5;
     double tol_abs = 1.0e-30;
     double dzmax_fac = 0.2;
@@ -256,7 +255,6 @@ class Aniso_solution_data
     double k, k_Mpc, z;
     double phi, psi, delta_dm, v_dm, delta_b, v_b;
     vector<double> Theta, Theta_P, Nu;
-    double new_source_term;
 
     public:
     // Constructors
@@ -306,7 +304,6 @@ class Aniso_solution_data
 
     // Physics functions
     double Sac();
-    double get_new_source_term(){ return new_source_term; }
 
     // Predefined format vector of outputs:
     // z k phi delta_dm v_dm delta_b v_b Theta Theta_P Nu Psi
@@ -314,6 +311,7 @@ class Aniso_solution_data
 
     // Show function, data with labels
     void show();
+
     // Function to generate an axis label header
     string generate_header(int mult_to_show);
 
