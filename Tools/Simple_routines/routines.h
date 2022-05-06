@@ -239,6 +239,28 @@ double chebyshev_in_regs(double a, double b, int power,
 double chebyshev_in_regs_parallel(double a, double b, int power,
                                 double (*fptr)(double, void *p), void *p, int nregs, int mode);
 
+// ========================================================================== //
+// =============================== Dict output ============================== //
+// ========================================================================== //
+
+class dict_creator
+{
+private:
+    string separator;
+    stringstream ss;
+public:
+    dict_creator(): separator{" : "}, ss{} {}
+    dict_creator(const string& sep): separator{sep}, ss{} {}
+    ~dict_creator() { ss.clear(); };
+
+    void add_entry(const string& name, const double& value);
+    void add_entry(const string& name, const string& value);
+    void add_entry(const string& name, const vector<double>& value);
+    void add_entry(const string& name, const dict_creator& dict);
+
+    void write_file(const string& fname);
+};
+
 #endif
 //======================================================================================
 //======================================================================================

@@ -146,8 +146,6 @@ public:
     void write_reduced_output(string name, int ind_skip=1);
 
     void write_run_json(string name);
-
-    void write_debug_file(string name);
 };
 
 

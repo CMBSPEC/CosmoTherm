@@ -21,7 +21,7 @@
 #include <fstream>
 #include <cmath>
 
-#include "Anisotropies.h"
+#include "Anisotropies.hpp"
 #include "Cosmos.h"
 #include "evalode_perturbed_Rec.h"
 #include "Definitions.h"
@@ -40,22 +40,22 @@ using namespace ODE_solver;
 void Anisotropies::define_initial_conditions_adiabatic(double z, double *y)
 {
     double ktau = kv*eta_spl(z);
-    double R_Nu=cosm_ptr->R_Nu(z);
-    double Psi=10.0/(15.0+4.0*R_Nu);
-    double delta_g=-2.0*Psi;
-    double theta_c=0.5*ktau*Psi;
+    double R_Nu = cosm_ptr->R_Nu(z);
+    double Psi = 10.0/(15.0+4.0*R_Nu);
+    double delta_g = -2.0*Psi;
+    double theta_c = 1.0/2.0*ktau*Psi;
 
-    y[0]+=-(1.0+0.4*R_Nu)*Psi*P_zeta.A_zeta;
+    y[0] += -(1.0+2.0/5.0*R_Nu)*Psi*P_zeta.A_zeta;
     //
-    y[1]+=0.75*delta_g*P_zeta.A_zeta;
-    y[2]+=theta_c*P_zeta.A_zeta;
+    y[1] += 3.0/4.0*delta_g*P_zeta.A_zeta;
+    y[2] += theta_c*P_zeta.A_zeta;
     //
-    y[3]+=0.75*delta_g*P_zeta.A_zeta;
-    y[4]+=theta_c*P_zeta.A_zeta;
+    y[3] += 3.0/4.0*delta_g*P_zeta.A_zeta;
+    y[4] += theta_c*P_zeta.A_zeta;
     //
-    y[index_Nu+0]+=delta_g/4.0*P_zeta.A_zeta;
-    y[index_Nu+1]+=theta_c/3.0*P_zeta.A_zeta;
-    y[index_Nu+2]+=ktau*theta_c/15.0*P_zeta.A_zeta; // old (equivalent) defintion was: 4.0/15.0*ktau*theta_c/4.0
+    y[index_Nu+0] += delta_g/4.0*P_zeta.A_zeta;
+    y[index_Nu+1] += theta_c/3.0*P_zeta.A_zeta;
+    y[index_Nu+2] += ktau*theta_c/15.0*P_zeta.A_zeta; // old (equivalent) defintion was: 4.0/15.0*ktau*theta_c/4.0
 
     //
     y[index_gamma+0]+=delta_g/4.0*P_zeta.A_zeta;

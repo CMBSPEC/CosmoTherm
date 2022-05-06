@@ -22,7 +22,7 @@
 #include <cmath>
 #include <algorithm>
 
-#include "Anisotropies.h"
+#include "Anisotropies.hpp"
 #include "Cosmos.h"
 #include "evalode_perturbed_Rec.h"
 #include "Definitions.h"
@@ -48,20 +48,6 @@ double func_kval(double logkv, void *pars)
     return 1.0;
 }
 
-//double z_from_kD_Mpc(double kD_Mpc)
-//{
-//    double om_b=0.315;
-//    double om_m=0.049;
-//    double Yp=0.24;
-//    double h=0.675;
-//
-//    // Dodelson page 233 -> diffusion damping
-//    return pow(3.1e+6*kD_Mpc*kD_Mpc/(om_b*h*h)/(1.0-Yp/2.0)/pow(om_m*h*h, 0.5), 2.0/5.0);
-//}
-
-// Alternative from Jens' T2 draft
-// kD = 4.0e-6 (1+z)^3/2
-
 double kD_Mpc_from_z(double z, Parameters_from_initfile *params)
 {
     return 4.0e-6*pow(1.0+z, 3.0/2.0);
@@ -84,6 +70,36 @@ tuple<double, double> full_aniso_z_range(double k, Cosmos* cosm_ptr, Parameters_
     double ze = z_from_kD_Mpc(k/10.0, params);
     if (k < 0.1) ze = 0.01;
     return make_tuple(zs, ze);
+}
+
+//==================================================================================================
+// Energy branching ratios as defined in Arxiv:1603.02496
+double SD_branching_ratio_y(double z)
+{
+    //if (z < 1000) return 0;
+    //if (z > 5.0e+4) return 0.0;
+    if (z < 1.1e+3) return 0.0;
+
+    return 1.0/(1.0 + pow((1.0+z)/(6.0e4), 2.58));
+    //return 1.0;
+}
+
+double SD_branching_ratio_mu(double z)
+{
+    if (z < 5.0e+4) return 0.0;
+    //if (z > 2.0e+6) return 0.0;
+    //return 1.0;
+
+    double Jbb = exp(-pow(z/2.0e6, 2.5));
+    return Jbb*(1.0-exp(-pow((1.0+z)/(5.8e4), 1.88)));
+    //return Jbb;
+}
+
+double SD_branching_ratio_T(double z)
+{
+    if (z < 1.1e+3) return 0.0;
+
+    return 1.0 - SD_branching_ratio_y(z) - SD_branching_ratio_mu(z);
 }
 
 
@@ -318,7 +334,7 @@ double Anisotropies_approx::Theta2_f(double z, double k_Mpc)
     double k = k_Mpc/const_Mpc;
     double taud=cosm_ptr->dtau_deta(z);
 
-    return 4.0/9.0*k/taud*Theta1_f(z, k);
+    return 4.0/9.0*k/taud*Theta1_f(z, k_Mpc);
 }
 
 //============================================================================//
@@ -1653,7 +1669,6 @@ vector<double> Aniso_solution_data::get_data_vec(int mult_to_show)
     vector<double> rvec;
     rvec.push_back(z);
     rvec.push_back(get_a());
-    rvec.push_back(k);
     rvec.push_back(phi);
     rvec.push_back(delta_dm);
     rvec.push_back(v_dm);
@@ -1712,24 +1727,22 @@ string Aniso_solution_data::generate_header(int mult_to_show)
     rval << "#";
     rval << " z";
     rval << " a";
-    rval << " k";
-    rval << " \\Phi";
-    rval << " \\delta_{dm}";
-    rval << " v_{dm}";
-    rval << " \\delta_{b}";
-    rval << " v_{b}";
+    rval << " phi";
+    rval << " delta_dm";
+    rval << " v_dm";
+    rval << " delta_b";
+    rval << " v_b";
 
-    for (size_t k=0; k<min(mult_to_show,Theta.size()); k++)
-        rval << " \\Theta_{" << k << "}";
-    for (size_t k=0; k<min(mult_to_show,Theta_P.size()); k++)
-        rval << " \\Theta^P_{" << k << "}";
-    for (size_t k=0; k<min(mult_to_show,Nu.size()); k++)
-        rval << " \\mathcal{N}_{" << k << "}";
+    for (size_t k=0; k<min(mult_to_show, Theta.size()); k++)
+        rval << " theta_" << k;
+    for (size_t k=0; k<min(mult_to_show, Theta_P.size()); k++)
+        rval << " thetaP_" << k;
+    for (size_t k=0; k<min(mult_to_show, Nu.size()); k++)
+        rval << " nu_" << k;
 
-    rval << " \\Psi";
-    rval << " \\mathcal{S}_{ac\\rm}";
-    rval << " \\mathcal{S}_{new\\rm}";
-    rval << " \\mathcal{S}_{new,approx\\rm}";
+    rval << " psi";
+    rval << " S_ac";
+    rval << " S_new";
 
     return rval.str();
 }
@@ -1750,11 +1763,13 @@ double Aniso_solution_data::Sac()
     double dum = 3.0*pow(Theta[1]-v_b/3.0, 2.0);
     dum += 4.5*pow(Theta[2], 2.0);
     dum -= 0.5*Theta[2]*(Theta_P[0]+Theta_P[2]);
-    for (int l=3; l<get_n_gamma(); l++) dum += (2.0*l+1.0)*pow(Theta[l], 2.0);
+    for (int l=3; l<get_n_gamma(); l++)
+        dum += (2.0*l+1.0)*pow(Theta[l], 2.0);
 
     double Tpol = 3*pow(Theta_P[1],2) + 4.5*pow(Theta_P[2],2) - 0.5*Theta[2]*(Theta_P[0]+Theta_P[2]);
     Tpol += 0.5*Theta_P[0]*(Theta_P[0]-2*Theta_P[2]);
-    for(int l=3; l<get_n_gamma_P(); l++) Tpol+=(2.0*l+1.0)*pow(Theta_P[l], 2.0);
+    for(int l=3; l<get_n_gamma_P(); l++)
+        Tpol+=(2.0*l+1.0)*pow(Theta_P[l], 2.0);
     Tpol *=2;
 
     return (dum+Tpol);
@@ -1763,21 +1778,49 @@ double Aniso_solution_data::Sac()
 //==================================================================================================
 // Functions for Aniso_sing_controller
 //==================================================================================================
+Aniso_sing_controller::Aniso_sing_controller(Parameters_from_initfile *params_in, Cosmos *cosm_ptr_in, double k_in)
+{
+    cosm_ptr = cosm_ptr_in;
+    params = params_in;
+
+    k_Mpc = k_in;
+
+    zvec.resize(params->zpts);
+    auto zs = full_aniso_z_range(k_Mpc, cosm_ptr, params);
+    init_xarr(get<0>(zs), get<1>(zs), &zvec[0], params->zpts, 1, 0);
+    fill();
+}
+
 Aniso_sing_controller::Aniso_sing_controller(Parameters_from_initfile *params_in, Cosmos *cosm_ptr_in)
 {
     cosm_ptr = cosm_ptr_in;
     params = params_in;
 
-    zvec.resize(params->zpts);
-    auto zs = full_aniso_z_range(params->kmin, cosm_ptr, params);
-    init_xarr(get<0>(zs), get<1>(zs), &zvec[0], params->zpts, 1, 0);
+    k_Mpc = params_in->kmin;
 
+    zvec.resize(params->zpts);
+    auto zs = full_aniso_z_range(k_Mpc, cosm_ptr, params);
+    init_xarr(get<0>(zs), get<1>(zs), &zvec[0], params->zpts, 1, 0);
     fill();
+}
+
+Aniso_sing_controller::Aniso_sing_controller(Parameters_from_initfile *params_in, Cosmos *cosm_ptr_in, vector<Aniso_solution_data> sol_dat)
+{
+    cosm_ptr = cosm_ptr_in;
+    params = params_in;
+
+    k_Mpc = sol_dat[0].get_k_Mpc();
+
+    zvec.resize(sol_dat.size());
+    for (size_t i=0; i<sol_dat.size(); i++)
+        zvec[i] = sol_dat[i].get_z();
+
+    solution_data = sol_dat;
 }
 
 void Aniso_sing_controller::fill()
 {
-    Anisotropies *Aniso = new Anisotropies(params, params->kmin, cosm_ptr);
+    Anisotropies *Aniso = new Anisotropies(params, k_Mpc, cosm_ptr);
     Aniso->solve_anisotropy(zvec, &solution_data);
     delete Aniso;
 }
@@ -1789,12 +1832,39 @@ void Aniso_sing_controller::show()
     return;
 }
 
+double Aniso_sing_controller::get_mu_window()
+{
+    vector<double> y_vals;
+    for (auto& sol : solution_data)
+        y_vals.push_back(sol.get_mu_window());
+
+    return -simple_integrate(zvec, y_vals);
+}
+
+double Aniso_sing_controller::get_y_window()
+{
+    vector<double> y_vals;
+    for (auto& sol : solution_data)
+        y_vals.push_back(sol.get_y_window());
+
+    return -simple_integrate(zvec, y_vals);
+}
+
+double Aniso_sing_controller::get_T_window()
+{
+    vector<double> y_vals;
+    for (auto& sol : solution_data)
+        y_vals.push_back(sol.get_T_window());
+
+    return -simple_integrate(zvec, y_vals);
+}
+
 string Aniso_sing_controller::get_data_sstream()
 {
     stringstream rval;
     rval << "# k = " << solution_data[0].get_k() << " #" << endl;
-    for (size_t j=0; j<solution_data.size(); j++)
-            rval << solution_data[j].get_data_sstream(multipoles_to_show);
+    for (auto sol : solution_data)
+            rval << sol.get_data_sstream(multipoles_to_show);
 
     return rval.str();
 }
@@ -1810,8 +1880,8 @@ void Aniso_sing_controller::create_output_file(string name)
     ofile.precision(16);
 
     ofile << solution_data[0].generate_header(multipoles_to_show) << endl;
-    for (size_t j=0; j<solution_data.size(); j++)
-            ofile << solution_data[j].get_data_sstream(multipoles_to_show) << endl;
+    for (auto sol : solution_data)
+            ofile << sol.get_data_sstream(multipoles_to_show) << endl;
 
     ofile.close();
     return;
@@ -1835,18 +1905,18 @@ void Aniso_sing_controller::analytic_approx_comp(string name)
           << " $\\Phi$ $\\Phi^{\\rm\\,approx}$"
           << " $\\mathcal{S}_{new\\rm}$ $\\mathcal{S}_{new,approx\\rm}$"
           << endl;
-    for (size_t j=0; j<solution_data.size(); j++)
-            ofile << solution_data[j].get_z()
-                  << " " << solution_data[j].get_Theta(0)
-                  << " " << Aniso_approx->Theta0_f(solution_data[j].get_z(), solution_data[j].get_k())
-                  << " " << solution_data[j].get_Theta(1)
-                  << " " << Aniso_approx->Theta1_f(solution_data[j].get_z(), solution_data[j].get_k())
-                  << " " << solution_data[j].get_Theta(2)
-                  << " " << Aniso_approx->Theta2_f(solution_data[j].get_z(), solution_data[j].get_k())
-                  << " " << solution_data[j].get_phi()
-                  << " " << Aniso_approx->Phi_f(solution_data[j].get_z(), solution_data[j].get_k())
-                  << " " << solution_data[j].get_new_source_term()
-                  << " " << Aniso_approx->Snew_approx(solution_data[j].get_z())
+    for (auto sol : solution_data)
+            ofile << sol.get_z()
+                  << " " << sol.get_Theta(0)
+                  << " " << Aniso_approx->Theta0_f(sol.get_z(), sol.get_k())
+                  << " " << sol.get_Theta(1)
+                  << " " << Aniso_approx->Theta1_f(sol.get_z(), sol.get_k())
+                  << " " << sol.get_Theta(2)
+                  << " " << Aniso_approx->Theta2_f(sol.get_z(), sol.get_k())
+                  << " " << sol.get_phi()
+                  << " " << Aniso_approx->Phi_f(sol.get_z(), sol.get_k())
+                  << " " << sol.get_new_source_term()
+                  << " " << Aniso_approx->Snew_approx(sol.get_z())
                   << endl;
 
     delete Aniso_approx;
@@ -1856,38 +1926,67 @@ void Aniso_sing_controller::analytic_approx_comp(string name)
 
 void Aniso_sing_controller::create_output_json(string name)
 {
-    ofstream ofile;
-    string fname = params->path + name + params->addname + ".json";
+    dict_creator dict_output{};
+    dict_output.add_entry("kv", solution_data[0].get_k());
+    dict_output.add_entry("kv_Mpc", solution_data[0].get_k_Mpc());
+    dict_output.add_entry("z_start", zvec[0]);
+    dict_output.add_entry("z_end", zvec[zvec.size()-1]);
+    dict_output.add_entry("zpts", zvec.size());
+    dict_output.add_entry("eta_start", cosm_ptr->eta(zvec[0])/const_Mpc);
+    dict_output.add_entry("eta_end", cosm_ptr->eta(zvec[zvec.size()-1])/const_Mpc);
+    dict_output.add_entry("eta_eq", cosm_ptr->eta(cosm_ptr->get_z_eq())/const_Mpc);
+    dict_output.add_entry("z_eq", cosm_ptr->get_z_eq());
+    dict_output.add_entry("a_lambda", pow(cosm_ptr->Get_O_m()/cosm_ptr->Get_O_L(), 1.0/3.0));
+    dict_output.add_entry("eta_star", cosm_ptr->get_eta_star()/const_Mpc);
+    dict_output.add_entry("eta_0", cosm_ptr->eta(0.0)/const_Mpc);
+    dict_output.add_entry("Om_m", cosm_ptr->Get_O_m());
+    dict_output.add_entry("Om_rel", cosm_ptr->Get_O_rel());
+    dict_output.add_entry("Om_gam", cosm_ptr->Get_O_g());
+    dict_output.add_entry("Om_L", cosm_ptr->Get_O_L());
+    dict_output.add_entry("H0_Mpc", cosm_ptr->Get_H0()*const_Mpc/const_cl);
+    dict_output.add_entry("H0", cosm_ptr->Get_H0()*const_Mpc/1.0e+5);
 
-    ofile.open(fname.c_str());
-    if(!ofile) throw_error("Aniso_sing_controller::create_output_json", "Unable to open output file " + fname, 1);
-    ofile.precision(16);
+    dict_creator labels{};
+    labels.add_entry(R"DEL(z)DEL", R"DEL(z)DEL");
+    labels.add_entry(R"DEL(a)DEL", R"DEL(a)DEL");
+    labels.add_entry(R"DEL(phi)DEL", R"DEL(\Phi)DEL");
+    labels.add_entry(R"DEL(delta_dm)DEL", R"DEL(\delta_{dm})DEL");
+    labels.add_entry(R"DEL(v_dm)DEL", R"DEL(v_{dm})DEL");
+    labels.add_entry(R"DEL(delta_b)DEL", R"DEL(\delta_{b})DEL");
+    labels.add_entry(R"DEL(v_b)DEL", R"DEL(v_{b})DEL");
+    labels.add_entry(R"DEL(theta_0)DEL", R"DEL(\Theta_{0})DEL");
+    labels.add_entry(R"DEL(theta_1)DEL", R"DEL(\Theta_{1})DEL");
+    labels.add_entry(R"DEL(theta_2)DEL", R"DEL(\Theta_{2})DEL");
+    labels.add_entry(R"DEL(theta_3)DEL", R"DEL(\Theta_{3})DEL");
+    labels.add_entry(R"DEL(theta_4)DEL", R"DEL(\Theta_{4})DEL");
+    labels.add_entry(R"DEL(theta_5)DEL", R"DEL(\Theta_{5})DEL");
+    labels.add_entry(R"DEL(theta_6)DEL", R"DEL(\Theta_{6})DEL");
+    labels.add_entry(R"DEL(theta_7)DEL", R"DEL(\Theta_{7})DEL");
+    labels.add_entry(R"DEL(thetaP_0)DEL", R"DEL(\Theta^P_{0})DEL");
+    labels.add_entry(R"DEL(thetaP_1)DEL", R"DEL(\Theta^P_{1})DEL");
+    labels.add_entry(R"DEL(thetaP_2)DEL", R"DEL(\Theta^P_{2})DEL");
+    labels.add_entry(R"DEL(thetaP_3)DEL", R"DEL(\Theta^P_{3})DEL");
+    labels.add_entry(R"DEL(thetaP_4)DEL", R"DEL(\Theta^P_{4})DEL");
+    labels.add_entry(R"DEL(thetaP_5)DEL", R"DEL(\Theta^P_{5})DEL");
+    labels.add_entry(R"DEL(thetaP_6)DEL", R"DEL(\Theta^P_{6})DEL");
+    labels.add_entry(R"DEL(thetaP_7)DEL", R"DEL(\Theta^P_{7})DEL");
+    labels.add_entry(R"DEL(nu_0)DEL", R"DEL(\mathcal{N}_{0})DEL");
+    labels.add_entry(R"DEL(nu_1)DEL", R"DEL(\mathcal{N}_{1})DEL");
+    labels.add_entry(R"DEL(nu_2)DEL", R"DEL(\mathcal{N}_{2})DEL");
+    labels.add_entry(R"DEL(nu_3)DEL", R"DEL(\mathcal{N}_{3})DEL");
+    labels.add_entry(R"DEL(nu_4)DEL", R"DEL(\mathcal{N}_{4})DEL");
+    labels.add_entry(R"DEL(nu_5)DEL", R"DEL(\mathcal{N}_{5})DEL");
+    labels.add_entry(R"DEL(nu_6)DEL", R"DEL(\mathcal{N}_{6})DEL");
+    labels.add_entry(R"DEL(nu_7)DEL", R"DEL(\mathcal{N}_{7})DEL");
+    labels.add_entry(R"DEL(psi)DEL", R"DEL(\Psi)DEL");
+    labels.add_entry(R"DEL(S_ac)DEL", R"DEL(\mathcal{S}_{ac\rm})DEL");
+    labels.add_entry(R"DEL(S_new)DEL", R"DEL(\mathcal{S}_{new\rm})DEL");
 
-    //solution_data[0].
+    dict_output.add_entry("labels", labels);
+    dict_output.write_file(params->path + name + params->addname);
 
-    ofile << "{";
-    ofile << "\n\"kv\": " << solution_data[0].get_k();
-    ofile << ",\n\"kv_Mpc\": " << solution_data[0].get_k_Mpc();
-    ofile << ",\n\"z_start\": " << zvec[0];
-    ofile << ",\n\"z_end\": " << zvec[zvec.size()-1];
-    ofile << ",\n\"zpts\": " << zvec.size();
-    ofile << ",\n\"eta_start\": " << cosm_ptr->eta(zvec[0])/const_Mpc;
-    ofile << ",\n\"eta_end\": " << cosm_ptr->eta(zvec[zvec.size()-1])/const_Mpc;
-    ofile << ",\n\"eta_eq\": " << cosm_ptr->eta(cosm_ptr->get_z_eq())/const_Mpc;
-    ofile << ",\n\"z_eq\": " << cosm_ptr->get_z_eq();
-    ofile << ",\n\"a_lambda\": " << pow(cosm_ptr->Get_O_m()/cosm_ptr->Get_O_L(), 1.0/3.0);
-    ofile << ",\n\"eta_star\": " << cosm_ptr->get_eta_star()/const_Mpc;
-    ofile << ",\n\"eta_0\": " << cosm_ptr->eta(0.0)/const_Mpc;
-    ofile << ",\n\"Om_m\": " << cosm_ptr->Get_O_m();
-    ofile << ",\n\"Om_rel\": " << cosm_ptr->Get_O_rel();
-    ofile << ",\n\"Om_gam\": " << cosm_ptr->Get_O_g();
-    ofile << ",\n\"Om_L\": " << cosm_ptr->Get_O_L();
-    ofile << ",\n\"H0_Mpc\": " << cosm_ptr->Get_H0()*const_Mpc/const_cl;
-    ofile << ",\n\"H0\": " << cosm_ptr->Get_H0()*const_Mpc/1.0e+5;
-    ofile << "\n}";
-
-    ofile.close();
     return;
+
 }
 
 //==================================================================================================
@@ -1917,6 +2016,8 @@ vector<double> Aniso_integrated_controller::get_integrated_quantities(Aniso_solu
 {
     vector<double> rval;
 
+    // Basic quantities
+    double z = entry->get_z();
     double vb = entry->get_v_b();
     double T0 = entry->get_Theta_monopole();
     double T1 = entry->get_Theta_dipole();
@@ -1926,9 +2027,11 @@ vector<double> Aniso_integrated_controller::get_integrated_quantities(Aniso_solu
     double P2 = entry->get_Theta_P_quadrupole();
     double highell = entry->get_Theta_highell(4);
 
+    // Heating rates
     rval.push_back(entry->Sac());
     rval.push_back(entry->get_new_source_term());
-    // new ones
+
+    // Partial terms
     rval.push_back(vb*vb);
     rval.push_back(fabs(vb*T1));
     rval.push_back(3.0*pow(T1 - vb/3.0, 2.0));
@@ -1941,9 +2044,14 @@ vector<double> Aniso_integrated_controller::get_integrated_quantities(Aniso_solu
     rval.push_back(3.0*pow(T1 - vb/3.0, 2.0) + 6.0*T2*T2 + highell);
     rval.push_back(T2*(P0 + P2));
 
-    double norm = fabs(cosm_ptr->dtau_C_dz(entry->get_z()))*(1.0+entry->get_z())/P_zeta.A_zeta;
-    for (size_t ind=0; ind<rval.size(); ind++)
-        rval[ind] *= norm;
+    // Windows
+    rval.push_back(entry->get_mu_window());
+    rval.push_back(entry->get_y_window());
+    rval.push_back(entry->get_T_window());
+
+    double norm = fabs(cosm_ptr->dtau_C_dz(z))*(1.0+z)/P_zeta.A_zeta;
+    for (auto &val : rval)
+        val *= norm;
 
     return rval;
 }
@@ -2047,8 +2155,9 @@ void Aniso_integrated_controller::perform_z_integration()
         {
             double temp_val;
             int throw_away;
+            /*
             // Integarate using a lambda function, which passes in this object as optional void *pars
-            Integrate_using_Chebyshev(log(zvec[zvec.size()-1]), log(zvec[0]), -13, 1.0, 1.0,
+            Integrate_using_Chebyshev(log(zvec[zvec.size()-1]), log(zvec[0]), -8, 1.0, 1.0,
                                       [](double z_search, void *pars) -> double
                                       {
                                           Aniso_integrated_controller *d = (Aniso_integrated_controller *)pars;
@@ -2060,6 +2169,19 @@ void Aniso_integrated_controller::perform_z_integration()
                                       },
                                       this,
                                       &throw_away, &temp_val);
+            */
+
+            temp_val = Integrate_using_Patterson_adaptive(log(zvec[zvec.size()-1]), log(zvec[0]), 1.0e-4, 1.0e-20,
+                                                        [](double z_search, void *pars) -> double
+                                                        {
+                                                            Aniso_integrated_controller *d = (Aniso_integrated_controller *)pars;
+                                                            unsigned long index = 0;
+                                                            locate_JC(&d->zvec[0], d->zvec.size(), exp(z_search), &index);
+                                                            double rval = d->raw_vals[d->k_ind][index][d->v_ind];
+                                                            rval *= d->zvec[index];
+                                                            return rval;
+                                                        },
+                                                      this);
 
             z_integrated_vals[k_ind].push_back(temp_val);
         }
@@ -2076,19 +2198,22 @@ string Aniso_integrated_controller::output_header()
     string rval;
     rval += "# z";
     rval += " a";
-    rval += " \\mathcal{S}_{ac\\rm}";
-    rval += " \\mathcal{S}_{new\\rm}";
-    rval += " \\beta^2";
-    rval += " \\beta\\Theta_1";
-    rval += " 3(\\Theta_1-\\beta/3)^2";
-    rval += " \\beta(\\Theta_1-\\beta/3)";
-    rval += " \\Theta^2_0";
-    rval += " \\Theta^2_1";
-    rval += " \\Theta^2_2";
-    rval += " \\Theta^2_3";
-    rval += " \\sum_{\\ell>4}(2\\ell+1)\\Theta^2_\\ell";
-    rval += " 3(\\Theta_1-\\beta/3)^2\\sum_{\\ell>1}(2\\ell+1)\\Theta^2_\\ell";
-    rval += " \\Theta_2(\\Theta^{P\\rm}_0+\\Theta^{P\\rm}_2)";
+    rval += " S_ac";
+    rval += " S_new";
+    rval += " beta2";
+    rval += " beta_theta_1";
+    rval += " 3(theta_1-beta/3)2";
+    rval += " beta(theta_1-beta/3)";
+    rval += " theta2_0";
+    rval += " theta2_1";
+    rval += " theta2_2";
+    rval += " theta2_3";
+    rval += " sum_theta2_l";
+    rval += " 3(theta_1-beta/3)2_sum_2l+1_theta2_l";
+    rval += " theta2_thetaP_0+thetaP_2";
+    rval += " W_y";
+    rval += " W_mu";
+    rval += " W_T";
     return rval;
 }
 
@@ -2234,19 +2359,13 @@ void Aniso_integrated_controller::z_integrated_outputs(string name)
 
     perform_z_integration();
 
-    // Find indices for correct order of data
-    vector<int> indices(IDk.kvals.size());
-    //iota(indices.begin(), indices.end(), 0);
-
-    sort(indices.begin(), indices.end(), [this](int x, int y){ return IDk.kvals[x] < IDk.kvals[y]; } );
-
     ofile << "# k\\,[{Mpc\\rm}^{-1}] {k-space-window-function\\rm} bla bla" << endl;
-    for (size_t i=0; i<indices.size(); i++)
+    for (size_t i=0; i<IDk.kvals.size(); i++)
     {
-        double kk = IDk.kvals[indices[i]];
+        double kk = IDk.kvals[i];
         ofile << kk*const_Mpc << " ";
         for (v_ind=0; v_ind<raw_vals[0][0].size(); v_ind++)
-            ofile << k_integrated_vals[z_ind][v_ind] << " ";
+            ofile << z_integrated_vals[i][v_ind] << " ";
         ofile << endl;
     }
 
@@ -2256,38 +2375,54 @@ void Aniso_integrated_controller::z_integrated_outputs(string name)
 
 void Aniso_integrated_controller::create_output_json(string name)
 {
-    ofstream ofile;
-    string fname = params->path + name + params->addname + ".json";
+    dict_creator dict_output{};
+    dict_output.add_entry("kv_min", exp(IDk.lgkmin));
+    dict_output.add_entry("kv_max", exp(IDk.lgkmax));
+    dict_output.add_entry("kv_min_Mpc", exp(IDk.lgkmin)*const_Mpc);
+    dict_output.add_entry("kv_max_Mpc", exp(IDk.lgkmax)*const_Mpc);
+    dict_output.add_entry("kpts", IDk.kvals.size());
+    dict_output.add_entry("z_start", zvec[0]);
+    dict_output.add_entry("z_end", zvec[zvec.size()-1]);
+    dict_output.add_entry("zpts", zvec.size());
+    dict_output.add_entry("vpts", raw_vals[0][0].size());
+    dict_output.add_entry("eta_start", cosm_ptr->eta(zvec[0])/const_Mpc);
+    dict_output.add_entry("eta_end", cosm_ptr->eta(zvec[zvec.size()-1])/const_Mpc);
+    dict_output.add_entry("eta_eq", cosm_ptr->eta(cosm_ptr->get_z_eq())/const_Mpc);
+    dict_output.add_entry("z_eq", cosm_ptr->get_z_eq());
+    dict_output.add_entry("a_lambda", pow(cosm_ptr->Get_O_m()/cosm_ptr->Get_O_L(), 1.0/3.0));
+    dict_output.add_entry("eta_star", cosm_ptr->get_eta_star()/const_Mpc);
+    dict_output.add_entry("eta_0", cosm_ptr->eta(0.0)/const_Mpc);
+    dict_output.add_entry("Om_m", cosm_ptr->Get_O_m());
+    dict_output.add_entry("Om_rel", cosm_ptr->Get_O_rel());
+    dict_output.add_entry("Om_gam", cosm_ptr->Get_O_g());
+    dict_output.add_entry("Om_L", cosm_ptr->Get_O_L());
+    dict_output.add_entry("H0_Mpc", cosm_ptr->Get_H0()*const_Mpc/const_cl);
+    dict_output.add_entry("H0", cosm_ptr->Get_H0()*const_Mpc/1.0e+5);
 
-    ofile.open(fname.c_str());
-    if(!ofile) throw_error("Aniso_integrated_controller::create_output_json", "Unable to open output file " + fname, 1);
-    ofile.precision(16);
+    dict_creator labels{};
+    labels.add_entry(R"DEL(z)DEL", R"DEL(z)DEL");
+    labels.add_entry(R"DEL(a)DEL", R"DEL(a)DEL");
+    labels.add_entry(R"DEL(S_ac)DEL", R"DEL(\mathcal{S}_{ac\rm})DEL");
+    labels.add_entry(R"DEL(S_new)DEL", R"DEL(\mathcal{S}_{new\rm})DEL");
+    labels.add_entry(R"DEL(S_new)DEL", R"DEL(\mathcal{S}_{new\rm})DEL");
+    labels.add_entry(R"DEL(beta2)DEL", R"DEL(\beta^2)DEL");
+    labels.add_entry(R"DEL(beta_theta_1)DEL", R"DEL(\beta\Theta_1)DEL");
+    labels.add_entry(R"DEL(3(theta_1-beta/3)2)DEL", R"DEL(3(\Theta_1-\beta/3)^2)DEL");
+    labels.add_entry(R"DEL(beta(theta_1-beta/3))DEL", R"DEL(\beta(\Theta_1-\beta/3))DEL");
+    labels.add_entry(R"DEL(theta2_0)DEL", R"DEL(\Theta^2_0)DEL");
+    labels.add_entry(R"DEL(theta2_1)DEL", R"DEL(\Theta^2_1)DEL");
+    labels.add_entry(R"DEL(theta2_)DEL", R"DEL(\Theta^2_2)DEL");
+    labels.add_entry(R"DEL(theta2_3)DEL", R"DEL(\Theta^2_3)DEL");
+    labels.add_entry(R"DEL(sum_theta2_l)DEL", R"DEL(\sum_{\ell>4}(2\ell+1)\Theta^2_\ell)DEL");
+    labels.add_entry(R"DEL(sum_theta2_l)DEL", R"DEL(\sum_{\ell>4}(2\ell+1)\Theta^2_\ell)DEL");
+    labels.add_entry(R"DEL(3(theta_1-beta/3)2_sum_2l+1_theta2_l)DEL", R"DEL(3(\Theta_1-\beta/3)^2\sum_{\ell>1}(2\ell+1)\Theta^2_\ell)DEL");
+    labels.add_entry(R"DEL(theta2_thetaP_0+thetaP_2)DEL", R"DEL(\Theta_2(\Theta^{P\rm}_0+\Theta^{P\rm}_2))DEL");
+    labels.add_entry(R"DEL(W_y)DEL", R"DEL(W_{y})DEL");
+    labels.add_entry(R"DEL(W_mu)DEL", R"DEL(W_{\mu})DEL");
+    labels.add_entry(R"DEL(W_T)DEL", R"DEL(W_{T})DEL");
 
-    ofile << "{";
-    ofile << "\n\"kv_min\": " << exp(IDk.lgkmin);
-    ofile << "\n\"kv_max\": " << exp(IDk.lgkmax);
-    ofile << "\n\"kv_min_Mpc\": " << exp(IDk.lgkmin)*const_Mpc;
-    ofile << "\n\"kv_max_Mpc\": " << exp(IDk.lgkmax)*const_Mpc;
-    ofile << ",\n\"kpts\": " << IDk.kvals.size();
-    ofile << ",\n\"z_start\": " << zvec[0];
-    ofile << ",\n\"z_end\": " << zvec[zvec.size()-1];
-    ofile << ",\n\"zpts\": " << zvec.size();
-    ofile << ",\n\"vpts\": " << raw_vals[0][0].size();
-    ofile << ",\n\"eta_start\": " << cosm_ptr->eta(zvec[0])/const_Mpc;
-    ofile << ",\n\"eta_end\": " << cosm_ptr->eta(zvec[zvec.size()-1])/const_Mpc;
-    ofile << ",\n\"eta_eq\": " << cosm_ptr->eta(cosm_ptr->get_z_eq())/const_Mpc;
-    ofile << ",\n\"z_eq\": " << cosm_ptr->get_z_eq();
-    ofile << ",\n\"a_lambda\": " << pow(cosm_ptr->Get_O_m()/cosm_ptr->Get_O_L(), 1.0/3.0);
-    ofile << ",\n\"eta_star\": " << cosm_ptr->get_eta_star()/const_Mpc;
-    ofile << ",\n\"eta_0\": " << cosm_ptr->eta(0.0)/const_Mpc;
-    ofile << ",\n\"Om_m\": " << cosm_ptr->Get_O_m();
-    ofile << ",\n\"Om_rel\": " << cosm_ptr->Get_O_rel();
-    ofile << ",\n\"Om_gam\": " << cosm_ptr->Get_O_g();
-    ofile << ",\n\"Om_L\": " << cosm_ptr->Get_O_L();
-    ofile << ",\n\"H0_Mpc\": " << cosm_ptr->Get_H0()*const_Mpc/const_cl;
-    ofile << ",\n\"H0\": " << cosm_ptr->Get_H0()*const_Mpc/1.0e+5;
-    ofile << "\n}";
+    dict_output.add_entry("labels", labels);
+    dict_output.write_file(params->path + name + params->addname);
 
-    ofile.close();
     return;
 }

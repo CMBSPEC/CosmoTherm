@@ -8,6 +8,7 @@ CC= g++
 # compiler flags
 #===============================================================================
 CXXFLAGS = -Wall -pedantic -O2 -std=c++11
+#CXXFLAGS = -Wall -pedantic -O2 -std=c++11 -fsanitize=undefined
 #CXXFLAGS = -Wall -pedantic -pg -O2
 #CXXFLAGS = -Wall -pedantic -g -O1
 
@@ -155,7 +156,9 @@ OBJSSOURCE = ./Atomic_Source_Module/Collisional_cross_sections.o \
              ./Atomic_Source_Module/Transition_matrix_setup_Thermalization.o \
              ./Thermalization_Module/define_PDE_Atomic_Source_term.o
 
-OBJS = $(OBJSDEV) $(OBJSPDE) $(OBJSANISO) $(OBJSSOURCE)
+OBJSFREQ = ./frequency_hierarchy_module/freq_hierarchy.o
+
+OBJS = $(OBJSDEV) $(OBJSPDE) $(OBJSANISO) $(OBJSSOURCE) $(OBJSFREQ)
 
 #===============================================================================
 # program
@@ -251,7 +254,8 @@ INC_PATH = -I$(TOOLS_DIR)/Definitions \
        -I./Thermalization_Module/Thermalization_Tools \
 	   -I./Anisotropy_Module \
 	   -I./Anisotropy_Module/GW_Module \
-       -I./Anisotropy_Module/T2_Module \
+	   -I./Anisotropy_Module/T2_Module \
+       -I./frequency_hierarchy_module \
 	   -I./Atomic_Source_Module \
        -I./CosmoTherm_Plugins \
        -I/usr/local/include/ -I/opt/local/include/ \

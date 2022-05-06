@@ -218,7 +218,8 @@ void GW_evol::init(Cosmos &cosmos, int zpts_in, double k_in, bool force_eta_0)
 
 void GW_evol::init(Cosmos &cosmos, int zpts_in, double k_in)
 {
-    init(cosmos, zpts_in, k_in, 0.001/k_in, 500.0/k_in);
+    //init(cosmos, zpts_in, k_in, 0.001/k_in, 500.0/k_in);
+    init(cosmos, zpts_in, k_in, 0.001/k_in, 5000.0/k_in);
     //init(cosmos, zpts_in, k_in,
     //     0.05/k_in,
     //     min(pow(5.0e+7, 0.5)/k_in, cosmos.eta(0.0)/const_Mpc));
@@ -823,6 +824,7 @@ void GW_evol::write_output(string name, int ind_skip)
     vector<double> free_env = get_envelope_interp(free_h_vals, free_hprime_vals);
     vector<double> damp_env = get_envelope_interp(h_vals, hprime_vals);
 
+    /*
     ofile << "# \\eta\\,[\\rm\\,Mpc] a H"
           << " h_{\\rm\\,free} h'_{\\rm\\,free}"
           << " h^{\\rm\\,envelope}_{\\rm\\,free}"
@@ -830,6 +832,13 @@ void GW_evol::write_output(string name, int ind_skip)
           << " h^{\\rm\\,envelope}_{\\rm\\,damp}"
           << " h_{\\rm\\,approx} h'_{\\rm\\,approx}"
           << " \\mathcal{S}_{\\nu}"
+          << endl;
+    */
+    ofile << "# eta a H"
+          << " h_free hprime_free henvelope_free"
+          << " h_damp hprime_damp henvelope_damp"
+          << " h_approx hprime_approx"
+          << " S_nu"
           << endl;
     for (int i=(int)eta_vals.size()-1; i>=0; i-=ind_skip)
     {
@@ -862,9 +871,15 @@ void GW_evol::write_reduced_output(string name, int ind_skip)
     if(!ofile) throw_error("GW_evol::write_output", "Unable to open output file " + fname, 1);
     ofile.precision(16);
 
+    /*
     ofile << "# \\eta\\,[\\rm\\,Mpc]"
           << " h_{\\rm\\,free} h'_{\\rm\\,free}"
           << " h_{\\rm\\,damp} h'_{\\rm\\,damp}"
+          << endl;
+    */
+    ofile << "# eta"
+          << " h_free hprime_free"
+          << " h_damp hprime_damp"
           << endl;
     for (int i=(int)eta_vals.size()-1; i>=0; i-=ind_skip)
     {
@@ -948,39 +963,6 @@ void GW_evol::write_run_json(string name)
     ofile.close();
 }
 
-void GW_evol::write_debug_file(string name)
-{
-    ofstream ofile;
-    string fname = name + ".dat";
-    ofile.open(fname.c_str());
-    if(!ofile) throw_error("GW_evol::write_debug_file", "Unable to open output file " + fname, 1);
-    ofile.precision(16);
-
-    ofile << "# T\\,[{\\rm\\,MeV}]"
-          << " \\eta\\,[{\\rm\\,Mpc}]"
-          << " a"
-          << " H\\,[{\\rm\\,Mpc^{-1}}]"
-          << " a'"
-          << " g_*"
-          << " g_{*,s}"
-          << " const."
-          << endl;
-    for (int i=0; i<(int)eta_vals.size(); i++)
-    {
-        double a_val = exp(calc_spline_JC(log(eta_vals[i]), memindex_a_of_eta));
-        ofile << get_T(a_val)/1.0e6
-              << " " << eta_vals[i]
-              << " " << a_val
-              << " " << get_H(a_val)
-              << " " << a_val*a_val*get_H(a_val)
-              << " " << get_gstar_rho_a(a_val)
-              << " " << get_gstar_s_a(a_val)
-              << " " << pow(get_T(a_val)*a_val, 3.0)*get_gstar_s_a(a_val)
-              << endl;
-    }
-    ofile.close();
-}
-
 
 // ========================================================================== //
 // =============================== GW Macros ================================ //
@@ -1058,7 +1040,6 @@ void GW_sing_macro(GW_macro_args args)
 
     GW_obj->init(*args.cosm, args.zpts, args.kval, args.today);
 
-    //GW_obj->write_debug_file(args.path + "debug" + args.addname);
     GW_obj->solve_till_convergence();
     GW_obj->write_output(args.path + args.addname);
     GW_obj->write_run_json(args.path + args.addname);
@@ -1111,11 +1092,17 @@ void GW_today_macro(GW_macro_args args)
     if(!ofile) throw_error("GW_evol::write_output", "Unable to open output file " + fname, 1);
     ofile.precision(16);
 
+    /*
     ofile << "# k\\,[\\rm\\,Mpc^{-1}]"
           << " h_{\\rm\\,free}"
           << " h'_{\\rm\\,free}"
           << " h_{\\rm\\,damp}"
           << " h'_{\\rm\\,damp}"
+          << endl;
+    */
+    ofile << "# k"
+          << " h_free hprime_free"
+          << " h_damp hprime_damp"
           << endl;
     for (int i=0; i<(int)kvec.size(); i++)
     {
@@ -1182,11 +1169,19 @@ void GW_today_env_macro(GW_macro_args args)
     if(!ofile) throw_error("GW_evol::write_output", "Unable to open output file " + fname, 1);
     ofile.precision(16);
 
+    /*
     ofile << "# k\\,[\\rm\\,Mpc^{-1}]"
           << " h^{\\rm\\,envelope}_{\\rm\\,free}"
           << " h'^{\\rm\\,envelope}_{\\rm\\,free}"
           << " h^{\\rm\\,envelope}_{\\rm\\,damp}"
           << " h'^{\\rm\\,envelope}_{\\rm\\,damp}"
+          << endl;
+    */
+    ofile << "# k"
+          << " henvelope_free"
+          << " hprime_envelope_free"
+          << " henvelope_damp"
+          << " hprime_envelope_damp"
           << endl;
     for (int i=0; i<(int)kvec.size(); i++)
     {
@@ -1239,95 +1234,104 @@ void GW_grid_macro(GW_macro_args args)
 
 void GW_gstar_macro(GW_macro_args args)
 {
-  print_message(" Starting GW transfer computation");
+    print_message(" Starting GW transfer computation");
 
-  // Even spacing in logk space
-  vector<double> kvec(args.kpts);
-  init_xarr(args.kmin, args.kmax, &kvec[0], args.kpts, 1, 0);
+    // Even spacing in logk space
+    vector<double> kvec(args.kpts);
+    init_xarr(args.kmin, args.kmax, &kvec[0], args.kpts, 1, 0);
 
-  vector<double> gstar_off_free(args.kpts);
-  vector<double> gstar_off_damped(args.kpts);
-  vector<double> gstar_on_free(args.kpts);
-  vector<double> gstar_on_damped(args.kpts);
+    vector<double> gstar_off_free(args.kpts);
+    vector<double> gstar_off_damped(args.kpts);
+    vector<double> gstar_on_free(args.kpts);
+    vector<double> gstar_on_damped(args.kpts);
 
-  GW_evol* GW_solvers = new GW_evol[2*omp_get_max_threads()];
+    GW_evol* GW_solvers = new GW_evol[2*omp_get_max_threads()];
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for ordered default(none), schedule(dynamic,1), \
     shared(cout, args, kvec, gstar_off_free, gstar_off_damped, gstar_on_free, gstar_on_damped, GW_solvers)
 #endif
-  for (int i=0; i<(int)kvec.size(); i++)
-  {
-      if ((i+1)%100 == 0)
-          cout << i+1 << "/" << kvec.size() << endl;
+    for (int i=0; i<(int)kvec.size(); i++)
+    {
+        if ((i+1)%100 == 0)
+            cout << i+1 << "/" << kvec.size() << endl;
 
-      GW_evol* GW_obj_on = &GW_solvers[2*omp_get_thread_num()];
-      GW_obj_on->include_gstar = true;
-      GW_obj_on->set_precision_damping_params(args.precision_damping);
-      GW_obj_on->init(*args.cosm, args.zpts, kvec[i], 0.001/kvec[i], 107.0/kvec[i]);
+        GW_evol* GW_obj_on = &GW_solvers[2*omp_get_thread_num()];
+        GW_obj_on->include_gstar = true;
+        GW_obj_on->set_precision_damping_params(args.precision_damping);
+        GW_obj_on->init(*args.cosm, args.zpts, kvec[i], 0.001/kvec[i], 107.0/kvec[i]);
 
-      GW_evol* GW_obj_off = &GW_solvers[2*omp_get_thread_num()+1];
-      GW_obj_off->include_gstar = false;
-      GW_obj_off->set_precision_damping_params(args.precision_damping);
-      GW_obj_off->init(*args.cosm, args.zpts, kvec[i], 0.001/kvec[i], 107.0/kvec[i]);
+        GW_evol* GW_obj_off = &GW_solvers[2*omp_get_thread_num()+1];
+        GW_obj_off->include_gstar = false;
+        GW_obj_off->set_precision_damping_params(args.precision_damping);
+        GW_obj_off->init(*args.cosm, args.zpts, kvec[i], 0.001/kvec[i], 107.0/kvec[i]);
 
-      if (kvec[i] > 1.0e+6)
-      {
-          GW_obj_on->solve_transfer();
-          GW_obj_on->set_free_sol();
-          GW_obj_off->solve_transfer();
-          GW_obj_off->set_free_sol();
-      }
-      else
-      {
-          GW_obj_on->solve_till_convergence();
-          GW_obj_off->solve_till_convergence();
-      }
+        if (kvec[i] > 1.0e+6)
+        {
+            GW_obj_on->solve_transfer();
+            GW_obj_on->set_free_sol();
+            GW_obj_off->solve_transfer();
+            GW_obj_off->set_free_sol();
+        }
+        else
+        {
+            GW_obj_on->solve_till_convergence();
+            GW_obj_off->solve_till_convergence();
+        }
 
-      double a_to_eval = exp(calc_spline_JC(log(100.0/kvec[i]), GW_obj_on->memindex_a_of_eta));
-      a_to_eval = min(a_to_eval, exp(calc_spline_JC(log(100.0/kvec[i]), GW_obj_off->memindex_a_of_eta)));
+        double a_to_eval = exp(calc_spline_JC(log(100.0/kvec[i]), GW_obj_on->memindex_a_of_eta));
+        a_to_eval = min(a_to_eval, exp(calc_spline_JC(log(100.0/kvec[i]), GW_obj_off->memindex_a_of_eta)));
 
-      GW_obj_off->set_envelope_spline(GW_obj_off->free_h_vals);
-      gstar_off_free[i] = exp(calc_spline_JC(log(GW_obj_off->get_eta(a_to_eval)), GW_obj_off->mem_index_envelope));
+        GW_obj_off->set_envelope_spline(GW_obj_off->free_h_vals);
+        gstar_off_free[i] = exp(calc_spline_JC(log(GW_obj_off->get_eta(a_to_eval)), GW_obj_off->mem_index_envelope));
 
-      GW_obj_off->set_envelope_spline(GW_obj_off->h_vals);
-      gstar_off_damped[i] = exp(calc_spline_JC(log(GW_obj_off->get_eta(a_to_eval)), GW_obj_off->mem_index_envelope));
+        GW_obj_off->set_envelope_spline(GW_obj_off->h_vals);
+        gstar_off_damped[i] = exp(calc_spline_JC(log(GW_obj_off->get_eta(a_to_eval)), GW_obj_off->mem_index_envelope));
 
-      GW_obj_on->set_envelope_spline(GW_obj_on->free_h_vals);
-      gstar_on_free[i] = exp(calc_spline_JC(log(GW_obj_on->get_eta(a_to_eval)), GW_obj_on->mem_index_envelope));
+        GW_obj_on->set_envelope_spline(GW_obj_on->free_h_vals);
+        gstar_on_free[i] = exp(calc_spline_JC(log(GW_obj_on->get_eta(a_to_eval)), GW_obj_on->mem_index_envelope));
 
-      GW_obj_on->set_envelope_spline(GW_obj_on->h_vals);
-      gstar_on_damped[i] = exp(calc_spline_JC(log(GW_obj_on->get_eta(a_to_eval)), GW_obj_on->mem_index_envelope));
-  }
-  delete[] GW_solvers;
+        GW_obj_on->set_envelope_spline(GW_obj_on->h_vals);
+        gstar_on_damped[i] = exp(calc_spline_JC(log(GW_obj_on->get_eta(a_to_eval)), GW_obj_on->mem_index_envelope));
+    }
+    delete[] GW_solvers;
 
-  ofstream ofile;
-  string fname = args.path + args.addname + ".dat";
-  ofile.open(fname.c_str());
-  if(!ofile) throw_error("GW_evol::write_output", "Unable to open output file " + fname, 1);
-  ofile.precision(16);
+    ofstream ofile;
+    string fname = args.path + args.addname + ".dat";
+    ofile.open(fname.c_str());
+    if(!ofile) throw_error("GW_evol::write_output", "Unable to open output file " + fname, 1);
+    ofile.precision(16);
 
-  ofile << "# k\\,[\\rm\\,Mpc^{-1}]"
-        << " {g_*{\\rm\\,on,\\,\\,free}}"
-        << " {g_*{\\rm\\,on,\\,\\,Damped}}"
-        << " {g_*{\\rm\\,off,\\,\\,free}}"
-        << " {g_*{\\rm\\,off,\\,\\,Damped}}"
-        << endl;
-  for (int i=0; i<args.kpts; i++)
-  {
-      ofile << kvec[i]
-            << " " << gstar_on_free[i]
-            << " " << gstar_on_damped[i]
-            << " " << gstar_off_free[i]
-            << " " << gstar_off_damped[i]
-            << endl;
-  }
-  ofile.close();
-  kvec.clear();
-  gstar_off_free.clear();
-  gstar_off_damped.clear();
-  gstar_on_free.clear();
-  gstar_on_damped.clear();
+    /*
+    ofile << "# k\\,[\\rm\\,Mpc^{-1}]"
+          << " {g_*{\\rm\\,on,\\,\\,free}}"
+          << " {g_*{\\rm\\,on,\\,\\,Damped}}"
+          << " {g_*{\\rm\\,off,\\,\\,free}}"
+          << " {g_*{\\rm\\,off,\\,\\,Damped}}"
+          << endl;
+    */
+    ofile << "# k"
+          << " gstar_on_free"
+          << " gstar_on_Damped"
+          << " gstar_off_free"
+          << " gstar_off_Damped"
+          << endl;
+
+    for (int i=0; i<args.kpts; i++)
+    {
+        ofile << kvec[i]
+              << " " << gstar_on_free[i]
+              << " " << gstar_on_damped[i]
+              << " " << gstar_off_free[i]
+              << " " << gstar_off_damped[i]
+              << endl;
+    }
+    ofile.close();
+    kvec.clear();
+    gstar_off_free.clear();
+    gstar_off_damped.clear();
+    gstar_on_free.clear();
+    gstar_on_damped.clear();
 }
 
 void GW_damping_width_macro(GW_macro_args args)
@@ -1423,7 +1427,8 @@ void GW_fnu0_macro(GW_macro_args args)
     if(!ofile) throw_error("GW_evol::write_output", "Unable to open output file " + fname, 1);
     ofile.precision(16);
 
-    ofile << "# f_{\\nu,0} \\mathcal{D}" << endl;
+    //ofile << "# f_{\\nu,0} \\mathcal{D}" << endl;
+    ofile << "# fnu_0 D_coeff" << endl;
     for (int i=0; i<(int)fnu0_vec.size(); i++)
         ofile << fnu0_vec[i] << " " << D_vec[i] << endl;
 

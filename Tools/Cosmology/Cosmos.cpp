@@ -1574,5 +1574,99 @@ double Cosmos :: compute_photon_energy_non_thermal(double z, double Emin, double
                                "compute_photon_energy_non_thermal"));
 }
 
+//====================================================================================
+// Output function for ease of plotting
+//====================================================================================
+void Cosmos :: output_json(string name)
+{
+    ofstream ofile;
+    string fname = name + ".json";
+
+    ofile.open(fname.c_str());
+    if(!ofile) throw_error("Aniso_sing_controller::create_output_json", "Unable to open output file " + fname, 1);
+    ofile.precision(16);
+
+    vector<double> zvec(5000);
+    init_xarr(1.0e2, 1.0e15, &zvec[0], zvec.size(), 1, 0);
+
+    ofile << "{";
+    // z vals
+    ofile << "\n\"z_vals\": [";
+    for (size_t i=0; i<zvec.size(); i++)
+    {
+        if (i!=0)
+            ofile << ", ";
+        ofile << zvec[i];
+    }
+    ofile << "],";
+    // kD
+    ofile << "\n\"kD_vals\": [";
+    for (size_t i=0; i<zvec.size(); i++)
+    {
+        if (i!=0)
+            ofile << ", ";
+        ofile << k_D(zvec[i])*const_Mpc;
+    }
+    ofile << "],";
+    // eta
+    ofile << "\n\"eta_vals\": [";
+    for (size_t i=0; i<zvec.size(); i++)
+    {
+        if (i!=0)
+            ofile << ", ";
+        ofile << eta(zvec[i])/const_Mpc;
+    }
+    ofile << "],";
+    // H
+    ofile << "\n\"H_vals\": [";
+    for (size_t i=0; i<zvec.size(); i++)
+    {
+        if (i!=0)
+            ofile << ", ";
+        ofile << H(zvec[i])*const_Mpc/const_cl;
+    }
+    ofile << "],";
+    // tau
+    ofile << "\n\"tau_vals\": [";
+    for (size_t i=0; i<zvec.size(); i++)
+    {
+        if (i!=0)
+            ofile << ", ";
+        ofile << tau_C(zvec[i]);
+    }
+    ofile << "],";
+    // taudot
+    ofile << "\n\"taudot_vals\": [";
+    for (size_t i=0; i<zvec.size(); i++)
+    {
+        if (i!=0)
+            ofile << ", ";
+        ofile << dtau_C_dz(zvec[i]);
+    }
+    ofile << "],";
+    // Xe
+    ofile << "\n\"Xe_vals\": [";
+    for (size_t i=0; i<zvec.size(); i++)
+    {
+        if (i!=0)
+            ofile << ", ";
+        ofile << Xe(zvec[i]);
+    }
+    ofile << "],";
+    // r_s
+    ofile << "\n\"rs_vals\": [";
+    for (size_t i=0; i<zvec.size(); i++)
+    {
+        if (i!=0)
+            ofile << ", ";
+        ofile << r_s(zvec[i])/const_Mpc;
+    }
+    ofile << "]";
+
+    ofile << "\n}";
+
+    ofile.close();
+}
+
 //========================================================================================
 //========================================================================================

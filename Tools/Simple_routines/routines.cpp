@@ -1711,3 +1711,46 @@ double chebyshev_in_regs_parallel(double a, double b, int power,
     x_range.clear();
     return sum;
 }
+
+// ========================================================================== //
+// =============================== Dict output ============================== //
+// ========================================================================== //
+
+void dict_creator::add_entry(const string& name, const double& value)
+{
+    ss << name << separator << value << "\n";
+}
+
+void dict_creator::add_entry(const string& name, const string& value)
+{
+    ss << name << separator << value << "\n";
+}
+
+void dict_creator::add_entry(const string& name, const vector<double>& value)
+{
+    ss << name << separator << "[";
+    for (auto val : value)
+        ss << val << ", ";
+    ss << "]\n";
+}
+
+void dict_creator::add_entry(const string& name, const dict_creator& dict)
+{
+    ss << name << separator << "{\n";
+    ss << dict.ss.rdbuf();
+    ss << "}\n";
+}
+
+void dict_creator::write_file(const string& fname)
+{
+    ofstream ofile;
+
+    ofile.open((fname+".tkdict").c_str());
+    if(!ofile) throw_error("dict_creator::write_file", "Unable to open output file " + fname, 1);
+    ofile.precision(16);
+
+    ofile << "SEP=\"" << separator << "\"\n";
+    ofile << ss.rdbuf();
+
+    ofile.close();
+}

@@ -552,6 +552,11 @@ public:
     double Drho_rho_dec_tot_int(double Gamma_dec, double zs, double ze=0.0);
     double Drho_rho_dec_int(double Gamma_dec, double zend=0.0);
     double PI_barI_int(double Gamma_dec, double zstart, double zend);
+
+    //====================================================================================
+    // Output function for ease of plotting
+    //====================================================================================
+    void output_json(string name);
 };
 
 #endif

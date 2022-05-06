@@ -26,6 +26,9 @@ double func_kval(double logkv, void *pars);
 double kD_Mpc_from_z(double z, Parameters_from_initfile *params);
 double z_from_kD_Mpc(double kD_Mpc, Parameters_from_initfile *params);
 tuple<double, double> full_aniso_z_range(double k, Cosmos* cosmos_ptr, Parameters_from_initfile* params_ptr);
+double SD_branching_ratio_y(double z);
+double SD_branching_ratio_mu(double z);
+double SD_branching_ratio_T(double z);
 
 //============================================================================//
 // Forward declare all classes/structs
@@ -288,6 +291,9 @@ class Aniso_solution_data
 
     vector<double> get_Nu(){ return Nu; }
 
+    double get_y_window(){return 0.25*SD_branching_ratio_y(z)*Sac();}
+    double get_mu_window(){return 1.401*SD_branching_ratio_mu(z)*Sac();}
+    double get_T_window(){return SD_branching_ratio_T(z)*Sac();}
 
     // Equations numbers and indices
     int get_n_gamma(){ return (int)Theta.size(); }
@@ -330,6 +336,7 @@ class Aniso_sing_controller
     */
 
 private:
+    double k_Mpc;
     vector<double> zvec;
     vector<Aniso_solution_data> solution_data;
     int multipoles_to_show = 8;
@@ -338,7 +345,9 @@ private:
 
 public:
     // Constructors
+    Aniso_sing_controller(Parameters_from_initfile *params_in, Cosmos *cosm_ptr_in, double k_in);
     Aniso_sing_controller(Parameters_from_initfile *params, Cosmos *cosm_ptr_in);
+    Aniso_sing_controller(Parameters_from_initfile *params_in, Cosmos *cosm_ptr_in, vector<Aniso_solution_data> sol_dat);
 
     // Fill solutions
     void fill();
@@ -347,6 +356,11 @@ public:
     void add_run(vector<Aniso_solution_data> entry, int index);
     vector<double> get_zvec(){ return zvec; }
     void show();
+
+    // Functionality
+    double get_mu_window();
+    double get_y_window();
+    double get_T_window();
 
     // Output functions
     string get_data_sstream();
@@ -370,7 +384,7 @@ private:
 
     vector<vector<double> > k_integrated_vals;
     vector<vector<double> > z_integrated_vals;
-    // Main data here in format data[k][z]
+    // Main data here in format data[k][z][v]
     vector<vector<vector<double> > > raw_vals;
 
     // Physics functions

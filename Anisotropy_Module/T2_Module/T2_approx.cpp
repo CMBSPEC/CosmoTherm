@@ -1,6 +1,6 @@
 //============================================================================//
 // Author: Tom Kite (Sept 2021)                                               //
-// Last modification: Sept 2021                                               //
+// Last modification: Dec 2021                                                //
 // University of Manchester                                                   //
 // All rights reserved.                                                       //
 //============================================================================//
@@ -14,177 +14,10 @@
 #include <omp.h>
 #endif
 
-#include "T2_approx.h"
+#include "T2_approx.hpp"
 #include "routines.h"
 #include "Integration_routines.h"
 
-//============================================================================//
-//============================== WT_slice Class ==============================//
-//============================================================================//
-WT_slice::WT_slice(string fname)
-{
-    // Load data from file
-    ifstream ifile(fname.c_str());
-    if(!ifile) throw_error("WT_slice::WT_slice", "Unable to open input file " + fname, 1);
-
-    int nx, ny;
-    ifile >> nx;
-    ifile >> ny;
-    ifile >> zmin;
-    ifile >> zmax;
-
-    kvals.resize(nx);
-    dkvals.resize(ny);
-    grid.resize(ny);
-
-    for (int i=0; i<nx; i++)
-        ifile >> kvals[i];
-    for (int j=0; j<ny; j++)
-        ifile >> dkvals[j];
-
-    for (int j=0; j<ny; j++)
-    {
-        vector<double> tmp(nx);
-        for (int i=0; i<nx; i++)
-            ifile >> tmp[i];
-        grid[j] = tmp;
-    }
-
-    ifile.close();
-
-    // Allocate Splines
-    for (size_t i=0; i<kvals.size(); i++)
-        mem_indices.push_back(set_trivial_spline("WT_slice_" + to_string(i)));
-
-    vector<double> lndky = log_arr(dkvals);
-    for (size_t i=0; i<kvals.size(); i++)
-    {
-        vector<double> vertical_data;
-        vertical_data = get_col(grid, i);
-        update_spline_coeffies_JC(mem_indices[i], lndky.size(), &lndky[0], &vertical_data[0], "WT_slice_" + to_string(i));
-        vertical_data.clear();
-    }
-
-    lndky.clear();
-
-    // Get limits
-    kmin = kvals[0];
-    kmax = kvals[kvals.size()-1];
-    dkmin = dkvals[0];
-    dkmax = dkvals[dkvals.size()-1];
-}
-
-WT_slice::~WT_slice()
-{
-    for (size_t i=0; i<grid.size(); i++)
-        grid[i].clear();
-    grid.clear();
-    kvals.clear();
-    dkvals.clear();
-}
-
-double WT_slice::eval(double k1, double k2)
-{
-    // Only eval dk positive
-    if (k1 > k2)
-        return eval(k2, k1);
-
-    double lnk = log(k1);
-    double lnDk = log(k2/k1-1.0);
-
-    // Check limits
-    if (k2/k1-1.0 <= dkmin*(1.0+1.0e-6))
-        lnDk = log(dkmin*(1.0+1.0e-6));
-    else if (k2/k1-1.0 >= dkmax*(1.0-1.0e-6) )
-        return 0.0;
-
-    if (k1 <= kmin*(1.0+1.0e-6))
-        lnk = log(kmin*(1.0+1.0e-6));
-    else if (k1 >= kmax*(1.0-1.0e-6))
-        return 0.0;
-
-    // interpolate result
-    long unsigned int j_mem=0;
-    locate_JC(&kvals[0], kvals.size(), k1, &j_mem);
-
-    int nint=4;
-    vector<double> lka(nint), Wa(nint);
-    while (j_mem>=kvals.size()-nint) j_mem--;
-
-    for(int k=0; k<nint; k++)
-    {
-        lka[k] = log(kvals[k+j_mem]);
-        Wa[k] = calc_spline_JC(lnDk, mem_indices[k+j_mem]);
-    }
-
-    double y, dy;
-    polint_JC(&lka[0], &Wa[0], nint, lnk, nint-1, &y, &dy);
-
-    return y;
-}
-
-//============================================================================//
-//============================== WT_stack Class ==============================//
-//============================================================================//
-WT_stack::WT_stack(string foldername)
-{
-    // Read files
-    vector<WT_slice> tmp;
-    int counter = 1;
-    while (does_file_exist(foldername + "WT_slice_" + to_string(counter) + ".dat"))
-    {
-        tmp.push_back(WT_slice(foldername + "WT_slice_" + to_string(counter) + ".dat"));
-        counter++;
-    }
-
-    vector<int> order(tmp.size());
-    for (int i=0; i<(int)order.size(); i++)
-        order[i] = i;
-    sort(order.begin(), order.end(), [tmp](int x, int y){ return tmp[x].zmin < tmp[y].zmin; } );
-    for (int i=0; i<(int)order.size(); i++)
-        stack.push_back(tmp[i]);
-
-    tmp.clear();
-    order.clear();
-}
-
-WT_stack::~WT_stack()
-{
-    stack.clear();
-}
-
-double WT_stack::eval(double k1, double k2, double zmin, double zmax)
-{
-    if (zmax < zmin)
-        return 0.0;
-
-    vector<double> WT(stack.size());
-    vector<double> lnz(stack.size());
-    for (size_t i=0; i<stack.size(); i++)
-    {
-        WT[i] = stack[i].eval(k1, k2);
-        if (i != 0)
-            WT[i] += WT[i-1];
-
-        //lnz[i] = (log(stack[i].zmin) + log(stack[i].zmax))/2.0;
-        lnz[i] = log(stack[i].zmax);
-    }
-
-    // interpolate result
-    long unsigned int j_mem=0;
-    double ymin, dymin, ymax, dymax;
-    int nint=4;
-
-    locate_JC(&lnz[0], lnz.size(), log(zmin), &j_mem);
-    while (j_mem>=lnz.size()-nint) j_mem--;
-    polint_JC(&lnz[j_mem], &WT[j_mem], nint, log(zmin), nint-1, &ymin, &dymin);
-
-    locate_JC(&lnz[0], lnz.size(), log(zmax), &j_mem);
-    while (j_mem>=lnz.size()-nint) j_mem--;
-    polint_JC(&lnz[j_mem], &WT[j_mem], nint, log(zmax), nint-1, &ymax, &dymax);
-
-    return ymax - ymin;
-}
 
 //============================================================================//
 //============================== T2_approx Class =============================//
@@ -278,11 +111,29 @@ T2_approx::~T2_approx()
     if (mem_index_rs != -1)
         free_spline_JC(mem_index_rs);
 
-    if (generated_WT)
-    {
+    if (generated_WT_approx_slice)
         delete WT_approx_slice;
+
+    if (generated_WT_approx_stack)
         delete WT_approx_stack;
-    }
+
+    if (generated_WT_full_slice)
+        delete WT_full_slice;
+
+    if (generated_WT_full_stack)
+        delete WT_full_stack;
+
+    if (generated_k2int_approx_slice)
+        delete k2int_approx_slice;
+
+    if (generated_k2int_approx_stack)
+        delete k2int_approx_stack;
+
+    if (generated_k2int_full_slice)
+        delete k2int_full_slice;
+
+    if (generated_k2int_full_stack)
+        delete k2int_full_stack;
 
     delete aniso_solver;
 }
@@ -291,6 +142,9 @@ T2_approx::~T2_approx()
 // Spline generators
 void T2_approx::generate_WT_approx_spline(int nk, int ndk, string fname)
 {
+    if (fname == "-1")
+        fname = int_var.WT_approx_slice_fname;
+
     vector<double> kx(nk);
     vector<double> dky(ndk);
     vector<vector<double>> window(dky.size());
@@ -307,9 +161,6 @@ void T2_approx::generate_WT_approx_spline(int nk, int ndk, string fname)
         tmp.clear();
         cout << 100.0*(i+1)/dky.size() << "%" << endl;
     }
-
-    // Auto output
-    //output_grid(window, kx, dky, fname);
 
     // Manual output
     ofstream ofile;
@@ -344,10 +195,11 @@ void T2_approx::generate_WT_approx_spline(int nk, int ndk, string fname)
 
 void T2_approx::generate_WT_full_spline(int nk, int ndk, string fname)
 {
+    if (fname == "-1")
+        fname = int_var.WT_full_slice_fname;
+
     vector<double> kx(nk);
     vector<double> dky(ndk);
-    // [TODO] Need a vector of these... Use a typedef for simplicity?
-    // [TODO] zmin splines. zmax splines. Full spline.
     vector<vector<double>> window(kx.size());
     init_xarr(int_var.WT_kmin, int_var.WT_kmax, &kx[0], kx.size(), 1, 0);
     init_xarr(int_var.WT_dkmin, int_var.WT_dkmax, &dky[0], dky.size(), 1, 0);
@@ -358,7 +210,7 @@ void T2_approx::generate_WT_full_spline(int nk, int ndk, string fname)
 
     for (size_t i=0; i<kx.size(); i++)
     {
-        vector<double> zvec(50000);
+        vector<double> zvec(20000);
         init_xarr(get<0>(full_aniso_z_range(kx[i]*(1.0+int_var.WT_dkmax), cosm_ptr, params)),
                   get<1>(full_aniso_z_range(kx[i], cosm_ptr, params)),
                   &zvec[0], zvec.size(), 1, 0);
@@ -396,8 +248,7 @@ void T2_approx::generate_WT_full_spline(int nk, int ndk, string fname)
             for (size_t k=0; k<T2_k1.size(); k++)
                 integrand.push_back(15.0*cosm_ptr->dtau_C_dz(zvec[k])*G_T(zvec[k])*T2_k1[k]*T2_k2[k]);
 
-            // [TODO] Need to integrate with many zlims
-            WT_row[j] = simple_integrate(zvec, integrand, 1.0e4, 1.0e13);
+            WT_row[j] = simple_integrate(zvec, integrand, int_var.WT_zmin, int_var.WT_zmax);
             integrand.clear();
         }
         window[i] = WT_row;
@@ -407,15 +258,19 @@ void T2_approx::generate_WT_full_spline(int nk, int ndk, string fname)
     delete[] Aniso_solvers;
 
     window = transpose_matrix(window);
+    // [TODO] [TKITE] FIX THIS TRIVIAL OUTPUT
     output_grid(window, kx, dky, fname);
     kx.clear();
     dky.clear();
     window.clear();
 }
 
-void T2_approx::generate_k2int_spline(int nk, int nk1, string fname)
+void T2_approx::generate_k2int_approx_spline(int nk, int nk1, string fname)
 {
-    load_WT_spline();
+    if (fname == "-1")
+        fname = int_var.k2int_approx_slice_fname;
+
+    load_WT_approx_spline();
 
     vector<double> kx(nk);
     vector<double> k1y(nk1);
@@ -431,7 +286,42 @@ void T2_approx::generate_k2int_spline(int nk, int nk1, string fname)
         for (size_t j=0; j<kx.size(); j++)
         {
             int_var.k3 = kx[j];
-            tmp[j] = k2_integral();
+            tmp[j] = k2_approx_integral();
+        }
+        k2int[i] = tmp;
+        tmp.clear();
+        cout << 100.0*(i+1)/k1y.size() << "%" << endl;
+    }
+
+    output_grid(k2int, kx, k1y, fname);
+    kx.clear();
+    k1y.clear();
+    k2int.clear();
+}
+
+void T2_approx::generate_k2int_full_spline(int nk, int nk1, string fname)
+{
+    if (fname == "-1")
+        fname = int_var.k2int_full_slice_fname;
+
+    load_WT_approx_spline();
+    load_WT_full_spline();
+
+    vector<double> kx(nk);
+    vector<double> k1y(nk1);
+    vector<vector<double>> k2int(k1y.size());
+
+    init_xarr(int_var.WT_kmin, int_var.WT_kmax, &kx[0],  kx.size(),  1, 0);
+    init_xarr(int_var.WT_kmin, int_var.WT_kmax, &k1y[0], k1y.size(), 1, 0);
+
+    for (size_t i=0; i<k1y.size(); i++)
+    {
+        vector<double> tmp(kx.size());
+        int_var.k1 = k1y[i];
+        for (size_t j=0; j<kx.size(); j++)
+        {
+            int_var.k3 = kx[j];
+            tmp[j] = k2_full_integral();
         }
         k2int[i] = tmp;
         tmp.clear();
@@ -446,8 +336,11 @@ void T2_approx::generate_k2int_spline(int nk, int nk1, string fname)
 
 //============================================================================//
 // Stack generators
-void T2_approx::generate_WTstack_approx(int nk, int ndk, int ndz, string foldername)
+void T2_approx::generate_WT_stack_approx(int nk, int ndk, int ndz, string foldername)
 {
+    if (foldername == "-1")
+        foldername = int_var.WT_approx_stack_fname;
+
     vector<double> kx(nk);
     vector<double> dky(ndk);
     vector<double> zvals(ndz+1);
@@ -472,9 +365,9 @@ void T2_approx::generate_WTstack_approx(int nk, int ndk, int ndz, string foldern
         }
 
         ofstream ofile;
-        string fname = foldername + "WT_slice_" + to_string(zz) + ".dat";
+        string fname = foldername + "interpolation_slice_" + to_string(zz-1) + ".dat";
         ofile.open(fname.c_str());
-        if(!ofile) throw_error("T2_approx::generate_WTstack_approx", "Unable to open output file " + fname, 1);
+        if(!ofile) throw_error("T2_approx::generate_WT_stack_approx", "Unable to open output file " + fname, 1);
         ofile.precision(16);
 
         ofile << kx.size() << " " << dky.size() << " "
@@ -504,8 +397,11 @@ void T2_approx::generate_WTstack_approx(int nk, int ndk, int ndz, string foldern
     zvals.clear();
 }
 
-void T2_approx::generate_WTstack_full(int nk, int ndk, int ndz, string foldername)
+void T2_approx::generate_WT_stack_full(int nk, int ndk, int ndz, string foldername)
 {
+    if (foldername == "-1")
+        foldername = int_var.WT_full_stack_fname;
+
     vector<double> kx(nk);
     vector<double> dky(ndk);
     vector<double> zvals(ndz+1);
@@ -575,9 +471,9 @@ void T2_approx::generate_WTstack_full(int nk, int ndk, int ndz, string foldernam
     for (size_t zz=0; zz<windows.size(); zz++)
     {
         ofstream ofile;
-        string fname = foldername + "WT_slice_" + to_string(zz+1) + ".dat";
+        string fname = foldername + "interpolation_slice_" + to_string(zz) + ".dat";
         ofile.open(fname.c_str());
-        if(!ofile) throw_error("T2_approx::generate_WTstack_full", "Unable to open output file " + fname, 1);
+        if(!ofile) throw_error("T2_approx::generate_WT_stack_full", "Unable to open output file " + fname, 1);
         ofile.precision(16);
 
         ofile << kx.size() << " " << dky.size() << " "
@@ -607,91 +503,414 @@ void T2_approx::generate_WTstack_full(int nk, int ndk, int ndz, string foldernam
     windows.clear();
 }
 
-//============================================================================//
-// Spline Loaders
-void T2_approx::load_T2_spline()
+/*
+void T2_approx::generate_k2int_approx_stack(int nk, int ndk, int ndz, string foldername)
 {
-    if (generated_T2) return;
-    generated_T2 = true;
+    if (foldername == "-1")
+        foldername = int_var.k2int_approx_stack_fname;
 
-    auto tmp = read_grid("Anisotropy_Module/T2_Module/spline_data/T2_spline_full.dat");
-    vector<double> lnk = log_arr(get<1>(tmp));
-    vector<vector<double>> T2_grid = get<2>(tmp);
-    tmp = read_grid("Anisotropy_Module/T2_Module/spline_data/T2_zvals_spline_full.dat");
-    vector<vector<double>> z_grid = get<2>(tmp);
+    load_WT_approx_spline();
+    load_WT_approx_stack();
 
-    for (size_t i=0; i<lnk.size(); i++)
-        mem_indices_T2.push_back(set_trivial_spline("T2_approx::T2_" + to_string(i)));
+    vector<double> kx(nk);
+    vector<double> ky(ndk);
+    vector<double> zvals(ndz+1);
 
-    for (size_t i=0; i<lnk.size(); i++)
+    init_xarr(int_var.WT_kmin, int_var.WT_kmax, &kx[0],  kx.size(),  1, 0);
+    init_xarr(int_var.WT_kmin, int_var.WT_kmax, &ky[0], ky.size(), 1, 0);
+    init_xarr(int_var.WT_zmin, int_var.WT_zmax, &zvals[0], zvals.size(), 1, 0);
+
+    for (size_t zz=1; zz<zvals.size(); zz++)
     {
-        vector<double> zvec;
-        vector<double> T2vec;
-        for (int j=(int)z_grid[i].size()-1; j>=0; j--)
+        int_var.zmin = zvals[zz-1];
+        int_var.zmax = zvals[zz];
+        vector<vector<double>> k2int(ky.size());
+        for (size_t i=0; i<ky.size(); i++)
         {
-            zvec.push_back(log(z_grid[i][j]));
-            T2vec.push_back(T2_grid[i][j]);
+            int_var.k1 = ky[i];
+            vector<double> tmp(kx.size());
+            for (size_t j=0; j<kx.size(); j++)
+            {
+                int_var.k3 = kx[j];
+                tmp[j] = k2_approx_integral();
+            }
+            k2int[i] = tmp;
+            tmp.clear();
+            cout << 100.0*(zz+1)/zvals.size() << "%; "
+                 << 100.0*(i+1)/ky.size() << "%"
+                 << endl;
         }
 
-        update_spline_coeffies_JC(mem_indices_T2[i], zvec.size(), &zvec[0], &T2vec[0], "T2_approx::T2_" + to_string(i));
-        T2_spl_lnk.push_back(lnk[i]);
-        T2_spl_z_lims.push_back(make_tuple(zvec[zvec.size()-1], zvec[0]));
+        ofstream ofile;
+        string fname = foldername + "interpolation_slice_" + to_string(zz) + ".dat";
+        ofile.open(fname.c_str());
+        if(!ofile) throw_error("T2_approx::generate_WT_stack_approx", "Unable to open output file " + fname, 1);
+        ofile.precision(16);
+
+        ofile << kx.size() << " " << ky.size() << " "
+              << zvals[zz-1] << " "
+              << zvals[zz]
+              << endl;
+
+        for (size_t i=0; i<kx.size(); i++)
+            ofile << kx[i] << " ";
+        ofile << endl;
+
+        for (size_t i=0; i<ky.size(); i++)
+            ofile << ky[i] << " ";
+        ofile << endl;
+
+        for (size_t i=0; i<ky.size(); i++)
+        {
+            for (size_t j=0; j<kx.size(); j++)
+                ofile << k2int[i][j] << " ";
+            ofile << endl;
+        }
+
+        ofile.close();
+        k2int.clear();
     }
 
-
-    lnk.clear();
-    T2_grid.clear();
-    z_grid.clear();
+    kx.clear();
+    ky.clear();
+    zvals.clear();
 }
 
-void T2_approx::load_WT_spline(string fname, bool force)
+void T2_approx::generate_k2int_full_stack(int nk, int ndk, int ndz, string foldername)
 {
-    if (generated_WT && !force) return;
-    generated_WT = true;
+    if (foldername == "-1")
+        foldername = int_var.k2int_full_stack_fname;
 
-    if (fname == "-1") fname = int_var.WT_fname;
+    load_WT_full_spline();
+    load_WT_full_stack();
 
-    WT_approx_slice = new WT_slice(fname);
+    vector<double> kx(nk);
+    vector<double> ky(ndk);
+    vector<double> zvals(ndz+1);
 
-    // [TODO] [TKITE] THIS IS VERY TEMPORARY
-    WT_approx_stack = new WT_stack("Anisotropy_Module/T2_Module/spline_data/WTstack_approx/");
-    //WT_approx_stack = new WT_stack("Anisotropy_Module/T2_Module/spline_data/WTstack_full/");
+    init_xarr(int_var.WT_kmin, int_var.WT_kmax, &kx[0],  kx.size(),  1, 0);
+    init_xarr(int_var.WT_kmin, int_var.WT_kmax, &ky[0], ky.size(), 1, 0);
+    init_xarr(int_var.WT_zmin, int_var.WT_zmax, &zvals[0], zvals.size(), 1, 0);
 
-    return;
-}
-
-void T2_approx::load_k2int_spline(string fname, bool force)
-{
-    if (generated_k2int && !force) return;
-    generated_k2int = true;
-
-    if (fname == "-1") fname = int_var.k2_fname;
-
-    auto tmp = read_grid(fname);
-    vector<double> lnkx = log_arr(get<0>(tmp));
-    vector<double> lnky1 = log_arr(get<1>(tmp));
-    vector<vector<double>> grid = get<2>(tmp);
-
-    for (size_t i=0; i<mem_indices_k2int.size(); i++)
-        free_spline_JC(mem_indices_k2int[i]);
-    mem_indices_k2int.clear();
-    k2int_spl_lnkx.clear();
-
-    for (size_t i=0; i<lnkx.size(); i++)
-        mem_indices_k2int.push_back(set_trivial_spline("T2_approx::k2int_" + to_string(i)));
-
-    for (size_t i=0; i<lnkx.size(); i++)
+    for (size_t zz=1; zz<zvals.size(); zz++)
     {
-        vector<double> vertical_data;
-        vertical_data = get_col(grid, i);
-        update_spline_coeffies_JC(mem_indices_k2int[i], lnky1.size(), &lnky1[0], &vertical_data[0], "T2_approx::k2int_" + to_string(i));
-        k2int_spl_lnkx.push_back(lnkx[i]);
-        vertical_data.clear();
+        int_var.zmin = zvals[zz-1];
+        int_var.zmax = zvals[zz];
+        vector<vector<double>> k2int(ky.size());
+        for (size_t i=0; i<ky.size(); i++)
+        {
+            int_var.k1 = ky[i];
+            vector<double> tmp(kx.size());
+            for (size_t j=0; j<kx.size(); j++)
+            {
+                int_var.k3 = kx[j];
+                tmp[j] = k2_approx_integral();
+            }
+            k2int[i] = tmp;
+            tmp.clear();
+            cout << 100.0*(zz+1)/zvals.size() << "%; "
+                 << 100.0*(i+1)/ky.size() << "%"
+                 << endl;
+        }
+
+        ofstream ofile;
+        string fname = foldername + "interpolation_slice_" + to_string(zz) + ".dat";
+        ofile.open(fname.c_str());
+        if(!ofile) throw_error("T2_approx::generate_WT_stack_approx", "Unable to open output file " + fname, 1);
+        ofile.precision(16);
+
+        ofile << kx.size() << " " << ky.size() << " "
+              << zvals[zz-1] << " "
+              << zvals[zz]
+              << endl;
+
+        for (size_t i=0; i<kx.size(); i++)
+            ofile << kx[i] << " ";
+        ofile << endl;
+
+        for (size_t i=0; i<ky.size(); i++)
+            ofile << ky[i] << " ";
+        ofile << endl;
+
+        for (size_t i=0; i<ky.size(); i++)
+        {
+            for (size_t j=0; j<kx.size(); j++)
+                ofile << k2int[i][j] << " ";
+            ofile << endl;
+        }
+
+        ofile.close();
+        k2int.clear();
     }
 
-    lnkx.clear();
-    lnky1.clear();
-    grid.clear();
+    kx.clear();
+    ky.clear();
+    zvals.clear();
+}
+*/
+
+void T2_approx::generate_k2int_approx_stack(int nk, int ndk, string foldername)
+{
+    if (foldername == "-1")
+        foldername = int_var.k2int_approx_stack_fname;
+
+    load_WT_approx_stack();
+
+    if (generated_WT_approx_slice)
+    {
+        delete WT_approx_slice;
+        generated_WT_approx_slice = false;
+    }
+
+    vector<double> kx(nk);
+    vector<double> ky(ndk);
+
+    init_xarr(int_var.WT_kmin, int_var.WT_kmax, &kx[0],  kx.size(),  1, 0);
+    init_xarr(int_var.WT_kmin, int_var.WT_kmax, &ky[0], ky.size(), 1, 0);
+
+    int_var.zmin = int_var.WT_zmin;
+    int_var.zmax = int_var.WT_zmax;
+
+    for (size_t zz=0; zz<WT_approx_stack->stack.size(); zz++)
+    {
+        WT_approx_slice = WT_approx_stack->stack[zz];
+
+        vector<vector<double>> k2int(ky.size());
+        for (size_t i=0; i<ky.size(); i++)
+        {
+            int_var.k1 = ky[i];
+            vector<double> tmp(kx.size());
+            for (size_t j=0; j<kx.size(); j++)
+            {
+                int_var.k3 = kx[j];
+                tmp[j] = k2_approx_integral();
+            }
+            k2int[i] = tmp;
+            tmp.clear();
+            cout << 100.0*(zz+1)/WT_approx_stack->stack.size() << "%; "
+                 << 100.0*(i+1)/ky.size() << "%"
+                 << endl;
+        }
+
+        ofstream ofile;
+        string fname = foldername + "interpolation_slice_" + to_string(zz) + ".dat";
+        ofile.open(fname.c_str());
+        if(!ofile) throw_error("T2_approx::generate_WT_stack_approx", "Unable to open output file " + fname, 1);
+        ofile.precision(16);
+
+        ofile << kx.size() << " " << ky.size() << " "
+              << WT_approx_slice->z_min << " "
+              << WT_approx_slice->z_max
+              << endl;
+
+        for (size_t i=0; i<kx.size(); i++)
+            ofile << kx[i] << " ";
+        ofile << endl;
+
+        for (size_t i=0; i<ky.size(); i++)
+            ofile << ky[i] << " ";
+        ofile << endl;
+
+        for (size_t i=0; i<ky.size(); i++)
+        {
+            for (size_t j=0; j<kx.size(); j++)
+                ofile << k2int[i][j] << " ";
+            ofile << endl;
+        }
+
+        ofile.close();
+        k2int.clear();
+    }
+
+    kx.clear();
+    ky.clear();
+}
+
+void T2_approx::generate_k2int_full_stack(int nk, int ndk, string foldername)
+{
+    if (foldername == "-1")
+        foldername = int_var.k2int_full_stack_fname;
+
+    load_WT_full_stack();
+
+    if (generated_WT_full_slice)
+    {
+        delete WT_full_slice;
+        generated_WT_full_slice = false;
+    }
+
+    vector<double> kx(nk);
+    vector<double> ky(ndk);
+
+    init_xarr(int_var.WT_kmin, int_var.WT_kmax, &kx[0],  kx.size(),  1, 0);
+    init_xarr(int_var.WT_kmin, int_var.WT_kmax, &ky[0], ky.size(), 1, 0);
+
+    int_var.zmin = int_var.WT_zmin;
+    int_var.zmax = int_var.WT_zmax;
+
+    for (size_t zz=0; zz<WT_full_stack->stack.size(); zz++)
+    {
+        WT_full_slice = WT_full_stack->stack[zz];
+
+        vector<vector<double>> k2int(ky.size());
+        for (size_t i=0; i<ky.size(); i++)
+        {
+            int_var.k1 = ky[i];
+            vector<double> tmp(kx.size());
+            for (size_t j=0; j<kx.size(); j++)
+            {
+                int_var.k3 = kx[j];
+                tmp[j] = k2_full_integral();
+            }
+            k2int[i] = tmp;
+            tmp.clear();
+            cout << 100.0*(zz+1)/WT_full_stack->stack.size() << "%; "
+                 << 100.0*(i+1)/ky.size() << "%"
+                 << endl;
+        }
+
+        ofstream ofile;
+        string fname = foldername + "interpolation_slice_" + to_string(zz) + ".dat";
+        ofile.open(fname.c_str());
+        if(!ofile) throw_error("T2_approx::generate_WT_stack_approx", "Unable to open output file " + fname, 1);
+        ofile.precision(16);
+
+        ofile << kx.size() << " " << ky.size() << " "
+              << WT_full_slice->z_min << " "
+              << WT_full_slice->z_max
+              << endl;
+
+        for (size_t i=0; i<kx.size(); i++)
+            ofile << kx[i] << " ";
+        ofile << endl;
+
+        for (size_t i=0; i<ky.size(); i++)
+            ofile << ky[i] << " ";
+        ofile << endl;
+
+        for (size_t i=0; i<ky.size(); i++)
+        {
+            for (size_t j=0; j<kx.size(); j++)
+                ofile << k2int[i][j] << " ";
+            ofile << endl;
+        }
+
+        ofile.close();
+        k2int.clear();
+    }
+
+    kx.clear();
+    ky.clear();
+}
+
+//============================================================================//
+// Spline+Stack Loaders
+void T2_approx::load_WT_approx_spline(string fname, bool force)
+{
+    if (generated_WT_approx_slice && !force) return;
+
+    if (generated_WT_approx_slice)
+        delete WT_approx_slice;
+
+    generated_WT_approx_slice = true;
+    if (fname == "-1")
+        fname = int_var.WT_approx_slice_fname;
+    WT_approx_slice = new WT_slice(fname);
+}
+
+void T2_approx::load_WT_approx_stack(string fname, bool force)
+{
+    if (generated_WT_approx_stack && !force) return;
+
+    if (generated_WT_approx_stack && force)
+        delete WT_approx_stack;
+
+    generated_WT_approx_stack = true;
+    if (fname == "-1")
+        fname = int_var.WT_approx_stack_fname;
+    WT_approx_stack = new interpolation_stack<WT_slice>(fname);
+}
+
+void T2_approx::load_WT_full_spline(string fname, bool force)
+{
+    if (generated_WT_full_slice && !force) return;
+
+    if (generated_WT_full_slice)
+        delete WT_full_slice;
+
+    generated_WT_full_slice = true;
+    if (fname == "-1")
+        fname = int_var.WT_full_slice_fname;
+    WT_full_slice = new WT_slice(fname);
+}
+
+void T2_approx::load_WT_full_stack(string fname, bool force)
+{
+    if (generated_WT_full_stack && !force) return;
+
+    if (generated_WT_full_stack && force)
+        delete WT_full_stack;
+
+    generated_WT_full_stack = true;
+    if (fname == "-1")
+        fname = int_var.WT_full_stack_fname;
+    WT_full_stack = new interpolation_stack<WT_slice>(fname);
+}
+
+void T2_approx::load_k2int_approx_spline(string fname, bool force)
+{
+    if (generated_k2int_approx_slice && !force) return;
+
+    if (generated_k2int_approx_slice && force)
+        delete k2int_approx_slice;
+
+    generated_k2int_approx_slice = true;
+
+    if (fname == "-1")
+        fname = int_var.k2int_approx_slice_fname;
+
+    k2int_approx_slice = new k2int_slice(fname);
+}
+
+void T2_approx::load_k2int_approx_stack(string fname, bool force)
+{
+    if (generated_k2int_approx_stack && !force) return;
+
+    if (generated_k2int_approx_stack && force)
+        delete k2int_approx_stack;
+
+    generated_k2int_approx_stack = true;
+    if (fname == "-1")
+        fname = int_var.k2int_approx_stack_fname;
+    k2int_approx_stack = new interpolation_stack<k2int_slice>(fname);
+}
+
+void T2_approx::load_k2int_full_spline(string fname, bool force)
+{
+    if (generated_k2int_full_slice && !force) return;
+
+    if (generated_k2int_full_slice && force)
+        delete k2int_full_slice;
+
+    generated_k2int_full_slice = true;
+
+    if (fname == "-1")
+        fname = int_var.k2int_full_slice_fname;
+
+    k2int_full_slice = new k2int_slice(fname);
+}
+
+void T2_approx::load_k2int_full_stack(string fname, bool force)
+{
+    if (generated_k2int_full_stack && !force) return;
+
+    if (generated_k2int_full_stack && force)
+        delete k2int_full_stack;
+
+    generated_k2int_full_stack = true;
+    if (fname == "-1")
+        fname = int_var.k2int_full_stack_fname;
+    k2int_full_stack = new interpolation_stack<k2int_slice>(fname);
 }
 
 //============================================================================//
@@ -716,76 +935,36 @@ double T2_approx::rs_spl(double z)
     return exp(calc_spline_JC(log(1.0/(1.0+z)), mem_index_rs));
 }
 
-double T2_approx::T2_full_spl(double k, double z)
+double T2_approx::WT_approx_spl(double k1, double k2)
 {
-    double lnk=log(k);
-    double lnz=log(z);
-
-    if (k <= int_var.WT_kmin*(1.0+1.0e-6)) lnk=log(int_var.WT_kmin*(1.0+1.0e-6));
-    else if (k >= int_var.WT_kmax*(1.0-1.0e-6)) return 0.0;
-
-    // interpolate result
-    long unsigned int j_mem=0;
-    locate_JC(&T2_spl_lnk[0], T2_spl_lnk.size(), lnk, &j_mem);
-    //if (lnz >= get<0>(T2_spl_z_lims[j_mem]) || lnz <= get<1>(T2_spl_z_lims[j_mem])) return 0.0;
-
-    int nint=4;
-    vector<double> lka(nint), T2(nint);
-    while(j_mem>=T2_spl_lnk.size()-nint) j_mem--;
-
-    for(int k=0; k<nint; k++)
-    {
-        lka[k]=T2_spl_lnk[k+j_mem];
-        if (lnz >= get<0>(T2_spl_z_lims[k+j_mem]) || lnz <= get<1>(T2_spl_z_lims[k+j_mem]))
-            T2[k] = 0;
-        else
-            T2[k] = calc_spline_JC(lnz, mem_indices_T2[k+j_mem]);
-    }
-
-    double y, dy;
-    polint_JC(&lka[0], &T2[0], nint, lnk, nint-1, &y, &dy);
-
-    return y;
-}
-
-double T2_approx::WT_spl(double k1, double k2)
-{
-    if (int_var.zmin < int_var.WT_zmin && int_var.zmax < int_var.WT_zmax)
+    if (int_var.zmin <= int_var.WT_zmin && int_var.zmax >= int_var.WT_zmax)
         return WT_approx_slice->eval(k1, k2);
 
     return WT_approx_stack->eval(k1, k2, int_var.zmin, int_var.zmax);
 }
 
-double T2_approx::k2int_spl(double k, double k1)
+double T2_approx::WT_full_spl(double k1, double k2)
 {
-    double lnk=log(k);
-    double lnk1=log(k1);
+    if (int_var.zmin <= int_var.WT_zmin && int_var.zmax >= int_var.WT_zmax)
+        return WT_full_slice->eval(k1, k2);
 
-    // make sure not to run out of boundaries
-    if(k <= int_var.WT_kmin*(1.0+1.0e-6)) lnk=log(int_var.WT_kmin*(1.0+1.0e-6));
-    else if(k >= int_var.WT_kmax*(1.0-1.0e-6) ) lnk=log(int_var.WT_kmax*(1.0-1.0e-6));
+    return WT_full_stack->eval(k1, k2, int_var.zmin, int_var.zmax);
+}
 
-    if(k1 <= int_var.WT_kmin*(1.0+1.0e-6)) lnk1=log(int_var.WT_kmin*(1.0+1.0e-6));
-    else if(k1 >= int_var.WT_kmax*(1.0-1.0e-6) ) lnk1=log(int_var.WT_kmax*(1.0-1.0e-6));
+double T2_approx::k2int_approx_spl(double k, double k1)
+{
+    if (int_var.zmin <= int_var.WT_zmin && int_var.zmax >= int_var.WT_zmax)
+        return k2int_approx_slice->eval(k, k1);
 
-    // interpolate result
-    long unsigned int j_mem=0;
-    locate_JC(&k2int_spl_lnkx[0], k2int_spl_lnkx.size(), lnk, &j_mem);
+    return k2int_approx_stack->eval(k, k1, int_var.zmin, int_var.zmax);
+}
 
-    int nint=4;
-    vector<double> lka(nint), Wa(nint);
-    while(j_mem>=k2int_spl_lnkx.size()-nint) j_mem--;
+double T2_approx::k2int_full_spl(double k, double k1)
+{
+    if (int_var.zmin <= int_var.WT_zmin && int_var.zmax >= int_var.WT_zmax)
+        return k2int_full_slice->eval(k, k1);
 
-    for(int k=0; k<nint; k++)
-    {
-        lka[k]=k2int_spl_lnkx[k+j_mem];
-        Wa[k]=calc_spline_JC(lnk1, mem_indices_k2int[k+j_mem]);
-    }
-
-    double y, dy;
-    polint_JC(&lka[0], &Wa[0], nint, lnk, nint-1, &y, &dy);
-
-    return y;
+    return k2int_full_stack->eval(k, k1, int_var.zmin, int_var.zmax);
 }
 
 //============================================================================//
@@ -800,7 +979,7 @@ double T2_approx::G_T(double z)
     return (3.0-J_bb(z))/4.0;
 }
 
-double T2_approx::theta_2(double k, double z)
+double T2_approx::theta_2_slow(double k, double z)
 {
     double f_nu_0 = (cosm_ptr->Get_O_rel()-cosm_ptr->Get_O_g())/cosm_ptr->Get_O_rel();
     double D = 1.0/(1.0+4.0/15.0*f_nu_0);
@@ -809,7 +988,7 @@ double T2_approx::theta_2(double k, double z)
     return 8.0/15.0*(1.0+z)*k*D*const_cl/const_Mpc/cosm_ptr->dtau_C_dz(z)/cosm_ptr->dz_dt(z)/pow(3.0, 0.5)*sin(k*rs)*exp(-pow(k/kD_spl(z), 2.0));
 }
 
-double T2_approx::theta2_2_approx(double k1, double k2, double z)
+double T2_approx::theta2_2(double k1, double k2, double z)
 {
     double f_nu_0 = (cosm_ptr->Get_O_rel()-cosm_ptr->Get_O_g())/cosm_ptr->Get_O_rel();
     double D = 1.0/(1.0+4.0/15.0*f_nu_0);
@@ -846,7 +1025,7 @@ double T2_approx::window_T_approx(double k1, double k2, double z, double zmax)
         double k2 = obj->int_var.WT_k2;
         double fac = -15.0*obj->cosm_ptr->dtau_C_dz(z);
 
-        return fac*obj->G_T(z)*obj->theta2_2_approx(k1, k2, z)*z;
+        return fac*obj->G_T(z)*obj->theta2_2(k1, k2, z)*z;
     };
 
     rval = 0.0;
@@ -854,48 +1033,7 @@ double T2_approx::window_T_approx(double k1, double k2, double z, double zmax)
     return rval;
 }
 
-double T2_approx::window_T_full(double k1, double k2, double z, double zmax)
-{
-    int_var.WT_k1 = min(k1, k2);
-    int_var.WT_k2 = max(k1, k2);
-    k1 = int_var.WT_k1;
-    k2 = int_var.WT_k2;
-
-    auto zk1 = full_aniso_z_range(k1, cosm_ptr, params);
-    auto zk2 = full_aniso_z_range(k2, cosm_ptr, params);
-    double zh = min(get<0>(zk1), get<0>(zk2));
-    double zl = max(get<1>(zk1), get<1>(zk2));
-
-    // [TODO] [TKITE] Fix z space selection
-
-    // Monopole dominates for ~1/2 of life
-    //zh = zh - exp(log(zh) - log(zl) );
-
-    zl = min(z_from_kD_Mpc(k1, params), z_from_kD_Mpc(k2, params))/50.0;
-    zh = max(z_from_kD_Mpc(k1, params), z_from_kD_Mpc(k2, params))*50.0;
-
-    zh = min(zh, zmax);
-    zl = max(zl, z);
-
-    auto integrand = [](double logz, void *pars)
-    {
-        T2_approx *obj = (T2_approx *)pars;
-
-        double z = exp(logz);
-        double k1 = obj->int_var.WT_k1;
-        double k2 = obj->int_var.WT_k2;
-        double fac = -15.0*obj->cosm_ptr->dtau_C_dz(z);
-
-        return fac*obj->G_T(z)*obj->T2_full_spl(k1, z)*obj->T2_full_spl(k2, z)*z;
-    };
-
-    double rval = 0.0;
-    int neval = 0;
-    Integrate_using_Chebyshev(log(zl), log(zh), -int_var.int_power, 1.0, 1.0, integrand, this, &neval, &rval);
-    return rval;
-}
-
-double T2_approx::k2_integral()
+double T2_approx::k2_approx_integral()
 {
     auto integrand_k2 = [](double logk, void *pars)
     {
@@ -909,7 +1047,36 @@ double T2_approx::k2_integral()
 
         double fac = k1*k1/(k2*k3);
 
-        return fac*pow(obj->WT_spl(k1, k2), 2.0);
+        return fac*pow(obj->WT_approx_spl(k1, k2), 2.0);
+    };
+
+    double k1 = int_var.k1;
+    double k3 = int_var.k3;
+    double kmin=fabs(k1-k3), kmax=k1+k3;
+
+    if (kmin == 0) return 0.0;
+
+    double rval = 0.0;
+    int neval = 0;
+    Integrate_using_Chebyshev(log(kmin), log(kmax), -int_var.int_power, 1.0, 1.0, integrand_k2, this, &neval, &rval);
+    return 0.5*rval;
+}
+
+double T2_approx::k2_full_integral()
+{
+    auto integrand_k2 = [](double logk, void *pars)
+    {
+        T2_approx *obj = (T2_approx *)pars;
+
+        double k1 = obj->int_var.k1;
+        double k2 = exp(logk);
+        double k3 = obj->int_var.k3;
+
+        obj->int_var.k2 = k2;
+
+        double fac = k1*k1/(k2*k3);
+
+        return fac*pow(obj->WT_full_spl(k1, k2), 2.0);
     };
 
     double k1 = int_var.k1;
@@ -930,6 +1097,8 @@ double T2_approx::k2_integral()
 
 double T2_approx::P_T_approx(double k)
 {
+    load_k2int_approx_stack();
+
     int_var.k3 = k;
 
     auto integrand_k1 = [](double logk, void *pars)
@@ -939,97 +1108,39 @@ double T2_approx::P_T_approx(double k)
         double k1 = exp(logk);
         obj->int_var.k1 = k1;
 
-        return obj->k2int_spl(obj->int_var.k3, k1)/(k1*k1*k1);
+        return obj->k2int_approx_spl(obj->int_var.k3, k1)/(k1*k1*k1);
     };
 
     return 4.0*PI*PI*patterson_in_regs(log(int_var.WT_kmin), log(int_var.WT_kmax), 1.0e-5, 1.0e-200, integrand_k1, this, 200, 0);
 }
 
-
-//============================================================================//
-// Full integrated quantities
-/*
-vector<double> T2_approx::window_T_full(double k1, double k2, vector<double> zs, double zmax)
+double T2_approx::P_T_full(double k)
 {
-    auto zk1 = full_aniso_z_range(k1, cosm_ptr, params);
-    auto zk2 = full_aniso_z_range(k2, cosm_ptr, params);
-    double zh = max(get<0>(zk1), get<0>(zk2));
-    double zl = min(get<1>(zk1), get<1>(zk2));
+    load_k2int_full_stack();
 
-    vector<double> zvec(params->zpts);
-    vector<Aniso_solution_data> sol_data_k1;
-    vector<Aniso_solution_data> sol_data_k2;
-    vector<double> theta_2_k1;
-    vector<double> theta_2_k2;
-    init_xarr(zh, zl, &zvec[0], params->zpts, 1, 0);
+    int_var.k3 = k;
 
-    aniso_solver->set_k(k1);
-    aniso_solver->solve_anisotropy(zvec, &sol_data_k1);
-
-    if (k2 != k1)
+    auto integrand_k1 = [](double logk, void *pars)
     {
-        aniso_solver->set_k(k2);
-        aniso_solver->solve_anisotropy(zvec, &sol_data_k2);
-    }
-    else
-    {
-        sol_data_k2 = sol_data_k1;
-    }
+        T2_approx *obj = (T2_approx *)pars;
 
-    for (int i=0; i<params->zpts; i++)
-    {
-        theta_2_k1.push_back(sol_data_k1[i].get_Theta(2));
-        theta_2_k2.push_back(sol_data_k2[i].get_Theta(2));
-    }
+        double k1 = exp(logk);
+        obj->int_var.k1 = k1;
 
-    sol_data_k1.clear();
-    sol_data_k2.clear();
+        return obj->k2int_full_spl(obj->int_var.k3, k1)/(k1*k1*k1);
+    };
 
-    vector<double> integrand(params->zpts);
-    for (int i=0; i<params->zpts; i++)
-        integrand[i] = 15.0*cosm_ptr->dtau_C_dz(zvec[i])*G_T(zvec[i])*theta_2_k1[i]*theta_2_k2[i];
-
-    vector<double> rval(zs.size());
-    for (size_t i=0; i<zs.size(); i++)
-        rval[i] = simple_integrate(zvec, integrand, zs[i], zmax);
-
-    zvec.clear();
-    integrand.clear();
-    theta_2_k1.clear();
-    theta_2_k2.clear();
-    return rval;
+    return 4.0*PI*PI*patterson_in_regs(log(int_var.WT_kmin), log(int_var.WT_kmax), 1.0e-5, 1.0e-200, integrand_k1, this, 200, 0);
 }
-
-vector<vector<double>> T2_approx::window_T_full_parallel(vector<double> kvec1, vector<double> kvec2, vector<double> zs, double zmax)
-{
-    vector<vector<double>> rval(kvec1.size());
-
-    T2_approx* solvers = new T2_approx[omp_get_max_threads()];
-    for (int i=0; i<omp_get_max_threads(); i++)
-        solvers[i].init(params, cosm_ptr);
-
-#ifdef OPENMP_ACTIVATED
-#pragma omp parallel for default(none), schedule(guided) \
-        shared(cout, solvers, rval, kvec1, kvec2, zs, zmax)
-#endif
-    for (size_t i=0; i<kvec1.size(); i++)
-    {
-        rval[i] = solvers[omp_get_thread_num()].window_T_full(kvec1[i], kvec2[i], zs, zmax);
-    }
-    delete[] solvers;
-    return rval;
-}
-*/
 
 //============================================================================//
 // Output functions
 void T2_approx::debug_output(string name)
 {
-    load_WT_spline();
-    load_T2_spline();
+    load_WT_approx_spline();
 
     ofstream ofile;
-    string fname = params->path + name + params->addname + ".dat";
+    string fname = params->path + name + params->addname;
 
     ofile.open(fname.c_str());
     if(!ofile) throw_error("T2_approx::debug_output", "Unable to open output file " + fname, 1);
@@ -1054,7 +1165,6 @@ void T2_approx::debug_output(string name)
           << " " << "\\frac{1}{\\dot{\\tau}aH}"
           << " " << "\\mathcal{T}^{\\rm\\,Approx}_2"
           << " " << "\\mathcal{T}^{\\rm\\,Full}_2"
-          << " " << "\\mathcal{T}^{\\rm\\,spl}_2"
           << endl;
     for (size_t i=0; i<n_eval; i++)
     {
@@ -1065,9 +1175,8 @@ void T2_approx::debug_output(string name)
               << " " << J_bb(z_eval)
               << " " << G_T(z_eval)
               << " " << 1.0/cosm_ptr->dtau_C_dz(z_eval)/(1.0+z_eval)/(1.0+z_eval)
-              << " " << theta_2(k_eval, z_eval)
+              << " " << theta_2_slow(k_eval, z_eval)
               << " " << sol_data[i].get_Theta(2)
-              << " " << T2_full_spl(k_eval, z_eval)
               << endl;
     }
 
@@ -1076,98 +1185,67 @@ void T2_approx::debug_output(string name)
     return;
 }
 
-void T2_approx::window_samek_approx_output(string name)
+void T2_approx::spline_validation(string name)
 {
-    load_WT_spline();
+    load_WT_approx_spline();
+    load_WT_approx_stack();
 
     ofstream ofile;
-    string fname = params->path + name + params->addname + ".dat";
+    string fname = params->path + name + params->addname;
 
     ofile.open(fname.c_str());
-    if(!ofile) throw_error("T2_approx::window_samek_output", "Unable to open output file " + fname, 1);
+    if(!ofile) throw_error("T2_approx::spline_validation", "Unable to open output file " + fname, 1);
     ofile.precision(16);
 
-    size_t n_eval = params->kpts;
-    vector<double> kvec(n_eval);
-    init_xarr(params->kmin, params->kmax, &kvec[0], n_eval, 1, 0);
+    size_t n_eval = 10;
+    vector<double> zvec(n_eval);
+    vector<double> k1vec(n_eval);
+    vector<double> dkvec(n_eval);
+    init_xarr(int_var.WT_zmin, int_var.WT_zmax*0.1, &zvec[0], n_eval, 1, 0);
+    init_xarr(int_var.WT_kmin, int_var.WT_kmax, &k1vec[0], n_eval, 1, 0);
+    init_xarr(int_var.WT_dkmin, int_var.WT_dkmax, &dkvec[0], n_eval, 1, 0);
 
-    ofile << "# k\\,\\,[{\\rm\\,Mpc}^{-1}]"
-          << " " << "W_{T,\\,{\\rm\\,No\\,}\\nu}^{z_=10^3}"
-          << " " << "W_{T,\\,{\\rm\\,No\\,}\\nu}^{z_=10^4}"
-          << " " << "W_{T,\\,{\\rm\\,No\\,}\\nu}^{z_=10^5}"
-          << " " << "W_{T,\\,{\\rm\\,No\\,}\\nu}^{z_=10^6}"
-          << " " << "W_{T,\\,{\\rm\\,No\\,}\\nu}^{z_=10^7}"
-          << " " << "W_T^{z_=10^3}"
-          << " " << "W_T^{z_=10^4}"
-          << " " << "W_T^{z_=10^5}"
-          << " " << "W_T^{z_=10^6}"
-          << " " << "W_T^{z_=10^7}"
+    ofile << "# k"
+          << " " << "dk"
+          << " " << "zmax"
+          << " " << "WT_full"
+          << " " << "WT_spl"
+          << " " << "\\Delta"
+          << " " << "\\%"
           << endl;
-    for (size_t i=0; i<n_eval; i++)
+    for (size_t i=0; i<n_eval*n_eval*n_eval; i++)
     {
-        double k_eval = kvec[i];
-        ofile << k_eval;
-        nu_kD = false;
-        ofile << " " << WT_spl(k_eval, k_eval)
-              << " " << WT_spl(k_eval, k_eval)
-              << " " << WT_spl(k_eval, k_eval)
-              << " " << WT_spl(k_eval, k_eval)
-              << " " << WT_spl(k_eval, k_eval);
-        nu_kD = true;
-        ofile << " " << WT_spl(k_eval, k_eval)
-              << " " << WT_spl(k_eval, k_eval)
-              << " " << WT_spl(k_eval, k_eval)
-              << " " << WT_spl(k_eval, k_eval)
-              << " " << WT_spl(k_eval, k_eval)
+        size_t k1i, dki, zi;
+        double k1, dk, z, full_calc, spl_calc, diff, perc;
+
+        k1i = i / (n_eval*n_eval);
+        dki = (i / n_eval) % n_eval;
+        zi = i % n_eval;
+
+        k1 = k1vec[k1i];
+        dk = dkvec[dki];
+        z = zvec[zi];
+
+        int_var.zmin = z;
+        int_var.zmax = int_var.WT_zmax;
+        full_calc = window_T_approx(k1, k1+dk*k1, int_var.zmin, int_var.zmax);
+        spl_calc = WT_approx_spl(k1, k1+dk*k1);
+
+        diff = abs(full_calc - spl_calc);
+        perc = 0.0;
+        if (diff > 1e-10)
+            perc = 100.0*diff/full_calc;
+
+        ofile << k1
+              << " " << dk
+              << " " << z
+              << " " << full_calc
+              << " " << spl_calc
+              << " " << diff
+              << " " << perc
               << endl;
-        cout << 100.0*i/n_eval << "%" << endl;
-    }
 
-    ofile.close();
-    return;
-}
-
-void T2_approx::window_mixk_approx_output(string name)
-{
-    load_WT_spline();
-
-    ofstream ofile;
-    string fname = params->path + name + params->addname + ".dat";
-
-    ofile.open(fname.c_str());
-    if(!ofile) throw_error("T2_approx::window_mixk_approx_output", "Unable to open output file " + fname, 1);
-    ofile.precision(16);
-
-    size_t n_eval = params->kpts;
-    vector<double> kvec(n_eval);
-    init_xarr(params->kmin, params->kmax, &kvec[0], n_eval, 1, 0);
-
-    ofile << "# k\\,\\,[{\\rm\\,Mpc}^{-1}]"
-          << " \\Delta\\,k/k=0"
-          << " \\Delta\\,k/k=10^{-5}"
-          << " \\Delta\\,k/k=10^{-4}"
-          << " \\Delta\\,k/k=10^{-3}"
-          << " \\Delta\\,k/k=5\\times10^{-3}"
-          << " \\Delta\\,k/k=10^{-2}"
-          << " \\Delta\\,k/k=5\\times10^{-2}"
-          << " \\Delta\\,k/k=10^{-1}"
-          << " \\Delta\\,k/k=1"
-          << endl;
-
-    for (size_t i=0; i<n_eval; i++)
-    {
-        double k_eval = kvec[i];
-        ofile << k_eval
-              << " " << WT_spl(k_eval, k_eval*(1.0 + 0.0)   )
-              << " " << WT_spl(k_eval, k_eval*(1.0 + 1.0e-5))
-              << " " << WT_spl(k_eval, k_eval*(1.0 + 1.0e-4))
-              << " " << WT_spl(k_eval, k_eval*(1.0 + 1.0e-3))
-              << " " << WT_spl(k_eval, k_eval*(1.0 + 5.0e-3))
-              << " " << WT_spl(k_eval, k_eval*(1.0 + 1.0e-2))
-              << " " << WT_spl(k_eval, k_eval*(1.0 + 5.0e-2))
-              << " " << WT_spl(k_eval, k_eval*(1.0 + 1.0e-1))
-              << " " << WT_spl(k_eval, k_eval*(1.0 + 1.0)   )
-              << endl;
+        cout << 100.0*i/n_eval/n_eval/n_eval << "%" << endl;
     }
 
     ofile.close();
@@ -1176,9 +1254,13 @@ void T2_approx::window_mixk_approx_output(string name)
 
 void T2_approx::PT_output(string name)
 {
+    load_WT_approx_spline();
+    load_WT_approx_stack();
+    load_WT_full_spline();
+    load_WT_full_stack();
 
     ofstream ofile;
-    string fname = params->path + name + params->addname + ".dat";
+    string fname = params->path + name + params->addname;
 
     ofile.open(fname.c_str());
     if(!ofile) throw_error("T2_approx::PT_output", "Unable to open output file " + fname, 1);
@@ -1186,31 +1268,35 @@ void T2_approx::PT_output(string name)
 
     size_t n_eval = params->kpts;
     vector<double> kvec(n_eval);
-    vector<double> zmins{1.0e4, 1.0e5, 1.0e6, 1.0e7};
-    vector<vector<double>> rval(zmins.size());
+    vector<double> zmins{1.0e4, 1.0e5, 1.0e6, 1.0e7, 1.0e8};
+    vector<vector<double>> rval(zmins.size()-1);
     init_xarr(params->kmin, params->kmax, &kvec[0], n_eval, 1, 0);
 
-    for (size_t i=0; i<zmins.size(); i++)
+    for (size_t i=1; i<zmins.size(); i++)
     {
-        int_var.zmin = zmins[i];
-        generate_k2int_spline(100, 100);
-        load_k2int_spline(int_var.k2_fname, true);
+        int_var.zmin = zmins[i-1];
+        int_var.zmax = zmins[i];
         for (size_t j=0; j<kvec.size(); j++)
-            rval[i].push_back(P_T_approx(kvec[j]));
+        {
+            rval[i-1].push_back(P_T_approx(kvec[j]));
+            cout << 100.0*(i-1)/(zmins.size()-1) << "%; "
+                 << 100.0*(j+1)/kvec.size() << "%"
+                 << endl;
+        }
     }
 
     ofile << "# k\\,\\,[{\\rm\\,Mpc}^{-1}]"
-          << " " << "\\mathcal{P}^{(2)}_T(k)\\,\\,z=10^4"
-          << " " << "\\mathcal{P}^{(2)}_T(k)\\,\\,z=10^5"
-          << " " << "\\mathcal{P}^{(2)}_T(k)\\,\\,z=10^6"
-          << " " << "\\mathcal{P}^{(2)}_T(k)\\,\\,z=10^7"
+          << " " << "\\mathcal{P}^{(2)}_T(k)\\,\\,z=10^4-10^5"
+          << " " << "\\mathcal{P}^{(2)}_T(k)\\,\\,z=10^5-10^6"
+          << " " << "\\mathcal{P}^{(2)}_T(k)\\,\\,z=10^6-10^7"
+          << " " << "\\mathcal{P}^{(2)}_T(k)\\,\\,z=10^7-10^8"
           << endl;
 
-    for (size_t i=0; i<n_eval; i++)
+    for (size_t i=0; i<kvec.size(); i++)
     {
         double k_eval = kvec[i];
         ofile << k_eval;
-        for (size_t j=0; j<zmins.size(); j++)
+        for (size_t j=0; j<rval.size(); j++)
             ofile << " " << rval[j][i];
         ofile << endl;
     }

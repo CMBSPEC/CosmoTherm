@@ -38,10 +38,11 @@
 #include "routines.h"
 #include "parser.h"
 #include "Cosmos.h"
-#include "Anisotropies.h"
+#include "Anisotropies.hpp"
 #include "GW_evolution.h"
-#include "T2_approx.h"
+#include "T2_approx.hpp"
 #include "Integration_routines.h"
+#include "freq_hierarchy.hpp"
 
 #define CosmoThermVersion "CosmoTherm v2.0"
 
@@ -630,6 +631,8 @@ int main(int narg, char *args[])
     //=======================================================================================
     else if(parameters.runmode=="Aniso_sing")
     {
+        cosmos.output_json(parameters.path + "cosmos");
+
         print_message(" Starting perturbation computation");
         parameters.path+="Aniso.";
 
@@ -652,10 +655,74 @@ int main(int narg, char *args[])
 
         output_controller->perform_k_integration();
         output_controller->k_integrated_outputs();
-        output_controller->z_integrated_outputs();
         output_controller->create_output_json();
 
         delete output_controller;
+    }
+
+    else if(parameters.runmode=="Aniso_window")
+    {
+        print_message(" Starting perturbation computation");
+
+        parameters.path+="Aniso.";
+
+        vector<double> kvals(parameters.kpts);
+        init_xarr(parameters.kmin, parameters.kmax, &kvals[0], kvals.size(), 1, 0);
+        vector<double> y_window(kvals.size());
+        vector<double> mu_window(kvals.size());
+        vector<double> T_window(kvals.size());
+
+        Anisotropies* Aniso_solvers = new Anisotropies[omp_get_max_threads()];
+        for (int i=0; i<omp_get_max_threads(); i++)
+        {
+            Aniso_solvers[i].init(&parameters, &cosmos);
+            Aniso_solvers[i].set_power_spectrum(0.96, 0.0, 0.05, 1.0);
+        }
+
+
+#ifdef OPENMP_ACTIVATED
+#pragma omp parallel for default(none), schedule(guided), \
+        shared(cout, Aniso_solvers, kvals, y_window ,mu_window ,T_window, parameters, cosmos)
+#endif
+            for (size_t i=0; i<kvals.size(); i++)
+            {
+                Anisotropies* Aniso = &Aniso_solvers[omp_get_thread_num()];
+                Aniso->set_k(kvals[i]);
+
+                vector<double> zvec;
+                zvec.resize(parameters.zpts);
+                auto zs = full_aniso_z_range(kvals[i], &cosmos, &parameters);
+                init_xarr(get<0>(zs), get<1>(zs), &zvec[0], parameters.zpts, 1, 0);
+
+                vector<Aniso_solution_data> solution_data;
+                Aniso->solve_anisotropy(zvec, &solution_data);
+
+                Aniso_sing_controller *output_controller = new Aniso_sing_controller(&parameters, &cosmos, solution_data);
+                y_window[i] = output_controller->get_y_window();
+                mu_window[i] = output_controller->get_mu_window();
+                T_window[i] = output_controller->get_T_window();
+                delete output_controller;
+    	}
+
+        delete[] Aniso_solvers;
+
+        ofstream ofile;
+        string fname = parameters.path + parameters.addname + ".dat";
+
+        ofile.open(fname.c_str());
+        if(!ofile) throw_error("CosmoTherm", "Unable to open output file " + fname, 1);
+        ofile.precision(16);
+
+        ofile << "# k\\,[Mpc^{-1}] W_{y} W_{\\mu} W_{T}" << endl;
+        for (int i=0; i<parameters.kpts; i++)
+        {
+            ofile << kvals[i] << " "
+                  << y_window[i] << " "
+                  << mu_window[i] << " "
+                  << T_window[i] << endl;
+        }
+
+        ofile.close();
     }
 
     else if(parameters.runmode=="Aniso_approx")
@@ -743,21 +810,64 @@ int main(int narg, char *args[])
 
         T2_approx *T2_obj = new T2_approx(&parameters, &cosmos);
 
+        //cosmos.output_json(parameters.path + "cosmos");
+
         //T2_obj->load_WT_spline("Anisotropy_Module/T2_Module/spline_data/WT_spline_full.dat");
         //T2_obj->load_WT_spline("Anisotropy_Module/T2_Module/spline_data/WT_spline_approx.dat");
 
-        //T2_obj->generate_T2_full_spline(20000, 512);
-        //T2_obj->generate_WT_approx_spline(256, 256);
-        //T2_obj->generate_WT_full_spline(256, 256);
-        //T2_obj->generate_k2int_spline(256, 256);
+        //T2_obj->generate_WT_approx_spline(256, 256, "Anisotropy_Module/T2_Module/spline_data/WT_spline_approx_cutoff.dat");
+        //T2_obj->generate_WT_full_spline(100, 100);
+        //T2_obj->generate_WT_stack_approx(100, 100, 100);
+        //T2_obj->generate_WT_stack_full(100, 100, 100, "Anisotropy_Module/T2_Module/spline_data/WTstack_full/");
 
-        //T2_obj->generate_WTstack_approx(100, 100, 100, "Anisotropy_Module/T2_Module/spline_data/WTstack_approx/");
-        //T2_obj->generate_WTstack_full(100, 100, 100, "Anisotropy_Module/T2_Module/spline_data/WTstack_full/");
+        //T2_obj->generate_k2int_approx_spline(256, 256);
+        //T2_obj->generate_k2int_full_spline(100, 100);
+        //T2_obj->generate_k2int_approx_stack(100, 100);
+        //T2_obj->generate_k2int_full_stack(100, 100);
 
         //T2_obj->debug_output("debug.");
-        //T2_obj->PT_output("PT_approx.");
+        //T2_obj->PT_output("PT_deltas_full");
+        T2_obj->spline_validation("spline_validation");
 
         delete T2_obj;
+    }
+
+    //=======================================================================================
+    else if(parameters.runmode=="Freq_hierarchy_final_state")
+    {
+        parameters.path+="FH.";
+
+        FH_finalstate_recorder final_state_recorder{"outputs/freq_hierarchy/final_state.dat"};
+
+        size_t pts {64};
+        vector<double> gauss_means( pts );
+        init_xarr(1e7, 2e3, &gauss_means[0], pts, 1, 0);
+
+        #ifdef OPENMP_ACTIVATED
+        #pragma omp parallel for default(none), schedule(guided), \
+            shared(final_state_recorder, pts, gauss_means, cosmos)
+        #endif
+        for (size_t i=0; i<pts; ++i)
+        {
+            Freq_solver solver{ &cosmos, new Gaussian_heating{1e-5, gauss_means[i], 0.01*gauss_means[i]} };
+
+            #ifdef OPENMP_ACTIVATED
+            #pragma omp critical
+            #endif
+            final_state_recorder.add_subject(&solver, gauss_means[i]);
+
+            solver.solve_system(gauss_means[i]*1.1, gauss_means[i]*0.9, 100000);
+        }
+    }
+
+    else if(parameters.runmode=="Freq_hierarchy_sing")
+    {
+        parameters.path+="FH.";
+
+        Freq_solver solver{ &cosmos, new Approx_acoustic_heating(&parameters, &cosmos) };
+        FH_screen_update screen_print{ &solver };
+        FH_file_recorder file_make{ &solver, "outputs/freq_hierarchy/sac_run.dat" };
+        solver.solve_system(1.0e7, 1.0e2, 50000);
     }
 
     /*
