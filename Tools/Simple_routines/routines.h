@@ -20,6 +20,7 @@
 #include <vector>
 #include <complex>
 #include <tuple>
+#include <functional>
 
 using namespace std;
 
@@ -238,6 +239,36 @@ double chebyshev_in_regs(double a, double b, int power,
 
 double chebyshev_in_regs_parallel(double a, double b, int power,
                                 double (*fptr)(double, void *p), void *p, int nregs, int mode);
+
+// ========================================================================== //
+// ============================== Interp Proxy ============================== //
+// ========================================================================== //
+
+class interp_1d
+{
+public:
+    virtual ~interp_1d() {};
+
+    virtual double evaluate(double) = 0;
+    double operator()(double x){ return evaluate(x); }
+};
+
+class gsl_interp_1d: public interp_1d
+{
+private:
+    int mem_index;
+    vector<double> x_data, y_data;
+
+    gsl_interp_1d(): mem_index{set_trivial_spline("gsl_interp_1d")} {};
+
+public:
+    gsl_interp_1d(vector<double>, vector<double>);
+    gsl_interp_1d(vector<double>, function<double(double)>);
+    gsl_interp_1d(double, double, int, function<double(double)>);
+    ~gsl_interp_1d() { free_spline_JC(mem_index); }
+
+    double evaluate(double);
+};
 
 // ========================================================================== //
 // =============================== Dict output ============================== //

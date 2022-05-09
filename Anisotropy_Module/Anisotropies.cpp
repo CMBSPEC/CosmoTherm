@@ -618,14 +618,12 @@ void Anisotropies::init_splines()
     int n_spline = 2000;
     vector<double> loga(n_spline);
     vector<double> eta(n_spline);
-    vector<double> kD(n_spline);
 
     init_xarr(log(1.0e-17), log(1.0), &loga[0], n_spline, 0, 0);
 
     for(int i=0; i<n_spline; i++)
     {
         double z=1.0/exp(loga[i])-1.0;
-        kD[i]=log(cosm_ptr->k_D(z));
         eta[i]=log(cosm_ptr->eta(z));
     }
 
@@ -633,7 +631,6 @@ void Anisotropies::init_splines()
 
     loga.clear();
     eta.clear();
-    kD.clear();
 }
 
 void Anisotropies::set_k(double k_in)

@@ -25,6 +25,7 @@
 #include "routines.h"
 #include "Integration_routines.h"
 #include "Definitions.h"
+#include <functional>
 
 #ifdef OPENMP_ACTIVATED
 #include <omp.h>
@@ -1710,6 +1711,44 @@ double chebyshev_in_regs_parallel(double a, double b, int power,
     rval.clear();
     x_range.clear();
     return sum;
+}
+
+// ========================================================================== //
+// ============================== Interp Proxy ============================== //
+// ========================================================================== //
+
+
+gsl_interp_1d::gsl_interp_1d(vector<double> x_data, vector<double> y_data):
+gsl_interp_1d{}
+{
+    update_spline_coeffies_JC(mem_index, x_data.size(), &x_data[0], &y_data[0], "gsl_interp_1d");
+}
+
+gsl_interp_1d::gsl_interp_1d(vector<double> x_data, function<double(double)> func):
+gsl_interp_1d{}
+{
+    for (auto val : x_data)
+        y_data.push_back(func(val));
+
+    update_spline_coeffies_JC(mem_index, x_data.size(), &x_data[0], &y_data[0], "gsl_interp_1d");
+}
+
+gsl_interp_1d::gsl_interp_1d(double x_start, double x_end, int pts, function<double(double)> func):
+gsl_interp_1d{}
+{
+
+    x_data.resize(pts, 0.0);
+    init_xarr(x_start, x_end, &x_data[0], pts, 0, 0);
+
+    for (auto val : x_data)
+        y_data.push_back(func(val));
+
+    update_spline_coeffies_JC(mem_index, x_data.size(), &x_data[0], &y_data[0], "gsl_interp_1d");
+}
+
+double gsl_interp_1d::evaluate(double x)
+{
+    return calc_spline_JC(x, mem_index);
 }
 
 // ========================================================================== //
