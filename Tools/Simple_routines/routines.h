@@ -206,6 +206,8 @@ vector<size_t> arg_local_extrema(vector<double> x_vals, vector<double> y_vals);
 
 tuple<vector<double>, vector<double>> find_local_extrema(vector<double> x_vals, vector<double> y_vals);
 
+vector<double> apply_func(const vector<double>&, function<double(double)>);
+
 vector<double> log_arr(vector<double> my_arr);
 
 vector<double> log_abs_arr(vector<double> my_arr);

@@ -9,6 +9,7 @@
 #include <algorithm>
 
 #include "freq_hierarchy.hpp"
+#include "spectral_shapes.hpp"
 #include "routines.h"
 #include "Integration_routines.h"
 

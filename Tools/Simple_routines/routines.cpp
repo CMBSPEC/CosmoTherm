@@ -1436,6 +1436,14 @@ tuple<vector<double>, vector<double>> find_local_extrema(vector<double> x_vals, 
     return make_tuple(x_ext, y_ext);
 }
 
+vector<double> apply_func(const vector<double>& x, function<double(double)> func)
+{
+    vector<double> rval;
+    for (double val : x)
+        rval.push_back(func(val));
+    return rval;
+}
+
 vector<double> log_arr(vector<double> my_arr)
 {
     for (size_t i=0; i<my_arr.size(); i++)

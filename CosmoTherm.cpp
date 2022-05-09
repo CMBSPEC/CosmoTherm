@@ -42,6 +42,7 @@
 #include "GW_evolution.h"
 #include "T2_approx.hpp"
 #include "Integration_routines.h"
+#include "spectral_shapes.hpp"
 #include "freq_hierarchy.hpp"
 
 #define CosmoThermVersion "CosmoTherm v2.0"
@@ -863,6 +864,7 @@ int main(int narg, char *args[])
     else if(parameters.runmode=="Freq_hierarchy_sing")
     {
         parameters.path+="FH.";
+
 
         Freq_solver solver{ &cosmos, new Approx_acoustic_heating(&parameters, &cosmos) };
         FH_screen_update screen_print{ &solver };
