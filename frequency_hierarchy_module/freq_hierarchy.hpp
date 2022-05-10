@@ -18,6 +18,31 @@
 #include "Anisotropies.hpp"
 
 //============================================================================//
+// FH constants
+namespace FH_constants
+{
+    const double Gpl1 = 1.644934066848226;
+    const double Gpl2 = 2.404113806319189;
+    const double Gpl3 = 6.493939402266829;
+    const double Gpl4 = 24.88626612344088;
+    const double Gpl5 = 122.0811674381339;
+
+    const double kappa_rho_c = 8*Gpl1/Gpl2 - 9*Gpl2/Gpl3;
+    const double gamma_N = 4/Gpl2/kappa_rho_c;
+    const double gamma_rho = 3/kappa_rho_c;
+}
+
+//============================================================================//
+// Forward declarations
+double get_x_crit(const double& z);
+
+class heating_function; class No_heating; class Gaussian_heating; class Approx_acoustic_heating;
+class FH_ODE_def;
+class FH_Observer; class FH_Subject;
+class Freq_solver;
+class FH_screen_update; class FH_file_recorder; class FH_finalstate_recorder;
+
+//============================================================================//
 // Heating functions (implemented using the 'Strategy' design pattern)
 class Heating_function
 {
@@ -62,10 +87,111 @@ public:
 };
 
 //============================================================================//
+// ODE definitions (implemented using the 'Strategy' design pattern)
+
+/*
+Old set up
+double xc{ get_x_crit(z) };
+double theta_cmb{ cosm->ThetaCMB(z) };
+
+f[0] = heating->eval(z)/4.0/(-jacobian) - 4.0*theta_cmb*y;
+f[1] = gamma_rho*16.0*theta_cmb*y - gamma_N*xc*theta_cmb*mu;
+f[2] = gamma_N/gamma_rho/4.0*xc*theta_cmb*mu;
+
++ Partial
+*/
+
+class FH_ODE_def
+{
+protected:
+    friend Freq_solver;
+
+    ODE_solver::ODE_solver_Solution state{};
+    ODE_solver::ODE_solver_accuracies tolerance{};
+    int number_eqs;
+    int num_jac{ 1 };
+
+public:
+    FH_ODE_def(int neq): number_eqs{neq} { initial_setup(); };
+    virtual ~FH_ODE_def(){};
+
+    void initial_setup()
+    {
+        state.neq = tolerance.neq = number_eqs;
+        state.y.resize(number_eqs, 0.0); state.dy.resize(number_eqs, 0.0);
+        set_abs_tol(1.0e-30); set_rel_tol(1.0e-5);
+    }
+
+    void set_abs_tol(const double& tol) { tolerance.abs.resize(number_eqs, tol); }
+    void set_rel_tol(const double& tol) { tolerance.rel.resize(number_eqs, tol); }
+
+    vector<double> get_state() const
+    {
+        vector<double> rval{state.z};
+        for (double val : state.y)
+            rval.push_back(val);
+        return rval;
+    }
+
+    virtual void def_ODE(int, double, double*, double*, int) = 0;
+};
+
+// Template this?
+class y1_system: public FH_ODE_def
+{
+private:
+    Cosmos* cosm;
+    Heating_function* heating;
+public:
+    y1_system(Cosmos* cosm_ptr): FH_ODE_def{3}, cosm{cosm_ptr}, heating{new No_heating{}} { num_jac = 0; }
+    y1_system(Cosmos* cosm_ptr, Heating_function* heater): FH_ODE_def{3}, cosm{cosm_ptr}, heating{heater} {}
+    ~y1_system() { delete heating; }
+
+    void def_ODE(int, double, double*, double*, int);
+};
+
+class y3_system: public FH_ODE_def
+{
+private:
+    Cosmos* cosm;
+    Heating_function* heating;
+public:
+    y3_system(Cosmos* cosm_ptr): FH_ODE_def{5}, cosm{cosm_ptr}, heating{new No_heating{}} { num_jac = 0; }
+    y3_system(Cosmos* cosm_ptr, Heating_function* heater): FH_ODE_def{5}, cosm{cosm_ptr}, heating{heater} {}
+    ~y3_system() { delete heating; }
+
+    void def_ODE(int, double, double*, double*, int);
+};
+
+class y5_system: public FH_ODE_def
+{
+private:
+    Cosmos* cosm;
+    Heating_function* heating;
+public:
+    y5_system(Cosmos* cosm_ptr): FH_ODE_def{7}, cosm{cosm_ptr}, heating{new No_heating{}} {}
+    y5_system(Cosmos* cosm_ptr, Heating_function* heater): FH_ODE_def{7}, cosm{cosm_ptr}, heating{heater} {}
+    ~y5_system() { delete heating; }
+
+    void def_ODE(int, double, double*, double*, int);
+};
+
+class y7_system: public FH_ODE_def
+{
+private:
+    Cosmos* cosm;
+    Heating_function* heating;
+public:
+    y7_system(Cosmos* cosm_ptr): FH_ODE_def{9}, cosm{cosm_ptr}, heating{new No_heating{}} {}
+    y7_system(Cosmos* cosm_ptr, Heating_function* heater): FH_ODE_def{9}, cosm{cosm_ptr}, heating{heater} {}
+    ~y7_system() { delete heating; }
+
+    void def_ODE(int, double, double*, double*, int);
+};
+
+//============================================================================//
 // Event managers (implemented using the 'Observer' design pattern)
 enum FH_events { solver_start, solver_step, solver_finished, solver_destroyed };
-
-class FH_Observer; class FH_Subject;
 
 class FH_Observer
 {
@@ -94,57 +220,31 @@ public:
 class Freq_solver: public FH_Subject
 {
 private:
-    static constexpr double Gpl1 = 1.644934066848226;
-    static constexpr double Gpl2 = 2.404113806319189;
-    static constexpr double Gpl3 = 6.493939402266829;
-    static constexpr double Gpl4 = 24.88626612344088;
-    static constexpr double Gpl5 = 122.0811674381339;
+    FH_ODE_def* ode_def{ nullptr };
 
-    static constexpr double kappa_rho_c = 8*Gpl1/Gpl2 - 9*Gpl2/Gpl3;
-    static constexpr double gamma_N = 4/Gpl2/kappa_rho_c;
-    static constexpr double gamma_rho = 3/kappa_rho_c;
-
-    Cosmos* cosm{ nullptr };
-    Heating_function* heating{ nullptr };
     int verbosity{ 0 };
-
-    ODE_solver::ODE_solver_Solution state{};
-    ODE_solver::ODE_solver_accuracies tolerance{};
-
-    int number_eqs{ 4 };
-    vector<double>* state_vec{ &state.y };
 
     // Observer pattern functionality //
     list<FH_Observer*> observers{};
 
 public:
     // Contructors & Destructors //
-    Freq_solver(Cosmos*);
-    Freq_solver(Cosmos*, Heating_function*);
-    ~Freq_solver(){ notify(solver_destroyed); delete heating; };
+    Freq_solver(FH_ODE_def*);
+    ~Freq_solver(){ notify(solver_destroyed); delete ode_def; }  // TODO delete ODE_def better?
 
-    // Heating function //
-    void set_heating_function(Heating_function*);
+    // ODE definition //
+    void set_ode_def(FH_ODE_def*);
 
     // Set state //
     // TODO
 
-    // Get state //
-    vector<double> get_state() const { return *state_vec; }
-
     // Simple accessors //
     Freq_solver& set_verbosity(const int& verb) { verbosity = verb; return *this; }
 
-    // Set precision //
-    Freq_solver& set_abs_tol(const double& tol) { tolerance.abs.resize(number_eqs, tol); return *this; }
-    Freq_solver& set_rel_tol(const double& tol) { tolerance.rel.resize(number_eqs, tol); return *this; }
-
-    // ODE definition //
-    void def_ODE(int, double, double*, double*, int) const;
-
-    // Physics function  //
-    static double get_x_crit(const double&);
-    double tau_c(const double&, const double&);
+    // ODE transparent access //
+    vector<double> get_state() const { return ode_def->get_state(); }
+    void set_abs_tol(const double& tol) { ode_def->set_abs_tol(tol); }
+    void set_rel_tol(const double& tol) { ode_def->set_rel_tol(tol); }
 
     // Run solver //
     void solve_system(const double&, const double&, const int&);
