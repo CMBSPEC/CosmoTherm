@@ -37,7 +37,7 @@ namespace FH_constants
 double get_x_crit(const double& z);
 
 class heating_function; class No_heating; class Gaussian_heating; class Approx_acoustic_heating;
-class FH_ODE_def;
+class FH_ODE_def; class simple_greens_system; class y1_system; class y3_system; class y5_system; class y7_system;
 class FH_Observer; class FH_Subject;
 class Freq_solver;
 class FH_screen_update; class FH_file_recorder; class FH_finalstate_recorder;
