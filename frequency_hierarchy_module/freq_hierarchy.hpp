@@ -89,18 +89,6 @@ public:
 //============================================================================//
 // ODE definitions (implemented using the 'Strategy' design pattern)
 
-/*
-Old set up
-double xc{ get_x_crit(z) };
-double theta_cmb{ cosm->ThetaCMB(z) };
-
-f[0] = heating->eval(z)/4.0/(-jacobian) - 4.0*theta_cmb*y;
-f[1] = gamma_rho*16.0*theta_cmb*y - gamma_N*xc*theta_cmb*mu;
-f[2] = gamma_N/gamma_rho/4.0*xc*theta_cmb*mu;
-
-+ Partial
-*/
-
 class FH_ODE_def
 {
 protected:
@@ -125,6 +113,7 @@ public:
     void set_abs_tol(const double& tol) { tolerance.abs.resize(number_eqs, tol); }
     void set_rel_tol(const double& tol) { tolerance.rel.resize(number_eqs, tol); }
 
+    void set_state(int index, double val) { state.y[index] = val; }
     vector<double> get_state() const
     {
         vector<double> rval{state.z};
@@ -136,6 +125,19 @@ public:
     virtual void def_ODE(int, double, double*, double*, int) = 0;
 };
 
+class simple_greens_system: public FH_ODE_def
+{
+private:
+    Cosmos* cosm;
+    Heating_function* heating;
+public:
+    simple_greens_system(Cosmos* cosm_ptr): FH_ODE_def{3}, cosm{cosm_ptr}, heating{new No_heating{}} { num_jac = 0; }
+    simple_greens_system(Cosmos* cosm_ptr, Heating_function* heater): FH_ODE_def{3}, cosm{cosm_ptr}, heating{heater} {}
+    ~simple_greens_system() { delete heating; }
+
+    void def_ODE(int, double, double*, double*, int);
+};
+
 // Template this?
 class y1_system: public FH_ODE_def
 {
@@ -143,8 +145,8 @@ private:
     Cosmos* cosm;
     Heating_function* heating;
 public:
-    y1_system(Cosmos* cosm_ptr): FH_ODE_def{3}, cosm{cosm_ptr}, heating{new No_heating{}} { num_jac = 0; }
-    y1_system(Cosmos* cosm_ptr, Heating_function* heater): FH_ODE_def{3}, cosm{cosm_ptr}, heating{heater} {}
+    y1_system(Cosmos* cosm_ptr): FH_ODE_def{4}, cosm{cosm_ptr}, heating{new No_heating{}} { num_jac = 0; }
+    y1_system(Cosmos* cosm_ptr, Heating_function* heater): FH_ODE_def{4}, cosm{cosm_ptr}, heating{heater} {}
     ~y1_system() { delete heating; }
 
     void def_ODE(int, double, double*, double*, int);
@@ -156,8 +158,8 @@ private:
     Cosmos* cosm;
     Heating_function* heating;
 public:
-    y3_system(Cosmos* cosm_ptr): FH_ODE_def{5}, cosm{cosm_ptr}, heating{new No_heating{}} { num_jac = 0; }
-    y3_system(Cosmos* cosm_ptr, Heating_function* heater): FH_ODE_def{5}, cosm{cosm_ptr}, heating{heater} {}
+    y3_system(Cosmos* cosm_ptr): FH_ODE_def{6}, cosm{cosm_ptr}, heating{new No_heating{}} { num_jac = 0; }
+    y3_system(Cosmos* cosm_ptr, Heating_function* heater): FH_ODE_def{6}, cosm{cosm_ptr}, heating{heater} {}
     ~y3_system() { delete heating; }
 
     void def_ODE(int, double, double*, double*, int);
@@ -169,8 +171,8 @@ private:
     Cosmos* cosm;
     Heating_function* heating;
 public:
-    y5_system(Cosmos* cosm_ptr): FH_ODE_def{7}, cosm{cosm_ptr}, heating{new No_heating{}} { num_jac = 0; }
-    y5_system(Cosmos* cosm_ptr, Heating_function* heater): FH_ODE_def{7}, cosm{cosm_ptr}, heating{heater} {}
+    y5_system(Cosmos* cosm_ptr): FH_ODE_def{8}, cosm{cosm_ptr}, heating{new No_heating{}} { num_jac = 0; }
+    y5_system(Cosmos* cosm_ptr, Heating_function* heater): FH_ODE_def{8}, cosm{cosm_ptr}, heating{heater} {}
     ~y5_system() { delete heating; }
 
     void def_ODE(int, double, double*, double*, int);
@@ -182,8 +184,8 @@ private:
     Cosmos* cosm;
     Heating_function* heating;
 public:
-    y7_system(Cosmos* cosm_ptr): FH_ODE_def{9}, cosm{cosm_ptr}, heating{new No_heating{}} { num_jac = 0; }
-    y7_system(Cosmos* cosm_ptr, Heating_function* heater): FH_ODE_def{9}, cosm{cosm_ptr}, heating{heater} {}
+    y7_system(Cosmos* cosm_ptr): FH_ODE_def{10}, cosm{cosm_ptr}, heating{new No_heating{}} { num_jac = 0; }
+    y7_system(Cosmos* cosm_ptr, Heating_function* heater): FH_ODE_def{10}, cosm{cosm_ptr}, heating{heater} {}
     ~y7_system() { delete heating; }
 
     void def_ODE(int, double, double*, double*, int);
@@ -242,6 +244,7 @@ public:
     Freq_solver& set_verbosity(const int& verb) { verbosity = verb; return *this; }
 
     // ODE transparent access //
+    void set_state(int ind, double val) { ode_def->set_state(ind, val); }
     vector<double> get_state() const { return ode_def->get_state(); }
     void set_abs_tol(const double& tol) { ode_def->set_abs_tol(tol); }
     void set_rel_tol(const double& tol) { ode_def->set_rel_tol(tol); }

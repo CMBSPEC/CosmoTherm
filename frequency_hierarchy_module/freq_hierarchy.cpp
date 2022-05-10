@@ -93,12 +93,48 @@ void Freq_solver::solve_system(const double& z_start, const double& z_end, const
 //============================================================================//
 // ODE setups
 //============================================================================//
+
+void simple_greens_system::def_ODE(int, double z, double* state, double *f, int col)
+{
+    double y{ state[0] };
+    double mu{ state[1] };
+    double theta{ state[2] };
+    double xc{ get_x_crit(z) };
+    double jacobian{ cosm->dtau_C_dz(z)*cosm->ThetaCMB(z) };
+
+    for (int i{0}; i<number_eqs; i++)
+        f[i] = 0.0;
+
+    if (col < 0)
+    {
+        f[0] = heating->eval(z)/4.0/(-jacobian) - 4.0*y;
+        f[1] = FH_constants::gamma_rho*16.0*y - FH_constants::gamma_N*xc*mu;
+        f[2] = FH_constants::gamma_N/FH_constants::gamma_rho/4.0*xc*mu;
+    }
+    else if (col == 0)
+    {
+        f[0] = -4.0;
+        f[1] = FH_constants::gamma_rho*16.0;
+    }
+    else if (col == 1)
+    {
+        f[1] = -FH_constants::gamma_N*xc;
+        f[2] = FH_constants::gamma_N/FH_constants::gamma_rho/4.0*xc;
+    }
+
+    for (int i{0}; i<number_eqs; i++)
+        f[i] *= jacobian;
+
+    return;
+}
+
 void y1_system::def_ODE(int, double z, double* state, double *f, int col)
 {
     double y{ state[0] };
     double y1{ state[1] };
-    //double mu{ state[2] };
-    double jacobian{ cosm->dtau_C_dz(z) };
+    double mu{ state[2] };
+    double xc{ get_x_crit(z) };
+    double jacobian{ cosm->dtau_C_dz(z)*cosm->ThetaCMB(z) };
 
     for (int i{0}; i<number_eqs; i++)
         f[i] = 0.0;
@@ -107,7 +143,8 @@ void y1_system::def_ODE(int, double z, double* state, double *f, int col)
     {
         f[0] = 7.871373194658834*y - 143.83261021473638*y1 + heating->eval(z)/(-jacobian)/4.0;
         f[1] = 2.122673027943219*y - 26.12543486080173*y1;
-        f[2] = 3.4698143126809713*y + 220.35628903368578*y1;
+        f[2] = 3.4698143126809713*y + 220.35628903368578*y1 - FH_constants::gamma_N*xc*mu;
+        f[3] = FH_constants::gamma_N/FH_constants::gamma_rho/4.0*xc*mu;
     }
     else if (col == 0)
     {
@@ -120,6 +157,11 @@ void y1_system::def_ODE(int, double z, double* state, double *f, int col)
         f[0] = -143.83261021473638;
         f[1] = -26.12543486080173;
         f[2] = +220.35628903368578;
+    }
+    else if (col == 2)
+    {
+        f[2] = - FH_constants::gamma_N*xc*mu;
+        f[3] = FH_constants::gamma_N/FH_constants::gamma_rho/4.0*xc;
     }
 
     for (int i{0}; i<number_eqs; i++)
@@ -134,8 +176,9 @@ void y3_system::def_ODE(int, double z, double* state, double *f, int col)
     double y1{ state[1] };
     double y2{ state[2] };
     double y3{ state[3] };
-    //double mu{ state[2] };
-    double jacobian{ cosm->dtau_C_dz(z) };
+    double mu{ state[4] };
+    double xc{ get_x_crit(z) };
+    double jacobian{ cosm->dtau_C_dz(z)*cosm->ThetaCMB(z) };
 
     for (int i{0}; i<number_eqs; i++)
         f[i] = 0.0;
@@ -146,7 +189,8 @@ void y3_system::def_ODE(int, double z, double* state, double *f, int col)
         f[1] = 2.79631086077059757125756494*y + 3.04625373445704200948031075*y1 - 35.682805489313289810485553*y2 - 2835.60211109372266597764943*y3;
         f[2] = 0.1000589372965836236155290116*y + 3.25737065309536964440463337*y1 - 2.06123935968180823254930322*y2 - 673.790687470727414344310824*y3;
         f[3] = 0.0051311931159159756794698676*y + 0.0265273309279828015991115493*y1 + 3.70665163869548264785121542*y2 - 80.3996846568930073332195677*y3;
-        f[4] = 0.549655894408987835284418097*y + 10.59856574765340524319136344*y1 + 12.49688615354454993351792658*y2 + 7248.6391996271743463207079*y3;
+        f[4] = 0.549655894408987835284418097*y + 10.59856574765340524319136344*y1 + 12.49688615354454993351792658*y2 + 7248.6391996271743463207079*y3 - FH_constants::gamma_N*xc*mu;
+        f[5] = FH_constants::gamma_N/FH_constants::gamma_rho/4.0*xc*mu;
     }
     else if (col == 0)
     {
@@ -180,6 +224,11 @@ void y3_system::def_ODE(int, double z, double* state, double *f, int col)
         f[3] = -80.3996846568930073332195677;
         f[4] = +7248.6391996271743463207079;
     }
+    else if (col == 4)
+    {
+        f[4] = - FH_constants::gamma_N*xc*mu;
+        f[5] = FH_constants::gamma_N/FH_constants::gamma_rho/4.0*xc;
+    }
 
     for (int i{0}; i<number_eqs; i++)
         f[i] *= jacobian;
@@ -195,8 +244,9 @@ void y5_system::def_ODE(int, double z, double* state, double *f, int col)
     double y3{ state[3] };
     double y4{ state[4] };
     double y5{ state[5] };
-    //double mu{ state[2] };
-    double jacobian{ cosm->dtau_C_dz(z) };
+    double mu{ state[6] };
+    double xc{ get_x_crit(z) };
+    double jacobian{ cosm->dtau_C_dz(z)*cosm->ThetaCMB(z) };
 
     for (int i{0}; i<number_eqs; i++)
         f[i] = 0.0;
@@ -209,7 +259,8 @@ void y5_system::def_ODE(int, double z, double* state, double *f, int col)
         f[3] = 0.013024999330801099*y + 0.24075706630731225*y1 + 4.187249247316402*y2 - 13.070974083820087*y3 + 25.554307225921722*y4 - 16122.201461178669*y5;
         f[4] = 0.0005351124404652835*y + 0.017659135450494298*y1 + 0.05856136001364164*y2 + 3.7260278560452207*y3 - 0.22261600520813046*y4 - 2049.8836822347316*y5;
         f[5] = 7.152048998872095e-6*y + 0.0005970664679915527*y1 + 0.0037732898559501874*y2 - 0.04666763560788501*y3 + 5.837143285182802*y4 - 163.29699407721628*y5;
-        f[6] = -0.07079085673278988*y + 0.7928133508073278*y1 + 32.97405972051305*y2 + 77.62070931207955*y3 - 2723.5563511290325*y4 + 360233.27875728905*y5;
+        f[6] = -0.07079085673278988*y + 0.7928133508073278*y1 + 32.97405972051305*y2 + 77.62070931207955*y3 - 2723.5563511290325*y4 + 360233.27875728905*y5 - FH_constants::gamma_N*xc*mu;
+        f[7] = FH_constants::gamma_N/FH_constants::gamma_rho/4.0*xc*mu;
     }
     else if (col == 0)
     {
@@ -271,6 +322,11 @@ void y5_system::def_ODE(int, double z, double* state, double *f, int col)
         f[5] = -163.29699407721628;
         f[6] = +360233.27875728905;
     }
+    else if (col == 6)
+    {
+        f[6] = - FH_constants::gamma_N*xc*mu;
+        f[7] = FH_constants::gamma_N/FH_constants::gamma_rho/4.0*xc;
+    }
 
     for (int i{0}; i<number_eqs; i++)
         f[i] *= jacobian;
@@ -288,8 +344,9 @@ void y7_system::def_ODE(int, double z, double* state, double *f, int col)
     double y5{ state[5] };
     double y6{ state[6] };
     double y7{ state[7] };
-    //double mu{ state[2] };
-    double jacobian{ cosm->dtau_C_dz(z) };
+    double mu{ state[8] };
+    double xc{ get_x_crit(z) };
+    double jacobian{ cosm->dtau_C_dz(z)*cosm->ThetaCMB(z) };
 
     for (int i{0}; i<number_eqs; i++)
         f[i] = 0.0;
@@ -304,7 +361,8 @@ void y7_system::def_ODE(int, double z, double* state, double *f, int col)
         f[5] = -0.0000791412417705447890840152*y + 0.000536203715543618207004472*y1 + 0.0376264575358153934494156*y2 + 0.144530687079365164661391*y3 + 2.21266437197167265362223*y4 - 8.91980224350659354291278*y5 + 422.960566671860527026353*y6 - 58907.1016749426674245139*y7;
         f[6] = -4.98923592239478299871307e-6*y - 0.0000193184037909488170545294*y1 + 0.00189095456555171108644106*y2 + 0.0135932722609650209826265*y3 - 0.206261561442275065434347*y4 + 6.04124491431574541827216*y5 + 20.3196934066130348162229*y6 - 4977.06991261504758810762*y7;
         f[7] = -1.32352570030894008117233e-7*y - 1.66259736212969675671684e-6*y1 + 0.0000453330966684034275319167*y2 + 0.000545402923689715183857845*y3 - 0.00523170409644825341285236*y4 - 0.0497121663319112517484405*y5 + 8.83166893284099494725266*y6 - 287.403753062519590136821*y7;
-        f[8] = 0.00448053090259015722108425*y - 0.473152084410135990025878*y1 - 2.09410313249133768779851*y2 + 122.792225829849582602004*y3 + 713.16121446073536294294*y4 - 15238.7578830503937824771*y5 - 36207.7825274984626863837*y6 + 2.25701001117095658567793e7*y7;
+        f[8] = 0.00448053090259015722108425*y - 0.473152084410135990025878*y1 - 2.09410313249133768779851*y2 + 122.792225829849582602004*y3 + 713.16121446073536294294*y4 - 15238.7578830503937824771*y5 - 36207.7825274984626863837*y6 + 2.25701001117095658567793e7*y7 - FH_constants::gamma_N*xc*mu;
+        f[9] = FH_constants::gamma_N/FH_constants::gamma_rho/4.0*xc*mu;
     }
     else if (col == 0)
     {
@@ -401,6 +459,11 @@ void y7_system::def_ODE(int, double z, double* state, double *f, int col)
         f[6] = -4977.06991261504758810762;
         f[7] = -287.403753062519590136821;
         f[8] = +2.25701001117095658567793e7;
+    }
+    else if (col == 8)
+    {
+        f[8] = - FH_constants::gamma_N*xc*mu;
+        f[9] = FH_constants::gamma_N/FH_constants::gamma_rho/4.0*xc;
     }
 
     for (int i{0}; i<number_eqs; i++)
