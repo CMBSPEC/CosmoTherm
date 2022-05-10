@@ -865,7 +865,6 @@ int main(int narg, char *args[])
     {
         parameters.path+="FH.";
 
-
         Freq_solver solver{ &cosmos, new Approx_acoustic_heating(&parameters, &cosmos) };
         FH_screen_update screen_print{ &solver };
         FH_file_recorder file_make{ &solver, "outputs/freq_hierarchy/sac_run.dat" };

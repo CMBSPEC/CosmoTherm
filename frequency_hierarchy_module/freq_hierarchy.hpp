@@ -108,15 +108,11 @@ private:
     Heating_function* heating{ nullptr };
     int verbosity{ 0 };
 
-    int number_eqs{ 4 };
-
     ODE_solver::ODE_solver_Solution state{};
     ODE_solver::ODE_solver_accuracies tolerance{};
 
-    double* z{ nullptr };
-    double* y{ nullptr };
-    double* mu{ nullptr };
-    double* theta{ nullptr };
+    int number_eqs{ 4 };
+    vector<double>* state_vec{ &state.y };
 
     // Observer pattern functionality //
     list<FH_Observer*> observers{};
@@ -131,16 +127,10 @@ public:
     void set_heating_function(Heating_function*);
 
     // Set state //
-    Freq_solver& set_y(const double& y_in) { *y = y_in; return *this; }
-    Freq_solver& set_mu(const double& mu_in) { *mu = mu_in; return *this; }
-    Freq_solver& set_theta(const double& theta_in) { *theta = theta_in; return *this; }
+    // TODO
 
     // Get state //
-    double get_z() const { return *z; }
-    double get_y() const { return *y; }
-    double get_mu() const { return *mu; }
-    double get_theta() const { return *theta; }
-    vector<double> get_state() const { return {*z, *y, *mu, *theta}; }
+    vector<double> get_state() const { return *state_vec; }
 
     // Simple accessors //
     Freq_solver& set_verbosity(const int& verb) { verbosity = verb; return *this; }
@@ -150,7 +140,7 @@ public:
     Freq_solver& set_rel_tol(const double& tol) { tolerance.rel.resize(number_eqs, tol); return *this; }
 
     // ODE definition //
-    void def_ODE(double, double*, double*, int) const;
+    void def_ODE(int, double, double*, double*, int) const;
 
     // Physics function  //
     static double get_x_crit(const double&);

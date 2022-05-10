@@ -31,11 +31,6 @@ FH_Subject{}, cosm{cosmos}, heating{heater}
 
     tolerance.rel.resize(number_eqs, 1.0e-10);
     tolerance.abs.resize(number_eqs, 1.0e-30);
-
-    z = &(state.z);
-    y = &(state.y[0]);
-    mu = &(state.y[1]);
-    theta = &(state.y[2]);
 }
 
 // Heating function //
@@ -45,7 +40,7 @@ void Freq_solver::set_heating_function(Heating_function* new_heating)
     heating = new_heating;
 }
 
-// ODE definition //
+// Physics function  //
 double Freq_solver::get_x_crit(const double& z)
 {
     double x_dc_0 = 8.6e-3*pow((1.0+z)/2.0e+6, 0.5);
@@ -66,8 +61,8 @@ double Freq_solver::tau_c(const double& z, const double& zs)
     return Integrate_using_Patterson_adaptive(log(1.0+z), log(1.0+zs), 1.0e-5, 1.0e-20, integrand, cosm);
 }
 
-// Physics function  //
-void Freq_solver::def_ODE(double z, double* state, double *f, int col) const
+// ODE definition //
+void Freq_solver::def_ODE(int neq, double z, double* state, double *f, int col) const
 {
     double y{ state[0] };
     double mu{ state[1] };
@@ -76,28 +71,30 @@ void Freq_solver::def_ODE(double z, double* state, double *f, int col) const
     double theta_cmb{ cosm->ThetaCMB(z) };
     double jacobian{ cosm->dtau_C_dz(z) };
 
-    f[0] = f[1] = f[2] = 0.0;
+    for (int i{0}; i<neq; i++)
+        f[i] = 0.0;
 
-    if (col<0)
-    {
-        f[0] = heating->eval(z)/4.0/(-jacobian) - 4.0*theta_cmb*y;
-        f[1] = gamma_rho*16.0*theta_cmb*y - gamma_N*xc*theta_cmb*mu;
-        f[2] = gamma_N/gamma_rho/4.0*xc*theta_cmb*mu;
-    }
-    else if (col==0)
-    {
-        f[0] = -4.0*theta_cmb;
-        f[1] = gamma_rho*16.0*theta_cmb;
-    }
-    else if (col==1)
-    {
-        f[1] = -gamma_N*xc*theta_cmb;
-        f[2] = gamma_N/gamma_rho/4.0*xc*theta_cmb;
-    }
 
-    f[0] *= jacobian;
-    f[1] *= jacobian;
-    f[2] *= jacobian;
+
+    //if (col<0)
+    //{
+    //    f[0] = heating->eval(z)/4.0/(-jacobian) - 4.0*theta_cmb*y;
+    //    f[1] = gamma_rho*16.0*theta_cmb*y - gamma_N*xc*theta_cmb*mu;
+    //    f[2] = gamma_N/gamma_rho/4.0*xc*theta_cmb*mu;
+    //}
+    //else if (col==0)
+    //{
+    //    f[0] = -4.0*theta_cmb;
+    //    f[1] = gamma_rho*16.0*theta_cmb;
+    //}
+    //else if (col==1)
+    //{
+    //    f[1] = -gamma_N*xc*theta_cmb;
+    //    f[2] = gamma_N/gamma_rho/4.0*xc*theta_cmb;
+    //}
+
+    for (int i{0}; i<neq; i++)
+        f[i] *= jacobian;
 
     return;
 }
@@ -129,9 +126,9 @@ void Freq_solver::solve_system(const double& z_start, const double& z_end, const
     ODE_Solver_info.reset_Solver_Info();
     ODE_Solver_set_up_solution_and_memory(state, tolerance,
                                           ODE_Solver_info,
-                                          [](int*, double* z, double* y, double* f, int col, void* p)
-                                            { ((Freq_solver*) p)->def_ODE(*z, y, f, col); },
-                                          0);
+                                          [](int* neq, double* z, double* y, double* f, int col, void* p)
+                                            { ((Freq_solver*) p)->def_ODE(*neq, *z, y, f, col); },
+                                          1);  // Temporarily numerical jacobian
 
 
     //========================================================================//
