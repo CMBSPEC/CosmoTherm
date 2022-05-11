@@ -620,3 +620,94 @@ void FH_finalstate_recorder::write_file()
         ofile << endl;
     }
 }
+
+//============================================================================//
+// FH_spectrum_output class
+//============================================================================//
+FH_spectrum_output::FH_spectrum_output(const string& fname):
+fname{fname}
+{
+    ofile.open(fname.c_str());
+    if(!ofile) throw_error("FH_spectrum_output::FH_spectrum_output", "Unable to open output file " + fname, 1);
+    ofile.precision(16);
+}
+
+FH_spectrum_output::~FH_spectrum_output()
+{
+    for (const auto& ID_subject : subjects)
+        (ID_subject.second)->remove_observer(this);
+
+    write_file();
+
+    ofile.close();
+}
+
+void FH_spectrum_output::add_subject(Freq_solver* fs, const double& val)
+{
+    subjects[fs->get_ID()] = fs;
+    final_states[fs->get_ID()] = vector<double>{val,};
+
+    fs->add_observer(this);
+}
+
+void FH_spectrum_output::update(size_t subject_id, const FH_events& event)
+{
+    // Check if solver is in map
+    if (subjects.find(subject_id) == subjects.end())
+        return;
+
+    if (event == solver_finished)
+    {
+        for (auto& val : subjects[subject_id]->get_state())
+            final_states[subject_id].push_back(val);
+    }
+
+    else if (event == solver_destroyed)
+    {
+        subjects.erase(subject_id);
+    }
+}
+
+void FH_spectrum_output::write_file()
+{
+    vector<vector<double>> data{};
+
+    // Extract data
+    unordered_map<size_t, vector<double>>::iterator it { final_states.begin() };
+    for (; it != final_states.end(); ++it)
+        data.push_back(it->second);
+
+    // Sort data
+    sort(data.begin(), data.end(), [](vector<double> v1, vector<double> v2){ return v1[0] > v2[0]; });
+
+    frequency_builder builder{1.0e-3, 5.0e2, 1000};
+
+    ofile << "#";
+    for (auto& val : builder.get_xvals())
+        ofile << left << setw(12) << setprecision(6) << val << "\t";
+    ofile << endl;
+
+    ofile << "#";
+    vector<vector<double>>::iterator data_it{ data.begin() };
+    for (; data_it<data.end(); ++data_it)
+        ofile << left << setw(12) << setprecision(6) << (*data_it)[0] << "\t";
+    ofile << endl;
+
+    // Write out data
+    data_it = data.begin();
+    for (; data_it<data.end(); ++data_it)
+    {
+        // z_h, z_f, y0, y1, ...
+        builder.add_Ysz( (*data_it)[2] );
+        for (int i{3}; i<(int)data_it->size()-2; ++i)
+            builder.add_Yn( (*data_it)[i], i-2 );
+        builder.add_M( (*data_it)[data_it->size()-2] );
+        builder.add_G( (*data_it)[data_it->size()-1] );
+
+        for (auto& val : builder.get_spectrum())
+            ofile << left << setw(12) << setprecision(6) << val << "\t";
+        ofile << endl;
+
+        builder.reset();
+    }
+}

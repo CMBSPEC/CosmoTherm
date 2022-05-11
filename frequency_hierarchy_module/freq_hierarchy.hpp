@@ -40,7 +40,7 @@ class heating_function; class No_heating; class Gaussian_heating; class Approx_a
 class FH_ODE_def; class simple_greens_system; class y1_system; class y3_system; class y5_system; class y7_system;
 class FH_Observer; class FH_Subject;
 class Freq_solver;
-class FH_screen_update; class FH_file_recorder; class FH_finalstate_recorder;
+class FH_screen_update; class FH_file_recorder; class FH_finalstate_recorder; class FH_spectrum_output;
 
 //============================================================================//
 // Heating functions (implemented using the 'Strategy' design pattern)
@@ -297,6 +297,24 @@ private:
 public:
     FH_finalstate_recorder(const string& fname);
     ~FH_finalstate_recorder();
+
+    void add_subject(Freq_solver*, const double&);
+
+    void update(size_t, const FH_events&);
+};
+
+class FH_spectrum_output: public FH_Observer
+{
+private:
+    unordered_map<size_t, Freq_solver*> subjects;
+    unordered_map<size_t, vector<double>> final_states;
+    ofstream ofile;
+    string fname;
+
+    void write_file();
+public:
+    FH_spectrum_output(const string& fname);
+    ~FH_spectrum_output();
 
     void add_subject(Freq_solver*, const double&);
 

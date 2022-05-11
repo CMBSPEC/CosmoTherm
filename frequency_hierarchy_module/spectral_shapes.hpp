@@ -10,6 +10,7 @@
 #include <cmath>
 #include <vector>
 #include <algorithm>
+#include <functional>
 
 #include "routines.h"
 
@@ -72,16 +73,8 @@ namespace spectra
 
     inline double xm_dxm_nbb(double x, int k)
     {
-        //double low_tol{ 1.0e-1 };
-        //double high_tol{ 1.0e2 };
-
         if (k == 0)
             return bb(x);
-
-        //if (x < low_tol)
-        //    return pow(-x, (double)k);
-        //if (x > high_tol)
-        //    return pow(-x, (double)k)*exp(-x);
 
         double rval{0.0};
         for (int m{k-1}; m>=0; m--)
@@ -116,9 +109,40 @@ namespace spectra
     inline double Y7(double x){ return Yn(x, 7); }
     inline double Y8(double x){ return Yn(x, 8); }
     inline double Y9(double x){ return Yn(x, 9); }
-    inline double Y10(double x){ return Yn(x, 10); }
-    inline double Y11(double x){ return Yn(x, 11); }
-    inline double M(double x){ return G(x)*(Gamma_JC(2)/3/Gamma_JC(3) - 1.0/x); }
-
-
+    inline double M(double x){ return G(x)*(0.4561 - 1.0/x); } // TODO higher precision parameter
 }
+
+class frequency_builder
+{
+private:
+    double xmin, xmax;
+    int npts;
+
+    vector<double> xvals{};
+    vector<double> output{};
+
+public:
+    frequency_builder(double, double, int);
+    ~frequency_builder(){ xvals.clear(); output.clear(); }
+
+    void add_spectrum(double, function<double(double)>);
+
+    void add_bb(double amp){ add_spectrum(amp, spectra::bb); }
+    void add_G(double amp){ add_spectrum(amp, spectra::G); }
+    void add_Ysz(double amp){ add_spectrum(amp, spectra::Ysz); }
+    void add_Yn(double amp, int n){ add_spectrum(amp, [&](double x){return spectra::Yn(x, n);}); }
+    void add_Y1(double amp){ add_spectrum(amp, spectra::Y1); }
+    void add_Y2(double amp){ add_spectrum(amp, spectra::Y2); }
+    void add_Y3(double amp){ add_spectrum(amp, spectra::Y3); }
+    void add_Y4(double amp){ add_spectrum(amp, spectra::Y4); }
+    void add_Y5(double amp){ add_spectrum(amp, spectra::Y5); }
+    void add_Y6(double amp){ add_spectrum(amp, spectra::Y6); }
+    void add_Y7(double amp){ add_spectrum(amp, spectra::Y7); }
+    void add_Y8(double amp){ add_spectrum(amp, spectra::Y8); }
+    void add_Y9(double amp){ add_spectrum(amp, spectra::Y9); }
+    void add_M(double amp){ add_spectrum(amp, spectra::M); }
+
+    void reset();
+    vector<double> get_spectrum(){ return output; }
+    vector<double> get_xvals(){ return xvals; }
+};
