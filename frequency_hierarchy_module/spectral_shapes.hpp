@@ -5,10 +5,7 @@
 // All rights reserved.
 //============================================================================//
 
-//#pragma once
-
-#ifndef SPECTRAL_SHAPES_H
-#define SPECTRAL_SHAPES_H
+#pragma once
 
 #include <cmath>
 #include <vector>
@@ -18,17 +15,17 @@
 
 namespace combinatorics
 {
-    inline long long factorial(int n)
+    inline long int factorial(int n)
     {
         return (n == 0) ? 1 : n*factorial(n-1);
     }
 
-    inline int nCr(int n, int r)
+    inline long int nCr(int n, int r)
     {
         return (n == r || r==0) ? 1 : nCr(n - 1, r - 1) + nCr(n - 1, r);
     }
 
-    inline long long stirling(int r, int n)
+    inline long int stirlingS1(int r, int n)
     {
         if (n == 0)
             return 0;
@@ -42,10 +39,19 @@ namespace combinatorics
         if (r - n == 1)
             return nCr(r, 2);
 
-        return stirling(r - 1, n - 1) + (r - 1) * stirling(r - 1, n);
+        return stirlingS1(r - 1, n - 1) + (r - 1) * stirlingS1(r - 1, n);
     }
 
-    inline int eulerian(int n, int m)
+    inline long int stirlingS2(int n, int k)
+    {
+        if (k == n)
+            return 1;
+        if (k == 0 || k > n)
+            return 0;
+        return k * stirlingS2(n - 1, k) + stirlingS2(n - 1, k - 1);
+    }
+
+    inline long int eulerian(int n, int m)
     {
        if (m >= n || n == 0)
           return 0;
@@ -57,35 +63,46 @@ namespace combinatorics
 
 namespace spectra
 {
-    inline double bb_moment(double x, int k, int m)
-    {
-        double num = pow(-x, (double)k)*exp(-x);
-        double den = pow(1.0-exp(-x), (double)k+1.0);
-        return num/den * exp(-(double)m*x);
-    }
+    double bb(double);
 
-    inline int diff_N_boost_M_coeff(int N, int M)
+    inline double bb_moment(double x, int k)
     {
-        double rval{0.0};
-        for (int k{0}; k<N; k++)
-        {
-            double temp{0.0};
-            for (int m{1}; m<2*N+M-k; m++)
-            temp += combinatorics::stirling(2*N-k+M, m);
-            rval += combinatorics::nCr(N, k)*pow(3.0,k)*temp;
-        }
-        return rval;
+        return pow(-x, (double)k)*exp(-x)/pow(1.0-exp(-x), (double)k+1.0);
     }
 
     inline double xm_dxm_nbb(double x, int k)
     {
+        //double low_tol{ 1.0e-1 };
+        //double high_tol{ 1.0e2 };
+
+        if (k == 0)
+            return bb(x);
+
+        //if (x < low_tol)
+        //    return pow(-x, (double)k);
+        //if (x > high_tol)
+        //    return pow(-x, (double)k)*exp(-x);
+
         double rval{0.0};
-        for (int m{0}; m<k-1; m++)
-        rval += combinatorics::eulerian(k, m)*exp(-(double)m*x);
-        return rval * pow(-x, (double)k)*exp(-x)/pow(1.0-exp(-x), (double)k+1.0);
+        for (int m{k-1}; m>=0; m--)
+            rval += (double)combinatorics::eulerian(k, m)*exp(-(double)m*x);
+        return bb_moment(x, k)*rval;
     }
 
-    inline double Yn(double x, int n) { return diff_N_boost_M_coeff(1, n)*xm_dxm_nbb(x, n); }
+    inline double diff_N_boost_M_bb(double x, int N, int M)
+    {
+        double rval{0.0};
+        for (int k{0}; k<=N; k++)
+        {
+            double temp{0.0};
+            for (int ell{2*N+M-k}; ell>=1; ell--)
+                temp += (double)combinatorics::stirlingS2(2*N-k+M, ell)*xm_dxm_nbb(x, ell);
+            rval += (double)combinatorics::nCr(N, k)*pow(3.0, (double)k)*temp;
+        }
+        return rval;
+    }
+
+    inline double Yn(double x, int n) { return diff_N_boost_M_bb(x, 1, n); }
 
     inline double bb(double x){ return 1.0/(exp(x)-1.0); }
     inline double G(double x){ return x*exp(x)/pow(exp(x)-1.0, 2.0); }
@@ -105,6 +122,3 @@ namespace spectra
 
 
 }
-
-
-#endif
