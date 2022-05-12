@@ -142,7 +142,9 @@ public:
     void add_Y9(double amp){ add_spectrum(amp, spectra::Y9); }
     void add_M(double amp){ add_spectrum(amp, spectra::M); }
 
-    void reset();
+    void add_yvec(vector<double> amps);
+
+    void reset_output();
     vector<double> get_spectrum(){ return output; }
     vector<double> get_xvals(){ return xvals; }
 };

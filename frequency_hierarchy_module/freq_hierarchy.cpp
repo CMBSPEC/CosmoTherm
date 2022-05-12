@@ -49,7 +49,7 @@ void Freq_solver::solve_system(const double& z_start, const double& z_end, const
     //========================================================================//
     // Loop variables
     //========================================================================//
-    double dz_min_fac{ 1.0e-4 };
+    double dz_min_fac{ 1.0e-6 };
     double dz_max_fac{ 0.1 };
     int maxorder{ 6 };
 
@@ -510,21 +510,21 @@ void FH_screen_update::update(size_t, const FH_events& event)
 }
 
 //============================================================================//
-// FH_file_recorder class
+// FH_sing_amplitudes class
 //============================================================================//
-FH_file_recorder::FH_file_recorder(Freq_solver* fs, const string& fname):
+FH_sing_amplitudes::FH_sing_amplitudes(Freq_solver* fs, const string& fname):
 subject{fs}, connected{true}
 {
     subject->add_observer(this);
 
     ofile.open(fname.c_str());
-    if(!ofile) throw_error("FH_file_recorder::FH_file_recorder", "Unable to open output file " + fname, 1);
+    if(!ofile) throw_error("FH_sing_amplitudes::FH_sing_amplitudes", "Unable to open output file " + fname, 1);
     ofile.precision(16);
 
     ofile << "#z\t" << "y\t" << "mu\t" << "theta" << endl;
 }
 
-FH_file_recorder::~FH_file_recorder()
+FH_sing_amplitudes::~FH_sing_amplitudes()
 {
     if (connected)
         subject->remove_observer(this);
@@ -532,7 +532,7 @@ FH_file_recorder::~FH_file_recorder()
     ofile.close();
 }
 
-void FH_file_recorder::update(size_t, const FH_events& event)
+void FH_sing_amplitudes::update(size_t, const FH_events& event)
 {
     if (event == solver_step || event == solver_start)
     {
@@ -549,17 +549,87 @@ void FH_file_recorder::update(size_t, const FH_events& event)
 }
 
 //============================================================================//
-// FH_finalstate_recorder class
+// FH_sing_spectrum class
 //============================================================================//
-FH_finalstate_recorder::FH_finalstate_recorder(const string& fname):
-fname{fname}
+FH_sing_spectrum::FH_sing_spectrum(Freq_solver* fs, const string& fname):
+subject{fs}, connected{true}
 {
+    subject->add_observer(this);
+
     ofile.open(fname.c_str());
-    if(!ofile) throw_error("FH_finalstate_recorder::FH_finalstate_recorder", "Unable to open output file " + fname, 1);
+    if(!ofile) throw_error("FH_sing_spectrum::FH_sing_spectrum", "Unable to open output file " + fname, 1);
     ofile.precision(16);
 }
 
-FH_finalstate_recorder::~FH_finalstate_recorder()
+FH_sing_spectrum::~FH_sing_spectrum()
+{
+    if (connected)
+        subject->remove_observer(this);
+
+    write_file();
+
+    ofile.close();
+}
+
+void FH_sing_spectrum::update(size_t subject_id, const FH_events& event)
+{
+    if (event == solver_step || event == solver_start)
+    {
+        data.push_back(subject->get_state());
+    }
+
+    else if (event == solver_destroyed)
+    {
+        subject = nullptr;
+        connected = false;
+    }
+}
+
+void FH_sing_spectrum::write_file()
+{
+    frequency_builder builder{1.0e-2, 5.0e1, 264};
+
+    ofile << "#";
+    for (auto& val : builder.get_xvals())
+        ofile << left << setw(12) << setprecision(6) << val << "\t";
+    ofile << endl;
+
+    ofile << "#";
+    vector<vector<double>>::iterator data_it{ data.begin() };
+    for (; data_it<data.end(); ++data_it)
+        ofile << left << setw(12) << setprecision(6) << (*data_it)[0] << "\t";
+    ofile << endl;
+
+    // Write out data
+    data_it = data.begin();
+    for (; data_it<data.end(); ++data_it)
+    {
+        // z, y0, y1, ...
+        vector<double> yvec{};
+        for (size_t i{1}; i<data_it->size(); ++i)
+            yvec.push_back( (*data_it)[i] );
+        builder.add_yvec(yvec);
+
+        for (auto& val : builder.get_spectrum())
+            ofile << left << setw(12) << setprecision(6) << val << "\t";
+        ofile << endl;
+
+        builder.reset_output();
+    }
+}
+
+//============================================================================//
+// FH_finalstate_amplitudes class
+//============================================================================//
+FH_finalstate_amplitudes::FH_finalstate_amplitudes(const string& fname):
+fname{fname}
+{
+    ofile.open(fname.c_str());
+    if(!ofile) throw_error("FH_finalstate_amplitudes::FH_finalstate_amplitudes", "Unable to open output file " + fname, 1);
+    ofile.precision(16);
+}
+
+FH_finalstate_amplitudes::~FH_finalstate_amplitudes()
 {
     for (const auto& ID_subject : subjects)
         (ID_subject.second)->remove_observer(this);
@@ -569,7 +639,7 @@ FH_finalstate_recorder::~FH_finalstate_recorder()
     ofile.close();
 }
 
-void FH_finalstate_recorder::add_subject(Freq_solver* fs, const double& val)
+void FH_finalstate_amplitudes::add_subject(Freq_solver* fs, const double& val)
 {
     subjects[fs->get_ID()] = fs;
     final_states[fs->get_ID()] = vector<double>{val,};
@@ -577,7 +647,7 @@ void FH_finalstate_recorder::add_subject(Freq_solver* fs, const double& val)
     fs->add_observer(this);
 }
 
-void FH_finalstate_recorder::update(size_t subject_id, const FH_events& event)
+void FH_finalstate_amplitudes::update(size_t subject_id, const FH_events& event)
 {
     // Check if solver is in map
     if (subjects.find(subject_id) == subjects.end())
@@ -595,7 +665,7 @@ void FH_finalstate_recorder::update(size_t subject_id, const FH_events& event)
     }
 }
 
-void FH_finalstate_recorder::write_file()
+void FH_finalstate_amplitudes::write_file()
 {
     vector<vector<double>> data{};
 
@@ -622,17 +692,17 @@ void FH_finalstate_recorder::write_file()
 }
 
 //============================================================================//
-// FH_spectrum_output class
+// FH_finalstate_spectrum class
 //============================================================================//
-FH_spectrum_output::FH_spectrum_output(const string& fname):
+FH_finalstate_spectrum::FH_finalstate_spectrum(const string& fname):
 fname{fname}
 {
     ofile.open(fname.c_str());
-    if(!ofile) throw_error("FH_spectrum_output::FH_spectrum_output", "Unable to open output file " + fname, 1);
+    if(!ofile) throw_error("FH_finalstate_spectrum::FH_finalstate_spectrum", "Unable to open output file " + fname, 1);
     ofile.precision(16);
 }
 
-FH_spectrum_output::~FH_spectrum_output()
+FH_finalstate_spectrum::~FH_finalstate_spectrum()
 {
     for (const auto& ID_subject : subjects)
         (ID_subject.second)->remove_observer(this);
@@ -642,7 +712,7 @@ FH_spectrum_output::~FH_spectrum_output()
     ofile.close();
 }
 
-void FH_spectrum_output::add_subject(Freq_solver* fs, const double& val)
+void FH_finalstate_spectrum::add_subject(Freq_solver* fs, const double& val)
 {
     subjects[fs->get_ID()] = fs;
     final_states[fs->get_ID()] = vector<double>{val,};
@@ -650,7 +720,7 @@ void FH_spectrum_output::add_subject(Freq_solver* fs, const double& val)
     fs->add_observer(this);
 }
 
-void FH_spectrum_output::update(size_t subject_id, const FH_events& event)
+void FH_finalstate_spectrum::update(size_t subject_id, const FH_events& event)
 {
     // Check if solver is in map
     if (subjects.find(subject_id) == subjects.end())
@@ -668,7 +738,7 @@ void FH_spectrum_output::update(size_t subject_id, const FH_events& event)
     }
 }
 
-void FH_spectrum_output::write_file()
+void FH_finalstate_spectrum::write_file()
 {
     vector<vector<double>> data{};
 
@@ -698,16 +768,15 @@ void FH_spectrum_output::write_file()
     for (; data_it<data.end(); ++data_it)
     {
         // z_h, z_f, y0, y1, ...
-        builder.add_Ysz( (*data_it)[2] );
-        for (int i{3}; i<(int)data_it->size()-2; ++i)
-            builder.add_Yn( (*data_it)[i], i-2 );
-        builder.add_M( (*data_it)[data_it->size()-2] );
-        builder.add_G( (*data_it)[data_it->size()-1] );
+        vector<double> yvec{};
+        for (size_t i{2}; i<data_it->size(); ++i)
+            yvec.push_back( (*data_it)[i] );
+        builder.add_yvec(yvec);
 
         for (auto& val : builder.get_spectrum())
             ofile << left << setw(12) << setprecision(6) << val << "\t";
         ofile << endl;
 
-        builder.reset();
+        builder.reset_output();
     }
 }

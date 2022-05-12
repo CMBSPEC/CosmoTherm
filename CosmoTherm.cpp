@@ -838,8 +838,8 @@ int main(int narg, char *args[])
     {
         parameters.path+="FH.";
 
-        FH_finalstate_recorder final_state_recorder{"outputs/freq_hierarchy/y7_final_state.dat"};
-        FH_spectrum_output final_state_freq_recorder{"outputs/freq_hierarchy/y7_final_state_frequency.dat"};
+        FH_finalstate_amplitudes final_state_recorder{"outputs/freq_hierarchy/y7_final_amplitude.dat"};
+        FH_finalstate_spectrum final_state_freq_recorder{"outputs/freq_hierarchy/y7_final_spectrum.dat"};
 
         size_t pts {128};
         vector<double> gauss_means( pts );
@@ -861,8 +861,7 @@ int main(int narg, char *args[])
                 final_state_freq_recorder.add_subject(solver, gauss_means[i]);
             }
 
-            solver->solve_system(gauss_means[i]*1.2, gauss_means[i]*0.8, 30000);
-            //solver.solve_system(gauss_means[i]*1.2, 100.0, 50000);
+            solver->solve_system(gauss_means[i]*1.1, gauss_means[i]*0.8, 10000);
 
             #ifdef OPENMP_ACTIVATED
             #pragma omp critical
@@ -877,13 +876,13 @@ int main(int narg, char *args[])
     {
         parameters.path+="FH.";
 
-        double z_heat{5.0e5};
+        double z_heat{3.0e5};
 
-        Freq_solver solver{ new simple_greens_system{&cosmos} };
-        solver.set_state(0, 0.0025);
+        Freq_solver solver{ new y7_system{&cosmos, new Gaussian_heating{1.0e-5, z_heat, 0.01*z_heat}} };
         FH_screen_update screen_print{ &solver };
-        FH_file_recorder file_make{ &solver, "outputs/freq_hierarchy/y1_system.dat" };
-        solver.solve_system(z_heat, z_heat*0.8, 50000);
+        FH_sing_amplitudes amp_file{ &solver, "outputs/freq_hierarchy/y7_sing_amplitude_mu.dat" };
+        FH_sing_spectrum spectrum_file{ &solver, "outputs/freq_hierarchy/y7_sing_spectrum_mu.dat" };
+        solver.solve_system(z_heat*1.05, z_heat*0.7, 500);
     }
 
     /*

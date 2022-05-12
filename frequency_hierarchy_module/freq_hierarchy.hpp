@@ -40,7 +40,7 @@ class heating_function; class No_heating; class Gaussian_heating; class Approx_a
 class FH_ODE_def; class simple_greens_system; class y1_system; class y3_system; class y5_system; class y7_system;
 class FH_Observer; class FH_Subject;
 class Freq_solver;
-class FH_screen_update; class FH_file_recorder; class FH_finalstate_recorder; class FH_spectrum_output;
+class FH_screen_update; class FH_sing_amplitudes; class FH_sing_spectrum; class FH_finalstate_amplitudes; class FH_finalstate_spectrum;
 
 //============================================================================//
 // Heating functions (implemented using the 'Strategy' design pattern)
@@ -272,20 +272,36 @@ public:
     void update(size_t, const FH_events&);
 };
 
-class FH_file_recorder: public FH_Observer
+class FH_sing_amplitudes: public FH_Observer
 {
 private:
     Freq_solver* subject;
     bool connected;
     ofstream ofile;
 public:
-    FH_file_recorder(Freq_solver* fs, const string& fname);
-    ~FH_file_recorder();
+    FH_sing_amplitudes(Freq_solver* fs, const string& fname);
+    ~FH_sing_amplitudes();
 
     void update(size_t, const FH_events&);
 };
 
-class FH_finalstate_recorder: public FH_Observer
+class FH_sing_spectrum: public FH_Observer
+{
+private:
+    Freq_solver* subject;
+    bool connected;
+    vector<vector<double>> data;
+    ofstream ofile;
+
+    void write_file();
+public:
+    FH_sing_spectrum(Freq_solver* fs, const string& fname);
+    ~FH_sing_spectrum();
+
+    void update(size_t, const FH_events&);
+};
+
+class FH_finalstate_amplitudes: public FH_Observer
 {
 private:
     unordered_map<size_t, Freq_solver*> subjects;
@@ -295,15 +311,15 @@ private:
 
     void write_file();
 public:
-    FH_finalstate_recorder(const string& fname);
-    ~FH_finalstate_recorder();
+    FH_finalstate_amplitudes(const string& fname);
+    ~FH_finalstate_amplitudes();
 
     void add_subject(Freq_solver*, const double&);
 
     void update(size_t, const FH_events&);
 };
 
-class FH_spectrum_output: public FH_Observer
+class FH_finalstate_spectrum: public FH_Observer
 {
 private:
     unordered_map<size_t, Freq_solver*> subjects;
@@ -313,8 +329,8 @@ private:
 
     void write_file();
 public:
-    FH_spectrum_output(const string& fname);
-    ~FH_spectrum_output();
+    FH_finalstate_spectrum(const string& fname);
+    ~FH_finalstate_spectrum();
 
     void add_subject(Freq_solver*, const double&);
 
