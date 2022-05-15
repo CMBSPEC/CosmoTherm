@@ -36,10 +36,16 @@ namespace FH_constants
 // Forward declarations
 double get_x_crit(const double& z);
 
-class heating_function; class No_heating; class Gaussian_heating; class Approx_acoustic_heating;
-class FH_ODE_def; class simple_greens_system; class y1_system; class y3_system; class y5_system; class y7_system;
-class FH_Observer; class FH_Subject;
+class heating_function;
+class No_heating; class Gaussian_heating; class Approx_acoustic_heating;
+
+class FH_ODE_def;
+class simple_greens_system; class y1_system; class y3_system; class y5_system; class y7_system; class y9_system; class y11_system;
+
+class FH_Observer;
 class Freq_solver;
+
+class FH_Subject;
 class FH_screen_update; class FH_sing_amplitudes; class FH_sing_spectrum; class FH_finalstate_amplitudes; class FH_finalstate_spectrum;
 
 //============================================================================//
@@ -145,7 +151,7 @@ private:
     Cosmos* cosm;
     Heating_function* heating;
 public:
-    y1_system(Cosmos* cosm_ptr): FH_ODE_def{4}, cosm{cosm_ptr}, heating{new No_heating{}} { num_jac = 0; }
+    y1_system(Cosmos* cosm_ptr): FH_ODE_def{4}, cosm{cosm_ptr}, heating{new No_heating{}} {}
     y1_system(Cosmos* cosm_ptr, Heating_function* heater): FH_ODE_def{4}, cosm{cosm_ptr}, heating{heater} {}
     ~y1_system() { delete heating; }
 
@@ -158,7 +164,7 @@ private:
     Cosmos* cosm;
     Heating_function* heating;
 public:
-    y3_system(Cosmos* cosm_ptr): FH_ODE_def{6}, cosm{cosm_ptr}, heating{new No_heating{}} { num_jac = 0; }
+    y3_system(Cosmos* cosm_ptr): FH_ODE_def{6}, cosm{cosm_ptr}, heating{new No_heating{}} {}
     y3_system(Cosmos* cosm_ptr, Heating_function* heater): FH_ODE_def{6}, cosm{cosm_ptr}, heating{heater} {}
     ~y3_system() { delete heating; }
 
@@ -171,7 +177,7 @@ private:
     Cosmos* cosm;
     Heating_function* heating;
 public:
-    y5_system(Cosmos* cosm_ptr): FH_ODE_def{8}, cosm{cosm_ptr}, heating{new No_heating{}} { num_jac = 0; }
+    y5_system(Cosmos* cosm_ptr): FH_ODE_def{8}, cosm{cosm_ptr}, heating{new No_heating{}} {}
     y5_system(Cosmos* cosm_ptr, Heating_function* heater): FH_ODE_def{8}, cosm{cosm_ptr}, heating{heater} {}
     ~y5_system() { delete heating; }
 
@@ -184,9 +190,48 @@ private:
     Cosmos* cosm;
     Heating_function* heating;
 public:
-    y7_system(Cosmos* cosm_ptr): FH_ODE_def{10}, cosm{cosm_ptr}, heating{new No_heating{}} { num_jac = 0; }
+    y7_system(Cosmos* cosm_ptr): FH_ODE_def{10}, cosm{cosm_ptr}, heating{new No_heating{}} {}
     y7_system(Cosmos* cosm_ptr, Heating_function* heater): FH_ODE_def{10}, cosm{cosm_ptr}, heating{heater} {}
     ~y7_system() { delete heating; }
+
+    void def_ODE(int, double, double*, double*, int);
+};
+
+class y9_system: public FH_ODE_def
+{
+private:
+    Cosmos* cosm;
+    Heating_function* heating;
+public:
+    y9_system(Cosmos* cosm_ptr): FH_ODE_def{12}, cosm{cosm_ptr}, heating{new No_heating{}} {}
+    y9_system(Cosmos* cosm_ptr, Heating_function* heater): FH_ODE_def{12}, cosm{cosm_ptr}, heating{heater} {}
+    ~y9_system() { delete heating; }
+
+    void def_ODE(int, double, double*, double*, int);
+};
+
+class y11_system: public FH_ODE_def
+{
+private:
+    Cosmos* cosm;
+    Heating_function* heating;
+public:
+    y11_system(Cosmos* cosm_ptr): FH_ODE_def{14}, cosm{cosm_ptr}, heating{new No_heating{}} {}
+    y11_system(Cosmos* cosm_ptr, Heating_function* heater): FH_ODE_def{14}, cosm{cosm_ptr}, heating{heater} {}
+    ~y11_system() { delete heating; }
+
+    void def_ODE(int, double, double*, double*, int);
+};
+
+class y13_system: public FH_ODE_def
+{
+private:
+    Cosmos* cosm;
+    Heating_function* heating;
+public:
+    y13_system(Cosmos* cosm_ptr): FH_ODE_def{16}, cosm{cosm_ptr}, heating{new No_heating{}} {}
+    y13_system(Cosmos* cosm_ptr, Heating_function* heater): FH_ODE_def{16}, cosm{cosm_ptr}, heating{heater} {}
+    ~y13_system() { delete heating; }
 
     void def_ODE(int, double, double*, double*, int);
 };

@@ -95,7 +95,7 @@ namespace spectra
         return rval;
     }
 
-    inline double Yn(double x, int n) { return diff_N_boost_M_bb(x, 1, n); }
+    inline double Yn(double x, int n) { return diff_N_boost_M_bb(x, 1, n)/pow(-4.0, n); }
 
     inline double bb(double x){ return 1.0/(exp(x)-1.0); }
     inline double G(double x){ return x*exp(x)/pow(exp(x)-1.0, 2.0); }

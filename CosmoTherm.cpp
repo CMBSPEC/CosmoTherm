@@ -838,38 +838,35 @@ int main(int narg, char *args[])
     {
         parameters.path+="FH.";
 
-        FH_finalstate_amplitudes final_state_recorder{"outputs/freq_hierarchy/y7_final_amplitude.dat"};
-        FH_finalstate_spectrum final_state_freq_recorder{"outputs/freq_hierarchy/y7_final_spectrum.dat"};
+        FH_finalstate_amplitudes final_state_recorder{"outputs/freq_hierarchy/y13_final_amplitude.dat"};
+        FH_finalstate_spectrum final_state_freq_recorder{"outputs/freq_hierarchy/y13_final_spectrum.dat"};
 
-        size_t pts {128};
+        double total_energy{ 1.0e-5 };
+        size_t pts { 128 };
         vector<double> gauss_means( pts );
         init_xarr(1e7, 2e3, &gauss_means[0], pts, 1, 0);
 
+        vector<Freq_solver*> solvers;
+        for (size_t i{0}; i<pts; ++i)
+        {
+            solvers.push_back( new Freq_solver{ new y13_system{&cosmos} } );
+            solvers[i]->set_state(0, 0.25*total_energy);
+            final_state_recorder.add_subject(solvers[i], gauss_means[i]);
+            final_state_freq_recorder.add_subject(solvers[i], gauss_means[i]);
+        }
+
         #ifdef OPENMP_ACTIVATED
         #pragma omp parallel for default(none), schedule(guided), \
-            shared(final_state_recorder, final_state_freq_recorder, pts, gauss_means, cosmos)
+            shared(solvers, pts, gauss_means, cosmos)
         #endif
         for (size_t i=0; i<pts; ++i)
         {
-            Freq_solver* solver = new Freq_solver{ new y7_system{&cosmos, new Gaussian_heating{1e-5, gauss_means[i], 0.01*gauss_means[i]}}};
-
-            #ifdef OPENMP_ACTIVATED
-            #pragma omp critical
-            #endif
-            {
-                final_state_recorder.add_subject(solver, gauss_means[i]);
-                final_state_freq_recorder.add_subject(solver, gauss_means[i]);
-            }
-
-            solver->solve_system(gauss_means[i]*1.1, gauss_means[i]*0.8, 10000);
-
-            #ifdef OPENMP_ACTIVATED
-            #pragma omp critical
-            #endif
-            {
-                delete solver;
-            }
+            solvers[i]->solve_system(gauss_means[i]*1.1, gauss_means[i]*0.8, 1000);
         }
+
+        for (size_t i{0}; i<pts; ++i)
+            delete solvers[i];
+        solvers.clear();
     }
 
     else if(parameters.runmode=="Freq_hierarchy_sing")
