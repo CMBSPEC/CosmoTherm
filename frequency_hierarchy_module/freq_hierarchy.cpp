@@ -516,7 +516,7 @@ void FH_sing_spectrum::update(size_t subject_id, const FH_events& event)
 
 void FH_sing_spectrum::write_file()
 {
-    frequency_builder builder{1.0e-2, 5.0e1, 264};
+    frequency_builder builder{1.0e-2, 5.0e1, 500};
 
     ofile << "#";
     for (auto& val : builder.get_xvals())
@@ -671,7 +671,7 @@ void FH_finalstate_spectrum::write_file()
     // Sort data
     sort(data.begin(), data.end(), [](vector<double> v1, vector<double> v2){ return v1[0] > v2[0]; });
 
-    frequency_builder builder{1.0e-3, 5.0e2, 1000};
+    frequency_builder builder{1.0e-2, 5.0e1, 500};
 
     ofile << "#";
     for (auto& val : builder.get_xvals())
