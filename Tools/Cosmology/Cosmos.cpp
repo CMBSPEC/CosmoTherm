@@ -1373,6 +1373,21 @@ double Cosmos :: tau_C(double z)
     return Integrate_gk_GSL(6, i, f, epsInt, epsabs, dtau_dz_GSL, p);
 }
 
+double dysc_dz_GSL(double logz,void *p)
+{
+    Cosmos *c =(Cosmos *) p;
+    double z1=exp(logz);
+    return -z1*c->dtau_C_dz(z1-1.0)*c->ThetaCMB(z1);
+}
+
+double Cosmos :: y_sc(double z)
+{
+    double epsInt=1.0e-5, epsabs=0.0, i=log(1.0), f=log(1.0+z);
+    void *p=this;
+
+    return Integrate_gk_GSL(6, i, f, epsInt, epsabs, dysc_dz_GSL, p);
+}
+
 double Cosmos::g_visi(double z)
 {
     // g(z) = dtau/dz * exp(-tau(z))

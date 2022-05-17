@@ -447,7 +447,8 @@ int main(int narg, char *args[])
 
 #ifdef OPENMP_ACTIVATED
     //int numthreads=min(omp_get_max_threads(), 32);
-    int numthreads=min(omp_get_max_threads(), 64);
+    //int numthreads=min(omp_get_max_threads(), 64);
+    int numthreads=min(omp_get_max_threads(), 128);
     string str_numthreads=int_to_string(numthreads);
     system(("export OMP_NUM_THREADS="+str_numthreads).c_str());
     setenv("OMP_NUM_THREADS", str_numthreads.c_str(), true);
@@ -838,8 +839,8 @@ int main(int narg, char *args[])
     {
         parameters.path+="FH.";
 
-        FH_finalstate_amplitudes final_state_recorder{"outputs/freq_hierarchy/y13_final_amplitude.dat"};
-        FH_finalstate_spectrum final_state_freq_recorder{"outputs/freq_hierarchy/y13_final_spectrum.dat"};
+        FH_finalstate_amplitudes final_state_recorder{"outputs/freq_hierarchy/y0_final_amplitude.dat"};
+        FH_finalstate_spectrum final_state_freq_recorder{"outputs/freq_hierarchy/y0_final_spectrum.dat"};
 
         double total_energy{ 1.0e-5 };
         size_t pts { 128 };
@@ -849,8 +850,8 @@ int main(int narg, char *args[])
         vector<Freq_solver*> solvers;
         for (size_t i{0}; i<pts; ++i)
         {
-            solvers.push_back( new Freq_solver{ new y13_system{&cosmos} } );
-            solvers[i]->set_state(0, 0.25*total_energy);
+            solvers.push_back( new Freq_solver{ new y0_system{&cosmos, new Gaussian_heating{total_energy, gauss_means[i], 0.001*gauss_means[i]}} } );
+            //solvers[i]->set_state(0, 0.25*total_energy);
             final_state_recorder.add_subject(solvers[i], gauss_means[i]);
             final_state_freq_recorder.add_subject(solvers[i], gauss_means[i]);
         }
@@ -861,7 +862,8 @@ int main(int narg, char *args[])
         #endif
         for (size_t i=0; i<pts; ++i)
         {
-            solvers[i]->solve_system(gauss_means[i]*1.1, gauss_means[i]*0.8, 1000);
+            solvers[i]->solve_system(gauss_means[i]*1.010, gauss_means[i]*0.990, 15000);
+            solvers[i]->solve_system(gauss_means[i]*0.995, 250, 3000);
         }
 
         for (size_t i{0}; i<pts; ++i)

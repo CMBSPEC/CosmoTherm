@@ -24,6 +24,15 @@ double get_x_crit(const double& z)
     return pow(pow(x_dc, 2.0)+pow(x_br, 2.0), 0.5);
 }
 
+double get_x_crit(const double& z, const double& theta_cmb)
+{
+    double x_dc_0 = 8.6e-3*pow((1.0+z)/2.0e+6, 0.5);
+    double x_dc = x_dc_0*pow((1.0+0.5*x_dc_0)/(1.0+14.16*theta_cmb), 0.5);
+    double x_br = 1.23e-3*pow((1.0+z)/2.0e+6, -0.672);
+
+    return pow(pow(x_dc, 2.0)+pow(x_br, 2.0), 0.5);
+}
+
 //============================================================================//
 // Freq_solver class
 //============================================================================//
@@ -94,12 +103,12 @@ void Freq_solver::solve_system(const double& z_start, const double& z_end, const
 // ODE setups
 //============================================================================//
 
-void simple_greens_system::def_ODE(int, double z, double* state, double *f, int col)
+void y0_system::def_ODE(int, double z, double* state, double *f, int col)
 {
     double y{ state[0] };
     double mu{ state[1] };
     double theta{ state[2] };
-    double xc{ get_x_crit(z) };
+    double xc{ get_x_crit(z, cosm->ThetaCMB(z)) };
     double jacobian{ cosm->dtau_C_dz(z)*cosm->ThetaCMB(z) };
 
     for (int i{0}; i<number_eqs; i++)
@@ -133,21 +142,23 @@ void y1_system::def_ODE(int, double z, double* state, double *f, int col)
     double y{ state[0] };
     double y1{ state[1] };
     double mu{ state[2] };
-    double xc{ get_x_crit(z) };
+    double xc{ get_x_crit(z, cosm->ThetaCMB(z)) };
     double jacobian{ cosm->dtau_C_dz(z)*cosm->ThetaCMB(z) };
 
     for (int i{0}; i<number_eqs; i++)
         f[i] = 0.0;
 
-    f[0] = 7.8713731936994015*y + 35.958152552403330033*y1;
-    f[1] = -8.490692110779487587*y - 26.125434863074988453*y1;
-    f[2] = 3.4698143122146871631*y - 55.08907224609559488*y1;
+    if (col<0) f[0] += heating->eval(z)/(-jacobian)/4.0;
+    else if (col == 0) y1 = mu = 0;
+    else if (col == 1) y = mu = 0;
+    else if (col == 2) y = y1 = 0;
+    else if (col == 4) y = y1 = mu = 0;
 
-    // Heating
-    f[0] += heating->eval(z)/(-jacobian)/4.0;
-    // Photon injection
+    f[0] += 7.8713731936994015*y + 35.958152552403330033*y1;
+    f[1] += -8.490692110779487587*y - 26.125434863074988453*y1;
+    f[2] += 3.4698143122146871631*y - 55.08907224609559488*y1;
     f[number_eqs-2] -= FH_constants::gamma_N*xc*mu;
-    f[number_eqs-1] += FH_constants::gamma_N/FH_constants::gamma_rho/4.0*xc*mu;
+    f[number_eqs-1] += FH_constants::gamma_T*xc*mu;
 
     for (int i{0}; i<number_eqs; i++)
         f[i] *= jacobian;
@@ -162,7 +173,7 @@ void y3_system::def_ODE(int, double z, double* state, double *f, int col)
     double y2{ state[2] };
     double y3{ state[3] };
     double mu{ state[4] };
-    double xc{ get_x_crit(z) };
+    double xc{ get_x_crit(z, cosm->ThetaCMB(z)) };
     double jacobian{ cosm->dtau_C_dz(z)*cosm->ThetaCMB(z) };
 
     for (int i{0}; i<number_eqs; i++)
@@ -195,7 +206,7 @@ void y5_system::def_ODE(int, double z, double* state, double *f, int col)
     double y4{ state[4] };
     double y5{ state[5] };
     double mu{ state[6] };
-    double xc{ get_x_crit(z) };
+    double xc{ get_x_crit(z, cosm->ThetaCMB(z)) };
     double jacobian{ cosm->dtau_C_dz(z)*cosm->ThetaCMB(z) };
 
     for (int i{0}; i<number_eqs; i++)
@@ -232,7 +243,7 @@ void y7_system::def_ODE(int, double z, double* state, double *f, int col)
     double y6{ state[6] };
     double y7{ state[7] };
     double mu{ state[8] };
-    double xc{ get_x_crit(z) };
+    double xc{ get_x_crit(z, cosm->ThetaCMB(z)) };
     double jacobian{ cosm->dtau_C_dz(z)*cosm->ThetaCMB(z) };
 
     for (int i{0}; i<number_eqs; i++)
@@ -273,7 +284,7 @@ void y9_system::def_ODE(int, double z, double* state, double *f, int col)
     double y8{ state[8] };
     double y9{ state[9] };
     double mu{ state[10] };
-    double xc{ get_x_crit(z) };
+    double xc{ get_x_crit(z, cosm->ThetaCMB(z)) };
     double jacobian{ cosm->dtau_C_dz(z)*cosm->ThetaCMB(z) };
 
     for (int i{0}; i<number_eqs; i++)
@@ -318,7 +329,7 @@ void y11_system::def_ODE(int, double z, double* state, double *f, int col)
     double y10{ state[10] };
     double y11{ state[11] };
     double mu{ state[12] };
-    double xc{ get_x_crit(z) };
+    double xc{ get_x_crit(z, cosm->ThetaCMB(z)) };
     double jacobian{ cosm->dtau_C_dz(z)*cosm->ThetaCMB(z) };
 
     for (int i{0}; i<number_eqs; i++)
@@ -367,7 +378,7 @@ void y13_system::def_ODE(int, double z, double* state, double *f, int col)
     double y12{ state[12] };
     double y13{ state[13] };
     double mu{ state[14] };
-    double xc{ get_x_crit(z) };
+    double xc{ get_x_crit(z, cosm->ThetaCMB(z)) };
     double jacobian{ cosm->dtau_C_dz(z)*cosm->ThetaCMB(z) };
 
     for (int i{0}; i<number_eqs; i++)
@@ -388,6 +399,61 @@ void y13_system::def_ODE(int, double z, double* state, double *f, int col)
     f[12] = -0.000050586769*y - 0.0000103032512*y1 + 13.9903355*y10 + 47.339085*y11 - 80.200183*y12 + 5116.3269*y13 + 0.00111679842*y2 + 0.00071212285*y3 - 0.0153175703*y4 - 0.0188212428*y5 + 0.180860484*y6 + 0.35979086*y7 - 1.8010419*y8 - 6.2952122*y9;
     f[13] = 3.61670602e-6*y - 2.68117242e-6*y1 - 1.33728882*y10 - 6.8602466*y11 - 48.922632*y12 - 738.84822*y13 - 0.00008012982*y2 + 3.18908315e-6*y3 + 0.00113094287*y4 + 0.00066875225*y5 - 0.0138632894*y6 - 0.0186130811*y7 + 0.148122267*y8 + 0.389101187*y9;
     f[14] = -0.00095844234*y + 0.0173162535*y1 + 1901.71286*y10 - 1020.84372*y11 - 26368.0568*y12 - 260749.442*y13 + 0.022646648*y2 - 0.266663299*y3 - 0.47528798*y4 + 3.23936729*y5 + 8.2541914*y6 - 34.1924475*y7 - 128.065474*y8 + 281.436457*y9;
+
+    // Heating
+    f[0] += heating->eval(z)/(-jacobian)/4.0;
+    // Photon injection
+    f[number_eqs-2] -= FH_constants::gamma_N*xc*mu;
+    f[number_eqs-1] += FH_constants::gamma_N/FH_constants::gamma_rho/4.0*xc*mu;
+
+    for (int i{0}; i<number_eqs; i++)
+        f[i] *= jacobian;
+
+    return;
+}
+
+void y15_system::def_ODE(int, double z, double* state, double *f, int col)
+{
+    double y{ state[0] };
+    double y1{ state[1] };
+    double y2{ state[2] };
+    double y3{ state[3] };
+    double y4{ state[4] };
+    double y5{ state[5] };
+    double y6{ state[6] };
+    double y7{ state[7] };
+    double y8{ state[8] };
+    double y9{ state[9] };
+    double y10{ state[10] };
+    double y11{ state[11] };
+    double y12{ state[12] };
+    double y13{ state[13] };
+    double y14{ state[14] };
+    double y15{ state[15] };
+    double mu{ state[16] };
+    double xc{ get_x_crit(z, cosm->ThetaCMB(z)) };
+    double jacobian{ cosm->dtau_C_dz(z)*cosm->ThetaCMB(z) };
+
+    for (int i{0}; i<number_eqs; i++)
+        f[i] = 0.0;
+
+    f[0] = 10.247096*y + 7.2598842*y1 + 6060.236*y10 + 24002.114*y11 - 52015.92*y12 - 393393.*y13 + 10.869824334*y2 + 14.55830219*y3 + 15.397257*y4 + 22.5743884*y5 + 82.12231*y6 + 111.19486*y7 - 520.3658*y8 - 1292.2474*y9 + 230698.33*y14 + 1.4568739e7*y15;
+    f[1] = -11.905186*y + 8.704679*y1 - 31738.07*y10 - 104559.91*y11 + 301812.5*y12 + 1.806784e6*y13 - 0.5799576*y2 + 0.5400486*y3 + 19.022031*y4 + 5.230679*y5 - 245.98737*y6 - 243.934*y7 + 2922.031*y8 + 5520.091*y9 - 1.9419324e6*y14 - 6.823226e7*y15;
+    f[2] = 2.0944789*y - 18.534232*y1 + 85215.88*y10 + 237881.92*y11 - 857243.9*y12 - 4.311512e6*y13 + 12.491867*y2 - 0.3354228*y3 - 47.13078*y4 + 2.86554*y5 + 627.0352*y6 + 412.0869*y7 - 7609.903*y8 - 11537.809*y9 + 6.562032e6*y14 + 1.674249e8*y15;
+    f[3] = -0.3340751*y + 3.045117*y1 - 148881.95*y10 - 353552.2*y11 + 1.5649598e6*y12 + 6.758106e6*y13 - 29.06867*y2 + 13.808143*y3 + 81.8795*y4 - 27.894858*y5 - 1047.0854*y6 - 364.6956*y7 + 12956.223*y8 + 15369.353*y9 - 1.338502e7*y14 - 2.7229304e8*y15;
+    f[4] = -0.26204205*y - 0.09292644*y1 + 187574.42*y10 + 375986.6*y11 - 2.0466035e6*y12 - 7.656251e6*y13 + 10.379812*y2 - 37.28732*y3 - 88.40848*y4 + 69.3603*y5 + 1269.5694*y6 + 58.16403*y7 - 15945.296*y8 - 13960.989*y9 + 1.8987592e7*y14 + 3.23582e8*y15;
+    f[5] = 0.26818436*y - 0.8150749*y1 - 179858.4*y10 - 298559.1*y11 + 2.0294047e6*y12 + 6.584468e6*y13 - 6.540775*y2 + 15.031611*y3 + 53.00392*y4 - 87.51871*y5 - 1163.5812*y6 + 314.4158*y7 + 14954.852*y8 + 8522.898*y9 - 2.0090725e7*y14 - 2.959486e8*y15;
+    f[6] = -0.17150848*y + 0.7252945*y1 + 135403.89*y10 + 179808.37*y11 - 1.5769185e6*y12 - 4.415014e6*y13 + 3.863532*y2 - 10.326346*y3 - 55.69443*y4 + 50.63798*y5 + 839.6636*y6 - 501.0359*y7 - 11005.084*y8 - 2846.15*y9 + 1.6495351e7*y14 + 2.1486086e8*y15;
+    f[7] = 0.09270862*y - 0.4579761*y1 - 81472.07*y10 - 81294.74*y11 + 978955.1*y12 + 2.3370495e6*y13 - 2.0865468*y2 + 6.328252*y3 + 32.85142*y4 - 58.94584*y5 - 524.8697*y6 + 456.3017*y7 + 6473.688*y8 - 437.6717*y9 - 1.0757225e7*y14 - 1.2618671e8*y15;
+    f[8] = -0.04135551*y + 0.24074137*y1 + 39531.54*y10 + 26124.363*y11 - 490369.*y12 - 977917.5*y13 + 0.9366031*y2 - 3.399675*y3 - 15.351894*y4 + 35.45715*y5 + 229.35991*y6 - 350.4528*y7 - 3082.127*y8 + 1289.7346*y9 + 5.641941e6*y14 + 6.063542e7*y15;
+    f[9] = 0.01448175*y - 0.10400598*y1 - 15489.142*y10 - 4744.017*y11 + 198715.62*y12 + 319694.2*y13 - 0.3296736*y2 + 1.5093705*y3 + 5.594504*y4 - 16.783574*y5 - 84.73182*y6 + 159.39166*y7 + 1122.7468*y8 - 982.6836*y9 - 2.3912025e6*y14 - 2.3964545e7*y15;
+    f[10] = -0.003866406*y + 0.0358373*y1 + 4822.611*y10 - 377.5533*y11 - 64806.56*y12 - 79301.62*y13 + 0.08860445*y2 - 0.5326368*y3 - 1.5759225*y4 + 6.176526*y5 + 24.647081*y6 - 61.77019*y7 - 351.2156*y8 + 406.1912*y9 + 816000.1*y14 + 7.800138e6*y15;
+    f[11] = 0.0007639437*y - 0.009663069*y1 - 1253.6089*y10 + 550.1352*y11 + 16765.141*y12 + 13874.086*y13 - 0.017706063*y2 + 0.14661379*y3 + 0.3384129*y4 - 1.7562543*y5 - 5.572893*y6 + 18.355194*y7 + 83.36758*y8 - 151.70202*y9 - 221869.7*y14 - 2.0806496e6*y15;
+    f[12] = -0.00010594227*y + 0.0019951464*y1 + 231.4677*y10 - 272.26308*y11 - 3431.01*y12 - 1455.3844*y13 + 0.0025085027*y2 - 0.03082874*y3 - 0.05393806*y4 + 0.3795697*y5 + 0.9576223*y6 - 4.123495*y7 - 15.209152*y8 + 37.33058*y9 + 46859.69*y14 + 452013.2*y15;
+    f[13] = 8.709136e-6*y - 0.0003064145*y1 - 33.09186*y10 + 49.46503*y11 + 452.6927*y12 - 81.65516*y13 - 0.00021788582*y2 + 0.004817641*y3 + 0.005967876*y4 - 0.06085362*y5 - 0.11929543*y6 + 0.6854905*y7 + 2.0479108*y8 - 6.683064*y9 - 7502.512*y14 - 78304.45*y15;
+    f[14] = -1.8604314e-7*y + 0.00003206978*y1 + 3.2264*y10 - 6.793299*y11 - 52.33519*y12 - 33.26619*y13 + 6.743405e-6*y2 - 0.0005123377*y3 - 0.0004025581*y4 + 0.006622404*y5 + 0.009827434*y6 - 0.07702374*y7 - 0.18660222*y8 + 0.7963814*y9 + 731.6347*y14 + 10557.13*y15;
+    f[15] = -4.652504e-8*y - 1.9938095e-6*y1 - 0.17970463*y10 + 0.5621352*y11 + 3.149983*y12 - 3.899466*y13 + 8.695845e-7*y2 + 0.00003251373*y3 + 7.160866e-6*y4 - 0.0004326269*y5 - 0.0003954526*y6 + 0.005231505*y7 + 0.0092905*y8 - 0.05771648*y9 - 116.05962*y14 - 1110.8274*y15;
+    f[16] = 0.0023373443*y + 0.00339986*y1 - 654.1638*y10 - 5809.532*y11 + 2084.1885*y12 + 83964.04*y13 - 0.05160936*y2 - 0.08093252*y3 + 0.6882175*y4 + 1.5226437*y5 - 7.938694*y6 - 25.278763*y7 + 80.79619*y8 + 389.9378*y9 + 80613.7*y14 - 3.078123e6*y15;
 
     // Heating
     f[0] += heating->eval(z)/(-jacobian)/4.0;

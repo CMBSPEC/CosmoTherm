@@ -476,6 +476,7 @@ public:
     double t_ep(double z);                                                            // Spitzer formula
     double tau_C(double z);                                                           // Thomson optical depth
     double g_visi(double z);                                                          // Thomson visibility fcn (LH 2017)
+    double y_sc(double z);                                                            // Y scattering time measure (TK2022)
     //-----------------------------------------------------------------------------------
     // 16.05.2017: JC
     //-----------------------------------------------------------------------------------
