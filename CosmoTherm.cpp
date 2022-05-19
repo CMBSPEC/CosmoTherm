@@ -884,6 +884,44 @@ int main(int narg, char *args[])
         solver.solve_system(z_heat*1.05, z_heat*0.7, 500);
     }
 
+    else if(parameters.runmode=="Freq_hierarchy_spectral_templates")
+    {
+        parameters.path+="FH.";
+
+        int npts{ 500 };
+        vector<double> xvals;
+        xvals.resize(npts, 0.0);
+        init_xarr(1e-2, 1e2, &xvals[0], npts, 1, 0);
+
+        ofstream ofile;
+        ofile.open("outputs/freq_hierarchy/spectral_templates.dat");
+        ofile.precision(12);
+
+        for (auto& str : {"#x", "G", "Y", "Y1", "Y2", "Y3", "Y1", "Y2", "Y3", "Y1", "Y2", "Y3", "M"})
+            ofile << left << setw(18) << setprecision(16) << str << " ";
+
+        for (double& val : xvals)
+        {
+            ofile << endl
+                  << left << setw(16) << setprecision(12) << val << " "
+                  << left << setw(16) << setprecision(12) << pow(val, 3.0)*spectra::G(val) << " "
+                  << left << setw(16) << setprecision(12) << pow(val, 3.0)*spectra::Ysz(val) << " "
+                  << left << setw(16) << setprecision(12) << pow(val, 3.0)*spectra::Yn(val, 1) << " "
+                  << left << setw(16) << setprecision(12) << pow(val, 3.0)*spectra::Yn(val, 2) << " "
+                  << left << setw(16) << setprecision(12) << pow(val, 3.0)*spectra::Yn(val, 3) << " "
+                  << left << setw(16) << setprecision(12) << pow(val, 3.0)*spectra::Yn(val, 4) << " "
+                  << left << setw(16) << setprecision(12) << pow(val, 3.0)*spectra::Yn(val, 5) << " "
+                  << left << setw(16) << setprecision(12) << pow(val, 3.0)*spectra::Yn(val, 6) << " "
+                  << left << setw(16) << setprecision(12) << pow(val, 3.0)*spectra::Yn(val, 7) << " "
+                  << left << setw(16) << setprecision(12) << pow(val, 3.0)*spectra::Yn(val, 8) << " "
+                  << left << setw(16) << setprecision(12) << pow(val, 3.0)*spectra::Yn(val, 9) << " "
+                  << left << setw(16) << setprecision(12) << pow(val, 3.0)*spectra::M(val);
+        }
+
+        ofile.close();
+
+    }
+
     /*
     //=======================================================================================
     else if(parameters.runmode=="Aniso_sing_old")
