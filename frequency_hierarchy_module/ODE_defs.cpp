@@ -486,7 +486,7 @@ void mu_limit_system::def_ODE(int, double z, double* state, double *f, int col)
     // theta_bg
     f[0] = FH_constants::gamma_N/FH_constants::gamma_rho/4.0*background.dysc_deta*xc*mu_bg;
     // mu_bg
-    f[1] = -FH_constants::gamma_N*background.dysc_deta*xc*mu_bg;
+    f[1] = -FH_constants::gamma_N*background.dysc_deta*xc*mu_bg + FH_constants::gamma_rho*16.0*heater->eval(z)/4.0/background.deta_dz;
 
     // phi
     f[2] = (background.kappa*(del_rho_m0+4.0*del_rho_r0)-kv*kv*phi)/3.0/background.Hc + background.Hc*psi;

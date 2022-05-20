@@ -330,12 +330,16 @@ private:
     double k_Mpc, kv;
     gsl_interp_1d eta_spl;
     bg_quantities background;
+    Heating_function* heater{ new No_heating{} };
 
 public:
     mu_limit_system(Cosmos*, double);
-    ~mu_limit_system() {}
+    ~mu_limit_system() { delete heater; }
 
     void set_adiabatic(double z);
+
+    void set_heating(Heating_function* heat_in) { delete heater; heater = heat_in; }
+
     vector<string> get_state_header() const;
 
     void algebraic_update(double);
