@@ -183,7 +183,7 @@ private:
     Cosmos* cosm;
     Heating_function* heating;
 public:
-    y3_system(Cosmos* cosm_ptr): FH_ODE_def{6}, cosm{cosm_ptr}, heating{new No_heating{}} {}
+    y3_system(Cosmos* cosm_ptr): FH_ODE_def{6}, cosm{cosm_ptr}, heating{new No_heating{}} { num_jac = 0; }
     y3_system(Cosmos* cosm_ptr, Heating_function* heater): FH_ODE_def{6}, cosm{cosm_ptr}, heating{heater} {}
     ~y3_system() { delete heating; }
 
@@ -201,7 +201,7 @@ private:
     Cosmos* cosm;
     Heating_function* heating;
 public:
-    y5_system(Cosmos* cosm_ptr): FH_ODE_def{8}, cosm{cosm_ptr}, heating{new No_heating{}} {}
+    y5_system(Cosmos* cosm_ptr): FH_ODE_def{8}, cosm{cosm_ptr}, heating{new No_heating{}} { num_jac = 0; }
     y5_system(Cosmos* cosm_ptr, Heating_function* heater): FH_ODE_def{8}, cosm{cosm_ptr}, heating{heater} {}
     ~y5_system() { delete heating; }
 
@@ -219,7 +219,7 @@ private:
     Cosmos* cosm;
     Heating_function* heating;
 public:
-    y7_system(Cosmos* cosm_ptr): FH_ODE_def{10}, cosm{cosm_ptr}, heating{new No_heating{}} {}
+    y7_system(Cosmos* cosm_ptr): FH_ODE_def{10}, cosm{cosm_ptr}, heating{new No_heating{}} { num_jac = 0; }
     y7_system(Cosmos* cosm_ptr, Heating_function* heater): FH_ODE_def{10}, cosm{cosm_ptr}, heating{heater} {}
     ~y7_system() { delete heating; }
 
@@ -237,7 +237,7 @@ private:
     Cosmos* cosm;
     Heating_function* heating;
 public:
-    y9_system(Cosmos* cosm_ptr): FH_ODE_def{12}, cosm{cosm_ptr}, heating{new No_heating{}} {}
+    y9_system(Cosmos* cosm_ptr): FH_ODE_def{12}, cosm{cosm_ptr}, heating{new No_heating{}} { num_jac = 0; }
     y9_system(Cosmos* cosm_ptr, Heating_function* heater): FH_ODE_def{12}, cosm{cosm_ptr}, heating{heater} {}
     ~y9_system() { delete heating; }
 
@@ -255,7 +255,7 @@ private:
     Cosmos* cosm;
     Heating_function* heating;
 public:
-    y11_system(Cosmos* cosm_ptr): FH_ODE_def{14}, cosm{cosm_ptr}, heating{new No_heating{}} {}
+    y11_system(Cosmos* cosm_ptr): FH_ODE_def{14}, cosm{cosm_ptr}, heating{new No_heating{}} { num_jac = 0; }
     y11_system(Cosmos* cosm_ptr, Heating_function* heater): FH_ODE_def{14}, cosm{cosm_ptr}, heating{heater} {}
     ~y11_system() { delete heating; }
 
@@ -273,7 +273,7 @@ private:
     Cosmos* cosm;
     Heating_function* heating;
 public:
-    y13_system(Cosmos* cosm_ptr): FH_ODE_def{16}, cosm{cosm_ptr}, heating{new No_heating{}} {}
+    y13_system(Cosmos* cosm_ptr): FH_ODE_def{16}, cosm{cosm_ptr}, heating{new No_heating{}} { num_jac = 0; }
     y13_system(Cosmos* cosm_ptr, Heating_function* heater): FH_ODE_def{16}, cosm{cosm_ptr}, heating{heater} {}
     ~y13_system() { delete heating; }
 
@@ -291,7 +291,7 @@ private:
     Cosmos* cosm;
     Heating_function* heating;
 public:
-    y15_system(Cosmos* cosm_ptr): FH_ODE_def{18}, cosm{cosm_ptr}, heating{new No_heating{}} {}
+    y15_system(Cosmos* cosm_ptr): FH_ODE_def{18}, cosm{cosm_ptr}, heating{new No_heating{}} { num_jac = 0; }
     y15_system(Cosmos* cosm_ptr, Heating_function* heater): FH_ODE_def{18}, cosm{cosm_ptr}, heating{heater} {}
     ~y15_system() { delete heating; }
 

@@ -46,26 +46,24 @@ void y0_system::def_ODE(int, double z, double* state, double *f, int col)
 
 void y1_system::def_ODE(int, double z, double* state, double *f, int col)
 {
-    double y{ state[0] };
-    double y1{ state[1] };
-    double mu{ state[2] };
+    double y   = (col < 0 || col == 0) ? state[0]  : 0.0;
+    double y1  = (col < 0 || col == 1) ? state[1]  : 0.0;
+    double mu  = (col < 0 || col == number_eqs-2) ? state[number_eqs-2] : 0.0;
     double xc{ get_x_crit(z, cosm->ThetaCMB(z)) };
     double jacobian{ cosm->dtau_C_dz(z)*cosm->ThetaCMB(z) };
 
     for (int i{0}; i<number_eqs; i++)
         f[i] = 0.0;
 
-    if (col<0) f[0] += heating->eval(z)/(-jacobian)/4.0;
-    else if (col == 0) y1 = mu = 0;
-    else if (col == 1) y = mu = 0;
-    else if (col == 2) y = y1 = 0;
-    else if (col == 4) y = y1 = mu = 0;
-
     f[0] += 7.8713731936994015*y + 35.958152552403330033*y1;
     f[1] += -8.490692110779487587*y - 26.125434863074988453*y1;
     f[2] += 3.4698143122146871631*y - 55.08907224609559488*y1;
+    // Photon injection
     f[number_eqs-2] -= FH_constants::gamma_N*xc*mu;
     f[number_eqs-1] += FH_constants::gamma_T*xc*mu;
+    // Heating
+    if (col < 0)
+        f[0] += heating->eval(z)/(-jacobian)/4.0;
 
     for (int i{0}; i<number_eqs; i++)
         f[i] *= jacobian;
@@ -75,11 +73,11 @@ void y1_system::def_ODE(int, double z, double* state, double *f, int col)
 
 void y3_system::def_ODE(int, double z, double* state, double *f, int col)
 {
-    double y{ state[0] };
-    double y1{ state[1] };
-    double y2{ state[2] };
-    double y3{ state[3] };
-    double mu{ state[4] };
+    double y   = (col < 0 || col == 0) ? state[0]  : 0.0;
+    double y1  = (col < 0 || col == 1) ? state[1]  : 0.0;
+    double y2  = (col < 0 || col == 2) ? state[2]  : 0.0;
+    double y3  = (col < 0 || col == 3) ? state[3]  : 0.0;
+    double mu  = (col < 0 || col == number_eqs-2) ? state[number_eqs-2] : 0.0;
     double xc{ get_x_crit(z, cosm->ThetaCMB(z)) };
     double jacobian{ cosm->dtau_C_dz(z)*cosm->ThetaCMB(z) };
 
@@ -91,12 +89,12 @@ void y3_system::def_ODE(int, double z, double* state, double *f, int col)
     f[2] = 1.6009429962226173*y - 13.0294826116446865*y1 - 2.06123935881364866*y2 + 168.4476718430167126*y3;
     f[3] = -0.328396359250606894*y + 0.424437294632993339*y1 - 14.82660655505772119*y2 - 80.39968464917849*y3;
     f[4] = 0.549655894585322528*y - 2.64964143752293149*y1 + 0.781055384284768098*y2 - 113.2599874826140538*y3;
-
-    // Heating
-    f[0] += heating->eval(z)/(-jacobian)/4.0;
     // Photon injection
     f[number_eqs-2] -= FH_constants::gamma_N*xc*mu;
     f[number_eqs-1] += FH_constants::gamma_N/FH_constants::gamma_rho/4.0*xc*mu;
+    // Heating
+    if (col < 0)
+        f[0] += heating->eval(z)/(-jacobian)/4.0;
 
     for (int i{0}; i<number_eqs; i++)
         f[i] *= jacobian;
@@ -106,13 +104,13 @@ void y3_system::def_ODE(int, double z, double* state, double *f, int col)
 
 void y5_system::def_ODE(int, double z, double* state, double *f, int col)
 {
-    double y{ state[0] };
-    double y1{ state[1] };
-    double y2{ state[2] };
-    double y3{ state[3] };
-    double y4{ state[4] };
-    double y5{ state[5] };
-    double mu{ state[6] };
+    double y   = (col < 0 || col == 0) ? state[0]  : 0.0;
+    double y1  = (col < 0 || col == 1) ? state[1]  : 0.0;
+    double y2  = (col < 0 || col == 2) ? state[2]  : 0.0;
+    double y3  = (col < 0 || col == 3) ? state[3]  : 0.0;
+    double y4  = (col < 0 || col == 4) ? state[4]  : 0.0;
+    double y5  = (col < 0 || col == 5) ? state[5]  : 0.0;
+    double mu  = (col < 0 || col == number_eqs-2) ? state[number_eqs-2] : 0.0;
     double xc{ get_x_crit(z, cosm->ThetaCMB(z)) };
     double jacobian{ cosm->dtau_C_dz(z)*cosm->ThetaCMB(z) };
 
@@ -126,12 +124,12 @@ void y5_system::def_ODE(int, double z, double* state, double *f, int col)
     f[4] = 0.136988344918700903*y - 1.13018474587277881*y1 + 0.93698232265632971*y2 - 14.9041108721161198*y3 - 0.22261323432836523*y4 + 512.47101926722584*y5;
     f[5] = -0.0073235946395099088*y + 0.15284903142126393*y1 - 0.24149066395436696*y2 - 0.74668227837617208*y3 - 23.348573642680831*y4 - 163.297012148131672*y5;
     f[6] = -0.070791159366374643*y - 0.198203324395852992*y1 + 2.0608785899519918*y2 - 1.21282382384422136*y3 - 10.6389002588273229*y4 - 351.79057406875252*y5;
-
-    // Heating
-    f[0] += heating->eval(z)/(-jacobian)/4.0;
     // Photon injection
     f[number_eqs-2] -= FH_constants::gamma_N*xc*mu;
     f[number_eqs-1] += FH_constants::gamma_N/FH_constants::gamma_rho/4.0*xc*mu;
+    // Heating
+    if (col < 0)
+        f[0] += heating->eval(z)/(-jacobian)/4.0;
 
     for (int i{0}; i<number_eqs; i++)
         f[i] *= jacobian;
@@ -141,15 +139,15 @@ void y5_system::def_ODE(int, double z, double* state, double *f, int col)
 
 void y7_system::def_ODE(int, double z, double* state, double *f, int col)
 {
-    double y{ state[0] };
-    double y1{ state[1] };
-    double y2{ state[2] };
-    double y3{ state[3] };
-    double y4{ state[4] };
-    double y5{ state[5] };
-    double y6{ state[6] };
-    double y7{ state[7] };
-    double mu{ state[8] };
+    double y   = (col < 0 || col == 0) ? state[0]  : 0.0;
+    double y1  = (col < 0 || col == 1) ? state[1]  : 0.0;
+    double y2  = (col < 0 || col == 2) ? state[2]  : 0.0;
+    double y3  = (col < 0 || col == 3) ? state[3]  : 0.0;
+    double y4  = (col < 0 || col == 4) ? state[4]  : 0.0;
+    double y5  = (col < 0 || col == 5) ? state[5]  : 0.0;
+    double y6  = (col < 0 || col == 6) ? state[6]  : 0.0;
+    double y7  = (col < 0 || col == 7) ? state[7]  : 0.0;
+    double mu  = (col < 0 || col == number_eqs-2) ? state[number_eqs-2] : 0.0;
     double xc{ get_x_crit(z, cosm->ThetaCMB(z)) };
     double jacobian{ cosm->dtau_C_dz(z)*cosm->ThetaCMB(z) };
 
@@ -165,12 +163,12 @@ void y7_system::def_ODE(int, double z, double* state, double *f, int col)
     f[6] = -0.02043591717229318*y + 0.01978205500115984*y1 + 0.4840843657780638*y2 - 0.8699694350613628*y3 - 3.300184948595779*y4 - 24.16497959236506*y5 + 20.31969321203818*y6 + 1244.2674698945502*y7;
     f[7] = 0.002168465456422468*y - 0.006810000095781551*y1 - 0.04642109058114817*y2 + 0.13962314988844123*y3 + 0.3348290574378131*y4 - 0.7953946702522861*y5 - 35.32667570466078*y6 - 287.4037519266106*y7;
     f[8] = 0.004480539467936617*y + 0.11828800517680926*y1 - 0.13088144002795545*y2 - 1.918628512847612*y3 + 2.785785940808542*y4 + 14.881599400805404*y5 - 8.839790352460392*y6 - 1377.5695744664379*y7;
-
-    // Heating
-    f[0] += heating->eval(z)/(-jacobian)/4.0;
     // Photon injection
     f[number_eqs-2] -= FH_constants::gamma_N*xc*mu;
     f[number_eqs-1] += FH_constants::gamma_N/FH_constants::gamma_rho/4.0*xc*mu;
+    // Heating
+    if (col < 0)
+        f[0] += heating->eval(z)/(-jacobian)/4.0;
 
     for (int i{0}; i<number_eqs; i++)
         f[i] *= jacobian;
@@ -180,17 +178,17 @@ void y7_system::def_ODE(int, double z, double* state, double *f, int col)
 
 void y9_system::def_ODE(int, double z, double* state, double *f, int col)
 {
-    double y{ state[0] };
-    double y1{ state[1] };
-    double y2{ state[2] };
-    double y3{ state[3] };
-    double y4{ state[4] };
-    double y5{ state[5] };
-    double y6{ state[6] };
-    double y7{ state[7] };
-    double y8{ state[8] };
-    double y9{ state[9] };
-    double mu{ state[10] };
+    double y   = (col < 0 || col == 0) ? state[0]  : 0.0;
+    double y1  = (col < 0 || col == 1) ? state[1]  : 0.0;
+    double y2  = (col < 0 || col == 2) ? state[2]  : 0.0;
+    double y3  = (col < 0 || col == 3) ? state[3]  : 0.0;
+    double y4  = (col < 0 || col == 4) ? state[4]  : 0.0;
+    double y5  = (col < 0 || col == 5) ? state[5]  : 0.0;
+    double y6  = (col < 0 || col == 6) ? state[6]  : 0.0;
+    double y7  = (col < 0 || col == 7) ? state[7]  : 0.0;
+    double y8  = (col < 0 || col == 8) ? state[8]  : 0.0;
+    double y9  = (col < 0 || col == 9) ? state[9]  : 0.0;
+    double mu  = (col < 0 || col == number_eqs-2) ? state[number_eqs-2] : 0.0;
     double xc{ get_x_crit(z, cosm->ThetaCMB(z)) };
     double jacobian{ cosm->dtau_C_dz(z)*cosm->ThetaCMB(z) };
 
@@ -208,12 +206,12 @@ void y9_system::def_ODE(int, double z, double* state, double *f, int col)
     f[8] = 0.00204008728084046*y + 0.0093443047636143*y1 - 0.0462647046544177*y2 - 0.159396692629474*y3 + 0.637269936555482*y4 + 1.59350839316693*y5 - 4.62778133372859*y6 - 55.0739693209514*y7 - 1.122090621529485*y8 + 2576.47461551342*y9;
     f[9] = -0.00024580460936195*y - 0.000573713627508568*y1 + 0.00545930467550199*y2 + 0.01042773583447075*y3 - 0.0725140194916322*y4 - 0.1157318252390657*y5 + 0.590516671375674*y6 + 1.6878079896218*y7 - 43.2783825610003*y8 - 463.394102165235*y9;
     f[10] = 0.00642937852303192*y - 0.036731076244326*y1 - 0.140929816640662*y2 + 0.535318314880792*y3 + 2.12703267334689*y4 - 6.2408602266696*y5 - 23.0374511366589*y6 + 38.9443953166476*y7 + 262.939683558964*y8 - 5617.89531934503*y9;
-
-    // Heating
-    f[0] += heating->eval(z)/(-jacobian)/4.0;
     // Photon injection
     f[number_eqs-2] -= FH_constants::gamma_N*xc*mu;
     f[number_eqs-1] += FH_constants::gamma_N/FH_constants::gamma_rho/4.0*xc*mu;
+    // Heating
+    if (col < 0)
+        f[0] += heating->eval(z)/(-jacobian)/4.0;
 
     for (int i{0}; i<number_eqs; i++)
         f[i] *= jacobian;
@@ -223,19 +221,19 @@ void y9_system::def_ODE(int, double z, double* state, double *f, int col)
 
 void y11_system::def_ODE(int, double z, double* state, double *f, int col)
 {
-    double y{ state[0] };
-    double y1{ state[1] };
-    double y2{ state[2] };
-    double y3{ state[3] };
-    double y4{ state[4] };
-    double y5{ state[5] };
-    double y6{ state[6] };
-    double y7{ state[7] };
-    double y8{ state[8] };
-    double y9{ state[9] };
-    double y10{ state[10] };
-    double y11{ state[11] };
-    double mu{ state[12] };
+    double y   = (col < 0 || col == 0) ? state[0]  : 0.0;
+    double y1  = (col < 0 || col == 1) ? state[1]  : 0.0;
+    double y2  = (col < 0 || col == 2) ? state[2]  : 0.0;
+    double y3  = (col < 0 || col == 3) ? state[3]  : 0.0;
+    double y4  = (col < 0 || col == 4) ? state[4]  : 0.0;
+    double y5  = (col < 0 || col == 5) ? state[5]  : 0.0;
+    double y6  = (col < 0 || col == 6) ? state[6]  : 0.0;
+    double y7  = (col < 0 || col == 7) ? state[7]  : 0.0;
+    double y8  = (col < 0 || col == 8) ? state[8]  : 0.0;
+    double y9  = (col < 0 || col == 9) ? state[9]  : 0.0;
+    double y10 = (col < 0 || col == 10) ? state[10] : 0.0;
+    double y11 = (col < 0 || col == 11) ? state[11] : 0.0;
+    double mu  = (col < 0 || col == number_eqs-2) ? state[number_eqs-2] : 0.0;
     double xc{ get_x_crit(z, cosm->ThetaCMB(z)) };
     double jacobian{ cosm->dtau_C_dz(z)*cosm->ThetaCMB(z) };
 
@@ -255,12 +253,12 @@ void y11_system::def_ODE(int, double z, double* state, double *f, int col)
     f[10] = 0.00010523722455107*y - 0.0019818599379054*y1 - 190.38081668154*y10 + 4058.237246426*y11 - 0.0023857772828689*y2 + 0.030470731773152*y3 + 0.047583738897279*y4 - 0.36804337709466*y5 - 0.7117767388128*y6 + 3.3206333452189*y7 + 11.180265720702*y8 - 65.204343679*y9;
     f[11] = -1.8271683100157e-6*y + 0.00016962052497719*y1 - 35.125255059496*y10 - 634.9168877636*y11 + 0.000047606805682165*y2 - 0.0026683340296126*y3 - 0.0019918695776913*y4 + 0.033068206962329*y5 + 0.040401344113912*y6 - 0.32364101894691*y7 - 0.7929590305146*y8 + 2.5149156268298*y9;
     f[12] = -0.0045834582651706*y - 0.009772593058002*y1 + 305.65164294284*y10 - 24432.774755377*y11 + 0.10048376103626*y2 + 0.20150666943308*y3 - 1.296867718697*y4 - 3.3278691132181*y5 + 14.024718818799*y6 + 46.407109343623*y7 - 107.89394016557*y8 - 639.7724606854*y9;
-
-    // Heating
-    f[0] += heating->eval(z)/(-jacobian)/4.0;
     // Photon injection
     f[number_eqs-2] -= FH_constants::gamma_N*xc*mu;
     f[number_eqs-1] += FH_constants::gamma_N/FH_constants::gamma_rho/4.0*xc*mu;
+    // Heating
+    if (col < 0)
+        f[0] += heating->eval(z)/(-jacobian)/4.0;
 
     for (int i{0}; i<number_eqs; i++)
         f[i] *= jacobian;
@@ -270,21 +268,21 @@ void y11_system::def_ODE(int, double z, double* state, double *f, int col)
 
 void y13_system::def_ODE(int, double z, double* state, double *f, int col)
 {
-    double y{ state[0] };
-    double y1{ state[1] };
-    double y2{ state[2] };
-    double y3{ state[3] };
-    double y4{ state[4] };
-    double y5{ state[5] };
-    double y6{ state[6] };
-    double y7{ state[7] };
-    double y8{ state[8] };
-    double y9{ state[9] };
-    double y10{ state[10] };
-    double y11{ state[11] };
-    double y12{ state[12] };
-    double y13{ state[13] };
-    double mu{ state[14] };
+    double y   = (col < 0 || col == 0) ? state[0]  : 0.0;
+    double y1  = (col < 0 || col == 1) ? state[1]  : 0.0;
+    double y2  = (col < 0 || col == 2) ? state[2]  : 0.0;
+    double y3  = (col < 0 || col == 3) ? state[3]  : 0.0;
+    double y4  = (col < 0 || col == 4) ? state[4]  : 0.0;
+    double y5  = (col < 0 || col == 5) ? state[5]  : 0.0;
+    double y6  = (col < 0 || col == 6) ? state[6]  : 0.0;
+    double y7  = (col < 0 || col == 7) ? state[7]  : 0.0;
+    double y8  = (col < 0 || col == 8) ? state[8]  : 0.0;
+    double y9  = (col < 0 || col == 9) ? state[9]  : 0.0;
+    double y10 = (col < 0 || col == 10) ? state[10] : 0.0;
+    double y11 = (col < 0 || col == 11) ? state[11] : 0.0;
+    double y12 = (col < 0 || col == 12) ? state[12] : 0.0;
+    double y13 = (col < 0 || col == 13) ? state[13] : 0.0;
+    double mu  = (col < 0 || col == number_eqs-2) ? state[number_eqs-2] : 0.0;
     double xc{ get_x_crit(z, cosm->ThetaCMB(z)) };
     double jacobian{ cosm->dtau_C_dz(z)*cosm->ThetaCMB(z) };
 
@@ -306,12 +304,12 @@ void y13_system::def_ODE(int, double z, double* state, double *f, int col)
     f[12] = -0.000050586769*y - 0.0000103032512*y1 + 13.9903355*y10 + 47.339085*y11 - 80.200183*y12 + 5116.3269*y13 + 0.00111679842*y2 + 0.00071212285*y3 - 0.0153175703*y4 - 0.0188212428*y5 + 0.180860484*y6 + 0.35979086*y7 - 1.8010419*y8 - 6.2952122*y9;
     f[13] = 3.61670602e-6*y - 2.68117242e-6*y1 - 1.33728882*y10 - 6.8602466*y11 - 48.922632*y12 - 738.84822*y13 - 0.00008012982*y2 + 3.18908315e-6*y3 + 0.00113094287*y4 + 0.00066875225*y5 - 0.0138632894*y6 - 0.0186130811*y7 + 0.148122267*y8 + 0.389101187*y9;
     f[14] = -0.00095844234*y + 0.0173162535*y1 + 1901.71286*y10 - 1020.84372*y11 - 26368.0568*y12 - 260749.442*y13 + 0.022646648*y2 - 0.266663299*y3 - 0.47528798*y4 + 3.23936729*y5 + 8.2541914*y6 - 34.1924475*y7 - 128.065474*y8 + 281.436457*y9;
-
-    // Heating
-    f[0] += heating->eval(z)/(-jacobian)/4.0;
     // Photon injection
     f[number_eqs-2] -= FH_constants::gamma_N*xc*mu;
     f[number_eqs-1] += FH_constants::gamma_N/FH_constants::gamma_rho/4.0*xc*mu;
+    // Heating
+    if (col < 0)
+        f[0] += heating->eval(z)/(-jacobian)/4.0;
 
     for (int i{0}; i<number_eqs; i++)
         f[i] *= jacobian;
@@ -321,23 +319,23 @@ void y13_system::def_ODE(int, double z, double* state, double *f, int col)
 
 void y15_system::def_ODE(int, double z, double* state, double *f, int col)
 {
-    double y{ state[0] };
-    double y1{ state[1] };
-    double y2{ state[2] };
-    double y3{ state[3] };
-    double y4{ state[4] };
-    double y5{ state[5] };
-    double y6{ state[6] };
-    double y7{ state[7] };
-    double y8{ state[8] };
-    double y9{ state[9] };
-    double y10{ state[10] };
-    double y11{ state[11] };
-    double y12{ state[12] };
-    double y13{ state[13] };
-    double y14{ state[14] };
-    double y15{ state[15] };
-    double mu{ state[16] };
+    double y   = (col < 0 || col == 0) ? state[0]  : 0.0;
+    double y1  = (col < 0 || col == 1) ? state[1]  : 0.0;
+    double y2  = (col < 0 || col == 2) ? state[2]  : 0.0;
+    double y3  = (col < 0 || col == 3) ? state[3]  : 0.0;
+    double y4  = (col < 0 || col == 4) ? state[4]  : 0.0;
+    double y5  = (col < 0 || col == 5) ? state[5]  : 0.0;
+    double y6  = (col < 0 || col == 6) ? state[6]  : 0.0;
+    double y7  = (col < 0 || col == 7) ? state[7]  : 0.0;
+    double y8  = (col < 0 || col == 8) ? state[8]  : 0.0;
+    double y9  = (col < 0 || col == 9) ? state[9]  : 0.0;
+    double y10 = (col < 0 || col == 10) ? state[10] : 0.0;
+    double y11 = (col < 0 || col == 11) ? state[11] : 0.0;
+    double y12 = (col < 0 || col == 12) ? state[12] : 0.0;
+    double y13 = (col < 0 || col == 13) ? state[13] : 0.0;
+    double y14 = (col < 0 || col == 14) ? state[14] : 0.0;
+    double y15 = (col < 0 || col == 15) ? state[15] : 0.0;
+    double mu  = (col < 0 || col == number_eqs-2) ? state[number_eqs-2] : 0.0;
     double xc{ get_x_crit(z, cosm->ThetaCMB(z)) };
     double jacobian{ cosm->dtau_C_dz(z)*cosm->ThetaCMB(z) };
 
@@ -362,11 +360,14 @@ void y15_system::def_ODE(int, double z, double* state, double *f, int col)
     f[15] = -4.652504e-8*y - 1.9938095e-6*y1 - 0.17970463*y10 + 0.5621352*y11 + 3.149983*y12 - 3.899466*y13 + 8.695845e-7*y2 + 0.00003251373*y3 + 7.160866e-6*y4 - 0.0004326269*y5 - 0.0003954526*y6 + 0.005231505*y7 + 0.0092905*y8 - 0.05771648*y9 - 116.05962*y14 - 1110.8274*y15;
     f[16] = 0.0023373443*y + 0.00339986*y1 - 654.1638*y10 - 5809.532*y11 + 2084.1885*y12 + 83964.04*y13 - 0.05160936*y2 - 0.08093252*y3 + 0.6882175*y4 + 1.5226437*y5 - 7.938694*y6 - 25.278763*y7 + 80.79619*y8 + 389.9378*y9 + 80613.7*y14 - 3.078123e6*y15;
 
-    // Heating
-    f[0] += heating->eval(z)/(-jacobian)/4.0;
     // Photon injection
     f[number_eqs-2] -= FH_constants::gamma_N*xc*mu;
     f[number_eqs-1] += FH_constants::gamma_N/FH_constants::gamma_rho/4.0*xc*mu;
+
+    // Heating
+    if (col < 0)
+        f[0] += heating->eval(z)/(-jacobian)/4.0;
+
 
     for (int i{0}; i<number_eqs; i++)
         f[i] *= jacobian;

@@ -883,7 +883,7 @@ int main(int narg, char *args[])
         //solver.solve_system(z_heat*1.05, z_heat*0.7, 500);
 
         mu_limit_system* ode = new mu_limit_system{&cosmos, 5.0e1};
-        ode->set_heating( new Gaussian_heating{1.0e-5, 1.0e5, 1.0e-2*1.0e5} );
+        ode->set_heating( new Gaussian_heating{1.0e-5, 5.0e5, 1.0e-1*1.0e5} );
 
         Freq_solver solver{ ode };
         FH_state_file amp_file{ &solver, "outputs/freq_hierarchy/aniso_test.dat" };
