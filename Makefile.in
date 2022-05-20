@@ -157,7 +157,9 @@ OBJSSOURCE = ./Atomic_Source_Module/Collisional_cross_sections.o \
              ./Thermalization_Module/define_PDE_Atomic_Source_term.o
 
 OBJSFREQ = ./frequency_hierarchy_module/freq_hierarchy.o \
-		   ./frequency_hierarchy_module/spectral_shapes.o
+		   ./frequency_hierarchy_module/spectral_shapes.o \
+		   ./frequency_hierarchy_module/ODE_defs.o \
+		   ./frequency_hierarchy_module/observers.o 
 
 OBJS = $(OBJSDEV) $(OBJSPDE) $(OBJSANISO) $(OBJSSOURCE) $(OBJSFREQ)
 

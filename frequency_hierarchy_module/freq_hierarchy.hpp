@@ -36,8 +36,11 @@ namespace FH_constants
 
 //============================================================================//
 // Forward declarations
-double get_x_crit(const double& z);
 double get_x_crit(const double& z, const double& theta_cmb);
+double kD_Mpc_from_z(double z);
+double z_from_kD_Mpc(double kD_Mpc);
+tuple<double, double> full_aniso_z_range(double k_Mpc, Cosmos* cosm_ptr);
+
 
 class heating_function;
 class No_heating; class Gaussian_heating; class Approx_acoustic_heating;
@@ -51,7 +54,7 @@ class FH_Observer;
 class Freq_solver;
 
 class FH_Subject;
-class FH_screen_update; class FH_sing_amplitudes; class FH_sing_spectrum; class FH_finalstate_amplitudes; class FH_finalstate_spectrum;
+class FH_screen_update; class FH_state_file; class FH_sing_spectrum; class FH_finalstate_file; class FH_finalstate_spectrum;
 
 //============================================================================//
 // Heating functions (implemented using the 'Strategy' design pattern)
@@ -118,13 +121,14 @@ public:
     {
         state.neq = tolerance.neq = number_eqs;
         state.y.resize(number_eqs, 0.0); state.dy.resize(number_eqs, 0.0);
-        set_abs_tol(1.0e-30); set_rel_tol(1.0e-5);
+        set_abs_tol(1.0e-20); set_rel_tol(1.0e-5);
     }
 
     void set_abs_tol(const double& tol) { tolerance.abs.resize(number_eqs, tol); }
     void set_rel_tol(const double& tol) { tolerance.rel.resize(number_eqs, tol); }
 
     void set_state(int index, double val) { state.y[index] = val; }
+    virtual vector<string> get_state_header() const { return vector<string>{}; } // TODO implement this for all solvers
     vector<double> get_state() const
     {
         vector<double> rval{state.z};
@@ -146,6 +150,11 @@ public:
     y0_system(Cosmos* cosm_ptr, Heating_function* heater): FH_ODE_def{3}, cosm{cosm_ptr}, heating{heater} {}
     ~y0_system() { delete heating; }
 
+    vector<string> get_state_header() const
+    {
+        return {"z", "y", "mu", "theta"};
+    }
+
     void def_ODE(int, double, double*, double*, int);
 };
 
@@ -160,6 +169,11 @@ public:
     y1_system(Cosmos* cosm_ptr, Heating_function* heater): FH_ODE_def{4}, cosm{cosm_ptr}, heating{heater} {}
     ~y1_system() { delete heating; }
 
+    vector<string> get_state_header() const
+    {
+        return {"z", "y", "y1", "mu", "theta"};
+    }
+
     void def_ODE(int, double, double*, double*, int);
 };
 
@@ -172,6 +186,11 @@ public:
     y3_system(Cosmos* cosm_ptr): FH_ODE_def{6}, cosm{cosm_ptr}, heating{new No_heating{}} {}
     y3_system(Cosmos* cosm_ptr, Heating_function* heater): FH_ODE_def{6}, cosm{cosm_ptr}, heating{heater} {}
     ~y3_system() { delete heating; }
+
+    vector<string> get_state_header() const
+    {
+        return {"z", "y", "y1", "y2", "y3", "mu", "theta"};
+    }
 
     void def_ODE(int, double, double*, double*, int);
 };
@@ -186,6 +205,11 @@ public:
     y5_system(Cosmos* cosm_ptr, Heating_function* heater): FH_ODE_def{8}, cosm{cosm_ptr}, heating{heater} {}
     ~y5_system() { delete heating; }
 
+    vector<string> get_state_header() const
+    {
+        return {"z", "y", "y1", "y2", "y3", "y4", "y5", "mu", "theta"};
+    }
+
     void def_ODE(int, double, double*, double*, int);
 };
 
@@ -198,6 +222,11 @@ public:
     y7_system(Cosmos* cosm_ptr): FH_ODE_def{10}, cosm{cosm_ptr}, heating{new No_heating{}} {}
     y7_system(Cosmos* cosm_ptr, Heating_function* heater): FH_ODE_def{10}, cosm{cosm_ptr}, heating{heater} {}
     ~y7_system() { delete heating; }
+
+    vector<string> get_state_header() const
+    {
+        return {"z", "y", "y1", "y2", "y3", "y4", "y5", "y6", "y7", "mu", "theta"};
+    }
 
     void def_ODE(int, double, double*, double*, int);
 };
@@ -212,6 +241,11 @@ public:
     y9_system(Cosmos* cosm_ptr, Heating_function* heater): FH_ODE_def{12}, cosm{cosm_ptr}, heating{heater} {}
     ~y9_system() { delete heating; }
 
+    vector<string> get_state_header() const
+    {
+        return {"z", "y", "y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8", "y9", "mu", "theta"};
+    }
+
     void def_ODE(int, double, double*, double*, int);
 };
 
@@ -224,6 +258,11 @@ public:
     y11_system(Cosmos* cosm_ptr): FH_ODE_def{14}, cosm{cosm_ptr}, heating{new No_heating{}} {}
     y11_system(Cosmos* cosm_ptr, Heating_function* heater): FH_ODE_def{14}, cosm{cosm_ptr}, heating{heater} {}
     ~y11_system() { delete heating; }
+
+    vector<string> get_state_header() const
+    {
+        return {"z", "y", "y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8", "y9", "y10", "y11", "mu", "theta"};
+    }
 
     void def_ODE(int, double, double*, double*, int);
 };
@@ -238,6 +277,11 @@ public:
     y13_system(Cosmos* cosm_ptr, Heating_function* heater): FH_ODE_def{16}, cosm{cosm_ptr}, heating{heater} {}
     ~y13_system() { delete heating; }
 
+    vector<string> get_state_header() const
+    {
+        return {"z", "y", "y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8", "y9", "y10", "y11", "y12", "y13", "mu", "theta"};
+    }
+
     void def_ODE(int, double, double*, double*, int);
 };
 
@@ -251,6 +295,50 @@ public:
     y15_system(Cosmos* cosm_ptr, Heating_function* heater): FH_ODE_def{18}, cosm{cosm_ptr}, heating{heater} {}
     ~y15_system() { delete heating; }
 
+    vector<string> get_state_header() const
+    {
+        return {"z", "y", "y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8", "y9", "y10", "y11", "y12", "y13", "y14", "y15", "mu", "theta"};
+    }
+
+    void def_ODE(int, double, double*, double*, int);
+};
+
+// ODE //
+// (0): theta, mu
+// (1): phi, db, vb, dm, vm, theta_0, theta_1, theta_2, mu_0, mu_1, mu_2
+// Algebraic //
+// (1): psi
+// 2 + 5 + 3 + 3 = 13
+struct bg_quantities
+{
+    double zv;
+    double Hz, a;
+    double Hc, kappa;
+    double R, dtau_deta, sig_s2;
+    double eta, deta_dz, dysc_deta;
+
+    double rho_dm, rho_b;
+    double rho_g, rho_Nu;
+
+    double TCMB, NH;
+};
+
+class mu_limit_system: public FH_ODE_def
+{
+private:
+    Cosmos* cosm;
+    double k_Mpc, kv;
+    gsl_interp_1d eta_spl;
+    bg_quantities background;
+
+public:
+    mu_limit_system(Cosmos*, double);
+    ~mu_limit_system() {}
+
+    void set_adiabatic(double z);
+    vector<string> get_state_header() const;
+
+    void algebraic_update(double);
     void def_ODE(int, double, double*, double*, int);
 };
 
@@ -300,14 +388,12 @@ public:
     // ODE definition //
     void set_ode_def(FH_ODE_def*);
 
-    // Set state //
-    // TODO
-
     // Simple accessors //
     Freq_solver& set_verbosity(const int& verb) { verbosity = verb; return *this; }
 
     // ODE transparent access //
     void set_state(int ind, double val) { ode_def->set_state(ind, val); }
+    vector<string> get_state_header() const { return ode_def->get_state_header(); }
     vector<double> get_state() const { return ode_def->get_state(); }
     void set_abs_tol(const double& tol) { ode_def->set_abs_tol(tol); }
     void set_rel_tol(const double& tol) { ode_def->set_rel_tol(tol); }
@@ -335,15 +421,15 @@ public:
     void update(size_t, const FH_events&);
 };
 
-class FH_sing_amplitudes: public FH_Observer
+class FH_state_file: public FH_Observer
 {
 private:
     Freq_solver* subject;
     bool connected;
     ofstream ofile;
 public:
-    FH_sing_amplitudes(Freq_solver* fs, const string& fname);
-    ~FH_sing_amplitudes();
+    FH_state_file(Freq_solver* fs, const string& fname);
+    ~FH_state_file();
 
     void update(size_t, const FH_events&);
 };
@@ -364,18 +450,19 @@ public:
     void update(size_t, const FH_events&);
 };
 
-class FH_finalstate_amplitudes: public FH_Observer
+class FH_finalstate_file: public FH_Observer
 {
 private:
     unordered_map<size_t, Freq_solver*> subjects;
     unordered_map<size_t, vector<double>> final_states;
     ofstream ofile;
     string fname;
+    vector<string> file_header{};
 
     void write_file();
 public:
-    FH_finalstate_amplitudes(const string& fname);
-    ~FH_finalstate_amplitudes();
+    FH_finalstate_file(const string& fname);
+    ~FH_finalstate_file();
 
     void add_subject(Freq_solver*, const double&);
 

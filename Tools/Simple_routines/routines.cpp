@@ -1729,6 +1729,9 @@ double chebyshev_in_regs_parallel(double a, double b, int power,
 gsl_interp_1d::gsl_interp_1d(vector<double> x_data, vector<double> y_data):
 gsl_interp_1d{}
 {
+    x_data = log_arr(x_data);
+    y_data = log_arr(y_data);
+    
     update_spline_coeffies_JC(mem_index, x_data.size(), &x_data[0], &y_data[0], "gsl_interp_1d");
 }
 
@@ -1738,6 +1741,9 @@ gsl_interp_1d{}
     for (auto val : x_data)
         y_data.push_back(func(val));
 
+    x_data = log_arr(x_data);
+    y_data = log_arr(y_data);
+
     update_spline_coeffies_JC(mem_index, x_data.size(), &x_data[0], &y_data[0], "gsl_interp_1d");
 }
 
@@ -1746,17 +1752,20 @@ gsl_interp_1d{}
 {
 
     x_data.resize(pts, 0.0);
-    init_xarr(x_start, x_end, &x_data[0], pts, 0, 0);
+    init_xarr(x_start, x_end, &x_data[0], pts, 1, 0);
 
     for (auto val : x_data)
         y_data.push_back(func(val));
+
+    x_data = log_arr(x_data);
+    y_data = log_arr(y_data);
 
     update_spline_coeffies_JC(mem_index, x_data.size(), &x_data[0], &y_data[0], "gsl_interp_1d");
 }
 
 double gsl_interp_1d::evaluate(double x)
 {
-    return calc_spline_JC(x, mem_index);
+    return exp(calc_spline_JC(log(x), mem_index));
 }
 
 // ========================================================================== //

@@ -839,7 +839,7 @@ int main(int narg, char *args[])
     {
         parameters.path+="FH.";
 
-        FH_finalstate_amplitudes final_state_recorder{"outputs/freq_hierarchy/y0_final_amplitude.dat"};
+        FH_finalstate_file final_state_recorder{"outputs/freq_hierarchy/y0_final_amplitude.dat"};
         FH_finalstate_spectrum final_state_freq_recorder{"outputs/freq_hierarchy/y0_final_spectrum.dat"};
 
         double total_energy{ 1.0e-5 };
@@ -875,13 +875,19 @@ int main(int narg, char *args[])
     {
         parameters.path+="FH.";
 
-        double z_heat{3.0e5};
+        //double z_heat{3.0e5};
+        //Freq_solver solver{ new y7_system{&cosmos, new Gaussian_heating{1.0e-5, z_heat, 0.01*z_heat}} };
+        //FH_screen_update screen_print{ &solver };
+        //FH_state_file amp_file{ &solver, "outputs/freq_hierarchy/y7_sing_amplitude_mu.dat" };
+        //FH_sing_spectrum spectrum_file{ &solver, "outputs/freq_hierarchy/y7_sing_spectrum_mu.dat" };
+        //solver.solve_system(z_heat*1.05, z_heat*0.7, 500);
 
-        Freq_solver solver{ new y7_system{&cosmos, new Gaussian_heating{1.0e-5, z_heat, 0.01*z_heat}} };
+        Freq_solver solver{ new mu_limit_system{&cosmos, 5.0e1} };
+        solver.set_state(1, 1.0e-20);
+        //solver.set_state(0, 1.0e-10);
+        FH_state_file amp_file{ &solver, "outputs/freq_hierarchy/aniso_test.dat" };
         FH_screen_update screen_print{ &solver };
-        FH_sing_amplitudes amp_file{ &solver, "outputs/freq_hierarchy/y7_sing_amplitude_mu.dat" };
-        FH_sing_spectrum spectrum_file{ &solver, "outputs/freq_hierarchy/y7_sing_spectrum_mu.dat" };
-        solver.solve_system(z_heat*1.05, z_heat*0.7, 500);
+        solver.solve_system(1.0e9, 1.0e4, 2000);
     }
 
     else if(parameters.runmode=="Freq_hierarchy_spectral_templates")
