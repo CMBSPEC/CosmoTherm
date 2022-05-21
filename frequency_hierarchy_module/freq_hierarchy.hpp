@@ -42,6 +42,8 @@ double z_from_kD_Mpc(double kD_Mpc);
 tuple<double, double> full_aniso_z_range(double k_Mpc, Cosmos* cosm_ptr);
 
 
+struct bg_quantities;
+
 class heating_function;
 class No_heating; class Gaussian_heating; class Approx_acoustic_heating;
 
@@ -55,6 +57,28 @@ class Freq_solver;
 
 class FH_Subject;
 class FH_screen_update; class FH_state_file; class FH_sing_spectrum; class FH_finalstate_file; class FH_finalstate_spectrum;
+
+//============================================================================//
+// Helper structure for Aniso solvers
+struct bg_quantities
+{
+    double zv;
+    double Hz, a;
+    double Hc, kappa;
+    double R, dtau_deta, sig_s2;
+    double eta, deta_dz, dysc_deta;
+
+    double rho_dm, rho_b;
+    double rho_g, rho_Nu;
+
+    double TCMB, NH;
+
+    double del_rho_m0;
+    double del_rho_r0;
+    double del_rho_r2;
+    double psi;
+    double xc;
+};
 
 //============================================================================//
 // Heating functions (implemented using the 'Strategy' design pattern)
@@ -315,26 +339,6 @@ public:
     void def_ODE(int, double, double*, double*, int);
 };
 
-// ODE //
-// (0): theta, mu
-// (1): phi, db, vb, dm, vm, theta_0, theta_1, theta_2, mu_0, mu_1, mu_2
-// Algebraic //
-// (1): psi
-// 2 + 5 + 3 + 3 = 13
-struct bg_quantities
-{
-    double zv;
-    double Hz, a;
-    double Hc, kappa;
-    double R, dtau_deta, sig_s2;
-    double eta, deta_dz, dysc_deta;
-
-    double rho_dm, rho_b;
-    double rho_g, rho_Nu;
-
-    double TCMB, NH;
-};
-
 class mu_limit_system: public FH_ODE_def
 {
 private:
@@ -360,8 +364,10 @@ public:
 
     vector<string> get_state_header() const;
 
-    void algebraic_update(double);
+    void algebraic_update(double, double*);
     void def_ODE(int, double, double*, double*, int);
+    void def_ODE_full(int, double, double*, double*, int);
+    void def_ODE_jac(int, double, double*, double*, int);
 };
 
 //============================================================================//
