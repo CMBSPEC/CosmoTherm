@@ -454,14 +454,16 @@ void mu_limit_system::algebraic_update(double z, double* state)
     background.kappa = FOURPI*const_G*pow(background.a/const_cl, 2.0);
     background.R = cosm->R_bg(z);
     background.dtau_deta = -cosm->dtau_deta(z);
+    background.sig_s2 = pow(cosm->c_sb(z), 2.0);
     background.eta = eta_spl->evaluate(z);
     background.deta_dz = cosm->deta_dz(z);
     background.dysc_deta = cosm->dtau_deta(z)*cosm->ThetaCMB(z);
+
     background.rho_dm = cosm->rho_dm(z);
     background.rho_b = cosm->rho_baryon(z);
     background.rho_g = cosm->rho_gamma(z);
     background.rho_Nu = cosm->rho_Nu(z);
-    background.sig_s2 = pow(cosm->c_sb(z), 2.0);
+
     background.TCMB = cosm->TCMB(z);
     background.NH = cosm->NH(z);
 
@@ -500,7 +502,7 @@ void mu_limit_system::def_ODE_full(int, double z, double* state, double *f, int 
 
     double mu_bg    = state[1];
     double phi      = state[2];
-    double delta_dm = state[3];
+    //double delta_dm = state[3];
     double v_dm     = state[4];
     double delta_b  = state[5];
     double v_b      = state[6];
@@ -543,7 +545,7 @@ void mu_limit_system::def_ODE_full(int, double z, double* state, double *f, int 
     }
 
     // mu_0
-    f[index_mu+0] = -kv*mu_1 - 4.0*mu_bg*phi_prime + background.dysc_deta*FH_constants::gamma_T*background.xc*(mu_0 + (delta_b + theta_0/2.0)*mu_bg);
+    f[index_mu+0] = -kv*mu_1 - 4.0*mu_bg*phi_prime + background.dysc_deta*FH_constants::gamma_N*background.xc*(mu_0 + (delta_b + theta_0/2.0)*mu_bg);
     // mu_1
     f[index_mu+1] = kv/3.0*mu_0 - 2.0/3.0*kv*mu_2 + 4.0*mu_bg*kv/3.0*background.psi + background.dtau_deta*(mu_1 - 4.0*mu_bg*v_b/3.0);
     // mu_2
@@ -560,5 +562,251 @@ void mu_limit_system::def_ODE_full(int, double z, double* state, double *f, int 
 
 void mu_limit_system::def_ODE_jac(int, double z, double* state, double *f, int col)
 {
+    double mu_bg    = state[1];
+    double phi      = state[2];
+    //double delta_dm = state[3];
+    //double v_dm     = state[4];
+    double delta_b  = state[5];
+    double v_b      = state[6];
+    double theta_0  = state[index_theta+0];
+    //double theta_1  = state[index_theta+1];
+    //double theta_2  = state[index_theta+2];
+    //double mu_0     = state[index_mu+0];
+    //double mu_1     = state[index_mu+1];
+    //double mu_2     = state[index_mu+2];
+
+    double phi_prime = (background.kappa*(background.del_rho_m0+4.0*background.del_rho_r0)-kv*kv*phi)/3.0/background.Hc + background.Hc*background.psi;
+
+    if(col == 1)
+    {
+        // deriv w.r.t mu_bg
+        f[0] = FH_constants::gamma_N/FH_constants::gamma_rho/4.0*background.dysc_deta*background.xc;
+        f[1] = -FH_constants::gamma_N*background.dysc_deta*background.xc;
+
+        f[index_theta+0] = - background.dysc_deta*FH_constants::gamma_T*background.xc*(delta_b + theta_0/2.0);
+
+        f[index_mu+0] = - 4.0*phi_prime + background.dysc_deta*FH_constants::gamma_N*background.xc*(delta_b + theta_0/2.0);
+        f[index_mu+1] = + 4.0*kv/3.0*background.psi - background.dtau_deta*4.0*v_b/3.0;
+    }
+    else if(col == 2)
+    {
+        // phi
+        f[2] = -kv*kv;
+        f[2] /= 3.0*background.Hc;
+        f[2] -= background.Hc;
+
+        // delta_b & v_b
+        f[3] = -3.0*f[2];
+        f[4] = -kv;
+
+        // delta_m & v_m
+        f[5] = -3.0*f[2];
+        f[6] = -kv;
+
+        // Photons
+        f[index_theta+0] = -f[2];
+        f[index_theta+1] = -kv/3.0;
+
+        f[index_mu+0] = -4*mu_bg*f[2];
+        f[index_mu+1] = -4.0*mu_bg*kv/3.0;
+    }
+    else if(col == 3)
+    {
+        f[2] = background.kappa*background.rho_dm;
+        f[2] /= 3.0*background.Hc;
+
+        //==========================================================================================
+        // dark matter density and velocity (velocities are in units of c)
+        //==========================================================================================
+        f[3] = -3.0*f[2];
+
+        //==========================================================================================
+        // baryon density and velocity
+        //==========================================================================================
+        f[5] = -3.0*f[2];
+
+        //==========================================================================================
+        // Photon moments
+        //==========================================================================================
+        f[index_theta+0] = -f[2];
+
+        f[index_mu+0] = -f[2];
+    }
+    else if(col == 4)
+    {
+        //==========================================================================================
+        // dark matter density and velocity (velocities are in units of c)
+        //==========================================================================================
+        f[3] =- kv;
+        f[4] =- background.Hc;
+    }
+    else if(col == 5)
+    {
+        //==========================================================================================
+        // potential Phi (after this step f[0] is still derivative with respect to conformal time)
+        //==========================================================================================
+        f[2] = background.kappa*background.rho_b;
+        f[2] /= 3.0*background.Hc;
+
+        //==========================================================================================
+        // dark matter density and velocity (velocities are in units of c)
+        //==========================================================================================
+        f[3] = -3.0*f[2];
+
+        //==========================================================================================
+        // baryon density and velocity
+        //==========================================================================================
+        f[5] = -3.0*f[2];
+        f[6] = kv*background.sig_s2;
+
+        //==========================================================================================
+        // Photon moments
+        //==========================================================================================
+        f[index_theta+0] = -f[2];
+        f[index_mu+0] = -4*mu_bg*f[2];
+    }
+    else if(col == 6)
+    {
+        //==========================================================================================
+        // baryon density and velocity
+        //==========================================================================================
+        f[5] =- kv;
+        f[6] =- background.Hc+background.dtau_deta/background.R;
+
+        //==========================================================================================
+        // Photon moments
+        //==========================================================================================
+        f[index_theta+1] =- background.dtau_deta/3.0;
+    }
+    else if(col == index_theta)
+    {
+        //==========================================================================================
+        // potential Phi (after this step f[0] is still derivative with respect to conformal time)
+        //==========================================================================================
+        f[2] = background.kappa*4.0*background.rho_g;
+        f[2] /= 3.0*background.Hc;
+
+        //==========================================================================================
+        // dark matter density and velocity (velocities are in units of c)
+        //==========================================================================================
+        f[3] = -3.0*f[2];
+
+        //==========================================================================================
+        // baryon density and velocity
+        //==========================================================================================
+        f[5] = -3.0*f[2];
+
+        //==========================================================================================
+        // Photon moments
+        //==========================================================================================
+        f[index_theta+0] = -f[2];
+        f[index_theta+1] = kv/3.0;
+
+        // Mu moments
+        f[index_mu+0] = -f[2];
+        f[index_mu+1] = 4.0*mu_bg*kv/3.0;
+    }
+    else if(col == index_theta+1)
+    {
+        //==========================================================================================
+        // baryon density and velocity
+        //==========================================================================================
+        f[6] = -3.0*background.dtau_deta/background.R;
+
+        //==========================================================================================
+        // Photon moments
+        //==========================================================================================
+        f[index_theta+0] = -kv;
+        f[index_theta+1] = background.dtau_deta;
+        f[index_theta+2] = 0.4*kv;
+    }
+    else if(col == index_theta+2)
+    {
+        // Can't be used from background because of partial derivs
+        double Psi=-8.0*background.kappa/kv/kv*background.rho_g;
+
+        //==========================================================================================
+        // potential Phi (after this step f[0] is still derivative with respect to conformal time)
+        //==========================================================================================
+        f[2] += background.Hc*Psi;
+
+        //==========================================================================================
+        // dark matter density and velocity (velocities are in units of c)
+        //==========================================================================================
+        f[3] = -3.0*f[2];
+        f[4] = kv*Psi;
+
+        //==========================================================================================
+        // baryon density and velocity
+        //==========================================================================================
+        f[5] = -3.0*f[2];
+        f[6] = kv*Psi;
+
+        //==========================================================================================
+        // Photon moments
+        //==========================================================================================
+        f[index_theta+0] = -f[2];
+        f[index_theta+1] = kv*(Psi-2.0)/3.0;
+        f[index_theta+2] = 0.9*background.dtau_deta;
+        if (n_theta > 3)
+            f[index_theta+3] = kv/(2.0+1.0/3.0);
+
+        f[index_mu+0] = -4.0*mu_bg*f[2];
+        f[index_mu+1] = kv*Psi/3.0;
+    }
+    else if(col>index_theta+2 && col<index_mu)
+    {
+        //==========================================================================================
+        // Photon moments
+        //==========================================================================================
+        int l = col-index_theta-1;
+        f[index_theta+l] = -(1.0+1.0/l)*kv/(2.0+1.0/l);
+
+        l = col-index_theta;
+        f[index_theta+l] += background.dtau_deta;
+
+        l = col-index_theta+1;
+        if (index_theta+l<index_mu)
+            f[index_theta+l] = kv/(2.0+1.0/l);
+
+        if(col+1 == index_mu) f[col] =- (1.0+l)/background.eta+background.dtau_deta;
+        if(col+2 == index_mu) f[col+1] = kv;
+    }
+    else if(col == index_mu)
+    {
+        f[index_theta+0] = -background.dysc_deta*FH_constants::gamma_T*background.xc;
+        f[index_mu+0] = background.dysc_deta*FH_constants::gamma_N*background.xc;
+        f[index_mu+1] = kv/3.0;
+    }
+    else if(col == index_mu+1)
+    {
+        f[index_mu+0] = -kv;
+        f[index_mu+1] = background.dtau_deta;
+        f[index_mu+2] = 2.0/5.0*kv;
+    }
+    else if(col == index_mu+2)
+    {
+        f[index_mu+1] = -2.0/3.0*kv;
+        f[index_mu+2] = 9.0/10.0*background.dtau_deta;
+        if (n_mu > 3)
+            f[index_mu+3] = kv/(2.0+1.0/3.0);
+    }
+    else if(col>index_mu+2 && col<number_eqs)
+    {
+        int l = col-index_mu-1;
+        f[index_mu+l] = -(1.0+1.0/l)*kv/(2.0+1.0/l);
+
+        l = col-index_mu;
+        f[index_mu+l] += background.dtau_deta;
+
+        l = col-index_mu+1;
+        if (index_mu+l<number_eqs)
+            f[index_mu+l] = kv/(2.0+1.0/l);
+
+        if(col+1 == number_eqs) f[col] =- (1.0+l)/background.eta+background.dtau_deta;
+        if(col+2 == number_eqs) f[col+1] = kv;
+    }
+
+
     return;
 }
