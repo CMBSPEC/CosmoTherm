@@ -381,27 +381,41 @@ void y15_system::def_ODE(int, double z, double* state, double *f, int col)
 //============================================================================//
 
 // (0): theta, mu
-// (1): phi, db, vb, dm, vm, theta_0, theta_1, theta_2, mu_0, mu_1, mu_2
-// 2 + 5 + 3 + 3 = 13
-mu_limit_system::mu_limit_system(Cosmos* cosm_ptr, double k_in):
-FH_ODE_def{13}, cosm{cosm_ptr}, k_Mpc{k_in}, kv{k_in/const_Mpc}, eta_spl{1.0e-2, 1.0e17, 2000, [&](double z){return cosm->eta(z);}}
+// (1): phi, db, vb, dm, vm, theta_ell, mu_ell
+mu_limit_system::mu_limit_system(Cosmos* cosm_ptr, double k_in, int n_th_in, int n_mu_in):
+FH_ODE_def{}, cosm{cosm_ptr}, k_Mpc{k_in}, kv{k_in/const_Mpc},
+n_theta{max(n_th_in, 3)}, n_mu{max(n_mu_in, 3)}
 {
+    eta_spl = new gsl_interp_1d{1.0e-2, 1.0e15, 2500, [&](double z){return cosm->eta(z);}};
+    set_indices();
+
+    // Initialise the ODE_def parent class
+    FH_ODE_def::initialise();
+
+    // This needs to be done better
     set_adiabatic(1.0e9);
+}
+
+void mu_limit_system::set_indices()
+{
+    index_theta = 7;
+    index_mu = 7 + n_theta;
+
+    FH_ODE_def::set_neq(2 + 5 + n_theta + n_mu);
 }
 
 void mu_limit_system::set_adiabatic(double z)
 {
-    double ktau = kv*eta_spl.evaluate(z);
+    double ktau = kv*eta_spl->evaluate(z);
     double R_Nu = cosm->R_Nu(z);
     double psi = 10.0/(15.0+4.0*R_Nu);
     double delta_g = -2.0*psi;
     double theta_c = 1.0/2.0*ktau*psi;
-    double A_zeta = 2.1e-9;
+    double A_zeta = 1.0e-4;
 
-    // theta_bg
-    state.y[0] = 0.0;
-    // mu_bg
-    state.y[1] = 0.0;
+    for (int i{0}; i<number_eqs; ++i)
+        state.y[i] = 0.0;
+
     // phi
     state.y[2] = -(1.0+2.0/5.0*R_Nu)*psi*A_zeta;
     // delta_dm
@@ -413,23 +427,19 @@ void mu_limit_system::set_adiabatic(double z)
     // v_b
     state.y[6] = theta_c*A_zeta;
     // theta_0
-    state.y[7] = delta_g/4.0*A_zeta;
+    state.y[index_theta+0] = delta_g/4.0*A_zeta;
     // theta_1
-    state.y[8] = theta_c/3.0*A_zeta;
-    // theta_2
-    state.y[9] = 0.0;
-    // mu_0
-    state.y[10] = 0.0;
-    // mu_1
-    state.y[11] = 0.0;
-    // mu_2
-    state.y[12] = 0.0;
-
+    state.y[index_theta+1] = theta_c/3.0*A_zeta;
 }
 
 vector<string> mu_limit_system::get_state_header() const
 {
-    return {"z", "theta_bg", "mu_bg", "phi", "delta_dm", "v_dm", "delta_b", "v_b", "theta_0", "theta_1", "theta_2", "mu_0", "mu_1", "mu_2"};
+    vector<string> rval{"z", "theta_bg", "mu_bg", "phi", "delta_dm", "v_dm", "delta_b", "v_b"};
+    for (int ell{0}; ell<n_theta; ++ell)
+        rval.push_back( "theta_" + to_string(ell) );
+    for (int ell{0}; ell<n_mu; ++ell)
+        rval.push_back( "mu_" + to_string(ell) );
+    return rval;
 }
 
 void mu_limit_system::algebraic_update(double z)
@@ -444,7 +454,7 @@ void mu_limit_system::algebraic_update(double z)
     background.kappa = FOURPI*const_G*pow(background.a/const_cl, 2.0);
     background.R = cosm->R_bg(z);
     background.dtau_deta = -cosm->dtau_deta(z);
-    background.eta = eta_spl.evaluate(z);
+    background.eta = eta_spl->evaluate(z);
     background.deta_dz = cosm->deta_dz(z);
     background.dysc_deta = cosm->dtau_deta(z)*cosm->ThetaCMB(z);
     background.rho_dm = cosm->rho_dm(z);
@@ -459,20 +469,20 @@ void mu_limit_system::algebraic_update(double z)
 void mu_limit_system::def_ODE(int, double z, double* state, double *f, int col)
 {
     algebraic_update(z);
+    int ell{ -1 };
 
-    //double theta_bg = (col < 0 || col == 0) ? state[0] : 0.0;
-    double mu_bg    = (col < 0 || col == 1) ? state[1] : 0.0;
-    double phi      = (col < 0 || col == 2) ? state[2] : 0.0;
-    double delta_dm = (col < 0 || col == 3) ? state[3] : 0.0;
-    double v_dm     = (col < 0 || col == 4) ? state[4] : 0.0;
-    double delta_b  = (col < 0 || col == 5) ? state[5] : 0.0;
-    double v_b      = (col < 0 || col == 6) ? state[6] : 0.0;
-    double theta_0  = (col < 0 || col == 7) ? state[7] : 0.0;
-    double theta_1  = (col < 0 || col == 8) ? state[8] : 0.0;
-    double theta_2  = (col < 0 || col == 9) ? state[9] : 0.0;
-    double mu_0     = (col < 0 || col == 10) ? state[10] : 0.0;
-    double mu_1     = (col < 0 || col == 11) ? state[11] : 0.0;
-    double mu_2     = (col < 0 || col == 12) ? state[12] : 0.0;
+    double mu_bg    = state[1];
+    double phi      = state[2];
+    double delta_dm = state[3];
+    double v_dm     = state[4];
+    double delta_b  = state[5];
+    double v_b      = state[6];
+    double theta_0  = state[index_theta+0];
+    double theta_1  = state[index_theta+1];
+    double theta_2  = state[index_theta+2];
+    double mu_0     = state[index_mu+0];
+    double mu_1     = state[index_mu+1];
+    double mu_2     = state[index_mu+2];
 
     // TODO incorporate these into algebraic update
     double del_rho_m0{ background.rho_dm*delta_dm + background.rho_b*delta_b };
@@ -487,7 +497,7 @@ void mu_limit_system::def_ODE(int, double z, double* state, double *f, int col)
     // theta_bg
     f[0] = FH_constants::gamma_N/FH_constants::gamma_rho/4.0*background.dysc_deta*xc*mu_bg;
     // mu_bg
-    f[1] = -FH_constants::gamma_N*background.dysc_deta*xc*mu_bg + FH_constants::gamma_rho*16.0*heater->eval(z)/4.0/background.deta_dz;
+    f[1] = -FH_constants::gamma_N*background.dysc_deta*xc*mu_bg + FH_constants::gamma_rho*16.0*heater->eval(z)/4.0/(-background.deta_dz);
 
     // phi
     f[2] = (background.kappa*(del_rho_m0+4.0*del_rho_r0)-kv*kv*phi)/3.0/background.Hc + background.Hc*psi;
@@ -502,18 +512,33 @@ void mu_limit_system::def_ODE(int, double z, double* state, double *f, int col)
     f[6] = kv*psi - background.Hc*v_b + kv*background.sig_s2*delta_b + background.dtau_deta/background.R*(v_b - 3.0*theta_1);
 
     // theta_0
-    f[7] = -kv*theta_1 - phi_prime - background.dysc_deta*FH_constants::gamma_T*xc*(mu_0 + (delta_b + theta_0/2.0)*mu_bg);
+    f[index_theta+0] = -kv*theta_1 - phi_prime - background.dysc_deta*FH_constants::gamma_T*xc*(mu_0 + (delta_b + theta_0/2.0)*mu_bg);
     // theta_1
-    f[8] = kv/3.0*theta_0 - 2.0/3.0*kv*theta_2 + kv/3.0*psi + background.dtau_deta*(theta_1 - v_b/3.0);
+    f[index_theta+1] = kv/3.0*theta_0 - 2.0/3.0*kv*theta_2 + kv/3.0*psi + background.dtau_deta*(theta_1 - v_b/3.0);
     // theta_2
-    f[9] = 2.0/5.0*kv*theta_1 + 9.0/10.0*background.dtau_deta*theta_2;
+    f[index_theta+2] = 2.0/5.0*kv*theta_1 + 9.0/10.0*background.dtau_deta*theta_2;
+    if (n_theta > 3)
+    {
+        f[index_theta+2] -= 3.0/5.0*kv*state[index_theta+3];
+        for (ell=3; ell<n_theta-1; ell++)
+            f[index_theta+ell] = kv/(2.0 + 1.0/ell)*(state[index_theta+ell-1]-(1.0+1.0/ell)*state[index_theta+ell+1]) + background.dtau_deta*state[index_theta+ell];
+        f[index_theta+ell] = kv*state[index_theta+ell-1]-( (1.0+ell)/background.eta - background.dtau_deta )*state[index_theta+ell];
+    }
 
     // mu_0
-    f[10] = -kv*mu_1 - 4*mu_bg*phi_prime + background.dysc_deta*FH_constants::gamma_T*xc*(mu_0 + (delta_b + theta_0/2.0)*mu_bg);
+    f[index_mu+0] = -kv*mu_1 - 4.0*mu_bg*phi_prime + background.dysc_deta*FH_constants::gamma_T*xc*(mu_0 + (delta_b + theta_0/2.0)*mu_bg);
     // mu_1
-    f[11] = kv/3.0*mu_0 - 2.0/3.0*kv*mu_2 + 4*mu_bg*kv/3.0*psi + background.dtau_deta*(mu_1 - 4*mu_bg*v_b/3.0);
+    f[index_mu+1] = kv/3.0*mu_0 - 2.0/3.0*kv*mu_2 + 4.0*mu_bg*kv/3.0*psi + background.dtau_deta*(mu_1 - 4.0*mu_bg*v_b/3.0);
     // mu_2
-    f[12] = 2.0/5.0*kv*mu_1 + 9.0/10.0*background.dtau_deta*mu_2;
+    f[index_mu+2] = 2.0/5.0*kv*mu_1 + 9.0/10.0*background.dtau_deta*mu_2;
+    // mu_ell
+    if (n_mu > 3)
+    {
+        f[index_mu+2] -= 3.0/5.0*kv*state[index_mu+3];
+        for (ell=3; ell<n_mu-1; ell++)
+            f[index_mu+ell] = kv/(2.0 + 1.0/ell)*(state[index_mu+ell-1]-(1.0+1.0/ell)*state[index_mu+ell+1]) + background.dtau_deta*state[index_mu+ell];
+        f[index_mu+ell] = kv*state[index_mu+ell-1]-( (1.0+ell)/background.eta - background.dtau_deta )*state[index_mu+ell];
+    }
 
     for (int i{0}; i<number_eqs; ++i)
         f[i] *= background.deta_dz;

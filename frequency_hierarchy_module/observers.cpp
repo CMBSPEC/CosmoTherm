@@ -69,7 +69,7 @@ subject{fs}, connected{true}
 
     ofile << "#";
     for (string str : subject->get_state_header())
-        ofile << left << setw(14) << setprecision(5) << str;
+        ofile << left << setw(14) << setprecision(5) << str << " ";
     ofile << endl;
 }
 
@@ -86,7 +86,7 @@ void FH_state_file::update(size_t, const FH_events& event)
     if (event == solver_step || event == solver_start)
     {
         for (auto& val : subject->get_state())
-            ofile << left << setw(12) << setprecision(6) << val << " ";
+            ofile << left << setw(14) << setprecision(5) << val << " ";
         ofile << endl;
     }
 

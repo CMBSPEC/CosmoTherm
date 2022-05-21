@@ -112,23 +112,35 @@ protected:
     ODE_solver::ODE_solver_accuracies tolerance{};
     int number_eqs;
     int num_jac{ 1 };
+    double tol_abs{ 1.0e-30 };
+    double tol_rel{ 1.0e-5 };
 
-public:
-    FH_ODE_def(int neq): number_eqs{neq} { initial_setup(); };
-    virtual ~FH_ODE_def(){};
 
-    void initial_setup()
+    void set_neq(int neq){ state.neq = tolerance.neq = number_eqs = neq; }
+    void set_abs_tol() { tolerance.abs.resize(number_eqs, tol_abs); }
+    void set_rel_tol() { tolerance.rel.resize(number_eqs, tol_rel); }
+    /*
+    This function sets all important parameters, and must be called by any
+    derived class unless neq is specified upon construction
+    */
+    void initialise()
     {
         state.neq = tolerance.neq = number_eqs;
         state.y.resize(number_eqs, 0.0); state.dy.resize(number_eqs, 0.0);
-        set_abs_tol(1.0e-20); set_rel_tol(1.0e-5);
+        set_abs_tol(); set_rel_tol();
     }
 
-    void set_abs_tol(const double& tol) { tolerance.abs.resize(number_eqs, tol); }
-    void set_rel_tol(const double& tol) { tolerance.rel.resize(number_eqs, tol); }
+public:
+    FH_ODE_def(int neq, double rel, double abs): number_eqs{neq}, tol_abs{abs}, tol_rel{rel} { initialise(); };
+    FH_ODE_def(int neq): number_eqs{neq} { initialise(); };
+    FH_ODE_def() {};
+    virtual ~FH_ODE_def(){};
+
+    void set_abs_tol(const double& tol) { tol_abs = tol; set_abs_tol(); }
+    void set_rel_tol(const double& tol) { tol_rel = tol; set_rel_tol(); }
 
     void set_state(int index, double val) { state.y[index] = val; }
-    virtual vector<string> get_state_header() const { return vector<string>{}; } // TODO implement this for all solvers
+    virtual vector<string> get_state_header() const = 0;
     vector<double> get_state() const
     {
         vector<double> rval{state.z};
@@ -328,13 +340,19 @@ class mu_limit_system: public FH_ODE_def
 private:
     Cosmos* cosm;
     double k_Mpc, kv;
-    gsl_interp_1d eta_spl;
     bg_quantities background;
     Heating_function* heater{ new No_heating{} };
 
+    int n_theta, n_mu;
+    int index_theta{-1}; int index_mu{-1};
+
+    gsl_interp_1d* eta_spl;
+
+    void set_indices();
+
 public:
-    mu_limit_system(Cosmos*, double);
-    ~mu_limit_system() { delete heater; }
+    mu_limit_system(Cosmos*, double, int, int);
+    ~mu_limit_system() { delete heater; delete eta_spl; }
 
     void set_adiabatic(double z);
 

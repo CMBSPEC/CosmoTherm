@@ -882,13 +882,14 @@ int main(int narg, char *args[])
         //FH_sing_spectrum spectrum_file{ &solver, "outputs/freq_hierarchy/y7_sing_spectrum_mu.dat" };
         //solver.solve_system(z_heat*1.05, z_heat*0.7, 500);
 
-        mu_limit_system* ode = new mu_limit_system{&cosmos, 5.0e1};
-        ode->set_heating( new Gaussian_heating{1.0e-5, 5.0e5, 1.0e-1*1.0e5} );
+        double z_heat = 2.0e+6;
+        mu_limit_system* ode = new mu_limit_system{&cosmos, 5.0e0, 3, 3};
+        ode->set_heating( new Gaussian_heating{1.0e-5, z_heat, 1.0e-1*z_heat} );
 
         Freq_solver solver{ ode };
         FH_state_file amp_file{ &solver, "outputs/freq_hierarchy/aniso_test.dat" };
         FH_screen_update screen_print{ &solver };
-        solver.solve_system(1.0e9, 1.0e4, 2000);
+        solver.solve_system(1.0e9, 1.0e3, 8000);
     }
 
     else if(parameters.runmode=="Freq_hierarchy_spectral_templates")
