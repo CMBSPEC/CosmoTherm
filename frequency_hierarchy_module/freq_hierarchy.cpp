@@ -15,7 +15,7 @@
 
 
 // x_crit function
-double get_x_crit(const double& z, const double& theta_cmb)
+double get_x_crit(double z, double theta_cmb)
 {
     double x_dc_0 = 8.6e-3*pow((1.0+z)/2.0e+6, 0.5);
     double x_dc = x_dc_0*pow((1.0+0.5*x_dc_0)/(1.0+14.16*theta_cmb), 0.5);
@@ -93,7 +93,7 @@ void Freq_solver::solve_system(const double& z_start, const double& z_end, const
                                             { ((FH_ODE_def*) p)->def_ODE(*neq, *z, y, f, col); },
                                           ode_def->num_jac);  // 1 == numerical jacobian
 
-
+    ODE_Solver_info.check_Jacobian(z_start, 1.0e-4);
     //========================================================================//
     // Main loop
     //========================================================================//
@@ -104,6 +104,8 @@ void Freq_solver::solve_system(const double& z_start, const double& z_end, const
                                              dz_max_fac*fabs(z_vals[i-1] - z_vals[i]),
                                              ode_def->state, ODE_Solver_info,
                                              ode_def->number_eqs, 0, maxorder);
+
+        //ODE_Solver_info.Jacobian_ptr->show_whole_matrix();
         notify(solver_step);
     }
     notify(solver_finished);

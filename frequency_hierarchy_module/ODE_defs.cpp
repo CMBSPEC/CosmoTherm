@@ -46,9 +46,9 @@ void y0_system::def_ODE(int, double z, double* state, double *f, int col)
 
 void y1_system::def_ODE(int, double z, double* state, double *f, int col)
 {
-    double y   = (col < 0 || col == 0) ? state[0]  : 0.0;
-    double y1  = (col < 0 || col == 1) ? state[1]  : 0.0;
-    double mu  = (col < 0 || col == number_eqs-2) ? state[number_eqs-2] : 0.0;
+    double y   = (col < 0) ? state[0] : (col == 0) ? 1.0  : 0.0;
+    double y1  = (col < 0) ? state[1] : (col == 1) ? 1.0  : 0.0;
+    double mu  = (col < 0) ? state[number_eqs-2] : (col == number_eqs-2) ? 1.0 : 0.0;
     double xc{ get_x_crit(z, cosm->ThetaCMB(z)) };
     double jacobian{ cosm->dtau_C_dz(z)*cosm->ThetaCMB(z) };
 
@@ -73,11 +73,11 @@ void y1_system::def_ODE(int, double z, double* state, double *f, int col)
 
 void y3_system::def_ODE(int, double z, double* state, double *f, int col)
 {
-    double y   = (col < 0 || col == 0) ? state[0]  : 0.0;
-    double y1  = (col < 0 || col == 1) ? state[1]  : 0.0;
-    double y2  = (col < 0 || col == 2) ? state[2]  : 0.0;
-    double y3  = (col < 0 || col == 3) ? state[3]  : 0.0;
-    double mu  = (col < 0 || col == number_eqs-2) ? state[number_eqs-2] : 0.0;
+    double y   = (col < 0) ? state[0] : (col == 0) ? 1.0  : 0.0;
+    double y1  = (col < 0) ? state[1] : (col == 1) ? 1.0  : 0.0;
+    double y2  = (col < 0) ? state[2] : (col == 2) ? 1.0  : 0.0;
+    double y3  = (col < 0) ? state[3] : (col == 3) ? 1.0  : 0.0;
+    double mu  = (col < 0) ? state[number_eqs-2] : (col == number_eqs-2) ? 1.0 : 0.0;
     double xc{ get_x_crit(z, cosm->ThetaCMB(z)) };
     double jacobian{ cosm->dtau_C_dz(z)*cosm->ThetaCMB(z) };
 
@@ -104,13 +104,13 @@ void y3_system::def_ODE(int, double z, double* state, double *f, int col)
 
 void y5_system::def_ODE(int, double z, double* state, double *f, int col)
 {
-    double y   = (col < 0 || col == 0) ? state[0]  : 0.0;
-    double y1  = (col < 0 || col == 1) ? state[1]  : 0.0;
-    double y2  = (col < 0 || col == 2) ? state[2]  : 0.0;
-    double y3  = (col < 0 || col == 3) ? state[3]  : 0.0;
-    double y4  = (col < 0 || col == 4) ? state[4]  : 0.0;
-    double y5  = (col < 0 || col == 5) ? state[5]  : 0.0;
-    double mu  = (col < 0 || col == number_eqs-2) ? state[number_eqs-2] : 0.0;
+    double y   = (col < 0) ? state[0] : (col == 0) ? 1.0  : 0.0;
+    double y1  = (col < 0) ? state[1] : (col == 1) ? 1.0  : 0.0;
+    double y2  = (col < 0) ? state[2] : (col == 2) ? 1.0  : 0.0;
+    double y3  = (col < 0) ? state[3] : (col == 3) ? 1.0  : 0.0;
+    double y4  = (col < 0) ? state[4] : (col == 4) ? 1.0  : 0.0;
+    double y5  = (col < 0) ? state[5] : (col == 5) ? 1.0  : 0.0;
+    double mu  = (col < 0) ? state[number_eqs-2] : (col == number_eqs-2) ? 1.0 : 0.0;
     double xc{ get_x_crit(z, cosm->ThetaCMB(z)) };
     double jacobian{ cosm->dtau_C_dz(z)*cosm->ThetaCMB(z) };
 
@@ -139,15 +139,15 @@ void y5_system::def_ODE(int, double z, double* state, double *f, int col)
 
 void y7_system::def_ODE(int, double z, double* state, double *f, int col)
 {
-    double y   = (col < 0 || col == 0) ? state[0]  : 0.0;
-    double y1  = (col < 0 || col == 1) ? state[1]  : 0.0;
-    double y2  = (col < 0 || col == 2) ? state[2]  : 0.0;
-    double y3  = (col < 0 || col == 3) ? state[3]  : 0.0;
-    double y4  = (col < 0 || col == 4) ? state[4]  : 0.0;
-    double y5  = (col < 0 || col == 5) ? state[5]  : 0.0;
-    double y6  = (col < 0 || col == 6) ? state[6]  : 0.0;
-    double y7  = (col < 0 || col == 7) ? state[7]  : 0.0;
-    double mu  = (col < 0 || col == number_eqs-2) ? state[number_eqs-2] : 0.0;
+    double y   = (col < 0) ? state[0] : (col == 0) ? 1.0  : 0.0;
+    double y1  = (col < 0) ? state[1] : (col == 1) ? 1.0  : 0.0;
+    double y2  = (col < 0) ? state[2] : (col == 2) ? 1.0  : 0.0;
+    double y3  = (col < 0) ? state[3] : (col == 3) ? 1.0  : 0.0;
+    double y4  = (col < 0) ? state[4] : (col == 4) ? 1.0  : 0.0;
+    double y5  = (col < 0) ? state[5] : (col == 5) ? 1.0  : 0.0;
+    double y6  = (col < 0) ? state[6] : (col == 6) ? 1.0  : 0.0;
+    double y7  = (col < 0) ? state[7] : (col == 7) ? 1.0  : 0.0;
+    double mu  = (col < 0) ? state[number_eqs-2] : (col == number_eqs-2) ? 1.0 : 0.0;
     double xc{ get_x_crit(z, cosm->ThetaCMB(z)) };
     double jacobian{ cosm->dtau_C_dz(z)*cosm->ThetaCMB(z) };
 
@@ -178,17 +178,17 @@ void y7_system::def_ODE(int, double z, double* state, double *f, int col)
 
 void y9_system::def_ODE(int, double z, double* state, double *f, int col)
 {
-    double y   = (col < 0 || col == 0) ? state[0]  : 0.0;
-    double y1  = (col < 0 || col == 1) ? state[1]  : 0.0;
-    double y2  = (col < 0 || col == 2) ? state[2]  : 0.0;
-    double y3  = (col < 0 || col == 3) ? state[3]  : 0.0;
-    double y4  = (col < 0 || col == 4) ? state[4]  : 0.0;
-    double y5  = (col < 0 || col == 5) ? state[5]  : 0.0;
-    double y6  = (col < 0 || col == 6) ? state[6]  : 0.0;
-    double y7  = (col < 0 || col == 7) ? state[7]  : 0.0;
-    double y8  = (col < 0 || col == 8) ? state[8]  : 0.0;
-    double y9  = (col < 0 || col == 9) ? state[9]  : 0.0;
-    double mu  = (col < 0 || col == number_eqs-2) ? state[number_eqs-2] : 0.0;
+    double y   = (col < 0) ? state[0] : (col == 0) ? 1.0  : 0.0;
+    double y1  = (col < 0) ? state[1] : (col == 1) ? 1.0  : 0.0;
+    double y2  = (col < 0) ? state[2] : (col == 2) ? 1.0  : 0.0;
+    double y3  = (col < 0) ? state[3] : (col == 3) ? 1.0  : 0.0;
+    double y4  = (col < 0) ? state[4] : (col == 4) ? 1.0  : 0.0;
+    double y5  = (col < 0) ? state[5] : (col == 5) ? 1.0  : 0.0;
+    double y6  = (col < 0) ? state[6] : (col == 6) ? 1.0  : 0.0;
+    double y7  = (col < 0) ? state[7] : (col == 7) ? 1.0  : 0.0;
+    double y8  = (col < 0) ? state[8] : (col == 8) ? 1.0  : 0.0;
+    double y9  = (col < 0) ? state[9] : (col == 9) ? 1.0  : 0.0;
+    double mu  = (col < 0) ? state[number_eqs-2] : (col == number_eqs-2) ? 1.0 : 0.0;
     double xc{ get_x_crit(z, cosm->ThetaCMB(z)) };
     double jacobian{ cosm->dtau_C_dz(z)*cosm->ThetaCMB(z) };
 
@@ -221,19 +221,19 @@ void y9_system::def_ODE(int, double z, double* state, double *f, int col)
 
 void y11_system::def_ODE(int, double z, double* state, double *f, int col)
 {
-    double y   = (col < 0 || col == 0) ? state[0]  : 0.0;
-    double y1  = (col < 0 || col == 1) ? state[1]  : 0.0;
-    double y2  = (col < 0 || col == 2) ? state[2]  : 0.0;
-    double y3  = (col < 0 || col == 3) ? state[3]  : 0.0;
-    double y4  = (col < 0 || col == 4) ? state[4]  : 0.0;
-    double y5  = (col < 0 || col == 5) ? state[5]  : 0.0;
-    double y6  = (col < 0 || col == 6) ? state[6]  : 0.0;
-    double y7  = (col < 0 || col == 7) ? state[7]  : 0.0;
-    double y8  = (col < 0 || col == 8) ? state[8]  : 0.0;
-    double y9  = (col < 0 || col == 9) ? state[9]  : 0.0;
-    double y10 = (col < 0 || col == 10) ? state[10] : 0.0;
-    double y11 = (col < 0 || col == 11) ? state[11] : 0.0;
-    double mu  = (col < 0 || col == number_eqs-2) ? state[number_eqs-2] : 0.0;
+    double y   = (col < 0) ? state[0]  : (col == 0) ? 1.0  : 0.0;
+    double y1  = (col < 0) ? state[1]  : (col == 1) ? 1.0  : 0.0;
+    double y2  = (col < 0) ? state[2]  : (col == 2) ? 1.0  : 0.0;
+    double y3  = (col < 0) ? state[3]  : (col == 3) ? 1.0  : 0.0;
+    double y4  = (col < 0) ? state[4]  : (col == 4) ? 1.0  : 0.0;
+    double y5  = (col < 0) ? state[5]  : (col == 5) ? 1.0  : 0.0;
+    double y6  = (col < 0) ? state[6]  : (col == 6) ? 1.0  : 0.0;
+    double y7  = (col < 0) ? state[7]  : (col == 7) ? 1.0  : 0.0;
+    double y8  = (col < 0) ? state[8]  : (col == 8) ? 1.0  : 0.0;
+    double y9  = (col < 0) ? state[9]  : (col == 9) ? 1.0  : 0.0;
+    double y10 = (col < 0) ? state[10] : (col == 10) ? 1.0 : 0.0;
+    double y11 = (col < 0) ? state[11] : (col == 11) ? 1.0 : 0.0;
+    double mu  = (col < 0) ? state[number_eqs-2] : (col == number_eqs-2) ? 1.0 : 0.0;
     double xc{ get_x_crit(z, cosm->ThetaCMB(z)) };
     double jacobian{ cosm->dtau_C_dz(z)*cosm->ThetaCMB(z) };
 
@@ -268,21 +268,21 @@ void y11_system::def_ODE(int, double z, double* state, double *f, int col)
 
 void y13_system::def_ODE(int, double z, double* state, double *f, int col)
 {
-    double y   = (col < 0 || col == 0) ? state[0]  : 0.0;
-    double y1  = (col < 0 || col == 1) ? state[1]  : 0.0;
-    double y2  = (col < 0 || col == 2) ? state[2]  : 0.0;
-    double y3  = (col < 0 || col == 3) ? state[3]  : 0.0;
-    double y4  = (col < 0 || col == 4) ? state[4]  : 0.0;
-    double y5  = (col < 0 || col == 5) ? state[5]  : 0.0;
-    double y6  = (col < 0 || col == 6) ? state[6]  : 0.0;
-    double y7  = (col < 0 || col == 7) ? state[7]  : 0.0;
-    double y8  = (col < 0 || col == 8) ? state[8]  : 0.0;
-    double y9  = (col < 0 || col == 9) ? state[9]  : 0.0;
-    double y10 = (col < 0 || col == 10) ? state[10] : 0.0;
-    double y11 = (col < 0 || col == 11) ? state[11] : 0.0;
-    double y12 = (col < 0 || col == 12) ? state[12] : 0.0;
-    double y13 = (col < 0 || col == 13) ? state[13] : 0.0;
-    double mu  = (col < 0 || col == number_eqs-2) ? state[number_eqs-2] : 0.0;
+    double y   = (col < 0) ? state[0]  : (col == 0) ? 1.0  : 0.0;
+    double y1  = (col < 0) ? state[1]  : (col == 1) ? 1.0  : 0.0;
+    double y2  = (col < 0) ? state[2]  : (col == 2) ? 1.0  : 0.0;
+    double y3  = (col < 0) ? state[3]  : (col == 3) ? 1.0  : 0.0;
+    double y4  = (col < 0) ? state[4]  : (col == 4) ? 1.0  : 0.0;
+    double y5  = (col < 0) ? state[5]  : (col == 5) ? 1.0  : 0.0;
+    double y6  = (col < 0) ? state[6]  : (col == 6) ? 1.0  : 0.0;
+    double y7  = (col < 0) ? state[7]  : (col == 7) ? 1.0  : 0.0;
+    double y8  = (col < 0) ? state[8]  : (col == 8) ? 1.0  : 0.0;
+    double y9  = (col < 0) ? state[9]  : (col == 9) ? 1.0  : 0.0;
+    double y10 = (col < 0) ? state[10] : (col == 10) ? 1.0 : 0.0;
+    double y11 = (col < 0) ? state[11] : (col == 11) ? 1.0 : 0.0;
+    double y12 = (col < 0) ? state[12] : (col == 12) ? 1.0 : 0.0;
+    double y13 = (col < 0) ? state[13] : (col == 13) ? 1.0 : 0.0;
+    double mu  = (col < 0) ? state[number_eqs-2] : (col == number_eqs-2) ? 1.0 : 0.0;
     double xc{ get_x_crit(z, cosm->ThetaCMB(z)) };
     double jacobian{ cosm->dtau_C_dz(z)*cosm->ThetaCMB(z) };
 
@@ -319,23 +319,23 @@ void y13_system::def_ODE(int, double z, double* state, double *f, int col)
 
 void y15_system::def_ODE(int, double z, double* state, double *f, int col)
 {
-    double y   = (col < 0 || col == 0) ? state[0]  : 0.0;
-    double y1  = (col < 0 || col == 1) ? state[1]  : 0.0;
-    double y2  = (col < 0 || col == 2) ? state[2]  : 0.0;
-    double y3  = (col < 0 || col == 3) ? state[3]  : 0.0;
-    double y4  = (col < 0 || col == 4) ? state[4]  : 0.0;
-    double y5  = (col < 0 || col == 5) ? state[5]  : 0.0;
-    double y6  = (col < 0 || col == 6) ? state[6]  : 0.0;
-    double y7  = (col < 0 || col == 7) ? state[7]  : 0.0;
-    double y8  = (col < 0 || col == 8) ? state[8]  : 0.0;
-    double y9  = (col < 0 || col == 9) ? state[9]  : 0.0;
-    double y10 = (col < 0 || col == 10) ? state[10] : 0.0;
-    double y11 = (col < 0 || col == 11) ? state[11] : 0.0;
-    double y12 = (col < 0 || col == 12) ? state[12] : 0.0;
-    double y13 = (col < 0 || col == 13) ? state[13] : 0.0;
-    double y14 = (col < 0 || col == 14) ? state[14] : 0.0;
-    double y15 = (col < 0 || col == 15) ? state[15] : 0.0;
-    double mu  = (col < 0 || col == number_eqs-2) ? state[number_eqs-2] : 0.0;
+    double y   = (col < 0) ? state[0]  : (col == 0) ? 1.0  : 0.0;
+    double y1  = (col < 0) ? state[1]  : (col == 1) ? 1.0  : 0.0;
+    double y2  = (col < 0) ? state[2]  : (col == 2) ? 1.0  : 0.0;
+    double y3  = (col < 0) ? state[3]  : (col == 3) ? 1.0  : 0.0;
+    double y4  = (col < 0) ? state[4]  : (col == 4) ? 1.0  : 0.0;
+    double y5  = (col < 0) ? state[5]  : (col == 5) ? 1.0  : 0.0;
+    double y6  = (col < 0) ? state[6]  : (col == 6) ? 1.0  : 0.0;
+    double y7  = (col < 0) ? state[7]  : (col == 7) ? 1.0  : 0.0;
+    double y8  = (col < 0) ? state[8]  : (col == 8) ? 1.0  : 0.0;
+    double y9  = (col < 0) ? state[9]  : (col == 9) ? 1.0  : 0.0;
+    double y10 = (col < 0) ? state[10] : (col == 10) ? 1.0 : 0.0;
+    double y11 = (col < 0) ? state[11] : (col == 11) ? 1.0 : 0.0;
+    double y12 = (col < 0) ? state[12] : (col == 12) ? 1.0 : 0.0;
+    double y13 = (col < 0) ? state[13] : (col == 13) ? 1.0 : 0.0;
+    double y14 = (col < 0) ? state[14] : (col == 14) ? 1.0 : 0.0;
+    double y15 = (col < 0) ? state[15] : (col == 15) ? 1.0 : 0.0;
+    double mu  = (col < 0) ? state[number_eqs-2] : (col == number_eqs-2) ? 1.0 : 0.0;
     double xc{ get_x_crit(z, cosm->ThetaCMB(z)) };
     double jacobian{ cosm->dtau_C_dz(z)*cosm->ThetaCMB(z) };
 
@@ -394,6 +394,8 @@ n_theta{max(n_th_in, 3)}, n_mu{max(n_mu_in, 3)}
 
     // This needs to be done better
     set_adiabatic(1.0e9);
+
+    num_jac = 0;
 }
 
 void mu_limit_system::set_indices()
@@ -519,19 +521,18 @@ void mu_limit_system::def_ODE_full(int, double z, double* state, double *f, int 
     f[1] = -FH_constants::gamma_N*background.dysc_deta*background.xc*mu_bg + FH_constants::gamma_rho*16.0*heater->eval(z)/4.0/(-background.deta_dz);
 
     // phi
-    f[2] = (background.kappa*(background.del_rho_m0+4.0*background.del_rho_r0)-kv*kv*phi)/3.0/background.Hc + background.Hc*background.psi;
-    double phi_prime{ f[2] };
+    f[2] = (background.kappa*(background.del_rho_m0 + 4.0*background.del_rho_r0)-kv*kv*phi)/3.0/background.Hc + background.Hc*background.psi;
     // delta_dm
-    f[3] = -3.0*phi_prime-kv*v_dm;
+    f[3] = -3.0*f[2] - kv*v_dm;
     // v_dm
-    f[4] = kv*background.psi-background.Hc*v_dm;
+    f[4] = kv*background.psi - background.Hc*v_dm;
     // delta_b
-    f[5] = -3.0*phi_prime-kv*v_b;
+    f[5] = -3.0*f[2] - kv*v_b;
     // v_b
     f[6] = kv*background.psi - background.Hc*v_b + kv*background.sig_s2*delta_b + background.dtau_deta/background.R*(v_b - 3.0*theta_1);
 
     // theta_0
-    f[index_theta+0] = -kv*theta_1 - phi_prime - background.dysc_deta*FH_constants::gamma_T*background.xc*(mu_0 + (delta_b + theta_0/2.0)*mu_bg);
+    f[index_theta+0] = -kv*theta_1 - f[2] - background.dysc_deta*FH_constants::gamma_T*background.xc*(mu_0 + (delta_b + theta_0/2.0)*mu_bg);
     // theta_1
     f[index_theta+1] = kv/3.0*theta_0 - 2.0/3.0*kv*theta_2 + kv/3.0*background.psi + background.dtau_deta*(theta_1 - v_b/3.0);
     // theta_2
@@ -540,12 +541,14 @@ void mu_limit_system::def_ODE_full(int, double z, double* state, double *f, int 
     {
         f[index_theta+2] -= 3.0/5.0*kv*state[index_theta+3];
         for (ell=3; ell<n_theta-1; ell++)
+        {
             f[index_theta+ell] = kv/(2.0 + 1.0/ell)*(state[index_theta+ell-1]-(1.0+1.0/ell)*state[index_theta+ell+1]) + background.dtau_deta*state[index_theta+ell];
+        }
         f[index_theta+ell] = kv*state[index_theta+ell-1]-( (1.0+ell)/background.eta - background.dtau_deta )*state[index_theta+ell];
     }
 
     // mu_0
-    f[index_mu+0] = -kv*mu_1 - 4.0*mu_bg*phi_prime + background.dysc_deta*FH_constants::gamma_N*background.xc*(mu_0 + (delta_b + theta_0/2.0)*mu_bg);
+    f[index_mu+0] = -kv*mu_1 - 4.0*mu_bg*f[2] + background.dysc_deta*FH_constants::gamma_N*background.xc*(mu_0 + (delta_b + theta_0/2.0)*mu_bg);
     // mu_1
     f[index_mu+1] = kv/3.0*mu_0 - 2.0/3.0*kv*mu_2 + 4.0*mu_bg*kv/3.0*background.psi + background.dtau_deta*(mu_1 - 4.0*mu_bg*v_b/3.0);
     // mu_2
@@ -555,7 +558,9 @@ void mu_limit_system::def_ODE_full(int, double z, double* state, double *f, int 
     {
         f[index_mu+2] -= 3.0/5.0*kv*state[index_mu+3];
         for (ell=3; ell<n_mu-1; ell++)
+        {
             f[index_mu+ell] = kv/(2.0 + 1.0/ell)*(state[index_mu+ell-1]-(1.0+1.0/ell)*state[index_mu+ell+1]) + background.dtau_deta*state[index_mu+ell];
+        }
         f[index_mu+ell] = kv*state[index_mu+ell-1]-( (1.0+ell)/background.eta - background.dtau_deta )*state[index_mu+ell];
     }
 }
@@ -577,188 +582,182 @@ void mu_limit_system::def_ODE_jac(int, double z, double* state, double *f, int c
 
     double phi_prime = (background.kappa*(background.del_rho_m0+4.0*background.del_rho_r0)-kv*kv*phi)/3.0/background.Hc + background.Hc*background.psi;
 
+    // mu_bg
     if(col == 1)
     {
-        // deriv w.r.t mu_bg
-        f[0] = FH_constants::gamma_N/FH_constants::gamma_rho/4.0*background.dysc_deta*background.xc;
-        f[1] = -FH_constants::gamma_N*background.dysc_deta*background.xc;
+        // d theta_bg / d mu_bg
+        f[0] = background.dysc_deta*FH_constants::gamma_T*background.xc;
+        // d mu_bg / d mu_bg
+        f[1] = -background.dysc_deta*FH_constants::gamma_N*background.xc;
 
+        // d theta_0 / d mu_bg
         f[index_theta+0] = - background.dysc_deta*FH_constants::gamma_T*background.xc*(delta_b + theta_0/2.0);
 
+        // d mu_0 / d mu_bg
         f[index_mu+0] = - 4.0*phi_prime + background.dysc_deta*FH_constants::gamma_N*background.xc*(delta_b + theta_0/2.0);
+        // d mu_1 / d mu_bg
         f[index_mu+1] = + 4.0*kv/3.0*background.psi - background.dtau_deta*4.0*v_b/3.0;
     }
+    // phi
     else if(col == 2)
     {
-        // phi
+        // d phi / d phi
         f[2] = -kv*kv;
         f[2] /= 3.0*background.Hc;
         f[2] -= background.Hc;
 
-        // delta_b & v_b
+        // d delta_b / d phi
         f[3] = -3.0*f[2];
+        // d v_b / d phi
         f[4] = -kv;
 
-        // delta_m & v_m
+        // d delta_dm / d phi
         f[5] = -3.0*f[2];
+        // d v_dm / d phi
         f[6] = -kv;
 
-        // Photons
+        // d theta_0 / d phi
         f[index_theta+0] = -f[2];
+        // d theta_1 / d phi
         f[index_theta+1] = -kv/3.0;
 
-        f[index_mu+0] = -4*mu_bg*f[2];
+        // d mu_0 / d phi
+        f[index_mu+0] = -4.0*mu_bg*f[2];
+        // d mu_1 / d phi
         f[index_mu+1] = -4.0*mu_bg*kv/3.0;
     }
+    // delta_dm
     else if(col == 3)
     {
+        // d phi / d delta_dm
         f[2] = background.kappa*background.rho_dm;
         f[2] /= 3.0*background.Hc;
 
-        //==========================================================================================
-        // dark matter density and velocity (velocities are in units of c)
-        //==========================================================================================
+        // d delta_dm / d delta_dm
         f[3] = -3.0*f[2];
 
-        //==========================================================================================
-        // baryon density and velocity
-        //==========================================================================================
+        // d delta_b / d delta_dm
         f[5] = -3.0*f[2];
 
-        //==========================================================================================
-        // Photon moments
-        //==========================================================================================
+        // d theta_0 / d delta_dm
         f[index_theta+0] = -f[2];
 
-        f[index_mu+0] = -f[2];
+        // d mu_0 / d delta_dm
+        f[index_mu+0] = -4.0*mu_bg*f[2];
     }
+    // v_dm
     else if(col == 4)
     {
-        //==========================================================================================
-        // dark matter density and velocity (velocities are in units of c)
-        //==========================================================================================
-        f[3] =- kv;
-        f[4] =- background.Hc;
+        // d delta_dm / d v_dm
+        f[3] = -kv;
+        // d v_dm / d v_dm
+        f[4] = -background.Hc;
     }
+    // delta_b
     else if(col == 5)
     {
-        //==========================================================================================
-        // potential Phi (after this step f[0] is still derivative with respect to conformal time)
-        //==========================================================================================
+        // d phi / delta_b
         f[2] = background.kappa*background.rho_b;
         f[2] /= 3.0*background.Hc;
 
-        //==========================================================================================
-        // dark matter density and velocity (velocities are in units of c)
-        //==========================================================================================
+        // d delta_dm / delta_b
         f[3] = -3.0*f[2];
 
-        //==========================================================================================
-        // baryon density and velocity
-        //==========================================================================================
+        // d delta_b / delta_b
         f[5] = -3.0*f[2];
+        // d v_b / delta_b
         f[6] = kv*background.sig_s2;
 
-        //==========================================================================================
-        // Photon moments
-        //==========================================================================================
-        f[index_theta+0] = -f[2];
-        f[index_mu+0] = -4*mu_bg*f[2];
+        // d theta_0 / delta_b
+        f[index_theta+0] = -f[2] - background.dysc_deta*FH_constants::gamma_T*background.xc*mu_bg;
+        // d mu_0 / delta_b
+        f[index_mu+0] = -4.0*mu_bg*f[2] + background.dysc_deta*FH_constants::gamma_N*background.xc*mu_bg;
     }
+    // v_b
     else if(col == 6)
     {
-        //==========================================================================================
-        // baryon density and velocity
-        //==========================================================================================
-        f[5] =- kv;
-        f[6] =- background.Hc+background.dtau_deta/background.R;
+        // d delta_b / d v_b
+        f[5] = -kv;
+        // d v_b / d v_b
+        f[6] = -background.Hc+background.dtau_deta/background.R;
 
-        //==========================================================================================
-        // Photon moments
-        //==========================================================================================
-        f[index_theta+1] =- background.dtau_deta/3.0;
+        // d theta_1 / d v_b
+        f[index_theta+1] = -background.dtau_deta/3.0;
+        // d mu_1 / d v_b
+        f[index_mu+1] = -4.0*mu_bg*background.dtau_deta/3.0;
     }
+    // theta_0
     else if(col == index_theta)
     {
-        //==========================================================================================
-        // potential Phi (after this step f[0] is still derivative with respect to conformal time)
-        //==========================================================================================
-        f[2] = background.kappa*4.0*background.rho_g;
-        f[2] /= 3.0*background.Hc;
+        // d phi / d theta_0
+        f[2] = (background.kappa*4.0*background.rho_g)/3.0/background.Hc;
 
-        //==========================================================================================
-        // dark matter density and velocity (velocities are in units of c)
-        //==========================================================================================
+        // d delta_dm / d theta_0
         f[3] = -3.0*f[2];
 
-        //==========================================================================================
-        // baryon density and velocity
-        //==========================================================================================
+        // d delta_b / d theta_0
         f[5] = -3.0*f[2];
 
-        //==========================================================================================
-        // Photon moments
-        //==========================================================================================
-        f[index_theta+0] = -f[2];
+        // d theta_0 / d theta_0
+        f[index_theta+0] = -f[2] - background.dysc_deta*FH_constants::gamma_T*background.xc/2.0*mu_bg;
+        // d theta_1 / d theta_0
         f[index_theta+1] = kv/3.0;
 
-        // Mu moments
-        f[index_mu+0] = -f[2];
+        // d mu_0 / d theta_0
+        f[index_mu+0] = -f[2] + background.dysc_deta*FH_constants::gamma_N*background.xc/2.0*mu_bg;
+        // d mu_1 / d theta_0
         f[index_mu+1] = 4.0*mu_bg*kv/3.0;
     }
+    // theta_1
     else if(col == index_theta+1)
     {
-        //==========================================================================================
-        // baryon density and velocity
-        //==========================================================================================
+        // d v_b / d theta_1
         f[6] = -3.0*background.dtau_deta/background.R;
 
-        //==========================================================================================
-        // Photon moments
-        //==========================================================================================
+        // d theta_0 / d theta_1
         f[index_theta+0] = -kv;
+        // d theta_1 / d theta_1
         f[index_theta+1] = background.dtau_deta;
+        // d theta_2 / d theta_1
         f[index_theta+2] = 0.4*kv;
     }
+    // theta_2
     else if(col == index_theta+2)
     {
         // Can't be used from background because of partial derivs
         double Psi=-8.0*background.kappa/kv/kv*background.rho_g;
 
-        //==========================================================================================
-        // potential Phi (after this step f[0] is still derivative with respect to conformal time)
-        //==========================================================================================
-        f[2] += background.Hc*Psi;
+        // d phi / d theta_2
+        f[2] = background.Hc*Psi;
 
-        //==========================================================================================
-        // dark matter density and velocity (velocities are in units of c)
-        //==========================================================================================
+        // d delta_dm / d theta_2
         f[3] = -3.0*f[2];
+        // d v_dm / d theta_2
         f[4] = kv*Psi;
 
-        //==========================================================================================
-        // baryon density and velocity
-        //==========================================================================================
+        // d delta_b / d theta_2
         f[5] = -3.0*f[2];
+        // d v_b / d theta_2
         f[6] = kv*Psi;
 
-        //==========================================================================================
-        // Photon moments
-        //==========================================================================================
+        // d theta_0 / d theta_2
         f[index_theta+0] = -f[2];
+        // d theta_1 / d theta_2
         f[index_theta+1] = kv*(Psi-2.0)/3.0;
+        // d theta_2 / d theta_2
         f[index_theta+2] = 0.9*background.dtau_deta;
+        // d theta_3 / d theta_2
         if (n_theta > 3)
             f[index_theta+3] = kv/(2.0+1.0/3.0);
 
+        // d mu_0 / d theta_2
         f[index_mu+0] = -4.0*mu_bg*f[2];
-        f[index_mu+1] = kv*Psi/3.0;
+        // d mu_1 / d theta_2
+        f[index_mu+1] = 4.0*mu_bg*kv*Psi/3.0;
     }
+    // theta_ell
     else if(col>index_theta+2 && col<index_mu)
     {
-        //==========================================================================================
-        // Photon moments
-        //==========================================================================================
         int l = col-index_theta-1;
         f[index_theta+l] = -(1.0+1.0/l)*kv/(2.0+1.0/l);
 
@@ -772,25 +771,38 @@ void mu_limit_system::def_ODE_jac(int, double z, double* state, double *f, int c
         if(col+1 == index_mu) f[col] =- (1.0+l)/background.eta+background.dtau_deta;
         if(col+2 == index_mu) f[col+1] = kv;
     }
+    // mu_0
     else if(col == index_mu)
     {
+        // d theta_0 / d mu_0
         f[index_theta+0] = -background.dysc_deta*FH_constants::gamma_T*background.xc;
+        // d mu_0 / d mu_0
         f[index_mu+0] = background.dysc_deta*FH_constants::gamma_N*background.xc;
+        // d mu_1 / d mu_0
         f[index_mu+1] = kv/3.0;
     }
+    // mu_1
     else if(col == index_mu+1)
     {
+        // d mu_0 / d mu_1
         f[index_mu+0] = -kv;
+        // d mu_1 / d mu_1
         f[index_mu+1] = background.dtau_deta;
+        // d mu_2 / d mu_1
         f[index_mu+2] = 2.0/5.0*kv;
     }
+    // mu_2
     else if(col == index_mu+2)
     {
+        // d mu_1 / d mu_2
         f[index_mu+1] = -2.0/3.0*kv;
+        // d mu_2 / d mu_2
         f[index_mu+2] = 9.0/10.0*background.dtau_deta;
+        // d mu_3 / d mu_2
         if (n_mu > 3)
             f[index_mu+3] = kv/(2.0+1.0/3.0);
     }
+    // mu_ell
     else if(col>index_mu+2 && col<number_eqs)
     {
         int l = col-index_mu-1;

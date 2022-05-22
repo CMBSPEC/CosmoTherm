@@ -36,7 +36,7 @@ namespace FH_constants
 
 //============================================================================//
 // Forward declarations
-double get_x_crit(const double& z, const double& theta_cmb);
+double get_x_crit(double z, double theta_cmb);
 double kD_Mpc_from_z(double z);
 double z_from_kD_Mpc(double kD_Mpc);
 tuple<double, double> full_aniso_z_range(double k_Mpc, Cosmos* cosm_ptr);
