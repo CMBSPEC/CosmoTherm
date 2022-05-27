@@ -347,8 +347,12 @@ private:
     bg_quantities background;
     Heating_function* heater{ new No_heating{} };
 
-    int n_theta, n_neutrino, n_mu;
+    int n_neutrino, n_theta, n_mu;
+    int index_phi{-1};
+    int index_delta_dm{-1}; int index_v_dm{-1};
+    int index_delta_b{-1}; int index_v_b{-1};
     int index_theta{-1}; int index_neutrino{-1}; int index_mu{-1};
+    int index_theta_bg{-1}; int index_mu_bg{-1};
 
     gsl_interp_1d* eta_spl;
 
