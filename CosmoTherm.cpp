@@ -883,13 +883,13 @@ int main(int narg, char *args[])
         //solver.solve_system(z_heat*1.05, z_heat*0.7, 500);
 
         double z_heat = 2.0e+6;
-        mu_limit_system* ode = new mu_limit_system{&cosmos, 5.0e1, 3, 3};
+        mu_limit_system* ode = new mu_limit_system{&cosmos, 5.0e1, 3, 3, 3};
         ode->set_heating( new Gaussian_heating{1.0e-5, z_heat, 1.0e-1*z_heat} );
         Freq_solver solver{ ode };
-        FH_state_file amp_file{ &solver, "outputs/freq_hierarchy/mu_aniso_k50_zh2e6.dat" };
-        FH_screen_update screen_print{ &solver };
-        //solver.solve_system(1.0e9, 1.0e3, 8000);
-        solver.solve_system(1.0e9, 9.9e8, 10);
+        FH_state_file amp_file{ &solver, "outputs/freq_hierarchy/mu_aniso_test.dat" };
+        //FH_screen_update screen_print{ &solver };
+        solver.solve_system(1.0e9, 1.0e3, 8000);
+        //solver.solve_system(1.0e9, 9.9e8, 10);
     }
 
     else if(parameters.runmode=="Freq_hierarchy_spectral_templates")

@@ -382,9 +382,9 @@ void y15_system::def_ODE(int, double z, double* state, double *f, int col)
 
 // (0): theta, mu
 // (1): phi, db, vb, dm, vm, theta_ell, mu_ell
-mu_limit_system::mu_limit_system(Cosmos* cosm_ptr, double k_in, int n_th_in, int n_mu_in):
+mu_limit_system::mu_limit_system(Cosmos* cosm_ptr, double k_in, int n_th_in, int n_nu_in, int n_mu_in):
 FH_ODE_def{}, cosm{cosm_ptr}, k_Mpc{k_in}, kv{k_in/const_Mpc},
-n_theta{max(n_th_in, 3)}, n_mu{max(n_mu_in, 3)}
+n_theta{max(n_th_in, 3)}, n_neutrino{max(n_nu_in, 3)}, n_mu{max(n_mu_in, 3)}
 {
     eta_spl = new gsl_interp_1d{1.0e-2, 1.0e15, 2500, [&](double z){return cosm->eta(z);}};
     set_indices();
@@ -401,13 +401,15 @@ n_theta{max(n_th_in, 3)}, n_mu{max(n_mu_in, 3)}
 void mu_limit_system::set_indices()
 {
     index_theta = 7;
-    index_mu = 7 + n_theta;
+    index_neutrino = index_theta + n_theta;
+    index_mu = index_neutrino + n_neutrino;
 
-    FH_ODE_def::set_neq(2 + 5 + n_theta + n_mu);
+    FH_ODE_def::set_neq(2 + 5 + n_theta + n_neutrino + n_mu);
 }
 
 void mu_limit_system::set_adiabatic(double z)
 {
+    // Ma & Bertschinger -> C = 0.5
     double ktau = kv*eta_spl->evaluate(z);
     double R_Nu = cosm->R_Nu(z);
     double psi = 10.0/(15.0+4.0*R_Nu);
@@ -416,22 +418,29 @@ void mu_limit_system::set_adiabatic(double z)
     double A_zeta = 1.0e-4;
 
     for (int i{0}; i<number_eqs; ++i)
-        state.y[i] = 0.0;
+        _state.y[i] = 0.0;
 
     // phi
-    state.y[2] = -(1.0+2.0/5.0*R_Nu)*psi*A_zeta;
+    _state.y[2] = -(1.0+2.0/5.0*R_Nu)*psi*A_zeta;
     // delta_dm
-    state.y[3] = 3.0/4.0*delta_g*A_zeta;
+    _state.y[3] = 3.0/4.0*delta_g*A_zeta;
     // v_dm
-    state.y[4] = theta_c*A_zeta;
+    _state.y[4] = theta_c*A_zeta;
     // delta_b
-    state.y[5] = 3.0/4.0*delta_g*A_zeta;
+    _state.y[5] = 3.0/4.0*delta_g*A_zeta;
     // v_b
-    state.y[6] = theta_c*A_zeta;
+    _state.y[6] = theta_c*A_zeta;
     // theta_0
-    state.y[index_theta+0] = delta_g/4.0*A_zeta;
+    _state.y[index_theta+0] = delta_g/4.0*A_zeta;
     // theta_1
-    state.y[index_theta+1] = theta_c/3.0*A_zeta;
+    _state.y[index_theta+1] = theta_c/3.0*A_zeta;
+
+    // neutrino_0
+    _state.y[index_neutrino+0] += delta_g/4.0*A_zeta;
+    // neutrino_1
+    _state.y[index_neutrino+1] += theta_c/3.0*A_zeta;
+    // neutrino_2
+    _state.y[index_neutrino+2] += ktau*theta_c/15.0*A_zeta;
 }
 
 vector<string> mu_limit_system::get_state_header() const
@@ -439,6 +448,8 @@ vector<string> mu_limit_system::get_state_header() const
     vector<string> rval{"z", "theta_bg", "mu_bg", "phi", "delta_dm", "v_dm", "delta_b", "v_b"};
     for (int ell{0}; ell<n_theta; ++ell)
         rval.push_back( "theta_" + to_string(ell) );
+    for (int ell{0}; ell<n_neutrino; ++ell)
+        rval.push_back( "neutrino_" + to_string(ell) );
     for (int ell{0}; ell<n_mu; ++ell)
         rval.push_back( "mu_" + to_string(ell) );
     return rval;
@@ -474,10 +485,13 @@ void mu_limit_system::algebraic_update(double z, double* state)
     double delta_b  = state[5];
     double theta_0  = state[index_theta+0];
     double theta_2  = state[index_theta+2];
+    double neut_0   = state[index_neutrino+0];
+    double neut_2   = state[index_neutrino+2];
 
     background.del_rho_m0 = background.rho_dm*delta_dm + background.rho_b*delta_b;
-    background.del_rho_r0 = background.rho_g*theta_0;
-    background.del_rho_r2 = background.rho_g*theta_2;
+    background.del_rho_r0 = background.rho_g*theta_0 + background.rho_Nu*neut_0;
+    background.del_rho_r2 = background.rho_g*theta_2 + background.rho_Nu*neut_2;
+
     background.psi = -8.0*background.kappa/kv/kv*background.del_rho_r2 - phi;
     background.xc = get_x_crit(z, cosm->ThetaCMB(z));
 }
@@ -511,6 +525,9 @@ void mu_limit_system::def_ODE_full(int, double z, double* state, double *f, int 
     double theta_0  = state[index_theta+0];
     double theta_1  = state[index_theta+1];
     double theta_2  = state[index_theta+2];
+    double neut_0  = state[index_neutrino+0];
+    double neut_1  = state[index_neutrino+1];
+    double neut_2  = state[index_neutrino+2];
     double mu_0     = state[index_mu+0];
     double mu_1     = state[index_mu+1];
     double mu_2     = state[index_mu+2];
@@ -546,6 +563,18 @@ void mu_limit_system::def_ODE_full(int, double z, double* state, double *f, int 
         }
         f[index_theta+ell] = kv*state[index_theta+ell-1]-( (1.0+ell)/background.eta - background.dtau_deta )*state[index_theta+ell];
     }
+
+    // neutrino_0
+    f[index_neutrino+0]=-f[2]-kv*neut_1;
+    // neutrino_1
+    f[index_neutrino+1]=kv*(background.psi+neut_0-2.0*neut_2)/3.0;
+
+    // neutrino_ell
+    for(ell=2; ell<n_neutrino-1; ++ell)
+        f[index_neutrino+ell] =kv/(2.0+1.0/ell)*(state[index_neutrino+ell-1]-(1.0+1.0/ell)*state[index_neutrino+ell+1]);
+
+    double Nulmaxp1=(2.0*ell+1.0)/kv/background.eta*state[index_neutrino+ell]-state[index_neutrino+ell-1];
+    f[index_neutrino+ell] =kv/(2.0+1.0/ell)*(state[index_neutrino+ell-1]-(1.0+1.0/ell)*Nulmaxp1);
 
     // mu_0
     f[index_mu+0] = -kv*mu_1 - 4.0*mu_bg*f[2] + background.dysc_deta*FH_constants::gamma_N*background.xc*(mu_0 + (delta_b + theta_0/2.0)*mu_bg);
@@ -621,6 +650,9 @@ void mu_limit_system::def_ODE_jac(int, double z, double* state, double *f, int c
         // d theta_1 / d phi
         f[index_theta+1] = -kv/3.0;
 
+        f[index_neutrino+0] =- f[2];
+        f[index_neutrino+1] =- kv/3.0;
+
         // d mu_0 / d phi
         f[index_mu+0] = -4.0*mu_bg*f[2];
         // d mu_1 / d phi
@@ -641,6 +673,8 @@ void mu_limit_system::def_ODE_jac(int, double z, double* state, double *f, int c
 
         // d theta_0 / d delta_dm
         f[index_theta+0] = -f[2];
+
+        f[index_neutrino+0] = -f[2];
 
         // d mu_0 / d delta_dm
         f[index_mu+0] = -4.0*mu_bg*f[2];
@@ -670,6 +704,9 @@ void mu_limit_system::def_ODE_jac(int, double z, double* state, double *f, int c
 
         // d theta_0 / delta_b
         f[index_theta+0] = -f[2] - background.dysc_deta*FH_constants::gamma_T*background.xc*mu_bg;
+
+        f[index_neutrino+0] = -f[2];
+
         // d mu_0 / delta_b
         f[index_mu+0] = -4.0*mu_bg*f[2] + background.dysc_deta*FH_constants::gamma_N*background.xc*mu_bg;
     }
@@ -700,6 +737,9 @@ void mu_limit_system::def_ODE_jac(int, double z, double* state, double *f, int c
 
         // d theta_0 / d theta_0
         f[index_theta+0] = -f[2] - background.dysc_deta*FH_constants::gamma_T*background.xc/2.0*mu_bg;
+
+        f[index_neutrino+0] = -f[2];
+
         // d theta_1 / d theta_0
         f[index_theta+1] = kv/3.0;
 
@@ -725,38 +765,41 @@ void mu_limit_system::def_ODE_jac(int, double z, double* state, double *f, int c
     else if(col == index_theta+2)
     {
         // Can't be used from background because of partial derivs
-        double Psi=-8.0*background.kappa/kv/kv*background.rho_g;
+        double psi=-8.0*background.kappa/kv/kv*background.rho_g;
 
         // d phi / d theta_2
-        f[2] = background.Hc*Psi;
+        f[2] = background.Hc*psi;
 
         // d delta_dm / d theta_2
         f[3] = -3.0*f[2];
         // d v_dm / d theta_2
-        f[4] = kv*Psi;
+        f[4] = kv*psi;
 
         // d delta_b / d theta_2
         f[5] = -3.0*f[2];
         // d v_b / d theta_2
-        f[6] = kv*Psi;
+        f[6] = kv*psi;
 
         // d theta_0 / d theta_2
         f[index_theta+0] = -f[2];
         // d theta_1 / d theta_2
-        f[index_theta+1] = kv*(Psi-2.0)/3.0;
+        f[index_theta+1] = kv*(psi-2.0)/3.0;
         // d theta_2 / d theta_2
         f[index_theta+2] = 0.9*background.dtau_deta;
         // d theta_3 / d theta_2
         if (n_theta > 3)
             f[index_theta+3] = kv/(2.0+1.0/3.0);
 
+        f[index_neutrino+0] =- f[2];
+        f[index_neutrino+1] = kv*psi/3.0;
+
         // d mu_0 / d theta_2
         f[index_mu+0] = -4.0*mu_bg*f[2];
         // d mu_1 / d theta_2
-        f[index_mu+1] = 4.0*mu_bg*kv*Psi/3.0;
+        f[index_mu+1] = 4.0*mu_bg*kv*psi/3.0;
     }
     // theta_ell
-    else if(col>index_theta+2 && col<index_mu)
+    else if(col>index_theta+2 && col<index_neutrino)
     {
         int l = col-index_theta-1;
         f[index_theta+l] = -(1.0+1.0/l)*kv/(2.0+1.0/l);
@@ -765,12 +808,68 @@ void mu_limit_system::def_ODE_jac(int, double z, double* state, double *f, int c
         f[index_theta+l] += background.dtau_deta;
 
         l = col-index_theta+1;
-        if (index_theta+l<index_mu)
+        if (index_theta+l<index_neutrino)
             f[index_theta+l] = kv/(2.0+1.0/l);
 
         if(col+1 == index_mu) f[col] =- (1.0+l)/background.eta+background.dtau_deta;
         if(col+2 == index_mu) f[col+1] = kv;
     }
+    // neutrino_0
+    else if(col == index_neutrino+0)
+    {
+        f[2] = background.kappa*4.0*background.rho_Nu;
+        f[2] /= 3.0*background.Hc;
+
+        f[3] = -3.0*f[2];
+
+        f[5] = -3.0*f[2];
+
+        f[index_theta+0] = -f[2];
+
+        f[index_neutrino+0] = -f[2];
+        f[index_neutrino+1] = kv/3.0;
+    }
+    // neutrino_1
+    else if(col == index_neutrino+1)
+    {
+        f[index_neutrino+0] = -kv;
+        f[index_neutrino+2] = 0.4*kv;
+    }
+    // neutrino_2
+    else if(col==index_neutrino+2)
+    {
+        double psi = -8.0*background.kappa/kv/kv*background.rho_Nu;
+
+        f[2] += background.Hc*psi;
+
+        f[3] = -3.0*f[2];
+        f[4] = kv*psi;
+
+        f[5] = -3.0*f[2];
+        f[6] = kv*psi;
+
+        f[index_theta+0] = -f[2];
+        f[index_theta+1] = kv*psi/3.0;
+
+        f[index_neutrino+0] = -f[2];
+        f[index_neutrino+1] = kv*(psi-2.0)/3.0;
+
+        if(index_neutrino+3<index_mu)
+            f[index_neutrino+3]  = kv/(2.0+1.0/3.0);
+    }
+    // neutrino_ell
+    else if(col>index_neutrino+2 && col<index_mu)
+    {
+        int ell = col-index_neutrino-1;
+        f[index_neutrino + ell] = -(1.0+1.0/ell)*kv/(2.0+1.0/ell);
+
+        ell = col-index_neutrino+1;
+        if(index_neutrino+ell < index_mu) f[index_neutrino+ell] = kv/(2.0+1.0/ell);
+
+        if(col+1 == index_mu) f[col] = -(1.0+ell)/background.eta;
+        if(col+2 == index_mu) f[col+1] = kv;
+    }
+
     // mu_0
     else if(col == index_mu)
     {

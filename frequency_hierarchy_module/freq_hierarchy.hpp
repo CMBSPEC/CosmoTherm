@@ -132,7 +132,7 @@ class FH_ODE_def
 protected:
     friend Freq_solver;
 
-    ODE_solver::ODE_solver_Solution state{};
+    ODE_solver::ODE_solver_Solution _state{};
     ODE_solver::ODE_solver_accuracies tolerance{};
     int number_eqs;
     int num_jac{ 1 };
@@ -140,7 +140,7 @@ protected:
     double tol_rel{ 1.0e-5 };
 
 
-    void set_neq(int neq){ state.neq = tolerance.neq = number_eqs = neq; }
+    void set_neq(int neq){ _state.neq = tolerance.neq = number_eqs = neq; }
     void set_abs_tol() { tolerance.abs.resize(number_eqs, tol_abs); }
     void set_rel_tol() { tolerance.rel.resize(number_eqs, tol_rel); }
     /*
@@ -149,8 +149,8 @@ protected:
     */
     void initialise()
     {
-        state.neq = tolerance.neq = number_eqs;
-        state.y.resize(number_eqs, 0.0); state.dy.resize(number_eqs, 0.0);
+        _state.neq = tolerance.neq = number_eqs;
+        _state.y.resize(number_eqs, 0.0); _state.dy.resize(number_eqs, 0.0);
         set_abs_tol(); set_rel_tol();
     }
 
@@ -163,12 +163,12 @@ public:
     void set_abs_tol(const double& tol) { tol_abs = tol; set_abs_tol(); }
     void set_rel_tol(const double& tol) { tol_rel = tol; set_rel_tol(); }
 
-    void set_state(int index, double val) { state.y[index] = val; }
+    void set_state(int index, double val) { _state.y[index] = val; }
     virtual vector<string> get_state_header() const = 0;
     vector<double> get_state() const
     {
-        vector<double> rval{state.z};
-        for (double val : state.y)
+        vector<double> rval{_state.z};
+        for (double val : _state.y)
             rval.push_back(val);
         return rval;
     }
@@ -347,15 +347,15 @@ private:
     bg_quantities background;
     Heating_function* heater{ new No_heating{} };
 
-    int n_theta, n_mu;
-    int index_theta{-1}; int index_mu{-1};
+    int n_theta, n_neutrino, n_mu;
+    int index_theta{-1}; int index_neutrino{-1}; int index_mu{-1};
 
     gsl_interp_1d* eta_spl;
 
     void set_indices();
 
 public:
-    mu_limit_system(Cosmos*, double, int, int);
+    mu_limit_system(Cosmos*, double, int, int, int);
     ~mu_limit_system() { delete heater; delete eta_spl; }
 
     void set_adiabatic(double z);

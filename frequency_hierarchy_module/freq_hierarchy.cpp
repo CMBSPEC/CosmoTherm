@@ -78,7 +78,7 @@ void Freq_solver::solve_system(const double& z_start, const double& z_end, const
     double dz_max_fac{ 1.0 };
     int maxorder{ 6 };
 
-    ode_def->state.z = z_start;
+    ode_def->_state.z = z_start;
 
     double* z_vals = new double[zpts];
     init_xarr(z_start, z_end, z_vals, zpts, 1, 0);
@@ -87,13 +87,16 @@ void Freq_solver::solve_system(const double& z_start, const double& z_end, const
     // Initialise perturbation
     //========================================================================//
     ODE_Solver_info.reset_Solver_Info();
-    ODE_Solver_set_up_solution_and_memory(ode_def->state, ode_def->tolerance,
+    ODE_Solver_set_up_solution_and_memory(ode_def->_state, ode_def->tolerance,
                                           ODE_Solver_info,
                                           [](int* neq, double* z, double* y, double* f, int col, void* p)
                                             { ((FH_ODE_def*) p)->def_ODE(*neq, *z, y, f, col); },
                                           ode_def->num_jac);  // 1 == numerical jacobian
 
+
     ODE_Solver_info.check_Jacobian(z_start, 1.0e-4);
+    // TKITE CHECKING JACOBIAN
+
     //========================================================================//
     // Main loop
     //========================================================================//
@@ -102,7 +105,7 @@ void Freq_solver::solve_system(const double& z_start, const double& z_end, const
         ODE_Solver_Solve_history_PDE_ODE_OAE(z_vals[i-1], z_vals[i],
                                              dz_min_fac*fabs(z_vals[i-1] - z_vals[i]),
                                              dz_max_fac*fabs(z_vals[i-1] - z_vals[i]),
-                                             ode_def->state, ODE_Solver_info,
+                                             ode_def->_state, ODE_Solver_info,
                                              ode_def->number_eqs, 0, maxorder);
 
         //ODE_Solver_info.Jacobian_ptr->show_whole_matrix();

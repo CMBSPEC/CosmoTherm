@@ -223,7 +223,7 @@ namespace ODE_solver_LA
 
         //show_entry(1, 2);
         //show_entries_col(1);
-        wait_f_r();
+        //wait_f_r();
         return;
     }
 
