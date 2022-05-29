@@ -110,7 +110,10 @@ public:
     ~Gaussian_heating(){};
 
     double eval(const double& z)
-    { return amplitude/std/sqrt(TWOPI)*exp(-pow((z-mean)/std, 2.0)/2.0); }
+    {
+        double val = 1.0/std/sqrt(TWOPI)*exp(-pow((z-mean)/std, 2.0)/2.0);
+        return (val > 1.0e-20) ? amplitude*val : 0.0;
+    }
 };
 
 class Approx_acoustic_heating: public Heating_function
