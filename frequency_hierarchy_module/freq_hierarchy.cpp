@@ -93,10 +93,6 @@ void Freq_solver::solve_system(const double& z_start, const double& z_end, const
                                             { ((FH_ODE_def*) p)->def_ODE(*neq, *z, y, f, col); },
                                           ode_def->num_jac);  // 1 == numerical jacobian
 
-
-    //ODE_Solver_info.check_Jacobian(z_start, 1.0e-4);
-    // TKITE CHECKING JACOBIAN
-
     //========================================================================//
     // Main loop
     //========================================================================//

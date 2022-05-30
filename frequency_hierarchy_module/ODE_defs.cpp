@@ -520,9 +520,11 @@ void mu_limit_system::def_ODE(int neq, double z, double* state, double *f, int c
         f[i] = 0.0;
 
     if (col < 0 || num_jac == 1)
+    {
         def_ODE_full(neq, z, state, f, col);
-    else
+    } else {
         def_ODE_jac(neq, z, state, f, col);
+    }
 
     for (int i{0}; i<number_eqs; ++i)
         f[i] *= background.deta_dz;
@@ -608,14 +610,13 @@ void mu_limit_system::def_ODE_full(int, double z, double* state, double *f, int 
     return;
 }
 
-// THIS ISN'T WORKING YET
 void mu_limit_system::def_ODE_jac(int, double z, double* state, double *f, int col)
 {
-    throw_error("mu_limit_system::def_ODE_jac", "This function isn't yet working!", 1);
-    double mu_bg    = state[1];
-    double phi      = state[2];
-    double delta_b  = state[5];
-    double v_b      = state[6];
+    //throw_error("mu_limit_system::def_ODE_jac", "This function isn't yet working!", 1);
+    double mu_bg    = state[index_mu_bg];
+    double phi      = state[index_phi];
+    double delta_b  = state[index_delta_b];
+    double v_b      = state[index_v_b];
     double theta_0  = state[index_theta+0];
 
     if(col==index_phi)
@@ -859,7 +860,7 @@ void mu_limit_system::def_ODE_jac(int, double z, double* state, double *f, int c
         f[index_theta+1]=kv/3.0;
 
         // d mu_0 / d theta_0
-        f[index_mu+0] = -f[index_phi] + background.dysc_deta*FH_constants::gamma_N*background.xc/2.0*mu_bg;
+        f[index_mu+0] = -4.0*mu_bg*f[index_phi] + background.dysc_deta*FH_constants::gamma_N*background.xc/2.0*mu_bg;
         // d mu_1 / d theta_0
         f[index_mu+1] = 4.0*mu_bg*kv/3.0;
     }
@@ -963,8 +964,7 @@ void mu_limit_system::def_ODE_jac(int, double z, double* state, double *f, int c
         // d mu_2 / d mu_2
         f[index_mu+2] = 9.0/10.0*background.dtau_deta;
         // d mu_3 / d mu_2
-        if (n_mu > 3)
-            f[index_mu+3] = kv/(2.0+1.0/3.0);
+        f[index_mu+3] = kv/(2.0+1.0/3.0);
     }
     // mu_ell
     else if(col>index_mu+2 && col<index_theta_bg)
@@ -976,11 +976,11 @@ void mu_limit_system::def_ODE_jac(int, double z, double* state, double *f, int c
         f[index_mu+l] += background.dtau_deta;
 
         l = col-index_mu+1;
-        if (index_mu+l<number_eqs)
+        if (index_mu+l<index_theta_bg)
             f[index_mu+l] = kv/(2.0+1.0/l);
 
-        if(col+1 == number_eqs) f[col] =- (1.0+l)/background.eta+background.dtau_deta;
-        if(col+2 == number_eqs) f[col+1] = kv;
+        if(col+1 == index_theta_bg) f[col] =- (1.0+l)/background.eta+background.dtau_deta;
+        if(col+2 == index_theta_bg) f[col+1] = kv;
     }
     else if(col==index_mu_bg)
     {
