@@ -51,6 +51,7 @@ class FH_ODE_def;
 class y0_system; class y1_system; class y3_system; class y5_system;
 class y7_system; class y9_system; class y11_system;
 class y13_system; class y15_system;
+class mu_limit_system;
 
 class FH_Observer;
 class Freq_solver;
@@ -417,7 +418,8 @@ private:
 
 public:
     // Contructors & Destructors //
-    Freq_solver(FH_ODE_def*);
+    Freq_solver(){};
+    Freq_solver(FH_ODE_def* ode_ptr): ode_def{ode_ptr} {}
     ~Freq_solver(){ notify(solver_destroyed); delete ode_def; }  // TODO delete ODE_def better?
 
     // ODE definition //
@@ -425,6 +427,7 @@ public:
 
     // Simple accessors //
     Freq_solver& set_verbosity(const int& verb) { verbosity = verb; return *this; }
+    FH_ODE_def* get_ode_def() { return ode_def; }
 
     // ODE transparent access //
     void set_state(int ind, double val) { ode_def->set_state(ind, val); }
@@ -461,7 +464,10 @@ class FH_state_file: public FH_Observer
 private:
     Freq_solver* subject;
     bool connected;
+    vector<vector<double>> data;
     ofstream ofile;
+
+    void write_file();
 public:
     FH_state_file(Freq_solver* fs, const string& fname);
     ~FH_state_file();
@@ -521,3 +527,14 @@ public:
 
     void update(size_t, const FH_events&);
 };
+
+//============================================================================//
+// FH macro runs
+Heating_function* create_heating_function(Parameters_from_initfile*, Cosmos*);
+
+FH_ODE_def* create_ode_def(Parameters_from_initfile*, Cosmos*, double);
+FH_ODE_def* create_ode_def(Parameters_from_initfile*, Cosmos*);
+
+void FH_sing_macro(Parameters_from_initfile*, Cosmos*);
+
+void FH_batch_macro(Parameters_from_initfile*, Cosmos*);

@@ -78,6 +78,7 @@ FH_state_file::~FH_state_file()
     if (connected)
         subject->remove_observer(this);
 
+    write_file();
     ofile.close();
 }
 
@@ -85,15 +86,24 @@ void FH_state_file::update(size_t, const FH_events& event)
 {
     if (event == solver_step || event == solver_start)
     {
-        for (auto& val : subject->get_state())
-            ofile << left << setw(14) << setprecision(5) << val << " ";
-        ofile << endl;
+        data.push_back(subject->get_state());
     }
 
     else if (event == solver_destroyed)
     {
         subject = nullptr;
         connected = false;
+    }
+}
+
+void FH_state_file::write_file()
+{
+    vector<vector<double>>::iterator data_it{ data.begin() };
+    for (; data_it<data.end(); ++data_it)
+    {
+        for (auto& val : *(data_it))
+            ofile << left << setw(14) << setprecision(5) << val << " ";
+        ofile << endl;
     }
 }
 

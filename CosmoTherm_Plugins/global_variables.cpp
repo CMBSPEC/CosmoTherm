@@ -36,6 +36,52 @@ void Visibility_info::show() const
 }
 //==================================================================================================
 
+//==================================================================================================
+FH_info::FH_info()
+{
+    ode_def = "None";
+    heating_mode = "No heating";
+
+    z_heat = amplitude_heat = relative_width_heat = 0.0;
+
+    ell_max_neutrino = ell_max_theta = ell_max_mu = 4;
+
+    ksing = kmin = kmax = 0.0;
+    zs = ze = 0.0;
+    kpts = zpts = 0;
+
+    screen_print = state_file = spectrum_file = 0;
+}
+
+void FH_info::show() const
+{
+    cout << " ODE: " << ode_def << endl
+         << " Heating: " << heating_mode << endl;
+
+    cout << " z_heat: " << z_heat << "\t"
+         << "amplitude_heat: " << amplitude_heat << "\t"
+         << "relative_width_heat: " << relative_width_heat << endl;
+
+    cout << " ell_max_neutrino: " << ell_max_neutrino << "\t"
+         << "ell_max_theta: " << ell_max_theta << "\t"
+         << "ell_max_mu: " << ell_max_mu << endl;
+
+    cout << " ksing: " << ksing << "\t"
+         << "kmin: " << kmin << "\t"
+         << "kmax: " << kmax << endl;
+
+    cout << " zs: " << zs << "\t"
+         << "ze: " << ze << endl;
+
+    cout << " kpts: " << kpts << "\t"
+         << "zpts: " << zpts << endl;
+
+    cout << " screen_print: " << screen_print << "\t"
+         << "state_file: " << state_file << "\t"
+         << "spectrum_file: " << spectrum_file << endl;
+}
+//==================================================================================================
+
 
 Parameters_from_initfile::Parameters_from_initfile()
 {

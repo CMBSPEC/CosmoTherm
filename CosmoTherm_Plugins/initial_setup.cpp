@@ -224,6 +224,63 @@ void read_startup_data_parser(string filename,
     if(found) inp.kmax=dval;
 
     //==============================================================================================
+    // Freq_hierarchy mode
+    //==============================================================================================
+    parser_read(pfc, "FH: ode_def", sval, found, show_params);
+    if(found) inp.FH.ode_def=sval;
+
+    parser_read(pfc, "FH: heating_mode", sval, found, show_params);
+    if(found) inp.FH.heating_mode=sval;
+
+    parser_read(pfc, "FH: z_heat", dval, found, show_params);
+    if(found) inp.FH.z_heat=dval;
+
+    parser_read(pfc, "FH: amplitude_heat", dval, found, show_params);
+    if(found) inp.FH.amplitude_heat=dval;
+
+    parser_read(pfc, "FH: relative_width_heat", dval, found, show_params);
+    if(found) inp.FH.relative_width_heat=dval;
+
+    parser_read(pfc, "FH: ell_max_neutrino", ival, found, show_params);
+    if(found) inp.FH.ell_max_neutrino=ival;
+
+    parser_read(pfc, "FH: ell_max_theta", ival, found, show_params);
+    if(found) inp.FH.ell_max_theta=ival;
+
+    parser_read(pfc, "FH: ell_max_mu", ival, found, show_params);
+    if(found) inp.FH.ell_max_mu=ival;
+
+    parser_read(pfc, "FH: ksing", dval, found, show_params);
+    if(found) inp.FH.ksing=dval;
+
+    parser_read(pfc, "FH: kmin", dval, found, show_params);
+    if(found) inp.FH.kmin=dval;
+
+    parser_read(pfc, "FH: kmax", dval, found, show_params);
+    if(found) inp.FH.kmax=dval;
+
+    parser_read(pfc, "FH: zs", dval, found, show_params);
+    if(found) inp.FH.zs=dval;
+
+    parser_read(pfc, "FH: ze", dval, found, show_params);
+    if(found) inp.FH.ze=dval;
+
+    parser_read(pfc, "FH: kpts", ival, found, show_params);
+    if(found) inp.FH.kpts=ival;
+
+    parser_read(pfc, "FH: zpts", ival, found, show_params);
+    if(found) inp.FH.zpts=ival;
+
+    parser_read(pfc, "FH: screen_print", ival, found, show_params);
+    if(found) inp.FH.screen_print=ival;
+
+    parser_read(pfc, "FH: state_file", ival, found, show_params);
+    if(found) inp.FH.state_file=ival;
+
+    parser_read(pfc, "FH: spectrum_file", ival, found, show_params);
+    if(found) inp.FH.spectrum_file=ival;
+
+    //==============================================================================================
     // cosmological parameters
     //==============================================================================================
     parser_read(pfc, "Reionization model", ival, found, show_params);

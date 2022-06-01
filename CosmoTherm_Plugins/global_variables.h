@@ -30,6 +30,23 @@ struct Visibility_info : Greens_info
     void show() const;
 };
 
+struct FH_info
+{
+    string ode_def, heating_mode;
+    double z_heat, amplitude_heat, relative_width_heat;
+    int ell_max_neutrino, ell_max_theta, ell_max_mu;
+
+    double ksing, kmin, kmax;
+    double zs, ze;
+    int kpts, zpts;
+
+    int screen_print, state_file, spectrum_file;
+
+    FH_info();
+
+    void show() const;
+};
+
 //==================================================================================================
 // for passing on the data about cosmology and initial parameters
 //==================================================================================================
@@ -51,6 +68,9 @@ struct Parameters_from_initfile {
 
     // visibility function setups
     Visibility_info Vis;
+
+    // Frequency hierarchy setups
+    FH_info FH;
 
     //==============================================================================================
     // cosmological parameter structure as defined in Cosmos.h --> Class Cosmos

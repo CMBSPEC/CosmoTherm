@@ -875,21 +875,18 @@ int main(int narg, char *args[])
     {
         parameters.path+="FH.";
 
-        //double z_heat{3.0e5};
-        //Freq_solver solver{ new y7_system{&cosmos, new Gaussian_heating{1.0e-5, z_heat, 0.01*z_heat}} };
-        //FH_screen_update screen_print{ &solver };
-        //FH_state_file amp_file{ &solver, "outputs/freq_hierarchy/y7_sing_amplitude_mu.dat" };
-        //FH_sing_spectrum spectrum_file{ &solver, "outputs/freq_hierarchy/y7_sing_spectrum_mu.dat" };
-        //solver.solve_system(z_heat*1.05, z_heat*0.7, 500);
+        parameters.FH.show();
 
-        double z_heat = 2.0e+6;
-        mu_limit_system* ode = new mu_limit_system{&cosmos, 5.0e1, 4, 4, 4};
-        ode->set_heating( new Gaussian_heating{1.0e-10, z_heat, 1.0e-1*z_heat} );
-        Freq_solver solver{ ode };
-        FH_state_file amp_file{ &solver, "outputs/freq_hierarchy/mu_aniso_test.dat" };
-        FH_screen_update screen_print{ &solver };
-        solver.solve_system(1.0e9, 1.0e3, 8000);
-        //solver.solve_system(1.0e9, 9.9e8, 10);
+        FH_sing_macro(&parameters, &cosmos);
+    }
+
+    else if(parameters.runmode=="Freq_hierarchy_batch")
+    {
+        parameters.path+="FH.";
+
+        parameters.FH.show();
+
+        FH_batch_macro(&parameters, &cosmos);
     }
 
     else if(parameters.runmode=="Freq_hierarchy_spectral_templates")
