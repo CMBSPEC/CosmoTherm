@@ -204,7 +204,11 @@ void FH_finalstate_file::add_subject(Freq_solver* fs, const double& val)
     final_states[fs->get_ID()] = vector<double>{val,};
 
     if (file_header.empty())
-        file_header = fs->get_state_header();
+    {
+        file_header.push_back("zh");
+        for (auto val : fs->get_state_header())
+            file_header.push_back(val);
+    }
 
     fs->add_observer(this);
 }

@@ -7,6 +7,7 @@
 
 #include <iomanip>
 #include <algorithm>
+#include <utility>
 #include <omp.h>
 
 #include "freq_hierarchy.hpp"
@@ -37,7 +38,7 @@ double z_from_kD_Mpc(double kD_Mpc)
     return pow(kD_Mpc/4.0e-6, 2.0/3.0);
 }
 
-tuple<double, double> full_aniso_z_range(double k_Mpc, Cosmos* cosm_ptr)
+pair<double, double> full_aniso_z_range(double k_Mpc, Cosmos* cosm_ptr)
 {
     double H0_Mpc = cosm_ptr->Get_H0()*const_Mpc/const_cl;
     double Om_m = cosm_ptr->Get_O_m();
@@ -48,7 +49,7 @@ tuple<double, double> full_aniso_z_range(double k_Mpc, Cosmos* cosm_ptr)
     double zs = 1.0 / (0.25*pow(eta_s*H0_Mpc, 2.0)*Om_m + eta_s*H0_Mpc*pow(Om_rel, 0.5)) - 1.0;
     double ze = z_from_kD_Mpc(k_Mpc/10.0);
     if (k_Mpc < 0.1) ze = 0.01;
-    return make_tuple(zs, ze);
+    return make_pair(zs, ze);
 }
 
 //============================================================================//
@@ -73,7 +74,7 @@ void Freq_solver::solve_system(const double& z_start, const double& z_end, const
     //========================================================================//
     // Loop variables
     //========================================================================//
-    double dz_min_fac{ 1.0e-4 };
+    double dz_min_fac{ 1.0e-6 };
     double dz_max_fac{ 1.0 };
     int maxorder{ 6 };
 
@@ -170,6 +171,7 @@ FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm, doubl
     {
         mu_limit_system* rval = new mu_limit_system{cosm, k_in, params->FH.ell_max_neutrino, params->FH.ell_max_theta, params->FH.ell_max_mu};
         rval->set_heating(create_heating_function(params, cosm));
+        rval->set_adiabatic(params->FH.zs);
         return rval;
     }
 
@@ -189,9 +191,9 @@ void FH_sing_macro(Parameters_from_initfile* params, Cosmos* cosm)
     if (params->FH.screen_print)
         observers.push_back(new FH_screen_update{solver});
     if (params->FH.state_file)
-        observers.push_back(new FH_state_file{solver, params->path + params->addname + "state.dat"});
+        observers.push_back(new FH_state_file{solver, params->path + params->addname + "_state.dat"});
     if (params->FH.spectrum_file)
-        observers.push_back(new FH_sing_spectrum{solver, params->path + params->addname + "spectrum.dat"});
+        observers.push_back(new FH_sing_spectrum{solver, params->path + params->addname + "_spectrum.dat"});
 
     solver->solve_system(params->FH.zs, params->FH.ze, params->FH.zpts);
     delete solver;
@@ -206,15 +208,50 @@ void FH_batch_macro(Parameters_from_initfile* params, Cosmos* cosm)
     vector<double> kvec(params->FH.kpts);
     init_xarr(params->FH.kmin, params->FH.kmax, &kvec[0], params->FH.kpts, 1, 0);
 
+    {
+        // Output dictionary with k values
+        string fname{ params->path + "attr_dict.dat" };
+        ofstream ofile{ fname.c_str() };
+        if(!ofile) throw_error("FH_batch_macro", "Unable to open output file " + fname, 1);
+        ofile.precision(16);
+
+        ofile << "ODE: " << params->FH.ode_def << "," << endl;
+        ofile << "Heating: " << params->FH.heating_mode << "," << endl;
+
+        ofile << "z_heat: " << params->FH.z_heat << "," << endl;
+        ofile << "amplitude_heat: " << params->FH.amplitude_heat << "," << endl;
+        ofile << "relative_width_heat: " << params->FH.relative_width_heat << "," << endl;
+
+        ofile << "ell_max_neutrino: " << params->FH.ell_max_neutrino << "," << endl;
+        ofile << "ell_max_theta: " << params->FH.ell_max_theta << "," << endl;
+        ofile << "ell_max_mu: " << params->FH.ell_max_mu << "," << endl;
+
+        vector<double> zvals(params->FH.zpts);
+        init_xarr(params->FH.zs, params->FH.ze, &zvals[0], params->FH.zpts, 1, 0);
+        ofile << "z: [";
+        for (int i{0}; i<params->FH.zpts; ++i)
+        {
+            if (i != 0)
+                ofile << ", ";
+            ofile << zvals[i];
+        }
+        ofile << "]," << endl;
+
+        for (int i{0}; i<params->FH.kpts; ++i)
+            ofile << i << ": " << kvec[i] << "," << endl;
+
+        ofile.close();
+    }
+
     vector<Freq_solver*> solvers;
     vector<FH_Observer*> observers;
     for (int i{}; i<params->FH.kpts; ++i)
     {
         solvers.push_back(new Freq_solver{create_ode_def(params, cosm, kvec[i])});
         if (params->FH.state_file)
-            observers.push_back(new FH_state_file{solvers[i], params->path + params->addname + "state_" + to_string(i) + ".dat"});
+            observers.push_back(new FH_state_file{solvers[i], params->path + params->addname + "_state_" + to_string(i) + ".dat"});
         if (params->FH.spectrum_file)
-            observers.push_back(new FH_sing_spectrum{solvers[i], params->path + params->addname + "spectrum_" + to_string(i) + ".dat"});
+            observers.push_back(new FH_sing_spectrum{solvers[i], params->path + params->addname + "_spectrum_" + to_string(i) + ".dat"});
     }
 
 #ifdef OPENMP_ACTIVATED
@@ -237,4 +274,43 @@ void FH_batch_macro(Parameters_from_initfile* params, Cosmos* cosm)
     for (auto o : observers)
         delete o;
     observers.clear();
+}
+
+void FH_finalstate_macro(Parameters_from_initfile* params, Cosmos* cosm)
+{
+    FH_finalstate_file* final_state_recorder = (params->FH.state_file) ? new FH_finalstate_file{params->path + params->addname + "_branching.dat"} : nullptr;
+    FH_finalstate_spectrum* final_state_freq_recorder = (params->FH.spectrum_file) ? new FH_finalstate_spectrum{params->path + params->addname + "_greens.dat"} : nullptr;
+
+    size_t pts { 128 };
+    vector<double> gauss_means(pts);
+    init_xarr(1e7, 2e3, &gauss_means[0], pts, 1, 0);
+
+    vector<Freq_solver*> solvers;
+    for (size_t i{0}; i<pts; ++i)
+    {
+        params->FH.z_heat = gauss_means[i];
+        solvers.push_back( new Freq_solver{ create_ode_def(params, cosm) } );
+        if (final_state_recorder)
+            final_state_recorder->add_subject(solvers[i], gauss_means[i]);
+        if (final_state_freq_recorder)
+            final_state_freq_recorder->add_subject(solvers[i], gauss_means[i]);
+    }
+
+    #ifdef OPENMP_ACTIVATED
+    #pragma omp parallel for default(none), schedule(dynamic, 1), \
+        shared(solvers, pts, gauss_means, params)
+    #endif
+    for (size_t i=0; i<pts; ++i)
+    {
+        // Generalise this?
+        solvers[i]->solve_system(gauss_means[i]*(1.0+6.0*params->FH.relative_width_heat), gauss_means[i]*(1.0-6.0*params->FH.relative_width_heat), 5000);
+        solvers[i]->solve_system(gauss_means[i]*(1.0-6.0*params->FH.relative_width_heat), 250, 1000);
+    }
+
+    for (size_t i{0}; i<pts; ++i)
+        delete solvers[i];
+    solvers.clear();
+
+    delete final_state_recorder;
+    delete final_state_freq_recorder;
 }

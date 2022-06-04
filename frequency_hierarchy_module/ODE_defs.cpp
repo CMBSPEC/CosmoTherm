@@ -12,31 +12,21 @@
 //============================================================================//
 void y0_system::def_ODE(int, double z, double* state, double *f, int col)
 {
-    double y{ state[0] };
-    double mu{ state[1] };
-    //double theta{ state[2] };
+    double y   = (col < 0) ? state[0] : (col == 0) ? 1.0  : 0.0;
+    double mu  = (col < 0) ? state[number_eqs-2] : (col == number_eqs-2) ? 1.0 : 0.0;
     double xc{ get_x_crit(z, cosm->ThetaCMB(z)) };
     double jacobian{ cosm->dtau_C_dz(z)*cosm->ThetaCMB(z) };
 
     for (int i{0}; i<number_eqs; i++)
         f[i] = 0.0;
 
+    f[0] = -4.0*y;
+    f[1] = FH_constants::gamma_rho*16.0*y - FH_constants::gamma_N*xc*mu;
+    f[2] = FH_constants::gamma_N/FH_constants::gamma_rho/4.0*xc*mu;
+    // Heating
     if (col < 0)
-    {
-        f[0] = heating->eval(z)/4.0/(-jacobian) - 4.0*y;
-        f[1] = FH_constants::gamma_rho*16.0*y - FH_constants::gamma_N*xc*mu;
-        f[2] = FH_constants::gamma_N/FH_constants::gamma_rho/4.0*xc*mu;
-    }
-    else if (col == 0)
-    {
-        f[0] = -4.0;
-        f[1] = FH_constants::gamma_rho*16.0;
-    }
-    else if (col == 1)
-    {
-        f[1] = -FH_constants::gamma_N*xc;
-        f[2] = FH_constants::gamma_N/FH_constants::gamma_rho/4.0*xc;
-    }
+        f[0] += heating->eval(z)/(-jacobian)/4.0;
+
 
     for (int i{0}; i<number_eqs; i++)
         f[i] *= jacobian;
@@ -392,10 +382,7 @@ n_neutrino{max(n_nu_in, 4)}, n_theta{max(n_th_in, 4)}, n_mu{max(n_mu_in, 4)}
     // Initialise the ODE_def parent class
     FH_ODE_def::initialise();
 
-    // This needs to be done better
-    set_adiabatic(1.0e9);
-
-    num_jac = 1;
+    num_jac = 0;
 }
 
 void mu_limit_system::set_indices()
@@ -423,7 +410,7 @@ void mu_limit_system::set_adiabatic(double z)
     double psi = 10.0/(15.0+4.0*R_Nu);
     double delta_g = -2.0*psi;
     double theta_c = 1.0/2.0*ktau*psi;
-    double A_zeta = 1.0e-4;
+    double A_zeta = 1.0;
 
     for (int i{0}; i<number_eqs; ++i)
         _state.y[i] = 0.0;

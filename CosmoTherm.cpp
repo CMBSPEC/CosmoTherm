@@ -838,54 +838,21 @@ int main(int narg, char *args[])
     else if(parameters.runmode=="Freq_hierarchy_final_state")
     {
         parameters.path+="FH.";
-
-        FH_finalstate_file final_state_recorder{"outputs/freq_hierarchy/y0_final_amplitude.dat"};
-        FH_finalstate_spectrum final_state_freq_recorder{"outputs/freq_hierarchy/y0_final_spectrum.dat"};
-
-        double total_energy{ 1.0e-5 };
-        size_t pts { 128 };
-        vector<double> gauss_means( pts );
-        init_xarr(1e7, 2e3, &gauss_means[0], pts, 1, 0);
-
-        vector<Freq_solver*> solvers;
-        for (size_t i{0}; i<pts; ++i)
-        {
-            solvers.push_back( new Freq_solver{ new y0_system{&cosmos, new Gaussian_heating{total_energy, gauss_means[i], 0.001*gauss_means[i]}} } );
-            //solvers[i]->set_state(0, 0.25*total_energy);
-            final_state_recorder.add_subject(solvers[i], gauss_means[i]);
-            final_state_freq_recorder.add_subject(solvers[i], gauss_means[i]);
-        }
-
-        #ifdef OPENMP_ACTIVATED
-        #pragma omp parallel for default(none), schedule(guided), \
-            shared(solvers, pts, gauss_means, cosmos)
-        #endif
-        for (size_t i=0; i<pts; ++i)
-        {
-            solvers[i]->solve_system(gauss_means[i]*1.010, gauss_means[i]*0.990, 15000);
-            solvers[i]->solve_system(gauss_means[i]*0.995, 250, 3000);
-        }
-
-        for (size_t i{0}; i<pts; ++i)
-            delete solvers[i];
-        solvers.clear();
+        parameters.FH.show();
+        FH_finalstate_macro(&parameters, &cosmos);
     }
 
     else if(parameters.runmode=="Freq_hierarchy_sing")
     {
         parameters.path+="FH.";
-
         parameters.FH.show();
-
         FH_sing_macro(&parameters, &cosmos);
     }
 
     else if(parameters.runmode=="Freq_hierarchy_batch")
     {
         parameters.path+="FH.";
-
         parameters.FH.show();
-
         FH_batch_macro(&parameters, &cosmos);
     }
 

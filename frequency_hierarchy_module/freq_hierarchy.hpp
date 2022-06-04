@@ -11,6 +11,7 @@
 // Includes
 #include <list>
 #include <fstream>
+#include <utility>
 #include <unordered_map>
 
 #include "Cosmos.h"
@@ -39,7 +40,7 @@ namespace FH_constants
 double get_x_crit(double z, double theta_cmb);
 double kD_Mpc_from_z(double z);
 double z_from_kD_Mpc(double kD_Mpc);
-tuple<double, double> full_aniso_z_range(double k_Mpc, Cosmos* cosm_ptr);
+pair<double, double> full_aniso_z_range(double k_Mpc, Cosmos* cosm_ptr);
 
 
 struct bg_quantities;
@@ -154,7 +155,7 @@ protected:
     void initialise()
     {
         _state.neq = tolerance.neq = number_eqs;
-        _state.y.resize(number_eqs, 0.0); _state.dy.resize(number_eqs, 0.0);
+        _state.y.resize(number_eqs, 1.0e-200); _state.dy.resize(number_eqs, 1.0e-200);
         set_abs_tol(); set_rel_tol();
     }
 
@@ -534,6 +535,8 @@ Heating_function* create_heating_function(Parameters_from_initfile*, Cosmos*);
 
 FH_ODE_def* create_ode_def(Parameters_from_initfile*, Cosmos*, double);
 FH_ODE_def* create_ode_def(Parameters_from_initfile*, Cosmos*);
+
+void FH_finalstate_macro(Parameters_from_initfile* params, Cosmos* cosm);
 
 void FH_sing_macro(Parameters_from_initfile*, Cosmos*);
 
