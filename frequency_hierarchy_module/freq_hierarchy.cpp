@@ -163,32 +163,13 @@ FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm)
 
 FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm, double k_in)
 {
-    if (params->FH.ode_def == "y0_system")
-        return new y0_system{cosm, create_heating_function(params, cosm)};
+    if (params->FH.ode_def == "yn_system")
+    {
+        if (params->FH.yn_max == 0)
+            return new y0_system{cosm, create_heating_function(params, cosm)};
 
-    if (params->FH.ode_def == "y1_system")
-        return new yn_system{cosm, 1, create_heating_function(params, cosm)};
-
-    if (params->FH.ode_def == "y3_system")
-        return new yn_system{cosm, 3, create_heating_function(params, cosm)};
-
-    if (params->FH.ode_def == "y5_system")
-        return new yn_system{cosm, 5, create_heating_function(params, cosm)};
-
-    if (params->FH.ode_def == "y7_system")
-        return new yn_system{cosm, 7, create_heating_function(params, cosm)};
-
-    if (params->FH.ode_def == "y9_system")
-        return new yn_system{cosm, 9, create_heating_function(params, cosm)};
-
-    if (params->FH.ode_def == "y11_system")
-        return new yn_system{cosm, 11, create_heating_function(params, cosm)};
-
-    if (params->FH.ode_def == "y13_system")
-        return new yn_system{cosm, 13, create_heating_function(params, cosm)};
-
-    if (params->FH.ode_def == "y15_system")
-        return new yn_system{cosm, 15, create_heating_function(params, cosm)};
+        return new yn_system{cosm, params->FH.yn_max, create_heating_function(params, cosm)};
+    }
 
     if (params->FH.ode_def == "mu_limit_system")
     {

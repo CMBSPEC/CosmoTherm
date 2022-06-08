@@ -232,6 +232,9 @@ void read_startup_data_parser(string filename,
     parser_read(pfc, "FH: heating_mode", sval, found, show_params);
     if(found) inp.FH.heating_mode=sval;
 
+    parser_read(pfc, "FH: yn_max", ival, found, show_params);
+    if(found) inp.FH.yn_max=ival;
+
     parser_read(pfc, "FH: z_heat", dval, found, show_params);
     if(found) inp.FH.z_heat=dval;
 

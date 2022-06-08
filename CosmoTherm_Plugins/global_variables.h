@@ -33,6 +33,7 @@ struct Visibility_info : Greens_info
 struct FH_info
 {
     string ode_def, heating_mode;
+    int yn_max;
     double z_heat, amplitude_heat, relative_width_heat;
     int ell_max_neutrino, ell_max_theta, ell_max_mu;
 

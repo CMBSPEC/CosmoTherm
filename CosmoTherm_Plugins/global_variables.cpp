@@ -42,6 +42,8 @@ FH_info::FH_info()
     ode_def = "None";
     heating_mode = "No heating";
 
+    yn_max = 0;
+
     z_heat = amplitude_heat = relative_width_heat = 0.0;
 
     ell_max_neutrino = ell_max_theta = ell_max_mu = 4;
@@ -56,6 +58,7 @@ FH_info::FH_info()
 void FH_info::show() const
 {
     cout << " ODE: " << ode_def << endl
+         << " yn_max: " << yn_max << endl
          << " Heating: " << heating_mode << endl;
 
     cout << " z_heat: " << z_heat << "\t"
