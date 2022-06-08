@@ -109,6 +109,12 @@ namespace spectra
     inline double Y7(double x){ return Yn(x, 7); }
     inline double Y8(double x){ return Yn(x, 8); }
     inline double Y9(double x){ return Yn(x, 9); }
+    inline double Y10(double x){ return Yn(x, 10); }
+    inline double Y11(double x){ return Yn(x, 11); }
+    inline double Y12(double x){ return Yn(x, 12); }
+    inline double Y13(double x){ return Yn(x, 13); }
+    inline double Y14(double x){ return Yn(x, 14); }
+    inline double Y15(double x){ return Yn(x, 15); }
     inline double M(double x){ return G(x)*(0.4561 - 1.0/x); } // TODO higher precision parameter
 }
 

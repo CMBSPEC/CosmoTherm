@@ -869,7 +869,8 @@ int main(int narg, char *args[])
         ofile.open("outputs/freq_hierarchy/spectral_templates.dat");
         ofile.precision(12);
 
-        for (auto& str : {"#x", "G", "Y", "Y1", "Y2", "Y3", "Y1", "Y2", "Y3", "Y1", "Y2", "Y3", "M"})
+        for (auto& str : {"#x", "G", "Y", "Y1", "Y2", "Y3", "Y4", "Y5", "Y6",
+                          "Y7", "Y8", "Y9", "Y10", "Y11", "Y12", "Y13", "Y14", "Y15", "M"})
             ofile << left << setw(18) << setprecision(16) << str << " ";
 
         for (double& val : xvals)
@@ -887,6 +888,12 @@ int main(int narg, char *args[])
                   << left << setw(16) << setprecision(12) << pow(val, 3.0)*spectra::Yn(val, 7) << " "
                   << left << setw(16) << setprecision(12) << pow(val, 3.0)*spectra::Yn(val, 8) << " "
                   << left << setw(16) << setprecision(12) << pow(val, 3.0)*spectra::Yn(val, 9) << " "
+                  << left << setw(16) << setprecision(12) << pow(val, 3.0)*spectra::Yn(val, 10) << " "
+                  << left << setw(16) << setprecision(12) << pow(val, 3.0)*spectra::Yn(val, 11) << " "
+                  << left << setw(16) << setprecision(12) << pow(val, 3.0)*spectra::Yn(val, 12) << " "
+                  << left << setw(16) << setprecision(12) << pow(val, 3.0)*spectra::Yn(val, 13) << " "
+                  << left << setw(16) << setprecision(12) << pow(val, 3.0)*spectra::Yn(val, 14) << " "
+                  << left << setw(16) << setprecision(12) << pow(val, 3.0)*spectra::Yn(val, 15) << " "
                   << left << setw(16) << setprecision(12) << pow(val, 3.0)*spectra::M(val);
         }
 

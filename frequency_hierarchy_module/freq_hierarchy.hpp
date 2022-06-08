@@ -42,6 +42,8 @@ double kD_Mpc_from_z(double z);
 double z_from_kD_Mpc(double kD_Mpc);
 pair<double, double> full_aniso_z_range(double k_Mpc, Cosmos* cosm_ptr);
 
+// TODO Make an FH namespace
+vector<vector<double>> FH_read_matrix(string);
 
 struct bg_quantities;
 
@@ -49,9 +51,7 @@ class heating_function;
 class No_heating; class Gaussian_heating; class Approx_acoustic_heating;
 
 class FH_ODE_def;
-class y0_system; class y1_system; class y3_system; class y5_system;
-class y7_system; class y9_system; class y11_system;
-class y13_system; class y15_system;
+class y0_system; class yn_system;
 class mu_limit_system;
 
 class FH_Observer;
@@ -188,7 +188,7 @@ private:
     Heating_function* heating;
 public:
     y0_system(Cosmos* cosm_ptr): FH_ODE_def{3}, cosm{cosm_ptr}, heating{new No_heating{}} { num_jac = 0; }
-    y0_system(Cosmos* cosm_ptr, Heating_function* heater): FH_ODE_def{3}, cosm{cosm_ptr}, heating{heater} {}
+    y0_system(Cosmos* cosm_ptr, Heating_function* heater): FH_ODE_def{3}, cosm{cosm_ptr}, heating{heater} { num_jac = 0; }
     ~y0_system() { delete heating; }
 
     vector<string> get_state_header() const
@@ -199,147 +199,19 @@ public:
     void def_ODE(int, double, double*, double*, int);
 };
 
-// Template this?
-class y1_system: public FH_ODE_def
+class yn_system: public FH_ODE_def
 {
 private:
     Cosmos* cosm;
     Heating_function* heating;
+    int n_max;
+    vector<vector<double>> mixing_matrix;
 public:
-    y1_system(Cosmos* cosm_ptr): FH_ODE_def{4}, cosm{cosm_ptr}, heating{new No_heating{}} { num_jac = 0; }
-    y1_system(Cosmos* cosm_ptr, Heating_function* heater): FH_ODE_def{4}, cosm{cosm_ptr}, heating{heater} {}
-    ~y1_system() { delete heating; }
+    yn_system(Cosmos*, int);
+    yn_system(Cosmos*, int, Heating_function*);
+    ~yn_system() { delete heating; }
 
-    vector<string> get_state_header() const
-    {
-        return {"z", "y", "y1", "mu", "theta"};
-    }
-
-    void def_ODE(int, double, double*, double*, int);
-};
-
-class y3_system: public FH_ODE_def
-{
-private:
-    Cosmos* cosm;
-    Heating_function* heating;
-public:
-    y3_system(Cosmos* cosm_ptr): FH_ODE_def{6}, cosm{cosm_ptr}, heating{new No_heating{}} { num_jac = 0; }
-    y3_system(Cosmos* cosm_ptr, Heating_function* heater): FH_ODE_def{6}, cosm{cosm_ptr}, heating{heater} {}
-    ~y3_system() { delete heating; }
-
-    vector<string> get_state_header() const
-    {
-        return {"z", "y", "y1", "y2", "y3", "mu", "theta"};
-    }
-
-    void def_ODE(int, double, double*, double*, int);
-};
-
-class y5_system: public FH_ODE_def
-{
-private:
-    Cosmos* cosm;
-    Heating_function* heating;
-public:
-    y5_system(Cosmos* cosm_ptr): FH_ODE_def{8}, cosm{cosm_ptr}, heating{new No_heating{}} { num_jac = 0; }
-    y5_system(Cosmos* cosm_ptr, Heating_function* heater): FH_ODE_def{8}, cosm{cosm_ptr}, heating{heater} {}
-    ~y5_system() { delete heating; }
-
-    vector<string> get_state_header() const
-    {
-        return {"z", "y", "y1", "y2", "y3", "y4", "y5", "mu", "theta"};
-    }
-
-    void def_ODE(int, double, double*, double*, int);
-};
-
-class y7_system: public FH_ODE_def
-{
-private:
-    Cosmos* cosm;
-    Heating_function* heating;
-public:
-    y7_system(Cosmos* cosm_ptr): FH_ODE_def{10}, cosm{cosm_ptr}, heating{new No_heating{}} { num_jac = 0; }
-    y7_system(Cosmos* cosm_ptr, Heating_function* heater): FH_ODE_def{10}, cosm{cosm_ptr}, heating{heater} {}
-    ~y7_system() { delete heating; }
-
-    vector<string> get_state_header() const
-    {
-        return {"z", "y", "y1", "y2", "y3", "y4", "y5", "y6", "y7", "mu", "theta"};
-    }
-
-    void def_ODE(int, double, double*, double*, int);
-};
-
-class y9_system: public FH_ODE_def
-{
-private:
-    Cosmos* cosm;
-    Heating_function* heating;
-public:
-    y9_system(Cosmos* cosm_ptr): FH_ODE_def{12}, cosm{cosm_ptr}, heating{new No_heating{}} { num_jac = 0; }
-    y9_system(Cosmos* cosm_ptr, Heating_function* heater): FH_ODE_def{12}, cosm{cosm_ptr}, heating{heater} {}
-    ~y9_system() { delete heating; }
-
-    vector<string> get_state_header() const
-    {
-        return {"z", "y", "y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8", "y9", "mu", "theta"};
-    }
-
-    void def_ODE(int, double, double*, double*, int);
-};
-
-class y11_system: public FH_ODE_def
-{
-private:
-    Cosmos* cosm;
-    Heating_function* heating;
-public:
-    y11_system(Cosmos* cosm_ptr): FH_ODE_def{14}, cosm{cosm_ptr}, heating{new No_heating{}} { num_jac = 0; }
-    y11_system(Cosmos* cosm_ptr, Heating_function* heater): FH_ODE_def{14}, cosm{cosm_ptr}, heating{heater} {}
-    ~y11_system() { delete heating; }
-
-    vector<string> get_state_header() const
-    {
-        return {"z", "y", "y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8", "y9", "y10", "y11", "mu", "theta"};
-    }
-
-    void def_ODE(int, double, double*, double*, int);
-};
-
-class y13_system: public FH_ODE_def
-{
-private:
-    Cosmos* cosm;
-    Heating_function* heating;
-public:
-    y13_system(Cosmos* cosm_ptr): FH_ODE_def{16}, cosm{cosm_ptr}, heating{new No_heating{}} { num_jac = 0; }
-    y13_system(Cosmos* cosm_ptr, Heating_function* heater): FH_ODE_def{16}, cosm{cosm_ptr}, heating{heater} {}
-    ~y13_system() { delete heating; }
-
-    vector<string> get_state_header() const
-    {
-        return {"z", "y", "y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8", "y9", "y10", "y11", "y12", "y13", "mu", "theta"};
-    }
-
-    void def_ODE(int, double, double*, double*, int);
-};
-
-class y15_system: public FH_ODE_def
-{
-private:
-    Cosmos* cosm;
-    Heating_function* heating;
-public:
-    y15_system(Cosmos* cosm_ptr): FH_ODE_def{18}, cosm{cosm_ptr}, heating{new No_heating{}} { num_jac = 0; }
-    y15_system(Cosmos* cosm_ptr, Heating_function* heater): FH_ODE_def{18}, cosm{cosm_ptr}, heating{heater} {}
-    ~y15_system() { delete heating; }
-
-    vector<string> get_state_header() const
-    {
-        return {"z", "y", "y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8", "y9", "y10", "y11", "y12", "y13", "y14", "y15", "mu", "theta"};
-    }
+    vector<string> get_state_header() const;
 
     void def_ODE(int, double, double*, double*, int);
 };

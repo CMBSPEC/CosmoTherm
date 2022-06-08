@@ -52,6 +52,29 @@ pair<double, double> full_aniso_z_range(double k_Mpc, Cosmos* cosm_ptr)
     return make_pair(zs, ze);
 }
 
+vector<vector<double>> FH_read_matrix(string fname)
+{
+    ifstream ifile{ fname.c_str() };
+    if(!ifile) throw_error("FH_read_matrix", "Unable to open input file " + fname, 1);
+
+    vector<vector<double>> rval;
+
+    string line;
+    while (getline(ifile, line))
+    {
+        stringstream ss{line};
+        double temp;
+        vector<double> row;
+        while (ss >> temp)
+            row.push_back(temp);
+        rval.push_back(row);
+    }
+
+    ifile.close();
+    return rval;
+}
+
+
 //============================================================================//
 // Freq_solver class
 //============================================================================//
@@ -144,28 +167,28 @@ FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm, doubl
         return new y0_system{cosm, create_heating_function(params, cosm)};
 
     if (params->FH.ode_def == "y1_system")
-        return new y1_system{cosm, create_heating_function(params, cosm)};
+        return new yn_system{cosm, 1, create_heating_function(params, cosm)};
 
     if (params->FH.ode_def == "y3_system")
-        return new y3_system{cosm, create_heating_function(params, cosm)};
+        return new yn_system{cosm, 3, create_heating_function(params, cosm)};
 
     if (params->FH.ode_def == "y5_system")
-        return new y5_system{cosm, create_heating_function(params, cosm)};
+        return new yn_system{cosm, 5, create_heating_function(params, cosm)};
 
     if (params->FH.ode_def == "y7_system")
-        return new y7_system{cosm, create_heating_function(params, cosm)};
+        return new yn_system{cosm, 7, create_heating_function(params, cosm)};
 
     if (params->FH.ode_def == "y9_system")
-        return new y9_system{cosm, create_heating_function(params, cosm)};
+        return new yn_system{cosm, 9, create_heating_function(params, cosm)};
 
     if (params->FH.ode_def == "y11_system")
-        return new y11_system{cosm, create_heating_function(params, cosm)};
+        return new yn_system{cosm, 11, create_heating_function(params, cosm)};
 
     if (params->FH.ode_def == "y13_system")
-        return new y13_system{cosm, create_heating_function(params, cosm)};
+        return new yn_system{cosm, 13, create_heating_function(params, cosm)};
 
     if (params->FH.ode_def == "y15_system")
-        return new y15_system{cosm, create_heating_function(params, cosm)};
+        return new yn_system{cosm, 15, create_heating_function(params, cosm)};
 
     if (params->FH.ode_def == "mu_limit_system")
     {
