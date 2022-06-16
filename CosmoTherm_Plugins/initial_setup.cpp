@@ -247,11 +247,14 @@ void read_startup_data_parser(string filename,
     parser_read(pfc, "FH: ell_max_neutrino", ival, found, show_params);
     if(found) inp.FH.ell_max_neutrino=ival;
 
-    parser_read(pfc, "FH: ell_max_theta", ival, found, show_params);
-    if(found) inp.FH.ell_max_theta=ival;
+    parser_read(pfc, "FH: ell_max_yn", ival, found, show_params);
+    if(found) inp.FH.ell_max_yn=ival;
 
     parser_read(pfc, "FH: ell_max_mu", ival, found, show_params);
     if(found) inp.FH.ell_max_mu=ival;
+
+    parser_read(pfc, "FH: ell_max_theta", ival, found, show_params);
+    if(found) inp.FH.ell_max_theta=ival;
 
     parser_read(pfc, "FH: ksing", dval, found, show_params);
     if(found) inp.FH.ksing=dval;

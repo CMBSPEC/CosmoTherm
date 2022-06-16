@@ -44,6 +44,9 @@ pair<double, double> full_aniso_z_range(double k_Mpc, Cosmos* cosm_ptr);
 
 // TODO Make an FH namespace
 vector<vector<double>> FH_read_matrix(string);
+void transpose_matrix_in_place(vector<vector<double>>&);
+vector<double> M_dot_V(const vector<vector<double>>&, const vector<double>&);
+ostream& operator<<(ostream& os, const vector<vector<double>>& mat);
 
 struct bg_quantities;
 
@@ -51,8 +54,7 @@ class heating_function;
 class No_heating; class Gaussian_heating; class Approx_acoustic_heating;
 
 class FH_ODE_def;
-class y0_system; class yn_system;
-class mu_limit_system;
+class yn_system; class mu_aniso_system; class yn_aniso_system;
 
 class FH_Observer;
 class Freq_solver;
@@ -181,24 +183,6 @@ public:
     virtual void def_ODE(int, double, double*, double*, int) = 0;
 };
 
-class y0_system: public FH_ODE_def
-{
-private:
-    Cosmos* cosm;
-    Heating_function* heating;
-public:
-    y0_system(Cosmos* cosm_ptr): FH_ODE_def{3}, cosm{cosm_ptr}, heating{new No_heating{}} { num_jac = 0; }
-    y0_system(Cosmos* cosm_ptr, Heating_function* heater): FH_ODE_def{3}, cosm{cosm_ptr}, heating{heater} { num_jac = 0; }
-    ~y0_system() { delete heating; }
-
-    vector<string> get_state_header() const
-    {
-        return {"z", "y", "mu", "theta"};
-    }
-
-    void def_ODE(int, double, double*, double*, int);
-};
-
 class yn_system: public FH_ODE_def
 {
 private:
@@ -216,7 +200,7 @@ public:
     void def_ODE(int, double, double*, double*, int);
 };
 
-class mu_limit_system: public FH_ODE_def
+class mu_aniso_system: public FH_ODE_def
 {
 private:
     Cosmos* cosm;
@@ -236,8 +220,8 @@ private:
     void set_indices();
 
 public:
-    mu_limit_system(Cosmos*, double, int, int, int);
-    ~mu_limit_system() { delete heater; delete eta_spl; }
+    mu_aniso_system(Cosmos*, double, int, int, int);
+    ~mu_aniso_system() { delete heater; delete eta_spl; }
 
     void set_adiabatic(double z);
 
@@ -249,6 +233,47 @@ public:
     void def_ODE(int, double, double*, double*, int);
     void def_ODE_full(int, double, double*, double*, int);
     void def_ODE_jac(int, double, double*, double*, int);
+};
+
+class yn_aniso_system: public FH_ODE_def
+{
+private:
+    Cosmos* cosm;
+    double k_Mpc, kv;
+    bg_quantities background;
+    Heating_function* heater{ new No_heating{} };
+
+    // n basis function indices
+    int yn_max;
+
+    // ell indices
+    int n_neutrino, n_yn, n_mu, n_theta;
+    int index_phi{-1};
+    int index_delta_dm{-1}; int index_v_dm{-1};
+    int index_delta_b{-1}; int index_v_b{-1};
+    int index_theta{-1}; int index_neutrino{-1}; int index_mu{-1}; int index_y{-1};
+    int index_y_bg{-1}; int index_theta_bg{-1}; int index_mu_bg{-1};
+
+    gsl_interp_1d* eta_spl;
+
+    vector<vector<double>> homogeneous_matrix, komp_matrix, boost_matrix;
+
+    void set_indices();
+
+public:
+    yn_aniso_system(Cosmos*, double, int, int, int, int, int);
+    ~yn_aniso_system() { delete heater; delete eta_spl; }
+
+    void set_adiabatic(double z);
+
+    void set_heating(Heating_function* heat_in) { delete heater; heater = heat_in; }
+
+    vector<string> get_state_header() const;
+
+    void algebraic_update(double, double*);
+    void def_ODE(int, double, double*, double*, int);
+    void def_ODE_full(int, double, double*, double*, int);
+    //void def_ODE_jac(int, double, double*, double*, int);
 };
 
 //============================================================================//
