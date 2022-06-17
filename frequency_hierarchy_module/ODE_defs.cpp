@@ -142,7 +142,7 @@ vector<string> mu_aniso_system::get_state_header() const
     vector<string> rval{"z", "phi", "delta_dm", "v_dm", "delta_b", "v_b"};
 
     for (int ell{0}; ell<n_neutrino; ++ell)
-        rval.push_back( "neutrino_" + to_string(ell) );
+        rval.push_back( "nu_" + to_string(ell) );
 
     for (int ell{0}; ell<n_theta; ++ell)
         rval.push_back( "theta_" + to_string(ell) );
@@ -506,7 +506,7 @@ void mu_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         f[index_mu+0] = -4.0*mu_bg*f[index_phi];
         f[index_mu+1] = 4.0*mu_bg*kv*Psi/3.0;
     }
-    else if(col>index_neutrino+2 && col<index_theta)
+    else if(col>index_neutrino+2 && col<index_neutrino+n_neutrino)
     {
         //==========================================================================================
         // Neutrino moments (massless)
@@ -517,8 +517,8 @@ void mu_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         l=col-index_neutrino+1;
         if(index_neutrino+l<index_theta) f[index_neutrino+l]=kv/(2.0+1.0/l);
 
-        if(col+1==index_theta) f[col]=-(1.0+l)/background.eta;
-        if(col+2==index_theta) f[col+1]=kv;
+        if(col+1==index_neutrino+n_neutrino) f[col]=-(1.0+l)/background.eta;
+        if(col+2==index_neutrino+n_neutrino) f[col+1]=kv;
     }
     else if(col==index_theta)
     {
@@ -609,7 +609,7 @@ void mu_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         // d mu_1 / d theta_2
         f[index_mu+1] = 4.0*mu_bg*kv*Psi/3.0;
     }
-    else if(col>index_theta+2 && col<index_mu)
+    else if(col>index_theta+2 && col<index_theta+n_theta)
     {
         //==========================================================================================
         // Photon moments
@@ -623,8 +623,8 @@ void mu_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         l=col-index_theta+1;
         if(index_theta+l<index_mu) f[index_theta+l] =kv/(2.0+1.0/l);
 
-        if(col+1==index_mu) f[col]=-(1.0+l)/background.eta+background.dtau_deta;
-        if(col+2==index_mu) f[col+1]=kv;
+        if(col+1==index_theta+n_theta) f[col]=-(1.0+l)/background.eta+background.dtau_deta;
+        if(col+2==index_theta+n_theta) f[col+1]=kv;
     }
     // mu_0
     else if(col == index_mu)
@@ -657,7 +657,7 @@ void mu_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         f[index_mu+3] = kv/(2.0+1.0/3.0);
     }
     // mu_ell
-    else if(col>index_mu+2 && col<index_theta_bg)
+    else if(col>index_mu+2 && col<index_mu+n_mu)
     {
         int l = col-index_mu-1;
         f[index_mu+l] = -(1.0+1.0/l)*kv/(2.0+1.0/l);
@@ -669,8 +669,8 @@ void mu_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         if (index_mu+l<index_theta_bg)
             f[index_mu+l] = kv/(2.0+1.0/l);
 
-        if(col+1 == index_theta_bg) f[col] =- (1.0+l)/background.eta+background.dtau_deta;
-        if(col+2 == index_theta_bg) f[col+1] = kv;
+        if(col+1 == index_mu+n_mu) f[col] =- (1.0+l)/background.eta+background.dtau_deta;
+        if(col+2 == index_mu+n_mu) f[col+1] = kv;
     }
     else if(col==index_mu_bg)
     {
