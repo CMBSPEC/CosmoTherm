@@ -47,6 +47,7 @@ vector<vector<double>> FH_read_matrix(string);
 void transpose_matrix_in_place(vector<vector<double>>&);
 vector<double> M_dot_V(const vector<vector<double>>&, const vector<double>&);
 ostream& operator<<(ostream& os, const vector<vector<double>>& mat);
+ostream& operator<<(ostream& os, const vector<double>& vec);
 
 struct bg_quantities;
 
@@ -273,7 +274,7 @@ public:
     void algebraic_update(double, double*);
     void def_ODE(int, double, double*, double*, int);
     void def_ODE_full(int, double, double*, double*, int);
-    //void def_ODE_jac(int, double, double*, double*, int);
+    void def_ODE_jac(int, double, double*, double*, int);
 };
 
 //============================================================================//

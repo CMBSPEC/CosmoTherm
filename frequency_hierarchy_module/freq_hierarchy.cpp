@@ -96,12 +96,29 @@ ostream& operator<<(ostream& os, const vector<vector<double>>& mat)
 {
     for (size_t i{0}; i<mat.size(); ++i)
     {
+        if (i == 0) os << " / ";
+        else if (i+1 == mat.size()) os << " \\ ";
+        else os << "|  ";
+
         for (size_t j{0}; j<mat[i].size(); ++j)
-        {
-            if (j!=0) os << " ";
-            os << mat[i][j];
-        }
+            os << left << setw(14) << setprecision(5) << mat[i][j];
+
+        if (i == 0) os << "\\ ";
+        else if (i+1 == mat.size()) os << "/ ";
+        else os << " |";
+
         if (i+1!=mat.size()) os << endl;
+    }
+    return os;
+}
+
+ostream& operator<<(ostream& os, const vector<double>& vec)
+{
+    for (size_t i{0}; i<vec.size(); ++i)
+    {
+        if (i==0) os << "( ";
+        os << left << setw(14) << setprecision(5) << vec[i];
+        if (i+1==vec.size()) os << " )";
     }
     return os;
 }
