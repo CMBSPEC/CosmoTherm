@@ -722,7 +722,7 @@ n_neutrino{max(n_nu_in, 4)}, n_yn{max(n_yn_in, 4)}, n_mu{max(n_yn_in, 4)}, n_the
     // Initialise the ODE_def parent class
     FH_ODE_def::initialise();
 
-    num_jac = 1;
+    num_jac = 0;
 }
 
 void yn_aniso_system::set_indices()
@@ -1377,12 +1377,19 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         for (int index{0}; index<yn_max+2; ++index)
         {
             int SD_index = index_y + index*n_yn;
-            //if (col < SD_index) break;
-            //if (col > SD_index+n_yn) continue;
+            if (col < SD_index) break;
+            if (col > SD_index+n_yn) continue;
             // Regular propagation
             if (col==SD_index+0)
             {
                 f[SD_index+1] += kv/3.0;
+
+                for (int j_index{0}; j_index<yn_max+2; ++j_index)
+                {
+                    // Komp matrices
+                    int j_SD_index = index_y + j_index*n_yn;
+                    f[j_SD_index+0] += background.dysc_deta*Mk_y10_PDE[j_index];
+                }
             }
             else if (col==SD_index+1)
             {
@@ -1411,10 +1418,8 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
                 if(col+1==SD_index+n_yn) f[col] = -(1.0+l)/background.eta + background.dtau_deta;
                 if(col+2==SD_index+n_yn) f[col+1] = kv;
             }
-
-            // Komp matrices
-            f[SD_index+0] += background.dysc_deta*Mk_y10_PDE[index];
         }
+
 
         if (col==index_mu)
         {
