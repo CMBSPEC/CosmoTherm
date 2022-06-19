@@ -14,52 +14,12 @@
 
 #include "routines.h"
 
+// ONLY USE THESE FOR N<=20. COULD OVERFLOW
 namespace combinatorics
 {
-    inline long int factorial(int n)
-    {
-        return (n == 0) ? 1 : n*factorial(n-1);
-    }
-
-    inline long int nCr(int n, int r)
-    {
-        return (n == r || r==0) ? 1 : nCr(n - 1, r - 1) + nCr(n - 1, r);
-    }
-
-    inline long int stirlingS1(int r, int n)
-    {
-        if (n == 0)
-            return 0;
-
-        if (r == n)
-            return 1;
-
-        if (n == 1)
-            return factorial(r - 1);
-
-        if (r - n == 1)
-            return nCr(r, 2);
-
-        return stirlingS1(r - 1, n - 1) + (r - 1) * stirlingS1(r - 1, n);
-    }
-
-    inline long int stirlingS2(int n, int k)
-    {
-        if (k == n)
-            return 1;
-        if (k == 0 || k > n)
-            return 0;
-        return k * stirlingS2(n - 1, k) + stirlingS2(n - 1, k - 1);
-    }
-
-    inline long int eulerian(int n, int m)
-    {
-       if (m >= n || n == 0)
-          return 0;
-       if (m == 0)
-          return 1;
-       return ( ( (n - m) * eulerian(n - 1, m - 1) ) + ( (m + 1) * eulerian(n - 1, m) ) );
-    }
+    long int nCr(long int n, long int r);
+    long int stirlingS2(long int n, long int k);
+    long int eulerian(long int n, long int m);
 }
 
 namespace spectra

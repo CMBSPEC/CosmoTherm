@@ -158,7 +158,7 @@ protected:
     void initialise()
     {
         _state.neq = tolerance.neq = number_eqs;
-        _state.y.resize(number_eqs, 1.0e-200); _state.dy.resize(number_eqs, 1.0e-200);
+        _state.y.resize(number_eqs, 0.0); _state.dy.resize(number_eqs, 0.0);
         set_abs_tol(); set_rel_tol();
     }
 
