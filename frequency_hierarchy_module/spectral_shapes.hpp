@@ -24,36 +24,9 @@ namespace combinatorics
 
 namespace spectra
 {
-    double bb(double);
-
-    inline double bb_moment(double x, int k)
-    {
-        return pow(-x, (double)k)*exp(-x)/pow(1.0-exp(-x), (double)k+1.0);
-    }
-
-    inline double xm_dxm_nbb(double x, int k)
-    {
-        if (k == 0)
-            return bb(x);
-
-        double rval{0.0};
-        for (int m{k-1}; m>=0; m--)
-            rval += (double)combinatorics::eulerian(k, m)*exp(-(double)m*x);
-        return bb_moment(x, k)*rval;
-    }
-
-    inline double diff_N_boost_M_bb(double x, int N, int M)
-    {
-        double rval{0.0};
-        for (int k{0}; k<=N; k++)
-        {
-            double temp{0.0};
-            for (int ell{2*N+M-k}; ell>=1; ell--)
-                temp += (double)combinatorics::stirlingS2(2*N-k+M, ell)*xm_dxm_nbb(x, ell);
-            rval += (double)combinatorics::nCr(N, k)*pow(3.0, (double)k)*temp;
-        }
-        return rval;
-    }
+    double bb_moment(double x, int k);
+    double xm_dxm_nbb(double x, int k);
+    double diff_N_boost_M_bb(double x, int N, int M);
 
     inline double Yn(double x, int n) { return diff_N_boost_M_bb(x, 1, n)/pow(-4.0, n); }
 
@@ -78,7 +51,7 @@ namespace spectra
     inline double M(double x){ return G(x)*(0.4561 - 1.0/x); } // TODO higher precision parameter
 }
 
-class frequency_builder
+class spectrum_builder
 {
 private:
     double xmin, xmax;
@@ -88,8 +61,8 @@ private:
     vector<double> output{};
 
 public:
-    frequency_builder(double, double, int);
-    ~frequency_builder(){ xvals.clear(); output.clear(); }
+    spectrum_builder(double, double, int);
+    ~spectrum_builder(){ xvals.clear(); output.clear(); }
 
     void add_spectrum(double, function<double(double)>);
 
@@ -106,6 +79,12 @@ public:
     void add_Y7(double amp){ add_spectrum(amp, spectra::Y7); }
     void add_Y8(double amp){ add_spectrum(amp, spectra::Y8); }
     void add_Y9(double amp){ add_spectrum(amp, spectra::Y9); }
+    void add_Y10(double amp){ add_spectrum(amp, spectra::Y10); }
+    void add_Y11(double amp){ add_spectrum(amp, spectra::Y11); }
+    void add_Y12(double amp){ add_spectrum(amp, spectra::Y12); }
+    void add_Y13(double amp){ add_spectrum(amp, spectra::Y13); }
+    void add_Y14(double amp){ add_spectrum(amp, spectra::Y14); }
+    void add_Y15(double amp){ add_spectrum(amp, spectra::Y15); }
     void add_M(double amp){ add_spectrum(amp, spectra::M); }
 
     void add_yvec(vector<double> amps);

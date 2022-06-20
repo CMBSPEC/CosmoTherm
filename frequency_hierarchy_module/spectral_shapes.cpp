@@ -12,6 +12,9 @@
 
 #include "spectral_shapes.hpp"
 
+//============================================================================//
+// Combinatorics
+//============================================================================//
 struct pair_hash
 {
     template <class T1, class T2>
@@ -23,11 +26,12 @@ struct pair_hash
 // ONLY USE THESE FOR N<=20. COULD OVERFLOW
 long int combinatorics::nCr(long int n, long int r)
 {
+    pair<long int, long int> p{n, r};
     static unordered_map<pair<long int, long int>, long int, pair_hash> cache;
-    if (cache.find({n, r}) != cache.end()) return cache[{n, r}];
+    if (cache.find(p) != cache.end()) return cache[p];
 
     long int rval = (n == r || r==0) ? 1 : nCr(n - 1, r - 1) + nCr(n - 1, r);
-    cache[{n, r}] = rval;
+    cache[p] = rval;
     return rval;
 
     //return (n == r || r==0) ? 1 : nCr(n - 1, r - 1) + nCr(n - 1, r);
@@ -36,8 +40,9 @@ long int combinatorics::nCr(long int n, long int r)
 // ONLY USE THESE FOR N<=20. COULD OVERFLOW
 long int combinatorics::stirlingS2(long int n, long int k)
 {
+    pair<long int, long int> p{n, k};
     static unordered_map<pair<long int, long int>, long int, pair_hash> cache;
-    if (cache.find({n, k}) != cache.end()) return cache[{n, k}];
+    if (cache.find(p) != cache.end()) return cache[p];
 
     if (k == n)
         return 1;
@@ -45,7 +50,7 @@ long int combinatorics::stirlingS2(long int n, long int k)
         return 0;
 
     long int rval = k * stirlingS2(n - 1, k) + stirlingS2(n - 1, k - 1);
-    cache[{n, k}] = rval;
+    cache[p] = rval;
     return rval;
 
     //return k * stirlingS2(n - 1, k) + stirlingS2(n - 1, k - 1);
@@ -54,8 +59,9 @@ long int combinatorics::stirlingS2(long int n, long int k)
 // ONLY USE THESE FOR N<=20. COULD OVERFLOW
 long int combinatorics::eulerian(long int n, long int m)
 {
+    pair<long int, long int> p{n, m};
     static unordered_map<pair<long int, long int>, long int, pair_hash> cache;
-    if (cache.find({n,m}) != cache.end()) return cache[{n,m}];
+    if (cache.find(p) != cache.end()) return cache[p];
 
     if (m >= n || n == 0)
         return 0;
@@ -63,13 +69,48 @@ long int combinatorics::eulerian(long int n, long int m)
         return 1;
 
     long int rval = ( ( (n - m) * eulerian(n - 1, m - 1) ) + ( (m + 1) * eulerian(n - 1, m) ) );
-    cache[{n,m}] = rval;
+    cache[p] = rval;
     return rval;
 
     //return ( ( (n - m) * eulerian(n - 1, m - 1) ) + ( (m + 1) * eulerian(n - 1, m) ) );
 }
 
-frequency_builder::frequency_builder(double xm, double xh, int n):
+//============================================================================//
+// Spectra
+//============================================================================//
+double spectra::bb_moment(double x, int k)
+{
+    return pow(-x, (double)k)*exp(-x)/pow(1.0-exp(-x), (double)k+1.0);
+}
+
+double spectra::xm_dxm_nbb(double x, int k)
+{
+    if (k == 0)
+        return bb(x);
+
+    double rval{0.0};
+    for (int m{k-1}; m>=0; m--)
+        rval += (double)combinatorics::eulerian(k, m)*exp(-(double)m*x);
+    return bb_moment(x, k)*rval;
+}
+
+double spectra::diff_N_boost_M_bb(double x, int N, int M)
+{
+    double rval{0.0};
+    for (int k{0}; k<=N; k++)
+    {
+        double temp{0.0};
+        for (int ell{2*N+M-k}; ell>=1; ell--)
+            temp += (double)combinatorics::stirlingS2(2*N-k+M, ell)*xm_dxm_nbb(x, ell);
+        rval += (double)combinatorics::nCr(N, k)*pow(3.0, (double)k)*temp;
+    }
+    return rval;
+}
+
+//============================================================================//
+// Frequency builder
+//============================================================================//
+spectrum_builder::spectrum_builder(double xm, double xh, int n):
 xmin{xm}, xmax{xh}, npts{n}
 {
     xvals.clear();
@@ -79,13 +120,13 @@ xmin{xm}, xmax{xh}, npts{n}
     reset_output();
 }
 
-void frequency_builder::add_spectrum(double amp, function<double(double)> func)
+void spectrum_builder::add_spectrum(double amp, function<double(double)> func)
 {
     for (int i{0}; i<npts; i++)
         output[i] += amp*pow(xvals[i], 3.0)*func(xvals[i]);
 }
 
-void frequency_builder::add_yvec(vector<double> amps)
+void spectrum_builder::add_yvec(vector<double> amps)
 {
     add_Ysz( amps[0] );
     for (int i{1}; i<(int)amps.size()-2; ++i)
@@ -94,7 +135,7 @@ void frequency_builder::add_yvec(vector<double> amps)
     add_G( amps[amps.size()-1] );
 }
 
-void frequency_builder::reset_output()
+void spectrum_builder::reset_output()
 {
     output.clear();
     output.resize(npts, 0.0);

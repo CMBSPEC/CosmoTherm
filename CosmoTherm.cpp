@@ -847,8 +847,7 @@ int main(int narg, char *args[])
         parameters.path+="FH.";
         parameters.FH.show();
 
-        cout << spectra::Yn(1.0, 15) << endl;
-        //FH_sing_macro(&parameters, &cosmos);
+        FH_sing_macro(&parameters, &cosmos);
     }
 
     else if(parameters.runmode=="Freq_hierarchy_batch")
