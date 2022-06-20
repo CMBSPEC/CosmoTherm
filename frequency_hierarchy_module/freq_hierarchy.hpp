@@ -28,6 +28,8 @@ namespace FH_constants
     const double Gpl4 = 24.88626612344088;
     const double Gpl5 = 122.0811674381339;
 
+    const double Zeta3 = 1.2020569031595942853997381615114;
+
     const double kappa_rho_c = 8.0*Gpl1/Gpl2 - 9.0*Gpl2/Gpl3;
     const double gamma_N = 4.0/Gpl2/kappa_rho_c;
     const double gamma_rho = 3.0/kappa_rho_c;

@@ -42,6 +42,9 @@ void yn_system::def_ODE(int, double z, double* state, double *f, int col)
     for (int i{0}; i<number_eqs-1; ++i)
         eval_vec[i] = (col < 0) ? state[i]  : (col == i) ? 1.0  : 0.0;
 
+    for (int i{0}; i<number_eqs; i++)
+        f[i] = 0.0;
+
     // dYi/dt = KYi = sum MIX_ij Yj
     for (size_t i{0}; i<mixing_matrix.size(); ++i)
     {

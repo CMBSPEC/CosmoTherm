@@ -11,6 +11,8 @@
 #include<unordered_map>
 
 #include "spectral_shapes.hpp"
+#include "global_variables.h"
+#include "freq_hierarchy.hpp"
 
 //============================================================================//
 // Combinatorics
@@ -106,6 +108,12 @@ double spectra::diff_N_boost_M_bb(double x, int N, int M)
     }
     return rval;
 }
+
+double spectra::OM(double x)
+{
+    return exp(x)*x*(PI*PI * (1.0 + exp(x)*(-1.0+x) + x) - 18.0*(1.0+exp(x))*FH_constants::Zeta3)/18.0/pow(exp(x)-1.0, 3.0)/FH_constants::Zeta3;
+}
+
 
 //============================================================================//
 // Frequency builder

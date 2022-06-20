@@ -49,6 +49,7 @@ namespace spectra
     inline double Y14(double x){ return Yn(x, 14); }
     inline double Y15(double x){ return Yn(x, 15); }
     inline double M(double x){ return G(x)*(0.4561 - 1.0/x); } // TODO higher precision parameter
+    double OM(double x);
 }
 
 class spectrum_builder
@@ -86,6 +87,7 @@ public:
     void add_Y14(double amp){ add_spectrum(amp, spectra::Y14); }
     void add_Y15(double amp){ add_spectrum(amp, spectra::Y15); }
     void add_M(double amp){ add_spectrum(amp, spectra::M); }
+    void add_OM(double amp){ add_spectrum(amp, spectra::OM); }
 
     void add_yvec(vector<double> amps);
 
