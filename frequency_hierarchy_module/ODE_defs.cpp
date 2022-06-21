@@ -5,26 +5,37 @@
 // All rights reserved.
 //============================================================================//
 
+#include <unordered_map>
+#include <algorithm>
+
 #include "freq_hierarchy.hpp"
+
+vector<string> FH_ODE_def::get_state_header()
+{
+    vector<string> rval{"z"};
+    for (const auto& it : index_map )
+        rval.push_back( it.first );
+    sort(rval.begin(), rval.end(), [&](const string& a, const string& b){ return (a=="z") ? true : (b=="z") ? false : index_map[a] < index_map[b]; } );
+    return rval;
+}
 
 //============================================================================//
 // yn setups
 //============================================================================//
 yn_system::yn_system(Cosmos* cosm_ptr, int n_in):
-FH_ODE_def{n_in+3}, cosm{cosm_ptr}, heating{new No_heating{}}, n_max{n_in}
-{
-    num_jac = 0;
-    mixing_matrix = FH_read_matrix("frequency_hierarchy_module/matrices/Y" + to_string(n_max) + "/MkF.dat");
-}
+yn_system{cosm_ptr, n_in, new No_heating{}} {}
 
-vector<string> yn_system::get_state_header() const
+void yn_system::set_indices()
 {
-    vector<string> rval{"z", "y"};
-    for (int i{0}; i<n_max; ++i)
-        rval.push_back("y" + to_string(i));
-    rval.push_back("mu");
-    rval.push_back("theta");
-    return rval;
+    index_map["y"] = 0;
+    for (int i{0}; i<number_eqs-2; ++i)
+        index_map["y" + to_string(i)] = i+1;
+    index_map["mu"] = number_eqs-2;
+    index_map["theta"] = number_eqs-1;
+
+    index_y = index_map["y"];
+    index_mu = index_map["mu"];
+    index_theta = index_map["theta"];
 }
 
 yn_system::yn_system(Cosmos* cosm_ptr, int n_in, Heating_function* heater):
@@ -32,6 +43,7 @@ FH_ODE_def{n_in+3}, cosm{cosm_ptr}, heating{heater}, n_max{n_in}
 {
     num_jac = 0;
     mixing_matrix = FH_read_matrix("frequency_hierarchy_module/matrices/Y" + to_string(n_max) + "/MkF.dat");
+    set_indices();
 }
 
 void yn_system::def_ODE(int, double z, double* state, double *f, int col)
@@ -54,12 +66,12 @@ void yn_system::def_ODE(int, double z, double* state, double *f, int col)
     }
 
     // Photon injection
-    f[number_eqs-2] -= FH_constants::gamma_N*xc*eval_vec[number_eqs-2];
-    f[number_eqs-1] += FH_constants::gamma_T*xc*eval_vec[number_eqs-2];
+    f[index_mu] -= FH_constants::gamma_N*xc*eval_vec[index_mu];
+    f[index_theta] += FH_constants::gamma_T*xc*eval_vec[index_mu];
 
     // Heating
     if (col < 0)
-        f[0] += heating->eval(z)/(-jacobian)/4.0;
+        f[index_y] += heating->eval(z)/(-jacobian)/4.0;
 
     for (int i{0}; i<number_eqs; i++)
         f[i] *= jacobian;
@@ -86,17 +98,30 @@ n_neutrino{max(n_nu_in, 4)}, n_theta{max(n_th_in, 4)}, n_mu{max(n_mu_in, 4)}
 
 void mu_aniso_system::set_indices()
 {
-    index_phi = 0;
-    index_delta_dm = 1;
-    index_v_dm = 2;
-    index_delta_b = 3;
-    index_v_b = 4;
-    index_neutrino = 5;
-    index_theta = index_neutrino + n_neutrino;
-    index_mu = index_theta + n_theta;
-    index_theta_bg = index_mu + n_mu;
-    index_mu_bg = index_theta_bg + 1;
+    index_map["phi"] = 0;
+    index_map["delta_dm"] = 1;
+    index_map["v_dm"] = 2;
+    index_map["delta_b"] = 3;
+    index_map["v_b"] = 4;
+    for (int i{0}; i<n_neutrino; ++i)
+        index_map["nu_" + to_string(i)] = 5 + i;
+    for (int i{0}; i<n_theta; ++i)
+        index_map["theta_" + to_string(i)] = 5 + n_neutrino + i;
+    for (int i{0}; i<n_mu; ++i)
+        index_map["mu_" + to_string(i)] = 5 + n_neutrino + n_theta + i;
+    index_map["theta_bg"] = 5 + n_neutrino + n_theta + n_neutrino;
+    index_map["mu_bg"] = 5 + n_neutrino + n_theta + n_neutrino + 1;
 
+    index_phi = index_map["phi"];
+    index_delta_dm = index_map["delta_dm"];
+    index_v_dm = index_map["v_dm"];
+    index_delta_b = index_map["delta_b"];
+    index_v_b = index_map["v_b"];
+    index_neutrino = index_map["nu_0"];
+    index_theta = index_map["theta_0"];
+    index_mu = index_map["mu_0"];
+    index_theta_bg = index_map["theta_bg"];
+    index_mu_bg = index_map["mu_bg"];
 
     FH_ODE_def::set_neq(5 + n_neutrino + n_theta + n_mu + 2);
 }
@@ -136,25 +161,6 @@ void mu_aniso_system::set_adiabatic(double z)
     _state.y[index_theta+0] = delta_g/4.0*A_zeta;
     // theta_1
     _state.y[index_theta+1] = theta_c/3.0*A_zeta;
-}
-
-vector<string> mu_aniso_system::get_state_header() const
-{
-    vector<string> rval{"z", "phi", "delta_dm", "v_dm", "delta_b", "v_b"};
-
-    for (int ell{0}; ell<n_neutrino; ++ell)
-        rval.push_back( "nu_" + to_string(ell) );
-
-    for (int ell{0}; ell<n_theta; ++ell)
-        rval.push_back( "theta_" + to_string(ell) );
-
-    for (int ell{0}; ell<n_mu; ++ell)
-        rval.push_back( "mu_" + to_string(ell) );
-
-    rval.push_back("theta_bg");
-    rval.push_back("mu_bg");
-
-    return rval;
 }
 
 void mu_aniso_system::algebraic_update(double z, double* state)
@@ -284,6 +290,7 @@ void mu_aniso_system::def_ODE_full(int, double z, double* state, double *f, int 
     {
         f[index_mu+l] = kv/(2.0 + 1.0/l)*(state[index_mu+l-1]-(1.0+1.0/l)*state[index_mu+l+1]);
         f[index_mu+l] += background.dtau_deta*state[index_mu+l];
+
     }
     //f[index_mu+l] = kv/(2.0 + 1.0/l)*state[index_mu+l-1] + background.dtau_deta*state[index_mu+l];
     f[index_mu+l] = kv*state[index_mu+l-1]-( (1.0+l)/background.eta - background.dtau_deta )*state[index_mu+l];
@@ -298,7 +305,6 @@ void mu_aniso_system::def_ODE_full(int, double z, double* state, double *f, int 
 
 void mu_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int col)
 {
-    //throw_error("mu_aniso_system::def_ODE_jac", "This function isn't yet working!", 1);
     double mu_bg    = state[index_mu_bg];
     double phi      = state[index_phi];
     double delta_b  = state[index_delta_b];
@@ -516,11 +522,16 @@ void mu_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         int l=col-index_neutrino-1;
         f[index_neutrino+l] =-(1.0+1.0/l)*kv/(2.0+1.0/l);
 
-        l=col-index_neutrino+1;
-        if(index_neutrino+l<index_neutrino+n_neutrino) f[index_neutrino+l]=kv/(2.0+1.0/l);
+        l = col-index_neutrino+1;
+        if (index_neutrino + l < index_neutrino + n_neutrino)
+        {
+            f[index_neutrino+l]=kv/(2.0+1.0/l);
+        }
 
-        if(col+1==index_neutrino+n_neutrino) f[col]=-(1.0+l)/background.eta;
-        if(col+2==index_neutrino+n_neutrino) f[col+1]=kv;
+        if(col+1==index_neutrino+n_neutrino)
+            f[col]=-(1.0+l)/background.eta;
+        if(col+2==index_neutrino+n_neutrino)
+            f[col+1]=kv;
     }
     else if(col==index_theta)
     {
@@ -718,8 +729,6 @@ n_neutrino{max(n_nu_in, 4)}, n_yn{max(n_yn_in, 4)}, n_mu{max(n_yn_in, 4)}, n_the
     komp_matrix = transpose_matrix(komp_matrix);
     boost_matrix = transpose_matrix(boost_matrix);
 
-    cout << boost_matrix << endl;
-
     // Initialise the ODE_def parent class
     FH_ODE_def::initialise();
 
@@ -728,18 +737,44 @@ n_neutrino{max(n_nu_in, 4)}, n_yn{max(n_yn_in, 4)}, n_mu{max(n_yn_in, 4)}, n_the
 
 void yn_aniso_system::set_indices()
 {
-    index_phi = 0;
-    index_delta_dm = 1;
-    index_v_dm = 2;
-    index_delta_b = 3;
-    index_v_b = 4;
-    index_neutrino = 5;
-    index_y = index_neutrino + n_neutrino;
-    index_mu = index_y + n_yn*(yn_max+1);
-    index_theta = index_mu + n_mu;
-    index_y_bg = index_theta + n_theta;
-    index_mu_bg = index_y_bg + yn_max+1;
-    index_theta_bg = index_mu_bg + 1;
+    index_map["phi"] = 0;
+    index_map["delta_dm"] = 1;
+    index_map["v_dm"] = 2;
+    index_map["delta_b"] = 3;
+    index_map["v_b"] = 4;
+    for (int i{0}; i<n_neutrino; ++i)
+        index_map["nu_" + to_string(i)] = 5 + i;
+
+    for (int n{0}; n<yn_max+1; ++n)
+    {
+        for (int ell{0}; ell<n_yn; ++ell)
+            index_map["y_" + to_string(n) + "_" + to_string(ell)] = 5 + n_neutrino + n*n_yn + ell;
+    }
+
+    for (int i{0}; i<n_mu; ++i)
+        index_map["mu_" + to_string(i)] = 5 + n_neutrino + (yn_max+1)*n_yn + i;
+
+    for (int i{0}; i<n_theta; ++i)
+        index_map["theta_" + to_string(i)] = 5 + n_neutrino + (yn_max+1)*n_yn + n_mu + i;
+
+    for (int n{0}; n<yn_max+1; ++n)
+        index_map["y_" + to_string(n) + "_bg"] = 5 + n_neutrino + (yn_max+1)*n_yn + n_mu + n_theta + n;
+
+    index_map["mu_bg"] = 5 + n_neutrino + (yn_max+1)*n_yn + n_mu + n_theta + (yn_max+1);
+    index_map["theta_bg"] = 5 + n_neutrino + (yn_max+1)*n_yn + n_mu + n_theta + (yn_max+1) + 1;
+
+    index_phi = index_map["phi"];
+    index_delta_dm = index_map["delta_dm"];
+    index_v_dm = index_map["v_dm"];
+    index_delta_b = index_map["delta_b"];
+    index_v_b = index_map["v_b"];
+    index_neutrino = index_map["nu_0"];
+    index_y = index_map["y_0_0"];
+    index_mu = index_map["mu_0"];
+    index_theta = index_map["theta_0"];
+    index_y_bg = index_map["y_0_bg"];
+    index_mu_bg = index_map["mu_bg"];
+    index_theta_bg = index_map["theta_bg"];
 
     FH_ODE_def::set_neq(index_theta_bg+1);
 }
@@ -779,33 +814,6 @@ void yn_aniso_system::set_adiabatic(double z)
     _state.y[index_theta+0] = delta_g/4.0*A_zeta;
     // theta_1
     _state.y[index_theta+1] = theta_c/3.0*A_zeta;
-}
-
-vector<string> yn_aniso_system::get_state_header() const
-{
-    vector<string> rval{"z", "phi", "delta_dm", "v_dm", "delta_b", "v_b"};
-
-    for (int ell{0}; ell<n_neutrino; ++ell)
-        rval.push_back( "nu_" + to_string(ell) );
-
-    for (int n{0}; n<yn_max+1; ++n)
-    {
-        for (int ell{0}; ell<n_yn; ++ell)
-            rval.push_back( "y_" + to_string(n) + "_" + to_string(ell) );
-    }
-
-    for (int ell{0}; ell<n_mu; ++ell)
-        rval.push_back( "mu_" + to_string(ell) );
-
-    for (int ell{0}; ell<n_theta; ++ell)
-        rval.push_back( "theta_" + to_string(ell) );
-
-    for (int n{0}; n<yn_max+1; ++n)
-        rval.push_back( "y_" + to_string(n) + "_bg" );
-    rval.push_back("mu_bg");
-    rval.push_back("theta_bg");
-
-    return rval;
 }
 
 void yn_aniso_system::algebraic_update(double z, double* state)

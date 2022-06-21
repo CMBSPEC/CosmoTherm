@@ -149,6 +149,7 @@ protected:
     double tol_abs{ 1.0e-30 };
     double tol_rel{ 1.0e-5 };
 
+    unordered_map<string, int> index_map{};
 
     void set_neq(int neq){ _state.neq = tolerance.neq = number_eqs = neq; }
     void set_abs_tol() { tolerance.abs.resize(number_eqs, tol_abs); }
@@ -174,7 +175,7 @@ public:
     void set_rel_tol(const double& tol) { tol_rel = tol; set_rel_tol(); }
 
     void set_state(int index, double val) { _state.y[index] = val; }
-    virtual vector<string> get_state_header() const = 0;
+    vector<string> get_state_header();
     vector<double> get_state() const
     {
         vector<double> rval{_state.z};
@@ -193,12 +194,15 @@ private:
     Heating_function* heating;
     int n_max;
     vector<vector<double>> mixing_matrix;
+
+    int index_y{-1}, index_mu{-1}, index_theta{-1};
+    void set_indices();
+
 public:
     yn_system(Cosmos*, int);
     yn_system(Cosmos*, int, Heating_function*);
     ~yn_system() { delete heating; }
 
-    vector<string> get_state_header() const;
 
     void def_ODE(int, double, double*, double*, int);
 };
@@ -213,10 +217,10 @@ private:
 
     int n_neutrino, n_theta, n_mu;
     int index_phi{-1};
-    int index_delta_dm{-1}; int index_v_dm{-1};
-    int index_delta_b{-1}; int index_v_b{-1};
-    int index_theta{-1}; int index_neutrino{-1}; int index_mu{-1};
-    int index_theta_bg{-1}; int index_mu_bg{-1};
+    int index_delta_dm{-1}, index_v_dm{-1};
+    int index_delta_b{-1}, index_v_b{-1};
+    int index_theta{-1}, index_neutrino{-1}, index_mu{-1};
+    int index_theta_bg{-1}, index_mu_bg{-1};
 
     gsl_interp_1d* eta_spl;
 
@@ -229,8 +233,6 @@ public:
     void set_adiabatic(double z);
 
     void set_heating(Heating_function* heat_in) { delete heater; heater = heat_in; }
-
-    vector<string> get_state_header() const;
 
     void algebraic_update(double, double*);
     void def_ODE(int, double, double*, double*, int);
@@ -252,10 +254,10 @@ private:
     // ell indices
     int n_neutrino, n_yn, n_mu, n_theta;
     int index_phi{-1};
-    int index_delta_dm{-1}; int index_v_dm{-1};
-    int index_delta_b{-1}; int index_v_b{-1};
-    int index_theta{-1}; int index_neutrino{-1}; int index_mu{-1}; int index_y{-1};
-    int index_y_bg{-1}; int index_theta_bg{-1}; int index_mu_bg{-1};
+    int index_delta_dm{-1}, index_v_dm{-1};
+    int index_delta_b{-1}, index_v_b{-1};
+    int index_theta{-1}, index_neutrino{-1}, index_mu{-1}, index_y{-1};
+    int index_y_bg{-1}, index_theta_bg{-1}, index_mu_bg{-1};
 
     gsl_interp_1d* eta_spl;
 
@@ -271,7 +273,7 @@ public:
 
     void set_heating(Heating_function* heat_in) { delete heater; heater = heat_in; }
 
-    vector<string> get_state_header() const;
+    //vector<string> get_state_header() const;
 
     void algebraic_update(double, double*);
     void def_ODE(int, double, double*, double*, int);
