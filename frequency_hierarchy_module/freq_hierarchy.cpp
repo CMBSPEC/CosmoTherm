@@ -21,6 +21,8 @@
 //============================================================================//
 double get_x_crit(double z, double theta_cmb)
 {
+    if (z<2.0e5) return 0.0;
+
     double x_dc_0 = 8.6e-3*pow((1.0+z)/2.0e+6, 0.5);
     double x_dc = x_dc_0*pow((1.0+0.5*x_dc_0)/(1.0+14.16*theta_cmb), 0.5);
     double x_br = 1.23e-3*pow((1.0+z)/2.0e+6, -0.672);

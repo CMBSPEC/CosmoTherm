@@ -36,14 +36,15 @@ FH_ODE_def{n_in+3}, cosm{cosm_ptr}, heating{heater}, n_max{n_in}
 
 void yn_system::def_ODE(int, double z, double* state, double *f, int col)
 {
+    for (int i{0}; i<number_eqs; i++)
+        f[i] = 0.0;
+
     double xc{ get_x_crit(z, cosm->ThetaCMB(z)) };
     double jacobian{ cosm->dtau_C_dz(z)*cosm->ThetaCMB(z) };
+
     vector<double> eval_vec(number_eqs-1);
     for (int i{0}; i<number_eqs-1; ++i)
         eval_vec[i] = (col < 0) ? state[i]  : (col == i) ? 1.0  : 0.0;
-
-    for (int i{0}; i<number_eqs; i++)
-        f[i] = 0.0;
 
     // dYi/dt = KYi = sum MIX_ij Yj
     for (size_t i{0}; i<mixing_matrix.size(); ++i)
