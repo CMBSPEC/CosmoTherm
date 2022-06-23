@@ -143,6 +143,14 @@ void spectrum_builder::add_yvec(vector<double> amps)
     add_G( amps[amps.size()-1] );
 }
 
+void spectrum_builder::add_yvec_no_theta(vector<double> amps)
+{
+    add_Ysz( amps[0] );
+    for (int i{1}; i<(int)amps.size()-1; ++i)
+        add_Yn( amps[i], i );
+    add_M( amps[amps.size()-1] );
+}
+
 void spectrum_builder::reset_output()
 {
     output.clear();

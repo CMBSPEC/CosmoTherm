@@ -339,3 +339,165 @@ void FH_finalstate_spectrum::write_file()
         builder.reset_output();
     }
 }
+
+//============================================================================//
+// FH_spectrum_observer_new class
+//============================================================================//
+FH_spectrum_observer_new::FH_spectrum_observer_new(Freq_solver* fs, const string& fname_in):
+subject{fs}, connected{true}, fname{fname_in}
+{
+    subject->add_observer(this);
+    index_map = subject->get_index_map();
+}
+
+FH_spectrum_observer_new::~FH_spectrum_observer_new()
+{
+    if (connected)
+        subject->remove_observer(this);
+
+    write_files();
+}
+
+void FH_spectrum_observer_new::update(size_t subject_id, const FH_events& event)
+{
+    if (event == solver_step || event == solver_start)
+    {
+        data.push_back(subject->get_state());
+    }
+
+    else if (event == solver_destroyed)
+    {
+        subject = nullptr;
+        connected = false;
+    }
+}
+
+
+void FH_spectrum_observer_new::write_files()
+{
+    write_bg_spectrum_file();
+    while (true)
+    {
+        static int ell{0};
+        if (index_map.find("y_0_" + to_string(ell)) != index_map.end())
+        {
+            write_pert_spectrum_file(ell);
+            ++ell;
+            continue;
+        }
+        break;
+    }
+}
+
+
+// Function for writing the background y_n_bg
+void FH_spectrum_observer_new::write_bg_spectrum_file()
+{
+    // Find all relevant indices to plot
+    vector<int> index_vec;
+    constexpr int z_offset{1};
+
+    index_vec.push_back( index_map.at("y_0_bg") + z_offset );
+    int n{1};
+    while (true)
+    {
+        if (index_map.find("y_" + to_string(n) + "_bg") != index_map.end())
+        {
+            index_vec.push_back( index_map.at("y_" + to_string(n) + "_bg") + z_offset );
+            ++n;
+            continue;
+        }
+        break;
+    }
+    index_vec.push_back( index_map.at("mu_bg") + z_offset );
+    index_vec.push_back( index_map.at("theta_bg") + z_offset );
+
+    // Iterate through all data plotting
+    spectrum_builder builder{1.0e-2, 5.0e1, 250};
+    ofile.open( (fname + "_bg.spec").c_str());
+    if(!ofile) throw_error("FH_finalstate_spectrum::FH_finalstate_spectrum", "Unable to open output file " + fname + "_bg.spec", 1);
+    ofile.precision(16);
+
+    ofile << "#";
+    for (auto& val : builder.get_xvals())
+        ofile << left << setw(12) << setprecision(6) << val << " ";
+    ofile << endl;
+
+    ofile << "#";
+    for (const auto& data_it : data)
+        ofile << left << setw(12) << setprecision(6) << data_it[0] << " ";
+    ofile << endl;
+
+    for (const auto& data_it : data)
+    {
+        vector<double> yvec{};
+        for (const auto& ind : index_vec)
+            yvec.push_back( data_it[ind] );
+        builder.add_yvec(yvec);
+
+        for (auto& val : builder.get_spectrum())
+            ofile << left << setw(12) << setprecision(6) << val << " ";
+        ofile << endl;
+
+        builder.reset_output();
+    }
+
+    ofile.close();
+
+    return;
+}
+// Function for writing the perturbed y_n_ell
+void FH_spectrum_observer_new::write_pert_spectrum_file(int ell)
+{
+    // Find all relevant indices to plot
+    vector<int> index_vec;
+    constexpr int z_offset{1};
+
+    index_vec.push_back( index_map.at("y_0_" + to_string(ell)) + z_offset );
+    int n{1};
+    while (true)
+    {
+        if (index_map.find("y_" + to_string(n) + "_" + to_string(ell)) != index_map.end())
+        {
+            index_vec.push_back( index_map.at("y_" + to_string(n) + "_" + to_string(ell)) + z_offset );
+            ++n;
+            continue;
+        }
+        break;
+    }
+    index_vec.push_back( index_map.at("mu_" + to_string(ell)) + z_offset );
+
+    // Iterate through all data plotting
+    spectrum_builder builder{1.0e-2, 5.0e1, 250};
+    ofile.open( (fname + "_" + to_string(ell) + ".spec").c_str());
+    if(!ofile) throw_error("FH_finalstate_spectrum::FH_finalstate_spectrum", "Unable to open output file " + fname + "_" + to_string(ell) + ".spec", 1);
+    ofile.precision(16);
+
+    ofile << "#";
+    for (auto& val : builder.get_xvals())
+        ofile << left << setw(12) << setprecision(6) << val << " ";
+    ofile << endl;
+
+    ofile << "#";
+    for (const auto& data_it : data)
+        ofile << left << setw(12) << setprecision(6) << data_it[0] << " ";
+    ofile << endl;
+
+    for (const auto& data_it : data)
+    {
+        vector<double> yvec{};
+        for (const auto& ind : index_vec)
+            yvec.push_back( data_it[ind] );
+        builder.add_yvec_no_theta(yvec);
+
+        for (auto& val : builder.get_spectrum())
+            ofile << left << setw(12) << setprecision(6) << val << " ";
+        ofile << endl;
+
+        builder.reset_output();
+    }
+
+    ofile.close();
+
+    return;
+}

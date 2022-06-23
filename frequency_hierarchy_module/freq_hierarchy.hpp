@@ -173,9 +173,10 @@ public:
 
     void set_abs_tol(const double& tol) { tol_abs = tol; set_abs_tol(); }
     void set_rel_tol(const double& tol) { tol_rel = tol; set_rel_tol(); }
-
+    unordered_map<string, int> get_index_map() { return index_map; }
     void set_state(int index, double val) { _state.y[index] = val; }
     vector<string> get_state_header();
+
     vector<double> get_state() const
     {
         vector<double> rval{_state.z};
@@ -338,6 +339,7 @@ public:
     vector<double> get_state() const { return ode_def->get_state(); }
     void set_abs_tol(const double& tol) { ode_def->set_abs_tol(tol); }
     void set_rel_tol(const double& tol) { ode_def->set_rel_tol(tol); }
+    unordered_map<string, int> get_index_map() { return ode_def->get_index_map(); }
 
     // Run solver //
     void solve_system(const double&, const double&, const int&);
@@ -427,6 +429,30 @@ public:
     ~FH_finalstate_spectrum();
 
     void add_subject(Freq_solver*, const double&);
+
+    void update(size_t, const FH_events&);
+};
+
+class FH_spectrum_observer_new: public FH_Observer
+{
+private:
+    Freq_solver* subject;
+    bool connected;
+    unordered_map<string, int> index_map;
+    vector<vector<double>> data;
+
+    string fname;
+    ofstream ofile;
+
+    // Helper function for writing all files
+    void write_files();
+    // Function for writing the background y_n_bg
+    void write_bg_spectrum_file();
+    // Function for writing the perturbed y_n_ell
+    void write_pert_spectrum_file(int);
+public:
+    FH_spectrum_observer_new(Freq_solver* fs, const string& fname);
+    ~FH_spectrum_observer_new();
 
     void update(size_t, const FH_events&);
 };

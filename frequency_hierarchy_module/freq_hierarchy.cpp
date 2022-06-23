@@ -21,7 +21,7 @@
 //============================================================================//
 double get_x_crit(double z, double theta_cmb)
 {
-    if (z<2.0e5) return 0.0;
+    //if (z<2.0e5) return 0.0;
 
     double x_dc_0 = 8.6e-3*pow((1.0+z)/2.0e+6, 0.5);
     double x_dc = x_dc_0*pow((1.0+0.5*x_dc_0)/(1.0+14.16*theta_cmb), 0.5);
@@ -251,7 +251,8 @@ void FH_sing_macro(Parameters_from_initfile* params, Cosmos* cosm)
     if (params->FH.state_file)
         observers.push_back(new FH_state_file{solver, params->path + params->addname + "_state.dat"});
     if (params->FH.spectrum_file)
-        observers.push_back(new FH_sing_spectrum{solver, params->path + params->addname + "_spectrum.dat"});
+        observers.push_back(new FH_spectrum_observer_new{solver, params->path + params->addname});
+        //observers.push_back(new FH_sing_spectrum{solver, params->path + params->addname + "_spectrum.dat"});
 
     solver->solve_system(params->FH.zs, params->FH.ze, params->FH.zpts);
     delete solver;

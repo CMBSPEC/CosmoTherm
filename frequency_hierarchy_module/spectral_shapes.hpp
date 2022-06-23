@@ -89,7 +89,8 @@ public:
     void add_M(double amp){ add_spectrum(amp, spectra::M); }
     void add_OM(double amp){ add_spectrum(amp, spectra::OM); }
 
-    void add_yvec(vector<double> amps);
+    void add_yvec(vector<double>);
+    void add_yvec_no_theta(vector<double>);
 
     void reset_output();
     vector<double> get_spectrum(){ return output; }
