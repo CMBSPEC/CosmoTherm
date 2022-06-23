@@ -970,8 +970,8 @@ void yn_aniso_system::def_ODE_full(int, double z, double* state, double *f, int 
     }
 
     // Effects of D^(0) + D^(1) (photon injection, BR and DC physics)
-    f[index_mu+0] += background.dysc_deta*FH_constants::gamma_N*background.xc*(mu_0 + (delta_b + Theta0/2.0)*mu_bg);
-    f[index_theta+0] -= background.dysc_deta*FH_constants::gamma_T*background.xc*(mu_0 + (delta_b + Theta0/2.0)*mu_bg);
+    f[index_mu+0] -= background.dysc_deta*FH_constants::gamma_N*background.xc*(mu_0 + (delta_b + Theta0/2.0)*mu_bg);
+    f[index_theta+0] += background.dysc_deta*FH_constants::gamma_T*background.xc*(mu_0 + (delta_b + Theta0/2.0)*mu_bg);
 
     //==================//
     // Homogeneous part //
@@ -1140,8 +1140,8 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
             f[SD_index+0] += background.dysc_deta*Mk_y00[index];
         }
 
-        f[index_mu+0] += background.dysc_deta*FH_constants::gamma_N*background.xc*mu_bg;
-        f[index_theta+0] += -background.dysc_deta*FH_constants::gamma_T*background.xc*mu_bg;
+        f[index_mu+0] += -background.dysc_deta*FH_constants::gamma_N*background.xc*mu_bg;
+        f[index_theta+0] += background.dysc_deta*FH_constants::gamma_T*background.xc*mu_bg;
     }
     else if(col==index_v_b)
     {
@@ -1302,8 +1302,8 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
             f[SD_index+0] = -Mb_y00[index]*f[index_phi];
         }
 
-        f[index_mu+0] += background.dysc_deta*FH_constants::gamma_N*background.xc/2.0*mu_bg;
-        f[index_theta+0] += -background.dysc_deta*FH_constants::gamma_T*background.xc/2.0*mu_bg;
+        f[index_mu+0] += -background.dysc_deta*FH_constants::gamma_N*background.xc/2.0*mu_bg;
+        f[index_theta+0] += background.dysc_deta*FH_constants::gamma_T*background.xc/2.0*mu_bg;
     }
     else if(col==index_theta+1)
     {
@@ -1432,8 +1432,8 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
 
         if (col==index_mu)
         {
-            f[index_theta+0] += -background.dysc_deta*FH_constants::gamma_T*background.xc;
-            f[index_mu+0] += background.dysc_deta*FH_constants::gamma_N*background.xc;
+            f[index_mu+0] += -background.dysc_deta*FH_constants::gamma_N*background.xc;
+            f[index_theta+0] += background.dysc_deta*FH_constants::gamma_T*background.xc;
         }
     }
     // Background
@@ -1458,8 +1458,8 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
             f[index_mu_bg] += -background.dysc_deta*FH_constants::gamma_N*background.xc;
             f[index_theta_bg] += background.dysc_deta*FH_constants::gamma_T*background.xc;
 
-            f[index_mu+0] += background.dysc_deta*FH_constants::gamma_N*background.xc*(delta_b + theta_0/2.0);
-            f[index_theta+0] += -background.dysc_deta*FH_constants::gamma_T*background.xc*(delta_b + theta_0/2.0);
+            f[index_mu+0] += -background.dysc_deta*FH_constants::gamma_N*background.xc*(delta_b + theta_0/2.0);
+            f[index_theta+0] += background.dysc_deta*FH_constants::gamma_T*background.xc*(delta_b + theta_0/2.0);
         }
     }
 
