@@ -63,7 +63,7 @@ class FH_Observer;
 class Freq_solver;
 
 class FH_Subject;
-class FH_screen_update; class FH_state_file; class FH_sing_spectrum; class FH_finalstate_file; class FH_finalstate_spectrum;
+class FH_screen_update; class FH_state_file; class FH_finalstate_file; class FH_finalstate_spectrum;
 
 //============================================================================//
 // Helper structure for Aniso solvers
@@ -380,22 +380,6 @@ public:
     void update(size_t, const FH_events&);
 };
 
-class FH_sing_spectrum: public FH_Observer
-{
-private:
-    Freq_solver* subject;
-    bool connected;
-    vector<vector<double>> data;
-    ofstream ofile;
-
-    void write_file();
-public:
-    FH_sing_spectrum(Freq_solver* fs, const string& fname);
-    ~FH_sing_spectrum();
-
-    void update(size_t, const FH_events&);
-};
-
 class FH_finalstate_file: public FH_Observer
 {
 private:
@@ -433,7 +417,7 @@ public:
     void update(size_t, const FH_events&);
 };
 
-class FH_spectrum_observer_new: public FH_Observer
+class FH_state_spectrum_observer: public FH_Observer
 {
 private:
     Freq_solver* subject;
@@ -451,8 +435,8 @@ private:
     // Function for writing the perturbed y_n_ell
     void write_pert_spectrum_file(int);
 public:
-    FH_spectrum_observer_new(Freq_solver* fs, const string& fname);
-    ~FH_spectrum_observer_new();
+    FH_state_spectrum_observer(Freq_solver* fs, const string& fname);
+    ~FH_state_spectrum_observer();
 
     void update(size_t, const FH_events&);
 };

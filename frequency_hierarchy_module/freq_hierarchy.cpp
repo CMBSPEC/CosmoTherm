@@ -253,8 +253,7 @@ void FH_sing_macro(Parameters_from_initfile* params, Cosmos* cosm)
     if (params->FH.state_file)
         observers.push_back(new FH_state_file{solver, params->path + params->addname + "_state.dat"});
     if (params->FH.spectrum_file)
-        observers.push_back(new FH_spectrum_observer_new{solver, params->path + params->addname});
-        //observers.push_back(new FH_sing_spectrum{solver, params->path + params->addname + "_spectrum.dat"});
+        observers.push_back(new FH_state_spectrum_observer{solver, params->path + params->addname});
 
     solver->solve_system(params->FH.zs, params->FH.ze, params->FH.zpts);
     delete solver;
@@ -312,7 +311,8 @@ void FH_batch_macro(Parameters_from_initfile* params, Cosmos* cosm)
         if (params->FH.state_file)
             observers.push_back(new FH_state_file{solvers[i], params->path + params->addname + "_state_" + to_string(i) + ".dat"});
         if (params->FH.spectrum_file)
-            observers.push_back(new FH_sing_spectrum{solvers[i], params->path + params->addname + "_spectrum_" + to_string(i) + ".dat"});
+            observers.push_back(new FH_state_spectrum_observer{solvers[i], params->path + params->addname});
+
     }
 
 #ifdef OPENMP_ACTIVATED

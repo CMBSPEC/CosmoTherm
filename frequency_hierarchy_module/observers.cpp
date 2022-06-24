@@ -108,76 +108,6 @@ void FH_state_file::write_file()
 }
 
 //============================================================================//
-// FH_sing_spectrum class
-//============================================================================//
-FH_sing_spectrum::FH_sing_spectrum(Freq_solver* fs, const string& fname):
-subject{fs}, connected{true}
-{
-    subject->add_observer(this);
-
-    ofile.open(fname.c_str());
-    if(!ofile) throw_error("FH_sing_spectrum::FH_sing_spectrum", "Unable to open output file " + fname, 1);
-    ofile.precision(16);
-}
-
-FH_sing_spectrum::~FH_sing_spectrum()
-{
-    if (connected)
-        subject->remove_observer(this);
-
-    write_file();
-
-    ofile.close();
-}
-
-void FH_sing_spectrum::update(size_t subject_id, const FH_events& event)
-{
-    if (event == solver_step || event == solver_start)
-    {
-        data.push_back(subject->get_state());
-    }
-
-    else if (event == solver_destroyed)
-    {
-        subject = nullptr;
-        connected = false;
-    }
-}
-
-void FH_sing_spectrum::write_file()
-{
-    spectrum_builder builder{1.0e-2, 5.0e1, 250};
-
-    ofile << "#";
-    for (auto& val : builder.get_xvals())
-        ofile << left << setw(12) << setprecision(6) << val << " ";
-    ofile << endl;
-
-    ofile << "#";
-    vector<vector<double>>::iterator data_it{ data.begin() };
-    for (; data_it<data.end(); ++data_it)
-        ofile << left << setw(12) << setprecision(6) << (*data_it)[0] << " ";
-    ofile << endl;
-
-    // Write out data
-    data_it = data.begin();
-    for (; data_it<data.end(); ++data_it)
-    {
-        // z, y0, y1, ...
-        vector<double> yvec{};
-        for (size_t i{1}; i<data_it->size(); ++i)
-            yvec.push_back( (*data_it)[i] );
-        builder.add_yvec(yvec);
-
-        for (auto& val : builder.get_spectrum())
-            ofile << left << setw(12) << setprecision(6) << val << " ";
-        ofile << endl;
-
-        builder.reset_output();
-    }
-}
-
-//============================================================================//
 // FH_finalstate_file class
 //============================================================================//
 FH_finalstate_file::FH_finalstate_file(const string& fname):
@@ -341,16 +271,16 @@ void FH_finalstate_spectrum::write_file()
 }
 
 //============================================================================//
-// FH_spectrum_observer_new class
+// FH_state_spectrum_observer class
 //============================================================================//
-FH_spectrum_observer_new::FH_spectrum_observer_new(Freq_solver* fs, const string& fname_in):
+FH_state_spectrum_observer::FH_state_spectrum_observer(Freq_solver* fs, const string& fname_in):
 subject{fs}, connected{true}, fname{fname_in}
 {
     subject->add_observer(this);
     index_map = subject->get_index_map();
 }
 
-FH_spectrum_observer_new::~FH_spectrum_observer_new()
+FH_state_spectrum_observer::~FH_state_spectrum_observer()
 {
     if (connected)
         subject->remove_observer(this);
@@ -358,7 +288,7 @@ FH_spectrum_observer_new::~FH_spectrum_observer_new()
     write_files();
 }
 
-void FH_spectrum_observer_new::update(size_t subject_id, const FH_events& event)
+void FH_state_spectrum_observer::update(size_t subject_id, const FH_events& event)
 {
     if (event == solver_step || event == solver_start)
     {
@@ -372,13 +302,12 @@ void FH_spectrum_observer_new::update(size_t subject_id, const FH_events& event)
     }
 }
 
-
-void FH_spectrum_observer_new::write_files()
+void FH_state_spectrum_observer::write_files()
 {
     write_bg_spectrum_file();
-    while (true)
+    int ell{0};
+    while (ell <= 5)
     {
-        static int ell{0};
         if (index_map.find("y_0_" + to_string(ell)) != index_map.end())
         {
             write_pert_spectrum_file(ell);
@@ -389,9 +318,8 @@ void FH_spectrum_observer_new::write_files()
     }
 }
 
-
 // Function for writing the background y_n_bg
-void FH_spectrum_observer_new::write_bg_spectrum_file()
+void FH_state_spectrum_observer::write_bg_spectrum_file()
 {
     // Find all relevant indices to plot
     vector<int> index_vec;
@@ -447,7 +375,7 @@ void FH_spectrum_observer_new::write_bg_spectrum_file()
     return;
 }
 // Function for writing the perturbed y_n_ell
-void FH_spectrum_observer_new::write_pert_spectrum_file(int ell)
+void FH_state_spectrum_observer::write_pert_spectrum_file(int ell)
 {
     // Find all relevant indices to plot
     vector<int> index_vec;

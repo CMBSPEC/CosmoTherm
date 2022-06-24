@@ -27,15 +27,15 @@ yn_system{cosm_ptr, n_in, new No_heating{}} {}
 
 void yn_system::set_indices()
 {
-    index_map["y"] = 0;
+    index_map["y_0_bg"] = 0;
     for (int i{0}; i<number_eqs-2; ++i)
-        index_map["y" + to_string(i)] = i+1;
-    index_map["mu"] = number_eqs-2;
-    index_map["theta"] = number_eqs-1;
+        index_map["y_" + to_string(i) + "_bg"] = i+1;
+    index_map["mu_bg"] = number_eqs-2;
+    index_map["theta_bg"] = number_eqs-1;
 
-    index_y = index_map["y"];
-    index_mu = index_map["mu"];
-    index_theta = index_map["theta"];
+    index_y = index_map["y_0_bg"];
+    index_mu = index_map["mu_bg"];
+    index_theta = index_map["theta_bg"];
 }
 
 yn_system::yn_system(Cosmos* cosm_ptr, int n_in, Heating_function* heater):
