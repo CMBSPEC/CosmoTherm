@@ -76,6 +76,8 @@ void update_spline_coeffies_JC(int memindex, int nxi,
 
 double calc_spline_JC(double x, int memindex, string mess="");
 
+double calc_spline_deriv_JC(double x, int memindex, string mess="");
+
 void free_spline_JC(int memindex, string mess="");
 
 void free_all_splines_JC();
@@ -214,6 +216,8 @@ vector<double> log_abs_arr(vector<double> my_arr);
 
 vector<double> exp_arr(vector<double> my_arr);
 
+vector<double> reverse(vector<double> my_arr);
+
 bool does_file_exist(string fname);
 
 void output_1d_data(vector<double> xvals, vector<double> yvals, string fname);
@@ -252,24 +256,88 @@ public:
     virtual ~interp_1d() {};
 
     virtual double evaluate(double) = 0;
-    double operator()(double x){ return evaluate(x); }
+    virtual double evaluate_deriv(double) = 0;
+
+    virtual void update(vector<double>, vector<double>) = 0;
 };
 
-class gsl_interp_1d: public interp_1d
+class gsl_loglog_interp_1d: public interp_1d
 {
 private:
     int mem_index;
     vector<double> x_data, y_data;
 
-    gsl_interp_1d(): mem_index{set_trivial_spline("gsl_interp_1d")} {};
-
 public:
-    gsl_interp_1d(vector<double>, vector<double>);
-    gsl_interp_1d(vector<double>, function<double(double)>);
-    gsl_interp_1d(double, double, int, function<double(double)>);
-    ~gsl_interp_1d() { free_spline_JC(mem_index); }
+    gsl_loglog_interp_1d(): mem_index{set_trivial_spline("gsl_loglog_interp_1d")} {};
+    gsl_loglog_interp_1d(vector<double>, vector<double>);
+    gsl_loglog_interp_1d(vector<double>, function<double(double)>);
+    gsl_loglog_interp_1d(double, double, int, function<double(double)>);
+    ~gsl_loglog_interp_1d() { free_spline_JC(mem_index); }
 
     double evaluate(double);
+    double evaluate_deriv(double);
+
+    void update(vector<double>, vector<double>);
+};
+
+class gsl_loglin_interp_1d: public interp_1d
+{
+private:
+    int mem_index;
+    vector<double> x_data, y_data;
+
+public:
+    gsl_loglin_interp_1d(): mem_index{set_trivial_spline("gsl_loglin_interp_1d")} {};
+    gsl_loglin_interp_1d(vector<double>, vector<double>);
+    gsl_loglin_interp_1d(vector<double>, function<double(double)>);
+    gsl_loglin_interp_1d(double, double, int, function<double(double)>);
+    ~gsl_loglin_interp_1d() { free_spline_JC(mem_index); }
+
+    double evaluate(double);
+    double evaluate_deriv(double);
+
+    void update(vector<double>, vector<double>);
+    void update(vector<double>, function<double(double)>);
+    void update(double, double, int, function<double(double)>);
+
+};
+
+class gsl_linlog_interp_1d: public interp_1d
+{
+private:
+    int mem_index;
+    vector<double> x_data, y_data;
+
+public:
+    gsl_linlog_interp_1d(): mem_index{set_trivial_spline("gsl_linlog_interp_1d")} {};
+    gsl_linlog_interp_1d(vector<double>, vector<double>);
+    gsl_linlog_interp_1d(vector<double>, function<double(double)>);
+    gsl_linlog_interp_1d(double, double, int, function<double(double)>);
+    ~gsl_linlog_interp_1d() { free_spline_JC(mem_index); }
+
+    double evaluate(double);
+    double evaluate_deriv(double);
+
+    void update(vector<double>, vector<double>);
+};
+
+class gsl_linlin_interp_1d: public interp_1d
+{
+private:
+    int mem_index;
+    vector<double> x_data, y_data;
+
+public:
+    gsl_linlin_interp_1d(): mem_index{set_trivial_spline("gsl_linlin_interp_1d")} {};
+    gsl_linlin_interp_1d(vector<double>, vector<double>);
+    gsl_linlin_interp_1d(vector<double>, function<double(double)>);
+    gsl_linlin_interp_1d(double, double, int, function<double(double)>);
+    ~gsl_linlin_interp_1d() { free_spline_JC(mem_index); }
+
+    double evaluate(double);
+    double evaluate_deriv(double);
+
+    void update(vector<double>, vector<double>);
 };
 
 // ========================================================================== //

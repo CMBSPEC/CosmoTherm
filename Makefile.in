@@ -7,7 +7,7 @@ CC= g++
 #===============================================================================
 # compiler flags
 #===============================================================================
-CXXFLAGS = -Wall -pedantic -O2 -std=c++11
+CXXFLAGS = -Wall -pedantic -O2 -std=c++17
 #CXXFLAGS = -Wall -pedantic -O2 -std=c++11 -fsanitize=undefined
 #CXXFLAGS = -Wall -pedantic -pg -O2
 #CXXFLAGS = -Wall -pedantic -g -O1

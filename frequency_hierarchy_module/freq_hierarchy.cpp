@@ -10,6 +10,8 @@
 #include <utility>
 #include <omp.h>
 
+#include <boost/math/special_functions/bessel.hpp>
+
 #include "freq_hierarchy.hpp"
 #include "spectral_shapes.hpp"
 #include "routines.h"
@@ -126,6 +128,26 @@ ostream& operator<<(ostream& os, const vector<double>& vec)
 }
 
 //============================================================================//
+// Bessel equations
+//============================================================================//
+double FH_j_ell(int ell, double k_delta_eta)
+{
+    return boost::math::sph_bessel(ell, k_delta_eta);
+}
+
+double FH_j_ell_10(int ell, double k_delta_eta)
+{
+    return -boost::math::sph_bessel(ell+1, k_delta_eta) + (double)ell/k_delta_eta*boost::math::sph_bessel(ell, k_delta_eta);
+}
+
+double FH_j_ell_20(int ell, double k_delta_eta)
+{
+    return boost::math::sph_bessel(ell+2, k_delta_eta)
+                        -(2.0+ell)/k_delta_eta*boost::math::sph_bessel(ell+1, k_delta_eta)
+                        +pow((double)ell/k_delta_eta, 2.0)*boost::math::sph_bessel(ell, k_delta_eta);
+}
+
+//============================================================================//
 // Freq_solver class
 //============================================================================//
 // ODE definition //
@@ -187,6 +209,109 @@ void Freq_solver::solve_system(const double& z_start, const double& z_end, const
     delete[] z_vals;
 
     return;
+}
+
+//============================================================================//
+// LOS integrator
+//============================================================================//
+FH_LOS_integrator::FH_LOS_integrator(vector<double> k_in, vector<double> z_in, vector<vector<bessel_moment>> grid_in, Cosmos* cosm_in):
+kvals{k_in}, zvals{z_in}, k_z_grid{grid_in}, cosm{cosm_in}
+{}
+
+FH_LOS_integrator::~FH_LOS_integrator()
+{
+    kvals.clear();
+    zvals.clear();
+    k_z_grid.clear();
+}
+
+double FH_LOS_integrator::j_ell(int ell, double k_delta_eta)
+{
+    return boost::math::sph_bessel(ell, k_delta_eta);
+}
+
+double FH_LOS_integrator::j_ell_10(int ell, double k_delta_eta)
+{
+    return -boost::math::sph_bessel(ell+1, k_delta_eta) + (double)ell/k_delta_eta*boost::math::sph_bessel(ell, k_delta_eta);
+}
+
+double FH_LOS_integrator::j_ell_20(int ell, double k_delta_eta)
+{
+    return boost::math::sph_bessel(ell+2, k_delta_eta)
+                        -(2.0+ell)/k_delta_eta*boost::math::sph_bessel(ell+1, k_delta_eta)
+                        +pow((double)ell/k_delta_eta, 2.0)*boost::math::sph_bessel(ell, k_delta_eta);
+}
+
+double FH_LOS_integrator::choose_zmin(int ell, double k)
+{
+    double rval = zvals[zvals.size()-1];
+    return rval;
+}
+
+double FH_LOS_integrator::choose_zmax(int ell, double k)
+{
+    double rval = zvals[0];
+    return rval;
+}
+
+void FH_LOS_integrator::integrate(int ell_min, int ell_max)
+{
+    for (int ell = ell_min; ell<=ell_max; ++ell)
+        integrate(ell);
+}
+
+void FH_LOS_integrator::integrate(int ell)
+{
+    auto cast_integrand = [](double lx, void* pars){ FH_LOS_integrator *d = (FH_LOS_integrator *)pars; return d->integrand(exp(lx)); };
+    vector<double> k_results;
+
+    for (int k_ind = 0; k_ind < (int)kvals.size(); ++k_ind)
+    {
+        double k = kvals[k_ind];
+        vector<double> bessel_1, bessel_2, bessel_3, bessel_4;
+        for (const auto& moments : k_z_grid[k_ind])
+        {
+            bessel_1.push_back(get<0>(moments));
+            bessel_2.push_back(get<1>(moments));
+            bessel_3.push_back(get<2>(moments));
+            bessel_4.push_back(get<3>(moments));
+        }
+        gsl_loglin_interp_1d interp_1(reverse(zvals), reverse(bessel_1));
+        gsl_loglin_interp_1d interp_2(reverse(zvals), reverse(bessel_2));
+        gsl_loglin_interp_1d interp_3(reverse(zvals), reverse(bessel_3));
+
+        double rval = 0.0;
+
+        double lzmin = log(choose_zmin(ell, k));
+        double lzmax = log(choose_zmax(ell, k));
+
+        //double lzmin = log(zvals[zvals.size()-1]), lzmax = log(zvals[0]);
+        double etaf = cosm->eta(0.0)/const_Mpc;
+
+        integrand = [&](double z) -> double { return -z*cosm->g_visi(z)*interp_1.evaluate(z)*j_ell(ell, k*(etaf-cosm->eta(z)/const_Mpc)); };
+        //rval += Integrate_using_Patterson_adaptive(lzmin, lzmax, 1.0e-4, 1.0e-20, cast_integrand, this);
+        rval += chebyshev_in_regs(lzmin, lzmax, 10, cast_integrand, this, 1,  1);
+
+        integrand = [&](double z) -> double { return -z*cosm->g_visi(z)*interp_2.evaluate(z)*j_ell_10(ell, k*(etaf-cosm->eta(z)/const_Mpc)); };
+        //rval += Integrate_using_Patterson_adaptive(lzmin, lzmax, 1.0e-4, 1.0e-20, cast_integrand, this);
+        rval += chebyshev_in_regs(lzmin, lzmax, 10, cast_integrand, this, 1,  1);
+
+        integrand = [&](double z) -> double { return -z*cosm->g_visi(z)*interp_3.evaluate(z)*j_ell_20(ell, k*(etaf-cosm->eta(z)/const_Mpc)); };
+        //rval += Integrate_using_Patterson_adaptive(lzmin, lzmax, 1.0e-4, 1.0e-20, cast_integrand, this);
+        rval += chebyshev_in_regs(lzmin, lzmax, 10, cast_integrand, this, 1,  1);
+
+        k_results.push_back(rval);
+    }
+
+    double lkmin = log(kvals[0]), lkmax = log(kvals[kvals.size()-1]);
+    gsl_loglin_interp_1d interp(kvals, k_results);
+    integrand = [&](double k) -> double { return pow(k, 3.0)*pow(interp.evaluate(k), 2.0); };
+    double rval = Integrate_using_Patterson_adaptive(lkmin, lkmax, 1.0e-4, 1.0e-20, cast_integrand, this);
+    //double rval = chebyshev_in_regs(lkmin, lkmax, 6, cast_integrand, this, 1,  1);
+
+    //final_values[ell] = 2.0/PI*rval;
+    final_values[ell] = (double)(ell*(ell+1))*rval;
+    cout << ell << ": " << final_values[ell] << endl;
 }
 
 //============================================================================//
@@ -252,6 +377,8 @@ void FH_sing_macro(Parameters_from_initfile* params, Cosmos* cosm)
         observers.push_back(new FH_state_file{solver, params->path + params->addname + "_state.dat"});
     if (params->FH.spectrum_file)
         observers.push_back(new FH_state_spectrum_observer{solver, params->path + params->addname});
+
+    //observers.push_back( new FH_late_time_integrator(cosm, params->FH.ksing, solver, 2.0e3, 1.0e1) );
 
     solver->solve_system(params->FH.zs, params->FH.ze, params->FH.zpts);
     delete solver;
@@ -372,4 +499,50 @@ void FH_finalstate_macro(Parameters_from_initfile* params, Cosmos* cosm)
 
     delete final_state_recorder;
     delete final_state_freq_recorder;
+}
+
+void FH_LOS_macro(Parameters_from_initfile* params, Cosmos* cosm)
+{
+    // Even spacing in logk space
+    vector<double> kvec(params->FH.kpts);
+    init_xarr(params->FH.kmin, params->FH.kmax, &kvec[0], params->FH.kpts, 1, 0);
+
+    vector<Freq_solver*> solvers;
+    vector<FH_late_time_integrator*> late_time_integrators;
+    //FH_LOS_observer los_obj(1.0e4, 1.0e1);
+    for (int i{}; i<params->FH.kpts; ++i)
+    {
+        solvers.push_back(new Freq_solver{create_ode_def(params, cosm, kvec[i])});
+        late_time_integrators.push_back( new FH_late_time_integrator(cosm, kvec[i], solvers[i], 2.0e3, 1.1e2) );
+        //los_obj.add_subject(solvers[i], kvec[i]);
+    }
+
+#ifdef OPENMP_ACTIVATED
+#pragma omp parallel for ordered default(none), schedule(dynamic,1), shared(cout, params, kvec, solvers)
+#endif
+    for (int i=0; i<(int)kvec.size(); i++)
+    {
+        if ((i+1)%100 == 0)
+            cout << i+1 << "/" << kvec.size() << endl;
+
+        solvers[i]->solve_system(params->FH.zs, params->FH.ze, params->FH.zpts);
+
+        delete solvers[i];
+    }
+
+    //kvec.clear();
+    solvers.clear();
+
+    for (int ell=1; ell<=2000; ell++)
+    {
+        vector<double> vals;
+        for (int i=0; i<(int)kvec.size(); i++)
+            vals.push_back(pow(late_time_integrators[i]->results.at(ell), 2.0));
+
+        gsl_loglin_interp_1d interp(kvec, vals);
+        auto integrand = [](double lk, void* p)->double{ gsl_loglin_interp_1d *d = (gsl_loglin_interp_1d *)p; return 2.0/PI*pow(exp(lk),3.0)*d->evaluate(exp(lk)); };
+        double C_TT_ell = chebyshev_in_regs(log(params->FH.kmin), log(params->FH.kmax), 10, integrand, &interp, 1, 1);
+        cout << ell << ": " << C_TT_ell << endl;
+    }
+
 }

@@ -447,8 +447,8 @@ int main(int narg, char *args[])
 
 #ifdef OPENMP_ACTIVATED
     //int numthreads=min(omp_get_max_threads(), 32);
-    //int numthreads=min(omp_get_max_threads(), 64);
-    int numthreads=min(omp_get_max_threads(), 128);
+    int numthreads=min(omp_get_max_threads(), 64);
+    //int numthreads=min(omp_get_max_threads(), 128);
     string str_numthreads=int_to_string(numthreads);
     system(("export OMP_NUM_THREADS="+str_numthreads).c_str());
     setenv("OMP_NUM_THREADS", str_numthreads.c_str(), true);
@@ -900,6 +900,13 @@ int main(int narg, char *args[])
 
         ofile.close();
 
+    }
+
+    else if(parameters.runmode=="Freq_hierarchy_LOS_test")
+    {
+        parameters.path+="FH.";
+        parameters.FH.show();
+        FH_LOS_macro(&parameters, &cosmos);
     }
 
     /*
