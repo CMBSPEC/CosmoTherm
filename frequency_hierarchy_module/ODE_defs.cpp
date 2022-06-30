@@ -224,6 +224,10 @@ void mu_aniso_system::def_ODE(int neq, double z, double* state, double *f, int c
 
 void mu_aniso_system::def_ODE_full(int, double z, double* state, double *f, int col)
 {
+    // JC: Note that currently we use -tau' for the Thomson terms but +tau' for the ysc terms
+
+    bg_quantities &bg=background;
+
     double Phi = state[index_phi];
     //double delta_dm = state[index_delta_dm];
     double vt_dm = state[index_v_dm];
@@ -244,61 +248,67 @@ void mu_aniso_system::def_ODE_full(int, double z, double* state, double *f, int 
 
     double mu_bg = state[index_mu_bg];
 
-    f[index_phi] = background.kappa*(background.del_rho_m0+4.0*background.del_rho_r0)-kv*kv*Phi;
-    f[index_phi] /= 3.0*background.Hc;
-    f[index_phi] += background.Hc*background.psi;
+    f[index_phi] = bg.kappa*(bg.del_rho_m0+4.0*bg.del_rho_r0)-kv*kv*Phi;
+    f[index_phi] /= 3.0*bg.Hc;
+    f[index_phi] += bg.Hc*bg.psi;
 
     f[index_delta_dm] = -3.0*f[index_phi] - kv*vt_dm;
-    f[index_v_dm] = kv*background.psi-background.Hc*vt_dm;
+    f[index_v_dm] = kv*bg.psi-bg.Hc*vt_dm;
 
     f[index_delta_b] = -3.0*f[index_phi] - kv*vt_b;
-    f[index_v_b] = kv*background.psi-background.Hc*vt_b+kv*background.sig_s2*delta_b+background.dtau_deta/background.R*(vt_b-3.0*Theta1);
+    f[index_v_b] = kv*bg.psi-bg.Hc*vt_b+kv*bg.sig_s2*delta_b+bg.dtau_deta/bg.R*(vt_b-3.0*Theta1);
 
     f[index_neutrino+0] = -f[index_phi] - kv*Nu1;
-    f[index_neutrino+1] = kv*(background.psi+Nu0-2.0*Nu2)/3.0;
+    f[index_neutrino+1] = kv*(bg.psi+Nu0-2.0*Nu2)/3.0;
 
     int l;
     for(l=2; l<n_neutrino-1; l++)
         f[index_neutrino+l] = kv/(2.0+1.0/l)*(state[index_neutrino+l-1]-(1.0+1.0/l)*state[index_neutrino+l+1]);
 
-    double Nulmaxp1 = (2.0*l+1.0)/kv/background.eta*state[index_neutrino+l]-state[index_neutrino+l-1];
+    double Nulmaxp1 = (2.0*l+1.0)/kv/bg.eta*state[index_neutrino+l]-state[index_neutrino+l-1];
     f[index_neutrino+l] = kv/(2.0+1.0/l)*(state[index_neutrino+l-1]-(1.0+1.0/l)*Nulmaxp1);
 
     f[index_theta+0] = -f[index_phi] - kv*Theta1;
-    f[index_theta+0] -= FH_constants::gamma_T*background.xc*(mu_0 + (delta_b + Theta0/2.0)*mu_bg)*background.dysc_deta;
-
-    f[index_theta+1] = kv*(background.psi+Theta0-2.0*Theta2)/3.0+background.dtau_deta*(Theta1-vt_b/3.0);
-    f[index_theta+2] = 0.4*kv*(Theta1-1.5*state[index_theta+3]) + 0.9*background.dtau_deta*Theta2;
+    f[index_theta+1] = kv*(bg.psi+Theta0-2.0*Theta2)/3.0+bg.dtau_deta*(Theta1-vt_b/3.0);
+    f[index_theta+2] = 0.4*kv*(Theta1-1.5*state[index_theta+3]) + 0.9*bg.dtau_deta*Theta2;
 
     for(l=3; l<n_theta-1; l++)
     {
         f[index_theta+l] = kv/(2.0+1.0/l)*(state[index_theta+l-1]-(1.0+1.0/l)*state[index_theta+l+1]);
-        f[index_theta+l] += background.dtau_deta*state[index_theta+l];
+        f[index_theta+l] += bg.dtau_deta*state[index_theta+l];
     }
 
-    f[index_theta+l] = kv*state[index_theta+l-1]-( (1.0+l)/background.eta-background.dtau_deta )*state[index_theta+l];
+    f[index_theta+l] = kv*state[index_theta+l-1]-( (1.0+l)/bg.eta-bg.dtau_deta )*state[index_theta+l];
+
+    //==========================================================================================
+    // spectral distortion interaction
+    //==========================================================================================
+    // effects from conversion mu --> Theta
+    f[index_theta+0] -= FH_constants::gamma_T*bg.xc*(mu_0 + (delta_b + Theta0/2.0)*mu_bg)*bg.dysc_deta;
 
     // mu_0
-    f[index_mu+0] += FH_constants::gamma_N*background.xc*(mu_0 + (delta_b + Theta0/2.0)*mu_bg)*background.dysc_deta;
+    f[index_mu+0] += FH_constants::gamma_N*bg.xc*(mu_0 + (delta_b + Theta0/2.0)*mu_bg)*bg.dysc_deta;
     f[index_mu+0] += -kv*mu_1 - 4.0*mu_bg*f[index_phi];
     // mu_1
-    f[index_mu+1] = kv/3.0*mu_0 - 2.0/3.0*kv*mu_2 + 4.0*mu_bg*kv/3.0*background.psi + background.dtau_deta*(mu_1 - 4.0*mu_bg*vt_b/3.0);
+    f[index_mu+1] = kv/3.0*mu_0 - 2.0/3.0*kv*mu_2 + 4.0*mu_bg*kv/3.0*bg.psi
+                  + bg.dtau_deta*(mu_1 - 4.0*mu_bg*vt_b/3.0);
     // mu_2
-    f[index_mu+2] = 2.0/5.0*kv*mu_1 - 3.0/5.0*kv*state[index_mu+3] + 9.0/10.0*background.dtau_deta*mu_2;
+    f[index_mu+2] = 2.0/5.0*kv*mu_1 - 3.0/5.0*kv*state[index_mu+3] + 9.0/10.0*bg.dtau_deta*mu_2;
     // mu_ell
     for (l=3; l<n_mu-1; l++)
     {
-        f[index_mu+l] = kv/(2.0 + 1.0/l)*(state[index_mu+l-1]-(1.0+1.0/l)*state[index_mu+l+1]);
-        f[index_mu+l] += background.dtau_deta*state[index_mu+l];
+        f[index_mu+l]  = kv/(2.0 + 1.0/l)*(state[index_mu+l-1]-(1.0+1.0/l)*state[index_mu+l+1]);
+        f[index_mu+l] += bg.dtau_deta*state[index_mu+l];
 
     }
-    //f[index_mu+l] = kv/(2.0 + 1.0/l)*state[index_mu+l-1] + background.dtau_deta*state[index_mu+l];
-    f[index_mu+l] = kv*state[index_mu+l-1]-( (1.0+l)/background.eta - background.dtau_deta )*state[index_mu+l];
+    //f[index_mu+l] = kv/(2.0 + 1.0/l)*state[index_mu+l-1] + bg.dtau_deta*state[index_mu+l];
+    f[index_mu+l] = kv*state[index_mu+l-1]-( (1.0+l)/bg.eta - bg.dtau_deta )*state[index_mu+l];
 
     // theta_bg
-    f[index_theta_bg] = FH_constants::gamma_T*background.dysc_deta*background.xc*mu_bg;
+    f[index_theta_bg] = FH_constants::gamma_T*bg.dysc_deta*bg.xc*mu_bg;
     // mu_bg
-    f[index_mu_bg] = -FH_constants::gamma_N*background.dysc_deta*background.xc*mu_bg + FH_constants::gamma_rho*heater->eval(z)/(-background.deta_dz);
+    f[index_mu_bg] = -FH_constants::gamma_N*bg.dysc_deta*bg.xc*mu_bg
+                     +FH_constants::gamma_rho*heater->eval(z)/(-bg.deta_dz);
 
     return;
 }
@@ -875,6 +885,10 @@ void yn_aniso_system::def_ODE(int neq, double z, double* state, double *f, int c
 
 void yn_aniso_system::def_ODE_full(int, double z, double* state, double *f, int col)
 {
+    // JC: Note that currently we use -tau' for the Thomson terms but +tau' for the ysc terms
+
+    bg_quantities &bg=background;
+
     double Phi = state[index_phi];
     //double delta_dm = state[index_delta_dm];
     double vt_dm = state[index_v_dm];
@@ -894,102 +908,116 @@ void yn_aniso_system::def_ODE_full(int, double z, double* state, double *f, int 
     double mu_bg = state[index_mu_bg];
     double theta_bg = state[index_theta_bg];
 
-    vector<double> SD_bg_monopole(yn_max+2);
+    vector<double> SD_bg_monopole(yn_max+2);    // JC: allocating memory takes extra time...
     vector<double> SD_pert_monopole(yn_max+2);
     for (int n{0}; n<yn_max+2; ++n)
     {
         SD_bg_monopole[n] = state[index_y_bg + n];
         SD_pert_monopole[n] = state[index_y + n*n_yn];
     }
+
     vector<double> Mb_y00 = M_dot_V(boost_matrix, SD_bg_monopole);
     vector<double> Mk_y00 = M_dot_V(homogeneous_matrix, SD_bg_monopole);
     vector<double> Mk_y10 = M_dot_V(homogeneous_matrix, SD_pert_monopole);
 
-    f[index_phi] += background.kappa*(background.del_rho_m0+4.0*background.del_rho_r0)-kv*kv*Phi;
-    f[index_phi] /= 3.0*background.Hc;
-    f[index_phi] += background.Hc*background.psi;
+    // JC: doing '+=' even for first call seems dangerous...
+    f[index_phi] += bg.kappa*(bg.del_rho_m0+4.0*bg.del_rho_r0)-kv*kv*Phi;
+    f[index_phi] /= 3.0*bg.Hc;
+    f[index_phi] += bg.Hc*bg.psi;
 
     f[index_delta_dm] += -3.0*f[index_phi] - kv*vt_dm;
-    f[index_v_dm] += kv*background.psi-background.Hc*vt_dm;
+    f[index_v_dm] += kv*bg.psi-bg.Hc*vt_dm;
 
     f[index_delta_b] += -3.0*f[index_phi] - kv*vt_b;
-    f[index_v_b] += kv*background.psi-background.Hc*vt_b+kv*background.sig_s2*delta_b+background.dtau_deta/background.R*(vt_b-3.0*Theta1);
+    f[index_v_b] += kv*bg.psi-bg.Hc*vt_b+kv*bg.sig_s2*delta_b+bg.dtau_deta/bg.R*(vt_b-3.0*Theta1);
 
     f[index_neutrino+0] += -f[index_phi] - kv*Nu1;
-    f[index_neutrino+1] += kv*(background.psi+Nu0-2.0*Nu2)/3.0;
+    f[index_neutrino+1] += kv*(bg.psi+Nu0-2.0*Nu2)/3.0;
 
     int l;
     for(l=2; l<n_neutrino-1; l++)
         f[index_neutrino+l] += kv/(2.0+1.0/l)*(state[index_neutrino+l-1]-(1.0+1.0/l)*state[index_neutrino+l+1]);
 
-    double Nulmaxp1 = (2.0*l+1.0)/kv/background.eta*state[index_neutrino+l]-state[index_neutrino+l-1];
+    double Nulmaxp1 = (2.0*l+1.0)/kv/bg.eta*state[index_neutrino+l]-state[index_neutrino+l-1];
     f[index_neutrino+l] += kv/(2.0+1.0/l)*(state[index_neutrino+l-1]-(1.0+1.0/l)*Nulmaxp1);
 
     // Regular propagation effects
     f[index_theta+0] += -f[index_phi] - kv*Theta1;
-    f[index_theta+1] += kv*(background.psi+Theta0-2.0*Theta2)/3.0+background.dtau_deta*(Theta1-vt_b/3.0);
-    f[index_theta+2] += 0.4*kv*(Theta1-1.5*state[index_theta+3]) + 0.9*background.dtau_deta*Theta2;
+    f[index_theta+1] += kv*(bg.psi+Theta0-2.0*Theta2)/3.0+bg.dtau_deta*(Theta1-vt_b/3.0);
+    f[index_theta+2] += 0.4*kv*(Theta1-1.5*state[index_theta+3]) + 0.9*bg.dtau_deta*Theta2;
 
     for(l=3; l<n_theta-1; l++)
     {
         f[index_theta+l] += kv/(2.0+1.0/l)*(state[index_theta+l-1]-(1.0+1.0/l)*state[index_theta+l+1]);
-        f[index_theta+l] += background.dtau_deta*state[index_theta+l];
+        f[index_theta+l] += bg.dtau_deta*state[index_theta+l];
     }
 
-    f[index_theta+l] += kv*state[index_theta+l-1]-( (1.0+l)/background.eta-background.dtau_deta )*state[index_theta+l];
+    f[index_theta+l] += kv*state[index_theta+l-1]-( (1.0+l)/bg.eta-bg.dtau_deta )*state[index_theta+l];
 
+    //===========================================================================
     // SD equations
+    //===========================================================================
+    // inhomogeneous part
+    //---------------------------------------------------------------------------
     for (int index{0}; index<yn_max+2; ++index)
     {
         int SD_index = index_y + index*n_yn;
+
         // Regular propagation
         f[SD_index+0] += -kv*state[SD_index+1];
-        f[SD_index+1] += kv/3.0*state[SD_index+0] - 2.0/3.0*kv*state[SD_index+2];
+        f[SD_index+1] += 1.0/3.0*kv*state[SD_index+0] - 2.0/3.0*kv*state[SD_index+2];
         f[SD_index+2] += 2.0/5.0*kv*state[SD_index+1] - 3.0/5.0*kv*state[SD_index+3];
+
         // Thompson terms
-        f[SD_index+1] += background.dtau_deta*state[SD_index+1];
-        f[SD_index+2] += 9.0/10.0*background.dtau_deta*state[SD_index+2];
+        f[SD_index+1] += bg.dtau_deta*state[SD_index+1];
+        f[SD_index+2] += 9.0/10.0*bg.dtau_deta*state[SD_index+2];
+
         // Higher multipoles
         for (l=3; l<n_yn-1; ++l)
         {
             f[SD_index+l] += kv/(2.0 + 1.0/l)*(state[SD_index+l-1]-(1.0+1.0/l)*state[SD_index+l+1]);
-            f[SD_index+l] += background.dtau_deta*state[SD_index+l];
+            f[SD_index+l] += bg.dtau_deta*state[SD_index+l];
         }
-        // Safe tuncate of hierarchy
-        f[SD_index+l] += kv*state[SD_index+l-1]-( (1.0+l)/background.eta - background.dtau_deta )*state[SD_index+l];
+
+        // Safe truncation of hierarchy
+        f[SD_index+l] += kv*state[SD_index+l-1]-( (1.0+l)/bg.eta - bg.dtau_deta )*state[SD_index+l];
 
         // Komp matrices
-        f[SD_index+0] += background.dysc_deta*Mk_y10[index];
-        f[SD_index+0] += background.dysc_deta*delta_b*Mk_y00[index];
+        f[SD_index+0] += bg.dysc_deta*Mk_y10[index];
+        f[SD_index+0] += bg.dysc_deta*delta_b*Mk_y00[index];
+
         // Boost matrix + Potentials
         f[SD_index+0] += -Mb_y00[index]*f[index_phi];
-        f[SD_index+1] += kv/3.0*Mb_y00[index]*background.psi;
+        f[SD_index+1] +=  Mb_y00[index]*kv/3.0*bg.psi;
+
         // Boost matrix + velocity
-        f[SD_index+1] += -background.dtau_deta*Mb_y00[index]*vt_b/3.0;
+        f[SD_index+1] += -bg.dtau_deta*Mb_y00[index]*vt_b/3.0;
     }
 
     // Effects of D^(0) + D^(1) (photon injection, BR and DC physics)
-    f[index_mu+0] += -background.dysc_deta*FH_constants::gamma_N*background.xc*(mu_0 + (delta_b + Theta0/2.0)*mu_bg);
-    f[index_theta+0] += background.dysc_deta*FH_constants::gamma_T*background.xc*(mu_0 + (delta_b + Theta0/2.0)*mu_bg);
+    f[index_mu   +0] -= bg.dysc_deta*FH_constants::gamma_N*bg.xc*(mu_0 + (delta_b + Theta0/2.0)*mu_bg);
+    f[index_theta+0] += bg.dysc_deta*FH_constants::gamma_T*bg.xc*(mu_0 + (delta_b + Theta0/2.0)*mu_bg);
 
     // Boosting theta_bg
     f[index_theta+0] += -3.0*theta_bg*f[index_phi];
-    f[index_theta+1] += 3.0*theta_bg*kv/3.0*background.psi - background.dtau_deta*3.0*theta_bg*vt_b/3.0;
-    f[index_y+0] += -theta_bg*f[index_phi];
-    f[index_y+1] += theta_bg*kv/3.0*background.psi - background.dtau_deta*theta_bg*vt_b/3.0;
+    f[index_theta+1] +=  3.0*theta_bg*kv/3.0*bg.psi - bg.dtau_deta*3.0*theta_bg*vt_b/3.0;
 
-    //==================//
-    // Homogeneous part //
-    //==================//
+    f[index_y+0] += -theta_bg*f[index_phi];
+    f[index_y+1] +=  theta_bg*kv/3.0*bg.psi - bg.dtau_deta*theta_bg*vt_b/3.0;
+
+    //---------------------------------------------------------------------------
+    // Homogeneous part
+    //---------------------------------------------------------------------------
+    // Kompaneets terms
     for (int i{0}; i<yn_max+2; ++i)
-        f[i+index_y_bg] += background.dysc_deta*Mk_y00[i];
+        f[i+index_y_bg] += bg.dysc_deta*Mk_y00[i];
 
     // Heating
-    f[index_y_bg] += heater->eval(z)/(-background.deta_dz)/4.0;
+    f[index_y_bg] += heater->eval(z)/(-bg.deta_dz)/4.0;
 
     // Background D^(0) vector (photon injection, BR and DC physics)
-    f[index_mu_bg] -= background.dysc_deta*FH_constants::gamma_N*background.xc*mu_bg;
-    f[index_theta_bg] += background.dysc_deta*FH_constants::gamma_T*background.xc*mu_bg;
+    f[index_mu_bg   ] -= bg.dysc_deta*FH_constants::gamma_N*bg.xc*mu_bg;
+    f[index_theta_bg] += bg.dysc_deta*FH_constants::gamma_T*bg.xc*mu_bg;
 
     return;
 }
@@ -997,7 +1025,7 @@ void yn_aniso_system::def_ODE_full(int, double z, double* state, double *f, int 
 void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int col)
 {
     double mu_bg    = state[index_mu_bg];
-    double theta_bg    = state[index_theta_bg];
+    double theta_bg = state[index_theta_bg];
     double phi      = state[index_phi];
     double delta_b  = state[index_delta_b];
     double v_b      = state[index_v_b];
@@ -1008,6 +1036,7 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
     vector<double> SD_pert_monopole(yn_max+2);
     vector<double> SD_bg_monopole_PDE(yn_max+2);
     vector<double> SD_pert_monopole_PDE(yn_max+2);
+
     for (int n{0}; n<yn_max+2; ++n)
     {
         SD_bg_monopole[n] = state[index_y_bg + n];
@@ -1015,13 +1044,13 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         SD_bg_monopole_PDE[n] = (col < 0) ? state[index_y_bg + n]  : (col == index_y_bg + n) ? 1.0  : 0.0;
         SD_pert_monopole_PDE[n] = (col < 0) ? state[index_y + n*n_yn]  : (col == index_y + n*n_yn) ? 1.0  : 0.0;
     }
+
     vector<double> Mb_y00 = M_dot_V(boost_matrix, SD_bg_monopole);
     vector<double> Mk_y00 = M_dot_V(homogeneous_matrix, SD_bg_monopole);
     vector<double> Mk_y10 = M_dot_V(homogeneous_matrix, SD_pert_monopole);
     vector<double> Mb_y00_PDE = M_dot_V(boost_matrix, SD_bg_monopole_PDE);
     vector<double> Mk_y00_PDE = M_dot_V(homogeneous_matrix, SD_bg_monopole_PDE);
     vector<double> Mk_y10_PDE = M_dot_V(homogeneous_matrix, SD_pert_monopole_PDE);
-
 
     if(col==index_phi)
     {

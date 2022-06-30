@@ -12,7 +12,9 @@
 #include <fstream>
 #include <cmath>
 #include <gsl/gsl_sf_bessel.h>
+#ifdef OPENMP_ACTIVATED
 #include <omp.h>
+#endif
 
 #include "global_variables.h"
 #include "ODE_solver.h"
@@ -1060,7 +1062,11 @@ void GW_today_macro(GW_macro_args args)
     vector<double> h_damp_vec(args.kpts);
     vector<double> hprime_damp_vec(args.kpts);
 
-    GW_evol* GW_solvers = new GW_evol[omp_get_max_threads()];
+    int nthreads=1, thread_num=0;
+#ifdef OPENMP_ACTIVATED
+    nthreads=omp_get_max_threads();
+#endif
+    vector<GW_evol> GW_solvers(nthreads);
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for ordered default(none), schedule(dynamic,1), \
@@ -1071,7 +1077,10 @@ void GW_today_macro(GW_macro_args args)
         if ((i+1)%100 == 0)
             cout << i+1 << "/" << kvec.size() << endl;
 
-        GW_evol* GW_obj = &GW_solvers[omp_get_thread_num()];
+#ifdef OPENMP_ACTIVATED
+        thread_num=omp_get_thread_num();
+#endif
+        GW_evol* GW_obj = &GW_solvers[thread_num];
 
         GW_obj->include_gstar = args.gstar;
         GW_obj->set_precision_damping_params(args.precision_damping);
@@ -1084,7 +1093,8 @@ void GW_today_macro(GW_macro_args args)
         h_damp_vec[i] = GW_obj->h_vals[args.zpts-1];
         hprime_damp_vec[i] = GW_obj->hprime_vals[args.zpts-1];
     }
-    delete[] GW_solvers;
+
+    GW_solvers.clear();
 
     ofstream ofile;
     string fname = args.path + args.addname + ".dat";
@@ -1134,7 +1144,11 @@ void GW_today_env_macro(GW_macro_args args)
     vector<double> h_damp_vec(args.kpts);
     vector<double> hprime_damp_vec(args.kpts);
 
-    GW_evol* GW_solvers = new GW_evol[omp_get_max_threads()];
+    int nthreads=1, thread_num=0;
+#ifdef OPENMP_ACTIVATED
+    nthreads=omp_get_max_threads();
+#endif
+    vector<GW_evol> GW_solvers(nthreads);
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for ordered default(none), schedule(dynamic,1), \
@@ -1145,7 +1159,11 @@ void GW_today_env_macro(GW_macro_args args)
         if ((i+1)%100 == 0)
             cout << i+1 << "/" << kvec.size() << endl;
 
-        GW_evol* GW_obj = &GW_solvers[omp_get_thread_num()];
+#ifdef OPENMP_ACTIVATED
+        thread_num=omp_get_thread_num();
+#endif
+        GW_evol* GW_obj = &GW_solvers[thread_num];
+
         GW_obj->init(*args.cosm, args.zpts, kvec[i], 0.001/kvec[i], min(args.cosm->eta(0.0)/const_Mpc + 24.0*PI/kvec[i], 18000));
         GW_obj->solve_till_convergence();
 
@@ -1161,7 +1179,8 @@ void GW_today_env_macro(GW_macro_args args)
         GW_obj->set_envelope_spline(GW_obj->hprime_vals);
         hprime_damp_vec[i] = exp(calc_spline_JC(log(GW_obj->get_eta(1.0)), GW_obj->mem_index_envelope));
     }
-    delete[] GW_solvers;
+
+    GW_solvers.clear();
 
     ofstream ofile;
     string fname = args.path + args.addname + ".dat";
@@ -1208,7 +1227,11 @@ void GW_grid_macro(GW_macro_args args)
     vector<double> kvec(args.kpts);
     init_xarr(args.kmin, args.kmax, &kvec[0], args.kpts, 1, 0);
 
-    GW_evol* GW_solvers = new GW_evol[omp_get_max_threads()];
+    int nthreads=1, thread_num=0;
+#ifdef OPENMP_ACTIVATED
+    nthreads=omp_get_max_threads();
+#endif
+    vector<GW_evol> GW_solvers(nthreads);
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for ordered default(none), schedule(dynamic,1), shared(cout, args, kvec, GW_solvers)
@@ -1218,7 +1241,10 @@ void GW_grid_macro(GW_macro_args args)
         if ((i+1)%100 == 0)
             cout << i+1 << "/" << kvec.size() << endl;
 
-        GW_evol* GW_obj = &GW_solvers[omp_get_thread_num()];
+#ifdef OPENMP_ACTIVATED
+        thread_num=omp_get_thread_num();
+#endif
+        GW_evol* GW_obj = &GW_solvers[thread_num];
 
         GW_obj->include_gstar = args.gstar;
         GW_obj->set_precision_damping_params(args.precision_damping);
@@ -1228,7 +1254,8 @@ void GW_grid_macro(GW_macro_args args)
         GW_obj->write_reduced_output(args.path + "k" + int_to_string(i) + "." + args.addname);
         GW_obj->write_run_json(args.path + "k" + int_to_string(i) + "." + args.addname);
     }
-    delete[] GW_solvers;
+
+    GW_solvers.clear();
     kvec.clear();
 }
 
@@ -1245,7 +1272,11 @@ void GW_gstar_macro(GW_macro_args args)
     vector<double> gstar_on_free(args.kpts);
     vector<double> gstar_on_damped(args.kpts);
 
-    GW_evol* GW_solvers = new GW_evol[2*omp_get_max_threads()];
+    int nthreads=1, thread_num=0;
+#ifdef OPENMP_ACTIVATED
+    nthreads=omp_get_max_threads();
+#endif
+    vector<GW_evol> GW_solvers(2*nthreads);
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for ordered default(none), schedule(dynamic,1), \
@@ -1256,12 +1287,17 @@ void GW_gstar_macro(GW_macro_args args)
         if ((i+1)%100 == 0)
             cout << i+1 << "/" << kvec.size() << endl;
 
-        GW_evol* GW_obj_on = &GW_solvers[2*omp_get_thread_num()];
+#ifdef OPENMP_ACTIVATED
+        thread_num=omp_get_thread_num();
+#endif
+        GW_evol* GW_obj_on = &GW_solvers[2*thread_num];
+
         GW_obj_on->include_gstar = true;
         GW_obj_on->set_precision_damping_params(args.precision_damping);
         GW_obj_on->init(*args.cosm, args.zpts, kvec[i], 0.001/kvec[i], 107.0/kvec[i]);
 
-        GW_evol* GW_obj_off = &GW_solvers[2*omp_get_thread_num()+1];
+        GW_evol* GW_obj_off = &GW_solvers[2*thread_num+1];
+
         GW_obj_off->include_gstar = false;
         GW_obj_off->set_precision_damping_params(args.precision_damping);
         GW_obj_off->init(*args.cosm, args.zpts, kvec[i], 0.001/kvec[i], 107.0/kvec[i]);
@@ -1294,7 +1330,8 @@ void GW_gstar_macro(GW_macro_args args)
         GW_obj_on->set_envelope_spline(GW_obj_on->h_vals);
         gstar_on_damped[i] = exp(calc_spline_JC(log(GW_obj_on->get_eta(a_to_eval)), GW_obj_on->mem_index_envelope));
     }
-    delete[] GW_solvers;
+
+    GW_solvers.clear();
 
     ofstream ofile;
     string fname = args.path + args.addname + ".dat";
@@ -1349,7 +1386,11 @@ void GW_damping_width_macro(GW_macro_args args)
   cout << "Starting width " << 1.0*j/10.0 << endl;
   vector<double> D_vals(args.kpts);
 
-  GW_evol* GW_solvers = new GW_evol[omp_get_max_threads()];
+      int nthreads=1, thread_num=0;
+#ifdef OPENMP_ACTIVATED
+      nthreads=omp_get_max_threads();
+#endif
+      vector<GW_evol> GW_solvers(nthreads);
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for ordered default(none), schedule(dynamic,1), \
@@ -1359,7 +1400,10 @@ void GW_damping_width_macro(GW_macro_args args)
   {
       if ((i+1)%100 == 0) cout << i+1 << "/" << kvec.size() << endl;
 
-      GW_evol* GW_obj = &GW_solvers[omp_get_thread_num()];
+#ifdef OPENMP_ACTIVATED
+      thread_num=omp_get_thread_num();
+#endif
+      GW_evol* GW_obj = &GW_solvers[thread_num];
 
       GW_obj->include_gstar = args.gstar;
       GW_obj->set_precision_damping_params(args.precision_damping);
@@ -1369,7 +1413,8 @@ void GW_damping_width_macro(GW_macro_args args)
       GW_obj->solve_till_convergence();
       D_vals[i] = GW_obj->get_damping_factor();
   }
-  delete[] GW_solvers;
+
+  GW_solvers.clear();
 
   ofstream ofile;
   string fname = args.path + args.addname + int_to_string(j, 2) + ".dat";
@@ -1396,7 +1441,11 @@ void GW_fnu0_macro(GW_macro_args args)
 
     vector<double> D_vec(args.kpts);
 
-    GW_evol* GW_solvers = new GW_evol[omp_get_max_threads()];
+    int nthreads=1, thread_num=0;
+#ifdef OPENMP_ACTIVATED
+    nthreads=omp_get_max_threads();
+#endif
+    vector<GW_evol> GW_solvers(nthreads);
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for ordered default(none), schedule(dynamic,1), \
@@ -1407,7 +1456,10 @@ void GW_fnu0_macro(GW_macro_args args)
         if ((i+1)%100 == 0)
             cout << i+1 << "/" << fnu0_vec.size() << endl;
 
-        GW_evol* GW_obj = &GW_solvers[omp_get_thread_num()];
+#ifdef OPENMP_ACTIVATED
+        thread_num=omp_get_thread_num();
+#endif
+        GW_evol* GW_obj = &GW_solvers[thread_num];
 
         GW_obj->include_gstar = args.gstar;
         GW_obj->set_precision_damping_params(args.precision_damping);
@@ -1419,7 +1471,8 @@ void GW_fnu0_macro(GW_macro_args args)
         fnu0_vec[i] = GW_obj->f_nu_0;
         D_vec[i] = GW_obj->get_damping_factor();
     }
-    delete[] GW_solvers;
+
+    GW_solvers.clear();
 
     ofstream ofile;
     string fname = args.path + args.addname + ".dat";

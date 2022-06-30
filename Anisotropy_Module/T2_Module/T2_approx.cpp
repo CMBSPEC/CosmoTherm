@@ -204,9 +204,12 @@ void T2_approx::generate_WT_full_spline(int nk, int ndk, string fname)
     init_xarr(int_var.WT_kmin, int_var.WT_kmax, &kx[0], kx.size(), 1, 0);
     init_xarr(int_var.WT_dkmin, int_var.WT_dkmax, &dky[0], dky.size(), 1, 0);
 
-    Anisotropies* Aniso_solvers = new Anisotropies[omp_get_max_threads()];
-    for (int i=0; i<omp_get_max_threads(); i++)
-        Aniso_solvers[i].init(params, cosm_ptr);
+    int nthreads=1, thread_num=0;
+#ifdef OPENMP_ACTIVATED
+    nthreads=omp_get_max_threads();
+#endif
+    vector<Anisotropies> Aniso_solvers(nthreads);
+    for (int i=0; i<nthreads; i++) Aniso_solvers[i].init(params, cosm_ptr);
 
     for (size_t i=0; i<kx.size(); i++)
     {
@@ -233,7 +236,10 @@ void T2_approx::generate_WT_full_spline(int nk, int ndk, string fname)
 #endif
         for (size_t j=0; j<dky.size(); j++)
         {
-            Anisotropies* Aniso = &Aniso_solvers[omp_get_thread_num()];
+#ifdef OPENMP_ACTIVATED
+            thread_num=omp_get_thread_num();
+#endif
+            Anisotropies* Aniso = &Aniso_solvers[thread_num];
             Aniso->set_k(kx[i]*(1.0+dky[j]));
 
             vector<Aniso_solution_data> sol_data;
@@ -255,7 +261,8 @@ void T2_approx::generate_WT_full_spline(int nk, int ndk, string fname)
         WT_row.clear();
         cout << 100.0*(i+1)/kx.size() << "%" << endl;
     }
-    delete[] Aniso_solvers;
+
+    Aniso_solvers.clear();
 
     window = transpose_matrix(window);
     // [TODO] [TKITE] FIX THIS TRIVIAL OUTPUT
@@ -418,9 +425,12 @@ void T2_approx::generate_WT_stack_full(int nk, int ndk, int ndz, string folderna
     init_xarr(int_var.WT_dkmin, int_var.WT_dkmax, &dky[0], dky.size(), 1, 0);
     init_xarr(int_var.WT_zmin, int_var.WT_zmax, &zvals[0], zvals.size(), 1, 0);
 
-    Anisotropies* Aniso_solvers = new Anisotropies[omp_get_max_threads()];
-    for (int i=0; i<omp_get_max_threads(); i++)
-        Aniso_solvers[i].init(params, cosm_ptr);
+    int nthreads=1, thread_num=0;
+#ifdef OPENMP_ACTIVATED
+    nthreads=omp_get_max_threads();
+#endif
+    vector<Anisotropies> Aniso_solvers(nthreads);
+    for (int i=0; i<nthreads; i++) Aniso_solvers[i].init(params, cosm_ptr);
 
     for (size_t i=0; i<kx.size(); i++)
     {
@@ -445,7 +455,10 @@ void T2_approx::generate_WT_stack_full(int nk, int ndk, int ndz, string folderna
 #endif
         for (size_t j=0; j<dky.size(); j++)
         {
-            Anisotropies* Aniso = &Aniso_solvers[omp_get_thread_num()];
+#ifdef OPENMP_ACTIVATED
+            thread_num=omp_get_thread_num();
+#endif
+            Anisotropies* Aniso = &Aniso_solvers[thread_num];
             Aniso->set_k(kx[i]*(1.0+dky[j]));
 
             vector<Aniso_solution_data> sol_data;
@@ -466,7 +479,8 @@ void T2_approx::generate_WT_stack_full(int nk, int ndk, int ndz, string folderna
         }
         cout << 100.0*(i+1)/kx.size() << "%" << endl;
     }
-    delete[] Aniso_solvers;
+
+    Aniso_solvers.clear();
 
     for (size_t zz=0; zz<windows.size(); zz++)
     {

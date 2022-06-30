@@ -8,7 +8,9 @@
 #include <iomanip>
 #include <algorithm>
 #include <utility>
+#ifdef OPENMP_ACTIVATED
 #include <omp.h>
+#endif
 
 #include <boost/math/special_functions/bessel.hpp>
 
@@ -488,13 +490,14 @@ void FH_finalstate_macro(Parameters_from_initfile* params, Cosmos* cosm)
     #endif
     for (size_t i=0; i<pts; ++i)
     {
-        // Generalise this?
-        solvers[i]->solve_system(gauss_means[i]*(1.0+6.0*params->FH.relative_width_heat), gauss_means[i]*(1.0-6.0*params->FH.relative_width_heat), 5000);
+        // Generalise this? --> yes! JC
+        solvers[i]->solve_system(gauss_means[i]*(1.0+6.0*params->FH.relative_width_heat),
+                                 gauss_means[i]*(1.0-6.0*params->FH.relative_width_heat), 5000);
         solvers[i]->solve_system(gauss_means[i]*(1.0-6.0*params->FH.relative_width_heat), 250, 1000);
     }
 
-    for (size_t i{0}; i<pts; ++i)
-        delete solvers[i];
+    // Comment JC: I do not think you need to delete each. Clear does the job
+    for (size_t i{0}; i<pts; ++i) delete solvers[i];
     solvers.clear();
 
     delete final_state_recorder;
