@@ -87,7 +87,7 @@ mu_aniso_system::mu_aniso_system(Cosmos* cosm_ptr, double k_in, int n_nu_in, int
 FH_ODE_def{}, cosm{cosm_ptr}, k_Mpc{k_in}, kv{k_in/const_Mpc},
 n_neutrino{max(n_nu_in, 4)}, n_theta{max(n_th_in, 4)}, n_mu{max(n_mu_in, 4)}
 {
-    eta_spl = new gsl_interp_1d{1.0e-2, 1.0e15, 2500, [&](double z){return cosm->eta(z);}};
+    eta_spl = new gsl_loglog_interp_1d{1.0e-2, 1.0e15, 2500, [&](double z){return cosm->eta(z);}};
     set_indices();
 
     // Initialise the ODE_def parent class
@@ -727,7 +727,7 @@ FH_ODE_def{}, cosm{cosm_ptr}, k_Mpc{k_in}, kv{k_in/const_Mpc},
 yn_max{yn_max_in}, n_neutrino{max(n_nu_in, 4)},
 n_yn{max(n_yn_in, 4)}, n_mu{max(n_yn_in, 4)}, n_theta{max(n_th_in, 4)} // TODO mu ell?
 {
-    eta_spl = new gsl_interp_1d{1.0e-2, 1.0e15, 2500, [&](double z){return cosm->eta(z);}};
+    eta_spl = new gsl_loglog_interp_1d{1.0e-2, 1.0e15, 2500, [&](double z){return cosm->eta(z);}};
     set_indices();
 
     homogeneous_matrix = FH_read_matrix("frequency_hierarchy_module/matrices/Y" + to_string(yn_max) + "/MkF.dat");

@@ -13,10 +13,27 @@
 #include <fstream>
 #include <utility>
 #include <unordered_map>
+#include <functional>
 
 #include "Cosmos.h"
 #include "ODE_solver.h"
 #include "Anisotropies.hpp"
+
+//============================================================================//
+// Map utilities
+struct pair_hash
+{
+    template <class T1, class T2>
+    std::size_t operator() (const std::pair<T1, T2> &pair) const {
+        return std::hash<T1>()(pair.first) ^ std::hash<T2>()(pair.second);
+    }
+};
+
+template<class K, class V>
+bool is_in(const K& key, const unordered_map<K, V>& dict)
+{
+    return dict.find(key) != dict.end();
+}
 
 //============================================================================//
 // FH constants
@@ -36,6 +53,13 @@ namespace FH_constants
 
     const double gamma_T = gamma_N/gamma_rho/4.0;
 }
+
+//============================================================================//
+// Bessel equations
+//============================================================================//
+double FH_j_ell(int, double);
+double FH_j_ell_10(int, double);
+double FH_j_ell_20(int, double);
 
 //============================================================================//
 // Forward declarations
@@ -64,6 +88,7 @@ class Freq_solver;
 
 class FH_Subject;
 class FH_screen_update; class FH_state_file; class FH_finalstate_file; class FH_finalstate_spectrum;
+class FH_LOS_observer;
 
 //============================================================================//
 // Helper structure for Aniso solvers
@@ -223,7 +248,7 @@ private:
     int index_theta{-1}, index_neutrino{-1}, index_mu{-1};
     int index_theta_bg{-1}, index_mu_bg{-1};
 
-    gsl_interp_1d* eta_spl;
+    gsl_loglog_interp_1d* eta_spl;
 
     void set_indices();
 
@@ -260,7 +285,7 @@ private:
     int index_theta{-1}, index_neutrino{-1}, index_mu{-1}, index_y{-1};
     int index_y_bg{-1}, index_theta_bg{-1}, index_mu_bg{-1};
 
-    gsl_interp_1d* eta_spl;
+    gsl_loglog_interp_1d* eta_spl;
 
     vector<vector<double>> homogeneous_matrix, komp_matrix, boost_matrix;
 
@@ -441,6 +466,113 @@ public:
     void update(size_t, const FH_events&);
 };
 
+class FH_LOS_observer: public FH_Observer
+{
+private:
+    using bessel_moment = tuple<double, double, double, double>;
+
+    double zmax{1.0e+90}, zmin{-1.0};
+
+    unordered_map<size_t, Freq_solver*> subjects;
+    unordered_map<size_t, double> k_vals;
+    vector<double> z_vals;
+    unordered_map<size_t, vector<bessel_moment>> solver_data;
+
+    size_t main_solver;
+
+    void build_functions(unordered_map<string, int>);
+    function<double(vector<double>)> moment_1, moment_2, moment_3, moment_4;
+
+public:
+    FH_LOS_observer();
+    FH_LOS_observer(double, double);
+    ~FH_LOS_observer();
+
+    void add_subject(Freq_solver*, const double&);
+
+    void update(size_t, const FH_events&);
+
+    void debug();
+    tuple< vector<double>, vector<double>, vector<vector<tuple<double, double, double, double>>> > get_k_z_grid();
+};
+
+class FH_late_time_integrator: public FH_Observer
+{
+private:
+    Cosmos* cosm;
+    Freq_solver* subject;
+    bool connected;
+    vector<vector<double>> data;
+
+    double k_Mpc, kv;
+    double zmax{1.0e+90}, zmin{-1.0};
+
+    unordered_map<string, int> index_map{};
+    int yn_max{-1};
+
+    double etaf;
+    gsl_loglin_interp_1d eta_interp{};
+    gsl_loglin_interp_1d tau_interp{};
+    gsl_loglin_interp_1d dtau_dz_interp{};
+    gsl_loglin_interp_1d phi_interp{};
+    gsl_loglin_interp_1d psi_interp{};
+    gsl_loglin_interp_1d beta_interp{};
+    gsl_loglin_interp_1d b0_interp{};
+    gsl_loglin_interp_1d y0_interp{};
+    gsl_loglin_interp_1d y2_interp{};
+
+    double g_visi(double);
+
+    double moment_1(double);
+    double moment_2(double);
+    double moment_3(double);
+
+    function<double(double)> integrand;
+
+    void build_data_extraction(const unordered_map<string, int>&);
+    function<vector<double>(const vector<double>&)> data_extraction;
+
+    void build_interps();
+    void integrate();
+
+public:
+    FH_late_time_integrator(Cosmos*, double, Freq_solver*, double, double);
+    ~FH_late_time_integrator();
+
+    unordered_map<int, double> results;
+    void update(size_t, const FH_events&);
+};
+
+//============================================================================//
+// LOS integrator
+class FH_LOS_integrator
+{
+private:
+    using bessel_moment = tuple<double, double, double, double>;
+    vector<double> kvals, zvals;
+    vector<vector<bessel_moment>> k_z_grid;
+    Cosmos* cosm;
+
+    unordered_map<int, double> final_values;
+
+    function<double(double)> integrand;
+
+    double j_ell(int, double);
+    double j_ell_10(int, double);
+    double j_ell_20(int, double);
+
+    double choose_zmin(int, double);
+    double choose_zmax(int, double);
+
+public:
+    FH_LOS_integrator(vector<double>, vector<double>, vector<vector<bessel_moment>>, Cosmos*);
+    ~FH_LOS_integrator();
+
+    void integrate(int);
+    void integrate(int, int);
+};
+
+
 //============================================================================//
 // FH macro runs
 Heating_function* create_heating_function(Parameters_from_initfile*, Cosmos*);
@@ -453,3 +585,5 @@ void FH_finalstate_macro(Parameters_from_initfile* params, Cosmos* cosm);
 void FH_sing_macro(Parameters_from_initfile*, Cosmos*);
 
 void FH_batch_macro(Parameters_from_initfile*, Cosmos*);
+
+void FH_LOS_macro(Parameters_from_initfile*, Cosmos*);
