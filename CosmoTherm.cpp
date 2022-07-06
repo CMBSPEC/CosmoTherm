@@ -674,13 +674,16 @@ int main(int narg, char *args[])
         vector<double> mu_window(kvals.size());
         vector<double> T_window(kvals.size());
 
-        Anisotropies* Aniso_solvers = new Anisotropies[omp_get_max_threads()];
-        for (int i=0; i<omp_get_max_threads(); i++)
+        int nthreads=1, thread_num=0;
+#ifdef OPENMP_ACTIVATED
+        nthreads=omp_get_max_threads();
+#endif
+        vector<Anisotropies> Aniso_solvers(nthreads);
+        for (int i=0; i<nthreads; i++)
         {
             Aniso_solvers[i].init(&parameters, &cosmos);
             Aniso_solvers[i].set_power_spectrum(0.96, 0.0, 0.05, 1.0);
         }
-
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for default(none), schedule(guided), \
@@ -688,7 +691,10 @@ int main(int narg, char *args[])
 #endif
             for (size_t i=0; i<kvals.size(); i++)
             {
-                Anisotropies* Aniso = &Aniso_solvers[omp_get_thread_num()];
+#ifdef OPENMP_ACTIVATED
+                thread_num=omp_get_thread_num();
+#endif
+                Anisotropies* Aniso = &Aniso_solvers[thread_num];
                 Aniso->set_k(kvals[i]);
 
                 vector<double> zvec;
@@ -706,7 +712,7 @@ int main(int narg, char *args[])
                 delete output_controller;
     	}
 
-        delete[] Aniso_solvers;
+        Aniso_solvers.clear();
 
         ofstream ofile;
         string fname = parameters.path + parameters.addname + ".dat";

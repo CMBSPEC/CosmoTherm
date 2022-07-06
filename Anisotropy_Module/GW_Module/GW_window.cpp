@@ -13,7 +13,9 @@
 #include <cmath>
 #include <limits.h>
 #include <vector>
+#ifdef OPENMP_ACTIVATED
 #include <omp.h>
+#endif
 
 //==================================================================================================
 // required libs
@@ -122,7 +124,11 @@ double Th_func_heat_nu(double eta, double k)
 */
 ///*
     double rval;
-    GW_evol* GW_obj = &GW_solvers[omp_get_thread_num()];
+    
+#ifdef OPENMP_ACTIVATED
+    thread_num=omp_get_thread_num();
+#endif
+    GW_evol* GW_obj = &GW_solvers[thread_num];
 
     GW_obj->init(cosmos, 2000, k, min(0.1/k, 0.1*eta), eta);
     //GW_obj->init(cosmos, 50000, k);
@@ -168,7 +174,11 @@ double GW_window(double k, double z_min, double z_max)
     D.k = k;
 
     ///*
-    //GW_evol* GW_obj = &GW_solvers[omp_get_thread_num()];
+#ifdef OPENMP_ACTIVATED
+    thread_num=omp_get_thread_num();
+#endif
+    //GW_evol* GW_obj = &GW_solvers[thread_num];
+    //
     //GW_obj->init(cosmos, 500000, k,
     //             min(0.1/k, 0.1*cosmos.eta(z_max)/const_Mpc),
     //             cosmos.eta(z_min)/const_Mpc);
@@ -215,7 +225,12 @@ void generate_GW_window()
     zarr[4] = 6.0e4;
 
     vector<vector<double> > output_data(knp);
-    GW_solvers = new GW_evol[omp_get_max_threads()];
+
+    int nthreads=1, thread_num=0;
+#ifdef OPENMP_ACTIVATED
+    nthreads=omp_get_max_threads();
+#endif
+    vector<GW_evol> GW_solvers(nthreads);
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for ordered schedule(dynamic,1)

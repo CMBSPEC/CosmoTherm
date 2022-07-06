@@ -8,7 +8,9 @@
 #include <iomanip>
 #include <algorithm>
 #include <utility>
+#ifdef OPENMP_ACTIVATED
 #include <omp.h>
+#endif
 
 #include "freq_hierarchy.hpp"
 #include "spectral_shapes.hpp"

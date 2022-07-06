@@ -1706,7 +1706,7 @@ double Aniso_solution_data::get_Theta_highell(size_t lowest_ell)
     if (Theta.size() < lowest_ell)
         return 0.0;
 
-    double rval;
+    double rval=0.0;
     for(size_t l=lowest_ell; l<Theta.size(); l++)
         rval += (2.0*l+1.0)*pow(Theta[l], 2.0);
     return rval;
@@ -2008,9 +2008,12 @@ vector<double> Aniso_integrated_controller::get_integrated_quantities(Aniso_solu
 
 void Aniso_integrated_controller::fill()
 {
-    Anisotropies* Aniso_solvers = new Anisotropies[omp_get_max_threads()];
-    for (int i=0; i<omp_get_max_threads(); i++)
-        Aniso_solvers[i].init(params, cosm_ptr);
+    int nthreads=1, thread_num=0;
+#ifdef OPENMP_ACTIVATED
+    nthreads=omp_get_max_threads();
+#endif
+    vector<Anisotropies> Aniso_solvers(nthreads);
+    for (int i=0; i<nthreads; i++) Aniso_solvers[i].init(params, cosm_ptr);
 
     int k_counter = 0;
 
@@ -2019,7 +2022,10 @@ void Aniso_integrated_controller::fill()
 #endif
         for (size_t i=0; i<IDk.kvals.size(); i++)
         {
-            Anisotropies* Aniso = &Aniso_solvers[omp_get_thread_num()];
+#ifdef OPENMP_ACTIVATED
+            thread_num=omp_get_thread_num();
+#endif
+            Anisotropies* Aniso = &Aniso_solvers[thread_num];
             Aniso->set_k(IDk.kvals[i]*const_Mpc);
 
             vector<Aniso_solution_data> solution_data;
@@ -2035,7 +2041,7 @@ void Aniso_integrated_controller::fill()
 	    }
 	}
 
-    delete[] Aniso_solvers;
+    Aniso_solvers.clear();
 }
 
 void Aniso_integrated_controller::set_power_spectrum(double ns_in, double nrun_in, double k0_in, double A_zeta_in)
@@ -2104,8 +2110,8 @@ void Aniso_integrated_controller::perform_z_integration()
         for (k_ind=0; k_ind<raw_vals.size(); k_ind++)
         {
             double temp_val;
-            int throw_away;
             /*
+            int throw_away;
             // Integarate using a lambda function, which passes in this object as optional void *pars
             Integrate_using_Chebyshev(log(zvec[zvec.size()-1]), log(zvec[0]), -8, 1.0, 1.0,
                                       [](double z_search, void *pars) -> double
