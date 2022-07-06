@@ -174,11 +174,11 @@ void mu_aniso_system::algebraic_update(double z, double* state)
     background.Hc = background.a*background.Hz/const_cl;
     background.kappa = FOURPI*const_G*pow(background.a/const_cl, 2.0);
     background.R = cosm->R_bg(z);
-    background.dtau_deta = -cosm->dtau_deta(z);
+    background.dtau_deta = cosm->dtau_deta(z);
     background.sig_s2 = pow(cosm->c_sb(z), 2.0);
     background.eta = eta_spl->evaluate(z);
     background.deta_dz = cosm->deta_dz(z);
-    background.dysc_deta = cosm->dtau_deta(z)*cosm->ThetaCMB(z);
+    background.dysc_deta = background.dtau_deta*cosm->ThetaCMB(z);
 
     background.rho_dm = cosm->rho_dm(z);
     background.rho_b = cosm->rho_baryon(z);
@@ -256,7 +256,7 @@ void mu_aniso_system::def_ODE_full(int, double z, double* state, double *f, int 
     f[index_v_dm] = kv*bg.psi-bg.Hc*vt_dm;
 
     f[index_delta_b] = -3.0*f[index_phi] - kv*vt_b;
-    f[index_v_b] = kv*bg.psi-bg.Hc*vt_b+kv*bg.sig_s2*delta_b+bg.dtau_deta/bg.R*(vt_b-3.0*Theta1);
+    f[index_v_b] = kv*bg.psi-bg.Hc*vt_b+kv*bg.sig_s2*delta_b-bg.dtau_deta/bg.R*(vt_b-3.0*Theta1);
 
     f[index_neutrino+0] = -f[index_phi] - kv*Nu1;
     f[index_neutrino+1] = kv*(bg.psi+Nu0-2.0*Nu2)/3.0;
@@ -269,16 +269,16 @@ void mu_aniso_system::def_ODE_full(int, double z, double* state, double *f, int 
     f[index_neutrino+l] = kv/(2.0+1.0/l)*(state[index_neutrino+l-1]-(1.0+1.0/l)*Nulmaxp1);
 
     f[index_theta+0] = -f[index_phi] - kv*Theta1;
-    f[index_theta+1] = kv*(bg.psi+Theta0-2.0*Theta2)/3.0+bg.dtau_deta*(Theta1-vt_b/3.0);
-    f[index_theta+2] = 0.4*kv*(Theta1-1.5*state[index_theta+3]) + 0.9*bg.dtau_deta*Theta2;
+    f[index_theta+1] = kv*(bg.psi+Theta0-2.0*Theta2)/3.0-bg.dtau_deta*(Theta1-vt_b/3.0);
+    f[index_theta+2] = 0.4*kv*(Theta1-1.5*state[index_theta+3]) - 0.9*bg.dtau_deta*Theta2;
 
     for(l=3; l<n_theta-1; l++)
     {
         f[index_theta+l] = kv/(2.0+1.0/l)*(state[index_theta+l-1]-(1.0+1.0/l)*state[index_theta+l+1]);
-        f[index_theta+l] += bg.dtau_deta*state[index_theta+l];
+        f[index_theta+l] -= bg.dtau_deta*state[index_theta+l];
     }
 
-    f[index_theta+l] = kv*state[index_theta+l-1]-( (1.0+l)/bg.eta-bg.dtau_deta )*state[index_theta+l];
+    f[index_theta+l] = kv*state[index_theta+l-1]-( (1.0+l)/bg.eta+bg.dtau_deta )*state[index_theta+l];
 
     //==========================================================================================
     // spectral distortion interaction
@@ -291,18 +291,18 @@ void mu_aniso_system::def_ODE_full(int, double z, double* state, double *f, int 
     f[index_mu+0] += -kv*mu_1 - 4.0*mu_bg*f[index_phi];
     // mu_1
     f[index_mu+1] = kv/3.0*mu_0 - 2.0/3.0*kv*mu_2 + 4.0*mu_bg*kv/3.0*bg.psi
-                  + bg.dtau_deta*(mu_1 - 4.0*mu_bg*vt_b/3.0);
+                  - bg.dtau_deta*(mu_1 - 4.0*mu_bg*vt_b/3.0);
     // mu_2
-    f[index_mu+2] = 2.0/5.0*kv*mu_1 - 3.0/5.0*kv*state[index_mu+3] + 9.0/10.0*bg.dtau_deta*mu_2;
+    f[index_mu+2] = 2.0/5.0*kv*mu_1 - 3.0/5.0*kv*state[index_mu+3] - 9.0/10.0*bg.dtau_deta*mu_2;
     // mu_ell
     for (l=3; l<n_mu-1; l++)
     {
         f[index_mu+l]  = kv/(2.0 + 1.0/l)*(state[index_mu+l-1]-(1.0+1.0/l)*state[index_mu+l+1]);
-        f[index_mu+l] += bg.dtau_deta*state[index_mu+l];
+        f[index_mu+l] -= bg.dtau_deta*state[index_mu+l];
 
     }
-    //f[index_mu+l] = kv/(2.0 + 1.0/l)*state[index_mu+l-1] + bg.dtau_deta*state[index_mu+l];
-    f[index_mu+l] = kv*state[index_mu+l-1]-( (1.0+l)/bg.eta - bg.dtau_deta )*state[index_mu+l];
+    //f[index_mu+l] = kv/(2.0 + 1.0/l)*state[index_mu+l-1] - bg.dtau_deta*state[index_mu+l];
+    f[index_mu+l] = kv*state[index_mu+l-1]-( (1.0+l)/bg.eta + bg.dtau_deta )*state[index_mu+l];
 
     // theta_bg
     f[index_theta_bg] = FH_constants::gamma_T*bg.dysc_deta*bg.xc*mu_bg;
@@ -436,15 +436,15 @@ void mu_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         // baryon density and velocity
         //==========================================================================================
         f[index_delta_b] = -kv;
-        f[index_v_b] = -background.Hc+background.dtau_deta/background.R;
+        f[index_v_b] = -background.Hc-background.dtau_deta/background.R;
 
         //==========================================================================================
         // Photon moments
         //==========================================================================================
-        f[index_theta+1] = -background.dtau_deta/3.0;
+        f[index_theta+1] = background.dtau_deta/3.0;
 
         // d mu_1 / d v_b
-        f[index_mu+1] = -4.0*mu_bg*background.dtau_deta/3.0;
+        f[index_mu+1] = 4.0*mu_bg*background.dtau_deta/3.0;
     }
     else if(col==index_neutrino+0)
     {
@@ -582,13 +582,13 @@ void mu_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         //==========================================================================================
         // baryon density and velocity
         //==========================================================================================
-        f[index_v_b]=-3.0*background.dtau_deta/background.R;
+        f[index_v_b]=3.0*background.dtau_deta/background.R;
 
         //==========================================================================================
         // Photon moments
         //==========================================================================================
         f[index_theta+0]=-kv;
-        f[index_theta+1]=background.dtau_deta;
+        f[index_theta+1]=-background.dtau_deta;
         f[index_theta+2]=0.4*kv;
     }
     else if(col==index_theta+2)
@@ -623,7 +623,7 @@ void mu_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         //==========================================================================================
         f[index_theta+0]=-f[index_phi];
         f[index_theta+1]=kv*(Psi-2.0)/3.0;
-        f[index_theta+2]=0.9*background.dtau_deta;
+        f[index_theta+2]=-0.9*background.dtau_deta;
 
         f[index_theta+3] =kv/(2.0+1.0/3.0);
 
@@ -641,12 +641,12 @@ void mu_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         f[index_theta+l] =-(1.0+1.0/l)*kv/(2.0+1.0/l);
 
         l=col-index_theta;
-        f[index_theta+l]+=background.dtau_deta;
+        f[index_theta+l]-=background.dtau_deta;
 
         l=col-index_theta+1;
         if(index_theta+l<index_theta+n_theta) f[index_theta+l] =kv/(2.0+1.0/l);
 
-        if(col+1==index_theta+n_theta) f[col]=-(1.0+l)/background.eta+background.dtau_deta;
+        if(col+1==index_theta+n_theta) f[col]=-(1.0+l)/background.eta-background.dtau_deta;
         if(col+2==index_theta+n_theta) f[col+1]=kv;
     }
     // mu_0
@@ -665,7 +665,7 @@ void mu_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         // d mu_0 / d mu_1
         f[index_mu+0] = -kv;
         // d mu_1 / d mu_1
-        f[index_mu+1] = background.dtau_deta;
+        f[index_mu+1] = -background.dtau_deta;
         // d mu_2 / d mu_1
         f[index_mu+2] = 2.0/5.0*kv;
     }
@@ -675,7 +675,7 @@ void mu_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         // d mu_1 / d mu_2
         f[index_mu+1] = -2.0/3.0*kv;
         // d mu_2 / d mu_2
-        f[index_mu+2] = 9.0/10.0*background.dtau_deta;
+        f[index_mu+2] = -9.0/10.0*background.dtau_deta;
         // d mu_3 / d mu_2
         f[index_mu+3] = kv/(2.0+1.0/3.0);
     }
@@ -686,13 +686,13 @@ void mu_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         f[index_mu+l] = -(1.0+1.0/l)*kv/(2.0+1.0/l);
 
         l = col-index_mu;
-        f[index_mu+l] += background.dtau_deta;
+        f[index_mu+l] -= background.dtau_deta;
 
         l = col-index_mu+1;
         if (index_mu+l<index_mu+n_mu)
             f[index_mu+l] = kv/(2.0+1.0/l);
 
-        if(col+1 == index_mu+n_mu) f[col] =- (1.0+l)/background.eta + background.dtau_deta;
+        if(col+1 == index_mu+n_mu) f[col] =- (1.0+l)/background.eta - background.dtau_deta;
         if(col+2 == index_mu+n_mu) f[col+1] = kv;
     }
     else if(col==index_mu_bg)
@@ -709,7 +709,7 @@ void mu_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         // d mu_0 / d mu_bg
         f[index_mu+0] = - 4.0*phi_prime + background.dysc_deta*FH_constants::gamma_N*background.xc*(delta_b + theta_0/2.0);
         // d mu_1 / d mu_bg
-        f[index_mu+1] = + 4.0*kv/3.0*background.psi - background.dtau_deta*4.0*v_b/3.0;
+        f[index_mu+1] = + 4.0*kv/3.0*background.psi + background.dtau_deta*4.0*v_b/3.0;
 
     }
 
@@ -719,10 +719,13 @@ void mu_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
 //============================================================================//
 // yn aniso setup
 //============================================================================//
-yn_aniso_system::yn_aniso_system(Cosmos* cosm_ptr, double k_in, int n_nu_in, int n_yn_in, int n_mu_in, int n_th_in, int yn_max_in):
+yn_aniso_system::yn_aniso_system(Cosmos* cosm_ptr, double k_in,
+                                 int n_nu_in, int n_yn_in,
+                                 int n_mu_in, int n_th_in,
+                                 int yn_max_in):
 FH_ODE_def{}, cosm{cosm_ptr}, k_Mpc{k_in}, kv{k_in/const_Mpc},
-yn_max{yn_max_in},
-n_neutrino{max(n_nu_in, 4)}, n_yn{max(n_yn_in, 4)}, n_mu{max(n_yn_in, 4)}, n_theta{max(n_th_in, 4)} // TODO mu ell?
+yn_max{yn_max_in}, n_neutrino{max(n_nu_in, 4)},
+n_yn{max(n_yn_in, 4)}, n_mu{max(n_yn_in, 4)}, n_theta{max(n_th_in, 4)} // TODO mu ell?
 {
     eta_spl = new gsl_interp_1d{1.0e-2, 1.0e15, 2500, [&](double z){return cosm->eta(z);}};
     set_indices();
@@ -794,42 +797,41 @@ void yn_aniso_system::set_adiabatic(double z)
     // Ma & Bertschinger -> C = 0.5
     double ktau = kv*eta_spl->evaluate(z);
     double R_Nu = cosm->R_Nu(z);
-    double psi = 10.0/(15.0+4.0*R_Nu);
-    double delta_g = -2.0*psi;
-    double theta_c = 1.0/2.0*ktau*psi;
     double A_zeta = 1.0;
 
-    for (int i{0}; i<number_eqs; ++i)
-        _state.y[i] = 0.0;
+    double psi = 10.0/(15.0+4.0*R_Nu)*A_zeta;
+    double delta_g = -2.0*psi;
+    double theta_c = 1.0/2.0*ktau*psi;
+
+    for (int i{0}; i<number_eqs; ++i) _state.y[i] = 0.0;
 
     // phi
-    _state.y[index_phi] = -(1.0+2.0/5.0*R_Nu)*psi*A_zeta;
+    _state.y[index_phi] = -(1.0+2.0/5.0*R_Nu)*psi;
     // delta_dm
-    _state.y[index_delta_dm] = 3.0/4.0*delta_g*A_zeta;
+    _state.y[index_delta_dm] = 3.0/4.0*delta_g;
     // v_dm
-    _state.y[index_v_dm] = theta_c*A_zeta;
+    _state.y[index_v_dm] = theta_c;
     // delta_b
-    _state.y[index_delta_b] = 3.0/4.0*delta_g*A_zeta;
+    _state.y[index_delta_b] = 3.0/4.0*delta_g;
     // v_b
-    _state.y[index_v_b] = theta_c*A_zeta;
+    _state.y[index_v_b] = theta_c;
 
     // neutrino_0
-    _state.y[index_neutrino+0] += delta_g/4.0*A_zeta;
+    _state.y[index_neutrino+0] += delta_g/4.0;
     // neutrino_1
-    _state.y[index_neutrino+1] += theta_c/3.0*A_zeta;
+    _state.y[index_neutrino+1] += theta_c/3.0;
     // neutrino_2
-    _state.y[index_neutrino+2] += ktau*theta_c/15.0*A_zeta;
+    _state.y[index_neutrino+2] += ktau*theta_c/15.0;
 
     // theta_0
-    _state.y[index_theta+0] = delta_g/4.0*A_zeta;
+    _state.y[index_theta+0] = delta_g/4.0;
     // theta_1
-    _state.y[index_theta+1] = theta_c/3.0*A_zeta;
+    _state.y[index_theta+1] = theta_c/3.0;
 }
 
 void yn_aniso_system::algebraic_update(double z, double* state)
 {
-    if(background.zv == z)
-        return;
+    if(background.zv == z) return;
 
     background.zv = z;
     background.Hz = cosm->H(z);
@@ -837,19 +839,19 @@ void yn_aniso_system::algebraic_update(double z, double* state)
     background.Hc = background.a*background.Hz/const_cl;
     background.kappa = FOURPI*const_G*pow(background.a/const_cl, 2.0);
     background.R = cosm->R_bg(z);
-    background.dtau_deta = -cosm->dtau_deta(z);
     background.sig_s2 = pow(cosm->c_sb(z), 2.0);
     background.eta = eta_spl->evaluate(z);
     background.deta_dz = cosm->deta_dz(z);
-    background.dysc_deta = cosm->dtau_deta(z)*cosm->ThetaCMB(z);
+    background.dtau_deta = cosm->dtau_deta(z);
+    background.dysc_deta = background.dtau_deta*cosm->ThetaCMB(z);
 
     background.rho_dm = cosm->rho_dm(z);
-    background.rho_b = cosm->rho_baryon(z);
-    background.rho_g = cosm->rho_gamma(z);
+    background.rho_b  = cosm->rho_baryon(z);
+    background.rho_g  = cosm->rho_gamma(z);
     background.rho_Nu = cosm->rho_Nu(z);
 
     background.TCMB = cosm->TCMB(z);
-    background.NH = cosm->NH(z);
+    background.NH   = cosm->NH(z);
 
     double phi      = state[index_phi];
     double delta_dm = state[index_delta_dm];
@@ -885,8 +887,6 @@ void yn_aniso_system::def_ODE(int neq, double z, double* state, double *f, int c
 
 void yn_aniso_system::def_ODE_full(int, double z, double* state, double *f, int col)
 {
-    // JC: Note that currently we use -tau' for the Thomson terms but +tau' for the ysc terms
-
     bg_quantities &bg=background;
 
     double Phi = state[index_phi];
@@ -910,6 +910,7 @@ void yn_aniso_system::def_ODE_full(int, double z, double* state, double *f, int 
 
     vector<double> SD_bg_monopole(yn_max+2);    // JC: allocating memory takes extra time...
     vector<double> SD_pert_monopole(yn_max+2);
+
     for (int n{0}; n<yn_max+2; ++n)
     {
         SD_bg_monopole[n] = state[index_y_bg + n];
@@ -929,7 +930,7 @@ void yn_aniso_system::def_ODE_full(int, double z, double* state, double *f, int 
     f[index_v_dm] += kv*bg.psi-bg.Hc*vt_dm;
 
     f[index_delta_b] += -3.0*f[index_phi] - kv*vt_b;
-    f[index_v_b] += kv*bg.psi-bg.Hc*vt_b+kv*bg.sig_s2*delta_b+bg.dtau_deta/bg.R*(vt_b-3.0*Theta1);
+    f[index_v_b] += kv*bg.psi-bg.Hc*vt_b+kv*bg.sig_s2*delta_b+bg.dtau_deta/bg.R*(3.0*Theta1-vt_b);
 
     f[index_neutrino+0] += -f[index_phi] - kv*Nu1;
     f[index_neutrino+1] += kv*(bg.psi+Nu0-2.0*Nu2)/3.0;
@@ -943,16 +944,16 @@ void yn_aniso_system::def_ODE_full(int, double z, double* state, double *f, int 
 
     // Regular propagation effects
     f[index_theta+0] += -f[index_phi] - kv*Theta1;
-    f[index_theta+1] += kv*(bg.psi+Theta0-2.0*Theta2)/3.0+bg.dtau_deta*(Theta1-vt_b/3.0);
-    f[index_theta+2] += 0.4*kv*(Theta1-1.5*state[index_theta+3]) + 0.9*bg.dtau_deta*Theta2;
+    f[index_theta+1] += kv*(bg.psi+Theta0-2.0*Theta2)/3.0-bg.dtau_deta*(Theta1-vt_b/3.0);
+    f[index_theta+2] += 0.4*kv*(Theta1-1.5*state[index_theta+3]) - 0.9*bg.dtau_deta*Theta2;
 
     for(l=3; l<n_theta-1; l++)
     {
         f[index_theta+l] += kv/(2.0+1.0/l)*(state[index_theta+l-1]-(1.0+1.0/l)*state[index_theta+l+1]);
-        f[index_theta+l] += bg.dtau_deta*state[index_theta+l];
+        f[index_theta+l] -= bg.dtau_deta*state[index_theta+l];
     }
 
-    f[index_theta+l] += kv*state[index_theta+l-1]-( (1.0+l)/bg.eta-bg.dtau_deta )*state[index_theta+l];
+    f[index_theta+l] += kv*state[index_theta+l-1]-( (1.0+l)/bg.eta+bg.dtau_deta )*state[index_theta+l];
 
     //===========================================================================
     // SD equations
@@ -969,18 +970,18 @@ void yn_aniso_system::def_ODE_full(int, double z, double* state, double *f, int 
         f[SD_index+2] += 2.0/5.0*kv*state[SD_index+1] - 3.0/5.0*kv*state[SD_index+3];
 
         // Thompson terms
-        f[SD_index+1] += bg.dtau_deta*state[SD_index+1];
-        f[SD_index+2] += 9.0/10.0*bg.dtau_deta*state[SD_index+2];
+        f[SD_index+1] -=          bg.dtau_deta*state[SD_index+1];
+        f[SD_index+2] -= 9.0/10.0*bg.dtau_deta*state[SD_index+2];
 
         // Higher multipoles
         for (l=3; l<n_yn-1; ++l)
         {
             f[SD_index+l] += kv/(2.0 + 1.0/l)*(state[SD_index+l-1]-(1.0+1.0/l)*state[SD_index+l+1]);
-            f[SD_index+l] += bg.dtau_deta*state[SD_index+l];
+            f[SD_index+l] -= bg.dtau_deta*state[SD_index+l];
         }
 
         // Safe truncation of hierarchy
-        f[SD_index+l] += kv*state[SD_index+l-1]-( (1.0+l)/bg.eta - bg.dtau_deta )*state[SD_index+l];
+        f[SD_index+l] += kv*state[SD_index+l-1]-( (1.0+l)/bg.eta + bg.dtau_deta )*state[SD_index+l];
 
         // Komp matrices
         f[SD_index+0] += bg.dysc_deta*Mk_y10[index];
@@ -991,7 +992,7 @@ void yn_aniso_system::def_ODE_full(int, double z, double* state, double *f, int 
         f[SD_index+1] +=  Mb_y00[index]*kv/3.0*bg.psi;
 
         // Boost matrix + velocity
-        f[SD_index+1] += -bg.dtau_deta*Mb_y00[index]*vt_b/3.0;
+        f[SD_index+1] += bg.dtau_deta*Mb_y00[index]*vt_b/3.0;
     }
 
     // Effects of D^(0) + D^(1) (photon injection, BR and DC physics)
@@ -1000,10 +1001,10 @@ void yn_aniso_system::def_ODE_full(int, double z, double* state, double *f, int 
 
     // Boosting theta_bg
     f[index_theta+0] += -3.0*theta_bg*f[index_phi];
-    f[index_theta+1] +=  3.0*theta_bg*kv/3.0*bg.psi - bg.dtau_deta*3.0*theta_bg*vt_b/3.0;
+    f[index_theta+1] +=  3.0*theta_bg*kv/3.0*bg.psi + bg.dtau_deta*3.0*theta_bg*vt_b/3.0;
 
     f[index_y+0] += -theta_bg*f[index_phi];
-    f[index_y+1] +=  theta_bg*kv/3.0*bg.psi - bg.dtau_deta*theta_bg*vt_b/3.0;
+    f[index_y+1] +=  theta_bg*kv/3.0*bg.psi + bg.dtau_deta*theta_bg*vt_b/3.0;
 
     //---------------------------------------------------------------------------
     // Homogeneous part
@@ -1093,12 +1094,12 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
             f[SD_index+0] = -Mb_y00[index]*f[index_phi];
             f[SD_index+1] = -Mb_y00[index]*kv/3.0;
         }
+
         // Boosting theta_bg
         f[index_theta+0] += -3.0*theta_bg*f[index_phi];
-        f[index_theta+1] += 3.0*theta_bg*kv/3.0;
+        f[index_theta+1] +=  3.0*theta_bg*kv/3.0;
         f[index_y+0] += -theta_bg*f[index_phi];
-        f[index_y+1] += theta_bg*kv/3.0;
-
+        f[index_y+1] +=  theta_bg*kv/3.0;
     }
     else if(col==index_delta_dm)
     {
@@ -1186,8 +1187,8 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         f[index_theta+0] += -3.0*theta_bg*f[index_phi];
         f[index_y+0] += -theta_bg*f[index_phi];
 
-        f[index_mu+0] += -background.dysc_deta*FH_constants::gamma_N*background.xc*mu_bg;
-        f[index_theta+0] += background.dysc_deta*FH_constants::gamma_T*background.xc*mu_bg;
+        f[index_mu+0   ] += -background.dysc_deta*FH_constants::gamma_N*background.xc*mu_bg;
+        f[index_theta+0] +=  background.dysc_deta*FH_constants::gamma_T*background.xc*mu_bg;
     }
     else if(col==index_v_b)
     {
@@ -1195,23 +1196,23 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         // baryon density and velocity
         //==========================================================================================
         f[index_delta_b] = -kv;
-        f[index_v_b] = -background.Hc+background.dtau_deta/background.R;
+        f[index_v_b] = -background.Hc-background.dtau_deta/background.R;
 
         //==========================================================================================
         // Photon moments
         //==========================================================================================
-        f[index_theta+1] = -background.dtau_deta/3.0;
+        f[index_theta+1] = background.dtau_deta/3.0;
 
         // SD equations
         for (int index{0}; index<yn_max+2; ++index)
         {
             int SD_index = index_y + index*n_yn;
-            f[SD_index+1] = -Mb_y00[index]*background.dtau_deta/3.0;
+            f[SD_index+1] = Mb_y00[index]*background.dtau_deta/3.0;
         }
 
         // Boosting theta_bg
-        f[index_theta+1] += -background.dtau_deta*3.0*theta_bg/3.0;
-        f[index_y+1] += -background.dtau_deta*theta_bg/3.0;
+        f[index_theta+1] += background.dtau_deta*3.0*theta_bg/3.0;
+        f[index_y+1    ] += background.dtau_deta*theta_bg/3.0;
     }
     else if(col==index_neutrino+0)
     {
@@ -1364,21 +1365,21 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         f[index_theta+0] += -3.0*theta_bg*f[index_phi];
         f[index_y+0] += -theta_bg*f[index_phi];
 
-        f[index_mu+0] += -background.dysc_deta*FH_constants::gamma_N*background.xc/2.0*mu_bg;
-        f[index_theta+0] += background.dysc_deta*FH_constants::gamma_T*background.xc/2.0*mu_bg;
+        f[index_mu+0   ] += -background.dysc_deta*FH_constants::gamma_N*background.xc/2.0*mu_bg;
+        f[index_theta+0] +=  background.dysc_deta*FH_constants::gamma_T*background.xc/2.0*mu_bg;
     }
     else if(col==index_theta+1)
     {
         //==========================================================================================
         // baryon density and velocity
         //==========================================================================================
-        f[index_v_b]=-3.0*background.dtau_deta/background.R;
+        f[index_v_b]=3.0*background.dtau_deta/background.R;
 
         //==========================================================================================
         // Photon moments
         //==========================================================================================
         f[index_theta+0]=-kv;
-        f[index_theta+1]=background.dtau_deta;
+        f[index_theta+1]=-background.dtau_deta;
         f[index_theta+2]=0.4*kv;
     }
     else if(col==index_theta+2)
@@ -1413,7 +1414,7 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         //==========================================================================================
         f[index_theta+0]=-f[index_phi];
         f[index_theta+1]=kv*(Psi-2.0)/3.0;
-        f[index_theta+2]=0.9*background.dtau_deta;
+        f[index_theta+2]=-0.9*background.dtau_deta;
 
         f[index_theta+3] =kv/(2.0+1.0/3.0);
 
@@ -1439,12 +1440,12 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         f[index_theta+l] =-(1.0+1.0/l)*kv/(2.0+1.0/l);
 
         l=col-index_theta;
-        f[index_theta+l]+=background.dtau_deta;
+        f[index_theta+l]-=background.dtau_deta;
 
         l=col-index_theta+1;
         if(index_theta+l<index_theta+n_theta) f[index_theta+l] =kv/(2.0+1.0/l);
 
-        if(col+1==index_theta+n_theta) f[col]=-(1.0+l)/background.eta+background.dtau_deta;
+        if(col+1==index_theta+n_theta) f[col]=-(1.0+l)/background.eta-background.dtau_deta;
         if(col+2==index_theta+n_theta) f[col+1]=kv;
     }
     // SD equations
@@ -1472,12 +1473,12 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
                 f[SD_index+0] += -kv;
                 f[SD_index+2] += 2.0/5.0*kv;
 
-                f[SD_index+1] += background.dtau_deta;
+                f[SD_index+1] -= background.dtau_deta;
             }
             else if (col==SD_index+2)
             {
                 f[SD_index+1] += -2.0/3.0*kv;
-                f[SD_index+2] += 9.0/10.0*background.dtau_deta;
+                f[SD_index+2] -= 9.0/10.0*background.dtau_deta;
                 f[SD_index+3] = kv/(2.0+1.0/3.0);
             }
             else if(col>SD_index+2 && col<SD_index+n_yn)
@@ -1486,12 +1487,12 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
                 f[SD_index+l] =-(1.0+1.0/l)*kv/(2.0+1.0/l);
 
                 l=col-SD_index;
-                f[SD_index+l]+=background.dtau_deta;
+                f[SD_index+l]-=background.dtau_deta;
 
                 l=col-SD_index+1;
                 if(SD_index+l<SD_index+n_yn) f[SD_index+l]=kv/(2.0+1.0/l);
 
-                if(col+1==SD_index+n_yn) f[col] = -(1.0+l)/background.eta + background.dtau_deta;
+                if(col+1==SD_index+n_yn) f[col] = -(1.0+l)/background.eta - background.dtau_deta;
                 if(col+2==SD_index+n_yn) f[col+1] = kv;
             }
         }
@@ -1499,8 +1500,8 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
 
         if (col==index_mu)
         {
-            f[index_mu+0] += -background.dysc_deta*FH_constants::gamma_N*background.xc;
-            f[index_theta+0] += background.dysc_deta*FH_constants::gamma_T*background.xc;
+            f[index_mu+0   ] += -background.dysc_deta*FH_constants::gamma_N*background.xc;
+            f[index_theta+0] +=  background.dysc_deta*FH_constants::gamma_T*background.xc;
         }
     }
     // Background
@@ -1512,7 +1513,7 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         {
             int SD_index = index_y + index*n_yn;
             f[SD_index+0] += background.dysc_deta*delta_b*Mk_y00_PDE[index];
-            f[SD_index+1] += -background.dtau_deta*v_b/3.0*Mb_y00_PDE[index];
+            f[SD_index+1] += background.dtau_deta*v_b/3.0*Mb_y00_PDE[index];
 
             f[SD_index+0] += -Mb_y00_PDE[index]*phi_prime;
             f[SD_index+1] += kv/3.0*Mb_y00_PDE[index]*background.psi;
@@ -1523,19 +1524,19 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         // Photon injection
         if (col == index_mu_bg)
         {
-            f[index_mu_bg] += -background.dysc_deta*FH_constants::gamma_N*background.xc;
-            f[index_theta_bg] += background.dysc_deta*FH_constants::gamma_T*background.xc;
+            f[index_mu_bg   ] += -background.dysc_deta*FH_constants::gamma_N*background.xc;
+            f[index_theta_bg] +=  background.dysc_deta*FH_constants::gamma_T*background.xc;
 
-            f[index_mu+0] += -background.dysc_deta*FH_constants::gamma_N*background.xc*(delta_b + theta_0/2.0);
-            f[index_theta+0] += background.dysc_deta*FH_constants::gamma_T*background.xc*(delta_b + theta_0/2.0);
+            f[index_mu+0   ] += -background.dysc_deta*FH_constants::gamma_N*background.xc*(delta_b + theta_0/2.0);
+            f[index_theta+0] +=  background.dysc_deta*FH_constants::gamma_T*background.xc*(delta_b + theta_0/2.0);
         }
         if (col == index_theta_bg)
         {
             // Boosting theta_bg
             f[index_theta+0] += -3.0*phi_prime;
-            f[index_theta+1] += 3.0*kv/3.0*background.psi - background.dtau_deta*3.0*v_b/3.0;
+            f[index_theta+1] += 3.0*kv/3.0*background.psi + background.dtau_deta*3.0*v_b/3.0;
             f[index_y+0] += -phi_prime;
-            f[index_y+1] += kv/3.0*background.psi - background.dtau_deta*v_b/3.0;
+            f[index_y+1] += kv/3.0*background.psi + background.dtau_deta*v_b/3.0;
         }
     }
 
