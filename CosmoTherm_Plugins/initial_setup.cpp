@@ -384,7 +384,7 @@ void read_startup_data_parser(string filename,
     if(!(inp.SPDE_pars.solver=="PDE" ||
          inp.SPDE_pars.solver=="PDE-non-linear" ||
          inp.SPDE_pars.solver=="exact")) throw_error("read_startup_data_parser",
-                                                  "solver setup not available", 1);
+                                                     "solver setup not available", 1);
 
     //---------------------------------------------------------------------------------------------
     // runmode specific variables
