@@ -845,6 +845,7 @@ int main(int narg, char *args[])
     {
         parameters.path+="FH.";
         parameters.FH.show();
+
         FH_finalstate_macro(&parameters, &cosmos);
     }
 
@@ -860,6 +861,7 @@ int main(int narg, char *args[])
     {
         parameters.path+="FH.";
         parameters.FH.show();
+        
         FH_batch_macro(&parameters, &cosmos);
     }
 
