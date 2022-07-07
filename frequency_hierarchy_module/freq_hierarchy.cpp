@@ -177,7 +177,7 @@ void Freq_solver::solve_system(const double& z_start, const double& z_end, const
 
     ode_def->_state.z = z_start;
 
-    double* z_vals = new double[zpts];
+    vector<double> z_vals;
     init_xarr(z_start, z_end, z_vals, zpts, 1, 0);
 
     //========================================================================//
@@ -208,7 +208,7 @@ void Freq_solver::solve_system(const double& z_start, const double& z_end, const
 
     // Clear memory and free structures
     ODE_Solver_info.clear();
-    delete[] z_vals;
+    z_vals.clear();
 
     return;
 }

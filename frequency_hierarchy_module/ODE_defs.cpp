@@ -224,8 +224,6 @@ void mu_aniso_system::def_ODE(int neq, double z, double* state, double *f, int c
 
 void mu_aniso_system::def_ODE_full(int, double z, double* state, double *f, int col)
 {
-    // JC: Note that currently we use -tau' for the Thomson terms but +tau' for the ysc terms
-
     bg_quantities &bg=background;
 
     double Phi = state[index_phi];
