@@ -107,9 +107,9 @@ double Voigtprofile_Base :: phi_DC(double x, double a)
 
 double Voigtprofile_Base :: phi_wings(double x, double a)
 { 
-  register double x2=x*x, d=a*a/x2; 
-  register double K0=1.0+(1.5+(15.0/4.0+105.0/8.0/x2)/x2)/x2;
-  register double K1=1.0+(5.0+105.0/4.0/x2)/x2;
+  double x2=x*x, d=a*a/x2;
+  double K0=1.0+(1.5+(15.0/4.0+105.0/8.0/x2)/x2)/x2;
+  double K1=1.0+(5.0+105.0/4.0/x2)/x2;
   return a/(x2*PI)*(K0-d*K1); 
 }
 
@@ -124,7 +124,7 @@ double Voigtprofile_Base :: dphi_dx_DC(double x, double a)
 
 double Voigtprofile_Base :: dphi_dx_wings(double x, double a)
 { 
-  register double x2=x*x, a2=a*a; 
+  double x2=x*x, a2=a*a;
   return -2.0*a/(x*x2*PI)*(1.0 + (2.0*(1.5-a2)+(15.0*(0.75-a2)+105.0*(0.5-a2)/x2)/x2)/x2 ); 
 }
 
@@ -133,7 +133,7 @@ double Voigtprofile_Base :: dphi_dx_wings(double x, double a)
 //======================================================================================
 double Voigtprofile_Base :: xi_Int_wings(double x, double a)
 { 
-  register double x2=x*x, a2=a*a; 
+  double x2=x*x, a2=a*a; 
   return -a/PI/x*(1.0 +((0.5-a2/3.0) + ((0.75-a2) + (1.875-15.0*a2/4.0)/x2)/x2)/x2 );
 }
 
