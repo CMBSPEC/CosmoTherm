@@ -45,7 +45,7 @@
 #include "spectral_shapes.hpp"
 #include "freq_hierarchy.hpp"
 
-#define CosmoThermVersion "CosmoTherm v2.0"
+#define CosmoThermVersion "CosmoTherm v3.0"
 
 double const_HI_A2s_1s = const_HI_A2s_1s_0;                         // initial setting of the values
 double const_sigT      = const_sigT_0;
