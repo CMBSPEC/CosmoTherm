@@ -380,6 +380,9 @@ void FH_sing_macro(Parameters_from_initfile* params, Cosmos* cosm)
     if (params->FH.spectrum_file)
         observers.push_back(new FH_state_spectrum_observer{solver, params->path + params->addname});
 
+    if (params->FH.state_file)
+        observers.push_back(new FH_custom_output{solver, params->path + "custom" + params->addname});
+
     //observers.push_back( new FH_late_time_integrator(cosm, params->FH.ksing, solver, 2.0e3, 1.0e1) );
 
     solver->solve_system(params->FH.zs, params->FH.ze, params->FH.zpts);

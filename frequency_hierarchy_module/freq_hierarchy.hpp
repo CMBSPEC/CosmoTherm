@@ -87,7 +87,11 @@ class FH_Observer;
 class Freq_solver;
 
 class FH_Subject;
-class FH_screen_update; class FH_state_file; class FH_finalstate_file; class FH_finalstate_spectrum;
+class FH_custom_output;
+class FH_screen_update;
+class FH_state_file;
+class FH_finalstate_file;
+class FH_finalstate_spectrum;
 class FH_LOS_observer;
 
 //============================================================================//
@@ -377,6 +381,23 @@ public:
 
 //============================================================================//
 // Observers for data analysis
+class FH_custom_output: public FH_Observer
+{
+private:
+    Freq_solver* subject;
+    bool connected;
+    vector<int> selected_vars;
+    vector<vector<double>> data;
+    ofstream ofile;
+
+    void write_file();
+public:
+    FH_custom_output(Freq_solver* fs, const string& fname);
+    ~FH_custom_output();
+
+    void update(size_t, const FH_events&);
+};
+
 class FH_screen_update: public FH_Observer
 {
 private:
