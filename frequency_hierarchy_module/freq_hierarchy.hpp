@@ -99,7 +99,7 @@ class FH_LOS_observer;
 struct bg_quantities
 {
     double zv;
-    double Hz, a;
+    double Hz, a, tcos;
     double Hc, kappa;
     double R, dtau_deta, sig_s2;
     double eta, deta_dz, dysc_deta;
@@ -253,12 +253,13 @@ private:
     int index_theta_bg{-1}, index_mu_bg{-1};
 
     gsl_loglog_interp_1d* eta_spl;
+    gsl_loglog_interp_1d* tcos_spl;
 
     void set_indices();
 
 public:
     mu_aniso_system(Cosmos*, double, int, int, int);
-    ~mu_aniso_system() { delete heater; delete eta_spl; }
+    ~mu_aniso_system() { delete heater; delete eta_spl; delete tcos_spl; }
 
     void set_adiabatic(double z);
 
@@ -296,6 +297,7 @@ private:
     int index_y_bg{-1}, index_theta_bg{-1}, index_mu_bg{-1};
 
     gsl_loglog_interp_1d* eta_spl;
+    gsl_loglog_interp_1d* tcos_spl;
 
     vector<vector<double>> homogeneous_matrix, komp_matrix, boost_matrix;
 
@@ -303,7 +305,7 @@ private:
 
 public:
     yn_aniso_system(Cosmos*, double, int, int, int, int, int);
-    ~yn_aniso_system() { delete heater; delete eta_spl; }
+    ~yn_aniso_system() { delete heater; delete eta_spl; delete tcos_spl; }
 
     void set_adiabatic(double z);
 

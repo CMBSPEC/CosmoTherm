@@ -92,6 +92,7 @@ yn_max{yn_max_in}, n_neutrino{max(n_nu_in, 4)},
 n_yn{max(n_yn_in, 4)}, n_mu{max(n_yn_in, 4)}, n_theta{max(n_th_in, 4)} // TODO mu ell?
 {
     eta_spl = new gsl_loglog_interp_1d{1.0e-2, 1.0e15, 2500, [&](double z){return cosm->eta(z);}};
+    tcos_spl = new gsl_loglog_interp_1d{1.0e-2, 1.0e15, 2500, [&](double z){return cosm->t(z);}};
     set_indices();
 
     homogeneous_matrix = FH_read_matrix("frequency_hierarchy_module/matrices/Y" + to_string(yn_max) + "/MkF.dat");
@@ -205,6 +206,7 @@ void yn_aniso_system::algebraic_update(double z, double* state)
     background.zv = z;
     background.Hz = cosm->H(z);
     background.a = 1.0/(1.0+z);
+    background.tcos = tcos_spl->evaluate(z);
     background.Hc = background.a*background.Hz/const_cl;
     background.kappa = FOURPI*const_G*pow(background.a/const_cl, 2.0);
     background.R = cosm->R_bg(z);
