@@ -732,6 +732,18 @@ void read_startup_data_parser(string filename,
     }
 
     //==============================================================================================
+    // checke FH heater normalization
+    //==============================================================================================
+    if(inp.FH.normalize_Dlnrho)
+    {
+        if(inp.FH.heating_mode=="Decay_heating")
+        {
+            double Eint=cos.Drho_rho_dec_tot_int(inp.FH.Gamma_X, inp.FH.zs, inp.FH.ze);
+            inp.FH.fdm=inp.FH.Drho_rho/(Eint*4.85e+3);
+        }
+    }
+
+    //==============================================================================================
     // to check parameters if needed
     //==============================================================================================
     if(inp.verbosity>1) inp.show();
