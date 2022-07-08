@@ -110,6 +110,11 @@ n_yn{max(n_yn_in, 4)}, n_mu{max(n_yn_in, 4)}, n_theta{max(n_th_in, 4)} // TODO m
     FH_ODE_def::initialise();
 
     num_jac = 0;
+
+    p_em=1.0;
+    p_sc=1.0;
+    Doppler=1.0;
+    Potential=1.0;
 }
 
 void yn_aniso_system::set_indices()
@@ -349,33 +354,32 @@ void yn_aniso_system::def_ODE_full(int, double z, double* state, double *f, int 
 
         // Komp matrices
         f[SD_index+0] += bg.dysc_deta*Mk_y10[index];
-        f[SD_index+0] += bg.dysc_deta*delta_b*Mk_y00[index];
+        f[SD_index+0] += bg.dysc_deta*p_sc*delta_b*Mk_y00[index];
 
         // Boost matrix + Potentials
-        f[SD_index+0] += -Mb_y00[index]*f[index_phi];
-        f[SD_index+1] +=  Mb_y00[index]*kv/3.0*bg.psi;
+        f[SD_index+0] += -Potential*Mb_y00[index]*f[index_phi];
+        f[SD_index+1] +=  Potential*Mb_y00[index]*kv/3.0*bg.psi;
 
         // Boost matrix + velocity
-        f[SD_index+1] += bg.dtau_deta*Mb_y00[index]*vt_b/3.0;
+        f[SD_index+1] +=  Doppler*bg.dtau_deta*Mb_y00[index]*vt_b/3.0;
     }
 
     // Effects of D^(0) + D^(1) (photon injection, BR and DC physics)
-    f[index_mu   +0] -= bg.dysc_deta*FH_constants::gamma_N*bg.xc*(mu_0 + (delta_b + Theta0/2.0)*mu_bg);
-    f[index_theta+0] += bg.dysc_deta*FH_constants::gamma_T*bg.xc*(mu_0 + (delta_b + Theta0/2.0)*mu_bg);
+    f[index_mu   +0] -= bg.dysc_deta*FH_constants::gamma_N*bg.xc*(mu_0 + p_em*(delta_b + Theta0/2.0)*mu_bg);
+    f[index_theta+0] += bg.dysc_deta*FH_constants::gamma_T*bg.xc*(mu_0 + p_em*(delta_b + Theta0/2.0)*mu_bg);
 
     // Boosting theta_bg
-    f[index_theta+0] += -3.0*theta_bg*f[index_phi];
-    f[index_theta+1] +=  3.0*theta_bg*kv/3.0*bg.psi + bg.dtau_deta*3.0*theta_bg*vt_b/3.0;
+    f[index_theta+0] += -3.0*theta_bg*Potential*f[index_phi];
+    f[index_theta+1] +=  3.0*theta_bg*Potential*kv/3.0*bg.psi + Doppler*bg.dtau_deta*3.0*theta_bg*vt_b/3.0;
 
-    f[index_y+0] += -theta_bg*f[index_phi];
-    f[index_y+1] +=  theta_bg*kv/3.0*bg.psi + bg.dtau_deta*theta_bg*vt_b/3.0;
+    f[index_y+0] += -Potential*theta_bg*f[index_phi];
+    f[index_y+1] +=  Potential*theta_bg*kv/3.0*bg.psi + Doppler*bg.dtau_deta*theta_bg*vt_b/3.0;
 
     //---------------------------------------------------------------------------
     // Homogeneous part
     //---------------------------------------------------------------------------
-    // Kompaneets terms
-    for (int i{0}; i<yn_max+2; ++i)
-        f[i+index_y_bg] += bg.dysc_deta*Mk_y00[i];
+    // Kompaneets terms for yn
+    for (int i{0}; i<yn_max+2; ++i) f[index_y_bg+i] += bg.dysc_deta*Mk_y00[i];
 
     // Heating
     f[index_y_bg] += heater->eval(z)/(-bg.deta_dz)/4.0;
@@ -455,15 +459,15 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         {
             int SD_index = index_y + index*n_yn;
 
-            f[SD_index+0] = -Mb_y00[index]*f[index_phi];
-            f[SD_index+1] = -Mb_y00[index]*kv/3.0;
+            f[SD_index+0] = -Potential*Mb_y00[index]*f[index_phi];
+            f[SD_index+1] = -Potential*Mb_y00[index]*kv/3.0;
         }
 
         // Boosting theta_bg
-        f[index_theta+0] += -3.0*theta_bg*f[index_phi];
-        f[index_theta+1] +=  3.0*theta_bg*kv/3.0;
-        f[index_y+0] += -theta_bg*f[index_phi];
-        f[index_y+1] +=  theta_bg*kv/3.0;
+        f[index_theta+0] += -3.0*theta_bg*Potential*f[index_phi];
+        f[index_theta+1] +=  3.0*theta_bg*Potential*kv/3.0;
+        f[index_y+0] += -theta_bg*Potential*f[index_phi];
+        f[index_y+1] +=  theta_bg*Potential*kv/3.0;
     }
     else if(col==index_delta_dm)
     {
@@ -497,11 +501,11 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         for (int index{0}; index<yn_max+2; ++index)
         {
             int SD_index = index_y + index*n_yn;
-            f[SD_index+0] = -Mb_y00[index]*f[index_phi];
+            f[SD_index+0] = -Potential*Mb_y00[index]*f[index_phi];
         }
         // Boosting theta_bg
-        f[index_theta+0] += -3.0*theta_bg*f[index_phi];
-        f[index_y+0] += -theta_bg*f[index_phi];
+        f[index_theta+0] += -3.0*theta_bg*Potential*f[index_phi];
+        f[index_y    +0] += -    theta_bg*Potential*f[index_phi];
     }
     else if(col==index_v_dm)
     {
@@ -544,15 +548,15 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         for (int index{0}; index<yn_max+2; ++index)
         {
             int SD_index = index_y + index*n_yn;
-            f[SD_index+0] += -Mb_y00[index]*f[index_phi];
-            f[SD_index+0] += background.dysc_deta*Mk_y00[index];
+            f[SD_index+0] += -Potential*Mb_y00[index]*f[index_phi];
+            f[SD_index+0] += background.dysc_deta*p_sc*Mk_y00[index];
         }
         // Boosting theta_bg
-        f[index_theta+0] += -3.0*theta_bg*f[index_phi];
-        f[index_y+0] += -theta_bg*f[index_phi];
+        f[index_theta+0] += -3.0*theta_bg*Potential*f[index_phi];
+        f[index_y    +0] += -    theta_bg*Potential*f[index_phi];
 
-        f[index_mu+0   ] += -background.dysc_deta*FH_constants::gamma_N*background.xc*mu_bg;
-        f[index_theta+0] +=  background.dysc_deta*FH_constants::gamma_T*background.xc*mu_bg;
+        f[index_mu   +0] += -background.dysc_deta*FH_constants::gamma_N*background.xc*p_em*mu_bg;
+        f[index_theta+0] +=  background.dysc_deta*FH_constants::gamma_T*background.xc*p_em*mu_bg;
     }
     else if(col==index_v_b)
     {
@@ -571,12 +575,12 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         for (int index{0}; index<yn_max+2; ++index)
         {
             int SD_index = index_y + index*n_yn;
-            f[SD_index+1] = Mb_y00[index]*background.dtau_deta/3.0;
+            f[SD_index+1] = Doppler*Mb_y00[index]*background.dtau_deta/3.0;
         }
 
         // Boosting theta_bg
-        f[index_theta+1] += background.dtau_deta*3.0*theta_bg/3.0;
-        f[index_y+1    ] += background.dtau_deta*theta_bg/3.0;
+        f[index_theta+1] += Doppler*background.dtau_deta*3.0*theta_bg/3.0;
+        f[index_y    +1] += Doppler*background.dtau_deta*    theta_bg/3.0;
     }
     else if(col==index_neutrino+0)
     {
@@ -611,11 +615,11 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         for (int index{0}; index<yn_max+2; ++index)
         {
             int SD_index = index_y + index*n_yn;
-            f[SD_index+0] = -Mb_y00[index]*f[index_phi];
+            f[SD_index+0] = -Potential*Mb_y00[index]*f[index_phi];
         }
         // Boosting theta_bg
-        f[index_theta+0] += -3.0*theta_bg*f[index_phi];
-        f[index_y+0] += -theta_bg*f[index_phi];
+        f[index_theta+0] += -3.0*theta_bg*Potential*f[index_phi];
+        f[index_y    +0] += -    theta_bg*Potential*f[index_phi];
     }
     else if(col==index_neutrino+1)
     {
@@ -666,14 +670,14 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         {
             int SD_index = index_y + index*n_yn;
 
-            f[SD_index+0] = -Mb_y00[index]*f[index_phi];
-            f[SD_index+1] = Mb_y00[index]*kv*Psi/3.0;
+            f[SD_index+0] = -Potential*Mb_y00[index]*f[index_phi];
+            f[SD_index+1] =  Potential*Mb_y00[index]*kv*Psi/3.0;
         }
         // Boosting theta_bg
-        f[index_theta+0] += -3.0*theta_bg*f[index_phi];
-        f[index_y+0] += -theta_bg*f[index_phi];
-        f[index_theta+1] += 3.0*theta_bg*kv/3.0*Psi;
-        f[index_y+1] += theta_bg*kv/3.0*Psi;
+        f[index_theta+0] += -3.0*theta_bg*Potential*f[index_phi];
+        f[index_y    +0] += -    theta_bg*Potential*f[index_phi];
+        f[index_theta+1] +=  3.0*theta_bg*Potential*kv/3.0*Psi;
+        f[index_y    +1] +=      theta_bg*Potential*kv/3.0*Psi;
 
     }
     else if(col>index_neutrino+2 && col<index_neutrino+n_neutrino)
@@ -723,14 +727,14 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         for (int index{0}; index<yn_max+2; ++index)
         {
             int SD_index = index_y + index*n_yn;
-            f[SD_index+0] = -Mb_y00[index]*f[index_phi];
+            f[SD_index+0] = -Potential*Mb_y00[index]*f[index_phi];
         }
         // Boosting theta_bg
-        f[index_theta+0] += -3.0*theta_bg*f[index_phi];
-        f[index_y+0] += -theta_bg*f[index_phi];
+        f[index_theta+0] += -3.0*theta_bg*Potential*f[index_phi];
+        f[index_y    +0] += -    theta_bg*Potential*f[index_phi];
 
-        f[index_mu+0   ] += -background.dysc_deta*FH_constants::gamma_N*background.xc/2.0*mu_bg;
-        f[index_theta+0] +=  background.dysc_deta*FH_constants::gamma_T*background.xc/2.0*mu_bg;
+        f[index_mu+0   ] += -background.dysc_deta*FH_constants::gamma_N*background.xc/2.0*p_em*mu_bg;
+        f[index_theta+0] +=  background.dysc_deta*FH_constants::gamma_T*background.xc/2.0*p_em*mu_bg;
     }
     else if(col==index_theta+1)
     {
@@ -786,14 +790,14 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         for (int index{0}; index<yn_max+2; ++index)
         {
             int SD_index = index_y + index*n_yn;
-            f[SD_index+0] = -Mb_y00[index]*f[index_phi];
-            f[SD_index+1] = Mb_y00[index]*kv*Psi/3.0;
+            f[SD_index+0] = -Potential*Mb_y00[index]*f[index_phi];
+            f[SD_index+1] =  Potential*Mb_y00[index]*kv*Psi/3.0;
         }
         // Boosting theta_bg
-        f[index_theta+0] += -3.0*theta_bg*f[index_phi];
-        f[index_y+0] += -theta_bg*f[index_phi];
-        f[index_theta+1] += 3.0*theta_bg*kv/3.0*Psi;
-        f[index_y+1] += theta_bg*kv/3.0*Psi;
+        f[index_theta+0] += -3.0*theta_bg*Potential*f[index_phi];
+        f[index_y    +0] += -    theta_bg*Potential*f[index_phi];
+        f[index_theta+1] +=  3.0*theta_bg*Potential*kv/3.0*Psi;
+        f[index_y    +1] +=      theta_bg*Potential*kv/3.0*Psi;
     }
     else if(col>index_theta+2 && col<index_theta+n_theta)
     {
@@ -876,11 +880,11 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         for (int index{0}; index<yn_max+2; ++index)
         {
             int SD_index = index_y + index*n_yn;
-            f[SD_index+0] += background.dysc_deta*delta_b*Mk_y00_PDE[index];
-            f[SD_index+1] += background.dtau_deta*v_b/3.0*Mb_y00_PDE[index];
+            f[SD_index+0] += background.dysc_deta*p_sc*delta_b*Mk_y00_PDE[index];
+            f[SD_index+1] += Doppler*background.dtau_deta*v_b/3.0*Mb_y00_PDE[index];
 
-            f[SD_index+0] += -Mb_y00_PDE[index]*phi_prime;
-            f[SD_index+1] += kv/3.0*Mb_y00_PDE[index]*background.psi;
+            f[SD_index+0] += -Potential*Mb_y00_PDE[index]*phi_prime;
+            f[SD_index+1] +=  Potential*kv/3.0*Mb_y00_PDE[index]*background.psi;
 
             f[index_y_bg + index] += background.dysc_deta*Mk_y00_PDE[index];
         }
@@ -891,16 +895,16 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
             f[index_mu_bg   ] += -background.dysc_deta*FH_constants::gamma_N*background.xc;
             f[index_theta_bg] +=  background.dysc_deta*FH_constants::gamma_T*background.xc;
 
-            f[index_mu+0   ] += -background.dysc_deta*FH_constants::gamma_N*background.xc*(delta_b + theta_0/2.0);
-            f[index_theta+0] +=  background.dysc_deta*FH_constants::gamma_T*background.xc*(delta_b + theta_0/2.0);
+            f[index_mu+0   ] += -background.dysc_deta*FH_constants::gamma_N*background.xc*p_em*(delta_b + theta_0/2.0);
+            f[index_theta+0] +=  background.dysc_deta*FH_constants::gamma_T*background.xc*p_em*(delta_b + theta_0/2.0);
         }
         if (col == index_theta_bg)
         {
             // Boosting theta_bg
-            f[index_theta+0] += -3.0*phi_prime;
-            f[index_theta+1] += 3.0*kv/3.0*background.psi + background.dtau_deta*3.0*v_b/3.0;
-            f[index_y+0] += -phi_prime;
-            f[index_y+1] += kv/3.0*background.psi + background.dtau_deta*v_b/3.0;
+            f[index_theta+0] += -3.0*Potential*phi_prime;
+            f[index_theta+1] +=  3.0*Potential*kv/3.0*background.psi + Doppler*background.dtau_deta*3.0*v_b/3.0;
+            f[index_y    +0] += -Potential*phi_prime;
+            f[index_y    +1] +=  Potential*kv/3.0*background.psi + Doppler*background.dtau_deta*v_b/3.0;
         }
     }
 

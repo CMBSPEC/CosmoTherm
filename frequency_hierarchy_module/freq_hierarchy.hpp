@@ -281,6 +281,12 @@ private:
     // n basis function indices
     int yn_max;
 
+    // physics settings
+    double p_sc;                // 1.0: for perturbed scattering effects; 0.0: effects off
+    double p_em;                // 1.0: for perturbed DC & BR effects; 0.0: effects off
+    double Doppler;
+    double Potential;
+
     // ell indices
     int n_neutrino, n_yn, n_mu, n_theta;
     int index_phi{-1};
