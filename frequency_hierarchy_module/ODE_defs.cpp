@@ -15,7 +15,9 @@ vector<string> FH_ODE_def::get_state_header()
     vector<string> rval{"z"};
     for (const auto& it : index_map )
         rval.push_back( it.first );
+
     sort(rval.begin(), rval.end(), [&](const string& a, const string& b){ return (a=="z") ? true : (b=="z") ? false : index_map[a] < index_map[b]; } );
+    
     return rval;
 }
 
@@ -43,15 +45,29 @@ FH_ODE_def{n_in+3}, cosm{cosm_ptr}, heating{heater}, n_max{n_in}
 {
     num_jac = 0;
     mixing_matrix = FH_read_matrix("frequency_hierarchy_module/matrices/Y" + to_string(n_max) + "/MkF.dat");
+
+    tcos_spl = new gsl_loglog_interp_1d{1.0e-2, 1.0e15, 2500, [&](double z){return cosm->t(z);}};
+
     set_indices();
+}
+
+void yn_system::algebraic_update(double z, double* state)
+{
+    if(background.zv == z) return;
+
+    background.zv = z;
+    background.Hz = cosm->H(z);
+    background.tcos = tcos_spl->evaluate(z);
+    background.xc = get_x_crit(z, cosm->ThetaCMB(z));
 }
 
 void yn_system::def_ODE(int, double z, double* state, double *f, int col)
 {
+    algebraic_update(z, state);
+
     for (int i{0}; i<number_eqs; i++)
         f[i] = 0.0;
 
-    double xc{ get_x_crit(z, cosm->ThetaCMB(z)) };
     double jacobian{ cosm->dtau_C_dz(z)*cosm->ThetaCMB(z) };
 
     vector<double> eval_vec(number_eqs-1);
@@ -66,12 +82,12 @@ void yn_system::def_ODE(int, double z, double* state, double *f, int col)
     }
 
     // Photon injection
-    f[index_mu] -= FH_constants::gamma_N*xc*eval_vec[index_mu];
-    f[index_theta] += FH_constants::gamma_T*xc*eval_vec[index_mu];
+    f[index_mu   ] -= FH_constants::gamma_N*background.xc*eval_vec[index_mu];
+    f[index_theta] += FH_constants::gamma_T*background.xc*eval_vec[index_mu];
 
     // Heating
     if (col < 0)
-        f[index_y] += heating->eval(z)/(-jacobian)/4.0;
+        f[index_y] += heating->eval(background)/(-jacobian)/4.0;
 
     for (int i{0}; i<number_eqs; i++)
         f[i] *= jacobian;
@@ -384,7 +400,7 @@ void yn_aniso_system::def_ODE_full(int, double z, double* state, double *f, int 
     for (int i{0}; i<yn_max+2; ++i) f[index_y_bg+i] += bg.dysc_deta*Mk_y00[i];
 
     // Heating
-    f[index_y_bg] += heater->eval(z)/(-bg.deta_dz)/4.0;
+    f[index_y_bg] += heater->eval(bg)/(-bg.deta_dz)/4.0;
 
     // Background D^(0) vector (photon injection, BR and DC physics)
     f[index_mu_bg   ] -= bg.dysc_deta*FH_constants::gamma_N*bg.xc*mu_bg;

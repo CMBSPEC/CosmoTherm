@@ -237,7 +237,7 @@ void mu_aniso_system::def_ODE_full(int, double z, double* state, double *f, int 
     f[index_theta_bg] = FH_constants::gamma_T*bg.dysc_deta*bg.xc*mu_bg;
     // mu_bg
     f[index_mu_bg] = -FH_constants::gamma_N*bg.dysc_deta*bg.xc*mu_bg
-                     +FH_constants::gamma_rho*heater->eval(z)/(-bg.deta_dz);
+                     +FH_constants::gamma_rho*heater->eval(bg)/(-bg.deta_dz);
 
     return;
 }

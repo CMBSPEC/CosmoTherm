@@ -235,14 +235,25 @@ void read_startup_data_parser(string filename,
     parser_read(pfc, "FH: yn_max", ival, found, show_params);
     if(found) inp.FH.yn_max=ival;
 
-    parser_read(pfc, "FH: z_heat", dval, found, show_params);
-    if(found) inp.FH.z_heat=dval;
+    if(inp.FH.heating_mode=="Gaussian_heating")
+    {
+        parser_read(pfc, "FH: z_heat", dval, found, show_params);
+        if(found) inp.FH.z_heat=dval;
 
-    parser_read(pfc, "FH: amplitude_heat", dval, found, show_params);
-    if(found) inp.FH.amplitude_heat=dval;
+        parser_read(pfc, "FH: amplitude_heat", dval, found, show_params);
+        if(found) inp.FH.amplitude_heat=dval;
 
-    parser_read(pfc, "FH: relative_width_heat", dval, found, show_params);
-    if(found) inp.FH.relative_width_heat=dval;
+        parser_read(pfc, "FH: relative_width_heat", dval, found, show_params);
+        if(found) inp.FH.relative_width_heat=dval;
+    }
+    else if(inp.FH.heating_mode=="Decay_heating")
+    {
+        parser_read(pfc, "FH: fdm", dval, found, show_params);
+        if(found) inp.FH.fdm=dval;
+
+        parser_read(pfc, "FH: Gamma_X", dval, found, show_params);
+        if(found) inp.FH.Gamma_X=dval;
+    }
 
     parser_read(pfc, "FH: ell_max_neutrino", ival, found, show_params);
     if(found) inp.FH.ell_max_neutrino=ival;

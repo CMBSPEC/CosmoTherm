@@ -78,7 +78,10 @@ ostream& operator<<(ostream& os, const vector<double>& vec);
 struct bg_quantities;
 
 class heating_function;
-class No_heating; class Gaussian_heating; class Approx_acoustic_heating;
+class No_heating;
+class Gaussian_heating;
+class Decay_heating;
+class Approx_acoustic_heating;
 
 class FH_ODE_def;
 class yn_system; class mu_aniso_system; class yn_aniso_system;
@@ -124,7 +127,7 @@ public:
     Heating_function(){};
     virtual ~Heating_function(){};
 
-    virtual double eval(const double&) = 0;
+    virtual double eval(const bg_quantities&) = 0;
 };
 
 class No_heating: public Heating_function
@@ -133,22 +136,40 @@ public:
     No_heating(){};
     ~No_heating(){};
 
-    double eval(const double&) { return 0; }
+    double eval(const bg_quantities&) { return 0; }
 };
 
 class Gaussian_heating: public Heating_function
 {
 private:
     double amplitude, mean, std;
+
 public:
     Gaussian_heating(const double& amplitude, const double& mean, const double& std):
-        amplitude{amplitude}, mean{mean}, std{std} {};
+    amplitude{amplitude}, mean{mean}, std{std} {};
     ~Gaussian_heating(){};
 
-    double eval(const double& z)
+    double eval(const bg_quantities& bg)
     {
-        double val = 1.0/std/sqrt(TWOPI)*exp(-pow((z-mean)/std, 2.0)/2.0);
+        double val = 1.0/std/sqrt(TWOPI)*exp(-pow((bg.zv-mean)/std, 2.0)/2.0);
         return (val > 1.0e-20) ? amplitude*val : 0.0;
+    }
+};
+
+class Decay_heating: public Heating_function
+{
+private:
+    double fdm, Gamma_X;
+
+public:
+    Decay_heating(const double& fdm, const double& Gamma_X): fdm{fdm}, Gamma_X{Gamma_X} {};
+    ~Decay_heating(){};
+
+    double eval(const bg_quantities& bg) // dQ/dz is needed
+    {
+        double dQ_dt=4.85e+3*fdm*Gamma_X*exp(-Gamma_X*bg.tcos)/(1.0+bg.zv);
+
+        return dQ_dt/(-bg.Hz*(1.0+bg.zv));
     }
 };
 
@@ -160,7 +181,7 @@ public:
     Approx_acoustic_heating(Parameters_from_initfile *params_in, Cosmos *cosm_ptr): aniso_obj{params_in, cosm_ptr} {};
     ~Approx_acoustic_heating(){};
 
-    double eval(const double& z) { return aniso_obj.heat_approx(z); }
+    double eval(const bg_quantities& bg) { return aniso_obj.heat_approx(bg.zv); }
 };
 
 //============================================================================//
@@ -221,19 +242,24 @@ class yn_system: public FH_ODE_def
 {
 private:
     Cosmos* cosm;
+    bg_quantities background;
     Heating_function* heating;
+    
     int n_max;
     vector<vector<double>> mixing_matrix;
 
     int index_y{-1}, index_mu{-1}, index_theta{-1};
+
+    gsl_loglog_interp_1d* tcos_spl;
+
     void set_indices();
 
 public:
     yn_system(Cosmos*, int);
     yn_system(Cosmos*, int, Heating_function*);
-    ~yn_system() { delete heating; }
+    ~yn_system() { delete heating; delete tcos_spl; }
 
-
+    void algebraic_update(double, double*);
     void def_ODE(int, double, double*, double*, int);
 };
 

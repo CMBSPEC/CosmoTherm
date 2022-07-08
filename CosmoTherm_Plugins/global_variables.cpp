@@ -46,6 +46,8 @@ FH_info::FH_info()
 
     z_heat = amplitude_heat = relative_width_heat = 0.0;
 
+    fdm = 0.0; Gamma_X=1.0;
+
     ell_max_neutrino = ell_max_theta = ell_max_mu = ell_max_yn = 4;
 
     ksing = kmin = kmax = 0.0;
@@ -64,6 +66,9 @@ void FH_info::show() const
     cout << " z_heat: " << z_heat << "\t"
          << "amplitude_heat: " << amplitude_heat << "\t"
          << "relative_width_heat: " << relative_width_heat << endl;
+
+    cout << " fdm: " << fdm << "\t"
+         << "Gamma_X: " << Gamma_X << endl;
 
     cout << " ell_max_neutrino: " << ell_max_neutrino << "\t"
          << "ell_max_yn: " << ell_max_yn << "\t"
