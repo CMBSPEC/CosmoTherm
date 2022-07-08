@@ -40,6 +40,9 @@ cleanPDE:
 	cd ./Thermalization_Module/; rm -f *.o *~;
 	cd ./Thermalization_Module/Thermalization_Tools/; rm -f *.o *~;
 
+cleanFH:
+	rm -f ./frequency_hierarchy_module/*.o ./frequency_hierarchy_module/*.~
+
 cleanall:
 	rm -f *.o *~ CosmoTherm libCosmoTherm.a
 	rm -f ./CosmoTherm_Plugins/*.o ./CosmoTherm_Plugins/*~
@@ -47,8 +50,8 @@ cleanall:
 	rm -f ./Anisotropy_Module/*.o ./Anisotropy_Module/*.~
 	rm -f ./Anisotropy_Module/GW_Module/*.o ./Anisotropy_Module/GW_Module/*.~
 	rm -f ./Anisotropy_Module/T2_Module/*.o ./Anisotropy_Module/T2_Module/*.~
-	rm -f ./frequency_hierarchy_module/*.o ./frequency_hierarchy_module/*.~
 	cd ./Atomic_Source_Module/; make clean;
+	make cleanFH;
 
 cleanallDEV:
 	make cleanall
