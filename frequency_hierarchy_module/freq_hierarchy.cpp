@@ -325,7 +325,7 @@ Heating_function* create_heating_function(Parameters_from_initfile* params, Cosm
         return new No_heating{};
 
     if (params->FH.heating_mode == "Gaussian_heating")
-        return new Gaussian_heating{params->FH.amplitude_heat, params->FH.z_heat,
+        return new Gaussian_heating{params->FH.Drho_rho, params->FH.z_heat,
                                     params->FH.relative_width_heat*params->FH.z_heat};
 
     if (params->FH.heating_mode == "Decay_heating")
@@ -415,9 +415,12 @@ void FH_batch_macro(Parameters_from_initfile* params, Cosmos* cosm)
         ofile << "ODE: " << params->FH.ode_def << "," << endl;
         ofile << "Heating: " << params->FH.heating_mode << "," << endl;
 
+        ofile << "Drho_rho: " << params->FH.Drho_rho << "," << endl;
         ofile << "z_heat: " << params->FH.z_heat << "," << endl;
-        ofile << "amplitude_heat: " << params->FH.amplitude_heat << "," << endl;
         ofile << "relative_width_heat: " << params->FH.relative_width_heat << "," << endl;
+
+        ofile << "fdm: " << params->FH.fdm << "," << endl;
+        ofile << "Gamma_X: " << params->FH.Gamma_X << "," << endl;
 
         ofile << "ell_max_neutrino: " << params->FH.ell_max_neutrino << "," << endl;
         ofile << "ell_max_theta: " << params->FH.ell_max_theta << "," << endl;

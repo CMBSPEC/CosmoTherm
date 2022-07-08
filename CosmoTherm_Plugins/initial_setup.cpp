@@ -235,13 +235,20 @@ void read_startup_data_parser(string filename,
     parser_read(pfc, "FH: yn_max", ival, found, show_params);
     if(found) inp.FH.yn_max=ival;
 
+    if(inp.FH.heating_mode!="no_heating")
+    {
+        parser_read(pfc, "FH: Drho_rho", dval, found, show_params);
+        if(found) inp.FH.Drho_rho=dval;
+
+        parser_read(pfc, "FH: normalize_Dlnrho", ival, found, show_params);
+        if(found) inp.FH.normalize_Dlnrho=ival;
+        if(inp.FH.normalize_Dlnrho && inp.FH.Drho_rho==0.0) inp.FH.Drho_rho=1.0e-5;
+    }
+
     if(inp.FH.heating_mode=="Gaussian_heating")
     {
         parser_read(pfc, "FH: z_heat", dval, found, show_params);
         if(found) inp.FH.z_heat=dval;
-
-        parser_read(pfc, "FH: amplitude_heat", dval, found, show_params);
-        if(found) inp.FH.amplitude_heat=dval;
 
         parser_read(pfc, "FH: relative_width_heat", dval, found, show_params);
         if(found) inp.FH.relative_width_heat=dval;

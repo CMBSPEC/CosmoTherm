@@ -142,17 +142,17 @@ public:
 class Gaussian_heating: public Heating_function
 {
 private:
-    double amplitude, mean, std;
+    double Drho_rho, mean, std;
 
 public:
-    Gaussian_heating(const double& amplitude, const double& mean, const double& std):
-    amplitude{amplitude}, mean{mean}, std{std} {};
+    Gaussian_heating(const double& Drho_rho, const double& mean, const double& std):
+    Drho_rho{Drho_rho}, mean{mean}, std{std} {};
     ~Gaussian_heating(){};
 
     double eval(const bg_quantities& bg)
     {
         double val = 1.0/std/sqrt(TWOPI)*exp(-pow((bg.zv-mean)/std, 2.0)/2.0);
-        return (val > 1.0e-20) ? amplitude*val : 0.0;
+        return (val > 1.0e-20) ? Drho_rho*val : 0.0;
     }
 };
 
