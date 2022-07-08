@@ -18,7 +18,7 @@ FH_ODE_def{}, cosm{cosm_ptr}, k_Mpc{k_in}, kv{k_in/const_Mpc},
 n_neutrino{max(n_nu_in, 4)}, n_theta{max(n_th_in, 4)}, n_mu{max(n_mu_in, 4)}
 {
     eta_spl = new gsl_loglog_interp_1d{1.0e-2, 1.0e15, 2500, [&](double z){return cosm->eta(z);}};
-    tcos_spl = new gsl_loglog_interp_1d{1.0e-2, 1.0e15, 2500, [&](double z){return cosm->t(z);}};
+    tcos_spl = new gsl_loglog_interp_1d{1.0e-2, 5.0e14, 2500, [&](double z){return cosm->t(z);}};
     set_indices();
 
     // Initialise the ODE_def parent class

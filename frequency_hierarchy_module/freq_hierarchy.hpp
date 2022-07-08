@@ -169,7 +169,7 @@ public:
     {
         double dQ_dt=4.85e+3*fdm*Gamma_X*exp(-Gamma_X*bg.tcos)/(1.0+bg.zv);
 
-        return dQ_dt/(-bg.Hz*(1.0+bg.zv));
+        return dQ_dt/(bg.Hz*(1.0+bg.zv)); // JC: '-' not there per definition...
     }
 };
 
