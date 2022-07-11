@@ -102,10 +102,11 @@ void yn_system::def_ODE(int, double z, double* state, double *f, int col)
 yn_aniso_system::yn_aniso_system(Cosmos* cosm_ptr, double k_in,
                                  int n_nu_in, int n_yn_in,
                                  int n_mu_in, int n_th_in,
-                                 int yn_max_in):
+                                 int yn_max_in, bool perturbed_heating):
 FH_ODE_def{}, cosm{cosm_ptr}, k_Mpc{k_in}, kv{k_in/const_Mpc},
 yn_max{yn_max_in}, n_neutrino{max(n_nu_in, 4)},
-n_yn{max(n_yn_in, 4)}, n_mu{max(n_yn_in, 4)}, n_theta{max(n_th_in, 4)} // TODO mu ell?
+n_yn{max(n_yn_in, 4)}, n_mu{max(n_yn_in, 4)}, n_theta{max(n_th_in, 4)},
+perturbed_heating{perturbed_heating} // TODO mu ell?
 {
     eta_spl = new gsl_loglog_interp_1d{1.0e-2, 1.0e15, 2500, [&](double z){return cosm->eta(z);}};
     tcos_spl = new gsl_loglog_interp_1d{1.0e-2, 5.0e14, 2500, [&](double z){return cosm->t(z);}};
@@ -277,7 +278,7 @@ void yn_aniso_system::def_ODE_full(int, double z, double* state, double *f, int 
     bg_quantities &bg=background;
 
     double Phi = state[index_phi];
-    //double delta_dm = state[index_delta_dm];
+    double delta_dm = state[index_delta_dm];
     double vt_dm = state[index_v_dm];
     double delta_b = state[index_delta_b];
     double vt_b = state[index_v_b];
@@ -402,6 +403,9 @@ void yn_aniso_system::def_ODE_full(int, double z, double* state, double *f, int 
     // Heating
     f[index_y_bg] += heater->eval(bg)/(-bg.deta_dz)/4.0;
 
+    if(perturbed_heating)
+        f[index_y+0] += heater->eval_pert(bg, delta_dm+bg.psi)/(-bg.deta_dz)/4.0;
+
     // Background D^(0) vector (photon injection, BR and DC physics)
     f[index_mu_bg   ] -= bg.dysc_deta*FH_constants::gamma_N*bg.xc*mu_bg;
     f[index_theta_bg] += bg.dysc_deta*FH_constants::gamma_T*bg.xc*mu_bg;
@@ -486,6 +490,10 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         f[index_theta+1] +=  3.0*theta_bg*Potential*kv/3.0;
         f[index_y+0] += -theta_bg*Potential*f[index_phi];
         f[index_y+1] +=  theta_bg*Potential*kv/3.0;
+
+        // Heating
+        if(perturbed_heating)
+            f[index_y+0] += heater->eval_pert(background, -1.0)/(-background.deta_dz)/4.0;
     }
     else if(col==index_delta_dm)
     {
@@ -524,6 +532,10 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         // Boosting theta_bg
         f[index_theta+0] += -3.0*theta_bg*Potential*f[index_phi];
         f[index_y    +0] += -    theta_bg*Potential*f[index_phi];
+
+        // Heating
+        if(perturbed_heating)
+            f[index_y+0] += heater->eval_pert(background, 1.0)/(-background.deta_dz)/4.0;
     }
     else if(col==index_v_dm)
     {

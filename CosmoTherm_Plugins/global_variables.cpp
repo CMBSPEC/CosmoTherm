@@ -65,7 +65,8 @@ void FH_info::show() const
          << " Heating: " << heating_mode << endl;
 
     cout << " normalize_Dlnrho: " << normalize_Dlnrho << endl;
-    
+    cout << " perturbed heating: " << perturbed_heating << endl;
+
     cout << " Drho_rho: " << Drho_rho << "\t"
          << "z_heat: " << z_heat << "\t"
          << "relative_width_heat: " << relative_width_heat << endl;

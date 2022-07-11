@@ -34,9 +34,12 @@ struct FH_info
 {
     string ode_def, heating_mode;
     int yn_max;
+
     bool normalize_Dlnrho;
+    bool perturbed_heating;
     double Drho_rho, z_heat, relative_width_heat;
     double fdm, Gamma_X;
+
     int ell_max_neutrino, ell_max_yn, ell_max_mu, ell_max_theta;
 
     double ksing, kmin, kmax;

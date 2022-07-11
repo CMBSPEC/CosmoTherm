@@ -128,6 +128,7 @@ public:
     virtual ~Heating_function(){};
 
     virtual double eval(const bg_quantities&) = 0;
+    virtual double eval_pert(const bg_quantities&, double delta_cdm) = 0;
 };
 
 class No_heating: public Heating_function
@@ -137,6 +138,7 @@ public:
     ~No_heating(){};
 
     double eval(const bg_quantities&) { return 0; }
+    double eval_pert(const bg_quantities&, double delta_cdm) { return 0; }
 };
 
 class Gaussian_heating: public Heating_function
@@ -154,6 +156,8 @@ public:
         double val = 1.0/std/sqrt(TWOPI)*exp(-pow((bg.zv-mean)/std, 2.0)/2.0);
         return (val > 1.0e-20) ? Drho_rho*val : 0.0;
     }
+
+    double eval_pert(const bg_quantities&, double delta_cdm) { return 0; }
 };
 
 class Decay_heating: public Heating_function
@@ -171,6 +175,8 @@ public:
 
         return dQ_dt/(bg.Hz*(1.0+bg.zv)); // JC: '-' not there per definition...
     }
+
+    double eval_pert(const bg_quantities& bg, double delta_cdm) { return delta_cdm*eval(bg); }
 };
 
 class Approx_acoustic_heating: public Heating_function
@@ -178,10 +184,13 @@ class Approx_acoustic_heating: public Heating_function
 private:
     Anisotropies_approx aniso_obj;
 public:
-    Approx_acoustic_heating(Parameters_from_initfile *params_in, Cosmos *cosm_ptr): aniso_obj{params_in, cosm_ptr} {};
+    Approx_acoustic_heating(Parameters_from_initfile *params_in, Cosmos *cosm_ptr):
+    aniso_obj{params_in, cosm_ptr} {};
     ~Approx_acoustic_heating(){};
 
     double eval(const bg_quantities& bg) { return aniso_obj.heat_approx(bg.zv); }
+
+    double eval_pert(const bg_quantities&, double delta_cdm) { return 0; }
 };
 
 //============================================================================//
@@ -308,12 +317,6 @@ private:
     // n basis function indices
     int yn_max;
 
-    // physics settings
-    double p_sc;                // 1.0: for perturbed scattering effects; 0.0: effects off
-    double p_em;                // 1.0: for perturbed DC & BR effects; 0.0: effects off
-    double Doppler;
-    double Potential;
-
     // ell indices
     int n_neutrino, n_yn, n_mu, n_theta;
     int index_phi{-1};
@@ -321,6 +324,13 @@ private:
     int index_delta_b{-1}, index_v_b{-1};
     int index_theta{-1}, index_neutrino{-1}, index_mu{-1}, index_y{-1};
     int index_y_bg{-1}, index_theta_bg{-1}, index_mu_bg{-1};
+
+    // physics settings
+    double p_sc;                // 1.0: for perturbed scattering effects; 0.0: effects off
+    double p_em;                // 1.0: for perturbed DC & BR effects; 0.0: effects off
+    double Doppler;
+    double Potential;
+    bool perturbed_heating;
 
     gsl_loglog_interp_1d* eta_spl;
     gsl_loglog_interp_1d* tcos_spl;
@@ -330,7 +340,7 @@ private:
     void set_indices();
 
 public:
-    yn_aniso_system(Cosmos*, double, int, int, int, int, int);
+    yn_aniso_system(Cosmos*, double, int, int, int, int, int, bool);
     ~yn_aniso_system() { delete heater; delete eta_spl; delete tcos_spl; }
 
     void set_adiabatic(double z);

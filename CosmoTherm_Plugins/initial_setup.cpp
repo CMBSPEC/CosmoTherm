@@ -243,6 +243,9 @@ void read_startup_data_parser(string filename,
         parser_read(pfc, "FH: normalize_Dlnrho", ival, found, show_params);
         if(found) inp.FH.normalize_Dlnrho=ival;
         if(inp.FH.normalize_Dlnrho && inp.FH.Drho_rho==0.0) inp.FH.Drho_rho=1.0e-5;
+
+        parser_read(pfc, "FH: perturbed heating", ival, found, show_params);
+        if(found) inp.FH.perturbed_heating=ival;
     }
 
     if(inp.FH.heating_mode=="Gaussian_heating")
