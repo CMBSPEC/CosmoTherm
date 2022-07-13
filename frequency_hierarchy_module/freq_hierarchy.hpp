@@ -84,7 +84,9 @@ class Decay_heating;
 class Approx_acoustic_heating;
 
 class FH_ODE_def;
-class yn_system; class mu_aniso_system; class yn_aniso_system;
+class yn_system;
+class mu_aniso_system;
+class yn_aniso_system;
 
 class FH_Observer;
 class Freq_solver;
