@@ -674,7 +674,7 @@ int main(int narg, char *args[])
         vector<double> mu_window(kvals.size());
         vector<double> T_window(kvals.size());
 
-        int nthreads=1, thread_num=0;
+        int nthreads=1;
 #ifdef OPENMP_ACTIVATED
         nthreads=omp_get_max_threads();
 #endif
@@ -691,6 +691,7 @@ int main(int narg, char *args[])
 #endif
             for (size_t i=0; i<kvals.size(); i++)
             {
+                int thread_num=0;
 #ifdef OPENMP_ACTIVATED
                 thread_num=omp_get_thread_num();
 #endif
@@ -855,6 +856,14 @@ int main(int narg, char *args[])
         parameters.FH.show();
 
         FH_sing_macro(&parameters, &cosmos);
+    }
+
+    else if(parameters.runmode=="Freq_hierarchy_batch_k")
+    {
+        parameters.path+="FH.";
+        parameters.FH.show();
+
+        FH_final_k_macro(&parameters, &cosmos);
     }
 
     else if(parameters.runmode=="Freq_hierarchy_batch")

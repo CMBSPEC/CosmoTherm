@@ -125,6 +125,7 @@ double Th_func_heat_nu(double eta, double k)
 ///*
     double rval;
     
+    int thread_num=0;
 #ifdef OPENMP_ACTIVATED
     thread_num=omp_get_thread_num();
 #endif
@@ -174,6 +175,7 @@ double GW_window(double k, double z_min, double z_max)
     D.k = k;
 
     ///*
+    int thread_num=0;
 #ifdef OPENMP_ACTIVATED
     thread_num=omp_get_thread_num();
 #endif

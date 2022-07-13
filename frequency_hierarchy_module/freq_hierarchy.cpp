@@ -380,6 +380,9 @@ FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm, doubl
     return nullptr;
 }
 
+//======================================================================================================
+// single k-mode
+//======================================================================================================
 void FH_sing_macro(Parameters_from_initfile* params, Cosmos* cosm)
 {
     Freq_solver* solver = new Freq_solver{ create_ode_def(params, cosm) };
@@ -389,8 +392,10 @@ void FH_sing_macro(Parameters_from_initfile* params, Cosmos* cosm)
 
     if (params->FH.screen_print)
         observers.push_back(new FH_screen_update{solver});
-    if (params->FH.state_file)
-        observers.push_back(new FH_state_file{solver, params->path + params->addname + "_state.dat"});
+
+    //if (params->FH.state_file)
+    //    observers.push_back(new FH_state_file{solver, params->path + params->addname + "_state.dat"});
+    
     if (params->FH.spectrum_file)
         observers.push_back(new FH_state_spectrum_observer{solver, params->path + params->addname});
 
@@ -400,17 +405,82 @@ void FH_sing_macro(Parameters_from_initfile* params, Cosmos* cosm)
     //observers.push_back( new FH_late_time_integrator(cosm, params->FH.ksing, solver, 2.0e3, 1.0e1) );
 
     solver->solve_system(params->FH.zs, params->FH.ze, params->FH.zpts);
+
     delete solver;
+    for (auto o : observers) delete o;
+    observers.clear();
+}
+
+//======================================================================================================
+// multiple k-modes at final redshift
+//======================================================================================================
+void FH_final_k_macro(Parameters_from_initfile* params, Cosmos* cosm)
+{
+    // Even spacing in logk space
+    vector<double> kvec;
+    init_xarr(params->FH.kmin, params->FH.kmax, kvec, params->FH.kpts, 1, 0);
+
+    vector<Freq_solver*> solvers;
+    vector<FH_custom_output*> observers;
+
+    for (int i=0; i<params->FH.kpts; ++i)
+    {
+        solvers.push_back(new Freq_solver{create_ode_def(params, cosm, kvec[i])});
+
+        if (params->FH.state_file)
+        {
+            string fname=params->path + "custom_" + int_to_string(i, 3) + params->addname;
+            observers.push_back(new FH_custom_output{solvers[i], fname});
+        }
+    }
+
+#ifdef OPENMP_ACTIVATED
+#pragma omp parallel for ordered default(none), schedule(dynamic,1), shared(cout, params, kvec, solvers)
+#endif
+    for (int i=0; i<(int)kvec.size(); i++)
+    {
+        //cout << " k= " << kvec[i]<< endl;
+        solvers[i]->solve_system(params->FH.zs, params->FH.ze, params->FH.zpts);
+    }
+
+#ifdef OPENMP_ACTIVATED
+#pragma omp barrier
+#endif
+
+    string fname=params->path + "custom_all_final_" + params->addname;
+    ofstream ofile(fname.c_str());
+    ofile.precision(6);
+
+    for (int i=0; i<(int)kvec.size(); i++)
+    {
+        ofile << kvec[i] << " ";
+
+        for(int k=1; k<(int)observers[i]->Get_last_observation().size(); k++)
+            ofile << observers[i]->Get_last_observation()[k] << " ";
+
+        ofile << endl;
+    }
+    ofile.close();
+
+    kvec.clear();
+
+    for (auto s : solvers)
+        delete s;
+    solvers.clear();
+
     for (auto o : observers)
         delete o;
     observers.clear();
 }
 
+//======================================================================================================
+// multiple k-modes
+//======================================================================================================
 void FH_batch_macro(Parameters_from_initfile* params, Cosmos* cosm)
 {
     // Even spacing in logk space
-    vector<double> kvec(params->FH.kpts);
-    init_xarr(params->FH.kmin, params->FH.kmax, &kvec[0], params->FH.kpts, 1, 0);
+    vector<double> kvec;
+    init_xarr(params->FH.kmin, params->FH.kmax, kvec, params->FH.kpts, 1, 0);
 
     {
         // Output dictionary with k values
@@ -433,8 +503,8 @@ void FH_batch_macro(Parameters_from_initfile* params, Cosmos* cosm)
         ofile << "ell_max_theta: " << params->FH.ell_max_theta << "," << endl;
         ofile << "ell_max_mu: " << params->FH.ell_max_mu << "," << endl;
 
-        vector<double> zvals(params->FH.zpts);
-        init_xarr(params->FH.zs, params->FH.ze, &zvals[0], params->FH.zpts, 1, 0);
+        vector<double> zvals;
+        init_xarr(params->FH.zs, params->FH.ze, zvals, params->FH.zpts, 1, 0);
         ofile << "z: [";
         for (int i{0}; i<params->FH.zpts; ++i)
         {
@@ -452,14 +522,16 @@ void FH_batch_macro(Parameters_from_initfile* params, Cosmos* cosm)
 
     vector<Freq_solver*> solvers;
     vector<FH_Observer*> observers;
+
     for (int i{}; i<params->FH.kpts; ++i)
     {
         solvers.push_back(new Freq_solver{create_ode_def(params, cosm, kvec[i])});
+
         if (params->FH.state_file)
             observers.push_back(new FH_state_file{solvers[i], params->path + params->addname + "_state_" + to_string(i) + ".dat"});
+
         if (params->FH.spectrum_file)
             observers.push_back(new FH_state_spectrum_observer{solvers[i], params->path + params->addname});
-
     }
 
 #ifdef OPENMP_ACTIVATED

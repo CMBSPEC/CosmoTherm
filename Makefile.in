@@ -2,7 +2,7 @@
 # choose c++ compiler
 #===============================================================================
 CC= g++
-#CC= g++-mp-6
+CC= g++-mp-6
 
 #===============================================================================
 # compiler flags
@@ -47,7 +47,7 @@ endif
 # If openmp support should be used uncomment next line and set the subsequent
 # definitions accordingly.
 #===============================================================================
-#USE_OPENMP   = -D OPENMP_ACTIVATED
+USE_OPENMP   = -D OPENMP_ACTIVATED
 
 ifeq ($(USE_OPENMP),-D OPENMP_ACTIVATED)
 CXXFLAGS    += -fopenmp -pthread

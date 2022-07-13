@@ -2008,7 +2008,7 @@ vector<double> Aniso_integrated_controller::get_integrated_quantities(Aniso_solu
 
 void Aniso_integrated_controller::fill()
 {
-    int nthreads=1, thread_num=0;
+    int nthreads=1;
 #ifdef OPENMP_ACTIVATED
     nthreads=omp_get_max_threads();
 #endif
@@ -2022,6 +2022,7 @@ void Aniso_integrated_controller::fill()
 #endif
         for (size_t i=0; i<IDk.kvals.size(); i++)
         {
+            int thread_num=0;
 #ifdef OPENMP_ACTIVATED
             thread_num=omp_get_thread_num();
 #endif

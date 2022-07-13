@@ -204,7 +204,7 @@ void T2_approx::generate_WT_full_spline(int nk, int ndk, string fname)
     init_xarr(int_var.WT_kmin, int_var.WT_kmax, &kx[0], kx.size(), 1, 0);
     init_xarr(int_var.WT_dkmin, int_var.WT_dkmax, &dky[0], dky.size(), 1, 0);
 
-    int nthreads=1, thread_num=0;
+    int nthreads=1;
 #ifdef OPENMP_ACTIVATED
     nthreads=omp_get_max_threads();
 #endif
@@ -236,6 +236,7 @@ void T2_approx::generate_WT_full_spline(int nk, int ndk, string fname)
 #endif
         for (size_t j=0; j<dky.size(); j++)
         {
+            int thread_num=0;
 #ifdef OPENMP_ACTIVATED
             thread_num=omp_get_thread_num();
 #endif
@@ -425,7 +426,7 @@ void T2_approx::generate_WT_stack_full(int nk, int ndk, int ndz, string folderna
     init_xarr(int_var.WT_dkmin, int_var.WT_dkmax, &dky[0], dky.size(), 1, 0);
     init_xarr(int_var.WT_zmin, int_var.WT_zmax, &zvals[0], zvals.size(), 1, 0);
 
-    int nthreads=1, thread_num=0;
+    int nthreads=1;
 #ifdef OPENMP_ACTIVATED
     nthreads=omp_get_max_threads();
 #endif
@@ -455,6 +456,7 @@ void T2_approx::generate_WT_stack_full(int nk, int ndk, int ndz, string folderna
 #endif
         for (size_t j=0; j<dky.size(); j++)
         {
+            int thread_num=0;
 #ifdef OPENMP_ACTIVATED
             thread_num=omp_get_thread_num();
 #endif

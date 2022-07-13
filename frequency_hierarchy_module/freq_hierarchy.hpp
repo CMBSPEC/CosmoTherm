@@ -440,6 +440,7 @@ public:
     ~FH_custom_output();
 
     void update(size_t, const FH_events&);
+    const vector<double>& Get_last_observation() { return data.back(); }
 };
 
 class FH_screen_update: public FH_Observer
@@ -648,6 +649,8 @@ FH_ODE_def* create_ode_def(Parameters_from_initfile*, Cosmos*);
 void FH_finalstate_macro(Parameters_from_initfile* params, Cosmos* cosm);
 
 void FH_sing_macro(Parameters_from_initfile*, Cosmos*);
+
+void FH_final_k_macro(Parameters_from_initfile*, Cosmos*);
 
 void FH_batch_macro(Parameters_from_initfile*, Cosmos*);
 

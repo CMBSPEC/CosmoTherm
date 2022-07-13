@@ -1062,7 +1062,7 @@ void GW_today_macro(GW_macro_args args)
     vector<double> h_damp_vec(args.kpts);
     vector<double> hprime_damp_vec(args.kpts);
 
-    int nthreads=1, thread_num=0;
+    int nthreads=1;
 #ifdef OPENMP_ACTIVATED
     nthreads=omp_get_max_threads();
 #endif
@@ -1077,6 +1077,7 @@ void GW_today_macro(GW_macro_args args)
         if ((i+1)%100 == 0)
             cout << i+1 << "/" << kvec.size() << endl;
 
+        int thread_num=0;
 #ifdef OPENMP_ACTIVATED
         thread_num=omp_get_thread_num();
 #endif
@@ -1144,7 +1145,7 @@ void GW_today_env_macro(GW_macro_args args)
     vector<double> h_damp_vec(args.kpts);
     vector<double> hprime_damp_vec(args.kpts);
 
-    int nthreads=1, thread_num=0;
+    int nthreads=1;
 #ifdef OPENMP_ACTIVATED
     nthreads=omp_get_max_threads();
 #endif
@@ -1159,6 +1160,7 @@ void GW_today_env_macro(GW_macro_args args)
         if ((i+1)%100 == 0)
             cout << i+1 << "/" << kvec.size() << endl;
 
+        int thread_num=0;
 #ifdef OPENMP_ACTIVATED
         thread_num=omp_get_thread_num();
 #endif
@@ -1227,7 +1229,7 @@ void GW_grid_macro(GW_macro_args args)
     vector<double> kvec(args.kpts);
     init_xarr(args.kmin, args.kmax, &kvec[0], args.kpts, 1, 0);
 
-    int nthreads=1, thread_num=0;
+    int nthreads=1;
 #ifdef OPENMP_ACTIVATED
     nthreads=omp_get_max_threads();
 #endif
@@ -1241,6 +1243,7 @@ void GW_grid_macro(GW_macro_args args)
         if ((i+1)%100 == 0)
             cout << i+1 << "/" << kvec.size() << endl;
 
+        int thread_num=0;
 #ifdef OPENMP_ACTIVATED
         thread_num=omp_get_thread_num();
 #endif
@@ -1272,7 +1275,7 @@ void GW_gstar_macro(GW_macro_args args)
     vector<double> gstar_on_free(args.kpts);
     vector<double> gstar_on_damped(args.kpts);
 
-    int nthreads=1, thread_num=0;
+    int nthreads=1;
 #ifdef OPENMP_ACTIVATED
     nthreads=omp_get_max_threads();
 #endif
@@ -1287,6 +1290,7 @@ void GW_gstar_macro(GW_macro_args args)
         if ((i+1)%100 == 0)
             cout << i+1 << "/" << kvec.size() << endl;
 
+        int thread_num=0;
 #ifdef OPENMP_ACTIVATED
         thread_num=omp_get_thread_num();
 #endif
@@ -1386,7 +1390,7 @@ void GW_damping_width_macro(GW_macro_args args)
   cout << "Starting width " << 1.0*j/10.0 << endl;
   vector<double> D_vals(args.kpts);
 
-      int nthreads=1, thread_num=0;
+      int nthreads=1;
 #ifdef OPENMP_ACTIVATED
       nthreads=omp_get_max_threads();
 #endif
@@ -1400,6 +1404,7 @@ void GW_damping_width_macro(GW_macro_args args)
   {
       if ((i+1)%100 == 0) cout << i+1 << "/" << kvec.size() << endl;
 
+      int thread_num=0;
 #ifdef OPENMP_ACTIVATED
       thread_num=omp_get_thread_num();
 #endif
@@ -1441,7 +1446,7 @@ void GW_fnu0_macro(GW_macro_args args)
 
     vector<double> D_vec(args.kpts);
 
-    int nthreads=1, thread_num=0;
+    int nthreads=1;
 #ifdef OPENMP_ACTIVATED
     nthreads=omp_get_max_threads();
 #endif
@@ -1456,6 +1461,7 @@ void GW_fnu0_macro(GW_macro_args args)
         if ((i+1)%100 == 0)
             cout << i+1 << "/" << fnu0_vec.size() << endl;
 
+        int thread_num=0;
 #ifdef OPENMP_ACTIVATED
         thread_num=omp_get_thread_num();
 #endif
