@@ -429,13 +429,13 @@ void FH_final_k_macro(Parameters_from_initfile* params, Cosmos* cosm)
 
         if (params->FH.state_file)
         {
-            string fname=params->path + "custom_" + int_to_string(i, 3) + params->addname;
+            string fname=params->path + "custom_" + int_to_string(i, 4) + params->addname;
             observers.push_back(new FH_custom_output{solvers[i], fname});
         }
     }
 
 #ifdef OPENMP_ACTIVATED
-#pragma omp parallel for ordered default(none), schedule(dynamic,1), shared(cout, params, kvec, solvers)
+#pragma omp parallel for default(none), schedule(dynamic), shared(cout, params, kvec, solvers)
 #endif
     for (int i=0; i<(int)kvec.size(); i++)
     {
@@ -447,7 +447,7 @@ void FH_final_k_macro(Parameters_from_initfile* params, Cosmos* cosm)
 #pragma omp barrier
 #endif
 
-    string fname=params->path + "custom_all_final_" + params->addname;
+    string fname=params->path + "custom_all_final" + params->addname;
     ofstream ofile(fname.c_str());
     ofile.precision(6);
 
