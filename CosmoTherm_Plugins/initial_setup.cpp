@@ -246,6 +246,12 @@ void read_startup_data_parser(string filename,
 
         parser_read(pfc, "FH: perturbed heating", ival, found, show_params);
         if(found) inp.FH.perturbed_heating=ival;
+
+        parser_read(pfc, "FH: perturbed therm em", ival, found, show_params);
+        if(found) inp.FH.perturbed_therm_em=ival;
+
+        parser_read(pfc, "FH: perturbed therm sc", ival, found, show_params);
+        if(found) inp.FH.perturbed_therm_sc=ival;
     }
 
     if(inp.FH.heating_mode=="Gaussian_heating")

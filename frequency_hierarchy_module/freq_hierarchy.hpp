@@ -342,7 +342,7 @@ private:
     void set_indices();
 
 public:
-    yn_aniso_system(Cosmos*, double, int, int, int, int, int, bool);
+    yn_aniso_system(Cosmos*, double, int, int, int, int, int, bool, bool, bool);
     ~yn_aniso_system() { delete heater; delete eta_spl; delete tcos_spl; }
 
     void set_adiabatic(double z);

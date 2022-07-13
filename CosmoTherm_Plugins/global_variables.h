@@ -37,6 +37,7 @@ struct FH_info
 
     bool normalize_Dlnrho;
     bool perturbed_heating;
+    bool perturbed_therm_em, perturbed_therm_sc;
     double Drho_rho, z_heat, relative_width_heat;
     double fdm, Gamma_X;
 

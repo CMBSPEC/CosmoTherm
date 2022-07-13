@@ -102,7 +102,10 @@ void yn_system::def_ODE(int, double z, double* state, double *f, int col)
 yn_aniso_system::yn_aniso_system(Cosmos* cosm_ptr, double k_in,
                                  int n_nu_in, int n_yn_in,
                                  int n_mu_in, int n_th_in,
-                                 int yn_max_in, bool perturbed_heating):
+                                 int yn_max_in,
+                                 bool perturbed_heating,
+                                 bool perturbed_therm_em,
+                                 bool perturbed_therm_sc):
 FH_ODE_def{}, cosm{cosm_ptr}, k_Mpc{k_in}, kv{k_in/const_Mpc},
 yn_max{yn_max_in}, n_neutrino{max(n_nu_in, 4)},
 n_yn{max(n_yn_in, 4)}, n_mu{max(n_yn_in, 4)}, n_theta{max(n_th_in, 4)},
@@ -129,8 +132,9 @@ perturbed_heating{perturbed_heating} // TODO mu ell?
 
     num_jac = 0;
 
-    p_em=1.0;
-    p_sc=1.0;
+    p_em=(perturbed_therm_em ? 1.0 : 0.0);
+    p_sc=(perturbed_therm_sc ? 1.0 : 0.0);
+
     Doppler=1.0;
     Potential=1.0;
 }

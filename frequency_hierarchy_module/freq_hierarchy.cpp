@@ -367,7 +367,10 @@ FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm, doubl
         yn_aniso_system* rval = new yn_aniso_system{cosm, k_in,
                                                     params->FH.ell_max_neutrino, params->FH.ell_max_yn,
                                                     params->FH.ell_max_mu, params->FH.ell_max_theta,
-                                                    params->FH.yn_max, params->FH.perturbed_heating};
+                                                    params->FH.yn_max,
+                                                    params->FH.perturbed_heating,
+                                                    params->FH.perturbed_therm_em,
+                                                    params->FH.perturbed_therm_sc};
 
         rval->set_heating(create_heating_function(params, cosm));
         rval->set_adiabatic(params->FH.zs);
