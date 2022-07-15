@@ -1609,11 +1609,13 @@ Aniso_solution_data::Aniso_solution_data(ODE_solver_Solution *S_sol, Anisotropie
     v_b = S_sol->y[4];
 
     for (int i=0; i<Aniso->get_n_gamma(); i++)
-                    Theta.push_back(S_sol->y[Aniso->get_index_gamma()+i]);
+        Theta.push_back(S_sol->y[Aniso->get_index_gamma()+i]);
+
     for (int i=0; i<Aniso->get_n_gamma_P(); i++)
-                    Theta_P.push_back(S_sol->y[Aniso->get_index_gamma_P()+i]);
+        Theta_P.push_back(S_sol->y[Aniso->get_index_gamma_P()+i]);
+
     for (int i=0; i<Aniso->get_n_Nu(); i++)
-                    Nu.push_back(S_sol->y[Aniso->get_index_Nu()+i]);
+        Nu.push_back(S_sol->y[Aniso->get_index_Nu()+i]);
 
     return;
 }
@@ -1633,8 +1635,10 @@ vector<double> Aniso_solution_data::get_data_vec(int mult_to_show)
 
     for (size_t k=0; k<min(mult_to_show, Theta.size()); k++)
         rvec.push_back(Theta[k]);
+
     for (size_t k=0; k<min(mult_to_show, Theta_P.size()); k++)
         rvec.push_back(Theta_P[k]);
+
     for (size_t k=0; k<min(mult_to_show, Nu.size()); k++)
         rvec.push_back(Nu[k]);
 
@@ -1657,10 +1661,13 @@ void Aniso_solution_data::show()
 
     cout << "Theta: ";
     for (size_t k=0; k<Theta.size(); k++) cout << "\t" << Theta[k];
+
     cout << "\nTheta_P: ";
     for (size_t k=0; k<Theta_P.size(); k++) cout << "\t" << Theta_P[k];
+
     cout << "\nNu: ";
     for (size_t k=0; k<Nu.size(); k++) cout << "\t" << Nu[k];
+
     cout << endl;
 
     return;
@@ -1670,6 +1677,7 @@ string Aniso_solution_data::get_data_sstream(int mult_to_show)
 {
     stringstream rval;
     vector<double> data_vec = this->get_data_vec(mult_to_show);
+
     for (size_t k=0; k<data_vec.size(); k++)
         rval << data_vec[k] << " ";
 
@@ -1690,8 +1698,10 @@ string Aniso_solution_data::generate_header(int mult_to_show)
 
     for (size_t k=0; k<min(mult_to_show, Theta.size()); k++)
         rval << " theta_" << k;
+
     for (size_t k=0; k<min(mult_to_show, Theta_P.size()); k++)
         rval << " thetaP_" << k;
+
     for (size_t k=0; k<min(mult_to_show, Nu.size()); k++)
         rval << " nu_" << k;
 
@@ -1717,13 +1727,16 @@ double Aniso_solution_data::Sac()
     double dum = 3.0*pow(Theta[1]-v_b/3.0, 2.0);
     dum += 4.5*pow(Theta[2], 2.0);
     dum -= 0.5*Theta[2]*(Theta_P[0]+Theta_P[2]);
+
     for (int l=3; l<get_n_gamma(); l++)
         dum += (2.0*l+1.0)*pow(Theta[l], 2.0);
 
     double Tpol = 3*pow(Theta_P[1],2) + 4.5*pow(Theta_P[2],2) - 0.5*Theta[2]*(Theta_P[0]+Theta_P[2]);
     Tpol += 0.5*Theta_P[0]*(Theta_P[0]-2*Theta_P[2]);
+
     for(int l=3; l<get_n_gamma_P(); l++)
         Tpol+=(2.0*l+1.0)*pow(Theta_P[l], 2.0);
+
     Tpol *=2;
 
     return (dum+Tpol);
@@ -1732,7 +1745,9 @@ double Aniso_solution_data::Sac()
 //==================================================================================================
 // Functions for Aniso_sing_controller
 //==================================================================================================
-Aniso_sing_controller::Aniso_sing_controller(Parameters_from_initfile *params_in, Cosmos *cosm_ptr_in, double k_in)
+Aniso_sing_controller::Aniso_sing_controller(Parameters_from_initfile *params_in,
+                                             Cosmos *cosm_ptr_in,
+                                             double k_in)
 {
     cosm_ptr = cosm_ptr_in;
     params = params_in;
@@ -1747,18 +1762,12 @@ Aniso_sing_controller::Aniso_sing_controller(Parameters_from_initfile *params_in
 
 Aniso_sing_controller::Aniso_sing_controller(Parameters_from_initfile *params_in, Cosmos *cosm_ptr_in)
 {
-    cosm_ptr = cosm_ptr_in;
-    params = params_in;
-
-    k_Mpc = params_in->kmin;
-
-    zvec.resize(params->zpts);
-    auto zs = full_aniso_z_range(k_Mpc, cosm_ptr, params);
-    init_xarr(get<0>(zs), get<1>(zs), &zvec[0], params->zpts, 1, 0);
-    fill();
+    Aniso_sing_controller(params_in, cosm_ptr_in, params_in->kmin);
 }
 
-Aniso_sing_controller::Aniso_sing_controller(Parameters_from_initfile *params_in, Cosmos *cosm_ptr_in, vector<Aniso_solution_data> sol_dat)
+Aniso_sing_controller::Aniso_sing_controller(Parameters_from_initfile *params_in,
+                                             Cosmos *cosm_ptr_in,
+                                             vector<Aniso_solution_data> sol_dat)
 {
     cosm_ptr = cosm_ptr_in;
     params = params_in;
@@ -1817,6 +1826,7 @@ string Aniso_sing_controller::get_data_sstream()
 {
     stringstream rval;
     rval << "# k = " << solution_data[0].get_k() << " #" << endl;
+
     for (auto& sol : solution_data)
         rval << sol.get_data_sstream(multipoles_to_show);
 
@@ -1830,14 +1840,17 @@ void Aniso_sing_controller::create_output_file(string name)
     string fname = params->path + name + params->addname + ".dat";
 
     ofile.open(fname.c_str());
-    if(!ofile) throw_error("Aniso_sing_controller::create_output_file", "Unable to open output file " + fname, 1);
+    if(!ofile) throw_error("Aniso_sing_controller::create_output_file",
+                           "Unable to open output file " + fname, 1);
     ofile.precision(16);
 
     ofile << solution_data[0].generate_header(multipoles_to_show) << endl;
+
     for (auto sol : solution_data)
             ofile << sol.get_data_sstream(multipoles_to_show) << endl;
 
     ofile.close();
+
     return;
 }
 
@@ -1849,7 +1862,10 @@ void Aniso_sing_controller::analytic_approx_comp(string name)
     ofstream ofile;
     string fname = params->path + name + params->addname + ".dat";
     ofile.open(fname.c_str());
-    if(!ofile) throw_error("Aniso_sing_controller::analytic_approx_comp", "Unable to open output file " + fname, 1);
+
+    if(!ofile) throw_error("Aniso_sing_controller::analytic_approx_comp",
+                           "Unable to open output file " + fname, 1);
+
     ofile.precision(16);
 
     ofile << "# z"
@@ -1858,6 +1874,7 @@ void Aniso_sing_controller::analytic_approx_comp(string name)
           << " $\\Theta_2$ $\\Theta^{\\rm\\,approx}_2$"
           << " $\\Phi$ $\\Phi^{\\rm\\,approx}$"
           << endl;
+
     for (auto sol : solution_data)
             ofile << sol.get_z()
                   << " " << sol.get_Theta(0)
@@ -1872,6 +1889,7 @@ void Aniso_sing_controller::analytic_approx_comp(string name)
 
     delete Aniso_approx;
     ofile.close();
+    
     return;
 }
 

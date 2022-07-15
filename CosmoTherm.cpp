@@ -640,9 +640,9 @@ int main(int narg, char *args[])
 
         Aniso_sing_controller *output_controller = new Aniso_sing_controller(&parameters, &cosmos);
 
-        output_controller->create_output_file();
-        output_controller->analytic_approx_comp();
-        output_controller->create_output_json();
+        output_controller->create_output_file(); // JC: Seg fault is generated in here...
+        //output_controller->analytic_approx_comp();
+        //output_controller->create_output_json();
 
         delete output_controller;
     }
@@ -706,7 +706,9 @@ int main(int narg, char *args[])
                 vector<Aniso_solution_data> solution_data;
                 Aniso->solve_anisotropy(zvec, &solution_data);
 
-                Aniso_sing_controller *output_controller = new Aniso_sing_controller(&parameters, &cosmos, solution_data);
+                Aniso_sing_controller *output_controller = new Aniso_sing_controller(&parameters,
+                                                                                     &cosmos,
+                                                                                     solution_data);
                 y_window[i] = output_controller->get_y_window();
                 mu_window[i] = output_controller->get_mu_window();
                 T_window[i] = output_controller->get_T_window();
