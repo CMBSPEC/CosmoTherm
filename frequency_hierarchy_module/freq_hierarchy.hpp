@@ -657,3 +657,24 @@ void FH_final_k_macro(Parameters_from_initfile*, Cosmos*);
 void FH_batch_macro(Parameters_from_initfile*, Cosmos*);
 
 void FH_LOS_macro(Parameters_from_initfile*, Cosmos*);
+
+//============================================================================//
+// convert computational variables (Theta, y0, y1, ..., yN, mu) to
+// residual distortion parameters (rmax=5) [JC, 20.07.2022]
+//============================================================================//
+class rdistortion_converter
+{
+private:
+    int Nmax;
+    vector<vector<double>> yi2ri_matrix;
+
+public:
+
+    rdistortion_converter();
+    ~rdistortion_converter(){ yi2ri_matrix.clear(); }
+
+    vector<double> convert_yi2ri(const vector<double> &yi);
+};
+
+//============================================================================//
+//============================================================================//

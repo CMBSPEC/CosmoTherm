@@ -16,7 +16,8 @@ vector<string> FH_ODE_def::get_state_header()
     for (const auto& it : index_map )
         rval.push_back( it.first );
 
-    sort(rval.begin(), rval.end(), [&](const string& a, const string& b){ return (a=="z") ? true : (b=="z") ? false : index_map[a] < index_map[b]; } );
+    sort(rval.begin(), rval.end(), [&](const string& a, const string& b)
+    { return (a=="z") ? true : (b=="z") ? false : index_map[a] < index_map[b]; } );
     
     return rval;
 }

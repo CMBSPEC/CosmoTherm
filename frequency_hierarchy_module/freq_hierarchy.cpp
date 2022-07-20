@@ -19,6 +19,26 @@
 #include "routines.h"
 #include "Integration_routines.h"
 
+//============================================================================//
+// convert computational variables (Theta, y0, y1, ..., yN, mu) to
+// residual distortion parameters (rmax=5) [JC, 20.07.2022]
+//============================================================================//
+rdistortion_converter::rdistortion_converter()
+{
+    Nmax=15;
+    yi2ri_matrix=FH_read_matrix("frequency_hierarchy_module/matrices/Rotation_yi2ri_30_1000_1GHz.dat");
+}
+
+vector<double> rdistortion_converter::convert_yi2ri(const vector<double> &yi)
+{
+    vector<double> Tyimu(3+Nmax, 0.0);
+
+    // copy all entries of T, y0, y1, ..., yN, mu to full vector
+    for(int k=0; k<(int)yi.size()-1; k++) Tyimu[k]=yi[k];
+    Tyimu.back()=yi.back();
+
+    return M_dot_V(yi2ri_matrix, Tyimu);
+}
 
 //============================================================================//
 // Helper functions
