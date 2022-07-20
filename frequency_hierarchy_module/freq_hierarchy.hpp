@@ -673,7 +673,7 @@ public:
     rdistortion_converter();
     ~rdistortion_converter(){ yi2ri_matrix.clear(); }
 
-    vector<double> convert_yi2ri(const vector<double> &yi);
+    vector<double> convert(const vector<double> &yi);
 };
 
 //============================================================================//

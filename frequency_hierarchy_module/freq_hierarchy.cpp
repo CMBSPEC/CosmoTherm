@@ -29,7 +29,7 @@ rdistortion_converter::rdistortion_converter()
     yi2ri_matrix=FH_read_matrix("frequency_hierarchy_module/matrices/Rotation_yi2ri_30_1000_1GHz.dat");
 }
 
-vector<double> rdistortion_converter::convert_yi2ri(const vector<double> &yi)
+vector<double> rdistortion_converter::convert(const vector<double> &yi)
 {
     vector<double> Tyimu(3+Nmax, 0.0);
 
@@ -37,7 +37,7 @@ vector<double> rdistortion_converter::convert_yi2ri(const vector<double> &yi)
     for(int k=0; k<(int)yi.size()-1; k++) Tyimu[k]=yi[k];
     Tyimu.back()=yi.back();
 
-    return M_dot_V(yi2ri_matrix, Tyimu);
+    return M_dot_V(yi2ri_matrix, Tyimu); // T, y, r1, r2, ..., r5, mu
 }
 
 //============================================================================//
