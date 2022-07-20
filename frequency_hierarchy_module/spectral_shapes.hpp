@@ -13,7 +13,6 @@
 #include <functional>
 
 #include "routines.h"
-#include "freq_hierarchy.hpp"
 
 // ONLY USE THESE FOR N<=20. COULD OVERFLOW
 namespace combinatorics
@@ -61,7 +60,6 @@ private:
 
     vector<double> xvals{};
     vector<double> output{};
-    rdistortion_converter yi2ri;
 
 public:
     spectrum_builder(double, double, int);
@@ -97,12 +95,6 @@ public:
     void reset_output();
     vector<double> get_spectrum(){ return output; }
     vector<double> get_xvals(){ return xvals; }
-
-    //============================================================================//
-    // get representation in terms of residual distortions [JC, 20.07.2022]
-    // Function returns array [x, DI_x] based on input T, y0, y1, …, yN, mu
-    //============================================================================//
-    vector<vector<double>> get_spectrum_ri(const vector<double> &yi, int rmax);
 };
 
 //================================================================================//

@@ -14,8 +14,6 @@
 #include "global_variables.h"
 #include "freq_hierarchy.hpp"
 
-#include "./matrices/Si_vectors.cpp"
-
 //============================================================================//
 // Combinatorics
 //============================================================================//
@@ -149,38 +147,6 @@ void spectrum_builder::reset_output()
 {
     output.clear();
     output.resize(npts, 0.0);
-}
-
-//============================================================================//
-// get representation in terms of residual distortions [JC, 20.07.2022]
-// Function returns array [x, DI_x] based on input T, y0, y1, …, yN, mu
-//============================================================================//
-vector<vector<double>> spectrum_builder::get_spectrum_ri(const vector<double> &yi, int rmax)
-{
-    if(rmax>5) throw_error("spectrum_builder::get_spectrum_ri", "choose rmax<=5", 1);
-
-    vector<double> Tyrimu=yi2ri.convert(yi);
-    vector<vector<double>> xDI(2, vector<double>(PCA::nx, 0.0));
-
-    for(int k=0; k<PCA::nx; k++)
-    {
-        xDI[0][k]=PCA::nuGHz2x(PCA::nuGHz[k]);
-
-        xDI[1][k]+=PCA::G[k]*Tyrimu[0];
-        xDI[1][k]+=PCA::Y[k]*Tyrimu[1];
-
-        if(rmax>=1) xDI[1][k]+=PCA::S1[k]*Tyrimu[1+1];
-        if(rmax>=2) xDI[1][k]+=PCA::S2[k]*Tyrimu[1+2];
-        if(rmax>=3) xDI[1][k]+=PCA::S3[k]*Tyrimu[1+3];
-        if(rmax>=4) xDI[1][k]+=PCA::S4[k]*Tyrimu[1+4];
-        if(rmax>=5) xDI[1][k]+=PCA::S5[k]*Tyrimu[1+5];
-
-        xDI[1][k]+=PCA::M[k]*Tyrimu.back();
-
-        xDI[1][k]/=PCA::I0; // to remove units of the PCA vectors
-    }
-
-    return xDI;
 }
 
 //============================================================================//
