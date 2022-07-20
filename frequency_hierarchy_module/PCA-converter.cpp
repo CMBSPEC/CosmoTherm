@@ -8,9 +8,8 @@
 #include "freq_hierarchy.hpp"
 #include "PCA-converter.hpp"
 
-#define PCAPATH="./frequency_hierarchy_module/PCA-data";
-
-#include PCAPATH+"/Si_vectors.cpp"
+#define PCAFILE "./PCA-data/Rotation_yi2ri_30_1000_1GHz.dat"
+#include "./PCA-data/Si_vectors.cpp"
 
 //============================================================================//
 // convert computational variables (Theta, y0, y1, ..., yN, mu) to
@@ -19,7 +18,7 @@
 rdistortion_converter::rdistortion_converter()
 {
     Nmax=15;
-    yi2ri_matrix=FH_read_matrix(PCAPATH+"Rotation_yi2ri_30_1000_1GHz.dat");
+    yi2ri_matrix=FH_read_matrix(PCAFILE);
 }
 
 vector<double> rdistortion_converter::convert(const vector<double> &yi)
@@ -34,15 +33,25 @@ vector<double> rdistortion_converter::convert(const vector<double> &yi)
 }
 
 //============================================================================//
-// get representation in terms of residual distortions [JC, 20.07.2022]
-// Function returns array [x, DI_x] based on input T, y0, y1, …, yN, mu
+// get representation of distortion in terms of residual distortions. Function
+// returns array [x, DI_x] based on input T, y0, y1, …, yN, mu
+// [JC, 20.07.2022]
 //============================================================================//
-vector<vector<double>> spectrum_builder::get_spectrum_ri(const vector<double> &yi, int rmax)
+rspectrum_builder::rspectrum_builder()
 {
-    if(rmax>5) throw_error("spectrum_builder::get_spectrum_ri", "choose rmax<=5", 1);
+    vector<vector<double>> xDI(2, vector<double>(PCA::nx, 0.0));
+}
+
+vector<double> rspectrum_builder::get_Tyrimu(const vector<double> &yi)
+{
+    return yi2ri.convert(yi);
+}
+
+vector<vector<double>> rspectrum_builder::get_spectrum(const vector<double> &yi, int rmax)
+{
+    if(rmax>5) throw_error("rspectrum_builder::get_spectrum_ri", "choose rmax<=5", 1);
 
     vector<double> Tyrimu=yi2ri.convert(yi);
-    vector<vector<double>> xDI(2, vector<double>(PCA::nx, 0.0));
 
     for(int k=0; k<PCA::nx; k++)
     {
