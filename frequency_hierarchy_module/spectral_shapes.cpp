@@ -168,15 +168,16 @@ vector<vector<double>> spectrum_builder::get_spectrum_ri(const vector<double> &y
 
         xDI[1][k]+=PCA::G[k]*Tymuri[0];
         xDI[1][k]+=PCA::Y[k]*Tymuri[1];
-        xDI[1][k]+=PCA::M[k]*Tymuri[2];
 
-        if(rmax>=1) xDI[1][k]+=PCA::S1[k]*Tymuri[2+1];
-        if(rmax>=2) xDI[1][k]+=PCA::S2[k]*Tymuri[2+2];
-        if(rmax>=3) xDI[1][k]+=PCA::S3[k]*Tymuri[2+3];
-        if(rmax>=4) xDI[1][k]+=PCA::S4[k]*Tymuri[2+4];
-        if(rmax>=5) xDI[1][k]+=PCA::S5[k]*Tymuri[2+5];
+        if(rmax>=1) xDI[1][k]+=PCA::S1[k]*Tymuri[1+1];
+        if(rmax>=2) xDI[1][k]+=PCA::S2[k]*Tymuri[1+2];
+        if(rmax>=3) xDI[1][k]+=PCA::S3[k]*Tymuri[1+3];
+        if(rmax>=4) xDI[1][k]+=PCA::S4[k]*Tymuri[1+4];
+        if(rmax>=5) xDI[1][k]+=PCA::S5[k]*Tymuri[1+5];
 
-        xDI[1][k]/=PCA:I0; // to remove units of the PCA vectors
+        xDI[1][k]+=PCA::M[k]*Tymuri.back();
+
+        xDI[1][k]/=PCA::I0; // to remove units of the PCA vectors
     }
 
     return xDI;
