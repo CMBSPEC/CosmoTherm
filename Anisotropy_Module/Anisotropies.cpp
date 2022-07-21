@@ -2018,7 +2018,7 @@ void Aniso_integrated_controller::fill()
     int k_counter = 0;
 
 #ifdef OPENMP_ACTIVATED
-#pragma omp parallel for default(none), schedule(guided) shared(cout, Aniso_solvers, k_counter)
+#pragma omp parallel for default(none), schedule(guided) shared(cout, Aniso_solvers, k_counter, thread_num)
 #endif
         for (size_t i=0; i<IDk.kvals.size(); i++)
         {

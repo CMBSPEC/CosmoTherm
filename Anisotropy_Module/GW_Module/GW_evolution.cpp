@@ -1070,7 +1070,7 @@ void GW_today_macro(GW_macro_args args)
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for ordered default(none), schedule(dynamic,1), \
-    shared(cout, kvec, h_vec, hprime_vec, h_damp_vec, hprime_damp_vec, GW_solvers, args)
+    shared(cout, kvec, h_vec, hprime_vec, h_damp_vec, hprime_damp_vec, GW_solvers, args, thread_num)
 #endif
     for (int i=0; i<(int)kvec.size(); i++)
     {
@@ -1152,7 +1152,7 @@ void GW_today_env_macro(GW_macro_args args)
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for ordered default(none), schedule(dynamic,1), \
-    shared(cout, kvec, h_vec, hprime_vec, h_damp_vec, hprime_damp_vec, GW_solvers, args)
+    shared(cout, kvec, h_vec, hprime_vec, h_damp_vec, hprime_damp_vec, GW_solvers, args, thread_num)
 #endif
     for (int i=0; i<(int)kvec.size(); i++)
     {
@@ -1234,7 +1234,7 @@ void GW_grid_macro(GW_macro_args args)
     vector<GW_evol> GW_solvers(nthreads);
 
 #ifdef OPENMP_ACTIVATED
-#pragma omp parallel for ordered default(none), schedule(dynamic,1), shared(cout, args, kvec, GW_solvers)
+#pragma omp parallel for ordered default(none), schedule(dynamic,1), shared(cout, args, kvec, GW_solvers, thread_num)
 #endif
     for (int i=0; i<(int)kvec.size(); i++)
     {
@@ -1280,7 +1280,7 @@ void GW_gstar_macro(GW_macro_args args)
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for ordered default(none), schedule(dynamic,1), \
-    shared(cout, args, kvec, gstar_off_free, gstar_off_damped, gstar_on_free, gstar_on_damped, GW_solvers)
+    shared(cout, args, kvec, gstar_off_free, gstar_off_damped, gstar_on_free, gstar_on_damped, GW_solvers, thread_num)
 #endif
     for (int i=0; i<(int)kvec.size(); i++)
     {
@@ -1394,7 +1394,7 @@ void GW_damping_width_macro(GW_macro_args args)
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for ordered default(none), schedule(dynamic,1), \
-    shared(cout, args, kvec, D_vals, GW_solvers, j)
+    shared(cout, args, kvec, D_vals, GW_solvers, j, thread_num)
 #endif
   for (int i=0; i<(int)kvec.size(); i++)
   {
@@ -1449,7 +1449,7 @@ void GW_fnu0_macro(GW_macro_args args)
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for ordered default(none), schedule(dynamic,1), \
-    shared(cout, fnu0_vec, D_vec, GW_solvers, args)
+    shared(cout, fnu0_vec, D_vec, GW_solvers, args, thread_num)
 #endif
     for (int i=0; i<(int)fnu0_vec.size(); i++)
     {

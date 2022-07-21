@@ -9,7 +9,7 @@ CC= g++
 #===============================================================================
 CXXFLAGS = -Wall -pedantic -O2 -std=c++17
 #CXXFLAGS = -Wall -pedantic -O2 -std=c++11 -fsanitize=undefined
-#CXXFLAGS = -Wall -pedantic -pg -O2
+#CXXFLAGS = -Wall -pedantic -pg -O2 -std=c++17
 #CXXFLAGS = -Wall -pedantic -g -O1
 
 #===============================================================================
@@ -47,7 +47,7 @@ endif
 # If openmp support should be used uncomment next line and set the subsequent
 # definitions accordingly.
 #===============================================================================
-#USE_OPENMP   = -D OPENMP_ACTIVATED
+USE_OPENMP   = -D OPENMP_ACTIVATED
 
 ifeq ($(USE_OPENMP),-D OPENMP_ACTIVATED)
 CXXFLAGS    += -fopenmp -pthread

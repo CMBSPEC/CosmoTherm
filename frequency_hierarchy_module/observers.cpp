@@ -435,254 +435,73 @@ void FH_state_spectrum_observer::write_pert_spectrum_file(int ell)
 //============================================================================//
 // FH_LOS_observer class
 //============================================================================//
-FH_LOS_observer::FH_LOS_observer()
-{}
-
-FH_LOS_observer::FH_LOS_observer(double zmax_in, double zmin_in):
-zmax{zmax_in}, zmin{zmin_in}
-{}
-
-FH_LOS_observer::~FH_LOS_observer()
-{
-    for (const auto& ID_subject : subjects)
-        (ID_subject.second)->remove_observer(this);
-}
-
-void FH_LOS_observer::build_functions(unordered_map<string, int> index_map)
-{
-    constexpr int z_offset = 1;
-    moment_1 = [=](const vector<double>& state)
-    {
-        return state[ index_map.at("theta_0") + z_offset ];
-    };
-
-    moment_2 = [=](const vector<double>& state)
-    {
-        return state[ index_map.at("v_b") + z_offset ];
-    };
-
-    moment_3 = [=](const vector<double>& state)
-    {
-        return state[ index_map.at("theta_2")/2.0 + z_offset ];
-    };
-
-    moment_4 = [=](const vector<double>& state)
-    {
-        return 0.0;
-    };
-}
-
-void FH_LOS_observer::add_subject(Freq_solver* fs, const double& val)
-{
-    static bool first_solver = true;
-    if (first_solver)
-    {
-        build_functions(fs->get_index_map());
-        main_solver = fs->get_ID();
-    }
-    first_solver = false;
-
-    subjects[fs->get_ID()] = fs;
-    k_vals[fs->get_ID()] = val;
-    solver_data[fs->get_ID()] = {};
-
-    fs->add_observer(this);
-}
-
-void FH_LOS_observer::update(size_t subject_id, const FH_events& event)
-{
-    // Check if solver is in map
-    if (subjects.find(subject_id) == subjects.end())
-        return;
-
-    else if (event == solver_step || event == solver_start)
-    {
-        vector<double> solver_state = subjects[subject_id]->get_state();
-
-        // Check we're in relevant time
-        if (solver_state[0] < zmin || solver_state[0] > zmax)
-            return;
-
-        bessel_moment temp{moment_1(solver_state), moment_2(solver_state), moment_3(solver_state), moment_4(solver_state)};
-        solver_data[subject_id].push_back( temp );
-        if (main_solver == subject_id)
-            z_vals.push_back(solver_state[0]);
-    }
-
-    else if (event == solver_destroyed)
-    {
-        subjects.erase(subject_id);
-    }
-}
-
-void FH_LOS_observer::debug()
-{
-    cout << subjects.size() << endl;
-    cout << k_vals.size() << endl;
-    cout << z_vals.size() << endl;
-    cout << solver_data.size() << endl;
-
-    for (const auto& id_k : k_vals)
-    {
-        bessel_moment val = solver_data[id_k.first][0];
-        cout << id_k.second <<  ", " << get<0>(val) <<  ", " << get<1>(val) <<  ", " << get<2>(val) <<  ", " << get<3>(val) << endl;
-    }
-}
-
-tuple< vector<double>, vector<double>, vector<vector<tuple<double, double, double, double>>> > FH_LOS_observer::get_k_z_grid()
-{
-    vector<size_t> solver_order;
-    for (const auto& id_k : k_vals)
-        solver_order.push_back(id_k.first);
-    sort(solver_order.begin(), solver_order.end(), [&](const size_t& a, const size_t& b){ return k_vals[a] < k_vals[b]; });
-
-    vector<double> kvals_out, zvals_out;
-    for (const auto& id : solver_order)
-        kvals_out.push_back(k_vals[id]);
-    for (const auto& z : z_vals)
-        zvals_out.push_back(z);
-
-    vector<vector<bessel_moment>> k_z_grid;
-    for (const auto& id : solver_order)
-        k_z_grid.push_back(solver_data[id]);
-
-    tuple< vector<double>, vector<double>, vector<vector<tuple<double, double, double, double>>> > rval{kvals_out, zvals_out, k_z_grid};
-    return rval;
-}
-
-
-//============================================================================//
-// FH_LOS_observer class
-//============================================================================//
-FH_late_time_integrator::FH_late_time_integrator(Cosmos* cosm_in, double kmpc, Freq_solver* fs, double zmax_in, double zmin_in):
-cosm{cosm_in}, subject{fs}, connected{true}, k_Mpc{kmpc}, kv{kmpc/const_Mpc}, zmax{zmax_in}, zmin{zmin_in}
+FH_late_time_integrator::FH_late_time_integrator(Cosmos* cosm_in, double kmpc, Freq_solver* fs):
+cosm{cosm_in}, subject{fs}, connected{true}, k_Mpc{kmpc}, kv{kmpc/const_Mpc}
 {
     subject->add_observer(this);
 
-    etaf = cosm->eta(0.0)/const_Mpc;
-    eta_interp.update(zmin_in, zmax_in, 2000, [&](double z){return cosm->eta(z)/const_Mpc;});
-    tau_interp.update(zmin_in, zmax_in, 2000, [&](double z){return cosm->tau_C(z);});
-    dtau_dz_interp.update(zmin_in, zmax_in, 2000, [&](double z){return cosm->dtau_C_dz(z);});
+    vector<double> z_vec(400);
+    init_xarr(FH_bessel::zmax, FH_bessel::zmin, &z_vec[0], z_vec.size(), 1, 0);
+    vector<double> eta_vec, tau_C, dtau_C_deta;
+    for (const double& z : z_vec)
+    {
+        eta_vec.push_back(cosm->eta(z)/const_Mpc);
+        tau_C.push_back(cosm->tau_C(z));
+        dtau_C_deta.push_back(-cosm->dtau_deta(z)*const_Mpc);
+    }
+
+    eta_interp.update(reverse(z_vec), reverse(eta_vec));
+    tau_interp.update(eta_vec, tau_C);
+    dtau_deta_interp.update(eta_vec, dtau_C_deta);
 }
 
 FH_late_time_integrator::~FH_late_time_integrator()
 {
     if (connected)
         subject->remove_observer(this);
-
-    data.clear();
 }
 
-double FH_late_time_integrator::g_visi(double z)
+double FH_late_time_integrator::g_visi(const double& eta)
 {
-    return -dtau_dz_interp.evaluate(z)*exp(-tau_interp.evaluate(z));
+    return -dtau_deta_interp.evaluate(eta)*exp(-tau_interp.evaluate(eta));
 }
 
-double FH_late_time_integrator::moment_1(double z)
+void FH_late_time_integrator::establish_request()
 {
-    return y0_interp.evaluate(z) + (psi_interp.evaluate(z) + (psi_interp.evaluate_deriv(z) + phi_interp.evaluate_deriv(z))/dtau_dz_interp.evaluate(z) )*b0_interp.evaluate(z);
-}
+    unordered_map<string, int> ind_map = subject->get_index_map();
+    if (is_in("theta_0"s, ind_map)) variable_request.push_back(theta);
+    if (is_in("mu_0"s, ind_map)) variable_request.push_back(mu);
+    if (is_in("y_0_0"s, ind_map)) variable_request.push_back(y_0);
 
-double FH_late_time_integrator::moment_2(double z)
-{
-    return beta_interp.evaluate(z)*b0_interp.evaluate(z);
-}
+    //int n = 0;
+    //while (is_in("y_" + to_string(n) + "_0", ind_map))
+    //    variable_request.push_back("y_" + to_string(n++));
 
-double FH_late_time_integrator::moment_3(double z)
-{
-    return y2_interp.evaluate(z)/2.0;
-}
-
-void FH_late_time_integrator::build_data_extraction(const unordered_map<string, int>& ind_map)
-{
-    constexpr int z_offset = 1;
-
-    // Check everything is indeed in map. Storing indices this way will make
-    // the extraction function more efficient.
-    int ind_z = 0;
-    int ind_phi = ind_map.at("phi") + z_offset;
-    int ind_v_b = ind_map.at("v_b") + z_offset;
-    int ind_delta_b = ind_map.at("delta_b") + z_offset;
-    int ind_y_0_bg = ind_map.at("y_0_bg") + z_offset;
-    int ind_mu_bg = ind_map.at("mu_bg") + z_offset;
-    int ind_theta_bg = ind_map.at("theta_bg") + z_offset;
-
-    vector<int> ind_y_n_0;
-    while (is_in("y_" + to_string(yn_max+1) + "_bg", ind_map))
-    {
-        ind_y_n_0.push_back(ind_map.at("y_" + to_string(yn_max+1) + "_bg"));
-        ++yn_max;
-    }
-    int ind_mu_0 = ind_map.at("mu_0") + z_offset;
-    int ind_theta_0 = ind_map.at("theta_0") + z_offset;
-
-    int ind_theta_2 = ind_map.at("theta_2") + z_offset;
-    int ind_neut_2 = ind_map.at("nu_2") + z_offset;
-
-    double rho_gamma_0 = cosm->rho_gamma(0.0);
-    double rho_nu_0 = cosm->rho_Nu(0.0);
-
-    data_extraction = [=]( const vector<double>& vec ) -> vector<double>
-        {
-            vector<double> rval;
-            rval.push_back(vec[ind_z]);
-            rval.push_back(vec[ind_y_0_bg]);
-            rval.push_back(vec[ind_mu_bg]);
-            rval.push_back(vec[ind_theta_bg]);
-            rval.push_back(vec[ind_phi]);
-            // Calculate psi
-            double kappa = FOURPI*const_G*pow(1.0/(1.0+vec[ind_z])/const_cl, 2.0);
-            double del_rho_r2 = rho_gamma_0*pow(vec[ind_z], 4.0)*vec[ind_theta_2] + rho_nu_0*pow(vec[ind_z], 4.0)*vec[ind_neut_2];
-            rval.push_back(-8.0*kappa/kv/kv*del_rho_r2 - vec[ind_phi]);
-
-            rval.push_back(vec[ind_delta_b]);
-            rval.push_back(vec[ind_v_b]);
-
-            for (auto ind : ind_y_n_0)
-                rval.push_back(vec[ind]);
-            rval.push_back(vec[ind_mu_0]);
-            rval.push_back(vec[ind_theta_0]);
-            rval.push_back(vec[ind_theta_2]);
-
-            return rval;
-        };
-
-    index_map["z"] = 0;
-    index_map["y_0_bg"] = 1;
-    index_map["mu_bg"] = 2;
-    index_map["theta_bg"] = 3;
-    index_map["phi"] = 4;
-    index_map["psi"] = 5;
-    index_map["delta_b"] = 6;
-    index_map["v_b"] = 7;
-    for (int i=0; i<yn_max; ++i)
-        index_map["y_" + to_string(i) + "_0"] = 8+i;
-    index_map["mu_0"] = 8+yn_max;
-    index_map["theta_0"] = 9+yn_max+1;
-    index_map["theta_2"] = 9+yn_max+2;
+    j00_store.resize(variable_request.size());
+    j10_store.resize(variable_request.size());
+    j20_store.resize(variable_request.size());
 }
 
 void FH_late_time_integrator::update(size_t, const FH_events& event)
 {
     if (event == solver_start)
     {
-        build_data_extraction(subject->get_index_map());
-
-        auto state = subject->get_state();
-        if (zmax > state[0] && state[0] > zmin)
-            data.push_back(data_extraction(state));
+        establish_request();
     }
 
     else if (event == solver_step)
     {
-        auto state = subject->get_state();
-        if (zmax > state[0] && state[0] > zmin)
-            data.push_back(data_extraction(state));
-    }
-
-    else if (event == solver_finished)
-    {
-        integrate();
+        double z = subject->get_state()[0];
+        if (FH_bessel::zmax > z && z > FH_bessel::zmin)
+        {
+            eta_store.push_back(eta_interp.evaluate(z));
+            for (size_t i=0; i<variable_request.size(); ++i)
+            {
+                j00_store[i].push_back(subject->get_j_00_source(variable_request[i]));
+                j10_store[i].push_back(subject->get_j_10_source(variable_request[i]));
+                j20_store[i].push_back(subject->get_j_20_source(variable_request[i]));
+            }
+        }
     }
 
     else if (event == solver_destroyed)
@@ -692,79 +511,24 @@ void FH_late_time_integrator::update(size_t, const FH_events& event)
     }
 }
 
-void FH_late_time_integrator::build_interps()
+bool FH_late_time_integrator::has_variable(PS_request req)
 {
-    vector<double> zvals = reverse(get_col(data, index_map.at("z")));
-
-    phi_interp.update(zvals, reverse(get_col(data, index_map.at("phi"))));
-    psi_interp.update(zvals, reverse(get_col(data, index_map.at("psi"))));
-
-    beta_interp.update(zvals, reverse(get_col(data, index_map.at("v_b"))));
-
-    vector<double> one_vec(zvals.size());
-    for (auto& v : one_vec)
-        v = 1.0;
-    b0_interp.update(zvals, one_vec);
-    y0_interp.update(zvals, reverse(get_col(data, index_map.at("theta_0"))));
-    y2_interp.update(zvals, reverse(get_col(data, index_map.at("theta_2"))));
+    for (size_t i=0; i<variable_request.size(); ++i)
+        if (variable_request[i] == req) return true;
+    return false;
 }
 
-void FH_late_time_integrator::integrate()
+void FH_late_time_integrator::build_interps(PS_request req)
 {
-    build_interps();
-    double lzmax{ log(data[0][index_map.at("z")]) };
-    double lzmin{ log(data[data.size()-1][index_map.at("z")]) };
-
-    ofstream ofile;
-    ofile.open( "./outputs/freq_hierarchy/sings/LOS_integrands.dat" );
-    if(!ofile) throw_error("FH_late_time_integrator::integrate", "Unable to open output file LOS_integrands.dat", 1);
-    ofile.precision(16);
-
-    vector<double> ofile_zvals(1000);
-    init_xarr(zmin*1.1, zmax*0.9, &ofile_zvals[0], ofile_zvals.size(), 1, 0);
-
-    for (const string& label : {"#z", "phi", "phi_prime", "phi_prime_v2", "psi", "psi_prime", "psi_prime_v2", "v_b", "theta_0", "theta_2", "moment_1", "moment_2", "moment_3", "g_visi", "g_visi/tauprime"})
-        ofile << left << setw(12) << setprecision(6) << label << " ";
-    ofile << endl;
-
-    for (const double& z : ofile_zvals)
+    for (size_t i=0; i<variable_request.size(); ++i)
     {
-        ofile << left << setw(12) << setprecision(6) << z << " ";
-        ofile << left << setw(12) << setprecision(6) << phi_interp.evaluate(z) << " ";
-        ofile << left << setw(12) << setprecision(6) << phi_interp.evaluate_deriv(z) << " ";
-        ofile << left << setw(12) << setprecision(6) << (phi_interp.evaluate(z)-phi_interp.evaluate(z*1.05))/(z-z*1.05) << " ";
-        ofile << left << setw(12) << setprecision(6) << psi_interp.evaluate(z) << " ";
-        ofile << left << setw(12) << setprecision(6) << psi_interp.evaluate_deriv(z) << " ";
-        ofile << left << setw(12) << setprecision(6) << (psi_interp.evaluate(z)-psi_interp.evaluate(z*1.05))/(z-z*1.05) << " ";
-        ofile << left << setw(12) << setprecision(6) << beta_interp.evaluate(z) << " ";
-        ofile << left << setw(12) << setprecision(6) << y0_interp.evaluate(z) << " ";
-        ofile << left << setw(12) << setprecision(6) << y2_interp.evaluate(z) << " ";
-        ofile << left << setw(12) << setprecision(6) << moment_1(z) << " ";
-        ofile << left << setw(12) << setprecision(6) << moment_2(z) << " ";
-        ofile << left << setw(12) << setprecision(6) << moment_3(z) << " ";
-        ofile << left << setw(12) << setprecision(6) << g_visi(z) << " ";
-        ofile << left << setw(12) << setprecision(6) << g_visi(z)/dtau_dz_interp.evaluate(z) << " ";
-        ofile << endl;
-    }
-    ofile.close();
+        if (variable_request[i] != req) continue;
 
-
-    auto cast_integrand = [](double lx, void* pars){ FH_late_time_integrator *d = (FH_late_time_integrator *)pars; return d->integrand(exp(lx)); };
-
-    for (int ell=1; ell<=2000; ++ell)
-    {
-        double rval = 0.0;
-        integrand = [&](double z) -> double { return -z*g_visi(z)*moment_1(z)*FH_j_ell(ell, k_Mpc*(etaf-eta_interp.evaluate(z))); };
-        rval += chebyshev_in_regs(lzmin, lzmax, 10, cast_integrand, this, 1,  1);
-
-        integrand = [&](double z) -> double { return -z*g_visi(z)*moment_2(z)*FH_j_ell_10(ell, k_Mpc*(etaf-eta_interp.evaluate(z))); };
-        rval += chebyshev_in_regs(lzmin, lzmax, 10, cast_integrand, this, 1,  1);
-
-        integrand = [&](double z) -> double { return -z*g_visi(z)*moment_3(z)*FH_j_ell_20(ell, k_Mpc*(etaf-eta_interp.evaluate(z))); };
-        rval += chebyshev_in_regs(lzmin, lzmax, 10, cast_integrand, this, 1,  1);
-
-        //cout << ell << ": " << rval << endl;
-        results[ell] = rval;
+        j00_interp.update(eta_store, j00_store[i]);
+        j10_interp.update(eta_store, j10_store[i]);
+        j20_interp.update(eta_store, j20_store[i]);
+        return;
     }
 
+    throw_error("FH_late_time_integrator::build_interps", "Could not find variable: " + PS_request_to_string(req));
 }

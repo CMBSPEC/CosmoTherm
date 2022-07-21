@@ -22,6 +22,10 @@
 #include <tuple>
 #include <functional>
 
+#include <gsl/gsl_spline.h>
+#include <boost/math/interpolators/cardinal_cubic_b_spline.hpp>
+//#include <boost/math/interpolators/cubic_b_spline.hpp>
+
 using namespace std;
 
 //======================================================================================
@@ -216,7 +220,7 @@ vector<double> log_abs_arr(vector<double> my_arr);
 
 vector<double> exp_arr(vector<double> my_arr);
 
-vector<double> reverse(vector<double> my_arr);
+vector<double> reverse(const vector<double>& my_arr);
 
 bool does_file_exist(string fname);
 
@@ -233,6 +237,8 @@ double simple_integrate(vector<double> zs, vector<double> ys, double zmin=-1.0, 
 vector<double> get_col(vector<vector<double>> matrix, int col);
 
 vector<vector<double>> transpose_matrix(vector<vector<double>> mat);
+
+vector<double> get_chebyshev_spacing(double, double, int);
 
 double patterson_in_regs(double a, double b, double epsrel, double epsabs,
                          double (*fptr)(double, void *p), void *p, int nregs, int mode);
@@ -255,89 +261,51 @@ class interp_1d
 public:
     virtual ~interp_1d() {};
 
-    virtual double evaluate(double) = 0;
-    virtual double evaluate_deriv(double) = 0;
+    virtual double evaluate(const double&) = 0;
+    virtual double evaluate_deriv(const double&) = 0;
 
-    virtual void update(vector<double>, vector<double>) = 0;
+    virtual void update(const vector<double>&, const vector<double>&) = 0;
 };
 
 class gsl_loglog_interp_1d: public interp_1d
 {
 private:
     int mem_index;
-    vector<double> x_data, y_data;
 
 public:
     gsl_loglog_interp_1d(): mem_index{set_trivial_spline("gsl_loglog_interp_1d")} {};
-    gsl_loglog_interp_1d(vector<double>, vector<double>);
-    gsl_loglog_interp_1d(vector<double>, function<double(double)>);
+    gsl_loglog_interp_1d(const vector<double>&, const vector<double>&);
+    gsl_loglog_interp_1d(const vector<double>&, function<double(double)>);
     gsl_loglog_interp_1d(double, double, int, function<double(double)>);
     ~gsl_loglog_interp_1d() { free_spline_JC(mem_index); }
 
-    double evaluate(double);
-    double evaluate_deriv(double);
+    double evaluate(const double&);
+    double evaluate_deriv(const double&);
 
-    void update(vector<double>, vector<double>);
+    void update(const vector<double>&, const vector<double>&);
+    void update(const vector<double>&, function<double(double)>);
+    void update(double, double, int, function<double(double)>);
 };
 
 class gsl_loglin_interp_1d: public interp_1d
 {
 private:
     int mem_index;
-    vector<double> x_data, y_data;
 
 public:
     gsl_loglin_interp_1d(): mem_index{set_trivial_spline("gsl_loglin_interp_1d")} {};
-    gsl_loglin_interp_1d(vector<double>, vector<double>);
-    gsl_loglin_interp_1d(vector<double>, function<double(double)>);
+    gsl_loglin_interp_1d(const vector<double>&, const vector<double>&);
+    gsl_loglin_interp_1d(const vector<double>&, function<double(double)>);
     gsl_loglin_interp_1d(double, double, int, function<double(double)>);
     ~gsl_loglin_interp_1d() { free_spline_JC(mem_index); }
 
-    double evaluate(double);
-    double evaluate_deriv(double);
+    double evaluate(const double&);
+    double evaluate_deriv(const double&);
 
-    void update(vector<double>, vector<double>);
-    void update(vector<double>, function<double(double)>);
+    void update(const vector<double>&, const vector<double>&);
+    void update(const vector<double>&, function<double(double)>);
     void update(double, double, int, function<double(double)>);
 
-};
-
-class gsl_linlog_interp_1d: public interp_1d
-{
-private:
-    int mem_index;
-    vector<double> x_data, y_data;
-
-public:
-    gsl_linlog_interp_1d(): mem_index{set_trivial_spline("gsl_linlog_interp_1d")} {};
-    gsl_linlog_interp_1d(vector<double>, vector<double>);
-    gsl_linlog_interp_1d(vector<double>, function<double(double)>);
-    gsl_linlog_interp_1d(double, double, int, function<double(double)>);
-    ~gsl_linlog_interp_1d() { free_spline_JC(mem_index); }
-
-    double evaluate(double);
-    double evaluate_deriv(double);
-
-    void update(vector<double>, vector<double>);
-};
-
-class gsl_linlin_interp_1d: public interp_1d
-{
-private:
-    int mem_index;
-    vector<double> x_data, y_data;
-
-public:
-    gsl_linlin_interp_1d(): mem_index{set_trivial_spline("gsl_linlin_interp_1d")} {};
-    gsl_linlin_interp_1d(vector<double>, vector<double>);
-    gsl_linlin_interp_1d(vector<double>, function<double(double)>);
-    gsl_linlin_interp_1d(double, double, int, function<double(double)>);
-    ~gsl_linlin_interp_1d() { free_spline_JC(mem_index); }
-
-    double evaluate(double);
-    double evaluate_deriv(double);
-
-    void update(vector<double>, vector<double>);
 };
 
 // ========================================================================== //
@@ -361,6 +329,27 @@ public:
 
     void write_file(const string& fname);
 };
+
+// ========================================================================== //
+// =========================== 2D bspline Routine =========================== //
+// ========================================================================== //
+
+class bspline_2D
+{
+private:
+    vector<boost::math::interpolators::cardinal_cubic_b_spline<double>> _splines;
+    double _xmin, _xstep, _ymin, _ystep;
+    int _nx, _ny;
+public:
+    bspline_2D(vector<vector<double>>&, double, double, double, double);
+    ~bspline_2D(){ _splines.clear(); }
+
+    double operator()(double, double);
+
+    boost::math::interpolators::cardinal_cubic_b_spline<double> get_spline_at_x(double);
+    boost::math::interpolators::cardinal_cubic_b_spline<double> get_spline_at_y(double);
+};
+
 
 #endif
 //======================================================================================

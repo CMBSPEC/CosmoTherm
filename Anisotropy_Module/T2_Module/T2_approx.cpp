@@ -232,7 +232,7 @@ void T2_approx::generate_WT_full_spline(int nk, int ndk, string fname)
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for default(none), schedule(guided) \
-        shared(cout, Aniso_solvers, zvec, WT_row, kx, dky, T2_k1, i)
+        shared(cout, Aniso_solvers, zvec, WT_row, kx, dky, T2_k1, i, thread_num)
 #endif
         for (size_t j=0; j<dky.size(); j++)
         {
@@ -451,7 +451,7 @@ void T2_approx::generate_WT_stack_full(int nk, int ndk, int ndz, string folderna
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for default(none), schedule(guided) \
-        shared(cout, Aniso_solvers, zvec, kx, dky, zvals, windows, T2_k1, i)
+        shared(cout, Aniso_solvers, zvec, kx, dky, zvals, windows, T2_k1, i, thread_num)
 #endif
         for (size_t j=0; j<dky.size(); j++)
         {

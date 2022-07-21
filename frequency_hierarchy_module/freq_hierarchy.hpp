@@ -15,6 +15,8 @@
 #include <unordered_map>
 #include <functional>
 
+#include <boost/math/interpolators/cardinal_cubic_b_spline.hpp>
+
 #include "Cosmos.h"
 #include "ODE_solver.h"
 #include "Anisotropies.hpp"
@@ -54,12 +56,47 @@ namespace FH_constants
     const double gamma_T = gamma_N/gamma_rho/4.0;
 }
 
-//============================================================================//
-// Bessel equations
-//============================================================================//
-double FH_j_ell(int, double);
-double FH_j_ell_10(int, double);
-double FH_j_ell_20(int, double);
+namespace FH_bessel
+{
+    constexpr int k_chebyshev_power = 13;
+    constexpr int keta_chebyshev_power = 12;
+
+    constexpr int ellmax = 2500;
+
+    constexpr double zmax = 2000;
+    constexpr double zmin = 1.0e-3;
+
+    vector<int> ell_generator();
+
+    double j_ell(int, double);
+    double j_ell_10(int, double);
+    double j_ell_20(int, double);
+}
+
+class bessel_cache
+{
+public:
+    static bessel_cache& get_instance(){ static bessel_cache instance; return instance; }
+    void initialise(Cosmos& cosm);
+    boost::math::interpolators::cardinal_cubic_b_spline<double>& operator[](int ell){ return cache[ell]; }
+
+    void verify();
+
+private:
+    constexpr static double keta_max = 10000.0;
+    constexpr static double keta_min = 0.0;
+    constexpr static int steps = 20000;
+    constexpr static double stepsize = (keta_max - keta_min)/(double)steps;
+
+    unordered_map<int, boost::math::interpolators::cardinal_cubic_b_spline<double>> cache;
+
+    bessel_cache() {}
+    bessel_cache(bessel_cache const&) = delete;
+    void operator=(bessel_cache const&) = delete;
+};
+
+enum PS_request { theta, y_0, mu };
+string PS_request_to_string(PS_request);
 
 //============================================================================//
 // Forward declarations
@@ -73,7 +110,18 @@ vector<vector<double>> FH_read_matrix(string);
 void transpose_matrix_in_place(vector<vector<double>>&);
 vector<double> M_dot_V(const vector<vector<double>>&, const vector<double>&);
 ostream& operator<<(ostream& os, const vector<vector<double>>& mat);
-ostream& operator<<(ostream& os, const vector<double>& vec);
+
+template<class T>
+ostream& operator<<(ostream& os, const vector<T>& vec)
+{
+    for (size_t i{0}; i<vec.size(); ++i)
+    {
+        if (i==0) os << "( ";
+        os << left << setw(14) << setprecision(5) << vec[i];
+        if (i+1==vec.size()) os << " )";
+    }
+    return os;
+}
 
 struct bg_quantities;
 
@@ -88,7 +136,7 @@ class Freq_solver;
 
 class FH_Subject;
 class FH_screen_update; class FH_state_file; class FH_finalstate_file; class FH_finalstate_spectrum;
-class FH_LOS_observer;
+class FH_late_time_integrator; //class FH_los_builder;
 
 //============================================================================//
 // Helper structure for Aniso solvers
@@ -98,7 +146,7 @@ struct bg_quantities
     double Hz, a;
     double Hc, kappa;
     double R, dtau_deta, sig_s2;
-    double eta, deta_dz, dysc_deta;
+    double eta, deta_dz, theta_cmb, dysc_deta;
 
     double rho_dm, rho_b;
     double rho_g, rho_Nu;
@@ -190,6 +238,10 @@ protected:
         set_abs_tol(); set_rel_tol();
     }
 
+    virtual double get_j_00_source(PS_request) { return 0.0; };
+    virtual double get_j_10_source(PS_request) { return 0.0; };
+    virtual double get_j_20_source(PS_request) { return 0.0; };
+
 public:
     FH_ODE_def(int neq, double rel, double abs): number_eqs{neq}, tol_abs{abs}, tol_rel{rel} { initialise(); };
     FH_ODE_def(int neq): number_eqs{neq} { initialise(); };
@@ -231,6 +283,41 @@ public:
 
 
     void def_ODE(int, double, double*, double*, int);
+};
+
+class aniso_system: public FH_ODE_def
+{
+private:
+    Cosmos* cosm;
+    double k_Mpc, kv;
+    bg_quantities background;
+
+    int n_neutrino, n_theta, n_mu;
+    int index_phi{-1};
+    int index_delta_dm{-1}, index_v_dm{-1};
+    int index_delta_b{-1}, index_v_b{-1};
+    int index_theta{-1}, index_theta_P{-1}, index_neutrino{-1};
+
+    bool include_pol{true};
+
+    gsl_loglog_interp_1d* eta_spl;
+
+    void set_indices();
+
+    double get_j_00_source(PS_request);
+    double get_j_10_source(PS_request);
+    double get_j_20_source(PS_request);
+
+public:
+    aniso_system(Cosmos*, double, int, int);
+    ~aniso_system() {}
+
+    void set_adiabatic(double z);
+
+    void algebraic_update(double, double*);
+    void def_ODE(int, double, double*, double*, int);
+    void def_ODE_full(int, double, double*, double*, int);
+    void def_ODE_jac(int, double, double*, double*, int);
 };
 
 class mu_aniso_system: public FH_ODE_def
@@ -290,6 +377,10 @@ private:
     vector<vector<double>> homogeneous_matrix, komp_matrix, boost_matrix;
 
     void set_indices();
+
+    double get_j_00_source(PS_request);
+    double get_j_10_source(PS_request);
+    double get_j_20_source(PS_request);
 
 public:
     yn_aniso_system(Cosmos*, double, int, int, int, int, int);
@@ -365,6 +456,10 @@ public:
     void set_abs_tol(const double& tol) { ode_def->set_abs_tol(tol); }
     void set_rel_tol(const double& tol) { ode_def->set_rel_tol(tol); }
     unordered_map<string, int> get_index_map() { return ode_def->get_index_map(); }
+
+    double get_j_00_source(PS_request req) { return ode_def->get_j_00_source(req); };
+    double get_j_10_source(PS_request req) { return ode_def->get_j_10_source(req); };
+    double get_j_20_source(PS_request req) { return ode_def->get_j_20_source(req); };
 
     // Run solver //
     void solve_system(const double&, const double&, const int&);
@@ -466,111 +561,68 @@ public:
     void update(size_t, const FH_events&);
 };
 
-class FH_LOS_observer: public FH_Observer
-{
-private:
-    using bessel_moment = tuple<double, double, double, double>;
-
-    double zmax{1.0e+90}, zmin{-1.0};
-
-    unordered_map<size_t, Freq_solver*> subjects;
-    unordered_map<size_t, double> k_vals;
-    vector<double> z_vals;
-    unordered_map<size_t, vector<bessel_moment>> solver_data;
-
-    size_t main_solver;
-
-    void build_functions(unordered_map<string, int>);
-    function<double(vector<double>)> moment_1, moment_2, moment_3, moment_4;
-
-public:
-    FH_LOS_observer();
-    FH_LOS_observer(double, double);
-    ~FH_LOS_observer();
-
-    void add_subject(Freq_solver*, const double&);
-
-    void update(size_t, const FH_events&);
-
-    void debug();
-    tuple< vector<double>, vector<double>, vector<vector<tuple<double, double, double, double>>> > get_k_z_grid();
-};
-
 class FH_late_time_integrator: public FH_Observer
 {
 private:
     Cosmos* cosm;
     Freq_solver* subject;
     bool connected;
-    vector<vector<double>> data;
+
+    vector<PS_request> variable_request;
+
+    vector<double> eta_store;
+    vector<vector<double>> j00_store, j10_store, j20_store;
+    gsl_loglin_interp_1d j00_interp{};
+    gsl_loglin_interp_1d j10_interp{};
+    gsl_loglin_interp_1d j20_interp{};
 
     double k_Mpc, kv;
-    double zmax{1.0e+90}, zmin{-1.0};
 
     unordered_map<string, int> index_map{};
     int yn_max{-1};
 
-    double etaf;
+    double eta_min, eta_max;
     gsl_loglin_interp_1d eta_interp{};
     gsl_loglin_interp_1d tau_interp{};
-    gsl_loglin_interp_1d dtau_dz_interp{};
-    gsl_loglin_interp_1d phi_interp{};
-    gsl_loglin_interp_1d psi_interp{};
-    gsl_loglin_interp_1d beta_interp{};
-    gsl_loglin_interp_1d b0_interp{};
-    gsl_loglin_interp_1d y0_interp{};
-    gsl_loglin_interp_1d y2_interp{};
+    gsl_loglin_interp_1d dtau_deta_interp{};
 
-    double g_visi(double);
+    double g_visi(const double&);
 
-    double moment_1(double);
-    double moment_2(double);
-    double moment_3(double);
-
-    function<double(double)> integrand;
-
-    void build_data_extraction(const unordered_map<string, int>&);
-    function<vector<double>(const vector<double>&)> data_extraction;
-
-    void build_interps();
-    void integrate();
+    void establish_request();
 
 public:
-    FH_late_time_integrator(Cosmos*, double, Freq_solver*, double, double);
+    FH_late_time_integrator(Cosmos*, double, Freq_solver*);
     ~FH_late_time_integrator();
 
     unordered_map<int, double> results;
     void update(size_t, const FH_events&);
+
+    bool has_variable(PS_request);
+    void build_interps(PS_request);
+
+    double get_eta_min(){ return eta_store[0]; }
+    double get_eta_max(){ return eta_store[eta_store.size()-1]; }
+
+    double get_j00_source(const double& eta){ return g_visi(eta)*j00_interp.evaluate(eta); }
+    double get_j10_source(const double& eta){ return g_visi(eta)*j10_interp.evaluate(eta); }
+    double get_j20_source(const double& eta){ return g_visi(eta)*j20_interp.evaluate(eta); }
 };
 
 //============================================================================//
-// LOS integrator
-class FH_LOS_integrator
-{
-private:
-    using bessel_moment = tuple<double, double, double, double>;
-    vector<double> kvals, zvals;
-    vector<vector<bessel_moment>> k_z_grid;
-    Cosmos* cosm;
-
-    unordered_map<int, double> final_values;
-
-    function<double(double)> integrand;
-
-    double j_ell(int, double);
-    double j_ell_10(int, double);
-    double j_ell_20(int, double);
-
-    double choose_zmin(int, double);
-    double choose_zmax(int, double);
-
-public:
-    FH_LOS_integrator(vector<double>, vector<double>, vector<vector<bessel_moment>>, Cosmos*);
-    ~FH_LOS_integrator();
-
-    void integrate(int);
-    void integrate(int, int);
-};
+// Power spectrum class
+//class FH_power_spectrum_handler
+//{
+//private:
+//    int source_spl_nk = 500;
+//    int source_spl_neta = 1000;
+//    vector<double> k_dense, lk_sparse;
+//    vector<double> eta_dense, leta_sparse;
+//
+//
+//public:
+//    FH_power_spectrum_handler();
+//    ~FH_power_spectrum_handler();
+//};
 
 
 //============================================================================//
@@ -580,7 +632,7 @@ Heating_function* create_heating_function(Parameters_from_initfile*, Cosmos*);
 FH_ODE_def* create_ode_def(Parameters_from_initfile*, Cosmos*, double);
 FH_ODE_def* create_ode_def(Parameters_from_initfile*, Cosmos*);
 
-void FH_finalstate_macro(Parameters_from_initfile* params, Cosmos* cosm);
+void FH_finalstate_macro(Parameters_from_initfile*, Cosmos*);
 
 void FH_sing_macro(Parameters_from_initfile*, Cosmos*);
 

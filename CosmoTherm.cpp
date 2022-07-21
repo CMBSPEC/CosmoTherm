@@ -687,7 +687,7 @@ int main(int narg, char *args[])
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for default(none), schedule(guided), \
-        shared(cout, Aniso_solvers, kvals, y_window ,mu_window ,T_window, parameters, cosmos)
+        shared(cout, Aniso_solvers, kvals, y_window ,mu_window ,T_window, parameters, cosmos, thread_num)
 #endif
             for (size_t i=0; i<kvals.size(); i++)
             {
@@ -843,7 +843,6 @@ int main(int narg, char *args[])
     //=======================================================================================
     else if(parameters.runmode=="Freq_hierarchy_final_state")
     {
-        parameters.path+="FH.";
         parameters.FH.show();
 
         FH_finalstate_macro(&parameters, &cosmos);
@@ -851,7 +850,6 @@ int main(int narg, char *args[])
 
     else if(parameters.runmode=="Freq_hierarchy_sing")
     {
-        parameters.path+="FH.";
         parameters.FH.show();
 
         FH_sing_macro(&parameters, &cosmos);
@@ -859,16 +857,13 @@ int main(int narg, char *args[])
 
     else if(parameters.runmode=="Freq_hierarchy_batch")
     {
-        parameters.path+="FH.";
         parameters.FH.show();
-        
+
         FH_batch_macro(&parameters, &cosmos);
     }
 
     else if(parameters.runmode=="Freq_hierarchy_spectral_templates")
     {
-        parameters.path+="FH.";
-
         int npts{ 500 };
         vector<double> xvals;
         xvals.resize(npts, 0.0);
@@ -910,9 +905,8 @@ int main(int narg, char *args[])
 
     }
 
-    else if(parameters.runmode=="Freq_hierarchy_LOS_test")
+    else if(parameters.runmode=="Freq_hierarchy_power_spectrum")
     {
-        parameters.path+="FH.";
         parameters.FH.show();
         FH_LOS_macro(&parameters, &cosmos);
     }

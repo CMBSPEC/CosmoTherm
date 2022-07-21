@@ -22,10 +22,11 @@
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <dirent.h>
+#include <functional>
+
 #include "routines.h"
 #include "Integration_routines.h"
 #include "Definitions.h"
-#include <functional>
 
 #ifdef OPENMP_ACTIVATED
 #include <omp.h>
@@ -37,6 +38,8 @@
 #include <gsl/gsl_sf_gamma.h>
 #include <gsl/gsl_sf_expint.h>
 #include <gsl/gsl_sf_bessel.h>
+
+#include <boost/math/interpolators/cardinal_cubic_b_spline.hpp>
 
 //======================================================================================
 // for xmgrace output
@@ -414,8 +417,8 @@ int calc_spline_coeffies_JC(int nxi, const double *za, const double *ya, string 
 //===================================================================================
 int set_trivial_spline(string variable)
 {
-    vector<double> temp_x{0.0, 1.0, 2.0, 3.0, 4.0};
-    vector<double> temp_y{0.0, 1.0, 2.0, 3.0, 4.0};
+    vector<double> temp_x{0.0, 1.0, 2.0};
+    vector<double> temp_y{0.0, 1.0, 2.0};
     return calc_spline_coeffies_JC(3, &temp_x[0], &temp_y[0], variable);
 }
 
@@ -1470,7 +1473,7 @@ vector<double> exp_arr(vector<double> my_arr)
     return my_arr;
 }
 
-vector<double> reverse(vector<double> my_arr)
+vector<double> reverse(const vector<double>& my_arr)
 {
     vector<double> rval;
     for (int i=my_arr.size()-1; i>=0; --i)
@@ -1618,6 +1621,15 @@ vector<vector<double>> transpose_matrix(vector<vector<double>> mat)
     return rval;
 }
 
+vector<double> get_chebyshev_spacing(double xmin, double xmax, int power)
+{
+    vector<double> rval;
+    chebyshev_in_regs(xmin, xmax, power,
+        [](double x, void* p){ vector<double> *d = (vector<double> *)p; d->push_back(x); return 0.0; },
+        &rval, 1, 1);
+    return rval;
+}
+
 double patterson_in_regs(double a, double b, double epsrel, double epsabs,
                          double (*fptr)(double, void *p), void *p, int nregs, int mode)
 {
@@ -1741,211 +1753,117 @@ double chebyshev_in_regs_parallel(double a, double b, int power,
 
 // ========================================================================== //
 // loglog
-gsl_loglog_interp_1d::gsl_loglog_interp_1d(vector<double> x_data, vector<double> y_data):
+gsl_loglog_interp_1d::gsl_loglog_interp_1d(const vector<double>& x_data, const vector<double>& y_data):
 gsl_loglog_interp_1d{}
 {
     update(x_data, y_data);
 }
 
-gsl_loglog_interp_1d::gsl_loglog_interp_1d(vector<double> x_data, function<double(double)> func):
+gsl_loglog_interp_1d::gsl_loglog_interp_1d(const vector<double>& x_data, function<double(double)> func):
 gsl_loglog_interp_1d{}
 {
-    for (auto val : x_data)
-        y_data.push_back(func(val));
-
-    update(x_data, y_data);
+    update(x_data, func);
 }
 
 gsl_loglog_interp_1d::gsl_loglog_interp_1d(double x_start, double x_end, int pts, function<double(double)> func):
 gsl_loglog_interp_1d{}
 {
-
-    x_data.resize(pts, 0.0);
-    init_xarr(x_start, x_end, &x_data[0], pts, 1, 0);
-
-    for (auto val : x_data)
-        y_data.push_back(func(val));
-
-    update(x_data, y_data);
+    update(x_start, x_end, pts, func);
 }
 
-double gsl_loglog_interp_1d::evaluate(double x)
+double gsl_loglog_interp_1d::evaluate(const double& x)
 {
     return exp(calc_spline_JC(log(x), mem_index));
 }
 
-double gsl_loglog_interp_1d::evaluate_deriv(double x)
+double gsl_loglog_interp_1d::evaluate_deriv(const double& x)
 {
-    return evaluate(x)*x*calc_spline_deriv_JC(log(x), mem_index);
-
+    return evaluate(x)/x*calc_spline_deriv_JC(log(x), mem_index);
 }
 
-void gsl_loglog_interp_1d::update(vector<double> xs, vector<double> ys)
+void gsl_loglog_interp_1d::update(const vector<double>& xs_in, const vector<double>& ys_in)
 {
-    x_data = log_arr(xs);
-    y_data = log_arr(ys);
-    update_spline_coeffies_JC(mem_index, x_data.size(), &x_data[0], &y_data[0], "gsl_loglog_interp_1d");
+    vector<double> xs = log_arr(xs_in);
+    vector<double> ys = log_arr(ys_in);
+    update_spline_coeffies_JC(mem_index, xs.size(), &xs[0], &ys[0], "gsl_loglog_interp_1d");
+}
+
+void gsl_loglog_interp_1d::update(const vector<double>& xs, function<double(double)> func)
+{
+    vector<double> ys(xs.size());
+    for (size_t i=0; i<xs.size(); ++i)
+        ys[i] = func(xs[i]);
+
+    update(xs, ys);
+}
+
+void gsl_loglog_interp_1d::update(double x_start, double x_end, int pts, function<double(double)> func)
+{
+    vector<double> xs(pts);
+    init_xarr(x_start, x_end, &xs[0], pts, 1, 0);
+
+    vector<double> ys(pts);
+    for (int i=0; i<pts; ++i)
+        ys[i] = func(xs[i]);
+
+    update(xs, ys);
 }
 
 // ========================================================================== //
 // loglin
-gsl_loglin_interp_1d::gsl_loglin_interp_1d(vector<double> x_data, vector<double> y_data):
+gsl_loglin_interp_1d::gsl_loglin_interp_1d(const vector<double>& x_data, const vector<double>& y_data):
 gsl_loglin_interp_1d{}
 {
     update(x_data, y_data);
 }
 
-gsl_loglin_interp_1d::gsl_loglin_interp_1d(vector<double> x_data, function<double(double)> func):
+gsl_loglin_interp_1d::gsl_loglin_interp_1d(const vector<double>& x_data, function<double(double)> func):
 gsl_loglin_interp_1d{}
 {
-    for (auto val : x_data)
-        y_data.push_back(func(val));
-
-    update(x_data, y_data);
+    update(x_data, func);
 }
 
 gsl_loglin_interp_1d::gsl_loglin_interp_1d(double x_start, double x_end, int pts, function<double(double)> func):
 gsl_loglin_interp_1d{}
 {
-
-    x_data.resize(pts, 0.0);
-    init_xarr(x_start, x_end, &x_data[0], pts, 1, 0);
-
-    for (auto val : x_data)
-        y_data.push_back(func(val));
-
-    update(x_data, y_data);
+    update(x_start, x_end, pts, func);
 }
 
-double gsl_loglin_interp_1d::evaluate(double x)
+double gsl_loglin_interp_1d::evaluate(const double& x)
 {
     return calc_spline_JC(log(x), mem_index);
 }
 
-double gsl_loglin_interp_1d::evaluate_deriv(double x)
+double gsl_loglin_interp_1d::evaluate_deriv(const double& x)
 {
     return 1.0/x*calc_spline_deriv_JC(log(x), mem_index);
 }
 
-void gsl_loglin_interp_1d::update(vector<double> xs, vector<double> ys)
+void gsl_loglin_interp_1d::update(const vector<double>& xs_in, const vector<double>& ys)
 {
-    x_data = log_arr(xs);
-    y_data = ys;
-    update_spline_coeffies_JC(mem_index, x_data.size(), &x_data[0], &y_data[0], "gsl_loglin_interp_1d::");
+    vector<double> xs = log_arr(xs_in);
+    update_spline_coeffies_JC(mem_index, xs.size(), &xs[0], &ys[0], "gsl_loglin_interp_1d::");
 }
 
-void gsl_loglin_interp_1d::update(vector<double> x_data, function<double(double)> func)
+void gsl_loglin_interp_1d::update(const vector<double>& xs, function<double(double)> func)
 {
-    for (auto val : x_data)
-        y_data.push_back(func(val));
+    vector<double> ys(xs.size());
+    for (size_t i=0; i<xs.size(); ++i)
+        ys[i] = func(xs[i]);
 
-    update(x_data, y_data);
+    update(xs, ys);
 }
 
 void gsl_loglin_interp_1d::update(double x_start, double x_end, int pts, function<double(double)> func)
 {
-    x_data.resize(pts, 0.0);
-    init_xarr(x_start, x_end, &x_data[0], pts, 1, 0);
+    vector<double> xs(pts);
+    init_xarr(x_start, x_end, &xs[0], pts, 1, 0);
 
-    for (auto val : x_data)
-        y_data.push_back(func(val));
+    vector<double> ys(pts);
+    for (int i=0; i<pts; ++i)
+        ys[i] = func(xs[i]);
 
-    update(x_data, y_data);
-}
-
-// ========================================================================== //
-// linlog
-gsl_linlog_interp_1d::gsl_linlog_interp_1d(vector<double> x_data, vector<double> y_data):
-gsl_linlog_interp_1d{}
-{
-    update(x_data, y_data);
-}
-
-gsl_linlog_interp_1d::gsl_linlog_interp_1d(vector<double> x_data, function<double(double)> func):
-gsl_linlog_interp_1d{}
-{
-    for (auto val : x_data)
-        y_data.push_back(func(val));
-
-    update(x_data, y_data);
-}
-
-gsl_linlog_interp_1d::gsl_linlog_interp_1d(double x_start, double x_end, int pts, function<double(double)> func):
-gsl_linlog_interp_1d{}
-{
-
-    x_data.resize(pts, 0.0);
-    init_xarr(x_start, x_end, &x_data[0], pts, 1, 0);
-
-    for (auto val : x_data)
-        y_data.push_back(func(val));
-
-    update(x_data, y_data);
-}
-
-double gsl_linlog_interp_1d::evaluate(double x)
-{
-    return exp(calc_spline_JC(x, mem_index));
-}
-
-double gsl_linlog_interp_1d::evaluate_deriv(double x)
-{
-    return evaluate(x)*calc_spline_deriv_JC(x, mem_index);
-}
-
-void gsl_linlog_interp_1d::update(vector<double> xs, vector<double> ys)
-{
-    x_data = xs;
-    y_data = log_arr(ys);
-    update_spline_coeffies_JC(mem_index, x_data.size(), &x_data[0], &y_data[0], "gsl_linlog_interp_1d");
-}
-
-
-// ========================================================================== //
-// linlin
-gsl_linlin_interp_1d::gsl_linlin_interp_1d(vector<double> x_data, vector<double> y_data):
-gsl_linlin_interp_1d{}
-{
-    update(x_data, y_data);
-}
-
-gsl_linlin_interp_1d::gsl_linlin_interp_1d(vector<double> x_data, function<double(double)> func):
-gsl_linlin_interp_1d{}
-{
-    for (auto val : x_data)
-        y_data.push_back(func(val));
-
-    update(x_data, y_data);
-}
-
-gsl_linlin_interp_1d::gsl_linlin_interp_1d(double x_start, double x_end, int pts, function<double(double)> func):
-gsl_linlin_interp_1d{}
-{
-
-    x_data.resize(pts, 0.0);
-    init_xarr(x_start, x_end, &x_data[0], pts, 0, 0);
-
-    for (auto val : x_data)
-        y_data.push_back(func(val));
-
-    update(x_data, y_data);
-}
-
-double gsl_linlin_interp_1d::evaluate(double x)
-{
-    return calc_spline_JC(x, mem_index);
-}
-
-double gsl_linlin_interp_1d::evaluate_deriv(double x)
-{
-    return calc_spline_deriv_JC(log(x), mem_index);
-}
-
-void gsl_linlin_interp_1d::update(vector<double> xs, vector<double> ys)
-{
-    x_data = xs;
-    y_data = ys;
-    update_spline_coeffies_JC(mem_index, x_data.size(), &x_data[0], &y_data[0], "gsl_linlin_interp_1d");
+    update(xs, ys);
 }
 
 // ========================================================================== //
@@ -1989,4 +1907,43 @@ void dict_creator::write_file(const string& fname)
     ofile << ss.rdbuf();
 
     ofile.close();
+}
+
+
+// ========================================================================== //
+// =========================== 2D bspline Routine =========================== //
+// ========================================================================== //
+
+bspline_2D::bspline_2D(vector<vector<double>>& vals,
+                       double xmin, double xstep,
+                       double ymin, double ystep):
+_xmin{xmin}, _xstep{xstep}, _ymin{ymin}, _ystep{ystep}, _nx{(int)vals.size()}, _ny{(int)vals[0].size()}
+{
+
+    for (vector<double>& row : vals)
+        _splines.push_back(boost::math::interpolators::cardinal_cubic_b_spline<double>(row.begin(), row.end(), _ymin, _ystep));
+}
+
+double bspline_2D::operator()(double x, double y)
+{
+    vector<double> temp_vec;
+    for (const auto& spl : _splines)
+        temp_vec.push_back(spl(y));
+    return boost::math::interpolators::cardinal_cubic_b_spline<double>(temp_vec.begin(), temp_vec.end(), _xmin, _xstep)(x);
+}
+
+boost::math::interpolators::cardinal_cubic_b_spline<double> bspline_2D::get_spline_at_x(double x)
+{
+    vector<double> temp_vec;
+    for (int i=0; i<_ny; ++i)
+        temp_vec.push_back((*this)(x, _ymin+(double)i*_ystep));
+    return boost::math::interpolators::cardinal_cubic_b_spline<double>(temp_vec.begin(), temp_vec.end(), _ymin, _ystep);
+}
+
+boost::math::interpolators::cardinal_cubic_b_spline<double> bspline_2D::get_spline_at_y(double y)
+{
+    vector<double> temp_vec;
+    for (int i=0; i<_nx; ++i)
+        temp_vec.push_back((*this)(_xmin+(double)i*_xstep, y));
+    return boost::math::interpolators::cardinal_cubic_b_spline<double>(temp_vec.begin(), temp_vec.end(), _xmin, _xstep);
 }

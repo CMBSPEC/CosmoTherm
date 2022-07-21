@@ -160,7 +160,7 @@ private:
 
     // ODE options //
     bool num_jac = false;
-    bool include_Pol = true;
+    bool include_Pol = false;
 
     // Spline indices //
     int mem_index_eta = -1;
