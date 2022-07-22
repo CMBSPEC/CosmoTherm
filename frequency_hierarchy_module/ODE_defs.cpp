@@ -323,7 +323,7 @@ void yn_aniso_system::def_ODE_full(int, double z, double* state, double *f, int 
     f[index_v_dm] += kv*bg.psi-bg.Hc*vt_dm;
 
     f[index_delta_b] += -3.0*f[index_phi] - kv*vt_b;
-    f[index_v_b] += kv*bg.psi-bg.Hc*vt_b+kv*bg.sig_s2*delta_b+bg.dtau_deta/bg.R*(3.0*Theta1-vt_b);
+    f[index_v_b ] += kv*bg.psi-bg.Hc*vt_b+kv*bg.sig_s2*delta_b+bg.dtau_deta/bg.R*(3.0*Theta1-vt_b);
 
     f[index_neutrino+0] += -f[index_phi] - kv*Nu1;
     f[index_neutrino+1] += kv*(bg.psi+Nu0-2.0*Nu2)/3.0;
@@ -382,7 +382,7 @@ void yn_aniso_system::def_ODE_full(int, double z, double* state, double *f, int 
 
         // Boost matrix + Potentials
         f[SD_index+0] += -Potential*Mb_y00[index]*f[index_phi];
-        f[SD_index+1] +=  Potential*Mb_y00[index]*kv/3.0*bg.psi;
+        f[SD_index+1] +=  Potential*Mb_y00[index]*kv*bg.psi/3.0;
 
         // Boost matrix + velocity
         f[SD_index+1] +=  Doppler*bg.dtau_deta*Mb_y00[index]*vt_b/3.0;
@@ -398,6 +398,9 @@ void yn_aniso_system::def_ODE_full(int, double z, double* state, double *f, int 
 
     f[index_theta+1] +=  3.0*theta_bg*(Potential*kv*bg.psi + Doppler*bg.dtau_deta*vt_b)/3.0;
     f[index_y    +1] +=      theta_bg*(Potential*kv*bg.psi + Doppler*bg.dtau_deta*vt_b)/3.0;
+
+    // important correction to velocity equation to balance corresponding source
+    f[index_v_b] += bg.dtau_deta/bg.R*(3.0*0.0-vt_b*4.0*theta_bg);
 
     //---------------------------------------------------------------------------
     // Homogeneous part
@@ -617,6 +620,7 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         // Boosting theta_bg
         f[index_theta+1] += Doppler*background.dtau_deta*3.0*theta_bg/3.0;
         f[index_y    +1] += Doppler*background.dtau_deta*    theta_bg/3.0;
+        f[index_v_b    ] +=-Doppler*background.dtau_deta*4.0*theta_bg/background.R;
     }
     else if(col==index_neutrino+0)
     {
@@ -942,6 +946,8 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
 
             f[index_theta+1] +=  3.0*(Potential*kv*background.psi + Doppler*background.dtau_deta*v_b)/3.0;
             f[index_y    +1] +=      (Potential*kv*background.psi + Doppler*background.dtau_deta*v_b)/3.0;
+
+            f[index_v_b    ] +=-Doppler*background.dtau_deta*4.0*v_b/background.R;
         }
     }
 
