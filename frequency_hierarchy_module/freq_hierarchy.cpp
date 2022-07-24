@@ -23,7 +23,6 @@
 #include "routines.h"
 #include "Integration_routines.h"
 
-
 //============================================================================//
 // Helper functions
 //============================================================================//
@@ -229,6 +228,26 @@ string PS_request_to_string(PS_request r)
 }
 
 //============================================================================//
+// Bessel equations
+//============================================================================//
+double FH_j_ell(int ell, double k_delta_eta)
+{
+    return boost::math::sph_bessel(ell, k_delta_eta);
+}
+
+double FH_j_ell_10(int ell, double k_delta_eta)
+{
+    return -boost::math::sph_bessel(ell+1, k_delta_eta) + (double)ell/k_delta_eta*boost::math::sph_bessel(ell, k_delta_eta);
+}
+
+double FH_j_ell_20(int ell, double k_delta_eta)
+{
+    return boost::math::sph_bessel(ell+2, k_delta_eta)
+                        -(2.0+ell)/k_delta_eta*boost::math::sph_bessel(ell+1, k_delta_eta)
+                        +pow((double)ell/k_delta_eta, 2.0)*boost::math::sph_bessel(ell, k_delta_eta);
+}
+
+//============================================================================//
 // Freq_solver class
 //============================================================================//
 // ODE definition //
@@ -256,7 +275,7 @@ void Freq_solver::solve_system(const double& z_start, const double& z_end, const
 
     ode_def->_state.z = z_start;
 
-    double* z_vals = new double[zpts];
+    vector<double> z_vals;
     init_xarr(z_start, z_end, z_vals, zpts, 1, 0);
 
     //========================================================================//
@@ -287,7 +306,7 @@ void Freq_solver::solve_system(const double& z_start, const double& z_end, const
 
     // Clear memory and free structures
     ODE_Solver_info.clear();
-    delete[] z_vals;
+    z_vals.clear();
 
     return;
 }
@@ -299,10 +318,17 @@ Heating_function* create_heating_function(Parameters_from_initfile* params, Cosm
 {
     if (params->FH.heating_mode == "no_heating")
         return new No_heating{};
+
     if (params->FH.heating_mode == "Gaussian_heating")
-        return new Gaussian_heating{params->FH.amplitude_heat, params->FH.z_heat, params->FH.relative_width_heat*params->FH.z_heat};
+        return new Gaussian_heating{params->FH.Drho_rho, params->FH.z_heat,
+                                    params->FH.relative_width_heat*params->FH.z_heat};
+
+    if (params->FH.heating_mode == "Decay_heating")
+        return new Decay_heating{params->FH.fdm, params->FH.Gamma_X};
+
     if (params->FH.heating_mode == "Approx_acoustic_heating")
         return new Approx_acoustic_heating{params, cosm};
+
     throw_error("FH_module: create_heating_function", "Heating mode not recognised");
 
     // Useless return to make compiler stop crying...
@@ -326,18 +352,17 @@ FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm, doubl
         return rval;
     }
 
-    if (params->FH.ode_def == "mu_aniso_system")
-    {
-        mu_aniso_system* rval = new mu_aniso_system{cosm, k_in, params->FH.ell_max_neutrino, params->FH.ell_max_theta, params->FH.ell_max_mu};
-        rval->set_heating(create_heating_function(params, cosm));
-        rval->set_adiabatic(params->FH.zs);
-        return rval;
-    }
-
     if (params->FH.ode_def == "yn_aniso_system")
     {
         // Cosmos* cosm_ptr, double k_in, int n_nu_in, int n_yn_in, int n_mu_in, int n_th_in, int yn_max_in
-        yn_aniso_system* rval = new yn_aniso_system{cosm, k_in, params->FH.ell_max_neutrino, params->FH.ell_max_yn, params->FH.ell_max_mu, params->FH.ell_max_theta, params->FH.yn_max};
+        yn_aniso_system* rval = new yn_aniso_system{cosm, k_in,
+                                                    params->FH.ell_max_neutrino, params->FH.ell_max_yn,
+                                                    params->FH.ell_max_mu, params->FH.ell_max_theta,
+                                                    params->FH.yn_max,
+                                                    params->FH.perturbed_heating,
+                                                    params->FH.perturbed_therm_em,
+                                                    params->FH.perturbed_therm_sc};
+
         rval->set_heating(create_heating_function(params, cosm));
         rval->set_adiabatic(params->FH.zs);
         return rval;
@@ -349,6 +374,9 @@ FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm, doubl
     return nullptr;
 }
 
+//======================================================================================================
+// single k-mode
+//======================================================================================================
 void FH_sing_macro(Parameters_from_initfile* params, Cosmos* cosm)
 {
     Freq_solver* solver = new Freq_solver{ create_ode_def(params, cosm) };
@@ -358,25 +386,90 @@ void FH_sing_macro(Parameters_from_initfile* params, Cosmos* cosm)
 
     if (params->FH.screen_print)
         observers.push_back(new FH_screen_update{solver});
+
     if (params->FH.state_file)
-        observers.push_back(new FH_state_file{solver, params->path + params->addname + "_state.dat"});
+        observers.push_back(new FH_custom_output{solver, params->path + "custom" + params->addname});
+
     if (params->FH.spectrum_file)
         observers.push_back(new FH_state_spectrum_observer{solver, params->path + params->addname});
 
-    observers.push_back( new FH_late_time_integrator(cosm, params->FH.ksing, solver) );
-
     solver->solve_system(params->FH.zs, params->FH.ze, params->FH.zpts);
+
     delete solver;
+    for (auto o : observers) delete o;
+    observers.clear();
+}
+
+//======================================================================================================
+// multiple k-modes at final redshift
+//======================================================================================================
+void FH_final_k_macro(Parameters_from_initfile* params, Cosmos* cosm)
+{
+    // Even spacing in logk space
+    vector<double> kvec;
+    init_xarr(params->FH.kmin, params->FH.kmax, kvec, params->FH.kpts, 1, 0);
+
+    vector<Freq_solver*> solvers;
+    vector<FH_custom_output*> observers;
+
+    for (int i=0; i<params->FH.kpts; ++i)
+    {
+        solvers.push_back(new Freq_solver{create_ode_def(params, cosm, kvec[i])});
+
+        if (params->FH.state_file)
+        {
+            string fname=params->path + "custom_" + int_to_string(i, 4) + params->addname;
+            observers.push_back(new FH_custom_output{solvers[i], fname});
+        }
+    }
+
+#ifdef OPENMP_ACTIVATED
+#pragma omp parallel for default(none), schedule(dynamic), shared(cout, params, kvec, solvers)
+#endif
+    for (int i=0; i<(int)kvec.size(); i++)
+    {
+        //cout << " k= " << kvec[i]<< endl;
+        solvers[i]->solve_system(params->FH.zs, params->FH.ze, params->FH.zpts);
+    }
+
+#ifdef OPENMP_ACTIVATED
+#pragma omp barrier
+#endif
+
+    string fname=params->path + "custom_all_final" + params->addname;
+    ofstream ofile(fname.c_str());
+    ofile.precision(6);
+
+    for (int i=0; i<(int)kvec.size(); i++)
+    {
+        ofile << kvec[i] << " ";
+
+        for(int k=1; k<(int)observers[i]->Get_last_observation().size(); k++)
+            ofile << observers[i]->Get_last_observation()[k] << " ";
+
+        ofile << endl;
+    }
+    ofile.close();
+
+    kvec.clear();
+
+    for (auto s : solvers)
+        delete s;
+    solvers.clear();
+
     for (auto o : observers)
         delete o;
     observers.clear();
 }
 
+//======================================================================================================
+// multiple k-modes
+//======================================================================================================
 void FH_batch_macro(Parameters_from_initfile* params, Cosmos* cosm)
 {
     // Even spacing in logk space
-    vector<double> kvec(params->FH.kpts);
-    init_xarr(params->FH.kmin, params->FH.kmax, &kvec[0], params->FH.kpts, 1, 0);
+    vector<double> kvec;
+    init_xarr(params->FH.kmin, params->FH.kmax, kvec, params->FH.kpts, 1, 0);
 
     {
         // Output dictionary with k values
@@ -388,16 +481,19 @@ void FH_batch_macro(Parameters_from_initfile* params, Cosmos* cosm)
         ofile << "ODE: " << params->FH.ode_def << "," << endl;
         ofile << "Heating: " << params->FH.heating_mode << "," << endl;
 
+        ofile << "Drho_rho: " << params->FH.Drho_rho << "," << endl;
         ofile << "z_heat: " << params->FH.z_heat << "," << endl;
-        ofile << "amplitude_heat: " << params->FH.amplitude_heat << "," << endl;
         ofile << "relative_width_heat: " << params->FH.relative_width_heat << "," << endl;
+
+        ofile << "fdm: " << params->FH.fdm << "," << endl;
+        ofile << "Gamma_X: " << params->FH.Gamma_X << "," << endl;
 
         ofile << "ell_max_neutrino: " << params->FH.ell_max_neutrino << "," << endl;
         ofile << "ell_max_theta: " << params->FH.ell_max_theta << "," << endl;
         ofile << "ell_max_mu: " << params->FH.ell_max_mu << "," << endl;
 
-        vector<double> zvals(params->FH.zpts);
-        init_xarr(params->FH.zs, params->FH.ze, &zvals[0], params->FH.zpts, 1, 0);
+        vector<double> zvals;
+        init_xarr(params->FH.zs, params->FH.ze, zvals, params->FH.zpts, 1, 0);
         ofile << "z: [";
         for (int i{0}; i<params->FH.zpts; ++i)
         {
@@ -415,11 +511,14 @@ void FH_batch_macro(Parameters_from_initfile* params, Cosmos* cosm)
 
     vector<Freq_solver*> solvers;
     vector<FH_Observer*> observers;
+
     for (int i{}; i<params->FH.kpts; ++i)
     {
         solvers.push_back(new Freq_solver{create_ode_def(params, cosm, kvec[i])});
+
         if (params->FH.state_file)
             observers.push_back(new FH_state_file{solvers[i], params->path + params->addname + "_state_" + to_string(i) + ".dat"});
+
         if (params->FH.spectrum_file)
             observers.push_back(new FH_state_spectrum_observer{solvers[i], params->path + params->addname});
     }

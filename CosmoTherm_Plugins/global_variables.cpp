@@ -44,7 +44,10 @@ FH_info::FH_info()
 
     yn_max = 0;
 
-    z_heat = amplitude_heat = relative_width_heat = 0.0;
+    normalize_Dlnrho=0;
+    Drho_rho = z_heat = relative_width_heat = 0.0;
+
+    fdm = 0.0; Gamma_X=1.0;
 
     ell_max_neutrino = ell_max_theta = ell_max_mu = ell_max_yn = 4;
 
@@ -61,9 +64,17 @@ void FH_info::show() const
          << " yn_max: " << yn_max << endl
          << " Heating: " << heating_mode << endl;
 
-    cout << " z_heat: " << z_heat << "\t"
-         << "amplitude_heat: " << amplitude_heat << "\t"
+    cout << " normalize_Dlnrho: " << normalize_Dlnrho << endl;
+    cout << " perturbed heating: " << perturbed_heating << endl;
+    cout << " perturbed therm em: " << perturbed_therm_em << endl;
+    cout << " perturbed therm sc: " << perturbed_therm_sc << endl;
+
+    cout << " Drho_rho: " << Drho_rho << "\t"
+         << "z_heat: " << z_heat << "\t"
          << "relative_width_heat: " << relative_width_heat << endl;
+
+    cout << " fdm: " << fdm << "\t"
+         << "Gamma_X: " << Gamma_X << endl;
 
     cout << " ell_max_neutrino: " << ell_max_neutrino << "\t"
          << "ell_max_yn: " << ell_max_yn << "\t"

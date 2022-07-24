@@ -45,7 +45,7 @@
 #include "spectral_shapes.hpp"
 #include "freq_hierarchy.hpp"
 
-#define CosmoThermVersion "CosmoTherm v2.0"
+#define CosmoThermVersion "CosmoTherm v3.0"
 
 double const_HI_A2s_1s = const_HI_A2s_1s_0;                         // initial setting of the values
 double const_sigT      = const_sigT_0;
@@ -640,9 +640,9 @@ int main(int narg, char *args[])
 
         Aniso_sing_controller *output_controller = new Aniso_sing_controller(&parameters, &cosmos);
 
-        output_controller->create_output_file();
-        output_controller->analytic_approx_comp();
-        output_controller->create_output_json();
+        output_controller->create_output_file(); // JC: Seg fault is generated in here...
+        //output_controller->analytic_approx_comp();
+        //output_controller->create_output_json();
 
         delete output_controller;
     }
@@ -674,7 +674,7 @@ int main(int narg, char *args[])
         vector<double> mu_window(kvals.size());
         vector<double> T_window(kvals.size());
 
-        int nthreads=1, thread_num=0;
+        int nthreads=1;
 #ifdef OPENMP_ACTIVATED
         nthreads=omp_get_max_threads();
 #endif
@@ -687,10 +687,11 @@ int main(int narg, char *args[])
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for default(none), schedule(guided), \
-        shared(cout, Aniso_solvers, kvals, y_window ,mu_window ,T_window, parameters, cosmos, thread_num)
+        shared(cout, Aniso_solvers, kvals, y_window ,mu_window ,T_window, parameters, cosmos)
 #endif
             for (size_t i=0; i<kvals.size(); i++)
             {
+                int thread_num=0;
 #ifdef OPENMP_ACTIVATED
                 thread_num=omp_get_thread_num();
 #endif
@@ -705,7 +706,9 @@ int main(int narg, char *args[])
                 vector<Aniso_solution_data> solution_data;
                 Aniso->solve_anisotropy(zvec, &solution_data);
 
-                Aniso_sing_controller *output_controller = new Aniso_sing_controller(&parameters, &cosmos, solution_data);
+                Aniso_sing_controller *output_controller = new Aniso_sing_controller(&parameters,
+                                                                                     &cosmos,
+                                                                                     solution_data);
                 y_window[i] = output_controller->get_y_window();
                 mu_window[i] = output_controller->get_mu_window();
                 T_window[i] = output_controller->get_T_window();
@@ -853,6 +856,14 @@ int main(int narg, char *args[])
         parameters.FH.show();
 
         FH_sing_macro(&parameters, &cosmos);
+    }
+
+    else if(parameters.runmode=="Freq_hierarchy_batch_k")
+    {
+        parameters.path+="FH.";
+        parameters.FH.show();
+
+        FH_final_k_macro(&parameters, &cosmos);
     }
 
     else if(parameters.runmode=="Freq_hierarchy_batch")

@@ -344,7 +344,8 @@ public:
     // Constructors
     Aniso_sing_controller(Parameters_from_initfile *params_in, Cosmos *cosm_ptr_in, double k_in);
     Aniso_sing_controller(Parameters_from_initfile *params, Cosmos *cosm_ptr_in);
-    Aniso_sing_controller(Parameters_from_initfile *params_in, Cosmos *cosm_ptr_in, vector<Aniso_solution_data> sol_dat);
+    Aniso_sing_controller(Parameters_from_initfile *params_in, Cosmos *cosm_ptr_in,
+                          vector<Aniso_solution_data> sol_dat);
 
     // Fill solutions
     void fill();

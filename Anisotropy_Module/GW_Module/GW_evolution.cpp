@@ -1062,7 +1062,7 @@ void GW_today_macro(GW_macro_args args)
     vector<double> h_damp_vec(args.kpts);
     vector<double> hprime_damp_vec(args.kpts);
 
-    int nthreads=1, thread_num=0;
+    int nthreads=1;
 #ifdef OPENMP_ACTIVATED
     nthreads=omp_get_max_threads();
 #endif
@@ -1070,13 +1070,14 @@ void GW_today_macro(GW_macro_args args)
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for ordered default(none), schedule(dynamic,1), \
-    shared(cout, kvec, h_vec, hprime_vec, h_damp_vec, hprime_damp_vec, GW_solvers, args, thread_num)
+    shared(cout, kvec, h_vec, hprime_vec, h_damp_vec, hprime_damp_vec, GW_solvers, args)
 #endif
     for (int i=0; i<(int)kvec.size(); i++)
     {
         if ((i+1)%100 == 0)
             cout << i+1 << "/" << kvec.size() << endl;
 
+        int thread_num=0;
 #ifdef OPENMP_ACTIVATED
         thread_num=omp_get_thread_num();
 #endif
@@ -1144,7 +1145,7 @@ void GW_today_env_macro(GW_macro_args args)
     vector<double> h_damp_vec(args.kpts);
     vector<double> hprime_damp_vec(args.kpts);
 
-    int nthreads=1, thread_num=0;
+    int nthreads=1;
 #ifdef OPENMP_ACTIVATED
     nthreads=omp_get_max_threads();
 #endif
@@ -1152,13 +1153,14 @@ void GW_today_env_macro(GW_macro_args args)
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for ordered default(none), schedule(dynamic,1), \
-    shared(cout, kvec, h_vec, hprime_vec, h_damp_vec, hprime_damp_vec, GW_solvers, args, thread_num)
+    shared(cout, kvec, h_vec, hprime_vec, h_damp_vec, hprime_damp_vec, GW_solvers, args)
 #endif
     for (int i=0; i<(int)kvec.size(); i++)
     {
         if ((i+1)%100 == 0)
             cout << i+1 << "/" << kvec.size() << endl;
 
+        int thread_num=0;
 #ifdef OPENMP_ACTIVATED
         thread_num=omp_get_thread_num();
 #endif
@@ -1227,20 +1229,21 @@ void GW_grid_macro(GW_macro_args args)
     vector<double> kvec(args.kpts);
     init_xarr(args.kmin, args.kmax, &kvec[0], args.kpts, 1, 0);
 
-    int nthreads=1, thread_num=0;
+    int nthreads=1;
 #ifdef OPENMP_ACTIVATED
     nthreads=omp_get_max_threads();
 #endif
     vector<GW_evol> GW_solvers(nthreads);
 
 #ifdef OPENMP_ACTIVATED
-#pragma omp parallel for ordered default(none), schedule(dynamic,1), shared(cout, args, kvec, GW_solvers, thread_num)
+#pragma omp parallel for ordered default(none), schedule(dynamic,1), shared(cout, args, kvec, GW_solvers)
 #endif
     for (int i=0; i<(int)kvec.size(); i++)
     {
         if ((i+1)%100 == 0)
             cout << i+1 << "/" << kvec.size() << endl;
 
+        int thread_num=0;
 #ifdef OPENMP_ACTIVATED
         thread_num=omp_get_thread_num();
 #endif
@@ -1272,7 +1275,7 @@ void GW_gstar_macro(GW_macro_args args)
     vector<double> gstar_on_free(args.kpts);
     vector<double> gstar_on_damped(args.kpts);
 
-    int nthreads=1, thread_num=0;
+    int nthreads=1;
 #ifdef OPENMP_ACTIVATED
     nthreads=omp_get_max_threads();
 #endif
@@ -1280,13 +1283,14 @@ void GW_gstar_macro(GW_macro_args args)
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for ordered default(none), schedule(dynamic,1), \
-    shared(cout, args, kvec, gstar_off_free, gstar_off_damped, gstar_on_free, gstar_on_damped, GW_solvers, thread_num)
+    shared(cout, args, kvec, gstar_off_free, gstar_off_damped, gstar_on_free, gstar_on_damped, GW_solvers)
 #endif
     for (int i=0; i<(int)kvec.size(); i++)
     {
         if ((i+1)%100 == 0)
             cout << i+1 << "/" << kvec.size() << endl;
 
+        int thread_num=0;
 #ifdef OPENMP_ACTIVATED
         thread_num=omp_get_thread_num();
 #endif
@@ -1386,7 +1390,7 @@ void GW_damping_width_macro(GW_macro_args args)
   cout << "Starting width " << 1.0*j/10.0 << endl;
   vector<double> D_vals(args.kpts);
 
-      int nthreads=1, thread_num=0;
+      int nthreads=1;
 #ifdef OPENMP_ACTIVATED
       nthreads=omp_get_max_threads();
 #endif
@@ -1394,12 +1398,13 @@ void GW_damping_width_macro(GW_macro_args args)
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for ordered default(none), schedule(dynamic,1), \
-    shared(cout, args, kvec, D_vals, GW_solvers, j, thread_num)
+    shared(cout, args, kvec, D_vals, GW_solvers, j)
 #endif
   for (int i=0; i<(int)kvec.size(); i++)
   {
       if ((i+1)%100 == 0) cout << i+1 << "/" << kvec.size() << endl;
 
+      int thread_num=0;
 #ifdef OPENMP_ACTIVATED
       thread_num=omp_get_thread_num();
 #endif
@@ -1441,7 +1446,7 @@ void GW_fnu0_macro(GW_macro_args args)
 
     vector<double> D_vec(args.kpts);
 
-    int nthreads=1, thread_num=0;
+    int nthreads=1;
 #ifdef OPENMP_ACTIVATED
     nthreads=omp_get_max_threads();
 #endif
@@ -1449,13 +1454,14 @@ void GW_fnu0_macro(GW_macro_args args)
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for ordered default(none), schedule(dynamic,1), \
-    shared(cout, fnu0_vec, D_vec, GW_solvers, args, thread_num)
+    shared(cout, fnu0_vec, D_vec, GW_solvers, args)
 #endif
     for (int i=0; i<(int)fnu0_vec.size(); i++)
     {
         if ((i+1)%100 == 0)
             cout << i+1 << "/" << fnu0_vec.size() << endl;
 
+        int thread_num=0;
 #ifdef OPENMP_ACTIVATED
         thread_num=omp_get_thread_num();
 #endif

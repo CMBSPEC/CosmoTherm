@@ -28,6 +28,8 @@ Compiling CosmoTherm and getting started
 
    GSL Library, https://www.gnu.org/software/gsl/
 
+   Boost Library, http://www.boost.org
+
    XMGrace is optional, for continuous plotting of the solutions.
    (download at http://plasma-gate.weizmann.ac.il/Grace/ or use ports / homebrew)
 

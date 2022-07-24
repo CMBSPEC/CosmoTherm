@@ -10,6 +10,84 @@
 #include "freq_hierarchy.hpp"
 #include "spectral_shapes.hpp"
 
+//============================================================================//
+// FH_custom_output class [added JC]
+//============================================================================//
+FH_custom_output::FH_custom_output(Freq_solver* fs, const string& fname) :
+subject{fs}, connected{true}
+{
+    subject->add_observer(this);
+
+    ofile.open(fname.c_str());
+    if(!ofile) throw_error("FH_custom_output::FH_custom_output",
+                           "Unable to open output file " + fname, 1);
+
+    ofile.precision(16);
+
+    unordered_map<string, int> index_map=subject->get_index_map();
+
+    selected_vars.push_back(index_map.at("y_0_bg")+1);
+    selected_vars.push_back(index_map.at("mu_bg")+1);
+    selected_vars.push_back(index_map.at("theta_bg")+1);
+
+    selected_vars.push_back(index_map.at("y_0_0")+1);
+    selected_vars.push_back(index_map.at("y_0_1")+1);
+    selected_vars.push_back(index_map.at("y_0_2")+1);
+
+    selected_vars.push_back(index_map.at("mu_0")+1);
+    selected_vars.push_back(index_map.at("mu_1")+1);
+    selected_vars.push_back(index_map.at("mu_2")+1);
+
+    selected_vars.push_back(index_map.at("theta_0")+1);
+    selected_vars.push_back(index_map.at("theta_1")+1);
+    selected_vars.push_back(index_map.at("theta_2")+1);
+
+    ofile << "# a" << left << setw(14) << setprecision(5) << " ";
+    for(int i=0; i<(int)selected_vars.size(); i++)
+      ofile << left << setw(14) << setprecision(5) << subject->get_state_header()[selected_vars[i]] << " ";
+    ofile << endl;
+}
+
+FH_custom_output::~FH_custom_output()
+{
+    if (connected) subject->remove_observer(this);
+
+    write_file();
+    ofile.close();
+}
+
+void FH_custom_output::update(size_t, const FH_events& event)
+{
+    if (event == solver_step || event == solver_start)
+    {
+        vector<double> selected_outputs;
+        vector<double> state_vals=subject->get_state();
+
+        selected_outputs.push_back(1.0/state_vals[0]);
+
+        for(int i=0; i<(int)selected_vars.size(); i++)
+            selected_outputs.push_back(state_vals[selected_vars[i]]);
+
+        data.push_back(selected_outputs);
+    }
+
+    else if (event == solver_destroyed)
+    {
+        subject = nullptr;
+        connected = false;
+    }
+}
+
+void FH_custom_output::write_file()
+{
+    vector<vector<double>>::iterator data_it{ data.begin() };
+    for (; data_it<data.end(); ++data_it)
+    {
+        for (auto& val : *(data_it))
+            ofile << left << setw(14) << setprecision(5) << val << " ";
+        ofile << endl;
+    }
+}
 
 //============================================================================//
 // FH_screen_update class

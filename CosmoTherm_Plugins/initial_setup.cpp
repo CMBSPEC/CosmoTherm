@@ -235,14 +235,41 @@ void read_startup_data_parser(string filename,
     parser_read(pfc, "FH: yn_max", ival, found, show_params);
     if(found) inp.FH.yn_max=ival;
 
-    parser_read(pfc, "FH: z_heat", dval, found, show_params);
-    if(found) inp.FH.z_heat=dval;
+    if(inp.FH.heating_mode!="no_heating")
+    {
+        parser_read(pfc, "FH: Drho_rho", dval, found, show_params);
+        if(found) inp.FH.Drho_rho=dval;
 
-    parser_read(pfc, "FH: amplitude_heat", dval, found, show_params);
-    if(found) inp.FH.amplitude_heat=dval;
+        parser_read(pfc, "FH: normalize_Dlnrho", ival, found, show_params);
+        if(found) inp.FH.normalize_Dlnrho=ival;
+        if(inp.FH.normalize_Dlnrho && inp.FH.Drho_rho==0.0) inp.FH.Drho_rho=1.0e-5;
 
-    parser_read(pfc, "FH: relative_width_heat", dval, found, show_params);
-    if(found) inp.FH.relative_width_heat=dval;
+        parser_read(pfc, "FH: perturbed heating", ival, found, show_params);
+        if(found) inp.FH.perturbed_heating=ival;
+
+        parser_read(pfc, "FH: perturbed therm em", ival, found, show_params);
+        if(found) inp.FH.perturbed_therm_em=ival;
+
+        parser_read(pfc, "FH: perturbed therm sc", ival, found, show_params);
+        if(found) inp.FH.perturbed_therm_sc=ival;
+    }
+
+    if(inp.FH.heating_mode=="Gaussian_heating")
+    {
+        parser_read(pfc, "FH: z_heat", dval, found, show_params);
+        if(found) inp.FH.z_heat=dval;
+
+        parser_read(pfc, "FH: relative_width_heat", dval, found, show_params);
+        if(found) inp.FH.relative_width_heat=dval;
+    }
+    else if(inp.FH.heating_mode=="Decay_heating")
+    {
+        parser_read(pfc, "FH: fdm", dval, found, show_params);
+        if(found) inp.FH.fdm=dval;
+
+        parser_read(pfc, "FH: Gamma_X", dval, found, show_params);
+        if(found) inp.FH.Gamma_X=dval;
+    }
 
     parser_read(pfc, "FH: ell_max_neutrino", ival, found, show_params);
     if(found) inp.FH.ell_max_neutrino=ival;
@@ -711,6 +738,18 @@ void read_startup_data_parser(string filename,
                  << log(xmin_s/inp.SPDE_pars.xmin)*inp.SPDE_pars.npts/Dlnx_tot
                  << " points at low frequencies " << endl;
         //------------------------------------------------------------------------------------------
+    }
+
+    //==============================================================================================
+    // checke FH heater normalization
+    //==============================================================================================
+    if(inp.FH.normalize_Dlnrho)
+    {
+        if(inp.FH.heating_mode=="Decay_heating")
+        {
+            double Eint=cos.Drho_rho_dec_tot_int(inp.FH.Gamma_X, inp.FH.zs, inp.FH.ze);
+            inp.FH.fdm=inp.FH.Drho_rho/(Eint*4.85e+3);
+        }
     }
 
     //==============================================================================================

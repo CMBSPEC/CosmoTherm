@@ -95,7 +95,7 @@ void A_times_b_is_c(const Sparse_Matrix &Jac,
 #endif
     for(int row=0; row<(int)b.size(); row++)
     {
-        register double r=0.0;
+        double r=0.0;
         for(unsigned int i=Jac.row_start_index[row]; i<Jac.row_start_index[row+1]; i++)
             r+= Jac.A[i] * b[Jac.col[i]];
 

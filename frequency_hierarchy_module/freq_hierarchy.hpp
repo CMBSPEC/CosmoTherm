@@ -100,6 +100,13 @@ enum PS_request { theta, E, y_0, mu };
 string PS_request_to_string(PS_request);
 
 //============================================================================//
+// Bessel equations
+//============================================================================//
+double FH_j_ell(int, double);
+double FH_j_ell_10(int, double);
+double FH_j_ell_20(int, double);
+
+//============================================================================//
 // Forward declarations
 double get_x_crit(double z, double theta_cmb);
 double kD_Mpc_from_z(double z);
@@ -127,24 +134,33 @@ ostream& operator<<(ostream& os, const vector<T>& vec)
 struct bg_quantities;
 
 class heating_function;
-class No_heating; class Gaussian_heating; class Approx_acoustic_heating;
+class No_heating;
+class Gaussian_heating;
+class Decay_heating;
+class Approx_acoustic_heating;
 
 class FH_ODE_def;
-class yn_system; class mu_aniso_system; class yn_aniso_system;
+class yn_system;
+class aniso_system;
+class yn_aniso_system;
 
 class FH_Observer;
 class Freq_solver;
 
 class FH_Subject;
-class FH_screen_update; class FH_state_file; class FH_finalstate_file; class FH_finalstate_spectrum;
-class FH_late_time_integrator; //class FH_los_builder;
+class FH_custom_output;
+class FH_screen_update;
+class FH_state_file;
+class FH_finalstate_file;
+class FH_finalstate_spectrum;
+class FH_LOS_observer;
 
 //============================================================================//
 // Helper structure for Aniso solvers
 struct bg_quantities
 {
     double zv;
-    double Hz, a;
+    double Hz, a, tcos;
     double Hc, kappa;
     double R, dtau_deta, sig_s2;
     double eta, deta_dz, theta_cmb, dysc_deta;
@@ -169,7 +185,8 @@ public:
     Heating_function(){};
     virtual ~Heating_function(){};
 
-    virtual double eval(const double&) = 0;
+    virtual double eval(const bg_quantities&) = 0;
+    virtual double eval_pert(const bg_quantities&, double delta_cdm) = 0;
 };
 
 class No_heating: public Heating_function
@@ -178,23 +195,46 @@ public:
     No_heating(){};
     ~No_heating(){};
 
-    double eval(const double&) { return 0; }
+    double eval(const bg_quantities&) { return 0; }
+    double eval_pert(const bg_quantities&, double delta_cdm) { return 0; }
 };
 
 class Gaussian_heating: public Heating_function
 {
 private:
-    double amplitude, mean, std;
+    double Drho_rho, mean, std;
+
 public:
-    Gaussian_heating(const double& amplitude, const double& mean, const double& std):
-        amplitude{amplitude}, mean{mean}, std{std} {};
+    Gaussian_heating(const double& Drho_rho, const double& mean, const double& std):
+    Drho_rho{Drho_rho}, mean{mean}, std{std} {};
     ~Gaussian_heating(){};
 
-    double eval(const double& z)
+    double eval(const bg_quantities& bg)
     {
-        double val = 1.0/std/sqrt(TWOPI)*exp(-pow((z-mean)/std, 2.0)/2.0);
-        return (val > 1.0e-20) ? amplitude*val : 0.0;
+        double val = 1.0/std/sqrt(TWOPI)*exp(-pow((bg.zv-mean)/std, 2.0)/2.0);
+        return (val > 1.0e-20) ? Drho_rho*val : 0.0;
     }
+
+    double eval_pert(const bg_quantities&, double delta_cdm) { return 0; }
+};
+
+class Decay_heating: public Heating_function
+{
+private:
+    double fdm, Gamma_X;
+
+public:
+    Decay_heating(const double& fdm, const double& Gamma_X): fdm{fdm}, Gamma_X{Gamma_X} {};
+    ~Decay_heating(){};
+
+    double eval(const bg_quantities& bg) // dQ/dz is needed
+    {
+        double dQ_dt=4.85e+3*fdm*Gamma_X*exp(-Gamma_X*bg.tcos)/(1.0+bg.zv);
+
+        return dQ_dt/(bg.Hz*(1.0+bg.zv)); // JC: '-' not there per definition...
+    }
+
+    double eval_pert(const bg_quantities& bg, double delta_cdm) { return delta_cdm*eval(bg); }
 };
 
 class Approx_acoustic_heating: public Heating_function
@@ -202,10 +242,13 @@ class Approx_acoustic_heating: public Heating_function
 private:
     Anisotropies_approx aniso_obj;
 public:
-    Approx_acoustic_heating(Parameters_from_initfile *params_in, Cosmos *cosm_ptr): aniso_obj{params_in, cosm_ptr} {};
+    Approx_acoustic_heating(Parameters_from_initfile *params_in, Cosmos *cosm_ptr):
+    aniso_obj{params_in, cosm_ptr} {};
     ~Approx_acoustic_heating(){};
 
-    double eval(const double& z) { return aniso_obj.heat_approx(z); }
+    double eval(const bg_quantities& bg) { return aniso_obj.heat_approx(bg.zv); }
+
+    double eval_pert(const bg_quantities&, double delta_cdm) { return 0; }
 };
 
 //============================================================================//
@@ -271,19 +314,24 @@ class yn_system: public FH_ODE_def
 {
 private:
     Cosmos* cosm;
+    bg_quantities background;
     Heating_function* heating;
+
     int n_max;
     vector<vector<double>> mixing_matrix;
 
     int index_y{-1}, index_mu{-1}, index_theta{-1};
+
+    gsl_loglog_interp_1d* tcos_spl;
+
     void set_indices();
 
 public:
     yn_system(Cosmos*, int);
     yn_system(Cosmos*, int, Heating_function*);
-    ~yn_system() { delete heating; }
+    ~yn_system() { delete heating; delete tcos_spl; }
 
-
+    void algebraic_update(double, double*);
     void def_ODE(int, double, double*, double*, int);
 };
 
@@ -315,7 +363,7 @@ public:
     aniso_system(Cosmos*, double, int, int);
     ~aniso_system() {}
 
-    void set_adiabatic(double z);
+    void set_adiabatic(double);
 
     void algebraic_update(double, double*);
     void def_ODE(int, double, double*, double*, int);
@@ -339,12 +387,13 @@ private:
     int index_theta_bg{-1}, index_mu_bg{-1};
 
     gsl_loglog_interp_1d* eta_spl;
+    gsl_loglog_interp_1d* tcos_spl;
 
     void set_indices();
 
 public:
     mu_aniso_system(Cosmos*, double, int, int, int);
-    ~mu_aniso_system() { delete heater; delete eta_spl; }
+    ~mu_aniso_system() { delete heater; delete eta_spl; delete tcos_spl; }
 
     void set_adiabatic(double z);
 
@@ -375,7 +424,15 @@ private:
     int index_theta{-1}, index_theta_P{-1}, index_neutrino{-1}, index_mu{-1}, index_y{-1};
     int index_y_bg{-1}, index_theta_bg{-1}, index_mu_bg{-1};
 
+    // physics settings
+    double p_sc;                // 1.0: for perturbed scattering effects; 0.0: effects off
+    double p_em;                // 1.0: for perturbed DC & BR effects; 0.0: effects off
+    double Doppler;
+    double Potential;
+    bool perturbed_heating;
+
     gsl_loglog_interp_1d* eta_spl;
+    gsl_loglog_interp_1d* tcos_spl;
 
     vector<vector<double>> homogeneous_matrix, komp_matrix, boost_matrix;
 
@@ -387,8 +444,8 @@ private:
     double get_j_22_source(PS_request);
 
 public:
-    yn_aniso_system(Cosmos*, double, int, int, int, int, int);
-    ~yn_aniso_system() { delete heater; delete eta_spl; }
+    yn_aniso_system(Cosmos*, double, int, int, int, int, int, bool, bool, bool);
+    ~yn_aniso_system() { delete heater; delete eta_spl; delete tcos_spl; }
 
     void set_adiabatic(double z);
 
@@ -477,6 +534,24 @@ public:
 
 //============================================================================//
 // Observers for data analysis
+class FH_custom_output: public FH_Observer
+{
+private:
+    Freq_solver* subject;
+    bool connected;
+    vector<int> selected_vars;
+    vector<vector<double>> data;
+    ofstream ofile;
+
+    void write_file();
+public:
+    FH_custom_output(Freq_solver* fs, const string& fname);
+    ~FH_custom_output();
+
+    void update(size_t, const FH_events&);
+    const vector<double>& Get_last_observation() { return data.back(); }
+};
+
 class FH_screen_update: public FH_Observer
 {
 private:
@@ -616,23 +691,6 @@ public:
 };
 
 //============================================================================//
-// Power spectrum class
-//class FH_power_spectrum_handler
-//{
-//private:
-//    int source_spl_nk = 500;
-//    int source_spl_neta = 1000;
-//    vector<double> k_dense, lk_sparse;
-//    vector<double> eta_dense, leta_sparse;
-//
-//
-//public:
-//    FH_power_spectrum_handler();
-//    ~FH_power_spectrum_handler();
-//};
-
-
-//============================================================================//
 // FH macro runs
 Heating_function* create_heating_function(Parameters_from_initfile*, Cosmos*);
 
@@ -643,6 +701,11 @@ void FH_finalstate_macro(Parameters_from_initfile*, Cosmos*);
 
 void FH_sing_macro(Parameters_from_initfile*, Cosmos*);
 
+void FH_final_k_macro(Parameters_from_initfile*, Cosmos*);
+
 void FH_batch_macro(Parameters_from_initfile*, Cosmos*);
 
 void FH_LOS_macro(Parameters_from_initfile*, Cosmos*);
+
+//============================================================================//
+//============================================================================//
