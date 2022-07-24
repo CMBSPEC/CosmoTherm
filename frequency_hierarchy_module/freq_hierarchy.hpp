@@ -59,7 +59,7 @@ namespace FH_constants
 namespace FH_bessel
 {
     constexpr int k_chebyshev_power = 13;
-    constexpr int keta_chebyshev_power = 12;
+    constexpr int keta_chebyshev_power = 9;
 
     constexpr int ellmax = 2500;
 
@@ -71,6 +71,7 @@ namespace FH_bessel
     double j_ell(int, double);
     double j_ell_10(int, double);
     double j_ell_20(int, double);
+    double j_ell_22(int, double);
 }
 
 class bessel_cache
@@ -95,7 +96,7 @@ private:
     void operator=(bessel_cache const&) = delete;
 };
 
-enum PS_request { theta, y_0, mu };
+enum PS_request { theta, E, y_0, mu };
 string PS_request_to_string(PS_request);
 
 //============================================================================//
@@ -241,6 +242,7 @@ protected:
     virtual double get_j_00_source(PS_request) { return 0.0; };
     virtual double get_j_10_source(PS_request) { return 0.0; };
     virtual double get_j_20_source(PS_request) { return 0.0; };
+    virtual double get_j_22_source(PS_request) { return 0.0; };
 
 public:
     FH_ODE_def(int neq, double rel, double abs): number_eqs{neq}, tol_abs{abs}, tol_rel{rel} { initialise(); };
@@ -307,6 +309,7 @@ private:
     double get_j_00_source(PS_request);
     double get_j_10_source(PS_request);
     double get_j_20_source(PS_request);
+    double get_j_22_source(PS_request);
 
 public:
     aniso_system(Cosmos*, double, int, int);
@@ -369,7 +372,7 @@ private:
     int index_phi{-1};
     int index_delta_dm{-1}, index_v_dm{-1};
     int index_delta_b{-1}, index_v_b{-1};
-    int index_theta{-1}, index_neutrino{-1}, index_mu{-1}, index_y{-1};
+    int index_theta{-1}, index_theta_P{-1}, index_neutrino{-1}, index_mu{-1}, index_y{-1};
     int index_y_bg{-1}, index_theta_bg{-1}, index_mu_bg{-1};
 
     gsl_loglog_interp_1d* eta_spl;
@@ -381,6 +384,7 @@ private:
     double get_j_00_source(PS_request);
     double get_j_10_source(PS_request);
     double get_j_20_source(PS_request);
+    double get_j_22_source(PS_request);
 
 public:
     yn_aniso_system(Cosmos*, double, int, int, int, int, int);
@@ -460,6 +464,7 @@ public:
     double get_j_00_source(PS_request req) { return ode_def->get_j_00_source(req); };
     double get_j_10_source(PS_request req) { return ode_def->get_j_10_source(req); };
     double get_j_20_source(PS_request req) { return ode_def->get_j_20_source(req); };
+    double get_j_22_source(PS_request req) { return ode_def->get_j_22_source(req); };
 
     // Run solver //
     void solve_system(const double&, const double&, const int&);
@@ -571,10 +576,11 @@ private:
     vector<PS_request> variable_request;
 
     vector<double> eta_store;
-    vector<vector<double>> j00_store, j10_store, j20_store;
+    vector<vector<double>> j00_store, j10_store, j20_store, j22_store;
     gsl_loglin_interp_1d j00_interp{};
     gsl_loglin_interp_1d j10_interp{};
     gsl_loglin_interp_1d j20_interp{};
+    gsl_loglin_interp_1d j22_interp{};
 
     double k_Mpc, kv;
 
@@ -606,6 +612,7 @@ public:
     double get_j00_source(const double& eta){ return g_visi(eta)*j00_interp.evaluate(eta); }
     double get_j10_source(const double& eta){ return g_visi(eta)*j10_interp.evaluate(eta); }
     double get_j20_source(const double& eta){ return g_visi(eta)*j20_interp.evaluate(eta); }
+    double get_j22_source(const double& eta){ return g_visi(eta)*j22_interp.evaluate(eta); }
 };
 
 //============================================================================//

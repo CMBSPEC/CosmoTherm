@@ -227,10 +227,6 @@ void aniso_system::def_ODE_full(int, double z, double* state, double *f, int col
 {
     // JC: Note that currently we use -tau' for the Thomson terms but +tau' for the ysc terms
 
-    double G0 = state[index_theta_P+0];
-    double G1 = state[index_theta_P+1];
-    double G2 = state[index_theta_P+2];
-
     bg_quantities &bg=background;
 
     double Phi = state[index_phi];
@@ -246,6 +242,10 @@ void aniso_system::def_ODE_full(int, double z, double* state, double *f, int col
     double Theta0 = state[index_theta+0];
     double Theta1 = state[index_theta+1];
     double Theta2 = state[index_theta+2];
+
+    double G0 = state[index_theta_P+0];
+    double G1 = state[index_theta_P+1];
+    double G2 = state[index_theta_P+2];
 
     f[index_phi] = bg.kappa*(bg.del_rho_m0+4.0*bg.del_rho_r0)-kv*kv*Phi;
     f[index_phi] /= 3.0*bg.Hc;
@@ -643,7 +643,7 @@ void aniso_system::def_ODE_jac(int, double z, double* state, double *f, int col)
         f[index_theta_P+2]= 0.9*background.dtau_deta;
         f[index_theta_P+3] =kv/(2.0+1.0/3.0);
     }
-    else if(include_pol && col>index_theta_P+2 && col<number_eqs)
+    else if(include_pol && col>index_theta_P+2 && col<index_theta_P+n_theta)
     {
         //==========================================================================================
         // Polarization moments
@@ -666,11 +666,14 @@ void aniso_system::def_ODE_jac(int, double z, double* state, double *f, int col)
 
 double aniso_system::get_j_00_source(PS_request req)
 {
-    if (req != theta) throw_error("aniso_system::get_j_00_source", "Did not recognise variable request");
+    if (req != theta && req != E) throw_error("aniso_system::get_j_00_source", "Did not recognise variable request");
+
+    if (req == E)
+        return 0.0;
 
     bg_quantities &bg = background;
     double phi_prime = _state.dy[index_phi]/bg.deta_dz;
-    double psi_prime = -8.0/kv/kv*bg.kappa*(-2.0*bg.del_rho_r2*bg.Hc +
+    double psi_prime = -8.0/kv/kv*bg.kappa*(-2.0*bg.del_rho_r2*bg.Hc + \
                         (bg.rho_g*_state.dy[index_theta+2] + bg.rho_Nu*_state.dy[index_neutrino+2])/bg.deta_dz) - phi_prime;
 
     return _state.y[index_theta] + bg.psi + (phi_prime - psi_prime)/bg.dtau_deta;
@@ -678,18 +681,33 @@ double aniso_system::get_j_00_source(PS_request req)
 
 double aniso_system::get_j_10_source(PS_request req)
 {
-    if (req != theta) throw_error("aniso_system::get_j_00_source", "Did not recognise variable request");
+    if (req != theta && req != E) throw_error("aniso_system::get_j_00_source", "Did not recognise variable request");
+
+    if (req == E)
+        return 0.0;
 
     return _state.y[index_v_b];
 }
 
 double aniso_system::get_j_20_source(PS_request req)
 {
-    if (req != theta) throw_error("aniso_system::get_j_00_source", "Did not recognise variable request");
+    if (req != theta && req != E) throw_error("aniso_system::get_j_00_source", "Did not recognise variable request");
+
+    if (req == E)
+        return 0.0;
 
     return (_state.y[index_theta+2] + _state.y[index_theta_P] + _state.y[index_theta_P+2])/2.0;
 }
 
+double aniso_system::get_j_22_source(PS_request req)
+{
+    if (req != theta && req != E) throw_error("aniso_system::get_j_22_source", "Did not recognise variable request");
+
+    if (req == E)
+        return pow(6.0, 0.5)/2.0*(_state.y[index_theta+2] + _state.y[index_theta_P] + _state.y[index_theta_P+2]);
+
+    return 0.0;
+}
 
 //============================================================================//
 // Mu aniso setup
@@ -1359,31 +1377,35 @@ n_neutrino{max(n_nu_in, 4)}, n_yn{max(n_yn_in, 4)}, n_mu{max(n_yn_in, 4)}, n_the
 
 void yn_aniso_system::set_indices()
 {
-    index_map["phi"] = 0;
-    index_map["delta_dm"] = 1;
-    index_map["v_dm"] = 2;
-    index_map["delta_b"] = 3;
-    index_map["v_b"] = 4;
+    int counter = 0;
+    index_map["phi"] = counter++;// 0;
+    index_map["delta_dm"] = counter++;// 1;
+    index_map["v_dm"] = counter++;// 2;
+    index_map["delta_b"] = counter++;// 3;
+    index_map["v_b"] = counter++;// 4;
     for (int i{0}; i<n_neutrino; ++i)
-        index_map["nu_" + to_string(i)] = 5 + i;
+        index_map["nu_" + to_string(i)] = counter++;// 5 + i;
 
     for (int n{0}; n<yn_max+1; ++n)
     {
         for (int ell{0}; ell<n_yn; ++ell)
-            index_map["y_" + to_string(n) + "_" + to_string(ell)] = 5 + n_neutrino + n*n_yn + ell;
+            index_map["y_" + to_string(n) + "_" + to_string(ell)] = counter++;// 5 + n_neutrino + n*n_yn + ell;
     }
 
     for (int i{0}; i<n_mu; ++i)
-        index_map["mu_" + to_string(i)] = 5 + n_neutrino + (yn_max+1)*n_yn + i;
+        index_map["mu_" + to_string(i)] = counter++;// 5 + n_neutrino + (yn_max+1)*n_yn + i;
 
     for (int i{0}; i<n_theta; ++i)
-        index_map["theta_" + to_string(i)] = 5 + n_neutrino + (yn_max+1)*n_yn + n_mu + i;
+        index_map["theta_" + to_string(i)] = counter++;// 5 + n_neutrino + (yn_max+1)*n_yn + n_mu + i;
+
+    for (int i{0}; i<n_theta; ++i)
+        index_map["thetaP_" + to_string(i)] = counter++;// 5 + n_neutrino + (yn_max+1)*n_yn + n_mu + i;
 
     for (int n{0}; n<yn_max+1; ++n)
-        index_map["y_" + to_string(n) + "_bg"] = 5 + n_neutrino + (yn_max+1)*n_yn + n_mu + n_theta + n;
+        index_map["y_" + to_string(n) + "_bg"] = counter++;// 5 + n_neutrino + (yn_max+1)*n_yn + n_mu + n_theta + n;
 
-    index_map["mu_bg"] = 5 + n_neutrino + (yn_max+1)*n_yn + n_mu + n_theta + (yn_max+1);
-    index_map["theta_bg"] = 5 + n_neutrino + (yn_max+1)*n_yn + n_mu + n_theta + (yn_max+1) + 1;
+    index_map["mu_bg"] = counter++;// 5 + n_neutrino + (yn_max+1)*n_yn + n_mu + n_theta + (yn_max+1);
+    index_map["theta_bg"] = counter++;// 5 + n_neutrino + (yn_max+1)*n_yn + n_mu + n_theta + (yn_max+1) + 1;
 
     index_phi = index_map["phi"];
     index_delta_dm = index_map["delta_dm"];
@@ -1394,11 +1416,13 @@ void yn_aniso_system::set_indices()
     index_y = index_map["y_0_0"];
     index_mu = index_map["mu_0"];
     index_theta = index_map["theta_0"];
+    index_theta_P = index_map["thetaP_0"];
     index_y_bg = index_map["y_0_bg"];
     index_mu_bg = index_map["mu_bg"];
     index_theta_bg = index_map["theta_bg"];
 
-    FH_ODE_def::set_neq(index_theta_bg+1);
+    FH_ODE_def::set_neq(counter);
+    //FH_ODE_def::set_neq(index_theta_bg+1);
 }
 
 void yn_aniso_system::set_adiabatic(double z)
@@ -1516,6 +1540,10 @@ void yn_aniso_system::def_ODE_full(int, double z, double* state, double *f, int 
     double Theta1 = state[index_theta+1];
     double Theta2 = state[index_theta+2];
 
+    double G0 = state[index_theta_P+0];
+    double G1 = state[index_theta_P+1];
+    double G2 = state[index_theta_P+2];
+
     double mu_0 = state[index_mu+0];
 
     double mu_bg = state[index_mu_bg];
@@ -1567,6 +1595,19 @@ void yn_aniso_system::def_ODE_full(int, double z, double* state, double *f, int 
 
     f[index_theta+l] += kv*state[index_theta+l-1]-( (1.0+l)/bg.eta-bg.dtau_deta )*state[index_theta+l];
 
+    // Polarisations
+    f[index_theta_P+0] = -kv*G1+bg.dtau_deta*(G0-0.5*(Theta2+G0+G2));
+    f[index_theta_P+1] = kv*(G0-2.0*G2)/3.0+bg.dtau_deta*G1;
+    f[index_theta_P+2] = 0.4*kv*(G1-1.5*state[index_theta_P+3]) +bg.dtau_deta*(G2-0.1*(Theta2+G0+G2));
+
+    for(l=3; l<n_theta-1; l++)
+    {
+        f[index_theta_P+l] = kv/(2.0+1.0/l)*(state[index_theta_P+l-1]-(1.0+1.0/l)*state[index_theta_P+l+1]);
+        f[index_theta_P+l] += bg.dtau_deta*state[index_theta_P+l];
+    }
+
+    f[index_theta_P+l]=kv*state[index_theta_P+l-1]-( (1.0+l)/bg.eta-bg.dtau_deta )*state[index_theta_P+l];
+
     //===========================================================================
     // SD equations
     //===========================================================================
@@ -1615,8 +1656,9 @@ void yn_aniso_system::def_ODE_full(int, double z, double* state, double *f, int 
     f[index_theta+0] += -3.0*theta_bg*f[index_phi];
     f[index_theta+1] +=  3.0*theta_bg*kv/3.0*bg.psi;
 
-    // [TKITE] PROBLEMATIC TERM!!
     f[index_theta+1] += -bg.dtau_deta*3.0*theta_bg*vt_b/3.0;
+    // important correction to velocity equation
+    f[index_v_b]     += -bg.dtau_deta/bg.R*(3.0*0.0-vt_b*4.0*theta_bg);
 
     f[index_y+0] += -theta_bg*f[index_phi];
     f[index_y+1] +=  theta_bg*kv/3.0*bg.psi - bg.dtau_deta*theta_bg*vt_b/3.0;
@@ -1828,6 +1870,8 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         // Boosting theta_bg
         f[index_theta+1] += -background.dtau_deta*3.0*theta_bg/3.0;
         f[index_y+1] += -background.dtau_deta*theta_bg/3.0;
+        // important correction to velocity equation
+        f[index_v_b]     += background.dtau_deta/background.R*4.0*theta_bg;
     }
     else if(col==index_neutrino+0)
     {
@@ -2033,6 +2077,9 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
 
         f[index_theta+3] =kv/(2.0+1.0/3.0);
 
+        f[index_theta_P+0] = -0.5*background.dtau_deta;
+        f[index_theta_P+2] = -0.1*background.dtau_deta;
+
         // SD equations
         for (int index{0}; index<yn_max+2; ++index)
         {
@@ -2062,6 +2109,62 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
 
         if(col+1==index_theta+n_theta) f[col]=-(1.0+l)/background.eta+background.dtau_deta;
         if(col+2==index_theta+n_theta) f[col+1]=kv;
+    }
+    // Polarisation
+    else if(col==index_theta_P)
+    {
+        //==========================================================================================
+        // Photon moments
+        //==========================================================================================
+        f[index_theta+2]=-0.1*background.dtau_deta;
+
+        //==========================================================================================
+        // Polarization moments
+        //==========================================================================================
+        f[index_theta_P+0]=0.5*background.dtau_deta;
+        f[index_theta_P+1]=kv;
+        f[index_theta_P+2]=-0.1*background.dtau_deta;
+    }
+    else if(col==index_theta_P+1)
+    {
+        //==========================================================================================
+        // Polarization moments
+        //==========================================================================================
+        f[index_theta_P+0]=-kv;
+        f[index_theta_P+1]=background.dtau_deta;
+        f[index_theta_P+2]=0.4*kv;
+    }
+    else if(col==index_theta_P+2)
+    {
+        //==========================================================================================
+        // Photon moments
+        //==========================================================================================
+        f[index_theta+2]=-0.1*background.dtau_deta;
+
+        //==========================================================================================
+        // Polarization moments
+        //==========================================================================================
+        f[index_theta_P+0]=-0.5*background.dtau_deta;
+        f[index_theta_P+1]=-2.0*kv/3.0;
+        f[index_theta_P+2]= 0.9*background.dtau_deta;
+        f[index_theta_P+3] =kv/(2.0+1.0/3.0);
+    }
+    else if(col>index_theta_P+2 && col<index_theta_P+n_theta)
+    {
+        //==========================================================================================
+        // Polarization moments
+        //==========================================================================================
+        int l=col-index_theta_P-1;
+        f[index_theta_P+l] =-(1.0+1.0/l)*kv/(2.0+1.0/l);
+
+        l=col-index_theta_P;
+        f[index_theta_P+l]+=background.dtau_deta;
+
+        l=col-index_theta_P+1;
+        if(index_theta_P+l<number_eqs) f[index_theta_P+l] =kv/(2.0+1.0/l);
+
+        if(col+1==index_theta_P) f[col]=-(1.0+l)/background.eta+background.dtau_deta;
+        if(col+2==index_theta_P) f[col+1]=kv;
     }
     // SD equations
     else if(col>index_y && col<index_y+(yn_max+2)*n_yn)
@@ -2152,6 +2255,8 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
             f[index_theta+1] += 3.0*kv/3.0*background.psi - background.dtau_deta*3.0*v_b/3.0;
             f[index_y+0] += -phi_prime;
             f[index_y+1] += kv/3.0*background.psi - background.dtau_deta*v_b/3.0;
+            // important correction to velocity equation
+            f[index_v_b]     += background.dtau_deta/background.R*v_b*4.0;
         }
     }
 
@@ -2160,8 +2265,11 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
 
 double yn_aniso_system::get_j_00_source(PS_request req)
 {
-    if (req != theta && req != mu && req != y_0)
+    if (req != theta && req != mu && req != y_0 && req != E)
         throw_error("yn_aniso_system::get_j_00_source", "Did not recognise variable request");
+
+    if (req == E)
+        return 0.0;
 
     bg_quantities &bg = background;
     double phi_prime = _state.dy[index_phi]/bg.deta_dz;
@@ -2217,8 +2325,11 @@ double yn_aniso_system::get_j_00_source(PS_request req)
 
 double yn_aniso_system::get_j_10_source(PS_request req)
 {
-    if (req != theta && req != mu && req != y_0)
+    if (req != theta && req != mu && req != y_0 && req != E)
         throw_error("yn_aniso_system::get_j_10_source", "Did not recognise variable request");
+
+    if (req == E)
+        return 0.0;
 
     vector<double> b_vec(yn_max+2);
     for (int n{0}; n<yn_max+2; ++n)
@@ -2237,15 +2348,29 @@ double yn_aniso_system::get_j_10_source(PS_request req)
 
 double yn_aniso_system::get_j_20_source(PS_request req)
 {
-    if (req != theta && req != mu && req != y_0)
+    if (req != theta && req != mu && req != y_0 && req != E)
         throw_error("yn_aniso_system::get_j_20_source", "Did not recognise variable request");
 
+    if (req == E)
+        return 0.0;
+
     if (req == theta)
-        return _state.y[index_theta+2]/2.0;
+        return (_state.y[index_theta+2] + _state.y[index_theta_P] + _state.y[index_theta_P+2])/2.0;
     if (req == mu)
         return _state.y[index_mu+2]/2.0;
     if (req == y_0)
         return _state.y[index_y+2]/2.0;
 
     return -1;
+}
+
+double yn_aniso_system::get_j_22_source(PS_request req)
+{
+    if (req != theta && req != mu && req != y_0 && req != E)
+        throw_error("yn_aniso_system::get_j_22_source", "Did not recognise variable request");
+
+    if (req == E)
+        return pow(6.0, 0.5)/2.0*(_state.y[index_theta+2] + _state.y[index_theta_P] + _state.y[index_theta_P+2]);
+
+    return 0.0;
 }

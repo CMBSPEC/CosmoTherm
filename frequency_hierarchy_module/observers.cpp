@@ -472,6 +472,7 @@ void FH_late_time_integrator::establish_request()
     if (is_in("theta_0"s, ind_map)) variable_request.push_back(theta);
     if (is_in("mu_0"s, ind_map)) variable_request.push_back(mu);
     if (is_in("y_0_0"s, ind_map)) variable_request.push_back(y_0);
+    if (is_in("thetaP_0"s, ind_map)) variable_request.push_back(E);
 
     //int n = 0;
     //while (is_in("y_" + to_string(n) + "_0", ind_map))
@@ -480,6 +481,7 @@ void FH_late_time_integrator::establish_request()
     j00_store.resize(variable_request.size());
     j10_store.resize(variable_request.size());
     j20_store.resize(variable_request.size());
+    j22_store.resize(variable_request.size());
 }
 
 void FH_late_time_integrator::update(size_t, const FH_events& event)
@@ -500,6 +502,7 @@ void FH_late_time_integrator::update(size_t, const FH_events& event)
                 j00_store[i].push_back(subject->get_j_00_source(variable_request[i]));
                 j10_store[i].push_back(subject->get_j_10_source(variable_request[i]));
                 j20_store[i].push_back(subject->get_j_20_source(variable_request[i]));
+                j22_store[i].push_back(subject->get_j_22_source(variable_request[i]));
             }
         }
     }
@@ -527,6 +530,7 @@ void FH_late_time_integrator::build_interps(PS_request req)
         j00_interp.update(eta_store, j00_store[i]);
         j10_interp.update(eta_store, j10_store[i]);
         j20_interp.update(eta_store, j20_store[i]);
+        j22_interp.update(eta_store, j22_store[i]);
         return;
     }
 
