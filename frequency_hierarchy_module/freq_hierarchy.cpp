@@ -388,7 +388,8 @@ void FH_sing_macro(Parameters_from_initfile* params, Cosmos* cosm)
         observers.push_back(new FH_screen_update{solver});
 
     if (params->FH.state_file)
-        observers.push_back(new FH_custom_output{solver, params->path + "custom" + params->addname});
+        observers.push_back(new FH_state_file{solver, params->path + params->addname});
+        //observers.push_back(new FH_custom_output{solver, params->path + "custom" + params->addname});
 
     if (params->FH.spectrum_file)
         observers.push_back(new FH_state_spectrum_observer{solver, params->path + params->addname});
