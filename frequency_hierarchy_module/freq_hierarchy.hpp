@@ -609,7 +609,7 @@ public:
     void update(size_t, const FH_events&);
 };
 
-class FH_late_time_integrator: public FH_Observer
+class FH_LOS_mediator: public FH_Observer
 {
 private:
     Cosmos* cosm;
@@ -640,8 +640,8 @@ private:
     void establish_request();
 
 public:
-    FH_late_time_integrator(Cosmos*, double, Freq_solver*);
-    ~FH_late_time_integrator();
+    FH_LOS_mediator(Cosmos*, double, Freq_solver*);
+    ~FH_LOS_mediator();
 
     unordered_map<int, double> results;
     void update(size_t, const FH_events&);

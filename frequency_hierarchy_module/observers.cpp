@@ -513,7 +513,7 @@ void FH_state_spectrum_observer::write_pert_spectrum_file(int ell)
 //============================================================================//
 // FH_LOS_observer class
 //============================================================================//
-FH_late_time_integrator::FH_late_time_integrator(Cosmos* cosm_in, double kmpc, Freq_solver* fs):
+FH_LOS_mediator::FH_LOS_mediator(Cosmos* cosm_in, double kmpc, Freq_solver* fs):
 cosm{cosm_in}, subject{fs}, connected{true}, k_Mpc{kmpc}, kv{kmpc/const_Mpc}
 {
     subject->add_observer(this);
@@ -533,18 +533,18 @@ cosm{cosm_in}, subject{fs}, connected{true}, k_Mpc{kmpc}, kv{kmpc/const_Mpc}
     dtau_deta_interp.update(eta_vec, dtau_C_deta);
 }
 
-FH_late_time_integrator::~FH_late_time_integrator()
+FH_LOS_mediator::~FH_LOS_mediator()
 {
     if (connected)
         subject->remove_observer(this);
 }
 
-double FH_late_time_integrator::g_visi(const double& eta)
+double FH_LOS_mediator::g_visi(const double& eta)
 {
     return -dtau_deta_interp.evaluate(eta)*exp(-tau_interp.evaluate(eta));
 }
 
-void FH_late_time_integrator::establish_request()
+void FH_LOS_mediator::establish_request()
 {
     unordered_map<string, int> ind_map = subject->get_index_map();
     if (is_in("theta_0"s, ind_map)) variable_request.push_back(theta);
@@ -562,7 +562,7 @@ void FH_late_time_integrator::establish_request()
     j22_store.resize(variable_request.size());
 }
 
-void FH_late_time_integrator::update(size_t, const FH_events& event)
+void FH_LOS_mediator::update(size_t, const FH_events& event)
 {
     if (event == solver_start)
     {
@@ -592,14 +592,14 @@ void FH_late_time_integrator::update(size_t, const FH_events& event)
     }
 }
 
-bool FH_late_time_integrator::has_variable(PS_request req)
+bool FH_LOS_mediator::has_variable(PS_request req)
 {
     for (size_t i=0; i<variable_request.size(); ++i)
         if (variable_request[i] == req) return true;
     return false;
 }
 
-void FH_late_time_integrator::build_interps(PS_request req)
+void FH_LOS_mediator::build_interps(PS_request req)
 {
     for (size_t i=0; i<variable_request.size(); ++i)
     {
@@ -612,5 +612,5 @@ void FH_late_time_integrator::build_interps(PS_request req)
         return;
     }
 
-    throw_error("FH_late_time_integrator::build_interps", "Could not find variable: " + PS_request_to_string(req));
+    throw_error("FH_LOS_mediator::build_interps", "Could not find variable: " + PS_request_to_string(req));
 }

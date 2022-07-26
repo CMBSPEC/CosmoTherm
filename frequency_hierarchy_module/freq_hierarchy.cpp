@@ -393,7 +393,7 @@ void FH_sing_macro(Parameters_from_initfile* params, Cosmos* cosm)
     if (params->FH.spectrum_file)
         observers.push_back(new FH_state_spectrum_observer{solver, params->path + params->addname});
 
-    observers.push_back(new FH_late_time_integrator(cosm, params->FH.ksing, solver));
+    observers.push_back(new FH_LOS_mediator(cosm, params->FH.ksing, solver));
 
     solver->solve_system(params->FH.zs, params->FH.ze, params->FH.zpts);
 
@@ -635,11 +635,11 @@ void FH_LOS_macro(Parameters_from_initfile* params, Cosmos* cosm)
     //========================================================================//
     cout << "Creating solvers" << endl;
     vector<Freq_solver*> solvers;
-    vector<FH_late_time_integrator*> late_time_integrators;
+    vector<FH_LOS_mediator*> late_time_integrators;
     for (size_t i=0; i<lkvec.size(); i++)
     {
         solvers.push_back( new Freq_solver{create_ode_def(params, cosm, exp(lkvec[i]))} );
-        late_time_integrators.push_back( new FH_late_time_integrator(cosm, exp(lkvec[i]), solvers[i]) );
+        late_time_integrators.push_back( new FH_LOS_mediator(cosm, exp(lkvec[i]), solvers[i]) );
     }
     cout << "Done!" << endl << endl;
     //========================================================================//
@@ -769,7 +769,7 @@ void FH_LOS_macro(Parameters_from_initfile* params, Cosmos* cosm)
         }
     }
 
-    for (FH_late_time_integrator* o : late_time_integrators)
+    for (FH_LOS_mediator* o : late_time_integrators)
         delete o;
     late_time_integrators.clear();
     cout << "Done!" << endl << endl;
