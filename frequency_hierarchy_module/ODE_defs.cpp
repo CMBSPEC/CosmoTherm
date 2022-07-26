@@ -767,6 +767,9 @@ perturbed_heating{perturbed_heating} // TODO mu ell?
 
     Doppler = 1.0;
     Potential = 1.0;
+
+    SD_bg_monopole.resize(yn_max+2, 0.0);
+    SD_pert_monopole.resize(yn_max+2, 0.0);
 }
 
 void yn_aniso_system::set_indices()
@@ -859,6 +862,15 @@ void yn_aniso_system::algebraic_update(double z, double* state)
 {
     if(background.zv == z) return;
 
+    for (int n{0}; n<yn_max+2; ++n)
+    {
+        SD_bg_monopole[n] = state[index_y_bg + n];
+        SD_pert_monopole[n] = state[index_y + n*n_yn];
+    }
+    Mb_y00 = M_dot_V(boost_matrix, SD_bg_monopole);
+    Mk_y00 = M_dot_V(homogeneous_matrix, SD_bg_monopole);
+    Mk_y10 = M_dot_V(homogeneous_matrix, SD_pert_monopole);
+
     background.zv = z;
     background.Hz = cosm->H(z);
     background.a = 1.0/(1.0+z);
@@ -940,19 +952,6 @@ void yn_aniso_system::def_ODE_full(int, double z, double* state, double *f, int 
 
     double mu_bg = state[index_mu_bg];
     double theta_bg = state[index_theta_bg];
-
-    vector<double> SD_bg_monopole(yn_max+2);    // JC: allocating memory takes extra time...
-    vector<double> SD_pert_monopole(yn_max+2);
-
-    for (int n{0}; n<yn_max+2; ++n)
-    {
-        SD_bg_monopole[n] = state[index_y_bg + n];
-        SD_pert_monopole[n] = state[index_y + n*n_yn];
-    }
-
-    vector<double> Mb_y00 = M_dot_V(boost_matrix, SD_bg_monopole);
-    vector<double> Mk_y00 = M_dot_V(homogeneous_matrix, SD_bg_monopole);
-    vector<double> Mk_y10 = M_dot_V(homogeneous_matrix, SD_pert_monopole);
 
     // JC: doing '+=' even for first call seems dangerous...
     f[index_phi] += bg.kappa*(bg.del_rho_m0+4.0*bg.del_rho_r0)-kv*kv*Phi;
@@ -1086,27 +1085,6 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
     double delta_b  = state[index_delta_b];
     double v_b      = state[index_v_b];
     double theta_0  = state[index_theta+0];
-
-    // TODO restrict the generation of this to when it is strictly necessary
-    vector<double> SD_bg_monopole(yn_max+2);
-    vector<double> SD_pert_monopole(yn_max+2);
-    vector<double> SD_bg_monopole_PDE(yn_max+2);
-    vector<double> SD_pert_monopole_PDE(yn_max+2);
-
-    for (int n{0}; n<yn_max+2; ++n)
-    {
-        SD_bg_monopole[n] = state[index_y_bg + n];
-        SD_pert_monopole[n] = state[index_y + n*n_yn];
-        SD_bg_monopole_PDE[n] = (col < 0) ? state[index_y_bg + n]  : (col == index_y_bg + n) ? 1.0  : 0.0;
-        SD_pert_monopole_PDE[n] = (col < 0) ? state[index_y + n*n_yn]  : (col == index_y + n*n_yn) ? 1.0  : 0.0;
-    }
-
-    vector<double> Mb_y00 = M_dot_V(boost_matrix, SD_bg_monopole);
-    vector<double> Mk_y00 = M_dot_V(homogeneous_matrix, SD_bg_monopole);
-    vector<double> Mk_y10 = M_dot_V(homogeneous_matrix, SD_pert_monopole);
-    vector<double> Mb_y00_PDE = M_dot_V(boost_matrix, SD_bg_monopole_PDE);
-    vector<double> Mk_y00_PDE = M_dot_V(homogeneous_matrix, SD_bg_monopole_PDE);
-    vector<double> Mk_y10_PDE = M_dot_V(homogeneous_matrix, SD_pert_monopole_PDE);
 
     if(col==index_phi)
     {
@@ -1580,6 +1558,11 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
             int SD_index = index_y + index*n_yn;
             if (col < SD_index) break;
             if (col > SD_index+n_yn) continue;
+
+            vector<double> SD_pert_monopole_PDE(yn_max+2);
+            for (int n{0}; n<yn_max+2; ++n)
+                SD_pert_monopole_PDE[n] = (col < 0) ? state[index_y + n*n_yn]  : (col == index_y + n*n_yn) ? 1.0  : 0.0;
+            vector<double> Mk_y10_PDE = M_dot_V(homogeneous_matrix, SD_pert_monopole_PDE);
             // Regular propagation
             if (col==SD_index+0)
             {
@@ -1631,6 +1614,11 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
     else if (col>=index_y_bg && col<index_y_bg+yn_max+2)
     {
         double phi_prime = (bg.kappa*(bg.del_rho_m0+4.0*bg.del_rho_r0)-kv*kv*phi)/3.0/bg.Hc + bg.Hc*bg.psi;
+        vector<double> SD_bg_monopole_PDE(yn_max+2);
+        for (int n{0}; n<yn_max+2; ++n)
+            SD_bg_monopole_PDE[n] = (col < 0) ? state[index_y_bg + n]  : (col == index_y_bg + n) ? 1.0  : 0.0;
+        vector<double> Mb_y00_PDE = M_dot_V(boost_matrix, SD_bg_monopole_PDE);
+        vector<double> Mk_y00_PDE = M_dot_V(homogeneous_matrix, SD_bg_monopole_PDE);
 
         for (int index{0}; index<yn_max+2; ++index)
         {
@@ -1682,17 +1670,6 @@ double yn_aniso_system::get_j_00_source(PS_request req)
     double psi_prime = -8.0/kv/kv*bg.kappa*(-2.0*bg.del_rho_r2*bg.Hc +
                         (bg.rho_g*_state.dy[index_theta+2] + bg.rho_Nu*_state.dy[index_neutrino+2])/bg.deta_dz) - phi_prime;
 
-    vector<double> bg_monopole_vec(yn_max+2);
-    vector<double> pt_monopole_vec(yn_max+2);
-    for (int n{0}; n<yn_max+2; ++n)
-    {
-        bg_monopole_vec[n] = _state.y[index_y_bg + n];
-        pt_monopole_vec[n] = _state.y[index_y + n*n_yn];
-    }
-    vector<double> bg_b_vec = M_dot_V(boost_matrix, bg_monopole_vec);
-    vector<double> bg_k_vec = M_dot_V(homogeneous_matrix, bg_monopole_vec);
-    vector<double> pt_k_vec = M_dot_V(homogeneous_matrix, pt_monopole_vec);
-
     double X_0{}, bval{}, bg_Mk_val{}, pt_Mk_val{}, bg_Dval{}, pt_Dval{}, heat{};
     if (req == theta)
     {
@@ -1707,21 +1684,21 @@ double yn_aniso_system::get_j_00_source(PS_request req)
     if (req == mu)
     {
         X_0 = _state.y[index_mu];
-        bval = bg_b_vec[bg_b_vec.size()-1];
+        bval = Mb_y00.back();
         bg_Dval = -bg.dysc_deta*FH_constants::gamma_N*bg.xc*_state.y[index_mu_bg];
         pt_Dval = -FH_constants::gamma_N*bg.xc*_state.y[index_mu];
-        bg_Mk_val = bg_k_vec[bg_k_vec.size()-1];
-        pt_Mk_val = pt_k_vec[pt_k_vec.size()-1];
+        bg_Mk_val = Mk_y00.back();
+        pt_Mk_val = Mk_y10.back();
         heat = 0.0;
     }
     if (req == y_0)
     {
         X_0 = _state.y[index_y];
-        bval = bg_b_vec[0];
+        bval = Mb_y00[0];
         bg_Dval = 0.0;
         pt_Dval = 0.0;
-        bg_Mk_val = bg_k_vec[0];
-        pt_Mk_val = pt_k_vec[0];
+        bg_Mk_val = Mk_y00[0];
+        pt_Mk_val = Mk_y10[0];
         heat = heater->eval(bg)/bg.deta_dz/4.0/bg.dtau_deta; // [TODO] minus sign?
     }
 
@@ -1737,17 +1714,12 @@ double yn_aniso_system::get_j_10_source(PS_request req)
     if (req == E)
         return 0.0;
 
-    vector<double> b_vec(yn_max+2);
-    for (int n{0}; n<yn_max+2; ++n)
-        b_vec[n] = _state.y[index_y_bg + n];
-    b_vec = M_dot_V(boost_matrix, b_vec);
-
     if (req == theta)
         return _state.y[index_v_b]*(1.0 + 3.0*_state.y[index_theta_bg]);
     if (req == mu)
-        return _state.y[index_v_b]*b_vec[b_vec.size()-1];
+        return _state.y[index_v_b]*Mb_y00.back();
     if (req == y_0)
-        return _state.y[index_v_b]*b_vec[0];
+        return _state.y[index_v_b]*Mb_y00[0];
 
     return -1.0;
 }

@@ -371,40 +371,6 @@ public:
     void def_ODE_jac(int, double, double*, double*, int);
 };
 
-class mu_aniso_system: public FH_ODE_def
-{
-private:
-    Cosmos* cosm;
-    double k_Mpc, kv;
-    bg_quantities background;
-    Heating_function* heater{ new No_heating{} };
-
-    int n_neutrino, n_theta, n_mu;
-    int index_phi{-1};
-    int index_delta_dm{-1}, index_v_dm{-1};
-    int index_delta_b{-1}, index_v_b{-1};
-    int index_theta{-1}, index_neutrino{-1}, index_mu{-1};
-    int index_theta_bg{-1}, index_mu_bg{-1};
-
-    gsl_loglog_interp_1d* eta_spl;
-    gsl_loglog_interp_1d* tcos_spl;
-
-    void set_indices();
-
-public:
-    mu_aniso_system(Cosmos*, double, int, int, int);
-    ~mu_aniso_system() { delete heater; delete eta_spl; delete tcos_spl; }
-
-    void set_adiabatic(double z);
-
-    void set_heating(Heating_function* heat_in) { delete heater; heater = heat_in; }
-
-    void algebraic_update(double, double*);
-    void def_ODE(int, double, double*, double*, int);
-    void def_ODE_full(int, double, double*, double*, int);
-    void def_ODE_jac(int, double, double*, double*, int);
-};
-
 class yn_aniso_system: public FH_ODE_def
 {
 private:
@@ -434,6 +400,8 @@ private:
     gsl_loglog_interp_1d* eta_spl;
     gsl_loglog_interp_1d* tcos_spl;
 
+    vector<double> SD_bg_monopole, SD_pert_monopole;
+    vector<double> Mb_y00, Mk_y00, Mk_y10;
     vector<vector<double>> homogeneous_matrix, komp_matrix, boost_matrix;
 
     void set_indices();

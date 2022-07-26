@@ -88,10 +88,9 @@ vector<double> M_dot_V(const vector<vector<double>>& mat, const vector<double>& 
     //if (mat[0].size() != vec.size())
     //    throw_error("", "This happened", 1);
 
-    vector<double> rval(mat.size());
+    vector<double> rval(mat.size(), 0.0);
     for (size_t i{0}; i<mat.size(); ++i)
     {
-        rval[i] = 0.0;
         for (size_t j{0}; j<mat[i].size(); ++j)
         {
             rval[i] += mat[i][j] * vec[j];
@@ -393,6 +392,8 @@ void FH_sing_macro(Parameters_from_initfile* params, Cosmos* cosm)
 
     if (params->FH.spectrum_file)
         observers.push_back(new FH_state_spectrum_observer{solver, params->path + params->addname});
+
+    observers.push_back(new FH_late_time_integrator(cosm, params->FH.ksing, solver));
 
     solver->solve_system(params->FH.zs, params->FH.ze, params->FH.zpts);
 
