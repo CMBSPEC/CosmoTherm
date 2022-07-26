@@ -18,7 +18,7 @@ subject{fs}, connected{true}
 {
     subject->add_observer(this);
 
-    ofile.open(fname.c_str());
+    ofile.open(fname);
     if(!ofile) throw_error("FH_custom_output::FH_custom_output",
                            "Unable to open output file " + fname, 1);
 
@@ -139,18 +139,10 @@ void FH_screen_update::update(size_t, const FH_events& event)
 // FH_full_state_observer class
 //============================================================================//
 FH_full_state_observer::FH_full_state_observer(Freq_solver* fs, const string& fname):
-subject{fs}, connected{true}
+subject{fs}, connected{true}, fname{fname}
 {
     subject->add_observer(this);
-
-    ofile.open(fname.c_str());
-    if(!ofile) throw_error("FH_full_state_observer::FH_full_state_observer", "Unable to open output file " + fname, 1);
-    ofile.precision(16);
-
-    ofile << "#";
-    for (string str : subject->get_state_header())
-        ofile << left << setw(14) << setprecision(5) << str << " ";
-    ofile << endl;
+    header = subject->get_state_header();
 }
 
 FH_full_state_observer::~FH_full_state_observer()
@@ -159,7 +151,6 @@ FH_full_state_observer::~FH_full_state_observer()
         subject->remove_observer(this);
 
     write_file();
-    ofile.close();
 }
 
 void FH_full_state_observer::update(size_t, const FH_events& event)
@@ -178,6 +169,16 @@ void FH_full_state_observer::update(size_t, const FH_events& event)
 
 void FH_full_state_observer::write_file()
 {
+    ofstream ofile;
+    ofile.open(fname + ".state");
+    if(!ofile) throw_error("FH_full_state_observer::FH_full_state_observer", "Unable to open output file " + fname, 1);
+    ofile.precision(16);
+
+    ofile << "#";
+    for (string str : header)
+        ofile << left << setw(14) << setprecision(5) << str << " ";
+    ofile << endl;
+
     vector<vector<double>>::iterator data_it{ data.begin() };
     for (; data_it<data.end(); ++data_it)
     {
@@ -185,6 +186,8 @@ void FH_full_state_observer::write_file()
             ofile << left << setw(14) << setprecision(5) << val << " ";
         ofile << endl;
     }
+
+    ofile.close();
 }
 
 //============================================================================//
@@ -192,11 +195,7 @@ void FH_full_state_observer::write_file()
 //============================================================================//
 FH_final_state_observer::FH_final_state_observer(const string& fname):
 fname{fname}
-{
-    ofile.open(fname.c_str());
-    if(!ofile) throw_error("FH_final_state_observer::FH_final_state_observer", "Unable to open output file " + fname, 1);
-    ofile.precision(16);
-}
+{}
 
 FH_final_state_observer::~FH_final_state_observer()
 {
@@ -204,8 +203,6 @@ FH_final_state_observer::~FH_final_state_observer()
         (ID_subject.second)->remove_observer(this);
 
     write_file();
-
-    ofile.close();
 }
 
 void FH_final_state_observer::add_subject(Freq_solver* fs, const double& val)
@@ -249,6 +246,11 @@ void FH_final_state_observer::write_file()
     // Sort data
     sort(data.begin(), data.end(), [](vector<double> v1, vector<double> v2){ return v1[0] < v2[0]; });
 
+    ofstream ofile;
+    ofile.open(fname + ".state");
+    if(!ofile) throw_error("FH_final_state_observer::FH_final_state_observer", "Unable to open output file " + fname, 1);
+    ofile.precision(16);
+
     ofile << "#";
     for (auto& val : file_header)
         ofile << left << setw(12) << setprecision(6) << val << " ";
@@ -262,6 +264,8 @@ void FH_final_state_observer::write_file()
             ofile << left << setw(12) << setprecision(6) << val << " ";
         ofile << endl;
     }
+
+    ofile.close();
 }
 
 //============================================================================//
@@ -319,6 +323,7 @@ void FH_full_spectrum_observer::write_bg_spectrum_file()
 
     // Iterate through all data plotting
     spectrum_builder builder{1.0e-2, 5.0e1, 250};
+    ofstream ofile;
     ofile.open( (fname + "_bg.spec").c_str());
     if(!ofile) throw_error("FH_final_spectrum_observer::FH_final_spectrum_observer", "Unable to open output file " + fname + "_bg.spec", 1);
     ofile.precision(16);
@@ -365,6 +370,7 @@ void FH_full_spectrum_observer::write_pert_spectrum_file(int ell)
 
     // Iterate through all data plotting
     spectrum_builder builder{1.0e-2, 5.0e1, 250};
+    ofstream ofile;
     ofile.open( (fname + "_" + to_string(ell) + ".spec").c_str());
     if(!ofile) throw_error("FH_final_spectrum_observer::FH_final_spectrum_observer", "Unable to open output file " + fname + "_" + to_string(ell) + ".spec", 1);
     ofile.precision(16);

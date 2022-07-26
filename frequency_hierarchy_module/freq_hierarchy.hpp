@@ -527,7 +527,7 @@ private:
     Freq_solver* subject;
     bool connected;
 public:
-    FH_screen_update(Freq_solver* fs);
+    FH_screen_update(Freq_solver*);
     ~FH_screen_update();
 
     void update(size_t, const FH_events&);
@@ -539,12 +539,14 @@ class FH_full_state_observer: public FH_Observer
 private:
     Freq_solver* subject;
     bool connected;
+    string fname;
+    
+    vector<string> header;
     vector<vector<double>> data;
-    ofstream ofile;
 
     void write_file();
 public:
-    FH_full_state_observer(Freq_solver* fs, const string& fname);
+    FH_full_state_observer(Freq_solver*, const string&);
     ~FH_full_state_observer();
 
     void update(size_t, const FH_events&);
@@ -555,7 +557,6 @@ class FH_final_state_observer: public FH_Observer
 private:
     unordered_map<size_t, Freq_solver*> subjects;
     unordered_map<size_t, vector<double>> final_states;
-    ofstream ofile;
     string fname;
     vector<string> file_header{};
 
@@ -579,7 +580,6 @@ private:
     vector<vector<double>> data;
 
     string fname;
-    ofstream ofile;
 
     // Helper function for writing all files
     void write_files();
