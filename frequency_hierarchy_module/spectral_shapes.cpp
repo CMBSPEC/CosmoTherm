@@ -128,11 +128,11 @@ void spectrum_builder::add_spectrum(double amp, function<double(double)> func)
 
 void spectrum_builder::add_yvec(vector<double> amps)
 {
-    add_Ysz( amps[0] );
-    for (int i{1}; i<(int)amps.size()-2; ++i)
-        add_Yn( amps[i], i );
-    add_M( amps[amps.size()-2] );
-    add_G( amps[amps.size()-1] );
+    add_G( amps[0] );
+    add_Ysz( amps[1] );
+    for (int i{2}; i<(int)amps.size()-1; ++i)
+        add_Yn( amps[i], i-1 );
+    add_M( amps.back() );
 }
 
 void spectrum_builder::add_yvec_no_theta(vector<double> amps)

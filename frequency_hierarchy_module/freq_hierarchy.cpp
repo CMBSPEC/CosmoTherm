@@ -387,11 +387,11 @@ void FH_sing_macro(Parameters_from_initfile* params, Cosmos* cosm)
         observers.push_back(new FH_screen_update{solver});
 
     if (params->FH.state_file)
-        observers.push_back(new FH_state_file{solver, params->path + params->addname});
+        observers.push_back(new FH_full_state_observer{solver, params->path + params->addname});
         //observers.push_back(new FH_custom_output{solver, params->path + "custom" + params->addname});
 
     if (params->FH.spectrum_file)
-        observers.push_back(new FH_state_spectrum_observer{solver, params->path + params->addname});
+        observers.push_back(new FH_full_spectrum_observer{solver, params->path + params->addname});
 
     observers.push_back(new FH_LOS_mediator(cosm, params->FH.ksing, solver));
 
@@ -519,10 +519,10 @@ void FH_batch_macro(Parameters_from_initfile* params, Cosmos* cosm)
         solvers.push_back(new Freq_solver{create_ode_def(params, cosm, kvec[i])});
 
         if (params->FH.state_file)
-            observers.push_back(new FH_state_file{solvers[i], params->path + params->addname + "_state_" + to_string(i) + ".dat"});
+            observers.push_back(new FH_full_state_observer{solvers[i], params->path + params->addname + "_state_" + to_string(i) + ".dat"});
 
         if (params->FH.spectrum_file)
-            observers.push_back(new FH_state_spectrum_observer{solvers[i], params->path + params->addname});
+            observers.push_back(new FH_full_spectrum_observer{solvers[i], params->path + params->addname});
     }
 
 #ifdef OPENMP_ACTIVATED
@@ -549,8 +549,8 @@ void FH_batch_macro(Parameters_from_initfile* params, Cosmos* cosm)
 
 void FH_finalstate_macro(Parameters_from_initfile* params, Cosmos* cosm)
 {
-    FH_finalstate_file* final_state_recorder = (params->FH.state_file) ? new FH_finalstate_file{params->path + params->addname + "_branching.dat"} : nullptr;
-    FH_finalstate_spectrum* final_state_freq_recorder = (params->FH.spectrum_file) ? new FH_finalstate_spectrum{params->path + params->addname + "_greens.dat"} : nullptr;
+    FH_final_state_observer* final_state_recorder = (params->FH.state_file) ? new FH_final_state_observer{params->path + params->addname + "_branching.dat"} : nullptr;
+    FH_final_spectrum_observer* final_state_freq_recorder = (params->FH.spectrum_file) ? new FH_final_spectrum_observer{params->path + params->addname + "_greens.dat"} : nullptr;
 
     size_t pts { 128 };
     vector<double> gauss_means(pts);

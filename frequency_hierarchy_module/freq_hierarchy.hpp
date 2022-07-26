@@ -150,9 +150,9 @@ class Freq_solver;
 class FH_Subject;
 class FH_custom_output;
 class FH_screen_update;
-class FH_state_file;
-class FH_finalstate_file;
-class FH_finalstate_spectrum;
+class FH_full_state_observer;
+class FH_final_state_observer;
+class FH_final_spectrum_observer;
 class FH_LOS_observer;
 
 //============================================================================//
@@ -520,6 +520,7 @@ public:
     const vector<double>& Get_last_observation() { return data.back(); }
 };
 
+// Screen update
 class FH_screen_update: public FH_Observer
 {
 private:
@@ -532,7 +533,8 @@ public:
     void update(size_t, const FH_events&);
 };
 
-class FH_state_file: public FH_Observer
+// State files
+class FH_full_state_observer: public FH_Observer
 {
 private:
     Freq_solver* subject;
@@ -542,13 +544,13 @@ private:
 
     void write_file();
 public:
-    FH_state_file(Freq_solver* fs, const string& fname);
-    ~FH_state_file();
+    FH_full_state_observer(Freq_solver* fs, const string& fname);
+    ~FH_full_state_observer();
 
     void update(size_t, const FH_events&);
 };
 
-class FH_finalstate_file: public FH_Observer
+class FH_final_state_observer: public FH_Observer
 {
 private:
     unordered_map<size_t, Freq_solver*> subjects;
@@ -559,33 +561,16 @@ private:
 
     void write_file();
 public:
-    FH_finalstate_file(const string& fname);
-    ~FH_finalstate_file();
+    FH_final_state_observer(const string& fname);
+    ~FH_final_state_observer();
 
     void add_subject(Freq_solver*, const double&);
 
     void update(size_t, const FH_events&);
 };
 
-class FH_finalstate_spectrum: public FH_Observer
-{
-private:
-    unordered_map<size_t, Freq_solver*> subjects;
-    unordered_map<size_t, vector<double>> final_states;
-    ofstream ofile;
-    string fname;
-
-    void write_file();
-public:
-    FH_finalstate_spectrum(const string& fname);
-    ~FH_finalstate_spectrum();
-
-    void add_subject(Freq_solver*, const double&);
-
-    void update(size_t, const FH_events&);
-};
-
-class FH_state_spectrum_observer: public FH_Observer
+// Spectrum files
+class FH_full_spectrum_observer: public FH_Observer
 {
 private:
     Freq_solver* subject;
@@ -603,12 +588,36 @@ private:
     // Function for writing the perturbed y_n_ell
     void write_pert_spectrum_file(int);
 public:
-    FH_state_spectrum_observer(Freq_solver* fs, const string& fname);
-    ~FH_state_spectrum_observer();
+    FH_full_spectrum_observer(Freq_solver* fs, const string& fname);
+    ~FH_full_spectrum_observer();
 
     void update(size_t, const FH_events&);
 };
 
+class FH_final_spectrum_observer: public FH_Observer
+{
+private:
+    unordered_map<size_t, Freq_solver*> subjects;
+    unordered_map<size_t, vector<double>> final_states;
+    unordered_map<string, int> index_map;
+    string fname;
+
+    // Helper function for writing all files
+    void write_files();
+    // Function for writing the background y_n_bg
+    void write_bg_spectrum_file();
+    // Function for writing the perturbed y_n_ell
+    void write_pert_spectrum_file(int);
+public:
+    FH_final_spectrum_observer(const string& fname);
+    ~FH_final_spectrum_observer();
+
+    void add_subject(Freq_solver*, const double&);
+
+    void update(size_t, const FH_events&);
+};
+
+// LOS helper class
 class FH_LOS_mediator: public FH_Observer
 {
 private:
