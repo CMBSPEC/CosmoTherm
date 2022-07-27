@@ -1,5 +1,7 @@
 //definitions from Chluba & Jeong paper with settings = [30, 1000, 1] GHz
 
+#include<cmath>
+
 namespace PCA
 {
 // all basis functions are in 10^-8 MJy / sr for these parameters

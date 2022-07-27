@@ -578,7 +578,6 @@ void FH_finalstate_macro(Parameters_from_initfile* params, Cosmos* cosm)
         solvers[i]->solve_system(gauss_means[i]*(1.0-6.0*params->FH.relative_width_heat), 250, 1000);
     }
 
-    // Comment JC: I do not think you need to delete each. Clear does the job
     for (size_t i{0}; i<pts; ++i) delete solvers[i];
     solvers.clear();
 

@@ -30,11 +30,12 @@ yn_system{cosm_ptr, n_in, new No_heating{}} {}
 
 void yn_system::set_indices()
 {
-    index_map["y_0_bg"] = 0;
+    int counter = 0;
+    index_map["y_0_bg"] = counter++;
     for (int i{0}; i<number_eqs-2; ++i)
-        index_map["y_" + to_string(i) + "_bg"] = i+1;
-    index_map["mu_bg"] = number_eqs-2;
-    index_map["theta_bg"] = number_eqs-1;
+        index_map["y_" + to_string(i) + "_bg"] = counter++;
+    index_map["mu_bg"] = counter++;
+    index_map["theta_bg"] = counter++;
 
     index_y = index_map["y_0_bg"];
     index_mu = index_map["mu_bg"];
@@ -47,7 +48,7 @@ FH_ODE_def{n_in+3}, cosm{cosm_ptr}, heating{heater}, n_max{n_in}
     num_jac = 0;
     mixing_matrix = FH_read_matrix("frequency_hierarchy_module/matrices/Y" + to_string(n_max) + "/MkF.dat");
 
-    tcos_spl = new gsl_loglog_interp_1d{1.0e-2, 5.0e14, 2500, [&](double z){return cosm->t(z);}};
+    tcos_spl = new gsl_loglog_interp_1d{1.0e-4, 5.0e14, 2500, [&](double z){return cosm->t(z);}};
 
     set_indices();
 }
@@ -66,7 +67,7 @@ void yn_system::def_ODE(int, double z, double* state, double *f, int col)
 {
     algebraic_update(z, state);
 
-    for (int i{0}; i<number_eqs; i++)
+    for (int i{0}; i<number_eqs; ++i)
         f[i] = 0.0;
 
     double jacobian{ cosm->dtau_C_dz(z)*cosm->ThetaCMB(z) };
@@ -76,10 +77,10 @@ void yn_system::def_ODE(int, double z, double* state, double *f, int col)
         eval_vec[i] = (col < 0) ? state[i]  : (col == i) ? 1.0  : 0.0;
 
     // dYi/dt = KYi = sum MIX_ij Yj
-    for (size_t i{0}; i<mixing_matrix.size(); ++i)
     {
-        for (size_t j{0}; j<mixing_matrix[i].size(); ++j)
-            f[i] += mixing_matrix[i][j] * eval_vec[j];
+        int index = 0;
+    for (const double& val : M_dot_V(mixing_matrix, eval_vec))
+        f[index++] += val;
     }
 
     // Photon injection
@@ -90,7 +91,7 @@ void yn_system::def_ODE(int, double z, double* state, double *f, int col)
     if (col < 0)
         f[index_y] += heating->eval(background)/(-jacobian)/4.0;
 
-    for (int i{0}; i<number_eqs; i++)
+    for (int i{0}; i<number_eqs; ++i)
         f[i] *= jacobian;
 
     return;

@@ -159,7 +159,8 @@ OBJSSOURCE = ./Atomic_Source_Module/Collisional_cross_sections.o \
 OBJSFREQ = ./frequency_hierarchy_module/freq_hierarchy.o \
 		   ./frequency_hierarchy_module/spectral_shapes.o \
 		   ./frequency_hierarchy_module/ODE_defs.o \
-           ./frequency_hierarchy_module/observers.o \
+		   ./frequency_hierarchy_module/observers.o \
+           ./frequency_hierarchy_module/PCA-data/Si_vectors.o \
            ./frequency_hierarchy_module/PCA-converter.o
 
 OBJS = $(OBJSDEV) $(OBJSPDE) $(OBJSANISO) $(OBJSSOURCE) $(OBJSFREQ)

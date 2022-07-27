@@ -540,7 +540,7 @@ private:
     Freq_solver* subject;
     bool connected;
     string fname;
-    
+
     vector<string> header;
     vector<vector<double>> data;
 
@@ -557,6 +557,7 @@ class FH_final_state_observer: public FH_Observer
 private:
     unordered_map<size_t, Freq_solver*> subjects;
     unordered_map<size_t, vector<double>> final_states;
+    unordered_map<string, int> index_map;
     string fname;
     vector<string> file_header{};
 

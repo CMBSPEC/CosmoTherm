@@ -18,7 +18,8 @@
 rdistortion_converter::rdistortion_converter()
 {
     Nmax=15;
-    yi2ri_matrix=FH_read_matrix(PCAFILE);
+    //yi2ri_matrix=FH_read_matrix(PCAFILE);
+    yi2ri_matrix=FH_read_matrix("frequency_hierarchy_module/PCA-data/Rotation_yi2ri_30_1000_1GHz.dat"s);
 }
 
 vector<double> rdistortion_converter::convert(const vector<double> &yi)
@@ -47,11 +48,23 @@ vector<double> rspectrum_builder::get_Tyrimu(const vector<double> &yi)
     return yi2ri.convert(yi);
 }
 
+vector<double> rspectrum_builder::get_xvals()
+{
+    vector<double> rval;
+    for(int k=0; k<PCA::nx; k++)
+        rval.push_back( PCA::nuGHz2x(PCA::nuGHz[k]) );
+    return rval;
+}
+
 vector<vector<double>> rspectrum_builder::get_spectrum(const vector<double> &yi, int rmax)
 {
     if(rmax>5) throw_error("rspectrum_builder::get_spectrum_ri", "choose rmax<=5", 1);
 
     vector<double> Tyrimu=yi2ri.convert(yi);
+
+    xDI.clear();
+    xDI.push_back( vector<double>(PCA::nx, 0.0) );
+    xDI.push_back( vector<double>(PCA::nx, 0.0) );
 
     for(int k=0; k<PCA::nx; k++)
     {

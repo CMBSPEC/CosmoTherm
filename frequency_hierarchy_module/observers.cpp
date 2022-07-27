@@ -9,6 +9,7 @@
 
 #include "freq_hierarchy.hpp"
 #include "spectral_shapes.hpp"
+#include "PCA-converter.hpp"
 
 //============================================================================//
 // FH_custom_output class [added JC]
@@ -207,6 +208,9 @@ FH_final_state_observer::~FH_final_state_observer()
 
 void FH_final_state_observer::add_subject(Freq_solver* fs, const double& val)
 {
+    if (subjects.size() == 0)
+        index_map = fs->get_index_map();
+
     subjects[fs->get_ID()] = fs;
     final_states[fs->get_ID()] = vector<double>{val,};
 
@@ -236,9 +240,18 @@ void FH_final_state_observer::update(size_t subject_id, const FH_events& event)
 
 void FH_final_state_observer::write_file()
 {
-    vector<vector<double>> data{};
+    // Get SD vector
+    vector<int> index_vec;
+    constexpr int z_offset{1};
+
+    int n{-1};
+    index_vec.push_back( index_map.at("theta_bg"s) + z_offset );
+    while (is_in("y_"s + to_string(++n) + "_bg"s, index_map))
+        index_vec.push_back( index_map.at("y_"s + to_string(n) + "_bg"s) + z_offset );
+    index_vec.push_back( index_map.at("mu_bg"s) + z_offset );
 
     // Extract data
+    vector<vector<double>> data{};
     unordered_map<size_t, vector<double>>::iterator it { final_states.begin() };
     for (; it != final_states.end(); ++it)
         data.push_back(it->second);
@@ -252,6 +265,27 @@ void FH_final_state_observer::write_file()
     ofile.precision(16);
 
     ofile << "#";
+    for (string val : {"zh", "zf", "theta", "y", "r1", "r2", "r3", "r4", "r5", "mu"})
+        ofile << left << setw(12) << setprecision(6) << val << " ";
+    ofile << endl;
+
+    rdistortion_converter converter{};
+    vector<vector<double>>::iterator data_it{ data.begin() };
+    for (; data_it<data.end(); ++data_it)
+    {
+        vector<double> yvec{};
+        for (const int& i : index_vec)
+            yvec.push_back( (*data_it)[i] );
+
+        ofile << left << setw(12) << setprecision(6) << (*data_it)[0] << " ";
+        ofile << left << setw(12) << setprecision(6) << (*data_it)[1] << " ";
+        for (const double& val : converter.convert(yvec))
+            ofile << left << setw(12) << setprecision(6) << val << " ";
+        ofile << endl;
+    }
+
+    /*
+    ofile << "#";
     for (auto& val : file_header)
         ofile << left << setw(12) << setprecision(6) << val << " ";
     ofile << endl;
@@ -264,6 +298,7 @@ void FH_final_state_observer::write_file()
             ofile << left << setw(12) << setprecision(6) << val << " ";
         ofile << endl;
     }
+    */
 
     ofile.close();
 }
@@ -473,7 +508,8 @@ void FH_final_spectrum_observer::write_bg_spectrum_file()
     sort(data.begin(), data.end(), [](vector<double> v1, vector<double> v2){ return v1[0] > v2[0]; });
 
     // Iterate through all data plotting
-    spectrum_builder builder{1.0e-2, 5.0e1, 250};
+    //spectrum_builder builder{1.0e-2, 5.0e1, 250};
+    rspectrum_builder builder{};
     ofstream ofile;
     ofile.open( (fname + "_bg.spec").c_str());
     if(!ofile) throw_error("FH_final_spectrum_observer::FH_final_spectrum_observer", "Unable to open output file " + fname + "_bg.spec", 1);
@@ -498,13 +534,14 @@ void FH_final_spectrum_observer::write_bg_spectrum_file()
         vector<double> yvec{};
         for (const int& i : index_vec)
             yvec.push_back( (*data_it)[i] );
-        builder.add_yvec(yvec);
+        //builder.add_yvec(yvec);
 
-        for (const double& val : builder.get_spectrum())
+        vector<double> vals = builder.get_spectrum(yvec, 5)[1];
+        for (const double& val : vals )
             ofile << left << setw(12) << setprecision(6) << val << " ";
         ofile << endl;
 
-        builder.reset_output();
+        //builder.reset_output();
     }
 
     ofile.close();

@@ -5,6 +5,8 @@
 // All rights reserved.
 //============================================================================//
 
+#pragma once
+
 //============================================================================//
 // Includes
 //============================================================================//
@@ -53,6 +55,7 @@ public:
     ~rspectrum_builder(){ xDI.clear(); }
 
     vector<double> get_Tyrimu(const vector<double> &yi);
+    vector<double> get_xvals();
     vector<vector<double>> get_spectrum(const vector<double> &yi, int rmax);
 };
 
