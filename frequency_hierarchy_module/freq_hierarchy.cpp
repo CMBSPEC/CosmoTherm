@@ -298,7 +298,6 @@ void Freq_solver::solve_system(const double& z_start, const double& z_end, const
                                              ode_def->_state, ODE_Solver_info,
                                              ode_def->number_eqs, 0, maxorder);
 
-        //ODE_Solver_info.Jacobian_ptr->show_whole_matrix();
         notify(solver_step);
     }
     notify(solver_finished);
@@ -472,48 +471,11 @@ void FH_batch_macro(Parameters_from_initfile* params, Cosmos* cosm)
     vector<double> kvec;
     init_xarr(params->FH.kmin, params->FH.kmax, kvec, params->FH.kpts, 1, 0);
 
-    {
-        // Output dictionary with k values
-        string fname{ params->path + "attr_dict.dat" };
-        ofstream ofile{ fname.c_str() };
-        if(!ofile) throw_error("FH_batch_macro", "Unable to open output file " + fname, 1);
-        ofile.precision(16);
-
-        ofile << "ODE: " << params->FH.ode_def << "," << endl;
-        ofile << "Heating: " << params->FH.heating_mode << "," << endl;
-
-        ofile << "Drho_rho: " << params->FH.Drho_rho << "," << endl;
-        ofile << "z_heat: " << params->FH.z_heat << "," << endl;
-        ofile << "relative_width_heat: " << params->FH.relative_width_heat << "," << endl;
-
-        ofile << "fdm: " << params->FH.fdm << "," << endl;
-        ofile << "Gamma_X: " << params->FH.Gamma_X << "," << endl;
-
-        ofile << "ell_max_neutrino: " << params->FH.ell_max_neutrino << "," << endl;
-        ofile << "ell_max_theta: " << params->FH.ell_max_theta << "," << endl;
-        ofile << "ell_max_mu: " << params->FH.ell_max_mu << "," << endl;
-
-        vector<double> zvals;
-        init_xarr(params->FH.zs, params->FH.ze, zvals, params->FH.zpts, 1, 0);
-        ofile << "z: [";
-        for (int i{0}; i<params->FH.zpts; ++i)
-        {
-            if (i != 0)
-                ofile << ", ";
-            ofile << zvals[i];
-        }
-        ofile << "]," << endl;
-
-        for (int i{0}; i<params->FH.kpts; ++i)
-            ofile << i << ": " << kvec[i] << "," << endl;
-
-        ofile.close();
-    }
-
     vector<Freq_solver*> solvers;
     vector<FH_Observer*> observers;
+    FH_transfer_dump transfer_dump(params->path + params->addname);
 
-    for (int i{}; i<params->FH.kpts; ++i)
+    for (int i=0; i<params->FH.kpts; ++i)
     {
         solvers.push_back(new Freq_solver{create_ode_def(params, cosm, kvec[i])});
 
@@ -522,6 +484,8 @@ void FH_batch_macro(Parameters_from_initfile* params, Cosmos* cosm)
 
         if (params->FH.spectrum_file)
             observers.push_back(new FH_full_spectrum_observer{solvers[i], params->path + params->addname + to_string(i)});
+
+        transfer_dump.add_subject(solvers[i], kvec[i]);
     }
 
 #ifdef OPENMP_ACTIVATED

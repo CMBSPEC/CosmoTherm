@@ -863,6 +863,7 @@ void yn_aniso_system::algebraic_update(double z, double* state)
 {
     if(background.zv == z) return;
 
+    // SD vectors
     for (int n{0}; n<yn_max+2; ++n)
     {
         SD_bg_monopole[n] = state[index_y_bg + n];
@@ -872,6 +873,7 @@ void yn_aniso_system::algebraic_update(double z, double* state)
     Mk_y00 = M_dot_V(homogeneous_matrix, SD_bg_monopole);
     Mk_y10 = M_dot_V(homogeneous_matrix, SD_pert_monopole);
 
+    // Background
     background.zv = z;
     background.Hz = cosm->H(z);
     background.a = 1.0/(1.0+z);

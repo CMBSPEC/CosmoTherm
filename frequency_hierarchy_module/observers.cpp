@@ -91,6 +91,104 @@ void FH_custom_output::write_file()
 }
 
 //============================================================================//
+// FH_transfer_dump class
+//============================================================================//
+FH_transfer_dump::FH_transfer_dump(const string& fname):
+fname{fname}
+{}
+
+FH_transfer_dump::~FH_transfer_dump()
+{
+    for (const auto& ID_subject : subjects)
+        (ID_subject.second)->remove_observer(this);
+
+    write_files();
+}
+
+void FH_transfer_dump::add_subject(Freq_solver* fs, const double& val)
+{
+    if (subjects.size() == 0)
+        index_map = fs->get_index_map();
+
+    subjects[fs->get_ID()] = fs;
+    k_vals[fs->get_ID()] = val;
+    data[fs->get_ID()] = vector<vector<double>>();
+
+    fs->add_observer(this);
+}
+
+vector<double> FH_transfer_dump::extract_data(const vector<double>& state)
+{
+    constexpr int z_offset = 1;
+    vector<double> rval{ state[0], };
+    for (int n=0; is_in("theta_"s + to_string(n), index_map) && n<=ell_max; ++n)
+        rval.push_back( state[n + z_offset] );
+    return rval;
+}
+
+void FH_transfer_dump::update(size_t subject_id, const FH_events& event)
+{
+    // Check if solver is in map
+    if (subjects.find(subject_id) == subjects.end())
+        return;
+
+    else if (event == solver_step || event == solver_start)
+        data[subject_id].push_back(extract_data(subjects[subject_id]->get_state()));
+
+    else if (event == solver_destroyed)
+        subjects.erase(subject_id);
+}
+
+void FH_transfer_dump::write_files()
+{
+    // Get solver order
+    vector<size_t> solver_order;
+    for (const auto& ID_k : k_vals)
+        solver_order.push_back(ID_k.first);
+    sort(solver_order.begin(), solver_order.end(), [&](const size_t& a, const size_t& b){return k_vals[a] < k_vals[b];} );
+
+    vector<vector<double>>& example_data = data[solver_order[0]];
+
+    vector<double> zvector, kvector;
+    // Get z and k vectors
+    for (const vector<double>& row : example_data)
+        zvector.push_back(row[0]);
+    for (const size_t& i : solver_order)
+        kvector.push_back(k_vals[i]);
+
+    // Loop through variables
+    for (size_t var=1; var<example_data[0].size()-1; ++var)
+    {
+        ofstream ofile;
+        ofile.open(fname + "_theta_"s + to_string(var-1) + ".dat"s);
+        if(!ofile) throw_error("FH_transfer_dump::FH_transfer_dump"s, "Unable to open output file "s + fname + "_theta_"s + to_string(var-1) + ".dat"s, 1);
+        ofile.precision(16);
+
+        // Output k values
+        ofile << "#";
+        for (const double& k : kvector)
+            ofile << left << setw(14) << setprecision(5) << k << " ";
+        ofile << endl;
+
+        // Output z values
+        ofile << "#";
+        for (const double& z : zvector)
+            ofile << left << setw(14) << setprecision(5) << z << " ";
+        ofile << endl;
+
+        // Output data
+        for (size_t i=0; i<example_data.size(); ++i)
+        {
+            for (const size_t& j : solver_order)
+                ofile << left << setw(14) << setprecision(5) << data[j][i][var] << " ";
+            ofile << endl;
+        }
+
+        ofile.close();
+    }
+}
+
+//============================================================================//
 // FH_screen_update class
 //============================================================================//
 FH_screen_update::FH_screen_update(Freq_solver* fs):

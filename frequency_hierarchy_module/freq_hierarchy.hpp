@@ -520,6 +520,29 @@ public:
     const vector<double>& Get_last_observation() { return data.back(); }
 };
 
+class FH_transfer_dump: public FH_Observer
+{
+private:
+    unordered_map<size_t, Freq_solver*> subjects;
+    unordered_map<size_t, double> k_vals;
+    unordered_map<size_t, vector<vector<double>>> data;
+    unordered_map<string, int> index_map;
+    string fname;
+
+    int ell_max = 8;
+
+    vector<double> extract_data(const vector<double>&);
+
+    void write_files();
+public:
+    FH_transfer_dump(const string& fname);
+    ~FH_transfer_dump();
+
+    void add_subject(Freq_solver*, const double&);
+
+    void update(size_t, const FH_events&);
+};
+
 // Screen update
 class FH_screen_update: public FH_Observer
 {
