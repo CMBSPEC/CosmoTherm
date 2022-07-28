@@ -36,7 +36,7 @@ public:
     rdistortion_converter();
     ~rdistortion_converter(){ yi2ri_matrix.clear(); }
 
-    vector<double> convert(const vector<double> &yi);
+    vector<double> convert(const vector<double>&);
 };
 
 //============================================================================//
@@ -48,11 +48,10 @@ class rspectrum_builder
 {
 private:
     rdistortion_converter yi2ri;
-    vector<vector<double>> xDI;
 
 public:
-    rspectrum_builder();
-    ~rspectrum_builder(){ xDI.clear(); }
+    rspectrum_builder(){};
+    ~rspectrum_builder(){}
 
     vector<double> get_Tyrimu(const vector<double> &yi);
     vector<double> get_xvals();

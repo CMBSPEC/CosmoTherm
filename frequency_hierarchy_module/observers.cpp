@@ -119,6 +119,7 @@ void FH_transfer_dump::add_subject(Freq_solver* fs, const double& val)
 
 vector<double> FH_transfer_dump::extract_data(const vector<double>& state)
 {
+    // add theta_1 - vb/3
     constexpr int z_offset = 1;
     vector<double> rval{ state[0], };
     for (int n=0; is_in("theta_"s + to_string(n), index_map) && n<=ell_max; ++n)
@@ -340,7 +341,7 @@ void FH_final_state_observer::write_file()
 {
     // Get SD vector
     vector<int> index_vec;
-    constexpr int z_offset{1};
+    constexpr int z_offset{2};
 
     int n{-1};
     index_vec.push_back( index_map.at("theta_bg"s) + z_offset );
@@ -367,10 +368,10 @@ void FH_final_state_observer::write_file()
         ofile << left << setw(12) << setprecision(6) << val << " ";
     ofile << endl;
 
-    rdistortion_converter converter{};
     vector<vector<double>>::iterator data_it{ data.begin() };
     for (; data_it<data.end(); ++data_it)
     {
+        rdistortion_converter converter{};
         vector<double> yvec{};
         for (const int& i : index_vec)
             yvec.push_back( (*data_it)[i] );
@@ -590,7 +591,7 @@ void FH_final_spectrum_observer::write_bg_spectrum_file()
 {
     // Find all relevant indices to plot
     vector<int> index_vec;
-    constexpr int z_offset{1};
+    constexpr int z_offset{2};
 
     int n{-1};
     index_vec.push_back( index_map.at("theta_bg"s) + z_offset );
@@ -607,12 +608,12 @@ void FH_final_spectrum_observer::write_bg_spectrum_file()
 
     // Iterate through all data plotting
     //spectrum_builder builder{1.0e-2, 5.0e1, 250};
-    rspectrum_builder builder{};
     ofstream ofile;
     ofile.open( (fname + "_bg.spec").c_str());
     if(!ofile) throw_error("FH_final_spectrum_observer::FH_final_spectrum_observer", "Unable to open output file " + fname + "_bg.spec", 1);
     ofile.precision(16);
 
+    rspectrum_builder builder{};
     ofile << "#";
     for (auto& val : builder.get_xvals())
         ofile << left << setw(12) << setprecision(6) << val << " ";
@@ -652,7 +653,7 @@ void FH_final_spectrum_observer::write_pert_spectrum_file(int ell)
 {
     // Find all relevant indices to plot
     vector<int> index_vec;
-    constexpr int z_offset{1};
+    constexpr int z_offset{2};
 
     int n{-1};
     while (is_in("y_"s + to_string(++n) + "_"s + to_string(ell), index_map))

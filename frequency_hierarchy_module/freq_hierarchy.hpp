@@ -315,7 +315,7 @@ class yn_system: public FH_ODE_def
 private:
     Cosmos* cosm;
     bg_quantities background;
-    Heating_function* heating;
+    Heating_function* heater;
 
     int n_max;
     vector<vector<double>> mixing_matrix;
@@ -329,7 +329,7 @@ private:
 public:
     yn_system(Cosmos*, int);
     yn_system(Cosmos*, int, Heating_function*);
-    ~yn_system() { delete heating; delete tcos_spl; }
+    ~yn_system() { delete heater; delete tcos_spl; }
 
     void algebraic_update(double, double*);
     void def_ODE(int, double, double*, double*, int);
@@ -402,7 +402,7 @@ private:
 
     vector<double> SD_bg_monopole, SD_pert_monopole;
     vector<double> Mb_y00, Mk_y00, Mk_y10;
-    vector<vector<double>> homogeneous_matrix, komp_matrix, boost_matrix;
+    vector<vector<double>> homogeneous_matrix, boost_matrix; //, komp_matrix;
 
     void set_indices();
 

@@ -31,8 +31,7 @@ yn_system{cosm_ptr, n_in, new No_heating{}} {}
 void yn_system::set_indices()
 {
     int counter = 0;
-    index_map["y_0_bg"] = counter++;
-    for (int i{0}; i<number_eqs-2; ++i)
+    for (int i{0}; i<n_max+1; ++i)
         index_map["y_" + to_string(i) + "_bg"] = counter++;
     index_map["mu_bg"] = counter++;
     index_map["theta_bg"] = counter++;
@@ -42,8 +41,8 @@ void yn_system::set_indices()
     index_theta = index_map["theta_bg"];
 }
 
-yn_system::yn_system(Cosmos* cosm_ptr, int n_in, Heating_function* heater):
-FH_ODE_def{n_in+3}, cosm{cosm_ptr}, heating{heater}, n_max{n_in}
+yn_system::yn_system(Cosmos* cosm_ptr, int n_in, Heating_function* heat):
+FH_ODE_def{n_in+3}, cosm{cosm_ptr}, heater{heat}, n_max{n_in}
 {
     num_jac = 0;
     mixing_matrix = FH_read_matrix("frequency_hierarchy_module/matrices/Y" + to_string(n_max) + "/MkF.dat");
@@ -60,42 +59,44 @@ void yn_system::algebraic_update(double z, double* state)
     background.zv = z;
     background.Hz = cosm->H(z);
     background.tcos = tcos_spl->evaluate(z);
-    background.xc = get_x_crit(z, cosm->ThetaCMB(z));
+
+    background.theta_cmb = cosm->ThetaCMB(z);
+    background.dtau_deta = cosm->dtau_deta(z);
+    background.xc = get_x_crit(z, background.theta_cmb);
+    background.dysc_deta = background.dtau_deta*background.theta_cmb;
+    background.deta_dz = cosm->deta_dz(z);
 }
 
 void yn_system::def_ODE(int, double z, double* state, double *f, int col)
 {
+    bg_quantities &bg=background;
+
     algebraic_update(z, state);
 
     for (int i{0}; i<number_eqs; ++i)
         f[i] = 0.0;
 
-    double jacobian{ cosm->dtau_C_dz(z)*cosm->ThetaCMB(z) };
-
     vector<double> eval_vec(number_eqs-1);
     for (int i{0}; i<number_eqs-1; ++i)
-        eval_vec[i] = (col < 0) ? state[i]  : (col == i) ? 1.0  : 0.0;
+        eval_vec[i] = (col < 0) ? state[i] : (col == i) ? 1.0  : 0.0;
 
     // dYi/dt = KYi = sum MIX_ij Yj
-    {
-        int index = 0;
+    int index = 0;
     for (const double& val : M_dot_V(mixing_matrix, eval_vec))
-        f[index++] += val;
-    }
+        f[index++] += bg.dysc_deta*val;
 
     // Photon injection
-    f[index_mu   ] -= FH_constants::gamma_N*background.xc*eval_vec[index_mu];
-    f[index_theta] += FH_constants::gamma_T*background.xc*eval_vec[index_mu];
+    f[index_mu   ] -= bg.dysc_deta*FH_constants::gamma_N*bg.xc*eval_vec.back();
+    f[index_theta] += bg.dysc_deta*FH_constants::gamma_T*bg.xc*eval_vec.back();
 
     // Heating
     if (col < 0)
-        f[index_y] += heating->eval(background)/(-jacobian)/4.0;
+        f[index_y] += heater->eval(bg)/(-bg.deta_dz)/4.0;
 
     for (int i{0}; i<number_eqs; ++i)
-        f[i] *= jacobian;
+        f[i] *= bg.deta_dz;
 
     return;
-
 }
 
 //============================================================================//
@@ -618,10 +619,13 @@ void aniso_system::def_ODE_jac(int, double z, double* state, double *f, int col)
         f[index_theta+l] += -bg.dtau_deta;
 
         l=col-index_theta+1;
-        if(index_theta+l<index_theta+n_theta) f[index_theta+l] =kv/(2.0+1.0/l);
+        if (index_theta+l<index_theta+n_theta)
+            f[index_theta+l] = kv/(2.0+1.0/l);
 
-        if(col+1==index_theta+n_theta) f[col]=-(1.0+l)/bg.eta - bg.dtau_deta;
-        if(col+2==index_theta+n_theta) f[col+1]=kv;
+        if(col+1==index_theta+n_theta)
+            f[col]=-(1.0+l)/bg.eta - bg.dtau_deta;
+        if(col+2==index_theta+n_theta)
+            f[col+1]=kv;
     }
     else if(include_pol && col==index_theta_P)
     {
@@ -661,7 +665,7 @@ void aniso_system::def_ODE_jac(int, double z, double* state, double *f, int col)
         f[index_theta_P+2] = -0.9*bg.dtau_deta;
         f[index_theta_P+3] = kv/(2.0+1.0/3.0);
     }
-    else if(include_pol && col>index_theta_P+2 && col<index_theta_P+n_theta)
+    else if (include_pol && col>index_theta_P+2 && col<index_theta_P+n_theta)
     {
         //==========================================================================================
         // Polarization moments
@@ -747,7 +751,7 @@ perturbed_heating{perturbed_heating} // TODO mu ell?
     set_indices();
 
     homogeneous_matrix = FH_read_matrix("frequency_hierarchy_module/matrices/Y" + to_string(yn_max) + "/MkF.dat");
-    komp_matrix = FH_read_matrix("frequency_hierarchy_module/matrices/Y" + to_string(yn_max) + "/KF.dat");
+    //komp_matrix = FH_read_matrix("frequency_hierarchy_module/matrices/Y" + to_string(yn_max) + "/KF.dat");
     boost_matrix = FH_read_matrix("frequency_hierarchy_module/matrices/Y" + to_string(yn_max) + "/OF.dat");
 
     // TODO Temp fix
@@ -755,7 +759,7 @@ perturbed_heating{perturbed_heating} // TODO mu ell?
     homogeneous_matrix.push_back(vector<double>(homogeneous_matrix[0].size(), 0.0));
     homogeneous_matrix = transpose_matrix(homogeneous_matrix);
 
-    komp_matrix = transpose_matrix(komp_matrix);
+    //komp_matrix = transpose_matrix(komp_matrix);
     boost_matrix = transpose_matrix(boost_matrix);
 
     // Initialise the ODE_def parent class

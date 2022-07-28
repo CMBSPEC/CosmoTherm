@@ -27,8 +27,9 @@ vector<double> rdistortion_converter::convert(const vector<double> &yi)
     vector<double> Tyimu(3+Nmax, 0.0);
 
     // copy all entries of T, y0, y1, ..., yN, mu to full vector
-    for(int k=0; k<(int)yi.size()-1; k++) Tyimu[k]=yi[k];
-    Tyimu.back()=yi.back();
+    for(size_t k=0; k<yi.size()-1; ++k)
+        Tyimu[k] = yi[k];
+    Tyimu.back() = yi.back();
 
     return M_dot_V(yi2ri_matrix, Tyimu); // T, y, r1, r2, ..., r5, mu
 }
@@ -38,11 +39,6 @@ vector<double> rdistortion_converter::convert(const vector<double> &yi)
 // returns array [x, DI_x] based on input T, y0, y1, …, yN, mu
 // [JC, 20.07.2022]
 //============================================================================//
-rspectrum_builder::rspectrum_builder()
-{
-    vector<vector<double>> xDI(2, vector<double>(PCA::nx, 0.0));
-}
-
 vector<double> rspectrum_builder::get_Tyrimu(const vector<double> &yi)
 {
     return yi2ri.convert(yi);
@@ -60,28 +56,26 @@ vector<vector<double>> rspectrum_builder::get_spectrum(const vector<double> &yi,
 {
     if(rmax>5) throw_error("rspectrum_builder::get_spectrum_ri", "choose rmax<=5", 1);
 
-    vector<double> Tyrimu=yi2ri.convert(yi);
+    vector<double> Tyrimu = yi2ri.convert(yi);
 
-    xDI.clear();
-    xDI.push_back( vector<double>(PCA::nx, 0.0) );
-    xDI.push_back( vector<double>(PCA::nx, 0.0) );
+    vector<vector<double>> xDI(2, vector<double>(PCA::nx, 0.0));
 
     for(int k=0; k<PCA::nx; k++)
     {
-        xDI[0][k]=PCA::nuGHz2x(PCA::nuGHz[k]);
+        xDI[0][k] = PCA::nuGHz2x(PCA::nuGHz[k]);
 
-        xDI[1][k]+=PCA::G[k]*Tyrimu[0];
-        xDI[1][k]+=PCA::Y[k]*Tyrimu[1];
+        xDI[1][k] += PCA::G[k]*Tyrimu[0];
+        xDI[1][k] += PCA::Y[k]*Tyrimu[1];
 
-        if(rmax>=1) xDI[1][k]+=PCA::S1[k]*Tyrimu[1+1];
-        if(rmax>=2) xDI[1][k]+=PCA::S2[k]*Tyrimu[1+2];
-        if(rmax>=3) xDI[1][k]+=PCA::S3[k]*Tyrimu[1+3];
-        if(rmax>=4) xDI[1][k]+=PCA::S4[k]*Tyrimu[1+4];
-        if(rmax>=5) xDI[1][k]+=PCA::S5[k]*Tyrimu[1+5];
+        if(rmax>=1) xDI[1][k] += PCA::S1[k]*Tyrimu[1+1];
+        if(rmax>=2) xDI[1][k] += PCA::S2[k]*Tyrimu[1+2];
+        if(rmax>=3) xDI[1][k] += PCA::S3[k]*Tyrimu[1+3];
+        if(rmax>=4) xDI[1][k] += PCA::S4[k]*Tyrimu[1+4];
+        if(rmax>=5) xDI[1][k] += PCA::S5[k]*Tyrimu[1+5];
 
-        xDI[1][k]+=PCA::M[k]*Tyrimu.back();
+        xDI[1][k] += PCA::M[k]*Tyrimu.back();
 
-        xDI[1][k]/=PCA::I0; // to remove units of the PCA vectors
+        xDI[1][k] /= PCA::I0; // to remove units of the PCA vectors
     }
 
     return xDI;
