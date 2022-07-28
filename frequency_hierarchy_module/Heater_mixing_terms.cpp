@@ -202,9 +202,9 @@ double Int_window_scalar(double lnz, void *p)
     D->taudot=1.0/cosmos.t_eg(z);
     double k=D->k/const_Mpc, kD=cosmos.k_D(z);
     double rs=cosmos.r_s(z);
-    
+
     double fac=1.4*0.81*32.0/45.0*pow(const_cl*k*z, 2)/D->taudot/D->H*exp(-pow(z/1.98e+6, 2.5));
-    
+
     return fac*exp(-2.0*pow(k/kD, 2))*2.0*pow(sin(k*rs), 2);
 }
 
@@ -212,7 +212,7 @@ double Window_function_scalar(double k)
 {
     Int_info D;
     D.k=k;
-    
+
     void *p=&D;
     double a=log(5.0e+4), b=log(1.0e+7);
     double epsrel=1.0e-5, epsabs=1.0e-300;
@@ -238,17 +238,17 @@ double Int_window_scalar_kkp(double lnz, void *p)
     D->taudot=1.0/cosmos.t_eg(z);
     double k=D->k/const_Mpc, kp=D->kp/const_Mpc, kD=cosmos.k_D(z);
     double rs=cosmos.r_s(z);
-    
+
     double Jbb=exp(-pow(z/1.98e+6, 2.5));
-    
+
     //double Jmu=1.0;
     double Jmu=1.0-exp(-pow(z/5.8e+4, 1.88));
-    
+
     //double Jy=1.0/(1.0+pow(z/6.0e+4, 2.58));
     //double Jmu=1.0-Jy;
-    
+
     double fac=1.4*0.81*32.0/45.0*pow(const_cl*z, 2)*k*kp/D->taudot/D->H*Jbb*Jmu;
-    
+
     if(approximate_sinsin) return fac*exp(-(k*k+kp*kp)/kD/kD)*( cos((kp-k)*rs) );
 
     return fac*exp(-(k*k+kp*kp)/kD/kD)*2.0*sin(k*rs)*sin(kp*rs);
@@ -260,7 +260,7 @@ double Window_function_scalar(double k, double kp)
     Int_info D;
     D.k=k;
     D.kp=kp;
-    
+
     void *p=&D;
     double a=log(1.0e+3), b=log(1.0e+7);
 //    double a=log(5.0e+4), b=log(1.0e+7);
@@ -277,13 +277,13 @@ double Int_window_scalar_kkp_y(double lnz, void *p)
     D->taudot=1.0/cosmos.t_eg(z);
     double k=D->k/const_Mpc, kp=D->kp/const_Mpc, kD=cosmos.k_D(z);
     double rs=cosmos.r_s(z);
-    
+
     double Jbb=exp(-pow(z/1.98e+6, 2.5));
     double Jy=1.0/(1.0+pow(z/6.0e+4, 2.58));
     Jy=1.0;
-    
+
     double fac=0.25*0.81*32.0/45.0*pow(const_cl*z, 2)*k*kp/D->taudot/D->H*Jbb*Jy;
-    
+
     if(approximate_sinsin) return fac*exp(-(k*k+kp*kp)/kD/kD)*( cos((kp-k)*rs) );
     return fac*exp(-(k*k+kp*kp)/kD/kD)*2.0*sin(k*rs)*sin(kp*rs);
 
@@ -295,7 +295,7 @@ double Window_function_scalar_y(double k, double kp)
     Int_info D;
     D.k=k;
     D.kp=kp;
-    
+
     void *p=&D;
     //double a=log(1.0e+3), b=log(1.0e+7);
     double a=log(1.0e+3), b=log(5.0e+4);
@@ -311,7 +311,7 @@ double Window_function_scalar_y(double k, double kp)
 int main(int narg, char *args[])
 {
     string filename=args[narg-1], mode="", ending;
-    
+
     if(narg==1){}
     else if(narg==2)
     {
@@ -323,12 +323,12 @@ int main(int narg, char *args[])
         mode=args[narg-2];
     }
     else{ cerr << " Too many/few parameters " << endl; exit(1); }
-     
+
     print_message(" Entering Window_function v1.0");
-    
+
     set_cosmology();
     string path="./outputs/";
-    
+
     if(mode=="")
     {
     }
@@ -338,11 +338,11 @@ int main(int narg, char *args[])
         int np=350;
         vector<double> karr(np);
         init_xarr(kl, km, &karr[0], np, 1, 0);
-        
+
         string fname=path+"Window_func.dat";
         ofstream ofile(fname.c_str());
         ofile.precision(16);
-        
+
         for(int k=0; k<np; k++)
         {
             ofile << karr[k] << " "
@@ -352,7 +352,7 @@ int main(int narg, char *args[])
 //                             << Window_function_scalar(karr[k], karr[k]*1.1) << " "
                              << Window_function_scalar_approx(karr[k]) << " "
                              << endl;
-            
+
             cout << karr[k] << endl;
         }
 
@@ -364,11 +364,11 @@ int main(int narg, char *args[])
         int np=350;
         vector<double> karr(np);
         init_xarr(kl, km, &karr[0], np, 1, 0);
-        
+
         string fname=path+"Window_func_y.dat";
         ofstream ofile(fname.c_str());
         ofile.precision(16);
-        
+
         for(int k=0; k<np; k++)
         {
             ofile << karr[k] << " "
@@ -376,13 +376,13 @@ int main(int narg, char *args[])
                   << Window_function_scalar_y(karr[k], karr[k]*1.1) << " "
                   << Window_function_scalar_approx_y(karr[k]) << " "
                   << endl;
-            
+
             cout << karr[k] << endl;
         }
 
         ofile.close();
     }
-    
+
     print_message(" Exiting Window_function v1.0");
 
     return 0;
