@@ -1,6 +1,7 @@
 //definitions from Chluba & Jeong paper with settings = [30, 1000, 1] GHz
 
 #include<cmath>
+#include "routines.h"
 
 namespace PCA
 {
@@ -13,6 +14,31 @@ const int nx = 970;
 
 double x2nuGHz(double x){ return x/x0; }
 double nuGHz2x(double nuGHz){ return nuGHz*x0; }
+
+double Enorm[8]={3.9924012805240743, 4.007572125572667, -0.007191021087950473,
+                 0.0019202403270554193, -0.00033207675679746833,
+                 0.00007003662554764627, -0.00001315395220939814, 0.7310629921775117};
+
+double Get_Ek(int k)
+{
+    if(k>7 || k<0) throw_error("PCA::Get_Ek","mode not present", 1);
+    return Enorm[k];
+}
+
+double Get_EG(){ return Enorm[0]; }
+double Get_EY(){ return Enorm[1]; }
+double Get_EM(){ return Enorm[7]; }
+
+double Get_ES1(){ return Enorm[2]; }
+double Get_ES2(){ return Enorm[3]; }
+double Get_ES3(){ return Enorm[4]; }
+double Get_ES4(){ return Enorm[5]; }
+double Get_ES5(){ return Enorm[6]; }
+double Get_ESn(int n)
+{
+    if(n>5 || n<1) throw_error("PCA::Get_ESn","mode not present", 1);
+    return Enorm[1+n];
+}
 
 double nuGHz[970]= {30., 31., 32., 33., 34., 35., 36., 37., 38., 39., 40., 41., 42., 43.,
     44., 45., 46.00000000000001, 47., 48., 49., 50., 51.00000000000001, 52.,
