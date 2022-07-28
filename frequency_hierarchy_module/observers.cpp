@@ -378,7 +378,7 @@ void FH_final_state_observer::write_file()
 
         ofile << left << setw(12) << setprecision(6) << (*data_it)[0] << " ";
         ofile << left << setw(12) << setprecision(6) << (*data_it)[1] << " ";
-        for (const double& val : converter.convert(yvec))
+        for (const double& val : converter.E_norm_convert(yvec))
             ofile << left << setw(12) << setprecision(6) << val << " ";
         ofile << endl;
     }

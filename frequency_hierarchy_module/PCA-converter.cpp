@@ -34,6 +34,27 @@ vector<double> rdistortion_converter::convert(const vector<double> &yi)
     return M_dot_V(yi2ri_matrix, Tyimu); // T, y, r1, r2, ..., r5, mu
 }
 
+vector<double> rdistortion_converter::E_norm_convert(const vector<double> &yi)
+{
+    vector<double> Tyimu(3+Nmax, 0.0);
+
+    // copy all entries of T, y0, y1, ..., yN, mu to full vector
+    for(size_t k=0; k<yi.size()-1; ++k)
+        Tyimu[k] = yi[k];
+    Tyimu.back() = yi.back();
+
+    vector<double> rval = M_dot_V(yi2ri_matrix, Tyimu); // T, y, r1, r2, ..., r5, mu
+    rval[0] *= PCA::Enorm[0];
+    rval[1] *= PCA::Enorm[1];
+    rval[2] *= PCA::Enorm[2];
+    rval[3] *= PCA::Enorm[3];
+    rval[4] *= PCA::Enorm[4];
+    rval[5] *= PCA::Enorm[5];
+    rval[6] *= PCA::Enorm[6];
+    rval[7] *= PCA::Enorm[7];
+    return rval;
+}
+
 //============================================================================//
 // get representation of distortion in terms of residual distortions. Function
 // returns array [x, DI_x] based on input T, y0, y1, …, yN, mu

@@ -37,6 +37,8 @@ public:
     ~rdistortion_converter(){ yi2ri_matrix.clear(); }
 
     vector<double> convert(const vector<double>&);
+    vector<double> E_norm_convert(const vector<double>&);
+
 };
 
 //============================================================================//
