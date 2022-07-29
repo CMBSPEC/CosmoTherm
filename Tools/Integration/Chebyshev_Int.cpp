@@ -212,7 +212,7 @@ void compute_integral_function_Chebyshev(int p, Chebyshev_vars& v,
     loc_fvals[0]=f(mu, v)+f(-mu, v);
 
     //==============================================================================
-    // interal points
+    // integral points
     //==============================================================================
     for(int k=1; k<nxi; k++)
     {

@@ -31,14 +31,14 @@ yn_system{cosm_ptr, n_in, new No_heating{}} {}
 void yn_system::set_indices()
 {
     int counter = 0;
+    index_map["theta_bg"] = counter++;
     for (int i{0}; i<n_max+1; ++i)
         index_map["y_" + to_string(i) + "_bg"] = counter++;
     index_map["mu_bg"] = counter++;
-    index_map["theta_bg"] = counter++;
 
+    index_theta = index_map["theta_bg"];
     index_y = index_map["y_0_bg"];
     index_mu = index_map["mu_bg"];
-    index_theta = index_map["theta_bg"];
 }
 
 yn_system::yn_system(Cosmos* cosm_ptr, int n_in, Heating_function* heat):
@@ -46,6 +46,12 @@ FH_ODE_def{n_in+3}, cosm{cosm_ptr}, heater{heat}, n_max{n_in}
 {
     num_jac = 0;
     mixing_matrix = FH_read_matrix("frequency_hierarchy_module/matrices/Y" + to_string(n_max) + "/MkF.dat");
+    mixing_matrix.insert(mixing_matrix.begin(), 1, vector<double>(mixing_matrix[0].size(), 0.0));
+    for (vector<double>& row : mixing_matrix)
+    {
+        row.insert(row.begin(), 1, 0.0);
+        row.push_back(0.0);
+    }
 
     tcos_spl = new gsl_loglog_interp_1d{1.0e-4, 5.0e14, 2500, [&](double z){return cosm->t(z);}};
 
@@ -76,8 +82,8 @@ void yn_system::def_ODE(int, double z, double* state, double *f, int col)
     for (int i{0}; i<number_eqs; ++i)
         f[i] = 0.0;
 
-    vector<double> eval_vec(number_eqs-1);
-    for (int i{0}; i<number_eqs-1; ++i)
+    vector<double> eval_vec(number_eqs);
+    for (int i{0}; i<number_eqs; ++i)
         eval_vec[i] = (col < 0) ? state[i] : (col == i) ? 1.0  : 0.0;
 
     // dYi/dt = KYi = sum MIX_ij Yj
@@ -86,8 +92,8 @@ void yn_system::def_ODE(int, double z, double* state, double *f, int col)
         f[index++] += bg.dysc_deta*val;
 
     // Photon injection
-    f[index_mu   ] -= bg.dysc_deta*FH_constants::gamma_N*bg.xc*eval_vec.back();
     f[index_theta] += bg.dysc_deta*FH_constants::gamma_T*bg.xc*eval_vec.back();
+    f[index_mu   ] -= bg.dysc_deta*FH_constants::gamma_N*bg.xc*eval_vec.back();
 
     // Heating
     if (col < 0)
@@ -688,7 +694,7 @@ void aniso_system::def_ODE_jac(int, double z, double* state, double *f, int col)
 
 double aniso_system::get_j_00_source(PS_request req)
 {
-    if (req != theta && req != E) throw_error("aniso_system::get_j_00_source", "Did not recognise variable request");
+    if (req != T && req != E) throw_error("aniso_system::get_j_00_source", "Did not recognise variable request");
 
     if (req == E)
         return 0.0;
@@ -703,7 +709,7 @@ double aniso_system::get_j_00_source(PS_request req)
 
 double aniso_system::get_j_10_source(PS_request req)
 {
-    if (req != theta && req != E) throw_error("aniso_system::get_j_00_source", "Did not recognise variable request");
+    if (req != T && req != E) throw_error("aniso_system::get_j_00_source", "Did not recognise variable request");
 
     if (req == E)
         return 0.0;
@@ -713,7 +719,7 @@ double aniso_system::get_j_10_source(PS_request req)
 
 double aniso_system::get_j_20_source(PS_request req)
 {
-    if (req != theta && req != E) throw_error("aniso_system::get_j_00_source", "Did not recognise variable request");
+    if (req != T && req != E) throw_error("aniso_system::get_j_00_source", "Did not recognise variable request");
 
     if (req == E)
         return 0.0;
@@ -723,7 +729,7 @@ double aniso_system::get_j_20_source(PS_request req)
 
 double aniso_system::get_j_22_source(PS_request req)
 {
-    if (req != theta && req != E) throw_error("aniso_system::get_j_22_source", "Did not recognise variable request");
+    if (req != T && req != E) throw_error("aniso_system::get_j_22_source", "Did not recognise variable request");
 
     if (req == E)
         return pow(6.0, 0.5)/2.0*(_state.y[index_theta+2] + _state.y[index_theta_P] + _state.y[index_theta_P+2]);
@@ -751,16 +757,24 @@ perturbed_heating{perturbed_heating} // TODO mu ell?
     set_indices();
 
     homogeneous_matrix = FH_read_matrix("frequency_hierarchy_module/matrices/Y" + to_string(yn_max) + "/MkF.dat");
-    //komp_matrix = FH_read_matrix("frequency_hierarchy_module/matrices/Y" + to_string(yn_max) + "/KF.dat");
-    boost_matrix = FH_read_matrix("frequency_hierarchy_module/matrices/Y" + to_string(yn_max) + "/OF.dat");
-
-    // TODO Temp fix
+    boost_matrix = transpose_matrix(FH_read_matrix("frequency_hierarchy_module/matrices/Y" + to_string(yn_max) + "/OF.dat"));
+    // Add row to matrix
     homogeneous_matrix = transpose_matrix(homogeneous_matrix);
     homogeneous_matrix.push_back(vector<double>(homogeneous_matrix[0].size(), 0.0));
     homogeneous_matrix = transpose_matrix(homogeneous_matrix);
 
-    //komp_matrix = transpose_matrix(komp_matrix);
-    boost_matrix = transpose_matrix(boost_matrix);
+    homogeneous_matrix_th.push_back(vector<double>(homogeneous_matrix[0].size(), 0.0));
+    boost_matrix_th.push_back(vector<double>(homogeneous_matrix[0].size(), 0.0));
+    for (vector<double> row : transpose_matrix(homogeneous_matrix))
+        homogeneous_matrix_th.push_back(row);
+    for (vector<double> row : transpose_matrix(boost_matrix))
+        boost_matrix_th.push_back(row);
+
+    homogeneous_matrix_th = transpose_matrix(homogeneous_matrix_th);
+    boost_matrix_th = transpose_matrix(boost_matrix_th);
+    homogeneous_matrix_th.insert(homogeneous_matrix_th.begin(), 1, vector<double>(homogeneous_matrix_th[0].size(), 0.0));
+    boost_matrix_th.insert(boost_matrix_th.begin(), 1, vector<double>(boost_matrix_th[0].size(), 0.0));
+    boost_matrix_th[0][0] = 3.0; boost_matrix_th[1][0] = 1.0;
 
     // Initialise the ODE_def parent class
     FH_ODE_def::initialise();
@@ -773,8 +787,14 @@ perturbed_heating{perturbed_heating} // TODO mu ell?
     Doppler = 1.0;
     Potential = 1.0;
 
-    SD_bg_monopole.resize(yn_max+2, 0.0);
-    SD_pert_monopole.resize(yn_max+2, 0.0);
+    y_bg_monopole.resize(yn_max+3, 0.0);
+    y_pert_monopole.resize(yn_max+3, 0.0);
+    Mb_y00_th.resize(yn_max+3, 0.0);
+    Mk_y00_th.resize(yn_max+3, 0.0);
+    Mk_y10_th.resize(yn_max+3, 0.0);
+    D_vec_bg.resize(yn_max+3, 0.0);
+    D_vec.resize(yn_max+3, 0.0);
+    Q_vec.resize(yn_max+3, 0.0);
 }
 
 void yn_aniso_system::set_indices()
@@ -867,16 +887,6 @@ void yn_aniso_system::algebraic_update(double z, double* state)
 {
     if(background.zv == z) return;
 
-    // SD vectors
-    for (int n{0}; n<yn_max+2; ++n)
-    {
-        SD_bg_monopole[n] = state[index_y_bg + n];
-        SD_pert_monopole[n] = state[index_y + n*n_yn];
-    }
-    Mb_y00 = M_dot_V(boost_matrix, SD_bg_monopole);
-    Mk_y00 = M_dot_V(homogeneous_matrix, SD_bg_monopole);
-    Mk_y10 = M_dot_V(homogeneous_matrix, SD_pert_monopole);
-
     // Background
     background.zv = z;
     background.Hz = cosm->H(z);
@@ -917,9 +927,81 @@ void yn_aniso_system::algebraic_update(double z, double* state)
     background.xc = get_x_crit(z, background.theta_cmb);
 }
 
+void yn_aniso_system::SD_vector_update(double z, double* state)
+{
+    if (SD_update_z == z)
+        return;
+    SD_update_z = z;
+
+    bg_quantities &bg = background;
+
+    double delta_b  = state[index_delta_b];
+    double theta_0  = state[index_theta+0];
+
+    // SD vectors
+    y_bg_monopole[0] = state[index_theta_bg];
+    y_pert_monopole[0] = state[index_theta];
+    for (int n{0}; n<yn_max+2; ++n)
+    {
+        y_bg_monopole[n+1] = state[index_y_bg + n];
+        y_pert_monopole[n+1] = state[index_y + n*n_yn];
+    }
+
+    Mb_y00_th = M_dot_V(boost_matrix_th, y_bg_monopole);
+    Mk_y00_th = M_dot_V(homogeneous_matrix_th, y_bg_monopole);
+    Mk_y10_th = M_dot_V(homogeneous_matrix_th, y_pert_monopole);
+    Mb_y00_th[0] += 1.0;
+
+    D_vec_bg[0] = bg.dysc_deta*FH_constants::gamma_T*bg.xc*state[index_mu_bg];
+    D_vec[0] = bg.dysc_deta*FH_constants::gamma_T*bg.xc*(state[index_mu] + p_em*(delta_b + theta_0/2.0)*state[index_mu_bg]);
+    D_vec_bg.back() = -bg.dysc_deta*FH_constants::gamma_N*bg.xc*state[index_mu_bg];
+    D_vec.back() = -bg.dysc_deta*FH_constants::gamma_N*bg.xc*(state[index_mu] + p_em*(delta_b + theta_0/2.0)*state[index_mu_bg]);
+    Q_vec[1] = heater->eval(bg)/(-bg.deta_dz)/4.0;
+}
+
+void yn_aniso_system::j_source_update()
+{
+    if (j_update_z == _state.z)
+        return;
+    j_update_z = _state.z;
+
+    bg_quantities &bg = background;
+
+    double delta_b  = _state.y[index_delta_b];
+    double theta_0  = _state.y[index_theta+0];
+
+    double phi_prime = _state.dy[index_phi]/bg.deta_dz;
+    double psi_prime = -8.0/kv/kv*bg.kappa*(-2.0*bg.del_rho_r2*bg.Hc +
+                        (bg.rho_g*_state.dy[index_theta+2] + bg.rho_Nu*_state.dy[index_neutrino+2])/bg.deta_dz) - phi_prime;
+
+    j00_source_vec.resize(yn_max+3, 0.0);
+    j10_source_vec.resize(yn_max+3, 0.0);
+    j20_source_vec.resize(yn_max+3, 0.0);
+
+    for (int n{0}; n<yn_max+3; ++n)
+    {
+        j00_source_vec[n] = y_pert_monopole[n];
+        j00_source_vec[n] += (bg.psi + (psi_prime - phi_prime)/bg.dtau_deta)*Mb_y00_th[n];
+        j00_source_vec[n] += bg.theta_cmb*(Mk_y10_th[n] + D_vec[n] + delta_b*(Mk_y00_th[n] + D_vec_bg[n]) + theta_0/2.0*D_vec_bg[n]) + Q_vec[n];
+
+        j10_source_vec[n] = _state.y[index_v_b]*Mb_y00_th[n];
+
+        // Not sure about this...
+        if ( n==0 )
+            j20_source_vec[n] = (_state.y[index_theta+2] + _state.y[index_theta_P] + _state.y[index_theta_P+2])/2.0;
+        else
+            j20_source_vec[n] = _state.y[index_y + n*n_yn + 2]/2.0;
+    }
+
+    j00_source_vec = r_converter.convert(j00_source_vec);
+    j10_source_vec = r_converter.convert(j10_source_vec);
+    j20_source_vec = r_converter.convert(j20_source_vec);
+}
+
 void yn_aniso_system::def_ODE(int neq, double z, double* state, double *f, int col)
 {
     algebraic_update(z, state);
+    SD_vector_update(z, state);
 
     for (int i{0}; i<number_eqs; ++i)
         f[i] = 0.0;
@@ -955,9 +1037,9 @@ void yn_aniso_system::def_ODE_full(int, double z, double* state, double *f, int 
     double G1 = state[index_theta_P+1];
     double G2 = state[index_theta_P+2];
 
-    double mu_0 = state[index_mu+0];
+    //double mu_0 = state[index_mu+0];
 
-    double mu_bg = state[index_mu_bg];
+    //double mu_bg = state[index_mu_bg];
     double theta_bg = state[index_theta_bg];
 
     // JC: doing '+=' even for first call seems dangerous...
@@ -1038,20 +1120,20 @@ void yn_aniso_system::def_ODE_full(int, double z, double* state, double *f, int 
         f[SD_index+l] += kv*state[SD_index+l-1]-( (1.0+l)/bg.eta + bg.dtau_deta )*state[SD_index+l];
 
         // Komp matrices
-        f[SD_index+0] += bg.dysc_deta*Mk_y10[index];
-        f[SD_index+0] += bg.dysc_deta*p_sc*delta_b*Mk_y00[index];
+        f[SD_index+0] += bg.dysc_deta*Mk_y10_th[index+1];
+        f[SD_index+0] += bg.dysc_deta*p_sc*delta_b*Mk_y00_th[index+1];
 
         // Boost matrix + Potentials
-        f[SD_index+0] += -Potential*Mb_y00[index]*f[index_phi];
-        f[SD_index+1] +=  Potential*Mb_y00[index]*kv*bg.psi/3.0;
+        f[SD_index+0] += -Potential*Mb_y00_th[index+1]*f[index_phi];
+        f[SD_index+1] +=  Potential*Mb_y00_th[index+1]*kv*bg.psi/3.0;
 
         // Boost matrix + velocity
-        f[SD_index+1] +=  Doppler*bg.dtau_deta*Mb_y00[index]*vt_b/3.0;
+        f[SD_index+1] +=  Doppler*bg.dtau_deta*Mb_y00_th[index+1]*vt_b/3.0;
     }
 
     // Effects of D^(0) + D^(1) (photon injection, BR and DC physics)
-    f[index_mu   +0] -= bg.dysc_deta*FH_constants::gamma_N*bg.xc*(mu_0 + p_em*(delta_b + Theta0/2.0)*mu_bg);
-    f[index_theta+0] += bg.dysc_deta*FH_constants::gamma_T*bg.xc*(mu_0 + p_em*(delta_b + Theta0/2.0)*mu_bg);
+    f[index_theta+0] += D_vec[0];
+    f[index_mu   +0] += D_vec.back();
 
     // Boosting theta_bg
     f[index_theta+0] += -3.0*theta_bg* Potential*f[index_phi];
@@ -1067,17 +1149,17 @@ void yn_aniso_system::def_ODE_full(int, double z, double* state, double *f, int 
     // Homogeneous part
     //---------------------------------------------------------------------------
     // Kompaneets terms for yn
-    for (int i{0}; i<yn_max+2; ++i) f[index_y_bg+i] += bg.dysc_deta*Mk_y00[i];
+    for (int i{0}; i<yn_max+2; ++i) f[index_y_bg+i] += bg.dysc_deta*Mk_y00_th[i+1];
 
     // Heating
-    f[index_y_bg] += heater->eval(bg)/(-bg.deta_dz)/4.0;
+    f[index_y_bg] += Q_vec[1];
 
     if(perturbed_heating)
         f[index_y+0] += heater->eval_pert(bg, delta_dm+bg.psi)/(-bg.deta_dz)/4.0;
 
     // Background D^(0) vector (photon injection, BR and DC physics)
-    f[index_mu_bg   ] -= bg.dysc_deta*FH_constants::gamma_N*bg.xc*mu_bg;
-    f[index_theta_bg] += bg.dysc_deta*FH_constants::gamma_T*bg.xc*mu_bg;
+    f[index_theta_bg] += D_vec_bg[0];
+    f[index_mu_bg   ] += D_vec_bg.back();
 
     return;
 }
@@ -1131,8 +1213,8 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         {
             int SD_index = index_y + index*n_yn;
 
-            f[SD_index+0] = -Potential*Mb_y00[index]*f[index_phi];
-            f[SD_index+1] = -Potential*Mb_y00[index]*kv/3.0;
+            f[SD_index+0] = -Potential*Mb_y00_th[index+1]*f[index_phi];
+            f[SD_index+1] = -Potential*Mb_y00_th[index+1]*kv/3.0;
         }
 
         // Boosting theta_bg
@@ -1178,7 +1260,7 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         for (int index{0}; index<yn_max+2; ++index)
         {
             int SD_index = index_y + index*n_yn;
-            f[SD_index+0] = -Potential*Mb_y00[index]*f[index_phi];
+            f[SD_index+0] = -Potential*Mb_y00_th[index+1]*f[index_phi];
         }
         // Boosting theta_bg
         f[index_theta+0] += -3.0*theta_bg*Potential*f[index_phi];
@@ -1229,8 +1311,8 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         for (int index{0}; index<yn_max+2; ++index)
         {
             int SD_index = index_y + index*n_yn;
-            f[SD_index+0] += -Potential*Mb_y00[index]*f[index_phi];
-            f[SD_index+0] += bg.dysc_deta*p_sc*Mk_y00[index];
+            f[SD_index+0] += -Potential*Mb_y00_th[index+1]*f[index_phi];
+            f[SD_index+0] += bg.dysc_deta*p_sc*Mk_y00_th[index+1];
         }
         // Boosting theta_bg
         f[index_theta+0] += -3.0*theta_bg*Potential*f[index_phi];
@@ -1256,7 +1338,7 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         for (int index{0}; index<yn_max+2; ++index)
         {
             int SD_index = index_y + index*n_yn;
-            f[SD_index+1] = Doppler*Mb_y00[index]*bg.dtau_deta/3.0;
+            f[SD_index+1] = Doppler*Mb_y00_th[index+1]*bg.dtau_deta/3.0;
         }
 
         // Boosting theta_bg
@@ -1297,7 +1379,7 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         for (int index{0}; index<yn_max+2; ++index)
         {
             int SD_index = index_y + index*n_yn;
-            f[SD_index+0] = -Potential*Mb_y00[index]*f[index_phi];
+            f[SD_index+0] = -Potential*Mb_y00_th[index+1]*f[index_phi];
         }
         // Boosting theta_bg
         f[index_theta+0] += -3.0*theta_bg*Potential*f[index_phi];
@@ -1352,8 +1434,8 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         {
             int SD_index = index_y + index*n_yn;
 
-            f[SD_index+0] = -Potential*Mb_y00[index]*f[index_phi];
-            f[SD_index+1] =  Potential*Mb_y00[index]*kv*Psi/3.0;
+            f[SD_index+0] = -Potential*Mb_y00_th[index+1]*f[index_phi];
+            f[SD_index+1] =  Potential*Mb_y00_th[index+1]*kv*Psi/3.0;
         }
         // Boosting theta_bg
         f[index_theta+0] += -3.0*theta_bg*Potential*f[index_phi];
@@ -1409,7 +1491,7 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         for (int index{0}; index<yn_max+2; ++index)
         {
             int SD_index = index_y + index*n_yn;
-            f[SD_index+0] = -Potential*Mb_y00[index]*f[index_phi];
+            f[SD_index+0] = -Potential*Mb_y00_th[index+1]*f[index_phi];
         }
         // Boosting theta_bg
         f[index_theta+0] += -3.0*theta_bg*Potential*f[index_phi];
@@ -1475,8 +1557,8 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         for (int index{0}; index<yn_max+2; ++index)
         {
             int SD_index = index_y + index*n_yn;
-            f[SD_index+0] = -Potential*Mb_y00[index]*f[index_phi];
-            f[SD_index+1] =  Potential*Mb_y00[index]*kv*Psi/3.0;
+            f[SD_index+0] = -Potential*Mb_y00_th[index+1]*f[index_phi];
+            f[SD_index+1] =  Potential*Mb_y00_th[index+1]*kv*Psi/3.0;
         }
         // Boosting theta_bg
         f[index_theta+0] += -3.0*theta_bg*Potential*f[index_phi];
@@ -1666,94 +1748,87 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
 
 double yn_aniso_system::get_j_00_source(PS_request req)
 {
-    if (req != theta && req != mu && req != y_0 && req != E)
-        throw_error("yn_aniso_system::get_j_00_source", "Did not recognise variable request");
+    SD_vector_update(_state.z, &_state.y[0]);
+    j_source_update();
 
     if (req == E)
         return 0.0;
 
-    bg_quantities &bg = background;
-    double phi_prime = _state.dy[index_phi]/bg.deta_dz;
-    double psi_prime = -8.0/kv/kv*bg.kappa*(-2.0*bg.del_rho_r2*bg.Hc +
-                        (bg.rho_g*_state.dy[index_theta+2] + bg.rho_Nu*_state.dy[index_neutrino+2])/bg.deta_dz) - phi_prime;
-
-    double X_0{}, bval{}, bg_Mk_val{}, pt_Mk_val{}, bg_Dval{}, pt_Dval{}, heat{};
-    if (req == theta)
-    {
-        X_0 = _state.y[index_theta];
-        bval = 1.0 + 3.0*_state.y[index_theta_bg];
-        bg_Dval = FH_constants::gamma_T*bg.xc*_state.y[index_mu_bg];
-        pt_Dval = FH_constants::gamma_T*bg.xc*_state.y[index_mu];
-        bg_Mk_val = 0.0;
-        pt_Mk_val = 0.0;
-        heat = 0.0;
-    }
+    if (req == T)
+        return j00_source_vec[0];
+    if (req == y)
+        return j00_source_vec[1];
+    if (req == r1)
+        return j00_source_vec[2];
+    if (req == r2)
+        return j00_source_vec[3];
+    if (req == r3)
+        return j00_source_vec[4];
+    if (req == r4)
+        return j00_source_vec[5];
+    if (req == r5)
+        return j00_source_vec[6];
     if (req == mu)
-    {
-        X_0 = _state.y[index_mu];
-        bval = Mb_y00.back();
-        bg_Dval = -bg.dysc_deta*FH_constants::gamma_N*bg.xc*_state.y[index_mu_bg];
-        pt_Dval = -FH_constants::gamma_N*bg.xc*_state.y[index_mu];
-        bg_Mk_val = Mk_y00.back();
-        pt_Mk_val = Mk_y10.back();
-        heat = 0.0;
-    }
-    if (req == y_0)
-    {
-        X_0 = _state.y[index_y];
-        bval = Mb_y00[0];
-        bg_Dval = 0.0;
-        pt_Dval = 0.0;
-        bg_Mk_val = Mk_y00[0];
-        pt_Mk_val = Mk_y10[0];
-        heat = heater->eval(bg)/bg.deta_dz/4.0/bg.dtau_deta; // [TODO] minus sign?
-    }
-
-    return X_0 + bg.psi*bval + (- phi_prime + psi_prime)/bg.dtau_deta*bval + \
-           bg.theta_cmb*(pt_Mk_val + pt_Dval + _state.y[index_delta_b]*(bg_Mk_val + bg_Dval) + _state.y[index_theta]/2.0*bg_Dval) + heat;
+        return j00_source_vec[7];
+    return 0.0;
 }
 
 double yn_aniso_system::get_j_10_source(PS_request req)
 {
-    if (req != theta && req != mu && req != y_0 && req != E)
-        throw_error("yn_aniso_system::get_j_10_source", "Did not recognise variable request");
+    SD_vector_update(_state.z, &_state.y[0]);
+    j_source_update();
 
     if (req == E)
         return 0.0;
 
-    if (req == theta)
-        return _state.y[index_v_b]*(1.0 + 3.0*_state.y[index_theta_bg]);
+    if (req == T)
+        return j10_source_vec[0];
+    if (req == y)
+        return j10_source_vec[1];
+    if (req == r1)
+        return j10_source_vec[2];
+    if (req == r2)
+        return j10_source_vec[3];
+    if (req == r3)
+        return j10_source_vec[4];
+    if (req == r4)
+        return j10_source_vec[5];
+    if (req == r5)
+        return j10_source_vec[6];
     if (req == mu)
-        return _state.y[index_v_b]*Mb_y00.back();
-    if (req == y_0)
-        return _state.y[index_v_b]*Mb_y00[0];
-
-    return -1.0;
+        return j10_source_vec[7];
+    return 0.0;
 }
 
 double yn_aniso_system::get_j_20_source(PS_request req)
 {
-    if (req != theta && req != mu && req != y_0 && req != E)
-        throw_error("yn_aniso_system::get_j_20_source", "Did not recognise variable request");
+    SD_vector_update(_state.z, &_state.y[0]);
+    j_source_update();
 
     if (req == E)
         return 0.0;
 
-    if (req == theta)
-        return (_state.y[index_theta+2] + _state.y[index_theta_P] + _state.y[index_theta_P+2])/2.0;
+    if (req == T)
+        return j20_source_vec[0];
+    if (req == y)
+        return j20_source_vec[1];
+    if (req == r1)
+        return j20_source_vec[2];
+    if (req == r2)
+        return j20_source_vec[3];
+    if (req == r3)
+        return j20_source_vec[4];
+    if (req == r4)
+        return j20_source_vec[5];
+    if (req == r5)
+        return j20_source_vec[6];
     if (req == mu)
-        return _state.y[index_mu+2]/2.0;
-    if (req == y_0)
-        return _state.y[index_y+2]/2.0;
-
-    return -1;
+        return j20_source_vec[7];
+    return 0.0;
 }
 
 double yn_aniso_system::get_j_22_source(PS_request req)
 {
-    if (req != theta && req != mu && req != y_0 && req != E)
-        throw_error("yn_aniso_system::get_j_22_source", "Did not recognise variable request");
-
     if (req == E)
         return pow(6.0, 0.5)/2.0*(_state.y[index_theta+2] + _state.y[index_theta_P] + _state.y[index_theta_P+2]);
 

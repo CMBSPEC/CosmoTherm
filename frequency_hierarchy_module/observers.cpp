@@ -744,14 +744,15 @@ double FH_LOS_mediator::g_visi(const double& eta)
 void FH_LOS_mediator::establish_request()
 {
     unordered_map<string, int> ind_map = subject->get_index_map();
-    if (is_in("theta_0"s, ind_map)) variable_request.push_back(theta);
+    if (is_in("theta_0"s, ind_map)) variable_request.push_back(T);
     if (is_in("mu_0"s, ind_map)) variable_request.push_back(mu);
-    if (is_in("y_0_0"s, ind_map)) variable_request.push_back(y_0);
+    if (is_in("y_0_0"s, ind_map)) variable_request.push_back(y);
+    if (is_in("y_1_0"s, ind_map)) variable_request.push_back(r1);
+    if (is_in("y_1_0"s, ind_map)) variable_request.push_back(r2);
+    if (is_in("y_1_0"s, ind_map)) variable_request.push_back(r3);
+    if (is_in("y_1_0"s, ind_map)) variable_request.push_back(r4);
+    if (is_in("y_1_0"s, ind_map)) variable_request.push_back(r5);
     if (is_in("thetaP_0"s, ind_map)) variable_request.push_back(E);
-
-    //int n = 0;
-    //while (is_in("y_" + to_string(n) + "_0", ind_map))
-    //    variable_request.push_back("y_" + to_string(n++));
 
     j00_store.resize(variable_request.size());
     j10_store.resize(variable_request.size());

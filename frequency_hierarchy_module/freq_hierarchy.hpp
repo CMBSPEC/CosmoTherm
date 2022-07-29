@@ -19,6 +19,7 @@
 
 #include "Cosmos.h"
 #include "ODE_solver.h"
+#include "PCA-converter.hpp"
 #include "Anisotropies.hpp"
 
 //============================================================================//
@@ -58,12 +59,12 @@ namespace FH_constants
 
 namespace FH_bessel
 {
-    constexpr int k_chebyshev_power = 13;
-    constexpr int keta_chebyshev_power = 9;
+    constexpr int k_chebyshev_power = 12;
+    constexpr int keta_chebyshev_power = 10;
 
-    constexpr int ellmax = 2500;
+    constexpr int ellmax = 4000;
 
-    constexpr double zmax = 2000;
+    constexpr double zmax = 1500;
     constexpr double zmin = 1.0e-3;
 
     vector<int> ell_generator();
@@ -84,9 +85,9 @@ public:
     void verify();
 
 private:
-    constexpr static double keta_max = 10000.0;
+    constexpr static double keta_max = 7500.0;
     constexpr static double keta_min = 0.0;
-    constexpr static int steps = 20000;
+    constexpr static int steps = 12000;
     constexpr static double stepsize = (keta_max - keta_min)/(double)steps;
 
     unordered_map<int, boost::math::interpolators::cardinal_cubic_b_spline<double>> cache;
@@ -96,7 +97,7 @@ private:
     void operator=(bessel_cache const&) = delete;
 };
 
-enum PS_request { theta, E, y_0, mu };
+enum PS_request { T, E, y, mu, r1, r2, r3, r4, r5 };
 string PS_request_to_string(PS_request);
 
 //============================================================================//
@@ -263,8 +264,8 @@ protected:
     ODE_solver::ODE_solver_accuracies tolerance{};
     int number_eqs;
     int num_jac{ 1 };
-    double tol_abs{ 1.0e-30 };
-    double tol_rel{ 1.0e-5 };
+    double tol_abs{ 1.0e-20 };
+    double tol_rel{ 1.0e-3 };
 
     unordered_map<string, int> index_map{};
 
@@ -378,6 +379,7 @@ private:
     double k_Mpc, kv;
     bg_quantities background;
     Heating_function* heater{ new No_heating{} };
+    rdistortion_converter r_converter{};
 
     // n basis function indices
     int yn_max;
@@ -400,11 +402,26 @@ private:
     gsl_loglog_interp_1d* eta_spl;
     gsl_loglog_interp_1d* tcos_spl;
 
-    vector<double> SD_bg_monopole, SD_pert_monopole;
-    vector<double> Mb_y00, Mk_y00, Mk_y10;
-    vector<vector<double>> homogeneous_matrix, boost_matrix; //, komp_matrix;
+    double SD_update_z{-1.0};
+    double j_update_z{-1.0};
+
+    vector<double> y_bg_monopole, y_pert_monopole; // These include theta
+    vector<double> Mb_y00_th, Mk_y00_th, Mk_y10_th; // These include theta
+    vector<double> D_vec_bg, D_vec; // These include theta
+    vector<double> Q_vec; // These include theta
+
+    vector<double> j00_source_vec, j10_source_vec, j20_source_vec; // In the r basis
+
+    vector<vector<double>> homogeneous_matrix, boost_matrix;
+    vector<vector<double>> homogeneous_matrix_th, boost_matrix_th;
 
     void set_indices();
+
+    void algebraic_update(double, double*);
+    void SD_vector_update(double, double*);
+    void j_source_update();
+    void def_ODE_full(int, double, double*, double*, int);
+    void def_ODE_jac(int, double, double*, double*, int);
 
     double get_j_00_source(PS_request);
     double get_j_10_source(PS_request);
@@ -421,10 +438,7 @@ public:
 
     //vector<string> get_state_header() const;
 
-    void algebraic_update(double, double*);
     void def_ODE(int, double, double*, double*, int);
-    void def_ODE_full(int, double, double*, double*, int);
-    void def_ODE_jac(int, double, double*, double*, int);
 };
 
 //============================================================================//
