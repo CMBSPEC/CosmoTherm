@@ -252,6 +252,90 @@ double FH_j_ell_20(int ell, double k_delta_eta)
 }
 
 //============================================================================//
+// spline_cache class
+//============================================================================//
+void spline_cache::initialise(Cosmos& cosm)
+{
+    vector<double> lz_vals(points, 0.0);
+    vector<double> eta_vals(points, 0.0);
+    vector<double> ltcos_vals(points, 0.0);
+    vector<double> ltau_C(points, 0.0);
+    vector<double> ldtau_C_deta(points, 0.0);
+
+    for (size_t i=0; i<points; ++i)
+    {
+        lz_vals[i] = lz_min + stepsize*(double)i;
+        double z = exp(lz_vals[i]);
+        eta_vals[i] = cosm.eta(z)/const_Mpc;
+        ltcos_vals[i] = log(cosm.t(z));
+        ltau_C[i] = log(cosm.tau_C(z));
+        ldtau_C_deta[i] = log(cosm.dtau_deta(z)*const_Mpc);
+    }
+
+    splines["eta"] = bspline(eta_vals.begin(), eta_vals.end(), lz_min, stepsize);
+    splines["tcos"] = bspline(ltcos_vals.begin(), ltcos_vals.end(), lz_min, stepsize);
+    splines["tau"] = bspline(ltau_C.begin(), ltau_C.end(), lz_min, stepsize);
+    splines["dtau_deta"] = bspline(ldtau_C_deta.begin(), ldtau_C_deta.end(), lz_min, stepsize);
+
+    vector<double> leta_vals(points, 0.0);
+    vector<double> z_vals(points, 0.0);
+    // Subtract some steps to avoid gsl boundary issues
+    double leta_min = log(cosm.eta(exp(lz_max-2.0*stepsize))/const_Mpc);
+    double leta_max = log(cosm.eta(exp(lz_min+2.0*stepsize))/const_Mpc);
+    double new_stepsize = (leta_max-leta_min)/(double)points;
+    gsl_loglin_interp_1d temp_interp;
+    temp_interp.update(reverse(eta_vals), reverse(lz_vals));
+    for (size_t i=0; i<points; ++i)
+    {
+        double leta = leta_min + new_stepsize*(double)i;
+        leta_vals[i] = leta;
+        z_vals[i] = exp(temp_interp.evaluate(exp(leta)));
+    }
+
+    splines["eta_to_z"] = bspline(z_vals.begin(), z_vals.end(), leta_min, new_stepsize);
+
+    is_initialised = true;
+
+    //verify(cosm);
+}
+
+void spline_cache::verify(Cosmos& cosm)
+{
+    boost::random::mt19937 gen;
+    boost::random::uniform_int_distribution<> dist(0, 100'000);
+
+    //for (int i=0; i<20; ++i)
+    //{
+    //    double z = exp(lz_min + dist(gen)/100'000.0*(lz_max-lz_min));
+    //    cout << eta_to_z(z) << ",\t" << cosm.eta(z)/const_Mpc << endl;
+    //}
+    cout << "eta:" << endl;
+    for (int i=0; i<20; ++i)
+    {
+        double z = exp(lz_min + dist(gen)/100'000.0*(lz_max-lz_min));
+        cout << "\t" << eta(z) << ",\t" << cosm.eta(z)/const_Mpc << endl;
+    }
+    cout << "tcos:" << endl;
+    for (int i=0; i<20; ++i)
+    {
+        double z = exp(lz_min + dist(gen)/100'000.0*(lz_max-lz_min));
+        cout << "\t" << tcos(z) << ",\t" << cosm.t(z) << endl;
+    }
+    cout << "tau:" << endl;
+    for (int i=0; i<20; ++i)
+    {
+        double z = exp(lz_min + dist(gen)/100'000.0*(lz_max-lz_min));
+        cout << "\t" << tau(z) << ",\t" << cosm.tau_C(z) << endl;
+    }
+    cout << "dtau_deta:" << endl;
+    for (int i=0; i<20; ++i)
+    {
+        double z = exp(lz_min + dist(gen)/100'000.0*(lz_max-lz_min));
+        cout << "\t" << dtau_deta(z) << ",\t" << cosm.dtau_deta(z)*const_Mpc << endl;
+    }
+}
+
+//============================================================================//
 // Freq_solver class
 //============================================================================//
 // ODE definition //
@@ -617,11 +701,11 @@ void FH_LOS_macro(Parameters_from_initfile* params, Cosmos* cosm)
     //========================================================================//
     cout << "Creating solvers" << endl;
     vector<Freq_solver*> solvers;
-    vector<FH_LOS_mediator*> late_time_integrators;
+    vector<FH_LOS_mediator*> LOS_mediator_objects;
     for (size_t i=0; i<lkvec.size(); i++)
     {
         solvers.push_back( new Freq_solver{create_ode_def(params, cosm, exp(lkvec[i]))} );
-        late_time_integrators.push_back( new FH_LOS_mediator(cosm, exp(lkvec[i]), solvers[i]) );
+        LOS_mediator_objects.push_back( new FH_LOS_mediator(cosm, exp(lkvec[i]), solvers[i]) );
     }
     cout << "Done!" << endl << endl;
     //========================================================================//
@@ -630,7 +714,7 @@ void FH_LOS_macro(Parameters_from_initfile* params, Cosmos* cosm)
     cout << "Running solvers" << endl;
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for ordered default(none), schedule(dynamic), \
-        shared(cout, params, lkvec, cosm, solvers, late_time_integrators)
+        shared(cout, params, lkvec, cosm, solvers, LOS_mediator_objects)
 #endif
     for (size_t i=0; i<lkvec.size(); i++)
     {
@@ -652,15 +736,24 @@ void FH_LOS_macro(Parameters_from_initfile* params, Cosmos* cosm)
     // Loop over variables
     using req_dat = pair<PS_request, unordered_map<int, vector<double>>&>;
     vector<req_dat> requests;
-    requests.push_back({T, T_ell_k});
-    requests.push_back({E, E_ell_k});
-    requests.push_back({mu, mu_ell_k});
-    requests.push_back({y, y_ell_k});
-    requests.push_back({r1, r1_ell_k});
-    requests.push_back({r2, r2_ell_k});
-    requests.push_back({r3, r3_ell_k});
-    requests.push_back({r4, r4_ell_k});
-    requests.push_back({r5, r5_ell_k});
+    if (LOS_mediator_objects[0]->has_variable(T))
+        requests.push_back({T, T_ell_k});
+    if (LOS_mediator_objects[0]->has_variable(E))
+        requests.push_back({E, E_ell_k});
+    if (LOS_mediator_objects[0]->has_variable(mu))
+        requests.push_back({mu, mu_ell_k});
+    if (LOS_mediator_objects[0]->has_variable(y))
+        requests.push_back({y, y_ell_k});
+    if (LOS_mediator_objects[0]->has_variable(r1))
+        requests.push_back({r1, r1_ell_k});
+    if (LOS_mediator_objects[0]->has_variable(r2))
+        requests.push_back({r2, r2_ell_k});
+    if (LOS_mediator_objects[0]->has_variable(r3))
+        requests.push_back({r3, r3_ell_k});
+    if (LOS_mediator_objects[0]->has_variable(r4))
+        requests.push_back({r4, r4_ell_k});
+    if (LOS_mediator_objects[0]->has_variable(r5))
+        requests.push_back({r5, r5_ell_k});
 
     for (auto& [request, data] : requests)
     {
@@ -678,16 +771,16 @@ void FH_LOS_macro(Parameters_from_initfile* params, Cosmos* cosm)
 
         for (size_t kk=0; kk<lkvec.size(); ++kk)
         {
-            late_time_integrators[kk]->build_interps(request);
+            LOS_mediator_objects[kk]->build_interps(request);
             for (int ee=0; ee<source_spl_neta; ++ee)
             {
                 double leta = log(eta_min) + (double)ee*(log(eta_max) - log(eta_min))/(double)source_spl_neta;
                 letavec.push_back(leta);
 
-                j00_vals[kk].push_back(late_time_integrators[kk]->get_j00_source(exp(leta)));
-                j10_vals[kk].push_back(late_time_integrators[kk]->get_j10_source(exp(leta)));
-                j20_vals[kk].push_back(late_time_integrators[kk]->get_j20_source(exp(leta)));
-                j22_vals[kk].push_back(late_time_integrators[kk]->get_j22_source(exp(leta)));
+                j00_vals[kk].push_back(LOS_mediator_objects[kk]->get_j00_source(exp(leta)));
+                j10_vals[kk].push_back(LOS_mediator_objects[kk]->get_j10_source(exp(leta)));
+                j20_vals[kk].push_back(LOS_mediator_objects[kk]->get_j20_source(exp(leta)));
+                j22_vals[kk].push_back(LOS_mediator_objects[kk]->get_j22_source(exp(leta)));
             }
         }
 
@@ -753,9 +846,9 @@ void FH_LOS_macro(Parameters_from_initfile* params, Cosmos* cosm)
         cout << endl;
     }
 
-    for (FH_LOS_mediator* o : late_time_integrators)
+    for (FH_LOS_mediator* o : LOS_mediator_objects)
         delete o;
-    late_time_integrators.clear();
+    LOS_mediator_objects.clear();
     cout << "Done!" << endl << endl;
     //========================================================================//
 

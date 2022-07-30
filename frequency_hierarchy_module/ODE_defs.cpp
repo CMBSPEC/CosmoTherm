@@ -53,7 +53,9 @@ FH_ODE_def{n_in+3}, cosm{cosm_ptr}, heater{heat}, n_max{n_in}
         row.push_back(0.0);
     }
 
-    tcos_spl = new gsl_loglog_interp_1d{1.0e-4, 5.0e14, 2500, [&](double z){return cosm->t(z);}};
+    splines = &(spline_cache::get_instance());
+    if (!splines->check_initialised())
+        splines->initialise(*cosm);
 
     set_indices();
 }
@@ -64,7 +66,7 @@ void yn_system::algebraic_update(double z, double* state)
 
     background.zv = z;
     background.Hz = cosm->H(z);
-    background.tcos = tcos_spl->evaluate(z);
+    background.tcos = splines->tcos(z);
 
     background.theta_cmb = cosm->ThetaCMB(z);
     background.dtau_deta = cosm->dtau_deta(z);
@@ -112,7 +114,10 @@ aniso_system::aniso_system(Cosmos* cosm_ptr, double k_in, int n_nu_in, int n_th_
 FH_ODE_def{}, cosm{cosm_ptr}, k_Mpc{k_in}, kv{k_in/const_Mpc},
 n_neutrino{max(n_nu_in, 4)}, n_theta{max(n_th_in, 4)}
 {
-    eta_spl = new gsl_loglog_interp_1d{1.0e-10, 1.0e10, 800, [&](double z){return cosm->eta(z);}};
+    splines = &(spline_cache::get_instance());
+    if (!splines->check_initialised())
+        splines->initialise(*cosm);
+
     set_indices();
 
     // Initialise the ODE_def parent class
@@ -156,7 +161,7 @@ void aniso_system::set_indices()
 void aniso_system::set_adiabatic(double z)
 {
     // Ma & Bertschinger -> C = 0.5
-    double ktau = kv*eta_spl->evaluate(z);
+    double ktau = k_Mpc*splines->eta(z);
     double R_Nu = cosm->R_Nu(z);
     double psi = 10.0/(15.0+4.0*R_Nu);
     double delta_g = -2.0*psi;
@@ -203,7 +208,7 @@ void aniso_system::algebraic_update(double z, double* state)
     background.R = cosm->R_bg(z);
     background.dtau_deta = cosm->dtau_deta(z);
     background.sig_s2 = pow(cosm->c_sb(z), 2.0);
-    background.eta = eta_spl->evaluate(z);
+    background.eta = splines->eta(z)*const_Mpc;
     background.deta_dz = cosm->deta_dz(z);
     background.theta_cmb = cosm->ThetaCMB(z);
 
@@ -752,8 +757,11 @@ yn_max{yn_max_in}, n_neutrino{max(n_nu_in, 4)},
 n_yn{max(n_yn_in, 4)}, n_mu{max(n_yn_in, 4)}, n_theta{max(n_th_in, 4)},
 perturbed_heating{perturbed_heating} // TODO mu ell?
 {
-    eta_spl = new gsl_loglog_interp_1d{1.0e-4, 1.0e15, 2500, [&](double z){return cosm->eta(z);}};
-    tcos_spl = new gsl_loglog_interp_1d{1.0e-4, 5.0e14, 2500, [&](double z){return cosm->t(z);}};
+    splines = &(spline_cache::get_instance());
+
+    if (!splines->check_initialised())
+        splines->initialise(*cosm);
+
     set_indices();
 
     homogeneous_matrix = FH_read_matrix("frequency_hierarchy_module/matrices/Y" + to_string(yn_max) + "/MkF.dat");
@@ -849,7 +857,7 @@ void yn_aniso_system::set_indices()
 void yn_aniso_system::set_adiabatic(double z)
 {
     // Ma & Bertschinger -> C = 0.5
-    double ktau = kv*eta_spl->evaluate(z);
+    double ktau = k_Mpc*splines->eta(z);
     double R_Nu = cosm->R_Nu(z);
     double A_zeta = 1.0;
 
@@ -891,12 +899,13 @@ void yn_aniso_system::algebraic_update(double z, double* state)
     background.zv = z;
     background.Hz = cosm->H(z);
     background.a = 1.0/(1.0+z);
-    background.tcos = tcos_spl->evaluate(z);
+    background.tcos = splines->tcos(z);
     background.Hc = background.a*background.Hz/const_cl;
     background.kappa = FOURPI*const_G*pow(background.a/const_cl, 2.0);
     background.R = cosm->R_bg(z);
     background.sig_s2 = pow(cosm->c_sb(z), 2.0);
-    background.eta = eta_spl->evaluate(z);
+    background.eta = splines->eta(z)*const_Mpc;
+
     background.deta_dz = cosm->deta_dz(z);
 
     background.dtau_deta = cosm->dtau_deta(z);

@@ -97,6 +97,36 @@ private:
     void operator=(bessel_cache const&) = delete;
 };
 
+class spline_cache
+{
+public:
+    using bspline = boost::math::interpolators::cardinal_cubic_b_spline<double>;
+    static spline_cache& get_instance(){ static spline_cache instance; return instance; }
+    bool check_initialised(){ return is_initialised; }
+    void initialise(Cosmos&);
+    void verify(Cosmos&);
+
+    inline double eta_to_z(const double& eta){ return splines["eta_to_z"](log(eta)); }
+    inline double eta(const double& z){ return splines["eta"](log(z)); }
+    inline double tcos(const double& z){ return exp(splines["tcos"](log(z))); }
+    inline double tau(const double& z){ return exp(splines["tau"](log(z))); }
+    inline double dtau_deta(const double& z){ return exp(splines["dtau_deta"](log(z))); }
+
+private:
+    constexpr static double lz_max = log(1.0e+12);
+    constexpr static double lz_min = log(1.0e-4);
+    constexpr static size_t points = 5000;
+    constexpr static double stepsize = (lz_max - lz_min)/(double)points;
+
+    bool is_initialised = false;
+
+    unordered_map<string, bspline> splines;
+
+    spline_cache() {}
+    spline_cache(bessel_cache const&) = delete;
+    void operator=(bessel_cache const&) = delete;
+};
+
 enum PS_request { T, E, y, mu, r1, r2, r3, r4, r5 };
 string PS_request_to_string(PS_request);
 
@@ -317,20 +347,19 @@ private:
     Cosmos* cosm;
     bg_quantities background;
     Heating_function* heater;
+    spline_cache* splines;
 
     int n_max;
     vector<vector<double>> mixing_matrix;
 
     int index_y{-1}, index_mu{-1}, index_theta{-1};
 
-    gsl_loglog_interp_1d* tcos_spl;
-
     void set_indices();
 
 public:
     yn_system(Cosmos*, int);
     yn_system(Cosmos*, int, Heating_function*);
-    ~yn_system() { delete heater; delete tcos_spl; }
+    ~yn_system() { delete heater; }
 
     void algebraic_update(double, double*);
     void def_ODE(int, double, double*, double*, int);
@@ -351,7 +380,7 @@ private:
 
     bool include_pol{true};
 
-    gsl_loglog_interp_1d* eta_spl;
+    spline_cache* splines;
 
     void set_indices();
 
@@ -380,6 +409,7 @@ private:
     bg_quantities background;
     Heating_function* heater{ new No_heating{} };
     rdistortion_converter r_converter{};
+    spline_cache* splines;
 
     // n basis function indices
     int yn_max;
@@ -398,9 +428,6 @@ private:
     double Doppler;
     double Potential;
     bool perturbed_heating;
-
-    gsl_loglog_interp_1d* eta_spl;
-    gsl_loglog_interp_1d* tcos_spl;
 
     double SD_update_z{-1.0};
     double j_update_z{-1.0};
@@ -430,7 +457,7 @@ private:
 
 public:
     yn_aniso_system(Cosmos*, double, int, int, int, int, int, bool, bool, bool);
-    ~yn_aniso_system() { delete heater; delete eta_spl; delete tcos_spl; }
+    ~yn_aniso_system() { delete heater; }
 
     void set_adiabatic(double z);
 
@@ -677,9 +704,7 @@ private:
     unordered_map<string, int> index_map{};
     int yn_max{-1};
 
-    gsl_loglin_interp_1d eta_interp{};
-    gsl_loglin_interp_1d tau_interp{};
-    gsl_loglin_interp_1d dtau_deta_interp{};
+    spline_cache* splines;
 
     double g_visi(const double&);
 

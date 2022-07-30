@@ -715,19 +715,23 @@ cosm{cosm_in}, subject{fs}, connected{true}, k_Mpc{kmpc}, kv{kmpc/const_Mpc}
 {
     subject->add_observer(this);
 
-    vector<double> z_vec(400);
-    init_xarr(FH_bessel::zmax, FH_bessel::zmin, &z_vec[0], z_vec.size(), 1, 0);
-    vector<double> eta_vec, tau_C, dtau_C_deta;
-    for (const double& z : z_vec)
-    {
-        eta_vec.push_back(cosm->eta(z)/const_Mpc);
-        tau_C.push_back(cosm->tau_C(z));
-        dtau_C_deta.push_back(-cosm->dtau_deta(z)*const_Mpc);
-    }
+    splines = &(spline_cache::get_instance());
+    if (!splines->check_initialised())
+        splines->initialise(*cosm);
 
-    eta_interp.update(reverse(z_vec), reverse(eta_vec));
-    tau_interp.update(eta_vec, tau_C);
-    dtau_deta_interp.update(eta_vec, dtau_C_deta);
+    //vector<double> z_vec(400);
+    //init_xarr(FH_bessel::zmax, FH_bessel::zmin, &z_vec[0], z_vec.size(), 1, 0);
+    //vector<double> eta_vec, tau_C, dtau_C_deta;
+    //for (const double& z : z_vec)
+    //{
+    //    eta_vec.push_back(cosm->eta(z)/const_Mpc);
+    //    tau_C.push_back(cosm->tau_C(z));
+    //    dtau_C_deta.push_back(-cosm->dtau_deta(z)*const_Mpc);
+    //}
+//
+    //eta_interp.update(reverse(z_vec), reverse(eta_vec));
+    //tau_interp.update(eta_vec, tau_C);
+    //dtau_deta_interp.update(eta_vec, dtau_C_deta);
 }
 
 FH_LOS_mediator::~FH_LOS_mediator()
@@ -738,7 +742,9 @@ FH_LOS_mediator::~FH_LOS_mediator()
 
 double FH_LOS_mediator::g_visi(const double& eta)
 {
-    return -dtau_deta_interp.evaluate(eta)*exp(-tau_interp.evaluate(eta));
+    double z = splines->eta_to_z(eta);
+    return splines->dtau_deta(z)*exp(-splines->tau(z));
+    //return -dtau_deta_interp.evaluate(eta)*exp(-tau_interp.evaluate(eta));
 }
 
 void FH_LOS_mediator::establish_request()
@@ -772,7 +778,7 @@ void FH_LOS_mediator::update(size_t, const FH_events& event)
         double z = subject->get_state()[0];
         if (FH_bessel::zmax > z && z > FH_bessel::zmin)
         {
-            eta_store.push_back(eta_interp.evaluate(z));
+            eta_store.push_back(splines->eta(z));
             for (size_t i=0; i<variable_request.size(); ++i)
             {
                 j00_store[i].push_back(subject->get_j_00_source(variable_request[i]));
