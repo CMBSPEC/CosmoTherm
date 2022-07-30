@@ -1748,6 +1748,7 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
 
 double yn_aniso_system::get_j_00_source(PS_request req)
 {
+    algebraic_update(_state.z, &_state.y[0]);
     SD_vector_update(_state.z, &_state.y[0]);
     j_source_update();
 
@@ -1775,6 +1776,7 @@ double yn_aniso_system::get_j_00_source(PS_request req)
 
 double yn_aniso_system::get_j_10_source(PS_request req)
 {
+    algebraic_update(_state.z, &_state.y[0]);
     SD_vector_update(_state.z, &_state.y[0]);
     j_source_update();
 
@@ -1802,6 +1804,7 @@ double yn_aniso_system::get_j_10_source(PS_request req)
 
 double yn_aniso_system::get_j_20_source(PS_request req)
 {
+    algebraic_update(_state.z, &_state.y[0]);
     SD_vector_update(_state.z, &_state.y[0]);
     j_source_update();
 

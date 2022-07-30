@@ -637,7 +637,10 @@ void FH_LOS_macro(Parameters_from_initfile* params, Cosmos* cosm)
         if ((i+1)%100 == 0)
             cout << i+1 << "/" << lkvec.size() << endl;
 
-        solvers[i]->solve_system(params->FH.zs, params->FH.ze, params->FH.zpts);
+        if (exp(lkvec[i]) < 0.25)
+            solvers[i]->solve_system(params->FH.zs, params->FH.ze, params->FH.zpts);
+        else
+            solvers[i]->solve_system(params->FH.zs, 500.0, params->FH.zpts);
     }
 
     for (Freq_solver* s : solvers)
@@ -651,13 +654,13 @@ void FH_LOS_macro(Parameters_from_initfile* params, Cosmos* cosm)
     vector<req_dat> requests;
     requests.push_back({T, T_ell_k});
     requests.push_back({E, E_ell_k});
-    //requests.push_back({mu, mu_ell_k});
-    //requests.push_back({y, y_ell_k});
-    //requests.push_back({r1, r1_ell_k});
-    //requests.push_back({r2, r2_ell_k});
-    //requests.push_back({r3, r3_ell_k});
-    //requests.push_back({r4, r4_ell_k});
-    //requests.push_back({r5, r5_ell_k});
+    requests.push_back({mu, mu_ell_k});
+    requests.push_back({y, y_ell_k});
+    requests.push_back({r1, r1_ell_k});
+    requests.push_back({r2, r2_ell_k});
+    requests.push_back({r3, r3_ell_k});
+    requests.push_back({r4, r4_ell_k});
+    requests.push_back({r5, r5_ell_k});
 
     for (auto& [request, data] : requests)
     {
@@ -666,8 +669,8 @@ void FH_LOS_macro(Parameters_from_initfile* params, Cosmos* cosm)
         //====================================================================//
         cout << "Building sources" << endl;
         using bspline = boost::math::interpolators::cardinal_cubic_b_spline<double>;
-        double eta_min = late_time_integrators[0]->get_eta_min();
-        double eta_max = late_time_integrators[0]->get_eta_max();
+        double eta_min = cosm->eta(FH_bessel::zmax)/const_Mpc;
+        double eta_max = cosm->eta(FH_bessel::zmin)/const_Mpc;
         double eta0 = cosm->eta(0.0)/const_Mpc;
 
         vector<double> letavec;

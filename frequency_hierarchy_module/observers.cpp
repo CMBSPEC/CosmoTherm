@@ -812,3 +812,35 @@ void FH_LOS_mediator::build_interps(PS_request req)
 
     throw_error("FH_LOS_mediator::build_interps", "Could not find variable: " + PS_request_to_string(req));
 }
+
+double FH_LOS_mediator::get_j00_source(const double& eta)
+{
+    if (eta < get_eta_min() || eta > get_eta_max())
+        return 0.0;
+
+    return g_visi(eta)*j00_interp.evaluate(eta);
+}
+
+double FH_LOS_mediator::get_j10_source(const double& eta)
+{
+    if (eta < get_eta_min() || eta > get_eta_max())
+        return 0.0;
+
+    return g_visi(eta)*j10_interp.evaluate(eta);
+}
+
+double FH_LOS_mediator::get_j20_source(const double& eta)
+{
+    if (eta < get_eta_min() || eta > get_eta_max())
+        return 0.0;
+
+    return g_visi(eta)*j20_interp.evaluate(eta);
+}
+
+double FH_LOS_mediator::get_j22_source(const double& eta)
+{
+    if (eta < get_eta_min() || eta > get_eta_max())
+        return 0.0;
+
+    return g_visi(eta)*j22_interp.evaluate(eta);
+}

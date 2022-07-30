@@ -677,7 +677,6 @@ private:
     unordered_map<string, int> index_map{};
     int yn_max{-1};
 
-    double eta_min, eta_max;
     gsl_loglin_interp_1d eta_interp{};
     gsl_loglin_interp_1d tau_interp{};
     gsl_loglin_interp_1d dtau_deta_interp{};
@@ -697,12 +696,12 @@ public:
     void build_interps(PS_request);
 
     double get_eta_min(){ return eta_store[0]; }
-    double get_eta_max(){ return eta_store[eta_store.size()-1]; }
+    double get_eta_max(){ return eta_store.back(); }
 
-    double get_j00_source(const double& eta){ return g_visi(eta)*j00_interp.evaluate(eta); }
-    double get_j10_source(const double& eta){ return g_visi(eta)*j10_interp.evaluate(eta); }
-    double get_j20_source(const double& eta){ return g_visi(eta)*j20_interp.evaluate(eta); }
-    double get_j22_source(const double& eta){ return g_visi(eta)*j22_interp.evaluate(eta); }
+    double get_j00_source(const double&);
+    double get_j10_source(const double&);
+    double get_j20_source(const double&);
+    double get_j22_source(const double&);
 };
 
 //============================================================================//
