@@ -294,8 +294,8 @@ protected:
     ODE_solver::ODE_solver_accuracies tolerance{};
     int number_eqs;
     int num_jac{ 1 };
-    double tol_abs{ 1.0e-20 };
-    double tol_rel{ 1.0e-3 };
+    double tol_abs{ 1.0e-8 };
+    double tol_rel{ 1.0e-4 };
 
     unordered_map<string, int> index_map{};
 

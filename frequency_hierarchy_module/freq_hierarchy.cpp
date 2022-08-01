@@ -357,9 +357,9 @@ void Freq_solver::solve_system(const double& z_start, const double& z_end, const
     //========================================================================//
     // Loop variables
     //========================================================================//
-    double dz_min_fac{ 1.0e-5 };
+    double dz_min_fac{ 1.0e-8 };
     double dz_max_fac{ 1.0 };
-    int maxorder{ 5 };
+    int maxorder{ 6 };
 
     ode_def->_state.z = z_start;
 

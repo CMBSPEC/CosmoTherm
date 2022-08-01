@@ -10,6 +10,9 @@
 
 #include "freq_hierarchy.hpp"
 
+//string Komp_data="frequency_hierarchy_module/matrices/";
+string Komp_data="frequency_hierarchy_module/matrices-v2.0/";
+
 vector<string> FH_ODE_def::get_state_header()
 {
     vector<string> rval{"z"};
@@ -45,7 +48,7 @@ yn_system::yn_system(Cosmos* cosm_ptr, int n_in, Heating_function* heat):
 FH_ODE_def{n_in+3}, cosm{cosm_ptr}, heater{heat}, n_max{n_in}
 {
     num_jac = 0;
-    mixing_matrix = FH_read_matrix("frequency_hierarchy_module/matrices/Y" + to_string(n_max) + "/MkF.dat");
+    mixing_matrix = FH_read_matrix(Komp_data+"Y" + to_string(n_max) + "/MkF.dat");
     mixing_matrix.insert(mixing_matrix.begin(), 1, vector<double>(mixing_matrix[0].size(), 0.0));
     for (vector<double>& row : mixing_matrix)
     {
@@ -764,8 +767,8 @@ perturbed_heating{perturbed_heating} // TODO mu ell?
 
     set_indices();
 
-    homogeneous_matrix = FH_read_matrix("frequency_hierarchy_module/matrices/Y" + to_string(yn_max) + "/MkF.dat");
-    boost_matrix = transpose_matrix(FH_read_matrix("frequency_hierarchy_module/matrices/Y" + to_string(yn_max) + "/OF.dat"));
+    homogeneous_matrix = FH_read_matrix(Komp_data+"Y" + to_string(yn_max) + "/MkF.dat");
+    boost_matrix = transpose_matrix(FH_read_matrix(Komp_data+"Y" + to_string(yn_max) + "/OF.dat"));
     // Add row to matrix
     homogeneous_matrix = transpose_matrix(homogeneous_matrix);
     homogeneous_matrix.push_back(vector<double>(homogeneous_matrix[0].size(), 0.0));
