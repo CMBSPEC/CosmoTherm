@@ -15,8 +15,8 @@
 #include "freq_hierarchy.hpp"
 
 // select default configuration for PCA setup
-string PCA_DIR="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_15/";
-//string PCA_DIR="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_1/";
+//string PCA_DIR="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_15/";
+string PCA_DIR="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_1/";
 //string PCA_DIR="frequency_hierarchy_module/PCA-database/PCA_data_5_1000_5/";
 
 //string PCA_DIR="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_15_PIXIE/";
@@ -223,7 +223,8 @@ double PCA_basis::Get_Si(int i, int ix)
     if(i>rmax || i <1) throw_error("PCA_basis::Get_Si()", "mode not present", 1);
     if(ix>=nx || ix<0) throw_error("PCA_basis::Get_Si()", "frequency out of range", 1);
     
-    return PCA_vectors[i][ix];
+    // all Si vectors are normalized to 4.0 in Drho/rho
+    return PCA_vectors[i][ix] * 4.0/Get_ESi(i);
 }
 
 //============================================================================//
@@ -253,14 +254,13 @@ vector<double> rdistortion_converter::convert(const vector<double> &yi)
     for(int k=0; k<(int)yi.size()-1; k++) Tyimu[k]=yi[k];
     Tyimu.back()=yi.back();
 
-    return M_dot_V(yi2ri_matrix, Tyimu); // T, y, r1, r2, ..., r5, mu
-}
-
-vector<double> rdistortion_converter::E_norm_convert(const vector<double> &yi)
-{
-    vector<double> rval = convert(yi);
-    for(int ir=0; ir<(int)rval.size(); ir++) rval[ir] *= Get_Ei(ir);
-    return rval;
+    // T, y, r1, r2, ..., r5, mu
+    vector<double> Tyrimu=M_dot_V(yi2ri_matrix, Tyimu);
+    
+    // all Si vectors are re-normalized to 4.0 in Drho/rho
+    for(int ir=1; ir<=Get_rmax(); ir++) Tyimu[1+ir]*=Get_ESi(ir)/4.0;
+    
+    return Tyrimu;
 }
 
 //============================================================================//
@@ -311,7 +311,7 @@ vector<double> rspectrum_builder::calc_spectrum(const vector<double> &yi, bool a
 
         xDI[ix]+=M[ix]*Tyrimu.back();
 
-        xDI[ix]/=Get_Norm(); // to remove units of the PCA vectors
+        xDI[ix]/=Get_I0(); // to remove units of the PCA vectors
     }
 
     return xDI;

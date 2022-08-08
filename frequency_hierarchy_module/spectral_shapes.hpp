@@ -117,7 +117,7 @@ public:
     string Get_dir(){ return datadir; }
     double x2nuGHz(double x){ return x/x0; }
     double nuGHz2x(double nuGHz){ return nuGHz*x0; }
-    double Get_Norm(){ return I0; }
+    double Get_I0(){ return I0; }
     
     int Get_nx(){ return nx; }
     int Get_rmax(){ return rmax; }
@@ -151,7 +151,6 @@ public:
     ~rdistortion_converter(){ yi2ri_matrix.clear(); }
 
     vector<double> convert(const vector<double> &yi);
-    vector<double> E_norm_convert(const vector<double> &yi);
 };
 
 //============================================================================//
