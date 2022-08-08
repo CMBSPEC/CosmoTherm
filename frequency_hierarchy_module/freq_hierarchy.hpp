@@ -19,7 +19,7 @@
 
 #include "Cosmos.h"
 #include "ODE_solver.h"
-#include "PCA-converter.hpp"
+#include "spectral_shapes.hpp"
 #include "Anisotropies.hpp"
 
 //============================================================================//
@@ -294,7 +294,7 @@ protected:
     ODE_solver::ODE_solver_accuracies tolerance{};
     int number_eqs;
     int num_jac{ 1 };
-    double tol_abs{ 1.0e-8 };
+    double tol_abs{ 1.0e-50 };
     double tol_rel{ 1.0e-4 };
 
     unordered_map<string, int> index_map{};
@@ -542,6 +542,13 @@ public:
 };
 
 //============================================================================//
+// Helper functions for observers
+vector<double> get_y_vec(const vector<double>&, const unordered_map<string, int>&, string, int);
+void output_spec_file(string, const vector<double>&, const vector<double>&, const vector<vector<double>>&);
+void output_state_file(string, const vector<string>&, const vector<vector<double>>&);
+void output_state_file(string, const vector<string>&, const vector<vector<double>>&, const vector<double>&);
+
+//============================================================================//
 // Observers for data analysis
 class FH_custom_output: public FH_Observer
 {
@@ -606,6 +613,7 @@ private:
     string fname;
 
     vector<string> header;
+    unordered_map<string, int> index_map;
     vector<vector<double>> data;
 
     void write_file();
@@ -620,6 +628,7 @@ class FH_final_state_observer: public FH_Observer
 {
 private:
     unordered_map<size_t, Freq_solver*> subjects;
+    unordered_map<size_t, double> solver_vals;
     unordered_map<size_t, vector<double>> final_states;
     unordered_map<string, int> index_map;
     string fname;
@@ -646,12 +655,8 @@ private:
 
     string fname;
 
-    // Helper function for writing all files
+    // Function for writing all files
     void write_files();
-    // Function for writing the background y_n_bg
-    void write_bg_spectrum_file();
-    // Function for writing the perturbed y_n_ell
-    void write_pert_spectrum_file(int);
 public:
     FH_full_spectrum_observer(Freq_solver* fs, const string& fname);
     ~FH_full_spectrum_observer();
@@ -663,16 +668,13 @@ class FH_final_spectrum_observer: public FH_Observer
 {
 private:
     unordered_map<size_t, Freq_solver*> subjects;
+    unordered_map<size_t, double> solver_vals;
     unordered_map<size_t, vector<double>> final_states;
     unordered_map<string, int> index_map;
     string fname;
 
-    // Helper function for writing all files
+    // Function for writing all files
     void write_files();
-    // Function for writing the background y_n_bg
-    void write_bg_spectrum_file();
-    // Function for writing the perturbed y_n_ell
-    void write_pert_spectrum_file(int);
 public:
     FH_final_spectrum_observer(const string& fname);
     ~FH_final_spectrum_observer();
@@ -744,7 +746,7 @@ void FH_final_k_macro(Parameters_from_initfile*, Cosmos*);
 
 void FH_batch_macro(Parameters_from_initfile*, Cosmos*);
 
-void FH_LOS_macro(Parameters_from_initfile*, Cosmos*);
+void FH_power_spectrum_macro(Parameters_from_initfile*, Cosmos*);
 
 //============================================================================//
 //============================================================================//

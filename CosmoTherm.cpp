@@ -919,7 +919,7 @@ int main(int narg, char *args[])
     else if(parameters.runmode=="Freq_hierarchy_power_spectrum")
     {
         parameters.FH.show();
-        FH_LOS_macro(&parameters, &cosmos);
+        FH_power_spectrum_macro(&parameters, &cosmos);
     }
 
     /*

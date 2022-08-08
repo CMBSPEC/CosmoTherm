@@ -480,7 +480,7 @@ void FH_sing_macro(Parameters_from_initfile* params, Cosmos* cosm)
     if (params->FH.spectrum_file)
         observers.push_back(new FH_full_spectrum_observer{solver, params->path + params->addname});
 
-    observers.push_back(new FH_LOS_mediator(cosm, params->FH.ksing, solver));
+    //observers.push_back(new FH_LOS_mediator(cosm, params->FH.ksing, solver));
 
     solver->solve_system(params->FH.zs, params->FH.ze, params->FH.zpts);
 
@@ -604,7 +604,7 @@ void FH_finalstate_macro(Parameters_from_initfile* params, Cosmos* cosm)
     FH_final_state_observer* final_state_recorder = (params->FH.state_file) ? new FH_final_state_observer{params->path + params->addname} : nullptr;
     FH_final_spectrum_observer* final_state_freq_recorder = (params->FH.spectrum_file) ? new FH_final_spectrum_observer{params->path + params->addname} : nullptr;
 
-    size_t pts { 128 };
+    size_t pts { 256 };
     vector<double> gauss_means(pts);
     init_xarr(1e7, 2e3, &gauss_means[0], pts, 1, 0);
 
@@ -627,8 +627,8 @@ void FH_finalstate_macro(Parameters_from_initfile* params, Cosmos* cosm)
     {
         // Generalise this? --> yes! JC
         solvers[i]->solve_system(gauss_means[i]*(1.0+6.0*params->FH.relative_width_heat),
-                                 gauss_means[i]*(1.0-6.0*params->FH.relative_width_heat), 5000);
-        solvers[i]->solve_system(gauss_means[i]*(1.0-6.0*params->FH.relative_width_heat), 250, 1000);
+                                 gauss_means[i]*(1.0-6.0*params->FH.relative_width_heat), 6000);
+        solvers[i]->solve_system(gauss_means[i]*(1.0-6.0*params->FH.relative_width_heat), 1, 2000);
     }
 
     for (size_t i{0}; i<pts; ++i) delete solvers[i];
@@ -638,7 +638,7 @@ void FH_finalstate_macro(Parameters_from_initfile* params, Cosmos* cosm)
     delete final_state_freq_recorder;
 }
 
-void FH_LOS_macro(Parameters_from_initfile* params, Cosmos* cosm)
+void FH_power_spectrum_macro(Parameters_from_initfile* params, Cosmos* cosm)
 {
     //========================================================================//
     cout << endl << "Initialising Bessel cache" << endl;
@@ -857,7 +857,7 @@ void FH_LOS_macro(Parameters_from_initfile* params, Cosmos* cosm)
 
     string fname{ params->path + "power_spectra/" + params->addname + ".cl" };
     ofstream ofile{ fname.c_str() };
-    if(!ofile) throw_error("FH_LOS_macro", "Unable to open output file " + fname, 1);
+    if(!ofile) throw_error("FH_power_spectrum_macro", "Unable to open output file " + fname, 1);
     ofile.precision(16);
     ofile  << left << setw(14) << setprecision(5) << "#ell" << " ";
 
