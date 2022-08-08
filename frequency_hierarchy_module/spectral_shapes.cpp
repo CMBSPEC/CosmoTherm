@@ -15,9 +15,10 @@
 #include "freq_hierarchy.hpp"
 
 // select default configuration for PCA setup
-//string PCA_DIR="./PCA-database/PCA_data_30_1000_15/";
-string PCA_DIR="./PCA-database/PCA_data_30_1000_1/";
-//string PCA_DIR="./PCA-database/PCA_data_5_1000_5/";
+string PCA_DIR="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_15/";
+//string PCA_DIR="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_1/";
+//string PCA_DIR="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_1_PIXIE/";
+//string PCA_DIR="frequency_hierarchy_module/PCA-database/PCA_data_5_1000_5/";
 
 //============================================================================//
 // Combinatorics

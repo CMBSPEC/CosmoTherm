@@ -12,7 +12,9 @@
 
 //============================================================================//
 // Helper functions for observers
-vector<double> get_y_vec(const vector<double>& vec, const unordered_map<string, int>& index_map, string addon, int z_offset)
+vector<double> get_y_vec(const vector<double>& vec,
+                         const unordered_map<string, int>& index_map,
+                         string addon, int z_offset)
 {
     vector<double> rval;
 
@@ -25,7 +27,9 @@ vector<double> get_y_vec(const vector<double>& vec, const unordered_map<string, 
     return rval;
 }
 
-void output_spec_file(string fname, const vector<double>& xs, const vector<double>& sup_vals, const vector<vector<double>>& data)
+void output_spec_file(string fname, const vector<double>& xs,
+                      const vector<double>& sup_vals,
+                      const vector<vector<double>>& data)
 {
     ofstream ofile;
     ofile.open(fname);
@@ -302,7 +306,7 @@ void FH_screen_update::update(size_t, const FH_events& event)
 
     else if (event == solver_start)
     {
-        cout << "Solver Started!" << endl;
+        cout << " Solver Started!" << endl;
         for (string str : subject->get_state_header())
             cout << left << setw(14) << setprecision(5) << str;
         cout << endl;
