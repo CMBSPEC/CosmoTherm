@@ -39,3 +39,12 @@ temp/Source.sources.z.adiabatic.w_Pol.fast.dat
 Tools/CSpack/libCSpack.a
 test.dat
 test_Hubble.dat
+frequency_hierarchy_module/Transfer-database/
+Greens-Data-Planck*
+frequency_hierarchy_module/Heating_ell_0-nopol-av.dat
+frequency_hierarchy_module/Heating_ell_0-nopol-tc.dat
+frequency_hierarchy_module/Heating_ell_0-nopol.dat
+frequency_hierarchy_module/Heating_ell_0.dat
+frequency_hierarchy_module/Heating_ell_1.dat
+frequency_hierarchy_module/Heating_ell_1_tc.dat
+frequency_hierarchy_module/matrices-v2.0.zip
