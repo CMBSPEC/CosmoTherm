@@ -13,7 +13,6 @@
 #include <functional>
 
 #include "routines.h"
-#include "PCA-converter.hpp"
 
 // ONLY USE THESE FOR N<=20. COULD OVERFLOW
 namespace combinatorics
@@ -124,11 +123,11 @@ public:
     int Get_rmax(){ return rmax; }
 
     // energies of modes
+    double Get_Ei(int i);
     double Get_EG(){ return Enorm[0]; }
     double Get_EY(){ return Enorm[1]; }
     double Get_EM(){ return Enorm.back(); }
     double Get_ESi(int i);
-    double Get_Ei(int i){ return Enorm[i]; }
 
     // access info
     vector<double> nuGHz, G, Y, M;
@@ -156,8 +155,8 @@ public:
 };
 
 //============================================================================//
-// get representation of distortion in terms of residual distortions. Function
-// returns array [x, DI_x] based on input T, y0, y1, …, yN, mu
+// get representation of distortion in terms of residual distortions.
+// Function returns array [x, DI_x] based on input T, y0, y1, …, yN, mu
 // [JC, 20.07.2022]
 //============================================================================//
 class rspectrum_builder : public rdistortion_converter, public spectrum_builder

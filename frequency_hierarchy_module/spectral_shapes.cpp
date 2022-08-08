@@ -203,6 +203,12 @@ void PCA_basis::init(string config_dir)
 //============================================================================//
 // Class functions
 //============================================================================//
+double PCA_basis::Get_Ei(int i)
+{
+    if(i>rmax || i<0) throw_error("PCA_basis::Get_Ei()", "mode not present", 1);
+    return Enorm[i];
+}
+
 double PCA_basis::Get_ESi(int i)
 {
     if(i>rmax || i<1) throw_error("PCA_basis::Get_ESi()", "mode not present", 1);
@@ -298,7 +304,7 @@ vector<double> rspectrum_builder::calc_spectrum(const vector<double> &yi, bool a
         if(add_G) xDI[ix]+=G[ix]*Tyrimu[0];
         xDI[ix]+=Y[ix]*Tyrimu[1];
 
-        for(int r=1; r<rmax; r++) xDI[ix]+=Get_Si(r, ix)*Tyrimu[1+r];
+        for(int r=1; r<=rmax; r++) xDI[ix]+=Get_Si(r, ix)*Tyrimu[1+r];
 
         xDI[ix]+=M[ix]*Tyrimu.back();
 
