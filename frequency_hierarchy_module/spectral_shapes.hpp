@@ -13,6 +13,7 @@
 #include <functional>
 
 #include "routines.h"
+#include "PCA-converter.hpp"
 
 // ONLY USE THESE FOR N<=20. COULD OVERFLOW
 namespace combinatorics
@@ -83,10 +84,62 @@ public:
 };
 
 //============================================================================//
-// convert computational variables (Theta, y0, y1, ..., yN, mu) to
-// residual distortion parameters (rmax=5) [JC, 20.07.2022]
+//
+// Functionality of PCA projections [JC, 08.08.2022]
+//
 //============================================================================//
-class rdistortion_converter
+
+//============================================================================//
+// Class to read PCA info
+//============================================================================//
+class PCA_basis
+{
+private:
+    const double T0 = 2.726;
+    const double I0 = 2.70216413*pow(T0/2.726, 3.0);
+    const double x0 = 0.017605339/(T0/2.726);
+    
+    string datadir;
+    
+    int nx, rmax;
+    vector<double> Enorm;
+    vector<double> nuConf;
+    
+    // PCA info
+    vector<vector<double>> PCA_vectors;
+
+public:
+
+    PCA_basis(){};
+    PCA_basis(string config_dir);
+    ~PCA_basis();
+    void init(string config_dir);
+
+    string Get_dir(){ return datadir; }
+    double x2nuGHz(double x){ return x/x0; }
+    double nuGHz2x(double nuGHz){ return nuGHz*x0; }
+    double Get_Norm(){ return I0; }
+    
+    int Get_nx(){ return nx; }
+    int Get_rmax(){ return rmax; }
+
+    // energies of modes
+    double Get_EG(){ return Enorm[0]; }
+    double Get_EY(){ return Enorm[1]; }
+    double Get_EM(){ return Enorm.back(); }
+    double Get_ESi(int i);
+    double Get_Ei(int i){ return Enorm[i]; }
+
+    // access info
+    vector<double> nuGHz, G, Y, M;
+    double Get_Si(int i, int ix);
+};
+
+//============================================================================//
+// convert computational variables (Theta, y0, y1, ..., yN, mu) to
+// residual distortion parameters up to rmax [JC, 20.07.2022]
+//============================================================================//
+class rdistortion_converter : public PCA_basis
 {
 private:
     int Nmax;
@@ -95,10 +148,11 @@ private:
 public:
 
     rdistortion_converter();
+    rdistortion_converter(string config_dir);
     ~rdistortion_converter(){ yi2ri_matrix.clear(); }
 
-    vector<double> convert(const vector<double>&);
-    vector<double> E_norm_convert(const vector<double>&);
+    vector<double> convert(const vector<double> &yi);
+    vector<double> E_norm_convert(const vector<double> &yi);
 };
 
 //============================================================================//
@@ -106,45 +160,22 @@ public:
 // returns array [x, DI_x] based on input T, y0, y1, …, yN, mu
 // [JC, 20.07.2022]
 //============================================================================//
-class rspectrum_builder: public spectrum_builder
+class rspectrum_builder : public rdistortion_converter, public spectrum_builder
 {
 private:
-    rdistortion_converter yi2ri;
     int rmax;
+    vector<double> calc_spectrum(const vector<double> &yi, bool add_G=1);
 
 public:
-    rspectrum_builder(int rmax_in=5): rmax{rmax_in} {};
+    rspectrum_builder(int rmax_in=5);
+    rspectrum_builder(string config_dir, int rmax_in=5);
     ~rspectrum_builder(){}
 
-    vector<double> get_Tyrimu(const vector<double>&);
+    vector<double> get_Tyrimu(const vector<double> &yi);
     vector<double> get_xvals();
-    vector<double> get_spectrum(const vector<double>&);
-    vector<double> get_spectrum_no_G(const vector<double>&);
-    string get_spectrum_label(){ return "r"s + to_string(rmax); }
-};
 
-//============================================================================//
-// New spectrum builder all from files
-//============================================================================//
-class new_rspectrum_builder: public spectrum_builder
-{
-private:
-    double numin, numax, dnu;
-    int rmax, n_nu;
-    vector<double> energy_norms;
-    vector<vector<double>> SED_vec;
-    vector<vector<double>> rot_mat;
-
-    void init(string);
-
-public:
-    new_rspectrum_builder(string folder_name): { init(folder_name); };
-    ~new_rspectrum_builder(){}
-
-    vector<double> get_Tyrimu(const vector<double>&);
-    vector<double> get_xvals();
-    vector<double> get_spectrum(const vector<double>&);
-    vector<double> get_spectrum_no_G(const vector<double>&);
+    vector<double> get_spectrum(const vector<double> &yi){ return calc_spectrum(yi, 1); };
+    vector<double> get_spectrum_no_G(const vector<double> &yi){ return calc_spectrum(yi, 0); };
     string get_spectrum_label(){ return "r"s + to_string(rmax); }
 };
 
