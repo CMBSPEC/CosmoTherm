@@ -139,7 +139,10 @@ public:
     double Get_ESi(int i);
 
     // access info
-    vector<double> nuGHz, G, Y, M;
+    vector<double> nuGHz, xvals;
+    vector<double> G, Y, M;
+    vector<double> Get_Si(int i);
+    
     double Get_Si(int ix, int i);
 };
 
@@ -183,6 +186,7 @@ public:
 
     vector<double> get_spectrum(const vector<double> &yi){ return calc_spectrum(yi, 1); };
     vector<double> get_spectrum_no_G(const vector<double> &yi){ return calc_spectrum(yi, 0); };
+    vector<double> get_r_representation(const vector<double> &xv, const vector<double> &DIx);
     string get_spectrum_label(){ return "r"s + to_string(rmax_eval); }
 };
 

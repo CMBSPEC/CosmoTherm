@@ -73,12 +73,16 @@ void output_spec_file(string fname,
     ofile << endl;
 
     // Write out data
+    //double T0=2.726;
+    //double I0=2.70216413*pow(T0/2.726, 3.0)*1.0e+8; // Jy/sr
+    double I0=1.0;
+    
     for (int ix=0; ix<(int)xs.size(); ix++)
     {
         ofile << xs[ix] << " ";
 
         for(int id=0; id<(int)data.size(); id++)
-            ofile << data[id][ix] << " ";
+            ofile << I0*data[id][ix] << " ";
         
         ofile << endl;
     }
@@ -557,13 +561,13 @@ void FH_full_spectrum_observer::write_files()
     
     vector<double> zvals(data.back()[0]); // only save last observation
 
+    yspectrum_builder y_builder;
     rspectrum_builder r0_builder(0);
     rspectrum_builder r1_builder(1);
     rspectrum_builder r2_builder(2);
     rspectrum_builder r3_builder(3);
     rspectrum_builder r5_builder(5);
     //rspectrum_builder r_builder;
-    yspectrum_builder y_builder;
     
     //vector<spectrum_builder*> builders = {&r_builder, &y_builder};
     vector<spectrum_builder*> builders = {&y_builder, &r0_builder, 
@@ -579,16 +583,31 @@ void FH_full_spectrum_observer::write_files()
         {
             string full_name = fname + "_"s + b->get_spectrum_label() + addon + ".spec"s;
             
-            vector<double> xs = b->get_xvals();
+            vector<double> xs = b->get_xvals(), DIx;
             vector<vector<double>> spectra;
+            
             vector<double> row=data.back(); // only save last observation
             //for (vector<double>& row : data)
             {
+                vector<double> yvec=get_y_vec(row, index_map, addon, 1);
+                
                 if (addon=="_bg")
-                    spectra.push_back(b->get_spectrum(get_y_vec(row, index_map, addon, 1)));
+                    DIx=b->get_spectrum(yvec);
                 else
-                    //spectra.push_back(b->get_spectrum_no_G(get_y_vec(row, index_map, addon, 1)));
-                    spectra.push_back(b->get_spectrum(get_y_vec(row, index_map, addon, 1)));
+                    //DIx=b->get_spectrum_no_G(yvec);
+                    DIx=b->get_spectrum(yvec);
+                
+                spectra.push_back(DIx);
+                
+                // check residual representation
+                //r0_builder.convert(yvec);
+                //r0_builder.get_r_representation(xs, DIx);
+
+                //r1_builder.convert(yvec);
+                //r1_builder.get_r_representation(xs, DIx);
+
+                //r2_builder.convert(yvec);
+                //r2_builder.get_r_representation(xs, DIx);
             }
             
             output_spec_file(full_name, xs, zvals, spectra);
@@ -684,7 +703,8 @@ void FH_final_spectrum_observer::write_files()
                 if (addon=="_bg")
                     spectra.push_back(b->get_spectrum(get_y_vec(row, index_map, addon, 1)));
                 else
-                    spectra.push_back(b->get_spectrum_no_G(get_y_vec(row, index_map, addon, 1)));
+                    //spectra.push_back(b->get_spectrum_no_G(get_y_vec(row, index_map, addon, 1)));
+                    spectra.push_back(b->get_spectrum(get_y_vec(row, index_map, addon, 1)));
             }
             
             output_spec_file(full_name, xs, vals, spectra);

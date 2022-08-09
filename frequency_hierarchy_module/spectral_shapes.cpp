@@ -9,6 +9,10 @@
 #include<vector>
 #include<functional>
 #include<unordered_map>
+#include <iostream>
+
+#include "ODE_solver_LA.h"
+#include "routines.h"
 
 #include "spectral_shapes.hpp"
 #include "global_variables.h"
@@ -21,6 +25,9 @@
 
 //string PCA_DIR="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_15_PIXIE/";
 string PCA_DIR="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_1_PIXIE/";
+
+using namespace std;
+using namespace ODE_solver_LA;
 
 //============================================================================//
 // Combinatorics
@@ -187,7 +194,8 @@ PCA_basis::~PCA_basis()
     Enorm.clear();
     nuConf.clear();
     PCA_vectors.clear();
-    nuGHz.clear(); G.clear(); Y.clear(); M.clear();
+    nuGHz.clear(); xvals.clear();
+    G.clear(); Y.clear(); M.clear();
 }
 
 void PCA_basis::init(string config_dir)
@@ -196,12 +204,10 @@ void PCA_basis::init(string config_dir)
     
     ifstream ifile((config_dir+"./PCA_Info.dat").c_str());
     string line;
-    double dum;
     
     getline(ifile, line); // header info
-    ifile >> dum; nuConf.push_back(dum);
-    ifile >> dum; nuConf.push_back(dum);
-    ifile >> dum; nuConf.push_back(dum);
+    nuConf.resize(3);
+    for(int k=0; k<3; k++) ifile >> nuConf[k];
     getline(ifile, line); // to reach end of line [for whatever reason...]
     
     getline(ifile, line); // header info
@@ -210,22 +216,39 @@ void PCA_basis::init(string config_dir)
     getline(ifile, line); // to reach end of line [for whatever reason...]
 
     getline(ifile, line); // header info
-    for(int r=0; r<rmax+3; r++){ ifile >> dum; Enorm.push_back(dum); }
+    Enorm.resize(rmax+3);
+    for(int k=0; k<rmax+3; k++){ ifile >> Enorm[k]; }
     getline(ifile, line); // to reach end of line [for whatever reason...]
 
     getline(ifile, line); // header info
+    nuGHz.resize(nx, 0.0); G=nuGHz; Y=nuGHz; M=nuGHz;
+    PCA_vectors.resize(rmax+1, nuGHz);
     for(int ix=0; ix<nx; ix++)
     {
-        ifile >> dum; nuGHz.push_back(dum);
-        ifile >> dum; G.push_back(dum);
-        ifile >> dum; Y.push_back(dum);
+        ifile >> nuGHz[ix];
+        ifile >> G[ix];
+        ifile >> Y[ix];
 
-        vector<double> vdum;
-        for(int r=0; r<rmax; r++){ ifile >> dum; vdum.push_back(dum); }
-        PCA_vectors.push_back(vdum);
+        for(int r=1; r<=rmax; r++)
+            ifile >> PCA_vectors[r][ix];
         
-        ifile >> dum; M.push_back(dum);
+        ifile >> M[ix];
     }
+    
+    // check orthogonality
+    for(int ir=1; ir<=rmax; ir++)
+    {
+        double a=dot(Get_Si(ir), G), b=dot(Get_Si(ir), Y), c=dot(Get_Si(ir), M);
+        if(sqrt(a*a+b*b+c*c)>1.0e-10)
+        {
+            cout << " PCA_basis::init: PCA orthogonality bad " << sqrt(a*a+b*b+c*c) << endl;
+            exit(1);
+        }
+    }
+    
+    // store x-values
+    xvals=nuGHz;
+    for(int ix=0; ix<Get_nx(); ix++) xvals[ix]=nuGHz2x(xvals[ix]);
 }
 
 //============================================================================//
@@ -243,13 +266,18 @@ double PCA_basis::Get_ESi(int i)
     return Enorm[1+i];
 }
 
+vector<double> PCA_basis::Get_Si(int i)
+{
+    if(i>rmax || i<1) throw_error("PCA_basis::Get_Si()", "mode not present", 1);
+    
+    return PCA_vectors[i];
+}
+
 double PCA_basis::Get_Si(int ix, int i)
 {
-    if(i>rmax || i <1) throw_error("PCA_basis::Get_Si()", "mode not present", 1);
     if(ix>=nx || ix<0) throw_error("PCA_basis::Get_Si()", "frequency out of range", 1);
     
-    // all Si vectors are normalized to 4.0 in Drho/rho
-    return PCA_vectors[ix][i] * 4.0/Get_ESi(i);
+    return Get_Si(i)[ix] * 4.0/Get_ESi(i);
 }
 
 //============================================================================//
@@ -273,17 +301,31 @@ rdistortion_converter::rdistortion_converter(string config_dir)
 //============================================================================//
 vector<double> rdistortion_converter::convert(const vector<double> &yi)
 {
+    bool show_result=0;
+    
     vector<double> Tyimu(3+Nmax, 0.0);
 
     // copy all entries of T, y0, y1, ..., yN, mu to full vector
     for(int k=0; k<(int)yi.size()-1; k++) Tyimu[k]=yi[k];
     Tyimu.back()=yi.back();
+    
+    // set incoming Theta==0 [this is the temperature term that we already are dealing with]
+    Tyimu[0]=0.0;
 
     // T, y, r1, r2, ..., r5, mu
     vector<double> Tyrimu=M_dot_V(yi2ri_matrix, Tyimu);
     
     // all Si vectors are re-normalized to 4.0 in Drho/rho
     for(int ir=1; ir<=Get_rmax(); ir++) Tyrimu[1+ir]*=Get_ESi(ir)/4.0;
+    
+    if(show_result)
+    {
+        for(int k=0; k<(int)yi.size(); k++) cout << yi[k] << " ";
+        cout << yi.size() << endl;
+
+        for(int k=0; k<(int)Tyrimu.size(); k++) cout << Tyrimu[k] << " ";
+        cout << endl;
+    }
     
     return Tyrimu;
 }
@@ -311,11 +353,7 @@ vector<double> rspectrum_builder::get_Tyrimu(const vector<double> &yi)
 
 vector<double> rspectrum_builder::get_xvals()
 {
-    vector<double> rval;
-    for(int k=0; k<Get_nx(); k++)
-        rval.push_back( nuGHz2x(nuGHz[k]) );
-    
-    return rval;
+    return xvals;
 }
 
 vector<double> rspectrum_builder::calc_spectrum(const vector<double> &yi, bool add_G)
@@ -335,6 +373,73 @@ vector<double> rspectrum_builder::calc_spectrum(const vector<double> &yi, bool a
         for(int r=1; r<=rmax_eval; r++) xDI[ix]+=Get_Si(ix, r)*Tyrimu[1+r];
 
         xDI[ix]+=M[ix]*Tyrimu.back();
+
+        xDI[ix]/=Get_I0(); // to remove units of the PCA vectors
+    }
+
+    return xDI;
+}
+
+vector<double> rspectrum_builder::get_r_representation(const vector<double> &xv,
+                                                       const vector<double> &DIx)
+{
+    bool show_projections=0;
+
+    vector<double> xvals=get_xvals();
+    
+    if(xv[0]>xvals[0] || xv.back()<xvals.back())
+        throw_error("rspectrum_builder::get_r_representation", "not in x-range", 1);
+    
+    // interpolate solution onto basis frequencies
+    vector<double> Ixvals=xvals;
+    int istart=0, npol=5;
+    double y, dy;
+    
+    for(int ix=0; ix<(int)xvals.size(); ix++)
+    {
+        polint_JC(&xv[0], &DIx[0], (int)DIx.size(), xvals[ix], istart, npol, &y, &dy);
+        Ixvals[ix]=Get_I0()*y; // convert to same units as G, Y, M and Si
+    }
+    
+    // compute projections onto G, Y and M
+    double A11=dot(G, G), A12=dot(G, Y), A13=dot(G, M);
+    double A22=dot(Y, Y), A23=dot(Y, M);
+    double A33=dot(M, M);
+    
+    ODE_solver_matrix Mat;
+    Mat.save_info(3, 0, 0, A11); Mat.save_info(3, 1, 0, A12); Mat.save_info(3, 2, 0, A13);
+    Mat.save_info(3, 0, 1, A12); Mat.save_info(3, 1, 1, A22); Mat.save_info(3, 2, 1, A23);
+    Mat.save_info(3, 0, 2, A13); Mat.save_info(3, 1, 2, A23); Mat.save_info(3, 2, 2, A33);
+    //Mat.show_whole_matrix();
+    
+    vector<double> b{dot(G, Ixvals), dot(Y, Ixvals), dot(M, Ixvals)};
+    vector<double> sol(3);
+    
+    ODE_Solver_Solve_LA_system_Gaussian(Mat, b, sol);
+    
+    if(show_projections)
+        cout << " rspectrum_builder::get_r_representation: " << sol[0] << " " << sol[1] << " ";
+    
+    // compute ri projections
+    vector<double> r(rmax_eval+1);
+    for(int ir=1; ir<=rmax_eval; ir++)
+    {
+        r[ir]=dot(Get_Si(ir), Ixvals)/dot(Get_Si(ir), Get_Si(ir)) * Get_ESi(ir)/4.0;
+        if(show_projections) cout << r[ir] << " ";
+    }
+    if(show_projections) cout << sol[2] << endl << endl;
+    
+    // compute spectrum for output
+    vector<double> xDI(Get_nx(), 0.0);
+
+    for(int ix=0; ix<Get_nx(); ix++)
+    {
+        xDI[ix]+=G[ix]*sol[0];
+        xDI[ix]+=Y[ix]*sol[1];
+
+        for(int ir=1; ir<=rmax_eval; ir++) xDI[ix]+=Get_Si(ix, ir)*r[ir];
+
+        xDI[ix]+=M[ix]*sol[2];
 
         xDI[ix]/=Get_I0(); // to remove units of the PCA vectors
     }
