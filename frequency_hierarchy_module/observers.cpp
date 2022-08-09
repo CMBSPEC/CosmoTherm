@@ -302,11 +302,11 @@ FH_screen_update::~FH_screen_update()
 void FH_screen_update::update(size_t, const FH_events& event)
 {
     if (event == solver_finished)
-        cout << "Solver finished!" << endl;
+        cout << " Solver finished!" << endl;
 
     else if (event == solver_start)
     {
-        cout << " Solver Started!" << endl;
+        cout << " Solver started!" << endl;
         for (string str : subject->get_state_header())
             cout << left << setw(14) << setprecision(5) << str;
         cout << endl;

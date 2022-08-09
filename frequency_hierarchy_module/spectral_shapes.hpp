@@ -170,7 +170,7 @@ public:
 class rspectrum_builder : public rdistortion_converter, public spectrum_builder
 {
 private:
-    int rmax;
+    int rmax_eval;
     vector<double> calc_spectrum(const vector<double> &yi, bool add_G=1);
 
 public:
@@ -183,7 +183,7 @@ public:
 
     vector<double> get_spectrum(const vector<double> &yi){ return calc_spectrum(yi, 1); };
     vector<double> get_spectrum_no_G(const vector<double> &yi){ return calc_spectrum(yi, 0); };
-    string get_spectrum_label(){ return "r"s + to_string(rmax); }
+    string get_spectrum_label(){ return "r"s + to_string(rmax_eval); }
 };
 
 //============================================================================//

@@ -16,10 +16,10 @@
 
 // select default configuration for PCA setup
 //string PCA_DIR="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_15/";
-string PCA_DIR="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_1/";
+//string PCA_DIR="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_1/";
 //string PCA_DIR="frequency_hierarchy_module/PCA-database/PCA_data_5_1000_5/";
 
-//string PCA_DIR="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_15_PIXIE/";
+string PCA_DIR="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_15_PIXIE/";
 //string PCA_DIR="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_1_PIXIE/";
 
 //============================================================================//
@@ -195,22 +195,25 @@ void PCA_basis::init(string config_dir)
     datadir=config_dir;
     
     ifstream ifile((config_dir+"./PCA_Info.dat").c_str());
-    string str;
+    string line;
     double dum;
     
-    ifile >> str;
+    getline(ifile, line); // header info
     ifile >> dum; nuConf.push_back(dum);
     ifile >> dum; nuConf.push_back(dum);
     ifile >> dum; nuConf.push_back(dum);
-
-    ifile >> str;
+    getline(ifile, line); // to reach end of line [for whatever reason...]
+    
+    getline(ifile, line); // header info
     ifile >> rmax;
     ifile >> nx;
+    getline(ifile, line); // to reach end of line [for whatever reason...]
 
-    ifile >> str;
+    getline(ifile, line); // header info
     for(int r=0; r<rmax+3; r++){ ifile >> dum; Enorm.push_back(dum); }
+    getline(ifile, line); // to reach end of line [for whatever reason...]
 
-    ifile >> str;
+    getline(ifile, line); // header info
     for(int ix=0; ix<nx; ix++)
     {
         ifile >> dum; nuGHz.push_back(dum);
@@ -291,12 +294,12 @@ vector<double> rdistortion_converter::convert(const vector<double> &yi)
 // [JC, 20.07.2022]
 //============================================================================//
 rspectrum_builder::rspectrum_builder(int rmax_in)
-: rspectrum_builder(PCA_DIR)
-{ rmax=rmax_in; }
+: rspectrum_builder(PCA_DIR, rmax_in)
+{}
 
 rspectrum_builder::rspectrum_builder(string config_dir, int rmax_in)
 : rdistortion_converter(config_dir)
-{ rmax=rmax_in; }
+{ rmax_eval=rmax_in; }
 
 //============================================================================//
 // member functions
@@ -317,8 +320,8 @@ vector<double> rspectrum_builder::get_xvals()
 
 vector<double> rspectrum_builder::calc_spectrum(const vector<double> &yi, bool add_G)
 {
-    if(rmax>Get_rmax()) throw_error("rspectrum_builder::calc_spectrum",
-                                    "choose rmax<="+int_to_string(Get_rmax()), 1);
+    if(rmax_eval>Get_rmax()) throw_error("rspectrum_builder::calc_spectrum",
+                                         "choose rmax_eval<="+int_to_string(Get_rmax()), 1);
 
     vector<double> Tyrimu=convert(yi);
 
@@ -329,7 +332,7 @@ vector<double> rspectrum_builder::calc_spectrum(const vector<double> &yi, bool a
         if(add_G) xDI[ix]+=G[ix]*Tyrimu[0];
         xDI[ix]+=Y[ix]*Tyrimu[1];
 
-        for(int r=1; r<=rmax; r++) xDI[ix]+=Get_Si(r, ix)*Tyrimu[1+r];
+        for(int r=1; r<=rmax_eval; r++) xDI[ix]+=Get_Si(r, ix)*Tyrimu[1+r];
 
         xDI[ix]+=M[ix]*Tyrimu.back();
 
