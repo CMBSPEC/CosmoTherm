@@ -82,6 +82,7 @@ long int combinatorics::eulerian(long int n, long int m)
 //============================================================================//
 double spectra::bb_moment(double x, int k)
 {
+    // TODO: use numerically stable function for 1.0-exp(-x)
     return pow(-x, (double)k)*exp(-x)/pow(1.0-exp(-x), (double)k+1.0);
 }
 
@@ -99,11 +100,14 @@ double spectra::xm_dxm_nbb(double x, int k)
 double spectra::diff_N_boost_M_bb(double x, int N, int M)
 {
     double rval{0.0};
+    vector<double> xmdxmnbb(2*N+M+1, 0.0);
+    for(int ell=2*N+M; ell>=1; ell--) xmdxmnbb[ell]=xm_dxm_nbb(x, ell);
+    
     for (int k{0}; k<=N; k++)
     {
         double temp{0.0};
         for (int ell{2*N+M-k}; ell>=1; ell--)
-            temp += (double)combinatorics::stirlingS2(2*N-k+M, ell)*xm_dxm_nbb(x, ell);
+            temp += (double)combinatorics::stirlingS2(2*N-k+M, ell)*xmdxmnbb[ell];
         rval += (double)combinatorics::nCr(N, k)*pow(3.0, (double)k)*temp;
     }
     return rval;
@@ -111,38 +115,56 @@ double spectra::diff_N_boost_M_bb(double x, int N, int M)
 
 double spectra::OM(double x)
 {
-    return exp(x)*x*(PI*PI * (1.0 + exp(x)*(-1.0+x) + x) - 18.0*(1.0+exp(x))*FH_constants::Zeta3)/18.0/pow(exp(x)-1.0, 3.0)/FH_constants::Zeta3;
+    // TODO: rewrite in numerically stable way [exp(x) --> exp(-x)]
+    return exp(x)*x*(PI*PI * (1.0 + exp(x)*(-1.0+x) + x)
+                     - 18.0*(1.0+exp(x))*FH_constants::Zeta3)
+                      /18.0/pow(exp(x)-1.0, 3.0)/FH_constants::Zeta3;
 }
 
 //============================================================================//
 //============================================================================//
-
-vector<double> yspectrum_builder::get_spectrum(const vector<double> &yi)
+yspectrum_builder::yspectrum_builder()
 {
-    vector<double> rval(npts, 0.0);
+    init_xarr(xmin, xmax, xvals, npts, 1, 0);
+    
+    Gx.resize(npts); Mx.resize(npts);
+    Ykx.resize(16, vector<double>(npts));
 
-    for (int i=0; i<npts; ++i)
+    for(int ix=0; ix<npts; ix++)
     {
-        rval[i] += yi[0]*pow(xvals[i], 3.0)*spectra::G(xvals[i]);
-        rval[i] += yi[1]*pow(xvals[i], 3.0)*spectra::Ysz(xvals[i]);
-        for (size_t j=2; j<yi.size()-1; ++j)
-            rval[i] += yi[j]*pow(xvals[i], 3.0)*spectra::Yn(xvals[i], j-1);
-        rval[i] += yi.back()*pow(xvals[i], 3.0)*spectra::M(xvals[i]);
+        double x3=pow(xvals[ix], 3.0);
+        
+        Gx[ix]=x3*spectra::G(xvals[ix]);
+        Mx[ix]=x3*spectra::M(xvals[ix]);
+        
+        for(int ik=0; ik<=15; ik++)
+            Ykx[ik][ix]=x3*spectra::Yn(xvals[ix], ik);
     }
-
-    return rval;
 }
 
-vector<double> yspectrum_builder::get_spectrum_no_G(const vector<double> &yi)
+yspectrum_builder::~yspectrum_builder()
 {
-    vector<double> rval(npts, 0.0);
+    xvals.clear();
+    Gx.clear(); Mx.clear();
+    Ykx.clear();
+}
 
+vector<double> yspectrum_builder::calc_spectrum(const vector<double> &yi, bool add_G)
+{
+    int ymax=yi.size()-3;
+    if(ymax>15 || ymax<0)
+        throw_error("yspectrum_builder::get_spectrum", "ymax>15 || ymax<0", 1);
+
+    vector<double> rval(npts, 0.0);
+    
     for (int i=0; i<npts; ++i)
     {
-        rval[i] += yi[1]*pow(xvals[i], 3.0)*spectra::Ysz(xvals[i]);
-        for (size_t j=2; j<yi.size()-1; ++j)
-            rval[i] += yi[j]*pow(xvals[i], 3.0)*spectra::Yn(xvals[i], j-1);
-        rval[i] += yi.back()*pow(xvals[i], 3.0)*spectra::M(xvals[i]);
+        if(add_G) rval[i] += yi[0]*Gx[i];
+
+        for (int j=0; j<=ymax; ++j)
+            rval[i] += yi[1+j]*Ykx[j][i];
+
+        rval[i] += yi.back()*Mx[i];
     }
 
     return rval;

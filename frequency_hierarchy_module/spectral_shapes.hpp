@@ -30,9 +30,12 @@ namespace spectra
 
     inline double Yn(double x, int n) { return diff_N_boost_M_bb(x, 1, n)/pow(-4.0, n); }
 
+    // TODO: rewrite in numerically stable way [exp(x) --> exp(-x)]
     inline double bb(double x){ return 1.0/(exp(x)-1.0); }
     inline double G(double x){ return x*exp(x)/pow(exp(x)-1.0, 2.0); }
     inline double Ysz(double x){ return G(x)*(x*(exp(x)+1.0)/(exp(x)-1.0) - 4.0); }
+
+    inline double Y0(double x){ return Ysz(x); }
     inline double Y1(double x){ return Yn(x, 1); }
     inline double Y2(double x){ return Yn(x, 2); }
     inline double Y3(double x){ return Yn(x, 3); }
@@ -48,7 +51,8 @@ namespace spectra
     inline double Y13(double x){ return Yn(x, 13); }
     inline double Y14(double x){ return Yn(x, 14); }
     inline double Y15(double x){ return Yn(x, 15); }
-    inline double M(double x){ return G(x)*(0.4561 - 1.0/x); } // TODO higher precision parameter
+
+    inline double M(double x){ return G(x)*(0.45614425920673529191 - 1.0/x); }
     double OM(double x);
 }
 
@@ -71,14 +75,19 @@ private:
     int npts = 250;
 
     vector<double> xvals;
+    vector<double> Gx, Mx;
+    vector<vector<double>> Ykx; // Y==Y0
+
+    vector<double> calc_spectrum(const vector<double> &yi, bool add_G=1);
 
 public:
-    yspectrum_builder(){ init_xarr(xmin, xmax, xvals, npts, 1, 0); }
-    ~yspectrum_builder(){ xvals.clear(); }
+    yspectrum_builder();
+    ~yspectrum_builder();
 
     vector<double> get_xvals(){ return xvals; }
-    vector<double> get_spectrum(const vector<double>&);
-    vector<double> get_spectrum_no_G(const vector<double>&);
+
+    vector<double> get_spectrum(const vector<double> &yi){ return calc_spectrum(yi, 1); };
+    vector<double> get_spectrum_no_G(const vector<double> &yi){ return calc_spectrum(yi, 0); };
     string get_spectrum_label(){ return "y"s; }
 };
 

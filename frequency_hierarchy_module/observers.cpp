@@ -615,7 +615,9 @@ void FH_final_spectrum_observer::write_files()
     rspectrum_builder r4_builder(4);
     rspectrum_builder r5_builder(5);
     yspectrum_builder y_builder;
-    vector<spectrum_builder*> builders = {&r1_builder, &r2_builder, &r3_builder, &r4_builder, &r5_builder, &y_builder};
+    vector<spectrum_builder*> builders = {&r1_builder, &r2_builder,
+                                          &r3_builder, &r4_builder,
+                                          &r5_builder, &y_builder};
 
     for (string addon : {"_bg", "_0", "_1", "_2", "_3", "_4", "_5"})
     {
