@@ -19,8 +19,8 @@
 //string PCA_DIR="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_1/";
 //string PCA_DIR="frequency_hierarchy_module/PCA-database/PCA_data_5_1000_5/";
 
-string PCA_DIR="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_15_PIXIE/";
-//string PCA_DIR="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_1_PIXIE/";
+//string PCA_DIR="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_15_PIXIE/";
+string PCA_DIR="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_1_PIXIE/";
 
 //============================================================================//
 // Combinatorics
@@ -243,13 +243,13 @@ double PCA_basis::Get_ESi(int i)
     return Enorm[1+i];
 }
 
-double PCA_basis::Get_Si(int i, int ix)
+double PCA_basis::Get_Si(int ix, int i)
 {
     if(i>rmax || i <1) throw_error("PCA_basis::Get_Si()", "mode not present", 1);
     if(ix>=nx || ix<0) throw_error("PCA_basis::Get_Si()", "frequency out of range", 1);
     
     // all Si vectors are normalized to 4.0 in Drho/rho
-    return PCA_vectors[i][ix] * 4.0/Get_ESi(i);
+    return PCA_vectors[ix][i] * 4.0/Get_ESi(i);
 }
 
 //============================================================================//
@@ -283,7 +283,7 @@ vector<double> rdistortion_converter::convert(const vector<double> &yi)
     vector<double> Tyrimu=M_dot_V(yi2ri_matrix, Tyimu);
     
     // all Si vectors are re-normalized to 4.0 in Drho/rho
-    for(int ir=1; ir<=Get_rmax(); ir++) Tyimu[1+ir]*=Get_ESi(ir)/4.0;
+    for(int ir=1; ir<=Get_rmax(); ir++) Tyrimu[1+ir]*=Get_ESi(ir)/4.0;
     
     return Tyrimu;
 }
@@ -332,7 +332,7 @@ vector<double> rspectrum_builder::calc_spectrum(const vector<double> &yi, bool a
         if(add_G) xDI[ix]+=G[ix]*Tyrimu[0];
         xDI[ix]+=Y[ix]*Tyrimu[1];
 
-        for(int r=1; r<=rmax_eval; r++) xDI[ix]+=Get_Si(r, ix)*Tyrimu[1+r];
+        for(int r=1; r<=rmax_eval; r++) xDI[ix]+=Get_Si(ix, r)*Tyrimu[1+r];
 
         xDI[ix]+=M[ix]*Tyrimu.back();
 

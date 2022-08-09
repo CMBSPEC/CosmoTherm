@@ -481,8 +481,8 @@ void FH_sing_macro(Parameters_from_initfile* params, Cosmos* cosm)
         observers.push_back(new FH_full_state_observer{solver, params->path + params->addname + label});
 
     if (params->FH.spectrum_file)
-        //observers.push_back(new FH_full_spectrum_observer{solver, params->path + params->addname + label});
-        observers.push_back(new FH_final_spectrum_observer{params->path + params->addname + label});
+        observers.push_back(new FH_full_spectrum_observer{solver, params->path + params->addname + label});
+        //observers.push_back(new FH_final_spectrum_observer{params->path + params->addname + label});
 
     //observers.push_back(new FH_LOS_mediator(cosm, params->FH.ksing, solver));
 

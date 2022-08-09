@@ -657,6 +657,7 @@ private:
 
     // Function for writing all files
     void write_files();
+    
 public:
     FH_full_spectrum_observer(Freq_solver* fs, const string& fname);
     ~FH_full_spectrum_observer();
@@ -675,6 +676,7 @@ private:
 
     // Function for writing all files
     void write_files();
+    
 public:
     FH_final_spectrum_observer(const string& fname);
     ~FH_final_spectrum_observer();

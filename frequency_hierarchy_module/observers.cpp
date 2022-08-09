@@ -27,13 +27,13 @@ vector<double> get_y_vec(const vector<double>& vec,
     return rval;
 }
 
-void output_spec_file(string fname, const vector<double>& xs,
-                      const vector<double>& sup_vals,
-                      const vector<vector<double>>& data)
+void output_spec_file_TK(string fname, const vector<double>& xs,
+                         const vector<double>& sup_vals,
+                         const vector<vector<double>>& data)
 {
     ofstream ofile;
     ofile.open(fname);
-    if(!ofile) throw_error("output_spec_file", "Unable to open output file " + fname, 1);
+    if(!ofile) throw_error("output_spec_file_TK", "Unable to open output file " + fname, 1);
     ofile.precision(16);
 
     ofile << "#";
@@ -51,6 +51,35 @@ void output_spec_file(string fname, const vector<double>& xs,
     {
         for (const double& val : row )
             ofile << left << setw(12) << setprecision(6) << val << " ";
+        ofile << endl;
+    }
+
+    ofile.close();
+}
+
+void output_spec_file(string fname,
+                      const vector<double>& xs,
+                      const vector<double>& sup_vals,
+                      const vector<vector<double>>& data)
+{
+    ofstream ofile;
+    ofile.open(fname);
+    if(!ofile) throw_error("output_spec_file", "Unable to open output file " + fname, 1);
+    ofile.precision(16);
+
+    ofile << "# redshifts ";
+    for (const double& val : sup_vals)
+        ofile << val << " ";
+    ofile << endl;
+
+    // Write out data
+    for (int ix=0; ix<(int)xs.size(); ix++)
+    {
+        ofile << xs[ix] << " ";
+
+        for(int id=0; id<(int)data.size(); id++)
+            ofile << data[id][ix] << " ";
+        
         ofile << endl;
     }
 
@@ -523,13 +552,23 @@ void FH_full_spectrum_observer::update(size_t subject_id, const FH_events& event
 void FH_full_spectrum_observer::write_files()
 {
     // Extract and sort data
-    vector<double> zvals;
-    for (const vector<double>& row : data)
-        zvals.push_back(row[0]);
+    //vector<double> zvals;
+    //for (const vector<double>& row : data) zvals.push_back(row[0]);
+    
+    vector<double> zvals(data.back()[0]); // only save last observation
 
-    rspectrum_builder r_builder;
+    rspectrum_builder r0_builder(0);
+    rspectrum_builder r1_builder(1);
+    rspectrum_builder r2_builder(2);
+    rspectrum_builder r3_builder(3);
+    rspectrum_builder r5_builder(5);
+    //rspectrum_builder r_builder;
     yspectrum_builder y_builder;
-    vector<spectrum_builder*> builders = {&r_builder, &y_builder};
+    
+    //vector<spectrum_builder*> builders = {&r_builder, &y_builder};
+    vector<spectrum_builder*> builders = {&y_builder, &r0_builder, 
+                                          &r1_builder, &r2_builder,
+                                          &r3_builder, &r5_builder};
 
     for (string addon : {"_bg", "_0", "_1", "_2", "_3", "_4", "_5"})
     {
@@ -539,15 +578,19 @@ void FH_full_spectrum_observer::write_files()
         for (spectrum_builder* b : builders)
         {
             string full_name = fname + "_"s + b->get_spectrum_label() + addon + ".spec"s;
+            
             vector<double> xs = b->get_xvals();
             vector<vector<double>> spectra;
-            for (vector<double>& row : data)
+            vector<double> row=data.back(); // only save last observation
+            //for (vector<double>& row : data)
             {
                 if (addon=="_bg")
                     spectra.push_back(b->get_spectrum(get_y_vec(row, index_map, addon, 1)));
                 else
-                    spectra.push_back(b->get_spectrum_no_G(get_y_vec(row, index_map, addon, 1)));
+                    //spectra.push_back(b->get_spectrum_no_G(get_y_vec(row, index_map, addon, 1)));
+                    spectra.push_back(b->get_spectrum(get_y_vec(row, index_map, addon, 1)));
             }
+            
             output_spec_file(full_name, xs, zvals, spectra);
         }
     }
@@ -598,7 +641,9 @@ void FH_final_spectrum_observer::write_files()
     vector<size_t> IDs;
     for (const auto& ID_v : solver_vals)
         IDs.push_back(ID_v.first);
-    sort(IDs.begin(), IDs.end(), [this](const size_t& a, const size_t& b){ return solver_vals[a] < solver_vals[b]; } );
+    
+    sort(IDs.begin(), IDs.end(),
+         [this](const size_t& a, const size_t& b){ return solver_vals[a] < solver_vals[b]; });
 
     // Extract and sort data
     vector<double> vals;
@@ -624,9 +669,14 @@ void FH_final_spectrum_observer::write_files()
         if (!is_in("theta"s + addon, index_map))
             continue;
 
+        cout << " here " << endl;
+
         for (spectrum_builder* b : builders)
         {
             string full_name = fname + "_"s + b->get_spectrum_label() + addon + ".spec"s;
+            
+            cout << full_name << endl;
+            
             vector<double> xs = b->get_xvals();
             vector<vector<double>> spectra;
             for (vector<double>& row : data)
@@ -636,6 +686,7 @@ void FH_final_spectrum_observer::write_files()
                 else
                     spectra.push_back(b->get_spectrum_no_G(get_y_vec(row, index_map, addon, 1)));
             }
+            
             output_spec_file(full_name, xs, vals, spectra);
         }
     }

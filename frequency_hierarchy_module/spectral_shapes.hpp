@@ -140,7 +140,7 @@ public:
 
     // access info
     vector<double> nuGHz, G, Y, M;
-    double Get_Si(int i, int ix);
+    double Get_Si(int ix, int i);
 };
 
 //============================================================================//
