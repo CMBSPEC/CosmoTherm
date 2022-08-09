@@ -434,7 +434,8 @@ FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm, doubl
 
     if (params->FH.ode_def == "aniso_system")
     {
-        aniso_system* rval = new aniso_system{cosm, k_in, params->FH.ell_max_neutrino, params->FH.ell_max_theta};
+        aniso_system* rval = new aniso_system{cosm, k_in,
+                                              params->FH.ell_max_neutrino, params->FH.ell_max_theta};
         rval->set_adiabatic(params->FH.zs);
         return rval;
     }
@@ -480,7 +481,8 @@ void FH_sing_macro(Parameters_from_initfile* params, Cosmos* cosm)
         observers.push_back(new FH_full_state_observer{solver, params->path + params->addname + label});
 
     if (params->FH.spectrum_file)
-        observers.push_back(new FH_full_spectrum_observer{solver, params->path + params->addname});
+        //observers.push_back(new FH_full_spectrum_observer{solver, params->path + params->addname + label});
+        observers.push_back(new FH_final_spectrum_observer{params->path + params->addname + label});
 
     //observers.push_back(new FH_LOS_mediator(cosm, params->FH.ksing, solver));
 
