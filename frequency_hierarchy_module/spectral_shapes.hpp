@@ -9,6 +9,7 @@
 
 #include <cmath>
 #include <vector>
+#include <string>
 #include <algorithm>
 #include <functional>
 
@@ -104,7 +105,7 @@ class PCA_basis
 {
 private:
     const double T0 = 2.726;
-    const double I0 = 2.70216413*pow(T0/2.726, 3.0);
+    const double I0 = 2.70216413*pow(T0/2.726, 3.0); // 10^-8 Jy/sr
     const double x0 = 0.017605339/(T0/2.726);
     
     string datadir;
@@ -144,6 +145,8 @@ public:
     vector<double> Get_Si(int i);
     
     double Get_Si(int ix, int i);
+    
+    void output_spectra(string fname);
 };
 
 //============================================================================//

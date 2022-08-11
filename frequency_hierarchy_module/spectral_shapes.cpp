@@ -249,6 +249,8 @@ void PCA_basis::init(string config_dir)
     // store x-values
     xvals=nuGHz;
     for(int ix=0; ix<Get_nx(); ix++) xvals[ix]=nuGHz2x(xvals[ix]);
+    
+    output_spectra("./PCA_spectra.dat");
 }
 
 //============================================================================//
@@ -280,6 +282,27 @@ double PCA_basis::Get_Si(int ix, int i)
     return Get_Si(i)[ix] * 4.0/Get_ESi(i);
 }
 
+void PCA_basis::output_spectra(string fname)
+{
+    ofstream ofile(fname.c_str());
+    ofile.precision(16);
+    
+    double fac=270.216413/1.0e+3 *pow(2.726/2.726, 3.0) / Get_I0(); // to convert to GJy/sr
+    
+    for(int ix=0; ix<nx; ix++)
+    {
+        ofile << xvals[ix] << " " << nuGHz[ix] << " "
+              << fac*G[ix] << " " << fac*Y[ix] << " " << fac*M[ix] << " ";
+        
+        for(int ir=1; ir<=rmax; ir++)
+            ofile << fac*Get_Si(ix, ir) << " ";
+        
+        ofile << endl;
+    }
+    
+    ofile.close();
+}
+
 //============================================================================//
 // convert computational variables (Theta, y0, y1, ..., yN, mu) to
 // residual distortion parameters up to rmax [JC, 20.07.2022]
@@ -301,7 +324,7 @@ rdistortion_converter::rdistortion_converter(string config_dir)
 //============================================================================//
 vector<double> rdistortion_converter::convert(const vector<double> &yi)
 {
-    bool show_result=0;
+    bool show_result=1;
     
     vector<double> Tyimu(3+Nmax, 0.0);
 
@@ -325,6 +348,10 @@ vector<double> rdistortion_converter::convert(const vector<double> &yi)
 
         for(int k=0; k<(int)Tyrimu.size(); k++) cout << Tyrimu[k] << " ";
         cout << endl;
+        
+        cout << " Theta: " << yi[0] << " <--> " << Tyrimu[0] << endl;
+        cout << " y    : " << yi[1] << " <--> " << Tyrimu[1] << endl;
+        cout << " mu   : " << yi.back() << " <--> " << Tyrimu.back() << endl;
     }
     
     return Tyrimu;
