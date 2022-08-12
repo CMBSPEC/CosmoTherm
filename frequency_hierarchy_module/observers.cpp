@@ -574,8 +574,8 @@ void FH_full_spectrum_observer::write_files()
                                           &r1_builder, &r2_builder,
                                           &r3_builder, &r5_builder};
 
-    //for (string addon : {"_bg", "_0", "_1", "_2", "_3", "_4", "_5"})
-    for (string addon : {"_bg"})
+    for (string addon : {"_bg", "_0", "_1", "_2", "_3", "_4", "_5"})
+    //for (string addon : {"_bg"})
     {
         if (!is_in("theta"s + addon, index_map))
             continue;

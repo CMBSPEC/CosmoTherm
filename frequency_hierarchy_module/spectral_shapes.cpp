@@ -325,7 +325,7 @@ rdistortion_converter::rdistortion_converter(string config_dir)
 //============================================================================//
 vector<double> rdistortion_converter::convert(const vector<double> &yi)
 {
-    bool show_result=1;
+    bool show_result=0;
     
     vector<double> Tyimu(3+Nmax, 0.0);
 
