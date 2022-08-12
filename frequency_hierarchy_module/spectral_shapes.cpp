@@ -21,10 +21,11 @@
 // select default configuration for PCA setup
 //string PCA_DIR="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_15/";
 //string PCA_DIR="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_1/";
+string PCA_DIR="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_1_G/";
 //string PCA_DIR="frequency_hierarchy_module/PCA-database/PCA_data_5_1000_5/";
 
 //string PCA_DIR="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_15_PIXIE/";
-string PCA_DIR="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_1_PIXIE/";
+//string PCA_DIR="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_1_PIXIE/";
 
 using namespace std;
 using namespace ODE_solver_LA;
@@ -235,16 +236,16 @@ void PCA_basis::init(string config_dir)
         ifile >> M[ix];
     }
     
-    // check orthogonality
-    for(int ir=1; ir<=rmax; ir++)
-    {
-        double a=dot(Get_Si(ir), G), b=dot(Get_Si(ir), Y), c=dot(Get_Si(ir), M);
-        if(sqrt(a*a+b*b+c*c)>1.0e-10)
-        {
-            cout << " PCA_basis::init: PCA orthogonality bad " << sqrt(a*a+b*b+c*c) << endl;
-            exit(1);
-        }
-    }
+//    // check orthogonality
+//    for(int ir=1; ir<=rmax; ir++)
+//    {
+//        double a=dot(Get_Si(ir), G), b=dot(Get_Si(ir), Y), c=dot(Get_Si(ir), M);
+//        if(sqrt(a*a+b*b+c*c)>1.0e-10)
+//        {
+//            cout << " PCA_basis::init: PCA orthogonality bad " << sqrt(a*a+b*b+c*c) << endl;
+//            exit(1);
+//        }
+//    }
     
     // store x-values
     xvals=nuGHz;
@@ -333,7 +334,7 @@ vector<double> rdistortion_converter::convert(const vector<double> &yi)
     Tyimu.back()=yi.back();
     
     // set incoming Theta==0 [this is the temperature term that we already are dealing with]
-    Tyimu[0]=0.0;
+    //Tyimu[0]=0.0;
 
     // T, y, r1, r2, ..., r5, mu
     vector<double> Tyrimu=M_dot_V(yi2ri_matrix, Tyimu);
