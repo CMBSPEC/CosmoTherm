@@ -31,10 +31,9 @@ namespace spectra
 
     inline double Yn(double x, int n) { return diff_N_boost_M_bb(x, 1, n)/pow(-4.0, n); }
 
-    // TODO: rewrite in numerically stable way [exp(x) --> exp(-x)]
-    inline double bb(double x){ return 1.0/(exp(x)-1.0); }
-    inline double G(double x){ return x*exp(x)/pow(exp(x)-1.0, 2.0); }
-    inline double Ysz(double x){ return G(x)*(x*(exp(x)+1.0)/(exp(x)-1.0) - 4.0); }
+    inline double bb(double x){ return nbb_func(x); }
+    inline double G(double x){ return x*exp(-x)/pow(one_minus_exp_mx(x), 2); }
+    inline double Ysz(double x){ return G(x)*(x*(1.0+exp(-x))/one_minus_exp_mx(x) - 4.0); }
 
     inline double Y0(double x){ return Ysz(x); }
     inline double Y1(double x){ return Yn(x, 1); }
@@ -64,10 +63,15 @@ public:
 
     virtual vector<double> get_xvals() = 0;
     virtual vector<double> get_spectrum(const vector<double>&) = 0;
-    virtual vector<double> get_spectrum_no_G(const vector<double>&) = 0;
+    virtual vector<double> get_distortion(const vector<double>&) = 0;
     virtual string get_spectrum_label() = 0;
 };
 
+//============================================================================//
+//
+// Class for Yn representation
+//
+//============================================================================//
 class yspectrum_builder: public spectrum_builder
 {
 private:
@@ -88,7 +92,7 @@ public:
     vector<double> get_xvals(){ return xvals; }
 
     vector<double> get_spectrum(const vector<double> &yi){ return calc_spectrum(yi, 1); };
-    vector<double> get_spectrum_no_G(const vector<double> &yi){ return calc_spectrum(yi, 0); };
+    vector<double> get_distortion(const vector<double> &yi){ return calc_spectrum(yi, 0); };
     string get_spectrum_label(){ return "y"s; }
 };
 
@@ -109,9 +113,10 @@ private:
     const double x0 = 0.017605339/(T0/2.726);
     
     string datadir;
+    string basis_type; // == Observer or Scattering basis
     
     int nx, rmax;
-    vector<double> Enorm;
+    vector<double> Enorm, Normfac;
     vector<double> nuConf;
     
     // PCA info
@@ -131,20 +136,23 @@ public:
     
     int Get_nx(){ return nx; }
     int Get_rmax(){ return rmax; }
+    string Get_basis_type(){ return basis_type; }
 
     // energies of modes
     double Get_Ei(int i);
     double Get_EG(){ return Enorm[0]; }
     double Get_EY(){ return Enorm[1]; }
     double Get_EM(){ return Enorm.back(); }
-    double Get_ESi(int i);
+    
+    double Get_ESi(int ir);
+    double Get_Normfac(int ir);
 
     // access info
     vector<double> nuGHz, xvals;
     vector<double> G, Y, M;
-    vector<double> Get_Si(int i);
+    vector<double> Get_Si(int ir);
     
-    double Get_Si(int ix, int i);
+    double Get_Si(int ix, int ir);
     
     void output_spectra(string fname);
 };
@@ -179,6 +187,7 @@ private:
     int rmax_eval;
     vector<double> calc_spectrum(const vector<double> &yi, bool add_G=1);
 
+
 public:
     rspectrum_builder(int rmax_in=5);
     rspectrum_builder(string config_dir, int rmax_in=5);
@@ -188,8 +197,13 @@ public:
     vector<double> get_xvals();
 
     vector<double> get_spectrum(const vector<double> &yi){ return calc_spectrum(yi, 1); };
-    vector<double> get_spectrum_no_G(const vector<double> &yi){ return calc_spectrum(yi, 0); };
-    vector<double> get_r_representation(const vector<double> &xv, const vector<double> &DIx);
+    vector<double> get_distortion(const vector<double> &yi){ return calc_spectrum(yi, 0); };
+
+    // compute representation of the distortion in chosen basis.
+    // This assumes that NO G term is present ininput distortion spectrum.
+    vector<double> get_Tymu(const vector<double> &DIx);
+    vector<double> get_distortion_representation(const vector<double> &xv, const vector<double> &DIx);
+    
     string get_spectrum_label(){ return "r"s + to_string(rmax_eval); }
 };
 

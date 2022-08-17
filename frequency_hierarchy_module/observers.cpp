@@ -562,20 +562,23 @@ void FH_full_spectrum_observer::write_files()
     vector<double> zvals(data.back()[0]); // only save last observation
 
     yspectrum_builder y_builder;
-    rspectrum_builder r0_builder(0);
-    rspectrum_builder r1_builder(1);
-    rspectrum_builder r2_builder(2);
-    rspectrum_builder r3_builder(3);
-    rspectrum_builder r5_builder(5);
-    //rspectrum_builder r_builder;
-    
-    //vector<spectrum_builder*> builders = {&r_builder, &y_builder};
-    vector<spectrum_builder*> builders = {&y_builder, &r0_builder, 
-                                          &r1_builder, &r2_builder,
-                                          &r3_builder, &r5_builder};
+    //rspectrum_builder r0_builder(0);
+    //rspectrum_builder r1_builder(1);
+    //rspectrum_builder r2_builder(2);
+    //rspectrum_builder r3_builder(3);
+    //rspectrum_builder r5_builder(5);
+    rspectrum_builder r_builder("frequency_hierarchy_module/PCA-database/PCA_data_30_1000_1/", 6);
+    rspectrum_builder rG_builder("frequency_hierarchy_module/PCA-database/PCA_data_30_1000_1_G/", 6);
+    //rspectrum_builder rY_builder("frequency_hierarchy_module/PCA-database/PCA_data_30_1000_1_YnG/", 6);
 
-    for (string addon : {"_bg", "_0", "_1", "_2", "_3", "_4", "_5"})
-    //for (string addon : {"_bg"})
+    //vector<spectrum_builder*> builders = {&y_builder, &r_builder, &rG_builder, &rY_builder};
+    vector<spectrum_builder*> builders = {&y_builder, &r_builder};
+    //vector<spectrum_builder*> builders = {&y_builder, &r0_builder,
+    //                                      &r1_builder, &r2_builder,
+    //                                      &r3_builder, &r5_builder};
+
+    //for (string addon : {"_bg", "_0", "_1", "_2", "_3", "_4", "_5"})
+    for (string addon : {"_1"})
     {
         if (!is_in("theta"s + addon, index_map))
             continue;
@@ -583,9 +586,11 @@ void FH_full_spectrum_observer::write_files()
         for (spectrum_builder* b : builders)
         {
             string full_name = fname + "_"s + b->get_spectrum_label() + addon + ".spec"s;
-            
+            string full_name_R = fname + "_"s + b->get_spectrum_label() + addon + "_representation.spec"s;
+
             vector<double> xs = b->get_xvals(), DIx;
             vector<vector<double>> spectra;
+            vector<vector<double>> representations;
             
             vector<double> row=data.back(); // only save last observation
             //for (vector<double>& row : data)
@@ -593,25 +598,26 @@ void FH_full_spectrum_observer::write_files()
                 vector<double> yvec=get_y_vec(row, index_map, addon, 1);
                 
                 if (addon=="_bg")
-                    DIx=b->get_spectrum(yvec);
+                    DIx=b->get_distortion(yvec);
                 else
-                    //DIx=b->get_spectrum_no_G(yvec);
-                    DIx=b->get_spectrum(yvec);
+                    DIx=b->get_distortion(yvec);
                 
                 spectra.push_back(DIx);
                 
+                cout << "\n Representation computations:\n " << endl;
                 // check residual representation
-                //r0_builder.convert(yvec);
-                //r0_builder.get_r_representation(xs, DIx);
+                r_builder.convert(yvec);
+                representations.push_back(r_builder.get_distortion_representation(xs, DIx));
 
-                //r1_builder.convert(yvec);
-                //r1_builder.get_r_representation(xs, DIx);
+                rG_builder.convert(yvec);
+                representations.push_back(rG_builder.get_distortion_representation(xs, DIx));
 
-                //r2_builder.convert(yvec);
-                //r2_builder.get_r_representation(xs, DIx);
+                //rY_builder.convert(yvec);
+                //representations.push_back(rY_builder.get_distortion_representation(xs, DIx));
             }
             
             output_spec_file(full_name, xs, zvals, spectra);
+            output_spec_file(full_name_R, r_builder.xvals, zvals, representations);
         }
     }
 }

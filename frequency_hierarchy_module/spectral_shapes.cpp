@@ -20,8 +20,8 @@
 
 // select default configuration for PCA setup
 //string PCA_DIR="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_15/";
-//string PCA_DIR="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_1/";
-string PCA_DIR="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_1_G/";
+string PCA_DIR="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_1/";
+//string PCA_DIR="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_1_G/";
 //string PCA_DIR="frequency_hierarchy_module/PCA-database/PCA_data_5_1000_5/";
 
 //string PCA_DIR="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_15_PIXIE/";
@@ -90,8 +90,7 @@ long int combinatorics::eulerian(long int n, long int m)
 //============================================================================//
 double spectra::bb_moment(double x, int k)
 {
-    // TODO: use numerically stable function for 1.0-exp(-x)
-    return pow(-x, (double)k)*exp(-x)/pow(1.0-exp(-x), (double)k+1.0);
+    return pow(-x, k)*exp(-x)/pow(one_minus_exp_mx(x), k+1);
 }
 
 double spectra::xm_dxm_nbb(double x, int k)
@@ -116,17 +115,16 @@ double spectra::diff_N_boost_M_bb(double x, int N, int M)
         double temp{0.0};
         for (int ell{2*N+M-k}; ell>=1; ell--)
             temp += (double)combinatorics::stirlingS2(2*N-k+M, ell)*xmdxmnbb[ell];
-        rval += (double)combinatorics::nCr(N, k)*pow(3.0, (double)k)*temp;
+        rval += (double)combinatorics::nCr(N, k)*pow(3.0, k)*temp;
     }
     return rval;
 }
 
 double spectra::OM(double x)
 {
-    // TODO: rewrite in numerically stable way [exp(x) --> exp(-x)]
-    return exp(x)*x*(PI*PI * (1.0 + exp(x)*(-1.0+x) + x)
-                     - 18.0*(1.0+exp(x))*FH_constants::Zeta3)
-                      /18.0/pow(exp(x)-1.0, 3.0)/FH_constants::Zeta3;
+    double betaM=18.0*FH_constants::Zeta3/(PI*PI);
+    double Gv=G(x), OG=3.0*G(x)+Ysz(x);
+    return OG*(1.0/betaM-1.0/x)-Gv/x;
 }
 
 //============================================================================//
@@ -205,7 +203,12 @@ void PCA_basis::init(string config_dir)
     
     ifstream ifile((config_dir+"./PCA_Info.dat").c_str());
     string line;
-    
+
+    getline(ifile, line); // info about basis type
+    if(line=="# Observer basis"  ) basis_type="Observer basis";
+    else if(line=="# Scattering basis") basis_type="Scattering basis";
+    else throw_error("PCA_basis::init", "unknown basis type", 2);
+
     getline(ifile, line); // header info
     nuConf.resize(3);
     for(int k=0; k<3; k++) ifile >> nuConf[k];
@@ -230,26 +233,39 @@ void PCA_basis::init(string config_dir)
         ifile >> G[ix];
         ifile >> Y[ix];
 
-        for(int r=1; r<=rmax; r++)
+        for(int r=1; r<=rmax; r++) // r=0 is just null-vector
             ifile >> PCA_vectors[r][ix];
         
         ifile >> M[ix];
     }
     
-//    // check orthogonality
-//    for(int ir=1; ir<=rmax; ir++)
-//    {
-//        double a=dot(Get_Si(ir), G), b=dot(Get_Si(ir), Y), c=dot(Get_Si(ir), M);
-//        if(sqrt(a*a+b*b+c*c)>1.0e-10)
-//        {
-//            cout << " PCA_basis::init: PCA orthogonality bad " << sqrt(a*a+b*b+c*c) << endl;
-//            exit(1);
-//        }
-//    }
+    // check orthogonality
+    for(int ir=1; ir<=rmax; ir++)
+    {
+        double a=dot(Get_Si(ir), G), b=dot(Get_Si(ir), Y), c=dot(Get_Si(ir), M);
+        if(basis_type=="Scattering basis") a=0.0; // G was canceled and should not be tested
+        
+        if(sqrt(a*a+b*b+c*c)>1.0e-10)
+        {
+            cout << " PCA_basis::init: PCA orthogonality bad " << sqrt(a*a+b*b+c*c) << endl;
+            exit(1);
+        }
+    }
     
     // store x-values
     xvals=nuGHz;
     for(int ix=0; ix<Get_nx(); ix++) xvals[ix]=nuGHz2x(xvals[ix]);
+    
+    // renormalize all PCA spectra
+    Normfac.resize(rmax+1);
+    for(int ir=1; ir<=rmax; ir++)
+    {
+        Normfac[ir]=4.0/Get_ESi(ir);
+        
+        for(int ix=0; ix<Get_nx(); ix++) PCA_vectors[ir][ix]*=Normfac[ir];
+        
+        Enorm[1+ir]*=Normfac[ir];
+    }
     
     output_spectra("./PCA_spectra.dat");
 }
@@ -259,30 +275,39 @@ void PCA_basis::init(string config_dir)
 //============================================================================//
 double PCA_basis::Get_Ei(int i)
 {
-    if(i>rmax || i<0) throw_error("PCA_basis::Get_Ei()", "mode not present", 1);
+    if(i>rmax+2 || i<0) throw_error("PCA_basis::Get_Ei()", "norm not present", 1);
     return Enorm[i];
 }
 
-double PCA_basis::Get_ESi(int i)
+double PCA_basis::Get_ESi(int ir)
 {
-    if(i>rmax || i<1) throw_error("PCA_basis::Get_ESi()", "mode not present", 1);
-    return Enorm[1+i];
+    if(ir>rmax || ir<1) throw_error("PCA_basis::Get_ESi()", "norm not present", 1);
+    return Enorm[1+ir];
 }
 
-vector<double> PCA_basis::Get_Si(int i)
+vector<double> PCA_basis::Get_Si(int ir)
 {
-    if(i>rmax || i<1) throw_error("PCA_basis::Get_Si()", "mode not present", 1);
+    if(ir>rmax || ir<1) throw_error("PCA_basis::Get_Si()", "mode not present", 1);
     
-    return PCA_vectors[i];
+    return PCA_vectors[ir];
 }
 
-double PCA_basis::Get_Si(int ix, int i)
+double PCA_basis::Get_Si(int ix, int ir)
 {
     if(ix>=nx || ix<0) throw_error("PCA_basis::Get_Si()", "frequency out of range", 1);
     
-    return Get_Si(i)[ix] * 4.0/Get_ESi(i);
+    return Get_Si(ir)[ix];
 }
 
+double PCA_basis::Get_Normfac(int ir)
+{
+    if(ir>rmax || ir<1) throw_error("PCA_basis::Get_Normfac()", "norm not present", 1);
+    return Normfac[ir];
+}
+
+//============================================================================//
+// to check all SEDs as needed.
+//============================================================================//
 void PCA_basis::output_spectra(string fname)
 {
     ofstream ofile(fname.c_str());
@@ -325,7 +350,7 @@ rdistortion_converter::rdistortion_converter(string config_dir)
 //============================================================================//
 vector<double> rdistortion_converter::convert(const vector<double> &yi)
 {
-    bool show_result=0;
+    bool show_result=1;
     
     vector<double> Tyimu(3+Nmax, 0.0);
 
@@ -334,23 +359,25 @@ vector<double> rdistortion_converter::convert(const vector<double> &yi)
     Tyimu.back()=yi.back();
     
     // set incoming Theta==0 [this is the temperature term that we already are dealing with]
-    //Tyimu[0]=0.0;
+    Tyimu[0]=0.0;
 
-    // T, y, r1, r2, ..., r5, mu
+    // T, y, r1, r2, ..., rmax, mu
     vector<double> Tyrimu=M_dot_V(yi2ri_matrix, Tyimu);
     
     // all Si vectors are re-normalized to 4.0 in Drho/rho
-    for(int ir=1; ir<=Get_rmax(); ir++) Tyrimu[1+ir]*=Get_ESi(ir)/4.0;
+    for(int ir=1; ir<=Get_rmax(); ir++) Tyrimu[1+ir]/=Get_Normfac(ir);
     
     if(show_result)
     {
+        cout << " Yn-basis with Nmax== " << yi.size()-3 << ": ";
         for(int k=0; k<(int)yi.size(); k++) cout << yi[k] << " ";
-        cout << yi.size() << endl;
+        cout << endl;
 
+        cout << " " << Get_basis_type() << " with rmax= " << Get_rmax() << ": ";
         for(int k=0; k<(int)Tyrimu.size(); k++) cout << Tyrimu[k] << " ";
         cout << endl;
         
-        cout << " Theta: " << yi[0] << " <--> " << Tyrimu[0] << endl;
+        cout << " Theta: " << yi[0] << " <--> DTheta: " << Tyrimu[0] << endl;
         cout << " y    : " << yi[1] << " <--> " << Tyrimu[1] << endl;
         cout << " mu   : " << yi.back() << " <--> " << Tyrimu.back() << endl;
     }
@@ -389,13 +416,17 @@ vector<double> rspectrum_builder::calc_spectrum(const vector<double> &yi, bool a
     if(rmax_eval>Get_rmax()) throw_error("rspectrum_builder::calc_spectrum",
                                          "choose rmax_eval<="+int_to_string(Get_rmax()), 1);
 
+    // converter will generate DTheta from the distortion part (if in observer basis).
     vector<double> Tyrimu=convert(yi);
+
+    // If the full spectrum is requested, then one has to add back the initial Theta value.
+    if(add_G) Tyrimu[0]+=yi[0];
 
     vector<double> xDI(Get_nx(), 0.0);
 
     for(int ix=0; ix<Get_nx(); ix++)
     {
-        if(add_G) xDI[ix]+=G[ix]*Tyrimu[0];
+        xDI[ix]+=G[ix]*Tyrimu[0];
         xDI[ix]+=Y[ix]*Tyrimu[1];
 
         for(int r=1; r<=rmax_eval; r++) xDI[ix]+=Get_Si(ix, r)*Tyrimu[1+r];
@@ -408,71 +439,100 @@ vector<double> rspectrum_builder::calc_spectrum(const vector<double> &yi, bool a
     return xDI;
 }
 
-vector<double> rspectrum_builder::get_r_representation(const vector<double> &xv,
-                                                       const vector<double> &DIx)
+//============================================================================//
+// convert distortion into Observer basis results for T, y and mu
+//============================================================================//
+vector<double> rspectrum_builder::get_Tymu(const vector<double> &DIx)
 {
-    bool show_projections=0;
-
-    vector<double> xvals=get_xvals();
-    
-    if(xv[0]>xvals[0] || xv.back()<xvals.back())
-        throw_error("rspectrum_builder::get_r_representation", "not in x-range", 1);
-    
-    // interpolate solution onto basis frequencies
-    vector<double> Ixvals=xvals;
-    int istart=0, npol=5;
-    double y, dy;
-    
-    for(int ix=0; ix<(int)xvals.size(); ix++)
-    {
-        polint_JC(&xv[0], &DIx[0], (int)DIx.size(), xvals[ix], istart, npol, &y, &dy);
-        Ixvals[ix]=Get_I0()*y; // convert to same units as G, Y, M and Si
-    }
-    
     // compute projections onto G, Y and M
     double A11=dot(G, G), A12=dot(G, Y), A13=dot(G, M);
     double A22=dot(Y, Y), A23=dot(Y, M);
     double A33=dot(M, M);
     
     ODE_solver_matrix Mat;
-    Mat.save_info(3, 0, 0, A11); Mat.save_info(3, 1, 0, A12); Mat.save_info(3, 2, 0, A13);
-    Mat.save_info(3, 0, 1, A12); Mat.save_info(3, 1, 1, A22); Mat.save_info(3, 2, 1, A23);
-    Mat.save_info(3, 0, 2, A13); Mat.save_info(3, 1, 2, A23); Mat.save_info(3, 2, 2, A33);
+    vector<double> b{dot(G, DIx), dot(Y, DIx), dot(M, DIx)};
+    
+    if(Get_basis_type()=="Observer basis")
+    {
+        Mat.save_info(3, 0, 0, A11); Mat.save_info(3, 1, 0, A12); Mat.save_info(3, 2, 0, A13);
+        Mat.save_info(3, 0, 1, A12); Mat.save_info(3, 1, 1, A22); Mat.save_info(3, 2, 1, A23);
+        Mat.save_info(3, 0, 2, A13); Mat.save_info(3, 1, 2, A23); Mat.save_info(3, 2, 2, A33);
+    }
+    else if(Get_basis_type()=="Scattering basis")
+    {
+        Mat.save_info(3, 0, 0, 1.0); Mat.save_info(3, 1, 0, 0.0); Mat.save_info(3, 2, 0, 0.0);
+        Mat.save_info(3, 0, 1, 0.0); Mat.save_info(3, 1, 1, A22); Mat.save_info(3, 2, 1, A23);
+        Mat.save_info(3, 0, 2, 0.0); Mat.save_info(3, 1, 2, A23); Mat.save_info(3, 2, 2, A33);
+        b[0]=0.0;
+    }
+    else throw_error("rspectrum_builder::get_Tymu", "unknown basis type", 2);
+    
     //Mat.show_whole_matrix();
     
-    vector<double> b{dot(G, Ixvals), dot(Y, Ixvals), dot(M, Ixvals)};
     vector<double> sol(3);
     
     ODE_Solver_Solve_LA_system_Gaussian(Mat, b, sol);
     
+    return sol;
+}
+
+//============================================================================//
+// compute representation of the distortion in chosen basis.
+// This assumes that NO G term is present ininput distortion spectrum.
+//============================================================================//
+vector<double> rspectrum_builder::get_distortion_representation(const vector<double> &xv,
+                                                                const vector<double> &DIx)
+{
+    bool show_projections=1;
+
+    vector<double> xvals=get_xvals();
+    
+    if(xv[0]>xvals[0] || xv.back()<xvals.back())
+        throw_error("rspectrum_builder::get_distortion_representation", "not in x-range", 1);
+    
+    // interpolate solution onto basis frequencies
+    vector<double> DIxvals=xvals;
+    int istart=0, npol=5;
+    double y, dy;
+    
+    for(int ix=0; ix<(int)xvals.size(); ix++)
+    {
+        polint_JC(&xv[0], &DIx[0], (int)DIx.size(), xvals[ix], istart, npol, &y, &dy);
+        DIxvals[ix]=Get_I0()*y; // convert to same units as G, Y, M and Si
+    }
+    
+    vector<double> sol=get_Tymu(DIxvals);
+        
     if(show_projections)
-        cout << " rspectrum_builder::get_r_representation: " << sol[0] << " " << sol[1] << " ";
+        cout << " rspectrum_builder::get_distortion_representation: "
+             << sol[0] << " " << sol[1] << " ";
     
     // compute ri projections
     vector<double> r(rmax_eval+1);
     for(int ir=1; ir<=rmax_eval; ir++)
     {
-        r[ir]=dot(Get_Si(ir), Ixvals)/dot(Get_Si(ir), Get_Si(ir)) * Get_ESi(ir)/4.0;
+        r[ir]=dot(Get_Si(ir), DIxvals)/dot(Get_Si(ir), Get_Si(ir));
         if(show_projections) cout << r[ir] << " ";
     }
+    
     if(show_projections) cout << sol[2] << endl << endl;
     
     // compute spectrum for output
-    vector<double> xDI(Get_nx(), 0.0);
+    vector<double> DIx_out(Get_nx(), 0.0);
 
     for(int ix=0; ix<Get_nx(); ix++)
     {
-        xDI[ix]+=G[ix]*sol[0];
-        xDI[ix]+=Y[ix]*sol[1];
+        DIx_out[ix]+=G[ix]*sol[0];
+        DIx_out[ix]+=Y[ix]*sol[1];
 
-        for(int ir=1; ir<=rmax_eval; ir++) xDI[ix]+=Get_Si(ix, ir)*r[ir];
+        for(int ir=1; ir<=rmax_eval; ir++) DIx_out[ix]+=Get_Si(ix, ir)*r[ir];
 
-        xDI[ix]+=M[ix]*sol[2];
+        DIx_out[ix]+=M[ix]*sol[2];
 
-        xDI[ix]/=Get_I0(); // to remove units of the PCA vectors
+        DIx_out[ix]/=Get_I0(); // to remove units of the PCA vectors
     }
 
-    return xDI;
+    return DIx_out;
 }
 
 //============================================================================//
