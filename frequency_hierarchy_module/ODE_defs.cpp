@@ -223,8 +223,6 @@ void aniso_system::algebraic_update(double z, double* state)
     background.TCMB = cosm->TCMB(z);
     background.NH = cosm->NH(z);
 
-    // JC: these are indeed algebraic but they depend on the solution.
-    // Probably better to make them part of the standard system also for jacobian
     double phi      = state[index_phi];
     double delta_dm = state[index_delta_dm];
     double delta_b  = state[index_delta_b];
@@ -249,7 +247,7 @@ void aniso_system::def_ODE(int neq, double z, double* state, double *f, int col)
 
     if (col < 0 || num_jac == 1)
     {
-        def_ODE_full(neq, z, state, f, col);
+        def_ODE_full(neq, z, state, f);
     } else {
         def_ODE_jac(neq, z, state, f, col);
     }
@@ -258,7 +256,7 @@ void aniso_system::def_ODE(int neq, double z, double* state, double *f, int col)
         f[i] *= background.deta_dz;
 }
 
-void aniso_system::def_ODE_full(int, double z, double* state, double *f, int col)
+void aniso_system::def_ODE_full(int, double z, double* state, double *f)
 {
     bg_quantities &bg = background;
 
@@ -760,7 +758,7 @@ yn_aniso_system::yn_aniso_system(Cosmos* cosm_ptr, double k_in,
 FH_ODE_def{}, cosm{cosm_ptr}, k_Mpc{k_in}, kv{k_in/const_Mpc},
 yn_max{yn_max_in}, n_neutrino{max(n_nu_in, 4)},
 n_yn{max(n_yn_in, 4)}, n_mu{max(n_yn_in, 4)}, n_theta{max(n_th_in, 4)},
-perturbed_heating{perturbed_heating} // TODO mu ell?
+perturbed_heating{perturbed_heating}
 {
     splines = &(spline_cache::get_instance());
 
@@ -896,7 +894,7 @@ void yn_aniso_system::set_adiabatic(double z)
     _state.y[index_theta+1] = theta_c/3.0;
 }
 
-void yn_aniso_system::algebraic_update(double z, double* state)
+void yn_aniso_system::algebraic_update(double z, double* state, int dum)
 {
     if(background.zv == z) return;
 
@@ -926,8 +924,6 @@ void yn_aniso_system::algebraic_update(double z, double* state)
     background.NH   = cosm->NH(z);
     background.xc   = get_x_crit(z, background.theta_cmb);
 
-    // JC: these are indeed algebraic but they depend on the solution.
-    // Probably better to make them part of the standard system also for jacobian
     double phi      = state[index_phi];
     double delta_dm = state[index_delta_dm];
     double delta_b  = state[index_delta_b];
@@ -943,7 +939,7 @@ void yn_aniso_system::algebraic_update(double z, double* state)
     background.psi = -8.0*background.kappa/kv/kv*background.del_rho_r2 - phi;
 }
 
-void yn_aniso_system::SD_vector_update(double z, double* state)
+void yn_aniso_system::SD_vector_update(double z, double* state, int dum)
 {
     if (SD_update_z == z)
         return;
@@ -1023,7 +1019,7 @@ void yn_aniso_system::def_ODE(int neq, double z, double* state, double *f, int c
         f[i] = 0.0;
 
     if (col < 0 || num_jac == 1)
-        def_ODE_full(neq, z, state, f, col);
+        def_ODE_full(neq, z, state, f);
     else
         def_ODE_jac(neq, z, state, f, col);
 
@@ -1031,7 +1027,7 @@ void yn_aniso_system::def_ODE(int neq, double z, double* state, double *f, int c
         f[i] *= background.deta_dz;
 }
 
-void yn_aniso_system::def_ODE_full(int, double z, double* state, double *f, int col)
+void yn_aniso_system::def_ODE_full(int, double z, double* state, double *f)
 {
     bg_quantities &bg=background;
 
@@ -1058,7 +1054,6 @@ void yn_aniso_system::def_ODE_full(int, double z, double* state, double *f, int 
     //double mu_bg = state[index_mu_bg];
     double theta_bg = state[index_theta_bg];
 
-    // JC: doing '+=' even for first call seems dangerous...
     f[index_phi] += bg.kappa*(bg.del_rho_m0+4.0*bg.del_rho_r0)-kv*kv*Phi;
     f[index_phi] /= 3.0*bg.Hc;
     f[index_phi] += bg.Hc*bg.psi;

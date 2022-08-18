@@ -204,8 +204,9 @@ struct bg_quantities
     double del_rho_m0;
     double del_rho_r0;
     double del_rho_r2;
-    double psi;
+    double psi, dpsi;
     double xc;
+    double aT, amu;
 };
 
 //============================================================================//
@@ -332,6 +333,7 @@ public:
 
     vector<double> get_state() const
     {
+        // TODO: better use append than full creation of new vector [should be faster...]
         vector<double> rval{_state.z};
         for (double val : _state.y)
             rval.push_back(val);
@@ -356,12 +358,13 @@ private:
 
     void set_indices();
 
+    void algebraic_update(double, double*);
+
 public:
     yn_system(Cosmos*, int);
     yn_system(Cosmos*, int, Heating_function*);
     ~yn_system() { delete heater; }
 
-    void algebraic_update(double, double*);
     void def_ODE(int, double, double*, double*, int);
 };
 
@@ -389,16 +392,21 @@ private:
     double get_j_20_source(PS_request);
     double get_j_22_source(PS_request);
 
+    void background_update(double, double*);
+    void algebraic_update(double, double*, int);
+
+    void add_Psi_terms(double Psi, double *f);
+    void add_Phidot_terms(double Phidot, double *f);
+    void def_ODE_full(int, double, double*, double*);
+    void def_ODE_jac(int, double, double*, double*, int);
+
 public:
     aniso_system(Cosmos*, double, int, int);
     ~aniso_system() {}
 
     void set_adiabatic(double);
 
-    void algebraic_update(double, double*);
     void def_ODE(int, double, double*, double*, int);
-    void def_ODE_full(int, double, double*, double*, int);
-    void def_ODE_jac(int, double, double*, double*, int);
 };
 
 class yn_aniso_system: public FH_ODE_def
@@ -423,20 +431,31 @@ private:
     int index_y_bg{-1}, index_theta_bg{-1}, index_mu_bg{-1};
 
     // physics settings
-    double p_sc;                // 1.0: for perturbed scattering effects; 0.0: effects off
-    double p_em;                // 1.0: for perturbed DC & BR effects; 0.0: effects off
-    double Doppler;
-    double Potential;
     bool perturbed_heating;
+    bool perturbed_therm_em;
+    bool perturbed_therm_sc;
+    bool potential_driving;
+    bool Doppler_driving;
+    bool corr_Theta;
 
     double SD_update_z{-1.0};
+    int SD_update_col{-10};
     double j_update_z{-1.0};
 
-    vector<double> y_bg_monopole, y_pert_monopole; // These include theta
-    vector<double> Mb_y00_th, Mk_y00_th, Mk_y10_th; // These include theta
-    vector<double> D_vec_bg, D_vec; // These include theta
-    vector<double> Q_vec; // These include theta
+    vector<double> y_bg_monopole, y_pert_monopole;  // These include theta
+    vector<double> Mk_y00_th, Mk_y10_th;            // These include theta
+    vector<double> D_vec_bg, D_vec;                 // These include theta
+    vector<double> Q_vec_bg, Q_vec;                 // These include theta
+    
+    // driving terms: Db terms do not include usual Theta terms
+    vector<double> Db_vec_p, Db_vec_v;              // These include theta
+    vector<double> b_vec_p, b_vec_v;                // These include theta
 
+    // for jacobian evaluations
+    vector<double> dD_vec_bg, dD_vec;               // These include theta
+    vector<double> dQ_vec;                          // These include theta
+    vector<double> dDb_vec_p, dDb_vec_v;            // These include theta
+    
     vector<double> j00_source_vec, j10_source_vec, j20_source_vec; // In the r basis
 
     vector<vector<double>> homogeneous_matrix, boost_matrix;
@@ -444,10 +463,18 @@ private:
 
     void set_indices();
 
-    void algebraic_update(double, double*);
-    void SD_vector_update(double, double*);
+    void background_update(double, double*);
+    void algebraic_update(double, double*, int);
+    void SD_vector_update(double, double*, int);
     void j_source_update();
-    void def_ODE_full(int, double, double*, double*, int);
+
+    void add_Psi_terms_T(double Psi, double *f);
+    void add_Psi_terms_SD(double Psi, const vector<double> &Db, double *f);
+    void add_Psi_terms(double Psi, const vector<double> &Db, double *f);
+    void add_Phidot_terms_T(double Phidot, double *f);
+    void add_Phidot_terms_SD(double Phidot, const vector<double> &Db, double *f);
+    void add_Phidot_terms(double Phidot, const vector<double> &Db, double *f);
+    void def_ODE_full(int, double, double*, double*);
     void def_ODE_jac(int, double, double*, double*, int);
 
     double get_j_00_source(PS_request);
@@ -457,6 +484,7 @@ private:
 
 public:
     yn_aniso_system(Cosmos*, double, int, int, int, int, int, bool, bool, bool);
+    yn_aniso_system(Cosmos*, double, int, int, int, int, int, bool, bool, bool, bool, bool);
     ~yn_aniso_system() { delete heater; }
 
     void set_adiabatic(double z);
