@@ -1746,6 +1746,9 @@ namespace ODE_solver
         if((int)Jac.diags.size()!=neq)
             cout << " Hmmm. That should not happen... " << endl;
 
+        //Jac.show_whole_matrix();
+        //wait_f_r();
+
         return;
     }
 

@@ -370,6 +370,7 @@ void Freq_solver::solve_system(const double& z_start, const double& z_end, const
     // Initialise perturbation
     //========================================================================//
     ODE_Solver_info.reset_Solver_Info();
+    ODE_Solver_info.check_Jacobian(z_start, 0.1);
     ODE_Solver_set_up_solution_and_memory(ode_def->_state, ode_def->tolerance,
                                           ODE_Solver_info,
                                           [](int* neq, double* z, double* y, double* f, int col, void* p)

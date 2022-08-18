@@ -26,136 +26,6 @@ vector<string> FH_ODE_def::get_state_header()
 }
 
 //============================================================================//
-//
-// general ODE setup routines
-//
-//============================================================================//
-
-//============================================================================//
-// Liouville terms
-//============================================================================//
-void add_Liouville_terms(double kv, double eta,
-                         double *state, double *f,
-                         int start_ind, int n_ell)
-{
-    // kv == wavenumber of mode
-    // start_ind == index of l==0 for relevent species
-    f[start_ind+0] += -kv*state[start_ind+1];
-
-    for(int l=1; l<n_ell-1; l++)
-        f[start_ind+l] += kv/(2.0+1.0/l)*(state[start_ind+l-1]-(1.0+1.0/l)*state[start_ind+l+1]);
-
-    // JC: in Ma & Bertschinger nu equation was not simplified. This form applies to nu and gamma
-    int lmax=n_ell-1; // == lmax
-    f[start_ind+lmax] += kv*state[start_ind+lmax-1]-(1.0+lmax)/eta*state[start_ind+lmax];
-
-    return;
-}
-
-void add_Liouville_jac_terms(double kv, double eta,
-                             double *state, double *f,
-                             int start_ind, int n_ell, int col)
-{
-    // kv == wavenumber of mode
-    // start_ind == index of l==0 for relevent species
-    int ell=col-start_ind;
-    
-    if(ell==1) f[start_ind+0] += -kv;
-
-    int l=ell+1;
-    if(l>0 && l<n_ell-1) f[start_ind+l] += kv/(2.0+1.0/l);
-    
-    l=ell-1;
-    if(l>0 && l<n_ell-1) f[start_ind+l] +=-kv/(2.0+1.0/l)*(1.0+1.0/l);
-    
-    int lmax=n_ell-1; // == lmax
-    if(ell==lmax-1) f[start_ind+lmax] += kv;
-    if(ell==lmax  ) f[start_ind+lmax] += -(1.0+lmax)/eta*state[start_ind+lmax];
-
-    return;
-}
-
-//============================================================================//
-// Thomson scattering terms
-//============================================================================//
-void add_Thomson_terms(double dtau_deta, double vt_b,
-                       double *state, double *f, bool include_pol,
-                       int index_theta, int index_theta_P, int n_theta)
-{
-    double Theta1 = state[index_theta+1];
-    double Theta2 = state[index_theta+2];
-
-    // photon temperature terms
-    f[index_theta+1] += -dtau_deta*(Theta1-vt_b/3.0);
-    f[index_theta+2] += -0.9*dtau_deta*Theta2;
-
-    for(int l=3; l<n_theta; l++)
-        f[index_theta+l] += -dtau_deta*state[index_theta+l];
-
-    if(include_pol)
-    {
-        double G0 = state[index_theta_P+0];
-        double G1 = state[index_theta_P+1];
-        double G2 = state[index_theta_P+2];
-
-        f[index_theta  +2] += 0.1*dtau_deta*(G0+G2);
-        
-        f[index_theta_P+0] += -dtau_deta*(G0-0.5*(Theta2+G0+G2));
-        f[index_theta_P+1] += -dtau_deta* G1;
-        f[index_theta_P+2] += -dtau_deta*(G2-0.1*(Theta2+G0+G2));
-
-        for(int l=3; l<n_theta; l++)
-            f[index_theta_P+l] += -dtau_deta*state[index_theta_P+l];
-    }
-    
-    return;
-}
-
-void add_Thomson_jac_terms(double dtau_deta, double vt_b,
-                           double *state, double *f, bool include_pol,
-                           int index_theta, int index_theta_P, int n_theta, int col)
-{
-    int ellT=col-index_theta;
-    int ellP=col-index_theta_P;
-
-    // photon temperature terms
-    if(ellT==1) f[index_theta+1] += -dtau_deta;
-    if(ellT==2) f[index_theta+2] += -0.9*dtau_deta;
-    if(ellT>=3 && ellT<n_theta) f[index_theta+ellT] += -dtau_deta;
-
-    if(include_pol)
-    {
-        if(ellT==2)
-        {
-            f[index_theta_P+0] += 0.5*dtau_deta;
-            f[index_theta_P+2] += 0.1*dtau_deta;
-        }
-
-        if(ellP==0)
-        {
-            f[index_theta  +2] +=  0.1*dtau_deta;
-            f[index_theta_P+0] += -0.5*dtau_deta;
-            f[index_theta_P+2] +=  0.1*dtau_deta;
-        }
-
-        if(ellP==1) f[index_theta_P+1] += -dtau_deta;
-
-
-        if(ellP==2)
-        {
-            f[index_theta  +2] +=  0.1*dtau_deta;
-            f[index_theta_P+0] +=  0.5*dtau_deta;
-            f[index_theta_P+2] += -0.9*dtau_deta;
-        }
-
-        if(ellP>=3 && ellP<n_theta)
-            f[index_theta+ellP] += -dtau_deta;
-    }
-    
-    return;
-}
-
-//============================================================================//
 // yn setups
 //============================================================================//
 yn_system::yn_system(Cosmos* cosm_ptr, int n_in):
@@ -244,12 +114,164 @@ void yn_system::def_ODE(int, double z, double* state, double *f, int col)
 }
 
 //============================================================================//
+//
+// general ODE setup routines
+//
+//============================================================================//
+
+//============================================================================//
+// Liouville terms
+//============================================================================//
+void add_Liouville_terms(double kv, double eta,
+                         double *state, double *f,
+                         int start_ind, int n_ell)
+{
+    // kv == wavenumber of mode
+    // start_ind == index of l==0 for relevent species
+    f[start_ind+0] += -kv*state[start_ind+1];
+
+    for(int l=1; l<n_ell-1; l++)
+        f[start_ind+l] += kv/(2.0+1.0/l)*(state[start_ind+l-1]-(1.0+1.0/l)*state[start_ind+l+1]);
+
+    // JC: in Ma & Bertschinger nu equation was not simplified. This form applies to nu and gamma
+    int lmax=n_ell-1; // == lmax
+    f[start_ind+lmax] += kv*state[start_ind+lmax-1]-(1.0+lmax)/eta*state[start_ind+lmax];
+
+    return;
+}
+
+void add_Liouville_jac_terms(double kv, double eta, double *f,
+                             int start_ind, int n_ell, int col)
+{
+    // kv == wavenumber of mode
+    // start_ind == index of l==0 for relevent species
+    int ell=col-start_ind;
+    
+    if(ell==1) f[start_ind+0] += -kv;
+
+    int l=ell+1;
+    if(l>0 && l<n_ell-1) f[start_ind+l] += kv/(2.0+1.0/l);
+    
+    l=ell-1;
+    if(l>0 && l<n_ell-1) f[start_ind+l] +=-kv/(2.0+1.0/l)*(1.0+1.0/l);
+    
+    int lmax=n_ell-1; // == lmax
+    if(ell==lmax-1) f[start_ind+lmax] += kv;
+    if(ell==lmax  ) f[start_ind+lmax] += -(1.0+lmax)/eta;
+
+    return;
+}
+
+//============================================================================//
+// Thomson scattering terms
+//============================================================================//
+void add_Thomson_terms(double dtau_deta, double R, double vt_b,
+                       double *state, double *f, bool include_pol,
+                       int index_v_b, int index_theta, int index_theta_P, int n_theta)
+{
+    double Theta1  = state[index_theta+1];
+    double Theta2  = state[index_theta+2];
+
+    // baryon velocity equation
+    f[index_v_b] += 3.0*dtau_deta/R*(Theta1-vt_b/3.0);
+    
+    // photon temperature terms
+    f[index_theta+1] += -dtau_deta*(Theta1-vt_b/3.0);
+    f[index_theta+2] += -0.9*dtau_deta*Theta2;
+
+    for(int l=3; l<n_theta; l++)
+        f[index_theta+l] += -dtau_deta*state[index_theta+l];
+
+    if(include_pol)
+    {
+        double G0 = state[index_theta_P+0];
+        double G1 = state[index_theta_P+1];
+        double G2 = state[index_theta_P+2];
+
+        f[index_theta  +2] += 0.1*dtau_deta*(G0+G2);
+        
+        f[index_theta_P+0] += -dtau_deta*(G0-0.5*(Theta2+G0+G2));
+        f[index_theta_P+1] += -dtau_deta* G1;
+        f[index_theta_P+2] += -dtau_deta*(G2-0.1*(Theta2+G0+G2));
+
+        for(int l=3; l<n_theta; l++)
+            f[index_theta_P+l] += -dtau_deta*state[index_theta_P+l];
+    }
+    
+    return;
+}
+
+void add_Thomson_jac_terms(double dtau_deta, double R, double vt_b, double *f, bool include_pol,
+                           int index_v_b, int index_theta, int index_theta_P, int n_theta, int col)
+{
+    int ellT=col-index_theta;
+    int ellP=col-index_theta_P;
+
+    if(col==index_v_b)
+    {
+        f[index_v_b    ] +=-dtau_deta/R;
+        f[index_theta+1] += dtau_deta/3.0;
+    }
+
+    // photon temperature terms
+    if(ellT==1)
+    {
+        f[index_v_b    ] += 3.0*dtau_deta/R;
+        f[index_theta+1] += -dtau_deta;
+    }
+    else if(ellT==2)
+    {
+        f[index_theta+2] += -0.9*dtau_deta;
+    }
+    else if(ellT>=3 && ellT<n_theta)
+    {
+        f[index_theta+ellT] += -dtau_deta;
+    }
+
+    if(include_pol)
+    {
+        if(ellT==2)
+        {
+            f[index_theta_P+0] += 0.5*dtau_deta;
+            f[index_theta_P+2] += 0.1*dtau_deta;
+        }
+
+        if(ellP==0)
+        {
+            f[index_theta  +2] +=  0.1*dtau_deta;
+            f[index_theta_P+0] += -0.5*dtau_deta;
+            f[index_theta_P+2] +=  0.1*dtau_deta;
+        }
+        else if(ellP==1)
+        {
+            f[index_theta_P+1] += -dtau_deta;
+        }
+        else if(ellP==2)
+        {
+            f[index_theta  +2] +=  0.1*dtau_deta;
+            f[index_theta_P+0] +=  0.5*dtau_deta;
+            f[index_theta_P+2] += -0.9*dtau_deta;
+        }
+        else if(ellP>=3 && ellP<n_theta)
+        {
+            f[index_theta_P+ellP] += -dtau_deta;
+        }
+    }
+    
+    return;
+}
+
+//============================================================================//
+//
 // Aniso setup
+//
 //============================================================================//
 aniso_system::aniso_system(Cosmos* cosm_ptr, double k_in, int n_nu_in, int n_th_in):
 FH_ODE_def{}, cosm{cosm_ptr}, k_Mpc{k_in}, kv{k_in/const_Mpc},
 n_neutrino{max(n_nu_in, 4)}, n_theta{max(n_th_in, 4)}
 {
+    include_pol=1;
+
     splines = &(spline_cache::get_instance());
     if (!splines->check_initialised())
         splines->initialise(*cosm);
@@ -259,7 +281,7 @@ n_neutrino{max(n_nu_in, 4)}, n_theta{max(n_th_in, 4)}
     // Initialise the ODE_def parent class
     FH_ODE_def::initialise();
 
-    num_jac = 1;
+    num_jac = 0;
 }
 
 void aniso_system::set_indices()
@@ -294,6 +316,7 @@ void aniso_system::set_indices()
     FH_ODE_def::set_neq(counter);
 }
 
+// TODO: make initial conditions class
 void aniso_system::set_adiabatic(double z)
 {
     // Ma & Bertschinger -> C = 0.5
@@ -449,11 +472,10 @@ void aniso_system::def_ODE_full(int, double z, double* state, double *f)
     double vt_dm = state[index_v_dm];
     double delta_b = state[index_delta_b];
     double vt_b = state[index_v_b];
-    double Theta1 = state[index_theta+1];
 
     // all terms related to Psi
     add_Psi_terms(bg.psi, f);
-    
+
     // Phi equation
     f[index_phi]+= (bg.kappa*(bg.del_rho_m0+4.0*bg.del_rho_r0)-kv*kv*Phi)/(3.0*bg.Hc);
 
@@ -463,7 +485,7 @@ void aniso_system::def_ODE_full(int, double z, double* state, double *f)
 
     // baryon equations
     f[index_delta_b] += - kv*vt_b;
-    f[index_v_b] += -bg.Hc*vt_b+kv*bg.sig_s2*delta_b+3.0*bg.dtau_deta/bg.R*(Theta1-vt_b/3.0);
+    f[index_v_b] += -bg.Hc*vt_b+kv*bg.sig_s2*delta_b;
 
     // add all terms from Phi
     add_Phidot_terms(f[index_phi], f);
@@ -474,8 +496,8 @@ void aniso_system::def_ODE_full(int, double z, double* state, double *f)
     if(include_pol) add_Liouville_terms(kv, bg.eta, state, f, index_theta_P, n_theta);
 
     // these are all the Thomson terms, including polarization corrections if activated
-    add_Thomson_terms(bg.dtau_deta, vt_b, state, f, include_pol,
-                      index_theta, index_theta_P, n_theta);
+    add_Thomson_terms(bg.dtau_deta, bg.R, vt_b, state, f, include_pol,
+                      index_v_b, index_theta, index_theta_P, n_theta);
 
     return;
 }
@@ -487,7 +509,7 @@ void aniso_system::def_ODE_jac(int, double z, double* state, double *f, int col)
 {
     bg_quantities &bg = background;
 
-    add_Psi_terms(bg.psi, f);
+    add_Psi_terms(bg.dpsi, f);
 
     if(col==index_phi)
     {
@@ -511,7 +533,7 @@ void aniso_system::def_ODE_jac(int, double z, double* state, double *f, int col)
     else if(col==index_v_b)
     {
         f[index_delta_b] +=-kv;
-        f[index_v_b] +=-bg.Hc-bg.dtau_deta/bg.R;
+        f[index_v_b] +=-bg.Hc;
     }
     else if(col==index_neutrino+0)
     {
@@ -522,20 +544,15 @@ void aniso_system::def_ODE_jac(int, double z, double* state, double *f, int col)
         // Phi equation
         f[index_phi] +=bg.kappa*4.0*bg.rho_g/(3.0*bg.Hc);
     }
-    else if(col==index_theta+1)
-    {
-        // baryon equations
-        f[index_v_b] += 3.0*bg.dtau_deta/bg.R;
-    }
 
     add_Phidot_terms(f[index_phi], f);
 
-    add_Liouville_jac_terms(kv, bg.eta, state, f, index_neutrino, n_neutrino, col);
-    add_Liouville_jac_terms(kv, bg.eta, state, f, index_theta, n_theta, col);
-    if(include_pol) add_Liouville_jac_terms(kv, bg.eta, state, f, index_theta_P, n_theta, col);
+    add_Liouville_jac_terms(kv, bg.eta, f, index_neutrino, n_neutrino, col);
+    add_Liouville_jac_terms(kv, bg.eta, f, index_theta, n_theta, col);
+    if(include_pol) add_Liouville_jac_terms(kv, bg.eta, f, index_theta_P, n_theta, col);
 
-    add_Thomson_jac_terms(bg.dtau_deta, state[index_v_b], state, f, include_pol,
-                          index_theta, index_theta_P, n_theta, col);
+    add_Thomson_jac_terms(bg.dtau_deta, bg.R, state[index_v_b], f, include_pol,
+                          index_v_b, index_theta, index_theta_P, n_theta, col);
     
     return;
 }
@@ -1152,7 +1169,8 @@ void yn_aniso_system::def_ODE_full(int, double z, double* state, double *f)
     add_Liouville_terms(kv, bg.eta, state, f, index_theta_P, n_theta);
 
     // these are all the Thomson terms, including polarization corrections if activated
-    add_Thomson_terms(bg.dtau_deta, vt_b, state, f, 1, index_theta, index_theta_P, n_theta);
+    add_Thomson_terms(bg.dtau_deta, bg.R, vt_b, state, f, 1,
+                      index_v_b, index_theta, index_theta_P, n_theta);
 
     //===========================================================================
     // SD equations
@@ -1179,7 +1197,8 @@ void yn_aniso_system::def_ODE_full(int, double z, double* state, double *f)
 
         // normal propagation and Thomson terms
         add_Liouville_terms(kv, bg.eta, state, f, SD_index, n_yn);
-        add_Thomson_terms(bg.dtau_deta, 0.0, state, f, 0, SD_index, 0, n_yn);
+        add_Thomson_terms(bg.dtau_deta, bg.R, 0.0, state, f, 0,
+                          index_v_b, SD_index, 0, n_yn);
 
         // Kompaneets terms for yn
         f[SD_index+0] += bg.dysc_deta*Mk_y10_th[index+1];
@@ -1412,20 +1431,21 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
     // remaining terms from potentials, Liouville and Thomson scattering
     add_Phidot_terms(f[index_phi], Db_vec_p, f);
 
-    add_Liouville_jac_terms(kv, bg.eta, state, f, index_neutrino, n_neutrino, col);
-    add_Liouville_jac_terms(kv, bg.eta, state, f, index_theta, n_theta, col);
-    add_Liouville_jac_terms(kv, bg.eta, state, f, index_theta_P, n_theta, col);
+    add_Liouville_jac_terms(kv, bg.eta, f, index_neutrino, n_neutrino, col);
+    add_Liouville_jac_terms(kv, bg.eta, f, index_theta, n_theta, col);
+    add_Liouville_jac_terms(kv, bg.eta, f, index_theta_P, n_theta, col);
 
-    add_Thomson_jac_terms(bg.dtau_deta, state[index_v_b], state, f, 1,
-                          index_theta, index_theta_P, n_theta, col);
+    add_Thomson_jac_terms(bg.dtau_deta, bg.R, state[index_v_b], f, 1,
+                          index_v_b, index_theta, index_theta_P, n_theta, col);
     
     for (int index{0}; index<yn_max+2; ++index)
     {
         int SD_index = index_y + index*n_yn;
 
         // normal propagation and Thomson terms
-        add_Liouville_jac_terms(kv, bg.eta, state, f, SD_index, n_yn, col);
-        add_Thomson_jac_terms(bg.dtau_deta, 0.0, state, f, 0, SD_index, 0, n_yn, col);
+        add_Liouville_jac_terms(kv, bg.eta, f, SD_index, n_yn, col);
+        add_Thomson_jac_terms(bg.dtau_deta, bg.R, 0.0, f, 0,
+                              index_v_b, SD_index, 0, n_yn, col);
     }
 
     return;
