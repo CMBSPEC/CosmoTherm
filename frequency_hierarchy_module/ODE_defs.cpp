@@ -223,6 +223,8 @@ void aniso_system::algebraic_update(double z, double* state)
     background.TCMB = cosm->TCMB(z);
     background.NH = cosm->NH(z);
 
+    // JC: these are indeed algebraic but they depend on the solution.
+    // Probably better to make them part of the standard system also for jacobian
     double phi      = state[index_phi];
     double delta_dm = state[index_delta_dm];
     double delta_b  = state[index_delta_b];
@@ -922,7 +924,10 @@ void yn_aniso_system::algebraic_update(double z, double* state)
 
     background.TCMB = cosm->TCMB(z);
     background.NH   = cosm->NH(z);
+    background.xc   = get_x_crit(z, background.theta_cmb);
 
+    // JC: these are indeed algebraic but they depend on the solution.
+    // Probably better to make them part of the standard system also for jacobian
     double phi      = state[index_phi];
     double delta_dm = state[index_delta_dm];
     double delta_b  = state[index_delta_b];
@@ -936,7 +941,6 @@ void yn_aniso_system::algebraic_update(double z, double* state)
     background.del_rho_r2 = background.rho_g*theta_2 + background.rho_Nu*neut_2;
 
     background.psi = -8.0*background.kappa/kv/kv*background.del_rho_r2 - phi;
-    background.xc = get_x_crit(z, background.theta_cmb);
 }
 
 void yn_aniso_system::SD_vector_update(double z, double* state)
