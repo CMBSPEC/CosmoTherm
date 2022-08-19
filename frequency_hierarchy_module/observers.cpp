@@ -572,13 +572,13 @@ void FH_full_spectrum_observer::write_files()
     //rspectrum_builder rY_builder("frequency_hierarchy_module/PCA-database/PCA_data_30_1000_1_YnG/", 6);
 
     //vector<spectrum_builder*> builders = {&y_builder, &r_builder, &rG_builder, &rY_builder};
-    vector<spectrum_builder*> builders = {&y_builder, &r_builder};
+    vector<spectrum_builder*> builders = {&y_builder, &rG_builder};
     //vector<spectrum_builder*> builders = {&y_builder, &r0_builder,
     //                                      &r1_builder, &r2_builder,
     //                                      &r3_builder, &r5_builder};
 
     //for (string addon : {"_bg", "_0", "_1", "_2", "_3", "_4", "_5"})
-    for (string addon : {"_1"})
+    for (string addon : {"_bg", "_0", "_1"})
     {
         if (!is_in("theta"s + addon, index_map))
             continue;

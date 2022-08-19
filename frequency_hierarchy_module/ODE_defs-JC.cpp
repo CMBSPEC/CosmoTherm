@@ -51,6 +51,7 @@ yn_system::yn_system(Cosmos* cosm_ptr, int n_in, Heating_function* heat):
 FH_ODE_def{n_in+3}, cosm{cosm_ptr}, heater{heat}, n_max{n_in}
 {
     num_jac = 0;
+    
     mixing_matrix = FH_read_matrix(Komp_data+"Y" + to_string(n_max) + "/MkF.dat");
     mixing_matrix.insert(mixing_matrix.begin(), 1, vector<double>(mixing_matrix[0].size(), 0.0));
     for (vector<double>& row : mixing_matrix)
@@ -136,7 +137,8 @@ void add_Liouville_terms(double kv, double eta,
     for(int l=1; l<n_ell-1; l++)
         f[index+l] += kv/(2.0+1.0/l)*(state[index+l-1]-(1.0+1.0/l)*state[index+l+1]);
 
-    // JC: in Ma & Bertschinger nu equation was not simplified. This form applies to nu and gamma
+    // JC: in Ma & Bertschinger Nu equation was not simplified.
+    // However, this form applies to both Nu and gamma
     int lmax=n_ell-1; // == lmax
     f[index+lmax] += kv*state[index+lmax-1]-(1.0+lmax)/eta*state[index+lmax];
 
@@ -305,7 +307,6 @@ void add_Thomson_jac_terms_SD(double dtau_deta,
     return;
 }
 
-
 //============================================================================//
 //
 // Aniso setup
@@ -316,6 +317,7 @@ FH_ODE_def{}, cosm{cosm_ptr}, k_Mpc{k_in}, kv{k_in/const_Mpc},
 n_neutrino{max(n_nu_in, 4)}, n_theta{max(n_th_in, 4)}
 {
     include_pol=1;
+    num_jac = 0;
 
     splines = &(spline_cache::get_instance());
     if (!splines->check_initialised())
@@ -325,8 +327,6 @@ n_neutrino{max(n_nu_in, 4)}, n_theta{max(n_th_in, 4)}
 
     // Initialise the ODE_def parent class
     FH_ODE_def::initialise();
-
-    num_jac = 0;
 }
 
 void aniso_system::set_indices()
@@ -669,7 +669,7 @@ double aniso_system::get_j_22_source(PS_request req)
 // yn aniso setup
 //
 //============================================================================//
-// TODO: a lot of the setup can be just inherited
+// TODO: a lot of the setup could be just inherited from 'aniso_system'?
 // TODO: n_mu_in is currently ignored and also has to be == n_y_in in code... --> remove?
 yn_aniso_system::yn_aniso_system(Cosmos* cosm_ptr, double k_in,
                                  int n_nu_in, int n_yn_in,
@@ -696,7 +696,8 @@ Potential_driving{Potential_driving}, Doppler_driving{Doppler_driving}
 
     // add distortion corrections to temperature equation [TODO: needs fixing]
     corr_Theta=0;
-    
+    num_jac = 0;
+
     // load precomputed mixing matrices
     homogeneous_matrix = FH_read_matrix(Komp_data+"Y" + to_string(yn_max) + "/MkF.dat");
     boost_matrix = transpose_matrix(FH_read_matrix(Komp_data+"Y" + to_string(yn_max) + "/OF.dat"));
@@ -727,8 +728,6 @@ Potential_driving{Potential_driving}, Doppler_driving{Doppler_driving}
 
     // Initialise the ODE_def parent class
     FH_ODE_def::initialise();
-
-    num_jac = 0;
 
     y_bg_monopole  .resize(yn_max+3, 0.0);
     y_pert_monopole.resize(yn_max+3, 0.0);
