@@ -659,7 +659,9 @@ double aniso_system::get_j_22_source(PS_request req)
         throw_error("aniso_system::get_j_22_source", "Did not recognise variable request");
 
     if (req == E) // TODO: is coefficient correct?
-        return pow(6.0, 0.5)/2.0*(_state.y[index_theta+2]+_state.y[index_theta_P]+_state.y[index_theta_P+2]);
+        return pow(6.0, 0.5)/2.0*(_state.y[index_theta+2]
+                                 +_state.y[index_theta_P]
+                                 +_state.y[index_theta_P+2]);
 
     return 0.0;
 }
@@ -1083,7 +1085,7 @@ void yn_aniso_system::j_source_update()
             j20_source_vec[n] = _state.y[index_y + n*n_yn + 2]/2.0;
     }
 
-    // TODO: should add temperature polarization sources
+    // E sources are computed directly below.
     j00_source_vec = r_converter.convert(j00_source_vec);
     j10_source_vec = r_converter.convert(j10_source_vec);
     j20_source_vec = r_converter.convert(j20_source_vec);
@@ -1577,7 +1579,9 @@ double yn_aniso_system::get_j_20_source(PS_request req)
 double yn_aniso_system::get_j_22_source(PS_request req)
 {
     if (req == E)
-        return pow(6.0, 0.5)/2.0*(_state.y[index_theta+2] + _state.y[index_theta_P] + _state.y[index_theta_P+2]);
+        return pow(6.0, 0.5)/2.0*(_state.y[index_theta+2]
+                                + _state.y[index_theta_P]
+                                + _state.y[index_theta_P+2]);
 
     return 0.0;
 }
