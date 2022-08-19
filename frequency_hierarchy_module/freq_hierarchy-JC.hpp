@@ -1,0 +1,844 @@
+//============================================================================//
+// Author: Tom Kite and Jens Chluba (April 2022)
+// Last modification: August 2022
+// University of Manchester
+// All rights reserved.
+//============================================================================//
+
+#pragma once
+
+//============================================================================//
+// Includes
+//============================================================================//
+#include <list>
+#include <fstream>
+#include <utility>
+#include <unordered_map>
+#include <functional>
+
+#include <boost/math/interpolators/cardinal_cubic_b_spline.hpp>
+
+#include "Cosmos.h"
+#include "ODE_solver.h"
+#include "spectral_shapes.hpp"
+#include "Anisotropies.hpp"
+
+//============================================================================//
+// Map utilities
+//============================================================================//
+struct pair_hash
+{
+    template <class T1, class T2>
+    std::size_t operator() (const std::pair<T1, T2> &pair) const {
+        return std::hash<T1>()(pair.first) ^ std::hash<T2>()(pair.second);
+    }
+};
+
+template<class K, class V>
+bool is_in(const K& key, const unordered_map<K, V>& dict)
+{
+    return dict.find(key) != dict.end();
+}
+
+//============================================================================//
+// FH constants
+//============================================================================//
+namespace FH_constants
+{
+    const double Gpl1 = 1.644934066848226;
+    const double Gpl2 = 2.404113806319189;
+    const double Gpl3 = 6.493939402266829;
+    const double Gpl4 = 24.88626612344088;
+    const double Gpl5 = 122.0811674381339;
+
+    const double Zeta3 = 1.2020569031595942853997381615114;
+
+    const double kappa_rho_c = 8.0*Gpl1/Gpl2 - 9.0*Gpl2/Gpl3;
+    const double gamma_N = 4.0/Gpl2/kappa_rho_c;
+    const double gamma_rho = 3.0/kappa_rho_c;
+
+    const double gamma_T = gamma_N/gamma_rho/4.0;
+}
+
+//============================================================================//
+// FH bessel routines
+//============================================================================//
+namespace FH_bessel
+{
+    constexpr int k_chebyshev_power = 12;
+    constexpr int keta_chebyshev_power = 10;
+
+    constexpr int ellmax = 4000;
+
+    constexpr double zmax = 1500;
+    constexpr double zmin = 1.0e-3;
+
+    vector<int> ell_generator();
+
+    double j_ell(int, double);
+    double j_ell_10(int, double);
+    double j_ell_20(int, double);
+    double j_ell_22(int, double);
+}
+
+class bessel_cache
+{
+public:
+    static bessel_cache& get_instance(){ static bessel_cache instance; return instance; }
+    void initialise(Cosmos& cosm);
+    boost::math::interpolators::cardinal_cubic_b_spline<double>& operator[](int ell){ return cache[ell]; }
+
+    void verify();
+
+private:
+    constexpr static double keta_max = 7500.0;
+    constexpr static double keta_min = 0.0;
+    constexpr static int steps = 12000;
+    constexpr static double stepsize = (keta_max - keta_min)/(double)steps;
+
+    unordered_map<int, boost::math::interpolators::cardinal_cubic_b_spline<double>> cache;
+
+    bessel_cache() {}
+    bessel_cache(bessel_cache const&) = delete;
+    void operator=(bessel_cache const&) = delete;
+};
+
+class spline_cache
+{
+public:
+    using bspline = boost::math::interpolators::cardinal_cubic_b_spline<double>;
+    static spline_cache& get_instance(){ static spline_cache instance; return instance; }
+    bool check_initialised(){ return is_initialised; }
+    void initialise(Cosmos&);
+    void verify(Cosmos&);
+
+    inline double eta_to_z(const double& eta){ return splines["eta_to_z"](log(eta)); }
+    inline double eta(const double& z){ return splines["eta"](log(z)); }
+    inline double tcos(const double& z){ return exp(splines["tcos"](log(z))); }
+    inline double tau(const double& z){ return exp(splines["tau"](log(z))); }
+    inline double dtau_deta(const double& z){ return exp(splines["dtau_deta"](log(z))); }
+
+private:
+    constexpr static double lz_max = log(1.0e+12);
+    constexpr static double lz_min = log(1.0e-4);
+    constexpr static size_t points = 5000;
+    constexpr static double stepsize = (lz_max - lz_min)/(double)points;
+
+    bool is_initialised = false;
+
+    unordered_map<string, bspline> splines;
+
+    spline_cache() {}
+    spline_cache(bessel_cache const&) = delete;
+    void operator=(bessel_cache const&) = delete;
+};
+
+enum PS_request { T, E, y, mu, r1, r2, r3, r4, r5 };
+string PS_request_to_string(PS_request);
+
+//============================================================================//
+// Bessel equations
+//============================================================================//
+double FH_j_ell(int, double);
+double FH_j_ell_10(int, double);
+double FH_j_ell_20(int, double);
+
+//============================================================================//
+// Forward declarations
+//============================================================================//
+double get_x_crit(double z, double theta_cmb);
+double kD_Mpc_from_z(double z);
+double z_from_kD_Mpc(double kD_Mpc);
+pair<double, double> full_aniso_z_range(double k_Mpc, Cosmos* cosm_ptr);
+
+// TODO Make an FH namespace
+vector<vector<double>> FH_read_matrix(string);
+void transpose_matrix_in_place(vector<vector<double>>&);
+vector<double> M_dot_V(const vector<vector<double>>&, const vector<double>&);
+ostream& operator<<(ostream& os, const vector<vector<double>>& mat);
+
+template<class T>
+ostream& operator<<(ostream& os, const vector<T>& vec)
+{
+    for (size_t i{0}; i<vec.size(); ++i)
+    {
+        if (i==0) os << "( ";
+        os << left << setw(14) << setprecision(5) << vec[i];
+        if (i+1==vec.size()) os << " )";
+    }
+    return os;
+}
+
+//============================================================================//
+// Helper structure for Aniso solvers
+//============================================================================//
+struct bg_quantities
+{
+    double zv;
+    double Hz, a, tcos;
+    double Hc, kappa;
+    double R, dtau_deta, sig_s2;
+    double eta, deta_dz, theta_cmb, dysc_deta;
+
+    double rho_dm, rho_b;
+    double rho_g, rho_Nu;
+
+    double TCMB, NH;
+
+    double del_rho_m0;
+    double del_rho_r0;
+    double del_rho_r2;
+    double psi, dpsi;
+    double xc;
+    double aT, amu;
+};
+
+//============================================================================//
+// Classes that will be made available below
+//============================================================================//
+class Heating_function;
+class No_heating;
+class Gaussian_heating;
+class Decay_heating;
+class Approx_acoustic_heating;
+
+class FH_ODE_def;
+class yn_system;
+class aniso_system;
+class yn_aniso_system;
+
+class FH_Observer;
+class FH_solver;
+
+class FH_Subject;
+class FH_custom_output;
+class FH_screen_update;
+class FH_full_state_observer;
+class FH_final_state_observer;
+class FH_final_spectrum_observer;
+class FH_LOS_observer;
+
+//============================================================================//
+// Heating functions (implemented using the 'Strategy' design pattern)
+//============================================================================//
+class Heating_function
+{
+public:
+    Heating_function(){};
+    virtual ~Heating_function(){};
+
+    virtual double eval(const bg_quantities&) = 0;
+    virtual double eval_pert(const bg_quantities&, double delta_cdm) = 0;
+};
+
+class No_heating: public Heating_function
+{
+public:
+    No_heating(){};
+    ~No_heating(){};
+
+    double eval(const bg_quantities&) { return 0; }
+    double eval_pert(const bg_quantities&, double delta_cdm) { return 0; }
+};
+
+class Gaussian_heating: public Heating_function
+{
+private:
+    double Drho_rho, mean, std;
+
+public:
+    Gaussian_heating(const double& Drho_rho, const double& mean, const double& std):
+    Drho_rho{Drho_rho}, mean{mean}, std{std} {};
+    ~Gaussian_heating(){};
+
+    double eval(const bg_quantities& bg)
+    {
+        double val = 1.0/std/sqrt(TWOPI)*exp(-pow((bg.zv-mean)/std, 2.0)/2.0);
+        return (val > 1.0e-20) ? Drho_rho*val : 0.0;
+    }
+
+    double eval_pert(const bg_quantities&, double delta_cdm) { return 0; }
+};
+
+class Decay_heating: public Heating_function
+{
+private:
+    double fdm, Gamma_X;
+
+public:
+    Decay_heating(const double& fdm, const double& Gamma_X): fdm{fdm}, Gamma_X{Gamma_X} {};
+    ~Decay_heating(){};
+
+    double eval(const bg_quantities& bg) // dQ/dz is needed
+    {
+        double dQ_dt=4.85e+3*fdm*Gamma_X*exp(-Gamma_X*bg.tcos)/(1.0+bg.zv);
+
+        return dQ_dt/(bg.Hz*(1.0+bg.zv)); // JC: '-' not there per definition...
+    }
+
+    double eval_pert(const bg_quantities& bg, double delta_cdm) { return delta_cdm*eval(bg); }
+};
+
+class Approx_acoustic_heating: public Heating_function
+{
+private:
+    Anisotropies_approx aniso_obj;
+public:
+    Approx_acoustic_heating(Parameters_from_initfile *params_in, Cosmos *cosm_ptr):
+    aniso_obj{params_in, cosm_ptr} {};
+    ~Approx_acoustic_heating(){};
+
+    double eval(const bg_quantities& bg) { return aniso_obj.heat_approx(bg.zv); }
+
+    double eval_pert(const bg_quantities&, double delta_cdm) { return 0; }
+};
+
+//============================================================================//
+// ODE definitions (implemented using the 'Strategy' design pattern)
+//============================================================================//
+class FH_ODE_def
+{
+protected:
+    friend FH_solver;
+
+    ODE_solver::ODE_solver_Solution _state{};
+    ODE_solver::ODE_solver_accuracies tolerance{};
+    int number_eqs;
+    int num_jac{ 1 };
+    double tol_abs{ 1.0e-50 };
+    double tol_rel{ 1.0e-4 };
+
+    unordered_map<string, int> index_map{};
+
+    void set_neq(int neq){ _state.neq = tolerance.neq = number_eqs = neq; }
+    void set_abs_tol() { tolerance.abs.resize(number_eqs, tol_abs); }
+    void set_rel_tol() { tolerance.rel.resize(number_eqs, tol_rel); }
+    /*
+    This function sets all important parameters, and must be called by any
+    derived class unless neq is specified upon construction
+    */
+    void initialise()
+    {
+        _state.neq = tolerance.neq = number_eqs;
+        _state.y.resize(number_eqs, 0.0); _state.dy.resize(number_eqs, 0.0);
+        set_abs_tol(); set_rel_tol();
+    }
+
+    virtual double get_j_00_source(PS_request) { return 0.0; };
+    virtual double get_j_10_source(PS_request) { return 0.0; };
+    virtual double get_j_20_source(PS_request) { return 0.0; };
+    virtual double get_j_22_source(PS_request) { return 0.0; };
+
+public:
+    FH_ODE_def(int neq, double rel, double abs): number_eqs{neq}, tol_abs{abs}, tol_rel{rel} { initialise(); };
+    FH_ODE_def(int neq): number_eqs{neq} { initialise(); };
+    FH_ODE_def() {};
+    virtual ~FH_ODE_def(){};
+
+    void set_abs_tol(const double& tol) { tol_abs = tol; set_abs_tol(); }
+    void set_rel_tol(const double& tol) { tol_rel = tol; set_rel_tol(); }
+    unordered_map<string, int> get_index_map() { return index_map; }
+    void set_state(int index, double val) { _state.y[index] = val; }
+    vector<string> get_state_header();
+
+    vector<double> get_state() const
+    {
+        // TODO: better use append than full creation of new vector [should be faster...]
+        vector<double> rval{_state.z};
+        for (double val : _state.y)
+            rval.push_back(val);
+        return rval;
+    }
+
+    virtual void def_ODE(int, double, double*, double*, int) = 0;
+};
+
+//============================================================================//
+// Greens function ODE definition
+//============================================================================//
+class yn_system: public FH_ODE_def
+{
+private:
+    Cosmos* cosm;
+    bg_quantities background;
+    Heating_function* heater;
+    spline_cache* splines;
+
+    int n_max;
+    vector<vector<double>> mixing_matrix;
+
+    int index_y{-1}, index_mu{-1}, index_theta{-1};
+
+    void set_indices();
+
+    void algebraic_update(double, double*);
+
+public:
+    yn_system(Cosmos*, int);
+    yn_system(Cosmos*, int, Heating_function*);
+    ~yn_system() { delete heater; }
+
+    void def_ODE(int, double, double*, double*, int);
+};
+
+//============================================================================//
+// standard anisotropy definition
+//============================================================================//
+class aniso_system: public FH_ODE_def
+{
+private:
+    Cosmos* cosm;
+    double k_Mpc, kv;
+    bg_quantities background;
+
+    int n_neutrino, n_theta, n_mu;
+    int index_phi{-1};
+    int index_delta_dm{-1}, index_v_dm{-1};
+    int index_delta_b{-1}, index_v_b{-1};
+    int index_theta{-1}, index_theta_P{-1}, index_neutrino{-1};
+
+    bool include_pol{true};
+
+    spline_cache* splines;
+
+    void set_indices();
+
+    double get_j_00_source(PS_request);
+    double get_j_10_source(PS_request);
+    double get_j_20_source(PS_request);
+    double get_j_22_source(PS_request);
+
+    void background_update(double, double*);
+    void algebraic_update(double, double*, int);
+
+    void add_Psi_terms(double Psi, double *f);
+    void add_Phidot_terms(double Phidot, double *f);
+    void def_ODE_full(int, double, double*, double*);
+    void def_ODE_jac(int, double, double*, double*, int);
+
+public:
+    aniso_system(Cosmos*, double, int, int);
+    ~aniso_system() {}
+
+    void set_adiabatic(double);
+
+    void def_ODE(int, double, double*, double*, int);
+};
+
+//============================================================================//
+// extended Boltzmann hierarchy definition
+//============================================================================//
+class yn_aniso_system: public FH_ODE_def
+{
+private:
+    Cosmos* cosm;
+    double k_Mpc, kv;
+    bg_quantities background;
+    Heating_function* heater{ new No_heating{} };
+    rdistortion_converter r_converter{};
+    spline_cache* splines;
+
+    // n basis function indices
+    int yn_max;
+
+    // ell indices
+    int n_neutrino, n_yn, n_mu, n_theta;
+    int index_phi{-1};
+    int index_delta_dm{-1}, index_v_dm{-1};
+    int index_delta_b{-1}, index_v_b{-1};
+    int index_theta{-1}, index_theta_P{-1}, index_neutrino{-1}, index_mu{-1}, index_y{-1};
+    int index_y_bg{-1}, index_theta_bg{-1}, index_mu_bg{-1};
+
+    // physics settings
+    bool perturbed_heating;
+    bool perturbed_therm_em;
+    bool perturbed_therm_sc;
+    bool potential_driving;
+    bool Doppler_driving;
+    bool corr_Theta;
+
+    double SD_update_z{-1.0};
+    int SD_update_col{-10};
+    double j_update_z{-1.0};
+
+    vector<double> y_bg_monopole, y_pert_monopole;  // These include theta
+    vector<double> Mk_y00_th, Mk_y10_th;            // These include theta
+    vector<double> D_vec_bg, D_vec;                 // These include theta
+    vector<double> Q_vec_bg, Q_vec;                 // These include theta
+    
+    // driving terms: Db terms do not include usual Theta terms
+    vector<double> Db_vec_p, Db_vec_v;              // These include theta
+    vector<double> b_vec_p, b_vec_v;                // These include theta
+
+    // for jacobian evaluations
+    vector<double> dD_vec_bg, dD_vec;               // These include theta
+    vector<double> dQ_vec;                          // These include theta
+    vector<double> dDb_vec_p, dDb_vec_v;            // These include theta
+    
+    vector<double> j00_source_vec, j10_source_vec, j20_source_vec; // In the r basis
+
+    vector<vector<double>> homogeneous_matrix, boost_matrix;
+    vector<vector<double>> homogeneous_matrix_th, boost_matrix_th;
+
+    void set_indices();
+
+    void background_update(double, double*);
+    void algebraic_update(double, double*, int);
+    void SD_vector_update(double, double*, int);
+    void j_source_update();
+
+    void add_Psi_terms_T(double Psi, double *f);
+    void add_Psi_terms_SD(double Psi, const vector<double> &Db, double *f);
+    void add_Psi_terms(double Psi, const vector<double> &Db, double *f);
+    void add_Phidot_terms_T(double Phidot, double *f);
+    void add_Phidot_terms_SD(double Phidot, const vector<double> &Db, double *f);
+    void add_Phidot_terms(double Phidot, const vector<double> &Db, double *f);
+    void def_ODE_full(int, double, double*, double*);
+    void def_ODE_jac(int, double, double*, double*, int);
+
+    double get_j_00_source(PS_request);
+    double get_j_10_source(PS_request);
+    double get_j_20_source(PS_request);
+    double get_j_22_source(PS_request);
+
+public:
+    yn_aniso_system(Cosmos*, double, int, int, int, int, int, bool, bool, bool);
+    yn_aniso_system(Cosmos*, double, int, int, int, int, int, bool, bool, bool, bool, bool);
+    ~yn_aniso_system() { delete heater; }
+
+    void set_adiabatic(double z);
+
+    void set_heating(Heating_function* heat_in) { delete heater; heater = heat_in; }
+
+    //vector<string> get_state_header() const;
+
+    void def_ODE(int, double, double*, double*, int);
+};
+
+//============================================================================//
+// Event managers (implemented using the 'Observer' design pattern)
+//============================================================================//
+enum FH_events { solver_start, solver_step, solver_finished, solver_destroyed };
+
+class FH_Observer
+{
+public:
+    virtual ~FH_Observer(){};
+    virtual void update(size_t, const FH_events&) = 0;
+};
+
+class FH_Subject
+{
+private:
+    size_t subject_ID;
+    void request_ID(){ static size_t subject_counter{0}; subject_ID = subject_counter++; }
+protected:
+    FH_Subject(){ request_ID(); };
+public:
+    virtual ~FH_Subject(){};
+    virtual void add_observer(FH_Observer*) = 0;
+    virtual void remove_observer(FH_Observer*) = 0;
+    virtual void notify(const FH_events&) = 0;
+    size_t get_ID(){ return subject_ID; }
+};
+
+//============================================================================//
+// Solver for the frequency system
+//============================================================================//
+class FH_solver: public FH_Subject
+{
+private:
+    FH_ODE_def* ode_def{ nullptr };
+
+    int verbosity{ 0 };
+
+    // Observer pattern functionality //
+    list<FH_Observer*> observers{};
+
+public:
+    // Contructors & Destructors //
+    FH_solver(){};
+    FH_solver(FH_ODE_def* ode_ptr): ode_def{ode_ptr} {}
+    ~FH_solver(){ notify(solver_destroyed); delete ode_def; }  // TODO delete ODE_def better?
+
+    // ODE definition //
+    void set_ode_def(FH_ODE_def*);
+
+    // Simple accessors //
+    FH_solver& set_verbosity(const int& verb) { verbosity = verb; return *this; }
+    FH_ODE_def* get_ode_def() { return ode_def; }
+
+    // ODE transparent access //
+    void set_state(int ind, double val) { ode_def->set_state(ind, val); }
+    vector<string> get_state_header() const { return ode_def->get_state_header(); }
+    vector<double> get_state() const { return ode_def->get_state(); }
+    void set_abs_tol(const double& tol) { ode_def->set_abs_tol(tol); }
+    void set_rel_tol(const double& tol) { ode_def->set_rel_tol(tol); }
+    unordered_map<string, int> get_index_map() { return ode_def->get_index_map(); }
+
+    double get_j_00_source(PS_request req) { return ode_def->get_j_00_source(req); };
+    double get_j_10_source(PS_request req) { return ode_def->get_j_10_source(req); };
+    double get_j_20_source(PS_request req) { return ode_def->get_j_20_source(req); };
+    double get_j_22_source(PS_request req) { return ode_def->get_j_22_source(req); };
+
+    // Run solver //
+    void solve_system(const double&, const double&, const int&);
+
+    // Observer pattern functionality //
+    void add_observer(FH_Observer* o){ observers.push_back(o); }
+    void remove_observer(FH_Observer* o){ observers.remove(o); }
+    void notify(const FH_events& event) { for (auto& o : observers) o->update(get_ID(), event); }
+};
+
+//============================================================================//
+// Event managers (implemented using the 'Observer' design pattern)
+//============================================================================//
+enum FH_events { solver_start, solver_step, solver_finished, solver_destroyed };
+
+class FH_Observer
+{
+public:
+    virtual ~FH_Observer(){};
+    virtual void update(size_t, const FH_events&) = 0;
+};
+
+class FH_Subject
+{
+private:
+    size_t subject_ID;
+    void request_ID(){ static size_t subject_counter{0}; subject_ID = subject_counter++; }
+protected:
+    FH_Subject(){ request_ID(); };
+public:
+    virtual ~FH_Subject(){};
+    virtual void add_observer(FH_Observer*) = 0;
+    virtual void remove_observer(FH_Observer*) = 0;
+    virtual void notify(const FH_events&) = 0;
+    size_t get_ID(){ return subject_ID; }
+};
+
+//============================================================================//
+// Helper functions for observers
+//============================================================================//
+vector<double> get_y_vec(const vector<double>&, const unordered_map<string, int>&, string, int);
+void output_spec_file(string, const vector<double>&, const vector<double>&, const vector<vector<double>>&);
+void output_state_file(string, const vector<string>&, const vector<vector<double>>&);
+void output_state_file(string, const vector<string>&, const vector<vector<double>>&, const vector<double>&);
+
+//============================================================================//
+// Observers for data analysis
+//============================================================================//
+class FH_custom_output: public FH_Observer
+{
+private:
+    FH_solver* subject;
+    bool connected;
+    vector<int> selected_vars;
+    vector<vector<double>> data;
+    ofstream ofile;
+
+    void write_file();
+public:
+    FH_custom_output(FH_solver* fs, const string& fname);
+    ~FH_custom_output();
+
+    void update(size_t, const FH_events&);
+    const vector<double>& Get_last_observation() { return data.back(); }
+};
+
+class FH_transfer_dump: public FH_Observer
+{
+private:
+    unordered_map<size_t, FH_solver*> subjects;
+    unordered_map<size_t, double> k_vals;
+    unordered_map<size_t, vector<vector<double>>> data;
+    unordered_map<string, int> index_map;
+    string fname;
+
+    int ell_max = 8;
+
+    vector<double> extract_data(const vector<double>&);
+
+    void write_files();
+public:
+    FH_transfer_dump(const string& fname);
+    ~FH_transfer_dump();
+
+    void add_subject(FH_solver*, const double&);
+
+    void update(size_t, const FH_events&);
+};
+
+//============================================================================//
+// Screen update
+//============================================================================//
+class FH_screen_update: public FH_Observer
+{
+private:
+    FH_solver* subject;
+    bool connected;
+public:
+    FH_screen_update(FH_solver*);
+    ~FH_screen_update();
+
+    void update(size_t, const FH_events&);
+};
+
+//============================================================================//
+// State files
+//============================================================================//
+class FH_full_state_observer: public FH_Observer
+{
+private:
+    FH_solver* subject;
+    bool connected;
+    string fname;
+
+    vector<string> header;
+    unordered_map<string, int> index_map;
+    vector<vector<double>> data;
+
+    void write_file();
+public:
+    FH_full_state_observer(FH_solver*, const string&);
+    ~FH_full_state_observer();
+
+    void update(size_t, const FH_events&);
+};
+
+//============================================================================//
+// final state observer
+//============================================================================//
+class FH_final_state_observer: public FH_Observer
+{
+private:
+    unordered_map<size_t, FH_solver*> subjects;
+    unordered_map<size_t, double> solver_vals;
+    unordered_map<size_t, vector<double>> final_states;
+    unordered_map<string, int> index_map;
+    string fname;
+    vector<string> file_header{};
+
+    void write_file();
+public:
+    FH_final_state_observer(const string& fname);
+    ~FH_final_state_observer();
+
+    void add_subject(FH_solver*, const double&);
+
+    void update(size_t, const FH_events&);
+};
+
+//============================================================================//
+// Spectrum files
+//============================================================================//
+class FH_full_spectrum_observer: public FH_Observer
+{
+private:
+    FH_solver* subject;
+    bool connected;
+    unordered_map<string, int> index_map;
+    vector<vector<double>> data;
+
+    string fname;
+
+    // Function for writing all files
+    void write_files();
+    
+public:
+    FH_full_spectrum_observer(FH_solver* fs, const string& fname);
+    ~FH_full_spectrum_observer();
+
+    void update(size_t, const FH_events&);
+};
+
+class FH_final_spectrum_observer: public FH_Observer
+{
+private:
+    unordered_map<size_t, FH_solver*> subjects;
+    unordered_map<size_t, double> solver_vals;
+    unordered_map<size_t, vector<double>> final_states;
+    unordered_map<string, int> index_map;
+    string fname;
+
+    // Function for writing all files
+    void write_files();
+    
+public:
+    FH_final_spectrum_observer(const string& fname);
+    ~FH_final_spectrum_observer();
+
+    void add_subject(FH_solver*, const double&);
+
+    void update(size_t, const FH_events&);
+};
+
+//============================================================================//
+// LOS helper class
+//============================================================================//
+class FH_LOS_mediator: public FH_Observer
+{
+private:
+    Cosmos* cosm;
+    FH_solver* subject;
+    bool connected;
+
+    vector<PS_request> variable_request;
+
+    vector<double> eta_store;
+    vector<vector<double>> j00_store, j10_store, j20_store, j22_store;
+    gsl_loglin_interp_1d j00_interp{};
+    gsl_loglin_interp_1d j10_interp{};
+    gsl_loglin_interp_1d j20_interp{};
+    gsl_loglin_interp_1d j22_interp{};
+
+    double k_Mpc, kv;
+
+    unordered_map<string, int> index_map{};
+    int yn_max{-1};
+
+    spline_cache* splines;
+
+    double g_visi(const double&);
+
+    void establish_request();
+
+public:
+    FH_LOS_mediator(Cosmos*, double, FH_solver*);
+    ~FH_LOS_mediator();
+
+    unordered_map<int, double> results;
+    void update(size_t, const FH_events&);
+
+    bool has_variable(PS_request);
+    void build_interps(PS_request);
+
+    double get_eta_min(){ return eta_store[0]; }
+    double get_eta_max(){ return eta_store.back(); }
+
+    double get_j00_source(const double&);
+    double get_j10_source(const double&);
+    double get_j20_source(const double&);
+    double get_j22_source(const double&);
+};
+
+//============================================================================//
+// FH macros for various runmodes
+//============================================================================//
+Heating_function* create_heating_function(Parameters_from_initfile*, Cosmos*);
+
+FH_ODE_def* create_ode_def(Parameters_from_initfile*, Cosmos*, double);
+FH_ODE_def* create_ode_def(Parameters_from_initfile*, Cosmos*);
+
+void FH_finalstate_macro(Parameters_from_initfile*, Cosmos*);
+
+void FH_sing_macro(Parameters_from_initfile*, Cosmos*);
+
+void FH_final_k_macro(Parameters_from_initfile*, Cosmos*);
+
+void FH_batch_macro(Parameters_from_initfile*, Cosmos*);
+
+void FH_power_spectrum_macro(Parameters_from_initfile*, Cosmos*);
+
+//============================================================================//
+//============================================================================//

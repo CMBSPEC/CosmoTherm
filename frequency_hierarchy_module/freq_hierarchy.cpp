@@ -336,17 +336,17 @@ void spline_cache::verify(Cosmos& cosm)
 }
 
 //============================================================================//
-// Freq_solver class
+// FH_solver class
 //============================================================================//
 // ODE definition //
-void Freq_solver::set_ode_def(FH_ODE_def* new_ode_def)
+void FH_solver::set_ode_def(FH_ODE_def* new_ode_def)
 {
     delete ode_def;
     ode_def = new_ode_def;
 }
 
 // Run solver //
-void Freq_solver::solve_system(const double& z_start, const double& z_end, const int& zpts)
+void FH_solver::solve_system(const double& z_start, const double& z_end, const int& zpts)
 {
     //========================================================================//
     // Solver memory
@@ -468,7 +468,7 @@ FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm, doubl
 //======================================================================================================
 void FH_sing_macro(Parameters_from_initfile* params, Cosmos* cosm)
 {
-    Freq_solver* solver = new Freq_solver{ create_ode_def(params, cosm) };
+    FH_solver* solver = new FH_solver{ create_ode_def(params, cosm) };
 
     // Pointer needed to keep observers in this scope
     vector<FH_Observer*> observers;
@@ -503,12 +503,12 @@ void FH_final_k_macro(Parameters_from_initfile* params, Cosmos* cosm)
     vector<double> kvec;
     init_xarr(params->FH.kmin, params->FH.kmax, kvec, params->FH.kpts, 1, 0);
 
-    vector<Freq_solver*> solvers;
+    vector<FH_solver*> solvers;
     vector<FH_custom_output*> observers;
 
     for (int i=0; i<params->FH.kpts; ++i)
     {
-        solvers.push_back(new Freq_solver{create_ode_def(params, cosm, kvec[i])});
+        solvers.push_back(new FH_solver{create_ode_def(params, cosm, kvec[i])});
 
         if (params->FH.state_file)
         {
@@ -565,13 +565,13 @@ void FH_batch_macro(Parameters_from_initfile* params, Cosmos* cosm)
     vector<double> kvec;
     init_xarr(params->FH.kmin, params->FH.kmax, kvec, params->FH.kpts, 1, 0);
 
-    vector<Freq_solver*> solvers;
+    vector<FH_solver*> solvers;
     vector<FH_Observer*> observers;
     FH_transfer_dump transfer_dump(params->path + params->addname);
 
     for (int i=0; i<params->FH.kpts; ++i)
     {
-        solvers.push_back(new Freq_solver{create_ode_def(params, cosm, kvec[i])});
+        solvers.push_back(new FH_solver{create_ode_def(params, cosm, kvec[i])});
 
         if (params->FH.state_file)
             observers.push_back(new FH_full_state_observer{solvers[i], params->path + params->addname + to_string(i)});
@@ -613,11 +613,11 @@ void FH_finalstate_macro(Parameters_from_initfile* params, Cosmos* cosm)
     vector<double> gauss_means(pts);
     init_xarr(1e7, 2e3, &gauss_means[0], pts, 1, 0);
 
-    vector<Freq_solver*> solvers;
+    vector<FH_solver*> solvers;
     for (size_t i{0}; i<pts; ++i)
     {
         params->FH.z_heat = gauss_means[i];
-        solvers.push_back( new Freq_solver{ create_ode_def(params, cosm) } );
+        solvers.push_back( new FH_solver{ create_ode_def(params, cosm) } );
         if (final_state_recorder)
             final_state_recorder->add_subject(solvers[i], gauss_means[i]);
         if (final_state_freq_recorder)
@@ -705,11 +705,11 @@ void FH_power_spectrum_macro(Parameters_from_initfile* params, Cosmos* cosm)
 
     //========================================================================//
     cout << "Creating solvers" << endl;
-    vector<Freq_solver*> solvers;
+    vector<FH_solver*> solvers;
     vector<FH_LOS_mediator*> LOS_mediator_objects;
     for (size_t i=0; i<lkvec.size(); i++)
     {
-        solvers.push_back( new Freq_solver{create_ode_def(params, cosm, exp(lkvec[i]))} );
+        solvers.push_back( new FH_solver{create_ode_def(params, cosm, exp(lkvec[i]))} );
         LOS_mediator_objects.push_back( new FH_LOS_mediator(cosm, exp(lkvec[i]), solvers[i]) );
     }
     cout << "Done!" << endl << endl;
@@ -732,7 +732,7 @@ void FH_power_spectrum_macro(Parameters_from_initfile* params, Cosmos* cosm)
             solvers[i]->solve_system(params->FH.zs, 500.0, params->FH.zpts);
     }
 
-    for (Freq_solver* s : solvers)
+    for (FH_solver* s : solvers)
         delete s;
     solvers.clear();
     cout << "Done!" << endl << endl;

@@ -142,7 +142,7 @@ void output_state_file(string fname, const vector<string>& header, const vector<
 //============================================================================//
 // FH_custom_output class [added JC]
 //============================================================================//
-FH_custom_output::FH_custom_output(Freq_solver* fs, const string& fname) :
+FH_custom_output::FH_custom_output(FH_solver* fs, const string& fname) :
 subject{fs}, connected{true}
 {
     subject->add_observer(this);
@@ -233,7 +233,7 @@ FH_transfer_dump::~FH_transfer_dump()
     write_files();
 }
 
-void FH_transfer_dump::add_subject(Freq_solver* fs, const double& val)
+void FH_transfer_dump::add_subject(FH_solver* fs, const double& val)
 {
     if (subjects.size() == 0)
         index_map = fs->get_index_map();
@@ -320,7 +320,7 @@ void FH_transfer_dump::write_files()
 //============================================================================//
 // FH_screen_update class
 //============================================================================//
-FH_screen_update::FH_screen_update(Freq_solver* fs):
+FH_screen_update::FH_screen_update(FH_solver* fs):
 subject{fs}, connected{true}
 {
     subject->add_observer(this);
@@ -366,7 +366,7 @@ void FH_screen_update::update(size_t, const FH_events& event)
 //============================================================================//
 // FH_full_state_observer class
 //============================================================================//
-FH_full_state_observer::FH_full_state_observer(Freq_solver* fs, const string& fname):
+FH_full_state_observer::FH_full_state_observer(FH_solver* fs, const string& fname):
 subject{fs}, connected{true}, fname{fname}
 {
     subject->add_observer(this);
@@ -445,7 +445,7 @@ FH_final_state_observer::~FH_final_state_observer()
     write_file();
 }
 
-void FH_final_state_observer::add_subject(Freq_solver* fs, const double& val)
+void FH_final_state_observer::add_subject(FH_solver* fs, const double& val)
 {
     if (subjects.size() == 0)
         index_map = fs->get_index_map();
@@ -524,7 +524,7 @@ void FH_final_state_observer::write_file()
 //============================================================================//
 // FH_full_spectrum_observer class
 //============================================================================//
-FH_full_spectrum_observer::FH_full_spectrum_observer(Freq_solver* fs, const string& fname_in):
+FH_full_spectrum_observer::FH_full_spectrum_observer(FH_solver* fs, const string& fname_in):
 subject{fs}, connected{true}, fname{fname_in}
 {
     subject->add_observer(this);
@@ -637,7 +637,7 @@ FH_final_spectrum_observer::~FH_final_spectrum_observer()
     write_files();
 }
 
-void FH_final_spectrum_observer::add_subject(Freq_solver* fs, const double& val)
+void FH_final_spectrum_observer::add_subject(FH_solver* fs, const double& val)
 {
     if (subjects.size() == 0)
         index_map = fs->get_index_map();
@@ -722,7 +722,7 @@ void FH_final_spectrum_observer::write_files()
 //============================================================================//
 // FH_LOS_observer class
 //============================================================================//
-FH_LOS_mediator::FH_LOS_mediator(Cosmos* cosm_in, double kmpc, Freq_solver* fs):
+FH_LOS_mediator::FH_LOS_mediator(Cosmos* cosm_in, double kmpc, FH_solver* fs):
 cosm{cosm_in}, subject{fs}, connected{true}, k_Mpc{kmpc}, kv{kmpc/const_Mpc}
 {
     subject->add_observer(this);

@@ -176,7 +176,7 @@ class aniso_system;
 class yn_aniso_system;
 
 class FH_Observer;
-class Freq_solver;
+class FH_solver;
 
 class FH_Subject;
 class FH_custom_output;
@@ -289,7 +289,7 @@ public:
 class FH_ODE_def
 {
 protected:
-    friend Freq_solver;
+    friend FH_solver;
 
     ODE_solver::ODE_solver_Solution _state{};
     ODE_solver::ODE_solver_accuracies tolerance{};
@@ -524,7 +524,7 @@ public:
 
 //============================================================================//
 // Solver for the frequency system
-class Freq_solver: public FH_Subject
+class FH_solver: public FH_Subject
 {
 private:
     FH_ODE_def* ode_def{ nullptr };
@@ -536,15 +536,15 @@ private:
 
 public:
     // Contructors & Destructors //
-    Freq_solver(){};
-    Freq_solver(FH_ODE_def* ode_ptr): ode_def{ode_ptr} {}
-    ~Freq_solver(){ notify(solver_destroyed); delete ode_def; }  // TODO delete ODE_def better?
+    FH_solver(){};
+    FH_solver(FH_ODE_def* ode_ptr): ode_def{ode_ptr} {}
+    ~FH_solver(){ notify(solver_destroyed); delete ode_def; }  // TODO delete ODE_def better?
 
     // ODE definition //
     void set_ode_def(FH_ODE_def*);
 
     // Simple accessors //
-    Freq_solver& set_verbosity(const int& verb) { verbosity = verb; return *this; }
+    FH_solver& set_verbosity(const int& verb) { verbosity = verb; return *this; }
     FH_ODE_def* get_ode_def() { return ode_def; }
 
     // ODE transparent access //
@@ -581,7 +581,7 @@ void output_state_file(string, const vector<string>&, const vector<vector<double
 class FH_custom_output: public FH_Observer
 {
 private:
-    Freq_solver* subject;
+    FH_solver* subject;
     bool connected;
     vector<int> selected_vars;
     vector<vector<double>> data;
@@ -589,7 +589,7 @@ private:
 
     void write_file();
 public:
-    FH_custom_output(Freq_solver* fs, const string& fname);
+    FH_custom_output(FH_solver* fs, const string& fname);
     ~FH_custom_output();
 
     void update(size_t, const FH_events&);
@@ -599,7 +599,7 @@ public:
 class FH_transfer_dump: public FH_Observer
 {
 private:
-    unordered_map<size_t, Freq_solver*> subjects;
+    unordered_map<size_t, FH_solver*> subjects;
     unordered_map<size_t, double> k_vals;
     unordered_map<size_t, vector<vector<double>>> data;
     unordered_map<string, int> index_map;
@@ -614,7 +614,7 @@ public:
     FH_transfer_dump(const string& fname);
     ~FH_transfer_dump();
 
-    void add_subject(Freq_solver*, const double&);
+    void add_subject(FH_solver*, const double&);
 
     void update(size_t, const FH_events&);
 };
@@ -623,10 +623,10 @@ public:
 class FH_screen_update: public FH_Observer
 {
 private:
-    Freq_solver* subject;
+    FH_solver* subject;
     bool connected;
 public:
-    FH_screen_update(Freq_solver*);
+    FH_screen_update(FH_solver*);
     ~FH_screen_update();
 
     void update(size_t, const FH_events&);
@@ -636,7 +636,7 @@ public:
 class FH_full_state_observer: public FH_Observer
 {
 private:
-    Freq_solver* subject;
+    FH_solver* subject;
     bool connected;
     string fname;
 
@@ -646,7 +646,7 @@ private:
 
     void write_file();
 public:
-    FH_full_state_observer(Freq_solver*, const string&);
+    FH_full_state_observer(FH_solver*, const string&);
     ~FH_full_state_observer();
 
     void update(size_t, const FH_events&);
@@ -655,7 +655,7 @@ public:
 class FH_final_state_observer: public FH_Observer
 {
 private:
-    unordered_map<size_t, Freq_solver*> subjects;
+    unordered_map<size_t, FH_solver*> subjects;
     unordered_map<size_t, double> solver_vals;
     unordered_map<size_t, vector<double>> final_states;
     unordered_map<string, int> index_map;
@@ -667,7 +667,7 @@ public:
     FH_final_state_observer(const string& fname);
     ~FH_final_state_observer();
 
-    void add_subject(Freq_solver*, const double&);
+    void add_subject(FH_solver*, const double&);
 
     void update(size_t, const FH_events&);
 };
@@ -676,7 +676,7 @@ public:
 class FH_full_spectrum_observer: public FH_Observer
 {
 private:
-    Freq_solver* subject;
+    FH_solver* subject;
     bool connected;
     unordered_map<string, int> index_map;
     vector<vector<double>> data;
@@ -687,7 +687,7 @@ private:
     void write_files();
     
 public:
-    FH_full_spectrum_observer(Freq_solver* fs, const string& fname);
+    FH_full_spectrum_observer(FH_solver* fs, const string& fname);
     ~FH_full_spectrum_observer();
 
     void update(size_t, const FH_events&);
@@ -696,7 +696,7 @@ public:
 class FH_final_spectrum_observer: public FH_Observer
 {
 private:
-    unordered_map<size_t, Freq_solver*> subjects;
+    unordered_map<size_t, FH_solver*> subjects;
     unordered_map<size_t, double> solver_vals;
     unordered_map<size_t, vector<double>> final_states;
     unordered_map<string, int> index_map;
@@ -709,7 +709,7 @@ public:
     FH_final_spectrum_observer(const string& fname);
     ~FH_final_spectrum_observer();
 
-    void add_subject(Freq_solver*, const double&);
+    void add_subject(FH_solver*, const double&);
 
     void update(size_t, const FH_events&);
 };
@@ -719,7 +719,7 @@ class FH_LOS_mediator: public FH_Observer
 {
 private:
     Cosmos* cosm;
-    Freq_solver* subject;
+    FH_solver* subject;
     bool connected;
 
     vector<PS_request> variable_request;
@@ -743,7 +743,7 @@ private:
     void establish_request();
 
 public:
-    FH_LOS_mediator(Cosmos*, double, Freq_solver*);
+    FH_LOS_mediator(Cosmos*, double, FH_solver*);
     ~FH_LOS_mediator();
 
     unordered_map<int, double> results;

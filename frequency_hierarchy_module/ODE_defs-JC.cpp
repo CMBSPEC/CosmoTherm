@@ -1,6 +1,6 @@
 //============================================================================//
-// Author: Tom Kite (April 2022)
-// Last modification: May 2022
+// Author: Tom Kite and Jens Chluba (April 2022)
+// Last modification: August 2022
 // University of Manchester
 // All rights reserved.
 //============================================================================//
@@ -13,6 +13,9 @@
 //string Komp_data="frequency_hierarchy_module/matrices/";
 string Komp_data="frequency_hierarchy_module/matrices-v2.0/";
 
+//============================================================================//
+// general FH ODE definitions
+//============================================================================//
 vector<string> FH_ODE_def::get_state_header()
 {
     vector<string> rval{"z"};
@@ -124,40 +127,40 @@ void yn_system::def_ODE(int, double z, double* state, double *f, int col)
 //============================================================================//
 void add_Liouville_terms(double kv, double eta,
                          double *state, double *f,
-                         int start_ind, int n_ell)
+                         int index, int n_ell)
 {
     // kv == wavenumber of mode
-    // start_ind == index of l==0 for relevent species
-    f[start_ind+0] += -kv*state[start_ind+1];
+    // index == monopole index for relevent species
+    f[index+0] += -kv*state[index+1];
 
     for(int l=1; l<n_ell-1; l++)
-        f[start_ind+l] += kv/(2.0+1.0/l)*(state[start_ind+l-1]-(1.0+1.0/l)*state[start_ind+l+1]);
+        f[index+l] += kv/(2.0+1.0/l)*(state[index+l-1]-(1.0+1.0/l)*state[index+l+1]);
 
     // JC: in Ma & Bertschinger nu equation was not simplified. This form applies to nu and gamma
     int lmax=n_ell-1; // == lmax
-    f[start_ind+lmax] += kv*state[start_ind+lmax-1]-(1.0+lmax)/eta*state[start_ind+lmax];
+    f[index+lmax] += kv*state[index+lmax-1]-(1.0+lmax)/eta*state[index+lmax];
 
     return;
 }
 
 void add_Liouville_jac_terms(double kv, double eta, double *f,
-                             int start_ind, int n_ell, int col)
+                             int index, int n_ell, int col)
 {
     // kv == wavenumber of mode
-    // start_ind == index of l==0 for relevent species
-    int ell=col-start_ind;
+    // index == monopole index for relevent species
+    int ell=col-index;
     
-    if(ell==1) f[start_ind+0] += -kv;
+    if(ell==1) f[index+0] += -kv;
 
     int l=ell+1;
-    if(l>0 && l<n_ell-1) f[start_ind+l] += kv/(2.0+1.0/l);
+    if(l>0 && l<n_ell-1) f[index+l] += kv/(2.0+1.0/l);
     
     l=ell-1;
-    if(l>0 && l<n_ell-1) f[start_ind+l] +=-kv/(2.0+1.0/l)*(1.0+1.0/l);
+    if(l>0 && l<n_ell-1) f[index+l] +=-kv/(2.0+1.0/l)*(1.0+1.0/l);
     
     int lmax=n_ell-1; // == lmax
-    if(ell==lmax-1) f[start_ind+lmax] += kv;
-    if(ell==lmax  ) f[start_ind+lmax] += -(1.0+lmax)/eta;
+    if(ell==lmax-1) f[index+lmax] += kv;
+    if(ell==lmax  ) f[index+lmax] += -(1.0+lmax)/eta;
 
     return;
 }
@@ -1545,3 +1548,6 @@ double yn_aniso_system::get_j_22_source(PS_request req)
 
     return 0.0;
 }
+
+//============================================================================//
+//============================================================================//
