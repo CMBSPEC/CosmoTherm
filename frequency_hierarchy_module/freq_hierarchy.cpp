@@ -370,7 +370,7 @@ void FH_solver::solve_system(const double& z_start, const double& z_end, const i
     // Initialise perturbation
     //========================================================================//
     ODE_Solver_info.reset_Solver_Info();
-    ODE_Solver_info.check_Jacobian(z_start, 0.1);
+    //ODE_Solver_info.check_Jacobian(z_start, 0.1); // useful for debugging...
     ODE_Solver_set_up_solution_and_memory(ode_def->_state, ode_def->tolerance,
                                           ODE_Solver_info,
                                           [](int* neq, double* z, double* y, double* f, int col, void* p)
@@ -450,7 +450,7 @@ FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm, doubl
                                                     params->FH.yn_max,
                                                     params->FH.perturbed_heating,
                                                     params->FH.perturbed_therm_em,
-                                                    params->FH.perturbed_therm_sc};
+                                                    params->FH.perturbed_therm_sc, 1, 1};
 
         rval->set_heating(create_heating_function(params, cosm));
         rval->set_adiabatic(params->FH.zs);

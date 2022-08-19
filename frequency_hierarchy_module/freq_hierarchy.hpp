@@ -504,7 +504,6 @@ private:
     double get_j_22_source(PS_request);
 
 public:
-    yn_aniso_system(Cosmos*, double, int, int, int, int, int, bool, bool, bool);
     yn_aniso_system(Cosmos*, double, int, int, int, int, int, bool, bool, bool, bool, bool);
     ~yn_aniso_system() { delete heater; }
 
