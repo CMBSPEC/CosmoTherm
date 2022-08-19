@@ -303,7 +303,7 @@ private:
     bool perturbed_heating;
     bool perturbed_therm_em;
     bool perturbed_therm_sc;
-    bool potential_driving;
+    bool Potential_driving;
     bool Doppler_driving;
     bool corr_Theta;
 

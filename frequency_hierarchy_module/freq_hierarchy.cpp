@@ -450,7 +450,9 @@ FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm, doubl
                                                     params->FH.yn_max,
                                                     params->FH.perturbed_heating,
                                                     params->FH.perturbed_therm_em,
-                                                    params->FH.perturbed_therm_sc, 1, 1};
+                                                    params->FH.perturbed_therm_sc,
+                                                    params->FH.Potential_driving,
+                                                    params->FH.Doppler_driving};
 
         rval->set_heating(create_heating_function(params, cosm));
         rval->set_adiabatic(params->FH.zs);

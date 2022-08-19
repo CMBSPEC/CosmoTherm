@@ -678,14 +678,14 @@ yn_aniso_system::yn_aniso_system(Cosmos* cosm_ptr, double k_in,
                                  bool perturbed_heating,
                                  bool perturbed_therm_em,
                                  bool perturbed_therm_sc,
-                                 bool potential_driving,
+                                 bool Potential_driving,
                                  bool Doppler_driving):
 FH_ODE_def{}, cosm{cosm_ptr}, k_Mpc{k_in}, kv{k_in/const_Mpc},
 yn_max{yn_max_in}, n_neutrino{max(n_nu_in, 4)},
 n_yn{max(n_yn_in, 4)}, n_mu{max(n_yn_in, 4)}, n_theta{max(n_th_in, 4)},
 perturbed_heating{perturbed_heating},
 perturbed_therm_em{perturbed_therm_em}, perturbed_therm_sc{perturbed_therm_sc},
-potential_driving{potential_driving}, Doppler_driving{Doppler_driving}
+Potential_driving{Potential_driving}, Doppler_driving{Doppler_driving}
 {
     splines = &(spline_cache::get_instance());
 
@@ -944,11 +944,11 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
         }
 
         // compute boosting terms
-        if(potential_driving || Doppler_driving)
+        if(Potential_driving || Doppler_driving)
         {
             vector<double> Mb_y00_th = M_dot_V(boost_matrix_th, y_bg_monopole);
         
-            if(potential_driving) Db_vec_p=Mb_y00_th;
+            if(Potential_driving) Db_vec_p=Mb_y00_th;
             if(Doppler_driving  ) Db_vec_v=Mb_y00_th;
         }
         
@@ -995,7 +995,7 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
         // this only has two non-zero entries
         for (int i{0}; i<2; ++i)
         {
-            if(potential_driving) dDb_vec_p[i]=boost_matrix_th[i][0];
+            if(Potential_driving) dDb_vec_p[i]=boost_matrix_th[i][0];
             if(Doppler_driving  ) dDb_vec_v[i]=boost_matrix_th[i][0];
         }
     }
@@ -1005,7 +1005,7 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
         
         for (int i{0}; i<yn_max+2; ++i)
         {
-            if(potential_driving) dDb_vec_p[i+1]=boost_matrix_th[i+1][icol+1];
+            if(Potential_driving) dDb_vec_p[i+1]=boost_matrix_th[i+1][icol+1];
             if(Doppler_driving  ) dDb_vec_v[i+1]=boost_matrix_th[i+1][icol+1];
         }
     }
@@ -1455,7 +1455,7 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
 //        {
 //            double dDb_vec_v=(Doppler_driving ? boost_matrix_th[0][0] : 0.0);
 //
-//            if(potential_driving) Db_vec_p=Mb_y00_th;
+//            if(Potential_driving) Db_vec_p=Mb_y00_th;
 //            if(Doppler_driving  ) Db_vec_v=Mb_y00_th;
 //
 //            f[index_theta+1] += dDb_vec_v*bg.dtau_deta*vt_b/3.0;

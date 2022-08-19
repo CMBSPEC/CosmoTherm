@@ -252,6 +252,12 @@ void read_startup_data_parser(string filename,
 
         parser_read(pfc, "FH: perturbed therm sc", ival, found, show_params);
         if(found) inp.FH.perturbed_therm_sc=ival;
+
+        parser_read(pfc, "FH: Potential driving", ival, found, show_params);
+        if(found) inp.FH.Potential_driving=ival;
+
+        parser_read(pfc, "FH: Doppler driving", ival, found, show_params);
+        if(found) inp.FH.Doppler_driving=ival;
     }
 
     if(inp.FH.heating_mode=="Gaussian_heating")

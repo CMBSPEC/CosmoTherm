@@ -64,10 +64,12 @@ void FH_info::show() const
          << " yn_max: " << yn_max << endl
          << " Heating: " << heating_mode << endl;
 
-    cout << " normalize_Dlnrho: " << normalize_Dlnrho << endl;
-    cout << " perturbed heating: " << perturbed_heating << endl;
+    cout << " normalize_Dlnrho  : " << normalize_Dlnrho << endl;
+    cout << " perturbed heating : " << perturbed_heating << endl;
     cout << " perturbed therm em: " << perturbed_therm_em << endl;
     cout << " perturbed therm sc: " << perturbed_therm_sc << endl;
+    cout << " Potential driving : " << Potential_driving << endl;
+    cout << " Doppler driving   : " << Doppler_driving << endl;
 
     cout << " Drho_rho: " << Drho_rho << "\t"
          << "z_heat: " << z_heat << "\t"
