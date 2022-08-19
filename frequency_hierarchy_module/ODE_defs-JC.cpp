@@ -623,6 +623,7 @@ double aniso_system::get_j_22_source(PS_request req)
 // yn aniso setup
 //
 //============================================================================//
+// TODO: a lot of the setup can be just inherited
 yn_aniso_system::yn_aniso_system(Cosmos* cosm_ptr, double k_in,
                                  int n_nu_in, int n_yn_in,
                                  int n_mu_in, int n_th_in,
@@ -646,7 +647,7 @@ potential_driving{potential_driving}, Doppler_driving{Doppler_driving}
 
     set_indices();
 
-    // add distortion corrections to temperature equation
+    // add distortion corrections to temperature equation [TODO: needs fixing]
     corr_Theta=0;
     
     // load precomputed mixing matrices
@@ -660,18 +661,21 @@ potential_driving{potential_driving}, Doppler_driving{Doppler_driving}
 
     homogeneous_matrix_th.push_back(vector<double>(homogeneous_matrix[0].size(), 0.0));
     for (vector<double> row : transpose_matrix(homogeneous_matrix))
-        homogeneous_matrix_th.push_back(row);
+            homogeneous_matrix_th.push_back(row);
     homogeneous_matrix_th = transpose_matrix(homogeneous_matrix_th);
-    homogeneous_matrix_th.insert(homogeneous_matrix_th.begin(), 1, vector<double>(homogeneous_matrix_th[0].size(), 0.0));
+    homogeneous_matrix_th.insert(homogeneous_matrix_th.begin(), 1,
+                                 vector<double>(homogeneous_matrix_th[0].size(), 0.0));
 
     boost_matrix_th.push_back(vector<double>(homogeneous_matrix[0].size(), 0.0));
     for (vector<double> row : transpose_matrix(boost_matrix))
         boost_matrix_th.push_back(row);
     boost_matrix_th = transpose_matrix(boost_matrix_th);
-    boost_matrix_th.insert(boost_matrix_th.begin(), 1, vector<double>(boost_matrix_th[0].size(), 0.0));
+    boost_matrix_th.insert(boost_matrix_th.begin(), 1,
+                           vector<double>(boost_matrix_th[0].size(), 0.0));
     
     // this is the effect of boosting on the theta_bg term
     if(corr_Theta) boost_matrix_th[0][0] = 3.0;
+    // always include Y-sourcing
     boost_matrix_th[1][0] = 1.0;
 
     // Initialise the ODE_def parent class
