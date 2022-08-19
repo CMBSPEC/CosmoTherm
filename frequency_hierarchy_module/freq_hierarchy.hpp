@@ -1,6 +1,6 @@
 //============================================================================//
-// Author: Tom Kite (April 2022)
-// Last modification: May 2022
+// Author: Tom Kite and Jens Chluba (April 2022)
+// Last modification: August 2022
 // University of Manchester
 // All rights reserved.
 //============================================================================//
@@ -9,6 +9,7 @@
 
 //============================================================================//
 // Includes
+//============================================================================//
 #include <list>
 #include <fstream>
 #include <utility>
@@ -23,7 +24,35 @@
 #include "Anisotropies.hpp"
 
 //============================================================================//
+// Classes that will be made available below
+//============================================================================//
+struct bg_quantities;
+
+class Heating_function;
+class No_heating;
+class Gaussian_heating;
+class Decay_heating;
+class Approx_acoustic_heating;
+
+class FH_ODE_def;
+class yn_system;
+class aniso_system;
+class yn_aniso_system;
+
+class FH_Observer;
+class FH_solver;
+
+class FH_Subject;
+class FH_custom_output;
+class FH_screen_update;
+class FH_full_state_observer;
+class FH_final_state_observer;
+class FH_final_spectrum_observer;
+class FH_LOS_observer;
+
+//============================================================================//
 // Map utilities
+//============================================================================//
 struct pair_hash
 {
     template <class T1, class T2>
@@ -40,6 +69,7 @@ bool is_in(const K& key, const unordered_map<K, V>& dict)
 
 //============================================================================//
 // FH constants
+//============================================================================//
 namespace FH_constants
 {
     const double Gpl1 = 1.644934066848226;
@@ -57,6 +87,9 @@ namespace FH_constants
     const double gamma_T = gamma_N/gamma_rho/4.0;
 }
 
+//============================================================================//
+// FH bessel routines
+//============================================================================//
 namespace FH_bessel
 {
     constexpr int k_chebyshev_power = 12;
@@ -139,6 +172,7 @@ double FH_j_ell_20(int, double);
 
 //============================================================================//
 // Forward declarations
+//============================================================================//
 double get_x_crit(double z, double theta_cmb);
 double kD_Mpc_from_z(double z);
 double z_from_kD_Mpc(double kD_Mpc);
@@ -162,32 +196,9 @@ ostream& operator<<(ostream& os, const vector<T>& vec)
     return os;
 }
 
-struct bg_quantities;
-
-class heating_function;
-class No_heating;
-class Gaussian_heating;
-class Decay_heating;
-class Approx_acoustic_heating;
-
-class FH_ODE_def;
-class yn_system;
-class aniso_system;
-class yn_aniso_system;
-
-class FH_Observer;
-class FH_solver;
-
-class FH_Subject;
-class FH_custom_output;
-class FH_screen_update;
-class FH_full_state_observer;
-class FH_final_state_observer;
-class FH_final_spectrum_observer;
-class FH_LOS_observer;
-
 //============================================================================//
 // Helper structure for Aniso solvers
+//============================================================================//
 struct bg_quantities
 {
     double zv;
@@ -211,6 +222,7 @@ struct bg_quantities
 
 //============================================================================//
 // Heating functions (implemented using the 'Strategy' design pattern)
+//============================================================================//
 class Heating_function
 {
 public:
@@ -285,7 +297,7 @@ public:
 
 //============================================================================//
 // ODE definitions (implemented using the 'Strategy' design pattern)
-
+//============================================================================//
 class FH_ODE_def
 {
 protected:
@@ -343,6 +355,9 @@ public:
     virtual void def_ODE(int, double, double*, double*, int) = 0;
 };
 
+//============================================================================//
+// Greens function ODE definition
+//============================================================================//
 class yn_system: public FH_ODE_def
 {
 private:
@@ -368,6 +383,9 @@ public:
     void def_ODE(int, double, double*, double*, int);
 };
 
+//============================================================================//
+// standard anisotropy definition
+//============================================================================//
 class aniso_system: public FH_ODE_def
 {
 private:
@@ -409,6 +427,9 @@ public:
     void def_ODE(int, double, double*, double*, int);
 };
 
+//============================================================================//
+// extended Boltzmann hierarchy definition
+//============================================================================//
 class yn_aniso_system: public FH_ODE_def
 {
 private:
@@ -498,6 +519,7 @@ public:
 
 //============================================================================//
 // Event managers (implemented using the 'Observer' design pattern)
+//============================================================================//
 enum FH_events { solver_start, solver_step, solver_finished, solver_destroyed };
 
 class FH_Observer
@@ -524,6 +546,7 @@ public:
 
 //============================================================================//
 // Solver for the frequency system
+//============================================================================//
 class FH_solver: public FH_Subject
 {
 private:
@@ -571,6 +594,7 @@ public:
 
 //============================================================================//
 // Helper functions for observers
+//============================================================================//
 vector<double> get_y_vec(const vector<double>&, const unordered_map<string, int>&, string, int);
 void output_spec_file(string, const vector<double>&, const vector<double>&, const vector<vector<double>>&);
 void output_state_file(string, const vector<string>&, const vector<vector<double>>&);
@@ -578,6 +602,7 @@ void output_state_file(string, const vector<string>&, const vector<vector<double
 
 //============================================================================//
 // Observers for data analysis
+//============================================================================//
 class FH_custom_output: public FH_Observer
 {
 private:
@@ -619,7 +644,9 @@ public:
     void update(size_t, const FH_events&);
 };
 
+//============================================================================//
 // Screen update
+//============================================================================//
 class FH_screen_update: public FH_Observer
 {
 private:
@@ -632,7 +659,9 @@ public:
     void update(size_t, const FH_events&);
 };
 
+//============================================================================//
 // State files
+//============================================================================//
 class FH_full_state_observer: public FH_Observer
 {
 private:
@@ -652,6 +681,9 @@ public:
     void update(size_t, const FH_events&);
 };
 
+//============================================================================//
+// final state observer
+//============================================================================//
 class FH_final_state_observer: public FH_Observer
 {
 private:
@@ -672,7 +704,9 @@ public:
     void update(size_t, const FH_events&);
 };
 
+//============================================================================//
 // Spectrum files
+//============================================================================//
 class FH_full_spectrum_observer: public FH_Observer
 {
 private:
@@ -714,7 +748,9 @@ public:
     void update(size_t, const FH_events&);
 };
 
+//============================================================================//
 // LOS helper class
+//============================================================================//
 class FH_LOS_mediator: public FH_Observer
 {
 private:
@@ -762,7 +798,8 @@ public:
 };
 
 //============================================================================//
-// FH macro runs
+// FH macros for various runmodes
+//============================================================================//
 Heating_function* create_heating_function(Parameters_from_initfile*, Cosmos*);
 
 FH_ODE_def* create_ode_def(Parameters_from_initfile*, Cosmos*, double);
