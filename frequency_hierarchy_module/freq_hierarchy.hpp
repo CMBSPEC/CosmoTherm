@@ -482,6 +482,8 @@ private:
     vector<vector<double>> homogeneous_matrix, boost_matrix;
     vector<vector<double>> homogeneous_matrix_th, boost_matrix_th;
 
+    void clear_all_vectors();
+    
     void set_indices();
 
     void background_update(double, double*);
@@ -505,7 +507,7 @@ private:
 
 public:
     yn_aniso_system(Cosmos*, double, int, int, int, int, int, bool, bool, bool, bool, bool);
-    ~yn_aniso_system() { delete heater; }
+    ~yn_aniso_system() { delete heater; clear_all_vectors(); }
 
     void set_adiabatic(double z);
 

@@ -761,6 +761,27 @@ Potential_driving{Potential_driving}, Doppler_driving{Doppler_driving}
     j20_source_vec.resize(yn_max+3, 0.0);
 }
 
+void yn_aniso_system::clear_all_vectors()
+{
+    y_bg_monopole.clear(); y_pert_monopole.clear();
+    
+    Mk_y00_th.clear(); Mk_y10_th.clear();
+    D_vec_bg.clear(); D_vec.clear();
+    Q_vec_bg.clear(); Q_vec.clear();
+    
+    Db_vec_p.clear(); Db_vec_v.clear();
+    b_vec_p.clear(); b_vec_v.clear();
+
+    dD_vec_bg.clear(); dD_vec.clear();
+    dQ_vec.clear();
+    dDb_vec_p.clear(); dDb_vec_v.clear();
+    
+    j00_source_vec.clear(); j10_source_vec.clear(); j20_source_vec.clear();
+
+    homogeneous_matrix.clear(); boost_matrix.clear();
+    homogeneous_matrix_th.clear(); boost_matrix_th.clear();
+}
+
 void yn_aniso_system::set_indices()
 {
     int counter = 0;
