@@ -754,6 +754,11 @@ Potential_driving{Potential_driving}, Doppler_driving{Doppler_driving}
     dD_vec_bg=D_vec_bg; dD_vec=D_vec;
     dQ_vec=Q_vec;
     dDb_vec_p=Db_vec_p; dDb_vec_v=Db_vec_v;
+
+    // for sources
+    j00_source_vec.resize(yn_max+3, 0.0);
+    j10_source_vec.resize(yn_max+3, 0.0);
+    j20_source_vec.resize(yn_max+3, 0.0);
 }
 
 void yn_aniso_system::set_indices()
@@ -1043,6 +1048,7 @@ void yn_aniso_system::j_source_update()
 {
     if (j_update_z == _state.z)
         return;
+    
     j_update_z = _state.z;
 
     bg_quantities &bg = background;
@@ -1058,10 +1064,7 @@ void yn_aniso_system::j_source_update()
     double psi_prime = -8.0*bg.kappa/kv/kv*(-2.0*bg.del_rho_r2*bg.Hc
                                                    +del_rho_r2_prime) - phi_prime;
 
-    j00_source_vec.resize(yn_max+3, 0.0);
-    j10_source_vec.resize(yn_max+3, 0.0);
-    j20_source_vec.resize(yn_max+3, 0.0);
-
+    // all source vectors are being set here. No need to reset them
     for (int n{0}; n<yn_max+3; ++n)
     {
         // standard terms but with generalized potential driving
