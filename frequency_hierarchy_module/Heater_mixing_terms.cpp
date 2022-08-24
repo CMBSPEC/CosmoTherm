@@ -30,7 +30,10 @@
 #include "physical_consts.h"
 #include "routines.h"
 #include "Integration_routines.h"
+#include "Cosmos.h"
+
 #include "freq_hierarchy.hpp"
+#include "Heater_mixing_terms.hpp"
 
 //==================================================================================================
 // namespaces
@@ -38,49 +41,33 @@
 using namespace std;
 
 //==================================================================================================
-// main heater class
-//==================================================================================================
-class Heater_mixing: public Heating_function
-{
-private:
-    double k;          // heater at this large scale mode
-
-    double k0{0.05}, AS{2.4e-9}, nS{0.96}, nrun{0.0};
-
-    double Theta(int ieta, double k, int ell);
-    double kt_integral(int ieta, double kp, int ell);
-    double kp_integral(int ieta, double kD, int ell);
-
-public:
-
-    double P_S(double k){ return 2.0*PI2/pow(k, 3)*AS*pow(k/k0, nS-1.0+0.5*nrun*log(k/k0)); }
-    double Mhat(int ieta, double kp, double kt, int ell);
-
-    Heater_mixing(double k);
-    Heater_mixing(double k, double k0, double AS, double nS, double nrun);
-    ~Heater_mixing();
-};
-
-//==================================================================================================
 // constructor and destructor
 //==================================================================================================
-Heater_mixing::Heater_mixing(double k)
+Heater_mixing::Heater_mixing(Cosmos &cosm)
 {
-    this->k=k;
+    this->cosm=cosm;
 
-    // load database
-
-    // create heating functions on eta grid
+    init();
 }
 
-Heater_mixing::Heater_mixing(double k, double k0, double AS, double nS, double nrun)
+Heater_mixing::Heater_mixing(Cosmos &cosm, double k)
 {
+    this->cosm=cosm;
+    this->k=k;
+
+    init();
+}
+
+Heater_mixing::Heater_mixing(Cosmos &cosm, double k, double k0, double AS, double nS, double nrun)
+{
+    this->cosm=cosm;
+    this->k=k;
     this->k0=k0;
     this->AS=AS;
     this->nS=nS;
     this->nrun=nrun;
 
-    Heater_mixing(k);
+    init();
 }
 
 Heater_mixing::~Heater_mixing()
@@ -89,53 +76,311 @@ Heater_mixing::~Heater_mixing()
 }
 
 //==================================================================================================
+// init function with real setup
+//==================================================================================================
+void Heater_mixing::init()
+{
+    R_nu=cosm.R_Nu(1.0e+10);
+    
+    //----------------------------------------------------------------------------------------------
+    // load database
+    //----------------------------------------------------------------------------------------------
+    //string path="./outputs-FH/Database/", str;
+    //string path="frequency_hierarchy_module/Database-II/", str;
+    //string path="frequency_hierarchy_module/Database-III/", str;
+    //string path="frequency_hierarchy_module/Database-IV/", str;
+    //string path="frequency_hierarchy_module/Database-V/", str;
+    //string path="frequency_hierarchy_module/Database-VI/", str;
+    //string path="frequency_hierarchy_module/Database-VI-lin/", str;
+    string path="frequency_hierarchy_module/Database-VI-nopol/", str;
+    ifstream ifile;
+    int numk, numz;
+    
+    cout << " Heater_mixing::init() : loading database from directory " << path << endl << endl;
+    
+    Theta_arr.resize(1+lmax);
+    
+    for(int ell=0; ell<=lmax; ell++)
+    {
+        ifile.open((path+"Trans_theta_"+int_to_string(ell)+".dat").c_str());
+        if(!ifile) throw_error("Heater_mixing::init","file not found", 5);
+ 
+        // get kvalues
+        ifile >> str; ifile >> numk;
+        k_arr.resize(numk);
+        for(int ik=0; ik<numk; ik++) ifile >> k_arr[ik];
+        
+        // get zvalues
+        ifile >> str; ifile >> numz;
+        z_arr.resize(numz);
+        for(int iz=0; iz<numz; iz++) ifile >> z_arr[numz-1-iz];
+
+        // read data block
+        Theta_arr[ell].resize(numz, vector<double>(numk));
+        
+        for(int iz=0; iz<numz; iz++)
+            for(int ik=0; ik<numk; ik++) ifile >> Theta_arr[ell][numz-1-iz][ik];
+        
+        ifile.close();
+    }
+
+    lk_arr.resize(numk);
+    for(int ik=0; ik<numk; ik++) lk_arr[ik]=log(k_arr[ik]);
+}
+
+//==================================================================================================
+// save time by updating redshift terms once only
+//==================================================================================================
+void Heater_mixing::update_redshift(int z)
+{
+    if(zeval!=z)
+    {
+        zeval=z;
+        
+        // polarization included
+        //kD=cosm.k_D(z);
+        //polfac=8.0/15.0;
+        
+        //cout << cosm.k_D_nopol(1e6)/cosm.k_D(1e6) << " ff= " << 1.0/sqrt(5.0/6.0) << endl;
+        //exit(1);
+        
+        // no polarization
+        kD=cosm.k_D_nopol(z);
+        polfac=4.0/9.0;
+
+        rs=cosm.r_s(z);
+        
+        taudot=1.0/(cosm.t_eg(z) * (1.0+z));
+        dtau_C_dlnz=-cosm.dtau_C_dz(z) * (1.0+z);
+        
+        R_b=cosm.R_bg(z);
+        cs=const_cl*cosm.c_s(z);
+        Hc=cosm.H(z)/const_cl/(1.0+z);
+    }
+    
+    return;
+}
+
+//==================================================================================================
+// analytic transfer functions
+//==================================================================================================
+double Heater_mixing::Theta1g_tc(int iz, double k) // JC: this does not really work at all...
+{
+    update_redshift(z_arr[iz]);
+    
+    double k_phys=k/const_Mpc;
+    double A=1.0/(1.0+4.0/15.0*R_nu);
+    double T0= 1.0/ pow(1.0+R_b, 0.25) * A*cos(k_phys*rs) * exp( -pow(k_phys/kD, 2.0) );
+    double T1= cs / pow(1.0+R_b, 0.25) * A*sin(k_phys*rs) * exp( -pow(k_phys/kD, 2.0) );
+
+    //double x=k_phys*cs/const_cl*R_b/taudot;
+    //return T1*x/sqrt(1.0+x*x);
+    //return - R_b/taudot * (k_phys*T0/3.0+Hc*T1);
+    return - R_b/taudot * (k_phys*T0/3.0+Hc*T1) / (1.0+R_b);
+    //return R_b*k_phys/taudot / sqrt(3.0*(1.0+R_b));
+}
+
+double Heater_mixing::Theta2_tc_CG(int iz, double k)
+{
+    update_redshift(z_arr[iz]);
+    
+    double k_phys=k/const_Mpc;
+    double A=1.0-0.338*R_nu, B=-7.16e-2-0.418*R_nu;
+    double T2A= polfac * k_phys/taudot / pow(1.0+R_b, 0.25);
+
+    return T2A * cs * ( A*sin(k_phys*rs) - B*cos(k_phys*rs) ) * exp( -pow(k_phys/kD, 2.0) );
+}
+
+double Heater_mixing::Theta2_tc(int iz, double k)
+{
+    update_redshift(z_arr[iz]);
+    
+    double k_phys=k/const_Mpc;
+    double fudge=0.99755/pow(1.0+R_b, 0.05);
+    double A=1.0/(1.0+4.0/15.0*R_nu) * fudge;
+    double T2A= polfac * k_phys/taudot / pow(1.0+R_b, 0.25);
+
+//    //return T2A * cs * A*sqrt(0.5) * exp( -pow(k_phys/kD, 2.0) );
+//    //if(k>1.0e+2) return T2A * cs * A*sqrt(0.5) * exp( -pow(k_phys/kD, 2.0) );
+    return T2A * cs * A*sin(k_phys*rs) * exp( -pow(k_phys/kD, 2.0) );
+}
+
+double Heater_mixing::Theta_tc(int iz, double k, int ell)
+{
+    //if(ell==1) return Theta1g_tc(iz, k);
+    if(ell==2) return Theta2_tc(iz, k);
+    return 0.0;
+}
+
+//==================================================================================================
 // interpolate transfer functions
 //==================================================================================================
-double Theta(int ieta, double k, int ell)
+double Heater_mixing::Theta(int iz, double k, int ell)
 {
-    return 0.0;
+    if(ell>lmax) return 0.0;
+    
+    //return Theta_tc(iz, k, ell);
+    
+    // use tight coupling approximation at high z
+    //if(z_arr[iz]>5.0e+4 || k>1.0e+2) return Theta_tc(iz, k, ell);
+    //if(z_arr[iz]>5.0e+4) return Theta_tc(iz, k, ell);
+    
+    //if(log(k)>lk_arr.back()) return Theta_tc(iz, k, ell);
+
+    if(k>1.0e+2) return Theta_tc(iz, k, ell);
+
+    // get k-index
+    if(!check_xrange(log(k), lk_arr, 0, "Heater_mixing::Theta")) return 0.0;
+
+    // interpolate in k
+    //double y, dy;
+    //int ik=get_start_index_interpol(k, k_arr, npol);
+    //polint_JC(&k_arr[ik], &Theta_arr[ell][iz][ik], npol+1, k, npol, &y, &dy);
+    //polint_JC(&k_arr[0], &Theta_arr[ell][iz][0], k_arr.size(), k, npol, &y, &dy);
+    //polint_JC(&lk_arr[0], &Theta_arr[ell][iz][0], k_arr.size(), log(k), npol, &y, &dy);
+
+    // interpolate in logk
+    double y, dy;
+    int ik=get_start_index_interpol(log(k), lk_arr, npol);
+    polint_JC(&lk_arr[ik], &Theta_arr[ell][iz][ik], npol+1, log(k), npol, &y, &dy);
+    
+    return y;
 }
 
 //==================================================================================================
 // heating matrix elements
 //==================================================================================================
-double Heater_mixing::Mhat(int ieta, double kp, double kt, int ell)
+double Heater_mixing::Mhat(int iz, double kp, double kt, int ell)
 {
-    if(ell==0) return 9.0/2.0*Theta(ieta, kp, 2)*Theta(ieta, kt, 2);
-    if(ell==1) return 0.0;
-    if(ell==2) return -9.0/14.0*Theta(ieta, kp, 2)*Theta(ieta, kt, 2);
+    update_redshift(z_arr[iz]);
 
-    return 0.0;
+    double Mell=0.0;
+
+    if(ell==0) Mell=  9.0/ 2.0*Theta(iz, kp, 2)*Theta(iz, kt, 2)
+                         + 3.0*Theta(iz, kp, 1)*Theta(iz, kt, 1)
+                         + 7.0*Theta(iz, kp, 3)*Theta(iz, kt, 3)
+                         + 9.0*Theta(iz, kp, 4)*Theta(iz, kt, 4)
+                         +11.0*Theta(iz, kp, 5)*Theta(iz, kt, 5)
+                         +13.0*Theta(iz, kp, 6)*Theta(iz, kt, 6);
+    
+    else if(ell==1) Mell=    9.0/5.0*Theta(iz, kp, 1)*Theta(iz, kt, 2)
+                          -27.0/10.0*Theta(iz, kp, 2)*Theta(iz, kt, 3)
+                          +      4.0*Theta(iz, kp, 3)*Theta(iz, kt, 4)
+                          +      5.0*Theta(iz, kp, 4)*Theta(iz, kt, 5)
+                          +      6.0*Theta(iz, kp, 5)*Theta(iz, kt, 6);
+    
+    else if(ell==2) Mell= -9.0/14.0*Theta(iz, kp, 2)*Theta(iz, kt, 2);
+
+    return Mell*dtau_C_dlnz;
 }
 
 //==================================================================================================
 // ktilde integral
 //==================================================================================================
+double epsrel_g1=1.0e-6;
+double epsrel_g2=1.0e-5;
+
 struct kt_integral_info
 {
     double kp;
-    int ell, ieta;
+    int ell, iz;
     Heater_mixing *H;
-}
+};
 
 double dkt_integral(double kt, void *p)
 {
     kt_integral_info *Info =(kt_integral_info *) p;
 
+    double kp=Info->kp, k=Info->H->Get_k();
+
     double Pfac=1.0+Info->H->P_S(kt)*(1.0/Info->H->P_S(kp)+1.0/Info->H->P_S(k));
-    double M=Info->H->Mhat(Info->ieta, Info->kp, kt, Info->ell);
+    double M=Info->H->Mhat(Info->iz, Info->kp, kt, Info->ell);
 
     return kt/(4.0*k*kp) * Pfac * M;
 }
 
-double Heater_mixing::kt_integral(int ieta, double kp, int ell)
+double dlDkt_integral(double lDkt, void *p)
 {
-    double kl=fabs(kT-kp), ku=fabs(kT+kp);
-    double epsabs=1.0e-20, epsrel=1.0e-6;
+    kt_integral_info *Info =(kt_integral_info *) p;
 
-    ktilde_integral_info D={kp, ell, ieta, this};
+    double kp=Info->kp, kt=kp+exp(lDkt);
 
-    return Integrate_using_Patterson_adaptive(kl, ku, epsInt, epsabs, dkt_integral, &D);
+    return exp(lDkt)*dkt_integral(kt, p);
+}
+
+double dkt_integral_DM(double kt, void *p)
+{
+    kt_integral_info *Info =(kt_integral_info *) p;
+
+    double kp=Info->kp, k=Info->H->Get_k();
+
+    double Pfac=1.0+Info->H->P_S(kt)*(1.0/Info->H->P_S(kp)+1.0/Info->H->P_S(k));
+    
+    double M= Info->H->Mhat(Info->iz, kp, kt, Info->ell);
+    double Mc=Info->H->Mhat(Info->iz, kp, kp, Info->ell)*(2.0+Info->H->P_S(kp)/Info->H->P_S(k));
+
+    return kt/(4.0*k*kp) * (Pfac * M - Mc);
+}
+
+double Heater_mixing::kt_integral_full(int iz, double kp, int ell)
+{
+    double kl=fabs(k-kp), ku=fabs(k+kp);
+    double epsabs=1.0e-25, epsrel=epsrel_g1;
+
+    kt_integral_info D={kp, ell, iz, this};
+
+    return Integrate_using_Patterson_adaptive(kl, ku, epsrel, epsabs, dkt_integral, &D);
+}
+
+double Heater_mixing::kt_integral(int iz, double kp, int ell)
+{
+//    return Mhat(iz, kp, kp, ell) * (1.0+0.5*P_S(kp)/P_S(k));
+    
+//    double r=Mhat(iz, kp, kp, ell) * (1.0+0.5*P_S(kp)/P_S(k));
+//
+//    // when the k-vector is a very small perturbation, integral analytic
+//    if(k/kp<1.0e-4) return r;
+//
+//    double kl=fabs(k-kp), ku=fabs(k+kp);
+//    double epsabs=max(1.0e-10, abs(r)*1.0e-6), epsrel=epsrel_g1;
+//
+//    kt_integral_info D={kp, ell, iz, this};
+//
+//    return r+Integrate_using_Patterson_adaptive(kl, ku, epsrel, epsabs, dkt_integral_DM, &D);
+
+    double r=1.0e-50;
+
+    // when the k-vector is a very small perturbation, integral analytic
+    if(k==0.0) r=Mhat(iz, kp, kp, ell);
+    else if(k/kp<1.0e-4) r=Mhat(iz, kp, kp, ell) * (1.0+0.5*P_S(kp)/P_S(k));
+
+    else r=kt_integral_full(iz, kp, ell);
+    
+//    // in this regime the integral is easy
+//    else if(k/kp<1.0e+1) r=kt_integral_full(iz, kp, ell);
+//
+//    else r=0.0;
+    
+//    double lDkl, lDku, kfac=1.1;
+//    double epsabs=1.0e-5, epsrel=epsrel_g1;
+//
+//    kt_integral_info D={kp, ell, iz, this};
+//
+//    else if(k>=kp)
+//    {
+//        lDkl=log( max(1.0e-8, k-kp) ), lDku=log( min(k+kp, kp*kfac) );
+//        r=Integrate_using_Patterson_adaptive(lDkl, lDku, epsrel, epsabs, dlDkt_integral, &D);
+//    }
+//    else
+//    {
+//        lDkl=log(1.0e-8), lDku=log( min(k+kp, kp*kfac) );
+//        r=Integrate_using_Patterson_adaptive(lDkl, lDku, epsrel, epsabs, dlDkt_integral, &D);
+//
+//        lDkl=log( max(kp-k, kp/kfac) ), lDku=log(1.0e-8);
+//        r+=Integrate_using_Patterson_adaptive(lDkl, lDku, epsrel, epsabs, dlDkt_integral, &D);
+//    }
+        
+    return r;
 }
 
 //==================================================================================================
@@ -143,250 +388,61 @@ double Heater_mixing::kt_integral(int ieta, double kp, int ell)
 //==================================================================================================
 struct kp_integral_info
 {
-    int ell, ieta;
+    int ell, iz;
     Heater_mixing *H;
-}
+};
 
 double dkp_integral(double kp, void *p)
 {
     kp_integral_info *Info =(kp_integral_info *) p;
 
-    double Mav=Info->H->kt_integral(Info->ieta, kp, Info->ell);
+    double Mav=Info->H->kt_integral(Info->iz, kp, Info->ell);
 
     return kp*kp/(2.0*PI2) * Info->H->P_S(kp) * Mav;
 }
 
-double Heater_mixing::kp_integral(int ieta, double kD, int ell)
+double dkp_integral_log(double lkp, void *p)
 {
-    double kl=1.0e-4, ku=5.0*max(10.0, kD), r=0.0;
-    double epsabs=1.0e-20, epsrel=1.0e-4;
+    double kp=exp(lkp);
+
+    return kp*dkp_integral(kp, p);
+}
+
+double Heater_mixing::kp_integral(int iz, int ell)
+{
+    update_redshift(z_arr[iz]);
+    
+    double kl=log(1.0e-4), ku=log(4.0*max(1.0, kD*const_Mpc)), r=0.0;
+    //double kl=1.0e-4, ku=4.0*max(1.0, kD*const_Mpc), r=0.0;
+    double epsabs=1.0e-16, epsrel=epsrel_g2;
     int neval=0;
 
-    kp_integral_info D={ell, ieta, this};
-    Integrate_using_Chebyshev(kl, ku, 8, epsrel, epsabs, dkp_integral, &D, &neval, &r);
+    kp_integral_info D={ell, iz, this};
 
+//    return Integrate_using_Patterson_adaptive(kl, ku, epsrel, epsabs, dkp_integral, &D);
+//    return Integrate_using_Patterson_adaptive(kl, ku, epsrel, epsabs, dkp_integral_log, &D);
+//    Integrate_using_Chebyshev(kl, ku, 12, epsrel, epsabs, dkp_integral, &D, &neval, &r);
+//    Integrate_using_Chebyshev(kl, ku, 16, epsrel, epsabs, dkp_integral_log, &D, &neval, &r);
+
+//    kl=log(1.0e+1); ku=log(1.0e+4);
+//    Integrate_using_Chebyshev(kl, ku, 16, epsrel, epsabs, dkp_integral_log, &D, &neval, &r);
+//    return r;
+    
+    double ka=kl, kb, r1;
+    double kval[10]={1.0e-2, 1.0e-1, 1.0e+0, 1.0e+1, 1.0e+2, 1.0e+3, 1.0e+4, 1.0e+5, 1.0e+6, 1.0e+7};
+    
+    for(int j=0; j<10; j++)
+    {
+        kb=min(ku, log(kval[j])); r1=0.0;
+        Integrate_using_Chebyshev(ka, kb, 17, epsrel, epsabs, dkp_integral_log, &D, &neval, &r1);
+        //kb=min(ku, kval[j]); r1=0.0;
+        //Integrate_using_Chebyshev(ka, kb, 16, epsrel, epsabs, dkp_integral, &D, &neval, &r1);
+        r+=r1; epsabs=max(epsabs, abs(r)*epsrel/20.0);
+        ka=kb;
+    }
+    
     return r;
 }
 
-
-/*
-//==================================================================================================
-//
-// approximate heating rates
-//
-//==================================================================================================
-struct Int_info
-{
-    double eta;
-    double H;
-    double taudot, dtau_deta;
-    double AT;
-    double k0;
-    double nT;
-    double k, kp, z;
-};
-
-double P_T_tilde_func(double k, double AT, double k0, double nT)
-{   return AT*pow(k/k0, nT); }
-
-//==================================================================================================
-//
-// k-space window functions
-//
-//==================================================================================================
-double Int_window_scalar(double lnz, void *p)
-{
-    double z=exp(lnz);
-    Int_info *D=(Int_info *)p;
-    D->H=cosmos.H(z);
-    D->taudot=1.0/cosmos.t_eg(z);
-    double k=D->k/const_Mpc, kD=cosmos.k_D(z);
-    double rs=cosmos.r_s(z);
-
-    double fac=1.4*0.81*32.0/45.0*pow(const_cl*k*z, 2)/D->taudot/D->H*exp(-pow(z/1.98e+6, 2.5));
-
-    return fac*exp(-2.0*pow(k/kD, 2))*2.0*pow(sin(k*rs), 2);
-}
-
-double Window_function_scalar(double k)
-{
-    Int_info D;
-    D.k=k;
-
-    void *p=&D;
-    double a=log(5.0e+4), b=log(1.0e+7);
-    double epsrel=1.0e-5, epsabs=1.0e-300;
-    return Integrate_using_Patterson_adaptive(a, b, epsrel, epsabs, Int_window_scalar, p);
-}
-
-double Window_function_scalar_approx(double k)
-{
-    return 2.8*0.81*( exp( -pow(k/1360.0, 2)/(1.0+pow(k/260.0, 0.3)+k/340.0) ) - exp( -pow(k/32.0, 2) ) );
-}
-
-double Window_function_scalar_approx_y(double k)
-{
-    return 0.5*0.81*exp( -pow(k/32.0, 2) );
-}
-
-//==================================================================================================
-double Int_window_scalar_kkp(double lnz, void *p)
-{
-    double z=exp(lnz);
-    Int_info *D=(Int_info *)p;
-    D->H=cosmos.H(z);
-    D->taudot=1.0/cosmos.t_eg(z);
-    double k=D->k/const_Mpc, kp=D->kp/const_Mpc, kD=cosmos.k_D(z);
-    double rs=cosmos.r_s(z);
-
-    double Jbb=exp(-pow(z/1.98e+6, 2.5));
-
-    //double Jmu=1.0;
-    double Jmu=1.0-exp(-pow(z/5.8e+4, 1.88));
-
-    //double Jy=1.0/(1.0+pow(z/6.0e+4, 2.58));
-    //double Jmu=1.0-Jy;
-
-    double fac=1.4*0.81*32.0/45.0*pow(const_cl*z, 2)*k*kp/D->taudot/D->H*Jbb*Jmu;
-
-    if(approximate_sinsin) return fac*exp(-(k*k+kp*kp)/kD/kD)*( cos((kp-k)*rs) );
-
-    return fac*exp(-(k*k+kp*kp)/kD/kD)*2.0*sin(k*rs)*sin(kp*rs);
-//    return fac*exp(-(k*k+kp*kp)/kD/kD);
-}
-
-double Window_function_scalar(double k, double kp)
-{
-    Int_info D;
-    D.k=k;
-    D.kp=kp;
-
-    void *p=&D;
-    double a=log(1.0e+3), b=log(1.0e+7);
-//    double a=log(5.0e+4), b=log(1.0e+7);
-    double epsrel=1.0e-5, epsabs=1.0e-300;
-    return Integrate_using_Patterson_adaptive(a, b, epsrel, epsabs, Int_window_scalar_kkp, p);
-}
-
-//==================================================================================================
-double Int_window_scalar_kkp_y(double lnz, void *p)
-{
-    double z=exp(lnz);
-    Int_info *D=(Int_info *)p;
-    D->H=cosmos.H(z);
-    D->taudot=1.0/cosmos.t_eg(z);
-    double k=D->k/const_Mpc, kp=D->kp/const_Mpc, kD=cosmos.k_D(z);
-    double rs=cosmos.r_s(z);
-
-    double Jbb=exp(-pow(z/1.98e+6, 2.5));
-    double Jy=1.0/(1.0+pow(z/6.0e+4, 2.58));
-    Jy=1.0;
-
-    double fac=0.25*0.81*32.0/45.0*pow(const_cl*z, 2)*k*kp/D->taudot/D->H*Jbb*Jy;
-
-    if(approximate_sinsin) return fac*exp(-(k*k+kp*kp)/kD/kD)*( cos((kp-k)*rs) );
-    return fac*exp(-(k*k+kp*kp)/kD/kD)*2.0*sin(k*rs)*sin(kp*rs);
-
-//    return fac*exp(-(k*k+kp*kp)/kD/kD);
-}
-
-double Window_function_scalar_y(double k, double kp)
-{
-    Int_info D;
-    D.k=k;
-    D.kp=kp;
-
-    void *p=&D;
-    //double a=log(1.0e+3), b=log(1.0e+7);
-    double a=log(1.0e+3), b=log(5.0e+4);
-    double epsrel=5.0e-6, epsabs=1.0e-300;
-    return Integrate_using_Patterson_adaptive(a, b, epsrel, epsabs, Int_window_scalar_kkp_y, p);
-}
-
-//==================================================================================================
-//
-// main call of CosmoTherm. Here parameters are handled.
-//
-//==================================================================================================
-int main(int narg, char *args[])
-{
-    string filename=args[narg-1], mode="", ending;
-
-    if(narg==1){}
-    else if(narg==2)
-    {
-        mode=args[narg-1];
-    }
-    else if(narg==3)
-    {
-        string solvermode=args[narg-2];
-        mode=args[narg-2];
-    }
-    else{ cerr << " Too many/few parameters " << endl; exit(1); }
-
-    print_message(" Entering Window_function v1.0");
-
-    set_cosmology();
-    string path="./outputs/";
-
-    if(mode=="")
-    {
-    }
-    else if(mode=="Window")
-    {
-        double kl=1.0e-2, km=1.0e+6;
-        int np=350;
-        vector<double> karr(np);
-        init_xarr(kl, km, &karr[0], np, 1, 0);
-
-        string fname=path+"Window_func.dat";
-        ofstream ofile(fname.c_str());
-        ofile.precision(16);
-
-        for(int k=0; k<np; k++)
-        {
-            ofile << karr[k] << " "
-//                             << Window_function_scalar(karr[k]) << " "
-                             << Window_function_scalar(karr[k], karr[k]) << " "
-//                             << Window_function_scalar(karr[k], karr[k]*1.05) << " "
-//                             << Window_function_scalar(karr[k], karr[k]*1.1) << " "
-                             << Window_function_scalar_approx(karr[k]) << " "
-                             << endl;
-
-            cout << karr[k] << endl;
-        }
-
-        ofile.close();
-    }
-    else if(mode=="Windowy")
-    {
-        double kl=1.0e-1, km=1.0e+4;
-        int np=350;
-        vector<double> karr(np);
-        init_xarr(kl, km, &karr[0], np, 1, 0);
-
-        string fname=path+"Window_func_y.dat";
-        ofstream ofile(fname.c_str());
-        ofile.precision(16);
-
-        for(int k=0; k<np; k++)
-        {
-            ofile << karr[k] << " "
-//                  << Window_function_scalar_y(karr[k], karr[k]) << " "
-                  << Window_function_scalar_y(karr[k], karr[k]*1.1) << " "
-                  << Window_function_scalar_approx_y(karr[k]) << " "
-                  << endl;
-
-            cout << karr[k] << endl;
-        }
-
-        ofile.close();
-    }
-
-    print_message(" Exiting Window_function v1.0");
-
-    return 0;
-}
-*/
 //==================================================================================================
 //==================================================================================================
