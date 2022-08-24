@@ -42,6 +42,7 @@
 #include "spectral_shapes.hpp"
 #include "freq_hierarchy.hpp"
 #include "parameters_21cm_modelling.h" //JDMOD: Added 21cm modelling
+#include "Heater_mixing_terms.hpp"
 
 #define CosmoThermVersion "CosmoTherm v3.0"
 
@@ -921,6 +922,96 @@ int main(int narg, char *args[])
         FH_power_spectrum_macro(&parameters, &cosmos);
     }
 
+    else if(parameters.runmode=="Freq_hierarchy_HR")
+    {
+//        int nkT=100, ell=0;
+//        vector<double> kTvals(nkT);
+//        init_xarr(0.001, 0.5, kTvals, nkT, 1, 0);
+
+        int nkT=5, ell=0;
+        vector<double> kTvals{1.0e-4, 1.0e-2, 5.0e-2, 1.0e-1, 2.0e-1};
+
+        Heater_mixing HH(cosmos);
+
+//        ofstream ofile("./test_k_dep.dat");
+//        ofile.precision(16);
+//
+//        double zsel=1.0e+6;
+//        int iz=0;
+//        // find closest reshift
+//        for(; iz<HH.Get_nz(); iz++) if(HH.Get_z(iz)>=zsel) break;
+//
+//        vector<double> k_vec=HH.Get_k_arr();
+//        vector<double> T_vec0=HH.Get_Theta_ell_k(iz, 0);
+//        vector<double> T_vec1=HH.Get_Theta_ell_k(iz, 1);
+//        vector<double> T_vec2=HH.Get_Theta_ell_k(iz, 2);
+//
+//        for(int ik=0; ik<(int)k_vec.size(); ik++)
+//            ofile << k_vec[ik] << " "
+//                  << T_vec0[ik] << " "
+//                  << T_vec1[ik] << " "
+//                  << T_vec2[ik] << endl;
+ 
+        ofstream ofile("./frequency_hierarchy_module/Heating_ell_"+int_to_string(ell)+"-nopol.dat");
+        ofile.precision(16);
+
+        ofile << "# " << nkT << " ";
+        for(int ikT=0; ikT<nkT; ikT++) ofile << kTvals[ikT] << " ";
+        ofile << endl;
+            
+        for(int iz=0; HH.Get_z(iz)<=1.0e+7 && iz<HH.Get_nz(); iz+=1)
+        {
+            double z=HH.Get_z(iz);
+
+            ofile << z << " " << 1.0/(1.0+z) << " ";
+
+            for(int ikT=0; ikT<nkT; ikT++)
+            //int ikT=0;
+            {
+                HH.Set_k(kTvals[ikT]);
+                cout << "\033[2K" << " z= " << z << " k= " << kTvals[ikT] << endl << "\033[1A";
+                ofile << HH.kp_integral(iz, ell) << " ";
+            }
+
+//            ofile << HH.Theta(iz, 0.1, 2) << " " << HH.Theta_tc(iz, 0.1, 2) << " ";
+//            ofile << HH.Theta(iz, 0.5, 2) << " " << HH.Theta_tc(iz, 0.5, 2) << " ";
+//            ofile << HH.Theta(iz, 1.0, 2) << " " << HH.Theta_tc(iz, 1.0, 2) << " ";
+//            ofile << HH.Theta(iz, 5.0, 2) << " " << HH.Theta_tc(iz, 5.0, 2) << " ";
+//            ofile << HH.Theta(iz, 10.0, 2) << " " << HH.Theta_tc(iz, 10.0, 2) << " ";
+//            ofile << HH.Theta(iz, 100.0, 2) << " " << HH.Theta_tc(iz, 100.0, 2) << " ";
+//            ofile << HH.Theta(iz, 1000.0, 2) << " " << HH.Theta_tc(iz, 1000.0, 2) << " ";
+//            ofile << HH.Theta(iz, 1.0, 0) << " " << HH.Theta(iz, 10.0, 0) << " ";
+//            ofile << HH.Theta(iz, 100.0, 0) << " " << HH.Theta(iz, 1000.0, 0) << " ";
+
+            ofile << endl;
+        }
+
+        ofile.close();
+
+/*
+        Heater_mixing HH(0.01);
+        
+        ofstream ofile("./test.dat");
+        ofile.precision(16);
+    
+        vector<double> kvals;
+        int nk=300, iz=800;
+        init_xarr(0.01, 99.0, kvals, nk, 1, 0);
+
+        for(int ik=0; ik<nk; ik++)
+        {
+            ofile << kvals[ik] << " "
+                  << HH.Theta(iz, kvals[ik], 0) << " "
+                  << HH.Theta(iz, kvals[ik], 1) << " "
+                  << HH.Theta(iz, kvals[ik], 2) << endl;
+        }
+
+        ofile.close();
+        
+        cout << HH.kt_integral(iz, 0.001, 2) << endl;
+        exit(1);
+*/
+    }
     /*
     //=======================================================================================
     else if(parameters.runmode=="Aniso_sing_old")
