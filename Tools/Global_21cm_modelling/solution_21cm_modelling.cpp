@@ -360,9 +360,9 @@ double distortion_temp(double z, vars_PDE_def &V)
    // double T0=SI.T0;
    // double Tg=SI.Tg;
    // double Te=SI.Te;
-    double T0=2.726;
-    double xi=(1.4/56.75)/(1.0+z);
-    int j;
+   // double T0=2.726;
+   // double xi=(1.4/56.75)/(1.0+z);
+    int j=0;
 
     for(int i=0;i<V.nx;i++)
     {
@@ -375,7 +375,7 @@ double distortion_temp(double z, vars_PDE_def &V)
     double y=V.Dnx[j];
     double npl_x=nbb_func(V.x[j]);
 
-    double fac=2.0*const_h/const_cl/const_cl/pow(const_h_kb/T0, 3)*1.0e+26/1.0e+3; // ~ 2.701e+8
+   // double fac=2.0*const_h/const_cl/const_cl/pow(const_h_kb/T0, 3)*1.0e+26/1.0e+3; // ~ 2.701e+8
       
     double delT_Tz=fabs(y/npl_x);
       
@@ -409,7 +409,7 @@ void Global21cmSignal::advance_solution(double z, vars_PDE_def &V)
     TRa.push_back(TR);
     double TM = V.Get_Te();
     TMa.push_back(TM);
-    double dist_temp;
+    double dist_temp=0.0;
 
     if(z<50.0)
     {

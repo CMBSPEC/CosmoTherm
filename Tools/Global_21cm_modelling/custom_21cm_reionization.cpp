@@ -73,7 +73,7 @@ void evaluate_reionization_21cm(double z, double Hz, double Xe,
     if(z<50)
     {
 
-        double ionizing_term_H, ionizing_term_He;
+        double ionizing_term_H=0.0, ionizing_term_He=0.0;
 
         //For hydrogen
         if(XHI<=XTOL)
@@ -85,8 +85,6 @@ void evaluate_reionization_21cm(double z, double Hz, double Xe,
             else if(reion_model==4) //slow reionization (adaptation by JC)
                 ionizing_term_H = xi*XHI*dFcoll_dz(z) + alpha*C*(1.0-XHI)*Xe*NH(z)/(Hz*(1.0+z));
         }
-        else
-            ionizing_term_H = 0.0;
 
         //For helium
         if(XHeI<=XTOL)
@@ -98,8 +96,6 @@ void evaluate_reionization_21cm(double z, double Hz, double Xe,
             else if(reion_model==4) //slow reionization (adaptation by JC)
                 ionizing_term_He = xi*XHeI*dFcoll_dz(z) + alpha*C*XHeII*Xe*NH(z)/(Hz*(1.0+z));
         }
-        else
-            ionizing_term_He = 0.0;
 
         //Setting differential equation terms
         fvec[0] = -ionizing_term_H;
