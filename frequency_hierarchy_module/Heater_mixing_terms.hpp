@@ -1,0 +1,96 @@
+//==================================================================================================
+//
+// class to provide ell-dependent heating functions from temperature mixing
+//
+//==================================================================================================
+//
+// Author: Jens Chluba
+// first implementation: July 2022
+// last modification   : July 2022
+//
+//==================================================================================================
+
+//==================================================================================================
+// Standards
+//==================================================================================================
+#include <stdio.h>
+#include <iostream>
+#include <fstream>
+#include <string>
+#include <ctime>
+#include <iomanip>
+#include <cmath>
+#include <limits.h>
+#include <vector>
+
+//==================================================================================================
+// required libs
+//==================================================================================================
+#include "Definitions.h"
+#include "physical_consts.h"
+#include "routines.h"
+#include "Integration_routines.h"
+#include "Cosmos.h"
+
+#include "freq_hierarchy.hpp"
+
+//==================================================================================================
+// namespaces
+//==================================================================================================
+using namespace std;
+
+//==================================================================================================
+// main heater class
+//==================================================================================================
+class Heater_mixing: public Heating_function
+{
+private:
+    double k{0.01};                                               // heater at this large scale mode
+    Cosmos cosm;
+    
+    double k0{0.002}, AS{2.4e-9}, nS{0.96}, nrun{0.0};
+    int npol{5}, lmax{4};
+
+    double kD, polfac, cs, rs, taudot, R_b, R_nu, dtau_C_dlnz, Hc, zeval{-1.0};
+    
+    void update_redshift(int z);
+    
+    vector<double> k_arr, lk_arr, z_arr;
+    vector<vector<vector<double> > > Theta_arr;
+    void init();
+
+public:
+
+    double Get_k(){ return k; }
+    double P_S(double k){ return 2.0*PI2/pow(k, 3)*AS*pow(k/k0, nS-1.0+0.5*nrun*log(k/k0)); }
+
+    double Theta1g_tc(int iz, double k);
+    double Theta2_tc_CG(int iz, double k);
+    double Theta2_tc(int iz, double k);
+    double Theta_tc(int iz, double k, int ell);
+    double Theta(int iz, double k, int ell);
+
+    double Mhat(int iz, double kp, double kt, int ell);
+
+    double kt_integral_full(int iz, double kp, int ell);
+    double kt_integral(int iz, double kp, int ell);
+    double kp_integral(int iz, int ell);
+
+    vector<double> Get_k_arr(){ return k_arr; }
+    vector<double> Get_Theta_ell_k(int iz, int ell){ return Theta_arr[ell][iz]; }
+    
+    Heater_mixing(Cosmos &cosm);
+    Heater_mixing(Cosmos &cosm, double k);
+    Heater_mixing(Cosmos &cosm, double k, double k0, double AS, double nS, double nrun);
+    ~Heater_mixing();
+
+    void Set_k(double kv){ k=kv; return; }
+    int Get_nz(){ return z_arr.size(); }
+    double Get_z(int iz){ return z_arr[iz]; }
+    
+    double eval(const bg_quantities&) { return 0; }
+    double eval_pert(const bg_quantities&, double delta_cdm) { return 0; }
+};
+
+//==================================================================================================
+//==================================================================================================
