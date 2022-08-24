@@ -849,9 +849,6 @@ int Cosmos :: recombine_using_Recfast_system(int nzpts, double zi, double ze,
 //====================================================================================
 // functions to compute energy release caused by acoustic damping (added 15.10.2011)
 //====================================================================================
-//double eff_fact_pol=8.0/9.0;
-double eff_fact_pol=16.0/15.0;
-
 double dr_s_GSL(double logz, void *p)
 {
     Cosmos *c =(Cosmos *) p;
@@ -868,13 +865,19 @@ double Cosmos :: r_s(double z) // 'sound horizon'
 }
 
 //====================================================================================
-double dk_D_GSL(double logz, void *p)
+double dk_D_GSL(double logz, Cosmos *c, double eff_fact_pol)
 {
-    Cosmos *c =(Cosmos *) p;
     double z1=exp(logz), z=z1-1.0;
     double R=c->R_bg(z);
     double tau_d=c->dtau_deta(z);
     return z1*const_cl/c->H(z)/(6.0*(1.0+R))*(R*R/(1.0+R)+eff_fact_pol)/tau_d;
+}
+
+
+double dk_D_GSL(double logz, void *p)
+{
+    // 8.0/9.0 without polarization effects
+    return dk_D_GSL(logz, (Cosmos *) p, 16.0/15.0);
 }
 
 double Cosmos :: k_D(double z) // 'damping wavenumber'
@@ -883,6 +886,22 @@ double Cosmos :: k_D(double z) // 'damping wavenumber'
     void *p=this;
 
     r=Integrate_using_Patterson_adaptive(a, b, epsInt, epsabs, dk_D_GSL, p);
+
+    return sqrt(1.0/r);
+}
+
+double dk_D_nopol_GSL(double logz, void *p)
+{
+    // no polarization effects
+    return dk_D_GSL(logz, (Cosmos *) p, 8.0/9.0);
+}
+
+double Cosmos :: k_D_nopol(double z) // 'damping wavenumber'
+{
+    double epsInt=1.0e-7, epsabs=0.0, a=log(z+1.0), b=log(1.0e+16), r=0.0;
+    void *p=this;
+
+    r=Integrate_using_Patterson_adaptive(a, b, epsInt, epsabs, dk_D_nopol_GSL, p);
 
     return sqrt(1.0/r);
 }
@@ -913,6 +932,7 @@ double Cosmos :: dkm2_D_deta(double z) // eta-derivative of 1/kD^2
 {
     double R=R_bg(z);
     double tau_d=dtau_deta(z);
+    double eff_fact_pol=16.0/15.0; // 8.0/9.0 without polarization effects
 
     return 1.0/(6.0*(1.0+R))*(R*R/(1.0+R)+eff_fact_pol)/tau_d;
 }
@@ -921,6 +941,7 @@ double Cosmos :: dkm2_D_dz(double z) // z-derivative of 1/kD^2
 {
     double R=R_bg(z);
     double tau_d=dtau_deta(z);
+    double eff_fact_pol=16.0/15.0; // 8.0/9.0 without polarization effects
 
     return const_cl/H(z)/(6.0*(1.0+R))*(R*R/(1.0+R)+eff_fact_pol)/tau_d;
 }

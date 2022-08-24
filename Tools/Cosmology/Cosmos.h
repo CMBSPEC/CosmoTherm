@@ -516,6 +516,7 @@ public:
 
     double dtau_deta(double z){ return sigT(z)*Ne(z)/(1.0+z); }                       // 'dtau_deta'
     double k_D(double z);                                                             // 'damping wavenumber'
+    double k_D_nopol(double z);                                                       // 'damping wavenumber'
     double k_lambda(double z);                                                        // 'damping wavenumber' for magnetic heating
     double dkm2_D_deta(double z);                                                     // eta-derivative of 1/kD^2
     double dkm2_D_dz(double z);                                                       // z-derivative of 1/kD^2
