@@ -27,7 +27,6 @@ private:
     double compute_G(bool stim);
     double compute_H(bool stim);
 
-    
 public:
 
     //==============================================================================================

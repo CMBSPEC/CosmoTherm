@@ -26,6 +26,8 @@ void initialze_PDE_def_vars_x(vars_PDE_def &DEF, const vector<double> &xa, bool 
     DEF.dCem_drho.resize(nx, 0.0); DEF.dDem_drho.resize(nx, 0.0);
     DEF.dCem_dXi.resize(nx, 0.0); DEF.dDem_dXi.resize(nx, 0.0);
     DEF.dCemtemp.resize(nx, 0.0); DEF.dDemtemp.resize(nx, 0.0);
+    // external source terms;
+    DEF.Dsrc.resize(nx, 0.0);
 
     //==============================================================================================
     // BR, DC and Ly-c emission
@@ -135,6 +137,22 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
              << " DN/N= " << inpI.DN_N << " Drho/rho= " << Drho_rho << endl;
     }
     
+    //----------------------------------------------------------------------------------------------
+    // for free-free + heating setup
+    //----------------------------------------------------------------------------------------------
+    if(heating_mode==8)
+    {
+        Drho_rho=inpI.Drho_rho;
+        
+        double G2 = G21_Int_pl, G3 = G31_Int_pl;
+        double xinj0=startup.initial.xinj;
+        double Gamma_dec=startup.initial.Gamma_dec;
+        double Ir=cosm.Drho_rho_dec_int(Gamma_dec, ze);
+
+        startup.derived.finj = Drho_rho/(xinj0*Ir);
+        startup.derived.f_dm=startup.derived.finj*xinj0 /( G3/G2*cosm.Get_O_DM()/cosm.Get_O_g() );
+    }
+
     //----------------------------------------------------------------------------------------------
     // photon injection for decaying particles
     //----------------------------------------------------------------------------------------------
@@ -295,6 +313,7 @@ void compute_initial_runtime_parameters(double zs, double Drho_rho,
     }
     else
     {
+        Teff=Tz;
         DEF.Tg_Tz=1.0;
         Te=Tz;
     }
@@ -303,6 +322,13 @@ void compute_initial_runtime_parameters(double zs, double Drho_rho,
     {
         double mu_in=inp.initial.mu_in;
         Teff=Tz/pow(1.-1.110626535*mu_in + 0.7599088773*mu_in*mu_in, 0.25); // 2. order approx
+        DEF.Tg_Tz=Teff/Tz;
+        Te=Tz;
+    }
+
+    if(heating_mode==7) // photon injection
+    {
+        Teff=Tz;
         DEF.Tg_Tz=Teff/Tz;
         Te=Tz;
     }
@@ -443,8 +469,34 @@ void initialze_PDE_Integral_weights(vars_PDE_def &DEF,
 }
 
 //==================================================================================================
-double weight_func(double x, void *p){ return pow(x, 2); }          // optimized for number integral
-//double weight_func(double x, void *p){ return pow(x, 3); }          // optimized for energy integral
+// test convergence properties of integral weight. Compute int x^p dx ~ sum wi xi^p
+//==================================================================================================
+void test_weights(int p,
+                  const vector<double> &x,
+                  const vector<double> &Int_w)
+{
+    double sum=0.0, sum2=0.0;
+
+    // explicitly use precomputed weights...
+    for(int k=0; k<(int)x.size(); k++)
+        sum +=Int_w[k]*pow(x[k], p);
+
+    // simple trapezoidal rule
+    for(int k=1; k<(int)x.size(); k++)
+        sum2+=(pow(x[k], p)+pow(x[k-1], p))/2.0*(x[k]-x[k-1]);
+
+    // output results
+    cout.precision(16);
+    cout << x[0] << " " << x.back() << " " << x.size() << endl;
+    cout << sum << " " << sum2 << " " << (pow(x.back(), p+1)-pow(x[0], p+1))/(1.0+p) << endl;
+    exit(1);
+
+    return;
+}
+
+//==================================================================================================
+//double weight_func(double x, void *p){ return pow(x, 2); }          // optimized for number integral
+double weight_func(double x, void *p){ return pow(x, 3); }          // optimized for energy integral
 
 void vars_PDE_def::initialize_x_vars(string mode, bool show_mess)
 {
@@ -465,6 +517,7 @@ void vars_PDE_def::initialize_x_vars(string mode, bool show_mess)
         //Integral_weights_logx(x, PDE_D.LG.Int_li);
         //compute_all_Lagrange_Polynomial_weights(4, x, PDE_D.LG.Int_li);
         compute_all_Lagrange_Polynomial_weights(5, x, PDE_D.LG.Int_li, weight_func);
+        //test_weights(5, x, PDE_D.LG.Int_li);
     }
     
     initialze_PDE_Integral_weights(*this, x, PDE_D.LG.Int_li);
@@ -599,7 +652,7 @@ void vars_PDE_def::reinitialize_vars_PDE_def(string mode, double zrein,
         cout << " shifted temperature (" << mode << ") at z= " << zrein
         << "\n New temperatures are Tg = " << Tg  << " Te= " << Te
         << " Te/Tg= " << rho << " Drho==DTe/Tg = " << Drho
-        << " with shift DTref_Tg= " << DTref_Tg
+        << "\n with shift DTref_Tg= " << DTref_Tg
         << " and total shift DT_Tin= " << DT_Tg_shift_tot << endl << endl;
     }
 

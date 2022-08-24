@@ -12,9 +12,6 @@
 #include <fstream>
 #include <cmath>
 #include <gsl/gsl_sf_bessel.h>
-#ifdef OPENMP_ACTIVATED
-#include <omp.h>
-#endif
 
 #include "global_variables.h"
 #include "ODE_solver.h"
@@ -1062,10 +1059,7 @@ void GW_today_macro(GW_macro_args args)
     vector<double> h_damp_vec(args.kpts);
     vector<double> hprime_damp_vec(args.kpts);
 
-    int nthreads=1;
-#ifdef OPENMP_ACTIVATED
-    nthreads=omp_get_max_threads();
-#endif
+    int nthreads=get_max_threads();
     vector<GW_evol> GW_solvers(nthreads);
 
 #ifdef OPENMP_ACTIVATED
@@ -1077,10 +1071,7 @@ void GW_today_macro(GW_macro_args args)
         if ((i+1)%100 == 0)
             cout << i+1 << "/" << kvec.size() << endl;
 
-        int thread_num=0;
-#ifdef OPENMP_ACTIVATED
-        thread_num=omp_get_thread_num();
-#endif
+        int thread_num=get_thread_num();
         GW_evol* GW_obj = &GW_solvers[thread_num];
 
         GW_obj->include_gstar = args.gstar;
@@ -1145,10 +1136,7 @@ void GW_today_env_macro(GW_macro_args args)
     vector<double> h_damp_vec(args.kpts);
     vector<double> hprime_damp_vec(args.kpts);
 
-    int nthreads=1;
-#ifdef OPENMP_ACTIVATED
-    nthreads=omp_get_max_threads();
-#endif
+    int nthreads=get_max_threads();
     vector<GW_evol> GW_solvers(nthreads);
 
 #ifdef OPENMP_ACTIVATED
@@ -1160,10 +1148,7 @@ void GW_today_env_macro(GW_macro_args args)
         if ((i+1)%100 == 0)
             cout << i+1 << "/" << kvec.size() << endl;
 
-        int thread_num=0;
-#ifdef OPENMP_ACTIVATED
-        thread_num=omp_get_thread_num();
-#endif
+        int thread_num=get_thread_num();
         GW_evol* GW_obj = &GW_solvers[thread_num];
 
         GW_obj->init(*args.cosm, args.zpts, kvec[i], 0.001/kvec[i], min(args.cosm->eta(0.0)/const_Mpc + 24.0*PI/kvec[i], 18000));
@@ -1229,10 +1214,7 @@ void GW_grid_macro(GW_macro_args args)
     vector<double> kvec(args.kpts);
     init_xarr(args.kmin, args.kmax, &kvec[0], args.kpts, 1, 0);
 
-    int nthreads=1;
-#ifdef OPENMP_ACTIVATED
-    nthreads=omp_get_max_threads();
-#endif
+    int nthreads=get_max_threads();
     vector<GW_evol> GW_solvers(nthreads);
 
 #ifdef OPENMP_ACTIVATED
@@ -1243,10 +1225,7 @@ void GW_grid_macro(GW_macro_args args)
         if ((i+1)%100 == 0)
             cout << i+1 << "/" << kvec.size() << endl;
 
-        int thread_num=0;
-#ifdef OPENMP_ACTIVATED
-        thread_num=omp_get_thread_num();
-#endif
+        int thread_num=get_thread_num();
         GW_evol* GW_obj = &GW_solvers[thread_num];
 
         GW_obj->include_gstar = args.gstar;
@@ -1275,10 +1254,7 @@ void GW_gstar_macro(GW_macro_args args)
     vector<double> gstar_on_free(args.kpts);
     vector<double> gstar_on_damped(args.kpts);
 
-    int nthreads=1;
-#ifdef OPENMP_ACTIVATED
-    nthreads=omp_get_max_threads();
-#endif
+    int nthreads=get_max_threads();
     vector<GW_evol> GW_solvers(2*nthreads);
 
 #ifdef OPENMP_ACTIVATED
@@ -1290,10 +1266,7 @@ void GW_gstar_macro(GW_macro_args args)
         if ((i+1)%100 == 0)
             cout << i+1 << "/" << kvec.size() << endl;
 
-        int thread_num=0;
-#ifdef OPENMP_ACTIVATED
-        thread_num=omp_get_thread_num();
-#endif
+        int thread_num=get_thread_num();
         GW_evol* GW_obj_on = &GW_solvers[2*thread_num];
 
         GW_obj_on->include_gstar = true;
@@ -1390,10 +1363,7 @@ void GW_damping_width_macro(GW_macro_args args)
   cout << "Starting width " << 1.0*j/10.0 << endl;
   vector<double> D_vals(args.kpts);
 
-      int nthreads=1;
-#ifdef OPENMP_ACTIVATED
-      nthreads=omp_get_max_threads();
-#endif
+      int nthreads=get_max_threads();
       vector<GW_evol> GW_solvers(nthreads);
 
 #ifdef OPENMP_ACTIVATED
@@ -1404,10 +1374,7 @@ void GW_damping_width_macro(GW_macro_args args)
   {
       if ((i+1)%100 == 0) cout << i+1 << "/" << kvec.size() << endl;
 
-      int thread_num=0;
-#ifdef OPENMP_ACTIVATED
-      thread_num=omp_get_thread_num();
-#endif
+      int thread_num=get_thread_num();
       GW_evol* GW_obj = &GW_solvers[thread_num];
 
       GW_obj->include_gstar = args.gstar;
@@ -1446,10 +1413,7 @@ void GW_fnu0_macro(GW_macro_args args)
 
     vector<double> D_vec(args.kpts);
 
-    int nthreads=1;
-#ifdef OPENMP_ACTIVATED
-    nthreads=omp_get_max_threads();
-#endif
+    int nthreads=get_max_threads();
     vector<GW_evol> GW_solvers(nthreads);
 
 #ifdef OPENMP_ACTIVATED
@@ -1461,10 +1425,7 @@ void GW_fnu0_macro(GW_macro_args args)
         if ((i+1)%100 == 0)
             cout << i+1 << "/" << fnu0_vec.size() << endl;
 
-        int thread_num=0;
-#ifdef OPENMP_ACTIVATED
-        thread_num=omp_get_thread_num();
-#endif
+        int thread_num=get_thread_num();
         GW_evol* GW_obj = &GW_solvers[thread_num];
 
         GW_obj->include_gstar = args.gstar;

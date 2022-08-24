@@ -48,8 +48,6 @@ void def_thermalization_late(double z, vars_PDE_def &DEF,
                              vector<double> &Ci, vector<double> &Di,
                              vector<double> &Cem, vector<double> &Dem)
 {
-    const initial_def_PDE_vars &iV=DEF.inputs.initial;
-
     //==============================================================================================
     // reset everything
     //==============================================================================================
@@ -70,11 +68,6 @@ void def_thermalization_late(double z, vars_PDE_def &DEF,
     //----------------------------------------------------------------------------------------------
     for(int k=0; k<(int)xi.size(); k++){ Ci[k]+=Cem[k]; Di[k]+=Dem[k]; }
 
-    //==============================================================================================
-    // add external photon injection for decaying particles (depends on lifetime and abundance)
-    //==============================================================================================
-    if(iV.include_photon_injection_decay) add_photon_injection_decaying_particle(z, DEF, Di);
-    
     return;
 }
 
@@ -93,12 +86,20 @@ void evolve_distortion_no_scattering(double z, vars_PDE_def &DEF,
     def_thermalization_late(z, DEF, DS_in.x, Ci_late, Di_late, Cem, Dem);
 
     //==================================================================================================
+    // external photon sources
+    //==================================================================================================
+    def_thermalization_sources(z, DEF);
+
+    //==================================================================================================
     // evolve spectrum according to opacity terms
     //==================================================================================================
     for(int k=0; k<nx; k++)
     {
         double Dz=(DS_in.z-z);
         double tau=Ci_late[k]*Dz;
+
+        // add external sources of photons
+        Di_late[k]+=DEF.Dsrc[k];
 
         //DS_out.Dn[k] = DS_in.Dn[k] * exp(-tau) - Di_late[k]*one_minus_exp_mx(tau);
         //DS_out.Dn[k] = DS_in.Dn[k] * exp(-tau) - Di_late[k] * Dz * exp(-tau);
@@ -119,7 +120,6 @@ void PDE_CODE_def_late(int neq, double z,
                        const Distortion_solution &DS_in,
                        Distortion_solution &DS_out,
                        vars_PDE_def &DEF,
-                       double Drho, double XHI, double XHeI, double XHeII,
                        double *y, double *f, int col)
 {
     const initial_def_PDE_vars &iV=DEF.inputs.initial;
@@ -127,8 +127,8 @@ void PDE_CODE_def_late(int neq, double z,
     //==============================================================================================
     // update time-dependent variables
     //==============================================================================================
-    DEF.update_densities(z, XHI, XHeI, XHeII);
-    DEF.update_temperatures(z, Drho);
+    DEF.update_densities(z);
+    DEF.update_temperatures(z);
     DEF.update_Gaunt_factors();
     
     evolve_distortion_no_scattering(z, DEF, DS_in, DS_out, DEF.Cem, DEF.Dem);
@@ -153,12 +153,12 @@ void PDE_CODE_def_late(int neq, double z,
         //==========================================================================================
         // ODE for Drho
         //==========================================================================================
-        def_drho_dz_old(z, DEF, DS_out.Dn, DEF.Cem, DEF.Dem, f[0]);
+        def_drho_dz(z, DEF, DS_out.Dn, DEF.Cem, DEF.Dem, f[0]);
 
         //==========================================================================================
         // follow ground-state populations
         //==========================================================================================
-        if(iV.evolve_Xe) evaluate_all_Xi_parts(z, XHI, XHeI, XHeII, DEF, f);
+        if(iV.evolve_Xe) evaluate_all_Xi_parts(z, DEF.XHI, DEF.XHeI, DEF.XHeII, DEF, &f[0]);
     }
 
     return;

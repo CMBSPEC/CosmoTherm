@@ -30,6 +30,7 @@ void vars_PDE_def::update_densities(double z, double XHIv, double XHeIv, double 
     NHeII =NH*XHeII;
     NHeIII=NH*XHeIII;
     Ne    =NH*Xe;
+    Nb    =Ne+NH+NHe;
 
     // optical depths
     dtau_C_dt=const_cl*const_sigT*Ne;
@@ -59,6 +60,8 @@ void vars_PDE_def::update_densities_cosm(double z)
 { update_densities(z, cosm->X1s(z), cosm->XHeI1s(z), cosm->XHeII1s(z)); return; }
 
 //==================================================================================================
+// comment: if densities are also updated call those setups first!
+//==================================================================================================
 void vars_PDE_def::update_temperatures(double z, double Drhov)
 {
     this->z=z;
@@ -75,7 +78,17 @@ void vars_PDE_def::update_temperatures(double z, double Drhov)
     Th_g=const_kb_mec2*Tg;
     Th_e=const_kb_mec2*Te;
 
-    convert_drhog_dz=-compute_rho_g(Tg, 1.0)/ (alpha_h*Th_g);
+    // to include rel. correction to C_V
+    lambda_h=dlambda_h_dThe=0.0;
+    if(runflags.include_rel_corrs)
+    {
+        if(Th_e>0.2) throw_error("update_temperatures", "lambda_h inaccurate", 1);
+        lambda_h=2.5*Th_e*Ne/Nb*(1.0-3.0/2.0*Th_e+9.0/8.0*Th_e*Th_e);
+        dlambda_h_dThe=2.5*Ne/Nb*(1.0-3.0*Th_e+27.0/8.0*Th_e*Th_e);
+    }
+
+    CV=alpha_h*(1.0+lambda_h);
+    convert_drhog_dz=-compute_rho_g(Tg, 1.0)/ (CV*Th_g);
     
     return;
 }

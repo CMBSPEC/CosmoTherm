@@ -147,12 +147,15 @@ double Lagrange_Polynomial(double x, int m, int order, const double *xak)
 struct Lagrange_Polynomial_integral_data
 {
     int m, order;
-    double xbin;
     const double *xak;
 
     // to allow including additional weight function
     void *pfw;
     double (*fw)(double x, void *pfw);
+
+    // for checking minimal / maximal x within bin
+    bool do_check_x;
+    double checkmin, checkmax;
 
     Lagrange_Polynomial_integral_data()
     {
@@ -160,6 +163,8 @@ struct Lagrange_Polynomial_integral_data
         xak=NULL;
         pfw=NULL;
         fw=NULL;
+        do_check_x=0;
+        checkmin=-1.0e+300; checkmax=1.0e+300;
     }
 };
 
@@ -187,19 +192,32 @@ void Lagrange_Polynomial_weights(int i, int order, const vector<double> &xa,
     // point to place in array that is required
     int istart=i+ishift;
     LD.xak=&xa[istart];
-    LD.xbin=xa[i];
 
     // interval around bin is the same for all integrals
     double xl=(i==0    ? xa[0]     : (xa[i]+xa[i-1])/2.0);
     double xu=(i==nx-1 ? xa.back() : (xa[i]+xa[i+1])/2.0);
-    double epsrel=1.0e-6, epsabs=1.0e-50;
+    double epsrel=1.0e-8, epsabs=1.0e-50;
 
-    // to fix normalization
-    double fwi=(do_norm==1 ? (LD.fw==NULL ? 1.0 : LD.fw(xa[i], LD.pfw)) : 1.0);
+    // check range
+    double Kl=(LD.do_check_x ? LD.fw(LD.checkmin, LD.pfw) : xl);
+    double Ku=(LD.do_check_x ? LD.fw(LD.checkmax, LD.pfw) : xu);
+    double xll=max(xl, Kl), xul=min(xu, Ku);
+
+    //if(xl!=xll) cout << xl << " " << xll << " L " << xul << endl;
+    //if(xu!=xul) cout << xll << " " << xul << " U " << xu << endl;
+
+    // to fix normalization [old / incorrect version]
+    //double fwj=(do_norm==1 ? (LD.fw==NULL ? 1.0 : LD.fw(xa[i], LD.pfw)) : 1.0);
 
     for(LD.m=0; LD.m<=order; LD.m++)
-        w[istart+LD.m]+=Integrate_using_Patterson_adaptive(xl, xu, epsrel, epsabs,
-                                                           dLagrange_Polynomial_weight, &LD)/fwi;
+    {
+        // to fix normalization
+        // [JC: this had a serios bug! Weight factor for each j has to be taken out...]
+        double fwj=(do_norm==1 ? (LD.fw==NULL ? 1.0 : LD.fw(xa[istart+LD.m], LD.pfw)) : 1.0);
+
+        w[istart+LD.m]+=Integrate_using_Patterson_adaptive(xll, xul, epsrel, epsabs,
+                                                           dLagrange_Polynomial_weight, &LD)/fwj;
+    }
 
     return;
 }
@@ -216,6 +234,7 @@ void Lagrange_Polynomial_weights(int i, int order,
     LD.order=order;
     LD.fw=fw;
     LD.pfw=pfw;
+    LD.do_check_x=1;
 
     Lagrange_Polynomial_weights(i, order, xa, LD, w, do_norm);
 }

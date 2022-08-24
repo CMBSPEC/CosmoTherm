@@ -9,9 +9,6 @@
 #include <algorithm>
 #include <utility>
 #include <unordered_set>
-#ifdef OPENMP_ACTIVATED
-#include <omp.h>
-#endif
 
 #include <boost/math/special_functions/bessel.hpp>
 #include <boost/math/interpolators/cardinal_cubic_b_spline.hpp>

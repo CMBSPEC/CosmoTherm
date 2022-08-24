@@ -86,7 +86,7 @@ void compute_scattering_matrix_bin_averaged(const vector<double> &xarr, double t
 // theta   : kTe/mc^2
 // theta_g : kTg/mc^2
 //
-// outputs: Msc = int Pij dxj_bin * theta
+// outputs: Msc = int Pij dxj_bin * theta_g
 //
 // type   : type of kernel to be used explicitly ['exact', 'SS_K', 'SS_C']
 // epsilon: optional parameter to compress matrix density [eps<1.0e-4 recommended]
@@ -95,6 +95,7 @@ void compute_scattering_matrix_bin_averaged(const vector<double> &xarr, double t
 void compute_scattering_matrix_bin_averaged_II(const vector<double> &xarr,
                                                double theta, double theta_g,
                                                vector<vector<double> > &Msc,
+                                               vector<Kernel_representation> &KR,
                                                string type,
                                                double epsilon, bool add_stim=0);
 

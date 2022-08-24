@@ -16,6 +16,7 @@
 #include "evalode.Recfast.h"
 #include "DM_annihilation_decay.Recfast.h"
 #include "Reionization.Recfast.h"
+#include "../../Global_21cm_modelling/custom_21cm_reionization.h" //JDMOD: Added 21cm reionization
 
 using namespace std;
 using namespace Recfastpp_Cosmology;        // defined in cosmology.Recfast.h
@@ -93,7 +94,7 @@ double evaluate_dEdz_Poulin_Xray(const RecPars &Rec, double z, double Hz)
 void evaluate_reionization_terms(double z, double Hz, double Xe,
                                  double XHI, double XHeI, double XHeII,
                                  double CHI, double CHeI, double CHeII,
-                                 double fvec[])
+                                 double TM, double fvec[]) //JDMOD: Added TM
 {
     RecPars Rec=Get_evalode_Vars();
     if(Rec.reion_model<=0) return;
@@ -105,6 +106,12 @@ void evaluate_reionization_terms(double z, double Hz, double Xe,
 
     if(Rec.reion_model==1) dE_dz=evaluate_dEdz_Poulin(Rec, z, Hz);
     else if(Rec.reion_model==2) dE_dz=evaluate_dEdz_JC(Rec, z, Hz);
+    //JDMOD: Added custom 21cm reionization module
+    else if(Rec.reion_model==3 || Rec.reion_model==4)
+    {
+        evaluate_reionization_21cm(z, Hz, Xe, XHI, XHeI, XHeII, TM, fvec, Rec.reion_model);
+        return;
+    }
 
     //=======================================================================================
     // add corresponding terms
@@ -145,10 +152,10 @@ void evaluate_reionization_terms(double z, double Hz, double Xe,
 //===========================================================================================
 void evaluate_reionization_Te_terms(double z, double Hz, double Xe,
                                     double XHI, double XHeI, double XHeII,
-                                    double &f_Te)
+                                    double TM, double &f_Te) //JDMOD: Added TM
 {
     double fvec[]={0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
-    evaluate_reionization_terms(z, Hz, Xe, XHI, XHeI, XHeII, 0, 0, 0, fvec);
+    evaluate_reionization_terms(z, Hz, Xe, XHI, XHeI, XHeII, 0, 0, 0, TM, fvec);
     f_Te=fvec[4];
     return;
 }

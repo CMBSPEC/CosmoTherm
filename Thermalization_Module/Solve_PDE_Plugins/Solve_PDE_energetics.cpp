@@ -42,7 +42,7 @@ double Solve_global_energetics(double zs, double ze, Cosmos &cosm,
         ofile.precision(16);
     }
 
-    double dz_z=1.0e-3;
+    double dz_z=5.0e-4;
     double zin=zs, zout, dz;
     do
     {

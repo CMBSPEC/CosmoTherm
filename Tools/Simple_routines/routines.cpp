@@ -1947,3 +1947,37 @@ boost::math::interpolators::cardinal_cubic_b_spline<double> bspline_2D::get_spli
         temp_vec.push_back((*this)(_xmin+(double)i*_xstep, y));
     return boost::math::interpolators::cardinal_cubic_b_spline<double>(temp_vec.begin(), temp_vec.end(), _xmin, _xstep);
 }
+
+//======================================================================================
+// omp functionality
+//======================================================================================
+int get_thread_num()
+{
+#ifdef OPENMP_ACTIVATED
+    return omp_get_thread_num();
+#else
+    return 0;
+#endif
+}
+
+int get_max_threads()
+{
+#ifdef OPENMP_ACTIVATED
+    return omp_get_max_threads();
+#else
+    return 1;
+#endif
+}
+
+void set_num_threads(int numthreads)
+{
+#ifdef OPENMP_ACTIVATED
+    omp_set_num_threads(numthreads);
+    return;
+#else
+    return;
+#endif
+}
+
+//======================================================================================
+//======================================================================================

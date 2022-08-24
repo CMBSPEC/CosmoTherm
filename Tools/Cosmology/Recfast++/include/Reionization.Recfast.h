@@ -16,14 +16,14 @@
 void evaluate_reionization_terms(double z, double Hz, double Xe,
                                  double XHI, double XHeI, double XHeII,
                                  double CHI, double CHeI, double CHeII,
-                                 double fvec[]);
+                                 double TM, double fvec[]); //JDMOD: Added TM
 
 //===========================================================================================
 // evaluate of ODE heating terms from reionization
 //===========================================================================================
 void evaluate_reionization_Te_terms(double z, double Hz, double Xe,
                                     double XHI, double XHeI, double XHeII,
-                                    double &f_Te);
+                                    double TM, double &f_Te); //JDMOD: Added TM
 
 #endif
 //===========================================================================================

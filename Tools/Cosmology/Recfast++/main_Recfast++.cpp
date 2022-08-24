@@ -422,6 +422,7 @@ int main(int narg, char *args[])
 
     if(InputPars.Rec.reion_model==1) oname+=".reion_VP";
     else if(InputPars.Rec.reion_model==2) oname+=".reion_JC";
+    else if(InputPars.Rec.reion_model==3 || InputPars.Rec.reion_model==4) oname+=".reion_JD";
 
     oname+=InputPars.addname;
     

@@ -192,7 +192,7 @@ void init_PDE_memory_and_grid(vars_PDE_def &V, const inputs_Solve_PDE &inp)
 }
 
 //==================================================================================================
-void init_PDE_memory_and_grid_phot_inj(vars_PDE_def &V, const inputs_Solve_PDE &inp)
+void init_PDE_memory_and_grid_phot_inj(vars_PDE_def &V, const inputs_Solve_PDE &inp, bool exact=0)
 {
     int npts=inp.npts;
     double xmin=inp.xmin, xmax=inp.xmax, x0=inp.def_PDE_vars.xinj;
@@ -201,11 +201,17 @@ void init_PDE_memory_and_grid_phot_inj(vars_PDE_def &V, const inputs_Solve_PDE &
     //==============================================================
     // prepare grid without line
     //==============================================================
-    int n_line=500; // TODO: this setup seems buggy [JC]
-    init_PDE_xarr_log_linear_linear(xa, xmin, xmax, npts-n_line);
-    //init_PDE_xarr_log(xa, xmin, xmax, npts-n_line);
-    //init_PDE_xarr_log_linear(xa, xmin, xmax, npts-n_line);
-    //init_PDE_xarr_log(xa, xmin, xmax, npts);
+    int n_line=500;
+    if(exact)
+    {
+        init_PDE_xarr_log(xa, xmin, xmax, npts-n_line);
+    }
+    else
+    {
+        init_PDE_xarr_log_linear_linear(xa, xmin, xmax, npts-n_line);
+        //init_PDE_xarr_log(xa, xmin, xmax, npts-n_line);
+        //init_PDE_xarr_log_linear(xa, xmin, xmax, npts-n_line);
+    }
 
     //==============================================================
     // add grid points around line
@@ -216,15 +222,13 @@ void init_PDE_memory_and_grid_phot_inj(vars_PDE_def &V, const inputs_Solve_PDE &
     vector<double>::iterator it = xa.begin();
     for(int k=0, j=0; k<npts-1; k++)
     {
-        if(xa[k]==xline[j])
-            xa.insert(it+k+1, xline[j++]*(1.0+1.0e-14));
-        
-        if(xa[k]<xline[j] && xa[k+1]>xline[j])
+        if(xa[k]==xline[j]) j++; // drop point if it is there already...
+        else if(xa[k]<xline[j] && xa[k+1]>xline[j])
             xa.insert(it+k+1, xline[j++]);
 
         it = xa.begin();
     }
-    
+
     //==============================================================
     // allocate solution memory
     //==============================================================

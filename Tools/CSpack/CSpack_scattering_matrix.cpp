@@ -217,11 +217,14 @@ double Kernel_weight_func(double x, void *p) // x == hnu/kTg == om/theta_g
 {
     Integral_Mij_bin_average &IM=*(Integral_Mij_bin_average *)p;
 
+    if(x==-1.0e+300) return IM.KR->Get_omega_min()/IM.theta_g;
+    if(x== 1.0e+300) return IM.KR->Get_omega_max()/IM.theta_g;
+
     double om=x*IM.theta_g;
     double stim=(IM.add_stim ? one_minus_exp_mx(IM.x0)/one_minus_exp_mx(x) : 1.0);
 
     double K=0.0;
-    if(IM.om0<1.0e-4 && IM.theta_g<1.0e-4) K=thermal_kernel_SS_C(IM.om0, om, IM.theta);
+    if(IM.om0<1.0e-4 && IM.theta<1.0e-4) K=thermal_kernel_SS_C(IM.om0, om, IM.theta);
     else K=IM.KR->Kernel(om);
     //else K=thermal_kernel_exact(IM.om0, om, IM.theta);
     //K=IM.KR->Kernel(om);
@@ -240,11 +243,14 @@ void fill_Msc_bin_averaged_II(int i, int j, const vector<double> &xarr,
     IM.add_stim=add_stim;
     IM.x0 =xarr[i];
     IM.om0=IM.x0*theta_g;
-    IM.theta=theta;
+    IM.theta  =theta;
     IM.theta_g=theta_g;
 
+    //--------------------------------------------------------------------------
     // order >=2 is recommended to get good energy conservation
-    Lagrange_Polynomial_weights(j, 4, xarr, Msc[i], Kernel_weight_func, &IM, 0);
+    // comment JC: 2-5 all seem to be giving similar results really...
+    //--------------------------------------------------------------------------
+    Lagrange_Polynomial_weights(j, 3, xarr, Msc[i], Kernel_weight_func, &IM, 0);
 
     return;
 }
@@ -257,7 +263,7 @@ void fill_Msc_bin_averaged_II(int i, int j, const vector<double> &xarr,
 // theta   : kTe/mc^2
 // theta_g : kTg/mc^2
 //
-// outputs: Msc = int Pij dxj_bin * theta
+// outputs: Msc = int Pij dxj_bin * theta_g
 //
 // type   : type of kernel to be used explicitly ['exact', 'SS_K', 'SS_C']
 // epsilon: optional parameter to compress matrix density [eps<1.0e-4 recommended]
@@ -266,6 +272,7 @@ void fill_Msc_bin_averaged_II(int i, int j, const vector<double> &xarr,
 void compute_scattering_matrix_bin_averaged_II(const vector<double> &xarr,
                                                double theta, double theta_g,
                                                vector<vector<double> > &Msc,
+                                               vector<Kernel_representation> &KR,
                                                string type,
                                                double epsilon, bool add_stim)
 {
@@ -283,9 +290,12 @@ void compute_scattering_matrix_bin_averaged_II(const vector<double> &xarr,
         for(int i=0; i<npx; i++) Msc.push_back(zeros);
     }
 
+    if((int)KR.size()!=npx) KR.resize(npx);
+
+    //--------------------------------------------------------------------------
     // make vector of Kernel representations
-    int nK=30;
-    vector<Kernel_representation> KR(npx);
+    //--------------------------------------------------------------------------
+    int nK=80; // JC: for higher precision, this parameter should be increased
     double omin=xarr[0]*theta_g/3.0, omax=xarr.back()*theta_g*3.0;
     for(int i=0; i<npx; i++) KR[i].allocate_splines(nK);
 

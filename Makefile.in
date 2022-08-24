@@ -1,6 +1,7 @@
 #===============================================================================
 # choose c++ compiler
 #===============================================================================
+#CC= g++-11
 #CC= g++
 CC= g++-mp-10
 
@@ -24,6 +25,8 @@ LXXFLAGS =
 GSL          = gsl
 GSL_INC_PATH = /usr/local/include/
 GSL_LIB_PATH = /usr/local/lib/
+#GSL_INC_PATH = /opt/homebrew/Cellar/gsl/2.7.1/include/
+#GSL_LIB_PATH = /opt/homebrew/Cellar/gsl/2.7.1/lib/
 LIBSGSL = -L$(GSL_LIB_PATH) -l$(GSL) -lgslcblas
 
 #===============================================================================
@@ -38,6 +41,8 @@ ifeq ($(USE_GRACE),-D GRACE_DEFINED)
     GR          = grace_np
     GR_INC_PATH = /opt/local/include/
     GR_LIB_PATH = /opt/local/lib/
+#    GR_INC_PATH = /opt/homebrew/Cellar/grace/5.1.25_3/include/
+#    GR_LIB_PATH = /opt/homebrew/Cellar/grace/5.1.25_3/lib/
     LIBSGR  = -L$(GR_LIB_PATH) -l$(GR)
 endif
 
@@ -133,7 +138,10 @@ OBJSDEV = $(TOOLS_DIR)/Simple_routines/File.o \
 	   $(TOOLS_DIR)/Hydrogenic/Quadrupole_lines_HI.o \
 	   $(TOOLS_DIR)/Bremsstrahlung/Bremsstrahlung.o \
        $(TOOLS_DIR)/Bremsstrahlung/Gaunt_factor_th_interpolation.o \
-       $(TOOLS_DIR)/Bremsstrahlung/Gaunt_factors.o
+       $(TOOLS_DIR)/Bremsstrahlung/Gaunt_factors.o \
+	   $(TOOLS_DIR)/Global_21cm_modelling/parameters_21cm_modelling.o \
+	   $(TOOLS_DIR)/Global_21cm_modelling/solution_21cm_modelling.o \
+	   $(TOOLS_DIR)/Global_21cm_modelling/custom_21cm_reionization.o
 
 OBJSPDE = ./Thermalization_Module/Solution_handling.o ./Thermalization_Module/Solve_PDE.o \
         ./Thermalization_Module/define_PDE.o \
@@ -244,7 +252,7 @@ Sourcetermlib:
 #===============================================================================
 
 INC_PATH = -I$(TOOLS_DIR)/Definitions \
-	   	-I$(TOOLS_DIR)/Integration \
+	   -I$(TOOLS_DIR)/Integration \
        -I$(TOOLS_DIR)/Cosmology \
 	   -I$(TOOLS_DIR)/Hydrogenic \
        -I$(TOOLS_DIR)/Line_profiles \
@@ -252,14 +260,15 @@ INC_PATH = -I$(TOOLS_DIR)/Definitions \
        -I$(TOOLS_DIR)/ODE_PDE_Solver \
        -I$(TOOLS_DIR)/Compton_Kernel \
        -I$(TOOLS_DIR)/Bremsstrahlung \
+       -I$(TOOLS_DIR)/Global_21cm_modelling \
        $(CS_INC_PATH) \
        -I./Thermalization_Module \
        -I./Thermalization_Module/Thermalization_Tools \
-	   -I./Anisotropy_Module \
+       -I./Anisotropy_Module \
 	   -I./Anisotropy_Module/GW_Module \
 	   -I./Anisotropy_Module/T2_Module \
        -I./frequency_hierarchy_module \
-	   -I./Atomic_Source_Module \
+			 -I./Atomic_Source_Module \
        -I./CosmoTherm_Plugins \
        -I/usr/local/include/ -I/opt/local/include/ \
 	   $(RF_INC_PATH) -I$(GSL_INC_PATH) -I$(GR_INC_PATH) -I.
@@ -267,3 +276,27 @@ INC_PATH = -I$(TOOLS_DIR)/Definitions \
 .cpp.o:
 	@echo "Producing object-file $@"
 	$(CC) $(CXXFLAGSLOC) $(INC_PATH) -c $< -o $@
+
+#===============================================================================
+# PYTHON wrapper (Jiten Dhandha, 2022)
+#===============================================================================
+
+#Python files (to find your python include, try 'python-config --include')
+
+PY_INC_PATH = /Users/jitendhandha/.pyenv/versions/3.9.1/include/python3.9
+PYBIND11_INC_PATH = ./Python-wrapper/pybind11/include
+LIB_NAME = cosmotherm.so
+
+#Compiling
+
+PY_CXXFLAGS_FLAGS = $(CXXFLAGS) -shared -fPIC -undefined dynamic_lookup -D WPYTHON
+INCLUDES = $(INC_PATH) -I$(PY_INC_PATH) -I$(PYBIND11_INC_PATH) -I./Python-wrapper
+
+#Linking
+
+PY_LXX_FLAGS = $(LXXFLAGS)
+LINKS = $(LIBS) $(OBJS) CosmoTherm.o
+
+Python: all
+		@echo "\n Crafting Python wrapper... \n"
+		$(CC) $(PY_CXXFLAGS_FLAGS) $(INCLUDES) $(PY_LXX_FLAGS) $(LINKS) ./Python-wrapper/CosmoTherm_python_bindings.cpp -o $(LIB_NAME)

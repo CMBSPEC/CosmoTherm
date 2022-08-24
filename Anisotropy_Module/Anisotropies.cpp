@@ -30,9 +30,6 @@
 #include "routines.h"
 #include "Integration_routines.h"
 #include "ODE_solver.h"
-#ifdef OPENMP_ACTIVATED
-#include <omp.h>
-#endif
 
 using namespace std;
 using namespace ODE_solver;
@@ -2026,10 +2023,7 @@ vector<double> Aniso_integrated_controller::get_integrated_quantities(Aniso_solu
 
 void Aniso_integrated_controller::fill()
 {
-    int nthreads=1;
-#ifdef OPENMP_ACTIVATED
-    nthreads=omp_get_max_threads();
-#endif
+    int nthreads=get_max_threads();
     vector<Anisotropies> Aniso_solvers(nthreads);
     for (int i=0; i<nthreads; i++) Aniso_solvers[i].init(params, cosm_ptr);
 
@@ -2040,10 +2034,7 @@ void Aniso_integrated_controller::fill()
 #endif
         for (size_t i=0; i<IDk.kvals.size(); i++)
         {
-            int thread_num=0;
-#ifdef OPENMP_ACTIVATED
-            thread_num=omp_get_thread_num();
-#endif
+            int thread_num=get_thread_num();
             Anisotropies* Aniso = &Aniso_solvers[thread_num];
             Aniso->set_k(IDk.kvals[i]*const_Mpc);
 

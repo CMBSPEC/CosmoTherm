@@ -262,8 +262,8 @@ void evaluate_Recfast_System(double z, double y[], double fvec[], int n)
     //====================================================================================
     // add simple reionization model
     //====================================================================================
-    if(RecVars.reion_model>0)
-        evaluate_reionization_terms(z, Hz, xe, xHI, xHeI, xHeII, CHI, CHeI, CHeII, fvec);
+    if(RecVars.reion_model>0) //JDMOD: Added TM
+        evaluate_reionization_terms(z, Hz, xe, xHI, xHeI, xHeII, CHI, CHeI, CHeII, TM, fvec);
 
     //====================================================================================
     // add collisional processes for cases with potentially lots of heating

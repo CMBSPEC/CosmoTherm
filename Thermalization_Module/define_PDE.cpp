@@ -402,10 +402,30 @@ void def_thermalization_matter_emission(double z,
     if(iV.include_Atomic_Source_term && runflags.Atomic_approx==1 && z < runflags.z_crit_atomic)
         add_photon_emission_atomic(z, DEF, Cem, Dem);
 
+    return;
+}
+
+//==================================================================================================
+// external sources of photons
+//==================================================================================================
+void def_thermalization_sources(double z, vars_PDE_def &DEF)
+{
+    const initial_def_PDE_vars &iV=DEF.inputs.initial;
+
+    //----------------------------------------------------------------------------------------------
+    // reset everything, if requested
+    //----------------------------------------------------------------------------------------------
+    for(int k=0; k<DEF.nx; k++) DEF.Dsrc[k]=0.0;
+
     //----------------------------------------------------------------------------------------------
     // add external photon injection for decaying particles (depends on lifetime and abundance)
     //----------------------------------------------------------------------------------------------
-    if(iV.include_photon_injection_decay) add_photon_injection_decaying_particle(z, DEF, Dem);
+    if(iV.include_photon_injection_decay) add_photon_injection_decaying_particle(z, DEF, DEF.Dsrc);
+
+    //----------------------------------------------------------------------------------------------
+    // add soft photons from decay
+    //----------------------------------------------------------------------------------------------
+    if(iV.eps_soft!=0.0) add_soft_photon_emission_decay(z, DEF, DEF.Dsrc);
 
     return;
 }
@@ -413,8 +433,6 @@ void def_thermalization_matter_emission(double z,
 //==================================================================================================
 void def_thermalization(double z, vars_PDE_def &DEF)
 {
-    PDE_Stepper_Data &PDE_D=DEF.PDE_D;
-
     //==============================================================================================
     // electron scattering
     //==============================================================================================
@@ -425,18 +443,18 @@ void def_thermalization(double z, vars_PDE_def &DEF)
     // matter-photon emission processes [separate info used to compute heating integrals]
     //==============================================================================================
     def_thermalization_matter_emission(z, DEF, DEF.Cem, DEF.Dem);
-
+/*
     //----------------------------------------------------------------------------------------------
-    // add matter-photon emission processes back
+    // add matter-photon emission processes back TODO: tidy
     //----------------------------------------------------------------------------------------------
     for(int k=0; k<DEF.nx; k++)
     {
-        PDE_D.Ai[k]=DEF.Asc[k];
-        PDE_D.Bi[k]=DEF.Bsc[k];
-        PDE_D.Ci[k]=DEF.Csc[k]+DEF.Cem[k];
-        PDE_D.Di[k]=DEF.Dsc[k]+DEF.Dem[k];
+        DEF.PDE_D.Ai[k]=DEF.Asc[k];
+        DEF.PDE_D.Bi[k]=DEF.Bsc[k];
+        DEF.PDE_D.Ci[k]=DEF.Csc[k]+DEF.Cem[k];
+        DEF.PDE_D.Di[k]=DEF.Dsc[k]+DEF.Dem[k];
     }
-
+*/
     return;
 }
 
@@ -477,12 +495,12 @@ void def_drho_dz(double z,
     //==============================================================================================
     // heating because of energy injection
     //==============================================================================================
-    double drho_dt=compute_heating_term(z, DEF, DEF.alpha_h, DEF.Th_g);
+    double drho_dt=compute_heating_term(z, DEF, DEF.CV, DEF.Th_g);
 
     //==============================================================================================
     // Hubble term
     //==============================================================================================
-    if(iV.include_Hubble) drho_dt+=-DEF.Hz*DEF.rho;
+    if(iV.include_Hubble) drho_dt+=-DEF.Hz*DEF.rho*(1.0-DEF.lambda_h)/(1.0+DEF.lambda_h);
 
     //==============================================================================================
     // return result after converting to redshift
@@ -512,8 +530,8 @@ void def_drho_dz(double z,
     //==============================================================================================
     // add reionization heating terms [no terms added if Recfast++ solution was not including them]
     //==============================================================================================
-    double f_Te;
-    evaluate_reionization_Te_terms(z, DEF.Hz, DEF.Xe, DEF.XHI, DEF.XHeI, DEF.XHeII, f_Te);
+    double f_Te; //JDMOD: Added Te
+    evaluate_reionization_Te_terms(z, DEF.Hz, DEF.Xe, DEF.XHI, DEF.XHeI, DEF.XHeII, DEF.Te, f_Te);
     drho_dz+=f_Te/DEF.Tg;
 
     return;
@@ -522,6 +540,9 @@ void def_drho_dz(double z,
 //==================================================================================================
 // derivative of the temperature equation with respect to rho_e
 //==================================================================================================
+// TODO: The derivative not right when including relativistic corrections [may be fine...]
+// TODO: is the Xe dependence of the heat capacity important?
+//--------------------------------------------------------------------------------------------------
 void def_d2rho_dzdrho(double z,
                       vars_PDE_def &DEF,
                       const vector<double> &yi,
@@ -536,7 +557,7 @@ void def_d2rho_dzdrho(double z,
     //==============================================================================================
     // Hubble term
     //==============================================================================================
-    if(iV.include_Hubble) d2rho_dtdrho+=-DEF.Hz;
+    if(iV.include_Hubble) d2rho_dtdrho+=-DEF.Hz*(1.0-DEF.lambda_h)/(1.0+DEF.lambda_h);
 
     //==============================================================================================
     // return result after converting to redshift
@@ -775,6 +796,7 @@ void fcn_jac_DC_emissivity(double z, vars_PDE_def &DEF, double *f, int col)
             f[i] = Delta;
         }
 
+        // comment JC: the derivative of the The-equation with respect to DIdc is still missing...
         f[ind_DC]=1.0;
     }
 
@@ -1043,8 +1065,12 @@ void PDE_CODE_def(int neq, double z,
         DEF.update_temperatures(z);
         DEF.update_Gaunt_factors();
 
+        // scattering terms + matter emission processes
         if(mode.compare(0, 3, "PDE")==0) def_thermalization(z, DEF);
         else def_thermalization_CSpack(z, DEF);
+
+        // external photon sources
+        def_thermalization_sources(z, DEF);
     }
 
     //==============================================================================================
@@ -1077,7 +1103,7 @@ void PDE_CODE_def(int neq, double z,
         for(int i=nl; i<nu; i++)
         {
             f[i]+=DEF.Cem[i]*DEF.Dnx[i];
-            f[i]+=DEF.Dem[i];
+            f[i]+=DEF.Dem[i]+DEF.Dsrc[i];
         }
 
         //------------------------------------------------------------------------------------------

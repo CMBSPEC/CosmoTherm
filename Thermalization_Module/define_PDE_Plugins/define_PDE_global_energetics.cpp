@@ -37,9 +37,9 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col, void *p)
         //==========================================================================================
         // heating because of energy injection (here only Xp, NH, etc are needed in DEF)
         //==========================================================================================
-        double Qdot=compute_heating_term(zn, DEF, DEF.alpha_h, DEF.Th_g);
+        double Qdot=compute_heating_term(zn, DEF, DEF.CV, DEF.Th_g);
 
-        f[0]+=-Qdot*DEF.alpha_h*DEF.Th_g/z3;
+        f[0]+=-Qdot*DEF.CV*DEF.Th_g/z3;
         f[2]+= Qdot;
         
         //==========================================================================================
@@ -48,7 +48,7 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col, void *p)
         double Ge=-4.0*rho_g*DEF.dtau_C_dt*DEF.Th_g*Drho;
         
         f[1]+=-Ge/z4;
-        f[2]+= Ge/(DEF.alpha_h*DEF.Th_g);
+        f[2]+= Ge/(DEF.CV*DEF.Th_g);
         
         //==========================================================================================
         // Hubble term
@@ -91,7 +91,7 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col, void *p)
             double dGe_H_drho_g=dGe_dy_g/dz_dt;
             
             f[1]+=-dGe_H_drho_g/z4;
-            f[2]+= dGe_H_drho_g/(DEF.alpha_h*DEF.Th_g);
+            f[2]+= dGe_H_drho_g/(DEF.CV*DEF.Th_g);
 
             //======================================================================================
             // heating from the dissipation of acoustic modes (already dQ/dz except for sign!!!)
@@ -108,7 +108,7 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col, void *p)
             double dGe_drho_e=-4.0*rho_g*DEF.dtau_C_dt*DEF.Th_g;
             
             f[1]+=-dGe_drho_e/z4;
-            f[2]+= dGe_drho_e/(DEF.alpha_h*DEF.Th_g);
+            f[2]+= dGe_drho_e/(DEF.CV*DEF.Th_g);
             
             //======================================================================================
             // Hubble term

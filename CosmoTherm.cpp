@@ -28,9 +28,6 @@
 #include <cmath>
 #include <limits.h>
 #include <vector>
-#ifdef OPENMP_ACTIVATED
-#include <omp.h>
-#endif
 
 //==================================================================================================
 // required libs
@@ -44,6 +41,7 @@
 #include "Integration_routines.h"
 #include "spectral_shapes.hpp"
 #include "freq_hierarchy.hpp"
+#include "parameters_21cm_modelling.h" //JDMOD: Added 21cm modelling
 
 #define CosmoThermVersion "CosmoTherm v3.0"
 
@@ -97,17 +95,17 @@ void run_CosmoTherm_default(const Parameters_from_initfile &pars, Cosmos &cosm)
 
     //===================================================================================
     //
-    // heating modes 0-7
+    // heating modes 0-8
     //
     //===================================================================================
     int heating_mode=SPDE_pars.def_PDE_vars.heating_mode;
 
-    if(heating_mode<=7)
+    if(heating_mode<=8)
     {
         SPDE_pars.RP.No_careful_initial_part();  // Do not run extra finely at the beginning
         //SPDE_pars.RP.Do_careful_initial_part();  // Do extra finely at the beginning
 
-        SPDE_pars.RP.No_temperature_shift();
+            SPDE_pars.RP.No_temperature_shift();
         //SPDE_pars.RP.Do_temperature_shift();
 
         SPDE_pars.RP.Do_overshooting();
@@ -177,7 +175,15 @@ void compute_visibility(const Parameters_from_initfile &pars, Cosmos &cosm)
     else if(pars.Vis.scenario=="delta-t") start_fac=1.1;
     else if(pars.Vis.scenario=="delta-z") start_fac=1.01;
 
-    ofile << "# using Drho/rho = " << pars.Vis.Drho_rho << " ze = " << SPDE_pars.ze << endl;
+    //===============================================================================
+    // conversion of Drho_rho input
+    //===============================================================================
+    double Drho_rho_CMB=pars.Vis.Drho_rho;
+    double Drho_rho_in =pars.Vis.Drho_rho/(1.0-pars.Vis.Drho_rho);
+
+    ofile << "# using Drho/rho|initial = " << Drho_rho_in
+          << " or Drho/rho|CMB = " << Drho_rho_CMB
+          << " and ze = " << SPDE_pars.ze << endl;
 
     if(pars.Vis.scenario=="decay") ofile << "# z_X | Gamma_X | t_X | f_X ";
     else if(pars.Vis.scenario=="const-mu") ofile << "# z_mu | Jmu ";
@@ -445,15 +451,11 @@ int main(int narg, char *args[])
     //=======================================================================================
     system("clear");
 
-#ifdef OPENMP_ACTIVATED
-    //int numthreads=min(omp_get_max_threads(), 32);
-    int numthreads=min(omp_get_max_threads(), 64);
-    //int numthreads=min(omp_get_max_threads(), 128);
+    int numthreads=min(get_max_threads(), 32);
     string str_numthreads=int_to_string(numthreads);
     system(("export OMP_NUM_THREADS="+str_numthreads).c_str());
     setenv("OMP_NUM_THREADS", str_numthreads.c_str(), true);
-    omp_set_num_threads(numthreads);
-#endif
+    set_num_threads(numthreads);
 
     //=======================================================================================
     // preparing all arguments
@@ -516,9 +518,12 @@ int main(int narg, char *args[])
         file_content pfc;
         parser_read_file(filename, pfc, 0);
 
+        // setup computation for various values of Drho/rho_CMB
         int nr=64;
         vector<double> eps_rho_arr(nr);
-        init_xarr(1.0e-4, 0.9, &eps_rho_arr[0], nr, 1, 0);
+        init_xarr(1.0e-4, 10.0, &eps_rho_arr[0], nr, 1, 0);
+        // convert from Drho_rho_initial to Drho_rho_CMB (gives better spacing)
+        for(int r=0; r<nr; r++) eps_rho_arr[r]=eps_rho_arr[r]/(1.0+eps_rho_arr[r]);
 
         string path="./runfiles-vis/";
         create_directory_if_it_does_not_exist(path, 1);
@@ -674,10 +679,7 @@ int main(int narg, char *args[])
         vector<double> mu_window(kvals.size());
         vector<double> T_window(kvals.size());
 
-        int nthreads=1;
-#ifdef OPENMP_ACTIVATED
-        nthreads=omp_get_max_threads();
-#endif
+        int nthreads=get_max_threads();
         vector<Anisotropies> Aniso_solvers(nthreads);
         for (int i=0; i<nthreads; i++)
         {
@@ -691,10 +693,7 @@ int main(int narg, char *args[])
 #endif
             for (size_t i=0; i<kvals.size(); i++)
             {
-                int thread_num=0;
-#ifdef OPENMP_ACTIVATED
-                thread_num=omp_get_thread_num();
-#endif
+                int thread_num=get_thread_num();
                 Anisotropies* Aniso = &Aniso_solvers[thread_num];
                 Aniso->set_k(kvals[i]);
 
@@ -703,7 +702,7 @@ int main(int narg, char *args[])
                 auto zs = full_aniso_z_range(kvals[i], &cosmos, &parameters);
                 init_xarr(get<0>(zs), get<1>(zs), &zvec[0], parameters.zpts, 1, 0);
 
-                vector<Aniso_solution_data> solution_data;
+        vector<Aniso_solution_data> solution_data;
                 Aniso->solve_anisotropy(zvec, &solution_data);
 
                 Aniso_sing_controller *output_controller = new Aniso_sing_controller(&parameters,

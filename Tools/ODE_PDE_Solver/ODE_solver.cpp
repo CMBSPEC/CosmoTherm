@@ -1769,7 +1769,7 @@ namespace ODE_solver
         int neq=Sn[0]->y.size(), converged=0;
 
         //===============================================================================
-        int Jac_loops=0, Jac_loops_max=10;
+        int Jac_loops=0, Jac_loops_min=1, Jac_loops_max=10;
         int mess=ODE_Solver_info.verbosity-1;
 
         //===============================================================================
@@ -1930,6 +1930,8 @@ namespace ODE_solver
                     break;
                 }
             }
+
+            if(Jac_loops<Jac_loops_min) converged=0;
 
             // JC: TODO: there currently is no tightening of the tol here. Is this optimal?
             if(Jac_loops>=Jac_loops_max)

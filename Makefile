@@ -8,19 +8,19 @@ MAKE_COMMAND = make -f Makefile.in TOOLS_DIR=$(TOOLS_DIR)
 #============================================================================================
 # rules
 #============================================================================================
-all:
+all: 
 	$(MAKE_COMMAND) all
 
-lib:
+lib: 
 	$(MAKE_COMMAND) lib
 
-bin:
+bin: 
 	$(MAKE_COMMAND) bin
-
-convertAniso:
+	
+convertAniso: 
 	$(MAKE_COMMAND) convertAniso
 
-Analyticmu:
+Analyticmu: 
 	$(MAKE_COMMAND) Analyticmu
 
 pub:
@@ -29,12 +29,16 @@ pub:
 pubtar:
 	make -f Makefile.pub tarball
 
+Python:
+	$(MAKE_COMMAND) Python
+	
 #============================================================================================
 # rules to clean up
 #============================================================================================
 clean:
-	rm -f *.o
-	rm -f ./CosmoTherm_Plugins/*.o
+	rm -f *.o	
+	rm -f *.so
+	rm -f ./CosmoTherm_Plugins/*.o 
 
 cleanPDE:
 	cd ./Thermalization_Module/; rm -f *.o *~;
@@ -44,7 +48,7 @@ cleanFH:
 	rm -f ./frequency_hierarchy_module/*.o ./frequency_hierarchy_module/*.~
 
 cleanall:
-	rm -f *.o *~ CosmoTherm libCosmoTherm.a
+	rm -f *.o *.so *~ CosmoTherm libCosmoTherm.a
 	rm -f ./CosmoTherm_Plugins/*.o ./CosmoTherm_Plugins/*~
 	make cleanPDE
 	rm -f ./Anisotropy_Module/*.o ./Anisotropy_Module/*.~
@@ -66,6 +70,7 @@ cleanallDEV:
 	rm -f $(TOOLS_DIR)/Compton_Kernel/*.o $(TOOLS_DIR)/Compton_Kernel/*~
 	rm -f $(TOOLS_DIR)/Bremsstrahlung/*.o $(TOOLS_DIR)/Bremsstrahlung/*~
 	rm -f $(TOOLS_DIR)/CSpack/*.o $(TOOLS_DIR)/CSpack/*~ $(TOOLS_DIR)/CSpack/*.a
+	rm -f $(TOOLS_DIR)/Global_21cm_modelling/*.o $(TOOLS_DIR)/Global_21cm_modelling/*~
 	cd $(TOOLS_DIR)/Cosmology/Recfast++/; make tidy;
 
 tidy:

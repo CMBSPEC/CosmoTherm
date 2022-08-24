@@ -11,25 +11,24 @@ Distortion_solution DS_in, DS_out;
 //==================================================================================================
 void fcn_jac_late(int *neq, double *z, double *y, double *f, int col, void *p)
 {
-    vars_PDE_def *DEF=(vars_PDE_def *)p;
+    vars_PDE_def &DEF=*(vars_PDE_def *)p;
 
-    int ind_Te=0;
-    double Drho=y[ind_Te];
-    double XHI  =(ind_Te+1<*neq ? y[ind_Te+1] : -1.0);
-    double XHeI =(ind_Te+1<*neq ? y[ind_Te+2] : -1.0);
-    double XHeII=(ind_Te+1<*neq ? y[ind_Te+3] : -1.0);
+    DEF.update_Solution(*z, y);
 
-    PDE_CODE_def_late(*neq, *z, DS_in, DS_out, *DEF, Drho, XHI, XHeI, XHeII, y, f, col);
+    PDE_CODE_def_late(*neq, *z, DS_in, DS_out, DEF, y, f, col);
 
     return;
 }
 
 //==================================================================================================
+// TODO: fix low redshift solver [JC]
 void Solve_History_late(double zin, double zout,
                         double Dz_in, double Dz_max,
                         vars_PDE_def &DEF,
                         ODE_solver_Solution &Sz_full)
 {
+    throw_error("Solve_History_late", "this is not working still", 10);
+
     int nx=DEF.nx, iTe=nx;
 
     //==============================================================================================
@@ -48,6 +47,7 @@ void Solve_History_late(double zin, double zout,
         Sz_late.y[2]=Sz_full.y[iTe+2];
         Sz_late.y[3]=Sz_full.y[iTe+3];
 
+        ODE_Solver_info_late.p=&DEF;
         ODE_Solver_set_up_solution_and_memory(Sz_late, tols_late, ODE_Solver_info_late, fcn_jac_late, 1);
 
         DS_in.z=DS_out.z=zin;

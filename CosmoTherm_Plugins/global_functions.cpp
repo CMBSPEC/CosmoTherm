@@ -3,6 +3,14 @@
 // global functions that are part of the main CosmoTherm setup and runmodes
 //
 //==================================================================================================
+#include<iostream>
+#include<string>
+#include<Cosmos.h>
+#include<global_variables.h>
+#include<fstream>
+
+using namespace std;
+
 void print_message(string mess)
 {
     cout << "\n ====================================================="

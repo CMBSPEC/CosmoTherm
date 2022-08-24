@@ -153,4 +153,58 @@ double t_dec_stim(double z, double xinj0, Cosmos &cosm)
 }
 
 //==================================================================================================
+//
+// Free-free spectrum from decay (heating mode=8)
+//
+//==================================================================================================
+void add_soft_photon_emission_decay(double z, const vars_PDE_def &V, vector<double> &Di)
+{
+    double xav = V.inputs.initial.xinj/(1.0+z);
+    double Gamma_dec = V.inputs.initial.Gamma_dec;
+    double f_dec = V.inputs.derived.finj;
+    double eps_soft = V.inputs.initial.eps_soft;
+
+    double Ainj = V.dt_dz * f_dec * Gamma_dec * exp(-Gamma_dec*V.t_dec) * xav;
+
+#ifdef OPENMP_ACTIVATED_DEFPDE
+#pragma omp parallel for default(shared)
+#endif
+    for(int k=0; k<V.nx; k++)
+    {
+        double x=V.x[k];
+        Di[k]+= (Ainj/xav) * eps_soft * exp(-x/xav)/ pow(x, 3);
+    }
+
+    return;
+}
+
+//==================================================================================================
+// Heating terms for free-free + high energy spectrum
+//==================================================================================================
+double compute_heating_term_ff_heat_dec_Drho_rho_g_dt_tot(double z, const vars_PDE_def &V)
+{
+    double xav = V.inputs.initial.xinj/(1.0+z);
+    double Gamma_dec = V.inputs.initial.Gamma_dec;
+    double f_dec = V.inputs.derived.finj;
+
+    // analytic integral Drho/rho
+    double Drho_rho_g_dt = f_dec * Gamma_dec * exp(-Gamma_dec*V.t_dec) * xav;
+
+    return Drho_rho_g_dt;
+}
+
+double compute_heating_term_ff_heat_dec_Drho_rho_g_dt(double z, const vars_PDE_def &V)
+{
+    double xav = V.inputs.initial.xinj/(1.0+z);
+    double Gamma_dec = V.inputs.initial.Gamma_dec;
+    double f_dec = V.inputs.derived.finj;
+    double eps_soft = V.inputs.initial.eps_soft;
+
+    // analytic integral Drho/rho high energy part only
+    double Drho_rho_g_dt = f_dec * (1.0-eps_soft) * Gamma_dec * exp(-Gamma_dec*V.t_dec) * xav ;
+
+    return Drho_rho_g_dt;
+}
+
+//==================================================================================================
 //==================================================================================================

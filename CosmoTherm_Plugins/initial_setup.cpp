@@ -10,6 +10,11 @@
 //
 //==================================================================================================
 
+#include<parser.h>
+#include<global_variables.h>
+#include<initial_setup.h>
+#include<global_functions.h>
+
 //==================================================================================================
 //
 // set cosmology object
@@ -93,6 +98,15 @@ void set_startup_data(string filename,
     {
         if(vars_C.Rec.reion_model>0)
             cout << " Adding simple reionization treatment model " << vars_C.Rec.reion_model << endl;
+
+        //JDMOD: Added 21cm reionization model output
+        if(vars_C.Rec.reion_model==3 || vars_C.Rec.reion_model==4)
+            cout << " Reionization model: " << vars_C.Rec.reion_model 
+                << ", f_star = " << inp.P21cm.f_star
+                << ", N_ion = " << inp.P21cm.N_ion
+                << ", f_esc = " << inp.P21cm.f_esc
+                << ", f_X = " << inp.P21cm.f_X
+                << ", f_alpha = " << inp.P21cm.f_alpha << endl;
     }
 
     if(inp.verbosity>=0 && inp.runmode=="default")
@@ -144,7 +158,7 @@ void set_startup_data(string filename,
         else if(dPDE.heating_mode==5)
         {
             cout << " Loading external heating function from file = "
-                 << inp.SPDE_pars.heating_file_name << endl;
+                 << dPDE.heating_file_name << endl;
         }
         else if(dPDE.heating_mode==6)
         {
@@ -158,6 +172,14 @@ void set_startup_data(string filename,
                  << " xinj = " << dPDE.xinj << endl;
             cout << " and DN/N_inj = " << dPDE.DN_N << endl;
         }
+        else if(dPDE.heating_mode==8)
+        {
+            cout << " free-free + heating setup with"
+                 << " xinj = " << dPDE.xinj << endl;
+            cout << " Drho/rho = " << dPDE.Drho_rho << endl;
+            cout << " Gamma_dec= "  << dPDE.Gamma_dec << endl;
+            cout << " and eps_soft= " << dPDE.eps_soft << endl;
+        }
 
         if(dPDE.include_photon_injection_decay)
         {
@@ -165,6 +187,13 @@ void set_startup_data(string filename,
                  << " x_dec = " << dPDE.x_dec << endl;
             cout << " and photon injection type = " << dPDE.type_dec << endl;
         }
+    }
+
+    //JDMOD: Added 21cm modeling output
+    if(inp.verbosity>=0)
+    {
+        if(inp.P21cm.model_21cm)
+            print_message(" Modelling global 21cm signal = True ");
     }
 
     if(inp.verbosity>=0) cout << endl;
@@ -216,6 +245,9 @@ void read_startup_data_parser(string filename,
 
     parser_read(pfc, "Anisotropy: kpts", ival, found, show_params);
     if(found) inp.kpts=ival;
+
+    parser_read(pfc, "Anisotropy: k in Mpc^-1", dval, found, show_params);
+    if(found) inp.k=dval;
 
     parser_read(pfc, "Anisotropy: kmin in Mpc^-1", dval, found, show_params);
     if(found) inp.kmin=dval;
@@ -416,14 +448,30 @@ void read_startup_data_parser(string filename,
     if(found) inp.SPDE_pars.solver=sval;
     if(!(inp.SPDE_pars.solver=="PDE" ||
          inp.SPDE_pars.solver=="PDE-non-linear" ||
-         inp.SPDE_pars.solver=="exact")) throw_error("read_startup_data_parser",
-                                                     "solver setup not available", 1);
+         inp.SPDE_pars.solver=="exact" ||
+         inp.SPDE_pars.solver=="exact-Msc") )
+        throw_error("read_startup_data_parser", "solver setup not available", 1);
 
     //---------------------------------------------------------------------------------------------
     // runmode specific variables
     //---------------------------------------------------------------------------------------------
     if(inp.runmode=="default")
     {
+        //-----------------------------------------------------------------------------------------
+        // important solver settings (for experts).
+        //-----------------------------------------------------------------------------------------
+        parser_read(pfc, "solver do T shift", ival, found, show_params);
+        if(found) inp.SPDE_pars.RP.do_temperature_shift=ival;
+
+        parser_read(pfc, "solver T shift eps", dval, found, show_params);
+        if(found) inp.SPDE_pars.RP.eps_thresh=dval;
+
+        parser_read(pfc, "solver careful initial part", ival, found, show_params);
+        if(found) inp.SPDE_pars.RP.do_fine_start=ival;
+
+        parser_read(pfc, "solver overshooting", ival, found, show_params);
+        if(found) inp.SPDE_pars.RP.overshoot=ival;
+
         //-----------------------------------------------------------------------------------------
         // annihilation cases
         //-----------------------------------------------------------------------------------------
@@ -485,6 +533,18 @@ void read_startup_data_parser(string filename,
         //-----------------------------------------------------------------------------------------
         if(inp.SPDE_pars.def_PDE_vars.heating_mode==4)
         {
+            parser_read(pfc, "amplitude of scalar perturbation A0", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.A0=dval;
+
+            parser_read(pfc, "pivot scale k0", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.k0=dval;
+
+            parser_read(pfc, "spectral index nS", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.nS=dval;
+
+            parser_read(pfc, "running of spectral index nrun", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.nrun=dval;
+
             parser_read(pfc, "treatment", sval, found, show_params);
             if(found) inp.SPDE_pars.def_PDE_vars.treatment=sval;
         }
@@ -495,7 +555,7 @@ void read_startup_data_parser(string filename,
         if(inp.SPDE_pars.def_PDE_vars.heating_mode==5)
         {
             parser_read(pfc, "file with heating rate", sval, found, show_params);
-            if(found) inp.SPDE_pars.heating_file_name=sval;
+            if(found) inp.SPDE_pars.def_PDE_vars.heating_file_name=sval;
         }
 
         //-----------------------------------------------------------------------------------------
@@ -517,6 +577,25 @@ void read_startup_data_parser(string filename,
 
             parser_read(pfc, "fractional DN/N around xinj", dval, found, show_params);
             if(found) inp.SPDE_pars.def_PDE_vars.DN_N=dval;
+        }
+        
+        //-----------------------------------------------------------------------------------------
+        // free-free+heat problem setup
+        //-----------------------------------------------------------------------------------------
+        if(inp.SPDE_pars.def_PDE_vars.heating_mode==8)
+        {
+            parser_read(pfc, "free-free: cutoff frequency xinj0", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.xinj=dval;
+
+            parser_read(pfc, "free-free: Drho_rho", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.Drho_rho=dval;
+            
+            parser_read(pfc, "free-free: Gamma_dec", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.Gamma_dec=dval;
+
+            parser_read(pfc, "free-free: eps_soft", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.eps_soft=dval;
+            
         }
     }
 
@@ -654,6 +733,39 @@ void read_startup_data_parser(string filename,
         parser_read(pfc, "visibility: include Hubble change", ival, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.include_hubble_change=ival;
     }
+
+    //==============================================================================================
+    // Global 21cm signal modelling (JDMOD)
+    //==============================================================================================
+    parser_read(pfc, "Model 21cm signal", ival, found, show_params);
+    if(found) inp.P21cm.model_21cm=(bool)ival;
+
+    //Throwing error if reionization model 1 or 2 is selected
+    if(inp.P21cm.model_21cm && (inp.cosm_pars.Rec.reion_model == 1 || inp.cosm_pars.Rec.reion_model == 2))
+        throw_error("read_parameter_file","Reionization model =/= 3 or 4",1);
+
+    if(inp.cosm_pars.Rec.reion_model==3 || inp.cosm_pars.Rec.reion_model==4)
+    {
+        inp.P21cm.reion = true;
+
+        parser_read(pfc, "21cm modelling: f_star", dval, found, show_params);
+        if(found) inp.P21cm.f_star=dval;
+
+        parser_read(pfc, "21cm modelling: N_ion", dval, found, show_params);
+        if(found) inp.P21cm.N_ion=dval;
+
+        parser_read(pfc, "21cm modelling: f_esc", dval, found, show_params);
+        if(found) inp.P21cm.f_esc=dval;
+
+        parser_read(pfc, "21cm modelling: f_X", dval, found, show_params);
+        if(found) inp.P21cm.f_X=dval;
+
+        parser_read(pfc, "21cm modelling: f_alpha", dval, found, show_params);
+        if(found) inp.P21cm.f_alpha=dval;
+
+    }
+
+    set_21cm_parameters(inp.P21cm); //Setting 21cm parameters global variable here
 
     //==============================================================================================
     // Settings for output

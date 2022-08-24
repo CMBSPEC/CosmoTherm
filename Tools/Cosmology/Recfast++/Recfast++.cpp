@@ -172,6 +172,24 @@ void save_solution(double ze, bool include_CF,
     RFSol.dTM[iz]    = Sz.dy[4];
     RFSol.dXe[iz]    = RFSol.dXHII[iz]+RFSol.dXHeII[iz]+2.0*RFSol.dXHeIII[iz];
 
+    /* Testing 
+    if(Get_evalode_Vars().reion_model==3)
+    {
+        if(RFSol.XHI[iz]<=0.0)
+        {
+            RFSol.XHI[iz]  = 1e-20; //very small value
+            RFSol.XHII[iz] = 1.0-RFSol.XHI[iz];
+        }
+        if(RFSol.XHeI[iz]<=0.0)
+        {
+            RFSol.XHeI[iz] = 1e-20; //very small value
+            double fHe=f_He();
+            RFSol.XHeII[iz] = fHe-RFSol.XHeI[iz];
+        }
+         RFSol.Xe[iz]    = RFSol.XHII[iz]+RFSol.XHeII[iz]+2.0*RFSol.XHeIII[iz];
+    }
+    */
+   
     return;
 }
 

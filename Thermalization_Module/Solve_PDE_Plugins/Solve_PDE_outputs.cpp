@@ -13,6 +13,8 @@ struct File_outputs
     bool save_rest;
     bool save_Xe_etc;
     bool save_Lyc_info;
+    bool save_g21cm_info;
+    bool save_spectrum_21cm;
 
     ofstream Dn_file;    // distortion output
     ofstream Te_file;    // temperatures
@@ -23,6 +25,8 @@ struct File_outputs
     ofstream Xe_file;    // Xe, Xp, etc
     //ofstream DXi_file;   // DXi from iteration
     ofstream Lyc_file;   // Lyc-info
+    ofstream g21cm_file; // 21cm-info
+    ofstream spectrum_21cm_file;   //Intensity at 1.4 GHz at z
 
     // default values
     File_outputs()
@@ -30,7 +34,7 @@ struct File_outputs
         path="./";
         exten="";
         save_final_spec=1;
-        save_temp_sol=save_Xi_Drho_sol=save_rest=save_Xe_etc=save_Lyc_info=0;
+        save_temp_sol=save_Xi_Drho_sol=save_rest=save_Xe_etc=save_Lyc_info=save_g21cm_info=0;
     }
 
     void open_files();
@@ -76,10 +80,18 @@ void File_outputs::open_files()
     if(outs.save_Xe_etc)
         open_file(outs.Xe_file, outs.path+"Xe_Xp_etc"+outs.exten, 16);
 
-    //open_file(outs.DXi_file, outs.path+"Xi_Sols"+outs.exten, 16);
+    //if(outs.DXi_file)
+    //    open_file(outs.DXi_file, outs.path+"Xi_Sols"+outs.exten, 16);
 
-    if(outs.save_Lyc_info) open_file(outs.Lyc_file, outs.path+"Lyc_Info"+outs.exten, 16);
+    if(outs.save_Lyc_info)
+        open_file(outs.Lyc_file, outs.path+"Lyc_Info"+outs.exten, 16);
 
+    if(outs.save_g21cm_info)
+        open_file(outs.g21cm_file, outs.path+"Global_21cm_modelling"+outs.exten, 16);
+
+    if(outs.save_spectrum_21cm)
+        open_file(outs.spectrum_21cm_file, outs.path+"21cm_z"+outs.exten, 16);
+    
     return;
 }
 
@@ -104,8 +116,13 @@ void File_outputs::close_files()
 
     if(outs.save_Xe_etc) outs.Xe_file.close();
     
-    //outs.DXi_file.close();
+    //if(outs.DXi_file) outs.DXi_file.close();
+
     if(outs.save_Lyc_info) outs.Lyc_file.close();
+
+    if(outs.save_g21cm_info) outs.g21cm_file.close();
+    
+    if(outs.save_spectrum_21cm) outs.spectrum_21cm_file.close();
 }
 
 //==================================================================================================
@@ -163,6 +180,8 @@ void output_temperature_solution(ofstream &ofile,
                                  const General_Solution_info &SI,
                                  const vars_PDE_def &DEF)
 {
+    // TODO: add some explicit explanations for the various temperatures
+    // TODO: possibly modify and output additional temperatures T_N and T_rho
     double zout=SI.z, Te=SI.Te, Tg=SI.Tg, Tz=SI.Tz;
     double Tg_eff=DEF.Get_Tg_eff_rho();
 
@@ -238,6 +257,42 @@ void output_Xi_solution_full(ofstream &ofile,
     cout << " " << str.str() << endl;
     ofile << str.str() << endl;
 
+    return;
+}
+
+//==================================================================================================
+//
+// to output solution for spectrum at 1.4 GHz at z
+//
+//==================================================================================================
+void spectrum_21cm_z(ofstream &ofile,
+                     const General_Solution_info &SI,
+                     const vars_PDE_def &V)
+{
+    //double T0=SI.T0, Tg=SI.Tg, Te=SI.Te;
+    int j=0;
+
+    // TODO: use simple distortion interpolation instead?
+    if(SI.z<50.0)
+    {
+        for(int i=0; i<V.nx; i++)
+        {
+            double x=V.x[i];
+            double xi=(1.4/56.75)/(1.0+SI.z);
+            if(x<xi) j=i;
+            else break;
+        }
+        double y=V.Dnx[j];
+        double npl_x=nbb_func(V.x[j]);
+        //double fac=2.0*const_h/const_cl/const_cl/pow(const_h_kb/T0, 3)*1.0e+26/1.0e+3; // ~ 2.701e+8
+        
+        ofile << SI.z
+              << " " << j << " "
+              << " " << y*pow(V.x[j],3) << " " << (npl_x)*pow(V.x[j],3)
+              << " " << fabs(y/npl_x) << " " << V.x[j] << " "
+              << " " << fabs(y) << " "
+              << endl;
+    }
     return;
 }
 
@@ -412,6 +467,38 @@ void output_Greens_nu(string path, string endname,
 
 //==================================================================================================
 //
+// output Jacobian matrix for checking
+//
+//==================================================================================================
+void output_Jacobian(double z, int neq, double *y, ODE_PDE_info &d)
+{
+    vector<double> ff(neq);
+    vector<vector<double> > Jac(neq, ff);
+
+    d.V.update_Solution(z, y);
+
+    for(int j=0; j<neq; j++)
+    {
+        PDE_CODE_def(neq, z, d.V, d.SD, &ff[0], j, d.mode);
+        for(int i=0; i<neq; i++) Jac[i][j]=ff[i];
+    }
+
+    ofstream ofile("./Jacobian.dat");
+    ofile.precision(16);
+
+    for(int i=0; i<neq; i++)
+    {
+        for(int j=0; j<neq; j++) ofile << Jac[i][j] << " ";
+
+        ofile << endl;
+    }
+
+    ofile.close();
+    exit(1);
+}
+
+//==================================================================================================
+//
 // to outputs for approximiations and special functions
 //
 //==================================================================================================
@@ -525,6 +612,15 @@ void output_all_files(File_outputs &outputs,
     {
         output_solution(RP.output_count, path, exten, SI, V);
         output_solution_with_analytics(RP.output_count, path, exten, SI, V);
+    }
+    
+    //================================================================================
+    // 21cm cm distortion at 1.4 GHz
+    //================================================================================
+    
+   if(outputs.save_spectrum_21cm)
+    {
+        spectrum_21cm_z(outputs.spectrum_21cm_file, SI, V);
     }
 
     return;

@@ -82,6 +82,7 @@ struct initial_def_PDE_vars
     // decaying particle cases
     double f_X, z_X;
     bool include_hubble_change;  // explicitly treat effect on Hubble from injection process
+    double eps_soft;
 
     // delta-function energy release around heating redshift z_h (in time or redshift)
     double f_h, z_h;
@@ -91,6 +92,9 @@ struct initial_def_PDE_vars
     double A0, k0, nS, nrun;
     string treatment;            // 'CKS': CKS2012 approximation
                                  // 'Hu' : for Hu et al. 1996 approximation
+
+    // file for external heating rate
+    string heating_file_name;
 
     // photon injection problems
     double xinj;
@@ -137,9 +141,11 @@ struct initial_def_PDE_vars
         //
         f_ann=0.0;
         f_X=z_X=0.0;
+        eps_soft=0.0;
         f_h=z_h=0; variable="redshift";
         //
         A0=2.207e-9, k0=0.05; nS=0.96; nrun=0.0; treatment="CKS";
+        heating_file_name="./dQdz.dat";
         xinj=0.0;
         mu_in=0.0;
         mem_index_heating=-109;
@@ -179,9 +185,11 @@ struct initial_def_PDE_vars
         str << " A0= " << A0 << " k0= " << k0
             << " nS= " << nS << " nrun= " << nrun << endl;
         str << " treatment = " << treatment << endl;
+        str << " heating_file_name = " << heating_file_name << endl;
         str << " xinj= " << xinj << " DN_N_inj= " << DN_N << endl;
         str << " mu_in= " << mu_in << endl;
         str << " mem_index_heating= " << mem_index_heating << endl;
+        str << " eps_soft = " << eps_soft << endl;
         //==============================================================================
         str << " include Atomic Source term= " << include_Atomic_Source_term << endl;
         str << " nptsx= " << nptsx << " nShells= " << nShells << endl;
@@ -383,9 +391,9 @@ struct define_PDE_runflags
     bool use_Xi_solutions;
 
     //----------------------------------------------------------------------------------------------
-    // Compton scattering Kernel corrections
+    // relativistic correction to electron temperature equation
     //----------------------------------------------------------------------------------------------
-    bool include_Kernel;
+    bool include_rel_corrs;
 
     // default setting
     define_PDE_runflags()
@@ -413,8 +421,8 @@ struct define_PDE_runflags
         z_crit_atomic=1.0e+6;
         use_Xi_solutions=0;
 
-        // Compton scattering Kernel corrections [JC: no working yet]
-        include_Kernel=0;
+        // relativistic correction to electron temperature equation
+        include_rel_corrs=0;
     }
 };
 
@@ -435,10 +443,11 @@ struct vars_PDE_def : Solution_Data
     //==============================================================================================
     int nODE, nOAE, neq;                    // number of ODEs. Usually this is 1 or 4
     double Hz, Ne, NH, NHe, t_cos, dt_dz;
-    double Np, NHI;
+    double Np, NHI, Nb;
     double NHeI, NHeII, NHeIII;
     double Xe, Xp, XHeIII;            // XHI, XHeI & XHeII already available in Solution_Data
-    double dtau_C_dt, dtau_C_dz, alpha_h, dyg_dlnz;
+    double dtau_C_dt, dtau_C_dz, dyg_dlnz;
+    double alpha_h, CV, lambda_h, dlambda_h_dThe;
     double convert_drhog_dz;
     double t_dec;                     // total elapsed time for decay (can include stimulated terms)
 
@@ -471,7 +480,7 @@ struct vars_PDE_def : Solution_Data
     //==============================================================================================
     // add Ci, Di for matter-photon emission processes to handle derivatives and integrals better
     //==============================================================================================
-    vector<double> Asc, Bsc, Csc, Dsc, Esc, Fsc, fsc;
+    vector<double> Asc, Bsc, Csc, Dsc, Esc, Fsc, fsc, Dsrc;
     vector<double> Gdc, Gbr, Gtot;
     vector<double> Cem, Dem, dCem_drho, dDem_drho, dCem_dXi, dDem_dXi, dCemtemp, dDemtemp;
     vector<double> Int_w, Int_wx2, Int_wx3;  // weights for energy and number density integrals
@@ -798,7 +807,6 @@ void PDE_CODE_def_late(int neq, double z,
                        const Distortion_solution &DS_in,
                        Distortion_solution &DS_out,
                        vars_PDE_def &DEF,
-                       double Drho, double XHI, double XHeI, double XHeII,
                        double *y, double *f, int col);
 
 //==================================================================================================
@@ -819,7 +827,7 @@ struct Solver_data_setup
 
     vector<double> sigarr;
 
-    double Th_old;                 // to define thresholds for updating the matrix
+    double Th_old, Thg_old;         // to define thresholds for updating the matrix
 
     // scattering matrix (npx, npx) in explicit form
     vector<vector<double> > Msc;
@@ -841,7 +849,7 @@ struct Solver_data_setup
         sigarr.resize(npx);
         Msc.resize(npx, vector<double>(npx, 0.0));
 
-        Th_old=1.0e+30;
+        Th_old=Thg_old=1.0e+30;
         kernel_eps=1.0e-8;
         znonrel=1.0e+4;
     }
@@ -890,13 +898,15 @@ struct Solver_data_setup
     //================================================================================================
     void prepare_Msc(double Themin, double Themax, const vector<double> &Int_wi)
     {
-        if(kernel!="exact-Msc") return;
-
-        cout << " prepare_Msc : setting up scattering matrix representation. " << endl;
-
-        Msc_The.init(x, Int_wi, Themin/1.01, Themax*1.01, 20, kernel_eps, 1.0e-6, -1, 0);
-
-        cout << " prepare_Msc : done. " << endl;
+        return;
+//        
+//        if(kernel!="exact-Msc") return;
+//
+//        cout << " prepare_Msc : setting up scattering matrix representation. " << endl;
+//
+//        Msc_The.init(x, Int_wi, Themin/1.01, Themax*1.01, 20, kernel_eps, 1.0e-6, -1, 0);
+//
+//        cout << " prepare_Msc : done. " << endl;
     }
 };
 

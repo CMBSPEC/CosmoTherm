@@ -3,6 +3,7 @@
 
 #include "Solve_PDE.h"
 #include "Cosmos.h"
+#include "parameters_21cm_modelling.h" //JDMOD: Added 21cm modelling
 
 //==================================================================================================
 // Info for 'Greens' and 'visibility' runmodes
@@ -79,6 +80,9 @@ struct Parameters_from_initfile {
 
     // Frequency hierarchy setups
     FH_info FH;
+    
+    // JDMOD: Added 21cm modelling
+    Pars21cm P21cm;
 
     //==============================================================================================
     // cosmological parameter structure as defined in Cosmos.h --> Class Cosmos

@@ -102,7 +102,7 @@ struct inputs_Solve_PDE
     // redshifts
     double zs, ze;
     double zlate;           // redshift below which only sources are integrated [semi-analytic...]
-
+    
     // file for external heating rate
     string heating_file_name;
     
@@ -174,6 +174,53 @@ struct inputs_Solve_PDE
 
 //==================================================================================================
 //
+// JDMOD:
+// structures that returns any desired variables to the Python end of code
+// (may also be useful for accessing these results elsewhere) 
+//
+//==================================================================================================
+class py_Results{
+
+public:
+
+    //###############################################################
+    // Variables of interest
+    //###############################################################
+
+    vector<double> z; //Redshifts
+
+    vector<double> x; //Frequency grid (len(z) !=len(x))
+
+    //Spectral distortion
+    vector<vector<double>> Dnx;      // Dnx  == nx-npl(x, Tg) is the distortion
+                                     // the first dimension is frequency x, second is redshift z.
+
+    //Temperature arrays -- radiation (both) and electron/mattter
+    vector<double> Tz, Tg, Te;
+    vector<double> Drho;  // Drho == Te/Tg - 1
+
+    //Fractional density arrays - useful for testing reionization
+    vector<double> Xe, XHI, XHII, XHeI, XHeII, XHeIII;
+
+    void init_xarr(const vector<double> x)
+    {
+        this->x = x;
+    }
+
+    void update_solution(const vars_PDE_def &V)
+    {
+        z.push_back(V.z);
+        Dnx.push_back(V.Dnx);
+        Tz.push_back(V.Tz); Tg.push_back(V.Tg); Te.push_back(V.Te);
+        Drho.push_back(V.Drho);
+        Xe.push_back(V.Xe); XHI.push_back(V.XHI); XHII.push_back(V.Xp); 
+        XHeI.push_back(V.XHeI); XHeII.push_back(V.XHeII); XHeIII.push_back(V.XHeIII);
+    }
+
+};
+
+//==================================================================================================
+//
 // structures to return solution info
 //
 //==================================================================================================
@@ -193,6 +240,8 @@ struct Results_Data
     double Jrho;         // distortion visibility based on final photon energy density
     double JrhoN;        // distortion visibility based on final difference between photon energy and number
     double Tg_Tz, Te_Tg;
+
+    py_Results pyRes; //JDMOD: See above for class definition
 
     Results_Data()
     {

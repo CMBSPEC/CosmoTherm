@@ -350,6 +350,12 @@ public:
     boost::math::interpolators::cardinal_cubic_b_spline<double> get_spline_at_y(double);
 };
 
+//======================================================================================
+// omp functionality
+//======================================================================================
+int get_thread_num();
+int get_max_threads();
+void set_num_threads(int numthreads);
 
 #endif
 //======================================================================================
