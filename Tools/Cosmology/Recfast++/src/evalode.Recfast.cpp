@@ -229,9 +229,9 @@ void evaluate_Recfast_System(double z, double y[], double fvec[], int n)
     //====================================================================================
     double dt_dz=-1.0/(Hz*(1.0+z));
     
-    fvec[0] = (alphaHI  *xe*xHII  *nH - betaHI  *xHI  *BHI  )*CHI  * dt_dz;
-    fvec[1] = (alphaHeI *xe*xHeII *nH - betaHeI *xHeI *BHeI )*CHeI * dt_dz;
-    fvec[3] =-(alphaHeII*xe*xHeIII*nH - betaHeII*xHeII*BHeII)*CHeII* dt_dz;
+    fvec[0] = (alphaHI  *xe*nHII   - betaHI  *xHI  *BHI  )*CHI  * dt_dz;
+    fvec[1] = (alphaHeI *xe*nHeII  - betaHeI *xHeI *BHeI )*CHeI * dt_dz;
+    fvec[3] =-(alphaHeII*xe*nHeIII - betaHeII*xHeII*BHeII)*CHeII* dt_dz;
     fvec[2] =-(fvec[3] + fvec[1]);
     fvec[4] = Comp*xe/(1.0+xe+fHe)*(TM-TR) + 2.0*TM/(1.0+z);
     fvec[5] = dt_dz;
