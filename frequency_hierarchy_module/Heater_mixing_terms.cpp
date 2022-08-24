@@ -59,7 +59,7 @@ public:
     Heater_mixing(double k);
     Heater_mixing(double k, double k0, double AS, double nS, double nrun);
     ~Heater_mixing();
-}
+};
 
 //==================================================================================================
 // constructor and destructor
