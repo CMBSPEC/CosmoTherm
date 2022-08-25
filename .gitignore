@@ -1,5 +1,7 @@
 *.o
+*.so
 *.o~
+.DS_Store
 outputs*
 plots*
 runfiles_old/
@@ -96,3 +98,4 @@ Toms-plots/spec_conv/k_0.100_zh_5e+05_3.mp4
 Toms-plots/spec_conv/k_0.100_zh_5e+05_bg.mp4
 CosmoTherm-TK
 CosmoTherm-ana
+.ipynb_checkpoints/

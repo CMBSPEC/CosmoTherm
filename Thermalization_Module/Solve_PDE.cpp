@@ -156,7 +156,7 @@ struct General_Solution_info
         cout << scientific
              << " DN/N= " << DN_N_ints
              << " Drho/rho= " << Drho_rho_ints << " (both from int x^k Dn dx) "
-             << " Tg= " << Tg << " (" << mode << ")" << endl;
+             << " Tg= " << Tg << " (" << mode << ")" << endl << endl;
     }
 
 };
@@ -372,9 +372,9 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
 
         if(ASD.mode=="PDE-non-linear") ASD.V.runflags.add_nonlinear_terms=1;
 
-        if(hmode!=7) init_PDE_memory_and_grid(ASD.V, inp);
-        else init_PDE_memory_and_grid_phot_inj(ASD.V, inp);
-        //init_PDE_memory_and_grid_log(ASD.V, inp);
+        if(hmode!=7) init_PDE_memory_and_grid(ASD.V, inp, inp.RP.show_messages);
+        else init_PDE_memory_and_grid_phot_inj(ASD.V, inp, inp.RP.show_messages);
+        //init_PDE_memory_and_grid_log(ASD.V, inp, inp.RP.show_messages);
 
         // prepare for correction function call when requested
         if(ASD.mode=="PDE-corr")
@@ -390,8 +390,8 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
     {
         ASD.fcn=fcn_jac_PDE;
 
-        if(hmode!=7) init_PDE_memory_and_grid_log(ASD.V, inp);
-        else init_PDE_memory_and_grid_phot_inj(ASD.V, inp, 1);
+        if(hmode!=7) init_PDE_memory_and_grid_log(ASD.V, inp, inp.RP.show_messages);
+        else init_PDE_memory_and_grid_phot_inj(ASD.V, inp, 1, inp.RP.show_messages);
 
         ASD.SD.init(ASD.V.x, ASD.mode, "CSpack");
 
@@ -411,8 +411,9 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
     // The initial spectrum depends on the chosen runmode (pass on through ASD.V).
     //==============================================================================================
     ASD.V.neq=ASD.V.nx+ASD.V.nODE+ASD.V.nOAE;
-    ASD.V.init(zs, ze, cosm, startup, Drho_rho, 0, 1);
-    ASD.V.initialize_x_vars(ASD.mode, 1);
+    bool show_mess = (inp.RP.show_messages>=0 ? true : false);
+    ASD.V.init(zs, ze, cosm, startup, Drho_rho, 0, show_mess);
+    ASD.V.initialize_x_vars(ASD.mode, show_mess);
     ASD.V.initialize_distortion();
     ASD.SD.prepare_Msc(cosm.ThetaCMB(ze), cosm.ThetaCMB(zs), ASD.V.Int_w);
 
@@ -560,7 +561,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     // control of output
     //==============================================================================================
     File_outputs outputs;
-    if(inp_SPDE.write_outputs==0) outputs.save_final_spec=0;
+    if(inp_SPDE.write_outputs<=0) outputs.save_final_spec=0;
     if(inp_SPDE.write_outputs>=1) outputs.save_final_spec=1;
     if(inp_SPDE.write_outputs>=2) outputs.save_temp_sol=1;
     if(inp_SPDE.write_outputs>=3) outputs.save_Xi_Drho_sol=1;
@@ -628,8 +629,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
 
     if(RP.solve_g_energetics)
     {
-        if(hmode==2 && Drho_rho!=0.0) Drho_rho=Solve_global_energetics_large(zs, ze, cosm, startup);
-        else Drho_rho=Solve_global_energetics(zs, ze, cosm, startup, outputs.save_rest, path, exten);
+        if(hmode==2 && Drho_rho!=0.0) Drho_rho=Solve_global_energetics_large(zs, ze, cosm, startup, RP.show_messages);
+        else Drho_rho=Solve_global_energetics(zs, ze, cosm, startup, outputs.save_rest, path, exten, 0, RP.show_messages);
     }
 
     //==============================================================================================
@@ -726,7 +727,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
         all_outputs[k].exten=outputs.exten;
         
         all_outputs[k].path+=ARD[k].ASD.mode+"/";
-        all_outputs[k].open_files();
+        if(inp_SPDE.write_outputs>=0) all_outputs[k].open_files(); //JDMOD: option to supress outputs
 
         //------------------------------------------------------------------------------------------
         // output simple redshift dependent functions
@@ -757,7 +758,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
                      RP.output_count, hmode, path, exten);
 #endif
     
-    cout << " Entering main run. " << endl;
+    if(RP.show_messages>=0) cout << endl << " Entering main run. " << endl << endl;
 
     //==============================================================================================
     //
@@ -867,8 +868,6 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
             output_Grace(SSD.zout, write_JPEG_GRACE, ASD_ref.V, all_sets,
                          RP.output_count, hmode, path, exten);
 #endif
-
-        if(RP.show_messages>=2) cout << endl;
 
         //================================================================================
         // update info for next step
@@ -991,12 +990,14 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     }
 #endif
     
-    outputs.close_files();
+    if(inp_SPDE.write_outputs>=0) outputs.close_files(); //JDMOD: option to supress outputs
     
     //==============================================================================================
 	// clear all memory
     //==============================================================================================
     ARD.clear();
+
+    if(RP.show_messages>=0) cout << " Main run complete. " << endl;
 
     return;
 }

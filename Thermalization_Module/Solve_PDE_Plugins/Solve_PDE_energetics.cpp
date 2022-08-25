@@ -6,9 +6,9 @@
 double Solve_global_energetics(double zs, double ze, Cosmos &cosm,
                                inputs_def_PDE &startup,
                                bool write_file, string path, string endname,
-                               bool Sac_on=0)
+                               bool Sac_on=0, int verbosity=0)
 {
-    cout << " Solve_global_energetics ::"
+    if(verbosity>=0) cout << " Solve_global_energetics ::" 
          << " Computing solution for total energetics of the Universe. " << endl;
 
     vars_PDE_def DEF;
@@ -101,7 +101,7 @@ double Solve_global_energetics(double zs, double ze, Cosmos &cosm,
     // save Dlnrho_finj1
     startup.derived.Dlnrho_finj1=Sz_e.y[5];
 
-    cout << " Solve_global_energetics :: Done. " << endl << endl;
+    if(verbosity>=0) cout << " Solve_global_energetics :: Done. " << endl << endl;
 
     return Sz_e.y[1]*pow(1.0+zout, 4)/cosm.rho_g_1_cm3(zout); // Drho_rho
 }
@@ -227,10 +227,12 @@ double func_Solve_energetics(double *f_X, void *p)
 //==================================================================================================
 double Solve_global_energetics_large(double zs, double ze,
                                      Cosmos &cosm,
-                                     inputs_def_PDE &startup)
+                                     inputs_def_PDE &startup, int verbosity=0)
 {
+
     string func=" Solve_global_energetics_large ::";
-    cout << func << " Computing f_X from total energetics of the Universe " << endl;
+
+    if(verbosity>=0) cout << func << " Computing f_X from total energetics of the Universe " << endl;
 
     double Drho_rho_CMB=startup.initial.Drho_rho;
 
@@ -251,7 +253,7 @@ double Solve_global_energetics_large(double zs, double ze,
     double f_X_min=f_X_est/10.0, f_X_max=f_X_est*10.0;
     double f_X_err=1.0e-5;
 
-    cout << func << " matching Dlnrho_CMB = " << Drho_rho_CMB << " at z < " << D.zs << endl << endl;
+    if(verbosity>=0) cout << func << " matching Dlnrho_CMB = " << Drho_rho_CMB << " at z < " << D.zs << endl << endl;
 
     double f_X=find_root_brent(func_Solve_energetics, &D,
                                f_X_min, f_X_max, f_X_err,
@@ -281,11 +283,15 @@ double Solve_global_energetics_large(double zs, double ze,
     startup.initial.f_X=f_X;
 
     // show results
+    if(verbosity>=0)
+    {
     cout << "\n" << func << " estimated f_X_est= " << f_X_est << endl;
     cout << func << " required  f_X    = " << f_X << endl;
     cout << func << " total Dlnrho_CMB = " << Drho_rho_CMB << " at z < zs = " << zs
          << " --> DTeff/TCMB_initial = " << pow(1.0-Drho_rho_CMB, 0.25)-1.0 << endl;
     cout << func << " Done. " << endl << endl;
+    }
+
 
     // output results to file
     create_directory_if_it_does_not_exist("./temp/", 1);

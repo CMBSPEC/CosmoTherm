@@ -1,0 +1,341 @@
+
+//========================================================================================
+// Author: Jiten Dhandha
+// Last edited: August 2022
+//========================================================================================
+
+//====================================================================================================================
+// INCLUDES
+//====================================================================================================================
+
+//STL
+#include<iostream>
+#include<vector>
+#include<string>
+#include<sstream>
+#include<stdexcept>
+using namespace std;
+
+//Pybind11
+#include <pybind11/pybind11.h>
+#include <pybind11/stl.h>
+#include <pybind11/numpy.h>
+namespace py = pybind11;
+
+//Custom
+#include<global_variables.h>
+#include<global_functions.h>
+#include<Cosmos.h>
+#include<initial_setup.h>
+#include<Solve_PDE.h>
+#include<parser.h>
+
+//====================================================================================================================
+// OUTPUT RELATED FUNCTIONS
+//====================================================================================================================
+
+//py_Results class holds all the results and has been defined in Solve_PDE.h
+
+void py_save_solution(const py_Results& pyRes, const string oname, const py::array_t<int> ids) {
+
+
+    cout << "Writing solution into : " << oname << endl;
+
+    vector<int> vec_ids = vector<int>(ids.data(), ids.data() + ids.size());
+    //Converting negative indices to positive
+    for(int i=0; i<(int)vec_ids.size(); i++)
+    {
+        if(vec_ids[i] < -(int)pyRes.z.size() || vec_ids[i] > ((int)pyRes.z.size()-1))
+            throw out_of_range("One or more index out of range. Please enter a number in range -len(z) to len(z)-1.");
+        if(vec_ids[i] < 0)
+            vec_ids[i] = vec_ids[i] + pyRes.z.size();
+    }
+
+    ofstream ofile;
+    ofile.open (oname.c_str(), ios::out | ios::trunc);
+    ofile.precision(8);
+
+    ofile << setfill('#')<< setw(16*13) << "#" << endl;
+    ofile << "# Output from CosmoTherm. The columns are:" << endl;
+    ofile << "#" << setw(15) << setfill(' ') << "z"
+          << setw(16) << setfill(' ') << "x"
+          << setw(16) << setfill(' ') << "Dnx"
+          << setw(16) << setfill(' ') << "Tz"
+          << setw(16) << setfill(' ') << "Tg"
+          << setw(16) << setfill(' ') << "Te"
+          << setw(16) << setfill(' ') << "Drho"
+          << setw(16) << setfill(' ') << "Xe = Ne/NH"
+          << setw(16) << setfill(' ') << "XHI"
+          << setw(16) << setfill(' ') << "XHII"
+          << setw(16) << setfill(' ') << "XHeI"
+          << setw(16) << setfill(' ') << "XHeII"
+          << setw(16) << setfill(' ') << "XHeIII"
+          <<endl;
+    ofile << setfill('#')<< setw(16*13) << "#" << endl;
+    
+    for(auto idx : vec_ids)
+    {
+        ofile << setw(16) << setfill(' ') << pyRes.z[idx]
+              << setw(16) << setfill(' ') << pyRes.x[0]
+              << setw(16) << setfill(' ') << pyRes.Dnx[idx][0]
+
+              << setw(16) << setfill(' ') << pyRes.Tz[idx]
+              << setw(16) << setfill(' ') << pyRes.Tg[idx]
+              << setw(16) << setfill(' ') << pyRes.Te[idx]
+              << setw(16) << setfill(' ') << pyRes.Drho[idx]
+
+              << setw(16) << setfill(' ') << pyRes.Xe[idx]
+              << setw(16) << setfill(' ') << pyRes.XHI[idx]
+              << setw(16) << setfill(' ') << pyRes.XHII[idx]
+              << setw(16) << setfill(' ') << pyRes.XHeI[idx]
+              << setw(16) << setfill(' ') << pyRes.XHeII[idx]
+              << setw(16) << setfill(' ') << pyRes.XHeIII[idx]
+              << endl;
+        
+        for(int j=1; j<(int)pyRes.x.size(); j++)
+        {
+            ofile << setw(32) << setfill(' ') << pyRes.x[j]
+                  << setw(16) << setfill(' ') << pyRes.Dnx[idx][j]
+                  << endl;
+        }
+
+    }
+    
+    ofile.close();
+
+}
+
+py::array_t<double> py_interp(const vector<double> x, const vector<double> y, const py::array_t<double> z) {
+
+    py::module_ numpy = py::module_::import("numpy");
+    py::function log10 = numpy.attr("log10");
+    py::function power = numpy.attr("power");
+
+    py::module_ interp = py::module_::import("scipy.interpolate");
+    py::function interp1d = interp.attr("interp1d");
+    py::function interp_1d_func = interp1d(log10(x), log10(y));
+                 
+    return power(10,interp_1d_func(log10(z)));
+}
+
+void bind_output_classes(py::module_ &m)
+{
+    py::class_<py_Results>(m, "CTSolution", "Class to store solution")
+
+        .def_readwrite("z", &py_Results::z, "Redshift grid")
+        .def_readwrite("x", &py_Results::x, "Frequency grid")
+        .def_readwrite("Dnx", &py_Results::Dnx, "Spectral distortion grid")
+
+        .def_readwrite("Tz", &py_Results::Tz, "Blackbody T0*(1+z)")
+        .def_readwrite("Tg", &py_Results::Tg, "Reference blackbody Tref0*(1+z)")
+        .def_readwrite("Te", &py_Results::Te, "Electron temperature")
+        .def_readwrite("Drho", &py_Results::Drho, "Te/Tg - 1")
+
+        .def_readwrite("Xe", &py_Results::Xe, "Total electron fractions Xe = (Ne/NH)")
+        .def_readwrite("XHI", &py_Results::XHI, "Neutral hydrogen fractions XHI = (NHI/NH)")
+        .def_readwrite("XHII", &py_Results::XHII, "Ionized hydrogen fractions XHII = (NHII/NH)")
+        .def_readwrite("XHeI", &py_Results::XHeI, "Neutral helium fractions XHeI = (NHeI/NH)")
+        .def_readwrite("XHeII", &py_Results::XHeII, "Singly ionized helium fractions XHeII = (NHeII/NH)")
+        .def_readwrite("XHeIII", &py_Results::XHeIII, "Doubly ionized helium fraction XHeIII = (NHeIII/NH)")
+
+        .def(py::init())
+
+        .def("__repr__",
+            [](const py_Results &t) {
+                ostringstream str;
+                str << "<cosmotherm.CTSolution object at " << &t << ">";
+                return str.str();
+            })
+        
+        .def("__str__",
+            [](const py_Results &t) {
+                ostringstream str;
+                str << "<cosmotherm.CTSolution object at " << &t << ">";
+                return str.str();
+            })
+
+        .def("get_z",
+            [](const py_Results& self) {
+
+                return py::array(self.z.size(),self.z.data());
+            },
+            "Redshift grid"
+            )
+
+        .def("get_x",
+            [](const py_Results& self) {
+
+                return py::array(self.x.size(),self.x.data());
+            },
+            "Frequency grid"
+            )
+
+        .def("get_Dnx",
+            [](const py_Results& self, py::array_t<double> z, py::array_t<double> x) {
+
+                py::module_ numpy = py::module_::import("numpy");
+                py::function log10 = numpy.attr("log10");
+                py::function flip = numpy.attr("flip");
+
+                py::module_ interp = py::module_::import("scipy.interpolate");
+                py::function interp2d = interp.attr("RectBivariateSpline");
+                py::function interp_2d_Dnx = interp2d(flip(self.z), self.x, flip(self.Dnx,0));
+                 
+                return interp_2d_Dnx(z,x);
+            },
+            py::arg("z"),
+            py::arg("x"),
+            "Spectral distortion at specified redshifts z and/or frequencies x"
+            )
+
+        .def("get_Dnx",
+            [](const py_Results& self, py::array_t<double> z) {
+
+                py::module_ numpy = py::module_::import("numpy");
+                py::function log10 = numpy.attr("log10");
+                py::function flip = numpy.attr("flip");
+
+                py::module_ interp = py::module_::import("scipy.interpolate");
+                py::function interp2d = interp.attr("RectBivariateSpline");
+                py::function interp_2d_Dnx = interp2d(flip(self.z), self.x, flip(self.Dnx,0));
+                
+                return interp_2d_Dnx(z,self.x);
+            },
+            py::arg("z"),
+            "Spectral distortion at specified redshifts z"
+            )
+
+        .def("get_Dnx",
+            [](const py_Results& self) {
+                
+            py::array_t<double, py::array::c_style> arr({self.z.size(), self.x.size()});
+            auto ra = arr.mutable_unchecked();
+            for (size_t i = 0; i < self.z.size(); i++)
+                for (size_t j = 0; j < self.x.size(); j++)
+                    ra(i, j) = self.Dnx[i][j];
+            return arr;
+            },
+            "Spectral distortion at all redshifts z and frequencies x"
+            )
+        
+        .def("get_Tz",
+            [](const py_Results& self, py::array_t<double> z) {
+                return py_interp(self.z, self.Tz, z);
+            },
+            py::arg("z"),
+            "Blackbody T0*(1+z) at specified redshifts z"
+            )
+
+        .def("get_Tz",
+            [](const py_Results& self) {
+                return py::array(self.Tz.size(),self.Tz.data());
+            },
+            "Blackbody T0*(1+z) at all redshifts z"
+            )
+
+        .def("get_Te",
+            [](const py_Results& self, py::array_t<double> z) {
+                return py_interp(self.z, self.Te, z);
+            },
+            py::arg("z"),
+            "Electron temperature at specified redshifts z"
+            )
+
+        .def("get_Te",
+            [](const py_Results& self) {
+                return py::array(self.Te.size(),self.Te.data());
+            },
+            "Electron temperature at all redshifts z"
+            )
+
+        .def("get_Xe",
+            [](const py_Results& self, py::array_t<double> z) {
+                return py_interp(self.z, self.Xe, z);
+            },
+            py::arg("z"),
+            "Total electron fractions Xe = (Ne/NH) at specified redshifts z"
+            )
+
+        .def("get_Xe",
+            [](const py_Results& self) {
+                return py::array(self.Xe.size(),self.Xe.data());
+            },
+            "Total electron fractions Xe = (Ne/NH) at all redshifts z"
+            )
+
+        .def("get_XHI",
+            [](const py_Results& self, py::array_t<double> z) {
+                return py_interp(self.z, self.XHI, z);
+            },
+            py::arg("z"),
+            "Neutral hydrogen fractions XHI = (NHI/NH) at specified redshifts z"
+            )
+
+        .def("get_XHI",
+            [](const py_Results& self) {
+                return py::array(self.XHI.size(),self.XHI.data());
+            },
+            "Neutral hydrogen fractions XHI = (NHI/NH) at all redshifts z"
+            )
+
+        .def("get_XHII",
+            [](const py_Results& self, py::array_t<double> z) {
+                return py_interp(self.z, self.XHII, z);
+            },
+            py::arg("z"),
+            "Ionized hydrogen fractions XHII = (NHII/NH) at specified redshifts z"
+            )
+
+        .def("get_XHII",
+            [](const py_Results& self) {
+                return py::array(self.XHII.size(),self.XHII.data());
+            },
+            "Ionized hydrogen fractions XHII = (NHII/NH) at all redshifts z"
+            )
+
+        .def("get_XHeI",
+            [](const py_Results& self, py::array_t<double> z) {
+                return py_interp(self.z, self.XHeI, z);
+            },
+            py::arg("z"),
+            "Neutral helium fractions XHeI = (NHeI/NH) at specified redshifts z"
+            )
+
+        .def("get_XHeI",
+            [](const py_Results& self) {
+                return py::array(self.XHeI.size(),self.XHeI.data());
+            },
+            "Neutral helium fractions XHeI = (NHeI/NH) at all redshifts z"
+            )
+
+        .def("get_XHeII",
+            [](const py_Results& self, py::array_t<double> z) {
+                return py_interp(self.z, self.XHeII, z);
+            },
+            py::arg("z"),
+            "Singly ionized helium fractions XHeII = (NHeII/NH) at specified redshifts z"
+            )
+
+        .def("get_XHeII",
+            [](const py_Results& self) {
+                return py::array(self.XHeII.size(),self.XHeII.data());
+            },
+            "Singly ionized helium fractions XHeII = (NHeII/NH) at all redshifts z"
+            )
+
+        .def("get_XHeIII",
+            [](const py_Results& self, py::array_t<double> z) {
+                return py_interp(self.z, self.XHeIII, z);
+            },
+            py::arg("z"),
+            "Doubly ionized helium fraction XHeIII = (NHeIII/NH) at specified redshifts z"
+            )
+
+        .def("get_XHeIII",
+            [](const py_Results& self) {
+                return py::array(self.XHeIII.size(),self.XHeIII.data());
+            },
+            "Doubly ionized helium fraction XHeIII = (NHeIII/NH) at all redshifts z"
+            );
+
+}

@@ -15,7 +15,7 @@
 // various grids
 //
 //==================================================================================================
-void init_PDE_xarr_log(vector<double> &xarr, double xmin, double xmax, int npts)
+void init_PDE_xarr_log(vector<double> &xarr, double xmin, double xmax, int npts, int verbosity=0)
 {
     xarr.resize(npts, 0.0);
     
@@ -25,12 +25,13 @@ void init_PDE_xarr_log(vector<double> &xarr, double xmin, double xmax, int npts)
 }
 
 //==================================================================================================
-void init_PDE_xarr_log_linear(vector<double> &xarr, double xmin, double xmax, int npts)
+void init_PDE_xarr_log_linear(vector<double> &xarr, double xmin, double xmax, int npts, int verbosity=0)
 {
     xarr.resize(npts, 0.0);
     int npts_up=4*npts/6;
     double x_log_lin=1.0;
     
+    if(verbosity>=0) 
     cout << " init_PDE_xarr_log_linear:: will use n_log= " << npts-npts_up
          << " grid-points for x= " << xmin << " to " << x_log_lin
          << ".\n The remaining n= " << npts_up
@@ -44,7 +45,7 @@ void init_PDE_xarr_log_linear(vector<double> &xarr, double xmin, double xmax, in
 }
 
 //==================================================================================================
-void init_PDE_xarr_log_linear_linear(vector<double> &xarr, double xmin, double xmax, int npts)
+void init_PDE_xarr_log_linear_linear(vector<double> &xarr, double xmin, double xmax, int npts, int verbosity=0)
 {
     xarr.resize(npts, 0.0);
     int npts_low=npts/4;
@@ -52,6 +53,7 @@ void init_PDE_xarr_log_linear_linear(vector<double> &xarr, double xmin, double x
     double x_log_lin=0.1;
     double x_lin_lin=15.0;
     
+    if(verbosity>=0) 
     cout << " init_PDE_xarr_log_linear_linear:: will use n_log= " << npts_low
          << " grid-points for x= " << xmin << " to " << x_log_lin
          << "\n and n= " << npts-npts_low-npts_up
@@ -70,7 +72,7 @@ void init_PDE_xarr_log_linear_linear(vector<double> &xarr, double xmin, double x
 
 //==================================================================================================
 void init_PDE_xarr_log_linear_log(vector<double> &xarr, double xmin, double xmax,
-                                  int npts, int HFdens, double x_lin_log=15.0)
+                                  int npts, int HFdens, double x_lin_log=15.0, int verbosity=0)
 {
     int npts_low=npts/4;
     int npts_up=npts/4;
@@ -81,6 +83,7 @@ void init_PDE_xarr_log_linear_log(vector<double> &xarr, double xmin, double xmax
     
     xarr.resize(nptot, 0.0);
 
+    if(verbosity>=0) 
     cout << " init_PDE_xarr_log_linear_log:: will use n_log= " << npts_low
          << " grid-points for x= " << xmin << " to " << x_log_lin
          << "\n and n= " << npts-npts_low-npts_up
@@ -99,7 +102,7 @@ void init_PDE_xarr_log_linear_log(vector<double> &xarr, double xmin, double xmax
 }
 
 //==================================================================================================
-void init_PDE_xarr_log_linear_dens(vector<double> &xarr, double xmin, double xmax, int npts)
+void init_PDE_xarr_log_linear_dens(vector<double> &xarr, double xmin, double xmax, int npts, int verbosity=0)
 {
     xarr.resize(npts, 0.0);
     
@@ -107,6 +110,7 @@ void init_PDE_xarr_log_linear_dens(vector<double> &xarr, double xmin, double xma
     double x_log_lin=10.0;
     int n_log=(log(x_log_lin)-log(xmin))*log_den/log(10.0);
     
+    if(verbosity>=0) 
     cout << " init_PDE_xarr_log_linear_dens:: will use n_log= " << n_log
          << " grid-points for x= " << xmin << " to " << x_log_lin
          << ".\n The remaining n= " << npts-n_log
@@ -120,17 +124,18 @@ void init_PDE_xarr_log_linear_dens(vector<double> &xarr, double xmin, double xma
 
 //==================================================================================================
 void init_PDE_xarr_log_linear_linear_log(vector<double> &xarr, double xmin, double xmax,
-                                         int npts, int HFdens)
+                                         int npts, int HFdens, int verbosity=0)
 {
     double xhigh = 150.0; // >15.0
     // standard setup at x<=xhigh
     //init_PDE_xarr_log_linear_linear(xarr, xmin, xhigh, npts);
-    init_PDE_xarr_log_linear_log(xarr, xmin, xhigh, npts, 300*max(1.0, sqrt(npts/2000)), 15.0);
+    init_PDE_xarr_log_linear_log(xarr, xmin, xhigh, npts, 300*max(1.0, sqrt(npts/2000)), 15.0, verbosity);
     npts=xarr.size();
 
     // add points above x=xhigh
     int npHF=(int)(log(xmax/xhigh)*HFdens);
     
+    if(verbosity>=0) 
     if(npHF>0) cout << " adding " << npHF << " points above x=150"
                     << " (dx/x = " << log(xmax/xhigh)/npHF << ")" << endl;
     
@@ -146,13 +151,13 @@ void init_PDE_xarr_log_linear_linear_log(vector<double> &xarr, double xmin, doub
 // grid and memory initialization
 //
 //==================================================================================================
-void init_PDE_memory_and_grid_log(vars_PDE_def &V, const inputs_Solve_PDE &inp)
+void init_PDE_memory_and_grid_log(vars_PDE_def &V, const inputs_Solve_PDE &inp, int verbosity=0)
 {
     int npts=inp.npts;
     double xmin=inp.xmin, xmax=inp.xmax;
     vector<double> xa(npts);
 
-    init_PDE_xarr_log(xa, xmin, xmax, npts);
+    init_PDE_xarr_log(xa, xmin, xmax, npts, verbosity);
 
     //==============================================================
     // allocate solution memory
@@ -162,7 +167,7 @@ void init_PDE_memory_and_grid_log(vars_PDE_def &V, const inputs_Solve_PDE &inp)
     return;
 }
 
-void init_PDE_memory_and_grid(vars_PDE_def &V, const inputs_Solve_PDE &inp)
+void init_PDE_memory_and_grid(vars_PDE_def &V, const inputs_Solve_PDE &inp, int verbosity=0)
 {    
     int npts=inp.npts, HFdens=inp.def_PDE_vars.HFdens;
     double xmin=inp.xmin, xmax=inp.xmax;
@@ -172,7 +177,7 @@ void init_PDE_memory_and_grid(vars_PDE_def &V, const inputs_Solve_PDE &inp)
     // prepare grid
     //==============================================================
     if(xmax>150.0 && inp.def_PDE_vars.include_photon_injection_decay)
-        init_PDE_xarr_log_linear_linear_log(xa, xmin, xmax, npts, HFdens);
+        init_PDE_xarr_log_linear_linear_log(xa, xmin, xmax, npts, HFdens, verbosity);
     else
     {
         //wait_f_r("here");
@@ -180,7 +185,7 @@ void init_PDE_memory_and_grid(vars_PDE_def &V, const inputs_Solve_PDE &inp)
         //init_PDE_xarr_log_linear_dens(xa, xmin, xmax, npts);
         //init_PDE_xarr_log_linear(xa, xmin, xmax, npts);
         //init_PDE_xarr_log_linear_linear(xa, xmin, xmax, npts);
-        init_PDE_xarr_log_linear_log(xa, xmin, xmax, npts, 300, 15.0);
+        init_PDE_xarr_log_linear_log(xa, xmin, xmax, npts, 300, 15.0, verbosity);
     }
     
     //==============================================================
@@ -192,7 +197,7 @@ void init_PDE_memory_and_grid(vars_PDE_def &V, const inputs_Solve_PDE &inp)
 }
 
 //==================================================================================================
-void init_PDE_memory_and_grid_phot_inj(vars_PDE_def &V, const inputs_Solve_PDE &inp, bool exact=0)
+void init_PDE_memory_and_grid_phot_inj(vars_PDE_def &V, const inputs_Solve_PDE &inp, bool exact=0, int verbosity=0)
 {
     int npts=inp.npts;
     double xmin=inp.xmin, xmax=inp.xmax, x0=inp.def_PDE_vars.xinj;
@@ -204,11 +209,11 @@ void init_PDE_memory_and_grid_phot_inj(vars_PDE_def &V, const inputs_Solve_PDE &
     int n_line=500;
     if(exact)
     {
-        init_PDE_xarr_log(xa, xmin, xmax, npts-n_line);
+        init_PDE_xarr_log(xa, xmin, xmax, npts-n_line, verbosity);
     }
     else
     {
-        init_PDE_xarr_log_linear_linear(xa, xmin, xmax, npts-n_line);
+        init_PDE_xarr_log_linear_linear(xa, xmin, xmax, npts-n_line, verbosity);
         //init_PDE_xarr_log(xa, xmin, xmax, npts-n_line);
         //init_PDE_xarr_log_linear(xa, xmin, xmax, npts-n_line);
     }

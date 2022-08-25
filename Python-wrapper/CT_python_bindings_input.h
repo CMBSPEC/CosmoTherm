@@ -13,15 +13,18 @@
 #include<vector>
 #include<string>
 #include<sstream>
+#include<stdexcept>
 using namespace std;
 
 //Pybind11
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
+#include <pybind11/numpy.h>
 namespace py = pybind11;
 
 //Custom
 #include<global_variables.h>
+#include<global_functions.h>
 #include<Cosmos.h>
 #include<initial_setup.h>
 #include<Solve_PDE.h>
@@ -247,31 +250,31 @@ void bind_input_classes(py::module_ &m)
                 str << "'bb_trans' = " << t.bb_trans << ", ";
                 str << "'fb_trans' = " << t.fb_trans << ", ";
                 str << "'include_HeII' = " << t.include_HeII << "; ";
-                str << "Mode 1 parameters: ";
+                str << "Mode #1 parameters: ";
                 str << "'f_ann' = " << t.f_ann << "; ";
-                str << "Mode 2 parameters: ";
+                str << "Mode #2 parameters: ";
                 str << "'f_X' = " << t.f_X << ", ";
                 str << "'z_X' = " << t.z_X << ", ";
                 str << "'include_hubble_change' = " << t.include_hubble_change << ", ";
                 str << "'Drho_rho' = " << t.Drho_rho << "; ";
-                str << "Mode 3 parameters: ";
+                str << "Mode #3 parameters: ";
                 str << "'f_h' = " << t.f_h << ", ";
                 str << "'z_h' = " << t.z_h << ", ";
                 str << "'variable' = '" << t.variable << "'; ";
-                str << "Mode 4 parameters: ";
+                str << "Mode #4: ";
                 str << "'A0' = " << t.A0 << ", ";
                 str << "'k0' = " << t.k0 << ", ";
                 str << "'nS' = " << t.nS << ", ";
                 str << "'nrun' = " << t.nrun << ", ";
                 str << "'treatment' = '" << t.treatment << "'; ";
-                str << "Mode 5 parameters: ";
+                str << "Mode #5 parameters: ";
                 str << "'heating_file_name' = '" << t.heating_file_name << "'; ";
-                str << "Mode 6 parameters: ";
+                str << "Mode #6 parameters: ";
                 str << "'mu_in' = " << t.mu_in << "; ";
-                str << "Mode 7 parameters: ";
+                str << "Mode #7 parameters: ";
                 str << "'xinj' = " << t.xinj << ", ";
                 str << "'DN_N' = " << t.DN_N << "; ";
-                str << "Mode 8 parameters: ";
+                str << "Mode #8 parameters: ";
                 str << "'xinj' = " << "(defined previously)" << ", ";
                 str << "'Drho_rho' = " << "(defined previously)" << ", ";
                 str << "'Gamma_dec' = " << t.Gamma_dec << ", ";
@@ -279,12 +282,6 @@ void bind_input_classes(py::module_ &m)
                 return str.str();
             });
 
-}
-
-void py_throw_error(string funcname, string message, int k)
-{
-    cerr << " " << funcname << " : " << message << endl;
-    exit(k);
 }
 
 py::dict py_read_parameter_file(string filename)
@@ -317,13 +314,8 @@ py::dict py_read_parameter_file(string filename)
 
     parser_read(pfc, "runmode", sval, found, 0);
     if(found)
-    {
-        /*
-        if(inp.runmode!="default")
-            //put all of this in a function of its own.
-            py_throw_error("read_parameter_file","Currently only supports \"default\" runmode. Please make sure this is entered correctly!");
-        */
-    }
+        if(sval!="default")
+            throw invalid_argument("The code currently only supports \"default\" runmode. Please make sure this is entered correctly!");
 
     //###############################################################
     // COSMOLOGY PARAMETERS
@@ -585,82 +577,4 @@ py::dict py_read_parameter_file(string filename)
     dict["heating_parameters"] = HeatingPars;
 
     return dict;
-}
-
-//====================================================================================================================
-// MAIN SOLVING FUNCTIONS
-//====================================================================================================================
-
-py_Results py_solve_thermalization_problem(inputs_Solve_PDE& SolverPars, 
-                                         Cosmos::parameters& CosmoPars, 
-                                         const initial_def_PDE_vars& HeatingPars,
-                                         bool verbosity) {
-
-    //TODO: Checking for errors
-
-    //Setting some Cosmology stuff
-    CosmoPars.Rec.include_CF=1;
-    CosmoPars.Rec.f_ann=HeatingPars.f_ann;
-    CosmoPars.Rec.eval_ion_Tr=1;
-    if(CosmoPars.Rec.reion_model>0)
-    {
-        CosmoPars.Rec.eval_ion_Tr=1;
-        //vars_C.Rec.do_separate_H_He=1;
-        CosmoPars.Rec.collisions=2;
-    }
-    Cosmos cosm;
-    set_cosmology(CosmoPars, cosm, 0);
-
-    //More setup
-    SolverPars.def_PDE_vars = HeatingPars;
-    SolverPars.write_outputs = -1; //Suppress all file creation!
-
-    //Where the magic happens
-    Results_Data results;
-    Solve_Thermalization_Problem(SolverPars, cosm, results);
-
-    return results.pyRes;
-}
-
-//====================================================================================================================
-// OUTPUT RELATED FUNCTIONS
-//====================================================================================================================
-
-//py_Results class holds all the results and has been defined in Solve_PDE.h
-
-void bind_output_classes(py::module_ &m)
-{
-    py::class_<py_Results>(m, "Results", "Class to store all results")
-
-        .def_readwrite("z", &py_Results::z, "Redshift grid")
-        .def_readwrite("x", &py_Results::x, "Frequency grid")
-        .def_readwrite("Dnx", &py_Results::Dnx, "Spectral distortion as function of frequency x and redshift z")
-
-        .def_readwrite("Tz", &py_Results::Tz, "Blackbody T0*(1+z)")
-        .def_readwrite("Tg", &py_Results::Tg, "Reference blackbody Tref0 * (1+z)")
-        .def_readwrite("Te", &py_Results::Te, "Electron temperature")
-        .def_readwrite("Drho", &py_Results::Drho, "Te/Tg - 1")
-
-        .def_readwrite("Xe", &py_Results::Xe, "Total electron fractions (Ne/NH)")
-        .def_readwrite("XHI", &py_Results::XHI, "Neutral hydrogen fractions (NHI/NH)")
-        .def_readwrite("XHII", &py_Results::XHII, "Ionized hydrogen fractions (NHII/NH)")
-        .def_readwrite("XHeI", &py_Results::XHeI, "Neutral helium fractions (NHeI/NH)")
-        .def_readwrite("XHeII", &py_Results::XHeII, "Singly ionized helium fractions (NHeII/NH)")
-        .def_readwrite("XHeIII", &py_Results::XHeIII, "Doubly ionized helium fraction (NHeIII/NH)")
-
-        .def(py::init())
-
-        .def("__repr__",
-            [](const py_Results &t) {
-                ostringstream str;
-                str << "<cosmotherm.Results object at " << &t << ">";
-                return str.str();
-            })
-        
-        .def("__str__",
-            [](const py_Results &t) {
-                ostringstream str;
-                str << "<cosmotherm.Results object at " << &t << ">";
-                return str.str();
-            });
 }

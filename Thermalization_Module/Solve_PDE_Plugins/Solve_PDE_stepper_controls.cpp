@@ -148,7 +148,7 @@ struct Step_Size_Data
             if(Dz_fac<1.1 && Dz_fac>0.9) Dz_fac=1.0;
 
             if(RP.show_messages>=2)
-                cout << " estimated Dz " << dz_est << " " << dz << " " << Dz_fac << endl;
+                cout << " estimated Dz " << dz_est << " " << dz << " " << Dz_fac << endl << endl;
         }
 
         dz_z_curr=max(min(dz_z_curr*Dz_fac, 0.15), dz_z); // for 0.1 there was noise around z~2x10^3
@@ -277,7 +277,7 @@ struct Step_Size_Data
     //==================================================================================================
     void show()
     {
-        cout << "\n Step_Size_Data::show(): " << endl
+        cout << " Step_Size_Data::show(): " << endl
              << scientific
              << " zs= " << zs << " ze= " << ze
              << "\n zin= " << zin << " zout= " << zout
@@ -378,7 +378,7 @@ void show_message_temperature_shift(double zs, double zout,
          << " Tgin0 = " << TSD.Tgin0 << " Tglast0 " << TSD.Tglast0
          << " Tz0  = " << GSI.Tz/(1.0+zout)
          << "\n DTgin0 = " << TSD.DTgin0 << " DTgcurr0 = " << TSD.DTgcurr0
-         << endl;
+         << endl << endl ;
 
     return;
 }
@@ -423,7 +423,7 @@ void show_stepper_info(double zs,
     //================================================================================
     if(RP.show_messages>=1)
     {
-        cout << "\n ====================================================="
+        cout << " ====================================================="
              << "===================================================== \n" << endl;
 
         cout << " z= " << SSD.zout
@@ -442,7 +442,8 @@ void show_stepper_info(double zs,
              << pow(ASD.V.Th_g/ASD.V.Th_z, 2)*ASD.V.Idc/I4_Int_pl-1.0<< endl;
 
         cout << "\n ====================================================="
-             << "===================================================== " << endl;
+             << "===================================================== "
+             << endl << endl;
     }
 
     if(RP.show_messages>=5) wait_f_r();

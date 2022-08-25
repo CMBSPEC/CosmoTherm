@@ -17,6 +17,7 @@ using namespace std;
 //Pybind11
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
+#include <pybind11/iostream.h>
 namespace py = pybind11;
 
 //Custom
@@ -25,14 +26,16 @@ namespace py = pybind11;
 #include<define_PDE.h>
 #include<initial_setup.h>
 #include<Solve_PDE.h>
-#include<CosmoTherm_python_bindings.h>
+#include<CT_python_bindings_input.h>
+#include<CT_python_bindings_eval.h>
+#include<CT_python_bindings_output.h>
 
 //====================================================================================================================
 // MAIN BINDING MODULE
 //====================================================================================================================
 
 PYBIND11_MODULE(cosmotherm, m) {
-
+  
     m.doc() = "Python wrapper written in Pybind11 for the cosmological thermalization code CosmoTherm.";
 
     bind_input_classes(m);
@@ -43,14 +46,31 @@ PYBIND11_MODULE(cosmotherm, m) {
           "Function to read solver, cosmology and heating parameters from a file"
         );
 
-    m.def("solve_thermalization_problem",
-          &py_solve_thermalization_problem,
+    m.def("solve_thermalization_problem",[](inputs_Solve_PDE& SolverPars, 
+                                         Cosmos::parameters& CosmoPars, 
+                                         const initial_def_PDE_vars& HeatingPars,
+                                         int verbosity) {
+          py::scoped_ostream_redirect stream(
+              cout,                               // std::ostream&
+              py::module_::import("sys").attr("stdout") // Python output
+          );
+          return py_solve_thermalization_problem(SolverPars, CosmoPars, HeatingPars, verbosity);
+          },
           py::arg("solver_parameters"),
           py::arg("cosmology_parameters"),
           py::arg("heating_parameters"),
-          py::arg("verbosity") = false,
+          py::arg("verbosity") = 0,
           "Function to evaluate thermalization history"
         );
 
     bind_output_classes(m);
+
+    m.def("save_solution", 
+          &py_save_solution,
+          py::arg("thermalization_solution"),
+          py::arg("filename"),
+          py::arg("ids") = -1,
+          "Function to save thermalization history solution to a file"
+        );
+
 }

@@ -1,9 +1,9 @@
 #===============================================================================
 # choose c++ compiler
 #===============================================================================
-#CC= g++-11
+CC= g++-12
 #CC= g++
-CC= g++-mp-10
+#CC= g++-mp-10
 
 #===============================================================================
 # compiler flags
@@ -23,11 +23,18 @@ LXXFLAGS =
 # GSL lib
 #===============================================================================
 GSL          = gsl
-GSL_INC_PATH = /usr/local/include/
-GSL_LIB_PATH = /usr/local/lib/
-#GSL_INC_PATH = /opt/homebrew/Cellar/gsl/2.7.1/include/
-#GSL_LIB_PATH = /opt/homebrew/Cellar/gsl/2.7.1/lib/
+#GSL_INC_PATH = /usr/local/include/
+#GSL_LIB_PATH = /usr/local/lib/
+GSL_INC_PATH = /opt/homebrew/Cellar/gsl/2.7.1/include/
+GSL_LIB_PATH = /opt/homebrew/Cellar/gsl/2.7.1/lib/
 LIBSGSL = -L$(GSL_LIB_PATH) -l$(GSL) -lgslcblas
+
+#===============================================================================
+# BOOST lib
+#===============================================================================
+BOOST_INC_PATH = /opt/homebrew/Cellar/boost/1.79.0_1/include/
+BOOST_LIB_PATH = /opt/homebrew/Cellar/boost/1.79.0_1/lib/
+LIBSBOOST = -L$(BOOST_LIB_PATH)
 
 #===============================================================================
 # grace lib (for outputs with xmgrace from the diffusion modules)
@@ -39,10 +46,10 @@ LIBSGSL = -L$(GSL_LIB_PATH) -l$(GSL) -lgslcblas
 
 ifeq ($(USE_GRACE),-D GRACE_DEFINED)
     GR          = grace_np
-    GR_INC_PATH = /opt/local/include/
-    GR_LIB_PATH = /opt/local/lib/
-#    GR_INC_PATH = /opt/homebrew/Cellar/grace/5.1.25_3/include/
-#    GR_LIB_PATH = /opt/homebrew/Cellar/grace/5.1.25_3/lib/
+#    GR_INC_PATH = /opt/local/include/
+#    GR_LIB_PATH = /opt/local/lib/
+    GR_INC_PATH = /opt/homebrew/Cellar/grace/5.1.25_3/include/
+    GR_LIB_PATH = /opt/homebrew/Cellar/grace/5.1.25_3/lib/
     LIBSGR  = -L$(GR_LIB_PATH) -l$(GR)
 endif
 
@@ -109,7 +116,7 @@ OBJSCS = $(TOOLS_DIR)/CSpack/CSpack_functions.o \
 # Required external libs
 #===============================================================================
 LIBS    = -L/usr/local/lib/ -L/opt/local/lib/ \
-           $(LIBSRF) $(LIBSGSL) $(LIBSGR) $(LIBOPENMI) $(LIBSCS) -lm
+           $(LIBSRF) $(LIBSGSL) $(LIBSBOOST) $(LIBSGR) $(LIBOPENMI) $(LIBSCS) -lm
 
 #===============================================================================
 # object files
@@ -272,7 +279,7 @@ INC_PATH = -I$(TOOLS_DIR)/Definitions \
 			 -I./Atomic_Source_Module \
        -I./CosmoTherm_Plugins \
        -I/usr/local/include/ -I/opt/local/include/ \
-	   $(RF_INC_PATH) -I$(GSL_INC_PATH) -I$(GR_INC_PATH) -I.
+	   $(RF_INC_PATH) -I$(GSL_INC_PATH) -I$(BOOST_INC_PATH) -I$(GR_INC_PATH) -I.
 
 .cpp.o:
 	@echo "Producing object-file $@"
@@ -300,4 +307,4 @@ LINKS = $(LIBS) $(OBJS) CosmoTherm.o
 
 Python: all
 		@echo "\n Crafting Python wrapper... \n"
-		$(CC) $(PY_CXXFLAGS_FLAGS) $(INCLUDES) $(PY_LXX_FLAGS) $(LINKS) ./Python-wrapper/CosmoTherm_python_bindings.cpp -o $(LIB_NAME)
+		$(CC) $(PY_CXXFLAGS_FLAGS) $(INCLUDES) $(PY_LXX_FLAGS) $(LINKS) ./Python-wrapper/CT_python_bindings.cpp -o $(LIB_NAME)

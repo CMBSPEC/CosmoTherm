@@ -129,7 +129,7 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE,
     ODE_solver_accuracies tols;
     ODE_Solver_data ODE_Solver_info_PDE;
     
-    init_PDE_memory_and_grid(Sol_D, inp_SPDE);
+    init_PDE_memory_and_grid(Sol_D, inp_SPDE, RP.show_messages);
     init_PDE_Solver(Sol_D.x, 1, cosm, zs, PDE_D, Sz, tols);
 
     ODE_PDE_info All_Solver_data;
@@ -141,7 +141,7 @@ void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE,
     // Solve for total energetics
     //==============================================================================================
     if(RP.solve_g_energetics)
-        Drho_rho=Solve_global_energetics(zs, ze, cosm, startup, outputs.save_rest, path, exten);
+        Drho_rho=Solve_global_energetics(zs, ze, cosm, startup, outputs.save_rest, path, exten, 0, RP.show_messages);
 
     //==============================================================================================
     // Setup initial variables for PDE setup routine; here also the initial spectrum is computed.
