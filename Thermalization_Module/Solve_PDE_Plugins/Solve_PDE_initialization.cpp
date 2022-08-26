@@ -83,14 +83,14 @@ void init_PDE_xarr_log_linear_log(vector<double> &xarr, double xmin, double xmax
     
     xarr.resize(nptot, 0.0);
 
-    if(verbosity>=0) 
-    cout << " init_PDE_xarr_log_linear_log:: will use n_log= " << npts_low
-         << " grid-points for x= " << xmin << " to " << x_log_lin
-         << "\n and n= " << npts-npts_low-npts_up
-         << " points will be used for x= "<< x_log_lin << " to " << x_lin_log
-         << " in linear scale ( dx = " << (x_lin_log-x_log_lin)/npts_up << " ) "
-         << ".\n Additional n= " << npHF
-         << " points will be used for x= "<< x_lin_log << " to " << xmax << endl;
+    if(verbosity>=1) 
+        cout << "\n init_PDE_xarr_log_linear_log:: will use n_log= " << npts_low
+             << " grid-points for x= " << xmin << " to " << x_log_lin
+             << "\n and n= " << npts-npts_low-npts_up
+             << " points will be used for x= "<< x_log_lin << " to " << x_lin_log
+             << " in linear scale ( dx = " << (x_lin_log-x_log_lin)/npts_up << " ) "
+             << ".\n Additional n= " << npHF
+             << " points will be used for x= "<< x_lin_log << " to " << xmax << endl << endl;
     
      // log - linear grid just like it would be in standard case
     init_xarr(xmin, x_log_lin, &xarr[0], npts_low, 1, 0);

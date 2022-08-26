@@ -1365,9 +1365,9 @@ int main(int narg, char *args[])
     //=======================================================================================
     // cleaning up
     //=======================================================================================
-    free_all_splines_JC();
+    free_all_splines_JC(parameters.verbosity);
 
-    if(parameters.verbosity>=0) print_message((string)(" Exiting ")+CosmoThermVersion);
+    print_message((string)(" Exiting ")+CosmoThermVersion);
 
     return 0;
 }

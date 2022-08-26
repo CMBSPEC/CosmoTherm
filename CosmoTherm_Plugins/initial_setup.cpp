@@ -47,8 +47,6 @@ void set_startup_data(string filename,
 {
     const initial_def_PDE_vars &dPDE=inp.SPDE_pars.def_PDE_vars;
 
-    if(inp.verbosity>=0) cout << endl;
-
     if(inp.verbosity>=1)
     {
         if(filename!="") cout << " Using cosmological parameters corresponding to " << filename << endl;
@@ -58,12 +56,12 @@ void set_startup_data(string filename,
              << "\t Omega_rel: " << cos.calc_Orel(inp.cosm_pars.T0, inp.cosm_pars.Nnu, inp.cosm_pars.h100)
              << " Nnu= " << inp.cosm_pars.Nnu << endl;
         cout << " Hubble constant in units of 100 km s-1 Mpc-1: " << inp.cosm_pars.h100 << endl;
-        cout << " Fudge factor for H recombination: " << inp.cosm_pars.Rec.F << endl;
+        cout << " Fudge factor for H recombination: " << inp.cosm_pars.Rec.F << endl << endl;
     }
 
     if(inp.verbosity>=0)
     {
-        cout << "\n output-path: " << inp.path << endl;
+        cout << " output-path: " << inp.path << endl;
         cout << " addname    : " << inp.addname << endl;
     }
 
@@ -195,8 +193,6 @@ void set_startup_data(string filename,
         if(inp.P21cm.model_21cm)
             print_message(" Modelling global 21cm signal = True ");
     }
-
-    if(inp.verbosity>=0) cout << endl;
 
     if(wait==1) wait_f_r();
 

@@ -1,9 +1,9 @@
 #===============================================================================
 # choose c++ compiler
 #===============================================================================
-CC= g++-12
+#CC= g++-12
 #CC= g++
-#CC= g++-mp-10
+CC= g++-mp-10
 
 #===============================================================================
 # compiler flags
@@ -23,17 +23,19 @@ LXXFLAGS =
 # GSL lib
 #===============================================================================
 GSL          = gsl
-#GSL_INC_PATH = /usr/local/include/
-#GSL_LIB_PATH = /usr/local/lib/
-GSL_INC_PATH = /opt/homebrew/Cellar/gsl/2.7.1/include/
-GSL_LIB_PATH = /opt/homebrew/Cellar/gsl/2.7.1/lib/
+GSL_INC_PATH = /opt/local/include/
+GSL_LIB_PATH = /opt/local/lib/
+#GSL_INC_PATH = /opt/homebrew/Cellar/gsl/2.7.1/include/
+#GSL_LIB_PATH = /opt/homebrew/Cellar/gsl/2.7.1/lib/
 LIBSGSL = -L$(GSL_LIB_PATH) -l$(GSL) -lgslcblas
 
 #===============================================================================
 # BOOST lib
 #===============================================================================
-BOOST_INC_PATH = /opt/homebrew/Cellar/boost/1.79.0_1/include/
-BOOST_LIB_PATH = /opt/homebrew/Cellar/boost/1.79.0_1/lib/
+BOOST_INC_PATH = /opt/local/include/
+BOOST_LIB_PATH = /opt/local/lib/
+#BOOST_INC_PATH = /opt/homebrew/Cellar/boost/1.79.0_1/include/
+#BOOST_LIB_PATH = /opt/homebrew/Cellar/boost/1.79.0_1/lib/
 LIBSBOOST = -L$(BOOST_LIB_PATH)
 
 #===============================================================================
@@ -42,14 +44,14 @@ LIBSBOOST = -L$(BOOST_LIB_PATH)
 # If grace support should be used uncomment the next and set the subsequent
 # definitions accordingly.
 #===============================================================================
-#USE_GRACE   = -D GRACE_DEFINED
+USE_GRACE   = -D GRACE_DEFINED
 
 ifeq ($(USE_GRACE),-D GRACE_DEFINED)
     GR          = grace_np
-#    GR_INC_PATH = /opt/local/include/
-#    GR_LIB_PATH = /opt/local/lib/
-    GR_INC_PATH = /opt/homebrew/Cellar/grace/5.1.25_3/include/
-    GR_LIB_PATH = /opt/homebrew/Cellar/grace/5.1.25_3/lib/
+    GR_INC_PATH = /opt/local/include/
+    GR_LIB_PATH = /opt/local/lib/
+#    GR_INC_PATH = /opt/homebrew/Cellar/grace/5.1.25_3/include/
+#    GR_LIB_PATH = /opt/homebrew/Cellar/grace/5.1.25_3/lib/
     LIBSGR  = -L$(GR_LIB_PATH) -l$(GR)
 endif
 
@@ -276,7 +278,7 @@ INC_PATH = -I$(TOOLS_DIR)/Definitions \
 	   -I./Anisotropy_Module/GW_Module \
 	   -I./Anisotropy_Module/T2_Module \
        -I./frequency_hierarchy_module \
-			 -I./Atomic_Source_Module \
+       -I./Atomic_Source_Module \
        -I./CosmoTherm_Plugins \
        -I/usr/local/include/ -I/opt/local/include/ \
 	   $(RF_INC_PATH) -I$(GSL_INC_PATH) -I$(BOOST_INC_PATH) -I$(GR_INC_PATH) -I.

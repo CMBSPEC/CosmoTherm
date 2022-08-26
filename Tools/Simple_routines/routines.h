@@ -84,7 +84,7 @@ double calc_spline_deriv_JC(double x, int memindex, string mess="");
 
 void free_spline_JC(int memindex, string mess="");
 
-void free_all_splines_JC();
+void free_all_splines_JC(int verbosity=0);
 
 void show_spline_memory();
 

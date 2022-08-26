@@ -493,12 +493,15 @@ void free_spline_JC(int memindex, string mess)
     return;
 }
 
-void free_all_splines_JC()
+void free_all_splines_JC(int verbosity)
 {
-    cout << "\n %------------------------------------------------% " << endl;
-    cout << " % Clearing all GSL-splines (routines.cpp)        %" << endl;
-    cout << " %------------------------------------------------%\n " << endl;
-
+    if(verbosity>=3)
+    {
+        cout << "\n %------------------------------------------------% " << endl;
+        cout << " % Clearing all GSL-splines (routines.cpp)        %" << endl;
+        cout << " %------------------------------------------------%\n " << endl;
+    }
+    
     for(int k=0; k<(int)splinevec.size(); k++)
     {
         if(allocvec[k])

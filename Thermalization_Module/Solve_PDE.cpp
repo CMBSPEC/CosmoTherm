@@ -411,7 +411,7 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
     // The initial spectrum depends on the chosen runmode (pass on through ASD.V).
     //==============================================================================================
     ASD.V.neq=ASD.V.nx+ASD.V.nODE+ASD.V.nOAE;
-    bool show_mess = (inp.RP.show_messages>=0 ? true : false);
+    bool show_mess = (inp.RP.show_messages>=1 ? true : false);
     ASD.V.init(zs, ze, cosm, startup, Drho_rho, 0, show_mess);
     ASD.V.initialize_x_vars(ASD.mode, show_mess);
     ASD.V.initialize_distortion();
@@ -501,7 +501,7 @@ void All_Runtime_Data::advance_solution(const Solver_Run_parameters &RP,
     //================================================================================
     Solution_update(SSD);
 
-    if(RP.show_messages>=1) SI.show_DlnN_Dlnrho_Tg(ASD.mode);
+    if(RP.show_messages>=2) SI.show_DlnN_Dlnrho_Tg(ASD.mode);
 
     return;
 }
@@ -629,8 +629,11 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
 
     if(RP.solve_g_energetics)
     {
-        if(hmode==2 && Drho_rho!=0.0) Drho_rho=Solve_global_energetics_large(zs, ze, cosm, startup, RP.show_messages);
-        else Drho_rho=Solve_global_energetics(zs, ze, cosm, startup, outputs.save_rest, path, exten, 0, RP.show_messages);
+        if(hmode==2 && Drho_rho!=0.0)
+            Drho_rho=Solve_global_energetics_large(zs, ze, cosm, startup, RP.show_messages);
+        else
+            Drho_rho=Solve_global_energetics(zs, ze, cosm, startup, outputs.save_rest,
+                                             path, exten, 0, RP.show_messages);
     }
 
     //==============================================================================================
