@@ -72,9 +72,9 @@ int compare_PDE_treatments(vector<All_Runtime_Data> &ARD,
 }
 
 //==================================================================================================
-int compare_PDE_linear_nonlinear(vector<All_Runtime_Data> &ARD,
-                                 string psel="DIx",
-                                 bool shifted=0)
+int compare_PDE_lin_nonlin(vector<All_Runtime_Data> &ARD,
+                           string psel="DIx",
+                                bool shifted=0)
 {
     vector<Comparisons> choices(2);
     choices[0].mode="PDE-non-linear"; choices[0].nx_fac=1.0;
@@ -87,10 +87,10 @@ int compare_PDE_linear_nonlinear(vector<All_Runtime_Data> &ARD,
 //==================================================================================================
 // convergence study for # of x points
 //==================================================================================================
-int convergence_npoints(vector<All_Runtime_Data> &ARD,
-                        string sel_mode="PDE",
-                        string psel="DIx",
-                        bool shifted=0)
+int convergence(vector<All_Runtime_Data> &ARD,
+                string sel_mode="PDE",
+                string psel="DIx",
+                bool shifted=0)
 {
     int nSols=3;
     ARD.clear();
@@ -118,6 +118,42 @@ int single_case(vector<All_Runtime_Data> &ARD,
     choices[0].mode=sel_mode; choices[0].nx_fac=1.0;
 
     return compare_settings(ARD, choices, psel, shifted);
+}
+
+//==================================================================================================
+// "single" [also default], "PDE_treatments", "PDE_lin_nonlin", "PDE_kernel" and "convergence"
+//==================================================================================================
+int choose_setup(string sel,
+                 vector<All_Runtime_Data> &ARD,
+                 string sol_mode,
+                 string print_sel, bool T_shift)
+{
+    int nSols=0;
+    
+    //----------------------------------------------------------------------------------------------
+    // comparison of PDE treatments
+    //----------------------------------------------------------------------------------------------
+    if(sel=="PDE_treatments") nSols=compare_PDE_treatments(ARD, print_sel, T_shift);
+    else if(sel=="PDE_lin_nonlin") nSols=compare_PDE_lin_nonlin(ARD, print_sel, T_shift);
+
+    //----------------------------------------------------------------------------------------------
+    // standard comparisons of PDE and kernel
+    //----------------------------------------------------------------------------------------------
+    else if(sel=="PDE_kernel") nSols=compare_PDE_kernel(ARD, print_sel, T_shift);
+
+    //----------------------------------------------------------------------------------------------
+    // convergence study for # of x points
+    //----------------------------------------------------------------------------------------------
+    else if(sel=="convergence") nSols=convergence(ARD, sol_mode, print_sel, T_shift);
+
+    //----------------------------------------------------------------------------------------------
+    // setup single case run
+    //----------------------------------------------------------------------------------------------
+    else if(sel=="single") nSols=single_case(ARD, sol_mode, print_sel, T_shift);
+    
+    else throw_error("choose_setup", "solver setup not defined", 4);
+
+    return nSols;
 }
 
 //==================================================================================================

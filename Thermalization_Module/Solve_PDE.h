@@ -129,7 +129,13 @@ struct inputs_Solve_PDE
     Solver_Run_parameters RP;
 
     // solver setup
-    string solver;         // == 'exact', 'PDE', 'PDE-non-linear'
+    string solver;         // == 'exact', 'exact-Msc', 'PDE', 'PDE-non-linear'
+    
+    string setup;          // == 'single' [also default]
+                           //    'PDE_treatments'
+                           //    'PDE_lin_nonlin'
+                           //    'PDE_kernel'
+                           //    'convergence'
     
     //================================================================================
     // default values set through constructor. This will do adiabatic heating case
@@ -145,6 +151,7 @@ struct inputs_Solve_PDE
         Grace_video=1; Grace_file_save=0; Grace_JPEG_save=0;
         Grace_print_sel="DIx";
         solver="PDE";
+        setup="single";
     }
 
     //================================================================================

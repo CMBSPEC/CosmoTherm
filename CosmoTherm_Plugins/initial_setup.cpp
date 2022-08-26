@@ -446,6 +446,15 @@ void read_startup_data_parser(string filename,
          inp.SPDE_pars.solver=="PDE-non-linear" ||
          inp.SPDE_pars.solver=="exact" ||
          inp.SPDE_pars.solver=="exact-Msc") )
+        throw_error("read_startup_data_parser", "solver selection not available", 1);
+    
+    parser_read(pfc, "solver setup", sval, found, show_params);
+    if(found) inp.SPDE_pars.setup=sval;
+    if(!(inp.SPDE_pars.setup=="single" ||
+         inp.SPDE_pars.setup=="PDE_treatments" ||
+         inp.SPDE_pars.setup=="PDE_lin_nonlin" ||
+         inp.SPDE_pars.setup=="PDE_kernel" ||
+         inp.SPDE_pars.setup=="convergence") )
         throw_error("read_startup_data_parser", "solver setup not available", 1);
 
     //---------------------------------------------------------------------------------------------

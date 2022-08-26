@@ -639,7 +639,6 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     //==============================================================================================
     // Request various solutions
     //==============================================================================================
-    int nSols=0;
     string print_sel=inp_SPDE.Grace_print_sel;
     bool T_shift=(hmode!=7 && hmode!=8 ? 1 : 0);
     if(inp_dPDE.include_photon_injection_decay) T_shift=0;
@@ -647,25 +646,9 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     vector<All_Runtime_Data> ARD;
 
     //----------------------------------------------------------------------------------------------
-    // comparison of PDE treatments
+    // chose setup for the run
     //----------------------------------------------------------------------------------------------
-    //nSols=compare_PDE_treatments(ARD, print_sel, T_shift);
-    //nSols=compare_PDE_linear_nonlinear(ARD, print_sel, T_shift);
-
-    //----------------------------------------------------------------------------------------------
-    // standard comparisons of PDE and kernel
-    //----------------------------------------------------------------------------------------------
-    //nSols=compare_PDE_kernel(ARD, print_sel, T_shift);
-
-    //----------------------------------------------------------------------------------------------
-    // convergence study for # of x points
-    //----------------------------------------------------------------------------------------------
-    //nSols=convergence_npoints(ARD, inp_SPDE.solver, print_sel, T_shift);
-
-    //----------------------------------------------------------------------------------------------
-    // setup single case run
-    //----------------------------------------------------------------------------------------------
-    nSols=single_case(ARD, inp_SPDE.solver, print_sel, T_shift);
+    int nSols=choose_setup(inp_SPDE.setup, ARD, inp_SPDE.solver, print_sel, T_shift);
 
     //----------------------------------------------------------------------------------------------
     // reference set used for common info of all sets
@@ -673,12 +656,12 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     ODE_PDE_info &ASD_ref=ARD[0].ASD;
     General_Solution_info &SI_ref=ARD[0].SI;
 
-    results.resize(nSols); //JDMOD: Resizing Results_Data here
-
     //----------------------------------------------------------------------------------------------
     // initialize each case
     //----------------------------------------------------------------------------------------------
     for(int k=0; k<nSols; k++) ARD[k].initialize_all(Drho_rho, hmode, startup, inp_SPDE, cosm);
+
+    results.resize(nSols); //JDMOD: Resizing Results_Data here
 
 //    //==============================================================================================
 //    // arrays for atomic transition spectrum
