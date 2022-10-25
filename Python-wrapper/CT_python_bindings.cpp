@@ -40,9 +40,11 @@ PYBIND11_MODULE(cosmotherm, m) {
 
     bind_input_classes(m);
 
-    m.def("read_parameter_file",
-          &py_read_parameter_file,
-          py::arg("file_name"),
+    m.def("read_parameter_file",[](string filename) {
+          py::scoped_ostream_redirect stream(cout,py::module_::import("sys").attr("stdout"));
+          return py_read_parameter_file(filename);
+          },
+          py::arg("filename"),
           "Function to read solver, cosmology and heating parameters from a file"
         );
 
@@ -50,10 +52,7 @@ PYBIND11_MODULE(cosmotherm, m) {
                                          Cosmos::parameters& CosmoPars, 
                                          const initial_def_PDE_vars& HeatingPars,
                                          int verbosity) {
-          py::scoped_ostream_redirect stream(
-              cout,                               // std::ostream&
-              py::module_::import("sys").attr("stdout") // Python output
-          );
+          py::scoped_ostream_redirect stream(cout,py::module_::import("sys").attr("stdout"));
           return py_solve_thermalization_problem(SolverPars, CosmoPars, HeatingPars, verbosity);
           },
           py::arg("solver_parameters"),

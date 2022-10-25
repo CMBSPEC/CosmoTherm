@@ -38,8 +38,8 @@ void py_check_parameters(const inputs_Solve_PDE& SolverPars,
                          const Cosmos::parameters& CosmoPars, 
                          const initial_def_PDE_vars& HeatingPars)
 {
-     if(HeatingPars.heating_mode<0 || HeatingPars.heating_mode>8)
-        throw invalid_argument("Invalid heating mode. Must be an integer from 0 to 8.");
+     if(HeatingPars.heating_mode<0 || HeatingPars.heating_mode>7)
+        throw invalid_argument("Invalid heating mode. Must be an integer from 0 to 7.");
     
      if(! (SolverPars.solver=="PDE" || SolverPars.solver=="PDE-non-linear" ||
          SolverPars.solver=="exact" || SolverPars.solver=="exact-Msc") )
@@ -48,6 +48,9 @@ void py_check_parameters(const inputs_Solve_PDE& SolverPars,
     if(HeatingPars.heating_mode==3)
         if(! (HeatingPars.variable=="time" || HeatingPars.variable=="redshift") )
             throw invalid_argument("Heating mode #3: Delta variable not allowed.");
+
+     if(! (CosmoPars.Rec.reion_model==0 or  CosmoPars.Rec.reion_model==1 or CosmoPars.Rec.reion_model==2) )
+        throw invalid_argument("Invalid reionization model. Currently only supports reionization 1 and 2!");
 }
 
 void py_print_parameters(const inputs_Solve_PDE& SolverPars, 
@@ -63,7 +66,7 @@ void py_print_parameters(const inputs_Solve_PDE& SolverPars,
         print_message(" Cosmology parameters");
         cout << " Y_p: " << CosmoPars.Yp << "\t TCMB: " << CosmoPars.T0 << endl;
         cout << " Omega_m: " << CosmoPars.Omega_m << "\t Omega_b: " << CosmoPars.Omega_b
-             << "\n Omega_sL: " << CosmoPars.Omega_L << "\t Omega_k: " << CosmoPars.Omega_k
+             << "\n Omega_L: " << CosmoPars.Omega_L << "\t Omega_k: " << CosmoPars.Omega_k
              << "\t Omega_rel: " << cosm.calc_Orel(CosmoPars.T0, CosmoPars.Nnu, CosmoPars.h100)
              << " Nnu= " << CosmoPars.Nnu << endl;
         cout << " Hubble constant in units of 100 km s-1 Mpc-1: " << CosmoPars.h100 << endl;
@@ -81,10 +84,8 @@ void py_print_parameters(const inputs_Solve_PDE& SolverPars,
 
     if(verbosity>=0)
     {
-
         if(HeatingPars.heating_mode==0)
             cout << " No external heating is included into computation." << endl;
-
         else if(HeatingPars.heating_mode==1)
         {
             cout << " Heating by annihilating particles."
@@ -142,15 +143,6 @@ void py_print_parameters(const inputs_Solve_PDE& SolverPars,
                  << " xinj = " << HeatingPars.xinj << endl;
             cout << " and DN/N_inj = " << HeatingPars.DN_N << endl;
         }
-        else if(HeatingPars.heating_mode==8)
-        {
-            cout << " free-free + heating setup with"
-                 << " xinj = " << HeatingPars.xinj << endl;
-            cout << " Drho/rho = " << HeatingPars.Drho_rho << endl;
-            cout << " Gamma_dec= "  << HeatingPars.Gamma_dec << endl;
-            cout << " and eps_soft= " << HeatingPars.eps_soft << endl;
-        }
-
     }
 
 }

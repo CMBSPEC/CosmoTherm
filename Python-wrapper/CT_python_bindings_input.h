@@ -1,4 +1,3 @@
-
 //========================================================================================
 // Author: Jiten Dhandha
 // Last edited: August 2022
@@ -88,28 +87,78 @@ void bind_input_classes(py::module_ &m)
                 self.RP.overshoot = value;
             },
              "Switch to allow overshooting at each time-step (solves faster but can become less accurate)")
-        .def(py::init())
+        
+         .def(py::init([](const py::kwargs& kwargs) {
+            inputs_Solve_PDE* self = new inputs_Solve_PDE();
+            //DEFAULT VALUES
+            self->solver = "PDE"; //string
+            self->xmin = 1.0e-5; //double
+            self->xmax = 100.0; //double
+            self->npts = 5000; //int
+            self->zs = 1.0e+7; //double
+            self->ze = 200.0; //double
+            self->zlate = -1.0; //double
+            self->RP.do_temperature_shift = 0; //bool
+            self->RP.eps_thresh = 0.5; //double
+            self->RP.do_fine_start = 0; //bool
+            self->RP.overshoot = 1; //bool
+            //PARAMETERIZED CONSTRUCTION
+            for (auto item : kwargs)
+            {
+                string par = item.first.cast<string>();
+                if(par=="solver")
+                    self->solver = item.second.cast<string>();
+                else if(par=="xmin")
+                    self->xmin = item.second.cast<double>();
+                else if(par=="xmax")
+                    self->xmax = item.second.cast<double>();
+                else if(par=="npts")
+                    self->npts = item.second.cast<int>();
+                else if(par=="zs")
+                    self->zs = item.second.cast<double>();
+                else if(par=="ze")
+                    self->ze = item.second.cast<double>();
+                else if(par=="zlate")
+                    self->zlate = item.second.cast<double>();
+                else if(par=="do_temperature_shift")
+                    self->RP.do_temperature_shift = item.second.cast<int>();
+                else if(par=="eps_thresh")
+                    self->RP.eps_thresh = item.second.cast<double>();
+                else if(par=="do_fine_start")
+                    self->RP.do_fine_start = item.second.cast<int>();
+                else if(par=="overshoot")
+                    self->RP.overshoot = item.second.cast<int>();
+                else
+                     throw invalid_argument("SolverParameters() got an unexpected keyword argument '"+par+"'");
+            }
+            return self;
+            }))
+
+        .def(py::init(
+            [](const inputs_Solve_PDE &self) {
+                return new inputs_Solve_PDE(self);
+            }))
         .def("__repr__",
-            [](const inputs_Solve_PDE &t) {
+            [](const inputs_Solve_PDE &self) {
                 ostringstream str;
-                str << "<cosmotherm.SolverParameters object at " << &t << ">";
+                str << "<cosmotherm.SolverParameters object at " << &self << ">";
                 return str.str();
             })
         .def("__str__",
-            [](const inputs_Solve_PDE &t) {
+            [](const inputs_Solve_PDE &self) {
                 ostringstream str;
-                str << "<cosmotherm.SolverParameters object at " << &t << ">: ";
-                str << "{'solver' = '" << t.solver << "', ";
-                str << "'xmin' = " << t.xmin << ", ";
-                str << "'xmax' = " << t.xmax << ", ";
-                str << "'npts' = " << t.npts << ", ";
-                str << "'zs' = " << t.zs << ", ";
-                str << "'ze' = " << t.ze << ", ";
-                str << "'zlate' = " << t.zlate << ", ";
-                str << "'do_temperature_shift' = " << t.RP.do_temperature_shift << ", ";
-                str << "'eps_thresh' = " << t.RP.eps_thresh << ", ";
-                str << "'do_fine_start' = " << t.RP.do_fine_start << ", ";
-                str << "'overshoot' = " << t.RP.overshoot << "}";
+                str << "<cosmotherm.SolverParameters object at " << &self << ">: ";
+                str << "{'solver' = '" << self.solver << "', ";
+                str << "'xmin' = " << self.xmin << ", ";
+                str << "'xmax' = " << self.xmax << ", ";
+                str << "'npts' = " << self.npts << ", ";
+                str << "'zs' = " << self.zs << ", ";
+                str << "'ze' = " << self.ze << ", ";
+                str << "'zlate' = " << self.zlate << ", ";
+                str << "'do_temperature_shift' = " << self.RP.do_temperature_shift << ", ";
+                str << "'eps_thresh' = " << self.RP.eps_thresh << ", ";
+                str << "'do_fine_start' = " << self.RP.do_fine_start << ", ";
+                str << "'overshoot' = " << self.RP.overshoot << "}";
                 return str.str();
             });
 
@@ -125,7 +174,7 @@ void bind_input_classes(py::module_ &m)
         .def_readwrite("Omega_L", &Cosmos::parameters::Omega_L, "Dark energy density")
         .def_readwrite("h100", &Cosmos::parameters::h100, "Hubble constant in units of 100 km/s/Mpc")
         .def_readwrite("Yp", &Cosmos::parameters::Yp, "Primordial helium mass fraction")
-        .def_readwrite("Nnu", &Cosmos::parameters::Nnu, "Effective number of relativistic species ")
+        .def_readwrite("Nnu", &Cosmos::parameters::Nnu, "Effective number of relativistic species")
         .def_property("reion_model",
             [](Cosmos::parameters& self) -> const int& 
             {
@@ -135,27 +184,73 @@ void bind_input_classes(py::module_ &m)
             {
                 self.Rec.reion_model = value;
             },
-             "Reionization model (0 to 4)")
-        .def(py::init())
+             "Reionization model (0 to 2)")
+
+        .def(py::init([](const py::kwargs& kwargs) {
+            Cosmos::parameters* self = new Cosmos::parameters();
+            //DEFAULT VALUES
+            self->T0 = 2.726; //double
+            self->Omega_m = 0.31; //double
+            self->Omega_b = 0.044; //double
+            self->Omega_k = 0.0; //double
+            self->Omega_L = 0.0; //double
+            self->h100 = 0.71; //double
+            self->Yp = 0.24; //double
+            self->Nnu = 3.046; //double
+            self->Rec.reion_model = 0; //int
+            //PARAMETERIZED CONSTRUCTION
+            for (auto item : kwargs)
+            {
+                string par = item.first.cast<string>();
+                if(par=="T0")
+                    self->T0 = item.second.cast<double>();
+                else if(par=="Omega_m")
+                    self->Omega_m = item.second.cast<double>();
+                else if(par=="Omega_b")
+                    self->Omega_b = item.second.cast<double>();
+                else if(par=="Omega_k")
+                    self->Omega_k = item.second.cast<double>();
+                else if(par=="Omega_L")
+                    self->Omega_L = item.second.cast<double>();
+                else if(par=="h100")
+                    self->h100 = item.second.cast<double>();
+                else if(par=="Yp")
+                    self->Yp = item.second.cast<double>();
+                else if(par=="Nnu")
+                    self->Nnu = item.second.cast<double>();
+                else if(par=="reion_model")
+                    self->Rec.reion_model = item.second.cast<int>();
+                else
+                     throw invalid_argument("CosmologyParameters() got an unexpected keyword argument '"+par+"'");
+            }
+            return self;
+            }))
+            
+        .def(py::init(
+            [](const Cosmos::parameters &self) {
+                return new Cosmos::parameters(self);
+            }))
+
         .def("__repr__",
-            [](const Cosmos::parameters &t) {
+            [](const Cosmos::parameters &self) {
                 ostringstream str;
-                str << "<cosmotherm.CosmologyParameters object at " << &t << ">";
+                str << "<cosmotherm.CosmologyParameters object at " << &self << ">";
                 return str.str();
             })
+
         .def("__str__",
-            [](const Cosmos::parameters &t) {
+            [](const Cosmos::parameters &self) {
                 ostringstream str;
-                str << "<cosmotherm.CosmologyParameters object at " << &t << ">: ";
-                str << "{'T0' = " << t.T0 << ", ";
-                str << "'Omega_m' = " << t.Omega_m << ", ";
-                str << "'Omega_b' = " << t.Omega_b << ", ";
-                str << "'Omega_L' = " << t.Omega_L << ", ";
-                str << "'Omega_k' = " << t.Omega_k << ", ";
-                str << "'h100' = " << t.h100 << ", ";
-                str << "'Yp' = " << t.Yp << ", ";
-                str << "'Nnu' = " << t.Nnu << ", ";
-                str << "'reion_model' = " << t.Rec.reion_model << "}";
+                str << "<cosmotherm.CosmologyParameters object at " << &self << ">: ";
+                str << "{'T0' = " << self.T0 << ", ";
+                str << "'Omega_m' = " << self.Omega_m << ", ";
+                str << "'Omega_b' = " << self.Omega_b << ", ";
+                str << "'Omega_L' = " << self.Omega_L << ", ";
+                str << "'Omega_k' = " << self.Omega_k << ", ";
+                str << "'h100' = " << self.h100 << ", ";
+                str << "'Yp' = " << self.Yp << ", ";
+                str << "'Nnu' = " << self.Nnu << ", ";
+                str << "'reion_model' = " << self.Rec.reion_model << "}";
                 return str.str();
             });
 
@@ -165,7 +260,7 @@ void bind_input_classes(py::module_ &m)
 
     py::class_<initial_def_PDE_vars>(m, "HeatingParameters", "Class to store heating parameters")
         //HEATING MODE
-        .def_readwrite("heating_mode", &initial_def_PDE_vars::heating_mode, "Heating modes or mechanisms (0 to 8)")
+        .def_readwrite("heating_mode", &initial_def_PDE_vars::heating_mode, "Heating modes or mechanisms (0 to 7)")
 
         //COMMON PARAMETERS
         .def_readwrite("include_Hubble", &initial_def_PDE_vars::include_Hubble, "Switch to turn Hubble cooling term on / off")
@@ -191,7 +286,7 @@ void bind_input_classes(py::module_ &m)
         .def_readwrite("f_X", &initial_def_PDE_vars::f_X, "Decay efficiency as in CS2012")
         .def_readwrite("z_X", &initial_def_PDE_vars::z_X, "Lifetime of particle by Gamma_X=1/t(z_X)")
         .def_readwrite("include_hubble_change", &initial_def_PDE_vars::include_hubble_change, "Switch to include effect on Hubble")
-        .def_readwrite("Drho_rho", &initial_def_PDE_vars::Drho_rho, "Set f_X to match this Drho/rho [f_X ignored] OR free-free total Drho_rho")
+        .def_readwrite("Drho_rho", &initial_def_PDE_vars::Drho_rho, "Total Drho/rho [f_X ignored]")
 
         //Heating mode 3
         .def_readwrite("f_h", &initial_def_PDE_vars::f_h, "Total energy release efficiency")
@@ -201,7 +296,7 @@ void bind_input_classes(py::module_ &m)
         //Heating mode 4
         .def_readwrite("A0", &initial_def_PDE_vars::A0, "Amplitude of scalar perturbation")
         .def_readwrite("k0", &initial_def_PDE_vars::k0, "Pivot scale")     
-        .def_readwrite("nS", &initial_def_PDE_vars::nS, "Spectral index ")
+        .def_readwrite("nS", &initial_def_PDE_vars::nS, "Spectral index")
         .def_readwrite("nrun", &initial_def_PDE_vars::nrun, "Running of spectral index")
         .def_readwrite("treatment", &initial_def_PDE_vars::treatment, "'CKS': CKS2012 approximation; 'Hu' : Hu et al. 1996")
 
@@ -212,76 +307,201 @@ void bind_input_classes(py::module_ &m)
         .def_readwrite("mu_in", &initial_def_PDE_vars::mu_in, "Mu-parameter for constant initialization with mu")
 
         //Heating mode 7
-        .def_readwrite("xinj", &initial_def_PDE_vars::xinj, "Injection frequency x = h nu_inj/k Tz OR free-free cutoff frequency at z=0")
+        .def_readwrite("xinj", &initial_def_PDE_vars::xinj, "Injection frequency x = h nu_inj/k Tz")
         .def_readwrite("DN_N", &initial_def_PDE_vars::DN_N, "Total DN/N")
 
-        //Heating mode 8
-        //xinj already defined
-        //Drho_rho already defined
-        .def_readwrite("Gamma_dec", &initial_def_PDE_vars::Gamma_dec, "???")
-        .def_readwrite("eps_soft", &initial_def_PDE_vars::eps_soft, "???")
+        .def(py::init([](const py::kwargs& kwargs) {
+            initial_def_PDE_vars* self = new initial_def_PDE_vars();
+            //DEFAULT VALUES
+            self->heating_mode = 0; //int
 
-        .def(py::init())
+            self->include_Hubble = 1; //bool
+            self->emission_mode = 0; //int
+            self->exclude_CMB = 0; //bool
+            self->include_Lyc_absorption = 0; //bool
+            self->evolve_Xe = 0; //bool
+            self->include_collisions = 0; //int
+            self->solve_Idc_integral = 0; //bool
+
+            self->include_Atomic_Source_term = 0; //bool
+            self->nptsx = 0; //int
+            self->nShells = 0; //int
+            self->bb_trans = 0; //bool
+            self->fb_trans = 0; //bool
+            self->include_HeII = 0; //bool
+
+            self->f_ann = 0.0; //double
+
+            self->f_X = 0.0; //double
+            self->z_X = 0.0; //double
+            self->include_hubble_change = 0; //bool
+            self->Drho_rho = 0.0; //double
+
+            self->f_h = 0.0; //double
+            self->z_h = 0.0; //double
+            self->variable = "redshift"; //string
+
+            self->A0 = 2.207e-9; //double
+            self->k0 = 0.05; //double
+            self->nS = 0.96; //double
+            self->nrun = 0.0; //double
+            self->treatment = "CKS"; //string
+
+            self->heating_file_name = "./dQdz.dat"; //string
+
+            self->mu_in = 0.0; //double
+
+            self->xinj = 0.0; //double
+            self->DN_N = 0.0; //double
+
+            //PARAMETERIZED CONSTRUCTION
+            for (auto item : kwargs)
+            {
+                string par = item.first.cast<string>();
+                
+                if(par=="heating_mode")
+                    self->heating_mode = item.second.cast<int>();
+
+                else if(par=="include_Hubble")
+                    self->include_Hubble = item.second.cast<int>();
+                else if(par=="emission_mode")
+                    self->emission_mode = item.second.cast<int>();
+                else if(par=="exclude_CMB")
+                    self->exclude_CMB = item.second.cast<int>();
+                else if(par=="include_Lyc_absorption")
+                    self->include_Lyc_absorption = item.second.cast<int>();
+                else if(par=="evolve_Xe")
+                    self->evolve_Xe = item.second.cast<int>();
+                else if(par=="include_collisions")
+                    self->include_collisions = item.second.cast<int>();
+                else if(par=="solve_Idc_integral")
+                    self->solve_Idc_integral = item.second.cast<int>();
+
+                else if(par=="include_Atomic_Source_term")
+                    self->include_Atomic_Source_term = item.second.cast<int>();
+                else if(par=="nptsx")
+                    self->nptsx = item.second.cast<int>();
+                else if(par=="nShells")
+                    self->nShells = item.second.cast<int>();
+                else if(par=="bb_trans")
+                    self->bb_trans = item.second.cast<int>();
+                else if(par=="fb_trans")
+                    self->fb_trans = item.second.cast<int>();
+                else if(par=="include_HeII")
+                    self->include_HeII = item.second.cast<int>();
+
+                else if(par=="f_ann")
+                    self->f_ann = item.second.cast<double>();
+
+                else if(par=="f_X")
+                    self->f_X = item.second.cast<double>();
+                else if(par=="z_X")
+                    self->z_X = item.second.cast<double>();
+                else if(par=="include_hubble_change")
+                    self->include_hubble_change = item.second.cast<int>();
+                else if(par=="Drho_rho")
+                    self->Drho_rho = item.second.cast<double>();
+
+                else if(par=="f_h")
+                    self->f_h = item.second.cast<double>();
+                else if(par=="z_h")
+                    self->z_h = item.second.cast<double>();
+                else if(par=="variable")
+                    self->variable = item.second.cast<string>();
+
+                else if(par=="A0")
+                    self->A0 = item.second.cast<double>();
+                else if(par=="k0")
+                    self->k0 = item.second.cast<double>();
+                else if(par=="nS")
+                    self->nS = item.second.cast<double>();
+                else if(par=="nrun")
+                    self->nrun = item.second.cast<double>();
+                else if(par=="treatment")
+                    self->treatment = item.second.cast<string>();
+
+                else if(par=="heating_file_name")
+                    self->heating_file_name = item.second.cast<string>();
+
+                else if(par=="mu_in")
+                    self->mu_in = item.second.cast<double>();
+
+                else if(par=="xinj")
+                    self->xinj = item.second.cast<double>();
+                else if(par=="DN_N")
+                    self->DN_N = item.second.cast<double>();
+
+                else
+                     throw invalid_argument("HeatingParameters() got an unexpected keyword argument '"+par+"'");
+            }
+            return self;
+            }))
+
+        .def(py::init(
+            [](const initial_def_PDE_vars &self) {
+                return new initial_def_PDE_vars(self);
+            }))
 
         .def("__repr__",
-            [](const initial_def_PDE_vars &t) {
+            [](const initial_def_PDE_vars &self) {
                 ostringstream str;
-                str << "<cosmotherm.HeatingParameters object at " << &t << ">";
+                str << "<cosmotherm.HeatingParameters object at " << &self << ">";
                 return str.str();
             })
         
         .def("__str__",
-            [](const initial_def_PDE_vars &t) {
+            [](const initial_def_PDE_vars &self) {
                 ostringstream str;
-                str << "<cosmotherm.HeatingParameters object at " << &t << ">: ";
-                str << "{'heating_mode' = " << t.heating_mode << "; ";
+                str << "<cosmotherm.HeatingParameters object at " << &self << ">: ";
+                str << "{'heating_mode' = " << self.heating_mode << "; ";
                 str << "Common parameters: ";
-                str << "'include_Hubble' = " << t.include_Hubble << ", ";
-                str << "'emission_mode' = " << t.emission_mode << ", ";
-                str << "'exclude_CMB' = " << t.exclude_CMB << ", ";
-                str << "'include_Lyc_absorption' = " << t.include_Lyc_absorption << ", ";
-                str << "'evolve_Xe' = " << t.evolve_Xe << ", ";
-                str << "'include_collisions' = " << t.include_collisions << ", ";
-                str << "'solve_Idc_integral' = " << t.solve_Idc_integral << "; ";
+                str << "'include_Hubble' = " << self.include_Hubble << ", ";
+                str << "'emission_mode' = " << self.emission_mode << ", ";
+                str << "'exclude_CMB' = " << self.exclude_CMB << ", ";
+                str << "'include_Lyc_absorption' = " << self.include_Lyc_absorption << ", ";
+                str << "'evolve_Xe' = " << self.evolve_Xe << ", ";
+                str << "'include_collisions' = " << self.include_collisions << ", ";
+                str << "'solve_Idc_integral' = " << self.solve_Idc_integral << "; ";
                 str << "Atomic source parameters: ";
-                str << "'include_Atomic_Source_term' = " << t.include_Atomic_Source_term << ", ";
-                str << "'nptsx' = " << t.nptsx << ", ";
-                str << "'nShells' = " << t.nShells << ", ";
-                str << "'bb_trans' = " << t.bb_trans << ", ";
-                str << "'fb_trans' = " << t.fb_trans << ", ";
-                str << "'include_HeII' = " << t.include_HeII << "; ";
+                str << "'include_Atomic_Source_term' = " << self.include_Atomic_Source_term << ", ";
+                str << "'nptsx' = " << self.nptsx << ", ";
+                str << "'nShells' = " << self.nShells << ", ";
+                str << "'bb_trans' = " << self.bb_trans << ", ";
+                str << "'fb_trans' = " << self.fb_trans << ", ";
+                str << "'include_HeII' = " << self.include_HeII << "; ";
                 str << "Mode #1 parameters: ";
-                str << "'f_ann' = " << t.f_ann << "; ";
+                str << "'f_ann' = " << self.f_ann << "; ";
                 str << "Mode #2 parameters: ";
-                str << "'f_X' = " << t.f_X << ", ";
-                str << "'z_X' = " << t.z_X << ", ";
-                str << "'include_hubble_change' = " << t.include_hubble_change << ", ";
-                str << "'Drho_rho' = " << t.Drho_rho << "; ";
+                str << "'f_X' = " << self.f_X << ", ";
+                str << "'z_X' = " << self.z_X << ", ";
+                str << "'include_hubble_change' = " << self.include_hubble_change << ", ";
+                str << "'Drho_rho' = " << self.Drho_rho << "; ";
                 str << "Mode #3 parameters: ";
-                str << "'f_h' = " << t.f_h << ", ";
-                str << "'z_h' = " << t.z_h << ", ";
-                str << "'variable' = '" << t.variable << "'; ";
+                str << "'f_h' = " << self.f_h << ", ";
+                str << "'z_h' = " << self.z_h << ", ";
+                str << "'variable' = '" << self.variable << "'; ";
                 str << "Mode #4: ";
-                str << "'A0' = " << t.A0 << ", ";
-                str << "'k0' = " << t.k0 << ", ";
-                str << "'nS' = " << t.nS << ", ";
-                str << "'nrun' = " << t.nrun << ", ";
-                str << "'treatment' = '" << t.treatment << "'; ";
+                str << "'A0' = " << self.A0 << ", ";
+                str << "'k0' = " << self.k0 << ", ";
+                str << "'nS' = " << self.nS << ", ";
+                str << "'nrun' = " << self.nrun << ", ";
+                str << "'treatment' = '" << self.treatment << "'; ";
                 str << "Mode #5 parameters: ";
-                str << "'heating_file_name' = '" << t.heating_file_name << "'; ";
+                str << "'heating_file_name' = '" << self.heating_file_name << "'; ";
                 str << "Mode #6 parameters: ";
-                str << "'mu_in' = " << t.mu_in << "; ";
+                str << "'mu_in' = " << self.mu_in << "; ";
                 str << "Mode #7 parameters: ";
-                str << "'xinj' = " << t.xinj << ", ";
-                str << "'DN_N' = " << t.DN_N << "; ";
-                str << "Mode #8 parameters: ";
-                str << "'xinj' = " << "(defined previously)" << ", ";
-                str << "'Drho_rho' = " << "(defined previously)" << ", ";
-                str << "'Gamma_dec' = " << t.Gamma_dec << ", ";
-                str << "'eps_soft' = " << t.eps_soft << "}";
+                str << "'xinj' = " << self.xinj << ", ";
+                str << "'DN_N' = " << self.DN_N << "}";
                 return str.str();
             });
 
+}
+
+bool py_does_file_exist(const string& filename)
+{
+    ifstream infile(filename);
+    return infile.good();
 }
 
 py::dict py_read_parameter_file(string filename)
@@ -305,6 +525,7 @@ py::dict py_read_parameter_file(string filename)
     string sval;
 
     // Read file
+    if(!py_does_file_exist(filename)) throw runtime_error("No such file or directory: "+filename);
     file_content pfc;
     parser_read_file(filename, pfc, 0);
 
@@ -441,7 +662,7 @@ py::dict py_read_parameter_file(string filename)
     // HEATING MODE 1 PARAMETERS ####################################
     // annihilating particle cases
 
-    if(HeatingPars.heating_mode==1)
+    if(true)
     {
         parser_read(pfc, "f_ann", dval, found, 0);
         if(found) HeatingPars.f_ann=dval;
@@ -450,7 +671,7 @@ py::dict py_read_parameter_file(string filename)
     // HEATING MODE 2 PARAMETERS ####################################
     // decaying particle cases
 
-    if(HeatingPars.heating_mode==2)
+    if(true)
     {
         parser_read(pfc, "f_X", dval, found, 0);
         if(found) HeatingPars.f_X=dval;
@@ -481,7 +702,7 @@ py::dict py_read_parameter_file(string filename)
     // HEATING MODE 3 PARAMETERS ####################################
     // delta-function energy release around heating redshift z_h (in time)
 
-    if(HeatingPars.heating_mode==3)
+    if(true)
     {
         parser_read(pfc, "f_h", dval, found, 0);
         if(found) HeatingPars.f_h=dval;
@@ -496,7 +717,7 @@ py::dict py_read_parameter_file(string filename)
     // HEATING MODE 4 PARAMETERS ####################################
     // acoustic heating cases using approximations
 
-    if(HeatingPars.heating_mode==4)
+    if(true)
     {
         parser_read(pfc, "amplitude of scalar perturbation A0", dval, found, 0);
         if(found) HeatingPars.A0=dval;
@@ -517,7 +738,7 @@ py::dict py_read_parameter_file(string filename)
     // HEATING MODE 5 PARAMETERS ####################################
     // file for external heating rate
 
-    if(HeatingPars.heating_mode==5)
+    if(true)
     {
         parser_read(pfc, "file with heating rate", sval, found, 0);
         if(found) HeatingPars.heating_file_name=sval;
@@ -526,7 +747,7 @@ py::dict py_read_parameter_file(string filename)
     // HEATING MODE 6 PARAMETERS ####################################
     // constant initialization for mu
 
-    if(HeatingPars.heating_mode==6)
+    if(true)
     {
         parser_read(pfc, "initial mu-parameter", dval, found, 0);
         if(found) HeatingPars.mu_in=dval;
@@ -535,32 +756,13 @@ py::dict py_read_parameter_file(string filename)
     // HEATING MODE 7 PARAMETERS ####################################
     // photon injection problems
 
-    if(HeatingPars.heating_mode==7)
+    if(true)
     {
         parser_read(pfc, "injection frequency xinj", dval, found, 0);
         if(found) HeatingPars.xinj=dval;
 
         parser_read(pfc, "fractional DN/N around xinj", dval, found, 0);
         if(found) HeatingPars.DN_N=dval;
-    }
-
-    // HEATING MODE 8 PARAMETERS ####################################
-    // free-free+heat problem setup
-
-    if(HeatingPars.heating_mode==8)
-    {
-        parser_read(pfc, "free-free: cutoff frequency xinj0", dval, found, 0);
-        if(found) HeatingPars.xinj=dval;
-
-        parser_read(pfc, "free-free: Drho_rho", dval, found, 0);
-        if(found) HeatingPars.Drho_rho=dval;
-        
-        parser_read(pfc, "free-free: Gamma_dec", dval, found, 0);
-        if(found) HeatingPars.Gamma_dec=dval;
-
-        parser_read(pfc, "free-free: eps_soft", dval, found, 0);
-        if(found) HeatingPars.eps_soft=dval;
-        
     }
 
     //###############################################################

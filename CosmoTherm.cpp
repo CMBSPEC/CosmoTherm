@@ -1367,7 +1367,7 @@ int main(int narg, char *args[])
     //=======================================================================================
     free_all_splines_JC(parameters.verbosity);
 
-    print_message((string)(" Exiting ")+CosmoThermVersion);
+    if(parameters.verbosity>=0) print_message((string)(" Exiting ")+CosmoThermVersion);
 
     return 0;
 }
