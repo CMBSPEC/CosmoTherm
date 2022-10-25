@@ -64,7 +64,7 @@ struct initial_def_PDE_vars
                                  //  1: switch off CMB blackbody for evolution
     bool include_Lyc_absorption; // include HI, HeI and HeII Lyc absorption
                                  //
-    bool evolve_Xe;              //  0: no; 1: evolve XHI; 2: evolve XHI & XHeII;
+    bool evolve_Xe;              //  0: no; 1: evolve XHI & XHeII;
                                  //
     int include_collisions;      // include collisional processes from ground-state
                                  // 0: no collisions

@@ -267,7 +267,7 @@ void bind_input_classes(py::module_ &m)
         .def_readwrite("emission_mode", &initial_def_PDE_vars::emission_mode, "Emission/absorption mode (<0 to 4)")
         .def_readwrite("exclude_CMB", &initial_def_PDE_vars::exclude_CMB, "Switch to include CMB blackbody for evolution")
         .def_readwrite("include_Lyc_absorption", &initial_def_PDE_vars::include_Lyc_absorption, "Switch to include HI, HeI and HeII Lyc absorption")
-        .def_readwrite("evolve_Xe", &initial_def_PDE_vars::evolve_Xe, "0: no; 1: evolve XHI; 2: evolve XHI & XHeII")
+        .def_readwrite("evolve_Xe", &initial_def_PDE_vars::evolve_Xe, "0: no; 1: evolve XHI & XHeII")
         .def_readwrite("include_collisions", &initial_def_PDE_vars::include_collisions, "Switch to include collisional processes from ground-state")
         .def_readwrite("solve_Idc_integral", &initial_def_PDE_vars::solve_Idc_integral, "Switch to explicitly solve int x^4 n(1+n) dx for DC")
 
@@ -628,7 +628,7 @@ py::dict py_read_parameter_file(string filename)
     if(found) HeatingPars.include_Lyc_absorption=ival;
 
     parser_read(pfc, "evolve Xe", ival, found, 0);
-    if(found) HeatingPars.evolve_Xe=ival;
+    if(found) HeatingPars.evolve_Xe=(bool)ival;
 
     parser_read(pfc, "include collisions", ival, found, 0);
     if(found) HeatingPars.include_collisions=ival;
