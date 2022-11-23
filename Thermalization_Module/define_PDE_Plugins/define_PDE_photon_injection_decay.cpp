@@ -207,4 +207,52 @@ double compute_heating_term_ff_heat_dec_Drho_rho_g_dt(double z, const vars_PDE_d
 }
 
 //==================================================================================================
+//
+// cosmic string injection (heating mode = 9)
+//
+//==================================================================================================
+void add_photon_injection_cosmic_string(double z, const vars_PDE_def &V, vector<double> &Di)
+{
+    double ft=V.inputs.initial.fcs/V.Hz;      // timing
+    
+    V.inputs.initial.show();
+    wait_f_r();
+    
+    vars_PDE_def VV;
+    VV.inputs.initial.show();
+    wait_f_r();
+    
+#ifdef OPENMP_ACTIVATED_DEFPDE
+#pragma omp parallel for default(shared)
+#endif
+    for(int k=0; k<V.nx; k++)
+    {
+        double x=V.x[k];
+        double ndotx=1.0/pow(x, -3.6); // spectrum
+        
+        Di[k]+= ft * ndotx;
+    }
+
+    return;
+}
+
+//==================================================================================================
+// Heating terms for cosmic string injection
+//==================================================================================================
+double compute_heating_term_cosmic_string_Drho_rho_g_dt_tot(double z, const vars_PDE_def &V)
+{
+    // analytic integral Drho/rho
+    double Drho_rho_g_dt = 0.0;
+
+    return Drho_rho_g_dt;
+}
+
+double compute_heating_term_cosmic_string_Drho_rho_g_dt(double z, const vars_PDE_def &V)
+{
+    // analytic integral Drho/rho
+    double Drho_rho_g_dt = 0.0;
+
+    return Drho_rho_g_dt;
+}
+//==================================================================================================
 //==================================================================================================

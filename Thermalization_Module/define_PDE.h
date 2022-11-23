@@ -122,6 +122,9 @@ struct initial_def_PDE_vars
     bool include_photon_injection_decay;
     double f_dec, x_dec, Gamma_dec, sig_dec, eps;
 
+    // Cosmic string parameters
+    double fcs;
+    
     //==================================================================================
     // default values set through constructor. This will do adiabatic heating case
     //==================================================================================
@@ -160,6 +163,8 @@ struct initial_def_PDE_vars
         type_dec = 0; HFdens=100;
         pi_energy_norm = 0;
         pi_stim = 0;
+        //
+        fcs=0.0;
     }
 
     //==================================================================================
@@ -204,6 +209,8 @@ struct initial_def_PDE_vars
         str << " DN_N_dec = " << DN_N << " Drho_rho_dec = " << Drho_rho << endl;
         str << " Gamma_dec = " << Gamma_dec << " sig_dec = " << sig_dec << endl;
         str << " pi_energy_norm = " << pi_energy_norm << " pi_stim = " << pi_stim << endl;
+        //==============================================================================
+        str << " cosmic-string: fcs = " << fcs << endl;
         //==============================================================================
         str << endl;
     }

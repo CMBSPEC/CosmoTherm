@@ -606,6 +606,15 @@ void read_startup_data_parser(string filename,
             if(found) inp.SPDE_pars.def_PDE_vars.eps_soft=dval;
             
         }
+
+        //-----------------------------------------------------------------------------------------
+        // Cosmic string
+        //-----------------------------------------------------------------------------------------
+        if(inp.SPDE_pars.def_PDE_vars.heating_mode==9)
+        {
+            parser_read(pfc, "cosmic-string: fcs", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.fcs=dval;
+        }
     }
 
     //---------------------------------------------------------------------------------------------
