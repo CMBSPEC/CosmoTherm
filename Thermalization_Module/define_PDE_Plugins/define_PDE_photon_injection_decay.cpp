@@ -213,14 +213,7 @@ double compute_heating_term_ff_heat_dec_Drho_rho_g_dt(double z, const vars_PDE_d
 //==================================================================================================
 void add_photon_injection_cosmic_string(double z, const vars_PDE_def &V, vector<double> &Di)
 {
-    double ft=V.inputs.initial.fcs/V.Hz;      // timing
-    
-    V.inputs.initial.show();
-    wait_f_r();
-    
-    vars_PDE_def VV;
-    VV.inputs.initial.show();
-    wait_f_r();
+    double ft=-V.inputs.initial.fcs/V.Hz;      // timing
     
 #ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)

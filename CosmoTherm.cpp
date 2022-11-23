@@ -96,12 +96,12 @@ void run_CosmoTherm_default(const Parameters_from_initfile &pars, Cosmos &cosm)
 
     //===================================================================================
     //
-    // heating modes 0-8
+    // heating modes 0-9
     //
     //===================================================================================
     int heating_mode=SPDE_pars.def_PDE_vars.heating_mode;
 
-    if(heating_mode<=8)
+    if(heating_mode<=9)
     {
         SPDE_pars.RP.No_careful_initial_part();  // Do not run extra finely at the beginning
         //SPDE_pars.RP.Do_careful_initial_part();  // Do extra finely at the beginning

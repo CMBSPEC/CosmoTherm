@@ -427,6 +427,11 @@ void def_thermalization_sources(double z, vars_PDE_def &DEF)
     //----------------------------------------------------------------------------------------------
     if(iV.eps_soft!=0.0) add_soft_photon_emission_decay(z, DEF, DEF.Dsrc);
 
+    //----------------------------------------------------------------------------------------------
+    // add soft photons from decay
+    //----------------------------------------------------------------------------------------------
+    if(iV.fcs!=0.0) add_photon_injection_cosmic_string(z, DEF, DEF.Dsrc);
+
     return;
 }
 
