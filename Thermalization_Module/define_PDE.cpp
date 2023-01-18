@@ -430,7 +430,7 @@ void def_thermalization_sources(double z, vars_PDE_def &DEF)
     //----------------------------------------------------------------------------------------------
     // add soft photons from decay
     //----------------------------------------------------------------------------------------------
-    if(iV.fcs!=0.0) add_photon_injection_cosmic_string(z, DEF, DEF.Dsrc);
+    if(iV.include_cosmic_string_injection!=0.0) add_photon_injection_cosmic_string(z, DEF, DEF.Dsrc);
 
     return;
 }
