@@ -70,6 +70,7 @@ using namespace std;
 #include "./CosmoTherm_Plugins/initial_setup.cpp"
 #include "./CosmoTherm_Plugins/functions_Aniso_runmodes.cpp"
 #include "./CosmoTherm_Plugins/Cooling_and_absorption_regimes.cpp"
+#include "./CosmoTherm_Plugins/Cosmic_String_functions.cpp"
 
 //==================================================================================================
 //
@@ -492,7 +493,9 @@ int main(int narg, char *args[])
     //output_Regimes_Fig(parameters.path+"Regimes"+parameters.addname, 0.0009, 2.0e+5, cosmos);
     //output_Regimes_Fig_z(parameters.path+"Regimes_x"+parameters.addname, 1.0e-8, 1.0e+10, cosmos);
     //output_Regimes_Fig_cool(parameters.path+"Regimes_cool"+parameters.addname, 0.0009, 2.0e+6, cosmos);
-
+    output_cosmic_string_analytics(parameters.path+"./Cosmic_Strings/", cosmos);
+    exit(0);
+    
     //=======================================================================================
     //
     // all default modes for heating and photon injection rate problems. This is

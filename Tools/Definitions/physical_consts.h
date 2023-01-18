@@ -48,6 +48,8 @@ const double const_e       = 1.602176487e-12;     // erg/V | NIST 2008, error 2.
 
 const double const_h       = 6.62606896e-27;      // erg sec | NIST 2008, error 5.0e-8, old: 6.62606876e-27;
 const double const_hbar    = 1.054571628e-27;     // erg sec | NIST 2008, error 5.0e-8, old: h/(2.0*PI);
+const double const_h_GeV   =const_h/const_e/1.0e+9;
+const double const_hbar_GeV=const_hbar/const_e/1.0e+9;
 
 //-------------------------------------------------------------------------------------------------------
 // graviational constant
