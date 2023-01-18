@@ -211,44 +211,44 @@ double compute_heating_term_ff_heat_dec_Drho_rho_g_dt(double z, const vars_PDE_d
 // cosmic string injection (heating mode = 9)
 //
 //==================================================================================================
-void add_photon_injection_cosmic_string(double z, const vars_PDE_def &V, vector<double> &Di)
-{
-    double ft = -V.inputs.initial.fcs/V.Hz;      // timing
+//void add_photon_injection_cosmic_string(double z, const vars_PDE_def &V, vector<double> &Di)
+//{
+//    double ft = -V.inputs.initial.fcs/V.Hz;      // timing
 
-    double Gamma_string;
+//    double Gamma_string;
 
-    double NewtonG = 1.0e-38                     // Defining Newton's gravitational constant in GeV^-2 (is this necessary?)
+//    double NewtonG = 1.0e-38                     // Defining Newton's gravitational constant in GeV^-2 (is this necessary?)
 
-    double Gmu = V.inputs.initial.Gmu;
-    double cur = V.inputs.initial.cur;
-    double kap = V.inputs.initial.kap;
+//    double Gmu = V.inputs.initial.Gmu;
+//    double cur = V.inputs.initial.cur;
+//    double kap = V.inputs.initial.kap;
 
-    double Gamma_grav = 100;                     // Loop decay constants
-    double Gamma_em = 10;
+//    double Gamma_grav = 100;                     // Loop decay constants
+//    double Gamma_em = 10;
 
-    double Istar = (Gamma_grav/Gamma_em) * pow(Gmu, 1.5) * pow(NewtonG, -0.5)   // Critical current in GeV (still need to define G)
+//    double Istar = (Gamma_grav/Gamma_em) * pow(Gmu, 1.5) * pow(NewtonG, -0.5)   // Critical current in GeV (still need to define G)
 
-    if(cur>=Istar) Gamma_string = Gamma_grav * (cur/Istar);               // Setting loop decay channel
+//    if(cur>=Istar) Gamma_string = Gamma_grav * (cur/Istar);               // Setting loop decay channel
 
-    if(cur<<Istar) Gamma_string = Gamma_grav;
-
-
-    double AinjRad= V.dt_dz * pow(PI, 1.5) * kap * ; // to do still... 
+//    if(cur<<Istar) Gamma_string = Gamma_grav;
 
 
-#ifdef OPENMP_ACTIVATED_DEFPDE
-#pragma omp parallel for default(shared)
-#endif
-    for(int k=0; k<V.nx; k++)
-    {
-        double x=V.x[k];
-        double ndotx=pow(x, -3.667); // spectrum
+//    double AinjRad= V.dt_dz * pow(PI, 1.5) * kap * ; // to do still...
 
-        Di[k]+= ft * ndotx;
-    }
 
-    return;
-}
+//#ifdef OPENMP_ACTIVATED_DEFPDE
+//#pragma omp parallel for default(shared)
+//#endif
+//    for(int k=0; k<V.nx; k++)
+//    {
+//        double x=V.x[k];
+//        double ndotx=pow(x, -3.667); // spectrum
+
+//        Di[k]+= ft * ndotx;
+//    }
+
+//    return;
+//}
 
 //==================================================================================================
 // Heating terms for cosmic string injection
