@@ -150,7 +150,8 @@ OBJSDEV = $(TOOLS_DIR)/Simple_routines/File.o \
        $(TOOLS_DIR)/Bremsstrahlung/Gaunt_factors.o \
 	   $(TOOLS_DIR)/Global_21cm_modelling/parameters_21cm_modelling.o \
 	   $(TOOLS_DIR)/Global_21cm_modelling/solution_21cm_modelling.o \
-	   $(TOOLS_DIR)/Global_21cm_modelling/custom_21cm_reionization.o
+	   $(TOOLS_DIR)/Global_21cm_modelling/custom_21cm_reionization.o \
+       $(TOOLS_DIR)/Xe_PCA/Eigenmode_functions.o
 
 OBJSPDE = ./Thermalization_Module/Solution_handling.o ./Thermalization_Module/Solve_PDE.o \
         ./Thermalization_Module/define_PDE.o \
@@ -271,6 +272,7 @@ INC_PATH = -I$(TOOLS_DIR)/Definitions \
        -I$(TOOLS_DIR)/Compton_Kernel \
        -I$(TOOLS_DIR)/Bremsstrahlung \
        -I$(TOOLS_DIR)/Global_21cm_modelling \
+       -I$(TOOLS_DIR)/Xe_PCA \
        $(CS_INC_PATH) \
        -I./Thermalization_Module \
        -I./Thermalization_Module/Thermalization_Tools \

@@ -190,9 +190,9 @@ class py_Results{
 
 public:
 
-    //###############################################################
+    //==============================================================================================
     // Variables of interest
-    //###############################################################
+    //==============================================================================================
 
     vector<double> z; //Redshifts
 
@@ -223,7 +223,6 @@ public:
         Xe.push_back(V.Xe); XHI.push_back(V.XHI); XHII.push_back(V.Xp); 
         XHeI.push_back(V.XHeI); XHeII.push_back(V.XHeII); XHeIII.push_back(V.XHeIII);
     }
-
 };
 
 //==================================================================================================
@@ -248,7 +247,7 @@ struct Results_Data
     double JrhoN;        // distortion visibility based on final difference between photon energy and number
     double Tg_Tz, Te_Tg;
 
-    py_Results pyRes; //JDMOD: See above for class definition
+    py_Results pyRes;    //JDMOD: See above for class definition
 
     Results_Data()
     {

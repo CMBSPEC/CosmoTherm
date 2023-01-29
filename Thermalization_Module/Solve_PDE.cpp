@@ -55,6 +55,7 @@
 #include "Greens_function_nu.h"
 #include "Solve_PDE.h"
 #include "Solution_handling.h"
+#include "Eigenmode_functions.hpp"
 
 //==================================================================================================
 // for atomic source term
@@ -544,6 +545,9 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     //output_special_functions(cosm, pa, add);  // [JC: defined in "./Solve_PDE_outputs.cpp"]
     //output_t_stim("./", cosm);                // stimulated decay lifetime relation [JC]
 
+    Xe_PCA_basis XePCA;
+    exit(1);
+    
     //==============================================================================================
     // locally used variables (for conveniences)
     //==============================================================================================
@@ -839,9 +843,9 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
                              ARD[k].ASD.V, SSD, RP, ARD[k].SI,
                              all_outputs[k].path, all_outputs[k].exten);
 
-        //==============================================================================================
+        //================================================================================
         // JDMOD: Pass on any desired results to pyRes within Results_Data
-        //==============================================================================================
+        //================================================================================
         for(int k=0; k<nSols; k++)
         {
             if(results[k].pyRes.x.empty()) results[k].pyRes.init_xarr(ARD[k].ASD.V.x);
