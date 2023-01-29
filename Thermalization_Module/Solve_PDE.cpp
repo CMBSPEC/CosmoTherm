@@ -544,9 +544,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     //string pa=inp_SPDE.path, add=".dat";
     //output_special_functions(cosm, pa, add);  // [JC: defined in "./Solve_PDE_outputs.cpp"]
     //output_t_stim("./", cosm);                // stimulated decay lifetime relation [JC]
-
-    Xe_PCA_basis XePCA;
-    exit(1);
+    //Xe_PCA_basis XePCA;                       // this is not working yet... [JC]
     
     //==============================================================================================
     // locally used variables (for conveniences)
