@@ -164,7 +164,7 @@ void add_soft_photon_emission_decay(double z, const vars_PDE_def &V, vector<doub
     double f_dec = V.inputs.derived.finj;
     double eps_soft = V.inputs.initial.eps_soft;
 
-    double Ainj = V.dt_dz * f_dec * Gamma_dec * exp(-Gamma_dec*V.t_dec) * xav;
+    double Ainj = V.dt_dz * f_dec * Gamma_dec * exp(-Gamma_dec*V.t_dec) * xav*G31_Int_pl;
 
 #ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)
@@ -172,7 +172,10 @@ void add_soft_photon_emission_decay(double z, const vars_PDE_def &V, vector<doub
     for(int k=0; k<V.nx; k++)
     {
         double x=V.x[k];
-        Di[k]+= (Ainj/xav) * eps_soft * exp(-x/xav)/ pow(x, 3);
+        //Di[k]+= (Ainj/xav) * eps_soft * exp(-x/xav)/ pow(x, 3);
+        
+        Di[k]+= (Ainj/(2.218*pow(xav,0.4))) * eps_soft * pow(x,-0.6) * exp(-x/xav)/ pow(x, 3);             /*synchrotron spectrum*/
+        
     }
 
     return;

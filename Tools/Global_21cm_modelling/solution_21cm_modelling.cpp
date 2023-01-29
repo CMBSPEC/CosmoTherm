@@ -363,16 +363,17 @@ double distortion_temp(double z, vars_PDE_def &V)
    // double T0=2.726;
    // double xi=(1.4/56.75)/(1.0+z);
     int j=0;
-
+    double xi=(1.4/56.75)/(1.0+z);
+    
     for(int i=0;i<V.nx;i++)
     {
        double x=V.x[i];
-       double xi=(1.4/56.75)/(1.0+z);
        if(x<xi) j=i;
        else break;
     }
   
-    double y=V.Dnx[j];
+//    double y=V.Dnx[j];
+    double y=V.Dnx[j]+((V.Dnx[j+1]-V.Dnx[j])/(V.x[j+1]-V.x[j]))*(xi-V.x[j]);
     double npl_x=nbb_func(V.x[j]);
 
    // double fac=2.0*const_h/const_cl/const_cl/pow(const_h_kb/T0, 3)*1.0e+26/1.0e+3; // ~ 2.701e+8
@@ -405,13 +406,13 @@ void Global21cmSignal::advance_solution(double z, vars_PDE_def &V)
     za.push_back(z);
 
     //Extending TR and TM arrays
-    double TR = V.Get_Tz();
-    TRa.push_back(TR);
+   // double TR = V.Get_Tz();
+   // TRa.push_back(TR);
     double TM = V.Get_Te();
     TMa.push_back(TM);
     double dist_temp=0.0;
 
-    if(z<50.0)
+    if(z<1000.0)
     {
         dist_temp=distortion_temp(z,V);
         //dista.push_back(dist_temp);
@@ -423,11 +424,13 @@ void Global21cmSignal::advance_solution(double z, vars_PDE_def &V)
     double Ne = V.Get_Ne();
     double Np = V.Get_Np();
     double NHI = V.Get_NHI();
+    double TR = V.Get_Tz()*(1.0+dist_temp);
+    TRa.push_back(TR);
     double TS = evaluate_TS(z, TR, TM, Ne, Np, NHI);
     TSa.push_back(TS);
 
     //Calculating Tb
-    double dTb = evaluate_dTb(z, TS, TR, NHI, dist_temp);
+    double dTb = evaluate_dTb(z, TS, TR, NHI, 0.0);
     dTba.push_back(dTb);
 
     //Extending fractional density arrays
@@ -453,10 +456,14 @@ void Global21cmSignal::save_results(ofstream &ofile)
     ofile << "# z | TR [K] | TM [K] | TS [K] | dTb [mK] | xe | xHI | xHII | xHeI | xHeII | xHeIII " << endl;
     ofile << "####################################################################################" << endl;
     for(int i=0; i<(int)za.size(); i++)
+    {
+        if(za[i]<200.0)
+        {
         ofile << za[i] << " " << TRa[i] << " " << TMa[i] << " " << TSa[i] << " " << dTba[i] << " "
               << xe[i] << " " << xHI[i] << " " << xHII[i] << " " << xHeI[i] << " " << xHeII[i] << " "
               << xHeIII[i] << " " << endl;
-    
+        }
+    }
     return;
 }
 
