@@ -211,44 +211,117 @@ double compute_heating_term_ff_heat_dec_Drho_rho_g_dt(double z, const vars_PDE_d
 // cosmic string injection (heating mode = 9)
 //
 //==================================================================================================
-//void add_photon_injection_cosmic_string(double z, const vars_PDE_def &V, vector<double> &Di)
-//{
-//    double ft = -V.inputs.initial.fcs/V.Hz;      // timing
+double photon_emission_spectrum_cosmic_string(double x, double TCMB_GeV, double omega_c)
+{
+    double omega     = x*TCMB_GeV;     // Defining omega from dim-less x
+    double domega_dx = TCMB_GeV;
+    double r         = omega/omega_c;  // Ratio to make code look cleaner
 
-//    double Gamma_string;
+    double Finf = 0.623192;            // F_{inf} == \Gamma(7/6)*\Gamma(7/3)/\sqrt(pi)
+    double cs_spectrum = Finf*pow(omega, -11.0/3.0)/( 1.0+pow(r, 7.0/6.0) );
 
-//    double NewtonG = 1.0e-38                     // Defining Newton's gravitational constant in GeV^-2 (is this necessary?)
+    return domega_dx*cs_spectrum ;
+}
 
-//    double Gmu = V.inputs.initial.Gmu;
-//    double cur = V.inputs.initial.cur;
-//    double kap = V.inputs.initial.kap;
+double photon_emission_spectrum_cosmic_string_II(double x, double TCMB_GeV, double omega_c)
+{
+    double omega     = x*TCMB_GeV;     // Defining omega from dim-less x
+    double domega_dx = TCMB_GeV;
+    double r         = omega/omega_c;  // Ratio to make code look cleaner
 
-//    double Gamma_grav = 100;                     // Loop decay constants
-//    double Gamma_em = 10;
+    // Numerical factors
+    double Finf = 0.623192;            // F_{inf} == \Gamma(7/6)*\Gamma(7/3)/\sqrt(pi)
+    double af = 0.9044;                // Fitting parameters for hypergeo approximation
+    double bf = 0.9871;
+    double gf = 0.0164;
 
-//    double Istar = (Gamma_grav/Gamma_em) * pow(Gmu, 1.5) * pow(NewtonG, -0.5)   // Critical current in GeV (still need to define G)
+    double cs_spectrum = Finf*pow(omega, -11.0/3.0)/( 1.0+pow( af*r, (7.0/6.0)*bf + gf*log(r) ) );
 
-//    if(cur>=Istar) Gamma_string = Gamma_grav * (cur/Istar);               // Setting loop decay channel
+    return domega_dx*cs_spectrum ;
+}
 
-//    if(cur<<Istar) Gamma_string = Gamma_grav;
+//==================================================================================================
+struct Data_cosmic_string
+{
+    double conversion, TCMB_GeV, omega_c;
+};
+
+Data_cosmic_string Normalization_of_dn_x_dz_CS(double z, const vars_PDE_def &V)
+{
+  // Redshift dependent quantities in natural units
+  double tcos = V.cosm->t(z)/const_hbar_GeV;        // Gets cosmic time in units of GeV^{-1}
+  double TCMB_GeV = V.cosm->Get_T_CMB_eV(z)/1.0e+9; // Gets temperature in GeV
+
+  double dt_dz_GeV=V.cosm->dt_dz(z)/const_hbar_GeV;
+
+  // This gives me the input from my parameters file
+  double cs_alpha = V.inputs.initial.cs_alpha;
+  double gamma_gamma = V.inputs.initial.gamma_gamma;
 
 
-//    double AinjRad= V.dt_dz * pow(PI, 1.5) * kap * ; // to do still...
+  double omega_c = V.inputs.derived.omega_c_coef / tcos;
 
 
-//#ifdef OPENMP_ACTIVATED_DEFPDE
-//#pragma omp parallel for default(shared)
-//#endif
-//    for(int k=0; k<V.nx; k++)
-//    {
-//        double x=V.x[k];
-//        double ndotx=pow(x, -3.667); // spectrum
+  double NCoef = cs_alpha*gamma_gamma*PI2/3.0*pow(tcos, -8.0/3.0);     // Numerical coefficient to spectrum with time component
+  double ParamCoef = V.inputs.derived.zeta_rho_CS * V.inputs.derived.zeta_N_CS;  // Parameter dependence on the emission spectrum (also a coefficient)
 
-//        Di[k]+= ft * ndotx;
-//    }
 
-//    return;
-//}
+
+  Data_cosmic_string r={NCoef * ParamCoef * dt_dz_GeV, TCMB_GeV, omega_c};
+
+  return r;
+}
+
+//==================================================================================================
+// Number injection code
+//==================================================================================================
+void add_photon_injection_cosmic_string(double z, const vars_PDE_def &V, vector<double> &Di)
+{
+    Data_cosmic_string D=Normalization_of_dn_x_dz_CS(z, V);
+
+#ifdef OPENMP_ACTIVATED_DEFPDE
+#pragma omp parallel for default(shared)
+#endif
+    for(int k=0; k<V.nx; k++)
+    {
+        double x=V.x[k];
+
+        // Spectrum
+        Di[k]+= D.conversion*photon_emission_spectrum_cosmic_string(x, D.TCMB_GeV, D.omega_c);
+    }
+
+    return;
+}
+
+//====================================================================================================================
+struct Data_for_Integral_CS
+{
+    double TCMB_GeV, omega_c;
+};
+
+double drho_emission_spectrum_cosmic_string(double lx, void *p)
+{
+  double x=exp(lx);
+  Data_cosmic_string *D =(Data_cosmic_string *) p;
+
+  return pow(x, 4)*photon_emission_spectrum_cosmic_string(x, D->TCMB_GeV, D->omega_c);
+}
+
+//====================================================================================================================
+double compute_Drho_rho_cosmic_string(const vars_PDE_def &V, double z, double xmin)
+{
+    Data_cosmic_string D=Normalization_of_dn_x_dz_CS(z, V);
+
+    double xmax=1.0e+3*D.omega_c/D.TCMB_GeV;
+    double lxmin=log(xmin), lxmax=log(xmax);
+    double epsrel=1.0e-8, epsabs=1.0e-60, r=0.0;
+
+    r=Integrate_using_Patterson_adaptive(lxmin, lxmax, epsrel, epsabs, drho_emission_spectrum_cosmic_string, &D);
+
+    //cout << xmin << " " << xmax << " " << r << endl;
+
+    return r*D.conversion/G31_Int_pl;
+}
 
 //==================================================================================================
 // Heating terms for cosmic string injection
@@ -256,7 +329,7 @@ double compute_heating_term_ff_heat_dec_Drho_rho_g_dt(double z, const vars_PDE_d
 double compute_heating_term_cosmic_string_Drho_rho_g_dt_tot(double z, const vars_PDE_def &V)
 {
     // analytic integral Drho/rho
-    double Drho_rho_g_dt = 0.0;
+    double Drho_rho_g_dt = compute_Drho_rho_cosmic_string(V, z, 1.0e+1) / V.cosm->dt_dz(z);
 
     return Drho_rho_g_dt;
 }
@@ -264,7 +337,7 @@ double compute_heating_term_cosmic_string_Drho_rho_g_dt_tot(double z, const vars
 double compute_heating_term_cosmic_string_Drho_rho_g_dt(double z, const vars_PDE_def &V)
 {
     // analytic integral Drho/rho
-    double Drho_rho_g_dt = 0.0;
+    double Drho_rho_g_dt = compute_Drho_rho_cosmic_string(V, z, 150.0) / V.cosm->dt_dz(z);
 
     return Drho_rho_g_dt;
 }

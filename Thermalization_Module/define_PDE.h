@@ -123,8 +123,14 @@ struct initial_def_PDE_vars
     double f_dec, x_dec, Gamma_dec, sig_dec, eps;
 
     // Cosmic string parameters
-    double fcs;
-    
+    double def_cs_injection;
+
+    double Gmu;
+    double cur;
+    double cs_alpha;
+    double gamma_grav;
+    double gamma_gamma;
+
     //==================================================================================
     // default values set through constructor. This will do adiabatic heating case
     //==================================================================================
@@ -164,7 +170,12 @@ struct initial_def_PDE_vars
         pi_energy_norm = 0;
         pi_stim = 0;
         //
-        fcs=0.0;
+        def_cs_injection=0.0;
+        Gmu=0.0;
+        cur=0.0;
+        cs_alpha=0.0;
+        gamma_grav=0.0;
+        gamma_gamma=0.0;
     }
 
     //==================================================================================
@@ -210,7 +221,12 @@ struct initial_def_PDE_vars
         str << " Gamma_dec = " << Gamma_dec << " sig_dec = " << sig_dec << endl;
         str << " pi_energy_norm = " << pi_energy_norm << " pi_stim = " << pi_stim << endl;
         //==============================================================================
-        str << " cosmic-string: fcs = " << fcs << endl;
+        str << " cosmic-string: module active = " << def_cs_injection << endl;
+        str << " cosmic-string: Gmu = " << Gmu << endl;
+        str << " cosmic-string: cur = " << cur << endl;
+        str << " cosmic-string: cs_alpha = " << cs_alpha << endl;
+        str << " cosmic-string: gamma_grav = " << gamma_grav << endl;
+        str << " cosmic-string: gamma_gamma = " << gamma_gamma << endl;
         //==============================================================================
         str << endl;
     }
@@ -246,6 +262,13 @@ struct derived_def_PDE_vars
     int mem_DH_H, mem_tz; // spline interpolation memory index (if set)
     double zu, zl;
 
+    // Cosmic string derived params
+    double zeta_rho_CS;
+    double zeta_N_CS;
+    double gamma_tot;
+    double crit_cur;
+    double omega_c_coef;
+
     RecPars RF_Settings;
 
     //================================================================================
@@ -263,6 +286,12 @@ struct derived_def_PDE_vars
         Dlnrho_finj1=1.0;
         mem_DH_H=mem_tz=-19;
         zu=zl=-1.0;
+
+        zeta_rho_CS=0.0;
+        zeta_N_CS=0.0;
+        gamma_tot=0.0;
+        crit_cur=0.0;
+        omega_c_coef=0.0;
     }
 
     //================================================================================
@@ -279,6 +308,9 @@ struct derived_def_PDE_vars
         str << " finj = " << finj << " f_dm = " << f_dm << endl;
         str << " Dlnrho_finj1 = " << Dlnrho_finj1 << endl;
         str << " x_crit= " << x_crit << " z_crit= " << z_crit << endl;
+        str << " zeta_rho_CS= " << zeta_rho_CS << " zeta_N_CS= " << zeta_N_CS << endl;
+        str << " gamma_tot= " << gamma_tot << " crit_cur= " << crit_cur << endl;
+        str << " omega_c_coef= " << omega_c_coef << endl;
         RF_Settings.create_sstring(str);
         str << endl;
     }
@@ -906,7 +938,7 @@ struct Solver_data_setup
     void prepare_Msc(double Themin, double Themax, const vector<double> &Int_wi)
     {
         return;
-//        
+//
 //        if(kernel!="exact-Msc") return;
 //
 //        cout << " prepare_Msc : setting up scattering matrix representation. " << endl;

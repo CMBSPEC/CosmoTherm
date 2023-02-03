@@ -494,8 +494,8 @@ int main(int narg, char *args[])
     //output_Regimes_Fig_z(parameters.path+"Regimes_x"+parameters.addname, 1.0e-8, 1.0e+10, cosmos);
     //output_Regimes_Fig_cool(parameters.path+"Regimes_cool"+parameters.addname, 0.0009, 2.0e+6, cosmos);
     output_cosmic_string_analytics(parameters.path+"./Cosmic_Strings/", cosmos);
-    exit(0);
-    
+    //exit(0);
+
     //=======================================================================================
     //
     // all default modes for heating and photon injection rate problems. This is
@@ -954,14 +954,14 @@ int main(int narg, char *args[])
 //                  << T_vec0[ik] << " "
 //                  << T_vec1[ik] << " "
 //                  << T_vec2[ik] << endl;
- 
+
         ofstream ofile("./frequency_hierarchy_module/Heating_ell_"+int_to_string(ell)+"-nopol.dat");
         ofile.precision(16);
 
         ofile << "# " << nkT << " ";
         for(int ikT=0; ikT<nkT; ikT++) ofile << kTvals[ikT] << " ";
         ofile << endl;
-            
+
         for(int iz=0; HH.Get_z(iz)<=1.0e+7 && iz<HH.Get_nz(); iz+=1)
         {
             double z=HH.Get_z(iz);
@@ -993,10 +993,10 @@ int main(int narg, char *args[])
 
 /*
         Heater_mixing HH(0.01);
-        
+
         ofstream ofile("./test.dat");
         ofile.precision(16);
-    
+
         vector<double> kvals;
         int nk=300, iz=800;
         init_xarr(0.01, 99.0, kvals, nk, 1, 0);
@@ -1010,7 +1010,7 @@ int main(int narg, char *args[])
         }
 
         ofile.close();
-        
+
         cout << HH.kt_integral(iz, 0.001, 2) << endl;
         exit(1);
 */

@@ -101,7 +101,7 @@ void set_startup_data(string filename,
 
         //JDMOD: Added 21cm reionization model output
         if(vars_C.Rec.reion_model==3 || vars_C.Rec.reion_model==4)
-            cout << " Reionization model: " << vars_C.Rec.reion_model 
+            cout << " Reionization model: " << vars_C.Rec.reion_model
                 << ", f_star = " << inp.P21cm.f_star
                 << ", N_ion = " << inp.P21cm.N_ion
                 << ", f_esc = " << inp.P21cm.f_esc
@@ -451,7 +451,7 @@ void read_startup_data_parser(string filename,
          inp.SPDE_pars.solver=="exact" ||
          inp.SPDE_pars.solver=="exact-Msc") )
         throw_error("read_startup_data_parser", "solver selection not available", 1);
-    
+
     parser_read(pfc, "solver setup", sval, found, show_params);
     if(found) inp.SPDE_pars.setup=sval;
     if(!(inp.SPDE_pars.setup=="single" ||
@@ -587,7 +587,7 @@ void read_startup_data_parser(string filename,
             parser_read(pfc, "fractional DN/N around xinj", dval, found, show_params);
             if(found) inp.SPDE_pars.def_PDE_vars.DN_N=dval;
         }
-        
+
         //-----------------------------------------------------------------------------------------
         // free-free+heat problem setup
         //-----------------------------------------------------------------------------------------
@@ -598,13 +598,13 @@ void read_startup_data_parser(string filename,
 
             parser_read(pfc, "free-free: Drho_rho", dval, found, show_params);
             if(found) inp.SPDE_pars.def_PDE_vars.Drho_rho=dval;
-            
+
             parser_read(pfc, "free-free: Gamma_dec", dval, found, show_params);
             if(found) inp.SPDE_pars.def_PDE_vars.Gamma_dec=dval;
 
             parser_read(pfc, "free-free: eps_soft", dval, found, show_params);
             if(found) inp.SPDE_pars.def_PDE_vars.eps_soft=dval;
-            
+
         }
 
         //-----------------------------------------------------------------------------------------
@@ -612,8 +612,23 @@ void read_startup_data_parser(string filename,
         //-----------------------------------------------------------------------------------------
         if(inp.SPDE_pars.def_PDE_vars.heating_mode==9)
         {
-            parser_read(pfc, "cosmic-string: fcs", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.fcs=dval;
+            parser_read(pfc, "include-cosmic-string-injection", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.def_cs_injection=dval;
+
+            parser_read(pfc, "cosmic-string: Gmu", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.Gmu=dval;
+
+            parser_read(pfc, "cosmic-string: cur", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.cur=dval;
+
+            parser_read(pfc, "cosmic-string: cs_alpha", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.cs_alpha=dval;
+
+            parser_read(pfc, "cosmic-string: gamma_grav", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.gamma_grav=dval;
+
+            parser_read(pfc, "cosmic-string: gamma_gamma", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.gamma_gamma=dval;
         }
     }
 

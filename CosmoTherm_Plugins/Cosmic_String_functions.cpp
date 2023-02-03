@@ -39,13 +39,14 @@ void output_cosmic_string_analytics(string path, Cosmos &cosm)
 
 
         // here G21_Int_pl == 2 \zeta(3)
-        double Nnorm = 1.0e+9;      // == I^2/(Gamma Gmu)^(7/6) (whats a good value?)
-        double NGammaApprox = 0.623192;   // == \Gamma(7/6)*\Gamma(7/3)/\sqrt(pi)
+        double Nnorm = 1.0e+8;      // == I*Gamma^{1/3}/Gmu^{1/6} (whats a good value?)
+        // Note: Nnorm and norm are both normalized to I == 1.2 10^5 GeV and Gmu = 1.5 10^-11
+        double NGammaApprox = 0.843876;   // == \Gamma(2/3)*\Gamma(7/6)*\Gamma(7/3)/\sqrt(pi)
         double Ncmb_0 = pow(TCMB_GeV, 3)*G21_Int_pl/PI2;
         double xmin = 8.6e-3*pow((1.0+z)/2.0e+6, 0.5)*pow(1.0+pow((1.0+z)/3.8e+5, -2.344), 0.5);
 
-        double Ncoefficient = (1.0/2.0)*NGammaApprox*alpha_cs*Gamma_gamma*pow(TCMB_GeV, -2.0/3.0)*pow(Ncmb_0, -1.0);
-        double Ndot_NCMB =- Nnorm * Ncoefficient * pow(xmin, -2.0/3.0) * pow(tcos/const_hbar_GeV, -8.0/3.0) * pow(1.0+z, -2.0/3.0) * dt_dz_GeV * pow((1.0+z), -3.0);
+        double Ncoefficient = (1.0/3.0)*NGammaApprox*alpha_cs*Gamma_gamma*pow(TCMB_GeV, -2.0/3.0)*pow(Ncmb_0, -1.0);
+        double Ndot_NCMB =- norm*Nnorm * Ncoefficient * pow(xmin, -2.0/3.0) * pow(tcos/const_hbar_GeV, -8.0/3.0) * pow(1.0+z, -2.0/3.0) * dt_dz_GeV * pow((1.0+z), -3.0);
 
         if(z<=z_eq)
         {

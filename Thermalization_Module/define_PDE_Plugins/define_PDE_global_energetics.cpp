@@ -12,7 +12,7 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col, void *p)
     vars_PDE_def &DEF=*(vars_PDE_def *)p;
 
     f[0]=f[1]=f[2]=f[3]=f[4]=f[5]=0.0;
-        
+
     double zn= *z, z3=pow(1.0+zn, 3), z4=pow(1.0+zn, 4);
 
     double Drho_g=y[1]*z4; // y[1]==a^4 Drho_g
@@ -23,6 +23,10 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col, void *p)
 
     double rho_g=compute_rho_g(DEF.Tg)+Drho_g;
     double dz_dt=-DEF.Hz*(1.0+zn);
+
+    cout << 1.0e+5*compute_Drho_rho_cosmic_string(DEF, 1.0e+5, 1.0e-4) << endl;
+    cout << 1.0e+6*compute_Drho_rho_cosmic_string(DEF, 1.0e+6, 1.0e-4) << endl;
+    exit(1);
 
     //==============================================================================================
     // parameters for decaying particle solutions with stimulated decay if activated [BB, JC]
@@ -41,15 +45,15 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col, void *p)
 
         f[0]+=-Qdot*DEF.CV*DEF.Th_g/z3;
         f[2]+= Qdot;
-        
+
         //==========================================================================================
         // Compton term
         //==========================================================================================
         double Ge=-4.0*rho_g*DEF.dtau_C_dt*DEF.Th_g*Drho;
-        
+
         f[1]+=-Ge/z4;
         f[2]+= Ge/(DEF.CV*DEF.Th_g);
-        
+
         //==========================================================================================
         // Hubble term
         //==========================================================================================
@@ -58,13 +62,13 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col, void *p)
         //==========================================================================================
         // convert to redshift
         //==========================================================================================
-        for(int i=0; i<3; i++) f[i]/=dz_dt;        
+        for(int i=0; i<3; i++) f[i]/=dz_dt;
 
         //==========================================================================================
         // heating from the dissipation of acoustic modes (already dQ/dz except for sign!!!)
         //==========================================================================================
         double Sav=source_Sac_ptr(zn);
-        f[1]+=-4.0*rho_g*Sav/z4;        
+        f[1]+=-4.0*rho_g*Sav/z4;
 
         //==========================================================================================
         // decaying particle solutions (this is done at background level)
@@ -89,7 +93,7 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col, void *p)
             //======================================================================================
             double dGe_dy_g=-4.0*z4*DEF.dtau_C_dt*DEF.Th_g*Drho;
             double dGe_H_drho_g=dGe_dy_g/dz_dt;
-            
+
             f[1]+=-dGe_H_drho_g/z4;
             f[2]+= dGe_H_drho_g/(DEF.CV*DEF.Th_g);
 
@@ -99,17 +103,17 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col, void *p)
             double Sav=source_Sac_ptr(zn);
             f[1]+=-4.0*Drho_g*Sav/z4;
         }
-        
+
         else if(col==2)
         {
             //======================================================================================
             // Compton term
             //======================================================================================
             double dGe_drho_e=-4.0*rho_g*DEF.dtau_C_dt*DEF.Th_g;
-            
+
             f[1]+=-dGe_drho_e/z4;
             f[2]+= dGe_drho_e/(DEF.CV*DEF.Th_g);
-            
+
             //======================================================================================
             // Hubble term
             //======================================================================================
@@ -118,7 +122,7 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col, void *p)
             //======================================================================================
             // convert to redshift
             //======================================================================================
-            for(int i=0; i<3; i++) f[i]/=dz_dt;        
+            for(int i=0; i<3; i++) f[i]/=dz_dt;
         }
 
         else if(col==3)

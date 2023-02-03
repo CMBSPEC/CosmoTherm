@@ -129,7 +129,8 @@ int choose_setup(string sel,
                  string print_sel, bool T_shift)
 {
     int nSols=0;
-    
+    //T_shift=0;
+
     //----------------------------------------------------------------------------------------------
     // comparison of PDE treatments
     //----------------------------------------------------------------------------------------------
@@ -150,7 +151,7 @@ int choose_setup(string sel,
     // setup single case run
     //----------------------------------------------------------------------------------------------
     else if(sel=="single") nSols=single_case(ARD, sol_mode, print_sel, T_shift);
-    
+
     else throw_error("choose_setup", "solver setup not defined", 4);
 
     return nSols;
