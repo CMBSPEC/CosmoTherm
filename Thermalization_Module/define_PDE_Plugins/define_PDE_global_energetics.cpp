@@ -24,8 +24,16 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col, void *p)
     double rho_g=compute_rho_g(DEF.Tg)+Drho_g;
     double dz_dt=-DEF.Hz*(1.0+zn);
 
-    cout << 1.0e+5*compute_Drho_rho_cosmic_string(DEF, 1.0e+5, 1.0e-4) << endl;
-    cout << 1.0e+6*compute_Drho_rho_cosmic_string(DEF, 1.0e+6, 1.0e-4) << endl;
+    // Third argument here is ymin = omega / omega_c. Not sure what good value to use
+    cout << 1.0e+2*dimLess_compute_Drho_rho_cosmic_string(DEF, 1.0e+2, 1.0e-10) << endl;
+    cout << 1.0e+3*dimLess_compute_Drho_rho_cosmic_string(DEF, 1.0e+3, 1.0e-10) << endl;
+    cout << 1.0e+4*dimLess_compute_Drho_rho_cosmic_string(DEF, 1.0e+4, 1.0e-10) << endl;
+    cout << 1.0e+5*dimLess_compute_Drho_rho_cosmic_string(DEF, 1.0e+5, 1.0e-10) << endl;
+    cout << 1.0e+6*dimLess_compute_Drho_rho_cosmic_string(DEF, 1.0e+6, 1.0e-10) << endl;
+
+    cout << 3*1.0e+3*dimLess_compute_Drho_rho_cosmic_string(DEF, 4*1.0e+3, 1.0e-10) << endl; 
+
+    //cout << 1.0e+6*compute_Drho_rho_cosmic_string(DEF, 1.0e+6, 1.0e-4) << endl;
     exit(1);
 
     //==============================================================================================
