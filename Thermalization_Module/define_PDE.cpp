@@ -369,6 +369,41 @@ void compute_boundary_condition_inner_y1(const vars_PDE_def &DEF,
     return;
 }
 
+//==============================================================================================
+//
+// set boundary condition [they are always required and only affect f[0] and f[nx-1]
+//
+//==============================================================================================
+void compute_boundary_condition_switch(double z, const vars_PDE_def &DEF,
+                                       double *f, int nx, int col)
+{
+    const define_PDE_runflags &runflags=DEF.runflags;
+    const initial_def_PDE_vars &iV=DEF.inputs.initial;
+
+    int l_bound_D=0;    // 0: n=ne; 1: Flux condition, 2: derivative-extrapolation
+    int u_bound_D=1;    // 0: n=ne; 1: Flux condition, 2: derivative-extrapolation
+    
+    //if(!iV.include_photon_injection_decay)
+    u_bound_D=(z<1200.0 && runflags.derivative_extrapolation ? 2 : u_bound_D);
+    //u_bound_D=(iV.x_dec/(1.0+z)<DEF.x.back() ? 1 : 3);
+    if(iV.include_photon_injection_decay && DEF.x.back()>500.0) u_bound_D=3;
+    double y_up=1.0e-300;
+    // late time evolution of lower boundary
+    if(z<1.0e+3) l_bound_D=2;
+    
+    if(l_bound_D==0) compute_boundary_condition_BB_Te(DEF, DEF.Dnx, 0, f, col);
+    else if(l_bound_D==1) compute_boundary_condition_Flux(DEF, DEF.Dnx, 0, f, col);
+    else if(l_bound_D==2) compute_boundary_condition_derivative_extrapol_low(DEF, DEF.Dnx, f, col);
+    else if(l_bound_D==3) compute_boundary_condition_inner_y1(DEF, DEF.Dnx, f, col);
+    else throw_error("PDE_CODE_def", "lower boundary condition invalid", -1);
+    
+    if(u_bound_D==0) compute_boundary_condition_BB_Te(DEF, DEF.Dnx, nx-1, f, col);
+    else if(u_bound_D==1) compute_boundary_condition_Flux(DEF, DEF.Dnx, nx-1, f, col);
+    else if(u_bound_D==2) compute_boundary_condition_derivative_extrapol_up(DEF, DEF.Dnx, f, col);
+    else if(u_bound_D==3) compute_boundary_condition_value(DEF, DEF.Dnx, y_up, f, col);
+    else throw_error("PDE_CODE_def", "upper boundary condition invalid", -1);
+}
+
 //==================================================================================================
 //
 // Define PDE for thermalization problem
@@ -448,18 +483,7 @@ void def_thermalization(double z, vars_PDE_def &DEF)
     // matter-photon emission processes [separate info used to compute heating integrals]
     //==============================================================================================
     def_thermalization_matter_emission(z, DEF, DEF.Cem, DEF.Dem);
-/*
-    //----------------------------------------------------------------------------------------------
-    // add matter-photon emission processes back TODO: tidy
-    //----------------------------------------------------------------------------------------------
-    for(int k=0; k<DEF.nx; k++)
-    {
-        DEF.PDE_D.Ai[k]=DEF.Asc[k];
-        DEF.PDE_D.Bi[k]=DEF.Bsc[k];
-        DEF.PDE_D.Ci[k]=DEF.Csc[k]+DEF.Cem[k];
-        DEF.PDE_D.Di[k]=DEF.Dsc[k]+DEF.Dem[k];
-    }
-*/
+
     return;
 }
 
@@ -826,33 +850,7 @@ void fcn_jac_electron_scattering_PDE(double z,
     // choose which type of boundary condition
     //
     //==============================================================================================
-    int l_bound_D=0;    // 0: n=ne; 1: Flux condition, 2: derivative-extrapolation
-    int u_bound_D=1;    // 0: n=ne; 1: Flux condition, 2: derivative-extrapolation
-
-    //if(!iV.include_photon_injection_decay)
-    u_bound_D=(z<1200.0 && runflags.derivative_extrapolation ? 2 : u_bound_D);
-    //u_bound_D=(iV.x_dec/(1.0+z)<DEF.x.back() ? 1 : 3);
-    if(iV.include_photon_injection_decay && DEF.x.back()>500.0) u_bound_D=3;
-    double y_up=1.0e-300;
-    // late time evolution of lower boundary
-    if(z<1.0e+3) l_bound_D=2;
-
-    //==============================================================================================
-    //
-    // set boundary condition [they are always required and only affect f[0] and f[nx-1]
-    //
-    //==============================================================================================
-    if(l_bound_D==0) compute_boundary_condition_BB_Te(DEF, DEF.Dnx, 0, f, col);
-    else if(l_bound_D==1) compute_boundary_condition_Flux(DEF, DEF.Dnx, 0, f, col);
-    else if(l_bound_D==2) compute_boundary_condition_derivative_extrapol_low(DEF, DEF.Dnx, f, col);
-    else if(l_bound_D==3) compute_boundary_condition_inner_y1(DEF, DEF.Dnx, f, col);
-    else throw_error("PDE_CODE_def", "lower boundary condition invalid", -1);
-
-    if(u_bound_D==0) compute_boundary_condition_BB_Te(DEF, DEF.Dnx, nx-1, f, col);
-    else if(u_bound_D==1) compute_boundary_condition_Flux(DEF, DEF.Dnx, nx-1, f, col);
-    else if(u_bound_D==2) compute_boundary_condition_derivative_extrapol_up(DEF, DEF.Dnx, f, col);
-    else if(u_bound_D==3) compute_boundary_condition_value(DEF, DEF.Dnx, y_up, f, col);
-    else throw_error("PDE_CODE_def", "upper boundary condition invalid", -1);
+    compute_boundary_condition_switch(z, DEF, f, nx, col);
 
     //==============================================================================================
     //
@@ -1015,7 +1013,115 @@ void fcn_jac_electron_scattering_PDE(double z,
     if(nl<=col && col<nu)
     {
         // did partial integration by hand assuming Dn/npl << 1
-        double d2Dn_dzdDni=4.0*DEF.rho-DEF.x[col]*DEF.Fx.xi_x[col];
+        //double d2Dn_dzdDni=4.0*DEF.rho-DEF.x[col]*DEF.Fx.xi_x[col]; // equivalent [JC]
+        double d2Dn_dzdDni=4.0*DEF.Drho-DEF.Fx.Y[col];
+        // non-linear term to temperature equation from Dn^2 [JC]
+        if(runflags.add_nonlinear_terms) d2Dn_dzdDni+=-2.0*DEF.x[col]*DEF.Dnx[col];
+        // add back to temperature equation
+        f[ind_Te]+= dyg_dz * DEF.Int_wx3[col] * d2Dn_dzdDni;
+    }
+
+    f[ind_Te]*=DEF.convert_drhog_dz;
+
+    return;
+}
+
+//==================================================================================================
+// simplified version for scattering that only includes the source term from Te != Tz
+// complemented by the correct Te equation based of Compton equilibrium
+//==================================================================================================
+void fcn_jac_electron_scattering_PDE_late(double z,
+                                          vars_PDE_def &DEF,
+                                          double *f, int col)
+{
+    const define_PDE_runflags &runflags=DEF.runflags;
+    const initial_def_PDE_vars &iV=DEF.inputs.initial;
+
+    int nx=DEF.nx, nl=DEF.runflags.buf, nu=nx-DEF.runflags.buf;
+    int ind_Te=nx, ind_Xi=nx+1;
+    double dyg_dz=DEF.Th_g*DEF.dtau_C_dz;
+
+    //==============================================================================================
+    //
+    // choose which type of boundary condition
+    //
+    //==============================================================================================
+    compute_boundary_condition_switch(z, DEF, f, nx, col);
+
+    //==============================================================================================
+    //
+    // f evaluation mode
+    //
+    //==============================================================================================
+    if(col==-1)
+    {
+        // source term from difference in electron to photon temperature
+        for(int i=nl; i<nu; i++) DEF.fsc[i]=f[i]=DEF.Dsc[i];
+
+        // electron temperature equation [do in serial!]
+        for(int i=nl; i<nu; i++)
+        {
+            double dum=DEF.Drho*(4.0*DEF.Dnx[i]+DEF.Fx.G[i])-DEF.Fx.Y[i]*DEF.Dnx[i];
+            // add non-linear term, if requested [SKA]
+            if(runflags.add_nonlinear_terms) dum+=-DEF.x[i]*DEF.Dnx[i]*DEF.Dnx[i];
+            // add to temperature equation integral
+            f[ind_Te]+=dyg_dz*DEF.Int_wx3[i]*dum;
+        }
+
+        DEF.fe=f[ind_Te];     // save Compton term to evaluate dfe/dXi below
+    }
+
+    //==============================================================================================
+    //
+    // jacobian evaluation mode
+    //
+    //==============================================================================================
+
+    //==============================================================================================
+    // derivatives with respect to Drho
+    //==============================================================================================
+    if(col==ind_Te)
+    {
+#ifdef OPENMP_ACTIVATED_DEFPDE
+#pragma omp parallel for default(shared)
+#endif
+        for(int ind=nl; ind<nu; ind++)
+        {
+            double D_xg=dyg_dz*pow(DEF.x[ind], 2);
+            // source from Te != Tg
+            f[ind]+=D_xg*DEF.Fx.chi_x[ind]*(4.0/DEF.x[ind]-DEF.Fx.xi_x[ind]);
+        }
+
+        // temperature equation part [no change to drho terms from non-linear terms. SKA]
+        double Int=0.0;
+        for(int row=nl; row<nu; row++) Int+=DEF.Int_wx3[row]*(4.0*DEF.Dnx[row]+DEF.Fx.G[row]);
+
+        f[ind_Te]+=dyg_dz*Int;
+    }
+    //==============================================================================================
+    // derivatives with respect to XHI, XHeI and XHeII
+    //==============================================================================================
+    else if(iV.evolve_Xe && (col==ind_Xi+0 || col==ind_Xi+1 || col==ind_Xi+2))
+    {
+        int iX=col-ind_Xi;
+        // Xe = 1-XHI + XHeII + 2*(fHe-XHeI-XHeII)
+        double dXe_dXi=(iX==1 ? -2.0 : -1.0)/DEF.Xe;
+
+#ifdef OPENMP_ACTIVATED_DEFPDE
+#pragma omp parallel for default(shared)
+#endif
+        for(int ind=nl; ind<nu; ind++) f[ind]+= DEF.fsc[ind]*dXe_dXi;
+        f[ind_Te]+=DEF.fe*dXe_dXi;
+    }
+
+    //==============================================================================================
+    // include effect of Compton scattering into temperature equation
+    //==============================================================================================
+    if(nl<=col && col<nu)
+    {
+        // did partial integration by hand assuming Dn/npl << 1
+        //double d2Dn_dzdDni=4.0*DEF.rho-DEF.x[col]*DEF.Fx.xi_x[col]; // equivalent [JC]
+        double d2Dn_dzdDni=4.0*DEF.Drho-DEF.Fx.Y[col];
         // non-linear term to temperature equation from Dn^2 [JC]
         if(runflags.add_nonlinear_terms) d2Dn_dzdDni+=-2.0*DEF.x[col]*DEF.Dnx[col];
         // add back to temperature equation
@@ -1086,7 +1192,11 @@ void PDE_CODE_def(int neq, double z,
     //==============================================================================================
     // add all electron scattering terms first
     //==============================================================================================
-    if(mode.compare(0, 3, "PDE")==0) fcn_jac_electron_scattering_PDE(z, DEF, f, col);
+    if(mode.compare(0, 3, "PDE")==0)
+    {
+        if(z>=800.0) fcn_jac_electron_scattering_PDE(z, DEF, f, col);
+        else fcn_jac_electron_scattering_PDE_late(z, DEF, f, col);
+    }
     else fcn_jac_electron_scattering_CSpack_full(z, DEF, SD, f, col);
     //else fcn_jac_electron_scattering_CSpack(z, DEF, SD, f, col);
 
