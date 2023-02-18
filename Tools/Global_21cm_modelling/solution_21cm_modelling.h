@@ -117,15 +117,14 @@ public:
     }
 
     //Differential brightness temperature [in mK]
-    double dTb(double z, double TR, double TS, double tau_21cm, double dist_temp) const {
-        //cout<<dist_temp<<endl; //for testing
-        return (1.0-exp(-tau_21cm))/(1.0+z) * (TS-TR*(1.0+dist_temp)) * 1000;
-        //return (1.0-exp(-tau_21cm))/(1.0+z) * (TS-TR) * 1000; //without distortions
+    double dTb(double z, double TR, double TS, double tau_21cm) const {
+        // TR included distortion as needed [JC]
+        return (1.0-exp(-tau_21cm))/(1.0+z) * (TS-TR) * 1000;
         //(Note: Factor of 1000 for converting K to mK)
     }
     
     double evaluate_TS(double z, double TR, double TM, double Ne, double Np, double NHI);
-    double evaluate_dTb(double z, double TS, double TR, double NHI, double dist_temp=0.0);
+    double evaluate_dTb(double z, double TS, double TR, double NHI);
     void advance_solution(double z, vars_PDE_def &V);
 
     //========================================================================================
