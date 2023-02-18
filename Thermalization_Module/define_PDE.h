@@ -82,7 +82,7 @@ struct initial_def_PDE_vars
     // decaying particle cases
     double f_X, z_X;
     bool include_hubble_change;  // explicitly treat effect on Hubble from injection process
-    double eps_soft;
+    double eps_soft, gamma;      // soft photon spectra settings
 
     // delta-function energy release around heating redshift z_h (in time or redshift)
     double f_h, z_h;
@@ -145,6 +145,7 @@ struct initial_def_PDE_vars
         f_ann=0.0;
         f_X=z_X=0.0;
         eps_soft=0.0;
+        gamma=3.0;
         f_h=z_h=0; variable="redshift";
         //
         A0=2.207e-9, k0=0.05; nS=0.96; nrun=0.0; treatment="CKS";
@@ -195,6 +196,7 @@ struct initial_def_PDE_vars
         str << " mu_in= " << mu_in << endl;
         str << " mem_index_heating= " << mem_index_heating << endl;
         str << " eps_soft = " << eps_soft << endl;
+        str << " gamma = " << gamma << endl;
         //==============================================================================
         str << " include Atomic Source term= " << include_Atomic_Source_term << endl;
         str << " nptsx= " << nptsx << " nShells= " << nShells << endl;
@@ -241,6 +243,7 @@ struct derived_def_PDE_vars
     double z_crit;        // redshift at which x_dec_max == x_crit
     double finj, f_dm;
     double Dlnrho_finj1;  // Drho/rho|tot computed with solve energetics and finj=1
+    double Gamma_norm;    // soft photon integral norm factor
 
     // for large distortion cases
     int mem_DH_H, mem_tz; // spline interpolation memory index (if set)
@@ -261,6 +264,7 @@ struct derived_def_PDE_vars
         x_crit=1.0e-4;
         finj=f_dm=0.0;
         Dlnrho_finj1=1.0;
+        Gamma_norm=1.0;
         mem_DH_H=mem_tz=-19;
         zu=zl=-1.0;
     }
@@ -278,6 +282,7 @@ struct derived_def_PDE_vars
         str << " ending cosmic time = " << t_cosmic_end << endl;
         str << " finj = " << finj << " f_dm = " << f_dm << endl;
         str << " Dlnrho_finj1 = " << Dlnrho_finj1 << endl;
+        str << " Gamma_norm = " << Gamma_norm << endl;
         str << " x_crit= " << x_crit << " z_crit= " << z_crit << endl;
         RF_Settings.create_sstring(str);
         str << endl;

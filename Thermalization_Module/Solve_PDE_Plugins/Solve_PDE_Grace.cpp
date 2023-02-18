@@ -441,8 +441,8 @@ void write_title_string(double positionx, double positiony,
     GracePrintf(("STRING CHAR SIZE "+strsize.str()).c_str());
     
     string command;
-    std::ostringstream strT, strTb, strTc;
-    strT.precision(3); strTb.precision(3); strTc.precision(3);
+    std::ostringstream strT, strTb, strTc, strTd;
+    strT.precision(3); strTb.precision(3); strTc.precision(3); strTd.precision(1);
 
     if(Te_mode==0 && !DEF.inputs.initial.include_Hubble) command="\\4No energy injection";
     else if(Te_mode==0 && DEF.inputs.initial.include_Hubble) command="\\4Hubble expansion";
@@ -504,6 +504,20 @@ void write_title_string(double positionx, double positiony,
         command+="\\xD\\1N\\0/\\1N\\0\\N = " + strTb.str() + " )";
     }
     
+    if(Te_mode==8)
+    {
+        //command+="\\4 + Soft Photon injection";
+        command="\\4Soft Photon injection";
+        strT << scientific << DEF.inputs.initial.x_dec;
+        strTb << scientific << DEF.inputs.derived.finj;
+        strTc << scientific << DEF.inputs.derived.f_dm;
+        strTd << scientific << DEF.inputs.initial.gamma;
+        command+=" (\\1x\\0\\sinj,0\\N = " + strT.str() + " | ";
+        command+="\\1f\\0\\sinj\\N = " + strTb.str() + " | ";
+        command+="\\1f\\0\\sdm\\N = " + strTc.str() + " ";
+        command+="\\xg\\0\\N = " + strTd.str() + " )";
+    }
+
     if(DEF.inputs.initial.include_photon_injection_decay)
     {
         //command+="\\4 + Continous Photon injection";

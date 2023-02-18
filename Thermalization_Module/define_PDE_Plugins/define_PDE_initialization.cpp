@@ -138,7 +138,7 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
     }
     
     //----------------------------------------------------------------------------------------------
-    // for free-free + heating setup
+    // for soft emission + heating setup
     //----------------------------------------------------------------------------------------------
     if(heating_mode==8)
     {
@@ -147,10 +147,13 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
         double G2 = G21_Int_pl, G3 = G31_Int_pl;
         double xinj0=startup.initial.xinj;
         double Gamma_dec=startup.initial.Gamma_dec;
+        // total integral over redshift function Ir == int Gamma exp(-Gamma t) dt
         double Ir=cosm.Drho_rho_dec_int(Gamma_dec, ze);
 
         startup.derived.finj = Drho_rho/(xinj0*Ir);
+        //TODO: Sandeep: is this used? need to fix to correct values...
         startup.derived.f_dm=startup.derived.finj*xinj0 /( G3/G2*cosm.Get_O_DM()/cosm.Get_O_g() );
+        startup.derived.Gamma_norm = Gamma_JC(4.0-startup.initial.gamma);
     }
 
     //----------------------------------------------------------------------------------------------
@@ -158,8 +161,7 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
     //----------------------------------------------------------------------------------------------
     if(startup.initial.include_photon_injection_decay)
     {
-        double G2 = G21_Int_pl;
-        double G3 = G31_Int_pl;
+        double G2 = G21_Int_pl, G3 = G31_Int_pl;
         double xinj0=startup.initial.x_dec;
 
         startup.derived.t_cosmic_in=cosm.t(zs);

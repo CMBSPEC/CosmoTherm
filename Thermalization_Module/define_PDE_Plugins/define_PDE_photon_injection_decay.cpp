@@ -154,37 +154,39 @@ double t_dec_stim(double z, double xinj0, Cosmos &cosm)
 
 //==================================================================================================
 //
-// Free-free spectrum from decay (heating mode=8)
+// soft emission spectrum from decay (heating mode=8)
 //
 //==================================================================================================
 void add_soft_photon_emission_decay(double z, const vars_PDE_def &V, vector<double> &Di)
 {
+    // injection for emission spectrum dn/dt ~ exp(-x/xav) / x^gamma [JC]
+
     double xav = V.inputs.initial.xinj/(1.0+z);
     double Gamma_dec = V.inputs.initial.Gamma_dec;
     double f_dec = V.inputs.derived.finj;
     double eps_soft = V.inputs.initial.eps_soft;
+    double gamma = V.inputs.initial.gamma;
+    // general gamma setup. For gamma=3 --> xn == xav
+    double xn= pow(xav, 4.0-gamma) * V.inputs.derived.Gamma_norm;
 
-    double Ainj = V.dt_dz * f_dec * Gamma_dec * exp(-Gamma_dec*V.t_dec) * xav*G31_Int_pl;
-
+    double Ainj = V.dt_dz * f_dec * Gamma_dec * exp(-Gamma_dec*V.t_dec) * xav/xn * G31_Int_pl;
+    
 #ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)
 #endif
     for(int k=0; k<V.nx; k++)
     {
         double x=V.x[k];
-        //Di[k]+= (Ainj/xav) * eps_soft * exp(-x/xav)/ pow(x, 3);
-        
-        Di[k]+= (Ainj/(2.218*pow(xav,0.4))) * eps_soft * pow(x,-0.6) * exp(-x/xav)/ pow(x, 3);             /*synchrotron spectrum*/
-        
+        Di[k]+= Ainj * eps_soft * exp(-x/xav)/pow(x, gamma);
     }
 
     return;
 }
 
 //==================================================================================================
-// Heating terms for free-free + high energy spectrum
+// Heating terms for soft emission + high energy spectrum
 //==================================================================================================
-double compute_heating_term_ff_heat_dec_Drho_rho_g_dt_tot(double z, const vars_PDE_def &V)
+double compute_soft_photon_heating_term_Drho_rho_g_dt_tot(double z, const vars_PDE_def &V)
 {
     double xav = V.inputs.initial.xinj/(1.0+z);
     double Gamma_dec = V.inputs.initial.Gamma_dec;
@@ -196,15 +198,24 @@ double compute_heating_term_ff_heat_dec_Drho_rho_g_dt_tot(double z, const vars_P
     return Drho_rho_g_dt;
 }
 
-double compute_heating_term_ff_heat_dec_Drho_rho_g_dt(double z, const vars_PDE_def &V)
+double compute_soft_photon_heating_term_Drho_rho_g_dt(double z, const vars_PDE_def &V)
 {
+    // this is call without any setup yet --> full heating requested
+    if(V.x.size()==0) return compute_soft_photon_heating_term_Drho_rho_g_dt_tot(z, V);
+    
     double xav = V.inputs.initial.xinj/(1.0+z);
     double Gamma_dec = V.inputs.initial.Gamma_dec;
     double f_dec = V.inputs.derived.finj;
     double eps_soft = V.inputs.initial.eps_soft;
+    double gamma = V.inputs.initial.gamma;
 
     // analytic integral Drho/rho high energy part only
-    double Drho_rho_g_dt = f_dec * (1.0-eps_soft) * Gamma_dec * exp(-Gamma_dec*V.t_dec) * xav ;
+    double Drho_rho_g_dt = f_dec * (1.0-eps_soft) * Gamma_dec * exp(-Gamma_dec*V.t_dec) * xav;
+
+    // add correction from high frequency tail at x > xmax
+    double fac= Gamma_JC(4.0-gamma, V.x.back()/xav) / V.inputs.derived.Gamma_norm;
+    //if(fac>0.1) cout << " soft heating correction: " << fac << endl;
+    Drho_rho_g_dt+= f_dec * eps_soft * fac * Gamma_dec * exp(-Gamma_dec*V.t_dec) * xav;
 
     return Drho_rho_g_dt;
 }

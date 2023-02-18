@@ -47,7 +47,7 @@ struct Step_Size_Data
         dz=0.0;
         dz_z=1.0e-4;
         dz_z_curr=dz_z;
-        time_fac=10.0;
+        time_fac=10.0; // JC: use 2.0 for more conservative setting
         Dzmin=1.0e-8; Dzmax=1.0;
         zcrit=ze;
         stops=0;

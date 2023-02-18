@@ -165,7 +165,7 @@ double dDrho_rho_dz_int(double logzp1, void *p)
     //===========================================================================================================
     else if(inpI.heating_mode==8)
     {
-        double Drho_rho_g_dt=compute_heating_term_ff_heat_dec_Drho_rho_g_dt_tot(z, DEF);
+        double Drho_rho_g_dt=compute_soft_photon_heating_term_Drho_rho_g_dt_tot(z, DEF);
         Q_dot+=Drho_rho_g_dt*rg;
     }
 
@@ -315,7 +315,7 @@ double compute_heating_term(double z, const vars_PDE_def &DEF, double CV, double
     //===========================================================================================================
     else if(inpI.heating_mode==8)
     {
-        double Drho_rho_g_dt=compute_heating_term_ff_heat_dec_Drho_rho_g_dt(z, DEF);
+        double Drho_rho_g_dt=compute_soft_photon_heating_term_Drho_rho_g_dt(z, DEF);
         Q_dot+=Drho_rho_g_dt*compute_rho_g(DEF.Tz);
     }
 
