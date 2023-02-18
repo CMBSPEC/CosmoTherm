@@ -71,6 +71,8 @@ struct initial_def_PDE_vars
                                  // 1: with collisions
                                  // [comment: not active if evolve_Xe=0]
     bool solve_Idc_integral;     // to explicitly solve int x^4 n(1+n) dx for DC
+    
+    double zlate;                // switch to late treatment of electron scattering
     //==================================================================================
 
     // DN_N and Drho_rho which can be used to fix normalizations in various cases
@@ -139,6 +141,7 @@ struct initial_def_PDE_vars
         include_collisions=0;
         solve_Idc_integral=0;
         include_hubble_change=0;
+        zlate=-1.0;
         //
         DN_N=Drho_rho=0.0;
         //
@@ -183,6 +186,7 @@ struct initial_def_PDE_vars
         str << " evolve Xe = " << evolve_Xe << endl;
         str << " include collisions = " << include_collisions << endl;
         str << " solve Idc integral = " << solve_Idc_integral << endl;
+        str << " zlate = " << zlate << endl;
         //==============================================================================
         str << " f_h= " << f_h << " z_h= " << z_h << endl;
         str << " f_ann= " << f_ann << endl;

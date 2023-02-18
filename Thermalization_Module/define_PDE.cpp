@@ -1194,7 +1194,7 @@ void PDE_CODE_def(int neq, double z,
     //==============================================================================================
     if(mode.compare(0, 3, "PDE")==0)
     {
-        if(z>=800.0) fcn_jac_electron_scattering_PDE(z, DEF, f, col);
+        if(z>=iV.zlate) fcn_jac_electron_scattering_PDE(z, DEF, f, col);
         else fcn_jac_electron_scattering_PDE_late(z, DEF, f, col);
     }
     else fcn_jac_electron_scattering_CSpack_full(z, DEF, SD, f, col);

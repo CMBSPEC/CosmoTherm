@@ -489,14 +489,19 @@ void All_Runtime_Data::advance_solution(const Solver_Run_parameters &RP,
     // do time-step. This really is where all the action is happening
     //
     //================================================================================
-    if(SSD.zin>=inp_SPDE.zlate)
+    ODE_Solver_Solve_history_PDE_ODE_OAE(SSD.zin, SSD.zout, SSD.zcrit,
+                                         SSD.Dzmin, SSD.Dzmax, Sz,
+                                         ODE_info, nODE_S, ASD.V.nOAE, maxorder);
+
+/*    if(SSD.zin>=inp_SPDE.zlate)
 
         ODE_Solver_Solve_history_PDE_ODE_OAE(SSD.zin, SSD.zout, SSD.zcrit,
                                              SSD.Dzmin, SSD.Dzmax, Sz,
                                              ODE_info, nODE_S, ASD.V.nOAE, maxorder);
 
     else Solve_History_late(SSD.zin, SSD.zout, SSD.Dzmin, SSD.Dzmax, ASD.V, Sz);
-
+*/
+    
     //================================================================================
     // do approximate update for ye-parameter & Gi integrals
     //================================================================================
