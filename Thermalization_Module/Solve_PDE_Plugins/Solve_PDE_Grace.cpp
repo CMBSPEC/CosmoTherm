@@ -508,7 +508,7 @@ void write_title_string(double positionx, double positiony,
     {
         //command+="\\4 + Soft Photon injection";
         command="\\4Soft Photon injection";
-        strT << scientific << DEF.inputs.initial.x_dec;
+        strT << scientific << DEF.inputs.initial.xinj;
         strTb << scientific << DEF.inputs.derived.finj;
         strTc << scientific << DEF.inputs.derived.f_dm;
         strTd << scientific << DEF.inputs.initial.gamma;
