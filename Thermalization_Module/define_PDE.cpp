@@ -1034,6 +1034,8 @@ void fcn_jac_electron_scattering_PDE_late(double z,
                                           vars_PDE_def &DEF,
                                           double *f, int col)
 {
+    //cout << " entering late solver (zlate= " << DEF.inputs.initial.zlate << ")" << endl;
+    
     const define_PDE_runflags &runflags=DEF.runflags;
     const initial_def_PDE_vars &iV=DEF.inputs.initial;
 

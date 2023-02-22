@@ -601,7 +601,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     else if(hmode==5) exten+=".loaded";
     else if(hmode==6) exten+=".const_mu";
     else if(hmode==7) exten+=".nu_inj"; 
-    else if(hmode==8){ exten+=".ff_heat"; }
+    else if(hmode==8){ exten+=".soft_heat"; }
     else if(hmode==9){ exten+=".cosmic_string"; }
     else throw_error("Solve_Thermalization_Problem", "this runmode does not exist. Exiting.");
 
