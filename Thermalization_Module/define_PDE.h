@@ -819,12 +819,6 @@ struct Distortion_solution
     }
 };
 
-void PDE_CODE_def_late(int neq, double z,
-                       const Distortion_solution &DS_in,
-                       Distortion_solution &DS_out,
-                       vars_PDE_def &DEF,
-                       double *y, double *f, int col);
-
 //==================================================================================================
 struct Solver_data_setup
 {

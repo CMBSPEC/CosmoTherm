@@ -181,12 +181,6 @@ struct General_Solution_info
 #include "./Solve_PDE_Plugins/Solve_PDE_energetics.cpp"
 
 //==================================================================================================
-// late evolution
-//==================================================================================================
-// TODO: remove...
-#include "./Solve_PDE_Plugins/Solve_PDE_late_evolution.cpp"
-
-//==================================================================================================
 //
 // control of stepper variables (step-size, order of scheme etc)
 //
@@ -493,15 +487,6 @@ void All_Runtime_Data::advance_solution(const Solver_Run_parameters &RP,
     ODE_Solver_Solve_history_PDE_ODE_OAE(SSD.zin, SSD.zout, SSD.zcrit,
                                          SSD.Dzmin, SSD.Dzmax, Sz,
                                          ODE_info, nODE_S, ASD.V.nOAE, maxorder);
-
-/*    if(SSD.zin>=inp_SPDE.zlate) // TODO: remove
-
-        ODE_Solver_Solve_history_PDE_ODE_OAE(SSD.zin, SSD.zout, SSD.zcrit,
-                                             SSD.Dzmin, SSD.Dzmax, Sz,
-                                             ODE_info, nODE_S, ASD.V.nOAE, maxorder);
-
-    else Solve_History_late(SSD.zin, SSD.zout, SSD.Dzmin, SSD.Dzmax, ASD.V, Sz);
-*/
     
     //================================================================================
     // do approximate update for ye-parameter & Gi integrals
