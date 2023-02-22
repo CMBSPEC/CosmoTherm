@@ -26,7 +26,6 @@ private:
     
     // PCA info
     vector<vector<double>> PCA_vectors;
-    vector<double> zXe, Xe;
 
 public:
 
@@ -48,15 +47,16 @@ public:
     vector<double> Get_Ei(int imu);
     double Get_Ei(int iz, int imu);
     
-    // access info for background recombination history
-    int Get_nz_ref(){ return zXe.size(); }
-    double Get_z_ref(int iz){ return zXe[iz]; }
-    double Get_Xe_ref(int iz){ return Xe[iz]; }
-
     void output_Ei(string fname);
 
     // convert Xe history to mui of Xe-PCAs [JC, 29.01.2023]
-    vector<double> convert(const vector<double> &Xe);
+    vector<double> convert(const vector<double> &za,
+                           const vector<double> &DXe_Xe);
+    
+    vector<double> convert(const vector<double> &za,
+                           const vector<double> &Xe,
+                           const vector<double> &zaref,
+                           const vector<double> &Xe_ref);
 };
 
 //============================================================================//

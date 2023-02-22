@@ -47,7 +47,6 @@ Xe_PCA_basis::~Xe_PCA_basis()
     Normfac.clear();
     PCA_vectors.clear();
     zvals.clear();
-    zXe.clear(); Xe.clear();
 }
 
 //============================================================================//
@@ -56,7 +55,6 @@ void Xe_PCA_basis::init(string config_dir)
     datadir=config_dir;
 
     ifstream ifile  ((config_dir+"./Xe_PCA_Info.dat").c_str());
-    ifstream ifileXe((config_dir+"./Xi_ref_reion.dat").c_str());
     string line;
 
     getline(ifile, line); // header info
@@ -80,18 +78,6 @@ void Xe_PCA_basis::init(string config_dir)
         for(int imu=1; imu<=mumax; imu++) // imu=0 is just null-vector
             ifile >> PCA_vectors[imu][iz];
     }
-
-    // read reference recombination history
-    double dum;
-    ifileXe >> dum;
-    do
-    {
-        zXe.push_back(dum);
-        ifileXe >> dum;
-        Xe.push_back(dum);
-        getline(ifileXe, line); // get rest of line
-        ifileXe >> dum; // if eof is reached the loop stops
-    } while (!ifileXe.eof());
     
     // compute simple norm
     Normfac.resize(mumax+1);
@@ -103,9 +89,8 @@ void Xe_PCA_basis::init(string config_dir)
     output_Ei("./Xe_PCA_modes.dat");
     
     ifile.close();
-    ifileXe.close();
     
-    throw_error("Xe_PCA_basis", "not working yet", 1);
+    //throw_error("Xe_PCA_basis", "not working yet", 1);
 }
 
 //============================================================================//
@@ -155,18 +140,72 @@ void Xe_PCA_basis::output_Ei(string fname)
 //============================================================================//
 // convert Xe history to mui of Xe-PCAs [JC, 29.01.2023]
 //============================================================================//
-vector<double> Xe_PCA_basis::convert(const vector<double> &Xe)
+vector<double> Xe_PCA_basis::convert(const vector<double> &za,
+                                     const vector<double> &DXe_Xe)
 {
-    vector<double> mu_proj(mumax+1, 0.0);
+    bool show_result=1;
 
-/*    bool show_result=1;
+    int nza=za.size();
+    vector<double> mu_proj(mumax+1, 0.0);
+    vector<double> Norm_proj(mumax+1, 0.0);
+    vector<double> logz(nza);
+
+    for(int iz=0; iz<nza; iz++) logz[iz]=log(za[iz]);
+        
+    int npol=4, istart=0;
+    double y, dy;
     
-    double zc=100.0;
-    for(int iz=0; iz<Get_nz_ref(); iz++)
+    for(int iz=0; iz<Get_nz(); iz+=4) // skip points...
     {
+        if(zvals[iz]>=za[0] && zvals[iz]<=za.back())
+        {
+            polint_JC(&logz[0], &DXe_Xe[0], nza, log(zvals[iz]), istart, npol, &y, &dy);
+            
+            for(int imu=1; imu<=mumax; imu++)
+            {
+                mu_proj  [imu]+=Get_Ei(iz, imu)*y;
+                Norm_proj[imu]+=Get_Ei(iz, imu)*Get_Ei(iz, imu);
+            }
+        }
     }
-*/
+    
+    if(show_result) cout << " mui = { ";
+    for(int imu=1; imu<=mumax; imu++)
+    {
+        mu_proj[imu]/=Norm_proj[imu];
+        if(show_result) cout << mu_proj[imu] << " ";
+    }
+    if(show_result) cout << "}" << endl;
+    
     return mu_proj;
+}
+
+vector<double> Xe_PCA_basis::convert(const vector<double> &za,
+                                     const vector<double> &Xe,
+                                     const vector<double> &zaref,
+                                     const vector<double> &Xe_ref)
+{
+    int nza=za.size();
+    vector<double> logz(nza);
+    vector<double> z_int, DXe_Xe_int;
+
+    for(int iz=0; iz<nza; iz++) logz[iz]=log(za[iz]);
+        
+    int npol=4, istart=0;
+    double y, dy;
+    
+    // compute DXe/Xe after interpolating onto Xe_ref grid
+    for(int iz=0; iz<(int)zaref.size(); iz++)
+    {
+        if(zaref[iz]>=za[0] && zaref[iz]<=za.back())
+        {
+            polint_JC(&logz[0], &Xe[0], nza, log(zaref[iz]), istart, npol, &y, &dy);
+            z_int.push_back(zaref[iz]);
+            DXe_Xe_int.push_back(y/Xe_ref[iz]-1.0);
+        }
+    }
+    
+    return convert(z_int, DXe_Xe_int);
 }
 
 //============================================================================//
