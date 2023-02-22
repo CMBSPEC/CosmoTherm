@@ -272,7 +272,7 @@ void spectrum_21cm_z(ofstream &ofile,
     //double T0=SI.T0, Tg=SI.Tg, Te=SI.Te;
     int j=0;
 
-    // TODO: use simple distortion interpolation instead?
+    // TODO: Sandeep use simple distortion interpolation instead?
     if(SI.z<50.0)
     {
         for(int i=0; i<V.nx; i++)
