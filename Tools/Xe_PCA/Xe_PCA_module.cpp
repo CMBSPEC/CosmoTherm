@@ -16,7 +16,7 @@
 #include <vector>
 
 #include "routines.h"
-#include "Eigenmode_functions.hpp"
+#include "Xe_PCA_module.hpp"
 #include "ODE_solver_LA.h"
 
 //============================================================================//
@@ -47,6 +47,9 @@ Xe_PCA_basis::~Xe_PCA_basis()
     Normfac.clear();
     PCA_vectors.clear();
     zvals.clear();
+    
+    mui_means.clear();
+    Covi.clear();
 }
 
 //============================================================================//
@@ -89,6 +92,47 @@ void Xe_PCA_basis::init(string config_dir)
     output_Ei("./Xe_PCA_modes.dat");
     
     ifile.close();
+    
+    // load covariance matrices
+    double dum;
+    mui_means.resize(mumax);
+    Covi.resize(mumax);
+    
+    ifstream ifileP ((config_dir+"./Planck_PCA_Info.dat").c_str());
+    
+    for(int mum=0; mum<mumax; mum++)
+    {
+        // mean values
+        vector<double> dumv;
+        getline(ifileP, line); // header info
+        for(int l=0; l<=mum; l++)
+        {
+            ifileP >> dum;
+            dumv.push_back(dum);
+        }
+        
+        mui_means[mum]=dumv;
+        getline(ifileP, line); //to reach end of line
+        
+        // covariances
+        vector<vector<double>> dumM;
+        getline(ifileP, line); //header info
+        for(int r=0; r<=mum; r++)
+        {
+            dumv.clear();
+            for(int c=0; c<=mum; c++)
+            {
+                ifileP >> dum;
+                dumv.push_back(dum);
+            }
+            dumM.push_back(dumv);
+            getline(ifileP, line); //to reach end of line
+        }
+
+        Covi[mum]=dumM;
+    }
+
+    ifileP.close();
     
     //throw_error("Xe_PCA_basis", "not working yet", 1);
 }
@@ -140,14 +184,18 @@ void Xe_PCA_basis::output_Ei(string fname)
 //============================================================================//
 // convert Xe history to mui of Xe-PCAs [JC, 29.01.2023]
 //============================================================================//
-vector<double> Xe_PCA_basis::convert(const vector<double> &za,
-                                     const vector<double> &DXe_Xe)
+vector<double> Xe_PCA_basis::convert(const vector<double> &zain,
+                                     const vector<double> &DXe_Xein)
 {
     bool show_result=1;
 
+    vector<double> za=zain, DXe_Xe=DXe_Xein;
+
+    if(za[0]>za[1]){ za=reverse(za); DXe_Xe=reverse(DXe_Xe); }
+
     int nza=za.size();
-    vector<double> mu_proj(mumax+1, 0.0);
-    vector<double> Norm_proj(mumax+1, 0.0);
+    vector<double> mu_proj(mumax, 0.0);
+    vector<double> Norm_proj(mumax, 0.0);
     vector<double> logz(nza);
 
     for(int iz=0; iz<nza; iz++) logz[iz]=log(za[iz]);
@@ -161,16 +209,16 @@ vector<double> Xe_PCA_basis::convert(const vector<double> &za,
         {
             polint_JC(&logz[0], &DXe_Xe[0], nza, log(zvals[iz]), istart, npol, &y, &dy);
             
-            for(int imu=1; imu<=mumax; imu++)
+            for(int imu=0; imu<mumax; imu++)
             {
-                mu_proj  [imu]+=Get_Ei(iz, imu)*y;
-                Norm_proj[imu]+=Get_Ei(iz, imu)*Get_Ei(iz, imu);
+                mu_proj  [imu]+=Get_Ei(iz, imu+1)*y;
+                Norm_proj[imu]+=Get_Ei(iz, imu+1)*Get_Ei(iz, imu+1);
             }
         }
     }
     
     if(show_result) cout << " mui = { ";
-    for(int imu=1; imu<=mumax; imu++)
+    for(int imu=0; imu<mumax; imu++)
     {
         mu_proj[imu]/=Norm_proj[imu];
         if(show_result) cout << mu_proj[imu] << " ";
@@ -180,32 +228,61 @@ vector<double> Xe_PCA_basis::convert(const vector<double> &za,
     return mu_proj;
 }
 
-vector<double> Xe_PCA_basis::convert(const vector<double> &za,
-                                     const vector<double> &Xe,
-                                     const vector<double> &zaref,
-                                     const vector<double> &Xe_ref)
+vector<double> Xe_PCA_basis::convert(const vector<double> &zain,
+                                     const vector<double> &Xein,
+                                     const vector<double> &za_refin,
+                                     const vector<double> &Xe_refin)
 {
+    vector<double> za=zain, Xe=Xein;
+    vector<double> za_ref=za_refin, Xe_ref=Xe_refin;
+
+    if(za[0]>za[1]){ za=reverse(za); Xe=reverse(Xe);}
+    if(za_ref[0]>za_ref[1]){ za_ref=reverse(za_ref); Xe_ref=reverse(Xe_ref);}
+
     int nza=za.size();
-    vector<double> logz(nza);
+    vector<double> logz(nza), logXe(nza);
     vector<double> z_int, DXe_Xe_int;
 
-    for(int iz=0; iz<nza; iz++) logz[iz]=log(za[iz]);
+    for(int iz=0; iz<nza; iz++){ logz[iz]=log(za[iz]); logXe[iz]=log(Xe[iz]); }
         
     int npol=4, istart=0;
     double y, dy;
     
     // compute DXe/Xe after interpolating onto Xe_ref grid
-    for(int iz=0; iz<(int)zaref.size(); iz++)
+    for(int iz=0; iz<(int)za_ref.size(); iz++)
     {
-        if(zaref[iz]>=za[0] && zaref[iz]<=za.back())
+        if(za_ref[iz]>=za[0] && za_ref[iz]<=za.back())
         {
-            polint_JC(&logz[0], &Xe[0], nza, log(zaref[iz]), istart, npol, &y, &dy);
-            z_int.push_back(zaref[iz]);
-            DXe_Xe_int.push_back(y/Xe_ref[iz]-1.0);
+            polint_JC(&logz[0], &logXe[0], nza, log(za_ref[iz]), istart, npol, &y, &dy);
+            z_int.push_back(za_ref[iz]);
+            DXe_Xe_int.push_back(exp(y)/Xe_ref[iz]-1.0);
         }
     }
     
     return convert(z_int, DXe_Xe_int);
+}
+
+vector<double> Xe_PCA_basis::lnLike(const vector<double> &mui)
+{
+    double muLmax=min(mui.size(), mumax);
+    vector<double> logLi(muLmax, 0.0);
+    
+    for(int mum=0; mum<muLmax; mum++)
+    {
+        vector<double> COV_mu(muLmax);
+
+        for(int c=0; c<=mum; c++)
+        {
+            COV_mu[c]=0.0;
+            
+            for(int r=0; r<=mum; r++)
+                COV_mu[c]+=Covi[mum][c][r]*(mui[r]-mui_means[mum][r]);
+            
+            logLi[mum]+=(mui[c]-mui_means[mum][c])*COV_mu[c]/2.0;
+        }
+    }
+    
+    return logLi;
 }
 
 //============================================================================//

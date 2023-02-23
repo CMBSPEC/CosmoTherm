@@ -27,6 +27,10 @@ private:
     // PCA info
     vector<vector<double>> PCA_vectors;
 
+    // covariance and mean info for 1, 2 and 3 mode setup
+    vector<vector<double>> mui_means;
+    vector<vector<vector<double>>> Covi;
+
 public:
 
     Xe_PCA_basis();
@@ -57,6 +61,8 @@ public:
                            const vector<double> &Xe,
                            const vector<double> &zaref,
                            const vector<double> &Xe_ref);
+    
+    vector<double> lnLike(const vector<double> &mui);
 };
 
 //============================================================================//
