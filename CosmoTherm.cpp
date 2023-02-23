@@ -43,6 +43,7 @@
 #include "freq_hierarchy.hpp"
 #include "parameters_21cm_modelling.h" //JDMOD: Added 21cm modelling
 #include "Heater_mixing_terms.hpp"
+#include "Xe_PCA_module.hpp"
 
 #define CosmoThermVersion "CosmoTherm v3.0"
 
@@ -87,10 +88,11 @@ using namespace std;
 //    heating_mode==7: photon injection [following C2015]
 //
 //==================================================================================================
-void run_CosmoTherm_default(const Parameters_from_initfile &pars, Cosmos &cosm)
+Results_Data run_CosmoTherm_default(const Parameters_from_initfile &pars, Cosmos &cosm)
 {
     if(pars.verbosity>=0) print_message(" Starting thermalization computation");
 
+    Results_Data results;
     inputs_Solve_PDE SPDE_pars=pars.SPDE_pars;
     SPDE_pars.RP.Set_verbosity_PDE_Solver(pars.verbosity-1);
 
@@ -106,7 +108,7 @@ void run_CosmoTherm_default(const Parameters_from_initfile &pars, Cosmos &cosm)
         SPDE_pars.RP.No_careful_initial_part();  // Do not run extra finely at the beginning
         //SPDE_pars.RP.Do_careful_initial_part();  // Do extra finely at the beginning
 
-            SPDE_pars.RP.No_temperature_shift();
+        SPDE_pars.RP.No_temperature_shift();
         //SPDE_pars.RP.Do_temperature_shift();
 
         SPDE_pars.RP.Do_overshooting();
@@ -115,11 +117,11 @@ void run_CosmoTherm_default(const Parameters_from_initfile &pars, Cosmos &cosm)
         //===========================================================================
         // CosmoTherm call
         //===========================================================================
-        Solve_Thermalization_Problem(SPDE_pars, cosm);
+        Solve_Thermalization_Problem(SPDE_pars, cosm, results);
     }
     else throw_error("CosmoTherm", "runmode not defined", 1);
 
-    return;
+    return results;
 }
 
 //==================================================================================================
@@ -502,6 +504,39 @@ int main(int narg, char *args[])
     if(parameters.runmode=="default")
 
         run_CosmoTherm_default(parameters, cosmos);
+
+    if(parameters.runmode=="default-PCA")
+    {
+        parameters.runmode="default";
+
+        //===========================================================================
+        // CosmoTherm call reference Xe
+        //===========================================================================
+        Parameters_from_initfile pref=parameters;
+        pref.SPDE_pars.solver="PDE";
+        pref.SPDE_pars.def_PDE_vars.heating_mode=0;
+        pref.SPDE_pars.xmin=1.0e-5; pref.SPDE_pars.xmax=1.5e+2; pref.SPDE_pars.npts=1000;
+        
+        Results_Data res0=run_CosmoTherm_default(pref, cosmos);
+
+        //===========================================================================
+        // standard call
+        //===========================================================================
+        Results_Data res1=run_CosmoTherm_default(parameters, cosmos);
+        
+        //===========================================================================
+        // PCA projection
+        //===========================================================================
+        cout << "\n Performing PCA projection " << endl;
+        
+        Xe_PCA_basis XePCA;
+        vector<double> mui=XePCA.convert(res1.pyRes.z, res1.pyRes.Xe,
+                                         res0.pyRes.z, res0.pyRes.Xe);
+        
+        vector<double> lnL=XePCA.lnLike(mui);
+        
+        cout << " lnL = " << lnL[0] << " " << lnL[1] << " " << lnL[2] << endl;
+    }
 
     //=======================================================================================
     //

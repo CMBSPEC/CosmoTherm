@@ -215,7 +215,7 @@ double compute_soft_photon_heating_term_Drho_rho_g_dt(double z, const vars_PDE_d
     frac_soft+= Gamma_JC(4.0-gamma, V.x.back()/xav)/V.inputs.derived.Gamma_norm;
     frac_soft*=eps_soft;
     
-    if(frac_soft>0.1) cout << " soft heating correction: " << frac_soft << endl;
+    //if(frac_soft>0.1) cout << " soft heating correction: " << frac_soft << endl;
     
     // total heating
     return Drho_rho_g_dt_tot * (frac_hard+frac_soft);

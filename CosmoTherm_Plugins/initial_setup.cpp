@@ -91,7 +91,7 @@ void set_startup_data(string filename,
     //==============================================================================================
     // determine heating mode and give message
     //==============================================================================================
-    if(inp.verbosity>=0 && inp.runmode=="default")
+    if(inp.verbosity>=0 && inp.runmode.compare(0, 7, "default")==0)
         print_message(" Heating-mode #" + int_to_string(dPDE.heating_mode));
 
     if(inp.verbosity>=0)
@@ -109,7 +109,7 @@ void set_startup_data(string filename,
                 << ", f_alpha = " << inp.P21cm.f_alpha << endl;
     }
 
-    if(inp.verbosity>=0 && inp.runmode=="default")
+    if(inp.verbosity>=0 && inp.runmode.compare(0, 7, "default")==0)
     {
         if(dPDE.heating_mode==0)
             cout << " No external heating is included into computation." << endl;
@@ -465,7 +465,7 @@ void read_startup_data_parser(string filename,
     //---------------------------------------------------------------------------------------------
     // runmode specific variables
     //---------------------------------------------------------------------------------------------
-    if(inp.runmode=="default")
+    if(inp.runmode.compare(0, 7, "default")==0)
     {
         //-----------------------------------------------------------------------------------------
         // important solver settings (for experts).

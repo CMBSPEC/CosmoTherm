@@ -151,7 +151,7 @@ OBJSDEV = $(TOOLS_DIR)/Simple_routines/File.o \
 	   $(TOOLS_DIR)/Global_21cm_modelling/parameters_21cm_modelling.o \
 	   $(TOOLS_DIR)/Global_21cm_modelling/solution_21cm_modelling.o \
 	   $(TOOLS_DIR)/Global_21cm_modelling/custom_21cm_reionization.o \
-       $(TOOLS_DIR)/Xe_PCA/Eigenmode_functions.o
+       $(TOOLS_DIR)/Xe_PCA/Xe_PCA_module.o
 
 OBJSPDE = ./Thermalization_Module/Solution_handling.o ./Thermalization_Module/Solve_PDE.o \
         ./Thermalization_Module/define_PDE.o \
