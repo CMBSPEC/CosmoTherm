@@ -71,6 +71,8 @@ struct initial_def_PDE_vars
                                  // 1: with collisions
                                  // [comment: not active if evolve_Xe=0]
     bool solve_Idc_integral;     // to explicitly solve int x^4 n(1+n) dx for DC
+    
+    double zlate;                // switch to late treatment of electron scattering
     //==================================================================================
 
     // DN_N and Drho_rho which can be used to fix normalizations in various cases
@@ -82,7 +84,7 @@ struct initial_def_PDE_vars
     // decaying particle cases
     double f_X, z_X;
     bool include_hubble_change;  // explicitly treat effect on Hubble from injection process
-    double eps_soft;
+    double eps_soft, gamma;      // soft photon spectra settings
 
     // delta-function energy release around heating redshift z_h (in time or redshift)
     double f_h, z_h;
@@ -145,12 +147,14 @@ struct initial_def_PDE_vars
         include_collisions=0;
         solve_Idc_integral=0;
         include_hubble_change=0;
+        zlate=-1.0;
         //
         DN_N=Drho_rho=0.0;
         //
         f_ann=0.0;
         f_X=z_X=0.0;
         eps_soft=0.0;
+        gamma=3.0;
         f_h=z_h=0; variable="redshift";
         //
         A0=2.207e-9, k0=0.05; nS=0.96; nrun=0.0; treatment="CKS";
@@ -193,6 +197,7 @@ struct initial_def_PDE_vars
         str << " evolve Xe = " << evolve_Xe << endl;
         str << " include collisions = " << include_collisions << endl;
         str << " solve Idc integral = " << solve_Idc_integral << endl;
+        str << " zlate = " << zlate << endl;
         //==============================================================================
         str << " f_h= " << f_h << " z_h= " << z_h << endl;
         str << " f_ann= " << f_ann << endl;
@@ -206,6 +211,7 @@ struct initial_def_PDE_vars
         str << " mu_in= " << mu_in << endl;
         str << " mem_index_heating= " << mem_index_heating << endl;
         str << " eps_soft = " << eps_soft << endl;
+        str << " gamma = " << gamma << endl;
         //==============================================================================
         str << " include Atomic Source term= " << include_Atomic_Source_term << endl;
         str << " nptsx= " << nptsx << " nShells= " << nShells << endl;
@@ -257,6 +263,7 @@ struct derived_def_PDE_vars
     double z_crit;        // redshift at which x_dec_max == x_crit
     double finj, f_dm;
     double Dlnrho_finj1;  // Drho/rho|tot computed with solve energetics and finj=1
+    double Gamma_norm;    // soft photon integral norm factor
 
     // for large distortion cases
     int mem_DH_H, mem_tz; // spline interpolation memory index (if set)
@@ -284,6 +291,7 @@ struct derived_def_PDE_vars
         x_crit=1.0e-4;
         finj=f_dm=0.0;
         Dlnrho_finj1=1.0;
+        Gamma_norm=1.0;
         mem_DH_H=mem_tz=-19;
         zu=zl=-1.0;
 
@@ -307,6 +315,7 @@ struct derived_def_PDE_vars
         str << " ending cosmic time = " << t_cosmic_end << endl;
         str << " finj = " << finj << " f_dm = " << f_dm << endl;
         str << " Dlnrho_finj1 = " << Dlnrho_finj1 << endl;
+        str << " Gamma_norm = " << Gamma_norm << endl;
         str << " x_crit= " << x_crit << " z_crit= " << z_crit << endl;
         str << " zeta_rho_CS= " << zeta_rho_CS << " zeta_N_CS= " << zeta_N_CS << endl;
         str << " gamma_tot= " << gamma_tot << " crit_cur= " << crit_cur << endl;
@@ -841,12 +850,6 @@ struct Distortion_solution
         x.resize(nx); Dn.resize(nx);
     }
 };
-
-void PDE_CODE_def_late(int neq, double z,
-                       const Distortion_solution &DS_in,
-                       Distortion_solution &DS_out,
-                       vars_PDE_def &DEF,
-                       double *y, double *f, int col);
 
 //==================================================================================================
 struct Solver_data_setup

@@ -180,11 +180,6 @@ struct General_Solution_info
 #include "./Solve_PDE_Plugins/Solve_PDE_energetics.cpp"
 
 //==================================================================================================
-// late evolution
-//==================================================================================================
-#include "./Solve_PDE_Plugins/Solve_PDE_late_evolution.cpp"
-
-//==================================================================================================
 //
 // control of stepper variables (step-size, order of scheme etc)
 //
@@ -488,14 +483,10 @@ void All_Runtime_Data::advance_solution(const Solver_Run_parameters &RP,
     // do time-step. This really is where all the action is happening
     //
     //================================================================================
-    if(SSD.zin>=inp_SPDE.zlate)
-
-        ODE_Solver_Solve_history_PDE_ODE_OAE(SSD.zin, SSD.zout, SSD.zcrit,
-                                             SSD.Dzmin, SSD.Dzmax, Sz,
-                                             ODE_info, nODE_S, ASD.V.nOAE, maxorder);
-
-    else Solve_History_late(SSD.zin, SSD.zout, SSD.Dzmin, SSD.Dzmax, ASD.V, Sz);
-
+    ODE_Solver_Solve_history_PDE_ODE_OAE(SSD.zin, SSD.zout, SSD.zcrit,
+                                         SSD.Dzmin, SSD.Dzmax, Sz,
+                                         ODE_info, nODE_S, ASD.V.nOAE, maxorder);
+    
     //================================================================================
     // do approximate update for ye-parameter & Gi integrals
     //================================================================================
@@ -529,7 +520,7 @@ void All_Runtime_Data::advance_solution(const Solver_Run_parameters &RP,
 //    heating_mode==5: tabulated energy injection history
 //    heating_mode==6: const mu=1.4 Drho/rho at zi
 //    heating_mode==7: photon injection [following C2015]
-//    heating_mode==8: Free-free + heating setup
+//    heating_mode==8: soft emission + heating setup
 //    heating_mode==9: cosmic string setup
 //
 //==================================================================================================
@@ -592,8 +583,13 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     else if(hmode==4 && inp_dPDE.treatment=="Hu") exten+=".acoustic-Hu";
     else if(hmode==5) exten+=".loaded";
     else if(hmode==6) exten+=".const_mu";
+<<<<<<< HEAD
     else if(hmode==7) exten+=".nu_inj";
     else if(hmode==8){ exten+=".ff_heat"; }
+=======
+    else if(hmode==7) exten+=".nu_inj"; 
+    else if(hmode==8){ exten+=".soft_heat"; }
+>>>>>>> adding-synchrotron-features-JC
     else if(hmode==9){ exten+=".cosmic_string"; }
     else throw_error("Solve_Thermalization_Problem", "this runmode does not exist. Exiting.");
 
@@ -842,9 +838,9 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
                              ARD[k].ASD.V, SSD, RP, ARD[k].SI,
                              all_outputs[k].path, all_outputs[k].exten);
 
-        //==============================================================================================
+        //================================================================================
         // JDMOD: Pass on any desired results to pyRes within Results_Data
-        //==============================================================================================
+        //================================================================================
         for(int k=0; k<nSols; k++)
         {
             if(results[k].pyRes.x.empty()) results[k].pyRes.init_xarr(ARD[k].ASD.V.x);

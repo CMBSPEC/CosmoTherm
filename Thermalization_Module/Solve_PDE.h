@@ -190,9 +190,9 @@ class py_Results{
 
 public:
 
-    //###############################################################
+    //==============================================================================================
     // Variables of interest
-    //###############################################################
+    //==============================================================================================
 
     vector<double> z; //Redshifts
 
@@ -223,7 +223,6 @@ public:
         Xe.push_back(V.Xe); XHI.push_back(V.XHI); XHII.push_back(V.Xp); 
         XHeI.push_back(V.XHeI); XHeII.push_back(V.XHeII); XHeIII.push_back(V.XHeIII);
     }
-
 };
 
 //==================================================================================================
@@ -248,7 +247,7 @@ struct Results_Data
     double JrhoN;        // distortion visibility based on final difference between photon energy and number
     double Tg_Tz, Te_Tg;
 
-    py_Results pyRes; //JDMOD: See above for class definition
+    py_Results pyRes;    //JDMOD: See above for class definition
 
     Results_Data()
     {
@@ -273,7 +272,7 @@ struct Results_Data
 //    heating_mode==5: tabulated energy injection history
 //    heating_mode==6: const mu=1.4 Drho/rho at zi
 //    heating_mode==7: photon injection [following C2015]
-//    heating_mode==8: Free-free + heating setup
+//    heating_mode==8: soft emission + heating setup
 //    heating_mode==9: cosmic string setup
 //
 //==================================================================================================

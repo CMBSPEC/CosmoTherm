@@ -343,7 +343,7 @@ double Anisotropies_approx::heat_approx(double z)
     double k0 = P_zeta.k0_Mpc/const_Mpc;
     double kD = kD_spl(z);
     double dkD = cosm_ptr->dkm2_D_dz(z);
-    double Gamma = Gamma_JC((1.0+nS)*0.5);
+    double Gamma = Gamma_JC((1.0+nS)*0.5); // TODO: (nS-1.0)*0.5 ??
     double fac = 1.0/cosm_ptr->dtau_C_dz(z)/sqrt(1.0+cosm_ptr->R_bg(z));
     double alpha = 1.0/pow(1.0+4.0/15.0*cosm_ptr->R_Nu(z), 2.0);
 
@@ -356,7 +356,7 @@ double Anisotropies_approx::source_E_approx(double z, double kcut_Mpc)
     double nS = P_zeta.nS;
     double k0 = P_zeta.k0_Mpc/const_Mpc;
     double kD = kD_spl(z);
-    double Gamma = Gamma_JC(2.0*pow(kcut_Mpc/const_Mpc/kD, 2.0), (nS-1.0)*0.5);
+    double Gamma = Gamma_JC((nS-1.0)*0.5, 2.0*pow(kcut_Mpc/const_Mpc/kD, 2.0));
 
     double R = cosm_ptr->R_bg(z);
     double fac = 3.0/5.0*cosm_ptr->ThetaCMB(z)*(1.0+5.0/3.0*R)/(1.0+R);
@@ -371,7 +371,7 @@ double Anisotropies_approx::source_H_approx(double z, double kcut_Mpc)
     double nS = P_zeta.nS;
     double k0 = P_zeta.k0_Mpc/const_Mpc;
     double kD = kD_spl(z);
-    double Gamma = Gamma_JC(2.0*pow(kcut_Mpc/const_Mpc/kD, 2.0), (nS-1.0)*0.5);
+    double Gamma = Gamma_JC((nS-1.0)*0.5, 2.0*pow(kcut_Mpc/const_Mpc/kD, 2.0));
 
     double R = cosm_ptr->R_bg(z);
     double fac = cosm_ptr->ThetaCMB(z)*(1.0+0.5*R)/(1.0+R);
@@ -387,7 +387,7 @@ double Anisotropies_approx::y_av_approx_sub(double z)
     double k0 = P_zeta.k0_Mpc/const_Mpc;
     double kD = kD_spl(z);
     double kh = 1.0/eta_spl(z);
-    double Gamma = Gamma_JC(2.0*pow(kh/kD, 2.0), (nS-1.0)*0.5);
+    double Gamma = Gamma_JC((nS-1.0)*0.5, 2.0*pow(kh/kD, 2.0));
 
     double R = cosm_ptr->R_bg(z);
     double fac = (1.0+0.5*R)/(1.0+R);

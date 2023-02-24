@@ -91,7 +91,7 @@ void set_startup_data(string filename,
     //==============================================================================================
     // determine heating mode and give message
     //==============================================================================================
-    if(inp.verbosity>=0 && inp.runmode=="default")
+    if(inp.verbosity>=0 && inp.runmode.compare(0, 7, "default")==0)
         print_message(" Heating-mode #" + int_to_string(dPDE.heating_mode));
 
     if(inp.verbosity>=0)
@@ -109,7 +109,7 @@ void set_startup_data(string filename,
                 << ", f_alpha = " << inp.P21cm.f_alpha << endl;
     }
 
-    if(inp.verbosity>=0 && inp.runmode=="default")
+    if(inp.verbosity>=0 && inp.runmode.compare(0, 7, "default")==0)
     {
         if(dPDE.heating_mode==0)
             cout << " No external heating is included into computation." << endl;
@@ -174,11 +174,12 @@ void set_startup_data(string filename,
         }
         else if(dPDE.heating_mode==8)
         {
-            cout << " free-free + heating setup with"
+            cout << " soft emission + heating setup with"
                  << " xinj = " << dPDE.xinj << endl;
             cout << " Drho/rho = " << dPDE.Drho_rho << endl;
             cout << " Gamma_dec= "  << dPDE.Gamma_dec << endl;
-            cout << " and eps_soft= " << dPDE.eps_soft << endl;
+            cout << " eps_soft= " << dPDE.eps_soft << endl;
+            cout << " gamma= " << dPDE.gamma << endl;
         }
 
         if(dPDE.include_photon_injection_decay)
@@ -409,7 +410,7 @@ void read_startup_data_parser(string filename,
     if(found) inp.SPDE_pars.ze=dval;
 
     parser_read(pfc, "zlate", dval, found, show_params);
-    if(found) inp.SPDE_pars.zlate=dval;
+    if(found) inp.SPDE_pars.zlate=inp.SPDE_pars.def_PDE_vars.zlate=dval;
 
     parser_read(pfc, "xmin", dval, found, show_params);
     if(found) inp.SPDE_pars.xmin=dval;
@@ -464,7 +465,7 @@ void read_startup_data_parser(string filename,
     //---------------------------------------------------------------------------------------------
     // runmode specific variables
     //---------------------------------------------------------------------------------------------
-    if(inp.runmode=="default")
+    if(inp.runmode.compare(0, 7, "default")==0)
     {
         //-----------------------------------------------------------------------------------------
         // important solver settings (for experts).
@@ -589,22 +590,36 @@ void read_startup_data_parser(string filename,
         }
 
         //-----------------------------------------------------------------------------------------
-        // free-free+heat problem setup
+        // soft emission + heat problem setup
         //-----------------------------------------------------------------------------------------
         if(inp.SPDE_pars.def_PDE_vars.heating_mode==8)
         {
-            parser_read(pfc, "free-free: cutoff frequency xinj0", dval, found, show_params);
+            parser_read(pfc, "soft emission: cutoff frequency xinj0", dval, found, show_params);
             if(found) inp.SPDE_pars.def_PDE_vars.xinj=dval;
 
-            parser_read(pfc, "free-free: Drho_rho", dval, found, show_params);
+            parser_read(pfc, "soft emission: Drho_rho", dval, found, show_params);
             if(found) inp.SPDE_pars.def_PDE_vars.Drho_rho=dval;
+<<<<<<< HEAD
 
             parser_read(pfc, "free-free: Gamma_dec", dval, found, show_params);
+=======
+            
+            parser_read(pfc, "soft emission: Gamma_dec", dval, found, show_params);
+>>>>>>> adding-synchrotron-features-JC
             if(found) inp.SPDE_pars.def_PDE_vars.Gamma_dec=dval;
 
-            parser_read(pfc, "free-free: eps_soft", dval, found, show_params);
+            parser_read(pfc, "soft emission: eps_soft", dval, found, show_params);
             if(found) inp.SPDE_pars.def_PDE_vars.eps_soft=dval;
+<<<<<<< HEAD
 
+=======
+            
+            parser_read(pfc, "soft emission: gamma", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.gamma=dval;
+            
+            if(inp.SPDE_pars.def_PDE_vars.gamma>=4.0)
+                throw_error("read_startup_data_parser", "soft emission gamma > 4", 1);
+>>>>>>> adding-synchrotron-features-JC
         }
 
         //-----------------------------------------------------------------------------------------
@@ -774,7 +789,8 @@ void read_startup_data_parser(string filename,
     if(found) inp.P21cm.model_21cm=(bool)ival;
 
     //Throwing error if reionization model 1 or 2 is selected
-    if(inp.P21cm.model_21cm && (inp.cosm_pars.Rec.reion_model == 1 || inp.cosm_pars.Rec.reion_model == 2))
+    if(inp.P21cm.model_21cm && (inp.cosm_pars.Rec.reion_model == 1
+                             || inp.cosm_pars.Rec.reion_model == 2))
         throw_error("read_parameter_file","Reionization model =/= 3 or 4",1);
 
     if(inp.cosm_pars.Rec.reion_model==3 || inp.cosm_pars.Rec.reion_model==4)

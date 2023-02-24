@@ -38,6 +38,7 @@ double Dawson_Int(const double &x); // Dawson integral; Based on Antia
 double erf_JC(const double &x);     // Error function for a real argument
 double erfc_JC(const double &x);    // complementary Error function for a real argument
 double Gamma_JC(const double &x);                    // Gamma-function
+// JC: fixed switching of variables [Feb 2023]
 double Gamma_JC(const double &x, const double &a);   // incomplete Gamma-function
 double Ei_JC(double x);             // Ei(x) = - E_1(x) = - int_{-x}^infty e^{-t}/t dt
 double ex_Ei_JC(double x);          // exp(x) Ei(x)

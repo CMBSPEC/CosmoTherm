@@ -255,7 +255,7 @@ double Gamma_JC(const double &x)                     // Gamma-function
 
 //======================================================================================
 double Gamma_JC(const double &x, const double &a)   // incomplete Gamma-function
-{ return gsl_sf_gamma_inc(a, min(x, 500.0)); }
+{ return gsl_sf_gamma_inc(min(x, 500.0), a); }
 
 //======================================================================================
 double Ei_JC(double x)              // Ei(x) = - E_1(x) = - int_{-x}^infty e^{-t}/t dt

@@ -47,7 +47,7 @@ struct Step_Size_Data
         dz=0.0;
         dz_z=1.0e-4;
         dz_z_curr=dz_z;
-        time_fac=2.0;
+        time_fac=10.0; // JC: use 2.0 for more conservative setting
         Dzmin=1.0e-8; Dzmax=1.0;
         zcrit=ze;
         stops=0;
@@ -138,8 +138,10 @@ struct Step_Size_Data
         // check if a smaller / larger step-size is better. This uses the dependence on
         // the speed at which the temperature shift increases as criterion
         //================================================================================
-        double Dz_fac=1.0;
-        if(zin<zs*0.9999 && hmode!=7 && zin!=TSD.z_last_Tshift)
+        double Dz_fac=1.4;
+        
+        // temperature shifting estimate
+        if(zin>=1.0e+3 && zin<zs*0.9999 && hmode!=7 && zin!=TSD.z_last_Tshift)
         {
             double deps_dz=TSD.eps/(zin-TSD.z_last_Tshift);
 
@@ -400,6 +402,8 @@ int Set_maxorder_ODE(double zin, const initial_def_PDE_vars &inp_dPDE, string mo
 //    if(inp_dPDE.include_photon_injection_decay && zin<1.5e+4) maxorder=3;
 //    //if(inp_dPDE.include_photon_injection_decay && zin<2.0e+3) maxorder=2;
 
+//    if(zin<8.0e+2) maxorder=4;
+    
     return maxorder;
 }
 

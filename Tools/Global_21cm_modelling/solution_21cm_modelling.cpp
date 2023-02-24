@@ -340,13 +340,11 @@ double Global21cmSignal::evaluate_TS(double z, double TR, double TM, double Ne, 
 //========================================================================================
 // Main function which evaluates 21cm differential brightness temperature at specific redshift z
 //========================================================================================
-double Global21cmSignal::evaluate_dTb(double z, double TS, double TR, double NHI,
-                                      double dist_temp)
+double Global21cmSignal::evaluate_dTb(double z, double TS, double TR, double NHI)
 {
-
     double Hz = cosm->H(z);
     double tau_21cm_z = tau_21cm(NHI, Hz, TS);
-    double delta_Tb = dTb(z, TR, TS, tau_21cm_z, dist_temp); //Note: converting K to mK here
+    double delta_Tb = dTb(z, TR, TS, tau_21cm_z); //Note: converting K to mK here
 
     return delta_Tb;
 }
@@ -356,43 +354,44 @@ double Global21cmSignal::evaluate_dTb(double z, double TS, double TR, double NHI
 //========================================================================================
 double distortion_temp(double z, vars_PDE_def &V)
 {
-   // TODO: use simple interpolation of distortion instead?
-   // double T0=SI.T0;
-   // double Tg=SI.Tg;
-   // double Te=SI.Te;
-   // double T0=2.726;
-   // double xi=(1.4/56.75)/(1.0+z);
     int j=0;
+    double xi=(1.4204/56.75)/(1.0+z); // location of 21cm line
 
-    for(int i=0;i<V.nx;i++)
+    if(xi<V.x[0] || xi>V.x.back()) return 0.0;
+
+    // find location of 21cm line in x-array
+    for(int i=0; i<V.nx; i++)
     {
        double x=V.x[i];
-       double xi=(1.4/56.75)/(1.0+z);
        if(x<xi) j=i;
        else break;
     }
-  
-    double y=V.Dnx[j];
-    double npl_x=nbb_func(V.x[j]);
 
-   // double fac=2.0*const_h/const_cl/const_cl/pow(const_h_kb/T0, 3)*1.0e+26/1.0e+3; // ~ 2.701e+8
-      
+    // simple interpolation of distortion around xi
+    double y=V.Dnx[j]+((V.Dnx[j+1]-V.Dnx[j])/(V.x[j+1]-V.x[j]))*(xi-V.x[j]);
+    double npl_x=nbb_func(xi); // JC: evaluate blackbody at line center
     double delT_Tz=fabs(y/npl_x);
-      
-     // printf("%lf %.10lf\n",z,delT_Tz);
+    
+    //cout << z << " " << delT_Tz << endl;
 
-   // if(SI.z<50.0)
-   //{
-   /*     ofile << z
+    // TODO: Sandeep: is this actually needed??
+    // for some additional outputs
+/*  double T0=SI.T0;
+    double Tg=SI.Tg;
+    double Te=SI.Te;
+    //double T0=2.726;
+    double fac=2.0*const_h/const_cl/const_cl/pow(const_h_kb/T0, 3)*1.0e+26/1.0e+3; // ~ 2.701e+8
+    if(SI.z<50.0)
+    {
+         ofile << z
               << " " << j << " "
               << " " << y*pow(V.x[j], 3) << " " << (npl_x)*pow(V.x[j], 3) << " " << fabs(y/npl_x)
               << " " << V.x[j] << " "
               << " " << fabs(y) << " "
-              << endl;*/
-   // }
-    
-   // ofile.close();
-    
+              << endl;
+    }
+    ofile.close();
+*/
     return delT_Tz;
 }
 
@@ -404,30 +403,34 @@ void Global21cmSignal::advance_solution(double z, vars_PDE_def &V)
     //Extending redshift array
     za.push_back(z);
 
-    //Extending TR and TM arrays
-    double TR = V.Get_Tz();
-    TRa.push_back(TR);
-    double TM = V.Get_Te();
-    TMa.push_back(TM);
+    // DT/Tz from distortion at 21cm line
     double dist_temp=0.0;
 
-    if(z<50.0)
+    if(z<1000.0)
     {
-        dist_temp=distortion_temp(z,V);
+        dist_temp=distortion_temp(z, V);
         //dista.push_back(dist_temp);
         //  printf("%lf %.10lf\n",z,dist_temp);
     }
-   // printf("%lf %lf %lf %.10lf\n",z,TR,TM,dist_temp);
     
-    //Calculating TS
+    //Saving info
     double Ne = V.Get_Ne();
     double Np = V.Get_Np();
     double NHI = V.Get_NHI();
+    
+    //Extending TR and TM arrays
+    double TR = V.Get_Tz()*(1.0+dist_temp);
+    TRa.push_back(TR);
+    double TM = V.Get_Te();
+    TMa.push_back(TM);
+    // printf("%lf %lf %lf %.10lf\n",z,TR,TM,dist_temp);
+
+    //Calculating TS
     double TS = evaluate_TS(z, TR, TM, Ne, Np, NHI);
     TSa.push_back(TS);
 
     //Calculating Tb
-    double dTb = evaluate_dTb(z, TS, TR, NHI, dist_temp);
+    double dTb = evaluate_dTb(z, TS, TR, NHI);
     dTba.push_back(dTb);
 
     //Extending fractional density arrays
@@ -453,10 +456,14 @@ void Global21cmSignal::save_results(ofstream &ofile)
     ofile << "# z | TR [K] | TM [K] | TS [K] | dTb [mK] | xe | xHI | xHII | xHeI | xHeII | xHeIII " << endl;
     ofile << "####################################################################################" << endl;
     for(int i=0; i<(int)za.size(); i++)
+    {
+        if(za[i]<200.0)
+        {
         ofile << za[i] << " " << TRa[i] << " " << TMa[i] << " " << TSa[i] << " " << dTba[i] << " "
               << xe[i] << " " << xHI[i] << " " << xHII[i] << " " << xHeI[i] << " " << xHeII[i] << " "
               << xHeIII[i] << " " << endl;
-    
+        }
+    }
     return;
 }
 

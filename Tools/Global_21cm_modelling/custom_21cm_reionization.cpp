@@ -61,7 +61,9 @@ void evaluate_reionization_21cm(double z, double Hz, double Xe,
     double AHe = 4.0/(4.0-3.0*Y_p()); //correction factor for the presence of helium
     double xi = AHe * f_star * f_esc * N_ion; //ionization efficiency (per H & He)
 
-    double C = 27.466*exp(-0.114*z + 0.001328*pow(z,2)); //clumping factor
+    //double C = 27.466*exp(-0.114*z + 0.001328*pow(z,2)); //clumping factor
+    double C=2.9*pow(((1.0+z)/6.0),-1.1);                  // modified SA
+    
     double alpha = 4.2*1e-13 * pow(TM/1e4,-0.7) * 1e-6; //Recombination factor (case B)
 
     double XTOL = 0.0; //tolerance of ionization fraction

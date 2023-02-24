@@ -1,8 +1,13 @@
 #===============================================================================
 # choose c++ compiler
 #===============================================================================
+<<<<<<< HEAD
 CC= g++-12
 #CC= g++
+=======
+CC= g++
+#CC= g++-12
+>>>>>>> adding-synchrotron-features-JC
 #CC= g++-mp-10
 
 #===============================================================================
@@ -150,7 +155,8 @@ OBJSDEV = $(TOOLS_DIR)/Simple_routines/File.o \
        $(TOOLS_DIR)/Bremsstrahlung/Gaunt_factors.o \
 	   $(TOOLS_DIR)/Global_21cm_modelling/parameters_21cm_modelling.o \
 	   $(TOOLS_DIR)/Global_21cm_modelling/solution_21cm_modelling.o \
-	   $(TOOLS_DIR)/Global_21cm_modelling/custom_21cm_reionization.o
+	   $(TOOLS_DIR)/Global_21cm_modelling/custom_21cm_reionization.o \
+       $(TOOLS_DIR)/Xe_PCA/Xe_PCA_module.o
 
 OBJSPDE = ./Thermalization_Module/Solution_handling.o ./Thermalization_Module/Solve_PDE.o \
         ./Thermalization_Module/define_PDE.o \
@@ -254,7 +260,6 @@ Sourcetermlib:
 			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_variable_access_and_update.cpp \
               ./Thermalization_Module/define_PDE_Plugins/define_PDE_collisions.cpp \
               ./Thermalization_Module/define_PDE_Plugins/define_PDE_Xi.cpp \
-              ./Thermalization_Module/define_PDE_Plugins/define_PDE_late.cpp \
               ./Thermalization_Module/define_PDE_Plugins/define_PDE_CSpack.cpp \
               ./Thermalization_Module/define_PDE_Plugins/define_PDE_old.cpp
 
@@ -272,6 +277,7 @@ INC_PATH = -I$(TOOLS_DIR)/Definitions \
        -I$(TOOLS_DIR)/Compton_Kernel \
        -I$(TOOLS_DIR)/Bremsstrahlung \
        -I$(TOOLS_DIR)/Global_21cm_modelling \
+       -I$(TOOLS_DIR)/Xe_PCA \
        $(CS_INC_PATH) \
        -I./Thermalization_Module \
        -I./Thermalization_Module/Thermalization_Tools \
