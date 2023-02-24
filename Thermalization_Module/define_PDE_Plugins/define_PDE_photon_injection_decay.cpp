@@ -226,6 +226,8 @@ Data_cosmic_string Normalization_of_dn_x_dz_CS(double z, const vars_PDE_def &V)
   double tcos = V.cosm->t(z)/const_hbar_GeV;        // Gets cosmic time in units of GeV^{-1}
   double TCMB_GeV = V.cosm->Get_T_CMB_eV(z)/1.0e+9; // Gets temperature in GeV
 
+  double z_eq = V.cosm->get_z_eq();
+
   double dt_dz_GeV=V.cosm->dt_dz(z)/const_hbar_GeV;
 
   double Finf = 0.623192;
@@ -241,10 +243,15 @@ Data_cosmic_string Normalization_of_dn_x_dz_CS(double z, const vars_PDE_def &V)
   //double NCoef = cs_alpha*gamma_gamma*PI2/3.0*pow(tcos, -8.0/3.0);     // Numerical coefficient to spectrum with time component
   //double ParamCoef = V.inputs.derived.zeta_rho_CS * V.inputs.derived.zeta_N_CS;  // Parameter dependence on the emission spectrum (also a coefficient)
 
-  //double NCoef = cs_alpha*gamma_gamma/3.0 * pow(tcos, -8.0/3.0) * Finf * pow(omega_c, 1.0/3.0);
 
   double NCoef = cs_alpha*gamma_gamma*PI2/3.0 * pow(tcos, -8.0/3.0) * Finf * pow(omega_c, -11.0/3.0); // Coefficient to be used when doing dimensionless integral over y
   double ParamCoef = V.inputs.derived.zeta_rho_CS * V.inputs.derived.zeta_N_CS;                 // Same here, but no changes to these parameter values between the two procedures
+
+  if(z<=z_eq)
+  {
+      double t_eq=V.cosm->t(z_eq);
+      NCoef *= sqrt(t_eq/tcos);
+  }
 
   Data_cosmic_string r={NCoef * ParamCoef * dt_dz_GeV, TCMB_GeV, omega_c};
 
@@ -252,28 +259,29 @@ Data_cosmic_string Normalization_of_dn_x_dz_CS(double z, const vars_PDE_def &V)
 }
 
 //==================================================================================================
-
-double photon_emission_spectrum_cosmic_string(double x, double TCMB_GeV, double omega_c)
-{
-    double omega     = x*TCMB_GeV;     // Defining omega from dim-less x
-    double domega_dx = TCMB_GeV;
-    double r         = omega/omega_c;  // Ratio to make code look cleaner
-
-    double Finf = 0.623192;            // F_{inf} == \Gamma(7/6)*\Gamma(7/3)/\sqrt(pi)
-    double cs_spectrum = Finf*pow(omega, -11.0/3.0)/( 1.0+pow(r, 7.0/6.0) );
-
-    return domega_dx*cs_spectrum ;
-}
-
+// Get rid of this soon
+//double photon_emission_spectrum_cosmic_string(double x, double TCMB_GeV, double omega_c)
+//{
+//    double omega     = x*TCMB_GeV;     // Defining omega from dim-less x
+//    double domega_dx = TCMB_GeV;
+//    double r         = omega/omega_c;  // Ratio to make code look cleaner
+//
+//    double Finf = 0.623192;            // F_{inf} == \Gamma(7/6)*\Gamma(7/3)/\sqrt(pi)
+//    double cs_spectrum = Finf*pow(omega, -11.0/3.0)/( 1.0+pow(r, 7.0/6.0) );
+//
+//    return domega_dx*cs_spectrum ;
+//}
+//
 //==================================================================================================
-double drho_emission_spectrum_cosmic_string(double lx, void *p)
-{
-  double x=exp(lx);
-  Data_cosmic_string *D =(Data_cosmic_string *) p;
-
-  return pow(x, 4)*photon_emission_spectrum_cosmic_string(x, D->TCMB_GeV, D->omega_c);
-}
-
+// Get rid of this soon
+//double drho_emission_spectrum_cosmic_string(double lx, void *p)
+//{
+//  double x=exp(lx);
+//  Data_cosmic_string *D =(Data_cosmic_string *) p;
+//
+//  return pow(x, 4)*photon_emission_spectrum_cosmic_string(x, D->TCMB_GeV, D->omega_c);
+//}
+//
 //====================================================================================================================
 //double photon_emission_spectrum_cosmic_string_II(double x, double TCMB_GeV, double omega_c)
 //{
@@ -293,20 +301,21 @@ double drho_emission_spectrum_cosmic_string(double lx, void *p)
 //}
 
 //====================================================================================================================
-double compute_Drho_rho_cosmic_string(const vars_PDE_def &V, double z, double xmin)
-{
-    Data_cosmic_string D=Normalization_of_dn_x_dz_CS(z, V);
-
-    double xmax=1.0e+3*D.omega_c/D.TCMB_GeV;
-    double lxmin=log(xmin), lxmax=log(xmax);
-    double epsrel=1.0e-8, epsabs=1.0e-60, r=0.0;
-
-    r=Integrate_using_Patterson_adaptive(lxmin, lxmax, epsrel, epsabs, drho_emission_spectrum_cosmic_string, &D);
-
+// Get rid of this soon
+//double compute_Drho_rho_cosmic_string(const vars_PDE_def &V, double z, double xmin)
+//{
+//    Data_cosmic_string D=Normalization_of_dn_x_dz_CS(z, V);
+//
+//    double xmax=1.0e+3*D.omega_c/D.TCMB_GeV;
+//    double lxmin=log(xmin), lxmax=log(xmax);
+//    double epsrel=1.0e-8, epsabs=1.0e-60, r=0.0;
+//
+//    r=Integrate_using_Patterson_adaptive(lxmin, lxmax, epsrel, epsabs, drho_emission_spectrum_cosmic_string, &D);
+//
     //cout << xmin << " " << xmax << " " << r << endl;
-
-    return r*D.conversion/G31_Int_pl;
-}
+//
+//    return r*D.conversion/G31_Int_pl;
+//}
 
 
 
@@ -340,6 +349,45 @@ double dimLess_photon_emission_spectrum_cosmic_string_II(double y, double TCMB_G
 
 //====================================================================================================================
 
+double dimLess_dN_emission_spectrum_cosmic_string(double ly, void *p)
+{
+  double y=exp(ly);
+  Data_cosmic_string *D =(Data_cosmic_string *) p;
+
+
+  // Integral to be done. Integral is over d omega, so to convert to y we do omega = y*omega_c
+  return pow(PI2, -1.0) * pow(y*D->omega_c, 3.0) * dimLess_photon_emission_spectrum_cosmic_string_II(y, D->TCMB_GeV, D->omega_c);
+}
+
+//====================================================================================================================
+
+double dimLess_compute_DN_N_cosmic_string(const vars_PDE_def &V, double z)
+{
+    Data_cosmic_string D=Normalization_of_dn_x_dz_CS(z, V);
+
+    double ymax = 1.0e+3; // y = omega / omega_c, should integrate 3 OoM above omega_c
+    double lymax = log(ymax);
+    double epsrel=1.0e-8, epsabs=1.0e-60, r=0.0;
+
+    // Note - We can't freely choose ymin as it causes the number of produced photons to blow up
+    // Therefore, we take a hard cutoff at the DC frequency given by x_crit, and use it to set ymin internally
+    // Improvements could be made if we modulate the integral with an exponential factor in the future
+    double x_crit =  8.6e-3 * pow((1+z)/(2.0e+6), 1.0/2.0) * pow(1 + pow((1+z)/(3.8e+5), -2.344), 1.0/2.0);
+
+    double ymin = x_crit*D.TCMB_GeV/D.omega_c;
+    double lymin = log(ymin);
+
+    r=Integrate_using_Patterson_adaptive(lymin, lymax, epsrel, epsabs, dimLess_dN_emission_spectrum_cosmic_string, &D);
+
+
+    double N_CMB_GeV = G21_Int_pl * pow(D.TCMB_GeV, 3.0) / PI2; // CMB number density in GeV to normalize conversion
+
+    // returns 1/N_CMB * dN/dz
+    return D.conversion * r / N_CMB_GeV;
+}
+
+//====================================================================================================================
+
 double dimLess_drho_emission_spectrum_cosmic_string(double ly, void *p)
 {
   double y=exp(ly);
@@ -351,11 +399,11 @@ double dimLess_drho_emission_spectrum_cosmic_string(double ly, void *p)
 
 //====================================================================================================================
 
-double dimLess_compute_Drho_rho_cosmic_string(const vars_PDE_def &V, double z, double ymin)
+double dimLess_compute_Drho_rho_cosmic_string(const vars_PDE_def &V, double z, double ymin=1.0e-10, double ymax=1.0e+3)
 {
     Data_cosmic_string D=Normalization_of_dn_x_dz_CS(z, V);
 
-    double ymax = 1.0e+3; // y = omega / omega_c, should integrate 3 OoM above omega_c
+    //double ymax = 1.0e+3; // y = omega / omega_c, should integrate 3 OoM above omega_c
     double lymin = log(ymin), lymax = log(ymax);
     double epsrel=1.0e-8, epsabs=1.0e-60, r=0.0;
 
@@ -374,6 +422,7 @@ double dimLess_compute_Drho_rho_cosmic_string(const vars_PDE_def &V, double z, d
 void add_photon_injection_cosmic_string(double z, const vars_PDE_def &V, vector<double> &Di)
 {
     Data_cosmic_string D=Normalization_of_dn_x_dz_CS(z, V);
+    //double domega_dx = D.TCMB_GeV;
 
 #ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)
@@ -385,6 +434,8 @@ void add_photon_injection_cosmic_string(double z, const vars_PDE_def &V, vector<
         // Conversion from x to y
         double y=x*D.TCMB_GeV/D.omega_c;
 
+        Di[k] += D.conversion * dimLess_photon_emission_spectrum_cosmic_string_II(y, D.TCMB_GeV, D.omega_c); // * domega_dx;?
+
 
         // Spectrum (NEED TO CHANGE WITH NEW DIMLESS INTEGRATION)
         //Di[k]+= D.conversion*photon_emission_spectrum_cosmic_string(x, D.TCMB_GeV, D.omega_c);
@@ -394,20 +445,29 @@ void add_photon_injection_cosmic_string(double z, const vars_PDE_def &V, vector<
 }
 
 //==================================================================================================
-// Heating terms for cosmic string injection (TODO)
-//==================================================================================================
 double compute_heating_term_cosmic_string_Drho_rho_g_dt_tot(double z, const vars_PDE_def &V)
 {
-    // analytic integral Drho/rho
-    double Drho_rho_g_dt = compute_Drho_rho_cosmic_string(V, z, 1.0e+1) / V.cosm->dt_dz(z);
+    // analytic integral Drho/rho, I think this works and matches what we need to do for the dimLess integral
+    // What is difference between tot vs non-tot?
+    double Drho_rho_g_dt = dimLess_compute_Drho_rho_cosmic_string(V, z) / V.cosm->dt_dz(z);
+    //double Drho_rho_g_dt = compute_Drho_rho_cosmic_string(V, z, 1.0e+1) / V.cosm->dt_dz(z);
 
     return Drho_rho_g_dt;
 }
 
 double compute_heating_term_cosmic_string_Drho_rho_g_dt(double z, const vars_PDE_def &V)
 {
+    if(V.x.size()==0) return compute_heating_term_cosmic_string_Drho_rho_g_dt_tot(z, V);
+
     // analytic integral Drho/rho
-    double Drho_rho_g_dt = compute_Drho_rho_cosmic_string(V, z, 150.0) / V.cosm->dt_dz(z);
+    //double Drho_rho_g_dt = compute_Drho_rho_cosmic_string(V, z, 150.0) / V.cosm->dt_dz(z);
+    Data_cosmic_string D=Normalization_of_dn_x_dz_CS(z, V);
+    double xmin=V.x[0], xmax=V.x.back();
+    double xminy=xmin*D.TCMB_GeV/D.omega_c, xmaxy=xmax*D.TCMB_GeV/D.omega_c;
+
+    double Drho_rho_g_dt = dimLess_compute_Drho_rho_cosmic_string(V, z, 1.0e-10, xminy);
+    Drho_rho_g_dt += dimLess_compute_Drho_rho_cosmic_string(V, z, xmaxy, 1.0e+3);
+    Drho_rho_g_dt /= V.cosm->dt_dz(z);
 
     return Drho_rho_g_dt;
 }
