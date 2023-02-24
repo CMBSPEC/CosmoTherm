@@ -583,13 +583,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     else if(hmode==4 && inp_dPDE.treatment=="Hu") exten+=".acoustic-Hu";
     else if(hmode==5) exten+=".loaded";
     else if(hmode==6) exten+=".const_mu";
-<<<<<<< HEAD
     else if(hmode==7) exten+=".nu_inj";
-    else if(hmode==8){ exten+=".ff_heat"; }
-=======
-    else if(hmode==7) exten+=".nu_inj"; 
     else if(hmode==8){ exten+=".soft_heat"; }
->>>>>>> adding-synchrotron-features-JC
     else if(hmode==9){ exten+=".cosmic_string"; }
     else throw_error("Solve_Thermalization_Problem", "this runmode does not exist. Exiting.");
 
@@ -634,9 +629,6 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
             Drho_rho=Solve_global_energetics(zs, ze, cosm, startup, outputs.save_rest,
                                              path, exten, 0, RP.show_messages);
     }
-
-    cout << Drho_rho << endl;
-    wait_f_r();
 
     //==============================================================================================
     // Request various solutions

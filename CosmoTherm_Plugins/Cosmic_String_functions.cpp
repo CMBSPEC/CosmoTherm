@@ -31,12 +31,9 @@ void output_cosmic_string_analytics(string path, Cosmos &cosm)
         double TCMB_GeV=cosm.Get_T_CMB0_eV()/1.0e+9;
         double rho_CMB_0=PI2/15.0*pow(TCMB_GeV, 4);
 
-
         // here G31_Int_pl == Pi^4/15
         double coefficient=(2.0/3.0)*alpha_cs*Gamma_gamma/sqrt(const_G_GeV)/rho_CMB_0;
         double Qdot_rhoCMB=- norm * coefficient * dt_dz_GeV/pow(tcos/const_hbar_GeV, 3)/pow((1.0+z), 4);
-
-
 
         // here G21_Int_pl == 2 \zeta(3)
         double Nnorm = 1.0e+8;      // == I*Gamma^{1/3}/Gmu^{1/6} (whats a good value?)

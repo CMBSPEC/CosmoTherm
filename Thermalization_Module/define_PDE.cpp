@@ -78,6 +78,13 @@ using namespace std;
 
 //==================================================================================================
 //
+// cosmic string injection
+//
+//==================================================================================================
+#include "./define_PDE_Plugins/define_PDE_cosmic_strings.cpp"
+
+//==================================================================================================
+//
 // add photon injection functionality for decaying particles (depends on lifetime and abundance)
 //
 //==================================================================================================
@@ -465,7 +472,7 @@ void def_thermalization_sources(double z, vars_PDE_def &DEF)
     //----------------------------------------------------------------------------------------------
     // Activate cosmic string soft photon module
     //----------------------------------------------------------------------------------------------
-    if(iV.def_cs_injection!=0.0) add_photon_injection_cosmic_string(z, DEF, DEF.Dsrc);
+    if(iV.Gmu!=0.0) add_photon_injection_cosmic_string(z, DEF, DEF.Dsrc);
 
     //return;
 }

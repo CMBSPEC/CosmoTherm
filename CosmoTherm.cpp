@@ -495,7 +495,7 @@ int main(int narg, char *args[])
     //output_Regimes_Fig(parameters.path+"Regimes"+parameters.addname, 0.0009, 2.0e+5, cosmos);
     //output_Regimes_Fig_z(parameters.path+"Regimes_x"+parameters.addname, 1.0e-8, 1.0e+10, cosmos);
     //output_Regimes_Fig_cool(parameters.path+"Regimes_cool"+parameters.addname, 0.0009, 2.0e+6, cosmos);
-    output_cosmic_string_analytics(parameters.path+"./Cosmic_Strings/", cosmos);
+    //output_cosmic_string_analytics(parameters.path+"./Cosmic_Strings/", cosmos);
     //exit(0);
 
     //=======================================================================================
@@ -508,7 +508,7 @@ int main(int narg, char *args[])
 
         run_CosmoTherm_default(parameters, cosmos);
 
-    if(parameters.runmode=="default-PCA")
+    else if(parameters.runmode=="default-PCA")
     {
         parameters.runmode="default";
 

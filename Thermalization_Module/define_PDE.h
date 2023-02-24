@@ -125,8 +125,6 @@ struct initial_def_PDE_vars
     double f_dec, x_dec, Gamma_dec, sig_dec, eps;
 
     // Cosmic string parameters
-    double def_cs_injection;
-
     double Gmu;
     double cur;
     double cs_alpha;
@@ -174,7 +172,6 @@ struct initial_def_PDE_vars
         pi_energy_norm = 0;
         pi_stim = 0;
         //
-        def_cs_injection=0.0;
         Gmu=0.0;
         cur=0.0;
         cs_alpha=0.0;
@@ -227,7 +224,6 @@ struct initial_def_PDE_vars
         str << " Gamma_dec = " << Gamma_dec << " sig_dec = " << sig_dec << endl;
         str << " pi_energy_norm = " << pi_energy_norm << " pi_stim = " << pi_stim << endl;
         //==============================================================================
-        str << " cosmic-string: module active = " << def_cs_injection << endl;
         str << " cosmic-string: Gmu = " << Gmu << endl;
         str << " cosmic-string: cur = " << cur << endl;
         str << " cosmic-string: cs_alpha = " << cs_alpha << endl;

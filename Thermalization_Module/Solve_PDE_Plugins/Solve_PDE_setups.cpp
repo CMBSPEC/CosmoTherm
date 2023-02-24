@@ -129,7 +129,6 @@ int choose_setup(string sel,
                  string print_sel, bool T_shift)
 {
     int nSols=0;
-    //T_shift=0;
 
     //----------------------------------------------------------------------------------------------
     // comparison of PDE treatments

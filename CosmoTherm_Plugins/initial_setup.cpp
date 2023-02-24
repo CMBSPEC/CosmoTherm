@@ -599,27 +599,18 @@ void read_startup_data_parser(string filename,
 
             parser_read(pfc, "soft emission: Drho_rho", dval, found, show_params);
             if(found) inp.SPDE_pars.def_PDE_vars.Drho_rho=dval;
-<<<<<<< HEAD
 
-            parser_read(pfc, "free-free: Gamma_dec", dval, found, show_params);
-=======
-            
             parser_read(pfc, "soft emission: Gamma_dec", dval, found, show_params);
->>>>>>> adding-synchrotron-features-JC
             if(found) inp.SPDE_pars.def_PDE_vars.Gamma_dec=dval;
 
             parser_read(pfc, "soft emission: eps_soft", dval, found, show_params);
             if(found) inp.SPDE_pars.def_PDE_vars.eps_soft=dval;
-<<<<<<< HEAD
 
-=======
-            
             parser_read(pfc, "soft emission: gamma", dval, found, show_params);
             if(found) inp.SPDE_pars.def_PDE_vars.gamma=dval;
             
             if(inp.SPDE_pars.def_PDE_vars.gamma>=4.0)
                 throw_error("read_startup_data_parser", "soft emission gamma > 4", 1);
->>>>>>> adding-synchrotron-features-JC
         }
 
         //-----------------------------------------------------------------------------------------
@@ -627,9 +618,6 @@ void read_startup_data_parser(string filename,
         //-----------------------------------------------------------------------------------------
         if(inp.SPDE_pars.def_PDE_vars.heating_mode==9)
         {
-            parser_read(pfc, "include-cosmic-string-injection", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.def_cs_injection=dval;
-
             parser_read(pfc, "cosmic-string: Gmu", dval, found, show_params);
             if(found) inp.SPDE_pars.def_PDE_vars.Gmu=dval;
 

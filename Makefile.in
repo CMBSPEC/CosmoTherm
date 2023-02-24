@@ -1,13 +1,8 @@
 #===============================================================================
 # choose c++ compiler
 #===============================================================================
-<<<<<<< HEAD
-CC= g++-12
-#CC= g++
-=======
 CC= g++
 #CC= g++-12
->>>>>>> adding-synchrotron-features-JC
 #CC= g++-mp-10
 
 #===============================================================================
@@ -66,7 +61,7 @@ endif
 # If openmp support should be used uncomment next line and set the subsequent
 # definitions accordingly.
 #===============================================================================
-USE_OPENMP   = -D OPENMP_ACTIVATED
+#USE_OPENMP   = -D OPENMP_ACTIVATED
 
 ifeq ($(USE_OPENMP),-D OPENMP_ACTIVATED)
 CXXFLAGS    += -fopenmp -pthread
@@ -261,7 +256,8 @@ Sourcetermlib:
               ./Thermalization_Module/define_PDE_Plugins/define_PDE_collisions.cpp \
               ./Thermalization_Module/define_PDE_Plugins/define_PDE_Xi.cpp \
               ./Thermalization_Module/define_PDE_Plugins/define_PDE_CSpack.cpp \
-              ./Thermalization_Module/define_PDE_Plugins/define_PDE_old.cpp
+              ./Thermalization_Module/define_PDE_Plugins/define_PDE_old.cpp \
+              ./Thermalization_Module/define_PDE_Plugins/define_PDE_cosmic_strings.cpp
 
 #===============================================================================
 # rules
