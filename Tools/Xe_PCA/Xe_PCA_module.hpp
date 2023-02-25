@@ -19,6 +19,8 @@ class Xe_PCA_basis
 {
 private:
     string datadir;
+
+    int verbosity{1};
     
     int nz, mumax;
     vector<double> Normfac;
@@ -37,6 +39,7 @@ public:
     Xe_PCA_basis(string config_dir);
     ~Xe_PCA_basis();
     void init(string config_dir);
+    void Set_verbosity(int verb){ verbosity=verb; }
 
     string Get_dir(){ return datadir; }
     

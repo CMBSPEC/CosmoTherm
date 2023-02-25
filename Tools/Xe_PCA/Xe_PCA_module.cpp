@@ -57,6 +57,9 @@ void Xe_PCA_basis::init(string config_dir)
 {
     datadir=config_dir;
 
+    //=========================================================================
+    // read eigenmodes
+    //=========================================================================
     ifstream ifile  ((config_dir+"./Xe_PCA_Info.dat").c_str());
     string line;
 
@@ -82,18 +85,22 @@ void Xe_PCA_basis::init(string config_dir)
             ifile >> PCA_vectors[imu][iz];
     }
     
+    //=========================================================================
     // compute simple norm
+    //=========================================================================
     Normfac.resize(mumax+1);
     for(int imu=1; imu<=mumax; imu++)
     {
         Normfac[imu]=dot(Get_Ei(imu), Get_Ei(imu));
     }
 
-    output_Ei("./Xe_PCA_modes.dat");
+    //output_Ei("./Xe_PCA_modes.dat");
     
     ifile.close();
     
+    //=========================================================================
     // load covariance matrices
+    //=========================================================================
     double dum;
     mui_means.resize(mumax);
     Covi.resize(mumax);
@@ -133,8 +140,6 @@ void Xe_PCA_basis::init(string config_dir)
     }
 
     ifileP.close();
-    
-    //throw_error("Xe_PCA_basis", "not working yet", 1);
 }
 
 //============================================================================//
@@ -187,8 +192,6 @@ void Xe_PCA_basis::output_Ei(string fname)
 vector<double> Xe_PCA_basis::convert(const vector<double> &zain,
                                      const vector<double> &DXe_Xein)
 {
-    bool show_result=1;
-
     vector<double> za=zain, DXe_Xe=DXe_Xein;
 
     if(za[0]>za[1]){ za=reverse(za); DXe_Xe=reverse(DXe_Xe); }
@@ -216,14 +219,15 @@ vector<double> Xe_PCA_basis::convert(const vector<double> &zain,
             }
         }
     }
-    
-    if(show_result) cout << " mui = { ";
-    for(int imu=0; imu<mumax; imu++)
+
+    for(int imu=0; imu<mumax; imu++) mu_proj[imu]/=Norm_proj[imu];
+
+    if(verbosity>0)
     {
-        mu_proj[imu]/=Norm_proj[imu];
-        if(show_result) cout << mu_proj[imu] << " ";
+        cout << " Xe_PCA_basis :: mui = { ";
+        for(int imu=0; imu<mumax; imu++) cout << mu_proj[imu] << " ";
+        cout << "}" << endl;
     }
-    if(show_result) cout << "}" << endl;
     
     return mu_proj;
 }
@@ -282,6 +286,13 @@ vector<double> Xe_PCA_basis::lnLike(const vector<double> &mui)
         }
     }
     
+    if(verbosity>0)
+    {
+        cout << " Xe_PCA_basis :: lnL = ";
+        for(int mum=0; mum<muLmax; mum++) cout << logLi[mum] << " ";
+        cout << endl;
+    }
+
     return logLi;
 }
 
