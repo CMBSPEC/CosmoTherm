@@ -188,7 +188,7 @@ double ARCADE_Data::lnLike(const vector<double> &nu_m, const vector<double> &DI_
                       &DI_int[inu], &dy);
         
         // add irreduceable radio background [e.g, Acharya & Chluba, 2023]
-        DI_int[inu]+=0.23*pow(nu[inu], -2.7) * pow(nu.back(), 2) * fac_DT2DI;
+        DI_int[inu]+=0.23*pow(nu[inu], -2.7) * pow(nu[inu], 2) * fac_DT2DI;
     }
           
     double lnL=0.0;
@@ -261,7 +261,7 @@ double LLFSS_Data::lnLike(const vector<double> &nu_m, const vector<double> &DI_m
                       &DI_int[inu], &dy);
         
         // add irreduceable radio background [e.g, Acharya & Chluba, 2023]
-        DI_int[inu]+=0.23*pow(nu[inu], -2.7) * pow(nu.back(), 2) * fac_DT2DI;
+        DI_int[inu]+=0.23*pow(nu[inu], -2.7) * pow(nu[inu], 2) * fac_DT2DI;
     }
           
     double lnL=0.0;
@@ -269,7 +269,6 @@ double LLFSS_Data::lnLike(const vector<double> &nu_m, const vector<double> &DI_m
         for(int r=0; r<(int)iCov.size(); r++)
             if(upper_limit && DI_int[r]-DI[r]>0.0)
                 lnL+=(DI_int[c]-DI[c])*iCov[c][r]*(DI_int[r]-DI[r])/2.0;
-    
             else lnL+=(DI_int[c]-DI[c])*iCov[c][r]*(DI_int[r]-DI[r])/2.0;
 
     return lnL;

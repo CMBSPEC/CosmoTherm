@@ -254,7 +254,7 @@ void output_Xi_solution_full(ofstream &ofile,
         << DEF.Get_dXHeI1s_dz_phot() << " "
         << DEF.Get_dXHeII1s_dz_phot() << " ";
 
-    cout << " " << str.str() << endl;
+    if(RP.show_messages>=1) cout << " " << str.str() << endl;
     ofile << str.str() << endl;
 
     return;

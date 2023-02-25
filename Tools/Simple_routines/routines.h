@@ -93,8 +93,9 @@ void show_spline_memory();
 //======================================================================================
 // load tables of data (added Jan 2012)
 //======================================================================================
-void load_data_from_file(string fname, int cols, vector<int> &spline_mem_indices,
-                         bool logx, bool logy);
+void load_data_from_file(string fname, int cols,
+                         vector<int> &spline_mem_indices,
+                         bool logx, bool logy, bool showmess=0);
 
 void load_data_from_file_loglin(string fname, int cols, vector<int> &spline_mem_indices);
 void load_data_from_file_loglog(string fname, int cols, vector<int> &spline_mem_indices);

@@ -48,7 +48,8 @@ double dFcoll_dz(double z)
     {
         //Reading data if it's the first time evaluating
         if(dFcoll_dz_spline_index.empty())  
-            load_data_from_file("./Tools/Global_21cm_modelling/dFcoll_dz.dat",2,dFcoll_dz_spline_index,false,false);
+            load_data_from_file("./Tools/Global_21cm_modelling/dFcoll_dz.dat",2,
+                                dFcoll_dz_spline_index,false,false);
 
         dFcoll_dz = calc_spline_JC(z,dFcoll_dz_spline_index[0],"_");
     }        

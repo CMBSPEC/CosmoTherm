@@ -535,10 +535,13 @@ void show_spline_memory()
 // load tables of data (added Jan 2012)
 //======================================================================================
 void load_data_from_file(string fname, int cols, vector<int> &spline_mem_indices,
-                         bool logx, bool logy)
+                         bool logx, bool logy, bool showmess)
 {
-    cout << " load_data_from_file :: loading data from file " << fname << endl;
-    cout << " logx= " << logx << " logy= " << logy << endl;
+    if(showmess)
+    {
+        cout << " load_data_from_file :: loading data from file " << fname << endl;
+        cout << " logx= " << logx << " logy= " << logy << endl;
+    }
 
     ifstream ifile(fname.c_str());
     spline_mem_indices.resize(cols, -1);
@@ -552,7 +555,8 @@ void load_data_from_file(string fname, int cols, vector<int> &spline_mem_indices
         if(ifile) Xi_Data.push_back(vdum);
     }
 
-    cout << " load_data_from_file :: setting up splines " << endl;
+    if(showmess)
+        cout << " load_data_from_file :: setting up splines " << endl;
 
     vector<double> xarr(Xi_Data.size());
     vector<double> yarr(Xi_Data.size());
