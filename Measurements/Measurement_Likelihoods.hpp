@@ -1,0 +1,82 @@
+//============================================================================//
+// Author: JC (Feb 2023)
+// Last modification: Feb 2023
+// University of Manchester
+// All rights reserved.
+//============================================================================//
+#include <cmath>
+#include <vector>
+#include <string>
+#include <algorithm>
+#include <functional>
+
+#include "routines.h"
+
+//============================================================================//
+// Class for using distortion data
+//============================================================================//
+class Distortion_Data
+{
+private:
+
+protected:
+    string datafile;
+    double fac_DT2DI; // conversion of T [K] to DI [Jy/sr]
+    
+    vector<double> nu;
+    vector<double> DI;
+    vector<vector<double>> iCov;
+
+public:
+
+    Distortion_Data();
+    ~Distortion_Data();
+};
+
+//============================================================================//
+// Class to use FIRAS data
+//============================================================================//
+class FIRAS_Data : Distortion_Data
+{
+private:
+    
+public:
+
+    FIRAS_Data();
+    ~FIRAS_Data();
+    
+    double lnLike(const vector<double> &nu, const vector<double> &DI);
+};
+
+//============================================================================//
+// Class to use ARCADE data
+//============================================================================//
+class ARCADE_Data : Distortion_Data
+{
+private:
+    
+public:
+
+    ARCADE_Data(bool upper_limit=1);
+    ~ARCADE_Data();
+    
+    double lnLike(const vector<double> &nu, const vector<double> &DI);
+};
+
+//============================================================================//
+// Class to use LLFSS data
+//============================================================================//
+class LLFSS_Data : Distortion_Data
+{
+private:
+    
+public:
+
+    LLFSS_Data(bool upper_limit=1);
+    ~LLFSS_Data();
+    
+    double lnLike(const vector<double> &nu, const vector<double> &DI);
+};
+
+//============================================================================//
+//============================================================================//

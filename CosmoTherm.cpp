@@ -43,8 +43,16 @@
 #include "freq_hierarchy.hpp"
 #include "parameters_21cm_modelling.h" //JDMOD: Added 21cm modelling
 #include "Heater_mixing_terms.hpp"
-#include "Xe_PCA_module.hpp"
 
+//==================================================================================================
+// data likelihoods for quick estimates
+//==================================================================================================
+#include "Xe_PCA_module.hpp"
+#include "Measurement_Likelihoods.hpp"
+
+//==================================================================================================
+// CosmoTherm labels
+//==================================================================================================
 #define CosmoThermVersion "CosmoTherm v3.0"
 
 double const_HI_A2s_1s = const_HI_A2s_1s_0;                         // initial setting of the values
@@ -520,25 +528,27 @@ int main(int narg, char *args[])
         pref.SPDE_pars.def_PDE_vars.heating_mode=0;
         pref.SPDE_pars.xmin=1.0e-5; pref.SPDE_pars.xmax=1.5e+2; pref.SPDE_pars.npts=1000;
         
-        Results_Data res0=run_CosmoTherm_default(pref, cosmos);
+        //Results_Data res0=run_CosmoTherm_default(pref, cosmos);
 
         //===========================================================================
         // standard call
         //===========================================================================
-        Results_Data res1=run_CosmoTherm_default(parameters, cosmos);
+        //Results_Data res1=run_CosmoTherm_default(parameters, cosmos);
         
         //===========================================================================
         // PCA projection
         //===========================================================================
         cout << "\n Performing PCA projection " << endl;
         
-        Xe_PCA_basis XePCA;
-        vector<double> mui=XePCA.convert(res1.pyRes.z, res1.pyRes.Xe,
-                                         res0.pyRes.z, res0.pyRes.Xe);
+        //Xe_PCA_basis XePCA;
+        //vector<double> mui=XePCA.convert(res1.pyRes.z, res1.pyRes.Xe,
+        //                                 res0.pyRes.z, res0.pyRes.Xe);
         
-        vector<double> lnL=XePCA.lnLike(mui);
-        
-        cout << " lnL = " << lnL[0] << " " << lnL[1] << " " << lnL[2] << endl;
+        //vector<double> lnL=XePCA.lnLike(mui);
+                
+        FIRAS_Data FIRAS;
+        ARCADE_Data ARC;
+        LLFSS_Data Dow;
     }
 
     //=======================================================================================

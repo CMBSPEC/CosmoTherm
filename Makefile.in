@@ -179,8 +179,10 @@ OBJSFREQ = ./frequency_hierarchy_module/freq_hierarchy.o \
 		   ./frequency_hierarchy_module/ODE_defs-JC.o \
 		   ./frequency_hierarchy_module/observers.o \
            ./frequency_hierarchy_module/Heater_mixing_terms.o
+           
+OBJSMEAS = ./Measurements/Measurement_Likelihoods.o
 
-OBJS = $(OBJSDEV) $(OBJSPDE) $(OBJSANISO) $(OBJSSOURCE) $(OBJSFREQ)
+OBJS = $(OBJSDEV) $(OBJSPDE) $(OBJSANISO) $(OBJSSOURCE) $(OBJSFREQ) $(OBJSMEAS)
 
 #===============================================================================
 # program
@@ -283,6 +285,7 @@ INC_PATH = -I$(TOOLS_DIR)/Definitions \
        -I./frequency_hierarchy_module \
        -I./Atomic_Source_Module \
        -I./CosmoTherm_Plugins \
+       -I./Measurements \
        -I/usr/local/include/ -I/opt/local/include/ \
 	   $(RF_INC_PATH) -I$(GSL_INC_PATH) -I$(BOOST_INC_PATH) -I$(GR_INC_PATH) -I.
 
