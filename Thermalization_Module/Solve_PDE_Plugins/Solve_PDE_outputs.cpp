@@ -284,7 +284,7 @@ void spectrum_21cm_z(ofstream &ofile,
         }
         double y=V.Dnx[j];
         double npl_x=nbb_func(V.x[j]);
-        //double fac=2.0*const_h/const_cl/const_cl/pow(const_h_kb/T0, 3)*1.0e+26/1.0e+3; // ~ 2.701e+8
+        //double fac=2.0*const_h/const_cl/const_cl/pow(const_h_kb/T0, 3)*1.0e+23; // ~ 2.701e+8
 
         ofile << SI.z
               << " " << j << " "
@@ -318,7 +318,7 @@ void output_solution(ofstream &ofile, string info,
     double Tg=SI.Tg;
     double Te=SI.Te;
 
-    double fac=2.0*const_h/const_cl/const_cl/pow(const_h_kb/T0, 3)*1.0e+26/1.0e+3; // ~ 2.701e+8
+    double fac=2.0*const_h/const_cl/const_cl/pow(const_h_kb/T0, 3)*1.0e+23; // ~ 2.701e+8
 
     for(int i=0; i<V.nx; i++)
     {
@@ -389,7 +389,7 @@ void output_Greens(string path, string endname,
           << " " << Te << " " << Tg << " " << Tz
           << " " << Teff << " " << TeffN << " " << T0 << " " << J_bb << "\n#" << endl;
 
-    double fac=2.0*const_h/const_cl/const_cl/pow(const_h_kb/T0, 3)*1.0e+26/1.0e+3; // ~ 2.701e+8
+    double fac=2.0*const_h/const_cl/const_cl/pow(const_h_kb/T0, 3)*1.0e+23; // ~ 2.701e+8
 
     for(int i=0; i<(int)xarr.size(); i++)
     {
@@ -440,7 +440,7 @@ void output_Greens_nu(string path, string endname,
           << " " << Teff << " " << TeffN << " " << T0 << " " << J_bb
           << " " << DN_N_in << " " << Drho_rho_in << "\n#" << endl;
 
-    double fac=2.0*const_h/const_cl/const_cl/pow(const_h_kb/T0, 3)*1.0e+26/1.0e+3; // ~ 2.701e+8
+    double fac=2.0*const_h/const_cl/const_cl/pow(const_h_kb/T0, 3)*1.0e+23; // ~ 2.701e+8
     double norm=DN_N_in;
 
     for(int i=0; i<(int)xarr.size(); i++)

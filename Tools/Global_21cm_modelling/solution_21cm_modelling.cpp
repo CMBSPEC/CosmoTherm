@@ -380,7 +380,7 @@ double distortion_temp(double z, vars_PDE_def &V)
     double Tg=SI.Tg;
     double Te=SI.Te;
     //double T0=2.726;
-    double fac=2.0*const_h/const_cl/const_cl/pow(const_h_kb/T0, 3)*1.0e+26/1.0e+3; // ~ 2.701e+8
+    double fac=2.0*const_h/const_cl/const_cl/pow(const_h_kb/T0, 3)*1.0e+23; // ~ 2.701e+8
     if(SI.z<50.0)
     {
          ofile << z
