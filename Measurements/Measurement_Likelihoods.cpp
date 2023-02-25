@@ -57,6 +57,27 @@ void Distortion_Data::output_DI_and_error(string fname)
     ofile.close();
 }
 
+double Distortion_Data::eval_lnLike(const vector<double> &DI_m)
+{
+    double lnL=0.0;
+    for(int c=0; c<(int)iCov.size(); c++)
+        for(int r=0; r<(int)iCov.size(); r++)
+            lnL+=(DI_m[c]-DI[c])*iCov[c][r]*(DI_m[r]-DI[r])/2.0;
+    
+    return lnL;
+}
+
+double Distortion_Data::eval_lnLike_uplim(const vector<double> &DI_m)
+{
+    double lnL=0.0;
+    for(int c=0; c<(int)iCov.size(); c++)
+        for(int r=0; r<(int)iCov.size(); r++)
+            if(DI_m[r]-DI[r]>0.0 && DI_m[c]-DI[c]>0.0)
+                lnL+=(DI_m[c]-DI[c])*iCov[c][r]*(DI_m[r]-DI[r])/2.0;
+
+    return lnL;
+}
+
 //============================================================================//
 // Class to use FIRAS data
 //============================================================================//
@@ -98,7 +119,7 @@ FIRAS_Data::FIRAS_Data() : Distortion_Data()
     iCov.resize(dumv.size(), vector<double> (dumv.size(), 0.0));
     for(int l=0; l<(int)dumv.size(); l++) iCov[l][l]=1.0/dumv[l]/dumv[l];
     
-    //output_DI_and_error("./FIRAS_converted.dat");
+    //output_DI_and_error(Data_DIR+"./FIRAS_converted.dat");
 }
 
 FIRAS_Data::~FIRAS_Data() {}
@@ -120,12 +141,7 @@ double FIRAS_Data::lnLike(const vector<double> &nu_m, const vector<double> &DI_m
                       &DI_int[inu], &dy);
     }
           
-    double lnL=0.0;
-    for(int c=0; c<(int)iCov.size(); c++)
-        for(int r=0; r<(int)iCov.size(); r++)
-            lnL+=(DI_int[c]-DI[c])*iCov[c][r]*(DI_int[r]-DI[r])/2.0;
-    
-    return lnL;
+    return eval_lnLike(DI_int);
 }
 
 //============================================================================//
@@ -166,7 +182,7 @@ ARCADE_Data::ARCADE_Data(bool upper_limit) : Distortion_Data()
     iCov.resize(dumv.size(), vector<double> (dumv.size(), 0.0));
     for(int l=0; l<(int)dumv.size(); l++) iCov[l][l]=1.0/dumv[l]/dumv[l];
     
-    //output_DI_and_error("./ARCADE_converted.dat");
+    //output_DI_and_error(Data_DIR+"./ARCADE_converted.dat");
 }
 
 ARCADE_Data::~ARCADE_Data() {}
@@ -191,14 +207,7 @@ double ARCADE_Data::lnLike(const vector<double> &nu_m, const vector<double> &DI_
         DI_int[inu]+=0.23*pow(nu[inu], -2.7) * pow(nu[inu], 2) * fac_DT2DI;
     }
           
-    double lnL=0.0;
-    for(int c=0; c<(int)iCov.size(); c++)
-        for(int r=0; r<(int)iCov.size(); r++)
-            if(upper_limit && DI_int[r]-DI[r]>0.0)
-                lnL+=(DI_int[c]-DI[c])*iCov[c][r]*(DI_int[r]-DI[r])/2.0;
-            else lnL+=(DI_int[c]-DI[c])*iCov[c][r]*(DI_int[r]-DI[r])/2.0;
-
-    return lnL;
+    return (upper_limit ? eval_lnLike_uplim(DI_int) : eval_lnLike(DI_int));
 }
 
 //============================================================================//
@@ -239,7 +248,7 @@ LLFSS_Data::LLFSS_Data(bool upper_limit) : Distortion_Data()
     iCov.resize(dumv.size(), vector<double> (dumv.size(), 0.0));
     for(int l=0; l<(int)dumv.size(); l++) iCov[l][l]=1.0/dumv[l]/dumv[l];
     
-    //output_DI_and_error("./Dowell_converted.dat");
+    //output_DI_and_error(Data_DIR+"./Dowell_converted.dat");
 }
 
 LLFSS_Data::~LLFSS_Data() {}
@@ -264,14 +273,7 @@ double LLFSS_Data::lnLike(const vector<double> &nu_m, const vector<double> &DI_m
         DI_int[inu]+=0.23*pow(nu[inu], -2.7) * pow(nu[inu], 2) * fac_DT2DI;
     }
           
-    double lnL=0.0;
-    for(int c=0; c<(int)iCov.size(); c++)
-        for(int r=0; r<(int)iCov.size(); r++)
-            if(upper_limit && DI_int[r]-DI[r]>0.0)
-                lnL+=(DI_int[c]-DI[c])*iCov[c][r]*(DI_int[r]-DI[r])/2.0;
-            else lnL+=(DI_int[c]-DI[c])*iCov[c][r]*(DI_int[r]-DI[r])/2.0;
-
-    return lnL;
+    return (upper_limit ? eval_lnLike_uplim(DI_int) : eval_lnLike(DI_int));
 }
 
 //============================================================================//

@@ -33,6 +33,9 @@ public:
     ~Distortion_Data();
     
     void output_DI_and_error(string fname);
+    
+    double eval_lnLike      (const vector<double> &DI_m);
+    double eval_lnLike_uplim(const vector<double> &DI_m);
 };
 
 //============================================================================//
