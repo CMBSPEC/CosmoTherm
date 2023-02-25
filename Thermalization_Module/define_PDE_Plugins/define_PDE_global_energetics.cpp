@@ -24,6 +24,7 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col, void *p)
     double rho_g=compute_rho_g(DEF.Tg)+Drho_g;
     double dz_dt=-DEF.Hz*(1.0+zn);
 
+    // TODO: remove
     // Third argument here is ymin = omega / omega_c. Not sure what good value to use
     //cout << "Zeta_rho = " << DEF.inputs.derived.zeta_rho_CS << endl;
     //cout << "Zeta_N = " << DEF.inputs.derived.zeta_N_CS << endl;

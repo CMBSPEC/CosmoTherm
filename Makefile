@@ -39,6 +39,7 @@ clean:
 	rm -f *.o	
 	rm -f *.so
 	rm -f ./CosmoTherm_Plugins/*.o 
+	rm -f ./Measurements/*.o
 
 cleanPDE:
 	cd ./Thermalization_Module/; rm -f *.o *~;
@@ -50,6 +51,7 @@ cleanFH:
 cleanall:
 	rm -f *.o *.so *~ CosmoTherm libCosmoTherm.a
 	rm -f ./CosmoTherm_Plugins/*.o ./CosmoTherm_Plugins/*~
+	rm -f ./Measurements/*.o ./Measurements/*~
 	make cleanPDE
 	rm -f ./Anisotropy_Module/*.o ./Anisotropy_Module/*.~
 	rm -f ./Anisotropy_Module/GW_Module/*.o ./Anisotropy_Module/GW_Module/*.~

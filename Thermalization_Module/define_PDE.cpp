@@ -467,14 +467,14 @@ void def_thermalization_sources(double z, vars_PDE_def &DEF)
     //----------------------------------------------------------------------------------------------
     // add soft photons from decay
     //----------------------------------------------------------------------------------------------
-    if(iV.eps_soft!=0.0) add_soft_photon_emission_decay(z, DEF, DEF.Dsrc);
+    if(iV.heating_mode==8) add_soft_photon_emission_decay(z, DEF, DEF.Dsrc);
 
     //----------------------------------------------------------------------------------------------
     // Activate cosmic string soft photon module
     //----------------------------------------------------------------------------------------------
-    if(iV.Gmu!=0.0) add_photon_injection_cosmic_string(z, DEF, DEF.Dsrc);
+    if(iV.heating_mode==9) add_photon_injection_cosmic_string(z, DEF, DEF.Dsrc);
 
-    //return;
+    return;
 }
 
 //==================================================================================================

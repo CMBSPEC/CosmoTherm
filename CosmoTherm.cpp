@@ -520,11 +520,6 @@ int main(int narg, char *args[])
     {
         parameters.runmode="default";
 
-        FIRAS_Data FIRAS;
-        ARCADE_Data ARC;
-        LLFSS_Data Dow;
-        Xe_PCA_basis XePCA;
-
         //===========================================================================
         // CosmoTherm call reference Xe
         //===========================================================================
@@ -545,11 +540,20 @@ int main(int narg, char *args[])
         //===========================================================================
         cout << "\n Performing PCA projection " << endl;
         
+        Xe_PCA_basis XePCA;
+
         vector<double> mui=XePCA.convert(res1.pyRes.z, res1.pyRes.Xe,
                                          res0.pyRes.z, res0.pyRes.Xe);
         
         vector<double> lnL=XePCA.lnLike(mui);
         
+        //===========================================================================
+        // checking other data tensions
+        //===========================================================================
+        FIRAS_Data FIRAS;
+        ARCADE_Data ARC;
+        LLFSS_Data Dow;
+
         cout << " FIRAS lnL = " << FIRAS.lnLike(res1.nu, res1.DI) << endl;
         cout << " ARCADE lnL = " << ARC.lnLike(res1.nu, res1.DI) << endl;
         cout << " Dowell lnL = " << Dow.lnLike(res1.nu, res1.DI) << endl;

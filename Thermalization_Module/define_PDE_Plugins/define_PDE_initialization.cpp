@@ -162,21 +162,18 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
     //----------------------------------------------------------------------------------------------
     if(heating_mode==9)
     {
-      double Gmu           = inpI.Gmu;
-      double cur           = inpI.cur;
-      double gamma_grav    = inpI.gamma_grav;
-      double gamma_gamma   = inpI.gamma_gamma;
+        double Gmu           = inpI.Gmu;
+        double cur           = inpI.cur;
+        double gamma_grav    = inpI.gamma_grav;
+        double gamma_gamma   = inpI.gamma_gamma;
 
-      double lc = 1.31418;      // == ((7/6)*Finf)^{-7/6}, for defining omega_c coefeccieint
+        double lc = 1.31418;      // == ((7/6)*Finf)^{-7/6}, for defining omega_c coefeccieint
 
-      startup.derived.crit_cur = (gamma_grav/gamma_gamma) * pow(Gmu, 1.5) * pow(const_G_GeV, -0.5);
-      startup.derived.gamma_tot =  gamma_grav * (1.0+(cur/startup.derived.crit_cur));
-      startup.derived.zeta_rho_CS = cur * pow(startup.derived.gamma_tot, -3.0/2.0) / Gmu ;
-      startup.derived.zeta_N_CS = cur * pow(startup.derived.gamma_tot, 1.0/3.0) * pow(Gmu, -1.0/6.0);
-      startup.derived.omega_c_coef = pow(Gmu, 0.5) / (pow(const_G_GeV, 1.5) * pow(cur, 3.0) * lc * startup.derived.gamma_tot);
-
-
-      // add derived parameters Dude
+        startup.derived.crit_cur = (gamma_grav/gamma_gamma) * pow(Gmu, 1.5) * pow(const_G_GeV, -0.5);
+        startup.derived.gamma_tot =  gamma_grav * (1.0+(cur/startup.derived.crit_cur));
+        startup.derived.zeta_rho_CS = cur * pow(startup.derived.gamma_tot, -3.0/2.0) / Gmu ;
+        startup.derived.zeta_N_CS = cur * pow(startup.derived.gamma_tot, 1.0/3.0) * pow(Gmu, -1.0/6.0);
+        startup.derived.omega_c_coef = pow(Gmu, 0.5) / (pow(const_G_GeV, 1.5) * pow(cur, 3.0) * lc * startup.derived.gamma_tot);
     }
 
     //----------------------------------------------------------------------------------------------
