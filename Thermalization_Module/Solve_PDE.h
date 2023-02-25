@@ -22,8 +22,11 @@
 
 #include <sstream>
 #include <iomanip>
+#include <cmath>
 #include "Cosmos.h"
 #include "define_PDE.h"
+
+using namespace std;
 
 //==================================================================================================
 //
@@ -233,26 +236,44 @@ public:
 struct Results_Data
 {
     string solver_mode;  // stores solver mode (e.g., "PDE" or "exact" or "PDE-non-linear")
-
+    
     double Drho_rho_inj; // total injected Drho_rho
     double Drho_rho_d;   // total Drho_rho in distortion
     double f_X;          // derived f_X in decaying particle case
-
+    
     double Jmu;          // distortion visibility based on final mu value at x=10
     double Jd;           // distortion visibility based on final distortion energy density
-
+    
     // from photon injection greens function paper [JC 2015 http://arxiv.org/abs/1506.06582]
     double JN;           // distortion visibility based on final photon number
     double Jrho;         // distortion visibility based on final photon energy density
     double JrhoN;        // distortion visibility based on final difference between photon energy and number
     double Tg_Tz, Te_Tg;
-
+    
+    // python solution for processing
     py_Results pyRes;    //JDMOD: See above for class definition
-
+    
+    // save spectrum and other info
+    vector<double> nu, DI;
+    
     Results_Data()
     {
         solver_mode="";
         f_X=0.0;
+    }
+    
+    void update_Results(const vars_PDE_def &V, double T0)
+    {
+        nu=V.x; DI=V.Dnx;
+        
+        double fac=2.0*const_h/const_cl/const_cl/pow(const_h_kb/T0, 3)*1.0e+23; // ~ 2.701e+8
+        
+        // convert into proper units
+        for(int ix=0; ix<(int)nu.size(); ix++)
+        {
+            nu[ix]=nu[ix]/(const_h_kb/T0)/1.0e+9;
+            DI[ix]=DI[ix]*pow(V.x[ix], 3)*fac;
+        }
     }
 };
 

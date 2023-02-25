@@ -43,6 +43,21 @@ Distortion_Data::~Distortion_Data()
 }
 
 //============================================================================//
+// to check all Ei as needed.
+//============================================================================//
+void Distortion_Data::output_DI_and_error(string fname)
+{
+    ofstream ofile(fname.c_str());
+    ofile.precision(16);
+    
+    for(int inu=0; inu<(int)nu.size(); inu++)
+        ofile << nu[inu] << " " << DI[inu] << " "
+              << 1.0/sqrt(iCov[inu][inu]) << endl;
+    
+    ofile.close();
+}
+
+//============================================================================//
 // Class to use FIRAS data
 //============================================================================//
 FIRAS_Data::FIRAS_Data() : Distortion_Data()
@@ -79,11 +94,11 @@ FIRAS_Data::FIRAS_Data() : Distortion_Data()
     }
     while(!ifile.eof());
     
-    for(int l=0; l<(int)dumv.size(); l++) cout << nu[l] << endl;
-    
     // inverse covariance
     iCov.resize(dumv.size(), vector<double> (dumv.size(), 0.0));
     for(int l=0; l<(int)dumv.size(); l++) iCov[l][l]=1.0/dumv[l]/dumv[l];
+    
+    //output_DI_and_error("./FIRAS_converted.dat");
 }
 
 FIRAS_Data::~FIRAS_Data() {}
@@ -120,7 +135,7 @@ ARCADE_Data::ARCADE_Data(bool upper_limit) : Distortion_Data()
 {
     datafile=Data_DIR+"./ARCADE.dat";
     this->upper_limit=upper_limit;
-
+    
     //=========================================================================
     // read eigenmodes
     //=========================================================================
@@ -139,7 +154,7 @@ ARCADE_Data::ARCADE_Data(bool upper_limit) : Distortion_Data()
             nu.push_back(dum);
             
             ifile >> dum;
-            DI.push_back(dum*fac_DT2DI*pow(nu.back(), 2));
+            DI.push_back((dum-2.7255)*fac_DT2DI*pow(nu.back(), 2));
             
             ifile >> dum;
             dumv.push_back(dum*fac_DT2DI*pow(nu.back(), 2));
@@ -150,6 +165,8 @@ ARCADE_Data::ARCADE_Data(bool upper_limit) : Distortion_Data()
     // inverse covariance
     iCov.resize(dumv.size(), vector<double> (dumv.size(), 0.0));
     for(int l=0; l<(int)dumv.size(); l++) iCov[l][l]=1.0/dumv[l]/dumv[l];
+    
+    //output_DI_and_error("./ARCADE_converted.dat");
 }
 
 ARCADE_Data::~ARCADE_Data() {}
@@ -210,7 +227,7 @@ LLFSS_Data::LLFSS_Data(bool upper_limit) : Distortion_Data()
             nu.push_back(dum);
             
             ifile >> dum;
-            DI.push_back(dum*fac_DT2DI*pow(nu.back(), 2));
+            DI.push_back((dum-2.7255)*fac_DT2DI*pow(nu.back(), 2));
             
             ifile >> dum;
             dumv.push_back(dum*fac_DT2DI*pow(nu.back(), 2));
@@ -221,6 +238,8 @@ LLFSS_Data::LLFSS_Data(bool upper_limit) : Distortion_Data()
     // inverse covariance
     iCov.resize(dumv.size(), vector<double> (dumv.size(), 0.0));
     for(int l=0; l<(int)dumv.size(); l++) iCov[l][l]=1.0/dumv[l]/dumv[l];
+    
+    //output_DI_and_error("./Dowell_converted.dat");
 }
 
 LLFSS_Data::~LLFSS_Data() {}

@@ -31,6 +31,8 @@ public:
 
     Distortion_Data();
     ~Distortion_Data();
+    
+    void output_DI_and_error(string fname);
 };
 
 //============================================================================//

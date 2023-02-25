@@ -520,6 +520,11 @@ int main(int narg, char *args[])
     {
         parameters.runmode="default";
 
+        FIRAS_Data FIRAS;
+        ARCADE_Data ARC;
+        LLFSS_Data Dow;
+        Xe_PCA_basis XePCA;
+
         //===========================================================================
         // CosmoTherm call reference Xe
         //===========================================================================
@@ -528,27 +533,26 @@ int main(int narg, char *args[])
         pref.SPDE_pars.def_PDE_vars.heating_mode=0;
         pref.SPDE_pars.xmin=1.0e-5; pref.SPDE_pars.xmax=1.5e+2; pref.SPDE_pars.npts=1000;
         
-        //Results_Data res0=run_CosmoTherm_default(pref, cosmos);
+        Results_Data res0=run_CosmoTherm_default(pref, cosmos);
 
         //===========================================================================
         // standard call
         //===========================================================================
-        //Results_Data res1=run_CosmoTherm_default(parameters, cosmos);
+        Results_Data res1=run_CosmoTherm_default(parameters, cosmos);
         
         //===========================================================================
         // PCA projection
         //===========================================================================
         cout << "\n Performing PCA projection " << endl;
         
-        //Xe_PCA_basis XePCA;
-        //vector<double> mui=XePCA.convert(res1.pyRes.z, res1.pyRes.Xe,
-        //                                 res0.pyRes.z, res0.pyRes.Xe);
+        vector<double> mui=XePCA.convert(res1.pyRes.z, res1.pyRes.Xe,
+                                         res0.pyRes.z, res0.pyRes.Xe);
         
-        //vector<double> lnL=XePCA.lnLike(mui);
-                
-        FIRAS_Data FIRAS;
-        ARCADE_Data ARC;
-        LLFSS_Data Dow;
+        vector<double> lnL=XePCA.lnLike(mui);
+        
+        cout << " FIRAS lnL = " << FIRAS.lnLike(res1.nu, res1.DI) << endl;
+        cout << " ARCADE lnL = " << ARC.lnLike(res1.nu, res1.DI) << endl;
+        cout << " Dowell lnL = " << Dow.lnLike(res1.nu, res1.DI) << endl;
     }
 
     //=======================================================================================

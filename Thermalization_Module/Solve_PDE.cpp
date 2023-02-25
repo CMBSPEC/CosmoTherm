@@ -957,6 +957,9 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
         results[k].Tg_Tz=ASD.V.Get_Tg_Tz();
         results[k].Te_Tg=ASD.V.Get_Te_Tg();
         results[k].JrhoN=(ASD.V.Get_Drho_rho_tot()-(4.0/3.0)*ASD.V.Get_DN_N_tot())/Drho_rho_inj;
+        
+        // return info on distortion
+        results[k].update_Results(ASD.V, cosm.Get_T_CMB0());
     }
 
     //==============================================================================================
