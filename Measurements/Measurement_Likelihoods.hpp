@@ -45,7 +45,7 @@ public:
     FIRAS_Data();
     ~FIRAS_Data();
     
-    double lnLike(const vector<double> &nu, const vector<double> &DI);
+    double lnLike(const vector<double> &nu_m, const vector<double> &DI_m);
 };
 
 //============================================================================//
@@ -54,13 +54,14 @@ public:
 class ARCADE_Data : Distortion_Data
 {
 private:
+    bool upper_limit;
     
 public:
 
     ARCADE_Data(bool upper_limit=1);
     ~ARCADE_Data();
     
-    double lnLike(const vector<double> &nu, const vector<double> &DI);
+    double lnLike(const vector<double> &nu_m, const vector<double> &DI_m);
 };
 
 //============================================================================//
@@ -69,13 +70,14 @@ public:
 class LLFSS_Data : Distortion_Data
 {
 private:
-    
+    bool upper_limit;
+
 public:
 
     LLFSS_Data(bool upper_limit=1);
     ~LLFSS_Data();
     
-    double lnLike(const vector<double> &nu, const vector<double> &DI);
+    double lnLike(const vector<double> &nu_m, const vector<double> &DI_m);
 };
 
 //============================================================================//
