@@ -518,6 +518,15 @@ void write_title_string(double positionx, double positiony,
         command+="\\xg\\0\\N = " + strTd.str() + " )";
     }
 
+    if(Te_mode==9)
+    {
+        command="\\4Cosmic String setup";
+        strT << scientific << DEF.inputs.initial.Gmu;
+        strTb << scientific << DEF.inputs.initial.cur;
+        command+=" (\\1G\\xm\\0 = " + strT.str() + " | ";
+        command+="\\1I\\0\\sc\\N = " + strTb.str() + " )";
+    }
+
     if(DEF.inputs.initial.include_photon_injection_decay)
     {
         //command+="\\4 + Continous Photon injection";
