@@ -14,18 +14,13 @@
 #include<global_variables.h>
 
 //==================================================================================================
-void set_cosmology(Cosmos::parameters &cosm_pars, Cosmos &cosmos, int mess);
-
-
-//==================================================================================================
-void set_startup_data(string filename,
-                      const Parameters_from_initfile &inp,
-                      Cosmos &cos, int wait);
+void set_cosmology(Cosmos::parameters &cosm_pars, Cosmos &cosmos, int mess=0);
 
 //==================================================================================================
-void read_startup_data_parser(string filename,
-                              Parameters_from_initfile &inp,
-                              Cosmos &cos, int wait);
+void set_startup_data(Parameters_from_initfile &inp, Cosmos &cos, int wait=0);
+
+//==================================================================================================
+void read_startup_data_parser(string filename, Parameters_from_initfile &inp);
 
 //==================================================================================================
 //==================================================================================================

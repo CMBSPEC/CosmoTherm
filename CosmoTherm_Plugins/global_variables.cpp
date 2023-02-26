@@ -104,7 +104,10 @@ Parameters_from_initfile::Parameters_from_initfile()
 {
     runmode="default";
     path="./outputs/"; addname=".dat";
+    parameter_file="";
     verbosity=0;
+    
+    
 }
 
 void Parameters_from_initfile::show() const
@@ -112,6 +115,7 @@ void Parameters_from_initfile::show() const
     cout << " Parameters_from_initfile: " << endl;
     cout << " runmode= " << runmode << endl;
     cout << " path= " << path << " addname= " << addname << endl;
+    cout << " parameter_file= " << parameter_file << endl;
     cout << " verbosity= " << verbosity << endl;
 
     if(runmode=="Greens")

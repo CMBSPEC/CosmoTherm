@@ -66,6 +66,7 @@ struct Parameters_from_initfile {
     //==============================================================================================
     string runmode;
     string path, addname;            // output path and extension at end of name
+    string parameter_file;           // parameter filename
     int verbosity;                   // level of messages printed while running
 
     int pertmode;                    // for anisotropy computations

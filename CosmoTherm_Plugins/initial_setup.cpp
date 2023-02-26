@@ -20,7 +20,7 @@
 // set cosmology object
 //
 //==================================================================================================
-void set_cosmology(Cosmos::parameters &cosm_pars, Cosmos &cosmos, int mess=0)
+void set_cosmology(Cosmos::parameters &cosm_pars, Cosmos &cosmos, int mess)
 {
     if(mess>=2) print_message(" Initializing cosmology object ");
 
@@ -41,11 +41,10 @@ void set_cosmology(Cosmos::parameters &cosm_pars, Cosmos &cosmos, int mess=0)
 // setting the startup parameters according to Parameters_from_initfile inp
 //
 //==================================================================================================
-void set_startup_data(string filename,
-                      const Parameters_from_initfile &inp,
-                      Cosmos &cos, int wait=0)
+void set_startup_data(Parameters_from_initfile &inp, Cosmos &cos, int wait)
 {
     const initial_def_PDE_vars &dPDE=inp.SPDE_pars.def_PDE_vars;
+    string filename=inp.parameter_file;
 
     if(inp.verbosity>=0) cout << endl;
 
@@ -88,6 +87,47 @@ void set_startup_data(string filename,
 
     set_cosmology(vars_C, cos, inp.verbosity);
 
+    //==============================================================================================
+    // TODO: can probably be dealt with as derived parameters...
+    //----------------------------------------------------------------------------------------------
+    // set proper upper frequency once cosmology object is initialized
+    //==============================================================================================
+    if(inp.SPDE_pars.def_PDE_vars.include_photon_injection_decay)
+    {
+        //------------------------------------------------------------------------------------------
+        double Dlnx_tot=log(inp.SPDE_pars.xmax/inp.SPDE_pars.xmin);
+        // zend here is the end of injection estimated as exp(-GX t ) ~ exp(-10)
+        double zend=max(inp.SPDE_pars.ze, cos.t_to_z(10.0/inp.SPDE_pars.def_PDE_vars.Gamma_dec));
+        inp.SPDE_pars.xmax=max(150.0, inp.SPDE_pars.def_PDE_vars.x_dec/(1.0+zend));
+
+        //------------------------------------------------------------------------------------------
+        // minimal frequency
+        //------------------------------------------------------------------------------------------
+        double xmin_s=inp.SPDE_pars.xmin;
+        //double xdec_thick=inp.SPDE_pars.def_PDE_vars.x_dec/(1300.0)/3.0;
+        double xdec_thick=max(1.0e-9, inp.SPDE_pars.def_PDE_vars.x_dec/1000.0/3.0);
+        inp.SPDE_pars.xmin=(inp.SPDE_pars.ze<1000.0 ? min(xmin_s, xdec_thick) : xmin_s);
+        // add extra points
+        inp.SPDE_pars.npts+=(int)(log(xmin_s/inp.SPDE_pars.xmin)*inp.SPDE_pars.npts/Dlnx_tot);
+
+        if(inp.verbosity>=0)
+            cout << " adding np= "
+                 << log(xmin_s/inp.SPDE_pars.xmin)*inp.SPDE_pars.npts/Dlnx_tot
+                 << " points at low frequencies " << endl;
+        //------------------------------------------------------------------------------------------
+    }
+
+    //==============================================================================================
+    // checke FH heater normalization
+    //==============================================================================================
+    if(inp.FH.normalize_Dlnrho)
+    {
+        if(inp.FH.heating_mode=="Decay_heating")
+        {
+            double Eint=cos.Drho_rho_dec_tot_int(inp.FH.Gamma_X, inp.FH.zs, inp.FH.ze);
+            inp.FH.fdm=inp.FH.Drho_rho/(Eint*4.85e+3);
+        }
+    }
     //==============================================================================================
     // determine heating mode and give message
     //==============================================================================================
@@ -197,6 +237,12 @@ void set_startup_data(string filename,
             print_message(" Modelling global 21cm signal = True ");
     }
 
+    //==============================================================================================
+    // to check parameters if needed
+    //==============================================================================================
+    if(inp.verbosity>1) inp.show();
+    if(inp.verbosity>2) inp.SPDE_pars.show();
+
     if(inp.verbosity>=0) cout << endl;
 
     if(wait==1) wait_f_r();
@@ -205,9 +251,7 @@ void set_startup_data(string filename,
 }
 
 //==================================================================================================
-void read_startup_data_parser(string filename,
-                              Parameters_from_initfile &inp,
-                              Cosmos &cos, int wait=0)
+void read_startup_data_parser(string filename, Parameters_from_initfile &inp)
 {
     //==============================================================================================
     // read values (if given) from file
@@ -217,6 +261,7 @@ void read_startup_data_parser(string filename,
     double dval;
     string sval;
 
+    inp.parameter_file=filename;
     file_content pfc;
     parser_read_file(filename, pfc, 0);
 
@@ -861,58 +906,6 @@ void read_startup_data_parser(string filename,
     // cleanup
     //==============================================================================================
     parser_free(pfc);
-
-    //==============================================================================================
-    // set parameters
-    //==============================================================================================
-    set_startup_data(filename, inp, cos, wait);
-
-    //----------------------------------------------------------------------------------------------
-    // set proper upper frequency once cosmology object is initialized
-    //----------------------------------------------------------------------------------------------
-    if(inp.SPDE_pars.def_PDE_vars.include_photon_injection_decay)
-    {
-        //------------------------------------------------------------------------------------------
-        double Dlnx_tot=log(inp.SPDE_pars.xmax/inp.SPDE_pars.xmin);
-        // zend here is the end of injection estimated as exp(-GX t ) ~ exp(-10)
-        double zend=max(inp.SPDE_pars.ze, cos.t_to_z(10.0/inp.SPDE_pars.def_PDE_vars.Gamma_dec));
-        inp.SPDE_pars.xmax=max(150.0, inp.SPDE_pars.def_PDE_vars.x_dec/(1.0+zend));
-
-        //------------------------------------------------------------------------------------------
-        // minimal frequency
-        //------------------------------------------------------------------------------------------
-        double xmin_s=inp.SPDE_pars.xmin;
-        //double xdec_thick=inp.SPDE_pars.def_PDE_vars.x_dec/(1300.0)/3.0;
-        double xdec_thick=max(1.0e-9, inp.SPDE_pars.def_PDE_vars.x_dec/1000.0/3.0);
-        inp.SPDE_pars.xmin=(inp.SPDE_pars.ze<1000.0 ? min(xmin_s, xdec_thick) : xmin_s);
-        // add extra points
-        inp.SPDE_pars.npts+=(int)(log(xmin_s/inp.SPDE_pars.xmin)*inp.SPDE_pars.npts/Dlnx_tot);
-
-        if(inp.verbosity>=0)
-            cout << " adding np= "
-                 << log(xmin_s/inp.SPDE_pars.xmin)*inp.SPDE_pars.npts/Dlnx_tot
-                 << " points at low frequencies " << endl;
-        //------------------------------------------------------------------------------------------
-    }
-
-    //==============================================================================================
-    // checke FH heater normalization
-    //==============================================================================================
-    if(inp.FH.normalize_Dlnrho)
-    {
-        if(inp.FH.heating_mode=="Decay_heating")
-        {
-            double Eint=cos.Drho_rho_dec_tot_int(inp.FH.Gamma_X, inp.FH.zs, inp.FH.ze);
-            inp.FH.fdm=inp.FH.Drho_rho/(Eint*4.85e+3);
-        }
-    }
-
-    //==============================================================================================
-    // to check parameters if needed
-    //==============================================================================================
-    if(inp.verbosity>1) inp.show();
-    if(inp.verbosity>2) inp.SPDE_pars.show();
-
     return;
 }
 

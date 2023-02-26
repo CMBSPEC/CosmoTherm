@@ -339,8 +339,7 @@ void compute_Greens_function_z(const Parameters_from_initfile &pars, Cosmos &cos
 //=======================================================================================
 // for details see https://arxiv.org/pdf/1506.06582
 //---------------------------------------------------------------------------------------
-void compute_Greens_function_nu(const Parameters_from_initfile &pars,
-                                Cosmos &cosm)
+void compute_Greens_function_nu(const Parameters_from_initfile &pars, Cosmos &cosm)
 {
     inputs_Solve_PDE SPDE_pars=pars.SPDE_pars;
     SPDE_pars.RP.Set_verbosity_PDE_Solver(pars.verbosity-1);
@@ -403,8 +402,7 @@ void compute_Greens_function_nu(const Parameters_from_initfile &pars,
 //=======================================================================================
 // for details see https://arxiv.org/pdf/1506.06582
 //---------------------------------------------------------------------------------------
-void compute_Greens_function_nu_z(const Parameters_from_initfile &pars,
-                                  Cosmos &cosm)
+void compute_Greens_function_nu_z(const Parameters_from_initfile &pars, Cosmos &cosm)
 {
     inputs_Solve_PDE SPDE_pars=pars.SPDE_pars;
     SPDE_pars.RP.Set_verbosity_PDE_Solver(pars.verbosity-1);
@@ -488,8 +486,10 @@ int main(int narg, char *args[])
     // [see ./CosmoTherm_Plugins/initial_setup.cpp --> read_startup_data_parser()]
     //=======================================================================================
     Parameters_from_initfile parameters;
+    read_startup_data_parser(filename, parameters);
+    
     Cosmos cosmos;
-    read_startup_data_parser(filename, parameters, cosmos);
+    set_startup_data(parameters, cosmos);
 
     // runmode chosen in terminal overwrites the one set in .ini file
     if(narg==3) parameters.runmode=args[narg-2];
@@ -559,6 +559,90 @@ int main(int narg, char *args[])
         cout << " Dowell lnL = " << Dow.lnLike(res1.nu, res1.DI) << endl;
     }
 
+    //=======================================================================================
+    //
+    // Setup of Cosmic String grid in log Gmu and log Ic
+    //
+    //=======================================================================================
+    else if(parameters.runmode=="Cosmic-string-database")
+    {
+        parameters.runmode="default";
+
+        //===========================================================================
+        // setup grid in log Gmu and log Ic
+        //===========================================================================
+        vector<double> Gmu, Ic;
+        
+        init_xarr(1.0e-12, 1.0e-10 , Gmu, 2, 1, 0);
+        init_xarr(1.0e+4 , 1.0e+6  , Ic , 2, 1, 0);
+        //init_xarr_dens(1.0e-12, 1.0e-10 , Gmu, 2);
+        //init_xarr_dens(1.0e+4 , 1.0e+6  , Ic , 2);
+
+        //===========================================================================
+        // setup cosmology objects for looping over Gmu
+        //===========================================================================
+        vector<Cosmos> cosmv(Gmu.size());
+        for(int g=0; g<(int) Gmu.size(); g++) set_startup_data(parameters, cosmv[g]);
+        
+        //===========================================================================
+        // CosmoTherm call reference Xe
+        //===========================================================================
+        Parameters_from_initfile pref=parameters;
+        pref.SPDE_pars.write_outputs=0;
+        pref.SPDE_pars.solver="PDE";
+        pref.SPDE_pars.def_PDE_vars.heating_mode=0;
+        pref.SPDE_pars.xmin=1.0e-5; pref.SPDE_pars.xmax=1.5e+2; pref.SPDE_pars.npts=1000;
+        
+        Results_Data res0=run_CosmoTherm_default(pref, cosmos);
+
+        //===========================================================================
+        // standard call over multiple models
+        //===========================================================================
+        vector<Results_Data> dumv(Ic.size());
+        vector<vector<Results_Data>> resv(Gmu.size(), dumv);
+        
+#ifdef OPENMP_ACTIVATED
+#pragma omp parallel for default(shared)
+#endif
+        for(int g=0; g<(int) Gmu.size(); g++)
+        {
+            for(int i=0; i<(int) Ic.size(); i++)
+            {
+                Parameters_from_initfile pvar=parameters;
+                pvar.SPDE_pars.def_PDE_vars.Gmu=Gmu[g];
+                pvar.SPDE_pars.def_PDE_vars.cur=Ic [i];
+                resv[g][i]=run_CosmoTherm_default(pvar, cosmv[g]);
+            }
+        }
+
+        //===========================================================================
+        // PCA projection
+        //===========================================================================
+        cout << "\n Performing PCA projection & other data checks" << endl;
+        
+        Xe_PCA_basis XePCA;
+        FIRAS_Data FIRAS;
+        ARCADE_Data ARC;
+        LLFSS_Data Dow;
+
+        for(int g=0; g<(int) Gmu.size(); g++)
+        {
+            for(int i=0; i<(int) Ic.size(); i++)
+            {
+                vector<double> mui=XePCA.convert(resv[g][i].pyRes.z, resv[g][i].pyRes.Xe,
+                                                 res0      .pyRes.z, res0      .pyRes.Xe);
+                
+                vector<double> lnL=XePCA.lnLike(mui);
+                
+                //===========================================================================
+                // checking other data tensions
+                //===========================================================================
+                cout << " FIRAS lnL = " << FIRAS.lnLike(resv[g][i].nu, resv[g][i].DI) << endl;
+                cout << " ARCADE lnL = " << ARC.lnLike (resv[g][i].nu, resv[g][i].DI) << endl;
+                cout << " Dowell lnL = " << Dow.lnLike (resv[g][i].nu, resv[g][i].DI) << endl;
+            }
+        }
+    }
     //=======================================================================================
     //
     // large energy release with loop over fX but fixed zX
