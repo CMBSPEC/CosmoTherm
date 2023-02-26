@@ -51,7 +51,9 @@ void Distortion_Data::output_DI_and_error(string fname)
     ofile.precision(16);
     
     for(int inu=0; inu<(int)nu.size(); inu++)
-        ofile << nu[inu] << " " << DI[inu] << " "
+        ofile << nu[inu]*1.0e+9 * const_h_kb/2.7255 << " "
+              //<< nu[inu] << " "
+              << DI[inu] << " "
               << 1.0/sqrt(iCov[inu][inu]) << endl;
     
     ofile.close();
