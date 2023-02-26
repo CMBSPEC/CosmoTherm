@@ -12,10 +12,8 @@ void run_Cosmic_string_database(Parameters_from_initfile &parameters)
     //===========================================================================
     vector<double> Gmu, Ic;
     
-    init_xarr(1.0e-14, 1.0e-10 , Gmu, 5, 1, 0);
-    init_xarr(1.0e+2 , 1.0e+8  , Ic , 5, 1, 0);
-    //init_xarr_dens(1.0e-12, 1.0e-10 , Gmu, 2);
-    //init_xarr_dens(1.0e+4 , 1.0e+6  , Ic , 2);
+    init_xarr(1.0e-18, 1.0e-8  , Gmu, 20, 1, 0);
+    init_xarr(1.0e-2 , 1.0e+12 , Ic , 20, 1, 0);
 
     //===========================================================================
     // setup cosmology objects for looping over Gmu
@@ -89,12 +87,13 @@ void run_Cosmic_string_database(Parameters_from_initfile &parameters)
     for(int g=0; g<(int) Gmu.size(); g++)
         for(int i=0; i<(int) Ic.size(); i++)
         {
-            ofstream ofileXe((root+"./Xe_"+int_to_string(count++)+".dat").c_str());
+            ofstream ofileXe((root+"./Xe_"+int_to_string(count++, 4)+".dat").c_str());
             ofileXe.precision(16);
             ofileXe << "# z | Xe " << endl;
             
             for(int iz=0; iz<(int)resv[g][i].pyRes.z.size(); iz++)
-                ofileXe << resv[g][i].pyRes.z[iz] << " " << resv[g][i].pyRes.Xe[iz] << endl;
+                ofileXe << resv[g][i].pyRes.z [iz] << " "
+                        << resv[g][i].pyRes.Xe[iz] << endl;
 
             ofileXe.close();
         }
@@ -130,8 +129,8 @@ void run_Cosmic_string_database(Parameters_from_initfile &parameters)
             // checking other data tensions
             //=======================================================================
             double lnLFIRAS =FIRAS.lnLike(resv[g][i].nu, resv[g][i].DI);
-            double lnLARCADE=ARC.lnLike (resv[g][i].nu, resv[g][i].DI);
-            double lnLDowell=Dow.lnLike (resv[g][i].nu, resv[g][i].DI);
+            double lnLARCADE=ARC  .lnLike(resv[g][i].nu, resv[g][i].DI);
+            double lnLDowell=Dow  .lnLike(resv[g][i].nu, resv[g][i].DI);
             
             cout << " FIRAS lnL = " << lnLFIRAS << endl;
             cout << " ARCADE lnL = " << lnLARCADE << endl;
