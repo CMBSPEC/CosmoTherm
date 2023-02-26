@@ -70,13 +70,16 @@ using namespace std;
 
 //========================================================================================
 // pointer for GSL integrals (avoid type-casting)
+//----------------------------------------------------------------------------------------
+// Comment [JC]: this is treadsafe if the cosmology object is created in serial or
+// the function 'int recombination_history(...)' is only used in serial mode
 //========================================================================================
 Cosmos *GSL_cosmosptr=NULL;
 
 //========================================================================================
 // level of communication
 //========================================================================================
-int Cosmos_mess_flag=0;
+const int Cosmos_mess_flag=0;
 
 //========================================================================================
 // photo-ionization cross-sections
