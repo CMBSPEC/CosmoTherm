@@ -1,3 +1,150 @@
+Results_Data run_CosmoTherm_default(const Parameters_from_initfile &pars, Cosmos &cosm);
+
+//==================================================================================================
+// To create Cosmic String database [26.02.2023 JC]
+//==================================================================================================
+void run_Cosmic_string_database(Parameters_from_initfile &parameters)
+{
+    parameters.runmode="default";
+
+    //===========================================================================
+    // setup grid in log Gmu and log Ic
+    //===========================================================================
+    vector<double> Gmu, Ic;
+    
+    init_xarr(1.0e-14, 1.0e-10 , Gmu, 5, 1, 0);
+    init_xarr(1.0e+2 , 1.0e+8  , Ic , 5, 1, 0);
+    //init_xarr_dens(1.0e-12, 1.0e-10 , Gmu, 2);
+    //init_xarr_dens(1.0e+4 , 1.0e+6  , Ic , 2);
+
+    //===========================================================================
+    // setup cosmology objects for looping over Gmu
+    //===========================================================================
+    vector<Cosmos> cosmv(Gmu.size());
+    for(int g=0; g<(int) Gmu.size(); g++) set_startup_data(parameters, cosmv[g]);
+    
+    //===========================================================================
+    // CosmoTherm call for reference Xe
+    //===========================================================================
+    Parameters_from_initfile pref=parameters;
+    pref.SPDE_pars.solver="PDE";
+    pref.SPDE_pars.def_PDE_vars.heating_mode=0;
+    pref.SPDE_pars.Grace_video=0;
+    pref.SPDE_pars.write_outputs=0;
+    pref.SPDE_pars.xmin=1.0e-5; pref.SPDE_pars.xmax=1.5e+2; pref.SPDE_pars.npts=1000;
+
+    Results_Data res0=run_CosmoTherm_default(pref, cosmv[0]);
+
+    //===========================================================================
+    // standard call over multiple cosmic string models
+    //===========================================================================
+    vector<Results_Data> dumv(Ic.size());
+    vector<vector<Results_Data>> resv(Gmu.size(), dumv);
+    
+#ifdef OPENMP_ACTIVATED
+#pragma omp parallel for default(shared)
+#endif
+    for(int g=0; g<(int) Gmu.size(); g++)
+    {
+        for(int i=0; i<(int) Ic.size(); i++)
+        {
+            Parameters_from_initfile pvar=parameters;
+            pvar.SPDE_pars.def_PDE_vars.Gmu=Gmu[g];
+            pvar.SPDE_pars.def_PDE_vars.cur=Ic [i];
+            pvar.SPDE_pars.Grace_video=0;
+            pvar.SPDE_pars.write_outputs=0;
+            pvar.verbosity=-1;
+            
+            cout << " Gmu = " << Gmu[g] << " Ic = " << Ic[i] << endl;
+            resv[g][i]=run_CosmoTherm_default(pvar, cosmv[g]);
+        }
+    }
+
+    //===========================================================================
+    // output distortion spectra
+    //===========================================================================
+    string root=pref.path+"./Cosmic_string_database/";
+    create_directory_if_it_does_not_exist(root, 1);
+
+    ofstream ofileDI((root+"./DI.dat").c_str());
+    ofileDI.precision(16);
+    ofileDI << "# x | DI1 | ... | DIN [Jy/sr] " << endl;
+    for(int ix=0; ix<(int)resv[0][0].pyRes.x.size(); ix++)
+    {
+        ofileDI << resv[0][0].pyRes.x[ix] << " ";
+        
+        for(int g=0; g<(int) Gmu.size(); g++)
+            for(int i=0; i<(int) Ic.size(); i++)
+                ofileDI << resv[g][i].DI[ix] << " ";
+        
+        ofileDI << endl;
+    }
+
+    ofileDI.close();
+
+    //===========================================================================
+    // output recombination histories spectra
+    //===========================================================================
+    long int count=1;
+    for(int g=0; g<(int) Gmu.size(); g++)
+        for(int i=0; i<(int) Ic.size(); i++)
+        {
+            ofstream ofileXe((root+"./Xe_"+int_to_string(count++)+".dat").c_str());
+            ofileXe.precision(16);
+            ofileXe << "# z | Xe " << endl;
+            
+            for(int iz=0; iz<(int)resv[g][i].pyRes.z.size(); iz++)
+                ofileXe << resv[g][i].pyRes.z[iz] << " " << resv[g][i].pyRes.Xe[iz] << endl;
+
+            ofileXe.close();
+        }
+
+    //===========================================================================
+    // PCA projection
+    //===========================================================================
+    cout << "\n Performing PCA projection & other data checks" << endl;
+    
+    Xe_PCA_basis XePCA;
+    FIRAS_Data FIRAS;
+    ARCADE_Data ARC;
+    LLFSS_Data Dow;
+
+    ofstream ofileGmuIc((root+"./Gmu_Ic_Like_vals.dat").c_str());
+    ofileGmuIc.precision(16);
+    ofileGmuIc << "# model number | Gmu | Ic [GeV] |"
+               << " Xe-Like | FIRAS-Like | ARCADE-Like | Dowell-Like " << endl;
+    count=1;
+    
+    for(int g=0; g<(int) Gmu.size(); g++)
+    {
+        for(int i=0; i<(int) Ic.size(); i++)
+        {
+            ofileGmuIc << count++ << " " << Gmu[g] << " " << Ic[i] << "\t";
+            
+            vector<double> mui=XePCA.convert(resv[g][i].pyRes.z, resv[g][i].pyRes.Xe,
+                                             res0      .pyRes.z, res0      .pyRes.Xe);
+            
+            vector<double> lnL=XePCA.lnLike(mui);
+            
+            //=======================================================================
+            // checking other data tensions
+            //=======================================================================
+            double lnLFIRAS =FIRAS.lnLike(resv[g][i].nu, resv[g][i].DI);
+            double lnLARCADE=ARC.lnLike (resv[g][i].nu, resv[g][i].DI);
+            double lnLDowell=Dow.lnLike (resv[g][i].nu, resv[g][i].DI);
+            
+            cout << " FIRAS lnL = " << lnLFIRAS << endl;
+            cout << " ARCADE lnL = " << lnLARCADE << endl;
+            cout << " Dowell lnL = " << lnLDowell << endl;
+            
+            ofileGmuIc << lnL.back() << " " << lnLFIRAS << " "
+                       << lnLARCADE << " " << lnLDowell << endl;
+        }
+    }
+    
+    ofileGmuIc.close();
+}
+
 //==================================================================================================
 // cosmic string functions [add Bryce Cyr and JC]
 //==================================================================================================
