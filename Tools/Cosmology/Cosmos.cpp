@@ -72,7 +72,8 @@ using namespace std;
 // pointer for GSL integrals (avoid type-casting)
 //----------------------------------------------------------------------------------------
 // Comment [JC]: this is treadsafe if the cosmology object is created in serial or
-// the function 'int recombination_history(...)' is only used in serial mode
+// the function 'int recombination_history(...)' is only used in serial mode.
+// Sadly, because of the GSL lib dependence the cosmology object is not threadsafe overall
 //========================================================================================
 Cosmos *GSL_cosmosptr=NULL;
 
