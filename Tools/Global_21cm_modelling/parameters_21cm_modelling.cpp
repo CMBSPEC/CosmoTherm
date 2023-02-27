@@ -24,22 +24,22 @@ Pars21cm Vars21cm;
 void set_21cm_parameters(const Pars21cm &Input21cm){ Vars21cm=Input21cm; }
 const Pars21cm& get_21cm_parameters(){ return Vars21cm; }
 
-
 //========================================================================================
 // Function for dFcoll/dz where Fcoll = fraction of matter collapsed in haloes
 //========================================================================================
+// The data for dFcoll/dz is stored in a .dat file which is calculated using a python script
+// that uses the COLOSSUS library. The assumptions for calculating Fcoll and the cosmology
+// under which the calculated data is valid can be found in the python script. The python
+// script can also be easily modified to study other cosmologies.
+// Once the data is made, it is read and a cubic spline is calculated from it.
+//========================================================================================
 
-/*
-The data for dFcoll/dz is stored in a .dat file which is calculated using a python script 
-that uses the COLOSSUS library. The assumptions for calculating Fcoll and the cosmology
-under which the calculated data is valid can be found in the python script. The python 
-script can also be easily modified to study other cosmologies.
-Once the data is made, it is read and a cubic spline is calculated from it.
-*/
-
+//========================================================================================
 //This vector is single-member and stores the index of the spline corresponding to dFcoll/dz
+//========================================================================================
 vector<int> dFcoll_dz_spline_index;
 
+//========================================================================================
 double dFcoll_dz(double z)
 {
     double dFcoll_dz=0.0;
@@ -51,10 +51,14 @@ double dFcoll_dz(double z)
         //Reading data if it's the first time evaluating
         if(dFcoll_dz_spline_index.empty())  
             load_data_from_file(RF_dF_file, 2,
-                                dFcoll_dz_spline_index,false,false);
+                                dFcoll_dz_spline_index,
+                                false,false);
 
         dFcoll_dz = calc_spline_JC(z,dFcoll_dz_spline_index[0],"_");
     }        
     
     return dFcoll_dz;  
 }
+
+//========================================================================================
+//========================================================================================

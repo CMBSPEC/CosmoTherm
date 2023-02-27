@@ -1,7 +1,7 @@
-//========================================================================================
+//============================================================================================
 // Author: Jiten Dhandha
 // Last modification: August 2021
-//========================================================================================
+//============================================================================================
 
 #ifndef SOLUTION_21CM_MODELLING
 #define SOLUTION_21CM_MODELLING
@@ -12,13 +12,14 @@
 using namespace std;
 
 //COSMOTHERM LIBRARIES
+#include "routines.h"
 #include "Cosmos.h"
 #include "define_PDE.h"
 
 
-//========================================================================================
+//============================================================================================
 // CLASS TO STORE AND EVALUATE SOLUTION FOR GLOBAL 21CM SIGNAL EVOLUTION
-//========================================================================================
+//============================================================================================
 class Global21cmSignal
 {
 public:
@@ -51,7 +52,8 @@ public:
     const double wavelength_21cm = 21.106114054160e-2; //wavelength of 21cm line [in m]
 
     //21cm optical depth 
-    double tau_21cm(double NHI, double Hz, double TS) const {
+    double tau_21cm(double NHI, double Hz, double TS) const
+    {
         return (3.0*A_10*NHI*1.0e+6*pow(wavelength_21cm, 3)*T_star)/(32.0*PI*Hz*TS);
         //(Note: converting NHI from 1/cm^3 to 1/m^3)
     }
@@ -62,7 +64,8 @@ public:
                                                    //Lyman-alpha resonance [in Hz]
 
     //Gunn-Peterson optical depth
-    double tau_GP(double NHI, double Hz) const {
+    double tau_GP(double NHI, double Hz) const
+    {
         return (3.0*NHI*1.0e+6*pow(wavelength_Lyalpha, 3)*gamma_Lyalpha)/(2.0*Hz);
         //(Note: converting NHI from 1/cm^3 to 1/m^3)
     }
@@ -80,7 +83,8 @@ public:
 
     //Collisional coupling coefficient
     double xc(double kappa_HH, double kappa_eH, double kappa_pH,
-              double NHI, double Ne, double Np, double TR) const {
+              double NHI, double Ne, double Np, double TR) const
+    {
         return T_star/(A_10*TR) * (kappa_HH*NHI + kappa_eH*Ne + kappa_pH*Np) * 1.0e+6;
         //(Note: converting Ne, Np, NHI from 1/cm^3 to 1/m^3
     }
@@ -94,7 +98,8 @@ public:
     double J_alpha(double z);
 
     //Wouthuysen-Field coupling coefficient
-    double xa(double S_alpha, double J_alpha, double TR) const {
+    double xa(double S_alpha, double J_alpha, double TR) const
+    {
         return (8.0*PI*pow(wavelength_Lyalpha, 2)*gamma_Lyalpha*T_star)
               /(9.0*A_10*TR) * S_alpha * J_alpha;
     }
@@ -104,8 +109,9 @@ public:
     //========================================================================================
 
     //Radiative coupling coefficient
-    double xr(double tau_21cm) const {
-        return (1.0-exp(-tau_21cm))/tau_21cm;;
+    double xr(double tau_21cm) const
+    {
+        return one_minus_exp_mx(tau_21cm)/tau_21cm;;
     }
 
     //========================================================================================
@@ -113,14 +119,16 @@ public:
     //========================================================================================
 
     //Spin temperature [in K]
-    double TS(double xr, double xc, double xa, double TR, double TM, double TCeff) const {
+    double TS(double xr, double xc, double xa, double TR, double TM, double TCeff) const
+    {
         return (xr + xc + xa) / (xr/TR + xc/TM + xa/TCeff);
     }
 
     //Differential brightness temperature [in mK]
-    double dTb(double z, double TR, double TS, double tau_21cm) const {
+    double dTb(double z, double TR, double TS, double tau_21cm) const
+    {
         // TR included distortion as needed [JC]
-        return (1.0-exp(-tau_21cm))/(1.0+z) * (TS-TR) * 1.0e+3;
+        return one_minus_exp_mx(tau_21cm)/(1.0+z) * (TS-TR) * 1.0e+3;
         //(Note: Factor of 1000 for converting K to mK)
     }
     
@@ -137,3 +145,6 @@ public:
 };
 
 #endif
+
+//============================================================================================
+//============================================================================================

@@ -1,7 +1,7 @@
-//========================================================================================
+//============================================================================================
 // Author: Jiten Dhandha
 // Last modification: August 2021
-//========================================================================================
+//============================================================================================
 
 //STANDARD LIBRARIES
 #include <cmath>
@@ -16,15 +16,17 @@ using namespace Recfastpp_Cosmology;
 #include "parameters_21cm_modelling.h"
 
 //TODO: Test/develop this reionization model more rigorously.
+//TODO: alpha for H and He should be distinguished really [JC]
 
-/*
-The following implementation is based on: 
-"The global 21 centimeter background from high redshifts"; S. R. Furlanetto; 2016.
-*/
+//============================================================================================
+// The following implementation is based on:
+// "The global 21 centimeter background from high redshifts"; S. R. Furlanetto; 2016.
+//============================================================================================
 
 bool H_evolve = true;   //Whether to evolve hydrogen electron fraction (if not fully ionized)
 bool He_evolve = true;  //Whether to evolve helium electron fraction (if not fully ionized)
 
+//============================================================================================
 void evaluate_reionization_21cm(double z, double Hz, double Xe,
                                 double XHI, double XHeI, double XHeII,
                                 double TM, double fvec[], double reion_model)
@@ -35,7 +37,7 @@ void evaluate_reionization_21cm(double z, double Hz, double Xe,
     //========================================================================================
 
     //NOTE: Using the scaling factors f_X and f_star
-    double f_X = get_21cm_parameters().f_X; 
+    double f_X    = get_21cm_parameters().f_X;
     double f_star = get_21cm_parameters().f_star; 
 
     double f_X_heat = (1.0+2.0*Xe)/3.0; // Fraction of X-ray energy into heating [JC]
@@ -43,10 +45,10 @@ void evaluate_reionization_21cm(double z, double Hz, double Xe,
     //For z>50.0, no star-formation so no reionization.
     if(z<50.0)
     {
-        double heating_term = 1.0/(1.0+z)*1.0e+3 * f_X * (f_star/0.1)
-                                                       * (f_X_heat/0.2)
-                                                       * (dFcoll_dz(z)/0.01)
-                                                       * (1.0+z)/10.0;
+        double heating_term = 1.0e+3/(1.0+z) * f_X * (f_star/0.1)
+                                                   * (f_X_heat/0.2)
+                                                   * (dFcoll_dz(z)/0.01)
+                                                   * (1.0+z)/10.0;
         fvec[4] += heating_term;
     }
 
@@ -68,33 +70,33 @@ void evaluate_reionization_21cm(double z, double Hz, double Xe,
 
     double XTOL = 0.0; //tolerance of ionization fraction
 
-    if(z>=50.0)
-        H_evolve = He_evolve = true;
+    if(z>=50.0) H_evolve = He_evolve = true;
 
     //For z>50.0, no star-formation so no reionization
     if(z<50.0)
     {
-
         double ionizing_term_H=0.0, ionizing_term_He=0.0;
 
         //For hydrogen
-        if(XHI<=XTOL)
-            H_evolve = false;
+        if(XHI<=XTOL) H_evolve = false;
+        
         if(H_evolve)
         {
             if(reion_model==3) //complete reionization
                 ionizing_term_H = xi*dFcoll_dz(z) + alpha*C*(1.0-XHI)*Xe*NH(z)/(Hz*(1.0+z));
+            
             else if(reion_model==4) //slow reionization (adaptation by JC)
                 ionizing_term_H = xi*XHI*dFcoll_dz(z) + alpha*C*(1.0-XHI)*Xe*NH(z)/(Hz*(1.0+z));
         }
 
         //For helium
-        if(XHeI<=XTOL)
-            He_evolve = false;
+        if(XHeI<=XTOL) He_evolve = false;
+        
         if(He_evolve)
         {
             if(reion_model==3) //complete reionization
                 ionizing_term_He = xi*dFcoll_dz(z) + alpha*C*XHeII*Xe*NH(z)/(Hz*(1.0+z));
+            
             else if(reion_model==4) //slow reionization (adaptation by JC)
                 ionizing_term_He = xi*XHeI*dFcoll_dz(z) + alpha*C*XHeII*Xe*NH(z)/(Hz*(1.0+z));
         }
@@ -109,5 +111,5 @@ void evaluate_reionization_21cm(double z, double Hz, double Xe,
     return;
 }
 
-//========================================================================================
-//========================================================================================
+//============================================================================================
+//============================================================================================

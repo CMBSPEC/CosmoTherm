@@ -1,7 +1,7 @@
-//========================================================================================
+//============================================================================================
 // Author: Jiten Dhandha
 // Last modification: August 2021
-//========================================================================================
+//============================================================================================
 
 //STANDARD LIBRARIES
 #include <cmath>
@@ -28,11 +28,11 @@ string RF_HH_file=RF21cm_datapathB+"./HH_rates.dat";
 string RF_eH_file=RF21cm_datapathB+"./eH_rates.dat";
 string RF_pH_file=RF21cm_datapathB+"./pH_rates.dat";
 
-//========================================================================================
-//========================================================================================
+//============================================================================================
+//============================================================================================
 // Initializing object
-//========================================================================================
-//========================================================================================
+//============================================================================================
+//============================================================================================
 void Global21cmSignal::init(Cosmos& cosm)
 {
     //Setting cosmology
@@ -45,83 +45,61 @@ void Global21cmSignal::init(Cosmos& cosm)
 }
 
 
-//========================================================================================
-//========================================================================================
+//============================================================================================
+//============================================================================================
 // COLLISIONAL COUPLING functions
-//========================================================================================
-//========================================================================================
+//============================================================================================
+//============================================================================================
 
-/*
-The data for spin-exchange rates for collisions with hydrogen, electrons and protons are
-stored in .dat files, taken from the following sources:
-HH rates: "Hyperfine level–changing collisions of hydrogen atoms and tomography of the dark 
-           age universe"; Zygelman, 2005
-        & "Cosmology at low frequencies: The 21 cm transition and the high-redshift universe"; 
-           Furlanetto, Oh & Briggs, 2006
-eH rates: "Spin-exchange rates in electron–hydrogen collisions"; Furlanetto & Furlanetto, 2007
-pH rates: "Spin-exchange rates in proton–hydrogen collisions"; Furlanetto & Furlanetto, 2007
+// The data for spin-exchange rates for collisions with hydrogen, electrons and protons are
+// stored in .dat files, taken from the following sources:
+// HH rates: "Hyperfine level–changing collisions of hydrogen atoms and tomography of the dark
+//            age universe"; Zygelman, 2005
+//         & "Cosmology at low frequencies: The 21 cm transition and the high-redshift universe";
+//            Furlanetto, Oh & Briggs, 2006
+// eH rates: "Spin-exchange rates in electron–hydrogen collisions"; Furlanetto & Furlanetto, 2007
+// pH rates: "Spin-exchange rates in proton–hydrogen collisions"; Furlanetto & Furlanetto, 2007
+//
+// NOTE: The spin-exchange rates data only exists for a limited temperature range.
+// For H, the range is TM = 1K to 10000K and for e and p, TM = 1K to 20000K.
+// For values beyond this range, the spin-exchange rates are set equal to the those at the
+// boundary. This approximation is untested but the matter temperature does not drop below
+// 1K in realistic scenarios of reionization (and even if it does, the matter density
+// is too low for collisional coupling to be significant), hence the lower limit approximation
+// is likely to be okay. The upper limit approximation is important during two eras:
+// Very early epochs: the spin temperature is very strongly coupled, so likely doesn't matter
+// Very late epochs: after reionization, the matter density is low enough that collisional coupling
+// will likely not matter.
 
-NOTE: The spin-exchange rates data only exists for a limited temperature range.
-For H, the range is TM = 1K to 10000K and for e and p, TM = 1K to 20000K.
-For values beyond this range, the spin-exchange rates are set equal to the those at the 
-boundary. This approximation is untested but the matter temperature does not drop below
-1K in realistic scenarios of reionization (and even if it does, the matter density
-is too low for collisional coupling to be significant), hence the lower limit approximation
-is likely to be okay. The upper limit approximation is important during two eras:
-Very early epochs: the spin temperature is very strongly coupled, so likely doesn't matter
-Very late epochs: after reionization, the matter density is low enough that collisional coupling
-will likely not matter.
-*/
-
-//========================================================================================
+//============================================================================================
 // Spin exchange rate for hydrogen-hydrogen collisions [in m^3 s^-1]
-//========================================================================================
+//============================================================================================
+// boundary handled internally [JC]
 double Global21cmSignal::kappa_HH(double TM)
-{
-    if(TM<=1.0)
-        return exp(calc_spline_JC(log(1.0e+0),HH_spline_index[0],"_"));
-    else if(TM>=10000.0)
-        return exp(calc_spline_JC(log(1.0e+4),HH_spline_index[0],"_"));
-    else
-        return exp(calc_spline_JC(log(TM),HH_spline_index[0],"_"));
-}
+{ return exp(calc_spline_JC(log(TM),HH_spline_index[0],"_")); }
 
-//========================================================================================
+//============================================================================================
 // Spin exchange rate for electron-hydrogen collisions [in m^3 s^-1]
-//========================================================================================
+//============================================================================================
 double Global21cmSignal::kappa_eH(double TM)
-{
-    if(TM<=1.0)
-        return exp(calc_spline_JC(log(1.0e+0),eH_spline_index[0],"_"));
-    else if(TM>=10000.0)
-        return exp(calc_spline_JC(log(1.0e+4),eH_spline_index[0],"_"));
-    else
-        return exp(calc_spline_JC(log(TM),eH_spline_index[0],"_"));
-}
+{ return exp(calc_spline_JC(log(TM),eH_spline_index[0],"_")); }
 
-//========================================================================================
+//============================================================================================
 // Spin exchange rate for proton-hydrogen collisions [in m^3 s^-1]
-//========================================================================================
+//============================================================================================
 double Global21cmSignal::kappa_pH(double TM)
-{
-    if(TM<=1.0)
-        return exp(calc_spline_JC(log(1.0e+0),pH_spline_index[0],"_"));
-    else if(TM>=10000.0)
-        return exp(calc_spline_JC(log(1.0e+4),pH_spline_index[0],"_"));
-    else
-        return exp(calc_spline_JC(log(TM),pH_spline_index[0],"_"));
-}
+{ return exp(calc_spline_JC(log(TM),pH_spline_index[0],"_")); }
 
 
-//========================================================================================
-//========================================================================================
+//============================================================================================
+//============================================================================================
 // WOUTHUYSEN-FIELD COUPLING functions
-//========================================================================================
-//========================================================================================
+//============================================================================================
+//============================================================================================
 
-//========================================================================================
+//============================================================================================
 // Function for star formation rate density [in kg m^-3 s^-1]
-//========================================================================================
+//============================================================================================
 double Global21cmSignal::SFRD(double z)
 {
     double f_star = get_21cm_parameters().f_star; //NOTE: Using the scaling factor f_star
@@ -129,12 +107,12 @@ double Global21cmSignal::SFRD(double z)
                     //Cosmic mean baryon density
                     //Converting const_G from cm^3 g^-1 s^-2 to m^3 kg^-1 s^-2
 
-    return -f_star*rho_b_mean*(1.0+z)*(cosm->H(z))*dFcoll_dz(z);
+    return -f_star*rho_b_mean*(1.0+z)*cosm->H(z)*dFcoll_dz(z);
 }
 
-//========================================================================================
+//============================================================================================
 // Function for evaluating Lyman-alpha source emissivity
-//========================================================================================
+//============================================================================================
 double Global21cmSignal::emissivity_alpha(double E, double z)
 {
 
@@ -144,15 +122,13 @@ double Global21cmSignal::emissivity_alpha(double E, double z)
     double phi_E;   //spectral energy distribution - number of photons per energy [in eV] per baryon
 
     double E_alpha = const_EH_inf * (1.0-1.0/4.0);  //Lyman alpha energy [in eV]
-    double E_beta = const_EH_inf * (1.0-1.0/9.0);  //Lyman beta energy [in eV]
+    double E_beta  = const_EH_inf * (1.0-1.0/9.0);  //Lyman beta energy [in eV]
     double E_infinite = const_EH_inf; //Lyman limit [in eV]
 
-    /*
-    Broken-power law assuming PopII stars. See "Lyman-alpha coupling and heating at Cosmic Dawn"; 
-                                                Mittal & Kulkarni, 2020.
-    Which itself is based on Barkana & Loeb, 2005, the seminal paper on this topic.
-    Total photons from Lyman-alpha to Lyman-continuum (= 6520 + 3170) = 9690.
-    */
+    // Broken-power law assuming PopII stars. See "Lyman-alpha coupling and heating at Cosmic Dawn";
+    // Mittal & Kulkarni, 2020.
+    // Which itself is based on Barkana & Loeb, 2005, the seminal paper on this topic.
+    // Total photons from Lyman-alpha to Lyman-continuum (= 6520 + 3170) = 9690.
     if(E>E_alpha && E<E_beta)
         phi_E = 2902.91 * pow(E/E_infinite,-0.86); //corresponding to 6520 photons per baryon 
                                                    //and spectral index s = 0.14
@@ -162,18 +138,19 @@ double Global21cmSignal::emissivity_alpha(double E, double z)
         phi_E = 0.0; //This line isn't required but it stops warnings
 
     phi_E *= const_h * 6.242e+11; //converting from [eV^-1] to [Hz^-1]
-    //const_h is in ergs sec --> eV sec
+                                  //const_h is in ergs sec --> eV sec
 
     return f_alpha*phi_E*SFRD(z)/m_b;
 }
 
-//========================================================================================
+//============================================================================================
 // Calculating the total Lyman-alpha flux
-//========================================================================================
+//============================================================================================
 
 //This struct is used for storing information of a photon of energy E' (or E_prime) emitted 
 //at z' (or z_prime) and absorbed at E and z.
-struct Redshifted_photon{
+struct Redshifted_photon
+{
     Global21cmSignal* temp21cm; //pointer to the current
     double E; //Energy of the redshifted photon when it is absorbed
     double z; //Redshift at which photon was absorbed
@@ -190,14 +167,15 @@ double flux_integral(double z_prime, void *p)
 //The main function that finds Lyman-alpha flux [in m^-2 s^-1 Hz^-1 sr^-1]
 double Global21cmSignal::J_alpha(double z)
 {
-    /*
-    Probabilites of radiative cascade from (n,p) state leading to a Lyman-alpha photon
-    being released, starting from n=2 to n=30.
-    See Hirata, 2006 or Pritchard & Furlanetto, 2006.
-    */
-    vector<double> P_np = {1.0000, 0.0000, 0.2609, 0.3078, 0.3259, 0.3353, 0.3410, 0.3448, 0.3476,
-                0.3496, 0.3512, 0.3524, 0.3535, 0.3543, 0.3550, 0.3556, 0.3561, 0.3565, 0.3569, 0.3572, 
-                0.3575, 0.3578, 0.3580, 0.3582, 0.3584, 0.3586, 0.3587, 0.3589, 0.3590};
+    //========================================================================================
+    // Probabilites of radiative cascade from (n,p) state leading to a Lyman-alpha photon
+    // being released, starting from n=2 to n=30.
+    // See Hirata, 2006 or Pritchard & Furlanetto, 2006.
+    //========================================================================================
+    vector<double> P_np = {1.0000, 0.0000, 0.2609, 0.3078, 0.3259, 0.3353, 0.3410, 0.3448,
+                0.3476, 0.3496, 0.3512, 0.3524, 0.3535, 0.3543, 0.3550, 0.3556, 0.3561,
+                0.3565, 0.3569, 0.3572, 0.3575, 0.3578, 0.3580, 0.3582, 0.3584, 0.3586,
+                0.3587, 0.3589, 0.3590};
 
     double J_alpha=0.0;
 
@@ -207,8 +185,8 @@ double Global21cmSignal::J_alpha(double z)
     for(int n=2;n<=n_max;n++)
     {
         //Setting up integral
-        double z_max = (1.0-pow(1.0+n,-2))/(1.0-pow(n,-2)) * (1.0+z) - 1.0;
-        double E_n = const_EH_inf * (1.0-pow(n,-2)); //Energy of Lyman line [in eV]
+        double z_max = (1.0-pow(1.0+n,-2))/(1.0-pow(1.0*n,-2)) * (1.0+z) - 1.0;
+        double E_n = const_EH_inf * (1.0-pow(1.0*n,-2)); //Energy of Lyman line [in eV]
 
         Redshifted_photon d = {this, E_n, z};
         void *p = &d;
@@ -225,15 +203,15 @@ double Global21cmSignal::J_alpha(double z)
 }
 
 
-//========================================================================================
-//========================================================================================
+//============================================================================================
+//============================================================================================
 // MASTER FUNCTIONS
-//========================================================================================
-//========================================================================================
+//============================================================================================
+//============================================================================================
 
-//========================================================================================
+//============================================================================================
 // Main function which evaluates 21cm spin temperature at specific redshift z
-//========================================================================================
+//============================================================================================
 double Global21cmSignal::evaluate_TS(double z, double TR, double TM,
                                      double Ne, double Np, double NHI)
 {
@@ -283,10 +261,8 @@ double Global21cmSignal::evaluate_TS(double z, double TR, double TM,
         double S_alpha_z;                 //Correction factor
         double J_alpha_z = J_alpha(z);  //Total Lyman-alpha flux
 
-        /*
-        Iteratively finding S_alpha and TC_eff. The implementation is based on:
-        "Wouthuysen-Field coupling strength and application to high-redshift 21 cm radiation"; Hirata, 2006
-        */
+        // Iteratively finding S_alpha and TC_eff. The implementation is based on:
+        // "Wouthuysen-Field coupling strength and application to high-redshift 21 cm radiation"; Hirata, 2006
 
         //Initial conditions for iteration. Note: Hirata, 2006 assumes xr = 1.
         xr_z = 1.0, TS_z = TR_z;
@@ -330,7 +306,7 @@ double Global21cmSignal::evaluate_TS(double z, double TR, double TM,
 
         //Evaluating x_r
         tau_21cm_z = tau_21cm(NHI, Hz, TS_z);
-        xr_z = (1.0-exp(-tau_21cm_z))/tau_21cm_z;
+        xr_z = one_minus_exp_mx(tau_21cm_z)/tau_21cm_z;
     }
 
     //========================================================================================
@@ -342,9 +318,9 @@ double Global21cmSignal::evaluate_TS(double z, double TR, double TM,
     return TS_z;
 }
 
-//========================================================================================
+//============================================================================================
 // Main function which evaluates 21cm differential brightness temperature at specific redshift z
-//========================================================================================
+//============================================================================================
 double Global21cmSignal::evaluate_dTb(double z, double TS, double TR, double NHI)
 {
     double Hz = cosm->H(z);
@@ -354,15 +330,15 @@ double Global21cmSignal::evaluate_dTb(double z, double TS, double TR, double NHI
     return delta_Tb;
 }
 
-//========================================================================================
+//============================================================================================
 // Function to compute distortion at 1.4 GHz
-//========================================================================================
+//============================================================================================
 double distortion_temp(double z, vars_PDE_def &V)
 {
     int j=0;
     double xi=(1.4204/56.75)/(1.0+z); // location of 21cm line
 
-    if(xi<V.x[0] || xi>V.x.back()) return 0.0;
+    if(xi<=V.x[0] || xi>=V.x.back()) return 0.0;
 
     // find location of 21cm line in x-array
     for(int i=0; i<V.nx; i++)
@@ -400,9 +376,9 @@ double distortion_temp(double z, vars_PDE_def &V)
     return delT_Tz;
 }
 
-//========================================================================================
+//============================================================================================
 // Main function that advances the 21cm solution at each redshift step
-//========================================================================================
+//============================================================================================
 void Global21cmSignal::advance_solution(double z, vars_PDE_def &V)
 {
     //Extending redshift array
@@ -449,11 +425,11 @@ void Global21cmSignal::advance_solution(double z, vars_PDE_def &V)
     return;
 }
 
-//========================================================================================
-//========================================================================================
+//============================================================================================
+//============================================================================================
 // Saving the results
-//========================================================================================
-//========================================================================================
+//============================================================================================
+//============================================================================================
 void Global21cmSignal::save_results(ofstream &ofile)
 {
     ofile << "####################################################################################" << endl;
@@ -484,5 +460,5 @@ void Global21cmSignal::save_results(string oname)
     return;
 }
 
-//========================================================================================
-//========================================================================================
+//============================================================================================
+//============================================================================================
