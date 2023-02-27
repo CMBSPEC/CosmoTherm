@@ -73,6 +73,7 @@ cleanallDEV:
 	rm -f $(TOOLS_DIR)/Bremsstrahlung/*.o $(TOOLS_DIR)/Bremsstrahlung/*~
 	rm -f $(TOOLS_DIR)/CSpack/*.o $(TOOLS_DIR)/CSpack/*~ $(TOOLS_DIR)/CSpack/*.a
 	rm -f $(TOOLS_DIR)/Global_21cm_modelling/*.o $(TOOLS_DIR)/Global_21cm_modelling/*~
+	rm -f $(TOOLS_DIR)/Xe_PCA/*.o $(TOOLS_DIR)/Xe_PCA/*~
 	cd $(TOOLS_DIR)/Cosmology/Recfast++/; make tidy;
 
 tidy:
