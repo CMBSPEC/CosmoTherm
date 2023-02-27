@@ -122,7 +122,7 @@ void run_Cosmic_string_database(Parameters_from_initfile &parameters)
     ofstream ofileGmuIc((root+"./Gmu_Ic_Like_vals.dat").c_str());
     ofileGmuIc.precision(16);
     ofileGmuIc << "# model number | Gmu | Ic [GeV] |"
-               << " Xe-Like | FIRAS-Like | ARCADE-Like | Dowell-Like " << endl;
+               << " Xe-Like | FIRAS-Like | PIXIE-Like | ARCADE-Like | Dowell-Like " << endl;
     count=1;
     
     for(int g=0; g<(int) Gmu.size(); g++)
@@ -329,7 +329,7 @@ void run_Cosmic_string_database_Gmu(Parameters_from_initfile &parameters,
     ofstream ofileGmuIc((root+"./Like_Ic"+pref.addname).c_str());
     ofileGmuIc.precision(16);
     ofileGmuIc << "# model number | Gmu | Ic [GeV] |"
-               << " Xe-Like | FIRAS-Like | ARCADE-Like | Dowell-Like " << endl;
+               << " Xe-Like | FIRAS-Like | PIXIE-Like | ARCADE-Like | Dowell-Like " << endl;
     
     for(int i=0; i<(int) Ic.size(); i++)
     {
