@@ -151,6 +151,61 @@ double FIRAS_Data::lnLike(const vector<double> &nu_m, const vector<double> &DI_m
 }
 
 //============================================================================//
+// Class to use PIXIE data
+//----------------------------------------------------------------------------//
+// Comment: DI_err == 2 Jy/sr should give roughly 2 sigma for mu = 10^-8
+//============================================================================//
+PIXIE_Data::PIXIE_Data(double DI_err) : Distortion_Data()
+{
+    double numin=30.0, Dnu=15.0, nu_max=2000.0, nuv=numin;
+    int nnu=1;
+    
+    do
+    {
+        nnu++;
+        nuv+=Dnu;
+    }
+    while(nuv+Dnu<=nu_max);
+    
+    init_xarr(30.0, nuv, nu, nnu, 0, 0);
+    
+    // means of measurement
+    DI.resize(nu.size(), 0.0);
+    
+    // inverse covariance
+    iCov.resize(nu.size(), vector<double> (nu.size(), 0.0));
+    for(int l=0; l<(int)nu.size(); l++) iCov[l][l]=1.0/DI_err/DI_err;
+    
+    // set value for DI=0;
+    vector<double> DI_m(DI.size(), 0.0);
+    lnL0=eval_lnLike(DI_m);
+    
+    //output_DI_and_error(Data_DIR+"./PIXIE_converted.dat");
+}
+
+PIXIE_Data::~PIXIE_Data() {}
+
+//============================================================================//
+// Likelihood evaluation
+//============================================================================//
+double PIXIE_Data::lnLike(const vector<double> &nu_m, const vector<double> &DI_m)
+{
+    int npol=4, istart=0;
+    double dy;
+    vector<double> DI_int(nu.size(), 0.0);
+
+    for(int inu=0; inu<(int)nu.size(); inu++)
+    {
+        if(nu[inu]>=nu_m[0] && nu[inu]<=nu_m.back())
+            polint_JC(&nu_m[0], &DI_m[0], nu_m.size(), nu[inu],
+                      istart, npol,
+                      &DI_int[inu], &dy);
+    }
+          
+    return eval_lnLike(DI_int);
+}
+
+//============================================================================//
 // Class to use ARCADE data
 //============================================================================//
 ARCADE_Data::ARCADE_Data(bool upper_limit) : Distortion_Data()

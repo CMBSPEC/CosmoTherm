@@ -115,6 +115,7 @@ void run_Cosmic_string_database(Parameters_from_initfile &parameters)
     
     Xe_PCA_basis XePCA;
     FIRAS_Data FIRAS;
+    PIXIE_Data PIXIE;
     ARCADE_Data ARC;
     LLFSS_Data Dow;
 
@@ -143,14 +144,17 @@ void run_Cosmic_string_database(Parameters_from_initfile &parameters)
             for(int i=0; i<(int) DI.size(); i++) DI[i]-=res0.DI[i];
             
             double lnLFIRAS =FIRAS.lnLike(resv[g][i].nu, DI);
+            double lnLPIXIE =PIXIE.lnLike(resv[g][i].nu, DI);
             double lnLARCADE=ARC  .lnLike(resv[g][i].nu, DI);
             double lnLDowell=Dow  .lnLike(resv[g][i].nu, DI);
             
             cout << " FIRAS lnL = " << lnLFIRAS << endl;
+            cout << " PIXIE lnL = " << lnLPIXIE << endl;
             cout << " ARCADE lnL = " << lnLARCADE << endl;
             cout << " Dowell lnL = " << lnLDowell << endl;
             
-            ofileGmuIc << lnL.back() << " " << lnLFIRAS << " "
+            ofileGmuIc << lnL.back() << " "
+                       << lnLFIRAS << " " << lnLPIXIE << " "
                        << lnLARCADE << " " << lnLDowell << endl;
         }
     }
@@ -318,6 +322,7 @@ void run_Cosmic_string_database_Gmu(Parameters_from_initfile &parameters,
     
     Xe_PCA_basis XePCA;
     FIRAS_Data FIRAS;
+    PIXIE_Data PIXIE;
     ARCADE_Data ARC;
     LLFSS_Data Dow;
 
@@ -343,14 +348,17 @@ void run_Cosmic_string_database_Gmu(Parameters_from_initfile &parameters,
         for(int i=0; i<(int) DI.size(); i++) DI[i]-=res0.DI[i];
         
         double lnLFIRAS =FIRAS.lnLike(resv[i].nu, DI);
+        double lnLPIXIE =PIXIE.lnLike(resv[i].nu, DI);
         double lnLARCADE=ARC  .lnLike(resv[i].nu, DI);
         double lnLDowell=Dow  .lnLike(resv[i].nu, DI);
         
         cout << " FIRAS lnL = " << lnLFIRAS << endl;
+        cout << " PIXIE lnL = " << lnLPIXIE << endl;
         cout << " ARCADE lnL = " << lnLARCADE << endl;
         cout << " Dowell lnL = " << lnLDowell << endl;
         
-        ofileGmuIc << lnL.back() << " " << lnLFIRAS << " "
+        ofileGmuIc << lnL.back() << " "
+                   << lnLFIRAS << " " << lnLPIXIE << " "
                    << lnLARCADE << " " << lnLDowell << endl;
     }
     

@@ -55,6 +55,23 @@ public:
 };
 
 //============================================================================//
+// Class to use PIXIE data
+//----------------------------------------------------------------------------//
+// Comment: DI_err == 2 Jy/sr should give roughly 2 sigma for mu = 10^-8
+//============================================================================//
+class PIXIE_Data : Distortion_Data
+{
+private:
+    
+public:
+
+    PIXIE_Data(double DI_err=2.0); // constant DI error in Jy/sr
+    ~PIXIE_Data();
+    
+    double lnLike(const vector<double> &nu_m, const vector<double> &DI_m);
+};
+
+//============================================================================//
 // Class to use ARCADE data
 //============================================================================//
 class ARCADE_Data : Distortion_Data

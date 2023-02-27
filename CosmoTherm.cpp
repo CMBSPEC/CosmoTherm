@@ -553,10 +553,12 @@ int main(int narg, char *args[])
         // checking other data tensions
         //===========================================================================
         FIRAS_Data FIRAS;
+        PIXIE_Data PIXIE;
         ARCADE_Data ARC;
         LLFSS_Data Dow;
 
         cout << " FIRAS lnL = " << FIRAS.lnLike(res1.nu, res1.DI) << endl;
+        cout << " PIXIE lnL = " << PIXIE.lnLike(res1.nu, res1.DI) << endl;
         cout << " ARCADE lnL = " << ARC.lnLike(res1.nu, res1.DI) << endl;
         cout << " Dowell lnL = " << Dow.lnLike(res1.nu, res1.DI) << endl;
     }
