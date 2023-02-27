@@ -64,11 +64,11 @@ void run_Cosmic_string_database(Parameters_from_initfile &parameters)
     //===========================================================================
     // output distortion spectra
     //===========================================================================
-    string root=pref.path+"./Cosmic_string_database/";
+    string root  =pref.path+"./Cosmic_string_database/";
     string rootDI=pref.path+"./Cosmic_string_database/DI/";
     string rootXe=pref.path+"./Cosmic_string_database/Xe/";
     
-    create_directory_if_it_does_not_exist(root, 1);
+    create_directory_if_it_does_not_exist(root  , 1);
     create_directory_if_it_does_not_exist(rootDI, 1);
     create_directory_if_it_does_not_exist(rootXe, 1);
 
@@ -120,7 +120,7 @@ void run_Cosmic_string_database(Parameters_from_initfile &parameters)
     LLFSS_Data Dow;
 
     ofstream ofileGmuIc((root+"./Gmu_Ic_Like_vals.dat").c_str());
-    ofileGmuIc.precision(16);
+    ofileGmuIc.precision(8);
     ofileGmuIc << "# model number | Gmu | Ic [GeV] |"
                << " Xe-Like | FIRAS-Like | PIXIE-Like | ARCADE-Like | Dowell-Like " << endl;
     count=1;
@@ -129,7 +129,7 @@ void run_Cosmic_string_database(Parameters_from_initfile &parameters)
     {
         for(int i=0; i<(int) Ic.size(); i++)
         {
-            ofileGmuIc << count++ << " " << Gmu[g] << " " << Ic[i] << "\t";
+            ofileGmuIc << count++ << " " << Gmu[g] << " " << Ic[i] << " ";
             
             vector<double> mui=XePCA.convert(resv[g][i].pyRes.z, resv[g][i].pyRes.Xe,
                                              res0      .pyRes.z, res0      .pyRes.Xe);
@@ -269,11 +269,11 @@ void run_Cosmic_string_database_Gmu(Parameters_from_initfile &parameters,
     //===========================================================================
     // output distortion spectra
     //===========================================================================
-    string root=pref.path+"./Cosmic_string_database_Gmu/";
-    string rootDI=pref.path+"./Cosmic_string_database/DI/";
-    string rootXe=pref.path+"./Cosmic_string_database/Xe/";
+    string root  =pref.path+"./Cosmic_string_database_Gmu/";
+    string rootDI=pref.path+"./Cosmic_string_database_Gmu/DI/";
+    string rootXe=pref.path+"./Cosmic_string_database_Gmu/Xe/";
     
-    create_directory_if_it_does_not_exist(root, 1);
+    create_directory_if_it_does_not_exist(root  , 1);
     create_directory_if_it_does_not_exist(rootDI, 1);
     create_directory_if_it_does_not_exist(rootXe, 1);
 
@@ -327,13 +327,13 @@ void run_Cosmic_string_database_Gmu(Parameters_from_initfile &parameters,
     LLFSS_Data Dow;
 
     ofstream ofileGmuIc((root+"./Like_Ic"+pref.addname).c_str());
-    ofileGmuIc.precision(16);
+    ofileGmuIc.precision(8);
     ofileGmuIc << "# model number | Gmu | Ic [GeV] |"
                << " Xe-Like | FIRAS-Like | PIXIE-Like | ARCADE-Like | Dowell-Like " << endl;
     
     for(int i=0; i<(int) Ic.size(); i++)
     {
-        ofileGmuIc << i+1 << " " << Gmu << " " << Ic[i] << "\t";
+        ofileGmuIc << i+1 << " " << Gmu << " " << Ic[i] << " ";
         
         vector<double> mui=XePCA.convert(resv[i].pyRes.z, resv[i].pyRes.Xe,
                                          res0   .pyRes.z, res0  .pyRes.Xe);
