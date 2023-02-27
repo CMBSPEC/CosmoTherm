@@ -273,17 +273,13 @@ vector<double> Xe_PCA_basis::lnLike(const vector<double> &mui)
     
     for(int mum=0; mum<muLmax; mum++)
     {
-        vector<double> COV_mu(muLmax);
-
         for(int c=0; c<=mum; c++)
-        {
-            COV_mu[c]=0.0;
-            
             for(int r=0; r<=mum; r++)
-                COV_mu[c]+=Covi[mum][c][r]*(mui[r]-mui_means[mum][r]);
-            
-            logLi[mum]+=(mui[c]-mui_means[mum][c])*COV_mu[c]/2.0;
-        }
+            {
+                logLi[mum]+=(mui[c]-mui_means[mum][c])*Covi[mum][c][r]*(mui[r]-mui_means[mum][r])/2.0;
+                // subtract values for mui=0
+                logLi[mum]-= mui_means[mum][c]*Covi[mum][c][r]*mui_means[mum][r]/2.0;
+            }
     }
     
     if(verbosity>0)

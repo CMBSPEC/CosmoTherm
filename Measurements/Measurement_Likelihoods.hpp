@@ -26,6 +26,7 @@ protected:
     vector<double> nu;
     vector<double> DI;
     vector<vector<double>> iCov;
+    double lnL0;
 
 public:
 

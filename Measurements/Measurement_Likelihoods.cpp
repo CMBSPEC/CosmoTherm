@@ -66,7 +66,7 @@ double Distortion_Data::eval_lnLike(const vector<double> &DI_m)
         for(int r=0; r<(int)iCov.size(); r++)
             lnL+=(DI_m[c]-DI[c])*iCov[c][r]*(DI_m[r]-DI[r])/2.0;
     
-    return lnL;
+    return lnL-lnL0;
 }
 
 double Distortion_Data::eval_lnLike_uplim(const vector<double> &DI_m)
@@ -120,6 +120,10 @@ FIRAS_Data::FIRAS_Data() : Distortion_Data()
     // inverse covariance
     iCov.resize(dumv.size(), vector<double> (dumv.size(), 0.0));
     for(int l=0; l<(int)dumv.size(); l++) iCov[l][l]=1.0/dumv[l]/dumv[l];
+    
+    // set value for DI=0;
+    vector<double> DI_m(DI.size(), 0.0);
+    lnL0=eval_lnLike(DI_m);
     
     //output_DI_and_error(Data_DIR+"./FIRAS_converted.dat");
 }
@@ -184,6 +188,10 @@ ARCADE_Data::ARCADE_Data(bool upper_limit) : Distortion_Data()
     iCov.resize(dumv.size(), vector<double> (dumv.size(), 0.0));
     for(int l=0; l<(int)dumv.size(); l++) iCov[l][l]=1.0/dumv[l]/dumv[l];
     
+    // set value for DI=0;
+    vector<double> DI_m(DI.size(), 0.0);
+    lnL0=eval_lnLike(DI_m);
+
     //output_DI_and_error(Data_DIR+"./ARCADE_converted.dat");
 }
 
@@ -250,6 +258,10 @@ LLFSS_Data::LLFSS_Data(bool upper_limit) : Distortion_Data()
     iCov.resize(dumv.size(), vector<double> (dumv.size(), 0.0));
     for(int l=0; l<(int)dumv.size(); l++) iCov[l][l]=1.0/dumv[l]/dumv[l];
     
+    // set value for DI=0;
+    vector<double> DI_m(DI.size(), 0.0);
+    lnL0=eval_lnLike(DI_m);
+
     //output_DI_and_error(Data_DIR+"./Dowell_converted.dat");
 }
 

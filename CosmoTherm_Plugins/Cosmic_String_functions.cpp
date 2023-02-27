@@ -29,7 +29,7 @@ void run_Cosmic_string_database(Parameters_from_initfile &parameters)
     pref.SPDE_pars.def_PDE_vars.heating_mode=0;
     pref.SPDE_pars.Grace_video=0;
     pref.SPDE_pars.write_outputs=0;
-    pref.SPDE_pars.xmin=1.0e-5; pref.SPDE_pars.xmax=1.5e+2; pref.SPDE_pars.npts=1000;
+    pref.SPDE_pars.xmin=1.0e-5; pref.SPDE_pars.xmax=1.5e+2;
 
     Results_Data res0=run_CosmoTherm_default(pref, cosmv[0]);
 
@@ -69,11 +69,11 @@ void run_Cosmic_string_database(Parameters_from_initfile &parameters)
 
     ofstream ofileDI((root+"./DI.dat").c_str());
     ofileDI.precision(16);
-    ofileDI << "# x | DI1 | ... | DIN [Jy/sr] " << endl;
+    ofileDI << "# x | DIref | DI1 | ... | DIN [Jy/sr] " << endl;
     
     for(int ix=0; ix<(int)resv[0][0].pyRes.x.size(); ix++)
     {
-        ofileDI << resv[0][0].pyRes.x[ix] << " ";
+        ofileDI << resv[0][0].pyRes.x[ix] << " " << res0.DI[ix] << " ";
         
         for(int g=0; g<(int) Gmu.size(); g++)
             for(int i=0; i<(int) Ic.size(); i++)
@@ -93,11 +93,12 @@ void run_Cosmic_string_database(Parameters_from_initfile &parameters)
         {
             ofstream ofileXe((root+"./Xe_"+int_to_string(count++, 4)+".dat").c_str());
             ofileXe.precision(16);
-            ofileXe << "# z | Xe " << endl;
+            ofileXe << "# z | Xe | DXe_ref " << endl;
             
             for(int iz=0; iz<(int)resv[g][i].pyRes.z.size(); iz++)
                 ofileXe << resv[g][i].pyRes.z [iz] << " "
-                        << resv[g][i].pyRes.Xe[iz] << endl;
+                        << resv[g][i].pyRes.Xe[iz] << " "
+                        << resv[g][i].pyRes.Xe[iz]-res0.pyRes.Xe[iz] << endl;
 
             ofileXe.close();
         }
@@ -132,9 +133,13 @@ void run_Cosmic_string_database(Parameters_from_initfile &parameters)
             //=======================================================================
             // checking other data tensions
             //=======================================================================
-            double lnLFIRAS =FIRAS.lnLike(resv[g][i].nu, resv[g][i].DI);
-            double lnLARCADE=ARC  .lnLike(resv[g][i].nu, resv[g][i].DI);
-            double lnLDowell=Dow  .lnLike(resv[g][i].nu, resv[g][i].DI);
+            // subtract reference distortion
+            vector<double> DI=resv[g][i].DI;
+            for(int i=0; i<(int) DI.size(); i++) DI[i]-=res0.DI[i];
+            
+            double lnLFIRAS =FIRAS.lnLike(resv[g][i].nu, DI);
+            double lnLARCADE=ARC  .lnLike(resv[g][i].nu, DI);
+            double lnLDowell=Dow  .lnLike(resv[g][i].nu, DI);
             
             cout << " FIRAS lnL = " << lnLFIRAS << endl;
             cout << " ARCADE lnL = " << lnLARCADE << endl;
@@ -265,14 +270,14 @@ void run_Cosmic_string_database_Gmu(Parameters_from_initfile &parameters,
     for(int i=0; i<(int) Ic.size(); i++)
         ofileDI << Ic[i] << " ";
     ofileDI << endl;
-    ofileDI << "# x | DI1 | ... | DIN [Jy/sr] " << endl;
+    ofileDI << "# x | DIref | DI1 | ... | DIN [Jy/sr] " << endl;
 
     for(int ix=0; ix<(int)resv[0].pyRes.x.size(); ix++)
     {
         ofileDI << resv[0].pyRes.x[ix] << " ";
         
         for(int i=0; i<(int) Ic.size(); i++)
-            ofileDI << resv[i].DI[ix] << " ";
+            ofileDI << resv[i].DI[ix] << " " << res0.DI[ix] << " ";
 
         ofileDI << endl;
     }
@@ -286,11 +291,12 @@ void run_Cosmic_string_database_Gmu(Parameters_from_initfile &parameters,
     {
         ofstream ofileXe((root+"./Xe_Ic_"+int_to_string(i+1, 3)+pref.addname).c_str());
         ofileXe.precision(16);
-        ofileXe << "# z | Xe " << endl;
-        
+        ofileXe << "# z | Xe | DXe_ref " << endl;
+
         for(int iz=0; iz<(int)resv[i].pyRes.z.size(); iz++)
             ofileXe << resv[i].pyRes.z [iz] << " "
-                    << resv[i].pyRes.Xe[iz] << endl;
+                    << resv[i].pyRes.Xe[iz] << " "
+                    << resv[i].pyRes.Xe[iz]-res0.pyRes.Xe[iz]<< endl;
 
         ofileXe.close();
     }
@@ -322,9 +328,13 @@ void run_Cosmic_string_database_Gmu(Parameters_from_initfile &parameters,
         //=======================================================================
         // checking other data tensions
         //=======================================================================
-        double lnLFIRAS =FIRAS.lnLike(resv[i].nu, resv[i].DI);
-        double lnLARCADE=ARC  .lnLike(resv[i].nu, resv[i].DI);
-        double lnLDowell=Dow  .lnLike(resv[i].nu, resv[i].DI);
+        // subtract reference distortion
+        vector<double> DI=resv[i].DI;
+        for(int i=0; i<(int) DI.size(); i++) DI[i]-=res0.DI[i];
+        
+        double lnLFIRAS =FIRAS.lnLike(resv[i].nu, DI);
+        double lnLARCADE=ARC  .lnLike(resv[i].nu, DI);
+        double lnLDowell=Dow  .lnLike(resv[i].nu, DI);
         
         cout << " FIRAS lnL = " << lnLFIRAS << endl;
         cout << " ARCADE lnL = " << lnLARCADE << endl;
