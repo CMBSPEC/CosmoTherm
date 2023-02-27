@@ -561,9 +561,9 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     if(inp_SPDE.write_outputs> 3) outputs.save_rest=1;
 
     //JDMOD: option to supress outputs
-    if(inp_SPDE.write_outputs>=0 && inp_dPDE.evolve_Xe) outputs.save_Xe_etc=1;
-    if(inp_SPDE.write_outputs>=0 && inp_dPDE.include_Lyc_absorption) outputs.save_Lyc_info=1;
-    if(inp_SPDE.write_outputs>=0 && get_21cm_parameters().model_21cm)
+    if(inp_SPDE.write_outputs>=1 && inp_dPDE.evolve_Xe) outputs.save_Xe_etc=1;
+    if(inp_SPDE.write_outputs>=1 && inp_dPDE.include_Lyc_absorption) outputs.save_Lyc_info=1;
+    if(inp_SPDE.write_outputs>=1 && get_21cm_parameters().model_21cm)
     {
         outputs.save_g21cm_info=1;
         outputs.save_spectrum_21cm=1;

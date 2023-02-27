@@ -574,11 +574,11 @@ int main(int narg, char *args[])
     }
     else if(parameters.runmode=="default-Cosmic-string-database-batch")
     {
-        run_Cosmic_string_database_batch(parameters, 1.0e-18, 1.0e-5, 20);
+        run_Cosmic_string_database_batch(parameters, 1.0e-18, 1.0e-5, 100);
     }
     else if(parameters.runmode=="default-Cosmic-string-database-Gmu")
     {
-        run_Cosmic_string_database_Gmu(parameters, 1.0e-4, 1.0e+12, 20);
+        run_Cosmic_string_database_Gmu(parameters, 1.0e-5, 1.0e+12, 200);
     }
 
     //=======================================================================================
