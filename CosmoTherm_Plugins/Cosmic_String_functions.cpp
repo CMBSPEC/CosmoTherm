@@ -65,9 +65,14 @@ void run_Cosmic_string_database(Parameters_from_initfile &parameters)
     // output distortion spectra
     //===========================================================================
     string root=pref.path+"./Cosmic_string_database/";
+    string rootDI=pref.path+"./Cosmic_string_database/DI/";
+    string rootXe=pref.path+"./Cosmic_string_database/Xe/";
+    
     create_directory_if_it_does_not_exist(root, 1);
+    create_directory_if_it_does_not_exist(rootDI, 1);
+    create_directory_if_it_does_not_exist(rootXe, 1);
 
-    ofstream ofileDI((root+"./DI.dat").c_str());
+    ofstream ofileDI((rootDI+"./DI.dat").c_str());
     ofileDI.precision(16);
     ofileDI << "# x | DIref | DI1 | ... | DIN [Jy/sr] " << endl;
     
@@ -91,7 +96,7 @@ void run_Cosmic_string_database(Parameters_from_initfile &parameters)
     for(int g=0; g<(int) Gmu.size(); g++)
         for(int i=0; i<(int) Ic.size(); i++)
         {
-            ofstream ofileXe((root+"./Xe_"+int_to_string(count++, 4)+".dat").c_str());
+            ofstream ofileXe((rootXe+"./Xe_"+int_to_string(count++, 4)+".dat").c_str());
             ofileXe.precision(16);
             ofileXe << "# z | Xe | DXe_ref " << endl;
             
@@ -261,9 +266,14 @@ void run_Cosmic_string_database_Gmu(Parameters_from_initfile &parameters,
     // output distortion spectra
     //===========================================================================
     string root=pref.path+"./Cosmic_string_database_Gmu/";
+    string rootDI=pref.path+"./Cosmic_string_database/DI/";
+    string rootXe=pref.path+"./Cosmic_string_database/Xe/";
+    
     create_directory_if_it_does_not_exist(root, 1);
+    create_directory_if_it_does_not_exist(rootDI, 1);
+    create_directory_if_it_does_not_exist(rootXe, 1);
 
-    ofstream ofileDI((root+"./DI_Ic"+pref.addname).c_str());
+    ofstream ofileDI((rootDI+"./DI_Ic"+pref.addname).c_str());
     ofileDI.precision(16);
     ofileDI << "# Gmu = " << Gmu << endl;
     ofileDI << "# Ic = ";
@@ -289,7 +299,7 @@ void run_Cosmic_string_database_Gmu(Parameters_from_initfile &parameters,
     //===========================================================================
     for(int i=0; i<(int) Ic.size(); i++)
     {
-        ofstream ofileXe((root+"./Xe_Ic_"+int_to_string(i+1, 3)+pref.addname).c_str());
+        ofstream ofileXe((rootXe+"./Xe_Ic_"+int_to_string(i+1, 3)+pref.addname).c_str());
         ofileXe.precision(16);
         ofileXe << "# z | Xe | DXe_ref " << endl;
 
