@@ -240,7 +240,7 @@ void run_Cosmic_string_database_Gmu(Parameters_from_initfile &parameters,
     pref.SPDE_pars.def_PDE_vars.heating_mode=0;
     pref.SPDE_pars.Grace_video=0;
     pref.SPDE_pars.write_outputs=0;
-    pref.SPDE_pars.xmin=1.0e-5; pref.SPDE_pars.xmax=1.5e+2; pref.SPDE_pars.npts=1000;
+    pref.SPDE_pars.xmin=1.0e-5; pref.SPDE_pars.xmax=1.5e+2;
 
     Results_Data res0=run_CosmoTherm_default(pref, cosm);
 
