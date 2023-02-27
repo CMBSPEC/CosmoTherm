@@ -9,7 +9,8 @@
 //========================================================================================
 // STRUCTURE TO STORE PARAMETERS FOR GLOBAL 21CM SIGNAL EVOLUTION
 //========================================================================================
-struct Pars21cm{
+struct Pars21cm
+{
     bool model_21cm;            //switch for 21cm signal modelling  
     bool reion;                 //switch for reionization  
 

@@ -46,7 +46,7 @@ double dFcoll_dz(double z)
 
     //If reionization is turned off, no star formation => dFcoll/dz = 0
     //The data for dFcoll/dz is only used starting z=50 (beyond which point, it is practically 0)
-    if(get_21cm_parameters().reion && z<50)
+    if(get_21cm_parameters().reion && z<50.0)
     {
         //Reading data if it's the first time evaluating
         if(dFcoll_dz_spline_index.empty())  

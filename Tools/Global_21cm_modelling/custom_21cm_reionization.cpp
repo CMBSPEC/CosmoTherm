@@ -40,10 +40,10 @@ void evaluate_reionization_21cm(double z, double Hz, double Xe,
 
     double f_X_heat = (1.0+2.0*Xe)/3.0; // Fraction of X-ray energy into heating [JC]
 
-    //For z>50, no star-formation so no reionization.
-    if(z<50)
+    //For z>50.0, no star-formation so no reionization.
+    if(z<50.0)
     {
-        double heating_term = +1.0/(1.0+z) * 1e3 * f_X * (f_star/0.1)
+        double heating_term = 1.0/(1.0+z)*1.0e+3 * f_X * (f_star/0.1)
                                                        * (f_X_heat/0.2)
                                                        * (dFcoll_dz(z)/0.01)
                                                        * (1.0+z)/10.0;
@@ -64,15 +64,15 @@ void evaluate_reionization_21cm(double z, double Hz, double Xe,
     //double C = 27.466*exp(-0.114*z + 0.001328*pow(z,2)); //clumping factor
     double C=2.9*pow(((1.0+z)/6.0),-1.1);                  // modified SA
     
-    double alpha = 4.2*1e-13 * pow(TM/1e4,-0.7) * 1e-6; //Recombination factor (case B)
+    double alpha = 4.2e-13 * pow(TM/1.0e+4,-0.7) * 1.0e-6; //Recombination factor (case B)
 
     double XTOL = 0.0; //tolerance of ionization fraction
 
-    if(z>=50)
+    if(z>=50.0)
         H_evolve = He_evolve = true;
 
-    //For z>50, no star-formation so no reionization
-    if(z<50)
+    //For z>50.0, no star-formation so no reionization
+    if(z<50.0)
     {
 
         double ionizing_term_H=0.0, ionizing_term_He=0.0;

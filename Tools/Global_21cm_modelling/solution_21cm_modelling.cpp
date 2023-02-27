@@ -42,7 +42,6 @@ void Global21cmSignal::init(Cosmos& cosm)
     load_data_from_file_loglog(RF_HH_file, 2, HH_spline_index);
     load_data_from_file_loglog(RF_eH_file, 2, eH_spline_index);
     load_data_from_file_loglog(RF_pH_file, 2, pH_spline_index);
-
 }
 
 
@@ -79,10 +78,10 @@ will likely not matter.
 //========================================================================================
 double Global21cmSignal::kappa_HH(double TM)
 {
-    if(TM<1)
-        return exp(calc_spline_JC(log(1),HH_spline_index[0],"_"));
-    else if(TM>10000)
-        return exp(calc_spline_JC(log(10000),HH_spline_index[0],"_"));
+    if(TM<=1.0)
+        return exp(calc_spline_JC(log(1.0e+0),HH_spline_index[0],"_"));
+    else if(TM>=10000.0)
+        return exp(calc_spline_JC(log(1.0e+4),HH_spline_index[0],"_"));
     else
         return exp(calc_spline_JC(log(TM),HH_spline_index[0],"_"));
 }
@@ -92,10 +91,10 @@ double Global21cmSignal::kappa_HH(double TM)
 //========================================================================================
 double Global21cmSignal::kappa_eH(double TM)
 {
-    if(TM<1)
-        return exp(calc_spline_JC(log(1),eH_spline_index[0],"_"));
-    else if(TM>10000)
-        return exp(calc_spline_JC(log(10000),eH_spline_index[0],"_"));
+    if(TM<=1.0)
+        return exp(calc_spline_JC(log(1.0e+0),eH_spline_index[0],"_"));
+    else if(TM>=10000.0)
+        return exp(calc_spline_JC(log(1.0e+4),eH_spline_index[0],"_"));
     else
         return exp(calc_spline_JC(log(TM),eH_spline_index[0],"_"));
 }
@@ -105,12 +104,12 @@ double Global21cmSignal::kappa_eH(double TM)
 //========================================================================================
 double Global21cmSignal::kappa_pH(double TM)
 {
-    if(TM<1)
-        return exp(calc_spline_JC(log(1),pH_spline_index[0],"_"));
-    else if(TM>=1 and TM<=10000)
-        return exp(calc_spline_JC(log(TM),pH_spline_index[0],"_"));
+    if(TM<=1.0)
+        return exp(calc_spline_JC(log(1.0e+0),pH_spline_index[0],"_"));
+    else if(TM>=10000.0)
+        return exp(calc_spline_JC(log(1.0e+4),pH_spline_index[0],"_"));
     else
-        return exp(calc_spline_JC(log(10000),pH_spline_index[0],"_"));
+        return exp(calc_spline_JC(log(TM),pH_spline_index[0],"_"));
 }
 
 
@@ -126,7 +125,7 @@ double Global21cmSignal::kappa_pH(double TM)
 double Global21cmSignal::SFRD(double z)
 {
     double f_star = get_21cm_parameters().f_star; //NOTE: Using the scaling factor f_star
-    double rho_b_mean = (3.0*pow(cosm->H(0),2)*cosm->Get_O_b())/(8.0*PI*const_G*1e-3); 
+    double rho_b_mean = (3.0*pow(cosm->H(0),2)*cosm->Get_O_b())/(8.0*PI*const_G*1.0e-3); 
                     //Cosmic mean baryon density
                     //Converting const_G from cm^3 g^-1 s^-2 to m^3 kg^-1 s^-2
 
@@ -141,7 +140,7 @@ double Global21cmSignal::emissivity_alpha(double E, double z)
 
     double f_alpha = get_21cm_parameters().f_alpha; //NOTE: Using the scaling factor f_alpha
 
-    double m_b = 1.22*const_mH_gr*1e-3;    //average baryon mass (Note: converting mH from g to kg)
+    double m_b = 1.22*const_mH_gr*1.0e-3; //average baryon mass (Note: converting mH from g to kg)
     double phi_E;   //spectral energy distribution - number of photons per energy [in eV] per baryon
 
     double E_alpha = const_EH_inf * (1.0-1.0/4.0);  //Lyman alpha energy [in eV]
@@ -208,7 +207,7 @@ double Global21cmSignal::J_alpha(double z)
     for(int n=2;n<=n_max;n++)
     {
         //Setting up integral
-        double z_max = (1.0-pow(1+n,-2))/(1.0-pow(n,-2)) * (1.0+z) - 1.0;
+        double z_max = (1.0-pow(1.0+n,-2))/(1.0-pow(n,-2)) * (1.0+z) - 1.0;
         double E_n = const_EH_inf * (1.0-pow(n,-2)); //Energy of Lyman line [in eV]
 
         Redshifted_photon d = {this, E_n, z};
@@ -219,7 +218,7 @@ double Global21cmSignal::J_alpha(double z)
         J_alpha += (P_np[n-2]) * Integrate_gk_GSL(6, z, z_max, epsInt, epsabs, flux_integral, p);
     }
 
-    J_alpha *= (const_cl*1e-2/(4.0*PI))*pow(1.0+z,2.0);  //Adding constants in the formula
+    J_alpha *= (const_cl*1.0e-2/(4.0*PI))*pow(1.0+z,2);  //Adding constants in the formula
                 //Converting speed of light from cm/s to m/s
 
     return J_alpha;
@@ -235,7 +234,8 @@ double Global21cmSignal::J_alpha(double z)
 //========================================================================================
 // Main function which evaluates 21cm spin temperature at specific redshift z
 //========================================================================================
-double Global21cmSignal::evaluate_TS(double z, double TR, double TM, double Ne, double Np, double NHI)
+double Global21cmSignal::evaluate_TS(double z, double TR, double TM,
+                                     double Ne, double Np, double NHI)
 {
 
     //Declaring coupling coefficient variables
@@ -273,11 +273,11 @@ double Global21cmSignal::evaluate_TS(double z, double TR, double TM, double Ne, 
 
     //WF coupling is only relevant if star-formation/reionization is turned on
     //For z>50, dFcoll/dz ~ 0 => no star formation so no Wouthuysen-Field coupling
-    if(get_21cm_parameters().reion && z<50)
+    if(get_21cm_parameters().reion && z<50.0)
     {
 
         //Constants involved
-        double Xi = pow(1e-7*tau_GP(NHI, Hz),1.0/3.0)*pow(TM_z,-2.0/3.0); //Useful quantity
+        double Xi = pow(1.0e-7*tau_GP(NHI, Hz),1.0/3.0)*pow(TM_z,-2.0/3.0); //Useful quantity
 
         //Variables involved
         double S_alpha_z;                 //Correction factor
@@ -288,7 +288,8 @@ double Global21cmSignal::evaluate_TS(double z, double TR, double TM, double Ne, 
         "Wouthuysen-Field coupling strength and application to high-redshift 21 cm radiation"; Hirata, 2006
         */
 
-        xr_z = 1.0, TS_z = TR_z;   //Initial conditions for iteration. Note: Hirata, 2006 assumes xr = 1.
+        //Initial conditions for iteration. Note: Hirata, 2006 assumes xr = 1.
+        xr_z = 1.0, TS_z = TR_z;
         for(int i=0;i<10;i++)
         {
             //Evaluating S_alpha and TCeff
@@ -321,7 +322,7 @@ double Global21cmSignal::evaluate_TS(double z, double TR, double TM, double Ne, 
     Anastasia Fialkov, Rennan Barkana, 2019
     */
 
-    xr_z = 1; //Initial condition
+    xr_z = 1.0; //Initial condition
     for(int i=0;i<10;i++)
     {
         //Evaluating TS
@@ -483,3 +484,5 @@ void Global21cmSignal::save_results(string oname)
     return;
 }
 
+//========================================================================================
+//========================================================================================
