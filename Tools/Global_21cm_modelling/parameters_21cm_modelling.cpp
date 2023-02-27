@@ -13,6 +13,8 @@ using namespace std;
 //COSMOTHERM LIBRARIES
 #include "parameters_21cm_modelling.h"
 
+string RF21cm_datapathA=(string)THERMALIZEPATH+"./Tools/Global_21cm_modelling/Data/";
+string RF_dF_file=RF21cm_datapathA+"./dFcoll_dz.dat";
 
 //========================================================================================
 // Functions to set global variable and access it
@@ -48,7 +50,7 @@ double dFcoll_dz(double z)
     {
         //Reading data if it's the first time evaluating
         if(dFcoll_dz_spline_index.empty())  
-            load_data_from_file("./Tools/Global_21cm_modelling/dFcoll_dz.dat",2,
+            load_data_from_file(RF_dF_file, 2,
                                 dFcoll_dz_spline_index,false,false);
 
         dFcoll_dz = calc_spline_JC(z,dFcoll_dz_spline_index[0],"_");

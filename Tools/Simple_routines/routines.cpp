@@ -544,6 +544,7 @@ void load_data_from_file(string fname, int cols, vector<int> &spline_mem_indices
     }
 
     ifstream ifile(fname.c_str());
+    if(!ifile) throw_error("load_data_from_file", "file not found", 1);
     spline_mem_indices.resize(cols, -1);
 
     vector<double> vdum(cols);

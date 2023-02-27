@@ -23,6 +23,10 @@ using namespace std;
 #include "parameters_21cm_modelling.h"
 #include "Cosmos.h"
 
+string RF21cm_datapathB=(string)THERMALIZEPATH+"./Tools/Global_21cm_modelling/Data/";
+string RF_HH_file=RF21cm_datapathB+"./HH_rates.dat";
+string RF_eH_file=RF21cm_datapathB+"./eH_rates.dat";
+string RF_pH_file=RF21cm_datapathB+"./pH_rates.dat";
 
 //========================================================================================
 //========================================================================================
@@ -35,9 +39,9 @@ void Global21cmSignal::init(Cosmos& cosm)
     this->cosm = &cosm;
 
     //Loading collisional spin-exchange rate data
-    load_data_from_file_loglog("./Tools/Global_21cm_modelling/HH_rates.dat", 2, HH_spline_index);
-    load_data_from_file_loglog("./Tools/Global_21cm_modelling/eH_rates.dat", 2, eH_spline_index);
-    load_data_from_file_loglog("./Tools/Global_21cm_modelling/pH_rates.dat", 2, pH_spline_index);
+    load_data_from_file_loglog(RF_HH_file, 2, HH_spline_index);
+    load_data_from_file_loglog(RF_eH_file, 2, eH_spline_index);
+    load_data_from_file_loglog(RF_pH_file, 2, pH_spline_index);
 
 }
 

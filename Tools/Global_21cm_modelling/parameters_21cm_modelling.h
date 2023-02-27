@@ -6,7 +6,6 @@
 #ifndef PARAMETERS_21CM_MODELLING
 #define PARAMETERS_21CM_MODELLING
 
-
 //========================================================================================
 // STRUCTURE TO STORE PARAMETERS FOR GLOBAL 21CM SIGNAL EVOLUTION
 //========================================================================================

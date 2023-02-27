@@ -118,7 +118,7 @@ OBJSCS = $(TOOLS_DIR)/CSpack/CSpack_functions.o \
 # Required external libs
 #===============================================================================
 LIBS    = -L/usr/local/lib/ -L/opt/local/lib/ \
-           $(LIBSRF) $(LIBSGSL) $(LIBSBOOST) $(LIBSGR) $(LIBOPENMI) $(LIBSCS) -lm
+           $(LIBSGSL) $(LIBSBOOST) $(LIBSGR) $(LIBOPENMI) $(LIBSCS) -lm
 
 #===============================================================================
 # object files
@@ -201,6 +201,12 @@ CosmoTherm: CosmoThermlib CosmoTherm.o
 CosmoThermlib: $(OBJS)
 		@echo "\n Creating CosmoTherm library\n"
 		ar rvs ./libCosmoTherm.a $?
+		@echo "\n Combining with Recfast++ lib\n"
+		mkdir ./templib; 
+		cd ./templib; ar -x ../libCosmoTherm.a; 
+		cd ./templib; ar -x ../$(RF_LIB_PATH)libRecfast++.a;
+		cd ./templib; ar rvs ../libCosmoTherm.a *.o;
+		rm -rf templib;
 		@echo "\n done...\n";
 
 Recfast++lib:
