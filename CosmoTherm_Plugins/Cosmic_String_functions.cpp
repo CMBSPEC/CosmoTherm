@@ -29,7 +29,7 @@ void run_Cosmic_string_database(Parameters_from_initfile &parameters)
     pref.SPDE_pars.def_PDE_vars.heating_mode=0;
     pref.SPDE_pars.Grace_video=0;
     pref.SPDE_pars.write_outputs=0;
-    pref.SPDE_pars.xmin=1.0e-5; pref.SPDE_pars.xmax=1.5e+2;
+    pref.verbosity=-1;
 
     Results_Data res0=run_CosmoTherm_default(pref, cosmv[0]);
 
@@ -148,11 +148,6 @@ void run_Cosmic_string_database(Parameters_from_initfile &parameters)
             double lnLARCADE=ARC  .lnLike(resv[g][i].nu, DI);
             double lnLDowell=Dow  .lnLike(resv[g][i].nu, DI);
             
-            cout << " FIRAS lnL = " << lnLFIRAS << endl;
-            cout << " PIXIE lnL = " << lnLPIXIE << endl;
-            cout << " ARCADE lnL = " << lnLARCADE << endl;
-            cout << " Dowell lnL = " << lnLDowell << endl;
-            
             ofileGmuIc << lnL.back() << " "
                        << lnLFIRAS << " " << lnLPIXIE << " "
                        << lnLARCADE << " " << lnLDowell << endl;
@@ -244,7 +239,7 @@ void run_Cosmic_string_database_Gmu(Parameters_from_initfile &parameters,
     pref.SPDE_pars.def_PDE_vars.heating_mode=0;
     pref.SPDE_pars.Grace_video=0;
     pref.SPDE_pars.write_outputs=0;
-    pref.SPDE_pars.xmin=1.0e-5; pref.SPDE_pars.xmax=1.5e+2;
+    pref.verbosity=-1;
     
     Results_Data res0=run_CosmoTherm_default(pref, cosm);
     
@@ -305,8 +300,8 @@ void run_Cosmic_string_database_Gmu(Parameters_from_initfile &parameters,
         
         for(int iz=0; iz<(int)resv[i].pyRes.z.size(); iz++)
             ofileXe << resv[i].pyRes.z [iz] << " "
-            << resv[i].pyRes.Xe[iz] << " "
-            << resv[i].pyRes.Xe[iz]-res0.pyRes.Xe[iz]<< endl;
+                    << resv[i].pyRes.Xe[iz] << " "
+                    << resv[i].pyRes.Xe[iz]-res0.pyRes.Xe[iz]<< endl;
         
         ofileXe.close();
         
@@ -332,14 +327,9 @@ void run_Cosmic_string_database_Gmu(Parameters_from_initfile &parameters,
         double lnLARCADE=ARC  .lnLike(resv[i].nu, DI);
         double lnLDowell=Dow  .lnLike(resv[i].nu, DI);
         
-        cout << " FIRAS lnL = " << lnLFIRAS << endl;
-        cout << " PIXIE lnL = " << lnLPIXIE << endl;
-        cout << " ARCADE lnL = " << lnLARCADE << endl;
-        cout << " Dowell lnL = " << lnLDowell << endl;
-        
         ofileGmuIc << lnL.back() << " "
-        << lnLFIRAS << " " << lnLPIXIE << " "
-        << lnLARCADE << " " << lnLDowell << endl;
+                   << lnLFIRAS << " " << lnLPIXIE << " "
+                   << lnLARCADE << " " << lnLDowell << endl;
     }
     
     ofileGmuIc.close();
@@ -350,18 +340,17 @@ void run_Cosmic_string_database_Gmu(Parameters_from_initfile &parameters,
     ofstream ofileDI((rootDI+"./DI_Ic"+pref.addname).c_str());
     ofileDI.precision(10);
     ofileDI << "# Gmu = " << Gmu << endl;
-    ofileDI << "# Ic = ";
-    for(int i=0; i<(int) Ic.size(); i++)
-        ofileDI << Ic[i] << " ";
+    ofileDI << "# Ic = 0.0 ";
+    for(int i=0; i<(int) Ic.size(); i++) ofileDI << Ic[i] << " ";
     ofileDI << endl;
     ofileDI << "# x | DIref | DI1 | ... | DIN [Jy/sr] " << endl;
     
     for(int ix=0; ix<(int)resv[0].pyRes.x.size(); ix++)
     {
-        ofileDI << resv[0].pyRes.x[ix] << " ";
+        ofileDI << resv[0].pyRes.x[ix] << " " << res0.DI[ix] << " ";
         
         for(int i=0; i<(int) Ic.size(); i++)
-            ofileDI << resv[i].DI[ix] << " " << res0.DI[ix] << " ";
+            ofileDI << resv[i].DI[ix] << " ";
         
         ofileDI << endl;
     }

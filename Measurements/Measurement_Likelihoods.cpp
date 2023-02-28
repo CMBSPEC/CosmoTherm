@@ -33,6 +33,7 @@ Distortion_Data::Distortion_Data()
 {
     // nu in GHz
     fac_DT2DI=2.0*const_kB/const_cl/const_cl* 1.0e+18 * 1.0e+23;
+    lnL0=0.0;
 }
 
 Distortion_Data::~Distortion_Data()
@@ -83,7 +84,7 @@ double Distortion_Data::eval_lnLike_uplim(const vector<double> &DI_m)
 //============================================================================//
 // Class to use FIRAS data
 //============================================================================//
-FIRAS_Data::FIRAS_Data() : Distortion_Data()
+FIRAS_Data::FIRAS_Data(double T0) : Distortion_Data()
 {
     datafile=Data_DIR+"./FIRAS.dat";
     
@@ -117,12 +118,22 @@ FIRAS_Data::FIRAS_Data() : Distortion_Data()
     }
     while(!ifile.eof());
     
+    // temperature shift spectrum
+    DI_G=nu;
+    for(int inu=0; inu<(int)nu.size(); inu++)
+    {
+        double x=nu[inu]*1.0e+9*const_h_kb/T0;
+        DI_G[inu]=2.0*const_h/const_cl/const_cl*pow(nu[inu]*1.0e+9, 3)
+                     *x*exp(-x)/pow(one_minus_exp_mx(x), 2) * 1.0e+23;
+    }
+    
     // inverse covariance
-    iCov.resize(dumv.size(), vector<double> (dumv.size(), 0.0));
-    for(int l=0; l<(int)dumv.size(); l++) iCov[l][l]=1.0/dumv[l]/dumv[l];
+    vector<double> empty_v(dumv.size(), 0.0);
+    iCov.resize(nu.size(), empty_v);
+    for(int l=0; l<(int)nu.size(); l++) iCov[l][l]=1.0/dumv[l]/dumv[l];
     
     // set value for DI=0;
-    vector<double> DI_m(DI.size(), 0.0);
+    vector<double> DI_m=empty_v;
     lnL0=eval_lnLike(DI_m);
     
     //output_DI_and_error(Data_DIR+"./FIRAS_converted.dat");
@@ -147,7 +158,22 @@ double FIRAS_Data::lnLike(const vector<double> &nu_m, const vector<double> &DI_m
                       &DI_int[inu], &dy);
     }
           
-    return eval_lnLike(DI_int);
+    // compute temperature projection
+    double G2=0.0, D_T=0.0;
+    for(int c=0; c<(int)nu.size(); c++)
+        for(int r=0; r<(int)nu.size(); r++)
+        {
+            G2 +=DI_G  [c]*iCov[c][r]*DI_G[r];
+            D_T+=DI_int[c]*iCov[c][r]*DI_G[r];
+        }
+    D_T/=G2;
+    
+    for(int inu=0; inu<(int)nu.size(); inu++) DI_int[inu]-=D_T*DI_G[inu];
+
+    double lnL=eval_lnLike(DI_int);
+    cout << " FIRAS_Data::lnLike : lnL = " << lnL << " D_T= " << D_T << endl;
+
+    return lnL;
 }
 
 //============================================================================//
@@ -155,9 +181,9 @@ double FIRAS_Data::lnLike(const vector<double> &nu_m, const vector<double> &DI_m
 //----------------------------------------------------------------------------//
 // Comment: DI_err == 2 Jy/sr should give roughly 2 sigma for mu = 10^-8
 //============================================================================//
-PIXIE_Data::PIXIE_Data(double DI_err) : Distortion_Data()
+PIXIE_Data::PIXIE_Data(double T0, double DI_err) : Distortion_Data()
 {
-    double numin=30.0, Dnu=15.0, nu_max=2000.0, nuv=numin;
+    double numin=30.0, Dnu=15.0, nu_max=1000.0, nuv=numin;
     int nnu=1;
     
     do
@@ -170,14 +196,24 @@ PIXIE_Data::PIXIE_Data(double DI_err) : Distortion_Data()
     init_xarr(30.0, nuv, nu, nnu, 0, 0);
     
     // means of measurement
-    DI.resize(nu.size(), 0.0);
+    vector<double> empty_v(nu.size(), 0.0);
+    DI=empty_v;
+    
+    // temperature shift spectrum
+    DI_G=nu;
+    for(int inu=0; inu<(int)nu.size(); inu++)
+    {
+        double x=nu[inu]*1.0e+9*const_h_kb/T0;
+        DI_G[inu]=2.0*const_h/const_cl/const_cl*pow(nu[inu]*1.0e+9, 3)
+                     *x*exp(-x)/pow(one_minus_exp_mx(x), 2) * 1.0e+23;
+    }
     
     // inverse covariance
-    iCov.resize(nu.size(), vector<double> (nu.size(), 0.0));
+    iCov.resize(nu.size(), empty_v);
     for(int l=0; l<(int)nu.size(); l++) iCov[l][l]=1.0/DI_err/DI_err;
     
     // set value for DI=0;
-    vector<double> DI_m(DI.size(), 0.0);
+    vector<double> DI_m(nu.size(), 0.0);
     lnL0=eval_lnLike(DI_m);
     
     //output_DI_and_error(Data_DIR+"./PIXIE_converted.dat");
@@ -202,7 +238,22 @@ double PIXIE_Data::lnLike(const vector<double> &nu_m, const vector<double> &DI_m
                       &DI_int[inu], &dy);
     }
           
-    return eval_lnLike(DI_int);
+    // compute temperature projection
+    double G2=0.0, D_T=0.0;
+    for(int c=0; c<(int)nu.size(); c++)
+        for(int r=0; r<(int)nu.size(); r++)
+        {
+            G2 +=DI_G  [c]*iCov[c][r]*DI_G[r];
+            D_T+=DI_int[c]*iCov[c][r]*DI_G[r];
+        }
+    D_T/=G2;
+    
+    for(int inu=0; inu<(int)nu.size(); inu++) DI_int[inu]-=D_T*DI_G[inu];
+
+    double lnL=eval_lnLike(DI_int);
+    cout << " PIXIE_Data::lnLike : lnL = " << lnL << " D_T= " << D_T << endl;
+    
+    return lnL;
 }
 
 //============================================================================//
@@ -272,7 +323,10 @@ double ARCADE_Data::lnLike(const vector<double> &nu_m, const vector<double> &DI_
         DI_int[inu]+=0.23*pow(nu[inu], -2.7) * pow(nu[inu], 2) * fac_DT2DI;
     }
           
-    return (upper_limit ? eval_lnLike_uplim(DI_int) : eval_lnLike(DI_int));
+    double lnL=(upper_limit ? eval_lnLike_uplim(DI_int) : eval_lnLike(DI_int));
+    cout << " ARCADE_Data::lnLike : lnL = " << lnL << endl;
+    
+    return lnL;
 }
 
 //============================================================================//
@@ -342,7 +396,10 @@ double LLFSS_Data::lnLike(const vector<double> &nu_m, const vector<double> &DI_m
         DI_int[inu]+=0.23*pow(nu[inu], -2.7) * pow(nu[inu], 2) * fac_DT2DI;
     }
           
-    return (upper_limit ? eval_lnLike_uplim(DI_int) : eval_lnLike(DI_int));
+    double lnL=(upper_limit ? eval_lnLike_uplim(DI_int) : eval_lnLike(DI_int));
+    cout << " LLFSS_Data::lnLike : lnL = " << lnL << endl;
+    
+    return lnL;
 }
 
 //============================================================================//

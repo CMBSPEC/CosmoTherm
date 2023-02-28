@@ -45,10 +45,11 @@ public:
 class FIRAS_Data : Distortion_Data
 {
 private:
-    
+    vector<double> DI_G; // temperature shift spectrum in Jy/sr
+
 public:
 
-    FIRAS_Data();
+    FIRAS_Data(double T0=2.7255);
     ~FIRAS_Data();
     
     double lnLike(const vector<double> &nu_m, const vector<double> &DI_m);
@@ -62,10 +63,11 @@ public:
 class PIXIE_Data : Distortion_Data
 {
 private:
-    
+    vector<double> DI_G; // temperature shift spectrum in Jy/sr
+
 public:
 
-    PIXIE_Data(double DI_err=2.0); // constant DI error in Jy/sr
+    PIXIE_Data(double T0=2.7255, double DI_err=2.0); // constant DI_err [Jy/sr]
     ~PIXIE_Data();
     
     double lnLike(const vector<double> &nu_m, const vector<double> &DI_m);

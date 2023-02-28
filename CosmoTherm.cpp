@@ -516,7 +516,7 @@ int main(int narg, char *args[])
 
         run_CosmoTherm_default(parameters, cosmos);
 
-    else if(parameters.runmode=="default-PCA")
+    else if(parameters.runmode=="default-Analysis")
     {
         parameters.runmode="default";
 
@@ -528,12 +528,11 @@ int main(int narg, char *args[])
         pref.SPDE_pars.def_PDE_vars.heating_mode=0;
         pref.SPDE_pars.Grace_video=0;
         pref.SPDE_pars.write_outputs=0;
-        pref.SPDE_pars.xmin=1.0e-5; pref.SPDE_pars.xmax=1.5e+2; pref.SPDE_pars.npts=1000;
         
         Results_Data res0=run_CosmoTherm_default(pref, cosmos);
 
         //===========================================================================
-        // standard call
+        // distortion call
         //===========================================================================
         Results_Data res1=run_CosmoTherm_default(parameters, cosmos);
         
@@ -557,10 +556,14 @@ int main(int narg, char *args[])
         ARCADE_Data ARC;
         LLFSS_Data Dow;
 
-        cout << " FIRAS lnL = " << FIRAS.lnLike(res1.nu, res1.DI) << endl;
-        cout << " PIXIE lnL = " << PIXIE.lnLike(res1.nu, res1.DI) << endl;
-        cout << " ARCADE lnL = " << ARC.lnLike(res1.nu, res1.DI) << endl;
-        cout << " Dowell lnL = " << Dow.lnLike(res1.nu, res1.DI) << endl;
+        // subtract reference distortion
+        vector<double> DI=res1.DI;
+        for(int i=0; i<(int) DI.size(); i++) DI[i]-=res0.DI[i];
+
+        FIRAS.lnLike(res1.nu, DI);
+        PIXIE.lnLike(res1.nu, DI);
+        ARC.lnLike(res1.nu, DI);
+        Dow.lnLike(res1.nu, DI);
     }
 
     //=======================================================================================
@@ -574,11 +577,11 @@ int main(int narg, char *args[])
     }
     else if(parameters.runmode=="default-Cosmic-string-database-batch")
     {
-        run_Cosmic_string_database_batch(parameters, 1.0e-18, 1.0e-5, 20);
+        run_Cosmic_string_database_batch(parameters, 1.0e-18, 1.0e-5, 30);
     }
     else if(parameters.runmode=="default-Cosmic-string-database-Gmu")
     {
-        run_Cosmic_string_database_Gmu(parameters, 1.0e-5, 1.0e+12, 20);
+        run_Cosmic_string_database_Gmu(parameters, 1.0e-5, 1.0e+12, 30);
     }
 
     //=======================================================================================

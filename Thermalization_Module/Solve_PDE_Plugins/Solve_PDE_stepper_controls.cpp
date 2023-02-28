@@ -164,6 +164,10 @@ struct Step_Size_Data
         //if(zin<5.0e+4) dz_z_curr=min(dz_z_curr, 0.1);
         //if(zin<1.0e+4) dz_z_curr=min(dz_z_curr, 0.05);
         if(zin<2.0e+2) dz_z_curr=min(dz_z_curr, 0.30);
+        
+        // to get better sampling of reionization
+        if(inp_def_PDE.derived.RF_Settings.reion_model>0 &&
+           5.0<zin && zin<15.0) dz_z_curr=min(dz_z_curr, 0.05);
 
         if((inp_def_PDE.initial.include_Lyc_absorption ||
             inp_def_PDE.initial.include_photon_injection_decay) && zin<=1.0e+4)
