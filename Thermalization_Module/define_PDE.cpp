@@ -1365,7 +1365,6 @@ void PDE_CODE_def(int neq, double z, vars_PDE_def &DEF, double *f, int col)
 //
 //==================================================================================================
 // TODO: remove once worked over
-#include "./define_PDE_Plugins/define_PDE_old.cpp"
 #include "./define_PDE_Plugins/define_PDE_CKS.cpp"
 
 //==================================================================================================

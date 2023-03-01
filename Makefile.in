@@ -264,7 +264,6 @@ Sourcetermlib:
               ./Thermalization_Module/define_PDE_Plugins/define_PDE_collisions.cpp \
               ./Thermalization_Module/define_PDE_Plugins/define_PDE_Xi.cpp \
               ./Thermalization_Module/define_PDE_Plugins/define_PDE_CSpack.cpp \
-              ./Thermalization_Module/define_PDE_Plugins/define_PDE_old.cpp \
               ./Thermalization_Module/define_PDE_Plugins/define_PDE_cosmic_strings.cpp
 
 #===============================================================================
