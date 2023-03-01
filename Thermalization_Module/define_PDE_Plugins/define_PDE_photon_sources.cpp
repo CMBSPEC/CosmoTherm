@@ -134,8 +134,10 @@ void evaluate_ionization_heating_excitation_source(double z, const vars_PDE_def 
                                                  CHI, CHeI, CHeII, dE_dz, fvectemp);
     
     drho_dz   +=fvectemp[4]/V.Tz;
-    //dfXi_dz[0]+=fvectemp[0];
-    
+    dfXi_dz[0]+=fvectemp[0];
+    dfXi_dz[1]+=fvectemp[1];
+    dfXi_dz[2]+=fvectemp[2];
+
     return;
 }
 

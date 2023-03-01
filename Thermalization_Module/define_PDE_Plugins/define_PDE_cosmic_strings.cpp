@@ -10,9 +10,6 @@ struct Data_cosmic_string
     // integrate this over d\omega, and so we need an additional conversion factors of
     // omega_c and PI2
     double conversion, TCMB_GeV, omega_c;
-    
-    // decides about including high frequency ionization/excitation and heating treatment
-    bool include_high=1;
 };
 
 Data_cosmic_string Normalization_of_dn_x_dz_CS(double z, const vars_PDE_def &V)
@@ -192,7 +189,7 @@ double compute_heating_term_cosmic_string_Drho_rho_g_dt(double z, const vars_PDE
     double Drho_rho_g_dt = dimLess_compute_Drho_rho_cosmic_string(V, z, 1.0e-10, ymin);
     
     // treatment of part x>xmax [for include_high=1 only up to 10.2 eV is integrated here]
-    double ylim=max(ymax, (D.include_high ? 10.2*1.0e-9/D.omega_c : 1.0e+5));
+    double ylim=max(ymax, (V.inputs.initial.ion_exc_heat ? 10.2*1.0e-9/D.omega_c : 1.0e+5));
     Drho_rho_g_dt += dimLess_compute_Drho_rho_cosmic_string(V, z, ymax, ylim);
     Drho_rho_g_dt /= V.cosm->dt_dz(z);
 
@@ -210,10 +207,10 @@ double compute_heating_term_cosmic_string_Drho_rho_g_dz_high(double z, const var
     double ymax=V.x.back()*D.TCMB_GeV/D.omega_c;
     
     // treatment of part x>xmax [for include_high=1 only up to 10.2 eV is integrated here]
-    double ylim=max(ymax, (D.include_high ? 10.2*1.0e-9/D.omega_c : 1.0e+5));
+    double ylim=max(ymax, (V.inputs.initial.ion_exc_heat ? 10.2*1.0e-9/D.omega_c : 1.0e+5));
     double Drho_rho_g_dz = dimLess_compute_Drho_rho_cosmic_string(V, z, ylim, 1.0e+5);
 
-    cout << z << " " << Drho_rho_g_dz << endl;
+    //cout << z << " " << Drho_rho_g_dz << endl;
     
     return Drho_rho_g_dz;
 }

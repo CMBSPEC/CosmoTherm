@@ -677,6 +677,9 @@ void read_startup_data_parser(string filename, Parameters_from_initfile &inp)
 
             parser_read(pfc, "cosmic-string: gamma_gamma", dval, found, show_params);
             if(found) inp.SPDE_pars.def_PDE_vars.gamma_gamma=dval;
+
+            parser_read(pfc, "cosmic-string: cosmic-string: ion-exc-heat", ival, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.ion_exc_heat=ival;
         }
     }
 

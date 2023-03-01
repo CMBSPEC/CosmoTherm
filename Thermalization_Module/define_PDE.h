@@ -130,6 +130,7 @@ struct initial_def_PDE_vars
     double cs_alpha;
     double gamma_grav;
     double gamma_gamma;
+    bool ion_exc_heat;
 
     //==================================================================================
     // default values set through constructor. This will do adiabatic heating case
@@ -177,6 +178,7 @@ struct initial_def_PDE_vars
         cs_alpha=0.0;
         gamma_grav=0.0;
         gamma_gamma=0.0;
+        ion_exc_heat=0;
     }
 
     //==================================================================================
@@ -229,6 +231,7 @@ struct initial_def_PDE_vars
         str << " cosmic-string: cs_alpha = " << cs_alpha << endl;
         str << " cosmic-string: gamma_grav = " << gamma_grav << endl;
         str << " cosmic-string: gamma_gamma = " << gamma_gamma << endl;
+        str << " cosmic-string: ion_exc_heat = " << ion_exc_heat << endl;
         //==============================================================================
         str << endl;
     }
