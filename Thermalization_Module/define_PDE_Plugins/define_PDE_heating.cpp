@@ -133,10 +133,12 @@ double dDrho_rho_dz_int(double logzp1, void *p)
     if(inpI.include_Hubble) Q_dot+=-1.5*const_kb_mec2*Tz*NH*(1.0+fHe+DEF.cosm->Ne(z)/NH)*Hz;
 
     //===========================================================================================================
-    if(inpI.heating_mode==1) Q_dot+=gh*q_dot_annihilation(z, NH, inpI.f_ann);
+    if(inpI.heating_mode==1)
+        Q_dot+=gh*q_dot_annihilation(z, NH, inpI.f_ann);
 
     //===========================================================================================================
-    else if(inpI.heating_mode==2) Q_dot+=gh*q_dot_decay(DEF.cosm->t(z), NH, inpI.f_X, inpD.Gamma_X);
+    else if(inpI.heating_mode==2)
+        Q_dot+=gh*q_dot_decay(DEF.cosm->t(z), NH, inpI.f_X, inpD.Gamma_X);
 
     //===========================================================================================================
     else if(inpI.heating_mode==3 && inpI.variable=="time")
@@ -163,25 +165,9 @@ double dDrho_rho_dz_int(double logzp1, void *p)
     else if(inpI.heating_mode==7) Q_dot+=0.0;
 
     //===========================================================================================================
-    else if(inpI.heating_mode==8)
-    {
-        double Drho_rho_g_dt=compute_soft_photon_heating_term_Drho_rho_g_dt_tot(z, DEF);
-        Q_dot+=Drho_rho_g_dt*rg;
-    }
-
+    // heating from photon sources
     //===========================================================================================================
-    else if(inpI.heating_mode==9)
-    {
-        double Drho_rho_g_dt=compute_heating_term_cosmic_string_Drho_rho_g_dt_tot(z, DEF);
-        Q_dot+=Drho_rho_g_dt*rg;
-    }
-
-    //===========================================================================================================
-    if(inpI.include_photon_injection_decay)
-    {
-        double Drho_rho_g_dt=compute_heating_term_photon_inj_dec_Drho_rho_g_dt(z, DEF);
-        Q_dot+=Drho_rho_g_dt*rg;
-    }
+    Q_dot+=heating_term_Drho_rho_g_dt_tot_source(z, DEF)*rg;
 
     return Q_dot/Hz/rg;
 }
@@ -283,7 +269,7 @@ double compute_heating_term(double z, const vars_PDE_def &DEF, double CV, double
     //===========================================================================================================
     // here Q_dot the equivalent of q_dot/CV/Th_g in 1/sec, with q_dot = dE / dt / (me c^2)
     //===========================================================================================================
-    double Q_dot=0.0;
+    double Q_dot=0.0, rg=compute_rho_g(DEF.Tz);
     double fHe=DEF.cosm->fHe();
     double gh=g_heat(DEF.Xp, 1.0-DEF.NHeI/DEF.NHe, fHe);
 
@@ -297,10 +283,10 @@ double compute_heating_term(double z, const vars_PDE_def &DEF, double CV, double
 
     //===========================================================================================================
     else if(inpI.heating_mode==3 && inpI.variable=="time")
-        Q_dot=gh*q_dot_delta_t(DEF.t_cos, inpI.f_h, inpD.t_h, inpD.sig_h, compute_rho_g(DEF.Tz));
+        Q_dot=gh*q_dot_delta_t(DEF.t_cos, inpI.f_h, inpD.t_h, inpD.sig_h, rg);
 
     else if(inpI.heating_mode==3 && inpI.variable=="redshift")
-        Q_dot=gh*q_dot_delta_z(z, inpI.f_h, inpI.z_h, inpD.sig_h, DEF.Hz, compute_rho_g(DEF.Tz));
+        Q_dot=gh*q_dot_delta_z(z, inpI.f_h, inpI.z_h, inpD.sig_h, DEF.Hz, rg);
 
     //===========================================================================================================
     else if(inpI.heating_mode==4 && inpI.treatment=="CKS")
@@ -320,25 +306,9 @@ double compute_heating_term(double z, const vars_PDE_def &DEF, double CV, double
     else if(inpI.heating_mode==7) Q_dot=0.0;
 
     //===========================================================================================================
-    else if(inpI.heating_mode==8)
-    {
-        double Drho_rho_g_dt=compute_soft_photon_heating_term_Drho_rho_g_dt(z, DEF);
-        Q_dot+=Drho_rho_g_dt*compute_rho_g(DEF.Tz);
-    }
-
+    // heating from photon sources [only includes the parts that are not directly followed]
     //===========================================================================================================
-    else if(inpI.heating_mode==9)
-    {
-        double Drho_rho_g_dt=compute_heating_term_cosmic_string_Drho_rho_g_dt(z, DEF);
-        Q_dot+=Drho_rho_g_dt*compute_rho_g(DEF.Tz);
-    }
-
-    //===========================================================================================================
-    if(inpI.include_photon_injection_decay)
-    {
-        double Drho_rho_g_dt=compute_heating_term_photon_inj_dec_Drho_rho_g_dt(z, DEF);
-        Q_dot+=Drho_rho_g_dt*compute_rho_g(DEF.Tz);
-    }
+    Q_dot+=heating_term_Drho_rho_g_dt_source(z, DEF)*rg;
 
     return Q_dot/CV/Th_g;
 }

@@ -78,17 +78,10 @@ using namespace std;
 
 //==================================================================================================
 //
-// cosmic string injection
+// treatment of photon source terms
 //
 //==================================================================================================
-#include "./define_PDE_Plugins/define_PDE_cosmic_strings.cpp"
-
-//==================================================================================================
-//
-// add photon injection functionality for decaying particles (depends on lifetime and abundance)
-//
-//==================================================================================================
-#include "./define_PDE_Plugins/define_PDE_photon_injection_decay.cpp"
+#include "./define_PDE_Plugins/define_PDE_photon_sources.cpp"
 
 //==================================================================================================
 //
@@ -443,36 +436,6 @@ void def_thermalization_matter_emission(double z,
     //----------------------------------------------------------------------------------------------
     if(iV.include_Atomic_Source_term && runflags.Atomic_approx==1 && z < runflags.z_crit_atomic)
         add_photon_emission_atomic(z, DEF, Cem, Dem);
-
-    return;
-}
-
-//==================================================================================================
-// external sources of photons
-//==================================================================================================
-void def_thermalization_sources(double z, vars_PDE_def &DEF)
-{
-    const initial_def_PDE_vars &iV=DEF.inputs.initial;
-
-    //----------------------------------------------------------------------------------------------
-    // reset everything, if requested
-    //----------------------------------------------------------------------------------------------
-    for(int k=0; k<DEF.nx; k++) DEF.Dsrc[k]=0.0;
-
-    //----------------------------------------------------------------------------------------------
-    // add external photon injection for decaying particles (depends on lifetime and abundance)
-    //----------------------------------------------------------------------------------------------
-    if(iV.include_photon_injection_decay) add_photon_injection_decaying_particle(z, DEF, DEF.Dsrc);
-
-    //----------------------------------------------------------------------------------------------
-    // add soft photons from decay
-    //----------------------------------------------------------------------------------------------
-    if(iV.heating_mode==8) add_soft_photon_emission_decay(z, DEF, DEF.Dsrc);
-
-    //----------------------------------------------------------------------------------------------
-    // Activate cosmic string soft photon module
-    //----------------------------------------------------------------------------------------------
-    if(iV.heating_mode==9) add_photon_injection_cosmic_string(z, DEF, DEF.Dsrc);
 
     return;
 }
@@ -1190,7 +1153,7 @@ void PDE_CODE_def(int neq, double z,
         else def_thermalization_CSpack(z, DEF);
 
         // external photon sources
-        def_thermalization_sources(z, DEF);
+        add_photon_sources(z, DEF, DEF.Dsrc);
     }
 
     //==============================================================================================
