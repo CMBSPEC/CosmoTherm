@@ -30,6 +30,9 @@ void evaluate_all_Xi_parts(double z, double XHI, double XHeI, double XHeII,
     // add collisional ionization
     add_1s_collisions(z, DEF, frho_Xi[0], &frho_Xi[1]);
 
+    // ionizations, excitations and heating from photon source terms >10.2eV
+    evaluate_ionization_heating_excitation_source(z, DEF, frho_Xi[0], &frho_Xi[1]);
+    
     if(verbose)
     {
         cout << " phot ";
@@ -139,6 +142,9 @@ void do_derivative_Recfast_part(double z, vars_PDE_def &DEF, int ind,
     // add collisional ionization
     DEF.update_densities(z, yval[0], yval[1], yval[2]);
     add_1s_collisions(z, DEF, drhop_dz, fvecp1);
+    
+    // ionizations, excitations and heating from photon source terms >10.2eV
+    evaluate_ionization_heating_excitation_source(z, DEF, drhop_dz, fvecp1);
 
     //-----------------------------------------------------------------------
     // usual Recfast terms
@@ -149,6 +155,9 @@ void do_derivative_Recfast_part(double z, vars_PDE_def &DEF, int ind,
     // add collisional ionization
     DEF.update_densities(z, yval[0], yval[1], yval[2]);
     add_1s_collisions(z, DEF, drhom_dz, fvecm1);
+
+    // ionizations, excitations and heating from photon source terms >10.2eV
+    evaluate_ionization_heating_excitation_source(z, DEF, drhom_dz, fvecm1);
 
     //-----------------------------------------------------------------------
     // convert df/dTe into df/dDrho == df/dTe * Tg

@@ -51,6 +51,7 @@
 #include "Reionization.Recfast.h"
 #include "Magnetic_fields.Recfast.h"
 #include "Collisions.Recfast.h"
+#include "DM_annihilation_decay.Recfast.h"
 
 //==================================================================================================
 // for atomic source term

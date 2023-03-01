@@ -102,4 +102,42 @@ double heating_term_Drho_rho_g_dt_source(double z, const vars_PDE_def &V)
 }
 
 //==================================================================================================
+// approximate treatment of ionizations, excitations and heating from hnu >= 10.2 eV
+//==================================================================================================
+void evaluate_ionization_heating_excitation_source(double z, const vars_PDE_def &V,
+                                                   double &drho_dz, double dfXi_dz[])
+{
+    double Drho_rho_g_dz_high=0.0;
+    const initial_def_PDE_vars &inpI=V.inputs.initial;
+    
+    //==============================================================================================
+    if(inpI.heating_mode==8)
+    {}
+    
+    //==============================================================================================
+    else if(inpI.heating_mode==9)
+        Drho_rho_g_dz_high=compute_heating_term_cosmic_string_Drho_rho_g_dz_high(z, V);
+    
+    //==============================================================================================
+    if(inpI.include_photon_injection_decay)
+    {}
+
+    //==============================================================================================
+    // 0: XHI, 1: XHeI, 2: XHeII, 3: XHeIII, 4: Te, ...
+    //==============================================================================================
+    double fvectemp[]={0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+    double CHI=1.0, CHeI=1.0, CHeII=1.0;
+    // total energy injection at hnu>10.2 eV per NH in eV
+    double dE_dz=Drho_rho_g_dz_high*compute_rho_g(V.Tz)*const_me*1.0e+3/V.NH;
+
+    evaluate_ionization_heating_excitation_terms(z, V.Hz, V.Xe, V.XHI, V.XHeI, V.XHeII,
+                                                 CHI, CHeI, CHeII, dE_dz, fvectemp);
+    
+    drho_dz   +=fvectemp[4]/V.Tz;
+    //dfXi_dz[0]+=fvectemp[0];
+    
+    return;
+}
+
+//==================================================================================================
 //==================================================================================================
