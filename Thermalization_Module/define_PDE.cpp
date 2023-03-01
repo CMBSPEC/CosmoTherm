@@ -1354,13 +1354,6 @@ void PDE_CODE_def(int neq, double z, vars_PDE_def &DEF, double *f, int col)
 
 //==================================================================================================
 //
-// old PDE setup (potentially buggy)
-//
-//==================================================================================================
-#include "./define_PDE_Plugins/define_PDE_old.cpp"
-
-//==================================================================================================
-//
 // to compute solution for total energetics of the problem
 //
 //==================================================================================================
@@ -1371,6 +1364,8 @@ void PDE_CODE_def(int neq, double z, vars_PDE_def &DEF, double *f, int col)
 // Solve the thermalization problem for energy release from acoustic modes
 //
 //==================================================================================================
+// TODO: remove once worked over
+#include "./define_PDE_Plugins/define_PDE_old.cpp"
 #include "./define_PDE_Plugins/define_PDE_CKS.cpp"
 
 //==================================================================================================
