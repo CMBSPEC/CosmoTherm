@@ -226,6 +226,15 @@ public:
         Xe.push_back(V.Xe); XHI.push_back(V.XHI); XHII.push_back(V.Xp); 
         XHeI.push_back(V.XHeI); XHeII.push_back(V.XHeII); XHeIII.push_back(V.XHeIII);
     }
+    
+    void clear()
+    {
+        z.clear(); x.clear(); Dnx.clear();
+        Tz.clear(); Tg.clear(); Te.clear();
+        Drho.clear();
+        Xe.clear(); XHI.clear(); XHII.clear();
+        XHeI.clear(); XHeII.clear(); XHeIII.clear();
+    }
 };
 
 //==================================================================================================

@@ -311,7 +311,7 @@ void run_Cosmic_string_database_Gmu(Parameters_from_initfile &parameters,
         ofileGmuIc << i+1 << " " << Gmu << " " << Ic[i] << " ";
         
         vector<double> mui=XePCA.convert(resv[i].pyRes.z, resv[i].pyRes.Xe,
-                                         res0   .pyRes.z, res0  .pyRes.Xe);
+                                         res0   .pyRes.z, res0   .pyRes.Xe);
         
         vector<double> lnL=XePCA.lnLike(mui);
         
@@ -330,6 +330,9 @@ void run_Cosmic_string_database_Gmu(Parameters_from_initfile &parameters,
         ofileGmuIc << lnL.back() << " "
                    << lnLFIRAS << " " << lnLPIXIE << " "
                    << lnLARCADE << " " << lnLDowell << endl;
+        
+        // free memory
+        resv[i].pyRes.clear();
     }
     
     ofileGmuIc.close();
@@ -345,9 +348,9 @@ void run_Cosmic_string_database_Gmu(Parameters_from_initfile &parameters,
     ofileDI << endl;
     ofileDI << "# x | DIref | DI1 | ... | DIN [Jy/sr] " << endl;
     
-    for(int ix=0; ix<(int)resv[0].pyRes.x.size(); ix++)
+    for(int ix=0; ix<(int)res0.pyRes.x.size(); ix++)
     {
-        ofileDI << resv[0].pyRes.x[ix] << " " << res0.DI[ix] << " ";
+        ofileDI << res0.pyRes.x[ix] << " " << res0.DI[ix] << " ";
         
         for(int i=0; i<(int) Ic.size(); i++)
             ofileDI << resv[i].DI[ix] << " ";
