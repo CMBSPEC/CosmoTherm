@@ -672,46 +672,6 @@ int main(int narg, char *args[])
     //=======================================================================================
     //=======================================================================================
 
-//    //===================================================================================
-//    //
-//    // acousting heating cases using CKS 2012 with simplified heating treatement
-//    //
-//    //===================================================================================
-//    else if(heating_mode==6)
-//    {
-//        throw_error("run_CosmoTherm_default", "mode not working right now", 2);
-//
-//        int lmax=10;
-//        double A0=SPDE_pars.def_PDE_vars.A0;
-//        double nS=SPDE_pars.def_PDE_vars.nS;
-//        double n_run=SPDE_pars.def_PDE_vars.nrun;
-//        Anisotropies Aniso(nS, n_run, cosm);
-//
-//        Aniso.set_perturbation_mode(pars.pertmode);
-//        //Aniso.compute_mu_y_estimates(5.0e+4, 0.7, 1.3, 2.4e-9);
-//
-//        //===========================================================================
-//        // first compute the anistropies and heating rates
-//        //===========================================================================
-//        string path_f=THERMALIZEPATH, ending;
-//        vector<string> fnames;
-//        fnames=Aniso.solve_anisotropy_fast(path_f+"./temp/Source", 1.0e+14, 20.0,
-//                                           1.0e-4, 1.0e+0, ending, 200, lmax, lmax);
-//
-//        //===========================================================================
-//        // estimates for final mu, y and Drho/rho
-//        //===========================================================================
-//        double mu, y, Drho_rho;
-//        Aniso.compute_mu_y_rho(5.0e+4, A0, mu, y, Drho_rho);
-//
-//        write_info(pars, cosm, mu, y, Drho_rho, nS, n_run);
-//
-//        //===========================================================================
-//        // CosmoTherm call
-//        //===========================================================================
-//        Solve_Thermalization_Problem_CKS(SPDE_pars, cosm, fnames[0]);
-//    }
-
     //=======================================================================================
     //
     // runmodes that include the anisotropy modules. These are usually related to

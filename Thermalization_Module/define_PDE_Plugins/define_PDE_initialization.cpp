@@ -393,7 +393,7 @@ void compute_initial_runtime_parameters(double zs, double Drho_rho,
 //==================================================================================================
 void vars_PDE_def::init(double zs, double ze,
                         Cosmos &cosm, inputs_def_PDE startup,
-                        double &Drho_rho, bool Sac_on, bool show_mess)
+                        double &Drho_rho, bool show_mess)
 {
     //==============================================================================================
     // set pointer to Cosmos object, which was initialized outside
@@ -419,12 +419,6 @@ void vars_PDE_def::init(double zs, double ze,
 
     // save info for distortion visibility
     DEF.inputs.derived.Drho_rho_inj=Drho_rho;
-
-    //==============================================================================================
-    // for cosmological dissipation problem
-    //==============================================================================================
-    if(!Sac_on) source_Sac_ptr=source_Sac_zero; //1.58689e-09
-    else source_Sac_ptr=source_Sac_heat;
 
     //==============================================================================================
     // compute initial runtime parameters needed for simplest computations
@@ -543,74 +537,6 @@ void vars_PDE_def::initialize_x_vars(string mode, bool show_mess)
     }
 
     initialze_PDE_Integral_weights(*this, x, PDE_D.LG.Int_li);
-
-    return;
-}
-
-//==================================================================================================
-void vars_PDE_def::reinitialize_vars_PDE_def_old(string mode, double zrein,
-                                                 vector<double> &ya, bool show_mess)
-{
-    //==============================================================================================
-    // temperature solutions at zrein
-    //==============================================================================================
-    double Tg_old=Tg, Teff=Get_Tg_eff_N();
-    double DTref_Tg=Get_DTg_Tg_eff_N(); // == (1+DG2/G2^pl)^{1/3}-1
-
-    // rescale temperature Tg --> Tg* = Teff_Num (set by number conservation)
-    double Tref=Teff;
-
-    Tg_Tz=Tref/Tz;
-    Tg=Tref;
-    DT_Tg_shift_tot+=DTref_Tg + DT_Tg_shift_tot*DTref_Tg;  // Tg*/Tgin=(1+D)=(1+D1)*(1+D2)
-
-    //==============================================================================================
-    // shift spectrum from one blackbody to the other. This means Dn(x) == n(x)-npl(x) has to be
-    // replaced by Dn'(x) = n(x)-npl(x') == Dn(x) - [npl(x')-npl(x)], where x'=x/(1+DT_T). However,
-    // then one still needs to transform from x to x' coordinates to keep the solution in the same
-    // range of the x-array, which afterwards is interpreted as x'-array. This is done as a second
-    // step using interpolation of the old Dn'(x) tables to finally obtain Dn'(x').
-    //==============================================================================================
-    // 1) shift temperature of reference blackbody
-    for(int i=0; i<nx; i++) ya[i]+=-temperature_shift_pre(x[i], DTref_Tg);
-
-    // 2) prepare interpolation and then do a shift on the x-array
-    int mem=calc_spline_coeffies_JC(nx, &x[0], &ya[0], "spec");
-
-    for(int i=0; i<nx; i++)
-    {
-        // remember that in the new coordinates x now represents x' = x/(1+DT_T) or x = x' (1+DT_T)
-        double xp=x[i], xv=xp*Tref/Tg_old;
-
-        // interpolate spectrum Dn(x) --> Dn(x') [which does nothing but shift the x-axis]
-        if(xv<x[0]) ya[i]=ya[0];
-        else if(xv>x[nx-1]) ya[i]=ya[nx-1];
-        else ya[i]=calc_spline_JC(xv, mem);
-    }
-
-    free_spline_JC(mem);
-
-    // set new temperature shift after transformation [ JC: checked May 2015 ]
-    if((int)ya.size()==nx) throw_error("reinitialize_vars_PDE_def", "very unusual!", 1);
-    ya[nx]=(Drho-DTref_Tg)/(1.0+DTref_Tg);
-
-    //==============================================================================================
-    // update simple functions
-    //==============================================================================================
-    update_Solution(zrein, &ya[0]);
-    update_densities(zrein);
-    update_temperatures(zrein);
-
-    //==============================================================================================
-    if(show_mess)
-    {
-        cout << " shifted temperature (" << mode << ") at z= " << zrein
-             << "\n Temperatures were Tg = " << Tg  << " Te= " << Te
-             << " Te/Tg= " << rho << " Drho==DTe/Tg = " << Drho
-             << " DTref_Tg= " << DTref_Tg
-             << " DT_Tg_shift = " << (Drho-DTref_Tg)/(1.0+DTref_Tg)
-             << endl << endl;
-    }
 
     return;
 }

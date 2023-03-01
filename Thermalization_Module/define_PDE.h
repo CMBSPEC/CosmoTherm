@@ -543,12 +543,6 @@ struct vars_PDE_def : Solution_Data
     double dXHI1s_dz_phot_Drho, dXHeI1s_dz_phot_Drho, dXHeII1s_dz_phot_Drho;
 
     //==============================================================================================
-    // for acoustic damping problem (Jan 2012)
-    //==============================================================================================
-    double Sac, SYSZ, SH, Sea, SE, yg1;
-    vector<double> Gx, YSZx, Hx, Ex;
-
-    //==============================================================================================
     // temporary data used in computation
     //==============================================================================================
     double rho_pre, z_pre, zdum, XHI_pre, XHeI_pre, XHeII_pre;
@@ -574,14 +568,14 @@ struct vars_PDE_def : Solution_Data
     //==============================================================================================
     void init(double zs, double ze,
               Cosmos &cosm, inputs_def_PDE startup,
-              double &Drho_rho, bool Sac_on, bool show_mess=0);
+              double &Drho_rho, bool show_mess=0);
 
     vars_PDE_def(double zs, double ze,
                  Cosmos &cosm, inputs_def_PDE startup,
-                 double &Drho_rho, bool Sac_on, bool show_mess=0)
+                 double &Drho_rho, bool show_mess=0)
     {
         vars_PDE_def();
-        init(zs, ze, cosm, startup, Drho_rho, Sac_on, show_mess);
+        init(zs, ze, cosm, startup, Drho_rho, show_mess);
     }
 
     void init(const vector<double> &xa){ Solution_Data::init(xa); return; }
@@ -589,7 +583,6 @@ struct vars_PDE_def : Solution_Data
 
     void initialize_x_vars(string mode, bool show_mess);
     void initialize_distortion();
-    void reinitialize_vars_PDE_def_old(string mode, double zrein, vector<double> &ya, bool show_mess);
     void reinitialize_vars_PDE_def(string mode, double zrein, vector<double> &ya, bool show_mess);
 
     //==============================================================================================
@@ -770,33 +763,6 @@ double compute_DHz_Hz(vars_PDE_def &DEF, double ze, double z);
 // set initial data and functions and initial condition for Te
 //==================================================================================================
 void PDE_CODE_def(int neq, double z, vars_PDE_def &DEF, double *f, int col);
-
-//==================================================================================================
-//
-// Define PDE with CODE for thermalization problem of acoustic modes in the early Universe
-//
-//==================================================================================================
-
-//==================================================================================================
-// set initial data and functions
-//==================================================================================================
-void load_source_functions(double Axi, vector<string> &sources);
-void load_source_functions_all(double Axi, string sources);
-
-void initialze_PDE_def_vars_CKS(vars_PDE_def &DEF, int mode,
-                                const vector<double> &xa,
-                                vector<double> &ya,
-                                Cosmos &cosm, double zs, double ze,
-                                double nS, double n_run,
-                                double Drho_rho, bool show_mess=1);
-
-void PDE_CODE_def_old(int neq, double z, vars_PDE_def &DEF, double *f, int col);
-void PDE_CODE_def_CKS(int neq, double z,
-                      const vector<double> &xi,
-                      vector<double> &yi,
-                      double Drho,
-                      vars_PDE_def &DEF,
-                      double *f, int col);
 
 //==================================================================================================
 //

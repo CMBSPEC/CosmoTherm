@@ -1121,8 +1121,6 @@ void PDE_CODE_def(int neq, double z,
                   vars_PDE_def &DEF, Solver_data_setup &SD,
                   double *f, int col, string mode)
 {
-    if(mode=="PDE-old") throw_error("PDE_CODE_def", "this should not happen...", 1);
-
     const define_PDE_runflags &runflags=DEF.runflags;
     const initial_def_PDE_vars &iV=DEF.inputs.initial;
 
@@ -1358,14 +1356,6 @@ void PDE_CODE_def(int neq, double z, vars_PDE_def &DEF, double *f, int col)
 //
 //==================================================================================================
 #include "./define_PDE_Plugins/define_PDE_global_energetics.cpp"
-
-//==================================================================================================
-//
-// Solve the thermalization problem for energy release from acoustic modes
-//
-//==================================================================================================
-// TODO: remove once worked over
-#include "./define_PDE_Plugins/define_PDE_CKS.cpp"
 
 //==================================================================================================
 //==================================================================================================

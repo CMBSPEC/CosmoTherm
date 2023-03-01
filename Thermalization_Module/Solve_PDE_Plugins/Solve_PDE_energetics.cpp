@@ -6,7 +6,7 @@
 double Solve_global_energetics(double zs, double ze, Cosmos &cosm,
                                inputs_def_PDE &startup,
                                bool write_file, string path, string endname,
-                               bool Sac_on=0, int verbosity=0)
+                               int verbosity=0)
 {
     if(verbosity>=0)
         cout << " Solve_global_energetics ::"
@@ -14,7 +14,7 @@ double Solve_global_energetics(double zs, double ze, Cosmos &cosm,
 
     vars_PDE_def DEF;
     double Drho_rho=startup.initial.Drho_rho;
-    DEF.init(zs, ze, cosm, startup, Drho_rho, 0, 0);
+    DEF.init(zs, ze, cosm, startup, Drho_rho, 0);
 
     int neq=6;
     ODE_solver_Solution Sz_e(neq);
@@ -245,7 +245,7 @@ double Solve_global_energetics_large(double zs, double ze,
     D.cosm=&cosm;
     D.startup=&startup;
     D.show=1;
-    D.DEF.init(D.zs, D.ze, *D.cosm, *D.startup, Drho_rho_CMB, 0, D.show);
+    D.DEF.init(D.zs, D.ze, *D.cosm, *D.startup, Drho_rho_CMB, D.show);
 
     // this is Drho/rho_CMB without hubble changes
     double f_X_ref=D.DEF.inputs.initial.f_X;

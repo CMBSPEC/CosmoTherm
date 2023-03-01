@@ -244,7 +244,6 @@ Sourcetermlib:
                 ./CosmoTherm_Plugins/Cosmic_String_functions.cpp
 
 ./Thermalization_Module/Solve_PDE.o: ./Thermalization_Module/Solve_PDE.cpp \
-			  ./Thermalization_Module/Solve_PDE_Plugins/Solve_PDE_CKS.cpp \
 			  ./Thermalization_Module/Solve_PDE_Plugins/Solve_PDE_Grace.cpp \
 			  ./Thermalization_Module/Solve_PDE_Plugins/Solve_PDE_initialization.cpp \
 			  ./Thermalization_Module/Solve_PDE_Plugins/Solve_PDE_Xi.cpp \
@@ -254,7 +253,6 @@ Sourcetermlib:
               ./Thermalization_Module/Solve_PDE_Plugins/Solve_PDE_setups.cpp
 
 ./Thermalization_Module/define_PDE.o: ./Thermalization_Module/define_PDE.cpp \
-			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_CKS.cpp \
 			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_global_energetics.cpp \
 			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_heating.cpp \
 			  ./Thermalization_Module/define_PDE_Plugins/define_PDE_initialization.cpp \

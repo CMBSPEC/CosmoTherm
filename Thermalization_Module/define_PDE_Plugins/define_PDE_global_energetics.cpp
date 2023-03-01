@@ -79,12 +79,6 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col, void *p)
         for(int i=0; i<3; i++) f[i]/=dz_dt;
 
         //==========================================================================================
-        // heating from the dissipation of acoustic modes (already dQ/dz except for sign!!!)
-        //==========================================================================================
-        double Sav=source_Sac_ptr(zn);
-        f[1]+=-4.0*rho_g*Sav/z4;
-
-        //==========================================================================================
         // decaying particle solutions (this is done at background level)
         //==========================================================================================
         // compute ln NX a^3 without and with CMB stimulated decay
@@ -110,12 +104,6 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col, void *p)
 
             f[1]+=-dGe_H_drho_g/z4;
             f[2]+= dGe_H_drho_g/(DEF.CV*DEF.Th_g);
-
-            //======================================================================================
-            // heating from the dissipation of acoustic modes (already dQ/dz except for sign!!!)
-            //======================================================================================
-            double Sav=source_Sac_ptr(zn);
-            f[1]+=-4.0*Drho_g*Sav/z4;
         }
 
         else if(col==2)

@@ -65,7 +65,6 @@ int compare_PDE_treatments(vector<All_Runtime_Data> &ARD,
     vector<Comparisons> choices(2);
     choices[0].mode="PDE"; choices[0].nx_fac=4.0;
     choices[1].mode="PDE-non-linear"; choices[1].nx_fac=4.0;
-    //choices[2].mode="PDE-old"; choices[2].nx_fac=4.0;
     //choices[3].mode="PDE-corr"; choices[3].nx_fac=4.0;
 
     return compare_settings(ARD, choices, psel, shifted);
@@ -79,7 +78,6 @@ int compare_PDE_lin_nonlin(vector<All_Runtime_Data> &ARD,
     vector<Comparisons> choices(2);
     choices[0].mode="PDE-non-linear"; choices[0].nx_fac=1.0;
     choices[1].mode="PDE"; choices[1].nx_fac=1.0;
-    //choices[2].mode="PDE-old"; choices[2].nx_fac=1.0;
 
     return compare_settings(ARD, choices, psel, shifted);
 }

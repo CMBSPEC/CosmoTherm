@@ -72,7 +72,6 @@ using namespace std;
 using namespace ODE_solver;
 
 void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col, void *p);
-void fcn_jac_PDE_old(int *neq, double *z, double *y, double *f, int col, void *p);
 
 //==================================================================================================
 //
@@ -92,7 +91,6 @@ struct ODE_PDE_info
         fcn=NULL;
         mode="PDE"; // Available modes:
                     // "PDE"      : PDE setup with Kompaneets equation
-                    // "PDE-old"  : old PDE setup with Kompaneets equation (CS2012)
                     // "PDE-corr" : PDE setup with iterative exact kernel correction
                     // "exact"    : exact CSpack scattering kernel
                     // "exact-Msc": exact CSpack scattering kernel with interpolation over Te and Tg
@@ -195,22 +193,6 @@ struct General_Solution_info
 //                           output_fz_functions, output_solution_with_analytics
 //--------------------------------------------------------------------------------------------------
 #include "./Solve_PDE_Plugins/Solve_PDE_outputs.cpp"
-
-//==================================================================================================
-//
-// to compute solution for spectrum
-//
-//==================================================================================================
-void fcn_jac_PDE_old(int *neq, double *z, double *y, double *f, int col, void *p)
-{
-    ODE_PDE_info &d=*(ODE_PDE_info *)p;
-
-    d.V.update_Solution(*z, y);
-
-    PDE_CODE_def_old(*neq, *z, d.V, f, col);
-
-    return;
-}
 
 //==================================================================================================
 void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col, void *p)
@@ -352,8 +334,8 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
     double zs=inp.zs, ze=inp.ze;
 
     ASD.V.nODE=1+(startup.initial.evolve_Xe ? 3 : 0); // add three equations [HI, HeI and HeII]
-    // add one OAE at the end for DC emissivity if requested and not mode "PDE-old"
-    ASD.V.nOAE=(!startup.initial.solve_Idc_integral || ASD.mode=="PDE-old" ? 0 : 1);
+    // add one OAE at the end for DC emissivity if requested
+    ASD.V.nOAE=(!startup.initial.solve_Idc_integral);
 
     inp.npts*=nx_fac;                                 // increase number of points by some factor
                                                       // (e.g., PDE needs more points than kernel)
@@ -362,8 +344,7 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
     //==============================================================================================
     if(ASD.mode.compare(0, 3, "PDE")==0)
     {
-        if(ASD.mode=="PDE-old") ASD.fcn=fcn_jac_PDE_old;
-        else ASD.fcn=fcn_jac_PDE;
+        ASD.fcn=fcn_jac_PDE;
 
         if(ASD.mode=="PDE-non-linear") ASD.V.runflags.add_nonlinear_terms=1;
 
@@ -407,7 +388,7 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
     //==============================================================================================
     ASD.V.neq=ASD.V.nx+ASD.V.nODE+ASD.V.nOAE;
     bool show_mess = (inp.RP.show_messages>=1 ? true : false);
-    ASD.V.init(zs, ze, cosm, startup, Drho_rho, 0, show_mess);
+    ASD.V.init(zs, ze, cosm, startup, Drho_rho, show_mess);
     ASD.V.initialize_x_vars(ASD.mode, show_mess);
     ASD.V.initialize_distortion();
     ASD.SD.prepare_Msc(cosm.ThetaCMB(ze), cosm.ThetaCMB(zs), ASD.V.Int_w);
@@ -627,7 +608,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
             Drho_rho=Solve_global_energetics_large(zs, ze, cosm, startup, RP.show_messages);
         else
             Drho_rho=Solve_global_energetics(zs, ze, cosm, startup, outputs.save_rest,
-                                             path, exten, 0, RP.show_messages);
+                                             path, exten, RP.show_messages);
     }
 
     //==============================================================================================
@@ -1005,18 +986,6 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE, Cosmos &cosm
 
     return;
 }
-
-//==================================================================================================
-//
-// Solve the thermalization problem for energy release from acoustic modes
-//
-//==================================================================================================
-void Solve_Thermalization_Problem_CKS(const inputs_Solve_PDE &inp_SPDE,
-                                      Cosmos &cosm,
-                                      string source_file)
-{ return; }
-
-//#include "./Solve_PDE_Plugins/Solve_PDE_CKS.cpp"
 
 //==================================================================================================
 //==================================================================================================
