@@ -769,7 +769,6 @@ double compute_DHz_Hz(vars_PDE_def &DEF, double ze, double z);
 //==================================================================================================
 // set initial data and functions and initial condition for Te
 //==================================================================================================
-void PDE_CODE_def_old(int neq, double z, vars_PDE_def &DEF, double *f, int col);
 void PDE_CODE_def(int neq, double z, vars_PDE_def &DEF, double *f, int col);
 
 //==================================================================================================
@@ -791,6 +790,7 @@ void initialze_PDE_def_vars_CKS(vars_PDE_def &DEF, int mode,
                                 double nS, double n_run,
                                 double Drho_rho, bool show_mess=1);
 
+void PDE_CODE_def_old(int neq, double z, vars_PDE_def &DEF, double *f, int col);
 void PDE_CODE_def_CKS(int neq, double z,
                       const vector<double> &xi,
                       vector<double> &yi,
