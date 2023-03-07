@@ -68,7 +68,11 @@ double heating_term_Drho_rho_g_dt_tot_source(double z, const vars_PDE_def &V)
     
     //==============================================================================================
     else if(inpI.heating_mode==9)
+    {
         Drho_rho_g_dt_tot=compute_heating_term_cosmic_string_Drho_rho_g_dt_tot(z, V);
+        cout << Drho_rho_g_dt_tot << " " << compute_heating_term_cosmic_string_Drho_rho_g_dt_tot_new(z, V) << endl;
+        wait_f_r();
+    }
     
     //==============================================================================================
     if(inpI.include_photon_injection_decay)
