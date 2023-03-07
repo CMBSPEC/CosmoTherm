@@ -23,6 +23,7 @@
 #include <functional>
 
 #include <gsl/gsl_spline.h>
+
 #include <boost/math/interpolators/cardinal_cubic_b_spline.hpp>
 //#include <boost/math/interpolators/cubic_b_spline.hpp>
 
@@ -45,6 +46,8 @@ double ex_Ei_JC(double x);          // exp(x) Ei(x)
 
 double scaled_BesselK1(double x);   // modified Bessel function exp(x) K1(x)
 double scaled_BesselK2(double x);   // modified Bessel function exp(x) K2(x)
+
+double hyper_geom_2F1(double a, double b, double c, double x);
 
 double max(double a, double b);
 double min(double a, double b);

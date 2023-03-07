@@ -38,6 +38,7 @@
 #include <gsl/gsl_sf_gamma.h>
 #include <gsl/gsl_sf_expint.h>
 #include <gsl/gsl_sf_bessel.h>
+#include <gsl/gsl_sf_hyperg.h>
 
 #include <boost/math/interpolators/cardinal_cubic_b_spline.hpp>
 
@@ -326,6 +327,13 @@ double scaled_BesselK1(double x)   // modified Bessel function exp(x) K1(x)
 
 double scaled_BesselK2(double x)   // modified Bessel function exp(x) K2(x)
 { return gsl_sf_bessel_Kn_scaled(2, x); }
+
+//======================================================================================
+double hyper_geom_2F1(double a, double b, double c, double x)
+{
+    return gsl_sf_hyperg_2F1(a, b, c, x);
+}
+
 
 //======================================================================================
 double one_minus_exp_mx(double x)

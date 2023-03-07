@@ -3,6 +3,201 @@
 // cosmic string injection (heating mode = 9)
 //
 //==================================================================================================
+
+//==================================================================================================
+// spectral functions Fr and Fm for cosmic string modeling
+//==================================================================================================
+class CS_spectral_functions
+{
+private:
+    
+    double F0;              // high l limit of F_r
+    vector<double> lv;
+    vector<double> Fv;
+    
+    int j, npol;
+    double y, dy;
+    
+public:
+    
+    CS_spectral_functions();
+    ~CS_spectral_functions(){ lv.clear(); Fv.clear(); };
+    void init(int np=500);
+
+    double Ffunc_m(double l);
+    double Ffunc_m(double la, double lb);
+
+    double Ffunc_high(double l);
+    double Ffunc_low(double l);
+    double Ffunc_Hyp(double l); // only l<1
+    double Ffunc_Int(double l);
+    double Ffunc_r(double l);
+};
+
+CS_spectral_functions::CS_spectral_functions()
+{
+    F0=0.6231920468113130; // high l limit of F_r
+    j=0;
+    npol=4;
+}
+
+void CS_spectral_functions::init(int np)
+{
+    init_xarr(1.0e-2, 1.0e+2, lv, np, 1, 0);
+    
+    Fv=lv;
+    for(int il=0; il<(int)lv.size(); il++)
+    {
+        Fv[il]=log(Ffunc_Int(lv[il]));
+        lv[il]=log(lv[il]);
+    }
+}
+
+double CS_spectral_functions::Ffunc_m(double l)
+{
+    double x=pow(l, 1.0/3.0);
+    return log((1.0+x)/sqrt(1.0-x+x*x))/3.0-x/(1.0+l)+( PI/2.0+atan((x-2.0)/sqrt(3.0)/x) ) / sqrt(3.0);
+}
+
+double CS_spectral_functions::Ffunc_m(double la, double lb)
+{
+    return Ffunc_m(lb)-Ffunc_m(la);
+}
+
+double CS_spectral_functions::Ffunc_high(double l)
+{
+    // accurate at l>100 to better than 10^-7
+    return F0*(1.0 + 2.527310815436113/pow(l, 25.0/6.0) - 2.216939311786064/pow(l, 19.0/6.0)
+                   + 1.851509754898252/pow(l, 13.0/6.0) - 1.375407246495844/pow(l,  7.0/6.0) );
+}
+
+double CS_spectral_functions::Ffunc_low(double l)
+{
+    // accurate at l<0.01 to better than 10^-7
+    return 0.75*pow(l, 4.0/3.0)*(1.0 - 10.0/7.0*l + 7.0/4.0*l*l - 105.0/52.0*l*l*l + 1155.0/512.0*l*l*l*l);
+}
+
+double CS_spectral_functions::Ffunc_Hyp(double l)
+{
+    if(l>=1.0) throw_error("CS_spectral_functions::Ffunc_Hyp","l>=1", 1);
+    return 0.75*pow(l, 4.0/3.0)*hyper_geom_2F1(4.0/3.0, 2.5, 7.0/3.0, -l);
+}
+
+double dF_r_func(double logl, void *p)
+{
+    double l=exp(logl);
+    return pow(l, 4.0/3.0)/pow(1.0+l, 2.5);
+    //return pow(l, 4.0/3.0)/pow(1.0+l, 2);
+}
+
+double CS_spectral_functions::Ffunc_Int(double l)
+{
+    double epsrel=1.0e-6, epsabs=1.0e-100;
+    double a=log(1.0e-16), b=log(l);
+    double D;
+    
+    return Integrate_using_Patterson_adaptive(a, b, epsrel, epsabs, dF_r_func, &D);
+}
+
+double CS_spectral_functions::Ffunc_r(double l)
+{
+    if(l<0.0) throw_error("CS_spectral_functions::Ffunc_r","strange", 1);
+    else if(l<=1.0e-2) return Ffunc_low (l);
+    else if(l>=1.0e+2) return Ffunc_high(l);
+
+    // setup tables if not set yet
+    if(Fv.size()==0) init(500);
+    
+    polint_JC(&lv[0], &Fv[0], Fv.size(), log(l), j, npol, &y, &dy);
+    
+    return exp(y);
+}
+
+//==================================================================================================
+// class for emission spectrum
+//==================================================================================================
+class CS_emission_spectra
+{
+private:
+    
+    bool is_set;
+    double beta;
+    double lambda, teq, tend;
+    double norm_r, norm_m;
+    double l_lim_coef;
+
+    CS_spectral_functions CS_func;
+    
+    double l_lim(double omega, double t){ return l_lim_coef/omega/t; };
+    
+public:
+
+    CS_emission_spectra(){ is_set=0; };
+    ~CS_emission_spectra(){};
+    
+    void set_params(double Ic, double Gmu, double alpha,
+                    double Gamma_gamma, double Gamma_tot,
+                    double teqv);
+    
+    double dn_dt_r(double omega, double t);
+    double dn_dt_m(double omega, double t);
+};
+
+//==================================================================================================
+void CS_emission_spectra::set_params(double Ic, double Gmu, double alpha,
+                                     double Gamma_gamma, double Gamma_tot,
+                                     double teqv)
+{
+    beta = 0.1;
+    lambda=Gamma_tot*Gmu/beta;
+    teq=teqv;
+    tend=teq*(1.0+lambda)/lambda;
+    
+    norm_r=alpha*Gamma_gamma/3.0            * Ic*Ic/pow(Gamma_tot*Gmu, 7.0/6.0) * pow(1.0+lambda, 1.5);
+    norm_m=alpha*Gamma_gamma/3.0/sqrt(beta) * Ic*Ic/pow(Gamma_tot*Gmu, 2.0    ) *    (1.0+lambda);
+    
+    l_lim_coef=pow(Gmu/const_G_GeV, 1.5)/pow(Ic, 3)/(Gamma_tot*Gmu);
+    
+    is_set=1;
+    
+    return;
+}
+
+//==================================================================================================
+double CS_emission_spectra::dn_dt_r(double omega, double t)
+{
+    if(!is_set) throw_error("CS_emission_spectra::dn_dt_r", "set parameters!", 1);
+    
+    // comment: omega and t in GeV
+    double Fr=0.0;
+    if(t<=teq)       Fr=CS_func.Ffunc_r( min(tend/teq-1.0, l_lim(omega, t)) );
+    else if(t<=tend) Fr=CS_func.Ffunc_r( min(tend/t  -1.0, l_lim(omega, t)) ) * sqrt(teq/t);
+        
+    return norm_r/pow(t, 8.0/3.0)*Fr/pow(omega, 2.0/3.0);
+}
+
+//==================================================================================================
+double CS_emission_spectra::dn_dt_m(double omega, double t)
+{
+    if(!is_set) throw_error("CS_emission_spectra::dn_dt_r", "set parameters!", 1);
+
+    // comment: omega and t in GeV
+    double Fm=0.0;
+    if(tend < t)     Fm=CS_func.Ffunc_m( tend/t-1.0, min(tend/teq-1.0, l_lim(omega, t)) );
+    else if(teq < t) Fm=CS_func.Ffunc_m( 0.0       , min(tend/teq-1.0, l_lim(omega, t)) );
+        
+    return norm_m/pow(t, 8.0/3.0)*Fm/pow(omega, 2.0/3.0);
+}
+
+//==================================================================================================
+// global info for emission spectra
+//==================================================================================================
+CS_emission_spectra CS_dndt;
+
+
+//==================================================================================================
+// old data structures
+//==================================================================================================
 struct Data_cosmic_string
 {
     // Conversion is the coefficient of occupation number injection, dn/dt in terms of
@@ -145,6 +340,12 @@ void add_photon_injection_cosmic_string(double z, const vars_PDE_def &V, vector<
     Data_cosmic_string D=Normalization_of_dn_x_dz_CS(z, V);
     //double domega_dx = D.TCMB_GeV;
 
+    CS_dndt.set_params(V.inputs.initial.cur, V.inputs.initial.Gmu, V.inputs.initial.cs_alpha,
+                       V.inputs.initial.gamma_gamma, V.inputs.initial.gamma_tot,
+                       V.cosm->get_t_eq()/const_hbar_GeV);
+    
+    double t_cos_GeV=V.cosm->t(z)/const_hbar_GeV;
+    
 #ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)
 #endif
@@ -157,6 +358,9 @@ void add_photon_injection_cosmic_string(double z, const vars_PDE_def &V, vector<
 
         Di[k] += D.conversion * dimLess_photon_emission_spectrum_cosmic_string_II(y, D.TCMB_GeV, D.omega_c); // * domega_dx;?
 
+        cout << D.conversion * dimLess_photon_emission_spectrum_cosmic_string_II(y, D.TCMB_GeV, D.omega_c) << " "
+             << CS_dndt.dn_dt_r(x*D.TCMB_GeV, t_cos_GeV) << endl;
+        
         // Spectrum (NEED TO CHANGE WITH NEW DIMLESS INTEGRATION)
         //Di[k]+= D.conversion*photon_emission_spectrum_cosmic_string(x, D.TCMB_GeV, D.omega_c);
     }
