@@ -4,7 +4,7 @@
 //
 //==================================================================================================
 bool add_matter_CS=1;
-bool use_old=1;
+bool use_old=0;
 
 //==================================================================================================
 // spectral functions Fr and Fm for cosmic string modeling
@@ -191,7 +191,7 @@ void CS_emission_spectra::set_params(double Ic, double Gmu, double alpha,
     tend=teq*(1.0+lambda)/lambda;
     
     norm_r=PI2*alpha*Gamma_gamma/3.0            * Ic*Ic * pow(1.0+lambda, 1.5)/pow(Gamma_tot*Gmu, 7.0/6.0);
-    norm_m=PI2*alpha*Gamma_gamma/3.0/sqrt(beta) * Ic*Ic *    (1.0+lambda)     /pow(Gamma_tot*Gmu, 2.0    );
+    norm_m=PI2*alpha*Gamma_gamma/3.0/sqrt(beta) * Ic*Ic *    (1.0+lambda)     /pow(Gamma_tot*Gmu, 2.0/3.0);
     
     l_lim_coef=pow(Gmu/const_G_GeV, 1.5)/pow(Ic, 3)/(Gamma_tot*Gmu);
     
