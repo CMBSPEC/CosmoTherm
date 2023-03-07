@@ -130,7 +130,7 @@ private:
     double T27, Theta_CMB0, Theta27;
     double O_g, O_gh2;                          // photon density
     double O_rel, O_relh2;                      // relativistic particle density
-    double z_eq;                                // Matter radiation equality (Wu 1995)
+    double z_eq, t_eq;                          // Matter radiation equality (Wu 1995)
     double Nb0;                                 // Baryon number density today
 
     //====================================================================================
@@ -523,6 +523,7 @@ public:
     double k_mfp(double z){ return sigT(z)*Ne(z)/(1.0+z); }                           // scale of comoving 'mean free path'
     double k_eq();                                                                    // k_eq=(2 Om H0^2 a0/aeq)^0.5
     double get_z_eq(){ return z_eq; }
+    double get_t_eq(){ return t_eq; }
     double get_eta_eq(){ return eta(z_eq); }
     double get_eta_star(){ return 4.0/H0*pow(O_rel, 0.5)/O_m*const_cl; }
     double get_eta_lambda(){ return eta( pow(O_L/O_m, 1.0/3.0) - 1.0 ); }

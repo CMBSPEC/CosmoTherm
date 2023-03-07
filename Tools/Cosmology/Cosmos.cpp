@@ -348,6 +348,10 @@ void Cosmos :: calc_dependent_consts()
     // we changed the definition of Nb to Nb=rho_b/mH, where mH is the neutral HI mass
     //====================================================================================
     Nb0=O_b*rho_c/const_mH_gr;                   //  1.123xxe-5 cm^-3
+
+    // save time of equality
+    t_eq=this->t(z_eq);
+    
     return;
 }
 
