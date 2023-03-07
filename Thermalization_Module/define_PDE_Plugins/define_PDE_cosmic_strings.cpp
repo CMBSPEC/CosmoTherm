@@ -173,6 +173,7 @@ public:
     void set_params(double Ic, double Gmu, double alpha,
                     double Gamma_gamma, double Gamma_tot,
                     double teqv);
+    void show();
     
     double dn_dt_r(double omega, double t);
     double dn_dt_m(double omega, double t);
@@ -196,12 +197,22 @@ void CS_emission_spectra::set_params(double Ic, double Gmu, double alpha,
     l_lim_coef=pow(Gmu/const_G_GeV, 1.5)/pow(Ic, 3)/(Gamma_tot*Gmu);
     
     is_set=1;
-    
-    //cout << lambda << " " << 1.0/(tend/teq-1.0) << endl; wait_f_r();
+
+    //show();
     
     return;
 }
 
+void CS_emission_spectra::show()
+{
+    cout << " CS_emission_spectra::show:" << endl;
+    cout << " lambda = " << lambda << " beta   = " << beta << endl;
+    cout << " teq    = " << teq    << " tend   = " << tend << endl;
+    cout << " norm_r = " << norm_r << " norm_m = " << norm_m << endl;
+    cout << " l_lim_coef = " << l_lim_coef << " is_set = " << is_set << endl;
+
+    return;
+}
 //==================================================================================================
 double CS_emission_spectra::dn_dt_r(double omega, double t)
 {
@@ -212,9 +223,9 @@ double CS_emission_spectra::dn_dt_r(double omega, double t)
     if(t<=teq)       Fr=CS_func.Ffunc_r( min(tend/teq-1.0, l_lim(omega, t)) );
     else if(t<=tend) Fr=CS_func.Ffunc_r( min(tend/t  -1.0, l_lim(omega, t)) ) * sqrt(teq/t);
         
-    // these reproduce the previous spectra [but integrals seem different still...]
-//    double Fr=CS_func.Ffunc_fit ( min(tend/teq-1.0, l_lim(omega, t)) ) * sqrt( teq/max(t, teq) );
-//    double Fr=CS_func.Ffunc_asym( min(tend/teq-1.0, l_lim(omega, t)) ) * sqrt( teq/max(t, teq) );
+    // these reproduce the previous spectra
+    //double Fr=CS_func.Ffunc_fit ( min(tend/teq-1.0, l_lim(omega, t)) ) * sqrt( teq/max(t, teq) );
+    //double Fr=CS_func.Ffunc_asym( min(tend/teq-1.0, l_lim(omega, t)) ) * sqrt( teq/max(t, teq) );
 
     return norm_r/pow(t, 8.0/3.0)*Fr/pow(omega, 11.0/3.0);
 }
@@ -302,7 +313,6 @@ double drho_emission_spectrum_cosmic_string(double lomega, void *p)
     double omega=exp(lomega), dndt;
     
     dndt =CS_dndt.dn_dt_r(omega, D->t_cos_GeV);
-    //cout << CS_dndt.dn_dt_m(omega, D->t_cos_GeV) << " " << dndt << endl;
     if(add_matter_CS) dndt+=CS_dndt.dn_dt_m(omega, D->t_cos_GeV);
 
     // int w^3 f(w) dw == int wc * w^3 f(y*wc) dy == int w^4 * f(w) d ln y
