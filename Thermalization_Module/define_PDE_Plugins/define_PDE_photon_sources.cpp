@@ -54,8 +54,7 @@ void add_photon_sources(double z, const vars_PDE_def &V, vector<double> &Dsrc)
 }
 
 //==================================================================================================
-// source of matter heating from photon source. This is the partial heating that is caused by the
-// photon source 'outside' of the computational frequency domain.
+// total matter heating from photon source.
 //==================================================================================================
 double heating_term_Drho_rho_g_dt_tot_source(double z, const vars_PDE_def &V)
 {
@@ -68,11 +67,7 @@ double heating_term_Drho_rho_g_dt_tot_source(double z, const vars_PDE_def &V)
     
     //==============================================================================================
     else if(inpI.heating_mode==9)
-    {
         Drho_rho_g_dt_tot=compute_heating_term_cosmic_string_Drho_rho_g_dt_tot(z, V);
-        cout << Drho_rho_g_dt_tot << " " << compute_heating_term_cosmic_string_Drho_rho_g_dt_tot_new(z, V) << endl;
-        wait_f_r();
-    }
     
     //==============================================================================================
     if(inpI.include_photon_injection_decay)
@@ -82,7 +77,7 @@ double heating_term_Drho_rho_g_dt_tot_source(double z, const vars_PDE_def &V)
 }
 
 //==================================================================================================
-// source of matter heating from photon source. This is the partial heating that is caused by the
+// matter heating from photon source. This is the partial heating that is caused by the
 // photon source 'outside' of the computational frequency domain.
 //==================================================================================================
 double heating_term_Drho_rho_g_dt_source(double z, const vars_PDE_def &V)
