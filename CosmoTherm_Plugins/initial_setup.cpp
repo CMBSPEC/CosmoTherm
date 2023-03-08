@@ -653,7 +653,10 @@ void read_startup_data_parser(string filename, Parameters_from_initfile &inp)
 
             parser_read(pfc, "soft emission: gamma", dval, found, show_params);
             if(found) inp.SPDE_pars.def_PDE_vars.gamma=dval;
-            
+
+            parser_read(pfc, "soft emission: ion-exc-heat", ival, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.ion_exc_heat=ival;
+
             if(inp.SPDE_pars.def_PDE_vars.gamma>=4.0)
                 throw_error("read_startup_data_parser", "soft emission gamma > 4", 1);
         }
