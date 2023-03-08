@@ -111,7 +111,7 @@ void evaluate_ionization_heating_excitation_source(double z, const vars_PDE_def 
     
     //==============================================================================================
     if(inpI.heating_mode==8)
-    { return; }
+        Drho_rho_g_dz_high=compute_soft_photon_heating_term_Drho_rho_g_dt_high(z, V);
     
     //==============================================================================================
     else if(inpI.heating_mode==9)

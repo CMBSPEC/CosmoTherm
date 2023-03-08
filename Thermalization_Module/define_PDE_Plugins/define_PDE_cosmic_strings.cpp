@@ -361,12 +361,16 @@ void add_photon_injection_cosmic_string_new(double z, const vars_PDE_def &V, vec
     double t_cos_GeV = V.t_cos /const_hbar_GeV;
     double dt_dz_GeV = V.dt_dz/const_hbar_GeV;
     double TCMB_GeV  = V.cosm->Get_T_CMB_eV(z)/1.0e+9;
-    
+    double xLya=10.2*1.0e-9/TCMB_GeV;
+
 #ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)
 #endif
     for(int k=0; k<V.nx; k++)
     {
+        // stop adding emission where the effective treatment is being done
+        if(V.inputs.initial.ion_exc_heat && V.x[k]>=xLya) break;
+            
         double omega=V.x[k]*TCMB_GeV;
 
         Di[k] += dt_dz_GeV * CS_dndt.dn_dt_r(omega, t_cos_GeV);
@@ -399,13 +403,17 @@ double compute_heating_term_cosmic_string_Drho_rho_g_dt_new(double z, const vars
     double TCMB_GeV  = V.cosm->Get_T_CMB_eV(z)/1.0e+9;
     double omega_c   = V.inputs.derived.omega_c_coef/t_cos_GeV, x2y=TCMB_GeV/omega_c;
     double xmin=V.x[0], xmax=V.x.back(), ymax=xmax*x2y;
+    double yLya=10.2*1.0e-9/omega_c, Drho_rho_g_dz;
 
-    // heating from part x<xmin
-    double Drho_rho_g_dz = compute_Drho_rho_cosmic_string(V, z, min(1.0e-10/x2y, xmin), xmin);
+    // heating from part x < xmin << xLya
+    Drho_rho_g_dz = compute_Drho_rho_cosmic_string(V, z, min(1.0e-10/x2y, xmin), xmin);
     
-    // treatment of part x>xmax [for include_high=1 only up to 10.2 eV is integrated here]
-    double ylim=max(ymax, (V.inputs.initial.ion_exc_heat ? 10.2*1.0e-9/omega_c : 1.0e+5));
-    Drho_rho_g_dz += compute_Drho_rho_cosmic_string(V, z, xmax, ylim/x2y);
+    // treatment of part x > xmax [for ion_exc_heat=1 only up to 10.2 eV is integrated here]
+    if(V.inputs.initial.ion_exc_heat && ymax<yLya)
+        Drho_rho_g_dz += compute_Drho_rho_cosmic_string(V, z, xmax, yLya/x2y);
+
+    // include all energy in this case
+    else Drho_rho_g_dz += compute_Drho_rho_cosmic_string(V, z, xmax, 1.0e+5/x2y);
 
     return Drho_rho_g_dz / V.cosm->dt_dz(z);
 }
@@ -418,14 +426,21 @@ double compute_heating_term_cosmic_string_Drho_rho_g_dz_high_new(double z, const
     double t_cos_GeV = V.cosm->t(z)/const_hbar_GeV;
     double TCMB_GeV  = V.cosm->Get_T_CMB_eV(z)/1.0e+9;
     double omega_c   = V.inputs.derived.omega_c_coef/t_cos_GeV, x2y=TCMB_GeV/omega_c;
-    double xmax=V.x.back(), ymax=xmax*x2y;
+    double yLya=10.2*1.0e-9/omega_c, Drho_rho_g_dz;
 
-    // treatment of part x>xmax [for include_high=1 only up to 10.2 eV is integrated here]
-    double ylim=max(ymax, (V.inputs.initial.ion_exc_heat ? 10.2*1.0e-9/omega_c : 1.0e+5));
-    double Drho_rho_g_dz=compute_Drho_rho_cosmic_string(V, z, ylim/x2y, 1.0e+5/x2y);
+    // treatment of part x > xmax [for ion_exc_heat=1 only up to 10.2 eV is integrated here]
+    if(V.inputs.initial.ion_exc_heat)
+        Drho_rho_g_dz = compute_Drho_rho_cosmic_string(V, z, yLya, 1.0e+5/x2y);
+
+    // include all energy in this case
+    else Drho_rho_g_dz = 0.0;
 
     return Drho_rho_g_dz;
 }
+
+//==================================================================================================
+//==================================================================================================
+
 
 //==================================================================================================
 //
