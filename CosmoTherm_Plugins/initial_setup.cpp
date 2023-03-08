@@ -214,8 +214,8 @@ void set_startup_data(Parameters_from_initfile &inp, Cosmos &cos, int wait)
         }
         else if(dPDE.heating_mode==8)
         {
-            cout << " soft emission + heating setup with"
-                 << " xinj = " << dPDE.xinj << endl;
+            cout << " soft emission + heating setup with" << endl;
+            cout << " xinj = " << dPDE.xinj << endl;
             cout << " Drho/rho = " << dPDE.Drho_rho << endl;
             cout << " Gamma_dec= "  << dPDE.Gamma_dec << endl;
             cout << " eps_soft= " << dPDE.eps_soft << endl;
