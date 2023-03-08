@@ -80,6 +80,7 @@ using namespace std;
 #include "./CosmoTherm_Plugins/functions_Aniso_runmodes.cpp"
 #include "./CosmoTherm_Plugins/Cooling_and_absorption_regimes.cpp"
 #include "./CosmoTherm_Plugins/Cosmic_String_functions.cpp"
+#include "./CosmoTherm_Plugins/Soft_photon_functions.cpp"
 
 //==================================================================================================
 //
