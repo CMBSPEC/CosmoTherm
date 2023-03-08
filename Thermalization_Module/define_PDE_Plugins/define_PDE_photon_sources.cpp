@@ -111,7 +111,7 @@ void evaluate_ionization_heating_excitation_source(double z, const vars_PDE_def 
     
     //==============================================================================================
     if(inpI.heating_mode==8)
-    {}
+    { return; }
     
     //==============================================================================================
     else if(inpI.heating_mode==9)
@@ -119,7 +119,7 @@ void evaluate_ionization_heating_excitation_source(double z, const vars_PDE_def 
     
     //==============================================================================================
     if(inpI.include_photon_injection_decay)
-    {}
+    { return; }
 
     //==============================================================================================
     // 0: XHI, 1: XHeI, 2: XHeII, 3: XHeIII, 4: Te, ...
