@@ -530,11 +530,15 @@ int main(int narg, char *args[])
         pref.SPDE_pars.Grace_video=0;
         pref.SPDE_pars.write_outputs=0;
         
+        if(pref.verbosity>=0) print_message(" default-Analysis: reference run");
+
         Results_Data res0=run_CosmoTherm_default(pref, cosmos);
 
         //===========================================================================
         // distortion call
         //===========================================================================
+        if(pref.verbosity>=0) print_message(" default-Analysis: main run");
+
         Results_Data res1=run_CosmoTherm_default(parameters, cosmos);
         
         //===========================================================================
