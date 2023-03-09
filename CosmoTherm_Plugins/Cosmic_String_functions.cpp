@@ -183,7 +183,7 @@ void run_Cosmic_string_database_batch(Parameters_from_initfile &parameters,
     {
         std::ostringstream str;
         str.clear();
-        string npfile=path+"parameters."+int_to_string(r, 3)+".dat";
+        string npfile=path+"parameters."+int_to_string(r, 3)+parameters.addname;
         ofstream pfile(npfile.c_str());
 
         // run setups for single value of Gmu looping over Ic
