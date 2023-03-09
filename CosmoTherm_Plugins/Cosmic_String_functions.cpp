@@ -260,8 +260,8 @@ void run_Cosmic_string_database_Gmu(Parameters_from_initfile &parameters,
     Xe_PCA_basis XePCA;
     FIRAS_Data FIRAS;
     PIXIE_Data PIXIE;
-    ARCADE_Data ARC;
-    LLFSS_Data Dow;
+    ARCADE_Data ARC(1), ARCD(0);
+    LLFSS_Data Dow(1), DowD(0);
     
     //===========================================================================
     // standard call over multiple cosmic string models
@@ -273,8 +273,11 @@ void run_Cosmic_string_database_Gmu(Parameters_from_initfile &parameters,
     ofstream ofileGmuIc((root+"./Like_Ic"+pref.addname).c_str());
     ofileGmuIc.precision(8);
     ofileGmuIc << "# model number | Gmu | Ic [GeV] |"
-               << " Xe-Like | FIRAS-Like | PIXIE-Like |"
-               << " ARCADE-Like | Dowell-Like " << endl;
+               << " Xe | FIRAS | PIXIE |"
+               << " ARCADE-lim | Dowell-lim |"
+               << " ARCADE-lim + Dowell-lim |"
+               << " ARCADE-det | Dowell-det |"
+               << " ARCADE-det + Dowell-det " << endl;
     
     double Gmu=pref.SPDE_pars.def_PDE_vars.CSpars.Gmu;
     for(int i=0; i<(int) Ic.size(); i++)
@@ -322,14 +325,20 @@ void run_Cosmic_string_database_Gmu(Parameters_from_initfile &parameters,
         vector<double> DI=resv[i].DI;
         for(int i=0; i<(int) DI.size(); i++) DI[i]-=res0.DI[i];
         
-        double lnLFIRAS =FIRAS.lnLike(resv[i].nu, DI);
-        double lnLPIXIE =PIXIE.lnLike(resv[i].nu, DI);
-        double lnLARCADE=ARC  .lnLike(resv[i].nu, DI);
-        double lnLDowell=Dow  .lnLike(resv[i].nu, DI);
-        
+        double lnLFIRAS  =FIRAS.lnLike(resv[i].nu, DI);
+        double lnLPIXIE  =PIXIE.lnLike(resv[i].nu, DI);
+        double lnLARCADE =ARC  .lnLike(resv[i].nu, DI);
+        double lnLDowell =Dow  .lnLike(resv[i].nu, DI);
+        double lnLARCADED=ARCD  .lnLike(resv[i].nu, DI);
+        double lnLDowellD=DowD  .lnLike(resv[i].nu, DI);
+
         ofileGmuIc << lnL.back() << " "
                    << lnLFIRAS << " " << lnLPIXIE << " "
-                   << lnLARCADE << " " << lnLDowell << endl;
+                   << lnLARCADE << " " << lnLDowell << " "
+                   << lnLARCADE+lnLDowell << " "
+                   << lnLARCADED << " " << lnLDowellD << " "
+                   << lnLARCADED+lnLDowellD << " "
+                   << endl;
         
         // free memory
         resv[i].pyRes.clear();

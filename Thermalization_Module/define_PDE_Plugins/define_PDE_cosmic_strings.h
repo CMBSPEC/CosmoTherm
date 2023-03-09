@@ -3,6 +3,11 @@
 // cosmic string injection (heating mode = 9)
 //
 //==================================================================================================
+#ifndef DEFINE_PDE_CS_H
+#define DEFINE_PDE_CS_H
+
+#include "define_PDE.h"
+
 class Cosmic_String_pars
 {
 private:
@@ -12,29 +17,21 @@ private:
 public:
 
     // input parameters
-    double Gmu;
-    double cur;
-    double alpha;
-    double gamma_grav;
-    double gamma_gamma;
+    double Gmu, cur, alpha, beta;
+    double gamma_grav, gamma_gamma;
     bool add_matter_CS;
     bool ion_exc_heat;
-    double beta;
 
     // derived parameters
     double crit_cur;
     double gamma_tot;
-    double zeta_rho_CS;
-    double zeta_N_CS;
+    double zeta_rho_CS, zeta_N_CS;
 
     Cosmic_String_pars()
     {
-        Gmu=0.0;
-        cur=0.0;
-        alpha=0.0;
+        Gmu=cur=alpha=0.0;
         beta=0.1;
-        gamma_grav=0.0;
-        gamma_gamma=0.0;
+        gamma_grav=gamma_gamma=0.0;
         add_matter_CS=0;
         ion_exc_heat=0;
     }
@@ -69,5 +66,6 @@ public:
     double omega_c(double t_GeV) const { return omega_c_coef/t_GeV; }
 };
 
+#endif
 //==================================================================================================
 //==================================================================================================
