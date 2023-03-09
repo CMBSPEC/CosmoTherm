@@ -6,6 +6,33 @@
 bool add_matter_CS=1;
 bool use_old=0;
 
+void Cosmic_String_pars::set_params()
+{
+    if(Gmu==0.0) throw_error("Cosmic_String_pars::set_params", "first set inputs", 1);
+        
+    double lc = 1.31418;      // == ((7/6)*Finf)^{-7/6}, for defining omega_c coefeccieint
+    crit_cur = (gamma_grav/gamma_gamma) * pow(Gmu, 1.5) * pow(const_G_GeV, -0.5);
+    gamma_tot =  gamma_grav * (1.0+(cur/crit_cur));
+    zeta_rho_CS = cur * pow(gamma_tot, -3.0/2.0) / Gmu ;
+    zeta_N_CS = cur * pow(gamma_tot, 1.0/3.0) * pow(Gmu, -1.0/6.0);
+    omega_c_coef = pow(Gmu, 0.5) / (pow(const_G_GeV, 1.5) * pow(cur, 3.0) * lc * gamma_tot);
+}
+
+void Cosmic_String_pars::set_params(double Gmu, double cur, double alpha,
+                                    double gamma_grav, double gamma_gamma,
+                                    bool add_matter_CS, bool ion_exc_heat)
+{
+    this->Gmu=Gmu;
+    this->cur=cur;
+    this->alpha=alpha;
+    this->gamma_grav=gamma_grav;
+    this->gamma_gamma=gamma_gamma;
+    this->add_matter_CS=add_matter_CS;
+    this->ion_exc_heat=ion_exc_heat;
+ 
+    set_params();
+}
+
 //==================================================================================================
 // spectral functions Fr and Fm for cosmic string modeling
 //==================================================================================================
@@ -170,9 +197,7 @@ public:
     CS_emission_spectra(){ is_set=0; };
     ~CS_emission_spectra(){};
     
-    void set_params(double Ic, double Gmu, double alpha,
-                    double Gamma_gamma, double Gamma_tot,
-                    double teqv);
+    void set_params(Cosmic_String_pars &CS, double teqv);
     void show();
     
     double dn_dt_r(double omega, double t);
@@ -182,19 +207,23 @@ public:
 };
 
 //==================================================================================================
-void CS_emission_spectra::set_params(double Ic, double Gmu, double alpha,
-                                     double Gamma_gamma, double Gamma_tot,
-                                     double teqv)
+void CS_emission_spectra::set_params(Cosmic_String_pars &CS, double teqv)
 {
-    beta = 0.1;
-    lambda=Gamma_tot*Gmu/beta;
+    double beta = CS.beta;
+    double Gmu  = CS.Gmu;
+    double Ic   = CS.cur;
+    double alp  = CS.alpha;
+    double G_g  = CS.gamma_gamma;
+    double G_t  = CS.gamma_tot;
+    
+    lambda=G_t*Gmu/beta;
     teq=teqv;
     tend=teq*(1.0+lambda)/lambda;
     
-    norm_r=PI2*alpha*Gamma_gamma/3.0            * Ic*Ic * pow(1.0+lambda, 1.5)/pow(Gamma_tot*Gmu, 7.0/6.0);
-    norm_m=PI2*alpha*Gamma_gamma/3.0/sqrt(beta) * Ic*Ic *    (1.0+lambda)     /pow(Gamma_tot*Gmu, 2.0/3.0);
+    norm_r=PI2*alp*G_g/3.0            * Ic*Ic * pow(1.0+lambda, 1.5)/pow(G_t*Gmu, 7.0/6.0);
+    norm_m=PI2*alp*G_g/3.0/sqrt(beta) * Ic*Ic *    (1.0+lambda)     /pow(G_t*Gmu, 2.0/3.0);
     
-    l_lim_coef=pow(Gmu/const_G_GeV, 1.5)/pow(Ic, 3)/(Gamma_tot*Gmu);
+    l_lim_coef=pow(Gmu/const_G_GeV, 1.5)/pow(Ic, 3)/(G_t*Gmu);
     
     is_set=1;
 
@@ -281,12 +310,8 @@ double dN_emission_spectrum_cosmic_string(double lomega, void *p)
 
 double compute_DN_N_cosmic_string(const vars_PDE_def &V, double z, double xmax)
 {
-    CS_dndt.set_params(V.inputs.initial.cur,
-                       V.inputs.initial.Gmu,
-                       V.inputs.initial.cs_alpha,
-                       V.inputs.initial.gamma_gamma,
-                       V.inputs.derived.gamma_tot,
-                       V.cosm->get_t_eq()/const_hbar_GeV);
+    Cosmic_String_pars CSpars=V.inputs.initial.CSpars;
+    CS_dndt.set_params(CSpars, V.cosm->get_t_eq()/const_hbar_GeV);
 
     double t_cos_GeV = V.cosm->t(z)    /const_hbar_GeV;
     double dt_dz_GeV = V.cosm->dt_dz(z)/const_hbar_GeV;
@@ -322,12 +347,8 @@ double drho_emission_spectrum_cosmic_string(double lomega, void *p)
 
 double compute_Drho_rho_cosmic_string(const vars_PDE_def &V, double z, double xmin, double xmax)
 {
-    CS_dndt.set_params(V.inputs.initial.cur,
-                       V.inputs.initial.Gmu,
-                       V.inputs.initial.cs_alpha,
-                       V.inputs.initial.gamma_gamma,
-                       V.inputs.derived.gamma_tot,
-                       V.cosm->get_t_eq()/const_hbar_GeV);
+    Cosmic_String_pars CSpars=V.inputs.initial.CSpars;
+    CS_dndt.set_params(CSpars, V.cosm->get_t_eq()/const_hbar_GeV);
 
     double t_cos_GeV = V.cosm->t(z)    /const_hbar_GeV;
     double dt_dz_GeV = V.cosm->dt_dz(z)/const_hbar_GeV;
@@ -351,12 +372,8 @@ double compute_Drho_rho_cosmic_string(const vars_PDE_def &V, double z, double xm
 //==================================================================================================
 void add_photon_injection_cosmic_string_new(double z, const vars_PDE_def &V, vector<double> &Di)
 {
-    CS_dndt.set_params(V.inputs.initial.cur,
-                       V.inputs.initial.Gmu,
-                       V.inputs.initial.cs_alpha,
-                       V.inputs.initial.gamma_gamma,
-                       V.inputs.derived.gamma_tot,
-                       V.cosm->get_t_eq()/const_hbar_GeV);
+    Cosmic_String_pars CSpars=V.inputs.initial.CSpars;
+    CS_dndt.set_params(CSpars, V.cosm->get_t_eq()/const_hbar_GeV);
     
     double t_cos_GeV = V.t_cos /const_hbar_GeV;
     double dt_dz_GeV = V.dt_dz/const_hbar_GeV;
@@ -369,7 +386,7 @@ void add_photon_injection_cosmic_string_new(double z, const vars_PDE_def &V, vec
     for(int k=0; k<V.nx; k++)
     {
         // stop adding emission where the effective treatment is being done
-        if(V.inputs.initial.ion_exc_heat && V.x[k]>=xLya) break;
+        if(CSpars.ion_exc_heat && V.x[k]>=xLya) break;
             
         double omega=V.x[k]*TCMB_GeV;
 
@@ -386,7 +403,7 @@ double compute_heating_term_cosmic_string_Drho_rho_g_dt_tot_new(double z, const 
     // computes the total energy injection over the full spectrum
     double t_cos_GeV = V.cosm->t(z)/const_hbar_GeV;
     double TCMB_GeV  = V.cosm->Get_T_CMB_eV(z)/1.0e+9;
-    double omega_c   = V.inputs.derived.omega_c_coef/t_cos_GeV, x2y=TCMB_GeV/omega_c;
+    double omega_c   = V.inputs.initial.CSpars.omega_c(t_cos_GeV), x2y=TCMB_GeV/omega_c;
 
     double Drho_rho_g_dz = compute_Drho_rho_cosmic_string(V, z, 1.0e-10/x2y, 1.0e+5/x2y);
 
@@ -401,7 +418,7 @@ double compute_heating_term_cosmic_string_Drho_rho_g_dt_new(double z, const vars
     // analytic integral Drho/rho
     double t_cos_GeV = V.cosm->t(z)/const_hbar_GeV;
     double TCMB_GeV  = V.cosm->Get_T_CMB_eV(z)/1.0e+9;
-    double omega_c   = V.inputs.derived.omega_c_coef/t_cos_GeV, x2y=TCMB_GeV/omega_c;
+    double omega_c   = V.inputs.initial.CSpars.omega_c(t_cos_GeV), x2y=TCMB_GeV/omega_c;
     double xmin=V.x[0], xmax=V.x.back(), ymax=xmax*x2y;
     double yLya=10.2*1.0e-9/omega_c, Drho_rho_g_dz;
 
@@ -409,7 +426,7 @@ double compute_heating_term_cosmic_string_Drho_rho_g_dt_new(double z, const vars
     Drho_rho_g_dz = compute_Drho_rho_cosmic_string(V, z, min(1.0e-10/x2y, xmin), xmin);
     
     // treatment of part x > xmax [for ion_exc_heat=1 only up to 10.2 eV is integrated here]
-    if(V.inputs.initial.ion_exc_heat && ymax<yLya)
+    if(V.inputs.initial.CSpars.ion_exc_heat && ymax<yLya)
         Drho_rho_g_dz += compute_Drho_rho_cosmic_string(V, z, xmax, yLya/x2y);
 
     // include all energy in this case
@@ -425,11 +442,11 @@ double compute_heating_term_cosmic_string_Drho_rho_g_dz_high_new(double z, const
 {
     double t_cos_GeV = V.cosm->t(z)/const_hbar_GeV;
     double TCMB_GeV  = V.cosm->Get_T_CMB_eV(z)/1.0e+9;
-    double omega_c   = V.inputs.derived.omega_c_coef/t_cos_GeV, x2y=TCMB_GeV/omega_c;
+    double omega_c   = V.inputs.initial.CSpars.omega_c(t_cos_GeV), x2y=TCMB_GeV/omega_c;
     double yLya=10.2*1.0e-9/omega_c, Drho_rho_g_dz;
 
     // treatment of part x > xmax [for ion_exc_heat=1 only up to 10.2 eV is integrated here]
-    if(V.inputs.initial.ion_exc_heat)
+    if(V.inputs.initial.CSpars.ion_exc_heat)
         Drho_rho_g_dz = compute_Drho_rho_cosmic_string(V, z, yLya, 1.0e+5/x2y);
 
     // include all energy in this case
@@ -458,6 +475,8 @@ struct Data_cosmic_string
 
 Data_cosmic_string Normalization_of_dn_x_dz_CS(double z, const vars_PDE_def &V)
 {
+    Cosmic_String_pars CSpars=V.inputs.initial.CSpars;
+
     // Redshift dependent quantities in natural units
     double tcos     = V.cosm->t(z)/const_hbar_GeV;    // Gets cosmic time in units of GeV^{-1}
     double TCMB_GeV = V.cosm->Get_T_CMB_eV(z)/1.0e+9; // Gets temperature in GeV
@@ -469,15 +488,15 @@ Data_cosmic_string Normalization_of_dn_x_dz_CS(double z, const vars_PDE_def &V)
     double Finf = 0.623192;
 
     // This gives me the input from my parameters file
-    double cs_alpha = V.inputs.initial.cs_alpha;
-    double gamma_gamma = V.inputs.initial.gamma_gamma;
+    double alpha = CSpars.alpha;
+    double gamma_gamma = CSpars.gamma_gamma;
 
-    double omega_c = V.inputs.derived.omega_c_coef / tcos;
+    double omega_c = CSpars.omega_c(tcos);
 
     // Coefficient to be used when doing dimensionless integral over y
-    double NCoef = cs_alpha*gamma_gamma*PI2/3.0 * pow(tcos, -8.0/3.0) * Finf * pow(omega_c, -11.0/3.0);
+    double NCoef = alpha*gamma_gamma*PI2/3.0 * pow(tcos, -8.0/3.0) * Finf * pow(omega_c, -11.0/3.0);
     // Same here, but no changes to these parameter values between the two procedures
-    double ParamCoef = V.inputs.derived.zeta_rho_CS * V.inputs.derived.zeta_N_CS;
+    double ParamCoef = CSpars.zeta_rho_CS * CSpars.zeta_N_CS;
 
     if(z<=z_eq)
     {
@@ -616,7 +635,7 @@ double compute_heating_term_cosmic_string_Drho_rho_g_dt_old(double z, const vars
     double Drho_rho_g_dz = dimLess_compute_Drho_rho_cosmic_string(V, z, min(1.0e-10, ymin), ymin);
     
     // treatment of part x>xmax [for include_high=1 only up to 10.2 eV is integrated here]
-    double ylim=max(ymax, (V.inputs.initial.ion_exc_heat ? 10.2*1.0e-9/D.omega_c : 1.0e+5));
+    double ylim=max(ymax, (V.inputs.initial.CSpars.ion_exc_heat ? 10.2*1.0e-9/D.omega_c : 1.0e+5));
     Drho_rho_g_dz += dimLess_compute_Drho_rho_cosmic_string(V, z, ymax, ylim);
 
     return Drho_rho_g_dz/V.cosm->dt_dz(z);
@@ -633,7 +652,7 @@ double compute_heating_term_cosmic_string_Drho_rho_g_dz_high_old(double z, const
     double ymax=V.x.back()*D.TCMB_GeV/D.omega_c;
     
     // treatment of part x>xmax [for include_high=1 only up to 10.2 eV is integrated here]
-    double ylim=max(ymax, (V.inputs.initial.ion_exc_heat ? 10.2*1.0e-9/D.omega_c : 1.0e+5));
+    double ylim=max(ymax, (V.inputs.initial.CSpars.ion_exc_heat ? 10.2*1.0e-9/D.omega_c : 1.0e+5));
     double Drho_rho_g_dz = dimLess_compute_Drho_rho_cosmic_string(V, z, ylim, 1.0e+5);
 
     return Drho_rho_g_dz;

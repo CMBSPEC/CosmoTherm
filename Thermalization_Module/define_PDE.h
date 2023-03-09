@@ -44,6 +44,8 @@
 
 using namespace CSpack_scattering_matrix;
 
+#include "define_PDE_cosmic_strings.h"
+
 //==================================================================================================
 // these structure are used to pass on all the starting parameters to the PDE-problem setup. It is
 // then converted to parameters in the 'inputs_def_PDE' structure that contains copies of the
@@ -85,6 +87,7 @@ struct initial_def_PDE_vars
     double f_X, z_X;
     bool include_hubble_change;  // explicitly treat effect on Hubble from injection process
     double eps_soft, gamma;      // soft photon spectra settings
+    bool ion_exc_heat;
 
     // delta-function energy release around heating redshift z_h (in time or redshift)
     double f_h, z_h;
@@ -125,12 +128,7 @@ struct initial_def_PDE_vars
     double f_dec, x_dec, Gamma_dec, sig_dec, eps;
 
     // Cosmic string parameters
-    double Gmu;
-    double cur;
-    double cs_alpha;
-    double gamma_grav;
-    double gamma_gamma;
-    bool ion_exc_heat;
+    Cosmic_String_pars CSpars;
 
     //==================================================================================
     // default values set through constructor. This will do adiabatic heating case
@@ -172,13 +170,6 @@ struct initial_def_PDE_vars
         type_dec = 0; HFdens=100;
         pi_energy_norm = 0;
         pi_stim = 0;
-        //
-        Gmu=0.0;
-        cur=0.0;
-        cs_alpha=0.0;
-        gamma_grav=0.0;
-        gamma_gamma=0.0;
-        ion_exc_heat=0;
     }
 
     //==================================================================================
@@ -226,12 +217,7 @@ struct initial_def_PDE_vars
         str << " Gamma_dec = " << Gamma_dec << " sig_dec = " << sig_dec << endl;
         str << " pi_energy_norm = " << pi_energy_norm << " pi_stim = " << pi_stim << endl;
         //==============================================================================
-        str << " cosmic-string: Gmu = " << Gmu << endl;
-        str << " cosmic-string: cur = " << cur << endl;
-        str << " cosmic-string: cs_alpha = " << cs_alpha << endl;
-        str << " cosmic-string: gamma_grav = " << gamma_grav << endl;
-        str << " cosmic-string: gamma_gamma = " << gamma_gamma << endl;
-        str << " cosmic-string: ion_exc_heat = " << ion_exc_heat << endl;
+        CSpars.create_sstring(str);
         //==============================================================================
         str << endl;
     }
@@ -268,13 +254,6 @@ struct derived_def_PDE_vars
     int mem_DH_H, mem_tz; // spline interpolation memory index (if set)
     double zu, zl;
 
-    // Cosmic string derived params
-    double zeta_rho_CS;
-    double zeta_N_CS;
-    double gamma_tot;
-    double crit_cur;
-    double omega_c_coef;
-
     RecPars RF_Settings;
 
     //================================================================================
@@ -293,12 +272,6 @@ struct derived_def_PDE_vars
         Gamma_norm=1.0;
         mem_DH_H=mem_tz=-19;
         zu=zl=-1.0;
-
-        zeta_rho_CS=0.0;
-        zeta_N_CS=0.0;
-        gamma_tot=0.0;
-        crit_cur=0.0;
-        omega_c_coef=0.0;
     }
 
     //================================================================================
@@ -316,9 +289,6 @@ struct derived_def_PDE_vars
         str << " Dlnrho_finj1 = " << Dlnrho_finj1 << endl;
         str << " Gamma_norm = " << Gamma_norm << endl;
         str << " x_crit= " << x_crit << " z_crit= " << z_crit << endl;
-        str << " zeta_rho_CS= " << zeta_rho_CS << " zeta_N_CS= " << zeta_N_CS << endl;
-        str << " gamma_tot= " << gamma_tot << " crit_cur= " << crit_cur << endl;
-        str << " omega_c_coef= " << omega_c_coef << endl;
         RF_Settings.create_sstring(str);
         str << endl;
     }

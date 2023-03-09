@@ -283,6 +283,7 @@ INC_PATH = -I$(TOOLS_DIR)/Definitions \
        $(CS_INC_PATH) \
        -I./Thermalization_Module \
        -I./Thermalization_Module/Thermalization_Tools \
+       -I./Thermalization_Module/define_PDE_Plugins \
        -I./Anisotropy_Module \
 	   -I./Anisotropy_Module/GW_Module \
 	   -I./Anisotropy_Module/T2_Module \

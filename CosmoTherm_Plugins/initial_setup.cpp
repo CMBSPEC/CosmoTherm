@@ -667,22 +667,25 @@ void read_startup_data_parser(string filename, Parameters_from_initfile &inp)
         if(inp.SPDE_pars.def_PDE_vars.heating_mode==9)
         {
             parser_read(pfc, "cosmic-string: Gmu", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.Gmu=dval;
+            if(found) inp.SPDE_pars.def_PDE_vars.CSpars.Gmu=dval;
 
             parser_read(pfc, "cosmic-string: cur", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.cur=dval;
+            if(found) inp.SPDE_pars.def_PDE_vars.CSpars.cur=dval;
 
-            parser_read(pfc, "cosmic-string: cs_alpha", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.cs_alpha=dval;
+            parser_read(pfc, "cosmic-string: alpha", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.CSpars.alpha=dval;
 
             parser_read(pfc, "cosmic-string: gamma_grav", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.gamma_grav=dval;
+            if(found) inp.SPDE_pars.def_PDE_vars.CSpars.gamma_grav=dval;
 
             parser_read(pfc, "cosmic-string: gamma_gamma", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.gamma_gamma=dval;
-
+            if(found) inp.SPDE_pars.def_PDE_vars.CSpars.gamma_gamma=dval;
+            
+            parser_read(pfc, "cosmic-string: add_matter_CS", ival, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.CSpars.add_matter_CS=ival;
+            
             parser_read(pfc, "cosmic-string: ion-exc-heat", ival, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.ion_exc_heat=ival;
+            if(found) inp.SPDE_pars.def_PDE_vars.CSpars.ion_exc_heat=ival;
         }
     }
 

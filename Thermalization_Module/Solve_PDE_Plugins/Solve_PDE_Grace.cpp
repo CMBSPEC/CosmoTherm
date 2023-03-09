@@ -521,8 +521,8 @@ void write_title_string(double positionx, double positiony,
     if(Te_mode==9)
     {
         command="\\4Cosmic String setup";
-        strT << scientific << DEF.inputs.initial.Gmu;
-        strTb << scientific << DEF.inputs.initial.cur;
+        strT << scientific << DEF.inputs.initial.CSpars.Gmu;
+        strTb << scientific << DEF.inputs.initial.CSpars.cur;
         command+=" (\\1G\\xm\\0 = " + strT.str() + " | ";
         command+="\\1I\\0\\sc\\N = " + strTb.str() + " )";
     }

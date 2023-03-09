@@ -50,8 +50,8 @@ void run_Cosmic_string_database(Parameters_from_initfile &parameters)
         for(int i=0; i<(int) Ic.size(); i++)
         {
             Parameters_from_initfile pvar=parameters;
-            pvar.SPDE_pars.def_PDE_vars.Gmu=Gmu[g];
-            pvar.SPDE_pars.def_PDE_vars.cur=Ic [i];
+            pvar.SPDE_pars.def_PDE_vars.CSpars.Gmu=Gmu[g];
+            pvar.SPDE_pars.def_PDE_vars.CSpars.cur=Ic [i];
             pvar.SPDE_pars.Grace_video=0;
             pvar.SPDE_pars.write_outputs=0;
             pvar.verbosity=-1;
@@ -276,14 +276,14 @@ void run_Cosmic_string_database_Gmu(Parameters_from_initfile &parameters,
                << " Xe-Like | FIRAS-Like | PIXIE-Like |"
                << " ARCADE-Like | Dowell-Like " << endl;
     
-    double Gmu=pref.SPDE_pars.def_PDE_vars.Gmu;
+    double Gmu=pref.SPDE_pars.def_PDE_vars.CSpars.Gmu;
     for(int i=0; i<(int) Ic.size(); i++)
     {
         //=======================================================================
         // main call
         //=======================================================================
         Parameters_from_initfile pvar=parameters;
-        pvar.SPDE_pars.def_PDE_vars.cur=Ic [i];
+        pvar.SPDE_pars.def_PDE_vars.CSpars.cur=Ic [i];
         pvar.SPDE_pars.Grace_video=0;
         pvar.SPDE_pars.write_outputs=0;
         pvar.verbosity=-1;
