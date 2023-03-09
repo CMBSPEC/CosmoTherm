@@ -96,7 +96,7 @@ void run_Cosmic_string_database(Parameters_from_initfile &parameters)
     for(int g=0; g<(int) Gmu.size(); g++)
         for(int i=0; i<(int) Ic.size(); i++)
         {
-            ofstream ofileXe((rootXe+"./Xe_"+int_to_string(count++, 4)+".dat").c_str());
+            ofstream ofileXe((rootXe+"./Xe_"+int_to_string(count++, 4)+pref.addname).c_str());
             ofileXe.precision(16);
             ofileXe << "# z | Xe | DXe_ref " << endl;
             
@@ -193,7 +193,8 @@ void run_Cosmic_string_database_batch(Parameters_from_initfile &parameters,
             pfile << pfc.lines[l] << endl;
 
         str << endl << "cosmic-string: Gmu = " << Gmu[r] << endl;
-        str << "addition to filename at end = .Gmu_" << int_to_string(r+1, 3) << ".dat" << endl;
+        str << "addition to filename at end = .Gmu_" << int_to_string(r+1, 3)
+            << parameters.addname << endl;
 
         pfile << str.str();
         pfile.close();
