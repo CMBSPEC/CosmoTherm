@@ -369,7 +369,7 @@ LLFSS_Data::LLFSS_Data(bool upper_limit) : Distortion_Data()
     
     // set value for DI=0;
     vector<double> DI_m(DI.size(), 0.0);
-    lnL0=eval_lnLike(DI_m);
+    lnL0=(upper_limit ? eval_lnLike_uplim(DI_m) : eval_lnLike(DI_m));
 
     //output_DI_and_error(Data_DIR+"./Dowell_converted.dat");
 }
