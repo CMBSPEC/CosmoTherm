@@ -3,9 +3,6 @@
 // cosmic string injection (heating mode = 9)
 //
 //==================================================================================================
-bool add_matter_CS=1;
-bool use_old=0;
-
 void Cosmic_String_pars::set_params()
 {
     if(Gmu==0.0) throw_error("Cosmic_String_pars::set_params", "first set inputs", 1);
@@ -292,6 +289,7 @@ struct CS_integration_data
     double t_cos_GeV;
     double omega_abs;
     double conversion;
+    bool add_matter_CS;
 };
 
 //==================================================================================================
@@ -301,7 +299,7 @@ double dN_emission_spectrum_cosmic_string(double lomega, void *p)
     double omega=exp(lomega), dndt;
     
     dndt =CS_dndt.dn_dt_r(omega, D->t_cos_GeV);
-    if(add_matter_CS) dndt+=CS_dndt.dn_dt_m(omega, D->t_cos_GeV);
+    if(D->add_matter_CS) dndt+=CS_dndt.dn_dt_m(omega, D->t_cos_GeV);
 
     // int w^2 f(w) dw == int wc * w^2 f(y*wc) dy == int w^3 * f(w) d ln y
     // factor of 2 * 4 pi / (2 pi)^3 == 1/pi^2 from angle integral
@@ -320,7 +318,7 @@ double compute_DN_N_cosmic_string(const vars_PDE_def &V, double z, double xmax)
     double N_CMB_GeV = G21_Int_pl * pow(TCMB_GeV, 3.0) / PI2;
     double xcrit =  8.6e-3 * sqrt( (1.0+z)/(2.0e+6) ) * sqrt( 1.0 + pow((1.0+z)/(3.8e+5), -2.344) );
 
-    CS_integration_data D{t_cos_GeV, xcrit*TCMB_GeV, dt_dz_GeV/N_CMB_GeV};
+    CS_integration_data D{t_cos_GeV, xcrit*TCMB_GeV, dt_dz_GeV/N_CMB_GeV, CSpars.add_matter_CS};
 
     double a = log(xcrit*TCMB_GeV/100.0), b = log(xmax*TCMB_GeV);
     double epsrel=1.0e-8, epsabs=1.0e-60, r=0.0;
@@ -338,7 +336,7 @@ double drho_emission_spectrum_cosmic_string(double lomega, void *p)
     double omega=exp(lomega), dndt;
     
     dndt =CS_dndt.dn_dt_r(omega, D->t_cos_GeV);
-    if(add_matter_CS) dndt+=CS_dndt.dn_dt_m(omega, D->t_cos_GeV);
+    if(D->add_matter_CS) dndt+=CS_dndt.dn_dt_m(omega, D->t_cos_GeV);
 
     // int w^3 f(w) dw == int wc * w^3 f(y*wc) dy == int w^4 * f(w) d ln y
     // factor of 2 * 4 pi / (2 pi)^3 == 1/pi^2 from angle integral
@@ -356,7 +354,7 @@ double compute_Drho_rho_cosmic_string(const vars_PDE_def &V, double z, double xm
     // CMB energy density in GeV to normalize conversion
     double rho_CMB_GeV = PI2 * pow(TCMB_GeV, 4.0) / 15.0;
 
-    CS_integration_data D{t_cos_GeV, 0.0, dt_dz_GeV/rho_CMB_GeV};
+    CS_integration_data D{t_cos_GeV, 0.0, dt_dz_GeV/rho_CMB_GeV, CSpars.add_matter_CS};
 
     double a = log(xmin*TCMB_GeV), b = log(xmax*TCMB_GeV);
     double epsrel=1.0e-8, epsabs=1.0e-60, r=0.0;
@@ -391,7 +389,7 @@ void add_photon_injection_cosmic_string(double z, const vars_PDE_def &V, vector<
         double omega=V.x[k]*TCMB_GeV;
 
         Di[k] += dt_dz_GeV * CS_dndt.dn_dt_r(omega, t_cos_GeV);
-        if(add_matter_CS) Di[k] += dt_dz_GeV * CS_dndt.dn_dt_m(omega, t_cos_GeV);
+        if(CSpars.add_matter_CS) Di[k] += dt_dz_GeV * CS_dndt.dn_dt_m(omega, t_cos_GeV);
     }
 
     return;
