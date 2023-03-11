@@ -101,6 +101,7 @@ public:
     double finj_E;           // dlnrho/dt =finj_E Gamma_inj exp(-Gamma_inj t)
     double finj_N;           // dlnN/dt   =finj_N Gamma_inj exp(-Gamma_inj t)
     double Gamma_norm;       // soft photon integral norm factor
+    double zion;             // redshift at which ionization treatment starts
 
     Soft_Photon_Injection_pars()
     {
@@ -109,6 +110,7 @@ public:
         ion_exc_heat=0;
         
         finj_E=finj_N=Gamma_norm=0.0;
+        zion=0.0;
     }
     
     ~Soft_Photon_Injection_pars(){}
@@ -136,6 +138,7 @@ public:
         str << " soft emission: finj_N = " << finj_N << endl;
         str << " soft emission: finj_E = " << finj_E << endl;
         str << " soft emission: Gamma_norm = " << Gamma_norm << endl;
+        str << " soft emission: zion = " << zion << endl;
     }
 
     void create_sstring(std::ostringstream &str) const

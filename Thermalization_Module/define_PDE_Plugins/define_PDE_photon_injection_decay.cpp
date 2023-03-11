@@ -134,6 +134,7 @@ void Soft_Photon_Injection_pars::set_params(double Ir)
     // total integral over redshift function Ir == int Gamma exp(-Gamma t) dt
     finj_E = Drho_rho/(xinj*Ir);
     finj_N = finj_E * G31_Int_pl/G21_Int_pl;
+    zion=(ion_exc_heat ? 3000.0 : zion);
 }
 
 void Soft_Photon_Injection_pars::set_params(double Drho_rho, double xinj, double Gamma_inj,
@@ -171,7 +172,7 @@ void add_soft_photon_emission_decay(double z, const vars_PDE_def &V, vector<doub
     for(int k=0; k<V.nx; k++)
     {
         // stop adding emission where the effective treatment is being done
-        if(SEpars.ion_exc_heat && V.x[k]>=10.2/V.cosm->Get_T_CMB_eV(z)) break;
+        if(z<=SEpars.zion && V.x[k]>=10.2/V.cosm->Get_T_CMB_eV(z)) break;
 
         double x=V.x[k];
         Di[k]+= Ainj * eps_soft * exp(-x/xav)/pow(x, gamma)/norm;
@@ -194,6 +195,9 @@ double compute_soft_photon_heating_term_Drho_rho_g_dt_tot(double z, const vars_P
     return finj * xav * Gamma_inj * exp(-Gamma_inj*V.t_dec);
 }
 
+//==================================================================================================
+// heating from outside of the domain [but excluding the heating at >10.2eV]
+//==================================================================================================
 double compute_soft_photon_heating_term_Drho_rho_g_dt(double z, const vars_PDE_def &V)
 {
     double Drho_rho_g_dt_tot=compute_soft_photon_heating_term_Drho_rho_g_dt_tot(z, V);
@@ -209,22 +213,32 @@ double compute_soft_photon_heating_term_Drho_rho_g_dt(double z, const vars_PDE_d
     double xLya=10.2/TCMB_eV, xmax=V.x.back();
     double frac_hard, frac_soft;
 
+    //---------------------------------------------------------------------------------------
     // analytic integral Drho/rho hard line part
-    if(SEpars.ion_exc_heat && xav>=xLya) frac_hard = 0.0;
+    //---------------------------------------------------------------------------------------
+    if(z<=SEpars.zion && xav>=xLya) frac_hard = 0.0;
     else frac_hard = 1.0-eps_soft;
     
-    // add correction from low frequency tail at x < xmin << xLya
+    //---------------------------------------------------------------------------------------
+    // always add correction from low frequency tail at x < xmin << xLya
+    //---------------------------------------------------------------------------------------
     frac_soft = 1.0-Gamma_JC(4.0-gamma, V.x[0]/xav)/SEpars.Gamma_norm;
 
+    //---------------------------------------------------------------------------------------
     // treatment of part x > xmax [for ion_exc_heat=1 only up to 10.2 eV is integrated here]
-    if(SEpars.ion_exc_heat && xmax<xLya)
+    //---------------------------------------------------------------------------------------
+    if(z<=SEpars.zion && xmax<xLya)
         frac_soft+= ( Gamma_JC(4.0-gamma, xmax/xav)
                      -Gamma_JC(4.0-gamma, xLya/xav) )/SEpars.Gamma_norm;
+    
+    else if(z<=SEpars.zion && xmax>=xLya) frac_soft+= 0.0;
 
     // just include all extra photons outside of domain (if any)
     else frac_soft+= Gamma_JC(4.0-gamma, xmax/xav)/SEpars.Gamma_norm;
-    frac_soft*=eps_soft;
     
+    frac_soft*=eps_soft;
+    //---------------------------------------------------------------------------------------
+
     //if(frac_soft>0.1) cout << " soft heating correction: " << frac_soft << endl;
     
     // total heating
@@ -246,17 +260,20 @@ double compute_soft_photon_heating_term_Drho_rho_g_dt_high(double z, const vars_
     double xLya=10.2/TCMB_eV;
     double frac_hard, frac_soft;
 
+    //---------------------------------------------------------------------------------------
     // analytic integral Drho/rho hard line part
-    if(SEpars.ion_exc_heat && xav>=xLya) frac_hard = 1.0-eps_soft;
+    //---------------------------------------------------------------------------------------
+    if(z<=SEpars.zion && xav>=xLya) frac_hard = 1.0-eps_soft;
     else frac_hard = 0.0;
-
-    // treatment of part x > xmax [for ion_exc_heat=1 only up to 10.2 eV is integrated here]
-    if(SEpars.ion_exc_heat)
-        frac_soft+= Gamma_JC(4.0-gamma, xLya/xav)/SEpars.Gamma_norm;
-
-    // just include all extra photons outside of domain (if any)
+    
+    //---------------------------------------------------------------------------------------
+    // treatment of part x >= xLya [for ion_exc_heat=1 only up to 10.2 eV is integrated here]
+    //---------------------------------------------------------------------------------------
+    if(z<=SEpars.zion) frac_soft = Gamma_JC(4.0-gamma, xLya/xav)/SEpars.Gamma_norm;
     else frac_soft = 0.0;
+    
     frac_soft*=eps_soft;
+    //---------------------------------------------------------------------------------------
 
     // total heating
     return Drho_rho_g_dt_tot * (frac_hard+frac_soft);

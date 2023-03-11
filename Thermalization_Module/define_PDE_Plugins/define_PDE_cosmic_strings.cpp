@@ -6,13 +6,15 @@
 void Cosmic_String_pars::set_params()
 {
     if(Gmu==0.0) throw_error("Cosmic_String_pars::set_params", "first set inputs", 1);
-        
+    
     double lc = 1.31418;      // == ((7/6)*Finf)^{-7/6}, for defining omega_c coefeccieint
     crit_cur = (gamma_grav/gamma_gamma) * pow(Gmu, 1.5) * pow(const_G_GeV, -0.5);
     gamma_tot =  gamma_grav * (1.0+(cur/crit_cur));
     zeta_rho_CS = cur * pow(gamma_tot, -3.0/2.0) / Gmu ;
     zeta_N_CS = cur * pow(gamma_tot, 1.0/3.0) * pow(Gmu, -1.0/6.0);
     omega_c_coef = pow(Gmu, 0.5) / (pow(const_G_GeV, 1.5) * pow(cur, 3.0) * lc * gamma_tot);
+    
+    zion=(ion_exc_heat ? 3000.0 : zion);
 }
 
 void Cosmic_String_pars::set_params(double Gmu, double cur, double alpha,
@@ -293,7 +295,7 @@ struct CS_integration_data
 };
 
 //==================================================================================================
-double dN_emission_spectrum_cosmic_string(double lomega, void *p)
+double dN_cosmic_string(double lomega, void *p)
 {
     CS_integration_data *D =(CS_integration_data *) p;
     double omega=exp(lomega), dndt;
@@ -324,13 +326,13 @@ double compute_DN_N_cosmic_string(const vars_PDE_def &V, double z, double xmax)
     double epsrel=1.0e-8, epsabs=1.0e-60, r=0.0;
 
     // returns 1/N_CMB * dN/dz
-    r=Integrate_using_Patterson_adaptive(a, b, epsrel, epsabs, dN_emission_spectrum_cosmic_string, &D);
+    r=Integrate_using_Patterson_adaptive(a, b, epsrel, epsabs, dN_cosmic_string, &D);
 
     return r;
 }
 
 //==================================================================================================
-double drho_emission_spectrum_cosmic_string(double lomega, void *p)
+double drho_cosmic_string(double lomega, void *p)
 {
     CS_integration_data *D =(CS_integration_data *) p;
     double omega=exp(lomega), dndt;
@@ -360,7 +362,7 @@ double compute_Drho_rho_cosmic_string(const vars_PDE_def &V, double z, double xm
     double epsrel=1.0e-8, epsabs=1.0e-60, r=0.0;
 
     // returns 1/rho_CMB * dQ/dz
-    r=Integrate_using_Patterson_adaptive(a, b, epsrel, epsabs, drho_emission_spectrum_cosmic_string, &D);
+    r=Integrate_using_Patterson_adaptive(a, b, epsrel, epsabs, drho_cosmic_string, &D);
 
     return r;
 }
@@ -385,7 +387,7 @@ void add_photon_injection_cosmic_string(double z, const vars_PDE_def &V, vector<
     for(int k=0; k<V.nx; k++)
     {
         // stop adding emission where the effective treatment is being done
-        if(CSpars.ion_exc_heat && V.x[k]>=xLya) break;
+        if(z<=CSpars.zion && V.x[k]>=xLya) break;
             
         double omega=V.x[k]*TCMB_GeV;
 
@@ -415,18 +417,25 @@ double compute_heating_term_cosmic_string_Drho_rho_g_dt(double z, const vars_PDE
     if(V.x.size()==0) return compute_heating_term_cosmic_string_Drho_rho_g_dt_tot(z, V);
 
     // analytic integral Drho/rho
+    Cosmic_String_pars CSpars=V.inputs.initial.CSpars;
     double t_cos_GeV = V.cosm->t(z)/const_hbar_GeV;
     double TCMB_GeV  = V.cosm->Get_T_CMB_eV(z)/1.0e+9;
-    double omega_c   = V.inputs.initial.CSpars.omega_c(t_cos_GeV), x2y=TCMB_GeV/omega_c;
+    double omega_c   = CSpars.omega_c(t_cos_GeV), x2y=TCMB_GeV/omega_c;
     double xmin=V.x[0], xmax=V.x.back(), ymax=xmax*x2y;
     double yLya=10.2*1.0e-9/omega_c, Drho_rho_g_dz;
 
+    //---------------------------------------------------------------------------------------
     // heating from part x < xmin << xLya
+    //---------------------------------------------------------------------------------------
     Drho_rho_g_dz = compute_Drho_rho_cosmic_string(V, z, min(1.0e-10/x2y, xmin), xmin);
     
+    //---------------------------------------------------------------------------------------
     // treatment of part x > xmax [for ion_exc_heat=1 only up to 10.2 eV is integrated here]
-    if(V.inputs.initial.CSpars.ion_exc_heat && ymax<yLya)
+    //---------------------------------------------------------------------------------------
+    if(z<=CSpars.zion && ymax<yLya)
         Drho_rho_g_dz += compute_Drho_rho_cosmic_string(V, z, xmax, yLya/x2y);
+    
+    else if(z<=CSpars.zion && ymax>=yLya) Drho_rho_g_dz+= 0.0;
 
     // include all energy in this case
     else Drho_rho_g_dz += compute_Drho_rho_cosmic_string(V, z, xmax, 1.0e+5/x2y);
@@ -439,18 +448,18 @@ double compute_heating_term_cosmic_string_Drho_rho_g_dt(double z, const vars_PDE
 //==================================================================================================
 double compute_heating_term_cosmic_string_Drho_rho_g_dz_high(double z, const vars_PDE_def &V)
 {
+    Cosmic_String_pars CSpars=V.inputs.initial.CSpars;
     double t_cos_GeV = V.cosm->t(z)/const_hbar_GeV;
     double TCMB_GeV  = V.cosm->Get_T_CMB_eV(z)/1.0e+9;
-    double omega_c   = V.inputs.initial.CSpars.omega_c(t_cos_GeV), x2y=TCMB_GeV/omega_c;
+    double omega_c   = CSpars.omega_c(t_cos_GeV), x2y=TCMB_GeV/omega_c;
     double yLya=10.2*1.0e-9/omega_c, Drho_rho_g_dz;
 
-    // treatment of part x > xmax [for ion_exc_heat=1 only up to 10.2 eV is integrated here]
-    if(V.inputs.initial.CSpars.ion_exc_heat)
-        Drho_rho_g_dz = compute_Drho_rho_cosmic_string(V, z, yLya, 1.0e+5/x2y);
-
-    // include all energy in this case
-    else Drho_rho_g_dz = 0.0;
-
+    //---------------------------------------------------------------------------------------
+    // treatment of part x >= xLya
+    //---------------------------------------------------------------------------------------
+    if(z<=CSpars.zion) Drho_rho_g_dz = compute_Drho_rho_cosmic_string(V, z, yLya, 1.0e+5/x2y);
+    else Drho_rho_g_dz= 0.0;
+    
     return Drho_rho_g_dz;
 }
 

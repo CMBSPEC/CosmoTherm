@@ -429,7 +429,7 @@ void prepare_Grace(bool write_to_disk,
 
 //==================================================================================================
 void write_title_string(double positionx, double positiony,
-                        double size, int Te_mode,
+                        double size, int heating_mode,
                         const vars_PDE_def &DEF)
 {
     GracePrintf("with STRING");
@@ -444,16 +444,16 @@ void write_title_string(double positionx, double positiony,
     std::ostringstream strT, strTb, strTc, strTd;
     strT.precision(3); strTb.precision(3); strTc.precision(3); strTd.precision(1);
 
-    if(Te_mode==0 && !DEF.inputs.initial.include_Hubble) command="\\4No energy injection";
-    else if(Te_mode==0 && DEF.inputs.initial.include_Hubble) command="\\4Hubble expansion";
+    if(heating_mode==0 && !DEF.inputs.initial.include_Hubble) command="\\4No energy injection";
+    else if(heating_mode==0 && DEF.inputs.initial.include_Hubble) command="\\4Hubble expansion";
 
-    else if(Te_mode==1)
+    else if(heating_mode==1)
     {
         command="\\4Annihilating particle";
         strT << DEF.inputs.initial.f_ann;
         command+=" ( \\1f\\0\\sann\\N = " + strT.str() + " )";
     }
-    else if(Te_mode==2)
+    else if(heating_mode==2)
     {
         command="\\4Decaying particle";
         strT << 1.0/DEF.inputs.derived.Gamma_X;
@@ -461,7 +461,7 @@ void write_title_string(double positionx, double positiony,
         command+=" ( \\1t\\0\\sX\\N = " + strT.str() + " and ";
         command+="\\1f\\0\\sX\\N = " + strTb.str() + " )";
     }
-    else if(Te_mode==3)
+    else if(heating_mode==3)
     {
         if(DEF.inputs.initial.variable_h=="time")
             command="\\4Quasi-instantaneous energy release in t";
@@ -473,7 +473,7 @@ void write_title_string(double positionx, double positiony,
         command+=" ( \\1f\\0\\s\\xd\\0\\N = " + strT.str() + " and ";
         command+="\\1z\\0\\sh\\N = " + strTb.str() + " )";
     }
-    else if(Te_mode==4)
+    else if(heating_mode==4)
     {
         if(DEF.inputs.initial.treatment=="CKS")
             command="\\4Dissipation of acoustic modes (approx CKS2012)";
@@ -485,17 +485,17 @@ void write_title_string(double positionx, double positiony,
         command+=" ( \\1n\\0\\sS\\0\\N = " + strT.str() + " and ";
         command+="\\1n\\0\\srun\\N = " + strTb.str() + " )";
     }
-    else if(Te_mode==5)
+    else if(heating_mode==5)
     {
         command="\\4Specified heating rate for electrons";
     }
-    else if(Te_mode==6)
+    else if(heating_mode==6)
     {
         command="\\4Constant initial \\xm\\0 = ";
         strT << DEF.inputs.initial.mu_in;
         command+=strT.str();
     }
-    else if(Te_mode==7)
+    else if(heating_mode==7)
     {
         command="\\4Photon injection problem";
         strT << DEF.inputs.initial.xinj;
@@ -504,7 +504,7 @@ void write_title_string(double positionx, double positiony,
         command+="\\xD\\1N\\0/\\1N\\0\\N = " + strTb.str() + " )";
     }
     
-    if(Te_mode==8)
+    if(heating_mode==8)
     {
         //command+="\\4 + Soft Photon injection";
         command="\\4Soft Photon injection";
@@ -518,7 +518,7 @@ void write_title_string(double positionx, double positiony,
         command+="\\xg\\0\\N = " + strTd.str() + " )";
     }
 
-    if(Te_mode==9)
+    if(heating_mode==9)
     {
         command="\\4Cosmic String setup";
         strT << scientific << DEF.inputs.initial.CSpars.Gmu;
@@ -603,7 +603,7 @@ void write_redshift_info(string position, string size, const vars_PDE_def &DEF, 
 void plot_solution_DIx(int m,
                        const Solution_Data &SD,
                        double scale,
-                       int Te_mode,
+                       int heating_mode,
                        string graph="G0")
 {
     //==============================================================================================
@@ -643,7 +643,7 @@ void plot_solution_DIx(int m,
 void plot_solution_DT(int m,
                       const Solution_Data &SD,
                       double scale,
-                      int Te_mode,
+                      int heating_mode,
                       double xscale, double xstop,
                       string graph="G1")
 {
@@ -756,7 +756,7 @@ void plot_solution_DT(int m,
 void output_Grace_high_frequency_case(double zout, bool write_to_disk,
                                       const vars_PDE_def &DEF,
                                       const vector<Solution_Data *> &Sols,
-                                      int output_count, int Te_mode,
+                                      int output_count, int heating_mode,
                                       string path, string exten)
 {
     //==============================================================================================
@@ -769,7 +769,7 @@ void output_Grace_high_frequency_case(double zout, bool write_to_disk,
     GracePrintf(command.c_str());
 
     GracePrintf("CLEAR STRING");
-    write_title_string(0.66, 0.96, 1.3, Te_mode, DEF);
+    write_title_string(0.66, 0.96, 1.3, heating_mode, DEF);
     write_redshift_info("0.23, 0.875", "0.97", DEF, zout);
 
     //==============================================================================================
@@ -849,8 +849,8 @@ void output_Grace_high_frequency_case(double zout, bool write_to_disk,
     {
         if(Sols[i]->DH.print_sel=="DIx")
         {
-            plot_solution_DIx(i, *Sols[i], scale[i], Te_mode, "G0");
-            plot_solution_DIx(i, *Sols[i], scale[i], Te_mode, "G2");
+            plot_solution_DIx(i, *Sols[i], scale[i], heating_mode, "G0");
+            plot_solution_DIx(i, *Sols[i], scale[i], heating_mode, "G2");
         }
     }
 
@@ -874,6 +874,13 @@ void output_Grace_high_frequency_case(double zout, bool write_to_disk,
         add_vertical_lines_H_He("g2.s5", DEF.Get_Tz(), G2_y_min, G2_y_max);
     }
 
+    if(heating_mode==8)
+    {
+        double xav=DEF.inputs.initial.SEpars.xinj/(1.0+zout);
+        add_vertical_line("g0.s6", xav, G0_y_min, G0_y_max);
+        add_vertical_line("g2.s6", xav, G2_y_min, G2_y_max);
+    }
+
     if(DEF.inputs.initial.include_photon_injection_decay)
     {
         double xav=DEF.inputs.initial.PIpars.x_dec/(1.0+zout);
@@ -885,8 +892,8 @@ void output_Grace_high_frequency_case(double zout, bool write_to_disk,
     // temperature part
     //==============================================================================================
     int i=0;
-    plot_solution_DT(i, *Sols[i], scale[i], Te_mode, 10.0, 150.0, "G1");
-    plot_solution_DT(i, *Sols[i], scale[i], Te_mode, 10.0, Sols[i]->x.back(), "G3");
+    plot_solution_DT(i, *Sols[i], scale[i], heating_mode, 10.0, 150.0, "G1");
+    plot_solution_DT(i, *Sols[i], scale[i], heating_mode, 10.0, Sols[i]->x.back(), "G3");
 
     GracePrintf("FOCUS G1");
     if(Sols[i]->DH.auto_scale_full) GracePrintf("AUTOSCALE YAXES");
@@ -934,14 +941,14 @@ void output_Grace_high_frequency_case(double zout, bool write_to_disk,
 void output_Grace_normal_output(double zout, bool write_to_disk,
                                 const vars_PDE_def &DEF,
                                 const vector<Solution_Data *> &Sols,
-                                int output_count, int Te_mode,
+                                int output_count, int heating_mode,
                                 string path, string exten)
 {
     //==============================================================================================
     // Title with redshift info (just for Graph 0)
     //==============================================================================================
     GracePrintf("CLEAR STRING");
-    write_title_string(0.66, 0.96, 1.2, Te_mode, DEF);
+    write_title_string(0.66, 0.96, 1.2, heating_mode, DEF);
     write_redshift_info("0.1, 0.915", "0.96", DEF, zout);
 
     //==============================================================================================
@@ -994,7 +1001,7 @@ void output_Grace_normal_output(double zout, bool write_to_disk,
     {
         if(Sols[i]->DH.print_sel=="DIx" ||
            Sols[i]->DH.print_sel=="Ix")
-            plot_solution_DIx(i, *Sols[i], scale[i], Te_mode);
+            plot_solution_DIx(i, *Sols[i], scale[i], heating_mode);
         //else if(Sols[i]->DH.print_sel=="mu") plot_solution_mu();
     }
 
@@ -1005,7 +1012,7 @@ void output_Grace_normal_output(double zout, bool write_to_disk,
     // temperature part
     //==============================================================================================
     for(int i=0; i<numSols; i++)
-        plot_solution_DT(i, *Sols[i], scale[i], Te_mode, 10.0, 150.0);
+        plot_solution_DT(i, *Sols[i], scale[i], heating_mode, 10.0, 150.0);
 
     //==============================================================================================
     // add vertical lines where Ly-c is
@@ -1015,6 +1022,12 @@ void output_Grace_normal_output(double zout, bool write_to_disk,
         add_vertical_lines_H_He("g1.s1", DEF.Get_Tz());
     }
     
+    if(heating_mode==8)
+    {
+        double xav=DEF.inputs.initial.SEpars.xinj/(1.0+zout);
+        add_vertical_line("g1.s2", xav);
+    }
+
     if(DEF.inputs.initial.include_photon_injection_decay)
     {
         double xav=DEF.inputs.initial.PIpars.x_dec/(1.0+zout);
@@ -1044,15 +1057,15 @@ void output_Grace_normal_output(double zout, bool write_to_disk,
 void output_Grace(double zout, bool write_to_disk,
                   const vars_PDE_def &DEF,
                   const vector<Solution_Data *> &Sols,
-                  int output_count, int Te_mode,
+                  int output_count, int heating_mode,
                   string path, string exten)
 {
     if(DEF.x.back()>160.0 && DEF.inputs.initial.include_photon_injection_decay)
         output_Grace_high_frequency_case(zout, write_to_disk, DEF, Sols,
-                                         output_count, Te_mode, path, exten);
+                                         output_count, heating_mode, path, exten);
 
     else output_Grace_normal_output(zout, write_to_disk, DEF, Sols,
-                                    output_count, Te_mode, path, exten);
+                                    output_count, heating_mode, path, exten);
 
     //if(zout < 2000.0) wait_f_r();
     //wait_f_r();
