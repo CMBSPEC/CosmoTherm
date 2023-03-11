@@ -153,12 +153,12 @@ void compute_visibility(const Parameters_from_initfile &pars, Cosmos &cosm)
     else if(pars.Vis.scenario=="delta-t")
     {
         SPDE_pars.def_PDE_vars.heating_mode=3;
-        SPDE_pars.def_PDE_vars.variable="time";
+        SPDE_pars.def_PDE_vars.variable_h="time";
     }
     else if(pars.Vis.scenario=="delta-z")
     {
         SPDE_pars.def_PDE_vars.heating_mode=3;
-        SPDE_pars.def_PDE_vars.variable="redshift";
+        SPDE_pars.def_PDE_vars.variable_h="redshift";
     }
     else if(pars.Vis.scenario=="const-mu") SPDE_pars.def_PDE_vars.heating_mode=6;
     else throw_error("compute_visibility", "please choose a valid scenario", 1);
@@ -307,7 +307,7 @@ void compute_Greens_function_z(const Parameters_from_initfile &pars, Cosmos &cos
     SPDE_pars.RP.No_overshooting();
 
     SPDE_pars.def_PDE_vars.heating_mode=3;   // single energy injections in z
-    SPDE_pars.def_PDE_vars.variable="redshift";
+    SPDE_pars.def_PDE_vars.variable_h="redshift";
     SPDE_pars.def_PDE_vars.include_Hubble=0; // no Hubble cooling included
     SPDE_pars.ze=pars.Greens.zend;
     SPDE_pars.zlate=0.0;                     // do not use late solver

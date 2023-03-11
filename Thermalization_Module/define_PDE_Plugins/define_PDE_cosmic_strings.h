@@ -43,7 +43,7 @@ public:
                     bool add_matter_CS, bool ion_exc_heat);
     void set_params();
 
-    void create_sstring(std::ostringstream &str) const
+    void create_sstring_input(std::ostringstream &str) const
     {
         str << " cosmic-string: input parameters:" << endl;
         str << " cosmic-string: Gmu = " << Gmu << endl;
@@ -53,6 +53,10 @@ public:
         str << " cosmic-string: gamma_gamma = " << gamma_gamma << endl;
         str << " cosmic-string: add_matter_CS = " << add_matter_CS << endl;
         str << " cosmic-string: ion_exc_heat = " << ion_exc_heat << endl;
+    }
+    
+    void create_sstring_derived(std::ostringstream &str) const
+    {
         str << " cosmic-string: derived parameters:" << endl;
         str << " cosmic-string: crit_cur = " << crit_cur << endl;
         str << " cosmic-string: gamma_tot = " << gamma_tot << endl;
@@ -60,9 +64,16 @@ public:
         str << " cosmic-string: zeta_N_CS = " << zeta_N_CS << endl;
     }
     
-    void show()
-    { std::ostringstream str; create_sstring(str); cout << str.str() << endl; }
+    void create_sstring(std::ostringstream &str) const
+    { create_sstring_input(str); create_sstring_derived(str); }
     
+    void show_input() const
+    { std::ostringstream str; create_sstring_input(str); cout << str.str() << endl; }
+    void show_derived() const
+    { std::ostringstream str; create_sstring_derived(str); cout << str.str() << endl; }
+    void show() const
+    { std::ostringstream str; create_sstring(str); cout << str.str() << endl; }
+
     double omega_c(double t_GeV) const { return omega_c_coef/t_GeV; }
 };
 

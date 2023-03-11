@@ -197,7 +197,8 @@ void init_PDE_memory_and_grid(vars_PDE_def &V, const inputs_Solve_PDE &inp, int 
 }
 
 //==================================================================================================
-void init_PDE_memory_and_grid_phot_inj(vars_PDE_def &V, const inputs_Solve_PDE &inp, bool exact=0, int verbosity=0)
+void init_PDE_memory_and_grid_phot_inj(vars_PDE_def &V, const inputs_Solve_PDE &inp,
+                                       bool exact=0, int verbosity=0)
 {
     int npts=inp.npts;
     double xmin=inp.xmin, xmax=inp.xmax, x0=inp.def_PDE_vars.xinj;
@@ -417,7 +418,7 @@ void update_errors(double zin,
 
     if(inp_dPDE.include_photon_injection_decay)
 
-        update_errors_photon_inject(DEF.x, DEF.Dnx, zin, inp_dPDE.x_dec, tols, ODE_info);
+        update_errors_photon_inject(DEF.x, DEF.Dnx, zin, inp_dPDE.PIpars.x_dec, tols, ODE_info);
 
     return;
 }

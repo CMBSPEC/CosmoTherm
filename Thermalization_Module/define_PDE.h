@@ -44,6 +44,7 @@
 
 using namespace CSpack_scattering_matrix;
 
+#include "define_PDE_photon_injection_decay.h"
 #include "define_PDE_cosmic_strings.h"
 
 //==================================================================================================
@@ -86,12 +87,10 @@ struct initial_def_PDE_vars
     // decaying particle cases
     double f_X, z_X;
     bool include_hubble_change;  // explicitly treat effect on Hubble from injection process
-    double eps_soft, gamma;      // soft photon spectra settings
-    bool ion_exc_heat;
 
     // delta-function energy release around heating redshift z_h (in time or redshift)
     double f_h, z_h;
-    string variable;             // 'time': delta in t; 'redshift': delta in z
+    string variable_h;           // 'time': delta in t; 'redshift': delta in z
 
     // acoustic heating cases using approximations
     double A0, k0, nS, nrun;
@@ -117,17 +116,18 @@ struct initial_def_PDE_vars
     bool include_HeII;
 
     // photon injection by decaying particle
+    bool include_photon_injection_decay;
+    Photon_Injection_pars PIpars;
     int HFdens;
     int pi_energy_norm; // 0: Drho_rho_tot estimate simple;
                         // 1: Drho_rho_tot estimate jens
                         // 2: uses 'solve energetics' to get Drho_rho_tot estimate
                         //    (stimulated terms can be included there)
 
-    bool pi_stim;       // 0: vacuum decay; 1: include CMB stimulated decay
-    bool include_photon_injection_decay;
-    double f_dec, x_dec, Gamma_dec, sig_dec, eps;
-
-    // Cosmic string parameters
+    // soft emission parameters (heating mode = 8)
+    Soft_Photon_Injection_pars SEpars;
+    
+    // Cosmic string parameters (heating mode = 9)
     Cosmic_String_pars CSpars;
 
     //==================================================================================
@@ -150,9 +150,7 @@ struct initial_def_PDE_vars
         //
         f_ann=0.0;
         f_X=z_X=0.0;
-        eps_soft=0.0;
-        gamma=3.0;
-        f_h=z_h=0; variable="redshift";
+        f_h=z_h=0; variable_h="redshift";
         //
         A0=2.207e-9, k0=0.05; nS=0.96; nrun=0.0; treatment="CKS";
         heating_file_name="./dQdz.dat";
@@ -166,10 +164,8 @@ struct initial_def_PDE_vars
         include_HeII=0;
         //
         include_photon_injection_decay=0;
-        f_dec=x_dec=Gamma_dec=sig_dec=eps=0.0;
         HFdens=100;
         pi_energy_norm = 0;
-        pi_stim = 0;
     }
 
     //==================================================================================
@@ -197,11 +193,10 @@ struct initial_def_PDE_vars
             << " nS= " << nS << " nrun= " << nrun << endl;
         str << " treatment = " << treatment << endl;
         str << " heating_file_name = " << heating_file_name << endl;
+        
         str << " xinj= " << xinj << " DN_N_inj= " << DN_N << endl;
         str << " mu_in= " << mu_in << endl;
         str << " mem_index_heating= " << mem_index_heating << endl;
-        str << " eps_soft = " << eps_soft << endl;
-        str << " gamma = " << gamma << endl;
         //==============================================================================
         str << " include Atomic Source term= " << include_Atomic_Source_term << endl;
         str << " nptsx= " << nptsx << " nShells= " << nShells << endl;
@@ -211,12 +206,11 @@ struct initial_def_PDE_vars
         //==============================================================================
         str << " include photon injection from decay = " << include_photon_injection_decay << endl;
         str << " photon injection HFdens = " << HFdens << endl;
-        str << " f_dec = " << f_dec << " x_dec = " << x_dec << " eps = " << eps << endl;
-        str << " DN_N_dec = " << DN_N << " Drho_rho_dec = " << Drho_rho << endl;
-        str << " Gamma_dec = " << Gamma_dec << " sig_dec = " << sig_dec << endl;
-        str << " pi_energy_norm = " << pi_energy_norm << " pi_stim = " << pi_stim << endl;
+        str << " pi_energy_norm = " << pi_energy_norm << endl;
         //==============================================================================
-        CSpars.create_sstring(str);
+        PIpars.create_sstring_input(str);
+        SEpars.create_sstring_input(str);
+        CSpars.create_sstring_input(str);
         //==============================================================================
         str << endl;
     }
@@ -243,11 +237,8 @@ struct derived_def_PDE_vars
     // derived parameters for decaying particle photon injection
     double t_cosmic_in;   // cosmic time at starting redshift
     double t_cosmic_end;  // cosmic time at ending redshift
-    double x_crit;        // critical frequency for following injection with PDE
-    double z_crit;        // redshift at which x_dec_max == x_crit
-    double finj, f_dm;
+    double finj, f_dm;    // finj from photon number injection; f_dm == dark matter fraction
     double Dlnrho_finj1;  // Drho/rho|tot computed with solve energetics and finj=1
-    double Gamma_norm;    // soft photon integral norm factor
 
     // for large distortion cases
     int mem_DH_H, mem_tz; // spline interpolation memory index (if set)
@@ -263,12 +254,9 @@ struct derived_def_PDE_vars
         sig_h=t_h=dz_h=0.0;
         t_X=Gamma_X=0.0;
         Drho_rho_inj=sig_inj=0.0;
-        t_cosmic_in=0.0;
-        t_cosmic_end=0.0;
-        x_crit=1.0e-4;
+        t_cosmic_in=t_cosmic_end=0.0;
         finj=f_dm=0.0;
         Dlnrho_finj1=1.0;
-        Gamma_norm=1.0;
         mem_DH_H=mem_tz=-19;
         zu=zl=-1.0;
     }
@@ -286,8 +274,7 @@ struct derived_def_PDE_vars
         str << " ending cosmic time = " << t_cosmic_end << endl;
         str << " finj = " << finj << " f_dm = " << f_dm << endl;
         str << " Dlnrho_finj1 = " << Dlnrho_finj1 << endl;
-        str << " Gamma_norm = " << Gamma_norm << endl;
-        str << " x_crit= " << x_crit << " z_crit= " << z_crit << endl;
+        //============================================================================
         RF_Settings.create_sstring(str);
         str << endl;
     }
@@ -763,9 +750,6 @@ namespace add_Lyc_absorption_functions
 }
 
 void output_Lyc_info(ofstream &file, double z, const vars_PDE_def &V);
-
-// decay times with stimulated terms
-double t_dec_stim(double z, double xinj0, Cosmos &cosm);
 
 //==================================================================================================
 //

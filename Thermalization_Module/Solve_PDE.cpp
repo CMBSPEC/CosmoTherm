@@ -510,13 +510,6 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
                                   vector<Results_Data> &results)
 {
     //==============================================================================================
-    // special function outputs if wanted...
-    //==============================================================================================
-    //string pa=inp_SPDE.path, add=".dat";
-    //output_special_functions(cosm, pa, add);  // [JC: defined in "./Solve_PDE_outputs.cpp"]
-    //output_t_stim("./", cosm);                // stimulated decay lifetime relation [JC]
-
-    //==============================================================================================
     // locally used variables (for conveniences)
     //==============================================================================================
     initial_def_PDE_vars inp_dPDE=inp_SPDE.def_PDE_vars;
@@ -530,6 +523,13 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     //----------------------------------------------------------------------------------------------
     inputs_def_PDE startup;
     startup.initial=inp_dPDE;
+
+    //==============================================================================================
+    // special function outputs if wanted...
+    //==============================================================================================
+    //string pa=inp_SPDE.path, add=".dat";
+    //output_special_functions(cosm, pa, add);   // defined in "./Solve_PDE_outputs.cpp" [JC]
+    //output_t_stim("./", inp_dPDE, cosm);       // stimulated decay lifetime relation [JC]
 
     //==============================================================================================
     // control of output
@@ -558,8 +558,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     if(hmode==0 && inp_dPDE.include_Hubble) exten=".cooling";
     else if(hmode==1) exten+=".annihilation";
     else if(hmode==2) exten+=".decay";
-    else if(hmode==3 && inp_dPDE.variable=="time") exten+=".delta-t";
-    else if(hmode==3 && inp_dPDE.variable=="redshift") exten+=".delta-z";
+    else if(hmode==3 && inp_dPDE.variable_h=="time") exten+=".delta-t";
+    else if(hmode==3 && inp_dPDE.variable_h=="redshift") exten+=".delta-z";
     else if(hmode==4 && inp_dPDE.treatment=="CKS") exten+=".acoustic-CKS";
     else if(hmode==4 && inp_dPDE.treatment=="Hu") exten+=".acoustic-Hu";
     else if(hmode==5) exten+=".loaded";

@@ -68,6 +68,10 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
     initial_def_PDE_vars &inpI=startup.initial;
     int heating_mode=inpI.heating_mode;
 
+    // some useful general information
+    startup.derived.t_cosmic_in=cosm.t(zs);
+    startup.derived.t_cosmic_end=cosm.t(ze);
+
     //==============================================================================================
     // computing derived parameters (as required) and converting variables
     //==============================================================================================
@@ -94,13 +98,13 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
     //----------------------------------------------------------------------------------------------
     // delta-function energy injection cases in time or redshift
     //----------------------------------------------------------------------------------------------
-    else if(heating_mode==3 && inpI.variable=="time")
+    else if(heating_mode==3 && inpI.variable_h=="time")
     {
         startup.derived.t_h=cosm.t(inpI.z_h);
         startup.derived.sig_h=0.025*startup.derived.t_h;
         startup.derived.dz_h=fabs(sqrt(2.4e+19/(startup.derived.t_h-startup.derived.sig_h))-inpI.z_h);
     }
-    else if(heating_mode==3 && inpI.variable=="redshift")
+    else if(heating_mode==3 && inpI.variable_h=="redshift")
     {
         startup.derived.t_h=cosm.t(inpI.z_h);
         startup.derived.sig_h=0.001*inpI.z_h;
@@ -142,19 +146,17 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
     //----------------------------------------------------------------------------------------------
     if(heating_mode==8)
     {
+        double Ir=cosm.Drho_rho_dec_int(inpI.SEpars.Gamma_inj, ze);
+        
+        inpI.SEpars.set_params(Ir);
+        
+        // copy some of the parameters
+        inpI.xinj=inpI.SEpars.xinj;
+        inpI.Drho_rho=inpI.SEpars.Drho_rho;
         Drho_rho=inpI.Drho_rho;
-
-        double G2 = G21_Int_pl, G3 = G31_Int_pl;
-        double xinj0=startup.initial.xinj;
-        double Gamma_dec=startup.initial.Gamma_dec;
-        // total integral over redshift function Ir == int Gamma exp(-Gamma t) dt
-        double Ir=cosm.Drho_rho_dec_int(Gamma_dec, ze);
-
-        startup.derived.Gamma_norm = Gamma_JC(4.0-startup.initial.gamma);
-        startup.derived.finj = Drho_rho/(xinj0*Ir);
-
-        //TODO: Sandeep: is this used? need to fix to correct values...
-        startup.derived.f_dm=startup.derived.finj*xinj0 /( G3/G2*cosm.Get_O_DM()/cosm.Get_O_g() );
+        //
+        startup.derived.finj=inpI.SEpars.finj_N;
+        startup.derived.f_dm=inpI.SEpars.finj_E*inpI.SEpars.xinj * cosm.Get_O_DM()/cosm.Get_O_g();
     }
 
     //----------------------------------------------------------------------------------------------
@@ -168,75 +170,60 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
     if(startup.initial.include_photon_injection_decay)
     {
         double G2 = G21_Int_pl, G3 = G31_Int_pl;
-        double xinj0=startup.initial.x_dec;
+        double x_dec    =inpI.PIpars.x_dec;
+        double Gamma_dec=inpI.PIpars.Gamma_dec;
 
-        startup.derived.t_cosmic_in=cosm.t(zs);
-        startup.derived.t_cosmic_end=cosm.t(ze);
-
-        // for very low frequency injection use effective heating until recombination
-        startup.derived.x_crit=xmin*3.0;
-        //startup.derived.z_crit=max(1.0e+3, xinj0/startup.derived.x_crit-1.0);
-        startup.derived.z_crit=xinj0/startup.derived.x_crit-1.0;
-
-        // set normalization of injection profile using f_dec or DN_N
-        startup.derived.finj=startup.initial.f_dec;
-        //startup.derived.finj=G3/G2*cosm.Get_O_DM()/cosm.Get_O_g()*startup.initial.f_dec/xinj0;
-
-        if(startup.derived.finj==0.0)
+        inpI.PIpars.set_params(xmin);
+        
+        //------------------------------------------------------------------------------------------
+        // set normalization of injection profile using f_dec or DN_N or Drho_rho
+        //------------------------------------------------------------------------------------------
+        if(inpI.PIpars.f_dec==0.0)
         {
-            double Gamma_dec=startup.initial.Gamma_dec;
-            if(startup.initial.DN_N!=0.0)
+            if(inpI.PIpars.DN_N!=0.0)
             {
-                double delta_t_tot = abs(startup.derived.t_cosmic_end-startup.derived.t_cosmic_in);
-                startup.derived.finj=startup.initial.DN_N/one_minus_exp_mx(Gamma_dec*delta_t_tot);
+                double Dt_tot = abs(startup.derived.t_cosmic_end-startup.derived.t_cosmic_in);
+                inpI.PIpars.f_dec=inpI.PIpars.DN_N/one_minus_exp_mx(Gamma_dec*Dt_tot);
             }
-            else if(startup.initial.Drho_rho!=0.0)
+            else if(inpI.PIpars.Drho_rho!=0.0)
             {
-                double Drho_rho = startup.initial.Drho_rho;
+                double Drho_rho_loc = inpI.PIpars.Drho_rho;
 
                 //Guess for finj using various normalization conditions on Drho/rho_tot
                 if (startup.initial.pi_energy_norm == 0) // Boris Bolliet convention
                 {
-                    double Mpc_over_km = 3.08567782e19;
-                    double Gamma_70 = Gamma_dec*Mpc_over_km/70.;
-                    double h_70 = cosm.Get_h100()*(100./70.);
-                    double barI = cosm.PI_barI_int(Gamma_dec,zs,ze);
-
-                    startup.derived.finj = G3/G2*Drho_rho/(xinj0*barI)*h_70/Gamma_70;
+                    double Ir=cosm.Drho_rho_dec_int(Gamma_dec, zs, ze);
+                    
+                    inpI.PIpars.f_dec=G3/G2*Drho_rho_loc/(x_dec*Ir);
                 }
                 else if (startup.initial.pi_energy_norm == 1) // JC
                 {
                     double zCMB;
-                    if(xinj0<startup.derived.x_crit) zCMB=1.0e+3;
-                    //else zCMB=(xinj0<=100.0 ? 0.0 : min(800.0, xinj0/100.0));
-                    else zCMB=(xinj0<=100.0 ? 0.0 : min(10.0, xinj0/100.0));
-                    double Ir=cosm.Drho_rho_dec_int(Gamma_dec, zCMB); // late injection hardly reaches CMB
+                    if(x_dec<startup.initial.PIpars.x_crit) zCMB=1.0e+3;
+                    //else zCMB=(x_dec<=100.0 ? 0.0 : min(800.0, x_dec/100.0));
+                    else zCMB=(x_dec<=100.0 ? 0.0 : min(10.0, x_dec/100.0));
+                    
+                    double Ir=cosm.Drho_rho_dec_int(Gamma_dec, zCMB);
+                    // late injection hardly reaches CMB
 
-                    startup.derived.finj = G3/G2*Drho_rho/(xinj0*Ir);
+                    inpI.PIpars.f_dec=G3/G2*Drho_rho_loc/(x_dec*Ir);
                 }
                 else if(startup.initial.pi_energy_norm == 2 && startup.derived.Dlnrho_finj1!=0.0)
                 {
-                    startup.derived.finj = Drho_rho/startup.derived.Dlnrho_finj1;
-//
-//                    cout << startup.derived.finj << " " << startup.derived.Dlnrho_finj1 << endl;
-//
-//                    double Mpc_over_km = 3.08567782e19;
-//                    double Gamma_70 = Gamma_dec*Mpc_over_km/70.;
-//                    double h_70 = cosm.Get_h100()*(100./70.);
-//                    double barI = cosm.PI_barI_int(Gamma_dec,zs,ze);
-//
-//                    cout << G3/G2*Drho_rho/(xinj0*barI)*h_70/Gamma_70 << endl;
-//
-//                    double Ir=cosm.Drho_rho_dec_int(Gamma_dec, ze);
-//                    cout << G3/G2*Drho_rho/(xinj0*Ir) << endl;
+                    inpI.PIpars.f_dec=Drho_rho_loc/startup.derived.Dlnrho_finj1;
                 }
                 else throw_error("compute_derived_vars_and_update_settings", "norm wrong", 3);
             }
-            else throw_error("compute_derived_vars_and_update_settings", " no injection rate set", 1);
+            else throw_error("compute_derived_vars_and_update_settings", "no injection rate set", 1);
         }
 
+        // copy some of the parameters
+        inpI.xinj=inpI.PIpars.x_dec;
+        inpI.Drho_rho=inpI.PIpars.Drho_rho;
+        Drho_rho=inpI.Drho_rho;
         // set f_dm from f_inj
-        startup.derived.f_dm=startup.derived.finj*xinj0 /( G3/G2*cosm.Get_O_DM()/cosm.Get_O_g() );
+        startup.derived.finj=inpI.PIpars.f_dec;
+        startup.derived.f_dm=startup.derived.finj*x_dec/( G3/G2*cosm.Get_O_DM()/cosm.Get_O_g() );
     }
 
     //==============================================================================================

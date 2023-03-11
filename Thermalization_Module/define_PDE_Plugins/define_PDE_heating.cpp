@@ -132,10 +132,10 @@ double dDrho_rho_dz_int(double logzp1, void *p)
         Q_dot+=gh*q_dot_decay(DEF.cosm->t(z), NH, inpI.f_X, inpD.Gamma_X);
 
     //===========================================================================================================
-    else if(inpI.heating_mode==3 && inpI.variable=="time")
+    else if(inpI.heating_mode==3 && inpI.variable_h=="time")
         Q_dot+=gh*q_dot_delta_t(DEF.cosm->t(z), inpI.f_h, inpD.t_h, inpD.sig_h, rg);
 
-    else if(inpI.heating_mode==3 && inpI.variable=="redshift")
+    else if(inpI.heating_mode==3 && inpI.variable_h=="redshift")
         Q_dot+=gh*q_dot_delta_z(z, inpI.f_h, inpI.z_h, inpD.sig_h, Hz, rg);
 
     //===========================================================================================================
@@ -273,10 +273,10 @@ double compute_heating_term(double z, const vars_PDE_def &DEF, double CV, double
         Q_dot=gh*q_dot_decay(DEF.t_cos, DEF.NH, inpI.f_X, inpD.Gamma_X);
 
     //===========================================================================================================
-    else if(inpI.heating_mode==3 && inpI.variable=="time")
+    else if(inpI.heating_mode==3 && inpI.variable_h=="time")
         Q_dot=gh*q_dot_delta_t(DEF.t_cos, inpI.f_h, inpD.t_h, inpD.sig_h, rg);
 
-    else if(inpI.heating_mode==3 && inpI.variable=="redshift")
+    else if(inpI.heating_mode==3 && inpI.variable_h=="redshift")
         Q_dot=gh*q_dot_delta_z(z, inpI.f_h, inpI.z_h, inpD.sig_h, DEF.Hz, rg);
 
     //===========================================================================================================

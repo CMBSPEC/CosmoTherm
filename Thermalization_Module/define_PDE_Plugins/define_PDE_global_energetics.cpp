@@ -24,31 +24,13 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col, void *p)
     double rho_g=compute_rho_g(DEF.Tg)+Drho_g;
     double dz_dt=-DEF.Hz*(1.0+zn);
 
-    // TODO: remove
-    // Third argument here is ymin = omega / omega_c. Not sure what good value to use
-    //cout << "Zeta_rho = " << DEF.inputs.derived.zeta_rho_CS << endl;
-    //cout << "Zeta_N = " << DEF.inputs.derived.zeta_N_CS << endl;
-    //cout << 1.0e+2*dimLess_compute_Drho_rho_cosmic_string(DEF, 1.0e+2, 1.0e-10) << endl;
-    //cout << 1.0e+3*dimLess_compute_Drho_rho_cosmic_string(DEF, 1.0e+3, 1.0e-10) << endl;
-    //cout << 1.0e+4*dimLess_compute_Drho_rho_cosmic_string(DEF, 1.0e+4, 1.0e-10) << endl;
-    //cout << 1.0e+5*dimLess_compute_Drho_rho_cosmic_string(DEF, 1.0e+5, 1.0e-10) << endl;
-    //cout << 1.0e+6*dimLess_compute_Drho_rho_cosmic_string(DEF, 1.0e+6, 1.0e-10) << endl;
-    //cout << "Number Densities" << endl;
-    //cout << 1.0e+2*dimLess_compute_DN_N_cosmic_string(DEF, 1.0e+2) << endl;
-    //cout << 1.0e+3*dimLess_compute_DN_N_cosmic_string(DEF, 1.0e+3) << endl;
-    //cout << 1.0e+4*dimLess_compute_DN_N_cosmic_string(DEF, 1.0e+4) << endl;
-    //cout << 1.0e+5*dimLess_compute_DN_N_cosmic_string(DEF, 1.0e+5) << endl;
-    //cout << 1.0e+6*dimLess_compute_DN_N_cosmic_string(DEF, 1.0e+6) << endl;
-
-    //exit(1);
-
     //==============================================================================================
     // parameters for decaying particle solutions with stimulated decay if activated [BB, JC]
     //==============================================================================================
-    double Gamma_X=DEF.inputs.initial.Gamma_dec;
-    double xav=DEF.inputs.initial.x_dec/(1.0+zn);
+    double Gamma_dec=DEF.inputs.initial.PIpars.Gamma_dec;
+    double xav=DEF.inputs.initial.PIpars.x_dec/(1.0+zn);
     double ninj=(xav==0.0 ? 0.0 : exp(-xav)/one_minus_exp_mx(xav)); // fixes nan in computation [JC]
-    double dlnrhofac=G21_Int_pl/G31_Int_pl * xav * Gamma_X/dz_dt * exp(-pow((1.0+zn)/1.98e+6, 2.5));
+    double dlnrhofac=G21_Int_pl/G31_Int_pl * xav * Gamma_dec/dz_dt * exp(-pow((1.0+zn)/1.98e+6, 2.5));
 
     if(col==-1)
     {
@@ -82,13 +64,13 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col, void *p)
         // decaying particle solutions (this is done at background level)
         //==========================================================================================
         // compute ln NX a^3 without and with CMB stimulated decay
-        f[3]=-Gamma_X/dz_dt;                 // standard free decay
-        f[4]=-Gamma_X/dz_dt*(1.0+2.0*ninj);  // including stimulated decay
+        f[3]=-Gamma_dec/dz_dt;                 // standard free decay
+        f[4]=-Gamma_dec/dz_dt*(1.0+2.0*ninj);  // including stimulated decay
 
         // compute total ln Drho a^4 for finj == 1
         f[5] = dlnrhofac;
         // stimulated terms or not
-        f[5]*= (DEF.inputs.initial.pi_stim ? (1.0+2.0*ninj) * exp(y[4]) : exp(y[3]));
+        f[5]*= (DEF.inputs.initial.PIpars.stim ? (1.0+2.0*ninj) * exp(y[4]) : exp(y[3]));
     }
     else
     {
@@ -132,7 +114,7 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col, void *p)
             // compute total ln Drho a^4 for finj == 1
             f[5] = dlnrhofac;
             // stimulated terms or not
-            f[5]*= (DEF.inputs.initial.pi_stim ? 0.0 : exp(y[3]));
+            f[5]*= (DEF.inputs.initial.PIpars.stim ? 0.0 : exp(y[3]));
         }
 
         else if(col==4)
@@ -140,7 +122,7 @@ void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col, void *p)
             // compute total ln Drho a^4 for finj == 1
             f[5] = dlnrhofac;
             // stimulated terms or not
-            f[5]*= (DEF.inputs.initial.pi_stim ? (1.0+2.0*ninj) * exp(y[4]) : 0.0);
+            f[5]*= (DEF.inputs.initial.PIpars.stim ? (1.0+2.0*ninj) * exp(y[4]) : 0.0);
         }
     }
 

@@ -159,12 +159,12 @@ string create_parameter_info(const inputs_def_PDE &settings, double T0)
     if(settings.initial.include_photon_injection_decay)
     {
         str << "########################################################################" << endl;
-        str << "# x_dec = " << settings.initial.x_dec << endl;
-        str << "# m_X = " << settings.initial.x_dec*2.0*const_kB/const_e*T0 << " eV" << endl;
-        str << "# Gamma_dec = " << settings.initial.Gamma_dec << endl;
-        str << "# f_dec = " << settings.derived.finj << endl;
+        str << "# x_dec = " << settings.initial.PIpars.x_dec << endl;
+        str << "# m_X = " << settings.initial.PIpars.x_dec*2.0*const_kB/const_e*T0 << " eV" << endl;
+        str << "# Gamma_dec = " << settings.initial.PIpars.Gamma_dec << endl;
+        str << "# f_dec = " << settings.initial.PIpars.f_dec << endl;
         str << "# f_dm = " << settings.derived.f_dm << endl;
-        str << "# stimulated decay = " << settings.initial.pi_stim << endl;
+        str << "# stimulated decay = " << settings.initial.PIpars.stim << endl;
         str << "########################################################################" << endl;
     }
 
@@ -1467,7 +1467,7 @@ void output_special_functions(Cosmos &cosm, string &path, string &addname)
 //==================================================================================================
 // critical
 //==================================================================================================
-void output_t_stim(string path, Cosmos &cosm)
+void output_t_stim(string path, initial_def_PDE_vars &inpI, Cosmos &cosm)
 {
     string fname=path+"./t_stim.dat";
     ofstream ofile(fname.c_str());
@@ -1480,7 +1480,8 @@ void output_t_stim(string path, Cosmos &cosm)
     {
         double x=xarr[i];
 
-        ofile << x << " " << 1.0/cosm.t(0.0) << " " << 1.0/t_dec_stim(0.0, x, cosm)
+        ofile << x << " " << 1.0/cosm.t(0.0)
+                   << " " << 1.0/inpI.PIpars.t_dec_stim(0.0, cosm)
                    << " " << cosm.H(0)*x/7.0 << endl;
     }
 

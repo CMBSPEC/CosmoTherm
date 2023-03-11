@@ -39,7 +39,7 @@ void vars_PDE_def::update_densities(double z, double XHIv, double XHeIv, double 
     dyg_dlnz =const_kb_mec2*cosm->TCMB(z)*dtau_C_dt/Hz;
 
     // for decay with stimulated terms
-    if(inputs.initial.pi_stim) t_dec = t_dec_stim(z, inputs.initial.x_dec, *cosm);
+    if(inputs.initial.PIpars.stim) t_dec = inputs.initial.PIpars.t_dec_stim(z, *cosm);
     else t_dec = t_cos;
     
     //this->show();

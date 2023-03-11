@@ -87,25 +87,24 @@ void set_startup_data(Parameters_from_initfile &inp, Cosmos &cos, int wait)
 
     set_cosmology(vars_C, cos, inp.verbosity);
 
-    //==============================================================================================
-    // TODO: can probably be dealt with as derived parameters...
     //----------------------------------------------------------------------------------------------
     // set proper upper frequency once cosmology object is initialized
     //==============================================================================================
     if(inp.SPDE_pars.def_PDE_vars.include_photon_injection_decay)
     {
+        Photon_Injection_pars PIpars=inp.SPDE_pars.def_PDE_vars.PIpars;
         //------------------------------------------------------------------------------------------
         double Dlnx_tot=log(inp.SPDE_pars.xmax/inp.SPDE_pars.xmin);
         // zend here is the end of injection estimated as exp(-GX t ) ~ exp(-10)
-        double zend=max(inp.SPDE_pars.ze, cos.t_to_z(10.0/inp.SPDE_pars.def_PDE_vars.Gamma_dec));
-        inp.SPDE_pars.xmax=max(150.0, inp.SPDE_pars.def_PDE_vars.x_dec/(1.0+zend));
+        double zend=max(inp.SPDE_pars.ze, cos.t_to_z(10.0/PIpars.Gamma_dec));
+        inp.SPDE_pars.xmax=max(150.0, PIpars.x_dec/(1.0+zend));
 
         //------------------------------------------------------------------------------------------
         // minimal frequency
         //------------------------------------------------------------------------------------------
         double xmin_s=inp.SPDE_pars.xmin;
         //double xdec_thick=inp.SPDE_pars.def_PDE_vars.x_dec/(1300.0)/3.0;
-        double xdec_thick=max(1.0e-9, inp.SPDE_pars.def_PDE_vars.x_dec/1000.0/3.0);
+        double xdec_thick=max(1.0e-9, PIpars.x_dec/1000.0/3.0);
         inp.SPDE_pars.xmin=(inp.SPDE_pars.ze<1000.0 ? min(xmin_s, xdec_thick) : xmin_s);
         // add extra points
         inp.SPDE_pars.npts+=(int)(log(xmin_s/inp.SPDE_pars.xmin)*inp.SPDE_pars.npts/Dlnx_tot);
@@ -181,8 +180,8 @@ void set_startup_data(Parameters_from_initfile &inp, Cosmos &cos, int wait)
         {
             cout << " Quasi-instantaneous heating";
 
-            if(dPDE.variable=="time") cout << " in time." << endl;
-            else if(dPDE.variable=="redshift") cout << " in redshift." << endl;
+            if(dPDE.variable_h=="time") cout << " in time." << endl;
+            else if(dPDE.variable_h=="redshift") cout << " in redshift." << endl;
             else throw_error("set_startup_data", "delta variable not allowed", 1);
 
             cout << " Injection occurs at z_h = " << dPDE.z_h << endl;
@@ -212,21 +211,11 @@ void set_startup_data(Parameters_from_initfile &inp, Cosmos &cos, int wait)
                  << " xinj = " << dPDE.xinj << endl;
             cout << " and DN/N_inj = " << dPDE.DN_N << endl;
         }
-        else if(dPDE.heating_mode==8)
-        {
-            cout << " soft emission + heating setup with" << endl;
-            cout << " xinj = " << dPDE.xinj << endl;
-            cout << " Drho/rho = " << dPDE.Drho_rho << endl;
-            cout << " Gamma_dec= "  << dPDE.Gamma_dec << endl;
-            cout << " eps_soft= " << dPDE.eps_soft << endl;
-            cout << " gamma= " << dPDE.gamma << endl;
-        }
+        else if(dPDE.heating_mode==8) dPDE.SEpars.show_input();
+        
+        else if(dPDE.heating_mode==9) dPDE.CSpars.show_input();
 
-        if(dPDE.include_photon_injection_decay)
-        {
-            cout << " Continuous Photon injection problem"
-                 << " x_dec = " << dPDE.x_dec << endl;
-        }
+        if(dPDE.include_photon_injection_decay) dPDE.PIpars.show_input();
     }
 
     //JDMOD: Added 21cm modeling output
@@ -579,7 +568,7 @@ void read_startup_data_parser(string filename, Parameters_from_initfile &inp)
             if(found) inp.SPDE_pars.def_PDE_vars.z_h=dval;
 
             parser_read(pfc, "delta: variable", sval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.variable=sval;
+            if(found) inp.SPDE_pars.def_PDE_vars.variable_h=sval;
         }
 
         //-----------------------------------------------------------------------------------------
@@ -639,24 +628,24 @@ void read_startup_data_parser(string filename, Parameters_from_initfile &inp)
         if(inp.SPDE_pars.def_PDE_vars.heating_mode==8)
         {
             parser_read(pfc, "soft emission: cutoff frequency xinj0", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.xinj=dval;
+            if(found) inp.SPDE_pars.def_PDE_vars.SEpars.xinj=dval;
 
             parser_read(pfc, "soft emission: Drho_rho", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.Drho_rho=dval;
+            if(found) inp.SPDE_pars.def_PDE_vars.SEpars.Drho_rho=dval;
 
-            parser_read(pfc, "soft emission: Gamma_dec", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.Gamma_dec=dval;
+            parser_read(pfc, "soft emission: Gamma_inj", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.SEpars.Gamma_inj=dval;
 
             parser_read(pfc, "soft emission: eps_soft", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.eps_soft=dval;
+            if(found) inp.SPDE_pars.def_PDE_vars.SEpars.eps_soft=dval;
 
             parser_read(pfc, "soft emission: gamma", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.gamma=dval;
+            if(found) inp.SPDE_pars.def_PDE_vars.SEpars.gamma=dval;
 
             parser_read(pfc, "soft emission: ion-exc-heat", ival, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.ion_exc_heat=ival;
+            if(found) inp.SPDE_pars.def_PDE_vars.SEpars.ion_exc_heat=ival;
 
-            if(inp.SPDE_pars.def_PDE_vars.gamma>=4.0)
+            if(inp.SPDE_pars.def_PDE_vars.SEpars.gamma>=4.0)
                 throw_error("read_startup_data_parser", "soft emission gamma > 4", 1);
         }
 
@@ -721,43 +710,40 @@ void read_startup_data_parser(string filename, Parameters_from_initfile &inp)
     if(inp.SPDE_pars.def_PDE_vars.include_photon_injection_decay)
     {
         parser_read(pfc, "photon injection: f_dec", dval, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.f_dec=dval;
+        if(found) inp.SPDE_pars.def_PDE_vars.PIpars.f_dec=dval;
 
-        if(inp.SPDE_pars.def_PDE_vars.f_dec==0.0)
+        if(inp.SPDE_pars.def_PDE_vars.PIpars.f_dec==0.0)
         {
             parser_read(pfc, "photon injection: DN_N_dec", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.DN_N=dval;
+            if(found) inp.SPDE_pars.def_PDE_vars.PIpars.DN_N=dval;
 
-            if(inp.SPDE_pars.def_PDE_vars.DN_N==0.0)
+            if(inp.SPDE_pars.def_PDE_vars.PIpars.DN_N==0.0)
             {
                 parser_read(pfc, "photon injection: Drho_rho_dec", dval, found, show_params);
-                if(found) inp.SPDE_pars.def_PDE_vars.Drho_rho=dval;
+                if(found) inp.SPDE_pars.def_PDE_vars.PIpars.Drho_rho=dval;
             }
         }
 
         parser_read(pfc, "photon injection: x_dec", dval, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.x_dec=dval;
+        if(found) inp.SPDE_pars.def_PDE_vars.PIpars.x_dec=dval;
 
         parser_read(pfc, "photon injection: mX_dec_in_eV", dval, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.x_dec=dval/(2.0*inp.cosm_pars.T0*const_kB/const_e);
+        if(found) inp.SPDE_pars.def_PDE_vars.PIpars.x_dec=dval/(2.0*inp.cosm_pars.T0*const_kB/const_e);
 
         parser_read(pfc, "photon injection: Gamma_dec", dval, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.Gamma_dec=dval;
+        if(found) inp.SPDE_pars.def_PDE_vars.PIpars.Gamma_dec=dval;
 
         parser_read(pfc, "photon injection: sig_dec", dval, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.sig_dec=dval;
+        if(found) inp.SPDE_pars.def_PDE_vars.PIpars.sig_dec=dval;
 
         parser_read(pfc, "photon injection: HFdens", ival, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.HFdens=ival;
-
-        parser_read(pfc, "photon injection: eps_dec", dval, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.eps=dval;
 
         parser_read(pfc, "photon injection: energy norm", ival, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.pi_energy_norm=ival;
 
         parser_read(pfc, "photon injection: stimulated", ival, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.pi_stim=(bool)ival;
+        if(found) inp.SPDE_pars.def_PDE_vars.PIpars.stim=(bool)ival;
     }
 
     //==============================================================================================

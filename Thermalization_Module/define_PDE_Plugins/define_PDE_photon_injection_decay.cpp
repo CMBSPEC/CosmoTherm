@@ -10,22 +10,74 @@
 // first implementation: April 2018
 //
 //==================================================================================================
-void add_photon_injection_decaying_particle(double z,
-                                            const vars_PDE_def &V,
-                                            vector<double> &Di)
+void Photon_Injection_pars::set_params(double xmin)
 {
-    double xav = V.inputs.initial.x_dec/(1.0+z);
-    double z_crit=V.inputs.derived.z_crit; // switched from heating to real injection at z<zcrit
-    double sig_dec=V.inputs.initial.sig_dec;
+    if(Drho_rho==0.0)
+        throw_error("Photon_Injection_pars::set_params", "first set inputs", 1);
+
+    // for very low frequency injection use effective heating until recombination
+    x_crit=xmin*3.0;
+    //z_crit=max(1.0e+3, x_dec/x_crit-1.0);
+    z_crit=x_dec/x_crit-1.0;
+}
+
+void Photon_Injection_pars::set_params(double f_dec, double DN_N, double Drho_rho,
+                                       double x_dec, double Gamma_dec, double sig_dec,
+                                       bool stim, double xmin)
+{
+    this->f_dec=f_dec;
+    this->DN_N=DN_N;
+    this->Drho_rho=Drho_rho;
+    this->x_dec=x_dec;
+    this->Gamma_dec=Gamma_dec;
+    this->sig_dec=sig_dec;
+    this->stim=stim;
+
+    set_params(xmin);
+}
+
+//==================================================================================================
+// enhanced time integral with stimulated terms
+//==================================================================================================
+struct t_dec_data
+{
+    Cosmos *c;
+    double x_dec;
+};
+
+double dt_dec_stim_dlnz(double lnz, void *p)
+{
+    t_dec_data *d=(t_dec_data *)p;
+
+    double z=exp(lnz)-1.0;
+    double xav=d->x_dec/(1.0+z);
+    double ninj=exp(-xav)/one_minus_exp_mx(xav);
+
+    return -(1.0+z)*d->c->dt_dz(z)*(1.0+2.0*ninj);
+}
+
+double Photon_Injection_pars::t_dec_stim(double z, Cosmos &cosm)
+{
+    double epsInt=1.0e-7, epsabs=0.0, a=log(z+1.0), b=log(1.0e+16);
+    t_dec_data p={&cosm, x_dec};
+    return Integrate_using_Patterson_adaptive(a, b, epsInt, epsabs, dt_dec_stim_dlnz, &p);
+}
+
+//==================================================================================================
+void add_photon_injection_decaying_particle(double z, const vars_PDE_def &V, vector<double> &Di)
+{
+    Photon_Injection_pars PIpars=V.inputs.initial.PIpars;
+    double xav = PIpars.x_dec/(1.0+z);
+    double z_crit=PIpars.z_crit; // switched from heating to real injection at z<zcrit
+    double sig_dec=PIpars.sig_dec;
 
     // no photon injections while xav < x_crit (1-5 sigma) [should be tiny before that anyways]
-    if(xav<=V.inputs.derived.x_crit*(1.0-5.0*sig_dec)) return;
+    if(xav<=PIpars.x_crit*(1.0-5.0*sig_dec)) return;
 
-    double Gamma_dec=V.inputs.initial.Gamma_dec;
-    double f_stim=(V.inputs.initial.pi_stim ? 1.0+2.0*exp(-xav)/one_minus_exp_mx(xav) : 1.0);
-    double f_dec=f_stim * V.inputs.derived.finj * tanh_switch(z, z_crit, 0.5*sig_dec*(1.0+z_crit));
+    double Gamma_dec=PIpars.Gamma_dec;
+    double f_stim=(PIpars.stim ? 1.0+2.0*exp(-xav)/one_minus_exp_mx(xav) : 1.0);
+    double f_dec=f_stim * PIpars.f_dec * tanh_switch(z, z_crit, 0.5*sig_dec*(1.0+z_crit));
     double Ainj= V.dt_dz * f_dec * Gamma_dec * exp(-Gamma_dec*V.t_dec) * G21_Int_pl;
-    double eps = V.inputs.initial.eps;
 
 #ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)
@@ -33,11 +85,179 @@ void add_photon_injection_decaying_particle(double z,
     for(int k=0; k<V.nx; k++)
     {
         double x=V.x[k];
-        Di[k] += Ainj * Gaussian(x, xav, sig_dec*xav)/pow(x, 2) * (1.0-eps);
-        Di[k] += Ainj * eps * exp(-x/xav)/ pow(x, 3);
+        Di[k] += Ainj * Gaussian(x, xav, sig_dec*xav)/pow(x, 2);
     }
 
     return;
+}
+
+//==================================================================================================
+// this term should vanish when the injection is well inside the frequency domain that is followed.
+// At x<x_crit, simple heating is added.
+//==================================================================================================
+double compute_heating_term_photon_inj_dec_Drho_rho_g_dt(double z, const vars_PDE_def &V)
+{
+    Photon_Injection_pars PIpars=V.inputs.initial.PIpars;
+    double xav=PIpars.x_dec/(1.0+z);
+    double z_crit=PIpars.z_crit; // switched from heating to real injection at z<zcrit
+    double sig_dec=PIpars.sig_dec;
+
+    // no heating when xav > x_crit (1+5 sigma) [should be tiny by then anyways]
+    if(xav>=PIpars.x_crit*(1.0+5.0*sig_dec)) return 0.0;
+
+    double Gamma_dec=PIpars.Gamma_dec;
+    double f_stim=(PIpars.stim ? 1.0+2.0*exp(-xav)/one_minus_exp_mx(xav) : 1.0);
+    double f_dec=f_stim * PIpars.f_dec * ( 1.0-tanh_switch(z, z_crit, 0.5*sig_dec*(1.0+z_crit)) );
+
+    // analytic integral Drho/rho for Gaussian case
+    double Drho_rho_g_dt = f_dec * Gamma_dec * exp(-Gamma_dec*V.t_dec) * xav * G21_Int_pl/G31_Int_pl;
+
+    return Drho_rho_g_dt;
+}
+
+//==================================================================================================
+//
+// soft emission spectrum from decay (heating mode=8)
+//
+//==================================================================================================
+void Soft_Photon_Injection_pars::set_params(double Ir)
+{
+    if(Gamma_inj==0.0 || Drho_rho==0.0 || xinj==0.0)
+        throw_error("Soft_Photon_Injection_pars::set_params", "first set inputs", 1);
+    
+    if(gamma>=4.0)
+        throw_error("Soft_Photon_Injection_pars::set_params", "soft emission gamma > 4", 1);
+
+    Gamma_norm = Gamma_JC(4.0-gamma);
+    
+    // total integral over redshift function Ir == int Gamma exp(-Gamma t) dt
+    finj_E = Drho_rho/(xinj*Ir);
+    finj_N = finj_E * G31_Int_pl/G21_Int_pl;
+}
+
+void Soft_Photon_Injection_pars::set_params(double Drho_rho, double xinj, double Gamma_inj,
+                                            double eps_soft, double gamma,
+                                            bool ion_exc_heat, double Ir)
+{
+    this->Drho_rho=Drho_rho;
+    this->xinj=xinj;
+    this->Gamma_inj=Gamma_inj;
+    this->eps_soft=eps_soft;
+    this->gamma=gamma;
+    this->ion_exc_heat=ion_exc_heat;
+ 
+    set_params(Ir);
+}
+
+//==================================================================================================
+void add_soft_photon_emission_decay(double z, const vars_PDE_def &V, vector<double> &Di)
+{
+    // injection for emission spectrum dn/dt ~ exp(-x/xav) / x^gamma [JC]
+    Soft_Photon_Injection_pars SEpars=V.inputs.initial.SEpars;
+    double xav = SEpars.xinj/(1.0+z);
+    double Gamma_inj = SEpars.Gamma_inj;
+    double f = SEpars.finj_E * G31_Int_pl;
+    double eps_soft = SEpars.eps_soft;
+    double gamma = SEpars.gamma;
+    // and <E> = int x^3 * exp(-x/xav)/pow(x, gamma)/norm dx == 1
+    double norm = pow(xav, 4.0-gamma) * SEpars.Gamma_norm;
+    double Ainj = V.dt_dz * f * xav * Gamma_inj * exp(-Gamma_inj*V.t_dec);
+    
+#ifdef OPENMP_ACTIVATED_DEFPDE
+#pragma omp parallel for default(shared)
+#endif
+    for(int k=0; k<V.nx; k++)
+    {
+        // stop adding emission where the effective treatment is being done
+        if(SEpars.ion_exc_heat && V.x[k]>=10.2/V.cosm->Get_T_CMB_eV(z)) break;
+
+        double x=V.x[k];
+        Di[k]+= Ainj * eps_soft * exp(-x/xav)/pow(x, gamma)/norm;
+    }
+
+    return;
+}
+
+//==================================================================================================
+// Heating terms for soft emission + high energy spectrum
+//==================================================================================================
+double compute_soft_photon_heating_term_Drho_rho_g_dt_tot(double z, const vars_PDE_def &V)
+{
+    Soft_Photon_Injection_pars SEpars=V.inputs.initial.SEpars;
+    double xav = SEpars.xinj/(1.0+z);
+    double Gamma_inj = SEpars.Gamma_inj;
+    double finj = SEpars.finj_E;
+
+    // analytic integral Drho/rho
+    return finj * xav * Gamma_inj * exp(-Gamma_inj*V.t_dec);
+}
+
+double compute_soft_photon_heating_term_Drho_rho_g_dt(double z, const vars_PDE_def &V)
+{
+    double Drho_rho_g_dt_tot=compute_soft_photon_heating_term_Drho_rho_g_dt_tot(z, V);
+    
+    // this is call without any setup yet --> full heating requested
+    if(V.x.size()==0) return Drho_rho_g_dt_tot;
+    
+    Soft_Photon_Injection_pars SEpars=V.inputs.initial.SEpars;
+    double xav = SEpars.xinj/(1.0+z);
+    double eps_soft = SEpars.eps_soft;
+    double gamma = SEpars.gamma;
+    double TCMB_eV = V.cosm->Get_T_CMB_eV(z);
+    double xLya=10.2/TCMB_eV, xmax=V.x.back();
+    double frac_hard, frac_soft;
+
+    // analytic integral Drho/rho hard line part
+    if(SEpars.ion_exc_heat && xav>=xLya) frac_hard = 0.0;
+    else frac_hard = 1.0-eps_soft;
+    
+    // add correction from low frequency tail at x < xmin << xLya
+    frac_soft = 1.0-Gamma_JC(4.0-gamma, V.x[0]/xav)/SEpars.Gamma_norm;
+
+    // treatment of part x > xmax [for ion_exc_heat=1 only up to 10.2 eV is integrated here]
+    if(SEpars.ion_exc_heat && xmax<xLya)
+        frac_soft+= ( Gamma_JC(4.0-gamma, xmax/xav)
+                     -Gamma_JC(4.0-gamma, xLya/xav) )/SEpars.Gamma_norm;
+
+    // just include all extra photons outside of domain (if any)
+    else frac_soft+= Gamma_JC(4.0-gamma, xmax/xav)/SEpars.Gamma_norm;
+    frac_soft*=eps_soft;
+    
+    //if(frac_soft>0.1) cout << " soft heating correction: " << frac_soft << endl;
+    
+    // total heating
+    return Drho_rho_g_dt_tot * (frac_hard+frac_soft);
+}
+
+//==================================================================================================
+// photons above 10.2 eV
+//==================================================================================================
+double compute_soft_photon_heating_term_Drho_rho_g_dt_high(double z, const vars_PDE_def &V)
+{
+    double Drho_rho_g_dt_tot=compute_soft_photon_heating_term_Drho_rho_g_dt_tot(z, V);
+
+    Soft_Photon_Injection_pars SEpars=V.inputs.initial.SEpars;
+    double xav = SEpars.xinj/(1.0+z);
+    double eps_soft = SEpars.eps_soft;
+    double gamma = SEpars.gamma;
+    double TCMB_eV = V.cosm->Get_T_CMB_eV(z);
+    double xLya=10.2/TCMB_eV;
+    double frac_hard, frac_soft;
+
+    // analytic integral Drho/rho hard line part
+    if(SEpars.ion_exc_heat && xav>=xLya) frac_hard = 1.0-eps_soft;
+    else frac_hard = 0.0;
+
+    // treatment of part x > xmax [for ion_exc_heat=1 only up to 10.2 eV is integrated here]
+    if(SEpars.ion_exc_heat)
+        frac_soft+= Gamma_JC(4.0-gamma, xLya/xav)/SEpars.Gamma_norm;
+
+    // just include all extra photons outside of domain (if any)
+    else frac_soft = 0.0;
+    frac_soft*=eps_soft;
+
+    // total heating
+    return Drho_rho_g_dt_tot * (frac_hard+frac_soft);
 }
 
 //==================================================================================================
@@ -64,170 +284,6 @@ void add_DC_photon_injection_decaying_particle(double z, vars_PDE_def &V,
     }
 
     return;
-}
-
-//==================================================================================================
-// this term should vanish when the injection is well inside the frequency domain that is followed.
-// At x<x_crit, simple heating is added.
-//==================================================================================================
-double compute_heating_term_photon_inj_dec_Drho_rho_g_dt(double z, const vars_PDE_def &V)
-{
-    double xav=V.inputs.initial.x_dec/(1.0+z);
-    double z_crit=V.inputs.derived.z_crit; // switched from heating to real injection at z<zcrit
-    double sig_dec=V.inputs.initial.sig_dec;
-
-    // no heating when xav > x_crit (1+5 sigma) [should be tiny by then anyways]
-    if(xav>=V.inputs.derived.x_crit*(1.0+5.0*sig_dec)) return 0.0;
-
-    double Gamma_dec=V.inputs.initial.Gamma_dec;
-    double f_stim=(V.inputs.initial.pi_stim ? 1.0+2.0*exp(-xav)/one_minus_exp_mx(xav) : 1.0);
-
-    double f_dec=f_stim * V.inputs.derived.finj * ( 1.0-tanh_switch(z, z_crit, 0.5*sig_dec*(1.0+z_crit)) );
-
-    // analytic integral Drho/rho for Gaussian case
-    double Drho_rho_g_dt = f_dec * Gamma_dec * exp(-Gamma_dec*V.t_dec) * xav * G21_Int_pl/G31_Int_pl;
-
-    return Drho_rho_g_dt;
-}
-
-//==================================================================================================
-// enhanced time integral with stimulated terms
-//==================================================================================================
-struct t_dec_data
-{
-    Cosmos *c;
-    double xinj0;
-};
-
-double dt_dec_stim_dlnz(double lnz, void *p)
-{
-    t_dec_data *d=(t_dec_data *)p;
-
-    double z=exp(lnz)-1.0;
-    double xav=d->xinj0/(1.0+z);
-    double ninj=exp(-xav)/one_minus_exp_mx(xav);
-
-    return -(1.0+z)*d->c->dt_dz(z)*(1.0+2.0*ninj);
-}
-
-double t_dec_stim(double z, double xinj0, Cosmos &cosm)
-{
-    double epsInt=1.0e-7, epsabs=0.0, a=log(z+1.0), b=log(1.0e+16);
-    t_dec_data p={&cosm, xinj0};
-    return Integrate_using_Patterson_adaptive(a, b, epsInt, epsabs, dt_dec_stim_dlnz, &p);
-}
-
-//==================================================================================================
-//
-// soft emission spectrum from decay (heating mode=8)
-//
-//==================================================================================================
-void add_soft_photon_emission_decay(double z, const vars_PDE_def &V, vector<double> &Di)
-{
-    // injection for emission spectrum dn/dt ~ exp(-x/xav) / x^gamma [JC]
-
-    double xav = V.inputs.initial.xinj/(1.0+z);
-    double Gamma_dec = V.inputs.initial.Gamma_dec;
-    double f_dec = V.inputs.derived.finj;
-    double eps_soft = V.inputs.initial.eps_soft;
-    double gamma = V.inputs.initial.gamma;
-    // and <E> = int x^3 * exp(-x/xav)/pow(x, gamma)/norm dx == 1
-    double norm = pow(xav, 4.0-gamma) * V.inputs.derived.Gamma_norm;
-    double Ainj = V.dt_dz * f_dec * xav * Gamma_dec * exp(-Gamma_dec*V.t_dec) * G31_Int_pl;
-    
-#ifdef OPENMP_ACTIVATED_DEFPDE
-#pragma omp parallel for default(shared)
-#endif
-    for(int k=0; k<V.nx; k++)
-    {
-        // stop adding emission where the effective treatment is being done
-        if(V.inputs.initial.ion_exc_heat &&
-           V.x[k]>=10.2/V.cosm->Get_T_CMB_eV(z)) break;
-
-        double x=V.x[k];
-        Di[k]+= Ainj * eps_soft * exp(-x/xav)/pow(x, gamma)/norm;
-    }
-
-    return;
-}
-
-//==================================================================================================
-// Heating terms for soft emission + high energy spectrum
-//==================================================================================================
-double compute_soft_photon_heating_term_Drho_rho_g_dt_tot(double z, const vars_PDE_def &V)
-{
-    double xav = V.inputs.initial.xinj/(1.0+z);
-    double Gamma_dec = V.inputs.initial.Gamma_dec;
-    double f_dec = V.inputs.derived.finj;
-
-    // analytic integral Drho/rho
-    return f_dec * xav * Gamma_dec * exp(-Gamma_dec*V.t_dec);
-}
-
-double compute_soft_photon_heating_term_Drho_rho_g_dt(double z, const vars_PDE_def &V)
-{
-    double Drho_rho_g_dt_tot=compute_soft_photon_heating_term_Drho_rho_g_dt_tot(z, V);
-    
-    // this is call without any setup yet --> full heating requested
-    if(V.x.size()==0) return Drho_rho_g_dt_tot;
-    
-    double xav = V.inputs.initial.xinj/(1.0+z);
-    double eps_soft = V.inputs.initial.eps_soft;
-    double gamma = V.inputs.initial.gamma;
-    double TCMB_eV = V.cosm->Get_T_CMB_eV(z);
-    double xLya=10.2/TCMB_eV, xmax=V.x.back();
-    double frac_hard, frac_soft;
-
-    // analytic integral Drho/rho hard line part
-    if(V.inputs.initial.ion_exc_heat && xav>=xLya) frac_hard = 0.0;
-    else frac_hard = 1.0-eps_soft;
-    
-    // add correction from low frequency tail at x < xmin << xLya
-    frac_soft = 1.0-Gamma_JC(4.0-gamma, V.x[0]/xav)/V.inputs.derived.Gamma_norm;
-
-    // treatment of part x > xmax [for ion_exc_heat=1 only up to 10.2 eV is integrated here]
-    if(V.inputs.initial.ion_exc_heat && xmax<xLya)
-        frac_soft+= ( Gamma_JC(4.0-gamma, xmax/xav)
-                     -Gamma_JC(4.0-gamma, xLya/xav) )/V.inputs.derived.Gamma_norm;
-
-    // just include all extra photons outside of domain (if any)
-    else frac_soft+= Gamma_JC(4.0-gamma, xmax/xav)/V.inputs.derived.Gamma_norm;
-    frac_soft*=eps_soft;
-    
-    //if(frac_soft>0.1) cout << " soft heating correction: " << frac_soft << endl;
-    
-    // total heating
-    return Drho_rho_g_dt_tot * (frac_hard+frac_soft);
-}
-
-//==================================================================================================
-// photons above 10.2 eV
-//==================================================================================================
-double compute_soft_photon_heating_term_Drho_rho_g_dt_high(double z, const vars_PDE_def &V)
-{
-    double Drho_rho_g_dt_tot=compute_soft_photon_heating_term_Drho_rho_g_dt_tot(z, V);
-
-    double xav = V.inputs.initial.xinj/(1.0+z);
-    double eps_soft = V.inputs.initial.eps_soft;
-    double gamma = V.inputs.initial.gamma;
-    double TCMB_eV = V.cosm->Get_T_CMB_eV(z);
-    double xLya=10.2/TCMB_eV;
-    double frac_hard, frac_soft;
-
-    // analytic integral Drho/rho hard line part
-    if(V.inputs.initial.ion_exc_heat && xav>=xLya) frac_hard = 1.0-eps_soft;
-    else frac_hard = 0.0;
-
-    // treatment of part x > xmax [for ion_exc_heat=1 only up to 10.2 eV is integrated here]
-    if(V.inputs.initial.ion_exc_heat)
-        frac_soft+= Gamma_JC(4.0-gamma, xLya/xav)/V.inputs.derived.Gamma_norm;
-
-    // just include all extra photons outside of domain (if any)
-    else frac_soft = 0.0;
-    frac_soft*=eps_soft;
-
-    // total heating
-    return Drho_rho_g_dt_tot * (frac_hard+frac_soft);
 }
 
 //==================================================================================================

@@ -73,18 +73,19 @@ double Solve_global_energetics(double zs, double ze, Cosmos &cosm,
                   << " " << compute_Drho_rho(DEF, zout, zs)*cosm.rho_g_1_cm3(0.0) << " ";
 
             // decay scenarios
-            double Gamma_X=DEF.inputs.initial.Gamma_dec;
-            double xav=DEF.inputs.initial.x_dec/(1.0+zout);
+            Photon_Injection_pars PIpars=DEF.inputs.initial.PIpars;
+            double Gamma_dec=PIpars.Gamma_dec;
+            double xav=PIpars.x_dec/(1.0+zout);
             double ninj=exp(-xav)/one_minus_exp_mx(xav);
-            double fac=G21_Int_pl/G31_Int_pl * xav * Gamma_X / cosm.H(zout) // /(1.0+zout)
+            double fac=G21_Int_pl/G31_Int_pl * xav * Gamma_dec / cosm.H(zout) // /(1.0+zout)
                                              * exp( -pow((1.0+zout)/1.98e+6, 2.5) );
             double NXa3=exp(Sz_e.y[3]), NXa3stim=exp(Sz_e.y[4]);
 
             // NX solutions
             ofile  << NXa3 << " " << NXa3stim << " "
             // t_cos and t_dec which are essentially the integrals of dln NX a^3 / dz
-                   << -Sz_e.y[3]/Gamma_X << " " << cosm.t(zout) << " "
-                   << -Sz_e.y[4]/Gamma_X << " " << t_dec_stim(zout, DEF.inputs.initial.x_dec, cosm) << " "
+                   << -Sz_e.y[3]/Gamma_dec << " " << cosm.t(zout) << " "
+                   << -Sz_e.y[4]/Gamma_dec << " " << PIpars.t_dec_stim(zout, cosm) << " "
             // dln rho a^4 / ln z for finj=1
                    << fac*NXa3 << " " << fac*(1.0+2.0*ninj)*NXa3stim << " "
             // ln rho a^4 for finj=1

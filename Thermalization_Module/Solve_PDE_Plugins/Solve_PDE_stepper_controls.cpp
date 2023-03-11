@@ -227,7 +227,7 @@ struct Step_Size_Data
 //
 //        if((inp_dPDE.include_Lyc_absorption || inp_dPDE.include_photon_injection_decay) && zin<=1.0e+4)
 //            //if((inp_dPDE.include_Lyc_absorption || inp_dPDE.include_photon_injection_decay) &&
-//            //   (zin<=1.5e+5 && inp_dPDE.x_dec/(1.0+zin)>1.0e+3))
+//            //   (zin<=1.5e+5 && inp_dPDE.PIpars.x_dec/(1.0+zin)>1.0e+3))
 //        {
 //            time_fac=1.0;
 //        }
@@ -436,9 +436,7 @@ void show_stepper_info(double zs,
 
         cout << " z= " << SSD.zout
              << " DG21_G21= " << SI.DN_N_ints
-             << " DG31_G31= " << SI.Drho_rho_ints
-             << " xinj= " << settings.initial.xinj
-             << " x_dec= " << settings.initial.x_dec << endl;
+             << " DG31_G31= " << SI.Drho_rho_ints << endl;
 
         cout << " DT_Tg_shift= " << ASD.V.Get_DT_Tg_shift_tot()
              << " DTg_Tz_rho_in= " << ASD.V.Get_DTg_Tz_rho_in()

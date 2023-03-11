@@ -463,9 +463,9 @@ void write_title_string(double positionx, double positiony,
     }
     else if(Te_mode==3)
     {
-        if(DEF.inputs.initial.variable=="time")
+        if(DEF.inputs.initial.variable_h=="time")
             command="\\4Quasi-instantaneous energy release in t";
-        if(DEF.inputs.initial.variable=="redshift")
+        if(DEF.inputs.initial.variable_h=="redshift")
             command="\\4Quasi-instantaneous energy release in z";
 
         strT << DEF.inputs.initial.f_h;
@@ -508,12 +508,12 @@ void write_title_string(double positionx, double positiony,
     {
         //command+="\\4 + Soft Photon injection";
         command="\\4Soft Photon injection";
-        strT << scientific << DEF.inputs.initial.xinj;
-        strTb << scientific << DEF.inputs.derived.finj;
+        strT << scientific << DEF.inputs.initial.SEpars.xinj;
+        strTb << scientific << DEF.inputs.initial.SEpars.finj_E;
         strTc << scientific << DEF.inputs.derived.f_dm;
-        strTd << scientific << DEF.inputs.initial.gamma;
+        strTd << scientific << DEF.inputs.initial.SEpars.gamma;
         command+=" (\\1x\\0\\sinj,0\\N = " + strT.str() + " | ";
-        command+="\\1f\\0\\sinj\\N = " + strTb.str() + " | ";
+        command+="\\1f\\0\\sinj,E\\N = " + strTb.str() + " | ";
         command+="\\1f\\0\\sdm\\N = " + strTc.str() + " ";
         command+="\\xg\\0\\N = " + strTd.str() + " )";
     }
@@ -531,7 +531,7 @@ void write_title_string(double positionx, double positiony,
     {
         //command+="\\4 + Continous Photon injection";
         command="\\4Continous Photon injection";
-        strT << scientific << DEF.inputs.initial.x_dec;
+        strT << scientific << DEF.inputs.initial.PIpars.x_dec;
         strTb << scientific << DEF.inputs.derived.finj;
         strTc << scientific << DEF.inputs.derived.f_dm;
         command+=" (\\1x\\0\\sinj,0\\N = " + strT.str() + " | ";
@@ -876,7 +876,7 @@ void output_Grace_high_frequency_case(double zout, bool write_to_disk,
 
     if(DEF.inputs.initial.include_photon_injection_decay)
     {
-        double xav=DEF.inputs.initial.x_dec/(1.0+zout);
+        double xav=DEF.inputs.initial.PIpars.x_dec/(1.0+zout);
         add_vertical_line("g0.s6", xav, G0_y_min, G0_y_max);
         add_vertical_line("g2.s6", xav, G2_y_min, G2_y_max);
     }
@@ -904,7 +904,7 @@ void output_Grace_high_frequency_case(double zout, bool write_to_disk,
 
     if(DEF.inputs.initial.include_photon_injection_decay)
     {
-        double xav=DEF.inputs.initial.x_dec/(1.0+zout);
+        double xav=DEF.inputs.initial.PIpars.x_dec/(1.0+zout);
         add_vertical_line("g1.s6", xav, G1_y_min, G1_y_max);
         add_vertical_line("g3.s6", xav, G3_y_min, G3_y_max);
     }
@@ -1017,7 +1017,7 @@ void output_Grace_normal_output(double zout, bool write_to_disk,
     
     if(DEF.inputs.initial.include_photon_injection_decay)
     {
-        double xav=DEF.inputs.initial.x_dec/(1.0+zout);
+        double xav=DEF.inputs.initial.PIpars.x_dec/(1.0+zout);
         add_vertical_line("g1.s2", xav);
     }
     

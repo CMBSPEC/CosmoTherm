@@ -57,7 +57,7 @@ struct FH_info
 };
 
 //==================================================================================================
-// for passing on the data about cosmology and initial parameters
+// for passing on the data about cosmology and input parameters
 //==================================================================================================
 struct Parameters_from_initfile {
 
