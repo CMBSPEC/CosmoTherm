@@ -371,6 +371,7 @@ double compute_Drho_rho_cosmic_string(const vars_PDE_def &V, double z, double xm
 void add_photon_injection_cosmic_string(double z, const vars_PDE_def &V, vector<double> &Di)
 {
     Cosmic_String_pars CSpars=V.inputs.initial.CSpars;
+    //CSpars.show();
     CS_dndt.set_params(CSpars, V.cosm->get_t_eq()/const_hbar_GeV);
     
     double t_cos_GeV = V.t_cos /const_hbar_GeV;

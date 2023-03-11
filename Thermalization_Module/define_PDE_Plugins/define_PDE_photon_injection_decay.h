@@ -34,6 +34,8 @@ public:
         f_dec=DN_N=Drho_rho=0.0;
         x_dec=Gamma_dec=0.0; sig_dec=0.05;
         stim=0;
+        
+        x_crit=z_crit=0.0;
     }
     
     ~Photon_Injection_pars(){}
@@ -49,8 +51,8 @@ public:
     {
         str << " photon injection: input parameters:" << endl;
         str << " photon injection: f_dec = " << f_dec << endl;
-        str << " photon injection: Drho_rho = " << Drho_rho << endl;
         str << " photon injection: DN_N = " << DN_N << endl;
+        str << " photon injection: Drho_rho = " << Drho_rho << endl;
         str << " photon injection: x_dec = " << x_dec << endl;
         str << " photon injection: Gamma_dec = " << Gamma_dec << endl;
         str << " photon injection: sig_dec = " << sig_dec << endl;
@@ -105,6 +107,8 @@ public:
         xinj=Drho_rho=Gamma_inj=0.0;
         eps_soft=1.0, gamma=3.0;
         ion_exc_heat=0;
+        
+        finj_E=finj_N=Gamma_norm=0.0;
     }
     
     ~Soft_Photon_Injection_pars(){}

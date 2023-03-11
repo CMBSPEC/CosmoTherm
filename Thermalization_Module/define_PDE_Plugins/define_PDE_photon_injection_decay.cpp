@@ -67,6 +67,7 @@ double Photon_Injection_pars::t_dec_stim(double z, Cosmos &cosm)
 void add_photon_injection_decaying_particle(double z, const vars_PDE_def &V, vector<double> &Di)
 {
     Photon_Injection_pars PIpars=V.inputs.initial.PIpars;
+    //PIpars.show();
     double xav = PIpars.x_dec/(1.0+z);
     double z_crit=PIpars.z_crit; // switched from heating to real injection at z<zcrit
     double sig_dec=PIpars.sig_dec;
@@ -154,6 +155,7 @@ void add_soft_photon_emission_decay(double z, const vars_PDE_def &V, vector<doub
 {
     // injection for emission spectrum dn/dt ~ exp(-x/xav) / x^gamma [JC]
     Soft_Photon_Injection_pars SEpars=V.inputs.initial.SEpars;
+    //SEpars.show();
     double xav = SEpars.xinj/(1.0+z);
     double Gamma_inj = SEpars.Gamma_inj;
     double f = SEpars.finj_E * G31_Int_pl;

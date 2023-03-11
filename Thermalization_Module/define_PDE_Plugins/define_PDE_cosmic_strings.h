@@ -34,6 +34,8 @@ public:
         gamma_grav=gamma_gamma=0.0;
         add_matter_CS=0;
         ion_exc_heat=0;
+        
+        crit_cur=gamma_tot=zeta_rho_CS=zeta_N_CS=0.0;
     }
     
     ~Cosmic_String_pars(){}
