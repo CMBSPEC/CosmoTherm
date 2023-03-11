@@ -117,7 +117,7 @@ struct initial_def_PDE_vars
     bool include_HeII;
 
     // photon injection by decaying particle
-    int type_dec, HFdens;
+    int HFdens;
     int pi_energy_norm; // 0: Drho_rho_tot estimate simple;
                         // 1: Drho_rho_tot estimate jens
                         // 2: uses 'solve energetics' to get Drho_rho_tot estimate
@@ -167,7 +167,7 @@ struct initial_def_PDE_vars
         //
         include_photon_injection_decay=0;
         f_dec=x_dec=Gamma_dec=sig_dec=eps=0.0;
-        type_dec = 0; HFdens=100;
+        HFdens=100;
         pi_energy_norm = 0;
         pi_stim = 0;
     }
@@ -210,7 +210,6 @@ struct initial_def_PDE_vars
         str << " include He II =" << include_HeII << endl;
         //==============================================================================
         str << " include photon injection from decay = " << include_photon_injection_decay << endl;
-        str << " photon injection type = " << type_dec << endl;
         str << " photon injection HFdens = " << HFdens << endl;
         str << " f_dec = " << f_dec << " x_dec = " << x_dec << " eps = " << eps << endl;
         str << " DN_N_dec = " << DN_N << " Drho_rho_dec = " << Drho_rho << endl;

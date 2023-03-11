@@ -226,7 +226,6 @@ void set_startup_data(Parameters_from_initfile &inp, Cosmos &cos, int wait)
         {
             cout << " Continuous Photon injection problem"
                  << " x_dec = " << dPDE.x_dec << endl;
-            cout << " and photon injection type = " << dPDE.type_dec << endl;
         }
     }
 
@@ -721,46 +720,43 @@ void read_startup_data_parser(string filename, Parameters_from_initfile &inp)
 
     if(inp.SPDE_pars.def_PDE_vars.include_photon_injection_decay)
     {
-        parser_read(pfc, "photon injection f_dec", dval, found, show_params);
+        parser_read(pfc, "photon injection: f_dec", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.f_dec=dval;
 
         if(inp.SPDE_pars.def_PDE_vars.f_dec==0.0)
         {
-            parser_read(pfc, "photon injection DN_N_dec", dval, found, show_params);
+            parser_read(pfc, "photon injection: DN_N_dec", dval, found, show_params);
             if(found) inp.SPDE_pars.def_PDE_vars.DN_N=dval;
 
             if(inp.SPDE_pars.def_PDE_vars.DN_N==0.0)
             {
-                parser_read(pfc, "photon injection Drho_rho_dec", dval, found, show_params);
+                parser_read(pfc, "photon injection: Drho_rho_dec", dval, found, show_params);
                 if(found) inp.SPDE_pars.def_PDE_vars.Drho_rho=dval;
             }
         }
 
-        parser_read(pfc, "photon injection type", ival, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.type_dec=ival;
-
-        parser_read(pfc, "photon injection x_dec", dval, found, show_params);
+        parser_read(pfc, "photon injection: x_dec", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.x_dec=dval;
 
-        parser_read(pfc, "photon injection mX_dec_in_eV", dval, found, show_params);
+        parser_read(pfc, "photon injection: mX_dec_in_eV", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.x_dec=dval/(2.0*inp.cosm_pars.T0*const_kB/const_e);
 
-        parser_read(pfc, "photon injection Gamma_dec", dval, found, show_params);
+        parser_read(pfc, "photon injection: Gamma_dec", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.Gamma_dec=dval;
 
-        parser_read(pfc, "photon injection sig_dec", dval, found, show_params);
+        parser_read(pfc, "photon injection: sig_dec", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.sig_dec=dval;
 
-        parser_read(pfc, "photon injection HFdens", ival, found, show_params);
+        parser_read(pfc, "photon injection: HFdens", ival, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.HFdens=ival;
 
-        parser_read(pfc, "photon injection eps_dec", dval, found, show_params);
+        parser_read(pfc, "photon injection: eps_dec", dval, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.eps=dval;
 
-        parser_read(pfc, "photon injection energy norm", ival, found, show_params);
+        parser_read(pfc, "photon injection: energy norm", ival, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.pi_energy_norm=ival;
 
-        parser_read(pfc, "photon injection stimulated", ival, found, show_params);
+        parser_read(pfc, "photon injection: stimulated", ival, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.pi_stim=(bool)ival;
     }
 

@@ -96,6 +96,8 @@ using namespace std;
 //    heating_mode==5: tabulated energy injection history
 //    heating_mode==6: const mu=1.4 Drho/rho at zi
 //    heating_mode==7: photon injection [following C2015]
+//    heating_mode==8: soft emission + heating setup
+//    heating_mode==9: cosmic string setup
 //
 //==================================================================================================
 Results_Data run_CosmoTherm_default(const Parameters_from_initfile &pars, Cosmos &cosm)
