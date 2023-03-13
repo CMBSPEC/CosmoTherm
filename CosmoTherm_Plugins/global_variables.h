@@ -16,7 +16,7 @@ struct batch_info
     double pmin, pmax;         // lower and upper parameter
     int np;                    // number points
 
-    string fixed_pname;
+    string fixed_pname;        // these are used internally only...
     double fixed_pval;
     
     batch_info(){ pcallid=pname=fixed_pname=""; logscaling=1; }

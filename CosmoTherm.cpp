@@ -192,6 +192,7 @@ void run_CosmoTherm_default_batch(Parameters_from_initfile &parameters)
         str << "loop: fixed pname = " << b.pname << endl;
         str << "loop: fixed val  = " << pv[r] << endl;
         // silence code for multiple core runs
+        //str << "write output = 0" << endl;
         str << "show video = 0" << endl;
         str << "verbosity level CosmoTherm  = -1" << endl;
 
@@ -217,8 +218,8 @@ void run_CosmoTherm_default_batch(Parameters_from_initfile &parameters)
 //==================================================================================================
 void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
 {
-    bool issecondloop=(parameters.runmode=="default-loop" ? 1 : 0);
     batch_info l=parameters.loop;
+    bool issecondloop=(l.fixed_pname!=""  ? 1 : 0);
     
     parameters.runmode="default";
     
@@ -244,7 +245,7 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
     pref.SPDE_pars.write_outputs=0;
     pref.verbosity=-1;
     
-    cout << "\n performing reference run" << endl;
+    cout << " performing reference run" << endl;
 
     Results_Data res0=run_CosmoTherm_default(pref, cosm);
     
@@ -274,7 +275,7 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
     //===========================================================================
     vector<Results_Data> resv(pv.size());
     
-    cout << "\n Will perform PCA projection & other data checks" << endl;
+    cout << "\n Will perform PCA projection & other data checks\n" << endl;
     
     ofstream ofilep1p2((root+"./Like_"+l.pname+pref.addname).c_str());
     ofilep1p2.precision(8);
