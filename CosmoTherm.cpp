@@ -80,7 +80,6 @@ using namespace std;
 #include "./CosmoTherm_Plugins/functions_Aniso_runmodes.cpp"
 #include "./CosmoTherm_Plugins/Cooling_and_absorption_regimes.cpp"
 #include "./CosmoTherm_Plugins/Cosmic_String_functions.cpp"
-#include "./CosmoTherm_Plugins/Soft_photon_functions.cpp"
 
 //==================================================================================================
 //
@@ -255,11 +254,13 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
     string root  =pref.path+"./Likelihood/";
     string rootDI=pref.path+"./DI/";
     string rootXe=pref.path+"./Xe/";
-    
+    string root21=pref.path+"./21cm/";
+
     create_directory_if_it_does_not_exist(pref.path, 1);
     create_directory_if_it_does_not_exist(root  , 1);
     create_directory_if_it_does_not_exist(rootDI, 1);
     create_directory_if_it_does_not_exist(rootXe, 1);
+    create_directory_if_it_does_not_exist(root21, 1);
 
     //===========================================================================
     // analysis settings
@@ -269,6 +270,7 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
     PIXIE_Data PIXIE;
     ARCADE_Data ARC(1), ARCD(0);
     LLFSS_Data Dow(1), DowD(0);
+    EDGES_Data EDGES;
     
     //===========================================================================
     // standard call over multiple cosmic string models
@@ -289,7 +291,7 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
               << " ARCADE-lim | Dowell-lim |"
               << " ARCADE-lim + Dowell-lim |"
               << " ARCADE-det | Dowell-det |"
-              << " ARCADE-det + Dowell-det " << endl;
+              << " ARCADE-det + Dowell-det | EDGES " << endl;
 
     //===========================================================================
     // open parameter file for use in loop
@@ -325,7 +327,7 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
         //=======================================================================
         ofstream ofileXe((rootXe+"./Xe_"+l.pname+"_"+int_to_string(i+1, 3)+pref.addname).c_str());
         ofileXe.precision(10);
-        ofileXe << "# z | Xe | Te " << endl; // TODO: add output of Ts here
+        ofileXe << "# z | Xe | Te " << endl;
         
         for(int iz=0; iz<(int)resv[i].pyRes.z.size(); iz++)
             ofileXe << resv[i].pyRes.z [iz] << " "
@@ -333,6 +335,22 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
                     << resv[i].pyRes.Te[iz] << endl;
         
         ofileXe.close();
+        
+        //=======================================================================
+        // output 21cm signal
+        //=======================================================================
+        ofstream ofile21((root21+"./21cm_"+l.pname+"_"+int_to_string(i+1, 3)+pref.addname).c_str());
+        ofile21.precision(10);
+        ofile21 << "# z | Te | TR | TS | DTb " << endl;
+        
+        for(int iz=0; iz<(int)resv[i].Sol21cm.za.size(); iz++)
+            ofile21 << resv[i].Sol21cm.za [iz] << " "
+                    << resv[i].Sol21cm.TMa[iz] << " "
+                    << resv[i].Sol21cm.TRa[iz] << " "
+                    << resv[i].Sol21cm.TSa[iz] << " "
+                    << resv[i].Sol21cm.dTba[iz] << endl;
+        
+        ofile21.close();
         
         //=======================================================================
         // PCA projection
@@ -359,6 +377,7 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
         double lnLDowell =Dow  .lnLike(resv[i].nu, DI);
         double lnLARCADED=ARCD .lnLike(resv[i].nu, DI);
         double lnLDowellD=DowD .lnLike(resv[i].nu, DI);
+        double lnLEDGES  =EDGES.lnLike(resv[i].Sol21cm.za, resv[i].Sol21cm.dTba);
 
          ofilep1p2 << lnL.back() << " "
                    << lnLFIRAS << " " << lnLPIXIE << " "
@@ -366,6 +385,7 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
                    << lnLARCADE+lnLDowell << " "
                    << lnLARCADED << " " << lnLDowellD << " "
                    << lnLARCADED+lnLDowellD << " "
+                   << lnLEDGES << " "
                    << endl;
         
         // free memory

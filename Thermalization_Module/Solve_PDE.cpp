@@ -941,6 +941,13 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
         
         // return info on distortion
         results[k].update_Results(ASD.V, cosm.Get_T_CMB0());
+        
+        // save 21cm modeling
+        results[k].Sol21cm.za  =ARD[k].Sol21cm.za;
+        results[k].Sol21cm.TMa =ARD[k].Sol21cm.TMa;
+        results[k].Sol21cm.TRa =ARD[k].Sol21cm.TRa;
+        results[k].Sol21cm.TSa =ARD[k].Sol21cm.TSa;
+        results[k].Sol21cm.dTba=ARD[k].Sol21cm.dTba;
     }
 
     //==============================================================================================

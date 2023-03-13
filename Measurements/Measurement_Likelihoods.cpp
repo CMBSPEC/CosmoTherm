@@ -402,103 +402,47 @@ double LLFSS_Data::lnLike(const vector<double> &nu_m, const vector<double> &DI_m
     return lnL;
 }
 
-/*
- //============================================================================//
- // Likelihood evaluation 21cm (EDGES) data (just one point at z=18)
- //============================================================================//
+//============================================================================//
+// Likelihood evaluation 21cm (EDGES) data (just one point at z=18)
+//============================================================================//
+EDGES_Data::EDGES_Data(bool upper_limit)
+{
+//    nu.push_back(18.0); // use as redshift array here
+//    DI.push_back(-500.0); DI.push_back(1.0/pow(200.0, 2));
+}
 
- double EDGES_lnLike()
- {
-     string datafile="outputs/PDE/Global_21cm_modelling.soft_heat.dat";
-     //this->upper_limit=upper_limit;
-     
-     vector<double> z_21cm;
-     vector<double> dTb;
-     double val,z,dT,dTbEDGES,dTbEDGES_error,dTbfid,dTbfid_error,chi2,lnlike;
-     int i,j;
-     
-     dTbEDGES=-500.0;
-     dTbEDGES_error=200.0;
-     dTbfid=-84.0;
-     dTbfid_error=84.0;
-     
-     //=========================================================================
-     // read 21 cm output file
-     //=========================================================================
-     
-     ifstream ifile  (datafile.c_str());
-     
-     if(ifile.is_open())
-     {
-       
-         file_content Gfc;
-         parser_read_file(datafile, Gfc);
-         vector<double> dum;
+double EDGES_Data::lnLike(const vector<double> &z_m, const vector<double> &DTb_m)
+{
+    if(z_m.size()==0) return 0.0;
+    
+    double lnL=0.0;
+    int npol=4, istart=0;
+    double dy, dT;
 
-         for(i=0; i<(int)Gfc.lines.size(); i++)
-         {
-             istringstream iss(Gfc.lines[i].substr(0));
-             
-             iss >> val;
-             z_21cm.push_back(val);
-          //   printf("%d %lf\n",l,val);
-             // convert all remaining entries
-             dum.clear();
-             do
-             {
-                 iss >> val;
-                 if(!iss.eof()) dum.push_back(val);
-             }
-             while(!iss.eof());
+    // interpolate solution at z=18.0
+    if(18.0>=z_m[0] && 18.0<=z_m.back())
+            polint_JC(&z_m[0], &DTb_m[0], z_m.size(), 18.0,
+                      istart, npol, &dT, &dy);
+    
+    // measurement values
+    double dTbEDGES=-500.0;
+    double dTbEDGES_error=200.0;
+    double dTbfid=-84.0;
+    double dTbfid_error=84.0;
+    
+    if(dT<dTbEDGES)
+    {
+        lnL=0.5*((dT-dTbEDGES)/dTbEDGES_error)*((dT-dTbEDGES)/dTbEDGES_error);
+    }
+    else if(dT>dTbfid)
+    {
+        lnL=0.5*((dT-dTbfid)/dTbfid_error)*((dT-dTbfid)/dTbfid_error);
+    }
 
-             dTb.push_back(dum[dum.size()-7]);
-          //  printf("%d %lf %lf %lf\n",i,z_21cm[i],dum[dum.size()-7],dTb[i]);
-         }
-     
-         parser_free(Gfc);
-         
-     }
-         
-     //=========================================================================
-     // Pick out dTb at z=18 for EDGES
-     //=========================================================================
-         
-         for(int j=0;j<i;j++)
-         {
-             if((z_21cm[j]>18.0)&&(z_21cm[j+1]<18.0))
-             {
-                 z=z_21cm[j];
-                 dT=dTb[j];
-                 break;
-             }
-           
-         }
-         
-     //    printf("%lf %lf\n",z,dT);
-         
-         if(dT<dTbEDGES)
-         {
-             chi2=((dT-dTbEDGES)/dTbEDGES_error)*((dT-dTbEDGES)/dTbEDGES_error);
-         }
-         else if(dT>dTbfid)
-         {
-             chi2=((dT-dTbfid)/dTbfid_error)*((dT-dTbfid)/dTbfid_error);
-         }
-         else
-         {
-             chi2=1.0;
-         }
-      
-     lnlike=0.5*chi2;
- //    printf("%lf %lf\n",chi2,lnlike);
-     
-     cout << " EDGES_Data::lnLike : lnL = " << lnlike << endl;
-     
-     return lnlike;
- }
+    cout << " EDGES_Data::lnLike : lnL = " << lnL << endl;
 
+    return lnL;
+}
 
-
- */
 //============================================================================//
 //============================================================================//

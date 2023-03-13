@@ -390,9 +390,6 @@ double distortion_temp(double z, vars_PDE_def &V)
 //============================================================================================
 void Global21cmSignal::advance_solution(double z, vars_PDE_def &V)
 {
-    //Extending redshift array
-    za.push_back(z);
-
     // DT/Tz from distortion at 21cm line
     double dist_temp=0.0;
 
@@ -402,7 +399,11 @@ void Global21cmSignal::advance_solution(double z, vars_PDE_def &V)
         //dista.push_back(dist_temp);
         //  printf("%lf %.10lf\n",z,dist_temp);
     }
+    else return;
     
+    //Extending redshift array
+    za.push_back(z);
+
     //Saving info
     double Ne = V.Get_Ne();
     double Np = V.Get_Np();

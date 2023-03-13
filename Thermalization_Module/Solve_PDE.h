@@ -242,6 +242,11 @@ public:
 // structures to return solution info
 //
 //==================================================================================================
+struct Temperature_Data
+{
+    vector<double> za, TMa, TRa, TSa, dTba;
+};
+
 struct Results_Data
 {
     string solver_mode;  // stores solver mode (e.g., "PDE" or "exact" or "PDE-non-linear")
@@ -261,6 +266,7 @@ struct Results_Data
     
     // python solution for processing
     py_Results pyRes;    //JDMOD: See above for class definition
+    Temperature_Data Sol21cm;
     
     // save spectrum and other info
     vector<double> nu, DI;
