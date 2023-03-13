@@ -280,10 +280,10 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
     ofstream ofilep1p2((root+"./Like_"+l.pname+pref.addname).c_str());
     ofilep1p2.precision(8);
     
-    ofilep1p2 << "# model number | ";
+    ofilep1p2 << "# model number |";
     
-    if(issecondloop) ofilep1p2 << l.fixed_pname << " |";
-    ofilep1p2 << l.pname << " |";
+    if(issecondloop) ofilep1p2 << " " << l.fixed_pname << " |";
+    ofilep1p2 << " " << l.pname << " |";
 
     ofilep1p2 << " Xe | FIRAS | PIXIE |"
               << " ARCADE-lim | Dowell-lim |"
