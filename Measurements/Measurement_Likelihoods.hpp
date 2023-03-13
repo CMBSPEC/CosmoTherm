@@ -118,7 +118,7 @@ public:
     EDGES_Data(bool upper_limit=1);
     ~EDGES_Data(){};
     
-    double lnLike(const vector<double> &z_m, const vector<double> &DTs_m);
+    double lnLike(vector<double> z_m, vector<double> DTs_m);
 };
 
 //============================================================================//

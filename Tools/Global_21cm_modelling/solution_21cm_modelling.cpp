@@ -225,6 +225,11 @@ double Global21cmSignal::evaluate_TS(double z, double TR, double TM,
     // 21 cm modeling above this redshift is not reasonable
     if(z>=1000.0) return 0.0;
     
+    // numerical errors
+    NHI=max(0.0, NHI);
+    Np =max(0.0, Np);
+    Ne =max(0.0, Ne);
+
     //Declaring coupling coefficient variables
     double xr_z, xc_z, xa_z;    //Radiattive coupling, collisional coupling and
                                 //Wouthuysen-Field coupling

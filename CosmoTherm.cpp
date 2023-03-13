@@ -166,7 +166,8 @@ void run_CosmoTherm_default_batch(Parameters_from_initfile &parameters)
 
     for(int r=0; r<b.np; r++)
     {
-        string npfile=path+"parameters."+int_to_string(r, 3)+parameters.addname;
+        string add=b.pname + "_" +int_to_string(r+1, 3)+parameters.addname;
+        string npfile=path+"parameters."+add;
         ofstream pfile(npfile.c_str());
 
         // first write out old parameters
@@ -186,8 +187,7 @@ void run_CosmoTherm_default_batch(Parameters_from_initfile &parameters)
         //if(parameters.path.back()=='/') parameters.path.pop_back();
         str << b.pcallid << " = " << pv[r] << endl;
         str << "path for output = " << parameters.path << "batch/" << endl;
-        str << "addition to filename at end = _" << b.pname << "_" << int_to_string(r+1, 3)
-            << parameters.addname << endl;
+        str << "addition to filename at end = _" << add << endl;
         str << "loop: fixed pname = " << b.pname << endl;
         str << "loop: fixed val  = " << pv[r] << endl;
         // silence code for multiple core runs
@@ -377,7 +377,8 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
         double lnLDowell =Dow  .lnLike(resv[i].nu, DI);
         double lnLARCADED=ARCD .lnLike(resv[i].nu, DI);
         double lnLDowellD=DowD .lnLike(resv[i].nu, DI);
-        double lnLEDGES  =EDGES.lnLike(resv[i].Sol21cm.za, resv[i].Sol21cm.dTba);
+        double lnLEDGES  =EDGES.lnLike(resv[i].Sol21cm.za,
+                                       resv[i].Sol21cm.dTba);
 
          ofilep1p2 << lnL.back() << " "
                    << lnLFIRAS << " " << lnLPIXIE << " "

@@ -13,6 +13,7 @@
 #include <iomanip>
 #include <cmath>
 #include <limits.h>
+#include <algorithm>
 #include <vector>
 
 #include "physical_consts.h"
@@ -411,13 +412,19 @@ EDGES_Data::EDGES_Data(bool upper_limit)
 //    DI.push_back(-500.0); DI.push_back(1.0/pow(200.0, 2));
 }
 
-double EDGES_Data::lnLike(const vector<double> &z_m, const vector<double> &DTb_m)
+double EDGES_Data::lnLike(vector<double> z_m, vector<double> DTb_m)
 {
     if(z_m.size()==0) return 0.0;
     
     double lnL=0.0;
     int npol=4, istart=0;
-    double dy, dT;
+    double dy, dT=0.0;
+
+    if(z_m[0]>z_m[1])
+    {
+        std::reverse(z_m.begin(),z_m.end());
+        std::reverse(DTb_m.begin(),DTb_m.end());
+    }
 
     // interpolate solution at z=18.0
     if(18.0>=z_m[0] && 18.0<=z_m.back())
