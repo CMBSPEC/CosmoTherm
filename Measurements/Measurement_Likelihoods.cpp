@@ -402,5 +402,103 @@ double LLFSS_Data::lnLike(const vector<double> &nu_m, const vector<double> &DI_m
     return lnL;
 }
 
+/*
+ //============================================================================//
+ // Likelihood evaluation 21cm (EDGES) data (just one point at z=18)
+ //============================================================================//
+
+ double EDGES_lnLike()
+ {
+     string datafile="outputs/PDE/Global_21cm_modelling.soft_heat.dat";
+     //this->upper_limit=upper_limit;
+     
+     vector<double> z_21cm;
+     vector<double> dTb;
+     double val,z,dT,dTbEDGES,dTbEDGES_error,dTbfid,dTbfid_error,chi2,lnlike;
+     int i,j;
+     
+     dTbEDGES=-500.0;
+     dTbEDGES_error=200.0;
+     dTbfid=-84.0;
+     dTbfid_error=84.0;
+     
+     //=========================================================================
+     // read 21 cm output file
+     //=========================================================================
+     
+     ifstream ifile  (datafile.c_str());
+     
+     if(ifile.is_open())
+     {
+       
+         file_content Gfc;
+         parser_read_file(datafile, Gfc);
+         vector<double> dum;
+
+         for(i=0; i<(int)Gfc.lines.size(); i++)
+         {
+             istringstream iss(Gfc.lines[i].substr(0));
+             
+             iss >> val;
+             z_21cm.push_back(val);
+          //   printf("%d %lf\n",l,val);
+             // convert all remaining entries
+             dum.clear();
+             do
+             {
+                 iss >> val;
+                 if(!iss.eof()) dum.push_back(val);
+             }
+             while(!iss.eof());
+
+             dTb.push_back(dum[dum.size()-7]);
+          //  printf("%d %lf %lf %lf\n",i,z_21cm[i],dum[dum.size()-7],dTb[i]);
+         }
+     
+         parser_free(Gfc);
+         
+     }
+         
+     //=========================================================================
+     // Pick out dTb at z=18 for EDGES
+     //=========================================================================
+         
+         for(int j=0;j<i;j++)
+         {
+             if((z_21cm[j]>18.0)&&(z_21cm[j+1]<18.0))
+             {
+                 z=z_21cm[j];
+                 dT=dTb[j];
+                 break;
+             }
+           
+         }
+         
+     //    printf("%lf %lf\n",z,dT);
+         
+         if(dT<dTbEDGES)
+         {
+             chi2=((dT-dTbEDGES)/dTbEDGES_error)*((dT-dTbEDGES)/dTbEDGES_error);
+         }
+         else if(dT>dTbfid)
+         {
+             chi2=((dT-dTbfid)/dTbfid_error)*((dT-dTbfid)/dTbfid_error);
+         }
+         else
+         {
+             chi2=1.0;
+         }
+      
+     lnlike=0.5*chi2;
+ //    printf("%lf %lf\n",chi2,lnlike);
+     
+     cout << " EDGES_Data::lnLike : lnL = " << lnlike << endl;
+     
+     return lnlike;
+ }
+
+
+
+ */
 //============================================================================//
 //============================================================================//
