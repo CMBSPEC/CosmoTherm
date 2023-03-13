@@ -431,15 +431,16 @@ double compute_heating_term_cosmic_string_Drho_rho_g_dt(double z, const vars_PDE
     Drho_rho_g_dz = compute_Drho_rho_cosmic_string(V, z, min(1.0e-10/x2y, xmin), xmin);
     
     //---------------------------------------------------------------------------------------
-    // treatment of part x > xmax [for ion_exc_heat=1 only up to 10.2 eV is integrated here]
+    // treatment of part xmax < x < xLya
     //---------------------------------------------------------------------------------------
-    if(z<=CSpars.zion && ymax<yLya)
+    if(CSpars.zlow < z && xmax<xLya)
         Drho_rho_g_dz += compute_Drho_rho_cosmic_string(V, z, xmax, yLya/x2y);
-    
-    else if(z<=CSpars.zion && ymax>=yLya) Drho_rho_g_dz+= 0.0;
 
-    // include all energy in this case
-    else Drho_rho_g_dz += compute_Drho_rho_cosmic_string(V, z, xmax, 1.0e+5/x2y);
+    //---------------------------------------------------------------------------------------
+    // treatment of part x > xLya [for ion_exc_heat=1, hnu > 10.2 eV is neglected here]
+    //---------------------------------------------------------------------------------------
+    if(z>CSpars.zion)
+        Drho_rho_g_dz += compute_Drho_rho_cosmic_string(V, z, yLya/x2y, 1.0e+5/x2y);
 
     return Drho_rho_g_dz / V.cosm->dt_dz(z);
 }

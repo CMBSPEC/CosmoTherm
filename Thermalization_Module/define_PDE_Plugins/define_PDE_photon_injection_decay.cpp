@@ -226,16 +226,17 @@ double compute_soft_photon_heating_term_Drho_rho_g_dt(double z, const vars_PDE_d
     frac_soft = 1.0-Gamma_JC(4.0-gamma, V.x[0]/xav)/SEpars.Gamma_norm;
 
     //---------------------------------------------------------------------------------------
-    // treatment of part x > xmax [for ion_exc_heat=1 only up to 10.2 eV is integrated here]
+    // treatment of part xmax < x < xLya
     //---------------------------------------------------------------------------------------
-    if(z<=SEpars.zion && xmax<xLya)
+    if(SEpars.zlow < z && xmax<xLya)
         frac_soft+= ( Gamma_JC(4.0-gamma, xmax/xav)
                      -Gamma_JC(4.0-gamma, xLya/xav) )/SEpars.Gamma_norm;
     
-    else if(z<=SEpars.zion && xmax>=xLya) frac_soft+= 0.0;
-
-    // just include all extra photons outside of domain (if any)
-    else frac_soft+= Gamma_JC(4.0-gamma, xmax/xav)/SEpars.Gamma_norm;
+    //---------------------------------------------------------------------------------------
+    // treatment of part x > xLya [for ion_exc_heat=1, hnu > 10.2 eV is neglected here]
+    //---------------------------------------------------------------------------------------
+    if(z>SEpars.zion)
+        frac_soft+= Gamma_JC(4.0-gamma, xLya/xav)/SEpars.Gamma_norm;
     
     frac_soft*=eps_soft;
     //---------------------------------------------------------------------------------------
