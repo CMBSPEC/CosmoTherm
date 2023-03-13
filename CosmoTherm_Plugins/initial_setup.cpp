@@ -239,19 +239,17 @@ void set_startup_data(Parameters_from_initfile &inp, Cosmos &cos, int wait)
 }
 
 //==================================================================================================
-void read_startup_data_parser(string filename, Parameters_from_initfile &inp)
+void convert_entries(const struct file_content &pfc,
+                     Parameters_from_initfile &inp,
+                     bool show_params=0)
 {
     //==============================================================================================
     // read values (if given) from file
     //==============================================================================================
     int ival;
-    bool found, show_params=(inp.verbosity>0 ? 1 : 0);
+    bool found;
     double dval;
     string sval;
-
-    inp.parameter_file=filename;
-    file_content pfc;
-    parser_read_file(filename, pfc, 0);
 
     //==============================================================================================
     // run mode
@@ -841,6 +839,52 @@ void read_startup_data_parser(string filename, Parameters_from_initfile &inp)
     set_21cm_parameters(inp.P21cm); //Setting 21cm parameters global variable here
 
     //==============================================================================================
+    // Settings for batch & loop modes
+    //==============================================================================================
+    parser_read(pfc, "batch: pname", sval, found, show_params);
+    if(found) inp.batch.pname=sval;
+
+    parser_read_fullstring(pfc, "batch: pcallid", sval, found, show_params);
+    if(found) inp.batch.pcallid=sval;
+
+    parser_read(pfc, "batch: pmin", dval, found, show_params);
+    if(found) inp.batch.pmin=dval;
+
+    parser_read(pfc, "batch: pmax", dval, found, show_params);
+    if(found) inp.batch.pmax=dval;
+
+    parser_read(pfc, "batch: np", ival, found, show_params);
+    if(found) inp.batch.np=ival;
+
+    parser_read(pfc, "batch: logscaling", ival, found, show_params);
+    if(found) inp.batch.logscaling=ival;
+
+    //==============================================================================================
+    parser_read(pfc, "loop: pname", sval, found, show_params);
+    if(found) inp.loop.pname=sval;
+
+    parser_read_fullstring(pfc, "loop: pcallid", sval, found, show_params);
+    if(found) inp.loop.pcallid=sval;
+
+    parser_read(pfc, "loop: pmin", dval, found, show_params);
+    if(found) inp.loop.pmin=dval;
+
+    parser_read(pfc, "loop: pmax", dval, found, show_params);
+    if(found) inp.loop.pmax=dval;
+
+    parser_read(pfc, "loop: np", ival, found, show_params);
+    if(found) inp.loop.np=ival;
+
+    parser_read(pfc, "loop: logscaling", ival, found, show_params);
+    if(found) inp.loop.logscaling=ival;
+
+    parser_read(pfc, "loop: fixed pname", sval, found, show_params);
+    if(found) inp.loop.fixed_pname=sval;
+
+    parser_read(pfc, "loop: fixed val", dval, found, show_params);
+    if(found) inp.loop.fixed_pval=dval;
+
+    //==============================================================================================
     // Settings for output
     //==============================================================================================
     parser_read(pfc, "write output", ival, found, show_params);
@@ -893,11 +937,26 @@ void read_startup_data_parser(string filename, Parameters_from_initfile &inp)
         create_directory_if_it_does_not_exist(inp.path+"/temp"+"/JPEG", dir_message);
     }
 
+    return;
+}
+
+//==================================================================================================
+void read_startup_data_parser(string filename, Parameters_from_initfile &inp)
+{
+    //==============================================================================================
+    // open parameter file
+    //==============================================================================================
+    inp.parameter_file=filename;
+    file_content pfc;
+    parser_read_file(filename, pfc, 0);
+
+    bool show_params=(inp.verbosity>0 ? 1 : 0);
+    convert_entries(pfc, inp, show_params);
+
     //==============================================================================================
     // cleanup
     //==============================================================================================
     parser_free(pfc);
-    return;
 }
 
 //==================================================================================================

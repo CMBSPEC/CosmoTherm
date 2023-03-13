@@ -79,8 +79,8 @@ int parser_read_T(const struct file_content &pfc, string var_id, T &val, bool &f
      
         // if string is found, continue search from positions on
         pos=str.find("=", pos)+1;
-        for(; pos<str.length(); pos++) if(str[pos]!=' ') break;
-            
+        for(; pos<str.length(); pos++) if(str[pos]!=' ' || str[pos]!='#') break;
+        
         // now at position of entry and need to convert it (everything after entry is omitted)
         istringstream iss(str.substr(pos));
         iss >> val;
@@ -100,6 +100,38 @@ int parser_read(const struct file_content &pfc, string var_id, double &val, bool
 
 int parser_read(const struct file_content &pfc, string var_id, string &val, bool &found, bool show_entry)
 { return parser_read_T(pfc, var_id, val, found, show_entry); }
+
+//====================================================================================================================
+int parser_read_fullstring(const struct file_content &pfc, string var_id, string &val,
+                           bool &found, bool show_entry)
+{
+    found = 0;
+    
+    for(int l=0; l<(int)pfc.lines.size(); l++)
+    {
+        string str=pfc.lines[l];
+        size_t pos=str.find(var_id);
+        
+        // continue if at end of string
+        if(pos>=str.length()) continue;
+     
+        // if string is found, continue search from positions on
+        pos=str.find("=", pos)+1;
+        for(; pos<str.length(); pos++) if(str[pos]!=' ') break;
+        
+        size_t pos_start=pos;
+        for(; pos<str.length(); pos++) if(str[pos]=='#') break;
+        
+        val = str.substr(pos_start, pos);
+        
+        found = 1;
+    }
+    
+    if(show_entry==1 && found==1) cout << var_id << " = " << val << endl;
+    
+    return 0;
+}
+
 
 //====================================================================================================================
 template <class T>

@@ -137,6 +137,270 @@ Results_Data run_CosmoTherm_default(const Parameters_from_initfile &pars, Cosmos
 }
 
 //==================================================================================================
+// To create batch scripts for runs over parameters [13.03.2023 JC]
+//==================================================================================================
+void run_CosmoTherm_default_batch(Parameters_from_initfile &parameters)
+{
+    // this is the basic parameter file as it is present
+    file_content pfc;
+    parser_read_file(parameters.parameter_file, pfc, 0);
+    
+    batch_info b=parameters.batch;
+    if(b.pcallid=="" || b.pname=="")
+        throw_error("run_CosmoTherm_default_batch", "no batch info set", 1);
+
+    // setup computation for various values of p
+    vector<double> pv;
+    init_xarr(b.pmin, b.pmax, pv, b.np, (b.logscaling ? 1 : 0), 0);
+    
+    // decide if this is part of a multi-loop run
+    bool single_loop=0;
+    if(parameters.loop.pcallid=="" || parameters.loop.pname=="") single_loop=1;
+
+    string path="./runfiles-batch/";
+    create_directory_if_it_does_not_exist(path, 1);
+    string filejob=path+"job.batch";
+    ofstream call_file(filejob.c_str());
+    call_file << "echo '\n executing file" + path + "job.batch \n'" << endl;
+    call_file << "cd .." << endl;
+    call_file << "export OMP_NUM_THREADS=1" << endl;
+
+    for(int r=0; r<b.np; r++)
+    {
+        string npfile=path+"parameters."+int_to_string(r, 3)+parameters.addname;
+        ofstream pfile(npfile.c_str());
+
+        // first write out old parameters
+        pfile << "# old parameters from original input file " << endl << endl;
+        for(int l=1; l<(int)pfc.lines.size(); l++)
+            if(pfc.lines[l].size()>0)
+                pfile << pfc.lines[l] << endl;
+
+        pfile << "\n# added batch mode settings [this overwrites above settings]\n\n";
+        
+        // run setups for single value of p
+        if(single_loop) pfile << endl << "runmode = default" << endl;
+        else pfile << "runmode = default-loop" << endl;
+
+        std::ostringstream str;
+        str.clear();
+        //if(parameters.path.back()=='/') parameters.path.pop_back();
+        str << b.pcallid << " = " << pv[r] << endl;
+        str << "path for output = " << parameters.path << "batch/" << endl;
+        str << "addition to filename at end = _" << b.pname << "_" << int_to_string(r+1, 3)
+            << parameters.addname << endl;
+        str << "loop: fixed pname = " << b.pname << endl;
+        str << "loop: fixed val  = " << pv[r] << endl;
+        // silence code for multiple core runs
+        str << "show video = 0" << endl;
+        str << "verbosity level CosmoTherm  = -1" << endl;
+
+        pfile << str.str();
+        pfile.close();
+
+        call_file << "echo ' ./CosmoTherm " + npfile << " > " +npfile+"-log &'" << endl;
+        call_file << "./CosmoTherm " + npfile << " > " +npfile+"-log &" << endl;
+        //call_file << "./CosmoTherm " + npfile << endl;
+    }
+
+    call_file.close();
+
+    // make runfile executable
+    change_to_executable(filejob);
+
+    // submit runfiles
+    system(("cd "+path+"; ./job.batch").c_str());
+}
+
+//==================================================================================================
+// run loop over single parameter [13.03.2023 JC]
+//==================================================================================================
+void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
+{
+    bool issecondloop=(parameters.runmode=="default-loop" ? 1 : 0);
+    batch_info l=parameters.loop;
+    
+    parameters.runmode="default";
+    
+    //===========================================================================
+    // setup grid in log p
+    //===========================================================================
+    vector<double> pv;
+    init_xarr(l.pmin, l.pmax, pv, l.np, (l.logscaling ? 1 : 0), 0);
+    
+    //===========================================================================
+    // setup cosmology object
+    //===========================================================================
+    Cosmos cosm;
+    set_startup_data(parameters, cosm);
+    
+    //===========================================================================
+    // CosmoTherm call for reference Xe
+    //===========================================================================
+    Parameters_from_initfile pref=parameters;
+    pref.SPDE_pars.solver="PDE";
+    pref.SPDE_pars.def_PDE_vars.heating_mode=0;
+    pref.SPDE_pars.Grace_video=0;
+    pref.SPDE_pars.write_outputs=0;
+    pref.verbosity=-1;
+    
+    cout << "\n performing reference run" << endl;
+
+    Results_Data res0=run_CosmoTherm_default(pref, cosm);
+    
+    //===========================================================================
+    // prepare directories
+    //===========================================================================
+    string root  =pref.path+"./Likelihood/";
+    string rootDI=pref.path+"./DI/";
+    string rootXe=pref.path+"./Xe/";
+    
+    create_directory_if_it_does_not_exist(pref.path, 1);
+    create_directory_if_it_does_not_exist(root  , 1);
+    create_directory_if_it_does_not_exist(rootDI, 1);
+    create_directory_if_it_does_not_exist(rootXe, 1);
+
+    //===========================================================================
+    // analysis settings
+    //===========================================================================
+    Xe_PCA_basis XePCA;
+    FIRAS_Data FIRAS;
+    PIXIE_Data PIXIE;
+    ARCADE_Data ARC(1), ARCD(0);
+    LLFSS_Data Dow(1), DowD(0);
+    
+    //===========================================================================
+    // standard call over multiple cosmic string models
+    //===========================================================================
+    vector<Results_Data> resv(pv.size());
+    
+    cout << "\n Will perform PCA projection & other data checks" << endl;
+    
+    ofstream ofilep1p2((root+"./Like_"+l.pname+pref.addname).c_str());
+    ofilep1p2.precision(8);
+    
+    ofilep1p2 << "# model number | ";
+    
+    if(issecondloop) ofilep1p2 << l.fixed_pname << " |";
+    ofilep1p2 << l.pname << " |";
+
+    ofilep1p2 << " Xe | FIRAS | PIXIE |"
+              << " ARCADE-lim | Dowell-lim |"
+              << " ARCADE-lim + Dowell-lim |"
+              << " ARCADE-det | Dowell-det |"
+              << " ARCADE-det + Dowell-det " << endl;
+
+    //===========================================================================
+    // open parameter file for use in loop
+    //===========================================================================
+    Parameters_from_initfile pvar=parameters;
+
+    file_content pfc;
+    parser_read_file(pvar.parameter_file, pfc, 0);
+    pfc.lines.push_back(""); // add one entry to lines to communicate parameter
+    
+    double p1=l.fixed_pval;
+    for(int i=0; i<(int) pv.size(); i++)
+    {
+        //=======================================================================
+        // main call
+        //=======================================================================
+        ostringstream parameter_str;
+        parameter_str << l.pcallid << " = " << pv[i] << endl;
+        
+        // this uses pfc to reset the parameters as if it was a new file
+        pfc.lines.back()=parameter_str.str(); // set modified run parameter
+        convert_entries(pfc, pvar, 0);
+        pvar.SPDE_pars.Grace_video=0;
+        pvar.SPDE_pars.write_outputs=0;
+        pvar.verbosity=-1;
+
+        if(issecondloop) cout << " " << l.fixed_pname << " = " << p1;
+        cout << " " << l.pname << " = " << pv[i] << endl;
+        resv[i]=run_CosmoTherm_default(pvar, cosm);
+        
+        //=======================================================================
+        // output recombination histories spectra
+        //=======================================================================
+        ofstream ofileXe((rootXe+"./Xe_"+l.pname+"_"+int_to_string(i+1, 3)+pref.addname).c_str());
+        ofileXe.precision(10);
+        ofileXe << "# z | Xe | Te " << endl; // TODO: add output of Ts here
+        
+        for(int iz=0; iz<(int)resv[i].pyRes.z.size(); iz++)
+            ofileXe << resv[i].pyRes.z [iz] << " "
+                    << resv[i].pyRes.Xe[iz] << " "
+                    << resv[i].pyRes.Te[iz] << endl;
+        
+        ofileXe.close();
+        
+        //=======================================================================
+        // PCA projection
+        //=======================================================================
+        ofilep1p2 << i+1 << " ";
+        if(issecondloop) ofilep1p2 << p1 << " ";
+        ofilep1p2 << pv[i] << " ";
+        
+        vector<double> mui=XePCA.convert(resv[i].pyRes.z, resv[i].pyRes.Xe,
+                                         res0   .pyRes.z, res0   .pyRes.Xe);
+        
+        vector<double> lnL=XePCA.lnLike(mui);
+        
+        //=======================================================================
+        // checking other data tensions
+        //=======================================================================
+        // subtract reference distortion
+        vector<double> DI=resv[i].DI;
+        for(int i=0; i<(int) DI.size(); i++) DI[i]-=res0.DI[i];
+        
+        double lnLFIRAS  =FIRAS.lnLike(resv[i].nu, DI);
+        double lnLPIXIE  =PIXIE.lnLike(resv[i].nu, DI);
+        double lnLARCADE =ARC  .lnLike(resv[i].nu, DI);
+        double lnLDowell =Dow  .lnLike(resv[i].nu, DI);
+        double lnLARCADED=ARCD .lnLike(resv[i].nu, DI);
+        double lnLDowellD=DowD .lnLike(resv[i].nu, DI);
+
+         ofilep1p2 << lnL.back() << " "
+                   << lnLFIRAS << " " << lnLPIXIE << " "
+                   << lnLARCADE << " " << lnLDowell << " "
+                   << lnLARCADE+lnLDowell << " "
+                   << lnLARCADED << " " << lnLDowellD << " "
+                   << lnLARCADED+lnLDowellD << " "
+                   << endl;
+        
+        // free memory
+        resv[i].pyRes.clear();
+    }
+ 
+    ofilep1p2.close();
+
+    //===========================================================================
+    // output distortion spectra
+    //===========================================================================
+    ofstream ofileDI((rootDI+"./DI_"+l.pname+pref.addname).c_str());
+    ofileDI.precision(10);
+    if(issecondloop) ofileDI << "# " << l.fixed_pname << " = " << p1 << endl;
+    ofileDI << "# " << l.pname << " | ref | ";
+    for(int i=0; i<(int) pv.size(); i++) ofileDI << pv[i] << " ";
+    ofileDI << endl;
+    ofileDI << "# x | DIref | DI1 | ... | DIN [Jy/sr] " << endl;
+    
+    for(int ix=0; ix<(int)res0.pyRes.x.size(); ix++)
+    {
+        ofileDI << res0.pyRes.x[ix] << " " << res0.DI[ix] << " ";
+        
+        for(int i=0; i<(int) pv.size(); i++)
+            ofileDI << resv[i].DI[ix] << " ";
+        
+        ofileDI << endl;
+    }
+    
+    ofileDI.close();
+    parser_free(pfc);
+
+    return;
+}
+
+//==================================================================================================
 //
 // run-mode to compute distortion visibilities (including large release cases) [added SKA&JC]
 //
@@ -519,6 +783,14 @@ int main(int narg, char *args[])
 
         run_CosmoTherm_default(parameters, cosmos);
 
+    else if(parameters.runmode=="default-batch")
+
+        run_CosmoTherm_default_batch(parameters);
+
+    else if(parameters.runmode=="default-loop")
+
+        run_CosmoTherm_default_loop(parameters);
+
     else if(parameters.runmode=="default-Analysis")
     {
         parameters.runmode="default";
@@ -581,14 +853,6 @@ int main(int narg, char *args[])
     else if(parameters.runmode=="default-Cosmic-string-database")
     {
         run_Cosmic_string_database(parameters);
-    }
-    else if(parameters.runmode=="default-Cosmic-string-database-batch")
-    {
-        run_Cosmic_string_database_batch(parameters, 1.0e-18, 1.0e-5, 50);
-    }
-    else if(parameters.runmode=="default-Cosmic-string-database-Gmu")
-    {
-        run_Cosmic_string_database_Gmu(parameters, 1.0e-6, 1.0e+12, 50);
     }
 
     //=======================================================================================

@@ -433,8 +433,8 @@ double compute_heating_term_cosmic_string_Drho_rho_g_dt(double z, const vars_PDE
     //---------------------------------------------------------------------------------------
     // treatment of part xmax < x < xLya
     //---------------------------------------------------------------------------------------
-    if(CSpars.zlow < z && xmax<xLya)
-        Drho_rho_g_dz += compute_Drho_rho_cosmic_string(V, z, xmax, yLya/x2y);
+    if(CSpars.zlow < z && ymax<yLya)
+        Drho_rho_g_dz += compute_Drho_rho_cosmic_string(V, z, ymax/x2y, yLya/x2y);
 
     //---------------------------------------------------------------------------------------
     // treatment of part x > xLya [for ion_exc_heat=1, hnu > 10.2 eV is neglected here]

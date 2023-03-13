@@ -6,6 +6,25 @@
 #include "parameters_21cm_modelling.h" //JDMOD: Added 21cm modelling
 
 //==================================================================================================
+// Info for batch and loop modes
+//==================================================================================================
+struct batch_info
+{
+    string pcallid, pname;
+    bool logscaling;
+    
+    double pmin, pmax;         // lower and upper parameter
+    int np;                    // number points
+
+    string fixed_pname;
+    double fixed_pval;
+    
+    batch_info(){ pcallid=pname=fixed_pname=""; logscaling=1; }
+
+    void show() const;
+};
+
+//==================================================================================================
 // Info for 'Greens' and 'visibility' runmodes
 //==================================================================================================
 struct Greens_info
@@ -84,6 +103,10 @@ struct Parameters_from_initfile {
     
     // JDMOD: Added 21cm modelling
     Pars21cm P21cm;
+
+    // for batch and loop runmodes
+    batch_info batch;
+    batch_info loop;
 
     //==============================================================================================
     // cosmological parameter structure as defined in Cosmos.h --> Class Cosmos
