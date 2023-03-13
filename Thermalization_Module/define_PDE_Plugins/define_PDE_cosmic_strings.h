@@ -26,7 +26,8 @@ public:
     double crit_cur;
     double gamma_tot;
     double zeta_rho_CS, zeta_N_CS;
-    double zion;
+    double zion;             // redshift at which ionization treatment starts
+    double zlow;             // redshift at which no more heat is added for photons at xmax < x < xLya
 
     Cosmic_String_pars()
     {
@@ -37,7 +38,7 @@ public:
         ion_exc_heat=0;
         
         crit_cur=gamma_tot=zeta_rho_CS=zeta_N_CS=0.0;
-        zion=0.0;
+        zion=zlow=0.0;
     }
     
     ~Cosmic_String_pars(){}

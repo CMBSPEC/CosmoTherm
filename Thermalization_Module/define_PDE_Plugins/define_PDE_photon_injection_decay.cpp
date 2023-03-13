@@ -135,6 +135,7 @@ void Soft_Photon_Injection_pars::set_params(double Ir)
     finj_E = Drho_rho/(xinj*Ir);
     finj_N = finj_E * G31_Int_pl/G21_Int_pl;
     zion=(ion_exc_heat ? 3000.0 : zion);
+    zlow=(ion_exc_heat ? 200.0  : zlow);   // this is where Lya roughly crosses xmax
 }
 
 void Soft_Photon_Injection_pars::set_params(double Drho_rho, double xinj, double Gamma_inj,

@@ -102,6 +102,7 @@ public:
     double finj_N;           // dlnN/dt   =finj_N Gamma_inj exp(-Gamma_inj t)
     double Gamma_norm;       // soft photon integral norm factor
     double zion;             // redshift at which ionization treatment starts
+    double zlow;             // redshift at which no more heat is added for photons at xmax < x < xLya
 
     Soft_Photon_Injection_pars()
     {
@@ -110,7 +111,7 @@ public:
         ion_exc_heat=0;
         
         finj_E=finj_N=Gamma_norm=0.0;
-        zion=0.0;
+        zion=zlow=0.0;
     }
     
     ~Soft_Photon_Injection_pars(){}
