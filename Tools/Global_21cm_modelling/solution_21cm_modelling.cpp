@@ -282,6 +282,7 @@ double Global21cmSignal::evaluate_TS(double z, double TR, double TM,
         xr_z = 1.0, TS_z = TR_z;
         for(int i=0;i<10;i++)
         {
+            //TODO: Sandeep: check for better version / limits
             //Evaluating S_alpha and TCeff
             S_alpha_z = (1.0 - 0.0631789*pow(TM_z,-1) + 0.115995*pow(TM_z,-2) 
                         - 0.401403*pow(TS_z,-1)*pow(TS_z,-1) + 0.336463*pow(TS_z,-1)*pow(TM_z,-2)) 
@@ -422,11 +423,11 @@ void Global21cmSignal::advance_solution(double z, vars_PDE_def &V)
     // printf("%lf %lf %lf %.10lf\n",z,TR,TM,dist_temp);
 
     //Calculating TS
-    double TS = evaluate_TS(z, TR, TM, Ne, Np, NHI);
+    double TS = evaluate_TS(z, TR, TM, Ne, Np, NHI); // TODO: Sandeep: check about TR
     TSa.push_back(TS);
 
     //Calculating Tb
-    double dTb = evaluate_dTb(z, TS, TR, NHI);
+    double dTb = evaluate_dTb(z, TS, TR, NHI);  // TODO: Sandeep: check about TR
     dTba.push_back(dTb);
 
     //Extending fractional density arrays
