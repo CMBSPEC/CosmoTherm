@@ -685,6 +685,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
         all_outputs[k].save_Lyc_info=outputs.save_Lyc_info;
         all_outputs[k].save_g21cm_info=outputs.save_g21cm_info;
         all_outputs[k].save_spectrum_21cm=outputs.save_spectrum_21cm;
+        all_outputs[k].save_CS_etc=outputs.save_CS_etc;
         all_outputs[k].path=outputs.path;
         all_outputs[k].exten=outputs.exten;
 

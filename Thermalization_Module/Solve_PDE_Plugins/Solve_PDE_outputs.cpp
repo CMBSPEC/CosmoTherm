@@ -83,9 +83,6 @@ void File_outputs::open_files()
     if(outs.save_Xe_etc)
         open_file(outs.Xe_file, outs.path+"Xe_Xp_etc"+outs.exten, 16);
     
-    if(outs.save_CS_etc)
-        open_file(outs.CS_file, outs.path+"Cosmic_string_info"+outs.exten, 16);
-
     //if(outs.DXi_file)
     //    open_file(outs.DXi_file, outs.path+"Xi_Sols"+outs.exten, 16);
 
@@ -97,6 +94,9 @@ void File_outputs::open_files()
 
     if(outs.save_spectrum_21cm)
         open_file(outs.spectrum_21cm_file, outs.path+"21cm_z"+outs.exten, 16);
+
+    if(outs.save_CS_etc)
+        open_file(outs.CS_file, outs.path+"Cosmic_string_info"+outs.exten, 16);
 
     return;
 }
@@ -294,21 +294,30 @@ void spectrum_21cm_z(ofstream &ofile,
 void output_CS_info(ofstream &ofile,
                     const General_Solution_info &SI,
                     const Solver_Run_parameters &RP,
-                    const vars_PDE_def &V)
+                    const vars_PDE_def &DEF)
 {
-    return;
+    vars_PDE_def V=DEF;
+    Cosmic_String_pars CSpars=V.inputs.initial.CSpars;
     
     double zout=SI.z;
-    Cosmic_String_pars CSpars=V.inputs.initial.CSpars;
     double t_cos_GeV = V.cosm->t(zout)/const_hbar_GeV;
     double TCMB_GeV  = V.cosm->Get_T_CMB_eV(zout)/1.0e+9;
     double omega_c   = CSpars.omega_c(t_cos_GeV), x2y=TCMB_GeV/omega_c;
 
-    CSpars.show();
-    
+    // evaluate rad & mat contributions
+    V.inputs.initial.CSpars.add_matter_CS=0;
+    double Drho_rho_r=-compute_Drho_rho_cosmic_string(V, zout, 1.0e-10/x2y, 1.0e+5/x2y)*(1.0+zout);
+    double DN_N_r    =-compute_DN_N_cosmic_string(V, zout, 1.0e+5/x2y)*(1.0+zout);
+
+    V.inputs.initial.CSpars.add_matter_CS=1;
+    double Drho_rho_t=-compute_Drho_rho_cosmic_string(V, zout, 1.0e-10/x2y, 1.0e+5/x2y)*(1.0+zout);
+    double DN_N_t    =-compute_DN_N_cosmic_string(V, zout, 1.0e+5/x2y)*(1.0+zout);
+
+    // outputs
     std::ostringstream str;
-    str << zout << " ";
-    str << compute_Drho_rho_cosmic_string(V, zout, 1.0e-10/x2y, 1.0e+5/x2y) << " ";
+    str << zout << " " << Cosmic_Strings_xabs(zout) << " ";
+    str << Drho_rho_r << " " << Drho_rho_t-Drho_rho_r << " " << Drho_rho_t << " ";
+    str << DN_N_r << " " << DN_N_t-DN_N_r << " " << DN_N_t << " ";
 
     if(RP.show_messages>=1) cout << " " << str.str() << endl;
     ofile << str.str() << endl;
@@ -647,7 +656,7 @@ void output_all_files(File_outputs &outputs,
     //================================================================================
     if(outputs.save_CS_etc)
 
-        output_CS_info(outputs.Xe_file, SI, RP, V);
+        output_CS_info(outputs.CS_file, SI, RP, V);
 
     return;
 }

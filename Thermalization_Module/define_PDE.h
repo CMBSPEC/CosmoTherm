@@ -874,6 +874,7 @@ void PDE_CODE_def(int neq, double z,
                   vars_PDE_def &DEF, Solver_data_setup &SD,
                   double *f, int col, string mode="PDE");
 
+double Cosmic_Strings_xabs(double z);
 double compute_Drho_rho_cosmic_string(const vars_PDE_def &V, double z, double xmin, double xmax);
 double compute_DN_N_cosmic_string(const vars_PDE_def &V, double z, double xmax);
 

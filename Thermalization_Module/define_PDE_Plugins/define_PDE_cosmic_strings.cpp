@@ -187,6 +187,7 @@ private:
     double lambda, teq, tend;
     double norm_r, norm_m;
     double l_lim_coef;
+    vector<int> spline_index;
 
     CS_spectral_functions CS_func;
     
@@ -194,7 +195,7 @@ private:
     
 public:
 
-    CS_emission_spectra(){ is_set=0; };
+    CS_emission_spectra();
     ~CS_emission_spectra(){};
     
     void set_params(Cosmic_String_pars &CS, double teqv);
@@ -204,7 +205,17 @@ public:
     double dn_dt_m(double omega, double t);
     
     void output_spectra(string fname);
+    double xabs(double z);
 };
+
+//==================================================================================================
+CS_emission_spectra::CS_emission_spectra()
+{
+    is_set=0;
+    string fname=(string)THERMALIZEPATH+"./Thermalization_Module/define_PDE_Plugins/Data/Xmin.dat";
+
+    load_data_from_file(fname, 2, spline_index, 0, 0, 0);
+}
 
 //==================================================================================================
 void CS_emission_spectra::set_params(Cosmic_String_pars &CS, double teqv)
@@ -242,6 +253,7 @@ void CS_emission_spectra::show()
 
     return;
 }
+
 //==================================================================================================
 double CS_emission_spectra::dn_dt_r(double omega, double t)
 {
@@ -280,6 +292,15 @@ void CS_emission_spectra::output_spectra(string fname)
 }
 
 //==================================================================================================
+double CS_emission_spectra::xabs(double z)
+{
+    if(z>=1.0e+6)
+        return 8.6e-3 * sqrt( (1.0+z)/(2.0e+6) ) * sqrt( 1.0 + pow((1.0+z)/(3.8e+5), -2.344) );
+
+    return exp(calc_spline_JC(log(max(0.02, z)), spline_index[0], "CS_emission_spectra::xabs"));
+}
+
+//==================================================================================================
 // global info for emission spectra
 //==================================================================================================
 CS_emission_spectra CS_dndt;
@@ -294,6 +315,9 @@ struct CS_integration_data
     double conversion;
     bool add_matter_CS;
 };
+
+//==================================================================================================
+double Cosmic_Strings_xabs(double z){ return CS_dndt.xabs(z); }
 
 //==================================================================================================
 double dN_cosmic_string(double lomega, void *p)
@@ -319,11 +343,11 @@ double compute_DN_N_cosmic_string(const vars_PDE_def &V, double z, double xmax)
     double TCMB_GeV  = V.cosm->Get_T_CMB_eV(z)/1.0e+9;
     // CMB number density in GeV to normalize conversion
     double N_CMB_GeV = G21_Int_pl * pow(TCMB_GeV, 3.0) / PI2;
-    double xcrit =  8.6e-3 * sqrt( (1.0+z)/(2.0e+6) ) * sqrt( 1.0 + pow((1.0+z)/(3.8e+5), -2.344) );
+    double xabs = CS_dndt.xabs(z);
 
-    CS_integration_data D{t_cos_GeV, xcrit*TCMB_GeV, dt_dz_GeV/N_CMB_GeV, CSpars.add_matter_CS};
+    CS_integration_data D{t_cos_GeV, xabs*TCMB_GeV, dt_dz_GeV/N_CMB_GeV, CSpars.add_matter_CS};
 
-    double a = log(xcrit*TCMB_GeV/100.0), b = log(xmax*TCMB_GeV);
+    double a = log(xabs*TCMB_GeV/100.0), b = log(xmax*TCMB_GeV);
     double epsrel=1.0e-8, epsabs=1.0e-60, r=0.0;
 
     // returns 1/N_CMB * dN/dz
