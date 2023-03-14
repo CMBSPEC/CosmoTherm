@@ -549,6 +549,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
         outputs.save_g21cm_info=1;
         outputs.save_spectrum_21cm=1;
     }
+    if(inp_SPDE.write_outputs>=1 && hmode==9) outputs.save_CS_etc=1;
 
     //----------------------------------------------------------------------------------------------
     // extension for filename

@@ -15,6 +15,7 @@ struct File_outputs
     bool save_Lyc_info;
     bool save_g21cm_info;
     bool save_spectrum_21cm;
+    bool save_CS_etc;
 
     ofstream Dn_file;    // distortion output
     ofstream Te_file;    // temperatures
@@ -27,6 +28,7 @@ struct File_outputs
     ofstream Lyc_file;   // Lyc-info
     ofstream g21cm_file; // 21cm-info
     ofstream spectrum_21cm_file;   //Intensity at 1.4 GHz at z
+    ofstream CS_file;    // cosmic string outputs if in this mode
 
     // default values
     File_outputs()
@@ -35,6 +37,7 @@ struct File_outputs
         exten="";
         save_final_spec=1;
         save_temp_sol=save_Xi_Drho_sol=save_rest=save_Xe_etc=save_Lyc_info=save_g21cm_info=0;
+        save_CS_etc=0;
     }
 
     void open_files();
@@ -79,6 +82,9 @@ void File_outputs::open_files()
 
     if(outs.save_Xe_etc)
         open_file(outs.Xe_file, outs.path+"Xe_Xp_etc"+outs.exten, 16);
+    
+    if(outs.save_CS_etc)
+        open_file(outs.CS_file, outs.path+"Cosmic_string_info"+outs.exten, 16);
 
     //if(outs.DXi_file)
     //    open_file(outs.DXi_file, outs.path+"Xi_Sols"+outs.exten, 16);
@@ -99,30 +105,18 @@ void File_outputs::close_files()
 {
     File_outputs &outs=*this;
 
-    if(outs.save_final_spec) outs.Dn_file.close();
-
-    if(outs.save_temp_sol)
-    {
-        outs.Te_file.close();
-        outs.ye_file.close();
-    }
-    if(outs.save_Xi_Drho_sol)
-    {
-        outs.rho_file.close();
-        outs.Xi_file.close();
-    }
-
-    if(outs.save_rest) outs.f_z_file.close();
-
-    if(outs.save_Xe_etc) outs.Xe_file.close();
-
-    //if(outs.DXi_file) outs.DXi_file.close();
-
-    if(outs.save_Lyc_info) outs.Lyc_file.close();
-
-    if(outs.save_g21cm_info) outs.g21cm_file.close();
-
-    if(outs.save_spectrum_21cm) outs.spectrum_21cm_file.close();
+    outs.Dn_file.close();
+    outs.Te_file.close();
+    outs.ye_file.close();
+    outs.rho_file.close();
+    outs.Xi_file.close();
+    outs.f_z_file.close();
+    outs.Xe_file.close();
+    //outs.DXi_file.close();
+    outs.Lyc_file.close();
+    outs.g21cm_file.close();
+    outs.spectrum_21cm_file.close();
+    outs.CS_file.close();
 }
 
 //==================================================================================================
@@ -293,6 +287,32 @@ void spectrum_21cm_z(ofstream &ofile,
               << " " << fabs(y) << " "
               << endl;
     }
+    return;
+}
+
+//==================================================================================================
+void output_CS_info(ofstream &ofile,
+                    const General_Solution_info &SI,
+                    const Solver_Run_parameters &RP,
+                    const vars_PDE_def &V)
+{
+    return;
+    
+    double zout=SI.z;
+    Cosmic_String_pars CSpars=V.inputs.initial.CSpars;
+    double t_cos_GeV = V.cosm->t(zout)/const_hbar_GeV;
+    double TCMB_GeV  = V.cosm->Get_T_CMB_eV(zout)/1.0e+9;
+    double omega_c   = CSpars.omega_c(t_cos_GeV), x2y=TCMB_GeV/omega_c;
+
+    CSpars.show();
+    
+    std::ostringstream str;
+    str << zout << " ";
+    str << compute_Drho_rho_cosmic_string(V, zout, 1.0e-10/x2y, 1.0e+5/x2y) << " ";
+
+    if(RP.show_messages>=1) cout << " " << str.str() << endl;
+    ofile << str.str() << endl;
+
     return;
 }
 
@@ -619,9 +639,15 @@ void output_all_files(File_outputs &outputs,
     //================================================================================
 
    if(outputs.save_spectrum_21cm)
-    {
-        spectrum_21cm_z(outputs.spectrum_21cm_file, SI, V);
-    }
+       
+       spectrum_21cm_z(outputs.spectrum_21cm_file, SI, V);
+    
+    //================================================================================
+    // output cosmic string info
+    //================================================================================
+    if(outputs.save_CS_etc)
+
+        output_CS_info(outputs.Xe_file, SI, RP, V);
 
     return;
 }
