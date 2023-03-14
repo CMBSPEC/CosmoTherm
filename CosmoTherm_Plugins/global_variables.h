@@ -27,21 +27,6 @@ struct batch_info
     void show() const;
 };
 
-void batch_info::check()
-{
-    if(pcallid!="" && pname!="")
-    {
-        if(pmin>=pmax)
-            throw_error("batch_info::check()", "check parameter pmin < pmax", 1);
-       
-        if(logscaling && (pmin==0.0 || pmax==0.0) )
-            throw_error("batch_info::check()", "pmin & pmax should be != 0", 1);
-
-        if(np<=0)
-            throw_error("batch_info::check()", "np > 0", 1);
-    }
-}
-
 //==================================================================================================
 // Info for 'Greens' and 'visibility' runmodes
 //==================================================================================================
