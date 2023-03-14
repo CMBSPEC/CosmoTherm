@@ -158,6 +158,7 @@ void run_CosmoTherm_default_batch(Parameters_from_initfile &parameters)
 
     string path="./runfiles-batch/";
     create_directory_if_it_does_not_exist(path, 1);
+    create_directory_if_it_does_not_exist(parameters.path, 1);
     string filejob=path+"job.batch";
     ofstream call_file(filejob.c_str());
     call_file << "echo '\n executing file" + path + "job.batch \n'" << endl;

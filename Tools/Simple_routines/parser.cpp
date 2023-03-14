@@ -73,13 +73,17 @@ int parser_read_T(const struct file_content &pfc, string var_id, T &val, bool &f
     {
         string str=pfc.lines[l];
         size_t pos=str.find(var_id);
+        size_t pos_found=pos;
         
         // continue if at end of string
         if(pos>=str.length()) continue;
      
         // if string is found, continue search from positions on
         pos=str.find("=", pos)+1;
-        for(; pos<str.length(); pos++) if(str[pos]!=' ' || str[pos]!='#') break;
+        // check that this was really the callid and not a 'value'
+        if(pos<=pos_found) continue;
+        
+        for(; pos<str.length(); pos++) if(str[pos]!=' ' || str[pos]=='#') break;
         
         // now at position of entry and need to convert it (everything after entry is omitted)
         istringstream iss(str.substr(pos));
