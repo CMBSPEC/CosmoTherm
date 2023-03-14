@@ -54,6 +54,7 @@ public:
     void init(int np=500);
 
     double Ffunc_m(double l);
+    double Ffunc_m_low(double l);
     double Ffunc_m(double la, double lb);
 
     double Ffunc_high(double l);
@@ -86,17 +87,30 @@ void CS_spectral_functions::init(int np)
     }
 }
 
+double CS_spectral_functions::Ffunc_m_low(double l)
+{
+    double x=pow(l, 1.0/3.0);
+    return 0.75 * pow(x, 4) * (1.0
+                               -1.162341315715127619*pow(x, 3)
+                               +1.2                 *pow(x, 6)
+                               );
+}
+
 double CS_spectral_functions::Ffunc_m(double l)
 {
+    if(l<1.0e-5) return Ffunc_m_low(l);
+    
     double x=pow(l, 1.0/3.0);
     return log((1.0+x)/sqrt(1.0-x+x*x))/3.0-x/(1.0+l)+( PI/2.0+atan((x-2.0)/sqrt(3.0)/x) ) / sqrt(3.0);
 }
 
 double CS_spectral_functions::Ffunc_m(double la, double lb)
 {
+    if(la<0.0) throw_error("CS_spectral_functions::Ffunc_m","strange a", 1);
+    if(lb<=0.0) throw_error("CS_spectral_functions::Ffunc_m","strange b", 1);
     if(lb<=la) return 0.0;
-    
-    if(1.0-la/lb < 0.00001)
+
+    if(1.0-la/lb < 1.0e-5)
     {
         double Delta=1.0-la/lb;
         return pow(lb, 4.0/3.0)*Delta/pow(1.0+lb, 2)*( 1.0 + (5.0/6.0-1.0/(1.0+lb))*Delta );
@@ -142,7 +156,7 @@ double CS_spectral_functions::Ffunc_Int(double l)
 
 double CS_spectral_functions::Ffunc_r(double l)
 {
-    if(l<0.0) throw_error("CS_spectral_functions::Ffunc_r","strange", 1);
+    if(l<=0.0) throw_error("CS_spectral_functions::Ffunc_r","strange", 1);
     else if(l<=1.0e-2) return Ffunc_low (l);
     else if(l>=1.0e+2) return Ffunc_high(l);
 
