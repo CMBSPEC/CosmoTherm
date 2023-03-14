@@ -31,9 +31,11 @@ public:
 
     Cosmic_String_pars()
     {
-        Gmu=cur=alpha=0.0;
+        Gmu=cur=0.0;
+        alpha=0.18;
         beta=0.1;
-        gamma_grav=gamma_gamma=0.0;
+        gamma_grav=100.0;
+        gamma_gamma=10.0;
         add_matter_CS=0;
         ion_exc_heat=0;
         
