@@ -15,14 +15,32 @@ struct batch_info
     
     double pmin, pmax;         // lower and upper parameter
     int np;                    // number points
+    vector<double> pvals;      // given parameter values
 
     string fixed_pname;        // these are used internally only...
     double fixed_pval;
     
     batch_info(){ pcallid=pname=fixed_pname=""; logscaling=1; }
+    
+    void check();
 
     void show() const;
 };
+
+void batch_info::check()
+{
+    if(pcallid!="" && pname!="")
+    {
+        if(pmin>=pmax)
+            throw_error("batch_info::check()", "check parameter pmin < pmax", 1);
+       
+        if(logscaling && (pmin==0.0 || pmax==0.0) )
+            throw_error("batch_info::check()", "pmin & pmax should be != 0", 1);
+
+        if(np<=0)
+            throw_error("batch_info::check()", "np > 0", 1);
+    }
+}
 
 //==================================================================================================
 // Info for 'Greens' and 'visibility' runmodes

@@ -150,7 +150,9 @@ void run_CosmoTherm_default_batch(Parameters_from_initfile &parameters)
 
     // setup computation for various values of p
     vector<double> pv;
-    init_xarr(b.pmin, b.pmax, pv, b.np, (b.logscaling ? 1 : 0), 0);
+    if(b.pvals.size()==0)
+        init_xarr(b.pmin, b.pmax, pv, b.np, (b.logscaling ? 1 : 0), 0);
+    else pv=b.pvals;
     
     // decide if this is part of a multi-loop run
     bool single_loop=0;
@@ -165,7 +167,7 @@ void run_CosmoTherm_default_batch(Parameters_from_initfile &parameters)
     call_file << "cd .." << endl;
     call_file << "export OMP_NUM_THREADS=1" << endl;
 
-    for(int r=0; r<b.np; r++)
+    for(int r=0; r<(int)pv.size(); r++)
     {
         string add=b.pname + "_" +int_to_string(r+1, 3)+parameters.addname;
         string npfile=path+"parameters."+add;
@@ -227,8 +229,10 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
     // setup grid in log p
     //===========================================================================
     vector<double> pv;
-    init_xarr(l.pmin, l.pmax, pv, l.np, (l.logscaling ? 1 : 0), 0);
-    
+    if(l.pvals.size()==0)
+        init_xarr(l.pmin, l.pmax, pv, l.np, (l.logscaling ? 1 : 0), 0);
+    else pv=l.pvals;
+
     //===========================================================================
     // setup cosmology object
     //===========================================================================
@@ -242,7 +246,7 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
     pref.SPDE_pars.solver="PDE";
     pref.SPDE_pars.def_PDE_vars.heating_mode=0;
     pref.SPDE_pars.Grace_video=0;
-    pref.SPDE_pars.write_outputs=0;
+    //pref.SPDE_pars.write_outputs=0;
     pref.verbosity=-1;
     
     cout << " performing reference run" << endl;
@@ -304,19 +308,21 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
     pfc.lines.push_back(""); // add one entry to lines to communicate parameter
     
     double p1=l.fixed_pval;
-    for(int i=0; i<(int) pv.size(); i++)
+    for(int i=0; i<(int)pv.size(); i++)
     {
         //=======================================================================
         // main call
         //=======================================================================
         ostringstream parameter_str;
+        string add="_"+l.pname+"_"+int_to_string(i+1, 3)+pref.addname;
         parameter_str << l.pcallid << " = " << pv[i] << endl;
         
         // this uses pfc to reset the parameters as if it was a new file
         pfc.lines.back()=parameter_str.str(); // set modified run parameter
         convert_entries(pfc, pvar, 0);
         pvar.SPDE_pars.Grace_video=0;
-        pvar.SPDE_pars.write_outputs=0;
+        pvar.SPDE_pars.addname=add;
+        //pvar.SPDE_pars.write_outputs=0;
         pvar.verbosity=-1;
 
         if(issecondloop) cout << " " << l.fixed_pname << " = " << p1;
@@ -326,7 +332,7 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
         //=======================================================================
         // output recombination histories spectra
         //=======================================================================
-        ofstream ofileXe((rootXe+"./Xe_"+l.pname+"_"+int_to_string(i+1, 3)+pref.addname).c_str());
+        ofstream ofileXe((rootXe+"./Xe"+add).c_str());
         ofileXe.precision(10);
         ofileXe << "# z | Xe | Te " << endl;
         
@@ -340,7 +346,7 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
         //=======================================================================
         // output 21cm signal
         //=======================================================================
-        ofstream ofile21((root21+"./21cm_"+l.pname+"_"+int_to_string(i+1, 3)+pref.addname).c_str());
+        ofstream ofile21((root21+"./21cm"+add).c_str());
         ofile21.precision(10);
         ofile21 << "# z | Te | TR | TS | DTb " << endl;
         

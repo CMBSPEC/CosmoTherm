@@ -249,6 +249,7 @@ void convert_entries(const struct file_content &pfc,
     int ival;
     bool found;
     double dval;
+    vector<double> dvals;
     string sval;
 
     //==============================================================================================
@@ -859,6 +860,11 @@ void convert_entries(const struct file_content &pfc,
     parser_read(pfc, "batch: logscaling", ival, found, show_params);
     if(found) inp.batch.logscaling=ival;
 
+    parser_read(pfc, "batch: pvals", dvals, found, show_params);
+    if(found) inp.batch.pvals=dvals;
+
+    inp.batch.check();
+
     //==============================================================================================
     parser_read(pfc, "loop: pname", sval, found, show_params);
     if(found) inp.loop.pname=sval;
@@ -883,6 +889,11 @@ void convert_entries(const struct file_content &pfc,
 
     parser_read(pfc, "loop: fixed val", dval, found, show_params);
     if(found) inp.loop.fixed_pval=dval;
+
+    parser_read(pfc, "loop: pvals", dvals, found, show_params);
+    if(found) inp.loop.pvals=dvals;
+    
+    inp.loop.check();
 
     //==============================================================================================
     // Settings for output
