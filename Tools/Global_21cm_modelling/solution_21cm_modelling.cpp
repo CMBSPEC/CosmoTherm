@@ -280,9 +280,8 @@ double Global21cmSignal::evaluate_TS(double z, double TR, double TM,
 
         //Initial conditions for iteration. Note: Hirata, 2006 assumes xr = 1.
         xr_z = 1.0, TS_z = TR_z;
-        for(int i=0;i<10;i++)
+        for(int i=0;i<10;i++) // iterations
         {
-            //TODO: Sandeep: check for better version / limits
             //Evaluating S_alpha and TCeff
             S_alpha_z = (1.0 - 0.0631789*pow(TM_z,-1) + 0.115995*pow(TM_z,-2) 
                         - 0.401403*pow(TS_z,-1)*pow(TS_z,-1) + 0.336463*pow(TS_z,-1)*pow(TM_z,-2)) 
@@ -314,20 +313,22 @@ double Global21cmSignal::evaluate_TS(double z, double TR, double TM,
     */
 
     xr_z = 1.0; //Initial condition
-    for(int i=0;i<10;i++)
-    {
-        //Evaluating TS
-        TS_z = TS(xr_z, xc_z, xa_z, TR_z, TM_z, TCeff_z);
+    for(int i=0;i<10;i++) // iterations
+        {
+            if(z<=8.0){ xr_z = 1.0; TCeff_z=TM_z; break; }
 
-        //Evaluating x_r
-        tau_21cm_z = tau_21cm(NHI, Hz, TS_z);
-        xr_z = one_minus_exp_mx(tau_21cm_z)/tau_21cm_z;
-    }
+            //Evaluating TS
+            TS_z = TS(xr_z, xc_z, xa_z, TR_z, TM_z, TCeff_z);
+
+            //Evaluating x_r
+            tau_21cm_z = tau_21cm(NHI, Hz, TS_z);
+            xr_z = one_minus_exp_mx(tau_21cm_z)/tau_21cm_z;
+        }
 
     //========================================================================================
     // Finally calculating the spin temperature
     //========================================================================================
-
+    // TODO: Sandeep check xa_z
     TS_z = TS(xr_z, xc_z, xa_z, TR_z, TM_z, TCeff_z);
 
     return TS_z;
@@ -370,24 +371,6 @@ double distortion_temp(double z, vars_PDE_def &V)
     
     //cout << z << " " << delT_Tz << endl;
 
-    // TODO: Sandeep: is this actually needed??
-    // for some additional outputs
-/*  double T0=SI.T0;
-    double Tg=SI.Tg;
-    double Te=SI.Te;
-    //double T0=2.726;
-    double fac=2.0*const_h/const_cl/const_cl/pow(const_h_kb/T0, 3)*1.0e+23; // ~ 2.701e+8
-    if(SI.z<50.0)
-    {
-         ofile << z
-              << " " << j << " "
-              << " " << y*pow(V.x[j], 3) << " " << (npl_x)*pow(V.x[j], 3) << " " << fabs(y/npl_x)
-              << " " << V.x[j] << " "
-              << " " << fabs(y) << " "
-              << endl;
-    }
-    ofile.close();
-*/
     return delT_Tz;
 }
 
@@ -423,11 +406,11 @@ void Global21cmSignal::advance_solution(double z, vars_PDE_def &V)
     // printf("%lf %lf %lf %.10lf\n",z,TR,TM,dist_temp);
 
     //Calculating TS
-    double TS = evaluate_TS(z, TR, TM, Ne, Np, NHI); // TODO: Sandeep: check about TR
+    double TS = evaluate_TS(z, TR, TM, Ne, Np, NHI);
     TSa.push_back(TS);
 
     //Calculating Tb
-    double dTb = evaluate_dTb(z, TS, TR, NHI);  // TODO: Sandeep: check about TR
+    double dTb = evaluate_dTb(z, TS, TR, NHI);
     dTba.push_back(dTb);
 
     //Extending fractional density arrays
