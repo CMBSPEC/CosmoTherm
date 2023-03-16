@@ -231,14 +231,14 @@ void output_Xi_solution_full(ofstream &ofile,
                              const Solver_Run_parameters &RP,
                              const vars_PDE_def &DEF)
 {
-    double zout=SI.z, Tg=SI.Tg, Te=SI.Te;
+    double z=SI.z, Tg=SI.Tg, Te=SI.Te;
 
     std::ostringstream str;
-    str << zout << " ";
+    str << z << " ";
     str << DEF.XHI << " " << DEF.Xp << " ";
     str << DEF.XHeI  << " " << DEF.XHeII << " " << DEF.XHeIII << " ";
     // Xe
-    str << DEF.Xe << " " << DEF.cosm->Xe(zout) << " ";
+    str << DEF.Xe << " " << DEF.cosm->Xe(z) << " ";
     // Te
     str << Te << " " << Te/Tg << " Drho= " << Te/Tg-1.0 << " ";
     // remaining solutions [if added]

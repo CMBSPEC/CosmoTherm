@@ -877,6 +877,7 @@ void PDE_CODE_def(int neq, double z,
 double Cosmic_Strings_xabs(double z);
 double compute_Drho_rho_cosmic_string(const vars_PDE_def &V, double z, double xmin, double xmax);
 double compute_DN_N_cosmic_string(const vars_PDE_def &V, double z, double xmax);
+double heating_term_Drho_rho_g_dz_high_source(double z, const vars_PDE_def &V);
 
 #endif
 
