@@ -248,7 +248,7 @@ void output_Xi_solution_full(ofstream &ofile,
         << DEF.Get_dXHeI1s_dz_phot() << " "
         << DEF.Get_dXHeII1s_dz_phot() << " ";
     //
-    str << heating_term_Drho_rho_g_dz_high_source(z, DEF) << " ";
+    str << -heating_term_Drho_rho_g_dz_high_source(z, DEF)*(1.0+z) << " ";
     
     if(RP.show_messages>=1) cout << " " << str.str() << endl;
     ofile << str.str() << endl;
