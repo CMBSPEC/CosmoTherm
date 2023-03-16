@@ -8,7 +8,7 @@
 //==================================================================================================
 void batch_info::check()
 {
-    if(pcallid!="" && pname!="")
+    if(pcallid!="" && pname!="" && pvals.size()==0)
     {
         if(pmin>=pmax)
             throw_error("batch_info::check()", "check parameter pmin < pmax", 1);
