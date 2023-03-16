@@ -103,7 +103,7 @@ double q_dot_loaded(double z, double Tg, double Hz, int mem_i)
 // to compute the total Drho/rho
 //
 //====================================================================================================================
-double dDrho_rho_dz_int(double logzp1, void *p)
+double dDrho_rho_dlnz_int(double logzp1, void *p)
 {
     //if(z<=1.0e+3) return 0;
 
@@ -178,33 +178,33 @@ double compute_Drho_rho(vars_PDE_def &DEF, double ze, double z)
     if(inpI.heating_mode==3)
     {
         xmax=log( 1.0+max(ze, min(z , z_h-10.0*dz_h)) );
-        r+=Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, dDrho_rho_dz_int, &DEF);
+        r+=Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, dDrho_rho_dlnz_int, &DEF);
 
         xmin=xmax;
         xmax=log( 1.0+max(ze, min(z , z_h-5.0*dz_h)) );
-        r+=Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, dDrho_rho_dz_int, &DEF);
+        r+=Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, dDrho_rho_dlnz_int, &DEF);
 
         xmin=xmax;
         xmax=log( 1.0+max(ze, min(z , z_h-2.0*dz_h)) );
-        r+=Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, dDrho_rho_dz_int, &DEF);
+        r+=Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, dDrho_rho_dlnz_int, &DEF);
 
         xmin=xmax;
         xmax=log( 1.0+max(ze, min(z , z_h+2.0*dz_h)) );
-        r+=Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, dDrho_rho_dz_int, &DEF);
+        r+=Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, dDrho_rho_dlnz_int, &DEF);
 
         xmin=xmax;
         xmax=log( 1.0+max(ze, min(z , z_h+5.0*dz_h)) );
-        r+=Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, dDrho_rho_dz_int, &DEF);
+        r+=Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, dDrho_rho_dlnz_int, &DEF);
 
         xmin=xmax;
         xmax=log( 1.0+max(ze, min(z , z_h+10.0*dz_h)) );
-        r+=Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, dDrho_rho_dz_int, &DEF);
+        r+=Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, dDrho_rho_dlnz_int, &DEF);
 
         xmin=xmax;
         xmax=log(1.0+z);
     }
 
-    r+=Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, dDrho_rho_dz_int, &DEF);
+    r+=Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, dDrho_rho_dlnz_int, &DEF);
 
     return r;
 }
@@ -221,7 +221,7 @@ struct DH_data
 double dDHz_dz_int(double logzp1, void *p)
 {
     DH_data *d=(DH_data *)p;
-    double dr=dDrho_rho_dz_int(logzp1, d->DEF);
+    double dr=dDrho_rho_dlnz_int(logzp1, d->DEF);
     double z=exp(logzp1)-1.0;
 
     return ((1.0+z)/(1.0+d->z)-1.0)*dr;
@@ -249,6 +249,8 @@ double compute_DHz_Hz(vars_PDE_def &DEF, double ze, double z)
 //
 // heating because of energy injection [Hubble is not (!) included here]
 //
+//====================================================================================================================
+// Comment: this is (CV Th_g)^-1 rhog^-1 dQ/dt [16.03.2023 JC]
 //====================================================================================================================
 double compute_heating_term(double z, const vars_PDE_def &DEF, double CV, double Th_g)
 {

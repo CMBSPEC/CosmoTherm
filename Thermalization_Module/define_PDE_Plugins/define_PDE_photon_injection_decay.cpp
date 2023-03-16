@@ -250,7 +250,7 @@ double compute_soft_photon_heating_term_Drho_rho_g_dt(double z, const vars_PDE_d
 //==================================================================================================
 // photons above 10.2 eV
 //==================================================================================================
-double compute_soft_photon_heating_term_Drho_rho_g_dt_high(double z, const vars_PDE_def &V)
+double compute_soft_photon_heating_term_Drho_rho_g_dz_high(double z, const vars_PDE_def &V)
 {
     double Drho_rho_g_dt_tot=compute_soft_photon_heating_term_Drho_rho_g_dt_tot(z, V);
 
@@ -278,7 +278,7 @@ double compute_soft_photon_heating_term_Drho_rho_g_dt_high(double z, const vars_
     //---------------------------------------------------------------------------------------
 
     // total heating
-    return Drho_rho_g_dt_tot * (frac_hard+frac_soft);
+    return Drho_rho_g_dt_tot * (frac_hard+frac_soft) * V.cosm->dt_dz(z);
 }
 
 //==================================================================================================

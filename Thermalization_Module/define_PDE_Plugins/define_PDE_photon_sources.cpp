@@ -101,17 +101,16 @@ double heating_term_Drho_rho_g_dt_source(double z, const vars_PDE_def &V)
 }
 
 //==================================================================================================
-// approximate treatment of ionizations, excitations and heating from hnu >= 10.2 eV
+// energy injection from hnu >= 10.2 eV
 //==================================================================================================
-void evaluate_ionization_heating_excitation_source(double z, const vars_PDE_def &V,
-                                                   double &drho_dz, double dfXi_dz[])
+double heating_term_Drho_rho_g_dz_high_source(double z, const vars_PDE_def &V)
 {
     double Drho_rho_g_dz_high=0.0;
     const initial_def_PDE_vars &inpI=V.inputs.initial;
     
     //==============================================================================================
     if(inpI.heating_mode==8)
-        Drho_rho_g_dz_high=compute_soft_photon_heating_term_Drho_rho_g_dt_high(z, V);
+        Drho_rho_g_dz_high=compute_soft_photon_heating_term_Drho_rho_g_dz_high(z, V);
     
     //==============================================================================================
     else if(inpI.heating_mode==9)
@@ -119,7 +118,18 @@ void evaluate_ionization_heating_excitation_source(double z, const vars_PDE_def 
     
     //==============================================================================================
     if(inpI.include_photon_injection_decay)
-    { return; }
+    {}
+    
+    return Drho_rho_g_dz_high;
+}
+
+//==================================================================================================
+// approximate treatment of ionizations, excitations and heating from hnu >= 10.2 eV
+//==================================================================================================
+void evaluate_ionization_heating_excitation_source(double z, const vars_PDE_def &V,
+                                                   double &drho_dz, double dfXi_dz[])
+{
+    double Drho_rho_g_dz_high=heating_term_Drho_rho_g_dz_high_source(z, V);
 
     // fast return if no heating
     if(Drho_rho_g_dz_high==0.0) return;
