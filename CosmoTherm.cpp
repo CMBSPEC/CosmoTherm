@@ -830,8 +830,8 @@ int main(int narg, char *args[])
         Parameters_from_initfile pref=parameters;
         pref.SPDE_pars.solver="PDE";
         pref.SPDE_pars.def_PDE_vars.heating_mode=0;
-        pref.SPDE_pars.Grace_video=0;
-        pref.SPDE_pars.write_outputs=0;
+        //pref.SPDE_pars.Grace_video=0;
+        //pref.SPDE_pars.write_outputs=0;
         
         if(pref.verbosity>=0) print_message(" default-Analysis: reference run");
 
