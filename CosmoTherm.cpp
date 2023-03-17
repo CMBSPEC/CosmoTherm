@@ -333,7 +333,7 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
         // output recombination histories spectra
         //=======================================================================
         ofstream ofileXe((rootXe+"./Xe"+add).c_str());
-        ofileXe.precision(10);
+        ofileXe.precision(8);
         ofileXe << "# z | Xe | Te " << endl;
         
         for(int iz=0; iz<(int)resv[i].pyRes.z.size(); iz++)
@@ -347,7 +347,7 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
         // output 21cm signal
         //=======================================================================
         ofstream ofile21((root21+"./21cm"+add).c_str());
-        ofile21.precision(10);
+        ofile21.precision(8);
         ofile21 << "# z | Te | TR | TS | DTb " << endl;
         
         for(int iz=0; iz<(int)resv[i].Sol21cm.za.size(); iz++)
@@ -406,7 +406,7 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
     // output distortion spectra
     //===========================================================================
     ofstream ofileDI((rootDI+"./DI_"+l.pname+pref.addname).c_str());
-    ofileDI.precision(10);
+    ofileDI.precision(8);
     if(issecondloop) ofileDI << "# " << l.fixed_pname << " = " << p1 << endl;
     ofileDI << "# " << l.pname << " | ref | ";
     for(int i=0; i<(int) pv.size(); i++) ofileDI << pv[i] << " ";
