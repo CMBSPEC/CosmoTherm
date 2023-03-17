@@ -121,9 +121,9 @@ double compute_heating_term_photon_inj_dec_Drho_rho_g_dt(double z, const vars_PD
 // soft emission spectrum from decay (heating mode=8)
 //
 //==================================================================================================
-void Soft_Photon_Injection_pars::set_params(double Ir)
+void Soft_Photon_Injection_pars::set_params(double Ir, double O_DM_Og)
 {
-    if(Gamma_inj==0.0 || Drho_rho==0.0 || xinj==0.0)
+    if(Gamma_inj==0.0 || (Drho_rho==0.0 && fdm==0.0) || xinj==0.0)
         throw_error("Soft_Photon_Injection_pars::set_params", "first set inputs", 1);
     
     if(gamma>=4.0)
@@ -131,6 +131,8 @@ void Soft_Photon_Injection_pars::set_params(double Ir)
 
     Gamma_norm = Gamma_JC(4.0-gamma);
     
+    if(fdm>0.0) Drho_rho = fdm * Ir * O_DM_Og;
+
     // total integral over redshift function Ir == int Gamma exp(-Gamma t) dt
     finj_E = Drho_rho/(xinj*Ir);
     finj_N = finj_E * G31_Int_pl/G21_Int_pl;
@@ -138,10 +140,13 @@ void Soft_Photon_Injection_pars::set_params(double Ir)
     zlow=(ion_exc_heat ? 200.0  : zlow);   // this is where Lya roughly crosses xmax
 }
 
-void Soft_Photon_Injection_pars::set_params(double Drho_rho, double xinj, double Gamma_inj,
+void Soft_Photon_Injection_pars::set_params(double fdm, double Drho_rho,
+                                            double xinj, double Gamma_inj,
                                             double eps_soft, double gamma,
-                                            bool ion_exc_heat, double Ir)
+                                            bool ion_exc_heat,
+                                            double Ir, double O_DM_Og)
 {
+    this->fdm=fdm;
     this->Drho_rho=Drho_rho;
     this->xinj=xinj;
     this->Gamma_inj=Gamma_inj;
@@ -149,7 +154,7 @@ void Soft_Photon_Injection_pars::set_params(double Drho_rho, double xinj, double
     this->gamma=gamma;
     this->ion_exc_heat=ion_exc_heat;
  
-    set_params(Ir);
+    set_params(Ir, O_DM_Og);
 }
 
 //==================================================================================================

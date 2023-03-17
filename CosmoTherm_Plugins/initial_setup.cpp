@@ -629,8 +629,14 @@ void convert_entries(const struct file_content &pfc,
             parser_read(pfc, "soft emission: cutoff frequency xinj0", dval, found, show_params);
             if(found) inp.SPDE_pars.def_PDE_vars.SEpars.xinj=dval;
 
-            parser_read(pfc, "soft emission: Drho_rho", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.SEpars.Drho_rho=dval;
+            parser_read(pfc, "soft emission: fdm", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.SEpars.fdm=dval;
+
+            if(inp.SPDE_pars.def_PDE_vars.SEpars.fdm<=0.0)
+            {
+                parser_read(pfc, "soft emission: Drho_rho", dval, found, show_params);
+                if(found) inp.SPDE_pars.def_PDE_vars.SEpars.Drho_rho=dval;
+            }
 
             parser_read(pfc, "soft emission: Gamma_inj", dval, found, show_params);
             if(found) inp.SPDE_pars.def_PDE_vars.SEpars.Gamma_inj=dval;

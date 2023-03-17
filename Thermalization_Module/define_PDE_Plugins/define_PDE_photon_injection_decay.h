@@ -92,7 +92,7 @@ private:
 public:
 
     // input parameters
-    double Drho_rho, xinj;
+    double fdm, Drho_rho, xinj;
     double Gamma_inj;
     double eps_soft, gamma;
     bool ion_exc_heat;
@@ -106,7 +106,7 @@ public:
 
     Soft_Photon_Injection_pars()
     {
-        xinj=Drho_rho=Gamma_inj=0.0;
+        fdm=Drho_rho=xinj=Gamma_inj=0.0;
         eps_soft=1.0, gamma=3.0;
         ion_exc_heat=0;
         
@@ -117,15 +117,20 @@ public:
     ~Soft_Photon_Injection_pars(){}
     
     //double Ir = int_0^te Gamma exp(-Gamma t) dt // total release integral
-    void set_params(double Drho_rho, double xinj, double Gamma_inj,
+    // fdm overwrites Drho/rho if set
+    void set_params(double fdm, double Drho_rho,
+                    double xinj, double Gamma_inj,
                     double eps_soft, double gamma,
-                    bool ion_exc_heat, double Ir);
-    void set_params(double Ir);
+                    bool ion_exc_heat,
+                    double Ir, double O_DM_Og);
+    
+    void set_params(double Ir, double O_DM_Og);
 
     void create_sstring_input(std::ostringstream &str) const
     {
         str << " soft emission: input parameters:" << endl;
-        str << " soft emission: Drho_rho = " << xinj << endl;
+        str << " soft emission: fdm = " << fdm << endl;
+        str << " soft emission: Drho_rho = " << Drho_rho << endl;
         str << " soft emission: xinj = " << xinj << endl;
         str << " soft emission: Gamma_inj = " << Gamma_inj << endl;
         str << " soft emission: eps_soft = " << eps_soft << endl;

@@ -148,7 +148,7 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
     {
         double Ir=cosm.Drho_rho_dec_int(inpI.SEpars.Gamma_inj, ze);
         
-        inpI.SEpars.set_params(Ir);
+        inpI.SEpars.set_params(Ir, cosm.Get_O_DM()/cosm.Get_O_g());
         
         // copy some of the parameters
         inpI.xinj=inpI.SEpars.xinj;
@@ -156,7 +156,7 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
         Drho_rho=inpI.Drho_rho;
         //
         startup.derived.finj=inpI.SEpars.finj_N;
-        startup.derived.f_dm=inpI.SEpars.finj_E*inpI.SEpars.xinj * cosm.Get_O_DM()/cosm.Get_O_g();
+        startup.derived.f_dm=inpI.SEpars.fdm;
     }
 
     //----------------------------------------------------------------------------------------------
@@ -223,7 +223,7 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
         Drho_rho=inpI.Drho_rho;
         // set f_dm from f_inj
         startup.derived.finj=inpI.PIpars.f_dec;
-        startup.derived.f_dm=startup.derived.finj*x_dec/( G3/G2*cosm.Get_O_DM()/cosm.Get_O_g() );
+        startup.derived.f_dm=(G2/G3)*startup.derived.finj*x_dec/( cosm.Get_O_DM()/cosm.Get_O_g() );
     }
 
     //==============================================================================================
