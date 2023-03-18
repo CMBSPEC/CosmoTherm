@@ -337,7 +337,8 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
         ofileXe << "# z | Xe | Te " << endl;
         
         for(int iz=0; iz<(int)resv[i].pyRes.z.size(); iz++)
-            ofileXe << resv[i].pyRes.z [iz] << " "
+            ofileXe << scientific
+                    << resv[i].pyRes.z [iz] << " "
                     << resv[i].pyRes.Xe[iz] << " "
                     << resv[i].pyRes.Te[iz] << endl;
         
@@ -351,7 +352,8 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
         ofile21 << "# z | Te | TR | TS | DTb " << endl;
         
         for(int iz=0; iz<(int)resv[i].Sol21cm.za.size(); iz++)
-            ofile21 << resv[i].Sol21cm.za [iz] << " "
+            ofile21 << scientific
+                    << resv[i].Sol21cm.za [iz] << " "
                     << resv[i].Sol21cm.TMa[iz] << " "
                     << resv[i].Sol21cm.TRa[iz] << " "
                     << resv[i].Sol21cm.TSa[iz] << " "
@@ -363,8 +365,8 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
         // PCA projection
         //=======================================================================
         ofilep1p2 << i+1 << " ";
-        if(issecondloop) ofilep1p2 << p1 << " ";
-        ofilep1p2 << pv[i] << " ";
+        if(issecondloop) ofilep1p2 << scientific << p1 << " ";
+        ofilep1p2 << scientific << pv[i] << " ";
         
         vector<double> mui=XePCA.convert(resv[i].pyRes.z, resv[i].pyRes.Xe,
                                          res0   .pyRes.z, res0   .pyRes.Xe);
@@ -387,7 +389,8 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
         double lnLEDGES  =EDGES.lnLike(resv[i].Sol21cm.za,
                                        resv[i].Sol21cm.dTba);
 
-         ofilep1p2 << lnL.back() << " "
+         ofilep1p2 << scientific
+                   << lnL.back() << " "
                    << lnLFIRAS << " " << lnLPIXIE << " "
                    << lnLARCADE << " " << lnLDowell << " "
                    << lnLARCADE+lnLDowell << " "
@@ -415,10 +418,10 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
     
     for(int ix=0; ix<(int)res0.pyRes.x.size(); ix++)
     {
-        ofileDI << res0.pyRes.x[ix] << " " << res0.DI[ix] << " ";
+        ofileDI << scientific << res0.pyRes.x[ix] << " " << res0.DI[ix] << " ";
         
         for(int i=0; i<(int) pv.size(); i++)
-            ofileDI << resv[i].DI[ix] << " ";
+            ofileDI << scientific << resv[i].DI[ix] << " ";
         
         ofileDI << endl;
     }
