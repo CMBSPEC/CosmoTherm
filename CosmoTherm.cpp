@@ -866,6 +866,7 @@ int main(int narg, char *args[])
         PIXIE_Data PIXIE;
         ARCADE_Data ARC;
         LLFSS_Data Dow;
+        EDGES_Data EDGES;
 
         // subtract reference distortion
         vector<double> DI=res1.DI;
@@ -875,6 +876,7 @@ int main(int narg, char *args[])
         PIXIE.lnLike(res1.nu, DI);
         ARC.lnLike(res1.nu, DI);
         Dow.lnLike(res1.nu, DI);
+        EDGES.lnLike(res1.Sol21cm.za, res1.Sol21cm.dTba);
     }
 
     //=======================================================================================

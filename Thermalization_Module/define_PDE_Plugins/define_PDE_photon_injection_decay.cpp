@@ -132,6 +132,7 @@ void Soft_Photon_Injection_pars::set_params(double Ir, double O_DM_Og)
     Gamma_norm = Gamma_JC(4.0-gamma);
     
     if(fdm>0.0) Drho_rho = fdm * Ir * O_DM_Og;
+    else fdm=Drho_rho/(Ir * O_DM_Og);
 
     // total integral over redshift function Ir == int Gamma exp(-Gamma t) dt
     finj_E = Drho_rho/(xinj*Ir);
