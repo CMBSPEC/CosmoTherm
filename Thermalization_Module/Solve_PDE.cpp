@@ -331,6 +331,13 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
                                       inputs_Solve_PDE inp,
                                       Cosmos &cosm)
 {
+    //==============================================================================================
+    // directly modify some of the runflags here. This can in principle be made into some
+    // controllable parameters if of interest. [added March 2023, JC]
+    //==============================================================================================
+    //ASD.V.runflags.switch_off_soft_photon_heating();
+
+    //==============================================================================================
     double zs=inp.zs, ze=inp.ze;
 
     ASD.V.nODE=1+(startup.initial.evolve_Xe ? 3 : 0); // add three equations [HI, HeI and HeII]
@@ -635,11 +642,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     //----------------------------------------------------------------------------------------------
     // initialize each case
     //----------------------------------------------------------------------------------------------
-    for(int k=0; k<nSols; k++)
-    {
-        ARD[k].ASD.V.runflags.switch_off_soft_photon_heating();
-        ARD[k].initialize_all(Drho_rho, hmode, startup, inp_SPDE, cosm);
-    }
+    for(int k=0; k<nSols; k++) ARD[k].initialize_all(Drho_rho, hmode, startup, inp_SPDE, cosm);
 
     results.resize(nSols); //JDMOD: Resizing Results_Data here
 
