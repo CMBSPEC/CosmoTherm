@@ -11,6 +11,7 @@
 #include <functional>
 
 #include "routines.h"
+#include "Cosmos.h"
 
 //============================================================================//
 // Class to read Xe-PCA info
@@ -65,7 +66,11 @@ public:
                            const vector<double> &zaref,
                            const vector<double> &Xe_ref);
     
-    vector<double> lnLike(const vector<double> &mui);
+    vector<double> lnLike    (const vector<double> &mui);
+    
+    double lnLike_tau(const vector<double> &za,
+                      const vector<double> &Xe,
+                      Cosmos &cosm);
 };
 
 //============================================================================//

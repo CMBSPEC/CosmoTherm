@@ -16,6 +16,9 @@
 #include <vector>
 
 #include "routines.h"
+#include "Integration_routines.h"
+#include "Cosmos.h"
+
 #include "Xe_PCA_module.hpp"
 #include "ODE_solver_LA.h"
 
@@ -290,6 +293,65 @@ vector<double> Xe_PCA_basis::lnLike(const vector<double> &mui)
     }
 
     return logLi;
+}
+
+//============================================================================
+// tau integral
+//============================================================================
+struct dtau_dlnz_Info
+{
+    vector<double> lza, dtau_dlnz;
+    int j, nz;
+};
+
+//============================================================================
+double dtau_dlnz_eval(double lz1, void *p)
+{
+    dtau_dlnz_Info *D =(dtau_dlnz_Info *) p;
+    double z1=exp(lz1), z=z1-1.0;
+    
+    int npol=4;
+    double y, dy;
+    polint_JC(&D->lza[0], &D->dtau_dlnz[0], D->nz, log(z), D->j, npol, &y, &dy);
+    
+    return y;
+}
+
+//============================================================================
+double Xe_PCA_basis::lnLike_tau(const vector<double> &zain,
+                                const vector<double> &Xein,
+                                Cosmos &cosm)
+{
+    vector<double> Xe=Xein;
+    dtau_dlnz_Info D;
+    D.lza=zain;
+    D.dtau_dlnz=zain;
+    D.j=0; D.nz=D.lza.size();
+    
+    if(D.lza[0]>D.lza[1]){ D.lza=reverse(D.lza); Xe=reverse(Xe);}
+    
+    if(D.lza[0]>0.01 || D.lza.back()<100.0)
+        throw_error("Xe_PCA_basis::lnLike_tau", "Xe history not complete", 1);
+    
+    for(int iz=0; iz<D.nz; iz++)
+    {
+        double z=D.lza[iz];
+        D.dtau_dlnz[iz]=const_sigT*const_cl*cosm.NH(z)*Xe[iz]*cosm.dt_dz(z)*(1.0+z);
+        D.lza[iz]=log(z);
+    }
+    
+    double epsInt=1.0e-7, epsabs=1.0e-40, a=log(1.0+0.01), b=log(1.0+30.0);
+    double tau=Integrate_using_Patterson_adaptive(a, b, epsInt, epsabs, dtau_dlnz_eval, &D);
+    double lnL=pow((tau-0.054)/0.007, 2)/2.0; // Planck 2018
+    
+    if(verbosity>0)
+    {
+        cout << " Xe_PCA_basis :: lnL_tau = ";
+        cout << lnL << " tau = " << tau;
+        cout << endl;
+    }
+
+    return lnL;
 }
 
 //============================================================================//

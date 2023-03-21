@@ -296,7 +296,9 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
               << " ARCADE-lim | Dowell-lim |"
               << " ARCADE-lim + Dowell-lim |"
               << " ARCADE-det | Dowell-det |"
-              << " ARCADE-det + Dowell-det | EDGES " << endl;
+              << " ARCADE-det + Dowell-det | EDGES | tau " << endl;
+
+    //double lnL_tau0=XePCA.lnLike_tau(res0.pyRes.z, res0.pyRes.Xe, cosm);
 
     //===========================================================================
     // open parameter file for use in loop
@@ -373,6 +375,8 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
         
         vector<double> lnL=XePCA.lnLike(mui);
         
+        double lnL_taui=XePCA.lnLike_tau(resv[i].pyRes.z, resv[i].pyRes.Xe, cosm);
+
         //=======================================================================
         // checking other data tensions
         //=======================================================================
@@ -396,7 +400,7 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
                    << lnLARCADE+lnLDowell << " "
                    << lnLARCADED << " " << lnLDowellD << " "
                    << lnLARCADED+lnLDowellD << " "
-                   << lnLEDGES << " "
+                   << lnLEDGES << " " << lnL_taui << " "
                    << endl;
         
         // free memory
@@ -858,7 +862,9 @@ int main(int narg, char *args[])
                                          res0.pyRes.z, res0.pyRes.Xe);
         
         vector<double> lnL=XePCA.lnLike(mui);
-        
+        XePCA.lnLike_tau(res0.pyRes.z, res0.pyRes.Xe, cosmos);
+        XePCA.lnLike_tau(res1.pyRes.z, res1.pyRes.Xe, cosmos);
+
         //===========================================================================
         // checking other data tensions
         //===========================================================================
