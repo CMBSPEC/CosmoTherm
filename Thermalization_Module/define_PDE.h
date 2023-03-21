@@ -377,9 +377,11 @@ struct define_PDE_runflags
     //----------------------------------------------------------------------------------------------
     // these are settings for temperature evolution equation
     //----------------------------------------------------------------------------------------------
-    bool include_distortion_Te_cooling, include_H_DCBR, rescale_Tg;
-    bool coll_cooling;
-    bool Lyc_cooling;
+    bool rescale_Tg;              // Tz/Tg rescaling at initial time [default = 1]
+    bool include_H_DCBR;          // heating/cooling from emission processes [default = 1]
+    bool coll_cooling;            // collisional cooling [not used right now]
+    bool Lyc_cooling;             // cooling from Ly-c interaction [default = 1]
+    bool include_source_heating;  // heating from photon source outside domain [default = 1]
 
     bool include_Xi_Dn_coupling;
 
@@ -407,11 +409,11 @@ struct define_PDE_runflags
 
         derivative_extrapolation=1; // derivative extrapolation
 
-        include_distortion_Te_cooling=1;
-        include_H_DCBR=1;
         rescale_Tg=1;
+        include_H_DCBR=1;
         coll_cooling=0;
         Lyc_cooling=1;
+        include_source_heating=1;
 
         // settings for Jacobian matrix and population coupling
         include_Xi_Dn_coupling=1;
@@ -427,6 +429,8 @@ struct define_PDE_runflags
         // relativistic correction to electron temperature equation
         include_rel_corrs=0;
     }
+    
+    void switch_off_soft_photon_heating(){ include_H_DCBR=include_source_heating=0; }
 };
 
 //==================================================================================================

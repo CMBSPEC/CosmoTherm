@@ -58,6 +58,8 @@ void add_photon_sources(double z, const vars_PDE_def &V, vector<double> &Dsrc)
 //==================================================================================================
 double heating_term_Drho_rho_g_dt_tot_source(double z, const vars_PDE_def &V)
 {
+    if(!V.runflags.include_source_heating) return 0.0;
+
     double Drho_rho_g_dt_tot=0.0;
     const initial_def_PDE_vars &inpI=V.inputs.initial;
     
@@ -82,6 +84,8 @@ double heating_term_Drho_rho_g_dt_tot_source(double z, const vars_PDE_def &V)
 //==================================================================================================
 double heating_term_Drho_rho_g_dt_source(double z, const vars_PDE_def &V)
 {
+    if(!V.runflags.include_source_heating) return 0.0;
+
     double Drho_rho_g_dt=0.0;
     const initial_def_PDE_vars &inpI=V.inputs.initial;
     
@@ -145,7 +149,7 @@ void evaluate_ionization_heating_excitation_source(double z, const vars_PDE_def 
     evaluate_ionization_heating_excitation_terms(z, V.Hz, V.Xe, V.XHI, V.XHeI, V.XHeII,
                                                  CHI, CHeI, CHeII, dE_dz, fvectemp);
     
-    drho_dz   +=fvectemp[4]/V.Tz;
+    if(V.runflags.include_source_heating) drho_dz   +=fvectemp[4]/V.Tz;
     dfXi_dz[0]+=fvectemp[0];
     dfXi_dz[1]+=fvectemp[1];
     dfXi_dz[2]+=fvectemp[2];

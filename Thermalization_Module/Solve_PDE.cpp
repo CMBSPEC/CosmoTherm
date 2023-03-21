@@ -635,7 +635,11 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     //----------------------------------------------------------------------------------------------
     // initialize each case
     //----------------------------------------------------------------------------------------------
-    for(int k=0; k<nSols; k++) ARD[k].initialize_all(Drho_rho, hmode, startup, inp_SPDE, cosm);
+    for(int k=0; k<nSols; k++)
+    {
+        ARD[k].ASD.V.runflags.switch_off_soft_photon_heating();
+        ARD[k].initialize_all(Drho_rho, hmode, startup, inp_SPDE, cosm);
+    }
 
     results.resize(nSols); //JDMOD: Resizing Results_Data here
 
