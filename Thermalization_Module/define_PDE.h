@@ -74,7 +74,7 @@ struct initial_def_PDE_vars
                                  // 1: with collisions
                                  // [comment: not active if evolve_Xe=0]
     bool solve_Idc_integral;     // to explicitly solve int x^4 n(1+n) dx for DC
-    
+                                 //
     double zlate;                // switch to late treatment of electron scattering
     //==================================================================================
 
