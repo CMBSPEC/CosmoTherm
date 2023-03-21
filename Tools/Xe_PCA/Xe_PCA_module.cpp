@@ -336,7 +336,7 @@ double Xe_PCA_basis::lnLike_tau(const vector<double> &zain,
     for(int iz=0; iz<D.nz; iz++)
     {
         double z=D.lza[iz];
-        D.dtau_dlnz[iz]=const_sigT*const_cl*cosm.NH(z)*Xe[iz]*cosm.dt_dz(z)*(1.0+z);
+        D.dtau_dlnz[iz]=-const_sigT*const_cl*cosm.NH(z)*Xe[iz]*cosm.dt_dz(z)*(1.0+z);
         D.lza[iz]=log(z);
     }
     

@@ -858,11 +858,11 @@ int main(int narg, char *args[])
         
         Xe_PCA_basis XePCA;
 
+        XePCA.lnLike_tau(res0.pyRes.z, res0.pyRes.Xe, cosmos);
         vector<double> mui=XePCA.convert(res1.pyRes.z, res1.pyRes.Xe,
                                          res0.pyRes.z, res0.pyRes.Xe);
         
         vector<double> lnL=XePCA.lnLike(mui);
-        XePCA.lnLike_tau(res0.pyRes.z, res0.pyRes.Xe, cosmos);
         XePCA.lnLike_tau(res1.pyRes.z, res1.pyRes.Xe, cosmos);
 
         //===========================================================================
