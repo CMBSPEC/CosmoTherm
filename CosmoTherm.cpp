@@ -332,11 +332,61 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
         resv[i]=run_CosmoTherm_default(pvar, cosm);
         
         //=======================================================================
+        // PCA projections and tau results
+        //=======================================================================
+        ofilep1p2 << i+1 << " ";
+        if(issecondloop) ofilep1p2 << scientific << p1 << " ";
+        ofilep1p2 << scientific << pv[i] << " ";
+        
+        vector<double> mui=XePCA.convert(resv[i].pyRes.z, resv[i].pyRes.Xe,
+                                         res0   .pyRes.z, res0   .pyRes.Xe);
+        
+        vector<double> lnL=XePCA.lnLike(mui);
+        
+        vector<double> tau_results=XePCA.lnLike_tau(resv[i].pyRes.z, resv[i].pyRes.Xe,
+                                                    res0   .pyRes.z, res0   .pyRes.Xe, cosm);
+
+        //=======================================================================
+        // checking other data tensions
+        //=======================================================================
+        // subtract reference distortion
+        vector<double> DI=resv[i].DI;
+        for(int i=0; i<(int) DI.size(); i++) DI[i]-=res0.DI[i];
+        
+        double lnLFIRAS  =FIRAS.lnLike(resv[i].nu, DI);
+        double lnLPIXIE  =PIXIE.lnLike(resv[i].nu, DI);
+        double lnLARCADE =ARC  .lnLike(resv[i].nu, DI);
+        double lnLDowell =Dow  .lnLike(resv[i].nu, DI);
+        double lnLARCADED=ARCD .lnLike(resv[i].nu, DI);
+        double lnLDowellD=DowD .lnLike(resv[i].nu, DI);
+        double lnLEDGES  =EDGES.lnLike(resv[i].Sol21cm.za,
+                                       resv[i].Sol21cm.dTba);
+
+        //=======================================================================
+        // output of likelihoods
+        //=======================================================================
+         ofilep1p2 << scientific
+                   << lnL.back() << " "
+                   << lnLFIRAS << " " << lnLPIXIE << " "
+                   << lnLARCADE << " " << lnLDowell << " "
+                   << lnLARCADE+lnLDowell << " "
+                   << lnLARCADED << " " << lnLDowellD << " "
+                   << lnLARCADED+lnLDowellD << " "
+                   << lnLEDGES << " " << tau_results.back() << " "
+                   << endl;
+        
+        // free memory
+        resv[i].pyRes.clear();
+
+        //=======================================================================
         // output recombination histories spectra
         //=======================================================================
         ofstream ofileXe((rootXe+"./Xe"+add).c_str());
         ofileXe.precision(8);
-        ofileXe << "# z | Xe | Te " << endl;
+        ofileXe << "# z | Xe | Te || tau = " << tau_results[0]
+                << " tau_ref = " << tau_results[1]
+                << " lnL_tau = " << tau_results.back()
+                << " lnL_PCA = " << lnL.back() << endl;
         
         for(int iz=0; iz<(int)resv[i].pyRes.z.size(); iz++)
             ofileXe << scientific
@@ -362,49 +412,6 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
                     << resv[i].Sol21cm.dTba[iz] << endl;
         
         ofile21.close();
-        
-        //=======================================================================
-        // PCA projection
-        //=======================================================================
-        ofilep1p2 << i+1 << " ";
-        if(issecondloop) ofilep1p2 << scientific << p1 << " ";
-        ofilep1p2 << scientific << pv[i] << " ";
-        
-        vector<double> mui=XePCA.convert(resv[i].pyRes.z, resv[i].pyRes.Xe,
-                                         res0   .pyRes.z, res0   .pyRes.Xe);
-        
-        vector<double> lnL=XePCA.lnLike(mui);
-        
-        double lnL_taui=XePCA.lnLike_tau(resv[i].pyRes.z, resv[i].pyRes.Xe, cosm);
-
-        //=======================================================================
-        // checking other data tensions
-        //=======================================================================
-        // subtract reference distortion
-        vector<double> DI=resv[i].DI;
-        for(int i=0; i<(int) DI.size(); i++) DI[i]-=res0.DI[i];
-        
-        double lnLFIRAS  =FIRAS.lnLike(resv[i].nu, DI);
-        double lnLPIXIE  =PIXIE.lnLike(resv[i].nu, DI);
-        double lnLARCADE =ARC  .lnLike(resv[i].nu, DI);
-        double lnLDowell =Dow  .lnLike(resv[i].nu, DI);
-        double lnLARCADED=ARCD .lnLike(resv[i].nu, DI);
-        double lnLDowellD=DowD .lnLike(resv[i].nu, DI);
-        double lnLEDGES  =EDGES.lnLike(resv[i].Sol21cm.za,
-                                       resv[i].Sol21cm.dTba);
-
-         ofilep1p2 << scientific
-                   << lnL.back() << " "
-                   << lnLFIRAS << " " << lnLPIXIE << " "
-                   << lnLARCADE << " " << lnLDowell << " "
-                   << lnLARCADE+lnLDowell << " "
-                   << lnLARCADED << " " << lnLDowellD << " "
-                   << lnLARCADED+lnLDowellD << " "
-                   << lnLEDGES << " " << lnL_taui << " "
-                   << endl;
-        
-        // free memory
-        resv[i].pyRes.clear();
     }
  
     ofilep1p2.close();

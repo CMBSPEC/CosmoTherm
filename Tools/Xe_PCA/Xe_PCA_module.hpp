@@ -68,9 +68,22 @@ public:
     
     vector<double> lnLike    (const vector<double> &mui);
     
-    double lnLike_tau(const vector<double> &za,
-                      const vector<double> &Xe,
-                      Cosmos &cosm);
+    // optical depth analysis
+    double tau_func(const vector<double> &za,
+                    const vector<double> &Xe,
+                    Cosmos &cosm);
+
+    double lnLike_tau(double tau, double tau_ref=0.054);
+
+    vector<double> lnLike_tau(const vector<double> &za,
+                              const vector<double> &Xe,
+                              Cosmos &cosm);
+
+    vector<double> lnLike_tau(const vector<double> &za,
+                              const vector<double> &Xe,
+                              const vector<double> &zaref,
+                              const vector<double> &Xe_ref,
+                              Cosmos &cosm);
 };
 
 //============================================================================//

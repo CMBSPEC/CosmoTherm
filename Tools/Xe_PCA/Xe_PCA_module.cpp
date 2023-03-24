@@ -318,9 +318,9 @@ double dtau_dlnz_eval(double lz1, void *p)
 }
 
 //============================================================================
-double Xe_PCA_basis::lnLike_tau(const vector<double> &zain,
-                                const vector<double> &Xein,
-                                Cosmos &cosm)
+double Xe_PCA_basis::tau_func(const vector<double> &zain,
+                              const vector<double> &Xein,
+                              Cosmos &cosm)
 {
     vector<double> Xe=Xein;
     dtau_dlnz_Info D;
@@ -341,8 +341,22 @@ double Xe_PCA_basis::lnLike_tau(const vector<double> &zain,
     }
     
     double epsInt=1.0e-7, epsabs=1.0e-40, a=log(1.0+0.01), b=log(1.0+30.0);
-    double tau=Integrate_using_Patterson_adaptive(a, b, epsInt, epsabs, dtau_dlnz_eval, &D);
-    double lnL=pow((tau-0.054)/0.007, 2)/2.0; // Planck 2018
+    
+    return Integrate_using_Patterson_adaptive(a, b, epsInt, epsabs, dtau_dlnz_eval, &D);
+}
+
+double Xe_PCA_basis::lnLike_tau(double tau, double tau_ref)
+{
+    return pow((tau-tau_ref)/0.007, 2)/2.0; // Planck 2018
+}
+
+//============================================================================
+vector<double> Xe_PCA_basis::lnLike_tau(const vector<double> &zain,
+                                        const vector<double> &Xein,
+                                        Cosmos &cosm)
+{
+    double tau=tau_func(zain, Xein, cosm);
+    double lnL=lnLike_tau(tau, 0.054);
     
     if(verbosity>0)
     {
@@ -351,7 +365,28 @@ double Xe_PCA_basis::lnLike_tau(const vector<double> &zain,
         cout << endl;
     }
 
-    return lnL;
+    return {tau, 0.054, lnL};
+}
+
+vector<double> Xe_PCA_basis::lnLike_tau(const vector<double> &zain,
+                                        const vector<double> &Xein,
+                                        const vector<double> &zaref,
+                                        const vector<double> &Xe_ref,
+                                        Cosmos &cosm)
+{
+    double tau_ref=tau_func(zaref, Xe_ref, cosm);
+    double tau    =tau_func(zain , Xein  , cosm);
+
+    double lnL=lnLike_tau(tau);
+    
+    if(verbosity>0)
+    {
+        cout << " Xe_PCA_basis :: lnL_tau = ";
+        cout << lnL << " tau = " << tau << " tau_ref " << tau_ref;
+        cout << endl;
+    }
+
+    return {tau, tau_ref, lnL};
 }
 
 //============================================================================//
