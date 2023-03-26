@@ -871,6 +871,8 @@ int main(int narg, char *args[])
         vector<double> lnL=XePCA.lnLike(mui);
         XePCA.lnLike_tau(res0.pyRes.z, res0.pyRes.Xe, cosmos);
         XePCA.lnLike_tau(res1.pyRes.z, res1.pyRes.Xe, cosmos);
+        XePCA.lnLike_tau(res1.pyRes.z, res1.pyRes.Xe,
+                         res0.pyRes.z, res0.pyRes.Xe, cosmos);
 
         //===========================================================================
         // checking other data tensions

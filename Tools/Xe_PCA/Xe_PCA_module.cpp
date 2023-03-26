@@ -360,8 +360,8 @@ vector<double> Xe_PCA_basis::lnLike_tau(const vector<double> &zain,
     
     if(verbosity>0)
     {
-        cout << " Xe_PCA_basis :: lnL_tau = ";
-        cout << lnL << " tau = " << tau;
+        cout << " Xe_PCA_basis :: lnL_tau = " << lnL;
+        cout << " tau = " << tau;
         cout << endl;
     }
 
@@ -377,12 +377,12 @@ vector<double> Xe_PCA_basis::lnLike_tau(const vector<double> &zain,
     double tau_ref=tau_func(zaref, Xe_ref, cosm);
     double tau    =tau_func(zain , Xein  , cosm);
 
-    double lnL=lnLike_tau(tau);
+    double lnL=lnLike_tau(tau, tau_ref);
     
     if(verbosity>0)
     {
-        cout << " Xe_PCA_basis :: lnL_tau = ";
-        cout << lnL << " tau = " << tau << " tau_ref " << tau_ref;
+        cout << " Xe_PCA_basis :: lnL_tau = " << lnL;
+        cout << " tau = " << tau << " tau_ref " << tau_ref;
         cout << endl;
     }
 
