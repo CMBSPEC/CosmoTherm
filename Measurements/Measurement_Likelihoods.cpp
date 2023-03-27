@@ -328,8 +328,9 @@ double ARCADE_Data::lnLike(const vector<double> &nu_m, const vector<double> &DI_
     }
           
     double lnL=(upper_limit ? eval_lnLike_uplim(DI_int) : eval_lnLike(DI_int));
-    cout << " ARCADE_Data::lnLike : lnL = " << lnL << endl;
-    
+    if(upper_limit) cout << " ARCADE_Data::lnLike-lim: lnL = " << lnL << endl;
+    else cout << " ARCADE_Data::lnLike-det: lnL = " << lnL << endl;
+
     return lnL;
 }
 
@@ -404,8 +405,9 @@ double LLFSS_Data::lnLike(const vector<double> &nu_m, const vector<double> &DI_m
     }
           
     double lnL=(upper_limit ? eval_lnLike_uplim(DI_int) : eval_lnLike(DI_int));
-    cout << " LLFSS_Data::lnLike : lnL = " << lnL << endl;
-    
+    if(upper_limit) cout << " LLFSS_Data::lnLike-lim: lnL = " << lnL << endl;
+    else cout << " LLFSS_Data::lnLike-det: lnL = " << lnL << endl;
+
     return lnL;
 }
 
