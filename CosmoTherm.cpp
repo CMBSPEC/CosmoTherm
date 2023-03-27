@@ -879,8 +879,8 @@ int main(int narg, char *args[])
         //===========================================================================
         FIRAS_Data FIRAS;
         PIXIE_Data PIXIE;
-        ARCADE_Data ARC;
-        LLFSS_Data Dow;
+        ARCADE_Data ARC, ARCD(0);
+        LLFSS_Data Dow, DowD(0);
         EDGES_Data EDGES;
 
         // subtract reference distortion
@@ -891,6 +891,8 @@ int main(int narg, char *args[])
         PIXIE.lnLike(res1.nu, DI);
         ARC.lnLike(res1.nu, DI);
         Dow.lnLike(res1.nu, DI);
+        ARCD.lnLike(res1.nu, DI);
+        DowD.lnLike(res1.nu, DI);
         EDGES.lnLike(res1.Sol21cm.za, res1.Sol21cm.dTba);
     }
 
