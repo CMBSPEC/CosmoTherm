@@ -98,6 +98,8 @@ void add_photon_injection_decaying_particle(double z, const vars_PDE_def &V, vec
 //==================================================================================================
 double compute_heating_term_photon_inj_dec_Drho_rho_g_dt(double z, const vars_PDE_def &V)
 {
+    if(!V.runflags.include_H_DCBR) return 0.0;
+    
     Photon_Injection_pars PIpars=V.inputs.initial.PIpars;
     double xav=PIpars.x_dec/(1.0+z);
     double z_crit=PIpars.z_crit; // switched from heating to real injection at z<zcrit
@@ -218,7 +220,7 @@ double compute_soft_photon_heating_term_Drho_rho_g_dt(double z, const vars_PDE_d
     double gamma = SEpars.gamma;
     double TCMB_eV = V.cosm->Get_T_CMB_eV(z);
     double xLya=10.2/TCMB_eV, xmax=V.x.back();
-    double frac_hard, frac_soft;
+    double frac_hard=0.0, frac_soft=0.0;
 
     //---------------------------------------------------------------------------------------
     // analytic integral Drho/rho hard line part
@@ -229,7 +231,8 @@ double compute_soft_photon_heating_term_Drho_rho_g_dt(double z, const vars_PDE_d
     //---------------------------------------------------------------------------------------
     // always add correction from low frequency tail at x < xmin << xLya
     //---------------------------------------------------------------------------------------
-    frac_soft = 1.0-Gamma_JC(4.0-gamma, V.x[0]/xav)/SEpars.Gamma_norm;
+    if(V.runflags.include_H_DCBR)
+        frac_soft+= 1.0-Gamma_JC(4.0-gamma, V.x[0]/xav)/SEpars.Gamma_norm;
 
     //---------------------------------------------------------------------------------------
     // treatment of part xmax < x < xLya

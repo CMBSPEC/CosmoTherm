@@ -461,12 +461,13 @@ double compute_heating_term_cosmic_string_Drho_rho_g_dt(double z, const vars_PDE
     double TCMB_GeV  = V.cosm->Get_T_CMB_eV(z)/1.0e+9;
     double omega_c   = CSpars.omega_c(t_cos_GeV), x2y=TCMB_GeV/omega_c;
     double xmin=V.x[0], xmax=V.x.back(), ymax=xmax*x2y;
-    double yLya=10.2*1.0e-9/omega_c, Drho_rho_g_dz;
+    double yLya=10.2*1.0e-9/omega_c, Drho_rho_g_dz=0.0;
 
     //---------------------------------------------------------------------------------------
     // heating from part x < xmin << xLya
     //---------------------------------------------------------------------------------------
-    Drho_rho_g_dz = compute_Drho_rho_cosmic_string(V, z, min(1.0e-10/x2y, xmin), xmin);
+    if(V.runflags.include_H_DCBR)
+        Drho_rho_g_dz += compute_Drho_rho_cosmic_string(V, z, min(1.0e-10/x2y, xmin), xmin);
     
     //---------------------------------------------------------------------------------------
     // treatment of part xmax < x < xLya
