@@ -431,6 +431,7 @@ struct define_PDE_runflags
     }
     
     void switch_off_soft_photon_heating(){ include_H_DCBR=include_source_heating=0; }
+    void switch_off_ff_heating(){ include_H_DCBR=0; }
 };
 
 //==================================================================================================

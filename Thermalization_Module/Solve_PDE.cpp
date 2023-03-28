@@ -336,6 +336,7 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
     // controllable parameters if of interest. [added March 2023, JC]
     //==============================================================================================
     //ASD.V.runflags.switch_off_soft_photon_heating();
+    //ASD.V.runflags.switch_off_ff_heating();
 
     //==============================================================================================
     double zs=inp.zs, ze=inp.ze;
