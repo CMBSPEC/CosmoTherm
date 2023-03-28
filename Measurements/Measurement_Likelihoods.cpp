@@ -79,7 +79,26 @@ double Distortion_Data::eval_lnLike_uplim(const vector<double> &DI_m)
             if(DI_m[r]-DI[r]>0.0 && DI_m[c]-DI[c]>0.0)
                 lnL+=(DI_m[c]-DI[c])*iCov[c][r]*(DI_m[r]-DI[r])/2.0;
 
-    return lnL;
+    return lnL-lnL0;
+}
+
+vector<double> Distortion_Data::interpolate_on_data(const vector<double> &nu_m,
+                                                    const vector<double> &DI_m)
+{
+    int npol=4, istart=0;
+    double dy;
+    vector<double> DI_int(nu.size(), 0.0);
+
+    for(int inu=0; inu<(int)nu.size(); inu++)
+    {
+        if(nu[inu]==nu_m[0]) DI_int[inu]=DI_m[0];
+        else if(nu[inu]==nu_m.back()) DI_int[inu]=DI_m.back();
+        else if(nu[inu]>nu_m[0] && nu[inu]<nu_m.back())
+            polint_JC(&nu_m[0], &DI_m[0], nu_m.size(), nu[inu],
+                      istart, npol, &DI_int[inu], &dy);
+    }
+    
+    return DI_int;
 }
 
 //============================================================================//
@@ -135,7 +154,7 @@ FIRAS_Data::FIRAS_Data(double T0) : Distortion_Data()
     
     // set value for DI=0;
     vector<double> DI_m=empty_v;
-    lnL0=eval_lnLike(DI_m);
+    lnL0=eval_lnLike(DI_m); // ~ 22.5129
     
     //output_DI_and_error(Data_DIR+"./FIRAS_converted.dat");
 }
@@ -147,18 +166,8 @@ FIRAS_Data::~FIRAS_Data() {}
 //============================================================================//
 double FIRAS_Data::lnLike(const vector<double> &nu_m, const vector<double> &DI_m)
 {
-    int npol=4, istart=0;
-    double dy;
-    vector<double> DI_int(nu.size(), 0.0);
-
-    for(int inu=0; inu<(int)nu.size(); inu++)
-    {
-        if(nu[inu]>=nu_m[0] && nu[inu]<=nu_m.back())
-            polint_JC(&nu_m[0], &DI_m[0], nu_m.size(), nu[inu],
-                      istart, npol,
-                      &DI_int[inu], &dy);
-    }
-          
+    vector<double> DI_int=interpolate_on_data(nu_m, DI_m);
+    
     // compute temperature projection
     double G2=0.0, D_T=0.0;
     for(int c=0; c<(int)nu.size(); c++)
@@ -215,7 +224,7 @@ PIXIE_Data::PIXIE_Data(double T0, double DI_err) : Distortion_Data()
     
     // set value for DI=0;
     vector<double> DI_m(nu.size(), 0.0);
-    lnL0=eval_lnLike(DI_m);
+    lnL0=eval_lnLike(DI_m); // == 0
     
     //output_DI_and_error(Data_DIR+"./PIXIE_converted.dat");
 }
@@ -227,18 +236,8 @@ PIXIE_Data::~PIXIE_Data() {}
 //============================================================================//
 double PIXIE_Data::lnLike(const vector<double> &nu_m, const vector<double> &DI_m)
 {
-    int npol=4, istart=0;
-    double dy;
-    vector<double> DI_int(nu.size(), 0.0);
-
-    for(int inu=0; inu<(int)nu.size(); inu++)
-    {
-        if(nu[inu]>=nu_m[0] && nu[inu]<=nu_m.back())
-            polint_JC(&nu_m[0], &DI_m[0], nu_m.size(), nu[inu],
-                      istart, npol,
-                      &DI_int[inu], &dy);
-    }
-          
+    vector<double> DI_int=interpolate_on_data(nu_m, DI_m);
+    
     // compute temperature projection
     double G2=0.0, D_T=0.0;
     for(int c=0; c<(int)nu.size(); c++)
@@ -264,7 +263,8 @@ ARCADE_Data::ARCADE_Data(bool upper_limit) : Distortion_Data()
 {
     datafile=Data_DIR+"./ARCADE.dat";
     this->upper_limit=upper_limit;
-    
+    lnL0=0.0;
+
     //=========================================================================
     // read eigenmodes
     //=========================================================================
@@ -292,15 +292,20 @@ ARCADE_Data::ARCADE_Data(bool upper_limit) : Distortion_Data()
     while(!ifile.eof());
     
     // inverse covariance
-    iCov.resize(dumv.size(), vector<double> (dumv.size(), 0.0));
-    for(int l=0; l<(int)dumv.size(); l++) iCov[l][l]=1.0/dumv[l]/dumv[l];
+    vector<double> empty_v(nu.size(), 0.0);
+    iCov.resize(nu.size(), empty_v);
+    for(int l=0; l<(int)nu.size(); l++) iCov[l][l]=1.0/dumv[l]/dumv[l];
     
     // set value for DI=0;
-    vector<double> DI_m(DI.size(), 0.0);
-    lnL0=(upper_limit ? eval_lnLike_uplim(DI_m) : eval_lnLike(DI_m));
+    vector<double> DI_m=empty_v;
     
-    //cout << lnL0 << endl;
-    //lnLike(nu, DI_m);
+    // evaluation for best-fit ARCADE + DOWEL model:
+    // A (nu/nu0)^-g with nu0=1GHz, A=1.2516, g=2.5575
+    double A=1.2304, g=2.55495;
+    for(int l=0; l<(int)nu.size(); l++)
+        DI_m[l]=fac_DT2DI*A*pow(nu[l], 2.0-g);
+    
+    lnL0=lnLike(nu, DI_m); // 0.138239 or 0.28826
 
     //output_DI_and_error(Data_DIR+"./ARCADE_converted.dat");
 }
@@ -312,20 +317,11 @@ ARCADE_Data::~ARCADE_Data() {}
 //============================================================================//
 double ARCADE_Data::lnLike(const vector<double> &nu_m, const vector<double> &DI_m)
 {
-    int npol=4, istart=0;
-    double dy;
-    vector<double> DI_int(nu.size(), 0.0);
-
+    vector<double> DI_int=interpolate_on_data(nu_m, DI_m);
+    
+    // add irreduceable radio background [e.g, Acharya & Chluba, 2023]
     for(int inu=0; inu<(int)nu.size(); inu++)
-    {
-        if(nu[inu]>=nu_m[0] && nu[inu]<=nu_m.back())
-            polint_JC(&nu_m[0], &DI_m[0], nu_m.size(), nu[inu],
-                      istart, npol,
-                      &DI_int[inu], &dy);
-        
-        // add irreduceable radio background [e.g, Acharya & Chluba, 2023]
         DI_int[inu]+=0.23*pow(nu[inu], -2.7) * pow(nu[inu], 2) * fac_DT2DI;
-    }
           
     double lnL=(upper_limit ? eval_lnLike_uplim(DI_int) : eval_lnLike(DI_int));
     if(upper_limit) cout << " ARCADE_Data::lnLike-lim: lnL = " << lnL << endl;
@@ -341,6 +337,7 @@ LLFSS_Data::LLFSS_Data(bool upper_limit) : Distortion_Data()
 {
     datafile=Data_DIR+"./Dowell.dat";
     this->upper_limit=upper_limit;
+    lnL0=0.0;
     
     //=========================================================================
     // read eigenmodes
@@ -369,16 +366,21 @@ LLFSS_Data::LLFSS_Data(bool upper_limit) : Distortion_Data()
     while(!ifile.eof());
     
     // inverse covariance
-    iCov.resize(dumv.size(), vector<double> (dumv.size(), 0.0));
-    for(int l=0; l<(int)dumv.size(); l++) iCov[l][l]=1.0/dumv[l]/dumv[l];
+    vector<double> empty_v(nu.size(), 0.0);
+    iCov.resize(nu.size(), empty_v);
+    for(int l=0; l<(int)nu.size(); l++) iCov[l][l]=1.0/dumv[l]/dumv[l];
     
     // set value for DI=0;
-    vector<double> DI_m(DI.size(), 0.0);
-    lnL0=(upper_limit ? eval_lnLike_uplim(DI_m) : eval_lnLike(DI_m));
+    vector<double> DI_m=empty_v;
+    
+    // evaluation for best-fit ARCADE + DOWEL model:
+    // A (nu/nu0)^-g with nu0=1GHz, A=1.2516, g=2.5575
+    double A=1.2304, g=2.55495;
+    for(int l=0; l<(int)nu.size(); l++)
+        DI_m[l]=fac_DT2DI*A*pow(nu[l], 2.0-g);
+   
+    lnL0=lnLike(nu, DI_m);
 
-    //cout << lnL0 << endl;
-    //lnLike(nu, DI_m);
-    //exit(0);
     //output_DI_and_error(Data_DIR+"./Dowell_converted.dat");
 }
 
@@ -389,21 +391,12 @@ LLFSS_Data::~LLFSS_Data() {}
 //============================================================================//
 double LLFSS_Data::lnLike(const vector<double> &nu_m, const vector<double> &DI_m)
 {
-    int npol=4, istart=0;
-    double dy;
-    vector<double> DI_int(nu.size(), 0.0);
-
+    vector<double> DI_int=interpolate_on_data(nu_m, DI_m);
+    
+    // add irreduceable radio background [e.g, Acharya & Chluba, 2023]
     for(int inu=0; inu<(int)nu.size(); inu++)
-    {
-        if(nu[inu]>=nu_m[0] && nu[inu]<=nu_m.back())
-            polint_JC(&nu_m[0], &DI_m[0], nu_m.size(), nu[inu],
-                      istart, npol,
-                      &DI_int[inu], &dy);
-        
-        // add irreduceable radio background [e.g, Acharya & Chluba, 2023]
         DI_int[inu]+=0.23*pow(nu[inu], -2.7) * pow(nu[inu], 2) * fac_DT2DI;
-    }
-          
+
     double lnL=(upper_limit ? eval_lnLike_uplim(DI_int) : eval_lnLike(DI_int));
     if(upper_limit) cout << " LLFSS_Data::lnLike-lim: lnL = " << lnL << endl;
     else cout << " LLFSS_Data::lnLike-det: lnL = " << lnL << endl;

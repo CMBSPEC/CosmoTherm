@@ -35,6 +35,9 @@ public:
     
     void output_DI_and_error(string fname);
     
+    vector<double> interpolate_on_data(const vector<double> &nu_m,
+                                       const vector<double> &DI_m);
+
     double eval_lnLike      (const vector<double> &DI_m);
     double eval_lnLike_uplim(const vector<double> &DI_m);
 };
