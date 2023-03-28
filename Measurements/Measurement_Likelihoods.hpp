@@ -55,7 +55,9 @@ public:
     FIRAS_Data(double T0=2.7255);
     ~FIRAS_Data();
     
-    double lnLike(const vector<double> &nu_m, const vector<double> &DI_m);
+    double lnLike(const vector<double> &nu_m,
+                  const vector<double> &DI_m,
+                  bool show=1);
 };
 
 //============================================================================//
@@ -73,7 +75,9 @@ public:
     PIXIE_Data(double T0=2.7255, double DI_err=2.0); // constant DI_err [Jy/sr]
     ~PIXIE_Data();
     
-    double lnLike(const vector<double> &nu_m, const vector<double> &DI_m);
+    double lnLike(const vector<double> &nu_m,
+                  const vector<double> &DI_m,
+                  bool show=1);
 };
 
 //============================================================================//
@@ -89,7 +93,9 @@ public:
     ARCADE_Data(bool upper_limit=1);
     ~ARCADE_Data();
     
-    double lnLike(const vector<double> &nu_m, const vector<double> &DI_m);
+    double lnLike(const vector<double> &nu_m,
+                  const vector<double> &DI_m,
+                  bool show=1);
 };
 
 //============================================================================//
@@ -105,7 +111,9 @@ public:
     LLFSS_Data(bool upper_limit=1);
     ~LLFSS_Data();
     
-    double lnLike(const vector<double> &nu_m, const vector<double> &DI_m);
+    double lnLike(const vector<double> &nu_m,
+                  const vector<double> &DI_m,
+                  bool show=1);
 };
 
 //============================================================================//
@@ -121,7 +129,9 @@ public:
     EDGES_Data(bool upper_limit=1);
     ~EDGES_Data(){};
     
-    double lnLike(vector<double> z_m, vector<double> DTs_m);
+    double lnLike(vector<double> z_m,
+                  vector<double> DTs_m,
+                  bool show=1);
 };
 
 //============================================================================//

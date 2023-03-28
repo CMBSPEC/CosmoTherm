@@ -164,7 +164,9 @@ FIRAS_Data::~FIRAS_Data() {}
 //============================================================================//
 // Likelihood evaluation
 //============================================================================//
-double FIRAS_Data::lnLike(const vector<double> &nu_m, const vector<double> &DI_m)
+double FIRAS_Data::lnLike(const vector<double> &nu_m,
+                          const vector<double> &DI_m,
+                          bool show)
 {
     vector<double> DI_int=interpolate_on_data(nu_m, DI_m);
     
@@ -181,7 +183,7 @@ double FIRAS_Data::lnLike(const vector<double> &nu_m, const vector<double> &DI_m
     for(int inu=0; inu<(int)nu.size(); inu++) DI_int[inu]-=D_T*DI_G[inu];
 
     double lnL=eval_lnLike(DI_int);
-    cout << " FIRAS_Data::lnLike : lnL = " << lnL << " D_T= " << D_T << endl;
+    if(show) cout << " FIRAS_Data::lnLike : lnL = " << lnL << " D_T= " << D_T << endl;
 
     return lnL;
 }
@@ -234,7 +236,9 @@ PIXIE_Data::~PIXIE_Data() {}
 //============================================================================//
 // Likelihood evaluation
 //============================================================================//
-double PIXIE_Data::lnLike(const vector<double> &nu_m, const vector<double> &DI_m)
+double PIXIE_Data::lnLike(const vector<double> &nu_m,
+                          const vector<double> &DI_m,
+                          bool show)
 {
     vector<double> DI_int=interpolate_on_data(nu_m, DI_m);
     
@@ -251,7 +255,7 @@ double PIXIE_Data::lnLike(const vector<double> &nu_m, const vector<double> &DI_m
     for(int inu=0; inu<(int)nu.size(); inu++) DI_int[inu]-=D_T*DI_G[inu];
 
     double lnL=eval_lnLike(DI_int);
-    cout << " PIXIE_Data::lnLike : lnL = " << lnL << " D_T= " << D_T << endl;
+    if(show) cout << " PIXIE_Data::lnLike : lnL = " << lnL << " D_T= " << D_T << endl;
     
     return lnL;
 }
@@ -305,7 +309,7 @@ ARCADE_Data::ARCADE_Data(bool upper_limit) : Distortion_Data()
     for(int l=0; l<(int)nu.size(); l++)
         DI_m[l]=fac_DT2DI*A*pow(nu[l], 2.0-g);
     
-    lnL0=lnLike(nu, DI_m); // 0.138239 or 0.28826
+    lnL0=lnLike(nu, DI_m, 0); // 0.138239 or 0.28826
 
     //output_DI_and_error(Data_DIR+"./ARCADE_converted.dat");
 }
@@ -315,7 +319,9 @@ ARCADE_Data::~ARCADE_Data() {}
 //============================================================================//
 // Likelihood evaluation
 //============================================================================//
-double ARCADE_Data::lnLike(const vector<double> &nu_m, const vector<double> &DI_m)
+double ARCADE_Data::lnLike(const vector<double> &nu_m,
+                           const vector<double> &DI_m,
+                           bool show)
 {
     vector<double> DI_int=interpolate_on_data(nu_m, DI_m);
     
@@ -324,8 +330,11 @@ double ARCADE_Data::lnLike(const vector<double> &nu_m, const vector<double> &DI_
         DI_int[inu]+=0.23*pow(nu[inu], -2.7) * pow(nu[inu], 2) * fac_DT2DI;
           
     double lnL=(upper_limit ? eval_lnLike_uplim(DI_int) : eval_lnLike(DI_int));
-    if(upper_limit) cout << " ARCADE_Data::lnLike-lim: lnL = " << lnL << endl;
-    else cout << " ARCADE_Data::lnLike-det: lnL = " << lnL << endl;
+    if(show)
+    {
+        if(upper_limit) cout << " ARCADE_Data::lnLike-lim: lnL = " << lnL << endl;
+        else cout << " ARCADE_Data::lnLike-det: lnL = " << lnL << endl;
+    }
 
     return lnL;
 }
@@ -379,7 +388,7 @@ LLFSS_Data::LLFSS_Data(bool upper_limit) : Distortion_Data()
     for(int l=0; l<(int)nu.size(); l++)
         DI_m[l]=fac_DT2DI*A*pow(nu[l], 2.0-g);
    
-    lnL0=lnLike(nu, DI_m);
+    lnL0=lnLike(nu, DI_m, 0); // 2.81994 or 4.73537
 
     //output_DI_and_error(Data_DIR+"./Dowell_converted.dat");
 }
@@ -389,7 +398,9 @@ LLFSS_Data::~LLFSS_Data() {}
 //============================================================================//
 // Likelihood evaluation
 //============================================================================//
-double LLFSS_Data::lnLike(const vector<double> &nu_m, const vector<double> &DI_m)
+double LLFSS_Data::lnLike(const vector<double> &nu_m,
+                          const vector<double> &DI_m,
+                          bool show)
 {
     vector<double> DI_int=interpolate_on_data(nu_m, DI_m);
     
@@ -398,9 +409,12 @@ double LLFSS_Data::lnLike(const vector<double> &nu_m, const vector<double> &DI_m
         DI_int[inu]+=0.23*pow(nu[inu], -2.7) * pow(nu[inu], 2) * fac_DT2DI;
 
     double lnL=(upper_limit ? eval_lnLike_uplim(DI_int) : eval_lnLike(DI_int));
-    if(upper_limit) cout << " LLFSS_Data::lnLike-lim: lnL = " << lnL << endl;
-    else cout << " LLFSS_Data::lnLike-det: lnL = " << lnL << endl;
-
+    if(show)
+    {
+        if(upper_limit) cout << " LLFSS_Data::lnLike-lim: lnL = " << lnL << endl;
+        else cout << " LLFSS_Data::lnLike-det: lnL = " << lnL << endl;
+    }
+    
     return lnL;
 }
 
@@ -413,7 +427,9 @@ EDGES_Data::EDGES_Data(bool upper_limit)
 //    DI.push_back(-500.0); DI.push_back(1.0/pow(200.0, 2));
 }
 
-double EDGES_Data::lnLike(vector<double> z_m, vector<double> DTb_m)
+double EDGES_Data::lnLike(vector<double> z_m,
+                          vector<double> DTb_m,
+                          bool show)
 {
     if(z_m.size()==0) return 0.0;
     
@@ -447,7 +463,7 @@ double EDGES_Data::lnLike(vector<double> z_m, vector<double> DTb_m)
         lnL=0.5*((dT-dTbfid)/dTbfid_error)*((dT-dTbfid)/dTbfid_error);
     }
 
-    cout << " EDGES_Data::lnLike : lnL = " << lnL << endl;
+    if(show) cout << " EDGES_Data::lnLike : lnL = " << lnL << endl;
 
     return lnL;
 }
