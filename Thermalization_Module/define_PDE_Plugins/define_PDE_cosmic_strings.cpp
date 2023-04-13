@@ -368,19 +368,19 @@ double compute_DN_N_cosmic_string(const vars_PDE_def &V, double z, double xmax)
     double epsrel=1.0e-8, epsabs=1.0e-60, r=0.0;
 
     // returns 1/N_CMB * dN/dz
-    b=min(bmax, omega_c);
+    b=min(bmax, log(omega_c));
     r=Integrate_using_Patterson_adaptive(a, b, epsrel, epsabs, dN_cosmic_string, &D);
 
-    a=b; b=min(bmax, 10.0*omega_c);
+    a=b; b=min(bmax, log(10.0*omega_c)); epsabs=abs(r*epsrel/100.0);
     r+=Integrate_using_Patterson_adaptive(a, b, epsrel, epsabs, dN_cosmic_string, &D);
 
-    a=b; b=min(bmax, 100.0*omega_c);
+    a=b; b=min(bmax, log(100.0*omega_c)); epsabs=abs(r*epsrel/100.0);
     r+=Integrate_using_Patterson_adaptive(a, b, epsrel, epsabs, dN_cosmic_string, &D);
 
-    a=b; b=min(bmax, 1000.0*omega_c);
+    a=b; b=min(bmax, log(1000.0*omega_c)); epsabs=abs(r*epsrel/100.0);
     r+=Integrate_using_Patterson_adaptive(a, b, epsrel, epsabs, dN_cosmic_string, &D);
 
-    a=b; b=bmax;
+    a=b; b=bmax; epsabs=abs(r*epsrel/100.0);
     r+=Integrate_using_Patterson_adaptive(a, b, epsrel, epsabs, dN_cosmic_string, &D);
 
     return r;
