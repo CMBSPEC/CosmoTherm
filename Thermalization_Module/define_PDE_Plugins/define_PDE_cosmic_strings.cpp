@@ -363,25 +363,13 @@ double compute_DN_N_cosmic_string(const vars_PDE_def &V, double z, double xmax)
 
     CS_integration_data D{t_cos_GeV, xabs*TCMB_GeV, dt_dz_GeV/N_CMB_GeV, CSpars.add_matter_CS};
 
-    double a = log(xabs*TCMB_GeV/100.0), b, bmax = log(xmax*TCMB_GeV);
-    //double a = log(xabs*TCMB_GeV), b, bmax = log(xmax*TCMB_GeV);
+    // for high currents, omega_c << xabs. In this regime, one has to integrate much beyond
+    double a = log(xabs*TCMB_GeV/100.0), b = log(max(150.0, xmax)*TCMB_GeV);
+    //double a = log(xabs*TCMB_GeV), b = log(max(150.0, xmax)*TCMB_GeV);
     double epsrel=1.0e-8, epsabs=1.0e-60, r=0.0;
 
     // returns 1/N_CMB * dN/dz
-    b=min(bmax, log(omega_c));
     r=Integrate_using_Patterson_adaptive(a, b, epsrel, epsabs, dN_cosmic_string, &D);
-
-    a=b; b=min(bmax, log(10.0*omega_c)); epsabs=abs(r*epsrel/100.0);
-    r+=Integrate_using_Patterson_adaptive(a, b, epsrel, epsabs, dN_cosmic_string, &D);
-
-    a=b; b=min(bmax, log(100.0*omega_c)); epsabs=abs(r*epsrel/100.0);
-    r+=Integrate_using_Patterson_adaptive(a, b, epsrel, epsabs, dN_cosmic_string, &D);
-
-    a=b; b=min(bmax, log(1000.0*omega_c)); epsabs=abs(r*epsrel/100.0);
-    r+=Integrate_using_Patterson_adaptive(a, b, epsrel, epsabs, dN_cosmic_string, &D);
-
-    a=b; b=bmax; epsabs=abs(r*epsrel/100.0);
-    r+=Integrate_using_Patterson_adaptive(a, b, epsrel, epsabs, dN_cosmic_string, &D);
 
     return r;
 }
