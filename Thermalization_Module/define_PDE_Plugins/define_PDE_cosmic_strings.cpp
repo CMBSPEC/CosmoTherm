@@ -345,6 +345,7 @@ double dN_cosmic_string(double lomega, void *p)
     // int w^2 f(w) dw == int wc * w^2 f(y*wc) dy == int w^3 * f(w) d ln y
     // factor of 2 * 4 pi / (2 pi)^3 == 1/pi^2 from angle integral
     return D->conversion/PI2 * pow(omega, 3.0) * dndt * exp(-D->omega_abs/omega);
+    //return D->conversion/PI2 * pow(omega, 3.0) * dndt;
 }
 
 double compute_DN_N_cosmic_string(const vars_PDE_def &V, double z, double xmax)
@@ -358,14 +359,29 @@ double compute_DN_N_cosmic_string(const vars_PDE_def &V, double z, double xmax)
     // CMB number density in GeV to normalize conversion
     double N_CMB_GeV = G21_Int_pl * pow(TCMB_GeV, 3.0) / PI2;
     double xabs = CS_dndt.xabs(z);
+    double omega_c = CSpars.omega_c(t_cos_GeV);
 
     CS_integration_data D{t_cos_GeV, xabs*TCMB_GeV, dt_dz_GeV/N_CMB_GeV, CSpars.add_matter_CS};
 
-    double a = log(xabs*TCMB_GeV/100.0), b = log(xmax*TCMB_GeV);
+    double a = log(xabs*TCMB_GeV/100.0), b, bmax = log(xmax*TCMB_GeV);
+    //double a = log(xabs*TCMB_GeV), b, bmax = log(xmax*TCMB_GeV);
     double epsrel=1.0e-8, epsabs=1.0e-60, r=0.0;
 
     // returns 1/N_CMB * dN/dz
+    b=min(bmax, omega_c);
     r=Integrate_using_Patterson_adaptive(a, b, epsrel, epsabs, dN_cosmic_string, &D);
+
+    a=b; b=min(bmax, 10.0*omega_c);
+    r+=Integrate_using_Patterson_adaptive(a, b, epsrel, epsabs, dN_cosmic_string, &D);
+
+    a=b; b=min(bmax, 100.0*omega_c);
+    r+=Integrate_using_Patterson_adaptive(a, b, epsrel, epsabs, dN_cosmic_string, &D);
+
+    a=b; b=min(bmax, 1000.0*omega_c);
+    r+=Integrate_using_Patterson_adaptive(a, b, epsrel, epsabs, dN_cosmic_string, &D);
+
+    a=b; b=bmax;
+    r+=Integrate_using_Patterson_adaptive(a, b, epsrel, epsabs, dN_cosmic_string, &D);
 
     return r;
 }
