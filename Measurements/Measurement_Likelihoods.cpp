@@ -225,7 +225,7 @@ PIXIE_Data::PIXIE_Data(double T0, double DI_err) : Distortion_Data()
     for(int l=0; l<(int)nu.size(); l++) iCov[l][l]=1.0/DI_err/DI_err;
     
     // set value for DI=0;
-    vector<double> DI_m(nu.size(), 0.0);
+    vector<double> DI_m=empty_v;
     lnL0=eval_lnLike(DI_m); // == 0
     
     //output_DI_and_error(Data_DIR+"./PIXIE_converted.dat");
@@ -444,7 +444,7 @@ double EDGES_Data::lnLike(vector<double> z_m,
     }
 
     // interpolate solution at z=18.0
-    if(18.0>=z_m[0] && 18.0<=z_m.back())
+    if(18.0>z_m[0] && 18.0<z_m.back())
             polint_JC(&z_m[0], &DTb_m[0], z_m.size(), 18.0,
                       istart, npol, &dT, &dy);
     
