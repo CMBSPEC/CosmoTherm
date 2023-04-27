@@ -341,7 +341,7 @@ void output_solution(ofstream &ofile, string info,
     ofile << "# spectral distortion at z= " << scientific << SI.z << endl;
     ofile << "# and                    yg= " << scientific << SI.yg << endl;
     ofile << "# columns are: x, x^3*Dn_x, x^3*n_x, Dn_x/nPl_x, (T-TCMB)/TCMB, ";
-    ofile << " DI [1e-26 W m^-2 s^-1 Hz^-1 sr^-1], DI_CMB [1e-26 W m^-2 s^-1 Hz^-1 sr^-1],";
+    ofile << " DI [1e-26 W m^-2 Hz^-1 sr^-1], DI_CMB [1e-26 W m^-2 Hz^-1 sr^-1],";
     ofile << " mug, mue, K_x\n#" << endl;
     ofile << "########################################################################" << endl;
 
@@ -413,7 +413,7 @@ void output_Greens(string path, string endname,
 
     ofile << "# spectral distortion at z= " << scientific << ze << endl;
     ofile << "# columns are: x, nu [GHz], x^3*Dn_x, (T-TCMB)/TCMB, ";
-    ofile << " DI [1e-26 W m^-2 s^-1 Hz^-1 sr^-1], mug\n#" << endl;
+    ofile << " DI [1e-26 W m^-2 Hz^-1 sr^-1], mug\n#" << endl;
 
     ofile << "# below zh || ze || Drho/rho || Te || Tg || Tz || Teff || TeffN || T0 || J_bb" << endl;
     ofile << "# " << zh << " " << ze << " " << compute_Drho_rho(DEF, ze, zs)
@@ -460,7 +460,7 @@ void output_Greens_nu(string path, string endname,
 
     ofile << "# spectral distortion at z= " << scientific << ze << endl;
     ofile << "# columns are: x, nu [GHz], x^3*Dn_x, (T-TCMB)/TCMB, ";
-    ofile << " DI [1e-26 W m^-2 s^-1 Hz^-1 sr^-1], mug\n#" << endl;
+    ofile << " DI [1e-26 W m^-2 Hz^-1 sr^-1], mug\n#" << endl;
 
     double DN_N_in=DEF.inputs.initial.DN_N;
 
