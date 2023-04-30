@@ -359,7 +359,6 @@ double compute_DN_N_cosmic_string(const vars_PDE_def &V, double z, double xmax)
     // CMB number density in GeV to normalize conversion
     double N_CMB_GeV = G21_Int_pl * pow(TCMB_GeV, 3.0) / PI2;
     double xabs = CS_dndt.xabs(z);
-    double omega_c = CSpars.omega_c(t_cos_GeV);
 
     CS_integration_data D{t_cos_GeV, xabs*TCMB_GeV, dt_dz_GeV/N_CMB_GeV, CSpars.add_matter_CS};
 

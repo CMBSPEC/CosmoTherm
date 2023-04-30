@@ -296,7 +296,8 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
               << " ARCADE-lim | Dowell-lim |"
               << " ARCADE-lim + Dowell-lim |"
               << " ARCADE-det | Dowell-det |"
-              << " ARCADE-det + Dowell-det | EDGES | tau " << endl;
+              << " ARCADE-det + Dowell-det | EDGES | tau |"
+              << " y_FIRAS | y_PIXIE " << endl;
 
     //double lnL_tau0=XePCA.lnLike_tau(res0.pyRes.z, res0.pyRes.Xe, cosm);
 
@@ -349,16 +350,12 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
         //=======================================================================
         // checking other data tensions
         //=======================================================================
-        // subtract reference distortion
-        vector<double> DI=resv[i].DI;
-        for(int i=0; i<(int) DI.size(); i++) DI[i]-=res0.DI[i];
-        
-        double lnLFIRAS  =FIRAS.lnLike(resv[i].nu, DI);
-        double lnLPIXIE  =PIXIE.lnLike(resv[i].nu, DI);
-        double lnLARCADE =ARC  .lnLike(resv[i].nu, DI);
-        double lnLDowell =Dow  .lnLike(resv[i].nu, DI);
-        double lnLARCADED=ARCD .lnLike(resv[i].nu, DI);
-        double lnLDowellD=DowD .lnLike(resv[i].nu, DI);
+        vector<double> lnLFIRAS=FIRAS.lnLike(resv[i].nu, resv[i].DI, 0);
+        vector<double> lnLPIXIE=PIXIE.lnLike(resv[i].nu, resv[i].DI, 1);
+        double lnLARCADE =ARC  .lnLike(resv[i].nu, resv[i].DI);
+        double lnLDowell =Dow  .lnLike(resv[i].nu, resv[i].DI);
+        double lnLARCADED=ARCD .lnLike(resv[i].nu, resv[i].DI);
+        double lnLDowellD=DowD .lnLike(resv[i].nu, resv[i].DI);
         double lnLEDGES  =EDGES.lnLike(resv[i].Sol21cm.za,
                                        resv[i].Sol21cm.dTba);
 
@@ -367,12 +364,14 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
         //=======================================================================
          ofilep1p2 << scientific
                    << lnL.back() << " "
-                   << lnLFIRAS << " " << lnLPIXIE << " "
+                   << lnLFIRAS[0] << " " << lnLPIXIE[0] << " "
                    << lnLARCADE << " " << lnLDowell << " "
                    << lnLARCADE+lnLDowell << " "
                    << lnLARCADED << " " << lnLDowellD << " "
                    << lnLARCADED+lnLDowellD << " "
                    << lnLEDGES << " " << tau_results.back() << " "
+                   // y-values from deprojection
+                   << lnLFIRAS[2] << " " << lnLPIXIE[2] << " "
                    << endl;
         
         // free memory
@@ -869,30 +868,36 @@ int main(int narg, char *args[])
                                          res0.pyRes.z, res0.pyRes.Xe);
         
         vector<double> lnL=XePCA.lnLike(mui);
-        XePCA.lnLike_tau(res0.pyRes.z, res0.pyRes.Xe, cosmos);
-        XePCA.lnLike_tau(res1.pyRes.z, res1.pyRes.Xe, cosmos);
         XePCA.lnLike_tau(res1.pyRes.z, res1.pyRes.Xe,
                          res0.pyRes.z, res0.pyRes.Xe, cosmos);
 
         //===========================================================================
         // checking other data tensions
         //===========================================================================
+        cout << "\n Performing spectral analysis " << endl;
+
         FIRAS_Data FIRAS;
         PIXIE_Data PIXIE;
         ARCADE_Data ARC, ARCD(0);
         LLFSS_Data Dow, DowD(0);
         EDGES_Data EDGES;
 
-        // subtract reference distortion
-        vector<double> DI=res1.DI;
-        for(int i=0; i<(int) DI.size(); i++) DI[i]-=res0.DI[i];
+        cout << " reference run " << endl;
+        FIRAS.lnLike(res0.nu, res0.DI, 0);
+        PIXIE.lnLike(res0.nu, res0.DI, 1);
+        ARC.lnLike(res0.nu, res0.DI);
+        Dow.lnLike(res0.nu, res0.DI);
+        ARCD.lnLike(res0.nu, res0.DI);
+        DowD.lnLike(res0.nu, res0.DI);
+        EDGES.lnLike(res0.Sol21cm.za, res0.Sol21cm.dTba);
 
-        FIRAS.lnLike(res1.nu, DI);
-        PIXIE.lnLike(res1.nu, DI);
-        ARC.lnLike(res1.nu, DI);
-        Dow.lnLike(res1.nu, DI);
-        ARCD.lnLike(res1.nu, DI);
-        DowD.lnLike(res1.nu, DI);
+        cout << "\n main run " << endl;
+        FIRAS.lnLike(res1.nu, res1.DI, 0);
+        PIXIE.lnLike(res1.nu, res1.DI, 1);
+        ARC.lnLike(res1.nu, res1.DI);
+        Dow.lnLike(res1.nu, res1.DI);
+        ARCD.lnLike(res1.nu, res1.DI);
+        DowD.lnLike(res1.nu, res1.DI);
         EDGES.lnLike(res1.Sol21cm.za, res1.Sol21cm.dTba);
     }
 

@@ -25,6 +25,8 @@ protected:
     
     vector<double> nu;
     vector<double> DI;
+    vector<double> DI_G; // temperature shift spectrum in Jy/sr
+    vector<double> DI_Y; // y-distortion in Jy/sr
     vector<vector<double>> iCov;
     double lnL0;
 
@@ -38,6 +40,11 @@ public:
     vector<double> interpolate_on_data(const vector<double> &nu_m,
                                        const vector<double> &DI_m);
 
+    // for CMB spectrometer analysis only
+    void init_DI_G_Y(double T0);
+    vector<double> deproject_DT (vector<double> &DI_m);
+    vector<double> deproject_DTy(vector<double> &DI_m);
+
     double eval_lnLike      (const vector<double> &DI_m);
     double eval_lnLike_uplim(const vector<double> &DI_m);
 };
@@ -48,16 +55,16 @@ public:
 class FIRAS_Data : Distortion_Data
 {
 private:
-    vector<double> DI_G; // temperature shift spectrum in Jy/sr
 
 public:
 
     FIRAS_Data(double T0=2.7255);
     ~FIRAS_Data();
     
-    double lnLike(const vector<double> &nu_m,
-                  const vector<double> &DI_m,
-                  bool show=1);
+    vector<double> lnLike(const vector<double> &nu_m,
+                          const vector<double> &DI_m,
+                          bool deproject_y, // == 1 deproject both T and y
+                          bool show=1);
 };
 
 //============================================================================//
@@ -68,16 +75,16 @@ public:
 class PIXIE_Data : Distortion_Data
 {
 private:
-    vector<double> DI_G; // temperature shift spectrum in Jy/sr
 
 public:
 
     PIXIE_Data(double T0=2.7255, double DI_err=2.0); // constant DI_err [Jy/sr]
     ~PIXIE_Data();
     
-    double lnLike(const vector<double> &nu_m,
-                  const vector<double> &DI_m,
-                  bool show=1);
+    vector<double> lnLike(const vector<double> &nu_m,
+                          const vector<double> &DI_m,
+                          bool deproject_y, // == 1 deproject both T and y
+                          bool show=1);
 };
 
 //============================================================================//

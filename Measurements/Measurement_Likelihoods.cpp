@@ -18,6 +18,7 @@
 
 #include "physical_consts.h"
 #include "routines.h"
+#include "ODE_solver_LA.h"
 #include "Measurement_Likelihoods.hpp"
 
 //============================================================================//
@@ -26,6 +27,7 @@
 string Data_DIR="./Measurements/";
 
 using namespace std;
+using namespace ODE_solver_LA;
 
 //============================================================================//
 // Class for using distortion data
@@ -102,6 +104,77 @@ vector<double> Distortion_Data::interpolate_on_data(const vector<double> &nu_m,
 }
 
 //============================================================================//
+// deprojections of DT and y
+//============================================================================//
+void Distortion_Data::init_DI_G_Y(double T0)
+{
+    // temperature shift and y spectra
+    DI_G=nu;
+    DI_Y=nu;
+    for(int inu=0; inu<(int)nu.size(); inu++)
+    {
+        double x=nu[inu]*1.0e+9*const_h_kb/T0;
+        DI_G[inu]=2.0*const_h/const_cl/const_cl*pow(nu[inu]*1.0e+9, 3)
+                     *x*exp(-x)/pow(one_minus_exp_mx(x), 2) * 1.0e+23;
+        
+        // y-distortion spectrum
+        DI_Y[inu]=DI_G[inu]*(x*(1.0+exp(-x))/one_minus_exp_mx(x)-4.0);
+    }
+    
+    return;
+}
+
+vector<double> Distortion_Data::deproject_DT(vector<double> &DI_m)
+{
+    // compute temperature projection
+    double G2=0.0, D_T=0.0;
+    for(int c=0; c<(int)nu.size(); c++)
+        for(int r=0; r<(int)nu.size(); r++)
+        {
+            G2 +=DI_G[c]*iCov[c][r]*DI_G[r];
+            D_T+=DI_m[c]*iCov[c][r]*DI_G[r];
+        }
+    D_T/=G2;
+    
+    for(int inu=0; inu<(int)nu.size(); inu++)
+        DI_m[inu]-=D_T*DI_G[inu];
+    
+    return {D_T, 0};
+}
+
+vector<double> Distortion_Data::deproject_DTy(vector<double> &DI_m)
+{
+    // compute temperature and y projections
+    double G2=0.0, Y2=0.0, GY=0.0, IG=0.0, IY=0.0;
+    for(int c=0; c<(int)nu.size(); c++)
+        for(int r=0; r<(int)nu.size(); r++)
+        {
+            G2 +=DI_G[c]*iCov[c][r]*DI_G[r];
+            Y2 +=DI_Y[c]*iCov[c][r]*DI_Y[r];
+            GY +=DI_G[c]*iCov[c][r]*DI_Y[r];
+            IG +=DI_m[c]*iCov[c][r]*DI_G[r];
+            IY +=DI_m[c]*iCov[c][r]*DI_Y[r];
+        }
+    
+    // solve mini-system
+    vector<double> x(2, 0.0), b(2, 0.0);
+    ODE_solver_matrix M;
+    
+    b[0]=IG; b[1]=IY;
+    M.save_info(2, 0, 0, G2); M.save_info(2, 1, 0, GY);
+    M.save_info(2, 0, 1, GY); M.save_info(2, 1, 1, Y2);
+
+    ODE_Solver_Solve_LA_system_Gaussian(M, b, x);
+
+    double D_T=x[0], y=x[1];
+
+    for(int inu=0; inu<(int)nu.size(); inu++)
+        DI_m[inu]-=D_T*DI_G[inu]+y*DI_Y[inu];
+
+    return {D_T, y};
+}
+
+//============================================================================//
 // Class to use FIRAS data
 //============================================================================//
 FIRAS_Data::FIRAS_Data(double T0) : Distortion_Data()
@@ -138,14 +211,8 @@ FIRAS_Data::FIRAS_Data(double T0) : Distortion_Data()
     }
     while(!ifile.eof());
     
-    // temperature shift spectrum
-    DI_G=nu;
-    for(int inu=0; inu<(int)nu.size(); inu++)
-    {
-        double x=nu[inu]*1.0e+9*const_h_kb/T0;
-        DI_G[inu]=2.0*const_h/const_cl/const_cl*pow(nu[inu]*1.0e+9, 3)
-                     *x*exp(-x)/pow(one_minus_exp_mx(x), 2) * 1.0e+23;
-    }
+    // init DI_G and DI_Y spectra
+    init_DI_G_Y(T0);
     
     // inverse covariance
     vector<double> empty_v(dumv.size(), 0.0);
@@ -164,28 +231,21 @@ FIRAS_Data::~FIRAS_Data() {}
 //============================================================================//
 // Likelihood evaluation
 //============================================================================//
-double FIRAS_Data::lnLike(const vector<double> &nu_m,
-                          const vector<double> &DI_m,
-                          bool show)
+vector<double> FIRAS_Data::lnLike(const vector<double> &nu_m,
+                                  const vector<double> &DI_m,
+                                  bool deproject_y,
+                                  bool show)
 {
     vector<double> DI_int=interpolate_on_data(nu_m, DI_m);
     
-    // compute temperature projection
-    double G2=0.0, D_T=0.0;
-    for(int c=0; c<(int)nu.size(); c++)
-        for(int r=0; r<(int)nu.size(); r++)
-        {
-            G2 +=DI_G  [c]*iCov[c][r]*DI_G[r];
-            D_T+=DI_int[c]*iCov[c][r]*DI_G[r];
-        }
-    D_T/=G2;
-    
-    for(int inu=0; inu<(int)nu.size(); inu++) DI_int[inu]-=D_T*DI_G[inu];
+    // perform deprojections
+    vector<double> DTy=deproject_y ? deproject_DTy(DI_int) : deproject_DT(DI_int);
 
     double lnL=eval_lnLike(DI_int);
-    if(show) cout << " FIRAS_Data::lnLike : lnL = " << lnL << " D_T= " << D_T << endl;
+    if(show) cout << " FIRAS_Data::lnLike : lnL = " << lnL
+                  << " D_T= " << DTy[0] << " y= " << DTy[1] << endl;
 
-    return lnL;
+    return {lnL, DTy[0], DTy[1]};
 }
 
 //============================================================================//
@@ -211,14 +271,8 @@ PIXIE_Data::PIXIE_Data(double T0, double DI_err) : Distortion_Data()
     vector<double> empty_v(nu.size(), 0.0);
     DI=empty_v;
     
-    // temperature shift spectrum
-    DI_G=nu;
-    for(int inu=0; inu<(int)nu.size(); inu++)
-    {
-        double x=nu[inu]*1.0e+9*const_h_kb/T0;
-        DI_G[inu]=2.0*const_h/const_cl/const_cl*pow(nu[inu]*1.0e+9, 3)
-                     *x*exp(-x)/pow(one_minus_exp_mx(x), 2) * 1.0e+23;
-    }
+    // init DI_G and DI_Y spectra
+    init_DI_G_Y(T0);
     
     // inverse covariance
     iCov.resize(nu.size(), empty_v);
@@ -236,28 +290,21 @@ PIXIE_Data::~PIXIE_Data() {}
 //============================================================================//
 // Likelihood evaluation
 //============================================================================//
-double PIXIE_Data::lnLike(const vector<double> &nu_m,
-                          const vector<double> &DI_m,
-                          bool show)
+vector<double> PIXIE_Data::lnLike(const vector<double> &nu_m,
+                                  const vector<double> &DI_m,
+                                  bool deproject_y,
+                                  bool show)
 {
     vector<double> DI_int=interpolate_on_data(nu_m, DI_m);
     
-    // compute temperature projection
-    double G2=0.0, D_T=0.0;
-    for(int c=0; c<(int)nu.size(); c++)
-        for(int r=0; r<(int)nu.size(); r++)
-        {
-            G2 +=DI_G  [c]*iCov[c][r]*DI_G[r];
-            D_T+=DI_int[c]*iCov[c][r]*DI_G[r];
-        }
-    D_T/=G2;
-    
-    for(int inu=0; inu<(int)nu.size(); inu++) DI_int[inu]-=D_T*DI_G[inu];
+    // perform deprojections
+    vector<double> DTy=deproject_y ? deproject_DTy(DI_int) : deproject_DT(DI_int);
 
     double lnL=eval_lnLike(DI_int);
-    if(show) cout << " PIXIE_Data::lnLike : lnL = " << lnL << " D_T= " << D_T << endl;
-    
-    return lnL;
+    if(show) cout << " PIXIE_Data::lnLike : lnL = " << lnL
+                  << " D_T= " << DTy[0] << " y= " << DTy[1] << endl;
+                  
+    return {lnL, DTy[0], DTy[1]};
 }
 
 //============================================================================//
