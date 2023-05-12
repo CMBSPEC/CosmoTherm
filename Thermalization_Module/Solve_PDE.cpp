@@ -335,7 +335,7 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
     // directly modify some of the runflags here. This can in principle be made into some
     // controllable parameters if of interest. [added March 2023, JC]
     //==============================================================================================
-    ASD.V.runflags.switch_off_soft_photon_heating();
+    //ASD.V.runflags.switch_off_soft_photon_heating();
     //ASD.V.runflags.switch_off_ff_heating();
 
     //==============================================================================================
