@@ -271,8 +271,8 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
     // analysis settings
     //===========================================================================
     Xe_PCA_basis XePCA;
-    FIRAS_Data FIRAS;
-    PIXIE_Data PIXIE;
+    FIRAS_Data FIRAS(2.7255);
+    PIXIE_Data PIXIE(2.7255, 5.0);
     ARCADE_Data ARC(1), ARCD(0);
     LLFSS_Data Dow(1), DowD(0);
     EDGES_Data EDGES;
@@ -876,8 +876,8 @@ int main(int narg, char *args[])
         //===========================================================================
         cout << "\n Performing spectral analysis " << endl;
 
-        FIRAS_Data FIRAS;
-        PIXIE_Data PIXIE;
+        FIRAS_Data FIRAS(2.7255);
+        PIXIE_Data PIXIE(2.7255, 2.0);
         ARCADE_Data ARC, ARCD(0);
         LLFSS_Data Dow, DowD(0);
         EDGES_Data EDGES;
