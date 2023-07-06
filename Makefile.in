@@ -165,6 +165,8 @@ OBJSANISO = ./Anisotropy_Module/Anisotropies.o \
 			./Anisotropy_Module/evalode_perturbed_Rec.o \
 			./Anisotropy_Module/GW_Module/GW_evolution.o \
 			./Anisotropy_Module/T2_Module/T2_approx.o \
+            ./Anisotropy_Module/k-windows/Distortion_branching_ratios.o \
+            ./Anisotropy_Module/k-windows/Scalar-window-functions.o
 			#./Anisotropy_Module/Anisotropies_ancillary_functions.o \
 			#./Anisotropy_Module/GW_Module/GW_window.o
 
@@ -287,6 +289,7 @@ INC_PATH = -I$(TOOLS_DIR)/Definitions \
        -I./Anisotropy_Module \
 	   -I./Anisotropy_Module/GW_Module \
 	   -I./Anisotropy_Module/T2_Module \
+       -I./Anisotropy_Module/k-windows \
        -I./frequency_hierarchy_module \
        -I./Atomic_Source_Module \
        -I./CosmoTherm_Plugins \

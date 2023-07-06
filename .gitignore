@@ -7,6 +7,7 @@ plots*
 runfiles_old/
 runfiles-*/
 runfiles/tmp*
+scalar-Windows/
 Boris/Comparison.agr
 Boris/Dn.cooling.photon_inj.PDE_ODE.test_95d71545465c.dat
 Boris/Dn.cooling.photon_inj.PDE_ODE.test_boris_85cce05.dat
@@ -599,3 +600,4 @@ Likelihood-21cm-III/Like_xinj0_Gamma_inj_100.dlnrho_1e-5.dat
 Likelihood-21cm-III/Like_xinj0_Gamma_inj_100.dlnrho_1e-6.dat
 Likelihood-21cm-III/Like_xinj0_Gamma_inj_100.dlnrho_1e-7.dat
 Likelihood-21cm-III/Like_xinj0_Gamma_inj_100.dlnrho_1e-8.dat
+scalar-Windows.zip

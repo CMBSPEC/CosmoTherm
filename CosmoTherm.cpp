@@ -49,6 +49,8 @@
 //==================================================================================================
 #include "Xe_PCA_module.hpp"
 #include "Measurement_Likelihoods.hpp"
+#include "Distortion_branching_ratios.h"
+#include "Scalar-window-functions.h"
 
 //==================================================================================================
 // CosmoTherm labels
@@ -1005,6 +1007,31 @@ int main(int narg, char *args[])
     // computing the acoustic heating rates accurately
     //
     //=======================================================================================
+    else if(parameters.runmode=="scalar-Windows")
+    {
+        string path="./scalar-Windows/";
+        create_directory_if_it_does_not_exist(path, 1);
+        int nJ=400, nW=400;
+        
+        JX_functions_Method_A JX_A;
+        JX_functions_Method_B JX_B;
+        JX_functions_Method_C JX_C;
+        JX_functions_Method_D JX_D;
+        JX_functions_Method_PCA JX_PCA;
+        
+        JX_A.output_JX(path+"./JX_A.dat", nJ);
+        JX_B.output_JX(path+"./JX_B.dat", nJ);
+        JX_C.output_JX(path+"./JX_C.dat", nJ);
+        JX_D.output_JX(path+"./JX_D.dat", nJ);
+        JX_PCA.output_JX(path+"./JX_PCA.dat", nJ);
+
+        output_Wk_ymu(path+"./Wk_A.dat", nW, cosmos, "A");
+        output_Wk_ymu(path+"./Wk_B.dat", nW, cosmos, "B");
+        output_Wk_ymu(path+"./Wk_C.dat", nW, cosmos, "C");
+        output_Wk_ymu(path+"./Wk_D.dat", nW, cosmos, "D");
+        output_Wk_ymu(path+"./Wk_PCA.dat", nW, cosmos, "PCA");
+    }
+    
     else if(parameters.runmode=="Aniso_sing")
     {
         cosmos.output_json(parameters.path + "cosmos");

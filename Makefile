@@ -56,6 +56,7 @@ cleanall:
 	rm -f ./Anisotropy_Module/*.o ./Anisotropy_Module/*.~
 	rm -f ./Anisotropy_Module/GW_Module/*.o ./Anisotropy_Module/GW_Module/*.~
 	rm -f ./Anisotropy_Module/T2_Module/*.o ./Anisotropy_Module/T2_Module/*.~
+	rm -f ./Anisotropy_Module/k-windows/*.o ./Anisotropy_Module/k-windows/*.~
 	cd ./Atomic_Source_Module/; make clean;
 	make cleanFH;
 
