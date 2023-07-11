@@ -77,7 +77,7 @@ public:
     JX_functions_Method_B() : JX_functions_base()
     {
         z_yl=1.0e+3; z_yu=5.0e+4;
-        z_ml=z_yu; z_mu=1.0e+8;
+        z_ml=z_yu; z_mu=1.0e+7;
         z_Tl=z_yu; z_Tu=1.0e+12;
     }
     
@@ -101,7 +101,7 @@ public:
     JX_functions_Method_C() : JX_functions_base()
     {
         z_yl=1.0e+3; z_yu=1.0e+6;
-        z_ml=1.0e+3; z_mu=1.0e+8;
+        z_ml=1.0e+3; z_mu=1.0e+7;
         z_Tl=5.0e+4; z_Tu=1.0e+12;
     }
     
@@ -124,7 +124,7 @@ public:
     JX_functions_Method_D() : JX_functions_base()
     {
         z_yl=1.0e+3; z_yu=1.0e+6;
-        z_ml=1.0e+3; z_mu=1.0e+8;
+        z_ml=1.0e+3; z_mu=1.0e+7;
         z_Tl=5.0e+4; z_Tu=1.0e+12;
     }
     

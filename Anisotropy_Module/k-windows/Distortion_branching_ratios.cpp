@@ -147,7 +147,7 @@ double JX_functions_Method_PCA::Jmu_func(double z)
     double y, dy;
     polint_JC(&za[0], &Jmua[0], nz, z, istart, npol, &y, &dy);
 
-    return y;
+    return max(y, 0.0); // at low z, negative window probably due to numerics... [JC]
 }
 
 double JX_functions_Method_PCA::JT_func(double z)
