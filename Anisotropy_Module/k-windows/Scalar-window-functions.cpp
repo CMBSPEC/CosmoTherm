@@ -176,7 +176,7 @@ double Window_function_scalar_mu(double k, Cosmos &cosm, string JX_Method)
 void output_Wk_ymu(string fname, int nk, Cosmos &cosm, string JX_Method)
 {
     vector<double> ka;
-    init_xarr(0.01, 1.0e+6, ka, nk, 1, 0);
+    init_xarr(0.0001, 1.0e+6, ka, nk, 1, 0);
 
     ofstream ofile(fname.c_str());
     ofile.precision(10);

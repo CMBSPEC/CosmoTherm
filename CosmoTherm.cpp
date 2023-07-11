@@ -1011,7 +1011,7 @@ int main(int narg, char *args[])
     {
         string path="./scalar-Windows/";
         create_directory_if_it_does_not_exist(path, 1);
-        int nJ=400, nW=400;
+        int nJ=400, nW=600;
         
         JX_functions_Method_A JX_A;
         JX_functions_Method_B JX_B;
