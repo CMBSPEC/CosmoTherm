@@ -878,9 +878,6 @@ void fcn_jac_electron_scattering_PDE(double z,
         }
 
         DEF.fe=f[ind_Te];     // save Compton term to evaluate dfe/dXi below
-
-        // Compton heating rate for outputs
-        DEF.drhodz_CS=DEF.convert_drhog_dz * DEF.fe;
     }
 
     //==============================================================================================
@@ -1007,6 +1004,9 @@ void fcn_jac_electron_scattering_PDE(double z,
 
     f[ind_Te]*=DEF.convert_drhog_dz;
 
+    // Compton heating rate for outputs
+    DEF.drhodz_CS=DEF.convert_drhog_dz * DEF.fe;
+
     return;
 }
 
@@ -1055,9 +1055,6 @@ void fcn_jac_electron_scattering_PDE_late(double z,
         }
 
         DEF.fe=f[ind_Te];     // save Compton term to evaluate dfe/dXi below
-
-        // Compton heating rate for outputs
-        DEF.drhodz_CS=DEF.convert_drhog_dz * DEF.fe;
     }
 
     //==============================================================================================
@@ -1118,6 +1115,9 @@ void fcn_jac_electron_scattering_PDE_late(double z,
     }
 
     f[ind_Te]*=DEF.convert_drhog_dz;
+
+    // Compton heating rate for outputs
+    DEF.drhodz_CS=DEF.convert_drhog_dz * DEF.fe;
 
     return;
 }
