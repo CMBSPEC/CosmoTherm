@@ -149,7 +149,7 @@ void evaluate_ionization_heating_excitation_source(double z, const vars_PDE_def 
     evaluate_ionization_heating_excitation_terms(z, V.Hz, V.Xe, V.XHI, V.XHeI, V.XHeII,
                                                  CHI, CHeI, CHeII, dE_dz, fvectemp);
     
-    if(V.runflags.include_source_heating) drho_dz   +=fvectemp[4]/V.Tz;
+    if(V.runflags.include_source_heating) drho_dz+=fvectemp[4]/V.Tz;
     dfXi_dz[0]+=fvectemp[0];
     dfXi_dz[1]+=fvectemp[1];
     dfXi_dz[2]+=fvectemp[2];

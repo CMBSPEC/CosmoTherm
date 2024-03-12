@@ -222,13 +222,18 @@ void output_heating_rates(ofstream &ofile,
 {
     double zout=SI.z, Te=SI.Te, Tg=SI.Tg, Tz=SI.Tz;
 
+    // Comment: negative net-rate means heating, since this is d(Te/Tg)/dz [JC]
     ofile << zout << " "
+          // external heating & Hubble term
+          << DEF.drhodz_external << " " << DEF.drhodz_Hubble << " "
           // Compton term
           << DEF.drhodz_CS << " "
           // heating/cooling form free-free & DC terms
           << DEF.drhodz_em << " "
           // Ly-c terms
           << DEF.drhodz_Lyc << " "
+          // reionization module terms
+          << DEF.drhodz_reion << " "
           << endl;
 
     return;

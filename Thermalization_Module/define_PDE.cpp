@@ -493,44 +493,45 @@ void def_drho_dz(double z,
     const initial_def_PDE_vars &iV=DEF.inputs.initial;
 
     //==============================================================================================
+    // reset heating rates
+    //==============================================================================================
+    DEF.drhodz_external=DEF.drhodz_Hubble=DEF.drhodz_em=DEF.drhodz_Lyc=DEF.drhodz_reion=0.0;
+
+    //==============================================================================================
     // heating because of energy injection
     //==============================================================================================
-    double drho_dt=compute_heating_term(z, DEF, DEF.CV, DEF.Th_g);
+    DEF.drhodz_external=compute_heating_term(z, DEF, DEF.CV, DEF.Th_g);
 
     //==============================================================================================
     // Hubble term
     //==============================================================================================
-    if(iV.include_Hubble) drho_dt+=-DEF.Hz*DEF.rho*(1.0-DEF.lambda_h)/(1.0+DEF.lambda_h);
-
+    if(iV.include_Hubble) DEF.drhodz_Hubble=-DEF.Hz*DEF.rho*(1.0-DEF.lambda_h)/(1.0+DEF.lambda_h);
+    
     //==============================================================================================
-    // return result after converting to redshift
+    // convert to dz
     //==============================================================================================
-    drho_dz+= drho_dt * DEF.dt_dz;
-
+    DEF.drhodz_external*=DEF.dt_dz;
+    DEF.drhodz_Hubble  *=DEF.dt_dz;
+    
     //==============================================================================================
     // photon emission cooling / heating
     //==============================================================================================
     if(runflags.include_H_DCBR)
     {
         // == int x^3 dn_dz dx
-        double dDI_dz=compute_dDI_dz_emission(z, DEF, yi, Cem, Dem);
+        double dDI_dz_em=compute_dDI_dz_emission(z, DEF, yi, Cem, Dem);
 
-        // save Compton term for outputs
-        DEF.drhodz_em=DEF.convert_drhog_dz * dDI_dz;
-        
         //------------------------------------------------------------------------------------------
         // subtract terms from Lyc that are lost for ionization
         //------------------------------------------------------------------------------------------
-        if(iV.include_Lyc_absorption && runflags.Lyc_cooling)
-            dDI_dz+=compute_dI_dz_Lyc(DEF);
+        double dDI_dz_Lyc=0.0;
+        if(iV.include_Lyc_absorption && runflags.Lyc_cooling) dDI_dz_Lyc=compute_dI_dz_Lyc(DEF);
 
-        // save Lyc-term for output
-        DEF.drhodz_Lyc=DEF.convert_drhog_dz * dDI_dz - DEF.drhodz_em;
-        
         //------------------------------------------------------------------------------------------
         // convert int x^3 dn_dt dx to drho/dz
         //------------------------------------------------------------------------------------------
-        drho_dz+=DEF.convert_drhog_dz * dDI_dz;
+        DEF.drhodz_em =DEF.convert_drhog_dz * dDI_dz_em;
+        DEF.drhodz_Lyc=DEF.convert_drhog_dz * dDI_dz_Lyc;
     }
 
     //==============================================================================================
@@ -538,8 +539,11 @@ void def_drho_dz(double z,
     //==============================================================================================
     double f_Te; //JDMOD: Added Te
     evaluate_reionization_Te_terms(z, DEF.Hz, DEF.Xe, DEF.XHI, DEF.XHeI, DEF.XHeII, DEF.Te, f_Te);
-    drho_dz+=f_Te/DEF.Tg;
+    DEF.drhodz_reion=f_Te/DEF.Tg;
 
+    // return total heating/cooling rate
+    drho_dz+=DEF.drhodz_external+DEF.drhodz_Hubble+DEF.drhodz_em+DEF.drhodz_Lyc+DEF.drhodz_reion;
+    
     return;
 }
 
