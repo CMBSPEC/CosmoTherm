@@ -515,12 +515,18 @@ void def_drho_dz(double z,
         // == int x^3 dn_dz dx
         double dDI_dz=compute_dDI_dz_emission(z, DEF, yi, Cem, Dem);
 
+        // save Compton term for outputs
+        DEF.drhodz_em=DEF.convert_drhog_dz * dDI_dz;
+        
         //------------------------------------------------------------------------------------------
         // subtract terms from Lyc that are lost for ionization
         //------------------------------------------------------------------------------------------
         if(iV.include_Lyc_absorption && runflags.Lyc_cooling)
             dDI_dz+=compute_dI_dz_Lyc(DEF);
 
+        // save Lyc-term for output
+        DEF.drhodz_Lyc=DEF.convert_drhog_dz * dDI_dz - DEF.drhodz_em;
+        
         //------------------------------------------------------------------------------------------
         // convert int x^3 dn_dt dx to drho/dz
         //------------------------------------------------------------------------------------------
@@ -868,6 +874,9 @@ void fcn_jac_electron_scattering_PDE(double z,
         }
 
         DEF.fe=f[ind_Te];     // save Compton term to evaluate dfe/dXi below
+
+        // Compton heating rate for outputs
+        DEF.drhodz_CS=DEF.convert_drhog_dz * DEF.fe;
     }
 
     //==============================================================================================
@@ -1042,6 +1051,9 @@ void fcn_jac_electron_scattering_PDE_late(double z,
         }
 
         DEF.fe=f[ind_Te];     // save Compton term to evaluate dfe/dXi below
+
+        // Compton heating rate for outputs
+        DEF.drhodz_CS=DEF.convert_drhog_dz * DEF.fe;
     }
 
     //==============================================================================================

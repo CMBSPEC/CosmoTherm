@@ -20,6 +20,7 @@ struct File_outputs
     ofstream Dn_file;    // distortion output
     ofstream Te_file;    // temperatures
     ofstream ye_file;    // solution for y(z)
+    ofstream drhodz_file;// output heating rates
     ofstream f_z_file;   // general redshift dependent functions
     ofstream Xi_file;    // solutions to populations
     ofstream rho_file;   // energy densities
@@ -69,6 +70,7 @@ void File_outputs::open_files()
     {
         open_file(outs.Te_file, outs.path+"Temperatures"+outs.exten, 16);
         open_file(outs.ye_file, outs.path+"ye"+outs.exten, 16);
+        open_file(outs.drhodz_file, outs.path+"Heating_rates"+outs.exten, 16);
     }
 
     if(outs.save_Xi_Drho_sol)
@@ -108,6 +110,7 @@ void File_outputs::close_files()
     outs.Dn_file.close();
     outs.Te_file.close();
     outs.ye_file.close();
+    outs.drhodz_file.close();
     outs.rho_file.close();
     outs.Xi_file.close();
     outs.f_z_file.close();
@@ -213,6 +216,23 @@ void output_rho_solution(ofstream &ofile, double zout, const vars_PDE_def &DEF)
     return;
 }
 
+void output_heating_rates(ofstream &ofile,
+                          const General_Solution_info &SI,
+                          const vars_PDE_def &DEF)
+{
+    double zout=SI.z, Te=SI.Te, Tg=SI.Tg, Tz=SI.Tz;
+
+    ofile << zout << " "
+          // Compton term
+          << DEF.drhodz_CS << " "
+          // heating/cooling form free-free & DC terms
+          << DEF.drhodz_em << " "
+          // Ly-c terms
+          << DEF.drhodz_Lyc << " "
+          << endl;
+
+    return;
+}
 
 //==================================================================================================
 void output_Xi_solution(ofstream &ofile, double zout, const vars_PDE_def &DEF)
@@ -614,6 +634,7 @@ void output_all_files(File_outputs &outputs,
     {
         output_temperature_solution(outputs.Te_file, SI, V);
         output_ye_solution(outputs.ye_file, SI);
+        output_heating_rates(outputs.drhodz_file, SI, V);
     }
 
     if(outputs.save_Xi_Drho_sol)

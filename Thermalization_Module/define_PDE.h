@@ -474,6 +474,9 @@ struct vars_PDE_def : Solution_Data
 
     double G31, DG31, G21, DG21, I4, DI4, Idc, DIdc;
     double H_DCBR, dH_DCBR_drho, rho_eq;
+    
+    // heating rates for outputs
+    double drhodz_CS, drhodz_em, drhodz_Lyc;
 
     //==============================================================================================
     // n_pl(x), exp(-x) etc
