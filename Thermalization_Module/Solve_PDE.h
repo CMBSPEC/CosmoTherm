@@ -48,6 +48,7 @@ struct Solver_Run_parameters
 
     // output counter for files and Grace
     int output_count;
+    bool output_headers;
 
     // default values
     Solver_Run_parameters()

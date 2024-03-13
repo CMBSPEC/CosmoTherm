@@ -42,6 +42,7 @@
 //==================================================================================================
 // required libs
 //==================================================================================================
+#include "CosmoTherm.h"
 #include "routines.h"
 #include "Cosmos.h"
 #include "ODE_solver.h"
@@ -522,7 +523,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     //==============================================================================================
     initial_def_PDE_vars inp_dPDE=inp_SPDE.def_PDE_vars;
     Solver_Run_parameters RP=inp_SPDE.RP;               // use copy of initial Solver run parameters
-
+    RP.output_headers=1;                                // give sign to write headers to files [JC]
+    
     int hmode=inp_dPDE.heating_mode;
     double zs=inp_SPDE.zs, ze=inp_SPDE.ze;
 
@@ -844,6 +846,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
         // update info for next step
         //================================================================================
         RP.output_count++;
+        RP.output_headers=0;
         TSD.do_shift=0;
         SSD.zin=SSD.zout;
     }
