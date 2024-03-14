@@ -15,7 +15,7 @@ void Cosmic_String_pars::set_params()
     omega_c_coef = pow(Gmu, 0.5) / (pow(const_G_GeV, 1.5) * pow(cur, 3.0) * lc * gamma_tot);
     
     zion=(ion_exc_heat ? 3000.0 : zion);
-    zlow=(ion_exc_heat ? 200.0  : zlow);   // this is where Lya roughly crosses xmax
+    zlow=(ion_exc_heat ? 200.0  : zlow);   // this is where Lya roughly crosses xmax~150
 }
 
 void Cosmic_String_pars::set_params(double Gmu, double cur, double alpha,
