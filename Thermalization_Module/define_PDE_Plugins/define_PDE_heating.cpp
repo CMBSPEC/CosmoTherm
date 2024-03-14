@@ -252,7 +252,7 @@ double compute_DHz_Hz(vars_PDE_def &DEF, double ze, double z)
 //====================================================================================================================
 // Comment: this is (CV Th_g)^-1 rhog^-1 dQ/dt [16.03.2023 JC]
 //====================================================================================================================
-double compute_heating_term(double z, const vars_PDE_def &DEF, double CV, double Th_g)
+double compute_heating_term(double z, vars_PDE_def &DEF, double CV, double Th_g)
 {
     if(!DEF.inputs_set) throw_error("compute_heating_term", "inputs not set!", -1);
 
@@ -301,8 +301,10 @@ double compute_heating_term(double z, const vars_PDE_def &DEF, double CV, double
     //===========================================================================================================
     // heating from photon sources [only includes the parts that are not directly followed]
     //===========================================================================================================
-    Q_dot+=heating_term_Drho_rho_g_dt_source(z, DEF)*rg;
-
+    DEF.drhodz_low=heating_term_Drho_rho_g_dt_source(z, DEF)*rg;
+    Q_dot+=DEF.drhodz_low;
+    DEF.drhodz_low*=DEF.dt_dz/CV/Th_g;
+    
     return Q_dot/CV/Th_g;
 }
 

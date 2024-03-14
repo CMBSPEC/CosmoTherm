@@ -107,8 +107,6 @@ double heating_term_Drho_rho_g_dt_source(double z, const vars_PDE_def &V)
     if(inpI.include_photon_injection_decay)
         Drho_rho_g_dt=compute_heating_term_photon_inj_dec_Drho_rho_g_dt(z, V);
     
-    V.drhodz_outside=Drho_rho_g_dt * V.cosm->dt_dz(z);
-    
     return Drho_rho_g_dt;
 }
 
@@ -139,11 +137,10 @@ double heating_term_Drho_rho_g_dz_high_source(double z, const vars_PDE_def &V)
 //==================================================================================================
 // approximate treatment of ionizations, excitations and heating from hnu >= 10.2 eV
 //==================================================================================================
-void evaluate_ionization_heating_excitation_source(double z, const vars_PDE_def &V,
+void evaluate_ionization_heating_excitation_source(double z, vars_PDE_def &V,
                                                    double &drho_dz, double dfXi_dz[])
 {
     double Drho_rho_g_dz_high=heating_term_Drho_rho_g_dz_high_source(z, V);
-    V.drhodz_high_tot=Drho_rho_g_dz_high;
 
     // fast return if no heating
     if(Drho_rho_g_dz_high==0.0) return;

@@ -481,7 +481,7 @@ struct vars_PDE_def : Solution_Data
     double drhodz_external, drhodz_Hubble;
     double drhodz_CS, drhodz_em, drhodz_Lyc;
     double drhodz_reion;
-    double drhodz_outside, drhodz_high_tot, drhodz_high_heat; // from photon sources
+    double drhodz_low, drhodz_high_heat; // from photon sources
 
     //==============================================================================================
     // n_pl(x), exp(-x) etc

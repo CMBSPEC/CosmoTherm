@@ -7,7 +7,7 @@
 
 //==================================================================================================
 void evaluate_all_Xi_parts(double z, double XHI, double XHeI, double XHeII,
-                           const vars_PDE_def &DEF,
+                           vars_PDE_def &DEF,
                            double frho_Xi[], bool verbose=0)
 {
     static double yval[5], fvec[5];

@@ -264,8 +264,8 @@ void output_heating_rates(ofstream &ofile,
         ofile << "# Output function is 'output_heating_rates' " << endl;
         ofile << "# The columns are: " << endl;
         ofile << "# z | drhodz_external | drhodz_Hubble | drhodz_CS | drhodz_em ";
-        ofile << "| drhodz_Lyc | drhodz_reion " << endl;
-        ofile << "| drhodz_outside | drhodz_high_heat | drhodz_high_tot" << endl;
+        ofile << "| drhodz_Lyc | drhodz_reion ";
+        ofile << "| drhodz_low | drhodz_high_heat " << endl;
         ofile << "########################################################################" << endl;
         return;
     }
@@ -283,7 +283,7 @@ void output_heating_rates(ofstream &ofile,
           // reionization module terms
           << DEF.drhodz_reion << " "
           // partial heating from photon sources
-          << DEF.drhodz_outside << " " << DEF.drhodz_high_heat << " " << DEF.drhodz_high_tot << " "
+          << DEF.drhodz_low << " " << DEF.drhodz_high_heat << " "
           << endl;
 
     return;

@@ -1177,7 +1177,7 @@ void PDE_CODE_def(int neq, double z,
     for(int i=0; i<neq; i++) f[i]=0.0;
     
     // reset heating rates for outputs
-    DEF.drhodz_low=DEF.drhodz_high_tot=DEF.drhodz_high_heat=0.0;
+    DEF.drhodz_low=DEF.drhodz_high_heat=0.0;
     
     //==============================================================================================
     // add all electron scattering terms first
