@@ -400,7 +400,7 @@ double compute_Drho_rho_cosmic_string(const vars_PDE_def &V, double z, double xm
 
     CS_integration_data D{t_cos_GeV, 0.0, dt_dz_GeV/rho_CMB_GeV, CSpars.add_matter_CS};
 
-    double a = log(xmin*TCMB_GeV), b = log(xmax*TCMB_GeV);
+    double a = log(xmin*TCMB_GeV), b = log(xmax*TCMB_GeV); // gives ln omega
     double epsrel=1.0e-8, epsabs=1.0e-60, r=0.0;
 
     // returns 1/rho_CMB * dQ/dz
