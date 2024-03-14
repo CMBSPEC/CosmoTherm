@@ -55,6 +55,9 @@ void add_photon_sources(double z, const vars_PDE_def &V, vector<double> &Dsrc)
 
 //==================================================================================================
 // total matter heating from photon source.
+//--------------------------------------------------------------------------------------------------
+// This function is used by dDrho_rho_dlnz_int(...) to compute the total heating without solving the
+// precise photon evolution. In this sense, here we assume full conversion of energy.
 //==================================================================================================
 double heating_term_Drho_rho_g_dt_tot_source(double z, const vars_PDE_def &V)
 {
@@ -73,14 +76,17 @@ double heating_term_Drho_rho_g_dt_tot_source(double z, const vars_PDE_def &V)
     
     //==============================================================================================
     if(inpI.include_photon_injection_decay)
-        Drho_rho_g_dt_tot=compute_heating_term_photon_inj_dec_Drho_rho_g_dt(z, V);
+        Drho_rho_g_dt_tot=compute_heating_term_photon_inj_dec_Drho_rho_g_dt_tot(z, V);
     
     return Drho_rho_g_dt_tot;
 }
 
 //==================================================================================================
-// matter heating from photon source. This is the partial heating that is caused by the
+// matter heating from photon source. This is the 'partial' heating that is caused by the
 // photon source 'outside' of the computational frequency domain.
+//--------------------------------------------------------------------------------------------------
+// This function is used by compute_heating_term(...), which is used in the simplified energetics
+// ODE problem and the electron evolution equation in the full computation.
 //==================================================================================================
 double heating_term_Drho_rho_g_dt_source(double z, const vars_PDE_def &V)
 {
@@ -101,11 +107,14 @@ double heating_term_Drho_rho_g_dt_source(double z, const vars_PDE_def &V)
     if(inpI.include_photon_injection_decay)
         Drho_rho_g_dt=compute_heating_term_photon_inj_dec_Drho_rho_g_dt(z, V);
     
+    V.drhodz_outside=Drho_rho_g_dt * V.cosm->dt_dz(z);
+    
     return Drho_rho_g_dt;
 }
 
 //==================================================================================================
-// energy injection from hnu >= 10.2 eV
+// energy injection from hnu >= 10.2 eV. This is used below to add an approximate treatment of the
+// high energy evolution based on energy branching ratios.
 //==================================================================================================
 double heating_term_Drho_rho_g_dz_high_source(double z, const vars_PDE_def &V)
 {
@@ -134,6 +143,7 @@ void evaluate_ionization_heating_excitation_source(double z, const vars_PDE_def 
                                                    double &drho_dz, double dfXi_dz[])
 {
     double Drho_rho_g_dz_high=heating_term_Drho_rho_g_dz_high_source(z, V);
+    V.drhodz_high_tot=Drho_rho_g_dz_high;
 
     // fast return if no heating
     if(Drho_rho_g_dz_high==0.0) return;
@@ -149,7 +159,11 @@ void evaluate_ionization_heating_excitation_source(double z, const vars_PDE_def 
     evaluate_ionization_heating_excitation_terms(z, V.Hz, V.Xe, V.XHI, V.XHeI, V.XHeII,
                                                  CHI, CHeI, CHeII, dE_dz, fvectemp);
     
-    if(V.runflags.include_source_heating) drho_dz+=fvectemp[4]/V.Tz;
+    if(V.runflags.include_source_heating)
+    {
+        drho_dz+=fvectemp[4]/V.Tz;
+        V.drhodz_high_heat=fvectemp[4]/V.Tz;
+    }
     dfXi_dz[0]+=fvectemp[0];
     dfXi_dz[1]+=fvectemp[1];
     dfXi_dz[2]+=fvectemp[2];

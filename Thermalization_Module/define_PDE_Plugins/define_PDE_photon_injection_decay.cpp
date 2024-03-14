@@ -93,8 +93,26 @@ void add_photon_injection_decaying_particle(double z, const vars_PDE_def &V, vec
 }
 
 //==================================================================================================
-// this term should vanish when the injection is well inside the frequency domain that is followed.
-// At x<x_crit, simple heating is added.
+// total heating rate simply integrated for overall energetic computation without detailed evolution
+//==================================================================================================
+double compute_heating_term_photon_inj_dec_Drho_rho_g_dt_tot(double z, const vars_PDE_def &V)
+{
+    Photon_Injection_pars PIpars=V.inputs.initial.PIpars;
+    double xav=PIpars.x_dec/(1.0+z);
+
+    double Gamma_dec=PIpars.Gamma_dec;
+    double f_stim=(PIpars.stim ? 1.0+2.0*exp(-xav)/one_minus_exp_mx(xav) : 1.0);
+    double f_dec=f_stim * PIpars.f_dec;
+
+    // analytic integral Drho/rho for Gaussian case
+    double Drho_rho_g_dt_tot = f_dec*Gamma_dec*exp(-Gamma_dec*V.t_dec)*xav* G21_Int_pl/G31_Int_pl;
+
+    return Drho_rho_g_dt_tot;
+}
+
+//==================================================================================================
+// heating rate from photon injection at x<x_crit. This term should vanish when the injection is
+// well 'inside' the frequency domain that is followed. At x<x_crit, simple heating is added.
 //==================================================================================================
 double compute_heating_term_photon_inj_dec_Drho_rho_g_dt(double z, const vars_PDE_def &V)
 {
@@ -108,12 +126,10 @@ double compute_heating_term_photon_inj_dec_Drho_rho_g_dt(double z, const vars_PD
     // no heating when xav > x_crit (1+5 sigma) [should be tiny by then anyways]
     if(xav>=PIpars.x_crit*(1.0+5.0*sig_dec)) return 0.0;
 
-    double Gamma_dec=PIpars.Gamma_dec;
-    double f_stim=(PIpars.stim ? 1.0+2.0*exp(-xav)/one_minus_exp_mx(xav) : 1.0);
-    double f_dec=f_stim * PIpars.f_dec * ( 1.0-tanh_switch(z, z_crit, 0.5*sig_dec*(1.0+z_crit)) );
-
     // analytic integral Drho/rho for Gaussian case
-    double Drho_rho_g_dt = f_dec * Gamma_dec * exp(-Gamma_dec*V.t_dec) * xav * G21_Int_pl/G31_Int_pl;
+    double Drho_rho_g_dt_tot=compute_heating_term_photon_inj_dec_Drho_rho_g_dt_tot(z, V);
+    // approximate partial heating rate with transition
+    double Drho_rho_g_dt = Drho_rho_g_dt_tot*(1.0-tanh_switch(z, z_crit, 0.5*sig_dec*(1.0+z_crit)));
 
     return Drho_rho_g_dt;
 }

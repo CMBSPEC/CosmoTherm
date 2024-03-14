@@ -498,7 +498,7 @@ void def_drho_dz(double z,
     DEF.drhodz_external=DEF.drhodz_Hubble=DEF.drhodz_em=DEF.drhodz_Lyc=DEF.drhodz_reion=0.0;
 
     //==============================================================================================
-    // heating because of energy injection
+    // heating because of energy injection and untreated photon injections
     //==============================================================================================
     DEF.drhodz_external=compute_heating_term(z, DEF, DEF.CV, DEF.Th_g);
 
@@ -1175,7 +1175,10 @@ void PDE_CODE_def(int neq, double z,
     // reset everything all the time just to be safe
     //==============================================================================================
     for(int i=0; i<neq; i++) f[i]=0.0;
-
+    
+    // reset heating rates for outputs
+    DEF.drhodz_low=DEF.drhodz_high_tot=DEF.drhodz_high_heat=0.0;
+    
     //==============================================================================================
     // add all electron scattering terms first
     //==============================================================================================

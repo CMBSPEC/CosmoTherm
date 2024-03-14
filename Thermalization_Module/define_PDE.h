@@ -480,7 +480,8 @@ struct vars_PDE_def : Solution_Data
     //==============================================================================================
     double drhodz_external, drhodz_Hubble;
     double drhodz_CS, drhodz_em, drhodz_Lyc;
-    double drhodz_reion, drhodz_high;
+    double drhodz_reion;
+    double drhodz_outside, drhodz_high_tot, drhodz_high_heat; // from photon sources
 
     //==============================================================================================
     // n_pl(x), exp(-x) etc
@@ -889,7 +890,6 @@ void PDE_CODE_def(int neq, double z,
 double Cosmic_Strings_xabs(double z);
 double compute_Drho_rho_cosmic_string(const vars_PDE_def &V, double z, double xmin, double xmax);
 double compute_DN_N_cosmic_string(const vars_PDE_def &V, double z, double xmax);
-double heating_term_Drho_rho_g_dz_high_source(double z, const vars_PDE_def &V);
 
 #endif
 

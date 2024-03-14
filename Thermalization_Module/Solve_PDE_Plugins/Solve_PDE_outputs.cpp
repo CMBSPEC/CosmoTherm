@@ -265,6 +265,7 @@ void output_heating_rates(ofstream &ofile,
         ofile << "# The columns are: " << endl;
         ofile << "# z | drhodz_external | drhodz_Hubble | drhodz_CS | drhodz_em ";
         ofile << "| drhodz_Lyc | drhodz_reion " << endl;
+        ofile << "| drhodz_outside | drhodz_high_heat | drhodz_high_tot" << endl;
         ofile << "########################################################################" << endl;
         return;
     }
@@ -281,6 +282,8 @@ void output_heating_rates(ofstream &ofile,
           << DEF.drhodz_Lyc << " "
           // reionization module terms
           << DEF.drhodz_reion << " "
+          // partial heating from photon sources
+          << DEF.drhodz_outside << " " << DEF.drhodz_high_heat << " " << DEF.drhodz_high_tot << " "
           << endl;
 
     return;
@@ -329,8 +332,6 @@ void output_Xi_solution_full(ofstream &ofile,
         << DEF.Get_dXHI1s_dz_phot() << " "
         << DEF.Get_dXHeI1s_dz_phot() << " "
         << DEF.Get_dXHeII1s_dz_phot() << " ";
-    //
-    str << -heating_term_Drho_rho_g_dz_high_source(z, DEF)*(1.0+z) << " ";
     
     if(RP.show_messages>=1) cout << " " << str.str() << endl;
     ofile << str.str() << endl;
