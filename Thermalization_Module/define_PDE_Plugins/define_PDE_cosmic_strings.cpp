@@ -473,16 +473,22 @@ double compute_heating_term_cosmic_string_Drho_rho_g_dt(double z, const vars_PDE
         Drho_rho_g_dz += compute_Drho_rho_cosmic_string(V, z, min(1.0e-10/x2y, xmin), xmin);
     
     //---------------------------------------------------------------------------------------
-    // treatment of part xmax < x < xLya
+    // treatment of part xmax < x < xLya [only active for a short time when xmax < xLya]
+    // at z<=CSpars.zlow we assume there is no deposition anymore
     //---------------------------------------------------------------------------------------
     if(CSpars.zlow < z && ymax<yLya)
         Drho_rho_g_dz += compute_Drho_rho_cosmic_string(V, z, ymax/x2y, yLya/x2y);
 
     //---------------------------------------------------------------------------------------
     // treatment of part x > xLya [for ion_exc_heat=1, hnu > 10.2 eV is neglected here]
+    // At z<=CSpars.zion, the energy will be used in ionization/excitation/heating module
+    // and no photons are being added to the spectrum directly.
     //---------------------------------------------------------------------------------------
-    if(z>CSpars.zion)
-        Drho_rho_g_dz += compute_Drho_rho_cosmic_string(V, z, yLya/x2y, 1.0e+5/x2y);
+    // BUG FIXED [JC, 14.03.2024]
+    //if(z>CSpars.zion)
+    //    Drho_rho_g_dz += compute_Drho_rho_cosmic_string(V, z, yLya/x2y, 1.0e+5/x2y);
+    if(z>CSpars.zion && max(ymax, yLya)<1.0e+5)
+        Drho_rho_g_dz += compute_Drho_rho_cosmic_string(V, z, max(ymax, yLya)/x2y, 1.0e+5/x2y);
 
     return Drho_rho_g_dz / V.cosm->dt_dz(z);
 }
@@ -499,9 +505,13 @@ double compute_heating_term_cosmic_string_Drho_rho_g_dz_high(double z, const var
     double yLya=10.2*1.0e-9/omega_c, Drho_rho_g_dz;
 
     //---------------------------------------------------------------------------------------
-    // treatment of part x >= xLya
+    // treatment of part x >= xLya. At z<=CSpars.zion, no photons explicitly added to Dn and
+    // all the energy is taken into the ionization/excitation/heating module
     //---------------------------------------------------------------------------------------
-    if(z<=CSpars.zion) Drho_rho_g_dz = compute_Drho_rho_cosmic_string(V, z, yLya, 1.0e+5/x2y);
+    // BUG FIXED [JC, 14.03.2024]
+    //if(z<=CSpars.zion) Drho_rho_g_dz = compute_Drho_rho_cosmic_string(V, z, yLya, 1.0e+5/x2y);
+    if(z<=CSpars.zion && yLya<1.0e+5)
+        Drho_rho_g_dz = compute_Drho_rho_cosmic_string(V, z, yLya/x2y, 1.0e+5/x2y);
     else Drho_rho_g_dz= 0.0;
     
     return Drho_rho_g_dz;
