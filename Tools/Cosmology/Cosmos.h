@@ -556,7 +556,6 @@ public:
     double Drho_rho_dec_tot_int(double Gamma_dec, double ze);
     double Drho_rho_dec_int(double Gamma_dec, double zs, double ze);
     double Drho_rho_dec_int(double Gamma_dec, double ze);
-    double PI_barI_int(double Gamma_dec, double zstart, double zend);
 
     // plasma frequency and effective photon mass
     double omega_P_eV(double z);
