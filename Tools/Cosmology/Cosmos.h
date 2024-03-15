@@ -558,6 +558,11 @@ public:
     double Drho_rho_dec_int(double Gamma_dec, double ze);
     double PI_barI_int(double Gamma_dec, double zstart, double zend);
 
+    // plasma frequency and effective photon mass
+    double omega_P_eV(double z);
+    double m_gamma_eV(double z);
+    double x_gamma(double z);
+    
     //====================================================================================
     // Output function for ease of plotting
     //====================================================================================
