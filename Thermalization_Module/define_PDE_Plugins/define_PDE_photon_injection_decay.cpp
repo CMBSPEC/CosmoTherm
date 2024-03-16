@@ -216,7 +216,7 @@ double compute_soft_photon_heating_term_Drho_rho_g_dt_tot(double z, const vars_P
 }
 
 //==================================================================================================
-// heating from outside of the domain [but excluding the heating at >10.2eV]
+// heating from outside of the domain [but excluding the heating at >10.2eV at z<zion]
 //==================================================================================================
 double compute_soft_photon_heating_term_Drho_rho_g_dt(double z, const vars_PDE_def &V)
 {
@@ -256,8 +256,10 @@ double compute_soft_photon_heating_term_Drho_rho_g_dt(double z, const vars_PDE_d
     // treatment of part x > xLya [for ion_exc_heat=1, hnu > 10.2 eV is neglected here]
     //---------------------------------------------------------------------------------------
     if(z>SEpars.zion)
-        frac_soft+= Gamma_JC(4.0-gamma, xLya/xav)/SEpars.Gamma_norm;
-    
+    // BUG FIXED [JC, 14.03.2024] --> some double-counting of energy
+    //    frac_soft+= Gamma_JC(4.0-gamma, xLya/xav)/SEpars.Gamma_norm;
+        frac_soft+= Gamma_JC(4.0-gamma, max(xmax, xLya)/xav)/SEpars.Gamma_norm;
+
     frac_soft*=eps_soft;
     //---------------------------------------------------------------------------------------
 
@@ -302,7 +304,9 @@ double compute_soft_photon_heating_term_Drho_rho_g_dz_high(double z, const vars_
 }
 
 //==================================================================================================
+//
 // some testing for DC emission from high frequency photons... [currently not used]
+//
 //==================================================================================================
 void add_DC_photon_injection_decaying_particle(double z, vars_PDE_def &V,
                                                const vector<double> &xi,

@@ -484,7 +484,7 @@ double compute_heating_term_cosmic_string_Drho_rho_g_dt(double z, const vars_PDE
     // At z<=CSpars.zion, the energy will be used in ionization/excitation/heating module
     // and no photons are being added to the spectrum directly.
     //---------------------------------------------------------------------------------------
-    // BUG FIXED [JC, 14.03.2024]
+    // BUG FIXED [JC, 14.03.2024] --> some double-counting of energy
     //if(z>CSpars.zion)
     //    Drho_rho_g_dz += compute_Drho_rho_cosmic_string(V, z, yLya/x2y, 1.0e+5/x2y);
     if(z>CSpars.zion && max(ymax, yLya)<1.0e+5)
@@ -508,7 +508,7 @@ double compute_heating_term_cosmic_string_Drho_rho_g_dz_high(double z, const var
     // treatment of part x >= xLya. At z<=CSpars.zion, no photons explicitly added to Dn and
     // all the energy is taken into the ionization/excitation/heating module
     //---------------------------------------------------------------------------------------
-    // BUG FIXED [JC, 14.03.2024]
+    // BUG FIXED [JC, 14.03.2024] --> some omission of energy
     //if(z<=CSpars.zion) Drho_rho_g_dz = compute_Drho_rho_cosmic_string(V, z, yLya, 1.0e+5/x2y);
     if(z<=CSpars.zion && yLya<1.0e+5)
         Drho_rho_g_dz = compute_Drho_rho_cosmic_string(V, z, yLya/x2y, 1.0e+5/x2y);
