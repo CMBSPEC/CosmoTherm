@@ -626,6 +626,9 @@ void convert_entries(const struct file_content &pfc,
         //-----------------------------------------------------------------------------------------
         if(inp.SPDE_pars.def_PDE_vars.heating_mode==8)
         {
+            parser_read(pfc, "soft emission: model", sval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.SEpars.model=sval;
+
             parser_read(pfc, "soft emission: cutoff frequency xinj0", dval, found, show_params);
             if(found) inp.SPDE_pars.def_PDE_vars.SEpars.xinj=dval;
 
@@ -638,9 +641,6 @@ void convert_entries(const struct file_content &pfc,
                 if(found) inp.SPDE_pars.def_PDE_vars.SEpars.Drho_rho=dval;
             }
 
-            parser_read(pfc, "soft emission: Gamma_inj", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.SEpars.Gamma_inj=dval;
-
             parser_read(pfc, "soft emission: eps_soft", dval, found, show_params);
             if(found) inp.SPDE_pars.def_PDE_vars.SEpars.eps_soft=dval;
 
@@ -652,6 +652,24 @@ void convert_entries(const struct file_content &pfc,
 
             if(inp.SPDE_pars.def_PDE_vars.SEpars.gamma>=4.0)
                 throw_error("read_startup_data_parser", "soft emission gamma > 4", 1);
+            
+            if(inp.SPDE_pars.def_PDE_vars.SEpars.model=="decay")
+            {
+                parser_read(pfc, "soft emission: Gamma_inj", dval, found, show_params);
+                if(found) inp.SPDE_pars.def_PDE_vars.SEpars.Gamma_inj=dval;
+            }
+
+            if(inp.SPDE_pars.def_PDE_vars.SEpars.model=="power")
+            {
+                parser_read(pfc, "soft emission: f(z) power-law index", dval, found, show_params);
+                if(found) inp.SPDE_pars.def_PDE_vars.SEpars.power=dval;
+            }
+                
+            if(inp.SPDE_pars.def_PDE_vars.SEpars.model=="single")
+            {
+                parser_read(pfc, "soft emission: f(z) zinj", dval, found, show_params);
+                if(found) inp.SPDE_pars.def_PDE_vars.SEpars.zinj=dval;
+            }
         }
 
         //-----------------------------------------------------------------------------------------

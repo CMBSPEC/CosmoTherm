@@ -38,7 +38,7 @@ void add_photon_sources(double z, const vars_PDE_def &V, vector<double> &Dsrc)
     //----------------------------------------------------------------------------------------------
     // add soft photons from decay
     //----------------------------------------------------------------------------------------------
-    if(iV.heating_mode==8) add_soft_photon_emission_decay(z, V, Dsrc);
+    if(iV.heating_mode==8) add_soft_photon_emission(z, V, Dsrc);
 
     //----------------------------------------------------------------------------------------------
     // Activate cosmic string soft photon module
