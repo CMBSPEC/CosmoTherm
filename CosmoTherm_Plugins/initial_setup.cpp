@@ -668,7 +668,11 @@ void convert_entries(const struct file_content &pfc,
             if(inp.SPDE_pars.def_PDE_vars.SEpars.model=="single")
             {
                 parser_read(pfc, "soft emission: f(z) zinj", dval, found, show_params);
-                if(found) inp.SPDE_pars.def_PDE_vars.SEpars.zinj=dval;
+                if(found)
+                {
+                    inp.SPDE_pars.def_PDE_vars.SEpars.zinj=dval;
+                    inp.SPDE_pars.def_PDE_vars.z_h=dval; // to make the energy integrals more accurate
+                }
             }
         }
 

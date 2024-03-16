@@ -175,7 +175,7 @@ double compute_Drho_rho(vars_PDE_def &DEF, double ze, double z)
     double z_h=inpI.z_h, dz_h=inpD.dz_h;
     double epsrel=1.0e-7, epsabs=1.0e-60, r=0.0;
 
-    if(inpI.heating_mode==3)
+    if(dz_h!=0.0)
     {
         xmax=log( 1.0+max(ze, min(z , z_h-10.0*dz_h)) );
         r+=Integrate_using_Patterson_adaptive(xmin, xmax, epsrel, epsabs, dDrho_rho_dlnz_int, &DEF);

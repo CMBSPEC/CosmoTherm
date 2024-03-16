@@ -21,21 +21,6 @@ void Photon_Injection_pars::set_params(double xmin)
     z_crit=x_dec/x_crit-1.0;
 }
 
-void Photon_Injection_pars::set_params(double f_dec, double DN_N, double Drho_rho,
-                                       double x_dec, double Gamma_dec, double sig_dec,
-                                       bool stim, double xmin)
-{
-    this->f_dec=f_dec;
-    this->DN_N=DN_N;
-    this->Drho_rho=Drho_rho;
-    this->x_dec=x_dec;
-    this->Gamma_dec=Gamma_dec;
-    this->sig_dec=sig_dec;
-    this->stim=stim;
-
-    set_params(xmin);
-}
-
 //==================================================================================================
 // enhanced time integral with stimulated terms
 //==================================================================================================
@@ -141,8 +126,15 @@ double compute_heating_term_photon_inj_dec_Drho_rho_g_dt(double z, const vars_PD
 //==================================================================================================
 void Soft_Photon_Injection_pars::set_params(double Ir, double O_DM_Og)
 {
-    if(Gamma_inj==0.0 || (Drho_rho==0.0 && fdm==0.0) || xinj==0.0)
-        throw_error("Soft_Photon_Injection_pars::set_params", "first set inputs", 1);
+    if((Drho_rho==0.0 && fdm==0.0) || xinj==0.0)
+        throw_error("Soft_Photon_Injection_pars::set_params", "first set main inputs", 1);
+    
+    bool model_par_set=1;
+    if(model=="decay" && Gamma_inj<=0.0) model_par_set=0;
+    if(model=="single" && zinj<=0.0) model_par_set=0;
+    
+    if(!model_par_set)
+        throw_error("Soft_Photon_Injection_pars::set_params", "first set model parameter", 2);
     
     if(gamma>=4.0)
         throw_error("Soft_Photon_Injection_pars::set_params", "soft emission gamma > 4", 1);
@@ -155,41 +147,45 @@ void Soft_Photon_Injection_pars::set_params(double Ir, double O_DM_Og)
     // total integral over redshift function Ir == int Gamma exp(-Gamma t) dt
     finj_E = Drho_rho/(xinj*Ir);
     finj_N = finj_E * G31_Int_pl/G21_Int_pl;
+    
     zion=(ion_exc_heat ? 3000.0 : zion);
     zlow=(ion_exc_heat ? 200.0  : zlow);   // this is where Lya roughly crosses xmax
 }
 
-void Soft_Photon_Injection_pars::set_params(double fdm, double Drho_rho,
-                                            double xinj, double Gamma_inj,
-                                            double eps_soft, double gamma,
-                                            bool ion_exc_heat,
-                                            double Ir, double O_DM_Og)
+//==================================================================================================
+// defintion of Ncdm / rho_CMB * f(z) ~ f(z)/(1+z) --> f(z) per dln (1+z)
+// These are all functions per dln (1+z)
+//==================================================================================================
+double Soft_Photon_Injection_pars::fz_decay(double z, double t)
+{ return Gamma_inj * exp(-Gamma_inj*t); }
+
+double Soft_Photon_Injection_pars::fz_power(double z, double t)
+{ return pow(1.0+z, power); }
+
+double Soft_Photon_Injection_pars::fz_single(double z, double t)
+{ return Gaussian(1.0+z, 1.0+zinj, (1.0+zinj)*0.01); }
+
+double Soft_Photon_Injection_pars::fz_func(double z, double t)
 {
-    this->fdm=fdm;
-    this->Drho_rho=Drho_rho;
-    this->xinj=xinj;
-    this->Gamma_inj=Gamma_inj;
-    this->eps_soft=eps_soft;
-    this->gamma=gamma;
-    this->ion_exc_heat=ion_exc_heat;
- 
-    set_params(Ir, O_DM_Og);
+    if(model=="decay") return fz_decay(z, t);
+    else if(model=="power") return fz_power(z, t);
+    else if(model=="single") return fz_single(z, t);
+    return 0;
 }
 
 //==================================================================================================
-void add_soft_photon_emission_decay(double z, const vars_PDE_def &V, vector<double> &Di)
+void add_soft_photon_emission(double z, const vars_PDE_def &V, vector<double> &Di)
 {
     // injection for emission spectrum dn/dt ~ exp(-x/xav) / x^gamma [JC]
     Soft_Photon_Injection_pars SEpars=V.inputs.initial.SEpars;
     //SEpars.show();
     double xav = SEpars.xinj/(1.0+z);
-    double Gamma_inj = SEpars.Gamma_inj;
     double f = SEpars.finj_E * G31_Int_pl;
     double eps_soft = SEpars.eps_soft;
     double gamma = SEpars.gamma;
     // and <E> = int x^3 * exp(-x/xav)/pow(x, gamma)/norm dx == 1
     double norm = pow(xav, 4.0-gamma) * SEpars.Gamma_norm;
-    double Ainj = V.dt_dz * f * xav * Gamma_inj * exp(-Gamma_inj*V.t_dec);
+    double Ainj = V.dt_dz * f * xav * SEpars.fz_func(z, V.t_dec);
     
 #ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)
@@ -213,11 +209,10 @@ double compute_soft_photon_heating_term_Drho_rho_g_dt_tot(double z, const vars_P
 {
     Soft_Photon_Injection_pars SEpars=V.inputs.initial.SEpars;
     double xav = SEpars.xinj/(1.0+z);
-    double Gamma_inj = SEpars.Gamma_inj;
     double finj = SEpars.finj_E;
 
     // analytic integral Drho/rho
-    return finj * xav * Gamma_inj * exp(-Gamma_inj*V.t_dec);
+    return finj * xav * SEpars.fz_func(z, V.t_dec);
 }
 
 //==================================================================================================

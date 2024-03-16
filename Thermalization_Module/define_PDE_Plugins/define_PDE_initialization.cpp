@@ -146,8 +146,15 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
     //----------------------------------------------------------------------------------------------
     if(heating_mode==8)
     {
-        double Ir=cosm.Drho_rho_dec_int(inpI.SEpars.Gamma_inj, ze);
-        
+        // the integrals all come from Ncdm / rho_CMB * f(z) ~ f(z)/(1+z)
+        double Ir=1.0;
+        // f(z) = Gamma exp(-Gamma t) /(1+z)
+        if(inpI.SEpars.model=="decay") Ir=cosm.Drho_rho_dec_int(inpI.SEpars.Gamma_inj, ze);
+        // f(z) = (1+z)^pow / (1+z)
+        else if(inpI.SEpars.model=="power") Ir=cosm.E_Int(zs, ze, inpI.SEpars.power-1);
+        // f(z) = Gaussian(z, zinj)/(1+z);
+        else if(inpI.SEpars.model=="single") Ir=pow(1.0+inpI.SEpars.zinj, -1)*(-cosm.dt_dz(inpI.SEpars.zinj));
+
         inpI.SEpars.set_params(Ir, cosm.Get_O_DM()/cosm.Get_O_g());
         
         // copy some of the parameters
@@ -157,6 +164,12 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
         //
         startup.derived.finj=inpI.SEpars.finj_N;
         startup.derived.f_dm=inpI.SEpars.fdm;
+        //
+        if(inpI.SEpars.model=="single")
+        {
+            startup.derived.sig_h=0.01*inpI.SEpars.zinj;
+            startup.derived.dz_h=startup.derived.sig_h;
+        }
     }
 
     //----------------------------------------------------------------------------------------------
@@ -403,7 +416,8 @@ void vars_PDE_def::init(double zs, double ze,
     //==============================================================================================
     if(show_mess)
     {
-        cout << " Drho/rho= " << Drho_rho << " Drho/rho|_est= " << Drho_rho_est << endl;
+        cout << " Drho/rho= " << Drho_rho
+             << " Drho/rho|_est= " << Drho_rho_est << " [may include Hubble cooling] " << endl;
         cout << endl;
         //DEF.inputs.show();
         //exit(0);

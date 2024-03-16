@@ -82,12 +82,12 @@ struct Step_Size_Data
                        const Temperature_Shift_Data &TSD,
                        const inputs_def_PDE &inp_def_PDE)
     {
-        int hmode=inp_def_PDE.initial.heating_mode;
+        int heating_mode=inp_def_PDE.initial.heating_mode;
 
         //================================================================================
         // start with smaller steps initally [if wanted / needed]
         //================================================================================
-        if(RP.do_fine_start && zout>zs*min(0.98, 1.0 - 2*dz_z) && hmode!=7)
+        if(RP.do_fine_start && zout>zs*min(0.98, 1.0 - 2*dz_z) && heating_mode!=7)
         {
             //dz_z_curr=dz_z/20.0; // very safe. This was used previously
             dz_z_curr=dz_z/5.0;
@@ -96,10 +96,9 @@ struct Step_Size_Data
         //================================================================================
         // if there is some quasi-instantaneous energy release: resolve well in z
         //================================================================================
-        if(hmode==3)
+        double z_h=inp_def_PDE.initial.z_h, dz_h=inp_def_PDE.derived.dz_h, dsig_zh=fabs(dz_h/z_h);
+        if(dz_h!=0.0)
         {
-            double z_h=inp_def_PDE.initial.z_h, dz_h=inp_def_PDE.derived.dz_h, dsig_zh=fabs(dz_h/z_h);
-
             // to make sure one is not missing the peak of heating
             //if(fabs(zout-z_h)<=50.0*dz_h) dz_z_curr=10.0*dsig_zh;
             if(fabs(zout-z_h)<=50.0*dz_h) dz_z_curr=dsig_zh;
@@ -126,7 +125,7 @@ struct Step_Size_Data
         // sample finely at the initial stages for delta(x-x0) injection. This criterion
         // is based on the y-parameter.
         //================================================================================
-        if(hmode==7) dz_z_curr=max(0.1*DEF.Get_yg(), 1.0e-3)/DEF.Get_dyg_dlnz();
+        if(heating_mode==7) dz_z_curr=max(0.1*DEF.Get_yg(), 1.0e-3)/DEF.Get_dyg_dlnz();
 
         //================================================================================
         // sample finely around Helium recombination era
@@ -141,7 +140,7 @@ struct Step_Size_Data
         double Dz_fac=1.4;
         
         // temperature shifting estimate
-        if(zin>=1.0e+3 && zin<zs*0.9999 && hmode!=7 && zin!=TSD.z_last_Tshift)
+        if(zin>=1.0e+3 && zin<zs*0.9999 && heating_mode!=7 && zin!=TSD.z_last_Tshift)
         {
             double deps_dz=TSD.eps/(zin-TSD.z_last_Tshift);
 
@@ -266,12 +265,9 @@ struct Step_Size_Data
 //        if(DEF.inputs.initial.include_photon_injection_decay && zin<=1.5e+4) zcrit=zout;
 
         // to make sure one is not missing the peak of heating
-        if(DEF.inputs.initial.heating_mode==3)
-        {
-            double z_h=DEF.inputs.initial.z_h, dz_h=DEF.inputs.derived.dz_h;
-
-            if(fabs(zout-z_h)<=50.0*dz_h) zcrit=zout;
-        }
+        // dz_h and z_h can be more generally used to defined critical points in redshift
+        double z_h=DEF.inputs.initial.z_h, dz_h=DEF.inputs.derived.dz_h;
+        if(dz_h!=0.0) if(fabs(zout-z_h)<=50.0*dz_h) zcrit=zout;
 
         return;
     }

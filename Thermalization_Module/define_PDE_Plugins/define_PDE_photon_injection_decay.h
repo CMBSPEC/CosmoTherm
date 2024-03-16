@@ -9,6 +9,10 @@
 #include "Cosmos.h"
 #include "define_PDE.h"
 
+#include <string>
+
+using namespace std;
+
 //==================================================================================================
 //
 // Gaussian photon injection used in Bolliet, Chluba and Battye [https://arxiv.org/abs/2012.07292]
@@ -41,10 +45,6 @@ public:
     ~Photon_Injection_pars(){}
     
     //double Ir = int_0^te Gamma exp(-Gamma t) dt // total release integral
-    void set_params(double f_dec, double DN_N, double Drho_rho,
-                    double x_dec, double Gamma_dec, double sig_dec,
-                    bool stim, double xmin);
-    
     void set_params(double xmin);
 
     void create_sstring_input(std::ostringstream &str) const
@@ -87,9 +87,18 @@ public:
 class Soft_Photon_Injection_pars
 {
 private:
-    
+
+    // defintion of Ncdm / rho_CMB * f(z) ~ f(z)/(1+z) --> f(z) per dln (1+z)
+    double fz_decay(double z, double t);
+    double fz_power(double z, double t);
+    double fz_single(double z, double t);
 
 public:
+
+    // available models
+    string model;            // decay  : decaying f(z)
+                             // power  : power-law f(z)
+                             // single : single-injection f(z)
 
     // input parameters
     double fdm, Drho_rho, xinj;
@@ -104,38 +113,48 @@ public:
     double zion;             // redshift at which ionization treatment starts
     double zlow;             // redshift at which no more heat is added for photons at xmax < x < xLya
 
+    double power;         // power-law index of f(z)
+    double zinj;          // redshift of injection for Gaussian f(z)
+
     Soft_Photon_Injection_pars()
     {
+        model="decay";
         fdm=Drho_rho=xinj=Gamma_inj=0.0;
         eps_soft=1.0, gamma=3.0;
         ion_exc_heat=0;
         
         finj_E=finj_N=Gamma_norm=0.0;
         zion=zlow=0.0;
+        power=1.0;
+        zinj=0.0;
     }
     
     ~Soft_Photon_Injection_pars(){}
     
     //double Ir = int_0^te Gamma exp(-Gamma t) dt // total release integral
     // fdm overwrites Drho/rho if set
-    void set_params(double fdm, double Drho_rho,
-                    double xinj, double Gamma_inj,
-                    double eps_soft, double gamma,
-                    bool ion_exc_heat,
-                    double Ir, double O_DM_Og);
-    
     void set_params(double Ir, double O_DM_Og);
+
+    // time-dependence of injection process
+    double fz_func(double z, double t);
 
     void create_sstring_input(std::ostringstream &str) const
     {
         str << " soft emission: input parameters:" << endl;
+        str << " soft emission: model = " << model << endl;
         str << " soft emission: fdm = " << fdm << endl;
         str << " soft emission: Drho_rho = " << Drho_rho << endl;
         str << " soft emission: xinj = " << xinj << endl;
-        str << " soft emission: Gamma_inj = " << Gamma_inj << endl;
         str << " soft emission: eps_soft = " << eps_soft << endl;
         str << " soft emission: gamma = " << gamma << endl;
         str << " soft emission: ion_exc_heat = " << ion_exc_heat << endl;
+        
+        if(model=="decay")
+            str << " soft emission: Gamma_inj = " << Gamma_inj << endl;
+        if(model=="power")
+            str << " soft emission: power = " << power << endl;
+        if(model=="single")
+            str << " soft emission: zinj = " << zinj << endl;
     }
 
     void create_sstring_derived(std::ostringstream &str) const
