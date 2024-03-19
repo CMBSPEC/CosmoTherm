@@ -1698,23 +1698,19 @@ void Cosmos :: output_json(string name)
 //========================================================================================
 // plasma frequency and effective photon mass
 //========================================================================================
-double omega_P_eV(double z)
+double Cosmos :: omega_Plasma_eV(double z)
+{ return 7.3e-17*const_me*1.0e+3*sqrt(Ne(z)); }
+
+double Cosmos :: x_Plasma(double z){ return omega_Plasma_eV(z)/Get_T_CMB_eV(z); }
+
+double Cosmos :: m_gamma_eV(double z)
 {
-    return 0.0;
+    double omega_P=omega_Plasma_eV(z);
+    double mg2=1.4e-21*(Ne(z)-7.7e-3*pow(omega_P, 2)*NH(z));
+    return (mg2>0 ? sqrt(mg2) : 0.0);
 }
 
-double m_gamma_eV(double z)
-{
-//    double omega_Pv=omega_P_eV(z);
-//
-//    double mg2=1.4e-21*(Ne(z)-7.7e-3*)
-    return 0.0;
-}
-
-double x_gamma(double z)
-{
-    return 0.0;
-}
+double Cosmos :: x_gamma(double z){ return m_gamma_eV(z)/Get_T_CMB_eV(z); }
 
 //========================================================================================
 //========================================================================================

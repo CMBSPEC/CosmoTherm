@@ -14,6 +14,7 @@ void Cosmic_String_pars::set_params()
     zeta_N_CS = cur * pow(gamma_tot, 1.0/3.0) * pow(Gmu, -1.0/6.0);
     omega_c_coef = pow(Gmu, 0.5) / (pow(const_G_GeV, 1.5) * pow(cur, 3.0) * lc * gamma_tot);
     
+    Ehigh=10.2;                            // energy [eV] of high energy treatment at z< zion
     zion=(ion_exc_heat ? 3000.0 : zion);
     zlow=(ion_exc_heat ? 200.0  : zlow);   // this is where Lya roughly crosses xmax~150
 }
@@ -421,7 +422,7 @@ void add_photon_injection_cosmic_string(double z, const vars_PDE_def &V, vector<
     double t_cos_GeV = V.t_cos /const_hbar_GeV;
     double dt_dz_GeV = V.dt_dz/const_hbar_GeV;
     double TCMB_GeV  = V.cosm->Get_T_CMB_eV(z)/1.0e+9;
-    double xLya=10.2*1.0e-9/TCMB_GeV;
+    double xLya=CSpars.Ehigh*1.0e-9/TCMB_GeV;
 
 #ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)
@@ -448,7 +449,8 @@ double compute_heating_term_cosmic_string_Drho_rho_g_dt_tot(double z, const vars
     double TCMB_GeV  = V.cosm->Get_T_CMB_eV(z)/1.0e+9;
     double omega_c   = V.inputs.initial.CSpars.omega_c(t_cos_GeV), x2y=TCMB_GeV/omega_c;
 
-    double Drho_rho_g_dz = compute_Drho_rho_cosmic_string(V, z, 1.0e-10/x2y, 1.0e+5/x2y);
+    double ylow=V.cosm->omega_Plasma_eV(z)*1.0e-9/omega_c; // 1.0e-10;
+    double Drho_rho_g_dz = compute_Drho_rho_cosmic_string(V, z, ylow/x2y, 1.0e+5/x2y);
 
     return Drho_rho_g_dz / V.cosm->dt_dz(z);
 }
@@ -464,13 +466,14 @@ double compute_heating_term_cosmic_string_Drho_rho_g_dt(double z, const vars_PDE
     double TCMB_GeV  = V.cosm->Get_T_CMB_eV(z)/1.0e+9;
     double omega_c   = CSpars.omega_c(t_cos_GeV), x2y=TCMB_GeV/omega_c;
     double xmin=V.x[0], xmax=V.x.back(), ymax=xmax*x2y;
-    double yLya=10.2*1.0e-9/omega_c, Drho_rho_g_dz=0.0;
+    double ylow=V.cosm->omega_Plasma_eV(z)*1.0e-9/omega_c; // 1.0e-10;
+    double yLya=CSpars.Ehigh*1.0e-9/omega_c, Drho_rho_g_dz=0.0;
 
     //---------------------------------------------------------------------------------------
     // heating from part x < xmin << xLya
     //---------------------------------------------------------------------------------------
     if(V.runflags.include_H_DCBR)
-        Drho_rho_g_dz += compute_Drho_rho_cosmic_string(V, z, min(1.0e-10/x2y, xmin), xmin);
+        Drho_rho_g_dz += compute_Drho_rho_cosmic_string(V, z, min(ylow/x2y, xmin), xmin);
     
     //---------------------------------------------------------------------------------------
     // treatment of part xmax < x < xLya [only active for a short time when xmax < xLya]
@@ -502,7 +505,7 @@ double compute_heating_term_cosmic_string_Drho_rho_g_dz_high(double z, const var
     double t_cos_GeV = V.cosm->t(z)/const_hbar_GeV;
     double TCMB_GeV  = V.cosm->Get_T_CMB_eV(z)/1.0e+9;
     double omega_c   = CSpars.omega_c(t_cos_GeV), x2y=TCMB_GeV/omega_c;
-    double yLya=10.2*1.0e-9/omega_c, Drho_rho_g_dz;
+    double yLya=CSpars.Ehigh*1.0e-9/omega_c, Drho_rho_g_dz;
 
     //---------------------------------------------------------------------------------------
     // treatment of part x >= xLya. At z<=CSpars.zion, no photons explicitly added to Dn and

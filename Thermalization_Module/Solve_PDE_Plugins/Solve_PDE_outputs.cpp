@@ -271,7 +271,7 @@ void output_heating_rates(ofstream &ofile,
     }
     
     // Comment: negative net-rate means heating, since this is d(Te/Tg)/dz [JC]
-    double f=1.0+SI.z;
+    double f=(1.0+SI.z); // *DEF.alpha_h/DEF.NH;
     ofile << SI.z << " "
           // external heating & Hubble term
           << DEF.drhodz_external*f << " " << DEF.drhodz_Hubble*f << " "
@@ -798,6 +798,8 @@ void output_fz_functions(ofstream &file, double zs, double ze, Cosmos &cosm, var
              << " " << cosm.Xe(zarr[k]) << " " << cosm.X1s(zarr[k])
              << " " << cosm.XHeI1s(zarr[k]) << " " << cosm.XHeII1s(zarr[k])
              << " " << cosm.XeSaha_corr(zarr[k]) << " " << cosm.Xe(zarr[k]) + cosm.XeSaha_corr(zarr[k])
+             << " " << cosm.omega_Plasma_eV(zarr[k]) << " " << cosm.x_Plasma(zarr[k])
+             << " " << cosm.m_gamma_eV(zarr[k]) << " " << cosm.x_gamma(zarr[k])
              << endl;
     }
 

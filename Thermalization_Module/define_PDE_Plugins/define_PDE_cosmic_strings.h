@@ -28,6 +28,7 @@ public:
     double zeta_rho_CS, zeta_N_CS;
     double zion;             // redshift at which ionization treatment starts
     double zlow;             // redshift at which no more heat is added for photons at xmax < x < xLya
+    double Ehigh;            // energy [eV] of high energy treatment at z<zion. Usually ==10.2eV
 
     Cosmic_String_pars()
     {
