@@ -1,0 +1,45 @@
+\doxysection{parameters\+\_\+21cm\+\_\+modelling.\+h}
+\hypertarget{parameters__21cm__modelling_8h_source}{}\label{parameters__21cm__modelling_8h_source}\index{Tools/Global\_21cm\_modelling/parameters\_21cm\_modelling.h@{Tools/Global\_21cm\_modelling/parameters\_21cm\_modelling.h}}
+\mbox{\hyperlink{parameters__21cm__modelling_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//\ Author:\ Jiten\ Dhandha}}
+\DoxyCodeLine{00003\ \textcolor{comment}{//\ Last\ modification:\ August\ 2021}}
+\DoxyCodeLine{00004\ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00005\ }
+\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#ifndef\ PARAMETERS\_21CM\_MODELLING}}
+\DoxyCodeLine{00007\ \textcolor{preprocessor}{\#define\ PARAMETERS\_21CM\_MODELLING}}
+\DoxyCodeLine{00008\ }
+\DoxyCodeLine{00009\ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00010\ \textcolor{comment}{//\ STRUCTURE\ TO\ STORE\ PARAMETERS\ FOR\ GLOBAL\ 21CM\ SIGNAL\ EVOLUTION}}
+\DoxyCodeLine{00011\ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00012\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{struct_pars21cm}{Pars21cm}}}
+\DoxyCodeLine{00013\ \{}
+\DoxyCodeLine{00014\ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{struct_pars21cm_ad0eb4f97cbfe7e2381f6e2d64d14df41}{model\_21cm}};\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//switch\ for\ 21cm\ signal\ modelling\ \ }}
+\DoxyCodeLine{00015\ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{struct_pars21cm_a9cc416d78f7e71b3547aa86e15e99e63}{reion}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//switch\ for\ reionization\ \ }}
+\DoxyCodeLine{00016\ }
+\DoxyCodeLine{00017\ \ \ \ \ \textcolor{comment}{//Parameters\ for\ 21cm\ reionization\ model}}
+\DoxyCodeLine{00018\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{struct_pars21cm_a7819514bd1da43e37afb27492a86e04b}{f\_star}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//star\ formation\ efficiency}}
+\DoxyCodeLine{00019\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{struct_pars21cm_abb998304e69331a8b6e3eed9b7ffc766}{N\_ion}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//fraction\ of\ ionizing\ photons\ per\ baryon}}
+\DoxyCodeLine{00020\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{struct_pars21cm_ab5dae780bfe5595548fefff24b31b900}{f\_esc}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//fraction\ of\ ionizing\ photons\ escaping\ host\ halo}}
+\DoxyCodeLine{00021\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{struct_pars21cm_a26aa206d7790e789eb8955f07a6e0851}{f\_X}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//scaling\ factor\ for\ strength\ of\ X-\/ray\ emissions}}
+\DoxyCodeLine{00022\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{struct_pars21cm_a0df6aa8a00fa70b94555b6e97dcb1664}{f\_alpha}};\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//scaling\ factor\ for\ strength\ of\ Lyman-\/alpha\ background}}
+\DoxyCodeLine{00023\ \};}
+\DoxyCodeLine{00024\ }
+\DoxyCodeLine{00025\ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00026\ \textcolor{comment}{//\ Functions\ to\ set\ global\ variable\ and\ access\ it}}
+\DoxyCodeLine{00027\ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00028\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{parameters__21cm__modelling_8h_a27c846dcd0d2d4f10ae740f56f5a3787}{set\_21cm\_parameters}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{struct_pars21cm}{Pars21cm}}\ \&Input21cm);}
+\DoxyCodeLine{00029\ \textcolor{keyword}{const}\ \mbox{\hyperlink{struct_pars21cm}{Pars21cm}}\&\ \mbox{\hyperlink{parameters__21cm__modelling_8h_a6f5e209dd18597ea0a60bc64b7fc069f}{get\_21cm\_parameters}}();}
+\DoxyCodeLine{00030\ }
+\DoxyCodeLine{00031\ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00032\ \textcolor{comment}{//\ Function\ for\ dFcoll/dz\ where\ Fcoll\ =\ fraction\ of\ matter\ collapsed\ in\ haloes}}
+\DoxyCodeLine{00033\ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00034\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{parameters__21cm__modelling_8h_aef7296d92d1b1008d9026d0a295a3187}{dFcoll\_dz}}(\textcolor{keywordtype}{double}\ z);}
+\DoxyCodeLine{00035\ }
+\DoxyCodeLine{00036\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00037\ }
+\DoxyCodeLine{00038\ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00039\ \textcolor{comment}{//========================================================================================}}
+
+\end{DoxyCode}

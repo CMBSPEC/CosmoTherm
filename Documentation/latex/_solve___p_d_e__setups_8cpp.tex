@@ -1,0 +1,69 @@
+\doxysection{Thermalization\+\_\+\+Module/\+Solve\+\_\+\+PDE\+\_\+\+Plugins/\+Solve\+\_\+\+PDE\+\_\+setups.cpp File Reference}
+\hypertarget{_solve___p_d_e__setups_8cpp}{}\label{_solve___p_d_e__setups_8cpp}\index{Thermalization\_Module/Solve\_PDE\_Plugins/Solve\_PDE\_setups.cpp@{Thermalization\_Module/Solve\_PDE\_Plugins/Solve\_PDE\_setups.cpp}}
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+struct \mbox{\hyperlink{struct_comparisons}{Comparisons}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+int \mbox{\hyperlink{_solve___p_d_e__setups_8cpp_aad075fa9da03b9e6314fde83faae1d87}{compare\+\_\+settings}} (vector$<$ \mbox{\hyperlink{struct_all___runtime___data}{All\+\_\+\+Runtime\+\_\+\+Data}} $>$ \&ARD, vector$<$ \mbox{\hyperlink{struct_comparisons}{Comparisons}} $>$ \&choices, string psel="{}DIx"{}, bool shifted=0)
+\item 
+int \mbox{\hyperlink{_solve___p_d_e__setups_8cpp_aa15cd8833453b282d256b15529832f80}{compare\+\_\+\+PDE\+\_\+kernel}} (vector$<$ \mbox{\hyperlink{struct_all___runtime___data}{All\+\_\+\+Runtime\+\_\+\+Data}} $>$ \&ARD, string psel="{}DIx"{}, bool shifted=0)
+\item 
+int \mbox{\hyperlink{_solve___p_d_e__setups_8cpp_a0f58b37a4a04c2f629a59ea4c4b52b77}{compare\+\_\+\+PDE\+\_\+treatments}} (vector$<$ \mbox{\hyperlink{struct_all___runtime___data}{All\+\_\+\+Runtime\+\_\+\+Data}} $>$ \&ARD, string psel="{}DIx"{}, bool shifted=0)
+\item 
+int \mbox{\hyperlink{_solve___p_d_e__setups_8cpp_acac60ea6a42e57066cdfcef386350979}{compare\+\_\+\+PDE\+\_\+lin\+\_\+nonlin}} (vector$<$ \mbox{\hyperlink{struct_all___runtime___data}{All\+\_\+\+Runtime\+\_\+\+Data}} $>$ \&ARD, string psel="{}DIx"{}, bool shifted=0)
+\item 
+int \mbox{\hyperlink{_solve___p_d_e__setups_8cpp_a0cf2840e357961a2da676b032e1be5b1}{convergence}} (vector$<$ \mbox{\hyperlink{struct_all___runtime___data}{All\+\_\+\+Runtime\+\_\+\+Data}} $>$ \&ARD, string sel\+\_\+mode="{}PDE"{}, string psel="{}DIx"{}, bool shifted=0)
+\item 
+int \mbox{\hyperlink{_solve___p_d_e__setups_8cpp_a51a2249c865e8f8b846f97af16286fed}{single\+\_\+case}} (vector$<$ \mbox{\hyperlink{struct_all___runtime___data}{All\+\_\+\+Runtime\+\_\+\+Data}} $>$ \&ARD, string sel\+\_\+mode="{}PDE"{}, string psel="{}DIx"{}, bool shifted=0)
+\item 
+int \mbox{\hyperlink{_solve___p_d_e__setups_8cpp_a90ca0a72672e32a493e9feb1a8f71440}{choose\+\_\+setup}} (string sel, vector$<$ \mbox{\hyperlink{struct_all___runtime___data}{All\+\_\+\+Runtime\+\_\+\+Data}} $>$ \&ARD, string sol\+\_\+mode, string print\+\_\+sel, bool T\+\_\+shift)
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{_solve___p_d_e__setups_8cpp_a90ca0a72672e32a493e9feb1a8f71440}\label{_solve___p_d_e__setups_8cpp_a90ca0a72672e32a493e9feb1a8f71440} 
+\index{Solve\_PDE\_setups.cpp@{Solve\_PDE\_setups.cpp}!choose\_setup@{choose\_setup}}
+\index{choose\_setup@{choose\_setup}!Solve\_PDE\_setups.cpp@{Solve\_PDE\_setups.cpp}}
+\doxysubsubsection{\texorpdfstring{choose\_setup()}{choose\_setup()}}
+{\footnotesize\ttfamily int choose\+\_\+setup (\begin{DoxyParamCaption}\item[{string}]{sel,  }\item[{vector$<$ \mbox{\hyperlink{struct_all___runtime___data}{All\+\_\+\+Runtime\+\_\+\+Data}} $>$ \&}]{ARD,  }\item[{string}]{sol\+\_\+mode,  }\item[{string}]{print\+\_\+sel,  }\item[{bool}]{T\+\_\+shift }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__setups_8cpp_aa15cd8833453b282d256b15529832f80}\label{_solve___p_d_e__setups_8cpp_aa15cd8833453b282d256b15529832f80} 
+\index{Solve\_PDE\_setups.cpp@{Solve\_PDE\_setups.cpp}!compare\_PDE\_kernel@{compare\_PDE\_kernel}}
+\index{compare\_PDE\_kernel@{compare\_PDE\_kernel}!Solve\_PDE\_setups.cpp@{Solve\_PDE\_setups.cpp}}
+\doxysubsubsection{\texorpdfstring{compare\_PDE\_kernel()}{compare\_PDE\_kernel()}}
+{\footnotesize\ttfamily int compare\+\_\+\+PDE\+\_\+kernel (\begin{DoxyParamCaption}\item[{vector$<$ \mbox{\hyperlink{struct_all___runtime___data}{All\+\_\+\+Runtime\+\_\+\+Data}} $>$ \&}]{ARD,  }\item[{string}]{psel = {\ttfamily "{}DIx"{}},  }\item[{bool}]{shifted = {\ttfamily 0} }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__setups_8cpp_acac60ea6a42e57066cdfcef386350979}\label{_solve___p_d_e__setups_8cpp_acac60ea6a42e57066cdfcef386350979} 
+\index{Solve\_PDE\_setups.cpp@{Solve\_PDE\_setups.cpp}!compare\_PDE\_lin\_nonlin@{compare\_PDE\_lin\_nonlin}}
+\index{compare\_PDE\_lin\_nonlin@{compare\_PDE\_lin\_nonlin}!Solve\_PDE\_setups.cpp@{Solve\_PDE\_setups.cpp}}
+\doxysubsubsection{\texorpdfstring{compare\_PDE\_lin\_nonlin()}{compare\_PDE\_lin\_nonlin()}}
+{\footnotesize\ttfamily int compare\+\_\+\+PDE\+\_\+lin\+\_\+nonlin (\begin{DoxyParamCaption}\item[{vector$<$ \mbox{\hyperlink{struct_all___runtime___data}{All\+\_\+\+Runtime\+\_\+\+Data}} $>$ \&}]{ARD,  }\item[{string}]{psel = {\ttfamily "{}DIx"{}},  }\item[{bool}]{shifted = {\ttfamily 0} }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__setups_8cpp_a0f58b37a4a04c2f629a59ea4c4b52b77}\label{_solve___p_d_e__setups_8cpp_a0f58b37a4a04c2f629a59ea4c4b52b77} 
+\index{Solve\_PDE\_setups.cpp@{Solve\_PDE\_setups.cpp}!compare\_PDE\_treatments@{compare\_PDE\_treatments}}
+\index{compare\_PDE\_treatments@{compare\_PDE\_treatments}!Solve\_PDE\_setups.cpp@{Solve\_PDE\_setups.cpp}}
+\doxysubsubsection{\texorpdfstring{compare\_PDE\_treatments()}{compare\_PDE\_treatments()}}
+{\footnotesize\ttfamily int compare\+\_\+\+PDE\+\_\+treatments (\begin{DoxyParamCaption}\item[{vector$<$ \mbox{\hyperlink{struct_all___runtime___data}{All\+\_\+\+Runtime\+\_\+\+Data}} $>$ \&}]{ARD,  }\item[{string}]{psel = {\ttfamily "{}DIx"{}},  }\item[{bool}]{shifted = {\ttfamily 0} }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__setups_8cpp_aad075fa9da03b9e6314fde83faae1d87}\label{_solve___p_d_e__setups_8cpp_aad075fa9da03b9e6314fde83faae1d87} 
+\index{Solve\_PDE\_setups.cpp@{Solve\_PDE\_setups.cpp}!compare\_settings@{compare\_settings}}
+\index{compare\_settings@{compare\_settings}!Solve\_PDE\_setups.cpp@{Solve\_PDE\_setups.cpp}}
+\doxysubsubsection{\texorpdfstring{compare\_settings()}{compare\_settings()}}
+{\footnotesize\ttfamily int compare\+\_\+settings (\begin{DoxyParamCaption}\item[{vector$<$ \mbox{\hyperlink{struct_all___runtime___data}{All\+\_\+\+Runtime\+\_\+\+Data}} $>$ \&}]{ARD,  }\item[{vector$<$ \mbox{\hyperlink{struct_comparisons}{Comparisons}} $>$ \&}]{choices,  }\item[{string}]{psel = {\ttfamily "{}DIx"{}},  }\item[{bool}]{shifted = {\ttfamily 0} }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__setups_8cpp_a0cf2840e357961a2da676b032e1be5b1}\label{_solve___p_d_e__setups_8cpp_a0cf2840e357961a2da676b032e1be5b1} 
+\index{Solve\_PDE\_setups.cpp@{Solve\_PDE\_setups.cpp}!convergence@{convergence}}
+\index{convergence@{convergence}!Solve\_PDE\_setups.cpp@{Solve\_PDE\_setups.cpp}}
+\doxysubsubsection{\texorpdfstring{convergence()}{convergence()}}
+{\footnotesize\ttfamily int convergence (\begin{DoxyParamCaption}\item[{vector$<$ \mbox{\hyperlink{struct_all___runtime___data}{All\+\_\+\+Runtime\+\_\+\+Data}} $>$ \&}]{ARD,  }\item[{string}]{sel\+\_\+mode = {\ttfamily "{}PDE"{}},  }\item[{string}]{psel = {\ttfamily "{}DIx"{}},  }\item[{bool}]{shifted = {\ttfamily 0} }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__setups_8cpp_a51a2249c865e8f8b846f97af16286fed}\label{_solve___p_d_e__setups_8cpp_a51a2249c865e8f8b846f97af16286fed} 
+\index{Solve\_PDE\_setups.cpp@{Solve\_PDE\_setups.cpp}!single\_case@{single\_case}}
+\index{single\_case@{single\_case}!Solve\_PDE\_setups.cpp@{Solve\_PDE\_setups.cpp}}
+\doxysubsubsection{\texorpdfstring{single\_case()}{single\_case()}}
+{\footnotesize\ttfamily int single\+\_\+case (\begin{DoxyParamCaption}\item[{vector$<$ \mbox{\hyperlink{struct_all___runtime___data}{All\+\_\+\+Runtime\+\_\+\+Data}} $>$ \&}]{ARD,  }\item[{string}]{sel\+\_\+mode = {\ttfamily "{}PDE"{}},  }\item[{string}]{psel = {\ttfamily "{}DIx"{}},  }\item[{bool}]{shifted = {\ttfamily 0} }\end{DoxyParamCaption})}
+

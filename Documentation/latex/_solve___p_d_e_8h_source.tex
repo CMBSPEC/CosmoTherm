@@ -1,0 +1,336 @@
+\doxysection{Solve\+\_\+\+PDE.\+h}
+\hypertarget{_solve___p_d_e_8h_source}{}\label{_solve___p_d_e_8h_source}\index{Thermalization\_Module/Solve\_PDE.h@{Thermalization\_Module/Solve\_PDE.h}}
+\mbox{\hyperlink{_solve___p_d_e_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//}}
+\DoxyCodeLine{00003\ \textcolor{comment}{//\ Solve\ the\ thermalization\ problem\ for\ given\ initial\ spectrum}}
+\DoxyCodeLine{00004\ \textcolor{comment}{//}}
+\DoxyCodeLine{00005\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00006\ \textcolor{comment}{//}}
+\DoxyCodeLine{00007\ \textcolor{comment}{//\ Author:\ Jens\ Chluba}}
+\DoxyCodeLine{00008\ \textcolor{comment}{//\ first\ implementation:\ June\ 2011}}
+\DoxyCodeLine{00009\ \textcolor{comment}{//\ last\ modification\ \ \ :\ Feb\ \ 2018}}
+\DoxyCodeLine{00010\ \textcolor{comment}{//}}
+\DoxyCodeLine{00011\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00012\ \textcolor{comment}{//\ 29.05.2018:\ tidied\ up\ code\ into\ sub-\/files}}
+\DoxyCodeLine{00013\ \textcolor{comment}{//\ 11.02.2018:\ added\ structures\ to\ communicate\ run-\/parameters}}
+\DoxyCodeLine{00014\ \textcolor{comment}{//\ 08.11.2017:\ memory\ was\ wasted\ when\ resetting\ Tg\ [JC]}}
+\DoxyCodeLine{00015\ \textcolor{comment}{//\ 05.06.2015:\ tidied\ code\ up;\ created\ extra\ file\ for\ special\ output\ functions}}
+\DoxyCodeLine{00016\ \textcolor{comment}{//\ 03.04.2012:\ added\ runmode\ that\ starts\ with\ mu=const}}
+\DoxyCodeLine{00017\ \textcolor{comment}{//\ 08.04.2013:\ added\ possibility\ to\ reset\ reference\ temperature}}
+\DoxyCodeLine{00018\ \textcolor{comment}{//\ 14.10.2013:\ changed\ step-\/size\ setting\ and\ update\ function\ for\ temperature\ shift}}
+\DoxyCodeLine{00019\ }
+\DoxyCodeLine{00020\ \textcolor{preprocessor}{\#ifndef\ Solve\_PDE\_H}}
+\DoxyCodeLine{00021\ \textcolor{preprocessor}{\#define\ Solve\_PDE\_H}}
+\DoxyCodeLine{00022\ }
+\DoxyCodeLine{00023\ \textcolor{preprocessor}{\#include\ <sstream>}}
+\DoxyCodeLine{00024\ \textcolor{preprocessor}{\#include\ <iomanip>}}
+\DoxyCodeLine{00025\ \textcolor{preprocessor}{\#include\ <cmath>}}
+\DoxyCodeLine{00026\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{_cosmos_8h}{Cosmos.h}}"{}}}
+\DoxyCodeLine{00027\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{define___p_d_e_8h}{define\_PDE.h}}"{}}}
+\DoxyCodeLine{00028\ }
+\DoxyCodeLine{00029\ \textcolor{keyword}{using\ namespace\ }std;}
+\DoxyCodeLine{00030\ }
+\DoxyCodeLine{00031\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00032\ \textcolor{comment}{//}}
+\DoxyCodeLine{00033\ \textcolor{comment}{//\ General\ control\ of\ runs}}
+\DoxyCodeLine{00034\ \textcolor{comment}{//}}
+\DoxyCodeLine{00035\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00036\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{struct_solver___run__parameters}{Solver\_Run\_parameters}}}
+\DoxyCodeLine{00037\ \{}
+\DoxyCodeLine{00038\ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{struct_solver___run__parameters_af4ff3aafaecaa51e65245f7555e8c5b1}{do\_temperature\_shift}};\ \ \ \ \ \ \textcolor{comment}{//\ default\ ==\ 0}}
+\DoxyCodeLine{00039\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{struct_solver___run__parameters_ae4b1724724b693ad5178d70c4e3365bb}{eps\_thresh}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ default\ ==\ 0.5,\ threshold\ for\ temperature\ shifting}}
+\DoxyCodeLine{00040\ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{struct_solver___run__parameters_a71b349d312e73cbfcc8637be01f2cd7c}{do\_fine\_start}};\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ default\ ==\ 0}}
+\DoxyCodeLine{00041\ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{struct_solver___run__parameters_aae62c4fced839f4c1d83059b9b44c91a}{num\_jac\_PDE}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ numerical\ derivative\ just\ for\ testing}}
+\DoxyCodeLine{00042\ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{struct_solver___run__parameters_a71d77f70d0e7cf0b5b33f23fe22d045d}{overshoot}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ decide\ if\ overshooting\ is\ allowed}}
+\DoxyCodeLine{00043\ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{struct_solver___run__parameters_a70525c32ee383f307e727adeb0a25237}{solve\_g\_energetics}};\ \ \ \ \ \ \ \ \textcolor{comment}{//\ default\ ==\ 1;\ estimates\ energetics\ using\ ODE\ solve.}}
+\DoxyCodeLine{00044\ }
+\DoxyCodeLine{00045\ \ \ \ \ \textcolor{comment}{//\ verbosity}}
+\DoxyCodeLine{00046\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{struct_solver___run__parameters_a4b89ac5136c35f775e2bc1900f408420}{show\_messages}};}
+\DoxyCodeLine{00047\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{struct_solver___run__parameters_afabe6e5d5df94916b18160ed084d2fb3}{glob\_message\_injection}};}
+\DoxyCodeLine{00048\ }
+\DoxyCodeLine{00049\ \ \ \ \ \textcolor{comment}{//\ output\ counter\ for\ files\ and\ Grace}}
+\DoxyCodeLine{00050\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{struct_solver___run__parameters_a4177f404da761bb1a40789b7b188cc44}{output\_count}};}
+\DoxyCodeLine{00051\ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{struct_solver___run__parameters_a00f97fcd0463c1b143cab621a776af96}{output\_headers}};}
+\DoxyCodeLine{00052\ }
+\DoxyCodeLine{00053\ \ \ \ \ \textcolor{comment}{//\ default\ values}}
+\DoxyCodeLine{00054\ \ \ \ \ \mbox{\hyperlink{struct_solver___run__parameters_a2993d053529f57065c85e88636876c04}{Solver\_Run\_parameters}}()}
+\DoxyCodeLine{00055\ \ \ \ \ \{}
+\DoxyCodeLine{00056\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_solver___run__parameters_af4ff3aafaecaa51e65245f7555e8c5b1}{do\_temperature\_shift}}=0;}
+\DoxyCodeLine{00057\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_solver___run__parameters_ae4b1724724b693ad5178d70c4e3365bb}{eps\_thresh}}=0.5;}
+\DoxyCodeLine{00058\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_solver___run__parameters_a71b349d312e73cbfcc8637be01f2cd7c}{do\_fine\_start}}=0;}
+\DoxyCodeLine{00059\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_solver___run__parameters_a71d77f70d0e7cf0b5b33f23fe22d045d}{overshoot}}=1;}
+\DoxyCodeLine{00060\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_solver___run__parameters_a70525c32ee383f307e727adeb0a25237}{solve\_g\_energetics}}=1;}
+\DoxyCodeLine{00061\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_solver___run__parameters_a4b89ac5136c35f775e2bc1900f408420}{show\_messages}}=0;}
+\DoxyCodeLine{00062\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_solver___run__parameters_afabe6e5d5df94916b18160ed084d2fb3}{glob\_message\_injection}}=0;}
+\DoxyCodeLine{00063\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_solver___run__parameters_aae62c4fced839f4c1d83059b9b44c91a}{num\_jac\_PDE}}=0;}
+\DoxyCodeLine{00064\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_solver___run__parameters_a4177f404da761bb1a40789b7b188cc44}{output\_count}}=0;}
+\DoxyCodeLine{00065\ \ \ \ \ \}}
+\DoxyCodeLine{00066\ }
+\DoxyCodeLine{00067\ \ \ \ \ \textcolor{comment}{//-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{00068\ \ \ \ \ \textcolor{comment}{//\ settings\ for\ output\ steps}}
+\DoxyCodeLine{00069\ \ \ \ \ \textcolor{comment}{//-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{00070\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{struct_solver___run__parameters_a040dff1512c2796bfeb381310a355c16}{Do\_careful\_initial\_part}}()\ \ \ \ \ \ \textcolor{comment}{//\ if\ set,\ then\ the\ inital\ 0.02\ of\ redshift\ range\ is\ sampled}}
+\DoxyCodeLine{00071\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ very\ finely.\ This\ can\ be\ required\ for\ high\ accuracy}}
+\DoxyCodeLine{00072\ \ \ \ \ \{\ \mbox{\hyperlink{struct_solver___run__parameters_a71b349d312e73cbfcc8637be01f2cd7c}{do\_fine\_start}}=1;\ \textcolor{keywordflow}{return};\ \}}
+\DoxyCodeLine{00073\ }
+\DoxyCodeLine{00074\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{struct_solver___run__parameters_a822e6fc4f0ddcb840c8b243afb8bd2ee}{No\_careful\_initial\_part}}()\{\ \mbox{\hyperlink{struct_solver___run__parameters_a71b349d312e73cbfcc8637be01f2cd7c}{do\_fine\_start}}=0;\ \textcolor{keywordflow}{return};\ \}}
+\DoxyCodeLine{00075\ }
+\DoxyCodeLine{00076\ \ \ \ \ \textcolor{comment}{//-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{00077\ \ \ \ \ \textcolor{comment}{//\ perform\ temperature\ shifts\ between\ outputs}}
+\DoxyCodeLine{00078\ \ \ \ \ \textcolor{comment}{//-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{00079\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{struct_solver___run__parameters_ac0c9e107698ec3b949801615935e167e}{Do\_temperature\_shift}}()\{\ \mbox{\hyperlink{struct_solver___run__parameters_af4ff3aafaecaa51e65245f7555e8c5b1}{do\_temperature\_shift}}=1;\ \textcolor{keywordflow}{return};\ \}}
+\DoxyCodeLine{00080\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{struct_solver___run__parameters_a5d7b96d52132d7a8a59ea89365d822db}{No\_temperature\_shift}}()\{\ \mbox{\hyperlink{struct_solver___run__parameters_af4ff3aafaecaa51e65245f7555e8c5b1}{do\_temperature\_shift}}=0;\ \textcolor{keywordflow}{return};\ \}}
+\DoxyCodeLine{00081\ }
+\DoxyCodeLine{00082\ \ \ \ \ \textcolor{comment}{//-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{00083\ \ \ \ \ \textcolor{comment}{//\ flags\ for\ message\ output}}
+\DoxyCodeLine{00084\ \ \ \ \ \textcolor{comment}{//-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{00085\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{struct_solver___run__parameters_a2e075eea3fa8bb51216d5147006ba210}{Set\_verbosity\_PDE\_Solver}}(\textcolor{keywordtype}{int}\ v)\{\ \mbox{\hyperlink{struct_solver___run__parameters_a4b89ac5136c35f775e2bc1900f408420}{show\_messages}}=v;\ \textcolor{keywordflow}{return};\ \}}
+\DoxyCodeLine{00086\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{struct_solver___run__parameters_a4af7a8cdf9b661bf5ee1d7adabce40da}{Silence\_PDE\_Solver}}()\{\ \mbox{\hyperlink{struct_solver___run__parameters_a4b89ac5136c35f775e2bc1900f408420}{show\_messages}}=-\/1;\ \textcolor{keywordflow}{return};\ \}}
+\DoxyCodeLine{00087\ }
+\DoxyCodeLine{00088\ \ \ \ \ \textcolor{comment}{//-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{00089\ \ \ \ \ \textcolor{comment}{//\ control\ overshooting,\ overwriting\ internal\ setting}}
+\DoxyCodeLine{00090\ \ \ \ \ \textcolor{comment}{//-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{00091\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{struct_solver___run__parameters_ad13bd411282357de7df45bea21ceeeed}{Do\_overshooting}}()\{\ \mbox{\hyperlink{struct_solver___run__parameters_a71d77f70d0e7cf0b5b33f23fe22d045d}{overshoot}}=1;\ \textcolor{keywordflow}{return};\ \}}
+\DoxyCodeLine{00092\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{struct_solver___run__parameters_af3fa7648fdf70ea21696faf30935d44c}{No\_overshooting}}()\{\ \mbox{\hyperlink{struct_solver___run__parameters_a71d77f70d0e7cf0b5b33f23fe22d045d}{overshoot}}=0;\ \textcolor{keywordflow}{return};\ \}}
+\DoxyCodeLine{00093\ \};}
+\DoxyCodeLine{00094\ }
+\DoxyCodeLine{00095\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00096\ \textcolor{comment}{//}}
+\DoxyCodeLine{00097\ \textcolor{comment}{//\ structure\ with\ additional\ information\ relevant\ to\ the\ Solve\_PDE-\/part\ only}}
+\DoxyCodeLine{00098\ \textcolor{comment}{//}}
+\DoxyCodeLine{00099\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00100\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structinputs___solve___p_d_e}{inputs\_Solve\_PDE}}}
+\DoxyCodeLine{00101\ \{}
+\DoxyCodeLine{00102\ \ \ \ \ \textcolor{comment}{//\ frequency\ grid}}
+\DoxyCodeLine{00103\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{structinputs___solve___p_d_e_a430a39a8a0294bd89d23c65b1a8b3966}{npts}};}
+\DoxyCodeLine{00104\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{structinputs___solve___p_d_e_a3166db9574cd700b2335695539c35ca3}{xmin}},\ \mbox{\hyperlink{structinputs___solve___p_d_e_af685b23cb95716d738e0624ec139aea2}{xmax}};}
+\DoxyCodeLine{00105\ }
+\DoxyCodeLine{00106\ \ \ \ \ \textcolor{comment}{//\ redshifts}}
+\DoxyCodeLine{00107\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{structinputs___solve___p_d_e_aa9b39fedeff8cfff46e97498f6b38bde}{zs}},\ \mbox{\hyperlink{structinputs___solve___p_d_e_af6c71006b027578a46a4b06b6e089a23}{ze}};}
+\DoxyCodeLine{00108\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{structinputs___solve___p_d_e_a4e4326ab3b26e4b48718ebaa70d06d79}{zlate}};\ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ redshift\ below\ which\ only\ sources\ are\ integrated\ [semi-\/analytic...]}}
+\DoxyCodeLine{00109\ \ \ \ \ }
+\DoxyCodeLine{00110\ \ \ \ \ \textcolor{comment}{//\ file\ for\ external\ heating\ rate}}
+\DoxyCodeLine{00111\ \ \ \ \ \textcolor{keywordtype}{string}\ \mbox{\hyperlink{structinputs___solve___p_d_e_a5aa806a6a32ab31e269854307627c9b9}{heating\_file\_name}};}
+\DoxyCodeLine{00112\ \ \ \ \ }
+\DoxyCodeLine{00113\ \ \ \ \ \textcolor{comment}{//\ file\ name\ setup}}
+\DoxyCodeLine{00114\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{structinputs___solve___p_d_e_a8fd12937b5b17060900efde803d29494}{write\_outputs}};\ \ \ \ \ \ \textcolor{comment}{//\ <=0:\ none;}}
+\DoxyCodeLine{00115\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ \ \ 1:\ just\ spectrum\ at\ final\ redshift}}
+\DoxyCodeLine{00116\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ \ \ 2:\ 1\ +\ temperature\ info}}
+\DoxyCodeLine{00117\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ \ \ 3:\ 2\ +\ Xi\ and\ rho\ info}}
+\DoxyCodeLine{00118\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ >=4:\ all\ standard\ outputs}}
+\DoxyCodeLine{00119\ \ \ \ \ \textcolor{keywordtype}{string}\ \mbox{\hyperlink{structinputs___solve___p_d_e_a6146d0bf69dfb8e5d40684b2def14929}{path}},\ \mbox{\hyperlink{structinputs___solve___p_d_e_a56c18a1d6bd54cdcd402add52ff7dafb}{addname}};}
+\DoxyCodeLine{00120\ }
+\DoxyCodeLine{00121\ \ \ \ \ \textcolor{comment}{//\ special\ output\ setups\ for\ spectrum}}
+\DoxyCodeLine{00122\ \ \ \ \ \textcolor{keywordtype}{string}\ \mbox{\hyperlink{structinputs___solve___p_d_e_a456fa286ee5f961b10aeceed8fe24d01}{Greens\_outputs}};\ \ \textcolor{comment}{//\ 'Greens'\ \ \ \ -\/-\/>\ energy\ Greens\ function}}
+\DoxyCodeLine{00123\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ 'Greens-\/nu'\ -\/-\/>\ photon-\/injection\ Greens\ function}}
+\DoxyCodeLine{00124\ \ \ \ \ }
+\DoxyCodeLine{00125\ \ \ \ \ \textcolor{comment}{//\ Settings\ for\ Grace\ output\ et\ al.}}
+\DoxyCodeLine{00126\ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{structinputs___solve___p_d_e_ad8822bfa66e5770154bc6842b8971bdc}{Grace\_video}},\ \mbox{\hyperlink{structinputs___solve___p_d_e_aa247256851e58b166da8882d85e0596b}{Grace\_file\_save}},\ \mbox{\hyperlink{structinputs___solve___p_d_e_af50c959d3bae7787a5659833b11a4eed}{Grace\_JPEG\_save}};}
+\DoxyCodeLine{00127\ \ \ \ \ \textcolor{keywordtype}{string}\ \mbox{\hyperlink{structinputs___solve___p_d_e_a3f49896c6cf4d405e5441d4c5fd68fc0}{Grace\_print\_sel}};\ \textcolor{comment}{//\ values\ DIx\ and\ Ix\ (the\ latter\ for\ total\ Ix)}}
+\DoxyCodeLine{00128\ \ \ \ \ }
+\DoxyCodeLine{00129\ \ \ \ \ \textcolor{comment}{//\ input\ variables\ for\ def\_PDE\ part}}
+\DoxyCodeLine{00130\ \ \ \ \ \mbox{\hyperlink{structinitial__def___p_d_e__vars}{initial\_def\_PDE\_vars}}\ \mbox{\hyperlink{structinputs___solve___p_d_e_af83848eb02d492f2c490366dd0502df2}{def\_PDE\_vars}};}
+\DoxyCodeLine{00131\ }
+\DoxyCodeLine{00132\ \ \ \ \ \textcolor{comment}{//\ main\ run\ parameters\ for\ solver}}
+\DoxyCodeLine{00133\ \ \ \ \ \mbox{\hyperlink{struct_solver___run__parameters}{Solver\_Run\_parameters}}\ \mbox{\hyperlink{structinputs___solve___p_d_e_a5a7d5f6930f8739b50e1b62587d5a3b7}{RP}};}
+\DoxyCodeLine{00134\ }
+\DoxyCodeLine{00135\ \ \ \ \ \textcolor{comment}{//\ solver\ setup}}
+\DoxyCodeLine{00136\ \ \ \ \ \textcolor{keywordtype}{string}\ \mbox{\hyperlink{structinputs___solve___p_d_e_afcf634e9a5ea1662d7ceabd9a239c24c}{solver}};\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ ==\ 'exact',\ 'exact-\/Msc',\ 'PDE',\ 'PDE-\/non-\/linear'}}
+\DoxyCodeLine{00137\ \ \ \ \ }
+\DoxyCodeLine{00138\ \ \ \ \ \textcolor{keywordtype}{string}\ \mbox{\hyperlink{structinputs___solve___p_d_e_a2b964851cf5b65e48121629b8b38aa59}{setup}};\ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ ==\ 'single'\ [also\ default]}}
+\DoxyCodeLine{00139\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ \ \ \ 'PDE\_treatments'}}
+\DoxyCodeLine{00140\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ \ \ \ 'PDE\_lin\_nonlin'}}
+\DoxyCodeLine{00141\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ \ \ \ 'PDE\_kernel'}}
+\DoxyCodeLine{00142\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ \ \ \ 'convergence'}}
+\DoxyCodeLine{00143\ \ \ \ \ }
+\DoxyCodeLine{00144\ \ \ \ \ \textcolor{comment}{//================================================================================}}
+\DoxyCodeLine{00145\ \ \ \ \ \textcolor{comment}{//\ default\ values\ set\ through\ constructor.\ This\ will\ do\ adiabatic\ heating\ case}}
+\DoxyCodeLine{00146\ \ \ \ \ \textcolor{comment}{//================================================================================}}
+\DoxyCodeLine{00147\ \ \ \ \ \mbox{\hyperlink{structinputs___solve___p_d_e_aea247a9794101e8764d6efad08a88fac}{inputs\_Solve\_PDE}}()}
+\DoxyCodeLine{00148\ \ \ \ \ \{}
+\DoxyCodeLine{00149\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structinputs___solve___p_d_e_a3166db9574cd700b2335695539c35ca3}{xmin}}=1.0e-\/5;\ \mbox{\hyperlink{structinputs___solve___p_d_e_af685b23cb95716d738e0624ec139aea2}{xmax}}=100.0;\ \mbox{\hyperlink{structinputs___solve___p_d_e_a430a39a8a0294bd89d23c65b1a8b3966}{npts}}=5000;}
+\DoxyCodeLine{00150\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structinputs___solve___p_d_e_aa9b39fedeff8cfff46e97498f6b38bde}{zs}}=1.0e+7;\ \mbox{\hyperlink{structinputs___solve___p_d_e_af6c71006b027578a46a4b06b6e089a23}{ze}}=200.0,\ \mbox{\hyperlink{structinputs___solve___p_d_e_a4e4326ab3b26e4b48718ebaa70d06d79}{zlate}}=-\/1.0;}
+\DoxyCodeLine{00151\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structinputs___solve___p_d_e_a5aa806a6a32ab31e269854307627c9b9}{heating\_file\_name}}=\textcolor{stringliteral}{"{}./dQdz.dat"{}};}
+\DoxyCodeLine{00152\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structinputs___solve___p_d_e_a8fd12937b5b17060900efde803d29494}{write\_outputs}}=1;}
+\DoxyCodeLine{00153\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structinputs___solve___p_d_e_a6146d0bf69dfb8e5d40684b2def14929}{path}}=\textcolor{stringliteral}{"{}./"{}};\ \mbox{\hyperlink{structinputs___solve___p_d_e_a56c18a1d6bd54cdcd402add52ff7dafb}{addname}}=\textcolor{stringliteral}{"{}.dat"{}};}
+\DoxyCodeLine{00154\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structinputs___solve___p_d_e_a456fa286ee5f961b10aeceed8fe24d01}{Greens\_outputs}}=\textcolor{stringliteral}{"{}"{}};}
+\DoxyCodeLine{00155\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structinputs___solve___p_d_e_ad8822bfa66e5770154bc6842b8971bdc}{Grace\_video}}=1;\ \mbox{\hyperlink{structinputs___solve___p_d_e_aa247256851e58b166da8882d85e0596b}{Grace\_file\_save}}=0;\ \mbox{\hyperlink{structinputs___solve___p_d_e_af50c959d3bae7787a5659833b11a4eed}{Grace\_JPEG\_save}}=0;}
+\DoxyCodeLine{00156\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structinputs___solve___p_d_e_a3f49896c6cf4d405e5441d4c5fd68fc0}{Grace\_print\_sel}}=\textcolor{stringliteral}{"{}DIx"{}};}
+\DoxyCodeLine{00157\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structinputs___solve___p_d_e_afcf634e9a5ea1662d7ceabd9a239c24c}{solver}}=\textcolor{stringliteral}{"{}PDE"{}};}
+\DoxyCodeLine{00158\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structinputs___solve___p_d_e_a2b964851cf5b65e48121629b8b38aa59}{setup}}=\textcolor{stringliteral}{"{}single"{}};}
+\DoxyCodeLine{00159\ \ \ \ \ \}}
+\DoxyCodeLine{00160\ }
+\DoxyCodeLine{00161\ \ \ \ \ \textcolor{comment}{//================================================================================}}
+\DoxyCodeLine{00162\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{structinputs___solve___p_d_e_a41aa0a20daa5b57b3aa2d717356874d6}{create\_sstring}}(std::ostringstream\ \&str,\ \textcolor{keywordtype}{bool}\ show\_dPDE=1)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00163\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00164\ \ \ \ \ \ \ \ \ str\ <<\ setfill(\textcolor{charliteral}{'='})\ <<\ setw(80)\ <<\ \textcolor{stringliteral}{"{}="{}}\ <<\ endl;}
+\DoxyCodeLine{00165\ \ \ \ \ \ \ \ \ str\ <<\ \textcolor{stringliteral}{"{}\ inputs\_Solve\_PDE\ ::\ show()\ "{}}\ <<\ endl;}
+\DoxyCodeLine{00166\ \ \ \ \ \ \ \ \ str\ <<\ setfill(\textcolor{charliteral}{'='})\ <<\ setw(80)\ <<\ \textcolor{stringliteral}{"{}="{}}\ <<\ endl;}
+\DoxyCodeLine{00167\ \ \ \ \ \ \ \ \ str\ <<\ \textcolor{stringliteral}{"{}\ xmin=\ "{}}\ <<\ \mbox{\hyperlink{structinputs___solve___p_d_e_a3166db9574cd700b2335695539c35ca3}{xmin}}\ <<\ \textcolor{stringliteral}{"{}\ xmax=\ "{}}\ <<\ \mbox{\hyperlink{structinputs___solve___p_d_e_af685b23cb95716d738e0624ec139aea2}{xmax}}\ <<\ \textcolor{stringliteral}{"{}\ npts=\ "{}}\ <<\ \mbox{\hyperlink{structinputs___solve___p_d_e_a430a39a8a0294bd89d23c65b1a8b3966}{npts}}\ <<\ endl;}
+\DoxyCodeLine{00168\ \ \ \ \ \ \ \ \ str\ <<\ \textcolor{stringliteral}{"{}\ zs=\ "{}}\ <<\ \mbox{\hyperlink{structinputs___solve___p_d_e_aa9b39fedeff8cfff46e97498f6b38bde}{zs}}\ <<\ \textcolor{stringliteral}{"{}\ ze=\ "{}}\ <<\ \mbox{\hyperlink{structinputs___solve___p_d_e_af6c71006b027578a46a4b06b6e089a23}{ze}}\ <<\ \textcolor{stringliteral}{"{}\ zlate=\ "{}}\ <<\ \mbox{\hyperlink{structinputs___solve___p_d_e_a4e4326ab3b26e4b48718ebaa70d06d79}{zlate}}\ <<\ endl;}
+\DoxyCodeLine{00169\ \ \ \ \ \ \ \ \ str\ <<\ \textcolor{stringliteral}{"{}\ heating\_file\_name=\ "{}}\ <<\ \mbox{\hyperlink{structinputs___solve___p_d_e_a5aa806a6a32ab31e269854307627c9b9}{heating\_file\_name}}\ <<\ endl;}
+\DoxyCodeLine{00170\ \ \ \ \ \ \ \ \ str\ <<\ \textcolor{stringliteral}{"{}\ write\_outputs=\ "{}}\ <<\ \mbox{\hyperlink{structinputs___solve___p_d_e_a8fd12937b5b17060900efde803d29494}{write\_outputs}}\ <<\ endl;}
+\DoxyCodeLine{00171\ \ \ \ \ \ \ \ \ str\ <<\ \textcolor{stringliteral}{"{}\ path=\ "{}}\ <<\ \mbox{\hyperlink{structinputs___solve___p_d_e_a6146d0bf69dfb8e5d40684b2def14929}{path}}\ <<\ \textcolor{stringliteral}{"{}\ addname=\ "{}}\ <<\ \mbox{\hyperlink{structinputs___solve___p_d_e_a56c18a1d6bd54cdcd402add52ff7dafb}{addname}}\ <<\ endl;}
+\DoxyCodeLine{00172\ \ \ \ \ \ \ \ \ str\ <<\ \textcolor{stringliteral}{"{}\ show\ Grace\ video=\ "{}}\ <<\ \mbox{\hyperlink{structinputs___solve___p_d_e_ad8822bfa66e5770154bc6842b8971bdc}{Grace\_video}}}
+\DoxyCodeLine{00173\ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\ save\ Grace\ files=\ "{}}\ <<\ \mbox{\hyperlink{structinputs___solve___p_d_e_aa247256851e58b166da8882d85e0596b}{Grace\_file\_save}}}
+\DoxyCodeLine{00174\ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\ save\ Grace\ JPEG=\ "{}}\ <<\ \mbox{\hyperlink{structinputs___solve___p_d_e_af50c959d3bae7787a5659833b11a4eed}{Grace\_JPEG\_save}}\ <<\ endl;}
+\DoxyCodeLine{00175\ \ \ \ \ \ \ \ \ str\ <<\ \textcolor{stringliteral}{"{}\ solver\ =\ "{}}\ <<\ \mbox{\hyperlink{structinputs___solve___p_d_e_afcf634e9a5ea1662d7ceabd9a239c24c}{solver}}\ <<\ endl;}
+\DoxyCodeLine{00176\ \ \ \ \ \ \ \ \ str\ <<\ endl;}
+\DoxyCodeLine{00177\ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00178\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(show\_dPDE)\ \mbox{\hyperlink{structinputs___solve___p_d_e_af83848eb02d492f2c490366dd0502df2}{def\_PDE\_vars}}.\mbox{\hyperlink{structinitial__def___p_d_e__vars_ae9f414ea2cc81740ad7cb162cddd7c97}{create\_sstring}}(str);}
+\DoxyCodeLine{00179\ \ \ \ \ \}}
+\DoxyCodeLine{00180\ \ \ \ \ }
+\DoxyCodeLine{00181\ \ \ \ \ \textcolor{comment}{//================================================================================}}
+\DoxyCodeLine{00182\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{structinputs___solve___p_d_e_a6f5d626663d595603d258c8803d7189b}{show}}()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00183\ \textcolor{keyword}{\ \ \ \ }\{\ std::ostringstream\ str;\ \mbox{\hyperlink{structinputs___solve___p_d_e_a41aa0a20daa5b57b3aa2d717356874d6}{create\_sstring}}(str);\ cout\ <<\ str.str()\ <<\ endl;\ \}}
+\DoxyCodeLine{00184\ \};}
+\DoxyCodeLine{00185\ }
+\DoxyCodeLine{00186\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00187\ \textcolor{comment}{//}}
+\DoxyCodeLine{00188\ \textcolor{comment}{//\ JDMOD:}}
+\DoxyCodeLine{00189\ \textcolor{comment}{//\ structures\ that\ returns\ any\ desired\ variables\ to\ the\ Python\ end\ of\ code}}
+\DoxyCodeLine{00190\ \textcolor{comment}{//\ (may\ also\ be\ useful\ for\ accessing\ these\ results\ elsewhere)\ }}
+\DoxyCodeLine{00191\ \textcolor{comment}{//}}
+\DoxyCodeLine{00192\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00193\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classpy___results}{py\_Results}}\{}
+\DoxyCodeLine{00194\ }
+\DoxyCodeLine{00195\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00196\ }
+\DoxyCodeLine{00197\ \ \ \ \ \textcolor{comment}{//==============================================================================================}}
+\DoxyCodeLine{00198\ \ \ \ \ \textcolor{comment}{//\ Variables\ of\ interest}}
+\DoxyCodeLine{00199\ \ \ \ \ \textcolor{comment}{//==============================================================================================}}
+\DoxyCodeLine{00200\ }
+\DoxyCodeLine{00201\ \ \ \ \ \mbox{\hyperlink{classpy___results_a5c92d318ff986fd455479f1a4eae5a7b}{vector<double>}}\ \mbox{\hyperlink{classpy___results_a5c92d318ff986fd455479f1a4eae5a7b}{z}};\ \textcolor{comment}{//Redshifts}}
+\DoxyCodeLine{00202\ }
+\DoxyCodeLine{00203\ \ \ \ \ \mbox{\hyperlink{classpy___results_a5c92d318ff986fd455479f1a4eae5a7b}{vector<double>}}\ \mbox{\hyperlink{classpy___results_ac35b9764b62b2c4cc76009752223c9b1}{x}};\ \textcolor{comment}{//Frequency\ grid\ (len(z)\ !=len(x))}}
+\DoxyCodeLine{00204\ }
+\DoxyCodeLine{00205\ \ \ \ \ \textcolor{comment}{//Spectral\ distortion}}
+\DoxyCodeLine{00206\ \ \ \ \ \mbox{\hyperlink{classpy___results_a5c92d318ff986fd455479f1a4eae5a7b}{vector<vector<double>}}>\ \mbox{\hyperlink{classpy___results_a88602d339299ea9c3db2b50acd08f8bd}{Dnx}};\ \ \ \ \ \ \textcolor{comment}{//\ Dnx\ \ ==\ nx-\/npl(x,\ Tg)\ is\ the\ distortion}}
+\DoxyCodeLine{00207\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ the\ first\ dimension\ is\ frequency\ x,\ second\ is\ redshift\ z.}}
+\DoxyCodeLine{00208\ }
+\DoxyCodeLine{00209\ \ \ \ \ \textcolor{comment}{//Temperature\ arrays\ -\/-\/\ radiation\ (both)\ and\ electron/mattter}}
+\DoxyCodeLine{00210\ \ \ \ \ \mbox{\hyperlink{classpy___results_a5c92d318ff986fd455479f1a4eae5a7b}{vector<double>}}\ \mbox{\hyperlink{classpy___results_ac7f3f29bb2f2b2a8009d087b49106ccc}{Tz}},\ \mbox{\hyperlink{classpy___results_a81e65fb3a7b8878f4b261d6354fd601e}{Tg}},\ \mbox{\hyperlink{classpy___results_a7163a1da5f9d1efcddd70dcc17d0dc37}{Te}};}
+\DoxyCodeLine{00211\ \ \ \ \ \mbox{\hyperlink{classpy___results_a5c92d318ff986fd455479f1a4eae5a7b}{vector<double>}}\ \mbox{\hyperlink{classpy___results_a109a76356a8385cf5c9b7795c429ebbb}{Drho}};\ \ \textcolor{comment}{//\ Drho\ ==\ Te/Tg\ -\/\ 1}}
+\DoxyCodeLine{00212\ }
+\DoxyCodeLine{00213\ \ \ \ \ \textcolor{comment}{//Fractional\ density\ arrays\ -\/\ useful\ for\ testing\ reionization}}
+\DoxyCodeLine{00214\ \ \ \ \ \mbox{\hyperlink{classpy___results_a5c92d318ff986fd455479f1a4eae5a7b}{vector<double>}}\ \mbox{\hyperlink{classpy___results_a785e792d2139e42df4d3862df9390d0a}{Xe}},\ \mbox{\hyperlink{classpy___results_a744b6122bf23c9dc9ed90ce2306a40e7}{XHI}},\ \mbox{\hyperlink{classpy___results_a36e0f8739d11f9a50004c64a9f6f4f3b}{XHII}},\ \mbox{\hyperlink{classpy___results_a65e153723dbfd964a4344edb2f0e7ad9}{XHeI}},\ \mbox{\hyperlink{classpy___results_ae59533467a6bc69e03d0c194eef2a613}{XHeII}},\ \mbox{\hyperlink{classpy___results_a9bd8c81f2b08e874248f8aef25376921}{XHeIII}};}
+\DoxyCodeLine{00215\ }
+\DoxyCodeLine{00216\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classpy___results_a60b42ecf231537b009c694b193a5b5b9}{init\_xarr}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classpy___results_a5c92d318ff986fd455479f1a4eae5a7b}{vector<double>}}\ \mbox{\hyperlink{classpy___results_ac35b9764b62b2c4cc76009752223c9b1}{x}})}
+\DoxyCodeLine{00217\ \ \ \ \ \{}
+\DoxyCodeLine{00218\ \ \ \ \ \ \ \ \ this-\/>x\ =\ \mbox{\hyperlink{classpy___results_ac35b9764b62b2c4cc76009752223c9b1}{x}};}
+\DoxyCodeLine{00219\ \ \ \ \ \}}
+\DoxyCodeLine{00220\ }
+\DoxyCodeLine{00221\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classpy___results_ac468b00576163237bef68eb3fd78bd65}{update\_solution}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{structvars___p_d_e__def}{vars\_PDE\_def}}\ \&V)}
+\DoxyCodeLine{00222\ \ \ \ \ \{}
+\DoxyCodeLine{00223\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classpy___results_a5c92d318ff986fd455479f1a4eae5a7b}{z}}.push\_back(V.\mbox{\hyperlink{struct_solution___data_aa1bd6420ff3af8c0904fc8ae6e826140}{z}});}
+\DoxyCodeLine{00224\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classpy___results_a88602d339299ea9c3db2b50acd08f8bd}{Dnx}}.push\_back(V.\mbox{\hyperlink{struct_solution___data_a487139f1d14717a4183ee134ebbfba0d}{Dnx}});}
+\DoxyCodeLine{00225\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classpy___results_ac7f3f29bb2f2b2a8009d087b49106ccc}{Tz}}.push\_back(V.\mbox{\hyperlink{structvars___p_d_e__def_a382e5d3690ddb3ac64919004f014b55f}{Tz}});\ \mbox{\hyperlink{classpy___results_a81e65fb3a7b8878f4b261d6354fd601e}{Tg}}.push\_back(V.\mbox{\hyperlink{structvars___p_d_e__def_ac82a8f1905b015eb5f6cf2e35a4a70ec}{Tg}});\ \mbox{\hyperlink{classpy___results_a7163a1da5f9d1efcddd70dcc17d0dc37}{Te}}.push\_back(V.\mbox{\hyperlink{structvars___p_d_e__def_a32aec91d96347365778872a15ddb4e7a}{Te}});}
+\DoxyCodeLine{00226\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classpy___results_a109a76356a8385cf5c9b7795c429ebbb}{Drho}}.push\_back(V.\mbox{\hyperlink{struct_solution___data_a02c2a11741d60a2d337b1dd4a14af3ab}{Drho}});}
+\DoxyCodeLine{00227\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classpy___results_a785e792d2139e42df4d3862df9390d0a}{Xe}}.push\_back(V.\mbox{\hyperlink{structvars___p_d_e__def_ae13d87bbf944777da30f9cbaec6b4092}{Xe}});\ \mbox{\hyperlink{classpy___results_a744b6122bf23c9dc9ed90ce2306a40e7}{XHI}}.push\_back(V.\mbox{\hyperlink{struct_solution___data_a3df01d16d2b772d494a6ef919fa8bc5d}{XHI}});\ \mbox{\hyperlink{classpy___results_a36e0f8739d11f9a50004c64a9f6f4f3b}{XHII}}.push\_back(V.\mbox{\hyperlink{structvars___p_d_e__def_a12b4ac0b1385d2000c2724968f753b5c}{Xp}});\ }
+\DoxyCodeLine{00228\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classpy___results_a65e153723dbfd964a4344edb2f0e7ad9}{XHeI}}.push\_back(V.\mbox{\hyperlink{struct_solution___data_adc66255246a2c0298c35c944afbc3c18}{XHeI}});\ \mbox{\hyperlink{classpy___results_ae59533467a6bc69e03d0c194eef2a613}{XHeII}}.push\_back(V.\mbox{\hyperlink{struct_solution___data_ac906ccd072f31cf71552cff50673145f}{XHeII}});\ \mbox{\hyperlink{classpy___results_a9bd8c81f2b08e874248f8aef25376921}{XHeIII}}.push\_back(V.\mbox{\hyperlink{structvars___p_d_e__def_a5355da884e7d47c5c35bf853287002ce}{XHeIII}});}
+\DoxyCodeLine{00229\ \ \ \ \ \}}
+\DoxyCodeLine{00230\ \ \ \ \ }
+\DoxyCodeLine{00231\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classpy___results_abaf3423ab4ff0e379e6df9a1c0b9081d}{clear}}()}
+\DoxyCodeLine{00232\ \ \ \ \ \{}
+\DoxyCodeLine{00233\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classpy___results_a5c92d318ff986fd455479f1a4eae5a7b}{z}}.clear();\ \mbox{\hyperlink{classpy___results_ac35b9764b62b2c4cc76009752223c9b1}{x}}.clear();\ \mbox{\hyperlink{classpy___results_a88602d339299ea9c3db2b50acd08f8bd}{Dnx}}.clear();}
+\DoxyCodeLine{00234\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classpy___results_ac7f3f29bb2f2b2a8009d087b49106ccc}{Tz}}.clear();\ \mbox{\hyperlink{classpy___results_a81e65fb3a7b8878f4b261d6354fd601e}{Tg}}.clear();\ \mbox{\hyperlink{classpy___results_a7163a1da5f9d1efcddd70dcc17d0dc37}{Te}}.clear();}
+\DoxyCodeLine{00235\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classpy___results_a109a76356a8385cf5c9b7795c429ebbb}{Drho}}.clear();}
+\DoxyCodeLine{00236\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classpy___results_a785e792d2139e42df4d3862df9390d0a}{Xe}}.clear();\ \mbox{\hyperlink{classpy___results_a744b6122bf23c9dc9ed90ce2306a40e7}{XHI}}.clear();\ \mbox{\hyperlink{classpy___results_a36e0f8739d11f9a50004c64a9f6f4f3b}{XHII}}.clear();}
+\DoxyCodeLine{00237\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classpy___results_a65e153723dbfd964a4344edb2f0e7ad9}{XHeI}}.clear();\ \mbox{\hyperlink{classpy___results_ae59533467a6bc69e03d0c194eef2a613}{XHeII}}.clear();\ \mbox{\hyperlink{classpy___results_a9bd8c81f2b08e874248f8aef25376921}{XHeIII}}.clear();}
+\DoxyCodeLine{00238\ \ \ \ \ \}}
+\DoxyCodeLine{00239\ \};}
+\DoxyCodeLine{00240\ }
+\DoxyCodeLine{00241\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00242\ \textcolor{comment}{//}}
+\DoxyCodeLine{00243\ \textcolor{comment}{//\ structures\ to\ return\ solution\ info}}
+\DoxyCodeLine{00244\ \textcolor{comment}{//}}
+\DoxyCodeLine{00245\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00246\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{struct_temperature___data}{Temperature\_Data}}}
+\DoxyCodeLine{00247\ \{}
+\DoxyCodeLine{00248\ \ \ \ \ vector<double>\ \mbox{\hyperlink{struct_temperature___data_a10831b3ff12d7b54c2ac821b43ca87a0}{za}},\ \mbox{\hyperlink{struct_temperature___data_a72ce18181753011d58014928cc835527}{TMa}},\ \mbox{\hyperlink{struct_temperature___data_ac11f340aca3d34ff9202a0bb29a612fa}{TRa}},\ \mbox{\hyperlink{struct_temperature___data_aba0ec0423f393369713af546c06a043c}{TSa}},\ \mbox{\hyperlink{struct_temperature___data_a9fea3118fb9d53381dc9aa262c9cf1f8}{dTba}};}
+\DoxyCodeLine{00249\ \};}
+\DoxyCodeLine{00250\ }
+\DoxyCodeLine{00251\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{struct_results___data}{Results\_Data}}}
+\DoxyCodeLine{00252\ \{}
+\DoxyCodeLine{00253\ \ \ \ \ \textcolor{keywordtype}{string}\ \mbox{\hyperlink{struct_results___data_aec433eb36b00912c98364d60582d6edc}{solver\_mode}};\ \ \textcolor{comment}{//\ stores\ solver\ mode\ (e.g.,\ "{}PDE"{}\ or\ "{}exact"{}\ or\ "{}PDE-\/non-\/linear"{})}}
+\DoxyCodeLine{00254\ \ \ \ \ }
+\DoxyCodeLine{00255\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{struct_results___data_a8b454b05b0a1c21c309a9fc46ebf3c10}{Drho\_rho\_inj}};\ \textcolor{comment}{//\ total\ injected\ Drho\_rho}}
+\DoxyCodeLine{00256\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{struct_results___data_aca411e6c145ac979f53ec403f90c8af6}{Drho\_rho\_d}};\ \ \ \textcolor{comment}{//\ total\ Drho\_rho\ in\ distortion}}
+\DoxyCodeLine{00257\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{struct_results___data_a2e186fa0639ed333e540c40a45868bc6}{f\_X}};\ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ derived\ f\_X\ in\ decaying\ particle\ case}}
+\DoxyCodeLine{00258\ \ \ \ \ }
+\DoxyCodeLine{00259\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{struct_results___data_a26b4944ec5df7bd41792bd74e2becaf0}{Jmu}};\ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ distortion\ visibility\ based\ on\ final\ mu\ value\ at\ x=10}}
+\DoxyCodeLine{00260\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{struct_results___data_ad479cf56e038c1af09100eb033212548}{Jd}};\ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ distortion\ visibility\ based\ on\ final\ distortion\ energy\ density}}
+\DoxyCodeLine{00261\ \ \ \ \ }
+\DoxyCodeLine{00262\ \ \ \ \ \textcolor{comment}{//\ from\ photon\ injection\ greens\ function\ paper\ [JC\ 2015\ http://arxiv.org/abs/1506.06582]}}
+\DoxyCodeLine{00263\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{struct_results___data_a559571fe90366803e5ffb9779944cefe}{JN}};\ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ distortion\ visibility\ based\ on\ final\ photon\ number}}
+\DoxyCodeLine{00264\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{struct_results___data_a2b594b9548571b12914223738168c0cd}{Jrho}};\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ distortion\ visibility\ based\ on\ final\ photon\ energy\ density}}
+\DoxyCodeLine{00265\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{struct_results___data_a6fb8e709e45d04aeb0d2224ffa8c9298}{JrhoN}};\ \ \ \ \ \ \ \ \textcolor{comment}{//\ distortion\ visibility\ based\ on\ final\ difference\ between\ photon\ energy\ and\ number}}
+\DoxyCodeLine{00266\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{struct_results___data_a201c066f31557ce9f5d6841ccc175e27}{Tg\_Tz}},\ \mbox{\hyperlink{struct_results___data_a081497e8a652af8429e7c4a6cdb5dc47}{Te\_Tg}};}
+\DoxyCodeLine{00267\ \ \ \ \ }
+\DoxyCodeLine{00268\ \ \ \ \ \textcolor{comment}{//\ python\ solution\ for\ processing}}
+\DoxyCodeLine{00269\ \ \ \ \ \mbox{\hyperlink{classpy___results}{py\_Results}}\ \mbox{\hyperlink{struct_results___data_a0fe57dc30d444e1e2c86196c5bac1b60}{pyRes}};\ \ \ \ \textcolor{comment}{//JDMOD:\ See\ above\ for\ class\ definition}}
+\DoxyCodeLine{00270\ \ \ \ \ \mbox{\hyperlink{struct_temperature___data}{Temperature\_Data}}\ \mbox{\hyperlink{struct_results___data_ab4e6e755dac7a3f560e66231bde63833}{Sol21cm}};}
+\DoxyCodeLine{00271\ \ \ \ \ }
+\DoxyCodeLine{00272\ \ \ \ \ \textcolor{comment}{//\ save\ spectrum\ and\ other\ info}}
+\DoxyCodeLine{00273\ \ \ \ \ vector<double>\ \mbox{\hyperlink{struct_results___data_a034ef22d1586a22c39c3f44d414aa80e}{nu}},\ \mbox{\hyperlink{struct_results___data_a310176c10767f36348f4629f614b5b6d}{DI}};}
+\DoxyCodeLine{00274\ \ \ \ \ }
+\DoxyCodeLine{00275\ \ \ \ \ \mbox{\hyperlink{struct_results___data_a5cbb60c94debba52dbd0a67ddc325664}{Results\_Data}}()}
+\DoxyCodeLine{00276\ \ \ \ \ \{}
+\DoxyCodeLine{00277\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_results___data_aec433eb36b00912c98364d60582d6edc}{solver\_mode}}=\textcolor{stringliteral}{"{}"{}};}
+\DoxyCodeLine{00278\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_results___data_a2e186fa0639ed333e540c40a45868bc6}{f\_X}}=0.0;}
+\DoxyCodeLine{00279\ \ \ \ \ \}}
+\DoxyCodeLine{00280\ \ \ \ \ }
+\DoxyCodeLine{00281\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{struct_results___data_a8272690f8bc3e6ddad0808867a1d61d8}{update\_Results}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{structvars___p_d_e__def}{vars\_PDE\_def}}\ \&V,\ \textcolor{keywordtype}{double}\ T0)}
+\DoxyCodeLine{00282\ \ \ \ \ \{}
+\DoxyCodeLine{00283\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_results___data_a034ef22d1586a22c39c3f44d414aa80e}{nu}}=V.\mbox{\hyperlink{struct_solution___data_adf8327abeaff78d8a735ba26796cfbd6}{x}};\ \mbox{\hyperlink{struct_results___data_a310176c10767f36348f4629f614b5b6d}{DI}}=V.\mbox{\hyperlink{struct_solution___data_a487139f1d14717a4183ee134ebbfba0d}{Dnx}};}
+\DoxyCodeLine{00284\ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00285\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ fac=2.0*\mbox{\hyperlink{physical__consts_8h_ab0a6a93399a8f9bf890f5e49dea73361}{const\_h}}/\mbox{\hyperlink{physical__consts_8h_a03f54201040c18707db655998c2bf0e4}{const\_cl}}/\mbox{\hyperlink{physical__consts_8h_a03f54201040c18707db655998c2bf0e4}{const\_cl}}/pow(\mbox{\hyperlink{physical__consts_8h_a4a47defb039150f76b65010930049164}{const\_h\_kb}}/T0,\ 3)*1.0e+23;\ \textcolor{comment}{//\ \string~\ 2.701e+8}}
+\DoxyCodeLine{00286\ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00287\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ convert\ into\ proper\ units}}
+\DoxyCodeLine{00288\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ ix=0;\ ix<(int)\mbox{\hyperlink{struct_results___data_a034ef22d1586a22c39c3f44d414aa80e}{nu}}.size();\ ix++)}
+\DoxyCodeLine{00289\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00290\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_results___data_a034ef22d1586a22c39c3f44d414aa80e}{nu}}[ix]=\mbox{\hyperlink{struct_results___data_a034ef22d1586a22c39c3f44d414aa80e}{nu}}[ix]/(\mbox{\hyperlink{physical__consts_8h_a4a47defb039150f76b65010930049164}{const\_h\_kb}}/T0)/1.0e+9;}
+\DoxyCodeLine{00291\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_results___data_a310176c10767f36348f4629f614b5b6d}{DI}}[ix]=\mbox{\hyperlink{struct_results___data_a310176c10767f36348f4629f614b5b6d}{DI}}[ix]*pow(V.\mbox{\hyperlink{struct_solution___data_adf8327abeaff78d8a735ba26796cfbd6}{x}}[ix],\ 3)*fac;}
+\DoxyCodeLine{00292\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00293\ \ \ \ \ \}}
+\DoxyCodeLine{00294\ \};}
+\DoxyCodeLine{00295\ }
+\DoxyCodeLine{00296\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00297\ \textcolor{comment}{//}}
+\DoxyCodeLine{00298\ \textcolor{comment}{//\ call\ solver\ to\ get\ solutions\ at\ different\ redshifts}}
+\DoxyCodeLine{00299\ \textcolor{comment}{//}}
+\DoxyCodeLine{00300\ \textcolor{comment}{//-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{00301\ \textcolor{comment}{//\ Heating\ modes\ are\ set\ using\ 'inputs\_SPDE.def\_PDE\_vars.heating\_mode'}}
+\DoxyCodeLine{00302\ \textcolor{comment}{//-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{00303\ \textcolor{comment}{//}}
+\DoxyCodeLine{00304\ \textcolor{comment}{//\ \ \ \ heating\_mode==0:\ no\ extra\ heating;}}
+\DoxyCodeLine{00305\ \textcolor{comment}{//\ \ \ \ heating\_mode==1:\ DM\ annihilation;}}
+\DoxyCodeLine{00306\ \textcolor{comment}{//\ \ \ \ heating\_mode==2:\ decaying\ particles;}}
+\DoxyCodeLine{00307\ \textcolor{comment}{//\ \ \ \ heating\_mode==3:\ quasi-\/instantaneous\ injection\ (Gaussian\ in\ cosmic\ time\ or\ redshift)}}
+\DoxyCodeLine{00308\ \textcolor{comment}{//\ \ \ \ heating\_mode==4:\ damping\ of\ acoustic\ waves;}}
+\DoxyCodeLine{00309\ \textcolor{comment}{//\ \ \ \ heating\_mode==5:\ tabulated\ energy\ injection\ history}}
+\DoxyCodeLine{00310\ \textcolor{comment}{//\ \ \ \ heating\_mode==6:\ const\ mu=1.4\ Drho/rho\ at\ zi}}
+\DoxyCodeLine{00311\ \textcolor{comment}{//\ \ \ \ heating\_mode==7:\ photon\ injection\ [following\ C2015]}}
+\DoxyCodeLine{00312\ \textcolor{comment}{//\ \ \ \ heating\_mode==8:\ soft\ emissionsoft\ emission\ +\ heating\ setup}}
+\DoxyCodeLine{00313\ \textcolor{comment}{//\ \ \ \ heating\_mode==9:\ cosmic\ string\ setup}}
+\DoxyCodeLine{00314\ \textcolor{comment}{//}}
+\DoxyCodeLine{00315\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00316\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{_solve___p_d_e_8h_a9b1b727c78e7139bfea0dd04f6716965}{Solve\_Thermalization\_Problem}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{structinputs___solve___p_d_e}{inputs\_Solve\_PDE}}\ \&inputs\_SPDE,}
+\DoxyCodeLine{00317\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{class_cosmos}{Cosmos}}\ \&cosm,}
+\DoxyCodeLine{00318\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ vector<Results\_Data>\ \&results);}
+\DoxyCodeLine{00319\ }
+\DoxyCodeLine{00320\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{_solve___p_d_e_8h_a9b1b727c78e7139bfea0dd04f6716965}{Solve\_Thermalization\_Problem}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{structinputs___solve___p_d_e}{inputs\_Solve\_PDE}}\ \&inputs\_SPDE,}
+\DoxyCodeLine{00321\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{class_cosmos}{Cosmos}}\ \&cosm,}
+\DoxyCodeLine{00322\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_results___data}{Results\_Data}}\ \&results);}
+\DoxyCodeLine{00323\ }
+\DoxyCodeLine{00324\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{_solve___p_d_e_8h_a9b1b727c78e7139bfea0dd04f6716965}{Solve\_Thermalization\_Problem}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{structinputs___solve___p_d_e}{inputs\_Solve\_PDE}}\ \&inputs\_SPDE,}
+\DoxyCodeLine{00325\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{class_cosmos}{Cosmos}}\ \&cosm);}
+\DoxyCodeLine{00326\ }
+\DoxyCodeLine{00327\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00328\ }
+\DoxyCodeLine{00329\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00330\ \textcolor{comment}{//==================================================================================================}}
+
+\end{DoxyCode}

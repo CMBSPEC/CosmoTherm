@@ -1,0 +1,373 @@
+\doxysection{routines.\+h}
+\hypertarget{routines_8h_source}{}\label{routines_8h_source}\index{Tools/Simple\_routines/routines.h@{Tools/Simple\_routines/routines.h}}
+\mbox{\hyperlink{routines_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//\ Author:\ Jens\ Chluba}}
+\DoxyCodeLine{00003\ \textcolor{comment}{//\ first\ implementation:\ Jan\ 2002}}
+\DoxyCodeLine{00004\ \textcolor{comment}{//\ last\ modification:\ Feb\ 2018}}
+\DoxyCodeLine{00005\ \textcolor{comment}{//}}
+\DoxyCodeLine{00006\ \textcolor{comment}{//\ Purpose:\ collection\ of\ several\ simple\ routines}}
+\DoxyCodeLine{00007\ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00008\ \textcolor{comment}{//\ Feb\ 2018:\ added\ Gaussian\ function\ (why\ not\ earlier??)\ and\ tanh-\/switch}}
+\DoxyCodeLine{00009\ \textcolor{comment}{//\ Oct\ 2013:\ added\ Ei(x)\ function}}
+\DoxyCodeLine{00010\ \textcolor{comment}{//\ Jul\ 2012:\ fixed\ a\ memory\ problem\ with\ gsl-\/1.15\ compatibility\ of\ splines.}}
+\DoxyCodeLine{00011\ \textcolor{comment}{//\ Jun\ 2012:\ fixed\ a\ memory\ issue\ with\ spline\ setup\ routines.}}
+\DoxyCodeLine{00012\ \textcolor{comment}{//\ Jan\ 2012:\ added\ simple\ routines\ to\ load\ tables\ of\ data\ and\ create\ splines}}
+\DoxyCodeLine{00013\ \textcolor{comment}{//\ Dec\ 2011:\ added\ routines\ for\ Gamma\ and\ incomplete\ Gamma\ functions}}
+\DoxyCodeLine{00014\ }
+\DoxyCodeLine{00015\ \textcolor{preprocessor}{\#ifndef\ ROUTINES\_H}}
+\DoxyCodeLine{00016\ \textcolor{preprocessor}{\#define\ ROUTINES\_H}}
+\DoxyCodeLine{00017\ }
+\DoxyCodeLine{00018\ \textcolor{preprocessor}{\#include\ <iostream>}}
+\DoxyCodeLine{00019\ \textcolor{preprocessor}{\#include\ <string>}}
+\DoxyCodeLine{00020\ \textcolor{preprocessor}{\#include\ <vector>}}
+\DoxyCodeLine{00021\ \textcolor{preprocessor}{\#include\ <complex>}}
+\DoxyCodeLine{00022\ \textcolor{preprocessor}{\#include\ <tuple>}}
+\DoxyCodeLine{00023\ \textcolor{preprocessor}{\#include\ <functional>}}
+\DoxyCodeLine{00024\ }
+\DoxyCodeLine{00025\ \textcolor{preprocessor}{\#include\ <gsl/gsl\_spline.h>}}
+\DoxyCodeLine{00026\ }
+\DoxyCodeLine{00027\ \textcolor{preprocessor}{\#include\ <boost/math/interpolators/cardinal\_cubic\_b\_spline.hpp>}}
+\DoxyCodeLine{00028\ \textcolor{comment}{//\#include\ <boost/math/interpolators/cubic\_b\_spline.hpp>}}
+\DoxyCodeLine{00029\ }
+\DoxyCodeLine{00030\ \textcolor{keyword}{using\ namespace\ }std;}
+\DoxyCodeLine{00031\ }
+\DoxyCodeLine{00032\ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00033\ \textcolor{comment}{//\ Special\ functions}}
+\DoxyCodeLine{00034\ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00035\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{routines_8h_a41bbafdb45091f06c480d236979d7f6c}{Gaussian}}(\textcolor{keywordtype}{double}\ x,\ \textcolor{keywordtype}{double}\ x0,\ \textcolor{keywordtype}{double}\ sigma);\ \ \ \ \ \textcolor{comment}{//\ simple\ normalized\ Gaussian}}
+\DoxyCodeLine{00036\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{routines_8h_aadd3377cd86f8ee44c52ce777cffb3f0}{tanh\_switch}}(\textcolor{keywordtype}{double}\ x,\ \textcolor{keywordtype}{double}\ x0,\ \textcolor{keywordtype}{double}\ sigma);\ \ \textcolor{comment}{//\ simple\ tanh-\/switch}}
+\DoxyCodeLine{00037\ }
+\DoxyCodeLine{00038\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{routines_8h_a6491fdf996a84f4429f52ec4a5aae3f2}{Dawson\_Int}}(\textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ \&x);\ \textcolor{comment}{//\ Dawson\ integral;\ Based\ on\ Antia}}
+\DoxyCodeLine{00039\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{routines_8h_a4fe006cfeb6c25a01bfe0e53a07f9cb4}{erf\_JC}}(\textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ \&x);\ \ \ \ \ \textcolor{comment}{//\ Error\ function\ for\ a\ real\ argument}}
+\DoxyCodeLine{00040\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{routines_8h_a9aa3eef580bc63824643ce8c620ef639}{erfc\_JC}}(\textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ \&x);\ \ \ \ \textcolor{comment}{//\ complementary\ Error\ function\ for\ a\ real\ argument}}
+\DoxyCodeLine{00041\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{routines_8h_ae227a00e902dba785964f66db054b3b0}{Gamma\_JC}}(\textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ \&x);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Gamma-\/function}}
+\DoxyCodeLine{00042\ \textcolor{comment}{//\ JC:\ fixed\ switching\ of\ variables\ [Feb\ 2023]}}
+\DoxyCodeLine{00043\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{routines_8h_ae227a00e902dba785964f66db054b3b0}{Gamma\_JC}}(\textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ \&x,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ \&a);\ \ \ \textcolor{comment}{//\ incomplete\ Gamma-\/function}}
+\DoxyCodeLine{00044\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{routines_8h_a50cda7c552f8a5b51b7cf7d342749b7a}{Ei\_JC}}(\textcolor{keywordtype}{double}\ x);\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Ei(x)\ =\ -\/\ E\_1(x)\ =\ -\/\ int\_\{-\/x\}\string^infty\ e\string^\{-\/t\}/t\ dt}}
+\DoxyCodeLine{00045\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{routines_8h_aaf84459c1b0f22308b92eaec385a8222}{ex\_Ei\_JC}}(\textcolor{keywordtype}{double}\ x);\ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ exp(x)\ Ei(x)}}
+\DoxyCodeLine{00046\ }
+\DoxyCodeLine{00047\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{routines_8h_a9ac978b4efece772753156c70b1da112}{scaled\_BesselK1}}(\textcolor{keywordtype}{double}\ x);\ \ \ \textcolor{comment}{//\ modified\ Bessel\ function\ exp(x)\ K1(x)}}
+\DoxyCodeLine{00048\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{routines_8h_a77412e15a00314d8a1b3c6a1062bc8f2}{scaled\_BesselK2}}(\textcolor{keywordtype}{double}\ x);\ \ \ \textcolor{comment}{//\ modified\ Bessel\ function\ exp(x)\ K2(x)}}
+\DoxyCodeLine{00049\ }
+\DoxyCodeLine{00050\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{routines_8h_a0d6b3ca0c82ed72fe1e9cae2e5c3fc67}{hyper\_geom\_2F1}}(\textcolor{keywordtype}{double}\ a,\ \textcolor{keywordtype}{double}\ b,\ \textcolor{keywordtype}{double}\ c,\ \textcolor{keywordtype}{double}\ x);}
+\DoxyCodeLine{00051\ }
+\DoxyCodeLine{00052\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{routines_8h_a452d2724d2f82cc2c17f54b388232200}{max}}(\textcolor{keywordtype}{double}\ a,\ \textcolor{keywordtype}{double}\ b);}
+\DoxyCodeLine{00053\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{routines_8h_a82fe34140a419a1f19200091b808e4ad}{min}}(\textcolor{keywordtype}{double}\ a,\ \textcolor{keywordtype}{double}\ b);}
+\DoxyCodeLine{00054\ }
+\DoxyCodeLine{00055\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{routines_8h_a73776fd605fa19612cdeaa699c517cf8}{factorial}}(\textcolor{keywordtype}{int}\ n);}
+\DoxyCodeLine{00056\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{routines_8h_a805ed765feb9852ed78d1fe242bc0112}{log10factorial}}(\textcolor{keywordtype}{int}\ n);}
+\DoxyCodeLine{00057\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{routines_8h_a2e2e8be7702f0499779337ba0003696b}{log10factorial\_full}}(\textcolor{keywordtype}{int}\ n);}
+\DoxyCodeLine{00058\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{routines_8h_a066a820241cdcb8f06bb56799d87f79f}{factorial\_corrfac}}(\textcolor{keywordtype}{int}\ n);}
+\DoxyCodeLine{00059\ }
+\DoxyCodeLine{00060\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{routines_8h_aeb9636fe864fdee8b3f6a6b0cb22d751}{one\_minus\_exp\_mx}}(\textcolor{keywordtype}{double}\ x);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ ==\ 1-\/exp(-\/x)}}
+\DoxyCodeLine{00061\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{routines_8h_a36ef1aca031dbcbf32a442498033114a}{nbb\_func}}(\textcolor{keywordtype}{double}\ x);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ ==\ 1/(exp(x)-\/1)}}
+\DoxyCodeLine{00062\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{routines_8h_a6a3a91e75e2716bfb39108ce65ef45a5}{nbbp1\_func}}(\textcolor{keywordtype}{double}\ x);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ ==\ 1+nbb(x)}}
+\DoxyCodeLine{00063\ }
+\DoxyCodeLine{00064\ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00065\ \textcolor{comment}{//\ checking\ for\ nan}}
+\DoxyCodeLine{00066\ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00067\ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{routines_8h_a7a11a344a3268cf89d467a75f0fbd7b6}{isnan\_JC}}(\textcolor{keywordtype}{double}\ a);}
+\DoxyCodeLine{00068\ }
+\DoxyCodeLine{00069\ \textcolor{comment}{//\ simple\ error\ message}}
+\DoxyCodeLine{00070\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{routines_8h_a9d620d85466660dec0eef294d8d0e79e}{throw\_error}}(\textcolor{keywordtype}{string}\ funcname,\ \textcolor{keywordtype}{string}\ message,\ \textcolor{keywordtype}{int}\ k=1);}
+\DoxyCodeLine{00071\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{routines_8h_a9d620d85466660dec0eef294d8d0e79e}{throw\_error}}(\textcolor{keywordtype}{string}\ funcname,\ \textcolor{keywordtype}{string}\ message,\ \textcolor{keywordtype}{double}\ val,\ \textcolor{keywordtype}{int}\ k=1);}
+\DoxyCodeLine{00072\ }
+\DoxyCodeLine{00073\ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00074\ \textcolor{comment}{//\ routines\ for\ interpolation;\ based\ in\ GSL}}
+\DoxyCodeLine{00075\ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00076\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{routines_8h_abde551fa8ff0c2ad45e20b68dbc7f0a5}{calc\_spline\_coeffies\_JC}}(\textcolor{keywordtype}{int}\ nxi,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ *za,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ *ya,}
+\DoxyCodeLine{00077\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{string}\ variable=\textcolor{stringliteral}{"{}"{}});}
+\DoxyCodeLine{00078\ }
+\DoxyCodeLine{00079\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{routines_8h_a051117da7eda2ec3021e7dd350b510a3}{set\_trivial\_spline}}(\textcolor{keywordtype}{string}\ variable=\textcolor{stringliteral}{"{}"{}});}
+\DoxyCodeLine{00080\ }
+\DoxyCodeLine{00081\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{routines_8h_a1a037a6476fca1a24a4228bebef0495a}{update\_spline\_coeffies\_JC}}(\textcolor{keywordtype}{int}\ memindex,\ \textcolor{keywordtype}{int}\ nxi,}
+\DoxyCodeLine{00082\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ *za,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ *ya,}
+\DoxyCodeLine{00083\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{string}\ variable=\textcolor{stringliteral}{"{}"{}});}
+\DoxyCodeLine{00084\ }
+\DoxyCodeLine{00085\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{routines_8h_a71a6222d78a2ac3f3905935ae7db5de0}{calc\_spline\_JC}}(\textcolor{keywordtype}{double}\ x,\ \textcolor{keywordtype}{int}\ memindex,\ \textcolor{keywordtype}{string}\ mess=\textcolor{stringliteral}{"{}"{}});}
+\DoxyCodeLine{00086\ }
+\DoxyCodeLine{00087\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{routines_8h_acffd9ee9a1f96e77414ace9c79e6a47b}{calc\_spline\_deriv\_JC}}(\textcolor{keywordtype}{double}\ x,\ \textcolor{keywordtype}{int}\ memindex,\ \textcolor{keywordtype}{string}\ mess=\textcolor{stringliteral}{"{}"{}});}
+\DoxyCodeLine{00088\ }
+\DoxyCodeLine{00089\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{routines_8h_a080a7b390bb26526b08475a8209f2568}{free\_spline\_JC}}(\textcolor{keywordtype}{int}\ memindex,\ \textcolor{keywordtype}{string}\ mess=\textcolor{stringliteral}{"{}"{}});}
+\DoxyCodeLine{00090\ }
+\DoxyCodeLine{00091\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{routines_8h_a5f1e1b6059db035d7b43b2306ef0c813}{free\_all\_splines\_JC}}(\textcolor{keywordtype}{int}\ \mbox{\hyperlink{main___source__term_8cpp_a1bdcfae3209cbd96db35a2ae356fa15e}{verbosity}}=0);}
+\DoxyCodeLine{00092\ }
+\DoxyCodeLine{00093\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{routines_8h_a46a6c5c90c6cc3832f395cc86199600a}{show\_spline\_memory}}();}
+\DoxyCodeLine{00094\ }
+\DoxyCodeLine{00095\ }
+\DoxyCodeLine{00096\ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00097\ \textcolor{comment}{//\ load\ tables\ of\ data\ (added\ Jan\ 2012)}}
+\DoxyCodeLine{00098\ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00099\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{routines_8h_ae60a4f37c96469fb63980e7b74daa0cd}{load\_data\_from\_file}}(\textcolor{keywordtype}{string}\ fname,\ \textcolor{keywordtype}{int}\ cols,}
+\DoxyCodeLine{00100\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ vector<int>\ \&spline\_mem\_indices,}
+\DoxyCodeLine{00101\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ logx,\ \textcolor{keywordtype}{bool}\ logy,\ \textcolor{keywordtype}{bool}\ showmess=0);}
+\DoxyCodeLine{00102\ }
+\DoxyCodeLine{00103\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{routines_8h_ac7ac7ee1b7d13ea20baec79b0570f7b4}{load\_data\_from\_file\_loglin}}(\textcolor{keywordtype}{string}\ fname,\ \textcolor{keywordtype}{int}\ cols,\ vector<int>\ \&spline\_mem\_indices);}
+\DoxyCodeLine{00104\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{routines_8h_aff868c16ad5dfc4ee88ed27b9962b41f}{load\_data\_from\_file\_loglog}}(\textcolor{keywordtype}{string}\ fname,\ \textcolor{keywordtype}{int}\ cols,\ vector<int>\ \&spline\_mem\_indices);}
+\DoxyCodeLine{00105\ }
+\DoxyCodeLine{00106\ }
+\DoxyCodeLine{00107\ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00108\ \textcolor{comment}{//\ npol-\/1\ is\ degree\ of\ the\ interpolating\ polynomial}}
+\DoxyCodeLine{00109\ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00110\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{routines_8h_af8f52425a14cf430f6ad4a73f40d5b9a}{polint\_JC}}(\textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ *xa,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ *ya,\ \textcolor{keywordtype}{int}\ na,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ x,\ \textcolor{keywordtype}{int}\ npol,}
+\DoxyCodeLine{00111\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ *\mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}},\ \textcolor{keywordtype}{double}\ *dy);}
+\DoxyCodeLine{00112\ }
+\DoxyCodeLine{00113\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{routines_8h_af8f52425a14cf430f6ad4a73f40d5b9a}{polint\_JC}}(\textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ *xa,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ *ya,\ \textcolor{keywordtype}{int}\ na,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ x,\ \textcolor{keywordtype}{int}\ \&istart,}
+\DoxyCodeLine{00114\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ npol,\ \textcolor{keywordtype}{double}\ *\mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}},\ \textcolor{keywordtype}{double}\ *dy);}
+\DoxyCodeLine{00115\ }
+\DoxyCodeLine{00116\ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00117\ \textcolor{comment}{//\ simple\ grid\ setup}}
+\DoxyCodeLine{00118\ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00119\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{routines_8h_a3d39f3399960acf8019faaaa940fc4e9}{init\_xarr}}(\textcolor{keywordtype}{double}\ x0,\ \textcolor{keywordtype}{double}\ xm,\ \textcolor{keywordtype}{double}\ *xarr,\ \textcolor{keywordtype}{int}\ npts,\ \textcolor{keywordtype}{int}\ method\_flag,\ \textcolor{keywordtype}{int}\ mess\_flg);}
+\DoxyCodeLine{00120\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{routines_8h_a3d39f3399960acf8019faaaa940fc4e9}{init\_xarr}}(\textcolor{keywordtype}{double}\ x0,\ \textcolor{keywordtype}{double}\ xm,\ \textcolor{keywordtype}{double}\ *xarr,\ \textcolor{keywordtype}{int}\ npts,\ \textcolor{keywordtype}{int}\ method\_flag);}
+\DoxyCodeLine{00121\ }
+\DoxyCodeLine{00122\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{routines_8h_a3d39f3399960acf8019faaaa940fc4e9}{init\_xarr}}(\textcolor{keywordtype}{double}\ x0,\ \textcolor{keywordtype}{double}\ xm,\ vector<double>\ \&xarr,}
+\DoxyCodeLine{00123\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ npts,\ \textcolor{keywordtype}{int}\ method\_flag,\ \textcolor{keywordtype}{bool}\ mess);}
+\DoxyCodeLine{00124\ }
+\DoxyCodeLine{00125\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{routines_8h_a7eae2db52d00ff6303675b552a83a5e7}{init\_xarr\_dens}}(\textcolor{keywordtype}{double}\ x0,\ \textcolor{keywordtype}{double}\ xm,\ vector<double>\ \&xarr,\ \textcolor{keywordtype}{int}\ logdens,\ \textcolor{keywordtype}{bool}\ mess=0);}
+\DoxyCodeLine{00126\ }
+\DoxyCodeLine{00127\ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00128\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{routines_8h_a20390666867e810306753fc8aa44f9e9}{wait\_f\_r}}();}
+\DoxyCodeLine{00129\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{routines_8h_a20390666867e810306753fc8aa44f9e9}{wait\_f\_r}}(\textcolor{keywordtype}{string}\ mess);}
+\DoxyCodeLine{00130\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{routines_8h_a20390666867e810306753fc8aa44f9e9}{wait\_f\_r}}(\textcolor{keywordtype}{int}\ num);}
+\DoxyCodeLine{00131\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{routines_8h_a20390666867e810306753fc8aa44f9e9}{wait\_f\_r}}(\textcolor{keywordtype}{double}\ num);}
+\DoxyCodeLine{00132\ }
+\DoxyCodeLine{00133\ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00134\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{routines_8h_a2a1944337f84087f974e5f92c38d6680}{locate\_JC}}(\textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ xx[],\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{long}\ n,\ \textcolor{keywordtype}{double}\ x,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{long}\ *j);}
+\DoxyCodeLine{00135\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{routines_8h_a401734935584f3fd5cb51a12c8f256ed}{hunt}}(\textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ xx[],\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{long}\ n,\ \textcolor{keywordtype}{double}\ x,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{long}\ *jlo);}
+\DoxyCodeLine{00136\ }
+\DoxyCodeLine{00137\ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00138\ \textcolor{comment}{//\ i/o\ modules}}
+\DoxyCodeLine{00139\ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00140\ \textcolor{keywordtype}{string}\ \mbox{\hyperlink{routines_8h_a43a7932aea6dc82baeac6d23b197e6ef}{int\_to\_string}}(\textcolor{keywordtype}{int}\ i);}
+\DoxyCodeLine{00141\ \textcolor{keywordtype}{string}\ \mbox{\hyperlink{routines_8h_a43a7932aea6dc82baeac6d23b197e6ef}{int\_to\_string}}(\textcolor{keywordtype}{int}\ i,\ \textcolor{keywordtype}{int}\ ni);}
+\DoxyCodeLine{00142\ }
+\DoxyCodeLine{00143\ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00144\ \textcolor{comment}{//\ root-\/finding\ methods}}
+\DoxyCodeLine{00145\ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00146\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{routines_8h_aabec8bc2b8ec2610bc7fde5934e44f07}{find\_root}}(\textcolor{keywordtype}{double}\ (*\ func)(\textcolor{keywordtype}{double}\ *),\ \textcolor{keywordtype}{double}\ x1,\ \textcolor{keywordtype}{double}\ x2,\ \textcolor{keywordtype}{double}\ xacc);}
+\DoxyCodeLine{00147\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{routines_8h_a5acd8b7c8d113cceafb062faf96b1ffc}{find\_root\_brent}}(\textcolor{keywordtype}{double}\ (*\ func)(\textcolor{keywordtype}{double}\ *),\ \textcolor{keywordtype}{double}\ x1,\ \textcolor{keywordtype}{double}\ x2,\ \textcolor{keywordtype}{double}\ xacc);}
+\DoxyCodeLine{00148\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{routines_8h_a5acd8b7c8d113cceafb062faf96b1ffc}{find\_root\_brent}}(\textcolor{keywordtype}{double}\ (*\ func)(\textcolor{keywordtype}{double}\ *,\ \textcolor{keywordtype}{void}\ *p),\ \textcolor{keywordtype}{void}\ *p,}
+\DoxyCodeLine{00149\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ x1,\ \textcolor{keywordtype}{double}\ x2,\ \textcolor{keywordtype}{double}\ xacc,\ \textcolor{keywordtype}{string}\ call=\textcolor{stringliteral}{"{}"{}});}
+\DoxyCodeLine{00150\ }
+\DoxyCodeLine{00151\ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00152\ \textcolor{comment}{//\ for\ xmgrace\ output}}
+\DoxyCodeLine{00153\ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00154\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{routines_8h_aa675303906eeba8e8e93016146faa442}{plot\_xy\_function\_linear}}(\textcolor{keyword}{const}\ vector<double>\ \&xarr,\ \textcolor{keyword}{const}\ vector<double>\ \&yarr);}
+\DoxyCodeLine{00155\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{routines_8h_a866bc8cefbf24d56405eedec5c296cb5}{plot\_xy\_function\_log}}\ \ \ (\textcolor{keyword}{const}\ vector<double>\ \&xarr,\ \textcolor{keyword}{const}\ vector<double>\ \&yarr);}
+\DoxyCodeLine{00156\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{routines_8h_a49552924f110f8726329a147eef42065}{plot\_xy\_function\_loglog}}(\textcolor{keyword}{const}\ vector<double>\ \&xarr,\ \textcolor{keyword}{const}\ vector<double>\ \&yarr);}
+\DoxyCodeLine{00157\ }
+\DoxyCodeLine{00158\ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00159\ \textcolor{comment}{//\ Wigner\ 3J\ symbol\ (added\ 17.05.2011)}}
+\DoxyCodeLine{00160\ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00161\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{routines_8h_a3c45d8b7baba493e611426bba6736a45}{Wigner\_3J\_Symbol}}(\textcolor{keywordtype}{int}\ j1,\ \textcolor{keywordtype}{int}\ j2,\ \textcolor{keywordtype}{int}\ j3,\ \textcolor{keywordtype}{int}\ m1,\ \textcolor{keywordtype}{int}\ m2,\ \textcolor{keywordtype}{int}\ m3);}
+\DoxyCodeLine{00162\ }
+\DoxyCodeLine{00163\ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00164\ \textcolor{comment}{//\ divide\ and\ conquer\ sum}}
+\DoxyCodeLine{00165\ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00166\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{routines_8h_ab48af5d31e67a4136e2923b664d18f32}{DC\_sum}}(\textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ *yarr,\ \textcolor{keywordtype}{int}\ M);}
+\DoxyCodeLine{00167\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{routines_8h_ab48af5d31e67a4136e2923b664d18f32}{DC\_sum}}(\textcolor{keyword}{const}\ vector<double>\ \&yarr);}
+\DoxyCodeLine{00168\ }
+\DoxyCodeLine{00169\ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00170\ \textcolor{comment}{//\ divide\ and\ conquer\ sum\ of\ product}}
+\DoxyCodeLine{00171\ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00172\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{routines_8h_aac43b9aa7f3343a07715e422a29daf3e}{DC\_sumprod}}(\textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ *yarr,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ *zarr,\ \textcolor{keywordtype}{int}\ M);}
+\DoxyCodeLine{00173\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{routines_8h_aac43b9aa7f3343a07715e422a29daf3e}{DC\_sumprod}}(\textcolor{keyword}{const}\ vector<double>\ \&yarr,\ \textcolor{keyword}{const}\ vector<double>\ \&zarr);}
+\DoxyCodeLine{00174\ }
+\DoxyCodeLine{00175\ }
+\DoxyCodeLine{00176\ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00177\ \textcolor{comment}{//\ for\ checking,\ creating\ and\ deleting\ directories}}
+\DoxyCodeLine{00178\ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00179\ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{routines_8h_a1922b71eec90c53773af29c66198272d}{check\_if\_dir\_exists}}(\textcolor{keywordtype}{string}\ dir);}
+\DoxyCodeLine{00180\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{routines_8h_afdc7f63cf49c0115d155a46a99c47132}{create\_directory\_if\_it\_does\_not\_exist}}(\textcolor{keywordtype}{string}\ dir,\ \textcolor{keywordtype}{bool}\ message=1);}
+\DoxyCodeLine{00181\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{routines_8h_a77eb99877e90b6fa4f5d03af98b95382}{change\_to\_executable}}(\textcolor{keywordtype}{string}\ fname);}
+\DoxyCodeLine{00182\ }
+\DoxyCodeLine{00183\ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00184\ complex<double>\ \mbox{\hyperlink{routines_8h_a24fa63858bc5e09e65e1f87d3aad4593}{LnGamma\_func}}(complex<double>\ z);\ \ \textcolor{comment}{//\ complex\ number\ z}}
+\DoxyCodeLine{00185\ }
+\DoxyCodeLine{00186\ \textcolor{comment}{//\ Lambda\ ==\ Gamma(a)\ Gamma(b)\ /\ Gamma(c)\ Gamma(d)}}
+\DoxyCodeLine{00187\ complex<double>\ \mbox{\hyperlink{routines_8h_a6b1f31e94fadd25c320321c5280f1fd9}{LnLambda\_func}}(complex<double>\ a,\ complex<double>\ b,}
+\DoxyCodeLine{00188\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ complex<double>\ c,\ complex<double>\ d);}
+\DoxyCodeLine{00189\ }
+\DoxyCodeLine{00190\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{routines_8h_a463204095542df2ad9fa482ca7d25c13}{Harmonic\_number\_Re}}(\textcolor{keywordtype}{double}\ x);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Re[H(i\ x)]\ is\ computed,\ x>0}}
+\DoxyCodeLine{00191\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{routines_8h_a0a7df51e3b178e291869f537e713e44e}{Harmonic\_number\_Im}}(\textcolor{keywordtype}{double}\ x);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Im[H(i\ x)]\ is\ computed,\ x>0}}
+\DoxyCodeLine{00192\ }
+\DoxyCodeLine{00193\ }
+\DoxyCodeLine{00194\ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00195\ \textcolor{comment}{//\ Check\ variable\ range}}
+\DoxyCodeLine{00196\ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00197\ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{routines_8h_ac4f1690c369f60e5fe2a03d58845abac}{check\_xrange}}\ \ (\textcolor{keywordtype}{double}\ x\ \ ,\ \textcolor{keyword}{const}\ vector<double>\ \&xa\ \ ,\ \textcolor{keywordtype}{bool}\ show=1,\ \textcolor{keywordtype}{string}\ mess=\textcolor{stringliteral}{"{}x"{}});}
+\DoxyCodeLine{00198\ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{routines_8h_a1b5519a670b437f1d22d9f56997bebfd}{check\_lgxrange}}(\textcolor{keywordtype}{double}\ lgx,\ \textcolor{keyword}{const}\ vector<double>\ \&lgxa,\ \textcolor{keywordtype}{bool}\ show=1,\ \textcolor{keywordtype}{string}\ mess=\textcolor{stringliteral}{"{}x"{}});}
+\DoxyCodeLine{00199\ }
+\DoxyCodeLine{00200\ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00201\ \textcolor{comment}{//\ get\ index\ with\ x[i]\ <\ x\ assuming\ there\ is\ a\ constant\ grid}}
+\DoxyCodeLine{00202\ \textcolor{comment}{//\ grid\ is\ in\ ascending\ order}}
+\DoxyCodeLine{00203\ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00204\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{routines_8h_afef4c392ef42c04af8b753ae7cbccbe7}{get\_start\_index\_interpol}}(\textcolor{keywordtype}{double}\ x,\ \textcolor{keyword}{const}\ vector<double>\ \&xa,\ \textcolor{keywordtype}{int}\ npol);}
+\DoxyCodeLine{00205\ }
+\DoxyCodeLine{00206\ \textcolor{comment}{//\ ==========================================================================\ //}}
+\DoxyCodeLine{00207\ \textcolor{comment}{//\ ==============================\ TK\ Functions\ ==============================\ //}}
+\DoxyCodeLine{00208\ \textcolor{comment}{//\ ==========================================================================\ //}}
+\DoxyCodeLine{00209\ }
+\DoxyCodeLine{00210\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{routines_8h_a01182c33178b551d7f15ca67ba86e147}{polyval}}(\textcolor{keywordtype}{double}\ x,\ vector<double>\ coeffs);}
+\DoxyCodeLine{00211\ }
+\DoxyCodeLine{00212\ tuple<double,\ double>\ \mbox{\hyperlink{routines_8h_ab0edb31160f2ba5a97b59f27b2f00005}{find\_parabolic\_peak}}(\textcolor{keywordtype}{double}\ x1,\ \textcolor{keywordtype}{double}\ y1,\ \textcolor{keywordtype}{double}\ x2,\ \textcolor{keywordtype}{double}\ y2,\ \textcolor{keywordtype}{double}\ x3,\ \textcolor{keywordtype}{double}\ y3);}
+\DoxyCodeLine{00213\ }
+\DoxyCodeLine{00214\ tuple<double,\ double>\ \mbox{\hyperlink{routines_8h_ab0edb31160f2ba5a97b59f27b2f00005}{find\_parabolic\_peak}}(tuple<double,\ double>\ p1,\ tuple<double,\ double>\ p2,\ tuple<double,\ double>\ p3);}
+\DoxyCodeLine{00215\ }
+\DoxyCodeLine{00216\ vector<size\_t>\ \mbox{\hyperlink{routines_8h_a50df2433e848611caab3ab40703ae338}{arg\_local\_extrema}}(vector<double>\ x\_vals,\ vector<double>\ y\_vals);}
+\DoxyCodeLine{00217\ }
+\DoxyCodeLine{00218\ tuple<vector<double>,\ vector<double>>\ \mbox{\hyperlink{routines_8h_ac05b45c26b2d15573b9e86f71212f6ba}{find\_local\_extrema}}(vector<double>\ x\_vals,\ vector<double>\ y\_vals);}
+\DoxyCodeLine{00219\ }
+\DoxyCodeLine{00220\ vector<double>\ \mbox{\hyperlink{routines_8h_aba9d77b01ab60c5d0d44fb5388cfb162}{apply\_func}}(\textcolor{keyword}{const}\ vector<double>\&,\ function<\textcolor{keywordtype}{double}(\textcolor{keywordtype}{double})>);}
+\DoxyCodeLine{00221\ }
+\DoxyCodeLine{00222\ vector<double>\ \mbox{\hyperlink{routines_8h_a6c2946d9c67af17a0c00360ac53bc099}{log\_arr}}(vector<double>\ my\_arr);}
+\DoxyCodeLine{00223\ }
+\DoxyCodeLine{00224\ vector<double>\ \mbox{\hyperlink{routines_8h_a6d499cc11bdef3cbd4e11f314ae669eb}{log\_abs\_arr}}(vector<double>\ my\_arr);}
+\DoxyCodeLine{00225\ }
+\DoxyCodeLine{00226\ vector<double>\ \mbox{\hyperlink{routines_8h_ac8e8a7e297de2914c35000dac394ba73}{exp\_arr}}(vector<double>\ my\_arr);}
+\DoxyCodeLine{00227\ }
+\DoxyCodeLine{00228\ vector<double>\ \mbox{\hyperlink{routines_8h_a17f860f1eda7227809a995f416b68c31}{reverse}}(\textcolor{keyword}{const}\ vector<double>\&\ my\_arr);}
+\DoxyCodeLine{00229\ }
+\DoxyCodeLine{00230\ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{routines_8h_a2650895ed7ba2e9d1eb3e3bb9dea9c5c}{does\_file\_exist}}(\textcolor{keywordtype}{string}\ fname);}
+\DoxyCodeLine{00231\ }
+\DoxyCodeLine{00232\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{routines_8h_a1f46b8499f606156b66cf8dad609e85f}{output\_1d\_data}}(vector<double>\ xvals,\ vector<double>\ yvals,\ \textcolor{keywordtype}{string}\ fname);}
+\DoxyCodeLine{00233\ }
+\DoxyCodeLine{00234\ tuple<vector<double>,\ vector<double>>\ \mbox{\hyperlink{routines_8h_a8477ba8e8f9d474077d98d9503c3506a}{read\_1d\_data}}(\textcolor{keywordtype}{string}\ fname);}
+\DoxyCodeLine{00235\ }
+\DoxyCodeLine{00236\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{routines_8h_a018ee3ba99246166959dcdad241050af}{output\_grid}}(vector<vector<double>>\ data,\ vector<double>\ xvals,\ vector<double>\ yvals,\ \textcolor{keywordtype}{string}\ fname);}
+\DoxyCodeLine{00237\ }
+\DoxyCodeLine{00238\ tuple<vector<double>,\ vector<double>,\ vector<vector<double>>>\ \mbox{\hyperlink{routines_8h_af3c0332f74fc840120de64810ea87198}{read\_grid}}(\textcolor{keywordtype}{string}\ fname);}
+\DoxyCodeLine{00239\ }
+\DoxyCodeLine{00240\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{routines_8h_a558f95351e39eb0dadf66d5e4b590595}{simple\_integrate}}(vector<double>\ zs,\ vector<double>\ ys,\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{main___source__term_8cpp_aaea53ab3c236de8e4f167c3807d35b47}{zmin}}=-\/1.0,\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{main___source__term_8cpp_ade09ae0d27b0b7a2d1e886efc6d1a500}{zmax}}=-\/1.0);}
+\DoxyCodeLine{00241\ }
+\DoxyCodeLine{00242\ vector<double>\ \mbox{\hyperlink{routines_8h_ab183079e21fef337af1da6776a4b5489}{get\_col}}(vector<vector<double>>\ matrix,\ \textcolor{keywordtype}{int}\ col);}
+\DoxyCodeLine{00243\ }
+\DoxyCodeLine{00244\ vector<vector<double>>\ \mbox{\hyperlink{routines_8h_ab2568c1cff4cc957c707dfc14b799828}{transpose\_matrix}}(vector<vector<double>>\ mat);}
+\DoxyCodeLine{00245\ }
+\DoxyCodeLine{00246\ vector<double>\ \mbox{\hyperlink{routines_8h_abcace90d423d785dfa9002c8475f578c}{get\_chebyshev\_spacing}}(\textcolor{keywordtype}{double},\ \textcolor{keywordtype}{double},\ \textcolor{keywordtype}{int});}
+\DoxyCodeLine{00247\ }
+\DoxyCodeLine{00248\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{routines_8h_a03a3f40ff1f447ce07d1e559c226a2fd}{patterson\_in\_regs}}(\textcolor{keywordtype}{double}\ a,\ \textcolor{keywordtype}{double}\ b,\ \textcolor{keywordtype}{double}\ epsrel,\ \textcolor{keywordtype}{double}\ epsabs,}
+\DoxyCodeLine{00249\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ (*fptr)(\textcolor{keywordtype}{double},\ \textcolor{keywordtype}{void}\ *p),\ \textcolor{keywordtype}{void}\ *p,\ \textcolor{keywordtype}{int}\ nregs,\ \textcolor{keywordtype}{int}\ mode);}
+\DoxyCodeLine{00250\ }
+\DoxyCodeLine{00251\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{routines_8h_aab71f6ed946e5cb4b53985e1faf366b3}{patterson\_in\_regs\_parallel}}(\textcolor{keywordtype}{double}\ a,\ \textcolor{keywordtype}{double}\ b,\ \textcolor{keywordtype}{double}\ epsrel,\ \textcolor{keywordtype}{double}\ epsabs,}
+\DoxyCodeLine{00252\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ (*fptr)(\textcolor{keywordtype}{double},\ \textcolor{keywordtype}{void}\ *p),\ \textcolor{keywordtype}{void}\ *p,\ \textcolor{keywordtype}{int}\ nregs,\ \textcolor{keywordtype}{int}\ mode);}
+\DoxyCodeLine{00253\ }
+\DoxyCodeLine{00254\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{routines_8h_aafe9502d4e9e055437ee7f28fe926298}{chebyshev\_in\_regs}}(\textcolor{keywordtype}{double}\ a,\ \textcolor{keywordtype}{double}\ b,\ \textcolor{keywordtype}{int}\ power,}
+\DoxyCodeLine{00255\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ (*fptr)(\textcolor{keywordtype}{double},\ \textcolor{keywordtype}{void}\ *p),\ \textcolor{keywordtype}{void}\ *p,\ \textcolor{keywordtype}{int}\ nregs,\ \textcolor{keywordtype}{int}\ mode);}
+\DoxyCodeLine{00256\ }
+\DoxyCodeLine{00257\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{routines_8h_a136c4b2bf2607cdb7808ae0c2f53ae52}{chebyshev\_in\_regs\_parallel}}(\textcolor{keywordtype}{double}\ a,\ \textcolor{keywordtype}{double}\ b,\ \textcolor{keywordtype}{int}\ power,}
+\DoxyCodeLine{00258\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ (*fptr)(\textcolor{keywordtype}{double},\ \textcolor{keywordtype}{void}\ *p),\ \textcolor{keywordtype}{void}\ *p,\ \textcolor{keywordtype}{int}\ nregs,\ \textcolor{keywordtype}{int}\ mode);}
+\DoxyCodeLine{00259\ }
+\DoxyCodeLine{00260\ \textcolor{comment}{//\ ==========================================================================\ //}}
+\DoxyCodeLine{00261\ \textcolor{comment}{//\ ==============================\ Interp\ Proxy\ ==============================\ //}}
+\DoxyCodeLine{00262\ \textcolor{comment}{//\ ==========================================================================\ //}}
+\DoxyCodeLine{00263\ }
+\DoxyCodeLine{00264\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classinterp__1d}{interp\_1d}}}
+\DoxyCodeLine{00265\ \{}
+\DoxyCodeLine{00266\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00267\ \ \ \ \ \textcolor{keyword}{virtual}\ \mbox{\hyperlink{classinterp__1d_aa2c51c670ce5d00582f1edd39e1b25ef}{\string~interp\_1d}}()\ \{\};}
+\DoxyCodeLine{00268\ }
+\DoxyCodeLine{00269\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{classinterp__1d_a3fb39c9a84c4ad04c687fd4cdc26659b}{evaluate}}(\textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\&)\ =\ 0;}
+\DoxyCodeLine{00270\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{classinterp__1d_a2965586ecf72802650758c347426d9c0}{evaluate\_deriv}}(\textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\&)\ =\ 0;}
+\DoxyCodeLine{00271\ }
+\DoxyCodeLine{00272\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classinterp__1d_a52db385e3c6b9ee90f80417538f149fb}{update}}(\textcolor{keyword}{const}\ vector<double>\&,\ \textcolor{keyword}{const}\ vector<double>\&)\ =\ 0;}
+\DoxyCodeLine{00273\ \};}
+\DoxyCodeLine{00274\ }
+\DoxyCodeLine{00275\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgsl__loglog__interp__1d}{gsl\_loglog\_interp\_1d}}:\ \textcolor{keyword}{public}\ \mbox{\hyperlink{classinterp__1d}{interp\_1d}}}
+\DoxyCodeLine{00276\ \{}
+\DoxyCodeLine{00277\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00278\ \ \ \ \ \textcolor{keywordtype}{int}\ mem\_index;}
+\DoxyCodeLine{00279\ }
+\DoxyCodeLine{00280\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00281\ \ \ \ \ \mbox{\hyperlink{classgsl__loglog__interp__1d_a468bc071a5536253e55b18cb483c08ef}{gsl\_loglog\_interp\_1d}}():\ mem\_index\{\mbox{\hyperlink{routines_8h_a051117da7eda2ec3021e7dd350b510a3}{set\_trivial\_spline}}(\textcolor{stringliteral}{"{}gsl\_loglog\_interp\_1d"{}})\}\ \{\};}
+\DoxyCodeLine{00282\ \ \ \ \ \mbox{\hyperlink{classgsl__loglog__interp__1d_a468bc071a5536253e55b18cb483c08ef}{gsl\_loglog\_interp\_1d}}(\textcolor{keyword}{const}\ vector<double>\&,\ \textcolor{keyword}{const}\ vector<double>\&);}
+\DoxyCodeLine{00283\ \ \ \ \ \mbox{\hyperlink{classgsl__loglog__interp__1d_a468bc071a5536253e55b18cb483c08ef}{gsl\_loglog\_interp\_1d}}(\textcolor{keyword}{const}\ vector<double>\&,\ function<\textcolor{keywordtype}{double}(\textcolor{keywordtype}{double})>);}
+\DoxyCodeLine{00284\ \ \ \ \ \mbox{\hyperlink{classgsl__loglog__interp__1d_a468bc071a5536253e55b18cb483c08ef}{gsl\_loglog\_interp\_1d}}(\textcolor{keywordtype}{double},\ \textcolor{keywordtype}{double},\ \textcolor{keywordtype}{int},\ function<\textcolor{keywordtype}{double}(\textcolor{keywordtype}{double})>);}
+\DoxyCodeLine{00285\ \ \ \ \ \mbox{\hyperlink{classgsl__loglog__interp__1d_ab660b24cc149bb211fbeb79e71591d95}{\string~gsl\_loglog\_interp\_1d}}()\ \{\ \mbox{\hyperlink{routines_8h_a080a7b390bb26526b08475a8209f2568}{free\_spline\_JC}}(mem\_index);\ \}}
+\DoxyCodeLine{00286\ }
+\DoxyCodeLine{00287\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{classgsl__loglog__interp__1d_a59f024cf3b01e89617bc13096fea3580}{evaluate}}(\textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\&);}
+\DoxyCodeLine{00288\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{classgsl__loglog__interp__1d_acbe3484a3ab1ef26c43ce5a05481c4c6}{evaluate\_deriv}}(\textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\&);}
+\DoxyCodeLine{00289\ }
+\DoxyCodeLine{00290\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgsl__loglog__interp__1d_aca63f2ca54de3d8c4add301e00173161}{update}}(\textcolor{keyword}{const}\ vector<double>\&,\ \textcolor{keyword}{const}\ vector<double>\&);}
+\DoxyCodeLine{00291\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgsl__loglog__interp__1d_aca63f2ca54de3d8c4add301e00173161}{update}}(\textcolor{keyword}{const}\ vector<double>\&,\ function<\textcolor{keywordtype}{double}(\textcolor{keywordtype}{double})>);}
+\DoxyCodeLine{00292\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgsl__loglog__interp__1d_aca63f2ca54de3d8c4add301e00173161}{update}}(\textcolor{keywordtype}{double},\ \textcolor{keywordtype}{double},\ \textcolor{keywordtype}{int},\ function<\textcolor{keywordtype}{double}(\textcolor{keywordtype}{double})>);}
+\DoxyCodeLine{00293\ \};}
+\DoxyCodeLine{00294\ }
+\DoxyCodeLine{00295\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgsl__loglin__interp__1d}{gsl\_loglin\_interp\_1d}}:\ \textcolor{keyword}{public}\ \mbox{\hyperlink{classinterp__1d}{interp\_1d}}}
+\DoxyCodeLine{00296\ \{}
+\DoxyCodeLine{00297\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00298\ \ \ \ \ \textcolor{keywordtype}{int}\ mem\_index;}
+\DoxyCodeLine{00299\ }
+\DoxyCodeLine{00300\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00301\ \ \ \ \ \mbox{\hyperlink{classgsl__loglin__interp__1d_ac9fc59eb6be9052bb10aaa4ea67e34ca}{gsl\_loglin\_interp\_1d}}():\ mem\_index\{\mbox{\hyperlink{routines_8h_a051117da7eda2ec3021e7dd350b510a3}{set\_trivial\_spline}}(\textcolor{stringliteral}{"{}gsl\_loglin\_interp\_1d"{}})\}\ \{\};}
+\DoxyCodeLine{00302\ \ \ \ \ \mbox{\hyperlink{classgsl__loglin__interp__1d_ac9fc59eb6be9052bb10aaa4ea67e34ca}{gsl\_loglin\_interp\_1d}}(\textcolor{keyword}{const}\ vector<double>\&,\ \textcolor{keyword}{const}\ vector<double>\&);}
+\DoxyCodeLine{00303\ \ \ \ \ \mbox{\hyperlink{classgsl__loglin__interp__1d_ac9fc59eb6be9052bb10aaa4ea67e34ca}{gsl\_loglin\_interp\_1d}}(\textcolor{keyword}{const}\ vector<double>\&,\ function<\textcolor{keywordtype}{double}(\textcolor{keywordtype}{double})>);}
+\DoxyCodeLine{00304\ \ \ \ \ \mbox{\hyperlink{classgsl__loglin__interp__1d_ac9fc59eb6be9052bb10aaa4ea67e34ca}{gsl\_loglin\_interp\_1d}}(\textcolor{keywordtype}{double},\ \textcolor{keywordtype}{double},\ \textcolor{keywordtype}{int},\ function<\textcolor{keywordtype}{double}(\textcolor{keywordtype}{double})>);}
+\DoxyCodeLine{00305\ \ \ \ \ \mbox{\hyperlink{classgsl__loglin__interp__1d_a8f81f9db03103c8828183940e3b45104}{\string~gsl\_loglin\_interp\_1d}}()\ \{\ \mbox{\hyperlink{routines_8h_a080a7b390bb26526b08475a8209f2568}{free\_spline\_JC}}(mem\_index);\ \}}
+\DoxyCodeLine{00306\ }
+\DoxyCodeLine{00307\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{classgsl__loglin__interp__1d_ae0805def74f836811b2e0b1bee6ede85}{evaluate}}(\textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\&);}
+\DoxyCodeLine{00308\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{classgsl__loglin__interp__1d_a511dd0539ff9bd8653192db7c8d7e2be}{evaluate\_deriv}}(\textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\&);}
+\DoxyCodeLine{00309\ }
+\DoxyCodeLine{00310\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgsl__loglin__interp__1d_a4785f5ba9cf39a6cff82a600f0c3f7f8}{update}}(\textcolor{keyword}{const}\ vector<double>\&,\ \textcolor{keyword}{const}\ vector<double>\&);}
+\DoxyCodeLine{00311\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgsl__loglin__interp__1d_a4785f5ba9cf39a6cff82a600f0c3f7f8}{update}}(\textcolor{keyword}{const}\ vector<double>\&,\ function<\textcolor{keywordtype}{double}(\textcolor{keywordtype}{double})>);}
+\DoxyCodeLine{00312\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgsl__loglin__interp__1d_a4785f5ba9cf39a6cff82a600f0c3f7f8}{update}}(\textcolor{keywordtype}{double},\ \textcolor{keywordtype}{double},\ \textcolor{keywordtype}{int},\ function<\textcolor{keywordtype}{double}(\textcolor{keywordtype}{double})>);}
+\DoxyCodeLine{00313\ }
+\DoxyCodeLine{00314\ \};}
+\DoxyCodeLine{00315\ }
+\DoxyCodeLine{00316\ \textcolor{comment}{//\ ==========================================================================\ //}}
+\DoxyCodeLine{00317\ \textcolor{comment}{//\ ===============================\ Dict\ output\ ==============================\ //}}
+\DoxyCodeLine{00318\ \textcolor{comment}{//\ ==========================================================================\ //}}
+\DoxyCodeLine{00319\ }
+\DoxyCodeLine{00320\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classdict__creator}{dict\_creator}}}
+\DoxyCodeLine{00321\ \{}
+\DoxyCodeLine{00322\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00323\ \ \ \ \ \textcolor{keywordtype}{string}\ separator;}
+\DoxyCodeLine{00324\ \ \ \ \ stringstream\ ss;}
+\DoxyCodeLine{00325\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00326\ \ \ \ \ \mbox{\hyperlink{classdict__creator_abbb88089bacd0b5910ffa6a57a25530b}{dict\_creator}}():\ separator\{\textcolor{stringliteral}{"{}\ :\ "{}}\},\ ss\{\}\ \{\}}
+\DoxyCodeLine{00327\ \ \ \ \ \mbox{\hyperlink{classdict__creator_a4554334fb7078921855419b265fe4388}{dict\_creator}}(\textcolor{keyword}{const}\ \textcolor{keywordtype}{string}\&\ sep):\ separator\{sep\},\ ss\{\}\ \{\}}
+\DoxyCodeLine{00328\ \ \ \ \ \mbox{\hyperlink{classdict__creator_a6b12e9ae7d97fef3446519147ddc2eb9}{\string~dict\_creator}}()\ \{\ ss.clear();\ \};}
+\DoxyCodeLine{00329\ }
+\DoxyCodeLine{00330\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classdict__creator_ad62e7bc5a82d38f9872e4faeb9927689}{add\_entry}}(\textcolor{keyword}{const}\ \textcolor{keywordtype}{string}\&\ name,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\&\ value);}
+\DoxyCodeLine{00331\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classdict__creator_ad62e7bc5a82d38f9872e4faeb9927689}{add\_entry}}(\textcolor{keyword}{const}\ \textcolor{keywordtype}{string}\&\ name,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{string}\&\ value);}
+\DoxyCodeLine{00332\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classdict__creator_ad62e7bc5a82d38f9872e4faeb9927689}{add\_entry}}(\textcolor{keyword}{const}\ \textcolor{keywordtype}{string}\&\ name,\ \textcolor{keyword}{const}\ vector<double>\&\ value);}
+\DoxyCodeLine{00333\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classdict__creator_ad62e7bc5a82d38f9872e4faeb9927689}{add\_entry}}(\textcolor{keyword}{const}\ \textcolor{keywordtype}{string}\&\ name,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{classdict__creator}{dict\_creator}}\&\ dict);}
+\DoxyCodeLine{00334\ }
+\DoxyCodeLine{00335\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classdict__creator_a98edc85781da7c2fbb743af769313338}{write\_file}}(\textcolor{keyword}{const}\ \textcolor{keywordtype}{string}\&\ fname);}
+\DoxyCodeLine{00336\ \};}
+\DoxyCodeLine{00337\ }
+\DoxyCodeLine{00338\ \textcolor{comment}{//\ ==========================================================================\ //}}
+\DoxyCodeLine{00339\ \textcolor{comment}{//\ ===========================\ 2D\ bspline\ Routine\ ===========================\ //}}
+\DoxyCodeLine{00340\ \textcolor{comment}{//\ ==========================================================================\ //}}
+\DoxyCodeLine{00341\ }
+\DoxyCodeLine{00342\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classbspline__2_d}{bspline\_2D}}}
+\DoxyCodeLine{00343\ \{}
+\DoxyCodeLine{00344\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00345\ \ \ \ \ vector<boost::math::interpolators::cardinal\_cubic\_b\_spline<double>>\ \_splines;}
+\DoxyCodeLine{00346\ \ \ \ \ \textcolor{keywordtype}{double}\ \_xmin,\ \_xstep,\ \_ymin,\ \_ystep;}
+\DoxyCodeLine{00347\ \ \ \ \ \textcolor{keywordtype}{int}\ \_nx,\ \_ny;}
+\DoxyCodeLine{00348\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00349\ \ \ \ \ \mbox{\hyperlink{classbspline__2_d_a7dca0e1e4239579b7140f7caee6b9ca6}{bspline\_2D}}(vector<vector<double>>\&,\ \textcolor{keywordtype}{double},\ \textcolor{keywordtype}{double},\ \textcolor{keywordtype}{double},\ \textcolor{keywordtype}{double});}
+\DoxyCodeLine{00350\ \ \ \ \ \mbox{\hyperlink{classbspline__2_d_a09257ed313bf9a1949e2e8cdb0f1b1e3}{\string~bspline\_2D}}()\{\ \_splines.clear();\ \}}
+\DoxyCodeLine{00351\ }
+\DoxyCodeLine{00352\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{classbspline__2_d_a3de8f035877245f3ca55a36c5dba4b0f}{operator()}}(\textcolor{keywordtype}{double},\ \textcolor{keywordtype}{double});}
+\DoxyCodeLine{00353\ }
+\DoxyCodeLine{00354\ \ \ \ \ boost::math::interpolators::cardinal\_cubic\_b\_spline<double>\ \mbox{\hyperlink{classbspline__2_d_aa8d7c7f65d704911bf147c5764967f91}{get\_spline\_at\_x}}(\textcolor{keywordtype}{double});}
+\DoxyCodeLine{00355\ \ \ \ \ boost::math::interpolators::cardinal\_cubic\_b\_spline<double>\ \mbox{\hyperlink{classbspline__2_d_a0c4e52a9b9c7b303a494cf75de733322}{get\_spline\_at\_y}}(\textcolor{keywordtype}{double});}
+\DoxyCodeLine{00356\ \};}
+\DoxyCodeLine{00357\ }
+\DoxyCodeLine{00358\ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00359\ \textcolor{comment}{//\ omp\ functionality}}
+\DoxyCodeLine{00360\ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00361\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{routines_8h_aabb1562a8664cff59026f4149e7bcc18}{get\_thread\_num}}();}
+\DoxyCodeLine{00362\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{routines_8h_af800884bb48f2af1ce467801d85fa364}{get\_max\_threads}}();}
+\DoxyCodeLine{00363\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{routines_8h_a8c0a28791dea5445dafe3a6dd441e2a5}{set\_num\_threads}}(\textcolor{keywordtype}{int}\ numthreads);}
+\DoxyCodeLine{00364\ }
+\DoxyCodeLine{00365\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00366\ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00367\ \textcolor{comment}{//======================================================================================}}
+
+\end{DoxyCode}

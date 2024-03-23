@@ -1,0 +1,341 @@
+\doxysection{define\+\_\+\+PDE\+\_\+photon\+\_\+injection\+\_\+decay.\+cpp}
+\hypertarget{define___p_d_e__photon__injection__decay_8cpp_source}{}\label{define___p_d_e__photon__injection__decay_8cpp_source}\index{Thermalization\_Module/define\_PDE\_Plugins/define\_PDE\_photon\_injection\_decay.cpp@{Thermalization\_Module/define\_PDE\_Plugins/define\_PDE\_photon\_injection\_decay.cpp}}
+\mbox{\hyperlink{define___p_d_e__photon__injection__decay_8cpp}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//}}
+\DoxyCodeLine{00003\ \textcolor{comment}{//\ Photon\ injection\ from\ decaying\ particles}}
+\DoxyCodeLine{00004\ \textcolor{comment}{//}}
+\DoxyCodeLine{00005\ \textcolor{comment}{//\ du/dt\ =\ A(x,t)\ d\string^2u/dx\string^2\ +\ B(x,t)\ du/dx\ +\ C(x,t)\ u\ +\ D(x,t)}}
+\DoxyCodeLine{00006\ \textcolor{comment}{//}}
+\DoxyCodeLine{00007\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00008\ \textcolor{comment}{//}}
+\DoxyCodeLine{00009\ \textcolor{comment}{//\ Author:\ Boris\ Bolliet\ and\ Jens\ Chluba}}
+\DoxyCodeLine{00010\ \textcolor{comment}{//\ first\ implementation:\ April\ 2018}}
+\DoxyCodeLine{00011\ \textcolor{comment}{//}}
+\DoxyCodeLine{00012\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00013\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{class_photon___injection__pars_a876e1fa78ef921a12121023e8788bd18}{Photon\_Injection\_pars::set\_params}}(\textcolor{keywordtype}{double}\ \mbox{\hyperlink{main___source__term_8cpp_ab5bbe897a0c25c58341c216a1b31fbbf}{xmin}})}
+\DoxyCodeLine{00014\ \{}
+\DoxyCodeLine{00015\ \ \ \ \ \textcolor{keywordflow}{if}(\mbox{\hyperlink{class_photon___injection__pars_aed32fc655da0e7c46b3f90f1982cc7c3}{Drho\_rho}}==0.0)}
+\DoxyCodeLine{00016\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{routines_8cpp_a598d0be76296db8e0f5d0b778c1f7ba3}{throw\_error}}(\textcolor{stringliteral}{"{}Photon\_Injection\_pars::set\_params"{}},\ \textcolor{stringliteral}{"{}first\ set\ inputs"{}},\ 1);}
+\DoxyCodeLine{00017\ }
+\DoxyCodeLine{00018\ \ \ \ \ \textcolor{comment}{//\ for\ very\ low\ frequency\ injection\ use\ effective\ heating\ until\ recombination}}
+\DoxyCodeLine{00019\ \ \ \ \ \mbox{\hyperlink{class_photon___injection__pars_a8a594d2c7f0b67dad8177b427d1dde4c}{x\_crit}}=\mbox{\hyperlink{main___source__term_8cpp_ab5bbe897a0c25c58341c216a1b31fbbf}{xmin}}*3.0;}
+\DoxyCodeLine{00020\ \ \ \ \ \textcolor{comment}{//z\_crit=max(1.0e+3,\ x\_dec/x\_crit-\/1.0);}}
+\DoxyCodeLine{00021\ \ \ \ \ \mbox{\hyperlink{class_photon___injection__pars_ac40d2ff217e71e462aab45e2c92d3d1c}{z\_crit}}=\mbox{\hyperlink{class_photon___injection__pars_a59849530944f5c4160ae09c0358b8fda}{x\_dec}}/\mbox{\hyperlink{class_photon___injection__pars_a8a594d2c7f0b67dad8177b427d1dde4c}{x\_crit}}-\/1.0;}
+\DoxyCodeLine{00022\ \}}
+\DoxyCodeLine{00023\ }
+\DoxyCodeLine{00024\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00025\ \textcolor{comment}{//\ enhanced\ time\ integral\ with\ stimulated\ terms}}
+\DoxyCodeLine{00026\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00027\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structt__dec__data}{t\_dec\_data}}}
+\DoxyCodeLine{00028\ \{}
+\DoxyCodeLine{00029\ \ \ \ \ \mbox{\hyperlink{class_cosmos}{Cosmos}}\ *\mbox{\hyperlink{structt__dec__data_acbf21d0eca69c7919b064f3acd30e772}{c}};}
+\DoxyCodeLine{00030\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{structt__dec__data_a24a12afe0d7b606aceb79547ac9793a9}{x\_dec}};}
+\DoxyCodeLine{00031\ \};}
+\DoxyCodeLine{00032\ }
+\DoxyCodeLine{00033\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{define___p_d_e__photon__injection__decay_8cpp_a01e9a6886ff10ce6fab5e7104300b0f9}{dt\_dec\_stim\_dlnz}}(\textcolor{keywordtype}{double}\ lnz,\ \textcolor{keywordtype}{void}\ *p)}
+\DoxyCodeLine{00034\ \{}
+\DoxyCodeLine{00035\ \ \ \ \ \mbox{\hyperlink{structt__dec__data}{t\_dec\_data}}\ *d=(\mbox{\hyperlink{structt__dec__data}{t\_dec\_data}}\ *)p;}
+\DoxyCodeLine{00036\ }
+\DoxyCodeLine{00037\ \ \ \ \ \textcolor{keywordtype}{double}\ z=exp(lnz)-\/1.0;}
+\DoxyCodeLine{00038\ \ \ \ \ \textcolor{keywordtype}{double}\ xav=d-\/>\mbox{\hyperlink{structt__dec__data_a24a12afe0d7b606aceb79547ac9793a9}{x\_dec}}/(1.0+z);}
+\DoxyCodeLine{00039\ \ \ \ \ \textcolor{keywordtype}{double}\ ninj=exp(-\/xav)/\mbox{\hyperlink{routines_8cpp_aeb9636fe864fdee8b3f6a6b0cb22d751}{one\_minus\_exp\_mx}}(xav);}
+\DoxyCodeLine{00040\ }
+\DoxyCodeLine{00041\ \ \ \ \ \textcolor{keywordflow}{return}\ -\/(1.0+z)*d-\/>\mbox{\hyperlink{structt__dec__data_acbf21d0eca69c7919b064f3acd30e772}{c}}-\/>\mbox{\hyperlink{class_cosmos_ac240d3f9af22deb2b49e835ac5a2bf1f}{dt\_dz}}(z)*(1.0+2.0*ninj);}
+\DoxyCodeLine{00042\ \}}
+\DoxyCodeLine{00043\ }
+\DoxyCodeLine{00044\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photon___injection__pars_a7c15802ee2c073a21027c64113541c50}{Photon\_Injection\_pars::t\_dec\_stim}}(\textcolor{keywordtype}{double}\ z,\ \mbox{\hyperlink{class_cosmos}{Cosmos}}\ \&cosm)}
+\DoxyCodeLine{00045\ \{}
+\DoxyCodeLine{00046\ \ \ \ \ \textcolor{keywordtype}{double}\ epsInt=1.0e-\/7,\ epsabs=0.0,\ a=log(z+1.0),\ b=log(1.0e+16);}
+\DoxyCodeLine{00047\ \ \ \ \ \mbox{\hyperlink{structt__dec__data}{t\_dec\_data}}\ p=\{\&cosm,\ \mbox{\hyperlink{class_photon___injection__pars_a59849530944f5c4160ae09c0358b8fda}{x\_dec}}\};}
+\DoxyCodeLine{00048\ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{_patterson_8cpp_af2ec9d1b1d5803701dba7acdb5553d36}{Integrate\_using\_Patterson\_adaptive}}(a,\ b,\ epsInt,\ epsabs,\ \mbox{\hyperlink{define___p_d_e__photon__injection__decay_8cpp_a01e9a6886ff10ce6fab5e7104300b0f9}{dt\_dec\_stim\_dlnz}},\ \&p);}
+\DoxyCodeLine{00049\ \}}
+\DoxyCodeLine{00050\ }
+\DoxyCodeLine{00051\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00052\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{define___p_d_e__photon__injection__decay_8cpp_af49d63bc0775dd273783ec6aad680b31}{add\_photon\_injection\_decaying\_particle}}(\textcolor{keywordtype}{double}\ z,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structvars___p_d_e__def}{vars\_PDE\_def}}\ \&V,\ vector<double>\ \&Di)}
+\DoxyCodeLine{00053\ \{}
+\DoxyCodeLine{00054\ \ \ \ \ \mbox{\hyperlink{class_photon___injection__pars}{Photon\_Injection\_pars}}\ PIpars=V.\mbox{\hyperlink{structvars___p_d_e__def_a3ac3bed783f7d39350409d25b98e2ccb}{inputs}}.\mbox{\hyperlink{structinputs__def___p_d_e_a079d39de85a0ef7135f07922bed2ee55}{initial}}.\mbox{\hyperlink{structinitial__def___p_d_e__vars_aa3bf75eb1fe5e41e7556621e191bb6bb}{PIpars}};}
+\DoxyCodeLine{00055\ \ \ \ \ \textcolor{comment}{//PIpars.show();}}
+\DoxyCodeLine{00056\ \ \ \ \ \textcolor{keywordtype}{double}\ xav\ =\ PIpars.\mbox{\hyperlink{class_photon___injection__pars_a59849530944f5c4160ae09c0358b8fda}{x\_dec}}/(1.0+z);}
+\DoxyCodeLine{00057\ \ \ \ \ \textcolor{keywordtype}{double}\ z\_crit=PIpars.\mbox{\hyperlink{class_photon___injection__pars_ac40d2ff217e71e462aab45e2c92d3d1c}{z\_crit}};\ \textcolor{comment}{//\ switched\ from\ heating\ to\ real\ injection\ at\ z<zcrit}}
+\DoxyCodeLine{00058\ \ \ \ \ \textcolor{keywordtype}{double}\ sig\_dec=PIpars.\mbox{\hyperlink{class_photon___injection__pars_a0317beec7b5ba909288977fa68918ac4}{sig\_dec}};}
+\DoxyCodeLine{00059\ }
+\DoxyCodeLine{00060\ \ \ \ \ \textcolor{comment}{//\ no\ photon\ injections\ while\ xav\ <\ x\_crit\ (1-\/5\ sigma)\ [should\ be\ tiny\ before\ that\ anyways]}}
+\DoxyCodeLine{00061\ \ \ \ \ \textcolor{keywordflow}{if}(xav<=PIpars.\mbox{\hyperlink{class_photon___injection__pars_a8a594d2c7f0b67dad8177b427d1dde4c}{x\_crit}}*(1.0-\/5.0*sig\_dec))\ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00062\ }
+\DoxyCodeLine{00063\ \ \ \ \ \textcolor{keywordtype}{double}\ Gamma\_dec=PIpars.\mbox{\hyperlink{class_photon___injection__pars_aa2ea5398968f1782dec3a240e642f521}{Gamma\_dec}};}
+\DoxyCodeLine{00064\ \ \ \ \ \textcolor{keywordtype}{double}\ f\_stim=(PIpars.\mbox{\hyperlink{class_photon___injection__pars_a228617a99d7a8886cdbb015a8f9f9eac}{stim}}\ ?\ 1.0+2.0*exp(-\/xav)/\mbox{\hyperlink{routines_8cpp_aeb9636fe864fdee8b3f6a6b0cb22d751}{one\_minus\_exp\_mx}}(xav)\ :\ 1.0);}
+\DoxyCodeLine{00065\ \ \ \ \ \textcolor{keywordtype}{double}\ f\_dec=f\_stim\ *\ PIpars.\mbox{\hyperlink{class_photon___injection__pars_af1a44bf2d42325c4a2f9258e02c51398}{f\_dec}}\ *\ \mbox{\hyperlink{routines_8cpp_aadd3377cd86f8ee44c52ce777cffb3f0}{tanh\_switch}}(z,\ z\_crit,\ 0.5*sig\_dec*(1.0+z\_crit));}
+\DoxyCodeLine{00066\ \ \ \ \ \textcolor{keywordtype}{double}\ Ainj=\ V.\mbox{\hyperlink{structvars___p_d_e__def_af9deda4a41da411e6d2431cd71d36f7a}{dt\_dz}}\ *\ f\_dec\ *\ Gamma\_dec\ *\ exp(-\/Gamma\_dec*V.\mbox{\hyperlink{structvars___p_d_e__def_aa908bb50d860dd6fa2d71567591c0d13}{t\_dec}})\ *\ \mbox{\hyperlink{_definitions_8h_a8374739f3668603e50d0790bd69f3f43}{G21\_Int\_pl}};}
+\DoxyCodeLine{00067\ }
+\DoxyCodeLine{00068\ \textcolor{preprocessor}{\#ifdef\ OPENMP\_ACTIVATED\_DEFPDE}}
+\DoxyCodeLine{00069\ \textcolor{preprocessor}{\#pragma\ omp\ parallel\ for\ default(shared)}}
+\DoxyCodeLine{00070\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00071\ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ k=0;\ k<V.\mbox{\hyperlink{struct_solution___data_a62bf3d6e6d991441942a0ff76b9ea4cd}{nx}};\ k++)}
+\DoxyCodeLine{00072\ \ \ \ \ \{}
+\DoxyCodeLine{00073\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ x=V.\mbox{\hyperlink{struct_solution___data_adf8327abeaff78d8a735ba26796cfbd6}{x}}[k];}
+\DoxyCodeLine{00074\ \ \ \ \ \ \ \ \ Di[k]\ +=\ Ainj\ *\ \mbox{\hyperlink{routines_8cpp_a41bbafdb45091f06c480d236979d7f6c}{Gaussian}}(x,\ xav,\ sig\_dec*xav)/pow(x,\ 2);}
+\DoxyCodeLine{00075\ \ \ \ \ \}}
+\DoxyCodeLine{00076\ }
+\DoxyCodeLine{00077\ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00078\ \}}
+\DoxyCodeLine{00079\ }
+\DoxyCodeLine{00080\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00081\ \textcolor{comment}{//\ total\ heating\ rate\ simply\ integrated\ for\ overall\ energetic\ computation\ without\ detailed\ evolution}}
+\DoxyCodeLine{00082\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00083\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{define___p_d_e__photon__injection__decay_8cpp_ac1d0bfac385b32243b85943589730e89}{compute\_heating\_term\_photon\_inj\_dec\_Drho\_rho\_g\_dt\_tot}}(\textcolor{keywordtype}{double}\ z,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structvars___p_d_e__def}{vars\_PDE\_def}}\ \&V)}
+\DoxyCodeLine{00084\ \{}
+\DoxyCodeLine{00085\ \ \ \ \ \mbox{\hyperlink{class_photon___injection__pars}{Photon\_Injection\_pars}}\ PIpars=V.\mbox{\hyperlink{structvars___p_d_e__def_a3ac3bed783f7d39350409d25b98e2ccb}{inputs}}.\mbox{\hyperlink{structinputs__def___p_d_e_a079d39de85a0ef7135f07922bed2ee55}{initial}}.\mbox{\hyperlink{structinitial__def___p_d_e__vars_aa3bf75eb1fe5e41e7556621e191bb6bb}{PIpars}};}
+\DoxyCodeLine{00086\ \ \ \ \ \textcolor{keywordtype}{double}\ xav=PIpars.\mbox{\hyperlink{class_photon___injection__pars_a59849530944f5c4160ae09c0358b8fda}{x\_dec}}/(1.0+z);}
+\DoxyCodeLine{00087\ }
+\DoxyCodeLine{00088\ \ \ \ \ \textcolor{keywordtype}{double}\ Gamma\_dec=PIpars.\mbox{\hyperlink{class_photon___injection__pars_aa2ea5398968f1782dec3a240e642f521}{Gamma\_dec}};}
+\DoxyCodeLine{00089\ \ \ \ \ \textcolor{keywordtype}{double}\ f\_stim=(PIpars.\mbox{\hyperlink{class_photon___injection__pars_a228617a99d7a8886cdbb015a8f9f9eac}{stim}}\ ?\ 1.0+2.0*exp(-\/xav)/\mbox{\hyperlink{routines_8cpp_aeb9636fe864fdee8b3f6a6b0cb22d751}{one\_minus\_exp\_mx}}(xav)\ :\ 1.0);}
+\DoxyCodeLine{00090\ \ \ \ \ \textcolor{keywordtype}{double}\ f\_dec=f\_stim\ *\ PIpars.\mbox{\hyperlink{class_photon___injection__pars_af1a44bf2d42325c4a2f9258e02c51398}{f\_dec}};}
+\DoxyCodeLine{00091\ }
+\DoxyCodeLine{00092\ \ \ \ \ \textcolor{comment}{//\ analytic\ integral\ Drho/rho\ for\ Gaussian\ case}}
+\DoxyCodeLine{00093\ \ \ \ \ \textcolor{keywordtype}{double}\ Drho\_rho\_g\_dt\_tot\ =\ f\_dec*Gamma\_dec*exp(-\/Gamma\_dec*V.\mbox{\hyperlink{structvars___p_d_e__def_aa908bb50d860dd6fa2d71567591c0d13}{t\_dec}})*xav*\ \mbox{\hyperlink{_definitions_8h_a8374739f3668603e50d0790bd69f3f43}{G21\_Int\_pl}}/\mbox{\hyperlink{_definitions_8h_a3df1305e3c25580dd611e3b04d492a33}{G31\_Int\_pl}};}
+\DoxyCodeLine{00094\ }
+\DoxyCodeLine{00095\ \ \ \ \ \textcolor{keywordflow}{return}\ Drho\_rho\_g\_dt\_tot;}
+\DoxyCodeLine{00096\ \}}
+\DoxyCodeLine{00097\ }
+\DoxyCodeLine{00098\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00099\ \textcolor{comment}{//\ heating\ rate\ from\ photon\ injection\ at\ x<x\_crit.\ This\ term\ should\ vanish\ when\ the\ injection\ is}}
+\DoxyCodeLine{00100\ \textcolor{comment}{//\ well\ 'inside'\ the\ frequency\ domain\ that\ is\ followed.\ At\ x<x\_crit,\ simple\ heating\ is\ added.}}
+\DoxyCodeLine{00101\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00102\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{define___p_d_e__photon__injection__decay_8cpp_a0342c92ea91983c05f3585f411141f7e}{compute\_heating\_term\_photon\_inj\_dec\_Drho\_rho\_g\_dt}}(\textcolor{keywordtype}{double}\ z,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structvars___p_d_e__def}{vars\_PDE\_def}}\ \&V)}
+\DoxyCodeLine{00103\ \{}
+\DoxyCodeLine{00104\ \ \ \ \ \textcolor{keywordflow}{if}(!V.\mbox{\hyperlink{structvars___p_d_e__def_aa98b1ddcdcb1daaf7ac82362ff417d8f}{runflags}}.\mbox{\hyperlink{structdefine___p_d_e__runflags_a71af456e67f6b3ea4739ed0bfa8792cd}{include\_H\_DCBR}})\ \textcolor{keywordflow}{return}\ 0.0;}
+\DoxyCodeLine{00105\ \ \ \ \ }
+\DoxyCodeLine{00106\ \ \ \ \ \mbox{\hyperlink{class_photon___injection__pars}{Photon\_Injection\_pars}}\ PIpars=V.\mbox{\hyperlink{structvars___p_d_e__def_a3ac3bed783f7d39350409d25b98e2ccb}{inputs}}.\mbox{\hyperlink{structinputs__def___p_d_e_a079d39de85a0ef7135f07922bed2ee55}{initial}}.\mbox{\hyperlink{structinitial__def___p_d_e__vars_aa3bf75eb1fe5e41e7556621e191bb6bb}{PIpars}};}
+\DoxyCodeLine{00107\ \ \ \ \ \textcolor{keywordtype}{double}\ xav=PIpars.\mbox{\hyperlink{class_photon___injection__pars_a59849530944f5c4160ae09c0358b8fda}{x\_dec}}/(1.0+z);}
+\DoxyCodeLine{00108\ \ \ \ \ \textcolor{keywordtype}{double}\ z\_crit=PIpars.\mbox{\hyperlink{class_photon___injection__pars_ac40d2ff217e71e462aab45e2c92d3d1c}{z\_crit}};\ \textcolor{comment}{//\ switched\ from\ heating\ to\ real\ injection\ at\ z<zcrit}}
+\DoxyCodeLine{00109\ \ \ \ \ \textcolor{keywordtype}{double}\ sig\_dec=PIpars.\mbox{\hyperlink{class_photon___injection__pars_a0317beec7b5ba909288977fa68918ac4}{sig\_dec}};}
+\DoxyCodeLine{00110\ }
+\DoxyCodeLine{00111\ \ \ \ \ \textcolor{comment}{//\ no\ heating\ when\ xav\ >\ x\_crit\ (1+5\ sigma)\ [should\ be\ tiny\ by\ then\ anyways]}}
+\DoxyCodeLine{00112\ \ \ \ \ \textcolor{keywordflow}{if}(xav>=PIpars.\mbox{\hyperlink{class_photon___injection__pars_a8a594d2c7f0b67dad8177b427d1dde4c}{x\_crit}}*(1.0+5.0*sig\_dec))\ \textcolor{keywordflow}{return}\ 0.0;}
+\DoxyCodeLine{00113\ }
+\DoxyCodeLine{00114\ \ \ \ \ \textcolor{comment}{//\ analytic\ integral\ Drho/rho\ for\ Gaussian\ case}}
+\DoxyCodeLine{00115\ \ \ \ \ \textcolor{keywordtype}{double}\ Drho\_rho\_g\_dt\_tot=\mbox{\hyperlink{define___p_d_e__photon__injection__decay_8cpp_ac1d0bfac385b32243b85943589730e89}{compute\_heating\_term\_photon\_inj\_dec\_Drho\_rho\_g\_dt\_tot}}(z,\ V);}
+\DoxyCodeLine{00116\ \ \ \ \ \textcolor{comment}{//\ approximate\ partial\ heating\ rate\ with\ transition}}
+\DoxyCodeLine{00117\ \ \ \ \ \textcolor{keywordtype}{double}\ Drho\_rho\_g\_dt\ =\ Drho\_rho\_g\_dt\_tot*(1.0-\/\mbox{\hyperlink{routines_8cpp_aadd3377cd86f8ee44c52ce777cffb3f0}{tanh\_switch}}(z,\ z\_crit,\ 0.5*sig\_dec*(1.0+z\_crit)));}
+\DoxyCodeLine{00118\ }
+\DoxyCodeLine{00119\ \ \ \ \ \textcolor{keywordflow}{return}\ Drho\_rho\_g\_dt;}
+\DoxyCodeLine{00120\ \}}
+\DoxyCodeLine{00121\ }
+\DoxyCodeLine{00122\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00123\ \textcolor{comment}{//}}
+\DoxyCodeLine{00124\ \textcolor{comment}{//\ soft\ emission\ spectrum\ from\ decay\ (heating\ mode=8)}}
+\DoxyCodeLine{00125\ \textcolor{comment}{//}}
+\DoxyCodeLine{00126\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00127\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{class_soft___photon___injection__pars_a23a7d7c69dd1767e3d374173592149f8}{Soft\_Photon\_Injection\_pars::set\_params}}(\textcolor{keywordtype}{double}\ Ir,\ \textcolor{keywordtype}{double}\ O\_DM\_Og)}
+\DoxyCodeLine{00128\ \{}
+\DoxyCodeLine{00129\ \ \ \ \ \textcolor{keywordflow}{if}((\mbox{\hyperlink{class_soft___photon___injection__pars_afe3854342fc3e7f62caea8f6fc6e226f}{Drho\_rho}}==0.0\ \&\&\ \mbox{\hyperlink{class_soft___photon___injection__pars_aa798ff5304530556d050f5a0c1a857b3}{fdm}}==0.0)\ ||\ \mbox{\hyperlink{class_soft___photon___injection__pars_a6c2253d4e64f228f9c150fa441dc79ca}{xinj}}==0.0)}
+\DoxyCodeLine{00130\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{routines_8cpp_a598d0be76296db8e0f5d0b778c1f7ba3}{throw\_error}}(\textcolor{stringliteral}{"{}Soft\_Photon\_Injection\_pars::set\_params"{}},\ \textcolor{stringliteral}{"{}first\ set\ main\ inputs"{}},\ 1);}
+\DoxyCodeLine{00131\ \ \ \ \ }
+\DoxyCodeLine{00132\ \ \ \ \ \textcolor{keywordtype}{bool}\ model\_par\_set=1;}
+\DoxyCodeLine{00133\ \ \ \ \ \textcolor{keywordflow}{if}(\mbox{\hyperlink{class_soft___photon___injection__pars_ae04db058fa055225f6aadfff00e4387a}{model}}==\textcolor{stringliteral}{"{}decay"{}}\ \&\&\ \mbox{\hyperlink{class_soft___photon___injection__pars_abed43b3e826d13c4e8038491ebac4c46}{Gamma\_inj}}<=0.0)\ model\_par\_set=0;}
+\DoxyCodeLine{00134\ \ \ \ \ \textcolor{keywordflow}{if}(\mbox{\hyperlink{class_soft___photon___injection__pars_ae04db058fa055225f6aadfff00e4387a}{model}}==\textcolor{stringliteral}{"{}single"{}}\ \&\&\ \mbox{\hyperlink{class_soft___photon___injection__pars_a4110d040a1c4a67300a8608ad8eae9af}{zinj}}<=0.0)\ model\_par\_set=0;}
+\DoxyCodeLine{00135\ \ \ \ \ }
+\DoxyCodeLine{00136\ \ \ \ \ \textcolor{keywordflow}{if}(!model\_par\_set)}
+\DoxyCodeLine{00137\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{routines_8cpp_a598d0be76296db8e0f5d0b778c1f7ba3}{throw\_error}}(\textcolor{stringliteral}{"{}Soft\_Photon\_Injection\_pars::set\_params"{}},\ \textcolor{stringliteral}{"{}first\ set\ model\ parameter"{}},\ 2);}
+\DoxyCodeLine{00138\ \ \ \ \ }
+\DoxyCodeLine{00139\ \ \ \ \ \textcolor{keywordflow}{if}(\mbox{\hyperlink{class_soft___photon___injection__pars_ab46eb3d7ce2cf3279bf1362b31a8b7df}{gamma}}>=4.0)}
+\DoxyCodeLine{00140\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{routines_8cpp_a598d0be76296db8e0f5d0b778c1f7ba3}{throw\_error}}(\textcolor{stringliteral}{"{}Soft\_Photon\_Injection\_pars::set\_params"{}},\ \textcolor{stringliteral}{"{}soft\ emission\ gamma\ >\ 4"{}},\ 1);}
+\DoxyCodeLine{00141\ }
+\DoxyCodeLine{00142\ \ \ \ \ \mbox{\hyperlink{class_soft___photon___injection__pars_a167dea33567b0a73b157b9b8ed16af17}{Gamma\_norm}}\ =\ \mbox{\hyperlink{routines_8cpp_ae227a00e902dba785964f66db054b3b0}{Gamma\_JC}}(4.0-\/\mbox{\hyperlink{class_soft___photon___injection__pars_ab46eb3d7ce2cf3279bf1362b31a8b7df}{gamma}});}
+\DoxyCodeLine{00143\ \ \ \ \ }
+\DoxyCodeLine{00144\ \ \ \ \ \textcolor{keywordflow}{if}(\mbox{\hyperlink{class_soft___photon___injection__pars_aa798ff5304530556d050f5a0c1a857b3}{fdm}}>0.0)\ \mbox{\hyperlink{class_soft___photon___injection__pars_afe3854342fc3e7f62caea8f6fc6e226f}{Drho\_rho}}\ =\ \mbox{\hyperlink{class_soft___photon___injection__pars_aa798ff5304530556d050f5a0c1a857b3}{fdm}}\ *\ Ir\ *\ O\_DM\_Og;}
+\DoxyCodeLine{00145\ \ \ \ \ \textcolor{keywordflow}{else}\ \mbox{\hyperlink{class_soft___photon___injection__pars_aa798ff5304530556d050f5a0c1a857b3}{fdm}}=\mbox{\hyperlink{class_soft___photon___injection__pars_afe3854342fc3e7f62caea8f6fc6e226f}{Drho\_rho}}/(Ir\ *\ O\_DM\_Og);}
+\DoxyCodeLine{00146\ }
+\DoxyCodeLine{00147\ \ \ \ \ \textcolor{comment}{//\ total\ integral\ over\ redshift\ function\ Ir\ ==\ int\ Gamma\ exp(-\/Gamma\ t)\ dt}}
+\DoxyCodeLine{00148\ \ \ \ \ \mbox{\hyperlink{class_soft___photon___injection__pars_a0e42374f96eb0181b7c9a1e544c09c81}{finj\_E}}\ =\ \mbox{\hyperlink{class_soft___photon___injection__pars_afe3854342fc3e7f62caea8f6fc6e226f}{Drho\_rho}}/(\mbox{\hyperlink{class_soft___photon___injection__pars_a6c2253d4e64f228f9c150fa441dc79ca}{xinj}}*Ir);}
+\DoxyCodeLine{00149\ \ \ \ \ \mbox{\hyperlink{class_soft___photon___injection__pars_a0107d2525a42ff3852fc6a369bf571e9}{finj\_N}}\ =\ \mbox{\hyperlink{class_soft___photon___injection__pars_a0e42374f96eb0181b7c9a1e544c09c81}{finj\_E}}\ *\ \mbox{\hyperlink{_definitions_8h_a3df1305e3c25580dd611e3b04d492a33}{G31\_Int\_pl}}/\mbox{\hyperlink{_definitions_8h_a8374739f3668603e50d0790bd69f3f43}{G21\_Int\_pl}};}
+\DoxyCodeLine{00150\ \ \ \ \ }
+\DoxyCodeLine{00151\ \ \ \ \ \mbox{\hyperlink{class_soft___photon___injection__pars_a6e1f742e5c1f888838ba4940cbc17873}{zion}}=(\mbox{\hyperlink{class_soft___photon___injection__pars_a66ad9430a21ffda039689a2a57aabd75}{ion\_exc\_heat}}\ ?\ 3000.0\ :\ \mbox{\hyperlink{class_soft___photon___injection__pars_a6e1f742e5c1f888838ba4940cbc17873}{zion}});}
+\DoxyCodeLine{00152\ \ \ \ \ \mbox{\hyperlink{class_soft___photon___injection__pars_a1f34fbe0031cf611f73bb8daca886dff}{zlow}}=(\mbox{\hyperlink{class_soft___photon___injection__pars_a66ad9430a21ffda039689a2a57aabd75}{ion\_exc\_heat}}\ ?\ 200.0\ \ :\ \mbox{\hyperlink{class_soft___photon___injection__pars_a1f34fbe0031cf611f73bb8daca886dff}{zlow}});\ \ \ \textcolor{comment}{//\ this\ is\ where\ Lya\ roughly\ crosses\ xmax}}
+\DoxyCodeLine{00153\ \}}
+\DoxyCodeLine{00154\ }
+\DoxyCodeLine{00155\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00156\ \textcolor{comment}{//\ defintion\ of\ Ncdm\ /\ rho\_CMB\ *\ f(z)\ \string~\ f(z)/(1+z)\ -\/-\/>\ f(z)\ per\ dln\ (1+z)}}
+\DoxyCodeLine{00157\ \textcolor{comment}{//\ These\ are\ all\ functions\ per\ dln\ (1+z)}}
+\DoxyCodeLine{00158\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00159\ \textcolor{keywordtype}{double}\ Soft\_Photon\_Injection\_pars::fz\_decay(\textcolor{keywordtype}{double}\ z,\ \textcolor{keywordtype}{double}\ t)}
+\DoxyCodeLine{00160\ \{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{class_soft___photon___injection__pars_abed43b3e826d13c4e8038491ebac4c46}{Gamma\_inj}}\ *\ exp(-\/\mbox{\hyperlink{class_soft___photon___injection__pars_abed43b3e826d13c4e8038491ebac4c46}{Gamma\_inj}}*t);\ \}}
+\DoxyCodeLine{00161\ }
+\DoxyCodeLine{00162\ \textcolor{keywordtype}{double}\ Soft\_Photon\_Injection\_pars::fz\_power(\textcolor{keywordtype}{double}\ z,\ \textcolor{keywordtype}{double}\ t)}
+\DoxyCodeLine{00163\ \{\ \textcolor{keywordflow}{return}\ pow(1.0+z,\ \mbox{\hyperlink{class_soft___photon___injection__pars_a25f5399db3f828c66de51316bec4f699}{power}});\ \}}
+\DoxyCodeLine{00164\ }
+\DoxyCodeLine{00165\ \textcolor{keywordtype}{double}\ Soft\_Photon\_Injection\_pars::fz\_single(\textcolor{keywordtype}{double}\ z,\ \textcolor{keywordtype}{double}\ t)}
+\DoxyCodeLine{00166\ \{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{routines_8cpp_a41bbafdb45091f06c480d236979d7f6c}{Gaussian}}(1.0+z,\ 1.0+\mbox{\hyperlink{class_soft___photon___injection__pars_a4110d040a1c4a67300a8608ad8eae9af}{zinj}},\ (1.0+\mbox{\hyperlink{class_soft___photon___injection__pars_a4110d040a1c4a67300a8608ad8eae9af}{zinj}})*0.01);\ \}}
+\DoxyCodeLine{00167\ }
+\DoxyCodeLine{00168\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_soft___photon___injection__pars_abb996723bbb589f41665025187f76521}{Soft\_Photon\_Injection\_pars::fz\_func}}(\textcolor{keywordtype}{double}\ z,\ \textcolor{keywordtype}{double}\ t)}
+\DoxyCodeLine{00169\ \{}
+\DoxyCodeLine{00170\ \ \ \ \ \textcolor{keywordflow}{if}(\mbox{\hyperlink{class_soft___photon___injection__pars_ae04db058fa055225f6aadfff00e4387a}{model}}==\textcolor{stringliteral}{"{}decay"{}})\ \textcolor{keywordflow}{return}\ fz\_decay(z,\ t);}
+\DoxyCodeLine{00171\ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}(\mbox{\hyperlink{class_soft___photon___injection__pars_ae04db058fa055225f6aadfff00e4387a}{model}}==\textcolor{stringliteral}{"{}power"{}})\ \textcolor{keywordflow}{return}\ fz\_power(z,\ t);}
+\DoxyCodeLine{00172\ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}(\mbox{\hyperlink{class_soft___photon___injection__pars_ae04db058fa055225f6aadfff00e4387a}{model}}==\textcolor{stringliteral}{"{}single"{}})\ \textcolor{keywordflow}{return}\ fz\_single(z,\ t);}
+\DoxyCodeLine{00173\ \ \ \ \ \textcolor{keywordflow}{return}\ 0;}
+\DoxyCodeLine{00174\ \}}
+\DoxyCodeLine{00175\ }
+\DoxyCodeLine{00176\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00177\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{define___p_d_e__photon__injection__decay_8cpp_a9a4b2894baade2bbe6b589a05f91b41e}{add\_soft\_photon\_emission}}(\textcolor{keywordtype}{double}\ z,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structvars___p_d_e__def}{vars\_PDE\_def}}\ \&V,\ vector<double>\ \&Di)}
+\DoxyCodeLine{00178\ \{}
+\DoxyCodeLine{00179\ \ \ \ \ \textcolor{comment}{//\ injection\ for\ emission\ spectrum\ dn/dt\ \string~\ exp(-\/x/xav)\ /\ x\string^gamma\ [JC]}}
+\DoxyCodeLine{00180\ \ \ \ \ \mbox{\hyperlink{class_soft___photon___injection__pars}{Soft\_Photon\_Injection\_pars}}\ SEpars=V.\mbox{\hyperlink{structvars___p_d_e__def_a3ac3bed783f7d39350409d25b98e2ccb}{inputs}}.\mbox{\hyperlink{structinputs__def___p_d_e_a079d39de85a0ef7135f07922bed2ee55}{initial}}.\mbox{\hyperlink{structinitial__def___p_d_e__vars_aae8ea58398eeb57c8d20c1dabe71bd29}{SEpars}};}
+\DoxyCodeLine{00181\ \ \ \ \ \textcolor{comment}{//SEpars.show();}}
+\DoxyCodeLine{00182\ \ \ \ \ \textcolor{keywordtype}{double}\ xav\ =\ SEpars.\mbox{\hyperlink{class_soft___photon___injection__pars_a6c2253d4e64f228f9c150fa441dc79ca}{xinj}}/(1.0+z);}
+\DoxyCodeLine{00183\ \ \ \ \ \textcolor{keywordtype}{double}\ f\ =\ SEpars.\mbox{\hyperlink{class_soft___photon___injection__pars_a0e42374f96eb0181b7c9a1e544c09c81}{finj\_E}}\ *\ \mbox{\hyperlink{_definitions_8h_a3df1305e3c25580dd611e3b04d492a33}{G31\_Int\_pl}};}
+\DoxyCodeLine{00184\ \ \ \ \ \textcolor{keywordtype}{double}\ eps\_soft\ =\ SEpars.\mbox{\hyperlink{class_soft___photon___injection__pars_a5e2b33b3bc22c4301febdc1a122c8d7b}{eps\_soft}};}
+\DoxyCodeLine{00185\ \ \ \ \ \textcolor{keywordtype}{double}\ gamma\ =\ SEpars.\mbox{\hyperlink{class_soft___photon___injection__pars_ab46eb3d7ce2cf3279bf1362b31a8b7df}{gamma}};}
+\DoxyCodeLine{00186\ \ \ \ \ \textcolor{comment}{//\ and\ <E>\ =\ int\ x\string^3\ *\ exp(-\/x/xav)/pow(x,\ gamma)/norm\ dx\ ==\ 1}}
+\DoxyCodeLine{00187\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{_o_d_e__solver_8_recfast_8cpp_a5cbc2cf8b459975743d22bd8718667e3}{norm}}\ =\ pow(xav,\ 4.0-\/gamma)\ *\ SEpars.\mbox{\hyperlink{class_soft___photon___injection__pars_a167dea33567b0a73b157b9b8ed16af17}{Gamma\_norm}};}
+\DoxyCodeLine{00188\ \ \ \ \ \textcolor{keywordtype}{double}\ Ainj\ =\ V.\mbox{\hyperlink{structvars___p_d_e__def_af9deda4a41da411e6d2431cd71d36f7a}{dt\_dz}}\ *\ f\ *\ xav\ *\ SEpars.\mbox{\hyperlink{class_soft___photon___injection__pars_abb996723bbb589f41665025187f76521}{fz\_func}}(z,\ V.\mbox{\hyperlink{structvars___p_d_e__def_aa908bb50d860dd6fa2d71567591c0d13}{t\_dec}});}
+\DoxyCodeLine{00189\ \ \ \ \ }
+\DoxyCodeLine{00190\ \textcolor{preprocessor}{\#ifdef\ OPENMP\_ACTIVATED\_DEFPDE}}
+\DoxyCodeLine{00191\ \textcolor{preprocessor}{\#pragma\ omp\ parallel\ for\ default(shared)}}
+\DoxyCodeLine{00192\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00193\ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ k=0;\ k<V.\mbox{\hyperlink{struct_solution___data_a62bf3d6e6d991441942a0ff76b9ea4cd}{nx}};\ k++)}
+\DoxyCodeLine{00194\ \ \ \ \ \{}
+\DoxyCodeLine{00195\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ stop\ adding\ emission\ where\ the\ effective\ treatment\ is\ being\ done}}
+\DoxyCodeLine{00196\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(z<=SEpars.\mbox{\hyperlink{class_soft___photon___injection__pars_a6e1f742e5c1f888838ba4940cbc17873}{zion}}\ \&\&\ V.\mbox{\hyperlink{struct_solution___data_adf8327abeaff78d8a735ba26796cfbd6}{x}}[k]>=10.2/V.\mbox{\hyperlink{structvars___p_d_e__def_a1e505bcce58a33ce46bbfc2544fd6e5d}{cosm}}-\/>\mbox{\hyperlink{class_cosmos_a9decddf1ac95a2dca39b7ef0ffcb93a1}{Get\_T\_CMB\_eV}}(z))\ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{00197\ }
+\DoxyCodeLine{00198\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ x=V.\mbox{\hyperlink{struct_solution___data_adf8327abeaff78d8a735ba26796cfbd6}{x}}[k];}
+\DoxyCodeLine{00199\ \ \ \ \ \ \ \ \ Di[k]+=\ Ainj\ *\ eps\_soft\ *\ exp(-\/x/xav)/pow(x,\ gamma)/\mbox{\hyperlink{_o_d_e__solver_8_recfast_8cpp_a5cbc2cf8b459975743d22bd8718667e3}{norm}};}
+\DoxyCodeLine{00200\ \ \ \ \ \}}
+\DoxyCodeLine{00201\ }
+\DoxyCodeLine{00202\ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00203\ \}}
+\DoxyCodeLine{00204\ }
+\DoxyCodeLine{00205\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00206\ \textcolor{comment}{//\ Heating\ terms\ for\ soft\ emission\ +\ high\ energy\ spectrum}}
+\DoxyCodeLine{00207\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00208\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{define___p_d_e__photon__injection__decay_8cpp_ae8388dd70061408c14a08a80932cd5c2}{compute\_soft\_photon\_heating\_term\_Drho\_rho\_g\_dt\_tot}}(\textcolor{keywordtype}{double}\ z,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structvars___p_d_e__def}{vars\_PDE\_def}}\ \&V)}
+\DoxyCodeLine{00209\ \{}
+\DoxyCodeLine{00210\ \ \ \ \ \mbox{\hyperlink{class_soft___photon___injection__pars}{Soft\_Photon\_Injection\_pars}}\ SEpars=V.\mbox{\hyperlink{structvars___p_d_e__def_a3ac3bed783f7d39350409d25b98e2ccb}{inputs}}.\mbox{\hyperlink{structinputs__def___p_d_e_a079d39de85a0ef7135f07922bed2ee55}{initial}}.\mbox{\hyperlink{structinitial__def___p_d_e__vars_aae8ea58398eeb57c8d20c1dabe71bd29}{SEpars}};}
+\DoxyCodeLine{00211\ \ \ \ \ \textcolor{keywordtype}{double}\ xav\ =\ SEpars.\mbox{\hyperlink{class_soft___photon___injection__pars_a6c2253d4e64f228f9c150fa441dc79ca}{xinj}}/(1.0+z);}
+\DoxyCodeLine{00212\ \ \ \ \ \textcolor{keywordtype}{double}\ finj\ =\ SEpars.\mbox{\hyperlink{class_soft___photon___injection__pars_a0e42374f96eb0181b7c9a1e544c09c81}{finj\_E}};}
+\DoxyCodeLine{00213\ }
+\DoxyCodeLine{00214\ \ \ \ \ \textcolor{comment}{//\ analytic\ integral\ Drho/rho}}
+\DoxyCodeLine{00215\ \ \ \ \ \textcolor{keywordflow}{return}\ finj\ *\ xav\ *\ SEpars.\mbox{\hyperlink{class_soft___photon___injection__pars_abb996723bbb589f41665025187f76521}{fz\_func}}(z,\ V.\mbox{\hyperlink{structvars___p_d_e__def_aa908bb50d860dd6fa2d71567591c0d13}{t\_dec}});}
+\DoxyCodeLine{00216\ \}}
+\DoxyCodeLine{00217\ }
+\DoxyCodeLine{00218\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00219\ \textcolor{comment}{//\ heating\ from\ outside\ of\ the\ domain\ [but\ excluding\ the\ heating\ at\ >10.2eV\ at\ z<zion]}}
+\DoxyCodeLine{00220\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00221\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{define___p_d_e__photon__injection__decay_8cpp_a4ec65328b6734b2c64288ca434221571}{compute\_soft\_photon\_heating\_term\_Drho\_rho\_g\_dt}}(\textcolor{keywordtype}{double}\ z,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structvars___p_d_e__def}{vars\_PDE\_def}}\ \&V)}
+\DoxyCodeLine{00222\ \{}
+\DoxyCodeLine{00223\ \ \ \ \ \textcolor{keywordtype}{double}\ Drho\_rho\_g\_dt\_tot=\mbox{\hyperlink{define___p_d_e__photon__injection__decay_8cpp_ae8388dd70061408c14a08a80932cd5c2}{compute\_soft\_photon\_heating\_term\_Drho\_rho\_g\_dt\_tot}}(z,\ V);}
+\DoxyCodeLine{00224\ \ \ \ \ }
+\DoxyCodeLine{00225\ \ \ \ \ \textcolor{comment}{//\ this\ is\ call\ without\ any\ setup\ yet\ -\/-\/>\ full\ heating\ requested}}
+\DoxyCodeLine{00226\ \ \ \ \ \textcolor{keywordflow}{if}(V.\mbox{\hyperlink{struct_solution___data_adf8327abeaff78d8a735ba26796cfbd6}{x}}.size()==0)\ \textcolor{keywordflow}{return}\ Drho\_rho\_g\_dt\_tot;}
+\DoxyCodeLine{00227\ \ \ \ \ }
+\DoxyCodeLine{00228\ \ \ \ \ \mbox{\hyperlink{class_soft___photon___injection__pars}{Soft\_Photon\_Injection\_pars}}\ SEpars=V.\mbox{\hyperlink{structvars___p_d_e__def_a3ac3bed783f7d39350409d25b98e2ccb}{inputs}}.\mbox{\hyperlink{structinputs__def___p_d_e_a079d39de85a0ef7135f07922bed2ee55}{initial}}.\mbox{\hyperlink{structinitial__def___p_d_e__vars_aae8ea58398eeb57c8d20c1dabe71bd29}{SEpars}};}
+\DoxyCodeLine{00229\ \ \ \ \ \textcolor{keywordtype}{double}\ xav\ =\ SEpars.\mbox{\hyperlink{class_soft___photon___injection__pars_a6c2253d4e64f228f9c150fa441dc79ca}{xinj}}/(1.0+z);}
+\DoxyCodeLine{00230\ \ \ \ \ \textcolor{keywordtype}{double}\ eps\_soft\ =\ SEpars.\mbox{\hyperlink{class_soft___photon___injection__pars_a5e2b33b3bc22c4301febdc1a122c8d7b}{eps\_soft}};}
+\DoxyCodeLine{00231\ \ \ \ \ \textcolor{keywordtype}{double}\ gamma\ =\ SEpars.\mbox{\hyperlink{class_soft___photon___injection__pars_ab46eb3d7ce2cf3279bf1362b31a8b7df}{gamma}};}
+\DoxyCodeLine{00232\ \ \ \ \ \textcolor{keywordtype}{double}\ TCMB\_eV\ =\ V.\mbox{\hyperlink{structvars___p_d_e__def_a1e505bcce58a33ce46bbfc2544fd6e5d}{cosm}}-\/>\mbox{\hyperlink{class_cosmos_a9decddf1ac95a2dca39b7ef0ffcb93a1}{Get\_T\_CMB\_eV}}(z);}
+\DoxyCodeLine{00233\ \ \ \ \ \textcolor{keywordtype}{double}\ xLya=10.2/TCMB\_eV,\ \mbox{\hyperlink{main___source__term_8cpp_a30554afc6599846bcd01cbf986d0998a}{xmax}}=V.\mbox{\hyperlink{struct_solution___data_adf8327abeaff78d8a735ba26796cfbd6}{x}}.back();}
+\DoxyCodeLine{00234\ \ \ \ \ \textcolor{keywordtype}{double}\ frac\_hard=0.0,\ frac\_soft=0.0;}
+\DoxyCodeLine{00235\ }
+\DoxyCodeLine{00236\ \ \ \ \ \textcolor{comment}{//-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{00237\ \ \ \ \ \textcolor{comment}{//\ analytic\ integral\ Drho/rho\ hard\ line\ part}}
+\DoxyCodeLine{00238\ \ \ \ \ \textcolor{comment}{//-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{00239\ \ \ \ \ \textcolor{keywordflow}{if}(z<=SEpars.zion\ \&\&\ xav>=xLya)\ frac\_hard\ =\ 0.0;}
+\DoxyCodeLine{00240\ \ \ \ \ \textcolor{keywordflow}{else}\ frac\_hard\ =\ 1.0-\/eps\_soft;}
+\DoxyCodeLine{00241\ \ \ \ \ }
+\DoxyCodeLine{00242\ \ \ \ \ \textcolor{comment}{//-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{00243\ \ \ \ \ \textcolor{comment}{//\ always\ add\ correction\ from\ low\ frequency\ tail\ at\ x\ <\ xmin\ <<\ xLya}}
+\DoxyCodeLine{00244\ \ \ \ \ \textcolor{comment}{//-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{00245\ \ \ \ \ \textcolor{keywordflow}{if}(V.\mbox{\hyperlink{structvars___p_d_e__def_aa98b1ddcdcb1daaf7ac82362ff417d8f}{runflags}}.\mbox{\hyperlink{structdefine___p_d_e__runflags_a71af456e67f6b3ea4739ed0bfa8792cd}{include\_H\_DCBR}})}
+\DoxyCodeLine{00246\ \ \ \ \ \ \ \ \ frac\_soft+=\ 1.0-\/\mbox{\hyperlink{routines_8cpp_ae227a00e902dba785964f66db054b3b0}{Gamma\_JC}}(4.0-\/gamma,\ V.\mbox{\hyperlink{struct_solution___data_adf8327abeaff78d8a735ba26796cfbd6}{x}}[0]/xav)/SEpars.\mbox{\hyperlink{class_soft___photon___injection__pars_a167dea33567b0a73b157b9b8ed16af17}{Gamma\_norm}};}
+\DoxyCodeLine{00247\ }
+\DoxyCodeLine{00248\ \ \ \ \ \textcolor{comment}{//-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{00249\ \ \ \ \ \textcolor{comment}{//\ treatment\ of\ part\ xmax\ <\ x\ <\ xLya}}
+\DoxyCodeLine{00250\ \ \ \ \ \textcolor{comment}{//-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{00251\ \ \ \ \ \textcolor{keywordflow}{if}(SEpars.\mbox{\hyperlink{class_soft___photon___injection__pars_a1f34fbe0031cf611f73bb8daca886dff}{zlow}}\ <\ z\ \&\&\ \mbox{\hyperlink{main___source__term_8cpp_a30554afc6599846bcd01cbf986d0998a}{xmax}}<xLya)}
+\DoxyCodeLine{00252\ \ \ \ \ \ \ \ \ frac\_soft+=\ (\ \mbox{\hyperlink{routines_8cpp_ae227a00e902dba785964f66db054b3b0}{Gamma\_JC}}(4.0-\/gamma,\ \mbox{\hyperlink{main___source__term_8cpp_a30554afc6599846bcd01cbf986d0998a}{xmax}}/xav)}
+\DoxyCodeLine{00253\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ -\/\mbox{\hyperlink{routines_8cpp_ae227a00e902dba785964f66db054b3b0}{Gamma\_JC}}(4.0-\/gamma,\ xLya/xav)\ )/SEpars.\mbox{\hyperlink{class_soft___photon___injection__pars_a167dea33567b0a73b157b9b8ed16af17}{Gamma\_norm}};}
+\DoxyCodeLine{00254\ \ \ \ \ }
+\DoxyCodeLine{00255\ \ \ \ \ \textcolor{comment}{//-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{00256\ \ \ \ \ \textcolor{comment}{//\ treatment\ of\ part\ x\ >\ xLya\ [for\ ion\_exc\_heat=1,\ hnu\ >\ 10.2\ eV\ is\ neglected\ here]}}
+\DoxyCodeLine{00257\ \ \ \ \ \textcolor{comment}{//-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{00258\ \ \ \ \ \textcolor{keywordflow}{if}(z>SEpars.\mbox{\hyperlink{class_soft___photon___injection__pars_a6e1f742e5c1f888838ba4940cbc17873}{zion}})}
+\DoxyCodeLine{00259\ \ \ \ \ \textcolor{comment}{//\ BUG\ FIXED\ [JC,\ 14.03.2024]\ -\/-\/>\ some\ double-\/counting\ of\ energy}}
+\DoxyCodeLine{00260\ \ \ \ \ \textcolor{comment}{//\ \ \ \ frac\_soft+=\ Gamma\_JC(4.0-\/gamma,\ xLya/xav)/SEpars.Gamma\_norm;}}
+\DoxyCodeLine{00261\ \ \ \ \ \ \ \ \ frac\_soft+=\ \mbox{\hyperlink{routines_8cpp_ae227a00e902dba785964f66db054b3b0}{Gamma\_JC}}(4.0-\/gamma,\ \mbox{\hyperlink{routines_8cpp_a452d2724d2f82cc2c17f54b388232200}{max}}(\mbox{\hyperlink{main___source__term_8cpp_a30554afc6599846bcd01cbf986d0998a}{xmax}},\ xLya)/xav)/SEpars.\mbox{\hyperlink{class_soft___photon___injection__pars_a167dea33567b0a73b157b9b8ed16af17}{Gamma\_norm}};}
+\DoxyCodeLine{00262\ }
+\DoxyCodeLine{00263\ \ \ \ \ frac\_soft*=eps\_soft;}
+\DoxyCodeLine{00264\ \ \ \ \ \textcolor{comment}{//-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{00265\ }
+\DoxyCodeLine{00266\ \ \ \ \ \textcolor{comment}{//if(frac\_soft>0.1)\ cout\ <<\ "{}\ soft\ heating\ correction:\ "{}\ <<\ frac\_soft\ <<\ endl;}}
+\DoxyCodeLine{00267\ \ \ \ \ }
+\DoxyCodeLine{00268\ \ \ \ \ \textcolor{comment}{//\ total\ heating}}
+\DoxyCodeLine{00269\ \ \ \ \ \textcolor{keywordflow}{return}\ Drho\_rho\_g\_dt\_tot\ *\ (frac\_hard+frac\_soft);}
+\DoxyCodeLine{00270\ \}}
+\DoxyCodeLine{00271\ }
+\DoxyCodeLine{00272\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00273\ \textcolor{comment}{//\ photons\ above\ 10.2\ eV}}
+\DoxyCodeLine{00274\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00275\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{define___p_d_e__photon__injection__decay_8cpp_af1579f921e2c126b623301811988d443}{compute\_soft\_photon\_heating\_term\_Drho\_rho\_g\_dz\_high}}(\textcolor{keywordtype}{double}\ z,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structvars___p_d_e__def}{vars\_PDE\_def}}\ \&V)}
+\DoxyCodeLine{00276\ \{}
+\DoxyCodeLine{00277\ \ \ \ \ \textcolor{keywordtype}{double}\ Drho\_rho\_g\_dt\_tot=\mbox{\hyperlink{define___p_d_e__photon__injection__decay_8cpp_ae8388dd70061408c14a08a80932cd5c2}{compute\_soft\_photon\_heating\_term\_Drho\_rho\_g\_dt\_tot}}(z,\ V);}
+\DoxyCodeLine{00278\ }
+\DoxyCodeLine{00279\ \ \ \ \ \mbox{\hyperlink{class_soft___photon___injection__pars}{Soft\_Photon\_Injection\_pars}}\ SEpars=V.\mbox{\hyperlink{structvars___p_d_e__def_a3ac3bed783f7d39350409d25b98e2ccb}{inputs}}.\mbox{\hyperlink{structinputs__def___p_d_e_a079d39de85a0ef7135f07922bed2ee55}{initial}}.\mbox{\hyperlink{structinitial__def___p_d_e__vars_aae8ea58398eeb57c8d20c1dabe71bd29}{SEpars}};}
+\DoxyCodeLine{00280\ \ \ \ \ \textcolor{keywordtype}{double}\ xav\ =\ SEpars.\mbox{\hyperlink{class_soft___photon___injection__pars_a6c2253d4e64f228f9c150fa441dc79ca}{xinj}}/(1.0+z);}
+\DoxyCodeLine{00281\ \ \ \ \ \textcolor{keywordtype}{double}\ eps\_soft\ =\ SEpars.\mbox{\hyperlink{class_soft___photon___injection__pars_a5e2b33b3bc22c4301febdc1a122c8d7b}{eps\_soft}};}
+\DoxyCodeLine{00282\ \ \ \ \ \textcolor{keywordtype}{double}\ gamma\ =\ SEpars.\mbox{\hyperlink{class_soft___photon___injection__pars_ab46eb3d7ce2cf3279bf1362b31a8b7df}{gamma}};}
+\DoxyCodeLine{00283\ \ \ \ \ \textcolor{keywordtype}{double}\ TCMB\_eV\ =\ V.\mbox{\hyperlink{structvars___p_d_e__def_a1e505bcce58a33ce46bbfc2544fd6e5d}{cosm}}-\/>\mbox{\hyperlink{class_cosmos_a9decddf1ac95a2dca39b7ef0ffcb93a1}{Get\_T\_CMB\_eV}}(z);}
+\DoxyCodeLine{00284\ \ \ \ \ \textcolor{keywordtype}{double}\ xLya=10.2/TCMB\_eV;}
+\DoxyCodeLine{00285\ \ \ \ \ \textcolor{keywordtype}{double}\ frac\_hard,\ frac\_soft;}
+\DoxyCodeLine{00286\ }
+\DoxyCodeLine{00287\ \ \ \ \ \textcolor{comment}{//-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{00288\ \ \ \ \ \textcolor{comment}{//\ analytic\ integral\ Drho/rho\ hard\ line\ part}}
+\DoxyCodeLine{00289\ \ \ \ \ \textcolor{comment}{//-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{00290\ \ \ \ \ \textcolor{keywordflow}{if}(z<=SEpars.zion\ \&\&\ xav>=xLya)\ frac\_hard\ =\ 1.0-\/eps\_soft;}
+\DoxyCodeLine{00291\ \ \ \ \ \textcolor{keywordflow}{else}\ frac\_hard\ =\ 0.0;}
+\DoxyCodeLine{00292\ \ \ \ \ }
+\DoxyCodeLine{00293\ \ \ \ \ \textcolor{comment}{//-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{00294\ \ \ \ \ \textcolor{comment}{//\ treatment\ of\ part\ x\ >=\ xLya\ [for\ ion\_exc\_heat=1\ only\ up\ to\ 10.2\ eV\ is\ integrated\ here]}}
+\DoxyCodeLine{00295\ \ \ \ \ \textcolor{comment}{//-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{00296\ \ \ \ \ \textcolor{keywordflow}{if}(z<=SEpars.\mbox{\hyperlink{class_soft___photon___injection__pars_a6e1f742e5c1f888838ba4940cbc17873}{zion}})\ frac\_soft\ =\ \mbox{\hyperlink{routines_8cpp_ae227a00e902dba785964f66db054b3b0}{Gamma\_JC}}(4.0-\/gamma,\ xLya/xav)/SEpars.\mbox{\hyperlink{class_soft___photon___injection__pars_a167dea33567b0a73b157b9b8ed16af17}{Gamma\_norm}};}
+\DoxyCodeLine{00297\ \ \ \ \ \textcolor{keywordflow}{else}\ frac\_soft\ =\ 0.0;}
+\DoxyCodeLine{00298\ \ \ \ \ }
+\DoxyCodeLine{00299\ \ \ \ \ frac\_soft*=eps\_soft;}
+\DoxyCodeLine{00300\ \ \ \ \ \textcolor{comment}{//-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{00301\ }
+\DoxyCodeLine{00302\ \ \ \ \ \textcolor{comment}{//\ total\ heating}}
+\DoxyCodeLine{00303\ \ \ \ \ \textcolor{keywordflow}{return}\ Drho\_rho\_g\_dt\_tot\ *\ (frac\_hard+frac\_soft)\ *\ V.\mbox{\hyperlink{structvars___p_d_e__def_a1e505bcce58a33ce46bbfc2544fd6e5d}{cosm}}-\/>\mbox{\hyperlink{class_cosmos_ac240d3f9af22deb2b49e835ac5a2bf1f}{dt\_dz}}(z);}
+\DoxyCodeLine{00304\ \}}
+\DoxyCodeLine{00305\ }
+\DoxyCodeLine{00306\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00307\ \textcolor{comment}{//}}
+\DoxyCodeLine{00308\ \textcolor{comment}{//\ some\ testing\ for\ DC\ emission\ from\ high\ frequency\ photons...\ [currently\ not\ used]}}
+\DoxyCodeLine{00309\ \textcolor{comment}{//}}
+\DoxyCodeLine{00310\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00311\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{define___p_d_e__photon__injection__decay_8cpp_a0045a9c930685b128c2788bdd28ccb1e}{add\_DC\_photon\_injection\_decaying\_particle}}(\textcolor{keywordtype}{double}\ z,\ \mbox{\hyperlink{structvars___p_d_e__def}{vars\_PDE\_def}}\ \&V,}
+\DoxyCodeLine{00312\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ vector<double>\ \&xi,}
+\DoxyCodeLine{00313\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ vector<double>\ \&Di)}
+\DoxyCodeLine{00314\ \{}
+\DoxyCodeLine{00315\ \ \ \ \ \textcolor{keywordtype}{double}\ kappa\_emission=V.\mbox{\hyperlink{structvars___p_d_e__def_a2cced95aeb1b05222f0f98af63c371ba}{dtau\_C\_dz}};}
+\DoxyCodeLine{00316\ }
+\DoxyCodeLine{00317\ \textcolor{preprocessor}{\#ifdef\ OPENMP\_ACTIVATED\_DEFPDE}}
+\DoxyCodeLine{00318\ \textcolor{preprocessor}{\#pragma\ omp\ parallel\ for\ default(shared)}}
+\DoxyCodeLine{00319\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00320\ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ k=0;\ k<(int)xi.size();\ k++)}
+\DoxyCodeLine{00321\ \ \ \ \ \{}
+\DoxyCodeLine{00322\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ x=xi[k];}
+\DoxyCodeLine{00323\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ xin=1.0e+4;}
+\DoxyCodeLine{00324\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ DN\_N=6.0e-\/5/xin/\mbox{\hyperlink{_definitions_8h_ad61213016d6f60267071f6345f34e585}{alpha\_rho\_pl}};}
+\DoxyCodeLine{00325\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ xh=xin/(1.0+xin*V.\mbox{\hyperlink{structvars___p_d_e__def_a261d34786a11abe42b238e272c0f6510}{yg}}),\ w=xh*V.\mbox{\hyperlink{structvars___p_d_e__def_a1052bfb78ccbdc9bed6209e7a082983f}{Th\_g}};}
+\DoxyCodeLine{00326\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ gDC=1.0/(1.0+21.0/5.0*w+84.0/25.0*w*w-\/2041.0/875.0*w*w*w+9663.0/4375.0*w*w*w*w);}
+\DoxyCodeLine{00327\ }
+\DoxyCodeLine{00328\ \ \ \ \ \ \ \ \ Di[k]+=kappa\_emission*\mbox{\hyperlink{physical__consts_8h_ac5e5c221ffc0f020f332f82a16bd7ac1}{const\_kappa\_dc}}*V.\mbox{\hyperlink{structvars___p_d_e__def_a1052bfb78ccbdc9bed6209e7a082983f}{Th\_g}}*V.\mbox{\hyperlink{structvars___p_d_e__def_a1052bfb78ccbdc9bed6209e7a082983f}{Th\_g}}*\mbox{\hyperlink{_definitions_8h_a8374739f3668603e50d0790bd69f3f43}{G21\_Int\_pl}}*pow(xh,\ 2)*gDC*DN\_N/pow(x,\ 3);}
+\DoxyCodeLine{00329\ \ \ \ \ \}}
+\DoxyCodeLine{00330\ }
+\DoxyCodeLine{00331\ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00332\ \}}
+\DoxyCodeLine{00333\ }
+\DoxyCodeLine{00334\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00335\ \textcolor{comment}{//==================================================================================================}}
+
+\end{DoxyCode}

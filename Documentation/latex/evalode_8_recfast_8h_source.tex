@@ -1,0 +1,59 @@
+\doxysection{evalode.\+Recfast.\+h}
+\hypertarget{evalode_8_recfast_8h_source}{}\label{evalode_8_recfast_8h_source}\index{Tools/Cosmology/Recfast++/include/evalode.Recfast.h@{Tools/Cosmology/Recfast++/include/evalode.Recfast.h}}
+\mbox{\hyperlink{evalode_8_recfast_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//\ Author:\ Jens\ Chluba\ \&\ Luke\ Hart}}
+\DoxyCodeLine{00003\ \textcolor{comment}{//\ First\ implementation:\ Oct\ 2010}}
+\DoxyCodeLine{00004\ \textcolor{comment}{//\ CITA,\ University\ of\ Toronto}}
+\DoxyCodeLine{00005\ \textcolor{comment}{//\ All\ rights\ reserved.}}
+\DoxyCodeLine{00006\ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00007\ \textcolor{comment}{//\ August\ \ 2018:\ added\ simple\ Reionization\ module}}
+\DoxyCodeLine{00008\ \textcolor{comment}{//\ May\ \ \ \ \ 2018:\ A2s1s\ control\ now\ as\ parameter\ that\ is\ passed\ on\ [JC]}}
+\DoxyCodeLine{00009\ \textcolor{comment}{//\ April\ \ \ 2018:\ restructured\ code\ variables\ and\ functions}}
+\DoxyCodeLine{00010\ \textcolor{comment}{//\ March\ \ \ 2017:\ added\ control\ over\ photoionization\ evaluation\ [JC]}}
+\DoxyCodeLine{00011\ \textcolor{comment}{//\ Oct-\/Dec\ 2016:\ added\ effects\ for\ variations\ of\ alpha\ and\ me/mp}}
+\DoxyCodeLine{00012\ \textcolor{comment}{//\ Oct\ 11\ \ 2014:\ added\ switch\ that\ allows\ to\ change\ T=TR\ instead\ of\ T=TM\ for\ beta\_ion}}
+\DoxyCodeLine{00013\ \textcolor{comment}{//\ Oct\ 10\ \ 2014:\ added\ heating\ by\ magnetic\ fields}}
+\DoxyCodeLine{00014\ }
+\DoxyCodeLine{00015\ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00016\ \textcolor{comment}{//\ This\ module\ contains\ the\ evaluation\ of\ the\ RECFAST\ ODE-\/system.\ The\ code\ was\ initially}}
+\DoxyCodeLine{00017\ \textcolor{comment}{//\ based\ on\ the\ C-\/version\ for\ RECFAST\ from\ Seager\ 1999}}
+\DoxyCodeLine{00018\ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00019\ }
+\DoxyCodeLine{00020\ \textcolor{preprocessor}{\#ifndef\ EVALODE\_H}}
+\DoxyCodeLine{00021\ \textcolor{preprocessor}{\#define\ EVALODE\_H}}
+\DoxyCodeLine{00022\ }
+\DoxyCodeLine{00023\ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00024\ \textcolor{comment}{//\ Set\ variables\ of\ evalode\ and\ access\ them}}
+\DoxyCodeLine{00025\ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00026\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{evalode_8_recfast_8h_a76524414c9c69f32c9dc2f318a0c37b6}{Set\_evalode\_Vars}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{struct_rec_pars}{RecPars}}\ \&RecInputs);}
+\DoxyCodeLine{00027\ \textcolor{keyword}{const}\ \mbox{\hyperlink{struct_rec_pars}{RecPars}}\&\ \mbox{\hyperlink{evalode_8_recfast_8h_a71d49be54e60182c3e15a6e0a683c0b6}{Get\_evalode\_Vars}}();}
+\DoxyCodeLine{00028\ }
+\DoxyCodeLine{00029\ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00030\ \textcolor{comment}{//\ evaluation\ of\ Recfast-\/system}}
+\DoxyCodeLine{00031\ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00032\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{evalode_8_recfast_8h_a5673c337a321f9c25907867f0e5919bb}{evaluate\_Recfast\_System}}(\textcolor{keywordtype}{double}\ z,\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}}[],\ \textcolor{keywordtype}{double}\ fvec[],\ \textcolor{keywordtype}{int}\ n);}
+\DoxyCodeLine{00033\ }
+\DoxyCodeLine{00034\ \textcolor{comment}{//\ function\ calls\ without\ HeIII\ evolution}}
+\DoxyCodeLine{00035\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{evalode_8_recfast_8h_a136642693bb97eb6add76ed62cd8ebcd}{evaluate\_Recfast\_System\_HIHeIHeII}}(\textcolor{keywordtype}{double}\ z,\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}}[],\ \textcolor{keywordtype}{double}\ fvec[],\ \textcolor{keywordtype}{int}\ n);}
+\DoxyCodeLine{00036\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{evalode_8_recfast_8h_a136642693bb97eb6add76ed62cd8ebcd}{evaluate\_Recfast\_System\_HIHeIHeII}}(\textcolor{keywordtype}{double}\ z,\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}}[],\ \textcolor{keywordtype}{double}\ fvec[],\ \textcolor{keywordtype}{int}\ n,}
+\DoxyCodeLine{00037\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{struct_rec_pars}{RecPars}}\ \&RecInputs);}
+\DoxyCodeLine{00038\ }
+\DoxyCodeLine{00039\ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00040\ \textcolor{comment}{//\ wrapper\ for\ ODE-\/solver}}
+\DoxyCodeLine{00041\ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00042\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{evalode_8_recfast_8h_a51b347b3a58f07673a7f40bdd5ba9fe5}{fcn\_Recfast\_pp}}(\textcolor{keywordtype}{int}\ *neq,\ \textcolor{keywordtype}{double}\ *z,\ \textcolor{keywordtype}{double}\ *\mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}},\ \textcolor{keywordtype}{double}\ *f);}
+\DoxyCodeLine{00043\ }
+\DoxyCodeLine{00044\ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00045\ \textcolor{comment}{//\ wrapper\ for\ ODE-\/solver\ with\ rescaled\ derivative\ for\ Xe}}
+\DoxyCodeLine{00046\ \textcolor{comment}{//\ this\ is\ important\ to\ stitch\ the\ recfast\ solution\ to\ the\ output\ of\ the\ multi-\/level\ code}}
+\DoxyCodeLine{00047\ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00048\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{evalode_8_recfast_8h_aebf8ee8353b23d4da3af55e12861adcc}{set\_rescalings}}(\textcolor{keyword}{const}\ vector<double>\ \&ff);}
+\DoxyCodeLine{00049\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{evalode_8_recfast_8h_ae4b5618955090d738c7ba0972d17ba92}{fcn\_Recfast\_pp\_rescaled}}(\textcolor{keywordtype}{int}\ *neq,\ \textcolor{keywordtype}{double}\ *z,\ \textcolor{keywordtype}{double}\ *\mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}},\ \textcolor{keywordtype}{double}\ *f);}
+\DoxyCodeLine{00050\ }
+\DoxyCodeLine{00051\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00052\ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00053\ \textcolor{comment}{//========================================================================================}}
+
+\end{DoxyCode}

@@ -1,0 +1,62 @@
+\doxysection{Tools/\+CSpack/\+CSpack\+\_\+kernels.cpp File Reference}
+\hypertarget{_c_spack__kernels_8cpp}{}\label{_c_spack__kernels_8cpp}\index{Tools/CSpack/CSpack\_kernels.cpp@{Tools/CSpack/CSpack\_kernels.cpp}}
+{\ttfamily \#include "{}routines.\+h"{}}\newline
+{\ttfamily \#include "{}Patterson.\+h"{}}\newline
+{\ttfamily \#include "{}Compton\+\_\+\+Kernel.\+h"{}}\newline
+{\ttfamily \#include "{}CSpack.\+h"{}}\newline
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+struct \mbox{\hyperlink{struct_c_spack__kernels_1_1_integration__data}{CSpack\+\_\+kernels\+::\+Integration\+\_\+data}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Namespaces}
+\begin{DoxyCompactItemize}
+\item 
+namespace \mbox{\hyperlink{namespace_c_spack__kernels}{CSpack\+\_\+kernels}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+double \mbox{\hyperlink{_c_spack__kernels_8cpp_a71d9b5a0ffc0c9f12a074bb034b4bd09}{G\+\_\+func}} (double omega, double omega0, double p0, double om0star, double omstar, double kappa)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__kernels_a2208ad4c7c38621f9e8515573ba0c24e}{CSpack\+\_\+kernels\+::kernel\+\_\+exact}} (double omega0, double p0, double omega)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__kernels_a69d62aca725f7167a4496b108b6fc540}{CSpack\+\_\+kernels\+::kernel\+\_\+recoil}} (double omega0, double p0, double omega)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__kernels_ab2d84006cbf99dac72eb4a410d9403c1}{CSpack\+\_\+kernels\+::kernel\+\_\+doppler}} (double omega0, double p0, double omega)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__kernels_a9777952b16306acce1a67173e919988b}{CSpack\+\_\+kernels\+::kernel\+\_\+ur}} (double omega0, double p0, double omega)
+\item 
+\mbox{\hyperlink{namespace_c_spack__kernels_a2cfe8e911fe5ef9c2259a5b2e3e1f7e7}{kernel\+\_\+ptr}} \mbox{\hyperlink{namespace_c_spack__kernels_a1e5fa926f0fad32e28cc5c3695a6088e}{CSpack\+\_\+kernels\+::\+Get\+\_\+kernel\+\_\+pointer}} (string type, string calling\+\_\+func)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__kernels_a81a3dd385a4e0bab02ea58279ec24b7e}{CSpack\+\_\+kernels\+::kernel\+\_\+all}} (double omega0, double p0, double omega, string type)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__kernels_aa28194bf4023a374ed412f8f5c0dfaec}{CSpack\+\_\+kernels\+::lower\+\_\+limit}} (double omega0, double omega)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__kernels_a026f8ea28e1afc25d829cc578a8bad63}{CSpack\+\_\+kernels\+::lower\+\_\+limit\+\_\+dop}} (double omega0, double omega)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__kernels_a7c01ae4a97b0d673ff13379ecea3a7f3}{CSpack\+\_\+kernels\+::integrand\+\_\+p\+\_\+all}} (double lp, void \texorpdfstring{$\ast$}{*}q)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__kernels_aac99a56be52cbd620c664794f3813008}{CSpack\+\_\+kernels\+::thermal\+\_\+kernel\+\_\+all}} (double omega0, double omega, double theta, string type)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__kernels_a281bd9f16ee23c413ae3ebcf1b4f00c0}{CSpack\+\_\+kernels\+::thermal\+\_\+kernel\+\_\+exact}} (double omega0, double omega, double theta)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__kernels_a557ba9adff905f33cebc68e35ef4b52d}{CSpack\+\_\+kernels\+::thermal\+\_\+kernel\+\_\+recoil}} (double omega0, double omega, double theta)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__kernels_ae4d88f7d31ebd4a703be5485435db9db}{CSpack\+\_\+kernels\+::thermal\+\_\+kernel\+\_\+doppler}} (double omega0, double omega, double theta)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__kernels_ae065d57010115995a8a5d0d9fef888f3}{CSpack\+\_\+kernels\+::thermal\+\_\+kernel\+\_\+ur}} (double omega0, double omega, double theta)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__kernels_a183beb2d2eba528f029f4db5ad7fdc74}{CSpack\+\_\+kernels\+::thermal\+\_\+kernel\+\_\+\+SS\+\_\+K}} (double omega0, double omega, double theta)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__kernels_a571321ab32884873958a566c921907c3}{CSpack\+\_\+kernels\+::thermal\+\_\+kernel\+\_\+\+SS\+\_\+C}} (double omega0, double omega, double theta)
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{_c_spack__kernels_8cpp_a71d9b5a0ffc0c9f12a074bb034b4bd09}\label{_c_spack__kernels_8cpp_a71d9b5a0ffc0c9f12a074bb034b4bd09} 
+\index{CSpack\_kernels.cpp@{CSpack\_kernels.cpp}!G\_func@{G\_func}}
+\index{G\_func@{G\_func}!CSpack\_kernels.cpp@{CSpack\_kernels.cpp}}
+\doxysubsubsection{\texorpdfstring{G\_func()}{G\_func()}}
+{\footnotesize\ttfamily double G\+\_\+func (\begin{DoxyParamCaption}\item[{double}]{omega,  }\item[{double}]{omega0,  }\item[{double}]{p0,  }\item[{double}]{om0star,  }\item[{double}]{omstar,  }\item[{double}]{kappa }\end{DoxyParamCaption})}
+

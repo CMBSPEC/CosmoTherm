@@ -1,0 +1,172 @@
+\doxysection{Collapse fraction data Namespace Reference}
+\hypertarget{namespace_collapse_01fraction_01data}{}\label{namespace_collapse_01fraction_01data}\index{Collapse fraction data@{Collapse fraction data}}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\hyperlink{namespace_collapse_01fraction_01data_ad95c62be1ef20f373110900a8800448a}{Fcoll}} (z)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+float \mbox{\hyperlink{namespace_collapse_01fraction_01data_a3b51b96fda63b6d189aa2f6bf73ad434}{T\+\_\+\+CMB}} = 2.\+725
+\begin{DoxyCompactList}\small\item\em Setting cosmology \#. \end{DoxyCompactList}\item 
+float \mbox{\hyperlink{namespace_collapse_01fraction_01data_ab5ad6813ead00e450e517e7776a4f7a4}{Yp}} = 0.\+245
+\item 
+float \mbox{\hyperlink{namespace_collapse_01fraction_01data_a3c45bd3742e1c40cc65bc9d1e74ce6a4}{N\+\_\+eff}} = 3.\+046
+\item 
+float \mbox{\hyperlink{namespace_collapse_01fraction_01data_af0943527dacbb70e457bd98b4f2fdfa2}{Omega\+\_\+M}} = 0.\+315
+\item 
+float \mbox{\hyperlink{namespace_collapse_01fraction_01data_a07cdd3346435023b9c67ad06f0472765}{Omega\+\_\+b}} = 0.\+049
+\item 
+float \mbox{\hyperlink{namespace_collapse_01fraction_01data_acebf8bce55d0a688b0ae731109a05362}{Omega\+\_\+lambda}} = 0.\+685
+\item 
+float \mbox{\hyperlink{namespace_collapse_01fraction_01data_a43aae23d6a44bbbc231f54c108317ece}{h100}} = 0.\+674
+\item 
+float \mbox{\hyperlink{namespace_collapse_01fraction_01data_aa0a56c49751e49d9b243ec7f74fc189d}{sigma\+\_\+8}} = 0.\+811
+\item 
+float \mbox{\hyperlink{namespace_collapse_01fraction_01data_ab9a620d0096fe66c57b938784e817694}{n\+\_\+s}} = 0.\+965
+\item 
+dict \mbox{\hyperlink{namespace_collapse_01fraction_01data_af8a197add9effbebaf9c9dcb09fc90d2}{params}}
+\item 
+int \mbox{\hyperlink{namespace_collapse_01fraction_01data_a15378393324cfe8ce544dca0554b18ed}{T\+\_\+vir}} = 1e4
+\begin{DoxyCompactList}\small\item\em Calculating collapse fraction \#. \end{DoxyCompactList}\item 
+float \mbox{\hyperlink{namespace_collapse_01fraction_01data_af4f9b79f4996e3618437441e66287dc8}{mu}} = 1.\+22
+\item 
+list \mbox{\hyperlink{namespace_collapse_01fraction_01data_a3d0789e6c41a3b71db3e4d1295574148}{d\+Fcoll\+\_\+dz\+\_\+arr}} = \mbox{[}$\,$\mbox{]}
+\begin{DoxyCompactList}\small\item\em Calculating d\+Fcoll/dz \#. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{namespace_collapse_01fraction_01data_aba22170d89bb1c8521e0defdde9c3cd4}{z\+\_\+arr}} = np.\+linspace(0,101,1010, endpoint=False)
+\item 
+tuple \mbox{\hyperlink{namespace_collapse_01fraction_01data_a0d70d309637680f15d8aacb1e8da10cd}{d\+Fcoll\+\_\+dz}} = (\mbox{\hyperlink{namespace_collapse_01fraction_01data_ad95c62be1ef20f373110900a8800448a}{Fcoll}}(\mbox{\hyperlink{namespace_collapse_01fraction_01data_aba22170d89bb1c8521e0defdde9c3cd4}{z\+\_\+arr}}\mbox{[}i\mbox{]})-\/\mbox{\hyperlink{namespace_collapse_01fraction_01data_ad95c62be1ef20f373110900a8800448a}{Fcoll}}(\mbox{\hyperlink{namespace_collapse_01fraction_01data_aba22170d89bb1c8521e0defdde9c3cd4}{z\+\_\+arr}}\mbox{[}i-\/1\mbox{]}))/(\mbox{\hyperlink{namespace_collapse_01fraction_01data_aba22170d89bb1c8521e0defdde9c3cd4}{z\+\_\+arr}}\mbox{[}i\mbox{]}-\/\mbox{\hyperlink{namespace_collapse_01fraction_01data_aba22170d89bb1c8521e0defdde9c3cd4}{z\+\_\+arr}}\mbox{[}i-\/1\mbox{]})
+\item 
+list \mbox{\hyperlink{namespace_collapse_01fraction_01data_ae41ca65e07a27d4b3eee61c6ce1250f2}{arr\+\_\+to\+\_\+save}} = \mbox{[}$\,$\mbox{]}
+\begin{DoxyCompactList}\small\item\em Plotting d\+Fcoll/dz \#. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{namespace_collapse_01fraction_01data_ad95c62be1ef20f373110900a8800448a}\label{namespace_collapse_01fraction_01data_ad95c62be1ef20f373110900a8800448a} 
+\index{Collapse fraction data@{Collapse fraction data}!Fcoll@{Fcoll}}
+\index{Fcoll@{Fcoll}!Collapse fraction data@{Collapse fraction data}}
+\doxysubsubsection{\texorpdfstring{Fcoll()}{Fcoll()}}
+{\footnotesize\ttfamily Collapse fraction data.\+Fcoll (\begin{DoxyParamCaption}\item[{}]{z }\end{DoxyParamCaption})}
+
+
+
+\doxysubsection{Variable Documentation}
+\Hypertarget{namespace_collapse_01fraction_01data_ae41ca65e07a27d4b3eee61c6ce1250f2}\label{namespace_collapse_01fraction_01data_ae41ca65e07a27d4b3eee61c6ce1250f2} 
+\index{Collapse fraction data@{Collapse fraction data}!arr\_to\_save@{arr\_to\_save}}
+\index{arr\_to\_save@{arr\_to\_save}!Collapse fraction data@{Collapse fraction data}}
+\doxysubsubsection{\texorpdfstring{arr\_to\_save}{arr\_to\_save}}
+{\footnotesize\ttfamily list Collapse fraction data.\+arr\+\_\+to\+\_\+save = \mbox{[}$\,$\mbox{]}}
+
+
+
+Plotting d\+Fcoll/dz \#. 
+
+Saving data in a file with columns\+: z and d\+Fcoll/dz \# \Hypertarget{namespace_collapse_01fraction_01data_a0d70d309637680f15d8aacb1e8da10cd}\label{namespace_collapse_01fraction_01data_a0d70d309637680f15d8aacb1e8da10cd} 
+\index{Collapse fraction data@{Collapse fraction data}!dFcoll\_dz@{dFcoll\_dz}}
+\index{dFcoll\_dz@{dFcoll\_dz}!Collapse fraction data@{Collapse fraction data}}
+\doxysubsubsection{\texorpdfstring{dFcoll\_dz}{dFcoll\_dz}}
+{\footnotesize\ttfamily tuple Collapse fraction data.\+d\+Fcoll\+\_\+dz = (\mbox{\hyperlink{namespace_collapse_01fraction_01data_ad95c62be1ef20f373110900a8800448a}{Fcoll}}(\mbox{\hyperlink{namespace_collapse_01fraction_01data_aba22170d89bb1c8521e0defdde9c3cd4}{z\+\_\+arr}}\mbox{[}i\mbox{]})-\/\mbox{\hyperlink{namespace_collapse_01fraction_01data_ad95c62be1ef20f373110900a8800448a}{Fcoll}}(\mbox{\hyperlink{namespace_collapse_01fraction_01data_aba22170d89bb1c8521e0defdde9c3cd4}{z\+\_\+arr}}\mbox{[}i-\/1\mbox{]}))/(\mbox{\hyperlink{namespace_collapse_01fraction_01data_aba22170d89bb1c8521e0defdde9c3cd4}{z\+\_\+arr}}\mbox{[}i\mbox{]}-\/\mbox{\hyperlink{namespace_collapse_01fraction_01data_aba22170d89bb1c8521e0defdde9c3cd4}{z\+\_\+arr}}\mbox{[}i-\/1\mbox{]})}
+
+\Hypertarget{namespace_collapse_01fraction_01data_a3d0789e6c41a3b71db3e4d1295574148}\label{namespace_collapse_01fraction_01data_a3d0789e6c41a3b71db3e4d1295574148} 
+\index{Collapse fraction data@{Collapse fraction data}!dFcoll\_dz\_arr@{dFcoll\_dz\_arr}}
+\index{dFcoll\_dz\_arr@{dFcoll\_dz\_arr}!Collapse fraction data@{Collapse fraction data}}
+\doxysubsubsection{\texorpdfstring{dFcoll\_dz\_arr}{dFcoll\_dz\_arr}}
+{\footnotesize\ttfamily list Collapse fraction data.\+d\+Fcoll\+\_\+dz\+\_\+arr = \mbox{[}$\,$\mbox{]}}
+
+
+
+Calculating d\+Fcoll/dz \#. 
+
+\Hypertarget{namespace_collapse_01fraction_01data_a43aae23d6a44bbbc231f54c108317ece}\label{namespace_collapse_01fraction_01data_a43aae23d6a44bbbc231f54c108317ece} 
+\index{Collapse fraction data@{Collapse fraction data}!h100@{h100}}
+\index{h100@{h100}!Collapse fraction data@{Collapse fraction data}}
+\doxysubsubsection{\texorpdfstring{h100}{h100}}
+{\footnotesize\ttfamily float Collapse fraction data.\+h100 = 0.\+674}
+
+\Hypertarget{namespace_collapse_01fraction_01data_af4f9b79f4996e3618437441e66287dc8}\label{namespace_collapse_01fraction_01data_af4f9b79f4996e3618437441e66287dc8} 
+\index{Collapse fraction data@{Collapse fraction data}!mu@{mu}}
+\index{mu@{mu}!Collapse fraction data@{Collapse fraction data}}
+\doxysubsubsection{\texorpdfstring{mu}{mu}}
+{\footnotesize\ttfamily float Collapse fraction data.\+mu = 1.\+22}
+
+\Hypertarget{namespace_collapse_01fraction_01data_a3c45bd3742e1c40cc65bc9d1e74ce6a4}\label{namespace_collapse_01fraction_01data_a3c45bd3742e1c40cc65bc9d1e74ce6a4} 
+\index{Collapse fraction data@{Collapse fraction data}!N\_eff@{N\_eff}}
+\index{N\_eff@{N\_eff}!Collapse fraction data@{Collapse fraction data}}
+\doxysubsubsection{\texorpdfstring{N\_eff}{N\_eff}}
+{\footnotesize\ttfamily float Collapse fraction data.\+N\+\_\+eff = 3.\+046}
+
+\Hypertarget{namespace_collapse_01fraction_01data_ab9a620d0096fe66c57b938784e817694}\label{namespace_collapse_01fraction_01data_ab9a620d0096fe66c57b938784e817694} 
+\index{Collapse fraction data@{Collapse fraction data}!n\_s@{n\_s}}
+\index{n\_s@{n\_s}!Collapse fraction data@{Collapse fraction data}}
+\doxysubsubsection{\texorpdfstring{n\_s}{n\_s}}
+{\footnotesize\ttfamily float Collapse fraction data.\+n\+\_\+s = 0.\+965}
+
+\Hypertarget{namespace_collapse_01fraction_01data_a07cdd3346435023b9c67ad06f0472765}\label{namespace_collapse_01fraction_01data_a07cdd3346435023b9c67ad06f0472765} 
+\index{Collapse fraction data@{Collapse fraction data}!Omega\_b@{Omega\_b}}
+\index{Omega\_b@{Omega\_b}!Collapse fraction data@{Collapse fraction data}}
+\doxysubsubsection{\texorpdfstring{Omega\_b}{Omega\_b}}
+{\footnotesize\ttfamily float Collapse fraction data.\+Omega\+\_\+b = 0.\+049}
+
+\Hypertarget{namespace_collapse_01fraction_01data_acebf8bce55d0a688b0ae731109a05362}\label{namespace_collapse_01fraction_01data_acebf8bce55d0a688b0ae731109a05362} 
+\index{Collapse fraction data@{Collapse fraction data}!Omega\_lambda@{Omega\_lambda}}
+\index{Omega\_lambda@{Omega\_lambda}!Collapse fraction data@{Collapse fraction data}}
+\doxysubsubsection{\texorpdfstring{Omega\_lambda}{Omega\_lambda}}
+{\footnotesize\ttfamily float Collapse fraction data.\+Omega\+\_\+lambda = 0.\+685}
+
+\Hypertarget{namespace_collapse_01fraction_01data_af0943527dacbb70e457bd98b4f2fdfa2}\label{namespace_collapse_01fraction_01data_af0943527dacbb70e457bd98b4f2fdfa2} 
+\index{Collapse fraction data@{Collapse fraction data}!Omega\_M@{Omega\_M}}
+\index{Omega\_M@{Omega\_M}!Collapse fraction data@{Collapse fraction data}}
+\doxysubsubsection{\texorpdfstring{Omega\_M}{Omega\_M}}
+{\footnotesize\ttfamily float Collapse fraction data.\+Omega\+\_\+M = 0.\+315}
+
+\Hypertarget{namespace_collapse_01fraction_01data_af8a197add9effbebaf9c9dcb09fc90d2}\label{namespace_collapse_01fraction_01data_af8a197add9effbebaf9c9dcb09fc90d2} 
+\index{Collapse fraction data@{Collapse fraction data}!params@{params}}
+\index{params@{params}!Collapse fraction data@{Collapse fraction data}}
+\doxysubsubsection{\texorpdfstring{params}{params}}
+{\footnotesize\ttfamily dict Collapse fraction data.\+params}
+
+{\bfseries Initial value\+:}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ =\ \ \{\textcolor{stringliteral}{'flat'}:\ \textcolor{keyword}{True},\ \textcolor{stringliteral}{'Om0'}:\ Omega\_M,\ \textcolor{stringliteral}{'Ob0'}:\ Omega\_b,\ \textcolor{stringliteral}{'Ode0'}:\ Omega\_lambda,\ }
+\DoxyCodeLine{00002\ \ \ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{'H0'}:\ 100*h100,\ \textcolor{stringliteral}{'Tcmb0'}:\ T\_CMB,\ \textcolor{stringliteral}{'Neff'}:\ N\_eff,\ \textcolor{stringliteral}{'sigma8'}:\ sigma\_8,\ \textcolor{stringliteral}{'ns'}:\ n\_s\}}
+
+\end{DoxyCode}
+\Hypertarget{namespace_collapse_01fraction_01data_aa0a56c49751e49d9b243ec7f74fc189d}\label{namespace_collapse_01fraction_01data_aa0a56c49751e49d9b243ec7f74fc189d} 
+\index{Collapse fraction data@{Collapse fraction data}!sigma\_8@{sigma\_8}}
+\index{sigma\_8@{sigma\_8}!Collapse fraction data@{Collapse fraction data}}
+\doxysubsubsection{\texorpdfstring{sigma\_8}{sigma\_8}}
+{\footnotesize\ttfamily float Collapse fraction data.\+sigma\+\_\+8 = 0.\+811}
+
+\Hypertarget{namespace_collapse_01fraction_01data_a3b51b96fda63b6d189aa2f6bf73ad434}\label{namespace_collapse_01fraction_01data_a3b51b96fda63b6d189aa2f6bf73ad434} 
+\index{Collapse fraction data@{Collapse fraction data}!T\_CMB@{T\_CMB}}
+\index{T\_CMB@{T\_CMB}!Collapse fraction data@{Collapse fraction data}}
+\doxysubsubsection{\texorpdfstring{T\_CMB}{T\_CMB}}
+{\footnotesize\ttfamily float Collapse fraction data.\+T\+\_\+\+CMB = 2.\+725}
+
+
+
+Setting cosmology \#. 
+
+\Hypertarget{namespace_collapse_01fraction_01data_a15378393324cfe8ce544dca0554b18ed}\label{namespace_collapse_01fraction_01data_a15378393324cfe8ce544dca0554b18ed} 
+\index{Collapse fraction data@{Collapse fraction data}!T\_vir@{T\_vir}}
+\index{T\_vir@{T\_vir}!Collapse fraction data@{Collapse fraction data}}
+\doxysubsubsection{\texorpdfstring{T\_vir}{T\_vir}}
+{\footnotesize\ttfamily int Collapse fraction data.\+T\+\_\+vir = 1e4}
+
+
+
+Calculating collapse fraction \#. 
+
+\Hypertarget{namespace_collapse_01fraction_01data_ab5ad6813ead00e450e517e7776a4f7a4}\label{namespace_collapse_01fraction_01data_ab5ad6813ead00e450e517e7776a4f7a4} 
+\index{Collapse fraction data@{Collapse fraction data}!Yp@{Yp}}
+\index{Yp@{Yp}!Collapse fraction data@{Collapse fraction data}}
+\doxysubsubsection{\texorpdfstring{Yp}{Yp}}
+{\footnotesize\ttfamily float Collapse fraction data.\+Yp = 0.\+245}
+
+\Hypertarget{namespace_collapse_01fraction_01data_aba22170d89bb1c8521e0defdde9c3cd4}\label{namespace_collapse_01fraction_01data_aba22170d89bb1c8521e0defdde9c3cd4} 
+\index{Collapse fraction data@{Collapse fraction data}!z\_arr@{z\_arr}}
+\index{z\_arr@{z\_arr}!Collapse fraction data@{Collapse fraction data}}
+\doxysubsubsection{\texorpdfstring{z\_arr}{z\_arr}}
+{\footnotesize\ttfamily Collapse fraction data.\+z\+\_\+arr = np.\+linspace(0,101,1010, endpoint=False)}
+

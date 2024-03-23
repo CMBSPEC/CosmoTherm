@@ -1,0 +1,160 @@
+\doxysection{Thermalization\+\_\+\+Module/\+Solve\+\_\+\+PDE\+\_\+\+Plugins/\+Solve\+\_\+\+PDE\+\_\+\+Xi.cpp File Reference}
+\hypertarget{_solve___p_d_e___xi_8cpp}{}\label{_solve___p_d_e___xi_8cpp}\index{Thermalization\_Module/Solve\_PDE\_Plugins/Solve\_PDE\_Xi.cpp@{Thermalization\_Module/Solve\_PDE\_Plugins/Solve\_PDE\_Xi.cpp}}
+{\ttfamily \#include "{}evalode.\+Recfast.\+h"{}}\newline
+{\ttfamily \#include "{}Collisional\+\_\+cross\+\_\+sections.\+h"{}}\newline
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+struct \mbox{\hyperlink{struct_saved___solution___info___xi}{Saved\+\_\+\+Solution\+\_\+\+Info\+\_\+\+Xi}}
+\item 
+struct \mbox{\hyperlink{struct_saved___solution___info___p_d_e}{Saved\+\_\+\+Solution\+\_\+\+Info\+\_\+\+PDE}}
+\item 
+struct \mbox{\hyperlink{structdefine___o_d_e___xi___info}{define\+\_\+\+ODE\+\_\+\+Xi\+\_\+\+Info}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Namespaces}
+\begin{DoxyCompactItemize}
+\item 
+namespace \mbox{\hyperlink{namespaceadd___lyc__absorption__functions}{add\+\_\+\+Lyc\+\_\+absorption\+\_\+functions}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+double \mbox{\hyperlink{namespaceadd___lyc__absorption__functions_ad6686cc389fa6561af5791a59f765a90}{add\+\_\+\+Lyc\+\_\+absorption\+\_\+functions\+::g\+HI1s\+\_\+eq}} (double \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafa21f40778b7db9343a6ca75ec2c41ccce}{T}})
+\item 
+double \mbox{\hyperlink{namespaceadd___lyc__absorption__functions_a2061741a83bb5caf5b98b9f335c2d13a}{add\+\_\+\+Lyc\+\_\+absorption\+\_\+functions\+::g\+He\+I1s\+\_\+eq}} (double \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafa21f40778b7db9343a6ca75ec2c41ccce}{T}})
+\item 
+double \mbox{\hyperlink{namespaceadd___lyc__absorption__functions_a84eae19ebcb050bf74edf627fa47261c}{add\+\_\+\+Lyc\+\_\+absorption\+\_\+functions\+::g\+He\+II1s\+\_\+eq}} (double \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafa21f40778b7db9343a6ca75ec2c41ccce}{T}})
+\item 
+double \mbox{\hyperlink{namespaceadd___lyc__absorption__functions_a83fbf13471c08cf45c057fb31eff39c9}{add\+\_\+\+Lyc\+\_\+absorption\+\_\+functions\+::nu\+\_\+ion\+\_\+\+Lyc\+\_\+\+HI}} ()
+\item 
+double \mbox{\hyperlink{namespaceadd___lyc__absorption__functions_a054e719c9ff10b58fd84e18197e1c528}{add\+\_\+\+Lyc\+\_\+absorption\+\_\+functions\+::nu\+\_\+ion\+\_\+\+Lyc\+\_\+\+HeI}} ()
+\item 
+double \mbox{\hyperlink{namespaceadd___lyc__absorption__functions_aa0813dd4fca8ec3646ddd58234200bc1}{add\+\_\+\+Lyc\+\_\+absorption\+\_\+functions\+::nu\+\_\+ion\+\_\+\+Lyc\+\_\+\+He\+II}} ()
+\item 
+double \mbox{\hyperlink{namespaceadd___lyc__absorption__functions_a11ac83dc75b6b51ac93b183d5e0a044b}{add\+\_\+\+Lyc\+\_\+absorption\+\_\+functions\+::sigma\+\_\+\+Lyc\+\_\+\+HI\+\_\+nuc}} ()
+\item 
+double \mbox{\hyperlink{namespaceadd___lyc__absorption__functions_a4509ac81dc7bc461e28497a18ae940c8}{add\+\_\+\+Lyc\+\_\+absorption\+\_\+functions\+::sigma\+\_\+\+Lyc\+\_\+\+He\+I\+\_\+nuc}} ()
+\item 
+double \mbox{\hyperlink{namespaceadd___lyc__absorption__functions_a28a2f954684847a5e41cf6a945d97203}{add\+\_\+\+Lyc\+\_\+absorption\+\_\+functions\+::sigma\+\_\+\+Lyc\+\_\+\+He\+II\+\_\+nuc}} ()
+\item 
+void \mbox{\hyperlink{_solve___p_d_e___xi_8cpp_a6871fd5dba3a6611d1aadad2f53629a6}{add\+\_\+1s\+\_\+collisions}} (double z, double NH, double dt\+\_\+dz, double Ne, double Np, double Te, double NHI1s, double NHe\+I1s, double NHe\+II1s, double NHe\+III, double df\+Xi\+\_\+coll\mbox{[}$\,$\mbox{]})
+\item 
+void \mbox{\hyperlink{_solve___p_d_e___xi_8cpp_ade27f05a61bab0082b24989750e991b8}{define\+\_\+\+ODE\+\_\+\+Xi\+\_\+\+Recfast}} (double z, double XHI, double XHeI, double XHe\+II, double XHe\+III, double Te, double f\+\_\+\+Xi\mbox{[}$\,$\mbox{]})
+\item 
+void \mbox{\hyperlink{_solve___p_d_e___xi_8cpp_a24334ff930f9ccb864a32915cb2ad0f9}{define\+\_\+\+ODE\+\_\+\+Xi\+\_\+colls}} (double z, double XHI, double XHeI, double XHe\+II, double XHe\+III, double Te, double f\+\_\+\+Xi\mbox{[}$\,$\mbox{]})
+\item 
+void \mbox{\hyperlink{_solve___p_d_e___xi_8cpp_a9ba891beaf7ecf755697cf49ad72b2e2}{fcn\+\_\+\+ODE\+\_\+\+Xi}} (int \texorpdfstring{$\ast$}{*}neq, double \texorpdfstring{$\ast$}{*}z, double \texorpdfstring{$\ast$}{*}\mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}}, double \texorpdfstring{$\ast$}{*}f, int col)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e___xi_8cpp_a8660e55893719619f23f5a21b7fb4855}{fcn\+\_\+\+ODE\+\_\+\+Xi\+\_\+\+Recfast}} (int \texorpdfstring{$\ast$}{*}neq, double \texorpdfstring{$\ast$}{*}z, double \texorpdfstring{$\ast$}{*}\mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}}, double \texorpdfstring{$\ast$}{*}f, int col)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e___xi_8cpp_ab811f835ef20cc9f440b9fc943c841a7}{evolve\+\_\+\+Xi}} (double \mbox{\hyperlink{main___source__term_8cpp_a552a8f60fb915b242d7bf2d9591a876c}{zin}}, double zout, ofstream \&ofile)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e___xi_8cpp_a9bcdad8e1bc8b849b2d64f171165a107}{evolve\+\_\+\+Xi\+\_\+\+Recfast}} (double \mbox{\hyperlink{main___source__term_8cpp_a552a8f60fb915b242d7bf2d9591a876c}{zin}}, double zout, ofstream \&ofile)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\hyperlink{struct_saved___solution___info___xi}{Saved\+\_\+\+Solution\+\_\+\+Info\+\_\+\+Xi}} \mbox{\hyperlink{_solve___p_d_e___xi_8cpp_a240116d9aa4d0b55082c3d8d563b7d3b}{SSI\+\_\+\+Xi}}
+\item 
+\mbox{\hyperlink{struct_saved___solution___info___p_d_e}{Saved\+\_\+\+Solution\+\_\+\+Info\+\_\+\+PDE}} \mbox{\hyperlink{_solve___p_d_e___xi_8cpp_aed7f563308ff7e30fcfad7a4fbb5fb66}{SSI\+\_\+\+PDE}}
+\item 
+\mbox{\hyperlink{structdefine___o_d_e___xi___info}{define\+\_\+\+ODE\+\_\+\+Xi\+\_\+\+Info}} \mbox{\hyperlink{_solve___p_d_e___xi_8cpp_ad9b80b4a0a39418514e6282ede71bb73}{d\+ODE\+\_\+\+Xi}}
+\item 
+\mbox{\hyperlink{struct_o_d_e__solver___solution}{ODE\+\_\+solver\+\_\+\+Solution}} \mbox{\hyperlink{_solve___p_d_e___xi_8cpp_a670995c166447ed82b63e2bfebfe6ce7}{Sz\+\_\+\+Xi}}
+\item 
+ODE\+\_\+solver\+\_\+accuracies \mbox{\hyperlink{_solve___p_d_e___xi_8cpp_ad6a1f02f70f4107ca80795533f23393e}{tols\+\_\+\+Xi}}
+\item 
+\mbox{\hyperlink{struct_o_d_e___solver__data}{ODE\+\_\+\+Solver\+\_\+data}} \mbox{\hyperlink{_solve___p_d_e___xi_8cpp_a7518bcb073886dd115be54f8b101d991}{ODE\+\_\+\+SI\+\_\+\+Xi}}
+\item 
+ofstream \mbox{\hyperlink{_solve___p_d_e___xi_8cpp_a49e1a75acf4b4a29df2fe99c16253e38}{ofile\+\_\+\+Xi}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{_solve___p_d_e___xi_8cpp_a6871fd5dba3a6611d1aadad2f53629a6}\label{_solve___p_d_e___xi_8cpp_a6871fd5dba3a6611d1aadad2f53629a6} 
+\index{Solve\_PDE\_Xi.cpp@{Solve\_PDE\_Xi.cpp}!add\_1s\_collisions@{add\_1s\_collisions}}
+\index{add\_1s\_collisions@{add\_1s\_collisions}!Solve\_PDE\_Xi.cpp@{Solve\_PDE\_Xi.cpp}}
+\doxysubsubsection{\texorpdfstring{add\_1s\_collisions()}{add\_1s\_collisions()}}
+{\footnotesize\ttfamily void add\+\_\+1s\+\_\+collisions (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{double}]{NH,  }\item[{double}]{dt\+\_\+dz,  }\item[{double}]{Ne,  }\item[{double}]{Np,  }\item[{double}]{Te,  }\item[{double}]{NHI1s,  }\item[{double}]{NHe\+I1s,  }\item[{double}]{NHe\+II1s,  }\item[{double}]{NHe\+III,  }\item[{double}]{df\+Xi\+\_\+coll\mbox{[}$\,$\mbox{]} }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e___xi_8cpp_a24334ff930f9ccb864a32915cb2ad0f9}\label{_solve___p_d_e___xi_8cpp_a24334ff930f9ccb864a32915cb2ad0f9} 
+\index{Solve\_PDE\_Xi.cpp@{Solve\_PDE\_Xi.cpp}!define\_ODE\_Xi\_colls@{define\_ODE\_Xi\_colls}}
+\index{define\_ODE\_Xi\_colls@{define\_ODE\_Xi\_colls}!Solve\_PDE\_Xi.cpp@{Solve\_PDE\_Xi.cpp}}
+\doxysubsubsection{\texorpdfstring{define\_ODE\_Xi\_colls()}{define\_ODE\_Xi\_colls()}}
+{\footnotesize\ttfamily void define\+\_\+\+ODE\+\_\+\+Xi\+\_\+colls (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{double}]{XHI,  }\item[{double}]{XHeI,  }\item[{double}]{XHe\+II,  }\item[{double}]{XHe\+III,  }\item[{double}]{Te,  }\item[{double}]{f\+\_\+\+Xi\mbox{[}$\,$\mbox{]} }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e___xi_8cpp_ade27f05a61bab0082b24989750e991b8}\label{_solve___p_d_e___xi_8cpp_ade27f05a61bab0082b24989750e991b8} 
+\index{Solve\_PDE\_Xi.cpp@{Solve\_PDE\_Xi.cpp}!define\_ODE\_Xi\_Recfast@{define\_ODE\_Xi\_Recfast}}
+\index{define\_ODE\_Xi\_Recfast@{define\_ODE\_Xi\_Recfast}!Solve\_PDE\_Xi.cpp@{Solve\_PDE\_Xi.cpp}}
+\doxysubsubsection{\texorpdfstring{define\_ODE\_Xi\_Recfast()}{define\_ODE\_Xi\_Recfast()}}
+{\footnotesize\ttfamily void define\+\_\+\+ODE\+\_\+\+Xi\+\_\+\+Recfast (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{double}]{XHI,  }\item[{double}]{XHeI,  }\item[{double}]{XHe\+II,  }\item[{double}]{XHe\+III,  }\item[{double}]{Te,  }\item[{double}]{f\+\_\+\+Xi\mbox{[}$\,$\mbox{]} }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e___xi_8cpp_ab811f835ef20cc9f440b9fc943c841a7}\label{_solve___p_d_e___xi_8cpp_ab811f835ef20cc9f440b9fc943c841a7} 
+\index{Solve\_PDE\_Xi.cpp@{Solve\_PDE\_Xi.cpp}!evolve\_Xi@{evolve\_Xi}}
+\index{evolve\_Xi@{evolve\_Xi}!Solve\_PDE\_Xi.cpp@{Solve\_PDE\_Xi.cpp}}
+\doxysubsubsection{\texorpdfstring{evolve\_Xi()}{evolve\_Xi()}}
+{\footnotesize\ttfamily void evolve\+\_\+\+Xi (\begin{DoxyParamCaption}\item[{double}]{zin,  }\item[{double}]{zout,  }\item[{ofstream \&}]{ofile }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e___xi_8cpp_a9bcdad8e1bc8b849b2d64f171165a107}\label{_solve___p_d_e___xi_8cpp_a9bcdad8e1bc8b849b2d64f171165a107} 
+\index{Solve\_PDE\_Xi.cpp@{Solve\_PDE\_Xi.cpp}!evolve\_Xi\_Recfast@{evolve\_Xi\_Recfast}}
+\index{evolve\_Xi\_Recfast@{evolve\_Xi\_Recfast}!Solve\_PDE\_Xi.cpp@{Solve\_PDE\_Xi.cpp}}
+\doxysubsubsection{\texorpdfstring{evolve\_Xi\_Recfast()}{evolve\_Xi\_Recfast()}}
+{\footnotesize\ttfamily void evolve\+\_\+\+Xi\+\_\+\+Recfast (\begin{DoxyParamCaption}\item[{double}]{zin,  }\item[{double}]{zout,  }\item[{ofstream \&}]{ofile }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e___xi_8cpp_a9ba891beaf7ecf755697cf49ad72b2e2}\label{_solve___p_d_e___xi_8cpp_a9ba891beaf7ecf755697cf49ad72b2e2} 
+\index{Solve\_PDE\_Xi.cpp@{Solve\_PDE\_Xi.cpp}!fcn\_ODE\_Xi@{fcn\_ODE\_Xi}}
+\index{fcn\_ODE\_Xi@{fcn\_ODE\_Xi}!Solve\_PDE\_Xi.cpp@{Solve\_PDE\_Xi.cpp}}
+\doxysubsubsection{\texorpdfstring{fcn\_ODE\_Xi()}{fcn\_ODE\_Xi()}}
+{\footnotesize\ttfamily void fcn\+\_\+\+ODE\+\_\+\+Xi (\begin{DoxyParamCaption}\item[{int \texorpdfstring{$\ast$}{*}}]{neq,  }\item[{double \texorpdfstring{$\ast$}{*}}]{z,  }\item[{double \texorpdfstring{$\ast$}{*}}]{y,  }\item[{double \texorpdfstring{$\ast$}{*}}]{f,  }\item[{int}]{col }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e___xi_8cpp_a8660e55893719619f23f5a21b7fb4855}\label{_solve___p_d_e___xi_8cpp_a8660e55893719619f23f5a21b7fb4855} 
+\index{Solve\_PDE\_Xi.cpp@{Solve\_PDE\_Xi.cpp}!fcn\_ODE\_Xi\_Recfast@{fcn\_ODE\_Xi\_Recfast}}
+\index{fcn\_ODE\_Xi\_Recfast@{fcn\_ODE\_Xi\_Recfast}!Solve\_PDE\_Xi.cpp@{Solve\_PDE\_Xi.cpp}}
+\doxysubsubsection{\texorpdfstring{fcn\_ODE\_Xi\_Recfast()}{fcn\_ODE\_Xi\_Recfast()}}
+{\footnotesize\ttfamily void fcn\+\_\+\+ODE\+\_\+\+Xi\+\_\+\+Recfast (\begin{DoxyParamCaption}\item[{int \texorpdfstring{$\ast$}{*}}]{neq,  }\item[{double \texorpdfstring{$\ast$}{*}}]{z,  }\item[{double \texorpdfstring{$\ast$}{*}}]{y,  }\item[{double \texorpdfstring{$\ast$}{*}}]{f,  }\item[{int}]{col }\end{DoxyParamCaption})}
+
+
+
+\doxysubsection{Variable Documentation}
+\Hypertarget{_solve___p_d_e___xi_8cpp_ad9b80b4a0a39418514e6282ede71bb73}\label{_solve___p_d_e___xi_8cpp_ad9b80b4a0a39418514e6282ede71bb73} 
+\index{Solve\_PDE\_Xi.cpp@{Solve\_PDE\_Xi.cpp}!dODE\_Xi@{dODE\_Xi}}
+\index{dODE\_Xi@{dODE\_Xi}!Solve\_PDE\_Xi.cpp@{Solve\_PDE\_Xi.cpp}}
+\doxysubsubsection{\texorpdfstring{dODE\_Xi}{dODE\_Xi}}
+{\footnotesize\ttfamily \mbox{\hyperlink{structdefine___o_d_e___xi___info}{define\+\_\+\+ODE\+\_\+\+Xi\+\_\+\+Info}} d\+ODE\+\_\+\+Xi}
+
+\Hypertarget{_solve___p_d_e___xi_8cpp_a7518bcb073886dd115be54f8b101d991}\label{_solve___p_d_e___xi_8cpp_a7518bcb073886dd115be54f8b101d991} 
+\index{Solve\_PDE\_Xi.cpp@{Solve\_PDE\_Xi.cpp}!ODE\_SI\_Xi@{ODE\_SI\_Xi}}
+\index{ODE\_SI\_Xi@{ODE\_SI\_Xi}!Solve\_PDE\_Xi.cpp@{Solve\_PDE\_Xi.cpp}}
+\doxysubsubsection{\texorpdfstring{ODE\_SI\_Xi}{ODE\_SI\_Xi}}
+{\footnotesize\ttfamily \mbox{\hyperlink{struct_o_d_e___solver__data}{ODE\+\_\+\+Solver\+\_\+data}} ODE\+\_\+\+SI\+\_\+\+Xi}
+
+\Hypertarget{_solve___p_d_e___xi_8cpp_a49e1a75acf4b4a29df2fe99c16253e38}\label{_solve___p_d_e___xi_8cpp_a49e1a75acf4b4a29df2fe99c16253e38} 
+\index{Solve\_PDE\_Xi.cpp@{Solve\_PDE\_Xi.cpp}!ofile\_Xi@{ofile\_Xi}}
+\index{ofile\_Xi@{ofile\_Xi}!Solve\_PDE\_Xi.cpp@{Solve\_PDE\_Xi.cpp}}
+\doxysubsubsection{\texorpdfstring{ofile\_Xi}{ofile\_Xi}}
+{\footnotesize\ttfamily ofstream ofile\+\_\+\+Xi}
+
+\Hypertarget{_solve___p_d_e___xi_8cpp_aed7f563308ff7e30fcfad7a4fbb5fb66}\label{_solve___p_d_e___xi_8cpp_aed7f563308ff7e30fcfad7a4fbb5fb66} 
+\index{Solve\_PDE\_Xi.cpp@{Solve\_PDE\_Xi.cpp}!SSI\_PDE@{SSI\_PDE}}
+\index{SSI\_PDE@{SSI\_PDE}!Solve\_PDE\_Xi.cpp@{Solve\_PDE\_Xi.cpp}}
+\doxysubsubsection{\texorpdfstring{SSI\_PDE}{SSI\_PDE}}
+{\footnotesize\ttfamily \mbox{\hyperlink{struct_saved___solution___info___p_d_e}{Saved\+\_\+\+Solution\+\_\+\+Info\+\_\+\+PDE}} SSI\+\_\+\+PDE}
+
+\Hypertarget{_solve___p_d_e___xi_8cpp_a240116d9aa4d0b55082c3d8d563b7d3b}\label{_solve___p_d_e___xi_8cpp_a240116d9aa4d0b55082c3d8d563b7d3b} 
+\index{Solve\_PDE\_Xi.cpp@{Solve\_PDE\_Xi.cpp}!SSI\_Xi@{SSI\_Xi}}
+\index{SSI\_Xi@{SSI\_Xi}!Solve\_PDE\_Xi.cpp@{Solve\_PDE\_Xi.cpp}}
+\doxysubsubsection{\texorpdfstring{SSI\_Xi}{SSI\_Xi}}
+{\footnotesize\ttfamily \mbox{\hyperlink{struct_saved___solution___info___xi}{Saved\+\_\+\+Solution\+\_\+\+Info\+\_\+\+Xi}} SSI\+\_\+\+Xi}
+
+\Hypertarget{_solve___p_d_e___xi_8cpp_a670995c166447ed82b63e2bfebfe6ce7}\label{_solve___p_d_e___xi_8cpp_a670995c166447ed82b63e2bfebfe6ce7} 
+\index{Solve\_PDE\_Xi.cpp@{Solve\_PDE\_Xi.cpp}!Sz\_Xi@{Sz\_Xi}}
+\index{Sz\_Xi@{Sz\_Xi}!Solve\_PDE\_Xi.cpp@{Solve\_PDE\_Xi.cpp}}
+\doxysubsubsection{\texorpdfstring{Sz\_Xi}{Sz\_Xi}}
+{\footnotesize\ttfamily \mbox{\hyperlink{struct_o_d_e__solver___solution}{ODE\+\_\+solver\+\_\+\+Solution}} Sz\+\_\+\+Xi}
+
+\Hypertarget{_solve___p_d_e___xi_8cpp_ad6a1f02f70f4107ca80795533f23393e}\label{_solve___p_d_e___xi_8cpp_ad6a1f02f70f4107ca80795533f23393e} 
+\index{Solve\_PDE\_Xi.cpp@{Solve\_PDE\_Xi.cpp}!tols\_Xi@{tols\_Xi}}
+\index{tols\_Xi@{tols\_Xi}!Solve\_PDE\_Xi.cpp@{Solve\_PDE\_Xi.cpp}}
+\doxysubsubsection{\texorpdfstring{tols\_Xi}{tols\_Xi}}
+{\footnotesize\ttfamily ODE\+\_\+solver\+\_\+accuracies tols\+\_\+\+Xi}
+

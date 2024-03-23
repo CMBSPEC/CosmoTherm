@@ -1,0 +1,189 @@
+\doxysection{Tools/\+Integration/\+Chebyshev\+\_\+\+Int.cpp File Reference}
+\hypertarget{_chebyshev___int_8cpp}{}\label{_chebyshev___int_8cpp}\index{Tools/Integration/Chebyshev\_Int.cpp@{Tools/Integration/Chebyshev\_Int.cpp}}
+{\ttfamily \#include $<$iostream$>$}\newline
+{\ttfamily \#include $<$iomanip$>$}\newline
+{\ttfamily \#include $<$string$>$}\newline
+{\ttfamily \#include $<$fstream$>$}\newline
+{\ttfamily \#include $<$cmath$>$}\newline
+{\ttfamily \#include $<$complex$>$}\newline
+{\ttfamily \#include $<$vector$>$}\newline
+{\ttfamily \#include "{}Definitions.\+h"{}}\newline
+{\ttfamily \#include "{}Chebyshev\+\_\+\+Int.\+h"{}}\newline
+{\ttfamily \#include "{}routines.\+h"{}}\newline
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+struct \mbox{\hyperlink{struct_chebyshev__vars}{Chebyshev\+\_\+vars}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+double \mbox{\hyperlink{_chebyshev___int_8cpp_aad0a899f9f3d3f4eec28e35c5c87bee7}{Chebyshev\+\_\+test\+\_\+fcn}} (double x, void \texorpdfstring{$\ast$}{*}pars)
+\item 
+double \mbox{\hyperlink{_chebyshev___int_8cpp_a66d288c397ce7755b33a38d7e8bcc46c}{Chebyshev\+\_\+test\+\_\+fcn\+\_\+log}} (double lgx, void \texorpdfstring{$\ast$}{*}pars)
+\item 
+double \mbox{\hyperlink{_chebyshev___int_8cpp_a0c8bcd9477bb8072298abee580041706}{Chebyshev\+\_\+\+Int\+\_\+f1}} (double \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafa3c8f1f577a6dc06bbac22ea447afd50b}{mu}}, \mbox{\hyperlink{struct_chebyshev__vars}{Chebyshev\+\_\+vars}} \&v)
+\item 
+double \mbox{\hyperlink{_chebyshev___int_8cpp_af58d7efe8f12c59de17ead67ddfb2d68}{Chebyshev\+\_\+\+Int\+\_\+f2}} (double \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafa3c8f1f577a6dc06bbac22ea447afd50b}{mu}}, \mbox{\hyperlink{struct_chebyshev__vars}{Chebyshev\+\_\+vars}} \&v)
+\item 
+double \mbox{\hyperlink{_chebyshev___int_8cpp_a5666269fd08bd1ed7ca07c8c9330c299}{sum\+\_\+\+Chebyshev\+\_\+weights}} (int n, double theta\+\_\+k)
+\item 
+void \mbox{\hyperlink{_chebyshev___int_8cpp_a484521a3860c014b04eca2b7d020e519}{compute\+\_\+nested\+\_\+\+Chebyshev\+\_\+table}} (int p, vector$<$ vector$<$ double $>$ $>$ \&xi, vector$<$ vector$<$ double $>$ $>$ \&wi)
+\item 
+void \mbox{\hyperlink{_chebyshev___int_8cpp_af6aa3267be76deeace79e024e7133197}{compute\+\_\+integral\+\_\+function\+\_\+\+Chebyshev}} (int p, \mbox{\hyperlink{struct_chebyshev__vars}{Chebyshev\+\_\+vars}} \&v, vector$<$ double $>$ \&Chebyshev\+\_\+fvals, double(\texorpdfstring{$\ast$}{*}f)(double, \mbox{\hyperlink{struct_chebyshev__vars}{Chebyshev\+\_\+vars}} \&), int \texorpdfstring{$\ast$}{*}neval, double \texorpdfstring{$\ast$}{*}r)
+\item 
+int \mbox{\hyperlink{_chebyshev___int_8cpp_a38fc6a8e4706b8b155220caf4aae4290}{Integrate\+\_\+using\+\_\+\+Chebyshev}} (double a, double b, int pmax, double epsrel, double epsabs, \mbox{\hyperlink{struct_chebyshev__vars}{Chebyshev\+\_\+vars}} \&CV, int \texorpdfstring{$\ast$}{*}neval, double \texorpdfstring{$\ast$}{*}r, string mess)
+\item 
+int \mbox{\hyperlink{_chebyshev___int_8cpp_a9d08cf75a392330f100e992f679442b4}{Integrate\+\_\+using\+\_\+\+Chebyshev}} (double a, double b, int pmax, double epsrel, double epsabs, double(\texorpdfstring{$\ast$}{*}fptr)(double, void \texorpdfstring{$\ast$}{*}pars), void \texorpdfstring{$\ast$}{*}pars, int \texorpdfstring{$\ast$}{*}neval, double \texorpdfstring{$\ast$}{*}r, string mess)
+\item 
+int \mbox{\hyperlink{_chebyshev___int_8cpp_a1f6cfeb47a9acf225db302eecd3a7777}{Integrate\+\_\+using\+\_\+\+Chebyshev}} (double a, double b, double epsrel, double epsabs, double(\texorpdfstring{$\ast$}{*}fptr)(double, void \texorpdfstring{$\ast$}{*}pars), void \texorpdfstring{$\ast$}{*}pars, int \texorpdfstring{$\ast$}{*}neval, double \texorpdfstring{$\ast$}{*}r, string mess)
+\item 
+int \mbox{\hyperlink{_chebyshev___int_8cpp_a0c19ecc6d93823835be7d39a86cefaf7}{Integrate\+\_\+using\+\_\+\+Chebyshev}} (double a, double b, int pmax, double epsrel, double epsabs, double(\texorpdfstring{$\ast$}{*}fptr)(double, void \texorpdfstring{$\ast$}{*}pars), int \texorpdfstring{$\ast$}{*}neval, double \texorpdfstring{$\ast$}{*}r, string mess)
+\item 
+int \mbox{\hyperlink{_chebyshev___int_8cpp_ab2916dbe008c9c8db16c341c5f4112c6}{Integrate\+\_\+using\+\_\+\+Chebyshev}} (double a, double b, double epsrel, double epsabs, double(\texorpdfstring{$\ast$}{*}fptr)(double, void \texorpdfstring{$\ast$}{*}pars), int \texorpdfstring{$\ast$}{*}neval, double \texorpdfstring{$\ast$}{*}r, string mess)
+\item 
+int \mbox{\hyperlink{_chebyshev___int_8cpp_aba32679bc948f42abe48d54d48e490f7}{Integrate\+\_\+using\+\_\+\+Chebyshev}} (double a, double b, int pmax, double epsrel, double epsabs, double(\texorpdfstring{$\ast$}{*}fptr)(double), int \texorpdfstring{$\ast$}{*}neval, double \texorpdfstring{$\ast$}{*}r, string mess)
+\item 
+int \mbox{\hyperlink{_chebyshev___int_8cpp_a371dd1d7635fc1dd6db0c2a39793043f}{Integrate\+\_\+using\+\_\+\+Chebyshev}} (double a, double b, double epsrel, double epsabs, double(\texorpdfstring{$\ast$}{*}fptr)(double), int \texorpdfstring{$\ast$}{*}neval, double \texorpdfstring{$\ast$}{*}r, string mess)
+\item 
+int \mbox{\hyperlink{_chebyshev___int_8cpp_aae03d9db829c109217b1603b7e15bd97}{Integrate\+\_\+using\+\_\+\+Chebyshev}} (double a, double x0, double b, double epsrel, double epsabs, \mbox{\hyperlink{struct_chebyshev__vars}{Chebyshev\+\_\+vars}} \&CV, int \texorpdfstring{$\ast$}{*}neval, double \texorpdfstring{$\ast$}{*}r, string mess)
+\item 
+int \mbox{\hyperlink{_chebyshev___int_8cpp_a5b738a992304af2126fdbf46048a477b}{Integrate\+\_\+using\+\_\+\+Chebyshev}} (double a, double x0, double b, double epsrel, double epsabs, double(\texorpdfstring{$\ast$}{*}fptr)(double, void \texorpdfstring{$\ast$}{*}pars), void \texorpdfstring{$\ast$}{*}pars, int \texorpdfstring{$\ast$}{*}neval, double \texorpdfstring{$\ast$}{*}r, string mess)
+\item 
+int \mbox{\hyperlink{_chebyshev___int_8cpp_a7ddd91c504b0af95baac2ce1ec989640}{Integrate\+\_\+using\+\_\+\+Chebyshev}} (double a, double x0, double b, double epsrel, double epsabs, double(\texorpdfstring{$\ast$}{*}fptr)(double, void \texorpdfstring{$\ast$}{*}pars), int \texorpdfstring{$\ast$}{*}neval, double \texorpdfstring{$\ast$}{*}r, string mess)
+\item 
+int \mbox{\hyperlink{_chebyshev___int_8cpp_a308807d30adbfa72d41e9083cfbd26fc}{Integrate\+\_\+using\+\_\+\+Chebyshev}} (double a, double x0, double b, double epsrel, double epsabs, double(\texorpdfstring{$\ast$}{*}fptr)(double), int \texorpdfstring{$\ast$}{*}neval, double \texorpdfstring{$\ast$}{*}r, string mess)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+vector$<$ vector$<$ double $>$ $>$ \mbox{\hyperlink{_chebyshev___int_8cpp_aefb29de31291f293da332e53f22c3ae5}{Chebyshev\+\_\+xi}}
+\item 
+vector$<$ vector$<$ double $>$ $>$ \mbox{\hyperlink{_chebyshev___int_8cpp_ac1591bf6689025eb98a805db1e7babdf}{Chebyshev\+\_\+wi}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{_chebyshev___int_8cpp_a0c8bcd9477bb8072298abee580041706}\label{_chebyshev___int_8cpp_a0c8bcd9477bb8072298abee580041706} 
+\index{Chebyshev\_Int.cpp@{Chebyshev\_Int.cpp}!Chebyshev\_Int\_f1@{Chebyshev\_Int\_f1}}
+\index{Chebyshev\_Int\_f1@{Chebyshev\_Int\_f1}!Chebyshev\_Int.cpp@{Chebyshev\_Int.cpp}}
+\doxysubsubsection{\texorpdfstring{Chebyshev\_Int\_f1()}{Chebyshev\_Int\_f1()}}
+{\footnotesize\ttfamily double Chebyshev\+\_\+\+Int\+\_\+f1 (\begin{DoxyParamCaption}\item[{double}]{mu,  }\item[{\mbox{\hyperlink{struct_chebyshev__vars}{Chebyshev\+\_\+vars}} \&}]{v }\end{DoxyParamCaption})}
+
+\Hypertarget{_chebyshev___int_8cpp_af58d7efe8f12c59de17ead67ddfb2d68}\label{_chebyshev___int_8cpp_af58d7efe8f12c59de17ead67ddfb2d68} 
+\index{Chebyshev\_Int.cpp@{Chebyshev\_Int.cpp}!Chebyshev\_Int\_f2@{Chebyshev\_Int\_f2}}
+\index{Chebyshev\_Int\_f2@{Chebyshev\_Int\_f2}!Chebyshev\_Int.cpp@{Chebyshev\_Int.cpp}}
+\doxysubsubsection{\texorpdfstring{Chebyshev\_Int\_f2()}{Chebyshev\_Int\_f2()}}
+{\footnotesize\ttfamily double Chebyshev\+\_\+\+Int\+\_\+f2 (\begin{DoxyParamCaption}\item[{double}]{mu,  }\item[{\mbox{\hyperlink{struct_chebyshev__vars}{Chebyshev\+\_\+vars}} \&}]{v }\end{DoxyParamCaption})}
+
+\Hypertarget{_chebyshev___int_8cpp_aad0a899f9f3d3f4eec28e35c5c87bee7}\label{_chebyshev___int_8cpp_aad0a899f9f3d3f4eec28e35c5c87bee7} 
+\index{Chebyshev\_Int.cpp@{Chebyshev\_Int.cpp}!Chebyshev\_test\_fcn@{Chebyshev\_test\_fcn}}
+\index{Chebyshev\_test\_fcn@{Chebyshev\_test\_fcn}!Chebyshev\_Int.cpp@{Chebyshev\_Int.cpp}}
+\doxysubsubsection{\texorpdfstring{Chebyshev\_test\_fcn()}{Chebyshev\_test\_fcn()}}
+{\footnotesize\ttfamily double Chebyshev\+\_\+test\+\_\+fcn (\begin{DoxyParamCaption}\item[{double}]{x,  }\item[{void \texorpdfstring{$\ast$}{*}}]{pars }\end{DoxyParamCaption})}
+
+\Hypertarget{_chebyshev___int_8cpp_a66d288c397ce7755b33a38d7e8bcc46c}\label{_chebyshev___int_8cpp_a66d288c397ce7755b33a38d7e8bcc46c} 
+\index{Chebyshev\_Int.cpp@{Chebyshev\_Int.cpp}!Chebyshev\_test\_fcn\_log@{Chebyshev\_test\_fcn\_log}}
+\index{Chebyshev\_test\_fcn\_log@{Chebyshev\_test\_fcn\_log}!Chebyshev\_Int.cpp@{Chebyshev\_Int.cpp}}
+\doxysubsubsection{\texorpdfstring{Chebyshev\_test\_fcn\_log()}{Chebyshev\_test\_fcn\_log()}}
+{\footnotesize\ttfamily double Chebyshev\+\_\+test\+\_\+fcn\+\_\+log (\begin{DoxyParamCaption}\item[{double}]{lgx,  }\item[{void \texorpdfstring{$\ast$}{*}}]{pars }\end{DoxyParamCaption})}
+
+\Hypertarget{_chebyshev___int_8cpp_af6aa3267be76deeace79e024e7133197}\label{_chebyshev___int_8cpp_af6aa3267be76deeace79e024e7133197} 
+\index{Chebyshev\_Int.cpp@{Chebyshev\_Int.cpp}!compute\_integral\_function\_Chebyshev@{compute\_integral\_function\_Chebyshev}}
+\index{compute\_integral\_function\_Chebyshev@{compute\_integral\_function\_Chebyshev}!Chebyshev\_Int.cpp@{Chebyshev\_Int.cpp}}
+\doxysubsubsection{\texorpdfstring{compute\_integral\_function\_Chebyshev()}{compute\_integral\_function\_Chebyshev()}}
+{\footnotesize\ttfamily void compute\+\_\+integral\+\_\+function\+\_\+\+Chebyshev (\begin{DoxyParamCaption}\item[{int}]{p,  }\item[{\mbox{\hyperlink{struct_chebyshev__vars}{Chebyshev\+\_\+vars}} \&}]{v,  }\item[{vector$<$ double $>$ \&}]{Chebyshev\+\_\+fvals,  }\item[{double(\texorpdfstring{$\ast$}{*})(double, \mbox{\hyperlink{struct_chebyshev__vars}{Chebyshev\+\_\+vars}} \&)}]{f,  }\item[{int \texorpdfstring{$\ast$}{*}}]{neval,  }\item[{double \texorpdfstring{$\ast$}{*}}]{r }\end{DoxyParamCaption})}
+
+\Hypertarget{_chebyshev___int_8cpp_a484521a3860c014b04eca2b7d020e519}\label{_chebyshev___int_8cpp_a484521a3860c014b04eca2b7d020e519} 
+\index{Chebyshev\_Int.cpp@{Chebyshev\_Int.cpp}!compute\_nested\_Chebyshev\_table@{compute\_nested\_Chebyshev\_table}}
+\index{compute\_nested\_Chebyshev\_table@{compute\_nested\_Chebyshev\_table}!Chebyshev\_Int.cpp@{Chebyshev\_Int.cpp}}
+\doxysubsubsection{\texorpdfstring{compute\_nested\_Chebyshev\_table()}{compute\_nested\_Chebyshev\_table()}}
+{\footnotesize\ttfamily void compute\+\_\+nested\+\_\+\+Chebyshev\+\_\+table (\begin{DoxyParamCaption}\item[{int}]{p,  }\item[{vector$<$ vector$<$ double $>$ $>$ \&}]{xi,  }\item[{vector$<$ vector$<$ double $>$ $>$ \&}]{wi }\end{DoxyParamCaption})}
+
+\Hypertarget{_chebyshev___int_8cpp_a371dd1d7635fc1dd6db0c2a39793043f}\label{_chebyshev___int_8cpp_a371dd1d7635fc1dd6db0c2a39793043f} 
+\index{Chebyshev\_Int.cpp@{Chebyshev\_Int.cpp}!Integrate\_using\_Chebyshev@{Integrate\_using\_Chebyshev}}
+\index{Integrate\_using\_Chebyshev@{Integrate\_using\_Chebyshev}!Chebyshev\_Int.cpp@{Chebyshev\_Int.cpp}}
+\doxysubsubsection{\texorpdfstring{Integrate\_using\_Chebyshev()}{Integrate\_using\_Chebyshev()}\hspace{0.1cm}{\footnotesize\ttfamily [1/11]}}
+{\footnotesize\ttfamily int Integrate\+\_\+using\+\_\+\+Chebyshev (\begin{DoxyParamCaption}\item[{double}]{a,  }\item[{double}]{b,  }\item[{double}]{epsrel,  }\item[{double}]{epsabs,  }\item[{double(\texorpdfstring{$\ast$}{*})(double)}]{fptr,  }\item[{int \texorpdfstring{$\ast$}{*}}]{neval,  }\item[{double \texorpdfstring{$\ast$}{*}}]{r,  }\item[{string}]{mess }\end{DoxyParamCaption})}
+
+\Hypertarget{_chebyshev___int_8cpp_ab2916dbe008c9c8db16c341c5f4112c6}\label{_chebyshev___int_8cpp_ab2916dbe008c9c8db16c341c5f4112c6} 
+\index{Chebyshev\_Int.cpp@{Chebyshev\_Int.cpp}!Integrate\_using\_Chebyshev@{Integrate\_using\_Chebyshev}}
+\index{Integrate\_using\_Chebyshev@{Integrate\_using\_Chebyshev}!Chebyshev\_Int.cpp@{Chebyshev\_Int.cpp}}
+\doxysubsubsection{\texorpdfstring{Integrate\_using\_Chebyshev()}{Integrate\_using\_Chebyshev()}\hspace{0.1cm}{\footnotesize\ttfamily [2/11]}}
+{\footnotesize\ttfamily int Integrate\+\_\+using\+\_\+\+Chebyshev (\begin{DoxyParamCaption}\item[{double}]{a,  }\item[{double}]{b,  }\item[{double}]{epsrel,  }\item[{double}]{epsabs,  }\item[{double(\texorpdfstring{$\ast$}{*})(double, void \texorpdfstring{$\ast$}{*}pars)}]{fptr,  }\item[{int \texorpdfstring{$\ast$}{*}}]{neval,  }\item[{double \texorpdfstring{$\ast$}{*}}]{r,  }\item[{string}]{mess }\end{DoxyParamCaption})}
+
+\Hypertarget{_chebyshev___int_8cpp_a1f6cfeb47a9acf225db302eecd3a7777}\label{_chebyshev___int_8cpp_a1f6cfeb47a9acf225db302eecd3a7777} 
+\index{Chebyshev\_Int.cpp@{Chebyshev\_Int.cpp}!Integrate\_using\_Chebyshev@{Integrate\_using\_Chebyshev}}
+\index{Integrate\_using\_Chebyshev@{Integrate\_using\_Chebyshev}!Chebyshev\_Int.cpp@{Chebyshev\_Int.cpp}}
+\doxysubsubsection{\texorpdfstring{Integrate\_using\_Chebyshev()}{Integrate\_using\_Chebyshev()}\hspace{0.1cm}{\footnotesize\ttfamily [3/11]}}
+{\footnotesize\ttfamily int Integrate\+\_\+using\+\_\+\+Chebyshev (\begin{DoxyParamCaption}\item[{double}]{a,  }\item[{double}]{b,  }\item[{double}]{epsrel,  }\item[{double}]{epsabs,  }\item[{double(\texorpdfstring{$\ast$}{*})(double, void \texorpdfstring{$\ast$}{*}pars)}]{fptr,  }\item[{void \texorpdfstring{$\ast$}{*}}]{pars,  }\item[{int \texorpdfstring{$\ast$}{*}}]{neval,  }\item[{double \texorpdfstring{$\ast$}{*}}]{r,  }\item[{string}]{mess }\end{DoxyParamCaption})}
+
+\Hypertarget{_chebyshev___int_8cpp_a38fc6a8e4706b8b155220caf4aae4290}\label{_chebyshev___int_8cpp_a38fc6a8e4706b8b155220caf4aae4290} 
+\index{Chebyshev\_Int.cpp@{Chebyshev\_Int.cpp}!Integrate\_using\_Chebyshev@{Integrate\_using\_Chebyshev}}
+\index{Integrate\_using\_Chebyshev@{Integrate\_using\_Chebyshev}!Chebyshev\_Int.cpp@{Chebyshev\_Int.cpp}}
+\doxysubsubsection{\texorpdfstring{Integrate\_using\_Chebyshev()}{Integrate\_using\_Chebyshev()}\hspace{0.1cm}{\footnotesize\ttfamily [4/11]}}
+{\footnotesize\ttfamily int Integrate\+\_\+using\+\_\+\+Chebyshev (\begin{DoxyParamCaption}\item[{double}]{a,  }\item[{double}]{b,  }\item[{int}]{pmax,  }\item[{double}]{epsrel,  }\item[{double}]{epsabs,  }\item[{\mbox{\hyperlink{struct_chebyshev__vars}{Chebyshev\+\_\+vars}} \&}]{CV,  }\item[{int \texorpdfstring{$\ast$}{*}}]{neval,  }\item[{double \texorpdfstring{$\ast$}{*}}]{r,  }\item[{string}]{mess }\end{DoxyParamCaption})}
+
+\Hypertarget{_chebyshev___int_8cpp_aba32679bc948f42abe48d54d48e490f7}\label{_chebyshev___int_8cpp_aba32679bc948f42abe48d54d48e490f7} 
+\index{Chebyshev\_Int.cpp@{Chebyshev\_Int.cpp}!Integrate\_using\_Chebyshev@{Integrate\_using\_Chebyshev}}
+\index{Integrate\_using\_Chebyshev@{Integrate\_using\_Chebyshev}!Chebyshev\_Int.cpp@{Chebyshev\_Int.cpp}}
+\doxysubsubsection{\texorpdfstring{Integrate\_using\_Chebyshev()}{Integrate\_using\_Chebyshev()}\hspace{0.1cm}{\footnotesize\ttfamily [5/11]}}
+{\footnotesize\ttfamily int Integrate\+\_\+using\+\_\+\+Chebyshev (\begin{DoxyParamCaption}\item[{double}]{a,  }\item[{double}]{b,  }\item[{int}]{pmax,  }\item[{double}]{epsrel,  }\item[{double}]{epsabs,  }\item[{double(\texorpdfstring{$\ast$}{*})(double)}]{fptr,  }\item[{int \texorpdfstring{$\ast$}{*}}]{neval,  }\item[{double \texorpdfstring{$\ast$}{*}}]{r,  }\item[{string}]{mess }\end{DoxyParamCaption})}
+
+\Hypertarget{_chebyshev___int_8cpp_a0c19ecc6d93823835be7d39a86cefaf7}\label{_chebyshev___int_8cpp_a0c19ecc6d93823835be7d39a86cefaf7} 
+\index{Chebyshev\_Int.cpp@{Chebyshev\_Int.cpp}!Integrate\_using\_Chebyshev@{Integrate\_using\_Chebyshev}}
+\index{Integrate\_using\_Chebyshev@{Integrate\_using\_Chebyshev}!Chebyshev\_Int.cpp@{Chebyshev\_Int.cpp}}
+\doxysubsubsection{\texorpdfstring{Integrate\_using\_Chebyshev()}{Integrate\_using\_Chebyshev()}\hspace{0.1cm}{\footnotesize\ttfamily [6/11]}}
+{\footnotesize\ttfamily int Integrate\+\_\+using\+\_\+\+Chebyshev (\begin{DoxyParamCaption}\item[{double}]{a,  }\item[{double}]{b,  }\item[{int}]{pmax,  }\item[{double}]{epsrel,  }\item[{double}]{epsabs,  }\item[{double(\texorpdfstring{$\ast$}{*})(double, void \texorpdfstring{$\ast$}{*}pars)}]{fptr,  }\item[{int \texorpdfstring{$\ast$}{*}}]{neval,  }\item[{double \texorpdfstring{$\ast$}{*}}]{r,  }\item[{string}]{mess }\end{DoxyParamCaption})}
+
+\Hypertarget{_chebyshev___int_8cpp_a9d08cf75a392330f100e992f679442b4}\label{_chebyshev___int_8cpp_a9d08cf75a392330f100e992f679442b4} 
+\index{Chebyshev\_Int.cpp@{Chebyshev\_Int.cpp}!Integrate\_using\_Chebyshev@{Integrate\_using\_Chebyshev}}
+\index{Integrate\_using\_Chebyshev@{Integrate\_using\_Chebyshev}!Chebyshev\_Int.cpp@{Chebyshev\_Int.cpp}}
+\doxysubsubsection{\texorpdfstring{Integrate\_using\_Chebyshev()}{Integrate\_using\_Chebyshev()}\hspace{0.1cm}{\footnotesize\ttfamily [7/11]}}
+{\footnotesize\ttfamily int Integrate\+\_\+using\+\_\+\+Chebyshev (\begin{DoxyParamCaption}\item[{double}]{a,  }\item[{double}]{b,  }\item[{int}]{pmax,  }\item[{double}]{epsrel,  }\item[{double}]{epsabs,  }\item[{double(\texorpdfstring{$\ast$}{*})(double, void \texorpdfstring{$\ast$}{*}pars)}]{fptr,  }\item[{void \texorpdfstring{$\ast$}{*}}]{pars,  }\item[{int \texorpdfstring{$\ast$}{*}}]{neval,  }\item[{double \texorpdfstring{$\ast$}{*}}]{r,  }\item[{string}]{mess }\end{DoxyParamCaption})}
+
+\Hypertarget{_chebyshev___int_8cpp_aae03d9db829c109217b1603b7e15bd97}\label{_chebyshev___int_8cpp_aae03d9db829c109217b1603b7e15bd97} 
+\index{Chebyshev\_Int.cpp@{Chebyshev\_Int.cpp}!Integrate\_using\_Chebyshev@{Integrate\_using\_Chebyshev}}
+\index{Integrate\_using\_Chebyshev@{Integrate\_using\_Chebyshev}!Chebyshev\_Int.cpp@{Chebyshev\_Int.cpp}}
+\doxysubsubsection{\texorpdfstring{Integrate\_using\_Chebyshev()}{Integrate\_using\_Chebyshev()}\hspace{0.1cm}{\footnotesize\ttfamily [8/11]}}
+{\footnotesize\ttfamily int Integrate\+\_\+using\+\_\+\+Chebyshev (\begin{DoxyParamCaption}\item[{double}]{a,  }\item[{double}]{x0,  }\item[{double}]{b,  }\item[{double}]{epsrel,  }\item[{double}]{epsabs,  }\item[{\mbox{\hyperlink{struct_chebyshev__vars}{Chebyshev\+\_\+vars}} \&}]{CV,  }\item[{int \texorpdfstring{$\ast$}{*}}]{neval,  }\item[{double \texorpdfstring{$\ast$}{*}}]{r,  }\item[{string}]{mess }\end{DoxyParamCaption})}
+
+\Hypertarget{_chebyshev___int_8cpp_a308807d30adbfa72d41e9083cfbd26fc}\label{_chebyshev___int_8cpp_a308807d30adbfa72d41e9083cfbd26fc} 
+\index{Chebyshev\_Int.cpp@{Chebyshev\_Int.cpp}!Integrate\_using\_Chebyshev@{Integrate\_using\_Chebyshev}}
+\index{Integrate\_using\_Chebyshev@{Integrate\_using\_Chebyshev}!Chebyshev\_Int.cpp@{Chebyshev\_Int.cpp}}
+\doxysubsubsection{\texorpdfstring{Integrate\_using\_Chebyshev()}{Integrate\_using\_Chebyshev()}\hspace{0.1cm}{\footnotesize\ttfamily [9/11]}}
+{\footnotesize\ttfamily int Integrate\+\_\+using\+\_\+\+Chebyshev (\begin{DoxyParamCaption}\item[{double}]{a,  }\item[{double}]{x0,  }\item[{double}]{b,  }\item[{double}]{epsrel,  }\item[{double}]{epsabs,  }\item[{double(\texorpdfstring{$\ast$}{*})(double)}]{fptr,  }\item[{int \texorpdfstring{$\ast$}{*}}]{neval,  }\item[{double \texorpdfstring{$\ast$}{*}}]{r,  }\item[{string}]{mess }\end{DoxyParamCaption})}
+
+\Hypertarget{_chebyshev___int_8cpp_a7ddd91c504b0af95baac2ce1ec989640}\label{_chebyshev___int_8cpp_a7ddd91c504b0af95baac2ce1ec989640} 
+\index{Chebyshev\_Int.cpp@{Chebyshev\_Int.cpp}!Integrate\_using\_Chebyshev@{Integrate\_using\_Chebyshev}}
+\index{Integrate\_using\_Chebyshev@{Integrate\_using\_Chebyshev}!Chebyshev\_Int.cpp@{Chebyshev\_Int.cpp}}
+\doxysubsubsection{\texorpdfstring{Integrate\_using\_Chebyshev()}{Integrate\_using\_Chebyshev()}\hspace{0.1cm}{\footnotesize\ttfamily [10/11]}}
+{\footnotesize\ttfamily int Integrate\+\_\+using\+\_\+\+Chebyshev (\begin{DoxyParamCaption}\item[{double}]{a,  }\item[{double}]{x0,  }\item[{double}]{b,  }\item[{double}]{epsrel,  }\item[{double}]{epsabs,  }\item[{double(\texorpdfstring{$\ast$}{*})(double, void \texorpdfstring{$\ast$}{*}pars)}]{fptr,  }\item[{int \texorpdfstring{$\ast$}{*}}]{neval,  }\item[{double \texorpdfstring{$\ast$}{*}}]{r,  }\item[{string}]{mess }\end{DoxyParamCaption})}
+
+\Hypertarget{_chebyshev___int_8cpp_a5b738a992304af2126fdbf46048a477b}\label{_chebyshev___int_8cpp_a5b738a992304af2126fdbf46048a477b} 
+\index{Chebyshev\_Int.cpp@{Chebyshev\_Int.cpp}!Integrate\_using\_Chebyshev@{Integrate\_using\_Chebyshev}}
+\index{Integrate\_using\_Chebyshev@{Integrate\_using\_Chebyshev}!Chebyshev\_Int.cpp@{Chebyshev\_Int.cpp}}
+\doxysubsubsection{\texorpdfstring{Integrate\_using\_Chebyshev()}{Integrate\_using\_Chebyshev()}\hspace{0.1cm}{\footnotesize\ttfamily [11/11]}}
+{\footnotesize\ttfamily int Integrate\+\_\+using\+\_\+\+Chebyshev (\begin{DoxyParamCaption}\item[{double}]{a,  }\item[{double}]{x0,  }\item[{double}]{b,  }\item[{double}]{epsrel,  }\item[{double}]{epsabs,  }\item[{double(\texorpdfstring{$\ast$}{*})(double, void \texorpdfstring{$\ast$}{*}pars)}]{fptr,  }\item[{void \texorpdfstring{$\ast$}{*}}]{pars,  }\item[{int \texorpdfstring{$\ast$}{*}}]{neval,  }\item[{double \texorpdfstring{$\ast$}{*}}]{r,  }\item[{string}]{mess }\end{DoxyParamCaption})}
+
+\Hypertarget{_chebyshev___int_8cpp_a5666269fd08bd1ed7ca07c8c9330c299}\label{_chebyshev___int_8cpp_a5666269fd08bd1ed7ca07c8c9330c299} 
+\index{Chebyshev\_Int.cpp@{Chebyshev\_Int.cpp}!sum\_Chebyshev\_weights@{sum\_Chebyshev\_weights}}
+\index{sum\_Chebyshev\_weights@{sum\_Chebyshev\_weights}!Chebyshev\_Int.cpp@{Chebyshev\_Int.cpp}}
+\doxysubsubsection{\texorpdfstring{sum\_Chebyshev\_weights()}{sum\_Chebyshev\_weights()}}
+{\footnotesize\ttfamily double sum\+\_\+\+Chebyshev\+\_\+weights (\begin{DoxyParamCaption}\item[{int}]{n,  }\item[{double}]{theta\+\_\+k }\end{DoxyParamCaption})}
+
+
+
+\doxysubsection{Variable Documentation}
+\Hypertarget{_chebyshev___int_8cpp_ac1591bf6689025eb98a805db1e7babdf}\label{_chebyshev___int_8cpp_ac1591bf6689025eb98a805db1e7babdf} 
+\index{Chebyshev\_Int.cpp@{Chebyshev\_Int.cpp}!Chebyshev\_wi@{Chebyshev\_wi}}
+\index{Chebyshev\_wi@{Chebyshev\_wi}!Chebyshev\_Int.cpp@{Chebyshev\_Int.cpp}}
+\doxysubsubsection{\texorpdfstring{Chebyshev\_wi}{Chebyshev\_wi}}
+{\footnotesize\ttfamily vector$<$vector$<$double$>$ $>$ Chebyshev\+\_\+wi}
+
+\Hypertarget{_chebyshev___int_8cpp_aefb29de31291f293da332e53f22c3ae5}\label{_chebyshev___int_8cpp_aefb29de31291f293da332e53f22c3ae5} 
+\index{Chebyshev\_Int.cpp@{Chebyshev\_Int.cpp}!Chebyshev\_xi@{Chebyshev\_xi}}
+\index{Chebyshev\_xi@{Chebyshev\_xi}!Chebyshev\_Int.cpp@{Chebyshev\_Int.cpp}}
+\doxysubsubsection{\texorpdfstring{Chebyshev\_xi}{Chebyshev\_xi}}
+{\footnotesize\ttfamily vector$<$vector$<$double$>$ $>$ Chebyshev\+\_\+xi}
+

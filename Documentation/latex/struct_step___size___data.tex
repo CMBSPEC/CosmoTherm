@@ -1,0 +1,190 @@
+\doxysection{Step\+\_\+\+Size\+\_\+\+Data Struct Reference}
+\hypertarget{struct_step___size___data}{}\label{struct_step___size___data}\index{Step\_Size\_Data@{Step\_Size\_Data}}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \mbox{\hyperlink{struct_step___size___data_a49827004915435878f0add6e015024f5}{init}} (double \mbox{\hyperlink{struct_step___size___data_a7e9b5671b563b71b20fe8da32659d70f}{zs}}, double \mbox{\hyperlink{struct_step___size___data_ac711ed834e925d128d7d67213ec9365a}{ze}})
+\item 
+\mbox{\hyperlink{struct_step___size___data_a80367b79c9ff151618d02736aaa237dc}{Step\+\_\+\+Size\+\_\+\+Data}} ()
+\item 
+\mbox{\hyperlink{struct_step___size___data_a516ffc61d8dc5d3fd9a555c0ba778287}{Step\+\_\+\+Size\+\_\+\+Data}} (double \mbox{\hyperlink{struct_step___size___data_a7e9b5671b563b71b20fe8da32659d70f}{zs}}, double \mbox{\hyperlink{struct_step___size___data_ac711ed834e925d128d7d67213ec9365a}{ze}})
+\item 
+void \mbox{\hyperlink{struct_step___size___data_a30b9ed1b0db102f26be0f60cfca2eff8}{update\+\_\+\+Solver\+\_\+\+Timestep}} ()
+\item 
+void \mbox{\hyperlink{struct_step___size___data_ade997c0786f1cee6bc24f859df32b6b6}{set\+\_\+dz\+\_\+z\+\_\+curr}} (\mbox{\hyperlink{struct_solver___run__parameters}{Solver\+\_\+\+Run\+\_\+parameters}} \&RP, const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF, const \mbox{\hyperlink{struct_temperature___shift___data}{Temperature\+\_\+\+Shift\+\_\+\+Data}} \&TSD, const \mbox{\hyperlink{structinputs__def___p_d_e}{inputs\+\_\+def\+\_\+\+PDE}} \&inp\+\_\+def\+\_\+\+PDE)
+\item 
+void \mbox{\hyperlink{struct_step___size___data_a4fdcb374348dd1474457c3d2792a08e5}{set\+\_\+dz\+\_\+z\+\_\+curr\+\_\+yparameter}} (\mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, double ye)
+\item 
+void \mbox{\hyperlink{struct_step___size___data_a75abaf5362aa6c6cd22d88e3d9109df0}{set\+\_\+time\+\_\+fac}} (const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF)
+\item 
+void \mbox{\hyperlink{struct_step___size___data_ad5e0322b5538530a7319505e4de2a169}{Set\+\_\+zcrit\+\_\+\+ODE}} (const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF, const \mbox{\hyperlink{struct_solver___run__parameters}{Solver\+\_\+\+Run\+\_\+parameters}} \&RP)
+\item 
+void \mbox{\hyperlink{struct_step___size___data_a7f7fa5d780c903bc72c80bfca59de803}{show}} ()
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Attributes}
+\begin{DoxyCompactItemize}
+\item 
+double \mbox{\hyperlink{struct_step___size___data_a7e9b5671b563b71b20fe8da32659d70f}{zs}}
+\item 
+double \mbox{\hyperlink{struct_step___size___data_ac711ed834e925d128d7d67213ec9365a}{ze}}
+\item 
+double \mbox{\hyperlink{struct_step___size___data_a29cd92d543c7b82d477de06c6e8d5741}{zin}}
+\item 
+double \mbox{\hyperlink{struct_step___size___data_a5c8da32c0564089c6f88fe241ce538b5}{zout}}
+\item 
+double \mbox{\hyperlink{struct_step___size___data_a8d5a0b3cd8e98de5e740f26e55054871}{dz}}
+\item 
+double \mbox{\hyperlink{struct_step___size___data_af8f8e8c6e1d7b979ce0fc47c22648273}{dz\+\_\+z}}
+\item 
+double \mbox{\hyperlink{struct_step___size___data_a7ed645e15adb2f638e95266f647d653b}{dz\+\_\+z\+\_\+curr}}
+\item 
+double \mbox{\hyperlink{struct_step___size___data_aa94a91b0bc0eb380415c084ffa25ef4d}{time\+\_\+fac}}
+\item 
+double \mbox{\hyperlink{struct_step___size___data_af9f81321fb88ee44b66943fd2f75274b}{Dzmin}}
+\item 
+double \mbox{\hyperlink{struct_step___size___data_a2c1ce918dbd34bdaf24c3cbdfcf09533}{Dzmax}}
+\item 
+double \mbox{\hyperlink{struct_step___size___data_ae2c25104877361479cabc28a4c6433d5}{zcrit}}
+\item 
+int \mbox{\hyperlink{struct_step___size___data_a8631cb5b2ec7c8848e9ada17df82a63b}{stops}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{struct_step___size___data_a80367b79c9ff151618d02736aaa237dc}\label{struct_step___size___data_a80367b79c9ff151618d02736aaa237dc} 
+\index{Step\_Size\_Data@{Step\_Size\_Data}!Step\_Size\_Data@{Step\_Size\_Data}}
+\index{Step\_Size\_Data@{Step\_Size\_Data}!Step\_Size\_Data@{Step\_Size\_Data}}
+\doxysubsubsection{\texorpdfstring{Step\_Size\_Data()}{Step\_Size\_Data()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily Step\+\_\+\+Size\+\_\+\+Data\+::\+Step\+\_\+\+Size\+\_\+\+Data (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{struct_step___size___data_a516ffc61d8dc5d3fd9a555c0ba778287}\label{struct_step___size___data_a516ffc61d8dc5d3fd9a555c0ba778287} 
+\index{Step\_Size\_Data@{Step\_Size\_Data}!Step\_Size\_Data@{Step\_Size\_Data}}
+\index{Step\_Size\_Data@{Step\_Size\_Data}!Step\_Size\_Data@{Step\_Size\_Data}}
+\doxysubsubsection{\texorpdfstring{Step\_Size\_Data()}{Step\_Size\_Data()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily Step\+\_\+\+Size\+\_\+\+Data\+::\+Step\+\_\+\+Size\+\_\+\+Data (\begin{DoxyParamCaption}\item[{double}]{zs,  }\item[{double}]{ze }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+\doxysubsection{Member Function Documentation}
+\Hypertarget{struct_step___size___data_a49827004915435878f0add6e015024f5}\label{struct_step___size___data_a49827004915435878f0add6e015024f5} 
+\index{Step\_Size\_Data@{Step\_Size\_Data}!init@{init}}
+\index{init@{init}!Step\_Size\_Data@{Step\_Size\_Data}}
+\doxysubsubsection{\texorpdfstring{init()}{init()}}
+{\footnotesize\ttfamily void Step\+\_\+\+Size\+\_\+\+Data\+::init (\begin{DoxyParamCaption}\item[{double}]{zs,  }\item[{double}]{ze }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{struct_step___size___data_ade997c0786f1cee6bc24f859df32b6b6}\label{struct_step___size___data_ade997c0786f1cee6bc24f859df32b6b6} 
+\index{Step\_Size\_Data@{Step\_Size\_Data}!set\_dz\_z\_curr@{set\_dz\_z\_curr}}
+\index{set\_dz\_z\_curr@{set\_dz\_z\_curr}!Step\_Size\_Data@{Step\_Size\_Data}}
+\doxysubsubsection{\texorpdfstring{set\_dz\_z\_curr()}{set\_dz\_z\_curr()}}
+{\footnotesize\ttfamily void Step\+\_\+\+Size\+\_\+\+Data\+::set\+\_\+dz\+\_\+z\+\_\+curr (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{struct_solver___run__parameters}{Solver\+\_\+\+Run\+\_\+parameters}} \&}]{RP,  }\item[{const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF,  }\item[{const \mbox{\hyperlink{struct_temperature___shift___data}{Temperature\+\_\+\+Shift\+\_\+\+Data}} \&}]{TSD,  }\item[{const \mbox{\hyperlink{structinputs__def___p_d_e}{inputs\+\_\+def\+\_\+\+PDE}} \&}]{inp\+\_\+def\+\_\+\+PDE }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{struct_step___size___data_a4fdcb374348dd1474457c3d2792a08e5}\label{struct_step___size___data_a4fdcb374348dd1474457c3d2792a08e5} 
+\index{Step\_Size\_Data@{Step\_Size\_Data}!set\_dz\_z\_curr\_yparameter@{set\_dz\_z\_curr\_yparameter}}
+\index{set\_dz\_z\_curr\_yparameter@{set\_dz\_z\_curr\_yparameter}!Step\_Size\_Data@{Step\_Size\_Data}}
+\doxysubsubsection{\texorpdfstring{set\_dz\_z\_curr\_yparameter()}{set\_dz\_z\_curr\_yparameter()}}
+{\footnotesize\ttfamily void Step\+\_\+\+Size\+\_\+\+Data\+::set\+\_\+dz\+\_\+z\+\_\+curr\+\_\+yparameter (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{double}]{ye }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{struct_step___size___data_a75abaf5362aa6c6cd22d88e3d9109df0}\label{struct_step___size___data_a75abaf5362aa6c6cd22d88e3d9109df0} 
+\index{Step\_Size\_Data@{Step\_Size\_Data}!set\_time\_fac@{set\_time\_fac}}
+\index{set\_time\_fac@{set\_time\_fac}!Step\_Size\_Data@{Step\_Size\_Data}}
+\doxysubsubsection{\texorpdfstring{set\_time\_fac()}{set\_time\_fac()}}
+{\footnotesize\ttfamily void Step\+\_\+\+Size\+\_\+\+Data\+::set\+\_\+time\+\_\+fac (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{struct_step___size___data_ad5e0322b5538530a7319505e4de2a169}\label{struct_step___size___data_ad5e0322b5538530a7319505e4de2a169} 
+\index{Step\_Size\_Data@{Step\_Size\_Data}!Set\_zcrit\_ODE@{Set\_zcrit\_ODE}}
+\index{Set\_zcrit\_ODE@{Set\_zcrit\_ODE}!Step\_Size\_Data@{Step\_Size\_Data}}
+\doxysubsubsection{\texorpdfstring{Set\_zcrit\_ODE()}{Set\_zcrit\_ODE()}}
+{\footnotesize\ttfamily void Step\+\_\+\+Size\+\_\+\+Data\+::\+Set\+\_\+zcrit\+\_\+\+ODE (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF,  }\item[{const \mbox{\hyperlink{struct_solver___run__parameters}{Solver\+\_\+\+Run\+\_\+parameters}} \&}]{RP }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{struct_step___size___data_a7f7fa5d780c903bc72c80bfca59de803}\label{struct_step___size___data_a7f7fa5d780c903bc72c80bfca59de803} 
+\index{Step\_Size\_Data@{Step\_Size\_Data}!show@{show}}
+\index{show@{show}!Step\_Size\_Data@{Step\_Size\_Data}}
+\doxysubsubsection{\texorpdfstring{show()}{show()}}
+{\footnotesize\ttfamily void Step\+\_\+\+Size\+\_\+\+Data\+::show (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{struct_step___size___data_a30b9ed1b0db102f26be0f60cfca2eff8}\label{struct_step___size___data_a30b9ed1b0db102f26be0f60cfca2eff8} 
+\index{Step\_Size\_Data@{Step\_Size\_Data}!update\_Solver\_Timestep@{update\_Solver\_Timestep}}
+\index{update\_Solver\_Timestep@{update\_Solver\_Timestep}!Step\_Size\_Data@{Step\_Size\_Data}}
+\doxysubsubsection{\texorpdfstring{update\_Solver\_Timestep()}{update\_Solver\_Timestep()}}
+{\footnotesize\ttfamily void Step\+\_\+\+Size\+\_\+\+Data\+::update\+\_\+\+Solver\+\_\+\+Timestep (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+\doxysubsection{Member Data Documentation}
+\Hypertarget{struct_step___size___data_a8d5a0b3cd8e98de5e740f26e55054871}\label{struct_step___size___data_a8d5a0b3cd8e98de5e740f26e55054871} 
+\index{Step\_Size\_Data@{Step\_Size\_Data}!dz@{dz}}
+\index{dz@{dz}!Step\_Size\_Data@{Step\_Size\_Data}}
+\doxysubsubsection{\texorpdfstring{dz}{dz}}
+{\footnotesize\ttfamily double Step\+\_\+\+Size\+\_\+\+Data\+::dz}
+
+\Hypertarget{struct_step___size___data_af8f8e8c6e1d7b979ce0fc47c22648273}\label{struct_step___size___data_af8f8e8c6e1d7b979ce0fc47c22648273} 
+\index{Step\_Size\_Data@{Step\_Size\_Data}!dz\_z@{dz\_z}}
+\index{dz\_z@{dz\_z}!Step\_Size\_Data@{Step\_Size\_Data}}
+\doxysubsubsection{\texorpdfstring{dz\_z}{dz\_z}}
+{\footnotesize\ttfamily double Step\+\_\+\+Size\+\_\+\+Data\+::dz\+\_\+z}
+
+\Hypertarget{struct_step___size___data_a7ed645e15adb2f638e95266f647d653b}\label{struct_step___size___data_a7ed645e15adb2f638e95266f647d653b} 
+\index{Step\_Size\_Data@{Step\_Size\_Data}!dz\_z\_curr@{dz\_z\_curr}}
+\index{dz\_z\_curr@{dz\_z\_curr}!Step\_Size\_Data@{Step\_Size\_Data}}
+\doxysubsubsection{\texorpdfstring{dz\_z\_curr}{dz\_z\_curr}}
+{\footnotesize\ttfamily double Step\+\_\+\+Size\+\_\+\+Data\+::dz\+\_\+z\+\_\+curr}
+
+\Hypertarget{struct_step___size___data_a2c1ce918dbd34bdaf24c3cbdfcf09533}\label{struct_step___size___data_a2c1ce918dbd34bdaf24c3cbdfcf09533} 
+\index{Step\_Size\_Data@{Step\_Size\_Data}!Dzmax@{Dzmax}}
+\index{Dzmax@{Dzmax}!Step\_Size\_Data@{Step\_Size\_Data}}
+\doxysubsubsection{\texorpdfstring{Dzmax}{Dzmax}}
+{\footnotesize\ttfamily double Step\+\_\+\+Size\+\_\+\+Data\+::\+Dzmax}
+
+\Hypertarget{struct_step___size___data_af9f81321fb88ee44b66943fd2f75274b}\label{struct_step___size___data_af9f81321fb88ee44b66943fd2f75274b} 
+\index{Step\_Size\_Data@{Step\_Size\_Data}!Dzmin@{Dzmin}}
+\index{Dzmin@{Dzmin}!Step\_Size\_Data@{Step\_Size\_Data}}
+\doxysubsubsection{\texorpdfstring{Dzmin}{Dzmin}}
+{\footnotesize\ttfamily double Step\+\_\+\+Size\+\_\+\+Data\+::\+Dzmin}
+
+\Hypertarget{struct_step___size___data_a8631cb5b2ec7c8848e9ada17df82a63b}\label{struct_step___size___data_a8631cb5b2ec7c8848e9ada17df82a63b} 
+\index{Step\_Size\_Data@{Step\_Size\_Data}!stops@{stops}}
+\index{stops@{stops}!Step\_Size\_Data@{Step\_Size\_Data}}
+\doxysubsubsection{\texorpdfstring{stops}{stops}}
+{\footnotesize\ttfamily int Step\+\_\+\+Size\+\_\+\+Data\+::stops}
+
+\Hypertarget{struct_step___size___data_aa94a91b0bc0eb380415c084ffa25ef4d}\label{struct_step___size___data_aa94a91b0bc0eb380415c084ffa25ef4d} 
+\index{Step\_Size\_Data@{Step\_Size\_Data}!time\_fac@{time\_fac}}
+\index{time\_fac@{time\_fac}!Step\_Size\_Data@{Step\_Size\_Data}}
+\doxysubsubsection{\texorpdfstring{time\_fac}{time\_fac}}
+{\footnotesize\ttfamily double Step\+\_\+\+Size\+\_\+\+Data\+::time\+\_\+fac}
+
+\Hypertarget{struct_step___size___data_ae2c25104877361479cabc28a4c6433d5}\label{struct_step___size___data_ae2c25104877361479cabc28a4c6433d5} 
+\index{Step\_Size\_Data@{Step\_Size\_Data}!zcrit@{zcrit}}
+\index{zcrit@{zcrit}!Step\_Size\_Data@{Step\_Size\_Data}}
+\doxysubsubsection{\texorpdfstring{zcrit}{zcrit}}
+{\footnotesize\ttfamily double Step\+\_\+\+Size\+\_\+\+Data\+::zcrit}
+
+\Hypertarget{struct_step___size___data_ac711ed834e925d128d7d67213ec9365a}\label{struct_step___size___data_ac711ed834e925d128d7d67213ec9365a} 
+\index{Step\_Size\_Data@{Step\_Size\_Data}!ze@{ze}}
+\index{ze@{ze}!Step\_Size\_Data@{Step\_Size\_Data}}
+\doxysubsubsection{\texorpdfstring{ze}{ze}}
+{\footnotesize\ttfamily double Step\+\_\+\+Size\+\_\+\+Data\+::ze}
+
+\Hypertarget{struct_step___size___data_a29cd92d543c7b82d477de06c6e8d5741}\label{struct_step___size___data_a29cd92d543c7b82d477de06c6e8d5741} 
+\index{Step\_Size\_Data@{Step\_Size\_Data}!zin@{zin}}
+\index{zin@{zin}!Step\_Size\_Data@{Step\_Size\_Data}}
+\doxysubsubsection{\texorpdfstring{zin}{zin}}
+{\footnotesize\ttfamily double Step\+\_\+\+Size\+\_\+\+Data\+::zin}
+
+\Hypertarget{struct_step___size___data_a5c8da32c0564089c6f88fe241ce538b5}\label{struct_step___size___data_a5c8da32c0564089c6f88fe241ce538b5} 
+\index{Step\_Size\_Data@{Step\_Size\_Data}!zout@{zout}}
+\index{zout@{zout}!Step\_Size\_Data@{Step\_Size\_Data}}
+\doxysubsubsection{\texorpdfstring{zout}{zout}}
+{\footnotesize\ttfamily double Step\+\_\+\+Size\+\_\+\+Data\+::zout}
+
+\Hypertarget{struct_step___size___data_a7e9b5671b563b71b20fe8da32659d70f}\label{struct_step___size___data_a7e9b5671b563b71b20fe8da32659d70f} 
+\index{Step\_Size\_Data@{Step\_Size\_Data}!zs@{zs}}
+\index{zs@{zs}!Step\_Size\_Data@{Step\_Size\_Data}}
+\doxysubsubsection{\texorpdfstring{zs}{zs}}
+{\footnotesize\ttfamily double Step\+\_\+\+Size\+\_\+\+Data\+::zs}
+
+
+
+The documentation for this struct was generated from the following file\+:\begin{DoxyCompactItemize}
+\item 
+Thermalization\+\_\+\+Module/\+Solve\+\_\+\+PDE\+\_\+\+Plugins/\mbox{\hyperlink{_solve___p_d_e__stepper__controls_8cpp}{Solve\+\_\+\+PDE\+\_\+stepper\+\_\+controls.\+cpp}}\end{DoxyCompactItemize}

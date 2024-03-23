@@ -1,0 +1,58 @@
+\doxysection{File.\+h}
+\hypertarget{_file_8h_source}{}\label{_file_8h_source}\index{Tools/Simple\_routines/File.h@{Tools/Simple\_routines/File.h}}
+\mbox{\hyperlink{_file_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{preprocessor}{\#ifndef\ \_File\_}}
+\DoxyCodeLine{00002\ \textcolor{preprocessor}{\#define\ \_File\_}}
+\DoxyCodeLine{00003\ }
+\DoxyCodeLine{00004\ \textcolor{preprocessor}{\#include\ <stdlib.h>}}
+\DoxyCodeLine{00005\ \textcolor{preprocessor}{\#include\ <fstream>}}
+\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#include\ <string>}}
+\DoxyCodeLine{00007\ }
+\DoxyCodeLine{00008\ \textcolor{keyword}{using\ namespace\ }std;}
+\DoxyCodeLine{00009\ }
+\DoxyCodeLine{00010\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classinput_file}{inputFile}}}
+\DoxyCodeLine{00011\ \{}
+\DoxyCodeLine{00012\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00013\ \ \ \ \ ifstream\ file;}
+\DoxyCodeLine{00014\ \ \ \ \ \textcolor{keywordtype}{long}\ l,\ ir;}
+\DoxyCodeLine{00015\ \ \ \ \ \textcolor{keywordtype}{double}\ r;}
+\DoxyCodeLine{00016\ \ \ \ \ \textcolor{keywordtype}{string}\ str,\ nm;}
+\DoxyCodeLine{00017\ \ \ \ \ \textcolor{keywordtype}{char}\ ch;}
+\DoxyCodeLine{00018\ }
+\DoxyCodeLine{00019\ \ \ \ \ \textcolor{keywordtype}{void}\ getNchar(\textcolor{keywordtype}{char}*\ cstr,\ \textcolor{keywordtype}{int}\ N);}
+\DoxyCodeLine{00020\ }
+\DoxyCodeLine{00021\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00022\ \ \ \ \ \textcolor{comment}{//\ Konstruktoren\ der\ Klasse\ File....}}
+\DoxyCodeLine{00023\ \ \ \ \ \mbox{\hyperlink{classinput_file_af05268dddf330dea54b2ba8b9916ff7d}{inputFile}}\ (\textcolor{keyword}{const}\ \textcolor{keywordtype}{string}\&\ name)\{\ nm=name;\ \mbox{\hyperlink{classinput_file_a410b6463d1e7a86b532d67af8321fb99}{open}}(name);\}}
+\DoxyCodeLine{00024\ \ \ \ \ \mbox{\hyperlink{classinput_file_a3cbcd8228fa765dc0bb6fa9590ba452c}{inputFile}}\ (\textcolor{keyword}{const}\ \textcolor{keywordtype}{char}*\ name)\{\ nm=name;\ \mbox{\hyperlink{classinput_file_a410b6463d1e7a86b532d67af8321fb99}{open}}(name);\}}
+\DoxyCodeLine{00025\ \ \ \ \ \mbox{\hyperlink{classinput_file_ae915a209fe9fd61d87ae674053446514}{inputFile}}\ ()\{\};}
+\DoxyCodeLine{00026\ \ \ \ \ \mbox{\hyperlink{classinput_file_a8e09923a854471ddff4e35ab5d09f51f}{\string~inputFile}}\ ()\{\ file.close();\ \}}
+\DoxyCodeLine{00027\ }
+\DoxyCodeLine{00028\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classinput_file_a410b6463d1e7a86b532d67af8321fb99}{open}}(\textcolor{keyword}{const}\ \textcolor{keywordtype}{char}*\ name);}
+\DoxyCodeLine{00029\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classinput_file_ab629957d3214f3b6e2eca9a44edb5d3f}{open}}(\textcolor{keyword}{const}\ \textcolor{keywordtype}{string}\&\ name)\{nm=name;\ \mbox{\hyperlink{classinput_file_ab629957d3214f3b6e2eca9a44edb5d3f}{open}}(name.c\_str());\}}
+\DoxyCodeLine{00030\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classinput_file_a6b6c4633e3ecfb3d70c2a8ea418fbba9}{close}}()\{\ file.close();\ \textcolor{keywordflow}{return};\}}
+\DoxyCodeLine{00031\ }
+\DoxyCodeLine{00032\ \ \ \ \ \textcolor{comment}{//\ Informationen\ ueber\ status....}}
+\DoxyCodeLine{00033\ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classinput_file_a1236cf49bab46433d92fba11c98082eb}{iseof}}()\{\ \textcolor{keywordflow}{return}\ file.eof();\ \}}
+\DoxyCodeLine{00034\ }
+\DoxyCodeLine{00035\ \ \ \ \ \textcolor{comment}{//\ Public\ functions....}}
+\DoxyCodeLine{00036\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classinput_file_ab9e4f17c2b7f136bf4bb6a8ce57ede28}{read\_xy}}(\textcolor{keywordtype}{double}\ x[],\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}}[],\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{long}\ N);}
+\DoxyCodeLine{00037\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classinput_file_a0d9d715ace9384cfcdf98c8f37809cd1}{read\_cols}}(\textcolor{keywordtype}{double}\ x[],\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}}[],\ \textcolor{keywordtype}{int}\ colx,\ \textcolor{keywordtype}{int}\ coly,\ \textcolor{keywordtype}{int}\ ncols,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{long}\ N);}
+\DoxyCodeLine{00038\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classinput_file_af0b9708aa7e4a669fec25d10457f9fb6}{read\_col}}(\textcolor{keywordtype}{double}\ x[],\ \textcolor{keywordtype}{int}\ colx,\ \textcolor{keywordtype}{int}\ ncols,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{long}\ N);}
+\DoxyCodeLine{00039\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classinput_file_a6c4219ee0e8b3002e10d236fd1c171dd}{read\_x}}(\textcolor{keywordtype}{double}\ x[],\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{long}\ N);}
+\DoxyCodeLine{00040\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classinput_file_ac9a5857fcb1a77284410f64c63d67957}{read\_y}}(\textcolor{keywordtype}{double}\ \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}}[],\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{long}\ N);}
+\DoxyCodeLine{00041\ }
+\DoxyCodeLine{00042\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{classinput_file_a9fa3284783e793da399ec379ac35015d}{get\_valN}}(\textcolor{keyword}{const}\ \textcolor{keywordtype}{long}\ NR);}
+\DoxyCodeLine{00043\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{classinput_file_a7906edb806f466bfcc2a66a544812f4e}{get\_intN}}(\textcolor{keyword}{const}\ \textcolor{keywordtype}{long}\ NR);}
+\DoxyCodeLine{00044\ \ \ \ \ \textcolor{keywordtype}{string}\ \mbox{\hyperlink{classinput_file_a3793683c23a3d3bf060f65b8958cf6ab}{get\_stringN}}(\textcolor{keyword}{const}\ \textcolor{keywordtype}{long}\ NR);}
+\DoxyCodeLine{00045\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{classinput_file_aed7d37d6f98f3dc557f270ceca2c022e}{get\_next}}();}
+\DoxyCodeLine{00046\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{classinput_file_aa3ac0f319b65172ecb508da30244d58d}{get\_next\_int}}();}
+\DoxyCodeLine{00047\ \ \ \ \ \textcolor{keywordtype}{char}\ \mbox{\hyperlink{classinput_file_a1b4a4985c5e8b68b2c642bab7b0799b6}{get\_next\_char}}();}
+\DoxyCodeLine{00048\ \ \ \ \ \textcolor{keywordtype}{string}\ \mbox{\hyperlink{classinput_file_aab0ada881d00e2548d4f0ef857ae1235}{get\_next\_string}}();}
+\DoxyCodeLine{00049\ \ \ \ \ \textcolor{keywordtype}{string}\ \mbox{\hyperlink{classinput_file_a3bdefb91af58b2411f99bd61c2feef4a}{get\_next\_line}}();}
+\DoxyCodeLine{00050\ \};}
+\DoxyCodeLine{00051\ }
+\DoxyCodeLine{00052\ \textcolor{preprocessor}{\#endif}}
+
+\end{DoxyCode}

@@ -1,0 +1,103 @@
+\doxysection{Tools/\+CSpack/\+CSpack\+\_\+scattering\+\_\+matrix.cpp File Reference}
+\hypertarget{_c_spack__scattering__matrix_8cpp}{}\label{_c_spack__scattering__matrix_8cpp}\index{Tools/CSpack/CSpack\_scattering\_matrix.cpp@{Tools/CSpack/CSpack\_scattering\_matrix.cpp}}
+{\ttfamily \#include "{}routines.\+h"{}}\newline
+{\ttfamily \#include "{}Patterson.\+h"{}}\newline
+{\ttfamily \#include "{}CSpack.\+h"{}}\newline
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+struct \mbox{\hyperlink{struct_c_spack__scattering__matrix_1_1_integral___mij__bin__average}{CSpack\+\_\+scattering\+\_\+matrix\+::\+Integral\+\_\+\+Mij\+\_\+bin\+\_\+average}}
+\item 
+struct \mbox{\hyperlink{struct_c_spack__scattering__matrix_1_1_integral___info___mij}{CSpack\+\_\+scattering\+\_\+matrix\+::\+Integral\+\_\+\+Info\+\_\+\+Mij}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Namespaces}
+\begin{DoxyCompactItemize}
+\item 
+namespace \mbox{\hyperlink{namespace_c_spack__scattering__matrix}{CSpack\+\_\+scattering\+\_\+matrix}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \mbox{\hyperlink{namespace_c_spack__scattering__matrix_ab84d47506202a981d60e6af9619d06f6}{CSpack\+\_\+scattering\+\_\+matrix\+::set\+\_\+verbosity}} (int verb)
+\item 
+void \mbox{\hyperlink{namespace_c_spack__scattering__matrix_a94d33224664e7e4b0c03c2a2b27f23a7}{CSpack\+\_\+scattering\+\_\+matrix\+::compute\+\_\+scattering\+\_\+matrix}} (const vector$<$ double $>$ \&xarr, double theta, const vector$<$ double $>$ \&Int\+\_\+wi, int nK, vector$<$ vector$<$ double $>$ $>$ \&Msc, vector$<$ \mbox{\hyperlink{class_kernel__representation}{Kernel\+\_\+representation}} $>$ \&KR, double epsilon, bool stim)
+\item 
+void \mbox{\hyperlink{namespace_c_spack__scattering__matrix_a23b04351605b7806bd78db91ff055168}{CSpack\+\_\+scattering\+\_\+matrix\+::compute\+\_\+scattering\+\_\+matrix}} (const vector$<$ double $>$ \&xarr, double theta, const vector$<$ double $>$ \&Int\+\_\+wi, vector$<$ vector$<$ double $>$ $>$ \&Msc, string type, double epsilon)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__scattering__matrix_a1a135f3abb6556c7f14cff22dca19b96}{CSpack\+\_\+scattering\+\_\+matrix\+::\+Kernel\+\_\+weight\+\_\+func}} (double x, void \texorpdfstring{$\ast$}{*}p)
+\item 
+void \mbox{\hyperlink{namespace_c_spack__scattering__matrix_a7dc11009a81e683d795b5f33a3d03703}{CSpack\+\_\+scattering\+\_\+matrix\+::fill\+\_\+\+Msc\+\_\+bin\+\_\+averaged\+\_\+\+II}} (int i, int j, const vector$<$ double $>$ \&xarr, double theta, double theta\+\_\+g, vector$<$ vector$<$ double $>$ $>$ \&Msc, vector$<$ \mbox{\hyperlink{class_kernel__representation}{Kernel\+\_\+representation}} $>$ \&KR, bool add\+\_\+stim=0)
+\item 
+void \mbox{\hyperlink{namespace_c_spack__scattering__matrix_aa26fd5140b1e073cb8da6f09c2302682}{CSpack\+\_\+scattering\+\_\+matrix\+::compute\+\_\+scattering\+\_\+matrix\+\_\+bin\+\_\+averaged\+\_\+\+II}} (const vector$<$ double $>$ \&xarr, double theta, double theta\+\_\+g, vector$<$ vector$<$ double $>$ $>$ \&Msc, vector$<$ \mbox{\hyperlink{class_kernel__representation}{Kernel\+\_\+representation}} $>$ \&KR, string type, double epsilon, bool add\+\_\+stim)
+\item 
+void \mbox{\hyperlink{namespace_c_spack__scattering__matrix_aafa7559058ce18b514686f6acb721c57}{CSpack\+\_\+scattering\+\_\+matrix\+::\+Get\+\_\+oml\+\_\+omu}} (int i, const vector$<$ double $>$ \&xa, double theta, double \&oml, double \&omu)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__scattering__matrix_a1923af6c62897268f74720c97be04cbe}{CSpack\+\_\+scattering\+\_\+matrix\+::\+Weight\+\_\+\+Polynomial}} (int i, int k, double x, const vector$<$ double $>$ \&xa)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__scattering__matrix_a55bb865daf435414c88037dd35b952b2}{CSpack\+\_\+scattering\+\_\+matrix\+::d\+Mij\+\_\+bin\+\_\+averaged}} (double om, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__scattering__matrix_a395d1bcdefc29efac7685bd67e26f80e}{CSpack\+\_\+scattering\+\_\+matrix\+::\+Mij\+\_\+bin\+\_\+averaged}} (int i, int k, const vector$<$ double $>$ \&xa, double om0, double oml, double omp, double omu, double theta, double(\texorpdfstring{$\ast$}{*}kernel)(double omega0, double omega, double theta), bool add\+\_\+stim=0)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__scattering__matrix_acedcf1480f16802425757887818f5af7}{CSpack\+\_\+scattering\+\_\+matrix\+::d\+Mij\+\_\+bin\+\_\+averaged\+\_\+\+KR}} (double om, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__scattering__matrix_a81957a0d5e00bc416a8bd707928e302f}{CSpack\+\_\+scattering\+\_\+matrix\+::\+Mij\+\_\+bin\+\_\+averaged}} (int i, int k, const vector$<$ double $>$ \&xa, double om0, double oml, double omp, double omu, double theta, \mbox{\hyperlink{class_kernel__representation}{Kernel\+\_\+representation}} \&KR, bool add\+\_\+stim=0)
+\item 
+void \mbox{\hyperlink{namespace_c_spack__scattering__matrix_ad38b7edfc0a2969325ef35edf69d52fc}{CSpack\+\_\+scattering\+\_\+matrix\+::fill\+\_\+\+Msc\+\_\+bin\+\_\+averaged}} (int i, int j, const vector$<$ double $>$ \&xarr, double theta, vector$<$ vector$<$ double $>$ $>$ \&Msc, double(\texorpdfstring{$\ast$}{*}kernel)(double omega0, double omega, double theta), bool add\+\_\+stim=0)
+\item 
+void \mbox{\hyperlink{namespace_c_spack__scattering__matrix_ac2aee10e6c93e0e52b49cf90e752d3ff}{CSpack\+\_\+scattering\+\_\+matrix\+::fill\+\_\+\+Msc\+\_\+bin\+\_\+averaged}} (int i, int j, const vector$<$ double $>$ \&xarr, double theta, vector$<$ vector$<$ double $>$ $>$ \&Msc, vector$<$ \mbox{\hyperlink{class_kernel__representation}{Kernel\+\_\+representation}} $>$ \&KR, bool add\+\_\+stim=0)
+\item 
+void \mbox{\hyperlink{namespace_c_spack__scattering__matrix_a7ab28708265191c92e26adb8c488d9b4}{CSpack\+\_\+scattering\+\_\+matrix\+::compute\+\_\+scattering\+\_\+matrix\+\_\+bin\+\_\+averaged}} (const vector$<$ double $>$ \&xarr, double theta, vector$<$ vector$<$ double $>$ $>$ \&Msc, string type, double epsilon, bool add\+\_\+stim)
+\item 
+void \mbox{\hyperlink{namespace_c_spack__scattering__matrix_a7f276cab67492257f2555a4a210b0259}{CSpack\+\_\+scattering\+\_\+matrix\+::compute\+\_\+sigma\+\_\+tot}} (const vector$<$ double $>$ \&xarr, const vector$<$ vector$<$ double $>$ $>$ \&Msc, vector$<$ double $>$ \&sigarr, bool add\+\_\+stim, double Te\+\_\+\+Tg)
+\item 
+void \mbox{\hyperlink{_c_spack__scattering__matrix_8cpp_a8c40fe6f38bf0e6fc6c295823046133b}{Integral\+\_\+weights}} (const double \texorpdfstring{$\ast$}{*}xarr, double \texorpdfstring{$\ast$}{*}Int\+\_\+wi, int npointsx)
+\item 
+void \mbox{\hyperlink{_c_spack__scattering__matrix_8cpp_abb70fab09d99794e14a7e493d00f6040}{compute\+\_\+scattering\+\_\+matrix\+\_\+explicit}} (const double \texorpdfstring{$\ast$}{*}xarr, const double \texorpdfstring{$\ast$}{*}Int\+\_\+wi, int npointsx, double theta, int kernel\+\_\+type, double epsilon, double \texorpdfstring{$\ast$}{*}\texorpdfstring{$\ast$}{*}Msc)
+\item 
+void \mbox{\hyperlink{_c_spack__scattering__matrix_8cpp_ad3b7fe4c71e2f51065494c5613e836bd}{compute\+\_\+scattering\+\_\+matrix\+\_\+\+KR}} (const double \texorpdfstring{$\ast$}{*}xarr, const double \texorpdfstring{$\ast$}{*}Int\+\_\+wi, int npointsx, int nK, double theta, double epsilon, double \texorpdfstring{$\ast$}{*}\texorpdfstring{$\ast$}{*}Msc)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+int \mbox{\hyperlink{namespace_c_spack__scattering__matrix_a37dc9eedd51b0d5426bd03399b7b9167}{CSpack\+\_\+scattering\+\_\+matrix\+::verbosity\+\_\+scat\+\_\+matrix}} =0
+\item 
+vector$<$ vector$<$ double $>$ $>$ \mbox{\hyperlink{_c_spack__scattering__matrix_8cpp_a45ea15cfe3ba512878ba2cf81e5758bc}{\+\_\+global\+\_\+\+Msc\+\_\+temp}}
+\item 
+vector$<$ \mbox{\hyperlink{class_kernel__representation}{Kernel\+\_\+representation}} $>$ \mbox{\hyperlink{_c_spack__scattering__matrix_8cpp_a9bf2621aaf97e72cc2ee57083350c248}{\+\_\+global\+\_\+\+KR\+\_\+temp}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{_c_spack__scattering__matrix_8cpp_abb70fab09d99794e14a7e493d00f6040}\label{_c_spack__scattering__matrix_8cpp_abb70fab09d99794e14a7e493d00f6040} 
+\index{CSpack\_scattering\_matrix.cpp@{CSpack\_scattering\_matrix.cpp}!compute\_scattering\_matrix\_explicit@{compute\_scattering\_matrix\_explicit}}
+\index{compute\_scattering\_matrix\_explicit@{compute\_scattering\_matrix\_explicit}!CSpack\_scattering\_matrix.cpp@{CSpack\_scattering\_matrix.cpp}}
+\doxysubsubsection{\texorpdfstring{compute\_scattering\_matrix\_explicit()}{compute\_scattering\_matrix\_explicit()}}
+{\footnotesize\ttfamily void compute\+\_\+scattering\+\_\+matrix\+\_\+explicit (\begin{DoxyParamCaption}\item[{const double \texorpdfstring{$\ast$}{*}}]{xarr,  }\item[{const double \texorpdfstring{$\ast$}{*}}]{Int\+\_\+wi,  }\item[{int}]{npointsx,  }\item[{double}]{theta,  }\item[{int}]{kernel\+\_\+type,  }\item[{double}]{epsilon,  }\item[{double \texorpdfstring{$\ast$}{*}\texorpdfstring{$\ast$}{*}}]{Msc }\end{DoxyParamCaption})}
+
+\Hypertarget{_c_spack__scattering__matrix_8cpp_ad3b7fe4c71e2f51065494c5613e836bd}\label{_c_spack__scattering__matrix_8cpp_ad3b7fe4c71e2f51065494c5613e836bd} 
+\index{CSpack\_scattering\_matrix.cpp@{CSpack\_scattering\_matrix.cpp}!compute\_scattering\_matrix\_KR@{compute\_scattering\_matrix\_KR}}
+\index{compute\_scattering\_matrix\_KR@{compute\_scattering\_matrix\_KR}!CSpack\_scattering\_matrix.cpp@{CSpack\_scattering\_matrix.cpp}}
+\doxysubsubsection{\texorpdfstring{compute\_scattering\_matrix\_KR()}{compute\_scattering\_matrix\_KR()}}
+{\footnotesize\ttfamily void compute\+\_\+scattering\+\_\+matrix\+\_\+\+KR (\begin{DoxyParamCaption}\item[{const double \texorpdfstring{$\ast$}{*}}]{xarr,  }\item[{const double \texorpdfstring{$\ast$}{*}}]{Int\+\_\+wi,  }\item[{int}]{npointsx,  }\item[{int}]{nK,  }\item[{double}]{theta,  }\item[{double}]{epsilon,  }\item[{double \texorpdfstring{$\ast$}{*}\texorpdfstring{$\ast$}{*}}]{Msc }\end{DoxyParamCaption})}
+
+\Hypertarget{_c_spack__scattering__matrix_8cpp_a8c40fe6f38bf0e6fc6c295823046133b}\label{_c_spack__scattering__matrix_8cpp_a8c40fe6f38bf0e6fc6c295823046133b} 
+\index{CSpack\_scattering\_matrix.cpp@{CSpack\_scattering\_matrix.cpp}!Integral\_weights@{Integral\_weights}}
+\index{Integral\_weights@{Integral\_weights}!CSpack\_scattering\_matrix.cpp@{CSpack\_scattering\_matrix.cpp}}
+\doxysubsubsection{\texorpdfstring{Integral\_weights()}{Integral\_weights()}}
+{\footnotesize\ttfamily void Integral\+\_\+weights (\begin{DoxyParamCaption}\item[{const double \texorpdfstring{$\ast$}{*}}]{xarr,  }\item[{double \texorpdfstring{$\ast$}{*}}]{Int\+\_\+wi,  }\item[{int}]{npointsx }\end{DoxyParamCaption})}
+
+
+
+\doxysubsection{Variable Documentation}
+\Hypertarget{_c_spack__scattering__matrix_8cpp_a9bf2621aaf97e72cc2ee57083350c248}\label{_c_spack__scattering__matrix_8cpp_a9bf2621aaf97e72cc2ee57083350c248} 
+\index{CSpack\_scattering\_matrix.cpp@{CSpack\_scattering\_matrix.cpp}!\_global\_KR\_temp@{\_global\_KR\_temp}}
+\index{\_global\_KR\_temp@{\_global\_KR\_temp}!CSpack\_scattering\_matrix.cpp@{CSpack\_scattering\_matrix.cpp}}
+\doxysubsubsection{\texorpdfstring{\_global\_KR\_temp}{\_global\_KR\_temp}}
+{\footnotesize\ttfamily vector$<$\mbox{\hyperlink{class_kernel__representation}{Kernel\+\_\+representation}}$>$ \+\_\+global\+\_\+\+KR\+\_\+temp}
+
+\Hypertarget{_c_spack__scattering__matrix_8cpp_a45ea15cfe3ba512878ba2cf81e5758bc}\label{_c_spack__scattering__matrix_8cpp_a45ea15cfe3ba512878ba2cf81e5758bc} 
+\index{CSpack\_scattering\_matrix.cpp@{CSpack\_scattering\_matrix.cpp}!\_global\_Msc\_temp@{\_global\_Msc\_temp}}
+\index{\_global\_Msc\_temp@{\_global\_Msc\_temp}!CSpack\_scattering\_matrix.cpp@{CSpack\_scattering\_matrix.cpp}}
+\doxysubsubsection{\texorpdfstring{\_global\_Msc\_temp}{\_global\_Msc\_temp}}
+{\footnotesize\ttfamily vector$<$vector$<$double$>$ $>$ \+\_\+global\+\_\+\+Msc\+\_\+temp}
+

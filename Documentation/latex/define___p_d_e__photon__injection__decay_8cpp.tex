@@ -1,0 +1,85 @@
+\doxysection{Thermalization\+\_\+\+Module/define\+\_\+\+PDE\+\_\+\+Plugins/define\+\_\+\+PDE\+\_\+photon\+\_\+injection\+\_\+decay.cpp File Reference}
+\hypertarget{define___p_d_e__photon__injection__decay_8cpp}{}\label{define___p_d_e__photon__injection__decay_8cpp}\index{Thermalization\_Module/define\_PDE\_Plugins/define\_PDE\_photon\_injection\_decay.cpp@{Thermalization\_Module/define\_PDE\_Plugins/define\_PDE\_photon\_injection\_decay.cpp}}
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+struct \mbox{\hyperlink{structt__dec__data}{t\+\_\+dec\+\_\+data}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+double \mbox{\hyperlink{define___p_d_e__photon__injection__decay_8cpp_a01e9a6886ff10ce6fab5e7104300b0f9}{dt\+\_\+dec\+\_\+stim\+\_\+dlnz}} (double lnz, void \texorpdfstring{$\ast$}{*}p)
+\item 
+void \mbox{\hyperlink{define___p_d_e__photon__injection__decay_8cpp_af49d63bc0775dd273783ec6aad680b31}{add\+\_\+photon\+\_\+injection\+\_\+decaying\+\_\+particle}} (double z, const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&V, vector$<$ double $>$ \&Di)
+\item 
+double \mbox{\hyperlink{define___p_d_e__photon__injection__decay_8cpp_ac1d0bfac385b32243b85943589730e89}{compute\+\_\+heating\+\_\+term\+\_\+photon\+\_\+inj\+\_\+dec\+\_\+\+Drho\+\_\+rho\+\_\+g\+\_\+dt\+\_\+tot}} (double z, const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&V)
+\item 
+double \mbox{\hyperlink{define___p_d_e__photon__injection__decay_8cpp_a0342c92ea91983c05f3585f411141f7e}{compute\+\_\+heating\+\_\+term\+\_\+photon\+\_\+inj\+\_\+dec\+\_\+\+Drho\+\_\+rho\+\_\+g\+\_\+dt}} (double z, const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&V)
+\item 
+void \mbox{\hyperlink{define___p_d_e__photon__injection__decay_8cpp_a9a4b2894baade2bbe6b589a05f91b41e}{add\+\_\+soft\+\_\+photon\+\_\+emission}} (double z, const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&V, vector$<$ double $>$ \&Di)
+\item 
+double \mbox{\hyperlink{define___p_d_e__photon__injection__decay_8cpp_ae8388dd70061408c14a08a80932cd5c2}{compute\+\_\+soft\+\_\+photon\+\_\+heating\+\_\+term\+\_\+\+Drho\+\_\+rho\+\_\+g\+\_\+dt\+\_\+tot}} (double z, const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&V)
+\item 
+double \mbox{\hyperlink{define___p_d_e__photon__injection__decay_8cpp_a4ec65328b6734b2c64288ca434221571}{compute\+\_\+soft\+\_\+photon\+\_\+heating\+\_\+term\+\_\+\+Drho\+\_\+rho\+\_\+g\+\_\+dt}} (double z, const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&V)
+\item 
+double \mbox{\hyperlink{define___p_d_e__photon__injection__decay_8cpp_af1579f921e2c126b623301811988d443}{compute\+\_\+soft\+\_\+photon\+\_\+heating\+\_\+term\+\_\+\+Drho\+\_\+rho\+\_\+g\+\_\+dz\+\_\+high}} (double z, const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&V)
+\item 
+void \mbox{\hyperlink{define___p_d_e__photon__injection__decay_8cpp_a0045a9c930685b128c2788bdd28ccb1e}{add\+\_\+\+DC\+\_\+photon\+\_\+injection\+\_\+decaying\+\_\+particle}} (double z, \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&V, const vector$<$ double $>$ \&xi, vector$<$ double $>$ \&Di)
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{define___p_d_e__photon__injection__decay_8cpp_a0045a9c930685b128c2788bdd28ccb1e}\label{define___p_d_e__photon__injection__decay_8cpp_a0045a9c930685b128c2788bdd28ccb1e} 
+\index{define\_PDE\_photon\_injection\_decay.cpp@{define\_PDE\_photon\_injection\_decay.cpp}!add\_DC\_photon\_injection\_decaying\_particle@{add\_DC\_photon\_injection\_decaying\_particle}}
+\index{add\_DC\_photon\_injection\_decaying\_particle@{add\_DC\_photon\_injection\_decaying\_particle}!define\_PDE\_photon\_injection\_decay.cpp@{define\_PDE\_photon\_injection\_decay.cpp}}
+\doxysubsubsection{\texorpdfstring{add\_DC\_photon\_injection\_decaying\_particle()}{add\_DC\_photon\_injection\_decaying\_particle()}}
+{\footnotesize\ttfamily void add\+\_\+\+DC\+\_\+photon\+\_\+injection\+\_\+decaying\+\_\+particle (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{V,  }\item[{const vector$<$ double $>$ \&}]{xi,  }\item[{vector$<$ double $>$ \&}]{Di }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e__photon__injection__decay_8cpp_af49d63bc0775dd273783ec6aad680b31}\label{define___p_d_e__photon__injection__decay_8cpp_af49d63bc0775dd273783ec6aad680b31} 
+\index{define\_PDE\_photon\_injection\_decay.cpp@{define\_PDE\_photon\_injection\_decay.cpp}!add\_photon\_injection\_decaying\_particle@{add\_photon\_injection\_decaying\_particle}}
+\index{add\_photon\_injection\_decaying\_particle@{add\_photon\_injection\_decaying\_particle}!define\_PDE\_photon\_injection\_decay.cpp@{define\_PDE\_photon\_injection\_decay.cpp}}
+\doxysubsubsection{\texorpdfstring{add\_photon\_injection\_decaying\_particle()}{add\_photon\_injection\_decaying\_particle()}}
+{\footnotesize\ttfamily void add\+\_\+photon\+\_\+injection\+\_\+decaying\+\_\+particle (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{V,  }\item[{vector$<$ double $>$ \&}]{Di }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e__photon__injection__decay_8cpp_a9a4b2894baade2bbe6b589a05f91b41e}\label{define___p_d_e__photon__injection__decay_8cpp_a9a4b2894baade2bbe6b589a05f91b41e} 
+\index{define\_PDE\_photon\_injection\_decay.cpp@{define\_PDE\_photon\_injection\_decay.cpp}!add\_soft\_photon\_emission@{add\_soft\_photon\_emission}}
+\index{add\_soft\_photon\_emission@{add\_soft\_photon\_emission}!define\_PDE\_photon\_injection\_decay.cpp@{define\_PDE\_photon\_injection\_decay.cpp}}
+\doxysubsubsection{\texorpdfstring{add\_soft\_photon\_emission()}{add\_soft\_photon\_emission()}}
+{\footnotesize\ttfamily void add\+\_\+soft\+\_\+photon\+\_\+emission (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{V,  }\item[{vector$<$ double $>$ \&}]{Di }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e__photon__injection__decay_8cpp_a0342c92ea91983c05f3585f411141f7e}\label{define___p_d_e__photon__injection__decay_8cpp_a0342c92ea91983c05f3585f411141f7e} 
+\index{define\_PDE\_photon\_injection\_decay.cpp@{define\_PDE\_photon\_injection\_decay.cpp}!compute\_heating\_term\_photon\_inj\_dec\_Drho\_rho\_g\_dt@{compute\_heating\_term\_photon\_inj\_dec\_Drho\_rho\_g\_dt}}
+\index{compute\_heating\_term\_photon\_inj\_dec\_Drho\_rho\_g\_dt@{compute\_heating\_term\_photon\_inj\_dec\_Drho\_rho\_g\_dt}!define\_PDE\_photon\_injection\_decay.cpp@{define\_PDE\_photon\_injection\_decay.cpp}}
+\doxysubsubsection{\texorpdfstring{compute\_heating\_term\_photon\_inj\_dec\_Drho\_rho\_g\_dt()}{compute\_heating\_term\_photon\_inj\_dec\_Drho\_rho\_g\_dt()}}
+{\footnotesize\ttfamily double compute\+\_\+heating\+\_\+term\+\_\+photon\+\_\+inj\+\_\+dec\+\_\+\+Drho\+\_\+rho\+\_\+g\+\_\+dt (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{V }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e__photon__injection__decay_8cpp_ac1d0bfac385b32243b85943589730e89}\label{define___p_d_e__photon__injection__decay_8cpp_ac1d0bfac385b32243b85943589730e89} 
+\index{define\_PDE\_photon\_injection\_decay.cpp@{define\_PDE\_photon\_injection\_decay.cpp}!compute\_heating\_term\_photon\_inj\_dec\_Drho\_rho\_g\_dt\_tot@{compute\_heating\_term\_photon\_inj\_dec\_Drho\_rho\_g\_dt\_tot}}
+\index{compute\_heating\_term\_photon\_inj\_dec\_Drho\_rho\_g\_dt\_tot@{compute\_heating\_term\_photon\_inj\_dec\_Drho\_rho\_g\_dt\_tot}!define\_PDE\_photon\_injection\_decay.cpp@{define\_PDE\_photon\_injection\_decay.cpp}}
+\doxysubsubsection{\texorpdfstring{compute\_heating\_term\_photon\_inj\_dec\_Drho\_rho\_g\_dt\_tot()}{compute\_heating\_term\_photon\_inj\_dec\_Drho\_rho\_g\_dt\_tot()}}
+{\footnotesize\ttfamily double compute\+\_\+heating\+\_\+term\+\_\+photon\+\_\+inj\+\_\+dec\+\_\+\+Drho\+\_\+rho\+\_\+g\+\_\+dt\+\_\+tot (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{V }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e__photon__injection__decay_8cpp_a4ec65328b6734b2c64288ca434221571}\label{define___p_d_e__photon__injection__decay_8cpp_a4ec65328b6734b2c64288ca434221571} 
+\index{define\_PDE\_photon\_injection\_decay.cpp@{define\_PDE\_photon\_injection\_decay.cpp}!compute\_soft\_photon\_heating\_term\_Drho\_rho\_g\_dt@{compute\_soft\_photon\_heating\_term\_Drho\_rho\_g\_dt}}
+\index{compute\_soft\_photon\_heating\_term\_Drho\_rho\_g\_dt@{compute\_soft\_photon\_heating\_term\_Drho\_rho\_g\_dt}!define\_PDE\_photon\_injection\_decay.cpp@{define\_PDE\_photon\_injection\_decay.cpp}}
+\doxysubsubsection{\texorpdfstring{compute\_soft\_photon\_heating\_term\_Drho\_rho\_g\_dt()}{compute\_soft\_photon\_heating\_term\_Drho\_rho\_g\_dt()}}
+{\footnotesize\ttfamily double compute\+\_\+soft\+\_\+photon\+\_\+heating\+\_\+term\+\_\+\+Drho\+\_\+rho\+\_\+g\+\_\+dt (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{V }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e__photon__injection__decay_8cpp_ae8388dd70061408c14a08a80932cd5c2}\label{define___p_d_e__photon__injection__decay_8cpp_ae8388dd70061408c14a08a80932cd5c2} 
+\index{define\_PDE\_photon\_injection\_decay.cpp@{define\_PDE\_photon\_injection\_decay.cpp}!compute\_soft\_photon\_heating\_term\_Drho\_rho\_g\_dt\_tot@{compute\_soft\_photon\_heating\_term\_Drho\_rho\_g\_dt\_tot}}
+\index{compute\_soft\_photon\_heating\_term\_Drho\_rho\_g\_dt\_tot@{compute\_soft\_photon\_heating\_term\_Drho\_rho\_g\_dt\_tot}!define\_PDE\_photon\_injection\_decay.cpp@{define\_PDE\_photon\_injection\_decay.cpp}}
+\doxysubsubsection{\texorpdfstring{compute\_soft\_photon\_heating\_term\_Drho\_rho\_g\_dt\_tot()}{compute\_soft\_photon\_heating\_term\_Drho\_rho\_g\_dt\_tot()}}
+{\footnotesize\ttfamily double compute\+\_\+soft\+\_\+photon\+\_\+heating\+\_\+term\+\_\+\+Drho\+\_\+rho\+\_\+g\+\_\+dt\+\_\+tot (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{V }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e__photon__injection__decay_8cpp_af1579f921e2c126b623301811988d443}\label{define___p_d_e__photon__injection__decay_8cpp_af1579f921e2c126b623301811988d443} 
+\index{define\_PDE\_photon\_injection\_decay.cpp@{define\_PDE\_photon\_injection\_decay.cpp}!compute\_soft\_photon\_heating\_term\_Drho\_rho\_g\_dz\_high@{compute\_soft\_photon\_heating\_term\_Drho\_rho\_g\_dz\_high}}
+\index{compute\_soft\_photon\_heating\_term\_Drho\_rho\_g\_dz\_high@{compute\_soft\_photon\_heating\_term\_Drho\_rho\_g\_dz\_high}!define\_PDE\_photon\_injection\_decay.cpp@{define\_PDE\_photon\_injection\_decay.cpp}}
+\doxysubsubsection{\texorpdfstring{compute\_soft\_photon\_heating\_term\_Drho\_rho\_g\_dz\_high()}{compute\_soft\_photon\_heating\_term\_Drho\_rho\_g\_dz\_high()}}
+{\footnotesize\ttfamily double compute\+\_\+soft\+\_\+photon\+\_\+heating\+\_\+term\+\_\+\+Drho\+\_\+rho\+\_\+g\+\_\+dz\+\_\+high (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{V }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e__photon__injection__decay_8cpp_a01e9a6886ff10ce6fab5e7104300b0f9}\label{define___p_d_e__photon__injection__decay_8cpp_a01e9a6886ff10ce6fab5e7104300b0f9} 
+\index{define\_PDE\_photon\_injection\_decay.cpp@{define\_PDE\_photon\_injection\_decay.cpp}!dt\_dec\_stim\_dlnz@{dt\_dec\_stim\_dlnz}}
+\index{dt\_dec\_stim\_dlnz@{dt\_dec\_stim\_dlnz}!define\_PDE\_photon\_injection\_decay.cpp@{define\_PDE\_photon\_injection\_decay.cpp}}
+\doxysubsubsection{\texorpdfstring{dt\_dec\_stim\_dlnz()}{dt\_dec\_stim\_dlnz()}}
+{\footnotesize\ttfamily double dt\+\_\+dec\+\_\+stim\+\_\+dlnz (\begin{DoxyParamCaption}\item[{double}]{lnz,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+

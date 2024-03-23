@@ -1,0 +1,74 @@
+\doxysection{Thermalization\+\_\+\+Module/define\+\_\+\+PDE\+\_\+\+Atomic\+\_\+\+Source\+\_\+term.h File Reference}
+\hypertarget{define___p_d_e___atomic___source__term_8h}{}\label{define___p_d_e___atomic___source__term_8h}\index{Thermalization\_Module/define\_PDE\_Atomic\_Source\_term.h@{Thermalization\_Module/define\_PDE\_Atomic\_Source\_term.h}}
+{\ttfamily \#include $<$vector$>$}\newline
+{\ttfamily \#include "{}Cosmos.\+h"{}}\newline
+{\ttfamily \#include "{}define\+\_\+\+PDE.\+h"{}}\newline
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+struct \mbox{\hyperlink{struct_solution___info}{Solution\+\_\+\+Info}}
+\item 
+struct \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info}{Evolve\+\_\+\+Atomic\+\_\+line\+\_\+spectrum\+\_\+\+Solver\+\_\+\+Info}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \mbox{\hyperlink{define___p_d_e___atomic___source__term_8h_a044118bfa40b46c353680a5f05fb25a4}{compute\+\_\+source\+\_\+terms\+\_\+atomic}} (double z, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, int \mbox{\hyperlink{main___source__term_8cpp_aa68299c7c5e98e6ac85f90d0bd85c43e}{n\+Shells}}, const vector$<$ double $>$ \&xarr, const vector$<$ double $>$ \&Dnarr, double Tg, double Te, bool do\+\_\+bb, bool do\+\_\+fb, const vector$<$ double $>$ \&xat\+\_\+arr, vector$<$ double $>$ \&dnx\+\_\+dz, double \&b1s\+\_\+\+HI, double \&b1s\+\_\+\+He\+II, bool include\+\_\+\+He\+II, bool do\+\_\+output=0)
+\item 
+void \mbox{\hyperlink{define___p_d_e___atomic___source__term_8h_ab1a49aa378cc297248aae18199384b93}{compute\+\_\+sigma\+\_\+atomic}} (double z, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, int \mbox{\hyperlink{main___source__term_8cpp_aa68299c7c5e98e6ac85f90d0bd85c43e}{n\+Shells}}, const vector$<$ double $>$ \&xarr, double Tg, double Te, bool do\+\_\+bb, bool do\+\_\+fb, vector$<$ double $>$ \&sigma, bool include\+\_\+\+He\+II, bool do\+\_\+output=0)
+\item 
+void \mbox{\hyperlink{define___p_d_e___atomic___source__term_8h_a058d09f3bb3a8988a53912e643499864}{compute\+\_\+sigma\+Lyc\+\_\+atomic}} (double z, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, int \mbox{\hyperlink{main___source__term_8cpp_aa68299c7c5e98e6ac85f90d0bd85c43e}{n\+Shells}}, const vector$<$ double $>$ \&xarr, double Tg, double Te, vector$<$ double $>$ \&sigma, bool include\+\_\+\+He\+II, bool do\+\_\+output=0)
+\item 
+void \mbox{\hyperlink{define___p_d_e___atomic___source__term_8h_ac7a53edcc3a60988a77031e6aae74b92}{compute\+\_\+\+Lyc\+\_\+terms\+\_\+atomic}} (double z, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, int \mbox{\hyperlink{main___source__term_8cpp_aa68299c7c5e98e6ac85f90d0bd85c43e}{n\+Shells}}, int Z, const vector$<$ double $>$ \&xarr, double Tg, double Te, vector$<$ double $>$ \&C, vector$<$ double $>$ \&D, bool do\+\_\+output=0)
+\item 
+double \mbox{\hyperlink{define___p_d_e___atomic___source__term_8h_a59fc6d343119a860ebf1e52d5a09eb9a}{compute\+\_\+\+T\+\_\+atomic}} (double z, const vector$<$ double $>$ \&xarr, const vector$<$ double $>$ \&yarr, const vector$<$ double $>$ Int\+\_\+w, double phi, int \mbox{\hyperlink{main___source__term_8cpp_aa68299c7c5e98e6ac85f90d0bd85c43e}{n\+Shells}}, const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF)
+\item 
+double \mbox{\hyperlink{define___p_d_e___atomic___source__term_8h_a7832f3bb441b3a118aa038e8ca7e6f85}{compute\+\_\+\+T\+\_\+atomic\+\_\+drho}} (double z, const vector$<$ double $>$ \&xarr, const vector$<$ double $>$ \&yarr, const vector$<$ double $>$ Int\+\_\+w, int \mbox{\hyperlink{main___source__term_8cpp_aa68299c7c5e98e6ac85f90d0bd85c43e}{n\+Shells}}, const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF)
+\item 
+int \mbox{\hyperlink{define___p_d_e___atomic___source__term_8h_ad8017a08a67c69a3eba2608cf83ef0f1}{Evolve\+\_\+\+Atomic\+\_\+line\+\_\+spectrum}} (double ze, double Te, double Tg, const vector$<$ double $>$ \&xarr, const vector$<$ double $>$ \&yarr, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, int \mbox{\hyperlink{main___source__term_8cpp_aa68299c7c5e98e6ac85f90d0bd85c43e}{n\+Shells}}, bool do\+\_\+bb, bool do\+\_\+fb, \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info}{Evolve\+\_\+\+Atomic\+\_\+line\+\_\+spectrum\+\_\+\+Solver\+\_\+\+Info}} \&D, vector$<$ double $>$ \&x1a, vector$<$ double $>$ \&y1a, vector$<$ double $>$ \&y1a\+\_\+simp)
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{define___p_d_e___atomic___source__term_8h_ac7a53edcc3a60988a77031e6aae74b92}\label{define___p_d_e___atomic___source__term_8h_ac7a53edcc3a60988a77031e6aae74b92} 
+\index{define\_PDE\_Atomic\_Source\_term.h@{define\_PDE\_Atomic\_Source\_term.h}!compute\_Lyc\_terms\_atomic@{compute\_Lyc\_terms\_atomic}}
+\index{compute\_Lyc\_terms\_atomic@{compute\_Lyc\_terms\_atomic}!define\_PDE\_Atomic\_Source\_term.h@{define\_PDE\_Atomic\_Source\_term.h}}
+\doxysubsubsection{\texorpdfstring{compute\_Lyc\_terms\_atomic()}{compute\_Lyc\_terms\_atomic()}}
+{\footnotesize\ttfamily void compute\+\_\+\+Lyc\+\_\+terms\+\_\+atomic (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{int}]{n\+Shells,  }\item[{int}]{Z,  }\item[{const vector$<$ double $>$ \&}]{xarr,  }\item[{double}]{Tg,  }\item[{double}]{Te,  }\item[{vector$<$ double $>$ \&}]{C,  }\item[{vector$<$ double $>$ \&}]{D,  }\item[{bool}]{do\+\_\+output = {\ttfamily 0} }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e___atomic___source__term_8h_ab1a49aa378cc297248aae18199384b93}\label{define___p_d_e___atomic___source__term_8h_ab1a49aa378cc297248aae18199384b93} 
+\index{define\_PDE\_Atomic\_Source\_term.h@{define\_PDE\_Atomic\_Source\_term.h}!compute\_sigma\_atomic@{compute\_sigma\_atomic}}
+\index{compute\_sigma\_atomic@{compute\_sigma\_atomic}!define\_PDE\_Atomic\_Source\_term.h@{define\_PDE\_Atomic\_Source\_term.h}}
+\doxysubsubsection{\texorpdfstring{compute\_sigma\_atomic()}{compute\_sigma\_atomic()}}
+{\footnotesize\ttfamily void compute\+\_\+sigma\+\_\+atomic (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{int}]{n\+Shells,  }\item[{const vector$<$ double $>$ \&}]{xarr,  }\item[{double}]{Tg,  }\item[{double}]{Te,  }\item[{bool}]{do\+\_\+bb,  }\item[{bool}]{do\+\_\+fb,  }\item[{vector$<$ double $>$ \&}]{sigma,  }\item[{bool}]{include\+\_\+\+He\+II,  }\item[{bool}]{do\+\_\+output = {\ttfamily 0} }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e___atomic___source__term_8h_a058d09f3bb3a8988a53912e643499864}\label{define___p_d_e___atomic___source__term_8h_a058d09f3bb3a8988a53912e643499864} 
+\index{define\_PDE\_Atomic\_Source\_term.h@{define\_PDE\_Atomic\_Source\_term.h}!compute\_sigmaLyc\_atomic@{compute\_sigmaLyc\_atomic}}
+\index{compute\_sigmaLyc\_atomic@{compute\_sigmaLyc\_atomic}!define\_PDE\_Atomic\_Source\_term.h@{define\_PDE\_Atomic\_Source\_term.h}}
+\doxysubsubsection{\texorpdfstring{compute\_sigmaLyc\_atomic()}{compute\_sigmaLyc\_atomic()}}
+{\footnotesize\ttfamily void compute\+\_\+sigma\+Lyc\+\_\+atomic (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{int}]{n\+Shells,  }\item[{const vector$<$ double $>$ \&}]{xarr,  }\item[{double}]{Tg,  }\item[{double}]{Te,  }\item[{vector$<$ double $>$ \&}]{sigma,  }\item[{bool}]{include\+\_\+\+He\+II,  }\item[{bool}]{do\+\_\+output = {\ttfamily 0} }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e___atomic___source__term_8h_a044118bfa40b46c353680a5f05fb25a4}\label{define___p_d_e___atomic___source__term_8h_a044118bfa40b46c353680a5f05fb25a4} 
+\index{define\_PDE\_Atomic\_Source\_term.h@{define\_PDE\_Atomic\_Source\_term.h}!compute\_source\_terms\_atomic@{compute\_source\_terms\_atomic}}
+\index{compute\_source\_terms\_atomic@{compute\_source\_terms\_atomic}!define\_PDE\_Atomic\_Source\_term.h@{define\_PDE\_Atomic\_Source\_term.h}}
+\doxysubsubsection{\texorpdfstring{compute\_source\_terms\_atomic()}{compute\_source\_terms\_atomic()}}
+{\footnotesize\ttfamily void compute\+\_\+source\+\_\+terms\+\_\+atomic (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{int}]{n\+Shells,  }\item[{const vector$<$ double $>$ \&}]{xarr,  }\item[{const vector$<$ double $>$ \&}]{Dnarr,  }\item[{double}]{Tg,  }\item[{double}]{Te,  }\item[{bool}]{do\+\_\+bb,  }\item[{bool}]{do\+\_\+fb,  }\item[{const vector$<$ double $>$ \&}]{xat\+\_\+arr,  }\item[{vector$<$ double $>$ \&}]{dnx\+\_\+dz,  }\item[{double \&}]{b1s\+\_\+\+HI,  }\item[{double \&}]{b1s\+\_\+\+He\+II,  }\item[{bool}]{include\+\_\+\+He\+II,  }\item[{bool}]{do\+\_\+output = {\ttfamily 0} }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e___atomic___source__term_8h_a59fc6d343119a860ebf1e52d5a09eb9a}\label{define___p_d_e___atomic___source__term_8h_a59fc6d343119a860ebf1e52d5a09eb9a} 
+\index{define\_PDE\_Atomic\_Source\_term.h@{define\_PDE\_Atomic\_Source\_term.h}!compute\_T\_atomic@{compute\_T\_atomic}}
+\index{compute\_T\_atomic@{compute\_T\_atomic}!define\_PDE\_Atomic\_Source\_term.h@{define\_PDE\_Atomic\_Source\_term.h}}
+\doxysubsubsection{\texorpdfstring{compute\_T\_atomic()}{compute\_T\_atomic()}}
+{\footnotesize\ttfamily double compute\+\_\+\+T\+\_\+atomic (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{const vector$<$ double $>$ \&}]{xarr,  }\item[{const vector$<$ double $>$ \&}]{yarr,  }\item[{const vector$<$ double $>$}]{Int\+\_\+w,  }\item[{double}]{phi,  }\item[{int}]{n\+Shells,  }\item[{const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e___atomic___source__term_8h_a7832f3bb441b3a118aa038e8ca7e6f85}\label{define___p_d_e___atomic___source__term_8h_a7832f3bb441b3a118aa038e8ca7e6f85} 
+\index{define\_PDE\_Atomic\_Source\_term.h@{define\_PDE\_Atomic\_Source\_term.h}!compute\_T\_atomic\_drho@{compute\_T\_atomic\_drho}}
+\index{compute\_T\_atomic\_drho@{compute\_T\_atomic\_drho}!define\_PDE\_Atomic\_Source\_term.h@{define\_PDE\_Atomic\_Source\_term.h}}
+\doxysubsubsection{\texorpdfstring{compute\_T\_atomic\_drho()}{compute\_T\_atomic\_drho()}}
+{\footnotesize\ttfamily double compute\+\_\+\+T\+\_\+atomic\+\_\+drho (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{const vector$<$ double $>$ \&}]{xarr,  }\item[{const vector$<$ double $>$ \&}]{yarr,  }\item[{const vector$<$ double $>$}]{Int\+\_\+w,  }\item[{int}]{n\+Shells,  }\item[{const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e___atomic___source__term_8h_ad8017a08a67c69a3eba2608cf83ef0f1}\label{define___p_d_e___atomic___source__term_8h_ad8017a08a67c69a3eba2608cf83ef0f1} 
+\index{define\_PDE\_Atomic\_Source\_term.h@{define\_PDE\_Atomic\_Source\_term.h}!Evolve\_Atomic\_line\_spectrum@{Evolve\_Atomic\_line\_spectrum}}
+\index{Evolve\_Atomic\_line\_spectrum@{Evolve\_Atomic\_line\_spectrum}!define\_PDE\_Atomic\_Source\_term.h@{define\_PDE\_Atomic\_Source\_term.h}}
+\doxysubsubsection{\texorpdfstring{Evolve\_Atomic\_line\_spectrum()}{Evolve\_Atomic\_line\_spectrum()}}
+{\footnotesize\ttfamily int Evolve\+\_\+\+Atomic\+\_\+line\+\_\+spectrum (\begin{DoxyParamCaption}\item[{double}]{ze,  }\item[{double}]{Te,  }\item[{double}]{Tg,  }\item[{const vector$<$ double $>$ \&}]{xarr,  }\item[{const vector$<$ double $>$ \&}]{yarr,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{int}]{n\+Shells,  }\item[{bool}]{do\+\_\+bb,  }\item[{bool}]{do\+\_\+fb,  }\item[{\mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info}{Evolve\+\_\+\+Atomic\+\_\+line\+\_\+spectrum\+\_\+\+Solver\+\_\+\+Info}} \&}]{D,  }\item[{vector$<$ double $>$ \&}]{x1a,  }\item[{vector$<$ double $>$ \&}]{y1a,  }\item[{vector$<$ double $>$ \&}]{y1a\+\_\+simp }\end{DoxyParamCaption})}
+

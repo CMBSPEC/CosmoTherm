@@ -1,0 +1,46 @@
+\doxysection{Tools/\+Cosmology/\+Recfast++/src/\+Variation\+\_\+constants.Recfast.\+cpp File Reference}
+\hypertarget{_variation__constants_8_recfast_8cpp}{}\label{_variation__constants_8_recfast_8cpp}\index{Tools/Cosmology/Recfast++/src/Variation\_constants.Recfast.cpp@{Tools/Cosmology/Recfast++/src/Variation\_constants.Recfast.cpp}}
+{\ttfamily \#include $<$cmath$>$}\newline
+{\ttfamily \#include $<$iostream$>$}\newline
+{\ttfamily \#include $<$cstdlib$>$}\newline
+{\ttfamily \#include "{}Recfast++.\+h"{}}\newline
+{\ttfamily \#include "{}evalode.\+Recfast.\+h"{}}\newline
+{\ttfamily \#include "{}Variation\+\_\+constants.\+Recfast.\+h"{}}\newline
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \mbox{\hyperlink{_variation__constants_8_recfast_8cpp_a9131b6a39800e274efe92ce155157b77}{Set\+\_\+var\+\_\+const\+\_\+scale\+\_\+factors}} (double aS, double mS, int rmode, \mbox{\hyperlink{struct_variables___fund___consts}{Variables\+\_\+\+Fund\+\_\+\+Consts}} \&D)
+\item 
+void \mbox{\hyperlink{_variation__constants_8_recfast_8cpp_ac76a820407015ff605b51f0bc551f199}{Set\+\_\+var\+\_\+const\+\_\+scale\+\_\+factors}} (double z, \mbox{\hyperlink{struct_variables___fund___consts}{Variables\+\_\+\+Fund\+\_\+\+Consts}} \&D)
+\item 
+void \mbox{\hyperlink{_variation__constants_8_recfast_8cpp_a5d72b8f0ef9204df0bf1841a5b6ba23c}{Reset\+\_\+var\+\_\+const\+\_\+scale\+\_\+factors}} (\mbox{\hyperlink{struct_variables___fund___consts}{Variables\+\_\+\+Fund\+\_\+\+Consts}} \&D)
+\item 
+void \mbox{\hyperlink{_variation__constants_8_recfast_8cpp_aab6eaa0af6a2d1688d5b29dde4aa275b}{Rescale\+\_\+redshift\+\_\+switch}} (double \&z)
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{_variation__constants_8_recfast_8cpp_aab6eaa0af6a2d1688d5b29dde4aa275b}\label{_variation__constants_8_recfast_8cpp_aab6eaa0af6a2d1688d5b29dde4aa275b} 
+\index{Variation\_constants.Recfast.cpp@{Variation\_constants.Recfast.cpp}!Rescale\_redshift\_switch@{Rescale\_redshift\_switch}}
+\index{Rescale\_redshift\_switch@{Rescale\_redshift\_switch}!Variation\_constants.Recfast.cpp@{Variation\_constants.Recfast.cpp}}
+\doxysubsubsection{\texorpdfstring{Rescale\_redshift\_switch()}{Rescale\_redshift\_switch()}}
+{\footnotesize\ttfamily void Rescale\+\_\+redshift\+\_\+switch (\begin{DoxyParamCaption}\item[{double \&}]{z }\end{DoxyParamCaption})}
+
+\Hypertarget{_variation__constants_8_recfast_8cpp_a5d72b8f0ef9204df0bf1841a5b6ba23c}\label{_variation__constants_8_recfast_8cpp_a5d72b8f0ef9204df0bf1841a5b6ba23c} 
+\index{Variation\_constants.Recfast.cpp@{Variation\_constants.Recfast.cpp}!Reset\_var\_const\_scale\_factors@{Reset\_var\_const\_scale\_factors}}
+\index{Reset\_var\_const\_scale\_factors@{Reset\_var\_const\_scale\_factors}!Variation\_constants.Recfast.cpp@{Variation\_constants.Recfast.cpp}}
+\doxysubsubsection{\texorpdfstring{Reset\_var\_const\_scale\_factors()}{Reset\_var\_const\_scale\_factors()}}
+{\footnotesize\ttfamily void Reset\+\_\+var\+\_\+const\+\_\+scale\+\_\+factors (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{struct_variables___fund___consts}{Variables\+\_\+\+Fund\+\_\+\+Consts}} \&}]{D }\end{DoxyParamCaption})}
+
+\Hypertarget{_variation__constants_8_recfast_8cpp_a9131b6a39800e274efe92ce155157b77}\label{_variation__constants_8_recfast_8cpp_a9131b6a39800e274efe92ce155157b77} 
+\index{Variation\_constants.Recfast.cpp@{Variation\_constants.Recfast.cpp}!Set\_var\_const\_scale\_factors@{Set\_var\_const\_scale\_factors}}
+\index{Set\_var\_const\_scale\_factors@{Set\_var\_const\_scale\_factors}!Variation\_constants.Recfast.cpp@{Variation\_constants.Recfast.cpp}}
+\doxysubsubsection{\texorpdfstring{Set\_var\_const\_scale\_factors()}{Set\_var\_const\_scale\_factors()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily void Set\+\_\+var\+\_\+const\+\_\+scale\+\_\+factors (\begin{DoxyParamCaption}\item[{double}]{aS,  }\item[{double}]{mS,  }\item[{int}]{rmode,  }\item[{\mbox{\hyperlink{struct_variables___fund___consts}{Variables\+\_\+\+Fund\+\_\+\+Consts}} \&}]{D }\end{DoxyParamCaption})}
+
+\Hypertarget{_variation__constants_8_recfast_8cpp_ac76a820407015ff605b51f0bc551f199}\label{_variation__constants_8_recfast_8cpp_ac76a820407015ff605b51f0bc551f199} 
+\index{Variation\_constants.Recfast.cpp@{Variation\_constants.Recfast.cpp}!Set\_var\_const\_scale\_factors@{Set\_var\_const\_scale\_factors}}
+\index{Set\_var\_const\_scale\_factors@{Set\_var\_const\_scale\_factors}!Variation\_constants.Recfast.cpp@{Variation\_constants.Recfast.cpp}}
+\doxysubsubsection{\texorpdfstring{Set\_var\_const\_scale\_factors()}{Set\_var\_const\_scale\_factors()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily void Set\+\_\+var\+\_\+const\+\_\+scale\+\_\+factors (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{struct_variables___fund___consts}{Variables\+\_\+\+Fund\+\_\+\+Consts}} \&}]{D }\end{DoxyParamCaption})}
+

@@ -1,0 +1,48 @@
+\doxysection{Thermalization\+\_\+\+Module/\+Thermalization\+\_\+\+Tools/compute\+\_\+\+Te.h File Reference}
+\hypertarget{compute___te_8h}{}\label{compute___te_8h}\index{Thermalization\_Module/Thermalization\_Tools/compute\_Te.h@{Thermalization\_Module/Thermalization\_Tools/compute\_Te.h}}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \mbox{\hyperlink{compute___te_8h_ac30af94b03de205b12232b72b2d944b3}{compute\+\_\+\+Te\+\_\+eq\+\_\+and\+\_\+\+Integrals}} (const vector$<$ double $>$ \&xarr, const vector$<$ double $>$ \&yarr, double Tg, double \&G21, double \&DG21, double \&G31, double \&DG31, double \&I4, double \&DI4, double \&Teq, int buf)
+\item 
+void \mbox{\hyperlink{compute___te_8h_a7010dad2309f56af1aaded0671bf8f63}{compute\+\_\+\+DGi\+\_\+\+Integrals}} (const vector$<$ double $>$ \&xarr, const vector$<$ double $>$ \&yarr, const vector$<$ double $>$ \&Int\+\_\+wx3, double \&G31, double \&DG31, double \&G21, double \&DG21, int buf)
+\item 
+void \mbox{\hyperlink{compute___te_8h_a5d4d5ee7dec6809ba4cef52f7c0683fd}{compute\+\_\+\+Te\+\_\+eq\+\_\+and\+\_\+\+Integrals}} (const vector$<$ double $>$ \&xarr, const vector$<$ double $>$ \&yarr, const vector$<$ double $>$ \&Int\+\_\+wx3, const vector$<$ double $>$ \&xi\+\_\+x, double Tg, double \&G31, double \&DG31, double \&DG21, double \&I4, double \&DI4, double \&Teq, int buf)
+\item 
+void \mbox{\hyperlink{compute___te_8h_a638478e4786ddb91c6538f2c04d7863d}{compute\+\_\+\+TDC\+\_\+\+BR\+\_\+\+Integrals}} (const vector$<$ double $>$ \&xarr, const vector$<$ double $>$ \&yarr, const vector$<$ double $>$ \&exp\+\_\+mx, const vector$<$ double $>$ \&n\+\_\+plx, const vector$<$ double $>$ \&K\+\_\+x, double Tg, double Te, double \&drho\+\_\+dtau, double \&drho\+\_\+dtau\+\_\+drho\+\_\+e, int buf)
+\item 
+void \mbox{\hyperlink{compute___te_8h_a49e8f29c67c5a8755daef452bbfa0a6b}{compute\+\_\+\+TDC\+\_\+\+BR\+\_\+\+C\+\_\+\+Integrals}} (const vector$<$ double $>$ \&xarr, const vector$<$ double $>$ \&yarr, const vector$<$ double $>$ \&exp\+\_\+mx, const vector$<$ double $>$ \&n\+\_\+plx, const vector$<$ double $>$ \&K\+\_\+x, double Tg, double Te, double \&drho\+\_\+dtau, int buf)
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{compute___te_8h_a7010dad2309f56af1aaded0671bf8f63}\label{compute___te_8h_a7010dad2309f56af1aaded0671bf8f63} 
+\index{compute\_Te.h@{compute\_Te.h}!compute\_DGi\_Integrals@{compute\_DGi\_Integrals}}
+\index{compute\_DGi\_Integrals@{compute\_DGi\_Integrals}!compute\_Te.h@{compute\_Te.h}}
+\doxysubsubsection{\texorpdfstring{compute\_DGi\_Integrals()}{compute\_DGi\_Integrals()}}
+{\footnotesize\ttfamily void compute\+\_\+\+DGi\+\_\+\+Integrals (\begin{DoxyParamCaption}\item[{const vector$<$ double $>$ \&}]{xarr,  }\item[{const vector$<$ double $>$ \&}]{yarr,  }\item[{const vector$<$ double $>$ \&}]{Int\+\_\+wx3,  }\item[{double \&}]{G31,  }\item[{double \&}]{DG31,  }\item[{double \&}]{G21,  }\item[{double \&}]{DG21,  }\item[{int}]{buf }\end{DoxyParamCaption})}
+
+\Hypertarget{compute___te_8h_a49e8f29c67c5a8755daef452bbfa0a6b}\label{compute___te_8h_a49e8f29c67c5a8755daef452bbfa0a6b} 
+\index{compute\_Te.h@{compute\_Te.h}!compute\_TDC\_BR\_C\_Integrals@{compute\_TDC\_BR\_C\_Integrals}}
+\index{compute\_TDC\_BR\_C\_Integrals@{compute\_TDC\_BR\_C\_Integrals}!compute\_Te.h@{compute\_Te.h}}
+\doxysubsubsection{\texorpdfstring{compute\_TDC\_BR\_C\_Integrals()}{compute\_TDC\_BR\_C\_Integrals()}}
+{\footnotesize\ttfamily void compute\+\_\+\+TDC\+\_\+\+BR\+\_\+\+C\+\_\+\+Integrals (\begin{DoxyParamCaption}\item[{const vector$<$ double $>$ \&}]{xarr,  }\item[{const vector$<$ double $>$ \&}]{yarr,  }\item[{const vector$<$ double $>$ \&}]{exp\+\_\+mx,  }\item[{const vector$<$ double $>$ \&}]{n\+\_\+plx,  }\item[{const vector$<$ double $>$ \&}]{K\+\_\+x,  }\item[{double}]{Tg,  }\item[{double}]{Te,  }\item[{double \&}]{drho\+\_\+dtau,  }\item[{int}]{buf }\end{DoxyParamCaption})}
+
+\Hypertarget{compute___te_8h_a638478e4786ddb91c6538f2c04d7863d}\label{compute___te_8h_a638478e4786ddb91c6538f2c04d7863d} 
+\index{compute\_Te.h@{compute\_Te.h}!compute\_TDC\_BR\_Integrals@{compute\_TDC\_BR\_Integrals}}
+\index{compute\_TDC\_BR\_Integrals@{compute\_TDC\_BR\_Integrals}!compute\_Te.h@{compute\_Te.h}}
+\doxysubsubsection{\texorpdfstring{compute\_TDC\_BR\_Integrals()}{compute\_TDC\_BR\_Integrals()}}
+{\footnotesize\ttfamily void compute\+\_\+\+TDC\+\_\+\+BR\+\_\+\+Integrals (\begin{DoxyParamCaption}\item[{const vector$<$ double $>$ \&}]{xarr,  }\item[{const vector$<$ double $>$ \&}]{yarr,  }\item[{const vector$<$ double $>$ \&}]{exp\+\_\+mx,  }\item[{const vector$<$ double $>$ \&}]{n\+\_\+plx,  }\item[{const vector$<$ double $>$ \&}]{K\+\_\+x,  }\item[{double}]{Tg,  }\item[{double}]{Te,  }\item[{double \&}]{drho\+\_\+dtau,  }\item[{double \&}]{drho\+\_\+dtau\+\_\+drho\+\_\+e,  }\item[{int}]{buf }\end{DoxyParamCaption})}
+
+\Hypertarget{compute___te_8h_a5d4d5ee7dec6809ba4cef52f7c0683fd}\label{compute___te_8h_a5d4d5ee7dec6809ba4cef52f7c0683fd} 
+\index{compute\_Te.h@{compute\_Te.h}!compute\_Te\_eq\_and\_Integrals@{compute\_Te\_eq\_and\_Integrals}}
+\index{compute\_Te\_eq\_and\_Integrals@{compute\_Te\_eq\_and\_Integrals}!compute\_Te.h@{compute\_Te.h}}
+\doxysubsubsection{\texorpdfstring{compute\_Te\_eq\_and\_Integrals()}{compute\_Te\_eq\_and\_Integrals()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily void compute\+\_\+\+Te\+\_\+eq\+\_\+and\+\_\+\+Integrals (\begin{DoxyParamCaption}\item[{const vector$<$ double $>$ \&}]{xarr,  }\item[{const vector$<$ double $>$ \&}]{yarr,  }\item[{const vector$<$ double $>$ \&}]{Int\+\_\+wx3,  }\item[{const vector$<$ double $>$ \&}]{xi\+\_\+x,  }\item[{double}]{Tg,  }\item[{double \&}]{G31,  }\item[{double \&}]{DG31,  }\item[{double \&}]{DG21,  }\item[{double \&}]{I4,  }\item[{double \&}]{DI4,  }\item[{double \&}]{Teq,  }\item[{int}]{buf }\end{DoxyParamCaption})}
+
+\Hypertarget{compute___te_8h_ac30af94b03de205b12232b72b2d944b3}\label{compute___te_8h_ac30af94b03de205b12232b72b2d944b3} 
+\index{compute\_Te.h@{compute\_Te.h}!compute\_Te\_eq\_and\_Integrals@{compute\_Te\_eq\_and\_Integrals}}
+\index{compute\_Te\_eq\_and\_Integrals@{compute\_Te\_eq\_and\_Integrals}!compute\_Te.h@{compute\_Te.h}}
+\doxysubsubsection{\texorpdfstring{compute\_Te\_eq\_and\_Integrals()}{compute\_Te\_eq\_and\_Integrals()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily void compute\+\_\+\+Te\+\_\+eq\+\_\+and\+\_\+\+Integrals (\begin{DoxyParamCaption}\item[{const vector$<$ double $>$ \&}]{xarr,  }\item[{const vector$<$ double $>$ \&}]{yarr,  }\item[{double}]{Tg,  }\item[{double \&}]{G21,  }\item[{double \&}]{DG21,  }\item[{double \&}]{G31,  }\item[{double \&}]{DG31,  }\item[{double \&}]{I4,  }\item[{double \&}]{DI4,  }\item[{double \&}]{Teq,  }\item[{int}]{buf }\end{DoxyParamCaption})}
+

@@ -1,0 +1,80 @@
+\doxysection{Tools/\+Global\+\_\+21cm\+\_\+modelling/solution\+\_\+21cm\+\_\+modelling.cpp File Reference}
+\hypertarget{solution__21cm__modelling_8cpp}{}\label{solution__21cm__modelling_8cpp}\index{Tools/Global\_21cm\_modelling/solution\_21cm\_modelling.cpp@{Tools/Global\_21cm\_modelling/solution\_21cm\_modelling.cpp}}
+{\ttfamily \#include $<$cmath$>$}\newline
+{\ttfamily \#include $<$iostream$>$}\newline
+{\ttfamily \#include $<$vector$>$}\newline
+{\ttfamily \#include $<$string$>$}\newline
+{\ttfamily \#include $<$fstream$>$}\newline
+{\ttfamily \#include $<$sstream$>$}\newline
+{\ttfamily \#include "{}physical\+\_\+consts.\+h"{}}\newline
+{\ttfamily \#include "{}Definitions.\+h"{}}\newline
+{\ttfamily \#include "{}routines.\+h"{}}\newline
+{\ttfamily \#include "{}Integration\+\_\+routines.\+h"{}}\newline
+{\ttfamily \#include "{}solution\+\_\+21cm\+\_\+modelling.\+h"{}}\newline
+{\ttfamily \#include "{}parameters\+\_\+21cm\+\_\+modelling.\+h"{}}\newline
+{\ttfamily \#include "{}Cosmos.\+h"{}}\newline
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+struct \mbox{\hyperlink{struct_redshifted__photon}{Redshifted\+\_\+photon}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+double \mbox{\hyperlink{solution__21cm__modelling_8cpp_af717c26a25bdc0498977627e6742e6ae}{flux\+\_\+integral}} (double z\+\_\+prime, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{solution__21cm__modelling_8cpp_af1a645896eaa4a76ff3274dd55a391d7}{distortion\+\_\+temp}} (double z, \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&V)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+string \mbox{\hyperlink{solution__21cm__modelling_8cpp_a3e00f3ba13a4be9103ce4520ccb2d549}{RF21cm\+\_\+datapathB}} =(string)THERMALIZEPATH+"{}./Tools/Global\+\_\+21cm\+\_\+modelling/Data/"{}
+\item 
+string \mbox{\hyperlink{solution__21cm__modelling_8cpp_af30ef595601d617d8c4ac59f5e6a3645}{RF\+\_\+\+HH\+\_\+file}} =\mbox{\hyperlink{solution__21cm__modelling_8cpp_a3e00f3ba13a4be9103ce4520ccb2d549}{RF21cm\+\_\+datapathB}}+"{}./HH\+\_\+rates.\+dat"{}
+\item 
+string \mbox{\hyperlink{solution__21cm__modelling_8cpp_a7894ff55972efe38cfa071cd492ef991}{RF\+\_\+e\+H\+\_\+file}} =\mbox{\hyperlink{solution__21cm__modelling_8cpp_a3e00f3ba13a4be9103ce4520ccb2d549}{RF21cm\+\_\+datapathB}}+"{}./e\+H\+\_\+rates.\+dat"{}
+\item 
+string \mbox{\hyperlink{solution__21cm__modelling_8cpp_a8904792718edb03f7756ba5f79a47a0e}{RF\+\_\+p\+H\+\_\+file}} =\mbox{\hyperlink{solution__21cm__modelling_8cpp_a3e00f3ba13a4be9103ce4520ccb2d549}{RF21cm\+\_\+datapathB}}+"{}./p\+H\+\_\+rates.\+dat"{}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{solution__21cm__modelling_8cpp_af1a645896eaa4a76ff3274dd55a391d7}\label{solution__21cm__modelling_8cpp_af1a645896eaa4a76ff3274dd55a391d7} 
+\index{solution\_21cm\_modelling.cpp@{solution\_21cm\_modelling.cpp}!distortion\_temp@{distortion\_temp}}
+\index{distortion\_temp@{distortion\_temp}!solution\_21cm\_modelling.cpp@{solution\_21cm\_modelling.cpp}}
+\doxysubsubsection{\texorpdfstring{distortion\_temp()}{distortion\_temp()}}
+{\footnotesize\ttfamily double distortion\+\_\+temp (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{V }\end{DoxyParamCaption})}
+
+\Hypertarget{solution__21cm__modelling_8cpp_af717c26a25bdc0498977627e6742e6ae}\label{solution__21cm__modelling_8cpp_af717c26a25bdc0498977627e6742e6ae} 
+\index{solution\_21cm\_modelling.cpp@{solution\_21cm\_modelling.cpp}!flux\_integral@{flux\_integral}}
+\index{flux\_integral@{flux\_integral}!solution\_21cm\_modelling.cpp@{solution\_21cm\_modelling.cpp}}
+\doxysubsubsection{\texorpdfstring{flux\_integral()}{flux\_integral()}}
+{\footnotesize\ttfamily double flux\+\_\+integral (\begin{DoxyParamCaption}\item[{double}]{z\+\_\+prime,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+
+
+\doxysubsection{Variable Documentation}
+\Hypertarget{solution__21cm__modelling_8cpp_a3e00f3ba13a4be9103ce4520ccb2d549}\label{solution__21cm__modelling_8cpp_a3e00f3ba13a4be9103ce4520ccb2d549} 
+\index{solution\_21cm\_modelling.cpp@{solution\_21cm\_modelling.cpp}!RF21cm\_datapathB@{RF21cm\_datapathB}}
+\index{RF21cm\_datapathB@{RF21cm\_datapathB}!solution\_21cm\_modelling.cpp@{solution\_21cm\_modelling.cpp}}
+\doxysubsubsection{\texorpdfstring{RF21cm\_datapathB}{RF21cm\_datapathB}}
+{\footnotesize\ttfamily string RF21cm\+\_\+datapathB =(string)THERMALIZEPATH+"{}./Tools/Global\+\_\+21cm\+\_\+modelling/Data/"{}}
+
+\Hypertarget{solution__21cm__modelling_8cpp_a7894ff55972efe38cfa071cd492ef991}\label{solution__21cm__modelling_8cpp_a7894ff55972efe38cfa071cd492ef991} 
+\index{solution\_21cm\_modelling.cpp@{solution\_21cm\_modelling.cpp}!RF\_eH\_file@{RF\_eH\_file}}
+\index{RF\_eH\_file@{RF\_eH\_file}!solution\_21cm\_modelling.cpp@{solution\_21cm\_modelling.cpp}}
+\doxysubsubsection{\texorpdfstring{RF\_eH\_file}{RF\_eH\_file}}
+{\footnotesize\ttfamily string RF\+\_\+e\+H\+\_\+file =\mbox{\hyperlink{solution__21cm__modelling_8cpp_a3e00f3ba13a4be9103ce4520ccb2d549}{RF21cm\+\_\+datapathB}}+"{}./e\+H\+\_\+rates.\+dat"{}}
+
+\Hypertarget{solution__21cm__modelling_8cpp_af30ef595601d617d8c4ac59f5e6a3645}\label{solution__21cm__modelling_8cpp_af30ef595601d617d8c4ac59f5e6a3645} 
+\index{solution\_21cm\_modelling.cpp@{solution\_21cm\_modelling.cpp}!RF\_HH\_file@{RF\_HH\_file}}
+\index{RF\_HH\_file@{RF\_HH\_file}!solution\_21cm\_modelling.cpp@{solution\_21cm\_modelling.cpp}}
+\doxysubsubsection{\texorpdfstring{RF\_HH\_file}{RF\_HH\_file}}
+{\footnotesize\ttfamily string RF\+\_\+\+HH\+\_\+file =\mbox{\hyperlink{solution__21cm__modelling_8cpp_a3e00f3ba13a4be9103ce4520ccb2d549}{RF21cm\+\_\+datapathB}}+"{}./HH\+\_\+rates.\+dat"{}}
+
+\Hypertarget{solution__21cm__modelling_8cpp_a8904792718edb03f7756ba5f79a47a0e}\label{solution__21cm__modelling_8cpp_a8904792718edb03f7756ba5f79a47a0e} 
+\index{solution\_21cm\_modelling.cpp@{solution\_21cm\_modelling.cpp}!RF\_pH\_file@{RF\_pH\_file}}
+\index{RF\_pH\_file@{RF\_pH\_file}!solution\_21cm\_modelling.cpp@{solution\_21cm\_modelling.cpp}}
+\doxysubsubsection{\texorpdfstring{RF\_pH\_file}{RF\_pH\_file}}
+{\footnotesize\ttfamily string RF\+\_\+p\+H\+\_\+file =\mbox{\hyperlink{solution__21cm__modelling_8cpp_a3e00f3ba13a4be9103ce4520ccb2d549}{RF21cm\+\_\+datapathB}}+"{}./p\+H\+\_\+rates.\+dat"{}}
+

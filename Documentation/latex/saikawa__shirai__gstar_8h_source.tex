@@ -1,0 +1,58 @@
+\doxysection{saikawa\+\_\+shirai\+\_\+gstar.\+h}
+\hypertarget{saikawa__shirai__gstar_8h_source}{}\label{saikawa__shirai__gstar_8h_source}\index{Tools/Cosmology/saikawa\_shirai\_gstar.h@{Tools/Cosmology/saikawa\_shirai\_gstar.h}}
+\mbox{\hyperlink{saikawa__shirai__gstar_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{preprocessor}{\#ifndef\ SS\_GSTAR\_H}}
+\DoxyCodeLine{00002\ \textcolor{preprocessor}{\#define\ SS\_GSTAR\_H}}
+\DoxyCodeLine{00003\ }
+\DoxyCodeLine{00004\ \textcolor{preprocessor}{\#include\ <vector>}}
+\DoxyCodeLine{00005\ \textcolor{preprocessor}{\#include\ <string>}}
+\DoxyCodeLine{00006\ }
+\DoxyCodeLine{00007\ \textcolor{keyword}{using\ namespace\ }std;}
+\DoxyCodeLine{00008\ }
+\DoxyCodeLine{00009\ \textcolor{keyword}{class\ }\mbox{\hyperlink{class_s_s__gstar}{SS\_gstar}}}
+\DoxyCodeLine{00010\ \{}
+\DoxyCodeLine{00011\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00012\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_s_s__gstar_a446ecff5ae51304abc4101daa8aa4cff}{unit\_conversion}};}
+\DoxyCodeLine{00013\ }
+\DoxyCodeLine{00014\ \ \ \ \ vector<double>\ \mbox{\hyperlink{class_s_s__gstar_ab5cbad30601fba6a9b0065a68fde7b27}{a\_coeffs}}\{1.0,\ 1.11724,\ 3.12672e-\/1,\ -\/4.68049E-\/02,\ -\/2.65004E-\/02,\ -\/1.19760E-\/03,\ 1.82812E-\/04,\ 1.36436E-\/04,\ 8.55051E-\/05,\ 1.22840E-\/05,\ 3.82259E-\/07,\ -\/6.87035E-\/09\};}
+\DoxyCodeLine{00015\ \ \ \ \ vector<double>\ \mbox{\hyperlink{class_s_s__gstar_a81fdc0b16a5539bf6e1403e2a6285aa7}{b\_coeffs}}\{1.43382E-\/02,\ 1.37559E-\/02,\ 2.92108E-\/03,\ -\/5.38533E-\/04,\ -\/1.62496E-\/04,\ -\/2.87906E-\/05,\ -\/3.84278E-\/06,\ 2.78776E-\/06,\ 7.40342E-\/07,\ 1.17210E-\/07,\ 3.72499E-\/09,\ -\/6.74107E-\/11\};}
+\DoxyCodeLine{00016\ \ \ \ \ vector<double>\ \mbox{\hyperlink{class_s_s__gstar_aeb99267e25b50a5b368d1dcda31dc9d0}{c\_coeffs}}\{1,\ 6.07869E-\/01,\ -\/1.54485E-\/01,\ -\/2.24034E-\/01,\ -\/2.82147E-\/02,\ 2.90620E-\/02,\ 6.86778E-\/03,\ -\/1.00005E-\/03,\ -\/1.69104E-\/04,\ 1.06301E-\/05,\ 1.69528E-\/06,\ -\/9.33311E-\/08\};}
+\DoxyCodeLine{00017\ \ \ \ \ vector<double>\ \mbox{\hyperlink{class_s_s__gstar_af358c6d817ea8b8b94cf9157b2af8fe8}{d\_coeffs}}\{7.07388E+01,\ 9.18011E+01,\ 3.31892E+01,\ -\/1.39779E+00,\ -\/1.52558E+00,\ -\/1.97857E-\/02,\ -\/1.60146E-\/01,\ 8.22615E-\/05,\ 2.02651E-\/02,\ -\/1.82134E-\/05,\ 7.83943E-\/05,\ 7.13518E-\/05\};}
+\DoxyCodeLine{00018\ \ \ \ \ vector<double>\ \mbox{\hyperlink{class_s_s__gstar_a81a151b4a7d5841e164227aa93e7eff1}{frho\_coeffs}}\{1.0,\ 1.03757,\ 0.508630,\ 0.0893988\};}
+\DoxyCodeLine{00019\ \ \ \ \ vector<double>\ \mbox{\hyperlink{class_s_s__gstar_ae2e1a3a7062a8c308b4f60f73ba4d84b}{brho\_coeffs}}\{1.0,\ 1.03317,\ 0.398264,\ 0.0648056\};}
+\DoxyCodeLine{00020\ \ \ \ \ vector<double>\ \mbox{\hyperlink{class_s_s__gstar_a2cbf7146963b8631c825ddb6dd764d61}{fs\_coeffs}}\{1.0,\ 1.03400,\ 0.456426,\ 0.0595248\};}
+\DoxyCodeLine{00021\ \ \ \ \ vector<double>\ \mbox{\hyperlink{class_s_s__gstar_abe31ea4ed365c35084aa94042c57c2ba}{bs\_coeffs}}\{1.0,\ 1.03397,\ 0.342548,\ 0.0506182\};}
+\DoxyCodeLine{00022\ \ \ \ \ vector<double>\ \mbox{\hyperlink{class_s_s__gstar_a0f786c1aa8ffe054b229322e767fb15f}{sfit\_coeffs}}\{1.0,\ 1.034,\ 0.456426,\ 0.0595249\};}
+\DoxyCodeLine{00023\ }
+\DoxyCodeLine{00024\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_s_s__gstar_a80f0cc7399c55a0d32cdfdcdf3ad972c}{mass\_e}}\ =\ 511.0e-\/6*1.0e+9;}
+\DoxyCodeLine{00025\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_s_s__gstar_a0efe2abd903e136258af582ed8ccfab4}{mass\_mu}}\ =\ 0.1056*1.0e+9;}
+\DoxyCodeLine{00026\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_s_s__gstar_aecacc9bfd7722ca2d9fd1618fc7bc9ff}{mass\_pi0}}\ =\ 0.135*1.0e+9;}
+\DoxyCodeLine{00027\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_s_s__gstar_abe3a7e3efa9262880de1c0240248c384}{mass\_pipm}}\ =\ 0.140*1.0e+9;}
+\DoxyCodeLine{00028\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_s_s__gstar_ab3346b2e161aead929da19ab39a652fe}{mass\_1}}\ =\ 0.5*1.0e+9;}
+\DoxyCodeLine{00029\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_s_s__gstar_a92da9e42435cc1f993358ffcbeda8b2b}{mass\_2}}\ =\ 0.77*1.0e+9;}
+\DoxyCodeLine{00030\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_s_s__gstar_a8ba0871cfaae5b52ea03854e39ff5b5a}{mass\_3}}\ =\ 1.2*1.0e+9;}
+\DoxyCodeLine{00031\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_s_s__gstar_acc7c21ea4f0c4918ad0584ba68ccf7f7}{mass\_4}}\ =\ 2.0*1.0e+9;}
+\DoxyCodeLine{00032\ }
+\DoxyCodeLine{00033\ \ \ \ \ \mbox{\hyperlink{class_s_s__gstar_a5fcf7d564f11343fb6d69745dc8e9313}{SS\_gstar}}(\textcolor{keywordtype}{string}\ unit=\textcolor{stringliteral}{"{}eV"{}});}
+\DoxyCodeLine{00034\ }
+\DoxyCodeLine{00035\ \ \ \ \ \mbox{\hyperlink{class_s_s__gstar_a3b305a63e94b3688fb0b68922167b752}{\string~SS\_gstar}}();}
+\DoxyCodeLine{00036\ }
+\DoxyCodeLine{00037\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_s_s__gstar_a8e5777a032f7897ff63af15c7cc58059}{get\_gstar\_rho}}(\textcolor{keywordtype}{double}\ temp);}
+\DoxyCodeLine{00038\ }
+\DoxyCodeLine{00039\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_s_s__gstar_abe8289c83a67cedd6ae74576f37fc315}{get\_gstar\_s}}(\textcolor{keywordtype}{double}\ temp);}
+\DoxyCodeLine{00040\ }
+\DoxyCodeLine{00041\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_s_s__gstar_ab6423e1f687fac8b74a3894bb7f83ab4}{f\_rho}}(\textcolor{keywordtype}{double}\ x);}
+\DoxyCodeLine{00042\ }
+\DoxyCodeLine{00043\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_s_s__gstar_a112418d1c52848c18585a944a11d9ee3}{b\_rho}}(\textcolor{keywordtype}{double}\ x);}
+\DoxyCodeLine{00044\ }
+\DoxyCodeLine{00045\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_s_s__gstar_a53e66df52bc2746fb57777506da3b68d}{f\_s}}(\textcolor{keywordtype}{double}\ x);}
+\DoxyCodeLine{00046\ }
+\DoxyCodeLine{00047\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_s_s__gstar_ad042ffa8082e1e77296fe62615b892b4}{b\_s}}(\textcolor{keywordtype}{double}\ x);}
+\DoxyCodeLine{00048\ }
+\DoxyCodeLine{00049\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_s_s__gstar_ad3262e04945de524b661f01acb241ba7}{sfit}}(\textcolor{keywordtype}{double}\ x);}
+\DoxyCodeLine{00050\ \};}
+\DoxyCodeLine{00051\ }
+\DoxyCodeLine{00052\ \textcolor{preprocessor}{\#endif}}
+
+\end{DoxyCode}

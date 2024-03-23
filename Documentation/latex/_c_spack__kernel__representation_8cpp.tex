@@ -1,0 +1,68 @@
+\doxysection{Tools/\+CSpack/\+CSpack\+\_\+kernel\+\_\+representation.cpp File Reference}
+\hypertarget{_c_spack__kernel__representation_8cpp}{}\label{_c_spack__kernel__representation_8cpp}\index{Tools/CSpack/CSpack\_kernel\_representation.cpp@{Tools/CSpack/CSpack\_kernel\_representation.cpp}}
+{\ttfamily \#include $<$string$>$}\newline
+{\ttfamily \#include $<$vector$>$}\newline
+{\ttfamily \#include "{}routines.\+h"{}}\newline
+{\ttfamily \#include "{}Patterson.\+h"{}}\newline
+{\ttfamily \#include "{}CSpack.\+h"{}}\newline
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+struct \mbox{\hyperlink{structroot_data}{root\+Data}}
+\item 
+struct \mbox{\hyperlink{structmoment_data}{moment\+Data}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+double \mbox{\hyperlink{_c_spack__kernel__representation_8cpp_a0b0b217c37b29663d716fddfb4023777}{root\+\_\+func}} (double \texorpdfstring{$\ast$}{*}lw, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{_c_spack__kernel__representation_8cpp_a665c8b7dff5146e1a08c412c54c82dc4}{find\+\_\+root\+\_\+\+CS}} (double(\texorpdfstring{$\ast$}{*}func)(double \texorpdfstring{$\ast$}{*}, void \texorpdfstring{$\ast$}{*}p), void \texorpdfstring{$\ast$}{*}p, double x1, double x2, double xacc)
+\item 
+double \mbox{\hyperlink{_c_spack__kernel__representation_8cpp_acab820d5205cbef436c34dccc9923f2a}{moment\+\_\+func}} (double lw, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{_c_spack__kernel__representation_8cpp_a28bf6cd47217977fca7bbab56e78b3cb}{moment\+\_\+func\+\_\+flipped}} (double lw, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{_c_spack__kernel__representation_8cpp_af5f1e99e32417235adc4adaf17ed3306}{moment\+\_\+\+G\+\_\+func}} (double lw, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{_c_spack__kernel__representation_8cpp_a5c33e13649192259613d916a37c9d2de}{moment\+\_\+\+H\+\_\+func}} (double lw, void \texorpdfstring{$\ast$}{*}p)
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{_c_spack__kernel__representation_8cpp_a665c8b7dff5146e1a08c412c54c82dc4}\label{_c_spack__kernel__representation_8cpp_a665c8b7dff5146e1a08c412c54c82dc4} 
+\index{CSpack\_kernel\_representation.cpp@{CSpack\_kernel\_representation.cpp}!find\_root\_CS@{find\_root\_CS}}
+\index{find\_root\_CS@{find\_root\_CS}!CSpack\_kernel\_representation.cpp@{CSpack\_kernel\_representation.cpp}}
+\doxysubsubsection{\texorpdfstring{find\_root\_CS()}{find\_root\_CS()}}
+{\footnotesize\ttfamily double find\+\_\+root\+\_\+\+CS (\begin{DoxyParamCaption}\item[{double(\texorpdfstring{$\ast$}{*})(double \texorpdfstring{$\ast$}{*}, void \texorpdfstring{$\ast$}{*}p)}]{func,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p,  }\item[{double}]{x1,  }\item[{double}]{x2,  }\item[{double}]{xacc }\end{DoxyParamCaption})}
+
+\Hypertarget{_c_spack__kernel__representation_8cpp_acab820d5205cbef436c34dccc9923f2a}\label{_c_spack__kernel__representation_8cpp_acab820d5205cbef436c34dccc9923f2a} 
+\index{CSpack\_kernel\_representation.cpp@{CSpack\_kernel\_representation.cpp}!moment\_func@{moment\_func}}
+\index{moment\_func@{moment\_func}!CSpack\_kernel\_representation.cpp@{CSpack\_kernel\_representation.cpp}}
+\doxysubsubsection{\texorpdfstring{moment\_func()}{moment\_func()}}
+{\footnotesize\ttfamily double moment\+\_\+func (\begin{DoxyParamCaption}\item[{double}]{lw,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{_c_spack__kernel__representation_8cpp_a28bf6cd47217977fca7bbab56e78b3cb}\label{_c_spack__kernel__representation_8cpp_a28bf6cd47217977fca7bbab56e78b3cb} 
+\index{CSpack\_kernel\_representation.cpp@{CSpack\_kernel\_representation.cpp}!moment\_func\_flipped@{moment\_func\_flipped}}
+\index{moment\_func\_flipped@{moment\_func\_flipped}!CSpack\_kernel\_representation.cpp@{CSpack\_kernel\_representation.cpp}}
+\doxysubsubsection{\texorpdfstring{moment\_func\_flipped()}{moment\_func\_flipped()}}
+{\footnotesize\ttfamily double moment\+\_\+func\+\_\+flipped (\begin{DoxyParamCaption}\item[{double}]{lw,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{_c_spack__kernel__representation_8cpp_af5f1e99e32417235adc4adaf17ed3306}\label{_c_spack__kernel__representation_8cpp_af5f1e99e32417235adc4adaf17ed3306} 
+\index{CSpack\_kernel\_representation.cpp@{CSpack\_kernel\_representation.cpp}!moment\_G\_func@{moment\_G\_func}}
+\index{moment\_G\_func@{moment\_G\_func}!CSpack\_kernel\_representation.cpp@{CSpack\_kernel\_representation.cpp}}
+\doxysubsubsection{\texorpdfstring{moment\_G\_func()}{moment\_G\_func()}}
+{\footnotesize\ttfamily double moment\+\_\+\+G\+\_\+func (\begin{DoxyParamCaption}\item[{double}]{lw,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{_c_spack__kernel__representation_8cpp_a5c33e13649192259613d916a37c9d2de}\label{_c_spack__kernel__representation_8cpp_a5c33e13649192259613d916a37c9d2de} 
+\index{CSpack\_kernel\_representation.cpp@{CSpack\_kernel\_representation.cpp}!moment\_H\_func@{moment\_H\_func}}
+\index{moment\_H\_func@{moment\_H\_func}!CSpack\_kernel\_representation.cpp@{CSpack\_kernel\_representation.cpp}}
+\doxysubsubsection{\texorpdfstring{moment\_H\_func()}{moment\_H\_func()}}
+{\footnotesize\ttfamily double moment\+\_\+\+H\+\_\+func (\begin{DoxyParamCaption}\item[{double}]{lw,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{_c_spack__kernel__representation_8cpp_a0b0b217c37b29663d716fddfb4023777}\label{_c_spack__kernel__representation_8cpp_a0b0b217c37b29663d716fddfb4023777} 
+\index{CSpack\_kernel\_representation.cpp@{CSpack\_kernel\_representation.cpp}!root\_func@{root\_func}}
+\index{root\_func@{root\_func}!CSpack\_kernel\_representation.cpp@{CSpack\_kernel\_representation.cpp}}
+\doxysubsubsection{\texorpdfstring{root\_func()}{root\_func()}}
+{\footnotesize\ttfamily double root\+\_\+func (\begin{DoxyParamCaption}\item[{double \texorpdfstring{$\ast$}{*}}]{lw,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+

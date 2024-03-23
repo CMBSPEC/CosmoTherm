@@ -1,0 +1,51 @@
+\doxysection{frequency\+\_\+hierarchy\+\_\+module/observers.cpp File Reference}
+\hypertarget{observers_8cpp}{}\label{observers_8cpp}\index{frequency\_hierarchy\_module/observers.cpp@{frequency\_hierarchy\_module/observers.cpp}}
+{\ttfamily \#include $<$tuple$>$}\newline
+{\ttfamily \#include "{}freq\+\_\+hierarchy.\+hpp"{}}\newline
+{\ttfamily \#include "{}spectral\+\_\+shapes.\+hpp"{}}\newline
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+vector$<$ double $>$ \mbox{\hyperlink{observers_8cpp_a4a51562b700c8a6328e348ca259419a6}{get\+\_\+y\+\_\+vec}} (const vector$<$ double $>$ \&vec, const unordered\+\_\+map$<$ string, int $>$ \&index\+\_\+map, string addon, int z\+\_\+offset)
+\item 
+void \mbox{\hyperlink{observers_8cpp_a59986d9223cd397384f21f2babaa3ce1}{output\+\_\+spec\+\_\+file\+\_\+\+TK}} (string fname, const vector$<$ double $>$ \&xs, const vector$<$ double $>$ \&sup\+\_\+vals, const vector$<$ vector$<$ double $>$ $>$ \&data)
+\item 
+void \mbox{\hyperlink{observers_8cpp_a33bf8d60acef12b9e6d1aec721979876}{output\+\_\+spec\+\_\+file}} (string fname, const vector$<$ double $>$ \&xs, const vector$<$ double $>$ \&sup\+\_\+vals, const vector$<$ vector$<$ double $>$ $>$ \&data)
+\item 
+void \mbox{\hyperlink{observers_8cpp_a0feb045633e3fad0e566eba9cb611e6a}{output\+\_\+state\+\_\+file}} (string fname, const vector$<$ string $>$ \&header, const vector$<$ vector$<$ double $>$ $>$ \&data)
+\item 
+void \mbox{\hyperlink{observers_8cpp_aaa1fb27de886f45dbcf286db2cd31074}{output\+\_\+state\+\_\+file}} (string fname, const vector$<$ string $>$ \&header, const vector$<$ vector$<$ double $>$ $>$ \&data, const vector$<$ double $>$ \&col)
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{observers_8cpp_a4a51562b700c8a6328e348ca259419a6}\label{observers_8cpp_a4a51562b700c8a6328e348ca259419a6} 
+\index{observers.cpp@{observers.cpp}!get\_y\_vec@{get\_y\_vec}}
+\index{get\_y\_vec@{get\_y\_vec}!observers.cpp@{observers.cpp}}
+\doxysubsubsection{\texorpdfstring{get\_y\_vec()}{get\_y\_vec()}}
+{\footnotesize\ttfamily vector$<$ double $>$ get\+\_\+y\+\_\+vec (\begin{DoxyParamCaption}\item[{const vector$<$ double $>$ \&}]{vec,  }\item[{const unordered\+\_\+map$<$ string, int $>$ \&}]{index\+\_\+map,  }\item[{string}]{addon,  }\item[{int}]{z\+\_\+offset }\end{DoxyParamCaption})}
+
+\Hypertarget{observers_8cpp_a33bf8d60acef12b9e6d1aec721979876}\label{observers_8cpp_a33bf8d60acef12b9e6d1aec721979876} 
+\index{observers.cpp@{observers.cpp}!output\_spec\_file@{output\_spec\_file}}
+\index{output\_spec\_file@{output\_spec\_file}!observers.cpp@{observers.cpp}}
+\doxysubsubsection{\texorpdfstring{output\_spec\_file()}{output\_spec\_file()}}
+{\footnotesize\ttfamily void output\+\_\+spec\+\_\+file (\begin{DoxyParamCaption}\item[{string}]{fname,  }\item[{const vector$<$ double $>$ \&}]{xs,  }\item[{const vector$<$ double $>$ \&}]{sup\+\_\+vals,  }\item[{const vector$<$ vector$<$ double $>$ $>$ \&}]{data }\end{DoxyParamCaption})}
+
+\Hypertarget{observers_8cpp_a59986d9223cd397384f21f2babaa3ce1}\label{observers_8cpp_a59986d9223cd397384f21f2babaa3ce1} 
+\index{observers.cpp@{observers.cpp}!output\_spec\_file\_TK@{output\_spec\_file\_TK}}
+\index{output\_spec\_file\_TK@{output\_spec\_file\_TK}!observers.cpp@{observers.cpp}}
+\doxysubsubsection{\texorpdfstring{output\_spec\_file\_TK()}{output\_spec\_file\_TK()}}
+{\footnotesize\ttfamily void output\+\_\+spec\+\_\+file\+\_\+\+TK (\begin{DoxyParamCaption}\item[{string}]{fname,  }\item[{const vector$<$ double $>$ \&}]{xs,  }\item[{const vector$<$ double $>$ \&}]{sup\+\_\+vals,  }\item[{const vector$<$ vector$<$ double $>$ $>$ \&}]{data }\end{DoxyParamCaption})}
+
+\Hypertarget{observers_8cpp_a0feb045633e3fad0e566eba9cb611e6a}\label{observers_8cpp_a0feb045633e3fad0e566eba9cb611e6a} 
+\index{observers.cpp@{observers.cpp}!output\_state\_file@{output\_state\_file}}
+\index{output\_state\_file@{output\_state\_file}!observers.cpp@{observers.cpp}}
+\doxysubsubsection{\texorpdfstring{output\_state\_file()}{output\_state\_file()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily void output\+\_\+state\+\_\+file (\begin{DoxyParamCaption}\item[{string}]{fname,  }\item[{const vector$<$ string $>$ \&}]{header,  }\item[{const vector$<$ vector$<$ double $>$ $>$ \&}]{data }\end{DoxyParamCaption})}
+
+\Hypertarget{observers_8cpp_aaa1fb27de886f45dbcf286db2cd31074}\label{observers_8cpp_aaa1fb27de886f45dbcf286db2cd31074} 
+\index{observers.cpp@{observers.cpp}!output\_state\_file@{output\_state\_file}}
+\index{output\_state\_file@{output\_state\_file}!observers.cpp@{observers.cpp}}
+\doxysubsubsection{\texorpdfstring{output\_state\_file()}{output\_state\_file()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily void output\+\_\+state\+\_\+file (\begin{DoxyParamCaption}\item[{string}]{fname,  }\item[{const vector$<$ string $>$ \&}]{header,  }\item[{const vector$<$ vector$<$ double $>$ $>$ \&}]{data,  }\item[{const vector$<$ double $>$ \&}]{col }\end{DoxyParamCaption})}
+

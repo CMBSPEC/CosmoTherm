@@ -1,0 +1,96 @@
+\doxysection{Thermalization\+\_\+\+Module/\+Thermalization\+\_\+\+Tools/\+Spectral\+\_\+functions.cpp File Reference}
+\hypertarget{_spectral__functions_8cpp}{}\label{_spectral__functions_8cpp}\index{Thermalization\_Module/Thermalization\_Tools/Spectral\_functions.cpp@{Thermalization\_Module/Thermalization\_Tools/Spectral\_functions.cpp}}
+{\ttfamily \#include $<$iostream$>$}\newline
+{\ttfamily \#include $<$string$>$}\newline
+{\ttfamily \#include $<$fstream$>$}\newline
+{\ttfamily \#include $<$cmath$>$}\newline
+{\ttfamily \#include $<$vector$>$}\newline
+{\ttfamily \#include "{}physical\+\_\+consts.\+h"{}}\newline
+{\ttfamily \#include "{}routines.\+h"{}}\newline
+{\ttfamily \#include "{}Spectral\+\_\+functions.\+h"{}}\newline
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+double \mbox{\hyperlink{_spectral__functions_8cpp_a87421e91ac273c462e46089fd22e3bf5}{one\+\_\+plus\+\_\+2\+\_\+np}} (double x)
+\item 
+double \mbox{\hyperlink{_spectral__functions_8cpp_a862d555725ac77fba5caaadfe9da4356}{m\+\_\+np\+\_\+1\+\_\+plus\+\_\+np}} (double x)
+\item 
+double \mbox{\hyperlink{_spectral__functions_8cpp_a61cc5bd6c0c4a99a525e70d368f0b162}{n\+G\+\_\+func}} (double x)
+\item 
+double \mbox{\hyperlink{_spectral__functions_8cpp_a94396eb37bb7070977c5a3d2b20ca3b5}{n\+Y\+\_\+func}} (double x)
+\item 
+double \mbox{\hyperlink{_spectral__functions_8cpp_aa460f424ff52a4f0f7f2daada202d12d}{n\+M\+\_\+func}} (double x)
+\item 
+double \mbox{\hyperlink{_spectral__functions_8cpp_af823f5d5331736d738fa6fdc63b31bdb}{temperature\+\_\+shift\+\_\+pre}} (double x, double DT\+\_\+T)
+\item 
+double \mbox{\hyperlink{_spectral__functions_8cpp_a416bcc1a136ec57990e3299edfe60bb5}{temperature\+\_\+shift}} (double x, double DT\+\_\+T)
+\item 
+double \mbox{\hyperlink{_spectral__functions_8cpp_adb2f4d67adb31a26770d900362a08dda}{G\+\_\+func}} (double x)
+\item 
+double \mbox{\hyperlink{_spectral__functions_8cpp_a906727fd469e4ee444a31215a335b6ab}{Y\+\_\+func}} (double x)
+\item 
+double \mbox{\hyperlink{_spectral__functions_8cpp_a9169e3cf7262eef6d42d157fa0e378cc}{M\+\_\+func}} (double x)
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{_spectral__functions_8cpp_adb2f4d67adb31a26770d900362a08dda}\label{_spectral__functions_8cpp_adb2f4d67adb31a26770d900362a08dda} 
+\index{Spectral\_functions.cpp@{Spectral\_functions.cpp}!G\_func@{G\_func}}
+\index{G\_func@{G\_func}!Spectral\_functions.cpp@{Spectral\_functions.cpp}}
+\doxysubsubsection{\texorpdfstring{G\_func()}{G\_func()}}
+{\footnotesize\ttfamily double G\+\_\+func (\begin{DoxyParamCaption}\item[{double}]{x }\end{DoxyParamCaption})}
+
+\Hypertarget{_spectral__functions_8cpp_a9169e3cf7262eef6d42d157fa0e378cc}\label{_spectral__functions_8cpp_a9169e3cf7262eef6d42d157fa0e378cc} 
+\index{Spectral\_functions.cpp@{Spectral\_functions.cpp}!M\_func@{M\_func}}
+\index{M\_func@{M\_func}!Spectral\_functions.cpp@{Spectral\_functions.cpp}}
+\doxysubsubsection{\texorpdfstring{M\_func()}{M\_func()}}
+{\footnotesize\ttfamily double M\+\_\+func (\begin{DoxyParamCaption}\item[{double}]{x }\end{DoxyParamCaption})}
+
+\Hypertarget{_spectral__functions_8cpp_a862d555725ac77fba5caaadfe9da4356}\label{_spectral__functions_8cpp_a862d555725ac77fba5caaadfe9da4356} 
+\index{Spectral\_functions.cpp@{Spectral\_functions.cpp}!m\_np\_1\_plus\_np@{m\_np\_1\_plus\_np}}
+\index{m\_np\_1\_plus\_np@{m\_np\_1\_plus\_np}!Spectral\_functions.cpp@{Spectral\_functions.cpp}}
+\doxysubsubsection{\texorpdfstring{m\_np\_1\_plus\_np()}{m\_np\_1\_plus\_np()}}
+{\footnotesize\ttfamily double m\+\_\+np\+\_\+1\+\_\+plus\+\_\+np (\begin{DoxyParamCaption}\item[{double}]{x }\end{DoxyParamCaption})}
+
+\Hypertarget{_spectral__functions_8cpp_a61cc5bd6c0c4a99a525e70d368f0b162}\label{_spectral__functions_8cpp_a61cc5bd6c0c4a99a525e70d368f0b162} 
+\index{Spectral\_functions.cpp@{Spectral\_functions.cpp}!nG\_func@{nG\_func}}
+\index{nG\_func@{nG\_func}!Spectral\_functions.cpp@{Spectral\_functions.cpp}}
+\doxysubsubsection{\texorpdfstring{nG\_func()}{nG\_func()}}
+{\footnotesize\ttfamily double n\+G\+\_\+func (\begin{DoxyParamCaption}\item[{double}]{x }\end{DoxyParamCaption})}
+
+\Hypertarget{_spectral__functions_8cpp_aa460f424ff52a4f0f7f2daada202d12d}\label{_spectral__functions_8cpp_aa460f424ff52a4f0f7f2daada202d12d} 
+\index{Spectral\_functions.cpp@{Spectral\_functions.cpp}!nM\_func@{nM\_func}}
+\index{nM\_func@{nM\_func}!Spectral\_functions.cpp@{Spectral\_functions.cpp}}
+\doxysubsubsection{\texorpdfstring{nM\_func()}{nM\_func()}}
+{\footnotesize\ttfamily double n\+M\+\_\+func (\begin{DoxyParamCaption}\item[{double}]{x }\end{DoxyParamCaption})}
+
+\Hypertarget{_spectral__functions_8cpp_a94396eb37bb7070977c5a3d2b20ca3b5}\label{_spectral__functions_8cpp_a94396eb37bb7070977c5a3d2b20ca3b5} 
+\index{Spectral\_functions.cpp@{Spectral\_functions.cpp}!nY\_func@{nY\_func}}
+\index{nY\_func@{nY\_func}!Spectral\_functions.cpp@{Spectral\_functions.cpp}}
+\doxysubsubsection{\texorpdfstring{nY\_func()}{nY\_func()}}
+{\footnotesize\ttfamily double n\+Y\+\_\+func (\begin{DoxyParamCaption}\item[{double}]{x }\end{DoxyParamCaption})}
+
+\Hypertarget{_spectral__functions_8cpp_a87421e91ac273c462e46089fd22e3bf5}\label{_spectral__functions_8cpp_a87421e91ac273c462e46089fd22e3bf5} 
+\index{Spectral\_functions.cpp@{Spectral\_functions.cpp}!one\_plus\_2\_np@{one\_plus\_2\_np}}
+\index{one\_plus\_2\_np@{one\_plus\_2\_np}!Spectral\_functions.cpp@{Spectral\_functions.cpp}}
+\doxysubsubsection{\texorpdfstring{one\_plus\_2\_np()}{one\_plus\_2\_np()}}
+{\footnotesize\ttfamily double one\+\_\+plus\+\_\+2\+\_\+np (\begin{DoxyParamCaption}\item[{double}]{x }\end{DoxyParamCaption})}
+
+\Hypertarget{_spectral__functions_8cpp_a416bcc1a136ec57990e3299edfe60bb5}\label{_spectral__functions_8cpp_a416bcc1a136ec57990e3299edfe60bb5} 
+\index{Spectral\_functions.cpp@{Spectral\_functions.cpp}!temperature\_shift@{temperature\_shift}}
+\index{temperature\_shift@{temperature\_shift}!Spectral\_functions.cpp@{Spectral\_functions.cpp}}
+\doxysubsubsection{\texorpdfstring{temperature\_shift()}{temperature\_shift()}}
+{\footnotesize\ttfamily double temperature\+\_\+shift (\begin{DoxyParamCaption}\item[{double}]{x,  }\item[{double}]{DT\+\_\+T }\end{DoxyParamCaption})}
+
+\Hypertarget{_spectral__functions_8cpp_af823f5d5331736d738fa6fdc63b31bdb}\label{_spectral__functions_8cpp_af823f5d5331736d738fa6fdc63b31bdb} 
+\index{Spectral\_functions.cpp@{Spectral\_functions.cpp}!temperature\_shift\_pre@{temperature\_shift\_pre}}
+\index{temperature\_shift\_pre@{temperature\_shift\_pre}!Spectral\_functions.cpp@{Spectral\_functions.cpp}}
+\doxysubsubsection{\texorpdfstring{temperature\_shift\_pre()}{temperature\_shift\_pre()}}
+{\footnotesize\ttfamily double temperature\+\_\+shift\+\_\+pre (\begin{DoxyParamCaption}\item[{double}]{x,  }\item[{double}]{DT\+\_\+T }\end{DoxyParamCaption})}
+
+\Hypertarget{_spectral__functions_8cpp_a906727fd469e4ee444a31215a335b6ab}\label{_spectral__functions_8cpp_a906727fd469e4ee444a31215a335b6ab} 
+\index{Spectral\_functions.cpp@{Spectral\_functions.cpp}!Y\_func@{Y\_func}}
+\index{Y\_func@{Y\_func}!Spectral\_functions.cpp@{Spectral\_functions.cpp}}
+\doxysubsubsection{\texorpdfstring{Y\_func()}{Y\_func()}}
+{\footnotesize\ttfamily double Y\+\_\+func (\begin{DoxyParamCaption}\item[{double}]{x }\end{DoxyParamCaption})}
+

@@ -1,0 +1,150 @@
+\doxysection{Tools/\+Bremsstrahlung/\+Gaunt\+\_\+factors.cpp File Reference}
+\hypertarget{_gaunt__factors_8cpp}{}\label{_gaunt__factors_8cpp}\index{Tools/Bremsstrahlung/Gaunt\_factors.cpp@{Tools/Bremsstrahlung/Gaunt\_factors.cpp}}
+{\ttfamily \#include $<$iostream$>$}\newline
+{\ttfamily \#include $<$string$>$}\newline
+{\ttfamily \#include $<$fstream$>$}\newline
+{\ttfamily \#include $<$cmath$>$}\newline
+{\ttfamily \#include $<$vector$>$}\newline
+{\ttfamily \#include "{}physical\+\_\+consts.\+h"{}}\newline
+{\ttfamily \#include "{}routines.\+h"{}}\newline
+{\ttfamily \#include "{}Bremsstrahlung.\+h"{}}\newline
+{\ttfamily \#include "{}Gaunt\+\_\+factors.\+h"{}}\newline
+{\ttfamily \#include "{}Gaunt\+\_\+factor\+\_\+th\+\_\+interpolation.\+h"{}}\newline
+\doxysubsubsection*{Macros}
+\begin{DoxyCompactItemize}
+\item 
+\#define \mbox{\hyperlink{_gaunt__factors_8cpp_a38ac8f4061dd72fb747bb2a87423854f}{G0\+\_\+rel}}
+\item 
+\#define \mbox{\hyperlink{_gaunt__factors_8cpp_ace1b22516c8d35322bb72539403a5a28}{H\+\_\+rel}}
+\item 
+\#define \mbox{\hyperlink{_gaunt__factors_8cpp_aebef82693d121d979ba92c170cb2f28c}{BR\+\_\+rel}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+double \mbox{\hyperlink{_gaunt__factors_8cpp_a6318b74b6c9fb3f108e3bc042a358289}{Gaunt\+\_\+fac\+\_\+\+DC\+\_\+nr}} (double x, double Tg, double Te, double Np, double NHe\+II, double NHe\+III)
+\item 
+double \mbox{\hyperlink{_gaunt__factors_8cpp_aa39b09d55fe660d325457fa2a3db7d3e}{Gaunt\+\_\+fac\+\_\+\+DC}} (double x, double Tg, double Te, double Np, double NHe\+II, double NHe\+III)
+\item 
+double \mbox{\hyperlink{_gaunt__factors_8cpp_aad61892ba23bb460149b83d1188b2216}{Gaunt\+\_\+nr}} (int Z, double xe, double Th\+\_\+e)
+\item 
+double \mbox{\hyperlink{_gaunt__factors_8cpp_afbfd69be649d6e986aee242f28c5e402}{Gaunt\+\_\+fac\+\_\+\+BR\+\_\+nr}} (double x, double Tg, double Te, double Np, double NHe\+II, double NHe\+III)
+\item 
+double \mbox{\hyperlink{_gaunt__factors_8cpp_ad15f57f4485d9ce67e269fc0a3a27bb4}{Gaunt\+\_\+fac\+\_\+\+BR}} (double x, double Tg, double Te, double Np, double NHe\+II, double NHe\+III)
+\item 
+double \mbox{\hyperlink{_gaunt__factors_8cpp_ace8a5df300f49db8dc481a1ce2925194}{Gaunt\+\_\+fac\+\_\+\+BR\+\_\+brpack}} (double x, double Tg, double Te, double Np, double NHe\+II, double NHe\+III)
+\item 
+double \mbox{\hyperlink{_gaunt__factors_8cpp_ad402156fa55e1d76333dd584ae9ff74d}{Gaunt\+\_\+fac\+\_\+\+DC\+\_\+\+BR\+\_\+nr}} (double x, double Tg, double Te, double Np, double NHe\+II, double NHe\+III)
+\item 
+double \mbox{\hyperlink{_gaunt__factors_8cpp_ac0e6e98d398516c3e8ff42de3d3ab419}{Gaunt\+\_\+fac\+\_\+\+DC\+\_\+\+BR}} (double x, double Tg, double Te, double Np, double NHe\+II, double NHe\+III)
+\item 
+double \mbox{\hyperlink{_gaunt__factors_8cpp_a5d4c48037c9b4773251d5867178d72f2}{Gaunt\+\_\+fac\+\_\+\+DC\+\_\+\+BR\+\_\+brpack}} (double x, double Tg, double Te, double Np, double NHe\+II, double NHe\+III)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+const double \mbox{\hyperlink{_gaunt__factors_8cpp_ad85fef8f9eb99ade7ea926b07b10b814}{xmax\+\_\+\+EM}} =1.\+50e+10
+\item 
+const double \mbox{\hyperlink{_gaunt__factors_8cpp_aa3be0fc730eff72de07713e29c44aa20}{Gaunt\+\_\+kappa\+\_\+dc}} =4.\+0\texorpdfstring{$\ast$}{*}\mbox{\hyperlink{physical__consts_8h_a8740812ebcf9ff3b00928b629be8781a}{const\+\_\+alpha}}/(3.\+0\texorpdfstring{$\ast$}{*}\mbox{\hyperlink{_definitions_8h_a598a3330b3c21701223ee0ca14316eca}{PI}})
+\item 
+const double \mbox{\hyperlink{_gaunt__factors_8cpp_a45ddbe9f92b8cb9f707289739d0eb55f}{Gaunt\+\_\+kappa\+\_\+br}} =1.\+0/(2.\+0\texorpdfstring{$\ast$}{*}\mbox{\hyperlink{_definitions_8h_a598a3330b3c21701223ee0ca14316eca}{PI}})/sqrt(6.\+0\texorpdfstring{$\ast$}{*}\mbox{\hyperlink{_definitions_8h_a598a3330b3c21701223ee0ca14316eca}{PI}})\texorpdfstring{$\ast$}{*}pow(\mbox{\hyperlink{physical__consts_8h_ae577c10f04170717e9c94a6f33c23a37}{const\+\_\+lambdac}}, 3.\+0)\texorpdfstring{$\ast$}{*}\mbox{\hyperlink{physical__consts_8h_a8740812ebcf9ff3b00928b629be8781a}{const\+\_\+alpha}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Macro Definition Documentation}
+\Hypertarget{_gaunt__factors_8cpp_aebef82693d121d979ba92c170cb2f28c}\label{_gaunt__factors_8cpp_aebef82693d121d979ba92c170cb2f28c} 
+\index{Gaunt\_factors.cpp@{Gaunt\_factors.cpp}!BR\_rel@{BR\_rel}}
+\index{BR\_rel@{BR\_rel}!Gaunt\_factors.cpp@{Gaunt\_factors.cpp}}
+\doxysubsubsection{\texorpdfstring{BR\_rel}{BR\_rel}}
+{\footnotesize\ttfamily \#define BR\+\_\+rel}
+
+\Hypertarget{_gaunt__factors_8cpp_a38ac8f4061dd72fb747bb2a87423854f}\label{_gaunt__factors_8cpp_a38ac8f4061dd72fb747bb2a87423854f} 
+\index{Gaunt\_factors.cpp@{Gaunt\_factors.cpp}!G0\_rel@{G0\_rel}}
+\index{G0\_rel@{G0\_rel}!Gaunt\_factors.cpp@{Gaunt\_factors.cpp}}
+\doxysubsubsection{\texorpdfstring{G0\_rel}{G0\_rel}}
+{\footnotesize\ttfamily \#define G0\+\_\+rel}
+
+\Hypertarget{_gaunt__factors_8cpp_ace1b22516c8d35322bb72539403a5a28}\label{_gaunt__factors_8cpp_ace1b22516c8d35322bb72539403a5a28} 
+\index{Gaunt\_factors.cpp@{Gaunt\_factors.cpp}!H\_rel@{H\_rel}}
+\index{H\_rel@{H\_rel}!Gaunt\_factors.cpp@{Gaunt\_factors.cpp}}
+\doxysubsubsection{\texorpdfstring{H\_rel}{H\_rel}}
+{\footnotesize\ttfamily \#define H\+\_\+rel}
+
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{_gaunt__factors_8cpp_ad15f57f4485d9ce67e269fc0a3a27bb4}\label{_gaunt__factors_8cpp_ad15f57f4485d9ce67e269fc0a3a27bb4} 
+\index{Gaunt\_factors.cpp@{Gaunt\_factors.cpp}!Gaunt\_fac\_BR@{Gaunt\_fac\_BR}}
+\index{Gaunt\_fac\_BR@{Gaunt\_fac\_BR}!Gaunt\_factors.cpp@{Gaunt\_factors.cpp}}
+\doxysubsubsection{\texorpdfstring{Gaunt\_fac\_BR()}{Gaunt\_fac\_BR()}}
+{\footnotesize\ttfamily double Gaunt\+\_\+fac\+\_\+\+BR (\begin{DoxyParamCaption}\item[{double}]{x,  }\item[{double}]{Tg,  }\item[{double}]{Te,  }\item[{double}]{Np,  }\item[{double}]{NHe\+II,  }\item[{double}]{NHe\+III }\end{DoxyParamCaption})}
+
+\Hypertarget{_gaunt__factors_8cpp_ace8a5df300f49db8dc481a1ce2925194}\label{_gaunt__factors_8cpp_ace8a5df300f49db8dc481a1ce2925194} 
+\index{Gaunt\_factors.cpp@{Gaunt\_factors.cpp}!Gaunt\_fac\_BR\_brpack@{Gaunt\_fac\_BR\_brpack}}
+\index{Gaunt\_fac\_BR\_brpack@{Gaunt\_fac\_BR\_brpack}!Gaunt\_factors.cpp@{Gaunt\_factors.cpp}}
+\doxysubsubsection{\texorpdfstring{Gaunt\_fac\_BR\_brpack()}{Gaunt\_fac\_BR\_brpack()}}
+{\footnotesize\ttfamily double Gaunt\+\_\+fac\+\_\+\+BR\+\_\+brpack (\begin{DoxyParamCaption}\item[{double}]{x,  }\item[{double}]{Tg,  }\item[{double}]{Te,  }\item[{double}]{Np,  }\item[{double}]{NHe\+II,  }\item[{double}]{NHe\+III }\end{DoxyParamCaption})}
+
+\Hypertarget{_gaunt__factors_8cpp_afbfd69be649d6e986aee242f28c5e402}\label{_gaunt__factors_8cpp_afbfd69be649d6e986aee242f28c5e402} 
+\index{Gaunt\_factors.cpp@{Gaunt\_factors.cpp}!Gaunt\_fac\_BR\_nr@{Gaunt\_fac\_BR\_nr}}
+\index{Gaunt\_fac\_BR\_nr@{Gaunt\_fac\_BR\_nr}!Gaunt\_factors.cpp@{Gaunt\_factors.cpp}}
+\doxysubsubsection{\texorpdfstring{Gaunt\_fac\_BR\_nr()}{Gaunt\_fac\_BR\_nr()}}
+{\footnotesize\ttfamily double Gaunt\+\_\+fac\+\_\+\+BR\+\_\+nr (\begin{DoxyParamCaption}\item[{double}]{x,  }\item[{double}]{Tg,  }\item[{double}]{Te,  }\item[{double}]{Np,  }\item[{double}]{NHe\+II,  }\item[{double}]{NHe\+III }\end{DoxyParamCaption})}
+
+\Hypertarget{_gaunt__factors_8cpp_aa39b09d55fe660d325457fa2a3db7d3e}\label{_gaunt__factors_8cpp_aa39b09d55fe660d325457fa2a3db7d3e} 
+\index{Gaunt\_factors.cpp@{Gaunt\_factors.cpp}!Gaunt\_fac\_DC@{Gaunt\_fac\_DC}}
+\index{Gaunt\_fac\_DC@{Gaunt\_fac\_DC}!Gaunt\_factors.cpp@{Gaunt\_factors.cpp}}
+\doxysubsubsection{\texorpdfstring{Gaunt\_fac\_DC()}{Gaunt\_fac\_DC()}}
+{\footnotesize\ttfamily double Gaunt\+\_\+fac\+\_\+\+DC (\begin{DoxyParamCaption}\item[{double}]{x,  }\item[{double}]{Tg,  }\item[{double}]{Te,  }\item[{double}]{Np,  }\item[{double}]{NHe\+II,  }\item[{double}]{NHe\+III }\end{DoxyParamCaption})}
+
+\Hypertarget{_gaunt__factors_8cpp_ac0e6e98d398516c3e8ff42de3d3ab419}\label{_gaunt__factors_8cpp_ac0e6e98d398516c3e8ff42de3d3ab419} 
+\index{Gaunt\_factors.cpp@{Gaunt\_factors.cpp}!Gaunt\_fac\_DC\_BR@{Gaunt\_fac\_DC\_BR}}
+\index{Gaunt\_fac\_DC\_BR@{Gaunt\_fac\_DC\_BR}!Gaunt\_factors.cpp@{Gaunt\_factors.cpp}}
+\doxysubsubsection{\texorpdfstring{Gaunt\_fac\_DC\_BR()}{Gaunt\_fac\_DC\_BR()}}
+{\footnotesize\ttfamily double Gaunt\+\_\+fac\+\_\+\+DC\+\_\+\+BR (\begin{DoxyParamCaption}\item[{double}]{x,  }\item[{double}]{Tg,  }\item[{double}]{Te,  }\item[{double}]{Np,  }\item[{double}]{NHe\+II,  }\item[{double}]{NHe\+III }\end{DoxyParamCaption})}
+
+\Hypertarget{_gaunt__factors_8cpp_a5d4c48037c9b4773251d5867178d72f2}\label{_gaunt__factors_8cpp_a5d4c48037c9b4773251d5867178d72f2} 
+\index{Gaunt\_factors.cpp@{Gaunt\_factors.cpp}!Gaunt\_fac\_DC\_BR\_brpack@{Gaunt\_fac\_DC\_BR\_brpack}}
+\index{Gaunt\_fac\_DC\_BR\_brpack@{Gaunt\_fac\_DC\_BR\_brpack}!Gaunt\_factors.cpp@{Gaunt\_factors.cpp}}
+\doxysubsubsection{\texorpdfstring{Gaunt\_fac\_DC\_BR\_brpack()}{Gaunt\_fac\_DC\_BR\_brpack()}}
+{\footnotesize\ttfamily double Gaunt\+\_\+fac\+\_\+\+DC\+\_\+\+BR\+\_\+brpack (\begin{DoxyParamCaption}\item[{double}]{x,  }\item[{double}]{Tg,  }\item[{double}]{Te,  }\item[{double}]{Np,  }\item[{double}]{NHe\+II,  }\item[{double}]{NHe\+III }\end{DoxyParamCaption})}
+
+\Hypertarget{_gaunt__factors_8cpp_ad402156fa55e1d76333dd584ae9ff74d}\label{_gaunt__factors_8cpp_ad402156fa55e1d76333dd584ae9ff74d} 
+\index{Gaunt\_factors.cpp@{Gaunt\_factors.cpp}!Gaunt\_fac\_DC\_BR\_nr@{Gaunt\_fac\_DC\_BR\_nr}}
+\index{Gaunt\_fac\_DC\_BR\_nr@{Gaunt\_fac\_DC\_BR\_nr}!Gaunt\_factors.cpp@{Gaunt\_factors.cpp}}
+\doxysubsubsection{\texorpdfstring{Gaunt\_fac\_DC\_BR\_nr()}{Gaunt\_fac\_DC\_BR\_nr()}}
+{\footnotesize\ttfamily double Gaunt\+\_\+fac\+\_\+\+DC\+\_\+\+BR\+\_\+nr (\begin{DoxyParamCaption}\item[{double}]{x,  }\item[{double}]{Tg,  }\item[{double}]{Te,  }\item[{double}]{Np,  }\item[{double}]{NHe\+II,  }\item[{double}]{NHe\+III }\end{DoxyParamCaption})}
+
+\Hypertarget{_gaunt__factors_8cpp_a6318b74b6c9fb3f108e3bc042a358289}\label{_gaunt__factors_8cpp_a6318b74b6c9fb3f108e3bc042a358289} 
+\index{Gaunt\_factors.cpp@{Gaunt\_factors.cpp}!Gaunt\_fac\_DC\_nr@{Gaunt\_fac\_DC\_nr}}
+\index{Gaunt\_fac\_DC\_nr@{Gaunt\_fac\_DC\_nr}!Gaunt\_factors.cpp@{Gaunt\_factors.cpp}}
+\doxysubsubsection{\texorpdfstring{Gaunt\_fac\_DC\_nr()}{Gaunt\_fac\_DC\_nr()}}
+{\footnotesize\ttfamily double Gaunt\+\_\+fac\+\_\+\+DC\+\_\+nr (\begin{DoxyParamCaption}\item[{double}]{x,  }\item[{double}]{Tg,  }\item[{double}]{Te,  }\item[{double}]{Np,  }\item[{double}]{NHe\+II,  }\item[{double}]{NHe\+III }\end{DoxyParamCaption})}
+
+\Hypertarget{_gaunt__factors_8cpp_aad61892ba23bb460149b83d1188b2216}\label{_gaunt__factors_8cpp_aad61892ba23bb460149b83d1188b2216} 
+\index{Gaunt\_factors.cpp@{Gaunt\_factors.cpp}!Gaunt\_nr@{Gaunt\_nr}}
+\index{Gaunt\_nr@{Gaunt\_nr}!Gaunt\_factors.cpp@{Gaunt\_factors.cpp}}
+\doxysubsubsection{\texorpdfstring{Gaunt\_nr()}{Gaunt\_nr()}}
+{\footnotesize\ttfamily double Gaunt\+\_\+nr (\begin{DoxyParamCaption}\item[{int}]{Z,  }\item[{double}]{xe,  }\item[{double}]{Th\+\_\+e }\end{DoxyParamCaption})}
+
+
+
+\doxysubsection{Variable Documentation}
+\Hypertarget{_gaunt__factors_8cpp_a45ddbe9f92b8cb9f707289739d0eb55f}\label{_gaunt__factors_8cpp_a45ddbe9f92b8cb9f707289739d0eb55f} 
+\index{Gaunt\_factors.cpp@{Gaunt\_factors.cpp}!Gaunt\_kappa\_br@{Gaunt\_kappa\_br}}
+\index{Gaunt\_kappa\_br@{Gaunt\_kappa\_br}!Gaunt\_factors.cpp@{Gaunt\_factors.cpp}}
+\doxysubsubsection{\texorpdfstring{Gaunt\_kappa\_br}{Gaunt\_kappa\_br}}
+{\footnotesize\ttfamily const double Gaunt\+\_\+kappa\+\_\+br =1.\+0/(2.\+0\texorpdfstring{$\ast$}{*}\mbox{\hyperlink{_definitions_8h_a598a3330b3c21701223ee0ca14316eca}{PI}})/sqrt(6.\+0\texorpdfstring{$\ast$}{*}\mbox{\hyperlink{_definitions_8h_a598a3330b3c21701223ee0ca14316eca}{PI}})\texorpdfstring{$\ast$}{*}pow(\mbox{\hyperlink{physical__consts_8h_ae577c10f04170717e9c94a6f33c23a37}{const\+\_\+lambdac}}, 3.\+0)\texorpdfstring{$\ast$}{*}\mbox{\hyperlink{physical__consts_8h_a8740812ebcf9ff3b00928b629be8781a}{const\+\_\+alpha}}}
+
+\Hypertarget{_gaunt__factors_8cpp_aa3be0fc730eff72de07713e29c44aa20}\label{_gaunt__factors_8cpp_aa3be0fc730eff72de07713e29c44aa20} 
+\index{Gaunt\_factors.cpp@{Gaunt\_factors.cpp}!Gaunt\_kappa\_dc@{Gaunt\_kappa\_dc}}
+\index{Gaunt\_kappa\_dc@{Gaunt\_kappa\_dc}!Gaunt\_factors.cpp@{Gaunt\_factors.cpp}}
+\doxysubsubsection{\texorpdfstring{Gaunt\_kappa\_dc}{Gaunt\_kappa\_dc}}
+{\footnotesize\ttfamily const double Gaunt\+\_\+kappa\+\_\+dc =4.\+0\texorpdfstring{$\ast$}{*}\mbox{\hyperlink{physical__consts_8h_a8740812ebcf9ff3b00928b629be8781a}{const\+\_\+alpha}}/(3.\+0\texorpdfstring{$\ast$}{*}\mbox{\hyperlink{_definitions_8h_a598a3330b3c21701223ee0ca14316eca}{PI}})}
+
+\Hypertarget{_gaunt__factors_8cpp_ad85fef8f9eb99ade7ea926b07b10b814}\label{_gaunt__factors_8cpp_ad85fef8f9eb99ade7ea926b07b10b814} 
+\index{Gaunt\_factors.cpp@{Gaunt\_factors.cpp}!xmax\_EM@{xmax\_EM}}
+\index{xmax\_EM@{xmax\_EM}!Gaunt\_factors.cpp@{Gaunt\_factors.cpp}}
+\doxysubsubsection{\texorpdfstring{xmax\_EM}{xmax\_EM}}
+{\footnotesize\ttfamily const double xmax\+\_\+\+EM =1.\+50e+10}
+

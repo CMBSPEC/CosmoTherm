@@ -1,0 +1,349 @@
+\doxysection{Thermalization\+\_\+\+Module/\+Solve\+\_\+\+PDE\+\_\+\+Plugins/\+Solve\+\_\+\+PDE\+\_\+outputs.cpp File Reference}
+\hypertarget{_solve___p_d_e__outputs_8cpp}{}\label{_solve___p_d_e__outputs_8cpp}\index{Thermalization\_Module/Solve\_PDE\_Plugins/Solve\_PDE\_outputs.cpp@{Thermalization\_Module/Solve\_PDE\_Plugins/Solve\_PDE\_outputs.cpp}}
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+struct \mbox{\hyperlink{struct_file__outputs}{File\+\_\+outputs}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \mbox{\hyperlink{_solve___p_d_e__outputs_8cpp_a3ab71a8c7e3990cfede73d9f4f87dd19}{open\+\_\+file}} (ofstream \&f, string fname, int prec)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e__outputs_8cpp_a3d2a6f94733724fdc471e6881499b20e}{write\+\_\+parameter\+\_\+info}} (string \mbox{\hyperlink{nsnd__2gamma__profiles_8cpp_acf871232a5e3685d0ec71026cb1ae305}{path}}, string exten, const \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, const \mbox{\hyperlink{structinputs___solve___p_d_e}{inputs\+\_\+\+Solve\+\_\+\+PDE}} \&s\+PDE, const \mbox{\hyperlink{structinputs__def___p_d_e}{inputs\+\_\+def\+\_\+\+PDE}} \&d\+PDE)
+\item 
+string \mbox{\hyperlink{_solve___p_d_e__outputs_8cpp_a0e053c745c15a24c13175d268ae78f8c}{create\+\_\+parameter\+\_\+info}} (const \mbox{\hyperlink{structinputs__def___p_d_e}{inputs\+\_\+def\+\_\+\+PDE}} \&settings, double T0)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e__outputs_8cpp_a746abce4594b86d171d8494e608c76d0}{output\+\_\+temperature\+\_\+solution}} (ofstream \&ofile, const \mbox{\hyperlink{struct_general___solution__info}{General\+\_\+\+Solution\+\_\+info}} \&SI, const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF, bool write\+\_\+header=0)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e__outputs_8cpp_a006470ca5732c0e8d44796dc8469ef05}{output\+\_\+ye\+\_\+solution}} (ofstream \&ofile, const \mbox{\hyperlink{struct_general___solution__info}{General\+\_\+\+Solution\+\_\+info}} \&SI, bool write\+\_\+header=0)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e__outputs_8cpp_a9d7c478674a01c1c2cb82effbd0b0163}{output\+\_\+rho\+\_\+solution}} (ofstream \&ofile, double zout, const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF, bool write\+\_\+header=0)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e__outputs_8cpp_a03d7f7dc2f51c459811dc0ba982fcdd3}{output\+\_\+heating\+\_\+rates}} (ofstream \&ofile, const \mbox{\hyperlink{struct_general___solution__info}{General\+\_\+\+Solution\+\_\+info}} \&SI, const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF, bool write\+\_\+header=0)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e__outputs_8cpp_aca301fc927f532b0891d19d1d7fa0caf}{output\+\_\+\+Xi\+\_\+solution}} (ofstream \&ofile, double zout, const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF, bool write\+\_\+header=0)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e__outputs_8cpp_a3b1389a5b64cdbde9533e81eb2b2b7cd}{output\+\_\+\+Xi\+\_\+solution\+\_\+full}} (ofstream \&ofile, const \mbox{\hyperlink{struct_general___solution__info}{General\+\_\+\+Solution\+\_\+info}} \&SI, const \mbox{\hyperlink{struct_solver___run__parameters}{Solver\+\_\+\+Run\+\_\+parameters}} \&RP, const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e__outputs_8cpp_ab47039d66e7e5aa1e48fcb9bdbf4fff9}{spectrum\+\_\+21cm\+\_\+z}} (ofstream \&ofile, const \mbox{\hyperlink{struct_general___solution__info}{General\+\_\+\+Solution\+\_\+info}} \&SI, const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&V)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e__outputs_8cpp_a33db83d530efb4fbf62ebe699e2e9918}{output\+\_\+\+CS\+\_\+info}} (ofstream \&ofile, const \mbox{\hyperlink{struct_general___solution__info}{General\+\_\+\+Solution\+\_\+info}} \&SI, const \mbox{\hyperlink{struct_solver___run__parameters}{Solver\+\_\+\+Run\+\_\+parameters}} \&RP, const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF, bool write\+\_\+header=0)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e__outputs_8cpp_a8795d25350ffc882d5e74a2a0ae2f266}{output\+\_\+solution}} (ofstream \&ofile, string info, const \mbox{\hyperlink{struct_general___solution__info}{General\+\_\+\+Solution\+\_\+info}} \&SI, const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&V)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e__outputs_8cpp_afc6c7ee446bfb6a9653028880fdbd4ba}{output\+\_\+solution}} (int output\+\_\+count, string \mbox{\hyperlink{nsnd__2gamma__profiles_8cpp_acf871232a5e3685d0ec71026cb1ae305}{path}}, string endname, const \mbox{\hyperlink{struct_general___solution__info}{General\+\_\+\+Solution\+\_\+info}} \&SI, const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&V)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e__outputs_8cpp_a92b2a1e76b6c216ad6e9faa139aae740}{output\+\_\+\+Greens}} (string \mbox{\hyperlink{nsnd__2gamma__profiles_8cpp_acf871232a5e3685d0ec71026cb1ae305}{path}}, string endname, double zs, double zh, const \mbox{\hyperlink{struct_general___solution__info}{General\+\_\+\+Solution\+\_\+info}} \&SI, \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF, double Teff, double TeffN, double J\+\_\+bb, vector$<$ double $>$ \&xarr, vector$<$ double $>$ \&yarr)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e__outputs_8cpp_a70343986f3cd383c540658702d41d801}{output\+\_\+\+Greens\+\_\+nu}} (string \mbox{\hyperlink{nsnd__2gamma__profiles_8cpp_acf871232a5e3685d0ec71026cb1ae305}{path}}, string endname, double zs, double x0, const \mbox{\hyperlink{struct_general___solution__info}{General\+\_\+\+Solution\+\_\+info}} \&SI, \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF, double Teff, double TeffN, double J\+\_\+bb, double Drho\+\_\+rho\+\_\+in, vector$<$ double $>$ \&xarr, vector$<$ double $>$ \&yarr)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e__outputs_8cpp_aa596884b49b65488df6030e2bcee064e}{output\+\_\+\+Jacobian}} (double z, int neq, double \texorpdfstring{$\ast$}{*}\mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}}, \mbox{\hyperlink{struct_o_d_e___p_d_e__info}{ODE\+\_\+\+PDE\+\_\+info}} \&d)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e__outputs_8cpp_a27b509be2dd78628ba78851910ad534f}{output\+\_\+solution\+\_\+with\+\_\+analytics}} (int output\+\_\+count, string \mbox{\hyperlink{nsnd__2gamma__profiles_8cpp_acf871232a5e3685d0ec71026cb1ae305}{path}}, string endname, const \mbox{\hyperlink{struct_general___solution__info}{General\+\_\+\+Solution\+\_\+info}} \&SI, const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&V)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e__outputs_8cpp_ad4e1a5fa9dc081a99cdf3290ebf9c5de}{output\+\_\+all\+\_\+files}} (\mbox{\hyperlink{struct_file__outputs}{File\+\_\+outputs}} \&outputs, bool \mbox{\hyperlink{main___source__term_8cpp_a1a081c455fdf5b7619e3ce9708e2ff71}{output\+\_\+spec}}, int output\+\_\+step\+\_\+spec, const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&V, const \mbox{\hyperlink{struct_step___size___data}{Step\+\_\+\+Size\+\_\+\+Data}} \&SSD, const \mbox{\hyperlink{struct_solver___run__parameters}{Solver\+\_\+\+Run\+\_\+parameters}} \&RP, const \mbox{\hyperlink{struct_general___solution__info}{General\+\_\+\+Solution\+\_\+info}} \&SI, string \mbox{\hyperlink{nsnd__2gamma__profiles_8cpp_acf871232a5e3685d0ec71026cb1ae305}{path}}, string exten)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e__outputs_8cpp_a2cb0361af6f6e4b2824576e6a1dc59be}{output\+\_\+fz\+\_\+functions}} (ofstream \&file, double zs, double ze, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e__outputs_8cpp_a31d681dd8d5b7e34bf329d286af470a9}{output\+\_\+xc\+\_\+functions}} (ofstream \&file, double zs, double ze, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e__outputs_8cpp_a26683f1919ee2ba57e4f92457fbfca97}{output\+\_\+\+Imu\+\_\+integral}} (ofstream \&file, double zs, double ze, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e__outputs_8cpp_a02b9e95dea12ac749ea677ec2c262adf}{output\+\_\+tau\+\_\+mu\+\_\+functions}} (ofstream \&file, double zs, double ze, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e__outputs_8cpp_a552293aeea003c160f98d2b1dbec6c61}{output\+\_\+\+Normalization\+\_\+constant}} (ofstream \&file, double zs, double ze, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e__outputs_8cpp_ad7566fbf0ce773dd57edf527f35d83c2}{output\+\_\+\+Regimes\+\_\+z}} (ofstream \&file, double xs, double xe, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e__outputs_8cpp_a3eb1a00ea20c1ff3ff35d4dcbb8dc8ad}{output\+\_\+\+Regimes}} (ofstream \&file, double zs, double ze, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e__outputs_8cpp_aa99ae6e2059290d823d2659328d53dda}{output\+\_\+\+Regimes\+\_\+redshifts}} (ofstream \&file, double xl, double xu, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e__outputs_8cpp_aea7c0a4751abc6a3680d614c41da7a3a}{output\+\_\+tau\+\_\+ff\+\_\+redshifts}} (ofstream \&file, double ze, double zs, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e__outputs_8cpp_a7e8bf47513e8148828311bc241cdbf83}{output\+\_\+\+Greens\+\_\+approximations}} (ofstream \&file, double xl, double xu, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e__outputs_8cpp_ae38ba953c2d6395c23e9716e27f9337e}{output\+\_\+\+Greens\+\_\+approximations\+\_\+x0\+\_\+z}} (ofstream \&file, double xl, double xu, double x0, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm)
+\item 
+double \mbox{\hyperlink{_solve___p_d_e__outputs_8cpp_a7704fd86bf5dcc3c5e112f6f6d775060}{klamtd\+\_\+func}} (double nB)
+\item 
+double \mbox{\hyperlink{_solve___p_d_e__outputs_8cpp_ab4d15a92a7b8d502c0043d41a154bcf2}{ktd\+\_\+func}} (double B0, double nB)
+\item 
+double \mbox{\hyperlink{_solve___p_d_e__outputs_8cpp_a68316b2bd2c7a46a3b11d2a475b8ce51}{ztd\+\_\+func}} (double nB)
+\item 
+double \mbox{\hyperlink{_solve___p_d_e__outputs_8cpp_a33510bc060a1210b4d248834aac1dd06}{d\+Q\+\_\+turb\+\_\+early}} (double z, double Bdiff, double nB, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm)
+\item 
+double \mbox{\hyperlink{_solve___p_d_e__outputs_8cpp_a0fdb173507b3ca87ef2c84e995b3334c}{d\+Q\+\_\+fs}} (double z, double B0, double nB, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm)
+\item 
+double \mbox{\hyperlink{_solve___p_d_e__outputs_8cpp_a29c5279efb0597fb26a1f6fba3a4e564}{d\+Q\+\_\+turb}} (double z, double B0, double nB, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm)
+\item 
+double \mbox{\hyperlink{_solve___p_d_e__outputs_8cpp_a0cdc8861c8a634c3a88863fdca9d019e}{d\+Q\+\_\+turb\+\_\+estimate}} (double z, double B0, double nB, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm)
+\item 
+double \mbox{\hyperlink{_solve___p_d_e__outputs_8cpp_a5ae22f9c6c30fabb92be378b8f1afafd}{d\+Q\+\_\+dlnz\+\_\+mag}} (double z, double B0, double nB, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm)
+\item 
+double \mbox{\hyperlink{_solve___p_d_e__outputs_8cpp_a5b0629243cb9ac0493bfecafb5920c2d}{rho\+\_\+\+B\+\_\+rho\+\_\+g}} (double z, double B0, double nB, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e__outputs_8cpp_ac6a008f1414fff371c7cbd45f613c30a}{output\+\_\+k\+D\+\_\+redshifts}} (ofstream \&file, double ze, double zs, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e__outputs_8cpp_a014eb0153522e7c6e3f69735fc4ece6d}{output\+\_\+r\+B\+\_\+redshifts}} (ofstream \&file, double ze, double zs, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e__outputs_8cpp_a035f25440c22ddbe06f62f7568d00977}{output\+\_\+special\+\_\+functions}} (\mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, string \&\mbox{\hyperlink{nsnd__2gamma__profiles_8cpp_acf871232a5e3685d0ec71026cb1ae305}{path}}, string \&addname)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e__outputs_8cpp_ab3f1207622db42e00ad1ebf09d8e644c}{output\+\_\+t\+\_\+stim}} (string \mbox{\hyperlink{nsnd__2gamma__profiles_8cpp_acf871232a5e3685d0ec71026cb1ae305}{path}}, \mbox{\hyperlink{structinitial__def___p_d_e__vars}{initial\+\_\+def\+\_\+\+PDE\+\_\+vars}} \&inpI, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm)
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{_solve___p_d_e__outputs_8cpp_a0e053c745c15a24c13175d268ae78f8c}\label{_solve___p_d_e__outputs_8cpp_a0e053c745c15a24c13175d268ae78f8c} 
+\index{Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}!create\_parameter\_info@{create\_parameter\_info}}
+\index{create\_parameter\_info@{create\_parameter\_info}!Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}}
+\doxysubsubsection{\texorpdfstring{create\_parameter\_info()}{create\_parameter\_info()}}
+{\footnotesize\ttfamily string create\+\_\+parameter\+\_\+info (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{structinputs__def___p_d_e}{inputs\+\_\+def\+\_\+\+PDE}} \&}]{settings,  }\item[{double}]{T0 }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__outputs_8cpp_a5ae22f9c6c30fabb92be378b8f1afafd}\label{_solve___p_d_e__outputs_8cpp_a5ae22f9c6c30fabb92be378b8f1afafd} 
+\index{Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}!dQ\_dlnz\_mag@{dQ\_dlnz\_mag}}
+\index{dQ\_dlnz\_mag@{dQ\_dlnz\_mag}!Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}}
+\doxysubsubsection{\texorpdfstring{dQ\_dlnz\_mag()}{dQ\_dlnz\_mag()}}
+{\footnotesize\ttfamily double d\+Q\+\_\+dlnz\+\_\+mag (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{double}]{B0,  }\item[{double}]{nB,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__outputs_8cpp_a0fdb173507b3ca87ef2c84e995b3334c}\label{_solve___p_d_e__outputs_8cpp_a0fdb173507b3ca87ef2c84e995b3334c} 
+\index{Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}!dQ\_fs@{dQ\_fs}}
+\index{dQ\_fs@{dQ\_fs}!Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}}
+\doxysubsubsection{\texorpdfstring{dQ\_fs()}{dQ\_fs()}}
+{\footnotesize\ttfamily double d\+Q\+\_\+fs (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{double}]{B0,  }\item[{double}]{nB,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__outputs_8cpp_a29c5279efb0597fb26a1f6fba3a4e564}\label{_solve___p_d_e__outputs_8cpp_a29c5279efb0597fb26a1f6fba3a4e564} 
+\index{Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}!dQ\_turb@{dQ\_turb}}
+\index{dQ\_turb@{dQ\_turb}!Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}}
+\doxysubsubsection{\texorpdfstring{dQ\_turb()}{dQ\_turb()}}
+{\footnotesize\ttfamily double d\+Q\+\_\+turb (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{double}]{B0,  }\item[{double}]{nB,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__outputs_8cpp_a33510bc060a1210b4d248834aac1dd06}\label{_solve___p_d_e__outputs_8cpp_a33510bc060a1210b4d248834aac1dd06} 
+\index{Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}!dQ\_turb\_early@{dQ\_turb\_early}}
+\index{dQ\_turb\_early@{dQ\_turb\_early}!Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}}
+\doxysubsubsection{\texorpdfstring{dQ\_turb\_early()}{dQ\_turb\_early()}}
+{\footnotesize\ttfamily double d\+Q\+\_\+turb\+\_\+early (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{double}]{Bdiff,  }\item[{double}]{nB,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__outputs_8cpp_a0cdc8861c8a634c3a88863fdca9d019e}\label{_solve___p_d_e__outputs_8cpp_a0cdc8861c8a634c3a88863fdca9d019e} 
+\index{Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}!dQ\_turb\_estimate@{dQ\_turb\_estimate}}
+\index{dQ\_turb\_estimate@{dQ\_turb\_estimate}!Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}}
+\doxysubsubsection{\texorpdfstring{dQ\_turb\_estimate()}{dQ\_turb\_estimate()}}
+{\footnotesize\ttfamily double d\+Q\+\_\+turb\+\_\+estimate (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{double}]{B0,  }\item[{double}]{nB,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__outputs_8cpp_a7704fd86bf5dcc3c5e112f6f6d775060}\label{_solve___p_d_e__outputs_8cpp_a7704fd86bf5dcc3c5e112f6f6d775060} 
+\index{Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}!klamtd\_func@{klamtd\_func}}
+\index{klamtd\_func@{klamtd\_func}!Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}}
+\doxysubsubsection{\texorpdfstring{klamtd\_func()}{klamtd\_func()}}
+{\footnotesize\ttfamily double klamtd\+\_\+func (\begin{DoxyParamCaption}\item[{double}]{nB }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__outputs_8cpp_ab4d15a92a7b8d502c0043d41a154bcf2}\label{_solve___p_d_e__outputs_8cpp_ab4d15a92a7b8d502c0043d41a154bcf2} 
+\index{Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}!ktd\_func@{ktd\_func}}
+\index{ktd\_func@{ktd\_func}!Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}}
+\doxysubsubsection{\texorpdfstring{ktd\_func()}{ktd\_func()}}
+{\footnotesize\ttfamily double ktd\+\_\+func (\begin{DoxyParamCaption}\item[{double}]{B0,  }\item[{double}]{nB }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__outputs_8cpp_a3ab71a8c7e3990cfede73d9f4f87dd19}\label{_solve___p_d_e__outputs_8cpp_a3ab71a8c7e3990cfede73d9f4f87dd19} 
+\index{Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}!open\_file@{open\_file}}
+\index{open\_file@{open\_file}!Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}}
+\doxysubsubsection{\texorpdfstring{open\_file()}{open\_file()}}
+{\footnotesize\ttfamily void open\+\_\+file (\begin{DoxyParamCaption}\item[{ofstream \&}]{f,  }\item[{string}]{fname,  }\item[{int}]{prec }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__outputs_8cpp_ad4e1a5fa9dc081a99cdf3290ebf9c5de}\label{_solve___p_d_e__outputs_8cpp_ad4e1a5fa9dc081a99cdf3290ebf9c5de} 
+\index{Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}!output\_all\_files@{output\_all\_files}}
+\index{output\_all\_files@{output\_all\_files}!Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}}
+\doxysubsubsection{\texorpdfstring{output\_all\_files()}{output\_all\_files()}}
+{\footnotesize\ttfamily void output\+\_\+all\+\_\+files (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{struct_file__outputs}{File\+\_\+outputs}} \&}]{outputs,  }\item[{bool}]{output\+\_\+spec,  }\item[{int}]{output\+\_\+step\+\_\+spec,  }\item[{const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{V,  }\item[{const \mbox{\hyperlink{struct_step___size___data}{Step\+\_\+\+Size\+\_\+\+Data}} \&}]{SSD,  }\item[{const \mbox{\hyperlink{struct_solver___run__parameters}{Solver\+\_\+\+Run\+\_\+parameters}} \&}]{RP,  }\item[{const \mbox{\hyperlink{struct_general___solution__info}{General\+\_\+\+Solution\+\_\+info}} \&}]{SI,  }\item[{string}]{path,  }\item[{string}]{exten }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__outputs_8cpp_a33db83d530efb4fbf62ebe699e2e9918}\label{_solve___p_d_e__outputs_8cpp_a33db83d530efb4fbf62ebe699e2e9918} 
+\index{Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}!output\_CS\_info@{output\_CS\_info}}
+\index{output\_CS\_info@{output\_CS\_info}!Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}}
+\doxysubsubsection{\texorpdfstring{output\_CS\_info()}{output\_CS\_info()}}
+{\footnotesize\ttfamily void output\+\_\+\+CS\+\_\+info (\begin{DoxyParamCaption}\item[{ofstream \&}]{ofile,  }\item[{const \mbox{\hyperlink{struct_general___solution__info}{General\+\_\+\+Solution\+\_\+info}} \&}]{SI,  }\item[{const \mbox{\hyperlink{struct_solver___run__parameters}{Solver\+\_\+\+Run\+\_\+parameters}} \&}]{RP,  }\item[{const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF,  }\item[{bool}]{write\+\_\+header = {\ttfamily 0} }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__outputs_8cpp_a2cb0361af6f6e4b2824576e6a1dc59be}\label{_solve___p_d_e__outputs_8cpp_a2cb0361af6f6e4b2824576e6a1dc59be} 
+\index{Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}!output\_fz\_functions@{output\_fz\_functions}}
+\index{output\_fz\_functions@{output\_fz\_functions}!Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}}
+\doxysubsubsection{\texorpdfstring{output\_fz\_functions()}{output\_fz\_functions()}}
+{\footnotesize\ttfamily void output\+\_\+fz\+\_\+functions (\begin{DoxyParamCaption}\item[{ofstream \&}]{file,  }\item[{double}]{zs,  }\item[{double}]{ze,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{\mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__outputs_8cpp_a92b2a1e76b6c216ad6e9faa139aae740}\label{_solve___p_d_e__outputs_8cpp_a92b2a1e76b6c216ad6e9faa139aae740} 
+\index{Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}!output\_Greens@{output\_Greens}}
+\index{output\_Greens@{output\_Greens}!Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}}
+\doxysubsubsection{\texorpdfstring{output\_Greens()}{output\_Greens()}}
+{\footnotesize\ttfamily void output\+\_\+\+Greens (\begin{DoxyParamCaption}\item[{string}]{path,  }\item[{string}]{endname,  }\item[{double}]{zs,  }\item[{double}]{zh,  }\item[{const \mbox{\hyperlink{struct_general___solution__info}{General\+\_\+\+Solution\+\_\+info}} \&}]{SI,  }\item[{\mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF,  }\item[{double}]{Teff,  }\item[{double}]{TeffN,  }\item[{double}]{J\+\_\+bb,  }\item[{vector$<$ double $>$ \&}]{xarr,  }\item[{vector$<$ double $>$ \&}]{yarr }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__outputs_8cpp_a7e8bf47513e8148828311bc241cdbf83}\label{_solve___p_d_e__outputs_8cpp_a7e8bf47513e8148828311bc241cdbf83} 
+\index{Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}!output\_Greens\_approximations@{output\_Greens\_approximations}}
+\index{output\_Greens\_approximations@{output\_Greens\_approximations}!Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}}
+\doxysubsubsection{\texorpdfstring{output\_Greens\_approximations()}{output\_Greens\_approximations()}}
+{\footnotesize\ttfamily void output\+\_\+\+Greens\+\_\+approximations (\begin{DoxyParamCaption}\item[{ofstream \&}]{file,  }\item[{double}]{xl,  }\item[{double}]{xu,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__outputs_8cpp_ae38ba953c2d6395c23e9716e27f9337e}\label{_solve___p_d_e__outputs_8cpp_ae38ba953c2d6395c23e9716e27f9337e} 
+\index{Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}!output\_Greens\_approximations\_x0\_z@{output\_Greens\_approximations\_x0\_z}}
+\index{output\_Greens\_approximations\_x0\_z@{output\_Greens\_approximations\_x0\_z}!Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}}
+\doxysubsubsection{\texorpdfstring{output\_Greens\_approximations\_x0\_z()}{output\_Greens\_approximations\_x0\_z()}}
+{\footnotesize\ttfamily void output\+\_\+\+Greens\+\_\+approximations\+\_\+x0\+\_\+z (\begin{DoxyParamCaption}\item[{ofstream \&}]{file,  }\item[{double}]{xl,  }\item[{double}]{xu,  }\item[{double}]{x0,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__outputs_8cpp_a70343986f3cd383c540658702d41d801}\label{_solve___p_d_e__outputs_8cpp_a70343986f3cd383c540658702d41d801} 
+\index{Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}!output\_Greens\_nu@{output\_Greens\_nu}}
+\index{output\_Greens\_nu@{output\_Greens\_nu}!Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}}
+\doxysubsubsection{\texorpdfstring{output\_Greens\_nu()}{output\_Greens\_nu()}}
+{\footnotesize\ttfamily void output\+\_\+\+Greens\+\_\+nu (\begin{DoxyParamCaption}\item[{string}]{path,  }\item[{string}]{endname,  }\item[{double}]{zs,  }\item[{double}]{x0,  }\item[{const \mbox{\hyperlink{struct_general___solution__info}{General\+\_\+\+Solution\+\_\+info}} \&}]{SI,  }\item[{\mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF,  }\item[{double}]{Teff,  }\item[{double}]{TeffN,  }\item[{double}]{J\+\_\+bb,  }\item[{double}]{Drho\+\_\+rho\+\_\+in,  }\item[{vector$<$ double $>$ \&}]{xarr,  }\item[{vector$<$ double $>$ \&}]{yarr }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__outputs_8cpp_a03d7f7dc2f51c459811dc0ba982fcdd3}\label{_solve___p_d_e__outputs_8cpp_a03d7f7dc2f51c459811dc0ba982fcdd3} 
+\index{Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}!output\_heating\_rates@{output\_heating\_rates}}
+\index{output\_heating\_rates@{output\_heating\_rates}!Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}}
+\doxysubsubsection{\texorpdfstring{output\_heating\_rates()}{output\_heating\_rates()}}
+{\footnotesize\ttfamily void output\+\_\+heating\+\_\+rates (\begin{DoxyParamCaption}\item[{ofstream \&}]{ofile,  }\item[{const \mbox{\hyperlink{struct_general___solution__info}{General\+\_\+\+Solution\+\_\+info}} \&}]{SI,  }\item[{const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF,  }\item[{bool}]{write\+\_\+header = {\ttfamily 0} }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__outputs_8cpp_a26683f1919ee2ba57e4f92457fbfca97}\label{_solve___p_d_e__outputs_8cpp_a26683f1919ee2ba57e4f92457fbfca97} 
+\index{Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}!output\_Imu\_integral@{output\_Imu\_integral}}
+\index{output\_Imu\_integral@{output\_Imu\_integral}!Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}}
+\doxysubsubsection{\texorpdfstring{output\_Imu\_integral()}{output\_Imu\_integral()}}
+{\footnotesize\ttfamily void output\+\_\+\+Imu\+\_\+integral (\begin{DoxyParamCaption}\item[{ofstream \&}]{file,  }\item[{double}]{zs,  }\item[{double}]{ze,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__outputs_8cpp_aa596884b49b65488df6030e2bcee064e}\label{_solve___p_d_e__outputs_8cpp_aa596884b49b65488df6030e2bcee064e} 
+\index{Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}!output\_Jacobian@{output\_Jacobian}}
+\index{output\_Jacobian@{output\_Jacobian}!Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}}
+\doxysubsubsection{\texorpdfstring{output\_Jacobian()}{output\_Jacobian()}}
+{\footnotesize\ttfamily void output\+\_\+\+Jacobian (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{int}]{neq,  }\item[{double \texorpdfstring{$\ast$}{*}}]{y,  }\item[{\mbox{\hyperlink{struct_o_d_e___p_d_e__info}{ODE\+\_\+\+PDE\+\_\+info}} \&}]{d }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__outputs_8cpp_ac6a008f1414fff371c7cbd45f613c30a}\label{_solve___p_d_e__outputs_8cpp_ac6a008f1414fff371c7cbd45f613c30a} 
+\index{Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}!output\_kD\_redshifts@{output\_kD\_redshifts}}
+\index{output\_kD\_redshifts@{output\_kD\_redshifts}!Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}}
+\doxysubsubsection{\texorpdfstring{output\_kD\_redshifts()}{output\_kD\_redshifts()}}
+{\footnotesize\ttfamily void output\+\_\+k\+D\+\_\+redshifts (\begin{DoxyParamCaption}\item[{ofstream \&}]{file,  }\item[{double}]{ze,  }\item[{double}]{zs,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__outputs_8cpp_a552293aeea003c160f98d2b1dbec6c61}\label{_solve___p_d_e__outputs_8cpp_a552293aeea003c160f98d2b1dbec6c61} 
+\index{Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}!output\_Normalization\_constant@{output\_Normalization\_constant}}
+\index{output\_Normalization\_constant@{output\_Normalization\_constant}!Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}}
+\doxysubsubsection{\texorpdfstring{output\_Normalization\_constant()}{output\_Normalization\_constant()}}
+{\footnotesize\ttfamily void output\+\_\+\+Normalization\+\_\+constant (\begin{DoxyParamCaption}\item[{ofstream \&}]{file,  }\item[{double}]{zs,  }\item[{double}]{ze,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__outputs_8cpp_a014eb0153522e7c6e3f69735fc4ece6d}\label{_solve___p_d_e__outputs_8cpp_a014eb0153522e7c6e3f69735fc4ece6d} 
+\index{Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}!output\_rB\_redshifts@{output\_rB\_redshifts}}
+\index{output\_rB\_redshifts@{output\_rB\_redshifts}!Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}}
+\doxysubsubsection{\texorpdfstring{output\_rB\_redshifts()}{output\_rB\_redshifts()}}
+{\footnotesize\ttfamily void output\+\_\+r\+B\+\_\+redshifts (\begin{DoxyParamCaption}\item[{ofstream \&}]{file,  }\item[{double}]{ze,  }\item[{double}]{zs,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__outputs_8cpp_a3eb1a00ea20c1ff3ff35d4dcbb8dc8ad}\label{_solve___p_d_e__outputs_8cpp_a3eb1a00ea20c1ff3ff35d4dcbb8dc8ad} 
+\index{Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}!output\_Regimes@{output\_Regimes}}
+\index{output\_Regimes@{output\_Regimes}!Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}}
+\doxysubsubsection{\texorpdfstring{output\_Regimes()}{output\_Regimes()}}
+{\footnotesize\ttfamily void output\+\_\+\+Regimes (\begin{DoxyParamCaption}\item[{ofstream \&}]{file,  }\item[{double}]{zs,  }\item[{double}]{ze,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__outputs_8cpp_aa99ae6e2059290d823d2659328d53dda}\label{_solve___p_d_e__outputs_8cpp_aa99ae6e2059290d823d2659328d53dda} 
+\index{Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}!output\_Regimes\_redshifts@{output\_Regimes\_redshifts}}
+\index{output\_Regimes\_redshifts@{output\_Regimes\_redshifts}!Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}}
+\doxysubsubsection{\texorpdfstring{output\_Regimes\_redshifts()}{output\_Regimes\_redshifts()}}
+{\footnotesize\ttfamily void output\+\_\+\+Regimes\+\_\+redshifts (\begin{DoxyParamCaption}\item[{ofstream \&}]{file,  }\item[{double}]{xl,  }\item[{double}]{xu,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__outputs_8cpp_ad7566fbf0ce773dd57edf527f35d83c2}\label{_solve___p_d_e__outputs_8cpp_ad7566fbf0ce773dd57edf527f35d83c2} 
+\index{Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}!output\_Regimes\_z@{output\_Regimes\_z}}
+\index{output\_Regimes\_z@{output\_Regimes\_z}!Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}}
+\doxysubsubsection{\texorpdfstring{output\_Regimes\_z()}{output\_Regimes\_z()}}
+{\footnotesize\ttfamily void output\+\_\+\+Regimes\+\_\+z (\begin{DoxyParamCaption}\item[{ofstream \&}]{file,  }\item[{double}]{xs,  }\item[{double}]{xe,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__outputs_8cpp_a9d7c478674a01c1c2cb82effbd0b0163}\label{_solve___p_d_e__outputs_8cpp_a9d7c478674a01c1c2cb82effbd0b0163} 
+\index{Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}!output\_rho\_solution@{output\_rho\_solution}}
+\index{output\_rho\_solution@{output\_rho\_solution}!Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}}
+\doxysubsubsection{\texorpdfstring{output\_rho\_solution()}{output\_rho\_solution()}}
+{\footnotesize\ttfamily void output\+\_\+rho\+\_\+solution (\begin{DoxyParamCaption}\item[{ofstream \&}]{ofile,  }\item[{double}]{zout,  }\item[{const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF,  }\item[{bool}]{write\+\_\+header = {\ttfamily 0} }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__outputs_8cpp_afc6c7ee446bfb6a9653028880fdbd4ba}\label{_solve___p_d_e__outputs_8cpp_afc6c7ee446bfb6a9653028880fdbd4ba} 
+\index{Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}!output\_solution@{output\_solution}}
+\index{output\_solution@{output\_solution}!Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}}
+\doxysubsubsection{\texorpdfstring{output\_solution()}{output\_solution()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily void output\+\_\+solution (\begin{DoxyParamCaption}\item[{int}]{output\+\_\+count,  }\item[{string}]{path,  }\item[{string}]{endname,  }\item[{const \mbox{\hyperlink{struct_general___solution__info}{General\+\_\+\+Solution\+\_\+info}} \&}]{SI,  }\item[{const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{V }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__outputs_8cpp_a8795d25350ffc882d5e74a2a0ae2f266}\label{_solve___p_d_e__outputs_8cpp_a8795d25350ffc882d5e74a2a0ae2f266} 
+\index{Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}!output\_solution@{output\_solution}}
+\index{output\_solution@{output\_solution}!Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}}
+\doxysubsubsection{\texorpdfstring{output\_solution()}{output\_solution()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily void output\+\_\+solution (\begin{DoxyParamCaption}\item[{ofstream \&}]{ofile,  }\item[{string}]{info,  }\item[{const \mbox{\hyperlink{struct_general___solution__info}{General\+\_\+\+Solution\+\_\+info}} \&}]{SI,  }\item[{const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{V }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__outputs_8cpp_a27b509be2dd78628ba78851910ad534f}\label{_solve___p_d_e__outputs_8cpp_a27b509be2dd78628ba78851910ad534f} 
+\index{Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}!output\_solution\_with\_analytics@{output\_solution\_with\_analytics}}
+\index{output\_solution\_with\_analytics@{output\_solution\_with\_analytics}!Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}}
+\doxysubsubsection{\texorpdfstring{output\_solution\_with\_analytics()}{output\_solution\_with\_analytics()}}
+{\footnotesize\ttfamily void output\+\_\+solution\+\_\+with\+\_\+analytics (\begin{DoxyParamCaption}\item[{int}]{output\+\_\+count,  }\item[{string}]{path,  }\item[{string}]{endname,  }\item[{const \mbox{\hyperlink{struct_general___solution__info}{General\+\_\+\+Solution\+\_\+info}} \&}]{SI,  }\item[{const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{V }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__outputs_8cpp_a035f25440c22ddbe06f62f7568d00977}\label{_solve___p_d_e__outputs_8cpp_a035f25440c22ddbe06f62f7568d00977} 
+\index{Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}!output\_special\_functions@{output\_special\_functions}}
+\index{output\_special\_functions@{output\_special\_functions}!Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}}
+\doxysubsubsection{\texorpdfstring{output\_special\_functions()}{output\_special\_functions()}}
+{\footnotesize\ttfamily void output\+\_\+special\+\_\+functions (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{string \&}]{path,  }\item[{string \&}]{addname }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__outputs_8cpp_ab3f1207622db42e00ad1ebf09d8e644c}\label{_solve___p_d_e__outputs_8cpp_ab3f1207622db42e00ad1ebf09d8e644c} 
+\index{Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}!output\_t\_stim@{output\_t\_stim}}
+\index{output\_t\_stim@{output\_t\_stim}!Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}}
+\doxysubsubsection{\texorpdfstring{output\_t\_stim()}{output\_t\_stim()}}
+{\footnotesize\ttfamily void output\+\_\+t\+\_\+stim (\begin{DoxyParamCaption}\item[{string}]{path,  }\item[{\mbox{\hyperlink{structinitial__def___p_d_e__vars}{initial\+\_\+def\+\_\+\+PDE\+\_\+vars}} \&}]{inpI,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__outputs_8cpp_aea7c0a4751abc6a3680d614c41da7a3a}\label{_solve___p_d_e__outputs_8cpp_aea7c0a4751abc6a3680d614c41da7a3a} 
+\index{Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}!output\_tau\_ff\_redshifts@{output\_tau\_ff\_redshifts}}
+\index{output\_tau\_ff\_redshifts@{output\_tau\_ff\_redshifts}!Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}}
+\doxysubsubsection{\texorpdfstring{output\_tau\_ff\_redshifts()}{output\_tau\_ff\_redshifts()}}
+{\footnotesize\ttfamily void output\+\_\+tau\+\_\+ff\+\_\+redshifts (\begin{DoxyParamCaption}\item[{ofstream \&}]{file,  }\item[{double}]{ze,  }\item[{double}]{zs,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__outputs_8cpp_a02b9e95dea12ac749ea677ec2c262adf}\label{_solve___p_d_e__outputs_8cpp_a02b9e95dea12ac749ea677ec2c262adf} 
+\index{Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}!output\_tau\_mu\_functions@{output\_tau\_mu\_functions}}
+\index{output\_tau\_mu\_functions@{output\_tau\_mu\_functions}!Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}}
+\doxysubsubsection{\texorpdfstring{output\_tau\_mu\_functions()}{output\_tau\_mu\_functions()}}
+{\footnotesize\ttfamily void output\+\_\+tau\+\_\+mu\+\_\+functions (\begin{DoxyParamCaption}\item[{ofstream \&}]{file,  }\item[{double}]{zs,  }\item[{double}]{ze,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__outputs_8cpp_a746abce4594b86d171d8494e608c76d0}\label{_solve___p_d_e__outputs_8cpp_a746abce4594b86d171d8494e608c76d0} 
+\index{Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}!output\_temperature\_solution@{output\_temperature\_solution}}
+\index{output\_temperature\_solution@{output\_temperature\_solution}!Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}}
+\doxysubsubsection{\texorpdfstring{output\_temperature\_solution()}{output\_temperature\_solution()}}
+{\footnotesize\ttfamily void output\+\_\+temperature\+\_\+solution (\begin{DoxyParamCaption}\item[{ofstream \&}]{ofile,  }\item[{const \mbox{\hyperlink{struct_general___solution__info}{General\+\_\+\+Solution\+\_\+info}} \&}]{SI,  }\item[{const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF,  }\item[{bool}]{write\+\_\+header = {\ttfamily 0} }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__outputs_8cpp_a31d681dd8d5b7e34bf329d286af470a9}\label{_solve___p_d_e__outputs_8cpp_a31d681dd8d5b7e34bf329d286af470a9} 
+\index{Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}!output\_xc\_functions@{output\_xc\_functions}}
+\index{output\_xc\_functions@{output\_xc\_functions}!Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}}
+\doxysubsubsection{\texorpdfstring{output\_xc\_functions()}{output\_xc\_functions()}}
+{\footnotesize\ttfamily void output\+\_\+xc\+\_\+functions (\begin{DoxyParamCaption}\item[{ofstream \&}]{file,  }\item[{double}]{zs,  }\item[{double}]{ze,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__outputs_8cpp_aca301fc927f532b0891d19d1d7fa0caf}\label{_solve___p_d_e__outputs_8cpp_aca301fc927f532b0891d19d1d7fa0caf} 
+\index{Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}!output\_Xi\_solution@{output\_Xi\_solution}}
+\index{output\_Xi\_solution@{output\_Xi\_solution}!Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}}
+\doxysubsubsection{\texorpdfstring{output\_Xi\_solution()}{output\_Xi\_solution()}}
+{\footnotesize\ttfamily void output\+\_\+\+Xi\+\_\+solution (\begin{DoxyParamCaption}\item[{ofstream \&}]{ofile,  }\item[{double}]{zout,  }\item[{const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF,  }\item[{bool}]{write\+\_\+header = {\ttfamily 0} }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__outputs_8cpp_a3b1389a5b64cdbde9533e81eb2b2b7cd}\label{_solve___p_d_e__outputs_8cpp_a3b1389a5b64cdbde9533e81eb2b2b7cd} 
+\index{Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}!output\_Xi\_solution\_full@{output\_Xi\_solution\_full}}
+\index{output\_Xi\_solution\_full@{output\_Xi\_solution\_full}!Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}}
+\doxysubsubsection{\texorpdfstring{output\_Xi\_solution\_full()}{output\_Xi\_solution\_full()}}
+{\footnotesize\ttfamily void output\+\_\+\+Xi\+\_\+solution\+\_\+full (\begin{DoxyParamCaption}\item[{ofstream \&}]{ofile,  }\item[{const \mbox{\hyperlink{struct_general___solution__info}{General\+\_\+\+Solution\+\_\+info}} \&}]{SI,  }\item[{const \mbox{\hyperlink{struct_solver___run__parameters}{Solver\+\_\+\+Run\+\_\+parameters}} \&}]{RP,  }\item[{const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__outputs_8cpp_a006470ca5732c0e8d44796dc8469ef05}\label{_solve___p_d_e__outputs_8cpp_a006470ca5732c0e8d44796dc8469ef05} 
+\index{Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}!output\_ye\_solution@{output\_ye\_solution}}
+\index{output\_ye\_solution@{output\_ye\_solution}!Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}}
+\doxysubsubsection{\texorpdfstring{output\_ye\_solution()}{output\_ye\_solution()}}
+{\footnotesize\ttfamily void output\+\_\+ye\+\_\+solution (\begin{DoxyParamCaption}\item[{ofstream \&}]{ofile,  }\item[{const \mbox{\hyperlink{struct_general___solution__info}{General\+\_\+\+Solution\+\_\+info}} \&}]{SI,  }\item[{bool}]{write\+\_\+header = {\ttfamily 0} }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__outputs_8cpp_a5b0629243cb9ac0493bfecafb5920c2d}\label{_solve___p_d_e__outputs_8cpp_a5b0629243cb9ac0493bfecafb5920c2d} 
+\index{Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}!rho\_B\_rho\_g@{rho\_B\_rho\_g}}
+\index{rho\_B\_rho\_g@{rho\_B\_rho\_g}!Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}}
+\doxysubsubsection{\texorpdfstring{rho\_B\_rho\_g()}{rho\_B\_rho\_g()}}
+{\footnotesize\ttfamily double rho\+\_\+\+B\+\_\+rho\+\_\+g (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{double}]{B0,  }\item[{double}]{nB,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__outputs_8cpp_ab47039d66e7e5aa1e48fcb9bdbf4fff9}\label{_solve___p_d_e__outputs_8cpp_ab47039d66e7e5aa1e48fcb9bdbf4fff9} 
+\index{Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}!spectrum\_21cm\_z@{spectrum\_21cm\_z}}
+\index{spectrum\_21cm\_z@{spectrum\_21cm\_z}!Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}}
+\doxysubsubsection{\texorpdfstring{spectrum\_21cm\_z()}{spectrum\_21cm\_z()}}
+{\footnotesize\ttfamily void spectrum\+\_\+21cm\+\_\+z (\begin{DoxyParamCaption}\item[{ofstream \&}]{ofile,  }\item[{const \mbox{\hyperlink{struct_general___solution__info}{General\+\_\+\+Solution\+\_\+info}} \&}]{SI,  }\item[{const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{V }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__outputs_8cpp_a3d2a6f94733724fdc471e6881499b20e}\label{_solve___p_d_e__outputs_8cpp_a3d2a6f94733724fdc471e6881499b20e} 
+\index{Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}!write\_parameter\_info@{write\_parameter\_info}}
+\index{write\_parameter\_info@{write\_parameter\_info}!Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}}
+\doxysubsubsection{\texorpdfstring{write\_parameter\_info()}{write\_parameter\_info()}}
+{\footnotesize\ttfamily void write\+\_\+parameter\+\_\+info (\begin{DoxyParamCaption}\item[{string}]{path,  }\item[{string}]{exten,  }\item[{const \mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{const \mbox{\hyperlink{structinputs___solve___p_d_e}{inputs\+\_\+\+Solve\+\_\+\+PDE}} \&}]{s\+PDE,  }\item[{const \mbox{\hyperlink{structinputs__def___p_d_e}{inputs\+\_\+def\+\_\+\+PDE}} \&}]{d\+PDE }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__outputs_8cpp_a68316b2bd2c7a46a3b11d2a475b8ce51}\label{_solve___p_d_e__outputs_8cpp_a68316b2bd2c7a46a3b11d2a475b8ce51} 
+\index{Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}!ztd\_func@{ztd\_func}}
+\index{ztd\_func@{ztd\_func}!Solve\_PDE\_outputs.cpp@{Solve\_PDE\_outputs.cpp}}
+\doxysubsubsection{\texorpdfstring{ztd\_func()}{ztd\_func()}}
+{\footnotesize\ttfamily double ztd\+\_\+func (\begin{DoxyParamCaption}\item[{double}]{nB }\end{DoxyParamCaption})}
+

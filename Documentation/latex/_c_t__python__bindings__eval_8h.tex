@@ -1,0 +1,46 @@
+\doxysection{Python-\/wrapper/\+CT\+\_\+python\+\_\+bindings\+\_\+eval.h File Reference}
+\hypertarget{_c_t__python__bindings__eval_8h}{}\label{_c_t__python__bindings__eval_8h}\index{Python-\/wrapper/CT\_python\_bindings\_eval.h@{Python-\/wrapper/CT\_python\_bindings\_eval.h}}
+{\ttfamily \#include $<$iostream$>$}\newline
+{\ttfamily \#include $<$vector$>$}\newline
+{\ttfamily \#include $<$string$>$}\newline
+{\ttfamily \#include $<$sstream$>$}\newline
+{\ttfamily \#include $<$stdexcept$>$}\newline
+{\ttfamily \#include $<$pybind11/pybind11.\+h$>$}\newline
+{\ttfamily \#include $<$pybind11/stl.\+h$>$}\newline
+{\ttfamily \#include $<$pybind11/numpy.\+h$>$}\newline
+{\ttfamily \#include $<$global\+\_\+variables.\+h$>$}\newline
+{\ttfamily \#include $<$global\+\_\+functions.\+h$>$}\newline
+{\ttfamily \#include $<$Cosmos.\+h$>$}\newline
+{\ttfamily \#include $<$initial\+\_\+setup.\+h$>$}\newline
+{\ttfamily \#include $<$Solve\+\_\+\+PDE.\+h$>$}\newline
+{\ttfamily \#include $<$parser.\+h$>$}\newline
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \mbox{\hyperlink{_c_t__python__bindings__eval_8h_a17a0e2f0c17579432a149dc9d372bad9}{py\+\_\+check\+\_\+parameters}} (const \mbox{\hyperlink{structinputs___solve___p_d_e}{inputs\+\_\+\+Solve\+\_\+\+PDE}} \&Solver\+Pars, const \mbox{\hyperlink{struct_cosmos_1_1parameters}{Cosmos\+::parameters}} \&\mbox{\hyperlink{struct_cosmo_pars}{Cosmo\+Pars}}, const \mbox{\hyperlink{structinitial__def___p_d_e__vars}{initial\+\_\+def\+\_\+\+PDE\+\_\+vars}} \&Heating\+Pars)
+\item 
+void \mbox{\hyperlink{_c_t__python__bindings__eval_8h_ae243b74b1d1c89c3810ce6298fc60aa2}{py\+\_\+print\+\_\+parameters}} (const \mbox{\hyperlink{structinputs___solve___p_d_e}{inputs\+\_\+\+Solve\+\_\+\+PDE}} \&Solver\+Pars, \mbox{\hyperlink{struct_cosmos_1_1parameters}{Cosmos\+::parameters}} \&\mbox{\hyperlink{struct_cosmo_pars}{Cosmo\+Pars}}, const \mbox{\hyperlink{structinitial__def___p_d_e__vars}{initial\+\_\+def\+\_\+\+PDE\+\_\+vars}} \&Heating\+Pars, int \mbox{\hyperlink{main___source__term_8cpp_a1bdcfae3209cbd96db35a2ae356fa15e}{verbosity}})
+\item 
+\mbox{\hyperlink{classpy___results}{py\+\_\+\+Results}} \mbox{\hyperlink{_c_t__python__bindings__eval_8h_a9cd275c31a3ccf8cbe41cd1169e50e52}{py\+\_\+solve\+\_\+thermalization\+\_\+problem}} (\mbox{\hyperlink{structinputs___solve___p_d_e}{inputs\+\_\+\+Solve\+\_\+\+PDE}} \&Solver\+Pars, \mbox{\hyperlink{struct_cosmos_1_1parameters}{Cosmos\+::parameters}} \&\mbox{\hyperlink{struct_cosmo_pars}{Cosmo\+Pars}}, const \mbox{\hyperlink{structinitial__def___p_d_e__vars}{initial\+\_\+def\+\_\+\+PDE\+\_\+vars}} \&Heating\+Pars, int \mbox{\hyperlink{main___source__term_8cpp_a1bdcfae3209cbd96db35a2ae356fa15e}{verbosity}})
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{_c_t__python__bindings__eval_8h_a17a0e2f0c17579432a149dc9d372bad9}\label{_c_t__python__bindings__eval_8h_a17a0e2f0c17579432a149dc9d372bad9} 
+\index{CT\_python\_bindings\_eval.h@{CT\_python\_bindings\_eval.h}!py\_check\_parameters@{py\_check\_parameters}}
+\index{py\_check\_parameters@{py\_check\_parameters}!CT\_python\_bindings\_eval.h@{CT\_python\_bindings\_eval.h}}
+\doxysubsubsection{\texorpdfstring{py\_check\_parameters()}{py\_check\_parameters()}}
+{\footnotesize\ttfamily void py\+\_\+check\+\_\+parameters (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{structinputs___solve___p_d_e}{inputs\+\_\+\+Solve\+\_\+\+PDE}} \&}]{Solver\+Pars,  }\item[{const \mbox{\hyperlink{struct_cosmos_1_1parameters}{Cosmos\+::parameters}} \&}]{Cosmo\+Pars,  }\item[{const \mbox{\hyperlink{structinitial__def___p_d_e__vars}{initial\+\_\+def\+\_\+\+PDE\+\_\+vars}} \&}]{Heating\+Pars }\end{DoxyParamCaption})}
+
+\Hypertarget{_c_t__python__bindings__eval_8h_ae243b74b1d1c89c3810ce6298fc60aa2}\label{_c_t__python__bindings__eval_8h_ae243b74b1d1c89c3810ce6298fc60aa2} 
+\index{CT\_python\_bindings\_eval.h@{CT\_python\_bindings\_eval.h}!py\_print\_parameters@{py\_print\_parameters}}
+\index{py\_print\_parameters@{py\_print\_parameters}!CT\_python\_bindings\_eval.h@{CT\_python\_bindings\_eval.h}}
+\doxysubsubsection{\texorpdfstring{py\_print\_parameters()}{py\_print\_parameters()}}
+{\footnotesize\ttfamily void py\+\_\+print\+\_\+parameters (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{structinputs___solve___p_d_e}{inputs\+\_\+\+Solve\+\_\+\+PDE}} \&}]{Solver\+Pars,  }\item[{\mbox{\hyperlink{struct_cosmos_1_1parameters}{Cosmos\+::parameters}} \&}]{Cosmo\+Pars,  }\item[{const \mbox{\hyperlink{structinitial__def___p_d_e__vars}{initial\+\_\+def\+\_\+\+PDE\+\_\+vars}} \&}]{Heating\+Pars,  }\item[{int}]{verbosity }\end{DoxyParamCaption})}
+
+\Hypertarget{_c_t__python__bindings__eval_8h_a9cd275c31a3ccf8cbe41cd1169e50e52}\label{_c_t__python__bindings__eval_8h_a9cd275c31a3ccf8cbe41cd1169e50e52} 
+\index{CT\_python\_bindings\_eval.h@{CT\_python\_bindings\_eval.h}!py\_solve\_thermalization\_problem@{py\_solve\_thermalization\_problem}}
+\index{py\_solve\_thermalization\_problem@{py\_solve\_thermalization\_problem}!CT\_python\_bindings\_eval.h@{CT\_python\_bindings\_eval.h}}
+\doxysubsubsection{\texorpdfstring{py\_solve\_thermalization\_problem()}{py\_solve\_thermalization\_problem()}}
+{\footnotesize\ttfamily \mbox{\hyperlink{classpy___results}{py\+\_\+\+Results}} py\+\_\+solve\+\_\+thermalization\+\_\+problem (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{structinputs___solve___p_d_e}{inputs\+\_\+\+Solve\+\_\+\+PDE}} \&}]{Solver\+Pars,  }\item[{\mbox{\hyperlink{struct_cosmos_1_1parameters}{Cosmos\+::parameters}} \&}]{Cosmo\+Pars,  }\item[{const \mbox{\hyperlink{structinitial__def___p_d_e__vars}{initial\+\_\+def\+\_\+\+PDE\+\_\+vars}} \&}]{Heating\+Pars,  }\item[{int}]{verbosity }\end{DoxyParamCaption})}
+

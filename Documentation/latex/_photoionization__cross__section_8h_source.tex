@@ -1,0 +1,234 @@
+\doxysection{Photoionization\+\_\+cross\+\_\+section.\+h}
+\hypertarget{_photoionization__cross__section_8h_source}{}\label{_photoionization__cross__section_8h_source}\index{Tools/Hydrogenic/Photoionization\_cross\_section.h@{Tools/Hydrogenic/Photoionization\_cross\_section.h}}
+\mbox{\hyperlink{_photoionization__cross__section_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//\ Author:\ Jens\ Chluba\ }}
+\DoxyCodeLine{00003\ \textcolor{comment}{//\ last\ modification:\ Oct\ 2010}}
+\DoxyCodeLine{00004\ \textcolor{comment}{//\ purpose:\ compute\ photoionization\ cross\ sections\ for\ hydrogenic\ atoms}}
+\DoxyCodeLine{00005\ \textcolor{comment}{//\ }}
+\DoxyCodeLine{00006\ \textcolor{comment}{//\ The\ routines\ are\ based\ on\ Storey\ \&\ Hummer,\ 1991.\ Notation\ and\ }}
+\DoxyCodeLine{00007\ \textcolor{comment}{//\ recursion\ relations\ can\ be\ found\ there.\ However,\ we\ modified\ these\ }}
+\DoxyCodeLine{00008\ \textcolor{comment}{//\ slightly\ to\ achieve\ better\ stability.}}
+\DoxyCodeLine{00009\ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00010\ \textcolor{comment}{//\ 06.03.2017:\ added\ rescaling\ with\ alpha\ and\ me\ for\ SH\ routine\ [JC]}}
+\DoxyCodeLine{00011\ \textcolor{comment}{//\ 04.08.2014:\ added\ gaunt\ factor\ version\ that\ returns\ values\ for\ l=0..n-\/1}}
+\DoxyCodeLine{00012\ }
+\DoxyCodeLine{00013\ \textcolor{preprocessor}{\#ifndef\ PHOTO\_IONIZATION\_CROSS\_SECTION\_H}}
+\DoxyCodeLine{00014\ \textcolor{preprocessor}{\#define\ PHOTO\_IONIZATION\_CROSS\_SECTION\_H}}
+\DoxyCodeLine{00015\ }
+\DoxyCodeLine{00016\ \textcolor{preprocessor}{\#include\ <vector>}}
+\DoxyCodeLine{00017\ \textcolor{preprocessor}{\#include\ <iostream>}}
+\DoxyCodeLine{00018\ }
+\DoxyCodeLine{00019\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{physical__consts_8h}{physical\_consts.h}}"{}}}
+\DoxyCodeLine{00020\ }
+\DoxyCodeLine{00021\ \textcolor{keyword}{using\ namespace\ }std;}
+\DoxyCodeLine{00022\ }
+\DoxyCodeLine{00023\ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00024\ \textcolor{comment}{//}}
+\DoxyCodeLine{00025\ \textcolor{comment}{//\ class\ with\ basic\ properties\ of\ photonionization\ cross\ sections}}
+\DoxyCodeLine{00026\ \textcolor{comment}{//}}
+\DoxyCodeLine{00027\ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00028\ \textcolor{keyword}{class\ }\mbox{\hyperlink{class_photoionization__cross__section}{Photoionization\_cross\_section}}}
+\DoxyCodeLine{00029\ \{}
+\DoxyCodeLine{00030\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00031\ \ \ \ \ }
+\DoxyCodeLine{00032\ \textcolor{keyword}{protected}:}
+\DoxyCodeLine{00033\ \ \ \ \ \textcolor{comment}{//==================================================================================}}
+\DoxyCodeLine{00034\ \ \ \ \ \textcolor{comment}{//\ important\ data\ that\ is\ set\ when\ initializing}}
+\DoxyCodeLine{00035\ \ \ \ \ \textcolor{comment}{//==================================================================================}}
+\DoxyCodeLine{00036\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{class_photoionization__cross__section_af31211d495fd46bac41211dc820e24aa}{nn}},\ \mbox{\hyperlink{class_photoionization__cross__section_a52a971d78793f19dbaf6982ebc26e0d0}{ll}};}
+\DoxyCodeLine{00037\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{class_photoionization__cross__section_ae3a265bfffcddb9ed3b51228863e65e5}{nc}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ above\ this\ value\ for\ n\ simplified\ versions\ for\ the\ cross-\/sections\ are\ used}}
+\DoxyCodeLine{00038\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ e.g.\ Kramers-\/formula\ with\ g=1\ }}
+\DoxyCodeLine{00039\ }
+\DoxyCodeLine{00040\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{class_photoionization__cross__section_a135cd1dc06a85a590f5248feae231525}{Z}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ atomic\ charge}}
+\DoxyCodeLine{00041\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization__cross__section_a059220640f9d593bfd462b846aad07a2}{Np}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ effective\ number\ of\ protons\ in\ the\ nucleus\ (Np=M\_nucleus/mp)}}
+\DoxyCodeLine{00042\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization__cross__section_ad7c016600696936cfb2936d73536afd3}{mu\_red}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ reduced\ mass\ in\ units\ of\ me}}
+\DoxyCodeLine{00043\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization__cross__section_a4b1b30d26a9f32951712cdcfa620bab9}{Ry}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Rydberg\ of\ the\ atom:\ R\_inf/(1+me/M)\ in\ ergs}}
+\DoxyCodeLine{00044\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization__cross__section_acb1c246b4e9ea5a8ca4b356cdff1aa3d}{Ry\_eV}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Rydberg\ of\ the\ atom:\ R\_inf/(1+me/M)\ in\ eV}}
+\DoxyCodeLine{00045\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization__cross__section_a8e9f6a07c3d97727efa2a53928f5a309}{Ry\_Hz}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Rydberg\ of\ the\ atom:\ R\_inf/(1+me/M)\ in\ Hz}}
+\DoxyCodeLine{00046\ \ \ \ \ }
+\DoxyCodeLine{00047\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization__cross__section_a61a918c36c53f183ec0c8201c9e9700a}{nu\_ionization}},\ \mbox{\hyperlink{class_photoionization__cross__section_a498355d81ac1db551381967e790455ba}{E\_ionization}},\ \mbox{\hyperlink{class_photoionization__cross__section_af7a5bc3539f7aa29225c00c74c9cc16f}{E\_ionization\_eV}};}
+\DoxyCodeLine{00048\ \ \ \ \ }
+\DoxyCodeLine{00049\ \ \ \ \ \textcolor{comment}{//==================================================================================}}
+\DoxyCodeLine{00050\ \ \ \ \ \textcolor{comment}{//\ auxilliary\ variables}}
+\DoxyCodeLine{00051\ \ \ \ \ \textcolor{comment}{//==================================================================================}}
+\DoxyCodeLine{00052\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{class_photoionization__cross__section_a764d426baf207459e4de6694fb20d437}{mess\_flag}};}
+\DoxyCodeLine{00053\ \ \ \ \ }
+\DoxyCodeLine{00054\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization__cross__section_a37bda57ee1e133e9c3137c45fea67e8c}{E\_n}}(\textcolor{keywordtype}{int}\ n)\{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{class_photoionization__cross__section_a135cd1dc06a85a590f5248feae231525}{Z}}*\mbox{\hyperlink{class_photoionization__cross__section_a135cd1dc06a85a590f5248feae231525}{Z}}*\mbox{\hyperlink{class_photoionization__cross__section_a4b1b30d26a9f32951712cdcfa620bab9}{Ry}}/n/n;\ \}\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ in\ ergs}}
+\DoxyCodeLine{00055\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization__cross__section_a215edd188b1f7bc9671d349a41e0c03c}{E\_n\_eV}}(\textcolor{keywordtype}{int}\ n)\{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{class_photoionization__cross__section_a135cd1dc06a85a590f5248feae231525}{Z}}*\mbox{\hyperlink{class_photoionization__cross__section_a135cd1dc06a85a590f5248feae231525}{Z}}*\mbox{\hyperlink{class_photoionization__cross__section_acb1c246b4e9ea5a8ca4b356cdff1aa3d}{Ry\_eV}}/n/n;\ \}\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ in\ eV}}
+\DoxyCodeLine{00056\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization__cross__section_ac1ebde5c9810113606582229ee1e455f}{nu\_n}}(\textcolor{keywordtype}{int}\ n)\{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{class_photoionization__cross__section_a135cd1dc06a85a590f5248feae231525}{Z}}*\mbox{\hyperlink{class_photoionization__cross__section_a135cd1dc06a85a590f5248feae231525}{Z}}*\mbox{\hyperlink{class_photoionization__cross__section_a8e9f6a07c3d97727efa2a53928f5a309}{Ry\_Hz}}/n/n;\ \}\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ in\ Hz}}
+\DoxyCodeLine{00057\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization__cross__section_a32050c59b29445b0d9f6dbb866be776a}{nu2E\_e}}(\textcolor{keywordtype}{double}\ nu)\{\ \textcolor{keywordflow}{return}\ (nu/\mbox{\hyperlink{class_photoionization__cross__section_a61a918c36c53f183ec0c8201c9e9700a}{nu\_ionization}}-\/1.0)/\mbox{\hyperlink{class_photoionization__cross__section_af31211d495fd46bac41211dc820e24aa}{nn}}/\mbox{\hyperlink{class_photoionization__cross__section_af31211d495fd46bac41211dc820e24aa}{nn}};\ \}\ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ free\ electron\ energy\ }}
+\DoxyCodeLine{00058\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ in\ Rydbergs\ of\ the\ atom}}
+\DoxyCodeLine{00059\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ with\ charge\ Z,\ and\ Np\ protons\ }}
+\DoxyCodeLine{00060\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ i.e.\ R\_inf*Z\string^2/(1+me/(Np*mp))}}
+\DoxyCodeLine{00061\ \ \ \ \ }
+\DoxyCodeLine{00062\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization__cross__section_af0893d38c357bd7e662fdb2e38de5918}{E\_e2nu}}(\textcolor{keywordtype}{double}\ \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafab199e021998d49b1f09338d8b9b18ecb}{E}})\{\ \textcolor{keywordflow}{return}\ (\mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafab199e021998d49b1f09338d8b9b18ecb}{E}}*\mbox{\hyperlink{class_photoionization__cross__section_af31211d495fd46bac41211dc820e24aa}{nn}}*\mbox{\hyperlink{class_photoionization__cross__section_af31211d495fd46bac41211dc820e24aa}{nn}}+1.0)*\mbox{\hyperlink{class_photoionization__cross__section_a61a918c36c53f183ec0c8201c9e9700a}{nu\_ionization}};\ \}\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ emitted\ photon\ energy\ in\ Hz}}
+\DoxyCodeLine{00063\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization__cross__section_a80b504ce5fc507fff83819693ef42539}{nu\_threshold}}();}
+\DoxyCodeLine{00064\ \ \ \ \ }
+\DoxyCodeLine{00065\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{class_photoionization__cross__section_a331d3267e38f1f236b49673d0c65e21e}{Set\_Ry}}(\textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization__cross__section_a059220640f9d593bfd462b846aad07a2}{Np}});}
+\DoxyCodeLine{00066\ \ \ \ \ }
+\DoxyCodeLine{00067\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00068\ \ \ \ \ }
+\DoxyCodeLine{00069\ \ \ \ \ \textcolor{comment}{//==================================================================================}}
+\DoxyCodeLine{00070\ \ \ \ \ \textcolor{comment}{//\ Konstructors\ and\ Destructors}}
+\DoxyCodeLine{00071\ \ \ \ \ \textcolor{comment}{//==================================================================================}}
+\DoxyCodeLine{00072\ \ \ \ \ \mbox{\hyperlink{class_photoionization__cross__section_a7c4736961a38e6c262fd1c2078bff6a4}{Photoionization\_cross\_section}}()\{\}}
+\DoxyCodeLine{00073\ \ \ \ \ \mbox{\hyperlink{class_photoionization__cross__section_a7c4736961a38e6c262fd1c2078bff6a4}{Photoionization\_cross\_section}}(\textcolor{keywordtype}{int}\ nv,\ \textcolor{keywordtype}{int}\ lv,\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{class_photoionization__cross__section_a135cd1dc06a85a590f5248feae231525}{Z}},\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization__cross__section_a059220640f9d593bfd462b846aad07a2}{Np}},\ \textcolor{keywordtype}{int}\ mflag=1);}
+\DoxyCodeLine{00074\ \ \ \ \ \mbox{\hyperlink{class_photoionization__cross__section_aadc46e92472557f016e2adad8525d892}{\string~Photoionization\_cross\_section}}()\{\}}
+\DoxyCodeLine{00075\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{class_photoionization__cross__section_ab00efa7ff78f329de5216561b7c5b1e6}{init}}(\textcolor{keywordtype}{int}\ nv,\ \textcolor{keywordtype}{int}\ lv,\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{class_photoionization__cross__section_a135cd1dc06a85a590f5248feae231525}{Z}},\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization__cross__section_a059220640f9d593bfd462b846aad07a2}{Np}},\ \textcolor{keywordtype}{int}\ mflag=1);}
+\DoxyCodeLine{00076\ \ \ \ \ }
+\DoxyCodeLine{00077\ \ \ \ \ \textcolor{comment}{//==================================================================================}}
+\DoxyCodeLine{00078\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{class_photoionization__cross__section_af7b60bc9ca6cf29c3c7f76f8b49a387f}{Get\_n}}()\{\textcolor{keywordflow}{return}\ \mbox{\hyperlink{class_photoionization__cross__section_af31211d495fd46bac41211dc820e24aa}{nn}};\}}
+\DoxyCodeLine{00079\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{class_photoionization__cross__section_abda4701889af4c6ae17c4a60b024c72d}{Get\_nc}}()\{\textcolor{keywordflow}{return}\ \mbox{\hyperlink{class_photoionization__cross__section_ae3a265bfffcddb9ed3b51228863e65e5}{nc}};\}\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ for\ n>nc\ the\ Kramers-\/formula\ will\ be\ applied}}
+\DoxyCodeLine{00080\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{class_photoionization__cross__section_a37a556b05a289b724e5ec5b80c584eeb}{Get\_l}}()\{\textcolor{keywordflow}{return}\ \mbox{\hyperlink{class_photoionization__cross__section_a52a971d78793f19dbaf6982ebc26e0d0}{ll}};\}}
+\DoxyCodeLine{00081\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{class_photoionization__cross__section_a6d29622358cad0086b4e8bec7b01f5dd}{Get\_Z}}()\{\textcolor{keywordflow}{return}\ \mbox{\hyperlink{class_photoionization__cross__section_a135cd1dc06a85a590f5248feae231525}{Z}};\}}
+\DoxyCodeLine{00082\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization__cross__section_a790c9abaf4e765c7c7c7518760a36518}{Get\_mu\_red}}()\{\textcolor{keywordflow}{return}\ \mbox{\hyperlink{class_photoionization__cross__section_ad7c016600696936cfb2936d73536afd3}{mu\_red}};\}}
+\DoxyCodeLine{00083\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization__cross__section_a2f7aa34b2d7c98828ba33224ba4e9237}{Get\_Np}}()\{\textcolor{keywordflow}{return}\ \mbox{\hyperlink{class_photoionization__cross__section_a059220640f9d593bfd462b846aad07a2}{Np}};\}}
+\DoxyCodeLine{00084\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization__cross__section_a2aa20e716d815e90194cfd4c2009088b}{Get\_nu\_ionization}}()\{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{class_photoionization__cross__section_a61a918c36c53f183ec0c8201c9e9700a}{nu\_ionization}};\}\ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ in\ Hz}}
+\DoxyCodeLine{00085\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization__cross__section_a16baa2db7e5d11646858c1ab5f29c355}{Get\_E\_ionization}}()\{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{class_photoionization__cross__section_a498355d81ac1db551381967e790455ba}{E\_ionization}};\}\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ in\ ergs}}
+\DoxyCodeLine{00086\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization__cross__section_a2f9e8a4535fdef97cbdf515ad2017849}{Get\_E\_ionization\_eV}}()\{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{class_photoionization__cross__section_af7a5bc3539f7aa29225c00c74c9cc16f}{E\_ionization\_eV}};\}\ \ \ \ \ \ \ \textcolor{comment}{//\ in\ eV}}
+\DoxyCodeLine{00087\ \ \ \ \ }
+\DoxyCodeLine{00088\ \ \ \ \ \textcolor{comment}{//==================================================================================}}
+\DoxyCodeLine{00089\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization__cross__section_ae5af17b0fb094adc615553212c2c8b06}{sig\_phot\_ion\_Kramers}}(\textcolor{keywordtype}{double}\ nu);}
+\DoxyCodeLine{00090\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization__cross__section_ad5f4f8c927f4fa086589971f0fba076b}{sig\_phot\_ion\_Kramers\_E}}(\textcolor{keywordtype}{double}\ \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafab199e021998d49b1f09338d8b9b18ecb}{E}})\{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{class_photoionization__cross__section_ae5af17b0fb094adc615553212c2c8b06}{sig\_phot\_ion\_Kramers}}(\mbox{\hyperlink{class_photoionization__cross__section_af0893d38c357bd7e662fdb2e38de5918}{E\_e2nu}}(\mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafab199e021998d49b1f09338d8b9b18ecb}{E}}));\}}
+\DoxyCodeLine{00091\ \};}
+\DoxyCodeLine{00092\ }
+\DoxyCodeLine{00093\ }
+\DoxyCodeLine{00094\ }
+\DoxyCodeLine{00095\ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00096\ \textcolor{comment}{//}}
+\DoxyCodeLine{00097\ \textcolor{comment}{//\ class\ to\ calculate\ the\ photoionization\ cross\ sections\ for\ given\ n\ \&\ l}}
+\DoxyCodeLine{00098\ \textcolor{comment}{//}}
+\DoxyCodeLine{00099\ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00100\ \textcolor{keyword}{class\ }\mbox{\hyperlink{class_photoionization__cross__section___s_h}{Photoionization\_cross\_section\_SH}}:\ \textcolor{keyword}{public}\ \mbox{\hyperlink{class_photoionization__cross__section}{Photoionization\_cross\_section}}}
+\DoxyCodeLine{00101\ \{}
+\DoxyCodeLine{00102\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00103\ \ \ \ \ }
+\DoxyCodeLine{00104\ \ \ \ \ vector<double>\ Rp1;}
+\DoxyCodeLine{00105\ \ \ \ \ vector<double>\ Rm1;}
+\DoxyCodeLine{00106\ \ \ \ \ }
+\DoxyCodeLine{00107\ \ \ \ \ \textcolor{comment}{//==================================================================================}}
+\DoxyCodeLine{00108\ \ \ \ \ \textcolor{comment}{//\ to\ norm\ of\ the\ emission\ profile\ (int\ sig\_nl\_c(nu)\ d\ nu\ )}}
+\DoxyCodeLine{00109\ \ \ \ \ \textcolor{comment}{//==================================================================================}}
+\DoxyCodeLine{00110\ \ \ \ \ \textcolor{keywordtype}{double}\ sig\_phot\_ion(\textcolor{keyword}{const}\ vector<double>\ \&Rp1,\ \textcolor{keyword}{const}\ vector<double>\ \&Rm1);}
+\DoxyCodeLine{00111\ \ \ \ \ }
+\DoxyCodeLine{00112\ \ \ \ \ \textcolor{keywordtype}{double}\ sigma\_nucval;}
+\DoxyCodeLine{00113\ \ \ \ \ \textcolor{keywordtype}{double}\ gaunt\_nucval;}
+\DoxyCodeLine{00114\ }
+\DoxyCodeLine{00115\ \ \ \ \ \textcolor{comment}{//==================================================================================}}
+\DoxyCodeLine{00116\ \ \ \ \ \textcolor{comment}{//\ added\ by\ JC\ to\ rescale\ cross\ section\ with\ alp\ and\ me}}
+\DoxyCodeLine{00117\ \ \ \ \ \textcolor{comment}{//==================================================================================}}
+\DoxyCodeLine{00118\ \ \ \ \ \textcolor{keywordtype}{double}\ FSC\_scale;\ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Scaling\ of\ the\ fine\ structure\ constant\ alpha/alpha\_ref}}
+\DoxyCodeLine{00119\ \ \ \ \ \textcolor{keywordtype}{double}\ ME\_scale;\ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Scaling\ of\ the\ electron\ mass\ me/me\_ref}}
+\DoxyCodeLine{00120\ \ \ \ \ \textcolor{keywordtype}{double}\ energy\_scale;\ \ \ \ \ \ \ \textcolor{comment}{//\ Scaling\ of\ the\ energy\ based\ on\ FSC\ and\ ME\ scaling}}
+\DoxyCodeLine{00121\ \ \ \ \ \textcolor{keywordtype}{double}\ sig\_scale;\ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Scaling\ of\ the\ photoionisation\ cross\ section}}
+\DoxyCodeLine{00122\ }
+\DoxyCodeLine{00123\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00124\ \ \ \ \ }
+\DoxyCodeLine{00125\ \ \ \ \ \textcolor{comment}{//==================================================================================}}
+\DoxyCodeLine{00126\ \ \ \ \ \textcolor{comment}{//\ Konstructors\ and\ Destructors}}
+\DoxyCodeLine{00127\ \ \ \ \ \textcolor{comment}{//==================================================================================}}
+\DoxyCodeLine{00128\ \ \ \ \ \mbox{\hyperlink{class_photoionization__cross__section___s_h_a56b73b40ddb94d72542a7639d21ee3c0}{Photoionization\_cross\_section\_SH}}()\{\}}
+\DoxyCodeLine{00129\ \ \ \ \ \mbox{\hyperlink{class_photoionization__cross__section___s_h_a56b73b40ddb94d72542a7639d21ee3c0}{Photoionization\_cross\_section\_SH}}(\textcolor{keywordtype}{int}\ nv,\ \textcolor{keywordtype}{int}\ lv,\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{class_photoionization__cross__section_a135cd1dc06a85a590f5248feae231525}{Z}},\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization__cross__section_a059220640f9d593bfd462b846aad07a2}{Np}},\ \textcolor{keywordtype}{int}\ mflag=1);}
+\DoxyCodeLine{00130\ \ \ \ \ \mbox{\hyperlink{class_photoionization__cross__section___s_h_ac65ced00b7f75119015f958acb91a020}{\string~Photoionization\_cross\_section\_SH}}()\{\}}
+\DoxyCodeLine{00131\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{class_photoionization__cross__section___s_h_a7269d73d63ed99227162022f4194f73b}{init}}(\textcolor{keywordtype}{int}\ nv,\ \textcolor{keywordtype}{int}\ lv,\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{class_photoionization__cross__section_a135cd1dc06a85a590f5248feae231525}{Z}},\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization__cross__section_a059220640f9d593bfd462b846aad07a2}{Np}},\ \textcolor{keywordtype}{int}\ mflag=1);}
+\DoxyCodeLine{00132\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{class_photoionization__cross__section___s_h_a3dcea26fc45d7e87eddde08275002651}{clear}}()\{\ Rp1.clear();\ Rm1.clear();\ \textcolor{keywordflow}{return};\ \}}
+\DoxyCodeLine{00133\ \ \ \ \ }
+\DoxyCodeLine{00134\ \ \ \ \ \textcolor{comment}{//==================================================================================}}
+\DoxyCodeLine{00135\ \ \ \ \ \textcolor{keywordtype}{double}\ sig\_phot\_ion(\textcolor{keywordtype}{double}\ nu);}
+\DoxyCodeLine{00136\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization__cross__section___s_h_a7a705618a483025a2c8fcc263d72d47d}{sig\_phot\_ion\_nuc}}()\{\ \textcolor{keywordflow}{return}\ sigma\_nucval*sig\_scale;\ \};}
+\DoxyCodeLine{00137\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization__cross__section___s_h_a433db09f7c1dc60f715ff284faddbeb9}{gaunt\_nuc}}()\{\ \textcolor{keywordflow}{return}\ gaunt\_nucval;\ \};}
+\DoxyCodeLine{00138\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization__cross__section___s_h_aad1dcfc6618050b57d915d1edbe621e7}{nu\_sig\_phot\_ion\_small}}(\textcolor{keywordtype}{double}\ eps);}
+\DoxyCodeLine{00139\ \ \ \ \ }
+\DoxyCodeLine{00140\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization__cross__section___s_h_aef07c1e6439697fbd82a10dde73211dc}{g\_phot\_ion}}(\textcolor{keywordtype}{double}\ nu);}
+\DoxyCodeLine{00141\ }
+\DoxyCodeLine{00142\ \ \ \ \ \textcolor{comment}{//===================================================================================}}
+\DoxyCodeLine{00143\ \ \ \ \ \textcolor{comment}{//\ return\ all\ photoionization\ cross\ section\ gaunt\ factor\ values\ at\ nu\ for\ l=0..n-\/1}}
+\DoxyCodeLine{00144\ \ \ \ \ \textcolor{comment}{//===================================================================================}}
+\DoxyCodeLine{00145\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{class_photoionization__cross__section___s_h_aef07c1e6439697fbd82a10dde73211dc}{g\_phot\_ion}}(\textcolor{keywordtype}{double}\ nu,\ vector<double>\ \&g\_phot\_l);}
+\DoxyCodeLine{00146\ }
+\DoxyCodeLine{00147\ \ \ \ \ \textcolor{comment}{//==================================================================================}}
+\DoxyCodeLine{00148\ \ \ \ \ \textcolor{comment}{//\ same\ as\ above\ but\ as\ a\ function\ of\ the\ free\ electron\ energy}}
+\DoxyCodeLine{00149\ \ \ \ \ \textcolor{comment}{//==================================================================================}}
+\DoxyCodeLine{00150\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization__cross__section___s_h_a10831d2d37bd0b2d1395dd7a40d09716}{sig\_phot\_ion\_E}}(\textcolor{keywordtype}{double}\ \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafab199e021998d49b1f09338d8b9b18ecb}{E}})\{\ \textcolor{keywordflow}{return}\ sig\_phot\_ion(\mbox{\hyperlink{class_photoionization__cross__section_af0893d38c357bd7e662fdb2e38de5918}{E\_e2nu}}(\mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafab199e021998d49b1f09338d8b9b18ecb}{E}}));\}}
+\DoxyCodeLine{00151\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization__cross__section___s_h_a25557586ecab44fa95ee3ba83a06e8bb}{g\_phot\_ion\_E}}(\textcolor{keywordtype}{double}\ \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafab199e021998d49b1f09338d8b9b18ecb}{E}})\{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{class_photoionization__cross__section___s_h_aef07c1e6439697fbd82a10dde73211dc}{g\_phot\_ion}}(\mbox{\hyperlink{class_photoionization__cross__section_af0893d38c357bd7e662fdb2e38de5918}{E\_e2nu}}(\mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafab199e021998d49b1f09338d8b9b18ecb}{E}}));\}}
+\DoxyCodeLine{00152\ \ \ \ \ }
+\DoxyCodeLine{00153\ \ \ \ \ \textcolor{comment}{//===================================================================================}}
+\DoxyCodeLine{00154\ \ \ \ \ \textcolor{comment}{//\ to\ include\ variations\ of\ alpha\ \&\ me\ [March,\ 2017,\ JC]}}
+\DoxyCodeLine{00155\ \ \ \ \ \textcolor{comment}{//===================================================================================}}
+\DoxyCodeLine{00156\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{class_photoionization__cross__section___s_h_a837dd31ef747ca9b478b8f88d0ab332f}{rescale\_phot}}(\textcolor{keywordtype}{double}\ alp\_scale,\ \textcolor{keywordtype}{double}\ me\_scale);}
+\DoxyCodeLine{00157\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{class_photoionization__cross__section___s_h_a3ca2442610a6a062b84ecb0ab1cd6ddc}{reset\_phot}}()\{\ this-\/>\mbox{\hyperlink{class_photoionization__cross__section___s_h_a837dd31ef747ca9b478b8f88d0ab332f}{rescale\_phot}}(1.,1.);\ \}}
+\DoxyCodeLine{00158\ \ \ \ \ }
+\DoxyCodeLine{00159\ \ \ \ \ \textcolor{comment}{//\ Access\ functions\ for\ the\ fine\ structure\ constant\ scaling\ and\ the\ mass\ scaling}}
+\DoxyCodeLine{00160\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization__cross__section___s_h_a17614553466248a28e5e02f5fb1d79c8}{get\_FSC\_scale}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ this-\/>FSC\_scale;\ \}}
+\DoxyCodeLine{00161\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization__cross__section___s_h_adb13f761a48d30cdd3f3e6f5a75e8eb4}{get\_ME\_scale}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ this-\/>ME\_scale;\ \}}
+\DoxyCodeLine{00162\ }
+\DoxyCodeLine{00163\ \ \ \ \ \textcolor{comment}{//\ override\ relevant\ base\ functions}}
+\DoxyCodeLine{00164\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization__cross__section___s_h_abb77b8add836a40e03e3da4767058e2a}{Get\_nu\_ionization}}();\ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ in\ Hz}}
+\DoxyCodeLine{00165\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization__cross__section___s_h_a2e065d02ac26c4ef48427488a8d14530}{Get\_E\_ionization}}();\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ in\ ergs}}
+\DoxyCodeLine{00166\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization__cross__section___s_h_a6e03291aeb6f87e0b2766afa343015b0}{Get\_E\_ionization\_eV}}();\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ in\ eV}}
+\DoxyCodeLine{00167\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization__cross__section___s_h_a2adf35e3f81ee77d595933de64d7f494}{sig\_phot\_ion\_Kramers}}(\textcolor{keywordtype}{double}\ nu);}
+\DoxyCodeLine{00168\ \};}
+\DoxyCodeLine{00169\ }
+\DoxyCodeLine{00170\ }
+\DoxyCodeLine{00171\ }
+\DoxyCodeLine{00172\ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00173\ \textcolor{comment}{//}}
+\DoxyCodeLine{00174\ \textcolor{comment}{//\ class\ to\ calculate\ the\ photoionization\ cross\ sections\ for\ ground\ state\ of\ hydrogen}}
+\DoxyCodeLine{00175\ \textcolor{comment}{//}}
+\DoxyCodeLine{00176\ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00177\ \textcolor{keyword}{class\ }\mbox{\hyperlink{class_photoionization___lyc}{Photoionization\_Lyc}}}
+\DoxyCodeLine{00178\ \{}
+\DoxyCodeLine{00179\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00180\ \ \ \ \ }
+\DoxyCodeLine{00181\ \textcolor{keyword}{protected}:}
+\DoxyCodeLine{00182\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization___lyc_aa4db0656c8148af9b5ad4bd82c31a3c9}{nu\_ionization}},\ \mbox{\hyperlink{class_photoionization___lyc_a8858808bdcba639f9e2f3767aeb73ff3}{E\_ionization}},\ \mbox{\hyperlink{class_photoionization___lyc_a2eddfd5084206e877b175868c4626b42}{E\_ionization\_eV}};}
+\DoxyCodeLine{00183\ \ \ \ \ }
+\DoxyCodeLine{00184\ \ \ \ \ \textcolor{comment}{//==================================================================================}}
+\DoxyCodeLine{00185\ \ \ \ \ \textcolor{comment}{//\ auxilliary\ variables}}
+\DoxyCodeLine{00186\ \ \ \ \ \textcolor{comment}{//==================================================================================}}
+\DoxyCodeLine{00187\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{class_photoionization___lyc_a8dbf8dd716fd4c3d30baadfb71e4c338}{mess\_flag}};}
+\DoxyCodeLine{00188\ \ \ \ \ }
+\DoxyCodeLine{00189\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization___lyc_a2adcec48aeb729f4d9d332c2171c6ad7}{E\_n}}()\{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{physical__consts_8h_afa65d427294f2c128d1dccfac4ed1652}{const\_EH\_inf\_ergs}}/(1.0+\mbox{\hyperlink{physical__consts_8h_aa4face07817a991dc07354b7080f0430}{const\_me\_mp}});\ \}\ \ \textcolor{comment}{//\ in\ ergs}}
+\DoxyCodeLine{00190\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization___lyc_a5a18811c9cbf6b01f9b02e8d939f6891}{E\_n\_eV}}()\{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{physical__consts_8h_ae048c5f1d10d76a1aa8a717027f754eb}{const\_EH\_inf}}/(1.0+\mbox{\hyperlink{physical__consts_8h_aa4face07817a991dc07354b7080f0430}{const\_me\_mp}});\ \}\ \ \ \ \textcolor{comment}{//\ in\ eV}}
+\DoxyCodeLine{00191\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization___lyc_a7d005ca346bbe0891e4a421112386f8f}{nu\_n}}()\{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{physical__consts_8h_a97205ff0885f5caa7a4a1b40923a5516}{const\_EH\_inf\_Hz}}/(1.0+\mbox{\hyperlink{physical__consts_8h_aa4face07817a991dc07354b7080f0430}{const\_me\_mp}});\ \}\ \ \ \textcolor{comment}{//\ in\ Hz}}
+\DoxyCodeLine{00192\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization___lyc_a74a74e9a78b67799271970b66544334e}{nu2E\_e}}(\textcolor{keywordtype}{double}\ nu)\{\ \textcolor{keywordflow}{return}\ (nu/\mbox{\hyperlink{class_photoionization___lyc_aa4db0656c8148af9b5ad4bd82c31a3c9}{nu\_ionization}}-\/1.0);\ \}\ \ \ \textcolor{comment}{//\ free\ electron\ energy\ in\ Rydbergs\ of\ the\ atom}}
+\DoxyCodeLine{00193\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization___lyc_ad9e9b2db2b80fc19504e4063ccd36ad3}{E\_e2nu}}(\textcolor{keywordtype}{double}\ \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafab199e021998d49b1f09338d8b9b18ecb}{E}})\{\ \textcolor{keywordflow}{return}\ (\mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafab199e021998d49b1f09338d8b9b18ecb}{E}}+1.0)*\mbox{\hyperlink{class_photoionization___lyc_aa4db0656c8148af9b5ad4bd82c31a3c9}{nu\_ionization}};\ \}\ \ \ \ \ \textcolor{comment}{//\ emitted\ photon\ energy\ in\ Hz}}
+\DoxyCodeLine{00194\ \ \ \ \ }
+\DoxyCodeLine{00195\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization___lyc_a13b70be1ba8a0287373d8818dfc44ce9}{nu\_threshold}}();}
+\DoxyCodeLine{00196\ \ \ \ \ }
+\DoxyCodeLine{00197\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00198\ \ \ \ \ }
+\DoxyCodeLine{00199\ \ \ \ \ \textcolor{comment}{//==================================================================================}}
+\DoxyCodeLine{00200\ \ \ \ \ \textcolor{comment}{//\ Konstructors\ and\ Destructors}}
+\DoxyCodeLine{00201\ \ \ \ \ \textcolor{comment}{//==================================================================================}}
+\DoxyCodeLine{00202\ \ \ \ \ \mbox{\hyperlink{class_photoionization___lyc_a5810c8b2ee055cca00ab9d28c2a49200}{Photoionization\_Lyc}}()\{\}}
+\DoxyCodeLine{00203\ \ \ \ \ \mbox{\hyperlink{class_photoionization___lyc_a5810c8b2ee055cca00ab9d28c2a49200}{Photoionization\_Lyc}}(\textcolor{keywordtype}{int}\ mflag=1);}
+\DoxyCodeLine{00204\ \ \ \ \ \mbox{\hyperlink{class_photoionization___lyc_a0b7208ed842dc8d15f672a47a5dbe841}{\string~Photoionization\_Lyc}}()\{\}}
+\DoxyCodeLine{00205\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{class_photoionization___lyc_aa9b1693cd39db3889505ec3876c9c31c}{init}}(\textcolor{keywordtype}{int}\ mflag=1);}
+\DoxyCodeLine{00206\ \ \ \ \ }
+\DoxyCodeLine{00207\ \ \ \ \ \textcolor{comment}{//==================================================================================}}
+\DoxyCodeLine{00208\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization___lyc_a9d6702fa2c8346327da40932eee59fcb}{Get\_nu\_ionization}}()\{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{class_photoionization___lyc_aa4db0656c8148af9b5ad4bd82c31a3c9}{nu\_ionization}};\}\ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ in\ Hz}}
+\DoxyCodeLine{00209\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization___lyc_a0f1cd14d5c786d6a2ae6c88c5e2a4375}{Get\_E\_ionization}}()\{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{class_photoionization___lyc_a8858808bdcba639f9e2f3767aeb73ff3}{E\_ionization}};\}\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ in\ ergs}}
+\DoxyCodeLine{00210\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization___lyc_ac1e909fd11c0a1eb1073df4d99bcbce2}{Get\_E\_ionization\_eV}}()\{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{class_photoionization___lyc_a2eddfd5084206e877b175868c4626b42}{E\_ionization\_eV}};\}\ \ \ \ \ \ \ \textcolor{comment}{//\ in\ eV}}
+\DoxyCodeLine{00211\ \ \ \ \ }
+\DoxyCodeLine{00212\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization___lyc_af597974bafba19c95fba45b0b7823b86}{sig\_phot\_ion\_Kramers}}(\textcolor{keywordtype}{double}\ nu);}
+\DoxyCodeLine{00213\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization___lyc_a397c3d5001ad8a158e85656aaccbd2db}{sig\_phot\_ion\_Kramers\_E}}(\textcolor{keywordtype}{double}\ \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafab199e021998d49b1f09338d8b9b18ecb}{E}})\{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{class_photoionization___lyc_af597974bafba19c95fba45b0b7823b86}{sig\_phot\_ion\_Kramers}}(\mbox{\hyperlink{class_photoionization___lyc_ad9e9b2db2b80fc19504e4063ccd36ad3}{E\_e2nu}}(\mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafab199e021998d49b1f09338d8b9b18ecb}{E}}));\}}
+\DoxyCodeLine{00214\ \ \ \ \ }
+\DoxyCodeLine{00215\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization___lyc_aab1bfff25875df9a00a5cd160441c9cb}{sig\_phot\_ion}}(\textcolor{keywordtype}{double}\ nu);}
+\DoxyCodeLine{00216\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization___lyc_af406a3403f676960e56245d024682703}{sig\_phot\_ion\_nuc}}()\{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{class_photoionization___lyc_aab1bfff25875df9a00a5cd160441c9cb}{sig\_phot\_ion}}(\mbox{\hyperlink{class_photoionization___lyc_a9d6702fa2c8346327da40932eee59fcb}{Get\_nu\_ionization}}());\ \};}
+\DoxyCodeLine{00217\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization___lyc_a1dae5c95f39d386c6acd8260447e610e}{g\_phot\_ion}}(\textcolor{keywordtype}{double}\ nu);}
+\DoxyCodeLine{00218\ \ \ \ \ }
+\DoxyCodeLine{00219\ \ \ \ \ \textcolor{comment}{//==================================================================================}}
+\DoxyCodeLine{00220\ \ \ \ \ \textcolor{comment}{//\ same\ as\ above\ but\ as\ a\ function\ of\ the\ free\ electron\ energy}}
+\DoxyCodeLine{00221\ \ \ \ \ \textcolor{comment}{//==================================================================================}}
+\DoxyCodeLine{00222\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization___lyc_a1f738ebe819dcc4538c7c0736067b67d}{sig\_phot\_ion\_E}}(\textcolor{keywordtype}{double}\ \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafab199e021998d49b1f09338d8b9b18ecb}{E}})\{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{class_photoionization___lyc_aab1bfff25875df9a00a5cd160441c9cb}{sig\_phot\_ion}}(\mbox{\hyperlink{class_photoionization___lyc_ad9e9b2db2b80fc19504e4063ccd36ad3}{E\_e2nu}}(\mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafab199e021998d49b1f09338d8b9b18ecb}{E}}));\}}
+\DoxyCodeLine{00223\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_photoionization___lyc_a93328ac35d446f85fa578a9f502bdb59}{g\_phot\_ion\_E}}(\textcolor{keywordtype}{double}\ \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafab199e021998d49b1f09338d8b9b18ecb}{E}})\{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{class_photoionization___lyc_a1dae5c95f39d386c6acd8260447e610e}{g\_phot\_ion}}(\mbox{\hyperlink{class_photoionization___lyc_ad9e9b2db2b80fc19504e4063ccd36ad3}{E\_e2nu}}(\mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafab199e021998d49b1f09338d8b9b18ecb}{E}}));\}}
+\DoxyCodeLine{00224\ \};}
+\DoxyCodeLine{00225\ }
+\DoxyCodeLine{00226\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00227\ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00228\ \textcolor{comment}{//======================================================================================}}
+
+\end{DoxyCode}

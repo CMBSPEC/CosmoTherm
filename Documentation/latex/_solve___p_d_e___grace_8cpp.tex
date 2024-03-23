@@ -1,0 +1,216 @@
+\doxysection{Thermalization\+\_\+\+Module/\+Solve\+\_\+\+PDE\+\_\+\+Plugins/\+Solve\+\_\+\+PDE\+\_\+\+Grace.cpp File Reference}
+\hypertarget{_solve___p_d_e___grace_8cpp}{}\label{_solve___p_d_e___grace_8cpp}\index{Thermalization\_Module/Solve\_PDE\_Plugins/Solve\_PDE\_Grace.cpp@{Thermalization\_Module/Solve\_PDE\_Plugins/Solve\_PDE\_Grace.cpp}}
+{\ttfamily \#include $<$grace\+\_\+np.\+h$>$}\newline
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \mbox{\hyperlink{_solve___p_d_e___grace_8cpp_a7412044abbcface94623efc19fb8834b}{set\+\_\+axis\+\_\+label\+\_\+fonts}} (string focused\+\_\+graph, string sizelabel, string size\+\_\+ticklabel)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e___grace_8cpp_afc0479c1492806572f9085a25d940517}{set\+\_\+axis\+\_\+label}} (string focused\+\_\+graph, string axis, string label)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e___grace_8cpp_a4166820dff2ab57fee7a08c1e28bcd7c}{set\+\_\+grid\+\_\+lines}} (string focused\+\_\+graph, string axis)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e___grace_8cpp_ac2256e818092757085cd12784fd5ef20}{add\+\_\+vertical\+\_\+line}} (string set, double x, double ymin=-\/1.\+0e+10, double ymax=1.\+0e+10)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e___grace_8cpp_a21081e87c0af4e0e78e11f2e84e15164}{add\+\_\+vertical\+\_\+lines\+\_\+\+H\+\_\+\+He}} (string set, double Tz, double yl=-\/1.\+0e+10, double yu=1.\+0e+10)
+\item 
+double \mbox{\hyperlink{_solve___p_d_e___grace_8cpp_a4ab074aaf7df0f367e4bf2a08fa05447}{find\+\_\+maximum\+\_\+\+DI}} (double xbreak, const vector$<$ double $>$ \&xarr, const vector$<$ double $>$ \&yarr)
+\item 
+{\footnotesize template$<$class \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafa21f40778b7db9343a6ca75ec2c41ccce}{T}} $>$ }\\string \mbox{\hyperlink{_solve___p_d_e___grace_8cpp_a6203e6d243a0b2e1f37a7e2d7e91f3de}{convert\+\_\+\+Grace\+\_\+command}} (string start, \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafa21f40778b7db9343a6ca75ec2c41ccce}{T}} val)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e___grace_8cpp_a1fcdd87f1b80b61f6b23413c93fa913c}{prepare\+\_\+\+Title\+\_\+and\+\_\+\+Subtitle}} (string focused\+\_\+graph, bool add=0)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e___grace_8cpp_ac8d3495736c724042e5a3ee4dc03fcc6}{kill\+\_\+all\+\_\+data}} (string focused\+\_\+graph, int Smax)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e___grace_8cpp_a18b550bffcf6cee1232c534690d42d7a}{set\+\_\+view}} (string focused\+\_\+graph, double xvmin, double xvmax, double yvmin, double yvmax)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e___grace_8cpp_a4bd1ab80fa3a9245da2b9f070b766bc7}{set\+\_\+world}} (string focused\+\_\+graph, double \mbox{\hyperlink{main___source__term_8cpp_ab5bbe897a0c25c58341c216a1b31fbbf}{xmin}}, double \mbox{\hyperlink{main___source__term_8cpp_a30554afc6599846bcd01cbf986d0998a}{xmax}}, double ymin, double ymax)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e___grace_8cpp_a31f2d83af326dc957e7a4ba51d57de52}{setup\+\_\+axis\+\_\+ticks\+\_\+\+LOG\+\_\+\+LIN}} (string focused\+\_\+graph, bool xon, bool yon)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e___grace_8cpp_a07ab3f309096a2578ed83b7c521772da}{setup\+\_\+axis\+\_\+ticks\+\_\+\+LOG\+\_\+\+LOG}} (string focused\+\_\+graph, bool xon, bool yon)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e___grace_8cpp_a69299efbfc10090956aaa8f86748c651}{set\+\_\+linestyle}} (string focused\+\_\+graphset, int color, double width, int style)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e___grace_8cpp_a5f26495111b9f937eaaaad83bbeb7ead}{prepare\+\_\+\+Grace\+\_\+high\+\_\+frequency}} (double \mbox{\hyperlink{main___source__term_8cpp_a30554afc6599846bcd01cbf986d0998a}{xmax}})
+\item 
+void \mbox{\hyperlink{_solve___p_d_e___grace_8cpp_a0da9a9abc3487c59a9aaead508217ac1}{prepare\+\_\+\+Grace\+\_\+normal\+\_\+runs}} (double \mbox{\hyperlink{main___source__term_8cpp_ab5bbe897a0c25c58341c216a1b31fbbf}{xmin}}, double \mbox{\hyperlink{main___source__term_8cpp_a30554afc6599846bcd01cbf986d0998a}{xmax}}, string print\+\_\+sel)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e___grace_8cpp_a5d9ca00eda46e198dc6de21686f6ee5c}{prepare\+\_\+\+Grace}} (bool write\+\_\+to\+\_\+disk, const \mbox{\hyperlink{structinputs__def___p_d_e}{inputs\+\_\+def\+\_\+\+PDE}} \&inputs, double \mbox{\hyperlink{main___source__term_8cpp_ab5bbe897a0c25c58341c216a1b31fbbf}{xmin}}, double \mbox{\hyperlink{main___source__term_8cpp_a30554afc6599846bcd01cbf986d0998a}{xmax}}, string print\+\_\+sel="{}DIx"{})
+\item 
+void \mbox{\hyperlink{_solve___p_d_e___grace_8cpp_ad361298d51a415846d6a43889e245bf1}{write\+\_\+title\+\_\+string}} (double positionx, double positiony, double size, int heating\+\_\+mode, const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e___grace_8cpp_a2d9d990ef86666c6d614e05dd05895ed}{write\+\_\+redshift\+\_\+info}} (string position, string size, const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF, double zout)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e___grace_8cpp_a0b1432e6e9378b0a8838c7cfeeb5df0a}{plot\+\_\+solution\+\_\+\+DIx}} (int m, const \mbox{\hyperlink{struct_solution___data}{Solution\+\_\+\+Data}} \&SD, double scale, int heating\+\_\+mode, string graph="{}G0"{})
+\item 
+void \mbox{\hyperlink{_solve___p_d_e___grace_8cpp_a405abff779db7edd0f067a6c09d1484b}{plot\+\_\+solution\+\_\+\+DT}} (int m, const \mbox{\hyperlink{struct_solution___data}{Solution\+\_\+\+Data}} \&SD, double scale, int heating\+\_\+mode, double xscale, double xstop, string graph="{}G1"{})
+\item 
+void \mbox{\hyperlink{_solve___p_d_e___grace_8cpp_a6d98b79d12ddcac3286972146c2285e9}{output\+\_\+\+Grace\+\_\+high\+\_\+frequency\+\_\+case}} (double zout, bool write\+\_\+to\+\_\+disk, const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF, const vector$<$ \mbox{\hyperlink{struct_solution___data}{Solution\+\_\+\+Data}} \texorpdfstring{$\ast$}{*} $>$ \&Sols, int output\+\_\+count, int heating\+\_\+mode, string \mbox{\hyperlink{nsnd__2gamma__profiles_8cpp_acf871232a5e3685d0ec71026cb1ae305}{path}}, string exten)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e___grace_8cpp_a726a8d0e9f57333865b8fd610e0c8f81}{output\+\_\+\+Grace\+\_\+normal\+\_\+output}} (double zout, bool write\+\_\+to\+\_\+disk, const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF, const vector$<$ \mbox{\hyperlink{struct_solution___data}{Solution\+\_\+\+Data}} \texorpdfstring{$\ast$}{*} $>$ \&Sols, int output\+\_\+count, int heating\+\_\+mode, string \mbox{\hyperlink{nsnd__2gamma__profiles_8cpp_acf871232a5e3685d0ec71026cb1ae305}{path}}, string exten)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e___grace_8cpp_a304aa34e8437415e324fbcda6ed22fe8}{output\+\_\+\+Grace}} (double zout, bool write\+\_\+to\+\_\+disk, const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF, const vector$<$ \mbox{\hyperlink{struct_solution___data}{Solution\+\_\+\+Data}} \texorpdfstring{$\ast$}{*} $>$ \&Sols, int output\+\_\+count, int heating\+\_\+mode, string \mbox{\hyperlink{nsnd__2gamma__profiles_8cpp_acf871232a5e3685d0ec71026cb1ae305}{path}}, string exten)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+bool \mbox{\hyperlink{_solve___p_d_e___grace_8cpp_aa34ded8b361b47bccbbd164b5560211e}{small\+\_\+canvas}} =0
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{_solve___p_d_e___grace_8cpp_ac2256e818092757085cd12784fd5ef20}\label{_solve___p_d_e___grace_8cpp_ac2256e818092757085cd12784fd5ef20} 
+\index{Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}!add\_vertical\_line@{add\_vertical\_line}}
+\index{add\_vertical\_line@{add\_vertical\_line}!Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}}
+\doxysubsubsection{\texorpdfstring{add\_vertical\_line()}{add\_vertical\_line()}}
+{\footnotesize\ttfamily void add\+\_\+vertical\+\_\+line (\begin{DoxyParamCaption}\item[{string}]{set,  }\item[{double}]{x,  }\item[{double}]{ymin = {\ttfamily -\/1.0e+10},  }\item[{double}]{ymax = {\ttfamily 1.0e+10} }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e___grace_8cpp_a21081e87c0af4e0e78e11f2e84e15164}\label{_solve___p_d_e___grace_8cpp_a21081e87c0af4e0e78e11f2e84e15164} 
+\index{Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}!add\_vertical\_lines\_H\_He@{add\_vertical\_lines\_H\_He}}
+\index{add\_vertical\_lines\_H\_He@{add\_vertical\_lines\_H\_He}!Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}}
+\doxysubsubsection{\texorpdfstring{add\_vertical\_lines\_H\_He()}{add\_vertical\_lines\_H\_He()}}
+{\footnotesize\ttfamily void add\+\_\+vertical\+\_\+lines\+\_\+\+H\+\_\+\+He (\begin{DoxyParamCaption}\item[{string}]{set,  }\item[{double}]{Tz,  }\item[{double}]{yl = {\ttfamily -\/1.0e+10},  }\item[{double}]{yu = {\ttfamily 1.0e+10} }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e___grace_8cpp_a6203e6d243a0b2e1f37a7e2d7e91f3de}\label{_solve___p_d_e___grace_8cpp_a6203e6d243a0b2e1f37a7e2d7e91f3de} 
+\index{Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}!convert\_Grace\_command@{convert\_Grace\_command}}
+\index{convert\_Grace\_command@{convert\_Grace\_command}!Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}}
+\doxysubsubsection{\texorpdfstring{convert\_Grace\_command()}{convert\_Grace\_command()}}
+{\footnotesize\ttfamily template$<$class \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafa21f40778b7db9343a6ca75ec2c41ccce}{T}} $>$ \\
+string convert\+\_\+\+Grace\+\_\+command (\begin{DoxyParamCaption}\item[{string}]{start,  }\item[{\mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafa21f40778b7db9343a6ca75ec2c41ccce}{T}}}]{val }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e___grace_8cpp_a4ab074aaf7df0f367e4bf2a08fa05447}\label{_solve___p_d_e___grace_8cpp_a4ab074aaf7df0f367e4bf2a08fa05447} 
+\index{Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}!find\_maximum\_DI@{find\_maximum\_DI}}
+\index{find\_maximum\_DI@{find\_maximum\_DI}!Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}}
+\doxysubsubsection{\texorpdfstring{find\_maximum\_DI()}{find\_maximum\_DI()}}
+{\footnotesize\ttfamily double find\+\_\+maximum\+\_\+\+DI (\begin{DoxyParamCaption}\item[{double}]{xbreak,  }\item[{const vector$<$ double $>$ \&}]{xarr,  }\item[{const vector$<$ double $>$ \&}]{yarr }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e___grace_8cpp_ac8d3495736c724042e5a3ee4dc03fcc6}\label{_solve___p_d_e___grace_8cpp_ac8d3495736c724042e5a3ee4dc03fcc6} 
+\index{Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}!kill\_all\_data@{kill\_all\_data}}
+\index{kill\_all\_data@{kill\_all\_data}!Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}}
+\doxysubsubsection{\texorpdfstring{kill\_all\_data()}{kill\_all\_data()}}
+{\footnotesize\ttfamily void kill\+\_\+all\+\_\+data (\begin{DoxyParamCaption}\item[{string}]{focused\+\_\+graph,  }\item[{int}]{Smax }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e___grace_8cpp_a304aa34e8437415e324fbcda6ed22fe8}\label{_solve___p_d_e___grace_8cpp_a304aa34e8437415e324fbcda6ed22fe8} 
+\index{Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}!output\_Grace@{output\_Grace}}
+\index{output\_Grace@{output\_Grace}!Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}}
+\doxysubsubsection{\texorpdfstring{output\_Grace()}{output\_Grace()}}
+{\footnotesize\ttfamily void output\+\_\+\+Grace (\begin{DoxyParamCaption}\item[{double}]{zout,  }\item[{bool}]{write\+\_\+to\+\_\+disk,  }\item[{const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF,  }\item[{const vector$<$ \mbox{\hyperlink{struct_solution___data}{Solution\+\_\+\+Data}} \texorpdfstring{$\ast$}{*} $>$ \&}]{Sols,  }\item[{int}]{output\+\_\+count,  }\item[{int}]{heating\+\_\+mode,  }\item[{string}]{path,  }\item[{string}]{exten }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e___grace_8cpp_a6d98b79d12ddcac3286972146c2285e9}\label{_solve___p_d_e___grace_8cpp_a6d98b79d12ddcac3286972146c2285e9} 
+\index{Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}!output\_Grace\_high\_frequency\_case@{output\_Grace\_high\_frequency\_case}}
+\index{output\_Grace\_high\_frequency\_case@{output\_Grace\_high\_frequency\_case}!Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}}
+\doxysubsubsection{\texorpdfstring{output\_Grace\_high\_frequency\_case()}{output\_Grace\_high\_frequency\_case()}}
+{\footnotesize\ttfamily void output\+\_\+\+Grace\+\_\+high\+\_\+frequency\+\_\+case (\begin{DoxyParamCaption}\item[{double}]{zout,  }\item[{bool}]{write\+\_\+to\+\_\+disk,  }\item[{const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF,  }\item[{const vector$<$ \mbox{\hyperlink{struct_solution___data}{Solution\+\_\+\+Data}} \texorpdfstring{$\ast$}{*} $>$ \&}]{Sols,  }\item[{int}]{output\+\_\+count,  }\item[{int}]{heating\+\_\+mode,  }\item[{string}]{path,  }\item[{string}]{exten }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e___grace_8cpp_a726a8d0e9f57333865b8fd610e0c8f81}\label{_solve___p_d_e___grace_8cpp_a726a8d0e9f57333865b8fd610e0c8f81} 
+\index{Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}!output\_Grace\_normal\_output@{output\_Grace\_normal\_output}}
+\index{output\_Grace\_normal\_output@{output\_Grace\_normal\_output}!Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}}
+\doxysubsubsection{\texorpdfstring{output\_Grace\_normal\_output()}{output\_Grace\_normal\_output()}}
+{\footnotesize\ttfamily void output\+\_\+\+Grace\+\_\+normal\+\_\+output (\begin{DoxyParamCaption}\item[{double}]{zout,  }\item[{bool}]{write\+\_\+to\+\_\+disk,  }\item[{const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF,  }\item[{const vector$<$ \mbox{\hyperlink{struct_solution___data}{Solution\+\_\+\+Data}} \texorpdfstring{$\ast$}{*} $>$ \&}]{Sols,  }\item[{int}]{output\+\_\+count,  }\item[{int}]{heating\+\_\+mode,  }\item[{string}]{path,  }\item[{string}]{exten }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e___grace_8cpp_a0b1432e6e9378b0a8838c7cfeeb5df0a}\label{_solve___p_d_e___grace_8cpp_a0b1432e6e9378b0a8838c7cfeeb5df0a} 
+\index{Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}!plot\_solution\_DIx@{plot\_solution\_DIx}}
+\index{plot\_solution\_DIx@{plot\_solution\_DIx}!Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}}
+\doxysubsubsection{\texorpdfstring{plot\_solution\_DIx()}{plot\_solution\_DIx()}}
+{\footnotesize\ttfamily void plot\+\_\+solution\+\_\+\+DIx (\begin{DoxyParamCaption}\item[{int}]{m,  }\item[{const \mbox{\hyperlink{struct_solution___data}{Solution\+\_\+\+Data}} \&}]{SD,  }\item[{double}]{scale,  }\item[{int}]{heating\+\_\+mode,  }\item[{string}]{graph = {\ttfamily "{}G0"{}} }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e___grace_8cpp_a405abff779db7edd0f067a6c09d1484b}\label{_solve___p_d_e___grace_8cpp_a405abff779db7edd0f067a6c09d1484b} 
+\index{Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}!plot\_solution\_DT@{plot\_solution\_DT}}
+\index{plot\_solution\_DT@{plot\_solution\_DT}!Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}}
+\doxysubsubsection{\texorpdfstring{plot\_solution\_DT()}{plot\_solution\_DT()}}
+{\footnotesize\ttfamily void plot\+\_\+solution\+\_\+\+DT (\begin{DoxyParamCaption}\item[{int}]{m,  }\item[{const \mbox{\hyperlink{struct_solution___data}{Solution\+\_\+\+Data}} \&}]{SD,  }\item[{double}]{scale,  }\item[{int}]{heating\+\_\+mode,  }\item[{double}]{xscale,  }\item[{double}]{xstop,  }\item[{string}]{graph = {\ttfamily "{}G1"{}} }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e___grace_8cpp_a5d9ca00eda46e198dc6de21686f6ee5c}\label{_solve___p_d_e___grace_8cpp_a5d9ca00eda46e198dc6de21686f6ee5c} 
+\index{Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}!prepare\_Grace@{prepare\_Grace}}
+\index{prepare\_Grace@{prepare\_Grace}!Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}}
+\doxysubsubsection{\texorpdfstring{prepare\_Grace()}{prepare\_Grace()}}
+{\footnotesize\ttfamily void prepare\+\_\+\+Grace (\begin{DoxyParamCaption}\item[{bool}]{write\+\_\+to\+\_\+disk,  }\item[{const \mbox{\hyperlink{structinputs__def___p_d_e}{inputs\+\_\+def\+\_\+\+PDE}} \&}]{inputs,  }\item[{double}]{xmin,  }\item[{double}]{xmax,  }\item[{string}]{print\+\_\+sel = {\ttfamily "{}DIx"{}} }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e___grace_8cpp_a5f26495111b9f937eaaaad83bbeb7ead}\label{_solve___p_d_e___grace_8cpp_a5f26495111b9f937eaaaad83bbeb7ead} 
+\index{Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}!prepare\_Grace\_high\_frequency@{prepare\_Grace\_high\_frequency}}
+\index{prepare\_Grace\_high\_frequency@{prepare\_Grace\_high\_frequency}!Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}}
+\doxysubsubsection{\texorpdfstring{prepare\_Grace\_high\_frequency()}{prepare\_Grace\_high\_frequency()}}
+{\footnotesize\ttfamily void prepare\+\_\+\+Grace\+\_\+high\+\_\+frequency (\begin{DoxyParamCaption}\item[{double}]{xmax }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e___grace_8cpp_a0da9a9abc3487c59a9aaead508217ac1}\label{_solve___p_d_e___grace_8cpp_a0da9a9abc3487c59a9aaead508217ac1} 
+\index{Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}!prepare\_Grace\_normal\_runs@{prepare\_Grace\_normal\_runs}}
+\index{prepare\_Grace\_normal\_runs@{prepare\_Grace\_normal\_runs}!Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}}
+\doxysubsubsection{\texorpdfstring{prepare\_Grace\_normal\_runs()}{prepare\_Grace\_normal\_runs()}}
+{\footnotesize\ttfamily void prepare\+\_\+\+Grace\+\_\+normal\+\_\+runs (\begin{DoxyParamCaption}\item[{double}]{xmin,  }\item[{double}]{xmax,  }\item[{string}]{print\+\_\+sel }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e___grace_8cpp_a1fcdd87f1b80b61f6b23413c93fa913c}\label{_solve___p_d_e___grace_8cpp_a1fcdd87f1b80b61f6b23413c93fa913c} 
+\index{Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}!prepare\_Title\_and\_Subtitle@{prepare\_Title\_and\_Subtitle}}
+\index{prepare\_Title\_and\_Subtitle@{prepare\_Title\_and\_Subtitle}!Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}}
+\doxysubsubsection{\texorpdfstring{prepare\_Title\_and\_Subtitle()}{prepare\_Title\_and\_Subtitle()}}
+{\footnotesize\ttfamily void prepare\+\_\+\+Title\+\_\+and\+\_\+\+Subtitle (\begin{DoxyParamCaption}\item[{string}]{focused\+\_\+graph,  }\item[{bool}]{add = {\ttfamily 0} }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e___grace_8cpp_afc0479c1492806572f9085a25d940517}\label{_solve___p_d_e___grace_8cpp_afc0479c1492806572f9085a25d940517} 
+\index{Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}!set\_axis\_label@{set\_axis\_label}}
+\index{set\_axis\_label@{set\_axis\_label}!Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}}
+\doxysubsubsection{\texorpdfstring{set\_axis\_label()}{set\_axis\_label()}}
+{\footnotesize\ttfamily void set\+\_\+axis\+\_\+label (\begin{DoxyParamCaption}\item[{string}]{focused\+\_\+graph,  }\item[{string}]{axis,  }\item[{string}]{label }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e___grace_8cpp_a7412044abbcface94623efc19fb8834b}\label{_solve___p_d_e___grace_8cpp_a7412044abbcface94623efc19fb8834b} 
+\index{Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}!set\_axis\_label\_fonts@{set\_axis\_label\_fonts}}
+\index{set\_axis\_label\_fonts@{set\_axis\_label\_fonts}!Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}}
+\doxysubsubsection{\texorpdfstring{set\_axis\_label\_fonts()}{set\_axis\_label\_fonts()}}
+{\footnotesize\ttfamily void set\+\_\+axis\+\_\+label\+\_\+fonts (\begin{DoxyParamCaption}\item[{string}]{focused\+\_\+graph,  }\item[{string}]{sizelabel,  }\item[{string}]{size\+\_\+ticklabel }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e___grace_8cpp_a4166820dff2ab57fee7a08c1e28bcd7c}\label{_solve___p_d_e___grace_8cpp_a4166820dff2ab57fee7a08c1e28bcd7c} 
+\index{Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}!set\_grid\_lines@{set\_grid\_lines}}
+\index{set\_grid\_lines@{set\_grid\_lines}!Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}}
+\doxysubsubsection{\texorpdfstring{set\_grid\_lines()}{set\_grid\_lines()}}
+{\footnotesize\ttfamily void set\+\_\+grid\+\_\+lines (\begin{DoxyParamCaption}\item[{string}]{focused\+\_\+graph,  }\item[{string}]{axis }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e___grace_8cpp_a69299efbfc10090956aaa8f86748c651}\label{_solve___p_d_e___grace_8cpp_a69299efbfc10090956aaa8f86748c651} 
+\index{Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}!set\_linestyle@{set\_linestyle}}
+\index{set\_linestyle@{set\_linestyle}!Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}}
+\doxysubsubsection{\texorpdfstring{set\_linestyle()}{set\_linestyle()}}
+{\footnotesize\ttfamily void set\+\_\+linestyle (\begin{DoxyParamCaption}\item[{string}]{focused\+\_\+graphset,  }\item[{int}]{color,  }\item[{double}]{width,  }\item[{int}]{style }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e___grace_8cpp_a18b550bffcf6cee1232c534690d42d7a}\label{_solve___p_d_e___grace_8cpp_a18b550bffcf6cee1232c534690d42d7a} 
+\index{Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}!set\_view@{set\_view}}
+\index{set\_view@{set\_view}!Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}}
+\doxysubsubsection{\texorpdfstring{set\_view()}{set\_view()}}
+{\footnotesize\ttfamily void set\+\_\+view (\begin{DoxyParamCaption}\item[{string}]{focused\+\_\+graph,  }\item[{double}]{xvmin,  }\item[{double}]{xvmax,  }\item[{double}]{yvmin,  }\item[{double}]{yvmax }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e___grace_8cpp_a4bd1ab80fa3a9245da2b9f070b766bc7}\label{_solve___p_d_e___grace_8cpp_a4bd1ab80fa3a9245da2b9f070b766bc7} 
+\index{Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}!set\_world@{set\_world}}
+\index{set\_world@{set\_world}!Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}}
+\doxysubsubsection{\texorpdfstring{set\_world()}{set\_world()}}
+{\footnotesize\ttfamily void set\+\_\+world (\begin{DoxyParamCaption}\item[{string}]{focused\+\_\+graph,  }\item[{double}]{xmin,  }\item[{double}]{xmax,  }\item[{double}]{ymin,  }\item[{double}]{ymax }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e___grace_8cpp_a31f2d83af326dc957e7a4ba51d57de52}\label{_solve___p_d_e___grace_8cpp_a31f2d83af326dc957e7a4ba51d57de52} 
+\index{Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}!setup\_axis\_ticks\_LOG\_LIN@{setup\_axis\_ticks\_LOG\_LIN}}
+\index{setup\_axis\_ticks\_LOG\_LIN@{setup\_axis\_ticks\_LOG\_LIN}!Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}}
+\doxysubsubsection{\texorpdfstring{setup\_axis\_ticks\_LOG\_LIN()}{setup\_axis\_ticks\_LOG\_LIN()}}
+{\footnotesize\ttfamily void setup\+\_\+axis\+\_\+ticks\+\_\+\+LOG\+\_\+\+LIN (\begin{DoxyParamCaption}\item[{string}]{focused\+\_\+graph,  }\item[{bool}]{xon,  }\item[{bool}]{yon }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e___grace_8cpp_a07ab3f309096a2578ed83b7c521772da}\label{_solve___p_d_e___grace_8cpp_a07ab3f309096a2578ed83b7c521772da} 
+\index{Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}!setup\_axis\_ticks\_LOG\_LOG@{setup\_axis\_ticks\_LOG\_LOG}}
+\index{setup\_axis\_ticks\_LOG\_LOG@{setup\_axis\_ticks\_LOG\_LOG}!Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}}
+\doxysubsubsection{\texorpdfstring{setup\_axis\_ticks\_LOG\_LOG()}{setup\_axis\_ticks\_LOG\_LOG()}}
+{\footnotesize\ttfamily void setup\+\_\+axis\+\_\+ticks\+\_\+\+LOG\+\_\+\+LOG (\begin{DoxyParamCaption}\item[{string}]{focused\+\_\+graph,  }\item[{bool}]{xon,  }\item[{bool}]{yon }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e___grace_8cpp_a2d9d990ef86666c6d614e05dd05895ed}\label{_solve___p_d_e___grace_8cpp_a2d9d990ef86666c6d614e05dd05895ed} 
+\index{Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}!write\_redshift\_info@{write\_redshift\_info}}
+\index{write\_redshift\_info@{write\_redshift\_info}!Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}}
+\doxysubsubsection{\texorpdfstring{write\_redshift\_info()}{write\_redshift\_info()}}
+{\footnotesize\ttfamily void write\+\_\+redshift\+\_\+info (\begin{DoxyParamCaption}\item[{string}]{position,  }\item[{string}]{size,  }\item[{const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF,  }\item[{double}]{zout }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e___grace_8cpp_ad361298d51a415846d6a43889e245bf1}\label{_solve___p_d_e___grace_8cpp_ad361298d51a415846d6a43889e245bf1} 
+\index{Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}!write\_title\_string@{write\_title\_string}}
+\index{write\_title\_string@{write\_title\_string}!Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}}
+\doxysubsubsection{\texorpdfstring{write\_title\_string()}{write\_title\_string()}}
+{\footnotesize\ttfamily void write\+\_\+title\+\_\+string (\begin{DoxyParamCaption}\item[{double}]{positionx,  }\item[{double}]{positiony,  }\item[{double}]{size,  }\item[{int}]{heating\+\_\+mode,  }\item[{const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF }\end{DoxyParamCaption})}
+
+
+
+\doxysubsection{Variable Documentation}
+\Hypertarget{_solve___p_d_e___grace_8cpp_aa34ded8b361b47bccbbd164b5560211e}\label{_solve___p_d_e___grace_8cpp_aa34ded8b361b47bccbbd164b5560211e} 
+\index{Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}!small\_canvas@{small\_canvas}}
+\index{small\_canvas@{small\_canvas}!Solve\_PDE\_Grace.cpp@{Solve\_PDE\_Grace.cpp}}
+\doxysubsubsection{\texorpdfstring{small\_canvas}{small\_canvas}}
+{\footnotesize\ttfamily bool small\+\_\+canvas =0}
+

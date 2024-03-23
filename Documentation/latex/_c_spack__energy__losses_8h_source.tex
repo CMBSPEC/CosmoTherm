@@ -1,0 +1,52 @@
+\doxysection{CSpack\+\_\+energy\+\_\+losses.\+h}
+\hypertarget{_c_spack__energy__losses_8h_source}{}\label{_c_spack__energy__losses_8h_source}\index{Tools/CSpack/CSpack\_energy\_losses.h@{Tools/CSpack/CSpack\_energy\_losses.h}}
+\mbox{\hyperlink{_c_spack__energy__losses_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//\ \ Created\ by\ Jens\ Chluba\ March\ 2020.}}
+\DoxyCodeLine{00003\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00004\ }
+\DoxyCodeLine{00005\ \textcolor{preprocessor}{\#ifndef\ CSpack\_energy\_losses\_h}}
+\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#define\ CSpack\_energy\_losses\_h}}
+\DoxyCodeLine{00007\ }
+\DoxyCodeLine{00008\ \textcolor{preprocessor}{\#include\ <string>}}
+\DoxyCodeLine{00009\ }
+\DoxyCodeLine{00010\ \textcolor{keyword}{using\ namespace\ }std;}
+\DoxyCodeLine{00011\ }
+\DoxyCodeLine{00012\ \textcolor{keyword}{namespace\ }\mbox{\hyperlink{namespace_c_spack__energy__losses}{CSpack\_energy\_losses}}\ \{}
+\DoxyCodeLine{00013\ }
+\DoxyCodeLine{00014\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00015\ \textcolor{comment}{//\ \ losses\ of\ photon\ scattering\ off\ thermal\ electrons\ with\ ambient\ blackbody\ radiation\ (Tg=Te)}}
+\DoxyCodeLine{00016\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00017\ \textcolor{comment}{//\ d(ln\ rho\_h)/dtau}}
+\DoxyCodeLine{00018\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00019\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_c_spack__energy__losses_a617e8dfd8d1da87835831ec94fbe16b8}{photon\_energy\_loss}}(\textcolor{keywordtype}{double}\ omega0,\ \textcolor{keywordtype}{double}\ the,\ \textcolor{keywordtype}{string}\ type,\ \textcolor{keywordtype}{bool}\ stim=0);}
+\DoxyCodeLine{00020\ }
+\DoxyCodeLine{00021\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00022\ \textcolor{comment}{//\ \ losses\ of\ electron\ scattering\ off\ ambient\ blackbody\ radiation\ at\ temperature\ Tg}}
+\DoxyCodeLine{00023\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00024\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_c_spack__energy__losses_ae085759672be3a2383c6f7f878cdcf92}{electron\_cooling}}(\textcolor{keywordtype}{double}\ thg,\ \textcolor{keywordtype}{double}\ p0,\ \textcolor{keywordtype}{string}\ type,\ \textcolor{keywordtype}{bool}\ stim=0);}
+\DoxyCodeLine{00025\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_c_spack__energy__losses_added8ca074451209c3eb430aab565a3e}{photon\_gains}}(\textcolor{keywordtype}{double}\ thg,\ \textcolor{keywordtype}{double}\ p0,\ \textcolor{keywordtype}{string}\ type,\ \textcolor{keywordtype}{bool}\ stim=0);}
+\DoxyCodeLine{00026\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_c_spack__energy__losses_a7d43b6dae60deb6e381e8ec05839b1b6}{photon\_gains\_approx}}(\textcolor{keywordtype}{double}\ thg,\ \textcolor{keywordtype}{double}\ p0);}
+\DoxyCodeLine{00027\ }
+\DoxyCodeLine{00028\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_c_spack__energy__losses_af88e5a22280ffb2cea667d9c6f79e123}{integrand\_GDC}}(\textcolor{keywordtype}{double}\ omega0,\ \textcolor{keywordtype}{double}\ p0);}
+\DoxyCodeLine{00029\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_c_spack__energy__losses_aa03ef8860617adc39255ecbddf93f937}{integrand\_GDC\_npl}}(\textcolor{keywordtype}{double}\ Thg,\ \textcolor{keywordtype}{double}\ p0);}
+\DoxyCodeLine{00030\ }
+\DoxyCodeLine{00031\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_c_spack__energy__losses_aea4bfe8cba04434042de1272f4bfa50f}{dDng\_dtau}}(\textcolor{keywordtype}{double}\ x,\ \textcolor{keywordtype}{double}\ thg,\ \textcolor{keywordtype}{double}\ p0,\ \textcolor{keywordtype}{string}\ type,\ \textcolor{keywordtype}{bool}\ stim);}
+\DoxyCodeLine{00032\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_c_spack__energy__losses_a76c42fde110ac37911763f24c94245fa}{dng\_dtau\_removal}}(\textcolor{keywordtype}{double}\ x,\ \textcolor{keywordtype}{double}\ thg,\ \textcolor{keywordtype}{double}\ p0,\ \textcolor{keywordtype}{string}\ type,\ \textcolor{keywordtype}{bool}\ stim);}
+\DoxyCodeLine{00033\ }
+\DoxyCodeLine{00034\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_c_spack__energy__losses_a992e188b364b9944b3f209424f9eaef5}{DNg\_dtau}}(\textcolor{keywordtype}{double}\ thg,\ \textcolor{keywordtype}{double}\ p0,\ \textcolor{keywordtype}{string}\ type,\ \textcolor{keywordtype}{bool}\ stim);}
+\DoxyCodeLine{00035\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_c_spack__energy__losses_a102d675c5c0585e435c08d51121881cf}{Ng\_dtau\_removal}}(\textcolor{keywordtype}{double}\ thg,\ \textcolor{keywordtype}{double}\ p0,\ \textcolor{keywordtype}{string}\ type,\ \textcolor{keywordtype}{bool}\ stim);}
+\DoxyCodeLine{00036\ }
+\DoxyCodeLine{00037\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_c_spack__energy__losses_afb59e1e824b23971099312e62bee1333}{dng\_dtau\_DC\_add}}(\textcolor{keywordtype}{double}\ x,\ \textcolor{keywordtype}{double}\ thg,\ \textcolor{keywordtype}{double}\ p0,\ \textcolor{keywordtype}{string}\ type,\ \textcolor{keywordtype}{bool}\ stim);}
+\DoxyCodeLine{00038\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_c_spack__energy__losses_a890f40e3184794abe6f8b8650b7baa5e}{Ng\_DC\_add}}(\textcolor{keywordtype}{double}\ thg,\ \textcolor{keywordtype}{double}\ p0,\ \textcolor{keywordtype}{string}\ type,\ \textcolor{keywordtype}{bool}\ stim);}
+\DoxyCodeLine{00039\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_c_spack__energy__losses_a53bb5e2e88b03a8274d0bceca304703e}{Ng\_DC\_add\_approx}}(\textcolor{keywordtype}{double}\ thg,\ \textcolor{keywordtype}{double}\ p0,\ \textcolor{keywordtype}{string}\ type,\ \textcolor{keywordtype}{bool}\ stim);}
+\DoxyCodeLine{00040\ }
+\DoxyCodeLine{00041\ \}}
+\DoxyCodeLine{00042\ }
+\DoxyCodeLine{00043\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00044\ }
+\DoxyCodeLine{00045\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00046\ \textcolor{comment}{//==================================================================================================}}
+
+\end{DoxyCode}

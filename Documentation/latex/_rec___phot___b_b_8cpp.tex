@@ -1,0 +1,220 @@
+\doxysection{Tools/\+Hydrogenic/\+Rec\+\_\+\+Phot\+\_\+\+BB.cpp File Reference}
+\hypertarget{_rec___phot___b_b_8cpp}{}\label{_rec___phot___b_b_8cpp}\index{Tools/Hydrogenic/Rec\_Phot\_BB.cpp@{Tools/Hydrogenic/Rec\_Phot\_BB.cpp}}
+{\ttfamily \#include $<$iostream$>$}\newline
+{\ttfamily \#include $<$string$>$}\newline
+{\ttfamily \#include $<$cmath$>$}\newline
+{\ttfamily \#include $<$vector$>$}\newline
+{\ttfamily \#include "{}Photoionization\+\_\+cross\+\_\+section.\+h"{}}\newline
+{\ttfamily \#include "{}Rec\+\_\+\+Phot\+\_\+\+BB.\+h"{}}\newline
+{\ttfamily \#include "{}routines.\+h"{}}\newline
+{\ttfamily \#include "{}physical\+\_\+consts.\+h"{}}\newline
+{\ttfamily \#include "{}Recombination\+\_\+\+Integrals.\+h"{}}\newline
+{\ttfamily \#include $<$gsl/gsl\+\_\+errno.\+h$>$}\newline
+{\ttfamily \#include $<$gsl/gsl\+\_\+spline.\+h$>$}\newline
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+struct \mbox{\hyperlink{struct_ric__vars___s_h}{Ric\+\_\+vars\+\_\+\+SH}}
+\item 
+struct \mbox{\hyperlink{struct_rci__vars___s_h}{Rci\+\_\+vars\+\_\+\+SH}}
+\item 
+struct \mbox{\hyperlink{struct_ric__vars___s_h___q_s_p}{Ric\+\_\+vars\+\_\+\+SH\+\_\+\+QSP}}
+\item 
+struct \mbox{\hyperlink{struct_rci__vars___s_h___q_s_p}{Rci\+\_\+vars\+\_\+\+SH\+\_\+\+QSP}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+double \mbox{\hyperlink{_rec___phot___b_b_8cpp_aef4844e4994ac2c16bb540aba9c4420b}{Rec\+\_\+\+Phot\+\_\+\+BB\+\_\+\+SH\+\_\+d\+R\+\_\+nl\+\_\+c}} (double x)
+\item 
+double \mbox{\hyperlink{_rec___phot___b_b_8cpp_ab2cbc6a1aa1ea4ce98031c3b44ddc3f0}{Rec\+\_\+\+Phot\+\_\+\+BB\+\_\+\+SH\+\_\+d\+R\+\_\+nl\+\_\+c\+\_\+log}} (double lgx)
+\item 
+double \mbox{\hyperlink{_rec___phot___b_b_8cpp_af17c96d986cd4bba90ad0714cc4e4b14}{Rec\+\_\+\+Phot\+\_\+\+BB\+\_\+\+SH\+\_\+d\+R\+\_\+c\+\_\+nl}} (double x)
+\item 
+double \mbox{\hyperlink{_rec___phot___b_b_8cpp_ae47bd4c7759218e4cc380131316dcca1}{Rec\+\_\+\+Phot\+\_\+\+BB\+\_\+\+SH\+\_\+d\+R\+\_\+c\+\_\+nl\+\_\+log}} (double lgx)
+\item 
+double \mbox{\hyperlink{_rec___phot___b_b_8cpp_ae0fc9933a31d0a7e648dd08a3297ad88}{Rec\+\_\+\+Phot\+\_\+\+BB\+\_\+\+SH\+\_\+dd\+R\+\_\+c\+\_\+nl\+\_\+d\+Te}} (double x)
+\item 
+double \mbox{\hyperlink{_rec___phot___b_b_8cpp_aeb33fbe3c3a03dccadf79388a39b7851}{Rec\+\_\+\+Phot\+\_\+\+BB\+\_\+\+SH\+\_\+dd\+R\+\_\+c\+\_\+nl\+\_\+d\+Te\+\_\+log}} (double lgx)
+\item 
+double \mbox{\hyperlink{_rec___phot___b_b_8cpp_a78a8dedd5a8590a2407d4ca58b52c35a}{Rec\+\_\+\+Phot\+\_\+\+BB\+\_\+\+SH\+\_\+\+QSP\+\_\+d\+R\+\_\+nl\+\_\+c\+\_\+P}} (double x, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{_rec___phot___b_b_8cpp_ae40e31ed02cf5903b57a8017456e3802}{Rec\+\_\+\+Phot\+\_\+\+BB\+\_\+\+SH\+\_\+\+QSP\+\_\+d\+R\+\_\+nl\+\_\+c\+\_\+log\+\_\+P}} (double lgx, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{_rec___phot___b_b_8cpp_a7e6d88cf4a7f7c75a2c1700251f9b109}{Rec\+\_\+\+Phot\+\_\+\+BB\+\_\+\+SH\+\_\+\+QSP\+\_\+d\+R\+\_\+c\+\_\+nl\+\_\+P}} (double x, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{_rec___phot___b_b_8cpp_a3ca39e420fbdef2c0ca726928ddb410f}{Rec\+\_\+\+Phot\+\_\+\+BB\+\_\+\+SH\+\_\+\+QSP\+\_\+d\+R\+\_\+c\+\_\+nl\+\_\+log\+\_\+P}} (double lgx, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{_rec___phot___b_b_8cpp_a6fcf463f407852dd7ce921465c11d36d}{Rec\+\_\+\+Phot\+\_\+\+BB\+\_\+\+SH\+\_\+\+QSP\+\_\+dd\+R\+\_\+c\+\_\+nl\+\_\+d\+Te\+\_\+P}} (double x, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{_rec___phot___b_b_8cpp_a797086a70dbc7c80d3d060e31494819c}{Rec\+\_\+\+Phot\+\_\+\+BB\+\_\+\+SH\+\_\+\+QSP\+\_\+dd\+R\+\_\+c\+\_\+nl\+\_\+d\+Te\+\_\+log\+\_\+P}} (double lgx, void \texorpdfstring{$\ast$}{*}p)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+const double \mbox{\hyperlink{_rec___phot___b_b_8cpp_a77e056f079bafbbdf74654c0bbd0398d}{NAG\+\_\+\+Rec\+\_\+\+Phot\+\_\+\+BB\+\_\+eps\+Int}} =2.\+0e-\/9
+\item 
+const double \mbox{\hyperlink{_rec___phot___b_b_8cpp_ae867d20804d17b5c091113dbdc964e7d}{NAG\+\_\+xi\+\_\+max\+\_\+fac\+\_\+\+SH}} =1.\+0e+8
+\item 
+const double \mbox{\hyperlink{_rec___phot___b_b_8cpp_a39029ab36fa72d21a6de501a3b50a5d3}{NAG\+\_\+xi\+\_\+max\+\_\+fac\+\_\+\+SH\+\_\+\+QSP}} =1.\+0e+8
+\item 
+const int \mbox{\hyperlink{_rec___phot___b_b_8cpp_acce19dd1c3e1169fc3c7f24563bf70f8}{NAG\+\_\+np\+\_\+spline}} =1024
+\item 
+const double \mbox{\hyperlink{_rec___phot___b_b_8cpp_ab37b91727a7cacaa75964702688c7ec6}{NAG\+\_\+xi\+\_\+max\+\_\+spline}} =5.\+0e+7
+\item 
+const double \mbox{\hyperlink{_rec___phot___b_b_8cpp_a0ded36321b84e7174e5065e44e31c099}{NAG\+\_\+xi\+\_\+max\+\_\+spline\+\_\+split}} =30.\+0
+\item 
+const double \mbox{\hyperlink{_rec___phot___b_b_8cpp_a9bfa865db064281f9af22cc5c9d8ce80}{NAG\+\_\+xi\+\_\+max\+\_\+limit}} =1.\+0e+8
+\item 
+double \mbox{\hyperlink{_rec___phot___b_b_8cpp_aa0ccc224ef1fe35128a3b5ac048fb364}{Rec\+\_\+\+Phot\+\_\+\+BB\+\_\+rho}}
+\item 
+double \mbox{\hyperlink{_rec___phot___b_b_8cpp_abb6465e697496a0f046f5a2f4825e27b}{Rec\+\_\+\+Phot\+\_\+\+BB\+\_\+\+T\+\_\+g}}
+\item 
+double \mbox{\hyperlink{_rec___phot___b_b_8cpp_abcb450e597d5b5222b5c0e983b0e91aa}{Rec\+\_\+\+Phot\+\_\+\+BB\+\_\+xi}}
+\item 
+const double \mbox{\hyperlink{_rec___phot___b_b_8cpp_a5a3d718eae7b0f98e712c93228360919}{Rec\+\_\+\+Phot\+\_\+\+BB\+\_\+sig\+\_\+small}} =1.\+0e-\/30
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{_rec___phot___b_b_8cpp_ae0fc9933a31d0a7e648dd08a3297ad88}\label{_rec___phot___b_b_8cpp_ae0fc9933a31d0a7e648dd08a3297ad88} 
+\index{Rec\_Phot\_BB.cpp@{Rec\_Phot\_BB.cpp}!Rec\_Phot\_BB\_SH\_ddR\_c\_nl\_dTe@{Rec\_Phot\_BB\_SH\_ddR\_c\_nl\_dTe}}
+\index{Rec\_Phot\_BB\_SH\_ddR\_c\_nl\_dTe@{Rec\_Phot\_BB\_SH\_ddR\_c\_nl\_dTe}!Rec\_Phot\_BB.cpp@{Rec\_Phot\_BB.cpp}}
+\doxysubsubsection{\texorpdfstring{Rec\_Phot\_BB\_SH\_ddR\_c\_nl\_dTe()}{Rec\_Phot\_BB\_SH\_ddR\_c\_nl\_dTe()}}
+{\footnotesize\ttfamily double Rec\+\_\+\+Phot\+\_\+\+BB\+\_\+\+SH\+\_\+dd\+R\+\_\+c\+\_\+nl\+\_\+d\+Te (\begin{DoxyParamCaption}\item[{double}]{x }\end{DoxyParamCaption})}
+
+\Hypertarget{_rec___phot___b_b_8cpp_aeb33fbe3c3a03dccadf79388a39b7851}\label{_rec___phot___b_b_8cpp_aeb33fbe3c3a03dccadf79388a39b7851} 
+\index{Rec\_Phot\_BB.cpp@{Rec\_Phot\_BB.cpp}!Rec\_Phot\_BB\_SH\_ddR\_c\_nl\_dTe\_log@{Rec\_Phot\_BB\_SH\_ddR\_c\_nl\_dTe\_log}}
+\index{Rec\_Phot\_BB\_SH\_ddR\_c\_nl\_dTe\_log@{Rec\_Phot\_BB\_SH\_ddR\_c\_nl\_dTe\_log}!Rec\_Phot\_BB.cpp@{Rec\_Phot\_BB.cpp}}
+\doxysubsubsection{\texorpdfstring{Rec\_Phot\_BB\_SH\_ddR\_c\_nl\_dTe\_log()}{Rec\_Phot\_BB\_SH\_ddR\_c\_nl\_dTe\_log()}}
+{\footnotesize\ttfamily double Rec\+\_\+\+Phot\+\_\+\+BB\+\_\+\+SH\+\_\+dd\+R\+\_\+c\+\_\+nl\+\_\+d\+Te\+\_\+log (\begin{DoxyParamCaption}\item[{double}]{lgx }\end{DoxyParamCaption})}
+
+\Hypertarget{_rec___phot___b_b_8cpp_af17c96d986cd4bba90ad0714cc4e4b14}\label{_rec___phot___b_b_8cpp_af17c96d986cd4bba90ad0714cc4e4b14} 
+\index{Rec\_Phot\_BB.cpp@{Rec\_Phot\_BB.cpp}!Rec\_Phot\_BB\_SH\_dR\_c\_nl@{Rec\_Phot\_BB\_SH\_dR\_c\_nl}}
+\index{Rec\_Phot\_BB\_SH\_dR\_c\_nl@{Rec\_Phot\_BB\_SH\_dR\_c\_nl}!Rec\_Phot\_BB.cpp@{Rec\_Phot\_BB.cpp}}
+\doxysubsubsection{\texorpdfstring{Rec\_Phot\_BB\_SH\_dR\_c\_nl()}{Rec\_Phot\_BB\_SH\_dR\_c\_nl()}}
+{\footnotesize\ttfamily double Rec\+\_\+\+Phot\+\_\+\+BB\+\_\+\+SH\+\_\+d\+R\+\_\+c\+\_\+nl (\begin{DoxyParamCaption}\item[{double}]{x }\end{DoxyParamCaption})}
+
+\Hypertarget{_rec___phot___b_b_8cpp_ae47bd4c7759218e4cc380131316dcca1}\label{_rec___phot___b_b_8cpp_ae47bd4c7759218e4cc380131316dcca1} 
+\index{Rec\_Phot\_BB.cpp@{Rec\_Phot\_BB.cpp}!Rec\_Phot\_BB\_SH\_dR\_c\_nl\_log@{Rec\_Phot\_BB\_SH\_dR\_c\_nl\_log}}
+\index{Rec\_Phot\_BB\_SH\_dR\_c\_nl\_log@{Rec\_Phot\_BB\_SH\_dR\_c\_nl\_log}!Rec\_Phot\_BB.cpp@{Rec\_Phot\_BB.cpp}}
+\doxysubsubsection{\texorpdfstring{Rec\_Phot\_BB\_SH\_dR\_c\_nl\_log()}{Rec\_Phot\_BB\_SH\_dR\_c\_nl\_log()}}
+{\footnotesize\ttfamily double Rec\+\_\+\+Phot\+\_\+\+BB\+\_\+\+SH\+\_\+d\+R\+\_\+c\+\_\+nl\+\_\+log (\begin{DoxyParamCaption}\item[{double}]{lgx }\end{DoxyParamCaption})}
+
+\Hypertarget{_rec___phot___b_b_8cpp_aef4844e4994ac2c16bb540aba9c4420b}\label{_rec___phot___b_b_8cpp_aef4844e4994ac2c16bb540aba9c4420b} 
+\index{Rec\_Phot\_BB.cpp@{Rec\_Phot\_BB.cpp}!Rec\_Phot\_BB\_SH\_dR\_nl\_c@{Rec\_Phot\_BB\_SH\_dR\_nl\_c}}
+\index{Rec\_Phot\_BB\_SH\_dR\_nl\_c@{Rec\_Phot\_BB\_SH\_dR\_nl\_c}!Rec\_Phot\_BB.cpp@{Rec\_Phot\_BB.cpp}}
+\doxysubsubsection{\texorpdfstring{Rec\_Phot\_BB\_SH\_dR\_nl\_c()}{Rec\_Phot\_BB\_SH\_dR\_nl\_c()}}
+{\footnotesize\ttfamily double Rec\+\_\+\+Phot\+\_\+\+BB\+\_\+\+SH\+\_\+d\+R\+\_\+nl\+\_\+c (\begin{DoxyParamCaption}\item[{double}]{x }\end{DoxyParamCaption})}
+
+\Hypertarget{_rec___phot___b_b_8cpp_ab2cbc6a1aa1ea4ce98031c3b44ddc3f0}\label{_rec___phot___b_b_8cpp_ab2cbc6a1aa1ea4ce98031c3b44ddc3f0} 
+\index{Rec\_Phot\_BB.cpp@{Rec\_Phot\_BB.cpp}!Rec\_Phot\_BB\_SH\_dR\_nl\_c\_log@{Rec\_Phot\_BB\_SH\_dR\_nl\_c\_log}}
+\index{Rec\_Phot\_BB\_SH\_dR\_nl\_c\_log@{Rec\_Phot\_BB\_SH\_dR\_nl\_c\_log}!Rec\_Phot\_BB.cpp@{Rec\_Phot\_BB.cpp}}
+\doxysubsubsection{\texorpdfstring{Rec\_Phot\_BB\_SH\_dR\_nl\_c\_log()}{Rec\_Phot\_BB\_SH\_dR\_nl\_c\_log()}}
+{\footnotesize\ttfamily double Rec\+\_\+\+Phot\+\_\+\+BB\+\_\+\+SH\+\_\+d\+R\+\_\+nl\+\_\+c\+\_\+log (\begin{DoxyParamCaption}\item[{double}]{lgx }\end{DoxyParamCaption})}
+
+\Hypertarget{_rec___phot___b_b_8cpp_a797086a70dbc7c80d3d060e31494819c}\label{_rec___phot___b_b_8cpp_a797086a70dbc7c80d3d060e31494819c} 
+\index{Rec\_Phot\_BB.cpp@{Rec\_Phot\_BB.cpp}!Rec\_Phot\_BB\_SH\_QSP\_ddR\_c\_nl\_dTe\_log\_P@{Rec\_Phot\_BB\_SH\_QSP\_ddR\_c\_nl\_dTe\_log\_P}}
+\index{Rec\_Phot\_BB\_SH\_QSP\_ddR\_c\_nl\_dTe\_log\_P@{Rec\_Phot\_BB\_SH\_QSP\_ddR\_c\_nl\_dTe\_log\_P}!Rec\_Phot\_BB.cpp@{Rec\_Phot\_BB.cpp}}
+\doxysubsubsection{\texorpdfstring{Rec\_Phot\_BB\_SH\_QSP\_ddR\_c\_nl\_dTe\_log\_P()}{Rec\_Phot\_BB\_SH\_QSP\_ddR\_c\_nl\_dTe\_log\_P()}}
+{\footnotesize\ttfamily double Rec\+\_\+\+Phot\+\_\+\+BB\+\_\+\+SH\+\_\+\+QSP\+\_\+dd\+R\+\_\+c\+\_\+nl\+\_\+d\+Te\+\_\+log\+\_\+P (\begin{DoxyParamCaption}\item[{double}]{lgx,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{_rec___phot___b_b_8cpp_a6fcf463f407852dd7ce921465c11d36d}\label{_rec___phot___b_b_8cpp_a6fcf463f407852dd7ce921465c11d36d} 
+\index{Rec\_Phot\_BB.cpp@{Rec\_Phot\_BB.cpp}!Rec\_Phot\_BB\_SH\_QSP\_ddR\_c\_nl\_dTe\_P@{Rec\_Phot\_BB\_SH\_QSP\_ddR\_c\_nl\_dTe\_P}}
+\index{Rec\_Phot\_BB\_SH\_QSP\_ddR\_c\_nl\_dTe\_P@{Rec\_Phot\_BB\_SH\_QSP\_ddR\_c\_nl\_dTe\_P}!Rec\_Phot\_BB.cpp@{Rec\_Phot\_BB.cpp}}
+\doxysubsubsection{\texorpdfstring{Rec\_Phot\_BB\_SH\_QSP\_ddR\_c\_nl\_dTe\_P()}{Rec\_Phot\_BB\_SH\_QSP\_ddR\_c\_nl\_dTe\_P()}}
+{\footnotesize\ttfamily double Rec\+\_\+\+Phot\+\_\+\+BB\+\_\+\+SH\+\_\+\+QSP\+\_\+dd\+R\+\_\+c\+\_\+nl\+\_\+d\+Te\+\_\+P (\begin{DoxyParamCaption}\item[{double}]{x,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{_rec___phot___b_b_8cpp_a3ca39e420fbdef2c0ca726928ddb410f}\label{_rec___phot___b_b_8cpp_a3ca39e420fbdef2c0ca726928ddb410f} 
+\index{Rec\_Phot\_BB.cpp@{Rec\_Phot\_BB.cpp}!Rec\_Phot\_BB\_SH\_QSP\_dR\_c\_nl\_log\_P@{Rec\_Phot\_BB\_SH\_QSP\_dR\_c\_nl\_log\_P}}
+\index{Rec\_Phot\_BB\_SH\_QSP\_dR\_c\_nl\_log\_P@{Rec\_Phot\_BB\_SH\_QSP\_dR\_c\_nl\_log\_P}!Rec\_Phot\_BB.cpp@{Rec\_Phot\_BB.cpp}}
+\doxysubsubsection{\texorpdfstring{Rec\_Phot\_BB\_SH\_QSP\_dR\_c\_nl\_log\_P()}{Rec\_Phot\_BB\_SH\_QSP\_dR\_c\_nl\_log\_P()}}
+{\footnotesize\ttfamily double Rec\+\_\+\+Phot\+\_\+\+BB\+\_\+\+SH\+\_\+\+QSP\+\_\+d\+R\+\_\+c\+\_\+nl\+\_\+log\+\_\+P (\begin{DoxyParamCaption}\item[{double}]{lgx,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{_rec___phot___b_b_8cpp_a7e6d88cf4a7f7c75a2c1700251f9b109}\label{_rec___phot___b_b_8cpp_a7e6d88cf4a7f7c75a2c1700251f9b109} 
+\index{Rec\_Phot\_BB.cpp@{Rec\_Phot\_BB.cpp}!Rec\_Phot\_BB\_SH\_QSP\_dR\_c\_nl\_P@{Rec\_Phot\_BB\_SH\_QSP\_dR\_c\_nl\_P}}
+\index{Rec\_Phot\_BB\_SH\_QSP\_dR\_c\_nl\_P@{Rec\_Phot\_BB\_SH\_QSP\_dR\_c\_nl\_P}!Rec\_Phot\_BB.cpp@{Rec\_Phot\_BB.cpp}}
+\doxysubsubsection{\texorpdfstring{Rec\_Phot\_BB\_SH\_QSP\_dR\_c\_nl\_P()}{Rec\_Phot\_BB\_SH\_QSP\_dR\_c\_nl\_P()}}
+{\footnotesize\ttfamily double Rec\+\_\+\+Phot\+\_\+\+BB\+\_\+\+SH\+\_\+\+QSP\+\_\+d\+R\+\_\+c\+\_\+nl\+\_\+P (\begin{DoxyParamCaption}\item[{double}]{x,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{_rec___phot___b_b_8cpp_ae40e31ed02cf5903b57a8017456e3802}\label{_rec___phot___b_b_8cpp_ae40e31ed02cf5903b57a8017456e3802} 
+\index{Rec\_Phot\_BB.cpp@{Rec\_Phot\_BB.cpp}!Rec\_Phot\_BB\_SH\_QSP\_dR\_nl\_c\_log\_P@{Rec\_Phot\_BB\_SH\_QSP\_dR\_nl\_c\_log\_P}}
+\index{Rec\_Phot\_BB\_SH\_QSP\_dR\_nl\_c\_log\_P@{Rec\_Phot\_BB\_SH\_QSP\_dR\_nl\_c\_log\_P}!Rec\_Phot\_BB.cpp@{Rec\_Phot\_BB.cpp}}
+\doxysubsubsection{\texorpdfstring{Rec\_Phot\_BB\_SH\_QSP\_dR\_nl\_c\_log\_P()}{Rec\_Phot\_BB\_SH\_QSP\_dR\_nl\_c\_log\_P()}}
+{\footnotesize\ttfamily double Rec\+\_\+\+Phot\+\_\+\+BB\+\_\+\+SH\+\_\+\+QSP\+\_\+d\+R\+\_\+nl\+\_\+c\+\_\+log\+\_\+P (\begin{DoxyParamCaption}\item[{double}]{lgx,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{_rec___phot___b_b_8cpp_a78a8dedd5a8590a2407d4ca58b52c35a}\label{_rec___phot___b_b_8cpp_a78a8dedd5a8590a2407d4ca58b52c35a} 
+\index{Rec\_Phot\_BB.cpp@{Rec\_Phot\_BB.cpp}!Rec\_Phot\_BB\_SH\_QSP\_dR\_nl\_c\_P@{Rec\_Phot\_BB\_SH\_QSP\_dR\_nl\_c\_P}}
+\index{Rec\_Phot\_BB\_SH\_QSP\_dR\_nl\_c\_P@{Rec\_Phot\_BB\_SH\_QSP\_dR\_nl\_c\_P}!Rec\_Phot\_BB.cpp@{Rec\_Phot\_BB.cpp}}
+\doxysubsubsection{\texorpdfstring{Rec\_Phot\_BB\_SH\_QSP\_dR\_nl\_c\_P()}{Rec\_Phot\_BB\_SH\_QSP\_dR\_nl\_c\_P()}}
+{\footnotesize\ttfamily double Rec\+\_\+\+Phot\+\_\+\+BB\+\_\+\+SH\+\_\+\+QSP\+\_\+d\+R\+\_\+nl\+\_\+c\+\_\+P (\begin{DoxyParamCaption}\item[{double}]{x,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+
+
+\doxysubsection{Variable Documentation}
+\Hypertarget{_rec___phot___b_b_8cpp_acce19dd1c3e1169fc3c7f24563bf70f8}\label{_rec___phot___b_b_8cpp_acce19dd1c3e1169fc3c7f24563bf70f8} 
+\index{Rec\_Phot\_BB.cpp@{Rec\_Phot\_BB.cpp}!NAG\_np\_spline@{NAG\_np\_spline}}
+\index{NAG\_np\_spline@{NAG\_np\_spline}!Rec\_Phot\_BB.cpp@{Rec\_Phot\_BB.cpp}}
+\doxysubsubsection{\texorpdfstring{NAG\_np\_spline}{NAG\_np\_spline}}
+{\footnotesize\ttfamily const int NAG\+\_\+np\+\_\+spline =1024}
+
+\Hypertarget{_rec___phot___b_b_8cpp_a77e056f079bafbbdf74654c0bbd0398d}\label{_rec___phot___b_b_8cpp_a77e056f079bafbbdf74654c0bbd0398d} 
+\index{Rec\_Phot\_BB.cpp@{Rec\_Phot\_BB.cpp}!NAG\_Rec\_Phot\_BB\_epsInt@{NAG\_Rec\_Phot\_BB\_epsInt}}
+\index{NAG\_Rec\_Phot\_BB\_epsInt@{NAG\_Rec\_Phot\_BB\_epsInt}!Rec\_Phot\_BB.cpp@{Rec\_Phot\_BB.cpp}}
+\doxysubsubsection{\texorpdfstring{NAG\_Rec\_Phot\_BB\_epsInt}{NAG\_Rec\_Phot\_BB\_epsInt}}
+{\footnotesize\ttfamily const double NAG\+\_\+\+Rec\+\_\+\+Phot\+\_\+\+BB\+\_\+eps\+Int =2.\+0e-\/9}
+
+\Hypertarget{_rec___phot___b_b_8cpp_ae867d20804d17b5c091113dbdc964e7d}\label{_rec___phot___b_b_8cpp_ae867d20804d17b5c091113dbdc964e7d} 
+\index{Rec\_Phot\_BB.cpp@{Rec\_Phot\_BB.cpp}!NAG\_xi\_max\_fac\_SH@{NAG\_xi\_max\_fac\_SH}}
+\index{NAG\_xi\_max\_fac\_SH@{NAG\_xi\_max\_fac\_SH}!Rec\_Phot\_BB.cpp@{Rec\_Phot\_BB.cpp}}
+\doxysubsubsection{\texorpdfstring{NAG\_xi\_max\_fac\_SH}{NAG\_xi\_max\_fac\_SH}}
+{\footnotesize\ttfamily const double NAG\+\_\+xi\+\_\+max\+\_\+fac\+\_\+\+SH =1.\+0e+8}
+
+\Hypertarget{_rec___phot___b_b_8cpp_a39029ab36fa72d21a6de501a3b50a5d3}\label{_rec___phot___b_b_8cpp_a39029ab36fa72d21a6de501a3b50a5d3} 
+\index{Rec\_Phot\_BB.cpp@{Rec\_Phot\_BB.cpp}!NAG\_xi\_max\_fac\_SH\_QSP@{NAG\_xi\_max\_fac\_SH\_QSP}}
+\index{NAG\_xi\_max\_fac\_SH\_QSP@{NAG\_xi\_max\_fac\_SH\_QSP}!Rec\_Phot\_BB.cpp@{Rec\_Phot\_BB.cpp}}
+\doxysubsubsection{\texorpdfstring{NAG\_xi\_max\_fac\_SH\_QSP}{NAG\_xi\_max\_fac\_SH\_QSP}}
+{\footnotesize\ttfamily const double NAG\+\_\+xi\+\_\+max\+\_\+fac\+\_\+\+SH\+\_\+\+QSP =1.\+0e+8}
+
+\Hypertarget{_rec___phot___b_b_8cpp_a9bfa865db064281f9af22cc5c9d8ce80}\label{_rec___phot___b_b_8cpp_a9bfa865db064281f9af22cc5c9d8ce80} 
+\index{Rec\_Phot\_BB.cpp@{Rec\_Phot\_BB.cpp}!NAG\_xi\_max\_limit@{NAG\_xi\_max\_limit}}
+\index{NAG\_xi\_max\_limit@{NAG\_xi\_max\_limit}!Rec\_Phot\_BB.cpp@{Rec\_Phot\_BB.cpp}}
+\doxysubsubsection{\texorpdfstring{NAG\_xi\_max\_limit}{NAG\_xi\_max\_limit}}
+{\footnotesize\ttfamily const double NAG\+\_\+xi\+\_\+max\+\_\+limit =1.\+0e+8}
+
+\Hypertarget{_rec___phot___b_b_8cpp_ab37b91727a7cacaa75964702688c7ec6}\label{_rec___phot___b_b_8cpp_ab37b91727a7cacaa75964702688c7ec6} 
+\index{Rec\_Phot\_BB.cpp@{Rec\_Phot\_BB.cpp}!NAG\_xi\_max\_spline@{NAG\_xi\_max\_spline}}
+\index{NAG\_xi\_max\_spline@{NAG\_xi\_max\_spline}!Rec\_Phot\_BB.cpp@{Rec\_Phot\_BB.cpp}}
+\doxysubsubsection{\texorpdfstring{NAG\_xi\_max\_spline}{NAG\_xi\_max\_spline}}
+{\footnotesize\ttfamily const double NAG\+\_\+xi\+\_\+max\+\_\+spline =5.\+0e+7}
+
+\Hypertarget{_rec___phot___b_b_8cpp_a0ded36321b84e7174e5065e44e31c099}\label{_rec___phot___b_b_8cpp_a0ded36321b84e7174e5065e44e31c099} 
+\index{Rec\_Phot\_BB.cpp@{Rec\_Phot\_BB.cpp}!NAG\_xi\_max\_spline\_split@{NAG\_xi\_max\_spline\_split}}
+\index{NAG\_xi\_max\_spline\_split@{NAG\_xi\_max\_spline\_split}!Rec\_Phot\_BB.cpp@{Rec\_Phot\_BB.cpp}}
+\doxysubsubsection{\texorpdfstring{NAG\_xi\_max\_spline\_split}{NAG\_xi\_max\_spline\_split}}
+{\footnotesize\ttfamily const double NAG\+\_\+xi\+\_\+max\+\_\+spline\+\_\+split =30.\+0}
+
+\Hypertarget{_rec___phot___b_b_8cpp_aa0ccc224ef1fe35128a3b5ac048fb364}\label{_rec___phot___b_b_8cpp_aa0ccc224ef1fe35128a3b5ac048fb364} 
+\index{Rec\_Phot\_BB.cpp@{Rec\_Phot\_BB.cpp}!Rec\_Phot\_BB\_rho@{Rec\_Phot\_BB\_rho}}
+\index{Rec\_Phot\_BB\_rho@{Rec\_Phot\_BB\_rho}!Rec\_Phot\_BB.cpp@{Rec\_Phot\_BB.cpp}}
+\doxysubsubsection{\texorpdfstring{Rec\_Phot\_BB\_rho}{Rec\_Phot\_BB\_rho}}
+{\footnotesize\ttfamily double Rec\+\_\+\+Phot\+\_\+\+BB\+\_\+rho}
+
+\Hypertarget{_rec___phot___b_b_8cpp_a5a3d718eae7b0f98e712c93228360919}\label{_rec___phot___b_b_8cpp_a5a3d718eae7b0f98e712c93228360919} 
+\index{Rec\_Phot\_BB.cpp@{Rec\_Phot\_BB.cpp}!Rec\_Phot\_BB\_sig\_small@{Rec\_Phot\_BB\_sig\_small}}
+\index{Rec\_Phot\_BB\_sig\_small@{Rec\_Phot\_BB\_sig\_small}!Rec\_Phot\_BB.cpp@{Rec\_Phot\_BB.cpp}}
+\doxysubsubsection{\texorpdfstring{Rec\_Phot\_BB\_sig\_small}{Rec\_Phot\_BB\_sig\_small}}
+{\footnotesize\ttfamily const double Rec\+\_\+\+Phot\+\_\+\+BB\+\_\+sig\+\_\+small =1.\+0e-\/30}
+
+\Hypertarget{_rec___phot___b_b_8cpp_abb6465e697496a0f046f5a2f4825e27b}\label{_rec___phot___b_b_8cpp_abb6465e697496a0f046f5a2f4825e27b} 
+\index{Rec\_Phot\_BB.cpp@{Rec\_Phot\_BB.cpp}!Rec\_Phot\_BB\_T\_g@{Rec\_Phot\_BB\_T\_g}}
+\index{Rec\_Phot\_BB\_T\_g@{Rec\_Phot\_BB\_T\_g}!Rec\_Phot\_BB.cpp@{Rec\_Phot\_BB.cpp}}
+\doxysubsubsection{\texorpdfstring{Rec\_Phot\_BB\_T\_g}{Rec\_Phot\_BB\_T\_g}}
+{\footnotesize\ttfamily double Rec\+\_\+\+Phot\+\_\+\+BB\+\_\+\+T\+\_\+g}
+
+\Hypertarget{_rec___phot___b_b_8cpp_abcb450e597d5b5222b5c0e983b0e91aa}\label{_rec___phot___b_b_8cpp_abcb450e597d5b5222b5c0e983b0e91aa} 
+\index{Rec\_Phot\_BB.cpp@{Rec\_Phot\_BB.cpp}!Rec\_Phot\_BB\_xi@{Rec\_Phot\_BB\_xi}}
+\index{Rec\_Phot\_BB\_xi@{Rec\_Phot\_BB\_xi}!Rec\_Phot\_BB.cpp@{Rec\_Phot\_BB.cpp}}
+\doxysubsubsection{\texorpdfstring{Rec\_Phot\_BB\_xi}{Rec\_Phot\_BB\_xi}}
+{\footnotesize\ttfamily double Rec\+\_\+\+Phot\+\_\+\+BB\+\_\+xi}
+

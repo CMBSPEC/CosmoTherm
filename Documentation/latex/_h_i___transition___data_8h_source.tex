@@ -1,0 +1,49 @@
+\doxysection{HI\+\_\+\+Transition\+\_\+\+Data.\+h}
+\hypertarget{_h_i___transition___data_8h_source}{}\label{_h_i___transition___data_8h_source}\index{Tools/Line\_profiles/HI\_Transition\_Data.h@{Tools/Line\_profiles/HI\_Transition\_Data.h}}
+\mbox{\hyperlink{_h_i___transition___data_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//==========================================================================================}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//\ Author\ Jens\ Chluba\ Aug/Sept\ 2010}}
+\DoxyCodeLine{00003\ \textcolor{comment}{//\ purpose:\ compute\ transitions\ rates\ for\ np,\ ns\ \&\ nd-\/states\ of\ hydrogen}}
+\DoxyCodeLine{00004\ \textcolor{comment}{//\ last\ modification:\ Aug\ 2012}}
+\DoxyCodeLine{00005\ \textcolor{comment}{//==========================================================================================}}
+\DoxyCodeLine{00006\ }
+\DoxyCodeLine{00007\ \textcolor{preprocessor}{\#ifndef\ HI\_TRANSITION\_DATA\_H}}
+\DoxyCodeLine{00008\ \textcolor{preprocessor}{\#define\ HI\_TRANSITION\_DATA\_H}}
+\DoxyCodeLine{00009\ }
+\DoxyCodeLine{00010\ \textcolor{keyword}{namespace\ }\mbox{\hyperlink{namespace_h_i___transition___data}{HI\_Transition\_Data}}\ }
+\DoxyCodeLine{00011\ \{}
+\DoxyCodeLine{00012\ \ \ \ \ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00013\ \ \ \ \ \textcolor{comment}{//\ Gamma\_n=A\_tot/(4\ pi)\ for\ the\ first\ ten\ p-\/states\ (vacuum)}}
+\DoxyCodeLine{00014\ \ \ \ \ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00015\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_h_i___transition___data_abcf6ae8f308009f5de61842723222b2f}{Get\_Gamma\_np}}(\textcolor{keywordtype}{int}\ n);}
+\DoxyCodeLine{00016\ }
+\DoxyCodeLine{00017\ \ \ \ \ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00018\ \ \ \ \ \textcolor{comment}{//\ access\ to\ Ly-\/n\ rates\ (vacuum)}}
+\DoxyCodeLine{00019\ \ \ \ \ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00020\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_h_i___transition___data_a5507a25c90d731c8d32457353e81106a}{Get\_A\_np1s}}(\textcolor{keywordtype}{int}\ n);}
+\DoxyCodeLine{00021\ }
+\DoxyCodeLine{00022\ \ \ \ \ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00023\ \ \ \ \ \textcolor{comment}{//\ A\_npks\ transition\ rates\ for\ the\ first\ nmax\ p-\/states\ (vacuum)}}
+\DoxyCodeLine{00024\ \ \ \ \ \textcolor{comment}{//\ k==1:\ just\ Ly-\/n\ Anp-\/>1s\ rates}}
+\DoxyCodeLine{00025\ \ \ \ \ \textcolor{comment}{//\ k>1\ :\ rates\ into\ (!)\ the\ np-\/state}}
+\DoxyCodeLine{00026\ \ \ \ \ \textcolor{comment}{//\ \ \ \ \ \ \ n<k\ -\/-\/>\ Aks-\/-\/>np}}
+\DoxyCodeLine{00027\ \ \ \ \ \textcolor{comment}{//\ \ \ \ \ \ \ n>k\ -\/-\/>\ 3*Anp-\/>ks}}
+\DoxyCodeLine{00028\ \ \ \ \ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00029\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_h_i___transition___data_a23eb0f4b30bee85790325ed4514fbc07}{Get\_A\_npks}}(\textcolor{keywordtype}{int}\ k,\ \textcolor{keywordtype}{int}\ n);}
+\DoxyCodeLine{00030\ }
+\DoxyCodeLine{00031\ \ \ \ \ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00032\ \ \ \ \ \textcolor{comment}{//\ A\_npkd\ transition\ rates\ for\ the\ first\ nmax\ p-\/states\ (vacuum)}}
+\DoxyCodeLine{00033\ \ \ \ \ \textcolor{comment}{//\ k>1\ :\ rates\ into\ (!)\ the\ np-\/state}}
+\DoxyCodeLine{00034\ \ \ \ \ \textcolor{comment}{//\ \ \ \ \ \ \ n<k\ -\/-\/>\ Akd-\/-\/>np}}
+\DoxyCodeLine{00035\ \ \ \ \ \textcolor{comment}{//\ \ \ \ \ \ \ n>k\ -\/-\/>\ 3/5*Anp-\/>kd}}
+\DoxyCodeLine{00036\ \ \ \ \ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00037\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_h_i___transition___data_a2e54d4ebb5fa88b55f1632fdc2d9c512}{Get\_A\_npkd}}(\textcolor{keywordtype}{int}\ k,\ \textcolor{keywordtype}{int}\ n);}
+\DoxyCodeLine{00038\ \}\ \ \ }
+\DoxyCodeLine{00039\ }
+\DoxyCodeLine{00040\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00041\ }
+\DoxyCodeLine{00042\ \textcolor{comment}{//==========================================================================================}}
+\DoxyCodeLine{00043\ \textcolor{comment}{//==========================================================================================}}
+
+\end{DoxyCode}

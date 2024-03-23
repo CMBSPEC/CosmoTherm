@@ -1,0 +1,285 @@
+\doxysection{Atomic\+\_\+\+Source\+\_\+\+Module/\+Collisional\+\_\+cross\+\_\+sections.cpp File Reference}
+\hypertarget{_collisional__cross__sections_8cpp}{}\label{_collisional__cross__sections_8cpp}\index{Atomic\_Source\_Module/Collisional\_cross\_sections.cpp@{Atomic\_Source\_Module/Collisional\_cross\_sections.cpp}}
+{\ttfamily \#include $<$iostream$>$}\newline
+{\ttfamily \#include $<$string$>$}\newline
+{\ttfamily \#include $<$cmath$>$}\newline
+{\ttfamily \#include "{}Collisional\+\_\+cross\+\_\+sections.\+h"{}}\newline
+{\ttfamily \#include "{}Definitions.\+h"{}}\newline
+{\ttfamily \#include "{}routines.\+h"{}}\newline
+{\ttfamily \#include "{}physical\+\_\+consts.\+h"{}}\newline
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+double \mbox{\hyperlink{_collisional__cross__sections_8cpp_a050b2a703710682bfb620a1eec7cdbc5}{P\+\_\+\+Rege\+\_\+neutral}} (double \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}})
+\item 
+double \mbox{\hyperlink{_collisional__cross__sections_8cpp_a725ed777b245da74c275d50d80b896dd}{P\+\_\+\+Rege\+\_\+positive}} (double \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}})
+\item 
+double \mbox{\hyperlink{_collisional__cross__sections_8cpp_a61ab9e52f0c9ccd30ac64abeeb6015ff}{Cul\+\_\+\+Regemorter\+\_\+\+HI\+\_\+\+HeI}} (double Ne, double Dnu, double Te, double A21)
+\item 
+double \mbox{\hyperlink{_collisional__cross__sections_8cpp_a07bfed64195bea310a1dd21d1254eda2}{Cul\+\_\+\+Regemorter\+\_\+\+He\+II}} (double Ne, double Dnu, double Te, double A21)
+\item 
+double \mbox{\hyperlink{_collisional__cross__sections_8cpp_a58ca804b6102b19daf85feb847eceb6f}{Cic\+\_\+\+Mihalas\+\_\+\+HI\+\_\+\+HeI}} (double Ne, double nuic, double Te, double sig\+\_\+ic\+\_\+0)
+\item 
+double \mbox{\hyperlink{_collisional__cross__sections_8cpp_a52d83e0484834eba5052a44d8f67d18d}{Cic\+\_\+\+Mihalas\+\_\+\+He\+II}} (double Ne, double nuic, double Te, double sig\+\_\+ic\+\_\+0)
+\item 
+double \mbox{\hyperlink{_collisional__cross__sections_8cpp_aca9b9f50a0c92fb9e2b6ea02c86fb6e6}{Cic\+\_\+exp\+\_\+\+Mihalas\+\_\+\+HI\+\_\+\+HeI}} (double Ne, double nuic, double Te, double sig\+\_\+ic\+\_\+0)
+\item 
+double \mbox{\hyperlink{_collisional__cross__sections_8cpp_a69c013fc5efaefb93700ea8c114a2d15}{Cic\+\_\+exp\+\_\+\+Mihalas\+\_\+\+He\+II}} (double Ne, double nuic, double Te, double sig\+\_\+ic\+\_\+0)
+\item 
+double \mbox{\hyperlink{_collisional__cross__sections_8cpp_a68bf224d48b69ab1364e5f205a592411}{Ric\+\_\+expxc\+\_\+\+Bell\+\_\+\+CT}} (double xc, double ai\mbox{[}$\,$\mbox{]}, double gamma, double bi\mbox{[}$\,$\mbox{]})
+\item 
+double \mbox{\hyperlink{_collisional__cross__sections_8cpp_a3bf506ab9fe295b3c581300f119b71ee}{Ric\+\_\+\+Bell\+\_\+\+CT}} (double xc, double ai\mbox{[}$\,$\mbox{]}, double gamma, double bi\mbox{[}$\,$\mbox{]})
+\item 
+double \mbox{\hyperlink{_collisional__cross__sections_8cpp_ad0472f6ad0973adab45ea66f7ac4d484}{Cic\+\_\+expxc\+\_\+\+HI\+\_\+\+Bell}} (double Ne, double xc)
+\item 
+double \mbox{\hyperlink{_collisional__cross__sections_8cpp_adb6cde0e95ee7fc8e23bab37fb1390e3}{Cic\+\_\+\+HI\+\_\+\+Bell}} (double Ne, double xc)
+\item 
+double \mbox{\hyperlink{_collisional__cross__sections_8cpp_aae793c98bdf8cbe8f88401538101aa8c}{Cic\+\_\+expxc\+\_\+\+He\+I\+\_\+\+Bell}} (double Ne, double xc)
+\item 
+double \mbox{\hyperlink{_collisional__cross__sections_8cpp_a27be9adab026a3a7a61b80aaca5f8112}{Cic\+\_\+\+He\+I\+\_\+\+Bell}} (double Ne, double xc)
+\item 
+double \mbox{\hyperlink{_collisional__cross__sections_8cpp_a6810b7742576c701a789696346019d31}{Cic\+\_\+expxc\+\_\+\+He\+II\+\_\+\+Bell}} (double Ne, double xc)
+\item 
+double \mbox{\hyperlink{_collisional__cross__sections_8cpp_a899ce3cca056e82a618b3a47a7a9c756}{Cic\+\_\+\+He\+II\+\_\+\+Bell}} (double Ne, double xc)
+\item 
+double \mbox{\hyperlink{_collisional__cross__sections_8cpp_a6de85740983eaaec069b443026d18ee9}{Cnl\+\_\+nlp}} (double M\+\_\+ion, int Z\+\_\+ion, double N\+\_\+ion, double M\+\_\+atom, int Z\+\_\+atom, double Te, int n, int l, int lp)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+double \mbox{\hyperlink{_collisional__cross__sections_8cpp_a613b3ac533eab973262da41de1d6de82}{P\+\_\+\+Rege\+\_\+neutral\+\_\+\+Data\+\_\+x}} \mbox{[}15\mbox{]}
+\item 
+double \mbox{\hyperlink{_collisional__cross__sections_8cpp_a1f970d6fcea64c9d38bf4e3ff6dede37}{P\+\_\+\+Rege\+\_\+neutral\+\_\+\+Data\+\_\+y}} \mbox{[}15\mbox{]}
+\item 
+double \mbox{\hyperlink{_collisional__cross__sections_8cpp_a86720f2b054a7b6d7bcf2bfdc4fcd03e}{P\+\_\+\+Rege\+\_\+positive\+\_\+\+Data\+\_\+x}} \mbox{[}11\mbox{]}
+\item 
+double \mbox{\hyperlink{_collisional__cross__sections_8cpp_a0d58506519d102982bd742a6e9d31758}{P\+\_\+\+Rege\+\_\+positive\+\_\+\+Data\+\_\+y}} \mbox{[}11\mbox{]}
+\item 
+double \mbox{\hyperlink{_collisional__cross__sections_8cpp_a0761a7e300cfa72fbb675eb0307fd37f}{ai\+HI\+\_\+\+Bell\+\_\+\+CT}} \mbox{[}$\,$\mbox{]} =\{2.\+3742e-\/8, -\/3.\+6866e-\/9, -\/1.\+0366e-\/8, -\/3.\+8010e-\/9, 3.\+4159e-\/9, 1.\+6834e-\/9\}
+\item 
+double \mbox{\hyperlink{_collisional__cross__sections_8cpp_a36bb857986468a1705d09dbbe74e4a92}{gamma\+\_\+\+HI\+\_\+\+CT}} = 2.\+4617e-\/8
+\item 
+double \mbox{\hyperlink{_collisional__cross__sections_8cpp_a52c75cb082259390d84a365707493592}{bi\+HI\+\_\+\+Bell\+\_\+\+CT}} \mbox{[}$\,$\mbox{]} =\{9.\+5986e-\/8, -\/9.\+2463e-\/7, 3.\+9973e-\/6\}
+\item 
+double \mbox{\hyperlink{_collisional__cross__sections_8cpp_a8ae560993c72e0ea1fb93bf3242d915d}{ai\+He\+I\+\_\+\+Bell\+\_\+\+CT}} \mbox{[}$\,$\mbox{]} =\{1.\+4999e-\/8, 5.\+6656e-\/10, -\/6.\+0821e-\/9, -\/3.\+5894e-\/9, 1.\+5529e-\/9, 1.\+3207e-\/9\}
+\item 
+double \mbox{\hyperlink{_collisional__cross__sections_8cpp_a3b51351e9c51ee742499b407d313a33f}{gamma\+\_\+\+He\+I\+\_\+\+CT}} = 3.\+1373e-\/8
+\item 
+double \mbox{\hyperlink{_collisional__cross__sections_8cpp_adcf02d87fa71c54fa77eb2b5db82aa82}{bi\+He\+I\+\_\+\+Bell\+\_\+\+CT}} \mbox{[}$\,$\mbox{]} =\{4.\+7893e-\/8, -\/7.\+7359e-\/7, 3.\+7366e-\/6\}
+\item 
+double \mbox{\hyperlink{_collisional__cross__sections_8cpp_ae7863dc5a5fbdd014826e8446add8a6d}{ai\+He\+II\+\_\+\+Bell\+\_\+\+CT}} \mbox{[}$\,$\mbox{]} =\{3.\+4356e-\/9, -\/1.\+6865e-\/9, -\/6.\+9236e-\/10, 9.\+7863e-\/11, 1.\+5591e-\/10, 6.\+2236e-\/11\}
+\item 
+double \mbox{\hyperlink{_collisional__cross__sections_8cpp_a4fc181796f1acdf3dd294bf78b8188bf}{gamma\+\_\+\+He\+II\+\_\+\+CT}} = 3.\+0772e-\/9
+\item 
+double \mbox{\hyperlink{_collisional__cross__sections_8cpp_ac346e745bff10447587ad74e4057c058}{bi\+He\+II\+\_\+\+Bell\+\_\+\+CT}} \mbox{[}$\,$\mbox{]} =\{1.\+1902e-\/8, -\/1.\+1514e-\/7, 5.\+0489e-\/7\}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{_collisional__cross__sections_8cpp_a69c013fc5efaefb93700ea8c114a2d15}\label{_collisional__cross__sections_8cpp_a69c013fc5efaefb93700ea8c114a2d15} 
+\index{Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}!Cic\_exp\_Mihalas\_HeII@{Cic\_exp\_Mihalas\_HeII}}
+\index{Cic\_exp\_Mihalas\_HeII@{Cic\_exp\_Mihalas\_HeII}!Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}}
+\doxysubsubsection{\texorpdfstring{Cic\_exp\_Mihalas\_HeII()}{Cic\_exp\_Mihalas\_HeII()}}
+{\footnotesize\ttfamily double Cic\+\_\+exp\+\_\+\+Mihalas\+\_\+\+He\+II (\begin{DoxyParamCaption}\item[{double}]{Ne,  }\item[{double}]{nuic,  }\item[{double}]{Te,  }\item[{double}]{sig\+\_\+ic\+\_\+0 }\end{DoxyParamCaption})}
+
+\Hypertarget{_collisional__cross__sections_8cpp_aca9b9f50a0c92fb9e2b6ea02c86fb6e6}\label{_collisional__cross__sections_8cpp_aca9b9f50a0c92fb9e2b6ea02c86fb6e6} 
+\index{Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}!Cic\_exp\_Mihalas\_HI\_HeI@{Cic\_exp\_Mihalas\_HI\_HeI}}
+\index{Cic\_exp\_Mihalas\_HI\_HeI@{Cic\_exp\_Mihalas\_HI\_HeI}!Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}}
+\doxysubsubsection{\texorpdfstring{Cic\_exp\_Mihalas\_HI\_HeI()}{Cic\_exp\_Mihalas\_HI\_HeI()}}
+{\footnotesize\ttfamily double Cic\+\_\+exp\+\_\+\+Mihalas\+\_\+\+HI\+\_\+\+HeI (\begin{DoxyParamCaption}\item[{double}]{Ne,  }\item[{double}]{nuic,  }\item[{double}]{Te,  }\item[{double}]{sig\+\_\+ic\+\_\+0 }\end{DoxyParamCaption})}
+
+\Hypertarget{_collisional__cross__sections_8cpp_aae793c98bdf8cbe8f88401538101aa8c}\label{_collisional__cross__sections_8cpp_aae793c98bdf8cbe8f88401538101aa8c} 
+\index{Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}!Cic\_expxc\_HeI\_Bell@{Cic\_expxc\_HeI\_Bell}}
+\index{Cic\_expxc\_HeI\_Bell@{Cic\_expxc\_HeI\_Bell}!Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}}
+\doxysubsubsection{\texorpdfstring{Cic\_expxc\_HeI\_Bell()}{Cic\_expxc\_HeI\_Bell()}}
+{\footnotesize\ttfamily double Cic\+\_\+expxc\+\_\+\+He\+I\+\_\+\+Bell (\begin{DoxyParamCaption}\item[{double}]{Ne,  }\item[{double}]{xc }\end{DoxyParamCaption})}
+
+\Hypertarget{_collisional__cross__sections_8cpp_a6810b7742576c701a789696346019d31}\label{_collisional__cross__sections_8cpp_a6810b7742576c701a789696346019d31} 
+\index{Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}!Cic\_expxc\_HeII\_Bell@{Cic\_expxc\_HeII\_Bell}}
+\index{Cic\_expxc\_HeII\_Bell@{Cic\_expxc\_HeII\_Bell}!Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}}
+\doxysubsubsection{\texorpdfstring{Cic\_expxc\_HeII\_Bell()}{Cic\_expxc\_HeII\_Bell()}}
+{\footnotesize\ttfamily double Cic\+\_\+expxc\+\_\+\+He\+II\+\_\+\+Bell (\begin{DoxyParamCaption}\item[{double}]{Ne,  }\item[{double}]{xc }\end{DoxyParamCaption})}
+
+\Hypertarget{_collisional__cross__sections_8cpp_ad0472f6ad0973adab45ea66f7ac4d484}\label{_collisional__cross__sections_8cpp_ad0472f6ad0973adab45ea66f7ac4d484} 
+\index{Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}!Cic\_expxc\_HI\_Bell@{Cic\_expxc\_HI\_Bell}}
+\index{Cic\_expxc\_HI\_Bell@{Cic\_expxc\_HI\_Bell}!Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}}
+\doxysubsubsection{\texorpdfstring{Cic\_expxc\_HI\_Bell()}{Cic\_expxc\_HI\_Bell()}}
+{\footnotesize\ttfamily double Cic\+\_\+expxc\+\_\+\+HI\+\_\+\+Bell (\begin{DoxyParamCaption}\item[{double}]{Ne,  }\item[{double}]{xc }\end{DoxyParamCaption})}
+
+\Hypertarget{_collisional__cross__sections_8cpp_a27be9adab026a3a7a61b80aaca5f8112}\label{_collisional__cross__sections_8cpp_a27be9adab026a3a7a61b80aaca5f8112} 
+\index{Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}!Cic\_HeI\_Bell@{Cic\_HeI\_Bell}}
+\index{Cic\_HeI\_Bell@{Cic\_HeI\_Bell}!Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}}
+\doxysubsubsection{\texorpdfstring{Cic\_HeI\_Bell()}{Cic\_HeI\_Bell()}}
+{\footnotesize\ttfamily double Cic\+\_\+\+He\+I\+\_\+\+Bell (\begin{DoxyParamCaption}\item[{double}]{Ne,  }\item[{double}]{xc }\end{DoxyParamCaption})}
+
+\Hypertarget{_collisional__cross__sections_8cpp_a899ce3cca056e82a618b3a47a7a9c756}\label{_collisional__cross__sections_8cpp_a899ce3cca056e82a618b3a47a7a9c756} 
+\index{Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}!Cic\_HeII\_Bell@{Cic\_HeII\_Bell}}
+\index{Cic\_HeII\_Bell@{Cic\_HeII\_Bell}!Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}}
+\doxysubsubsection{\texorpdfstring{Cic\_HeII\_Bell()}{Cic\_HeII\_Bell()}}
+{\footnotesize\ttfamily double Cic\+\_\+\+He\+II\+\_\+\+Bell (\begin{DoxyParamCaption}\item[{double}]{Ne,  }\item[{double}]{xc }\end{DoxyParamCaption})}
+
+\Hypertarget{_collisional__cross__sections_8cpp_adb6cde0e95ee7fc8e23bab37fb1390e3}\label{_collisional__cross__sections_8cpp_adb6cde0e95ee7fc8e23bab37fb1390e3} 
+\index{Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}!Cic\_HI\_Bell@{Cic\_HI\_Bell}}
+\index{Cic\_HI\_Bell@{Cic\_HI\_Bell}!Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}}
+\doxysubsubsection{\texorpdfstring{Cic\_HI\_Bell()}{Cic\_HI\_Bell()}}
+{\footnotesize\ttfamily double Cic\+\_\+\+HI\+\_\+\+Bell (\begin{DoxyParamCaption}\item[{double}]{Ne,  }\item[{double}]{xc }\end{DoxyParamCaption})}
+
+\Hypertarget{_collisional__cross__sections_8cpp_a52d83e0484834eba5052a44d8f67d18d}\label{_collisional__cross__sections_8cpp_a52d83e0484834eba5052a44d8f67d18d} 
+\index{Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}!Cic\_Mihalas\_HeII@{Cic\_Mihalas\_HeII}}
+\index{Cic\_Mihalas\_HeII@{Cic\_Mihalas\_HeII}!Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}}
+\doxysubsubsection{\texorpdfstring{Cic\_Mihalas\_HeII()}{Cic\_Mihalas\_HeII()}}
+{\footnotesize\ttfamily double Cic\+\_\+\+Mihalas\+\_\+\+He\+II (\begin{DoxyParamCaption}\item[{double}]{Ne,  }\item[{double}]{nuic,  }\item[{double}]{Te,  }\item[{double}]{sig\+\_\+ic\+\_\+0 }\end{DoxyParamCaption})}
+
+\Hypertarget{_collisional__cross__sections_8cpp_a58ca804b6102b19daf85feb847eceb6f}\label{_collisional__cross__sections_8cpp_a58ca804b6102b19daf85feb847eceb6f} 
+\index{Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}!Cic\_Mihalas\_HI\_HeI@{Cic\_Mihalas\_HI\_HeI}}
+\index{Cic\_Mihalas\_HI\_HeI@{Cic\_Mihalas\_HI\_HeI}!Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}}
+\doxysubsubsection{\texorpdfstring{Cic\_Mihalas\_HI\_HeI()}{Cic\_Mihalas\_HI\_HeI()}}
+{\footnotesize\ttfamily double Cic\+\_\+\+Mihalas\+\_\+\+HI\+\_\+\+HeI (\begin{DoxyParamCaption}\item[{double}]{Ne,  }\item[{double}]{nuic,  }\item[{double}]{Te,  }\item[{double}]{sig\+\_\+ic\+\_\+0 }\end{DoxyParamCaption})}
+
+\Hypertarget{_collisional__cross__sections_8cpp_a6de85740983eaaec069b443026d18ee9}\label{_collisional__cross__sections_8cpp_a6de85740983eaaec069b443026d18ee9} 
+\index{Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}!Cnl\_nlp@{Cnl\_nlp}}
+\index{Cnl\_nlp@{Cnl\_nlp}!Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}}
+\doxysubsubsection{\texorpdfstring{Cnl\_nlp()}{Cnl\_nlp()}}
+{\footnotesize\ttfamily double Cnl\+\_\+nlp (\begin{DoxyParamCaption}\item[{double}]{M\+\_\+ion,  }\item[{int}]{Z\+\_\+ion,  }\item[{double}]{N\+\_\+ion,  }\item[{double}]{M\+\_\+atom,  }\item[{int}]{Z\+\_\+atom,  }\item[{double}]{Te,  }\item[{int}]{n,  }\item[{int}]{l,  }\item[{int}]{lp }\end{DoxyParamCaption})}
+
+\Hypertarget{_collisional__cross__sections_8cpp_a07bfed64195bea310a1dd21d1254eda2}\label{_collisional__cross__sections_8cpp_a07bfed64195bea310a1dd21d1254eda2} 
+\index{Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}!Cul\_Regemorter\_HeII@{Cul\_Regemorter\_HeII}}
+\index{Cul\_Regemorter\_HeII@{Cul\_Regemorter\_HeII}!Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}}
+\doxysubsubsection{\texorpdfstring{Cul\_Regemorter\_HeII()}{Cul\_Regemorter\_HeII()}}
+{\footnotesize\ttfamily double Cul\+\_\+\+Regemorter\+\_\+\+He\+II (\begin{DoxyParamCaption}\item[{double}]{Ne,  }\item[{double}]{Dnu,  }\item[{double}]{Te,  }\item[{double}]{A21 }\end{DoxyParamCaption})}
+
+\Hypertarget{_collisional__cross__sections_8cpp_a61ab9e52f0c9ccd30ac64abeeb6015ff}\label{_collisional__cross__sections_8cpp_a61ab9e52f0c9ccd30ac64abeeb6015ff} 
+\index{Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}!Cul\_Regemorter\_HI\_HeI@{Cul\_Regemorter\_HI\_HeI}}
+\index{Cul\_Regemorter\_HI\_HeI@{Cul\_Regemorter\_HI\_HeI}!Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}}
+\doxysubsubsection{\texorpdfstring{Cul\_Regemorter\_HI\_HeI()}{Cul\_Regemorter\_HI\_HeI()}}
+{\footnotesize\ttfamily double Cul\+\_\+\+Regemorter\+\_\+\+HI\+\_\+\+HeI (\begin{DoxyParamCaption}\item[{double}]{Ne,  }\item[{double}]{Dnu,  }\item[{double}]{Te,  }\item[{double}]{A21 }\end{DoxyParamCaption})}
+
+\Hypertarget{_collisional__cross__sections_8cpp_a050b2a703710682bfb620a1eec7cdbc5}\label{_collisional__cross__sections_8cpp_a050b2a703710682bfb620a1eec7cdbc5} 
+\index{Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}!P\_Rege\_neutral@{P\_Rege\_neutral}}
+\index{P\_Rege\_neutral@{P\_Rege\_neutral}!Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}}
+\doxysubsubsection{\texorpdfstring{P\_Rege\_neutral()}{P\_Rege\_neutral()}}
+{\footnotesize\ttfamily double P\+\_\+\+Rege\+\_\+neutral (\begin{DoxyParamCaption}\item[{double}]{y }\end{DoxyParamCaption})}
+
+\Hypertarget{_collisional__cross__sections_8cpp_a725ed777b245da74c275d50d80b896dd}\label{_collisional__cross__sections_8cpp_a725ed777b245da74c275d50d80b896dd} 
+\index{Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}!P\_Rege\_positive@{P\_Rege\_positive}}
+\index{P\_Rege\_positive@{P\_Rege\_positive}!Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}}
+\doxysubsubsection{\texorpdfstring{P\_Rege\_positive()}{P\_Rege\_positive()}}
+{\footnotesize\ttfamily double P\+\_\+\+Rege\+\_\+positive (\begin{DoxyParamCaption}\item[{double}]{y }\end{DoxyParamCaption})}
+
+\Hypertarget{_collisional__cross__sections_8cpp_a3bf506ab9fe295b3c581300f119b71ee}\label{_collisional__cross__sections_8cpp_a3bf506ab9fe295b3c581300f119b71ee} 
+\index{Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}!Ric\_Bell\_CT@{Ric\_Bell\_CT}}
+\index{Ric\_Bell\_CT@{Ric\_Bell\_CT}!Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}}
+\doxysubsubsection{\texorpdfstring{Ric\_Bell\_CT()}{Ric\_Bell\_CT()}}
+{\footnotesize\ttfamily double Ric\+\_\+\+Bell\+\_\+\+CT (\begin{DoxyParamCaption}\item[{double}]{xc,  }\item[{double}]{ai\mbox{[}$\,$\mbox{]},  }\item[{double}]{gamma,  }\item[{double}]{bi\mbox{[}$\,$\mbox{]} }\end{DoxyParamCaption})}
+
+\Hypertarget{_collisional__cross__sections_8cpp_a68bf224d48b69ab1364e5f205a592411}\label{_collisional__cross__sections_8cpp_a68bf224d48b69ab1364e5f205a592411} 
+\index{Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}!Ric\_expxc\_Bell\_CT@{Ric\_expxc\_Bell\_CT}}
+\index{Ric\_expxc\_Bell\_CT@{Ric\_expxc\_Bell\_CT}!Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}}
+\doxysubsubsection{\texorpdfstring{Ric\_expxc\_Bell\_CT()}{Ric\_expxc\_Bell\_CT()}}
+{\footnotesize\ttfamily double Ric\+\_\+expxc\+\_\+\+Bell\+\_\+\+CT (\begin{DoxyParamCaption}\item[{double}]{xc,  }\item[{double}]{ai\mbox{[}$\,$\mbox{]},  }\item[{double}]{gamma,  }\item[{double}]{bi\mbox{[}$\,$\mbox{]} }\end{DoxyParamCaption})}
+
+
+
+\doxysubsection{Variable Documentation}
+\Hypertarget{_collisional__cross__sections_8cpp_a8ae560993c72e0ea1fb93bf3242d915d}\label{_collisional__cross__sections_8cpp_a8ae560993c72e0ea1fb93bf3242d915d} 
+\index{Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}!aiHeI\_Bell\_CT@{aiHeI\_Bell\_CT}}
+\index{aiHeI\_Bell\_CT@{aiHeI\_Bell\_CT}!Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}}
+\doxysubsubsection{\texorpdfstring{aiHeI\_Bell\_CT}{aiHeI\_Bell\_CT}}
+{\footnotesize\ttfamily double ai\+He\+I\+\_\+\+Bell\+\_\+\+CT\mbox{[}$\,$\mbox{]} =\{1.\+4999e-\/8, 5.\+6656e-\/10, -\/6.\+0821e-\/9, -\/3.\+5894e-\/9, 1.\+5529e-\/9, 1.\+3207e-\/9\}}
+
+\Hypertarget{_collisional__cross__sections_8cpp_ae7863dc5a5fbdd014826e8446add8a6d}\label{_collisional__cross__sections_8cpp_ae7863dc5a5fbdd014826e8446add8a6d} 
+\index{Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}!aiHeII\_Bell\_CT@{aiHeII\_Bell\_CT}}
+\index{aiHeII\_Bell\_CT@{aiHeII\_Bell\_CT}!Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}}
+\doxysubsubsection{\texorpdfstring{aiHeII\_Bell\_CT}{aiHeII\_Bell\_CT}}
+{\footnotesize\ttfamily double ai\+He\+II\+\_\+\+Bell\+\_\+\+CT\mbox{[}$\,$\mbox{]} =\{3.\+4356e-\/9, -\/1.\+6865e-\/9, -\/6.\+9236e-\/10, 9.\+7863e-\/11, 1.\+5591e-\/10, 6.\+2236e-\/11\}}
+
+\Hypertarget{_collisional__cross__sections_8cpp_a0761a7e300cfa72fbb675eb0307fd37f}\label{_collisional__cross__sections_8cpp_a0761a7e300cfa72fbb675eb0307fd37f} 
+\index{Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}!aiHI\_Bell\_CT@{aiHI\_Bell\_CT}}
+\index{aiHI\_Bell\_CT@{aiHI\_Bell\_CT}!Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}}
+\doxysubsubsection{\texorpdfstring{aiHI\_Bell\_CT}{aiHI\_Bell\_CT}}
+{\footnotesize\ttfamily double ai\+HI\+\_\+\+Bell\+\_\+\+CT\mbox{[}$\,$\mbox{]} =\{2.\+3742e-\/8, -\/3.\+6866e-\/9, -\/1.\+0366e-\/8, -\/3.\+8010e-\/9, 3.\+4159e-\/9, 1.\+6834e-\/9\}}
+
+\Hypertarget{_collisional__cross__sections_8cpp_adcf02d87fa71c54fa77eb2b5db82aa82}\label{_collisional__cross__sections_8cpp_adcf02d87fa71c54fa77eb2b5db82aa82} 
+\index{Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}!biHeI\_Bell\_CT@{biHeI\_Bell\_CT}}
+\index{biHeI\_Bell\_CT@{biHeI\_Bell\_CT}!Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}}
+\doxysubsubsection{\texorpdfstring{biHeI\_Bell\_CT}{biHeI\_Bell\_CT}}
+{\footnotesize\ttfamily double bi\+He\+I\+\_\+\+Bell\+\_\+\+CT\mbox{[}$\,$\mbox{]} =\{4.\+7893e-\/8, -\/7.\+7359e-\/7, 3.\+7366e-\/6\}}
+
+\Hypertarget{_collisional__cross__sections_8cpp_ac346e745bff10447587ad74e4057c058}\label{_collisional__cross__sections_8cpp_ac346e745bff10447587ad74e4057c058} 
+\index{Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}!biHeII\_Bell\_CT@{biHeII\_Bell\_CT}}
+\index{biHeII\_Bell\_CT@{biHeII\_Bell\_CT}!Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}}
+\doxysubsubsection{\texorpdfstring{biHeII\_Bell\_CT}{biHeII\_Bell\_CT}}
+{\footnotesize\ttfamily double bi\+He\+II\+\_\+\+Bell\+\_\+\+CT\mbox{[}$\,$\mbox{]} =\{1.\+1902e-\/8, -\/1.\+1514e-\/7, 5.\+0489e-\/7\}}
+
+\Hypertarget{_collisional__cross__sections_8cpp_a52c75cb082259390d84a365707493592}\label{_collisional__cross__sections_8cpp_a52c75cb082259390d84a365707493592} 
+\index{Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}!biHI\_Bell\_CT@{biHI\_Bell\_CT}}
+\index{biHI\_Bell\_CT@{biHI\_Bell\_CT}!Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}}
+\doxysubsubsection{\texorpdfstring{biHI\_Bell\_CT}{biHI\_Bell\_CT}}
+{\footnotesize\ttfamily double bi\+HI\+\_\+\+Bell\+\_\+\+CT\mbox{[}$\,$\mbox{]} =\{9.\+5986e-\/8, -\/9.\+2463e-\/7, 3.\+9973e-\/6\}}
+
+\Hypertarget{_collisional__cross__sections_8cpp_a3b51351e9c51ee742499b407d313a33f}\label{_collisional__cross__sections_8cpp_a3b51351e9c51ee742499b407d313a33f} 
+\index{Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}!gamma\_HeI\_CT@{gamma\_HeI\_CT}}
+\index{gamma\_HeI\_CT@{gamma\_HeI\_CT}!Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}}
+\doxysubsubsection{\texorpdfstring{gamma\_HeI\_CT}{gamma\_HeI\_CT}}
+{\footnotesize\ttfamily double gamma\+\_\+\+He\+I\+\_\+\+CT = 3.\+1373e-\/8}
+
+\Hypertarget{_collisional__cross__sections_8cpp_a4fc181796f1acdf3dd294bf78b8188bf}\label{_collisional__cross__sections_8cpp_a4fc181796f1acdf3dd294bf78b8188bf} 
+\index{Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}!gamma\_HeII\_CT@{gamma\_HeII\_CT}}
+\index{gamma\_HeII\_CT@{gamma\_HeII\_CT}!Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}}
+\doxysubsubsection{\texorpdfstring{gamma\_HeII\_CT}{gamma\_HeII\_CT}}
+{\footnotesize\ttfamily double gamma\+\_\+\+He\+II\+\_\+\+CT = 3.\+0772e-\/9}
+
+\Hypertarget{_collisional__cross__sections_8cpp_a36bb857986468a1705d09dbbe74e4a92}\label{_collisional__cross__sections_8cpp_a36bb857986468a1705d09dbbe74e4a92} 
+\index{Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}!gamma\_HI\_CT@{gamma\_HI\_CT}}
+\index{gamma\_HI\_CT@{gamma\_HI\_CT}!Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}}
+\doxysubsubsection{\texorpdfstring{gamma\_HI\_CT}{gamma\_HI\_CT}}
+{\footnotesize\ttfamily double gamma\+\_\+\+HI\+\_\+\+CT = 2.\+4617e-\/8}
+
+\Hypertarget{_collisional__cross__sections_8cpp_a613b3ac533eab973262da41de1d6de82}\label{_collisional__cross__sections_8cpp_a613b3ac533eab973262da41de1d6de82} 
+\index{Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}!P\_Rege\_neutral\_Data\_x@{P\_Rege\_neutral\_Data\_x}}
+\index{P\_Rege\_neutral\_Data\_x@{P\_Rege\_neutral\_Data\_x}!Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}}
+\doxysubsubsection{\texorpdfstring{P\_Rege\_neutral\_Data\_x}{P\_Rege\_neutral\_Data\_x}}
+{\footnotesize\ttfamily double P\+\_\+\+Rege\+\_\+neutral\+\_\+\+Data\+\_\+x\mbox{[}15\mbox{]}}
+
+{\bfseries Initial value\+:}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{=}
+\DoxyCodeLine{\{0.005,\ 0.006980,\ 0.009746,\ 0.01,\ 0.01326,\ 0.01714,\ 0.02,\ 0.04,\ 0.1,\ 0.2,\ 0.4,\ 1.0,\ 2.0,\ 4.0,\ 10.0\}}
+
+\end{DoxyCode}
+\Hypertarget{_collisional__cross__sections_8cpp_a1f970d6fcea64c9d38bf4e3ff6dede37}\label{_collisional__cross__sections_8cpp_a1f970d6fcea64c9d38bf4e3ff6dede37} 
+\index{Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}!P\_Rege\_neutral\_Data\_y@{P\_Rege\_neutral\_Data\_y}}
+\index{P\_Rege\_neutral\_Data\_y@{P\_Rege\_neutral\_Data\_y}!Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}}
+\doxysubsubsection{\texorpdfstring{P\_Rege\_neutral\_Data\_y}{P\_Rege\_neutral\_Data\_y}}
+{\footnotesize\ttfamily double P\+\_\+\+Rege\+\_\+neutral\+\_\+\+Data\+\_\+y\mbox{[}15\mbox{]}}
+
+{\bfseries Initial value\+:}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{=}
+\DoxyCodeLine{\{\ 1.30006,\ 1.281,\ 1.186,\ 1.160,\ 1.070,\ 0.9914,\ 0.956,\ 0.758,\ 0.493,\ 0.331,\ 0.209,\ 0.1,\ 0.063,\ 0.040,\ 0.0208\}}
+
+\end{DoxyCode}
+\Hypertarget{_collisional__cross__sections_8cpp_a86720f2b054a7b6d7bcf2bfdc4fcd03e}\label{_collisional__cross__sections_8cpp_a86720f2b054a7b6d7bcf2bfdc4fcd03e} 
+\index{Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}!P\_Rege\_positive\_Data\_x@{P\_Rege\_positive\_Data\_x}}
+\index{P\_Rege\_positive\_Data\_x@{P\_Rege\_positive\_Data\_x}!Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}}
+\doxysubsubsection{\texorpdfstring{P\_Rege\_positive\_Data\_x}{P\_Rege\_positive\_Data\_x}}
+{\footnotesize\ttfamily double P\+\_\+\+Rege\+\_\+positive\+\_\+\+Data\+\_\+x\mbox{[}11\mbox{]}}
+
+{\bfseries Initial value\+:}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{=}
+\DoxyCodeLine{\{0.005,\ 0.01,\ 0.02,\ 0.04,\ 0.1,\ 0.2,\ 0.4,\ 1.0,\ 2.0,\ 4.0,\ 10.0\}}
+
+\end{DoxyCode}
+\Hypertarget{_collisional__cross__sections_8cpp_a0d58506519d102982bd742a6e9d31758}\label{_collisional__cross__sections_8cpp_a0d58506519d102982bd742a6e9d31758} 
+\index{Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}!P\_Rege\_positive\_Data\_y@{P\_Rege\_positive\_Data\_y}}
+\index{P\_Rege\_positive\_Data\_y@{P\_Rege\_positive\_Data\_y}!Collisional\_cross\_sections.cpp@{Collisional\_cross\_sections.cpp}}
+\doxysubsubsection{\texorpdfstring{P\_Rege\_positive\_Data\_y}{P\_Rege\_positive\_Data\_y}}
+{\footnotesize\ttfamily double P\+\_\+\+Rege\+\_\+positive\+\_\+\+Data\+\_\+y\mbox{[}11\mbox{]}}
+
+{\bfseries Initial value\+:}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{=}
+\DoxyCodeLine{\{\ 1.30006,\ 1.160,\ 0.977,\ 0.788,\ 0.554,\ 0.403,\ 0.290,\ 0.214,\ 0.201,\ 0.2,\ 0.2\}}
+
+\end{DoxyCode}

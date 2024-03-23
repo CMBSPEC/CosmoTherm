@@ -1,0 +1,236 @@
+\doxysection{CSpack\+\_\+scattering\+\_\+matrix.\+h}
+\hypertarget{_c_spack__scattering__matrix_8h_source}{}\label{_c_spack__scattering__matrix_8h_source}\index{Tools/CSpack/CSpack\_scattering\_matrix.h@{Tools/CSpack/CSpack\_scattering\_matrix.h}}
+\mbox{\hyperlink{_c_spack__scattering__matrix_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//\ \ Created\ by\ Abir\ Sarkar\ on\ 15/11/2019\ and\ modified\ by\ JC.\ These\ functions\ are\ based\ on}}
+\DoxyCodeLine{00003\ \textcolor{comment}{//\ \ Sarkar,\ Chluba\ and\ Lee,\ MNRAS,\ 2019\ (https://ui.adsabs.harvard.edu/abs/2019MNRAS.490.3705S/abstract)}}
+\DoxyCodeLine{00004\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00005\ }
+\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#ifndef\ CSpack\_scattering\_matrix\_h}}
+\DoxyCodeLine{00007\ \textcolor{preprocessor}{\#define\ CSpack\_scattering\_matrix\_h}}
+\DoxyCodeLine{00008\ }
+\DoxyCodeLine{00009\ \textcolor{preprocessor}{\#include\ <string>}}
+\DoxyCodeLine{00010\ \textcolor{preprocessor}{\#include\ <vector>}}
+\DoxyCodeLine{00011\ }
+\DoxyCodeLine{00012\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{_o_d_e__solver___l_a_8h}{ODE\_solver\_LA.h}}"{}}}
+\DoxyCodeLine{00013\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{_c_spack__kernel__representation_8h}{CSpack\_kernel\_representation.h}}"{}}}
+\DoxyCodeLine{00014\ }
+\DoxyCodeLine{00015\ \textcolor{keyword}{using\ namespace\ }std;}
+\DoxyCodeLine{00016\ \textcolor{keyword}{using\ namespace\ }\mbox{\hyperlink{namespace_o_d_e__solver___l_a}{ODE\_solver\_LA}};}
+\DoxyCodeLine{00017\ }
+\DoxyCodeLine{00018\ \textcolor{keyword}{namespace\ }\mbox{\hyperlink{namespace_c_spack__scattering__matrix}{CSpack\_scattering\_matrix}}\ \{}
+\DoxyCodeLine{00019\ }
+\DoxyCodeLine{00020\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{namespace_c_spack__scattering__matrix_ab84d47506202a981d60e6af9619d06f6}{set\_verbosity}}(\textcolor{keywordtype}{int}\ verb=0);}
+\DoxyCodeLine{00021\ }
+\DoxyCodeLine{00022\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00023\ \textcolor{comment}{//\ Routines\ for\ scattering\ matrix\ setups}}
+\DoxyCodeLine{00024\ \textcolor{comment}{//-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{00025\ \textcolor{comment}{//\ inputs:}}
+\DoxyCodeLine{00026\ \textcolor{comment}{//\ xarr\ \ :\ contains\ frequency\ grid\ points\ x=h\ nu/kTe\ =\ omega/theta}}
+\DoxyCodeLine{00027\ \textcolor{comment}{//\ theta\ :\ kTe/mc\string^2}}
+\DoxyCodeLine{00028\ \textcolor{comment}{//\ Int\_wi:\ Integral\ weight\ factors\ to\ turn\ int\ f(x)\ dx\ ==\ sum\ Int\_wi\ f(xi)}}
+\DoxyCodeLine{00029\ \textcolor{comment}{//\ nK\ \ \ \ \ :\ defines\ number\ of\ points\ per\ kernel\ wing\ for\ Kernel-\/representation\ method}}
+\DoxyCodeLine{00030\ \textcolor{comment}{//}}
+\DoxyCodeLine{00031\ \textcolor{comment}{//\ outputs:\ Msc\ =\ wj\ Pij\ theta}}
+\DoxyCodeLine{00032\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ \ KR\ \ =\ setup\ Kernel\_representation\ vector\ on\ given\ grid\ and\ temperature}}
+\DoxyCodeLine{00033\ \textcolor{comment}{//}}
+\DoxyCodeLine{00034\ \textcolor{comment}{//\ epsilon:\ optional\ parameter\ to\ compress\ matrix\ density\ [eps<1.0e-\/4\ recommended]}}
+\DoxyCodeLine{00035\ \textcolor{comment}{//\ stim\ \ \ :\ include\ stimulated\ factors\ from\ blackbody\ in\ moments}}
+\DoxyCodeLine{00036\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00037\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{namespace_c_spack__scattering__matrix_a94d33224664e7e4b0c03c2a2b27f23a7}{compute\_scattering\_matrix}}(\textcolor{keyword}{const}\ vector<double>\ \&xarr,\ \textcolor{keywordtype}{double}\ theta,}
+\DoxyCodeLine{00038\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ vector<double>\ \&Int\_wi,\ \textcolor{keywordtype}{int}\ nK,}
+\DoxyCodeLine{00039\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ vector<vector<double>\ >\ \&Msc,}
+\DoxyCodeLine{00040\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ vector<Kernel\_representation>\ \&KR,}
+\DoxyCodeLine{00041\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ epsilon=1.0e-\/40,\ \textcolor{keywordtype}{bool}\ stim=0);}
+\DoxyCodeLine{00042\ }
+\DoxyCodeLine{00043\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00044\ \textcolor{comment}{//\ Routines\ for\ scattering\ matrix\ setups}}
+\DoxyCodeLine{00045\ \textcolor{comment}{//-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{00046\ \textcolor{comment}{//\ inputs:}}
+\DoxyCodeLine{00047\ \textcolor{comment}{//\ xarr\ \ :\ contains\ frequency\ grid\ points\ x=h\ nu/kTe\ =\ omega/theta}}
+\DoxyCodeLine{00048\ \textcolor{comment}{//\ theta\ :\ kTe/mc\string^2}}
+\DoxyCodeLine{00049\ \textcolor{comment}{//\ Int\_wi:\ Integral\ weight\ factors\ to\ turn\ int\ f(x)\ dx\ ==\ sum\ Int\_wi\ f(xi)}}
+\DoxyCodeLine{00050\ \textcolor{comment}{//}}
+\DoxyCodeLine{00051\ \textcolor{comment}{//\ outputs:\ Msc\ =\ wj\ Pij\ theta}}
+\DoxyCodeLine{00052\ \textcolor{comment}{//}}
+\DoxyCodeLine{00053\ \textcolor{comment}{//\ type\ \ \ :\ type\ of\ kernel\ to\ be\ used\ explicitly\ ['exact',\ 'SS\_K',\ 'SS\_C']}}
+\DoxyCodeLine{00054\ \textcolor{comment}{//\ epsilon:\ optional\ parameter\ to\ compress\ matrix\ density\ [eps<1.0e-\/4\ recommended]}}
+\DoxyCodeLine{00055\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00056\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{namespace_c_spack__scattering__matrix_a94d33224664e7e4b0c03c2a2b27f23a7}{compute\_scattering\_matrix}}(\textcolor{keyword}{const}\ vector<double>\ \&xarr,\ \textcolor{keywordtype}{double}\ theta,}
+\DoxyCodeLine{00057\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ vector<double>\ \&Int\_wi,}
+\DoxyCodeLine{00058\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ vector<vector<double>\ >\ \&Msc,}
+\DoxyCodeLine{00059\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{string}\ type=\textcolor{stringliteral}{"{}exact"{}},}
+\DoxyCodeLine{00060\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ epsilon=1.0e-\/40);}
+\DoxyCodeLine{00061\ }
+\DoxyCodeLine{00062\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00063\ \textcolor{comment}{//\ Routines\ for\ scattering\ matrix\ setups}}
+\DoxyCodeLine{00064\ \textcolor{comment}{//-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{00065\ \textcolor{comment}{//\ inputs:}}
+\DoxyCodeLine{00066\ \textcolor{comment}{//\ xarr\ \ :\ contains\ frequency\ grid\ points\ x=h\ nu/kTe\ =\ omega/theta}}
+\DoxyCodeLine{00067\ \textcolor{comment}{//\ theta\ :\ kTe/mc\string^2}}
+\DoxyCodeLine{00068\ \textcolor{comment}{//}}
+\DoxyCodeLine{00069\ \textcolor{comment}{//\ outputs:\ Msc\ =\ int\ Pij\ dxj\_bin\ *\ theta}}
+\DoxyCodeLine{00070\ \textcolor{comment}{//}}
+\DoxyCodeLine{00071\ \textcolor{comment}{//\ type\ \ \ :\ type\ of\ kernel\ to\ be\ used\ explicitly\ ['exact',\ 'SS\_K',\ 'SS\_C']}}
+\DoxyCodeLine{00072\ \textcolor{comment}{//\ epsilon:\ optional\ parameter\ to\ compress\ matrix\ density\ [eps<1.0e-\/4\ recommended]}}
+\DoxyCodeLine{00073\ \textcolor{comment}{//\ add\_stim:\ optional\ parameter\ to\ add\ stimulated\ scattering\ effect\ in\ blackbody\ radiation\ field}}
+\DoxyCodeLine{00074\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00075\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{namespace_c_spack__scattering__matrix_a7ab28708265191c92e26adb8c488d9b4}{compute\_scattering\_matrix\_bin\_averaged}}(\textcolor{keyword}{const}\ vector<double>\ \&xarr,\ \textcolor{keywordtype}{double}\ theta,}
+\DoxyCodeLine{00076\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ vector<vector<double>\ >\ \&Msc,}
+\DoxyCodeLine{00077\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{string}\ type,}
+\DoxyCodeLine{00078\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ epsilon,}
+\DoxyCodeLine{00079\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ add\_stim=0);}
+\DoxyCodeLine{00080\ }
+\DoxyCodeLine{00081\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00082\ \textcolor{comment}{//\ Routines\ for\ scattering\ matrix\ setups}}
+\DoxyCodeLine{00083\ \textcolor{comment}{//-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{00084\ \textcolor{comment}{//\ inputs:}}
+\DoxyCodeLine{00085\ \textcolor{comment}{//\ xarr\ \ \ \ :\ contains\ frequency\ grid\ points\ x=h\ nu/kTg\ =\ omega/theta\_g}}
+\DoxyCodeLine{00086\ \textcolor{comment}{//\ theta\ \ \ :\ kTe/mc\string^2}}
+\DoxyCodeLine{00087\ \textcolor{comment}{//\ theta\_g\ :\ kTg/mc\string^2}}
+\DoxyCodeLine{00088\ \textcolor{comment}{//}}
+\DoxyCodeLine{00089\ \textcolor{comment}{//\ outputs:\ Msc\ =\ int\ Pij\ dxj\_bin\ *\ theta\_g}}
+\DoxyCodeLine{00090\ \textcolor{comment}{//}}
+\DoxyCodeLine{00091\ \textcolor{comment}{//\ type\ \ \ :\ type\ of\ kernel\ to\ be\ used\ explicitly\ ['exact',\ 'SS\_K',\ 'SS\_C']}}
+\DoxyCodeLine{00092\ \textcolor{comment}{//\ epsilon:\ optional\ parameter\ to\ compress\ matrix\ density\ [eps<1.0e-\/4\ recommended]}}
+\DoxyCodeLine{00093\ \textcolor{comment}{//\ add\_stim:\ optional\ parameter\ to\ add\ stimulated\ scattering\ effect\ in\ blackbody\ radiation\ field}}
+\DoxyCodeLine{00094\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00095\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{namespace_c_spack__scattering__matrix_aa26fd5140b1e073cb8da6f09c2302682}{compute\_scattering\_matrix\_bin\_averaged\_II}}(\textcolor{keyword}{const}\ vector<double>\ \&xarr,}
+\DoxyCodeLine{00096\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ theta,\ \textcolor{keywordtype}{double}\ theta\_g,}
+\DoxyCodeLine{00097\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ vector<vector<double>\ >\ \&Msc,}
+\DoxyCodeLine{00098\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ vector<Kernel\_representation>\ \&KR,}
+\DoxyCodeLine{00099\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{string}\ type,}
+\DoxyCodeLine{00100\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ epsilon,\ \textcolor{keywordtype}{bool}\ add\_stim=0);}
+\DoxyCodeLine{00101\ }
+\DoxyCodeLine{00102\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00103\ \textcolor{comment}{//\ total\ cross\ section}}
+\DoxyCodeLine{00104\ \textcolor{comment}{//-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{00105\ \textcolor{comment}{//\ inputs:}}
+\DoxyCodeLine{00106\ \textcolor{comment}{//\ xarr\ \ :\ contains\ frequency\ grid\ points\ x\ =\ hnu/kTe\ =\ omega/theta\ for\ which\ Msc\ is\ defined}}
+\DoxyCodeLine{00107\ \textcolor{comment}{//\ Msc\ \ \ :\ corresponding\ scattering\ matrix}}
+\DoxyCodeLine{00108\ \textcolor{comment}{//}}
+\DoxyCodeLine{00109\ \textcolor{comment}{//\ outputs:\ sigarr\_i\ =\ sum\_j\ Msc\_ij\ *\ stim}}
+\DoxyCodeLine{00110\ \textcolor{comment}{//}}
+\DoxyCodeLine{00111\ \textcolor{comment}{//\ add\_stim:\ optional\ parameter\ to\ add\ stimulated\ scattering\ effect\ in\ blackbody\ radiation\ field}}
+\DoxyCodeLine{00112\ \textcolor{comment}{//\ Te\_Tg\ \ \ :\ allow\ for\ difference\ between\ blackbody\ and\ electron\ temperature}}
+\DoxyCodeLine{00113\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00114\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{namespace_c_spack__scattering__matrix_a7f276cab67492257f2555a4a210b0259}{compute\_sigma\_tot}}(\textcolor{keyword}{const}\ vector<double>\ \&xarr,}
+\DoxyCodeLine{00115\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ vector<vector<double>\ >\ \&Msc,}
+\DoxyCodeLine{00116\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ vector<double>\ \&sigarr,}
+\DoxyCodeLine{00117\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ add\_stim=0,}
+\DoxyCodeLine{00118\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ Te\_Tg=1.0);}
+\DoxyCodeLine{00119\ }
+\DoxyCodeLine{00120\ \}}
+\DoxyCodeLine{00121\ }
+\DoxyCodeLine{00122\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00123\ \textcolor{comment}{//}}
+\DoxyCodeLine{00124\ \textcolor{comment}{//\ Scattering\ matrix\ representation\ class}}
+\DoxyCodeLine{00125\ \textcolor{comment}{//}}
+\DoxyCodeLine{00126\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00127\ \textcolor{keyword}{class\ }\mbox{\hyperlink{class_msc__representation}{Msc\_representation}}}
+\DoxyCodeLine{00128\ \{}
+\DoxyCodeLine{00129\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00130\ }
+\DoxyCodeLine{00131\ \ \ \ \ \textcolor{keywordtype}{int}\ verbosity\_scat\_matrix;}
+\DoxyCodeLine{00132\ \ \ \ \ \textcolor{keywordtype}{double}\ The,\ eps\_thresh;}
+\DoxyCodeLine{00133\ }
+\DoxyCodeLine{00134\ \ \ \ \ vector<vector<double>\ >\ Sigmas;\ \ \textcolor{comment}{//\ relevant\ moments}}
+\DoxyCodeLine{00135\ }
+\DoxyCodeLine{00136\ \ \ \ \ \mbox{\hyperlink{struct_o_d_e__solver___l_a_1_1_o_d_e__solver__matrix}{ODE\_solver\_matrix}}\ Msc\_sparse;\ \ \ \textcolor{comment}{//\ scattering\ matrix\ in\ sparse\ matrix\ form}}
+\DoxyCodeLine{00137\ }
+\DoxyCodeLine{00138\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00139\ }
+\DoxyCodeLine{00140\ \ \ \ \ \textcolor{comment}{//==============================================================================================}}
+\DoxyCodeLine{00141\ \ \ \ \ \mbox{\hyperlink{class_msc__representation_af7bb1602f4ebea7b4005a0d35cca8efb}{\string~Msc\_representation}}()\{\};}
+\DoxyCodeLine{00142\ \ \ \ \ \mbox{\hyperlink{class_msc__representation_a0f4db2465b924ffc95f535c334dba170}{Msc\_representation}}()\{\ Sigmas.clear();\ The=0;\ eps\_thresh=1.0e-\/6;\ verbosity\_scat\_matrix=0;\ \}}
+\DoxyCodeLine{00143\ \ \ \ \ }
+\DoxyCodeLine{00144\ \ \ \ \ \mbox{\hyperlink{class_msc__representation_a0f4db2465b924ffc95f535c334dba170}{Msc\_representation}}(\textcolor{keyword}{const}\ vector<double>\ \&xearr,}
+\DoxyCodeLine{00145\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ vector<double>\ \&Int\_wi,}
+\DoxyCodeLine{00146\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ The,\ \textcolor{keywordtype}{double}\ eps\_thresh,}
+\DoxyCodeLine{00147\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ maxMom=0,\ \textcolor{keywordtype}{bool}\ stimMom=0);}
+\DoxyCodeLine{00148\ }
+\DoxyCodeLine{00149\ \ \ \ \ \textcolor{comment}{//==============================================================================================}}
+\DoxyCodeLine{00150\ \ \ \ \ \textcolor{comment}{//\ This\ version\ uses\ parallel\ setup\ by\ filling\ a\ full\ matrix\ first\ and\ then\ copying}}
+\DoxyCodeLine{00151\ \ \ \ \ \textcolor{comment}{//==============================================================================================}}
+\DoxyCodeLine{00152\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{class_msc__representation_a20597c6bd20a38861805ea342de11128}{init}}(\textcolor{keyword}{const}\ vector<double>\ \&xearr,}
+\DoxyCodeLine{00153\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ vector<double>\ \&Int\_wi,}
+\DoxyCodeLine{00154\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ The,\ \textcolor{keywordtype}{double}\ eps\_thresh,}
+\DoxyCodeLine{00155\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ maxMom=0,\ \textcolor{keywordtype}{bool}\ stimMom=0);}
+\DoxyCodeLine{00156\ }
+\DoxyCodeLine{00157\ \ \ \ \ \textcolor{comment}{//==============================================================================================}}
+\DoxyCodeLine{00158\ \ \ \ \ \textcolor{comment}{//\ This\ version\ is\ useful\ for\ setting\ up\ multiple\ scattering\ matrices,}}
+\DoxyCodeLine{00159\ \ \ \ \ \textcolor{comment}{//\ where\ each\ core\ can\ handle\ one\ from\ the\ calling\ program}}
+\DoxyCodeLine{00160\ \ \ \ \ \textcolor{comment}{//==============================================================================================}}
+\DoxyCodeLine{00161\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{class_msc__representation_aec8ac2dc42271f2254303580807aa529}{init\_serial}}(\textcolor{keyword}{const}\ vector<double>\ \&xearr,}
+\DoxyCodeLine{00162\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ vector<double>\ \&Int\_wi,}
+\DoxyCodeLine{00163\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ The,\ \textcolor{keywordtype}{double}\ eps\_thresh,}
+\DoxyCodeLine{00164\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ maxMom=0,\ \textcolor{keywordtype}{bool}\ stimMom=0);}
+\DoxyCodeLine{00165\ }
+\DoxyCodeLine{00166\ \ \ \ \ \textcolor{comment}{//==============================================================================================}}
+\DoxyCodeLine{00167\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_msc__representation_a5fce9ec2477618940196edff6313df4a}{Msc}}(\textcolor{keywordtype}{int}\ i,\ \textcolor{keywordtype}{int}\ j)\{\ \textcolor{keywordflow}{return}\ Msc\_sparse.\mbox{\hyperlink{struct_o_d_e__solver___l_a_1_1_o_d_e__solver__matrix_a7b822f55ce4cfb7d2557c0796d448f65}{Get\_element}}(i,\ j);\ \}}
+\DoxyCodeLine{00168\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_msc__representation_a63230607cb0a8ce2204ba23f0cdbb7db}{Get\_Theta}}()\{\ \textcolor{keywordflow}{return}\ The;\ \}}
+\DoxyCodeLine{00169\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_msc__representation_abc02bd8577d29212bb0142a9a68dda7f}{Get\_eps\_thresh}}()\{\ \textcolor{keywordflow}{return}\ eps\_thresh;\ \}}
+\DoxyCodeLine{00170\ }
+\DoxyCodeLine{00171\ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{struct_o_d_e__solver___l_a_1_1_o_d_e__solver__matrix}{ODE\_solver\_matrix}}\&\ \mbox{\hyperlink{class_msc__representation_a0711274a66ce65a75b8d4b9e54d28cd7}{Get\_Msc}}()\ \{\ \textcolor{keywordflow}{return}\ Msc\_sparse;\ \}}
+\DoxyCodeLine{00172\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{class_msc__representation_a0711274a66ce65a75b8d4b9e54d28cd7}{Get\_Msc}}(vector<vector<double>\ >\ \&\mbox{\hyperlink{class_msc__representation_a5fce9ec2477618940196edff6313df4a}{Msc}});\ \ \ \textcolor{comment}{//\ copy\ into\ standard\ full\ matrix\ [usually\ slower]}}
+\DoxyCodeLine{00173\ }
+\DoxyCodeLine{00174\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{class_msc__representation_a6ae101cb82f81e81ab5d5f6acd076cb3}{update\_moments}}(\textcolor{keyword}{const}\ vector<double>\ \&xearr,\ \textcolor{keywordtype}{int}\ maxMom=0,\ \textcolor{keywordtype}{bool}\ stimMom=0,\ \textcolor{keywordtype}{double}\ Te\_Tg=0.0);}
+\DoxyCodeLine{00175\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_msc__representation_a57c4d7c146e4ce6df716667169b1cd17}{Get\_Sigmak}}(\textcolor{keywordtype}{int}\ k,\ \textcolor{keywordtype}{int}\ i);}
+\DoxyCodeLine{00176\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_msc__representation_a58c7bdbef5ec86a9b75369dc6b32cd7b}{Get\_Sigma0}}(\textcolor{keywordtype}{int}\ i)\{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{class_msc__representation_a57c4d7c146e4ce6df716667169b1cd17}{Get\_Sigmak}}(0,\ i);\ \}}
+\DoxyCodeLine{00177\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_msc__representation_a3db79d718502a9dafd90b27672392b77}{Get\_Sigma1}}(\textcolor{keywordtype}{int}\ i)\{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{class_msc__representation_a57c4d7c146e4ce6df716667169b1cd17}{Get\_Sigmak}}(1,\ i);\ \}}
+\DoxyCodeLine{00178\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_msc__representation_a53f650d62256afb857e7ea7281b4d396}{Get\_Sigma2}}(\textcolor{keywordtype}{int}\ i)\{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{class_msc__representation_a57c4d7c146e4ce6df716667169b1cd17}{Get\_Sigmak}}(2,\ i);\ \}}
+\DoxyCodeLine{00179\ \};}
+\DoxyCodeLine{00180\ }
+\DoxyCodeLine{00181\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00182\ \textcolor{comment}{//}}
+\DoxyCodeLine{00183\ \textcolor{comment}{//\ Scattering\ matrix\ representation\ class\ for\ multiple\ values\ of\ Theta}}
+\DoxyCodeLine{00184\ \textcolor{comment}{//}}
+\DoxyCodeLine{00185\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00186\ \textcolor{keyword}{class\ }\mbox{\hyperlink{class_msc__representation___te}{Msc\_representation\_Te}}\ :\ \mbox{\hyperlink{class_msc__representation}{Msc\_representation}}}
+\DoxyCodeLine{00187\ \{}
+\DoxyCodeLine{00188\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00189\ }
+\DoxyCodeLine{00190\ \ \ \ \ \textcolor{keywordtype}{int}\ npx;}
+\DoxyCodeLine{00191\ \ \ \ \ \textcolor{keywordtype}{int}\ logdens\_The,\ npThe;}
+\DoxyCodeLine{00192\ \ \ \ \ \textcolor{keywordtype}{double}\ The\_min,\ The\_max,\ The\_curr;}
+\DoxyCodeLine{00193\ \ \ \ \ \textcolor{keywordtype}{double}\ eps\_interpol;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ The\ threshold\ that\ decides\ about\ interpolation}}
+\DoxyCodeLine{00194\ }
+\DoxyCodeLine{00195\ \ \ \ \ vector<double>\ The\_arr;}
+\DoxyCodeLine{00196\ \ \ \ \ vector<vector<double>\ >\ Msc\_full;}
+\DoxyCodeLine{00197\ \ \ \ \ \mbox{\hyperlink{struct_o_d_e__solver___l_a_1_1_o_d_e__solver__matrix}{ODE\_solver\_LA::ODE\_solver\_matrix}}\ Msc\_sparse;\ \ \ \textcolor{comment}{//\ scattering\ matrix\ in\ sparse\ matrix\ form}}
+\DoxyCodeLine{00198\ }
+\DoxyCodeLine{00199\ \ \ \ \ vector<Msc\_representation>\ Msc\_The;\ \textcolor{comment}{//\ scattering\ matrix\ data\ for\ various\ values\ of\ The}}
+\DoxyCodeLine{00200\ }
+\DoxyCodeLine{00201\ \ \ \ \ \textcolor{keywordtype}{double}\ do\_interpol(\textcolor{keywordtype}{double}\ lgx,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ *lgxa,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ *ya);}
+\DoxyCodeLine{00202\ \ \ \ \ \textcolor{keywordtype}{double}\ Msc(\textcolor{keywordtype}{int}\ i,\ \textcolor{keywordtype}{int}\ j,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ intj,\ \textcolor{keywordtype}{double}\ The);}
+\DoxyCodeLine{00203\ }
+\DoxyCodeLine{00204\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00205\ }
+\DoxyCodeLine{00206\ \ \ \ \ \textcolor{comment}{//==============================================================================================}}
+\DoxyCodeLine{00207\ \ \ \ \ \mbox{\hyperlink{class_msc__representation___te_ae22bee6bd3ffc0d90067d21f965d2c78}{\string~Msc\_representation\_Te}}()\{\};}
+\DoxyCodeLine{00208\ \ \ \ \ \mbox{\hyperlink{class_msc__representation___te_a69b50f3689379fc7caf79bd59725266b}{Msc\_representation\_Te}}()\{\ npThe=0;\ Msc\_The.resize(0);\ eps\_interpol=1.0e-\/4;\ \};}
+\DoxyCodeLine{00209\ \ \ \ \ \mbox{\hyperlink{class_msc__representation___te_a69b50f3689379fc7caf79bd59725266b}{Msc\_representation\_Te}}(\textcolor{keyword}{const}\ vector<double>\ \&xearr,}
+\DoxyCodeLine{00210\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ vector<double>\ \&Int\_wi,}
+\DoxyCodeLine{00211\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ The\_min,\ \textcolor{keywordtype}{double}\ The\_max,\ \textcolor{keywordtype}{int}\ logdens\_The,}
+\DoxyCodeLine{00212\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ eps\_thresh,\ \textcolor{keywordtype}{double}\ eps\_interpol,}
+\DoxyCodeLine{00213\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ maxMom=0,\ \textcolor{keywordtype}{bool}\ stimMom=0);}
+\DoxyCodeLine{00214\ }
+\DoxyCodeLine{00215\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{class_msc__representation___te_ade1c34bb14dce2c139390a9ae2d47a45}{init}}(\textcolor{keyword}{const}\ vector<double>\ \&xearr,}
+\DoxyCodeLine{00216\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ vector<double>\ \&Int\_wi,}
+\DoxyCodeLine{00217\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ The\_min,\ \textcolor{keywordtype}{double}\ The\_max,\ \textcolor{keywordtype}{int}\ logdens\_The,}
+\DoxyCodeLine{00218\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ eps\_thresh,\ \textcolor{keywordtype}{double}\ eps\_interpol,}
+\DoxyCodeLine{00219\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ maxMom=0,\ \textcolor{keywordtype}{bool}\ stimMom=0);}
+\DoxyCodeLine{00220\ }
+\DoxyCodeLine{00221\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{class_msc__representation___te_a6a8d191e0ab53a5fb21d7e02efbb1344}{Get\_npThe}}()\{\ \textcolor{keywordflow}{return}\ npThe;\ \}}
+\DoxyCodeLine{00222\ }
+\DoxyCodeLine{00223\ \ \ \ \ \textcolor{keywordtype}{double}\ Msc(\textcolor{keywordtype}{int}\ i,\ \textcolor{keywordtype}{int}\ j,\ \textcolor{keywordtype}{double}\ The);}
+\DoxyCodeLine{00224\ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{struct_o_d_e__solver___l_a_1_1_o_d_e__solver__matrix}{ODE\_solver\_LA::ODE\_solver\_matrix}}\&\ \mbox{\hyperlink{class_msc__representation_a0711274a66ce65a75b8d4b9e54d28cd7}{Get\_Msc}}(\textcolor{keywordtype}{double}\ The);}
+\DoxyCodeLine{00225\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{class_msc__representation_a0711274a66ce65a75b8d4b9e54d28cd7}{Get\_Msc}}(\textcolor{keywordtype}{double}\ The,\ vector<vector<double>\ >\ \&Msc);\ \ \ \textcolor{comment}{//\ copy\ into\ standard\ full\ matrix}}
+\DoxyCodeLine{00226\ \};}
+\DoxyCodeLine{00227\ }
+\DoxyCodeLine{00228\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00229\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00230\ \textcolor{comment}{//==================================================================================================}}
+
+\end{DoxyCode}

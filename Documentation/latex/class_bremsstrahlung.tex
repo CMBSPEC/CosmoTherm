@@ -1,0 +1,171 @@
+\doxysection{Bremsstrahlung Class Reference}
+\hypertarget{class_bremsstrahlung}{}\label{class_bremsstrahlung}\index{Bremsstrahlung@{Bremsstrahlung}}
+
+
+{\ttfamily \#include $<$Bremsstrahlung.\+h$>$}
+
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \mbox{\hyperlink{class_bremsstrahlung_a09c497bcffe1d61c21badf227ee8c73b}{init}} (int Zm, double Theta\+\_\+e)
+\item 
+void \mbox{\hyperlink{class_bremsstrahlung_ab9a9490bb7fa03faccb81d1ec9987e83}{reinit}} (int Zm, double Theta\+\_\+e)
+\item 
+\mbox{\hyperlink{class_bremsstrahlung_a8c7a94dc42cb6607e243af11028022db}{Bremsstrahlung}} ()
+\item 
+\mbox{\hyperlink{class_bremsstrahlung_af693f3c7d137817eab45d49df96a743b}{Bremsstrahlung}} (int Zm, double Theta\+\_\+e, int npts, double \mbox{\hyperlink{main___source__term_8cpp_ab5bbe897a0c25c58341c216a1b31fbbf}{xmin}}, double \mbox{\hyperlink{main___source__term_8cpp_a30554afc6599846bcd01cbf986d0998a}{xmax}}, double relerr, int order, int messflag)
+\item 
+\mbox{\hyperlink{class_bremsstrahlung_a09464ee59bdb968160d9a0163ec451f1}{\texorpdfstring{$\sim$}{\string~}\+Bremsstrahlung}} ()
+\item 
+double \mbox{\hyperlink{class_bremsstrahlung_a2fabcdebd88f3ab07df34ee992388842}{Get\+\_\+\+Th\+\_\+e}} ()
+\item 
+double \mbox{\hyperlink{class_bremsstrahlung_ad43f031dc93b57b5106d4253dea5b7a2}{Get\+\_\+n\+\_\+update}} ()
+\item 
+void \mbox{\hyperlink{class_bremsstrahlung_a4dcbef25783544023172bdf15d0531cb}{Set\+\_\+\+Th\+\_\+e}} (double Theta\+\_\+e)
+\item 
+void \mbox{\hyperlink{class_bremsstrahlung_aea271668807cd1ed9622beae7528efbb}{Set\+\_\+Z}} (int Z)
+\item 
+double \mbox{\hyperlink{class_bremsstrahlung_ac306e048299f899cacdc1a633abf2b35}{Gaunt\+\_\+nr\+\_\+\+Itoh}} (int Z, double xe, double Theta\+\_\+e)
+\item 
+double \mbox{\hyperlink{class_bremsstrahlung_a84af2d158fd053f16d0c2a7bcab8801b}{Gaunt\+\_\+nr\+\_\+\+Itoh\+\_\+interpol}} (int Z, double xe, double Theta\+\_\+e)
+\item 
+double \mbox{\hyperlink{class_bremsstrahlung_aab81cb9bcf7661683df6f06714b33089}{Gaunt\+\_\+nr\+\_\+\+Itoh\+\_\+interpol}} (int Z, double xe, double Theta\+\_\+e, double \texorpdfstring{$\ast$}{*}dr)
+\item 
+double \mbox{\hyperlink{class_bremsstrahlung_ac65ce00b00ef4a351f36a96e14496ad1}{Gaunt\+\_\+nr\+\_\+\+Itoh}} (double xe, double Theta\+\_\+e)
+\item 
+double \mbox{\hyperlink{class_bremsstrahlung_adee09699b14f08acc773c751071bbebf}{Gaunt\+\_\+nr\+\_\+\+Itoh\+\_\+dxe}} (double xe, double Theta\+\_\+e)
+\item 
+double \mbox{\hyperlink{class_bremsstrahlung_aeff6e6fda697d3d42a26d121342c71f6}{Gaunt\+\_\+nr\+\_\+\+Itoh\+\_\+d\+Theta\+\_\+e}} (double xe, double Theta\+\_\+e)
+\item 
+double \mbox{\hyperlink{class_bremsstrahlung_ac79c57458d4a1c509de5afc537bcdf0d}{Gaunt\+\_\+nr\+\_\+\+Itoh\+\_\+interpol}} (double xe, double Theta\+\_\+e, double \texorpdfstring{$\ast$}{*}dr)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Attributes}
+\begin{DoxyCompactItemize}
+\item 
+double \texorpdfstring{$\ast$}{*} \mbox{\hyperlink{class_bremsstrahlung_acb102038ef48e26e37c057cffb214960}{x}}
+\item 
+double \texorpdfstring{$\ast$}{*}\texorpdfstring{$\ast$}{*} \mbox{\hyperlink{class_bremsstrahlung_a20077894e7a4e63c7ef5e90cac040415}{g}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{class_bremsstrahlung_a8c7a94dc42cb6607e243af11028022db}\label{class_bremsstrahlung_a8c7a94dc42cb6607e243af11028022db} 
+\index{Bremsstrahlung@{Bremsstrahlung}!Bremsstrahlung@{Bremsstrahlung}}
+\index{Bremsstrahlung@{Bremsstrahlung}!Bremsstrahlung@{Bremsstrahlung}}
+\doxysubsubsection{\texorpdfstring{Bremsstrahlung()}{Bremsstrahlung()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily Bremsstrahlung\+::\+Bremsstrahlung (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+\Hypertarget{class_bremsstrahlung_af693f3c7d137817eab45d49df96a743b}\label{class_bremsstrahlung_af693f3c7d137817eab45d49df96a743b} 
+\index{Bremsstrahlung@{Bremsstrahlung}!Bremsstrahlung@{Bremsstrahlung}}
+\index{Bremsstrahlung@{Bremsstrahlung}!Bremsstrahlung@{Bremsstrahlung}}
+\doxysubsubsection{\texorpdfstring{Bremsstrahlung()}{Bremsstrahlung()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily Bremsstrahlung\+::\+Bremsstrahlung (\begin{DoxyParamCaption}\item[{int}]{Zm,  }\item[{double}]{Theta\+\_\+e,  }\item[{int}]{npts,  }\item[{double}]{xmin,  }\item[{double}]{xmax,  }\item[{double}]{relerr,  }\item[{int}]{order,  }\item[{int}]{messflag }\end{DoxyParamCaption})}
+
+\Hypertarget{class_bremsstrahlung_a09464ee59bdb968160d9a0163ec451f1}\label{class_bremsstrahlung_a09464ee59bdb968160d9a0163ec451f1} 
+\index{Bremsstrahlung@{Bremsstrahlung}!````~Bremsstrahlung@{\texorpdfstring{$\sim$}{\string~}Bremsstrahlung}}
+\index{````~Bremsstrahlung@{\texorpdfstring{$\sim$}{\string~}Bremsstrahlung}!Bremsstrahlung@{Bremsstrahlung}}
+\doxysubsubsection{\texorpdfstring{\texorpdfstring{$\sim$}{\string~}Bremsstrahlung()}{\string~Bremsstrahlung()}}
+{\footnotesize\ttfamily Bremsstrahlung\+::\texorpdfstring{$\sim$}{\string~}\+Bremsstrahlung (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+
+
+\doxysubsection{Member Function Documentation}
+\Hypertarget{class_bremsstrahlung_ac65ce00b00ef4a351f36a96e14496ad1}\label{class_bremsstrahlung_ac65ce00b00ef4a351f36a96e14496ad1} 
+\index{Bremsstrahlung@{Bremsstrahlung}!Gaunt\_nr\_Itoh@{Gaunt\_nr\_Itoh}}
+\index{Gaunt\_nr\_Itoh@{Gaunt\_nr\_Itoh}!Bremsstrahlung@{Bremsstrahlung}}
+\doxysubsubsection{\texorpdfstring{Gaunt\_nr\_Itoh()}{Gaunt\_nr\_Itoh()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily double Bremsstrahlung\+::\+Gaunt\+\_\+nr\+\_\+\+Itoh (\begin{DoxyParamCaption}\item[{double}]{xe,  }\item[{double}]{Theta\+\_\+e }\end{DoxyParamCaption})}
+
+\Hypertarget{class_bremsstrahlung_ac306e048299f899cacdc1a633abf2b35}\label{class_bremsstrahlung_ac306e048299f899cacdc1a633abf2b35} 
+\index{Bremsstrahlung@{Bremsstrahlung}!Gaunt\_nr\_Itoh@{Gaunt\_nr\_Itoh}}
+\index{Gaunt\_nr\_Itoh@{Gaunt\_nr\_Itoh}!Bremsstrahlung@{Bremsstrahlung}}
+\doxysubsubsection{\texorpdfstring{Gaunt\_nr\_Itoh()}{Gaunt\_nr\_Itoh()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily double Bremsstrahlung\+::\+Gaunt\+\_\+nr\+\_\+\+Itoh (\begin{DoxyParamCaption}\item[{int}]{Z,  }\item[{double}]{xe,  }\item[{double}]{Theta\+\_\+e }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_bremsstrahlung_aeff6e6fda697d3d42a26d121342c71f6}\label{class_bremsstrahlung_aeff6e6fda697d3d42a26d121342c71f6} 
+\index{Bremsstrahlung@{Bremsstrahlung}!Gaunt\_nr\_Itoh\_dTheta\_e@{Gaunt\_nr\_Itoh\_dTheta\_e}}
+\index{Gaunt\_nr\_Itoh\_dTheta\_e@{Gaunt\_nr\_Itoh\_dTheta\_e}!Bremsstrahlung@{Bremsstrahlung}}
+\doxysubsubsection{\texorpdfstring{Gaunt\_nr\_Itoh\_dTheta\_e()}{Gaunt\_nr\_Itoh\_dTheta\_e()}}
+{\footnotesize\ttfamily double Bremsstrahlung\+::\+Gaunt\+\_\+nr\+\_\+\+Itoh\+\_\+d\+Theta\+\_\+e (\begin{DoxyParamCaption}\item[{double}]{xe,  }\item[{double}]{Theta\+\_\+e }\end{DoxyParamCaption})}
+
+\Hypertarget{class_bremsstrahlung_adee09699b14f08acc773c751071bbebf}\label{class_bremsstrahlung_adee09699b14f08acc773c751071bbebf} 
+\index{Bremsstrahlung@{Bremsstrahlung}!Gaunt\_nr\_Itoh\_dxe@{Gaunt\_nr\_Itoh\_dxe}}
+\index{Gaunt\_nr\_Itoh\_dxe@{Gaunt\_nr\_Itoh\_dxe}!Bremsstrahlung@{Bremsstrahlung}}
+\doxysubsubsection{\texorpdfstring{Gaunt\_nr\_Itoh\_dxe()}{Gaunt\_nr\_Itoh\_dxe()}}
+{\footnotesize\ttfamily double Bremsstrahlung\+::\+Gaunt\+\_\+nr\+\_\+\+Itoh\+\_\+dxe (\begin{DoxyParamCaption}\item[{double}]{xe,  }\item[{double}]{Theta\+\_\+e }\end{DoxyParamCaption})}
+
+\Hypertarget{class_bremsstrahlung_ac79c57458d4a1c509de5afc537bcdf0d}\label{class_bremsstrahlung_ac79c57458d4a1c509de5afc537bcdf0d} 
+\index{Bremsstrahlung@{Bremsstrahlung}!Gaunt\_nr\_Itoh\_interpol@{Gaunt\_nr\_Itoh\_interpol}}
+\index{Gaunt\_nr\_Itoh\_interpol@{Gaunt\_nr\_Itoh\_interpol}!Bremsstrahlung@{Bremsstrahlung}}
+\doxysubsubsection{\texorpdfstring{Gaunt\_nr\_Itoh\_interpol()}{Gaunt\_nr\_Itoh\_interpol()}\hspace{0.1cm}{\footnotesize\ttfamily [1/3]}}
+{\footnotesize\ttfamily double Bremsstrahlung\+::\+Gaunt\+\_\+nr\+\_\+\+Itoh\+\_\+interpol (\begin{DoxyParamCaption}\item[{double}]{xe,  }\item[{double}]{Theta\+\_\+e,  }\item[{double \texorpdfstring{$\ast$}{*}}]{dr }\end{DoxyParamCaption})}
+
+\Hypertarget{class_bremsstrahlung_a84af2d158fd053f16d0c2a7bcab8801b}\label{class_bremsstrahlung_a84af2d158fd053f16d0c2a7bcab8801b} 
+\index{Bremsstrahlung@{Bremsstrahlung}!Gaunt\_nr\_Itoh\_interpol@{Gaunt\_nr\_Itoh\_interpol}}
+\index{Gaunt\_nr\_Itoh\_interpol@{Gaunt\_nr\_Itoh\_interpol}!Bremsstrahlung@{Bremsstrahlung}}
+\doxysubsubsection{\texorpdfstring{Gaunt\_nr\_Itoh\_interpol()}{Gaunt\_nr\_Itoh\_interpol()}\hspace{0.1cm}{\footnotesize\ttfamily [2/3]}}
+{\footnotesize\ttfamily double Bremsstrahlung\+::\+Gaunt\+\_\+nr\+\_\+\+Itoh\+\_\+interpol (\begin{DoxyParamCaption}\item[{int}]{Z,  }\item[{double}]{xe,  }\item[{double}]{Theta\+\_\+e }\end{DoxyParamCaption})}
+
+\Hypertarget{class_bremsstrahlung_aab81cb9bcf7661683df6f06714b33089}\label{class_bremsstrahlung_aab81cb9bcf7661683df6f06714b33089} 
+\index{Bremsstrahlung@{Bremsstrahlung}!Gaunt\_nr\_Itoh\_interpol@{Gaunt\_nr\_Itoh\_interpol}}
+\index{Gaunt\_nr\_Itoh\_interpol@{Gaunt\_nr\_Itoh\_interpol}!Bremsstrahlung@{Bremsstrahlung}}
+\doxysubsubsection{\texorpdfstring{Gaunt\_nr\_Itoh\_interpol()}{Gaunt\_nr\_Itoh\_interpol()}\hspace{0.1cm}{\footnotesize\ttfamily [3/3]}}
+{\footnotesize\ttfamily double Bremsstrahlung\+::\+Gaunt\+\_\+nr\+\_\+\+Itoh\+\_\+interpol (\begin{DoxyParamCaption}\item[{int}]{Z,  }\item[{double}]{xe,  }\item[{double}]{Theta\+\_\+e,  }\item[{double \texorpdfstring{$\ast$}{*}}]{dr }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_bremsstrahlung_ad43f031dc93b57b5106d4253dea5b7a2}\label{class_bremsstrahlung_ad43f031dc93b57b5106d4253dea5b7a2} 
+\index{Bremsstrahlung@{Bremsstrahlung}!Get\_n\_update@{Get\_n\_update}}
+\index{Get\_n\_update@{Get\_n\_update}!Bremsstrahlung@{Bremsstrahlung}}
+\doxysubsubsection{\texorpdfstring{Get\_n\_update()}{Get\_n\_update()}}
+{\footnotesize\ttfamily double Bremsstrahlung\+::\+Get\+\_\+n\+\_\+update (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_bremsstrahlung_a2fabcdebd88f3ab07df34ee992388842}\label{class_bremsstrahlung_a2fabcdebd88f3ab07df34ee992388842} 
+\index{Bremsstrahlung@{Bremsstrahlung}!Get\_Th\_e@{Get\_Th\_e}}
+\index{Get\_Th\_e@{Get\_Th\_e}!Bremsstrahlung@{Bremsstrahlung}}
+\doxysubsubsection{\texorpdfstring{Get\_Th\_e()}{Get\_Th\_e()}}
+{\footnotesize\ttfamily double Bremsstrahlung\+::\+Get\+\_\+\+Th\+\_\+e (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_bremsstrahlung_a09c497bcffe1d61c21badf227ee8c73b}\label{class_bremsstrahlung_a09c497bcffe1d61c21badf227ee8c73b} 
+\index{Bremsstrahlung@{Bremsstrahlung}!init@{init}}
+\index{init@{init}!Bremsstrahlung@{Bremsstrahlung}}
+\doxysubsubsection{\texorpdfstring{init()}{init()}}
+{\footnotesize\ttfamily void Bremsstrahlung\+::init (\begin{DoxyParamCaption}\item[{int}]{Zm,  }\item[{double}]{Theta\+\_\+e }\end{DoxyParamCaption})}
+
+\Hypertarget{class_bremsstrahlung_ab9a9490bb7fa03faccb81d1ec9987e83}\label{class_bremsstrahlung_ab9a9490bb7fa03faccb81d1ec9987e83} 
+\index{Bremsstrahlung@{Bremsstrahlung}!reinit@{reinit}}
+\index{reinit@{reinit}!Bremsstrahlung@{Bremsstrahlung}}
+\doxysubsubsection{\texorpdfstring{reinit()}{reinit()}}
+{\footnotesize\ttfamily void Bremsstrahlung\+::reinit (\begin{DoxyParamCaption}\item[{int}]{Zm,  }\item[{double}]{Theta\+\_\+e }\end{DoxyParamCaption})}
+
+\Hypertarget{class_bremsstrahlung_a4dcbef25783544023172bdf15d0531cb}\label{class_bremsstrahlung_a4dcbef25783544023172bdf15d0531cb} 
+\index{Bremsstrahlung@{Bremsstrahlung}!Set\_Th\_e@{Set\_Th\_e}}
+\index{Set\_Th\_e@{Set\_Th\_e}!Bremsstrahlung@{Bremsstrahlung}}
+\doxysubsubsection{\texorpdfstring{Set\_Th\_e()}{Set\_Th\_e()}}
+{\footnotesize\ttfamily void Bremsstrahlung\+::\+Set\+\_\+\+Th\+\_\+e (\begin{DoxyParamCaption}\item[{double}]{Theta\+\_\+e }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_bremsstrahlung_aea271668807cd1ed9622beae7528efbb}\label{class_bremsstrahlung_aea271668807cd1ed9622beae7528efbb} 
+\index{Bremsstrahlung@{Bremsstrahlung}!Set\_Z@{Set\_Z}}
+\index{Set\_Z@{Set\_Z}!Bremsstrahlung@{Bremsstrahlung}}
+\doxysubsubsection{\texorpdfstring{Set\_Z()}{Set\_Z()}}
+{\footnotesize\ttfamily void Bremsstrahlung\+::\+Set\+\_\+Z (\begin{DoxyParamCaption}\item[{int}]{Z }\end{DoxyParamCaption})}
+
+
+
+\doxysubsection{Member Data Documentation}
+\Hypertarget{class_bremsstrahlung_a20077894e7a4e63c7ef5e90cac040415}\label{class_bremsstrahlung_a20077894e7a4e63c7ef5e90cac040415} 
+\index{Bremsstrahlung@{Bremsstrahlung}!g@{g}}
+\index{g@{g}!Bremsstrahlung@{Bremsstrahlung}}
+\doxysubsubsection{\texorpdfstring{g}{g}}
+{\footnotesize\ttfamily double \texorpdfstring{$\ast$}{*}\texorpdfstring{$\ast$}{*} Bremsstrahlung\+::g}
+
+\Hypertarget{class_bremsstrahlung_acb102038ef48e26e37c057cffb214960}\label{class_bremsstrahlung_acb102038ef48e26e37c057cffb214960} 
+\index{Bremsstrahlung@{Bremsstrahlung}!x@{x}}
+\index{x@{x}!Bremsstrahlung@{Bremsstrahlung}}
+\doxysubsubsection{\texorpdfstring{x}{x}}
+{\footnotesize\ttfamily double\texorpdfstring{$\ast$}{*} Bremsstrahlung\+::x}
+
+
+
+The documentation for this class was generated from the following files\+:\begin{DoxyCompactItemize}
+\item 
+Tools/\+Bremsstrahlung/\mbox{\hyperlink{_bremsstrahlung_8h}{Bremsstrahlung.\+h}}\item 
+Tools/\+Bremsstrahlung/\mbox{\hyperlink{_bremsstrahlung_8cpp}{Bremsstrahlung.\+cpp}}\end{DoxyCompactItemize}

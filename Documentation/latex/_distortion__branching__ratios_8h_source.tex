@@ -1,0 +1,168 @@
+\doxysection{Distortion\+\_\+branching\+\_\+ratios.\+h}
+\hypertarget{_distortion__branching__ratios_8h_source}{}\label{_distortion__branching__ratios_8h_source}\index{Anisotropy\_Module/k-\/windows/Distortion\_branching\_ratios.h@{Anisotropy\_Module/k-\/windows/Distortion\_branching\_ratios.h}}
+\mbox{\hyperlink{_distortion__branching__ratios_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//}}
+\DoxyCodeLine{00003\ \textcolor{comment}{//\ Computation\ of\ various\ distortion\ energy\ branching\ ratios.\ This\ is\ based\ on}}
+\DoxyCodeLine{00004\ \textcolor{comment}{//\ http://arxiv.org/abs/1603.02496\ and\ http://arxiv.org/abs/1306.5751}}
+\DoxyCodeLine{00005\ \textcolor{comment}{//}}
+\DoxyCodeLine{00006\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00007\ \textcolor{comment}{//}}
+\DoxyCodeLine{00008\ \textcolor{comment}{//\ Author:\ Jens\ Chluba}}
+\DoxyCodeLine{00009\ \textcolor{comment}{//\ first\ implementation:\ July\ 2023}}
+\DoxyCodeLine{00010\ \textcolor{comment}{//\ last\ modification\ \ \ :\ July\ 2023}}
+\DoxyCodeLine{00011\ \textcolor{comment}{//}}
+\DoxyCodeLine{00012\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00013\ \textcolor{preprocessor}{\#ifndef\ DISTORTION\_BRANCHING\_RATIOS\_H}}
+\DoxyCodeLine{00014\ \textcolor{preprocessor}{\#define\ DISTORTION\_BRANCHING\_RATIOS\_H}}
+\DoxyCodeLine{00015\ }
+\DoxyCodeLine{00016\ \textcolor{preprocessor}{\#include\ <string>}}
+\DoxyCodeLine{00017\ \textcolor{preprocessor}{\#include\ <vector>}}
+\DoxyCodeLine{00018\ }
+\DoxyCodeLine{00019\ \textcolor{keyword}{using\ namespace\ }std;}
+\DoxyCodeLine{00020\ }
+\DoxyCodeLine{00021\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00022\ \textcolor{comment}{//\ classes\ for\ energy\ branching\ ratios}}
+\DoxyCodeLine{00023\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00024\ \textcolor{keyword}{class\ }\mbox{\hyperlink{class_j_x__functions__base}{JX\_functions\_base}}}
+\DoxyCodeLine{00025\ \{}
+\DoxyCodeLine{00026\ \textcolor{keyword}{protected}:}
+\DoxyCodeLine{00027\ \ \ \ \ }
+\DoxyCodeLine{00028\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_j_x__functions__base_a3b0ca51c3da1569d5d1703b083e1ff36}{z\_yl}},\ \mbox{\hyperlink{class_j_x__functions__base_a1f409368cb6621d93bb1f954368290f0}{z\_yu}};}
+\DoxyCodeLine{00029\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_j_x__functions__base_a3a21eab8fb8bbffee0d54259e23110df}{z\_ml}},\ \mbox{\hyperlink{class_j_x__functions__base_a21c2f22b28f6b33ad77fc7dbf010c31b}{z\_mu}};}
+\DoxyCodeLine{00030\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_j_x__functions__base_ad80e992832427216d13f08c4be06fa85}{z\_Tl}},\ \mbox{\hyperlink{class_j_x__functions__base_a52f633aa6372008d04af1e246169cccd}{z\_Tu}};}
+\DoxyCodeLine{00031\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_j_x__functions__base_a1808b3b00affa8ad1a7af10539542531}{z\_dc}};}
+\DoxyCodeLine{00032\ \ \ \ \ }
+\DoxyCodeLine{00033\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00034\ \ \ \ \ }
+\DoxyCodeLine{00035\ \ \ \ \ \mbox{\hyperlink{class_j_x__functions__base_a256a60f11c65c78ebca7ece074196994}{JX\_functions\_base}}()\{\ \mbox{\hyperlink{class_j_x__functions__base_a1808b3b00affa8ad1a7af10539542531}{z\_dc}}=1.98e+6;\ \};}
+\DoxyCodeLine{00036\ \ \ \ \ \mbox{\hyperlink{class_j_x__functions__base_ac4932610845c914b1d163080547244f3}{\string~JX\_functions\_base}}()\{\};}
+\DoxyCodeLine{00037\ \ \ \ \ }
+\DoxyCodeLine{00038\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_j_x__functions__base_a62e0117afbbe1c50cd8ac3e2ca64bb12}{J\_bb}}(\textcolor{keywordtype}{double}\ z)\{\ \textcolor{keywordflow}{return}\ exp(-\/pow(z/\mbox{\hyperlink{class_j_x__functions__base_a1808b3b00affa8ad1a7af10539542531}{z\_dc}},\ 2.5));\ \};}
+\DoxyCodeLine{00039\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_j_x__functions__base_a01aac714333cbb1bb74592b3ee85bbeb}{Get\_z\_bb}}()\{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{class_j_x__functions__base_a1808b3b00affa8ad1a7af10539542531}{z\_dc}};\ \}\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ thermalization\ redshift}}
+\DoxyCodeLine{00040\ \ \ \ \ }
+\DoxyCodeLine{00041\ \ \ \ \ vector<double>\ \mbox{\hyperlink{class_j_x__functions__base_a8d919d7424ad891a7f43fd5e16fc599d}{Get\_y\_range}}\ ()\{\ \textcolor{keywordflow}{return}\ \{\mbox{\hyperlink{class_j_x__functions__base_a3b0ca51c3da1569d5d1703b083e1ff36}{z\_yl}},\ \mbox{\hyperlink{class_j_x__functions__base_a1f409368cb6621d93bb1f954368290f0}{z\_yu}}\};\ \}\ \ \textcolor{comment}{//\ integration\ range\ for\ y-\/era}}
+\DoxyCodeLine{00042\ \ \ \ \ vector<double>\ \mbox{\hyperlink{class_j_x__functions__base_aef09ce684882cc67ff6a3851e0903417}{Get\_mu\_range}}()\{\ \textcolor{keywordflow}{return}\ \{\mbox{\hyperlink{class_j_x__functions__base_a3a21eab8fb8bbffee0d54259e23110df}{z\_ml}},\ \mbox{\hyperlink{class_j_x__functions__base_a21c2f22b28f6b33ad77fc7dbf010c31b}{z\_mu}}\};\ \}\ \ \textcolor{comment}{//\ integration\ range\ for\ mu-\/era}}
+\DoxyCodeLine{00043\ \ \ \ \ vector<double>\ \mbox{\hyperlink{class_j_x__functions__base_aee07be3d40ab006d8c96303f65233953}{Get\_T\_range}}\ ()\{\ \textcolor{keywordflow}{return}\ \{\mbox{\hyperlink{class_j_x__functions__base_ad80e992832427216d13f08c4be06fa85}{z\_Tl}},\ \mbox{\hyperlink{class_j_x__functions__base_a52f633aa6372008d04af1e246169cccd}{z\_Tu}}\};\ \}\ \ \textcolor{comment}{//\ integration\ range\ for\ T-\/era}}
+\DoxyCodeLine{00044\ \};}
+\DoxyCodeLine{00045\ }
+\DoxyCodeLine{00046\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00047\ \textcolor{keyword}{class\ }\mbox{\hyperlink{class_j_x__functions___method___a}{JX\_functions\_Method\_A}}\ :\ \textcolor{keyword}{public}\ \mbox{\hyperlink{class_j_x__functions__base}{JX\_functions\_base}}}
+\DoxyCodeLine{00048\ \{}
+\DoxyCodeLine{00049\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00050\ \ \ \ \ }
+\DoxyCodeLine{00051\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00052\ \ \ \ \ }
+\DoxyCodeLine{00053\ \ \ \ \ \mbox{\hyperlink{class_j_x__functions___method___a_ae2228c269f477efc14a38b645493573b}{JX\_functions\_Method\_A}}()\ :\ \mbox{\hyperlink{class_j_x__functions__base}{JX\_functions\_base}}()}
+\DoxyCodeLine{00054\ \ \ \ \ \{}
+\DoxyCodeLine{00055\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{class_j_x__functions__base_a3b0ca51c3da1569d5d1703b083e1ff36}{z\_yl}}=1.0e+3;\ \mbox{\hyperlink{class_j_x__functions__base_a1f409368cb6621d93bb1f954368290f0}{z\_yu}}=5.0e+4;}
+\DoxyCodeLine{00056\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{class_j_x__functions__base_a3a21eab8fb8bbffee0d54259e23110df}{z\_ml}}=\mbox{\hyperlink{class_j_x__functions__base_a1f409368cb6621d93bb1f954368290f0}{z\_yu}};\ \mbox{\hyperlink{class_j_x__functions__base_a21c2f22b28f6b33ad77fc7dbf010c31b}{z\_mu}}=\mbox{\hyperlink{class_j_x__functions__base_a1808b3b00affa8ad1a7af10539542531}{z\_dc}};}
+\DoxyCodeLine{00057\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{class_j_x__functions__base_ad80e992832427216d13f08c4be06fa85}{z\_Tl}}=\mbox{\hyperlink{class_j_x__functions__base_a1808b3b00affa8ad1a7af10539542531}{z\_dc}};\ \mbox{\hyperlink{class_j_x__functions__base_a52f633aa6372008d04af1e246169cccd}{z\_Tu}}=1.0e+12;}
+\DoxyCodeLine{00058\ \ \ \ \ \}}
+\DoxyCodeLine{00059\ \ \ \ \ }
+\DoxyCodeLine{00060\ \ \ \ \ \mbox{\hyperlink{class_j_x__functions___method___a_af3fe0a0f974ce647822d37fe876b9930}{\string~JX\_functions\_Method\_A}}()\{\};}
+\DoxyCodeLine{00061\ \ \ \ \ }
+\DoxyCodeLine{00062\ \ \ \ \ \textcolor{comment}{//\ simple\ step\ functions}}
+\DoxyCodeLine{00063\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_j_x__functions___method___a_a9e5b42c9441f30dc9016f821ee93cc42}{Jy\_func}}\ (\textcolor{keywordtype}{double}\ z)\{\ \textcolor{keywordflow}{return}\ ((z>=\mbox{\hyperlink{class_j_x__functions__base_a3b0ca51c3da1569d5d1703b083e1ff36}{z\_yl}}\ \&\&\ z<=\mbox{\hyperlink{class_j_x__functions__base_a1f409368cb6621d93bb1f954368290f0}{z\_yu}})\ ?\ 1.0\ :\ 0.0);\ \};}
+\DoxyCodeLine{00064\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_j_x__functions___method___a_a690dadb5feff0acb7155f3b910951097}{Jmu\_func}}(\textcolor{keywordtype}{double}\ z)\{\ \textcolor{keywordflow}{return}\ ((z>=\mbox{\hyperlink{class_j_x__functions__base_a3a21eab8fb8bbffee0d54259e23110df}{z\_ml}}\ \&\&\ z<=\mbox{\hyperlink{class_j_x__functions__base_a21c2f22b28f6b33ad77fc7dbf010c31b}{z\_mu}})\ ?\ 1.0\ :\ 0.0);\ \};}
+\DoxyCodeLine{00065\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_j_x__functions___method___a_a4606e26f3cf78cd42a11634e957b4e06}{JT\_func}}\ (\textcolor{keywordtype}{double}\ z)\{\ \textcolor{keywordflow}{return}\ (\ z>=\mbox{\hyperlink{class_j_x__functions__base_ad80e992832427216d13f08c4be06fa85}{z\_Tl}}\ \ \ \ \ \ \ \ \ \ \ \ \ ?\ 1.0\ :\ 0.0);\ \};}
+\DoxyCodeLine{00066\ \ \ \ \ }
+\DoxyCodeLine{00067\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{class_j_x__functions___method___a_a6fb6a6e7d295306a92fdd4b3e873b248}{output\_JX}}(\textcolor{keywordtype}{string}\ fname,\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{main___source__term_8cpp_ac2eda98bb6d7e89cc3239973db2800cf}{nz}}=100);}
+\DoxyCodeLine{00068\ \};}
+\DoxyCodeLine{00069\ }
+\DoxyCodeLine{00070\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00071\ \textcolor{keyword}{class\ }\mbox{\hyperlink{class_j_x__functions___method___b}{JX\_functions\_Method\_B}}\ :\ \textcolor{keyword}{public}\ \mbox{\hyperlink{class_j_x__functions__base}{JX\_functions\_base}}}
+\DoxyCodeLine{00072\ \{}
+\DoxyCodeLine{00073\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00074\ \ \ \ \ }
+\DoxyCodeLine{00075\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00076\ \ \ \ \ }
+\DoxyCodeLine{00077\ \ \ \ \ \mbox{\hyperlink{class_j_x__functions___method___b_a3461cd989b81dd9a588f4f7bd3aa3620}{JX\_functions\_Method\_B}}()\ :\ \mbox{\hyperlink{class_j_x__functions__base}{JX\_functions\_base}}()}
+\DoxyCodeLine{00078\ \ \ \ \ \{}
+\DoxyCodeLine{00079\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{class_j_x__functions__base_a3b0ca51c3da1569d5d1703b083e1ff36}{z\_yl}}=1.0e+3;\ \mbox{\hyperlink{class_j_x__functions__base_a1f409368cb6621d93bb1f954368290f0}{z\_yu}}=5.0e+4;}
+\DoxyCodeLine{00080\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{class_j_x__functions__base_a3a21eab8fb8bbffee0d54259e23110df}{z\_ml}}=\mbox{\hyperlink{class_j_x__functions__base_a1f409368cb6621d93bb1f954368290f0}{z\_yu}};\ \mbox{\hyperlink{class_j_x__functions__base_a21c2f22b28f6b33ad77fc7dbf010c31b}{z\_mu}}=1.0e+7;}
+\DoxyCodeLine{00081\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{class_j_x__functions__base_ad80e992832427216d13f08c4be06fa85}{z\_Tl}}=\mbox{\hyperlink{class_j_x__functions__base_a1f409368cb6621d93bb1f954368290f0}{z\_yu}};\ \mbox{\hyperlink{class_j_x__functions__base_a52f633aa6372008d04af1e246169cccd}{z\_Tu}}=1.0e+12;}
+\DoxyCodeLine{00082\ \ \ \ \ \}}
+\DoxyCodeLine{00083\ \ \ \ \ }
+\DoxyCodeLine{00084\ \ \ \ \ \mbox{\hyperlink{class_j_x__functions___method___b_aff280139388a9b3fda125e172f65081b}{\string~JX\_functions\_Method\_B}}()\{\};}
+\DoxyCodeLine{00085\ \ \ \ \ }
+\DoxyCodeLine{00086\ \ \ \ \ \textcolor{comment}{//\ simple\ step\ functions\ +\ smooth\ transition\ between\ mu\ -\/\ T\ era}}
+\DoxyCodeLine{00087\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_j_x__functions___method___b_ad476b28a40236ad497cb61374799be6c}{Jy\_func}}\ (\textcolor{keywordtype}{double}\ z)\{\ \textcolor{keywordflow}{return}\ ((z>=\mbox{\hyperlink{class_j_x__functions__base_a3b0ca51c3da1569d5d1703b083e1ff36}{z\_yl}}\ \&\&\ z<=\mbox{\hyperlink{class_j_x__functions__base_a1f409368cb6621d93bb1f954368290f0}{z\_yu}})\ ?\ 1.0\ :\ 0.0);\ \};}
+\DoxyCodeLine{00088\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_j_x__functions___method___b_ab329eafb70b61173f203eb70f7b83905}{Jmu\_func}}(\textcolor{keywordtype}{double}\ z)\{\ \textcolor{keywordflow}{return}\ \ (z>=\mbox{\hyperlink{class_j_x__functions__base_a3a21eab8fb8bbffee0d54259e23110df}{z\_ml}}\ ?\ \mbox{\hyperlink{class_j_x__functions__base_a62e0117afbbe1c50cd8ac3e2ca64bb12}{J\_bb}}(z)\ :\ 0.0);\ \};}
+\DoxyCodeLine{00089\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_j_x__functions___method___b_a183fac04f2760d07054e725697354ae4}{JT\_func}}\ (\textcolor{keywordtype}{double}\ z)\{\ \textcolor{keywordflow}{return}\ \ (z>=\mbox{\hyperlink{class_j_x__functions__base_a3a21eab8fb8bbffee0d54259e23110df}{z\_ml}}\ ?\ 1.0-\/\mbox{\hyperlink{class_j_x__functions__base_a62e0117afbbe1c50cd8ac3e2ca64bb12}{J\_bb}}(z)\ :\ 0.0);\ \};}
+\DoxyCodeLine{00090\ \ \ \ \ }
+\DoxyCodeLine{00091\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{class_j_x__functions___method___b_aaa551e53b75a2ab9fa83ec17fa230281}{output\_JX}}(\textcolor{keywordtype}{string}\ fname,\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{main___source__term_8cpp_ac2eda98bb6d7e89cc3239973db2800cf}{nz}}=100);}
+\DoxyCodeLine{00092\ \};}
+\DoxyCodeLine{00093\ }
+\DoxyCodeLine{00094\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00095\ \textcolor{keyword}{class\ }\mbox{\hyperlink{class_j_x__functions___method___c}{JX\_functions\_Method\_C}}\ :\ \textcolor{keyword}{public}\ \mbox{\hyperlink{class_j_x__functions__base}{JX\_functions\_base}}}
+\DoxyCodeLine{00096\ \{}
+\DoxyCodeLine{00097\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00098\ \ \ \ \ }
+\DoxyCodeLine{00099\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00100\ \ \ \ \ }
+\DoxyCodeLine{00101\ \ \ \ \ \mbox{\hyperlink{class_j_x__functions___method___c_adfcbd7fc190e98ec116c801a171e5f51}{JX\_functions\_Method\_C}}()\ :\ \mbox{\hyperlink{class_j_x__functions__base}{JX\_functions\_base}}()}
+\DoxyCodeLine{00102\ \ \ \ \ \{}
+\DoxyCodeLine{00103\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{class_j_x__functions__base_a3b0ca51c3da1569d5d1703b083e1ff36}{z\_yl}}=1.0e+3;\ \mbox{\hyperlink{class_j_x__functions__base_a1f409368cb6621d93bb1f954368290f0}{z\_yu}}=1.0e+6;}
+\DoxyCodeLine{00104\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{class_j_x__functions__base_a3a21eab8fb8bbffee0d54259e23110df}{z\_ml}}=1.0e+3;\ \mbox{\hyperlink{class_j_x__functions__base_a21c2f22b28f6b33ad77fc7dbf010c31b}{z\_mu}}=1.0e+7;}
+\DoxyCodeLine{00105\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{class_j_x__functions__base_ad80e992832427216d13f08c4be06fa85}{z\_Tl}}=5.0e+4;\ \mbox{\hyperlink{class_j_x__functions__base_a52f633aa6372008d04af1e246169cccd}{z\_Tu}}=1.0e+12;}
+\DoxyCodeLine{00106\ \ \ \ \ \}}
+\DoxyCodeLine{00107\ \ \ \ \ }
+\DoxyCodeLine{00108\ \ \ \ \ \mbox{\hyperlink{class_j_x__functions___method___c_a3c82c17f20d793bd9e23bc82d91f0649}{\string~JX\_functions\_Method\_C}}()\{\};}
+\DoxyCodeLine{00109\ \ \ \ \ }
+\DoxyCodeLine{00110\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_j_x__functions___method___c_a833121d7e52e3dc8abc8fe1eae097f2e}{Jy\_func}}\ (\textcolor{keywordtype}{double}\ z);}
+\DoxyCodeLine{00111\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_j_x__functions___method___c_a3a29a46216b40a7a3462bc761eb2565a}{Jmu\_func}}(\textcolor{keywordtype}{double}\ z);}
+\DoxyCodeLine{00112\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_j_x__functions___method___c_adc3aafa416de33a0c72985a8548b1ffc}{JT\_func}}\ (\textcolor{keywordtype}{double}\ z);}
+\DoxyCodeLine{00113\ \ \ \ \ }
+\DoxyCodeLine{00114\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{class_j_x__functions___method___c_ae9d2cf39a57d6f4079ac8742d0c833e7}{output\_JX}}(\textcolor{keywordtype}{string}\ fname,\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{main___source__term_8cpp_ac2eda98bb6d7e89cc3239973db2800cf}{nz}}=100);}
+\DoxyCodeLine{00115\ \};}
+\DoxyCodeLine{00116\ }
+\DoxyCodeLine{00117\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00118\ \textcolor{keyword}{class\ }\mbox{\hyperlink{class_j_x__functions___method___d}{JX\_functions\_Method\_D}}\ :\ \textcolor{keyword}{public}\ \mbox{\hyperlink{class_j_x__functions__base}{JX\_functions\_base}}}
+\DoxyCodeLine{00119\ \{}
+\DoxyCodeLine{00120\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00121\ \ \ \ \ }
+\DoxyCodeLine{00122\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00123\ \ \ \ \ }
+\DoxyCodeLine{00124\ \ \ \ \ \mbox{\hyperlink{class_j_x__functions___method___d_afd3d969081a940bc5ded9359905cd5b0}{JX\_functions\_Method\_D}}()\ :\ \mbox{\hyperlink{class_j_x__functions__base}{JX\_functions\_base}}()}
+\DoxyCodeLine{00125\ \ \ \ \ \{}
+\DoxyCodeLine{00126\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{class_j_x__functions__base_a3b0ca51c3da1569d5d1703b083e1ff36}{z\_yl}}=1.0e+3;\ \mbox{\hyperlink{class_j_x__functions__base_a1f409368cb6621d93bb1f954368290f0}{z\_yu}}=1.0e+6;}
+\DoxyCodeLine{00127\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{class_j_x__functions__base_a3a21eab8fb8bbffee0d54259e23110df}{z\_ml}}=1.0e+3;\ \mbox{\hyperlink{class_j_x__functions__base_a21c2f22b28f6b33ad77fc7dbf010c31b}{z\_mu}}=1.0e+7;}
+\DoxyCodeLine{00128\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{class_j_x__functions__base_ad80e992832427216d13f08c4be06fa85}{z\_Tl}}=5.0e+4;\ \mbox{\hyperlink{class_j_x__functions__base_a52f633aa6372008d04af1e246169cccd}{z\_Tu}}=1.0e+12;}
+\DoxyCodeLine{00129\ \ \ \ \ \}}
+\DoxyCodeLine{00130\ \ \ \ \ }
+\DoxyCodeLine{00131\ \ \ \ \ \mbox{\hyperlink{class_j_x__functions___method___d_aa2eac21c8fa3079ce45ab96ddcf1d4dc}{\string~JX\_functions\_Method\_D}}()\{\};}
+\DoxyCodeLine{00132\ \ \ \ \ }
+\DoxyCodeLine{00133\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_j_x__functions___method___d_af1d27a975bf75307763350a4ce55b5dd}{Jy\_func}}\ (\textcolor{keywordtype}{double}\ z);}
+\DoxyCodeLine{00134\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_j_x__functions___method___d_a99a5517a4ff739ccfe9f3a5b1d2d73f1}{Jmu\_func}}(\textcolor{keywordtype}{double}\ z);}
+\DoxyCodeLine{00135\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_j_x__functions___method___d_aeffdd2dffb7b4a3eef96c0fbefce5ec7}{JT\_func}}\ (\textcolor{keywordtype}{double}\ z);}
+\DoxyCodeLine{00136\ \ \ \ \ }
+\DoxyCodeLine{00137\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{class_j_x__functions___method___d_aff6906fa911a117388d9629e3e7e8629}{output\_JX}}(\textcolor{keywordtype}{string}\ fname,\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{main___source__term_8cpp_ac2eda98bb6d7e89cc3239973db2800cf}{nz}}=100);}
+\DoxyCodeLine{00138\ \};}
+\DoxyCodeLine{00139\ }
+\DoxyCodeLine{00140\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00141\ \textcolor{keyword}{class\ }\mbox{\hyperlink{class_j_x__functions___method___p_c_a}{JX\_functions\_Method\_PCA}}\ :\ \textcolor{keyword}{public}\ \mbox{\hyperlink{class_j_x__functions__base}{JX\_functions\_base}}}
+\DoxyCodeLine{00142\ \{}
+\DoxyCodeLine{00143\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00144\ \ \ \ \ }
+\DoxyCodeLine{00145\ \ \ \ \ \textcolor{keywordtype}{int}\ nz,\ npol,\ istart;}
+\DoxyCodeLine{00146\ \ \ \ \ vector<double>\ za,\ Jya,\ Jmua,\ JTa;}
+\DoxyCodeLine{00147\ \ \ \ \ }
+\DoxyCodeLine{00148\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00149\ \ \ \ \ }
+\DoxyCodeLine{00150\ \ \ \ \ \mbox{\hyperlink{class_j_x__functions___method___p_c_a_aeb19d08962b183482b6b69bd0a1ee44c}{JX\_functions\_Method\_PCA}}();}
+\DoxyCodeLine{00151\ \ \ \ \ \mbox{\hyperlink{class_j_x__functions___method___p_c_a_aacf86e03083d6eb98abcea45196d3a32}{\string~JX\_functions\_Method\_PCA}}();}
+\DoxyCodeLine{00152\ \ \ \ \ }
+\DoxyCodeLine{00153\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_j_x__functions___method___p_c_a_acd8ec0902db38d1edeecd9a87d104a0b}{Jy\_func}}\ (\textcolor{keywordtype}{double}\ z);}
+\DoxyCodeLine{00154\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_j_x__functions___method___p_c_a_aaaa60b02602a4c5346e6c79711fb2254}{Jmu\_func}}(\textcolor{keywordtype}{double}\ z);}
+\DoxyCodeLine{00155\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_j_x__functions___method___p_c_a_ad0a1d43107a720b03e5b92bd9c5d81bf}{JT\_func}}\ (\textcolor{keywordtype}{double}\ z);}
+\DoxyCodeLine{00156\ \ \ \ \ }
+\DoxyCodeLine{00157\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{class_j_x__functions___method___p_c_a_a1c6c27e4e3ca8dbe700163ac17fe48cf}{output\_JX}}(\textcolor{keywordtype}{string}\ fname,\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{main___source__term_8cpp_ac2eda98bb6d7e89cc3239973db2800cf}{nz}}=100);}
+\DoxyCodeLine{00158\ \};}
+\DoxyCodeLine{00159\ }
+\DoxyCodeLine{00160\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00161\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00162\ \textcolor{comment}{//==================================================================================================}}
+
+\end{DoxyCode}

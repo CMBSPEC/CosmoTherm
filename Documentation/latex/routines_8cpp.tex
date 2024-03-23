@@ -1,0 +1,947 @@
+\doxysection{Tools/\+Simple\+\_\+routines/routines.cpp File Reference}
+\hypertarget{routines_8cpp}{}\label{routines_8cpp}\index{Tools/Simple\_routines/routines.cpp@{Tools/Simple\_routines/routines.cpp}}
+{\ttfamily \#include $<$iostream$>$}\newline
+{\ttfamily \#include $<$string$>$}\newline
+{\ttfamily \#include $<$fstream$>$}\newline
+{\ttfamily \#include $<$cmath$>$}\newline
+{\ttfamily \#include $<$vector$>$}\newline
+{\ttfamily \#include $<$complex$>$}\newline
+{\ttfamily \#include $<$sys/stat.\+h$>$}\newline
+{\ttfamily \#include $<$sys/types.\+h$>$}\newline
+{\ttfamily \#include $<$dirent.\+h$>$}\newline
+{\ttfamily \#include $<$functional$>$}\newline
+{\ttfamily \#include "{}routines.\+h"{}}\newline
+{\ttfamily \#include "{}Integration\+\_\+routines.\+h"{}}\newline
+{\ttfamily \#include "{}Definitions.\+h"{}}\newline
+{\ttfamily \#include $<$gsl/gsl\+\_\+errno.\+h$>$}\newline
+{\ttfamily \#include $<$gsl/gsl\+\_\+spline.\+h$>$}\newline
+{\ttfamily \#include $<$gsl/gsl\+\_\+sf\+\_\+coupling.\+h$>$}\newline
+{\ttfamily \#include $<$gsl/gsl\+\_\+sf\+\_\+gamma.\+h$>$}\newline
+{\ttfamily \#include $<$gsl/gsl\+\_\+sf\+\_\+expint.\+h$>$}\newline
+{\ttfamily \#include $<$gsl/gsl\+\_\+sf\+\_\+bessel.\+h$>$}\newline
+{\ttfamily \#include $<$gsl/gsl\+\_\+sf\+\_\+hyperg.\+h$>$}\newline
+{\ttfamily \#include $<$boost/math/interpolators/cardinal\+\_\+cubic\+\_\+b\+\_\+spline.\+hpp$>$}\newline
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+double \mbox{\hyperlink{routines_8cpp_a41bbafdb45091f06c480d236979d7f6c}{Gaussian}} (double x, double x0, double sigma)
+\item 
+double \mbox{\hyperlink{routines_8cpp_aadd3377cd86f8ee44c52ce777cffb3f0}{tanh\+\_\+switch}} (double x, double x0, double sigma)
+\item 
+double \mbox{\hyperlink{routines_8cpp_a6491fdf996a84f4429f52ec4a5aae3f2}{Dawson\+\_\+\+Int}} (const double \&x)
+\item 
+double \mbox{\hyperlink{routines_8cpp_a4fe006cfeb6c25a01bfe0e53a07f9cb4}{erf\+\_\+\+JC}} (const double \&x)
+\item 
+double \mbox{\hyperlink{routines_8cpp_a9aa3eef580bc63824643ce8c620ef639}{erfc\+\_\+\+JC}} (const double \&x)
+\item 
+double \mbox{\hyperlink{routines_8cpp_ae227a00e902dba785964f66db054b3b0}{Gamma\+\_\+\+JC}} (const double \&x)
+\item 
+double \mbox{\hyperlink{routines_8cpp_a185d36ce6e71eb88060cfe41210e592d}{Gamma\+\_\+\+JC}} (const double \&x, const double \&a)
+\item 
+double \mbox{\hyperlink{routines_8cpp_a50cda7c552f8a5b51b7cf7d342749b7a}{Ei\+\_\+\+JC}} (double x)
+\item 
+double \mbox{\hyperlink{routines_8cpp_aaf84459c1b0f22308b92eaec385a8222}{ex\+\_\+\+Ei\+\_\+\+JC}} (double x)
+\item 
+double \mbox{\hyperlink{routines_8cpp_a452d2724d2f82cc2c17f54b388232200}{max}} (double a, double b)
+\item 
+double \mbox{\hyperlink{routines_8cpp_a82fe34140a419a1f19200091b808e4ad}{min}} (double a, double b)
+\item 
+double \mbox{\hyperlink{routines_8cpp_adc60ca9224d60a9e99ad57feb9322d94}{dlog10factorial}} (double dn)
+\item 
+double \mbox{\hyperlink{routines_8cpp_a2e2e8be7702f0499779337ba0003696b}{log10factorial\+\_\+full}} (int n)
+\item 
+double \mbox{\hyperlink{routines_8cpp_aba18610abf9178e55c0ffc18542bad96}{dfactorial}} (double dn)
+\item 
+double \mbox{\hyperlink{routines_8cpp_a73776fd605fa19612cdeaa699c517cf8}{factorial}} (int n)
+\item 
+double \mbox{\hyperlink{routines_8cpp_a805ed765feb9852ed78d1fe242bc0112}{log10factorial}} (int n)
+\item 
+double \mbox{\hyperlink{routines_8cpp_a066a820241cdcb8f06bb56799d87f79f}{factorial\+\_\+corrfac}} (int n)
+\item 
+double \mbox{\hyperlink{routines_8cpp_a9ac978b4efece772753156c70b1da112}{scaled\+\_\+\+Bessel\+K1}} (double x)
+\item 
+double \mbox{\hyperlink{routines_8cpp_a77412e15a00314d8a1b3c6a1062bc8f2}{scaled\+\_\+\+Bessel\+K2}} (double x)
+\item 
+double \mbox{\hyperlink{routines_8cpp_a0d6b3ca0c82ed72fe1e9cae2e5c3fc67}{hyper\+\_\+geom\+\_\+2\+F1}} (double a, double b, double c, double x)
+\item 
+double \mbox{\hyperlink{routines_8cpp_aeb9636fe864fdee8b3f6a6b0cb22d751}{one\+\_\+minus\+\_\+exp\+\_\+mx}} (double x)
+\item 
+double \mbox{\hyperlink{routines_8cpp_a36ef1aca031dbcbf32a442498033114a}{nbb\+\_\+func}} (double x)
+\item 
+double \mbox{\hyperlink{routines_8cpp_a6a3a91e75e2716bfb39108ce65ef45a5}{nbbp1\+\_\+func}} (double x)
+\item 
+bool \mbox{\hyperlink{routines_8cpp_a7a11a344a3268cf89d467a75f0fbd7b6}{isnan\+\_\+\+JC}} (double a)
+\item 
+void \mbox{\hyperlink{routines_8cpp_a598d0be76296db8e0f5d0b778c1f7ba3}{throw\+\_\+error}} (string funcname, string message, int k)
+\item 
+void \mbox{\hyperlink{routines_8cpp_a8996292fa78da9f1d5c5da321ddc3164}{throw\+\_\+error}} (string funcname, string message, double val, int k)
+\item 
+int \mbox{\hyperlink{routines_8cpp_a49926a6145d3febd650713658337a5a9}{calc\+\_\+spline\+\_\+coeffies\+\_\+\+JC}} (int nxi, const double \texorpdfstring{$\ast$}{*}za, const double \texorpdfstring{$\ast$}{*}ya, string variable)
+\item 
+int \mbox{\hyperlink{routines_8cpp_aa63970fea399f9e1884cf9d67ed23bf6}{set\+\_\+trivial\+\_\+spline}} (string variable)
+\item 
+void \mbox{\hyperlink{routines_8cpp_aa20cc26c26fe37d6615260a432113fa7}{update\+\_\+spline\+\_\+coeffies\+\_\+\+JC}} (int memindex, int nxi, const double \texorpdfstring{$\ast$}{*}za, const double \texorpdfstring{$\ast$}{*}ya, string variable)
+\item 
+double \mbox{\hyperlink{routines_8cpp_a1b9681087591863e2d9ae66526f461ef}{calc\+\_\+spline\+\_\+\+JC}} (double x, int memindex, string mess)
+\item 
+double \mbox{\hyperlink{routines_8cpp_ae3e8e47808b282e1ad42fe95a5d59fdb}{calc\+\_\+spline\+\_\+deriv\+\_\+\+JC}} (double x, int memindex, string mess)
+\item 
+void \mbox{\hyperlink{routines_8cpp_ab136b05e9fa970a19b619e5f424697b1}{free\+\_\+spline\+\_\+\+JC}} (int memindex, string mess)
+\item 
+void \mbox{\hyperlink{routines_8cpp_acce78d08fb1536450a646ff4df8deb9f}{free\+\_\+all\+\_\+splines\+\_\+\+JC}} (int \mbox{\hyperlink{main___source__term_8cpp_a1bdcfae3209cbd96db35a2ae356fa15e}{verbosity}})
+\item 
+void \mbox{\hyperlink{routines_8cpp_a46a6c5c90c6cc3832f395cc86199600a}{show\+\_\+spline\+\_\+memory}} ()
+\item 
+void \mbox{\hyperlink{routines_8cpp_aa696bab9cd50322e6f12d69ad31c9065}{load\+\_\+data\+\_\+from\+\_\+file}} (string fname, int cols, vector$<$ int $>$ \&spline\+\_\+mem\+\_\+indices, bool logx, bool logy, bool showmess)
+\item 
+void \mbox{\hyperlink{routines_8cpp_ac7ac7ee1b7d13ea20baec79b0570f7b4}{load\+\_\+data\+\_\+from\+\_\+file\+\_\+loglin}} (string fname, int cols, vector$<$ int $>$ \&spline\+\_\+mem\+\_\+indices)
+\item 
+void \mbox{\hyperlink{routines_8cpp_aff868c16ad5dfc4ee88ed27b9962b41f}{load\+\_\+data\+\_\+from\+\_\+file\+\_\+loglog}} (string fname, int cols, vector$<$ int $>$ \&spline\+\_\+mem\+\_\+indices)
+\item 
+void \mbox{\hyperlink{routines_8cpp_af56a585a95e906ed4d676f88fc2104bd}{polint\+\_\+routines}} (const double \texorpdfstring{$\ast$}{*}xa, const double \texorpdfstring{$\ast$}{*}ya, int n, const double x, double \&\mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}}, double \&dy)
+\item 
+void \mbox{\hyperlink{routines_8cpp_a908b7dffd66e198d10caa96c179e6fc8}{polint\+\_\+\+JC}} (const double \texorpdfstring{$\ast$}{*}xa, const double \texorpdfstring{$\ast$}{*}ya, int na, const double x, int \&istart, int npol, double \texorpdfstring{$\ast$}{*}\mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}}, double \texorpdfstring{$\ast$}{*}dy)
+\item 
+void \mbox{\hyperlink{routines_8cpp_af8f52425a14cf430f6ad4a73f40d5b9a}{polint\+\_\+\+JC}} (const double \texorpdfstring{$\ast$}{*}xa, const double \texorpdfstring{$\ast$}{*}ya, int na, const double x, int npol, double \texorpdfstring{$\ast$}{*}\mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}}, double \texorpdfstring{$\ast$}{*}dy)
+\item 
+void \mbox{\hyperlink{routines_8cpp_a3d39f3399960acf8019faaaa940fc4e9}{init\+\_\+xarr}} (double x0, double xm, double \texorpdfstring{$\ast$}{*}xarr, int npts, int method\+\_\+flag, int mess\+\_\+flg)
+\item 
+void \mbox{\hyperlink{routines_8cpp_a2cc4e0585b8983d7a09653c32c2f53f8}{init\+\_\+xarr}} (double x0, double xm, double \texorpdfstring{$\ast$}{*}xarr, int npts, int method\+\_\+flag)
+\item 
+int \mbox{\hyperlink{routines_8cpp_a1a672023d47f593e08a6968062cccef6}{init\+\_\+xarr}} (double x0, double xm, vector$<$ double $>$ \&xarr, int npts, int method\+\_\+flag, bool mess)
+\item 
+int \mbox{\hyperlink{routines_8cpp_a39bff2c315b35df90660c2a97c465b8a}{init\+\_\+xarr\+\_\+dens}} (double x0, double xm, vector$<$ double $>$ \&xarr, int logdens, bool mess)
+\item 
+void \mbox{\hyperlink{routines_8cpp_a20390666867e810306753fc8aa44f9e9}{wait\+\_\+f\+\_\+r}} ()
+\item 
+void \mbox{\hyperlink{routines_8cpp_a5f9c6612ce6bd0d4e2cdc8563d3a4a7c}{wait\+\_\+f\+\_\+r}} (string mess)
+\item 
+void \mbox{\hyperlink{routines_8cpp_a062c0705d35499672a5be5e8219d1ce0}{wait\+\_\+f\+\_\+r}} (int mess)
+\item 
+void \mbox{\hyperlink{routines_8cpp_a51ef7da984f731626a6c0d6e17f5eb4b}{wait\+\_\+f\+\_\+r}} (double mess)
+\item 
+void \mbox{\hyperlink{routines_8cpp_a2a1944337f84087f974e5f92c38d6680}{locate\+\_\+\+JC}} (const double xx\mbox{[}$\,$\mbox{]}, unsigned long n, double x, unsigned long \texorpdfstring{$\ast$}{*}j)
+\item 
+void \mbox{\hyperlink{routines_8cpp_a401734935584f3fd5cb51a12c8f256ed}{hunt}} (const double xx\mbox{[}$\,$\mbox{]}, unsigned long n, double x, unsigned long \texorpdfstring{$\ast$}{*}jlo)
+\item 
+string \mbox{\hyperlink{routines_8cpp_a43a7932aea6dc82baeac6d23b197e6ef}{int\+\_\+to\+\_\+string}} (int i)
+\item 
+string \mbox{\hyperlink{routines_8cpp_a0497a13226b83dc6f57dd157d04f3fe7}{int\+\_\+to\+\_\+string}} (int i, int ni)
+\item 
+double \mbox{\hyperlink{routines_8cpp_a9e061923fa3d6e1a2b9380e53ba2565a}{SIGN}} (const double \&a, const double \&b)
+\item 
+double \mbox{\hyperlink{routines_8cpp_aabec8bc2b8ec2610bc7fde5934e44f07}{find\+\_\+root}} (double(\texorpdfstring{$\ast$}{*}func)(double \texorpdfstring{$\ast$}{*}), double x1, double x2, double xacc)
+\item 
+double \mbox{\hyperlink{routines_8cpp_a5acd8b7c8d113cceafb062faf96b1ffc}{find\+\_\+root\+\_\+brent}} (double(\texorpdfstring{$\ast$}{*}func)(double \texorpdfstring{$\ast$}{*}), double x1, double x2, double xacc)
+\item 
+double \mbox{\hyperlink{routines_8cpp_ad5bf464bae8187c09626af836c707c5b}{find\+\_\+root\+\_\+brent}} (double(\texorpdfstring{$\ast$}{*}func)(double \texorpdfstring{$\ast$}{*}, void \texorpdfstring{$\ast$}{*}p), void \texorpdfstring{$\ast$}{*}para, double x1, double x2, double xacc, string call)
+\item 
+void \mbox{\hyperlink{routines_8cpp_a2dff8fe21640e38fbfbbb47d6ec34e8b}{plot\+\_\+xy\+\_\+function}} (const vector$<$ double $>$ \&xarr, const vector$<$ double $>$ \&yarr, int flg=0)
+\item 
+void \mbox{\hyperlink{routines_8cpp_aa675303906eeba8e8e93016146faa442}{plot\+\_\+xy\+\_\+function\+\_\+linear}} (const vector$<$ double $>$ \&xarr, const vector$<$ double $>$ \&yarr)
+\item 
+void \mbox{\hyperlink{routines_8cpp_a866bc8cefbf24d56405eedec5c296cb5}{plot\+\_\+xy\+\_\+function\+\_\+log}} (const vector$<$ double $>$ \&xarr, const vector$<$ double $>$ \&yarr)
+\item 
+void \mbox{\hyperlink{routines_8cpp_a49552924f110f8726329a147eef42065}{plot\+\_\+xy\+\_\+function\+\_\+loglog}} (const vector$<$ double $>$ \&xarr, const vector$<$ double $>$ \&yarr)
+\item 
+double \mbox{\hyperlink{routines_8cpp_a3c45d8b7baba493e611426bba6736a45}{Wigner\+\_\+3\+J\+\_\+\+Symbol}} (int j1, int j2, int j3, int m1, int m2, int m3)
+\item 
+double \mbox{\hyperlink{routines_8cpp_ab48af5d31e67a4136e2923b664d18f32}{DC\+\_\+sum}} (const double \texorpdfstring{$\ast$}{*}yarr, int M)
+\item 
+double \mbox{\hyperlink{routines_8cpp_a3e2eefc024bb56274cf9ed9470282b70}{DC\+\_\+sum}} (const vector$<$ double $>$ \&yarr)
+\item 
+double \mbox{\hyperlink{routines_8cpp_aac43b9aa7f3343a07715e422a29daf3e}{DC\+\_\+sumprod}} (const double \texorpdfstring{$\ast$}{*}yarr, const double \texorpdfstring{$\ast$}{*}zarr, int M)
+\item 
+double \mbox{\hyperlink{routines_8cpp_ab9e652090ec93e86c5bbea4e982925ee}{DC\+\_\+sumprod}} (const vector$<$ double $>$ \&yarr, const vector$<$ double $>$ \&zarr)
+\item 
+bool \mbox{\hyperlink{routines_8cpp_a914d60fbfd893a1a97f93aa8edf74495}{check\+\_\+if\+\_\+dir\+\_\+exists}} (string test\+\_\+dir)
+\item 
+void \mbox{\hyperlink{routines_8cpp_a07ebd86a76a3572524a321c1ddbdb6ea}{create\+\_\+directory\+\_\+if\+\_\+it\+\_\+does\+\_\+not\+\_\+exist}} (string dir, bool message)
+\item 
+void \mbox{\hyperlink{routines_8cpp_a77eb99877e90b6fa4f5d03af98b95382}{change\+\_\+to\+\_\+executable}} (string fname)
+\item 
+complex$<$ double $>$ \mbox{\hyperlink{routines_8cpp_a24fa63858bc5e09e65e1f87d3aad4593}{Ln\+Gamma\+\_\+func}} (complex$<$ double $>$ z)
+\item 
+complex$<$ double $>$ \mbox{\hyperlink{routines_8cpp_a6b1f31e94fadd25c320321c5280f1fd9}{Ln\+Lambda\+\_\+func}} (complex$<$ double $>$ a, complex$<$ double $>$ b, complex$<$ double $>$ c, complex$<$ double $>$ d)
+\item 
+double \mbox{\hyperlink{routines_8cpp_a463204095542df2ad9fa482ca7d25c13}{Harmonic\+\_\+number\+\_\+\+Re}} (double x)
+\item 
+double \mbox{\hyperlink{routines_8cpp_a0a7df51e3b178e291869f537e713e44e}{Harmonic\+\_\+number\+\_\+\+Im}} (double x)
+\item 
+bool \mbox{\hyperlink{routines_8cpp_aa1de3acfa1114c2f8ae02548dd7b8cf1}{check\+\_\+xrange}} (double x, const vector$<$ double $>$ \&xa, bool show, string mess)
+\item 
+bool \mbox{\hyperlink{routines_8cpp_acbd1ed5b022de3624d172842a2c4b5f6}{check\+\_\+lgxrange}} (double lgx, const vector$<$ double $>$ \&lgxa, bool show, string mess)
+\item 
+unsigned int \mbox{\hyperlink{routines_8cpp_afef4c392ef42c04af8b753ae7cbccbe7}{get\+\_\+start\+\_\+index\+\_\+interpol}} (double x, const vector$<$ double $>$ \&xa, int npol)
+\item 
+double \mbox{\hyperlink{routines_8cpp_a01182c33178b551d7f15ca67ba86e147}{polyval}} (double x, vector$<$ double $>$ coeffs)
+\item 
+tuple$<$ double, double $>$ \mbox{\hyperlink{routines_8cpp_ab0edb31160f2ba5a97b59f27b2f00005}{find\+\_\+parabolic\+\_\+peak}} (double x1, double y1, double x2, double y2, double x3, double y3)
+\item 
+tuple$<$ double, double $>$ \mbox{\hyperlink{routines_8cpp_ac836427dfb76262e20456676554b360b}{find\+\_\+parabolic\+\_\+peak}} (tuple$<$ double, double $>$ p1, tuple$<$ double, double $>$ p2, tuple$<$ double, double $>$ p3)
+\item 
+vector$<$ size\+\_\+t $>$ \mbox{\hyperlink{routines_8cpp_a50df2433e848611caab3ab40703ae338}{arg\+\_\+local\+\_\+extrema}} (vector$<$ double $>$ x\+\_\+vals, vector$<$ double $>$ y\+\_\+vals)
+\item 
+tuple$<$ vector$<$ double $>$, vector$<$ double $>$ $>$ \mbox{\hyperlink{routines_8cpp_ac05b45c26b2d15573b9e86f71212f6ba}{find\+\_\+local\+\_\+extrema}} (vector$<$ double $>$ x\+\_\+vals, vector$<$ double $>$ y\+\_\+vals)
+\item 
+vector$<$ double $>$ \mbox{\hyperlink{routines_8cpp_a871ac6b9fedb2014bf25d2bd50ae84fd}{apply\+\_\+func}} (const vector$<$ double $>$ \&x, function$<$ double(double)$>$ func)
+\item 
+vector$<$ double $>$ \mbox{\hyperlink{routines_8cpp_a6c2946d9c67af17a0c00360ac53bc099}{log\+\_\+arr}} (vector$<$ double $>$ my\+\_\+arr)
+\item 
+vector$<$ double $>$ \mbox{\hyperlink{routines_8cpp_a6d499cc11bdef3cbd4e11f314ae669eb}{log\+\_\+abs\+\_\+arr}} (vector$<$ double $>$ my\+\_\+arr)
+\item 
+vector$<$ double $>$ \mbox{\hyperlink{routines_8cpp_ac8e8a7e297de2914c35000dac394ba73}{exp\+\_\+arr}} (vector$<$ double $>$ my\+\_\+arr)
+\item 
+vector$<$ double $>$ \mbox{\hyperlink{routines_8cpp_a17f860f1eda7227809a995f416b68c31}{reverse}} (const vector$<$ double $>$ \&my\+\_\+arr)
+\item 
+bool \mbox{\hyperlink{routines_8cpp_a2650895ed7ba2e9d1eb3e3bb9dea9c5c}{does\+\_\+file\+\_\+exist}} (string fname)
+\item 
+void \mbox{\hyperlink{routines_8cpp_a1f46b8499f606156b66cf8dad609e85f}{output\+\_\+1d\+\_\+data}} (vector$<$ double $>$ xvals, vector$<$ double $>$ yvals, string fname)
+\item 
+tuple$<$ vector$<$ double $>$, vector$<$ double $>$ $>$ \mbox{\hyperlink{routines_8cpp_a8477ba8e8f9d474077d98d9503c3506a}{read\+\_\+1d\+\_\+data}} (string fname)
+\item 
+void \mbox{\hyperlink{routines_8cpp_a018ee3ba99246166959dcdad241050af}{output\+\_\+grid}} (vector$<$ vector$<$ double $>$ $>$ data, vector$<$ double $>$ xvals, vector$<$ double $>$ yvals, string fname)
+\item 
+tuple$<$ vector$<$ double $>$, vector$<$ double $>$, vector$<$ vector$<$ double $>$ $>$ $>$ \mbox{\hyperlink{routines_8cpp_af3c0332f74fc840120de64810ea87198}{read\+\_\+grid}} (string fname)
+\item 
+double \mbox{\hyperlink{routines_8cpp_a5ad5b6ca10efd5a31bd3e6550c479004}{simple\+\_\+integrate}} (vector$<$ double $>$ zs, vector$<$ double $>$ ys, double \mbox{\hyperlink{main___source__term_8cpp_aaea53ab3c236de8e4f167c3807d35b47}{zmin}}, double \mbox{\hyperlink{main___source__term_8cpp_ade09ae0d27b0b7a2d1e886efc6d1a500}{zmax}})
+\item 
+vector$<$ double $>$ \mbox{\hyperlink{routines_8cpp_ab183079e21fef337af1da6776a4b5489}{get\+\_\+col}} (vector$<$ vector$<$ double $>$ $>$ matrix, int col)
+\item 
+vector$<$ vector$<$ double $>$ $>$ \mbox{\hyperlink{routines_8cpp_ab2568c1cff4cc957c707dfc14b799828}{transpose\+\_\+matrix}} (vector$<$ vector$<$ double $>$ $>$ mat)
+\item 
+vector$<$ double $>$ \mbox{\hyperlink{routines_8cpp_adf94a5f43a331c82d112d481d41317df}{get\+\_\+chebyshev\+\_\+spacing}} (double \mbox{\hyperlink{main___source__term_8cpp_ab5bbe897a0c25c58341c216a1b31fbbf}{xmin}}, double \mbox{\hyperlink{main___source__term_8cpp_a30554afc6599846bcd01cbf986d0998a}{xmax}}, int power)
+\item 
+double \mbox{\hyperlink{routines_8cpp_a03a3f40ff1f447ce07d1e559c226a2fd}{patterson\+\_\+in\+\_\+regs}} (double a, double b, double epsrel, double epsabs, double(\texorpdfstring{$\ast$}{*}fptr)(double, void \texorpdfstring{$\ast$}{*}p), void \texorpdfstring{$\ast$}{*}p, int nregs, int mode)
+\item 
+double \mbox{\hyperlink{routines_8cpp_aab71f6ed946e5cb4b53985e1faf366b3}{patterson\+\_\+in\+\_\+regs\+\_\+parallel}} (double a, double b, double epsrel, double epsabs, double(\texorpdfstring{$\ast$}{*}fptr)(double, void \texorpdfstring{$\ast$}{*}p), void \texorpdfstring{$\ast$}{*}p, int nregs, int mode)
+\item 
+double \mbox{\hyperlink{routines_8cpp_aafe9502d4e9e055437ee7f28fe926298}{chebyshev\+\_\+in\+\_\+regs}} (double a, double b, int power, double(\texorpdfstring{$\ast$}{*}fptr)(double, void \texorpdfstring{$\ast$}{*}p), void \texorpdfstring{$\ast$}{*}p, int nregs, int mode)
+\item 
+double \mbox{\hyperlink{routines_8cpp_a136c4b2bf2607cdb7808ae0c2f53ae52}{chebyshev\+\_\+in\+\_\+regs\+\_\+parallel}} (double a, double b, int power, double(\texorpdfstring{$\ast$}{*}fptr)(double, void \texorpdfstring{$\ast$}{*}p), void \texorpdfstring{$\ast$}{*}p, int nregs, int mode)
+\item 
+int \mbox{\hyperlink{routines_8cpp_aabb1562a8664cff59026f4149e7bcc18}{get\+\_\+thread\+\_\+num}} ()
+\item 
+int \mbox{\hyperlink{routines_8cpp_af800884bb48f2af1ce467801d85fa364}{get\+\_\+max\+\_\+threads}} ()
+\item 
+void \mbox{\hyperlink{routines_8cpp_a8c0a28791dea5445dafe3a6dd441e2a5}{set\+\_\+num\+\_\+threads}} (int numthreads)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+double \mbox{\hyperlink{routines_8cpp_a2959e4d5ab873e4f60d9c7786304df0b}{erf\+\_\+a}} \mbox{[}7\mbox{]}
+\item 
+double \mbox{\hyperlink{routines_8cpp_a3c00847d9c6c66f836f456bece3df045}{erf\+\_\+b}} \mbox{[}8\mbox{]}
+\item 
+double \mbox{\hyperlink{routines_8cpp_adf6d8f19defcb4a5779c9e5e2deb1f37}{erf\+\_\+a1}} \mbox{[}7\mbox{]}
+\item 
+double \mbox{\hyperlink{routines_8cpp_acf9f6c9fd5bf3b4aae4ea97afe3f689f}{erf\+\_\+b1}} \mbox{[}8\mbox{]}
+\item 
+vector$<$ bool $>$ \mbox{\hyperlink{routines_8cpp_a53409e2e2efbcb7560b6426ff9d3fa76}{allocvec}}
+\item 
+vector$<$ int $>$ \mbox{\hyperlink{routines_8cpp_a9745e839beef992b764a6050ab5b6de5}{empty\+\_\+spots}}
+\item 
+vector$<$ string $>$ \mbox{\hyperlink{routines_8cpp_a199d37ee7cd99b7cd7f3b55ee37f9f22}{strvec}}
+\item 
+vector$<$ gsl\+\_\+interp\+\_\+accel \texorpdfstring{$\ast$}{*} $>$ \mbox{\hyperlink{routines_8cpp_aa7737d22cd1cc8ba7a3b0c987385f2c6}{accvec}}
+\item 
+vector$<$ gsl\+\_\+spline \texorpdfstring{$\ast$}{*} $>$ \mbox{\hyperlink{routines_8cpp_a4dab3f62b90d5f6e1c324038c0f2ac7d}{splinevec}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{routines_8cpp_a871ac6b9fedb2014bf25d2bd50ae84fd}\label{routines_8cpp_a871ac6b9fedb2014bf25d2bd50ae84fd} 
+\index{routines.cpp@{routines.cpp}!apply\_func@{apply\_func}}
+\index{apply\_func@{apply\_func}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{apply\_func()}{apply\_func()}}
+{\footnotesize\ttfamily vector$<$ double $>$ apply\+\_\+func (\begin{DoxyParamCaption}\item[{const vector$<$ double $>$ \&}]{x,  }\item[{function$<$ double(double)$>$}]{func }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a50df2433e848611caab3ab40703ae338}\label{routines_8cpp_a50df2433e848611caab3ab40703ae338} 
+\index{routines.cpp@{routines.cpp}!arg\_local\_extrema@{arg\_local\_extrema}}
+\index{arg\_local\_extrema@{arg\_local\_extrema}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{arg\_local\_extrema()}{arg\_local\_extrema()}}
+{\footnotesize\ttfamily vector$<$ size\+\_\+t $>$ arg\+\_\+local\+\_\+extrema (\begin{DoxyParamCaption}\item[{vector$<$ double $>$}]{x\+\_\+vals,  }\item[{vector$<$ double $>$}]{y\+\_\+vals }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a49926a6145d3febd650713658337a5a9}\label{routines_8cpp_a49926a6145d3febd650713658337a5a9} 
+\index{routines.cpp@{routines.cpp}!calc\_spline\_coeffies\_JC@{calc\_spline\_coeffies\_JC}}
+\index{calc\_spline\_coeffies\_JC@{calc\_spline\_coeffies\_JC}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{calc\_spline\_coeffies\_JC()}{calc\_spline\_coeffies\_JC()}}
+{\footnotesize\ttfamily int calc\+\_\+spline\+\_\+coeffies\+\_\+\+JC (\begin{DoxyParamCaption}\item[{int}]{nxi,  }\item[{const double \texorpdfstring{$\ast$}{*}}]{za,  }\item[{const double \texorpdfstring{$\ast$}{*}}]{ya,  }\item[{string}]{variable }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_ae3e8e47808b282e1ad42fe95a5d59fdb}\label{routines_8cpp_ae3e8e47808b282e1ad42fe95a5d59fdb} 
+\index{routines.cpp@{routines.cpp}!calc\_spline\_deriv\_JC@{calc\_spline\_deriv\_JC}}
+\index{calc\_spline\_deriv\_JC@{calc\_spline\_deriv\_JC}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{calc\_spline\_deriv\_JC()}{calc\_spline\_deriv\_JC()}}
+{\footnotesize\ttfamily double calc\+\_\+spline\+\_\+deriv\+\_\+\+JC (\begin{DoxyParamCaption}\item[{double}]{x,  }\item[{int}]{memindex,  }\item[{string}]{mess }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a1b9681087591863e2d9ae66526f461ef}\label{routines_8cpp_a1b9681087591863e2d9ae66526f461ef} 
+\index{routines.cpp@{routines.cpp}!calc\_spline\_JC@{calc\_spline\_JC}}
+\index{calc\_spline\_JC@{calc\_spline\_JC}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{calc\_spline\_JC()}{calc\_spline\_JC()}}
+{\footnotesize\ttfamily double calc\+\_\+spline\+\_\+\+JC (\begin{DoxyParamCaption}\item[{double}]{x,  }\item[{int}]{memindex,  }\item[{string}]{mess }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a77eb99877e90b6fa4f5d03af98b95382}\label{routines_8cpp_a77eb99877e90b6fa4f5d03af98b95382} 
+\index{routines.cpp@{routines.cpp}!change\_to\_executable@{change\_to\_executable}}
+\index{change\_to\_executable@{change\_to\_executable}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{change\_to\_executable()}{change\_to\_executable()}}
+{\footnotesize\ttfamily void change\+\_\+to\+\_\+executable (\begin{DoxyParamCaption}\item[{string}]{fname }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_aafe9502d4e9e055437ee7f28fe926298}\label{routines_8cpp_aafe9502d4e9e055437ee7f28fe926298} 
+\index{routines.cpp@{routines.cpp}!chebyshev\_in\_regs@{chebyshev\_in\_regs}}
+\index{chebyshev\_in\_regs@{chebyshev\_in\_regs}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{chebyshev\_in\_regs()}{chebyshev\_in\_regs()}}
+{\footnotesize\ttfamily double chebyshev\+\_\+in\+\_\+regs (\begin{DoxyParamCaption}\item[{double}]{a,  }\item[{double}]{b,  }\item[{int}]{power,  }\item[{double(\texorpdfstring{$\ast$}{*})(double, void \texorpdfstring{$\ast$}{*}p)}]{fptr,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p,  }\item[{int}]{nregs,  }\item[{int}]{mode }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a136c4b2bf2607cdb7808ae0c2f53ae52}\label{routines_8cpp_a136c4b2bf2607cdb7808ae0c2f53ae52} 
+\index{routines.cpp@{routines.cpp}!chebyshev\_in\_regs\_parallel@{chebyshev\_in\_regs\_parallel}}
+\index{chebyshev\_in\_regs\_parallel@{chebyshev\_in\_regs\_parallel}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{chebyshev\_in\_regs\_parallel()}{chebyshev\_in\_regs\_parallel()}}
+{\footnotesize\ttfamily double chebyshev\+\_\+in\+\_\+regs\+\_\+parallel (\begin{DoxyParamCaption}\item[{double}]{a,  }\item[{double}]{b,  }\item[{int}]{power,  }\item[{double(\texorpdfstring{$\ast$}{*})(double, void \texorpdfstring{$\ast$}{*}p)}]{fptr,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p,  }\item[{int}]{nregs,  }\item[{int}]{mode }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a914d60fbfd893a1a97f93aa8edf74495}\label{routines_8cpp_a914d60fbfd893a1a97f93aa8edf74495} 
+\index{routines.cpp@{routines.cpp}!check\_if\_dir\_exists@{check\_if\_dir\_exists}}
+\index{check\_if\_dir\_exists@{check\_if\_dir\_exists}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{check\_if\_dir\_exists()}{check\_if\_dir\_exists()}}
+{\footnotesize\ttfamily bool check\+\_\+if\+\_\+dir\+\_\+exists (\begin{DoxyParamCaption}\item[{string}]{test\+\_\+dir }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_acbd1ed5b022de3624d172842a2c4b5f6}\label{routines_8cpp_acbd1ed5b022de3624d172842a2c4b5f6} 
+\index{routines.cpp@{routines.cpp}!check\_lgxrange@{check\_lgxrange}}
+\index{check\_lgxrange@{check\_lgxrange}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{check\_lgxrange()}{check\_lgxrange()}}
+{\footnotesize\ttfamily bool check\+\_\+lgxrange (\begin{DoxyParamCaption}\item[{double}]{lgx,  }\item[{const vector$<$ double $>$ \&}]{lgxa,  }\item[{bool}]{show,  }\item[{string}]{mess }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_aa1de3acfa1114c2f8ae02548dd7b8cf1}\label{routines_8cpp_aa1de3acfa1114c2f8ae02548dd7b8cf1} 
+\index{routines.cpp@{routines.cpp}!check\_xrange@{check\_xrange}}
+\index{check\_xrange@{check\_xrange}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{check\_xrange()}{check\_xrange()}}
+{\footnotesize\ttfamily bool check\+\_\+xrange (\begin{DoxyParamCaption}\item[{double}]{x,  }\item[{const vector$<$ double $>$ \&}]{xa,  }\item[{bool}]{show,  }\item[{string}]{mess }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a07ebd86a76a3572524a321c1ddbdb6ea}\label{routines_8cpp_a07ebd86a76a3572524a321c1ddbdb6ea} 
+\index{routines.cpp@{routines.cpp}!create\_directory\_if\_it\_does\_not\_exist@{create\_directory\_if\_it\_does\_not\_exist}}
+\index{create\_directory\_if\_it\_does\_not\_exist@{create\_directory\_if\_it\_does\_not\_exist}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{create\_directory\_if\_it\_does\_not\_exist()}{create\_directory\_if\_it\_does\_not\_exist()}}
+{\footnotesize\ttfamily void create\+\_\+directory\+\_\+if\+\_\+it\+\_\+does\+\_\+not\+\_\+exist (\begin{DoxyParamCaption}\item[{string}]{dir,  }\item[{bool}]{message }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a6491fdf996a84f4429f52ec4a5aae3f2}\label{routines_8cpp_a6491fdf996a84f4429f52ec4a5aae3f2} 
+\index{routines.cpp@{routines.cpp}!Dawson\_Int@{Dawson\_Int}}
+\index{Dawson\_Int@{Dawson\_Int}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{Dawson\_Int()}{Dawson\_Int()}}
+{\footnotesize\ttfamily double Dawson\+\_\+\+Int (\begin{DoxyParamCaption}\item[{const double \&}]{x }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_ab48af5d31e67a4136e2923b664d18f32}\label{routines_8cpp_ab48af5d31e67a4136e2923b664d18f32} 
+\index{routines.cpp@{routines.cpp}!DC\_sum@{DC\_sum}}
+\index{DC\_sum@{DC\_sum}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{DC\_sum()}{DC\_sum()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily double DC\+\_\+sum (\begin{DoxyParamCaption}\item[{const double \texorpdfstring{$\ast$}{*}}]{yarr,  }\item[{int}]{M }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a3e2eefc024bb56274cf9ed9470282b70}\label{routines_8cpp_a3e2eefc024bb56274cf9ed9470282b70} 
+\index{routines.cpp@{routines.cpp}!DC\_sum@{DC\_sum}}
+\index{DC\_sum@{DC\_sum}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{DC\_sum()}{DC\_sum()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily double DC\+\_\+sum (\begin{DoxyParamCaption}\item[{const vector$<$ double $>$ \&}]{yarr }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_aac43b9aa7f3343a07715e422a29daf3e}\label{routines_8cpp_aac43b9aa7f3343a07715e422a29daf3e} 
+\index{routines.cpp@{routines.cpp}!DC\_sumprod@{DC\_sumprod}}
+\index{DC\_sumprod@{DC\_sumprod}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{DC\_sumprod()}{DC\_sumprod()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily double DC\+\_\+sumprod (\begin{DoxyParamCaption}\item[{const double \texorpdfstring{$\ast$}{*}}]{yarr,  }\item[{const double \texorpdfstring{$\ast$}{*}}]{zarr,  }\item[{int}]{M }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_ab9e652090ec93e86c5bbea4e982925ee}\label{routines_8cpp_ab9e652090ec93e86c5bbea4e982925ee} 
+\index{routines.cpp@{routines.cpp}!DC\_sumprod@{DC\_sumprod}}
+\index{DC\_sumprod@{DC\_sumprod}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{DC\_sumprod()}{DC\_sumprod()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily double DC\+\_\+sumprod (\begin{DoxyParamCaption}\item[{const vector$<$ double $>$ \&}]{yarr,  }\item[{const vector$<$ double $>$ \&}]{zarr }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_aba18610abf9178e55c0ffc18542bad96}\label{routines_8cpp_aba18610abf9178e55c0ffc18542bad96} 
+\index{routines.cpp@{routines.cpp}!dfactorial@{dfactorial}}
+\index{dfactorial@{dfactorial}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{dfactorial()}{dfactorial()}}
+{\footnotesize\ttfamily double dfactorial (\begin{DoxyParamCaption}\item[{double}]{dn }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_adc60ca9224d60a9e99ad57feb9322d94}\label{routines_8cpp_adc60ca9224d60a9e99ad57feb9322d94} 
+\index{routines.cpp@{routines.cpp}!dlog10factorial@{dlog10factorial}}
+\index{dlog10factorial@{dlog10factorial}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{dlog10factorial()}{dlog10factorial()}}
+{\footnotesize\ttfamily double dlog10factorial (\begin{DoxyParamCaption}\item[{double}]{dn }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a2650895ed7ba2e9d1eb3e3bb9dea9c5c}\label{routines_8cpp_a2650895ed7ba2e9d1eb3e3bb9dea9c5c} 
+\index{routines.cpp@{routines.cpp}!does\_file\_exist@{does\_file\_exist}}
+\index{does\_file\_exist@{does\_file\_exist}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{does\_file\_exist()}{does\_file\_exist()}}
+{\footnotesize\ttfamily bool does\+\_\+file\+\_\+exist (\begin{DoxyParamCaption}\item[{string}]{fname }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a50cda7c552f8a5b51b7cf7d342749b7a}\label{routines_8cpp_a50cda7c552f8a5b51b7cf7d342749b7a} 
+\index{routines.cpp@{routines.cpp}!Ei\_JC@{Ei\_JC}}
+\index{Ei\_JC@{Ei\_JC}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{Ei\_JC()}{Ei\_JC()}}
+{\footnotesize\ttfamily double Ei\+\_\+\+JC (\begin{DoxyParamCaption}\item[{double}]{x }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a4fe006cfeb6c25a01bfe0e53a07f9cb4}\label{routines_8cpp_a4fe006cfeb6c25a01bfe0e53a07f9cb4} 
+\index{routines.cpp@{routines.cpp}!erf\_JC@{erf\_JC}}
+\index{erf\_JC@{erf\_JC}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{erf\_JC()}{erf\_JC()}}
+{\footnotesize\ttfamily double erf\+\_\+\+JC (\begin{DoxyParamCaption}\item[{const double \&}]{x }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a9aa3eef580bc63824643ce8c620ef639}\label{routines_8cpp_a9aa3eef580bc63824643ce8c620ef639} 
+\index{routines.cpp@{routines.cpp}!erfc\_JC@{erfc\_JC}}
+\index{erfc\_JC@{erfc\_JC}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{erfc\_JC()}{erfc\_JC()}}
+{\footnotesize\ttfamily double erfc\+\_\+\+JC (\begin{DoxyParamCaption}\item[{const double \&}]{x }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_aaf84459c1b0f22308b92eaec385a8222}\label{routines_8cpp_aaf84459c1b0f22308b92eaec385a8222} 
+\index{routines.cpp@{routines.cpp}!ex\_Ei\_JC@{ex\_Ei\_JC}}
+\index{ex\_Ei\_JC@{ex\_Ei\_JC}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{ex\_Ei\_JC()}{ex\_Ei\_JC()}}
+{\footnotesize\ttfamily double ex\+\_\+\+Ei\+\_\+\+JC (\begin{DoxyParamCaption}\item[{double}]{x }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_ac8e8a7e297de2914c35000dac394ba73}\label{routines_8cpp_ac8e8a7e297de2914c35000dac394ba73} 
+\index{routines.cpp@{routines.cpp}!exp\_arr@{exp\_arr}}
+\index{exp\_arr@{exp\_arr}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{exp\_arr()}{exp\_arr()}}
+{\footnotesize\ttfamily vector$<$ double $>$ exp\+\_\+arr (\begin{DoxyParamCaption}\item[{vector$<$ double $>$}]{my\+\_\+arr }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a73776fd605fa19612cdeaa699c517cf8}\label{routines_8cpp_a73776fd605fa19612cdeaa699c517cf8} 
+\index{routines.cpp@{routines.cpp}!factorial@{factorial}}
+\index{factorial@{factorial}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{factorial()}{factorial()}}
+{\footnotesize\ttfamily double factorial (\begin{DoxyParamCaption}\item[{int}]{n }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a066a820241cdcb8f06bb56799d87f79f}\label{routines_8cpp_a066a820241cdcb8f06bb56799d87f79f} 
+\index{routines.cpp@{routines.cpp}!factorial\_corrfac@{factorial\_corrfac}}
+\index{factorial\_corrfac@{factorial\_corrfac}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{factorial\_corrfac()}{factorial\_corrfac()}}
+{\footnotesize\ttfamily double factorial\+\_\+corrfac (\begin{DoxyParamCaption}\item[{int}]{n }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_ac05b45c26b2d15573b9e86f71212f6ba}\label{routines_8cpp_ac05b45c26b2d15573b9e86f71212f6ba} 
+\index{routines.cpp@{routines.cpp}!find\_local\_extrema@{find\_local\_extrema}}
+\index{find\_local\_extrema@{find\_local\_extrema}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{find\_local\_extrema()}{find\_local\_extrema()}}
+{\footnotesize\ttfamily tuple$<$ vector$<$ double $>$, vector$<$ double $>$ $>$ find\+\_\+local\+\_\+extrema (\begin{DoxyParamCaption}\item[{vector$<$ double $>$}]{x\+\_\+vals,  }\item[{vector$<$ double $>$}]{y\+\_\+vals }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_ab0edb31160f2ba5a97b59f27b2f00005}\label{routines_8cpp_ab0edb31160f2ba5a97b59f27b2f00005} 
+\index{routines.cpp@{routines.cpp}!find\_parabolic\_peak@{find\_parabolic\_peak}}
+\index{find\_parabolic\_peak@{find\_parabolic\_peak}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{find\_parabolic\_peak()}{find\_parabolic\_peak()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily tuple$<$ double, double $>$ find\+\_\+parabolic\+\_\+peak (\begin{DoxyParamCaption}\item[{double}]{x1,  }\item[{double}]{y1,  }\item[{double}]{x2,  }\item[{double}]{y2,  }\item[{double}]{x3,  }\item[{double}]{y3 }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_ac836427dfb76262e20456676554b360b}\label{routines_8cpp_ac836427dfb76262e20456676554b360b} 
+\index{routines.cpp@{routines.cpp}!find\_parabolic\_peak@{find\_parabolic\_peak}}
+\index{find\_parabolic\_peak@{find\_parabolic\_peak}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{find\_parabolic\_peak()}{find\_parabolic\_peak()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily tuple$<$ double, double $>$ find\+\_\+parabolic\+\_\+peak (\begin{DoxyParamCaption}\item[{tuple$<$ double, double $>$}]{p1,  }\item[{tuple$<$ double, double $>$}]{p2,  }\item[{tuple$<$ double, double $>$}]{p3 }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_aabec8bc2b8ec2610bc7fde5934e44f07}\label{routines_8cpp_aabec8bc2b8ec2610bc7fde5934e44f07} 
+\index{routines.cpp@{routines.cpp}!find\_root@{find\_root}}
+\index{find\_root@{find\_root}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{find\_root()}{find\_root()}}
+{\footnotesize\ttfamily double find\+\_\+root (\begin{DoxyParamCaption}\item[{double(\texorpdfstring{$\ast$}{*})(double \texorpdfstring{$\ast$}{*})}]{func,  }\item[{double}]{x1,  }\item[{double}]{x2,  }\item[{double}]{xacc }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a5acd8b7c8d113cceafb062faf96b1ffc}\label{routines_8cpp_a5acd8b7c8d113cceafb062faf96b1ffc} 
+\index{routines.cpp@{routines.cpp}!find\_root\_brent@{find\_root\_brent}}
+\index{find\_root\_brent@{find\_root\_brent}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{find\_root\_brent()}{find\_root\_brent()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily double find\+\_\+root\+\_\+brent (\begin{DoxyParamCaption}\item[{double(\texorpdfstring{$\ast$}{*})(double \texorpdfstring{$\ast$}{*})}]{func,  }\item[{double}]{x1,  }\item[{double}]{x2,  }\item[{double}]{xacc }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_ad5bf464bae8187c09626af836c707c5b}\label{routines_8cpp_ad5bf464bae8187c09626af836c707c5b} 
+\index{routines.cpp@{routines.cpp}!find\_root\_brent@{find\_root\_brent}}
+\index{find\_root\_brent@{find\_root\_brent}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{find\_root\_brent()}{find\_root\_brent()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily double find\+\_\+root\+\_\+brent (\begin{DoxyParamCaption}\item[{double(\texorpdfstring{$\ast$}{*})(double \texorpdfstring{$\ast$}{*}, void \texorpdfstring{$\ast$}{*}p)}]{func,  }\item[{void \texorpdfstring{$\ast$}{*}}]{para,  }\item[{double}]{x1,  }\item[{double}]{x2,  }\item[{double}]{xacc,  }\item[{string}]{call }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_acce78d08fb1536450a646ff4df8deb9f}\label{routines_8cpp_acce78d08fb1536450a646ff4df8deb9f} 
+\index{routines.cpp@{routines.cpp}!free\_all\_splines\_JC@{free\_all\_splines\_JC}}
+\index{free\_all\_splines\_JC@{free\_all\_splines\_JC}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{free\_all\_splines\_JC()}{free\_all\_splines\_JC()}}
+{\footnotesize\ttfamily void free\+\_\+all\+\_\+splines\+\_\+\+JC (\begin{DoxyParamCaption}\item[{int}]{verbosity }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_ab136b05e9fa970a19b619e5f424697b1}\label{routines_8cpp_ab136b05e9fa970a19b619e5f424697b1} 
+\index{routines.cpp@{routines.cpp}!free\_spline\_JC@{free\_spline\_JC}}
+\index{free\_spline\_JC@{free\_spline\_JC}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{free\_spline\_JC()}{free\_spline\_JC()}}
+{\footnotesize\ttfamily void free\+\_\+spline\+\_\+\+JC (\begin{DoxyParamCaption}\item[{int}]{memindex,  }\item[{string}]{mess }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_ae227a00e902dba785964f66db054b3b0}\label{routines_8cpp_ae227a00e902dba785964f66db054b3b0} 
+\index{routines.cpp@{routines.cpp}!Gamma\_JC@{Gamma\_JC}}
+\index{Gamma\_JC@{Gamma\_JC}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{Gamma\_JC()}{Gamma\_JC()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily double Gamma\+\_\+\+JC (\begin{DoxyParamCaption}\item[{const double \&}]{x }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a185d36ce6e71eb88060cfe41210e592d}\label{routines_8cpp_a185d36ce6e71eb88060cfe41210e592d} 
+\index{routines.cpp@{routines.cpp}!Gamma\_JC@{Gamma\_JC}}
+\index{Gamma\_JC@{Gamma\_JC}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{Gamma\_JC()}{Gamma\_JC()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily double Gamma\+\_\+\+JC (\begin{DoxyParamCaption}\item[{const double \&}]{x,  }\item[{const double \&}]{a }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a41bbafdb45091f06c480d236979d7f6c}\label{routines_8cpp_a41bbafdb45091f06c480d236979d7f6c} 
+\index{routines.cpp@{routines.cpp}!Gaussian@{Gaussian}}
+\index{Gaussian@{Gaussian}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{Gaussian()}{Gaussian()}}
+{\footnotesize\ttfamily double Gaussian (\begin{DoxyParamCaption}\item[{double}]{x,  }\item[{double}]{x0,  }\item[{double}]{sigma }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_adf94a5f43a331c82d112d481d41317df}\label{routines_8cpp_adf94a5f43a331c82d112d481d41317df} 
+\index{routines.cpp@{routines.cpp}!get\_chebyshev\_spacing@{get\_chebyshev\_spacing}}
+\index{get\_chebyshev\_spacing@{get\_chebyshev\_spacing}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{get\_chebyshev\_spacing()}{get\_chebyshev\_spacing()}}
+{\footnotesize\ttfamily vector$<$ double $>$ get\+\_\+chebyshev\+\_\+spacing (\begin{DoxyParamCaption}\item[{double}]{xmin,  }\item[{double}]{xmax,  }\item[{int}]{power }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_ab183079e21fef337af1da6776a4b5489}\label{routines_8cpp_ab183079e21fef337af1da6776a4b5489} 
+\index{routines.cpp@{routines.cpp}!get\_col@{get\_col}}
+\index{get\_col@{get\_col}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{get\_col()}{get\_col()}}
+{\footnotesize\ttfamily vector$<$ double $>$ get\+\_\+col (\begin{DoxyParamCaption}\item[{vector$<$ vector$<$ double $>$ $>$}]{matrix,  }\item[{int}]{col }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_af800884bb48f2af1ce467801d85fa364}\label{routines_8cpp_af800884bb48f2af1ce467801d85fa364} 
+\index{routines.cpp@{routines.cpp}!get\_max\_threads@{get\_max\_threads}}
+\index{get\_max\_threads@{get\_max\_threads}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{get\_max\_threads()}{get\_max\_threads()}}
+{\footnotesize\ttfamily int get\+\_\+max\+\_\+threads (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_afef4c392ef42c04af8b753ae7cbccbe7}\label{routines_8cpp_afef4c392ef42c04af8b753ae7cbccbe7} 
+\index{routines.cpp@{routines.cpp}!get\_start\_index\_interpol@{get\_start\_index\_interpol}}
+\index{get\_start\_index\_interpol@{get\_start\_index\_interpol}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{get\_start\_index\_interpol()}{get\_start\_index\_interpol()}}
+{\footnotesize\ttfamily unsigned int get\+\_\+start\+\_\+index\+\_\+interpol (\begin{DoxyParamCaption}\item[{double}]{x,  }\item[{const vector$<$ double $>$ \&}]{xa,  }\item[{int}]{npol }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_aabb1562a8664cff59026f4149e7bcc18}\label{routines_8cpp_aabb1562a8664cff59026f4149e7bcc18} 
+\index{routines.cpp@{routines.cpp}!get\_thread\_num@{get\_thread\_num}}
+\index{get\_thread\_num@{get\_thread\_num}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{get\_thread\_num()}{get\_thread\_num()}}
+{\footnotesize\ttfamily int get\+\_\+thread\+\_\+num (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a0a7df51e3b178e291869f537e713e44e}\label{routines_8cpp_a0a7df51e3b178e291869f537e713e44e} 
+\index{routines.cpp@{routines.cpp}!Harmonic\_number\_Im@{Harmonic\_number\_Im}}
+\index{Harmonic\_number\_Im@{Harmonic\_number\_Im}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{Harmonic\_number\_Im()}{Harmonic\_number\_Im()}}
+{\footnotesize\ttfamily double Harmonic\+\_\+number\+\_\+\+Im (\begin{DoxyParamCaption}\item[{double}]{x }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a463204095542df2ad9fa482ca7d25c13}\label{routines_8cpp_a463204095542df2ad9fa482ca7d25c13} 
+\index{routines.cpp@{routines.cpp}!Harmonic\_number\_Re@{Harmonic\_number\_Re}}
+\index{Harmonic\_number\_Re@{Harmonic\_number\_Re}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{Harmonic\_number\_Re()}{Harmonic\_number\_Re()}}
+{\footnotesize\ttfamily double Harmonic\+\_\+number\+\_\+\+Re (\begin{DoxyParamCaption}\item[{double}]{x }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a401734935584f3fd5cb51a12c8f256ed}\label{routines_8cpp_a401734935584f3fd5cb51a12c8f256ed} 
+\index{routines.cpp@{routines.cpp}!hunt@{hunt}}
+\index{hunt@{hunt}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{hunt()}{hunt()}}
+{\footnotesize\ttfamily void hunt (\begin{DoxyParamCaption}\item[{const double}]{xx\mbox{[}$\,$\mbox{]},  }\item[{unsigned long}]{n,  }\item[{double}]{x,  }\item[{unsigned long \texorpdfstring{$\ast$}{*}}]{jlo }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a0d6b3ca0c82ed72fe1e9cae2e5c3fc67}\label{routines_8cpp_a0d6b3ca0c82ed72fe1e9cae2e5c3fc67} 
+\index{routines.cpp@{routines.cpp}!hyper\_geom\_2F1@{hyper\_geom\_2F1}}
+\index{hyper\_geom\_2F1@{hyper\_geom\_2F1}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{hyper\_geom\_2F1()}{hyper\_geom\_2F1()}}
+{\footnotesize\ttfamily double hyper\+\_\+geom\+\_\+2\+F1 (\begin{DoxyParamCaption}\item[{double}]{a,  }\item[{double}]{b,  }\item[{double}]{c,  }\item[{double}]{x }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a2cc4e0585b8983d7a09653c32c2f53f8}\label{routines_8cpp_a2cc4e0585b8983d7a09653c32c2f53f8} 
+\index{routines.cpp@{routines.cpp}!init\_xarr@{init\_xarr}}
+\index{init\_xarr@{init\_xarr}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{init\_xarr()}{init\_xarr()}\hspace{0.1cm}{\footnotesize\ttfamily [1/3]}}
+{\footnotesize\ttfamily void init\+\_\+xarr (\begin{DoxyParamCaption}\item[{double}]{x0,  }\item[{double}]{xm,  }\item[{double \texorpdfstring{$\ast$}{*}}]{xarr,  }\item[{int}]{npts,  }\item[{int}]{method\+\_\+flag }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a3d39f3399960acf8019faaaa940fc4e9}\label{routines_8cpp_a3d39f3399960acf8019faaaa940fc4e9} 
+\index{routines.cpp@{routines.cpp}!init\_xarr@{init\_xarr}}
+\index{init\_xarr@{init\_xarr}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{init\_xarr()}{init\_xarr()}\hspace{0.1cm}{\footnotesize\ttfamily [2/3]}}
+{\footnotesize\ttfamily void init\+\_\+xarr (\begin{DoxyParamCaption}\item[{double}]{x0,  }\item[{double}]{xm,  }\item[{double \texorpdfstring{$\ast$}{*}}]{xarr,  }\item[{int}]{npts,  }\item[{int}]{method\+\_\+flag,  }\item[{int}]{mess\+\_\+flg }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a1a672023d47f593e08a6968062cccef6}\label{routines_8cpp_a1a672023d47f593e08a6968062cccef6} 
+\index{routines.cpp@{routines.cpp}!init\_xarr@{init\_xarr}}
+\index{init\_xarr@{init\_xarr}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{init\_xarr()}{init\_xarr()}\hspace{0.1cm}{\footnotesize\ttfamily [3/3]}}
+{\footnotesize\ttfamily int init\+\_\+xarr (\begin{DoxyParamCaption}\item[{double}]{x0,  }\item[{double}]{xm,  }\item[{vector$<$ double $>$ \&}]{xarr,  }\item[{int}]{npts,  }\item[{int}]{method\+\_\+flag,  }\item[{bool}]{mess }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a39bff2c315b35df90660c2a97c465b8a}\label{routines_8cpp_a39bff2c315b35df90660c2a97c465b8a} 
+\index{routines.cpp@{routines.cpp}!init\_xarr\_dens@{init\_xarr\_dens}}
+\index{init\_xarr\_dens@{init\_xarr\_dens}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{init\_xarr\_dens()}{init\_xarr\_dens()}}
+{\footnotesize\ttfamily int init\+\_\+xarr\+\_\+dens (\begin{DoxyParamCaption}\item[{double}]{x0,  }\item[{double}]{xm,  }\item[{vector$<$ double $>$ \&}]{xarr,  }\item[{int}]{logdens,  }\item[{bool}]{mess }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a43a7932aea6dc82baeac6d23b197e6ef}\label{routines_8cpp_a43a7932aea6dc82baeac6d23b197e6ef} 
+\index{routines.cpp@{routines.cpp}!int\_to\_string@{int\_to\_string}}
+\index{int\_to\_string@{int\_to\_string}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{int\_to\_string()}{int\_to\_string()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily string int\+\_\+to\+\_\+string (\begin{DoxyParamCaption}\item[{int}]{i }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a0497a13226b83dc6f57dd157d04f3fe7}\label{routines_8cpp_a0497a13226b83dc6f57dd157d04f3fe7} 
+\index{routines.cpp@{routines.cpp}!int\_to\_string@{int\_to\_string}}
+\index{int\_to\_string@{int\_to\_string}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{int\_to\_string()}{int\_to\_string()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily string int\+\_\+to\+\_\+string (\begin{DoxyParamCaption}\item[{int}]{i,  }\item[{int}]{ni }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a7a11a344a3268cf89d467a75f0fbd7b6}\label{routines_8cpp_a7a11a344a3268cf89d467a75f0fbd7b6} 
+\index{routines.cpp@{routines.cpp}!isnan\_JC@{isnan\_JC}}
+\index{isnan\_JC@{isnan\_JC}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{isnan\_JC()}{isnan\_JC()}}
+{\footnotesize\ttfamily bool isnan\+\_\+\+JC (\begin{DoxyParamCaption}\item[{double}]{a }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a24fa63858bc5e09e65e1f87d3aad4593}\label{routines_8cpp_a24fa63858bc5e09e65e1f87d3aad4593} 
+\index{routines.cpp@{routines.cpp}!LnGamma\_func@{LnGamma\_func}}
+\index{LnGamma\_func@{LnGamma\_func}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{LnGamma\_func()}{LnGamma\_func()}}
+{\footnotesize\ttfamily complex$<$ double $>$ Ln\+Gamma\+\_\+func (\begin{DoxyParamCaption}\item[{complex$<$ double $>$}]{z }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a6b1f31e94fadd25c320321c5280f1fd9}\label{routines_8cpp_a6b1f31e94fadd25c320321c5280f1fd9} 
+\index{routines.cpp@{routines.cpp}!LnLambda\_func@{LnLambda\_func}}
+\index{LnLambda\_func@{LnLambda\_func}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{LnLambda\_func()}{LnLambda\_func()}}
+{\footnotesize\ttfamily complex$<$ double $>$ Ln\+Lambda\+\_\+func (\begin{DoxyParamCaption}\item[{complex$<$ double $>$}]{a,  }\item[{complex$<$ double $>$}]{b,  }\item[{complex$<$ double $>$}]{c,  }\item[{complex$<$ double $>$}]{d }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_aa696bab9cd50322e6f12d69ad31c9065}\label{routines_8cpp_aa696bab9cd50322e6f12d69ad31c9065} 
+\index{routines.cpp@{routines.cpp}!load\_data\_from\_file@{load\_data\_from\_file}}
+\index{load\_data\_from\_file@{load\_data\_from\_file}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{load\_data\_from\_file()}{load\_data\_from\_file()}}
+{\footnotesize\ttfamily void load\+\_\+data\+\_\+from\+\_\+file (\begin{DoxyParamCaption}\item[{string}]{fname,  }\item[{int}]{cols,  }\item[{vector$<$ int $>$ \&}]{spline\+\_\+mem\+\_\+indices,  }\item[{bool}]{logx,  }\item[{bool}]{logy,  }\item[{bool}]{showmess }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_ac7ac7ee1b7d13ea20baec79b0570f7b4}\label{routines_8cpp_ac7ac7ee1b7d13ea20baec79b0570f7b4} 
+\index{routines.cpp@{routines.cpp}!load\_data\_from\_file\_loglin@{load\_data\_from\_file\_loglin}}
+\index{load\_data\_from\_file\_loglin@{load\_data\_from\_file\_loglin}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{load\_data\_from\_file\_loglin()}{load\_data\_from\_file\_loglin()}}
+{\footnotesize\ttfamily void load\+\_\+data\+\_\+from\+\_\+file\+\_\+loglin (\begin{DoxyParamCaption}\item[{string}]{fname,  }\item[{int}]{cols,  }\item[{vector$<$ int $>$ \&}]{spline\+\_\+mem\+\_\+indices }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_aff868c16ad5dfc4ee88ed27b9962b41f}\label{routines_8cpp_aff868c16ad5dfc4ee88ed27b9962b41f} 
+\index{routines.cpp@{routines.cpp}!load\_data\_from\_file\_loglog@{load\_data\_from\_file\_loglog}}
+\index{load\_data\_from\_file\_loglog@{load\_data\_from\_file\_loglog}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{load\_data\_from\_file\_loglog()}{load\_data\_from\_file\_loglog()}}
+{\footnotesize\ttfamily void load\+\_\+data\+\_\+from\+\_\+file\+\_\+loglog (\begin{DoxyParamCaption}\item[{string}]{fname,  }\item[{int}]{cols,  }\item[{vector$<$ int $>$ \&}]{spline\+\_\+mem\+\_\+indices }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a2a1944337f84087f974e5f92c38d6680}\label{routines_8cpp_a2a1944337f84087f974e5f92c38d6680} 
+\index{routines.cpp@{routines.cpp}!locate\_JC@{locate\_JC}}
+\index{locate\_JC@{locate\_JC}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{locate\_JC()}{locate\_JC()}}
+{\footnotesize\ttfamily void locate\+\_\+\+JC (\begin{DoxyParamCaption}\item[{const double}]{xx\mbox{[}$\,$\mbox{]},  }\item[{unsigned long}]{n,  }\item[{double}]{x,  }\item[{unsigned long \texorpdfstring{$\ast$}{*}}]{j }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a805ed765feb9852ed78d1fe242bc0112}\label{routines_8cpp_a805ed765feb9852ed78d1fe242bc0112} 
+\index{routines.cpp@{routines.cpp}!log10factorial@{log10factorial}}
+\index{log10factorial@{log10factorial}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{log10factorial()}{log10factorial()}}
+{\footnotesize\ttfamily double log10factorial (\begin{DoxyParamCaption}\item[{int}]{n }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a2e2e8be7702f0499779337ba0003696b}\label{routines_8cpp_a2e2e8be7702f0499779337ba0003696b} 
+\index{routines.cpp@{routines.cpp}!log10factorial\_full@{log10factorial\_full}}
+\index{log10factorial\_full@{log10factorial\_full}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{log10factorial\_full()}{log10factorial\_full()}}
+{\footnotesize\ttfamily double log10factorial\+\_\+full (\begin{DoxyParamCaption}\item[{int}]{n }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a6d499cc11bdef3cbd4e11f314ae669eb}\label{routines_8cpp_a6d499cc11bdef3cbd4e11f314ae669eb} 
+\index{routines.cpp@{routines.cpp}!log\_abs\_arr@{log\_abs\_arr}}
+\index{log\_abs\_arr@{log\_abs\_arr}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{log\_abs\_arr()}{log\_abs\_arr()}}
+{\footnotesize\ttfamily vector$<$ double $>$ log\+\_\+abs\+\_\+arr (\begin{DoxyParamCaption}\item[{vector$<$ double $>$}]{my\+\_\+arr }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a6c2946d9c67af17a0c00360ac53bc099}\label{routines_8cpp_a6c2946d9c67af17a0c00360ac53bc099} 
+\index{routines.cpp@{routines.cpp}!log\_arr@{log\_arr}}
+\index{log\_arr@{log\_arr}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{log\_arr()}{log\_arr()}}
+{\footnotesize\ttfamily vector$<$ double $>$ log\+\_\+arr (\begin{DoxyParamCaption}\item[{vector$<$ double $>$}]{my\+\_\+arr }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a452d2724d2f82cc2c17f54b388232200}\label{routines_8cpp_a452d2724d2f82cc2c17f54b388232200} 
+\index{routines.cpp@{routines.cpp}!max@{max}}
+\index{max@{max}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{max()}{max()}}
+{\footnotesize\ttfamily double max (\begin{DoxyParamCaption}\item[{double}]{a,  }\item[{double}]{b }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a82fe34140a419a1f19200091b808e4ad}\label{routines_8cpp_a82fe34140a419a1f19200091b808e4ad} 
+\index{routines.cpp@{routines.cpp}!min@{min}}
+\index{min@{min}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{min()}{min()}}
+{\footnotesize\ttfamily double min (\begin{DoxyParamCaption}\item[{double}]{a,  }\item[{double}]{b }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a36ef1aca031dbcbf32a442498033114a}\label{routines_8cpp_a36ef1aca031dbcbf32a442498033114a} 
+\index{routines.cpp@{routines.cpp}!nbb\_func@{nbb\_func}}
+\index{nbb\_func@{nbb\_func}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{nbb\_func()}{nbb\_func()}}
+{\footnotesize\ttfamily double nbb\+\_\+func (\begin{DoxyParamCaption}\item[{double}]{x }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a6a3a91e75e2716bfb39108ce65ef45a5}\label{routines_8cpp_a6a3a91e75e2716bfb39108ce65ef45a5} 
+\index{routines.cpp@{routines.cpp}!nbbp1\_func@{nbbp1\_func}}
+\index{nbbp1\_func@{nbbp1\_func}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{nbbp1\_func()}{nbbp1\_func()}}
+{\footnotesize\ttfamily double nbbp1\+\_\+func (\begin{DoxyParamCaption}\item[{double}]{x }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_aeb9636fe864fdee8b3f6a6b0cb22d751}\label{routines_8cpp_aeb9636fe864fdee8b3f6a6b0cb22d751} 
+\index{routines.cpp@{routines.cpp}!one\_minus\_exp\_mx@{one\_minus\_exp\_mx}}
+\index{one\_minus\_exp\_mx@{one\_minus\_exp\_mx}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{one\_minus\_exp\_mx()}{one\_minus\_exp\_mx()}}
+{\footnotesize\ttfamily double one\+\_\+minus\+\_\+exp\+\_\+mx (\begin{DoxyParamCaption}\item[{double}]{x }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a1f46b8499f606156b66cf8dad609e85f}\label{routines_8cpp_a1f46b8499f606156b66cf8dad609e85f} 
+\index{routines.cpp@{routines.cpp}!output\_1d\_data@{output\_1d\_data}}
+\index{output\_1d\_data@{output\_1d\_data}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{output\_1d\_data()}{output\_1d\_data()}}
+{\footnotesize\ttfamily void output\+\_\+1d\+\_\+data (\begin{DoxyParamCaption}\item[{vector$<$ double $>$}]{xvals,  }\item[{vector$<$ double $>$}]{yvals,  }\item[{string}]{fname }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a018ee3ba99246166959dcdad241050af}\label{routines_8cpp_a018ee3ba99246166959dcdad241050af} 
+\index{routines.cpp@{routines.cpp}!output\_grid@{output\_grid}}
+\index{output\_grid@{output\_grid}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{output\_grid()}{output\_grid()}}
+{\footnotesize\ttfamily void output\+\_\+grid (\begin{DoxyParamCaption}\item[{vector$<$ vector$<$ double $>$ $>$}]{data,  }\item[{vector$<$ double $>$}]{xvals,  }\item[{vector$<$ double $>$}]{yvals,  }\item[{string}]{fname }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a03a3f40ff1f447ce07d1e559c226a2fd}\label{routines_8cpp_a03a3f40ff1f447ce07d1e559c226a2fd} 
+\index{routines.cpp@{routines.cpp}!patterson\_in\_regs@{patterson\_in\_regs}}
+\index{patterson\_in\_regs@{patterson\_in\_regs}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{patterson\_in\_regs()}{patterson\_in\_regs()}}
+{\footnotesize\ttfamily double patterson\+\_\+in\+\_\+regs (\begin{DoxyParamCaption}\item[{double}]{a,  }\item[{double}]{b,  }\item[{double}]{epsrel,  }\item[{double}]{epsabs,  }\item[{double(\texorpdfstring{$\ast$}{*})(double, void \texorpdfstring{$\ast$}{*}p)}]{fptr,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p,  }\item[{int}]{nregs,  }\item[{int}]{mode }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_aab71f6ed946e5cb4b53985e1faf366b3}\label{routines_8cpp_aab71f6ed946e5cb4b53985e1faf366b3} 
+\index{routines.cpp@{routines.cpp}!patterson\_in\_regs\_parallel@{patterson\_in\_regs\_parallel}}
+\index{patterson\_in\_regs\_parallel@{patterson\_in\_regs\_parallel}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{patterson\_in\_regs\_parallel()}{patterson\_in\_regs\_parallel()}}
+{\footnotesize\ttfamily double patterson\+\_\+in\+\_\+regs\+\_\+parallel (\begin{DoxyParamCaption}\item[{double}]{a,  }\item[{double}]{b,  }\item[{double}]{epsrel,  }\item[{double}]{epsabs,  }\item[{double(\texorpdfstring{$\ast$}{*})(double, void \texorpdfstring{$\ast$}{*}p)}]{fptr,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p,  }\item[{int}]{nregs,  }\item[{int}]{mode }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a2dff8fe21640e38fbfbbb47d6ec34e8b}\label{routines_8cpp_a2dff8fe21640e38fbfbbb47d6ec34e8b} 
+\index{routines.cpp@{routines.cpp}!plot\_xy\_function@{plot\_xy\_function}}
+\index{plot\_xy\_function@{plot\_xy\_function}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{plot\_xy\_function()}{plot\_xy\_function()}}
+{\footnotesize\ttfamily void plot\+\_\+xy\+\_\+function (\begin{DoxyParamCaption}\item[{const vector$<$ double $>$ \&}]{xarr,  }\item[{const vector$<$ double $>$ \&}]{yarr,  }\item[{int}]{flg = {\ttfamily 0} }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_aa675303906eeba8e8e93016146faa442}\label{routines_8cpp_aa675303906eeba8e8e93016146faa442} 
+\index{routines.cpp@{routines.cpp}!plot\_xy\_function\_linear@{plot\_xy\_function\_linear}}
+\index{plot\_xy\_function\_linear@{plot\_xy\_function\_linear}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{plot\_xy\_function\_linear()}{plot\_xy\_function\_linear()}}
+{\footnotesize\ttfamily void plot\+\_\+xy\+\_\+function\+\_\+linear (\begin{DoxyParamCaption}\item[{const vector$<$ double $>$ \&}]{xarr,  }\item[{const vector$<$ double $>$ \&}]{yarr }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a866bc8cefbf24d56405eedec5c296cb5}\label{routines_8cpp_a866bc8cefbf24d56405eedec5c296cb5} 
+\index{routines.cpp@{routines.cpp}!plot\_xy\_function\_log@{plot\_xy\_function\_log}}
+\index{plot\_xy\_function\_log@{plot\_xy\_function\_log}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{plot\_xy\_function\_log()}{plot\_xy\_function\_log()}}
+{\footnotesize\ttfamily void plot\+\_\+xy\+\_\+function\+\_\+log (\begin{DoxyParamCaption}\item[{const vector$<$ double $>$ \&}]{xarr,  }\item[{const vector$<$ double $>$ \&}]{yarr }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a49552924f110f8726329a147eef42065}\label{routines_8cpp_a49552924f110f8726329a147eef42065} 
+\index{routines.cpp@{routines.cpp}!plot\_xy\_function\_loglog@{plot\_xy\_function\_loglog}}
+\index{plot\_xy\_function\_loglog@{plot\_xy\_function\_loglog}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{plot\_xy\_function\_loglog()}{plot\_xy\_function\_loglog()}}
+{\footnotesize\ttfamily void plot\+\_\+xy\+\_\+function\+\_\+loglog (\begin{DoxyParamCaption}\item[{const vector$<$ double $>$ \&}]{xarr,  }\item[{const vector$<$ double $>$ \&}]{yarr }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a908b7dffd66e198d10caa96c179e6fc8}\label{routines_8cpp_a908b7dffd66e198d10caa96c179e6fc8} 
+\index{routines.cpp@{routines.cpp}!polint\_JC@{polint\_JC}}
+\index{polint\_JC@{polint\_JC}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{polint\_JC()}{polint\_JC()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily void polint\+\_\+\+JC (\begin{DoxyParamCaption}\item[{const double \texorpdfstring{$\ast$}{*}}]{xa,  }\item[{const double \texorpdfstring{$\ast$}{*}}]{ya,  }\item[{int}]{na,  }\item[{const double}]{x,  }\item[{int \&}]{istart,  }\item[{int}]{npol,  }\item[{double \texorpdfstring{$\ast$}{*}}]{y,  }\item[{double \texorpdfstring{$\ast$}{*}}]{dy }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_af8f52425a14cf430f6ad4a73f40d5b9a}\label{routines_8cpp_af8f52425a14cf430f6ad4a73f40d5b9a} 
+\index{routines.cpp@{routines.cpp}!polint\_JC@{polint\_JC}}
+\index{polint\_JC@{polint\_JC}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{polint\_JC()}{polint\_JC()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily void polint\+\_\+\+JC (\begin{DoxyParamCaption}\item[{const double \texorpdfstring{$\ast$}{*}}]{xa,  }\item[{const double \texorpdfstring{$\ast$}{*}}]{ya,  }\item[{int}]{na,  }\item[{const double}]{x,  }\item[{int}]{npol,  }\item[{double \texorpdfstring{$\ast$}{*}}]{y,  }\item[{double \texorpdfstring{$\ast$}{*}}]{dy }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_af56a585a95e906ed4d676f88fc2104bd}\label{routines_8cpp_af56a585a95e906ed4d676f88fc2104bd} 
+\index{routines.cpp@{routines.cpp}!polint\_routines@{polint\_routines}}
+\index{polint\_routines@{polint\_routines}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{polint\_routines()}{polint\_routines()}}
+{\footnotesize\ttfamily void polint\+\_\+routines (\begin{DoxyParamCaption}\item[{const double \texorpdfstring{$\ast$}{*}}]{xa,  }\item[{const double \texorpdfstring{$\ast$}{*}}]{ya,  }\item[{int}]{n,  }\item[{const double}]{x,  }\item[{double \&}]{y,  }\item[{double \&}]{dy }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a01182c33178b551d7f15ca67ba86e147}\label{routines_8cpp_a01182c33178b551d7f15ca67ba86e147} 
+\index{routines.cpp@{routines.cpp}!polyval@{polyval}}
+\index{polyval@{polyval}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{polyval()}{polyval()}}
+{\footnotesize\ttfamily double polyval (\begin{DoxyParamCaption}\item[{double}]{x,  }\item[{vector$<$ double $>$}]{coeffs }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a8477ba8e8f9d474077d98d9503c3506a}\label{routines_8cpp_a8477ba8e8f9d474077d98d9503c3506a} 
+\index{routines.cpp@{routines.cpp}!read\_1d\_data@{read\_1d\_data}}
+\index{read\_1d\_data@{read\_1d\_data}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{read\_1d\_data()}{read\_1d\_data()}}
+{\footnotesize\ttfamily tuple$<$ vector$<$ double $>$, vector$<$ double $>$ $>$ read\+\_\+1d\+\_\+data (\begin{DoxyParamCaption}\item[{string}]{fname }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_af3c0332f74fc840120de64810ea87198}\label{routines_8cpp_af3c0332f74fc840120de64810ea87198} 
+\index{routines.cpp@{routines.cpp}!read\_grid@{read\_grid}}
+\index{read\_grid@{read\_grid}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{read\_grid()}{read\_grid()}}
+{\footnotesize\ttfamily tuple$<$ vector$<$ double $>$, vector$<$ double $>$, vector$<$ vector$<$ double $>$ $>$ $>$ read\+\_\+grid (\begin{DoxyParamCaption}\item[{string}]{fname }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a17f860f1eda7227809a995f416b68c31}\label{routines_8cpp_a17f860f1eda7227809a995f416b68c31} 
+\index{routines.cpp@{routines.cpp}!reverse@{reverse}}
+\index{reverse@{reverse}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{reverse()}{reverse()}}
+{\footnotesize\ttfamily vector$<$ double $>$ reverse (\begin{DoxyParamCaption}\item[{const vector$<$ double $>$ \&}]{my\+\_\+arr }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a9ac978b4efece772753156c70b1da112}\label{routines_8cpp_a9ac978b4efece772753156c70b1da112} 
+\index{routines.cpp@{routines.cpp}!scaled\_BesselK1@{scaled\_BesselK1}}
+\index{scaled\_BesselK1@{scaled\_BesselK1}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{scaled\_BesselK1()}{scaled\_BesselK1()}}
+{\footnotesize\ttfamily double scaled\+\_\+\+Bessel\+K1 (\begin{DoxyParamCaption}\item[{double}]{x }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a77412e15a00314d8a1b3c6a1062bc8f2}\label{routines_8cpp_a77412e15a00314d8a1b3c6a1062bc8f2} 
+\index{routines.cpp@{routines.cpp}!scaled\_BesselK2@{scaled\_BesselK2}}
+\index{scaled\_BesselK2@{scaled\_BesselK2}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{scaled\_BesselK2()}{scaled\_BesselK2()}}
+{\footnotesize\ttfamily double scaled\+\_\+\+Bessel\+K2 (\begin{DoxyParamCaption}\item[{double}]{x }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a8c0a28791dea5445dafe3a6dd441e2a5}\label{routines_8cpp_a8c0a28791dea5445dafe3a6dd441e2a5} 
+\index{routines.cpp@{routines.cpp}!set\_num\_threads@{set\_num\_threads}}
+\index{set\_num\_threads@{set\_num\_threads}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{set\_num\_threads()}{set\_num\_threads()}}
+{\footnotesize\ttfamily void set\+\_\+num\+\_\+threads (\begin{DoxyParamCaption}\item[{int}]{numthreads }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_aa63970fea399f9e1884cf9d67ed23bf6}\label{routines_8cpp_aa63970fea399f9e1884cf9d67ed23bf6} 
+\index{routines.cpp@{routines.cpp}!set\_trivial\_spline@{set\_trivial\_spline}}
+\index{set\_trivial\_spline@{set\_trivial\_spline}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{set\_trivial\_spline()}{set\_trivial\_spline()}}
+{\footnotesize\ttfamily int set\+\_\+trivial\+\_\+spline (\begin{DoxyParamCaption}\item[{string}]{variable }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a46a6c5c90c6cc3832f395cc86199600a}\label{routines_8cpp_a46a6c5c90c6cc3832f395cc86199600a} 
+\index{routines.cpp@{routines.cpp}!show\_spline\_memory@{show\_spline\_memory}}
+\index{show\_spline\_memory@{show\_spline\_memory}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{show\_spline\_memory()}{show\_spline\_memory()}}
+{\footnotesize\ttfamily void show\+\_\+spline\+\_\+memory (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a9e061923fa3d6e1a2b9380e53ba2565a}\label{routines_8cpp_a9e061923fa3d6e1a2b9380e53ba2565a} 
+\index{routines.cpp@{routines.cpp}!SIGN@{SIGN}}
+\index{SIGN@{SIGN}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{SIGN()}{SIGN()}}
+{\footnotesize\ttfamily double SIGN (\begin{DoxyParamCaption}\item[{const double \&}]{a,  }\item[{const double \&}]{b }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{routines_8cpp_a5ad5b6ca10efd5a31bd3e6550c479004}\label{routines_8cpp_a5ad5b6ca10efd5a31bd3e6550c479004} 
+\index{routines.cpp@{routines.cpp}!simple\_integrate@{simple\_integrate}}
+\index{simple\_integrate@{simple\_integrate}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{simple\_integrate()}{simple\_integrate()}}
+{\footnotesize\ttfamily double simple\+\_\+integrate (\begin{DoxyParamCaption}\item[{vector$<$ double $>$}]{zs,  }\item[{vector$<$ double $>$}]{ys,  }\item[{double}]{zmin,  }\item[{double}]{zmax }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_aadd3377cd86f8ee44c52ce777cffb3f0}\label{routines_8cpp_aadd3377cd86f8ee44c52ce777cffb3f0} 
+\index{routines.cpp@{routines.cpp}!tanh\_switch@{tanh\_switch}}
+\index{tanh\_switch@{tanh\_switch}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{tanh\_switch()}{tanh\_switch()}}
+{\footnotesize\ttfamily double tanh\+\_\+switch (\begin{DoxyParamCaption}\item[{double}]{x,  }\item[{double}]{x0,  }\item[{double}]{sigma }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a8996292fa78da9f1d5c5da321ddc3164}\label{routines_8cpp_a8996292fa78da9f1d5c5da321ddc3164} 
+\index{routines.cpp@{routines.cpp}!throw\_error@{throw\_error}}
+\index{throw\_error@{throw\_error}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{throw\_error()}{throw\_error()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily void throw\+\_\+error (\begin{DoxyParamCaption}\item[{string}]{funcname,  }\item[{string}]{message,  }\item[{double}]{val,  }\item[{int}]{k }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a598d0be76296db8e0f5d0b778c1f7ba3}\label{routines_8cpp_a598d0be76296db8e0f5d0b778c1f7ba3} 
+\index{routines.cpp@{routines.cpp}!throw\_error@{throw\_error}}
+\index{throw\_error@{throw\_error}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{throw\_error()}{throw\_error()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily void throw\+\_\+error (\begin{DoxyParamCaption}\item[{string}]{funcname,  }\item[{string}]{message,  }\item[{int}]{k }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_ab2568c1cff4cc957c707dfc14b799828}\label{routines_8cpp_ab2568c1cff4cc957c707dfc14b799828} 
+\index{routines.cpp@{routines.cpp}!transpose\_matrix@{transpose\_matrix}}
+\index{transpose\_matrix@{transpose\_matrix}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{transpose\_matrix()}{transpose\_matrix()}}
+{\footnotesize\ttfamily vector$<$ vector$<$ double $>$ $>$ transpose\+\_\+matrix (\begin{DoxyParamCaption}\item[{vector$<$ vector$<$ double $>$ $>$}]{mat }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_aa20cc26c26fe37d6615260a432113fa7}\label{routines_8cpp_aa20cc26c26fe37d6615260a432113fa7} 
+\index{routines.cpp@{routines.cpp}!update\_spline\_coeffies\_JC@{update\_spline\_coeffies\_JC}}
+\index{update\_spline\_coeffies\_JC@{update\_spline\_coeffies\_JC}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{update\_spline\_coeffies\_JC()}{update\_spline\_coeffies\_JC()}}
+{\footnotesize\ttfamily void update\+\_\+spline\+\_\+coeffies\+\_\+\+JC (\begin{DoxyParamCaption}\item[{int}]{memindex,  }\item[{int}]{nxi,  }\item[{const double \texorpdfstring{$\ast$}{*}}]{za,  }\item[{const double \texorpdfstring{$\ast$}{*}}]{ya,  }\item[{string}]{variable }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a20390666867e810306753fc8aa44f9e9}\label{routines_8cpp_a20390666867e810306753fc8aa44f9e9} 
+\index{routines.cpp@{routines.cpp}!wait\_f\_r@{wait\_f\_r}}
+\index{wait\_f\_r@{wait\_f\_r}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{wait\_f\_r()}{wait\_f\_r()}\hspace{0.1cm}{\footnotesize\ttfamily [1/4]}}
+{\footnotesize\ttfamily void wait\+\_\+f\+\_\+r (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a51ef7da984f731626a6c0d6e17f5eb4b}\label{routines_8cpp_a51ef7da984f731626a6c0d6e17f5eb4b} 
+\index{routines.cpp@{routines.cpp}!wait\_f\_r@{wait\_f\_r}}
+\index{wait\_f\_r@{wait\_f\_r}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{wait\_f\_r()}{wait\_f\_r()}\hspace{0.1cm}{\footnotesize\ttfamily [2/4]}}
+{\footnotesize\ttfamily void wait\+\_\+f\+\_\+r (\begin{DoxyParamCaption}\item[{double}]{mess }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a062c0705d35499672a5be5e8219d1ce0}\label{routines_8cpp_a062c0705d35499672a5be5e8219d1ce0} 
+\index{routines.cpp@{routines.cpp}!wait\_f\_r@{wait\_f\_r}}
+\index{wait\_f\_r@{wait\_f\_r}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{wait\_f\_r()}{wait\_f\_r()}\hspace{0.1cm}{\footnotesize\ttfamily [3/4]}}
+{\footnotesize\ttfamily void wait\+\_\+f\+\_\+r (\begin{DoxyParamCaption}\item[{int}]{mess }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a5f9c6612ce6bd0d4e2cdc8563d3a4a7c}\label{routines_8cpp_a5f9c6612ce6bd0d4e2cdc8563d3a4a7c} 
+\index{routines.cpp@{routines.cpp}!wait\_f\_r@{wait\_f\_r}}
+\index{wait\_f\_r@{wait\_f\_r}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{wait\_f\_r()}{wait\_f\_r()}\hspace{0.1cm}{\footnotesize\ttfamily [4/4]}}
+{\footnotesize\ttfamily void wait\+\_\+f\+\_\+r (\begin{DoxyParamCaption}\item[{string}]{mess }\end{DoxyParamCaption})}
+
+\Hypertarget{routines_8cpp_a3c45d8b7baba493e611426bba6736a45}\label{routines_8cpp_a3c45d8b7baba493e611426bba6736a45} 
+\index{routines.cpp@{routines.cpp}!Wigner\_3J\_Symbol@{Wigner\_3J\_Symbol}}
+\index{Wigner\_3J\_Symbol@{Wigner\_3J\_Symbol}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{Wigner\_3J\_Symbol()}{Wigner\_3J\_Symbol()}}
+{\footnotesize\ttfamily double Wigner\+\_\+3\+J\+\_\+\+Symbol (\begin{DoxyParamCaption}\item[{int}]{j1,  }\item[{int}]{j2,  }\item[{int}]{j3,  }\item[{int}]{m1,  }\item[{int}]{m2,  }\item[{int}]{m3 }\end{DoxyParamCaption})}
+
+
+
+\doxysubsection{Variable Documentation}
+\Hypertarget{routines_8cpp_aa7737d22cd1cc8ba7a3b0c987385f2c6}\label{routines_8cpp_aa7737d22cd1cc8ba7a3b0c987385f2c6} 
+\index{routines.cpp@{routines.cpp}!accvec@{accvec}}
+\index{accvec@{accvec}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{accvec}{accvec}}
+{\footnotesize\ttfamily vector$<$gsl\+\_\+interp\+\_\+accel \texorpdfstring{$\ast$}{*}$>$ accvec}
+
+\Hypertarget{routines_8cpp_a53409e2e2efbcb7560b6426ff9d3fa76}\label{routines_8cpp_a53409e2e2efbcb7560b6426ff9d3fa76} 
+\index{routines.cpp@{routines.cpp}!allocvec@{allocvec}}
+\index{allocvec@{allocvec}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{allocvec}{allocvec}}
+{\footnotesize\ttfamily vector$<$bool$>$ allocvec}
+
+\Hypertarget{routines_8cpp_a9745e839beef992b764a6050ab5b6de5}\label{routines_8cpp_a9745e839beef992b764a6050ab5b6de5} 
+\index{routines.cpp@{routines.cpp}!empty\_spots@{empty\_spots}}
+\index{empty\_spots@{empty\_spots}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{empty\_spots}{empty\_spots}}
+{\footnotesize\ttfamily vector$<$int$>$ empty\+\_\+spots}
+
+\Hypertarget{routines_8cpp_a2959e4d5ab873e4f60d9c7786304df0b}\label{routines_8cpp_a2959e4d5ab873e4f60d9c7786304df0b} 
+\index{routines.cpp@{routines.cpp}!erf\_a@{erf\_a}}
+\index{erf\_a@{erf\_a}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{erf\_a}{erf\_a}}
+{\footnotesize\ttfamily double erf\+\_\+a\mbox{[}7\mbox{]}}
+
+{\bfseries Initial value\+:}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{=\ \{4.891837297874833514e-\/01,\ \ 1.110175596090841322e-\/01,}
+\DoxyCodeLine{\ \ \ \ 1.526977188817169289e-\/02,\ \ 1.388143322498740953e-\/03,}
+\DoxyCodeLine{\ \ \ \ 8.446154421878829637e-\/05,\ \ 3.239915935631695227e-\/06,}
+\DoxyCodeLine{\ \ \ \ 6.200069065781009292e-\/08\}}
+
+\end{DoxyCode}
+\Hypertarget{routines_8cpp_adf6d8f19defcb4a5779c9e5e2deb1f37}\label{routines_8cpp_adf6d8f19defcb4a5779c9e5e2deb1f37} 
+\index{routines.cpp@{routines.cpp}!erf\_a1@{erf\_a1}}
+\index{erf\_a1@{erf\_a1}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{erf\_a1}{erf\_a1}}
+{\footnotesize\ttfamily double erf\+\_\+a1\mbox{[}7\mbox{]}}
+
+{\bfseries Initial value\+:}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{=\ \{3.040844316651787557e+01,\ \ 3.358927547920980388e+02,}
+\DoxyCodeLine{\ \ \ \ 1.703170048554673596e+03,\ \ 4.133195606956137156e+03,}
+\DoxyCodeLine{\ \ \ \ 4.555611776312694034e+03,\ \ 1.935778559646575488e+03,}
+\DoxyCodeLine{\ \ \ \ 2.051089518116697193e+02\}}
+
+\end{DoxyCode}
+\Hypertarget{routines_8cpp_a3c00847d9c6c66f836f456bece3df045}\label{routines_8cpp_a3c00847d9c6c66f836f456bece3df045} 
+\index{routines.cpp@{routines.cpp}!erf\_b@{erf\_b}}
+\index{erf\_b@{erf\_b}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{erf\_b}{erf\_b}}
+{\footnotesize\ttfamily double erf\+\_\+b\mbox{[}8\mbox{]}}
+
+{\bfseries Initial value\+:}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{=\ \{1.128379167095512575e+00,\ \ 1.758583405424390318e-\/01,}
+\DoxyCodeLine{\ \ \ \ 5.411290829613803886e-\/02,\ \ 3.805760982281134630e-\/03,}
+\DoxyCodeLine{\ \ \ \ 4.314620532020313106e-\/04,\ \ 1.423201530735308681e-\/05,}
+\DoxyCodeLine{\ \ \ \ 6.188698151904667110e-\/07,\ \ 2.293915472550064153e-\/09\}}
+
+\end{DoxyCode}
+\Hypertarget{routines_8cpp_acf9f6c9fd5bf3b4aae4ea97afe3f689f}\label{routines_8cpp_acf9f6c9fd5bf3b4aae4ea97afe3f689f} 
+\index{routines.cpp@{routines.cpp}!erf\_b1@{erf\_b1}}
+\index{erf\_b1@{erf\_b1}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{erf\_b1}{erf\_b1}}
+{\footnotesize\ttfamily double erf\+\_\+b1\mbox{[}8\mbox{]}}
+
+{\bfseries Initial value\+:}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{=\ \{5.641895835477562749e-\/01,\ \ 1.687403209467950089e+01,}
+\DoxyCodeLine{\ \ \ \ 1.813522721872712655e+02,\ \ 8.779664433851135986e+02,}
+\DoxyCodeLine{\ \ \ \ 1.965115658619443782e+03,\ \ 1.865558781108286245e+03,}
+\DoxyCodeLine{\ \ \ \ 5.828865035607128761e+02,\ \ 2.558559157228883880e+01\}}
+
+\end{DoxyCode}
+\Hypertarget{routines_8cpp_a4dab3f62b90d5f6e1c324038c0f2ac7d}\label{routines_8cpp_a4dab3f62b90d5f6e1c324038c0f2ac7d} 
+\index{routines.cpp@{routines.cpp}!splinevec@{splinevec}}
+\index{splinevec@{splinevec}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{splinevec}{splinevec}}
+{\footnotesize\ttfamily vector$<$gsl\+\_\+spline \texorpdfstring{$\ast$}{*}$>$ splinevec}
+
+\Hypertarget{routines_8cpp_a199d37ee7cd99b7cd7f3b55ee37f9f22}\label{routines_8cpp_a199d37ee7cd99b7cd7f3b55ee37f9f22} 
+\index{routines.cpp@{routines.cpp}!strvec@{strvec}}
+\index{strvec@{strvec}!routines.cpp@{routines.cpp}}
+\doxysubsubsection{\texorpdfstring{strvec}{strvec}}
+{\footnotesize\ttfamily vector$<$string$>$ strvec}
+

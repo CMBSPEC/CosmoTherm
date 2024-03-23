@@ -1,0 +1,107 @@
+\doxysection{spline\+\_\+cache Class Reference}
+\hypertarget{classspline__cache}{}\label{classspline__cache}\index{spline\_cache@{spline\_cache}}
+
+
+{\ttfamily \#include $<$freq\+\_\+hierarchy.\+hpp$>$}
+
+\doxysubsubsection*{Public Types}
+\begin{DoxyCompactItemize}
+\item 
+using \mbox{\hyperlink{classspline__cache_a019f887ca62b77e0ebe9af8c45f5dfa9}{bspline}} = boost\+::math\+::interpolators\+::cardinal\+\_\+cubic\+\_\+b\+\_\+spline$<$double$>$
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+bool \mbox{\hyperlink{classspline__cache_aabb927a0397107810fa85520bc560b14}{check\+\_\+initialised}} ()
+\item 
+void \mbox{\hyperlink{classspline__cache_a3466315d0c8c02c85398ae6c6755095c}{initialise}} (\mbox{\hyperlink{class_cosmos}{Cosmos}} \&)
+\item 
+void \mbox{\hyperlink{classspline__cache_a7c6d6149aaf911e66ae89d6d740dc6c7}{verify}} (\mbox{\hyperlink{class_cosmos}{Cosmos}} \&)
+\item 
+double \mbox{\hyperlink{classspline__cache_a009cbf6b6a599934dada84332f7de041}{eta\+\_\+to\+\_\+z}} (const double \&\mbox{\hyperlink{classspline__cache_af9f6ae97efdcd46220353c4e07974d9c}{eta}})
+\item 
+double \mbox{\hyperlink{classspline__cache_af9f6ae97efdcd46220353c4e07974d9c}{eta}} (const double \&z)
+\item 
+double \mbox{\hyperlink{classspline__cache_a53290d3b9988910534d070644ad27abc}{tcos}} (const double \&z)
+\item 
+double \mbox{\hyperlink{classspline__cache_a77c9a6b7e7ec8460e01c08fa94809b43}{tau}} (const double \&z)
+\item 
+double \mbox{\hyperlink{classspline__cache_a5d94485a861131ff6130b8c24372c5da}{dtau\+\_\+deta}} (const double \&z)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Static Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+static \mbox{\hyperlink{classspline__cache}{spline\+\_\+cache}} \& \mbox{\hyperlink{classspline__cache_a26d2c6801da80db5098f9fb1c3245eec}{get\+\_\+instance}} ()
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Member Typedef Documentation}
+\Hypertarget{classspline__cache_a019f887ca62b77e0ebe9af8c45f5dfa9}\label{classspline__cache_a019f887ca62b77e0ebe9af8c45f5dfa9} 
+\index{spline\_cache@{spline\_cache}!bspline@{bspline}}
+\index{bspline@{bspline}!spline\_cache@{spline\_cache}}
+\doxysubsubsection{\texorpdfstring{bspline}{bspline}}
+{\footnotesize\ttfamily using \mbox{\hyperlink{classspline__cache_a019f887ca62b77e0ebe9af8c45f5dfa9}{spline\+\_\+cache\+::bspline}} = boost\+::math\+::interpolators\+::cardinal\+\_\+cubic\+\_\+b\+\_\+spline$<$double$>$}
+
+
+
+\doxysubsection{Member Function Documentation}
+\Hypertarget{classspline__cache_aabb927a0397107810fa85520bc560b14}\label{classspline__cache_aabb927a0397107810fa85520bc560b14} 
+\index{spline\_cache@{spline\_cache}!check\_initialised@{check\_initialised}}
+\index{check\_initialised@{check\_initialised}!spline\_cache@{spline\_cache}}
+\doxysubsubsection{\texorpdfstring{check\_initialised()}{check\_initialised()}}
+{\footnotesize\ttfamily bool spline\+\_\+cache\+::check\+\_\+initialised (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{classspline__cache_a5d94485a861131ff6130b8c24372c5da}\label{classspline__cache_a5d94485a861131ff6130b8c24372c5da} 
+\index{spline\_cache@{spline\_cache}!dtau\_deta@{dtau\_deta}}
+\index{dtau\_deta@{dtau\_deta}!spline\_cache@{spline\_cache}}
+\doxysubsubsection{\texorpdfstring{dtau\_deta()}{dtau\_deta()}}
+{\footnotesize\ttfamily double spline\+\_\+cache\+::dtau\+\_\+deta (\begin{DoxyParamCaption}\item[{const double \&}]{z }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{classspline__cache_af9f6ae97efdcd46220353c4e07974d9c}\label{classspline__cache_af9f6ae97efdcd46220353c4e07974d9c} 
+\index{spline\_cache@{spline\_cache}!eta@{eta}}
+\index{eta@{eta}!spline\_cache@{spline\_cache}}
+\doxysubsubsection{\texorpdfstring{eta()}{eta()}}
+{\footnotesize\ttfamily double spline\+\_\+cache\+::eta (\begin{DoxyParamCaption}\item[{const double \&}]{z }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{classspline__cache_a009cbf6b6a599934dada84332f7de041}\label{classspline__cache_a009cbf6b6a599934dada84332f7de041} 
+\index{spline\_cache@{spline\_cache}!eta\_to\_z@{eta\_to\_z}}
+\index{eta\_to\_z@{eta\_to\_z}!spline\_cache@{spline\_cache}}
+\doxysubsubsection{\texorpdfstring{eta\_to\_z()}{eta\_to\_z()}}
+{\footnotesize\ttfamily double spline\+\_\+cache\+::eta\+\_\+to\+\_\+z (\begin{DoxyParamCaption}\item[{const double \&}]{eta }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{classspline__cache_a26d2c6801da80db5098f9fb1c3245eec}\label{classspline__cache_a26d2c6801da80db5098f9fb1c3245eec} 
+\index{spline\_cache@{spline\_cache}!get\_instance@{get\_instance}}
+\index{get\_instance@{get\_instance}!spline\_cache@{spline\_cache}}
+\doxysubsubsection{\texorpdfstring{get\_instance()}{get\_instance()}}
+{\footnotesize\ttfamily static \mbox{\hyperlink{classspline__cache}{spline\+\_\+cache}} \& spline\+\_\+cache\+::get\+\_\+instance (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [static]}}
+
+\Hypertarget{classspline__cache_a3466315d0c8c02c85398ae6c6755095c}\label{classspline__cache_a3466315d0c8c02c85398ae6c6755095c} 
+\index{spline\_cache@{spline\_cache}!initialise@{initialise}}
+\index{initialise@{initialise}!spline\_cache@{spline\_cache}}
+\doxysubsubsection{\texorpdfstring{initialise()}{initialise()}}
+{\footnotesize\ttfamily void spline\+\_\+cache\+::initialise (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm }\end{DoxyParamCaption})}
+
+\Hypertarget{classspline__cache_a77c9a6b7e7ec8460e01c08fa94809b43}\label{classspline__cache_a77c9a6b7e7ec8460e01c08fa94809b43} 
+\index{spline\_cache@{spline\_cache}!tau@{tau}}
+\index{tau@{tau}!spline\_cache@{spline\_cache}}
+\doxysubsubsection{\texorpdfstring{tau()}{tau()}}
+{\footnotesize\ttfamily double spline\+\_\+cache\+::tau (\begin{DoxyParamCaption}\item[{const double \&}]{z }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{classspline__cache_a53290d3b9988910534d070644ad27abc}\label{classspline__cache_a53290d3b9988910534d070644ad27abc} 
+\index{spline\_cache@{spline\_cache}!tcos@{tcos}}
+\index{tcos@{tcos}!spline\_cache@{spline\_cache}}
+\doxysubsubsection{\texorpdfstring{tcos()}{tcos()}}
+{\footnotesize\ttfamily double spline\+\_\+cache\+::tcos (\begin{DoxyParamCaption}\item[{const double \&}]{z }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{classspline__cache_a7c6d6149aaf911e66ae89d6d740dc6c7}\label{classspline__cache_a7c6d6149aaf911e66ae89d6d740dc6c7} 
+\index{spline\_cache@{spline\_cache}!verify@{verify}}
+\index{verify@{verify}!spline\_cache@{spline\_cache}}
+\doxysubsubsection{\texorpdfstring{verify()}{verify()}}
+{\footnotesize\ttfamily void spline\+\_\+cache\+::verify (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm }\end{DoxyParamCaption})}
+
+
+
+The documentation for this class was generated from the following files\+:\begin{DoxyCompactItemize}
+\item 
+frequency\+\_\+hierarchy\+\_\+module/\mbox{\hyperlink{freq__hierarchy_8hpp}{freq\+\_\+hierarchy.\+hpp}}\item 
+frequency\+\_\+hierarchy\+\_\+module/\mbox{\hyperlink{freq__hierarchy_8cpp}{freq\+\_\+hierarchy.\+cpp}}\end{DoxyCompactItemize}

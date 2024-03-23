@@ -1,0 +1,114 @@
+\doxysection{Tools/\+Hydrogenic/\+Quadrupole\+\_\+lines\+\_\+\+HI.cpp File Reference}
+\hypertarget{_quadrupole__lines___h_i_8cpp}{}\label{_quadrupole__lines___h_i_8cpp}\index{Tools/Hydrogenic/Quadrupole\_lines\_HI.cpp@{Tools/Hydrogenic/Quadrupole\_lines\_HI.cpp}}
+{\ttfamily \#include $<$iostream$>$}\newline
+{\ttfamily \#include $<$iomanip$>$}\newline
+{\ttfamily \#include $<$string$>$}\newline
+{\ttfamily \#include $<$fstream$>$}\newline
+{\ttfamily \#include $<$cmath$>$}\newline
+{\ttfamily \#include $<$vector$>$}\newline
+{\ttfamily \#include $<$stdlib.\+h$>$}\newline
+{\ttfamily \#include "{}routines.\+h"{}}\newline
+{\ttfamily \#include "{}physical\+\_\+consts.\+h"{}}\newline
+{\ttfamily \#include "{}Quadrupole\+\_\+lines\+\_\+\+HI.\+h"{}}\newline
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+double \mbox{\hyperlink{_quadrupole__lines___h_i_8cpp_ace9195a10346b7c11a3bb4c284ff9ba9}{reduced\+\_\+angular\+\_\+tensor\+\_\+\+C2}} (int l, int lp)
+\item 
+double \mbox{\hyperlink{_quadrupole__lines___h_i_8cpp_a363409c3d8336f998275275f1f8cf2ee}{Ql\+\_\+C}} (int n, int l)
+\item 
+double \mbox{\hyperlink{_quadrupole__lines___h_i_8cpp_a0dd0753a77370637fc8bda200ae52cdb}{Dipole\+\_\+\+R0}} (int n, int np)
+\item 
+double \mbox{\hyperlink{_quadrupole__lines___h_i_8cpp_aa2bac244ea9c3dc54f590b6543feb5de}{Quadrupole\+\_\+\+R0\+\_\+\+Dl1}} (int n, int np)
+\item 
+double \mbox{\hyperlink{_quadrupole__lines___h_i_8cpp_a4eb30b9dc13627c056c228c0959edbad}{Quadrupole\+\_\+\+R0\+\_\+\+Dlm2}} (int n, int np)
+\item 
+void \mbox{\hyperlink{_quadrupole__lines___h_i_8cpp_a88a9753fb9c322a8943cd0ee87a72fa3}{R\+\_\+\+E1\+\_\+\+Dipole}} (int n, int l, int np, int lp, vector$<$ double $>$ \&Xnp\+\_\+lm1\+\_\+\+E1, vector$<$ double $>$ \&Xnp\+\_\+lp1\+\_\+\+E1)
+\item 
+void \mbox{\hyperlink{_quadrupole__lines___h_i_8cpp_a0355edc123b5ad551d0c09307bf57f3b}{R\+\_\+\+E2\+\_\+\+Quadrupole\+\_\+\+Dl0}} (int n, int l, int np, int lp, const vector$<$ double $>$ \&Xnp\+\_\+lm1\+\_\+\+E1, vector$<$ double $>$ \&Xnp\+\_\+lmp\+\_\+\+E2)
+\item 
+void \mbox{\hyperlink{_quadrupole__lines___h_i_8cpp_ab7c67d807e1fab4fc5f1e7f43911198b}{R\+\_\+\+E2\+\_\+\+Quadrupole\+\_\+\+Dlm2}} (int n, int l, int np, int lp, const vector$<$ double $>$ \&Xnp\+\_\+lm1\+\_\+\+E1, const vector$<$ double $>$ \&Xnp\+\_\+lmp\+\_\+\+E2, vector$<$ double $>$ \&Xnp\+\_\+lm2\+\_\+\+E2)
+\item 
+void \mbox{\hyperlink{_quadrupole__lines___h_i_8cpp_a9a6e2e4e3b074e44dcc9adb1f16320d0}{R\+\_\+\+E2\+\_\+\+Quadrupole\+\_\+\+Dlp2}} (int n, int l, int np, int lp, const vector$<$ double $>$ \&Xnp\+\_\+lp1\+\_\+\+E1, const vector$<$ double $>$ \&Xnp\+\_\+lmp\+\_\+\+E2, vector$<$ double $>$ \&Xnp\+\_\+lp2\+\_\+\+E2)
+\item 
+double \mbox{\hyperlink{_quadrupole__lines___h_i_8cpp_af8e5fe40f2b9b3278704eec39a4d001e}{A\+\_\+\+E2\+\_\+\+Quadrupole}} (int n, int l, int np, int lp)
+\item 
+double \mbox{\hyperlink{_quadrupole__lines___h_i_8cpp_a61aa8d66233840c3b2cb7f7667e31761}{A\+\_\+\+E2\+\_\+\+Quadrupole}} (int Z, double Np, int n, int l, int np, int lp)
+\item 
+void \mbox{\hyperlink{_quadrupole__lines___h_i_8cpp_a224a29545096c318cf97ac70477d1ca4}{A\+\_\+\+E1\+\_\+\+E2\+\_\+\+Quadrupole}} (int Z, double Np, int n, int l, int np, double \&Am1, double \&Ap1, double \&Am2, double \&Amp, double \&Ap2)
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{_quadrupole__lines___h_i_8cpp_a224a29545096c318cf97ac70477d1ca4}\label{_quadrupole__lines___h_i_8cpp_a224a29545096c318cf97ac70477d1ca4} 
+\index{Quadrupole\_lines\_HI.cpp@{Quadrupole\_lines\_HI.cpp}!A\_E1\_E2\_Quadrupole@{A\_E1\_E2\_Quadrupole}}
+\index{A\_E1\_E2\_Quadrupole@{A\_E1\_E2\_Quadrupole}!Quadrupole\_lines\_HI.cpp@{Quadrupole\_lines\_HI.cpp}}
+\doxysubsubsection{\texorpdfstring{A\_E1\_E2\_Quadrupole()}{A\_E1\_E2\_Quadrupole()}}
+{\footnotesize\ttfamily void A\+\_\+\+E1\+\_\+\+E2\+\_\+\+Quadrupole (\begin{DoxyParamCaption}\item[{int}]{Z,  }\item[{double}]{Np,  }\item[{int}]{n,  }\item[{int}]{l,  }\item[{int}]{np,  }\item[{double \&}]{Am1,  }\item[{double \&}]{Ap1,  }\item[{double \&}]{Am2,  }\item[{double \&}]{Amp,  }\item[{double \&}]{Ap2 }\end{DoxyParamCaption})}
+
+\Hypertarget{_quadrupole__lines___h_i_8cpp_af8e5fe40f2b9b3278704eec39a4d001e}\label{_quadrupole__lines___h_i_8cpp_af8e5fe40f2b9b3278704eec39a4d001e} 
+\index{Quadrupole\_lines\_HI.cpp@{Quadrupole\_lines\_HI.cpp}!A\_E2\_Quadrupole@{A\_E2\_Quadrupole}}
+\index{A\_E2\_Quadrupole@{A\_E2\_Quadrupole}!Quadrupole\_lines\_HI.cpp@{Quadrupole\_lines\_HI.cpp}}
+\doxysubsubsection{\texorpdfstring{A\_E2\_Quadrupole()}{A\_E2\_Quadrupole()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily double A\+\_\+\+E2\+\_\+\+Quadrupole (\begin{DoxyParamCaption}\item[{int}]{n,  }\item[{int}]{l,  }\item[{int}]{np,  }\item[{int}]{lp }\end{DoxyParamCaption})}
+
+\Hypertarget{_quadrupole__lines___h_i_8cpp_a61aa8d66233840c3b2cb7f7667e31761}\label{_quadrupole__lines___h_i_8cpp_a61aa8d66233840c3b2cb7f7667e31761} 
+\index{Quadrupole\_lines\_HI.cpp@{Quadrupole\_lines\_HI.cpp}!A\_E2\_Quadrupole@{A\_E2\_Quadrupole}}
+\index{A\_E2\_Quadrupole@{A\_E2\_Quadrupole}!Quadrupole\_lines\_HI.cpp@{Quadrupole\_lines\_HI.cpp}}
+\doxysubsubsection{\texorpdfstring{A\_E2\_Quadrupole()}{A\_E2\_Quadrupole()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily double A\+\_\+\+E2\+\_\+\+Quadrupole (\begin{DoxyParamCaption}\item[{int}]{Z,  }\item[{double}]{Np,  }\item[{int}]{n,  }\item[{int}]{l,  }\item[{int}]{np,  }\item[{int}]{lp }\end{DoxyParamCaption})}
+
+\Hypertarget{_quadrupole__lines___h_i_8cpp_a0dd0753a77370637fc8bda200ae52cdb}\label{_quadrupole__lines___h_i_8cpp_a0dd0753a77370637fc8bda200ae52cdb} 
+\index{Quadrupole\_lines\_HI.cpp@{Quadrupole\_lines\_HI.cpp}!Dipole\_R0@{Dipole\_R0}}
+\index{Dipole\_R0@{Dipole\_R0}!Quadrupole\_lines\_HI.cpp@{Quadrupole\_lines\_HI.cpp}}
+\doxysubsubsection{\texorpdfstring{Dipole\_R0()}{Dipole\_R0()}}
+{\footnotesize\ttfamily double Dipole\+\_\+\+R0 (\begin{DoxyParamCaption}\item[{int}]{n,  }\item[{int}]{np }\end{DoxyParamCaption})}
+
+\Hypertarget{_quadrupole__lines___h_i_8cpp_a363409c3d8336f998275275f1f8cf2ee}\label{_quadrupole__lines___h_i_8cpp_a363409c3d8336f998275275f1f8cf2ee} 
+\index{Quadrupole\_lines\_HI.cpp@{Quadrupole\_lines\_HI.cpp}!Ql\_C@{Ql\_C}}
+\index{Ql\_C@{Ql\_C}!Quadrupole\_lines\_HI.cpp@{Quadrupole\_lines\_HI.cpp}}
+\doxysubsubsection{\texorpdfstring{Ql\_C()}{Ql\_C()}}
+{\footnotesize\ttfamily double Ql\+\_\+C (\begin{DoxyParamCaption}\item[{int}]{n,  }\item[{int}]{l }\end{DoxyParamCaption})}
+
+\Hypertarget{_quadrupole__lines___h_i_8cpp_aa2bac244ea9c3dc54f590b6543feb5de}\label{_quadrupole__lines___h_i_8cpp_aa2bac244ea9c3dc54f590b6543feb5de} 
+\index{Quadrupole\_lines\_HI.cpp@{Quadrupole\_lines\_HI.cpp}!Quadrupole\_R0\_Dl1@{Quadrupole\_R0\_Dl1}}
+\index{Quadrupole\_R0\_Dl1@{Quadrupole\_R0\_Dl1}!Quadrupole\_lines\_HI.cpp@{Quadrupole\_lines\_HI.cpp}}
+\doxysubsubsection{\texorpdfstring{Quadrupole\_R0\_Dl1()}{Quadrupole\_R0\_Dl1()}}
+{\footnotesize\ttfamily double Quadrupole\+\_\+\+R0\+\_\+\+Dl1 (\begin{DoxyParamCaption}\item[{int}]{n,  }\item[{int}]{np }\end{DoxyParamCaption})}
+
+\Hypertarget{_quadrupole__lines___h_i_8cpp_a4eb30b9dc13627c056c228c0959edbad}\label{_quadrupole__lines___h_i_8cpp_a4eb30b9dc13627c056c228c0959edbad} 
+\index{Quadrupole\_lines\_HI.cpp@{Quadrupole\_lines\_HI.cpp}!Quadrupole\_R0\_Dlm2@{Quadrupole\_R0\_Dlm2}}
+\index{Quadrupole\_R0\_Dlm2@{Quadrupole\_R0\_Dlm2}!Quadrupole\_lines\_HI.cpp@{Quadrupole\_lines\_HI.cpp}}
+\doxysubsubsection{\texorpdfstring{Quadrupole\_R0\_Dlm2()}{Quadrupole\_R0\_Dlm2()}}
+{\footnotesize\ttfamily double Quadrupole\+\_\+\+R0\+\_\+\+Dlm2 (\begin{DoxyParamCaption}\item[{int}]{n,  }\item[{int}]{np }\end{DoxyParamCaption})}
+
+\Hypertarget{_quadrupole__lines___h_i_8cpp_a88a9753fb9c322a8943cd0ee87a72fa3}\label{_quadrupole__lines___h_i_8cpp_a88a9753fb9c322a8943cd0ee87a72fa3} 
+\index{Quadrupole\_lines\_HI.cpp@{Quadrupole\_lines\_HI.cpp}!R\_E1\_Dipole@{R\_E1\_Dipole}}
+\index{R\_E1\_Dipole@{R\_E1\_Dipole}!Quadrupole\_lines\_HI.cpp@{Quadrupole\_lines\_HI.cpp}}
+\doxysubsubsection{\texorpdfstring{R\_E1\_Dipole()}{R\_E1\_Dipole()}}
+{\footnotesize\ttfamily void R\+\_\+\+E1\+\_\+\+Dipole (\begin{DoxyParamCaption}\item[{int}]{n,  }\item[{int}]{l,  }\item[{int}]{np,  }\item[{int}]{lp,  }\item[{vector$<$ double $>$ \&}]{Xnp\+\_\+lm1\+\_\+\+E1,  }\item[{vector$<$ double $>$ \&}]{Xnp\+\_\+lp1\+\_\+\+E1 }\end{DoxyParamCaption})}
+
+\Hypertarget{_quadrupole__lines___h_i_8cpp_a0355edc123b5ad551d0c09307bf57f3b}\label{_quadrupole__lines___h_i_8cpp_a0355edc123b5ad551d0c09307bf57f3b} 
+\index{Quadrupole\_lines\_HI.cpp@{Quadrupole\_lines\_HI.cpp}!R\_E2\_Quadrupole\_Dl0@{R\_E2\_Quadrupole\_Dl0}}
+\index{R\_E2\_Quadrupole\_Dl0@{R\_E2\_Quadrupole\_Dl0}!Quadrupole\_lines\_HI.cpp@{Quadrupole\_lines\_HI.cpp}}
+\doxysubsubsection{\texorpdfstring{R\_E2\_Quadrupole\_Dl0()}{R\_E2\_Quadrupole\_Dl0()}}
+{\footnotesize\ttfamily void R\+\_\+\+E2\+\_\+\+Quadrupole\+\_\+\+Dl0 (\begin{DoxyParamCaption}\item[{int}]{n,  }\item[{int}]{l,  }\item[{int}]{np,  }\item[{int}]{lp,  }\item[{const vector$<$ double $>$ \&}]{Xnp\+\_\+lm1\+\_\+\+E1,  }\item[{vector$<$ double $>$ \&}]{Xnp\+\_\+lmp\+\_\+\+E2 }\end{DoxyParamCaption})}
+
+\Hypertarget{_quadrupole__lines___h_i_8cpp_ab7c67d807e1fab4fc5f1e7f43911198b}\label{_quadrupole__lines___h_i_8cpp_ab7c67d807e1fab4fc5f1e7f43911198b} 
+\index{Quadrupole\_lines\_HI.cpp@{Quadrupole\_lines\_HI.cpp}!R\_E2\_Quadrupole\_Dlm2@{R\_E2\_Quadrupole\_Dlm2}}
+\index{R\_E2\_Quadrupole\_Dlm2@{R\_E2\_Quadrupole\_Dlm2}!Quadrupole\_lines\_HI.cpp@{Quadrupole\_lines\_HI.cpp}}
+\doxysubsubsection{\texorpdfstring{R\_E2\_Quadrupole\_Dlm2()}{R\_E2\_Quadrupole\_Dlm2()}}
+{\footnotesize\ttfamily void R\+\_\+\+E2\+\_\+\+Quadrupole\+\_\+\+Dlm2 (\begin{DoxyParamCaption}\item[{int}]{n,  }\item[{int}]{l,  }\item[{int}]{np,  }\item[{int}]{lp,  }\item[{const vector$<$ double $>$ \&}]{Xnp\+\_\+lm1\+\_\+\+E1,  }\item[{const vector$<$ double $>$ \&}]{Xnp\+\_\+lmp\+\_\+\+E2,  }\item[{vector$<$ double $>$ \&}]{Xnp\+\_\+lm2\+\_\+\+E2 }\end{DoxyParamCaption})}
+
+\Hypertarget{_quadrupole__lines___h_i_8cpp_a9a6e2e4e3b074e44dcc9adb1f16320d0}\label{_quadrupole__lines___h_i_8cpp_a9a6e2e4e3b074e44dcc9adb1f16320d0} 
+\index{Quadrupole\_lines\_HI.cpp@{Quadrupole\_lines\_HI.cpp}!R\_E2\_Quadrupole\_Dlp2@{R\_E2\_Quadrupole\_Dlp2}}
+\index{R\_E2\_Quadrupole\_Dlp2@{R\_E2\_Quadrupole\_Dlp2}!Quadrupole\_lines\_HI.cpp@{Quadrupole\_lines\_HI.cpp}}
+\doxysubsubsection{\texorpdfstring{R\_E2\_Quadrupole\_Dlp2()}{R\_E2\_Quadrupole\_Dlp2()}}
+{\footnotesize\ttfamily void R\+\_\+\+E2\+\_\+\+Quadrupole\+\_\+\+Dlp2 (\begin{DoxyParamCaption}\item[{int}]{n,  }\item[{int}]{l,  }\item[{int}]{np,  }\item[{int}]{lp,  }\item[{const vector$<$ double $>$ \&}]{Xnp\+\_\+lp1\+\_\+\+E1,  }\item[{const vector$<$ double $>$ \&}]{Xnp\+\_\+lmp\+\_\+\+E2,  }\item[{vector$<$ double $>$ \&}]{Xnp\+\_\+lp2\+\_\+\+E2 }\end{DoxyParamCaption})}
+
+\Hypertarget{_quadrupole__lines___h_i_8cpp_ace9195a10346b7c11a3bb4c284ff9ba9}\label{_quadrupole__lines___h_i_8cpp_ace9195a10346b7c11a3bb4c284ff9ba9} 
+\index{Quadrupole\_lines\_HI.cpp@{Quadrupole\_lines\_HI.cpp}!reduced\_angular\_tensor\_C2@{reduced\_angular\_tensor\_C2}}
+\index{reduced\_angular\_tensor\_C2@{reduced\_angular\_tensor\_C2}!Quadrupole\_lines\_HI.cpp@{Quadrupole\_lines\_HI.cpp}}
+\doxysubsubsection{\texorpdfstring{reduced\_angular\_tensor\_C2()}{reduced\_angular\_tensor\_C2()}}
+{\footnotesize\ttfamily double reduced\+\_\+angular\+\_\+tensor\+\_\+\+C2 (\begin{DoxyParamCaption}\item[{int}]{l,  }\item[{int}]{lp }\end{DoxyParamCaption})}
+

@@ -1,0 +1,44 @@
+\doxysection{Cosmo\+Therm\+\_\+\+Plugins/initial\+\_\+setup.cpp File Reference}
+\hypertarget{initial__setup_8cpp}{}\label{initial__setup_8cpp}\index{CosmoTherm\_Plugins/initial\_setup.cpp@{CosmoTherm\_Plugins/initial\_setup.cpp}}
+{\ttfamily \#include $<$parser.\+h$>$}\newline
+{\ttfamily \#include $<$global\+\_\+variables.\+h$>$}\newline
+{\ttfamily \#include $<$initial\+\_\+setup.\+h$>$}\newline
+{\ttfamily \#include $<$global\+\_\+functions.\+h$>$}\newline
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \mbox{\hyperlink{initial__setup_8cpp_a90e92e1cb5aef51594f454177a5deb9a}{set\+\_\+cosmology}} (\mbox{\hyperlink{struct_cosmos_1_1parameters}{Cosmos\+::parameters}} \&cosm\+\_\+pars, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosmos, int mess)
+\item 
+void \mbox{\hyperlink{initial__setup_8cpp_aaf794e2716d8e2f741f03847a7b831b3}{set\+\_\+startup\+\_\+data}} (\mbox{\hyperlink{struct_parameters__from__initfile}{Parameters\+\_\+from\+\_\+initfile}} \&inp, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cos, int wait)
+\item 
+void \mbox{\hyperlink{initial__setup_8cpp_a3a90110f8e91b85ad25dc49024bab33a}{convert\+\_\+entries}} (const struct \mbox{\hyperlink{structfile__content}{file\+\_\+content}} \&pfc, \mbox{\hyperlink{struct_parameters__from__initfile}{Parameters\+\_\+from\+\_\+initfile}} \&inp, bool show\+\_\+params=0)
+\item 
+void \mbox{\hyperlink{initial__setup_8cpp_a5c7fb1bfea9c0f58e775235dc7ac525b}{read\+\_\+startup\+\_\+data\+\_\+parser}} (string filename, \mbox{\hyperlink{struct_parameters__from__initfile}{Parameters\+\_\+from\+\_\+initfile}} \&inp)
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{initial__setup_8cpp_a3a90110f8e91b85ad25dc49024bab33a}\label{initial__setup_8cpp_a3a90110f8e91b85ad25dc49024bab33a} 
+\index{initial\_setup.cpp@{initial\_setup.cpp}!convert\_entries@{convert\_entries}}
+\index{convert\_entries@{convert\_entries}!initial\_setup.cpp@{initial\_setup.cpp}}
+\doxysubsubsection{\texorpdfstring{convert\_entries()}{convert\_entries()}}
+{\footnotesize\ttfamily void convert\+\_\+entries (\begin{DoxyParamCaption}\item[{const struct \mbox{\hyperlink{structfile__content}{file\+\_\+content}} \&}]{pfc,  }\item[{\mbox{\hyperlink{struct_parameters__from__initfile}{Parameters\+\_\+from\+\_\+initfile}} \&}]{inp,  }\item[{bool}]{show\+\_\+params = {\ttfamily 0} }\end{DoxyParamCaption})}
+
+\Hypertarget{initial__setup_8cpp_a5c7fb1bfea9c0f58e775235dc7ac525b}\label{initial__setup_8cpp_a5c7fb1bfea9c0f58e775235dc7ac525b} 
+\index{initial\_setup.cpp@{initial\_setup.cpp}!read\_startup\_data\_parser@{read\_startup\_data\_parser}}
+\index{read\_startup\_data\_parser@{read\_startup\_data\_parser}!initial\_setup.cpp@{initial\_setup.cpp}}
+\doxysubsubsection{\texorpdfstring{read\_startup\_data\_parser()}{read\_startup\_data\_parser()}}
+{\footnotesize\ttfamily void read\+\_\+startup\+\_\+data\+\_\+parser (\begin{DoxyParamCaption}\item[{string}]{filename,  }\item[{\mbox{\hyperlink{struct_parameters__from__initfile}{Parameters\+\_\+from\+\_\+initfile}} \&}]{inp }\end{DoxyParamCaption})}
+
+\Hypertarget{initial__setup_8cpp_a90e92e1cb5aef51594f454177a5deb9a}\label{initial__setup_8cpp_a90e92e1cb5aef51594f454177a5deb9a} 
+\index{initial\_setup.cpp@{initial\_setup.cpp}!set\_cosmology@{set\_cosmology}}
+\index{set\_cosmology@{set\_cosmology}!initial\_setup.cpp@{initial\_setup.cpp}}
+\doxysubsubsection{\texorpdfstring{set\_cosmology()}{set\_cosmology()}}
+{\footnotesize\ttfamily void set\+\_\+cosmology (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{struct_cosmos_1_1parameters}{Cosmos\+::parameters}} \&}]{cosm\+\_\+pars,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosmos,  }\item[{int}]{mess }\end{DoxyParamCaption})}
+
+\Hypertarget{initial__setup_8cpp_aaf794e2716d8e2f741f03847a7b831b3}\label{initial__setup_8cpp_aaf794e2716d8e2f741f03847a7b831b3} 
+\index{initial\_setup.cpp@{initial\_setup.cpp}!set\_startup\_data@{set\_startup\_data}}
+\index{set\_startup\_data@{set\_startup\_data}!initial\_setup.cpp@{initial\_setup.cpp}}
+\doxysubsubsection{\texorpdfstring{set\_startup\_data()}{set\_startup\_data()}}
+{\footnotesize\ttfamily void set\+\_\+startup\+\_\+data (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{struct_parameters__from__initfile}{Parameters\+\_\+from\+\_\+initfile}} \&}]{inp,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cos,  }\item[{int}]{wait }\end{DoxyParamCaption})}
+

@@ -1,0 +1,74 @@
+\doxysection{Tools/\+Hydrogenic/\+Oscillator\+\_\+strength.cpp File Reference}
+\hypertarget{_oscillator__strength_8cpp}{}\label{_oscillator__strength_8cpp}\index{Tools/Hydrogenic/Oscillator\_strength.cpp@{Tools/Hydrogenic/Oscillator\_strength.cpp}}
+{\ttfamily \#include $<$iostream$>$}\newline
+{\ttfamily \#include $<$iomanip$>$}\newline
+{\ttfamily \#include $<$string$>$}\newline
+{\ttfamily \#include $<$fstream$>$}\newline
+{\ttfamily \#include $<$cmath$>$}\newline
+{\ttfamily \#include $<$vector$>$}\newline
+{\ttfamily \#include $<$stdlib.\+h$>$}\newline
+{\ttfamily \#include "{}routines.\+h"{}}\newline
+{\ttfamily \#include "{}physical\+\_\+consts.\+h"{}}\newline
+{\ttfamily \#include "{}Oscillator\+\_\+strength.\+h"{}}\newline
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+double \mbox{\hyperlink{_oscillator__strength_8cpp_a1a179e4df940f7d84c37ed87f190279f}{l\+\_\+C}} (int n, int l)
+\item 
+double \mbox{\hyperlink{_oscillator__strength_8cpp_aba9308826d84a0caa949e86f22337b53}{R0\+\_\+root}} (int n, int np)
+\item 
+double \mbox{\hyperlink{_oscillator__strength_8cpp_a6fe571f9b93922e430d8174b3444b83b}{A\+\_\+\+SH\+\_\+func}} (int \&n, int \&l, int \&np, int \&lp)
+\item 
+double \mbox{\hyperlink{_oscillator__strength_8cpp_aca9b7e0ba4a4a84e8d201a6e3a2d0f54}{A\+\_\+\+SH}} (int \&n, int \&l, int \&np, int \&lp)
+\item 
+double \mbox{\hyperlink{_oscillator__strength_8cpp_a44dceba8206d23596ad5ab603e4a3d0f}{f\+\_\+\+SH}} (int \&n, int \&l, int \&np, int \&lp)
+\item 
+double \mbox{\hyperlink{_oscillator__strength_8cpp_a0f0a32e794dac6992b3dacae9eec3731}{A\+\_\+\+SH}} (int Z, double Np, int n, int l, int np, int lp)
+\item 
+double \mbox{\hyperlink{_oscillator__strength_8cpp_a41169dafab9ec06eab4b785a52be5a44}{f\+\_\+\+SH}} (int Z, double Np, int n, int l, int np, int lp)
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{_oscillator__strength_8cpp_aca9b7e0ba4a4a84e8d201a6e3a2d0f54}\label{_oscillator__strength_8cpp_aca9b7e0ba4a4a84e8d201a6e3a2d0f54} 
+\index{Oscillator\_strength.cpp@{Oscillator\_strength.cpp}!A\_SH@{A\_SH}}
+\index{A\_SH@{A\_SH}!Oscillator\_strength.cpp@{Oscillator\_strength.cpp}}
+\doxysubsubsection{\texorpdfstring{A\_SH()}{A\_SH()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily double A\+\_\+\+SH (\begin{DoxyParamCaption}\item[{int \&}]{n,  }\item[{int \&}]{l,  }\item[{int \&}]{np,  }\item[{int \&}]{lp }\end{DoxyParamCaption})}
+
+\Hypertarget{_oscillator__strength_8cpp_a0f0a32e794dac6992b3dacae9eec3731}\label{_oscillator__strength_8cpp_a0f0a32e794dac6992b3dacae9eec3731} 
+\index{Oscillator\_strength.cpp@{Oscillator\_strength.cpp}!A\_SH@{A\_SH}}
+\index{A\_SH@{A\_SH}!Oscillator\_strength.cpp@{Oscillator\_strength.cpp}}
+\doxysubsubsection{\texorpdfstring{A\_SH()}{A\_SH()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily double A\+\_\+\+SH (\begin{DoxyParamCaption}\item[{int}]{Z,  }\item[{double}]{Np,  }\item[{int}]{n,  }\item[{int}]{l,  }\item[{int}]{np,  }\item[{int}]{lp }\end{DoxyParamCaption})}
+
+\Hypertarget{_oscillator__strength_8cpp_a6fe571f9b93922e430d8174b3444b83b}\label{_oscillator__strength_8cpp_a6fe571f9b93922e430d8174b3444b83b} 
+\index{Oscillator\_strength.cpp@{Oscillator\_strength.cpp}!A\_SH\_func@{A\_SH\_func}}
+\index{A\_SH\_func@{A\_SH\_func}!Oscillator\_strength.cpp@{Oscillator\_strength.cpp}}
+\doxysubsubsection{\texorpdfstring{A\_SH\_func()}{A\_SH\_func()}}
+{\footnotesize\ttfamily double A\+\_\+\+SH\+\_\+func (\begin{DoxyParamCaption}\item[{int \&}]{n,  }\item[{int \&}]{l,  }\item[{int \&}]{np,  }\item[{int \&}]{lp }\end{DoxyParamCaption})}
+
+\Hypertarget{_oscillator__strength_8cpp_a44dceba8206d23596ad5ab603e4a3d0f}\label{_oscillator__strength_8cpp_a44dceba8206d23596ad5ab603e4a3d0f} 
+\index{Oscillator\_strength.cpp@{Oscillator\_strength.cpp}!f\_SH@{f\_SH}}
+\index{f\_SH@{f\_SH}!Oscillator\_strength.cpp@{Oscillator\_strength.cpp}}
+\doxysubsubsection{\texorpdfstring{f\_SH()}{f\_SH()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily double f\+\_\+\+SH (\begin{DoxyParamCaption}\item[{int \&}]{n,  }\item[{int \&}]{l,  }\item[{int \&}]{np,  }\item[{int \&}]{lp }\end{DoxyParamCaption})}
+
+\Hypertarget{_oscillator__strength_8cpp_a41169dafab9ec06eab4b785a52be5a44}\label{_oscillator__strength_8cpp_a41169dafab9ec06eab4b785a52be5a44} 
+\index{Oscillator\_strength.cpp@{Oscillator\_strength.cpp}!f\_SH@{f\_SH}}
+\index{f\_SH@{f\_SH}!Oscillator\_strength.cpp@{Oscillator\_strength.cpp}}
+\doxysubsubsection{\texorpdfstring{f\_SH()}{f\_SH()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily double f\+\_\+\+SH (\begin{DoxyParamCaption}\item[{int}]{Z,  }\item[{double}]{Np,  }\item[{int}]{n,  }\item[{int}]{l,  }\item[{int}]{np,  }\item[{int}]{lp }\end{DoxyParamCaption})}
+
+\Hypertarget{_oscillator__strength_8cpp_a1a179e4df940f7d84c37ed87f190279f}\label{_oscillator__strength_8cpp_a1a179e4df940f7d84c37ed87f190279f} 
+\index{Oscillator\_strength.cpp@{Oscillator\_strength.cpp}!l\_C@{l\_C}}
+\index{l\_C@{l\_C}!Oscillator\_strength.cpp@{Oscillator\_strength.cpp}}
+\doxysubsubsection{\texorpdfstring{l\_C()}{l\_C()}}
+{\footnotesize\ttfamily double l\+\_\+C (\begin{DoxyParamCaption}\item[{int}]{n,  }\item[{int}]{l }\end{DoxyParamCaption})}
+
+\Hypertarget{_oscillator__strength_8cpp_aba9308826d84a0caa949e86f22337b53}\label{_oscillator__strength_8cpp_aba9308826d84a0caa949e86f22337b53} 
+\index{Oscillator\_strength.cpp@{Oscillator\_strength.cpp}!R0\_root@{R0\_root}}
+\index{R0\_root@{R0\_root}!Oscillator\_strength.cpp@{Oscillator\_strength.cpp}}
+\doxysubsubsection{\texorpdfstring{R0\_root()}{R0\_root()}}
+{\footnotesize\ttfamily double R0\+\_\+root (\begin{DoxyParamCaption}\item[{int}]{n,  }\item[{int}]{np }\end{DoxyParamCaption})}
+

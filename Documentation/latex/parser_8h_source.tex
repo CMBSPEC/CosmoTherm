@@ -1,0 +1,58 @@
+\doxysection{parser.\+h}
+\hypertarget{parser_8h_source}{}\label{parser_8h_source}\index{Tools/Simple\_routines/parser.h@{Tools/Simple\_routines/parser.h}}
+\mbox{\hyperlink{parser_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//====================================================================================================================}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//}}
+\DoxyCodeLine{00003\ \textcolor{comment}{//\ simple\ parser\ written\ by\ Boris\ Bolliet\ and\ Jens\ Chluba\ (Feb\ 2018).\ This\ was\ motivated\ by\ a\ parser\ from\ Class.}}
+\DoxyCodeLine{00004\ \textcolor{comment}{//}}
+\DoxyCodeLine{00005\ \textcolor{comment}{//\ Purpose:\ read\ parameters\ with\ given\ identifier\ from\ parameter\ file.\ It\ is\ assumed\ that\ the\ entry\ is\ written\ in\ the}}
+\DoxyCodeLine{00006\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ \ form\ 'id-\/string\ =\ entry'.\ Lines\ starting\ with\ '\#'\ and\ empty\ lines\ are\ omitted.\ For\ entries\ of\ the\ form}}
+\DoxyCodeLine{00007\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ \ 'id-\/string\ =\ entry\ entry2'\ the\ read\ functions\ currently\ only\ account\ for\ the\ first\ entry.}}
+\DoxyCodeLine{00008\ \textcolor{comment}{//}}
+\DoxyCodeLine{00009\ \textcolor{comment}{//====================================================================================================================}}
+\DoxyCodeLine{00010\ \textcolor{comment}{//\ 23.04.2018:\ overcame\ problem\ with\ variable\ names\ appearing\ after\ '\#'\ with\ was\ not\ at\ beginning\ of\ line}}
+\DoxyCodeLine{00011\ }
+\DoxyCodeLine{00012\ \textcolor{preprocessor}{\#ifndef\ PARSER\_H}}
+\DoxyCodeLine{00013\ \textcolor{preprocessor}{\#define\ PARSER\_H}}
+\DoxyCodeLine{00014\ }
+\DoxyCodeLine{00015\ \textcolor{preprocessor}{\#include\ <string>}}
+\DoxyCodeLine{00016\ \textcolor{preprocessor}{\#include\ <vector>}}
+\DoxyCodeLine{00017\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{routines_8h}{routines.h}}"{}}}
+\DoxyCodeLine{00018\ }
+\DoxyCodeLine{00019\ \textcolor{keyword}{using\ namespace\ }std;}
+\DoxyCodeLine{00020\ }
+\DoxyCodeLine{00021\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structfile__content}{file\_content}}}
+\DoxyCodeLine{00022\ \{}
+\DoxyCodeLine{00023\ \ \ \ \ vector<string>\ \mbox{\hyperlink{structfile__content_aa4cdad90016497880f99eac1f952fa2c}{lines}};}
+\DoxyCodeLine{00024\ \ \ \ \ \textcolor{keywordtype}{string}\ \mbox{\hyperlink{structfile__content_a684cc1d8bf3d1e5c87f807a474048692}{filename}};}
+\DoxyCodeLine{00025\ \};}
+\DoxyCodeLine{00026\ }
+\DoxyCodeLine{00027\ \textcolor{comment}{//====================================================================================================================}}
+\DoxyCodeLine{00028\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{parser_8h_a83f61af140b8541714631adb83b525f1}{parser\_read\_file}}(\textcolor{keywordtype}{string}\ filename,\ \textcolor{keyword}{struct}\ \mbox{\hyperlink{structfile__content}{file\_content}}\ \&pfc,\ \textcolor{keywordtype}{bool}\ show\_lines=0);}
+\DoxyCodeLine{00029\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{parser_8h_ab6d887529079905616cd458bd13ac772}{parser\_free}}(\textcolor{keyword}{struct}\ \mbox{\hyperlink{structfile__content}{file\_content}}\ \&pfc);}
+\DoxyCodeLine{00030\ }
+\DoxyCodeLine{00031\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{parser_8h_a7d58faa9ffbbcbff83a85a7b0765863b}{parser\_read}}(\textcolor{keyword}{const}\ \textcolor{keyword}{struct}\ \mbox{\hyperlink{structfile__content}{file\_content}}\ \&pfc,\ \textcolor{keywordtype}{string}\ var\_id,\ \textcolor{keywordtype}{int}\ \&val,\ \textcolor{keywordtype}{bool}\ \&found,\ \textcolor{keywordtype}{bool}\ show\_entry=0);}
+\DoxyCodeLine{00032\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{parser_8h_a7d58faa9ffbbcbff83a85a7b0765863b}{parser\_read}}(\textcolor{keyword}{const}\ \textcolor{keyword}{struct}\ \mbox{\hyperlink{structfile__content}{file\_content}}\ \&pfc,\ \textcolor{keywordtype}{string}\ var\_id,\ \textcolor{keywordtype}{double}\ \&val,\ \textcolor{keywordtype}{bool}\ \&found,\ \textcolor{keywordtype}{bool}\ show\_entry=0);}
+\DoxyCodeLine{00033\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{parser_8h_a7d58faa9ffbbcbff83a85a7b0765863b}{parser\_read}}(\textcolor{keyword}{const}\ \textcolor{keyword}{struct}\ \mbox{\hyperlink{structfile__content}{file\_content}}\ \&pfc,\ \textcolor{keywordtype}{string}\ var\_id,\ \textcolor{keywordtype}{string}\ \&val,\ \textcolor{keywordtype}{bool}\ \&found,\ \textcolor{keywordtype}{bool}\ show\_entry=0);}
+\DoxyCodeLine{00034\ }
+\DoxyCodeLine{00035\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{parser_8h_aac5a0a113df99895ca3ff3ea34fdc73b}{parser\_read\_fullstring}}(\textcolor{keyword}{const}\ \textcolor{keyword}{struct}\ \mbox{\hyperlink{structfile__content}{file\_content}}\ \&pfc,\ \textcolor{keywordtype}{string}\ var\_id,\ \textcolor{keywordtype}{string}\ \&val,}
+\DoxyCodeLine{00036\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ \&found,\ \textcolor{keywordtype}{bool}\ show\_entry=0);}
+\DoxyCodeLine{00037\ }
+\DoxyCodeLine{00038\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{parser_8h_a7d58faa9ffbbcbff83a85a7b0765863b}{parser\_read}}(\textcolor{keyword}{const}\ \textcolor{keyword}{struct}\ \mbox{\hyperlink{structfile__content}{file\_content}}\ \&pfc,\ \textcolor{keywordtype}{string}\ var\_id,\ vector<double>\ \&dvals,}
+\DoxyCodeLine{00039\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ \&found,\ \textcolor{keywordtype}{bool}\ show\_entry=0);}
+\DoxyCodeLine{00040\ }
+\DoxyCodeLine{00041\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{parser_8h_a3f88c539a4c651a74d7bce32b06b7226}{parser\_dual\_read}}(\textcolor{keyword}{const}\ \textcolor{keyword}{struct}\ \mbox{\hyperlink{structfile__content}{file\_content}}\ \&pfc,\ \textcolor{keywordtype}{string}\ var\_id\_1,\ \textcolor{keywordtype}{string}\ var\_id\_2,}
+\DoxyCodeLine{00042\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \&val,\ \textcolor{keywordtype}{bool}\ \&found\_1,\ \textcolor{keywordtype}{bool}\ \&found\_2,\ \textcolor{keywordtype}{bool}\ show\_entry);}
+\DoxyCodeLine{00043\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{parser_8h_a3f88c539a4c651a74d7bce32b06b7226}{parser\_dual\_read}}(\textcolor{keyword}{const}\ \textcolor{keyword}{struct}\ \mbox{\hyperlink{structfile__content}{file\_content}}\ \&pfc,\ \textcolor{keywordtype}{string}\ var\_id\_1,\ \textcolor{keywordtype}{string}\ var\_id\_2,}
+\DoxyCodeLine{00044\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ \&val,\ \textcolor{keywordtype}{bool}\ \&found\_1,\ \textcolor{keywordtype}{bool}\ \&found\_2,\ \textcolor{keywordtype}{bool}\ show\_entry);}
+\DoxyCodeLine{00045\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{parser_8h_a3f88c539a4c651a74d7bce32b06b7226}{parser\_dual\_read}}(\textcolor{keyword}{const}\ \textcolor{keyword}{struct}\ \mbox{\hyperlink{structfile__content}{file\_content}}\ \&pfc,\ \textcolor{keywordtype}{string}\ var\_id\_1,\ \textcolor{keywordtype}{string}\ var\_id\_2,}
+\DoxyCodeLine{00046\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{string}\ \&val,\ \textcolor{keywordtype}{bool}\ \&found\_1,\ \textcolor{keywordtype}{bool}\ \&found\_2,\ \textcolor{keywordtype}{bool}\ show\_entry);}
+\DoxyCodeLine{00047\ }
+\DoxyCodeLine{00048\ }
+\DoxyCodeLine{00049\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00050\ }
+\DoxyCodeLine{00051\ \textcolor{comment}{//====================================================================================================================}}
+\DoxyCodeLine{00052\ \textcolor{comment}{//====================================================================================================================}}
+
+\end{DoxyCode}

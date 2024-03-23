@@ -1,0 +1,98 @@
+\doxysection{Tools/\+Hydrogenic/\+Recombination\+\_\+\+Integrals.cpp File Reference}
+\hypertarget{_recombination___integrals_8cpp}{}\label{_recombination___integrals_8cpp}\index{Tools/Hydrogenic/Recombination\_Integrals.cpp@{Tools/Hydrogenic/Recombination\_Integrals.cpp}}
+{\ttfamily \#include $<$iostream$>$}\newline
+{\ttfamily \#include $<$cstdlib$>$}\newline
+{\ttfamily \#include $<$string$>$}\newline
+{\ttfamily \#include $<$fstream$>$}\newline
+{\ttfamily \#include $<$cmath$>$}\newline
+{\ttfamily \#include $<$complex$>$}\newline
+{\ttfamily \#include $<$vector$>$}\newline
+{\ttfamily \#include "{}routines.\+h"{}}\newline
+{\ttfamily \#include "{}Definitions.\+h"{}}\newline
+{\ttfamily \#include "{}Integration\+\_\+routines.\+h"{}}\newline
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+int \mbox{\hyperlink{_recombination___integrals_8cpp_a310561d9c5fe7d76a335720df542a95a}{Integrate\+\_\+\+Ric\+\_\+\+Rci\+\_\+\+JC\+\_\+\+Patterson\+\_\+refine}} (int \&reclev, double lga, double lgb, double epsrel, double epsabs, double(\texorpdfstring{$\ast$}{*}fptr)(double), double \texorpdfstring{$\ast$}{*}r)
+\item 
+double \mbox{\hyperlink{_recombination___integrals_8cpp_ab87a313d56bafe21b4728d3d2e4e5036}{Integrate\+\_\+\+Ric\+\_\+\+Rci\+\_\+\+JC\+\_\+\+Patterson\+\_\+part}} (int \texorpdfstring{$\ast$}{*}stopped\+\_\+before\+\_\+end\+\_\+of\+\_\+interval, double lga, double lgb, double epsrel, double epsabs, double(\texorpdfstring{$\ast$}{*}fptr)(double))
+\item 
+double \mbox{\hyperlink{_recombination___integrals_8cpp_aed93e7c44548bc0e60bbd139a7430246}{Integrate\+\_\+\+Ric\+\_\+\+Rci\+\_\+\+JC\+\_\+\+Patterson}} (double lga, double lgb, double epsrel, double epsabs, double(\texorpdfstring{$\ast$}{*}fptr)(double))
+\item 
+int \mbox{\hyperlink{_recombination___integrals_8cpp_aa4db0c9defc475164168ae9f0133354f}{Integrate\+\_\+\+Ric\+\_\+\+Rci\+\_\+\+JC\+\_\+\+Patterson\+\_\+refine}} (int \&reclev, double lga, double lgb, double epsrel, double epsabs, double(\texorpdfstring{$\ast$}{*}fptr)(double, void \texorpdfstring{$\ast$}{*}p), double \texorpdfstring{$\ast$}{*}r, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{_recombination___integrals_8cpp_a5af734eb3d9b6b9998149f61d1a48e8f}{Integrate\+\_\+\+Ric\+\_\+\+Rci\+\_\+\+JC\+\_\+\+Patterson\+\_\+part}} (int \texorpdfstring{$\ast$}{*}stopped\+\_\+before\+\_\+end\+\_\+of\+\_\+interval, double lga, double lgb, double epsrel, double epsabs, double(\texorpdfstring{$\ast$}{*}fptr)(double, void \texorpdfstring{$\ast$}{*}p), void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{_recombination___integrals_8cpp_aeb4f853352bdb5b59f7d72702e015a03}{Integrate\+\_\+\+Ric\+\_\+\+Rci\+\_\+\+JC\+\_\+\+Patterson}} (double lga, double lgb, double epsrel, double epsabs, double(\texorpdfstring{$\ast$}{*}fptr)(double, void \texorpdfstring{$\ast$}{*}p), void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{_recombination___integrals_8cpp_aaff08f09ba90bcfbecadac14b1160e1f}{Integrate\+\_\+\+Ric\+\_\+\+Rci\+\_\+\+JC\+\_\+\+Chebyshev}} (int choice, double xl, double xu, double epsrel, double epsabs, double(\texorpdfstring{$\ast$}{*}fptr)(double), double xc)
+\item 
+void \mbox{\hyperlink{_recombination___integrals_8cpp_a4e241741c1df6794bf680b0ff042d377}{message\+\_\+\+Chebyshev}} (string mess, double r, int neval, double a, double x0, double b, int choice, int debug)
+\item 
+double \mbox{\hyperlink{_recombination___integrals_8cpp_a0d6ca7e3691a9ef52cca13aa96590efd}{Integrate\+\_\+\+Ric\+\_\+\+Rci\+\_\+\+JC\+\_\+\+Chebyshev\+\_\+log}} (int choice, string mess, double lgxl, double lgxu, double epsrel, double epsabs, double(\texorpdfstring{$\ast$}{*}fptr)(double), double lgxc)
+\item 
+double \mbox{\hyperlink{_recombination___integrals_8cpp_a8076eb2d462039023d1de5c7d90523ea}{Integrate\+\_\+\+Ric\+\_\+\+Rci\+\_\+\+JC\+\_\+\+Chebyshev\+\_\+log}} (int choice, double lgxl, double lgxu, double epsrel, double epsabs, double(\texorpdfstring{$\ast$}{*}fptr)(double), double lgxc)
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{_recombination___integrals_8cpp_aaff08f09ba90bcfbecadac14b1160e1f}\label{_recombination___integrals_8cpp_aaff08f09ba90bcfbecadac14b1160e1f} 
+\index{Recombination\_Integrals.cpp@{Recombination\_Integrals.cpp}!Integrate\_Ric\_Rci\_JC\_Chebyshev@{Integrate\_Ric\_Rci\_JC\_Chebyshev}}
+\index{Integrate\_Ric\_Rci\_JC\_Chebyshev@{Integrate\_Ric\_Rci\_JC\_Chebyshev}!Recombination\_Integrals.cpp@{Recombination\_Integrals.cpp}}
+\doxysubsubsection{\texorpdfstring{Integrate\_Ric\_Rci\_JC\_Chebyshev()}{Integrate\_Ric\_Rci\_JC\_Chebyshev()}}
+{\footnotesize\ttfamily double Integrate\+\_\+\+Ric\+\_\+\+Rci\+\_\+\+JC\+\_\+\+Chebyshev (\begin{DoxyParamCaption}\item[{int}]{choice,  }\item[{double}]{xl,  }\item[{double}]{xu,  }\item[{double}]{epsrel,  }\item[{double}]{epsabs,  }\item[{double(\texorpdfstring{$\ast$}{*})(double)}]{fptr,  }\item[{double}]{xc }\end{DoxyParamCaption})}
+
+\Hypertarget{_recombination___integrals_8cpp_a8076eb2d462039023d1de5c7d90523ea}\label{_recombination___integrals_8cpp_a8076eb2d462039023d1de5c7d90523ea} 
+\index{Recombination\_Integrals.cpp@{Recombination\_Integrals.cpp}!Integrate\_Ric\_Rci\_JC\_Chebyshev\_log@{Integrate\_Ric\_Rci\_JC\_Chebyshev\_log}}
+\index{Integrate\_Ric\_Rci\_JC\_Chebyshev\_log@{Integrate\_Ric\_Rci\_JC\_Chebyshev\_log}!Recombination\_Integrals.cpp@{Recombination\_Integrals.cpp}}
+\doxysubsubsection{\texorpdfstring{Integrate\_Ric\_Rci\_JC\_Chebyshev\_log()}{Integrate\_Ric\_Rci\_JC\_Chebyshev\_log()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily double Integrate\+\_\+\+Ric\+\_\+\+Rci\+\_\+\+JC\+\_\+\+Chebyshev\+\_\+log (\begin{DoxyParamCaption}\item[{int}]{choice,  }\item[{double}]{lgxl,  }\item[{double}]{lgxu,  }\item[{double}]{epsrel,  }\item[{double}]{epsabs,  }\item[{double(\texorpdfstring{$\ast$}{*})(double)}]{fptr,  }\item[{double}]{lgxc }\end{DoxyParamCaption})}
+
+\Hypertarget{_recombination___integrals_8cpp_a0d6ca7e3691a9ef52cca13aa96590efd}\label{_recombination___integrals_8cpp_a0d6ca7e3691a9ef52cca13aa96590efd} 
+\index{Recombination\_Integrals.cpp@{Recombination\_Integrals.cpp}!Integrate\_Ric\_Rci\_JC\_Chebyshev\_log@{Integrate\_Ric\_Rci\_JC\_Chebyshev\_log}}
+\index{Integrate\_Ric\_Rci\_JC\_Chebyshev\_log@{Integrate\_Ric\_Rci\_JC\_Chebyshev\_log}!Recombination\_Integrals.cpp@{Recombination\_Integrals.cpp}}
+\doxysubsubsection{\texorpdfstring{Integrate\_Ric\_Rci\_JC\_Chebyshev\_log()}{Integrate\_Ric\_Rci\_JC\_Chebyshev\_log()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily double Integrate\+\_\+\+Ric\+\_\+\+Rci\+\_\+\+JC\+\_\+\+Chebyshev\+\_\+log (\begin{DoxyParamCaption}\item[{int}]{choice,  }\item[{string}]{mess,  }\item[{double}]{lgxl,  }\item[{double}]{lgxu,  }\item[{double}]{epsrel,  }\item[{double}]{epsabs,  }\item[{double(\texorpdfstring{$\ast$}{*})(double)}]{fptr,  }\item[{double}]{lgxc }\end{DoxyParamCaption})}
+
+\Hypertarget{_recombination___integrals_8cpp_aed93e7c44548bc0e60bbd139a7430246}\label{_recombination___integrals_8cpp_aed93e7c44548bc0e60bbd139a7430246} 
+\index{Recombination\_Integrals.cpp@{Recombination\_Integrals.cpp}!Integrate\_Ric\_Rci\_JC\_Patterson@{Integrate\_Ric\_Rci\_JC\_Patterson}}
+\index{Integrate\_Ric\_Rci\_JC\_Patterson@{Integrate\_Ric\_Rci\_JC\_Patterson}!Recombination\_Integrals.cpp@{Recombination\_Integrals.cpp}}
+\doxysubsubsection{\texorpdfstring{Integrate\_Ric\_Rci\_JC\_Patterson()}{Integrate\_Ric\_Rci\_JC\_Patterson()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily double Integrate\+\_\+\+Ric\+\_\+\+Rci\+\_\+\+JC\+\_\+\+Patterson (\begin{DoxyParamCaption}\item[{double}]{lga,  }\item[{double}]{lgb,  }\item[{double}]{epsrel,  }\item[{double}]{epsabs,  }\item[{double(\texorpdfstring{$\ast$}{*})(double)}]{fptr }\end{DoxyParamCaption})}
+
+\Hypertarget{_recombination___integrals_8cpp_aeb4f853352bdb5b59f7d72702e015a03}\label{_recombination___integrals_8cpp_aeb4f853352bdb5b59f7d72702e015a03} 
+\index{Recombination\_Integrals.cpp@{Recombination\_Integrals.cpp}!Integrate\_Ric\_Rci\_JC\_Patterson@{Integrate\_Ric\_Rci\_JC\_Patterson}}
+\index{Integrate\_Ric\_Rci\_JC\_Patterson@{Integrate\_Ric\_Rci\_JC\_Patterson}!Recombination\_Integrals.cpp@{Recombination\_Integrals.cpp}}
+\doxysubsubsection{\texorpdfstring{Integrate\_Ric\_Rci\_JC\_Patterson()}{Integrate\_Ric\_Rci\_JC\_Patterson()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily double Integrate\+\_\+\+Ric\+\_\+\+Rci\+\_\+\+JC\+\_\+\+Patterson (\begin{DoxyParamCaption}\item[{double}]{lga,  }\item[{double}]{lgb,  }\item[{double}]{epsrel,  }\item[{double}]{epsabs,  }\item[{double(\texorpdfstring{$\ast$}{*})(double, void \texorpdfstring{$\ast$}{*}p)}]{fptr,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{_recombination___integrals_8cpp_ab87a313d56bafe21b4728d3d2e4e5036}\label{_recombination___integrals_8cpp_ab87a313d56bafe21b4728d3d2e4e5036} 
+\index{Recombination\_Integrals.cpp@{Recombination\_Integrals.cpp}!Integrate\_Ric\_Rci\_JC\_Patterson\_part@{Integrate\_Ric\_Rci\_JC\_Patterson\_part}}
+\index{Integrate\_Ric\_Rci\_JC\_Patterson\_part@{Integrate\_Ric\_Rci\_JC\_Patterson\_part}!Recombination\_Integrals.cpp@{Recombination\_Integrals.cpp}}
+\doxysubsubsection{\texorpdfstring{Integrate\_Ric\_Rci\_JC\_Patterson\_part()}{Integrate\_Ric\_Rci\_JC\_Patterson\_part()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily double Integrate\+\_\+\+Ric\+\_\+\+Rci\+\_\+\+JC\+\_\+\+Patterson\+\_\+part (\begin{DoxyParamCaption}\item[{int \texorpdfstring{$\ast$}{*}}]{stopped\+\_\+before\+\_\+end\+\_\+of\+\_\+interval,  }\item[{double}]{lga,  }\item[{double}]{lgb,  }\item[{double}]{epsrel,  }\item[{double}]{epsabs,  }\item[{double(\texorpdfstring{$\ast$}{*})(double)}]{fptr }\end{DoxyParamCaption})}
+
+\Hypertarget{_recombination___integrals_8cpp_a5af734eb3d9b6b9998149f61d1a48e8f}\label{_recombination___integrals_8cpp_a5af734eb3d9b6b9998149f61d1a48e8f} 
+\index{Recombination\_Integrals.cpp@{Recombination\_Integrals.cpp}!Integrate\_Ric\_Rci\_JC\_Patterson\_part@{Integrate\_Ric\_Rci\_JC\_Patterson\_part}}
+\index{Integrate\_Ric\_Rci\_JC\_Patterson\_part@{Integrate\_Ric\_Rci\_JC\_Patterson\_part}!Recombination\_Integrals.cpp@{Recombination\_Integrals.cpp}}
+\doxysubsubsection{\texorpdfstring{Integrate\_Ric\_Rci\_JC\_Patterson\_part()}{Integrate\_Ric\_Rci\_JC\_Patterson\_part()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily double Integrate\+\_\+\+Ric\+\_\+\+Rci\+\_\+\+JC\+\_\+\+Patterson\+\_\+part (\begin{DoxyParamCaption}\item[{int \texorpdfstring{$\ast$}{*}}]{stopped\+\_\+before\+\_\+end\+\_\+of\+\_\+interval,  }\item[{double}]{lga,  }\item[{double}]{lgb,  }\item[{double}]{epsrel,  }\item[{double}]{epsabs,  }\item[{double(\texorpdfstring{$\ast$}{*})(double, void \texorpdfstring{$\ast$}{*}p)}]{fptr,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{_recombination___integrals_8cpp_a310561d9c5fe7d76a335720df542a95a}\label{_recombination___integrals_8cpp_a310561d9c5fe7d76a335720df542a95a} 
+\index{Recombination\_Integrals.cpp@{Recombination\_Integrals.cpp}!Integrate\_Ric\_Rci\_JC\_Patterson\_refine@{Integrate\_Ric\_Rci\_JC\_Patterson\_refine}}
+\index{Integrate\_Ric\_Rci\_JC\_Patterson\_refine@{Integrate\_Ric\_Rci\_JC\_Patterson\_refine}!Recombination\_Integrals.cpp@{Recombination\_Integrals.cpp}}
+\doxysubsubsection{\texorpdfstring{Integrate\_Ric\_Rci\_JC\_Patterson\_refine()}{Integrate\_Ric\_Rci\_JC\_Patterson\_refine()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily int Integrate\+\_\+\+Ric\+\_\+\+Rci\+\_\+\+JC\+\_\+\+Patterson\+\_\+refine (\begin{DoxyParamCaption}\item[{int \&}]{reclev,  }\item[{double}]{lga,  }\item[{double}]{lgb,  }\item[{double}]{epsrel,  }\item[{double}]{epsabs,  }\item[{double(\texorpdfstring{$\ast$}{*})(double)}]{fptr,  }\item[{double \texorpdfstring{$\ast$}{*}}]{r }\end{DoxyParamCaption})}
+
+\Hypertarget{_recombination___integrals_8cpp_aa4db0c9defc475164168ae9f0133354f}\label{_recombination___integrals_8cpp_aa4db0c9defc475164168ae9f0133354f} 
+\index{Recombination\_Integrals.cpp@{Recombination\_Integrals.cpp}!Integrate\_Ric\_Rci\_JC\_Patterson\_refine@{Integrate\_Ric\_Rci\_JC\_Patterson\_refine}}
+\index{Integrate\_Ric\_Rci\_JC\_Patterson\_refine@{Integrate\_Ric\_Rci\_JC\_Patterson\_refine}!Recombination\_Integrals.cpp@{Recombination\_Integrals.cpp}}
+\doxysubsubsection{\texorpdfstring{Integrate\_Ric\_Rci\_JC\_Patterson\_refine()}{Integrate\_Ric\_Rci\_JC\_Patterson\_refine()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily int Integrate\+\_\+\+Ric\+\_\+\+Rci\+\_\+\+JC\+\_\+\+Patterson\+\_\+refine (\begin{DoxyParamCaption}\item[{int \&}]{reclev,  }\item[{double}]{lga,  }\item[{double}]{lgb,  }\item[{double}]{epsrel,  }\item[{double}]{epsabs,  }\item[{double(\texorpdfstring{$\ast$}{*})(double, void \texorpdfstring{$\ast$}{*}p)}]{fptr,  }\item[{double \texorpdfstring{$\ast$}{*}}]{r,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{_recombination___integrals_8cpp_a4e241741c1df6794bf680b0ff042d377}\label{_recombination___integrals_8cpp_a4e241741c1df6794bf680b0ff042d377} 
+\index{Recombination\_Integrals.cpp@{Recombination\_Integrals.cpp}!message\_Chebyshev@{message\_Chebyshev}}
+\index{message\_Chebyshev@{message\_Chebyshev}!Recombination\_Integrals.cpp@{Recombination\_Integrals.cpp}}
+\doxysubsubsection{\texorpdfstring{message\_Chebyshev()}{message\_Chebyshev()}}
+{\footnotesize\ttfamily void message\+\_\+\+Chebyshev (\begin{DoxyParamCaption}\item[{string}]{mess,  }\item[{double}]{r,  }\item[{int}]{neval,  }\item[{double}]{a,  }\item[{double}]{x0,  }\item[{double}]{b,  }\item[{int}]{choice,  }\item[{int}]{debug }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+

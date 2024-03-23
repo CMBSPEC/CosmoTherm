@@ -1,0 +1,73 @@
+\doxysection{Variation\+\_\+constants.\+Recfast.\+h}
+\hypertarget{_variation__constants_8_recfast_8h_source}{}\label{_variation__constants_8_recfast_8h_source}\index{Tools/Cosmology/Recfast++/include/Variation\_constants.Recfast.h@{Tools/Cosmology/Recfast++/include/Variation\_constants.Recfast.h}}
+\mbox{\hyperlink{_variation__constants_8_recfast_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//===========================================================================================}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//\ Author:\ Jens\ Chluba\ \&\ Luke\ Hart}}
+\DoxyCodeLine{00003\ \textcolor{comment}{//\ First\ implementation:\ Dec\ 2016}}
+\DoxyCodeLine{00004\ \textcolor{comment}{//\ The\ University\ of\ Manchester}}
+\DoxyCodeLine{00005\ \textcolor{comment}{//\ All\ rights\ reserved.}}
+\DoxyCodeLine{00006\ \textcolor{comment}{//===========================================================================================}}
+\DoxyCodeLine{00007\ }
+\DoxyCodeLine{00008\ \textcolor{comment}{//===========================================================================================}}
+\DoxyCodeLine{00009\ \textcolor{comment}{//\ This\ simple\ module\ allows\ to\ include\ the\ effects\ of\ variations\ of\ alpha\ and\ me\ into}}
+\DoxyCodeLine{00010\ \textcolor{comment}{//\ Recfast++.\ Simple\ time-\/dependent\ variations\ based\ on\ phenomenological\ models}}
+\DoxyCodeLine{00011\ \textcolor{comment}{//\ are\ also\ allowed.}}
+\DoxyCodeLine{00012\ \textcolor{comment}{//===========================================================================================}}
+\DoxyCodeLine{00013\ }
+\DoxyCodeLine{00014\ \textcolor{preprocessor}{\#ifndef\ VAR\_CONSTS\_H}}
+\DoxyCodeLine{00015\ \textcolor{preprocessor}{\#define\ VAR\_CONSTS\_H}}
+\DoxyCodeLine{00016\ }
+\DoxyCodeLine{00017\ \textcolor{comment}{//===========================================================================================}}
+\DoxyCodeLine{00018\ \textcolor{comment}{//\ structure\ to\ communicate\ current\ state\ of\ factors}}
+\DoxyCodeLine{00019\ \textcolor{comment}{//===========================================================================================}}
+\DoxyCodeLine{00020\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{struct_variables___fund___consts}{Variables\_Fund\_Consts}}}
+\DoxyCodeLine{00021\ \{}
+\DoxyCodeLine{00022\ \ \ \ \ \textcolor{comment}{//\ default\ constructor}}
+\DoxyCodeLine{00023\ \ \ \ \ \mbox{\hyperlink{struct_variables___fund___consts_a84aa554743e90b03cc3982c9f9881638}{Variables\_Fund\_Consts}}()\ :\ \mbox{\hyperlink{struct_variables___fund___consts_a41c8ded7f9857a2321d7bb088d881a27}{aS}}(1.0),\ \mbox{\hyperlink{struct_variables___fund___consts_aac3dfcaebbc0dcc7aeef2b1a17b17759}{mS}}(1.0),}
+\DoxyCodeLine{00024\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_variables___fund___consts_ab4469848c2d3cfda3959e967edae7e9b}{fT}}(1.0),\ \mbox{\hyperlink{struct_variables___fund___consts_a91a01a2dd6184be89f6407d97e812167}{fl}}(1.0),\ \mbox{\hyperlink{struct_variables___fund___consts_a248082bfa27498a97cef65ffbe57eb1d}{fA2g}}(1.0),}
+\DoxyCodeLine{00025\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_variables___fund___consts_a8f238cf94902b45583bbfeed237cf731}{fC}}(1.0),\ \mbox{\hyperlink{struct_variables___fund___consts_a205e002448acef82cd9a7b97eed00c46}{fAp}}(1.0),\ \mbox{\hyperlink{struct_variables___fund___consts_a779b2acb11874dd37b1142fc0ef6d931}{fBp}}(1.0),\ \mbox{\hyperlink{struct_variables___fund___consts_a0d9f7a29cc837583a6882557d629abf6}{fm}}(1.0)\ \{\}}
+\DoxyCodeLine{00026\ }
+\DoxyCodeLine{00027\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{struct_variables___fund___consts_a41c8ded7f9857a2321d7bb088d881a27}{aS}},\ \mbox{\hyperlink{struct_variables___fund___consts_aac3dfcaebbc0dcc7aeef2b1a17b17759}{mS}};\ \textcolor{comment}{//\ aS=alpha/alpha\_r\ \&\ mS=me/me\_r}}
+\DoxyCodeLine{00028\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{struct_variables___fund___consts_ab4469848c2d3cfda3959e967edae7e9b}{fT}};\ \ \ \ \ \textcolor{comment}{//\ temperature\ scale\ factor}}
+\DoxyCodeLine{00029\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{struct_variables___fund___consts_a91a01a2dd6184be89f6407d97e812167}{fl}};\ \ \ \ \ \textcolor{comment}{//\ wavelength\ scale\ factor}}
+\DoxyCodeLine{00030\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{struct_variables___fund___consts_a248082bfa27498a97cef65ffbe57eb1d}{fA2g}};\ \ \ \textcolor{comment}{//\ two-\/photon\ scale\ factor}}
+\DoxyCodeLine{00031\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{struct_variables___fund___consts_a8f238cf94902b45583bbfeed237cf731}{fC}};\ \ \ \ \ \textcolor{comment}{//\ Compton\ cooling\ scale\ factor}}
+\DoxyCodeLine{00032\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{struct_variables___fund___consts_a205e002448acef82cd9a7b97eed00c46}{fAp}};\ \ \ \ \textcolor{comment}{//\ normalization\ phot-\/coefficient\ scale\ factor}}
+\DoxyCodeLine{00033\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{struct_variables___fund___consts_a779b2acb11874dd37b1142fc0ef6d931}{fBp}};\ \ \ \ \textcolor{comment}{//\ normalization\ rec-\/coefficient\ scale\ factor}}
+\DoxyCodeLine{00034\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{struct_variables___fund___consts_a0d9f7a29cc837583a6882557d629abf6}{fm}};\ \ \ \ \ \textcolor{comment}{//\ mass\ scale\ factor\ for\ Saha}}
+\DoxyCodeLine{00035\ \};}
+\DoxyCodeLine{00036\ }
+\DoxyCodeLine{00037\ \textcolor{comment}{//===========================================================================================}}
+\DoxyCodeLine{00038\ \textcolor{comment}{//\ run\ mode\ settings}}
+\DoxyCodeLine{00039\ \textcolor{comment}{//===========================================================================================}}
+\DoxyCodeLine{00040\ \textcolor{comment}{//\ The\ following\ is\ a\ description\ of\ all\ the\ different\ runmode\ settings\ and\ which}}
+\DoxyCodeLine{00041\ \textcolor{comment}{//\ value\ corresponds\ to\ which\ mode.\ The\ modes\ are\ accessed\ by\ loading\ the\ data\ using}}
+\DoxyCodeLine{00042\ \textcolor{comment}{//\ Get\_evalode\_Vars()\ from\ 'evalode.Recfast.cpp'}}
+\DoxyCodeLine{00043\ \textcolor{comment}{//===========================================================================================}}
+\DoxyCodeLine{00044\ \textcolor{comment}{//\ 0\ -\/\ no\ rescaling}}
+\DoxyCodeLine{00045\ \textcolor{comment}{//\ 1\ -\/\ Rescaling\ of\ Boltzmann\ factor\ exponentials\ (i.e.,\ temperatures)}}
+\DoxyCodeLine{00046\ \textcolor{comment}{//\ 2\ -\/\ Rescaling\ of\ Thomson\ scattering\ cross\ section}}
+\DoxyCodeLine{00047\ \textcolor{comment}{//\ 3\ -\/\ Rescaling\ of\ 2s1s\ 2\ photon\ rate}}
+\DoxyCodeLine{00048\ \textcolor{comment}{//\ 4\ -\/\ Rescaling\ of\ alpha\ and\ beta\ coefficients}}
+\DoxyCodeLine{00049\ \textcolor{comment}{//\ 5\ -\/\ Rescaling\ of\ Lyman\ alpha\ rates}}
+\DoxyCodeLine{00050\ \textcolor{comment}{//\ 6\ -\/\ Rescale\ everything}}
+\DoxyCodeLine{00051\ \textcolor{comment}{//===========================================================================================}}
+\DoxyCodeLine{00052\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{_variation__constants_8_recfast_8h_ac76a820407015ff605b51f0bc551f199}{Set\_var\_const\_scale\_factors}}(\textcolor{keywordtype}{double}\ z,\ \mbox{\hyperlink{struct_variables___fund___consts}{Variables\_Fund\_Consts}}\ \&D);}
+\DoxyCodeLine{00053\ }
+\DoxyCodeLine{00054\ \textcolor{comment}{//===========================================================================================}}
+\DoxyCodeLine{00055\ \textcolor{comment}{//\ restore\ initial\ values}}
+\DoxyCodeLine{00056\ \textcolor{comment}{//===========================================================================================}}
+\DoxyCodeLine{00057\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{_variation__constants_8_recfast_8h_a5d72b8f0ef9204df0bf1841a5b6ba23c}{Reset\_var\_const\_scale\_factors}}(\mbox{\hyperlink{struct_variables___fund___consts}{Variables\_Fund\_Consts}}\ \&D);}
+\DoxyCodeLine{00058\ }
+\DoxyCodeLine{00059\ \textcolor{comment}{//===========================================================================================}}
+\DoxyCodeLine{00060\ \textcolor{comment}{//\ rescale\ pivot\ redshifts\ in\ recombination\ history}}
+\DoxyCodeLine{00061\ \textcolor{comment}{//===========================================================================================}}
+\DoxyCodeLine{00062\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{_variation__constants_8_recfast_8h_aab6eaa0af6a2d1688d5b29dde4aa275b}{Rescale\_redshift\_switch}}(\textcolor{keywordtype}{double}\ \&z);}
+\DoxyCodeLine{00063\ }
+\DoxyCodeLine{00064\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00065\ }
+\DoxyCodeLine{00066\ \textcolor{comment}{//===========================================================================================}}
+\DoxyCodeLine{00067\ \textcolor{comment}{//===========================================================================================}}
+
+\end{DoxyCode}

@@ -1,0 +1,199 @@
+\doxysection{Evolve\+\_\+\+Atomic\+\_\+line\+\_\+spectrum\+\_\+\+Solver\+\_\+\+Info Struct Reference}
+\hypertarget{struct_evolve___atomic__line__spectrum___solver___info}{}\label{struct_evolve___atomic__line__spectrum___solver___info}\index{Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}}
+
+
+{\ttfamily \#include $<$define\+\_\+\+PDE\+\_\+\+Atomic\+\_\+\+Source\+\_\+term.\+h$>$}
+
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_a5ad363abf7a171609cf201504ec73b28}{Evolve\+\_\+\+Atomic\+\_\+line\+\_\+spectrum\+\_\+\+Solver\+\_\+\+Info}} ()
+\item 
+\mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_a55b19ccfab611f59dd08c3b5c06447ed}{Evolve\+\_\+\+Atomic\+\_\+line\+\_\+spectrum\+\_\+\+Solver\+\_\+\+Info}} (int nx, double xl, double xm)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Attributes}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\hyperlink{struct_p_d_e___stepper___data}{PDE\+\_\+\+Stepper\+\_\+\+Data}} \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_a802273604fdaa0e778ad11a77792eb57}{PDE}}
+\item 
+\mbox{\hyperlink{class_cosmos}{Cosmos}} \texorpdfstring{$\ast$}{*} \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_aa677c9fa83544089ba33cbf86da058ae}{cosm}}
+\item 
+int \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_aa1f7d5e9f017a582e5906c41d5d5d180}{n\+Shells}}
+\item 
+bool \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_a8483932b4eef4bc50ac8b5a3c4354b29}{do\+\_\+bb}}
+\item 
+bool \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_a63b73133a209d3ba1a35b7b185c18e7a}{do\+\_\+fb}}
+\item 
+\mbox{\hyperlink{struct_solution___info}{Solution\+\_\+\+Info}} \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_afecd203c3c3c6efd7f4b52b9ed19abed}{Sol\+\_\+interpol}}
+\item 
+\mbox{\hyperlink{struct_solution___info}{Solution\+\_\+\+Info}} \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_ac6fe3e91f513e5f08f7481393ac47119}{Sol}}
+\item 
+\mbox{\hyperlink{struct_solution___info}{Solution\+\_\+\+Info}} \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_acc7456464fa4e0fcb02d827ee8ee819a}{Solm1}}
+\item 
+\mbox{\hyperlink{struct_solution___info}{Solution\+\_\+\+Info}} \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_a752439cc292a22a1aec6028284891891}{Solm2}}
+\item 
+\mbox{\hyperlink{struct_solution___info}{Solution\+\_\+\+Info}} \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_af4939136d9294ba6a5d5b0916d65040a}{Sol1}}
+\item 
+\mbox{\hyperlink{struct_solution___info}{Solution\+\_\+\+Info}} \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_a19a6967b895c330d6293d9858cc1134f}{Sol1\+\_\+simp}}
+\item 
+vector$<$ double $>$ \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_ab5561c9c104f4fcab31677bfdeb81f45}{dnx\+\_\+dz}}
+\item 
+double \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_a2854b62b251bc7c15aa447dd8ee0ba18}{Dphi1}}
+\item 
+double \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_a420c2dc06c670dfa39a9fa3647d07344}{b1s\+\_\+\+HI}}
+\item 
+double \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_a48afc0bac1b751bef15ac06a06673c54}{b1s\+\_\+\+He\+II}}
+\item 
+int \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_a9c432cee1b5f0c7aadf21644ea7dfc70}{nx1}}
+\item 
+double \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_a449af6f0fc5cafdcf5dd948794a9d0d3}{xmin}}
+\item 
+double \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_acf28f19e6507683e9bbd38d2ba7a6b35}{xmax}}
+\item 
+double \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_a765686dd2c2d0a3248adf70f3d803a7f}{dlnx}}
+\item 
+double \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_a26a8344f88d4f5698167b34bd26d81ce}{theta}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{struct_evolve___atomic__line__spectrum___solver___info_a5ad363abf7a171609cf201504ec73b28}\label{struct_evolve___atomic__line__spectrum___solver___info_a5ad363abf7a171609cf201504ec73b28} 
+\index{Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}!Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}}
+\index{Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}!Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}}
+\doxysubsubsection{\texorpdfstring{Evolve\_Atomic\_line\_spectrum\_Solver\_Info()}{Evolve\_Atomic\_line\_spectrum\_Solver\_Info()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily Evolve\+\_\+\+Atomic\+\_\+line\+\_\+spectrum\+\_\+\+Solver\+\_\+\+Info\+::\+Evolve\+\_\+\+Atomic\+\_\+line\+\_\+spectrum\+\_\+\+Solver\+\_\+\+Info (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{struct_evolve___atomic__line__spectrum___solver___info_a55b19ccfab611f59dd08c3b5c06447ed}\label{struct_evolve___atomic__line__spectrum___solver___info_a55b19ccfab611f59dd08c3b5c06447ed} 
+\index{Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}!Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}}
+\index{Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}!Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}}
+\doxysubsubsection{\texorpdfstring{Evolve\_Atomic\_line\_spectrum\_Solver\_Info()}{Evolve\_Atomic\_line\_spectrum\_Solver\_Info()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily Evolve\+\_\+\+Atomic\+\_\+line\+\_\+spectrum\+\_\+\+Solver\+\_\+\+Info\+::\+Evolve\+\_\+\+Atomic\+\_\+line\+\_\+spectrum\+\_\+\+Solver\+\_\+\+Info (\begin{DoxyParamCaption}\item[{int}]{nx,  }\item[{double}]{xl,  }\item[{double}]{xm }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+\doxysubsection{Member Data Documentation}
+\Hypertarget{struct_evolve___atomic__line__spectrum___solver___info_a48afc0bac1b751bef15ac06a06673c54}\label{struct_evolve___atomic__line__spectrum___solver___info_a48afc0bac1b751bef15ac06a06673c54} 
+\index{Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}!b1s\_HeII@{b1s\_HeII}}
+\index{b1s\_HeII@{b1s\_HeII}!Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}}
+\doxysubsubsection{\texorpdfstring{b1s\_HeII}{b1s\_HeII}}
+{\footnotesize\ttfamily double Evolve\+\_\+\+Atomic\+\_\+line\+\_\+spectrum\+\_\+\+Solver\+\_\+\+Info\+::b1s\+\_\+\+He\+II}
+
+\Hypertarget{struct_evolve___atomic__line__spectrum___solver___info_a420c2dc06c670dfa39a9fa3647d07344}\label{struct_evolve___atomic__line__spectrum___solver___info_a420c2dc06c670dfa39a9fa3647d07344} 
+\index{Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}!b1s\_HI@{b1s\_HI}}
+\index{b1s\_HI@{b1s\_HI}!Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}}
+\doxysubsubsection{\texorpdfstring{b1s\_HI}{b1s\_HI}}
+{\footnotesize\ttfamily double Evolve\+\_\+\+Atomic\+\_\+line\+\_\+spectrum\+\_\+\+Solver\+\_\+\+Info\+::b1s\+\_\+\+HI}
+
+\Hypertarget{struct_evolve___atomic__line__spectrum___solver___info_aa677c9fa83544089ba33cbf86da058ae}\label{struct_evolve___atomic__line__spectrum___solver___info_aa677c9fa83544089ba33cbf86da058ae} 
+\index{Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}!cosm@{cosm}}
+\index{cosm@{cosm}!Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}}
+\doxysubsubsection{\texorpdfstring{cosm}{cosm}}
+{\footnotesize\ttfamily \mbox{\hyperlink{class_cosmos}{Cosmos}}\texorpdfstring{$\ast$}{*} Evolve\+\_\+\+Atomic\+\_\+line\+\_\+spectrum\+\_\+\+Solver\+\_\+\+Info\+::cosm}
+
+\Hypertarget{struct_evolve___atomic__line__spectrum___solver___info_a765686dd2c2d0a3248adf70f3d803a7f}\label{struct_evolve___atomic__line__spectrum___solver___info_a765686dd2c2d0a3248adf70f3d803a7f} 
+\index{Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}!dlnx@{dlnx}}
+\index{dlnx@{dlnx}!Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}}
+\doxysubsubsection{\texorpdfstring{dlnx}{dlnx}}
+{\footnotesize\ttfamily double Evolve\+\_\+\+Atomic\+\_\+line\+\_\+spectrum\+\_\+\+Solver\+\_\+\+Info\+::dlnx}
+
+\Hypertarget{struct_evolve___atomic__line__spectrum___solver___info_ab5561c9c104f4fcab31677bfdeb81f45}\label{struct_evolve___atomic__line__spectrum___solver___info_ab5561c9c104f4fcab31677bfdeb81f45} 
+\index{Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}!dnx\_dz@{dnx\_dz}}
+\index{dnx\_dz@{dnx\_dz}!Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}}
+\doxysubsubsection{\texorpdfstring{dnx\_dz}{dnx\_dz}}
+{\footnotesize\ttfamily vector$<$double$>$ Evolve\+\_\+\+Atomic\+\_\+line\+\_\+spectrum\+\_\+\+Solver\+\_\+\+Info\+::dnx\+\_\+dz}
+
+\Hypertarget{struct_evolve___atomic__line__spectrum___solver___info_a8483932b4eef4bc50ac8b5a3c4354b29}\label{struct_evolve___atomic__line__spectrum___solver___info_a8483932b4eef4bc50ac8b5a3c4354b29} 
+\index{Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}!do\_bb@{do\_bb}}
+\index{do\_bb@{do\_bb}!Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}}
+\doxysubsubsection{\texorpdfstring{do\_bb}{do\_bb}}
+{\footnotesize\ttfamily bool Evolve\+\_\+\+Atomic\+\_\+line\+\_\+spectrum\+\_\+\+Solver\+\_\+\+Info\+::do\+\_\+bb}
+
+\Hypertarget{struct_evolve___atomic__line__spectrum___solver___info_a63b73133a209d3ba1a35b7b185c18e7a}\label{struct_evolve___atomic__line__spectrum___solver___info_a63b73133a209d3ba1a35b7b185c18e7a} 
+\index{Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}!do\_fb@{do\_fb}}
+\index{do\_fb@{do\_fb}!Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}}
+\doxysubsubsection{\texorpdfstring{do\_fb}{do\_fb}}
+{\footnotesize\ttfamily bool Evolve\+\_\+\+Atomic\+\_\+line\+\_\+spectrum\+\_\+\+Solver\+\_\+\+Info\+::do\+\_\+fb}
+
+\Hypertarget{struct_evolve___atomic__line__spectrum___solver___info_a2854b62b251bc7c15aa447dd8ee0ba18}\label{struct_evolve___atomic__line__spectrum___solver___info_a2854b62b251bc7c15aa447dd8ee0ba18} 
+\index{Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}!Dphi1@{Dphi1}}
+\index{Dphi1@{Dphi1}!Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}}
+\doxysubsubsection{\texorpdfstring{Dphi1}{Dphi1}}
+{\footnotesize\ttfamily double Evolve\+\_\+\+Atomic\+\_\+line\+\_\+spectrum\+\_\+\+Solver\+\_\+\+Info\+::\+Dphi1}
+
+\Hypertarget{struct_evolve___atomic__line__spectrum___solver___info_aa1f7d5e9f017a582e5906c41d5d5d180}\label{struct_evolve___atomic__line__spectrum___solver___info_aa1f7d5e9f017a582e5906c41d5d5d180} 
+\index{Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}!nShells@{nShells}}
+\index{nShells@{nShells}!Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}}
+\doxysubsubsection{\texorpdfstring{nShells}{nShells}}
+{\footnotesize\ttfamily int Evolve\+\_\+\+Atomic\+\_\+line\+\_\+spectrum\+\_\+\+Solver\+\_\+\+Info\+::n\+Shells}
+
+\Hypertarget{struct_evolve___atomic__line__spectrum___solver___info_a9c432cee1b5f0c7aadf21644ea7dfc70}\label{struct_evolve___atomic__line__spectrum___solver___info_a9c432cee1b5f0c7aadf21644ea7dfc70} 
+\index{Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}!nx1@{nx1}}
+\index{nx1@{nx1}!Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}}
+\doxysubsubsection{\texorpdfstring{nx1}{nx1}}
+{\footnotesize\ttfamily int Evolve\+\_\+\+Atomic\+\_\+line\+\_\+spectrum\+\_\+\+Solver\+\_\+\+Info\+::nx1}
+
+\Hypertarget{struct_evolve___atomic__line__spectrum___solver___info_a802273604fdaa0e778ad11a77792eb57}\label{struct_evolve___atomic__line__spectrum___solver___info_a802273604fdaa0e778ad11a77792eb57} 
+\index{Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}!PDE@{PDE}}
+\index{PDE@{PDE}!Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}}
+\doxysubsubsection{\texorpdfstring{PDE}{PDE}}
+{\footnotesize\ttfamily \mbox{\hyperlink{struct_p_d_e___stepper___data}{PDE\+\_\+\+Stepper\+\_\+\+Data}} Evolve\+\_\+\+Atomic\+\_\+line\+\_\+spectrum\+\_\+\+Solver\+\_\+\+Info\+::\+PDE}
+
+\Hypertarget{struct_evolve___atomic__line__spectrum___solver___info_ac6fe3e91f513e5f08f7481393ac47119}\label{struct_evolve___atomic__line__spectrum___solver___info_ac6fe3e91f513e5f08f7481393ac47119} 
+\index{Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}!Sol@{Sol}}
+\index{Sol@{Sol}!Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}}
+\doxysubsubsection{\texorpdfstring{Sol}{Sol}}
+{\footnotesize\ttfamily \mbox{\hyperlink{struct_solution___info}{Solution\+\_\+\+Info}} Evolve\+\_\+\+Atomic\+\_\+line\+\_\+spectrum\+\_\+\+Solver\+\_\+\+Info\+::\+Sol}
+
+\Hypertarget{struct_evolve___atomic__line__spectrum___solver___info_af4939136d9294ba6a5d5b0916d65040a}\label{struct_evolve___atomic__line__spectrum___solver___info_af4939136d9294ba6a5d5b0916d65040a} 
+\index{Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}!Sol1@{Sol1}}
+\index{Sol1@{Sol1}!Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}}
+\doxysubsubsection{\texorpdfstring{Sol1}{Sol1}}
+{\footnotesize\ttfamily \mbox{\hyperlink{struct_solution___info}{Solution\+\_\+\+Info}} Evolve\+\_\+\+Atomic\+\_\+line\+\_\+spectrum\+\_\+\+Solver\+\_\+\+Info\+::\+Sol1}
+
+\Hypertarget{struct_evolve___atomic__line__spectrum___solver___info_a19a6967b895c330d6293d9858cc1134f}\label{struct_evolve___atomic__line__spectrum___solver___info_a19a6967b895c330d6293d9858cc1134f} 
+\index{Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}!Sol1\_simp@{Sol1\_simp}}
+\index{Sol1\_simp@{Sol1\_simp}!Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}}
+\doxysubsubsection{\texorpdfstring{Sol1\_simp}{Sol1\_simp}}
+{\footnotesize\ttfamily \mbox{\hyperlink{struct_solution___info}{Solution\+\_\+\+Info}} Evolve\+\_\+\+Atomic\+\_\+line\+\_\+spectrum\+\_\+\+Solver\+\_\+\+Info\+::\+Sol1\+\_\+simp}
+
+\Hypertarget{struct_evolve___atomic__line__spectrum___solver___info_afecd203c3c3c6efd7f4b52b9ed19abed}\label{struct_evolve___atomic__line__spectrum___solver___info_afecd203c3c3c6efd7f4b52b9ed19abed} 
+\index{Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}!Sol\_interpol@{Sol\_interpol}}
+\index{Sol\_interpol@{Sol\_interpol}!Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}}
+\doxysubsubsection{\texorpdfstring{Sol\_interpol}{Sol\_interpol}}
+{\footnotesize\ttfamily \mbox{\hyperlink{struct_solution___info}{Solution\+\_\+\+Info}} Evolve\+\_\+\+Atomic\+\_\+line\+\_\+spectrum\+\_\+\+Solver\+\_\+\+Info\+::\+Sol\+\_\+interpol}
+
+\Hypertarget{struct_evolve___atomic__line__spectrum___solver___info_acc7456464fa4e0fcb02d827ee8ee819a}\label{struct_evolve___atomic__line__spectrum___solver___info_acc7456464fa4e0fcb02d827ee8ee819a} 
+\index{Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}!Solm1@{Solm1}}
+\index{Solm1@{Solm1}!Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}}
+\doxysubsubsection{\texorpdfstring{Solm1}{Solm1}}
+{\footnotesize\ttfamily \mbox{\hyperlink{struct_solution___info}{Solution\+\_\+\+Info}} Evolve\+\_\+\+Atomic\+\_\+line\+\_\+spectrum\+\_\+\+Solver\+\_\+\+Info\+::\+Solm1}
+
+\Hypertarget{struct_evolve___atomic__line__spectrum___solver___info_a752439cc292a22a1aec6028284891891}\label{struct_evolve___atomic__line__spectrum___solver___info_a752439cc292a22a1aec6028284891891} 
+\index{Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}!Solm2@{Solm2}}
+\index{Solm2@{Solm2}!Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}}
+\doxysubsubsection{\texorpdfstring{Solm2}{Solm2}}
+{\footnotesize\ttfamily \mbox{\hyperlink{struct_solution___info}{Solution\+\_\+\+Info}} Evolve\+\_\+\+Atomic\+\_\+line\+\_\+spectrum\+\_\+\+Solver\+\_\+\+Info\+::\+Solm2}
+
+\Hypertarget{struct_evolve___atomic__line__spectrum___solver___info_a26a8344f88d4f5698167b34bd26d81ce}\label{struct_evolve___atomic__line__spectrum___solver___info_a26a8344f88d4f5698167b34bd26d81ce} 
+\index{Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}!theta@{theta}}
+\index{theta@{theta}!Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}}
+\doxysubsubsection{\texorpdfstring{theta}{theta}}
+{\footnotesize\ttfamily double Evolve\+\_\+\+Atomic\+\_\+line\+\_\+spectrum\+\_\+\+Solver\+\_\+\+Info\+::theta}
+
+\Hypertarget{struct_evolve___atomic__line__spectrum___solver___info_acf28f19e6507683e9bbd38d2ba7a6b35}\label{struct_evolve___atomic__line__spectrum___solver___info_acf28f19e6507683e9bbd38d2ba7a6b35} 
+\index{Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}!xmax@{xmax}}
+\index{xmax@{xmax}!Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}}
+\doxysubsubsection{\texorpdfstring{xmax}{xmax}}
+{\footnotesize\ttfamily double Evolve\+\_\+\+Atomic\+\_\+line\+\_\+spectrum\+\_\+\+Solver\+\_\+\+Info\+::xmax}
+
+\Hypertarget{struct_evolve___atomic__line__spectrum___solver___info_a449af6f0fc5cafdcf5dd948794a9d0d3}\label{struct_evolve___atomic__line__spectrum___solver___info_a449af6f0fc5cafdcf5dd948794a9d0d3} 
+\index{Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}!xmin@{xmin}}
+\index{xmin@{xmin}!Evolve\_Atomic\_line\_spectrum\_Solver\_Info@{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}}
+\doxysubsubsection{\texorpdfstring{xmin}{xmin}}
+{\footnotesize\ttfamily double Evolve\+\_\+\+Atomic\+\_\+line\+\_\+spectrum\+\_\+\+Solver\+\_\+\+Info\+::xmin}
+
+
+
+The documentation for this struct was generated from the following file\+:\begin{DoxyCompactItemize}
+\item 
+Thermalization\+\_\+\+Module/\mbox{\hyperlink{define___p_d_e___atomic___source__term_8h}{define\+\_\+\+PDE\+\_\+\+Atomic\+\_\+\+Source\+\_\+term.\+h}}\end{DoxyCompactItemize}

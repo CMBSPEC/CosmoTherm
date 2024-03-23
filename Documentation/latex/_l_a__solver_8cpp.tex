@@ -1,0 +1,74 @@
+\doxysection{Atomic\+\_\+\+Source\+\_\+\+Module/\+LA\+\_\+solver.cpp File Reference}
+\hypertarget{_l_a__solver_8cpp}{}\label{_l_a__solver_8cpp}\index{Atomic\_Source\_Module/LA\_solver.cpp@{Atomic\_Source\_Module/LA\_solver.cpp}}
+{\ttfamily \#include $<$stdio.\+h$>$}\newline
+{\ttfamily \#include $<$iostream$>$}\newline
+{\ttfamily \#include $<$fstream$>$}\newline
+{\ttfamily \#include $<$string$>$}\newline
+{\ttfamily \#include $<$ctime$>$}\newline
+{\ttfamily \#include $<$iomanip$>$}\newline
+{\ttfamily \#include $<$cmath$>$}\newline
+{\ttfamily \#include "{}LA\+\_\+solver.\+h"{}}\newline
+{\ttfamily \#include $<$gsl/gsl\+\_\+linalg.\+h$>$}\newline
+\doxysubsubsection*{Namespaces}
+\begin{DoxyCompactItemize}
+\item 
+namespace \mbox{\hyperlink{namespace_l_a__solver}{LA\+\_\+solver}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \mbox{\hyperlink{namespace_l_a__solver_a6f799f6ed88c8f124cdf809f539bdbd4}{LA\+\_\+solver\+::set\+\_\+verbosity}} (int verb)
+\item 
+void \mbox{\hyperlink{namespace_l_a__solver_add65a4c849d2272e750f9d86544140c4}{LA\+\_\+solver\+::wait\+\_\+f\+\_\+r}} (string mess)
+\item 
+void \mbox{\hyperlink{namespace_l_a__solver_ae4de760a53f39b3909cdfe82807bdebd}{LA\+\_\+solver\+::wait\+\_\+f\+\_\+r}} ()
+\item 
+bool \mbox{\hyperlink{namespace_l_a__solver_a7f79b54cc49fd42a4cc35c81cf0b34ab}{LA\+\_\+solver\+::isnan\+\_\+loc}} (double a)
+\item 
+double \mbox{\hyperlink{namespace_l_a__solver_ac4cfc559950737b2f69a528e70409827}{LA\+\_\+solver\+::dot}} (const vector$<$ double $>$ \&a, const vector$<$ double $>$ \&b)
+\item 
+double \mbox{\hyperlink{namespace_l_a__solver_a1bd345dacb45a60e7d7c2307dd044051}{LA\+\_\+solver\+::norm}} (const vector$<$ double $>$ \&a)
+\item 
+void \mbox{\hyperlink{namespace_l_a__solver_a6063cdf47580d1e215e262cb770dab38}{LA\+\_\+solver\+::\+A\+\_\+times\+\_\+b\+\_\+is\+\_\+c}} (const \mbox{\hyperlink{struct_sparse___matrix}{Sparse\+\_\+\+Matrix}} \&Jac, const vector$<$ double $>$ \&b, vector$<$ double $>$ \&c)
+\item 
+void \mbox{\hyperlink{namespace_l_a__solver_a743622878a7abaab243e481582db4630}{LA\+\_\+solver\+::\+Get\+\_\+inverse\+\_\+diags}} (int dim, const \mbox{\hyperlink{struct_sparse___matrix}{Sparse\+\_\+\+Matrix}} \&Jac, vector$<$ double $>$ \&d)
+\item 
+void \mbox{\hyperlink{namespace_l_a__solver_a7da116291aae6256a7b75c651091fc3d}{LA\+\_\+solver\+::show\+\_\+col\+\_\+entries}} (int cl, const \mbox{\hyperlink{struct_sparse___matrix}{Sparse\+\_\+\+Matrix}} \&Jac, const vector$<$ double $>$ \&b)
+\item 
+double \mbox{\hyperlink{namespace_l_a__solver_a90852170eb8691c5c4ee8467af82a9ed}{LA\+\_\+solver\+::\+Get\+\_\+element}} (int c, int r, const \mbox{\hyperlink{struct_sparse___matrix}{Sparse\+\_\+\+Matrix}} \&Jac)
+\item 
+void \mbox{\hyperlink{namespace_l_a__solver_a757008bab0747c00f93a477f2ff40e4e}{LA\+\_\+solver\+::show\+\_\+whole\+\_\+matrix}} (const \mbox{\hyperlink{struct_sparse___matrix}{Sparse\+\_\+\+Matrix}} \&Jac, const vector$<$ double $>$ \&b)
+\item 
+int \mbox{\hyperlink{namespace_l_a__solver_a11ca080ecbd83378a46e8fcfd97f85ca}{LA\+\_\+solver\+::\+Bi\+CGSTAB\+\_\+\+JC}} (const \mbox{\hyperlink{struct_sparse___matrix}{Sparse\+\_\+\+Matrix}} \&Jac, const vector$<$ double $>$ \&b, vector$<$ double $>$ \&x, int \&max\+\_\+iter, double \&tol)
+\item 
+int \mbox{\hyperlink{namespace_l_a__solver_a3c659dff590c2266e348eb1cda91238f}{LA\+\_\+solver\+::\+Bi\+CGSTAB\+\_\+\+JC\+\_\+\+II}} (const \mbox{\hyperlink{struct_sparse___matrix}{Sparse\+\_\+\+Matrix}} \&Jac, const vector$<$ double $>$ \&b, vector$<$ double $>$ \&x, int \&max\+\_\+iter, double \&tol)
+\item 
+int \mbox{\hyperlink{namespace_l_a__solver_a58c1d20acc8cde2d6874d1c4091a9047}{LA\+\_\+solver\+::\+Solver\+\_\+\+Solve\+\_\+\+LA\+\_\+system\+\_\+\+GSL}} (const \mbox{\hyperlink{struct_sparse___matrix}{Sparse\+\_\+\+Matrix}} \&M, const vector$<$ double $>$ \&bi, vector$<$ double $>$ \&x, double tol, int verbose=0)
+\item 
+int \mbox{\hyperlink{namespace_l_a__solver_a87fbefc98c21b9b4c010c2b524a96d3f}{LA\+\_\+solver\+::\+Solver\+\_\+\+Solve\+\_\+\+LA\+\_\+system\+\_\+\+BCG}} (const \mbox{\hyperlink{struct_sparse___matrix}{Sparse\+\_\+\+Matrix}} \&Jac, const vector$<$ double $>$ \&b, vector$<$ double $>$ \&x, double tol, int verbose=0)
+\item 
+int \mbox{\hyperlink{_l_a__solver_8cpp_a82dbd348b4bfc7d9102eeddf8bea4980}{Solve\+\_\+\+LA\+\_\+system}} (const \mbox{\hyperlink{struct_sparse___matrix}{Sparse\+\_\+\+Matrix}} \&Jac, const vector$<$ double $>$ \&b, vector$<$ double $>$ \&x, double tol, int verbose)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+int \mbox{\hyperlink{_l_a__solver_8cpp_a1a9649997dd6156655b3a7ce83ac3044}{verbosity\+\_\+\+LA\+\_\+solver}} =0
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{_l_a__solver_8cpp_a82dbd348b4bfc7d9102eeddf8bea4980}\label{_l_a__solver_8cpp_a82dbd348b4bfc7d9102eeddf8bea4980} 
+\index{LA\_solver.cpp@{LA\_solver.cpp}!Solve\_LA\_system@{Solve\_LA\_system}}
+\index{Solve\_LA\_system@{Solve\_LA\_system}!LA\_solver.cpp@{LA\_solver.cpp}}
+\doxysubsubsection{\texorpdfstring{Solve\_LA\_system()}{Solve\_LA\_system()}}
+{\footnotesize\ttfamily int Solve\+\_\+\+LA\+\_\+system (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{struct_sparse___matrix}{Sparse\+\_\+\+Matrix}} \&}]{Jac,  }\item[{const vector$<$ double $>$ \&}]{b,  }\item[{vector$<$ double $>$ \&}]{x,  }\item[{double}]{tol,  }\item[{int}]{verbose }\end{DoxyParamCaption})}
+
+
+
+\doxysubsection{Variable Documentation}
+\Hypertarget{_l_a__solver_8cpp_a1a9649997dd6156655b3a7ce83ac3044}\label{_l_a__solver_8cpp_a1a9649997dd6156655b3a7ce83ac3044} 
+\index{LA\_solver.cpp@{LA\_solver.cpp}!verbosity\_LA\_solver@{verbosity\_LA\_solver}}
+\index{verbosity\_LA\_solver@{verbosity\_LA\_solver}!LA\_solver.cpp@{LA\_solver.cpp}}
+\doxysubsubsection{\texorpdfstring{verbosity\_LA\_solver}{verbosity\_LA\_solver}}
+{\footnotesize\ttfamily int verbosity\+\_\+\+LA\+\_\+solver =0}
+

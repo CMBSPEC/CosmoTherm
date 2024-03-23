@@ -1,0 +1,92 @@
+\doxysection{Anisotropy\+\_\+\+Module/k-\/windows/\+Scalar-\/window-\/functions.cpp File Reference}
+\hypertarget{_scalar-window-functions_8cpp}{}\label{_scalar-window-functions_8cpp}\index{Anisotropy\_Module/k-\/windows/Scalar-\/window-\/functions.cpp@{Anisotropy\_Module/k-\/windows/Scalar-\/window-\/functions.cpp}}
+{\ttfamily \#include $<$stdio.\+h$>$}\newline
+{\ttfamily \#include $<$iostream$>$}\newline
+{\ttfamily \#include $<$fstream$>$}\newline
+{\ttfamily \#include $<$string$>$}\newline
+{\ttfamily \#include $<$ctime$>$}\newline
+{\ttfamily \#include $<$iomanip$>$}\newline
+{\ttfamily \#include $<$cmath$>$}\newline
+{\ttfamily \#include $<$limits.\+h$>$}\newline
+{\ttfamily \#include $<$vector$>$}\newline
+{\ttfamily \#include "{}physical\+\_\+consts.\+h"{}}\newline
+{\ttfamily \#include "{}routines.\+h"{}}\newline
+{\ttfamily \#include "{}Integration\+\_\+routines.\+h"{}}\newline
+{\ttfamily \#include "{}Cosmos.\+h"{}}\newline
+{\ttfamily \#include "{}Distortion\+\_\+branching\+\_\+ratios.\+h"{}}\newline
+{\ttfamily \#include "{}Scalar-\/window-\/functions.\+h"{}}\newline
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+struct \mbox{\hyperlink{struct_window___int__data}{Window\+\_\+\+Int\+\_\+data}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+double \mbox{\hyperlink{_scalar-window-functions_8cpp_a6d59fe79da64b5c20305ac341afae10c}{Window\+\_\+function\+\_\+scalar\+\_\+approx\+\_\+mu}} (double k)
+\item 
+double \mbox{\hyperlink{_scalar-window-functions_8cpp_a09c1bb815bdff2128a2b7d9c6a1f5ac4}{Window\+\_\+function\+\_\+scalar\+\_\+approx\+\_\+y}} (double k)
+\item 
+double \mbox{\hyperlink{_scalar-window-functions_8cpp_a89d1ae15446575a4ac32e5595072f06f}{Window\+\_\+function\+\_\+scalar\+\_\+approx}} (double k, string Xsel)
+\item 
+double \mbox{\hyperlink{_scalar-window-functions_8cpp_a28b981d6857c04eeafdaec25163a28a9}{Int\+\_\+window\+\_\+scalar\+\_\+k}} (double lnz, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{_scalar-window-functions_8cpp_ad8a4708e12cdc7751f3c9ff4234b823f}{Window\+\_\+function\+\_\+scalar}} (double k, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, string Xsel, string JX\+\_\+\+Method)
+\item 
+double \mbox{\hyperlink{_scalar-window-functions_8cpp_af7bf763044e5988bf3cca1718fb7b4e1}{Window\+\_\+function\+\_\+scalar\+\_\+y}} (double k, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, string JX\+\_\+\+Method)
+\item 
+double \mbox{\hyperlink{_scalar-window-functions_8cpp_adfe7f247019b704d2c1680e307e72774}{Window\+\_\+function\+\_\+scalar\+\_\+mu}} (double k, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, string JX\+\_\+\+Method)
+\item 
+void \mbox{\hyperlink{_scalar-window-functions_8cpp_ab127498ef4ae676f7e57adb493da55c7}{output\+\_\+\+Wk\+\_\+ymu}} (string fname, int nk, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, string JX\+\_\+\+Method)
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{_scalar-window-functions_8cpp_a28b981d6857c04eeafdaec25163a28a9}\label{_scalar-window-functions_8cpp_a28b981d6857c04eeafdaec25163a28a9} 
+\index{Scalar-\/window-\/functions.cpp@{Scalar-\/window-\/functions.cpp}!Int\_window\_scalar\_k@{Int\_window\_scalar\_k}}
+\index{Int\_window\_scalar\_k@{Int\_window\_scalar\_k}!Scalar-\/window-\/functions.cpp@{Scalar-\/window-\/functions.cpp}}
+\doxysubsubsection{\texorpdfstring{Int\_window\_scalar\_k()}{Int\_window\_scalar\_k()}}
+{\footnotesize\ttfamily double Int\+\_\+window\+\_\+scalar\+\_\+k (\begin{DoxyParamCaption}\item[{double}]{lnz,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{_scalar-window-functions_8cpp_ab127498ef4ae676f7e57adb493da55c7}\label{_scalar-window-functions_8cpp_ab127498ef4ae676f7e57adb493da55c7} 
+\index{Scalar-\/window-\/functions.cpp@{Scalar-\/window-\/functions.cpp}!output\_Wk\_ymu@{output\_Wk\_ymu}}
+\index{output\_Wk\_ymu@{output\_Wk\_ymu}!Scalar-\/window-\/functions.cpp@{Scalar-\/window-\/functions.cpp}}
+\doxysubsubsection{\texorpdfstring{output\_Wk\_ymu()}{output\_Wk\_ymu()}}
+{\footnotesize\ttfamily void output\+\_\+\+Wk\+\_\+ymu (\begin{DoxyParamCaption}\item[{string}]{fname,  }\item[{int}]{nk,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{string}]{JX\+\_\+\+Method }\end{DoxyParamCaption})}
+
+\Hypertarget{_scalar-window-functions_8cpp_ad8a4708e12cdc7751f3c9ff4234b823f}\label{_scalar-window-functions_8cpp_ad8a4708e12cdc7751f3c9ff4234b823f} 
+\index{Scalar-\/window-\/functions.cpp@{Scalar-\/window-\/functions.cpp}!Window\_function\_scalar@{Window\_function\_scalar}}
+\index{Window\_function\_scalar@{Window\_function\_scalar}!Scalar-\/window-\/functions.cpp@{Scalar-\/window-\/functions.cpp}}
+\doxysubsubsection{\texorpdfstring{Window\_function\_scalar()}{Window\_function\_scalar()}}
+{\footnotesize\ttfamily double Window\+\_\+function\+\_\+scalar (\begin{DoxyParamCaption}\item[{double}]{k,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{string}]{Xsel,  }\item[{string}]{JX\+\_\+\+Method }\end{DoxyParamCaption})}
+
+\Hypertarget{_scalar-window-functions_8cpp_a89d1ae15446575a4ac32e5595072f06f}\label{_scalar-window-functions_8cpp_a89d1ae15446575a4ac32e5595072f06f} 
+\index{Scalar-\/window-\/functions.cpp@{Scalar-\/window-\/functions.cpp}!Window\_function\_scalar\_approx@{Window\_function\_scalar\_approx}}
+\index{Window\_function\_scalar\_approx@{Window\_function\_scalar\_approx}!Scalar-\/window-\/functions.cpp@{Scalar-\/window-\/functions.cpp}}
+\doxysubsubsection{\texorpdfstring{Window\_function\_scalar\_approx()}{Window\_function\_scalar\_approx()}}
+{\footnotesize\ttfamily double Window\+\_\+function\+\_\+scalar\+\_\+approx (\begin{DoxyParamCaption}\item[{double}]{k,  }\item[{string}]{Xsel }\end{DoxyParamCaption})}
+
+\Hypertarget{_scalar-window-functions_8cpp_a6d59fe79da64b5c20305ac341afae10c}\label{_scalar-window-functions_8cpp_a6d59fe79da64b5c20305ac341afae10c} 
+\index{Scalar-\/window-\/functions.cpp@{Scalar-\/window-\/functions.cpp}!Window\_function\_scalar\_approx\_mu@{Window\_function\_scalar\_approx\_mu}}
+\index{Window\_function\_scalar\_approx\_mu@{Window\_function\_scalar\_approx\_mu}!Scalar-\/window-\/functions.cpp@{Scalar-\/window-\/functions.cpp}}
+\doxysubsubsection{\texorpdfstring{Window\_function\_scalar\_approx\_mu()}{Window\_function\_scalar\_approx\_mu()}}
+{\footnotesize\ttfamily double Window\+\_\+function\+\_\+scalar\+\_\+approx\+\_\+mu (\begin{DoxyParamCaption}\item[{double}]{k }\end{DoxyParamCaption})}
+
+\Hypertarget{_scalar-window-functions_8cpp_a09c1bb815bdff2128a2b7d9c6a1f5ac4}\label{_scalar-window-functions_8cpp_a09c1bb815bdff2128a2b7d9c6a1f5ac4} 
+\index{Scalar-\/window-\/functions.cpp@{Scalar-\/window-\/functions.cpp}!Window\_function\_scalar\_approx\_y@{Window\_function\_scalar\_approx\_y}}
+\index{Window\_function\_scalar\_approx\_y@{Window\_function\_scalar\_approx\_y}!Scalar-\/window-\/functions.cpp@{Scalar-\/window-\/functions.cpp}}
+\doxysubsubsection{\texorpdfstring{Window\_function\_scalar\_approx\_y()}{Window\_function\_scalar\_approx\_y()}}
+{\footnotesize\ttfamily double Window\+\_\+function\+\_\+scalar\+\_\+approx\+\_\+y (\begin{DoxyParamCaption}\item[{double}]{k }\end{DoxyParamCaption})}
+
+\Hypertarget{_scalar-window-functions_8cpp_adfe7f247019b704d2c1680e307e72774}\label{_scalar-window-functions_8cpp_adfe7f247019b704d2c1680e307e72774} 
+\index{Scalar-\/window-\/functions.cpp@{Scalar-\/window-\/functions.cpp}!Window\_function\_scalar\_mu@{Window\_function\_scalar\_mu}}
+\index{Window\_function\_scalar\_mu@{Window\_function\_scalar\_mu}!Scalar-\/window-\/functions.cpp@{Scalar-\/window-\/functions.cpp}}
+\doxysubsubsection{\texorpdfstring{Window\_function\_scalar\_mu()}{Window\_function\_scalar\_mu()}}
+{\footnotesize\ttfamily double Window\+\_\+function\+\_\+scalar\+\_\+mu (\begin{DoxyParamCaption}\item[{double}]{k,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{string}]{JX\+\_\+\+Method }\end{DoxyParamCaption})}
+
+\Hypertarget{_scalar-window-functions_8cpp_af7bf763044e5988bf3cca1718fb7b4e1}\label{_scalar-window-functions_8cpp_af7bf763044e5988bf3cca1718fb7b4e1} 
+\index{Scalar-\/window-\/functions.cpp@{Scalar-\/window-\/functions.cpp}!Window\_function\_scalar\_y@{Window\_function\_scalar\_y}}
+\index{Window\_function\_scalar\_y@{Window\_function\_scalar\_y}!Scalar-\/window-\/functions.cpp@{Scalar-\/window-\/functions.cpp}}
+\doxysubsubsection{\texorpdfstring{Window\_function\_scalar\_y()}{Window\_function\_scalar\_y()}}
+{\footnotesize\ttfamily double Window\+\_\+function\+\_\+scalar\+\_\+y (\begin{DoxyParamCaption}\item[{double}]{k,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{string}]{JX\+\_\+\+Method }\end{DoxyParamCaption})}
+

@@ -1,0 +1,46 @@
+\doxysection{Python-\/wrapper/\+CT\+\_\+python\+\_\+bindings\+\_\+input.h File Reference}
+\hypertarget{_c_t__python__bindings__input_8h}{}\label{_c_t__python__bindings__input_8h}\index{Python-\/wrapper/CT\_python\_bindings\_input.h@{Python-\/wrapper/CT\_python\_bindings\_input.h}}
+{\ttfamily \#include $<$iostream$>$}\newline
+{\ttfamily \#include $<$vector$>$}\newline
+{\ttfamily \#include $<$string$>$}\newline
+{\ttfamily \#include $<$sstream$>$}\newline
+{\ttfamily \#include $<$stdexcept$>$}\newline
+{\ttfamily \#include $<$pybind11/pybind11.\+h$>$}\newline
+{\ttfamily \#include $<$pybind11/stl.\+h$>$}\newline
+{\ttfamily \#include $<$pybind11/numpy.\+h$>$}\newline
+{\ttfamily \#include $<$global\+\_\+variables.\+h$>$}\newline
+{\ttfamily \#include $<$global\+\_\+functions.\+h$>$}\newline
+{\ttfamily \#include $<$Cosmos.\+h$>$}\newline
+{\ttfamily \#include $<$initial\+\_\+setup.\+h$>$}\newline
+{\ttfamily \#include $<$Solve\+\_\+\+PDE.\+h$>$}\newline
+{\ttfamily \#include $<$parser.\+h$>$}\newline
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \mbox{\hyperlink{_c_t__python__bindings__input_8h_a652637db9fc6cc1a15625a5fb494781f}{bind\+\_\+input\+\_\+classes}} (py\+::module\+\_\+ \&m)
+\item 
+bool \mbox{\hyperlink{_c_t__python__bindings__input_8h_a485857f2056212ad511e21a7992c7657}{py\+\_\+does\+\_\+file\+\_\+exist}} (const string \&filename)
+\item 
+py\+::dict \mbox{\hyperlink{_c_t__python__bindings__input_8h_a8ae02df6f069f9e7820a36a673e10a91}{py\+\_\+read\+\_\+parameter\+\_\+file}} (string filename)
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{_c_t__python__bindings__input_8h_a652637db9fc6cc1a15625a5fb494781f}\label{_c_t__python__bindings__input_8h_a652637db9fc6cc1a15625a5fb494781f} 
+\index{CT\_python\_bindings\_input.h@{CT\_python\_bindings\_input.h}!bind\_input\_classes@{bind\_input\_classes}}
+\index{bind\_input\_classes@{bind\_input\_classes}!CT\_python\_bindings\_input.h@{CT\_python\_bindings\_input.h}}
+\doxysubsubsection{\texorpdfstring{bind\_input\_classes()}{bind\_input\_classes()}}
+{\footnotesize\ttfamily void bind\+\_\+input\+\_\+classes (\begin{DoxyParamCaption}\item[{py\+::module\+\_\+ \&}]{m }\end{DoxyParamCaption})}
+
+\Hypertarget{_c_t__python__bindings__input_8h_a485857f2056212ad511e21a7992c7657}\label{_c_t__python__bindings__input_8h_a485857f2056212ad511e21a7992c7657} 
+\index{CT\_python\_bindings\_input.h@{CT\_python\_bindings\_input.h}!py\_does\_file\_exist@{py\_does\_file\_exist}}
+\index{py\_does\_file\_exist@{py\_does\_file\_exist}!CT\_python\_bindings\_input.h@{CT\_python\_bindings\_input.h}}
+\doxysubsubsection{\texorpdfstring{py\_does\_file\_exist()}{py\_does\_file\_exist()}}
+{\footnotesize\ttfamily bool py\+\_\+does\+\_\+file\+\_\+exist (\begin{DoxyParamCaption}\item[{const string \&}]{filename }\end{DoxyParamCaption})}
+
+\Hypertarget{_c_t__python__bindings__input_8h_a8ae02df6f069f9e7820a36a673e10a91}\label{_c_t__python__bindings__input_8h_a8ae02df6f069f9e7820a36a673e10a91} 
+\index{CT\_python\_bindings\_input.h@{CT\_python\_bindings\_input.h}!py\_read\_parameter\_file@{py\_read\_parameter\_file}}
+\index{py\_read\_parameter\_file@{py\_read\_parameter\_file}!CT\_python\_bindings\_input.h@{CT\_python\_bindings\_input.h}}
+\doxysubsubsection{\texorpdfstring{py\_read\_parameter\_file()}{py\_read\_parameter\_file()}}
+{\footnotesize\ttfamily py\+::dict py\+\_\+read\+\_\+parameter\+\_\+file (\begin{DoxyParamCaption}\item[{string}]{filename }\end{DoxyParamCaption})}
+

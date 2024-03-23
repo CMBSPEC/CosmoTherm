@@ -1,0 +1,63 @@
+\doxysection{CSpack\+\_\+weights.\+h}
+\hypertarget{_c_spack__weights_8h_source}{}\label{_c_spack__weights_8h_source}\index{Tools/CSpack/CSpack\_weights.h@{Tools/CSpack/CSpack\_weights.h}}
+\mbox{\hyperlink{_c_spack__weights_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//}}
+\DoxyCodeLine{00003\ \textcolor{comment}{//\ Integral\ weights\ using\ Lagrange\ interpolation\ polynomial}}
+\DoxyCodeLine{00004\ \textcolor{comment}{//}}
+\DoxyCodeLine{00005\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00006\ \textcolor{comment}{//\ Integral\ int\ g(x)\ dx\ is\ written\ as\ sum\_i\ wi\ gi.\ The\ function\ g(x)\ is\ expressed\ in\ terms\ of}}
+\DoxyCodeLine{00007\ \textcolor{comment}{//\ Lagrange\ polynomials.\ An\ extra\ weigt\ function\ f(x)\ can\ be\ introduced\ to\ write}}
+\DoxyCodeLine{00008\ \textcolor{comment}{//\ int\ f(x)\ g(x)\ dx\ =\ sum\_i\ wfi\ gi.}}
+\DoxyCodeLine{00009\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00010\ \textcolor{comment}{//}}
+\DoxyCodeLine{00011\ \textcolor{comment}{//\ Author:\ Jens\ Chluba}}
+\DoxyCodeLine{00012\ \textcolor{comment}{//\ first\ implementation:\ June\ 2021}}
+\DoxyCodeLine{00013\ \textcolor{comment}{//\ last\ modification\ \ \ :\ June\ 2021}}
+\DoxyCodeLine{00014\ \textcolor{comment}{//}}
+\DoxyCodeLine{00015\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00016\ }
+\DoxyCodeLine{00017\ \textcolor{preprocessor}{\#ifndef\ CSpack\_weights\_h}}
+\DoxyCodeLine{00018\ \textcolor{preprocessor}{\#define\ CSpack\_weights\_h}}
+\DoxyCodeLine{00019\ }
+\DoxyCodeLine{00020\ \textcolor{preprocessor}{\#include\ <string>}}
+\DoxyCodeLine{00021\ \textcolor{preprocessor}{\#include\ <vector>}}
+\DoxyCodeLine{00022\ }
+\DoxyCodeLine{00023\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{_c_spack_8h}{CSpack.h}}"{}}}
+\DoxyCodeLine{00024\ }
+\DoxyCodeLine{00025\ \textcolor{keyword}{using\ namespace\ }std;}
+\DoxyCodeLine{00026\ }
+\DoxyCodeLine{00027\ \textcolor{keyword}{namespace\ }\mbox{\hyperlink{namespace_c_spack__weights}{CSpack\_weights}}\ \{}
+\DoxyCodeLine{00028\ }
+\DoxyCodeLine{00029\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{namespace_c_spack__weights_add643cf0da3525f2c091775891a5e066}{set\_verbosity}}(\textcolor{keywordtype}{int}\ verb=0);}
+\DoxyCodeLine{00030\ }
+\DoxyCodeLine{00031\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00032\ \textcolor{comment}{//\ integral\ weights\ for\ scattering\ matrix}}
+\DoxyCodeLine{00033\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00034\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{namespace_c_spack__weights_a59cc531571a5af299d26c00f256cb685}{Integral\_weights\_trapz}}(vector<double>\ \&xarr,\ vector<double>\ \&Int\_wi);}
+\DoxyCodeLine{00035\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{namespace_c_spack__weights_a55f1a1b19202e9a4c57c235342a24dfd}{Integral\_weights}}(vector<double>\ \&xarr,\ vector<double>\ \&Int\_wi);}
+\DoxyCodeLine{00036\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{namespace_c_spack__weights_a755087e5894c096d0905370dba294411}{Integral\_weights\_logx}}(vector<double>\ \&xarr,\ vector<double>\ \&Int\_wi);}
+\DoxyCodeLine{00037\ }
+\DoxyCodeLine{00038\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00039\ \textcolor{comment}{//\ explicit\ computation\ of\ weights}}
+\DoxyCodeLine{00040\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00041\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{namespace_c_spack__weights_a033aef9689b702633962eee4cec85440}{compute\_all\_Lagrange\_Polynomial\_weights}}(\textcolor{keywordtype}{int}\ order,\ \textcolor{keyword}{const}\ vector<double>\ \&xa,\ vector<double>\ \&w);}
+\DoxyCodeLine{00042\ }
+\DoxyCodeLine{00043\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00044\ \textcolor{comment}{//\ compute\ weights\ using\ extra\ weight\ function}}
+\DoxyCodeLine{00045\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00046\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{namespace_c_spack__weights_a0eb6de476fc46ceb11a125c4587e50b2}{Lagrange\_Polynomial\_weights}}(\textcolor{keywordtype}{int}\ i,\ \textcolor{keywordtype}{int}\ order,}
+\DoxyCodeLine{00047\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ vector<double>\ \&xa,\ vector<double>\ \&w,}
+\DoxyCodeLine{00048\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ (*fw)(\textcolor{keywordtype}{double}\ x,\ \textcolor{keywordtype}{void}\ *pfw),\ \textcolor{keywordtype}{void}\ *pfw,}
+\DoxyCodeLine{00049\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ do\_norm=1);}
+\DoxyCodeLine{00050\ }
+\DoxyCodeLine{00051\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{namespace_c_spack__weights_a033aef9689b702633962eee4cec85440}{compute\_all\_Lagrange\_Polynomial\_weights}}(\textcolor{keywordtype}{int}\ order,\ \textcolor{keyword}{const}\ vector<double>\ \&xa,\ vector<double>\ \&w,}
+\DoxyCodeLine{00052\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ (*fw)(\textcolor{keywordtype}{double}\ x,\ \textcolor{keywordtype}{void}\ *pfw),\ \textcolor{keywordtype}{void}\ *pfw=NULL);}
+\DoxyCodeLine{00053\ \}}
+\DoxyCodeLine{00054\ }
+\DoxyCodeLine{00055\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00056\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00057\ \textcolor{comment}{//==================================================================================================}}
+
+\end{DoxyCode}

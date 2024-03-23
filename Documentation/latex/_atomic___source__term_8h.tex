@@ -1,0 +1,167 @@
+\doxysection{Atomic\+\_\+\+Source\+\_\+\+Module/\+Atomic\+\_\+\+Source\+\_\+term.h File Reference}
+\hypertarget{_atomic___source__term_8h}{}\label{_atomic___source__term_8h}\index{Atomic\_Source\_Module/Atomic\_Source\_term.h@{Atomic\_Source\_Module/Atomic\_Source\_term.h}}
+{\ttfamily \#include $<$stdio.\+h$>$}\newline
+{\ttfamily \#include $<$cstdlib$>$}\newline
+{\ttfamily \#include $<$iostream$>$}\newline
+{\ttfamily \#include $<$fstream$>$}\newline
+{\ttfamily \#include $<$sstream$>$}\newline
+{\ttfamily \#include $<$string$>$}\newline
+{\ttfamily \#include $<$ctime$>$}\newline
+{\ttfamily \#include $<$iomanip$>$}\newline
+{\ttfamily \#include $<$cmath$>$}\newline
+{\ttfamily \#include $<$limits.\+h$>$}\newline
+{\ttfamily \#include $<$vector$>$}\newline
+{\ttfamily \#include "{}Cosmos.\+h"{}}\newline
+{\ttfamily \#include "{}Atom.\+h"{}}\newline
+{\ttfamily \#include "{}Transition\+\_\+matrix\+\_\+setup\+\_\+\+Thermalization.\+h"{}}\newline
+{\ttfamily \#include "{}LA\+\_\+solver.\+h"{}}\newline
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \mbox{\hyperlink{_atomic___source__term_8h_af48c43411766706d53e1a5d592b1dea5}{Set\+\_\+do\+\_\+\+Nnu}} ()
+\item 
+void \mbox{\hyperlink{_atomic___source__term_8h_a6f54f1b637da01045cd9cffbac4c5e6c}{un\+Set\+\_\+do\+\_\+\+Nnu}} ()
+\item 
+void \mbox{\hyperlink{_atomic___source__term_8h_a92ae1dd54eb2a08747cf18f284327bed}{Set\+\_\+\+Norm\+\_\+per\+\_\+\+Dnu}} ()
+\item 
+void \mbox{\hyperlink{_atomic___source__term_8h_ab9f779a2aca60141c2305ebb8a273629}{un\+Set\+\_\+\+Norm\+\_\+per\+\_\+\+Dnu}} ()
+\item 
+double \mbox{\hyperlink{_atomic___source__term_8h_ac675bebb4886aacc959270173951e8c5}{one\+\_\+m\+\_\+expmx}} (double x)
+\item 
+double \mbox{\hyperlink{_atomic___source__term_8h_a04894d7aeaa997b041cd73217226cdfb}{fi\+\_\+eq}} (int i, double \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafa21f40778b7db9343a6ca75ec2c41ccce}{T}}, \mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&\mbox{\hyperlink{define___p_d_e___atomic___source__term_8cpp_aa26c2abdafc59395976155ad0e805381}{HIA}})
+\item 
+double \mbox{\hyperlink{_atomic___source__term_8h_ab5d418a37000403ee9c961c82a7550cd}{fi\+\_\+eq}} (int n, int l, double \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafa21f40778b7db9343a6ca75ec2c41ccce}{T}}, \mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&\mbox{\hyperlink{define___p_d_e___atomic___source__term_8cpp_aa26c2abdafc59395976155ad0e805381}{HIA}})
+\item 
+double \mbox{\hyperlink{_atomic___source__term_8h_a5b7945934a721fe35b4dca269f5f592d}{xc\+\_\+atom}} (int i, double \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafa21f40778b7db9343a6ca75ec2c41ccce}{T}}, \mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&\mbox{\hyperlink{define___p_d_e___atomic___source__term_8cpp_aa26c2abdafc59395976155ad0e805381}{HIA}})
+\item 
+double \mbox{\hyperlink{_atomic___source__term_8h_a0f79734981f13ea763559bad9b5d3d75}{xc\+\_\+atom}} (int n, int l, double \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafa21f40778b7db9343a6ca75ec2c41ccce}{T}}, \mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&\mbox{\hyperlink{define___p_d_e___atomic___source__term_8cpp_aa26c2abdafc59395976155ad0e805381}{HIA}})
+\item 
+double \mbox{\hyperlink{_atomic___source__term_8h_a2899f4baa8cdae2cc77caea82d2c118a}{R\+\_\+nl\+\_\+c\+\_\+\+Dn}} (int n, int l, \mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&HA, double Tbb, double(\texorpdfstring{$\ast$}{*}Dn\+\_\+n\+\_\+fptr)(double))
+\item 
+double \mbox{\hyperlink{_atomic___source__term_8h_a02e0d206dbfca3efea90da69dadaeece}{R\+\_\+c\+\_\+nl\+\_\+\+Dn}} (int n, int l, \mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&HA, double Tbb, double(\texorpdfstring{$\ast$}{*}Dn\+\_\+n\+\_\+fptr)(double))
+\item 
+double \mbox{\hyperlink{_atomic___source__term_8h_aa22f420b6edad78575f944d2b3aada2f}{S\+\_\+fb\+\_\+\+Dn}} (int n, int l, \mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&HA, double Tbb, double(\texorpdfstring{$\ast$}{*}Dn\+\_\+n\+\_\+fptr)(double))
+\item 
+void \mbox{\hyperlink{_atomic___source__term_8h_a92f6ae61ded0ca3371bb8bc9cfaece59}{compute\+\_\+source\+\_\+terms\+\_\+atomic}} (int \mbox{\hyperlink{main___source__term_8cpp_a8c256f7474fc79fd074f8b48f856f32d}{N1s\+\_\+mode}}, bool \mbox{\hyperlink{main___source__term_8cpp_adfc133375cf8984b27a7ce13d6d21a5a}{Lyn\+\_\+esc}}, bool \mbox{\hyperlink{main___source__term_8cpp_a316046d7dc2633b6185c75bca6e453dc}{Lyc\+\_\+esc}}, \mbox{\hyperlink{structall__z__dep__vars}{all\+\_\+z\+\_\+dep\+\_\+vars}} \&D, \mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&\mbox{\hyperlink{define___p_d_e___atomic___source__term_8cpp_aa26c2abdafc59395976155ad0e805381}{HIA}}, const vector$<$ double $>$ \&xarr, vector$<$ vector$<$ double $>$ $>$ \&bi, \mbox{\hyperlink{struct_sparse___matrix}{Sparse\+\_\+\+Matrix}} \&Mat, double(\texorpdfstring{$\ast$}{*}\mbox{\hyperlink{main___source__term_8cpp_ad530f548750d20354b6da9474e8437d9}{Dn\+\_\+n\+\_\+func\+\_\+\+DT}})(double x), double(\texorpdfstring{$\ast$}{*}Dn\+\_\+n\+\_\+func\+\_\+dist)(double x), bool do\+\_\+bb, bool do\+\_\+fb, vector$<$ double $>$ \&dnx\+\_\+dt)
+\item 
+void \mbox{\hyperlink{_atomic___source__term_8h_a4ce372bd5a5360346c3d2d48eab17c27}{compute\+\_\+source\+\_\+terms\+\_\+atomic}} (bool \mbox{\hyperlink{main___source__term_8cpp_adfc133375cf8984b27a7ce13d6d21a5a}{Lyn\+\_\+esc}}, bool \mbox{\hyperlink{main___source__term_8cpp_a316046d7dc2633b6185c75bca6e453dc}{Lyc\+\_\+esc}}, \mbox{\hyperlink{structall__z__dep__vars}{all\+\_\+z\+\_\+dep\+\_\+vars}} \&D, \mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&\mbox{\hyperlink{define___p_d_e___atomic___source__term_8cpp_aa26c2abdafc59395976155ad0e805381}{HIA}}, const vector$<$ double $>$ \&xarr, vector$<$ double $>$ \&bi, \mbox{\hyperlink{struct_sparse___matrix}{Sparse\+\_\+\+Matrix}} \&Mat, double(\texorpdfstring{$\ast$}{*}Dn\+\_\+n\+\_\+func\+\_\+dist)(double x), bool do\+\_\+bb, bool do\+\_\+fb, vector$<$ double $>$ \&dnx\+\_\+dt)
+\item 
+void \mbox{\hyperlink{_atomic___source__term_8h_a84c3db50392ae890b0eae13b34fd05f8}{compute\+\_\+source\+\_\+term\+\_\+\+Lyc\+\_\+eq}} (\mbox{\hyperlink{structall__z__dep__vars}{all\+\_\+z\+\_\+dep\+\_\+vars}} \&D, \mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&\mbox{\hyperlink{define___p_d_e___atomic___source__term_8cpp_aa26c2abdafc59395976155ad0e805381}{HIA}}, const vector$<$ double $>$ \&xarr, double(\texorpdfstring{$\ast$}{*}Dn\+\_\+n\+\_\+func\+\_\+dist)(double x), vector$<$ double $>$ \&dnx\+\_\+dt)
+\item 
+void \mbox{\hyperlink{_atomic___source__term_8h_a974f77f2e093601b371101738eb4bd6a}{compute\+\_\+source\+\_\+term\+\_\+ff}} (const \mbox{\hyperlink{structall__z__dep__vars}{all\+\_\+z\+\_\+dep\+\_\+vars}} \&D, double(\texorpdfstring{$\ast$}{*}\mbox{\hyperlink{main___source__term_8cpp_a438b19bd081994ade47f7dd8ce135ee5}{Dn\+\_\+n\+\_\+f}})(double x), const vector$<$ double $>$ \&xarr, vector$<$ double $>$ \&dnx\+\_\+dt)
+\item 
+void \mbox{\hyperlink{_atomic___source__term_8h_a48123c7c4f944be12bfc73156d1cb28b}{compute\+\_\+source\+\_\+term\+\_\+dc}} (const \mbox{\hyperlink{structall__z__dep__vars}{all\+\_\+z\+\_\+dep\+\_\+vars}} \&D, double(\texorpdfstring{$\ast$}{*}\mbox{\hyperlink{main___source__term_8cpp_a438b19bd081994ade47f7dd8ce135ee5}{Dn\+\_\+n\+\_\+f}})(double x), const vector$<$ double $>$ \&xarr, vector$<$ double $>$ \&dnx\+\_\+dt)
+\item 
+void \mbox{\hyperlink{_atomic___source__term_8h_afeac4e4a247c61238d515caaa408ddc0}{compute\+\_\+cross\+\_\+sections\+\_\+atomic}} (double Tg, double Te, \mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&\mbox{\hyperlink{define___p_d_e___atomic___source__term_8cpp_aa26c2abdafc59395976155ad0e805381}{HIA}}, const vector$<$ double $>$ \&xarr, bool do\+\_\+bb, bool do\+\_\+fb, vector$<$ double $>$ \&sigma)
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{_atomic___source__term_8h_afeac4e4a247c61238d515caaa408ddc0}\label{_atomic___source__term_8h_afeac4e4a247c61238d515caaa408ddc0} 
+\index{Atomic\_Source\_term.h@{Atomic\_Source\_term.h}!compute\_cross\_sections\_atomic@{compute\_cross\_sections\_atomic}}
+\index{compute\_cross\_sections\_atomic@{compute\_cross\_sections\_atomic}!Atomic\_Source\_term.h@{Atomic\_Source\_term.h}}
+\doxysubsubsection{\texorpdfstring{compute\_cross\_sections\_atomic()}{compute\_cross\_sections\_atomic()}}
+{\footnotesize\ttfamily void compute\+\_\+cross\+\_\+sections\+\_\+atomic (\begin{DoxyParamCaption}\item[{double}]{Tg,  }\item[{double}]{Te,  }\item[{\mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&}]{HIA,  }\item[{const vector$<$ double $>$ \&}]{xarr,  }\item[{bool}]{do\+\_\+bb,  }\item[{bool}]{do\+\_\+fb,  }\item[{vector$<$ double $>$ \&}]{sigma }\end{DoxyParamCaption})}
+
+\Hypertarget{_atomic___source__term_8h_a48123c7c4f944be12bfc73156d1cb28b}\label{_atomic___source__term_8h_a48123c7c4f944be12bfc73156d1cb28b} 
+\index{Atomic\_Source\_term.h@{Atomic\_Source\_term.h}!compute\_source\_term\_dc@{compute\_source\_term\_dc}}
+\index{compute\_source\_term\_dc@{compute\_source\_term\_dc}!Atomic\_Source\_term.h@{Atomic\_Source\_term.h}}
+\doxysubsubsection{\texorpdfstring{compute\_source\_term\_dc()}{compute\_source\_term\_dc()}}
+{\footnotesize\ttfamily void compute\+\_\+source\+\_\+term\+\_\+dc (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{structall__z__dep__vars}{all\+\_\+z\+\_\+dep\+\_\+vars}} \&}]{D,  }\item[{double(\texorpdfstring{$\ast$}{*})(double x)}]{Dn\+\_\+n\+\_\+f,  }\item[{const vector$<$ double $>$ \&}]{xarr,  }\item[{vector$<$ double $>$ \&}]{dnx\+\_\+dt }\end{DoxyParamCaption})}
+
+\Hypertarget{_atomic___source__term_8h_a974f77f2e093601b371101738eb4bd6a}\label{_atomic___source__term_8h_a974f77f2e093601b371101738eb4bd6a} 
+\index{Atomic\_Source\_term.h@{Atomic\_Source\_term.h}!compute\_source\_term\_ff@{compute\_source\_term\_ff}}
+\index{compute\_source\_term\_ff@{compute\_source\_term\_ff}!Atomic\_Source\_term.h@{Atomic\_Source\_term.h}}
+\doxysubsubsection{\texorpdfstring{compute\_source\_term\_ff()}{compute\_source\_term\_ff()}}
+{\footnotesize\ttfamily void compute\+\_\+source\+\_\+term\+\_\+ff (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{structall__z__dep__vars}{all\+\_\+z\+\_\+dep\+\_\+vars}} \&}]{D,  }\item[{double(\texorpdfstring{$\ast$}{*})(double x)}]{Dn\+\_\+n\+\_\+f,  }\item[{const vector$<$ double $>$ \&}]{xarr,  }\item[{vector$<$ double $>$ \&}]{dnx\+\_\+dt }\end{DoxyParamCaption})}
+
+\Hypertarget{_atomic___source__term_8h_a84c3db50392ae890b0eae13b34fd05f8}\label{_atomic___source__term_8h_a84c3db50392ae890b0eae13b34fd05f8} 
+\index{Atomic\_Source\_term.h@{Atomic\_Source\_term.h}!compute\_source\_term\_Lyc\_eq@{compute\_source\_term\_Lyc\_eq}}
+\index{compute\_source\_term\_Lyc\_eq@{compute\_source\_term\_Lyc\_eq}!Atomic\_Source\_term.h@{Atomic\_Source\_term.h}}
+\doxysubsubsection{\texorpdfstring{compute\_source\_term\_Lyc\_eq()}{compute\_source\_term\_Lyc\_eq()}}
+{\footnotesize\ttfamily void compute\+\_\+source\+\_\+term\+\_\+\+Lyc\+\_\+eq (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{structall__z__dep__vars}{all\+\_\+z\+\_\+dep\+\_\+vars}} \&}]{D,  }\item[{\mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&}]{HIA,  }\item[{const vector$<$ double $>$ \&}]{xarr,  }\item[{double(\texorpdfstring{$\ast$}{*})(double x)}]{Dn\+\_\+n\+\_\+func\+\_\+dist,  }\item[{vector$<$ double $>$ \&}]{dnx\+\_\+dt }\end{DoxyParamCaption})}
+
+\Hypertarget{_atomic___source__term_8h_a4ce372bd5a5360346c3d2d48eab17c27}\label{_atomic___source__term_8h_a4ce372bd5a5360346c3d2d48eab17c27} 
+\index{Atomic\_Source\_term.h@{Atomic\_Source\_term.h}!compute\_source\_terms\_atomic@{compute\_source\_terms\_atomic}}
+\index{compute\_source\_terms\_atomic@{compute\_source\_terms\_atomic}!Atomic\_Source\_term.h@{Atomic\_Source\_term.h}}
+\doxysubsubsection{\texorpdfstring{compute\_source\_terms\_atomic()}{compute\_source\_terms\_atomic()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily void compute\+\_\+source\+\_\+terms\+\_\+atomic (\begin{DoxyParamCaption}\item[{bool}]{Lyn\+\_\+esc,  }\item[{bool}]{Lyc\+\_\+esc,  }\item[{\mbox{\hyperlink{structall__z__dep__vars}{all\+\_\+z\+\_\+dep\+\_\+vars}} \&}]{D,  }\item[{\mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&}]{HIA,  }\item[{const vector$<$ double $>$ \&}]{xarr,  }\item[{vector$<$ double $>$ \&}]{bi,  }\item[{\mbox{\hyperlink{struct_sparse___matrix}{Sparse\+\_\+\+Matrix}} \&}]{Mat,  }\item[{double(\texorpdfstring{$\ast$}{*})(double x)}]{Dn\+\_\+n\+\_\+func\+\_\+dist,  }\item[{bool}]{do\+\_\+bb,  }\item[{bool}]{do\+\_\+fb,  }\item[{vector$<$ double $>$ \&}]{dnx\+\_\+dt }\end{DoxyParamCaption})}
+
+\Hypertarget{_atomic___source__term_8h_a92f6ae61ded0ca3371bb8bc9cfaece59}\label{_atomic___source__term_8h_a92f6ae61ded0ca3371bb8bc9cfaece59} 
+\index{Atomic\_Source\_term.h@{Atomic\_Source\_term.h}!compute\_source\_terms\_atomic@{compute\_source\_terms\_atomic}}
+\index{compute\_source\_terms\_atomic@{compute\_source\_terms\_atomic}!Atomic\_Source\_term.h@{Atomic\_Source\_term.h}}
+\doxysubsubsection{\texorpdfstring{compute\_source\_terms\_atomic()}{compute\_source\_terms\_atomic()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily void compute\+\_\+source\+\_\+terms\+\_\+atomic (\begin{DoxyParamCaption}\item[{int}]{N1s\+\_\+mode,  }\item[{bool}]{Lyn\+\_\+esc,  }\item[{bool}]{Lyc\+\_\+esc,  }\item[{\mbox{\hyperlink{structall__z__dep__vars}{all\+\_\+z\+\_\+dep\+\_\+vars}} \&}]{D,  }\item[{\mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&}]{HIA,  }\item[{const vector$<$ double $>$ \&}]{xarr,  }\item[{vector$<$ vector$<$ double $>$ $>$ \&}]{bi,  }\item[{\mbox{\hyperlink{struct_sparse___matrix}{Sparse\+\_\+\+Matrix}} \&}]{Mat,  }\item[{double(\texorpdfstring{$\ast$}{*})(double x)}]{Dn\+\_\+n\+\_\+func\+\_\+\+DT,  }\item[{double(\texorpdfstring{$\ast$}{*})(double x)}]{Dn\+\_\+n\+\_\+func\+\_\+dist,  }\item[{bool}]{do\+\_\+bb,  }\item[{bool}]{do\+\_\+fb,  }\item[{vector$<$ double $>$ \&}]{dnx\+\_\+dt }\end{DoxyParamCaption})}
+
+\Hypertarget{_atomic___source__term_8h_a04894d7aeaa997b041cd73217226cdfb}\label{_atomic___source__term_8h_a04894d7aeaa997b041cd73217226cdfb} 
+\index{Atomic\_Source\_term.h@{Atomic\_Source\_term.h}!fi\_eq@{fi\_eq}}
+\index{fi\_eq@{fi\_eq}!Atomic\_Source\_term.h@{Atomic\_Source\_term.h}}
+\doxysubsubsection{\texorpdfstring{fi\_eq()}{fi\_eq()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily double fi\+\_\+eq (\begin{DoxyParamCaption}\item[{int}]{i,  }\item[{double}]{T,  }\item[{\mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&}]{HIA }\end{DoxyParamCaption})}
+
+\Hypertarget{_atomic___source__term_8h_ab5d418a37000403ee9c961c82a7550cd}\label{_atomic___source__term_8h_ab5d418a37000403ee9c961c82a7550cd} 
+\index{Atomic\_Source\_term.h@{Atomic\_Source\_term.h}!fi\_eq@{fi\_eq}}
+\index{fi\_eq@{fi\_eq}!Atomic\_Source\_term.h@{Atomic\_Source\_term.h}}
+\doxysubsubsection{\texorpdfstring{fi\_eq()}{fi\_eq()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily double fi\+\_\+eq (\begin{DoxyParamCaption}\item[{int}]{n,  }\item[{int}]{l,  }\item[{double}]{T,  }\item[{\mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&}]{HIA }\end{DoxyParamCaption})}
+
+\Hypertarget{_atomic___source__term_8h_ac675bebb4886aacc959270173951e8c5}\label{_atomic___source__term_8h_ac675bebb4886aacc959270173951e8c5} 
+\index{Atomic\_Source\_term.h@{Atomic\_Source\_term.h}!one\_m\_expmx@{one\_m\_expmx}}
+\index{one\_m\_expmx@{one\_m\_expmx}!Atomic\_Source\_term.h@{Atomic\_Source\_term.h}}
+\doxysubsubsection{\texorpdfstring{one\_m\_expmx()}{one\_m\_expmx()}}
+{\footnotesize\ttfamily double one\+\_\+m\+\_\+expmx (\begin{DoxyParamCaption}\item[{double}]{x }\end{DoxyParamCaption})}
+
+\Hypertarget{_atomic___source__term_8h_a02e0d206dbfca3efea90da69dadaeece}\label{_atomic___source__term_8h_a02e0d206dbfca3efea90da69dadaeece} 
+\index{Atomic\_Source\_term.h@{Atomic\_Source\_term.h}!R\_c\_nl\_Dn@{R\_c\_nl\_Dn}}
+\index{R\_c\_nl\_Dn@{R\_c\_nl\_Dn}!Atomic\_Source\_term.h@{Atomic\_Source\_term.h}}
+\doxysubsubsection{\texorpdfstring{R\_c\_nl\_Dn()}{R\_c\_nl\_Dn()}}
+{\footnotesize\ttfamily double R\+\_\+c\+\_\+nl\+\_\+\+Dn (\begin{DoxyParamCaption}\item[{int}]{n,  }\item[{int}]{l,  }\item[{\mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&}]{HA,  }\item[{double}]{Tbb,  }\item[{double(\texorpdfstring{$\ast$}{*})(double)}]{Dn\+\_\+n\+\_\+fptr }\end{DoxyParamCaption})}
+
+\Hypertarget{_atomic___source__term_8h_a2899f4baa8cdae2cc77caea82d2c118a}\label{_atomic___source__term_8h_a2899f4baa8cdae2cc77caea82d2c118a} 
+\index{Atomic\_Source\_term.h@{Atomic\_Source\_term.h}!R\_nl\_c\_Dn@{R\_nl\_c\_Dn}}
+\index{R\_nl\_c\_Dn@{R\_nl\_c\_Dn}!Atomic\_Source\_term.h@{Atomic\_Source\_term.h}}
+\doxysubsubsection{\texorpdfstring{R\_nl\_c\_Dn()}{R\_nl\_c\_Dn()}}
+{\footnotesize\ttfamily double R\+\_\+nl\+\_\+c\+\_\+\+Dn (\begin{DoxyParamCaption}\item[{int}]{n,  }\item[{int}]{l,  }\item[{\mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&}]{HA,  }\item[{double}]{Tbb,  }\item[{double(\texorpdfstring{$\ast$}{*})(double)}]{Dn\+\_\+n\+\_\+fptr }\end{DoxyParamCaption})}
+
+\Hypertarget{_atomic___source__term_8h_aa22f420b6edad78575f944d2b3aada2f}\label{_atomic___source__term_8h_aa22f420b6edad78575f944d2b3aada2f} 
+\index{Atomic\_Source\_term.h@{Atomic\_Source\_term.h}!S\_fb\_Dn@{S\_fb\_Dn}}
+\index{S\_fb\_Dn@{S\_fb\_Dn}!Atomic\_Source\_term.h@{Atomic\_Source\_term.h}}
+\doxysubsubsection{\texorpdfstring{S\_fb\_Dn()}{S\_fb\_Dn()}}
+{\footnotesize\ttfamily double S\+\_\+fb\+\_\+\+Dn (\begin{DoxyParamCaption}\item[{int}]{n,  }\item[{int}]{l,  }\item[{\mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&}]{HA,  }\item[{double}]{Tbb,  }\item[{double(\texorpdfstring{$\ast$}{*})(double)}]{Dn\+\_\+n\+\_\+fptr }\end{DoxyParamCaption})}
+
+\Hypertarget{_atomic___source__term_8h_af48c43411766706d53e1a5d592b1dea5}\label{_atomic___source__term_8h_af48c43411766706d53e1a5d592b1dea5} 
+\index{Atomic\_Source\_term.h@{Atomic\_Source\_term.h}!Set\_do\_Nnu@{Set\_do\_Nnu}}
+\index{Set\_do\_Nnu@{Set\_do\_Nnu}!Atomic\_Source\_term.h@{Atomic\_Source\_term.h}}
+\doxysubsubsection{\texorpdfstring{Set\_do\_Nnu()}{Set\_do\_Nnu()}}
+{\footnotesize\ttfamily void Set\+\_\+do\+\_\+\+Nnu (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+\Hypertarget{_atomic___source__term_8h_a92ae1dd54eb2a08747cf18f284327bed}\label{_atomic___source__term_8h_a92ae1dd54eb2a08747cf18f284327bed} 
+\index{Atomic\_Source\_term.h@{Atomic\_Source\_term.h}!Set\_Norm\_per\_Dnu@{Set\_Norm\_per\_Dnu}}
+\index{Set\_Norm\_per\_Dnu@{Set\_Norm\_per\_Dnu}!Atomic\_Source\_term.h@{Atomic\_Source\_term.h}}
+\doxysubsubsection{\texorpdfstring{Set\_Norm\_per\_Dnu()}{Set\_Norm\_per\_Dnu()}}
+{\footnotesize\ttfamily void Set\+\_\+\+Norm\+\_\+per\+\_\+\+Dnu (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+\Hypertarget{_atomic___source__term_8h_a6f54f1b637da01045cd9cffbac4c5e6c}\label{_atomic___source__term_8h_a6f54f1b637da01045cd9cffbac4c5e6c} 
+\index{Atomic\_Source\_term.h@{Atomic\_Source\_term.h}!unSet\_do\_Nnu@{unSet\_do\_Nnu}}
+\index{unSet\_do\_Nnu@{unSet\_do\_Nnu}!Atomic\_Source\_term.h@{Atomic\_Source\_term.h}}
+\doxysubsubsection{\texorpdfstring{unSet\_do\_Nnu()}{unSet\_do\_Nnu()}}
+{\footnotesize\ttfamily void un\+Set\+\_\+do\+\_\+\+Nnu (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+\Hypertarget{_atomic___source__term_8h_ab9f779a2aca60141c2305ebb8a273629}\label{_atomic___source__term_8h_ab9f779a2aca60141c2305ebb8a273629} 
+\index{Atomic\_Source\_term.h@{Atomic\_Source\_term.h}!unSet\_Norm\_per\_Dnu@{unSet\_Norm\_per\_Dnu}}
+\index{unSet\_Norm\_per\_Dnu@{unSet\_Norm\_per\_Dnu}!Atomic\_Source\_term.h@{Atomic\_Source\_term.h}}
+\doxysubsubsection{\texorpdfstring{unSet\_Norm\_per\_Dnu()}{unSet\_Norm\_per\_Dnu()}}
+{\footnotesize\ttfamily void un\+Set\+\_\+\+Norm\+\_\+per\+\_\+\+Dnu (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+\Hypertarget{_atomic___source__term_8h_a5b7945934a721fe35b4dca269f5f592d}\label{_atomic___source__term_8h_a5b7945934a721fe35b4dca269f5f592d} 
+\index{Atomic\_Source\_term.h@{Atomic\_Source\_term.h}!xc\_atom@{xc\_atom}}
+\index{xc\_atom@{xc\_atom}!Atomic\_Source\_term.h@{Atomic\_Source\_term.h}}
+\doxysubsubsection{\texorpdfstring{xc\_atom()}{xc\_atom()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily double xc\+\_\+atom (\begin{DoxyParamCaption}\item[{int}]{i,  }\item[{double}]{T,  }\item[{\mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&}]{HIA }\end{DoxyParamCaption})}
+
+\Hypertarget{_atomic___source__term_8h_a0f79734981f13ea763559bad9b5d3d75}\label{_atomic___source__term_8h_a0f79734981f13ea763559bad9b5d3d75} 
+\index{Atomic\_Source\_term.h@{Atomic\_Source\_term.h}!xc\_atom@{xc\_atom}}
+\index{xc\_atom@{xc\_atom}!Atomic\_Source\_term.h@{Atomic\_Source\_term.h}}
+\doxysubsubsection{\texorpdfstring{xc\_atom()}{xc\_atom()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily double xc\+\_\+atom (\begin{DoxyParamCaption}\item[{int}]{n,  }\item[{int}]{l,  }\item[{double}]{T,  }\item[{\mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&}]{HIA }\end{DoxyParamCaption})}
+

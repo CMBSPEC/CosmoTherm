@@ -1,0 +1,138 @@
+\doxysection{FH\+\_\+\+LOS\+\_\+mediator Class Reference}
+\hypertarget{class_f_h___l_o_s__mediator}{}\label{class_f_h___l_o_s__mediator}\index{FH\_LOS\_mediator@{FH\_LOS\_mediator}}
+
+
+{\ttfamily \#include $<$freq\+\_\+hierarchy.\+hpp$>$}
+
+Inheritance diagram for FH\+\_\+\+LOS\+\_\+mediator\+:\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[height=2.000000cm]{class_f_h___l_o_s__mediator}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\hyperlink{class_f_h___l_o_s__mediator_a27ef904d62d0d8c2b084226dfedefad9}{FH\+\_\+\+LOS\+\_\+mediator}} (\mbox{\hyperlink{class_cosmos}{Cosmos}} \texorpdfstring{$\ast$}{*}, double, \mbox{\hyperlink{class_f_h__solver}{FH\+\_\+solver}} \texorpdfstring{$\ast$}{*})
+\item 
+\mbox{\hyperlink{class_f_h___l_o_s__mediator_a549df70b4d9eef23bdc3a1d75ecbb3d5}{\texorpdfstring{$\sim$}{\string~}\+FH\+\_\+\+LOS\+\_\+mediator}} ()
+\item 
+void \mbox{\hyperlink{class_f_h___l_o_s__mediator_aae40f01434fb85977d2a6506d83c1d54}{update}} (size\+\_\+t, const \mbox{\hyperlink{freq__hierarchy_8hpp_ad030f0ed0e7f2c661937a3e1ed09f24f}{FH\+\_\+events}} \&)
+\item 
+bool \mbox{\hyperlink{class_f_h___l_o_s__mediator_ac13ab1cdb43a0202379127699e619737}{has\+\_\+variable}} (\mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936faf}{PS\+\_\+request}})
+\item 
+void \mbox{\hyperlink{class_f_h___l_o_s__mediator_a60dced0c8da0ca7c9c5109d74892ac27}{build\+\_\+interps}} (\mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936faf}{PS\+\_\+request}})
+\item 
+double \mbox{\hyperlink{class_f_h___l_o_s__mediator_a7ebb71332cf681a23ab7ca692bb1539e}{get\+\_\+eta\+\_\+min}} ()
+\item 
+double \mbox{\hyperlink{class_f_h___l_o_s__mediator_ad36b5cd62ca6344723f3395cfa8be0ae}{get\+\_\+eta\+\_\+max}} ()
+\item 
+double \mbox{\hyperlink{class_f_h___l_o_s__mediator_a13b43e4db72397caf99bbacb2c74f294}{get\+\_\+j00\+\_\+source}} (const double \&)
+\item 
+double \mbox{\hyperlink{class_f_h___l_o_s__mediator_a3fa32e42763c2b2c02b920169c50527d}{get\+\_\+j10\+\_\+source}} (const double \&)
+\item 
+double \mbox{\hyperlink{class_f_h___l_o_s__mediator_a07261eac775f36537c577c7c35bbdee5}{get\+\_\+j20\+\_\+source}} (const double \&)
+\item 
+double \mbox{\hyperlink{class_f_h___l_o_s__mediator_ac3831f29222d3a648eafdbd25f4bd1cb}{get\+\_\+j22\+\_\+source}} (const double \&)
+\end{DoxyCompactItemize}
+\doxysubsection*{Public Member Functions inherited from \mbox{\hyperlink{class_f_h___observer}{FH\+\_\+\+Observer}}}
+\begin{DoxyCompactItemize}
+\item 
+virtual \mbox{\hyperlink{class_f_h___observer_a1a0469866cd70a068d7be4aeea26f5bc}{\texorpdfstring{$\sim$}{\string~}\+FH\+\_\+\+Observer}} ()
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Attributes}
+\begin{DoxyCompactItemize}
+\item 
+unordered\+\_\+map$<$ int, double $>$ \mbox{\hyperlink{class_f_h___l_o_s__mediator_acb1bb20e5c9b7ad56b579d8904c6dab9}{results}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{class_f_h___l_o_s__mediator_a27ef904d62d0d8c2b084226dfedefad9}\label{class_f_h___l_o_s__mediator_a27ef904d62d0d8c2b084226dfedefad9} 
+\index{FH\_LOS\_mediator@{FH\_LOS\_mediator}!FH\_LOS\_mediator@{FH\_LOS\_mediator}}
+\index{FH\_LOS\_mediator@{FH\_LOS\_mediator}!FH\_LOS\_mediator@{FH\_LOS\_mediator}}
+\doxysubsubsection{\texorpdfstring{FH\_LOS\_mediator()}{FH\_LOS\_mediator()}}
+{\footnotesize\ttfamily FH\+\_\+\+LOS\+\_\+mediator\+::\+FH\+\_\+\+LOS\+\_\+mediator (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \texorpdfstring{$\ast$}{*}}]{cosm\+\_\+in,  }\item[{double}]{kmpc,  }\item[{\mbox{\hyperlink{class_f_h__solver}{FH\+\_\+solver}} \texorpdfstring{$\ast$}{*}}]{fs }\end{DoxyParamCaption})}
+
+\Hypertarget{class_f_h___l_o_s__mediator_a549df70b4d9eef23bdc3a1d75ecbb3d5}\label{class_f_h___l_o_s__mediator_a549df70b4d9eef23bdc3a1d75ecbb3d5} 
+\index{FH\_LOS\_mediator@{FH\_LOS\_mediator}!````~FH\_LOS\_mediator@{\texorpdfstring{$\sim$}{\string~}FH\_LOS\_mediator}}
+\index{````~FH\_LOS\_mediator@{\texorpdfstring{$\sim$}{\string~}FH\_LOS\_mediator}!FH\_LOS\_mediator@{FH\_LOS\_mediator}}
+\doxysubsubsection{\texorpdfstring{\texorpdfstring{$\sim$}{\string~}FH\_LOS\_mediator()}{\string~FH\_LOS\_mediator()}}
+{\footnotesize\ttfamily FH\+\_\+\+LOS\+\_\+mediator\+::\texorpdfstring{$\sim$}{\string~}\+FH\+\_\+\+LOS\+\_\+mediator (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+
+
+\doxysubsection{Member Function Documentation}
+\Hypertarget{class_f_h___l_o_s__mediator_a60dced0c8da0ca7c9c5109d74892ac27}\label{class_f_h___l_o_s__mediator_a60dced0c8da0ca7c9c5109d74892ac27} 
+\index{FH\_LOS\_mediator@{FH\_LOS\_mediator}!build\_interps@{build\_interps}}
+\index{build\_interps@{build\_interps}!FH\_LOS\_mediator@{FH\_LOS\_mediator}}
+\doxysubsubsection{\texorpdfstring{build\_interps()}{build\_interps()}}
+{\footnotesize\ttfamily void FH\+\_\+\+LOS\+\_\+mediator\+::build\+\_\+interps (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936faf}{PS\+\_\+request}}}]{req }\end{DoxyParamCaption})}
+
+\Hypertarget{class_f_h___l_o_s__mediator_ad36b5cd62ca6344723f3395cfa8be0ae}\label{class_f_h___l_o_s__mediator_ad36b5cd62ca6344723f3395cfa8be0ae} 
+\index{FH\_LOS\_mediator@{FH\_LOS\_mediator}!get\_eta\_max@{get\_eta\_max}}
+\index{get\_eta\_max@{get\_eta\_max}!FH\_LOS\_mediator@{FH\_LOS\_mediator}}
+\doxysubsubsection{\texorpdfstring{get\_eta\_max()}{get\_eta\_max()}}
+{\footnotesize\ttfamily double FH\+\_\+\+LOS\+\_\+mediator\+::get\+\_\+eta\+\_\+max (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_f_h___l_o_s__mediator_a7ebb71332cf681a23ab7ca692bb1539e}\label{class_f_h___l_o_s__mediator_a7ebb71332cf681a23ab7ca692bb1539e} 
+\index{FH\_LOS\_mediator@{FH\_LOS\_mediator}!get\_eta\_min@{get\_eta\_min}}
+\index{get\_eta\_min@{get\_eta\_min}!FH\_LOS\_mediator@{FH\_LOS\_mediator}}
+\doxysubsubsection{\texorpdfstring{get\_eta\_min()}{get\_eta\_min()}}
+{\footnotesize\ttfamily double FH\+\_\+\+LOS\+\_\+mediator\+::get\+\_\+eta\+\_\+min (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_f_h___l_o_s__mediator_a13b43e4db72397caf99bbacb2c74f294}\label{class_f_h___l_o_s__mediator_a13b43e4db72397caf99bbacb2c74f294} 
+\index{FH\_LOS\_mediator@{FH\_LOS\_mediator}!get\_j00\_source@{get\_j00\_source}}
+\index{get\_j00\_source@{get\_j00\_source}!FH\_LOS\_mediator@{FH\_LOS\_mediator}}
+\doxysubsubsection{\texorpdfstring{get\_j00\_source()}{get\_j00\_source()}}
+{\footnotesize\ttfamily double FH\+\_\+\+LOS\+\_\+mediator\+::get\+\_\+j00\+\_\+source (\begin{DoxyParamCaption}\item[{const double \&}]{eta }\end{DoxyParamCaption})}
+
+\Hypertarget{class_f_h___l_o_s__mediator_a3fa32e42763c2b2c02b920169c50527d}\label{class_f_h___l_o_s__mediator_a3fa32e42763c2b2c02b920169c50527d} 
+\index{FH\_LOS\_mediator@{FH\_LOS\_mediator}!get\_j10\_source@{get\_j10\_source}}
+\index{get\_j10\_source@{get\_j10\_source}!FH\_LOS\_mediator@{FH\_LOS\_mediator}}
+\doxysubsubsection{\texorpdfstring{get\_j10\_source()}{get\_j10\_source()}}
+{\footnotesize\ttfamily double FH\+\_\+\+LOS\+\_\+mediator\+::get\+\_\+j10\+\_\+source (\begin{DoxyParamCaption}\item[{const double \&}]{eta }\end{DoxyParamCaption})}
+
+\Hypertarget{class_f_h___l_o_s__mediator_a07261eac775f36537c577c7c35bbdee5}\label{class_f_h___l_o_s__mediator_a07261eac775f36537c577c7c35bbdee5} 
+\index{FH\_LOS\_mediator@{FH\_LOS\_mediator}!get\_j20\_source@{get\_j20\_source}}
+\index{get\_j20\_source@{get\_j20\_source}!FH\_LOS\_mediator@{FH\_LOS\_mediator}}
+\doxysubsubsection{\texorpdfstring{get\_j20\_source()}{get\_j20\_source()}}
+{\footnotesize\ttfamily double FH\+\_\+\+LOS\+\_\+mediator\+::get\+\_\+j20\+\_\+source (\begin{DoxyParamCaption}\item[{const double \&}]{eta }\end{DoxyParamCaption})}
+
+\Hypertarget{class_f_h___l_o_s__mediator_ac3831f29222d3a648eafdbd25f4bd1cb}\label{class_f_h___l_o_s__mediator_ac3831f29222d3a648eafdbd25f4bd1cb} 
+\index{FH\_LOS\_mediator@{FH\_LOS\_mediator}!get\_j22\_source@{get\_j22\_source}}
+\index{get\_j22\_source@{get\_j22\_source}!FH\_LOS\_mediator@{FH\_LOS\_mediator}}
+\doxysubsubsection{\texorpdfstring{get\_j22\_source()}{get\_j22\_source()}}
+{\footnotesize\ttfamily double FH\+\_\+\+LOS\+\_\+mediator\+::get\+\_\+j22\+\_\+source (\begin{DoxyParamCaption}\item[{const double \&}]{eta }\end{DoxyParamCaption})}
+
+\Hypertarget{class_f_h___l_o_s__mediator_ac13ab1cdb43a0202379127699e619737}\label{class_f_h___l_o_s__mediator_ac13ab1cdb43a0202379127699e619737} 
+\index{FH\_LOS\_mediator@{FH\_LOS\_mediator}!has\_variable@{has\_variable}}
+\index{has\_variable@{has\_variable}!FH\_LOS\_mediator@{FH\_LOS\_mediator}}
+\doxysubsubsection{\texorpdfstring{has\_variable()}{has\_variable()}}
+{\footnotesize\ttfamily bool FH\+\_\+\+LOS\+\_\+mediator\+::has\+\_\+variable (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936faf}{PS\+\_\+request}}}]{req }\end{DoxyParamCaption})}
+
+\Hypertarget{class_f_h___l_o_s__mediator_aae40f01434fb85977d2a6506d83c1d54}\label{class_f_h___l_o_s__mediator_aae40f01434fb85977d2a6506d83c1d54} 
+\index{FH\_LOS\_mediator@{FH\_LOS\_mediator}!update@{update}}
+\index{update@{update}!FH\_LOS\_mediator@{FH\_LOS\_mediator}}
+\doxysubsubsection{\texorpdfstring{update()}{update()}}
+{\footnotesize\ttfamily void FH\+\_\+\+LOS\+\_\+mediator\+::update (\begin{DoxyParamCaption}\item[{size\+\_\+t}]{,  }\item[{const \mbox{\hyperlink{freq__hierarchy_8hpp_ad030f0ed0e7f2c661937a3e1ed09f24f}{FH\+\_\+events}} \&}]{event }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [virtual]}}
+
+
+
+Implements \mbox{\hyperlink{class_f_h___observer_a1014bcda718e9c06dd0a9be8f2ae7a20}{FH\+\_\+\+Observer}}.
+
+
+
+\doxysubsection{Member Data Documentation}
+\Hypertarget{class_f_h___l_o_s__mediator_acb1bb20e5c9b7ad56b579d8904c6dab9}\label{class_f_h___l_o_s__mediator_acb1bb20e5c9b7ad56b579d8904c6dab9} 
+\index{FH\_LOS\_mediator@{FH\_LOS\_mediator}!results@{results}}
+\index{results@{results}!FH\_LOS\_mediator@{FH\_LOS\_mediator}}
+\doxysubsubsection{\texorpdfstring{results}{results}}
+{\footnotesize\ttfamily unordered\+\_\+map$<$int, double$>$ FH\+\_\+\+LOS\+\_\+mediator\+::results}
+
+
+
+The documentation for this class was generated from the following files\+:\begin{DoxyCompactItemize}
+\item 
+frequency\+\_\+hierarchy\+\_\+module/\mbox{\hyperlink{freq__hierarchy_8hpp}{freq\+\_\+hierarchy.\+hpp}}\item 
+frequency\+\_\+hierarchy\+\_\+module/\mbox{\hyperlink{observers_8cpp}{observers.\+cpp}}\end{DoxyCompactItemize}

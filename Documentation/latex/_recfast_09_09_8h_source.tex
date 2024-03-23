@@ -1,0 +1,241 @@
+\doxysection{Recfast++.h}
+\hypertarget{_recfast_09_09_8h_source}{}\label{_recfast_09_09_8h_source}\index{Tools/Cosmology/Recfast++/Recfast++.h@{Tools/Cosmology/Recfast++/Recfast++.h}}
+\mbox{\hyperlink{_recfast_09_09_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//====================================================================================================================}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//\ Author:\ Jens\ Chluba\ \&\ Luke\ Hart}}
+\DoxyCodeLine{00003\ \textcolor{comment}{//\ First\ implementation:\ Oct\ 2010}}
+\DoxyCodeLine{00004\ \textcolor{comment}{//\ CITA,\ University\ of\ Toronto}}
+\DoxyCodeLine{00005\ \textcolor{comment}{//\ All\ rights\ reserved.}}
+\DoxyCodeLine{00006\ \textcolor{comment}{//====================================================================================================================}}
+\DoxyCodeLine{00007\ \textcolor{comment}{//\ 03.03.2020:\ fixed\ Saha\ solution\ with\ correct\ reduced\ mass}}
+\DoxyCodeLine{00008\ \textcolor{comment}{//\ 20.05.2018:\ all\ recombination\ settings\ are\ now\ centrally\ controlled\ (JC)}}
+\DoxyCodeLine{00009\ \textcolor{comment}{//\ 23.04.2018:\ added\ structures\ to\ controll\ all\ the\ parameters\ and\ data\ passed\ on}}
+\DoxyCodeLine{00010\ \textcolor{comment}{//\ 21.02.2018:\ added\ cosmic\ time\ setup\ for\ internal\ use\ and\ decaying\ particles}}
+\DoxyCodeLine{00011\ \textcolor{comment}{//\ 10.01.2018:\ compute\ better\ high-\/z\ Te\ solution\ (JC)}}
+\DoxyCodeLine{00012\ \textcolor{comment}{//\ 03.04.2017:\ added\ switches\ using\ Saha\ and\ changed\ redshift\ grid\ (JC)}}
+\DoxyCodeLine{00013\ \textcolor{comment}{//\ 04.01.2017:\ added\ new\ routines\ for\ separate\ H\ and\ HeI\ correction\ functions\ (LH)}}
+\DoxyCodeLine{00014\ \textcolor{comment}{//\ 05.12.2016:\ added\ dependence\ of\ Saha\_HeIII\ on\ fundamental\ constants}}
+\DoxyCodeLine{00015\ }
+\DoxyCodeLine{00016\ \textcolor{comment}{//====================================================================================================================}}
+\DoxyCodeLine{00017\ \textcolor{comment}{//}}
+\DoxyCodeLine{00018\ \textcolor{comment}{//\ Main\ Recfast++\ header\ with\ all\ required\ function\ to\ access\ recombination\ problem\ as\ standalone\ code\ or\ from}}
+\DoxyCodeLine{00019\ \textcolor{comment}{//\ CosmoRec.\ the\ solution\ to\ the\ RECFAST\ ODE-\/system\ is\ computed.\ Different\ driver\ routines\ are\ provided.}}
+\DoxyCodeLine{00020\ \textcolor{comment}{//}}
+\DoxyCodeLine{00021\ \textcolor{comment}{//-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{00022\ \textcolor{comment}{//\ important\ note:\ all\ free\ particle\ fractions\ are\ relative\ to\ the\ number\ oh\ hydrogen}}
+\DoxyCodeLine{00023\ \textcolor{comment}{//\ nuclei.\ I.e.\ xe=ne/nH,\ xp=np/nH\ etc.}}
+\DoxyCodeLine{00024\ \textcolor{comment}{//====================================================================================================================}}
+\DoxyCodeLine{00025\ }
+\DoxyCodeLine{00026\ \textcolor{preprocessor}{\#ifndef\ RECFAST\_PP\_H}}
+\DoxyCodeLine{00027\ \textcolor{preprocessor}{\#define\ RECFAST\_PP\_H}}
+\DoxyCodeLine{00028\ }
+\DoxyCodeLine{00029\ \textcolor{preprocessor}{\#define\ RECFASTPP\_VERSION\ "{}Recfast++\ v2.2"{}}}
+\DoxyCodeLine{00030\ }
+\DoxyCodeLine{00031\ \textcolor{preprocessor}{\#include\ <stdlib.h>}}
+\DoxyCodeLine{00032\ \textcolor{preprocessor}{\#include\ <iostream>}}
+\DoxyCodeLine{00033\ \textcolor{preprocessor}{\#include\ <vector>}}
+\DoxyCodeLine{00034\ \textcolor{preprocessor}{\#include\ <string>}}
+\DoxyCodeLine{00035\ \textcolor{preprocessor}{\#include\ <sstream>}}
+\DoxyCodeLine{00036\ \textcolor{preprocessor}{\#include\ <iomanip>}}
+\DoxyCodeLine{00037\ }
+\DoxyCodeLine{00038\ \textcolor{comment}{//\#include\ "{}constants.Recfast.h"{}}}
+\DoxyCodeLine{00039\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{constants_8_cosmo_rec_8h}{constants.CosmoRec.h}}"{}}\ \textcolor{comment}{//\ atomic\ and\ physical\ constants\ consistent\ with\ CosmoRec/CosmoSpec}}
+\DoxyCodeLine{00040\ }
+\DoxyCodeLine{00041\ \textcolor{keyword}{using\ namespace\ }std;}
+\DoxyCodeLine{00042\ \textcolor{keyword}{using\ namespace\ }\mbox{\hyperlink{namespace_r_e_c_f_a_s_t__physical__constants}{RECFAST\_physical\_constants}};}
+\DoxyCodeLine{00043\ \textcolor{keyword}{using\ namespace\ }\mbox{\hyperlink{namespace_r_e_c_f_a_s_t__atomic__constants}{RECFAST\_atomic\_constants}};}
+\DoxyCodeLine{00044\ }
+\DoxyCodeLine{00045\ \textcolor{comment}{//====================================================================================================================}}
+\DoxyCodeLine{00046\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{struct_cosmo_pars}{CosmoPars}}}
+\DoxyCodeLine{00047\ \{}
+\DoxyCodeLine{00048\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{struct_cosmo_pars_a167504201dd6d0dc5f45a7e677e47991}{Yp}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Helium\ mass\ fraction}}
+\DoxyCodeLine{00049\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{struct_cosmo_pars_aac11fe4dc9b9ac07daf93461f8269598}{T0}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Temperature\ of\ CMB\ at\ z=0}}
+\DoxyCodeLine{00050\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{struct_cosmo_pars_ae4784005cc5118c313833ae5ce19f747}{Omega\_m}};\ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Omega\ matter}}
+\DoxyCodeLine{00051\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{struct_cosmo_pars_acc591ec0407363b599d498ff51c880b7}{Omega\_b}};\ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Omega\ Baryons}}
+\DoxyCodeLine{00052\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{struct_cosmo_pars_adb569ca58848cf62ef1ef33ed1104547}{Omega\_k}};\ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Omega\ Curvature}}
+\DoxyCodeLine{00053\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{struct_cosmo_pars_a74d754bb79931bb9b968b82559a687ed}{Omega\_L}};\ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Omega\ Lambda}}
+\DoxyCodeLine{00054\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{struct_cosmo_pars_a1bbb00967ba42bc1d78eee70a7f87569}{h100}};\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Hubble\ constant\ in\ units\ of\ 100\ km\ s\string^-\/1\ Mpc\string^-\/1}}
+\DoxyCodeLine{00055\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{struct_cosmo_pars_a8076d76553eab12588d572db32790e0d}{Neff}};\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ effective\ number\ of\ neutrinos}}
+\DoxyCodeLine{00056\ \ \ \ \ }
+\DoxyCodeLine{00057\ \ \ \ \ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00058\ \ \ \ \ \textcolor{comment}{//\ set\ default\ parameters}}
+\DoxyCodeLine{00059\ \ \ \ \ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00060\ \ \ \ \ \mbox{\hyperlink{struct_cosmo_pars_a32bb8ec4708d9063f291649d728257cf}{CosmoPars}}()}
+\DoxyCodeLine{00061\ \ \ \ \ \{}
+\DoxyCodeLine{00062\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_cosmo_pars_a1bbb00967ba42bc1d78eee70a7f87569}{h100}}=0.71;\ \mbox{\hyperlink{struct_cosmo_pars_aac11fe4dc9b9ac07daf93461f8269598}{T0}}=2.726;\ \mbox{\hyperlink{struct_cosmo_pars_a167504201dd6d0dc5f45a7e677e47991}{Yp}}=0.24,\ \mbox{\hyperlink{struct_cosmo_pars_a8076d76553eab12588d572db32790e0d}{Neff}}=3.046;}
+\DoxyCodeLine{00063\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_cosmo_pars_ae4784005cc5118c313833ae5ce19f747}{Omega\_m}}=0.26,\ \mbox{\hyperlink{struct_cosmo_pars_acc591ec0407363b599d498ff51c880b7}{Omega\_b}}=0.044,\ \mbox{\hyperlink{struct_cosmo_pars_a74d754bb79931bb9b968b82559a687ed}{Omega\_L}}=0.0;\ \mbox{\hyperlink{struct_cosmo_pars_adb569ca58848cf62ef1ef33ed1104547}{Omega\_k}}=0.0;}
+\DoxyCodeLine{00064\ \ \ \ \ \}}
+\DoxyCodeLine{00065\ \ \ \ \ }
+\DoxyCodeLine{00066\ \ \ \ \ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00067\ \ \ \ \ \textcolor{comment}{//\ show\ variables}}
+\DoxyCodeLine{00068\ \ \ \ \ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00069\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{struct_cosmo_pars_a8f64173f97fc31bf91f9567fb5f85deb}{create\_sstring}}(std::ostringstream\ \&str,\ \textcolor{keywordtype}{bool}\ show\_dPDE=1)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00070\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00071\ \ \ \ \ \ \ \ \ str\ <<\ setfill(\textcolor{charliteral}{'='})\ <<\ setw(80)\ <<\ \textcolor{stringliteral}{"{}="{}}\ <<\ endl;}
+\DoxyCodeLine{00072\ \ \ \ \ \ \ \ \ str\ <<\ \textcolor{stringliteral}{"{}\ CosmoPars\ ::\ show()"{}}\ <<\ endl;}
+\DoxyCodeLine{00073\ \ \ \ \ \ \ \ \ str\ <<\ setfill(\textcolor{charliteral}{'='})\ <<\ setw(80)\ <<\ \textcolor{stringliteral}{"{}="{}}\ <<\ endl;}
+\DoxyCodeLine{00074\ \ \ \ \ \ \ \ \ str\ <<\ \textcolor{stringliteral}{"{}\ Yp=\ "{}}\ <<\ \mbox{\hyperlink{struct_cosmo_pars_a167504201dd6d0dc5f45a7e677e47991}{Yp}}\ <<\ \textcolor{stringliteral}{"{}\ T0=\ "{}}\ <<\ \mbox{\hyperlink{struct_cosmo_pars_aac11fe4dc9b9ac07daf93461f8269598}{T0}}\ <<\ endl;}
+\DoxyCodeLine{00075\ \ \ \ \ \ \ \ \ str\ <<\ \textcolor{stringliteral}{"{}\ Omega\_m=\ "{}}\ <<\ \mbox{\hyperlink{struct_cosmo_pars_ae4784005cc5118c313833ae5ce19f747}{Omega\_m}}\ \ \ <<\ \textcolor{stringliteral}{"{}\ Omega\_b=\ "{}}\ <<\ \mbox{\hyperlink{struct_cosmo_pars_acc591ec0407363b599d498ff51c880b7}{Omega\_b}}}
+\DoxyCodeLine{00076\ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\ Omega\_L=\ "{}}\ <<\ \mbox{\hyperlink{struct_cosmo_pars_a74d754bb79931bb9b968b82559a687ed}{Omega\_L}}\ \ \ <<\ \textcolor{stringliteral}{"{}\ Omega\_k=\ "{}}\ <<\ \mbox{\hyperlink{struct_cosmo_pars_adb569ca58848cf62ef1ef33ed1104547}{Omega\_k}}}
+\DoxyCodeLine{00077\ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\ Neff=\ "{}}\ <<\ \mbox{\hyperlink{struct_cosmo_pars_a8076d76553eab12588d572db32790e0d}{Neff}}\ <<\ endl;}
+\DoxyCodeLine{00078\ \ \ \ \ \ \ \ \ str\ <<\ \textcolor{stringliteral}{"{}\ Hubble\ constant\ in\ units\ of\ 100\ km\ s\string^-\/1\ Mpc\string^-\/1:\ "{}}\ <<\ \mbox{\hyperlink{struct_cosmo_pars_a1bbb00967ba42bc1d78eee70a7f87569}{h100}}\ <<\ endl;}
+\DoxyCodeLine{00079\ \ \ \ \ \ \ \ \ str\ <<\ endl;}
+\DoxyCodeLine{00080\ \ \ \ \ \}}
+\DoxyCodeLine{00081\ }
+\DoxyCodeLine{00082\ \ \ \ \ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00083\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{struct_cosmo_pars_afff4f50dec36daddfb82b856ba8cc33d}{show}}()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00084\ \textcolor{keyword}{\ \ \ \ }\{\ std::ostringstream\ str;\ \mbox{\hyperlink{struct_cosmo_pars_a8f64173f97fc31bf91f9567fb5f85deb}{create\_sstring}}(str);\ cout\ <<\ str.str()\ <<\ endl;\ \}}
+\DoxyCodeLine{00085\ \};}
+\DoxyCodeLine{00086\ }
+\DoxyCodeLine{00087\ \textcolor{comment}{//====================================================================================================================}}
+\DoxyCodeLine{00088\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{struct_rec_pars}{RecPars}}}
+\DoxyCodeLine{00089\ \{}
+\DoxyCodeLine{00090\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{struct_rec_pars_ac89cde667904edf6c07d1d7b9953d1d8}{verbosity}};\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ level\ of\ messages\ you\ will\ see}}
+\DoxyCodeLine{00091\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{struct_rec_pars_a735a4b1aa1f5f096341250872b8326b4}{npts}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ number\ of\ redshift\ points}}
+\DoxyCodeLine{00092\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{struct_rec_pars_a2467391c430f3141601bb6618b413294}{zstart}},\ \mbox{\hyperlink{struct_rec_pars_a2d8f0702e84e73b23bb31d470b78f91a}{zend}};\ \ \ \ \ \ \ \textcolor{comment}{//\ redshift\ range}}
+\DoxyCodeLine{00093\ \ \ \ \ }
+\DoxyCodeLine{00094\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{struct_rec_pars_acac49db2c2ba55eaaea2947b0bc9bfac}{A2s1s}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Hydrogen\ 2gamma\ rate}}
+\DoxyCodeLine{00095\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{struct_rec_pars_a0485f4876d26e5d60bd07925dcf36566}{F}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Recfast\ fudge\ factor}}
+\DoxyCodeLine{00096\ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{struct_rec_pars_adf53c2f3ed9c32f42ea7017ccd4877df}{include\_CF}};\ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ correction\ function\ switch}}
+\DoxyCodeLine{00097\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{struct_rec_pars_a45eb54fcf282101906358f5f4a6c46fd}{f\_ann}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ annihilation\ cases}}
+\DoxyCodeLine{00098\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{struct_rec_pars_a1bf52131b3277beabaf045bed16827af}{f\_dec}},\ \mbox{\hyperlink{struct_rec_pars_a063828b29c9803ca75cef9f2c5123c37}{Gamma\_dec}};\ \ \ \textcolor{comment}{//\ decay\ cases}}
+\DoxyCodeLine{00099\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{struct_rec_pars_a0d9c688be00de277d50de7de53ed0924}{xinj0}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ injection\ frequency\ for\ estimate\ of\ heating\ efficiency}}
+\DoxyCodeLine{00100\ }
+\DoxyCodeLine{00101\ \ \ \ \ \textcolor{keywordtype}{string}\ \mbox{\hyperlink{struct_rec_pars_a26c1a7244a994b6dabe3644e6f80efa4}{decay\_scenario}};\ \ \ \ \ \textcolor{comment}{//\ "{}standard"{},\ "{}heating"{},\ "{}heating-\/stim"{}\ }}
+\DoxyCodeLine{00102\ \ \ \ \ }
+\DoxyCodeLine{00103\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{struct_rec_pars_a7e8780e653428b10557cb9cb9b2bf66e}{B0}},\ \mbox{\hyperlink{struct_rec_pars_a2ddcb5ab71f5bba4e7790b27f02fb282}{nB}};\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ primordial\ magnetic\ fields}}
+\DoxyCodeLine{00104\ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{struct_rec_pars_abe1e96acb7110690ce976760709e4f56}{turb}},\ \mbox{\hyperlink{struct_rec_pars_a99c6f8f226ccc5f2607ae279e556f392}{ambi}};\ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ add\ turbulent\ decay\ and\ /\ or\ ambipolar\ diffusion}}
+\DoxyCodeLine{00105\ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{struct_rec_pars_a71d4fa251b0e7dfe067f8192949937c3}{KK\_or\_PF\_Lorentz}};\ \ \ \ \ \textcolor{comment}{//\ KK\ or\ PF\ integral\ for\ Lorentz\ force}}
+\DoxyCodeLine{00106\ \ \ \ \ }
+\DoxyCodeLine{00107\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{struct_rec_pars_aedcb9b111d8d8905ae55423ce32fe66e}{aS}},\ \mbox{\hyperlink{struct_rec_pars_a764b09194af54275fe990632fe09197c}{mS}},\ \mbox{\hyperlink{struct_rec_pars_abc9a997100371ee3aa5f7bc0035cc519}{pS}};\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ alp/alp\_r,\ me/me\_r,\ power\ for\ (1+z)\string^p}}
+\DoxyCodeLine{00108\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{struct_rec_pars_a084c7d9d33f4263b3121a1434ee92363}{RM}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ mode}}
+\DoxyCodeLine{00109\ \ \ \ \ }
+\DoxyCodeLine{00110\ \ \ \ \ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00111\ \ \ \ \ \textcolor{comment}{//\ reionization\ parameters}}
+\DoxyCodeLine{00112\ \ \ \ \ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00113\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{struct_rec_pars_a60b22f00298afabd4893156a074f0565}{reion\_model}};\ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ 0:\ none;\ 1:\ Poulin\ et\ al.;\ 2:\ JC}}
+\DoxyCodeLine{00114\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{struct_rec_pars_a3d203a390ef520c4df02bf967111b4ba}{collisions}};\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ 0:\ none;\ 1:\ using\ JPFRM2015\ rates;\ 2:\ Bell\ 1983}}
+\DoxyCodeLine{00115\ }
+\DoxyCodeLine{00116\ \ \ \ \ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00117\ \ \ \ \ \textcolor{comment}{//\ parameters\ that\ are\ set\ internally\ (depending\ on\ runmode)}}
+\DoxyCodeLine{00118\ \ \ \ \ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00119\ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{struct_rec_pars_a9009350558ac8bb86b3ea5fd7f99c660}{do\_separate\_H\_He}};\ \ \ \ \ \textcolor{comment}{//\ boolean\ parameter\ for\ correction\ function\ settings}}
+\DoxyCodeLine{00120\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ 0\ for\ the\ f\_h+f\_he\ [default]}}
+\DoxyCodeLine{00121\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ 1\ for\ the\ new\ individual\ correction\ functions}}
+\DoxyCodeLine{00122\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ for\ variation\ of\ fundamental\ constants\ should\ set\ ==1}}
+\DoxyCodeLine{00123\ }
+\DoxyCodeLine{00124\ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{struct_rec_pars_ac63b20881b1f14eaa8a985e318ee267c}{eval\_ion\_Tr}};\ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ boolean\ parameter\ for\ temperature\ evaluation\ of\ beta\_phot}}
+\DoxyCodeLine{00125\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ 0:\ Photo-\/ionization\ with\ T=Te\ (Recfast\ default,\ incorrect)}}
+\DoxyCodeLine{00126\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ 1:\ T=Tg\ (phys.correct)}}
+\DoxyCodeLine{00127\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ for\ large\ heating\ (e.g.,\ PMF\ and\ Decaying\ particles)\ set\ 1}}
+\DoxyCodeLine{00128\ }
+\DoxyCodeLine{00129\ \ \ \ \ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00130\ \ \ \ \ \textcolor{comment}{//\ set\ default\ parameters}}
+\DoxyCodeLine{00131\ \ \ \ \ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00132\ \ \ \ \ \mbox{\hyperlink{struct_rec_pars_a233bb563e1f2af35021ac577f9c4576d}{RecPars}}()}
+\DoxyCodeLine{00133\ \ \ \ \ \{}
+\DoxyCodeLine{00134\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_rec_pars_ac89cde667904edf6c07d1d7b9953d1d8}{verbosity}}=0;}
+\DoxyCodeLine{00135\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_rec_pars_a735a4b1aa1f5f096341250872b8326b4}{npts}}=10000;\ \mbox{\hyperlink{struct_rec_pars_a2467391c430f3141601bb6618b413294}{zstart}}=2.5e+4;\ \mbox{\hyperlink{struct_rec_pars_a2d8f0702e84e73b23bb31d470b78f91a}{zend}}=0.001;}
+\DoxyCodeLine{00136\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_rec_pars_acac49db2c2ba55eaaea2947b0bc9bfac}{A2s1s}}=8.22458;\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Recfast\ default\ value}}
+\DoxyCodeLine{00137\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_rec_pars_a0485f4876d26e5d60bd07925dcf36566}{F}}=1.14;}
+\DoxyCodeLine{00138\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_rec_pars_adf53c2f3ed9c32f42ea7017ccd4877df}{include\_CF}}=1;}
+\DoxyCodeLine{00139\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_rec_pars_a45eb54fcf282101906358f5f4a6c46fd}{f\_ann}}=0.0;}
+\DoxyCodeLine{00140\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_rec_pars_a1bf52131b3277beabaf045bed16827af}{f\_dec}}=0.0;\ \mbox{\hyperlink{struct_rec_pars_a063828b29c9803ca75cef9f2c5123c37}{Gamma\_dec}}=0.0;\ \mbox{\hyperlink{struct_rec_pars_a0d9c688be00de277d50de7de53ed0924}{xinj0}}=1.0;}
+\DoxyCodeLine{00141\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_rec_pars_a26c1a7244a994b6dabe3644e6f80efa4}{decay\_scenario}}=\textcolor{stringliteral}{"{}standard"{}};}
+\DoxyCodeLine{00142\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_rec_pars_a7e8780e653428b10557cb9cb9b2bf66e}{B0}}=\mbox{\hyperlink{struct_rec_pars_a2ddcb5ab71f5bba4e7790b27f02fb282}{nB}}=0.0;\ \mbox{\hyperlink{struct_rec_pars_abe1e96acb7110690ce976760709e4f56}{turb}}=\mbox{\hyperlink{struct_rec_pars_a99c6f8f226ccc5f2607ae279e556f392}{ambi}}=0;\ \mbox{\hyperlink{struct_rec_pars_a71d4fa251b0e7dfe067f8192949937c3}{KK\_or\_PF\_Lorentz}}=0;}
+\DoxyCodeLine{00143\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_rec_pars_aedcb9b111d8d8905ae55423ce32fe66e}{aS}}=\mbox{\hyperlink{struct_rec_pars_a764b09194af54275fe990632fe09197c}{mS}}=1.0;\ \mbox{\hyperlink{struct_rec_pars_abc9a997100371ee3aa5f7bc0035cc519}{pS}}=0.0;\ \mbox{\hyperlink{struct_rec_pars_a084c7d9d33f4263b3121a1434ee92363}{RM}}=0;}
+\DoxyCodeLine{00144\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_rec_pars_a9009350558ac8bb86b3ea5fd7f99c660}{do\_separate\_H\_He}}=\mbox{\hyperlink{struct_rec_pars_ac63b20881b1f14eaa8a985e318ee267c}{eval\_ion\_Tr}}=0;}
+\DoxyCodeLine{00145\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_rec_pars_a60b22f00298afabd4893156a074f0565}{reion\_model}}=0;}
+\DoxyCodeLine{00146\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_rec_pars_a3d203a390ef520c4df02bf967111b4ba}{collisions}}=0;}
+\DoxyCodeLine{00147\ \ \ \ \ \}}
+\DoxyCodeLine{00148\ \ \ \ \ }
+\DoxyCodeLine{00149\ \ \ \ \ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00150\ \ \ \ \ \textcolor{comment}{//\ show\ variables}}
+\DoxyCodeLine{00151\ \ \ \ \ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00152\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{struct_rec_pars_ab56cdc702f999310890079f0db77d2f6}{create\_sstring}}(std::ostringstream\ \&str,\ \textcolor{keywordtype}{bool}\ show\_dPDE=1)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00153\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00154\ \ \ \ \ \ \ \ \ str\ <<\ setfill(\textcolor{charliteral}{'='})\ <<\ setw(80)\ <<\ \textcolor{stringliteral}{"{}="{}}\ <<\ endl;}
+\DoxyCodeLine{00155\ \ \ \ \ \ \ \ \ str\ <<\ \textcolor{stringliteral}{"{}\ RecPars\ ::\ show()"{}}\ <<\ endl;}
+\DoxyCodeLine{00156\ \ \ \ \ \ \ \ \ str\ <<\ setfill(\textcolor{charliteral}{'='})\ <<\ setw(80)\ <<\ \textcolor{stringliteral}{"{}="{}}\ <<\ endl;}
+\DoxyCodeLine{00157\ \ \ \ \ \ \ \ \ str\ <<\ \textcolor{stringliteral}{"{}\ Recombination\ verbosity\ =\ "{}}\ <<\ \mbox{\hyperlink{struct_rec_pars_ac89cde667904edf6c07d1d7b9953d1d8}{verbosity}}\ <<\ endl;}
+\DoxyCodeLine{00158\ \ \ \ \ \ \ \ \ str\ <<\ \textcolor{stringliteral}{"{}\ zstart\ =\ "{}}\ <<\ \mbox{\hyperlink{struct_rec_pars_a2467391c430f3141601bb6618b413294}{zstart}}\ <<\ \textcolor{stringliteral}{"{}\ zend\ =\ "{}}\ <<\ \mbox{\hyperlink{struct_rec_pars_a2d8f0702e84e73b23bb31d470b78f91a}{zend}}\ <<\ \textcolor{stringliteral}{"{}\ npts=\ "{}}\ <<\ \mbox{\hyperlink{struct_rec_pars_a735a4b1aa1f5f096341250872b8326b4}{npts}}\ <<\ endl;}
+\DoxyCodeLine{00159\ \ \ \ \ \ \ \ \ str\ <<\ \textcolor{stringliteral}{"{}\ Hydrogen\ 2gamma\ rate\ =\ "{}}\ <<\ \mbox{\hyperlink{struct_rec_pars_acac49db2c2ba55eaaea2947b0bc9bfac}{A2s1s}}\ <<\ endl;}
+\DoxyCodeLine{00160\ \ \ \ \ \ \ \ \ str\ <<\ \textcolor{stringliteral}{"{}\ Recfast\ fudge\ F\ =\ "{}}\ <<\ \mbox{\hyperlink{struct_rec_pars_a0485f4876d26e5d60bd07925dcf36566}{F}}\ <<\ endl;}
+\DoxyCodeLine{00161\ \ \ \ \ \ \ \ \ str\ <<\ \textcolor{stringliteral}{"{}\ Include\ correction\ function:\ "{}}\ <<\ \mbox{\hyperlink{struct_rec_pars_adf53c2f3ed9c32f42ea7017ccd4877df}{include\_CF}}\ <<\ endl;}
+\DoxyCodeLine{00162\ \ \ \ \ \ \ \ \ str\ <<\ \textcolor{stringliteral}{"{}\ f\_ann\ =\ "{}}\ <<\ \mbox{\hyperlink{struct_rec_pars_a45eb54fcf282101906358f5f4a6c46fd}{f\_ann}}\ <<\ endl;}
+\DoxyCodeLine{00163\ \ \ \ \ \ \ \ \ str\ <<\ \textcolor{stringliteral}{"{}\ f\_dec\ =\ "{}}\ <<\ \mbox{\hyperlink{struct_rec_pars_a1bf52131b3277beabaf045bed16827af}{f\_dec}}\ <<\ \textcolor{stringliteral}{"{}\ Gamma\_dec\ =\ "{}}\ <<\ \mbox{\hyperlink{struct_rec_pars_a063828b29c9803ca75cef9f2c5123c37}{Gamma\_dec}}\ <<\ \textcolor{stringliteral}{"{}\ xinj0=\ "{}}\ <<\ \mbox{\hyperlink{struct_rec_pars_a0d9c688be00de277d50de7de53ed0924}{xinj0}}\ <<\ endl;}
+\DoxyCodeLine{00164\ \ \ \ \ \ \ \ \ str\ <<\ \textcolor{stringliteral}{"{}\ scenario\ =\ "{}}\ <<\ \mbox{\hyperlink{struct_rec_pars_a26c1a7244a994b6dabe3644e6f80efa4}{decay\_scenario}}\ <<\ endl;}
+\DoxyCodeLine{00165\ \ \ \ \ \ \ \ \ str\ <<\ \textcolor{stringliteral}{"{}\ B0\ =\ "{}}\ <<\ \mbox{\hyperlink{struct_rec_pars_a7e8780e653428b10557cb9cb9b2bf66e}{B0}}\ <<\ \textcolor{stringliteral}{"{}\ nB\ =\ "{}}\ <<\ \mbox{\hyperlink{struct_rec_pars_a2ddcb5ab71f5bba4e7790b27f02fb282}{nB}}\ <<\ endl;}
+\DoxyCodeLine{00166\ \ \ \ \ \ \ \ \ str\ <<\ \textcolor{stringliteral}{"{}\ turb\ =\ "{}}\ <<\ \mbox{\hyperlink{struct_rec_pars_abe1e96acb7110690ce976760709e4f56}{turb}}\ <<\ \textcolor{stringliteral}{"{}\ ambi\ =\ "{}}\ <<\ \mbox{\hyperlink{struct_rec_pars_a99c6f8f226ccc5f2607ae279e556f392}{ambi}}\ <<\ endl;}
+\DoxyCodeLine{00167\ \ \ \ \ \ \ \ \ str\ <<\ \textcolor{stringliteral}{"{}\ KK\_or\_PF\_Lorentz\ =\ "{}}\ <<\ \mbox{\hyperlink{struct_rec_pars_a71d4fa251b0e7dfe067f8192949937c3}{KK\_or\_PF\_Lorentz}}\ <<\ endl;}
+\DoxyCodeLine{00168\ \ \ \ \ \ \ \ \ str\ <<\ \textcolor{stringliteral}{"{}\ alp/alp\_r\ =\ "{}}\ <<\ \mbox{\hyperlink{struct_rec_pars_aedcb9b111d8d8905ae55423ce32fe66e}{aS}}\ <<\ \textcolor{stringliteral}{"{}\ me/me\_r\ =\ "{}}\ <<\ \mbox{\hyperlink{struct_rec_pars_a764b09194af54275fe990632fe09197c}{mS}}\ <<\ \textcolor{stringliteral}{"{}\ power\ for\ (1+z)\string^p\ =\ "{}}\ <<\ \mbox{\hyperlink{struct_rec_pars_abc9a997100371ee3aa5f7bc0035cc519}{pS}}\ <<\ endl;}
+\DoxyCodeLine{00169\ \ \ \ \ \ \ \ \ str\ <<\ \textcolor{stringliteral}{"{}\ mode\ for\ variation\ of\ constants:\ "{}}\ <<\ \mbox{\hyperlink{struct_rec_pars_a084c7d9d33f4263b3121a1434ee92363}{RM}}\ <<\ endl;}
+\DoxyCodeLine{00170\ \ \ \ \ \ \ \ \ str\ <<\ \textcolor{stringliteral}{"{}\ do\ separate\ H\ and\ He\ correction\ function:\ "{}}\ <<\ \mbox{\hyperlink{struct_rec_pars_a9009350558ac8bb86b3ea5fd7f99c660}{do\_separate\_H\_He}}\ <<\ endl;}
+\DoxyCodeLine{00171\ \ \ \ \ \ \ \ \ str\ <<\ \textcolor{stringliteral}{"{}\ evaluate\ beta(T=Tr):\ "{}}\ <<\ \mbox{\hyperlink{struct_rec_pars_ac63b20881b1f14eaa8a985e318ee267c}{eval\_ion\_Tr}}\ <<\ endl;}
+\DoxyCodeLine{00172\ \ \ \ \ \ \ \ \ str\ <<\ \textcolor{stringliteral}{"{}\ reion\_model=\ "{}}\ <<\ \mbox{\hyperlink{struct_rec_pars_a60b22f00298afabd4893156a074f0565}{reion\_model}}\ <<\ \textcolor{stringliteral}{"{}\ collisions\ =\ "{}}\ <<\ \mbox{\hyperlink{struct_rec_pars_a3d203a390ef520c4df02bf967111b4ba}{collisions}}\ <<\ endl;}
+\DoxyCodeLine{00173\ \ \ \ \ \ \ \ \ str\ <<\ endl;}
+\DoxyCodeLine{00174\ \ \ \ \ \}}
+\DoxyCodeLine{00175\ }
+\DoxyCodeLine{00176\ \ \ \ \ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00177\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{struct_rec_pars_ad085b0cb2dcef806dd10b3c76357d4a9}{show}}()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00178\ \textcolor{keyword}{\ \ \ \ }\{\ std::ostringstream\ str;\ \mbox{\hyperlink{struct_rec_pars_ab56cdc702f999310890079f0db77d2f6}{create\_sstring}}(str);\ cout\ <<\ str.str()\ <<\ endl;\ \}}
+\DoxyCodeLine{00179\ \};}
+\DoxyCodeLine{00180\ }
+\DoxyCodeLine{00181\ \textcolor{comment}{//====================================================================================================================}}
+\DoxyCodeLine{00182\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{struct_r_f_solution}{RFSolution}}}
+\DoxyCodeLine{00183\ \{}
+\DoxyCodeLine{00184\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{struct_r_f_solution_aaf876ccd7be95a24d88dbc2bdde82c9a}{nz}};}
+\DoxyCodeLine{00185\ \ \ \ \ vector<double>\ \mbox{\hyperlink{struct_r_f_solution_a57cdf4eff22d5cbff8dcdf17baae0a74}{za}};}
+\DoxyCodeLine{00186\ \ \ \ \ vector<double>\ \mbox{\hyperlink{struct_r_f_solution_aaf0f3c65de569b8d1cc79168999d5340}{XHI}},\ \mbox{\hyperlink{struct_r_f_solution_ac25b036751390c880c91c1099a95cacf}{XHII}},\ \mbox{\hyperlink{struct_r_f_solution_a98be5d9ed470cb728586637923d71f35}{dXHI}},\ \mbox{\hyperlink{struct_r_f_solution_a9f370b50decac20f3e71bb4e310101b8}{dXHII}};}
+\DoxyCodeLine{00187\ \ \ \ \ vector<double>\ \mbox{\hyperlink{struct_r_f_solution_ac04488e35d0d3238389f755734a640ad}{XHeI}},\ \mbox{\hyperlink{struct_r_f_solution_a83b0a2df0272ba81f89891f6cfa81146}{XHeII}},\ \mbox{\hyperlink{struct_r_f_solution_aadc0375de25243eacf81df43dd9377af}{XHeIII}},\ \mbox{\hyperlink{struct_r_f_solution_aef57d7407156aba785af27837d41cbd1}{dXHeI}},\ \mbox{\hyperlink{struct_r_f_solution_a8beea5c9e2777012cfa6009de59cae67}{dXHeII}},\ \mbox{\hyperlink{struct_r_f_solution_af1188d5b520c7a95845f6a200fd60119}{dXHeIII}};}
+\DoxyCodeLine{00188\ \ \ \ \ vector<double>\ \mbox{\hyperlink{struct_r_f_solution_a54521c23b04b34b02f97c9bcd75f45ff}{Xe}},\ \mbox{\hyperlink{struct_r_f_solution_ae0be50e78817f041fa1d063e8ffcb29d}{TM}},\ \mbox{\hyperlink{struct_r_f_solution_a4121e1ce05f321c0016f4da50b4012ec}{dXe}},\ \mbox{\hyperlink{struct_r_f_solution_a834a649b3906088f5dcf8dce61006328}{dTM}};}
+\DoxyCodeLine{00189\ \ \ \ \ }
+\DoxyCodeLine{00190\ \ \ \ \ \mbox{\hyperlink{struct_r_f_solution_a873611490fb16d94019a74148bcb7251}{RFSolution}}()\{\ \mbox{\hyperlink{struct_r_f_solution_a196705ba305402c878b52495bc93a104}{clear}}();\ \}}
+\DoxyCodeLine{00191\ \ \ \ \ }
+\DoxyCodeLine{00192\ \ \ \ \ \mbox{\hyperlink{struct_r_f_solution_a4b2a9104dce6529849e416ecd000a227}{RFSolution}}(\textcolor{keywordtype}{int}\ nzv)\{\ \mbox{\hyperlink{struct_r_f_solution_a0dbf8a69f0c100fd6e4233d1dbff1405}{init}}(nzv);\ \}}
+\DoxyCodeLine{00193\ \ \ \ \ }
+\DoxyCodeLine{00194\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{struct_r_f_solution_a0dbf8a69f0c100fd6e4233d1dbff1405}{init}}(\textcolor{keywordtype}{int}\ nzv)}
+\DoxyCodeLine{00195\ \ \ \ \ \{}
+\DoxyCodeLine{00196\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_r_f_solution_aaf876ccd7be95a24d88dbc2bdde82c9a}{nz}}=nzv;}
+\DoxyCodeLine{00197\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_r_f_solution_a57cdf4eff22d5cbff8dcdf17baae0a74}{za}}.resize(\mbox{\hyperlink{struct_r_f_solution_aaf876ccd7be95a24d88dbc2bdde82c9a}{nz}});}
+\DoxyCodeLine{00198\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_r_f_solution_aaf0f3c65de569b8d1cc79168999d5340}{XHI}}.resize(\mbox{\hyperlink{struct_r_f_solution_aaf876ccd7be95a24d88dbc2bdde82c9a}{nz}});\ \mbox{\hyperlink{struct_r_f_solution_ac25b036751390c880c91c1099a95cacf}{XHII}}.resize(\mbox{\hyperlink{struct_r_f_solution_aaf876ccd7be95a24d88dbc2bdde82c9a}{nz}});\ \mbox{\hyperlink{struct_r_f_solution_a98be5d9ed470cb728586637923d71f35}{dXHI}}.resize(\mbox{\hyperlink{struct_r_f_solution_aaf876ccd7be95a24d88dbc2bdde82c9a}{nz}});\ \mbox{\hyperlink{struct_r_f_solution_a9f370b50decac20f3e71bb4e310101b8}{dXHII}}.resize(\mbox{\hyperlink{struct_r_f_solution_aaf876ccd7be95a24d88dbc2bdde82c9a}{nz}});}
+\DoxyCodeLine{00199\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_r_f_solution_ac04488e35d0d3238389f755734a640ad}{XHeI}}.resize(\mbox{\hyperlink{struct_r_f_solution_aaf876ccd7be95a24d88dbc2bdde82c9a}{nz}});\ \mbox{\hyperlink{struct_r_f_solution_a83b0a2df0272ba81f89891f6cfa81146}{XHeII}}.resize(\mbox{\hyperlink{struct_r_f_solution_aaf876ccd7be95a24d88dbc2bdde82c9a}{nz}});\ \mbox{\hyperlink{struct_r_f_solution_aadc0375de25243eacf81df43dd9377af}{XHeIII}}.resize(\mbox{\hyperlink{struct_r_f_solution_aaf876ccd7be95a24d88dbc2bdde82c9a}{nz}});}
+\DoxyCodeLine{00200\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_r_f_solution_aef57d7407156aba785af27837d41cbd1}{dXHeI}}.resize(\mbox{\hyperlink{struct_r_f_solution_aaf876ccd7be95a24d88dbc2bdde82c9a}{nz}});\ \mbox{\hyperlink{struct_r_f_solution_a8beea5c9e2777012cfa6009de59cae67}{dXHeII}}.resize(\mbox{\hyperlink{struct_r_f_solution_aaf876ccd7be95a24d88dbc2bdde82c9a}{nz}});\ \mbox{\hyperlink{struct_r_f_solution_af1188d5b520c7a95845f6a200fd60119}{dXHeIII}}.resize(\mbox{\hyperlink{struct_r_f_solution_aaf876ccd7be95a24d88dbc2bdde82c9a}{nz}});}
+\DoxyCodeLine{00201\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_r_f_solution_a54521c23b04b34b02f97c9bcd75f45ff}{Xe}}.resize(\mbox{\hyperlink{struct_r_f_solution_aaf876ccd7be95a24d88dbc2bdde82c9a}{nz}});\ \mbox{\hyperlink{struct_r_f_solution_ae0be50e78817f041fa1d063e8ffcb29d}{TM}}.resize(\mbox{\hyperlink{struct_r_f_solution_aaf876ccd7be95a24d88dbc2bdde82c9a}{nz}});\ \mbox{\hyperlink{struct_r_f_solution_a4121e1ce05f321c0016f4da50b4012ec}{dXe}}.resize(\mbox{\hyperlink{struct_r_f_solution_aaf876ccd7be95a24d88dbc2bdde82c9a}{nz}});\ \mbox{\hyperlink{struct_r_f_solution_a834a649b3906088f5dcf8dce61006328}{dTM}}.resize(\mbox{\hyperlink{struct_r_f_solution_aaf876ccd7be95a24d88dbc2bdde82c9a}{nz}});}
+\DoxyCodeLine{00202\ \ \ \ \ \}}
+\DoxyCodeLine{00203\ }
+\DoxyCodeLine{00204\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{struct_r_f_solution_a196705ba305402c878b52495bc93a104}{clear}}()}
+\DoxyCodeLine{00205\ \ \ \ \ \{}
+\DoxyCodeLine{00206\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_r_f_solution_aaf876ccd7be95a24d88dbc2bdde82c9a}{nz}}=0;}
+\DoxyCodeLine{00207\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_r_f_solution_a57cdf4eff22d5cbff8dcdf17baae0a74}{za}}.clear();}
+\DoxyCodeLine{00208\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_r_f_solution_aaf0f3c65de569b8d1cc79168999d5340}{XHI}}.clear();\ \mbox{\hyperlink{struct_r_f_solution_ac25b036751390c880c91c1099a95cacf}{XHII}}.clear();\ \mbox{\hyperlink{struct_r_f_solution_a98be5d9ed470cb728586637923d71f35}{dXHI}}.clear();\ \mbox{\hyperlink{struct_r_f_solution_a9f370b50decac20f3e71bb4e310101b8}{dXHII}}.clear();}
+\DoxyCodeLine{00209\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_r_f_solution_ac04488e35d0d3238389f755734a640ad}{XHeI}}.clear();\ \mbox{\hyperlink{struct_r_f_solution_a83b0a2df0272ba81f89891f6cfa81146}{XHeII}}.clear();\ \mbox{\hyperlink{struct_r_f_solution_aadc0375de25243eacf81df43dd9377af}{XHeIII}}.clear();}
+\DoxyCodeLine{00210\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_r_f_solution_aef57d7407156aba785af27837d41cbd1}{dXHeI}}.clear();\ \mbox{\hyperlink{struct_r_f_solution_a8beea5c9e2777012cfa6009de59cae67}{dXHeII}}.clear();\ \mbox{\hyperlink{struct_r_f_solution_af1188d5b520c7a95845f6a200fd60119}{dXHeIII}}.clear();}
+\DoxyCodeLine{00211\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_r_f_solution_a54521c23b04b34b02f97c9bcd75f45ff}{Xe}}.clear();\ \mbox{\hyperlink{struct_r_f_solution_ae0be50e78817f041fa1d063e8ffcb29d}{TM}}.clear();\ \mbox{\hyperlink{struct_r_f_solution_a4121e1ce05f321c0016f4da50b4012ec}{dXe}}.clear();\ \mbox{\hyperlink{struct_r_f_solution_a834a649b3906088f5dcf8dce61006328}{dTM}}.clear();}
+\DoxyCodeLine{00212\ \ \ \ \ \}}
+\DoxyCodeLine{00213\ \ \ \ \ }
+\DoxyCodeLine{00214\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{struct_r_f_solution_af403713f10b9502944e42060228873cb}{Get\_nz}}()\{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{struct_r_f_solution_aaf876ccd7be95a24d88dbc2bdde82c9a}{nz}};\ \}}
+\DoxyCodeLine{00215\ \};}
+\DoxyCodeLine{00216\ }
+\DoxyCodeLine{00217\ \textcolor{comment}{//====================================================================================================================}}
+\DoxyCodeLine{00218\ \textcolor{comment}{//\ simple\ error\ message}}
+\DoxyCodeLine{00219\ \textcolor{comment}{//====================================================================================================================}}
+\DoxyCodeLine{00220\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{_recfast_09_09_8h_a39ce2a0107f5c62730d63310e646223c}{throw\_error\_RF}}(\textcolor{keywordtype}{string}\ funcname,\ \textcolor{keywordtype}{string}\ message,\ \textcolor{keywordtype}{int}\ k);}
+\DoxyCodeLine{00221\ }
+\DoxyCodeLine{00222\ \textcolor{comment}{//====================================================================================================================}}
+\DoxyCodeLine{00223\ \textcolor{comment}{//\ compute\ ionization\ history\ like\ in\ Recfast-\/module}}
+\DoxyCodeLine{00224\ \textcolor{comment}{//====================================================================================================================}}
+\DoxyCodeLine{00225\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{_recfast_09_09_8h_a1d51af324d2401ff8241829e58181ea0}{Xe\_frac}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{struct_cosmo_pars}{CosmoPars}}\ \&Cosmo,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{struct_rec_pars}{RecPars}}\ \&Rec,\ \mbox{\hyperlink{struct_r_f_solution}{RFSolution}}\ \&RFSol);}
+\DoxyCodeLine{00226\ }
+\DoxyCodeLine{00227\ \textcolor{comment}{//====================================================================================================================}}
+\DoxyCodeLine{00228\ \textcolor{comment}{//\ to\ start\ computation\ with\ a\ given\ initial\ solution\ at\ low\ z.\ RFSol\ should\ contains\ the}}
+\DoxyCodeLine{00229\ \textcolor{comment}{//\ points\ at\ which\ the\ solution\ should\ be\ obtained\ and\ the\ initial\ values\ and\ derivatives}}
+\DoxyCodeLine{00230\ \textcolor{comment}{//====================================================================================================================}}
+\DoxyCodeLine{00231\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{_recfast_09_09_8h_a51f89a9233b85bc9bdecae3dbab60c2e}{Xe\_frac\_rescaled}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{struct_cosmo_pars}{CosmoPars}}\ \&Cosmo,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{struct_rec_pars}{RecPars}}\ \&Rec,\ \mbox{\hyperlink{struct_r_f_solution}{RFSolution}}\ \&RFSol);}
+\DoxyCodeLine{00232\ }
+\DoxyCodeLine{00233\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00234\ \textcolor{comment}{//====================================================================================================================}}
+\DoxyCodeLine{00235\ \textcolor{comment}{//====================================================================================================================}}
+
+\end{DoxyCode}

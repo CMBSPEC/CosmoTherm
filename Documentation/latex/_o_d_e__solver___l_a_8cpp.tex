@@ -1,0 +1,47 @@
+\doxysection{Tools/\+ODE\+\_\+\+PDE\+\_\+\+Solver/\+ODE\+\_\+solver\+\_\+\+LA.cpp File Reference}
+\hypertarget{_o_d_e__solver___l_a_8cpp}{}\label{_o_d_e__solver___l_a_8cpp}\index{Tools/ODE\_PDE\_Solver/ODE\_solver\_LA.cpp@{Tools/ODE\_PDE\_Solver/ODE\_solver\_LA.cpp}}
+{\ttfamily \#include $<$cstdlib$>$}\newline
+{\ttfamily \#include $<$cmath$>$}\newline
+{\ttfamily \#include $<$iostream$>$}\newline
+{\ttfamily \#include $<$vector$>$}\newline
+{\ttfamily \#include "{}ODE\+\_\+solver\+\_\+\+LA.\+h"{}}\newline
+{\ttfamily \#include $<$gsl/gsl\+\_\+linalg.\+h$>$}\newline
+{\ttfamily \#include "{}routines.\+h"{}}\newline
+\doxysubsubsection*{Namespaces}
+\begin{DoxyCompactItemize}
+\item 
+namespace \mbox{\hyperlink{namespace_o_d_e__solver___l_a}{ODE\+\_\+solver\+\_\+\+LA}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+double \mbox{\hyperlink{namespace_o_d_e__solver___l_a_a9bdf9814012bfca96b41019c83a40523}{ODE\+\_\+solver\+\_\+\+LA\+::dot}} (const vector$<$ double $>$ \&a, const vector$<$ double $>$ \&b)
+\item 
+double \mbox{\hyperlink{namespace_o_d_e__solver___l_a_a3c5304b3b0a176a86ba757e5c70da32e}{ODE\+\_\+solver\+\_\+\+LA\+::norm}} (const vector$<$ double $>$ \&a)
+\item 
+void \mbox{\hyperlink{namespace_o_d_e__solver___l_a_af2e32e81e8f76f2a7fe52005a14d7fc7}{ODE\+\_\+solver\+\_\+\+LA\+::\+A\+\_\+times\+\_\+b\+\_\+is\+\_\+c}} (const \mbox{\hyperlink{struct_o_d_e__solver___l_a_1_1_o_d_e__solver__matrix}{ODE\+\_\+solver\+\_\+matrix}} \&Jac, const vector$<$ double $>$ \&b, vector$<$ double $>$ \&c)
+\item 
+void \mbox{\hyperlink{namespace_o_d_e__solver___l_a_a5e475ec5fa48e90474eebd9b3a2ae2cb}{ODE\+\_\+solver\+\_\+\+LA\+::\+Get\+\_\+inverse\+\_\+diags}} (const \mbox{\hyperlink{struct_o_d_e__solver___l_a_1_1_o_d_e__solver__matrix}{ODE\+\_\+solver\+\_\+matrix}} \&Jac, vector$<$ double $>$ \&d)
+\item 
+int \mbox{\hyperlink{namespace_o_d_e__solver___l_a_a0f6bdcd6371f3145880e1028a3e83876}{ODE\+\_\+solver\+\_\+\+LA\+::\+Bi\+CGSTAB\+\_\+\+JC}} (const \mbox{\hyperlink{struct_o_d_e__solver___l_a_1_1_o_d_e__solver__matrix}{ODE\+\_\+solver\+\_\+matrix}} \&Jac, const vector$<$ double $>$ \&b, vector$<$ double $>$ \&x, int \&max\+\_\+iter, double \&tol)
+\item 
+int \mbox{\hyperlink{namespace_o_d_e__solver___l_a_afe015c73b66018844e77cb3389e471ba}{ODE\+\_\+solver\+\_\+\+LA\+::check\+\_\+convergence}} (double \&resid, int neq, double tol, vector$<$ double $>$ \&x, vector$<$ double $>$ \&xi)
+\item 
+int \mbox{\hyperlink{namespace_o_d_e__solver___l_a_a6e7155922309dfea46cab0646bca8b6b}{ODE\+\_\+solver\+\_\+\+LA\+::\+Bi\+CGSTAB\+\_\+\+JC\+\_\+\+II}} (const \mbox{\hyperlink{struct_o_d_e__solver___l_a_1_1_o_d_e__solver__matrix}{ODE\+\_\+solver\+\_\+matrix}} \&Jac, const vector$<$ double $>$ \&b, vector$<$ double $>$ \&x, int \&max\+\_\+iter, double \&tol)
+\item 
+int \mbox{\hyperlink{namespace_o_d_e__solver___l_a_a0be123ecd1804055e4d313e21b4fdb8d}{ODE\+\_\+solver\+\_\+\+LA\+::\+Bi\+CGSTAB\+\_\+\+JC\+\_\+\+III}} (const \mbox{\hyperlink{struct_o_d_e__solver___l_a_1_1_o_d_e__solver__matrix}{ODE\+\_\+solver\+\_\+matrix}} \&Jac, const vector$<$ double $>$ \&b, vector$<$ double $>$ \&x, int \&max\+\_\+iter, double \&tol)
+\item 
+int \mbox{\hyperlink{namespace_o_d_e__solver___l_a_a71401abb7825d394507326214cdebdc0}{ODE\+\_\+solver\+\_\+\+LA\+::\+ODE\+\_\+\+Solver\+\_\+\+Solve\+\_\+\+LA\+\_\+system}} (\mbox{\hyperlink{struct_o_d_e__solver___l_a_1_1_o_d_e__solver__matrix}{ODE\+\_\+solver\+\_\+matrix}} \&Jac, vector$<$ double $>$ \&b, vector$<$ double $>$ \&x, double tol, int verbose)
+\item 
+int \mbox{\hyperlink{namespace_o_d_e__solver___l_a_af4f21249c5d2f997abaf3ec7f8dd4b63}{ODE\+\_\+solver\+\_\+\+LA\+::\+ODE\+\_\+\+Solver\+\_\+\+Solve\+\_\+\+LA\+\_\+system\+\_\+\+Gaussian}} (\mbox{\hyperlink{struct_o_d_e__solver___l_a_1_1_o_d_e__solver__matrix}{ODE\+\_\+solver\+\_\+matrix}} \&M, vector$<$ double $>$ \&b, vector$<$ double $>$ \&x, int verbose)
+\item 
+int \mbox{\hyperlink{namespace_o_d_e__solver___l_a_a9bf1b4b39a6963770cbc28812867bc80}{ODE\+\_\+solver\+\_\+\+LA\+::\+ODE\+\_\+\+Solver\+\_\+\+Solve\+\_\+\+LA\+\_\+system\+\_\+\+GSL}} (\mbox{\hyperlink{struct_o_d_e__solver___l_a_1_1_o_d_e__solver__matrix}{ODE\+\_\+solver\+\_\+matrix}} \&M, vector$<$ double $>$ \&bi, vector$<$ double $>$ \&x, int verbose)
+\item 
+void \mbox{\hyperlink{namespace_o_d_e__solver___l_a_a8e70bd0a4c07590ebf8b0bb7d48f3da8}{ODE\+\_\+solver\+\_\+\+LA\+::eliminate\+\_\+n\+\_\+lower\+\_\+plus\+\_\+phot}} (int nlow, double fac\+\_\+el, int i\+\_\+gamma, int col, int npxi, int n\+\_\+elim, vector$<$ int $>$ \&elim\+\_\+ind, vector$<$ double $>$ \&A, vector$<$ double $>$ \&bi)
+\item 
+void \mbox{\hyperlink{namespace_o_d_e__solver___l_a_a93abb1694c2e377b07a08f8970a34be8}{ODE\+\_\+solver\+\_\+\+LA\+::eliminate\+\_\+n\+\_\+lower}} (int nlow, double fac\+\_\+el, int col, int npxi, int n\+\_\+elim, vector$<$ int $>$ \&elim\+\_\+ind, vector$<$ double $>$ \&A, vector$<$ double $>$ \&bi)
+\item 
+void \mbox{\hyperlink{namespace_o_d_e__solver___l_a_a9128b22816f1f882711c33986eff45dc}{ODE\+\_\+solver\+\_\+\+LA\+::eliminate\+\_\+n\+\_\+lower\+\_\+plus\+\_\+pol}} (int nlow, double fac\+\_\+el, int i\+\_\+gamma\+\_\+P, int col, int npxi, int n\+\_\+elim, vector$<$ int $>$ \&elim\+\_\+ind, vector$<$ double $>$ \&A, vector$<$ double $>$ \&bi)
+\item 
+int \mbox{\hyperlink{namespace_o_d_e__solver___l_a_a62fea7c91ecdc67f065bd5f225792475}{ODE\+\_\+solver\+\_\+\+LA\+::\+ODE\+\_\+\+Solver\+\_\+\+Solve\+\_\+\+LA\+\_\+system\+\_\+\+Anisotropies}} (\mbox{\hyperlink{struct_o_d_e__solver___l_a_1_1_o_d_e__solver__matrix}{ODE\+\_\+solver\+\_\+matrix}} \&M, vector$<$ double $>$ \&bi, vector$<$ double $>$ \&x, int n\+\_\+\+Nu, int verbose)
+\end{DoxyCompactItemize}

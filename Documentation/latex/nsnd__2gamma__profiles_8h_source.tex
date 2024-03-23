@@ -1,0 +1,78 @@
+\doxysection{nsnd\+\_\+2gamma\+\_\+profiles.\+h}
+\hypertarget{nsnd__2gamma__profiles_8h_source}{}\label{nsnd__2gamma__profiles_8h_source}\index{Tools/Line\_profiles/nsnd\_2gamma\_profiles.h@{Tools/Line\_profiles/nsnd\_2gamma\_profiles.h}}
+\mbox{\hyperlink{nsnd__2gamma__profiles_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//\ Author\ Jens\ Chluba\ Sept/Oct\ 2010}}
+\DoxyCodeLine{00003\ \textcolor{comment}{//\ purpose:\ compute\ the\ first\ few\ two-\/photon-\/profiles}}
+\DoxyCodeLine{00004\ \textcolor{comment}{//\ last\ modification:\ July\ 2014}}
+\DoxyCodeLine{00005\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00006\ \textcolor{comment}{//\ 23rd\ Jul,\ 2014:\ 2s-\/1s\ profile\ changed\ to\ have\ normalization\ set\ by\ external\ const\_HI\_A2s\_1s}}
+\DoxyCodeLine{00007\ \textcolor{comment}{//\ 18th\ Aug,\ 2012:\ Mnr\ is\ now\ saved\ to\ disc\ after\ first\ setup.\ After\ that\ it\ is\ only\ loaded.}}
+\DoxyCodeLine{00008\ \textcolor{comment}{//\ 17th\ Aug,\ 2012:\ fixed\ bug\ for\ Rnd-\/>np\ matrix\ element\ +\ 3d1s\ profile.}}
+\DoxyCodeLine{00009\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ changed\ spline-\/setup\ for\ non-\/resonant\ part\ to\ xmin\ -\/\ 0.5;}}
+\DoxyCodeLine{00010\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ symmetry\ is\ used\ for\ x>0.5}}
+\DoxyCodeLine{00011\ }
+\DoxyCodeLine{00012\ \textcolor{preprocessor}{\#ifndef\ NSND\_2GAMMA\_PROFILES\_H}}
+\DoxyCodeLine{00013\ \textcolor{preprocessor}{\#define\ NSND\_2GAMMA\_PROFILES\_H}}
+\DoxyCodeLine{00014\ }
+\DoxyCodeLine{00015\ \textcolor{preprocessor}{\#include\ <string>}}
+\DoxyCodeLine{00016\ }
+\DoxyCodeLine{00017\ \textcolor{keyword}{namespace\ }\mbox{\hyperlink{namespacensnd__2gamma__profiles}{nsnd\_2gamma\_profiles}}\ }
+\DoxyCodeLine{00018\ \{}
+\DoxyCodeLine{00019\ \ \ \ \ \textcolor{comment}{//==================================================}}
+\DoxyCodeLine{00020\ \ \ \ \ \textcolor{comment}{//\ set\ verbosity\ level}}
+\DoxyCodeLine{00021\ \ \ \ \ \textcolor{comment}{//==================================================}}
+\DoxyCodeLine{00022\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{namespacensnd__2gamma__profiles_a852958dfacbfa01518484604eda9eb81}{set\_verbosity\_2gamma}}(\textcolor{keywordtype}{int}\ v);}
+\DoxyCodeLine{00023\ \ \ \ \ }
+\DoxyCodeLine{00024\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{namespacensnd__2gamma__profiles_a60f5ac640830615169b31b86be0c2b93}{test\_nsnd\_2gamma\_stuff}}();\ \ }
+\DoxyCodeLine{00025\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{namespacensnd__2gamma__profiles_a64030c2bd9f869321588d4e5f197e080}{init\_nsnd\_2gamma\_profiles}}();}
+\DoxyCodeLine{00026\ }
+\DoxyCodeLine{00027\ \ \ \ \ \textcolor{comment}{//==================================================}}
+\DoxyCodeLine{00028\ \ \ \ \ \textcolor{comment}{//\ ns-\/1s\ \&\ nd-\/1s\ two-\/photon\ profile\ functions}}
+\DoxyCodeLine{00029\ \ \ \ \ \textcolor{comment}{//==================================================}}
+\DoxyCodeLine{00030\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespacensnd__2gamma__profiles_a0da38fea1b951b5e98ea4851f3155f78}{sigma\_ns\_1s\_2gamma}}(\textcolor{keywordtype}{int}\ n,\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}});}
+\DoxyCodeLine{00031\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespacensnd__2gamma__profiles_ae5ab7f57658dc4d0075261c96fad35b4}{sigma\_nd\_1s\_2gamma}}(\textcolor{keywordtype}{int}\ n,\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}});}
+\DoxyCodeLine{00032\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespacensnd__2gamma__profiles_a0999c1b6dda40f4754d4d825e9cf4cab}{sigma\_ns\_1s\_2gamma\_ratio}}(\textcolor{keywordtype}{int}\ n,\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}});}
+\DoxyCodeLine{00033\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespacensnd__2gamma__profiles_a01260df21742e4c02a0b0a5d94b137c6}{sigma\_nd\_1s\_2gamma\_ratio}}(\textcolor{keywordtype}{int}\ n,\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}});}
+\DoxyCodeLine{00034\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{namespacensnd__2gamma__profiles_a190719a454d6225b9d050921c69af7b4}{dump\_ns\_1s\_2gamma\_profile}}(\textcolor{keywordtype}{int}\ n,\ \textcolor{keywordtype}{string}\ fname);}
+\DoxyCodeLine{00035\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{namespacensnd__2gamma__profiles_a303a0d44d2437cd25ded26c3cbdef486}{dump\_nd\_1s\_2gamma\_profile}}(\textcolor{keywordtype}{int}\ n,\ \textcolor{keywordtype}{string}\ fname);}
+\DoxyCodeLine{00036\ }
+\DoxyCodeLine{00037\ \ \ \ \ \textcolor{comment}{//==================================================}}
+\DoxyCodeLine{00038\ \ \ \ \ \textcolor{comment}{//\ 2s-\/1s\ two-\/photon\ profile\ functions}}
+\DoxyCodeLine{00039\ \ \ \ \ \textcolor{comment}{//==================================================}}
+\DoxyCodeLine{00040\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespacensnd__2gamma__profiles_afa37870b80e54e91996ec13920d43c7c}{sigma\_2s\_1s\_non\_res}}(\textcolor{keywordtype}{double}\ \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}});}
+\DoxyCodeLine{00041\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespacensnd__2gamma__profiles_afc9c55c73a60f296a238b66244f99f21}{sigma\_2s\_1s\_2gamma}}(\textcolor{keywordtype}{double}\ \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}});}
+\DoxyCodeLine{00042\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{namespacensnd__2gamma__profiles_a97e4c111fb9539678bfe4979e114eb9c}{dump\_2s\_1s\_2gamma\_profile}}(\textcolor{keywordtype}{string}\ fname);}
+\DoxyCodeLine{00043\ \ \ \ \ }
+\DoxyCodeLine{00044\ \ \ \ \ \textcolor{comment}{//==================================================}}
+\DoxyCodeLine{00045\ \ \ \ \ \textcolor{comment}{//\ 3s-\/1s\ two-\/photon\ profile\ functions}}
+\DoxyCodeLine{00046\ \ \ \ \ \textcolor{comment}{//==================================================}}
+\DoxyCodeLine{00047\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespacensnd__2gamma__profiles_ac940948b1be9a4b024d01c8b8a47ba6c}{sigma\_3s\_1s\_non\_res}}(\textcolor{keywordtype}{double}\ \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}});}
+\DoxyCodeLine{00048\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespacensnd__2gamma__profiles_ac0f60b63dc0619d4738add85ad00c681}{sigma\_3s\_1s\_res}}(\textcolor{keywordtype}{double}\ \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}});}
+\DoxyCodeLine{00049\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespacensnd__2gamma__profiles_ac0f60b63dc0619d4738add85ad00c681}{sigma\_3s\_1s\_res}}(\textcolor{keywordtype}{double}\ \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}},\ \textcolor{keywordtype}{int}\ choice);\ \ \ }
+\DoxyCodeLine{00050\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespacensnd__2gamma__profiles_a15b87b3b5761066d85055e5fc3c65f09}{sigma\_3s\_1s\_poles}}(\textcolor{keywordtype}{double}\ \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}});}
+\DoxyCodeLine{00051\ \ \ \ \ \textcolor{comment}{//}}
+\DoxyCodeLine{00052\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespacensnd__2gamma__profiles_a8cb7549d1289d742df2f834fd4c826b6}{sigma\_3s\_1s\_2gamma}}(\textcolor{keywordtype}{double}\ \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}});}
+\DoxyCodeLine{00053\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespacensnd__2gamma__profiles_a97313bca06ad3a246d97e6f3ef71c441}{sigma\_3s\_1s\_2gamma\_ratio}}(\textcolor{keywordtype}{double}\ \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}});}
+\DoxyCodeLine{00054\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{namespacensnd__2gamma__profiles_aaf78afa95cf42f77fb0cbd3b927e9b37}{dump\_3s\_1s\_2gamma\_profile}}(\textcolor{keywordtype}{string}\ fname);}
+\DoxyCodeLine{00055\ }
+\DoxyCodeLine{00056\ \ \ \ \ \textcolor{comment}{//==================================================}}
+\DoxyCodeLine{00057\ \ \ \ \ \textcolor{comment}{//\ 3d-\/1s\ two-\/photon\ profile\ functions}}
+\DoxyCodeLine{00058\ \ \ \ \ \textcolor{comment}{//==================================================}}
+\DoxyCodeLine{00059\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespacensnd__2gamma__profiles_a4bdcc9c93146b8403568f96b6616438a}{sigma\_3d\_1s\_non\_res}}(\textcolor{keywordtype}{double}\ \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}});}
+\DoxyCodeLine{00060\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespacensnd__2gamma__profiles_aa2cb7373dba5daaf9f6367e80745660d}{sigma\_3d\_1s\_res}}(\textcolor{keywordtype}{double}\ \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}});}
+\DoxyCodeLine{00061\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespacensnd__2gamma__profiles_aa2cb7373dba5daaf9f6367e80745660d}{sigma\_3d\_1s\_res}}(\textcolor{keywordtype}{double}\ \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}},\ \textcolor{keywordtype}{int}\ choice);\ \ \ }
+\DoxyCodeLine{00062\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespacensnd__2gamma__profiles_a64ca3124e56a445949091abc79e47adf}{sigma\_3d\_1s\_poles}}(\textcolor{keywordtype}{double}\ \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}});}
+\DoxyCodeLine{00063\ \ \ \ \ \textcolor{comment}{//}}
+\DoxyCodeLine{00064\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespacensnd__2gamma__profiles_aba923d20864d2c1253b6c3c0f187532e}{sigma\_3d\_1s\_2gamma}}(\textcolor{keywordtype}{double}\ \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}});}
+\DoxyCodeLine{00065\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespacensnd__2gamma__profiles_ad798fe80976d34a929b6833947c0a3ac}{sigma\_3d\_1s\_2gamma\_ratio}}(\textcolor{keywordtype}{double}\ \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}});}
+\DoxyCodeLine{00066\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{namespacensnd__2gamma__profiles_a6e10157e5fa198ba37014871c7673d3f}{dump\_3d\_1s\_2gamma\_profile}}(\textcolor{keywordtype}{string}\ fname);}
+\DoxyCodeLine{00067\ \}}
+\DoxyCodeLine{00068\ }
+\DoxyCodeLine{00069\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00070\ }
+\DoxyCodeLine{00071\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00072\ \textcolor{comment}{//==================================================================================================}}
+
+\end{DoxyCode}

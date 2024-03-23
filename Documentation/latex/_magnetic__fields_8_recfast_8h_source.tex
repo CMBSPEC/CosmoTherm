@@ -1,0 +1,34 @@
+\doxysection{Magnetic\+\_\+fields.\+Recfast.\+h}
+\hypertarget{_magnetic__fields_8_recfast_8h_source}{}\label{_magnetic__fields_8_recfast_8h_source}\index{Tools/Cosmology/Recfast++/include/Magnetic\_fields.Recfast.h@{Tools/Cosmology/Recfast++/include/Magnetic\_fields.Recfast.h}}
+\mbox{\hyperlink{_magnetic__fields_8_recfast_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//\ Author:\ Jens\ Chluba\ (Oct.\ 2014)}}
+\DoxyCodeLine{00003\ \textcolor{comment}{//\ Johns\ Hopkins\ University}}
+\DoxyCodeLine{00004\ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00005\ \textcolor{comment}{//\ 23.07.2020:\ moved\ collisional\ functions\ to\ separate\ file}}
+\DoxyCodeLine{00006\ \textcolor{comment}{//\ 21.02.2018:\ added\ separate\ function\ to\ evaluate\ collisions}}
+\DoxyCodeLine{00007\ \textcolor{comment}{//\ 30.03.2017:\ added\ set\ functions\ for\ parameters\ related\ to\ PMF\ [JC]}}
+\DoxyCodeLine{00008\ \textcolor{comment}{//\ 01.12.2016:\ added\ settings\ for\ transition\ from\ no\ heating\ before\ z>1088}}
+\DoxyCodeLine{00009\ }
+\DoxyCodeLine{00010\ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00011\ \textcolor{comment}{//\ This\ simple\ module\ allows\ to\ add\ the\ effect\ of\ heating\ by\ magnetic\ fields.}}
+\DoxyCodeLine{00012\ \textcolor{comment}{//\ Expressions\ from\ Sethi\ \&\ Subramanian,\ 2005\ and\ Kunze\ \&\ Komatsu,\ 2013\ are\ used.}}
+\DoxyCodeLine{00013\ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00014\ }
+\DoxyCodeLine{00015\ \textcolor{preprocessor}{\#ifndef\ MAGNETIC\_FIELDS\_H}}
+\DoxyCodeLine{00016\ \textcolor{preprocessor}{\#define\ MAGNETIC\_FIELDS\_H}}
+\DoxyCodeLine{00017\ }
+\DoxyCodeLine{00018\ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00019\ \textcolor{comment}{//\ evaluation\ of\ ODE\ terms\ for\ magnetic\ heating}}
+\DoxyCodeLine{00020\ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00021\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{_magnetic__fields_8_recfast_8h_ad71f73fb1d1aacf964f44403cd75912f}{evaluate\_magnetic\_field\_heating\_RF}}(\textcolor{keywordtype}{double}\ z,\ \textcolor{keywordtype}{double}\ Hz,\ \textcolor{keywordtype}{double}\ fHe,\ \textcolor{keywordtype}{double}\ NH,}
+\DoxyCodeLine{00022\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ Xe,\ \textcolor{keywordtype}{double}\ Xp,\ \textcolor{keywordtype}{double}\ Tm,\ \textcolor{keywordtype}{double}\ nbar,}
+\DoxyCodeLine{00023\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ B0,\ \textcolor{keywordtype}{double}\ nB,\ \textcolor{keywordtype}{double}\ fvec[]);}
+\DoxyCodeLine{00024\ }
+\DoxyCodeLine{00025\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00026\ }
+\DoxyCodeLine{00027\ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00028\ \textcolor{comment}{//========================================================================================}}
+
+\end{DoxyCode}

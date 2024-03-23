@@ -1,0 +1,30 @@
+\doxysection{Tools/\+Cosmology/\+Recfast++/include/\+ODE\+\_\+solver.Recfast.\+h File Reference}
+\hypertarget{_o_d_e__solver_8_recfast_8h}{}\label{_o_d_e__solver_8_recfast_8h}\index{Tools/Cosmology/Recfast++/include/ODE\_solver.Recfast.h@{Tools/Cosmology/Recfast++/include/ODE\_solver.Recfast.h}}
+{\ttfamily \#include $<$vector$>$}\newline
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+struct \mbox{\hyperlink{struct_o_d_e__solver___solution}{ODE\+\_\+solver\+\_\+\+Solution}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \mbox{\hyperlink{_o_d_e__solver_8_recfast_8h_a9e63bd75064f7b29d28b70ceb3bfa616}{ODE\+\_\+\+Solver\+\_\+set\+\_\+up\+\_\+solution\+\_\+and\+\_\+memory}} (double z, \mbox{\hyperlink{struct_o_d_e__solver___solution}{ODE\+\_\+solver\+\_\+\+Solution}} \&Sz, void(\texorpdfstring{$\ast$}{*}fcn\+\_\+ptr)(int \texorpdfstring{$\ast$}{*}neq, double \texorpdfstring{$\ast$}{*}z, double \texorpdfstring{$\ast$}{*}\mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}}, double \texorpdfstring{$\ast$}{*}f))
+\item 
+int \mbox{\hyperlink{_o_d_e__solver_8_recfast_8h_a250b0c59493e609a6f9ecbccd82579da}{ODE\+\_\+\+Solver\+\_\+\+Solve\+\_\+history}} (double zs, double zend, \mbox{\hyperlink{struct_o_d_e__solver___solution}{ODE\+\_\+solver\+\_\+\+Solution}} \&Sz)
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{_o_d_e__solver_8_recfast_8h_a9e63bd75064f7b29d28b70ceb3bfa616}\label{_o_d_e__solver_8_recfast_8h_a9e63bd75064f7b29d28b70ceb3bfa616} 
+\index{ODE\_solver.Recfast.h@{ODE\_solver.Recfast.h}!ODE\_Solver\_set\_up\_solution\_and\_memory@{ODE\_Solver\_set\_up\_solution\_and\_memory}}
+\index{ODE\_Solver\_set\_up\_solution\_and\_memory@{ODE\_Solver\_set\_up\_solution\_and\_memory}!ODE\_solver.Recfast.h@{ODE\_solver.Recfast.h}}
+\doxysubsubsection{\texorpdfstring{ODE\_Solver\_set\_up\_solution\_and\_memory()}{ODE\_Solver\_set\_up\_solution\_and\_memory()}}
+{\footnotesize\ttfamily void ODE\+\_\+\+Solver\+\_\+set\+\_\+up\+\_\+solution\+\_\+and\+\_\+memory (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{struct_o_d_e__solver___solution}{ODE\+\_\+solver\+\_\+\+Solution}} \&}]{Sz,  }\item[{void(\texorpdfstring{$\ast$}{*})(int \texorpdfstring{$\ast$}{*}neq, double \texorpdfstring{$\ast$}{*}z, double \texorpdfstring{$\ast$}{*}\mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}}, double \texorpdfstring{$\ast$}{*}f)}]{fcn\+\_\+ptr }\end{DoxyParamCaption})}
+
+\Hypertarget{_o_d_e__solver_8_recfast_8h_a250b0c59493e609a6f9ecbccd82579da}\label{_o_d_e__solver_8_recfast_8h_a250b0c59493e609a6f9ecbccd82579da} 
+\index{ODE\_solver.Recfast.h@{ODE\_solver.Recfast.h}!ODE\_Solver\_Solve\_history@{ODE\_Solver\_Solve\_history}}
+\index{ODE\_Solver\_Solve\_history@{ODE\_Solver\_Solve\_history}!ODE\_solver.Recfast.h@{ODE\_solver.Recfast.h}}
+\doxysubsubsection{\texorpdfstring{ODE\_Solver\_Solve\_history()}{ODE\_Solver\_Solve\_history()}}
+{\footnotesize\ttfamily int ODE\+\_\+\+Solver\+\_\+\+Solve\+\_\+history (\begin{DoxyParamCaption}\item[{double}]{zs,  }\item[{double}]{zend,  }\item[{\mbox{\hyperlink{struct_o_d_e__solver___solution}{ODE\+\_\+solver\+\_\+\+Solution}} \&}]{Sz }\end{DoxyParamCaption})}
+

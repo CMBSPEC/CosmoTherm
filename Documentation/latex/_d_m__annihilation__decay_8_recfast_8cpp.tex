@@ -1,0 +1,118 @@
+\doxysection{Tools/\+Cosmology/\+Recfast++/src/\+DM\+\_\+annihilation\+\_\+decay.Recfast.\+cpp File Reference}
+\hypertarget{_d_m__annihilation__decay_8_recfast_8cpp}{}\label{_d_m__annihilation__decay_8_recfast_8cpp}\index{Tools/Cosmology/Recfast++/src/DM\_annihilation\_decay.Recfast.cpp@{Tools/Cosmology/Recfast++/src/DM\_annihilation\_decay.Recfast.cpp}}
+{\ttfamily \#include $<$cmath$>$}\newline
+{\ttfamily \#include $<$iostream$>$}\newline
+{\ttfamily \#include $<$cstdlib$>$}\newline
+{\ttfamily \#include $<$fstream$>$}\newline
+{\ttfamily \#include $<$vector$>$}\newline
+{\ttfamily \#include "{}Recfast++.\+h"{}}\newline
+{\ttfamily \#include "{}cosmology.\+Recfast.\+h"{}}\newline
+{\ttfamily \#include "{}DM\+\_\+annihilation\+\_\+decay.\+Recfast.\+h"{}}\newline
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \mbox{\hyperlink{_d_m__annihilation__decay_8_recfast_8cpp_a78c0991c6a5a78099196e4b950b50607}{evaluate\+\_\+ionization\+\_\+heating\+\_\+excitation\+\_\+terms}} (double z, double Hz, double Xe, double XHI, double XHeI, double XHe\+II, double CHI, double CHeI, double CHe\+II, double d\+E\+\_\+dz, double fvec\mbox{[}$\,$\mbox{]})
+\item 
+void \mbox{\hyperlink{_d_m__annihilation__decay_8_recfast_8cpp_aeb9eeec096737f9efe87c35c6a4e4d35}{evaluate\+\_\+\+DM\+\_\+annihilation\+\_\+terms}} (double z, double Hz, double Xe, double XHI, double XHeI, double XHe\+II, double CHI, double CHeI, double CHe\+II, double f\+DM, double fvec\mbox{[}$\,$\mbox{]})
+\item 
+void \mbox{\hyperlink{_d_m__annihilation__decay_8_recfast_8cpp_a094ae1d84e2ecdeecfbf5105b8698e96}{evaluate\+\_\+\+DM\+\_\+decay\+\_\+terms\+\_\+std}} (double z, double Hz, double t\+\_\+cos, double Xe, double XHI, double XHeI, double XHe\+II, double CHI, double CHeI, double CHe\+II, double fdec, double Gamma\+\_\+dec, double fvec\mbox{[}$\,$\mbox{]})
+\item 
+const \mbox{\hyperlink{struct_rec_pars}{Rec\+Pars}} \& \mbox{\hyperlink{_d_m__annihilation__decay_8_recfast_8cpp_a71d49be54e60182c3e15a6e0a683c0b6}{Get\+\_\+evalode\+\_\+\+Vars}} ()
+\item 
+void \mbox{\hyperlink{_d_m__annihilation__decay_8_recfast_8cpp_a4ada76fd4ebdaae2d528fa31c0beb947}{read\+\_\+xinj\+\_\+thick}} ()
+\item 
+double \mbox{\hyperlink{_d_m__annihilation__decay_8_recfast_8cpp_a77c78ca01c7c8c3f1a2d7ffacb5b37ee}{compute\+\_\+f\+\_\+heat\+\_\+thick}} (double z, double xinj0)
+\item 
+void \mbox{\hyperlink{_d_m__annihilation__decay_8_recfast_8cpp_a78e940b836ee64e7c163bc73035ea9d7}{evaluate\+\_\+\+DM\+\_\+decay\+\_\+terms\+\_\+heat}} (double z, double Hz, double t\+\_\+cos, double Xe, double fdec, double Gamma\+\_\+dec, double xinj0, bool stim, double fvec\mbox{[}$\,$\mbox{]})
+\item 
+void \mbox{\hyperlink{_d_m__annihilation__decay_8_recfast_8cpp_a98817cfca55838705795c5cf97b1941d}{evaluate\+\_\+\+DM\+\_\+decay\+\_\+terms}} (double z, double Hz, double t\+\_\+cos, double Xe, double XHI, double XHeI, double XHe\+II, double CHI, double CHeI, double CHe\+II, double fdec, double Gamma\+\_\+dec, double xinj0, std\+::string scenario, double fvec\mbox{[}$\,$\mbox{]})
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+bool \mbox{\hyperlink{_d_m__annihilation__decay_8_recfast_8cpp_a77184c9f9414b4da016080e908cecb22}{RECFAST\+\_\+add\+\_\+excitations}} =1
+\item 
+vector$<$ double $>$ \mbox{\hyperlink{_d_m__annihilation__decay_8_recfast_8cpp_a1150adc63751c8a8403a5b4dc5948cd1}{data\+\_\+xinj\+\_\+thick\+\_\+z}}
+\item 
+vector$<$ double $>$ \mbox{\hyperlink{_d_m__annihilation__decay_8_recfast_8cpp_a9e8d18e95ead9c041a633b34e28c9c60}{data\+\_\+xinj\+\_\+thick\+\_\+x}}
+\item 
+int \mbox{\hyperlink{_d_m__annihilation__decay_8_recfast_8cpp_a0de62086ccc1648ef01a30f509225807}{data\+\_\+xinj\+\_\+thick\+\_\+start}} =0
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{_d_m__annihilation__decay_8_recfast_8cpp_a77c78ca01c7c8c3f1a2d7ffacb5b37ee}\label{_d_m__annihilation__decay_8_recfast_8cpp_a77c78ca01c7c8c3f1a2d7ffacb5b37ee} 
+\index{DM\_annihilation\_decay.Recfast.cpp@{DM\_annihilation\_decay.Recfast.cpp}!compute\_f\_heat\_thick@{compute\_f\_heat\_thick}}
+\index{compute\_f\_heat\_thick@{compute\_f\_heat\_thick}!DM\_annihilation\_decay.Recfast.cpp@{DM\_annihilation\_decay.Recfast.cpp}}
+\doxysubsubsection{\texorpdfstring{compute\_f\_heat\_thick()}{compute\_f\_heat\_thick()}}
+{\footnotesize\ttfamily double compute\+\_\+f\+\_\+heat\+\_\+thick (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{double}]{xinj0 }\end{DoxyParamCaption})}
+
+\Hypertarget{_d_m__annihilation__decay_8_recfast_8cpp_aeb9eeec096737f9efe87c35c6a4e4d35}\label{_d_m__annihilation__decay_8_recfast_8cpp_aeb9eeec096737f9efe87c35c6a4e4d35} 
+\index{DM\_annihilation\_decay.Recfast.cpp@{DM\_annihilation\_decay.Recfast.cpp}!evaluate\_DM\_annihilation\_terms@{evaluate\_DM\_annihilation\_terms}}
+\index{evaluate\_DM\_annihilation\_terms@{evaluate\_DM\_annihilation\_terms}!DM\_annihilation\_decay.Recfast.cpp@{DM\_annihilation\_decay.Recfast.cpp}}
+\doxysubsubsection{\texorpdfstring{evaluate\_DM\_annihilation\_terms()}{evaluate\_DM\_annihilation\_terms()}}
+{\footnotesize\ttfamily void evaluate\+\_\+\+DM\+\_\+annihilation\+\_\+terms (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{double}]{Hz,  }\item[{double}]{Xe,  }\item[{double}]{XHI,  }\item[{double}]{XHeI,  }\item[{double}]{XHe\+II,  }\item[{double}]{CHI,  }\item[{double}]{CHeI,  }\item[{double}]{CHe\+II,  }\item[{double}]{f\+DM,  }\item[{double}]{fvec\mbox{[}$\,$\mbox{]} }\end{DoxyParamCaption})}
+
+\Hypertarget{_d_m__annihilation__decay_8_recfast_8cpp_a98817cfca55838705795c5cf97b1941d}\label{_d_m__annihilation__decay_8_recfast_8cpp_a98817cfca55838705795c5cf97b1941d} 
+\index{DM\_annihilation\_decay.Recfast.cpp@{DM\_annihilation\_decay.Recfast.cpp}!evaluate\_DM\_decay\_terms@{evaluate\_DM\_decay\_terms}}
+\index{evaluate\_DM\_decay\_terms@{evaluate\_DM\_decay\_terms}!DM\_annihilation\_decay.Recfast.cpp@{DM\_annihilation\_decay.Recfast.cpp}}
+\doxysubsubsection{\texorpdfstring{evaluate\_DM\_decay\_terms()}{evaluate\_DM\_decay\_terms()}}
+{\footnotesize\ttfamily void evaluate\+\_\+\+DM\+\_\+decay\+\_\+terms (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{double}]{Hz,  }\item[{double}]{t\+\_\+cos,  }\item[{double}]{Xe,  }\item[{double}]{XHI,  }\item[{double}]{XHeI,  }\item[{double}]{XHe\+II,  }\item[{double}]{CHI,  }\item[{double}]{CHeI,  }\item[{double}]{CHe\+II,  }\item[{double}]{fdec,  }\item[{double}]{Gamma\+\_\+dec,  }\item[{double}]{xinj0,  }\item[{std\+::string}]{scenario,  }\item[{double}]{fvec\mbox{[}$\,$\mbox{]} }\end{DoxyParamCaption})}
+
+\Hypertarget{_d_m__annihilation__decay_8_recfast_8cpp_a78e940b836ee64e7c163bc73035ea9d7}\label{_d_m__annihilation__decay_8_recfast_8cpp_a78e940b836ee64e7c163bc73035ea9d7} 
+\index{DM\_annihilation\_decay.Recfast.cpp@{DM\_annihilation\_decay.Recfast.cpp}!evaluate\_DM\_decay\_terms\_heat@{evaluate\_DM\_decay\_terms\_heat}}
+\index{evaluate\_DM\_decay\_terms\_heat@{evaluate\_DM\_decay\_terms\_heat}!DM\_annihilation\_decay.Recfast.cpp@{DM\_annihilation\_decay.Recfast.cpp}}
+\doxysubsubsection{\texorpdfstring{evaluate\_DM\_decay\_terms\_heat()}{evaluate\_DM\_decay\_terms\_heat()}}
+{\footnotesize\ttfamily void evaluate\+\_\+\+DM\+\_\+decay\+\_\+terms\+\_\+heat (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{double}]{Hz,  }\item[{double}]{t\+\_\+cos,  }\item[{double}]{Xe,  }\item[{double}]{fdec,  }\item[{double}]{Gamma\+\_\+dec,  }\item[{double}]{xinj0,  }\item[{bool}]{stim,  }\item[{double}]{fvec\mbox{[}$\,$\mbox{]} }\end{DoxyParamCaption})}
+
+\Hypertarget{_d_m__annihilation__decay_8_recfast_8cpp_a094ae1d84e2ecdeecfbf5105b8698e96}\label{_d_m__annihilation__decay_8_recfast_8cpp_a094ae1d84e2ecdeecfbf5105b8698e96} 
+\index{DM\_annihilation\_decay.Recfast.cpp@{DM\_annihilation\_decay.Recfast.cpp}!evaluate\_DM\_decay\_terms\_std@{evaluate\_DM\_decay\_terms\_std}}
+\index{evaluate\_DM\_decay\_terms\_std@{evaluate\_DM\_decay\_terms\_std}!DM\_annihilation\_decay.Recfast.cpp@{DM\_annihilation\_decay.Recfast.cpp}}
+\doxysubsubsection{\texorpdfstring{evaluate\_DM\_decay\_terms\_std()}{evaluate\_DM\_decay\_terms\_std()}}
+{\footnotesize\ttfamily void evaluate\+\_\+\+DM\+\_\+decay\+\_\+terms\+\_\+std (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{double}]{Hz,  }\item[{double}]{t\+\_\+cos,  }\item[{double}]{Xe,  }\item[{double}]{XHI,  }\item[{double}]{XHeI,  }\item[{double}]{XHe\+II,  }\item[{double}]{CHI,  }\item[{double}]{CHeI,  }\item[{double}]{CHe\+II,  }\item[{double}]{fdec,  }\item[{double}]{Gamma\+\_\+dec,  }\item[{double}]{fvec\mbox{[}$\,$\mbox{]} }\end{DoxyParamCaption})}
+
+\Hypertarget{_d_m__annihilation__decay_8_recfast_8cpp_a78c0991c6a5a78099196e4b950b50607}\label{_d_m__annihilation__decay_8_recfast_8cpp_a78c0991c6a5a78099196e4b950b50607} 
+\index{DM\_annihilation\_decay.Recfast.cpp@{DM\_annihilation\_decay.Recfast.cpp}!evaluate\_ionization\_heating\_excitation\_terms@{evaluate\_ionization\_heating\_excitation\_terms}}
+\index{evaluate\_ionization\_heating\_excitation\_terms@{evaluate\_ionization\_heating\_excitation\_terms}!DM\_annihilation\_decay.Recfast.cpp@{DM\_annihilation\_decay.Recfast.cpp}}
+\doxysubsubsection{\texorpdfstring{evaluate\_ionization\_heating\_excitation\_terms()}{evaluate\_ionization\_heating\_excitation\_terms()}}
+{\footnotesize\ttfamily void evaluate\+\_\+ionization\+\_\+heating\+\_\+excitation\+\_\+terms (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{double}]{Hz,  }\item[{double}]{Xe,  }\item[{double}]{XHI,  }\item[{double}]{XHeI,  }\item[{double}]{XHe\+II,  }\item[{double}]{CHI,  }\item[{double}]{CHeI,  }\item[{double}]{CHe\+II,  }\item[{double}]{d\+E\+\_\+dz,  }\item[{double}]{fvec\mbox{[}$\,$\mbox{]} }\end{DoxyParamCaption})}
+
+\Hypertarget{_d_m__annihilation__decay_8_recfast_8cpp_a71d49be54e60182c3e15a6e0a683c0b6}\label{_d_m__annihilation__decay_8_recfast_8cpp_a71d49be54e60182c3e15a6e0a683c0b6} 
+\index{DM\_annihilation\_decay.Recfast.cpp@{DM\_annihilation\_decay.Recfast.cpp}!Get\_evalode\_Vars@{Get\_evalode\_Vars}}
+\index{Get\_evalode\_Vars@{Get\_evalode\_Vars}!DM\_annihilation\_decay.Recfast.cpp@{DM\_annihilation\_decay.Recfast.cpp}}
+\doxysubsubsection{\texorpdfstring{Get\_evalode\_Vars()}{Get\_evalode\_Vars()}}
+{\footnotesize\ttfamily const \mbox{\hyperlink{struct_rec_pars}{Rec\+Pars}} \& Get\+\_\+evalode\+\_\+\+Vars (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+\Hypertarget{_d_m__annihilation__decay_8_recfast_8cpp_a4ada76fd4ebdaae2d528fa31c0beb947}\label{_d_m__annihilation__decay_8_recfast_8cpp_a4ada76fd4ebdaae2d528fa31c0beb947} 
+\index{DM\_annihilation\_decay.Recfast.cpp@{DM\_annihilation\_decay.Recfast.cpp}!read\_xinj\_thick@{read\_xinj\_thick}}
+\index{read\_xinj\_thick@{read\_xinj\_thick}!DM\_annihilation\_decay.Recfast.cpp@{DM\_annihilation\_decay.Recfast.cpp}}
+\doxysubsubsection{\texorpdfstring{read\_xinj\_thick()}{read\_xinj\_thick()}}
+{\footnotesize\ttfamily void read\+\_\+xinj\+\_\+thick (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+
+
+\doxysubsection{Variable Documentation}
+\Hypertarget{_d_m__annihilation__decay_8_recfast_8cpp_a0de62086ccc1648ef01a30f509225807}\label{_d_m__annihilation__decay_8_recfast_8cpp_a0de62086ccc1648ef01a30f509225807} 
+\index{DM\_annihilation\_decay.Recfast.cpp@{DM\_annihilation\_decay.Recfast.cpp}!data\_xinj\_thick\_start@{data\_xinj\_thick\_start}}
+\index{data\_xinj\_thick\_start@{data\_xinj\_thick\_start}!DM\_annihilation\_decay.Recfast.cpp@{DM\_annihilation\_decay.Recfast.cpp}}
+\doxysubsubsection{\texorpdfstring{data\_xinj\_thick\_start}{data\_xinj\_thick\_start}}
+{\footnotesize\ttfamily int data\+\_\+xinj\+\_\+thick\+\_\+start =0}
+
+\Hypertarget{_d_m__annihilation__decay_8_recfast_8cpp_a9e8d18e95ead9c041a633b34e28c9c60}\label{_d_m__annihilation__decay_8_recfast_8cpp_a9e8d18e95ead9c041a633b34e28c9c60} 
+\index{DM\_annihilation\_decay.Recfast.cpp@{DM\_annihilation\_decay.Recfast.cpp}!data\_xinj\_thick\_x@{data\_xinj\_thick\_x}}
+\index{data\_xinj\_thick\_x@{data\_xinj\_thick\_x}!DM\_annihilation\_decay.Recfast.cpp@{DM\_annihilation\_decay.Recfast.cpp}}
+\doxysubsubsection{\texorpdfstring{data\_xinj\_thick\_x}{data\_xinj\_thick\_x}}
+{\footnotesize\ttfamily vector$<$double$>$ data\+\_\+xinj\+\_\+thick\+\_\+x}
+
+\Hypertarget{_d_m__annihilation__decay_8_recfast_8cpp_a1150adc63751c8a8403a5b4dc5948cd1}\label{_d_m__annihilation__decay_8_recfast_8cpp_a1150adc63751c8a8403a5b4dc5948cd1} 
+\index{DM\_annihilation\_decay.Recfast.cpp@{DM\_annihilation\_decay.Recfast.cpp}!data\_xinj\_thick\_z@{data\_xinj\_thick\_z}}
+\index{data\_xinj\_thick\_z@{data\_xinj\_thick\_z}!DM\_annihilation\_decay.Recfast.cpp@{DM\_annihilation\_decay.Recfast.cpp}}
+\doxysubsubsection{\texorpdfstring{data\_xinj\_thick\_z}{data\_xinj\_thick\_z}}
+{\footnotesize\ttfamily vector$<$double$>$ data\+\_\+xinj\+\_\+thick\+\_\+z}
+
+\Hypertarget{_d_m__annihilation__decay_8_recfast_8cpp_a77184c9f9414b4da016080e908cecb22}\label{_d_m__annihilation__decay_8_recfast_8cpp_a77184c9f9414b4da016080e908cecb22} 
+\index{DM\_annihilation\_decay.Recfast.cpp@{DM\_annihilation\_decay.Recfast.cpp}!RECFAST\_add\_excitations@{RECFAST\_add\_excitations}}
+\index{RECFAST\_add\_excitations@{RECFAST\_add\_excitations}!DM\_annihilation\_decay.Recfast.cpp@{DM\_annihilation\_decay.Recfast.cpp}}
+\doxysubsubsection{\texorpdfstring{RECFAST\_add\_excitations}{RECFAST\_add\_excitations}}
+{\footnotesize\ttfamily bool RECFAST\+\_\+add\+\_\+excitations =1}
+

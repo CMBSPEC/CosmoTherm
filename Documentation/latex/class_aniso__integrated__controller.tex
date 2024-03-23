@@ -1,0 +1,171 @@
+\doxysection{Aniso\+\_\+integrated\+\_\+controller Class Reference}
+\hypertarget{class_aniso__integrated__controller}{}\label{class_aniso__integrated__controller}\index{Aniso\_integrated\_controller@{Aniso\_integrated\_controller}}
+
+
+{\ttfamily \#include $<$Anisotropies.\+hpp$>$}
+
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\hyperlink{class_aniso__integrated__controller_a5360080ff77f842eae1b88b7c56c9774}{Aniso\+\_\+integrated\+\_\+controller}} (\mbox{\hyperlink{struct_parameters__from__initfile}{Parameters\+\_\+from\+\_\+initfile}} \texorpdfstring{$\ast$}{*}params\+\_\+in, \mbox{\hyperlink{class_cosmos}{Cosmos}} \texorpdfstring{$\ast$}{*}cosm\+\_\+ptr\+\_\+in)
+\item 
+vector$<$ double $>$ \mbox{\hyperlink{class_aniso__integrated__controller_a4fd7878e8394ec67d3999892f5288302}{get\+\_\+integrated\+\_\+quantities}} (\mbox{\hyperlink{class_aniso__solution__data}{Aniso\+\_\+solution\+\_\+data}} \texorpdfstring{$\ast$}{*}entry)
+\item 
+void \mbox{\hyperlink{class_aniso__integrated__controller_a69823b55fb2079a4faa6b9febf668406}{fill}} ()
+\item 
+void \mbox{\hyperlink{class_aniso__integrated__controller_ad6e944c9817e4e622d2c934161a978e6}{set\+\_\+power\+\_\+spectrum}} (double ns\+\_\+in, double nrun\+\_\+in, double k0\+\_\+in, double A\+\_\+zeta\+\_\+in)
+\item 
+void \mbox{\hyperlink{class_aniso__integrated__controller_a35f530c83a7b3dfa269574583a62db0d}{set\+\_\+power\+\_\+spectrum}} (\mbox{\hyperlink{struct_parameters__from__initfile}{Parameters\+\_\+from\+\_\+initfile}} \texorpdfstring{$\ast$}{*}params)
+\item 
+void \mbox{\hyperlink{class_aniso__integrated__controller_a34aea346d69c346c404d76b5baf5b0ad}{add\+\_\+run}} (vector$<$ \mbox{\hyperlink{class_aniso__solution__data}{Aniso\+\_\+solution\+\_\+data}} $>$ entry, int index)
+\item 
+void \mbox{\hyperlink{class_aniso__integrated__controller_a61390c8f59676a87ad84d86c431ba9df}{perform\+\_\+k\+\_\+integration}} ()
+\item 
+void \mbox{\hyperlink{class_aniso__integrated__controller_acdab887cbd77610aafe4233853d4edc5}{perform\+\_\+z\+\_\+integration}} ()
+\item 
+vector$<$ double $>$ \mbox{\hyperlink{class_aniso__integrated__controller_a66d81760ddba9b201577cf576057dfb3}{get\+\_\+zvec}} ()
+\item 
+string \mbox{\hyperlink{class_aniso__integrated__controller_aa4e10625d0740ab9ec01f820c16b0c2b}{output\+\_\+header}} ()
+\item 
+void \mbox{\hyperlink{class_aniso__integrated__controller_a9410277ea991e666ee8d330a02ce3105}{full\+\_\+grid\+\_\+output}} (string name="{}pert\+\_\+grid."{})
+\item 
+void \mbox{\hyperlink{class_aniso__integrated__controller_abe3e29061683ddf701c09b9865f625f5}{k\+\_\+integrated\+\_\+outputs}} (string name="{}k\+\_\+int."{})
+\item 
+void \mbox{\hyperlink{class_aniso__integrated__controller_a8e6fc34316e0feb53b95d0303b654bf2}{z\+\_\+integrated\+\_\+outputs}} (string name="{}z\+\_\+int."{})
+\item 
+void \mbox{\hyperlink{class_aniso__integrated__controller_a2de71b0cd82f4890c957df744b73aa5c}{create\+\_\+output\+\_\+json}} (string name="{}"{})
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Attributes}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\hyperlink{structpower__spectrum}{power\+\_\+spectrum}} \mbox{\hyperlink{class_aniso__integrated__controller_a6fe2821a8dc0ab94e0dd33e651edc22d}{P\+\_\+zeta}}
+\item 
+size\+\_\+t \mbox{\hyperlink{class_aniso__integrated__controller_a6cf82145d3966e109260c222e11726d3}{z\+\_\+ind}}
+\item 
+size\+\_\+t \mbox{\hyperlink{class_aniso__integrated__controller_a1aa28ddfa18ee7dbb6227847e328eb6c}{k\+\_\+ind}}
+\item 
+size\+\_\+t \mbox{\hyperlink{class_aniso__integrated__controller_ae2aaea1817b3d469b56afa853122e046}{v\+\_\+ind}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{class_aniso__integrated__controller_a5360080ff77f842eae1b88b7c56c9774}\label{class_aniso__integrated__controller_a5360080ff77f842eae1b88b7c56c9774} 
+\index{Aniso\_integrated\_controller@{Aniso\_integrated\_controller}!Aniso\_integrated\_controller@{Aniso\_integrated\_controller}}
+\index{Aniso\_integrated\_controller@{Aniso\_integrated\_controller}!Aniso\_integrated\_controller@{Aniso\_integrated\_controller}}
+\doxysubsubsection{\texorpdfstring{Aniso\_integrated\_controller()}{Aniso\_integrated\_controller()}}
+{\footnotesize\ttfamily Aniso\+\_\+integrated\+\_\+controller\+::\+Aniso\+\_\+integrated\+\_\+controller (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{struct_parameters__from__initfile}{Parameters\+\_\+from\+\_\+initfile}} \texorpdfstring{$\ast$}{*}}]{params\+\_\+in,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \texorpdfstring{$\ast$}{*}}]{cosm\+\_\+ptr\+\_\+in }\end{DoxyParamCaption})}
+
+
+
+\doxysubsection{Member Function Documentation}
+\Hypertarget{class_aniso__integrated__controller_a34aea346d69c346c404d76b5baf5b0ad}\label{class_aniso__integrated__controller_a34aea346d69c346c404d76b5baf5b0ad} 
+\index{Aniso\_integrated\_controller@{Aniso\_integrated\_controller}!add\_run@{add\_run}}
+\index{add\_run@{add\_run}!Aniso\_integrated\_controller@{Aniso\_integrated\_controller}}
+\doxysubsubsection{\texorpdfstring{add\_run()}{add\_run()}}
+{\footnotesize\ttfamily void Aniso\+\_\+integrated\+\_\+controller\+::add\+\_\+run (\begin{DoxyParamCaption}\item[{vector$<$ \mbox{\hyperlink{class_aniso__solution__data}{Aniso\+\_\+solution\+\_\+data}} $>$}]{entry,  }\item[{int}]{index }\end{DoxyParamCaption})}
+
+\Hypertarget{class_aniso__integrated__controller_a2de71b0cd82f4890c957df744b73aa5c}\label{class_aniso__integrated__controller_a2de71b0cd82f4890c957df744b73aa5c} 
+\index{Aniso\_integrated\_controller@{Aniso\_integrated\_controller}!create\_output\_json@{create\_output\_json}}
+\index{create\_output\_json@{create\_output\_json}!Aniso\_integrated\_controller@{Aniso\_integrated\_controller}}
+\doxysubsubsection{\texorpdfstring{create\_output\_json()}{create\_output\_json()}}
+{\footnotesize\ttfamily void Aniso\+\_\+integrated\+\_\+controller\+::create\+\_\+output\+\_\+json (\begin{DoxyParamCaption}\item[{string}]{name = {\ttfamily "{}"{}} }\end{DoxyParamCaption})}
+
+\Hypertarget{class_aniso__integrated__controller_a69823b55fb2079a4faa6b9febf668406}\label{class_aniso__integrated__controller_a69823b55fb2079a4faa6b9febf668406} 
+\index{Aniso\_integrated\_controller@{Aniso\_integrated\_controller}!fill@{fill}}
+\index{fill@{fill}!Aniso\_integrated\_controller@{Aniso\_integrated\_controller}}
+\doxysubsubsection{\texorpdfstring{fill()}{fill()}}
+{\footnotesize\ttfamily void Aniso\+\_\+integrated\+\_\+controller\+::fill (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+\Hypertarget{class_aniso__integrated__controller_a9410277ea991e666ee8d330a02ce3105}\label{class_aniso__integrated__controller_a9410277ea991e666ee8d330a02ce3105} 
+\index{Aniso\_integrated\_controller@{Aniso\_integrated\_controller}!full\_grid\_output@{full\_grid\_output}}
+\index{full\_grid\_output@{full\_grid\_output}!Aniso\_integrated\_controller@{Aniso\_integrated\_controller}}
+\doxysubsubsection{\texorpdfstring{full\_grid\_output()}{full\_grid\_output()}}
+{\footnotesize\ttfamily void Aniso\+\_\+integrated\+\_\+controller\+::full\+\_\+grid\+\_\+output (\begin{DoxyParamCaption}\item[{string}]{name = {\ttfamily "{}pert\+\_\+grid."{}} }\end{DoxyParamCaption})}
+
+\Hypertarget{class_aniso__integrated__controller_a4fd7878e8394ec67d3999892f5288302}\label{class_aniso__integrated__controller_a4fd7878e8394ec67d3999892f5288302} 
+\index{Aniso\_integrated\_controller@{Aniso\_integrated\_controller}!get\_integrated\_quantities@{get\_integrated\_quantities}}
+\index{get\_integrated\_quantities@{get\_integrated\_quantities}!Aniso\_integrated\_controller@{Aniso\_integrated\_controller}}
+\doxysubsubsection{\texorpdfstring{get\_integrated\_quantities()}{get\_integrated\_quantities()}}
+{\footnotesize\ttfamily vector$<$ double $>$ Aniso\+\_\+integrated\+\_\+controller\+::get\+\_\+integrated\+\_\+quantities (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{class_aniso__solution__data}{Aniso\+\_\+solution\+\_\+data}} \texorpdfstring{$\ast$}{*}}]{entry }\end{DoxyParamCaption})}
+
+\Hypertarget{class_aniso__integrated__controller_a66d81760ddba9b201577cf576057dfb3}\label{class_aniso__integrated__controller_a66d81760ddba9b201577cf576057dfb3} 
+\index{Aniso\_integrated\_controller@{Aniso\_integrated\_controller}!get\_zvec@{get\_zvec}}
+\index{get\_zvec@{get\_zvec}!Aniso\_integrated\_controller@{Aniso\_integrated\_controller}}
+\doxysubsubsection{\texorpdfstring{get\_zvec()}{get\_zvec()}}
+{\footnotesize\ttfamily vector$<$ double $>$ Aniso\+\_\+integrated\+\_\+controller\+::get\+\_\+zvec (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_aniso__integrated__controller_abe3e29061683ddf701c09b9865f625f5}\label{class_aniso__integrated__controller_abe3e29061683ddf701c09b9865f625f5} 
+\index{Aniso\_integrated\_controller@{Aniso\_integrated\_controller}!k\_integrated\_outputs@{k\_integrated\_outputs}}
+\index{k\_integrated\_outputs@{k\_integrated\_outputs}!Aniso\_integrated\_controller@{Aniso\_integrated\_controller}}
+\doxysubsubsection{\texorpdfstring{k\_integrated\_outputs()}{k\_integrated\_outputs()}}
+{\footnotesize\ttfamily void Aniso\+\_\+integrated\+\_\+controller\+::k\+\_\+integrated\+\_\+outputs (\begin{DoxyParamCaption}\item[{string}]{name = {\ttfamily "{}k\+\_\+int."{}} }\end{DoxyParamCaption})}
+
+\Hypertarget{class_aniso__integrated__controller_aa4e10625d0740ab9ec01f820c16b0c2b}\label{class_aniso__integrated__controller_aa4e10625d0740ab9ec01f820c16b0c2b} 
+\index{Aniso\_integrated\_controller@{Aniso\_integrated\_controller}!output\_header@{output\_header}}
+\index{output\_header@{output\_header}!Aniso\_integrated\_controller@{Aniso\_integrated\_controller}}
+\doxysubsubsection{\texorpdfstring{output\_header()}{output\_header()}}
+{\footnotesize\ttfamily string Aniso\+\_\+integrated\+\_\+controller\+::output\+\_\+header (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+\Hypertarget{class_aniso__integrated__controller_a61390c8f59676a87ad84d86c431ba9df}\label{class_aniso__integrated__controller_a61390c8f59676a87ad84d86c431ba9df} 
+\index{Aniso\_integrated\_controller@{Aniso\_integrated\_controller}!perform\_k\_integration@{perform\_k\_integration}}
+\index{perform\_k\_integration@{perform\_k\_integration}!Aniso\_integrated\_controller@{Aniso\_integrated\_controller}}
+\doxysubsubsection{\texorpdfstring{perform\_k\_integration()}{perform\_k\_integration()}}
+{\footnotesize\ttfamily void Aniso\+\_\+integrated\+\_\+controller\+::perform\+\_\+k\+\_\+integration (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+\Hypertarget{class_aniso__integrated__controller_acdab887cbd77610aafe4233853d4edc5}\label{class_aniso__integrated__controller_acdab887cbd77610aafe4233853d4edc5} 
+\index{Aniso\_integrated\_controller@{Aniso\_integrated\_controller}!perform\_z\_integration@{perform\_z\_integration}}
+\index{perform\_z\_integration@{perform\_z\_integration}!Aniso\_integrated\_controller@{Aniso\_integrated\_controller}}
+\doxysubsubsection{\texorpdfstring{perform\_z\_integration()}{perform\_z\_integration()}}
+{\footnotesize\ttfamily void Aniso\+\_\+integrated\+\_\+controller\+::perform\+\_\+z\+\_\+integration (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+\Hypertarget{class_aniso__integrated__controller_ad6e944c9817e4e622d2c934161a978e6}\label{class_aniso__integrated__controller_ad6e944c9817e4e622d2c934161a978e6} 
+\index{Aniso\_integrated\_controller@{Aniso\_integrated\_controller}!set\_power\_spectrum@{set\_power\_spectrum}}
+\index{set\_power\_spectrum@{set\_power\_spectrum}!Aniso\_integrated\_controller@{Aniso\_integrated\_controller}}
+\doxysubsubsection{\texorpdfstring{set\_power\_spectrum()}{set\_power\_spectrum()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily void Aniso\+\_\+integrated\+\_\+controller\+::set\+\_\+power\+\_\+spectrum (\begin{DoxyParamCaption}\item[{double}]{ns\+\_\+in,  }\item[{double}]{nrun\+\_\+in,  }\item[{double}]{k0\+\_\+in,  }\item[{double}]{A\+\_\+zeta\+\_\+in }\end{DoxyParamCaption})}
+
+\Hypertarget{class_aniso__integrated__controller_a35f530c83a7b3dfa269574583a62db0d}\label{class_aniso__integrated__controller_a35f530c83a7b3dfa269574583a62db0d} 
+\index{Aniso\_integrated\_controller@{Aniso\_integrated\_controller}!set\_power\_spectrum@{set\_power\_spectrum}}
+\index{set\_power\_spectrum@{set\_power\_spectrum}!Aniso\_integrated\_controller@{Aniso\_integrated\_controller}}
+\doxysubsubsection{\texorpdfstring{set\_power\_spectrum()}{set\_power\_spectrum()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily void Aniso\+\_\+integrated\+\_\+controller\+::set\+\_\+power\+\_\+spectrum (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{struct_parameters__from__initfile}{Parameters\+\_\+from\+\_\+initfile}} \texorpdfstring{$\ast$}{*}}]{params }\end{DoxyParamCaption})}
+
+\Hypertarget{class_aniso__integrated__controller_a8e6fc34316e0feb53b95d0303b654bf2}\label{class_aniso__integrated__controller_a8e6fc34316e0feb53b95d0303b654bf2} 
+\index{Aniso\_integrated\_controller@{Aniso\_integrated\_controller}!z\_integrated\_outputs@{z\_integrated\_outputs}}
+\index{z\_integrated\_outputs@{z\_integrated\_outputs}!Aniso\_integrated\_controller@{Aniso\_integrated\_controller}}
+\doxysubsubsection{\texorpdfstring{z\_integrated\_outputs()}{z\_integrated\_outputs()}}
+{\footnotesize\ttfamily void Aniso\+\_\+integrated\+\_\+controller\+::z\+\_\+integrated\+\_\+outputs (\begin{DoxyParamCaption}\item[{string}]{name = {\ttfamily "{}z\+\_\+int."{}} }\end{DoxyParamCaption})}
+
+
+
+\doxysubsection{Member Data Documentation}
+\Hypertarget{class_aniso__integrated__controller_a1aa28ddfa18ee7dbb6227847e328eb6c}\label{class_aniso__integrated__controller_a1aa28ddfa18ee7dbb6227847e328eb6c} 
+\index{Aniso\_integrated\_controller@{Aniso\_integrated\_controller}!k\_ind@{k\_ind}}
+\index{k\_ind@{k\_ind}!Aniso\_integrated\_controller@{Aniso\_integrated\_controller}}
+\doxysubsubsection{\texorpdfstring{k\_ind}{k\_ind}}
+{\footnotesize\ttfamily size\+\_\+t Aniso\+\_\+integrated\+\_\+controller\+::k\+\_\+ind}
+
+\Hypertarget{class_aniso__integrated__controller_a6fe2821a8dc0ab94e0dd33e651edc22d}\label{class_aniso__integrated__controller_a6fe2821a8dc0ab94e0dd33e651edc22d} 
+\index{Aniso\_integrated\_controller@{Aniso\_integrated\_controller}!P\_zeta@{P\_zeta}}
+\index{P\_zeta@{P\_zeta}!Aniso\_integrated\_controller@{Aniso\_integrated\_controller}}
+\doxysubsubsection{\texorpdfstring{P\_zeta}{P\_zeta}}
+{\footnotesize\ttfamily \mbox{\hyperlink{structpower__spectrum}{power\+\_\+spectrum}} Aniso\+\_\+integrated\+\_\+controller\+::\+P\+\_\+zeta}
+
+\Hypertarget{class_aniso__integrated__controller_ae2aaea1817b3d469b56afa853122e046}\label{class_aniso__integrated__controller_ae2aaea1817b3d469b56afa853122e046} 
+\index{Aniso\_integrated\_controller@{Aniso\_integrated\_controller}!v\_ind@{v\_ind}}
+\index{v\_ind@{v\_ind}!Aniso\_integrated\_controller@{Aniso\_integrated\_controller}}
+\doxysubsubsection{\texorpdfstring{v\_ind}{v\_ind}}
+{\footnotesize\ttfamily size\+\_\+t Aniso\+\_\+integrated\+\_\+controller\+::v\+\_\+ind}
+
+\Hypertarget{class_aniso__integrated__controller_a6cf82145d3966e109260c222e11726d3}\label{class_aniso__integrated__controller_a6cf82145d3966e109260c222e11726d3} 
+\index{Aniso\_integrated\_controller@{Aniso\_integrated\_controller}!z\_ind@{z\_ind}}
+\index{z\_ind@{z\_ind}!Aniso\_integrated\_controller@{Aniso\_integrated\_controller}}
+\doxysubsubsection{\texorpdfstring{z\_ind}{z\_ind}}
+{\footnotesize\ttfamily size\+\_\+t Aniso\+\_\+integrated\+\_\+controller\+::z\+\_\+ind}
+
+
+
+The documentation for this class was generated from the following files\+:\begin{DoxyCompactItemize}
+\item 
+Anisotropy\+\_\+\+Module/\mbox{\hyperlink{_anisotropies_8hpp}{Anisotropies.\+hpp}}\item 
+Anisotropy\+\_\+\+Module/\mbox{\hyperlink{_anisotropies_8cpp}{Anisotropies.\+cpp}}\end{DoxyCompactItemize}

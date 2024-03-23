@@ -1,0 +1,102 @@
+\doxysection{Tools/\+Cosmology/\+Recfast++/src/\+Rec\+\_\+corrs\+\_\+\+CT.Recfast.\+cpp File Reference}
+\hypertarget{_rec__corrs___c_t_8_recfast_8cpp}{}\label{_rec__corrs___c_t_8_recfast_8cpp}\index{Tools/Cosmology/Recfast++/src/Rec\_corrs\_CT.Recfast.cpp@{Tools/Cosmology/Recfast++/src/Rec\_corrs\_CT.Recfast.cpp}}
+{\ttfamily \#include $<$cmath$>$}\newline
+{\ttfamily \#include $<$iostream$>$}\newline
+{\ttfamily \#include $<$fstream$>$}\newline
+{\ttfamily \#include $<$vector$>$}\newline
+{\ttfamily \#include $<$cstdlib$>$}\newline
+{\ttfamily \#include "{}Recfast++.\+h"{}}\newline
+{\ttfamily \#include "{}evalode.\+Recfast.\+h"{}}\newline
+{\ttfamily \#include "{}Rec\+\_\+corrs\+\_\+\+CT.\+Recfast.\+h"{}}\newline
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \mbox{\hyperlink{_rec__corrs___c_t_8_recfast_8cpp_aa87051625e99989fc481aef972c64000}{read\+\_\+recombination\+\_\+correction}} (int mflag)
+\item 
+double \mbox{\hyperlink{_rec__corrs___c_t_8_recfast_8cpp_a1f34d73a01a646ec2b92fb0ef24366c3}{interpolate\+\_\+data\+\_\+old}} (double z, int cflag)
+\item 
+double \mbox{\hyperlink{_rec__corrs___c_t_8_recfast_8cpp_ae81949da460ea441185aca7be76c8ce8}{interpolate\+\_\+data}} (double z, int cflag)
+\item 
+double \mbox{\hyperlink{_rec__corrs___c_t_8_recfast_8cpp_aabc3a735be182c72f7671c97176fd3ee}{Recombination\+\_\+correction\+\_\+factor}} (double z, int cflag)
+\item 
+void \mbox{\hyperlink{_rec__corrs___c_t_8_recfast_8cpp_aea1b54b70ee4e0581e21751cc9e2f6bf}{Recombination\+\_\+correction\+\_\+factor}} (double z, double \&Xe, double \&Xe\+\_\+H, double \&Xe\+\_\+\+He, double \&Xe\+\_\+\+He\+III)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+string \mbox{\hyperlink{_rec__corrs___c_t_8_recfast_8cpp_a1f3763712024e7416d9522ece89d52b6}{Rec\+\_\+corrs\+\_\+\+CT\+\_\+file\+\_\+old}} =(string)RECFASTPPPATH+"{}./src/Data/DXe\+\_\+\+Xe.\+CT2010.\+dat"{}
+\item 
+string \mbox{\hyperlink{_rec__corrs___c_t_8_recfast_8cpp_a0f27aed6bc4cac8574c0e58853d9bcd4}{Rec\+\_\+corrs\+\_\+\+CT\+\_\+file\+\_\+\+Tr}} =(string)RECFASTPPPATH+"{}./src/Data/Corr\+\_\+\+LH\+\_\+\+Tr.\+dat"{}
+\item 
+string \mbox{\hyperlink{_rec__corrs___c_t_8_recfast_8cpp_a41ccf432f1ed8e2e5afed64d1f72ec3f}{Rec\+\_\+corrs\+\_\+\+CT\+\_\+file\+\_\+no\+Tr}} =(string)RECFASTPPPATH+"{}./src/Data/Corr\+\_\+\+LH.\+dat"{}
+\item 
+int \mbox{\hyperlink{_rec__corrs___c_t_8_recfast_8cpp_a1a127bb2e1bb5a10051256913959465a}{Rec\+\_\+corrs\+\_\+\+CT\+\_\+start\+\_\+index}} =0
+\item 
+vector$<$ vector$<$ double $>$ $>$ \mbox{\hyperlink{_rec__corrs___c_t_8_recfast_8cpp_aa79a7899ec52a683f168f963487969d2}{Rec\+\_\+corrs\+\_\+\+CT\+\_\+\+Data}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{_rec__corrs___c_t_8_recfast_8cpp_ae81949da460ea441185aca7be76c8ce8}\label{_rec__corrs___c_t_8_recfast_8cpp_ae81949da460ea441185aca7be76c8ce8} 
+\index{Rec\_corrs\_CT.Recfast.cpp@{Rec\_corrs\_CT.Recfast.cpp}!interpolate\_data@{interpolate\_data}}
+\index{interpolate\_data@{interpolate\_data}!Rec\_corrs\_CT.Recfast.cpp@{Rec\_corrs\_CT.Recfast.cpp}}
+\doxysubsubsection{\texorpdfstring{interpolate\_data()}{interpolate\_data()}}
+{\footnotesize\ttfamily double interpolate\+\_\+data (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{int}]{cflag }\end{DoxyParamCaption})}
+
+\Hypertarget{_rec__corrs___c_t_8_recfast_8cpp_a1f34d73a01a646ec2b92fb0ef24366c3}\label{_rec__corrs___c_t_8_recfast_8cpp_a1f34d73a01a646ec2b92fb0ef24366c3} 
+\index{Rec\_corrs\_CT.Recfast.cpp@{Rec\_corrs\_CT.Recfast.cpp}!interpolate\_data\_old@{interpolate\_data\_old}}
+\index{interpolate\_data\_old@{interpolate\_data\_old}!Rec\_corrs\_CT.Recfast.cpp@{Rec\_corrs\_CT.Recfast.cpp}}
+\doxysubsubsection{\texorpdfstring{interpolate\_data\_old()}{interpolate\_data\_old()}}
+{\footnotesize\ttfamily double interpolate\+\_\+data\+\_\+old (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{int}]{cflag }\end{DoxyParamCaption})}
+
+\Hypertarget{_rec__corrs___c_t_8_recfast_8cpp_aa87051625e99989fc481aef972c64000}\label{_rec__corrs___c_t_8_recfast_8cpp_aa87051625e99989fc481aef972c64000} 
+\index{Rec\_corrs\_CT.Recfast.cpp@{Rec\_corrs\_CT.Recfast.cpp}!read\_recombination\_correction@{read\_recombination\_correction}}
+\index{read\_recombination\_correction@{read\_recombination\_correction}!Rec\_corrs\_CT.Recfast.cpp@{Rec\_corrs\_CT.Recfast.cpp}}
+\doxysubsubsection{\texorpdfstring{read\_recombination\_correction()}{read\_recombination\_correction()}}
+{\footnotesize\ttfamily void read\+\_\+recombination\+\_\+correction (\begin{DoxyParamCaption}\item[{int}]{mflag }\end{DoxyParamCaption})}
+
+\Hypertarget{_rec__corrs___c_t_8_recfast_8cpp_aea1b54b70ee4e0581e21751cc9e2f6bf}\label{_rec__corrs___c_t_8_recfast_8cpp_aea1b54b70ee4e0581e21751cc9e2f6bf} 
+\index{Rec\_corrs\_CT.Recfast.cpp@{Rec\_corrs\_CT.Recfast.cpp}!Recombination\_correction\_factor@{Recombination\_correction\_factor}}
+\index{Recombination\_correction\_factor@{Recombination\_correction\_factor}!Rec\_corrs\_CT.Recfast.cpp@{Rec\_corrs\_CT.Recfast.cpp}}
+\doxysubsubsection{\texorpdfstring{Recombination\_correction\_factor()}{Recombination\_correction\_factor()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily void Recombination\+\_\+correction\+\_\+factor (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{double \&}]{Xe,  }\item[{double \&}]{Xe\+\_\+H,  }\item[{double \&}]{Xe\+\_\+\+He,  }\item[{double \&}]{Xe\+\_\+\+He\+III }\end{DoxyParamCaption})}
+
+\Hypertarget{_rec__corrs___c_t_8_recfast_8cpp_aabc3a735be182c72f7671c97176fd3ee}\label{_rec__corrs___c_t_8_recfast_8cpp_aabc3a735be182c72f7671c97176fd3ee} 
+\index{Rec\_corrs\_CT.Recfast.cpp@{Rec\_corrs\_CT.Recfast.cpp}!Recombination\_correction\_factor@{Recombination\_correction\_factor}}
+\index{Recombination\_correction\_factor@{Recombination\_correction\_factor}!Rec\_corrs\_CT.Recfast.cpp@{Rec\_corrs\_CT.Recfast.cpp}}
+\doxysubsubsection{\texorpdfstring{Recombination\_correction\_factor()}{Recombination\_correction\_factor()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily double Recombination\+\_\+correction\+\_\+factor (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{int}]{cflag }\end{DoxyParamCaption})}
+
+
+
+\doxysubsection{Variable Documentation}
+\Hypertarget{_rec__corrs___c_t_8_recfast_8cpp_aa79a7899ec52a683f168f963487969d2}\label{_rec__corrs___c_t_8_recfast_8cpp_aa79a7899ec52a683f168f963487969d2} 
+\index{Rec\_corrs\_CT.Recfast.cpp@{Rec\_corrs\_CT.Recfast.cpp}!Rec\_corrs\_CT\_Data@{Rec\_corrs\_CT\_Data}}
+\index{Rec\_corrs\_CT\_Data@{Rec\_corrs\_CT\_Data}!Rec\_corrs\_CT.Recfast.cpp@{Rec\_corrs\_CT.Recfast.cpp}}
+\doxysubsubsection{\texorpdfstring{Rec\_corrs\_CT\_Data}{Rec\_corrs\_CT\_Data}}
+{\footnotesize\ttfamily vector$<$vector$<$double$>$ $>$ Rec\+\_\+corrs\+\_\+\+CT\+\_\+\+Data}
+
+\Hypertarget{_rec__corrs___c_t_8_recfast_8cpp_a41ccf432f1ed8e2e5afed64d1f72ec3f}\label{_rec__corrs___c_t_8_recfast_8cpp_a41ccf432f1ed8e2e5afed64d1f72ec3f} 
+\index{Rec\_corrs\_CT.Recfast.cpp@{Rec\_corrs\_CT.Recfast.cpp}!Rec\_corrs\_CT\_file\_noTr@{Rec\_corrs\_CT\_file\_noTr}}
+\index{Rec\_corrs\_CT\_file\_noTr@{Rec\_corrs\_CT\_file\_noTr}!Rec\_corrs\_CT.Recfast.cpp@{Rec\_corrs\_CT.Recfast.cpp}}
+\doxysubsubsection{\texorpdfstring{Rec\_corrs\_CT\_file\_noTr}{Rec\_corrs\_CT\_file\_noTr}}
+{\footnotesize\ttfamily string Rec\+\_\+corrs\+\_\+\+CT\+\_\+file\+\_\+no\+Tr =(string)RECFASTPPPATH+"{}./src/Data/Corr\+\_\+\+LH.\+dat"{}}
+
+\Hypertarget{_rec__corrs___c_t_8_recfast_8cpp_a1f3763712024e7416d9522ece89d52b6}\label{_rec__corrs___c_t_8_recfast_8cpp_a1f3763712024e7416d9522ece89d52b6} 
+\index{Rec\_corrs\_CT.Recfast.cpp@{Rec\_corrs\_CT.Recfast.cpp}!Rec\_corrs\_CT\_file\_old@{Rec\_corrs\_CT\_file\_old}}
+\index{Rec\_corrs\_CT\_file\_old@{Rec\_corrs\_CT\_file\_old}!Rec\_corrs\_CT.Recfast.cpp@{Rec\_corrs\_CT.Recfast.cpp}}
+\doxysubsubsection{\texorpdfstring{Rec\_corrs\_CT\_file\_old}{Rec\_corrs\_CT\_file\_old}}
+{\footnotesize\ttfamily string Rec\+\_\+corrs\+\_\+\+CT\+\_\+file\+\_\+old =(string)RECFASTPPPATH+"{}./src/Data/DXe\+\_\+\+Xe.\+CT2010.\+dat"{}}
+
+\Hypertarget{_rec__corrs___c_t_8_recfast_8cpp_a0f27aed6bc4cac8574c0e58853d9bcd4}\label{_rec__corrs___c_t_8_recfast_8cpp_a0f27aed6bc4cac8574c0e58853d9bcd4} 
+\index{Rec\_corrs\_CT.Recfast.cpp@{Rec\_corrs\_CT.Recfast.cpp}!Rec\_corrs\_CT\_file\_Tr@{Rec\_corrs\_CT\_file\_Tr}}
+\index{Rec\_corrs\_CT\_file\_Tr@{Rec\_corrs\_CT\_file\_Tr}!Rec\_corrs\_CT.Recfast.cpp@{Rec\_corrs\_CT.Recfast.cpp}}
+\doxysubsubsection{\texorpdfstring{Rec\_corrs\_CT\_file\_Tr}{Rec\_corrs\_CT\_file\_Tr}}
+{\footnotesize\ttfamily string Rec\+\_\+corrs\+\_\+\+CT\+\_\+file\+\_\+\+Tr =(string)RECFASTPPPATH+"{}./src/Data/Corr\+\_\+\+LH\+\_\+\+Tr.\+dat"{}}
+
+\Hypertarget{_rec__corrs___c_t_8_recfast_8cpp_a1a127bb2e1bb5a10051256913959465a}\label{_rec__corrs___c_t_8_recfast_8cpp_a1a127bb2e1bb5a10051256913959465a} 
+\index{Rec\_corrs\_CT.Recfast.cpp@{Rec\_corrs\_CT.Recfast.cpp}!Rec\_corrs\_CT\_start\_index@{Rec\_corrs\_CT\_start\_index}}
+\index{Rec\_corrs\_CT\_start\_index@{Rec\_corrs\_CT\_start\_index}!Rec\_corrs\_CT.Recfast.cpp@{Rec\_corrs\_CT.Recfast.cpp}}
+\doxysubsubsection{\texorpdfstring{Rec\_corrs\_CT\_start\_index}{Rec\_corrs\_CT\_start\_index}}
+{\footnotesize\ttfamily int Rec\+\_\+corrs\+\_\+\+CT\+\_\+start\+\_\+index =0}
+

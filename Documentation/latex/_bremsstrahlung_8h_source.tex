@@ -1,0 +1,142 @@
+\doxysection{Bremsstrahlung.\+h}
+\hypertarget{_bremsstrahlung_8h_source}{}\label{_bremsstrahlung_8h_source}\index{Tools/Bremsstrahlung/Bremsstrahlung.h@{Tools/Bremsstrahlung/Bremsstrahlung.h}}
+\mbox{\hyperlink{_bremsstrahlung_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//}}
+\DoxyCodeLine{00003\ \textcolor{comment}{//\ Routines\ to\ compute\ e-\/p\ Bremsstrahlung\ Gaunt-\/factors.\ These\ routines\ contrain\ different\ }}
+\DoxyCodeLine{00004\ \textcolor{comment}{//\ approximations.\ Precise\ Gaunt-\/factors\ are\ based\ on\ Itoh\ et\ al.\ (2001)}}
+\DoxyCodeLine{00005\ \textcolor{comment}{//}}
+\DoxyCodeLine{00006\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00007\ \textcolor{comment}{//}}
+\DoxyCodeLine{00008\ \textcolor{comment}{//\ Author:\ Jens\ Chluba}}
+\DoxyCodeLine{00009\ \textcolor{comment}{//\ first\ implementation:\ November\ 2002}}
+\DoxyCodeLine{00010\ \textcolor{comment}{//\ last\ modification:\ Aug\ 2018}}
+\DoxyCodeLine{00011\ \textcolor{comment}{//}}
+\DoxyCodeLine{00012\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00013\ \textcolor{comment}{//\ 03.08.2018:\ added\ Draine\ non-\/relativistic\ Gaunt\ factor}}
+\DoxyCodeLine{00014\ }
+\DoxyCodeLine{00015\ \textcolor{preprocessor}{\#ifndef\ BREMSSTRAHLUNG\_H}}
+\DoxyCodeLine{00016\ \textcolor{preprocessor}{\#define\ BREMSSTRAHLUNG\_H}}
+\DoxyCodeLine{00017\ }
+\DoxyCodeLine{00018\ \textcolor{preprocessor}{\#define\ ZETA\ 1.78107}}
+\DoxyCodeLine{00019\ \textcolor{preprocessor}{\#define\ ALP\_RY\ 2.6625677e-\/5}}
+\DoxyCodeLine{00020\ \textcolor{preprocessor}{\#define\ LOG10\ 2.3025850929940456840}}
+\DoxyCodeLine{00021\ }
+\DoxyCodeLine{00022\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00023\ \textcolor{comment}{//}}
+\DoxyCodeLine{00024\ \textcolor{comment}{//\ simple\ approximations\ according\ to\ Burigana,\ Hu\ and\ Draine}}
+\DoxyCodeLine{00025\ \textcolor{comment}{//}}
+\DoxyCodeLine{00026\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00027\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{_bremsstrahlung_8h_aa8b123dd014f83da5f2adb2a8b090029}{Gaunt\_nr\_Burigana}}(\textcolor{keywordtype}{int}\ Z,\ \textcolor{keywordtype}{double}\ xe,\ \textcolor{keywordtype}{double}\ Theta\_e);}
+\DoxyCodeLine{00028\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{_bremsstrahlung_8h_a48ded3bd969c3f10b81cb2854454d39e}{Gaunt\_nr\_Hu}}(\textcolor{keywordtype}{double}\ xe);}
+\DoxyCodeLine{00029\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{_bremsstrahlung_8h_a7e8109f50081822b2aca29fc29de2887}{Gaunt\_nr\_Draine}}(\textcolor{keywordtype}{int}\ Z,\ \textcolor{keywordtype}{double}\ xe,\ \textcolor{keywordtype}{double}\ Theta\_e);}
+\DoxyCodeLine{00030\ }
+\DoxyCodeLine{00031\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00032\ \textcolor{comment}{//}}
+\DoxyCodeLine{00033\ \textcolor{comment}{//\ Gaunt\ factors\ according\ to\ Itoh\ et\ al.\ (2001)}}
+\DoxyCodeLine{00034\ \textcolor{comment}{//}}
+\DoxyCodeLine{00035\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00036\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{_bremsstrahlung_8h_ad8d43e2433f0d6c3a96c055ab007a9cc}{Set\_Zmax}}(\textcolor{keywordtype}{int}\ Zm);}
+\DoxyCodeLine{00037\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{_bremsstrahlung_8h_afddfd891176299cf74e3fc65b1a7366d}{Gaunt\_nr\_Itoh}}(\textcolor{keywordtype}{int}\ Z,\ \textcolor{keywordtype}{double}\ xe,\ \textcolor{keywordtype}{double}\ Theta\_e);}
+\DoxyCodeLine{00038\ }
+\DoxyCodeLine{00039\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00040\ \textcolor{comment}{//}}
+\DoxyCodeLine{00041\ \textcolor{comment}{//\ Bremsstrahlung\ class.\ This\ class\ avoids\ time-\/consuming\ evaluation\ of\ sums}}
+\DoxyCodeLine{00042\ \textcolor{comment}{//}}
+\DoxyCodeLine{00043\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00044\ \textcolor{keyword}{class\ }\mbox{\hyperlink{class_bremsstrahlung}{Bremsstrahlung}}}
+\DoxyCodeLine{00045\ \{}
+\DoxyCodeLine{00046\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00047\ \ \ \ \ \textcolor{keywordtype}{int}\ i,\ j,\ l,\ np,\ nupp;}
+\DoxyCodeLine{00048\ \ \ \ \ \textcolor{keywordtype}{long}\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ iloc;}
+\DoxyCodeLine{00049\ \ \ \ \ \textcolor{keywordtype}{int}\ Taylor\_order,\ mflag;}
+\DoxyCodeLine{00050\ \ \ \ \ \textcolor{keywordtype}{double}\ Theact,\ Theact\_arr,\ xeact;}
+\DoxyCodeLine{00051\ \ \ \ \ \textcolor{keywordtype}{double}\ xlow,\ xupp;}
+\DoxyCodeLine{00052\ \ \ \ \ \textcolor{keywordtype}{double}\ xfac;}
+\DoxyCodeLine{00053\ \ \ \ \ \textcolor{keywordtype}{double}\ rerr;}
+\DoxyCodeLine{00054\ }
+\DoxyCodeLine{00055\ \ \ \ \ \textcolor{comment}{//==============================================================================================}}
+\DoxyCodeLine{00056\ \ \ \ \ \textcolor{comment}{//\ for\ Bremsstrahlung\ (only\ for\ Z=\ 1,\ 2,\ 3)}}
+\DoxyCodeLine{00057\ \ \ \ \ \textcolor{comment}{//==============================================================================================}}
+\DoxyCodeLine{00058\ \ \ \ \ \textcolor{keywordtype}{int}\ Zmax,\ Zact;}
+\DoxyCodeLine{00059\ \ \ \ \ \textcolor{keywordtype}{double}\ r;}
+\DoxyCodeLine{00060\ \ \ \ \ \textcolor{keywordtype}{double}\ Gval[4][11],\ Uval[11];}
+\DoxyCodeLine{00061\ \ \ \ \ \textcolor{keywordtype}{double}\ dGval,\ ddGval,\ dddGval;}
+\DoxyCodeLine{00062\ \ \ \ \ \textcolor{keywordtype}{double}\ dUval,\ ddUval,\ dddUval;}
+\DoxyCodeLine{00063\ }
+\DoxyCodeLine{00064\ \ \ \ \ \textcolor{keywordtype}{double}\ **dg\_dx,\ **dg\_dTh,\ **ddg\_dxdTh,\ **ddg\_ddx,\ **ddg\_ddTh;}
+\DoxyCodeLine{00065\ \ \ \ \ \textcolor{keywordtype}{double}\ **dddg\_dddx,\ **dddg\_dddTh,\ **dddg\_ddxdTh,\ **dddg\_dxddTh;}
+\DoxyCodeLine{00066\ }
+\DoxyCodeLine{00067\ \ \ \ \ \textcolor{keywordtype}{void}\ init(\textcolor{keywordtype}{double}\ pmin,\ \textcolor{keywordtype}{double}\ pmax);\ }
+\DoxyCodeLine{00068\ \ \ \ \ \textcolor{keywordtype}{void}\ update\_Gvals(\textcolor{keywordtype}{double}\ Theta\_e);}
+\DoxyCodeLine{00069\ \ \ \ \ \textcolor{keywordtype}{void}\ update\_Uvals(\textcolor{keywordtype}{double}\ xe);}
+\DoxyCodeLine{00070\ }
+\DoxyCodeLine{00071\ \ \ \ \ \textcolor{keywordtype}{void}\ locate(\textcolor{keywordtype}{double}\ xx[],\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{long}\ n,\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_bremsstrahlung_acb102038ef48e26e37c057cffb214960}{x}},\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{long}\ *jlo);}
+\DoxyCodeLine{00072\ \ \ \ \ \textcolor{keywordtype}{void}\ calc\_g\_derivs(\textcolor{keywordtype}{int}\ Z,\ \textcolor{keywordtype}{int}\ l);}
+\DoxyCodeLine{00073\ \ \ \ \ \textcolor{keywordtype}{void}\ update\_g\_arrays(\textcolor{keywordtype}{double}\ Theta\_e);}
+\DoxyCodeLine{00074\ }
+\DoxyCodeLine{00075\ \ \ \ \ \textcolor{comment}{//==============================================================================================}}
+\DoxyCodeLine{00076\ \ \ \ \ \textcolor{comment}{//\ for\ Bremsstrahlung}}
+\DoxyCodeLine{00077\ \ \ \ \ \textcolor{comment}{//==============================================================================================}}
+\DoxyCodeLine{00078\ \ \ \ \ \textcolor{keywordtype}{double}\ ThetatoT(\textcolor{keywordtype}{double}\ Theta\_e)\{\textcolor{keywordflow}{return}\ Theta\_e/1.686380e-\/10;\}\ }
+\DoxyCodeLine{00079\ \ \ \ \ \textcolor{keywordtype}{double}\ Gamma\_Itoh(\textcolor{keywordtype}{int}\ Z,\ \textcolor{keywordtype}{double}\ Theta\_e)\{\ \textcolor{keywordflow}{return}\ (log10(Z*Z*\mbox{\hyperlink{_bremsstrahlung_8h_a6caedc82c55b18d01d3c26412083e96d}{ALP\_RY}}/Theta\_e)+0.5)/2.5;\}}
+\DoxyCodeLine{00080\ \ \ \ \ \textcolor{keywordtype}{double}\ Gamma\_Itoh\_dTheta\_e(\textcolor{keywordtype}{double}\ Theta\_e)\{\ \textcolor{keywordflow}{return}\ -\/1.0/(\mbox{\hyperlink{_bremsstrahlung_8h_a386bc1bec332d5809e3c5e5be1f47a5d}{LOG10}}*Theta\_e*2.5);\}}
+\DoxyCodeLine{00081\ \ \ \ \ \textcolor{keywordtype}{double}\ Gamma\_Itoh\_ddTheta\_e(\textcolor{keywordtype}{double}\ Theta\_e)\{\ \textcolor{keywordflow}{return}\ 1.0/(\mbox{\hyperlink{_bremsstrahlung_8h_a386bc1bec332d5809e3c5e5be1f47a5d}{LOG10}}*Theta\_e*Theta\_e*2.5);\}}
+\DoxyCodeLine{00082\ \ \ \ \ \textcolor{keywordtype}{double}\ Gamma\_Itoh\_dddTheta\_e(\textcolor{keywordtype}{double}\ Theta\_e)\{\ \textcolor{keywordflow}{return}\ -\/2.0/(\mbox{\hyperlink{_bremsstrahlung_8h_a386bc1bec332d5809e3c5e5be1f47a5d}{LOG10}}*Theta\_e*Theta\_e*Theta\_e*2.5);\}}
+\DoxyCodeLine{00083\ \ \ \ \ \textcolor{keywordtype}{double}\ U\_Itoh(\textcolor{keywordtype}{double}\ xe)\{\ \textcolor{keywordflow}{return}\ (log10(xe)+1.5)/2.5;\ \}}
+\DoxyCodeLine{00084\ \ \ \ \ \textcolor{keywordtype}{double}\ U\_Itoh\_dxe(\textcolor{keywordtype}{double}\ xe)\{\ \textcolor{keywordflow}{return}\ 1.0/(\mbox{\hyperlink{_bremsstrahlung_8h_a386bc1bec332d5809e3c5e5be1f47a5d}{LOG10}}*xe*2.5);\ \}}
+\DoxyCodeLine{00085\ \ \ \ \ \textcolor{keywordtype}{double}\ U\_Itoh\_ddxe(\textcolor{keywordtype}{double}\ xe)\{\ \textcolor{keywordflow}{return}\ -\/1.0/(\mbox{\hyperlink{_bremsstrahlung_8h_a386bc1bec332d5809e3c5e5be1f47a5d}{LOG10}}*xe*xe*2.5);\ \}}
+\DoxyCodeLine{00086\ \ \ \ \ \textcolor{keywordtype}{double}\ U\_Itoh\_dddxe(\textcolor{keywordtype}{double}\ xe)\{\ \textcolor{keywordflow}{return}\ 2.0/(\mbox{\hyperlink{_bremsstrahlung_8h_a386bc1bec332d5809e3c5e5be1f47a5d}{LOG10}}*xe*xe*xe*2.5);\ \}}
+\DoxyCodeLine{00087\ \ \ \ \ \textcolor{keywordtype}{double}\ t\_Itoh(\textcolor{keywordtype}{double}\ Theta\_e)\{\ \textcolor{keywordflow}{return}\ (log10(ThetatoT(Theta\_e))+7.25)/1.25;\}}
+\DoxyCodeLine{00088\ }
+\DoxyCodeLine{00089\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00090\ \ \ \ \ \textcolor{comment}{//==============================================================================================}}
+\DoxyCodeLine{00091\ \ \ \ \ \textcolor{comment}{//\ note:\ x=h\ nu/\ kB\ Te}}
+\DoxyCodeLine{00092\ \ \ \ \ \textcolor{comment}{//==============================================================================================}}
+\DoxyCodeLine{00093\ \ \ \ \ \textcolor{keywordtype}{double}\ *\mbox{\hyperlink{class_bremsstrahlung_acb102038ef48e26e37c057cffb214960}{x}},\ **\mbox{\hyperlink{class_bremsstrahlung_a20077894e7a4e63c7ef5e90cac040415}{g}};}
+\DoxyCodeLine{00094\ \ \ \ \ }
+\DoxyCodeLine{00095\ \ \ \ \ \textcolor{keywordtype}{void}\ init(\textcolor{keywordtype}{int}\ Zm,\ \textcolor{keywordtype}{double}\ Theta\_e);\ }
+\DoxyCodeLine{00096\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{class_bremsstrahlung_ab9a9490bb7fa03faccb81d1ec9987e83}{reinit}}(\textcolor{keywordtype}{int}\ Zm,\ \textcolor{keywordtype}{double}\ Theta\_e);}
+\DoxyCodeLine{00097\ }
+\DoxyCodeLine{00098\ \ \ \ \ \textcolor{comment}{//==============================================================================================}}
+\DoxyCodeLine{00099\ \ \ \ \ \textcolor{comment}{//\ Konstructors\ and\ Destructors}}
+\DoxyCodeLine{00100\ \ \ \ \ \textcolor{comment}{//==============================================================================================}}
+\DoxyCodeLine{00101\ \ \ \ \ \mbox{\hyperlink{class_bremsstrahlung_a8c7a94dc42cb6607e243af11028022db}{Bremsstrahlung}}();}
+\DoxyCodeLine{00102\ \ \ \ \ \mbox{\hyperlink{class_bremsstrahlung_a8c7a94dc42cb6607e243af11028022db}{Bremsstrahlung}}(\textcolor{keywordtype}{int}\ Zm,\ \textcolor{keywordtype}{double}\ Theta\_e,\ \textcolor{keywordtype}{int}\ npts,\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{main___source__term_8cpp_ab5bbe897a0c25c58341c216a1b31fbbf}{xmin}},\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{main___source__term_8cpp_a30554afc6599846bcd01cbf986d0998a}{xmax}},\ }
+\DoxyCodeLine{00103\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ relerr,\ \textcolor{keywordtype}{int}\ order,\ \textcolor{keywordtype}{int}\ messflag);}
+\DoxyCodeLine{00104\ \ \ \ \ }
+\DoxyCodeLine{00105\ \ \ \ \ \mbox{\hyperlink{class_bremsstrahlung_a09464ee59bdb968160d9a0163ec451f1}{\string~Bremsstrahlung}}();}
+\DoxyCodeLine{00106\ \ \ \ \ }
+\DoxyCodeLine{00107\ \ \ \ \ \textcolor{comment}{//==============================================================================================}}
+\DoxyCodeLine{00108\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_bremsstrahlung_a2fabcdebd88f3ab07df34ee992388842}{Get\_Th\_e}}()\{\textcolor{keywordflow}{return}\ Theact;\}}
+\DoxyCodeLine{00109\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_bremsstrahlung_ad43f031dc93b57b5106d4253dea5b7a2}{Get\_n\_update}}()\{\textcolor{keywordflow}{return}\ nupp;\}}
+\DoxyCodeLine{00110\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{class_bremsstrahlung_a4dcbef25783544023172bdf15d0531cb}{Set\_Th\_e}}(\textcolor{keywordtype}{double}\ Theta\_e)\{\ Theact=Theta\_e;\ \mbox{\hyperlink{_bremsstrahlung_8cpp_af10036276056cac40e5f2a1d1a2fac62}{update\_Gvals}}(Theact);\ \textcolor{keywordflow}{return};\}}
+\DoxyCodeLine{00111\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{class_bremsstrahlung_aea271668807cd1ed9622beae7528efbb}{Set\_Z}}(\textcolor{keywordtype}{int}\ Z);}
+\DoxyCodeLine{00112\ }
+\DoxyCodeLine{00113\ \ \ \ \ \textcolor{comment}{//==============================================================================================}}
+\DoxyCodeLine{00114\ \ \ \ \ \textcolor{comment}{//\ different\ Gaunt-\/factors}}
+\DoxyCodeLine{00115\ \ \ \ \ \textcolor{comment}{//==============================================================================================}}
+\DoxyCodeLine{00116\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_bremsstrahlung_ac306e048299f899cacdc1a633abf2b35}{Gaunt\_nr\_Itoh}}(\textcolor{keywordtype}{int}\ Z,\ \textcolor{keywordtype}{double}\ xe,\ \textcolor{keywordtype}{double}\ Theta\_e)}
+\DoxyCodeLine{00117\ \ \ \ \ \{\ \mbox{\hyperlink{class_bremsstrahlung_aea271668807cd1ed9622beae7528efbb}{Set\_Z}}(Z);\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{class_bremsstrahlung_ac306e048299f899cacdc1a633abf2b35}{Gaunt\_nr\_Itoh}}(xe,\ Theta\_e);\}}
+\DoxyCodeLine{00118\ \ \ \ \ }
+\DoxyCodeLine{00119\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_bremsstrahlung_a84af2d158fd053f16d0c2a7bcab8801b}{Gaunt\_nr\_Itoh\_interpol}}(\textcolor{keywordtype}{int}\ Z,\ \textcolor{keywordtype}{double}\ xe,\ \textcolor{keywordtype}{double}\ Theta\_e);}
+\DoxyCodeLine{00120\ \ \ \ \ }
+\DoxyCodeLine{00121\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_bremsstrahlung_aab81cb9bcf7661683df6f06714b33089}{Gaunt\_nr\_Itoh\_interpol}}(\textcolor{keywordtype}{int}\ Z,\ \textcolor{keywordtype}{double}\ xe,\ \textcolor{keywordtype}{double}\ Theta\_e,\ \textcolor{keywordtype}{double}\ *dr)}
+\DoxyCodeLine{00122\ \ \ \ \ \{\ \mbox{\hyperlink{class_bremsstrahlung_aea271668807cd1ed9622beae7528efbb}{Set\_Z}}(Z);\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{class_bremsstrahlung_a84af2d158fd053f16d0c2a7bcab8801b}{Gaunt\_nr\_Itoh\_interpol}}(xe,\ Theta\_e,\ dr);\}}
+\DoxyCodeLine{00123\ }
+\DoxyCodeLine{00124\ \ \ \ \ \textcolor{comment}{//==============================================================================================}}
+\DoxyCodeLine{00125\ \ \ \ \ \textcolor{comment}{//\ to\ use\ these\ function\ Z\ has\ to\ be\ set\ seperatelly!}}
+\DoxyCodeLine{00126\ \ \ \ \ \textcolor{comment}{//==============================================================================================}}
+\DoxyCodeLine{00127\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_bremsstrahlung_ac306e048299f899cacdc1a633abf2b35}{Gaunt\_nr\_Itoh}}(\textcolor{keywordtype}{double}\ xe,\ \textcolor{keywordtype}{double}\ Theta\_e);}
+\DoxyCodeLine{00128\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_bremsstrahlung_adee09699b14f08acc773c751071bbebf}{Gaunt\_nr\_Itoh\_dxe}}(\textcolor{keywordtype}{double}\ xe,\ \textcolor{keywordtype}{double}\ Theta\_e);}
+\DoxyCodeLine{00129\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_bremsstrahlung_aeff6e6fda697d3d42a26d121342c71f6}{Gaunt\_nr\_Itoh\_dTheta\_e}}(\textcolor{keywordtype}{double}\ xe,\ \textcolor{keywordtype}{double}\ Theta\_e);}
+\DoxyCodeLine{00130\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_bremsstrahlung_a84af2d158fd053f16d0c2a7bcab8801b}{Gaunt\_nr\_Itoh\_interpol}}(\textcolor{keywordtype}{double}\ xe,\ \textcolor{keywordtype}{double}\ Theta\_e,\ \textcolor{keywordtype}{double}\ *dr);}
+\DoxyCodeLine{00131\ \};}
+\DoxyCodeLine{00132\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00133\ }
+\DoxyCodeLine{00134\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00135\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00136\ \textcolor{comment}{//==================================================================================================}}
+
+\end{DoxyCode}

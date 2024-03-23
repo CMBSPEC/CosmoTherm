@@ -1,0 +1,51 @@
+\doxysection{Collisions.\+Recfast.\+h}
+\hypertarget{_collisions_8_recfast_8h_source}{}\label{_collisions_8_recfast_8h_source}\index{Tools/Cosmology/Recfast++/include/Collisions.Recfast.h@{Tools/Cosmology/Recfast++/include/Collisions.Recfast.h}}
+\mbox{\hyperlink{_collisions_8_recfast_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//\ Author:\ Jens\ Chluba\ (July\ 2020)}}
+\DoxyCodeLine{00003\ \textcolor{comment}{//\ University\ of\ Manchester}}
+\DoxyCodeLine{00004\ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00005\ \textcolor{comment}{//\ 21.02.2018:\ added\ separate\ function\ to\ evaluate\ collisions}}
+\DoxyCodeLine{00006\ }
+\DoxyCodeLine{00007\ \textcolor{preprocessor}{\#ifndef\ COLLISIONS\_H}}
+\DoxyCodeLine{00008\ \textcolor{preprocessor}{\#define\ COLLISIONS\_H}}
+\DoxyCodeLine{00009\ }
+\DoxyCodeLine{00010\ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00011\ \textcolor{comment}{//\ approximations\ from\ Draine\ [based\ on\ Bell\ et\ al.\ 1983]}}
+\DoxyCodeLine{00012\ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00013\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{_collisions_8_recfast_8h_a0c6c0e8d95f6e0ea6f413f9c28e2576c}{Ric\_expxc\_HI}}\ (\textcolor{keywordtype}{double}\ Tm);}
+\DoxyCodeLine{00014\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{_collisions_8_recfast_8h_a4cff7f1045a4af1bcc776c2f26de90d0}{Ric\_expxc\_HeI}}(\textcolor{keywordtype}{double}\ Tm);}
+\DoxyCodeLine{00015\ }
+\DoxyCodeLine{00016\ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00017\ \textcolor{comment}{//\ improved\ collison\ rates}}
+\DoxyCodeLine{00018\ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00019\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{_collisions_8_recfast_8h_a21ab1aa8ec91c0478a65c6a5f6e5a6a9}{Ric\_expxc\_HI\_Bell}}(\textcolor{keywordtype}{double}\ xc);}
+\DoxyCodeLine{00020\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{_collisions_8_recfast_8h_a08c45cad3eec16f4b5d9abe28e706560}{Ric\_HI\_Bell}}(\textcolor{keywordtype}{double}\ xc);}
+\DoxyCodeLine{00021\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{_collisions_8_recfast_8h_a70f71998104a46afe6d06eb3f6a0c074}{Ric\_expxc\_HeI\_Bell}}(\textcolor{keywordtype}{double}\ xc);}
+\DoxyCodeLine{00022\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{_collisions_8_recfast_8h_adee886691c93a5d0979b9107869a5b5e}{Ric\_HeI\_Bell}}(\textcolor{keywordtype}{double}\ xc);}
+\DoxyCodeLine{00023\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{_collisions_8_recfast_8h_ade83a5c6d03872989c25ece9b1d1c0fc}{Ric\_expxc\_HeII\_Bell}}(\textcolor{keywordtype}{double}\ xc);}
+\DoxyCodeLine{00024\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{_collisions_8_recfast_8h_a3bdd8ee6d1f95608ba1efd5291501c5c}{Ric\_HeII\_Bell}}(\textcolor{keywordtype}{double}\ xc);}
+\DoxyCodeLine{00025\ }
+\DoxyCodeLine{00026\ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00027\ \textcolor{comment}{//\ evaluation\ of\ ODE\ terms\ for\ collisions\ according\ to\ JPFRM2015}}
+\DoxyCodeLine{00028\ \textcolor{comment}{//\ https://ui.adsabs.harvard.edu/abs/2015MNRAS.451.2244C/abstract}}
+\DoxyCodeLine{00029\ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00030\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{_collisions_8_recfast_8h_aa2a3300a879306b2e40504dd13ee8591}{evaluate\_collisions\_RF}}(\textcolor{keywordtype}{double}\ z,\ \textcolor{keywordtype}{double}\ Hz,\ \textcolor{keywordtype}{double}\ fHe,\ \textcolor{keywordtype}{double}\ NH,}
+\DoxyCodeLine{00031\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ Xe,\ \textcolor{keywordtype}{double}\ XHI,\ \textcolor{keywordtype}{double}\ XHeI,}
+\DoxyCodeLine{00032\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ Tm,\ \textcolor{keywordtype}{double}\ fvec[]);}
+\DoxyCodeLine{00033\ }
+\DoxyCodeLine{00034\ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00035\ \textcolor{comment}{//\ evaluation\ of\ ODE\ terms\ for\ collisions\ new\ setup\ to\ include\ inverse\ process}}
+\DoxyCodeLine{00036\ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00037\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{_collisions_8_recfast_8h_a9975410885bb5a714651d5a2fd865205}{evaluate\_collisions\_BD\_RF}}(\textcolor{keywordtype}{double}\ z,\ \textcolor{keywordtype}{double}\ Hz,\ \textcolor{keywordtype}{double}\ fHe,\ \textcolor{keywordtype}{double}\ NH,}
+\DoxyCodeLine{00038\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ Xe,\ \textcolor{keywordtype}{double}\ XHI,\ \textcolor{keywordtype}{double}\ XHII,}
+\DoxyCodeLine{00039\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ XHeI,\ \textcolor{keywordtype}{double}\ XHeII,}
+\DoxyCodeLine{00040\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ Tm,\ \textcolor{keywordtype}{double}\ fvec[]);}
+\DoxyCodeLine{00041\ }
+\DoxyCodeLine{00042\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00043\ }
+\DoxyCodeLine{00044\ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00045\ \textcolor{comment}{//========================================================================================}}
+
+\end{DoxyCode}

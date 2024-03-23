@@ -1,0 +1,55 @@
+\doxysection{Thermalization\+\_\+\+Module/\+Solve\+\_\+\+PDE\+\_\+\+Plugins/\+Solve\+\_\+\+PDE\+\_\+stepper\+\_\+controls.cpp File Reference}
+\hypertarget{_solve___p_d_e__stepper__controls_8cpp}{}\label{_solve___p_d_e__stepper__controls_8cpp}\index{Thermalization\_Module/Solve\_PDE\_Plugins/Solve\_PDE\_stepper\_controls.cpp@{Thermalization\_Module/Solve\_PDE\_Plugins/Solve\_PDE\_stepper\_controls.cpp}}
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+struct \mbox{\hyperlink{struct_temperature___shift___data}{Temperature\+\_\+\+Shift\+\_\+\+Data}}
+\item 
+struct \mbox{\hyperlink{struct_step___size___data}{Step\+\_\+\+Size\+\_\+\+Data}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \mbox{\hyperlink{_solve___p_d_e__stepper__controls_8cpp_abbad3ddac54042a3dac5b937f8a384d8}{reset\+\_\+\+CMB\+\_\+temperature}} (const \mbox{\hyperlink{struct_solver___run__parameters}{Solver\+\_\+\+Run\+\_\+parameters}} \&RP, \mbox{\hyperlink{struct_o_d_e___p_d_e__info}{ODE\+\_\+\+PDE\+\_\+info}} \&ASD, \mbox{\hyperlink{struct_o_d_e__solver___solution}{ODE\+\_\+solver\+\_\+\+Solution}} \&Sz, ODE\+\_\+solver\+\_\+accuracies \&tols, \mbox{\hyperlink{struct_o_d_e___solver__data}{ODE\+\_\+\+Solver\+\_\+data}} \&ODE\+\_\+info)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e__stepper__controls_8cpp_a19229cc31752f739e2319c1b0f5a7b17}{check\+\_\+temperature\+\_\+shift}} (const \mbox{\hyperlink{struct_step___size___data}{Step\+\_\+\+Size\+\_\+\+Data}} \&SSD, const \mbox{\hyperlink{struct_solver___run__parameters}{Solver\+\_\+\+Run\+\_\+parameters}} \&RP, \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF, \mbox{\hyperlink{struct_temperature___shift___data}{Temperature\+\_\+\+Shift\+\_\+\+Data}} \&TSD)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e__stepper__controls_8cpp_a8c7d31c6a5c04999d23478716978f7dd}{show\+\_\+message\+\_\+temperature\+\_\+shift}} (double zs, double zout, const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF, const \mbox{\hyperlink{struct_solver___run__parameters}{Solver\+\_\+\+Run\+\_\+parameters}} \&RP, const \mbox{\hyperlink{struct_temperature___shift___data}{Temperature\+\_\+\+Shift\+\_\+\+Data}} \&TSD, const \mbox{\hyperlink{struct_general___solution__info}{General\+\_\+\+Solution\+\_\+info}} \&GSI)
+\item 
+int \mbox{\hyperlink{_solve___p_d_e__stepper__controls_8cpp_a33d4b3bdf3fd077eecc9f8a7c1f33185}{Set\+\_\+maxorder\+\_\+\+ODE}} (double \mbox{\hyperlink{main___source__term_8cpp_a552a8f60fb915b242d7bf2d9591a876c}{zin}}, const \mbox{\hyperlink{structinitial__def___p_d_e__vars}{initial\+\_\+def\+\_\+\+PDE\+\_\+vars}} \&inp\+\_\+d\+PDE, string mode)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e__stepper__controls_8cpp_ab7d30ed5a5df2c181cfbce1cc257277d}{show\+\_\+stepper\+\_\+info}} (double zs, const \mbox{\hyperlink{struct_step___size___data}{Step\+\_\+\+Size\+\_\+\+Data}} \&SSD, const \mbox{\hyperlink{struct_solver___run__parameters}{Solver\+\_\+\+Run\+\_\+parameters}} \&RP, const \mbox{\hyperlink{struct_temperature___shift___data}{Temperature\+\_\+\+Shift\+\_\+\+Data}} \&TSD, const \mbox{\hyperlink{struct_o_d_e___p_d_e__info}{ODE\+\_\+\+PDE\+\_\+info}} \&ASD, const \mbox{\hyperlink{struct_general___solution__info}{General\+\_\+\+Solution\+\_\+info}} \&SI)
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{_solve___p_d_e__stepper__controls_8cpp_a19229cc31752f739e2319c1b0f5a7b17}\label{_solve___p_d_e__stepper__controls_8cpp_a19229cc31752f739e2319c1b0f5a7b17} 
+\index{Solve\_PDE\_stepper\_controls.cpp@{Solve\_PDE\_stepper\_controls.cpp}!check\_temperature\_shift@{check\_temperature\_shift}}
+\index{check\_temperature\_shift@{check\_temperature\_shift}!Solve\_PDE\_stepper\_controls.cpp@{Solve\_PDE\_stepper\_controls.cpp}}
+\doxysubsubsection{\texorpdfstring{check\_temperature\_shift()}{check\_temperature\_shift()}}
+{\footnotesize\ttfamily void check\+\_\+temperature\+\_\+shift (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{struct_step___size___data}{Step\+\_\+\+Size\+\_\+\+Data}} \&}]{SSD,  }\item[{const \mbox{\hyperlink{struct_solver___run__parameters}{Solver\+\_\+\+Run\+\_\+parameters}} \&}]{RP,  }\item[{\mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF,  }\item[{\mbox{\hyperlink{struct_temperature___shift___data}{Temperature\+\_\+\+Shift\+\_\+\+Data}} \&}]{TSD }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__stepper__controls_8cpp_abbad3ddac54042a3dac5b937f8a384d8}\label{_solve___p_d_e__stepper__controls_8cpp_abbad3ddac54042a3dac5b937f8a384d8} 
+\index{Solve\_PDE\_stepper\_controls.cpp@{Solve\_PDE\_stepper\_controls.cpp}!reset\_CMB\_temperature@{reset\_CMB\_temperature}}
+\index{reset\_CMB\_temperature@{reset\_CMB\_temperature}!Solve\_PDE\_stepper\_controls.cpp@{Solve\_PDE\_stepper\_controls.cpp}}
+\doxysubsubsection{\texorpdfstring{reset\_CMB\_temperature()}{reset\_CMB\_temperature()}}
+{\footnotesize\ttfamily void reset\+\_\+\+CMB\+\_\+temperature (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{struct_solver___run__parameters}{Solver\+\_\+\+Run\+\_\+parameters}} \&}]{RP,  }\item[{\mbox{\hyperlink{struct_o_d_e___p_d_e__info}{ODE\+\_\+\+PDE\+\_\+info}} \&}]{ASD,  }\item[{\mbox{\hyperlink{struct_o_d_e__solver___solution}{ODE\+\_\+solver\+\_\+\+Solution}} \&}]{Sz,  }\item[{ODE\+\_\+solver\+\_\+accuracies \&}]{tols,  }\item[{\mbox{\hyperlink{struct_o_d_e___solver__data}{ODE\+\_\+\+Solver\+\_\+data}} \&}]{ODE\+\_\+info }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__stepper__controls_8cpp_a33d4b3bdf3fd077eecc9f8a7c1f33185}\label{_solve___p_d_e__stepper__controls_8cpp_a33d4b3bdf3fd077eecc9f8a7c1f33185} 
+\index{Solve\_PDE\_stepper\_controls.cpp@{Solve\_PDE\_stepper\_controls.cpp}!Set\_maxorder\_ODE@{Set\_maxorder\_ODE}}
+\index{Set\_maxorder\_ODE@{Set\_maxorder\_ODE}!Solve\_PDE\_stepper\_controls.cpp@{Solve\_PDE\_stepper\_controls.cpp}}
+\doxysubsubsection{\texorpdfstring{Set\_maxorder\_ODE()}{Set\_maxorder\_ODE()}}
+{\footnotesize\ttfamily int Set\+\_\+maxorder\+\_\+\+ODE (\begin{DoxyParamCaption}\item[{double}]{zin,  }\item[{const \mbox{\hyperlink{structinitial__def___p_d_e__vars}{initial\+\_\+def\+\_\+\+PDE\+\_\+vars}} \&}]{inp\+\_\+d\+PDE,  }\item[{string}]{mode }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__stepper__controls_8cpp_a8c7d31c6a5c04999d23478716978f7dd}\label{_solve___p_d_e__stepper__controls_8cpp_a8c7d31c6a5c04999d23478716978f7dd} 
+\index{Solve\_PDE\_stepper\_controls.cpp@{Solve\_PDE\_stepper\_controls.cpp}!show\_message\_temperature\_shift@{show\_message\_temperature\_shift}}
+\index{show\_message\_temperature\_shift@{show\_message\_temperature\_shift}!Solve\_PDE\_stepper\_controls.cpp@{Solve\_PDE\_stepper\_controls.cpp}}
+\doxysubsubsection{\texorpdfstring{show\_message\_temperature\_shift()}{show\_message\_temperature\_shift()}}
+{\footnotesize\ttfamily void show\+\_\+message\+\_\+temperature\+\_\+shift (\begin{DoxyParamCaption}\item[{double}]{zs,  }\item[{double}]{zout,  }\item[{const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF,  }\item[{const \mbox{\hyperlink{struct_solver___run__parameters}{Solver\+\_\+\+Run\+\_\+parameters}} \&}]{RP,  }\item[{const \mbox{\hyperlink{struct_temperature___shift___data}{Temperature\+\_\+\+Shift\+\_\+\+Data}} \&}]{TSD,  }\item[{const \mbox{\hyperlink{struct_general___solution__info}{General\+\_\+\+Solution\+\_\+info}} \&}]{GSI }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e__stepper__controls_8cpp_ab7d30ed5a5df2c181cfbce1cc257277d}\label{_solve___p_d_e__stepper__controls_8cpp_ab7d30ed5a5df2c181cfbce1cc257277d} 
+\index{Solve\_PDE\_stepper\_controls.cpp@{Solve\_PDE\_stepper\_controls.cpp}!show\_stepper\_info@{show\_stepper\_info}}
+\index{show\_stepper\_info@{show\_stepper\_info}!Solve\_PDE\_stepper\_controls.cpp@{Solve\_PDE\_stepper\_controls.cpp}}
+\doxysubsubsection{\texorpdfstring{show\_stepper\_info()}{show\_stepper\_info()}}
+{\footnotesize\ttfamily void show\+\_\+stepper\+\_\+info (\begin{DoxyParamCaption}\item[{double}]{zs,  }\item[{const \mbox{\hyperlink{struct_step___size___data}{Step\+\_\+\+Size\+\_\+\+Data}} \&}]{SSD,  }\item[{const \mbox{\hyperlink{struct_solver___run__parameters}{Solver\+\_\+\+Run\+\_\+parameters}} \&}]{RP,  }\item[{const \mbox{\hyperlink{struct_temperature___shift___data}{Temperature\+\_\+\+Shift\+\_\+\+Data}} \&}]{TSD,  }\item[{const \mbox{\hyperlink{struct_o_d_e___p_d_e__info}{ODE\+\_\+\+PDE\+\_\+info}} \&}]{ASD,  }\item[{const \mbox{\hyperlink{struct_general___solution__info}{General\+\_\+\+Solution\+\_\+info}} \&}]{SI }\end{DoxyParamCaption})}
+

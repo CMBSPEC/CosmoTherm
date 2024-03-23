@@ -1,0 +1,65 @@
+\doxysection{Tools/\+CSpack/\+CSpack\+\_\+energy\+\_\+losses.cpp File Reference}
+\hypertarget{_c_spack__energy__losses_8cpp}{}\label{_c_spack__energy__losses_8cpp}\index{Tools/CSpack/CSpack\_energy\_losses.cpp@{Tools/CSpack/CSpack\_energy\_losses.cpp}}
+{\ttfamily \#include $<$gsl/gsl\+\_\+sf\+\_\+bessel.\+h$>$}\newline
+{\ttfamily \#include "{}physical\+\_\+consts.\+h"{}}\newline
+{\ttfamily \#include "{}routines.\+h"{}}\newline
+{\ttfamily \#include "{}Definitions.\+h"{}}\newline
+{\ttfamily \#include "{}Patterson.\+h"{}}\newline
+{\ttfamily \#include "{}CSpack.\+h"{}}\newline
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+struct \mbox{\hyperlink{struct_c_spack__energy__losses_1_1_integration__2_ddata__losses}{CSpack\+\_\+energy\+\_\+losses\+::\+Integration\+\_\+2\+Ddata\+\_\+losses}}
+\item 
+struct \mbox{\hyperlink{struct_c_spack__energy__losses_1_1_integration__data___d_c}{CSpack\+\_\+energy\+\_\+losses\+::\+Integration\+\_\+data\+\_\+\+DC}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Namespaces}
+\begin{DoxyCompactItemize}
+\item 
+namespace \mbox{\hyperlink{namespace_c_spack__energy__losses}{CSpack\+\_\+energy\+\_\+losses}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+double \mbox{\hyperlink{namespace_c_spack__energy__losses_a617e8dfd8d1da87835831ec94fbe16b8}{CSpack\+\_\+energy\+\_\+losses\+::photon\+\_\+energy\+\_\+loss}} (double omega0, double the, string type, bool stim)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__energy__losses_ad5d4f7b04fe2ff48bf5436cf63a1b273}{CSpack\+\_\+energy\+\_\+losses\+::integrand\+\_\+losses\+\_\+all\+\_\+o}} (double lgomega, void \texorpdfstring{$\ast$}{*}q)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__energy__losses_af57889e47a9125704314159b2f7f9a58}{CSpack\+\_\+energy\+\_\+losses\+::integrand\+\_\+losses\+\_\+all\+\_\+o0}} (double lgomega0, void \texorpdfstring{$\ast$}{*}q)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__energy__losses_added8ca074451209c3eb430aab565a3e}{CSpack\+\_\+energy\+\_\+losses\+::photon\+\_\+gains}} (double thg, double p0, string type, bool stim)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__energy__losses_a7d43b6dae60deb6e381e8ec05839b1b6}{CSpack\+\_\+energy\+\_\+losses\+::photon\+\_\+gains\+\_\+approx}} (double thg, double p0)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__energy__losses_ae085759672be3a2383c6f7f878cdcf92}{CSpack\+\_\+energy\+\_\+losses\+::electron\+\_\+cooling}} (double thg, double p0, string type, bool stim)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__energy__losses_a78f2805c45ff3299e4d04f93ff2cfecf}{CSpack\+\_\+energy\+\_\+losses\+::integrand\+\_\+\+Ng\+\_\+all\+\_\+o}} (double lgomega, void \texorpdfstring{$\ast$}{*}q)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__energy__losses_a814ec4ab71ee9528aa04a76c6bc97d47}{CSpack\+\_\+energy\+\_\+losses\+::integrand\+\_\+\+Ng\+\_\+all\+\_\+o0}} (double lgomega0, void \texorpdfstring{$\ast$}{*}q)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__energy__losses_aea4bfe8cba04434042de1272f4bfa50f}{CSpack\+\_\+energy\+\_\+losses\+::d\+Dng\+\_\+dtau}} (double x, double thg, double p0, string type, bool stim)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__energy__losses_a76c42fde110ac37911763f24c94245fa}{CSpack\+\_\+energy\+\_\+losses\+::dng\+\_\+dtau\+\_\+removal}} (double x, double thg, double p0, string type, bool stim)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__energy__losses_a992e188b364b9944b3f209424f9eaef5}{CSpack\+\_\+energy\+\_\+losses\+::\+DNg\+\_\+dtau}} (double thg, double p0, string type, bool stim)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__energy__losses_a102d675c5c0585e435c08d51121881cf}{CSpack\+\_\+energy\+\_\+losses\+::\+Ng\+\_\+dtau\+\_\+removal}} (double thg, double p0, string type, bool stim)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__energy__losses_aaa7e2b84f8e596fb8d2a952a7e49eef4}{CSpack\+\_\+energy\+\_\+losses\+::integrand\+\_\+\+GDC\+\_\+phi1lam0lam1}} (double lam1, void \texorpdfstring{$\ast$}{*}q)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__energy__losses_a6388a5e3d1fc373653c1398ede301ae3}{CSpack\+\_\+energy\+\_\+losses\+::integrand\+\_\+\+GDC\+\_\+phi1lam0}} (double lam0, void \texorpdfstring{$\ast$}{*}q)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__energy__losses_adb3bc9290bc737c249bf31aea2542947}{CSpack\+\_\+energy\+\_\+losses\+::integrand\+\_\+\+GDC\+\_\+phi1}} (double phi1, void \texorpdfstring{$\ast$}{*}q)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__energy__losses_af88e5a22280ffb2cea667d9c6f79e123}{CSpack\+\_\+energy\+\_\+losses\+::integrand\+\_\+\+GDC}} (double omega0, double p0)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__energy__losses_adcf08a16b5d141c15ddbb63bfbd08c53}{CSpack\+\_\+energy\+\_\+losses\+::integrand\+\_\+\+GDC\+\_\+nplphi1}} (double lgx, void \texorpdfstring{$\ast$}{*}q)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__energy__losses_aa03ef8860617adc39255ecbddf93f937}{CSpack\+\_\+energy\+\_\+losses\+::integrand\+\_\+\+GDC\+\_\+npl}} (double Thg, double p0)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__energy__losses_afb59e1e824b23971099312e62bee1333}{CSpack\+\_\+energy\+\_\+losses\+::dng\+\_\+dtau\+\_\+\+DC\+\_\+add}} (double x, double thg, double p0, string type, bool stim)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__energy__losses_a890f40e3184794abe6f8b8650b7baa5e}{CSpack\+\_\+energy\+\_\+losses\+::\+Ng\+\_\+\+DC\+\_\+add}} (double thg, double p0, string type, bool stim)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__energy__losses_a53bb5e2e88b03a8274d0bceca304703e}{CSpack\+\_\+energy\+\_\+losses\+::\+Ng\+\_\+\+DC\+\_\+add\+\_\+approx}} (double thg, double p0, string type, bool stim)
+\end{DoxyCompactItemize}

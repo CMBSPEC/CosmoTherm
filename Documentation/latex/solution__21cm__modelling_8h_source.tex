@@ -1,0 +1,156 @@
+\doxysection{solution\+\_\+21cm\+\_\+modelling.\+h}
+\hypertarget{solution__21cm__modelling_8h_source}{}\label{solution__21cm__modelling_8h_source}\index{Tools/Global\_21cm\_modelling/solution\_21cm\_modelling.h@{Tools/Global\_21cm\_modelling/solution\_21cm\_modelling.h}}
+\mbox{\hyperlink{solution__21cm__modelling_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//============================================================================================}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//\ Author:\ Jiten\ Dhandha}}
+\DoxyCodeLine{00003\ \textcolor{comment}{//\ Last\ modification:\ August\ 2021}}
+\DoxyCodeLine{00004\ \textcolor{comment}{//============================================================================================}}
+\DoxyCodeLine{00005\ }
+\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#ifndef\ SOLUTION\_21CM\_MODELLING}}
+\DoxyCodeLine{00007\ \textcolor{preprocessor}{\#define\ SOLUTION\_21CM\_MODELLING}}
+\DoxyCodeLine{00008\ }
+\DoxyCodeLine{00009\ \textcolor{comment}{//STANDARD\ LIBRARIES}}
+\DoxyCodeLine{00010\ \textcolor{preprocessor}{\#include<cmath>}}
+\DoxyCodeLine{00011\ \textcolor{preprocessor}{\#include<vector>}}
+\DoxyCodeLine{00012\ \textcolor{keyword}{using\ namespace\ }std;}
+\DoxyCodeLine{00013\ }
+\DoxyCodeLine{00014\ \textcolor{comment}{//COSMOTHERM\ LIBRARIES}}
+\DoxyCodeLine{00015\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{routines_8h}{routines.h}}"{}}}
+\DoxyCodeLine{00016\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{_cosmos_8h}{Cosmos.h}}"{}}}
+\DoxyCodeLine{00017\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{define___p_d_e_8h}{define\_PDE.h}}"{}}}
+\DoxyCodeLine{00018\ }
+\DoxyCodeLine{00019\ }
+\DoxyCodeLine{00020\ \textcolor{comment}{//============================================================================================}}
+\DoxyCodeLine{00021\ \textcolor{comment}{//\ CLASS\ TO\ STORE\ AND\ EVALUATE\ SOLUTION\ FOR\ GLOBAL\ 21CM\ SIGNAL\ EVOLUTION}}
+\DoxyCodeLine{00022\ \textcolor{comment}{//============================================================================================}}
+\DoxyCodeLine{00023\ \textcolor{keyword}{class\ }\mbox{\hyperlink{class_global21cm_signal}{Global21cmSignal}}}
+\DoxyCodeLine{00024\ \{}
+\DoxyCodeLine{00025\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00026\ }
+\DoxyCodeLine{00027\ \ \ \ \ vector<double>\ \mbox{\hyperlink{class_global21cm_signal_a53b8d4a72dd8b6d89b01ed7bfc3e0932}{za}};\ \ \ \textcolor{comment}{//Redshifts\ of\ interest}}
+\DoxyCodeLine{00028\ \ \ \ \ vector<double>\ \mbox{\hyperlink{class_global21cm_signal_ac224a5c5296d986e62910e11ee02585a}{TRa}};\ \ \textcolor{comment}{//Radiation\ (CMB)\ temperature\ array}}
+\DoxyCodeLine{00029\ \ \ \ \ vector<double>\ \mbox{\hyperlink{class_global21cm_signal_a4facd043222a13b2fb7d4cd6a367a9be}{TMa}};\ \ \textcolor{comment}{//Matter\ temperature\ array}}
+\DoxyCodeLine{00030\ \ \ \ \ vector<double>\ \mbox{\hyperlink{class_global21cm_signal_a57738317df7215a5e99039cad439b197}{TSa}};\ \ \textcolor{comment}{//21cm\ spin\ temperature\ array}}
+\DoxyCodeLine{00031\ \ \ \ \ vector<double>\ \mbox{\hyperlink{class_global21cm_signal_ab5da4f6322e7e24604c62594c5866ed5}{dTba}};\ \textcolor{comment}{//21cm\ differential\ brightness\ temperature\ array}}
+\DoxyCodeLine{00032\ }
+\DoxyCodeLine{00033\ \ \ \ \ \textcolor{comment}{//Fractional\ density\ arrays\ -\/\ useful\ for\ testing\ reionization}}
+\DoxyCodeLine{00034\ \ \ \ \ vector<double>\ \mbox{\hyperlink{class_global21cm_signal_af899d298812be0300e7985947b313672}{xe}},\ \mbox{\hyperlink{class_global21cm_signal_a56b14580aa1b46830b81ed9bcc651d4d}{xHI}},\ \mbox{\hyperlink{class_global21cm_signal_a135613cac5ef821646dc88f32b46db0b}{xHII}},\ \mbox{\hyperlink{class_global21cm_signal_aaf9b2db194b611fc156d72e12a54e192}{xHeI}},\ \mbox{\hyperlink{class_global21cm_signal_a7e1d93407b03ff8d9004437936202da3}{xHeII}},\ \mbox{\hyperlink{class_global21cm_signal_aab8734ab7dc52106cec4aa634a190022}{xHeIII}};}
+\DoxyCodeLine{00035\ }
+\DoxyCodeLine{00036\ \ \ \ \ \textcolor{comment}{//Cosmos\ pointer\ for\ accessing\ cosmology-\/related\ variables}}
+\DoxyCodeLine{00037\ \ \ \ \ \mbox{\hyperlink{class_cosmos}{Cosmos}}\ *\mbox{\hyperlink{class_global21cm_signal_a57e9b2bca5a1839394ccb79235bef2fd}{cosm}};}
+\DoxyCodeLine{00038\ }
+\DoxyCodeLine{00039\ \ \ \ \ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00040\ \ \ \ \ \textcolor{comment}{//\ Initializing\ object}}
+\DoxyCodeLine{00041\ \ \ \ \ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00042\ }
+\DoxyCodeLine{00043\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{class_global21cm_signal_a3b5b744d154c2568694039f617fbcebc}{init}}(\mbox{\hyperlink{class_cosmos}{Cosmos}}\&\ \mbox{\hyperlink{class_global21cm_signal_a57e9b2bca5a1839394ccb79235bef2fd}{cosm}});}
+\DoxyCodeLine{00044\ }
+\DoxyCodeLine{00045\ \ \ \ \ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00046\ \ \ \ \ \textcolor{comment}{//\ Constants\ and\ useful\ variables}}
+\DoxyCodeLine{00047\ \ \ \ \ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00048\ }
+\DoxyCodeLine{00049\ \ \ \ \ \textcolor{comment}{//21cm\ variables}}
+\DoxyCodeLine{00050\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_global21cm_signal_a21e8a4b0ba890ee6c0c39134ce1c0167}{T\_star}}\ =\ 0.0682;\ \textcolor{comment}{//\ constant\ =\ h\_Planck*freq\_21cm/k\_B\ \ [in\ K]}}
+\DoxyCodeLine{00051\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_global21cm_signal_a0d3939cd0bd52ad86f613edd43d646c9}{A\_10}}\ =\ 2.85e-\/15;\ \textcolor{comment}{//Einstein's\ spontaneous\ emission\ coefficient\ [in\ s\string^-\/1]}}
+\DoxyCodeLine{00052\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_global21cm_signal_af93deac519c640183db1a0775db1289b}{wavelength\_21cm}}\ =\ 21.106114054160e-\/2;\ \textcolor{comment}{//wavelength\ of\ 21cm\ line\ [in\ m]}}
+\DoxyCodeLine{00053\ }
+\DoxyCodeLine{00054\ \ \ \ \ \textcolor{comment}{//21cm\ optical\ depth\ }}
+\DoxyCodeLine{00055\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_global21cm_signal_ab0218460d84f29fe3bfa0191b7be2759}{tau\_21cm}}(\textcolor{keywordtype}{double}\ NHI,\ \textcolor{keywordtype}{double}\ Hz,\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_global21cm_signal_a591bb958e1dbd17eae8e5a7ee7677248}{TS}})\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00056\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00057\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ (3.0*\mbox{\hyperlink{class_global21cm_signal_a0d3939cd0bd52ad86f613edd43d646c9}{A\_10}}*NHI*1.0e+6*pow(\mbox{\hyperlink{class_global21cm_signal_af93deac519c640183db1a0775db1289b}{wavelength\_21cm}},\ 3)*\mbox{\hyperlink{class_global21cm_signal_a21e8a4b0ba890ee6c0c39134ce1c0167}{T\_star}})/(32.0*\mbox{\hyperlink{_definitions_8h_a598a3330b3c21701223ee0ca14316eca}{PI}}*Hz*\mbox{\hyperlink{class_global21cm_signal_a591bb958e1dbd17eae8e5a7ee7677248}{TS}});}
+\DoxyCodeLine{00058\ \ \ \ \ \ \ \ \ \textcolor{comment}{//(Note:\ converting\ NHI\ from\ 1/cm\string^3\ to\ 1/m\string^3)}}
+\DoxyCodeLine{00059\ \ \ \ \ \}}
+\DoxyCodeLine{00060\ }
+\DoxyCodeLine{00061\ \ \ \ \ \textcolor{comment}{//Lyman-\/alpha\ variables}}
+\DoxyCodeLine{00062\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_global21cm_signal_aeb94789e81ec39b0d6af48e3a52266b3}{wavelength\_Lyalpha}}\ =\ 1215.67e-\/10;\ \textcolor{comment}{//wavelength\ of\ Lyman-\/alpha\ line\ [in\ m]}}
+\DoxyCodeLine{00063\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_global21cm_signal_a26866f9815dca715791adbd61dbc91a3}{gamma\_Lyalpha}}\ \ \ \ \ \ =\ 50.0*1.0e+6;\ \textcolor{comment}{//Half\ width\ at\ half\ maximum\ (HFHM)\ of}}
+\DoxyCodeLine{00064\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//Lyman-\/alpha\ resonance\ [in\ Hz]}}
+\DoxyCodeLine{00065\ }
+\DoxyCodeLine{00066\ \ \ \ \ \textcolor{comment}{//Gunn-\/Peterson\ optical\ depth}}
+\DoxyCodeLine{00067\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_global21cm_signal_a76738212c82cd9bef8e78b0bcbd1a257}{tau\_GP}}(\textcolor{keywordtype}{double}\ NHI,\ \textcolor{keywordtype}{double}\ Hz)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00068\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00069\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ (3.0*NHI*1.0e+6*pow(\mbox{\hyperlink{class_global21cm_signal_aeb94789e81ec39b0d6af48e3a52266b3}{wavelength\_Lyalpha}},\ 3)*\mbox{\hyperlink{class_global21cm_signal_a26866f9815dca715791adbd61dbc91a3}{gamma\_Lyalpha}})/(2.0*Hz);}
+\DoxyCodeLine{00070\ \ \ \ \ \ \ \ \ \textcolor{comment}{//(Note:\ converting\ NHI\ from\ 1/cm\string^3\ to\ 1/m\string^3)}}
+\DoxyCodeLine{00071\ \ \ \ \ \}}
+\DoxyCodeLine{00072\ }
+\DoxyCodeLine{00073\ \ \ \ \ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00074\ \ \ \ \ \textcolor{comment}{//\ Collisional\ coupling\ functions}}
+\DoxyCodeLine{00075\ \ \ \ \ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00076\ }
+\DoxyCodeLine{00077\ \ \ \ \ \textcolor{comment}{//These\ vectors\ are\ single-\/member\ and\ store\ the\ index\ of\ the\ spline\ corresponding\ to\ that\ collision}}
+\DoxyCodeLine{00078\ \ \ \ \ vector<int>\ \mbox{\hyperlink{class_global21cm_signal_a25b71892a24472512c56e7e843e0d531}{HH\_spline\_index}},\ \mbox{\hyperlink{class_global21cm_signal_af1d8766d36c367e6b8bf84f75cdf0546}{eH\_spline\_index}},\ \mbox{\hyperlink{class_global21cm_signal_aab0f65ca9e782df8f244e108530133d5}{pH\_spline\_index}};}
+\DoxyCodeLine{00079\ }
+\DoxyCodeLine{00080\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_global21cm_signal_af27f2197b5a151112da668e15a4a32d6}{kappa\_HH}}(\textcolor{keywordtype}{double}\ TM);}
+\DoxyCodeLine{00081\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_global21cm_signal_ac65028646fc334b2e6b5549a38fbda66}{kappa\_eH}}(\textcolor{keywordtype}{double}\ TM);}
+\DoxyCodeLine{00082\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_global21cm_signal_a1a18756f688044c15d1ead1f885e1ee9}{kappa\_pH}}(\textcolor{keywordtype}{double}\ TM);}
+\DoxyCodeLine{00083\ }
+\DoxyCodeLine{00084\ \ \ \ \ \textcolor{comment}{//Collisional\ coupling\ coefficient}}
+\DoxyCodeLine{00085\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_global21cm_signal_aafecf665287bf5e6674456765262c570}{xc}}(\textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_global21cm_signal_af27f2197b5a151112da668e15a4a32d6}{kappa\_HH}},\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_global21cm_signal_ac65028646fc334b2e6b5549a38fbda66}{kappa\_eH}},\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_global21cm_signal_a1a18756f688044c15d1ead1f885e1ee9}{kappa\_pH}},}
+\DoxyCodeLine{00086\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ NHI,\ \textcolor{keywordtype}{double}\ Ne,\ \textcolor{keywordtype}{double}\ Np,\ \textcolor{keywordtype}{double}\ TR)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00087\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00088\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{class_global21cm_signal_a21e8a4b0ba890ee6c0c39134ce1c0167}{T\_star}}/(\mbox{\hyperlink{class_global21cm_signal_a0d3939cd0bd52ad86f613edd43d646c9}{A\_10}}*TR)\ *\ (\mbox{\hyperlink{class_global21cm_signal_af27f2197b5a151112da668e15a4a32d6}{kappa\_HH}}*NHI\ +\ \mbox{\hyperlink{class_global21cm_signal_ac65028646fc334b2e6b5549a38fbda66}{kappa\_eH}}*Ne\ +\ \mbox{\hyperlink{class_global21cm_signal_a1a18756f688044c15d1ead1f885e1ee9}{kappa\_pH}}*Np)\ *\ 1.0e+6;}
+\DoxyCodeLine{00089\ \ \ \ \ \ \ \ \ \textcolor{comment}{//(Note:\ converting\ Ne,\ Np,\ NHI\ from\ 1/cm\string^3\ to\ 1/m\string^3}}
+\DoxyCodeLine{00090\ \ \ \ \ \}}
+\DoxyCodeLine{00091\ }
+\DoxyCodeLine{00092\ \ \ \ \ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00093\ \ \ \ \ \textcolor{comment}{//\ Wouthuysen-\/Field\ coupling\ functions}}
+\DoxyCodeLine{00094\ \ \ \ \ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00095\ }
+\DoxyCodeLine{00096\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_global21cm_signal_ad54ba9c06ac0cc0cae4de03f82f23218}{SFRD}}(\textcolor{keywordtype}{double}\ z);}
+\DoxyCodeLine{00097\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_global21cm_signal_a0db5572c1f5a9bcc531b434ddbf940ce}{emissivity\_alpha}}(\textcolor{keywordtype}{double}\ \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafab199e021998d49b1f09338d8b9b18ecb}{E}},\ \textcolor{keywordtype}{double}\ z);}
+\DoxyCodeLine{00098\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_global21cm_signal_af09ed0f34813cb5d8d2333c2b628034c}{J\_alpha}}(\textcolor{keywordtype}{double}\ z);}
+\DoxyCodeLine{00099\ }
+\DoxyCodeLine{00100\ \ \ \ \ \textcolor{comment}{//Wouthuysen-\/Field\ coupling\ coefficient}}
+\DoxyCodeLine{00101\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_global21cm_signal_a4e93bdf1fd73fc9e78afb170e8272d42}{xa}}(\textcolor{keywordtype}{double}\ S\_alpha,\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_global21cm_signal_af09ed0f34813cb5d8d2333c2b628034c}{J\_alpha}},\ \textcolor{keywordtype}{double}\ TR)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00102\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00103\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ (8.0*\mbox{\hyperlink{_definitions_8h_a598a3330b3c21701223ee0ca14316eca}{PI}}*pow(\mbox{\hyperlink{class_global21cm_signal_aeb94789e81ec39b0d6af48e3a52266b3}{wavelength\_Lyalpha}},\ 2)*\mbox{\hyperlink{class_global21cm_signal_a26866f9815dca715791adbd61dbc91a3}{gamma\_Lyalpha}}*\mbox{\hyperlink{class_global21cm_signal_a21e8a4b0ba890ee6c0c39134ce1c0167}{T\_star}})}
+\DoxyCodeLine{00104\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ /(9.0*\mbox{\hyperlink{class_global21cm_signal_a0d3939cd0bd52ad86f613edd43d646c9}{A\_10}}*TR)\ *\ S\_alpha\ *\ \mbox{\hyperlink{class_global21cm_signal_af09ed0f34813cb5d8d2333c2b628034c}{J\_alpha}};}
+\DoxyCodeLine{00105\ \ \ \ \ \}}
+\DoxyCodeLine{00106\ }
+\DoxyCodeLine{00107\ \ \ \ \ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00108\ \ \ \ \ \textcolor{comment}{//\ Radiative\ coupling\ functions}}
+\DoxyCodeLine{00109\ \ \ \ \ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00110\ }
+\DoxyCodeLine{00111\ \ \ \ \ \textcolor{comment}{//Radiative\ coupling\ coefficient}}
+\DoxyCodeLine{00112\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_global21cm_signal_a92d2adb5ed2d27cd38cf0934c3124226}{xr}}(\textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_global21cm_signal_ab0218460d84f29fe3bfa0191b7be2759}{tau\_21cm}})\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00113\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00114\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{routines_8cpp_aeb9636fe864fdee8b3f6a6b0cb22d751}{one\_minus\_exp\_mx}}(\mbox{\hyperlink{class_global21cm_signal_ab0218460d84f29fe3bfa0191b7be2759}{tau\_21cm}})/\mbox{\hyperlink{class_global21cm_signal_ab0218460d84f29fe3bfa0191b7be2759}{tau\_21cm}};;}
+\DoxyCodeLine{00115\ \ \ \ \ \}}
+\DoxyCodeLine{00116\ }
+\DoxyCodeLine{00117\ \ \ \ \ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00118\ \ \ \ \ \textcolor{comment}{//\ Master\ functions}}
+\DoxyCodeLine{00119\ \ \ \ \ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00120\ }
+\DoxyCodeLine{00121\ \ \ \ \ \textcolor{comment}{//Spin\ temperature\ [in\ K]}}
+\DoxyCodeLine{00122\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_global21cm_signal_a591bb958e1dbd17eae8e5a7ee7677248}{TS}}(\textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_global21cm_signal_a92d2adb5ed2d27cd38cf0934c3124226}{xr}},\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_global21cm_signal_aafecf665287bf5e6674456765262c570}{xc}},\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_global21cm_signal_a4e93bdf1fd73fc9e78afb170e8272d42}{xa}},\ \textcolor{keywordtype}{double}\ TR,\ \textcolor{keywordtype}{double}\ TM,\ \textcolor{keywordtype}{double}\ TCeff)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00123\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00124\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ (\mbox{\hyperlink{class_global21cm_signal_a92d2adb5ed2d27cd38cf0934c3124226}{xr}}\ +\ \mbox{\hyperlink{class_global21cm_signal_aafecf665287bf5e6674456765262c570}{xc}}\ +\ \mbox{\hyperlink{class_global21cm_signal_a4e93bdf1fd73fc9e78afb170e8272d42}{xa}})\ /\ (\mbox{\hyperlink{class_global21cm_signal_a92d2adb5ed2d27cd38cf0934c3124226}{xr}}/TR\ +\ \mbox{\hyperlink{class_global21cm_signal_aafecf665287bf5e6674456765262c570}{xc}}/TM\ +\ \mbox{\hyperlink{class_global21cm_signal_a4e93bdf1fd73fc9e78afb170e8272d42}{xa}}/TCeff);}
+\DoxyCodeLine{00125\ \ \ \ \ \}}
+\DoxyCodeLine{00126\ }
+\DoxyCodeLine{00127\ \ \ \ \ \textcolor{comment}{//Differential\ brightness\ temperature\ [in\ mK]}}
+\DoxyCodeLine{00128\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_global21cm_signal_a251125bf0c640be02b1dd016a659fbe1}{dTb}}(\textcolor{keywordtype}{double}\ z,\ \textcolor{keywordtype}{double}\ TR,\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_global21cm_signal_a591bb958e1dbd17eae8e5a7ee7677248}{TS}},\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_global21cm_signal_ab0218460d84f29fe3bfa0191b7be2759}{tau\_21cm}})\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00129\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00130\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ TR\ included\ distortion\ as\ needed\ [JC]}}
+\DoxyCodeLine{00131\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{routines_8cpp_aeb9636fe864fdee8b3f6a6b0cb22d751}{one\_minus\_exp\_mx}}(\mbox{\hyperlink{class_global21cm_signal_ab0218460d84f29fe3bfa0191b7be2759}{tau\_21cm}})/(1.0+z)\ *\ (\mbox{\hyperlink{class_global21cm_signal_a591bb958e1dbd17eae8e5a7ee7677248}{TS}}-\/TR)\ *\ 1.0e+3;}
+\DoxyCodeLine{00132\ \ \ \ \ \ \ \ \ \textcolor{comment}{//(Note:\ Factor\ of\ 1000\ for\ converting\ K\ to\ mK)}}
+\DoxyCodeLine{00133\ \ \ \ \ \}}
+\DoxyCodeLine{00134\ \ \ \ \ }
+\DoxyCodeLine{00135\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_global21cm_signal_adcaaa0f8f026dff1db7ce942eecdae8d}{evaluate\_TS}}(\textcolor{keywordtype}{double}\ z,\ \textcolor{keywordtype}{double}\ TR,\ \textcolor{keywordtype}{double}\ TM,\ \textcolor{keywordtype}{double}\ Ne,\ \textcolor{keywordtype}{double}\ Np,\ \textcolor{keywordtype}{double}\ NHI);}
+\DoxyCodeLine{00136\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_global21cm_signal_a5ccd1af2a24cace5ac9bda3018ef4db2}{evaluate\_dTb}}(\textcolor{keywordtype}{double}\ z,\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_global21cm_signal_a591bb958e1dbd17eae8e5a7ee7677248}{TS}},\ \textcolor{keywordtype}{double}\ TR,\ \textcolor{keywordtype}{double}\ NHI);}
+\DoxyCodeLine{00137\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{class_global21cm_signal_a27d1d1acc3c2ad941da2b09964da15de}{advance\_solution}}(\textcolor{keywordtype}{double}\ z,\ \mbox{\hyperlink{structvars___p_d_e__def}{vars\_PDE\_def}}\ \&V);}
+\DoxyCodeLine{00138\ }
+\DoxyCodeLine{00139\ \ \ \ \ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00140\ \ \ \ \ \textcolor{comment}{//\ Saving\ the\ results}}
+\DoxyCodeLine{00141\ \ \ \ \ \textcolor{comment}{//========================================================================================}}
+\DoxyCodeLine{00142\ }
+\DoxyCodeLine{00143\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{class_global21cm_signal_aaebe7dad115d3cc5a242233792b99791}{save\_results}}(ofstream\ \&ofile);}
+\DoxyCodeLine{00144\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{class_global21cm_signal_aaebe7dad115d3cc5a242233792b99791}{save\_results}}(\textcolor{keywordtype}{string}\ oname);}
+\DoxyCodeLine{00145\ \};}
+\DoxyCodeLine{00146\ }
+\DoxyCodeLine{00147\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00148\ }
+\DoxyCodeLine{00149\ \textcolor{comment}{//============================================================================================}}
+\DoxyCodeLine{00150\ \textcolor{comment}{//============================================================================================}}
+
+\end{DoxyCode}

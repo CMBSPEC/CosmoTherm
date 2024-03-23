@@ -1,0 +1,222 @@
+\doxysection{Heater\+\_\+mixing Class Reference}
+\hypertarget{class_heater__mixing}{}\label{class_heater__mixing}\index{Heater\_mixing@{Heater\_mixing}}
+
+
+{\ttfamily \#include $<$Heater\+\_\+mixing\+\_\+terms.\+hpp$>$}
+
+Inheritance diagram for Heater\+\_\+mixing\+:\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[height=2.000000cm]{class_heater__mixing}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+double \mbox{\hyperlink{class_heater__mixing_a4640594c02d45640ea704cee920194df}{Get\+\_\+k}} ()
+\item 
+double \mbox{\hyperlink{class_heater__mixing_adb679651872cf551696c5894ef32ae35}{P\+\_\+S}} (double k)
+\item 
+double \mbox{\hyperlink{class_heater__mixing_aa2a7500008826873dc4a971c38cf6d7d}{Theta1g\+\_\+tc}} (int iz, double k)
+\item 
+double \mbox{\hyperlink{class_heater__mixing_ab89de0bc8ac63de261ef7872ed2e61eb}{Theta2\+\_\+tc\+\_\+\+CG}} (int iz, double k)
+\item 
+double \mbox{\hyperlink{class_heater__mixing_a2f5fac8727c56fdcd5bcd968c7ad8726}{Theta2\+\_\+tc}} (int iz, double k)
+\item 
+double \mbox{\hyperlink{class_heater__mixing_abf5d740e6774d09610d257206ce077fa}{Theta\+\_\+tc}} (int iz, double k, int ell)
+\item 
+double \mbox{\hyperlink{class_heater__mixing_a4d10ae7ccb342601230422806c78479e}{Theta}} (int iz, double k, int ell)
+\item 
+double \mbox{\hyperlink{class_heater__mixing_a7c5a3c618602ab3a49fd5bb226de6d38}{Mhat}} (int iz, double kp, double kt, int ell)
+\item 
+double \mbox{\hyperlink{class_heater__mixing_a9289c59fc393305e9cad0eb74fac9de6}{kt\+\_\+integral\+\_\+full}} (int iz, double kp, int ell)
+\item 
+double \mbox{\hyperlink{class_heater__mixing_acb57c61a114af7a74f02f963ab782d3c}{kt\+\_\+integral}} (int iz, double kp, int ell)
+\item 
+double \mbox{\hyperlink{class_heater__mixing_aa0b1373194d86a30467201470d45da76}{kp\+\_\+integral}} (int iz, int ell)
+\item 
+vector$<$ double $>$ \mbox{\hyperlink{class_heater__mixing_aaeab7055d7e529bbeaad987f90fd78b9}{Get\+\_\+k\+\_\+arr}} ()
+\item 
+vector$<$ double $>$ \mbox{\hyperlink{class_heater__mixing_a0f7e2e7edccf222fbf3fc1980cb0f4e8}{Get\+\_\+\+Theta\+\_\+ell\+\_\+k}} (int iz, int ell)
+\item 
+\mbox{\hyperlink{class_heater__mixing_a486972733dcb08f40b4f5c0fddf4e5a1}{Heater\+\_\+mixing}} (\mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm)
+\item 
+\mbox{\hyperlink{class_heater__mixing_ada720d6123f4523fd2788efce5dd1bdf}{Heater\+\_\+mixing}} (\mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, double k)
+\item 
+\mbox{\hyperlink{class_heater__mixing_ad985b070ab8e1ad47366fce8fb012920}{Heater\+\_\+mixing}} (\mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, double k, double k0, double AS, double nS, double nrun)
+\item 
+\mbox{\hyperlink{class_heater__mixing_ab177facbdccad33c021930000ad0f83b}{\texorpdfstring{$\sim$}{\string~}\+Heater\+\_\+mixing}} ()
+\item 
+void \mbox{\hyperlink{class_heater__mixing_aac43934d27249f5a0828f46203898cf8}{Set\+\_\+k}} (double kv)
+\item 
+int \mbox{\hyperlink{class_heater__mixing_a7454aef04caa41a145326f6ba497ed01}{Get\+\_\+nz}} ()
+\item 
+double \mbox{\hyperlink{class_heater__mixing_ab8105de6f1c928dc48dcc7531eca9f62}{Get\+\_\+z}} (int iz)
+\item 
+double \mbox{\hyperlink{class_heater__mixing_a0d6c9aa0aa36b67bdfe70337f76f2f1c}{eval}} (const \mbox{\hyperlink{structbg__quantities}{bg\+\_\+quantities}} \&)
+\item 
+double \mbox{\hyperlink{class_heater__mixing_afe5669a83cbfd424c2e4b8acc6b871f2}{eval\+\_\+pert}} (const \mbox{\hyperlink{structbg__quantities}{bg\+\_\+quantities}} \&, double delta\+\_\+cdm)
+\end{DoxyCompactItemize}
+\doxysubsection*{Public Member Functions inherited from \mbox{\hyperlink{class_heating__function}{Heating\+\_\+function}}}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\hyperlink{class_heating__function_a84004b5e06fbd711fc83fc31ff5598e4}{Heating\+\_\+function}} ()
+\item 
+virtual \mbox{\hyperlink{class_heating__function_ad99f27b210f2ad690ee3e7034f640983}{\texorpdfstring{$\sim$}{\string~}\+Heating\+\_\+function}} ()
+\item 
+\mbox{\hyperlink{class_heating__function_a84004b5e06fbd711fc83fc31ff5598e4}{Heating\+\_\+function}} ()
+\item 
+virtual \mbox{\hyperlink{class_heating__function_ad99f27b210f2ad690ee3e7034f640983}{\texorpdfstring{$\sim$}{\string~}\+Heating\+\_\+function}} ()
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{class_heater__mixing_a486972733dcb08f40b4f5c0fddf4e5a1}\label{class_heater__mixing_a486972733dcb08f40b4f5c0fddf4e5a1} 
+\index{Heater\_mixing@{Heater\_mixing}!Heater\_mixing@{Heater\_mixing}}
+\index{Heater\_mixing@{Heater\_mixing}!Heater\_mixing@{Heater\_mixing}}
+\doxysubsubsection{\texorpdfstring{Heater\_mixing()}{Heater\_mixing()}\hspace{0.1cm}{\footnotesize\ttfamily [1/3]}}
+{\footnotesize\ttfamily Heater\+\_\+mixing\+::\+Heater\+\_\+mixing (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm }\end{DoxyParamCaption})}
+
+\Hypertarget{class_heater__mixing_ada720d6123f4523fd2788efce5dd1bdf}\label{class_heater__mixing_ada720d6123f4523fd2788efce5dd1bdf} 
+\index{Heater\_mixing@{Heater\_mixing}!Heater\_mixing@{Heater\_mixing}}
+\index{Heater\_mixing@{Heater\_mixing}!Heater\_mixing@{Heater\_mixing}}
+\doxysubsubsection{\texorpdfstring{Heater\_mixing()}{Heater\_mixing()}\hspace{0.1cm}{\footnotesize\ttfamily [2/3]}}
+{\footnotesize\ttfamily Heater\+\_\+mixing\+::\+Heater\+\_\+mixing (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{double}]{k }\end{DoxyParamCaption})}
+
+\Hypertarget{class_heater__mixing_ad985b070ab8e1ad47366fce8fb012920}\label{class_heater__mixing_ad985b070ab8e1ad47366fce8fb012920} 
+\index{Heater\_mixing@{Heater\_mixing}!Heater\_mixing@{Heater\_mixing}}
+\index{Heater\_mixing@{Heater\_mixing}!Heater\_mixing@{Heater\_mixing}}
+\doxysubsubsection{\texorpdfstring{Heater\_mixing()}{Heater\_mixing()}\hspace{0.1cm}{\footnotesize\ttfamily [3/3]}}
+{\footnotesize\ttfamily Heater\+\_\+mixing\+::\+Heater\+\_\+mixing (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{double}]{k,  }\item[{double}]{k0,  }\item[{double}]{AS,  }\item[{double}]{nS,  }\item[{double}]{nrun }\end{DoxyParamCaption})}
+
+\Hypertarget{class_heater__mixing_ab177facbdccad33c021930000ad0f83b}\label{class_heater__mixing_ab177facbdccad33c021930000ad0f83b} 
+\index{Heater\_mixing@{Heater\_mixing}!````~Heater\_mixing@{\texorpdfstring{$\sim$}{\string~}Heater\_mixing}}
+\index{````~Heater\_mixing@{\texorpdfstring{$\sim$}{\string~}Heater\_mixing}!Heater\_mixing@{Heater\_mixing}}
+\doxysubsubsection{\texorpdfstring{\texorpdfstring{$\sim$}{\string~}Heater\_mixing()}{\string~Heater\_mixing()}}
+{\footnotesize\ttfamily Heater\+\_\+mixing\+::\texorpdfstring{$\sim$}{\string~}\+Heater\+\_\+mixing (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+
+
+\doxysubsection{Member Function Documentation}
+\Hypertarget{class_heater__mixing_a0d6c9aa0aa36b67bdfe70337f76f2f1c}\label{class_heater__mixing_a0d6c9aa0aa36b67bdfe70337f76f2f1c} 
+\index{Heater\_mixing@{Heater\_mixing}!eval@{eval}}
+\index{eval@{eval}!Heater\_mixing@{Heater\_mixing}}
+\doxysubsubsection{\texorpdfstring{eval()}{eval()}}
+{\footnotesize\ttfamily double Heater\+\_\+mixing\+::eval (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{structbg__quantities}{bg\+\_\+quantities}} \&}]{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [virtual]}}
+
+
+
+Implements \mbox{\hyperlink{class_heating__function_a51462589a3279c113d9bd441c1045613}{Heating\+\_\+function}}.
+
+\Hypertarget{class_heater__mixing_afe5669a83cbfd424c2e4b8acc6b871f2}\label{class_heater__mixing_afe5669a83cbfd424c2e4b8acc6b871f2} 
+\index{Heater\_mixing@{Heater\_mixing}!eval\_pert@{eval\_pert}}
+\index{eval\_pert@{eval\_pert}!Heater\_mixing@{Heater\_mixing}}
+\doxysubsubsection{\texorpdfstring{eval\_pert()}{eval\_pert()}}
+{\footnotesize\ttfamily double Heater\+\_\+mixing\+::eval\+\_\+pert (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{structbg__quantities}{bg\+\_\+quantities}} \&}]{,  }\item[{double}]{delta\+\_\+cdm }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [virtual]}}
+
+
+
+Implements \mbox{\hyperlink{class_heating__function_a28df5c3a87de5135d77735015062d6d9}{Heating\+\_\+function}}.
+
+\Hypertarget{class_heater__mixing_a4640594c02d45640ea704cee920194df}\label{class_heater__mixing_a4640594c02d45640ea704cee920194df} 
+\index{Heater\_mixing@{Heater\_mixing}!Get\_k@{Get\_k}}
+\index{Get\_k@{Get\_k}!Heater\_mixing@{Heater\_mixing}}
+\doxysubsubsection{\texorpdfstring{Get\_k()}{Get\_k()}}
+{\footnotesize\ttfamily double Heater\+\_\+mixing\+::\+Get\+\_\+k (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_heater__mixing_aaeab7055d7e529bbeaad987f90fd78b9}\label{class_heater__mixing_aaeab7055d7e529bbeaad987f90fd78b9} 
+\index{Heater\_mixing@{Heater\_mixing}!Get\_k\_arr@{Get\_k\_arr}}
+\index{Get\_k\_arr@{Get\_k\_arr}!Heater\_mixing@{Heater\_mixing}}
+\doxysubsubsection{\texorpdfstring{Get\_k\_arr()}{Get\_k\_arr()}}
+{\footnotesize\ttfamily vector$<$ double $>$ Heater\+\_\+mixing\+::\+Get\+\_\+k\+\_\+arr (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_heater__mixing_a7454aef04caa41a145326f6ba497ed01}\label{class_heater__mixing_a7454aef04caa41a145326f6ba497ed01} 
+\index{Heater\_mixing@{Heater\_mixing}!Get\_nz@{Get\_nz}}
+\index{Get\_nz@{Get\_nz}!Heater\_mixing@{Heater\_mixing}}
+\doxysubsubsection{\texorpdfstring{Get\_nz()}{Get\_nz()}}
+{\footnotesize\ttfamily int Heater\+\_\+mixing\+::\+Get\+\_\+nz (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_heater__mixing_a0f7e2e7edccf222fbf3fc1980cb0f4e8}\label{class_heater__mixing_a0f7e2e7edccf222fbf3fc1980cb0f4e8} 
+\index{Heater\_mixing@{Heater\_mixing}!Get\_Theta\_ell\_k@{Get\_Theta\_ell\_k}}
+\index{Get\_Theta\_ell\_k@{Get\_Theta\_ell\_k}!Heater\_mixing@{Heater\_mixing}}
+\doxysubsubsection{\texorpdfstring{Get\_Theta\_ell\_k()}{Get\_Theta\_ell\_k()}}
+{\footnotesize\ttfamily vector$<$ double $>$ Heater\+\_\+mixing\+::\+Get\+\_\+\+Theta\+\_\+ell\+\_\+k (\begin{DoxyParamCaption}\item[{int}]{iz,  }\item[{int}]{ell }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_heater__mixing_ab8105de6f1c928dc48dcc7531eca9f62}\label{class_heater__mixing_ab8105de6f1c928dc48dcc7531eca9f62} 
+\index{Heater\_mixing@{Heater\_mixing}!Get\_z@{Get\_z}}
+\index{Get\_z@{Get\_z}!Heater\_mixing@{Heater\_mixing}}
+\doxysubsubsection{\texorpdfstring{Get\_z()}{Get\_z()}}
+{\footnotesize\ttfamily double Heater\+\_\+mixing\+::\+Get\+\_\+z (\begin{DoxyParamCaption}\item[{int}]{iz }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_heater__mixing_aa0b1373194d86a30467201470d45da76}\label{class_heater__mixing_aa0b1373194d86a30467201470d45da76} 
+\index{Heater\_mixing@{Heater\_mixing}!kp\_integral@{kp\_integral}}
+\index{kp\_integral@{kp\_integral}!Heater\_mixing@{Heater\_mixing}}
+\doxysubsubsection{\texorpdfstring{kp\_integral()}{kp\_integral()}}
+{\footnotesize\ttfamily double Heater\+\_\+mixing\+::kp\+\_\+integral (\begin{DoxyParamCaption}\item[{int}]{iz,  }\item[{int}]{ell }\end{DoxyParamCaption})}
+
+\Hypertarget{class_heater__mixing_acb57c61a114af7a74f02f963ab782d3c}\label{class_heater__mixing_acb57c61a114af7a74f02f963ab782d3c} 
+\index{Heater\_mixing@{Heater\_mixing}!kt\_integral@{kt\_integral}}
+\index{kt\_integral@{kt\_integral}!Heater\_mixing@{Heater\_mixing}}
+\doxysubsubsection{\texorpdfstring{kt\_integral()}{kt\_integral()}}
+{\footnotesize\ttfamily double Heater\+\_\+mixing\+::kt\+\_\+integral (\begin{DoxyParamCaption}\item[{int}]{iz,  }\item[{double}]{kp,  }\item[{int}]{ell }\end{DoxyParamCaption})}
+
+\Hypertarget{class_heater__mixing_a9289c59fc393305e9cad0eb74fac9de6}\label{class_heater__mixing_a9289c59fc393305e9cad0eb74fac9de6} 
+\index{Heater\_mixing@{Heater\_mixing}!kt\_integral\_full@{kt\_integral\_full}}
+\index{kt\_integral\_full@{kt\_integral\_full}!Heater\_mixing@{Heater\_mixing}}
+\doxysubsubsection{\texorpdfstring{kt\_integral\_full()}{kt\_integral\_full()}}
+{\footnotesize\ttfamily double Heater\+\_\+mixing\+::kt\+\_\+integral\+\_\+full (\begin{DoxyParamCaption}\item[{int}]{iz,  }\item[{double}]{kp,  }\item[{int}]{ell }\end{DoxyParamCaption})}
+
+\Hypertarget{class_heater__mixing_a7c5a3c618602ab3a49fd5bb226de6d38}\label{class_heater__mixing_a7c5a3c618602ab3a49fd5bb226de6d38} 
+\index{Heater\_mixing@{Heater\_mixing}!Mhat@{Mhat}}
+\index{Mhat@{Mhat}!Heater\_mixing@{Heater\_mixing}}
+\doxysubsubsection{\texorpdfstring{Mhat()}{Mhat()}}
+{\footnotesize\ttfamily double Heater\+\_\+mixing\+::\+Mhat (\begin{DoxyParamCaption}\item[{int}]{iz,  }\item[{double}]{kp,  }\item[{double}]{kt,  }\item[{int}]{ell }\end{DoxyParamCaption})}
+
+\Hypertarget{class_heater__mixing_adb679651872cf551696c5894ef32ae35}\label{class_heater__mixing_adb679651872cf551696c5894ef32ae35} 
+\index{Heater\_mixing@{Heater\_mixing}!P\_S@{P\_S}}
+\index{P\_S@{P\_S}!Heater\_mixing@{Heater\_mixing}}
+\doxysubsubsection{\texorpdfstring{P\_S()}{P\_S()}}
+{\footnotesize\ttfamily double Heater\+\_\+mixing\+::\+P\+\_\+S (\begin{DoxyParamCaption}\item[{double}]{k }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_heater__mixing_aac43934d27249f5a0828f46203898cf8}\label{class_heater__mixing_aac43934d27249f5a0828f46203898cf8} 
+\index{Heater\_mixing@{Heater\_mixing}!Set\_k@{Set\_k}}
+\index{Set\_k@{Set\_k}!Heater\_mixing@{Heater\_mixing}}
+\doxysubsubsection{\texorpdfstring{Set\_k()}{Set\_k()}}
+{\footnotesize\ttfamily void Heater\+\_\+mixing\+::\+Set\+\_\+k (\begin{DoxyParamCaption}\item[{double}]{kv }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_heater__mixing_a4d10ae7ccb342601230422806c78479e}\label{class_heater__mixing_a4d10ae7ccb342601230422806c78479e} 
+\index{Heater\_mixing@{Heater\_mixing}!Theta@{Theta}}
+\index{Theta@{Theta}!Heater\_mixing@{Heater\_mixing}}
+\doxysubsubsection{\texorpdfstring{Theta()}{Theta()}}
+{\footnotesize\ttfamily double Heater\+\_\+mixing\+::\+Theta (\begin{DoxyParamCaption}\item[{int}]{iz,  }\item[{double}]{k,  }\item[{int}]{ell }\end{DoxyParamCaption})}
+
+\Hypertarget{class_heater__mixing_aa2a7500008826873dc4a971c38cf6d7d}\label{class_heater__mixing_aa2a7500008826873dc4a971c38cf6d7d} 
+\index{Heater\_mixing@{Heater\_mixing}!Theta1g\_tc@{Theta1g\_tc}}
+\index{Theta1g\_tc@{Theta1g\_tc}!Heater\_mixing@{Heater\_mixing}}
+\doxysubsubsection{\texorpdfstring{Theta1g\_tc()}{Theta1g\_tc()}}
+{\footnotesize\ttfamily double Heater\+\_\+mixing\+::\+Theta1g\+\_\+tc (\begin{DoxyParamCaption}\item[{int}]{iz,  }\item[{double}]{k }\end{DoxyParamCaption})}
+
+\Hypertarget{class_heater__mixing_a2f5fac8727c56fdcd5bcd968c7ad8726}\label{class_heater__mixing_a2f5fac8727c56fdcd5bcd968c7ad8726} 
+\index{Heater\_mixing@{Heater\_mixing}!Theta2\_tc@{Theta2\_tc}}
+\index{Theta2\_tc@{Theta2\_tc}!Heater\_mixing@{Heater\_mixing}}
+\doxysubsubsection{\texorpdfstring{Theta2\_tc()}{Theta2\_tc()}}
+{\footnotesize\ttfamily double Heater\+\_\+mixing\+::\+Theta2\+\_\+tc (\begin{DoxyParamCaption}\item[{int}]{iz,  }\item[{double}]{k }\end{DoxyParamCaption})}
+
+\Hypertarget{class_heater__mixing_ab89de0bc8ac63de261ef7872ed2e61eb}\label{class_heater__mixing_ab89de0bc8ac63de261ef7872ed2e61eb} 
+\index{Heater\_mixing@{Heater\_mixing}!Theta2\_tc\_CG@{Theta2\_tc\_CG}}
+\index{Theta2\_tc\_CG@{Theta2\_tc\_CG}!Heater\_mixing@{Heater\_mixing}}
+\doxysubsubsection{\texorpdfstring{Theta2\_tc\_CG()}{Theta2\_tc\_CG()}}
+{\footnotesize\ttfamily double Heater\+\_\+mixing\+::\+Theta2\+\_\+tc\+\_\+\+CG (\begin{DoxyParamCaption}\item[{int}]{iz,  }\item[{double}]{k }\end{DoxyParamCaption})}
+
+\Hypertarget{class_heater__mixing_abf5d740e6774d09610d257206ce077fa}\label{class_heater__mixing_abf5d740e6774d09610d257206ce077fa} 
+\index{Heater\_mixing@{Heater\_mixing}!Theta\_tc@{Theta\_tc}}
+\index{Theta\_tc@{Theta\_tc}!Heater\_mixing@{Heater\_mixing}}
+\doxysubsubsection{\texorpdfstring{Theta\_tc()}{Theta\_tc()}}
+{\footnotesize\ttfamily double Heater\+\_\+mixing\+::\+Theta\+\_\+tc (\begin{DoxyParamCaption}\item[{int}]{iz,  }\item[{double}]{k,  }\item[{int}]{ell }\end{DoxyParamCaption})}
+
+
+
+The documentation for this class was generated from the following files\+:\begin{DoxyCompactItemize}
+\item 
+frequency\+\_\+hierarchy\+\_\+module/\mbox{\hyperlink{_heater__mixing__terms_8hpp}{Heater\+\_\+mixing\+\_\+terms.\+hpp}}\item 
+frequency\+\_\+hierarchy\+\_\+module/\mbox{\hyperlink{_heater__mixing__terms_8cpp}{Heater\+\_\+mixing\+\_\+terms.\+cpp}}\end{DoxyCompactItemize}

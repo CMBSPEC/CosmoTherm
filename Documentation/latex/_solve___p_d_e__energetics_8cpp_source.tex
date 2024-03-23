@@ -1,0 +1,327 @@
+\doxysection{Solve\+\_\+\+PDE\+\_\+energetics.\+cpp}
+\hypertarget{_solve___p_d_e__energetics_8cpp_source}{}\label{_solve___p_d_e__energetics_8cpp_source}\index{Thermalization\_Module/Solve\_PDE\_Plugins/Solve\_PDE\_energetics.cpp@{Thermalization\_Module/Solve\_PDE\_Plugins/Solve\_PDE\_energetics.cpp}}
+\mbox{\hyperlink{_solve___p_d_e__energetics_8cpp}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//}}
+\DoxyCodeLine{00003\ \textcolor{comment}{//\ Solve\ simple\ coupled\ equation\ for\ total\ energetics\ of\ problem}}
+\DoxyCodeLine{00004\ \textcolor{comment}{//}}
+\DoxyCodeLine{00005\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00006\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{_solve___p_d_e__energetics_8cpp_a3dd02de0573e5033a7c644901287c44d}{Solve\_global\_energetics}}(\textcolor{keywordtype}{double}\ zs,\ \textcolor{keywordtype}{double}\ ze,\ \mbox{\hyperlink{class_cosmos}{Cosmos}}\ \&cosm,}
+\DoxyCodeLine{00007\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structinputs__def___p_d_e}{inputs\_def\_PDE}}\ \&startup,}
+\DoxyCodeLine{00008\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ write\_file,\ \textcolor{keywordtype}{string}\ \mbox{\hyperlink{nsnd__2gamma__profiles_8cpp_acf871232a5e3685d0ec71026cb1ae305}{path}},\ \textcolor{keywordtype}{string}\ endname,}
+\DoxyCodeLine{00009\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{main___source__term_8cpp_a1bdcfae3209cbd96db35a2ae356fa15e}{verbosity}}=0)}
+\DoxyCodeLine{00010\ \{}
+\DoxyCodeLine{00011\ \ \ \ \ \textcolor{keywordflow}{if}(\mbox{\hyperlink{main___source__term_8cpp_a1bdcfae3209cbd96db35a2ae356fa15e}{verbosity}}>=0)}
+\DoxyCodeLine{00012\ \ \ \ \ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}\ Solve\_global\_energetics\ ::"{}}}
+\DoxyCodeLine{00013\ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\ Computing\ solution\ for\ total\ energetics\ of\ the\ Universe.\ "{}}\ <<\ endl;}
+\DoxyCodeLine{00014\ }
+\DoxyCodeLine{00015\ \ \ \ \ \mbox{\hyperlink{structvars___p_d_e__def}{vars\_PDE\_def}}\ DEF;}
+\DoxyCodeLine{00016\ \ \ \ \ \textcolor{keywordtype}{double}\ Drho\_rho=startup.\mbox{\hyperlink{structinputs__def___p_d_e_a079d39de85a0ef7135f07922bed2ee55}{initial}}.\mbox{\hyperlink{structinitial__def___p_d_e__vars_a7ccaeef1a2e15d83e5faf004c66a9fa8}{Drho\_rho}};}
+\DoxyCodeLine{00017\ \ \ \ \ DEF.\mbox{\hyperlink{structvars___p_d_e__def_a7b6cbdd95d0a88760d52ecc59794c48c}{init}}(zs,\ ze,\ cosm,\ startup,\ Drho\_rho,\ 0);}
+\DoxyCodeLine{00018\ }
+\DoxyCodeLine{00019\ \ \ \ \ \textcolor{keywordtype}{int}\ neq=6;}
+\DoxyCodeLine{00020\ \ \ \ \ \mbox{\hyperlink{struct_o_d_e__solver___solution}{ODE\_solver\_Solution}}\ Sz\_e(neq);}
+\DoxyCodeLine{00021\ \ \ \ \ ODE\_solver\_accuracies\ tols\_e(neq);}
+\DoxyCodeLine{00022\ \ \ \ \ \mbox{\hyperlink{struct_o_d_e___solver__data}{ODE\_Solver\_data}}\ ODE\_Solver\_info\_PDE\_e;}
+\DoxyCodeLine{00023\ }
+\DoxyCodeLine{00024\ \ \ \ \ tols\_e.rel.resize(neq,\ 1.0e-\/6);}
+\DoxyCodeLine{00025\ \ \ \ \ tols\_e.abs.resize(neq,\ 1.0e-\/80);}
+\DoxyCodeLine{00026\ }
+\DoxyCodeLine{00027\ \ \ \ \ Sz\_e.\mbox{\hyperlink{struct_o_d_e__solver___solution_a51c22889b8f07b5097c0683872aaf5e3}{z}}=zs;}
+\DoxyCodeLine{00028\ \ \ \ \ Sz\_e.\mbox{\hyperlink{struct_o_d_e__solver___solution_a29bcd98824d71a33f4b04eebcd800cb8}{y}}[0]=0.0;\ \ \textcolor{comment}{//\ y\ ==a\string^3\ rho\_x}}
+\DoxyCodeLine{00029\ \ \ \ \ Sz\_e.\mbox{\hyperlink{struct_o_d_e__solver___solution_a29bcd98824d71a33f4b04eebcd800cb8}{y}}[1]=0.0;\ \ \textcolor{comment}{//\ y\ ==a\string^4\ Drho\_g}}
+\DoxyCodeLine{00030\ \ \ \ \ Sz\_e.\mbox{\hyperlink{struct_o_d_e__solver___solution_a29bcd98824d71a33f4b04eebcd800cb8}{y}}[2]=0.0;\ \ \textcolor{comment}{//\ y\ ==rho-\/1;\ rho=Te/Tg}}
+\DoxyCodeLine{00031\ \ \ \ \ Sz\_e.\mbox{\hyperlink{struct_o_d_e__solver___solution_a29bcd98824d71a33f4b04eebcd800cb8}{y}}[3]=0.0;\ \ \textcolor{comment}{//\ y\ ==\ ln\ NX\ a\string^3\ \ well\ before\ decay}}
+\DoxyCodeLine{00032\ \ \ \ \ Sz\_e.\mbox{\hyperlink{struct_o_d_e__solver___solution_a29bcd98824d71a33f4b04eebcd800cb8}{y}}[4]=0.0;\ \ \textcolor{comment}{//\ y\ ==\ ln\ NX\ a\string^3\ \ well\ before\ decay}}
+\DoxyCodeLine{00033\ \ \ \ \ Sz\_e.\mbox{\hyperlink{struct_o_d_e__solver___solution_a29bcd98824d71a33f4b04eebcd800cb8}{y}}[5]=0.0;\ \ \textcolor{comment}{//\ y\ ==\ Drho/rho\_tot}}
+\DoxyCodeLine{00034\ }
+\DoxyCodeLine{00035\ \ \ \ \ ODE\_Solver\_info\_PDE\_e.p=\&DEF;}
+\DoxyCodeLine{00036\ \ \ \ \ \mbox{\hyperlink{_o_d_e__solver_8_recfast_8h_a9e63bd75064f7b29d28b70ceb3bfa616}{ODE\_Solver\_set\_up\_solution\_and\_memory}}(Sz\_e,\ tols\_e,\ ODE\_Solver\_info\_PDE\_e,\ \mbox{\hyperlink{define___p_d_e_8h_af05a1eb855e2c9ab310956c60e80cd8d}{fcn\_jac\_energy}},\ 0);}
+\DoxyCodeLine{00037\ }
+\DoxyCodeLine{00038\ \ \ \ \ ofstream\ ofile;}
+\DoxyCodeLine{00039\ \ \ \ \ \textcolor{keywordflow}{if}(write\_file)}
+\DoxyCodeLine{00040\ \ \ \ \ \{}
+\DoxyCodeLine{00041\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{string}\ fname=\mbox{\hyperlink{nsnd__2gamma__profiles_8cpp_acf871232a5e3685d0ec71026cb1ae305}{path}}+\textcolor{stringliteral}{"{}./energetics"{}}+endname;}
+\DoxyCodeLine{00042\ \ \ \ \ \ \ \ \ ofile.open(fname.c\_str());}
+\DoxyCodeLine{00043\ \ \ \ \ \ \ \ \ ofile.precision(16);}
+\DoxyCodeLine{00044\ \ \ \ \ \}}
+\DoxyCodeLine{00045\ }
+\DoxyCodeLine{00046\ \ \ \ \ \textcolor{keywordtype}{double}\ dz\_z=5.0e-\/4;}
+\DoxyCodeLine{00047\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{main___source__term_8cpp_a552a8f60fb915b242d7bf2d9591a876c}{zin}}=zs,\ zout,\ dz;}
+\DoxyCodeLine{00048\ \ \ \ \ \textcolor{keywordflow}{do}}
+\DoxyCodeLine{00049\ \ \ \ \ \{}
+\DoxyCodeLine{00050\ \ \ \ \ \ \ \ \ \textcolor{comment}{//================================================================================}}
+\DoxyCodeLine{00051\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ set\ step-\/size}}
+\DoxyCodeLine{00052\ \ \ \ \ \ \ \ \ \textcolor{comment}{//================================================================================}}
+\DoxyCodeLine{00053\ \ \ \ \ \ \ \ \ dz=-\/dz\_z*\mbox{\hyperlink{main___source__term_8cpp_a552a8f60fb915b242d7bf2d9591a876c}{zin}};}
+\DoxyCodeLine{00054\ \ \ \ \ \ \ \ \ zout=\mbox{\hyperlink{routines_8cpp_a452d2724d2f82cc2c17f54b388232200}{max}}(ze,\ \mbox{\hyperlink{main___source__term_8cpp_a552a8f60fb915b242d7bf2d9591a876c}{zin}}+dz);}
+\DoxyCodeLine{00055\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(ze<=1.0\ \&\&\ zout-\/ze<1.0e-\/2)\ zout=ze;}
+\DoxyCodeLine{00056\ }
+\DoxyCodeLine{00057\ \ \ \ \ \ \ \ \ \textcolor{comment}{//================================================================================}}
+\DoxyCodeLine{00058\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ do\ time-\/step}}
+\DoxyCodeLine{00059\ \ \ \ \ \ \ \ \ \textcolor{comment}{//================================================================================}}
+\DoxyCodeLine{00060\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ comment\ JC:\ might\ have\ to\ do\ finer\ resolution\ for\ Greens\ function\ cases}}
+\DoxyCodeLine{00061\ \ \ \ \ \ \ \ \ \textcolor{comment}{//================================================================================}}
+\DoxyCodeLine{00062\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{_o_d_e__solver_8_recfast_8h_a250b0c59493e609a6f9ecbccd82579da}{ODE\_Solver\_Solve\_history}}(\mbox{\hyperlink{main___source__term_8cpp_a552a8f60fb915b242d7bf2d9591a876c}{zin}},\ zout,\ 1.0e-\/8*\mbox{\hyperlink{main___source__term_8cpp_a552a8f60fb915b242d7bf2d9591a876c}{zin}},\ fabs(\mbox{\hyperlink{main___source__term_8cpp_a552a8f60fb915b242d7bf2d9591a876c}{zin}}-\/ze),\ Sz\_e,\ ODE\_Solver\_info\_PDE\_e);}
+\DoxyCodeLine{00063\ }
+\DoxyCodeLine{00064\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(write\_file)}
+\DoxyCodeLine{00065\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00066\ \ \ \ \ \ \ \ \ \ \ \ \ ofile\ <<\ zout}
+\DoxyCodeLine{00067\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ fabs(Sz\_e.\mbox{\hyperlink{struct_o_d_e__solver___solution_a29bcd98824d71a33f4b04eebcd800cb8}{y}}[0])}
+\DoxyCodeLine{00068\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ \mbox{\hyperlink{physical__consts_8h_a9f72a1ca25a17e44dad0e4bae8842bac}{const\_me\_gr}}*fabs(Sz\_e.\mbox{\hyperlink{struct_o_d_e__solver___solution_a29bcd98824d71a33f4b04eebcd800cb8}{y}}[0])*pow(1.0+zout,\ 3)}
+\DoxyCodeLine{00069\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ Sz\_e.\mbox{\hyperlink{struct_o_d_e__solver___solution_a29bcd98824d71a33f4b04eebcd800cb8}{y}}[1]\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ fabs(Sz\_e.\mbox{\hyperlink{struct_o_d_e__solver___solution_a29bcd98824d71a33f4b04eebcd800cb8}{y}}[1])}
+\DoxyCodeLine{00070\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ \mbox{\hyperlink{physical__consts_8h_a9f72a1ca25a17e44dad0e4bae8842bac}{const\_me\_gr}}*Sz\_e.\mbox{\hyperlink{struct_o_d_e__solver___solution_a29bcd98824d71a33f4b04eebcd800cb8}{y}}[1]*pow(1.0+zout,\ 4)}
+\DoxyCodeLine{00071\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ \mbox{\hyperlink{physical__consts_8h_a9f72a1ca25a17e44dad0e4bae8842bac}{const\_me\_gr}}*fabs(Sz\_e.\mbox{\hyperlink{struct_o_d_e__solver___solution_a29bcd98824d71a33f4b04eebcd800cb8}{y}}[1])*pow(1.0+zout,\ 4)}
+\DoxyCodeLine{00072\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ Sz\_e.\mbox{\hyperlink{struct_o_d_e__solver___solution_a29bcd98824d71a33f4b04eebcd800cb8}{y}}[2]\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ fabs(Sz\_e.\mbox{\hyperlink{struct_o_d_e__solver___solution_a29bcd98824d71a33f4b04eebcd800cb8}{y}}[2])}
+\DoxyCodeLine{00073\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ \mbox{\hyperlink{define___p_d_e_8h_a3861869611c260fc8c56f22ba95d4cbd}{compute\_Drho\_rho}}(DEF,\ zout,\ zs)*cosm.\mbox{\hyperlink{class_cosmos_ae8a23c1d521c28e788599a2b70262663}{rho\_g\_1\_cm3}}(0.0)\ <<\ \textcolor{stringliteral}{"{}\ "{}};}
+\DoxyCodeLine{00074\ }
+\DoxyCodeLine{00075\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ decay\ scenarios}}
+\DoxyCodeLine{00076\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{class_photon___injection__pars}{Photon\_Injection\_pars}}\ PIpars=DEF.\mbox{\hyperlink{structvars___p_d_e__def_a3ac3bed783f7d39350409d25b98e2ccb}{inputs}}.\mbox{\hyperlink{structinputs__def___p_d_e_a079d39de85a0ef7135f07922bed2ee55}{initial}}.\mbox{\hyperlink{structinitial__def___p_d_e__vars_aa3bf75eb1fe5e41e7556621e191bb6bb}{PIpars}};}
+\DoxyCodeLine{00077\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ Gamma\_dec=PIpars.\mbox{\hyperlink{class_photon___injection__pars_aa2ea5398968f1782dec3a240e642f521}{Gamma\_dec}};}
+\DoxyCodeLine{00078\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ xav=PIpars.\mbox{\hyperlink{class_photon___injection__pars_a59849530944f5c4160ae09c0358b8fda}{x\_dec}}/(1.0+zout);}
+\DoxyCodeLine{00079\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ ninj=exp(-\/xav)/\mbox{\hyperlink{routines_8cpp_aeb9636fe864fdee8b3f6a6b0cb22d751}{one\_minus\_exp\_mx}}(xav);}
+\DoxyCodeLine{00080\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ fac=\mbox{\hyperlink{_definitions_8h_a8374739f3668603e50d0790bd69f3f43}{G21\_Int\_pl}}/\mbox{\hyperlink{_definitions_8h_a3df1305e3c25580dd611e3b04d492a33}{G31\_Int\_pl}}\ *\ xav\ *\ Gamma\_dec\ /\ cosm.\mbox{\hyperlink{class_cosmos_a297951c50f93b240d7479a0ac5a08c28}{H}}(zout)\ \textcolor{comment}{//\ /(1.0+zout)}}
+\DoxyCodeLine{00081\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ *\ exp(\ -\/pow((1.0+zout)/1.98e+6,\ 2.5)\ );}
+\DoxyCodeLine{00082\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ NXa3=exp(Sz\_e.\mbox{\hyperlink{struct_o_d_e__solver___solution_a29bcd98824d71a33f4b04eebcd800cb8}{y}}[3]),\ NXa3stim=exp(Sz\_e.\mbox{\hyperlink{struct_o_d_e__solver___solution_a29bcd98824d71a33f4b04eebcd800cb8}{y}}[4]);}
+\DoxyCodeLine{00083\ }
+\DoxyCodeLine{00084\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ NX\ solutions}}
+\DoxyCodeLine{00085\ \ \ \ \ \ \ \ \ \ \ \ \ ofile\ \ <<\ NXa3\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ NXa3stim\ <<\ \textcolor{stringliteral}{"{}\ "{}}}
+\DoxyCodeLine{00086\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ t\_cos\ and\ t\_dec\ which\ are\ essentially\ the\ integrals\ of\ dln\ NX\ a\string^3\ /\ dz}}
+\DoxyCodeLine{00087\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ -\/Sz\_e.\mbox{\hyperlink{struct_o_d_e__solver___solution_a29bcd98824d71a33f4b04eebcd800cb8}{y}}[3]/Gamma\_dec\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ cosm.\mbox{\hyperlink{class_cosmos_a9bc9a81fb0e6f02e58b56b28a7e05914}{t}}(zout)\ <<\ \textcolor{stringliteral}{"{}\ "{}}}
+\DoxyCodeLine{00088\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ -\/Sz\_e.\mbox{\hyperlink{struct_o_d_e__solver___solution_a29bcd98824d71a33f4b04eebcd800cb8}{y}}[4]/Gamma\_dec\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ PIpars.\mbox{\hyperlink{class_photon___injection__pars_a7c15802ee2c073a21027c64113541c50}{t\_dec\_stim}}(zout,\ cosm)\ <<\ \textcolor{stringliteral}{"{}\ "{}}}
+\DoxyCodeLine{00089\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ dln\ rho\ a\string^4\ /\ ln\ z\ for\ finj=1}}
+\DoxyCodeLine{00090\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ fac*NXa3\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ fac*(1.0+2.0*ninj)*NXa3stim\ <<\ \textcolor{stringliteral}{"{}\ "{}}}
+\DoxyCodeLine{00091\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ ln\ rho\ a\string^4\ for\ finj=1}}
+\DoxyCodeLine{00092\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ Sz\_e.\mbox{\hyperlink{struct_o_d_e__solver___solution_a29bcd98824d71a33f4b04eebcd800cb8}{y}}[5]}
+\DoxyCodeLine{00093\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ endl;}
+\DoxyCodeLine{00094\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00095\ }
+\DoxyCodeLine{00096\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{main___source__term_8cpp_a552a8f60fb915b242d7bf2d9591a876c}{zin}}=zout;}
+\DoxyCodeLine{00097\ \ \ \ \ \}}
+\DoxyCodeLine{00098\ \ \ \ \ \textcolor{keywordflow}{while}(zout>ze);}
+\DoxyCodeLine{00099\ }
+\DoxyCodeLine{00100\ \ \ \ \ \textcolor{keywordflow}{if}(write\_file)\ ofile.close();}
+\DoxyCodeLine{00101\ \ \ \ \ ODE\_Solver\_info\_PDE\_e.clear();}
+\DoxyCodeLine{00102\ }
+\DoxyCodeLine{00103\ \ \ \ \ \textcolor{comment}{//\ save\ Dlnrho\_finj1}}
+\DoxyCodeLine{00104\ \ \ \ \ startup.\mbox{\hyperlink{structinputs__def___p_d_e_a8e623696c7e0f5d2e419db574e8357fb}{derived}}.\mbox{\hyperlink{structderived__def___p_d_e__vars_ad4caa4baa72e1467237ad60f57df74f6}{Dlnrho\_finj1}}=Sz\_e.\mbox{\hyperlink{struct_o_d_e__solver___solution_a29bcd98824d71a33f4b04eebcd800cb8}{y}}[5];}
+\DoxyCodeLine{00105\ }
+\DoxyCodeLine{00106\ \ \ \ \ \textcolor{keywordflow}{if}(\mbox{\hyperlink{main___source__term_8cpp_a1bdcfae3209cbd96db35a2ae356fa15e}{verbosity}}>=0)\ cout\ <<\ \textcolor{stringliteral}{"{}\ Solve\_global\_energetics\ ::\ Done.\ "{}}\ <<\ endl;}
+\DoxyCodeLine{00107\ }
+\DoxyCodeLine{00108\ \ \ \ \ \textcolor{keywordflow}{return}\ Sz\_e.\mbox{\hyperlink{struct_o_d_e__solver___solution_a29bcd98824d71a33f4b04eebcd800cb8}{y}}[1]*pow(1.0+zout,\ 4)/cosm.\mbox{\hyperlink{class_cosmos_ae8a23c1d521c28e788599a2b70262663}{rho\_g\_1\_cm3}}(zout);\ \textcolor{comment}{//\ Drho\_rho}}
+\DoxyCodeLine{00109\ \}}
+\DoxyCodeLine{00110\ }
+\DoxyCodeLine{00111\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00112\ \textcolor{comment}{//}}
+\DoxyCodeLine{00113\ \textcolor{comment}{//\ properly\ solve\ the\ initial\ condition\ from\ total\ energetics\ of\ problem}}
+\DoxyCodeLine{00114\ \textcolor{comment}{//}}
+\DoxyCodeLine{00115\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00116\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{struct_solve__energetics___data}{Solve\_energetics\_Data}}}
+\DoxyCodeLine{00117\ \{}
+\DoxyCodeLine{00118\ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{struct_solve__energetics___data_ae2f0f3cadf7d73ec6c604fe1da56561c}{show}};}
+\DoxyCodeLine{00119\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{struct_solve__energetics___data_a2cb0472c479ebfe77b374039e49f9857}{zs}},\ \mbox{\hyperlink{struct_solve__energetics___data_ac04111b905cab508e2875a0bc2402b27}{ze}},\ \mbox{\hyperlink{struct_solve__energetics___data_a5fa3ff1151bbdb1d528eee0438ae80ba}{Drho\_rho\_CMB}};}
+\DoxyCodeLine{00120\ \ \ \ \ \mbox{\hyperlink{class_cosmos}{Cosmos}}\ *\mbox{\hyperlink{struct_solve__energetics___data_a3dea06a2a9bd5f052c4c479117b61e79}{cosm}};}
+\DoxyCodeLine{00121\ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structinputs__def___p_d_e}{inputs\_def\_PDE}}\ *\mbox{\hyperlink{struct_solve__energetics___data_adce58ae4e7426e28098f36162acf9396}{startup}};}
+\DoxyCodeLine{00122\ \ \ \ \ \mbox{\hyperlink{structvars___p_d_e__def}{vars\_PDE\_def}}\ \mbox{\hyperlink{struct_solve__energetics___data_a2565a30f52fc0859aee85afb1ff87f95}{DEF}};}
+\DoxyCodeLine{00123\ }
+\DoxyCodeLine{00124\ \ \ \ \ vector<double>\ \mbox{\hyperlink{struct_solve__energetics___data_a2d8c499b0a39edffa89364b5931092f3}{lza}},\ \mbox{\hyperlink{struct_solve__energetics___data_a904263cbbf96df82f3eabaec3f30b06a}{ta}},\ \mbox{\hyperlink{struct_solve__energetics___data_a4e1f6a274e3d7364ee891a72c58c19df}{DH\_H}},\ \mbox{\hyperlink{struct_solve__energetics___data_a51fb3800b414248baa70d0a06b44d1a5}{H}};}
+\DoxyCodeLine{00125\ \ \ \ \ vector<double>\ \mbox{\hyperlink{struct_solve__energetics___data_a8ee829028a2842e893e5e14b9b7cb992}{rho\_X}},\ \mbox{\hyperlink{struct_solve__energetics___data_a839a245e489b8f4c6f0a8c96aefcf130}{Drho\_g}},\ \mbox{\hyperlink{struct_solve__energetics___data_a6b3552d71ec739f392ccf4633a681902}{Dlnrho\_CMB}};}
+\DoxyCodeLine{00126\ }
+\DoxyCodeLine{00127\ \ \ \ \ \mbox{\hyperlink{struct_solve__energetics___data_a5feb64537214d78e4ba11dd8b5827b4f}{Solve\_energetics\_Data}}()}
+\DoxyCodeLine{00128\ \ \ \ \ \{}
+\DoxyCodeLine{00129\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_solve__energetics___data_ae2f0f3cadf7d73ec6c604fe1da56561c}{show}}=0;}
+\DoxyCodeLine{00130\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_solve__energetics___data_a3dea06a2a9bd5f052c4c479117b61e79}{cosm}}=NULL;}
+\DoxyCodeLine{00131\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_solve__energetics___data_adce58ae4e7426e28098f36162acf9396}{startup}}=NULL;}
+\DoxyCodeLine{00132\ \ \ \ \ \}}
+\DoxyCodeLine{00133\ }
+\DoxyCodeLine{00134\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{struct_solve__energetics___data_ac97f76b4f9d044daf288cb17712f8843}{clear\_z\_info}}()}
+\DoxyCodeLine{00135\ \ \ \ \ \{}
+\DoxyCodeLine{00136\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_solve__energetics___data_a2d8c499b0a39edffa89364b5931092f3}{lza}}.clear();}
+\DoxyCodeLine{00137\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_solve__energetics___data_a904263cbbf96df82f3eabaec3f30b06a}{ta}}.clear();}
+\DoxyCodeLine{00138\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_solve__energetics___data_a4e1f6a274e3d7364ee891a72c58c19df}{DH\_H}}.clear();}
+\DoxyCodeLine{00139\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_solve__energetics___data_a51fb3800b414248baa70d0a06b44d1a5}{H}}.clear();}
+\DoxyCodeLine{00140\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_solve__energetics___data_a8ee829028a2842e893e5e14b9b7cb992}{rho\_X}}.clear();}
+\DoxyCodeLine{00141\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_solve__energetics___data_a839a245e489b8f4c6f0a8c96aefcf130}{Drho\_g}}.clear();}
+\DoxyCodeLine{00142\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_solve__energetics___data_a6b3552d71ec739f392ccf4633a681902}{Dlnrho\_CMB}}.clear();}
+\DoxyCodeLine{00143\ \ \ \ \ \}}
+\DoxyCodeLine{00144\ \};}
+\DoxyCodeLine{00145\ }
+\DoxyCodeLine{00146\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{_solve___p_d_e__energetics_8cpp_af9f14d998e874e0b378a3790ba331cf8}{func\_Solve\_energetics}}(\textcolor{keywordtype}{double}\ *f\_X,\ \textcolor{keywordtype}{void}\ *p)}
+\DoxyCodeLine{00147\ \{}
+\DoxyCodeLine{00148\ \ \ \ \ \mbox{\hyperlink{struct_solve__energetics___data}{Solve\_energetics\_Data}}\ \&D=*(\mbox{\hyperlink{struct_solve__energetics___data}{Solve\_energetics\_Data}}\ *)p;}
+\DoxyCodeLine{00149\ \ \ \ \ D.\mbox{\hyperlink{struct_solve__energetics___data_a2565a30f52fc0859aee85afb1ff87f95}{DEF}}.\mbox{\hyperlink{structvars___p_d_e__def_a3ac3bed783f7d39350409d25b98e2ccb}{inputs}}.\mbox{\hyperlink{structinputs__def___p_d_e_a079d39de85a0ef7135f07922bed2ee55}{initial}}.\mbox{\hyperlink{structinitial__def___p_d_e__vars_a1862e5b4cd839810ac1595ad2ccbbcc8}{f\_X}}=*f\_X;}
+\DoxyCodeLine{00150\ \ \ \ \ D.\mbox{\hyperlink{struct_solve__energetics___data_ac97f76b4f9d044daf288cb17712f8843}{clear\_z\_info}}();}
+\DoxyCodeLine{00151\ }
+\DoxyCodeLine{00152\ \ \ \ \ \textcolor{keywordtype}{int}\ neq=4;}
+\DoxyCodeLine{00153\ \ \ \ \ \mbox{\hyperlink{struct_o_d_e__solver___solution}{ODE\_solver\_Solution}}\ Sz\_e(neq);}
+\DoxyCodeLine{00154\ \ \ \ \ ODE\_solver\_accuracies\ tols\_e(neq);}
+\DoxyCodeLine{00155\ \ \ \ \ \mbox{\hyperlink{struct_o_d_e___solver__data}{ODE\_Solver\_data}}\ ODE\_Solver\_info\_PDE\_e;}
+\DoxyCodeLine{00156\ }
+\DoxyCodeLine{00157\ \ \ \ \ tols\_e.rel.resize(neq,\ 1.0e-\/7);}
+\DoxyCodeLine{00158\ \ \ \ \ tols\_e.abs.resize(neq,\ 1.0e-\/80);}
+\DoxyCodeLine{00159\ }
+\DoxyCodeLine{00160\ \ \ \ \ Sz\_e.\mbox{\hyperlink{struct_o_d_e__solver___solution_a51c22889b8f07b5097c0683872aaf5e3}{z}}=D.\mbox{\hyperlink{struct_solve__energetics___data_a2cb0472c479ebfe77b374039e49f9857}{zs}};}
+\DoxyCodeLine{00161\ \ \ \ \ \textcolor{keywordtype}{double}\ f\_eV\_to\_g=\mbox{\hyperlink{physical__consts_8h_a9f72a1ca25a17e44dad0e4bae8842bac}{const\_me\_gr}}/(\mbox{\hyperlink{physical__consts_8h_a8232e555dc24842a4c533b2a32c18380}{const\_me}}*1.0e+3);}
+\DoxyCodeLine{00162\ \ \ \ \ \textcolor{comment}{//\ y\ ==a\string^3\ rho\_X\ [in\ g\ /\ cm\string^3\ ]}}
+\DoxyCodeLine{00163\ \ \ \ \ Sz\_e.\mbox{\hyperlink{struct_o_d_e__solver___solution_a29bcd98824d71a33f4b04eebcd800cb8}{y}}[0]=f\_eV\_to\_g*D.\mbox{\hyperlink{struct_solve__energetics___data_a2565a30f52fc0859aee85afb1ff87f95}{DEF}}.\mbox{\hyperlink{structvars___p_d_e__def_a3ac3bed783f7d39350409d25b98e2ccb}{inputs}}.\mbox{\hyperlink{structinputs__def___p_d_e_a079d39de85a0ef7135f07922bed2ee55}{initial}}.\mbox{\hyperlink{structinitial__def___p_d_e__vars_a1862e5b4cd839810ac1595ad2ccbbcc8}{f\_X}}*D.\mbox{\hyperlink{struct_solve__energetics___data_a2565a30f52fc0859aee85afb1ff87f95}{DEF}}.\mbox{\hyperlink{structvars___p_d_e__def_a1e505bcce58a33ce46bbfc2544fd6e5d}{cosm}}-\/>\mbox{\hyperlink{class_cosmos_affa2e28e92fa544a07b50ecc84bc9463}{NH}}(0);}
+\DoxyCodeLine{00164\ \ \ \ \ \textcolor{comment}{//\ y\ ==a\string^4\ Drho\_g\ [with\ respect\ to\ rho\_g\_in\ <\ rho\_CMB(z\_in)]}}
+\DoxyCodeLine{00165\ \ \ \ \ Sz\_e.\mbox{\hyperlink{struct_o_d_e__solver___solution_a29bcd98824d71a33f4b04eebcd800cb8}{y}}[1]=0.0;}
+\DoxyCodeLine{00166\ \ \ \ \ \textcolor{comment}{//\ cosmic\ time\ variable}}
+\DoxyCodeLine{00167\ \ \ \ \ \textcolor{comment}{//\ comment:\ t=t\_start\ assumption\ is\ that\ t\_start\ <<\ t\_X\ so\ the\ exact\ time\ does\ not\ matter\ [JC]}}
+\DoxyCodeLine{00168\ \ \ \ \ Sz\_e.\mbox{\hyperlink{struct_o_d_e__solver___solution_a29bcd98824d71a33f4b04eebcd800cb8}{y}}[2]=D.\mbox{\hyperlink{struct_solve__energetics___data_a2565a30f52fc0859aee85afb1ff87f95}{DEF}}.\mbox{\hyperlink{structvars___p_d_e__def_a1e505bcce58a33ce46bbfc2544fd6e5d}{cosm}}-\/>\mbox{\hyperlink{class_cosmos_a9bc9a81fb0e6f02e58b56b28a7e05914}{t}}(D.\mbox{\hyperlink{struct_solve__energetics___data_a2cb0472c479ebfe77b374039e49f9857}{zs}});}
+\DoxyCodeLine{00169\ \ \ \ \ \textcolor{comment}{//\ modification\ to\ Hubble\ (if\ include\_hubble\_change==1)}}
+\DoxyCodeLine{00170\ \ \ \ \ Sz\_e.\mbox{\hyperlink{struct_o_d_e__solver___solution_a29bcd98824d71a33f4b04eebcd800cb8}{y}}[3]=\mbox{\hyperlink{define___p_d_e_8h_aeafb32e7543f6b6e808587ed56261d97}{compute\_DH\_H}}(D.\mbox{\hyperlink{struct_solve__energetics___data_a2cb0472c479ebfe77b374039e49f9857}{zs}},\ \&Sz\_e.\mbox{\hyperlink{struct_o_d_e__solver___solution_a29bcd98824d71a33f4b04eebcd800cb8}{y}}[0],\ D.\mbox{\hyperlink{struct_solve__energetics___data_a2565a30f52fc0859aee85afb1ff87f95}{DEF}});\ \textcolor{comment}{//\ will\ model\ this\ using\ OAE}}
+\DoxyCodeLine{00171\ }
+\DoxyCodeLine{00172\ \ \ \ \ ODE\_Solver\_info\_PDE\_e.p=\&D.\mbox{\hyperlink{struct_solve__energetics___data_a2565a30f52fc0859aee85afb1ff87f95}{DEF}};}
+\DoxyCodeLine{00173\ \ \ \ \ ODE\_Solver\_info\_PDE\_e.LA\_solver=\textcolor{stringliteral}{"{}Gaussian"{}};}
+\DoxyCodeLine{00174\ \ \ \ \ \mbox{\hyperlink{_o_d_e__solver_8_recfast_8h_a9e63bd75064f7b29d28b70ceb3bfa616}{ODE\_Solver\_set\_up\_solution\_and\_memory}}(Sz\_e,\ tols\_e,\ ODE\_Solver\_info\_PDE\_e,\ \mbox{\hyperlink{define___p_d_e_8h_aa72c3861750b279848d48beae05ed385}{fcn\_jac\_large\_energy}},\ 0);}
+\DoxyCodeLine{00175\ }
+\DoxyCodeLine{00176\ \ \ \ \ \textcolor{keywordtype}{double}\ dz\_z,\ dz\_z\_0=5.0e-\/3;}
+\DoxyCodeLine{00177\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{main___source__term_8cpp_a552a8f60fb915b242d7bf2d9591a876c}{zin}}=D.\mbox{\hyperlink{struct_solve__energetics___data_a2cb0472c479ebfe77b374039e49f9857}{zs}},\ zout,\ dz;}
+\DoxyCodeLine{00178\ \ \ \ \ \textcolor{keywordflow}{do}}
+\DoxyCodeLine{00179\ \ \ \ \ \{}
+\DoxyCodeLine{00180\ \ \ \ \ \ \ \ \ \textcolor{comment}{//================================================================================}}
+\DoxyCodeLine{00181\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ set\ step-\/size}}
+\DoxyCodeLine{00182\ \ \ \ \ \ \ \ \ \textcolor{comment}{//================================================================================}}
+\DoxyCodeLine{00183\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(fabs(D.\mbox{\hyperlink{struct_solve__energetics___data_a2cb0472c479ebfe77b374039e49f9857}{zs}}/\mbox{\hyperlink{main___source__term_8cpp_a552a8f60fb915b242d7bf2d9591a876c}{zin}}-\/1.0)<0.001)\ dz\_z=1.0e-\/6;}
+\DoxyCodeLine{00184\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ dz\_z=dz\_z\_0;}
+\DoxyCodeLine{00185\ }
+\DoxyCodeLine{00186\ \ \ \ \ \ \ \ \ dz=-\/dz\_z*\mbox{\hyperlink{main___source__term_8cpp_a552a8f60fb915b242d7bf2d9591a876c}{zin}};}
+\DoxyCodeLine{00187\ \ \ \ \ \ \ \ \ zout=\mbox{\hyperlink{routines_8cpp_a452d2724d2f82cc2c17f54b388232200}{max}}(D.\mbox{\hyperlink{struct_solve__energetics___data_ac04111b905cab508e2875a0bc2402b27}{ze}},\ \mbox{\hyperlink{main___source__term_8cpp_a552a8f60fb915b242d7bf2d9591a876c}{zin}}+dz);}
+\DoxyCodeLine{00188\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(D.\mbox{\hyperlink{struct_solve__energetics___data_ac04111b905cab508e2875a0bc2402b27}{ze}}<=1.0\ \&\&\ zout-\/D.\mbox{\hyperlink{struct_solve__energetics___data_ac04111b905cab508e2875a0bc2402b27}{ze}}<1.0e-\/2)\ zout=D.\mbox{\hyperlink{struct_solve__energetics___data_ac04111b905cab508e2875a0bc2402b27}{ze}};}
+\DoxyCodeLine{00189\ }
+\DoxyCodeLine{00190\ \ \ \ \ \ \ \ \ \textcolor{comment}{//================================================================================}}
+\DoxyCodeLine{00191\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ do\ time-\/step}}
+\DoxyCodeLine{00192\ \ \ \ \ \ \ \ \ \textcolor{comment}{//================================================================================}}
+\DoxyCodeLine{00193\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ comment\ JC:\ might\ have\ to\ do\ finer\ resolution\ for\ Greens\ function\ cases}}
+\DoxyCodeLine{00194\ \ \ \ \ \ \ \ \ \textcolor{comment}{//================================================================================}}
+\DoxyCodeLine{00195\ \ \ \ \ \ \ \ \ ODE\_Solver\_Solve\_history\_PDE\_ODE\_OAE(\mbox{\hyperlink{main___source__term_8cpp_a552a8f60fb915b242d7bf2d9591a876c}{zin}},\ zout,\ zout,}
+\DoxyCodeLine{00196\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ 1.0e-\/8*\mbox{\hyperlink{main___source__term_8cpp_a552a8f60fb915b242d7bf2d9591a876c}{zin}},\ fabs(\mbox{\hyperlink{main___source__term_8cpp_a552a8f60fb915b242d7bf2d9591a876c}{zin}}-\/zout),}
+\DoxyCodeLine{00197\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Sz\_e,\ ODE\_Solver\_info\_PDE\_e,}
+\DoxyCodeLine{00198\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ neq-\/1,\ 1,\ 5);}
+\DoxyCodeLine{00199\ }
+\DoxyCodeLine{00200\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ save\ information\ for\ calling\ program}}
+\DoxyCodeLine{00201\ \ \ \ \ \ \ \ \ D.\mbox{\hyperlink{struct_solve__energetics___data_a2d8c499b0a39edffa89364b5931092f3}{lza}}.push\_back(log(zout));}
+\DoxyCodeLine{00202\ \ \ \ \ \ \ \ \ D.\mbox{\hyperlink{struct_solve__energetics___data_a904263cbbf96df82f3eabaec3f30b06a}{ta}}.push\_back(Sz\_e.\mbox{\hyperlink{struct_o_d_e__solver___solution_a29bcd98824d71a33f4b04eebcd800cb8}{y}}[2]);}
+\DoxyCodeLine{00203\ \ \ \ \ \ \ \ \ D.\mbox{\hyperlink{struct_solve__energetics___data_a4e1f6a274e3d7364ee891a72c58c19df}{DH\_H}}.push\_back(Sz\_e.\mbox{\hyperlink{struct_o_d_e__solver___solution_a29bcd98824d71a33f4b04eebcd800cb8}{y}}[3]);}
+\DoxyCodeLine{00204\ \ \ \ \ \ \ \ \ D.\mbox{\hyperlink{struct_solve__energetics___data_a51fb3800b414248baa70d0a06b44d1a5}{H}}.push\_back(D.\mbox{\hyperlink{struct_solve__energetics___data_a2565a30f52fc0859aee85afb1ff87f95}{DEF}}.\mbox{\hyperlink{structvars___p_d_e__def_a9cbabd2f7f90affe8d7d3ecd18f1fe1c}{Hz}}*(1.0+Sz\_e.\mbox{\hyperlink{struct_o_d_e__solver___solution_a29bcd98824d71a33f4b04eebcd800cb8}{y}}[3]));}
+\DoxyCodeLine{00205\ }
+\DoxyCodeLine{00206\ \ \ \ \ \ \ \ \ D.\mbox{\hyperlink{struct_solve__energetics___data_a839a245e489b8f4c6f0a8c96aefcf130}{Drho\_g}}.push\_back(Sz\_e.\mbox{\hyperlink{struct_o_d_e__solver___solution_a29bcd98824d71a33f4b04eebcd800cb8}{y}}[1]);}
+\DoxyCodeLine{00207\ \ \ \ \ \ \ \ \ D.\mbox{\hyperlink{struct_solve__energetics___data_a8ee829028a2842e893e5e14b9b7cb992}{rho\_X}}.push\_back(Sz\_e.\mbox{\hyperlink{struct_o_d_e__solver___solution_a29bcd98824d71a33f4b04eebcd800cb8}{y}}[0]);}
+\DoxyCodeLine{00208\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ save\ Drho\_rho\_CMB(z).\ This\ will\ be\ used\ to\ compute\ exact\ initial\ condition}}
+\DoxyCodeLine{00209\ \ \ \ \ \ \ \ \ D.\mbox{\hyperlink{struct_solve__energetics___data_a6b3552d71ec739f392ccf4633a681902}{Dlnrho\_CMB}}.push\_back(Sz\_e.\mbox{\hyperlink{struct_o_d_e__solver___solution_a29bcd98824d71a33f4b04eebcd800cb8}{y}}[1]/D.\mbox{\hyperlink{struct_solve__energetics___data_a3dea06a2a9bd5f052c4c479117b61e79}{cosm}}-\/>\mbox{\hyperlink{class_cosmos_a21ac62a7f27062ab70ac140de23c5ebf}{rho\_g\_g\_cm3}}(0.0));}
+\DoxyCodeLine{00210\ }
+\DoxyCodeLine{00211\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{main___source__term_8cpp_a552a8f60fb915b242d7bf2d9591a876c}{zin}}=zout;}
+\DoxyCodeLine{00212\ \ \ \ \ \}}
+\DoxyCodeLine{00213\ \ \ \ \ \textcolor{keywordflow}{while}(zout>D.\mbox{\hyperlink{struct_solve__energetics___data_ac04111b905cab508e2875a0bc2402b27}{ze}});}
+\DoxyCodeLine{00214\ }
+\DoxyCodeLine{00215\ \ \ \ \ \textcolor{keywordtype}{double}\ rho\_CMB\_fin=D.\mbox{\hyperlink{struct_solve__energetics___data_a3dea06a2a9bd5f052c4c479117b61e79}{cosm}}-\/>\mbox{\hyperlink{class_cosmos_a21ac62a7f27062ab70ac140de23c5ebf}{rho\_g\_g\_cm3}}(zout);}
+\DoxyCodeLine{00216\ \ \ \ \ \textcolor{keywordtype}{double}\ Drho\_g=Sz\_e.\mbox{\hyperlink{struct_o_d_e__solver___solution_a29bcd98824d71a33f4b04eebcd800cb8}{y}}[1]*pow(1.0+zout,\ 4);\ \ \ \ \ \textcolor{comment}{//\ this\ is\ the\ total\ injected\ Drho\_g}}
+\DoxyCodeLine{00217\ \ \ \ \ \textcolor{keywordtype}{double}\ Drho\_rhoCMB=Drho\_g/rho\_CMB\_fin;}
+\DoxyCodeLine{00218\ }
+\DoxyCodeLine{00219\ \ \ \ \ \textcolor{keywordflow}{if}(D.\mbox{\hyperlink{struct_solve__energetics___data_ae2f0f3cadf7d73ec6c604fe1da56561c}{show}})\ cout\ <<\ \textcolor{stringliteral}{"{}\ func\_Solve\_energetics::\ called\ with\ f\_X\ =\ "{}}\ <<\ *f\_X}
+\DoxyCodeLine{00220\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\ Got\ Drho/rho\_CMB\ =\ "{}}\ <<\ Drho\_rhoCMB}
+\DoxyCodeLine{00221\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\(\backslash\)t\ with\ g(f\_X)\ =\ "{}}\ <<\ Drho\_rhoCMB-\/D.\mbox{\hyperlink{struct_solve__energetics___data_a5fa3ff1151bbdb1d528eee0438ae80ba}{Drho\_rho\_CMB}}\ <<\ endl;}
+\DoxyCodeLine{00222\ }
+\DoxyCodeLine{00223\ \ \ \ \ ODE\_Solver\_info\_PDE\_e.clear();}
+\DoxyCodeLine{00224\ \ \ \ \ Sz\_e.clear();\ tols\_e.clear();}
+\DoxyCodeLine{00225\ }
+\DoxyCodeLine{00226\ \ \ \ \ \textcolor{keywordflow}{return}\ Drho\_rhoCMB-\/D.\mbox{\hyperlink{struct_solve__energetics___data_a5fa3ff1151bbdb1d528eee0438ae80ba}{Drho\_rho\_CMB}};\ \textcolor{comment}{//\ these\ should\ start\ to\ agree\ if\ everything\ is\ done\ correctly}}
+\DoxyCodeLine{00227\ \}}
+\DoxyCodeLine{00228\ }
+\DoxyCodeLine{00229\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00230\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{_solve___p_d_e__energetics_8cpp_a3faaba28d644ba236210f57d4342959b}{Solve\_global\_energetics\_large}}(\textcolor{keywordtype}{double}\ zs,\ \textcolor{keywordtype}{double}\ ze,}
+\DoxyCodeLine{00231\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{class_cosmos}{Cosmos}}\ \&cosm,}
+\DoxyCodeLine{00232\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structinputs__def___p_d_e}{inputs\_def\_PDE}}\ \&startup,\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{main___source__term_8cpp_a1bdcfae3209cbd96db35a2ae356fa15e}{verbosity}}=0)}
+\DoxyCodeLine{00233\ \{}
+\DoxyCodeLine{00234\ }
+\DoxyCodeLine{00235\ \ \ \ \ \textcolor{keywordtype}{string}\ func=\textcolor{stringliteral}{"{}\ Solve\_global\_energetics\_large\ ::"{}};}
+\DoxyCodeLine{00236\ }
+\DoxyCodeLine{00237\ \ \ \ \ \textcolor{keywordflow}{if}(\mbox{\hyperlink{main___source__term_8cpp_a1bdcfae3209cbd96db35a2ae356fa15e}{verbosity}}>=0)}
+\DoxyCodeLine{00238\ \ \ \ \ \ \ \ \ cout\ <<\ func\ <<\ \textcolor{stringliteral}{"{}\ Computing\ f\_X\ from\ total\ energetics\ of\ the\ Universe\ "{}}\ <<\ endl;}
+\DoxyCodeLine{00239\ }
+\DoxyCodeLine{00240\ \ \ \ \ \textcolor{keywordtype}{double}\ Drho\_rho\_CMB=startup.\mbox{\hyperlink{structinputs__def___p_d_e_a079d39de85a0ef7135f07922bed2ee55}{initial}}.\mbox{\hyperlink{structinitial__def___p_d_e__vars_a7ccaeef1a2e15d83e5faf004c66a9fa8}{Drho\_rho}};}
+\DoxyCodeLine{00241\ }
+\DoxyCodeLine{00242\ \ \ \ \ \mbox{\hyperlink{struct_solve__energetics___data}{Solve\_energetics\_Data}}\ D;}
+\DoxyCodeLine{00243\ \ \ \ \ D.\mbox{\hyperlink{struct_solve__energetics___data_ac04111b905cab508e2875a0bc2402b27}{ze}}=ze;}
+\DoxyCodeLine{00244\ \ \ \ \ D.\mbox{\hyperlink{struct_solve__energetics___data_a2cb0472c479ebfe77b374039e49f9857}{zs}}=\mbox{\hyperlink{routines_8cpp_a82fe34140a419a1f19200091b808e4ad}{min}}(startup.\mbox{\hyperlink{structinputs__def___p_d_e_a079d39de85a0ef7135f07922bed2ee55}{initial}}.\mbox{\hyperlink{structinitial__def___p_d_e__vars_ad67424bb64510ac3b80614950c4242a2}{z\_X}}*1.0e+5,\ 1.0e+13);\ \ \ \ \textcolor{comment}{//\ start\ the\ computation\ at\ z>>zX}}
+\DoxyCodeLine{00245\ \ \ \ \ D.\mbox{\hyperlink{struct_solve__energetics___data_a5fa3ff1151bbdb1d528eee0438ae80ba}{Drho\_rho\_CMB}}=Drho\_rho\_CMB;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ f\_X\ will\ be\ determined\ to\ fit\ this}}
+\DoxyCodeLine{00246\ \ \ \ \ D.\mbox{\hyperlink{struct_solve__energetics___data_a3dea06a2a9bd5f052c4c479117b61e79}{cosm}}=\&cosm;}
+\DoxyCodeLine{00247\ \ \ \ \ D.\mbox{\hyperlink{struct_solve__energetics___data_adce58ae4e7426e28098f36162acf9396}{startup}}=\&startup;}
+\DoxyCodeLine{00248\ \ \ \ \ D.\mbox{\hyperlink{struct_solve__energetics___data_ae2f0f3cadf7d73ec6c604fe1da56561c}{show}}=1;}
+\DoxyCodeLine{00249\ \ \ \ \ D.\mbox{\hyperlink{struct_solve__energetics___data_a2565a30f52fc0859aee85afb1ff87f95}{DEF}}.\mbox{\hyperlink{structvars___p_d_e__def_a7b6cbdd95d0a88760d52ecc59794c48c}{init}}(D.\mbox{\hyperlink{struct_solve__energetics___data_a2cb0472c479ebfe77b374039e49f9857}{zs}},\ D.\mbox{\hyperlink{struct_solve__energetics___data_ac04111b905cab508e2875a0bc2402b27}{ze}},\ *D.\mbox{\hyperlink{struct_solve__energetics___data_a3dea06a2a9bd5f052c4c479117b61e79}{cosm}},\ *D.\mbox{\hyperlink{struct_solve__energetics___data_adce58ae4e7426e28098f36162acf9396}{startup}},\ Drho\_rho\_CMB,\ D.\mbox{\hyperlink{struct_solve__energetics___data_ae2f0f3cadf7d73ec6c604fe1da56561c}{show}});}
+\DoxyCodeLine{00250\ }
+\DoxyCodeLine{00251\ \ \ \ \ \textcolor{comment}{//\ this\ is\ Drho/rho\_CMB\ without\ hubble\ changes}}
+\DoxyCodeLine{00252\ \ \ \ \ \textcolor{keywordtype}{double}\ f\_X\_ref=D.\mbox{\hyperlink{struct_solve__energetics___data_a2565a30f52fc0859aee85afb1ff87f95}{DEF}}.\mbox{\hyperlink{structvars___p_d_e__def_a3ac3bed783f7d39350409d25b98e2ccb}{inputs}}.\mbox{\hyperlink{structinputs__def___p_d_e_a079d39de85a0ef7135f07922bed2ee55}{initial}}.\mbox{\hyperlink{structinitial__def___p_d_e__vars_a1862e5b4cd839810ac1595ad2ccbbcc8}{f\_X}};}
+\DoxyCodeLine{00253\ \ \ \ \ \textcolor{keywordtype}{double}\ Drho\_rho\_ref=\mbox{\hyperlink{define___p_d_e_8h_a3861869611c260fc8c56f22ba95d4cbd}{compute\_Drho\_rho}}(D.\mbox{\hyperlink{struct_solve__energetics___data_a2565a30f52fc0859aee85afb1ff87f95}{DEF}},\ D.\mbox{\hyperlink{struct_solve__energetics___data_ac04111b905cab508e2875a0bc2402b27}{ze}},\ D.\mbox{\hyperlink{struct_solve__energetics___data_a2cb0472c479ebfe77b374039e49f9857}{zs}});}
+\DoxyCodeLine{00254\ \ \ \ \ }
+\DoxyCodeLine{00255\ \ \ \ \ \textcolor{keywordtype}{double}\ f\_X\_est=f\_X\_ref*Drho\_rho\_CMB/Drho\_rho\_ref;\ \textcolor{comment}{//\ works\ no\ matter\ which\ f\_X\ was\ initially\ used}}
+\DoxyCodeLine{00256\ \ \ \ \ \textcolor{keywordtype}{double}\ f\_X\_min=f\_X\_est/10.0,\ f\_X\_max=f\_X\_est*10.0;}
+\DoxyCodeLine{00257\ \ \ \ \ \textcolor{keywordtype}{double}\ f\_X\_err=1.0e-\/5;}
+\DoxyCodeLine{00258\ }
+\DoxyCodeLine{00259\ \ \ \ \ \textcolor{keywordflow}{if}(\mbox{\hyperlink{main___source__term_8cpp_a1bdcfae3209cbd96db35a2ae356fa15e}{verbosity}}>=0)}
+\DoxyCodeLine{00260\ \ \ \ \ \ \ \ \ cout\ <<\ func\ <<\ \textcolor{stringliteral}{"{}\ matching\ Dlnrho\_CMB\ =\ "{}}\ <<\ Drho\_rho\_CMB\ <<\ \textcolor{stringliteral}{"{}\ at\ z\ <\ "{}}\ <<\ D.\mbox{\hyperlink{struct_solve__energetics___data_a2cb0472c479ebfe77b374039e49f9857}{zs}}\ <<\ endl\ <<\ endl;}
+\DoxyCodeLine{00261\ }
+\DoxyCodeLine{00262\ \ \ \ \ \textcolor{keywordtype}{double}\ f\_X=\mbox{\hyperlink{routines_8cpp_a5acd8b7c8d113cceafb062faf96b1ffc}{find\_root\_brent}}(\mbox{\hyperlink{_solve___p_d_e__energetics_8cpp_af9f14d998e874e0b378a3790ba331cf8}{func\_Solve\_energetics}},\ \&D,}
+\DoxyCodeLine{00263\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ f\_X\_min,\ f\_X\_max,\ f\_X\_err,}
+\DoxyCodeLine{00264\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{}Solve\_global\_energetics\_large"{}});}
+\DoxyCodeLine{00265\ }
+\DoxyCodeLine{00266\ \ \ \ \ \textcolor{comment}{//\ correct\ Drho\_rho\_CMB\ value\ by\ part\ z>zs\ (which\ is\ assumed\ to\ thermalize)}}
+\DoxyCodeLine{00267\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{main___source__term_8cpp_ac2eda98bb6d7e89cc3239973db2800cf}{nz}}=D.\mbox{\hyperlink{struct_solve__energetics___data_a2d8c499b0a39edffa89364b5931092f3}{lza}}.size();}
+\DoxyCodeLine{00268\ \ \ \ \ \textcolor{keywordtype}{double}\ Drho\_rho\_CMB\_early;\ \ \ \ \ \ \ \ \textcolor{comment}{//\ part\ of\ release\ before\ z=zs}}
+\DoxyCodeLine{00269\ \ \ \ \ \mbox{\hyperlink{routines_8cpp_a908b7dffd66e198d10caa96c179e6fc8}{polint\_JC}}(\&D.\mbox{\hyperlink{struct_solve__energetics___data_a2d8c499b0a39edffa89364b5931092f3}{lza}}[0],\ \&D.\mbox{\hyperlink{struct_solve__energetics___data_a6b3552d71ec739f392ccf4633a681902}{Dlnrho\_CMB}}[0],\ \mbox{\hyperlink{main___source__term_8cpp_ac2eda98bb6d7e89cc3239973db2800cf}{nz}},\ log(zs),\ 4,\ \&Drho\_rho\_CMB\_early,\ \&f\_X\_err);}
+\DoxyCodeLine{00270\ \ \ \ \ Drho\_rho\_CMB-\/=Drho\_rho\_CMB\_early;\ \textcolor{comment}{//\ subtract\ from\ final\ values\ (assuming\ perfect\ thermalization)}}
+\DoxyCodeLine{00271\ }
+\DoxyCodeLine{00272\ \ \ \ \ \textcolor{comment}{//\ setup\ splines\ for\ t(z)\ and\ DH\_H(z)\ interpolation}}
+\DoxyCodeLine{00273\ \ \ \ \ \textcolor{keywordflow}{if}(startup.\mbox{\hyperlink{structinputs__def___p_d_e_a079d39de85a0ef7135f07922bed2ee55}{initial}}.\mbox{\hyperlink{structinitial__def___p_d_e__vars_aefac6adbf2367857627ce154d2f48fa2}{include\_hubble\_change}})}
+\DoxyCodeLine{00274\ \ \ \ \ \{}
+\DoxyCodeLine{00275\ \ \ \ \ \ \ \ \ vector<double>\ xa(\mbox{\hyperlink{main___source__term_8cpp_ac2eda98bb6d7e89cc3239973db2800cf}{nz}}),\ ya(\mbox{\hyperlink{main___source__term_8cpp_ac2eda98bb6d7e89cc3239973db2800cf}{nz}});}
+\DoxyCodeLine{00276\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ k=0;\ k<\mbox{\hyperlink{main___source__term_8cpp_ac2eda98bb6d7e89cc3239973db2800cf}{nz}};\ k++)\{\ xa[\mbox{\hyperlink{main___source__term_8cpp_ac2eda98bb6d7e89cc3239973db2800cf}{nz}}-\/1-\/k]=D.\mbox{\hyperlink{struct_solve__energetics___data_a2d8c499b0a39edffa89364b5931092f3}{lza}}[k];\ ya[\mbox{\hyperlink{main___source__term_8cpp_ac2eda98bb6d7e89cc3239973db2800cf}{nz}}-\/1-\/k]=log(D.\mbox{\hyperlink{struct_solve__energetics___data_a904263cbbf96df82f3eabaec3f30b06a}{ta}}[k]);\ \}}
+\DoxyCodeLine{00277\ \ \ \ \ \ \ \ \ startup.\mbox{\hyperlink{structinputs__def___p_d_e_a8e623696c7e0f5d2e419db574e8357fb}{derived}}.\mbox{\hyperlink{structderived__def___p_d_e__vars_ab02a0b6f2b090f759e223c19e1f94e13}{mem\_tz}}\ \ =\mbox{\hyperlink{routines_8cpp_a49926a6145d3febd650713658337a5a9}{calc\_spline\_coeffies\_JC}}(\mbox{\hyperlink{main___source__term_8cpp_ac2eda98bb6d7e89cc3239973db2800cf}{nz}},\ \&xa[0],\ \&ya[0],\ \textcolor{stringliteral}{"{}lnta"{}});}
+\DoxyCodeLine{00278\ }
+\DoxyCodeLine{00279\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ k=0;\ k<\mbox{\hyperlink{main___source__term_8cpp_ac2eda98bb6d7e89cc3239973db2800cf}{nz}};\ k++)\{\ ya[\mbox{\hyperlink{main___source__term_8cpp_ac2eda98bb6d7e89cc3239973db2800cf}{nz}}-\/1-\/k]=log(D.\mbox{\hyperlink{struct_solve__energetics___data_a51fb3800b414248baa70d0a06b44d1a5}{H}}[k]);\ \}}
+\DoxyCodeLine{00280\ \ \ \ \ \ \ \ \ startup.\mbox{\hyperlink{structinputs__def___p_d_e_a8e623696c7e0f5d2e419db574e8357fb}{derived}}.\mbox{\hyperlink{structderived__def___p_d_e__vars_a2eedb72396e34973c27d0b3dcd8dda5f}{mem\_DH\_H}}=\mbox{\hyperlink{routines_8cpp_a49926a6145d3febd650713658337a5a9}{calc\_spline\_coeffies\_JC}}(\mbox{\hyperlink{main___source__term_8cpp_ac2eda98bb6d7e89cc3239973db2800cf}{nz}},\ \&xa[0],\ \&ya[0],\ \textcolor{stringliteral}{"{}H"{}});}
+\DoxyCodeLine{00281\ }
+\DoxyCodeLine{00282\ \ \ \ \ \ \ \ \ startup.\mbox{\hyperlink{structinputs__def___p_d_e_a8e623696c7e0f5d2e419db574e8357fb}{derived}}.\mbox{\hyperlink{structderived__def___p_d_e__vars_a719bbdc6eed0a716476f4925772c27cc}{zu}}=zs/1.01;}
+\DoxyCodeLine{00283\ \ \ \ \ \ \ \ \ startup.\mbox{\hyperlink{structinputs__def___p_d_e_a8e623696c7e0f5d2e419db574e8357fb}{derived}}.\mbox{\hyperlink{structderived__def___p_d_e__vars_a9ae80cb61b0d62577291f90f8b68d2ac}{zl}}=ze*1.01;}
+\DoxyCodeLine{00284\ \ \ \ \ \}}
+\DoxyCodeLine{00285\ }
+\DoxyCodeLine{00286\ \ \ \ \ \textcolor{comment}{//\ update\ value\ f\_X}}
+\DoxyCodeLine{00287\ \ \ \ \ startup.\mbox{\hyperlink{structinputs__def___p_d_e_a079d39de85a0ef7135f07922bed2ee55}{initial}}.\mbox{\hyperlink{structinitial__def___p_d_e__vars_a1862e5b4cd839810ac1595ad2ccbbcc8}{f\_X}}=f\_X;}
+\DoxyCodeLine{00288\ }
+\DoxyCodeLine{00289\ \ \ \ \ \textcolor{comment}{//\ show\ results}}
+\DoxyCodeLine{00290\ \ \ \ \ \textcolor{keywordflow}{if}(\mbox{\hyperlink{main___source__term_8cpp_a1bdcfae3209cbd96db35a2ae356fa15e}{verbosity}}>=0)}
+\DoxyCodeLine{00291\ \ \ \ \ \{}
+\DoxyCodeLine{00292\ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}}\ <<\ func\ <<\ \textcolor{stringliteral}{"{}\ estimated\ f\_X\_est=\ "{}}\ <<\ f\_X\_est\ <<\ endl;}
+\DoxyCodeLine{00293\ \ \ \ \ cout\ <<\ func\ <<\ \textcolor{stringliteral}{"{}\ required\ \ f\_X\ \ \ \ =\ "{}}\ <<\ f\_X\ <<\ endl;}
+\DoxyCodeLine{00294\ \ \ \ \ cout\ <<\ func\ <<\ \textcolor{stringliteral}{"{}\ total\ Dlnrho\_CMB\ =\ "{}}\ <<\ Drho\_rho\_CMB\ <<\ \textcolor{stringliteral}{"{}\ at\ z\ <\ zs\ =\ "{}}\ <<\ zs}
+\DoxyCodeLine{00295\ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\ -\/-\/>\ DTeff/TCMB\_initial\ =\ "{}}\ <<\ pow(1.0-\/Drho\_rho\_CMB,\ 0.25)-\/1.0\ <<\ endl;}
+\DoxyCodeLine{00296\ \ \ \ \ cout\ <<\ func\ <<\ \textcolor{stringliteral}{"{}\ Done.\ "{}}\ <<\ endl\ <<\ endl;}
+\DoxyCodeLine{00297\ \ \ \ \ \}}
+\DoxyCodeLine{00298\ }
+\DoxyCodeLine{00299\ \ \ \ \ \textcolor{comment}{//\ output\ results\ to\ file}}
+\DoxyCodeLine{00300\ \ \ \ \ \mbox{\hyperlink{routines_8cpp_a07ebd86a76a3572524a321c1ddbdb6ea}{create\_directory\_if\_it\_does\_not\_exist}}(\textcolor{stringliteral}{"{}./temp/"{}},\ 1);}
+\DoxyCodeLine{00301\ \ \ \ \ ofstream\ ofile(\textcolor{stringliteral}{"{}./temp/test\_Hubble.dat"{}});}
+\DoxyCodeLine{00302\ \ \ \ \ ofile.precision(10);}
+\DoxyCodeLine{00303\ }
+\DoxyCodeLine{00304\ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ k=0;\ k<\mbox{\hyperlink{main___source__term_8cpp_ac2eda98bb6d7e89cc3239973db2800cf}{nz}};\ k++)}
+\DoxyCodeLine{00305\ \ \ \ \ \{}
+\DoxyCodeLine{00306\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ z=exp(D.\mbox{\hyperlink{struct_solve__energetics___data_a2d8c499b0a39edffa89364b5931092f3}{lza}}[k]),\ Hz=cosm.\mbox{\hyperlink{class_cosmos_a297951c50f93b240d7479a0ac5a08c28}{H}}(z),\ H=D.\mbox{\hyperlink{struct_solve__energetics___data_a51fb3800b414248baa70d0a06b44d1a5}{H}}[k];}
+\DoxyCodeLine{00307\ \ \ \ \ \ \ \ \ ofile\ <<\ z\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ D.\mbox{\hyperlink{struct_solve__energetics___data_a904263cbbf96df82f3eabaec3f30b06a}{ta}}[k]\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ D.\mbox{\hyperlink{struct_solve__energetics___data_a4e1f6a274e3d7364ee891a72c58c19df}{DH\_H}}[k]\ <<\ \textcolor{stringliteral}{"{}\ "{}}}
+\DoxyCodeLine{00308\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ H\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ Hz\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ H/Hz\ <<\ \textcolor{stringliteral}{"{}\ "{}}}
+\DoxyCodeLine{00309\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ D.\mbox{\hyperlink{struct_solve__energetics___data_a8ee829028a2842e893e5e14b9b7cb992}{rho\_X}}[k]\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ D.\mbox{\hyperlink{struct_solve__energetics___data_a839a245e489b8f4c6f0a8c96aefcf130}{Drho\_g}}[k]\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ D.\mbox{\hyperlink{struct_solve__energetics___data_a6b3552d71ec739f392ccf4633a681902}{Dlnrho\_CMB}}[k]\ <<\ endl;}
+\DoxyCodeLine{00310\ \ \ \ \ \}}
+\DoxyCodeLine{00311\ }
+\DoxyCodeLine{00312\ \ \ \ \ ofile.close();}
+\DoxyCodeLine{00313\ }
+\DoxyCodeLine{00314\ \ \ \ \ \textcolor{comment}{//\ clean\ things\ up}}
+\DoxyCodeLine{00315\ \ \ \ \ D.\mbox{\hyperlink{struct_solve__energetics___data_ac97f76b4f9d044daf288cb17712f8843}{clear\_z\_info}}();}
+\DoxyCodeLine{00316\ }
+\DoxyCodeLine{00317\ \ \ \ \ \textcolor{keywordflow}{return}\ Drho\_rho\_CMB;}
+\DoxyCodeLine{00318\ \}}
+\DoxyCodeLine{00319\ }
+\DoxyCodeLine{00320\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00321\ \textcolor{comment}{//==================================================================================================}}
+
+\end{DoxyCode}

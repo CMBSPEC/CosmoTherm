@@ -1,0 +1,252 @@
+\doxysection{Anisotropies Class Reference}
+\hypertarget{class_anisotropies}{}\label{class_anisotropies}\index{Anisotropies@{Anisotropies}}
+
+
+{\ttfamily \#include $<$Anisotropies.\+hpp$>$}
+
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\hyperlink{class_anisotropies_a53a054f804b9e8abd6b7703dcbef9bde}{Anisotropies}} ()
+\item 
+\mbox{\hyperlink{class_anisotropies_a45f838020a44a3feed9b09accc281a34}{Anisotropies}} (\mbox{\hyperlink{struct_parameters__from__initfile}{Parameters\+\_\+from\+\_\+initfile}} \texorpdfstring{$\ast$}{*}params, \mbox{\hyperlink{class_cosmos}{Cosmos}} \texorpdfstring{$\ast$}{*}cosm\+\_\+ptr\+\_\+in)
+\item 
+\mbox{\hyperlink{class_anisotropies_aa929304b9d131215fb14d6aa7dc08ae7}{Anisotropies}} (\mbox{\hyperlink{struct_parameters__from__initfile}{Parameters\+\_\+from\+\_\+initfile}} \texorpdfstring{$\ast$}{*}params, double k\+\_\+in, \mbox{\hyperlink{class_cosmos}{Cosmos}} \texorpdfstring{$\ast$}{*}cosm\+\_\+ptr\+\_\+in)
+\item 
+void \mbox{\hyperlink{class_anisotropies_a078975245456e76f269cb734c70b03e9}{init\+\_\+splines}} ()
+\item 
+void \mbox{\hyperlink{class_anisotropies_a02fe5e4a912145da7ce4689631347830}{allocate\+\_\+splines}} ()
+\item 
+void \mbox{\hyperlink{class_anisotropies_a230bd19ab60b03e3849ab5783a10ff77}{set\+\_\+k}} (double k\+\_\+in)
+\item 
+void \mbox{\hyperlink{class_anisotropies_ac39e21e7ab765cf1cee22239e4444c7d}{init}} (\mbox{\hyperlink{struct_parameters__from__initfile}{Parameters\+\_\+from\+\_\+initfile}} \texorpdfstring{$\ast$}{*}params, \mbox{\hyperlink{class_cosmos}{Cosmos}} \texorpdfstring{$\ast$}{*}cosm\+\_\+ptr\+\_\+in)
+\item 
+\mbox{\hyperlink{class_anisotropies_aba1522bf2ae0ab048097249c659b4a67}{\texorpdfstring{$\sim$}{\string~}\+Anisotropies}} ()
+\item 
+void \mbox{\hyperlink{class_anisotropies_aa0f2145bfdc66226ce5f83a6463b12c0}{set\+\_\+perturbation\+\_\+mode}} (int mode)
+\item 
+void \mbox{\hyperlink{class_anisotropies_a1c65e173bcd0b9829bc21c5eae8f2453}{set\+\_\+power\+\_\+spectrum}} (double nS, double n\+\_\+run, double k0, double A\+\_\+zeta)
+\item 
+void \mbox{\hyperlink{class_anisotropies_a0fbc4b78d8036eaa6eccb0349d595f73}{set\+\_\+power\+\_\+spectrum}} (\mbox{\hyperlink{struct_parameters__from__initfile}{Parameters\+\_\+from\+\_\+initfile}} \texorpdfstring{$\ast$}{*}params)
+\item 
+void \mbox{\hyperlink{class_anisotropies_a3bf5b327cb940dae3b74699dcff7308d}{set\+\_\+verbosity}} (int verb)
+\item 
+void \mbox{\hyperlink{class_anisotropies_ae0fea36f84882064927cd15b18391f34}{show}} ()
+\item 
+int \mbox{\hyperlink{class_anisotropies_a12c77c4e876584697331cf673cc78fbf}{get\+\_\+index\+\_\+gamma}} ()
+\item 
+int \mbox{\hyperlink{class_anisotropies_aadffb2ec54f6da889fa52e577bf6ad01}{get\+\_\+index\+\_\+gamma\+\_\+P}} ()
+\item 
+int \mbox{\hyperlink{class_anisotropies_ae556270972dcb53bbf10d88c90756455}{get\+\_\+index\+\_\+\+Nu}} ()
+\item 
+int \mbox{\hyperlink{class_anisotropies_a17a10dacfc7def99007303f885484ba8}{get\+\_\+n\+\_\+gamma}} ()
+\item 
+int \mbox{\hyperlink{class_anisotropies_a8fee4ff8fff6eb1ecb917892c4254b04}{get\+\_\+n\+\_\+gamma\+\_\+P}} ()
+\item 
+int \mbox{\hyperlink{class_anisotropies_a345403930a9676d354d5b4c661df6c2e}{get\+\_\+n\+\_\+\+Nu}} ()
+\item 
+double \mbox{\hyperlink{class_anisotropies_aa97fc477a088fdbd1ce1bc074c9defc6}{eta\+\_\+spl}} (double z)
+\item 
+void \mbox{\hyperlink{class_anisotropies_ab0ee9834381891520449751731a03845}{set\+\_\+\+ODE\+\_\+indices}} ()
+\item 
+void \mbox{\hyperlink{class_anisotropies_a986fe4f0fad8ced2cab28903e6ee5bd1}{ODEdef\+\_\+anisotropies}} (int \texorpdfstring{$\ast$}{*}neq, double \texorpdfstring{$\ast$}{*}z, double \texorpdfstring{$\ast$}{*}\mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}}, double \texorpdfstring{$\ast$}{*}f, int col)
+\item 
+void \mbox{\hyperlink{class_anisotropies_aefac98a7a8ea918c6c3fb3e440af6891}{solve\+\_\+anisotropy}} (vector$<$ double $>$ zoutput, vector$<$ \mbox{\hyperlink{class_aniso__solution__data}{Aniso\+\_\+solution\+\_\+data}} $>$ \texorpdfstring{$\ast$}{*}data\+\_\+out)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Attributes}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\hyperlink{structpower__spectrum}{power\+\_\+spectrum}} \mbox{\hyperlink{class_anisotropies_a903d96a15795edee70f8f0a0d430b37b}{P\+\_\+zeta}}
+\item 
+double \mbox{\hyperlink{class_anisotropies_ae2230e6440fa89bded7c93689b63e736}{kv\+\_\+\+Mpc}}
+\item 
+double \mbox{\hyperlink{class_anisotropies_aff47265c7f33e8257ba97919eb0a9fb8}{kv}}
+\item 
+\mbox{\hyperlink{struct_anisotropy__z__data}{Anisotropy\+\_\+z\+\_\+data}} \mbox{\hyperlink{class_anisotropies_a4e2abc112fda59aa91bf417b2538c65b}{z\+\_\+data}}
+\item 
+\mbox{\hyperlink{class_cosmos}{Cosmos}} \texorpdfstring{$\ast$}{*} \mbox{\hyperlink{class_anisotropies_a4708040609a133648ca29a29ef6afa3a}{cosm\+\_\+ptr}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{class_anisotropies_a53a054f804b9e8abd6b7703dcbef9bde}\label{class_anisotropies_a53a054f804b9e8abd6b7703dcbef9bde} 
+\index{Anisotropies@{Anisotropies}!Anisotropies@{Anisotropies}}
+\index{Anisotropies@{Anisotropies}!Anisotropies@{Anisotropies}}
+\doxysubsubsection{\texorpdfstring{Anisotropies()}{Anisotropies()}\hspace{0.1cm}{\footnotesize\ttfamily [1/3]}}
+{\footnotesize\ttfamily Anisotropies\+::\+Anisotropies (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+\Hypertarget{class_anisotropies_a45f838020a44a3feed9b09accc281a34}\label{class_anisotropies_a45f838020a44a3feed9b09accc281a34} 
+\index{Anisotropies@{Anisotropies}!Anisotropies@{Anisotropies}}
+\index{Anisotropies@{Anisotropies}!Anisotropies@{Anisotropies}}
+\doxysubsubsection{\texorpdfstring{Anisotropies()}{Anisotropies()}\hspace{0.1cm}{\footnotesize\ttfamily [2/3]}}
+{\footnotesize\ttfamily Anisotropies\+::\+Anisotropies (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{struct_parameters__from__initfile}{Parameters\+\_\+from\+\_\+initfile}} \texorpdfstring{$\ast$}{*}}]{params,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \texorpdfstring{$\ast$}{*}}]{cosm\+\_\+ptr\+\_\+in }\end{DoxyParamCaption})}
+
+\Hypertarget{class_anisotropies_aa929304b9d131215fb14d6aa7dc08ae7}\label{class_anisotropies_aa929304b9d131215fb14d6aa7dc08ae7} 
+\index{Anisotropies@{Anisotropies}!Anisotropies@{Anisotropies}}
+\index{Anisotropies@{Anisotropies}!Anisotropies@{Anisotropies}}
+\doxysubsubsection{\texorpdfstring{Anisotropies()}{Anisotropies()}\hspace{0.1cm}{\footnotesize\ttfamily [3/3]}}
+{\footnotesize\ttfamily Anisotropies\+::\+Anisotropies (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{struct_parameters__from__initfile}{Parameters\+\_\+from\+\_\+initfile}} \texorpdfstring{$\ast$}{*}}]{params,  }\item[{double}]{k\+\_\+in,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \texorpdfstring{$\ast$}{*}}]{cosm\+\_\+ptr\+\_\+in }\end{DoxyParamCaption})}
+
+\Hypertarget{class_anisotropies_aba1522bf2ae0ab048097249c659b4a67}\label{class_anisotropies_aba1522bf2ae0ab048097249c659b4a67} 
+\index{Anisotropies@{Anisotropies}!````~Anisotropies@{\texorpdfstring{$\sim$}{\string~}Anisotropies}}
+\index{````~Anisotropies@{\texorpdfstring{$\sim$}{\string~}Anisotropies}!Anisotropies@{Anisotropies}}
+\doxysubsubsection{\texorpdfstring{\texorpdfstring{$\sim$}{\string~}Anisotropies()}{\string~Anisotropies()}}
+{\footnotesize\ttfamily Anisotropies\+::\texorpdfstring{$\sim$}{\string~}\+Anisotropies (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+
+
+\doxysubsection{Member Function Documentation}
+\Hypertarget{class_anisotropies_a02fe5e4a912145da7ce4689631347830}\label{class_anisotropies_a02fe5e4a912145da7ce4689631347830} 
+\index{Anisotropies@{Anisotropies}!allocate\_splines@{allocate\_splines}}
+\index{allocate\_splines@{allocate\_splines}!Anisotropies@{Anisotropies}}
+\doxysubsubsection{\texorpdfstring{allocate\_splines()}{allocate\_splines()}}
+{\footnotesize\ttfamily void Anisotropies\+::allocate\+\_\+splines (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+\Hypertarget{class_anisotropies_aa97fc477a088fdbd1ce1bc074c9defc6}\label{class_anisotropies_aa97fc477a088fdbd1ce1bc074c9defc6} 
+\index{Anisotropies@{Anisotropies}!eta\_spl@{eta\_spl}}
+\index{eta\_spl@{eta\_spl}!Anisotropies@{Anisotropies}}
+\doxysubsubsection{\texorpdfstring{eta\_spl()}{eta\_spl()}}
+{\footnotesize\ttfamily double Anisotropies\+::eta\+\_\+spl (\begin{DoxyParamCaption}\item[{double}]{z }\end{DoxyParamCaption})}
+
+\Hypertarget{class_anisotropies_a12c77c4e876584697331cf673cc78fbf}\label{class_anisotropies_a12c77c4e876584697331cf673cc78fbf} 
+\index{Anisotropies@{Anisotropies}!get\_index\_gamma@{get\_index\_gamma}}
+\index{get\_index\_gamma@{get\_index\_gamma}!Anisotropies@{Anisotropies}}
+\doxysubsubsection{\texorpdfstring{get\_index\_gamma()}{get\_index\_gamma()}}
+{\footnotesize\ttfamily int Anisotropies\+::get\+\_\+index\+\_\+gamma (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_anisotropies_aadffb2ec54f6da889fa52e577bf6ad01}\label{class_anisotropies_aadffb2ec54f6da889fa52e577bf6ad01} 
+\index{Anisotropies@{Anisotropies}!get\_index\_gamma\_P@{get\_index\_gamma\_P}}
+\index{get\_index\_gamma\_P@{get\_index\_gamma\_P}!Anisotropies@{Anisotropies}}
+\doxysubsubsection{\texorpdfstring{get\_index\_gamma\_P()}{get\_index\_gamma\_P()}}
+{\footnotesize\ttfamily int Anisotropies\+::get\+\_\+index\+\_\+gamma\+\_\+P (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_anisotropies_ae556270972dcb53bbf10d88c90756455}\label{class_anisotropies_ae556270972dcb53bbf10d88c90756455} 
+\index{Anisotropies@{Anisotropies}!get\_index\_Nu@{get\_index\_Nu}}
+\index{get\_index\_Nu@{get\_index\_Nu}!Anisotropies@{Anisotropies}}
+\doxysubsubsection{\texorpdfstring{get\_index\_Nu()}{get\_index\_Nu()}}
+{\footnotesize\ttfamily int Anisotropies\+::get\+\_\+index\+\_\+\+Nu (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_anisotropies_a17a10dacfc7def99007303f885484ba8}\label{class_anisotropies_a17a10dacfc7def99007303f885484ba8} 
+\index{Anisotropies@{Anisotropies}!get\_n\_gamma@{get\_n\_gamma}}
+\index{get\_n\_gamma@{get\_n\_gamma}!Anisotropies@{Anisotropies}}
+\doxysubsubsection{\texorpdfstring{get\_n\_gamma()}{get\_n\_gamma()}}
+{\footnotesize\ttfamily int Anisotropies\+::get\+\_\+n\+\_\+gamma (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_anisotropies_a8fee4ff8fff6eb1ecb917892c4254b04}\label{class_anisotropies_a8fee4ff8fff6eb1ecb917892c4254b04} 
+\index{Anisotropies@{Anisotropies}!get\_n\_gamma\_P@{get\_n\_gamma\_P}}
+\index{get\_n\_gamma\_P@{get\_n\_gamma\_P}!Anisotropies@{Anisotropies}}
+\doxysubsubsection{\texorpdfstring{get\_n\_gamma\_P()}{get\_n\_gamma\_P()}}
+{\footnotesize\ttfamily int Anisotropies\+::get\+\_\+n\+\_\+gamma\+\_\+P (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_anisotropies_a345403930a9676d354d5b4c661df6c2e}\label{class_anisotropies_a345403930a9676d354d5b4c661df6c2e} 
+\index{Anisotropies@{Anisotropies}!get\_n\_Nu@{get\_n\_Nu}}
+\index{get\_n\_Nu@{get\_n\_Nu}!Anisotropies@{Anisotropies}}
+\doxysubsubsection{\texorpdfstring{get\_n\_Nu()}{get\_n\_Nu()}}
+{\footnotesize\ttfamily int Anisotropies\+::get\+\_\+n\+\_\+\+Nu (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_anisotropies_ac39e21e7ab765cf1cee22239e4444c7d}\label{class_anisotropies_ac39e21e7ab765cf1cee22239e4444c7d} 
+\index{Anisotropies@{Anisotropies}!init@{init}}
+\index{init@{init}!Anisotropies@{Anisotropies}}
+\doxysubsubsection{\texorpdfstring{init()}{init()}}
+{\footnotesize\ttfamily void Anisotropies\+::init (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{struct_parameters__from__initfile}{Parameters\+\_\+from\+\_\+initfile}} \texorpdfstring{$\ast$}{*}}]{params,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \texorpdfstring{$\ast$}{*}}]{cosm\+\_\+ptr\+\_\+in }\end{DoxyParamCaption})}
+
+\Hypertarget{class_anisotropies_a078975245456e76f269cb734c70b03e9}\label{class_anisotropies_a078975245456e76f269cb734c70b03e9} 
+\index{Anisotropies@{Anisotropies}!init\_splines@{init\_splines}}
+\index{init\_splines@{init\_splines}!Anisotropies@{Anisotropies}}
+\doxysubsubsection{\texorpdfstring{init\_splines()}{init\_splines()}}
+{\footnotesize\ttfamily void Anisotropies\+::init\+\_\+splines (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+\Hypertarget{class_anisotropies_a986fe4f0fad8ced2cab28903e6ee5bd1}\label{class_anisotropies_a986fe4f0fad8ced2cab28903e6ee5bd1} 
+\index{Anisotropies@{Anisotropies}!ODEdef\_anisotropies@{ODEdef\_anisotropies}}
+\index{ODEdef\_anisotropies@{ODEdef\_anisotropies}!Anisotropies@{Anisotropies}}
+\doxysubsubsection{\texorpdfstring{ODEdef\_anisotropies()}{ODEdef\_anisotropies()}}
+{\footnotesize\ttfamily void Anisotropies\+::\+ODEdef\+\_\+anisotropies (\begin{DoxyParamCaption}\item[{int \texorpdfstring{$\ast$}{*}}]{neq,  }\item[{double \texorpdfstring{$\ast$}{*}}]{z,  }\item[{double \texorpdfstring{$\ast$}{*}}]{y,  }\item[{double \texorpdfstring{$\ast$}{*}}]{f,  }\item[{int}]{col }\end{DoxyParamCaption})}
+
+\Hypertarget{class_anisotropies_a230bd19ab60b03e3849ab5783a10ff77}\label{class_anisotropies_a230bd19ab60b03e3849ab5783a10ff77} 
+\index{Anisotropies@{Anisotropies}!set\_k@{set\_k}}
+\index{set\_k@{set\_k}!Anisotropies@{Anisotropies}}
+\doxysubsubsection{\texorpdfstring{set\_k()}{set\_k()}}
+{\footnotesize\ttfamily void Anisotropies\+::set\+\_\+k (\begin{DoxyParamCaption}\item[{double}]{k\+\_\+in }\end{DoxyParamCaption})}
+
+\Hypertarget{class_anisotropies_ab0ee9834381891520449751731a03845}\label{class_anisotropies_ab0ee9834381891520449751731a03845} 
+\index{Anisotropies@{Anisotropies}!set\_ODE\_indices@{set\_ODE\_indices}}
+\index{set\_ODE\_indices@{set\_ODE\_indices}!Anisotropies@{Anisotropies}}
+\doxysubsubsection{\texorpdfstring{set\_ODE\_indices()}{set\_ODE\_indices()}}
+{\footnotesize\ttfamily void Anisotropies\+::set\+\_\+\+ODE\+\_\+indices (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+\Hypertarget{class_anisotropies_aa0f2145bfdc66226ce5f83a6463b12c0}\label{class_anisotropies_aa0f2145bfdc66226ce5f83a6463b12c0} 
+\index{Anisotropies@{Anisotropies}!set\_perturbation\_mode@{set\_perturbation\_mode}}
+\index{set\_perturbation\_mode@{set\_perturbation\_mode}!Anisotropies@{Anisotropies}}
+\doxysubsubsection{\texorpdfstring{set\_perturbation\_mode()}{set\_perturbation\_mode()}}
+{\footnotesize\ttfamily void Anisotropies\+::set\+\_\+perturbation\+\_\+mode (\begin{DoxyParamCaption}\item[{int}]{mode }\end{DoxyParamCaption})}
+
+\Hypertarget{class_anisotropies_a1c65e173bcd0b9829bc21c5eae8f2453}\label{class_anisotropies_a1c65e173bcd0b9829bc21c5eae8f2453} 
+\index{Anisotropies@{Anisotropies}!set\_power\_spectrum@{set\_power\_spectrum}}
+\index{set\_power\_spectrum@{set\_power\_spectrum}!Anisotropies@{Anisotropies}}
+\doxysubsubsection{\texorpdfstring{set\_power\_spectrum()}{set\_power\_spectrum()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily void Anisotropies\+::set\+\_\+power\+\_\+spectrum (\begin{DoxyParamCaption}\item[{double}]{nS,  }\item[{double}]{n\+\_\+run,  }\item[{double}]{k0,  }\item[{double}]{A\+\_\+zeta }\end{DoxyParamCaption})}
+
+\Hypertarget{class_anisotropies_a0fbc4b78d8036eaa6eccb0349d595f73}\label{class_anisotropies_a0fbc4b78d8036eaa6eccb0349d595f73} 
+\index{Anisotropies@{Anisotropies}!set\_power\_spectrum@{set\_power\_spectrum}}
+\index{set\_power\_spectrum@{set\_power\_spectrum}!Anisotropies@{Anisotropies}}
+\doxysubsubsection{\texorpdfstring{set\_power\_spectrum()}{set\_power\_spectrum()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily void Anisotropies\+::set\+\_\+power\+\_\+spectrum (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{struct_parameters__from__initfile}{Parameters\+\_\+from\+\_\+initfile}} \texorpdfstring{$\ast$}{*}}]{params }\end{DoxyParamCaption})}
+
+\Hypertarget{class_anisotropies_a3bf5b327cb940dae3b74699dcff7308d}\label{class_anisotropies_a3bf5b327cb940dae3b74699dcff7308d} 
+\index{Anisotropies@{Anisotropies}!set\_verbosity@{set\_verbosity}}
+\index{set\_verbosity@{set\_verbosity}!Anisotropies@{Anisotropies}}
+\doxysubsubsection{\texorpdfstring{set\_verbosity()}{set\_verbosity()}}
+{\footnotesize\ttfamily void Anisotropies\+::set\+\_\+verbosity (\begin{DoxyParamCaption}\item[{int}]{verb }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_anisotropies_ae0fea36f84882064927cd15b18391f34}\label{class_anisotropies_ae0fea36f84882064927cd15b18391f34} 
+\index{Anisotropies@{Anisotropies}!show@{show}}
+\index{show@{show}!Anisotropies@{Anisotropies}}
+\doxysubsubsection{\texorpdfstring{show()}{show()}}
+{\footnotesize\ttfamily void Anisotropies\+::show (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+\Hypertarget{class_anisotropies_aefac98a7a8ea918c6c3fb3e440af6891}\label{class_anisotropies_aefac98a7a8ea918c6c3fb3e440af6891} 
+\index{Anisotropies@{Anisotropies}!solve\_anisotropy@{solve\_anisotropy}}
+\index{solve\_anisotropy@{solve\_anisotropy}!Anisotropies@{Anisotropies}}
+\doxysubsubsection{\texorpdfstring{solve\_anisotropy()}{solve\_anisotropy()}}
+{\footnotesize\ttfamily void Anisotropies\+::solve\+\_\+anisotropy (\begin{DoxyParamCaption}\item[{vector$<$ double $>$}]{zoutput,  }\item[{vector$<$ \mbox{\hyperlink{class_aniso__solution__data}{Aniso\+\_\+solution\+\_\+data}} $>$ \texorpdfstring{$\ast$}{*}}]{data\+\_\+out }\end{DoxyParamCaption})}
+
+
+
+\doxysubsection{Member Data Documentation}
+\Hypertarget{class_anisotropies_a4708040609a133648ca29a29ef6afa3a}\label{class_anisotropies_a4708040609a133648ca29a29ef6afa3a} 
+\index{Anisotropies@{Anisotropies}!cosm\_ptr@{cosm\_ptr}}
+\index{cosm\_ptr@{cosm\_ptr}!Anisotropies@{Anisotropies}}
+\doxysubsubsection{\texorpdfstring{cosm\_ptr}{cosm\_ptr}}
+{\footnotesize\ttfamily \mbox{\hyperlink{class_cosmos}{Cosmos}}\texorpdfstring{$\ast$}{*} Anisotropies\+::cosm\+\_\+ptr}
+
+\Hypertarget{class_anisotropies_aff47265c7f33e8257ba97919eb0a9fb8}\label{class_anisotropies_aff47265c7f33e8257ba97919eb0a9fb8} 
+\index{Anisotropies@{Anisotropies}!kv@{kv}}
+\index{kv@{kv}!Anisotropies@{Anisotropies}}
+\doxysubsubsection{\texorpdfstring{kv}{kv}}
+{\footnotesize\ttfamily double Anisotropies\+::kv}
+
+\Hypertarget{class_anisotropies_ae2230e6440fa89bded7c93689b63e736}\label{class_anisotropies_ae2230e6440fa89bded7c93689b63e736} 
+\index{Anisotropies@{Anisotropies}!kv\_Mpc@{kv\_Mpc}}
+\index{kv\_Mpc@{kv\_Mpc}!Anisotropies@{Anisotropies}}
+\doxysubsubsection{\texorpdfstring{kv\_Mpc}{kv\_Mpc}}
+{\footnotesize\ttfamily double Anisotropies\+::kv\+\_\+\+Mpc}
+
+\Hypertarget{class_anisotropies_a903d96a15795edee70f8f0a0d430b37b}\label{class_anisotropies_a903d96a15795edee70f8f0a0d430b37b} 
+\index{Anisotropies@{Anisotropies}!P\_zeta@{P\_zeta}}
+\index{P\_zeta@{P\_zeta}!Anisotropies@{Anisotropies}}
+\doxysubsubsection{\texorpdfstring{P\_zeta}{P\_zeta}}
+{\footnotesize\ttfamily \mbox{\hyperlink{structpower__spectrum}{power\+\_\+spectrum}} Anisotropies\+::\+P\+\_\+zeta}
+
+\Hypertarget{class_anisotropies_a4e2abc112fda59aa91bf417b2538c65b}\label{class_anisotropies_a4e2abc112fda59aa91bf417b2538c65b} 
+\index{Anisotropies@{Anisotropies}!z\_data@{z\_data}}
+\index{z\_data@{z\_data}!Anisotropies@{Anisotropies}}
+\doxysubsubsection{\texorpdfstring{z\_data}{z\_data}}
+{\footnotesize\ttfamily \mbox{\hyperlink{struct_anisotropy__z__data}{Anisotropy\+\_\+z\+\_\+data}} Anisotropies\+::z\+\_\+data}
+
+
+
+The documentation for this class was generated from the following files\+:\begin{DoxyCompactItemize}
+\item 
+Anisotropy\+\_\+\+Module/\mbox{\hyperlink{_anisotropies_8hpp}{Anisotropies.\+hpp}}\item 
+Anisotropy\+\_\+\+Module/\mbox{\hyperlink{_anisotropies_8cpp}{Anisotropies.\+cpp}}\item 
+Anisotropy\+\_\+\+Module/\mbox{\hyperlink{_anisotropies__initial__conditions_8cpp}{Anisotropies\+\_\+initial\+\_\+conditions.\+cpp}}\end{DoxyCompactItemize}

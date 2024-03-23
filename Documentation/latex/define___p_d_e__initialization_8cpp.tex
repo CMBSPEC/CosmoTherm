@@ -1,0 +1,64 @@
+\doxysection{Thermalization\+\_\+\+Module/define\+\_\+\+PDE\+\_\+\+Plugins/define\+\_\+\+PDE\+\_\+initialization.cpp File Reference}
+\hypertarget{define___p_d_e__initialization_8cpp}{}\label{define___p_d_e__initialization_8cpp}\index{Thermalization\_Module/define\_PDE\_Plugins/define\_PDE\_initialization.cpp@{Thermalization\_Module/define\_PDE\_Plugins/define\_PDE\_initialization.cpp}}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \mbox{\hyperlink{define___p_d_e__initialization_8cpp_ad9cda4e154a03ce51a12dee8aee4d6c8}{initialze\+\_\+\+PDE\+\_\+def\+\_\+vars\+\_\+x}} (\mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF, const vector$<$ double $>$ \&xa, bool show\+\_\+mess)
+\item 
+void \mbox{\hyperlink{define___p_d_e__initialization_8cpp_a9e19d007007fb00dd987b6112860c032}{compute\+\_\+derived\+\_\+vars\+\_\+and\+\_\+update\+\_\+settings}} (double zs, double ze, double \&Drho\+\_\+rho, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, \mbox{\hyperlink{structinputs__def___p_d_e}{inputs\+\_\+def\+\_\+\+PDE}} \&startup, double \mbox{\hyperlink{main___source__term_8cpp_ab5bbe897a0c25c58341c216a1b31fbbf}{xmin}})
+\item 
+void \mbox{\hyperlink{define___p_d_e__initialization_8cpp_a42b01cb8d07ef93a1ed00e8a395de245}{compute\+\_\+initial\+\_\+runtime\+\_\+parameters}} (double zs, double Drho\+\_\+rho, \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF, bool show\+\_\+mess)
+\item 
+void \mbox{\hyperlink{define___p_d_e__initialization_8cpp_a4154cb4d92fa14a79ff89086038e2c71}{init\+\_\+\+PDE\+\_\+\+Solver}} (vector$<$ double $>$ \&xarr, \mbox{\hyperlink{struct_p_d_e___stepper___data}{PDE\+\_\+\+Stepper\+\_\+\+Data}} \&PDE\+\_\+D)
+\item 
+void \mbox{\hyperlink{define___p_d_e__initialization_8cpp_a4f0f733bffd3157172f64f9c66ba7b0a}{initialze\+\_\+\+PDE\+\_\+\+Integral\+\_\+weights}} (\mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF, const vector$<$ double $>$ \&xa, const vector$<$ double $>$ \&Int\+\_\+w)
+\item 
+void \mbox{\hyperlink{define___p_d_e__initialization_8cpp_a979bc713b52836bc7b12b067def8fb5b}{test\+\_\+weights}} (int p, const vector$<$ double $>$ \&x, const vector$<$ double $>$ \&Int\+\_\+w)
+\item 
+double \mbox{\hyperlink{define___p_d_e__initialization_8cpp_af36694012ad2bdeeb6a5fd1c22f3d8b5}{weight\+\_\+func}} (double x, void \texorpdfstring{$\ast$}{*}p)
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{define___p_d_e__initialization_8cpp_a9e19d007007fb00dd987b6112860c032}\label{define___p_d_e__initialization_8cpp_a9e19d007007fb00dd987b6112860c032} 
+\index{define\_PDE\_initialization.cpp@{define\_PDE\_initialization.cpp}!compute\_derived\_vars\_and\_update\_settings@{compute\_derived\_vars\_and\_update\_settings}}
+\index{compute\_derived\_vars\_and\_update\_settings@{compute\_derived\_vars\_and\_update\_settings}!define\_PDE\_initialization.cpp@{define\_PDE\_initialization.cpp}}
+\doxysubsubsection{\texorpdfstring{compute\_derived\_vars\_and\_update\_settings()}{compute\_derived\_vars\_and\_update\_settings()}}
+{\footnotesize\ttfamily void compute\+\_\+derived\+\_\+vars\+\_\+and\+\_\+update\+\_\+settings (\begin{DoxyParamCaption}\item[{double}]{zs,  }\item[{double}]{ze,  }\item[{double \&}]{Drho\+\_\+rho,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{\mbox{\hyperlink{structinputs__def___p_d_e}{inputs\+\_\+def\+\_\+\+PDE}} \&}]{startup,  }\item[{double}]{xmin }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e__initialization_8cpp_a42b01cb8d07ef93a1ed00e8a395de245}\label{define___p_d_e__initialization_8cpp_a42b01cb8d07ef93a1ed00e8a395de245} 
+\index{define\_PDE\_initialization.cpp@{define\_PDE\_initialization.cpp}!compute\_initial\_runtime\_parameters@{compute\_initial\_runtime\_parameters}}
+\index{compute\_initial\_runtime\_parameters@{compute\_initial\_runtime\_parameters}!define\_PDE\_initialization.cpp@{define\_PDE\_initialization.cpp}}
+\doxysubsubsection{\texorpdfstring{compute\_initial\_runtime\_parameters()}{compute\_initial\_runtime\_parameters()}}
+{\footnotesize\ttfamily void compute\+\_\+initial\+\_\+runtime\+\_\+parameters (\begin{DoxyParamCaption}\item[{double}]{zs,  }\item[{double}]{Drho\+\_\+rho,  }\item[{\mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF,  }\item[{bool}]{show\+\_\+mess }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e__initialization_8cpp_a4154cb4d92fa14a79ff89086038e2c71}\label{define___p_d_e__initialization_8cpp_a4154cb4d92fa14a79ff89086038e2c71} 
+\index{define\_PDE\_initialization.cpp@{define\_PDE\_initialization.cpp}!init\_PDE\_Solver@{init\_PDE\_Solver}}
+\index{init\_PDE\_Solver@{init\_PDE\_Solver}!define\_PDE\_initialization.cpp@{define\_PDE\_initialization.cpp}}
+\doxysubsubsection{\texorpdfstring{init\_PDE\_Solver()}{init\_PDE\_Solver()}}
+{\footnotesize\ttfamily void init\+\_\+\+PDE\+\_\+\+Solver (\begin{DoxyParamCaption}\item[{vector$<$ double $>$ \&}]{xarr,  }\item[{\mbox{\hyperlink{struct_p_d_e___stepper___data}{PDE\+\_\+\+Stepper\+\_\+\+Data}} \&}]{PDE\+\_\+D }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e__initialization_8cpp_ad9cda4e154a03ce51a12dee8aee4d6c8}\label{define___p_d_e__initialization_8cpp_ad9cda4e154a03ce51a12dee8aee4d6c8} 
+\index{define\_PDE\_initialization.cpp@{define\_PDE\_initialization.cpp}!initialze\_PDE\_def\_vars\_x@{initialze\_PDE\_def\_vars\_x}}
+\index{initialze\_PDE\_def\_vars\_x@{initialze\_PDE\_def\_vars\_x}!define\_PDE\_initialization.cpp@{define\_PDE\_initialization.cpp}}
+\doxysubsubsection{\texorpdfstring{initialze\_PDE\_def\_vars\_x()}{initialze\_PDE\_def\_vars\_x()}}
+{\footnotesize\ttfamily void initialze\+\_\+\+PDE\+\_\+def\+\_\+vars\+\_\+x (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF,  }\item[{const vector$<$ double $>$ \&}]{xa,  }\item[{bool}]{show\+\_\+mess }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e__initialization_8cpp_a4f0f733bffd3157172f64f9c66ba7b0a}\label{define___p_d_e__initialization_8cpp_a4f0f733bffd3157172f64f9c66ba7b0a} 
+\index{define\_PDE\_initialization.cpp@{define\_PDE\_initialization.cpp}!initialze\_PDE\_Integral\_weights@{initialze\_PDE\_Integral\_weights}}
+\index{initialze\_PDE\_Integral\_weights@{initialze\_PDE\_Integral\_weights}!define\_PDE\_initialization.cpp@{define\_PDE\_initialization.cpp}}
+\doxysubsubsection{\texorpdfstring{initialze\_PDE\_Integral\_weights()}{initialze\_PDE\_Integral\_weights()}}
+{\footnotesize\ttfamily void initialze\+\_\+\+PDE\+\_\+\+Integral\+\_\+weights (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF,  }\item[{const vector$<$ double $>$ \&}]{xa,  }\item[{const vector$<$ double $>$ \&}]{Int\+\_\+w }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e__initialization_8cpp_a979bc713b52836bc7b12b067def8fb5b}\label{define___p_d_e__initialization_8cpp_a979bc713b52836bc7b12b067def8fb5b} 
+\index{define\_PDE\_initialization.cpp@{define\_PDE\_initialization.cpp}!test\_weights@{test\_weights}}
+\index{test\_weights@{test\_weights}!define\_PDE\_initialization.cpp@{define\_PDE\_initialization.cpp}}
+\doxysubsubsection{\texorpdfstring{test\_weights()}{test\_weights()}}
+{\footnotesize\ttfamily void test\+\_\+weights (\begin{DoxyParamCaption}\item[{int}]{p,  }\item[{const vector$<$ double $>$ \&}]{x,  }\item[{const vector$<$ double $>$ \&}]{Int\+\_\+w }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e__initialization_8cpp_af36694012ad2bdeeb6a5fd1c22f3d8b5}\label{define___p_d_e__initialization_8cpp_af36694012ad2bdeeb6a5fd1c22f3d8b5} 
+\index{define\_PDE\_initialization.cpp@{define\_PDE\_initialization.cpp}!weight\_func@{weight\_func}}
+\index{weight\_func@{weight\_func}!define\_PDE\_initialization.cpp@{define\_PDE\_initialization.cpp}}
+\doxysubsubsection{\texorpdfstring{weight\_func()}{weight\_func()}}
+{\footnotesize\ttfamily double weight\+\_\+func (\begin{DoxyParamCaption}\item[{double}]{x,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+

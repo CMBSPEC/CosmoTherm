@@ -1,0 +1,203 @@
+\doxysection{Xe\+\_\+\+PCA\+\_\+basis Class Reference}
+\hypertarget{class_xe___p_c_a__basis}{}\label{class_xe___p_c_a__basis}\index{Xe\_PCA\_basis@{Xe\_PCA\_basis}}
+
+
+{\ttfamily \#include $<$Xe\+\_\+\+PCA\+\_\+module.\+hpp$>$}
+
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\hyperlink{class_xe___p_c_a__basis_ab3dff4cf728c89cb7582635512c02b09}{Xe\+\_\+\+PCA\+\_\+basis}} ()
+\item 
+\mbox{\hyperlink{class_xe___p_c_a__basis_a54226f2da7a9abc30fc509736a987c6d}{Xe\+\_\+\+PCA\+\_\+basis}} (string config\+\_\+dir)
+\item 
+\mbox{\hyperlink{class_xe___p_c_a__basis_a3299ee3ac5b2b830128a9d82871946d6}{\texorpdfstring{$\sim$}{\string~}\+Xe\+\_\+\+PCA\+\_\+basis}} ()
+\item 
+void \mbox{\hyperlink{class_xe___p_c_a__basis_a3cdf9bbebff6365a1b3ce9b2b906dc92}{init}} (string config\+\_\+dir)
+\item 
+void \mbox{\hyperlink{class_xe___p_c_a__basis_a3560df2281255998f6c0eecd6d274963}{Set\+\_\+verbosity}} (int verb)
+\item 
+string \mbox{\hyperlink{class_xe___p_c_a__basis_ab056bfed98e72e58d4e22b7240ba5f11}{Get\+\_\+dir}} ()
+\item 
+int \mbox{\hyperlink{class_xe___p_c_a__basis_a6cb4f315dd081a428fa42a71bc79168f}{Get\+\_\+nz}} ()
+\item 
+int \mbox{\hyperlink{class_xe___p_c_a__basis_a71f88a5af1d9b61d4977b5a052265014}{Get\+\_\+zmin}} ()
+\item 
+int \mbox{\hyperlink{class_xe___p_c_a__basis_a0ed36562765de6fa646a3ac4de0bdba0}{Get\+\_\+zmax}} ()
+\item 
+int \mbox{\hyperlink{class_xe___p_c_a__basis_a37047da5fb55f1f8af9154c8956f0628}{Get\+\_\+mumax}} ()
+\item 
+double \mbox{\hyperlink{class_xe___p_c_a__basis_a48d457e584437a55ae9f2f21cefe4497}{Get\+\_\+\+Normfac}} (int imu)
+\item 
+vector$<$ double $>$ \mbox{\hyperlink{class_xe___p_c_a__basis_a6c31897b0fc20a2a6a1aed515c66502c}{Get\+\_\+\+Ei}} (int imu)
+\item 
+double \mbox{\hyperlink{class_xe___p_c_a__basis_aa92aadbc70b578da95a42dd5a9e0d62c}{Get\+\_\+\+Ei}} (int iz, int imu)
+\item 
+void \mbox{\hyperlink{class_xe___p_c_a__basis_af7d0e0553028873acaf98191a0c9e559}{output\+\_\+\+Ei}} (string fname)
+\item 
+vector$<$ double $>$ \mbox{\hyperlink{class_xe___p_c_a__basis_a9939e4ab5271310d25212ff42a7c5c7a}{convert}} (const vector$<$ double $>$ \&za, const vector$<$ double $>$ \&DXe\+\_\+\+Xe)
+\item 
+vector$<$ double $>$ \mbox{\hyperlink{class_xe___p_c_a__basis_aa83f01deca5828a8d45c6d23ae135f10}{convert}} (const vector$<$ double $>$ \&za, const vector$<$ double $>$ \&Xe, const vector$<$ double $>$ \&zaref, const vector$<$ double $>$ \&Xe\+\_\+ref)
+\item 
+vector$<$ double $>$ \mbox{\hyperlink{class_xe___p_c_a__basis_a6f45fecd7edf60896cbf6c4ac5bcb947}{ln\+Like}} (const vector$<$ double $>$ \&mui)
+\item 
+double \mbox{\hyperlink{class_xe___p_c_a__basis_af5930b9fe18694c480dfd1dfc530bd5d}{tau\+\_\+func}} (const vector$<$ double $>$ \&za, const vector$<$ double $>$ \&Xe, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm)
+\item 
+double \mbox{\hyperlink{class_xe___p_c_a__basis_a640977908122eac0a8503ce116e442c3}{ln\+Like\+\_\+tau}} (double tau, double tau\+\_\+ref=0.\+054)
+\item 
+vector$<$ double $>$ \mbox{\hyperlink{class_xe___p_c_a__basis_ac370048d65193bbc1f8fc5a007b64f85}{ln\+Like\+\_\+tau}} (const vector$<$ double $>$ \&za, const vector$<$ double $>$ \&Xe, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm)
+\item 
+vector$<$ double $>$ \mbox{\hyperlink{class_xe___p_c_a__basis_a2d86f6680b7c84e8dece2655a0dafcb2}{ln\+Like\+\_\+tau}} (const vector$<$ double $>$ \&za, const vector$<$ double $>$ \&Xe, const vector$<$ double $>$ \&zaref, const vector$<$ double $>$ \&Xe\+\_\+ref, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Attributes}
+\begin{DoxyCompactItemize}
+\item 
+vector$<$ double $>$ \mbox{\hyperlink{class_xe___p_c_a__basis_acb44d74729227feaff8895d82abcea13}{zvals}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{class_xe___p_c_a__basis_ab3dff4cf728c89cb7582635512c02b09}\label{class_xe___p_c_a__basis_ab3dff4cf728c89cb7582635512c02b09} 
+\index{Xe\_PCA\_basis@{Xe\_PCA\_basis}!Xe\_PCA\_basis@{Xe\_PCA\_basis}}
+\index{Xe\_PCA\_basis@{Xe\_PCA\_basis}!Xe\_PCA\_basis@{Xe\_PCA\_basis}}
+\doxysubsubsection{\texorpdfstring{Xe\_PCA\_basis()}{Xe\_PCA\_basis()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily Xe\+\_\+\+PCA\+\_\+basis\+::\+Xe\+\_\+\+PCA\+\_\+basis (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+\Hypertarget{class_xe___p_c_a__basis_a54226f2da7a9abc30fc509736a987c6d}\label{class_xe___p_c_a__basis_a54226f2da7a9abc30fc509736a987c6d} 
+\index{Xe\_PCA\_basis@{Xe\_PCA\_basis}!Xe\_PCA\_basis@{Xe\_PCA\_basis}}
+\index{Xe\_PCA\_basis@{Xe\_PCA\_basis}!Xe\_PCA\_basis@{Xe\_PCA\_basis}}
+\doxysubsubsection{\texorpdfstring{Xe\_PCA\_basis()}{Xe\_PCA\_basis()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily Xe\+\_\+\+PCA\+\_\+basis\+::\+Xe\+\_\+\+PCA\+\_\+basis (\begin{DoxyParamCaption}\item[{string}]{config\+\_\+dir }\end{DoxyParamCaption})}
+
+\Hypertarget{class_xe___p_c_a__basis_a3299ee3ac5b2b830128a9d82871946d6}\label{class_xe___p_c_a__basis_a3299ee3ac5b2b830128a9d82871946d6} 
+\index{Xe\_PCA\_basis@{Xe\_PCA\_basis}!````~Xe\_PCA\_basis@{\texorpdfstring{$\sim$}{\string~}Xe\_PCA\_basis}}
+\index{````~Xe\_PCA\_basis@{\texorpdfstring{$\sim$}{\string~}Xe\_PCA\_basis}!Xe\_PCA\_basis@{Xe\_PCA\_basis}}
+\doxysubsubsection{\texorpdfstring{\texorpdfstring{$\sim$}{\string~}Xe\_PCA\_basis()}{\string~Xe\_PCA\_basis()}}
+{\footnotesize\ttfamily Xe\+\_\+\+PCA\+\_\+basis\+::\texorpdfstring{$\sim$}{\string~}\+Xe\+\_\+\+PCA\+\_\+basis (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+
+
+\doxysubsection{Member Function Documentation}
+\Hypertarget{class_xe___p_c_a__basis_a9939e4ab5271310d25212ff42a7c5c7a}\label{class_xe___p_c_a__basis_a9939e4ab5271310d25212ff42a7c5c7a} 
+\index{Xe\_PCA\_basis@{Xe\_PCA\_basis}!convert@{convert}}
+\index{convert@{convert}!Xe\_PCA\_basis@{Xe\_PCA\_basis}}
+\doxysubsubsection{\texorpdfstring{convert()}{convert()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily vector$<$ double $>$ Xe\+\_\+\+PCA\+\_\+basis\+::convert (\begin{DoxyParamCaption}\item[{const vector$<$ double $>$ \&}]{za,  }\item[{const vector$<$ double $>$ \&}]{DXe\+\_\+\+Xe }\end{DoxyParamCaption})}
+
+\Hypertarget{class_xe___p_c_a__basis_aa83f01deca5828a8d45c6d23ae135f10}\label{class_xe___p_c_a__basis_aa83f01deca5828a8d45c6d23ae135f10} 
+\index{Xe\_PCA\_basis@{Xe\_PCA\_basis}!convert@{convert}}
+\index{convert@{convert}!Xe\_PCA\_basis@{Xe\_PCA\_basis}}
+\doxysubsubsection{\texorpdfstring{convert()}{convert()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily vector$<$ double $>$ Xe\+\_\+\+PCA\+\_\+basis\+::convert (\begin{DoxyParamCaption}\item[{const vector$<$ double $>$ \&}]{za,  }\item[{const vector$<$ double $>$ \&}]{Xe,  }\item[{const vector$<$ double $>$ \&}]{zaref,  }\item[{const vector$<$ double $>$ \&}]{Xe\+\_\+ref }\end{DoxyParamCaption})}
+
+\Hypertarget{class_xe___p_c_a__basis_ab056bfed98e72e58d4e22b7240ba5f11}\label{class_xe___p_c_a__basis_ab056bfed98e72e58d4e22b7240ba5f11} 
+\index{Xe\_PCA\_basis@{Xe\_PCA\_basis}!Get\_dir@{Get\_dir}}
+\index{Get\_dir@{Get\_dir}!Xe\_PCA\_basis@{Xe\_PCA\_basis}}
+\doxysubsubsection{\texorpdfstring{Get\_dir()}{Get\_dir()}}
+{\footnotesize\ttfamily string Xe\+\_\+\+PCA\+\_\+basis\+::\+Get\+\_\+dir (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_xe___p_c_a__basis_a6c31897b0fc20a2a6a1aed515c66502c}\label{class_xe___p_c_a__basis_a6c31897b0fc20a2a6a1aed515c66502c} 
+\index{Xe\_PCA\_basis@{Xe\_PCA\_basis}!Get\_Ei@{Get\_Ei}}
+\index{Get\_Ei@{Get\_Ei}!Xe\_PCA\_basis@{Xe\_PCA\_basis}}
+\doxysubsubsection{\texorpdfstring{Get\_Ei()}{Get\_Ei()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily vector$<$ double $>$ Xe\+\_\+\+PCA\+\_\+basis\+::\+Get\+\_\+\+Ei (\begin{DoxyParamCaption}\item[{int}]{imu }\end{DoxyParamCaption})}
+
+\Hypertarget{class_xe___p_c_a__basis_aa92aadbc70b578da95a42dd5a9e0d62c}\label{class_xe___p_c_a__basis_aa92aadbc70b578da95a42dd5a9e0d62c} 
+\index{Xe\_PCA\_basis@{Xe\_PCA\_basis}!Get\_Ei@{Get\_Ei}}
+\index{Get\_Ei@{Get\_Ei}!Xe\_PCA\_basis@{Xe\_PCA\_basis}}
+\doxysubsubsection{\texorpdfstring{Get\_Ei()}{Get\_Ei()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily double Xe\+\_\+\+PCA\+\_\+basis\+::\+Get\+\_\+\+Ei (\begin{DoxyParamCaption}\item[{int}]{iz,  }\item[{int}]{imu }\end{DoxyParamCaption})}
+
+\Hypertarget{class_xe___p_c_a__basis_a37047da5fb55f1f8af9154c8956f0628}\label{class_xe___p_c_a__basis_a37047da5fb55f1f8af9154c8956f0628} 
+\index{Xe\_PCA\_basis@{Xe\_PCA\_basis}!Get\_mumax@{Get\_mumax}}
+\index{Get\_mumax@{Get\_mumax}!Xe\_PCA\_basis@{Xe\_PCA\_basis}}
+\doxysubsubsection{\texorpdfstring{Get\_mumax()}{Get\_mumax()}}
+{\footnotesize\ttfamily int Xe\+\_\+\+PCA\+\_\+basis\+::\+Get\+\_\+mumax (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_xe___p_c_a__basis_a48d457e584437a55ae9f2f21cefe4497}\label{class_xe___p_c_a__basis_a48d457e584437a55ae9f2f21cefe4497} 
+\index{Xe\_PCA\_basis@{Xe\_PCA\_basis}!Get\_Normfac@{Get\_Normfac}}
+\index{Get\_Normfac@{Get\_Normfac}!Xe\_PCA\_basis@{Xe\_PCA\_basis}}
+\doxysubsubsection{\texorpdfstring{Get\_Normfac()}{Get\_Normfac()}}
+{\footnotesize\ttfamily double Xe\+\_\+\+PCA\+\_\+basis\+::\+Get\+\_\+\+Normfac (\begin{DoxyParamCaption}\item[{int}]{imu }\end{DoxyParamCaption})}
+
+\Hypertarget{class_xe___p_c_a__basis_a6cb4f315dd081a428fa42a71bc79168f}\label{class_xe___p_c_a__basis_a6cb4f315dd081a428fa42a71bc79168f} 
+\index{Xe\_PCA\_basis@{Xe\_PCA\_basis}!Get\_nz@{Get\_nz}}
+\index{Get\_nz@{Get\_nz}!Xe\_PCA\_basis@{Xe\_PCA\_basis}}
+\doxysubsubsection{\texorpdfstring{Get\_nz()}{Get\_nz()}}
+{\footnotesize\ttfamily int Xe\+\_\+\+PCA\+\_\+basis\+::\+Get\+\_\+nz (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_xe___p_c_a__basis_a0ed36562765de6fa646a3ac4de0bdba0}\label{class_xe___p_c_a__basis_a0ed36562765de6fa646a3ac4de0bdba0} 
+\index{Xe\_PCA\_basis@{Xe\_PCA\_basis}!Get\_zmax@{Get\_zmax}}
+\index{Get\_zmax@{Get\_zmax}!Xe\_PCA\_basis@{Xe\_PCA\_basis}}
+\doxysubsubsection{\texorpdfstring{Get\_zmax()}{Get\_zmax()}}
+{\footnotesize\ttfamily int Xe\+\_\+\+PCA\+\_\+basis\+::\+Get\+\_\+zmax (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_xe___p_c_a__basis_a71f88a5af1d9b61d4977b5a052265014}\label{class_xe___p_c_a__basis_a71f88a5af1d9b61d4977b5a052265014} 
+\index{Xe\_PCA\_basis@{Xe\_PCA\_basis}!Get\_zmin@{Get\_zmin}}
+\index{Get\_zmin@{Get\_zmin}!Xe\_PCA\_basis@{Xe\_PCA\_basis}}
+\doxysubsubsection{\texorpdfstring{Get\_zmin()}{Get\_zmin()}}
+{\footnotesize\ttfamily int Xe\+\_\+\+PCA\+\_\+basis\+::\+Get\+\_\+zmin (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_xe___p_c_a__basis_a3cdf9bbebff6365a1b3ce9b2b906dc92}\label{class_xe___p_c_a__basis_a3cdf9bbebff6365a1b3ce9b2b906dc92} 
+\index{Xe\_PCA\_basis@{Xe\_PCA\_basis}!init@{init}}
+\index{init@{init}!Xe\_PCA\_basis@{Xe\_PCA\_basis}}
+\doxysubsubsection{\texorpdfstring{init()}{init()}}
+{\footnotesize\ttfamily void Xe\+\_\+\+PCA\+\_\+basis\+::init (\begin{DoxyParamCaption}\item[{string}]{config\+\_\+dir }\end{DoxyParamCaption})}
+
+\Hypertarget{class_xe___p_c_a__basis_a6f45fecd7edf60896cbf6c4ac5bcb947}\label{class_xe___p_c_a__basis_a6f45fecd7edf60896cbf6c4ac5bcb947} 
+\index{Xe\_PCA\_basis@{Xe\_PCA\_basis}!lnLike@{lnLike}}
+\index{lnLike@{lnLike}!Xe\_PCA\_basis@{Xe\_PCA\_basis}}
+\doxysubsubsection{\texorpdfstring{lnLike()}{lnLike()}}
+{\footnotesize\ttfamily vector$<$ double $>$ Xe\+\_\+\+PCA\+\_\+basis\+::ln\+Like (\begin{DoxyParamCaption}\item[{const vector$<$ double $>$ \&}]{mui }\end{DoxyParamCaption})}
+
+\Hypertarget{class_xe___p_c_a__basis_a2d86f6680b7c84e8dece2655a0dafcb2}\label{class_xe___p_c_a__basis_a2d86f6680b7c84e8dece2655a0dafcb2} 
+\index{Xe\_PCA\_basis@{Xe\_PCA\_basis}!lnLike\_tau@{lnLike\_tau}}
+\index{lnLike\_tau@{lnLike\_tau}!Xe\_PCA\_basis@{Xe\_PCA\_basis}}
+\doxysubsubsection{\texorpdfstring{lnLike\_tau()}{lnLike\_tau()}\hspace{0.1cm}{\footnotesize\ttfamily [1/3]}}
+{\footnotesize\ttfamily vector$<$ double $>$ Xe\+\_\+\+PCA\+\_\+basis\+::ln\+Like\+\_\+tau (\begin{DoxyParamCaption}\item[{const vector$<$ double $>$ \&}]{za,  }\item[{const vector$<$ double $>$ \&}]{Xe,  }\item[{const vector$<$ double $>$ \&}]{zaref,  }\item[{const vector$<$ double $>$ \&}]{Xe\+\_\+ref,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm }\end{DoxyParamCaption})}
+
+\Hypertarget{class_xe___p_c_a__basis_ac370048d65193bbc1f8fc5a007b64f85}\label{class_xe___p_c_a__basis_ac370048d65193bbc1f8fc5a007b64f85} 
+\index{Xe\_PCA\_basis@{Xe\_PCA\_basis}!lnLike\_tau@{lnLike\_tau}}
+\index{lnLike\_tau@{lnLike\_tau}!Xe\_PCA\_basis@{Xe\_PCA\_basis}}
+\doxysubsubsection{\texorpdfstring{lnLike\_tau()}{lnLike\_tau()}\hspace{0.1cm}{\footnotesize\ttfamily [2/3]}}
+{\footnotesize\ttfamily vector$<$ double $>$ Xe\+\_\+\+PCA\+\_\+basis\+::ln\+Like\+\_\+tau (\begin{DoxyParamCaption}\item[{const vector$<$ double $>$ \&}]{za,  }\item[{const vector$<$ double $>$ \&}]{Xe,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm }\end{DoxyParamCaption})}
+
+\Hypertarget{class_xe___p_c_a__basis_a640977908122eac0a8503ce116e442c3}\label{class_xe___p_c_a__basis_a640977908122eac0a8503ce116e442c3} 
+\index{Xe\_PCA\_basis@{Xe\_PCA\_basis}!lnLike\_tau@{lnLike\_tau}}
+\index{lnLike\_tau@{lnLike\_tau}!Xe\_PCA\_basis@{Xe\_PCA\_basis}}
+\doxysubsubsection{\texorpdfstring{lnLike\_tau()}{lnLike\_tau()}\hspace{0.1cm}{\footnotesize\ttfamily [3/3]}}
+{\footnotesize\ttfamily double Xe\+\_\+\+PCA\+\_\+basis\+::ln\+Like\+\_\+tau (\begin{DoxyParamCaption}\item[{double}]{tau,  }\item[{double}]{tau\+\_\+ref = {\ttfamily 0.054} }\end{DoxyParamCaption})}
+
+\Hypertarget{class_xe___p_c_a__basis_af7d0e0553028873acaf98191a0c9e559}\label{class_xe___p_c_a__basis_af7d0e0553028873acaf98191a0c9e559} 
+\index{Xe\_PCA\_basis@{Xe\_PCA\_basis}!output\_Ei@{output\_Ei}}
+\index{output\_Ei@{output\_Ei}!Xe\_PCA\_basis@{Xe\_PCA\_basis}}
+\doxysubsubsection{\texorpdfstring{output\_Ei()}{output\_Ei()}}
+{\footnotesize\ttfamily void Xe\+\_\+\+PCA\+\_\+basis\+::output\+\_\+\+Ei (\begin{DoxyParamCaption}\item[{string}]{fname }\end{DoxyParamCaption})}
+
+\Hypertarget{class_xe___p_c_a__basis_a3560df2281255998f6c0eecd6d274963}\label{class_xe___p_c_a__basis_a3560df2281255998f6c0eecd6d274963} 
+\index{Xe\_PCA\_basis@{Xe\_PCA\_basis}!Set\_verbosity@{Set\_verbosity}}
+\index{Set\_verbosity@{Set\_verbosity}!Xe\_PCA\_basis@{Xe\_PCA\_basis}}
+\doxysubsubsection{\texorpdfstring{Set\_verbosity()}{Set\_verbosity()}}
+{\footnotesize\ttfamily void Xe\+\_\+\+PCA\+\_\+basis\+::\+Set\+\_\+verbosity (\begin{DoxyParamCaption}\item[{int}]{verb }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_xe___p_c_a__basis_af5930b9fe18694c480dfd1dfc530bd5d}\label{class_xe___p_c_a__basis_af5930b9fe18694c480dfd1dfc530bd5d} 
+\index{Xe\_PCA\_basis@{Xe\_PCA\_basis}!tau\_func@{tau\_func}}
+\index{tau\_func@{tau\_func}!Xe\_PCA\_basis@{Xe\_PCA\_basis}}
+\doxysubsubsection{\texorpdfstring{tau\_func()}{tau\_func()}}
+{\footnotesize\ttfamily double Xe\+\_\+\+PCA\+\_\+basis\+::tau\+\_\+func (\begin{DoxyParamCaption}\item[{const vector$<$ double $>$ \&}]{za,  }\item[{const vector$<$ double $>$ \&}]{Xe,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm }\end{DoxyParamCaption})}
+
+
+
+\doxysubsection{Member Data Documentation}
+\Hypertarget{class_xe___p_c_a__basis_acb44d74729227feaff8895d82abcea13}\label{class_xe___p_c_a__basis_acb44d74729227feaff8895d82abcea13} 
+\index{Xe\_PCA\_basis@{Xe\_PCA\_basis}!zvals@{zvals}}
+\index{zvals@{zvals}!Xe\_PCA\_basis@{Xe\_PCA\_basis}}
+\doxysubsubsection{\texorpdfstring{zvals}{zvals}}
+{\footnotesize\ttfamily vector$<$double$>$ Xe\+\_\+\+PCA\+\_\+basis\+::zvals}
+
+
+
+The documentation for this class was generated from the following files\+:\begin{DoxyCompactItemize}
+\item 
+Tools/\+Xe\+\_\+\+PCA/\mbox{\hyperlink{_xe___p_c_a__module_8hpp}{Xe\+\_\+\+PCA\+\_\+module.\+hpp}}\item 
+Tools/\+Xe\+\_\+\+PCA/\mbox{\hyperlink{_xe___p_c_a__module_8cpp}{Xe\+\_\+\+PCA\+\_\+module.\+cpp}}\end{DoxyCompactItemize}

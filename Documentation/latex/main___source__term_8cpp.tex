@@ -1,0 +1,606 @@
+\doxysection{Atomic\+\_\+\+Source\+\_\+\+Module/main\+\_\+\+Source\+\_\+term.cpp File Reference}
+\hypertarget{main___source__term_8cpp}{}\label{main___source__term_8cpp}\index{Atomic\_Source\_Module/main\_Source\_term.cpp@{Atomic\_Source\_Module/main\_Source\_term.cpp}}
+{\ttfamily \#include $<$stdio.\+h$>$}\newline
+{\ttfamily \#include $<$cstdlib$>$}\newline
+{\ttfamily \#include $<$iostream$>$}\newline
+{\ttfamily \#include $<$fstream$>$}\newline
+{\ttfamily \#include $<$sstream$>$}\newline
+{\ttfamily \#include $<$string$>$}\newline
+{\ttfamily \#include $<$ctime$>$}\newline
+{\ttfamily \#include $<$iomanip$>$}\newline
+{\ttfamily \#include $<$cmath$>$}\newline
+{\ttfamily \#include $<$limits.\+h$>$}\newline
+{\ttfamily \#include $<$vector$>$}\newline
+{\ttfamily \#include "{}Atom.\+h"{}}\newline
+{\ttfamily \#include "{}Definitions.\+h"{}}\newline
+{\ttfamily \#include "{}physical\+\_\+consts.\+h"{}}\newline
+{\ttfamily \#include "{}routines.\+h"{}}\newline
+{\ttfamily \#include "{}Patterson.\+h"{}}\newline
+{\ttfamily \#include "{}Atomic\+\_\+\+Source\+\_\+term.\+h"{}}\newline
+{\ttfamily \#include "{}Cosmos.\+h"{}}\newline
+{\ttfamily \#include "{}constants.\+Recfast.\+h"{}}\newline
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+struct \mbox{\hyperlink{struct_data__for___integral}{Data\+\_\+for\+\_\+\+Integral}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+double \mbox{\hyperlink{main___source__term_8cpp_a6136f2f979aba7f648214f2bfadfddc6}{xc\+\_\+func}} (double z)
+\item 
+double \mbox{\hyperlink{main___source__term_8cpp_a86b2b8bdbba7739c95f38121765780e7}{mu\+\_\+model\+\_\+mu}} (double x, double Dr\+\_\+r, double xc)
+\item 
+double \mbox{\hyperlink{main___source__term_8cpp_af489ddd8791d40f1c230b3e04ae5145e}{mu\+\_\+model\+\_\+y}} (double x, double Dr\+\_\+r, double dum)
+\item 
+double \mbox{\hyperlink{main___source__term_8cpp_a14bc59edcceae339d563ae87060887b8}{mu\+\_\+zero}} (double x, double Dr\+\_\+r, double xc)
+\item 
+double \mbox{\hyperlink{main___source__term_8cpp_afdac39cfc68e3a75f1740d2ee7338ebd}{Dn\+\_\+n\+\_\+func\+\_\+\+DT\+\_\+small}} (double x, double DTg\+\_\+\+Te)
+\item 
+double \mbox{\hyperlink{main___source__term_8cpp_ad530f548750d20354b6da9474e8437d9}{Dn\+\_\+n\+\_\+func\+\_\+\+DT}} (double x, double DTg\+\_\+\+Te)
+\item 
+double \mbox{\hyperlink{main___source__term_8cpp_ac3a10b8850256bd7dfae17523f459691}{Dn\+\_\+n\+\_\+y}} (double x, double Dr\+\_\+r)
+\item 
+double \mbox{\hyperlink{main___source__term_8cpp_a9ac5448fc39cb67e505135b43f441ba1}{Dn\+\_\+n\+\_\+func\+\_\+rec}} (double x)
+\item 
+double \mbox{\hyperlink{main___source__term_8cpp_a7228fd0bbb56ffdf9eb8c7a3b2af40e9}{Dn\+\_\+n\+\_\+mu}} (double x, double z, double Tg, double Dr\+\_\+r)
+\item 
+double \mbox{\hyperlink{main___source__term_8cpp_a5588f784a0d011212a84ae045271eab3}{switch\+\_\+dist}} (double z)
+\item 
+double \mbox{\hyperlink{main___source__term_8cpp_a89513e9a949a13feb5e2180d8cae6ab2}{Dn\+\_\+n\+\_\+model}} (double x, double z)
+\item 
+double \mbox{\hyperlink{main___source__term_8cpp_aa74070a73f5553f21b868252cb4808a9}{Dn\+\_\+n\+\_\+f\+\_\+explicit}} (double x)
+\item 
+double \mbox{\hyperlink{main___source__term_8cpp_a438b19bd081994ade47f7dd8ce135ee5}{Dn\+\_\+n\+\_\+f}} (double x)
+\item 
+double \mbox{\hyperlink{main___source__term_8cpp_a33715f5092e5b7ec463f88044189de0c}{DI\+\_\+sc\+\_\+bin\+\_\+approx\+\_\+\+Intensity}} (double DIi, double xi, double dxi, double dum, double xl, double xu, double yg)
+\item 
+double \mbox{\hyperlink{main___source__term_8cpp_ad3a52c5f3fd0d184d0c9b940fd3debbf}{DI\+\_\+sc\+\_\+bin\+\_\+approx\+\_\+\+Number}} (double DIi, double xi, double dxi, double xj, double xl, double xu, double yg)
+\item 
+void \mbox{\hyperlink{main___source__term_8cpp_a8c41eff38a31aee5afe01453f7810b52}{add\+\_\+effect\+\_\+of\+\_\+electron\+\_\+scattering}} (double DIi, int index, double yg, const vector$<$ double $>$ \&xarr, int inumin, int inumax, vector$<$ double $>$ \&SDarr)
+\item 
+void \mbox{\hyperlink{main___source__term_8cpp_a0109e7ebacc792c390d6cb4e716a1716}{evolve\+\_\+distortion}} (double ze, double zs, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, const vector$<$ double $>$ \&xa, vector$<$ double $>$ \&DIa)
+\item 
+void \mbox{\hyperlink{main___source__term_8cpp_addcfc7e4174c8df7527cd627e8dfbe4d}{compute\+\_\+dtaux\+\_\+ff\+\_\+approx}} (double z, double Tg, double Te, double dz, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, const vector$<$ double $>$ \&xa, vector$<$ double $>$ \&dtaux\+\_\+ff)
+\item 
+void \mbox{\hyperlink{main___source__term_8cpp_a195bad919775ce7f45aa438bf687ba20}{evolve\+\_\+distortion\+\_\+ff}} (double zs, double ze, double dlnz, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, const vector$<$ double $>$ \&xa, vector$<$ double $>$ \&DIa)
+\item 
+void \mbox{\hyperlink{main___source__term_8cpp_a33909b7801d8f19ea54cfe172bc4e59c}{output\+\_\+spectral\+\_\+evolve\+\_\+ff}} (double z, string end, const vector$<$ double $>$ \&xarr, const vector$<$ double $>$ \&DI)
+\item 
+double \mbox{\hyperlink{main___source__term_8cpp_a0c615f37df97f94d27b7127bbdad3cc3}{Integrand\+\_\+tau\+\_\+\+Lyc}} (double lgzt, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{main___source__term_8cpp_a2d70c80da543c654522e7663e0ef4f3f}{tau\+\_\+\+Lyc}} (double x, double z, double zs, double Tg\+\_\+z, \mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&HA, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm)
+\item 
+void \mbox{\hyperlink{main___source__term_8cpp_a4d6546994676067671ae9391213c270b}{main\+\_\+distortion\+\_\+evolution}} (double z, double zs, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, \mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&\mbox{\hyperlink{define___p_d_e___atomic___source__term_8cpp_aa26c2abdafc59395976155ad0e805381}{HIA}}, const vector$<$ double $>$ \&xarr, vector$<$ double $>$ \&Dn\+\_\+n\+\_\+mod)
+\item 
+void \mbox{\hyperlink{main___source__term_8cpp_afa8fd26c92b8bf31d6e386b6097b77e0}{output\+\_\+spectral\+\_\+evolve\+\_\+data}} (double z, string end, \mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&\mbox{\hyperlink{define___p_d_e___atomic___source__term_8cpp_aa26c2abdafc59395976155ad0e805381}{HIA}}, const vector$<$ double $>$ \&xarr, const vector$<$ double $>$ \&Dn\+\_\+n\+\_\+mod)
+\item 
+void \mbox{\hyperlink{main___source__term_8cpp_a6810680abc17bf12cb36c9d82695a620}{output\+\_\+spectral\+\_\+data}} (\mbox{\hyperlink{structall__z__dep__vars}{all\+\_\+z\+\_\+dep\+\_\+vars}} \&D, string end, double(\texorpdfstring{$\ast$}{*}\mbox{\hyperlink{main___source__term_8cpp_a438b19bd081994ade47f7dd8ce135ee5}{Dn\+\_\+n\+\_\+f}})(double x), const vector$<$ double $>$ \&xarr, const vector$<$ double $>$ \&dnx\+\_\+dt\+\_\+\+Hy, const vector$<$ double $>$ \&dnx\+\_\+dt\+\_\+\+He, const vector$<$ double $>$ \&dnx\+\_\+ff\+\_\+dt, const vector$<$ double $>$ \&dnx\+\_\+dc\+\_\+dt)
+\item 
+void \mbox{\hyperlink{main___source__term_8cpp_a36e9a83baaab150e0b71dfe1986b3a55}{output\+\_\+distortion}} (string end, const vector$<$ double $>$ \&xarr, double Tg, const vector$<$ double $>$ \&DI\+\_\+nu\+\_\+\+HI, const vector$<$ double $>$ \&DI\+\_\+nu\+\_\+\+He\+II)
+\item 
+double \mbox{\hyperlink{main___source__term_8cpp_aec533fac7f661cec96d30d16857432c5}{compute\+\_\+\+DNnu\+\_\+integral}} (\mbox{\hyperlink{structall__z__dep__vars}{all\+\_\+z\+\_\+dep\+\_\+vars}} \&D, const vector$<$ double $>$ \&xarr, const vector$<$ double $>$ \&dnx\+\_\+dt)
+\item 
+void \mbox{\hyperlink{main___source__term_8cpp_a69d1a9bf62711c45d51cb159f035ba6f}{write\+\_\+bi}} (\mbox{\hyperlink{structall__z__dep__vars}{all\+\_\+z\+\_\+dep\+\_\+vars}} \&D, \mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&\mbox{\hyperlink{define___p_d_e___atomic___source__term_8cpp_aa26c2abdafc59395976155ad0e805381}{HIA}}, const vector$<$ double $>$ \&bi, ofstream \&ofile)
+\item 
+void \mbox{\hyperlink{main___source__term_8cpp_a6f038096398d1cd99af9cca42e9aab85}{write\+\_\+\+Xi}} (\mbox{\hyperlink{structall__z__dep__vars}{all\+\_\+z\+\_\+dep\+\_\+vars}} \&D, double(\texorpdfstring{$\ast$}{*}\mbox{\hyperlink{main___source__term_8cpp_a438b19bd081994ade47f7dd8ce135ee5}{Dn\+\_\+n\+\_\+f}})(double x), double Ne\+Nc\+\_\+\+NH, \mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&\mbox{\hyperlink{define___p_d_e___atomic___source__term_8cpp_aa26c2abdafc59395976155ad0e805381}{HIA}}, const vector$<$ double $>$ \&bi, ofstream \&ofile)
+\item 
+void \mbox{\hyperlink{main___source__term_8cpp_a0f714a19ebd8e16fc22c798b0b3cfd57}{open\+\_\+file}} (string name, ofstream \&ofile)
+\item 
+void \mbox{\hyperlink{main___source__term_8cpp_a71e72a59f082ffdd4789d8416324a22e}{compute\+\_\+dtaux\+\_\+ff}} (double z, double Tg, double Te, double dz, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, const vector$<$ double $>$ \&xa, vector$<$ double $>$ \&dtaux\+\_\+ff)
+\item 
+void \mbox{\hyperlink{main___source__term_8cpp_a52db4b8e3e45f2680b6073a4af0355f3}{compute\+\_\+dtaux\+\_\+lyc}} (double z, double Tg, double Te, double dz, double b\+\_\+1s, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, \mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&HA, const vector$<$ double $>$ \&xa, vector$<$ double $>$ \&dtaux\+\_\+lyc)
+\item 
+void \mbox{\hyperlink{main___source__term_8cpp_af4e2839ce67c371661b8a7e90cf63cc2}{compute\+\_\+dtaux\+\_\+lyc\+\_\+\+H\+\_\+\+He}} (double z, double Tg, double Te, double dz, double b\+\_\+1s, double b\+\_\+1s\+\_\+\+He\+II, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, \mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&HA, \mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&\mbox{\hyperlink{define___p_d_e___atomic___source__term_8cpp_a69e7a8dc86a5afede72a942d3c3d4d25}{He\+IIA}}, const vector$<$ double $>$ \&xa, vector$<$ double $>$ \&dtaux\+\_\+lyc, vector$<$ double $>$ \&dtaux\+\_\+lyc\+\_\+\+He\+II)
+\item 
+double \mbox{\hyperlink{main___source__term_8cpp_a3f6a45c50a89dd49370cf086661f1cb4}{DTe\+\_\+\+Compton\+\_\+eq}} (double z, double Tg, const vector$<$ double $>$ \&xga, vector$<$ double $>$ \&DIa)
+\item 
+void \mbox{\hyperlink{main___source__term_8cpp_ab345830ad895ce5ffbe6464d2dc7e389}{evolve\+\_\+distortion\+\_\+\+Ly\+\_\+c\+\_\+\+Recfast}} (double ze, double zs, double dlnz, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, \mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&HA, \mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&\mbox{\hyperlink{define___p_d_e___atomic___source__term_8cpp_a69e7a8dc86a5afede72a942d3c3d4d25}{He\+IIA}}, const vector$<$ double $>$ \&xa, vector$<$ double $>$ \&DIa)
+\item 
+int \mbox{\hyperlink{main___source__term_8cpp_ae7a42a98190758cc68931373bb5b4107}{main\+\_\+\+Recfast\+\_\+\+Ly\+\_\+c\+\_\+evolution}} (\mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, \mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&HyA, \mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&\mbox{\hyperlink{define___p_d_e___atomic___source__term_8cpp_a69e7a8dc86a5afede72a942d3c3d4d25}{He\+IIA}})
+\item 
+int \mbox{\hyperlink{main___source__term_8cpp_a493186424b8504b5c027f39962749d88}{main}} (int narg, char \texorpdfstring{$\ast$}{*}args\mbox{[}$\,$\mbox{]})
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+double \mbox{\hyperlink{main___source__term_8cpp_aa428e4222a6a602526c25dc7cfa6f091}{const\+\_\+\+HI\+\_\+\+A2s\+\_\+1s}} = \mbox{\hyperlink{physical__consts_8h_a00ed3e7c80c50f30056d550b41e4bd10}{const\+\_\+\+HI\+\_\+\+A2s\+\_\+1s\+\_\+0}}
+\item 
+double \mbox{\hyperlink{main___source__term_8cpp_a2ad2ae959a6992b4c15ebd5c200e233d}{const\+\_\+sigT}} = \mbox{\hyperlink{physical__consts_8h_a4af211a8710ee63b9791ed17c50a8a9e}{const\+\_\+sig\+T\+\_\+0}}
+\item 
+double \mbox{\hyperlink{main___source__term_8cpp_a34681a4f2f25f1ba53254004fec096de}{const\+\_\+\+He\+I\+\_\+\+A2s\+\_\+1s}} = \mbox{\hyperlink{physical__consts_8h_a37a1b88945b1ef17adde66a67adbd035}{const\+\_\+\+He\+I\+\_\+\+A2s\+\_\+1s\+\_\+0}}
+\item 
+int \mbox{\hyperlink{main___source__term_8cpp_a9380b1596c773b257afb36d36624ea83}{output\+\_\+precision}} =6
+\item 
+int \mbox{\hyperlink{main___source__term_8cpp_a1bdcfae3209cbd96db35a2ae356fa15e}{verbosity}} =0
+\item 
+bool \mbox{\hyperlink{main___source__term_8cpp_a1a081c455fdf5b7619e3ce9708e2ff71}{output\+\_\+spec}} =0
+\item 
+bool \mbox{\hyperlink{main___source__term_8cpp_ab933407a866420ec8c3054b6f3565309}{fbb}} =1
+\item 
+bool \mbox{\hyperlink{main___source__term_8cpp_adde385e1e57f82d263c1ca1326ecfa88}{ffb}} =1
+\item 
+bool \mbox{\hyperlink{main___source__term_8cpp_aba62c60e2e44b896e02d6f9e85db7e96}{add\+\_\+ff\+\_\+eff}} =1
+\item 
+bool \mbox{\hyperlink{main___source__term_8cpp_ad4b264ec1a44cfbe9bf50c7963692763}{add\+\_\+e\+\_\+scat}} =1
+\item 
+bool \mbox{\hyperlink{main___source__term_8cpp_ab6bf45d2e639ef60ef413535efb36fe1}{add\+\_\+\+Ly\+\_\+c}} =1
+\item 
+int \mbox{\hyperlink{main___source__term_8cpp_ac2eda98bb6d7e89cc3239973db2800cf}{nz}} =800
+\item 
+double \mbox{\hyperlink{main___source__term_8cpp_aaea53ab3c236de8e4f167c3807d35b47}{zmin}} =7.\+0e+2
+\item 
+double \mbox{\hyperlink{main___source__term_8cpp_ade09ae0d27b0b7a2d1e886efc6d1a500}{zmax}} =3.\+0e+5
+\item 
+double \mbox{\hyperlink{main___source__term_8cpp_a552a8f60fb915b242d7bf2d9591a876c}{zin}} =2.\+0e+5
+\item 
+double \mbox{\hyperlink{main___source__term_8cpp_ab5bbe897a0c25c58341c216a1b31fbbf}{xmin}} =1.\+0e-\/4
+\item 
+double \mbox{\hyperlink{main___source__term_8cpp_a30554afc6599846bcd01cbf986d0998a}{xmax}} =150.\+0
+\item 
+int \mbox{\hyperlink{main___source__term_8cpp_aa68299c7c5e98e6ac85f90d0bd85c43e}{n\+Shells}} =10
+\item 
+int \mbox{\hyperlink{main___source__term_8cpp_af307416b35b0bef6a17771d84bcf028c}{distortion\+\_\+mode}} =2
+\item 
+double \mbox{\hyperlink{main___source__term_8cpp_a96edb1fd149441e0e529c82cf78887c0}{Dr\+\_\+r\+\_\+0}} =4.\+0e-\/5
+\item 
+string \mbox{\hyperlink{main___source__term_8cpp_a8330751aadc5b23e4f85413749f50c92}{ending}} ="{}\+\_\+\+III"{}
+\item 
+int \mbox{\hyperlink{main___source__term_8cpp_a8c256f7474fc79fd074f8b48f856f32d}{N1s\+\_\+mode}} =0
+\item 
+bool \mbox{\hyperlink{main___source__term_8cpp_adfc133375cf8984b27a7ce13d6d21a5a}{Lyn\+\_\+esc}} =1
+\item 
+bool \mbox{\hyperlink{main___source__term_8cpp_a316046d7dc2633b6185c75bca6e453dc}{Lyc\+\_\+esc}} =1
+\item 
+bool \mbox{\hyperlink{main___source__term_8cpp_abd0a20c688cf2524fe0ca1e4d5c2ceb1}{add\+\_\+b1s\+\_\+tau}} =1
+\item 
+bool \mbox{\hyperlink{main___source__term_8cpp_a762838cb8315707435efce4498100e2e}{include\+\_\+\+DTe}} =1
+\item 
+double(\texorpdfstring{$\ast$}{*} \mbox{\hyperlink{main___source__term_8cpp_a468e745fe1cd5909bcac14967ba81dbd}{mu\+\_\+model}} )(double x, double Dr\+\_\+r, double xc)
+\item 
+double \mbox{\hyperlink{main___source__term_8cpp_aebc56289f274e1bfb12762cb36203d94}{glob\+\_\+z}}
+\item 
+double \mbox{\hyperlink{main___source__term_8cpp_aecacb1ffe45a4948c1097193d0f4b357}{glob\+\_\+\+DTg\+\_\+\+Te\+\_\+rec}}
+\item 
+double \mbox{\hyperlink{main___source__term_8cpp_a6806ab059e3ef3ccf5c7bfec08794530}{glob\+\_\+\+DTg\+\_\+\+Te\+\_\+dist}}
+\item 
+int \mbox{\hyperlink{main___source__term_8cpp_a2d3679187cfdc093194dd985a6ca78e1}{G\+\_\+nx}}
+\item 
+int \mbox{\hyperlink{main___source__term_8cpp_adac44d3f813dd5b6411e932859b3f65a}{G\+\_\+istart}} =0
+\item 
+vector$<$ double $>$ \mbox{\hyperlink{main___source__term_8cpp_a17db68cff0ff8f0e259b2a80a2978f6e}{G\+\_\+xa}}
+\item 
+vector$<$ double $>$ \mbox{\hyperlink{main___source__term_8cpp_ac69e6669aa9cd2aa5e7342d22d2587a8}{G\+\_\+\+Dn\+\_\+n}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{main___source__term_8cpp_a8c41eff38a31aee5afe01453f7810b52}\label{main___source__term_8cpp_a8c41eff38a31aee5afe01453f7810b52} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!add\_effect\_of\_electron\_scattering@{add\_effect\_of\_electron\_scattering}}
+\index{add\_effect\_of\_electron\_scattering@{add\_effect\_of\_electron\_scattering}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{add\_effect\_of\_electron\_scattering()}{add\_effect\_of\_electron\_scattering()}}
+{\footnotesize\ttfamily void add\+\_\+effect\+\_\+of\+\_\+electron\+\_\+scattering (\begin{DoxyParamCaption}\item[{double}]{DIi,  }\item[{int}]{index,  }\item[{double}]{yg,  }\item[{const vector$<$ double $>$ \&}]{xarr,  }\item[{int}]{inumin,  }\item[{int}]{inumax,  }\item[{vector$<$ double $>$ \&}]{SDarr }\end{DoxyParamCaption})}
+
+\Hypertarget{main___source__term_8cpp_aec533fac7f661cec96d30d16857432c5}\label{main___source__term_8cpp_aec533fac7f661cec96d30d16857432c5} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!compute\_DNnu\_integral@{compute\_DNnu\_integral}}
+\index{compute\_DNnu\_integral@{compute\_DNnu\_integral}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{compute\_DNnu\_integral()}{compute\_DNnu\_integral()}}
+{\footnotesize\ttfamily double compute\+\_\+\+DNnu\+\_\+integral (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{structall__z__dep__vars}{all\+\_\+z\+\_\+dep\+\_\+vars}} \&}]{D,  }\item[{const vector$<$ double $>$ \&}]{xarr,  }\item[{const vector$<$ double $>$ \&}]{dnx\+\_\+dt }\end{DoxyParamCaption})}
+
+\Hypertarget{main___source__term_8cpp_a71e72a59f082ffdd4789d8416324a22e}\label{main___source__term_8cpp_a71e72a59f082ffdd4789d8416324a22e} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!compute\_dtaux\_ff@{compute\_dtaux\_ff}}
+\index{compute\_dtaux\_ff@{compute\_dtaux\_ff}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{compute\_dtaux\_ff()}{compute\_dtaux\_ff()}}
+{\footnotesize\ttfamily void compute\+\_\+dtaux\+\_\+ff (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{double}]{Tg,  }\item[{double}]{Te,  }\item[{double}]{dz,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{const vector$<$ double $>$ \&}]{xa,  }\item[{vector$<$ double $>$ \&}]{dtaux\+\_\+ff }\end{DoxyParamCaption})}
+
+\Hypertarget{main___source__term_8cpp_addcfc7e4174c8df7527cd627e8dfbe4d}\label{main___source__term_8cpp_addcfc7e4174c8df7527cd627e8dfbe4d} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!compute\_dtaux\_ff\_approx@{compute\_dtaux\_ff\_approx}}
+\index{compute\_dtaux\_ff\_approx@{compute\_dtaux\_ff\_approx}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{compute\_dtaux\_ff\_approx()}{compute\_dtaux\_ff\_approx()}}
+{\footnotesize\ttfamily void compute\+\_\+dtaux\+\_\+ff\+\_\+approx (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{double}]{Tg,  }\item[{double}]{Te,  }\item[{double}]{dz,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{const vector$<$ double $>$ \&}]{xa,  }\item[{vector$<$ double $>$ \&}]{dtaux\+\_\+ff }\end{DoxyParamCaption})}
+
+\Hypertarget{main___source__term_8cpp_a52db4b8e3e45f2680b6073a4af0355f3}\label{main___source__term_8cpp_a52db4b8e3e45f2680b6073a4af0355f3} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!compute\_dtaux\_lyc@{compute\_dtaux\_lyc}}
+\index{compute\_dtaux\_lyc@{compute\_dtaux\_lyc}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{compute\_dtaux\_lyc()}{compute\_dtaux\_lyc()}}
+{\footnotesize\ttfamily void compute\+\_\+dtaux\+\_\+lyc (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{double}]{Tg,  }\item[{double}]{Te,  }\item[{double}]{dz,  }\item[{double}]{b\+\_\+1s,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{\mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&}]{HA,  }\item[{const vector$<$ double $>$ \&}]{xa,  }\item[{vector$<$ double $>$ \&}]{dtaux\+\_\+lyc }\end{DoxyParamCaption})}
+
+\Hypertarget{main___source__term_8cpp_af4e2839ce67c371661b8a7e90cf63cc2}\label{main___source__term_8cpp_af4e2839ce67c371661b8a7e90cf63cc2} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!compute\_dtaux\_lyc\_H\_He@{compute\_dtaux\_lyc\_H\_He}}
+\index{compute\_dtaux\_lyc\_H\_He@{compute\_dtaux\_lyc\_H\_He}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{compute\_dtaux\_lyc\_H\_He()}{compute\_dtaux\_lyc\_H\_He()}}
+{\footnotesize\ttfamily void compute\+\_\+dtaux\+\_\+lyc\+\_\+\+H\+\_\+\+He (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{double}]{Tg,  }\item[{double}]{Te,  }\item[{double}]{dz,  }\item[{double}]{b\+\_\+1s,  }\item[{double}]{b\+\_\+1s\+\_\+\+He\+II,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{\mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&}]{HA,  }\item[{\mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&}]{He\+IIA,  }\item[{const vector$<$ double $>$ \&}]{xa,  }\item[{vector$<$ double $>$ \&}]{dtaux\+\_\+lyc,  }\item[{vector$<$ double $>$ \&}]{dtaux\+\_\+lyc\+\_\+\+He\+II }\end{DoxyParamCaption})}
+
+\Hypertarget{main___source__term_8cpp_a33715f5092e5b7ec463f88044189de0c}\label{main___source__term_8cpp_a33715f5092e5b7ec463f88044189de0c} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!DI\_sc\_bin\_approx\_Intensity@{DI\_sc\_bin\_approx\_Intensity}}
+\index{DI\_sc\_bin\_approx\_Intensity@{DI\_sc\_bin\_approx\_Intensity}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{DI\_sc\_bin\_approx\_Intensity()}{DI\_sc\_bin\_approx\_Intensity()}}
+{\footnotesize\ttfamily double DI\+\_\+sc\+\_\+bin\+\_\+approx\+\_\+\+Intensity (\begin{DoxyParamCaption}\item[{double}]{DIi,  }\item[{double}]{xi,  }\item[{double}]{dxi,  }\item[{double}]{dum,  }\item[{double}]{xl,  }\item[{double}]{xu,  }\item[{double}]{yg }\end{DoxyParamCaption})}
+
+\Hypertarget{main___source__term_8cpp_ad3a52c5f3fd0d184d0c9b940fd3debbf}\label{main___source__term_8cpp_ad3a52c5f3fd0d184d0c9b940fd3debbf} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!DI\_sc\_bin\_approx\_Number@{DI\_sc\_bin\_approx\_Number}}
+\index{DI\_sc\_bin\_approx\_Number@{DI\_sc\_bin\_approx\_Number}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{DI\_sc\_bin\_approx\_Number()}{DI\_sc\_bin\_approx\_Number()}}
+{\footnotesize\ttfamily double DI\+\_\+sc\+\_\+bin\+\_\+approx\+\_\+\+Number (\begin{DoxyParamCaption}\item[{double}]{DIi,  }\item[{double}]{xi,  }\item[{double}]{dxi,  }\item[{double}]{xj,  }\item[{double}]{xl,  }\item[{double}]{xu,  }\item[{double}]{yg }\end{DoxyParamCaption})}
+
+\Hypertarget{main___source__term_8cpp_a438b19bd081994ade47f7dd8ce135ee5}\label{main___source__term_8cpp_a438b19bd081994ade47f7dd8ce135ee5} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!Dn\_n\_f@{Dn\_n\_f}}
+\index{Dn\_n\_f@{Dn\_n\_f}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{Dn\_n\_f()}{Dn\_n\_f()}}
+{\footnotesize\ttfamily double Dn\+\_\+n\+\_\+f (\begin{DoxyParamCaption}\item[{double}]{x }\end{DoxyParamCaption})}
+
+\Hypertarget{main___source__term_8cpp_aa74070a73f5553f21b868252cb4808a9}\label{main___source__term_8cpp_aa74070a73f5553f21b868252cb4808a9} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!Dn\_n\_f\_explicit@{Dn\_n\_f\_explicit}}
+\index{Dn\_n\_f\_explicit@{Dn\_n\_f\_explicit}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{Dn\_n\_f\_explicit()}{Dn\_n\_f\_explicit()}}
+{\footnotesize\ttfamily double Dn\+\_\+n\+\_\+f\+\_\+explicit (\begin{DoxyParamCaption}\item[{double}]{x }\end{DoxyParamCaption})}
+
+\Hypertarget{main___source__term_8cpp_ad530f548750d20354b6da9474e8437d9}\label{main___source__term_8cpp_ad530f548750d20354b6da9474e8437d9} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!Dn\_n\_func\_DT@{Dn\_n\_func\_DT}}
+\index{Dn\_n\_func\_DT@{Dn\_n\_func\_DT}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{Dn\_n\_func\_DT()}{Dn\_n\_func\_DT()}}
+{\footnotesize\ttfamily double Dn\+\_\+n\+\_\+func\+\_\+\+DT (\begin{DoxyParamCaption}\item[{double}]{x,  }\item[{double}]{DTg\+\_\+\+Te }\end{DoxyParamCaption})}
+
+\Hypertarget{main___source__term_8cpp_afdac39cfc68e3a75f1740d2ee7338ebd}\label{main___source__term_8cpp_afdac39cfc68e3a75f1740d2ee7338ebd} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!Dn\_n\_func\_DT\_small@{Dn\_n\_func\_DT\_small}}
+\index{Dn\_n\_func\_DT\_small@{Dn\_n\_func\_DT\_small}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{Dn\_n\_func\_DT\_small()}{Dn\_n\_func\_DT\_small()}}
+{\footnotesize\ttfamily double Dn\+\_\+n\+\_\+func\+\_\+\+DT\+\_\+small (\begin{DoxyParamCaption}\item[{double}]{x,  }\item[{double}]{DTg\+\_\+\+Te }\end{DoxyParamCaption})}
+
+\Hypertarget{main___source__term_8cpp_a9ac5448fc39cb67e505135b43f441ba1}\label{main___source__term_8cpp_a9ac5448fc39cb67e505135b43f441ba1} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!Dn\_n\_func\_rec@{Dn\_n\_func\_rec}}
+\index{Dn\_n\_func\_rec@{Dn\_n\_func\_rec}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{Dn\_n\_func\_rec()}{Dn\_n\_func\_rec()}}
+{\footnotesize\ttfamily double Dn\+\_\+n\+\_\+func\+\_\+rec (\begin{DoxyParamCaption}\item[{double}]{x }\end{DoxyParamCaption})}
+
+\Hypertarget{main___source__term_8cpp_a89513e9a949a13feb5e2180d8cae6ab2}\label{main___source__term_8cpp_a89513e9a949a13feb5e2180d8cae6ab2} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!Dn\_n\_model@{Dn\_n\_model}}
+\index{Dn\_n\_model@{Dn\_n\_model}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{Dn\_n\_model()}{Dn\_n\_model()}}
+{\footnotesize\ttfamily double Dn\+\_\+n\+\_\+model (\begin{DoxyParamCaption}\item[{double}]{x,  }\item[{double}]{z }\end{DoxyParamCaption})}
+
+\Hypertarget{main___source__term_8cpp_a7228fd0bbb56ffdf9eb8c7a3b2af40e9}\label{main___source__term_8cpp_a7228fd0bbb56ffdf9eb8c7a3b2af40e9} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!Dn\_n\_mu@{Dn\_n\_mu}}
+\index{Dn\_n\_mu@{Dn\_n\_mu}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{Dn\_n\_mu()}{Dn\_n\_mu()}}
+{\footnotesize\ttfamily double Dn\+\_\+n\+\_\+mu (\begin{DoxyParamCaption}\item[{double}]{x,  }\item[{double}]{z,  }\item[{double}]{Tg,  }\item[{double}]{Dr\+\_\+r }\end{DoxyParamCaption})}
+
+\Hypertarget{main___source__term_8cpp_ac3a10b8850256bd7dfae17523f459691}\label{main___source__term_8cpp_ac3a10b8850256bd7dfae17523f459691} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!Dn\_n\_y@{Dn\_n\_y}}
+\index{Dn\_n\_y@{Dn\_n\_y}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{Dn\_n\_y()}{Dn\_n\_y()}}
+{\footnotesize\ttfamily double Dn\+\_\+n\+\_\+y (\begin{DoxyParamCaption}\item[{double}]{x,  }\item[{double}]{Dr\+\_\+r }\end{DoxyParamCaption})}
+
+\Hypertarget{main___source__term_8cpp_a3f6a45c50a89dd49370cf086661f1cb4}\label{main___source__term_8cpp_a3f6a45c50a89dd49370cf086661f1cb4} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!DTe\_Compton\_eq@{DTe\_Compton\_eq}}
+\index{DTe\_Compton\_eq@{DTe\_Compton\_eq}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{DTe\_Compton\_eq()}{DTe\_Compton\_eq()}}
+{\footnotesize\ttfamily double DTe\+\_\+\+Compton\+\_\+eq (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{double}]{Tg,  }\item[{const vector$<$ double $>$ \&}]{xga,  }\item[{vector$<$ double $>$ \&}]{DIa }\end{DoxyParamCaption})}
+
+\Hypertarget{main___source__term_8cpp_a0109e7ebacc792c390d6cb4e716a1716}\label{main___source__term_8cpp_a0109e7ebacc792c390d6cb4e716a1716} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!evolve\_distortion@{evolve\_distortion}}
+\index{evolve\_distortion@{evolve\_distortion}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{evolve\_distortion()}{evolve\_distortion()}}
+{\footnotesize\ttfamily void evolve\+\_\+distortion (\begin{DoxyParamCaption}\item[{double}]{ze,  }\item[{double}]{zs,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{const vector$<$ double $>$ \&}]{xa,  }\item[{vector$<$ double $>$ \&}]{DIa }\end{DoxyParamCaption})}
+
+\Hypertarget{main___source__term_8cpp_a195bad919775ce7f45aa438bf687ba20}\label{main___source__term_8cpp_a195bad919775ce7f45aa438bf687ba20} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!evolve\_distortion\_ff@{evolve\_distortion\_ff}}
+\index{evolve\_distortion\_ff@{evolve\_distortion\_ff}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{evolve\_distortion\_ff()}{evolve\_distortion\_ff()}}
+{\footnotesize\ttfamily void evolve\+\_\+distortion\+\_\+ff (\begin{DoxyParamCaption}\item[{double}]{zs,  }\item[{double}]{ze,  }\item[{double}]{dlnz,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{const vector$<$ double $>$ \&}]{xa,  }\item[{vector$<$ double $>$ \&}]{DIa }\end{DoxyParamCaption})}
+
+\Hypertarget{main___source__term_8cpp_ab345830ad895ce5ffbe6464d2dc7e389}\label{main___source__term_8cpp_ab345830ad895ce5ffbe6464d2dc7e389} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!evolve\_distortion\_Ly\_c\_Recfast@{evolve\_distortion\_Ly\_c\_Recfast}}
+\index{evolve\_distortion\_Ly\_c\_Recfast@{evolve\_distortion\_Ly\_c\_Recfast}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{evolve\_distortion\_Ly\_c\_Recfast()}{evolve\_distortion\_Ly\_c\_Recfast()}}
+{\footnotesize\ttfamily void evolve\+\_\+distortion\+\_\+\+Ly\+\_\+c\+\_\+\+Recfast (\begin{DoxyParamCaption}\item[{double}]{ze,  }\item[{double}]{zs,  }\item[{double}]{dlnz,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{\mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&}]{HA,  }\item[{\mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&}]{He\+IIA,  }\item[{const vector$<$ double $>$ \&}]{xa,  }\item[{vector$<$ double $>$ \&}]{DIa }\end{DoxyParamCaption})}
+
+\Hypertarget{main___source__term_8cpp_a0c615f37df97f94d27b7127bbdad3cc3}\label{main___source__term_8cpp_a0c615f37df97f94d27b7127bbdad3cc3} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!Integrand\_tau\_Lyc@{Integrand\_tau\_Lyc}}
+\index{Integrand\_tau\_Lyc@{Integrand\_tau\_Lyc}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{Integrand\_tau\_Lyc()}{Integrand\_tau\_Lyc()}}
+{\footnotesize\ttfamily double Integrand\+\_\+tau\+\_\+\+Lyc (\begin{DoxyParamCaption}\item[{double}]{lgzt,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{main___source__term_8cpp_a493186424b8504b5c027f39962749d88}\label{main___source__term_8cpp_a493186424b8504b5c027f39962749d88} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!main@{main}}
+\index{main@{main}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{main()}{main()}}
+{\footnotesize\ttfamily int main (\begin{DoxyParamCaption}\item[{int}]{narg,  }\item[{char \texorpdfstring{$\ast$}{*}}]{args\mbox{[}$\,$\mbox{]} }\end{DoxyParamCaption})}
+
+\Hypertarget{main___source__term_8cpp_a4d6546994676067671ae9391213c270b}\label{main___source__term_8cpp_a4d6546994676067671ae9391213c270b} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!main\_distortion\_evolution@{main\_distortion\_evolution}}
+\index{main\_distortion\_evolution@{main\_distortion\_evolution}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{main\_distortion\_evolution()}{main\_distortion\_evolution()}}
+{\footnotesize\ttfamily void main\+\_\+distortion\+\_\+evolution (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{double}]{zs,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{\mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&}]{HIA,  }\item[{const vector$<$ double $>$ \&}]{xarr,  }\item[{vector$<$ double $>$ \&}]{Dn\+\_\+n\+\_\+mod }\end{DoxyParamCaption})}
+
+\Hypertarget{main___source__term_8cpp_ae7a42a98190758cc68931373bb5b4107}\label{main___source__term_8cpp_ae7a42a98190758cc68931373bb5b4107} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!main\_Recfast\_Ly\_c\_evolution@{main\_Recfast\_Ly\_c\_evolution}}
+\index{main\_Recfast\_Ly\_c\_evolution@{main\_Recfast\_Ly\_c\_evolution}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{main\_Recfast\_Ly\_c\_evolution()}{main\_Recfast\_Ly\_c\_evolution()}}
+{\footnotesize\ttfamily int main\+\_\+\+Recfast\+\_\+\+Ly\+\_\+c\+\_\+evolution (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{\mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&}]{HyA,  }\item[{\mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&}]{He\+IIA }\end{DoxyParamCaption})}
+
+\Hypertarget{main___source__term_8cpp_a86b2b8bdbba7739c95f38121765780e7}\label{main___source__term_8cpp_a86b2b8bdbba7739c95f38121765780e7} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!mu\_model\_mu@{mu\_model\_mu}}
+\index{mu\_model\_mu@{mu\_model\_mu}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{mu\_model\_mu()}{mu\_model\_mu()}}
+{\footnotesize\ttfamily double mu\+\_\+model\+\_\+mu (\begin{DoxyParamCaption}\item[{double}]{x,  }\item[{double}]{Dr\+\_\+r,  }\item[{double}]{xc }\end{DoxyParamCaption})}
+
+\Hypertarget{main___source__term_8cpp_af489ddd8791d40f1c230b3e04ae5145e}\label{main___source__term_8cpp_af489ddd8791d40f1c230b3e04ae5145e} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!mu\_model\_y@{mu\_model\_y}}
+\index{mu\_model\_y@{mu\_model\_y}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{mu\_model\_y()}{mu\_model\_y()}}
+{\footnotesize\ttfamily double mu\+\_\+model\+\_\+y (\begin{DoxyParamCaption}\item[{double}]{x,  }\item[{double}]{Dr\+\_\+r,  }\item[{double}]{dum }\end{DoxyParamCaption})}
+
+\Hypertarget{main___source__term_8cpp_a14bc59edcceae339d563ae87060887b8}\label{main___source__term_8cpp_a14bc59edcceae339d563ae87060887b8} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!mu\_zero@{mu\_zero}}
+\index{mu\_zero@{mu\_zero}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{mu\_zero()}{mu\_zero()}}
+{\footnotesize\ttfamily double mu\+\_\+zero (\begin{DoxyParamCaption}\item[{double}]{x,  }\item[{double}]{Dr\+\_\+r,  }\item[{double}]{xc }\end{DoxyParamCaption})}
+
+\Hypertarget{main___source__term_8cpp_a0f714a19ebd8e16fc22c798b0b3cfd57}\label{main___source__term_8cpp_a0f714a19ebd8e16fc22c798b0b3cfd57} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!open\_file@{open\_file}}
+\index{open\_file@{open\_file}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{open\_file()}{open\_file()}}
+{\footnotesize\ttfamily void open\+\_\+file (\begin{DoxyParamCaption}\item[{string}]{name,  }\item[{ofstream \&}]{ofile }\end{DoxyParamCaption})}
+
+\Hypertarget{main___source__term_8cpp_a36e9a83baaab150e0b71dfe1986b3a55}\label{main___source__term_8cpp_a36e9a83baaab150e0b71dfe1986b3a55} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!output\_distortion@{output\_distortion}}
+\index{output\_distortion@{output\_distortion}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{output\_distortion()}{output\_distortion()}}
+{\footnotesize\ttfamily void output\+\_\+distortion (\begin{DoxyParamCaption}\item[{string}]{end,  }\item[{const vector$<$ double $>$ \&}]{xarr,  }\item[{double}]{Tg,  }\item[{const vector$<$ double $>$ \&}]{DI\+\_\+nu\+\_\+\+HI,  }\item[{const vector$<$ double $>$ \&}]{DI\+\_\+nu\+\_\+\+He\+II }\end{DoxyParamCaption})}
+
+\Hypertarget{main___source__term_8cpp_a6810680abc17bf12cb36c9d82695a620}\label{main___source__term_8cpp_a6810680abc17bf12cb36c9d82695a620} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!output\_spectral\_data@{output\_spectral\_data}}
+\index{output\_spectral\_data@{output\_spectral\_data}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{output\_spectral\_data()}{output\_spectral\_data()}}
+{\footnotesize\ttfamily void output\+\_\+spectral\+\_\+data (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{structall__z__dep__vars}{all\+\_\+z\+\_\+dep\+\_\+vars}} \&}]{D,  }\item[{string}]{end,  }\item[{double(\texorpdfstring{$\ast$}{*})(double x)}]{Dn\+\_\+n\+\_\+f,  }\item[{const vector$<$ double $>$ \&}]{xarr,  }\item[{const vector$<$ double $>$ \&}]{dnx\+\_\+dt\+\_\+\+Hy,  }\item[{const vector$<$ double $>$ \&}]{dnx\+\_\+dt\+\_\+\+He,  }\item[{const vector$<$ double $>$ \&}]{dnx\+\_\+ff\+\_\+dt,  }\item[{const vector$<$ double $>$ \&}]{dnx\+\_\+dc\+\_\+dt }\end{DoxyParamCaption})}
+
+\Hypertarget{main___source__term_8cpp_afa8fd26c92b8bf31d6e386b6097b77e0}\label{main___source__term_8cpp_afa8fd26c92b8bf31d6e386b6097b77e0} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!output\_spectral\_evolve\_data@{output\_spectral\_evolve\_data}}
+\index{output\_spectral\_evolve\_data@{output\_spectral\_evolve\_data}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{output\_spectral\_evolve\_data()}{output\_spectral\_evolve\_data()}}
+{\footnotesize\ttfamily void output\+\_\+spectral\+\_\+evolve\+\_\+data (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{string}]{end,  }\item[{\mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&}]{HIA,  }\item[{const vector$<$ double $>$ \&}]{xarr,  }\item[{const vector$<$ double $>$ \&}]{Dn\+\_\+n\+\_\+mod }\end{DoxyParamCaption})}
+
+\Hypertarget{main___source__term_8cpp_a33909b7801d8f19ea54cfe172bc4e59c}\label{main___source__term_8cpp_a33909b7801d8f19ea54cfe172bc4e59c} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!output\_spectral\_evolve\_ff@{output\_spectral\_evolve\_ff}}
+\index{output\_spectral\_evolve\_ff@{output\_spectral\_evolve\_ff}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{output\_spectral\_evolve\_ff()}{output\_spectral\_evolve\_ff()}}
+{\footnotesize\ttfamily void output\+\_\+spectral\+\_\+evolve\+\_\+ff (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{string}]{end,  }\item[{const vector$<$ double $>$ \&}]{xarr,  }\item[{const vector$<$ double $>$ \&}]{DI }\end{DoxyParamCaption})}
+
+\Hypertarget{main___source__term_8cpp_a5588f784a0d011212a84ae045271eab3}\label{main___source__term_8cpp_a5588f784a0d011212a84ae045271eab3} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!switch\_dist@{switch\_dist}}
+\index{switch\_dist@{switch\_dist}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{switch\_dist()}{switch\_dist()}}
+{\footnotesize\ttfamily double switch\+\_\+dist (\begin{DoxyParamCaption}\item[{double}]{z }\end{DoxyParamCaption})}
+
+\Hypertarget{main___source__term_8cpp_a2d70c80da543c654522e7663e0ef4f3f}\label{main___source__term_8cpp_a2d70c80da543c654522e7663e0ef4f3f} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!tau\_Lyc@{tau\_Lyc}}
+\index{tau\_Lyc@{tau\_Lyc}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{tau\_Lyc()}{tau\_Lyc()}}
+{\footnotesize\ttfamily double tau\+\_\+\+Lyc (\begin{DoxyParamCaption}\item[{double}]{x,  }\item[{double}]{z,  }\item[{double}]{zs,  }\item[{double}]{Tg\+\_\+z,  }\item[{\mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&}]{HA,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm }\end{DoxyParamCaption})}
+
+\Hypertarget{main___source__term_8cpp_a69d1a9bf62711c45d51cb159f035ba6f}\label{main___source__term_8cpp_a69d1a9bf62711c45d51cb159f035ba6f} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!write\_bi@{write\_bi}}
+\index{write\_bi@{write\_bi}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{write\_bi()}{write\_bi()}}
+{\footnotesize\ttfamily void write\+\_\+bi (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{structall__z__dep__vars}{all\+\_\+z\+\_\+dep\+\_\+vars}} \&}]{D,  }\item[{\mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&}]{HIA,  }\item[{const vector$<$ double $>$ \&}]{bi,  }\item[{ofstream \&}]{ofile }\end{DoxyParamCaption})}
+
+\Hypertarget{main___source__term_8cpp_a6f038096398d1cd99af9cca42e9aab85}\label{main___source__term_8cpp_a6f038096398d1cd99af9cca42e9aab85} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!write\_Xi@{write\_Xi}}
+\index{write\_Xi@{write\_Xi}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{write\_Xi()}{write\_Xi()}}
+{\footnotesize\ttfamily void write\+\_\+\+Xi (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{structall__z__dep__vars}{all\+\_\+z\+\_\+dep\+\_\+vars}} \&}]{D,  }\item[{double(\texorpdfstring{$\ast$}{*})(double x)}]{Dn\+\_\+n\+\_\+f,  }\item[{double}]{Ne\+Nc\+\_\+\+NH,  }\item[{\mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&}]{HIA,  }\item[{const vector$<$ double $>$ \&}]{bi,  }\item[{ofstream \&}]{ofile }\end{DoxyParamCaption})}
+
+\Hypertarget{main___source__term_8cpp_a6136f2f979aba7f648214f2bfadfddc6}\label{main___source__term_8cpp_a6136f2f979aba7f648214f2bfadfddc6} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!xc\_func@{xc\_func}}
+\index{xc\_func@{xc\_func}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{xc\_func()}{xc\_func()}}
+{\footnotesize\ttfamily double xc\+\_\+func (\begin{DoxyParamCaption}\item[{double}]{z }\end{DoxyParamCaption})}
+
+
+
+\doxysubsection{Variable Documentation}
+\Hypertarget{main___source__term_8cpp_abd0a20c688cf2524fe0ca1e4d5c2ceb1}\label{main___source__term_8cpp_abd0a20c688cf2524fe0ca1e4d5c2ceb1} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!add\_b1s\_tau@{add\_b1s\_tau}}
+\index{add\_b1s\_tau@{add\_b1s\_tau}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{add\_b1s\_tau}{add\_b1s\_tau}}
+{\footnotesize\ttfamily bool add\+\_\+b1s\+\_\+tau =1}
+
+\Hypertarget{main___source__term_8cpp_ad4b264ec1a44cfbe9bf50c7963692763}\label{main___source__term_8cpp_ad4b264ec1a44cfbe9bf50c7963692763} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!add\_e\_scat@{add\_e\_scat}}
+\index{add\_e\_scat@{add\_e\_scat}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{add\_e\_scat}{add\_e\_scat}}
+{\footnotesize\ttfamily bool add\+\_\+e\+\_\+scat =1}
+
+\Hypertarget{main___source__term_8cpp_aba62c60e2e44b896e02d6f9e85db7e96}\label{main___source__term_8cpp_aba62c60e2e44b896e02d6f9e85db7e96} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!add\_ff\_eff@{add\_ff\_eff}}
+\index{add\_ff\_eff@{add\_ff\_eff}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{add\_ff\_eff}{add\_ff\_eff}}
+{\footnotesize\ttfamily bool add\+\_\+ff\+\_\+eff =1}
+
+\Hypertarget{main___source__term_8cpp_ab6bf45d2e639ef60ef413535efb36fe1}\label{main___source__term_8cpp_ab6bf45d2e639ef60ef413535efb36fe1} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!add\_Ly\_c@{add\_Ly\_c}}
+\index{add\_Ly\_c@{add\_Ly\_c}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{add\_Ly\_c}{add\_Ly\_c}}
+{\footnotesize\ttfamily bool add\+\_\+\+Ly\+\_\+c =1}
+
+\Hypertarget{main___source__term_8cpp_a34681a4f2f25f1ba53254004fec096de}\label{main___source__term_8cpp_a34681a4f2f25f1ba53254004fec096de} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!const\_HeI\_A2s\_1s@{const\_HeI\_A2s\_1s}}
+\index{const\_HeI\_A2s\_1s@{const\_HeI\_A2s\_1s}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{const\_HeI\_A2s\_1s}{const\_HeI\_A2s\_1s}}
+{\footnotesize\ttfamily double const\+\_\+\+He\+I\+\_\+\+A2s\+\_\+1s = \mbox{\hyperlink{physical__consts_8h_a37a1b88945b1ef17adde66a67adbd035}{const\+\_\+\+He\+I\+\_\+\+A2s\+\_\+1s\+\_\+0}}}
+
+\Hypertarget{main___source__term_8cpp_aa428e4222a6a602526c25dc7cfa6f091}\label{main___source__term_8cpp_aa428e4222a6a602526c25dc7cfa6f091} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!const\_HI\_A2s\_1s@{const\_HI\_A2s\_1s}}
+\index{const\_HI\_A2s\_1s@{const\_HI\_A2s\_1s}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{const\_HI\_A2s\_1s}{const\_HI\_A2s\_1s}}
+{\footnotesize\ttfamily double const\+\_\+\+HI\+\_\+\+A2s\+\_\+1s = \mbox{\hyperlink{physical__consts_8h_a00ed3e7c80c50f30056d550b41e4bd10}{const\+\_\+\+HI\+\_\+\+A2s\+\_\+1s\+\_\+0}}}
+
+\Hypertarget{main___source__term_8cpp_a2ad2ae959a6992b4c15ebd5c200e233d}\label{main___source__term_8cpp_a2ad2ae959a6992b4c15ebd5c200e233d} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!const\_sigT@{const\_sigT}}
+\index{const\_sigT@{const\_sigT}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{const\_sigT}{const\_sigT}}
+{\footnotesize\ttfamily double const\+\_\+sigT = \mbox{\hyperlink{physical__consts_8h_a4af211a8710ee63b9791ed17c50a8a9e}{const\+\_\+sig\+T\+\_\+0}}}
+
+\Hypertarget{main___source__term_8cpp_af307416b35b0bef6a17771d84bcf028c}\label{main___source__term_8cpp_af307416b35b0bef6a17771d84bcf028c} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!distortion\_mode@{distortion\_mode}}
+\index{distortion\_mode@{distortion\_mode}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{distortion\_mode}{distortion\_mode}}
+{\footnotesize\ttfamily int distortion\+\_\+mode =2}
+
+\Hypertarget{main___source__term_8cpp_a96edb1fd149441e0e529c82cf78887c0}\label{main___source__term_8cpp_a96edb1fd149441e0e529c82cf78887c0} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!Dr\_r\_0@{Dr\_r\_0}}
+\index{Dr\_r\_0@{Dr\_r\_0}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{Dr\_r\_0}{Dr\_r\_0}}
+{\footnotesize\ttfamily double Dr\+\_\+r\+\_\+0 =4.\+0e-\/5}
+
+\Hypertarget{main___source__term_8cpp_a8330751aadc5b23e4f85413749f50c92}\label{main___source__term_8cpp_a8330751aadc5b23e4f85413749f50c92} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!ending@{ending}}
+\index{ending@{ending}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{ending}{ending}}
+{\footnotesize\ttfamily string ending ="{}\+\_\+\+III"{}}
+
+\Hypertarget{main___source__term_8cpp_ab933407a866420ec8c3054b6f3565309}\label{main___source__term_8cpp_ab933407a866420ec8c3054b6f3565309} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!fbb@{fbb}}
+\index{fbb@{fbb}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{fbb}{fbb}}
+{\footnotesize\ttfamily bool fbb =1}
+
+\Hypertarget{main___source__term_8cpp_adde385e1e57f82d263c1ca1326ecfa88}\label{main___source__term_8cpp_adde385e1e57f82d263c1ca1326ecfa88} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!ffb@{ffb}}
+\index{ffb@{ffb}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{ffb}{ffb}}
+{\footnotesize\ttfamily bool ffb =1}
+
+\Hypertarget{main___source__term_8cpp_ac69e6669aa9cd2aa5e7342d22d2587a8}\label{main___source__term_8cpp_ac69e6669aa9cd2aa5e7342d22d2587a8} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!G\_Dn\_n@{G\_Dn\_n}}
+\index{G\_Dn\_n@{G\_Dn\_n}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{G\_Dn\_n}{G\_Dn\_n}}
+{\footnotesize\ttfamily vector$<$double$>$ G\+\_\+\+Dn\+\_\+n}
+
+\Hypertarget{main___source__term_8cpp_adac44d3f813dd5b6411e932859b3f65a}\label{main___source__term_8cpp_adac44d3f813dd5b6411e932859b3f65a} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!G\_istart@{G\_istart}}
+\index{G\_istart@{G\_istart}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{G\_istart}{G\_istart}}
+{\footnotesize\ttfamily int G\+\_\+istart =0}
+
+\Hypertarget{main___source__term_8cpp_a2d3679187cfdc093194dd985a6ca78e1}\label{main___source__term_8cpp_a2d3679187cfdc093194dd985a6ca78e1} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!G\_nx@{G\_nx}}
+\index{G\_nx@{G\_nx}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{G\_nx}{G\_nx}}
+{\footnotesize\ttfamily int G\+\_\+nx}
+
+\Hypertarget{main___source__term_8cpp_a17db68cff0ff8f0e259b2a80a2978f6e}\label{main___source__term_8cpp_a17db68cff0ff8f0e259b2a80a2978f6e} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!G\_xa@{G\_xa}}
+\index{G\_xa@{G\_xa}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{G\_xa}{G\_xa}}
+{\footnotesize\ttfamily vector$<$double$>$ G\+\_\+xa}
+
+\Hypertarget{main___source__term_8cpp_a6806ab059e3ef3ccf5c7bfec08794530}\label{main___source__term_8cpp_a6806ab059e3ef3ccf5c7bfec08794530} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!glob\_DTg\_Te\_dist@{glob\_DTg\_Te\_dist}}
+\index{glob\_DTg\_Te\_dist@{glob\_DTg\_Te\_dist}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{glob\_DTg\_Te\_dist}{glob\_DTg\_Te\_dist}}
+{\footnotesize\ttfamily double glob\+\_\+\+DTg\+\_\+\+Te\+\_\+dist}
+
+\Hypertarget{main___source__term_8cpp_aecacb1ffe45a4948c1097193d0f4b357}\label{main___source__term_8cpp_aecacb1ffe45a4948c1097193d0f4b357} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!glob\_DTg\_Te\_rec@{glob\_DTg\_Te\_rec}}
+\index{glob\_DTg\_Te\_rec@{glob\_DTg\_Te\_rec}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{glob\_DTg\_Te\_rec}{glob\_DTg\_Te\_rec}}
+{\footnotesize\ttfamily double glob\+\_\+\+DTg\+\_\+\+Te\+\_\+rec}
+
+\Hypertarget{main___source__term_8cpp_aebc56289f274e1bfb12762cb36203d94}\label{main___source__term_8cpp_aebc56289f274e1bfb12762cb36203d94} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!glob\_z@{glob\_z}}
+\index{glob\_z@{glob\_z}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{glob\_z}{glob\_z}}
+{\footnotesize\ttfamily double glob\+\_\+z}
+
+\Hypertarget{main___source__term_8cpp_a762838cb8315707435efce4498100e2e}\label{main___source__term_8cpp_a762838cb8315707435efce4498100e2e} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!include\_DTe@{include\_DTe}}
+\index{include\_DTe@{include\_DTe}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{include\_DTe}{include\_DTe}}
+{\footnotesize\ttfamily bool include\+\_\+\+DTe =1}
+
+\Hypertarget{main___source__term_8cpp_a316046d7dc2633b6185c75bca6e453dc}\label{main___source__term_8cpp_a316046d7dc2633b6185c75bca6e453dc} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!Lyc\_esc@{Lyc\_esc}}
+\index{Lyc\_esc@{Lyc\_esc}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{Lyc\_esc}{Lyc\_esc}}
+{\footnotesize\ttfamily bool Lyc\+\_\+esc =1}
+
+\Hypertarget{main___source__term_8cpp_adfc133375cf8984b27a7ce13d6d21a5a}\label{main___source__term_8cpp_adfc133375cf8984b27a7ce13d6d21a5a} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!Lyn\_esc@{Lyn\_esc}}
+\index{Lyn\_esc@{Lyn\_esc}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{Lyn\_esc}{Lyn\_esc}}
+{\footnotesize\ttfamily bool Lyn\+\_\+esc =1}
+
+\Hypertarget{main___source__term_8cpp_a468e745fe1cd5909bcac14967ba81dbd}\label{main___source__term_8cpp_a468e745fe1cd5909bcac14967ba81dbd} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!mu\_model@{mu\_model}}
+\index{mu\_model@{mu\_model}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{mu\_model}{mu\_model}}
+{\footnotesize\ttfamily double(\texorpdfstring{$\ast$}{*} mu\+\_\+model) (double x, double Dr\+\_\+r, double xc) (\begin{DoxyParamCaption}\item[{double}]{x,  }\item[{double}]{Dr\+\_\+r,  }\item[{double}]{xc }\end{DoxyParamCaption})}
+
+\Hypertarget{main___source__term_8cpp_a8c256f7474fc79fd074f8b48f856f32d}\label{main___source__term_8cpp_a8c256f7474fc79fd074f8b48f856f32d} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!N1s\_mode@{N1s\_mode}}
+\index{N1s\_mode@{N1s\_mode}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{N1s\_mode}{N1s\_mode}}
+{\footnotesize\ttfamily int N1s\+\_\+mode =0}
+
+\Hypertarget{main___source__term_8cpp_aa68299c7c5e98e6ac85f90d0bd85c43e}\label{main___source__term_8cpp_aa68299c7c5e98e6ac85f90d0bd85c43e} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!nShells@{nShells}}
+\index{nShells@{nShells}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{nShells}{nShells}}
+{\footnotesize\ttfamily int n\+Shells =10}
+
+\Hypertarget{main___source__term_8cpp_ac2eda98bb6d7e89cc3239973db2800cf}\label{main___source__term_8cpp_ac2eda98bb6d7e89cc3239973db2800cf} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!nz@{nz}}
+\index{nz@{nz}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{nz}{nz}}
+{\footnotesize\ttfamily int nz =800}
+
+\Hypertarget{main___source__term_8cpp_a9380b1596c773b257afb36d36624ea83}\label{main___source__term_8cpp_a9380b1596c773b257afb36d36624ea83} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!output\_precision@{output\_precision}}
+\index{output\_precision@{output\_precision}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{output\_precision}{output\_precision}}
+{\footnotesize\ttfamily int output\+\_\+precision =6}
+
+\Hypertarget{main___source__term_8cpp_a1a081c455fdf5b7619e3ce9708e2ff71}\label{main___source__term_8cpp_a1a081c455fdf5b7619e3ce9708e2ff71} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!output\_spec@{output\_spec}}
+\index{output\_spec@{output\_spec}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{output\_spec}{output\_spec}}
+{\footnotesize\ttfamily bool output\+\_\+spec =0}
+
+\Hypertarget{main___source__term_8cpp_a1bdcfae3209cbd96db35a2ae356fa15e}\label{main___source__term_8cpp_a1bdcfae3209cbd96db35a2ae356fa15e} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!verbosity@{verbosity}}
+\index{verbosity@{verbosity}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{verbosity}{verbosity}}
+{\footnotesize\ttfamily int verbosity =0}
+
+\Hypertarget{main___source__term_8cpp_a30554afc6599846bcd01cbf986d0998a}\label{main___source__term_8cpp_a30554afc6599846bcd01cbf986d0998a} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!xmax@{xmax}}
+\index{xmax@{xmax}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{xmax}{xmax}}
+{\footnotesize\ttfamily double xmax =150.\+0}
+
+\Hypertarget{main___source__term_8cpp_ab5bbe897a0c25c58341c216a1b31fbbf}\label{main___source__term_8cpp_ab5bbe897a0c25c58341c216a1b31fbbf} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!xmin@{xmin}}
+\index{xmin@{xmin}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{xmin}{xmin}}
+{\footnotesize\ttfamily double xmin =1.\+0e-\/4}
+
+\Hypertarget{main___source__term_8cpp_a552a8f60fb915b242d7bf2d9591a876c}\label{main___source__term_8cpp_a552a8f60fb915b242d7bf2d9591a876c} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!zin@{zin}}
+\index{zin@{zin}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{zin}{zin}}
+{\footnotesize\ttfamily double zin =2.\+0e+5}
+
+\Hypertarget{main___source__term_8cpp_ade09ae0d27b0b7a2d1e886efc6d1a500}\label{main___source__term_8cpp_ade09ae0d27b0b7a2d1e886efc6d1a500} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!zmax@{zmax}}
+\index{zmax@{zmax}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{zmax}{zmax}}
+{\footnotesize\ttfamily double zmax =3.\+0e+5}
+
+\Hypertarget{main___source__term_8cpp_aaea53ab3c236de8e4f167c3807d35b47}\label{main___source__term_8cpp_aaea53ab3c236de8e4f167c3807d35b47} 
+\index{main\_Source\_term.cpp@{main\_Source\_term.cpp}!zmin@{zmin}}
+\index{zmin@{zmin}!main\_Source\_term.cpp@{main\_Source\_term.cpp}}
+\doxysubsubsection{\texorpdfstring{zmin}{zmin}}
+{\footnotesize\ttfamily double zmin =7.\+0e+2}
+

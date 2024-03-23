@@ -1,0 +1,91 @@
+\doxysection{Thermalization\+\_\+\+Module/define\+\_\+\+PDE\+\_\+\+Plugins/define\+\_\+\+PDE\+\_\+\+CSpack.cpp File Reference}
+\hypertarget{define___p_d_e___c_spack_8cpp}{}\label{define___p_d_e___c_spack_8cpp}\index{Thermalization\_Module/define\_PDE\_Plugins/define\_PDE\_CSpack.cpp@{Thermalization\_Module/define\_PDE\_Plugins/define\_PDE\_CSpack.cpp}}
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+struct \mbox{\hyperlink{struct_msc__interpolation}{Msc\+\_\+interpolation}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \mbox{\hyperlink{define___p_d_e___c_spack_8cpp_aaa608e59e962f02f91c977433d1319d2}{update\+\_\+sigma\+\_\+tot\+\_\+etc\+\_\+\+ODE}} (const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF, const vector$<$ vector$<$ double $>$ $>$ \&Msc, \mbox{\hyperlink{struct_solver__data__setup}{Solver\+\_\+data\+\_\+setup}} \&SD)
+\item 
+void \mbox{\hyperlink{define___p_d_e___c_spack_8cpp_ab5469c880e8be9616401212dc852aaf2}{fcn\+\_\+jac\+\_\+electron\+\_\+scattering\+\_\+\+CSpack}} (double z, const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF, \mbox{\hyperlink{struct_solver__data__setup}{Solver\+\_\+data\+\_\+setup}} \&SD, double \texorpdfstring{$\ast$}{*}f, int col)
+\item 
+void \mbox{\hyperlink{define___p_d_e___c_spack_8cpp_ad280ace70e7ec4c177a5aa82bb28650d}{fcn\+\_\+jac\+\_\+electron\+\_\+scattering\+\_\+\+CSpack\+\_\+full}} (double z, \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF, \mbox{\hyperlink{struct_solver__data__setup}{Solver\+\_\+data\+\_\+setup}} \&SD, double \texorpdfstring{$\ast$}{*}f, int col)
+\item 
+void \mbox{\hyperlink{define___p_d_e___c_spack_8cpp_a915c337215cfd62a43eaf5ecd642701a}{df\+\_\+d\+Drho\+\_\+\+CSpack\+\_\+num}} (double z, \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF, \mbox{\hyperlink{struct_solver__data__setup}{Solver\+\_\+data\+\_\+setup}} \&SD, double \texorpdfstring{$\ast$}{*}f)
+\item 
+void \mbox{\hyperlink{define___p_d_e___c_spack_8cpp_a0b010f6998f8c3673431d5870089ba5b}{df\+\_\+d\+Drho\+\_\+\+CSpack\+\_\+approx}} (double z, \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF, \mbox{\hyperlink{struct_solver__data__setup}{Solver\+\_\+data\+\_\+setup}} \&SD, double \texorpdfstring{$\ast$}{*}f)
+\item 
+void \mbox{\hyperlink{define___p_d_e___c_spack_8cpp_a489e5a5fb54c728c612f488f55133c8e}{output\+\_\+\+Msc}} (const \mbox{\hyperlink{struct_solver__data__setup}{Solver\+\_\+data\+\_\+setup}} \&SD)
+\item 
+void \mbox{\hyperlink{define___p_d_e___c_spack_8cpp_a4b728bc8c4fb0d728714a8ab76cfe861}{def\+\_\+thermalization\+\_\+\+CSpack}} (double z, \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+double \mbox{\hyperlink{define___p_d_e___c_spack_8cpp_a8aaac351d320142d9c196dbdc6599c0d}{CSpack\+\_\+\+Thg\+\_\+thresh}} =5.\+0e-\/4
+\item 
+\mbox{\hyperlink{struct_msc__interpolation}{Msc\+\_\+interpolation}} \mbox{\hyperlink{define___p_d_e___c_spack_8cpp_acff4966aa0011d60202b3aefccc3628e}{Msc\+\_\+\+Int}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{define___p_d_e___c_spack_8cpp_a4b728bc8c4fb0d728714a8ab76cfe861}\label{define___p_d_e___c_spack_8cpp_a4b728bc8c4fb0d728714a8ab76cfe861} 
+\index{define\_PDE\_CSpack.cpp@{define\_PDE\_CSpack.cpp}!def\_thermalization\_CSpack@{def\_thermalization\_CSpack}}
+\index{def\_thermalization\_CSpack@{def\_thermalization\_CSpack}!define\_PDE\_CSpack.cpp@{define\_PDE\_CSpack.cpp}}
+\doxysubsubsection{\texorpdfstring{def\_thermalization\_CSpack()}{def\_thermalization\_CSpack()}}
+{\footnotesize\ttfamily void def\+\_\+thermalization\+\_\+\+CSpack (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e___c_spack_8cpp_a0b010f6998f8c3673431d5870089ba5b}\label{define___p_d_e___c_spack_8cpp_a0b010f6998f8c3673431d5870089ba5b} 
+\index{define\_PDE\_CSpack.cpp@{define\_PDE\_CSpack.cpp}!df\_dDrho\_CSpack\_approx@{df\_dDrho\_CSpack\_approx}}
+\index{df\_dDrho\_CSpack\_approx@{df\_dDrho\_CSpack\_approx}!define\_PDE\_CSpack.cpp@{define\_PDE\_CSpack.cpp}}
+\doxysubsubsection{\texorpdfstring{df\_dDrho\_CSpack\_approx()}{df\_dDrho\_CSpack\_approx()}}
+{\footnotesize\ttfamily void df\+\_\+d\+Drho\+\_\+\+CSpack\+\_\+approx (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF,  }\item[{\mbox{\hyperlink{struct_solver__data__setup}{Solver\+\_\+data\+\_\+setup}} \&}]{SD,  }\item[{double \texorpdfstring{$\ast$}{*}}]{f }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e___c_spack_8cpp_a915c337215cfd62a43eaf5ecd642701a}\label{define___p_d_e___c_spack_8cpp_a915c337215cfd62a43eaf5ecd642701a} 
+\index{define\_PDE\_CSpack.cpp@{define\_PDE\_CSpack.cpp}!df\_dDrho\_CSpack\_num@{df\_dDrho\_CSpack\_num}}
+\index{df\_dDrho\_CSpack\_num@{df\_dDrho\_CSpack\_num}!define\_PDE\_CSpack.cpp@{define\_PDE\_CSpack.cpp}}
+\doxysubsubsection{\texorpdfstring{df\_dDrho\_CSpack\_num()}{df\_dDrho\_CSpack\_num()}}
+{\footnotesize\ttfamily void df\+\_\+d\+Drho\+\_\+\+CSpack\+\_\+num (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF,  }\item[{\mbox{\hyperlink{struct_solver__data__setup}{Solver\+\_\+data\+\_\+setup}} \&}]{SD,  }\item[{double \texorpdfstring{$\ast$}{*}}]{f }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e___c_spack_8cpp_ab5469c880e8be9616401212dc852aaf2}\label{define___p_d_e___c_spack_8cpp_ab5469c880e8be9616401212dc852aaf2} 
+\index{define\_PDE\_CSpack.cpp@{define\_PDE\_CSpack.cpp}!fcn\_jac\_electron\_scattering\_CSpack@{fcn\_jac\_electron\_scattering\_CSpack}}
+\index{fcn\_jac\_electron\_scattering\_CSpack@{fcn\_jac\_electron\_scattering\_CSpack}!define\_PDE\_CSpack.cpp@{define\_PDE\_CSpack.cpp}}
+\doxysubsubsection{\texorpdfstring{fcn\_jac\_electron\_scattering\_CSpack()}{fcn\_jac\_electron\_scattering\_CSpack()}}
+{\footnotesize\ttfamily void fcn\+\_\+jac\+\_\+electron\+\_\+scattering\+\_\+\+CSpack (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF,  }\item[{\mbox{\hyperlink{struct_solver__data__setup}{Solver\+\_\+data\+\_\+setup}} \&}]{SD,  }\item[{double \texorpdfstring{$\ast$}{*}}]{f,  }\item[{int}]{col }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e___c_spack_8cpp_ad280ace70e7ec4c177a5aa82bb28650d}\label{define___p_d_e___c_spack_8cpp_ad280ace70e7ec4c177a5aa82bb28650d} 
+\index{define\_PDE\_CSpack.cpp@{define\_PDE\_CSpack.cpp}!fcn\_jac\_electron\_scattering\_CSpack\_full@{fcn\_jac\_electron\_scattering\_CSpack\_full}}
+\index{fcn\_jac\_electron\_scattering\_CSpack\_full@{fcn\_jac\_electron\_scattering\_CSpack\_full}!define\_PDE\_CSpack.cpp@{define\_PDE\_CSpack.cpp}}
+\doxysubsubsection{\texorpdfstring{fcn\_jac\_electron\_scattering\_CSpack\_full()}{fcn\_jac\_electron\_scattering\_CSpack\_full()}}
+{\footnotesize\ttfamily void fcn\+\_\+jac\+\_\+electron\+\_\+scattering\+\_\+\+CSpack\+\_\+full (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF,  }\item[{\mbox{\hyperlink{struct_solver__data__setup}{Solver\+\_\+data\+\_\+setup}} \&}]{SD,  }\item[{double \texorpdfstring{$\ast$}{*}}]{f,  }\item[{int}]{col }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e___c_spack_8cpp_a489e5a5fb54c728c612f488f55133c8e}\label{define___p_d_e___c_spack_8cpp_a489e5a5fb54c728c612f488f55133c8e} 
+\index{define\_PDE\_CSpack.cpp@{define\_PDE\_CSpack.cpp}!output\_Msc@{output\_Msc}}
+\index{output\_Msc@{output\_Msc}!define\_PDE\_CSpack.cpp@{define\_PDE\_CSpack.cpp}}
+\doxysubsubsection{\texorpdfstring{output\_Msc()}{output\_Msc()}}
+{\footnotesize\ttfamily void output\+\_\+\+Msc (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{struct_solver__data__setup}{Solver\+\_\+data\+\_\+setup}} \&}]{SD }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e___c_spack_8cpp_aaa608e59e962f02f91c977433d1319d2}\label{define___p_d_e___c_spack_8cpp_aaa608e59e962f02f91c977433d1319d2} 
+\index{define\_PDE\_CSpack.cpp@{define\_PDE\_CSpack.cpp}!update\_sigma\_tot\_etc\_ODE@{update\_sigma\_tot\_etc\_ODE}}
+\index{update\_sigma\_tot\_etc\_ODE@{update\_sigma\_tot\_etc\_ODE}!define\_PDE\_CSpack.cpp@{define\_PDE\_CSpack.cpp}}
+\doxysubsubsection{\texorpdfstring{update\_sigma\_tot\_etc\_ODE()}{update\_sigma\_tot\_etc\_ODE()}}
+{\footnotesize\ttfamily void update\+\_\+sigma\+\_\+tot\+\_\+etc\+\_\+\+ODE (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF,  }\item[{const vector$<$ vector$<$ double $>$ $>$ \&}]{Msc,  }\item[{\mbox{\hyperlink{struct_solver__data__setup}{Solver\+\_\+data\+\_\+setup}} \&}]{SD }\end{DoxyParamCaption})}
+
+
+
+\doxysubsection{Variable Documentation}
+\Hypertarget{define___p_d_e___c_spack_8cpp_a8aaac351d320142d9c196dbdc6599c0d}\label{define___p_d_e___c_spack_8cpp_a8aaac351d320142d9c196dbdc6599c0d} 
+\index{define\_PDE\_CSpack.cpp@{define\_PDE\_CSpack.cpp}!CSpack\_Thg\_thresh@{CSpack\_Thg\_thresh}}
+\index{CSpack\_Thg\_thresh@{CSpack\_Thg\_thresh}!define\_PDE\_CSpack.cpp@{define\_PDE\_CSpack.cpp}}
+\doxysubsubsection{\texorpdfstring{CSpack\_Thg\_thresh}{CSpack\_Thg\_thresh}}
+{\footnotesize\ttfamily double CSpack\+\_\+\+Thg\+\_\+thresh =5.\+0e-\/4}
+
+\Hypertarget{define___p_d_e___c_spack_8cpp_acff4966aa0011d60202b3aefccc3628e}\label{define___p_d_e___c_spack_8cpp_acff4966aa0011d60202b3aefccc3628e} 
+\index{define\_PDE\_CSpack.cpp@{define\_PDE\_CSpack.cpp}!Msc\_Int@{Msc\_Int}}
+\index{Msc\_Int@{Msc\_Int}!define\_PDE\_CSpack.cpp@{define\_PDE\_CSpack.cpp}}
+\doxysubsubsection{\texorpdfstring{Msc\_Int}{Msc\_Int}}
+{\footnotesize\ttfamily \mbox{\hyperlink{struct_msc__interpolation}{Msc\+\_\+interpolation}} Msc\+\_\+\+Int}
+

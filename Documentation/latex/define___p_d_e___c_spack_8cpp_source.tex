@@ -1,0 +1,720 @@
+\doxysection{define\+\_\+\+PDE\+\_\+\+CSpack.\+cpp}
+\hypertarget{define___p_d_e___c_spack_8cpp_source}{}\label{define___p_d_e___c_spack_8cpp_source}\index{Thermalization\_Module/define\_PDE\_Plugins/define\_PDE\_CSpack.cpp@{Thermalization\_Module/define\_PDE\_Plugins/define\_PDE\_CSpack.cpp}}
+\mbox{\hyperlink{define___p_d_e___c_spack_8cpp}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//\ threshold\ for\ updating\ scattering\ matrix}}
+\DoxyCodeLine{00003\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00004\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{define___p_d_e___c_spack_8cpp_a8aaac351d320142d9c196dbdc6599c0d}{CSpack\_Thg\_thresh}}=5.0e-\/4;}
+\DoxyCodeLine{00005\ }
+\DoxyCodeLine{00006\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00007\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{define___p_d_e___c_spack_8cpp_aaa608e59e962f02f91c977433d1319d2}{update\_sigma\_tot\_etc\_ODE}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{structvars___p_d_e__def}{vars\_PDE\_def}}\ \&DEF,}
+\DoxyCodeLine{00008\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ vector<vector<double>\ >\ \&Msc,}
+\DoxyCodeLine{00009\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_solver__data__setup}{Solver\_data\_setup}}\ \&SD)}
+\DoxyCodeLine{00010\ \{}
+\DoxyCodeLine{00011\ \textcolor{preprocessor}{\#ifdef\ OPENMP\_ACTIVATED}}
+\DoxyCodeLine{00012\ \textcolor{preprocessor}{\#pragma\ omp\ parallel\ for\ default(shared)\ schedule(dynamic)}}
+\DoxyCodeLine{00013\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00014\ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ i=0;\ i<SD.\mbox{\hyperlink{struct_solver__data__setup_abe757f75c4c73de0e916f08177ca2a4e}{npx}};\ i++)}
+\DoxyCodeLine{00015\ \ \ \ \ \{}
+\DoxyCodeLine{00016\ \ \ \ \ \ \ \ \ SD.\mbox{\hyperlink{struct_solver__data__setup_ad8e359482c9aa66ecfc8c416c9cb4401}{sigarr}}[i]=0.0;}
+\DoxyCodeLine{00017\ \ \ \ \ \ \ \ \ SD.\mbox{\hyperlink{struct_solver__data__setup_a305d4f265c199697817e8312e53c2403}{Bv}}[i]=0.0;}
+\DoxyCodeLine{00018\ }
+\DoxyCodeLine{00019\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ j=0;\ j<SD.\mbox{\hyperlink{struct_solver__data__setup_abe757f75c4c73de0e916f08177ca2a4e}{npx}};\ j++)}
+\DoxyCodeLine{00020\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00021\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(Msc[i][j]!=0.0)}
+\DoxyCodeLine{00022\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00023\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ SD.\mbox{\hyperlink{struct_solver__data__setup_ad8e359482c9aa66ecfc8c416c9cb4401}{sigarr}}[i]+=\ SD.\mbox{\hyperlink{struct_solver__data__setup_a65ab2c19b788cb7542b26d97eefc5905}{Msc}}[i][j]\ *\ SD.\mbox{\hyperlink{struct_solver__data__setup_ab9285531521b1fd67d68be7e517c0333}{fstim}}[i][j];}
+\DoxyCodeLine{00024\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ SD.\mbox{\hyperlink{struct_solver__data__setup_a305d4f265c199697817e8312e53c2403}{Bv}}[i]\ \ \ \ +=\ SD.\mbox{\hyperlink{struct_solver__data__setup_a65ab2c19b788cb7542b26d97eefc5905}{Msc}}[i][j]\ *\ SD.\mbox{\hyperlink{struct_solver__data__setup_a92557a079260262b2ff37d2545560154}{B}}\ \ \ \ [i][j];}
+\DoxyCodeLine{00025\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00026\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00027\ \ \ \ \ \}}
+\DoxyCodeLine{00028\ \textcolor{preprocessor}{\#ifdef\ OPENMP\_ACTIVATED}}
+\DoxyCodeLine{00029\ \textcolor{preprocessor}{\#pragma\ omp\ barrier}}
+\DoxyCodeLine{00030\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00031\ }
+\DoxyCodeLine{00032\ \ \ \ \ SD.\mbox{\hyperlink{struct_solver__data__setup_a36991dcac79107c182c7b8b26d5f5658}{wx3B}}=SD.\mbox{\hyperlink{struct_solver__data__setup_a8887ef4d1d80d32069683896b5fed7cf}{wx3YG}}=0.0;}
+\DoxyCodeLine{00033\ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ i=0;\ i<SD.\mbox{\hyperlink{struct_solver__data__setup_abe757f75c4c73de0e916f08177ca2a4e}{npx}};\ i++)}
+\DoxyCodeLine{00034\ \ \ \ \ \{}
+\DoxyCodeLine{00035\ \ \ \ \ \ \ \ \ SD.\mbox{\hyperlink{struct_solver__data__setup_a36991dcac79107c182c7b8b26d5f5658}{wx3B}}\ +=DEF.\mbox{\hyperlink{structvars___p_d_e__def_ad84ed6bfd103bff57055044db9591fb9}{Int\_wx3}}[i]*SD.\mbox{\hyperlink{struct_solver__data__setup_a305d4f265c199697817e8312e53c2403}{Bv}}[i];}
+\DoxyCodeLine{00036\ \ \ \ \ \ \ \ \ SD.\mbox{\hyperlink{struct_solver__data__setup_a8887ef4d1d80d32069683896b5fed7cf}{wx3YG}}+=DEF.\mbox{\hyperlink{structvars___p_d_e__def_ad84ed6bfd103bff57055044db9591fb9}{Int\_wx3}}[i]*SD.\mbox{\hyperlink{struct_solver__data__setup_a83af48a5d1270242a4ea4227a9ee2e40}{Y}}[i]*SD.\mbox{\hyperlink{struct_solver__data__setup_ab50f8fe046cbb11cfbf0718af3fd7768}{G}}[i];}
+\DoxyCodeLine{00037\ \ \ \ \ \}}
+\DoxyCodeLine{00038\ }
+\DoxyCodeLine{00039\ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00040\ \}}
+\DoxyCodeLine{00041\ }
+\DoxyCodeLine{00042\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00043\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{define___p_d_e___c_spack_8cpp_ab5469c880e8be9616401212dc852aaf2}{fcn\_jac\_electron\_scattering\_CSpack}}(\textcolor{keywordtype}{double}\ z,}
+\DoxyCodeLine{00044\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structvars___p_d_e__def}{vars\_PDE\_def}}\ \&DEF,}
+\DoxyCodeLine{00045\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_solver__data__setup}{Solver\_data\_setup}}\ \&SD,}
+\DoxyCodeLine{00046\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ *f,\ \textcolor{keywordtype}{int}\ col)}
+\DoxyCodeLine{00047\ \{}
+\DoxyCodeLine{00048\ \ \ \ \ \textcolor{keywordtype}{int}\ npx=SD.\mbox{\hyperlink{struct_solver__data__setup_abe757f75c4c73de0e916f08177ca2a4e}{npx}},\ ind\_Te=npx,\ ind\_Xi=npx+1;}
+\DoxyCodeLine{00049\ \ \ \ \ \textcolor{keywordtype}{double}\ The=DEF.\mbox{\hyperlink{structvars___p_d_e__def_a79c20497f7a0460ec85cd12c5c9109e4}{Th\_e}},\ Thg=DEF.\mbox{\hyperlink{structvars___p_d_e__def_a1052bfb78ccbdc9bed6209e7a082983f}{Th\_g}},\ dtau\_dz=DEF.\mbox{\hyperlink{structvars___p_d_e__def_a2cced95aeb1b05222f0f98af63c371ba}{dtau\_C\_dz}},\ dyg\_dz=Thg*dtau\_dz;}
+\DoxyCodeLine{00050\ }
+\DoxyCodeLine{00051\ \ \ \ \ \textcolor{comment}{//===================================================================================}}
+\DoxyCodeLine{00052\ \ \ \ \ \textcolor{comment}{//\ check\ if\ the\ scattering\ matrix\ needs\ updating}}
+\DoxyCodeLine{00053\ \ \ \ \ \textcolor{comment}{//===================================================================================}}
+\DoxyCodeLine{00054\ \ \ \ \ \textcolor{keywordflow}{if}(SD.\mbox{\hyperlink{struct_solver__data__setup_a42ef5177df29cd4c1ed8314e9ca7284b}{kernel}}==\textcolor{stringliteral}{"{}exact-\/Msc"{}})}
+\DoxyCodeLine{00055\ \ \ \ \ \{}
+\DoxyCodeLine{00056\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(SD.\mbox{\hyperlink{struct_solver__data__setup_a67ae58dba702fc4ac561f1957e567a70}{Th\_old}}!=Thg)}
+\DoxyCodeLine{00057\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00058\ \ \ \ \ \ \ \ \ \ \ \ \ SD.\mbox{\hyperlink{struct_solver__data__setup_a67ae58dba702fc4ac561f1957e567a70}{Th\_old}}=Thg;}
+\DoxyCodeLine{00059\ \ \ \ \ \ \ \ \ \ \ \ \ SD.\mbox{\hyperlink{struct_solver__data__setup_a09c7229a3b9f0a3357de9004eabeffe9}{Msc\_The}}.\mbox{\hyperlink{class_msc__representation___te_a5257e6be9ff5254fdd680edc6f77841c}{Get\_Msc}}(Thg,\ SD.\mbox{\hyperlink{struct_solver__data__setup_a65ab2c19b788cb7542b26d97eefc5905}{Msc}});}
+\DoxyCodeLine{00060\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{define___p_d_e___c_spack_8cpp_aaa608e59e962f02f91c977433d1319d2}{update\_sigma\_tot\_etc\_ODE}}(DEF,\ SD.\mbox{\hyperlink{struct_solver__data__setup_a65ab2c19b788cb7542b26d97eefc5905}{Msc}},\ SD);}
+\DoxyCodeLine{00061\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00062\ \ \ \ \ \}}
+\DoxyCodeLine{00063\ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}(fabs(SD.\mbox{\hyperlink{struct_solver__data__setup_a67ae58dba702fc4ac561f1957e567a70}{Th\_old}}/Thg-\/1.0)>\mbox{\hyperlink{define___p_d_e___c_spack_8cpp_a8aaac351d320142d9c196dbdc6599c0d}{CSpack\_Thg\_thresh}})}
+\DoxyCodeLine{00064\ \ \ \ \ \{}
+\DoxyCodeLine{00065\ \ \ \ \ \ \ \ \ SD.\mbox{\hyperlink{struct_solver__data__setup_a67ae58dba702fc4ac561f1957e567a70}{Th\_old}}=Thg;}
+\DoxyCodeLine{00066\ \ \ \ \ \ \ \ \ \textcolor{comment}{//compute\_scattering\_matrix(SD.x,\ Thg,\ DEF.Int\_w,\ SD.Msc,\ SD.kernel,\ SD.kernel\_eps);}}
+\DoxyCodeLine{00067\ \ \ \ \ \ \ \ \ \textcolor{comment}{//compute\_scattering\_matrix(SD.x,\ Thg,\ DEF.Int\_w,\ 20,\ SD.Msc,\ SD.KR,\ SD.kernel\_eps,\ 0);}}
+\DoxyCodeLine{00068\ \ \ \ \ \ \ \ \ \textcolor{comment}{//compute\_scattering\_matrix\_bin\_averaged(SD.x,\ Thg,\ SD.Msc,\ SD.kernel,\ SD.kernel\_eps,\ 0);}}
+\DoxyCodeLine{00069\ \ \ \ \ \ \ \ \ compute\_scattering\_matrix\_bin\_averaged\_II(SD.\mbox{\hyperlink{struct_solver__data__setup_a3d7c5315dc69ba8de50d61d7fb425e99}{x}},\ The,\ Thg,\ SD.\mbox{\hyperlink{struct_solver__data__setup_a65ab2c19b788cb7542b26d97eefc5905}{Msc}},\ SD.\mbox{\hyperlink{struct_solver__data__setup_add85dba6be6bbc4303277215879a94e8}{KR}},\ SD.\mbox{\hyperlink{struct_solver__data__setup_a42ef5177df29cd4c1ed8314e9ca7284b}{kernel}},\ SD.\mbox{\hyperlink{struct_solver__data__setup_a724b4e76ecee95306ffad327a0528efe}{kernel\_eps}},\ 0);}
+\DoxyCodeLine{00070\ \ \ \ \ \ \ \ \ \textcolor{comment}{//compute\_scattering\_matrix\_bin\_averaged\_II(SD.x,\ The,\ Thg,\ SD.Msc,\ SD.KR,\ "{}SS\_C"{},\ SD.kernel\_eps,\ 0);}}
+\DoxyCodeLine{00071\ }
+\DoxyCodeLine{00072\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{define___p_d_e___c_spack_8cpp_aaa608e59e962f02f91c977433d1319d2}{update\_sigma\_tot\_etc\_ODE}}(DEF,\ SD.\mbox{\hyperlink{struct_solver__data__setup_a65ab2c19b788cb7542b26d97eefc5905}{Msc}},\ SD);}
+\DoxyCodeLine{00073\ \ \ \ \ \}}
+\DoxyCodeLine{00074\ }
+\DoxyCodeLine{00075\ \ \ \ \ \textcolor{comment}{//===================================================================================}}
+\DoxyCodeLine{00076\ \ \ \ \ \textcolor{comment}{//\ evaluate\ right\ hand\ side\ of\ ODE\ +\ OAE\ system}}
+\DoxyCodeLine{00077\ \ \ \ \ \textcolor{comment}{//===================================================================================}}
+\DoxyCodeLine{00078\ \ \ \ \ \textcolor{keywordflow}{if}(col<0)\ \textcolor{comment}{//\ return\ f(z,\ y)}}
+\DoxyCodeLine{00079\ \ \ \ \ \{}
+\DoxyCodeLine{00080\ \textcolor{preprocessor}{\#ifdef\ OPENMP\_ACTIVATED}}
+\DoxyCodeLine{00081\ \textcolor{preprocessor}{\#pragma\ omp\ parallel\ for\ default(shared)\ schedule(dynamic)}}
+\DoxyCodeLine{00082\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00083\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ i=0;\ i<npx;\ i++)}
+\DoxyCodeLine{00084\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00085\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ j=0;\ j<npx;\ j++)}
+\DoxyCodeLine{00086\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00087\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(SD.\mbox{\hyperlink{struct_solver__data__setup_a65ab2c19b788cb7542b26d97eefc5905}{Msc}}[i][j]!=0.0)}
+\DoxyCodeLine{00088\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00089\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ Delta=SD.\mbox{\hyperlink{struct_solver__data__setup_a253a1443234216d60783f74a1e1569d3}{expf}}[j][i]*SD.\mbox{\hyperlink{struct_solver__data__setup_ab9285531521b1fd67d68be7e517c0333}{fstim}}[j][i]*DEF.\mbox{\hyperlink{struct_solution___data_a487139f1d14717a4183ee134ebbfba0d}{Dnx}}[j]}
+\DoxyCodeLine{00090\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ -\/SD.\mbox{\hyperlink{struct_solver__data__setup_ab9285531521b1fd67d68be7e517c0333}{fstim}}[i][j]*DEF.\mbox{\hyperlink{struct_solution___data_a487139f1d14717a4183ee134ebbfba0d}{Dnx}}[i]}
+\DoxyCodeLine{00091\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ -\/SD.\mbox{\hyperlink{struct_solver__data__setup_a92557a079260262b2ff37d2545560154}{B}}\ \ \ \ [i][j]*DEF.\mbox{\hyperlink{struct_solution___data_a02c2a11741d60a2d337b1dd4a14af3ab}{Drho}};}
+\DoxyCodeLine{00092\ }
+\DoxyCodeLine{00093\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ f[i]+=SD.\mbox{\hyperlink{struct_solver__data__setup_a65ab2c19b788cb7542b26d97eefc5905}{Msc}}[i][j]*Delta;}
+\DoxyCodeLine{00094\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00095\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00096\ }
+\DoxyCodeLine{00097\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ transform\ to\ computational\ variable}}
+\DoxyCodeLine{00098\ \ \ \ \ \ \ \ \ \ \ \ \ f[i]*=dtau\_dz;}
+\DoxyCodeLine{00099\ \ \ \ \ \ \ \ \ \ \ \ \ SD.\mbox{\hyperlink{struct_solver__data__setup_ade6907f2b9bfe22fb571bc51943b60f5}{fsc}}[i]=f[i];\ \textcolor{comment}{//\ save\ Compton\ terms\ to\ evaluate\ dfe/dXi\ below}}
+\DoxyCodeLine{00100\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00101\ \textcolor{preprocessor}{\#ifdef\ OPENMP\_ACTIVATED}}
+\DoxyCodeLine{00102\ \textcolor{preprocessor}{\#pragma\ omp\ barrier}}
+\DoxyCodeLine{00103\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00104\ }
+\DoxyCodeLine{00105\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ temperature\ equation\ [do\ in\ serial!]}}
+\DoxyCodeLine{00106\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ i=0;\ i<npx;\ i++)}
+\DoxyCodeLine{00107\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00108\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(z>=SD.\mbox{\hyperlink{struct_solver__data__setup_ad945ee9bb3f17f1f8031a6c0633fbf8a}{znonrel}})\ f[ind\_Te]+=DEF.\mbox{\hyperlink{structvars___p_d_e__def_ad84ed6bfd103bff57055044db9591fb9}{Int\_wx3}}[i]*f[i];}
+\DoxyCodeLine{00109\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ non-\/relativistic\ limit\ of\ temperature\ equation}}
+\DoxyCodeLine{00110\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//else\ f[ind\_Te]+=-\/dyg\_dz*DEF.Int\_wx3[i]*SD.Y[i]*(DEF.Dnx[i]-\/DEF.Drho*SD.G[i]);}}
+\DoxyCodeLine{00111\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ f[ind\_Te]+=dyg\_dz*DEF.\mbox{\hyperlink{structvars___p_d_e__def_ad84ed6bfd103bff57055044db9591fb9}{Int\_wx3}}[i]*(DEF.\mbox{\hyperlink{struct_solution___data_a02c2a11741d60a2d337b1dd4a14af3ab}{Drho}}*(4.0*DEF.\mbox{\hyperlink{struct_solution___data_a487139f1d14717a4183ee134ebbfba0d}{Dnx}}[i]+SD.\mbox{\hyperlink{struct_solver__data__setup_ab50f8fe046cbb11cfbf0718af3fd7768}{G}}[i])-\/SD.\mbox{\hyperlink{struct_solver__data__setup_a83af48a5d1270242a4ea4227a9ee2e40}{Y}}[i]*DEF.\mbox{\hyperlink{struct_solution___data_a487139f1d14717a4183ee134ebbfba0d}{Dnx}}[i]);}
+\DoxyCodeLine{00112\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00113\ }
+\DoxyCodeLine{00114\ \ \ \ \ \ \ \ \ SD.\mbox{\hyperlink{struct_solver__data__setup_ab0fe6c8b8269639c2840cc1a9098f851}{fe}}=f[ind\_Te];\ \textcolor{comment}{//\ save\ Compton\ term\ to\ evaluate\ dfe/dXi\ below}}
+\DoxyCodeLine{00115\ \ \ \ \ \}}
+\DoxyCodeLine{00116\ \ \ \ \ \textcolor{comment}{//===================================================================================}}
+\DoxyCodeLine{00117\ \ \ \ \ \textcolor{comment}{//\ evaluate\ derivatives\ with\ respect\ to\ y\_col}}
+\DoxyCodeLine{00118\ \ \ \ \ \textcolor{comment}{//\ i==row\ and\ j==col}}
+\DoxyCodeLine{00119\ \ \ \ \ \textcolor{comment}{//===================================================================================}}
+\DoxyCodeLine{00120\ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}(0<=col\ \&\&\ col<npx)}
+\DoxyCodeLine{00121\ \ \ \ \ \{}
+\DoxyCodeLine{00122\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ row=0;\ row<npx;\ row++)}
+\DoxyCodeLine{00123\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00124\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ P(nu'\ -\/-\/>\ nu)\ is\ used\ here\ so\ switch\ cols\ and\ rows}}
+\DoxyCodeLine{00125\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(SD.\mbox{\hyperlink{struct_solver__data__setup_a65ab2c19b788cb7542b26d97eefc5905}{Msc}}[row][col]!=0.0)\ \textcolor{comment}{//\ this\ avoids\ nans}}
+\DoxyCodeLine{00126\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ f[row]=SD.\mbox{\hyperlink{struct_solver__data__setup_a65ab2c19b788cb7542b26d97eefc5905}{Msc}}[row][col]\ *\ SD.\mbox{\hyperlink{struct_solver__data__setup_a253a1443234216d60783f74a1e1569d3}{expf}}[col][row]\ *\ SD.\mbox{\hyperlink{struct_solver__data__setup_ab9285531521b1fd67d68be7e517c0333}{fstim}}[col][row];}
+\DoxyCodeLine{00127\ }
+\DoxyCodeLine{00128\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ f[row]=0.0;}
+\DoxyCodeLine{00129\ }
+\DoxyCodeLine{00130\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ add\ elements\ to\ diagonal}}
+\DoxyCodeLine{00131\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(row==col)\ f[col]+=-\/SD.\mbox{\hyperlink{struct_solver__data__setup_ad8e359482c9aa66ecfc8c416c9cb4401}{sigarr}}[col];}
+\DoxyCodeLine{00132\ }
+\DoxyCodeLine{00133\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ transform\ to\ computational\ variable}}
+\DoxyCodeLine{00134\ \ \ \ \ \ \ \ \ \ \ \ \ f[row]*=dtau\_dz;}
+\DoxyCodeLine{00135\ }
+\DoxyCodeLine{00136\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ temperature\ equation\ part}}
+\DoxyCodeLine{00137\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(z>=SD.\mbox{\hyperlink{struct_solver__data__setup_ad945ee9bb3f17f1f8031a6c0633fbf8a}{znonrel}})\ f[ind\_Te]+=DEF.\mbox{\hyperlink{structvars___p_d_e__def_ad84ed6bfd103bff57055044db9591fb9}{Int\_wx3}}[row]*f[row];}
+\DoxyCodeLine{00138\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00139\ }
+\DoxyCodeLine{00140\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ non-\/relativistic\ limit\ of\ temperature\ equation}}
+\DoxyCodeLine{00141\ \ \ \ \ \ \ \ \ \textcolor{comment}{//if(z<SD.znonrel)\ f[ind\_Te]=-\/dyg\_dz*DEF.Int\_wx3[col]*SD.Y[col];}}
+\DoxyCodeLine{00142\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(z<SD.\mbox{\hyperlink{struct_solver__data__setup_ad945ee9bb3f17f1f8031a6c0633fbf8a}{znonrel}})\ f[ind\_Te]=dyg\_dz*DEF.\mbox{\hyperlink{structvars___p_d_e__def_ad84ed6bfd103bff57055044db9591fb9}{Int\_wx3}}[col]*(4.0*DEF.\mbox{\hyperlink{structvars___p_d_e__def_afd05e8ed211ead7806dc99e01dfa56d0}{rho}}-\/DEF.\mbox{\hyperlink{struct_solution___data_adf8327abeaff78d8a735ba26796cfbd6}{x}}[col]*DEF.\mbox{\hyperlink{structvars___p_d_e__def_a2265009d51ed092c9fac31e871134cd3}{Fx}}.\mbox{\hyperlink{struct_frequency__functions__on__grid_a6c1b0482d5265117223c4e2970f3740f}{xi\_x}}[col]);}
+\DoxyCodeLine{00143\ \ \ \ \ \}}
+\DoxyCodeLine{00144\ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}(col==ind\_Te)\ \textcolor{comment}{//\ index\ of\ DTe/Tz\ equation}}
+\DoxyCodeLine{00145\ \ \ \ \ \{}
+\DoxyCodeLine{00146\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ Int=0.0;}
+\DoxyCodeLine{00147\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ row=0;\ row<npx;\ row++)}
+\DoxyCodeLine{00148\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00149\ \ \ \ \ \ \ \ \ \ \ \ \ f[row]=SD.\mbox{\hyperlink{struct_solver__data__setup_ade6907f2b9bfe22fb571bc51943b60f5}{fsc}}[row]*Thg/The-\/dtau\_dz*SD.\mbox{\hyperlink{struct_solver__data__setup_a305d4f265c199697817e8312e53c2403}{Bv}}[row];\ \textcolor{comment}{//\ Mij\ \string~\ The\ -\/-\/>\ dMij/dDrho\ \string~\ Mij*Thg/The}}
+\DoxyCodeLine{00150\ }
+\DoxyCodeLine{00151\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(z<SD.\mbox{\hyperlink{struct_solver__data__setup_ad945ee9bb3f17f1f8031a6c0633fbf8a}{znonrel}})\ Int+=DEF.\mbox{\hyperlink{structvars___p_d_e__def_ad84ed6bfd103bff57055044db9591fb9}{Int\_wx3}}[row]*(4.0*DEF.\mbox{\hyperlink{struct_solution___data_a487139f1d14717a4183ee134ebbfba0d}{Dnx}}[row]+SD.\mbox{\hyperlink{struct_solver__data__setup_ab50f8fe046cbb11cfbf0718af3fd7768}{G}}[row]);}
+\DoxyCodeLine{00152\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00153\ }
+\DoxyCodeLine{00154\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ temperature\ equation\ part}}
+\DoxyCodeLine{00155\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(z>=SD.\mbox{\hyperlink{struct_solver__data__setup_ad945ee9bb3f17f1f8031a6c0633fbf8a}{znonrel}})\ f[ind\_Te]=SD.\mbox{\hyperlink{struct_solver__data__setup_ab0fe6c8b8269639c2840cc1a9098f851}{fe}}*Thg/The-\/dtau\_dz*SD.\mbox{\hyperlink{struct_solver__data__setup_a36991dcac79107c182c7b8b26d5f5658}{wx3B}};}
+\DoxyCodeLine{00156\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ non-\/relativistic\ limit\ of\ temperature\ equation}}
+\DoxyCodeLine{00157\ \ \ \ \ \ \ \ \ \textcolor{comment}{//else\ f[ind\_Te]=dyg\_dz*SD.wx3YG;}}
+\DoxyCodeLine{00158\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ f[ind\_Te]=dyg\_dz*Int;}
+\DoxyCodeLine{00159\ \ \ \ \ \}}
+\DoxyCodeLine{00160\ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}(col==ind\_Xi+0\ ||\ col==ind\_Xi+1\ ||\ col==ind\_Xi+2)}
+\DoxyCodeLine{00161\ \ \ \ \ \{}
+\DoxyCodeLine{00162\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(!DEF.\mbox{\hyperlink{structvars___p_d_e__def_a3ac3bed783f7d39350409d25b98e2ccb}{inputs}}.\mbox{\hyperlink{structinputs__def___p_d_e_a079d39de85a0ef7135f07922bed2ee55}{initial}}.\mbox{\hyperlink{structinitial__def___p_d_e__vars_a83eaaecd82a1d2a065067113aa99cc8b}{evolve\_Xe}})}
+\DoxyCodeLine{00163\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{routines_8cpp_a598d0be76296db8e0f5d0b778c1f7ba3}{throw\_error}}(\textcolor{stringliteral}{"{}fcn\_jac\_electron\_scattering\_CSpack"{}},\ \textcolor{stringliteral}{"{}something\ is\ wrong"{}},\ 1);}
+\DoxyCodeLine{00164\ }
+\DoxyCodeLine{00165\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ iX=col-\/ind\_Xi;}
+\DoxyCodeLine{00166\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Xe\ =\ 1-\/XHI\ +\ XHeII\ +\ 2*(fHe-\/XHeI-\/XHeII)}}
+\DoxyCodeLine{00167\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ dXe\_dXi=(iX==1\ ?\ -\/2.0\ :\ -\/1.0)/DEF.\mbox{\hyperlink{structvars___p_d_e__def_ae13d87bbf944777da30f9cbaec6b4092}{Xe}};}
+\DoxyCodeLine{00168\ }
+\DoxyCodeLine{00169\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ row=0;\ row<npx;\ row++)\ f[row]+=\ SD.\mbox{\hyperlink{struct_solver__data__setup_ade6907f2b9bfe22fb571bc51943b60f5}{fsc}}[row]*dXe\_dXi;}
+\DoxyCodeLine{00170\ \ \ \ \ \ \ \ \ f[ind\_Te]+=SD.\mbox{\hyperlink{struct_solver__data__setup_ab0fe6c8b8269639c2840cc1a9098f851}{fe}}*dXe\_dXi;}
+\DoxyCodeLine{00171\ \ \ \ \ \}}
+\DoxyCodeLine{00172\ }
+\DoxyCodeLine{00173\ \ \ \ \ f[ind\_Te]*=DEF.\mbox{\hyperlink{structvars___p_d_e__def_acaa7ff3dc1e2a48fe42a7c6ca00fe6d5}{convert\_drhog\_dz}};}
+\DoxyCodeLine{00174\ }
+\DoxyCodeLine{00175\ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00176\ \}}
+\DoxyCodeLine{00177\ }
+\DoxyCodeLine{00178\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00179\ \textcolor{comment}{//}}
+\DoxyCodeLine{00180\ \textcolor{comment}{//\ derivatives\ with\ respect\ to\ Drho}}
+\DoxyCodeLine{00181\ \textcolor{comment}{//}}
+\DoxyCodeLine{00182\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00183\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{define___p_d_e___c_spack_8cpp_ad280ace70e7ec4c177a5aa82bb28650d}{fcn\_jac\_electron\_scattering\_CSpack\_full}}(\textcolor{keywordtype}{double}\ z,}
+\DoxyCodeLine{00184\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structvars___p_d_e__def}{vars\_PDE\_def}}\ \&DEF,}
+\DoxyCodeLine{00185\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_solver__data__setup}{Solver\_data\_setup}}\ \&SD,}
+\DoxyCodeLine{00186\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ *f,\ \textcolor{keywordtype}{int}\ col);}
+\DoxyCodeLine{00187\ }
+\DoxyCodeLine{00188\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{define___p_d_e___c_spack_8cpp_a915c337215cfd62a43eaf5ecd642701a}{df\_dDrho\_CSpack\_num}}(\textcolor{keywordtype}{double}\ z,}
+\DoxyCodeLine{00189\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structvars___p_d_e__def}{vars\_PDE\_def}}\ \&DEF,}
+\DoxyCodeLine{00190\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_solver__data__setup}{Solver\_data\_setup}}\ \&SD,}
+\DoxyCodeLine{00191\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ *f)}
+\DoxyCodeLine{00192\ \{}
+\DoxyCodeLine{00193\ \ \ \ \ \textcolor{keywordtype}{int}\ npx=SD.\mbox{\hyperlink{struct_solver__data__setup_abe757f75c4c73de0e916f08177ca2a4e}{npx}},\ ind\_Te=npx;}
+\DoxyCodeLine{00194\ }
+\DoxyCodeLine{00195\ \ \ \ \ vector<double>\ fm(DEF.\mbox{\hyperlink{structvars___p_d_e__def_a62fca97845c0db80a10345d98dcdbf42}{neq}},\ 0.0),\ fp(DEF.\mbox{\hyperlink{structvars___p_d_e__def_a62fca97845c0db80a10345d98dcdbf42}{neq}},\ 0.0);}
+\DoxyCodeLine{00196\ \textcolor{comment}{//\ \ \ \ vector<double>\ fm2(DEF.neq,\ 0.0),\ fp2(DEF.neq,\ 0.0);}}
+\DoxyCodeLine{00197\ }
+\DoxyCodeLine{00198\ \ \ \ \ \textcolor{keywordtype}{double}\ Drho0=DEF.\mbox{\hyperlink{struct_solution___data_a02c2a11741d60a2d337b1dd4a14af3ab}{Drho}};}
+\DoxyCodeLine{00199\ \ \ \ \ \textcolor{keywordtype}{double}\ dDrho=Drho0*1.0e-\/6+1.0e-\/8;}
+\DoxyCodeLine{00200\ }
+\DoxyCodeLine{00201\ \ \ \ \ \textcolor{comment}{//\ make\ sure\ the\ kernel\ is\ actually\ updated}}
+\DoxyCodeLine{00202\ \ \ \ \ \textcolor{keywordtype}{double}\ CSpack\_Thg\_thresh\_save=\mbox{\hyperlink{define___p_d_e___c_spack_8cpp_a8aaac351d320142d9c196dbdc6599c0d}{CSpack\_Thg\_thresh}};}
+\DoxyCodeLine{00203\ \ \ \ \ \mbox{\hyperlink{define___p_d_e___c_spack_8cpp_a8aaac351d320142d9c196dbdc6599c0d}{CSpack\_Thg\_thresh}}=1.0e-\/10;}
+\DoxyCodeLine{00204\ }
+\DoxyCodeLine{00205\ \ \ \ \ \textcolor{comment}{//\ evaluate\ f\_-\/}}
+\DoxyCodeLine{00206\ \ \ \ \ DEF.\mbox{\hyperlink{struct_solution___data_a02c2a11741d60a2d337b1dd4a14af3ab}{Drho}}=Drho0-\/dDrho;}
+\DoxyCodeLine{00207\ \ \ \ \ DEF.\mbox{\hyperlink{structvars___p_d_e__def_a1ebabeac7128ca959e92b15b51eb35b7}{update\_temperatures}}(z);}
+\DoxyCodeLine{00208\ \ \ \ \ \mbox{\hyperlink{define___p_d_e___c_spack_8cpp_ad280ace70e7ec4c177a5aa82bb28650d}{fcn\_jac\_electron\_scattering\_CSpack\_full}}(z,\ DEF,\ SD,\ \&fm[0],\ -\/1);}
+\DoxyCodeLine{00209\ }
+\DoxyCodeLine{00210\ \ \ \ \ \textcolor{comment}{//\ evaluate\ f\_+}}
+\DoxyCodeLine{00211\ \ \ \ \ DEF.\mbox{\hyperlink{struct_solution___data_a02c2a11741d60a2d337b1dd4a14af3ab}{Drho}}=Drho0+dDrho;}
+\DoxyCodeLine{00212\ \ \ \ \ DEF.\mbox{\hyperlink{structvars___p_d_e__def_a1ebabeac7128ca959e92b15b51eb35b7}{update\_temperatures}}(z);}
+\DoxyCodeLine{00213\ \ \ \ \ \mbox{\hyperlink{define___p_d_e___c_spack_8cpp_ad280ace70e7ec4c177a5aa82bb28650d}{fcn\_jac\_electron\_scattering\_CSpack\_full}}(z,\ DEF,\ SD,\ \&fp[0],\ -\/1);}
+\DoxyCodeLine{00214\ }
+\DoxyCodeLine{00215\ \textcolor{comment}{//\ \ \ \ //\ evaluate\ f\_2-\/}}
+\DoxyCodeLine{00216\ \textcolor{comment}{//\ \ \ \ DEF.Drho=Drho0-\/2.0*dDrho;}}
+\DoxyCodeLine{00217\ \textcolor{comment}{//\ \ \ \ DEF.update\_temperatures(z);}}
+\DoxyCodeLine{00218\ \textcolor{comment}{//\ \ \ \ fcn\_jac\_electron\_scattering\_CSpack\_full(z,\ DEF,\ SD,\ \&fm2[0],\ -\/1);}}
+\DoxyCodeLine{00219\ \textcolor{comment}{//}}
+\DoxyCodeLine{00220\ \textcolor{comment}{//\ \ \ \ //\ evaluate\ f\_2+}}
+\DoxyCodeLine{00221\ \textcolor{comment}{//\ \ \ \ DEF.Drho=Drho0+2.0*dDrho;}}
+\DoxyCodeLine{00222\ \textcolor{comment}{//\ \ \ \ DEF.update\_temperatures(z);}}
+\DoxyCodeLine{00223\ \textcolor{comment}{//\ \ \ \ fcn\_jac\_electron\_scattering\_CSpack\_full(z,\ DEF,\ SD,\ \&fp2[0],\ -\/1);}}
+\DoxyCodeLine{00224\ }
+\DoxyCodeLine{00225\ \ \ \ \ \textcolor{comment}{//\ restore\ state}}
+\DoxyCodeLine{00226\ \ \ \ \ DEF.\mbox{\hyperlink{struct_solution___data_a02c2a11741d60a2d337b1dd4a14af3ab}{Drho}}=Drho0;}
+\DoxyCodeLine{00227\ \ \ \ \ DEF.\mbox{\hyperlink{structvars___p_d_e__def_a1ebabeac7128ca959e92b15b51eb35b7}{update\_temperatures}}(z);}
+\DoxyCodeLine{00228\ }
+\DoxyCodeLine{00229\ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ k=0;\ k<DEF.\mbox{\hyperlink{structvars___p_d_e__def_a62fca97845c0db80a10345d98dcdbf42}{neq}};\ k++)\ f[k]=(fp[k]-\/fm[k])/(2.0*dDrho);}
+\DoxyCodeLine{00230\ \textcolor{comment}{//\ \ \ \ for(int\ k=0;\ k<DEF.neq;\ k++)\ f[k]=(8.0*(fp[k]-\/fm[k])+fm2[k]-\/fp2[k])/(12.0*dDrho);}}
+\DoxyCodeLine{00231\ \ \ \ \ f[ind\_Te]/=DEF.\mbox{\hyperlink{structvars___p_d_e__def_acaa7ff3dc1e2a48fe42a7c6ca00fe6d5}{convert\_drhog\_dz}};}
+\DoxyCodeLine{00232\ }
+\DoxyCodeLine{00233\ \ \ \ \ \textcolor{comment}{//\ exactly\ restore\ state}}
+\DoxyCodeLine{00234\ \ \ \ \ \mbox{\hyperlink{define___p_d_e___c_spack_8cpp_ad280ace70e7ec4c177a5aa82bb28650d}{fcn\_jac\_electron\_scattering\_CSpack\_full}}(z,\ DEF,\ SD,\ \&fp[0],\ -\/1);}
+\DoxyCodeLine{00235\ \ \ \ \ \mbox{\hyperlink{define___p_d_e___c_spack_8cpp_a8aaac351d320142d9c196dbdc6599c0d}{CSpack\_Thg\_thresh}}=CSpack\_Thg\_thresh\_save;}
+\DoxyCodeLine{00236\ }
+\DoxyCodeLine{00237\ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00238\ \}}
+\DoxyCodeLine{00239\ }
+\DoxyCodeLine{00240\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00241\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{define___p_d_e___c_spack_8cpp_a0b010f6998f8c3673431d5870089ba5b}{df\_dDrho\_CSpack\_approx}}(\textcolor{keywordtype}{double}\ z,}
+\DoxyCodeLine{00242\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structvars___p_d_e__def}{vars\_PDE\_def}}\ \&DEF,}
+\DoxyCodeLine{00243\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_solver__data__setup}{Solver\_data\_setup}}\ \&SD,}
+\DoxyCodeLine{00244\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ *f)}
+\DoxyCodeLine{00245\ \{}
+\DoxyCodeLine{00246\ \ \ \ \ \textcolor{keywordtype}{int}\ npx=SD.\mbox{\hyperlink{struct_solver__data__setup_abe757f75c4c73de0e916f08177ca2a4e}{npx}},\ ind\_Te=npx;}
+\DoxyCodeLine{00247\ \ \ \ \ \textcolor{keywordtype}{double}\ The=DEF.\mbox{\hyperlink{structvars___p_d_e__def_a79c20497f7a0460ec85cd12c5c9109e4}{Th\_e}},\ Thg=DEF.\mbox{\hyperlink{structvars___p_d_e__def_a1052bfb78ccbdc9bed6209e7a082983f}{Th\_g}},\ dtau\_dz=DEF.\mbox{\hyperlink{structvars___p_d_e__def_a2cced95aeb1b05222f0f98af63c371ba}{dtau\_C\_dz}},\ dyg\_dz=Thg*dtau\_dz;}
+\DoxyCodeLine{00248\ }
+\DoxyCodeLine{00249\ \ \ \ \ \textcolor{comment}{//\ add\ explicit\ temperature\ terms}}
+\DoxyCodeLine{00250\ \textcolor{preprocessor}{\#ifdef\ OPENMP\_ACTIVATED}}
+\DoxyCodeLine{00251\ \textcolor{preprocessor}{\#pragma\ omp\ parallel\ for\ default(shared)\ schedule(dynamic)}}
+\DoxyCodeLine{00252\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00253\ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ i=0;\ i<npx;\ i++)}
+\DoxyCodeLine{00254\ \ \ \ \ \{}
+\DoxyCodeLine{00255\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ j=0;\ j<npx;\ j++)}
+\DoxyCodeLine{00256\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00257\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(SD.\mbox{\hyperlink{struct_solver__data__setup_a65ab2c19b788cb7542b26d97eefc5905}{Msc}}[i][j]!=0.0)}
+\DoxyCodeLine{00258\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00259\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ Dx=DEF.\mbox{\hyperlink{struct_solution___data_adf8327abeaff78d8a735ba26796cfbd6}{x}}[j]-\/DEF.\mbox{\hyperlink{struct_solution___data_adf8327abeaff78d8a735ba26796cfbd6}{x}}[i];}
+\DoxyCodeLine{00260\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ expDxDphim1=-\/exp(-\/Dx*DEF.\mbox{\hyperlink{struct_solution___data_a02c2a11741d60a2d337b1dd4a14af3ab}{Drho}}/DEF.\mbox{\hyperlink{structvars___p_d_e__def_afd05e8ed211ead7806dc99e01dfa56d0}{rho}})*Dx/DEF.\mbox{\hyperlink{structvars___p_d_e__def_afd05e8ed211ead7806dc99e01dfa56d0}{rho}}/DEF.\mbox{\hyperlink{structvars___p_d_e__def_afd05e8ed211ead7806dc99e01dfa56d0}{rho}};}
+\DoxyCodeLine{00261\ }
+\DoxyCodeLine{00262\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ dF2dDrho=expDxDphim1*(SD.\mbox{\hyperlink{struct_solver__data__setup_ab9285531521b1fd67d68be7e517c0333}{fstim}}[i][j]*SD.\mbox{\hyperlink{struct_solver__data__setup_ab50f8fe046cbb11cfbf0718af3fd7768}{G}}[i]/DEF.\mbox{\hyperlink{struct_solution___data_adf8327abeaff78d8a735ba26796cfbd6}{x}}[i]}
+\DoxyCodeLine{00263\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ +SD.\mbox{\hyperlink{struct_solver__data__setup_a253a1443234216d60783f74a1e1569d3}{expf}}\ [j][i]*(\ DEF.\mbox{\hyperlink{struct_solution___data_a487139f1d14717a4183ee134ebbfba0d}{Dnx}}[j]}
+\DoxyCodeLine{00264\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ +\ SD.\mbox{\hyperlink{struct_solver__data__setup_ae1dc5a7101548d1ad8aa3cde643de500}{npl}}[i]*DEF.\mbox{\hyperlink{struct_solution___data_a487139f1d14717a4183ee134ebbfba0d}{Dnx}}[j]}
+\DoxyCodeLine{00265\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ +\ SD.\mbox{\hyperlink{struct_solver__data__setup_ae1dc5a7101548d1ad8aa3cde643de500}{npl}}[j]*DEF.\mbox{\hyperlink{struct_solution___data_a487139f1d14717a4183ee134ebbfba0d}{Dnx}}[i]}
+\DoxyCodeLine{00266\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ +DEF.\mbox{\hyperlink{struct_solution___data_a487139f1d14717a4183ee134ebbfba0d}{Dnx}}[i]*DEF.\mbox{\hyperlink{struct_solution___data_a487139f1d14717a4183ee134ebbfba0d}{Dnx}}[j]\ )}
+\DoxyCodeLine{00267\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ );}
+\DoxyCodeLine{00268\ }
+\DoxyCodeLine{00269\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ main\ scaling\ Mij\string~The}}
+\DoxyCodeLine{00270\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ f[i]+=(The/SD.\mbox{\hyperlink{struct_solver__data__setup_a67ae58dba702fc4ac561f1957e567a70}{Th\_old}})*SD.\mbox{\hyperlink{struct_solver__data__setup_a65ab2c19b788cb7542b26d97eefc5905}{Msc}}[i][j]*dF2dDrho;}
+\DoxyCodeLine{00271\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00272\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00273\ }
+\DoxyCodeLine{00274\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ transform\ to\ computational\ variable}}
+\DoxyCodeLine{00275\ \ \ \ \ \ \ \ \ f[i]*=dtau\_dz;}
+\DoxyCodeLine{00276\ \ \ \ \ \ \ \ \ f[i]+=SD.\mbox{\hyperlink{struct_solver__data__setup_ade6907f2b9bfe22fb571bc51943b60f5}{fsc}}[i]*Thg/The;\ \textcolor{comment}{//\ part\ of\ derivative\ terms\ using\ Mij\string~The}}
+\DoxyCodeLine{00277\ \ \ \ \ \}}
+\DoxyCodeLine{00278\ \textcolor{preprocessor}{\#ifdef\ OPENMP\_ACTIVATED}}
+\DoxyCodeLine{00279\ \textcolor{preprocessor}{\#pragma\ omp\ barrier}}
+\DoxyCodeLine{00280\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00281\ \ \ \ \ \textcolor{comment}{//\ temperature\ equation\ [do\ in\ serial!]}}
+\DoxyCodeLine{00282\ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ i=0;\ i<npx;\ i++)}
+\DoxyCodeLine{00283\ \ \ \ \ \{}
+\DoxyCodeLine{00284\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(z>=SD.\mbox{\hyperlink{struct_solver__data__setup_ad945ee9bb3f17f1f8031a6c0633fbf8a}{znonrel}})\ f[ind\_Te]+=DEF.\mbox{\hyperlink{structvars___p_d_e__def_ad84ed6bfd103bff57055044db9591fb9}{Int\_wx3}}[i]*f[i];}
+\DoxyCodeLine{00285\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ non-\/relativistic\ limit\ of\ temperature\ equation}}
+\DoxyCodeLine{00286\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ f[ind\_Te]+=dyg\_dz*DEF.\mbox{\hyperlink{structvars___p_d_e__def_ad84ed6bfd103bff57055044db9591fb9}{Int\_wx3}}[i]*(4.0*DEF.\mbox{\hyperlink{struct_solution___data_a487139f1d14717a4183ee134ebbfba0d}{Dnx}}[i]+SD.\mbox{\hyperlink{struct_solver__data__setup_ab50f8fe046cbb11cfbf0718af3fd7768}{G}}[i]);}
+\DoxyCodeLine{00287\ \ \ \ \ \}}
+\DoxyCodeLine{00288\ }
+\DoxyCodeLine{00289\ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00290\ \}}
+\DoxyCodeLine{00291\ }
+\DoxyCodeLine{00292\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00293\ \textcolor{comment}{//}}
+\DoxyCodeLine{00294\ \textcolor{comment}{//\ interpolation\ of\ matrix}}
+\DoxyCodeLine{00295\ \textcolor{comment}{//}}
+\DoxyCodeLine{00296\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00297\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{struct_msc__interpolation}{Msc\_interpolation}}}
+\DoxyCodeLine{00298\ \{}
+\DoxyCodeLine{00299\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{struct_msc__interpolation_a00b6d5b8a9c5dd4768194cddd6643d5c}{logdens\_T}},\ \mbox{\hyperlink{struct_msc__interpolation_a8be65e58bfbeee014e169a8a3a276f70}{logdens\_R}},\ \mbox{\hyperlink{struct_msc__interpolation_ad2abe893a7756aa387e7158ace616f8d}{npol}},\ \mbox{\hyperlink{struct_msc__interpolation_a0d008703a403317122701b61890511f7}{ncomputed}};}
+\DoxyCodeLine{00300\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{struct_msc__interpolation_ae1f1b2a3322fbc06628e7c0581723951}{dlnT}},\ \mbox{\hyperlink{struct_msc__interpolation_aaf43bd4377f5f39f1466deaaba74cf57}{dlnR}};}
+\DoxyCodeLine{00301\ }
+\DoxyCodeLine{00302\ \ \ \ \ vector<double>\ \mbox{\hyperlink{struct_msc__interpolation_a2ddd555285fd0092824cfe560e96af85}{Ta}},\ \mbox{\hyperlink{struct_msc__interpolation_a4f0858f6ed0a8a97b7ce38fba800aa32}{Ra}},\ \mbox{\hyperlink{struct_msc__interpolation_a17fef098afb556ed491756365871d7be}{ya}};}
+\DoxyCodeLine{00303\ \ \ \ \ vector<double>\ \mbox{\hyperlink{struct_msc__interpolation_a00a42fe87b3c2312a7023e5d7a7bc26d}{lTa}},\ \mbox{\hyperlink{struct_msc__interpolation_a687b807efd1c7b6559f03165a26bf980}{lRa}};}
+\DoxyCodeLine{00304\ \ \ \ \ vector<vector<vector<double>\ >\ >\ \mbox{\hyperlink{struct_msc__interpolation_a1bf86c54fb2ff98875c005b21b52bfaf}{MintT}};}
+\DoxyCodeLine{00305\ \ \ \ \ vector<vector<vector<vector<double>\ >\ >\ >\ \mbox{\hyperlink{struct_msc__interpolation_a4ab8127c86703a7111366c0f0605c7d3}{Msc\_data}};}
+\DoxyCodeLine{00306\ }
+\DoxyCodeLine{00307\ \ \ \ \ \mbox{\hyperlink{struct_msc__interpolation_aab1b1ca98174b64f74e104e4d36ddb86}{Msc\_interpolation}}()}
+\DoxyCodeLine{00308\ \ \ \ \ \{}
+\DoxyCodeLine{00309\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_msc__interpolation_a00b6d5b8a9c5dd4768194cddd6643d5c}{logdens\_T}}=20;}
+\DoxyCodeLine{00310\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_msc__interpolation_a8be65e58bfbeee014e169a8a3a276f70}{logdens\_R}}=20;}
+\DoxyCodeLine{00311\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_msc__interpolation_ad2abe893a7756aa387e7158ace616f8d}{npol}}=4;}
+\DoxyCodeLine{00312\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_msc__interpolation_a0d008703a403317122701b61890511f7}{ncomputed}}=0;}
+\DoxyCodeLine{00313\ }
+\DoxyCodeLine{00314\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ create\ grid}}
+\DoxyCodeLine{00315\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{routines_8cpp_a39bff2c315b35df90660c2a97c465b8a}{init\_xarr\_dens}}(1.0e-\/15,\ 1.0e+1,\ \mbox{\hyperlink{struct_msc__interpolation_a2ddd555285fd0092824cfe560e96af85}{Ta}},\ \mbox{\hyperlink{struct_msc__interpolation_a00b6d5b8a9c5dd4768194cddd6643d5c}{logdens\_T}},\ 0);}
+\DoxyCodeLine{00316\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{routines_8cpp_a39bff2c315b35df90660c2a97c465b8a}{init\_xarr\_dens}}(1.0e-\/6\ ,\ 1.0e+4,\ \mbox{\hyperlink{struct_msc__interpolation_a4f0858f6ed0a8a97b7ce38fba800aa32}{Ra}},\ \mbox{\hyperlink{struct_msc__interpolation_a8be65e58bfbeee014e169a8a3a276f70}{logdens\_R}},\ 0);}
+\DoxyCodeLine{00317\ }
+\DoxyCodeLine{00318\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_msc__interpolation_a00a42fe87b3c2312a7023e5d7a7bc26d}{lTa}}=\mbox{\hyperlink{struct_msc__interpolation_a2ddd555285fd0092824cfe560e96af85}{Ta}};\ \mbox{\hyperlink{struct_msc__interpolation_a687b807efd1c7b6559f03165a26bf980}{lRa}}=\mbox{\hyperlink{struct_msc__interpolation_a4f0858f6ed0a8a97b7ce38fba800aa32}{Ra}};}
+\DoxyCodeLine{00319\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ l=0;\ l<(int)\mbox{\hyperlink{struct_msc__interpolation_a00a42fe87b3c2312a7023e5d7a7bc26d}{lTa}}.size();\ l++)\ \mbox{\hyperlink{struct_msc__interpolation_a00a42fe87b3c2312a7023e5d7a7bc26d}{lTa}}[l]=log10(\mbox{\hyperlink{struct_msc__interpolation_a00a42fe87b3c2312a7023e5d7a7bc26d}{lTa}}[l]);}
+\DoxyCodeLine{00320\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ l=0;\ l<(int)\mbox{\hyperlink{struct_msc__interpolation_a687b807efd1c7b6559f03165a26bf980}{lRa}}.size();\ l++)\ \mbox{\hyperlink{struct_msc__interpolation_a687b807efd1c7b6559f03165a26bf980}{lRa}}[l]=log10(\mbox{\hyperlink{struct_msc__interpolation_a687b807efd1c7b6559f03165a26bf980}{lRa}}[l]);}
+\DoxyCodeLine{00321\ }
+\DoxyCodeLine{00322\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_msc__interpolation_ae1f1b2a3322fbc06628e7c0581723951}{dlnT}}=\mbox{\hyperlink{struct_msc__interpolation_a00a42fe87b3c2312a7023e5d7a7bc26d}{lTa}}[1]-\/\mbox{\hyperlink{struct_msc__interpolation_a00a42fe87b3c2312a7023e5d7a7bc26d}{lTa}}[0];}
+\DoxyCodeLine{00323\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_msc__interpolation_aaf43bd4377f5f39f1466deaaba74cf57}{dlnR}}=\mbox{\hyperlink{struct_msc__interpolation_a687b807efd1c7b6559f03165a26bf980}{lRa}}[1]-\/\mbox{\hyperlink{struct_msc__interpolation_a687b807efd1c7b6559f03165a26bf980}{lRa}}[0];}
+\DoxyCodeLine{00324\ }
+\DoxyCodeLine{00325\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ create\ empty\ matrix\ arrays}}
+\DoxyCodeLine{00326\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_msc__interpolation_a1bf86c54fb2ff98875c005b21b52bfaf}{MintT}}.resize(\mbox{\hyperlink{struct_msc__interpolation_ad2abe893a7756aa387e7158ace616f8d}{npol}});\ \mbox{\hyperlink{struct_msc__interpolation_a17fef098afb556ed491756365871d7be}{ya}}.resize(\mbox{\hyperlink{struct_msc__interpolation_ad2abe893a7756aa387e7158ace616f8d}{npol}});}
+\DoxyCodeLine{00327\ \ \ \ \ \ \ \ \ vector<vector<vector<double>\ >\ >\ dumM(\mbox{\hyperlink{struct_msc__interpolation_a4f0858f6ed0a8a97b7ce38fba800aa32}{Ra}}.size());}
+\DoxyCodeLine{00328\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_msc__interpolation_a4ab8127c86703a7111366c0f0605c7d3}{Msc\_data}}.resize(\mbox{\hyperlink{struct_msc__interpolation_a2ddd555285fd0092824cfe560e96af85}{Ta}}.size(),\ dumM);}
+\DoxyCodeLine{00329\ \ \ \ \ \}}
+\DoxyCodeLine{00330\ }
+\DoxyCodeLine{00331\ \ \ \ \ \textcolor{comment}{//\ log\ grid\ assumed}}
+\DoxyCodeLine{00332\ \ \ \ \ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{struct_msc__interpolation_ab6e810b32d0f9fd51c1a96302008ed7a}{get\_start\_index}}(\textcolor{keywordtype}{double}\ lx,\ vector<double>\ lxa,\ \textcolor{keywordtype}{double}\ dlnx)}
+\DoxyCodeLine{00333\ \ \ \ \ \{}
+\DoxyCodeLine{00334\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ DD=lx-\/lxa[0];}
+\DoxyCodeLine{00335\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ nx=lxa.size(),\ ix=floor(DD/dlnx);}
+\DoxyCodeLine{00336\ }
+\DoxyCodeLine{00337\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(ix>1)\ ix-\/-\/;}
+\DoxyCodeLine{00338\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(ix>nx-\/\mbox{\hyperlink{struct_msc__interpolation_ad2abe893a7756aa387e7158ace616f8d}{npol}})\ ix=nx-\/\mbox{\hyperlink{struct_msc__interpolation_ad2abe893a7756aa387e7158ace616f8d}{npol}};}
+\DoxyCodeLine{00339\ }
+\DoxyCodeLine{00340\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ ix;}
+\DoxyCodeLine{00341\ \ \ \ \ \}}
+\DoxyCodeLine{00342\ }
+\DoxyCodeLine{00343\ \ \ \ \ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{struct_msc__interpolation_ab4d2507e98345a869ebb50c00946d2ce}{get\_start\_index\_T}}(\textcolor{keywordtype}{double}\ lT)}
+\DoxyCodeLine{00344\ \ \ \ \ \{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{struct_msc__interpolation_ab6e810b32d0f9fd51c1a96302008ed7a}{get\_start\_index}}(lT,\ \mbox{\hyperlink{struct_msc__interpolation_a00a42fe87b3c2312a7023e5d7a7bc26d}{lTa}},\ \mbox{\hyperlink{struct_msc__interpolation_ae1f1b2a3322fbc06628e7c0581723951}{dlnT}});\ \}}
+\DoxyCodeLine{00345\ }
+\DoxyCodeLine{00346\ \ \ \ \ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{struct_msc__interpolation_abaa1be48084c04adbdd6b154487ff0c7}{get\_start\_index\_R}}(\textcolor{keywordtype}{double}\ lR)}
+\DoxyCodeLine{00347\ \ \ \ \ \{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{struct_msc__interpolation_ab6e810b32d0f9fd51c1a96302008ed7a}{get\_start\_index}}(lR,\ \mbox{\hyperlink{struct_msc__interpolation_a687b807efd1c7b6559f03165a26bf980}{lRa}},\ \mbox{\hyperlink{struct_msc__interpolation_aaf43bd4377f5f39f1466deaaba74cf57}{dlnR}});\ \}}
+\DoxyCodeLine{00348\ }
+\DoxyCodeLine{00349\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{struct_msc__interpolation_ab9d996f98ca048dfdfe01b4b67fa2edb}{do\_interpol}}(\textcolor{keywordtype}{double}\ lgx,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ *lgxa,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ *\mbox{\hyperlink{struct_msc__interpolation_a17fef098afb556ed491756365871d7be}{ya}})}
+\DoxyCodeLine{00350\ \ \ \ \ \{}
+\DoxyCodeLine{00351\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(\mbox{\hyperlink{struct_msc__interpolation_a17fef098afb556ed491756365871d7be}{ya}}[0]*\mbox{\hyperlink{struct_msc__interpolation_a17fef098afb556ed491756365871d7be}{ya}}[1]*\mbox{\hyperlink{struct_msc__interpolation_a17fef098afb556ed491756365871d7be}{ya}}[2]*\mbox{\hyperlink{struct_msc__interpolation_a17fef098afb556ed491756365871d7be}{ya}}[3]==0.0)\ \textcolor{keywordflow}{return}\ 0.0;}
+\DoxyCodeLine{00352\ }
+\DoxyCodeLine{00353\ \ \ \ \ \ \ \ \ \textcolor{comment}{//===========================================================================}}
+\DoxyCodeLine{00354\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ output\ with\ 4\ point\ interpolation}}
+\DoxyCodeLine{00355\ \ \ \ \ \ \ \ \ \textcolor{comment}{//===========================================================================}}
+\DoxyCodeLine{00356\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ D[4],\ a[4],\ DD3=pow(lgxa[1]-\/lgxa[0],\ 3),\ r=0.0;}
+\DoxyCodeLine{00357\ }
+\DoxyCodeLine{00358\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ m=0;\ m<4;\ m++)\ D[m]=lgx-\/lgxa[m];}
+\DoxyCodeLine{00359\ }
+\DoxyCodeLine{00360\ \ \ \ \ \ \ \ \ a[0]=\ D[1]*D[2]*D[3]/(-\/6.0*DD3);}
+\DoxyCodeLine{00361\ \ \ \ \ \ \ \ \ a[1]=\ D[0]*D[2]*D[3]/(\ 2.0*DD3);}
+\DoxyCodeLine{00362\ \ \ \ \ \ \ \ \ a[2]=\ D[0]*D[1]*D[3]/(-\/2.0*DD3);}
+\DoxyCodeLine{00363\ \ \ \ \ \ \ \ \ a[3]=\ D[0]*D[1]*D[2]/(\ 6.0*DD3);}
+\DoxyCodeLine{00364\ }
+\DoxyCodeLine{00365\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ m=0;\ m<4;\ m++)}
+\DoxyCodeLine{00366\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00367\ \ \ \ \ \ \ \ \ \ \ \ \ r+=a[m]*\mbox{\hyperlink{struct_msc__interpolation_a17fef098afb556ed491756365871d7be}{ya}}[m];}
+\DoxyCodeLine{00368\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(std::isinf(\mbox{\hyperlink{struct_msc__interpolation_a17fef098afb556ed491756365871d7be}{ya}}[m])\ ||\ std::isnan(\mbox{\hyperlink{struct_msc__interpolation_a17fef098afb556ed491756365871d7be}{ya}}[m]))}
+\DoxyCodeLine{00369\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00370\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}bad!"{}}\ <<\ \mbox{\hyperlink{struct_msc__interpolation_a17fef098afb556ed491756365871d7be}{ya}}[m]\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ pow(10.0,\ lgx)\ <<\ endl;}
+\DoxyCodeLine{00371\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{routines_8cpp_a20390666867e810306753fc8aa44f9e9}{wait\_f\_r}}();}
+\DoxyCodeLine{00372\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00373\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00374\ }
+\DoxyCodeLine{00375\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ r;}
+\DoxyCodeLine{00376\ \ \ \ \ \}}
+\DoxyCodeLine{00377\ }
+\DoxyCodeLine{00378\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{struct_msc__interpolation_af2fedcd8a81e206f4d100a600bd375cf}{compute\_Msc\_interpol}}(\textcolor{keywordtype}{double}\ Thg,\ \textcolor{keywordtype}{double}\ The,\ \mbox{\hyperlink{struct_solver__data__setup}{Solver\_data\_setup}}\ \&SD)}
+\DoxyCodeLine{00379\ \ \ \ \ \{}
+\DoxyCodeLine{00380\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ lTg=log10(Thg),\ lrho=log10(The/Thg);}
+\DoxyCodeLine{00381\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ iT=\mbox{\hyperlink{struct_msc__interpolation_ab4d2507e98345a869ebb50c00946d2ce}{get\_start\_index\_T}}(lTg);}
+\DoxyCodeLine{00382\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ iR=\mbox{\hyperlink{struct_msc__interpolation_abaa1be48084c04adbdd6b154487ff0c7}{get\_start\_index\_R}}(lrho);}
+\DoxyCodeLine{00383\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ update\_matrix\_done=0;}
+\DoxyCodeLine{00384\ }
+\DoxyCodeLine{00385\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ interpolate\ along\ rho\ direction\ first}}
+\DoxyCodeLine{00386\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ s=0;\ s<\mbox{\hyperlink{struct_msc__interpolation_ad2abe893a7756aa387e7158ace616f8d}{npol}};\ s++)}
+\DoxyCodeLine{00387\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00388\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ T\_index=iT+s;}
+\DoxyCodeLine{00389\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafa21f40778b7db9343a6ca75ec2c41ccce}{T}}=\mbox{\hyperlink{struct_msc__interpolation_a2ddd555285fd0092824cfe560e96af85}{Ta}}[T\_index];}
+\DoxyCodeLine{00390\ }
+\DoxyCodeLine{00391\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ check\ if\ matrix\ entry\ exists\ and\ create\ as\ needed}}
+\DoxyCodeLine{00392\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ p=0;\ p<\mbox{\hyperlink{struct_msc__interpolation_ad2abe893a7756aa387e7158ace616f8d}{npol}};\ p++)}
+\DoxyCodeLine{00393\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00394\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ R\_index=iR+p;}
+\DoxyCodeLine{00395\ }
+\DoxyCodeLine{00396\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(\mbox{\hyperlink{struct_msc__interpolation_a4ab8127c86703a7111366c0f0605c7d3}{Msc\_data}}[T\_index][R\_index].size()==0)}
+\DoxyCodeLine{00397\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00398\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ R=\mbox{\hyperlink{struct_msc__interpolation_a4f0858f6ed0a8a97b7ce38fba800aa32}{Ra}}[R\_index];}
+\DoxyCodeLine{00399\ }
+\DoxyCodeLine{00400\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ compute\_scattering\_matrix\_bin\_averaged\_II(SD.\mbox{\hyperlink{struct_solver__data__setup_a3d7c5315dc69ba8de50d61d7fb425e99}{x}},\ \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafa21f40778b7db9343a6ca75ec2c41ccce}{T}}*R,\ \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafa21f40778b7db9343a6ca75ec2c41ccce}{T}},\ SD.\mbox{\hyperlink{struct_solver__data__setup_a65ab2c19b788cb7542b26d97eefc5905}{Msc}},\ SD.\mbox{\hyperlink{struct_solver__data__setup_add85dba6be6bbc4303277215879a94e8}{KR}},}
+\DoxyCodeLine{00401\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ SD.\mbox{\hyperlink{struct_solver__data__setup_a42ef5177df29cd4c1ed8314e9ca7284b}{kernel}},\ SD.\mbox{\hyperlink{struct_solver__data__setup_a724b4e76ecee95306ffad327a0528efe}{kernel\_eps}},\ 0);}
+\DoxyCodeLine{00402\ }
+\DoxyCodeLine{00403\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_msc__interpolation_a4ab8127c86703a7111366c0f0605c7d3}{Msc\_data}}[T\_index][R\_index]=SD.\mbox{\hyperlink{struct_solver__data__setup_a65ab2c19b788cb7542b26d97eefc5905}{Msc}};}
+\DoxyCodeLine{00404\ }
+\DoxyCodeLine{00405\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(!update\_matrix\_done)}
+\DoxyCodeLine{00406\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}\ compute\_Msc\_interpol\ ::\ updating\ matrices\ at\ Th\_e=\ "{}}\ <<\ \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafa21f40778b7db9343a6ca75ec2c41ccce}{T}}*R}
+\DoxyCodeLine{00407\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\ and\ Th\_g=\ "{}}\ <<\ \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafa21f40778b7db9343a6ca75ec2c41ccce}{T}}}
+\DoxyCodeLine{00408\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}.\ Number\ of\ evaluations\ so\ far:\ "{}}\ <<\ \mbox{\hyperlink{struct_msc__interpolation_a0d008703a403317122701b61890511f7}{ncomputed}}\ <<\ endl;}
+\DoxyCodeLine{00409\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00410\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_msc__interpolation_a0d008703a403317122701b61890511f7}{ncomputed}}++;}
+\DoxyCodeLine{00411\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ update\_matrix\_done=1;}
+\DoxyCodeLine{00412\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00413\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00414\ }
+\DoxyCodeLine{00415\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ interpolate\ across\ rho\ element\ by\ element}}
+\DoxyCodeLine{00416\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ nM=\mbox{\hyperlink{struct_msc__interpolation_a4ab8127c86703a7111366c0f0605c7d3}{Msc\_data}}[iT][iR].size();}
+\DoxyCodeLine{00417\ }
+\DoxyCodeLine{00418\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ create\ memory\ for\ interpolation\ [not\ repeated]}}
+\DoxyCodeLine{00419\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(\mbox{\hyperlink{struct_msc__interpolation_a1bf86c54fb2ff98875c005b21b52bfaf}{MintT}}[s].size()==0)\ \mbox{\hyperlink{struct_msc__interpolation_a1bf86c54fb2ff98875c005b21b52bfaf}{MintT}}[s]=\mbox{\hyperlink{struct_msc__interpolation_a4ab8127c86703a7111366c0f0605c7d3}{Msc\_data}}[iT][iR];}
+\DoxyCodeLine{00420\ }
+\DoxyCodeLine{00421\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ row=0;\ row<nM;\ row++)}
+\DoxyCodeLine{00422\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ col=0;\ col<nM;\ col++)}
+\DoxyCodeLine{00423\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00424\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ p=0;\ p<\mbox{\hyperlink{struct_msc__interpolation_ad2abe893a7756aa387e7158ace616f8d}{npol}};\ p++)}
+\DoxyCodeLine{00425\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00426\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ R\_index=iR+p;}
+\DoxyCodeLine{00427\ }
+\DoxyCodeLine{00428\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_msc__interpolation_a17fef098afb556ed491756365871d7be}{ya}}[p]=\mbox{\hyperlink{struct_msc__interpolation_a4ab8127c86703a7111366c0f0605c7d3}{Msc\_data}}[T\_index][R\_index][row][col];}
+\DoxyCodeLine{00429\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00430\ }
+\DoxyCodeLine{00431\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_msc__interpolation_a1bf86c54fb2ff98875c005b21b52bfaf}{MintT}}[s][row][col]=\mbox{\hyperlink{struct_msc__interpolation_ab9d996f98ca048dfdfe01b4b67fa2edb}{do\_interpol}}(lrho,\ \&\mbox{\hyperlink{struct_msc__interpolation_a687b807efd1c7b6559f03165a26bf980}{lRa}}[iR],\ \&\mbox{\hyperlink{struct_msc__interpolation_a17fef098afb556ed491756365871d7be}{ya}}[0]);}
+\DoxyCodeLine{00432\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00433\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00434\ }
+\DoxyCodeLine{00435\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ interpolate\ across\ Thg\ element\ by\ element}}
+\DoxyCodeLine{00436\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ nM=\mbox{\hyperlink{struct_msc__interpolation_a1bf86c54fb2ff98875c005b21b52bfaf}{MintT}}[0].size();}
+\DoxyCodeLine{00437\ }
+\DoxyCodeLine{00438\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ row=0;\ row<nM;\ row++)}
+\DoxyCodeLine{00439\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ col=0;\ col<nM;\ col++)}
+\DoxyCodeLine{00440\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00441\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ s=0;\ s<\mbox{\hyperlink{struct_msc__interpolation_ad2abe893a7756aa387e7158ace616f8d}{npol}};\ s++)\ \mbox{\hyperlink{struct_msc__interpolation_a17fef098afb556ed491756365871d7be}{ya}}[s]=\mbox{\hyperlink{struct_msc__interpolation_a1bf86c54fb2ff98875c005b21b52bfaf}{MintT}}[s][row][col];}
+\DoxyCodeLine{00442\ }
+\DoxyCodeLine{00443\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ SD.\mbox{\hyperlink{struct_solver__data__setup_a65ab2c19b788cb7542b26d97eefc5905}{Msc}}[row][col]=\mbox{\hyperlink{struct_msc__interpolation_ab9d996f98ca048dfdfe01b4b67fa2edb}{do\_interpol}}(lTg,\ \&\mbox{\hyperlink{struct_msc__interpolation_a00a42fe87b3c2312a7023e5d7a7bc26d}{lTa}}[iT],\ \&\mbox{\hyperlink{struct_msc__interpolation_a17fef098afb556ed491756365871d7be}{ya}}[0]);}
+\DoxyCodeLine{00444\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00445\ }
+\DoxyCodeLine{00446\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00447\ \ \ \ \ \}}
+\DoxyCodeLine{00448\ }
+\DoxyCodeLine{00449\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{struct_msc__interpolation_aae5f8631d3aff6595d27eca144461ca3}{test\_matrix\_moments}}(\textcolor{keywordtype}{double}\ Thg,\ \textcolor{keywordtype}{double}\ The,\ \textcolor{keywordtype}{double}\ xv,\ \mbox{\hyperlink{struct_solver__data__setup}{Solver\_data\_setup}}\ \&SD);}
+\DoxyCodeLine{00450\ \};}
+\DoxyCodeLine{00451\ }
+\DoxyCodeLine{00452\ \mbox{\hyperlink{struct_msc__interpolation}{Msc\_interpolation}}\ \mbox{\hyperlink{define___p_d_e___c_spack_8cpp_acff4966aa0011d60202b3aefccc3628e}{Msc\_Int}};}
+\DoxyCodeLine{00453\ }
+\DoxyCodeLine{00454\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00455\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{struct_msc__interpolation_aae5f8631d3aff6595d27eca144461ca3}{Msc\_interpolation::test\_matrix\_moments}}(\textcolor{keywordtype}{double}\ Thg,\ \textcolor{keywordtype}{double}\ The,\ \textcolor{keywordtype}{double}\ xv,\ \mbox{\hyperlink{struct_solver__data__setup}{Solver\_data\_setup}}\ \&SD)}
+\DoxyCodeLine{00456\ \{}
+\DoxyCodeLine{00457\ \ \ \ \ \textcolor{comment}{//compute\_Msc\_interpol(Thg,\ The,\ SD);}}
+\DoxyCodeLine{00458\ \ \ \ \ compute\_scattering\_matrix\_bin\_averaged\_II(SD.\mbox{\hyperlink{struct_solver__data__setup_a3d7c5315dc69ba8de50d61d7fb425e99}{x}},\ The,\ Thg,\ SD.\mbox{\hyperlink{struct_solver__data__setup_a65ab2c19b788cb7542b26d97eefc5905}{Msc}},\ SD.\mbox{\hyperlink{struct_solver__data__setup_add85dba6be6bbc4303277215879a94e8}{KR}},\ SD.\mbox{\hyperlink{struct_solver__data__setup_a42ef5177df29cd4c1ed8314e9ca7284b}{kernel}},\ SD.\mbox{\hyperlink{struct_solver__data__setup_a724b4e76ecee95306ffad327a0528efe}{kernel\_eps}},\ 0);}
+\DoxyCodeLine{00459\ }
+\DoxyCodeLine{00460\ \ \ \ \ \textcolor{keywordtype}{long}\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ js=0;}
+\DoxyCodeLine{00461\ \ \ \ \ \textcolor{keywordtype}{int}\ np=SD.\mbox{\hyperlink{struct_solver__data__setup_a3d7c5315dc69ba8de50d61d7fb425e99}{x}}.size();}
+\DoxyCodeLine{00462\ \ \ \ \ \mbox{\hyperlink{routines_8cpp_a2a1944337f84087f974e5f92c38d6680}{locate\_JC}}(\&SD.\mbox{\hyperlink{struct_solver__data__setup_a3d7c5315dc69ba8de50d61d7fb425e99}{x}}[0],\ np,\ xv,\ \&js);}
+\DoxyCodeLine{00463\ }
+\DoxyCodeLine{00464\ \ \ \ \ \textcolor{comment}{//\ compute\ moments\ numerically\ and\ from\ the\ matrix}}
+\DoxyCodeLine{00465\ \ \ \ \ vector<double>\ Mexact(3,\ 0.0),\ MexactII(3,\ 0.0),\ M\_Msc(3,\ 0.0),\ M\_K(3,\ 0.0);}
+\DoxyCodeLine{00466\ \ \ \ \ \textcolor{keywordtype}{double}\ omega0=SD.\mbox{\hyperlink{struct_solver__data__setup_a3d7c5315dc69ba8de50d61d7fb425e99}{x}}[js]*Thg;}
+\DoxyCodeLine{00467\ }
+\DoxyCodeLine{00468\ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ m=0;\ m<3;\ m++)}
+\DoxyCodeLine{00469\ \ \ \ \ \{}
+\DoxyCodeLine{00470\ \ \ \ \ \ \ \ \ Mexact\ \ [m]=moment\_2D\_Int\_therm\_all\_II(omega0,\ m,\ The,\ \textcolor{stringliteral}{"{}exact"{}});}
+\DoxyCodeLine{00471\ \ \ \ \ \ \ \ \ \textcolor{comment}{//Mexact\ \ [m]=moment\_2D\_Int\_therm\_all(omega0,\ m,\ The,\ "{}exact"{});}}
+\DoxyCodeLine{00472\ \ \ \ \ \ \ \ \ MexactII[m]=moment\_Int\_therm(omega0,\ m,\ The);}
+\DoxyCodeLine{00473\ }
+\DoxyCodeLine{00474\ \ \ \ \ \ \ \ \ M\_Msc[m]=0.0;}
+\DoxyCodeLine{00475\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ i=0;\ i<np;\ i++)\ M\_Msc[m]+=pow(SD.\mbox{\hyperlink{struct_solver__data__setup_a3d7c5315dc69ba8de50d61d7fb425e99}{x}}[i]/SD.\mbox{\hyperlink{struct_solver__data__setup_a3d7c5315dc69ba8de50d61d7fb425e99}{x}}[js]-\/1.0,\ m)*SD.\mbox{\hyperlink{struct_solver__data__setup_a65ab2c19b788cb7542b26d97eefc5905}{Msc}}[js][i];}
+\DoxyCodeLine{00476\ }
+\DoxyCodeLine{00477\ \textcolor{comment}{//\ \ \ \ \ \ \ \ //\ direct\ kernel\ sum}}
+\DoxyCodeLine{00478\ \textcolor{comment}{//\ \ \ \ \ \ \ \ double\ omin=max(SD.x[0]\ \ \ \ *Thg,\ SD.KR[js].Get\_omega\_min());}}
+\DoxyCodeLine{00479\ \textcolor{comment}{//\ \ \ \ \ \ \ \ double\ omax=max(SD.x.back()*Thg,\ SD.KR[js].Get\_omega\_max());}}
+\DoxyCodeLine{00480\ \textcolor{comment}{//\ \ \ \ \ \ \ \ double\ om0=SD.KR[js].Get\_omega0();}}
+\DoxyCodeLine{00481\ \textcolor{comment}{//\ \ \ \ \ \ \ \ double\ no=200;}}
+\DoxyCodeLine{00482\ \textcolor{comment}{//\ \ \ \ \ \ \ \ vector<double>\ om;}}
+\DoxyCodeLine{00483\ \textcolor{comment}{//\ \ \ \ \ \ \ \ init\_xarr(omin,\ omax,\ om,\ no,\ 1,\ 0);}}
+\DoxyCodeLine{00484\ \textcolor{comment}{//}}
+\DoxyCodeLine{00485\ \textcolor{comment}{//\ \ \ \ \ \ \ \ M\_K[m]=pow(om[0]/om0-\/1.0,\ m)*SD.KR[js].Kernel(om[0])*(om[1]-\/om[0]);}}
+\DoxyCodeLine{00486\ \textcolor{comment}{//\ \ \ \ \ \ \ \ for(int\ i=1;\ i<no-\/1;\ i++)\ M\_K[m]+=pow(om[i]/om0-\/1.0,\ m)*SD.KR[js].Kernel(om[i])*(om[i+1]-\/om[i-\/1])/2.0;}}
+\DoxyCodeLine{00487\ \textcolor{comment}{//\ \ \ \ \ \ \ \ M\_K[m]+=pow(om.back()/om0-\/1.0,\ m)*SD.KR[js].Kernel(om.back())*(om.back()-\/om[no-\/2]);}}
+\DoxyCodeLine{00488\ }
+\DoxyCodeLine{00489\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ direct\ kernel\ sum\ using\ given\ grid}}
+\DoxyCodeLine{00490\ \ \ \ \ \ \ \ \ M\_K[m]=pow(SD.\mbox{\hyperlink{struct_solver__data__setup_a3d7c5315dc69ba8de50d61d7fb425e99}{x}}[0]/SD.\mbox{\hyperlink{struct_solver__data__setup_a3d7c5315dc69ba8de50d61d7fb425e99}{x}}[js]-\/1.0,\ m)*SD.\mbox{\hyperlink{struct_solver__data__setup_add85dba6be6bbc4303277215879a94e8}{KR}}[js].Kernel(SD.\mbox{\hyperlink{struct_solver__data__setup_a3d7c5315dc69ba8de50d61d7fb425e99}{x}}[0]*Thg)*(SD.\mbox{\hyperlink{struct_solver__data__setup_a3d7c5315dc69ba8de50d61d7fb425e99}{x}}[1]-\/SD.\mbox{\hyperlink{struct_solver__data__setup_a3d7c5315dc69ba8de50d61d7fb425e99}{x}}[0]);}
+\DoxyCodeLine{00491\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ i=1;\ i<np-\/1;\ i++)}
+\DoxyCodeLine{00492\ \ \ \ \ \ \ \ \ \ \ \ \ M\_K[m]+=pow(SD.\mbox{\hyperlink{struct_solver__data__setup_a3d7c5315dc69ba8de50d61d7fb425e99}{x}}[i]/SD.\mbox{\hyperlink{struct_solver__data__setup_a3d7c5315dc69ba8de50d61d7fb425e99}{x}}[js]-\/1.0,\ m)*SD.\mbox{\hyperlink{struct_solver__data__setup_add85dba6be6bbc4303277215879a94e8}{KR}}[js].Kernel(SD.\mbox{\hyperlink{struct_solver__data__setup_a3d7c5315dc69ba8de50d61d7fb425e99}{x}}[i]*Thg)*(SD.\mbox{\hyperlink{struct_solver__data__setup_a3d7c5315dc69ba8de50d61d7fb425e99}{x}}[i+1]-\/SD.\mbox{\hyperlink{struct_solver__data__setup_a3d7c5315dc69ba8de50d61d7fb425e99}{x}}[i-\/1])/2.0;}
+\DoxyCodeLine{00493\ \ \ \ \ \ \ \ \ M\_K[m]+=pow(SD.\mbox{\hyperlink{struct_solver__data__setup_a3d7c5315dc69ba8de50d61d7fb425e99}{x}}.back()/SD.\mbox{\hyperlink{struct_solver__data__setup_a3d7c5315dc69ba8de50d61d7fb425e99}{x}}[js]-\/1.0,\ m)*SD.\mbox{\hyperlink{struct_solver__data__setup_add85dba6be6bbc4303277215879a94e8}{KR}}[js].Kernel(SD.\mbox{\hyperlink{struct_solver__data__setup_a3d7c5315dc69ba8de50d61d7fb425e99}{x}}.back()*Thg)*(SD.\mbox{\hyperlink{struct_solver__data__setup_a3d7c5315dc69ba8de50d61d7fb425e99}{x}}.back()-\/SD.\mbox{\hyperlink{struct_solver__data__setup_a3d7c5315dc69ba8de50d61d7fb425e99}{x}}[np-\/2]);}
+\DoxyCodeLine{00494\ \ \ \ \ \ \ \ \ M\_K[m]*=Thg;}
+\DoxyCodeLine{00495\ \ \ \ \ \}}
+\DoxyCodeLine{00496\ }
+\DoxyCodeLine{00497\ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}omega0\ =\ "{}}\ <<\ omega0\ <<\ \textcolor{stringliteral}{"{}\ (m=0)\ "{}}\ <<\ Mexact[0]\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ MexactII[0]}
+\DoxyCodeLine{00498\ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ M\_Msc[0]\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ M\_K[0]\ <<\ endl;}
+\DoxyCodeLine{00499\ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}omega0\ =\ "{}}\ <<\ omega0\ <<\ \textcolor{stringliteral}{"{}\ (m=1)\ "{}}\ <<\ Mexact[1]\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ MexactII[1]}
+\DoxyCodeLine{00500\ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ M\_Msc[1]\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ M\_K[1]\ <<\ endl;}
+\DoxyCodeLine{00501\ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}omega0\ =\ "{}}\ <<\ omega0\ <<\ \textcolor{stringliteral}{"{}\ (m=2)\ "{}}\ <<\ Mexact[2]\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ MexactII[2]}
+\DoxyCodeLine{00502\ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ M\_Msc[2]\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ M\_K[2]\ <<\ endl;}
+\DoxyCodeLine{00503\ \ \ \ \ cout\ <<\ endl;}
+\DoxyCodeLine{00504\ }
+\DoxyCodeLine{00505\ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00506\ \}}
+\DoxyCodeLine{00507\ }
+\DoxyCodeLine{00508\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00509\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{define___p_d_e___c_spack_8cpp_a489e5a5fb54c728c612f488f55133c8e}{output\_Msc}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{struct_solver__data__setup}{Solver\_data\_setup}}\ \&SD)}
+\DoxyCodeLine{00510\ \{}
+\DoxyCodeLine{00511\ \ \ \ \ ofstream\ ofile(\textcolor{stringliteral}{"{}./matrix\_sc\_0.01.dat"{}});}
+\DoxyCodeLine{00512\ \ \ \ \ ofile.precision(16);}
+\DoxyCodeLine{00513\ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ i=0;\ i<(int)SD.\mbox{\hyperlink{struct_solver__data__setup_a65ab2c19b788cb7542b26d97eefc5905}{Msc}}.size();\ i++)}
+\DoxyCodeLine{00514\ \ \ \ \ \{}
+\DoxyCodeLine{00515\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ j=0;\ j<(int)SD.\mbox{\hyperlink{struct_solver__data__setup_a65ab2c19b788cb7542b26d97eefc5905}{Msc}}.size();\ j++)}
+\DoxyCodeLine{00516\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00517\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//ofile\ <<\ (SD.Msc[i][j]!=0.0\ ?\ log(fabs(SD.Msc[i][j]))\ :\ 0.0)\ <<\ "{}\ "{};}}
+\DoxyCodeLine{00518\ \ \ \ \ \ \ \ \ \ \ \ \ ofile\ <<\ SD.\mbox{\hyperlink{struct_solver__data__setup_a65ab2c19b788cb7542b26d97eefc5905}{Msc}}[i][j]\ <<\ \textcolor{stringliteral}{"{}\ "{}};}
+\DoxyCodeLine{00519\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00520\ }
+\DoxyCodeLine{00521\ \ \ \ \ \ \ \ \ ofile\ <<\ endl;}
+\DoxyCodeLine{00522\ \ \ \ \ \}}
+\DoxyCodeLine{00523\ \ \ \ \ ofile.close();}
+\DoxyCodeLine{00524\ \ \ \ \ exit(1);}
+\DoxyCodeLine{00525\ \}}
+\DoxyCodeLine{00526\ }
+\DoxyCodeLine{00527\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00528\ \textcolor{comment}{//}}
+\DoxyCodeLine{00529\ \textcolor{comment}{//\ non-\/linear\ versions\ of\ the\ setup}}
+\DoxyCodeLine{00530\ \textcolor{comment}{//}}
+\DoxyCodeLine{00531\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00532\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{define___p_d_e___c_spack_8cpp_ad280ace70e7ec4c177a5aa82bb28650d}{fcn\_jac\_electron\_scattering\_CSpack\_full}}(\textcolor{keywordtype}{double}\ z,}
+\DoxyCodeLine{00533\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structvars___p_d_e__def}{vars\_PDE\_def}}\ \&DEF,}
+\DoxyCodeLine{00534\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_solver__data__setup}{Solver\_data\_setup}}\ \&SD,}
+\DoxyCodeLine{00535\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ *f,\ \textcolor{keywordtype}{int}\ col)}
+\DoxyCodeLine{00536\ \{}
+\DoxyCodeLine{00537\ \ \ \ \ \textcolor{keywordtype}{int}\ npx=SD.\mbox{\hyperlink{struct_solver__data__setup_abe757f75c4c73de0e916f08177ca2a4e}{npx}},\ ind\_Te=npx,\ ind\_Xi=npx+1;}
+\DoxyCodeLine{00538\ \ \ \ \ \textcolor{keywordtype}{double}\ The=DEF.\mbox{\hyperlink{structvars___p_d_e__def_a79c20497f7a0460ec85cd12c5c9109e4}{Th\_e}},\ Thg=DEF.\mbox{\hyperlink{structvars___p_d_e__def_a1052bfb78ccbdc9bed6209e7a082983f}{Th\_g}},\ dtau\_dz=DEF.\mbox{\hyperlink{structvars___p_d_e__def_a2cced95aeb1b05222f0f98af63c371ba}{dtau\_C\_dz}},\ dyg\_dz=Thg*dtau\_dz;}
+\DoxyCodeLine{00539\ }
+\DoxyCodeLine{00540\ \textcolor{comment}{//\ \ \ \ Msc\_Int.test\_matrix\_moments(0.001,\ 0.02,\ 10.0,\ SD);}}
+\DoxyCodeLine{00541\ \textcolor{comment}{//\ \ \ \ Msc\_Int.test\_matrix\_moments(0.001,\ 0.02,\ 100.0,\ SD);}}
+\DoxyCodeLine{00542\ \textcolor{comment}{//\ \ \ \ Msc\_Int.test\_matrix\_moments(0.001,\ 0.02,\ 200.0,\ SD);}}
+\DoxyCodeLine{00543\ \textcolor{comment}{//\ \ \ \ exit(0);}}
+\DoxyCodeLine{00544\ }
+\DoxyCodeLine{00545\ \textcolor{comment}{//\ \ \ \ Thg=The=0.01;}}
+\DoxyCodeLine{00546\ }
+\DoxyCodeLine{00547\ \ \ \ \ \textcolor{comment}{//===================================================================================}}
+\DoxyCodeLine{00548\ \ \ \ \ \textcolor{comment}{//\ check\ if\ the\ scattering\ matrix\ needs\ updating}}
+\DoxyCodeLine{00549\ \ \ \ \ \textcolor{comment}{//===================================================================================}}
+\DoxyCodeLine{00550\ \ \ \ \ \textcolor{keywordflow}{if}(SD.\mbox{\hyperlink{struct_solver__data__setup_a42ef5177df29cd4c1ed8314e9ca7284b}{kernel}}==\textcolor{stringliteral}{"{}exact-\/Msc"{}})}
+\DoxyCodeLine{00551\ \ \ \ \ \{}
+\DoxyCodeLine{00552\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(SD.\mbox{\hyperlink{struct_solver__data__setup_a67ae58dba702fc4ac561f1957e567a70}{Th\_old}}!=The\ ||\ SD.\mbox{\hyperlink{struct_solver__data__setup_aec939079e9d3017083030324622e90ea}{Thg\_old}}!=Thg)}
+\DoxyCodeLine{00553\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00554\ \ \ \ \ \ \ \ \ \ \ \ \ SD.\mbox{\hyperlink{struct_solver__data__setup_a67ae58dba702fc4ac561f1957e567a70}{Th\_old}}=The;\ SD.\mbox{\hyperlink{struct_solver__data__setup_aec939079e9d3017083030324622e90ea}{Thg\_old}}=Thg;}
+\DoxyCodeLine{00555\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//SD.Msc\_The.Get\_Msc(Thg,\ SD.Msc);}}
+\DoxyCodeLine{00556\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{define___p_d_e___c_spack_8cpp_acff4966aa0011d60202b3aefccc3628e}{Msc\_Int}}.\mbox{\hyperlink{struct_msc__interpolation_af2fedcd8a81e206f4d100a600bd375cf}{compute\_Msc\_interpol}}(Thg,\ The,\ SD);}
+\DoxyCodeLine{00557\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//cout\ <<\ Msc\_Int.ncomputed\ <<\ endl;}}
+\DoxyCodeLine{00558\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00559\ \ \ \ \ \}}
+\DoxyCodeLine{00560\ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}(fabs(SD.\mbox{\hyperlink{struct_solver__data__setup_a67ae58dba702fc4ac561f1957e567a70}{Th\_old}}/The-\/1.0)>\mbox{\hyperlink{define___p_d_e___c_spack_8cpp_a8aaac351d320142d9c196dbdc6599c0d}{CSpack\_Thg\_thresh}})}
+\DoxyCodeLine{00561\ \ \ \ \ \{}
+\DoxyCodeLine{00562\ \ \ \ \ \ \ \ \ SD.\mbox{\hyperlink{struct_solver__data__setup_a67ae58dba702fc4ac561f1957e567a70}{Th\_old}}=The;}
+\DoxyCodeLine{00563\ \ \ \ \ \ \ \ \ \textcolor{comment}{//compute\_scattering\_matrix(SD.x,\ Thg,\ DEF.Int\_w,\ SD.Msc,\ SD.kernel,\ SD.kernel\_eps);}}
+\DoxyCodeLine{00564\ \ \ \ \ \ \ \ \ \textcolor{comment}{//compute\_scattering\_matrix(SD.x,\ Thg,\ DEF.Int\_w,\ 20,\ SD.Msc,\ SD.KR,\ SD.kernel\_eps,\ 0);}}
+\DoxyCodeLine{00565\ \ \ \ \ \ \ \ \ \textcolor{comment}{//compute\_scattering\_matrix\_bin\_averaged(SD.x,\ Thg,\ SD.Msc,\ SD.kernel,\ SD.kernel\_eps,\ 0);}}
+\DoxyCodeLine{00566\ \ \ \ \ \ \ \ \ compute\_scattering\_matrix\_bin\_averaged\_II(SD.\mbox{\hyperlink{struct_solver__data__setup_a3d7c5315dc69ba8de50d61d7fb425e99}{x}},\ The,\ Thg,\ SD.\mbox{\hyperlink{struct_solver__data__setup_a65ab2c19b788cb7542b26d97eefc5905}{Msc}},\ SD.\mbox{\hyperlink{struct_solver__data__setup_add85dba6be6bbc4303277215879a94e8}{KR}},\ SD.\mbox{\hyperlink{struct_solver__data__setup_a42ef5177df29cd4c1ed8314e9ca7284b}{kernel}},\ SD.\mbox{\hyperlink{struct_solver__data__setup_a724b4e76ecee95306ffad327a0528efe}{kernel\_eps}},\ 0);}
+\DoxyCodeLine{00567\ \ \ \ \ \}}
+\DoxyCodeLine{00568\ }
+\DoxyCodeLine{00569\ \textcolor{comment}{//\ \ \ \ output\_Msc(SD);}}
+\DoxyCodeLine{00570\ }
+\DoxyCodeLine{00571\ \ \ \ \ \textcolor{comment}{//===================================================================================}}
+\DoxyCodeLine{00572\ \ \ \ \ \textcolor{comment}{//\ evaluate\ right\ hand\ side\ of\ ODE\ +\ OAE\ system}}
+\DoxyCodeLine{00573\ \ \ \ \ \textcolor{comment}{//===================================================================================}}
+\DoxyCodeLine{00574\ \ \ \ \ \textcolor{keywordflow}{if}(col<0)\ \textcolor{comment}{//\ return\ f(z,\ y)}}
+\DoxyCodeLine{00575\ \ \ \ \ \{}
+\DoxyCodeLine{00576\ \textcolor{preprocessor}{\#ifdef\ OPENMP\_ACTIVATED}}
+\DoxyCodeLine{00577\ \textcolor{preprocessor}{\#pragma\ omp\ parallel\ for\ default(shared)\ schedule(dynamic)}}
+\DoxyCodeLine{00578\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00579\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ i=0;\ i<npx;\ i++)}
+\DoxyCodeLine{00580\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00581\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ j=0;\ j<npx;\ j++)}
+\DoxyCodeLine{00582\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00583\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(SD.\mbox{\hyperlink{struct_solver__data__setup_a65ab2c19b788cb7542b26d97eefc5905}{Msc}}[i][j]!=0.0)}
+\DoxyCodeLine{00584\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00585\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ F1=SD.\mbox{\hyperlink{struct_solver__data__setup_a253a1443234216d60783f74a1e1569d3}{expf}}[j][i]*(SD.\mbox{\hyperlink{struct_solver__data__setup_ab9285531521b1fd67d68be7e517c0333}{fstim}}[j][i]+DEF.\mbox{\hyperlink{struct_solution___data_a487139f1d14717a4183ee134ebbfba0d}{Dnx}}[i])*DEF.\mbox{\hyperlink{struct_solution___data_a487139f1d14717a4183ee134ebbfba0d}{Dnx}}[j]}
+\DoxyCodeLine{00586\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ -\/(SD.\mbox{\hyperlink{struct_solver__data__setup_ab9285531521b1fd67d68be7e517c0333}{fstim}}[i][j]+DEF.\mbox{\hyperlink{struct_solution___data_a487139f1d14717a4183ee134ebbfba0d}{Dnx}}[j])*DEF.\mbox{\hyperlink{struct_solution___data_a487139f1d14717a4183ee134ebbfba0d}{Dnx}}[i];}
+\DoxyCodeLine{00587\ }
+\DoxyCodeLine{00588\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ expDxDphim1=-\/\mbox{\hyperlink{routines_8cpp_aeb9636fe864fdee8b3f6a6b0cb22d751}{one\_minus\_exp\_mx}}((DEF.\mbox{\hyperlink{struct_solution___data_adf8327abeaff78d8a735ba26796cfbd6}{x}}[j]-\/DEF.\mbox{\hyperlink{struct_solution___data_adf8327abeaff78d8a735ba26796cfbd6}{x}}[i])*DEF.\mbox{\hyperlink{struct_solution___data_a02c2a11741d60a2d337b1dd4a14af3ab}{Drho}}/DEF.\mbox{\hyperlink{structvars___p_d_e__def_afd05e8ed211ead7806dc99e01dfa56d0}{rho}});}
+\DoxyCodeLine{00589\ }
+\DoxyCodeLine{00590\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ F2=expDxDphim1*(SD.\mbox{\hyperlink{struct_solver__data__setup_ab9285531521b1fd67d68be7e517c0333}{fstim}}[i][j]*SD.\mbox{\hyperlink{struct_solver__data__setup_ab50f8fe046cbb11cfbf0718af3fd7768}{G}}[i]/DEF.\mbox{\hyperlink{struct_solution___data_adf8327abeaff78d8a735ba26796cfbd6}{x}}[i]}
+\DoxyCodeLine{00591\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ +SD.\mbox{\hyperlink{struct_solver__data__setup_a253a1443234216d60783f74a1e1569d3}{expf}}\ [j][i]*(\ DEF.\mbox{\hyperlink{struct_solution___data_a487139f1d14717a4183ee134ebbfba0d}{Dnx}}[j]}
+\DoxyCodeLine{00592\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ +\ SD.\mbox{\hyperlink{struct_solver__data__setup_ae1dc5a7101548d1ad8aa3cde643de500}{npl}}[i]*DEF.\mbox{\hyperlink{struct_solution___data_a487139f1d14717a4183ee134ebbfba0d}{Dnx}}[j]}
+\DoxyCodeLine{00593\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ +\ SD.\mbox{\hyperlink{struct_solver__data__setup_ae1dc5a7101548d1ad8aa3cde643de500}{npl}}[j]*DEF.\mbox{\hyperlink{struct_solution___data_a487139f1d14717a4183ee134ebbfba0d}{Dnx}}[i]}
+\DoxyCodeLine{00594\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ +DEF.\mbox{\hyperlink{struct_solution___data_a487139f1d14717a4183ee134ebbfba0d}{Dnx}}[i]*DEF.\mbox{\hyperlink{struct_solution___data_a487139f1d14717a4183ee134ebbfba0d}{Dnx}}[j]\ )}
+\DoxyCodeLine{00595\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ );}
+\DoxyCodeLine{00596\ }
+\DoxyCodeLine{00597\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ f[i]+=SD.\mbox{\hyperlink{struct_solver__data__setup_a65ab2c19b788cb7542b26d97eefc5905}{Msc}}[i][j]*(F1+F2);}
+\DoxyCodeLine{00598\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00599\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00600\ }
+\DoxyCodeLine{00601\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ transform\ to\ computational\ variable}}
+\DoxyCodeLine{00602\ \ \ \ \ \ \ \ \ \ \ \ \ f[i]*=dtau\_dz;}
+\DoxyCodeLine{00603\ \ \ \ \ \ \ \ \ \ \ \ \ SD.\mbox{\hyperlink{struct_solver__data__setup_ade6907f2b9bfe22fb571bc51943b60f5}{fsc}}[i]=f[i];\ \textcolor{comment}{//\ save\ Compton\ terms\ to\ evaluate\ dfe/dXi\ below}}
+\DoxyCodeLine{00604\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00605\ \textcolor{preprocessor}{\#ifdef\ OPENMP\_ACTIVATED}}
+\DoxyCodeLine{00606\ \textcolor{preprocessor}{\#pragma\ omp\ barrier}}
+\DoxyCodeLine{00607\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00608\ }
+\DoxyCodeLine{00609\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ temperature\ equation\ [do\ in\ serial!]}}
+\DoxyCodeLine{00610\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ i=0;\ i<npx;\ i++)}
+\DoxyCodeLine{00611\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00612\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(z>=SD.\mbox{\hyperlink{struct_solver__data__setup_ad945ee9bb3f17f1f8031a6c0633fbf8a}{znonrel}})\ f[ind\_Te]+=DEF.\mbox{\hyperlink{structvars___p_d_e__def_ad84ed6bfd103bff57055044db9591fb9}{Int\_wx3}}[i]*f[i];}
+\DoxyCodeLine{00613\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ non-\/relativistic\ limit\ of\ temperature\ equation}}
+\DoxyCodeLine{00614\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00615\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00616\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ dum=DEF.\mbox{\hyperlink{struct_solution___data_a02c2a11741d60a2d337b1dd4a14af3ab}{Drho}}*(4.0*DEF.\mbox{\hyperlink{struct_solution___data_a487139f1d14717a4183ee134ebbfba0d}{Dnx}}[i]+SD.\mbox{\hyperlink{struct_solver__data__setup_ab50f8fe046cbb11cfbf0718af3fd7768}{G}}[i])-\/SD.\mbox{\hyperlink{struct_solver__data__setup_a83af48a5d1270242a4ea4227a9ee2e40}{Y}}[i]*DEF.\mbox{\hyperlink{struct_solution___data_a487139f1d14717a4183ee134ebbfba0d}{Dnx}}[i];}
+\DoxyCodeLine{00617\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ add\ non-\/linear\ term}}
+\DoxyCodeLine{00618\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ dum+=-\/DEF.\mbox{\hyperlink{struct_solution___data_adf8327abeaff78d8a735ba26796cfbd6}{x}}[i]*DEF.\mbox{\hyperlink{struct_solution___data_a487139f1d14717a4183ee134ebbfba0d}{Dnx}}[i]*DEF.\mbox{\hyperlink{struct_solution___data_a487139f1d14717a4183ee134ebbfba0d}{Dnx}}[i];}
+\DoxyCodeLine{00619\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ add\ to\ temperature\ equation\ integral}}
+\DoxyCodeLine{00620\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ f[ind\_Te]+=dyg\_dz*DEF.\mbox{\hyperlink{structvars___p_d_e__def_ad84ed6bfd103bff57055044db9591fb9}{Int\_wx3}}[i]*dum;}
+\DoxyCodeLine{00621\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00622\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00623\ }
+\DoxyCodeLine{00624\ \ \ \ \ \ \ \ \ SD.\mbox{\hyperlink{struct_solver__data__setup_ab0fe6c8b8269639c2840cc1a9098f851}{fe}}=f[ind\_Te];\ \textcolor{comment}{//\ save\ Compton\ term\ to\ evaluate\ dfe/dXi\ below}}
+\DoxyCodeLine{00625\ \ \ \ \ \}}
+\DoxyCodeLine{00626\ \ \ \ \ \textcolor{comment}{//===================================================================================}}
+\DoxyCodeLine{00627\ \ \ \ \ \textcolor{comment}{//\ evaluate\ derivatives\ with\ respect\ to\ y\_col}}
+\DoxyCodeLine{00628\ \ \ \ \ \textcolor{comment}{//\ i==row\ and\ j==col}}
+\DoxyCodeLine{00629\ \ \ \ \ \textcolor{comment}{//===================================================================================}}
+\DoxyCodeLine{00630\ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}(0<=col\ \&\&\ col<npx)}
+\DoxyCodeLine{00631\ \ \ \ \ \{}
+\DoxyCodeLine{00632\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ row=0;\ row<npx;\ row++)}
+\DoxyCodeLine{00633\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00634\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(SD.\mbox{\hyperlink{struct_solver__data__setup_a65ab2c19b788cb7542b26d97eefc5905}{Msc}}[row][col]!=0.0)}
+\DoxyCodeLine{00635\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00636\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ F1=SD.\mbox{\hyperlink{struct_solver__data__setup_a253a1443234216d60783f74a1e1569d3}{expf}}[col][row]*SD.\mbox{\hyperlink{struct_solver__data__setup_ab9285531521b1fd67d68be7e517c0333}{fstim}}[col][row]-\/DEF.\mbox{\hyperlink{struct_solution___data_a487139f1d14717a4183ee134ebbfba0d}{Dnx}}[row]*\mbox{\hyperlink{routines_8cpp_aeb9636fe864fdee8b3f6a6b0cb22d751}{one\_minus\_exp\_mx}}(DEF.\mbox{\hyperlink{struct_solution___data_adf8327abeaff78d8a735ba26796cfbd6}{x}}[row]-\/DEF.\mbox{\hyperlink{struct_solution___data_adf8327abeaff78d8a735ba26796cfbd6}{x}}[col]);}
+\DoxyCodeLine{00637\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ expDxDphim1=-\/\mbox{\hyperlink{routines_8cpp_aeb9636fe864fdee8b3f6a6b0cb22d751}{one\_minus\_exp\_mx}}((DEF.\mbox{\hyperlink{struct_solution___data_adf8327abeaff78d8a735ba26796cfbd6}{x}}[col]-\/DEF.\mbox{\hyperlink{struct_solution___data_adf8327abeaff78d8a735ba26796cfbd6}{x}}[row])*DEF.\mbox{\hyperlink{struct_solution___data_a02c2a11741d60a2d337b1dd4a14af3ab}{Drho}}/DEF.\mbox{\hyperlink{structvars___p_d_e__def_afd05e8ed211ead7806dc99e01dfa56d0}{rho}});}
+\DoxyCodeLine{00638\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ F2=expDxDphim1*SD.\mbox{\hyperlink{struct_solver__data__setup_a253a1443234216d60783f74a1e1569d3}{expf}}[col][row]*(1.0+SD.\mbox{\hyperlink{struct_solver__data__setup_ae1dc5a7101548d1ad8aa3cde643de500}{npl}}[row]+DEF.\mbox{\hyperlink{struct_solution___data_a487139f1d14717a4183ee134ebbfba0d}{Dnx}}[row]);}
+\DoxyCodeLine{00639\ }
+\DoxyCodeLine{00640\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ f[row]=SD.\mbox{\hyperlink{struct_solver__data__setup_a65ab2c19b788cb7542b26d97eefc5905}{Msc}}[row][col]*(F1+F2);}
+\DoxyCodeLine{00641\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00642\ }
+\DoxyCodeLine{00643\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ f[row]=0.0;}
+\DoxyCodeLine{00644\ }
+\DoxyCodeLine{00645\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ add\ elements\ to\ diagonal}}
+\DoxyCodeLine{00646\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(row==col)}
+\DoxyCodeLine{00647\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00648\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ dum=0.0;}
+\DoxyCodeLine{00649\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ k=0;\ k<npx;\ k++)}
+\DoxyCodeLine{00650\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00651\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(SD.\mbox{\hyperlink{struct_solver__data__setup_a65ab2c19b788cb7542b26d97eefc5905}{Msc}}[row][k]!=0.0)}
+\DoxyCodeLine{00652\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00653\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ F1=-\/(SD.\mbox{\hyperlink{struct_solver__data__setup_ab9285531521b1fd67d68be7e517c0333}{fstim}}[row][k]+DEF.\mbox{\hyperlink{struct_solution___data_a487139f1d14717a4183ee134ebbfba0d}{Dnx}}[k]*\mbox{\hyperlink{routines_8cpp_aeb9636fe864fdee8b3f6a6b0cb22d751}{one\_minus\_exp\_mx}}(DEF.\mbox{\hyperlink{struct_solution___data_adf8327abeaff78d8a735ba26796cfbd6}{x}}[row]-\/DEF.\mbox{\hyperlink{struct_solution___data_adf8327abeaff78d8a735ba26796cfbd6}{x}}[k]));}
+\DoxyCodeLine{00654\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ expDxDphim1=-\/\mbox{\hyperlink{routines_8cpp_aeb9636fe864fdee8b3f6a6b0cb22d751}{one\_minus\_exp\_mx}}((DEF.\mbox{\hyperlink{struct_solution___data_adf8327abeaff78d8a735ba26796cfbd6}{x}}[k]-\/DEF.\mbox{\hyperlink{struct_solution___data_adf8327abeaff78d8a735ba26796cfbd6}{x}}[row])*DEF.\mbox{\hyperlink{struct_solution___data_a02c2a11741d60a2d337b1dd4a14af3ab}{Drho}}/DEF.\mbox{\hyperlink{structvars___p_d_e__def_afd05e8ed211ead7806dc99e01dfa56d0}{rho}});}
+\DoxyCodeLine{00655\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ F2=expDxDphim1*SD.\mbox{\hyperlink{struct_solver__data__setup_a253a1443234216d60783f74a1e1569d3}{expf}}[k][row]*(SD.\mbox{\hyperlink{struct_solver__data__setup_ae1dc5a7101548d1ad8aa3cde643de500}{npl}}[k]+DEF.\mbox{\hyperlink{struct_solution___data_a487139f1d14717a4183ee134ebbfba0d}{Dnx}}[k]);}
+\DoxyCodeLine{00656\ }
+\DoxyCodeLine{00657\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ dum+=SD.\mbox{\hyperlink{struct_solver__data__setup_a65ab2c19b788cb7542b26d97eefc5905}{Msc}}[row][k]*(F1+F2);}
+\DoxyCodeLine{00658\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00659\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00660\ }
+\DoxyCodeLine{00661\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ f[row]+=dum;}
+\DoxyCodeLine{00662\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00663\ }
+\DoxyCodeLine{00664\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ transform\ to\ computational\ variable}}
+\DoxyCodeLine{00665\ \ \ \ \ \ \ \ \ \ \ \ \ f[row]*=dtau\_dz;}
+\DoxyCodeLine{00666\ }
+\DoxyCodeLine{00667\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ temperature\ equation\ part}}
+\DoxyCodeLine{00668\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(z>=SD.\mbox{\hyperlink{struct_solver__data__setup_ad945ee9bb3f17f1f8031a6c0633fbf8a}{znonrel}})\ f[ind\_Te]+=DEF.\mbox{\hyperlink{structvars___p_d_e__def_ad84ed6bfd103bff57055044db9591fb9}{Int\_wx3}}[row]*f[row];}
+\DoxyCodeLine{00669\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00670\ }
+\DoxyCodeLine{00671\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ non-\/relativistic\ limit\ of\ temperature\ equation}}
+\DoxyCodeLine{00672\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(z<SD.\mbox{\hyperlink{struct_solver__data__setup_ad945ee9bb3f17f1f8031a6c0633fbf8a}{znonrel}})}
+\DoxyCodeLine{00673\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00674\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ did\ partial\ integration\ by\ hand\ assuming\ Dn/npl\ <<\ 1}}
+\DoxyCodeLine{00675\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ d2Dn\_dzdDni=4.0*DEF.\mbox{\hyperlink{structvars___p_d_e__def_afd05e8ed211ead7806dc99e01dfa56d0}{rho}}-\/DEF.\mbox{\hyperlink{struct_solution___data_adf8327abeaff78d8a735ba26796cfbd6}{x}}[col]*DEF.\mbox{\hyperlink{structvars___p_d_e__def_a2265009d51ed092c9fac31e871134cd3}{Fx}}.\mbox{\hyperlink{struct_frequency__functions__on__grid_a6c1b0482d5265117223c4e2970f3740f}{xi\_x}}[col];}
+\DoxyCodeLine{00676\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ non-\/linear\ term\ to\ temperature\ equation\ from\ Dn\string^2\ [JC]}}
+\DoxyCodeLine{00677\ \ \ \ \ \ \ \ \ \ \ \ \ d2Dn\_dzdDni+=-\/2.0*DEF.\mbox{\hyperlink{struct_solution___data_adf8327abeaff78d8a735ba26796cfbd6}{x}}[col]*DEF.\mbox{\hyperlink{struct_solution___data_a487139f1d14717a4183ee134ebbfba0d}{Dnx}}[col];}
+\DoxyCodeLine{00678\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ add\ back\ to\ temperature\ equation}}
+\DoxyCodeLine{00679\ \ \ \ \ \ \ \ \ \ \ \ \ f[ind\_Te]=\ dyg\_dz\ *\ DEF.\mbox{\hyperlink{structvars___p_d_e__def_ad84ed6bfd103bff57055044db9591fb9}{Int\_wx3}}[col]\ *\ d2Dn\_dzdDni;}
+\DoxyCodeLine{00680\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00681\ \ \ \ \ \}}
+\DoxyCodeLine{00682\ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}(col==ind\_Te)\ \textcolor{comment}{//\ index\ of\ DTe/Tz\ equation}}
+\DoxyCodeLine{00683\ \ \ \ \ \{}
+\DoxyCodeLine{00684\ \ \ \ \ \ \ \ \ \textcolor{comment}{//df\_dDrho\_CSpack\_approx(z,\ DEF,\ SD,\ f);\ //\ approximate\ analytic\ derivative\ -\/-\/>\ 8338.654u\ 271.598s\ 389.9\%}}
+\DoxyCodeLine{00685\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{define___p_d_e___c_spack_8cpp_a915c337215cfd62a43eaf5ecd642701a}{df\_dDrho\_CSpack\_num}}(z,\ DEF,\ SD,\ f);\ \ \ \ \textcolor{comment}{//\ do\ numerical\ derivative\ -\/-\/>\ 7151.477u\ 227.957s\ 1104.8\%}}
+\DoxyCodeLine{00686\ \ \ \ \ \}}
+\DoxyCodeLine{00687\ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}(DEF.\mbox{\hyperlink{structvars___p_d_e__def_a3ac3bed783f7d39350409d25b98e2ccb}{inputs}}.\mbox{\hyperlink{structinputs__def___p_d_e_a079d39de85a0ef7135f07922bed2ee55}{initial}}.\mbox{\hyperlink{structinitial__def___p_d_e__vars_a83eaaecd82a1d2a065067113aa99cc8b}{evolve\_Xe}}\ \&\&\ (col==ind\_Xi+0\ ||\ col==ind\_Xi+1\ ||\ col==ind\_Xi+2))}
+\DoxyCodeLine{00688\ \ \ \ \ \{}
+\DoxyCodeLine{00689\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ iX=col-\/ind\_Xi;}
+\DoxyCodeLine{00690\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Xe\ =\ 1-\/XHI\ +\ XHeII\ +\ 2*(fHe-\/XHeI-\/XHeII)}}
+\DoxyCodeLine{00691\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ dXe\_dXi=(iX==1\ ?\ -\/2.0\ :\ -\/1.0)/DEF.\mbox{\hyperlink{structvars___p_d_e__def_ae13d87bbf944777da30f9cbaec6b4092}{Xe}};}
+\DoxyCodeLine{00692\ }
+\DoxyCodeLine{00693\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ row=0;\ row<npx;\ row++)\ f[row]+=\ SD.\mbox{\hyperlink{struct_solver__data__setup_ade6907f2b9bfe22fb571bc51943b60f5}{fsc}}[row]*dXe\_dXi;}
+\DoxyCodeLine{00694\ \ \ \ \ \ \ \ \ f[ind\_Te]+=SD.\mbox{\hyperlink{struct_solver__data__setup_ab0fe6c8b8269639c2840cc1a9098f851}{fe}}*dXe\_dXi;}
+\DoxyCodeLine{00695\ \ \ \ \ \}}
+\DoxyCodeLine{00696\ }
+\DoxyCodeLine{00697\ \ \ \ \ f[ind\_Te]*=DEF.\mbox{\hyperlink{structvars___p_d_e__def_acaa7ff3dc1e2a48fe42a7c6ca00fe6d5}{convert\_drhog\_dz}};}
+\DoxyCodeLine{00698\ }
+\DoxyCodeLine{00699\ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00700\ \}}
+\DoxyCodeLine{00701\ }
+\DoxyCodeLine{00702\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00703\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{define___p_d_e___c_spack_8cpp_a4b728bc8c4fb0d728714a8ab76cfe861}{def\_thermalization\_CSpack}}(\textcolor{keywordtype}{double}\ z,\ \mbox{\hyperlink{structvars___p_d_e__def}{vars\_PDE\_def}}\ \&DEF)}
+\DoxyCodeLine{00704\ \{}
+\DoxyCodeLine{00705\ \ \ \ \ \textcolor{comment}{//==============================================================================================}}
+\DoxyCodeLine{00706\ \ \ \ \ \textcolor{comment}{//\ matter-\/photon\ emission\ processes\ [separate\ info\ used\ to\ compute\ heating\ integrals]}}
+\DoxyCodeLine{00707\ \ \ \ \ \textcolor{comment}{//==============================================================================================}}
+\DoxyCodeLine{00708\ \ \ \ \ \mbox{\hyperlink{define___p_d_e_8cpp_a58c10dd001026f405c3cff32c2035e1a}{def\_thermalization\_matter\_emission}}(z,\ DEF,\ DEF.\mbox{\hyperlink{structvars___p_d_e__def_abb0f209b939a8d91cd7e3295460ba9e9}{Cem}},\ DEF.\mbox{\hyperlink{structvars___p_d_e__def_a67a0afbd4bf9be3e89722e1a2febb84a}{Dem}});}
+\DoxyCodeLine{00709\ }
+\DoxyCodeLine{00710\ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00711\ \}}
+\DoxyCodeLine{00712\ }
+\DoxyCodeLine{00713\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00714\ \textcolor{comment}{//==================================================================================================}}
+
+\end{DoxyCode}

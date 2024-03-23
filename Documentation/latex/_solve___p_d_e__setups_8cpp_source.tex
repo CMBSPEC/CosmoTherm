@@ -1,0 +1,164 @@
+\doxysection{Solve\+\_\+\+PDE\+\_\+setups.\+cpp}
+\hypertarget{_solve___p_d_e__setups_8cpp_source}{}\label{_solve___p_d_e__setups_8cpp_source}\index{Thermalization\_Module/Solve\_PDE\_Plugins/Solve\_PDE\_setups.cpp@{Thermalization\_Module/Solve\_PDE\_Plugins/Solve\_PDE\_setups.cpp}}
+\mbox{\hyperlink{_solve___p_d_e__setups_8cpp}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//}}
+\DoxyCodeLine{00003\ \textcolor{comment}{//\ defines\ various\ setups\ for\ comparative\ runs}}
+\DoxyCodeLine{00004\ \textcolor{comment}{//}}
+\DoxyCodeLine{00005\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00006\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{struct_comparisons}{Comparisons}}}
+\DoxyCodeLine{00007\ \{}
+\DoxyCodeLine{00008\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{struct_comparisons_a8d49ce2f2ff2c6371dd20aa95c0e7745}{nx\_fac}};}
+\DoxyCodeLine{00009\ \ \ \ \ \textcolor{keywordtype}{string}\ \mbox{\hyperlink{struct_comparisons_a99499133c8f72136375dd448477b79f4}{mode}};}
+\DoxyCodeLine{00010\ }
+\DoxyCodeLine{00011\ \ \ \ \ \mbox{\hyperlink{struct_comparisons_a7c321ecf0ddf7fbdae829aa773529e4d}{Comparisons}}()}
+\DoxyCodeLine{00012\ \ \ \ \ \{}
+\DoxyCodeLine{00013\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_comparisons_a8d49ce2f2ff2c6371dd20aa95c0e7745}{nx\_fac}}=1.0;}
+\DoxyCodeLine{00014\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_comparisons_a99499133c8f72136375dd448477b79f4}{mode}}=\textcolor{stringliteral}{"{}PDE"{}};}
+\DoxyCodeLine{00015\ \ \ \ \ \}}
+\DoxyCodeLine{00016\ \};}
+\DoxyCodeLine{00017\ }
+\DoxyCodeLine{00018\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00019\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{_solve___p_d_e__setups_8cpp_aad075fa9da03b9e6314fde83faae1d87}{compare\_settings}}(vector<All\_Runtime\_Data>\ \&ARD,}
+\DoxyCodeLine{00020\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ vector<Comparisons>\ \&choices,}
+\DoxyCodeLine{00021\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{string}\ psel=\textcolor{stringliteral}{"{}DIx"{}},}
+\DoxyCodeLine{00022\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ shifted=0)}
+\DoxyCodeLine{00023\ \{}
+\DoxyCodeLine{00024\ \ \ \ \ \textcolor{keywordtype}{int}\ nSols=choices.size();}
+\DoxyCodeLine{00025\ \ \ \ \ ARD.clear();}
+\DoxyCodeLine{00026\ \ \ \ \ ARD.resize(nSols);}
+\DoxyCodeLine{00027\ }
+\DoxyCodeLine{00028\ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ i=0;\ i<nSols;\ i++)}
+\DoxyCodeLine{00029\ \ \ \ \ \{}
+\DoxyCodeLine{00030\ \ \ \ \ \ \ \ \ ARD[i].ASD.mode=choices[i].mode;\ ARD[i].nx\_fac=choices[i].nx\_fac;}
+\DoxyCodeLine{00031\ }
+\DoxyCodeLine{00032\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(!shifted)\ ARD[i].ASD.V.DH.init(\textcolor{stringliteral}{"{}Total\ Signal\ ("{}}+ARD[i].ASD.mode+\textcolor{stringliteral}{"{})"{}},\ psel,\ 0);}
+\DoxyCodeLine{00033\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ ARD[i].ASD.V.DH.init(\textcolor{stringliteral}{"{}Total\ Signal\ ("{}}+ARD[i].ASD.mode+\textcolor{stringliteral}{"{},\ shifted)"{}},\ psel,\ 1);}
+\DoxyCodeLine{00034\ \ \ \ \ \}}
+\DoxyCodeLine{00035\ }
+\DoxyCodeLine{00036\ \ \ \ \ \textcolor{keywordflow}{return}\ (\textcolor{keywordtype}{int})ARD.size();}
+\DoxyCodeLine{00037\ \}}
+\DoxyCodeLine{00038\ }
+\DoxyCodeLine{00039\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00040\ \textcolor{comment}{//\ standard\ comparisons\ of\ PDE\ and\ kernel}}
+\DoxyCodeLine{00041\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00042\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{_solve___p_d_e__setups_8cpp_aa15cd8833453b282d256b15529832f80}{compare\_PDE\_kernel}}(vector<All\_Runtime\_Data>\ \&ARD,}
+\DoxyCodeLine{00043\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{string}\ psel=\textcolor{stringliteral}{"{}DIx"{}},}
+\DoxyCodeLine{00044\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ shifted=0)}
+\DoxyCodeLine{00045\ \{}
+\DoxyCodeLine{00046\ \ \ \ \ vector<Comparisons>\ choices(2);}
+\DoxyCodeLine{00047\ \ \ \ \ \textcolor{comment}{//choices[0].mode="{}PDE"{};\ choices[0].nx\_fac=8.0;}}
+\DoxyCodeLine{00048\ \ \ \ \ choices[1].mode=\textcolor{stringliteral}{"{}PDE-\/non-\/linear"{}};\ choices[1].nx\_fac=8.0;}
+\DoxyCodeLine{00049\ \textcolor{comment}{//\ \ \ \ choices[1].mode="{}exact"{};\ choices[1].nx\_fac=1.0;}}
+\DoxyCodeLine{00050\ \ \ \ \ \textcolor{comment}{//choices[2].mode="{}PDE"{};\ choices[2].nx\_fac=8.0;}}
+\DoxyCodeLine{00051\ \ \ \ \ \textcolor{comment}{//choices[1].mode="{}SS\_C"{};\ choices[1].nx\_fac=1.0;}}
+\DoxyCodeLine{00052\ \ \ \ \ choices[0].mode=\textcolor{stringliteral}{"{}exact-\/Msc"{}};\ choices[0].nx\_fac=1.0;}
+\DoxyCodeLine{00053\ }
+\DoxyCodeLine{00054\ \textcolor{comment}{//\ \ \ \ choices[0].mode="{}exact"{};\ choices[0].nx\_fac=1.0;}}
+\DoxyCodeLine{00055\ \textcolor{comment}{//\ \ \ \ choices[1].mode="{}exact-\/Msc"{};\ choices[1].nx\_fac=1.0;}}
+\DoxyCodeLine{00056\ }
+\DoxyCodeLine{00057\ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{_solve___p_d_e__setups_8cpp_aad075fa9da03b9e6314fde83faae1d87}{compare\_settings}}(ARD,\ choices,\ psel,\ shifted);}
+\DoxyCodeLine{00058\ \}}
+\DoxyCodeLine{00059\ }
+\DoxyCodeLine{00060\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00061\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{_solve___p_d_e__setups_8cpp_a0f58b37a4a04c2f629a59ea4c4b52b77}{compare\_PDE\_treatments}}(vector<All\_Runtime\_Data>\ \&ARD,}
+\DoxyCodeLine{00062\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{string}\ psel=\textcolor{stringliteral}{"{}DIx"{}},}
+\DoxyCodeLine{00063\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ shifted=0)}
+\DoxyCodeLine{00064\ \{}
+\DoxyCodeLine{00065\ \ \ \ \ vector<Comparisons>\ choices(2);}
+\DoxyCodeLine{00066\ \ \ \ \ choices[0].mode=\textcolor{stringliteral}{"{}PDE"{}};\ choices[0].nx\_fac=4.0;}
+\DoxyCodeLine{00067\ \ \ \ \ choices[1].mode=\textcolor{stringliteral}{"{}PDE-\/non-\/linear"{}};\ choices[1].nx\_fac=4.0;}
+\DoxyCodeLine{00068\ \ \ \ \ \textcolor{comment}{//choices[3].mode="{}PDE-\/corr"{};\ choices[3].nx\_fac=4.0;}}
+\DoxyCodeLine{00069\ }
+\DoxyCodeLine{00070\ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{_solve___p_d_e__setups_8cpp_aad075fa9da03b9e6314fde83faae1d87}{compare\_settings}}(ARD,\ choices,\ psel,\ shifted);}
+\DoxyCodeLine{00071\ \}}
+\DoxyCodeLine{00072\ }
+\DoxyCodeLine{00073\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00074\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{_solve___p_d_e__setups_8cpp_acac60ea6a42e57066cdfcef386350979}{compare\_PDE\_lin\_nonlin}}(vector<All\_Runtime\_Data>\ \&ARD,}
+\DoxyCodeLine{00075\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{string}\ psel=\textcolor{stringliteral}{"{}DIx"{}},}
+\DoxyCodeLine{00076\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ shifted=0)}
+\DoxyCodeLine{00077\ \{}
+\DoxyCodeLine{00078\ \ \ \ \ vector<Comparisons>\ choices(2);}
+\DoxyCodeLine{00079\ \ \ \ \ choices[0].mode=\textcolor{stringliteral}{"{}PDE-\/non-\/linear"{}};\ choices[0].nx\_fac=1.0;}
+\DoxyCodeLine{00080\ \ \ \ \ choices[1].mode=\textcolor{stringliteral}{"{}PDE"{}};\ choices[1].nx\_fac=1.0;}
+\DoxyCodeLine{00081\ }
+\DoxyCodeLine{00082\ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{_solve___p_d_e__setups_8cpp_aad075fa9da03b9e6314fde83faae1d87}{compare\_settings}}(ARD,\ choices,\ psel,\ shifted);}
+\DoxyCodeLine{00083\ \}}
+\DoxyCodeLine{00084\ }
+\DoxyCodeLine{00085\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00086\ \textcolor{comment}{//\ convergence\ study\ for\ \#\ of\ x\ points}}
+\DoxyCodeLine{00087\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00088\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{_solve___p_d_e__setups_8cpp_a0cf2840e357961a2da676b032e1be5b1}{convergence}}(vector<All\_Runtime\_Data>\ \&ARD,}
+\DoxyCodeLine{00089\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{string}\ sel\_mode=\textcolor{stringliteral}{"{}PDE"{}},}
+\DoxyCodeLine{00090\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{string}\ psel=\textcolor{stringliteral}{"{}DIx"{}},}
+\DoxyCodeLine{00091\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ shifted=0)}
+\DoxyCodeLine{00092\ \{}
+\DoxyCodeLine{00093\ \ \ \ \ \textcolor{keywordtype}{int}\ nSols=3;}
+\DoxyCodeLine{00094\ \ \ \ \ ARD.clear();}
+\DoxyCodeLine{00095\ \ \ \ \ ARD.resize(nSols);}
+\DoxyCodeLine{00096\ }
+\DoxyCodeLine{00097\ \ \ \ \ ARD[0].ASD.mode=sel\_mode;\ ARD[0].nx\_fac=1.0;}
+\DoxyCodeLine{00098\ \ \ \ \ ARD[0].ASD.V.DH.init(\textcolor{stringliteral}{"{}Total\ Signal\ ("{}}+sel\_mode+\textcolor{stringliteral}{"{},\ nfac=1,\ shifted)"{}},\ psel,\ shifted);}
+\DoxyCodeLine{00099\ }
+\DoxyCodeLine{00100\ \ \ \ \ ARD[1].ASD.mode=sel\_mode;\ ARD[1].nx\_fac=2.0;}
+\DoxyCodeLine{00101\ \ \ \ \ ARD[1].ASD.V.DH.init(\textcolor{stringliteral}{"{}Total\ Signal\ ("{}}+sel\_mode+\textcolor{stringliteral}{"{},\ nfac=2,\ shifted)"{}},\ psel,\ shifted);}
+\DoxyCodeLine{00102\ }
+\DoxyCodeLine{00103\ \ \ \ \ ARD[2].ASD.mode=sel\_mode;\ ARD[2].nx\_fac=4.0;}
+\DoxyCodeLine{00104\ \ \ \ \ ARD[2].ASD.V.DH.init(\textcolor{stringliteral}{"{}Total\ Signal\ ("{}}+sel\_mode+\textcolor{stringliteral}{"{},\ nfac=4,\ shifted)"{}},\ psel,\ shifted);}
+\DoxyCodeLine{00105\ }
+\DoxyCodeLine{00106\ \ \ \ \ \textcolor{keywordflow}{return}\ (\textcolor{keywordtype}{int})ARD.size();}
+\DoxyCodeLine{00107\ \}}
+\DoxyCodeLine{00108\ }
+\DoxyCodeLine{00109\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00110\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{_solve___p_d_e__setups_8cpp_a51a2249c865e8f8b846f97af16286fed}{single\_case}}(vector<All\_Runtime\_Data>\ \&ARD,}
+\DoxyCodeLine{00111\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{string}\ sel\_mode=\textcolor{stringliteral}{"{}PDE"{}},}
+\DoxyCodeLine{00112\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{string}\ psel=\textcolor{stringliteral}{"{}DIx"{}},}
+\DoxyCodeLine{00113\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ shifted=0)}
+\DoxyCodeLine{00114\ \{}
+\DoxyCodeLine{00115\ \ \ \ \ vector<Comparisons>\ choices(1);}
+\DoxyCodeLine{00116\ \ \ \ \ choices[0].mode=sel\_mode;\ choices[0].nx\_fac=1.0;}
+\DoxyCodeLine{00117\ }
+\DoxyCodeLine{00118\ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{_solve___p_d_e__setups_8cpp_aad075fa9da03b9e6314fde83faae1d87}{compare\_settings}}(ARD,\ choices,\ psel,\ shifted);}
+\DoxyCodeLine{00119\ \}}
+\DoxyCodeLine{00120\ }
+\DoxyCodeLine{00121\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00122\ \textcolor{comment}{//\ "{}single"{}\ [also\ default],\ "{}PDE\_treatments"{},\ "{}PDE\_lin\_nonlin"{},\ "{}PDE\_kernel"{}\ and\ "{}convergence"{}}}
+\DoxyCodeLine{00123\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00124\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{_solve___p_d_e__setups_8cpp_a90ca0a72672e32a493e9feb1a8f71440}{choose\_setup}}(\textcolor{keywordtype}{string}\ sel,}
+\DoxyCodeLine{00125\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ vector<All\_Runtime\_Data>\ \&ARD,}
+\DoxyCodeLine{00126\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{string}\ sol\_mode,}
+\DoxyCodeLine{00127\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{string}\ print\_sel,\ \textcolor{keywordtype}{bool}\ T\_shift)}
+\DoxyCodeLine{00128\ \{}
+\DoxyCodeLine{00129\ \ \ \ \ \textcolor{keywordtype}{int}\ nSols=0;}
+\DoxyCodeLine{00130\ }
+\DoxyCodeLine{00131\ \ \ \ \ \textcolor{comment}{//-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{00132\ \ \ \ \ \textcolor{comment}{//\ comparison\ of\ PDE\ treatments}}
+\DoxyCodeLine{00133\ \ \ \ \ \textcolor{comment}{//-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{00134\ \ \ \ \ \textcolor{keywordflow}{if}(sel==\textcolor{stringliteral}{"{}PDE\_treatments"{}})\ nSols=\mbox{\hyperlink{_solve___p_d_e__setups_8cpp_a0f58b37a4a04c2f629a59ea4c4b52b77}{compare\_PDE\_treatments}}(ARD,\ print\_sel,\ T\_shift);}
+\DoxyCodeLine{00135\ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}(sel==\textcolor{stringliteral}{"{}PDE\_lin\_nonlin"{}})\ nSols=\mbox{\hyperlink{_solve___p_d_e__setups_8cpp_acac60ea6a42e57066cdfcef386350979}{compare\_PDE\_lin\_nonlin}}(ARD,\ print\_sel,\ T\_shift);}
+\DoxyCodeLine{00136\ }
+\DoxyCodeLine{00137\ \ \ \ \ \textcolor{comment}{//-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{00138\ \ \ \ \ \textcolor{comment}{//\ standard\ comparisons\ of\ PDE\ and\ kernel}}
+\DoxyCodeLine{00139\ \ \ \ \ \textcolor{comment}{//-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{00140\ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}(sel==\textcolor{stringliteral}{"{}PDE\_kernel"{}})\ nSols=\mbox{\hyperlink{_solve___p_d_e__setups_8cpp_aa15cd8833453b282d256b15529832f80}{compare\_PDE\_kernel}}(ARD,\ print\_sel,\ T\_shift);}
+\DoxyCodeLine{00141\ }
+\DoxyCodeLine{00142\ \ \ \ \ \textcolor{comment}{//-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{00143\ \ \ \ \ \textcolor{comment}{//\ convergence\ study\ for\ \#\ of\ x\ points}}
+\DoxyCodeLine{00144\ \ \ \ \ \textcolor{comment}{//-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{00145\ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}(sel==\textcolor{stringliteral}{"{}convergence"{}})\ nSols=\mbox{\hyperlink{_solve___p_d_e__setups_8cpp_a0cf2840e357961a2da676b032e1be5b1}{convergence}}(ARD,\ sol\_mode,\ print\_sel,\ T\_shift);}
+\DoxyCodeLine{00146\ }
+\DoxyCodeLine{00147\ \ \ \ \ \textcolor{comment}{//-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{00148\ \ \ \ \ \textcolor{comment}{//\ setup\ single\ case\ run}}
+\DoxyCodeLine{00149\ \ \ \ \ \textcolor{comment}{//-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{00150\ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}(sel==\textcolor{stringliteral}{"{}single"{}})\ nSols=\mbox{\hyperlink{_solve___p_d_e__setups_8cpp_a51a2249c865e8f8b846f97af16286fed}{single\_case}}(ARD,\ sol\_mode,\ print\_sel,\ T\_shift);}
+\DoxyCodeLine{00151\ }
+\DoxyCodeLine{00152\ \ \ \ \ \textcolor{keywordflow}{else}\ \mbox{\hyperlink{routines_8cpp_a598d0be76296db8e0f5d0b778c1f7ba3}{throw\_error}}(\textcolor{stringliteral}{"{}choose\_setup"{}},\ \textcolor{stringliteral}{"{}solver\ setup\ not\ defined"{}},\ 4);}
+\DoxyCodeLine{00153\ }
+\DoxyCodeLine{00154\ \ \ \ \ \textcolor{keywordflow}{return}\ nSols;}
+\DoxyCodeLine{00155\ \}}
+\DoxyCodeLine{00156\ }
+\DoxyCodeLine{00157\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00158\ \textcolor{comment}{//==================================================================================================}}
+
+\end{DoxyCode}

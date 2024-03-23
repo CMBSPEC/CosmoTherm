@@ -1,0 +1,128 @@
+\doxysection{analytic\+\_\+solutions.\+h}
+\hypertarget{analytic__solutions_8h_source}{}\label{analytic__solutions_8h_source}\index{Thermalization\_Module/Thermalization\_Tools/analytic\_solutions.h@{Thermalization\_Module/Thermalization\_Tools/analytic\_solutions.h}}
+\mbox{\hyperlink{analytic__solutions_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//}}
+\DoxyCodeLine{00003\ \textcolor{comment}{//\ Purpose:\ compute\ analytic\ solutions\ to\ Kompaneets\ equation\ etc}}
+\DoxyCodeLine{00004\ \textcolor{comment}{//}}
+\DoxyCodeLine{00005\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00006\ \textcolor{comment}{//}}
+\DoxyCodeLine{00007\ \textcolor{comment}{//\ Author:\ Jens\ Chluba}}
+\DoxyCodeLine{00008\ \textcolor{comment}{//\ first\ implementation:\ June\ 2011}}
+\DoxyCodeLine{00009\ \textcolor{comment}{//\ last\ modification\ \ \ :\ Oct\ \ 2013}}
+\DoxyCodeLine{00010\ \textcolor{comment}{//}}
+\DoxyCodeLine{00011\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00012\ \textcolor{comment}{//\ 14.10.2013:\ modified\ effective\ temperature\ and\ mu\ expressions\ to\ make\ them\ numerically\ stable}}
+\DoxyCodeLine{00013\ \textcolor{comment}{//\ xx.10.2013:\ added\ analytic\ solutions\ for\ mu-\/parameters}}
+\DoxyCodeLine{00014\ }
+\DoxyCodeLine{00015\ \textcolor{preprocessor}{\#ifndef\ ANALYTIC\_SOLUTIONS\_H}}
+\DoxyCodeLine{00016\ \textcolor{preprocessor}{\#define\ ANALYTIC\_SOLUTIONS\_H}}
+\DoxyCodeLine{00017\ }
+\DoxyCodeLine{00018\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{_cosmos_8h}{Cosmos.h}}"{}}}
+\DoxyCodeLine{00019\ }
+\DoxyCodeLine{00020\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00021\ \textcolor{comment}{//}}
+\DoxyCodeLine{00022\ \textcolor{comment}{//\ simple\ conversion\ functions}}
+\DoxyCodeLine{00023\ \textcolor{comment}{//}}
+\DoxyCodeLine{00024\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00025\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{analytic__solutions_8h_adc914803426f3a8c9f235fb1f0655e99}{compute\_mu}}(\textcolor{keywordtype}{double}\ x,\ \textcolor{keywordtype}{double}\ Dnx,\ \textcolor{keywordtype}{double}\ Tg,\ \textcolor{keywordtype}{double}\ Te);}
+\DoxyCodeLine{00026\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{analytic__solutions_8h_a9c1a81692e414ab7032377f74f913777}{compute\_Tg\_x}}(\textcolor{keywordtype}{double}\ x,\ \textcolor{keywordtype}{double}\ Dn,\ \textcolor{keywordtype}{double}\ Tg);}
+\DoxyCodeLine{00027\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{analytic__solutions_8h_ad45a872821ca80ae2f47dd9d6b117a13}{compute\_DTg\_x}}(\textcolor{keywordtype}{double}\ x,\ \textcolor{keywordtype}{double}\ Dn,\ \textcolor{keywordtype}{double}\ Tg);}
+\DoxyCodeLine{00028\ }
+\DoxyCodeLine{00029\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00030\ \textcolor{comment}{//}}
+\DoxyCodeLine{00031\ \textcolor{comment}{//\ superposition\ of\ black\ bodies\ according\ to\ Burigana\ et\ al.\ 1991}}
+\DoxyCodeLine{00032\ \textcolor{comment}{//}}
+\DoxyCodeLine{00033\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00034\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{analytic__solutions_8h_a359d14ba3efb4ed88ec7dbc82fe3c5a4}{superposition\_of\_bb}}(\textcolor{keywordtype}{double}\ x,\ \textcolor{keywordtype}{double}\ phi\_0,\ \textcolor{keywordtype}{double}\ ye);}
+\DoxyCodeLine{00035\ }
+\DoxyCodeLine{00036\ }
+\DoxyCodeLine{00037\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00038\ \textcolor{comment}{//}}
+\DoxyCodeLine{00039\ \textcolor{comment}{//\ analytic\ solutions\ for\ mu(x)\ using\ Chluba\ 2013}}
+\DoxyCodeLine{00040\ \textcolor{comment}{//}}
+\DoxyCodeLine{00041\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00042\ }
+\DoxyCodeLine{00043\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00044\ \textcolor{comment}{//\ critical\ frequency}}
+\DoxyCodeLine{00045\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00046\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{analytic__solutions_8h_a54b9079505eb9a7291d0a4c19e5e3eb8}{compute\_xc\_nr}}(\textcolor{keywordtype}{double}\ Tg,\ \textcolor{keywordtype}{double}\ Np,\ \textcolor{keywordtype}{double}\ NHeII,\ \textcolor{keywordtype}{double}\ NHeIII,\ \textcolor{keywordtype}{double}\ fac=1.0);}
+\DoxyCodeLine{00047\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{analytic__solutions_8h_ab583e366b0e59dd2082bd7a061701140}{compute\_xc}}(\textcolor{keywordtype}{double}\ Tg,\ \textcolor{keywordtype}{double}\ Np,\ \textcolor{keywordtype}{double}\ NHeII,\ \textcolor{keywordtype}{double}\ NHeIII,\ \textcolor{keywordtype}{double}\ fac=1.0);}
+\DoxyCodeLine{00048\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{analytic__solutions_8h_a690b6f901a179bfd15c5f119e7d6362f}{compute\_dlnxc\_nr\_dy}}(\textcolor{keywordtype}{double}\ z,\ \mbox{\hyperlink{class_cosmos}{Cosmos}}\ \&cosm,\ \textcolor{keywordtype}{double}\ fac=1.0);}
+\DoxyCodeLine{00049\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{analytic__solutions_8h_a6e03e89dd3f4b8bd204932d04d6d4bb7}{compute\_dlnxc\_dy}}(\textcolor{keywordtype}{double}\ z,\ \mbox{\hyperlink{class_cosmos}{Cosmos}}\ \&cosm,\ \textcolor{keywordtype}{double}\ fac=1.0);}
+\DoxyCodeLine{00050\ }
+\DoxyCodeLine{00051\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00052\ \textcolor{comment}{//\ I\_mu\ integral}}
+\DoxyCodeLine{00053\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00054\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{analytic__solutions_8h_a62221c0ecf3a8cf3aec92fe2700cca61}{Imu\_integral\_O0}}(\textcolor{keywordtype}{double}\ z,\ \mbox{\hyperlink{class_cosmos}{Cosmos}}\ \&cosm,\ \textcolor{keywordtype}{double}\ fac=1.0);}
+\DoxyCodeLine{00055\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{analytic__solutions_8h_aecf71e57cc7fac8b6034fbd945b7eb8a}{Imu\_integral\_O1}}(\textcolor{keywordtype}{double}\ z,\ \mbox{\hyperlink{class_cosmos}{Cosmos}}\ \&cosm,\ \textcolor{keywordtype}{double}\ fac=1.0);}
+\DoxyCodeLine{00056\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{analytic__solutions_8h_a2f75e0f266d2e46896ac0ebcc0bbd383}{Imu\_integral\_O1\_log\_only}}(\textcolor{keywordtype}{double}\ z,\ \mbox{\hyperlink{class_cosmos}{Cosmos}}\ \&cosm,\ \textcolor{keywordtype}{double}\ fac=1.0);}
+\DoxyCodeLine{00057\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{analytic__solutions_8h_afd779ce05c4d76156d59e0c39012e6f7}{Imu\_integral\_Khatri}}(\textcolor{keywordtype}{double}\ z,\ \mbox{\hyperlink{class_cosmos}{Cosmos}}\ \&cosm,\ \textcolor{keywordtype}{double}\ fac=1.0);}
+\DoxyCodeLine{00058\ }
+\DoxyCodeLine{00059\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{analytic__solutions_8h_a0b1fb96ed3721dee3c7d957c541a3e94}{DImu\_integral\_O0\_no\_norm}}(\textcolor{keywordtype}{double}\ z,\ \mbox{\hyperlink{class_cosmos}{Cosmos}}\ \&cosm,\ \textcolor{keywordtype}{double}\ fac=1.0);}
+\DoxyCodeLine{00060\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{analytic__solutions_8h_a94d49d8db3e588d53a59536fde7eddcf}{DImu\_integral\_O0}}(\textcolor{keywordtype}{double}\ z,\ \mbox{\hyperlink{class_cosmos}{Cosmos}}\ \&cosm,\ \textcolor{keywordtype}{double}\ fac=1.0);}
+\DoxyCodeLine{00061\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{analytic__solutions_8h_a8c21402c4ba9206e31ad5857f0b968cf}{DImu\_integral\_O1}}(\textcolor{keywordtype}{double}\ z,\ \mbox{\hyperlink{class_cosmos}{Cosmos}}\ \&cosm,\ \textcolor{keywordtype}{double}\ fac=1.0);}
+\DoxyCodeLine{00062\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{analytic__solutions_8h_a597a3da0f0273b1f5bf644f7c9344d0a}{DImu\_integral\_O1\_log\_only}}(\textcolor{keywordtype}{double}\ z,\ \mbox{\hyperlink{class_cosmos}{Cosmos}}\ \&cosm,\ \textcolor{keywordtype}{double}\ fac=1.0);}
+\DoxyCodeLine{00063\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{analytic__solutions_8h_ac3bba1ad4041be90536e319ce30aa7cf}{DImu\_integral\_Khatri}}(\textcolor{keywordtype}{double}\ z,\ \mbox{\hyperlink{class_cosmos}{Cosmos}}\ \&cosm,\ \textcolor{keywordtype}{double}\ fac=1.0);}
+\DoxyCodeLine{00064\ }
+\DoxyCodeLine{00065\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00066\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{analytic__solutions_8h_a8bda162c08d7c18d4267aeebf3714c98}{kappa\_integral}}(\textcolor{keywordtype}{double}\ xc);}
+\DoxyCodeLine{00067\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{analytic__solutions_8h_aca37283fd6367c63b219594c06cac593}{kappa\_integral\_O1}}(\textcolor{keywordtype}{double}\ z,\ \mbox{\hyperlink{class_cosmos}{Cosmos}}\ \&cosm,\ \textcolor{keywordtype}{double}\ fac=1.0);}
+\DoxyCodeLine{00068\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{analytic__solutions_8h_a25d6edde96d92ef93fdd9cf1b1d0aeb2}{kappa\_integral\_O1\_log\_only}}(\textcolor{keywordtype}{double}\ z,\ \mbox{\hyperlink{class_cosmos}{Cosmos}}\ \&cosm,\ \textcolor{keywordtype}{double}\ fac=1.0);}
+\DoxyCodeLine{00069\ }
+\DoxyCodeLine{00070\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00071\ \textcolor{comment}{//\ normalization\ constants}}
+\DoxyCodeLine{00072\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00073\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{analytic__solutions_8h_abaecc8df0204d2521c4a31d9ea62a881}{A\_standard}}(\textcolor{keywordtype}{double}\ z,\ \mbox{\hyperlink{class_cosmos}{Cosmos}}\ \&cosm,\ \textcolor{keywordtype}{double}\ fac=1.0);}
+\DoxyCodeLine{00074\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{analytic__solutions_8h_ab9535f87cd1e3033f90752fc9d9f17f3}{A\_standard\_approx}}(\textcolor{keywordtype}{double}\ z,\ \mbox{\hyperlink{class_cosmos}{Cosmos}}\ \&cosm,\ \textcolor{keywordtype}{double}\ fac=1.0);}
+\DoxyCodeLine{00075\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{analytic__solutions_8h_a428c91ac5058e57294bf42d224499581}{A\_standard\_plus\_log}}(\textcolor{keywordtype}{double}\ z,\ \mbox{\hyperlink{class_cosmos}{Cosmos}}\ \&cosm,\ \textcolor{keywordtype}{double}\ fac=1.0);}
+\DoxyCodeLine{00076\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{analytic__solutions_8h_a53cf7d2dbcfe987e44814b5c8ae38942}{A\_standard\_plus\_log\_approx}}(\textcolor{keywordtype}{double}\ z,\ \mbox{\hyperlink{class_cosmos}{Cosmos}}\ \&cosm,\ \textcolor{keywordtype}{double}\ fac=1.0);}
+\DoxyCodeLine{00077\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{analytic__solutions_8h_ad54ba7dc67113972b5c6d1b90b912890}{A\_all}}(\textcolor{keywordtype}{double}\ z,\ \mbox{\hyperlink{class_cosmos}{Cosmos}}\ \&cosm,\ \textcolor{keywordtype}{double}\ fac=1.0);}
+\DoxyCodeLine{00078\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{analytic__solutions_8h_a7c1e4cf65b1caaf543ca0c6b93f20e60}{A\_all\_approx}}(\textcolor{keywordtype}{double}\ z,\ \mbox{\hyperlink{class_cosmos}{Cosmos}}\ \&cosm,\ \textcolor{keywordtype}{double}\ fac=1.0);}
+\DoxyCodeLine{00079\ }
+\DoxyCodeLine{00080\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00081\ \textcolor{comment}{//\ optical\ depth\ corrections}}
+\DoxyCodeLine{00082\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00083\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{analytic__solutions_8h_a18ff6de83b678b4b50bed462a504f425}{Get\_gamma\_N}}(\mbox{\hyperlink{class_cosmos}{Cosmos}}\ \&cosm);}
+\DoxyCodeLine{00084\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{analytic__solutions_8h_a79ab8e15a5d54b024e579101bb365a58}{Get\_xc\_DC0}}(\mbox{\hyperlink{class_cosmos}{Cosmos}}\ \&cosm);}
+\DoxyCodeLine{00085\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{analytic__solutions_8h_a769ca70ab424d4c619d1dfccb31c25a6}{Get\_zmu\_DC}}(\mbox{\hyperlink{class_cosmos}{Cosmos}}\ \&cosm);}
+\DoxyCodeLine{00086\ }
+\DoxyCodeLine{00087\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{analytic__solutions_8h_ae374113c8c4feef4037d92e5c761b556}{tau\_mu\_Int\_DC}}(\textcolor{keywordtype}{double}\ z,\ \mbox{\hyperlink{class_cosmos}{Cosmos}}\ \&cosm,\ \textcolor{keywordtype}{double}\ fac=1.0);}
+\DoxyCodeLine{00088\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{analytic__solutions_8h_acf95620584fea46ffc345d5c9ebe3092}{Dtau\_mu\_Int\_DC}}(\textcolor{keywordtype}{double}\ z,\ \mbox{\hyperlink{class_cosmos}{Cosmos}}\ \&cosm,\ \textcolor{keywordtype}{double}\ fac=1.0);}
+\DoxyCodeLine{00089\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{analytic__solutions_8h_a527924fc1d9dd433f6c1af589f17772c}{tau\_mu\_Int\_O0}}(\textcolor{keywordtype}{double}\ z,\ \mbox{\hyperlink{class_cosmos}{Cosmos}}\ \&cosm,\ \textcolor{keywordtype}{double}\ fac=1.0);}
+\DoxyCodeLine{00090\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{analytic__solutions_8h_adb2fdb56c55fe06b612085e911b303f7}{tau\_mu\_Int\_O1}}(\textcolor{keywordtype}{double}\ z,\ \mbox{\hyperlink{class_cosmos}{Cosmos}}\ \&cosm,\ \textcolor{keywordtype}{double}\ fac=1.0);}
+\DoxyCodeLine{00091\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{analytic__solutions_8h_a264cc2ee4081c31fe86834fff3255879}{tau\_mu\_Int\_O1\_log\_only}}(\textcolor{keywordtype}{double}\ z,\ \mbox{\hyperlink{class_cosmos}{Cosmos}}\ \&cosm,\ \textcolor{keywordtype}{double}\ fac=1.0);}
+\DoxyCodeLine{00092\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{analytic__solutions_8h_aef70eb61350334809715f1fc6cf7e7d0}{tau\_mu\_Int\_Khatri}}(\textcolor{keywordtype}{double}\ z,\ \mbox{\hyperlink{class_cosmos}{Cosmos}}\ \&cosm,\ \textcolor{keywordtype}{double}\ fac=1.0);}
+\DoxyCodeLine{00093\ }
+\DoxyCodeLine{00094\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00095\ \textcolor{comment}{//\ correction\ term\ D\_mu\ and\ D\_em}}
+\DoxyCodeLine{00096\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00097\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{analytic__solutions_8h_aa9c0d25a0e23d1eaf099a2463e15a111}{D\_mu\_func}}(\textcolor{keywordtype}{double}\ x,\ \textcolor{keywordtype}{double}\ xc);}
+\DoxyCodeLine{00098\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{analytic__solutions_8h_a176f37bde0ddddfc478575d7185d9b1c}{D\_em\_func}}(\textcolor{keywordtype}{double}\ x,\ \textcolor{keywordtype}{double}\ xc,\ \textcolor{keywordtype}{double}\ Tg,\ \textcolor{keywordtype}{double}\ Np,\ \textcolor{keywordtype}{double}\ NHeII,\ \textcolor{keywordtype}{double}\ NHeIII);}
+\DoxyCodeLine{00099\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{analytic__solutions_8h_a92e04be1277a34dfd9d49dd8492ef908}{D\_T\_func}}(\textcolor{keywordtype}{double}\ x,\ \textcolor{keywordtype}{double}\ xc);}
+\DoxyCodeLine{00100\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{analytic__solutions_8h_af3c6bcd222729ea7383db216b0f2f277}{D\_K\_func}}(\textcolor{keywordtype}{double}\ x,\ \textcolor{keywordtype}{double}\ xc,\ \textcolor{keywordtype}{double}\ Tg,\ \textcolor{keywordtype}{double}\ Np,\ \textcolor{keywordtype}{double}\ NHeII,\ \textcolor{keywordtype}{double}\ NHeIII);}
+\DoxyCodeLine{00101\ }
+\DoxyCodeLine{00102\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00103\ \textcolor{comment}{//\ solutions\ at\ different\ orders\ in\ perturbation}}
+\DoxyCodeLine{00104\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00105\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{analytic__solutions_8h_a600a7a06ab0b967664522545b3f0f7cd}{mu\_sol\_O0}}(\textcolor{keywordtype}{double}\ mu0,\ \textcolor{keywordtype}{double}\ x,\ \textcolor{keywordtype}{double}\ z,\ \mbox{\hyperlink{class_cosmos}{Cosmos}}\ \&cosm,\ \textcolor{keywordtype}{double}\ fac=1.0);}
+\DoxyCodeLine{00106\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{analytic__solutions_8h_a2ae02ffd83a17bbb0d70da5d81c63dcf}{mu\_sol\_O1}}(\textcolor{keywordtype}{double}\ mu0,\ \textcolor{keywordtype}{double}\ x,\ \textcolor{keywordtype}{double}\ z,\ \mbox{\hyperlink{class_cosmos}{Cosmos}}\ \&cosm,\ \textcolor{keywordtype}{double}\ fac=1.0);}
+\DoxyCodeLine{00107\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{analytic__solutions_8h_aef144c34ea6782243f6cc863571baad0}{mu\_sol\_O1\_log\_only}}(\textcolor{keywordtype}{double}\ mu0,\ \textcolor{keywordtype}{double}\ x,\ \textcolor{keywordtype}{double}\ z,\ \mbox{\hyperlink{class_cosmos}{Cosmos}}\ \&cosm,\ \textcolor{keywordtype}{double}\ fac=1.0);}
+\DoxyCodeLine{00108\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{analytic__solutions_8h_aae8ce3a2dfabdee42df300778f75889d}{mu\_sol\_Khatri}}(\textcolor{keywordtype}{double}\ mu0,\ \textcolor{keywordtype}{double}\ x,\ \textcolor{keywordtype}{double}\ z,\ \mbox{\hyperlink{class_cosmos}{Cosmos}}\ \&cosm);}
+\DoxyCodeLine{00109\ }
+\DoxyCodeLine{00110\ }
+\DoxyCodeLine{00111\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00112\ \textcolor{comment}{//\ energy\ integrals}}
+\DoxyCodeLine{00113\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00114\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{analytic__solutions_8h_ac97c779b8f18d57af470cdab2b2e3ff4}{Int\_Energy\_mu0}}(\textcolor{keywordtype}{double}\ xc);}
+\DoxyCodeLine{00115\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{analytic__solutions_8h_a1fb8a1ceecf68251166aa2e43225899e}{Int\_Energy\_mu1\_log}}(\textcolor{keywordtype}{double}\ xc);}
+\DoxyCodeLine{00116\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{analytic__solutions_8h_a9b282416ad61992379389e2fff9db353}{Int\_Energy\_mu1\_Dmu}}(\textcolor{keywordtype}{double}\ xc);}
+\DoxyCodeLine{00117\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{analytic__solutions_8h_af80636fa9442b533b2ece8cfb6bf7cb3}{Int\_Energy\_mu1\_Dem}}(\textcolor{keywordtype}{double}\ z,\ \mbox{\hyperlink{class_cosmos}{Cosmos}}\ \&cosm,\ \textcolor{keywordtype}{double}\ fac=1.0);}
+\DoxyCodeLine{00118\ }
+\DoxyCodeLine{00119\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00120\ }
+\DoxyCodeLine{00121\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00122\ \textcolor{comment}{//==================================================================================================}}
+
+\end{DoxyCode}

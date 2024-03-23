@@ -1,0 +1,151 @@
+\doxysection{Measurement\+\_\+\+Likelihoods.\+hpp}
+\hypertarget{_measurement___likelihoods_8hpp_source}{}\label{_measurement___likelihoods_8hpp_source}\index{Measurements/Measurement\_Likelihoods.hpp@{Measurements/Measurement\_Likelihoods.hpp}}
+\mbox{\hyperlink{_measurement___likelihoods_8hpp}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//============================================================================//}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//\ Author:\ JC\ (Feb\ 2023)}}
+\DoxyCodeLine{00003\ \textcolor{comment}{//\ Last\ modification:\ Feb\ 2023}}
+\DoxyCodeLine{00004\ \textcolor{comment}{//\ University\ of\ Manchester}}
+\DoxyCodeLine{00005\ \textcolor{comment}{//\ All\ rights\ reserved.}}
+\DoxyCodeLine{00006\ \textcolor{comment}{//============================================================================//}}
+\DoxyCodeLine{00007\ \textcolor{preprocessor}{\#include\ <cmath>}}
+\DoxyCodeLine{00008\ \textcolor{preprocessor}{\#include\ <vector>}}
+\DoxyCodeLine{00009\ \textcolor{preprocessor}{\#include\ <string>}}
+\DoxyCodeLine{00010\ \textcolor{preprocessor}{\#include\ <algorithm>}}
+\DoxyCodeLine{00011\ \textcolor{preprocessor}{\#include\ <functional>}}
+\DoxyCodeLine{00012\ }
+\DoxyCodeLine{00013\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{routines_8h}{routines.h}}"{}}}
+\DoxyCodeLine{00014\ }
+\DoxyCodeLine{00015\ \textcolor{comment}{//============================================================================//}}
+\DoxyCodeLine{00016\ \textcolor{comment}{//\ Class\ for\ using\ distortion\ data}}
+\DoxyCodeLine{00017\ \textcolor{comment}{//============================================================================//}}
+\DoxyCodeLine{00018\ \textcolor{keyword}{class\ }\mbox{\hyperlink{class_distortion___data}{Distortion\_Data}}}
+\DoxyCodeLine{00019\ \{}
+\DoxyCodeLine{00020\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00021\ }
+\DoxyCodeLine{00022\ \textcolor{keyword}{protected}:}
+\DoxyCodeLine{00023\ \ \ \ \ \textcolor{keywordtype}{string}\ \mbox{\hyperlink{class_distortion___data_a0a1c7dcf6629ded6753a74b8377bfd47}{datafile}};}
+\DoxyCodeLine{00024\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_distortion___data_a10a0f0e53ebedea5f43191778a0bc3cb}{fac\_DT2DI}};\ \textcolor{comment}{//\ conversion\ of\ T\ [K]\ to\ DI\ [Jy/sr]}}
+\DoxyCodeLine{00025\ \ \ \ \ }
+\DoxyCodeLine{00026\ \ \ \ \ vector<double>\ \mbox{\hyperlink{class_distortion___data_a03c8c41b8f066c9174ed08537c230a3c}{nu}};}
+\DoxyCodeLine{00027\ \ \ \ \ vector<double>\ \mbox{\hyperlink{class_distortion___data_ac24e92357b31602680d6916e76f81047}{DI}};}
+\DoxyCodeLine{00028\ \ \ \ \ vector<double>\ \mbox{\hyperlink{class_distortion___data_a955f6ca67fa9bbfd30213f3d1c83fc36}{DI\_G}};\ \textcolor{comment}{//\ temperature\ shift\ spectrum\ in\ Jy/sr}}
+\DoxyCodeLine{00029\ \ \ \ \ vector<double>\ \mbox{\hyperlink{class_distortion___data_a8811a384dcd344bf323d87906ab80e93}{DI\_Y}};\ \textcolor{comment}{//\ y-\/distortion\ in\ Jy/sr}}
+\DoxyCodeLine{00030\ \ \ \ \ vector<vector<double>>\ \mbox{\hyperlink{class_distortion___data_a0b55d2b769704919af671c24d6f3decb}{iCov}};}
+\DoxyCodeLine{00031\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_distortion___data_a56c1503416c86e316f7bdedb15fa69b8}{lnL0}};}
+\DoxyCodeLine{00032\ }
+\DoxyCodeLine{00033\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00034\ }
+\DoxyCodeLine{00035\ \ \ \ \ \mbox{\hyperlink{class_distortion___data_a0fc5c11c73569ae00afe0a6455100c0a}{Distortion\_Data}}();}
+\DoxyCodeLine{00036\ \ \ \ \ \mbox{\hyperlink{class_distortion___data_ad33794b8f059aea3d8d58ade7b6475b9}{\string~Distortion\_Data}}();}
+\DoxyCodeLine{00037\ \ \ \ \ }
+\DoxyCodeLine{00038\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{class_distortion___data_a4995a6de05bd58ded4bc672a3b263dce}{output\_DI\_and\_error}}(\textcolor{keywordtype}{string}\ fname);}
+\DoxyCodeLine{00039\ \ \ \ \ }
+\DoxyCodeLine{00040\ \ \ \ \ vector<double>\ \mbox{\hyperlink{class_distortion___data_acb06439a69844cd15b2dd05268546a57}{interpolate\_on\_data}}(\textcolor{keyword}{const}\ vector<double>\ \&nu\_m,}
+\DoxyCodeLine{00041\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ vector<double>\ \&DI\_m);}
+\DoxyCodeLine{00042\ }
+\DoxyCodeLine{00043\ \ \ \ \ \textcolor{comment}{//\ for\ CMB\ spectrometer\ analysis\ only}}
+\DoxyCodeLine{00044\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{class_distortion___data_aa774adbeb66a04b8c483c793e04f13a5}{init\_DI\_G\_Y}}(\textcolor{keywordtype}{double}\ T0);}
+\DoxyCodeLine{00045\ \ \ \ \ vector<double>\ \mbox{\hyperlink{class_distortion___data_a6e1d4adb8405c3e8521073cd32bfa09d}{deproject\_DT}}\ (vector<double>\ \&DI\_m);}
+\DoxyCodeLine{00046\ \ \ \ \ vector<double>\ \mbox{\hyperlink{class_distortion___data_a57a985ad825d484e5b88162d6f7c22da}{deproject\_DTy}}(vector<double>\ \&DI\_m);}
+\DoxyCodeLine{00047\ }
+\DoxyCodeLine{00048\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_distortion___data_ac2e4dab7fd5b75a2b101b54d2b798a41}{eval\_lnLike}}\ \ \ \ \ \ (\textcolor{keyword}{const}\ vector<double>\ \&DI\_m);}
+\DoxyCodeLine{00049\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_distortion___data_a22e6fc3ed37a0b2c1151858601db5f20}{eval\_lnLike\_uplim}}(\textcolor{keyword}{const}\ vector<double>\ \&DI\_m);}
+\DoxyCodeLine{00050\ \};}
+\DoxyCodeLine{00051\ }
+\DoxyCodeLine{00052\ \textcolor{comment}{//============================================================================//}}
+\DoxyCodeLine{00053\ \textcolor{comment}{//\ Class\ to\ use\ FIRAS\ data}}
+\DoxyCodeLine{00054\ \textcolor{comment}{//============================================================================//}}
+\DoxyCodeLine{00055\ \textcolor{keyword}{class\ }\mbox{\hyperlink{class_f_i_r_a_s___data}{FIRAS\_Data}}\ :\ \mbox{\hyperlink{class_distortion___data}{Distortion\_Data}}}
+\DoxyCodeLine{00056\ \{}
+\DoxyCodeLine{00057\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00058\ }
+\DoxyCodeLine{00059\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00060\ }
+\DoxyCodeLine{00061\ \ \ \ \ \mbox{\hyperlink{class_f_i_r_a_s___data_aaf9d41c76cb8030d8ee76afb48b0fb61}{FIRAS\_Data}}(\textcolor{keywordtype}{double}\ T0=2.7255);}
+\DoxyCodeLine{00062\ \ \ \ \ \mbox{\hyperlink{class_f_i_r_a_s___data_accacd67c6c1ae4dddde16cfdcefde4b6}{\string~FIRAS\_Data}}();}
+\DoxyCodeLine{00063\ \ \ \ \ }
+\DoxyCodeLine{00064\ \ \ \ \ vector<double>\ \mbox{\hyperlink{class_f_i_r_a_s___data_a216968ec7a1eff6ebf081f1c3163d755}{lnLike}}(\textcolor{keyword}{const}\ vector<double>\ \&nu\_m,}
+\DoxyCodeLine{00065\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ vector<double>\ \&DI\_m,}
+\DoxyCodeLine{00066\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ deproject\_y,\ \textcolor{comment}{//\ ==\ 1\ deproject\ both\ T\ and\ y}}
+\DoxyCodeLine{00067\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ show=1);}
+\DoxyCodeLine{00068\ \};}
+\DoxyCodeLine{00069\ }
+\DoxyCodeLine{00070\ \textcolor{comment}{//============================================================================//}}
+\DoxyCodeLine{00071\ \textcolor{comment}{//\ Class\ to\ use\ PIXIE\ data}}
+\DoxyCodeLine{00072\ \textcolor{comment}{//-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\///}}
+\DoxyCodeLine{00073\ \textcolor{comment}{//\ Comment:\ DI\_err\ ==\ 2\ Jy/sr\ should\ give\ roughly\ 2\ sigma\ for\ mu\ =\ 10\string^-\/8}}
+\DoxyCodeLine{00074\ \textcolor{comment}{//============================================================================//}}
+\DoxyCodeLine{00075\ \textcolor{keyword}{class\ }\mbox{\hyperlink{class_p_i_x_i_e___data}{PIXIE\_Data}}\ :\ \mbox{\hyperlink{class_distortion___data}{Distortion\_Data}}}
+\DoxyCodeLine{00076\ \{}
+\DoxyCodeLine{00077\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00078\ }
+\DoxyCodeLine{00079\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00080\ }
+\DoxyCodeLine{00081\ \ \ \ \ \mbox{\hyperlink{class_p_i_x_i_e___data_a3fafa1003ccd67cef3421dd34ba590ac}{PIXIE\_Data}}(\textcolor{keywordtype}{double}\ T0=2.7255,\ \textcolor{keywordtype}{double}\ DI\_err=2.0);\ \textcolor{comment}{//\ constant\ DI\_err\ [Jy/sr]}}
+\DoxyCodeLine{00082\ \ \ \ \ \mbox{\hyperlink{class_p_i_x_i_e___data_a5538b7498c6927f740ce072cd1b563a6}{\string~PIXIE\_Data}}();}
+\DoxyCodeLine{00083\ \ \ \ \ }
+\DoxyCodeLine{00084\ \ \ \ \ vector<double>\ \mbox{\hyperlink{class_p_i_x_i_e___data_a6453ecdf5852138651bf3164b3048a61}{lnLike}}(\textcolor{keyword}{const}\ vector<double>\ \&nu\_m,}
+\DoxyCodeLine{00085\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ vector<double>\ \&DI\_m,}
+\DoxyCodeLine{00086\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ deproject\_y,\ \textcolor{comment}{//\ ==\ 1\ deproject\ both\ T\ and\ y}}
+\DoxyCodeLine{00087\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ show=1);}
+\DoxyCodeLine{00088\ \};}
+\DoxyCodeLine{00089\ }
+\DoxyCodeLine{00090\ \textcolor{comment}{//============================================================================//}}
+\DoxyCodeLine{00091\ \textcolor{comment}{//\ Class\ to\ use\ ARCADE\ data}}
+\DoxyCodeLine{00092\ \textcolor{comment}{//============================================================================//}}
+\DoxyCodeLine{00093\ \textcolor{keyword}{class\ }\mbox{\hyperlink{class_a_r_c_a_d_e___data}{ARCADE\_Data}}\ :\ \mbox{\hyperlink{class_distortion___data}{Distortion\_Data}}}
+\DoxyCodeLine{00094\ \{}
+\DoxyCodeLine{00095\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00096\ \ \ \ \ \textcolor{keywordtype}{bool}\ upper\_limit;}
+\DoxyCodeLine{00097\ \ \ \ \ }
+\DoxyCodeLine{00098\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00099\ }
+\DoxyCodeLine{00100\ \ \ \ \ \mbox{\hyperlink{class_a_r_c_a_d_e___data_aaacf9d1cdf0b5cb11d0d55bfa11c9670}{ARCADE\_Data}}(\textcolor{keywordtype}{bool}\ upper\_limit=1);}
+\DoxyCodeLine{00101\ \ \ \ \ \mbox{\hyperlink{class_a_r_c_a_d_e___data_a6129d29566556c88c1ddad758e45d327}{\string~ARCADE\_Data}}();}
+\DoxyCodeLine{00102\ \ \ \ \ }
+\DoxyCodeLine{00103\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_a_r_c_a_d_e___data_afa7f8c857cfbbaa9114eff7bd3ec7a90}{lnLike}}(\textcolor{keyword}{const}\ vector<double>\ \&nu\_m,}
+\DoxyCodeLine{00104\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ vector<double>\ \&DI\_m,}
+\DoxyCodeLine{00105\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ show=1);}
+\DoxyCodeLine{00106\ \};}
+\DoxyCodeLine{00107\ }
+\DoxyCodeLine{00108\ \textcolor{comment}{//============================================================================//}}
+\DoxyCodeLine{00109\ \textcolor{comment}{//\ Class\ to\ use\ LLFSS\ data}}
+\DoxyCodeLine{00110\ \textcolor{comment}{//============================================================================//}}
+\DoxyCodeLine{00111\ \textcolor{keyword}{class\ }\mbox{\hyperlink{class_l_l_f_s_s___data}{LLFSS\_Data}}\ :\ \mbox{\hyperlink{class_distortion___data}{Distortion\_Data}}}
+\DoxyCodeLine{00112\ \{}
+\DoxyCodeLine{00113\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00114\ \ \ \ \ \textcolor{keywordtype}{bool}\ upper\_limit;}
+\DoxyCodeLine{00115\ }
+\DoxyCodeLine{00116\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00117\ }
+\DoxyCodeLine{00118\ \ \ \ \ \mbox{\hyperlink{class_l_l_f_s_s___data_a2a72d22ffe614a40a355a739a3c82f77}{LLFSS\_Data}}(\textcolor{keywordtype}{bool}\ upper\_limit=1);}
+\DoxyCodeLine{00119\ \ \ \ \ \mbox{\hyperlink{class_l_l_f_s_s___data_a4e2a7909e697464e5e523151f4ea6732}{\string~LLFSS\_Data}}();}
+\DoxyCodeLine{00120\ \ \ \ \ }
+\DoxyCodeLine{00121\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_l_l_f_s_s___data_a507ae726b83f170f143e849be146bbbe}{lnLike}}(\textcolor{keyword}{const}\ vector<double>\ \&nu\_m,}
+\DoxyCodeLine{00122\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ vector<double>\ \&DI\_m,}
+\DoxyCodeLine{00123\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ show=1);}
+\DoxyCodeLine{00124\ \};}
+\DoxyCodeLine{00125\ }
+\DoxyCodeLine{00126\ \textcolor{comment}{//============================================================================//}}
+\DoxyCodeLine{00127\ \textcolor{comment}{//\ Class\ to\ use\ EDGES\ data}}
+\DoxyCodeLine{00128\ \textcolor{comment}{//============================================================================//}}
+\DoxyCodeLine{00129\ \textcolor{keyword}{class\ }\mbox{\hyperlink{class_e_d_g_e_s___data}{EDGES\_Data}}\ :\ \mbox{\hyperlink{class_distortion___data}{Distortion\_Data}}}
+\DoxyCodeLine{00130\ \{}
+\DoxyCodeLine{00131\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00132\ \ \ \ \ \textcolor{keywordtype}{bool}\ upper\_limit;}
+\DoxyCodeLine{00133\ \ \ \ \ }
+\DoxyCodeLine{00134\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00135\ }
+\DoxyCodeLine{00136\ \ \ \ \ \mbox{\hyperlink{class_e_d_g_e_s___data_a6b1787c6b33c5dafc4c50dc0b34052c8}{EDGES\_Data}}(\textcolor{keywordtype}{bool}\ upper\_limit=1);}
+\DoxyCodeLine{00137\ \ \ \ \ \mbox{\hyperlink{class_e_d_g_e_s___data_a0ea8b427b5a5c4bdd8d7c5d123082c38}{\string~EDGES\_Data}}()\{\};}
+\DoxyCodeLine{00138\ \ \ \ \ }
+\DoxyCodeLine{00139\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_e_d_g_e_s___data_a30fb7a6dd92f181f8b247d91e812b2f9}{lnLike}}(vector<double>\ z\_m,}
+\DoxyCodeLine{00140\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ vector<double>\ DTs\_m,}
+\DoxyCodeLine{00141\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ show=1);}
+\DoxyCodeLine{00142\ \};}
+\DoxyCodeLine{00143\ }
+\DoxyCodeLine{00144\ \textcolor{comment}{//============================================================================//}}
+\DoxyCodeLine{00145\ \textcolor{comment}{//============================================================================//}}
+
+\end{DoxyCode}

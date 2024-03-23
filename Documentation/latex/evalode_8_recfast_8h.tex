@@ -1,0 +1,72 @@
+\doxysection{Tools/\+Cosmology/\+Recfast++/include/evalode.Recfast.\+h File Reference}
+\hypertarget{evalode_8_recfast_8h}{}\label{evalode_8_recfast_8h}\index{Tools/Cosmology/Recfast++/include/evalode.Recfast.h@{Tools/Cosmology/Recfast++/include/evalode.Recfast.h}}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \mbox{\hyperlink{evalode_8_recfast_8h_a76524414c9c69f32c9dc2f318a0c37b6}{Set\+\_\+evalode\+\_\+\+Vars}} (const \mbox{\hyperlink{struct_rec_pars}{Rec\+Pars}} \&Rec\+Inputs)
+\item 
+const \mbox{\hyperlink{struct_rec_pars}{Rec\+Pars}} \& \mbox{\hyperlink{evalode_8_recfast_8h_a71d49be54e60182c3e15a6e0a683c0b6}{Get\+\_\+evalode\+\_\+\+Vars}} ()
+\item 
+void \mbox{\hyperlink{evalode_8_recfast_8h_a5673c337a321f9c25907867f0e5919bb}{evaluate\+\_\+\+Recfast\+\_\+\+System}} (double z, double \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}}\mbox{[}$\,$\mbox{]}, double fvec\mbox{[}$\,$\mbox{]}, int n)
+\item 
+void \mbox{\hyperlink{evalode_8_recfast_8h_a136642693bb97eb6add76ed62cd8ebcd}{evaluate\+\_\+\+Recfast\+\_\+\+System\+\_\+\+HIHe\+IHe\+II}} (double z, double \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}}\mbox{[}$\,$\mbox{]}, double fvec\mbox{[}$\,$\mbox{]}, int n)
+\item 
+void \mbox{\hyperlink{evalode_8_recfast_8h_af6cecd099b9ce736cef227a7ff9a40ae}{evaluate\+\_\+\+Recfast\+\_\+\+System\+\_\+\+HIHe\+IHe\+II}} (double z, double \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}}\mbox{[}$\,$\mbox{]}, double fvec\mbox{[}$\,$\mbox{]}, int n, const \mbox{\hyperlink{struct_rec_pars}{Rec\+Pars}} \&Rec\+Inputs)
+\item 
+void \mbox{\hyperlink{evalode_8_recfast_8h_a51b347b3a58f07673a7f40bdd5ba9fe5}{fcn\+\_\+\+Recfast\+\_\+pp}} (int \texorpdfstring{$\ast$}{*}neq, double \texorpdfstring{$\ast$}{*}z, double \texorpdfstring{$\ast$}{*}\mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}}, double \texorpdfstring{$\ast$}{*}f)
+\item 
+void \mbox{\hyperlink{evalode_8_recfast_8h_aebf8ee8353b23d4da3af55e12861adcc}{set\+\_\+rescalings}} (const vector$<$ double $>$ \&ff)
+\item 
+void \mbox{\hyperlink{evalode_8_recfast_8h_ae4b5618955090d738c7ba0972d17ba92}{fcn\+\_\+\+Recfast\+\_\+pp\+\_\+rescaled}} (int \texorpdfstring{$\ast$}{*}neq, double \texorpdfstring{$\ast$}{*}z, double \texorpdfstring{$\ast$}{*}\mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}}, double \texorpdfstring{$\ast$}{*}f)
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{evalode_8_recfast_8h_a5673c337a321f9c25907867f0e5919bb}\label{evalode_8_recfast_8h_a5673c337a321f9c25907867f0e5919bb} 
+\index{evalode.Recfast.h@{evalode.Recfast.h}!evaluate\_Recfast\_System@{evaluate\_Recfast\_System}}
+\index{evaluate\_Recfast\_System@{evaluate\_Recfast\_System}!evalode.Recfast.h@{evalode.Recfast.h}}
+\doxysubsubsection{\texorpdfstring{evaluate\_Recfast\_System()}{evaluate\_Recfast\_System()}}
+{\footnotesize\ttfamily void evaluate\+\_\+\+Recfast\+\_\+\+System (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{double}]{y\mbox{[}$\,$\mbox{]},  }\item[{double}]{fvec\mbox{[}$\,$\mbox{]},  }\item[{int}]{n }\end{DoxyParamCaption})}
+
+\Hypertarget{evalode_8_recfast_8h_a136642693bb97eb6add76ed62cd8ebcd}\label{evalode_8_recfast_8h_a136642693bb97eb6add76ed62cd8ebcd} 
+\index{evalode.Recfast.h@{evalode.Recfast.h}!evaluate\_Recfast\_System\_HIHeIHeII@{evaluate\_Recfast\_System\_HIHeIHeII}}
+\index{evaluate\_Recfast\_System\_HIHeIHeII@{evaluate\_Recfast\_System\_HIHeIHeII}!evalode.Recfast.h@{evalode.Recfast.h}}
+\doxysubsubsection{\texorpdfstring{evaluate\_Recfast\_System\_HIHeIHeII()}{evaluate\_Recfast\_System\_HIHeIHeII()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily void evaluate\+\_\+\+Recfast\+\_\+\+System\+\_\+\+HIHe\+IHe\+II (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{double}]{y\mbox{[}$\,$\mbox{]},  }\item[{double}]{fvec\mbox{[}$\,$\mbox{]},  }\item[{int}]{n }\end{DoxyParamCaption})}
+
+\Hypertarget{evalode_8_recfast_8h_af6cecd099b9ce736cef227a7ff9a40ae}\label{evalode_8_recfast_8h_af6cecd099b9ce736cef227a7ff9a40ae} 
+\index{evalode.Recfast.h@{evalode.Recfast.h}!evaluate\_Recfast\_System\_HIHeIHeII@{evaluate\_Recfast\_System\_HIHeIHeII}}
+\index{evaluate\_Recfast\_System\_HIHeIHeII@{evaluate\_Recfast\_System\_HIHeIHeII}!evalode.Recfast.h@{evalode.Recfast.h}}
+\doxysubsubsection{\texorpdfstring{evaluate\_Recfast\_System\_HIHeIHeII()}{evaluate\_Recfast\_System\_HIHeIHeII()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily void evaluate\+\_\+\+Recfast\+\_\+\+System\+\_\+\+HIHe\+IHe\+II (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{double}]{y\mbox{[}$\,$\mbox{]},  }\item[{double}]{fvec\mbox{[}$\,$\mbox{]},  }\item[{int}]{n,  }\item[{const \mbox{\hyperlink{struct_rec_pars}{Rec\+Pars}} \&}]{Rec\+Inputs }\end{DoxyParamCaption})}
+
+\Hypertarget{evalode_8_recfast_8h_a51b347b3a58f07673a7f40bdd5ba9fe5}\label{evalode_8_recfast_8h_a51b347b3a58f07673a7f40bdd5ba9fe5} 
+\index{evalode.Recfast.h@{evalode.Recfast.h}!fcn\_Recfast\_pp@{fcn\_Recfast\_pp}}
+\index{fcn\_Recfast\_pp@{fcn\_Recfast\_pp}!evalode.Recfast.h@{evalode.Recfast.h}}
+\doxysubsubsection{\texorpdfstring{fcn\_Recfast\_pp()}{fcn\_Recfast\_pp()}}
+{\footnotesize\ttfamily void fcn\+\_\+\+Recfast\+\_\+pp (\begin{DoxyParamCaption}\item[{int \texorpdfstring{$\ast$}{*}}]{neq,  }\item[{double \texorpdfstring{$\ast$}{*}}]{z,  }\item[{double \texorpdfstring{$\ast$}{*}}]{y,  }\item[{double \texorpdfstring{$\ast$}{*}}]{f }\end{DoxyParamCaption})}
+
+\Hypertarget{evalode_8_recfast_8h_ae4b5618955090d738c7ba0972d17ba92}\label{evalode_8_recfast_8h_ae4b5618955090d738c7ba0972d17ba92} 
+\index{evalode.Recfast.h@{evalode.Recfast.h}!fcn\_Recfast\_pp\_rescaled@{fcn\_Recfast\_pp\_rescaled}}
+\index{fcn\_Recfast\_pp\_rescaled@{fcn\_Recfast\_pp\_rescaled}!evalode.Recfast.h@{evalode.Recfast.h}}
+\doxysubsubsection{\texorpdfstring{fcn\_Recfast\_pp\_rescaled()}{fcn\_Recfast\_pp\_rescaled()}}
+{\footnotesize\ttfamily void fcn\+\_\+\+Recfast\+\_\+pp\+\_\+rescaled (\begin{DoxyParamCaption}\item[{int \texorpdfstring{$\ast$}{*}}]{neq,  }\item[{double \texorpdfstring{$\ast$}{*}}]{z,  }\item[{double \texorpdfstring{$\ast$}{*}}]{y,  }\item[{double \texorpdfstring{$\ast$}{*}}]{f }\end{DoxyParamCaption})}
+
+\Hypertarget{evalode_8_recfast_8h_a71d49be54e60182c3e15a6e0a683c0b6}\label{evalode_8_recfast_8h_a71d49be54e60182c3e15a6e0a683c0b6} 
+\index{evalode.Recfast.h@{evalode.Recfast.h}!Get\_evalode\_Vars@{Get\_evalode\_Vars}}
+\index{Get\_evalode\_Vars@{Get\_evalode\_Vars}!evalode.Recfast.h@{evalode.Recfast.h}}
+\doxysubsubsection{\texorpdfstring{Get\_evalode\_Vars()}{Get\_evalode\_Vars()}}
+{\footnotesize\ttfamily const \mbox{\hyperlink{struct_rec_pars}{Rec\+Pars}} \& Get\+\_\+evalode\+\_\+\+Vars (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+\Hypertarget{evalode_8_recfast_8h_a76524414c9c69f32c9dc2f318a0c37b6}\label{evalode_8_recfast_8h_a76524414c9c69f32c9dc2f318a0c37b6} 
+\index{evalode.Recfast.h@{evalode.Recfast.h}!Set\_evalode\_Vars@{Set\_evalode\_Vars}}
+\index{Set\_evalode\_Vars@{Set\_evalode\_Vars}!evalode.Recfast.h@{evalode.Recfast.h}}
+\doxysubsubsection{\texorpdfstring{Set\_evalode\_Vars()}{Set\_evalode\_Vars()}}
+{\footnotesize\ttfamily void Set\+\_\+evalode\+\_\+\+Vars (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{struct_rec_pars}{Rec\+Pars}} \&}]{Rec\+Inputs }\end{DoxyParamCaption})}
+
+\Hypertarget{evalode_8_recfast_8h_aebf8ee8353b23d4da3af55e12861adcc}\label{evalode_8_recfast_8h_aebf8ee8353b23d4da3af55e12861adcc} 
+\index{evalode.Recfast.h@{evalode.Recfast.h}!set\_rescalings@{set\_rescalings}}
+\index{set\_rescalings@{set\_rescalings}!evalode.Recfast.h@{evalode.Recfast.h}}
+\doxysubsubsection{\texorpdfstring{set\_rescalings()}{set\_rescalings()}}
+{\footnotesize\ttfamily void set\+\_\+rescalings (\begin{DoxyParamCaption}\item[{const vector$<$ double $>$ \&}]{ff }\end{DoxyParamCaption})}
+

@@ -1,0 +1,112 @@
+\doxysection{Voigtprofiles.\+h}
+\hypertarget{_voigtprofiles_8h_source}{}\label{_voigtprofiles_8h_source}\index{Tools/Line\_profiles/Voigtprofiles.h@{Tools/Line\_profiles/Voigtprofiles.h}}
+\mbox{\hyperlink{_voigtprofiles_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//==========================================================================================}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//\ Author:\ Jens\ Chluba\ }}
+\DoxyCodeLine{00003\ \textcolor{comment}{//\ last\ modified:\ Oct\ 2010}}
+\DoxyCodeLine{00004\ \textcolor{comment}{//}}
+\DoxyCodeLine{00005\ \textcolor{comment}{//\ Purpose:\ computation\ of\ the\ Voigt-\/profile\ and\ integrals\ over\ it}}
+\DoxyCodeLine{00006\ \textcolor{comment}{//==========================================================================================}}
+\DoxyCodeLine{00007\ \textcolor{comment}{//\ note:\ x\ \ =\ (nu-\/nu0)/\ DnuT}}
+\DoxyCodeLine{00008\ \textcolor{comment}{//\ \ \ \ \ \ \ a\ ==\ Voigt\ parameter}}
+\DoxyCodeLine{00009\ \textcolor{comment}{//==========================================================================================}}
+\DoxyCodeLine{00010\ }
+\DoxyCodeLine{00011\ \textcolor{preprocessor}{\#ifndef\ VOIGTPROFILE\_NEW\_H}}
+\DoxyCodeLine{00012\ \textcolor{preprocessor}{\#define\ VOIGTPROFILE\_NEW\_H}}
+\DoxyCodeLine{00013\ }
+\DoxyCodeLine{00014\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{physical__consts_8h}{physical\_consts.h}}"{}}}
+\DoxyCodeLine{00015\ }
+\DoxyCodeLine{00016\ \textcolor{keyword}{class\ }\mbox{\hyperlink{class_voigtprofile___base}{Voigtprofile\_Base}}}
+\DoxyCodeLine{00017\ \{}
+\DoxyCodeLine{00018\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00019\ \ \ \ \ }
+\DoxyCodeLine{00020\ \ \ \ \ \textcolor{comment}{//\ -\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/\ Atomic\ data\ -\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{00021\ \ \ \ \ \textcolor{keywordtype}{double}\ nu21;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Hz}}
+\DoxyCodeLine{00022\ \ \ \ \ \textcolor{keywordtype}{double}\ lambda21;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ cm}}
+\DoxyCodeLine{00023\ \ \ \ \ \textcolor{keywordtype}{double}\ A21;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ 1/s}}
+\DoxyCodeLine{00024\ \ \ \ \ \textcolor{keywordtype}{double}\ f12;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ 1/s\ \ }}
+\DoxyCodeLine{00025\ \ \ \ \ \textcolor{keywordtype}{double}\ Gamma;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ total\ line\ width\ Gamma=Sum\ A\_ij}}
+\DoxyCodeLine{00026\ \ \ \ \ \textcolor{keywordtype}{double}\ AM;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ atomic\ mass\ in\ units\ of\ mp}}
+\DoxyCodeLine{00027\ \ \ \ \ \textcolor{keywordtype}{double}\ k\_mHc2;}
+\DoxyCodeLine{00028\ \ \ \ \ }
+\DoxyCodeLine{00029\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00030\ \ \ \ \ }
+\DoxyCodeLine{00031\ \ \ \ \ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00032\ \ \ \ \ \textcolor{comment}{//\ Konstructors\ and\ Destructors}}
+\DoxyCodeLine{00033\ \ \ \ \ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00034\ \ \ \ \ \mbox{\hyperlink{class_voigtprofile___base_a8a98f29b92d2041d1fcda4a12b5ffe7c}{Voigtprofile\_Base}}();}
+\DoxyCodeLine{00035\ \ \ \ \ \mbox{\hyperlink{class_voigtprofile___base_acac5361746123550594faf630f8a6d4d}{\string~Voigtprofile\_Base}}();}
+\DoxyCodeLine{00036\ \ \ \ \ }
+\DoxyCodeLine{00037\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{class_voigtprofile___base_a8d10b5ccfc91e9f713342bc70b367900}{Set\_atomic\_data}}(\textcolor{keywordtype}{double}\ nu21,\ \textcolor{keywordtype}{double}\ lambda21,\ \textcolor{keywordtype}{double}\ A21,\ \textcolor{keywordtype}{double}\ f12,\ \textcolor{keywordtype}{double}\ AM=1);}
+\DoxyCodeLine{00038\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{class_voigtprofile___base_a1c6180b25d7e567fc0587c6e4ad19a13}{Set\_atomic\_data\_Gamma}}(\textcolor{keywordtype}{double}\ nu21,\ \textcolor{keywordtype}{double}\ lambda21,\ \textcolor{keywordtype}{double}\ A21,\ \textcolor{keywordtype}{double}\ f12,\ \textcolor{keywordtype}{double}\ Gamma,\ \textcolor{keywordtype}{double}\ AM=1);}
+\DoxyCodeLine{00039\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_voigtprofile___base_a42d3189f4c65db5f93b94d1f64d5f69b}{Get\_nu21}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ nu21;\ \}\ }
+\DoxyCodeLine{00040\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_voigtprofile___base_abc158db1ca003e51ac63a381f3bfd568}{Get\_A21}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ A21;\ \}\ }
+\DoxyCodeLine{00041\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_voigtprofile___base_a898279f0db84dd1bc0277a6f3579d497}{Get\_f12}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ f12;\ \}\ }
+\DoxyCodeLine{00042\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_voigtprofile___base_a3e673605d95e4d3894b4af31755644e2}{Get\_lambda21}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ lambda21;\ \}\ }
+\DoxyCodeLine{00043\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_voigtprofile___base_a8a528614774653d1e0e217a56a4d5ec8}{Get\_Gamma}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ Gamma;\ \}\ }
+\DoxyCodeLine{00044\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_voigtprofile___base_ace5128030ff7d10fcaabfeb51069b167}{Get\_AM}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ AM;\ \}\ }
+\DoxyCodeLine{00045\ \ \ \ \ }
+\DoxyCodeLine{00046\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{class_voigtprofile___base_a4d6a60be82f14eb5f4edfbe64b6b9ff5}{display\_atomic\_data}}()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00047\ \ \ \ \ }
+\DoxyCodeLine{00048\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_voigtprofile___base_a7c9345b5e48d905ad2c0b20c80e21b9f}{DnuT}}(\textcolor{keywordtype}{double}\ Tm)\{\ \textcolor{keywordflow}{return}\ nu21*sqrt(\ 2.0*k\_mHc2*Tm/AM\ );\}\ \textcolor{comment}{//\ Doppler\ width}}
+\DoxyCodeLine{00049\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_voigtprofile___base_afbea6e84d281cb5cf9be30a4c969ca53}{DnuT\_nu12}}(\textcolor{keywordtype}{double}\ Tm)\{\ \textcolor{keywordflow}{return}\ sqrt(\ 2.0*k\_mHc2*Tm/AM\ );\}\ \textcolor{comment}{//\ Doppler\ width\ }}
+\DoxyCodeLine{00050\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_voigtprofile___base_aab0625072202c81ccdf2a305389e463a}{aVoigt}}(\textcolor{keywordtype}{double}\ Tm)\{\ \textcolor{keywordflow}{return}\ Gamma/\mbox{\hyperlink{_definitions_8h_a51691be277b6d2a5d45e83224a53bf5e}{FOURPI}}/\mbox{\hyperlink{class_voigtprofile___base_a7c9345b5e48d905ad2c0b20c80e21b9f}{DnuT}}(Tm);\ \}}
+\DoxyCodeLine{00051\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_voigtprofile___base_a991907ec76bc2275a8461f8d8efa5fe3}{a2Dn\_n0}}(\textcolor{keywordtype}{double}\ a)\{\ \textcolor{keywordflow}{return}\ Gamma/\mbox{\hyperlink{_definitions_8h_a51691be277b6d2a5d45e83224a53bf5e}{FOURPI}}/a/nu21;\ \}}
+\DoxyCodeLine{00052\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_voigtprofile___base_a9a8ac32040763f4a139004c4cffed7ee}{nu2x}}(\textcolor{keywordtype}{double}\ nu,\ \textcolor{keywordtype}{double}\ Tm)\{\ \textcolor{keywordflow}{return}\ (nu-\/nu21)/\mbox{\hyperlink{class_voigtprofile___base_a7c9345b5e48d905ad2c0b20c80e21b9f}{DnuT}}(Tm);\}}
+\DoxyCodeLine{00053\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_voigtprofile___base_a83496bc08393063631ee2149ce2a9cb1}{x2nu}}(\textcolor{keywordtype}{double}\ xD,\ \textcolor{keywordtype}{double}\ Tm)\{\ \textcolor{keywordflow}{return}\ xD*\mbox{\hyperlink{class_voigtprofile___base_a7c9345b5e48d905ad2c0b20c80e21b9f}{DnuT}}(Tm)+nu21;\}}
+\DoxyCodeLine{00054\ \ \ \ \ }
+\DoxyCodeLine{00055\ \ \ \ \ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00056\ \ \ \ \ \textcolor{comment}{//\ simple\ approximations\ of\ Voigt-\/profile}}
+\DoxyCodeLine{00057\ \ \ \ \ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00058\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_voigtprofile___base_a4a0537b3f39409248c7b39fb1afe1193}{phi\_DC}}(\textcolor{keywordtype}{double}\ x);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ normal\ Doppler\ core}}
+\DoxyCodeLine{00059\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_voigtprofile___base_a4a0537b3f39409248c7b39fb1afe1193}{phi\_DC}}(\textcolor{keywordtype}{double}\ x,\ \textcolor{keywordtype}{double}\ a);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ renormalized\ Doppler\ core}}
+\DoxyCodeLine{00060\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_voigtprofile___base_ab3dd7122947c4f6fd0fa10e73a149935}{phi\_wings}}(\textcolor{keywordtype}{double}\ x,\ \textcolor{keywordtype}{double}\ a);\ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ profile\ in\ the\ wings}}
+\DoxyCodeLine{00061\ }
+\DoxyCodeLine{00062\ \ \ \ \ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00063\ \ \ \ \ \textcolor{comment}{//\ simple\ approximations\ for\ the\ 1.\ derivative\ of\ Voigt-\/profile}}
+\DoxyCodeLine{00064\ \ \ \ \ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00065\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_voigtprofile___base_a4cd805b619fc2a68bf16a2d0f7af92be}{dphi\_dx\_DC}}(\textcolor{keywordtype}{double}\ x);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ normal\ Doppler\ core}}
+\DoxyCodeLine{00066\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_voigtprofile___base_a4cd805b619fc2a68bf16a2d0f7af92be}{dphi\_dx\_DC}}(\textcolor{keywordtype}{double}\ x,\ \textcolor{keywordtype}{double}\ a);\ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ renormalized\ Doppler\ core}}
+\DoxyCodeLine{00067\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_voigtprofile___base_a057322de04700c0becd455d5d14b9df9}{dphi\_dx\_wings}}(\textcolor{keywordtype}{double}\ x,\ \textcolor{keywordtype}{double}\ a);\ \ \ \ \ \ \ \textcolor{comment}{//\ profile\ in\ the\ wings}}
+\DoxyCodeLine{00068\ \ \ \ \ }
+\DoxyCodeLine{00069\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_voigtprofile___base_a38cf4636cad47918b7cf87355a45060b}{xi\_Int\_wings}}(\textcolor{keywordtype}{double}\ x,\ \textcolor{keywordtype}{double}\ a);\ \ \ \ \ \ \ \ \textcolor{comment}{//\ Integral\ over\ wing\ region\ Int\_-\/infinity\string^x\ phi\_wings\ dx}}
+\DoxyCodeLine{00070\ \};}
+\DoxyCodeLine{00071\ }
+\DoxyCodeLine{00072\ \textcolor{keyword}{class\ }\mbox{\hyperlink{class_voigtprofile___dawson}{Voigtprofile\_Dawson}}\ :\ \textcolor{keyword}{public}\ \mbox{\hyperlink{class_voigtprofile___base}{Voigtprofile\_Base}}}
+\DoxyCodeLine{00073\ \{}
+\DoxyCodeLine{00074\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00075\ \ \ \ \ }
+\DoxyCodeLine{00076\ \ \ \ \ \textcolor{keywordtype}{double}\ Dawson(\textcolor{keywordtype}{double}\ x);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Dawson-\/integral\ exp(-\/x\string^2)\ *\ int\_0\string^x\ \ exp(y\string^2)\ dy}}
+\DoxyCodeLine{00077\ \ \ \ \ \textcolor{keywordtype}{void}\ eval\_Hn(\textcolor{keywordtype}{double}\ x,\ \textcolor{keywordtype}{double}\ *H);}
+\DoxyCodeLine{00078\ \ \ \ \ \textcolor{keywordtype}{void}\ eval\_dHn(\textcolor{keywordtype}{double}\ x,\ \textcolor{keywordtype}{double}\ *dH);}
+\DoxyCodeLine{00079\ \ \ \ \ \textcolor{keywordtype}{void}\ eval\_IHn(\textcolor{keywordtype}{double}\ x1,\ \textcolor{keywordtype}{double}\ x2,\ \textcolor{keywordtype}{double}\ *IH);}
+\DoxyCodeLine{00080\ \ \ \ \ }
+\DoxyCodeLine{00081\ \ \ \ \ \textcolor{keywordtype}{double}\ xi\_Int\_Dawson(\textcolor{keywordtype}{double}\ \mbox{\hyperlink{main___source__term_8cpp_ab5bbe897a0c25c58341c216a1b31fbbf}{xmin}},\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{main___source__term_8cpp_a30554afc6599846bcd01cbf986d0998a}{xmax}},\ \textcolor{keywordtype}{double}\ a);\ \ \ }
+\DoxyCodeLine{00082\ \ \ \ \ }
+\DoxyCodeLine{00083\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00084\ \ \ \ \ }
+\DoxyCodeLine{00085\ \ \ \ \ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00086\ \ \ \ \ \textcolor{comment}{//\ Konstructors\ and\ Destructors}}
+\DoxyCodeLine{00087\ \ \ \ \ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00088\ \ \ \ \ \mbox{\hyperlink{class_voigtprofile___dawson_a0b77cbfd5fcebfebd399b2b146dfe3f4}{Voigtprofile\_Dawson}}();}
+\DoxyCodeLine{00089\ \ \ \ \ \mbox{\hyperlink{class_voigtprofile___dawson_a11d868e50739a2acf9325890ab0f21f0}{\string~Voigtprofile\_Dawson}}();}
+\DoxyCodeLine{00090\ \ \ \ \ }
+\DoxyCodeLine{00091\ \ \ \ \ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00092\ \ \ \ \ \textcolor{comment}{//\ different\ versions\ for\ the\ Voigt-\/profile}}
+\DoxyCodeLine{00093\ \ \ \ \ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00094\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_voigtprofile___dawson_a72205bbea29adb5fa8ebf4187bf4640f}{phi}}(\textcolor{keywordtype}{double}\ x,\ \textcolor{keywordtype}{double}\ a);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Voigt-\/profile\ based\ on\ expansion\ in\ a\ (Mihalas)\ }}
+\DoxyCodeLine{00095\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_voigtprofile___dawson_a6cd3f1859f358b90c4ce57456ecccb6f}{dphi\_dx}}(\textcolor{keywordtype}{double}\ x,\ \textcolor{keywordtype}{double}\ a);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ 1.\ derivative\ of\ Voigt-\/profile\ \ }}
+\DoxyCodeLine{00096\ \ \ \ \ }
+\DoxyCodeLine{00097\ \ \ \ \ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00098\ \ \ \ \ \textcolor{comment}{//\ integrals\ over\ the\ Voigt-\/function}}
+\DoxyCodeLine{00099\ \ \ \ \ \textcolor{comment}{//======================================================================================}}
+\DoxyCodeLine{00100\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_voigtprofile___dawson_a6c544b9a1a5305c9c543c4187d33105a}{xi\_Int}}(\textcolor{keywordtype}{double}\ \mbox{\hyperlink{main___source__term_8cpp_ab5bbe897a0c25c58341c216a1b31fbbf}{xmin}},\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{main___source__term_8cpp_a30554afc6599846bcd01cbf986d0998a}{xmax}},\ \textcolor{keywordtype}{double}\ a);\ \ \ \ \ \ \ \textcolor{comment}{//\ int\_\{-\/xmin\}\string^xmax\ phi(y)\ dy}}
+\DoxyCodeLine{00101\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_voigtprofile___dawson_a6c544b9a1a5305c9c543c4187d33105a}{xi\_Int}}(\textcolor{keywordtype}{double}\ x,\ \textcolor{keywordtype}{double}\ a);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ int\_\{-\/infinity\}\string^x\ phi(y)\ dy}}
+\DoxyCodeLine{00102\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_voigtprofile___dawson_ad60e6b28693f9b0ea16dc66134c96fab}{xi\_Int\_xc}}(\textcolor{keywordtype}{double}\ x,\ \textcolor{keywordtype}{double}\ a);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ int\_\{-\/xc\}\string^x\ phi(y)\ dy\ with\ xc=-\/nu0/DnuD}}
+\DoxyCodeLine{00103\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_voigtprofile___dawson_ac4fafdf8d52f62cf405f55a4975b265d}{chi\_Int}}(\textcolor{keywordtype}{double}\ x,\ \textcolor{keywordtype}{double}\ a);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ int\_x\string^\{infinity\}\ phi(y)\ dy}}
+\DoxyCodeLine{00104\ \};}
+\DoxyCodeLine{00105\ }
+\DoxyCodeLine{00106\ \textcolor{preprocessor}{\#endif}}
+
+\end{DoxyCode}

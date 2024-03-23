@@ -1,0 +1,33 @@
+\doxysection{Patterson.\+h}
+\hypertarget{_patterson_8h_source}{}\label{_patterson_8h_source}\index{Tools/Integration/Patterson.h@{Tools/Integration/Patterson.h}}
+\mbox{\hyperlink{_patterson_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//\ Author\ Jens\ Chluba\ Jan\ 2010}}
+\DoxyCodeLine{00003\ \textcolor{comment}{//\ Last\ modification:\ April\ 2011}}
+\DoxyCodeLine{00004\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00005\ \textcolor{preprocessor}{\#ifndef\ PATTERSON\_H}}
+\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#define\ PATTERSON\_H}}
+\DoxyCodeLine{00007\ }
+\DoxyCodeLine{00008\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00009\ \textcolor{comment}{//\ patterson\ formulae\ \&\ integration}}
+\DoxyCodeLine{00010\ \textcolor{comment}{//\ Integral\_-\/1\string^1\ f(x)\ dx\ =\ f(0)+Sum\ \_1\string^order\ w[i]*(f(0-\/x[i])+f(0+x[i]))}}
+\DoxyCodeLine{00011\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00012\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{_patterson_8h_ae510287cb3147dd28e819aae5fb56a19}{Integrate\_using\_Patterson}}(\textcolor{keywordtype}{double}\ a,\ \textcolor{keywordtype}{double}\ b,\ \textcolor{keywordtype}{double}\ epsrel,\ \textcolor{keywordtype}{double}\ epsabs,\ }
+\DoxyCodeLine{00013\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ (*fptr)(\textcolor{keywordtype}{double}),\ \textcolor{keywordtype}{int}\ *neval,\ \textcolor{keywordtype}{double}\ *r);}
+\DoxyCodeLine{00014\ }
+\DoxyCodeLine{00015\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{_patterson_8h_ae510287cb3147dd28e819aae5fb56a19}{Integrate\_using\_Patterson}}(\textcolor{keywordtype}{double}\ a,\ \textcolor{keywordtype}{double}\ b,\ \textcolor{keywordtype}{double}\ epsrel,\ \textcolor{keywordtype}{double}\ epsabs,\ }
+\DoxyCodeLine{00016\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ (*fptr)(\textcolor{keywordtype}{double},\ \textcolor{keywordtype}{void}\ *p),\ \textcolor{keywordtype}{int}\ *neval,\ \textcolor{keywordtype}{double}\ *r,\ \textcolor{keywordtype}{void}\ *p);}
+\DoxyCodeLine{00017\ \ \ \ \ }
+\DoxyCodeLine{00018\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{_patterson_8h_af2ec9d1b1d5803701dba7acdb5553d36}{Integrate\_using\_Patterson\_adaptive}}(\textcolor{keywordtype}{double}\ a,\ \textcolor{keywordtype}{double}\ b,\ \textcolor{keywordtype}{double}\ epsrel,\ \textcolor{keywordtype}{double}\ epsabs,\ }
+\DoxyCodeLine{00019\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ (*fptr)(\textcolor{keywordtype}{double}));}
+\DoxyCodeLine{00020\ }
+\DoxyCodeLine{00021\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{_patterson_8h_af2ec9d1b1d5803701dba7acdb5553d36}{Integrate\_using\_Patterson\_adaptive}}(\textcolor{keywordtype}{double}\ a,\ \textcolor{keywordtype}{double}\ b,\ \textcolor{keywordtype}{double}\ epsrel,\ \textcolor{keywordtype}{double}\ epsabs,\ }
+\DoxyCodeLine{00022\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ (*fptr)(\textcolor{keywordtype}{double},\ \textcolor{keywordtype}{void}\ *p),\ \textcolor{keywordtype}{void}\ *p);}
+\DoxyCodeLine{00023\ }
+\DoxyCodeLine{00024\ \textcolor{preprocessor}{\#endif\ \ }}
+\DoxyCodeLine{00025\ }
+\DoxyCodeLine{00026\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00027\ \textcolor{comment}{//==================================================================================================}}
+
+\end{DoxyCode}

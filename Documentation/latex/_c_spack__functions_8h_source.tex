@@ -1,0 +1,62 @@
+\doxysection{CSpack\+\_\+functions.\+h}
+\hypertarget{_c_spack__functions_8h_source}{}\label{_c_spack__functions_8h_source}\index{Tools/CSpack/CSpack\_functions.h@{Tools/CSpack/CSpack\_functions.h}}
+\mbox{\hyperlink{_c_spack__functions_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//\ \ Created\ by\ Abir\ Sarkar\ on\ 15/11/2019\ and\ modified\ by\ JC.\ These\ functions\ are\ based\ on}}
+\DoxyCodeLine{00003\ \textcolor{comment}{//\ \ Sarkar,\ Chluba\ and\ Lee,\ MNRAS,\ 2019\ (https://ui.adsabs.harvard.edu/abs/2019MNRAS.490.3705S/abstract)}}
+\DoxyCodeLine{00004\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00005\ }
+\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#ifndef\ CSpack\_functions\_hpp}}
+\DoxyCodeLine{00007\ \textcolor{preprocessor}{\#define\ CSpack\_functions\_hpp}}
+\DoxyCodeLine{00008\ }
+\DoxyCodeLine{00009\ \textcolor{keyword}{namespace\ }\mbox{\hyperlink{namespace_c_spack__functions}{CSpack\_functions}}\ \{}
+\DoxyCodeLine{00010\ }
+\DoxyCodeLine{00011\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00012\ \textcolor{comment}{//\ Common\ simple\ functions}}
+\DoxyCodeLine{00013\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00014\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_c_spack__functions_ae659c514317d56f7d388e4695db33977}{gamma\_f}}(\textcolor{keywordtype}{double}\ p0);}
+\DoxyCodeLine{00015\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_c_spack__functions_a378b77aaadbc3d634eda0a17c15581a3}{pfunc}}(\textcolor{keywordtype}{double}\ g0);}
+\DoxyCodeLine{00016\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_c_spack__functions_ae72306684d5b8abfcf857319a9f1a467}{gamma\_sc}}(\textcolor{keywordtype}{double}\ omega0,\ \textcolor{keywordtype}{double}\ p0,\ \textcolor{keywordtype}{double}\ omega);}
+\DoxyCodeLine{00017\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_c_spack__functions_a3a3ec3f0975b7942c6adcce3f6e6f66b}{pfunc\_sc}}(\textcolor{keywordtype}{double}\ omega0,\ \textcolor{keywordtype}{double}\ p0,\ \textcolor{keywordtype}{double}\ omega);}
+\DoxyCodeLine{00018\ }
+\DoxyCodeLine{00019\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00020\ \textcolor{comment}{//\ Critical\ frequencies}}
+\DoxyCodeLine{00021\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00022\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_c_spack__functions_a930cf933166c5b013284ef7b23229f7d}{omegacrit}}(\textcolor{keywordtype}{double}\ omega0,\ \textcolor{keywordtype}{double}\ p0);}
+\DoxyCodeLine{00023\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_c_spack__functions_a15e6e162b7b55f64670bc9c5d9d180ee}{omegamin}}(\textcolor{keywordtype}{double}\ omega0,\ \textcolor{keywordtype}{double}\ p0);}
+\DoxyCodeLine{00024\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_c_spack__functions_a93fae0995cea6cf0d826c44af2738a81}{omegatot}}(\textcolor{keywordtype}{double}\ omega0,\ \textcolor{keywordtype}{double}\ p0);}
+\DoxyCodeLine{00025\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_c_spack__functions_ac7ab20a1209d12e60f330e9e7d3e5e82}{omegamax}}(\textcolor{keywordtype}{double}\ omega0,\ \textcolor{keywordtype}{double}\ p0);}
+\DoxyCodeLine{00026\ }
+\DoxyCodeLine{00027\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00028\ \textcolor{comment}{//\ Kernel\ functions}}
+\DoxyCodeLine{00029\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00030\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_c_spack__functions_a3592161ca42a6c5326438bd5d3949409}{lambda\_p}}(\textcolor{keywordtype}{double}\ p0,\ \textcolor{keywordtype}{double}\ omega0);}
+\DoxyCodeLine{00031\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_c_spack__functions_adc65759eb8050dd92d97a32a32447b36}{lambda\_m}}(\textcolor{keywordtype}{double}\ p0,\ \textcolor{keywordtype}{double}\ omega);}
+\DoxyCodeLine{00032\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_c_spack__functions_a66a8c70bee50f3916afd9f409ecb38ee}{sfunc}}(\textcolor{keywordtype}{double}\ x);}
+\DoxyCodeLine{00033\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_c_spack__functions_a587b6ef397f3c50883280312a774de66}{ffunc}}(\textcolor{keywordtype}{double}\ x);}
+\DoxyCodeLine{00034\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_c_spack__functions_a4c4bb580a54b39f1b773aa4a5bdf7047}{omegabar}}(\textcolor{keywordtype}{double}\ omega0,\ \textcolor{keywordtype}{double}\ p0,\ \textcolor{keywordtype}{double}\ omega);}
+\DoxyCodeLine{00035\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_c_spack__functions_a078ec8d41a1e2b3c2b7cab1bb57d3561}{omega0bar}}(\textcolor{keywordtype}{double}\ omega0,\ \textcolor{keywordtype}{double}\ p0,\ \textcolor{keywordtype}{double}\ omega);}
+\DoxyCodeLine{00036\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_c_spack__functions_aa1ad4d2762db9b9753eec0734af7467f}{kappa}}(\textcolor{keywordtype}{double}\ omega0,\ \ \textcolor{keywordtype}{double}\ omega,\ \textcolor{keywordtype}{double}\ p0,\ \textcolor{keywordtype}{double}\ p);}
+\DoxyCodeLine{00037\ }
+\DoxyCodeLine{00038\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00039\ \textcolor{comment}{//\ relativistic\ Maxwell-\/Boltzmann\ distribution\ function}}
+\DoxyCodeLine{00040\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00041\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_c_spack__functions_aeb8e7ea9566318fbd21ce3303a5e4478}{mb\_dist\_func}}(\textcolor{keywordtype}{double}\ p,\ \textcolor{keywordtype}{double}\ theta);}
+\DoxyCodeLine{00042\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_c_spack__functions_afdb7962f304650eac56579d079d68247}{mb\_dist\_norm}}(\textcolor{keywordtype}{double}\ theta);}
+\DoxyCodeLine{00043\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_c_spack__functions_a3b2394f218f01550b8bcdabea06af053}{rel\_mb\_dist}}(\textcolor{keywordtype}{double}\ p,\ \textcolor{keywordtype}{double}\ theta);}
+\DoxyCodeLine{00044\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_c_spack__functions_a2d459cf4532b34701ca135e800651caf}{pbar}}(\textcolor{keywordtype}{double}\ theta);}
+\DoxyCodeLine{00045\ }
+\DoxyCodeLine{00046\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00047\ \textcolor{comment}{//\ functions\ for\ Moments}}
+\DoxyCodeLine{00048\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00049\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_c_spack__functions_a9b0782c495c8882f938f048c2e8fc541}{alphap}}(\textcolor{keywordtype}{double}\ omega0,\ \textcolor{keywordtype}{double}\ p0);}
+\DoxyCodeLine{00050\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_c_spack__functions_aaa71baa6ac83e6a07a6e91aa8f60c704}{alpham}}(\textcolor{keywordtype}{double}\ omega0,\ \textcolor{keywordtype}{double}\ p0);}
+\DoxyCodeLine{00051\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_c_spack__functions_a864eed5bc41ff3a25624e97ff9f56812}{f\_moment}}(\textcolor{keywordtype}{double}\ omega0,\ \textcolor{keywordtype}{double}\ p0);}
+\DoxyCodeLine{00052\ \}}
+\DoxyCodeLine{00053\ }
+\DoxyCodeLine{00054\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00055\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00056\ \textcolor{comment}{//==================================================================================================}}
+
+\end{DoxyCode}

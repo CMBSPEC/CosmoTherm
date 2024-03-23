@@ -1,0 +1,223 @@
+\doxysection{Thermalization\+\_\+\+Module/define\+\_\+\+PDE.cpp File Reference}
+\hypertarget{define___p_d_e_8cpp}{}\label{define___p_d_e_8cpp}\index{Thermalization\_Module/define\_PDE.cpp@{Thermalization\_Module/define\_PDE.cpp}}
+{\ttfamily \#include $<$iostream$>$}\newline
+{\ttfamily \#include $<$string$>$}\newline
+{\ttfamily \#include $<$fstream$>$}\newline
+{\ttfamily \#include $<$cmath$>$}\newline
+{\ttfamily \#include $<$vector$>$}\newline
+{\ttfamily \#include "{}physical\+\_\+consts.\+h"{}}\newline
+{\ttfamily \#include "{}routines.\+h"{}}\newline
+{\ttfamily \#include "{}Cosmos.\+h"{}}\newline
+{\ttfamily \#include "{}Gaunt\+\_\+factors.\+h"{}}\newline
+{\ttfamily \#include "{}PDE\+\_\+solver.\+h"{}}\newline
+{\ttfamily \#include "{}Solution\+\_\+handling.\+h"{}}\newline
+{\ttfamily \#include "{}define\+\_\+\+PDE.\+h"{}}\newline
+{\ttfamily \#include "{}compute\+\_\+\+Te.\+h"{}}\newline
+{\ttfamily \#include "{}Spectral\+\_\+functions.\+h"{}}\newline
+{\ttfamily \#include "{}Integration\+\_\+routines.\+h"{}}\newline
+{\ttfamily \#include "{}Reionization.\+Recfast.\+h"{}}\newline
+{\ttfamily \#include "{}Magnetic\+\_\+fields.\+Recfast.\+h"{}}\newline
+{\ttfamily \#include "{}Collisions.\+Recfast.\+h"{}}\newline
+{\ttfamily \#include "{}DM\+\_\+annihilation\+\_\+decay.\+Recfast.\+h"{}}\newline
+{\ttfamily \#include "{}define\+\_\+\+PDE\+\_\+\+Atomic\+\_\+\+Source\+\_\+term.\+h"{}}\newline
+{\ttfamily \#include "{}Compton\+\_\+\+Kernel.\+h"{}}\newline
+{\ttfamily \#include "{}CSpack.\+h"{}}\newline
+{\ttfamily \#include "{}./define\+\_\+\+PDE\+\_\+\+Plugins/define\+\_\+\+PDE\+\_\+photon\+\_\+sources.\+cpp"{}}\newline
+{\ttfamily \#include "{}./define\+\_\+\+PDE\+\_\+\+Plugins/define\+\_\+\+PDE\+\_\+\+Ly\+\_\+continuua.\+cpp"{}}\newline
+{\ttfamily \#include "{}./define\+\_\+\+PDE\+\_\+\+Plugins/define\+\_\+\+PDE\+\_\+heating.\+cpp"{}}\newline
+{\ttfamily \#include "{}./define\+\_\+\+PDE\+\_\+\+Plugins/define\+\_\+\+PDE\+\_\+variable\+\_\+access\+\_\+and\+\_\+update.\+cpp"{}}\newline
+{\ttfamily \#include "{}./define\+\_\+\+PDE\+\_\+\+Plugins/define\+\_\+\+PDE\+\_\+initialization.\+cpp"{}}\newline
+{\ttfamily \#include "{}./define\+\_\+\+PDE\+\_\+\+Plugins/define\+\_\+\+PDE\+\_\+collisions.\+cpp"{}}\newline
+{\ttfamily \#include "{}./define\+\_\+\+PDE\+\_\+\+Plugins/define\+\_\+\+PDE\+\_\+\+Xi.\+cpp"{}}\newline
+{\ttfamily \#include "{}./define\+\_\+\+PDE\+\_\+\+Plugins/define\+\_\+\+PDE\+\_\+\+CSpack.\+cpp"{}}\newline
+{\ttfamily \#include "{}./define\+\_\+\+PDE\+\_\+\+Plugins/define\+\_\+\+PDE\+\_\+global\+\_\+energetics.\+cpp"{}}\newline
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \mbox{\hyperlink{define___p_d_e_8cpp_a5a5193d145d4fa148be6c2e8b8a687cd}{add\+\_\+electron\+\_\+scattering}} (double z, const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&V, vector$<$ double $>$ \&Asc, vector$<$ double $>$ \&Bsc, vector$<$ double $>$ \&Csc, vector$<$ double $>$ \&Dsc, vector$<$ double $>$ \&Esc, vector$<$ double $>$ \&Fsc)
+\item 
+void \mbox{\hyperlink{define___p_d_e_8cpp_a3bbda9a3ba52b6cfe6f4b4ec7292f846}{add\+\_\+photon\+\_\+emission}} (double z, const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&V, vector$<$ double $>$ \&Ci, vector$<$ double $>$ \&Di)
+\item 
+void \mbox{\hyperlink{define___p_d_e_8cpp_adf389d5be95d88b726186c6a0952ba7c}{add\+\_\+photon\+\_\+emission\+\_\+atomic}} (double z, const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&V, vector$<$ double $>$ \&Ci, vector$<$ double $>$ \&Di)
+\item 
+void \mbox{\hyperlink{define___p_d_e_8cpp_a875a92b85d27fa444e9bc8f3c76e2df5}{compute\+\_\+boundary\+\_\+condition\+\_\+\+BB\+\_\+\+Te}} (const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF, const vector$<$ double $>$ \&yi, int i, double \texorpdfstring{$\ast$}{*}f, int col)
+\item 
+void \mbox{\hyperlink{define___p_d_e_8cpp_a51716ee0e5a18f8af5d3276470b82b02}{compute\+\_\+boundary\+\_\+condition\+\_\+\+Flux}} (const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF, const vector$<$ double $>$ \&yi, int i, double \texorpdfstring{$\ast$}{*}f, int col)
+\item 
+void \mbox{\hyperlink{define___p_d_e_8cpp_a577c61903692a75a830b502570e26b55}{compute\+\_\+boundary\+\_\+condition\+\_\+derivative\+\_\+extrapol\+\_\+up}} (const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF, const vector$<$ double $>$ \&yi, double \texorpdfstring{$\ast$}{*}f, int col)
+\item 
+void \mbox{\hyperlink{define___p_d_e_8cpp_a429a9e23c1a1bd486fcf6af7842c121d}{compute\+\_\+boundary\+\_\+condition\+\_\+derivative\+\_\+extrapol\+\_\+low}} (const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF, const vector$<$ double $>$ \&yi, double \texorpdfstring{$\ast$}{*}f, int col)
+\item 
+void \mbox{\hyperlink{define___p_d_e_8cpp_a6fc44a0094f0b66c17d6628ca8461b95}{compute\+\_\+boundary\+\_\+condition\+\_\+value}} (const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF, const vector$<$ double $>$ \&yi, double y\+\_\+val, double \texorpdfstring{$\ast$}{*}f, int col)
+\item 
+void \mbox{\hyperlink{define___p_d_e_8cpp_a99639d83748ef8e78f0258570a729ca2}{compute\+\_\+boundary\+\_\+condition\+\_\+inner\+\_\+y1}} (const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF, const vector$<$ double $>$ \&yi, double \texorpdfstring{$\ast$}{*}f, int col)
+\item 
+void \mbox{\hyperlink{define___p_d_e_8cpp_a93494d4428fa6c81fddc2b0d363be65b}{compute\+\_\+boundary\+\_\+condition\+\_\+switch}} (double z, const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF, double \texorpdfstring{$\ast$}{*}f, int nx, int col)
+\item 
+void \mbox{\hyperlink{define___p_d_e_8cpp_a58c10dd001026f405c3cff32c2035e1a}{def\+\_\+thermalization\+\_\+matter\+\_\+emission}} (double z, \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF, vector$<$ double $>$ \&Cem, vector$<$ double $>$ \&Dem)
+\item 
+void \mbox{\hyperlink{define___p_d_e_8cpp_ab4effe6ae758b59d90525455f6a20529}{def\+\_\+thermalization}} (double z, \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF)
+\item 
+double \mbox{\hyperlink{define___p_d_e_8cpp_a1bb887e15c1c5dcd4061edce202f7181}{compute\+\_\+d\+DI\+\_\+dz\+\_\+emission}} (double z, const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF, const vector$<$ double $>$ \&yi, const vector$<$ double $>$ \&Ci, const vector$<$ double $>$ \&Di)
+\item 
+void \mbox{\hyperlink{define___p_d_e_8cpp_a6aae20a6616ac7e3d2db520ea2cc81f9}{def\+\_\+drho\+\_\+dz}} (double z, \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF, const vector$<$ double $>$ \&yi, const vector$<$ double $>$ \&Cem, const vector$<$ double $>$ \&Dem, double \&drho\+\_\+dz)
+\item 
+void \mbox{\hyperlink{define___p_d_e_8cpp_aa396acffe7b724ecc2ca41f0cdfbe088}{def\+\_\+d2rho\+\_\+dzdrho}} (double z, \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF, const vector$<$ double $>$ \&yi, const vector$<$ double $>$ \&d\+Cem\+\_\+drho, const vector$<$ double $>$ \&d\+Dem\+\_\+drho, double \&d2rho\+\_\+dzdrho)
+\item 
+void \mbox{\hyperlink{define___p_d_e_8cpp_aa0d9dad77a6e3937a9540e032608b29e}{compute\+\_\+rho\+\_\+derivative\+\_\+emission}} (double z, \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF, double Drho, const vector$<$ double $>$ \&yi, double f\+\_\+\+Xi\mbox{[}$\,$\mbox{]})
+\item 
+void \mbox{\hyperlink{define___p_d_e_8cpp_aa74f4b63dd915f78cef3f25be97ae040}{update\+\_\+relevant\+\_\+emission\+\_\+terms}} (double z, \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF, double Drho, double XHI, double XHeI, double XHe\+II, const vector$<$ double $>$ \&yi, vector$<$ double $>$ \&d\+Cem, vector$<$ double $>$ \&d\+Dem, double f\mbox{[}$\,$\mbox{]})
+\item 
+void \mbox{\hyperlink{define___p_d_e_8cpp_a741c55088108279de745c1c1002c491f}{compute\+\_\+\+Xi\+\_\+derivative\+\_\+\+Dn\+\_\+\+Te}} (double z, \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF, int iX, double Drho, double XHI0, double XHe\+I0, double XHe\+II0, const vector$<$ double $>$ \&yi, double f\+\_\+\+Te\+\_\+\+Xi\mbox{[}$\,$\mbox{]})
+\item 
+void \mbox{\hyperlink{define___p_d_e_8cpp_a543f873006d81be1e56ae498f355b518}{fcn\+\_\+jac\+\_\+\+DC\+\_\+emissivity}} (double z, \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF, double \texorpdfstring{$\ast$}{*}f, int col)
+\item 
+void \mbox{\hyperlink{define___p_d_e_8cpp_af100fe3a916ca751732ea755841d6cdf}{fcn\+\_\+jac\+\_\+electron\+\_\+scattering\+\_\+\+PDE}} (double z, \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF, double \texorpdfstring{$\ast$}{*}f, int col)
+\item 
+void \mbox{\hyperlink{define___p_d_e_8cpp_aacf04a1586f34ca0f3bb26eadddc7548}{fcn\+\_\+jac\+\_\+electron\+\_\+scattering\+\_\+\+PDE\+\_\+late}} (double z, \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF, double \texorpdfstring{$\ast$}{*}f, int col)
+\item 
+void \mbox{\hyperlink{define___p_d_e_8cpp_ac8bff825df7da8dcaa67d0d151e6695c}{PDE\+\_\+\+CODE\+\_\+def}} (int neq, double z, \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF, \mbox{\hyperlink{struct_solver__data__setup}{Solver\+\_\+data\+\_\+setup}} \&SD, double \texorpdfstring{$\ast$}{*}f, int col, string mode)
+\item 
+void \mbox{\hyperlink{define___p_d_e_8cpp_a019ed85dcbca3d363d66917c6a3480e0}{PDE\+\_\+\+CODE\+\_\+def}} (int neq, double z, \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&DEF, double \texorpdfstring{$\ast$}{*}f, int col)
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{define___p_d_e_8cpp_a5a5193d145d4fa148be6c2e8b8a687cd}\label{define___p_d_e_8cpp_a5a5193d145d4fa148be6c2e8b8a687cd} 
+\index{define\_PDE.cpp@{define\_PDE.cpp}!add\_electron\_scattering@{add\_electron\_scattering}}
+\index{add\_electron\_scattering@{add\_electron\_scattering}!define\_PDE.cpp@{define\_PDE.cpp}}
+\doxysubsubsection{\texorpdfstring{add\_electron\_scattering()}{add\_electron\_scattering()}}
+{\footnotesize\ttfamily void add\+\_\+electron\+\_\+scattering (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{V,  }\item[{vector$<$ double $>$ \&}]{Asc,  }\item[{vector$<$ double $>$ \&}]{Bsc,  }\item[{vector$<$ double $>$ \&}]{Csc,  }\item[{vector$<$ double $>$ \&}]{Dsc,  }\item[{vector$<$ double $>$ \&}]{Esc,  }\item[{vector$<$ double $>$ \&}]{Fsc }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e_8cpp_a3bbda9a3ba52b6cfe6f4b4ec7292f846}\label{define___p_d_e_8cpp_a3bbda9a3ba52b6cfe6f4b4ec7292f846} 
+\index{define\_PDE.cpp@{define\_PDE.cpp}!add\_photon\_emission@{add\_photon\_emission}}
+\index{add\_photon\_emission@{add\_photon\_emission}!define\_PDE.cpp@{define\_PDE.cpp}}
+\doxysubsubsection{\texorpdfstring{add\_photon\_emission()}{add\_photon\_emission()}}
+{\footnotesize\ttfamily void add\+\_\+photon\+\_\+emission (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{V,  }\item[{vector$<$ double $>$ \&}]{Ci,  }\item[{vector$<$ double $>$ \&}]{Di }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e_8cpp_adf389d5be95d88b726186c6a0952ba7c}\label{define___p_d_e_8cpp_adf389d5be95d88b726186c6a0952ba7c} 
+\index{define\_PDE.cpp@{define\_PDE.cpp}!add\_photon\_emission\_atomic@{add\_photon\_emission\_atomic}}
+\index{add\_photon\_emission\_atomic@{add\_photon\_emission\_atomic}!define\_PDE.cpp@{define\_PDE.cpp}}
+\doxysubsubsection{\texorpdfstring{add\_photon\_emission\_atomic()}{add\_photon\_emission\_atomic()}}
+{\footnotesize\ttfamily void add\+\_\+photon\+\_\+emission\+\_\+atomic (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{V,  }\item[{vector$<$ double $>$ \&}]{Ci,  }\item[{vector$<$ double $>$ \&}]{Di }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e_8cpp_a875a92b85d27fa444e9bc8f3c76e2df5}\label{define___p_d_e_8cpp_a875a92b85d27fa444e9bc8f3c76e2df5} 
+\index{define\_PDE.cpp@{define\_PDE.cpp}!compute\_boundary\_condition\_BB\_Te@{compute\_boundary\_condition\_BB\_Te}}
+\index{compute\_boundary\_condition\_BB\_Te@{compute\_boundary\_condition\_BB\_Te}!define\_PDE.cpp@{define\_PDE.cpp}}
+\doxysubsubsection{\texorpdfstring{compute\_boundary\_condition\_BB\_Te()}{compute\_boundary\_condition\_BB\_Te()}}
+{\footnotesize\ttfamily void compute\+\_\+boundary\+\_\+condition\+\_\+\+BB\+\_\+\+Te (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF,  }\item[{const vector$<$ double $>$ \&}]{yi,  }\item[{int}]{i,  }\item[{double \texorpdfstring{$\ast$}{*}}]{f,  }\item[{int}]{col }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e_8cpp_a429a9e23c1a1bd486fcf6af7842c121d}\label{define___p_d_e_8cpp_a429a9e23c1a1bd486fcf6af7842c121d} 
+\index{define\_PDE.cpp@{define\_PDE.cpp}!compute\_boundary\_condition\_derivative\_extrapol\_low@{compute\_boundary\_condition\_derivative\_extrapol\_low}}
+\index{compute\_boundary\_condition\_derivative\_extrapol\_low@{compute\_boundary\_condition\_derivative\_extrapol\_low}!define\_PDE.cpp@{define\_PDE.cpp}}
+\doxysubsubsection{\texorpdfstring{compute\_boundary\_condition\_derivative\_extrapol\_low()}{compute\_boundary\_condition\_derivative\_extrapol\_low()}}
+{\footnotesize\ttfamily void compute\+\_\+boundary\+\_\+condition\+\_\+derivative\+\_\+extrapol\+\_\+low (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF,  }\item[{const vector$<$ double $>$ \&}]{yi,  }\item[{double \texorpdfstring{$\ast$}{*}}]{f,  }\item[{int}]{col }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e_8cpp_a577c61903692a75a830b502570e26b55}\label{define___p_d_e_8cpp_a577c61903692a75a830b502570e26b55} 
+\index{define\_PDE.cpp@{define\_PDE.cpp}!compute\_boundary\_condition\_derivative\_extrapol\_up@{compute\_boundary\_condition\_derivative\_extrapol\_up}}
+\index{compute\_boundary\_condition\_derivative\_extrapol\_up@{compute\_boundary\_condition\_derivative\_extrapol\_up}!define\_PDE.cpp@{define\_PDE.cpp}}
+\doxysubsubsection{\texorpdfstring{compute\_boundary\_condition\_derivative\_extrapol\_up()}{compute\_boundary\_condition\_derivative\_extrapol\_up()}}
+{\footnotesize\ttfamily void compute\+\_\+boundary\+\_\+condition\+\_\+derivative\+\_\+extrapol\+\_\+up (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF,  }\item[{const vector$<$ double $>$ \&}]{yi,  }\item[{double \texorpdfstring{$\ast$}{*}}]{f,  }\item[{int}]{col }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e_8cpp_a51716ee0e5a18f8af5d3276470b82b02}\label{define___p_d_e_8cpp_a51716ee0e5a18f8af5d3276470b82b02} 
+\index{define\_PDE.cpp@{define\_PDE.cpp}!compute\_boundary\_condition\_Flux@{compute\_boundary\_condition\_Flux}}
+\index{compute\_boundary\_condition\_Flux@{compute\_boundary\_condition\_Flux}!define\_PDE.cpp@{define\_PDE.cpp}}
+\doxysubsubsection{\texorpdfstring{compute\_boundary\_condition\_Flux()}{compute\_boundary\_condition\_Flux()}}
+{\footnotesize\ttfamily void compute\+\_\+boundary\+\_\+condition\+\_\+\+Flux (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF,  }\item[{const vector$<$ double $>$ \&}]{yi,  }\item[{int}]{i,  }\item[{double \texorpdfstring{$\ast$}{*}}]{f,  }\item[{int}]{col }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e_8cpp_a99639d83748ef8e78f0258570a729ca2}\label{define___p_d_e_8cpp_a99639d83748ef8e78f0258570a729ca2} 
+\index{define\_PDE.cpp@{define\_PDE.cpp}!compute\_boundary\_condition\_inner\_y1@{compute\_boundary\_condition\_inner\_y1}}
+\index{compute\_boundary\_condition\_inner\_y1@{compute\_boundary\_condition\_inner\_y1}!define\_PDE.cpp@{define\_PDE.cpp}}
+\doxysubsubsection{\texorpdfstring{compute\_boundary\_condition\_inner\_y1()}{compute\_boundary\_condition\_inner\_y1()}}
+{\footnotesize\ttfamily void compute\+\_\+boundary\+\_\+condition\+\_\+inner\+\_\+y1 (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF,  }\item[{const vector$<$ double $>$ \&}]{yi,  }\item[{double \texorpdfstring{$\ast$}{*}}]{f,  }\item[{int}]{col }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e_8cpp_a93494d4428fa6c81fddc2b0d363be65b}\label{define___p_d_e_8cpp_a93494d4428fa6c81fddc2b0d363be65b} 
+\index{define\_PDE.cpp@{define\_PDE.cpp}!compute\_boundary\_condition\_switch@{compute\_boundary\_condition\_switch}}
+\index{compute\_boundary\_condition\_switch@{compute\_boundary\_condition\_switch}!define\_PDE.cpp@{define\_PDE.cpp}}
+\doxysubsubsection{\texorpdfstring{compute\_boundary\_condition\_switch()}{compute\_boundary\_condition\_switch()}}
+{\footnotesize\ttfamily void compute\+\_\+boundary\+\_\+condition\+\_\+switch (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF,  }\item[{double \texorpdfstring{$\ast$}{*}}]{f,  }\item[{int}]{nx,  }\item[{int}]{col }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e_8cpp_a6fc44a0094f0b66c17d6628ca8461b95}\label{define___p_d_e_8cpp_a6fc44a0094f0b66c17d6628ca8461b95} 
+\index{define\_PDE.cpp@{define\_PDE.cpp}!compute\_boundary\_condition\_value@{compute\_boundary\_condition\_value}}
+\index{compute\_boundary\_condition\_value@{compute\_boundary\_condition\_value}!define\_PDE.cpp@{define\_PDE.cpp}}
+\doxysubsubsection{\texorpdfstring{compute\_boundary\_condition\_value()}{compute\_boundary\_condition\_value()}}
+{\footnotesize\ttfamily void compute\+\_\+boundary\+\_\+condition\+\_\+value (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF,  }\item[{const vector$<$ double $>$ \&}]{yi,  }\item[{double}]{y\+\_\+val,  }\item[{double \texorpdfstring{$\ast$}{*}}]{f,  }\item[{int}]{col }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e_8cpp_a1bb887e15c1c5dcd4061edce202f7181}\label{define___p_d_e_8cpp_a1bb887e15c1c5dcd4061edce202f7181} 
+\index{define\_PDE.cpp@{define\_PDE.cpp}!compute\_dDI\_dz\_emission@{compute\_dDI\_dz\_emission}}
+\index{compute\_dDI\_dz\_emission@{compute\_dDI\_dz\_emission}!define\_PDE.cpp@{define\_PDE.cpp}}
+\doxysubsubsection{\texorpdfstring{compute\_dDI\_dz\_emission()}{compute\_dDI\_dz\_emission()}}
+{\footnotesize\ttfamily double compute\+\_\+d\+DI\+\_\+dz\+\_\+emission (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF,  }\item[{const vector$<$ double $>$ \&}]{yi,  }\item[{const vector$<$ double $>$ \&}]{Ci,  }\item[{const vector$<$ double $>$ \&}]{Di }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e_8cpp_aa0d9dad77a6e3937a9540e032608b29e}\label{define___p_d_e_8cpp_aa0d9dad77a6e3937a9540e032608b29e} 
+\index{define\_PDE.cpp@{define\_PDE.cpp}!compute\_rho\_derivative\_emission@{compute\_rho\_derivative\_emission}}
+\index{compute\_rho\_derivative\_emission@{compute\_rho\_derivative\_emission}!define\_PDE.cpp@{define\_PDE.cpp}}
+\doxysubsubsection{\texorpdfstring{compute\_rho\_derivative\_emission()}{compute\_rho\_derivative\_emission()}}
+{\footnotesize\ttfamily void compute\+\_\+rho\+\_\+derivative\+\_\+emission (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF,  }\item[{double}]{Drho,  }\item[{const vector$<$ double $>$ \&}]{yi,  }\item[{double}]{f\+\_\+\+Xi\mbox{[}$\,$\mbox{]} }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e_8cpp_a741c55088108279de745c1c1002c491f}\label{define___p_d_e_8cpp_a741c55088108279de745c1c1002c491f} 
+\index{define\_PDE.cpp@{define\_PDE.cpp}!compute\_Xi\_derivative\_Dn\_Te@{compute\_Xi\_derivative\_Dn\_Te}}
+\index{compute\_Xi\_derivative\_Dn\_Te@{compute\_Xi\_derivative\_Dn\_Te}!define\_PDE.cpp@{define\_PDE.cpp}}
+\doxysubsubsection{\texorpdfstring{compute\_Xi\_derivative\_Dn\_Te()}{compute\_Xi\_derivative\_Dn\_Te()}}
+{\footnotesize\ttfamily void compute\+\_\+\+Xi\+\_\+derivative\+\_\+\+Dn\+\_\+\+Te (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF,  }\item[{int}]{iX,  }\item[{double}]{Drho,  }\item[{double}]{XHI0,  }\item[{double}]{XHe\+I0,  }\item[{double}]{XHe\+II0,  }\item[{const vector$<$ double $>$ \&}]{yi,  }\item[{double}]{f\+\_\+\+Te\+\_\+\+Xi\mbox{[}$\,$\mbox{]} }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e_8cpp_aa396acffe7b724ecc2ca41f0cdfbe088}\label{define___p_d_e_8cpp_aa396acffe7b724ecc2ca41f0cdfbe088} 
+\index{define\_PDE.cpp@{define\_PDE.cpp}!def\_d2rho\_dzdrho@{def\_d2rho\_dzdrho}}
+\index{def\_d2rho\_dzdrho@{def\_d2rho\_dzdrho}!define\_PDE.cpp@{define\_PDE.cpp}}
+\doxysubsubsection{\texorpdfstring{def\_d2rho\_dzdrho()}{def\_d2rho\_dzdrho()}}
+{\footnotesize\ttfamily void def\+\_\+d2rho\+\_\+dzdrho (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF,  }\item[{const vector$<$ double $>$ \&}]{yi,  }\item[{const vector$<$ double $>$ \&}]{d\+Cem\+\_\+drho,  }\item[{const vector$<$ double $>$ \&}]{d\+Dem\+\_\+drho,  }\item[{double \&}]{d2rho\+\_\+dzdrho }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e_8cpp_a6aae20a6616ac7e3d2db520ea2cc81f9}\label{define___p_d_e_8cpp_a6aae20a6616ac7e3d2db520ea2cc81f9} 
+\index{define\_PDE.cpp@{define\_PDE.cpp}!def\_drho\_dz@{def\_drho\_dz}}
+\index{def\_drho\_dz@{def\_drho\_dz}!define\_PDE.cpp@{define\_PDE.cpp}}
+\doxysubsubsection{\texorpdfstring{def\_drho\_dz()}{def\_drho\_dz()}}
+{\footnotesize\ttfamily void def\+\_\+drho\+\_\+dz (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF,  }\item[{const vector$<$ double $>$ \&}]{yi,  }\item[{const vector$<$ double $>$ \&}]{Cem,  }\item[{const vector$<$ double $>$ \&}]{Dem,  }\item[{double \&}]{drho\+\_\+dz }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e_8cpp_ab4effe6ae758b59d90525455f6a20529}\label{define___p_d_e_8cpp_ab4effe6ae758b59d90525455f6a20529} 
+\index{define\_PDE.cpp@{define\_PDE.cpp}!def\_thermalization@{def\_thermalization}}
+\index{def\_thermalization@{def\_thermalization}!define\_PDE.cpp@{define\_PDE.cpp}}
+\doxysubsubsection{\texorpdfstring{def\_thermalization()}{def\_thermalization()}}
+{\footnotesize\ttfamily void def\+\_\+thermalization (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e_8cpp_a58c10dd001026f405c3cff32c2035e1a}\label{define___p_d_e_8cpp_a58c10dd001026f405c3cff32c2035e1a} 
+\index{define\_PDE.cpp@{define\_PDE.cpp}!def\_thermalization\_matter\_emission@{def\_thermalization\_matter\_emission}}
+\index{def\_thermalization\_matter\_emission@{def\_thermalization\_matter\_emission}!define\_PDE.cpp@{define\_PDE.cpp}}
+\doxysubsubsection{\texorpdfstring{def\_thermalization\_matter\_emission()}{def\_thermalization\_matter\_emission()}}
+{\footnotesize\ttfamily void def\+\_\+thermalization\+\_\+matter\+\_\+emission (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF,  }\item[{vector$<$ double $>$ \&}]{Cem,  }\item[{vector$<$ double $>$ \&}]{Dem }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e_8cpp_a543f873006d81be1e56ae498f355b518}\label{define___p_d_e_8cpp_a543f873006d81be1e56ae498f355b518} 
+\index{define\_PDE.cpp@{define\_PDE.cpp}!fcn\_jac\_DC\_emissivity@{fcn\_jac\_DC\_emissivity}}
+\index{fcn\_jac\_DC\_emissivity@{fcn\_jac\_DC\_emissivity}!define\_PDE.cpp@{define\_PDE.cpp}}
+\doxysubsubsection{\texorpdfstring{fcn\_jac\_DC\_emissivity()}{fcn\_jac\_DC\_emissivity()}}
+{\footnotesize\ttfamily void fcn\+\_\+jac\+\_\+\+DC\+\_\+emissivity (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF,  }\item[{double \texorpdfstring{$\ast$}{*}}]{f,  }\item[{int}]{col }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e_8cpp_af100fe3a916ca751732ea755841d6cdf}\label{define___p_d_e_8cpp_af100fe3a916ca751732ea755841d6cdf} 
+\index{define\_PDE.cpp@{define\_PDE.cpp}!fcn\_jac\_electron\_scattering\_PDE@{fcn\_jac\_electron\_scattering\_PDE}}
+\index{fcn\_jac\_electron\_scattering\_PDE@{fcn\_jac\_electron\_scattering\_PDE}!define\_PDE.cpp@{define\_PDE.cpp}}
+\doxysubsubsection{\texorpdfstring{fcn\_jac\_electron\_scattering\_PDE()}{fcn\_jac\_electron\_scattering\_PDE()}}
+{\footnotesize\ttfamily void fcn\+\_\+jac\+\_\+electron\+\_\+scattering\+\_\+\+PDE (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF,  }\item[{double \texorpdfstring{$\ast$}{*}}]{f,  }\item[{int}]{col }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e_8cpp_aacf04a1586f34ca0f3bb26eadddc7548}\label{define___p_d_e_8cpp_aacf04a1586f34ca0f3bb26eadddc7548} 
+\index{define\_PDE.cpp@{define\_PDE.cpp}!fcn\_jac\_electron\_scattering\_PDE\_late@{fcn\_jac\_electron\_scattering\_PDE\_late}}
+\index{fcn\_jac\_electron\_scattering\_PDE\_late@{fcn\_jac\_electron\_scattering\_PDE\_late}!define\_PDE.cpp@{define\_PDE.cpp}}
+\doxysubsubsection{\texorpdfstring{fcn\_jac\_electron\_scattering\_PDE\_late()}{fcn\_jac\_electron\_scattering\_PDE\_late()}}
+{\footnotesize\ttfamily void fcn\+\_\+jac\+\_\+electron\+\_\+scattering\+\_\+\+PDE\+\_\+late (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF,  }\item[{double \texorpdfstring{$\ast$}{*}}]{f,  }\item[{int}]{col }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e_8cpp_a019ed85dcbca3d363d66917c6a3480e0}\label{define___p_d_e_8cpp_a019ed85dcbca3d363d66917c6a3480e0} 
+\index{define\_PDE.cpp@{define\_PDE.cpp}!PDE\_CODE\_def@{PDE\_CODE\_def}}
+\index{PDE\_CODE\_def@{PDE\_CODE\_def}!define\_PDE.cpp@{define\_PDE.cpp}}
+\doxysubsubsection{\texorpdfstring{PDE\_CODE\_def()}{PDE\_CODE\_def()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily void PDE\+\_\+\+CODE\+\_\+def (\begin{DoxyParamCaption}\item[{int}]{neq,  }\item[{double}]{z,  }\item[{\mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF,  }\item[{double \texorpdfstring{$\ast$}{*}}]{f,  }\item[{int}]{col }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e_8cpp_ac8bff825df7da8dcaa67d0d151e6695c}\label{define___p_d_e_8cpp_ac8bff825df7da8dcaa67d0d151e6695c} 
+\index{define\_PDE.cpp@{define\_PDE.cpp}!PDE\_CODE\_def@{PDE\_CODE\_def}}
+\index{PDE\_CODE\_def@{PDE\_CODE\_def}!define\_PDE.cpp@{define\_PDE.cpp}}
+\doxysubsubsection{\texorpdfstring{PDE\_CODE\_def()}{PDE\_CODE\_def()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily void PDE\+\_\+\+CODE\+\_\+def (\begin{DoxyParamCaption}\item[{int}]{neq,  }\item[{double}]{z,  }\item[{\mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF,  }\item[{\mbox{\hyperlink{struct_solver__data__setup}{Solver\+\_\+data\+\_\+setup}} \&}]{SD,  }\item[{double \texorpdfstring{$\ast$}{*}}]{f,  }\item[{int}]{col,  }\item[{string}]{mode }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e_8cpp_aa74f4b63dd915f78cef3f25be97ae040}\label{define___p_d_e_8cpp_aa74f4b63dd915f78cef3f25be97ae040} 
+\index{define\_PDE.cpp@{define\_PDE.cpp}!update\_relevant\_emission\_terms@{update\_relevant\_emission\_terms}}
+\index{update\_relevant\_emission\_terms@{update\_relevant\_emission\_terms}!define\_PDE.cpp@{define\_PDE.cpp}}
+\doxysubsubsection{\texorpdfstring{update\_relevant\_emission\_terms()}{update\_relevant\_emission\_terms()}}
+{\footnotesize\ttfamily void update\+\_\+relevant\+\_\+emission\+\_\+terms (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{DEF,  }\item[{double}]{Drho,  }\item[{double}]{XHI,  }\item[{double}]{XHeI,  }\item[{double}]{XHe\+II,  }\item[{const vector$<$ double $>$ \&}]{yi,  }\item[{vector$<$ double $>$ \&}]{d\+Cem,  }\item[{vector$<$ double $>$ \&}]{d\+Dem,  }\item[{double}]{f\mbox{[}$\,$\mbox{]} }\end{DoxyParamCaption})}
+

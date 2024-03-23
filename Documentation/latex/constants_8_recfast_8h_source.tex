@@ -1,0 +1,135 @@
+\doxysection{constants.\+Recfast.\+h}
+\hypertarget{constants_8_recfast_8h_source}{}\label{constants_8_recfast_8h_source}\index{Tools/Cosmology/Recfast++/include/constants.Recfast.h@{Tools/Cosmology/Recfast++/include/constants.Recfast.h}}
+\mbox{\hyperlink{constants_8_recfast_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//========================================================================================================}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//\ Author:\ Jens\ Chluba\ \&\ Luke\ Hart}}
+\DoxyCodeLine{00003\ \textcolor{comment}{//\ First\ implementation:\ Oct\ 2010}}
+\DoxyCodeLine{00004\ \textcolor{comment}{//\ CITA,\ University\ of\ Toronto}}
+\DoxyCodeLine{00005\ \textcolor{comment}{//\ All\ rights\ reserved.}}
+\DoxyCodeLine{00006\ \textcolor{comment}{//========================================================================================================}}
+\DoxyCodeLine{00007\ \textcolor{comment}{//\ 05.12.2016:\ added\ parameter\ to\ include\ \string~(1+z)\string^p\ variations}}
+\DoxyCodeLine{00008\ \textcolor{comment}{//\ 01.12.2016:\ added\ parameters\ for\ variation\ of\ alpha\ and\ me\ [LH]}}
+\DoxyCodeLine{00009\ \textcolor{comment}{//\ 10.10.2014:\ added\ magnetic\ field\ heating\ parameters}}
+\DoxyCodeLine{00010\ \textcolor{comment}{//\ 23.07.2014:\ added\ possiblity\ to\ explicitly\ set\ HI\ A2s1s\ rate}}
+\DoxyCodeLine{00011\ }
+\DoxyCodeLine{00012\ \textcolor{preprocessor}{\#ifndef\ RECFAST\_CONSTANTS\_H}}
+\DoxyCodeLine{00013\ \textcolor{preprocessor}{\#define\ RECFAST\_CONSTANTS\_H}}
+\DoxyCodeLine{00014\ }
+\DoxyCodeLine{00015\ \textcolor{comment}{//========================================================================================================}}
+\DoxyCodeLine{00016\ \textcolor{comment}{//\ Macro\ for\ value\ of\ PI}}
+\DoxyCodeLine{00017\ \textcolor{comment}{//========================================================================================================}}
+\DoxyCodeLine{00018\ \textcolor{preprocessor}{\#ifndef\ \ RF\_PI}}
+\DoxyCodeLine{00019\ \textcolor{preprocessor}{\#define\ \ RF\_PI\ 3.1415926535897932}}
+\DoxyCodeLine{00020\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00021\ }
+\DoxyCodeLine{00022\ \textcolor{keyword}{namespace\ }\mbox{\hyperlink{namespace_r_e_c_f_a_s_t__physical__constants}{RECFAST\_physical\_constants}}\ }
+\DoxyCodeLine{00023\ \{}
+\DoxyCodeLine{00024\ \ \ \ \ \textcolor{comment}{//====================================================================================================}}
+\DoxyCodeLine{00025\ \ \ \ \ \textcolor{comment}{//\ Define\ physical\ constants.\ Here\ we\ use\ MKS\ definitions\ throughout.}}
+\DoxyCodeLine{00026\ \ \ \ \ \textcolor{comment}{//====================================================================================================}}
+\DoxyCodeLine{00027\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_r_e_c_f_a_s_t__physical__constants_a19a0c6fdd46e2701747947ac13e3d193}{RF\_cLight}}\ \ \ =2.99792458E+08;\ \ \ \ \ \ \textcolor{comment}{//\ Speed\ of\ light\ [m/s]\ \ \ \ \ \ }}
+\DoxyCodeLine{00028\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_r_e_c_f_a_s_t__physical__constants_a20e7e979d2cd7be797f0a5bb4be151ac}{RF\_hPlanck}}\ \ =6.62606876E-\/34;\ \ \ \ \ \ \textcolor{comment}{//\ Planck\ constant\ [Js]\ \ \ \ }}
+\DoxyCodeLine{00029\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_r_e_c_f_a_s_t__physical__constants_acefcd6a5c10ecb48e083bf7fb872e18b}{RF\_kBoltz}}\ \ \ =1.3806503E-\/23;\ \ \ \ \ \ \ \textcolor{comment}{//\ Boltzman\ constant\ [J/K]\ }}
+\DoxyCodeLine{00030\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_r_e_c_f_a_s_t__physical__constants_a83668d0a003b835a02beaf2520613b71}{RF\_mElect}}\ \ \ =9.10938188E-\/31;\ \ \ \ \ \ \textcolor{comment}{//\ Electron\ mass\ [kg]\ \ \ \ \ \ \ \ }}
+\DoxyCodeLine{00031\ }
+\DoxyCodeLine{00032\ \ \ \ \ \textcolor{comment}{//====================================================================================================}}
+\DoxyCodeLine{00033\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_r_e_c_f_a_s_t__physical__constants_a8aea2717ee03aba667b5d1623729516d}{RF\_amu}}\ \ \ \ \ =\ 1.660538782e-\/24;\ \ \ \ \ \textcolor{comment}{//\ gr\ \ |\ NIST\ 2008,\ error\ 5.0e-\/8\ }}
+\DoxyCodeLine{00034\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_r_e_c_f_a_s_t__physical__constants_a15dab20389c79375678ceaa8b1fa84ec}{RF\_mH\_gr}}\ \ \ =\ 1.0078250321*\mbox{\hyperlink{namespace_r_e_c_f_a_s_t__physical__constants_a8aea2717ee03aba667b5d1623729516d}{RF\_amu}};\ \textcolor{comment}{//\ Hydrogen\ mass\ in\ gr\ \ |\ NIST\ 2010}}
+\DoxyCodeLine{00035\ }
+\DoxyCodeLine{00036\ \ \ \ \ \textcolor{comment}{//====================================================================================================}}
+\DoxyCodeLine{00037\ \ \ \ \ \textcolor{comment}{//const\ double\ RF\_mHatom\ \ \ =1.67262158E-\/27;\ \ \ \ //\ H\ atom\ mass\ \ \ [kg]\ from\ c-\/version\ }}
+\DoxyCodeLine{00038\ \ \ \ \ \textcolor{comment}{//const\ double\ RF\_mHatom\ \ \ =1.673725E-\/27;\ \ \ \ \ \ //\ H\ atom\ mass\ \ \ [kg]\ from\ Recfast.for\ v1.2\ }}
+\DoxyCodeLine{00039\ \ \ \ \ \textcolor{comment}{//const\ double\ RF\_mHatom\ \ \ =1.673575E-\/27;\ \ \ \ \ \ //\ H\ atom\ mass\ \ \ [kg]\ from\ Recfast.for\ v1.3/1.4\ }}
+\DoxyCodeLine{00040\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_r_e_c_f_a_s_t__physical__constants_a0dab4556a707671c6410160943db7c20}{RF\_mHatom}}\ =\mbox{\hyperlink{namespace_r_e_c_f_a_s_t__physical__constants_a15dab20389c79375678ceaa8b1fa84ec}{RF\_mH\_gr}}*1.0e-\/3;\ \ \ \ \ \ \ \textcolor{comment}{//\ H\ atom\ mass\ \ \ [kg]\ latest\ value\ \ \ \ \ \ }}
+\DoxyCodeLine{00041\ }
+\DoxyCodeLine{00042\ \ \ \ \ \textcolor{comment}{//====================================================================================================}}
+\DoxyCodeLine{00043\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_r_e_c_f_a_s_t__physical__constants_aab88fdc5f669b6882c2430925801b832}{RF\_G}}\ \ \ \ \ \ =6.67428e-\/8*1.0e-\/3;\ \ \ \ \ \textcolor{comment}{//\ Gravitational\ constant\ [N\ m\string^2/kg\string^2]\ }}
+\DoxyCodeLine{00044\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ new\ value\ from\ Scott/Wiki/NIST\ 2008}}
+\DoxyCodeLine{00045\ }
+\DoxyCodeLine{00046\ \ \ \ \ \textcolor{comment}{//====================================================================================================}}
+\DoxyCodeLine{00047\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_r_e_c_f_a_s_t__physical__constants_ab93669f5327be72636f9e17b8293d387}{RF\_aRad}}\ \ \ =4.0*5.670400e-\/8/\mbox{\hyperlink{namespace_r_e_c_f_a_s_t__physical__constants_a19a0c6fdd46e2701747947ac13e3d193}{RF\_cLight}};\ \textcolor{comment}{//\ radiation\ constant}}
+\DoxyCodeLine{00048\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_r_e_c_f_a_s_t__physical__constants_afdd531a2a51ba6eb3478d21413b10346}{RF\_sigmaT}}\ =6.6524616e-\/29;\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Thomson\ cross\ section\ in\ m\string^2\ }}
+\DoxyCodeLine{00049\ \ \ \ \ }
+\DoxyCodeLine{00050\ \ \ \ \ \textcolor{comment}{//====================================================================================================}}
+\DoxyCodeLine{00051\ \ \ \ \ \textcolor{comment}{//\ Mega-\/parsec}}
+\DoxyCodeLine{00052\ \ \ \ \ \textcolor{comment}{//====================================================================================================\ \ }}
+\DoxyCodeLine{00053\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_r_e_c_f_a_s_t__physical__constants_a06eb13313a234b495970b7b5f6018ed9}{RF\_Mpc}}\ \ \ \ \ =3.08568025e+22;\ \ \ \ \ \ \ \textcolor{comment}{//\ in\ meters;\ June\ 2010;\ from\ web}}
+\DoxyCodeLine{00054\ \}}
+\DoxyCodeLine{00055\ }
+\DoxyCodeLine{00056\ \textcolor{comment}{//========================================================================================================}}
+\DoxyCodeLine{00057\ \textcolor{comment}{//\ Define\ atomic\ data\ for\ H\ and\ He}}
+\DoxyCodeLine{00058\ \textcolor{comment}{//\ This\ part\ is\ from\ the\ c-\/version\ of\ Recfast}}
+\DoxyCodeLine{00059\ \textcolor{comment}{//========================================================================================================}}
+\DoxyCodeLine{00060\ \textcolor{keyword}{namespace\ }\mbox{\hyperlink{namespace_r_e_c_f_a_s_t__atomic__constants}{RECFAST\_atomic\_constants}}}
+\DoxyCodeLine{00061\ \{}
+\DoxyCodeLine{00062\ \ \ \ \ \textcolor{keyword}{using\ namespace\ }\mbox{\hyperlink{namespace_r_e_c_f_a_s_t__physical__constants}{RECFAST\_physical\_constants}};}
+\DoxyCodeLine{00063\ }
+\DoxyCodeLine{00064\ \ \ \ \ \textcolor{comment}{//====================================================================================================}}
+\DoxyCodeLine{00065\ \ \ \ \ \textcolor{comment}{//\ two-\/photon\ transition\ rates}}
+\DoxyCodeLine{00066\ \ \ \ \ \textcolor{comment}{//====================================================================================================\ \ }}
+\DoxyCodeLine{00067\ \ \ \ \ \textcolor{comment}{//\ hydrogen}}
+\DoxyCodeLine{00068\ \ \ \ \ \textcolor{comment}{//const\ double\ RF\_Lam2s1sH=8.2206;\ \ //\ H\ 2s-\/1s\ two\ photon\ rate\ in\ [s\string^-\/1]\ from\ Labzowsky\ 2005}}
+\DoxyCodeLine{00069\ \ \ \ \ \textcolor{comment}{//const\ double\ RF\_Lam2s1sH=8.22458;\ //\ H\ 2s-\/1s\ two\ photon\ rate\ in\ [s\string^-\/1]}}
+\DoxyCodeLine{00070\ \ \ \ \ \textcolor{keyword}{extern}\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_r_e_c_f_a_s_t__atomic__constants_ad24bda88bcb281dfd86e4553d98bcf14}{RF\_Lam2s1sH}};}
+\DoxyCodeLine{00071\ \ \ \ \ }
+\DoxyCodeLine{00072\ \ \ \ \ \textcolor{comment}{//====================================================================================================}}
+\DoxyCodeLine{00073\ \ \ \ \ \textcolor{comment}{//\ helium\ 2gamma\ rate}}
+\DoxyCodeLine{00074\ \ \ \ \ \textcolor{comment}{//====================================================================================================}}
+\DoxyCodeLine{00075\ \ \ \ \ \textcolor{comment}{//const\ double\ RF\_Lam2s1sHe=52.607;\ //\ HeI\ 2s-\/1s\ two\ photon\ rate\ in\ [s\string^-\/1]\ from\ Labzowsky\ 2005}}
+\DoxyCodeLine{00076\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_r_e_c_f_a_s_t__atomic__constants_a81dcb589074d2915cc81148aefb7b347}{RF\_Lam2s1sHe}}\ \ =51.3;\ \ \ \textcolor{comment}{//\ HeI\ \ 2s-\/1s\ two\ photon\ rate\ in\ [s\string^-\/1]}}
+\DoxyCodeLine{00077\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_r_e_c_f_a_s_t__atomic__constants_a192511de997ae100ed748eaf1fb190a7}{RF\_Lam2s1sHeII}}=526.57;\ \textcolor{comment}{//\ HeII\ 2s-\/1s\ two\ photon\ rate\ in\ [s\string^-\/1]}}
+\DoxyCodeLine{00078\ }
+\DoxyCodeLine{00079\ \ \ \ \ \textcolor{comment}{//====================================================================================================}}
+\DoxyCodeLine{00080\ \ \ \ \ \textcolor{comment}{//\ 28.05.2008}}
+\DoxyCodeLine{00081\ \ \ \ \ \textcolor{comment}{//\ This\ is\ an\ option\ which\ is\ included\ to\ account\ for\ the\ fact\ that}}
+\DoxyCodeLine{00082\ \ \ \ \ \textcolor{comment}{//\ the\ helium\ mass\ is\ not\ 4*mH\ (Wong\ et\ al\ 2008).}}
+\DoxyCodeLine{00083\ \ \ \ \ \textcolor{comment}{//====================================================================================================}}
+\DoxyCodeLine{00084\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_r_e_c_f_a_s_t__atomic__constants_a48c4c57513bfa7d70b600878f6114c9a}{RF\_mHe4\_mH}}\ \ =\ 3.97152594;\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ ratio\ computed\ from\ NIST\ values}}
+\DoxyCodeLine{00085\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_r_e_c_f_a_s_t__atomic__constants_a4fa17fb007f4cf8bee9163a03da9e5f0}{RF\_fac\_mHemH}}=\mbox{\hyperlink{namespace_r_e_c_f_a_s_t__atomic__constants_a48c4c57513bfa7d70b600878f6114c9a}{RF\_mHe4\_mH}}/4.0;\ \ \ \ \ \ \textcolor{comment}{//\ Wong,\ Moss,\ Scott,\ 2008\ -\/-\/>\ helium\ mass\ is\ not\ 4*mH}}
+\DoxyCodeLine{00086\ \ \ \ \ \textcolor{comment}{//const\ double\ RF\_fac\_mHemH=1.0;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ //\ In\ this\ case\ helium\ mass\ is\ assumed\ to\ be\ 4*mH}}
+\DoxyCodeLine{00087\ }
+\DoxyCodeLine{00088\ \ \ \ \ \textcolor{comment}{//====================================================================================================}}
+\DoxyCodeLine{00089\ \ \ \ \ \textcolor{comment}{//\ transition\ wavelength}}
+\DoxyCodeLine{00090\ \ \ \ \ \textcolor{comment}{//====================================================================================================\ \ }}
+\DoxyCodeLine{00091\ \ \ \ \ \textcolor{comment}{//\ hydrogen}}
+\DoxyCodeLine{00092\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_r_e_c_f_a_s_t__atomic__constants_a8f69adb97eb451b1b71517e85f7d6651}{RF\_LyalphaH}}=1.215670e-\/07;\ \ \textcolor{comment}{//\ H\ Lyman\ alpha\ wavelength\ in\ [m]\ }}
+\DoxyCodeLine{00093\ \ \ \ \ }
+\DoxyCodeLine{00094\ \ \ \ \ \textcolor{comment}{//\ helium}}
+\DoxyCodeLine{00095\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_r_e_c_f_a_s_t__atomic__constants_aa84276432e6281234cbac17a513f2159}{RF\_LyalphaHe}}=5.843344e-\/08;\ \textcolor{comment}{//\ HeI\ 2\string^1p\ -\/\ 1\string^1s\ wavelength\ in\ [m]\ }}
+\DoxyCodeLine{00096\ \ \ \ \ }
+\DoxyCodeLine{00097\ \ \ \ \ \textcolor{comment}{//====================================================================================================\ \ }}
+\DoxyCodeLine{00098\ \ \ \ \ \textcolor{comment}{//\ energy\ values\ from\ Recfast\ v1.4}}
+\DoxyCodeLine{00099\ \ \ \ \ \textcolor{comment}{//====================================================================================================\ \ }}
+\DoxyCodeLine{00100\ \ \ \ \ \textcolor{comment}{//\ hydrogen}}
+\DoxyCodeLine{00101\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_r_e_c_f_a_s_t__atomic__constants_a762e3b58896c1e584d0cad33eb84a0e4}{RF\_L\_H\_ion}}\ \ \ =1.096787737e+7;\ \ \ \textcolor{comment}{//\ level\ for\ H\ ion.\ (in\ m\string^-\/1)}}
+\DoxyCodeLine{00102\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_r_e_c_f_a_s_t__atomic__constants_aa6818dc12983e4cbac26c0e7137f428b}{RF\_L\_H\_alpha}}\ =8.225916453e+6;\ \ \ \textcolor{comment}{//\ averaged\ over\ 2\ levels}}
+\DoxyCodeLine{00103\ \ \ \ \ }
+\DoxyCodeLine{00104\ \ \ \ \ \textcolor{comment}{//\ helium}}
+\DoxyCodeLine{00105\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_r_e_c_f_a_s_t__atomic__constants_ad0ada33601f42a2622a20c09f094b3b2}{RF\_L\_He1\_ion}}\ \ \ =1.98310772e+7;\ \ \textcolor{comment}{//\ from\ Drake\ (1993)}}
+\DoxyCodeLine{00106\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_r_e_c_f_a_s_t__atomic__constants_a037d6e063f041edbb096e8a645543383}{RF\_L\_He2\_ion}}\ \ \ =4.389088863e+7;\ \textcolor{comment}{//\ from\ JPhysChemRefData\ (1987)}}
+\DoxyCodeLine{00107\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_r_e_c_f_a_s_t__atomic__constants_aaed54742d694c613a0f04a65de1f88b1}{RF\_L\_He\_2s}}\ \ \ \ \ =1.66277434e+7;\ \ \textcolor{comment}{//\ from\ Drake\ (1993)}}
+\DoxyCodeLine{00108\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_r_e_c_f_a_s_t__atomic__constants_a12cd90bd18536c48a86b36cb82d39da5}{RF\_L\_He\_2p}}\ \ \ \ \ =1.71134891e+7;\ \ \textcolor{comment}{//\ from\ Drake\ (1993)}}
+\DoxyCodeLine{00109\ \ \ \ \ }
+\DoxyCodeLine{00110\ \ \ \ \ \textcolor{comment}{//====================================================================================================\ \ }}
+\DoxyCodeLine{00111\ \ \ \ \ \textcolor{comment}{//\ hydrogen}}
+\DoxyCodeLine{00112\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_r_e_c_f_a_s_t__atomic__constants_ae29f1971aaa728c16a4ce5d16f0ddb37}{RF\_EionHI}}\ =\ \mbox{\hyperlink{namespace_r_e_c_f_a_s_t__atomic__constants_a762e3b58896c1e584d0cad33eb84a0e4}{RF\_L\_H\_ion}}*\mbox{\hyperlink{namespace_r_e_c_f_a_s_t__physical__constants_a19a0c6fdd46e2701747947ac13e3d193}{RF\_cLight}}*\mbox{\hyperlink{namespace_r_e_c_f_a_s_t__physical__constants_a20e7e979d2cd7be797f0a5bb4be151ac}{RF\_hPlanck}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ HI\ ionization\ energy\ in\ [J]}}
+\DoxyCodeLine{00113\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_r_e_c_f_a_s_t__atomic__constants_ae25ab1b64aaa0f5b2ad42f75e63b5185}{RF\_EionH2s}}=(\mbox{\hyperlink{namespace_r_e_c_f_a_s_t__atomic__constants_a762e3b58896c1e584d0cad33eb84a0e4}{RF\_L\_H\_ion}}-\/\mbox{\hyperlink{namespace_r_e_c_f_a_s_t__atomic__constants_aa6818dc12983e4cbac26c0e7137f428b}{RF\_L\_H\_alpha}})*\mbox{\hyperlink{namespace_r_e_c_f_a_s_t__physical__constants_a19a0c6fdd46e2701747947ac13e3d193}{RF\_cLight}}*\mbox{\hyperlink{namespace_r_e_c_f_a_s_t__physical__constants_a20e7e979d2cd7be797f0a5bb4be151ac}{RF\_hPlanck}};\ \textcolor{comment}{//\ H\ 2s\ ionization\ energy\ in\ [J]}}
+\DoxyCodeLine{00114\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_r_e_c_f_a_s_t__atomic__constants_a1e316791a22d46091fd05e68320f1664}{RF\_E2s1sH}}\ =\ \mbox{\hyperlink{namespace_r_e_c_f_a_s_t__atomic__constants_aa6818dc12983e4cbac26c0e7137f428b}{RF\_L\_H\_alpha}}*\mbox{\hyperlink{namespace_r_e_c_f_a_s_t__physical__constants_a19a0c6fdd46e2701747947ac13e3d193}{RF\_cLight}}*\mbox{\hyperlink{namespace_r_e_c_f_a_s_t__physical__constants_a20e7e979d2cd7be797f0a5bb4be151ac}{RF\_hPlanck}};\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ H\ 2s\ energy\ from\ 1s\ in\ [J]}}
+\DoxyCodeLine{00115\ \ \ \ \ }
+\DoxyCodeLine{00116\ \ \ \ \ \textcolor{comment}{//\ helium}}
+\DoxyCodeLine{00117\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_r_e_c_f_a_s_t__atomic__constants_a06eca2d2ca6b503c0e051601ae4d4113}{RF\_EionHe2s}}=6.363254e-\/19;\ \ \textcolor{comment}{//\ HeI\ 2s\ ionization\ energy\ in\ [J]\ \ \ \ \ \ -\/-\/>\ nu\ =\ 9.60336246\ 10\string^14\ Hz}}
+\DoxyCodeLine{00118\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_r_e_c_f_a_s_t__atomic__constants_a8abdff5a6a2c59962af68ba31f18a66a}{RF\_EionHeII}}=8.7186944e-\/18;\ \textcolor{comment}{//\ HeII\ ionization\ energy\ in\ [J]\ \ \ \ \ \ \ \ -\/-\/>\ nu\ =\ 1.315817072\ 10\string^16\ Hz}}
+\DoxyCodeLine{00119\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_r_e_c_f_a_s_t__atomic__constants_a3dfd7d363406d0f7fa52f1566a7b19d2}{RF\_EionHeI}}\ =3.93933e-\/18;\ \ \ \textcolor{comment}{//\ HeI\ ionization\ energy\ in\ [J]}}
+\DoxyCodeLine{00120\ \ \ \ \ }
+\DoxyCodeLine{00121\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_r_e_c_f_a_s_t__atomic__constants_ae097e8e1fd994d6a4c6c1c393644eb7b}{RF\_E2s1sHe}}=3.30301387e-\/18;\ \textcolor{comment}{//\ HeI\ 2s\ energy\ from\ 1s\string^2\ in\ [J]\ \ \ \ \ \ \ -\/-\/>\ nu\ =\ 4.984877142\ 10\string^15\ Hz}}
+\DoxyCodeLine{00122\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_r_e_c_f_a_s_t__atomic__constants_a67c9cd4d0b7f281d690fc55ca4a95599}{RF\_E2p2sHe}}=9.64908313e-\/20;\ \textcolor{comment}{//\ HeI\ 2p\ -\/\ 2s\ energy\ difference\ in\ [J]\ -\/-\/>\ nu\ =\ 1.456230456\ 10\string^14\ Hz}}
+\DoxyCodeLine{00123\ }
+\DoxyCodeLine{00124\ \ \ \ \ \textcolor{comment}{//\ mass\ ratios\ and\ Ryberg\ constant}}
+\DoxyCodeLine{00125\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_r_e_c_f_a_s_t__atomic__constants_a4ff3ef19099b1f09bca76deffc83a40b}{RF\_me\_mp}}\ \ \ =\ 0.0;\ \textcolor{comment}{//5.4461702177e-\/4;\ \ \ \ //\ -\/-\/\ \ |\ NIST\ 2008,\ error\ 4.3e-\/10,\ old:\ -\/-\/}}
+\DoxyCodeLine{00126\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{namespace_r_e_c_f_a_s_t__atomic__constants_a7b5830a09bdb493df28ca0b05a4090f2}{RF\_me\_malp}}\ =\ 0.0;\ \textcolor{comment}{//1.37093355570e-\/4;\ \ \ //\ -\/-\/\ \ |\ NIST\ 2008,\ error\ 4.2e-\/10,\ old:\ me\_mp/4.0;}}
+\DoxyCodeLine{00127\ \}}
+\DoxyCodeLine{00128\ }
+\DoxyCodeLine{00129\ \textcolor{preprocessor}{\#endif}}
+
+\end{DoxyCode}

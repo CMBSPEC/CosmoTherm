@@ -1,0 +1,70 @@
+\doxysection{Python-\/wrapper/\+CT\+\_\+python\+\_\+bindings\+\_\+output.h File Reference}
+\hypertarget{_c_t__python__bindings__output_8h}{}\label{_c_t__python__bindings__output_8h}\index{Python-\/wrapper/CT\_python\_bindings\_output.h@{Python-\/wrapper/CT\_python\_bindings\_output.h}}
+{\ttfamily \#include $<$iostream$>$}\newline
+{\ttfamily \#include $<$vector$>$}\newline
+{\ttfamily \#include $<$string$>$}\newline
+{\ttfamily \#include $<$sstream$>$}\newline
+{\ttfamily \#include $<$stdexcept$>$}\newline
+{\ttfamily \#include $<$pybind11/pybind11.\+h$>$}\newline
+{\ttfamily \#include $<$pybind11/stl.\+h$>$}\newline
+{\ttfamily \#include $<$pybind11/numpy.\+h$>$}\newline
+{\ttfamily \#include $<$global\+\_\+variables.\+h$>$}\newline
+{\ttfamily \#include $<$global\+\_\+functions.\+h$>$}\newline
+{\ttfamily \#include $<$Cosmos.\+h$>$}\newline
+{\ttfamily \#include $<$initial\+\_\+setup.\+h$>$}\newline
+{\ttfamily \#include $<$Solve\+\_\+\+PDE.\+h$>$}\newline
+{\ttfamily \#include $<$parser.\+h$>$}\newline
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \mbox{\hyperlink{_c_t__python__bindings__output_8h_ae5ae73c781535ee91e2d20100891ae09}{py\+\_\+save\+\_\+solution}} (const \mbox{\hyperlink{classpy___results}{py\+\_\+\+Results}} \&py\+Res, const string oname, const py\+::array\+\_\+t$<$ int $>$ ids)
+\item 
+vector$<$ double $>$ \mbox{\hyperlink{_c_t__python__bindings__output_8h_ad34acdc784b0debc081b8ea752519ecb}{calc\+\_\+\+Drho}} (const vector$<$ double $>$ \&Te, const vector$<$ double $>$ \&Tg)
+\item 
+py\+::array\+\_\+t$<$ double $>$ \mbox{\hyperlink{_c_t__python__bindings__output_8h_a32b8e7cfed4cadc9e4b60b3799e3758e}{calc\+\_\+\+DIx}} (const py\+::array\+\_\+t$<$ double $>$ \&x, const py\+::array\+\_\+t$<$ double $>$ \&Dnx)
+\item 
+py\+::array\+\_\+t$<$ double $>$ \mbox{\hyperlink{_c_t__python__bindings__output_8h_a5e9775a4b420dfee099611c28443596c}{py\+\_\+interp\+\_\+1d}} (const vector$<$ double $>$ zgrid, const vector$<$ double $>$ fvals, const py\+::array\+\_\+t$<$ double $>$ zinterp)
+\item 
+py\+::array\+\_\+t$<$ double $>$ \mbox{\hyperlink{_c_t__python__bindings__output_8h_a4bf80839b397d97ba88a93f1391f69bf}{py\+\_\+interp\+\_\+2d\+\_\+\+Dnx}} (const vector$<$ double $>$ zgrid, const vector$<$ double $>$ xgrid, const vector$<$ vector$<$ double $>$ $>$ Dnx, const py\+::array\+\_\+t$<$ double $>$ zinterp, py\+::array\+\_\+t$<$ double $>$ xinterp)
+\item 
+void \mbox{\hyperlink{_c_t__python__bindings__output_8h_af6b41153c5a1bfe42489c58b3c182de7}{bind\+\_\+output\+\_\+classes}} (py\+::module\+\_\+ \&m)
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{_c_t__python__bindings__output_8h_af6b41153c5a1bfe42489c58b3c182de7}\label{_c_t__python__bindings__output_8h_af6b41153c5a1bfe42489c58b3c182de7} 
+\index{CT\_python\_bindings\_output.h@{CT\_python\_bindings\_output.h}!bind\_output\_classes@{bind\_output\_classes}}
+\index{bind\_output\_classes@{bind\_output\_classes}!CT\_python\_bindings\_output.h@{CT\_python\_bindings\_output.h}}
+\doxysubsubsection{\texorpdfstring{bind\_output\_classes()}{bind\_output\_classes()}}
+{\footnotesize\ttfamily void bind\+\_\+output\+\_\+classes (\begin{DoxyParamCaption}\item[{py\+::module\+\_\+ \&}]{m }\end{DoxyParamCaption})}
+
+\Hypertarget{_c_t__python__bindings__output_8h_a32b8e7cfed4cadc9e4b60b3799e3758e}\label{_c_t__python__bindings__output_8h_a32b8e7cfed4cadc9e4b60b3799e3758e} 
+\index{CT\_python\_bindings\_output.h@{CT\_python\_bindings\_output.h}!calc\_DIx@{calc\_DIx}}
+\index{calc\_DIx@{calc\_DIx}!CT\_python\_bindings\_output.h@{CT\_python\_bindings\_output.h}}
+\doxysubsubsection{\texorpdfstring{calc\_DIx()}{calc\_DIx()}}
+{\footnotesize\ttfamily py\+::array\+\_\+t$<$ double $>$ calc\+\_\+\+DIx (\begin{DoxyParamCaption}\item[{const py\+::array\+\_\+t$<$ double $>$ \&}]{x,  }\item[{const py\+::array\+\_\+t$<$ double $>$ \&}]{Dnx }\end{DoxyParamCaption})}
+
+\Hypertarget{_c_t__python__bindings__output_8h_ad34acdc784b0debc081b8ea752519ecb}\label{_c_t__python__bindings__output_8h_ad34acdc784b0debc081b8ea752519ecb} 
+\index{CT\_python\_bindings\_output.h@{CT\_python\_bindings\_output.h}!calc\_Drho@{calc\_Drho}}
+\index{calc\_Drho@{calc\_Drho}!CT\_python\_bindings\_output.h@{CT\_python\_bindings\_output.h}}
+\doxysubsubsection{\texorpdfstring{calc\_Drho()}{calc\_Drho()}}
+{\footnotesize\ttfamily vector$<$ double $>$ calc\+\_\+\+Drho (\begin{DoxyParamCaption}\item[{const vector$<$ double $>$ \&}]{Te,  }\item[{const vector$<$ double $>$ \&}]{Tg }\end{DoxyParamCaption})}
+
+\Hypertarget{_c_t__python__bindings__output_8h_a5e9775a4b420dfee099611c28443596c}\label{_c_t__python__bindings__output_8h_a5e9775a4b420dfee099611c28443596c} 
+\index{CT\_python\_bindings\_output.h@{CT\_python\_bindings\_output.h}!py\_interp\_1d@{py\_interp\_1d}}
+\index{py\_interp\_1d@{py\_interp\_1d}!CT\_python\_bindings\_output.h@{CT\_python\_bindings\_output.h}}
+\doxysubsubsection{\texorpdfstring{py\_interp\_1d()}{py\_interp\_1d()}}
+{\footnotesize\ttfamily py\+::array\+\_\+t$<$ double $>$ py\+\_\+interp\+\_\+1d (\begin{DoxyParamCaption}\item[{const vector$<$ double $>$}]{zgrid,  }\item[{const vector$<$ double $>$}]{fvals,  }\item[{const py\+::array\+\_\+t$<$ double $>$}]{zinterp }\end{DoxyParamCaption})}
+
+\Hypertarget{_c_t__python__bindings__output_8h_a4bf80839b397d97ba88a93f1391f69bf}\label{_c_t__python__bindings__output_8h_a4bf80839b397d97ba88a93f1391f69bf} 
+\index{CT\_python\_bindings\_output.h@{CT\_python\_bindings\_output.h}!py\_interp\_2d\_Dnx@{py\_interp\_2d\_Dnx}}
+\index{py\_interp\_2d\_Dnx@{py\_interp\_2d\_Dnx}!CT\_python\_bindings\_output.h@{CT\_python\_bindings\_output.h}}
+\doxysubsubsection{\texorpdfstring{py\_interp\_2d\_Dnx()}{py\_interp\_2d\_Dnx()}}
+{\footnotesize\ttfamily py\+::array\+\_\+t$<$ double $>$ py\+\_\+interp\+\_\+2d\+\_\+\+Dnx (\begin{DoxyParamCaption}\item[{const vector$<$ double $>$}]{zgrid,  }\item[{const vector$<$ double $>$}]{xgrid,  }\item[{const vector$<$ vector$<$ double $>$ $>$}]{Dnx,  }\item[{const py\+::array\+\_\+t$<$ double $>$}]{zinterp,  }\item[{py\+::array\+\_\+t$<$ double $>$}]{xinterp }\end{DoxyParamCaption})}
+
+\Hypertarget{_c_t__python__bindings__output_8h_ae5ae73c781535ee91e2d20100891ae09}\label{_c_t__python__bindings__output_8h_ae5ae73c781535ee91e2d20100891ae09} 
+\index{CT\_python\_bindings\_output.h@{CT\_python\_bindings\_output.h}!py\_save\_solution@{py\_save\_solution}}
+\index{py\_save\_solution@{py\_save\_solution}!CT\_python\_bindings\_output.h@{CT\_python\_bindings\_output.h}}
+\doxysubsubsection{\texorpdfstring{py\_save\_solution()}{py\_save\_solution()}}
+{\footnotesize\ttfamily void py\+\_\+save\+\_\+solution (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{classpy___results}{py\+\_\+\+Results}} \&}]{py\+Res,  }\item[{const string}]{oname,  }\item[{const py\+::array\+\_\+t$<$ int $>$}]{ids }\end{DoxyParamCaption})}
+

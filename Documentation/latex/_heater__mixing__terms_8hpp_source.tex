@@ -1,0 +1,102 @@
+\doxysection{Heater\+\_\+mixing\+\_\+terms.\+hpp}
+\hypertarget{_heater__mixing__terms_8hpp_source}{}\label{_heater__mixing__terms_8hpp_source}\index{frequency\_hierarchy\_module/Heater\_mixing\_terms.hpp@{frequency\_hierarchy\_module/Heater\_mixing\_terms.hpp}}
+\mbox{\hyperlink{_heater__mixing__terms_8hpp}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//}}
+\DoxyCodeLine{00003\ \textcolor{comment}{//\ class\ to\ provide\ ell-\/dependent\ heating\ functions\ from\ temperature\ mixing}}
+\DoxyCodeLine{00004\ \textcolor{comment}{//}}
+\DoxyCodeLine{00005\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00006\ \textcolor{comment}{//}}
+\DoxyCodeLine{00007\ \textcolor{comment}{//\ Author:\ Jens\ Chluba}}
+\DoxyCodeLine{00008\ \textcolor{comment}{//\ first\ implementation:\ July\ 2022}}
+\DoxyCodeLine{00009\ \textcolor{comment}{//\ last\ modification\ \ \ :\ July\ 2022}}
+\DoxyCodeLine{00010\ \textcolor{comment}{//}}
+\DoxyCodeLine{00011\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00012\ }
+\DoxyCodeLine{00013\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00014\ \textcolor{comment}{//\ Standards}}
+\DoxyCodeLine{00015\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00016\ \textcolor{preprocessor}{\#include\ <stdio.h>}}
+\DoxyCodeLine{00017\ \textcolor{preprocessor}{\#include\ <iostream>}}
+\DoxyCodeLine{00018\ \textcolor{preprocessor}{\#include\ <fstream>}}
+\DoxyCodeLine{00019\ \textcolor{preprocessor}{\#include\ <string>}}
+\DoxyCodeLine{00020\ \textcolor{preprocessor}{\#include\ <ctime>}}
+\DoxyCodeLine{00021\ \textcolor{preprocessor}{\#include\ <iomanip>}}
+\DoxyCodeLine{00022\ \textcolor{preprocessor}{\#include\ <cmath>}}
+\DoxyCodeLine{00023\ \textcolor{preprocessor}{\#include\ <limits.h>}}
+\DoxyCodeLine{00024\ \textcolor{preprocessor}{\#include\ <vector>}}
+\DoxyCodeLine{00025\ }
+\DoxyCodeLine{00026\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00027\ \textcolor{comment}{//\ required\ libs}}
+\DoxyCodeLine{00028\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00029\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{_definitions_8h}{Definitions.h}}"{}}}
+\DoxyCodeLine{00030\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{physical__consts_8h}{physical\_consts.h}}"{}}}
+\DoxyCodeLine{00031\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{routines_8h}{routines.h}}"{}}}
+\DoxyCodeLine{00032\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{_integration__routines_8h}{Integration\_routines.h}}"{}}}
+\DoxyCodeLine{00033\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{_cosmos_8h}{Cosmos.h}}"{}}}
+\DoxyCodeLine{00034\ }
+\DoxyCodeLine{00035\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{freq__hierarchy_8hpp}{freq\_hierarchy.hpp}}"{}}}
+\DoxyCodeLine{00036\ }
+\DoxyCodeLine{00037\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00038\ \textcolor{comment}{//\ namespaces}}
+\DoxyCodeLine{00039\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00040\ \textcolor{keyword}{using\ namespace\ }std;}
+\DoxyCodeLine{00041\ }
+\DoxyCodeLine{00042\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00043\ \textcolor{comment}{//\ main\ heater\ class}}
+\DoxyCodeLine{00044\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00045\ \textcolor{keyword}{class\ }\mbox{\hyperlink{class_heater__mixing}{Heater\_mixing}}:\ \textcolor{keyword}{public}\ \mbox{\hyperlink{class_heating__function}{Heating\_function}}}
+\DoxyCodeLine{00046\ \{}
+\DoxyCodeLine{00047\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00048\ \ \ \ \ \textcolor{keywordtype}{double}\ k\{0.01\};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ heater\ at\ this\ large\ scale\ mode}}
+\DoxyCodeLine{00049\ \ \ \ \ \mbox{\hyperlink{class_cosmos}{Cosmos}}\ cosm;}
+\DoxyCodeLine{00050\ \ \ \ \ }
+\DoxyCodeLine{00051\ \ \ \ \ \textcolor{keywordtype}{double}\ k0\{0.002\},\ AS\{2.4e-\/9\},\ nS\{0.96\},\ nrun\{0.0\};}
+\DoxyCodeLine{00052\ \ \ \ \ \textcolor{keywordtype}{int}\ npol\{5\},\ lmax\{4\};}
+\DoxyCodeLine{00053\ }
+\DoxyCodeLine{00054\ \ \ \ \ \textcolor{keywordtype}{double}\ kD,\ polfac,\ cs,\ rs,\ taudot,\ R\_b,\ R\_nu,\ dtau\_C\_dlnz,\ Hc,\ zeval\{-\/1.0\};}
+\DoxyCodeLine{00055\ \ \ \ \ }
+\DoxyCodeLine{00056\ \ \ \ \ \textcolor{keywordtype}{void}\ update\_redshift(\textcolor{keywordtype}{int}\ z);}
+\DoxyCodeLine{00057\ \ \ \ \ }
+\DoxyCodeLine{00058\ \ \ \ \ vector<double>\ k\_arr,\ lk\_arr,\ z\_arr;}
+\DoxyCodeLine{00059\ \ \ \ \ vector<vector<vector<double>\ >\ >\ Theta\_arr;}
+\DoxyCodeLine{00060\ \ \ \ \ \textcolor{keywordtype}{void}\ init();}
+\DoxyCodeLine{00061\ }
+\DoxyCodeLine{00062\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00063\ }
+\DoxyCodeLine{00064\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_heater__mixing_a4640594c02d45640ea704cee920194df}{Get\_k}}()\{\ \textcolor{keywordflow}{return}\ k;\ \}}
+\DoxyCodeLine{00065\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_heater__mixing_adb679651872cf551696c5894ef32ae35}{P\_S}}(\textcolor{keywordtype}{double}\ k)\{\ \textcolor{keywordflow}{return}\ 2.0*\mbox{\hyperlink{_definitions_8h_a2750dfdda752269a036f487a4a34b849}{PI2}}/pow(k,\ 3)*AS*pow(k/k0,\ nS-\/1.0+0.5*nrun*log(k/k0));\ \}}
+\DoxyCodeLine{00066\ }
+\DoxyCodeLine{00067\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_heater__mixing_aa2a7500008826873dc4a971c38cf6d7d}{Theta1g\_tc}}(\textcolor{keywordtype}{int}\ iz,\ \textcolor{keywordtype}{double}\ k);}
+\DoxyCodeLine{00068\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_heater__mixing_ab89de0bc8ac63de261ef7872ed2e61eb}{Theta2\_tc\_CG}}(\textcolor{keywordtype}{int}\ iz,\ \textcolor{keywordtype}{double}\ k);}
+\DoxyCodeLine{00069\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_heater__mixing_a2f5fac8727c56fdcd5bcd968c7ad8726}{Theta2\_tc}}(\textcolor{keywordtype}{int}\ iz,\ \textcolor{keywordtype}{double}\ k);}
+\DoxyCodeLine{00070\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_heater__mixing_abf5d740e6774d09610d257206ce077fa}{Theta\_tc}}(\textcolor{keywordtype}{int}\ iz,\ \textcolor{keywordtype}{double}\ k,\ \textcolor{keywordtype}{int}\ ell);}
+\DoxyCodeLine{00071\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_heater__mixing_a4d10ae7ccb342601230422806c78479e}{Theta}}(\textcolor{keywordtype}{int}\ iz,\ \textcolor{keywordtype}{double}\ k,\ \textcolor{keywordtype}{int}\ ell);}
+\DoxyCodeLine{00072\ }
+\DoxyCodeLine{00073\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_heater__mixing_a7c5a3c618602ab3a49fd5bb226de6d38}{Mhat}}(\textcolor{keywordtype}{int}\ iz,\ \textcolor{keywordtype}{double}\ kp,\ \textcolor{keywordtype}{double}\ kt,\ \textcolor{keywordtype}{int}\ ell);}
+\DoxyCodeLine{00074\ }
+\DoxyCodeLine{00075\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_heater__mixing_a9289c59fc393305e9cad0eb74fac9de6}{kt\_integral\_full}}(\textcolor{keywordtype}{int}\ iz,\ \textcolor{keywordtype}{double}\ kp,\ \textcolor{keywordtype}{int}\ ell);}
+\DoxyCodeLine{00076\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_heater__mixing_acb57c61a114af7a74f02f963ab782d3c}{kt\_integral}}(\textcolor{keywordtype}{int}\ iz,\ \textcolor{keywordtype}{double}\ kp,\ \textcolor{keywordtype}{int}\ ell);}
+\DoxyCodeLine{00077\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_heater__mixing_aa0b1373194d86a30467201470d45da76}{kp\_integral}}(\textcolor{keywordtype}{int}\ iz,\ \textcolor{keywordtype}{int}\ ell);}
+\DoxyCodeLine{00078\ }
+\DoxyCodeLine{00079\ \ \ \ \ vector<double>\ \mbox{\hyperlink{class_heater__mixing_aaeab7055d7e529bbeaad987f90fd78b9}{Get\_k\_arr}}()\{\ \textcolor{keywordflow}{return}\ k\_arr;\ \}}
+\DoxyCodeLine{00080\ \ \ \ \ vector<double>\ \mbox{\hyperlink{class_heater__mixing_a0f7e2e7edccf222fbf3fc1980cb0f4e8}{Get\_Theta\_ell\_k}}(\textcolor{keywordtype}{int}\ iz,\ \textcolor{keywordtype}{int}\ ell)\{\ \textcolor{keywordflow}{return}\ Theta\_arr[ell][iz];\ \}}
+\DoxyCodeLine{00081\ \ \ \ \ }
+\DoxyCodeLine{00082\ \ \ \ \ \mbox{\hyperlink{class_heater__mixing_a486972733dcb08f40b4f5c0fddf4e5a1}{Heater\_mixing}}(\mbox{\hyperlink{class_cosmos}{Cosmos}}\ \&cosm);}
+\DoxyCodeLine{00083\ \ \ \ \ \mbox{\hyperlink{class_heater__mixing_a486972733dcb08f40b4f5c0fddf4e5a1}{Heater\_mixing}}(\mbox{\hyperlink{class_cosmos}{Cosmos}}\ \&cosm,\ \textcolor{keywordtype}{double}\ k);}
+\DoxyCodeLine{00084\ \ \ \ \ \mbox{\hyperlink{class_heater__mixing_a486972733dcb08f40b4f5c0fddf4e5a1}{Heater\_mixing}}(\mbox{\hyperlink{class_cosmos}{Cosmos}}\ \&cosm,\ \textcolor{keywordtype}{double}\ k,\ \textcolor{keywordtype}{double}\ k0,\ \textcolor{keywordtype}{double}\ AS,\ \textcolor{keywordtype}{double}\ nS,\ \textcolor{keywordtype}{double}\ nrun);}
+\DoxyCodeLine{00085\ \ \ \ \ \mbox{\hyperlink{class_heater__mixing_ab177facbdccad33c021930000ad0f83b}{\string~Heater\_mixing}}();}
+\DoxyCodeLine{00086\ }
+\DoxyCodeLine{00087\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{class_heater__mixing_aac43934d27249f5a0828f46203898cf8}{Set\_k}}(\textcolor{keywordtype}{double}\ kv)\{\ k=kv;\ \textcolor{keywordflow}{return};\ \}}
+\DoxyCodeLine{00088\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{class_heater__mixing_a7454aef04caa41a145326f6ba497ed01}{Get\_nz}}()\{\ \textcolor{keywordflow}{return}\ z\_arr.size();\ \}}
+\DoxyCodeLine{00089\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_heater__mixing_ab8105de6f1c928dc48dcc7531eca9f62}{Get\_z}}(\textcolor{keywordtype}{int}\ iz)\{\ \textcolor{keywordflow}{return}\ z\_arr[iz];\ \}}
+\DoxyCodeLine{00090\ \ \ \ \ }
+\DoxyCodeLine{00091\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_heater__mixing_a0d6c9aa0aa36b67bdfe70337f76f2f1c}{eval}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{structbg__quantities}{bg\_quantities}}\&)\ \{\ \textcolor{keywordflow}{return}\ 0;\ \}}
+\DoxyCodeLine{00092\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_heater__mixing_afe5669a83cbfd424c2e4b8acc6b871f2}{eval\_pert}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{structbg__quantities}{bg\_quantities}}\&,\ \textcolor{keywordtype}{double}\ delta\_cdm)\ \{\ \textcolor{keywordflow}{return}\ 0;\ \}}
+\DoxyCodeLine{00093\ \};}
+\DoxyCodeLine{00094\ }
+\DoxyCodeLine{00095\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00096\ \textcolor{comment}{//==================================================================================================}}
+
+\end{DoxyCode}

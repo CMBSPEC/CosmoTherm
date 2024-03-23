@@ -1,0 +1,250 @@
+\doxysection{Solver\+\_\+data\+\_\+setup Struct Reference}
+\hypertarget{struct_solver__data__setup}{}\label{struct_solver__data__setup}\index{Solver\_data\_setup@{Solver\_data\_setup}}
+
+
+{\ttfamily \#include $<$define\+\_\+\+PDE.\+h$>$}
+
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \mbox{\hyperlink{struct_solver__data__setup_aa734e172d22d00d86880a10b7ba00d36}{allocate}} (int \mbox{\hyperlink{struct_solver__data__setup_abe757f75c4c73de0e916f08177ca2a4e}{npx}})
+\item 
+void \mbox{\hyperlink{struct_solver__data__setup_a916049d188181818720f7b33916d5932}{init}} (const vector$<$ double $>$ \&\mbox{\hyperlink{struct_solver__data__setup_a3d7c5315dc69ba8de50d61d7fb425e99}{x}}, string \mbox{\hyperlink{struct_solver__data__setup_a42ef5177df29cd4c1ed8314e9ca7284b}{kernel}}="{}SS\+\_\+\+C"{}, string \mbox{\hyperlink{struct_solver__data__setup_a9dc728c6c35df206db94e9a39a7d3157}{tag}}="{}solution"{})
+\item 
+\mbox{\hyperlink{struct_solver__data__setup_aa30b7a53465ae0eb2d962a3f7cb0dad5}{Solver\+\_\+data\+\_\+setup}} (const vector$<$ double $>$ \&\mbox{\hyperlink{struct_solver__data__setup_a3d7c5315dc69ba8de50d61d7fb425e99}{x}}, string \mbox{\hyperlink{struct_solver__data__setup_a42ef5177df29cd4c1ed8314e9ca7284b}{kernel}}="{}SS\+\_\+\+C"{}, string \mbox{\hyperlink{struct_solver__data__setup_a9dc728c6c35df206db94e9a39a7d3157}{tag}}="{}solution"{})
+\item 
+\mbox{\hyperlink{struct_solver__data__setup_a97f9ac1247b77fe351c52a39510a1c34}{Solver\+\_\+data\+\_\+setup}} ()
+\item 
+void \mbox{\hyperlink{struct_solver__data__setup_a3fc7bb76a410b4d385a37cd8d348866e}{prepare\+\_\+\+Msc}} (double Themin, double Themax, const vector$<$ double $>$ \&Int\+\_\+wi)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Attributes}
+\begin{DoxyCompactItemize}
+\item 
+int \mbox{\hyperlink{struct_solver__data__setup_abe757f75c4c73de0e916f08177ca2a4e}{npx}}
+\item 
+vector$<$ double $>$ \mbox{\hyperlink{struct_solver__data__setup_a3d7c5315dc69ba8de50d61d7fb425e99}{x}}
+\item 
+vector$<$ double $>$ \mbox{\hyperlink{struct_solver__data__setup_ae1dc5a7101548d1ad8aa3cde643de500}{npl}}
+\item 
+vector$<$ double $>$ \mbox{\hyperlink{struct_solver__data__setup_ade6907f2b9bfe22fb571bc51943b60f5}{fsc}}
+\item 
+vector$<$ double $>$ \mbox{\hyperlink{struct_solver__data__setup_ab50f8fe046cbb11cfbf0718af3fd7768}{G}}
+\item 
+vector$<$ double $>$ \mbox{\hyperlink{struct_solver__data__setup_a83af48a5d1270242a4ea4227a9ee2e40}{Y}}
+\item 
+vector$<$ double $>$ \mbox{\hyperlink{struct_solver__data__setup_a305d4f265c199697817e8312e53c2403}{Bv}}
+\item 
+vector$<$ vector$<$ double $>$ $>$ \mbox{\hyperlink{struct_solver__data__setup_ab9285531521b1fd67d68be7e517c0333}{fstim}}
+\item 
+vector$<$ vector$<$ double $>$ $>$ \mbox{\hyperlink{struct_solver__data__setup_a253a1443234216d60783f74a1e1569d3}{expf}}
+\item 
+vector$<$ vector$<$ double $>$ $>$ \mbox{\hyperlink{struct_solver__data__setup_a92557a079260262b2ff37d2545560154}{B}}
+\item 
+double \mbox{\hyperlink{struct_solver__data__setup_a36991dcac79107c182c7b8b26d5f5658}{wx3B}}
+\item 
+double \mbox{\hyperlink{struct_solver__data__setup_a8887ef4d1d80d32069683896b5fed7cf}{wx3\+YG}}
+\item 
+double \mbox{\hyperlink{struct_solver__data__setup_ab0fe6c8b8269639c2840cc1a9098f851}{fe}}
+\item 
+string \mbox{\hyperlink{struct_solver__data__setup_a42ef5177df29cd4c1ed8314e9ca7284b}{kernel}}
+\item 
+string \mbox{\hyperlink{struct_solver__data__setup_a9dc728c6c35df206db94e9a39a7d3157}{tag}}
+\item 
+double \mbox{\hyperlink{struct_solver__data__setup_a724b4e76ecee95306ffad327a0528efe}{kernel\+\_\+eps}}
+\item 
+double \mbox{\hyperlink{struct_solver__data__setup_ad945ee9bb3f17f1f8031a6c0633fbf8a}{znonrel}}
+\item 
+\mbox{\hyperlink{class_msc__representation___te}{Msc\+\_\+representation\+\_\+\+Te}} \mbox{\hyperlink{struct_solver__data__setup_a09c7229a3b9f0a3357de9004eabeffe9}{Msc\+\_\+\+The}}
+\item 
+vector$<$ double $>$ \mbox{\hyperlink{struct_solver__data__setup_ad8e359482c9aa66ecfc8c416c9cb4401}{sigarr}}
+\item 
+double \mbox{\hyperlink{struct_solver__data__setup_a67ae58dba702fc4ac561f1957e567a70}{Th\+\_\+old}}
+\item 
+double \mbox{\hyperlink{struct_solver__data__setup_aec939079e9d3017083030324622e90ea}{Thg\+\_\+old}}
+\item 
+vector$<$ vector$<$ double $>$ $>$ \mbox{\hyperlink{struct_solver__data__setup_a65ab2c19b788cb7542b26d97eefc5905}{Msc}}
+\item 
+vector$<$ \mbox{\hyperlink{class_kernel__representation}{Kernel\+\_\+representation}} $>$ \mbox{\hyperlink{struct_solver__data__setup_add85dba6be6bbc4303277215879a94e8}{KR}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{struct_solver__data__setup_aa30b7a53465ae0eb2d962a3f7cb0dad5}\label{struct_solver__data__setup_aa30b7a53465ae0eb2d962a3f7cb0dad5} 
+\index{Solver\_data\_setup@{Solver\_data\_setup}!Solver\_data\_setup@{Solver\_data\_setup}}
+\index{Solver\_data\_setup@{Solver\_data\_setup}!Solver\_data\_setup@{Solver\_data\_setup}}
+\doxysubsubsection{\texorpdfstring{Solver\_data\_setup()}{Solver\_data\_setup()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily Solver\+\_\+data\+\_\+setup\+::\+Solver\+\_\+data\+\_\+setup (\begin{DoxyParamCaption}\item[{const vector$<$ double $>$ \&}]{x,  }\item[{string}]{kernel = {\ttfamily "{}SS\+\_\+C"{}},  }\item[{string}]{tag = {\ttfamily "{}solution"{}} }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{struct_solver__data__setup_a97f9ac1247b77fe351c52a39510a1c34}\label{struct_solver__data__setup_a97f9ac1247b77fe351c52a39510a1c34} 
+\index{Solver\_data\_setup@{Solver\_data\_setup}!Solver\_data\_setup@{Solver\_data\_setup}}
+\index{Solver\_data\_setup@{Solver\_data\_setup}!Solver\_data\_setup@{Solver\_data\_setup}}
+\doxysubsubsection{\texorpdfstring{Solver\_data\_setup()}{Solver\_data\_setup()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily Solver\+\_\+data\+\_\+setup\+::\+Solver\+\_\+data\+\_\+setup (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+\doxysubsection{Member Function Documentation}
+\Hypertarget{struct_solver__data__setup_aa734e172d22d00d86880a10b7ba00d36}\label{struct_solver__data__setup_aa734e172d22d00d86880a10b7ba00d36} 
+\index{Solver\_data\_setup@{Solver\_data\_setup}!allocate@{allocate}}
+\index{allocate@{allocate}!Solver\_data\_setup@{Solver\_data\_setup}}
+\doxysubsubsection{\texorpdfstring{allocate()}{allocate()}}
+{\footnotesize\ttfamily void Solver\+\_\+data\+\_\+setup\+::allocate (\begin{DoxyParamCaption}\item[{int}]{npx }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{struct_solver__data__setup_a916049d188181818720f7b33916d5932}\label{struct_solver__data__setup_a916049d188181818720f7b33916d5932} 
+\index{Solver\_data\_setup@{Solver\_data\_setup}!init@{init}}
+\index{init@{init}!Solver\_data\_setup@{Solver\_data\_setup}}
+\doxysubsubsection{\texorpdfstring{init()}{init()}}
+{\footnotesize\ttfamily void Solver\+\_\+data\+\_\+setup\+::init (\begin{DoxyParamCaption}\item[{const vector$<$ double $>$ \&}]{x,  }\item[{string}]{kernel = {\ttfamily "{}SS\+\_\+C"{}},  }\item[{string}]{tag = {\ttfamily "{}solution"{}} }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{struct_solver__data__setup_a3fc7bb76a410b4d385a37cd8d348866e}\label{struct_solver__data__setup_a3fc7bb76a410b4d385a37cd8d348866e} 
+\index{Solver\_data\_setup@{Solver\_data\_setup}!prepare\_Msc@{prepare\_Msc}}
+\index{prepare\_Msc@{prepare\_Msc}!Solver\_data\_setup@{Solver\_data\_setup}}
+\doxysubsubsection{\texorpdfstring{prepare\_Msc()}{prepare\_Msc()}}
+{\footnotesize\ttfamily void Solver\+\_\+data\+\_\+setup\+::prepare\+\_\+\+Msc (\begin{DoxyParamCaption}\item[{double}]{Themin,  }\item[{double}]{Themax,  }\item[{const vector$<$ double $>$ \&}]{Int\+\_\+wi }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+\doxysubsection{Member Data Documentation}
+\Hypertarget{struct_solver__data__setup_a92557a079260262b2ff37d2545560154}\label{struct_solver__data__setup_a92557a079260262b2ff37d2545560154} 
+\index{Solver\_data\_setup@{Solver\_data\_setup}!B@{B}}
+\index{B@{B}!Solver\_data\_setup@{Solver\_data\_setup}}
+\doxysubsubsection{\texorpdfstring{B}{B}}
+{\footnotesize\ttfamily vector$<$vector$<$double$>$ $>$ Solver\+\_\+data\+\_\+setup\+::B}
+
+\Hypertarget{struct_solver__data__setup_a305d4f265c199697817e8312e53c2403}\label{struct_solver__data__setup_a305d4f265c199697817e8312e53c2403} 
+\index{Solver\_data\_setup@{Solver\_data\_setup}!Bv@{Bv}}
+\index{Bv@{Bv}!Solver\_data\_setup@{Solver\_data\_setup}}
+\doxysubsubsection{\texorpdfstring{Bv}{Bv}}
+{\footnotesize\ttfamily vector$<$double$>$ Solver\+\_\+data\+\_\+setup\+::\+Bv}
+
+\Hypertarget{struct_solver__data__setup_a253a1443234216d60783f74a1e1569d3}\label{struct_solver__data__setup_a253a1443234216d60783f74a1e1569d3} 
+\index{Solver\_data\_setup@{Solver\_data\_setup}!expf@{expf}}
+\index{expf@{expf}!Solver\_data\_setup@{Solver\_data\_setup}}
+\doxysubsubsection{\texorpdfstring{expf}{expf}}
+{\footnotesize\ttfamily vector$<$vector$<$double$>$ $>$ Solver\+\_\+data\+\_\+setup\+::expf}
+
+\Hypertarget{struct_solver__data__setup_ab0fe6c8b8269639c2840cc1a9098f851}\label{struct_solver__data__setup_ab0fe6c8b8269639c2840cc1a9098f851} 
+\index{Solver\_data\_setup@{Solver\_data\_setup}!fe@{fe}}
+\index{fe@{fe}!Solver\_data\_setup@{Solver\_data\_setup}}
+\doxysubsubsection{\texorpdfstring{fe}{fe}}
+{\footnotesize\ttfamily double Solver\+\_\+data\+\_\+setup\+::fe}
+
+\Hypertarget{struct_solver__data__setup_ade6907f2b9bfe22fb571bc51943b60f5}\label{struct_solver__data__setup_ade6907f2b9bfe22fb571bc51943b60f5} 
+\index{Solver\_data\_setup@{Solver\_data\_setup}!fsc@{fsc}}
+\index{fsc@{fsc}!Solver\_data\_setup@{Solver\_data\_setup}}
+\doxysubsubsection{\texorpdfstring{fsc}{fsc}}
+{\footnotesize\ttfamily vector$<$double$>$ Solver\+\_\+data\+\_\+setup\+::fsc}
+
+\Hypertarget{struct_solver__data__setup_ab9285531521b1fd67d68be7e517c0333}\label{struct_solver__data__setup_ab9285531521b1fd67d68be7e517c0333} 
+\index{Solver\_data\_setup@{Solver\_data\_setup}!fstim@{fstim}}
+\index{fstim@{fstim}!Solver\_data\_setup@{Solver\_data\_setup}}
+\doxysubsubsection{\texorpdfstring{fstim}{fstim}}
+{\footnotesize\ttfamily vector$<$vector$<$double$>$ $>$ Solver\+\_\+data\+\_\+setup\+::fstim}
+
+\Hypertarget{struct_solver__data__setup_ab50f8fe046cbb11cfbf0718af3fd7768}\label{struct_solver__data__setup_ab50f8fe046cbb11cfbf0718af3fd7768} 
+\index{Solver\_data\_setup@{Solver\_data\_setup}!G@{G}}
+\index{G@{G}!Solver\_data\_setup@{Solver\_data\_setup}}
+\doxysubsubsection{\texorpdfstring{G}{G}}
+{\footnotesize\ttfamily vector$<$double$>$ Solver\+\_\+data\+\_\+setup\+::G}
+
+\Hypertarget{struct_solver__data__setup_a42ef5177df29cd4c1ed8314e9ca7284b}\label{struct_solver__data__setup_a42ef5177df29cd4c1ed8314e9ca7284b} 
+\index{Solver\_data\_setup@{Solver\_data\_setup}!kernel@{kernel}}
+\index{kernel@{kernel}!Solver\_data\_setup@{Solver\_data\_setup}}
+\doxysubsubsection{\texorpdfstring{kernel}{kernel}}
+{\footnotesize\ttfamily string Solver\+\_\+data\+\_\+setup\+::kernel}
+
+\Hypertarget{struct_solver__data__setup_a724b4e76ecee95306ffad327a0528efe}\label{struct_solver__data__setup_a724b4e76ecee95306ffad327a0528efe} 
+\index{Solver\_data\_setup@{Solver\_data\_setup}!kernel\_eps@{kernel\_eps}}
+\index{kernel\_eps@{kernel\_eps}!Solver\_data\_setup@{Solver\_data\_setup}}
+\doxysubsubsection{\texorpdfstring{kernel\_eps}{kernel\_eps}}
+{\footnotesize\ttfamily double Solver\+\_\+data\+\_\+setup\+::kernel\+\_\+eps}
+
+\Hypertarget{struct_solver__data__setup_add85dba6be6bbc4303277215879a94e8}\label{struct_solver__data__setup_add85dba6be6bbc4303277215879a94e8} 
+\index{Solver\_data\_setup@{Solver\_data\_setup}!KR@{KR}}
+\index{KR@{KR}!Solver\_data\_setup@{Solver\_data\_setup}}
+\doxysubsubsection{\texorpdfstring{KR}{KR}}
+{\footnotesize\ttfamily vector$<$\mbox{\hyperlink{class_kernel__representation}{Kernel\+\_\+representation}}$>$ Solver\+\_\+data\+\_\+setup\+::\+KR}
+
+\Hypertarget{struct_solver__data__setup_a65ab2c19b788cb7542b26d97eefc5905}\label{struct_solver__data__setup_a65ab2c19b788cb7542b26d97eefc5905} 
+\index{Solver\_data\_setup@{Solver\_data\_setup}!Msc@{Msc}}
+\index{Msc@{Msc}!Solver\_data\_setup@{Solver\_data\_setup}}
+\doxysubsubsection{\texorpdfstring{Msc}{Msc}}
+{\footnotesize\ttfamily vector$<$vector$<$double$>$ $>$ Solver\+\_\+data\+\_\+setup\+::\+Msc}
+
+\Hypertarget{struct_solver__data__setup_a09c7229a3b9f0a3357de9004eabeffe9}\label{struct_solver__data__setup_a09c7229a3b9f0a3357de9004eabeffe9} 
+\index{Solver\_data\_setup@{Solver\_data\_setup}!Msc\_The@{Msc\_The}}
+\index{Msc\_The@{Msc\_The}!Solver\_data\_setup@{Solver\_data\_setup}}
+\doxysubsubsection{\texorpdfstring{Msc\_The}{Msc\_The}}
+{\footnotesize\ttfamily \mbox{\hyperlink{class_msc__representation___te}{Msc\+\_\+representation\+\_\+\+Te}} Solver\+\_\+data\+\_\+setup\+::\+Msc\+\_\+\+The}
+
+\Hypertarget{struct_solver__data__setup_ae1dc5a7101548d1ad8aa3cde643de500}\label{struct_solver__data__setup_ae1dc5a7101548d1ad8aa3cde643de500} 
+\index{Solver\_data\_setup@{Solver\_data\_setup}!npl@{npl}}
+\index{npl@{npl}!Solver\_data\_setup@{Solver\_data\_setup}}
+\doxysubsubsection{\texorpdfstring{npl}{npl}}
+{\footnotesize\ttfamily vector$<$double$>$ Solver\+\_\+data\+\_\+setup\+::npl}
+
+\Hypertarget{struct_solver__data__setup_abe757f75c4c73de0e916f08177ca2a4e}\label{struct_solver__data__setup_abe757f75c4c73de0e916f08177ca2a4e} 
+\index{Solver\_data\_setup@{Solver\_data\_setup}!npx@{npx}}
+\index{npx@{npx}!Solver\_data\_setup@{Solver\_data\_setup}}
+\doxysubsubsection{\texorpdfstring{npx}{npx}}
+{\footnotesize\ttfamily int Solver\+\_\+data\+\_\+setup\+::npx}
+
+\Hypertarget{struct_solver__data__setup_ad8e359482c9aa66ecfc8c416c9cb4401}\label{struct_solver__data__setup_ad8e359482c9aa66ecfc8c416c9cb4401} 
+\index{Solver\_data\_setup@{Solver\_data\_setup}!sigarr@{sigarr}}
+\index{sigarr@{sigarr}!Solver\_data\_setup@{Solver\_data\_setup}}
+\doxysubsubsection{\texorpdfstring{sigarr}{sigarr}}
+{\footnotesize\ttfamily vector$<$double$>$ Solver\+\_\+data\+\_\+setup\+::sigarr}
+
+\Hypertarget{struct_solver__data__setup_a9dc728c6c35df206db94e9a39a7d3157}\label{struct_solver__data__setup_a9dc728c6c35df206db94e9a39a7d3157} 
+\index{Solver\_data\_setup@{Solver\_data\_setup}!tag@{tag}}
+\index{tag@{tag}!Solver\_data\_setup@{Solver\_data\_setup}}
+\doxysubsubsection{\texorpdfstring{tag}{tag}}
+{\footnotesize\ttfamily string Solver\+\_\+data\+\_\+setup\+::tag}
+
+\Hypertarget{struct_solver__data__setup_a67ae58dba702fc4ac561f1957e567a70}\label{struct_solver__data__setup_a67ae58dba702fc4ac561f1957e567a70} 
+\index{Solver\_data\_setup@{Solver\_data\_setup}!Th\_old@{Th\_old}}
+\index{Th\_old@{Th\_old}!Solver\_data\_setup@{Solver\_data\_setup}}
+\doxysubsubsection{\texorpdfstring{Th\_old}{Th\_old}}
+{\footnotesize\ttfamily double Solver\+\_\+data\+\_\+setup\+::\+Th\+\_\+old}
+
+\Hypertarget{struct_solver__data__setup_aec939079e9d3017083030324622e90ea}\label{struct_solver__data__setup_aec939079e9d3017083030324622e90ea} 
+\index{Solver\_data\_setup@{Solver\_data\_setup}!Thg\_old@{Thg\_old}}
+\index{Thg\_old@{Thg\_old}!Solver\_data\_setup@{Solver\_data\_setup}}
+\doxysubsubsection{\texorpdfstring{Thg\_old}{Thg\_old}}
+{\footnotesize\ttfamily double Solver\+\_\+data\+\_\+setup\+::\+Thg\+\_\+old}
+
+\Hypertarget{struct_solver__data__setup_a36991dcac79107c182c7b8b26d5f5658}\label{struct_solver__data__setup_a36991dcac79107c182c7b8b26d5f5658} 
+\index{Solver\_data\_setup@{Solver\_data\_setup}!wx3B@{wx3B}}
+\index{wx3B@{wx3B}!Solver\_data\_setup@{Solver\_data\_setup}}
+\doxysubsubsection{\texorpdfstring{wx3B}{wx3B}}
+{\footnotesize\ttfamily double Solver\+\_\+data\+\_\+setup\+::wx3B}
+
+\Hypertarget{struct_solver__data__setup_a8887ef4d1d80d32069683896b5fed7cf}\label{struct_solver__data__setup_a8887ef4d1d80d32069683896b5fed7cf} 
+\index{Solver\_data\_setup@{Solver\_data\_setup}!wx3YG@{wx3YG}}
+\index{wx3YG@{wx3YG}!Solver\_data\_setup@{Solver\_data\_setup}}
+\doxysubsubsection{\texorpdfstring{wx3YG}{wx3YG}}
+{\footnotesize\ttfamily double Solver\+\_\+data\+\_\+setup\+::wx3\+YG}
+
+\Hypertarget{struct_solver__data__setup_a3d7c5315dc69ba8de50d61d7fb425e99}\label{struct_solver__data__setup_a3d7c5315dc69ba8de50d61d7fb425e99} 
+\index{Solver\_data\_setup@{Solver\_data\_setup}!x@{x}}
+\index{x@{x}!Solver\_data\_setup@{Solver\_data\_setup}}
+\doxysubsubsection{\texorpdfstring{x}{x}}
+{\footnotesize\ttfamily vector$<$double$>$ Solver\+\_\+data\+\_\+setup\+::x}
+
+\Hypertarget{struct_solver__data__setup_a83af48a5d1270242a4ea4227a9ee2e40}\label{struct_solver__data__setup_a83af48a5d1270242a4ea4227a9ee2e40} 
+\index{Solver\_data\_setup@{Solver\_data\_setup}!Y@{Y}}
+\index{Y@{Y}!Solver\_data\_setup@{Solver\_data\_setup}}
+\doxysubsubsection{\texorpdfstring{Y}{Y}}
+{\footnotesize\ttfamily vector$<$double$>$ Solver\+\_\+data\+\_\+setup\+::Y}
+
+\Hypertarget{struct_solver__data__setup_ad945ee9bb3f17f1f8031a6c0633fbf8a}\label{struct_solver__data__setup_ad945ee9bb3f17f1f8031a6c0633fbf8a} 
+\index{Solver\_data\_setup@{Solver\_data\_setup}!znonrel@{znonrel}}
+\index{znonrel@{znonrel}!Solver\_data\_setup@{Solver\_data\_setup}}
+\doxysubsubsection{\texorpdfstring{znonrel}{znonrel}}
+{\footnotesize\ttfamily double Solver\+\_\+data\+\_\+setup\+::znonrel}
+
+
+
+The documentation for this struct was generated from the following file\+:\begin{DoxyCompactItemize}
+\item 
+Thermalization\+\_\+\+Module/\mbox{\hyperlink{define___p_d_e_8h}{define\+\_\+\+PDE.\+h}}\end{DoxyCompactItemize}

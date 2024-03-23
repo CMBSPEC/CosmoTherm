@@ -1,0 +1,80 @@
+\doxysection{Thermalization\+\_\+\+Module/\+Solve\+\_\+\+PDE.cpp File Reference}
+\hypertarget{_solve___p_d_e_8cpp}{}\label{_solve___p_d_e_8cpp}\index{Thermalization\_Module/Solve\_PDE.cpp@{Thermalization\_Module/Solve\_PDE.cpp}}
+{\ttfamily \#include $<$stdio.\+h$>$}\newline
+{\ttfamily \#include $<$iostream$>$}\newline
+{\ttfamily \#include $<$fstream$>$}\newline
+{\ttfamily \#include $<$string$>$}\newline
+{\ttfamily \#include $<$ctime$>$}\newline
+{\ttfamily \#include $<$iomanip$>$}\newline
+{\ttfamily \#include $<$cmath$>$}\newline
+{\ttfamily \#include $<$limits.\+h$>$}\newline
+{\ttfamily \#include $<$vector$>$}\newline
+{\ttfamily \#include $<$sstream$>$}\newline
+{\ttfamily \#include "{}Cosmo\+Therm.\+h"{}}\newline
+{\ttfamily \#include "{}routines.\+h"{}}\newline
+{\ttfamily \#include "{}Cosmos.\+h"{}}\newline
+{\ttfamily \#include "{}ODE\+\_\+solver.\+h"{}}\newline
+{\ttfamily \#include "{}PDE\+\_\+solver.\+h"{}}\newline
+{\ttfamily \#include "{}CSpack.\+h"{}}\newline
+{\ttfamily \#include "{}define\+\_\+\+PDE.\+h"{}}\newline
+{\ttfamily \#include "{}compute\+\_\+\+Te.\+h"{}}\newline
+{\ttfamily \#include "{}Spectral\+\_\+functions.\+h"{}}\newline
+{\ttfamily \#include "{}analytic\+\_\+solutions.\+h"{}}\newline
+{\ttfamily \#include "{}Greens\+\_\+function\+\_\+nu.\+h"{}}\newline
+{\ttfamily \#include "{}Solve\+\_\+\+PDE.\+h"{}}\newline
+{\ttfamily \#include "{}Solution\+\_\+handling.\+h"{}}\newline
+{\ttfamily \#include "{}define\+\_\+\+PDE\+\_\+\+Atomic\+\_\+\+Source\+\_\+term.\+h"{}}\newline
+{\ttfamily \#include "{}parameters\+\_\+21cm\+\_\+modelling.\+h"{}}\newline
+{\ttfamily \#include "{}solution\+\_\+21cm\+\_\+modelling.\+h"{}}\newline
+{\ttfamily \#include "{}./\+Solve\+\_\+\+PDE\+\_\+\+Plugins/\+Solve\+\_\+\+PDE\+\_\+initialization.\+cpp"{}}\newline
+{\ttfamily \#include "{}./\+Solve\+\_\+\+PDE\+\_\+\+Plugins/\+Solve\+\_\+\+PDE\+\_\+energetics.\+cpp"{}}\newline
+{\ttfamily \#include "{}./\+Solve\+\_\+\+PDE\+\_\+\+Plugins/\+Solve\+\_\+\+PDE\+\_\+stepper\+\_\+controls.\+cpp"{}}\newline
+{\ttfamily \#include "{}./\+Solve\+\_\+\+PDE\+\_\+\+Plugins/\+Solve\+\_\+\+PDE\+\_\+outputs.\+cpp"{}}\newline
+{\ttfamily \#include "{}./\+Solve\+\_\+\+PDE\+\_\+\+Plugins/\+Solve\+\_\+\+PDE\+\_\+setups.\+cpp"{}}\newline
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+struct \mbox{\hyperlink{struct_o_d_e___p_d_e__info}{ODE\+\_\+\+PDE\+\_\+info}}
+\item 
+struct \mbox{\hyperlink{struct_general___solution__info}{General\+\_\+\+Solution\+\_\+info}}
+\item 
+struct \mbox{\hyperlink{struct_all___runtime___data}{All\+\_\+\+Runtime\+\_\+\+Data}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \mbox{\hyperlink{_solve___p_d_e_8cpp_a993d3b6b906e2a5814b6c41cc62596b6}{fcn\+\_\+jac\+\_\+\+PDE}} (int \texorpdfstring{$\ast$}{*}neq, double \texorpdfstring{$\ast$}{*}z, double \texorpdfstring{$\ast$}{*}\mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}}, double \texorpdfstring{$\ast$}{*}f, int col, void \texorpdfstring{$\ast$}{*}p)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e_8cpp_a8a825f6e3732b464a5f1678a31849b84}{Solve\+\_\+\+Thermalization\+\_\+\+Problem}} (const \mbox{\hyperlink{structinputs___solve___p_d_e}{inputs\+\_\+\+Solve\+\_\+\+PDE}} \&inp\+\_\+\+SPDE, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, vector$<$ \mbox{\hyperlink{struct_results___data}{Results\+\_\+\+Data}} $>$ \&results)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e_8cpp_a33245e3ba9a71a6b868b966148116146}{Solve\+\_\+\+Thermalization\+\_\+\+Problem}} (const \mbox{\hyperlink{structinputs___solve___p_d_e}{inputs\+\_\+\+Solve\+\_\+\+PDE}} \&inp\+\_\+\+SPDE, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, \mbox{\hyperlink{struct_results___data}{Results\+\_\+\+Data}} \&results)
+\item 
+void \mbox{\hyperlink{_solve___p_d_e_8cpp_a1abb70a6f1605687a9acbd156d2d2bcd}{Solve\+\_\+\+Thermalization\+\_\+\+Problem}} (const \mbox{\hyperlink{structinputs___solve___p_d_e}{inputs\+\_\+\+Solve\+\_\+\+PDE}} \&inp\+\_\+\+SPDE, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm)
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{_solve___p_d_e_8cpp_a993d3b6b906e2a5814b6c41cc62596b6}\label{_solve___p_d_e_8cpp_a993d3b6b906e2a5814b6c41cc62596b6} 
+\index{Solve\_PDE.cpp@{Solve\_PDE.cpp}!fcn\_jac\_PDE@{fcn\_jac\_PDE}}
+\index{fcn\_jac\_PDE@{fcn\_jac\_PDE}!Solve\_PDE.cpp@{Solve\_PDE.cpp}}
+\doxysubsubsection{\texorpdfstring{fcn\_jac\_PDE()}{fcn\_jac\_PDE()}}
+{\footnotesize\ttfamily void fcn\+\_\+jac\+\_\+\+PDE (\begin{DoxyParamCaption}\item[{int \texorpdfstring{$\ast$}{*}}]{neq,  }\item[{double \texorpdfstring{$\ast$}{*}}]{z,  }\item[{double \texorpdfstring{$\ast$}{*}}]{y,  }\item[{double \texorpdfstring{$\ast$}{*}}]{f,  }\item[{int}]{col,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e_8cpp_a1abb70a6f1605687a9acbd156d2d2bcd}\label{_solve___p_d_e_8cpp_a1abb70a6f1605687a9acbd156d2d2bcd} 
+\index{Solve\_PDE.cpp@{Solve\_PDE.cpp}!Solve\_Thermalization\_Problem@{Solve\_Thermalization\_Problem}}
+\index{Solve\_Thermalization\_Problem@{Solve\_Thermalization\_Problem}!Solve\_PDE.cpp@{Solve\_PDE.cpp}}
+\doxysubsubsection{\texorpdfstring{Solve\_Thermalization\_Problem()}{Solve\_Thermalization\_Problem()}\hspace{0.1cm}{\footnotesize\ttfamily [1/3]}}
+{\footnotesize\ttfamily void Solve\+\_\+\+Thermalization\+\_\+\+Problem (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{structinputs___solve___p_d_e}{inputs\+\_\+\+Solve\+\_\+\+PDE}} \&}]{inp\+\_\+\+SPDE,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e_8cpp_a33245e3ba9a71a6b868b966148116146}\label{_solve___p_d_e_8cpp_a33245e3ba9a71a6b868b966148116146} 
+\index{Solve\_PDE.cpp@{Solve\_PDE.cpp}!Solve\_Thermalization\_Problem@{Solve\_Thermalization\_Problem}}
+\index{Solve\_Thermalization\_Problem@{Solve\_Thermalization\_Problem}!Solve\_PDE.cpp@{Solve\_PDE.cpp}}
+\doxysubsubsection{\texorpdfstring{Solve\_Thermalization\_Problem()}{Solve\_Thermalization\_Problem()}\hspace{0.1cm}{\footnotesize\ttfamily [2/3]}}
+{\footnotesize\ttfamily void Solve\+\_\+\+Thermalization\+\_\+\+Problem (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{structinputs___solve___p_d_e}{inputs\+\_\+\+Solve\+\_\+\+PDE}} \&}]{inp\+\_\+\+SPDE,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{\mbox{\hyperlink{struct_results___data}{Results\+\_\+\+Data}} \&}]{results }\end{DoxyParamCaption})}
+
+\Hypertarget{_solve___p_d_e_8cpp_a8a825f6e3732b464a5f1678a31849b84}\label{_solve___p_d_e_8cpp_a8a825f6e3732b464a5f1678a31849b84} 
+\index{Solve\_PDE.cpp@{Solve\_PDE.cpp}!Solve\_Thermalization\_Problem@{Solve\_Thermalization\_Problem}}
+\index{Solve\_Thermalization\_Problem@{Solve\_Thermalization\_Problem}!Solve\_PDE.cpp@{Solve\_PDE.cpp}}
+\doxysubsubsection{\texorpdfstring{Solve\_Thermalization\_Problem()}{Solve\_Thermalization\_Problem()}\hspace{0.1cm}{\footnotesize\ttfamily [3/3]}}
+{\footnotesize\ttfamily void Solve\+\_\+\+Thermalization\+\_\+\+Problem (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{structinputs___solve___p_d_e}{inputs\+\_\+\+Solve\+\_\+\+PDE}} \&}]{inp\+\_\+\+SPDE,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{vector$<$ \mbox{\hyperlink{struct_results___data}{Results\+\_\+\+Data}} $>$ \&}]{results }\end{DoxyParamCaption})}
+

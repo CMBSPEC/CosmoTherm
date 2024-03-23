@@ -1,0 +1,40 @@
+\doxysection{Tools/\+Integration/\+Patterson.h File Reference}
+\hypertarget{_patterson_8h}{}\label{_patterson_8h}\index{Tools/Integration/Patterson.h@{Tools/Integration/Patterson.h}}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+int \mbox{\hyperlink{_patterson_8h_ae510287cb3147dd28e819aae5fb56a19}{Integrate\+\_\+using\+\_\+\+Patterson}} (double a, double b, double epsrel, double epsabs, double(\texorpdfstring{$\ast$}{*}fptr)(double), int \texorpdfstring{$\ast$}{*}neval, double \texorpdfstring{$\ast$}{*}r)
+\item 
+int \mbox{\hyperlink{_patterson_8h_ad3f1899787075aff43116767cef6bf2c}{Integrate\+\_\+using\+\_\+\+Patterson}} (double a, double b, double epsrel, double epsabs, double(\texorpdfstring{$\ast$}{*}fptr)(double, void \texorpdfstring{$\ast$}{*}p), int \texorpdfstring{$\ast$}{*}neval, double \texorpdfstring{$\ast$}{*}r, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{_patterson_8h_af2ec9d1b1d5803701dba7acdb5553d36}{Integrate\+\_\+using\+\_\+\+Patterson\+\_\+adaptive}} (double a, double b, double epsrel, double epsabs, double(\texorpdfstring{$\ast$}{*}fptr)(double))
+\item 
+double \mbox{\hyperlink{_patterson_8h_a676e75c3082e7d640c2bf7dd0bdd54c7}{Integrate\+\_\+using\+\_\+\+Patterson\+\_\+adaptive}} (double a, double b, double epsrel, double epsabs, double(\texorpdfstring{$\ast$}{*}fptr)(double, void \texorpdfstring{$\ast$}{*}p), void \texorpdfstring{$\ast$}{*}p)
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{_patterson_8h_ae510287cb3147dd28e819aae5fb56a19}\label{_patterson_8h_ae510287cb3147dd28e819aae5fb56a19} 
+\index{Patterson.h@{Patterson.h}!Integrate\_using\_Patterson@{Integrate\_using\_Patterson}}
+\index{Integrate\_using\_Patterson@{Integrate\_using\_Patterson}!Patterson.h@{Patterson.h}}
+\doxysubsubsection{\texorpdfstring{Integrate\_using\_Patterson()}{Integrate\_using\_Patterson()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily int Integrate\+\_\+using\+\_\+\+Patterson (\begin{DoxyParamCaption}\item[{double}]{a,  }\item[{double}]{b,  }\item[{double}]{epsrel,  }\item[{double}]{epsabs,  }\item[{double(\texorpdfstring{$\ast$}{*})(double)}]{fptr,  }\item[{int \texorpdfstring{$\ast$}{*}}]{neval,  }\item[{double \texorpdfstring{$\ast$}{*}}]{r }\end{DoxyParamCaption})}
+
+\Hypertarget{_patterson_8h_ad3f1899787075aff43116767cef6bf2c}\label{_patterson_8h_ad3f1899787075aff43116767cef6bf2c} 
+\index{Patterson.h@{Patterson.h}!Integrate\_using\_Patterson@{Integrate\_using\_Patterson}}
+\index{Integrate\_using\_Patterson@{Integrate\_using\_Patterson}!Patterson.h@{Patterson.h}}
+\doxysubsubsection{\texorpdfstring{Integrate\_using\_Patterson()}{Integrate\_using\_Patterson()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily int Integrate\+\_\+using\+\_\+\+Patterson (\begin{DoxyParamCaption}\item[{double}]{a,  }\item[{double}]{b,  }\item[{double}]{epsrel,  }\item[{double}]{epsabs,  }\item[{double(\texorpdfstring{$\ast$}{*})(double, void \texorpdfstring{$\ast$}{*}p)}]{fptr,  }\item[{int \texorpdfstring{$\ast$}{*}}]{neval,  }\item[{double \texorpdfstring{$\ast$}{*}}]{r,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{_patterson_8h_af2ec9d1b1d5803701dba7acdb5553d36}\label{_patterson_8h_af2ec9d1b1d5803701dba7acdb5553d36} 
+\index{Patterson.h@{Patterson.h}!Integrate\_using\_Patterson\_adaptive@{Integrate\_using\_Patterson\_adaptive}}
+\index{Integrate\_using\_Patterson\_adaptive@{Integrate\_using\_Patterson\_adaptive}!Patterson.h@{Patterson.h}}
+\doxysubsubsection{\texorpdfstring{Integrate\_using\_Patterson\_adaptive()}{Integrate\_using\_Patterson\_adaptive()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily double Integrate\+\_\+using\+\_\+\+Patterson\+\_\+adaptive (\begin{DoxyParamCaption}\item[{double}]{a,  }\item[{double}]{b,  }\item[{double}]{epsrel,  }\item[{double}]{epsabs,  }\item[{double(\texorpdfstring{$\ast$}{*})(double)}]{fptr }\end{DoxyParamCaption})}
+
+\Hypertarget{_patterson_8h_a676e75c3082e7d640c2bf7dd0bdd54c7}\label{_patterson_8h_a676e75c3082e7d640c2bf7dd0bdd54c7} 
+\index{Patterson.h@{Patterson.h}!Integrate\_using\_Patterson\_adaptive@{Integrate\_using\_Patterson\_adaptive}}
+\index{Integrate\_using\_Patterson\_adaptive@{Integrate\_using\_Patterson\_adaptive}!Patterson.h@{Patterson.h}}
+\doxysubsubsection{\texorpdfstring{Integrate\_using\_Patterson\_adaptive()}{Integrate\_using\_Patterson\_adaptive()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily double Integrate\+\_\+using\+\_\+\+Patterson\+\_\+adaptive (\begin{DoxyParamCaption}\item[{double}]{a,  }\item[{double}]{b,  }\item[{double}]{epsrel,  }\item[{double}]{epsabs,  }\item[{double(\texorpdfstring{$\ast$}{*})(double, void \texorpdfstring{$\ast$}{*}p)}]{fptr,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+

@@ -1,0 +1,167 @@
+\doxysection{CSpack\+\_\+kernel\+\_\+moments Namespace Reference}
+\hypertarget{namespace_c_spack__kernel__moments}{}\label{namespace_c_spack__kernel__moments}\index{CSpack\_kernel\_moments@{CSpack\_kernel\_moments}}
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+struct \mbox{\hyperlink{struct_c_spack__kernel__moments_1_1_integration__2_ddata__moments}{Integration\+\_\+2\+Ddata\+\_\+moments}}
+\item 
+struct \mbox{\hyperlink{struct_c_spack__kernel__moments_1_1_integration__data__moments}{Integration\+\_\+data\+\_\+moments}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+double \mbox{\hyperlink{namespace_c_spack__kernel__moments_adf6ed35dccd8690ea8e2d069e76e5d84}{compute\+\_\+exact\+\_\+moments\+\_\+analytical}} (double omega0, double p0, int l)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__kernel__moments_aabaac6630a23c1bd00f43a342a79ecdc}{compute\+\_\+nr\+\_\+moments\+\_\+analytical}} (double omega0, double p0, int l)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__kernel__moments_ac1d2cffa70ca5cfec88dad32253bf2a3}{compute\+\_\+ur\+\_\+moments\+\_\+analytical}} (double omega0, double p0, int l)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__kernel__moments_a45ac9466379ee265694b04706c41c217}{compute\+\_\+recoil\+\_\+moments\+\_\+analytical}} (double omega0, double p0, int l)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__kernel__moments_ab78c2bba686bfc26b48c8e5f2453ce29}{compute\+\_\+doppler\+\_\+moments\+\_\+analytical}} (double omega0, double p0, int l)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__kernel__moments_a8138690e04ad89c5ef0e65d2acb599a8}{integrand\+\_\+moment}} (double lp0, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__kernel__moments_ada7c75944e2f1403cb92aebb95ceeaec}{moment\+\_\+\+Int\+\_\+therm}} (double omega0, int l, double theta)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__kernel__moments_aa11d9153212b0d9ad938d21407d0fdef}{moment\+\_\+\+Int\+\_\+app1}} (double omega0, int l, double theta)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__kernel__moments_aa3fead7445d3bf400385e88ba045ad8c}{moment\+\_\+\+Int\+\_\+app2}} (double omega0, int l, double theta)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__kernel__moments_a546e5ac537f10f39822b1aaf926fed2c}{moment\+\_\+\+Int\+\_\+app3}} (double omega0, int l, double theta)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__kernel__moments_acf8f3629138d9cae9fa65f07e88e71c9}{integrand\+\_\+moments\+\_\+all}} (double lgomega, void \texorpdfstring{$\ast$}{*}q)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__kernel__moments_a8823a48996c9b59db7c7565cc732db3d}{moment\+\_\+2\+D\+\_\+\+Int\+\_\+therm\+\_\+all}} (double omega0, int k, double theta, string type)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__kernel__moments_a0a3360bffcd79b2bea96bb66fbaa3e7f}{integrand\+\_\+moments\+\_\+all\+\_\+o}} (double lgomega, void \texorpdfstring{$\ast$}{*}q)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__kernel__moments_a52c686ead65103ff9baca155a21ece15}{integrand\+\_\+moments\+\_\+all\+\_\+p}} (double lgp0, void \texorpdfstring{$\ast$}{*}q)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__kernel__moments_af601949ff822faf2528f57b19e3771e6}{moment\+\_\+2\+D\+\_\+\+Int\+\_\+therm\+\_\+all\+\_\+\+II}} (double omega0, int k, double theta, string type, bool stim)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__kernel__moments_a02a785a19ed4c02e705fc17382aa43c2}{G\+\_\+integrand\+\_\+moments\+\_\+all\+\_\+o}} (double lgomega, void \texorpdfstring{$\ast$}{*}q)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__kernel__moments_a3bf10198f6f61bedd70c16434b41df79}{G\+\_\+integrand\+\_\+moments\+\_\+all\+\_\+p}} (double lgp0, void \texorpdfstring{$\ast$}{*}q)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__kernel__moments_ab9984470c6efc6728f0604c77a2c6ca4}{G\+\_\+moment\+\_\+2\+D\+\_\+\+Int\+\_\+therm\+\_\+all\+\_\+\+II}} (double omega0, double theta, string type)
+\item 
+void \mbox{\hyperlink{namespace_c_spack__kernel__moments_af2b8f390852ed6d79705885d4c770638}{compute\+\_\+all\+\_\+\+FP\+\_\+coefficients}} (double omega0, double theta, string type, double \&A, double \&B, double \&C)
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{namespace_c_spack__kernel__moments_af2b8f390852ed6d79705885d4c770638}\label{namespace_c_spack__kernel__moments_af2b8f390852ed6d79705885d4c770638} 
+\index{CSpack\_kernel\_moments@{CSpack\_kernel\_moments}!compute\_all\_FP\_coefficients@{compute\_all\_FP\_coefficients}}
+\index{compute\_all\_FP\_coefficients@{compute\_all\_FP\_coefficients}!CSpack\_kernel\_moments@{CSpack\_kernel\_moments}}
+\doxysubsubsection{\texorpdfstring{compute\_all\_FP\_coefficients()}{compute\_all\_FP\_coefficients()}}
+{\footnotesize\ttfamily void CSpack\+\_\+kernel\+\_\+moments\+::compute\+\_\+all\+\_\+\+FP\+\_\+coefficients (\begin{DoxyParamCaption}\item[{double}]{omega0,  }\item[{double}]{theta,  }\item[{string}]{type,  }\item[{double \&}]{A,  }\item[{double \&}]{B,  }\item[{double \&}]{C }\end{DoxyParamCaption})}
+
+\Hypertarget{namespace_c_spack__kernel__moments_ab78c2bba686bfc26b48c8e5f2453ce29}\label{namespace_c_spack__kernel__moments_ab78c2bba686bfc26b48c8e5f2453ce29} 
+\index{CSpack\_kernel\_moments@{CSpack\_kernel\_moments}!compute\_doppler\_moments\_analytical@{compute\_doppler\_moments\_analytical}}
+\index{compute\_doppler\_moments\_analytical@{compute\_doppler\_moments\_analytical}!CSpack\_kernel\_moments@{CSpack\_kernel\_moments}}
+\doxysubsubsection{\texorpdfstring{compute\_doppler\_moments\_analytical()}{compute\_doppler\_moments\_analytical()}}
+{\footnotesize\ttfamily double CSpack\+\_\+kernel\+\_\+moments\+::compute\+\_\+doppler\+\_\+moments\+\_\+analytical (\begin{DoxyParamCaption}\item[{double}]{omega0,  }\item[{double}]{p0,  }\item[{int}]{l }\end{DoxyParamCaption})}
+
+\Hypertarget{namespace_c_spack__kernel__moments_adf6ed35dccd8690ea8e2d069e76e5d84}\label{namespace_c_spack__kernel__moments_adf6ed35dccd8690ea8e2d069e76e5d84} 
+\index{CSpack\_kernel\_moments@{CSpack\_kernel\_moments}!compute\_exact\_moments\_analytical@{compute\_exact\_moments\_analytical}}
+\index{compute\_exact\_moments\_analytical@{compute\_exact\_moments\_analytical}!CSpack\_kernel\_moments@{CSpack\_kernel\_moments}}
+\doxysubsubsection{\texorpdfstring{compute\_exact\_moments\_analytical()}{compute\_exact\_moments\_analytical()}}
+{\footnotesize\ttfamily double CSpack\+\_\+kernel\+\_\+moments\+::compute\+\_\+exact\+\_\+moments\+\_\+analytical (\begin{DoxyParamCaption}\item[{double}]{omega0,  }\item[{double}]{p0,  }\item[{int}]{l }\end{DoxyParamCaption})}
+
+\Hypertarget{namespace_c_spack__kernel__moments_aabaac6630a23c1bd00f43a342a79ecdc}\label{namespace_c_spack__kernel__moments_aabaac6630a23c1bd00f43a342a79ecdc} 
+\index{CSpack\_kernel\_moments@{CSpack\_kernel\_moments}!compute\_nr\_moments\_analytical@{compute\_nr\_moments\_analytical}}
+\index{compute\_nr\_moments\_analytical@{compute\_nr\_moments\_analytical}!CSpack\_kernel\_moments@{CSpack\_kernel\_moments}}
+\doxysubsubsection{\texorpdfstring{compute\_nr\_moments\_analytical()}{compute\_nr\_moments\_analytical()}}
+{\footnotesize\ttfamily double CSpack\+\_\+kernel\+\_\+moments\+::compute\+\_\+nr\+\_\+moments\+\_\+analytical (\begin{DoxyParamCaption}\item[{double}]{omega0,  }\item[{double}]{p0,  }\item[{int}]{l }\end{DoxyParamCaption})}
+
+\Hypertarget{namespace_c_spack__kernel__moments_a45ac9466379ee265694b04706c41c217}\label{namespace_c_spack__kernel__moments_a45ac9466379ee265694b04706c41c217} 
+\index{CSpack\_kernel\_moments@{CSpack\_kernel\_moments}!compute\_recoil\_moments\_analytical@{compute\_recoil\_moments\_analytical}}
+\index{compute\_recoil\_moments\_analytical@{compute\_recoil\_moments\_analytical}!CSpack\_kernel\_moments@{CSpack\_kernel\_moments}}
+\doxysubsubsection{\texorpdfstring{compute\_recoil\_moments\_analytical()}{compute\_recoil\_moments\_analytical()}}
+{\footnotesize\ttfamily double CSpack\+\_\+kernel\+\_\+moments\+::compute\+\_\+recoil\+\_\+moments\+\_\+analytical (\begin{DoxyParamCaption}\item[{double}]{omega0,  }\item[{double}]{p0,  }\item[{int}]{l }\end{DoxyParamCaption})}
+
+\Hypertarget{namespace_c_spack__kernel__moments_ac1d2cffa70ca5cfec88dad32253bf2a3}\label{namespace_c_spack__kernel__moments_ac1d2cffa70ca5cfec88dad32253bf2a3} 
+\index{CSpack\_kernel\_moments@{CSpack\_kernel\_moments}!compute\_ur\_moments\_analytical@{compute\_ur\_moments\_analytical}}
+\index{compute\_ur\_moments\_analytical@{compute\_ur\_moments\_analytical}!CSpack\_kernel\_moments@{CSpack\_kernel\_moments}}
+\doxysubsubsection{\texorpdfstring{compute\_ur\_moments\_analytical()}{compute\_ur\_moments\_analytical()}}
+{\footnotesize\ttfamily double CSpack\+\_\+kernel\+\_\+moments\+::compute\+\_\+ur\+\_\+moments\+\_\+analytical (\begin{DoxyParamCaption}\item[{double}]{omega0,  }\item[{double}]{p0,  }\item[{int}]{l }\end{DoxyParamCaption})}
+
+\Hypertarget{namespace_c_spack__kernel__moments_a02a785a19ed4c02e705fc17382aa43c2}\label{namespace_c_spack__kernel__moments_a02a785a19ed4c02e705fc17382aa43c2} 
+\index{CSpack\_kernel\_moments@{CSpack\_kernel\_moments}!G\_integrand\_moments\_all\_o@{G\_integrand\_moments\_all\_o}}
+\index{G\_integrand\_moments\_all\_o@{G\_integrand\_moments\_all\_o}!CSpack\_kernel\_moments@{CSpack\_kernel\_moments}}
+\doxysubsubsection{\texorpdfstring{G\_integrand\_moments\_all\_o()}{G\_integrand\_moments\_all\_o()}}
+{\footnotesize\ttfamily double CSpack\+\_\+kernel\+\_\+moments\+::\+G\+\_\+integrand\+\_\+moments\+\_\+all\+\_\+o (\begin{DoxyParamCaption}\item[{double}]{lgomega,  }\item[{void \texorpdfstring{$\ast$}{*}}]{q }\end{DoxyParamCaption})}
+
+\Hypertarget{namespace_c_spack__kernel__moments_a3bf10198f6f61bedd70c16434b41df79}\label{namespace_c_spack__kernel__moments_a3bf10198f6f61bedd70c16434b41df79} 
+\index{CSpack\_kernel\_moments@{CSpack\_kernel\_moments}!G\_integrand\_moments\_all\_p@{G\_integrand\_moments\_all\_p}}
+\index{G\_integrand\_moments\_all\_p@{G\_integrand\_moments\_all\_p}!CSpack\_kernel\_moments@{CSpack\_kernel\_moments}}
+\doxysubsubsection{\texorpdfstring{G\_integrand\_moments\_all\_p()}{G\_integrand\_moments\_all\_p()}}
+{\footnotesize\ttfamily double CSpack\+\_\+kernel\+\_\+moments\+::\+G\+\_\+integrand\+\_\+moments\+\_\+all\+\_\+p (\begin{DoxyParamCaption}\item[{double}]{lgp0,  }\item[{void \texorpdfstring{$\ast$}{*}}]{q }\end{DoxyParamCaption})}
+
+\Hypertarget{namespace_c_spack__kernel__moments_ab9984470c6efc6728f0604c77a2c6ca4}\label{namespace_c_spack__kernel__moments_ab9984470c6efc6728f0604c77a2c6ca4} 
+\index{CSpack\_kernel\_moments@{CSpack\_kernel\_moments}!G\_moment\_2D\_Int\_therm\_all\_II@{G\_moment\_2D\_Int\_therm\_all\_II}}
+\index{G\_moment\_2D\_Int\_therm\_all\_II@{G\_moment\_2D\_Int\_therm\_all\_II}!CSpack\_kernel\_moments@{CSpack\_kernel\_moments}}
+\doxysubsubsection{\texorpdfstring{G\_moment\_2D\_Int\_therm\_all\_II()}{G\_moment\_2D\_Int\_therm\_all\_II()}}
+{\footnotesize\ttfamily double CSpack\+\_\+kernel\+\_\+moments\+::\+G\+\_\+moment\+\_\+2\+D\+\_\+\+Int\+\_\+therm\+\_\+all\+\_\+\+II (\begin{DoxyParamCaption}\item[{double}]{omega0,  }\item[{double}]{theta,  }\item[{string}]{type }\end{DoxyParamCaption})}
+
+\Hypertarget{namespace_c_spack__kernel__moments_a8138690e04ad89c5ef0e65d2acb599a8}\label{namespace_c_spack__kernel__moments_a8138690e04ad89c5ef0e65d2acb599a8} 
+\index{CSpack\_kernel\_moments@{CSpack\_kernel\_moments}!integrand\_moment@{integrand\_moment}}
+\index{integrand\_moment@{integrand\_moment}!CSpack\_kernel\_moments@{CSpack\_kernel\_moments}}
+\doxysubsubsection{\texorpdfstring{integrand\_moment()}{integrand\_moment()}}
+{\footnotesize\ttfamily double CSpack\+\_\+kernel\+\_\+moments\+::integrand\+\_\+moment (\begin{DoxyParamCaption}\item[{double}]{lp0,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{namespace_c_spack__kernel__moments_acf8f3629138d9cae9fa65f07e88e71c9}\label{namespace_c_spack__kernel__moments_acf8f3629138d9cae9fa65f07e88e71c9} 
+\index{CSpack\_kernel\_moments@{CSpack\_kernel\_moments}!integrand\_moments\_all@{integrand\_moments\_all}}
+\index{integrand\_moments\_all@{integrand\_moments\_all}!CSpack\_kernel\_moments@{CSpack\_kernel\_moments}}
+\doxysubsubsection{\texorpdfstring{integrand\_moments\_all()}{integrand\_moments\_all()}}
+{\footnotesize\ttfamily double CSpack\+\_\+kernel\+\_\+moments\+::integrand\+\_\+moments\+\_\+all (\begin{DoxyParamCaption}\item[{double}]{lgomega,  }\item[{void \texorpdfstring{$\ast$}{*}}]{q }\end{DoxyParamCaption})}
+
+\Hypertarget{namespace_c_spack__kernel__moments_a0a3360bffcd79b2bea96bb66fbaa3e7f}\label{namespace_c_spack__kernel__moments_a0a3360bffcd79b2bea96bb66fbaa3e7f} 
+\index{CSpack\_kernel\_moments@{CSpack\_kernel\_moments}!integrand\_moments\_all\_o@{integrand\_moments\_all\_o}}
+\index{integrand\_moments\_all\_o@{integrand\_moments\_all\_o}!CSpack\_kernel\_moments@{CSpack\_kernel\_moments}}
+\doxysubsubsection{\texorpdfstring{integrand\_moments\_all\_o()}{integrand\_moments\_all\_o()}}
+{\footnotesize\ttfamily double CSpack\+\_\+kernel\+\_\+moments\+::integrand\+\_\+moments\+\_\+all\+\_\+o (\begin{DoxyParamCaption}\item[{double}]{lgomega,  }\item[{void \texorpdfstring{$\ast$}{*}}]{q }\end{DoxyParamCaption})}
+
+\Hypertarget{namespace_c_spack__kernel__moments_a52c686ead65103ff9baca155a21ece15}\label{namespace_c_spack__kernel__moments_a52c686ead65103ff9baca155a21ece15} 
+\index{CSpack\_kernel\_moments@{CSpack\_kernel\_moments}!integrand\_moments\_all\_p@{integrand\_moments\_all\_p}}
+\index{integrand\_moments\_all\_p@{integrand\_moments\_all\_p}!CSpack\_kernel\_moments@{CSpack\_kernel\_moments}}
+\doxysubsubsection{\texorpdfstring{integrand\_moments\_all\_p()}{integrand\_moments\_all\_p()}}
+{\footnotesize\ttfamily double CSpack\+\_\+kernel\+\_\+moments\+::integrand\+\_\+moments\+\_\+all\+\_\+p (\begin{DoxyParamCaption}\item[{double}]{lgp0,  }\item[{void \texorpdfstring{$\ast$}{*}}]{q }\end{DoxyParamCaption})}
+
+\Hypertarget{namespace_c_spack__kernel__moments_a8823a48996c9b59db7c7565cc732db3d}\label{namespace_c_spack__kernel__moments_a8823a48996c9b59db7c7565cc732db3d} 
+\index{CSpack\_kernel\_moments@{CSpack\_kernel\_moments}!moment\_2D\_Int\_therm\_all@{moment\_2D\_Int\_therm\_all}}
+\index{moment\_2D\_Int\_therm\_all@{moment\_2D\_Int\_therm\_all}!CSpack\_kernel\_moments@{CSpack\_kernel\_moments}}
+\doxysubsubsection{\texorpdfstring{moment\_2D\_Int\_therm\_all()}{moment\_2D\_Int\_therm\_all()}}
+{\footnotesize\ttfamily double CSpack\+\_\+kernel\+\_\+moments\+::moment\+\_\+2\+D\+\_\+\+Int\+\_\+therm\+\_\+all (\begin{DoxyParamCaption}\item[{double}]{omega0,  }\item[{int}]{k,  }\item[{double}]{theta,  }\item[{string}]{type }\end{DoxyParamCaption})}
+
+\Hypertarget{namespace_c_spack__kernel__moments_af601949ff822faf2528f57b19e3771e6}\label{namespace_c_spack__kernel__moments_af601949ff822faf2528f57b19e3771e6} 
+\index{CSpack\_kernel\_moments@{CSpack\_kernel\_moments}!moment\_2D\_Int\_therm\_all\_II@{moment\_2D\_Int\_therm\_all\_II}}
+\index{moment\_2D\_Int\_therm\_all\_II@{moment\_2D\_Int\_therm\_all\_II}!CSpack\_kernel\_moments@{CSpack\_kernel\_moments}}
+\doxysubsubsection{\texorpdfstring{moment\_2D\_Int\_therm\_all\_II()}{moment\_2D\_Int\_therm\_all\_II()}}
+{\footnotesize\ttfamily double CSpack\+\_\+kernel\+\_\+moments\+::moment\+\_\+2\+D\+\_\+\+Int\+\_\+therm\+\_\+all\+\_\+\+II (\begin{DoxyParamCaption}\item[{double}]{omega0,  }\item[{int}]{k,  }\item[{double}]{theta,  }\item[{string}]{type,  }\item[{bool}]{stim }\end{DoxyParamCaption})}
+
+\Hypertarget{namespace_c_spack__kernel__moments_aa11d9153212b0d9ad938d21407d0fdef}\label{namespace_c_spack__kernel__moments_aa11d9153212b0d9ad938d21407d0fdef} 
+\index{CSpack\_kernel\_moments@{CSpack\_kernel\_moments}!moment\_Int\_app1@{moment\_Int\_app1}}
+\index{moment\_Int\_app1@{moment\_Int\_app1}!CSpack\_kernel\_moments@{CSpack\_kernel\_moments}}
+\doxysubsubsection{\texorpdfstring{moment\_Int\_app1()}{moment\_Int\_app1()}}
+{\footnotesize\ttfamily double CSpack\+\_\+kernel\+\_\+moments\+::moment\+\_\+\+Int\+\_\+app1 (\begin{DoxyParamCaption}\item[{double}]{omega0,  }\item[{int}]{l,  }\item[{double}]{theta }\end{DoxyParamCaption})}
+
+\Hypertarget{namespace_c_spack__kernel__moments_aa3fead7445d3bf400385e88ba045ad8c}\label{namespace_c_spack__kernel__moments_aa3fead7445d3bf400385e88ba045ad8c} 
+\index{CSpack\_kernel\_moments@{CSpack\_kernel\_moments}!moment\_Int\_app2@{moment\_Int\_app2}}
+\index{moment\_Int\_app2@{moment\_Int\_app2}!CSpack\_kernel\_moments@{CSpack\_kernel\_moments}}
+\doxysubsubsection{\texorpdfstring{moment\_Int\_app2()}{moment\_Int\_app2()}}
+{\footnotesize\ttfamily double CSpack\+\_\+kernel\+\_\+moments\+::moment\+\_\+\+Int\+\_\+app2 (\begin{DoxyParamCaption}\item[{double}]{omega0,  }\item[{int}]{l,  }\item[{double}]{theta }\end{DoxyParamCaption})}
+
+\Hypertarget{namespace_c_spack__kernel__moments_a546e5ac537f10f39822b1aaf926fed2c}\label{namespace_c_spack__kernel__moments_a546e5ac537f10f39822b1aaf926fed2c} 
+\index{CSpack\_kernel\_moments@{CSpack\_kernel\_moments}!moment\_Int\_app3@{moment\_Int\_app3}}
+\index{moment\_Int\_app3@{moment\_Int\_app3}!CSpack\_kernel\_moments@{CSpack\_kernel\_moments}}
+\doxysubsubsection{\texorpdfstring{moment\_Int\_app3()}{moment\_Int\_app3()}}
+{\footnotesize\ttfamily double CSpack\+\_\+kernel\+\_\+moments\+::moment\+\_\+\+Int\+\_\+app3 (\begin{DoxyParamCaption}\item[{double}]{omega0,  }\item[{int}]{l,  }\item[{double}]{theta }\end{DoxyParamCaption})}
+
+\Hypertarget{namespace_c_spack__kernel__moments_ada7c75944e2f1403cb92aebb95ceeaec}\label{namespace_c_spack__kernel__moments_ada7c75944e2f1403cb92aebb95ceeaec} 
+\index{CSpack\_kernel\_moments@{CSpack\_kernel\_moments}!moment\_Int\_therm@{moment\_Int\_therm}}
+\index{moment\_Int\_therm@{moment\_Int\_therm}!CSpack\_kernel\_moments@{CSpack\_kernel\_moments}}
+\doxysubsubsection{\texorpdfstring{moment\_Int\_therm()}{moment\_Int\_therm()}}
+{\footnotesize\ttfamily double CSpack\+\_\+kernel\+\_\+moments\+::moment\+\_\+\+Int\+\_\+therm (\begin{DoxyParamCaption}\item[{double}]{omega0,  }\item[{int}]{l,  }\item[{double}]{theta }\end{DoxyParamCaption})}
+

@@ -1,0 +1,104 @@
+\doxysection{functions\+\_\+\+Aniso\+\_\+runmodes.\+cpp}
+\hypertarget{functions___aniso__runmodes_8cpp_source}{}\label{functions___aniso__runmodes_8cpp_source}\index{CosmoTherm\_Plugins/functions\_Aniso\_runmodes.cpp@{CosmoTherm\_Plugins/functions\_Aniso\_runmodes.cpp}}
+\mbox{\hyperlink{functions___aniso__runmodes_8cpp}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//}}
+\DoxyCodeLine{00003\ \textcolor{comment}{//\ These\ are\ functions\ relevant\ to\ the\ versus\ anisotropy\ runmodes\ of\ CosmoTherm}}
+\DoxyCodeLine{00004\ \textcolor{comment}{//}}
+\DoxyCodeLine{00005\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#include\ "{}gsl/gsl\_multimin.h"{}}}
+\DoxyCodeLine{00007\ }
+\DoxyCodeLine{00008\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structminimizer___data}{minimizer\_Data}}}
+\DoxyCodeLine{00009\ \{}
+\DoxyCodeLine{00010\ \ \ \ \ vector<double>\ \mbox{\hyperlink{structminimizer___data_a9c7d651466c805a14a413d882892af93}{Sol}},\ \mbox{\hyperlink{structminimizer___data_a9e74eb8800098c05062d3022d93ea96e}{cosv}},\ \mbox{\hyperlink{structminimizer___data_af514e556f6c239017471566cb84cb12d}{sinv}};}
+\DoxyCodeLine{00011\ \};}
+\DoxyCodeLine{00012\ }
+\DoxyCodeLine{00013\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{functions___aniso__runmodes_8cpp_a04c9b4b5853ebcd6bcbe4b0191e8bdf7}{f\_chisq}}(\textcolor{keyword}{const}\ gsl\_vector\ *v,\ \textcolor{keywordtype}{void}\ *params)}
+\DoxyCodeLine{00014\ \{}
+\DoxyCodeLine{00015\ \ \ \ \ \textcolor{keywordtype}{double}\ A1=gsl\_vector\_get(v,\ 0);}
+\DoxyCodeLine{00016\ \ \ \ \ \textcolor{keywordtype}{double}\ A2=gsl\_vector\_get(v,\ 1);}
+\DoxyCodeLine{00017\ }
+\DoxyCodeLine{00018\ \ \ \ \ \mbox{\hyperlink{structminimizer___data}{minimizer\_Data}}\ *p\ =\ (\mbox{\hyperlink{structminimizer___data}{minimizer\_Data}}\ *)params;}
+\DoxyCodeLine{00019\ }
+\DoxyCodeLine{00020\ \ \ \ \ \textcolor{keywordtype}{double}\ residual=0.0;}
+\DoxyCodeLine{00021\ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ k=0;\ k<(int)p-\/>\mbox{\hyperlink{structminimizer___data_a9c7d651466c805a14a413d882892af93}{Sol}}.size();\ k++)}
+\DoxyCodeLine{00022\ \ \ \ \ \ \ \ \ residual+=pow(\ p-\/>\mbox{\hyperlink{structminimizer___data_a9c7d651466c805a14a413d882892af93}{Sol}}[k]\ -\/\ A1*p-\/>\mbox{\hyperlink{structminimizer___data_a9e74eb8800098c05062d3022d93ea96e}{cosv}}[k]\ -\/\ A2*p-\/>\mbox{\hyperlink{structminimizer___data_af514e556f6c239017471566cb84cb12d}{sinv}}[k],\ 2);}
+\DoxyCodeLine{00023\ }
+\DoxyCodeLine{00024\ \ \ \ \ \textcolor{keywordflow}{return}\ residual;}
+\DoxyCodeLine{00025\ \}}
+\DoxyCodeLine{00026\ }
+\DoxyCodeLine{00027\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00028\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{functions___aniso__runmodes_8cpp_a1c56603700938ee617b743dc39b73b36}{find\_best\_fit}}(vector<double>\ \&av,\ vector<double>\ \&bv,\ vector<double>\ \&cv,\ \textcolor{keywordtype}{double}\ \&Ac,\ \textcolor{keywordtype}{double}\ \&As)}
+\DoxyCodeLine{00029\ \{}
+\DoxyCodeLine{00030\ \ \ \ \ \mbox{\hyperlink{structminimizer___data}{minimizer\_Data}}\ MinData;}
+\DoxyCodeLine{00031\ }
+\DoxyCodeLine{00032\ \ \ \ \ MinData.\mbox{\hyperlink{structminimizer___data_a9c7d651466c805a14a413d882892af93}{Sol}}=av;}
+\DoxyCodeLine{00033\ \ \ \ \ MinData.\mbox{\hyperlink{structminimizer___data_a9e74eb8800098c05062d3022d93ea96e}{cosv}}=bv;}
+\DoxyCodeLine{00034\ \ \ \ \ MinData.\mbox{\hyperlink{structminimizer___data_af514e556f6c239017471566cb84cb12d}{sinv}}=cv;}
+\DoxyCodeLine{00035\ }
+\DoxyCodeLine{00036\ \ \ \ \ \textcolor{keyword}{const}\ gsl\_multimin\_fminimizer\_type\ *\mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafa21f40778b7db9343a6ca75ec2c41ccce}{T}}\ =\ gsl\_multimin\_fminimizer\_nmsimplex2;}
+\DoxyCodeLine{00037\ \ \ \ \ gsl\_multimin\_fminimizer\ *s\ =\ NULL;}
+\DoxyCodeLine{00038\ \ \ \ \ gsl\_vector\ *ss,\ *x;}
+\DoxyCodeLine{00039\ \ \ \ \ gsl\_multimin\_function\ minex\_func;}
+\DoxyCodeLine{00040\ }
+\DoxyCodeLine{00041\ \ \ \ \ \textcolor{keywordtype}{size\_t}\ iter\ =\ 0;}
+\DoxyCodeLine{00042\ \ \ \ \ \textcolor{keywordtype}{int}\ status;}
+\DoxyCodeLine{00043\ \ \ \ \ \textcolor{keywordtype}{double}\ size;}
+\DoxyCodeLine{00044\ }
+\DoxyCodeLine{00045\ \ \ \ \ \textcolor{comment}{/*\ estimate\ total\ amplitude\ */}}
+\DoxyCodeLine{00046\ \ \ \ \ \textcolor{keywordtype}{double}\ residual=0.0;}
+\DoxyCodeLine{00047\ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ k=0;\ k<(int)MinData.\mbox{\hyperlink{structminimizer___data_a9c7d651466c805a14a413d882892af93}{Sol}}.size();\ k++)}
+\DoxyCodeLine{00048\ \ \ \ \ \ \ \ \ residual+=pow(MinData.\mbox{\hyperlink{structminimizer___data_a9c7d651466c805a14a413d882892af93}{Sol}}[k],\ 2);}
+\DoxyCodeLine{00049\ }
+\DoxyCodeLine{00050\ \ \ \ \ residual=sqrt(residual/MinData.\mbox{\hyperlink{structminimizer___data_a9c7d651466c805a14a413d882892af93}{Sol}}.size());}
+\DoxyCodeLine{00051\ }
+\DoxyCodeLine{00052\ \ \ \ \ \textcolor{comment}{/*\ Starting\ point\ */}}
+\DoxyCodeLine{00053\ \ \ \ \ x\ =\ gsl\_vector\_alloc\ (2);}
+\DoxyCodeLine{00054\ \ \ \ \ gsl\_vector\_set\ (x,\ 0,\ residual);}
+\DoxyCodeLine{00055\ \ \ \ \ gsl\_vector\_set\ (x,\ 1,\ residual);}
+\DoxyCodeLine{00056\ }
+\DoxyCodeLine{00057\ \ \ \ \ \textcolor{comment}{/*\ Set\ initial\ step\ sizes\ to\ 1\ */}}
+\DoxyCodeLine{00058\ \ \ \ \ ss\ =\ gsl\_vector\_alloc\ (2);}
+\DoxyCodeLine{00059\ \ \ \ \ gsl\_vector\_set\ (ss,\ 0,\ 0.002);}
+\DoxyCodeLine{00060\ \ \ \ \ gsl\_vector\_set\ (ss,\ 1,\ 0.002);}
+\DoxyCodeLine{00061\ }
+\DoxyCodeLine{00062\ \ \ \ \ \textcolor{comment}{/*\ Initialize\ method\ and\ iterate\ */}}
+\DoxyCodeLine{00063\ \ \ \ \ minex\_func.n\ =\ 2;}
+\DoxyCodeLine{00064\ \ \ \ \ minex\_func.f\ =\ \mbox{\hyperlink{functions___aniso__runmodes_8cpp_a04c9b4b5853ebcd6bcbe4b0191e8bdf7}{f\_chisq}};}
+\DoxyCodeLine{00065\ \ \ \ \ minex\_func.params\ =\ (\textcolor{keywordtype}{void}\ *)\ \&MinData;}
+\DoxyCodeLine{00066\ }
+\DoxyCodeLine{00067\ \ \ \ \ s\ =\ gsl\_multimin\_fminimizer\_alloc\ (\mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafa21f40778b7db9343a6ca75ec2c41ccce}{T}},\ minex\_func.n);}
+\DoxyCodeLine{00068\ \ \ \ \ gsl\_multimin\_fminimizer\_set\ (s,\ \&minex\_func,\ x,\ ss);}
+\DoxyCodeLine{00069\ }
+\DoxyCodeLine{00070\ \ \ \ \ \textcolor{keywordflow}{do}}
+\DoxyCodeLine{00071\ \ \ \ \ \{}
+\DoxyCodeLine{00072\ \ \ \ \ \ \ \ \ iter++;}
+\DoxyCodeLine{00073\ \ \ \ \ \ \ \ \ status\ =\ gsl\_multimin\_fminimizer\_iterate(s);}
+\DoxyCodeLine{00074\ }
+\DoxyCodeLine{00075\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(status)\ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{00076\ }
+\DoxyCodeLine{00077\ \ \ \ \ \ \ \ \ size\ =\ gsl\_multimin\_fminimizer\_size\ (s);}
+\DoxyCodeLine{00078\ \ \ \ \ \ \ \ \ status\ =\ gsl\_multimin\_test\_size\ (size,\ residual*1.0e-\/3);}
+\DoxyCodeLine{00079\ }
+\DoxyCodeLine{00080\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (status\ ==\ GSL\_SUCCESS)}
+\DoxyCodeLine{00081\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00082\ \ \ \ \ \ \ \ \ \ \ \ \ printf\ (\textcolor{stringliteral}{"{}\ converged\ to\ minimum\(\backslash\)n"{}});}
+\DoxyCodeLine{00083\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00084\ \ \ \ \ \}}
+\DoxyCodeLine{00085\ \ \ \ \ \textcolor{keywordflow}{while}\ (status\ ==\ GSL\_CONTINUE\ \&\&\ iter\ <\ 10000);}
+\DoxyCodeLine{00086\ }
+\DoxyCodeLine{00087\ \ \ \ \ Ac=gsl\_vector\_get\ (s-\/>x,\ 0);}
+\DoxyCodeLine{00088\ \ \ \ \ As=gsl\_vector\_get\ (s-\/>x,\ 1);}
+\DoxyCodeLine{00089\ }
+\DoxyCodeLine{00090\ \ \ \ \ gsl\_vector\_free(x);}
+\DoxyCodeLine{00091\ \ \ \ \ gsl\_vector\_free(ss);}
+\DoxyCodeLine{00092\ \ \ \ \ gsl\_multimin\_fminimizer\_free\ (s);}
+\DoxyCodeLine{00093\ }
+\DoxyCodeLine{00094\ \ \ \ \ \textcolor{keywordflow}{return}\ status;}
+\DoxyCodeLine{00095\ \}}
+\DoxyCodeLine{00096\ }
+\DoxyCodeLine{00097\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00098\ \textcolor{comment}{//==================================================================================================}}
+
+\end{DoxyCode}

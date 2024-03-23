@@ -1,0 +1,25 @@
+var searchData=
+[
+  ['saikawa_5fshirai_5fgstar_2ecpp_0',['saikawa_shirai_gstar.cpp',['../saikawa__shirai__gstar_8cpp.html',1,'']]],
+  ['saikawa_5fshirai_5fgstar_2eh_1',['saikawa_shirai_gstar.h',['../saikawa__shirai__gstar_8h.html',1,'']]],
+  ['scalar_2dwindow_2dfunctions_2ecpp_2',['Scalar-window-functions.cpp',['../_scalar-window-functions_8cpp.html',1,'']]],
+  ['scalar_2dwindow_2dfunctions_2eh_3',['Scalar-window-functions.h',['../_scalar-window-functions_8h.html',1,'']]],
+  ['solution_5f21cm_5fmodelling_2ecpp_4',['solution_21cm_modelling.cpp',['../solution__21cm__modelling_8cpp.html',1,'']]],
+  ['solution_5f21cm_5fmodelling_2eh_5',['solution_21cm_modelling.h',['../solution__21cm__modelling_8h.html',1,'']]],
+  ['solution_5fhandling_2ecpp_6',['Solution_handling.cpp',['../_solution__handling_8cpp.html',1,'']]],
+  ['solution_5fhandling_2eh_7',['Solution_handling.h',['../_solution__handling_8h.html',1,'']]],
+  ['solve_5fpde_2ecpp_8',['Solve_PDE.cpp',['../_solve___p_d_e_8cpp.html',1,'']]],
+  ['solve_5fpde_2eh_9',['Solve_PDE.h',['../_solve___p_d_e_8h.html',1,'']]],
+  ['solve_5fpde_5fenergetics_2ecpp_10',['Solve_PDE_energetics.cpp',['../_solve___p_d_e__energetics_8cpp.html',1,'']]],
+  ['solve_5fpde_5fgrace_2ecpp_11',['Solve_PDE_Grace.cpp',['../_solve___p_d_e___grace_8cpp.html',1,'']]],
+  ['solve_5fpde_5finitialization_2ecpp_12',['Solve_PDE_initialization.cpp',['../_solve___p_d_e__initialization_8cpp.html',1,'']]],
+  ['solve_5fpde_5fly_2dc_2ecpp_13',['Solve_PDE_Ly-c.cpp',['../_solve___p_d_e___ly-c_8cpp.html',1,'']]],
+  ['solve_5fpde_5foutputs_2ecpp_14',['Solve_PDE_outputs.cpp',['../_solve___p_d_e__outputs_8cpp.html',1,'']]],
+  ['solve_5fpde_5fsetups_2ecpp_15',['Solve_PDE_setups.cpp',['../_solve___p_d_e__setups_8cpp.html',1,'']]],
+  ['solve_5fpde_5fstepper_5fcontrols_2ecpp_16',['Solve_PDE_stepper_controls.cpp',['../_solve___p_d_e__stepper__controls_8cpp.html',1,'']]],
+  ['solve_5fpde_5fxi_2ecpp_17',['Solve_PDE_Xi.cpp',['../_solve___p_d_e___xi_8cpp.html',1,'']]],
+  ['spectral_5ffunctions_2ecpp_18',['Spectral_functions.cpp',['../_spectral__functions_8cpp.html',1,'']]],
+  ['spectral_5ffunctions_2eh_19',['Spectral_functions.h',['../_spectral__functions_8h.html',1,'']]],
+  ['spectral_5fshapes_2ecpp_20',['spectral_shapes.cpp',['../spectral__shapes_8cpp.html',1,'']]],
+  ['spectral_5fshapes_2ehpp_21',['spectral_shapes.hpp',['../spectral__shapes_8hpp.html',1,'']]]
+];

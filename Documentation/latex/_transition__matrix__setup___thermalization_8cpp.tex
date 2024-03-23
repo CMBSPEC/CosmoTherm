@@ -1,0 +1,223 @@
+\doxysection{Atomic\+\_\+\+Source\+\_\+\+Module/\+Transition\+\_\+matrix\+\_\+setup\+\_\+\+Thermalization.cpp File Reference}
+\hypertarget{_transition__matrix__setup___thermalization_8cpp}{}\label{_transition__matrix__setup___thermalization_8cpp}\index{Atomic\_Source\_Module/Transition\_matrix\_setup\_Thermalization.cpp@{Atomic\_Source\_Module/Transition\_matrix\_setup\_Thermalization.cpp}}
+{\ttfamily \#include $<$stdio.\+h$>$}\newline
+{\ttfamily \#include $<$cstdlib$>$}\newline
+{\ttfamily \#include $<$iostream$>$}\newline
+{\ttfamily \#include $<$fstream$>$}\newline
+{\ttfamily \#include $<$sstream$>$}\newline
+{\ttfamily \#include $<$string$>$}\newline
+{\ttfamily \#include $<$ctime$>$}\newline
+{\ttfamily \#include $<$iomanip$>$}\newline
+{\ttfamily \#include $<$cmath$>$}\newline
+{\ttfamily \#include $<$vector$>$}\newline
+{\ttfamily \#include "{}Atom.\+h"{}}\newline
+{\ttfamily \#include "{}Definitions.\+h"{}}\newline
+{\ttfamily \#include "{}physical\+\_\+consts.\+h"{}}\newline
+{\ttfamily \#include "{}routines.\+h"{}}\newline
+{\ttfamily \#include "{}Transition\+\_\+matrix\+\_\+setup\+\_\+\+Thermalization.\+h"{}}\newline
+{\ttfamily \#include "{}Collisional\+\_\+cross\+\_\+sections.\+h"{}}\newline
+{\ttfamily \#include "{}LA\+\_\+solver.\+h"{}}\newline
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \mbox{\hyperlink{_transition__matrix__setup___thermalization_8cpp_a77f17528ec966d7da4530712acaaceac}{l\+\_\+changing\+\_\+cols\+\_\+off}} ()
+\item 
+void \mbox{\hyperlink{_transition__matrix__setup___thermalization_8cpp_af9eca3c42fbec2d3dbd2f5b419039124}{n\+\_\+changing\+\_\+cols\+\_\+off}} ()
+\item 
+void \mbox{\hyperlink{_transition__matrix__setup___thermalization_8cpp_ab9bad1163cafad9ca58d2587ec571a83}{i\+\_\+changing\+\_\+cols\+\_\+off}} ()
+\item 
+void \mbox{\hyperlink{_transition__matrix__setup___thermalization_8cpp_a9d73e4e9bab743ddeea503fed331a82a}{Set\+\_\+l\+\_\+changing\+\_\+cols}} (double fac)
+\item 
+void \mbox{\hyperlink{_transition__matrix__setup___thermalization_8cpp_a733bf8d800bd11b02f91f369e8ee4314}{Set\+\_\+n\+\_\+changing\+\_\+cols}} (double fac)
+\item 
+void \mbox{\hyperlink{_transition__matrix__setup___thermalization_8cpp_a44d12481c3f9d1d1b4a179a415d5197e}{Set\+\_\+i\+\_\+changing\+\_\+cols}} (double fac)
+\item 
+void \mbox{\hyperlink{_transition__matrix__setup___thermalization_8cpp_aecfbadee4e9f92ca47ded7f7c8269ce9}{add\+\_\+\+Cic\+\_\+ci}} (double Te, double Ne, \mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&\mbox{\hyperlink{define___p_d_e___atomic___source__term_8cpp_aa26c2abdafc59395976155ad0e805381}{HIA}}, vector$<$ double $>$ \&Ric)
+\item 
+double \mbox{\hyperlink{_transition__matrix__setup___thermalization_8cpp_af64740d04d228596f92b7673b2b3c022}{one\+\_\+minus\+\_\+exp\+\_\+mx\+\_\+\+T\+\_\+\+Mat}} (double x)
+\item 
+void \mbox{\hyperlink{_transition__matrix__setup___thermalization_8cpp_aaafdbaee24ba10bd2d62f52ac2f26bf6}{Get\+\_\+row\+\_\+nl}} (int row, int neq, bool \mbox{\hyperlink{main___source__term_8cpp_adfc133375cf8984b27a7ce13d6d21a5a}{Lyn\+\_\+esc}}, const \mbox{\hyperlink{structall__z__dep__vars}{all\+\_\+z\+\_\+dep\+\_\+vars}} \&D, \mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&\mbox{\hyperlink{define___p_d_e___atomic___source__term_8cpp_aa26c2abdafc59395976155ad0e805381}{HIA}}, double(\texorpdfstring{$\ast$}{*}\mbox{\hyperlink{main___source__term_8cpp_a438b19bd081994ade47f7dd8ce135ee5}{Dn\+\_\+n\+\_\+f}})(double), vector$<$ double $>$ \&row\+\_\+K, const vector$<$ double $>$ \&Ric)
+\item 
+void \mbox{\hyperlink{_transition__matrix__setup___thermalization_8cpp_a3c56c3e2675d228c98c935492a440420}{compute\+\_\+transition\+\_\+matrix}} (int neq, int \mbox{\hyperlink{main___source__term_8cpp_a8c256f7474fc79fd074f8b48f856f32d}{N1s\+\_\+mode}}, bool \mbox{\hyperlink{main___source__term_8cpp_adfc133375cf8984b27a7ce13d6d21a5a}{Lyn\+\_\+esc}}, const \mbox{\hyperlink{structall__z__dep__vars}{all\+\_\+z\+\_\+dep\+\_\+vars}} \&D, \mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&\mbox{\hyperlink{define___p_d_e___atomic___source__term_8cpp_aa26c2abdafc59395976155ad0e805381}{HIA}}, double(\texorpdfstring{$\ast$}{*}\mbox{\hyperlink{main___source__term_8cpp_a438b19bd081994ade47f7dd8ce135ee5}{Dn\+\_\+n\+\_\+f}})(double), const vector$<$ double $>$ \&Ric\+\_\+vec, \mbox{\hyperlink{struct_sparse___matrix}{Sparse\+\_\+\+Matrix}} \&Mat)
+\item 
+double \mbox{\hyperlink{_transition__matrix__setup___thermalization_8cpp_ac74c4ca4dfc40aff583061da803bc84a}{TM\+\_\+tau\+\_\+\+Lyn}} (int n, double Hz, double N1s, \mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&\mbox{\hyperlink{define___p_d_e___atomic___source__term_8cpp_aa26c2abdafc59395976155ad0e805381}{HIA}})
+\item 
+double \mbox{\hyperlink{_transition__matrix__setup___thermalization_8cpp_aabacb6b51ca6cf9cbd862e284506bfe3}{TM\+\_\+tau\+\_\+\+Lyc}} (double Hz, double N1s, double Te, \mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&\mbox{\hyperlink{define___p_d_e___atomic___source__term_8cpp_aa26c2abdafc59395976155ad0e805381}{HIA}})
+\item 
+double \mbox{\hyperlink{_transition__matrix__setup___thermalization_8cpp_ada8f53824190fb08d7bc50bec26df70d}{TM\+\_\+\+Pesc\+\_\+\+Lyn}} (double tauS)
+\item 
+double \mbox{\hyperlink{_transition__matrix__setup___thermalization_8cpp_abae5e344c0e2a9af591b4b38429c9967}{TM\+\_\+\+Pesc\+\_\+\+Lyc}} (double tauC)
+\item 
+double \mbox{\hyperlink{_transition__matrix__setup___thermalization_8cpp_a42aa720453f6d45ef422534892094821}{TM\+\_\+\+Pesc\+\_\+\+Lyn}} (int n, double Hz, double N1s, \mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&\mbox{\hyperlink{define___p_d_e___atomic___source__term_8cpp_aa26c2abdafc59395976155ad0e805381}{HIA}})
+\item 
+double \mbox{\hyperlink{_transition__matrix__setup___thermalization_8cpp_a932832ed5afeb2a9deacce8936d1f7f0}{TM\+\_\+\+Pesc\+\_\+\+Lyc}} (double Hz, double N1s, double Te, \mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&\mbox{\hyperlink{define___p_d_e___atomic___source__term_8cpp_aa26c2abdafc59395976155ad0e805381}{HIA}})
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+bool \mbox{\hyperlink{_transition__matrix__setup___thermalization_8cpp_ad3368c6e20b1bd0c6d1ee4b25445fad6}{add\+\_\+collisions\+\_\+l}} =0
+\item 
+bool \mbox{\hyperlink{_transition__matrix__setup___thermalization_8cpp_a7245c1a123b0027ba76acf539ea7ff4f}{add\+\_\+collisions\+\_\+n}} =0
+\item 
+bool \mbox{\hyperlink{_transition__matrix__setup___thermalization_8cpp_a71316405a60f3b1a5f511b6b556a7aa3}{add\+\_\+collisions\+\_\+i}} =0
+\item 
+double \mbox{\hyperlink{_transition__matrix__setup___thermalization_8cpp_a04dd99c2acb7222d94794e9d447bb90d}{fac\+\_\+l}} =1.\+0
+\item 
+double \mbox{\hyperlink{_transition__matrix__setup___thermalization_8cpp_ae0ba8bea0d5e9c0606b2f89c487ba553}{fac\+\_\+n}} =1.\+0
+\item 
+double \mbox{\hyperlink{_transition__matrix__setup___thermalization_8cpp_a73c62f535b2a672afcdcecde71fc0a49}{fac\+\_\+i}} =1.\+0
+\item 
+bool \mbox{\hyperlink{_transition__matrix__setup___thermalization_8cpp_a0b1f7e95dd3e2b14114c21c417a8e3a1}{add\+\_\+\+A2gamma}} =1
+\item 
+int \mbox{\hyperlink{_transition__matrix__setup___thermalization_8cpp_a7d7ce0c5060e859e95568bc949d51c89}{Lyn\+\_\+max\+\_\+level}} =10
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{_transition__matrix__setup___thermalization_8cpp_aecfbadee4e9f92ca47ded7f7c8269ce9}\label{_transition__matrix__setup___thermalization_8cpp_aecfbadee4e9f92ca47ded7f7c8269ce9} 
+\index{Transition\_matrix\_setup\_Thermalization.cpp@{Transition\_matrix\_setup\_Thermalization.cpp}!add\_Cic\_ci@{add\_Cic\_ci}}
+\index{add\_Cic\_ci@{add\_Cic\_ci}!Transition\_matrix\_setup\_Thermalization.cpp@{Transition\_matrix\_setup\_Thermalization.cpp}}
+\doxysubsubsection{\texorpdfstring{add\_Cic\_ci()}{add\_Cic\_ci()}}
+{\footnotesize\ttfamily void add\+\_\+\+Cic\+\_\+ci (\begin{DoxyParamCaption}\item[{double}]{Te,  }\item[{double}]{Ne,  }\item[{\mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&}]{HIA,  }\item[{vector$<$ double $>$ \&}]{Ric }\end{DoxyParamCaption})}
+
+\Hypertarget{_transition__matrix__setup___thermalization_8cpp_a3c56c3e2675d228c98c935492a440420}\label{_transition__matrix__setup___thermalization_8cpp_a3c56c3e2675d228c98c935492a440420} 
+\index{Transition\_matrix\_setup\_Thermalization.cpp@{Transition\_matrix\_setup\_Thermalization.cpp}!compute\_transition\_matrix@{compute\_transition\_matrix}}
+\index{compute\_transition\_matrix@{compute\_transition\_matrix}!Transition\_matrix\_setup\_Thermalization.cpp@{Transition\_matrix\_setup\_Thermalization.cpp}}
+\doxysubsubsection{\texorpdfstring{compute\_transition\_matrix()}{compute\_transition\_matrix()}}
+{\footnotesize\ttfamily void compute\+\_\+transition\+\_\+matrix (\begin{DoxyParamCaption}\item[{int}]{neq,  }\item[{int}]{N1s\+\_\+mode,  }\item[{bool}]{Lyn\+\_\+esc,  }\item[{const \mbox{\hyperlink{structall__z__dep__vars}{all\+\_\+z\+\_\+dep\+\_\+vars}} \&}]{D,  }\item[{\mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&}]{HIA,  }\item[{double(\texorpdfstring{$\ast$}{*})(double)}]{Dn\+\_\+n\+\_\+f,  }\item[{const vector$<$ double $>$ \&}]{Ric\+\_\+vec,  }\item[{\mbox{\hyperlink{struct_sparse___matrix}{Sparse\+\_\+\+Matrix}} \&}]{Mat }\end{DoxyParamCaption})}
+
+\Hypertarget{_transition__matrix__setup___thermalization_8cpp_aaafdbaee24ba10bd2d62f52ac2f26bf6}\label{_transition__matrix__setup___thermalization_8cpp_aaafdbaee24ba10bd2d62f52ac2f26bf6} 
+\index{Transition\_matrix\_setup\_Thermalization.cpp@{Transition\_matrix\_setup\_Thermalization.cpp}!Get\_row\_nl@{Get\_row\_nl}}
+\index{Get\_row\_nl@{Get\_row\_nl}!Transition\_matrix\_setup\_Thermalization.cpp@{Transition\_matrix\_setup\_Thermalization.cpp}}
+\doxysubsubsection{\texorpdfstring{Get\_row\_nl()}{Get\_row\_nl()}}
+{\footnotesize\ttfamily void Get\+\_\+row\+\_\+nl (\begin{DoxyParamCaption}\item[{int}]{row,  }\item[{int}]{neq,  }\item[{bool}]{Lyn\+\_\+esc,  }\item[{const \mbox{\hyperlink{structall__z__dep__vars}{all\+\_\+z\+\_\+dep\+\_\+vars}} \&}]{D,  }\item[{\mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&}]{HIA,  }\item[{double(\texorpdfstring{$\ast$}{*})(double)}]{Dn\+\_\+n\+\_\+f,  }\item[{vector$<$ double $>$ \&}]{row\+\_\+K,  }\item[{const vector$<$ double $>$ \&}]{Ric }\end{DoxyParamCaption})}
+
+\Hypertarget{_transition__matrix__setup___thermalization_8cpp_ab9bad1163cafad9ca58d2587ec571a83}\label{_transition__matrix__setup___thermalization_8cpp_ab9bad1163cafad9ca58d2587ec571a83} 
+\index{Transition\_matrix\_setup\_Thermalization.cpp@{Transition\_matrix\_setup\_Thermalization.cpp}!i\_changing\_cols\_off@{i\_changing\_cols\_off}}
+\index{i\_changing\_cols\_off@{i\_changing\_cols\_off}!Transition\_matrix\_setup\_Thermalization.cpp@{Transition\_matrix\_setup\_Thermalization.cpp}}
+\doxysubsubsection{\texorpdfstring{i\_changing\_cols\_off()}{i\_changing\_cols\_off()}}
+{\footnotesize\ttfamily void i\+\_\+changing\+\_\+cols\+\_\+off (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+\Hypertarget{_transition__matrix__setup___thermalization_8cpp_a77f17528ec966d7da4530712acaaceac}\label{_transition__matrix__setup___thermalization_8cpp_a77f17528ec966d7da4530712acaaceac} 
+\index{Transition\_matrix\_setup\_Thermalization.cpp@{Transition\_matrix\_setup\_Thermalization.cpp}!l\_changing\_cols\_off@{l\_changing\_cols\_off}}
+\index{l\_changing\_cols\_off@{l\_changing\_cols\_off}!Transition\_matrix\_setup\_Thermalization.cpp@{Transition\_matrix\_setup\_Thermalization.cpp}}
+\doxysubsubsection{\texorpdfstring{l\_changing\_cols\_off()}{l\_changing\_cols\_off()}}
+{\footnotesize\ttfamily void l\+\_\+changing\+\_\+cols\+\_\+off (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+\Hypertarget{_transition__matrix__setup___thermalization_8cpp_af9eca3c42fbec2d3dbd2f5b419039124}\label{_transition__matrix__setup___thermalization_8cpp_af9eca3c42fbec2d3dbd2f5b419039124} 
+\index{Transition\_matrix\_setup\_Thermalization.cpp@{Transition\_matrix\_setup\_Thermalization.cpp}!n\_changing\_cols\_off@{n\_changing\_cols\_off}}
+\index{n\_changing\_cols\_off@{n\_changing\_cols\_off}!Transition\_matrix\_setup\_Thermalization.cpp@{Transition\_matrix\_setup\_Thermalization.cpp}}
+\doxysubsubsection{\texorpdfstring{n\_changing\_cols\_off()}{n\_changing\_cols\_off()}}
+{\footnotesize\ttfamily void n\+\_\+changing\+\_\+cols\+\_\+off (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+\Hypertarget{_transition__matrix__setup___thermalization_8cpp_af64740d04d228596f92b7673b2b3c022}\label{_transition__matrix__setup___thermalization_8cpp_af64740d04d228596f92b7673b2b3c022} 
+\index{Transition\_matrix\_setup\_Thermalization.cpp@{Transition\_matrix\_setup\_Thermalization.cpp}!one\_minus\_exp\_mx\_T\_Mat@{one\_minus\_exp\_mx\_T\_Mat}}
+\index{one\_minus\_exp\_mx\_T\_Mat@{one\_minus\_exp\_mx\_T\_Mat}!Transition\_matrix\_setup\_Thermalization.cpp@{Transition\_matrix\_setup\_Thermalization.cpp}}
+\doxysubsubsection{\texorpdfstring{one\_minus\_exp\_mx\_T\_Mat()}{one\_minus\_exp\_mx\_T\_Mat()}}
+{\footnotesize\ttfamily double one\+\_\+minus\+\_\+exp\+\_\+mx\+\_\+\+T\+\_\+\+Mat (\begin{DoxyParamCaption}\item[{double}]{x }\end{DoxyParamCaption})}
+
+\Hypertarget{_transition__matrix__setup___thermalization_8cpp_a44d12481c3f9d1d1b4a179a415d5197e}\label{_transition__matrix__setup___thermalization_8cpp_a44d12481c3f9d1d1b4a179a415d5197e} 
+\index{Transition\_matrix\_setup\_Thermalization.cpp@{Transition\_matrix\_setup\_Thermalization.cpp}!Set\_i\_changing\_cols@{Set\_i\_changing\_cols}}
+\index{Set\_i\_changing\_cols@{Set\_i\_changing\_cols}!Transition\_matrix\_setup\_Thermalization.cpp@{Transition\_matrix\_setup\_Thermalization.cpp}}
+\doxysubsubsection{\texorpdfstring{Set\_i\_changing\_cols()}{Set\_i\_changing\_cols()}}
+{\footnotesize\ttfamily void Set\+\_\+i\+\_\+changing\+\_\+cols (\begin{DoxyParamCaption}\item[{double}]{fac }\end{DoxyParamCaption})}
+
+\Hypertarget{_transition__matrix__setup___thermalization_8cpp_a9d73e4e9bab743ddeea503fed331a82a}\label{_transition__matrix__setup___thermalization_8cpp_a9d73e4e9bab743ddeea503fed331a82a} 
+\index{Transition\_matrix\_setup\_Thermalization.cpp@{Transition\_matrix\_setup\_Thermalization.cpp}!Set\_l\_changing\_cols@{Set\_l\_changing\_cols}}
+\index{Set\_l\_changing\_cols@{Set\_l\_changing\_cols}!Transition\_matrix\_setup\_Thermalization.cpp@{Transition\_matrix\_setup\_Thermalization.cpp}}
+\doxysubsubsection{\texorpdfstring{Set\_l\_changing\_cols()}{Set\_l\_changing\_cols()}}
+{\footnotesize\ttfamily void Set\+\_\+l\+\_\+changing\+\_\+cols (\begin{DoxyParamCaption}\item[{double}]{fac }\end{DoxyParamCaption})}
+
+\Hypertarget{_transition__matrix__setup___thermalization_8cpp_a733bf8d800bd11b02f91f369e8ee4314}\label{_transition__matrix__setup___thermalization_8cpp_a733bf8d800bd11b02f91f369e8ee4314} 
+\index{Transition\_matrix\_setup\_Thermalization.cpp@{Transition\_matrix\_setup\_Thermalization.cpp}!Set\_n\_changing\_cols@{Set\_n\_changing\_cols}}
+\index{Set\_n\_changing\_cols@{Set\_n\_changing\_cols}!Transition\_matrix\_setup\_Thermalization.cpp@{Transition\_matrix\_setup\_Thermalization.cpp}}
+\doxysubsubsection{\texorpdfstring{Set\_n\_changing\_cols()}{Set\_n\_changing\_cols()}}
+{\footnotesize\ttfamily void Set\+\_\+n\+\_\+changing\+\_\+cols (\begin{DoxyParamCaption}\item[{double}]{fac }\end{DoxyParamCaption})}
+
+\Hypertarget{_transition__matrix__setup___thermalization_8cpp_a932832ed5afeb2a9deacce8936d1f7f0}\label{_transition__matrix__setup___thermalization_8cpp_a932832ed5afeb2a9deacce8936d1f7f0} 
+\index{Transition\_matrix\_setup\_Thermalization.cpp@{Transition\_matrix\_setup\_Thermalization.cpp}!TM\_Pesc\_Lyc@{TM\_Pesc\_Lyc}}
+\index{TM\_Pesc\_Lyc@{TM\_Pesc\_Lyc}!Transition\_matrix\_setup\_Thermalization.cpp@{Transition\_matrix\_setup\_Thermalization.cpp}}
+\doxysubsubsection{\texorpdfstring{TM\_Pesc\_Lyc()}{TM\_Pesc\_Lyc()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily double TM\+\_\+\+Pesc\+\_\+\+Lyc (\begin{DoxyParamCaption}\item[{double}]{Hz,  }\item[{double}]{N1s,  }\item[{double}]{Te,  }\item[{\mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&}]{HIA }\end{DoxyParamCaption})}
+
+\Hypertarget{_transition__matrix__setup___thermalization_8cpp_abae5e344c0e2a9af591b4b38429c9967}\label{_transition__matrix__setup___thermalization_8cpp_abae5e344c0e2a9af591b4b38429c9967} 
+\index{Transition\_matrix\_setup\_Thermalization.cpp@{Transition\_matrix\_setup\_Thermalization.cpp}!TM\_Pesc\_Lyc@{TM\_Pesc\_Lyc}}
+\index{TM\_Pesc\_Lyc@{TM\_Pesc\_Lyc}!Transition\_matrix\_setup\_Thermalization.cpp@{Transition\_matrix\_setup\_Thermalization.cpp}}
+\doxysubsubsection{\texorpdfstring{TM\_Pesc\_Lyc()}{TM\_Pesc\_Lyc()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily double TM\+\_\+\+Pesc\+\_\+\+Lyc (\begin{DoxyParamCaption}\item[{double}]{tauC }\end{DoxyParamCaption})}
+
+\Hypertarget{_transition__matrix__setup___thermalization_8cpp_ada8f53824190fb08d7bc50bec26df70d}\label{_transition__matrix__setup___thermalization_8cpp_ada8f53824190fb08d7bc50bec26df70d} 
+\index{Transition\_matrix\_setup\_Thermalization.cpp@{Transition\_matrix\_setup\_Thermalization.cpp}!TM\_Pesc\_Lyn@{TM\_Pesc\_Lyn}}
+\index{TM\_Pesc\_Lyn@{TM\_Pesc\_Lyn}!Transition\_matrix\_setup\_Thermalization.cpp@{Transition\_matrix\_setup\_Thermalization.cpp}}
+\doxysubsubsection{\texorpdfstring{TM\_Pesc\_Lyn()}{TM\_Pesc\_Lyn()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily double TM\+\_\+\+Pesc\+\_\+\+Lyn (\begin{DoxyParamCaption}\item[{double}]{tauS }\end{DoxyParamCaption})}
+
+\Hypertarget{_transition__matrix__setup___thermalization_8cpp_a42aa720453f6d45ef422534892094821}\label{_transition__matrix__setup___thermalization_8cpp_a42aa720453f6d45ef422534892094821} 
+\index{Transition\_matrix\_setup\_Thermalization.cpp@{Transition\_matrix\_setup\_Thermalization.cpp}!TM\_Pesc\_Lyn@{TM\_Pesc\_Lyn}}
+\index{TM\_Pesc\_Lyn@{TM\_Pesc\_Lyn}!Transition\_matrix\_setup\_Thermalization.cpp@{Transition\_matrix\_setup\_Thermalization.cpp}}
+\doxysubsubsection{\texorpdfstring{TM\_Pesc\_Lyn()}{TM\_Pesc\_Lyn()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily double TM\+\_\+\+Pesc\+\_\+\+Lyn (\begin{DoxyParamCaption}\item[{int}]{n,  }\item[{double}]{Hz,  }\item[{double}]{N1s,  }\item[{\mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&}]{HIA }\end{DoxyParamCaption})}
+
+\Hypertarget{_transition__matrix__setup___thermalization_8cpp_aabacb6b51ca6cf9cbd862e284506bfe3}\label{_transition__matrix__setup___thermalization_8cpp_aabacb6b51ca6cf9cbd862e284506bfe3} 
+\index{Transition\_matrix\_setup\_Thermalization.cpp@{Transition\_matrix\_setup\_Thermalization.cpp}!TM\_tau\_Lyc@{TM\_tau\_Lyc}}
+\index{TM\_tau\_Lyc@{TM\_tau\_Lyc}!Transition\_matrix\_setup\_Thermalization.cpp@{Transition\_matrix\_setup\_Thermalization.cpp}}
+\doxysubsubsection{\texorpdfstring{TM\_tau\_Lyc()}{TM\_tau\_Lyc()}}
+{\footnotesize\ttfamily double TM\+\_\+tau\+\_\+\+Lyc (\begin{DoxyParamCaption}\item[{double}]{Hz,  }\item[{double}]{N1s,  }\item[{double}]{Te,  }\item[{\mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&}]{HIA }\end{DoxyParamCaption})}
+
+\Hypertarget{_transition__matrix__setup___thermalization_8cpp_ac74c4ca4dfc40aff583061da803bc84a}\label{_transition__matrix__setup___thermalization_8cpp_ac74c4ca4dfc40aff583061da803bc84a} 
+\index{Transition\_matrix\_setup\_Thermalization.cpp@{Transition\_matrix\_setup\_Thermalization.cpp}!TM\_tau\_Lyn@{TM\_tau\_Lyn}}
+\index{TM\_tau\_Lyn@{TM\_tau\_Lyn}!Transition\_matrix\_setup\_Thermalization.cpp@{Transition\_matrix\_setup\_Thermalization.cpp}}
+\doxysubsubsection{\texorpdfstring{TM\_tau\_Lyn()}{TM\_tau\_Lyn()}}
+{\footnotesize\ttfamily double TM\+\_\+tau\+\_\+\+Lyn (\begin{DoxyParamCaption}\item[{int}]{n,  }\item[{double}]{Hz,  }\item[{double}]{N1s,  }\item[{\mbox{\hyperlink{class_gas__of___atoms}{Gas\+\_\+of\+\_\+\+Atoms}} \&}]{HIA }\end{DoxyParamCaption})}
+
+
+
+\doxysubsection{Variable Documentation}
+\Hypertarget{_transition__matrix__setup___thermalization_8cpp_a0b1f7e95dd3e2b14114c21c417a8e3a1}\label{_transition__matrix__setup___thermalization_8cpp_a0b1f7e95dd3e2b14114c21c417a8e3a1} 
+\index{Transition\_matrix\_setup\_Thermalization.cpp@{Transition\_matrix\_setup\_Thermalization.cpp}!add\_A2gamma@{add\_A2gamma}}
+\index{add\_A2gamma@{add\_A2gamma}!Transition\_matrix\_setup\_Thermalization.cpp@{Transition\_matrix\_setup\_Thermalization.cpp}}
+\doxysubsubsection{\texorpdfstring{add\_A2gamma}{add\_A2gamma}}
+{\footnotesize\ttfamily bool add\+\_\+\+A2gamma =1}
+
+\Hypertarget{_transition__matrix__setup___thermalization_8cpp_a71316405a60f3b1a5f511b6b556a7aa3}\label{_transition__matrix__setup___thermalization_8cpp_a71316405a60f3b1a5f511b6b556a7aa3} 
+\index{Transition\_matrix\_setup\_Thermalization.cpp@{Transition\_matrix\_setup\_Thermalization.cpp}!add\_collisions\_i@{add\_collisions\_i}}
+\index{add\_collisions\_i@{add\_collisions\_i}!Transition\_matrix\_setup\_Thermalization.cpp@{Transition\_matrix\_setup\_Thermalization.cpp}}
+\doxysubsubsection{\texorpdfstring{add\_collisions\_i}{add\_collisions\_i}}
+{\footnotesize\ttfamily bool add\+\_\+collisions\+\_\+i =0}
+
+\Hypertarget{_transition__matrix__setup___thermalization_8cpp_ad3368c6e20b1bd0c6d1ee4b25445fad6}\label{_transition__matrix__setup___thermalization_8cpp_ad3368c6e20b1bd0c6d1ee4b25445fad6} 
+\index{Transition\_matrix\_setup\_Thermalization.cpp@{Transition\_matrix\_setup\_Thermalization.cpp}!add\_collisions\_l@{add\_collisions\_l}}
+\index{add\_collisions\_l@{add\_collisions\_l}!Transition\_matrix\_setup\_Thermalization.cpp@{Transition\_matrix\_setup\_Thermalization.cpp}}
+\doxysubsubsection{\texorpdfstring{add\_collisions\_l}{add\_collisions\_l}}
+{\footnotesize\ttfamily bool add\+\_\+collisions\+\_\+l =0}
+
+\Hypertarget{_transition__matrix__setup___thermalization_8cpp_a7245c1a123b0027ba76acf539ea7ff4f}\label{_transition__matrix__setup___thermalization_8cpp_a7245c1a123b0027ba76acf539ea7ff4f} 
+\index{Transition\_matrix\_setup\_Thermalization.cpp@{Transition\_matrix\_setup\_Thermalization.cpp}!add\_collisions\_n@{add\_collisions\_n}}
+\index{add\_collisions\_n@{add\_collisions\_n}!Transition\_matrix\_setup\_Thermalization.cpp@{Transition\_matrix\_setup\_Thermalization.cpp}}
+\doxysubsubsection{\texorpdfstring{add\_collisions\_n}{add\_collisions\_n}}
+{\footnotesize\ttfamily bool add\+\_\+collisions\+\_\+n =0}
+
+\Hypertarget{_transition__matrix__setup___thermalization_8cpp_a73c62f535b2a672afcdcecde71fc0a49}\label{_transition__matrix__setup___thermalization_8cpp_a73c62f535b2a672afcdcecde71fc0a49} 
+\index{Transition\_matrix\_setup\_Thermalization.cpp@{Transition\_matrix\_setup\_Thermalization.cpp}!fac\_i@{fac\_i}}
+\index{fac\_i@{fac\_i}!Transition\_matrix\_setup\_Thermalization.cpp@{Transition\_matrix\_setup\_Thermalization.cpp}}
+\doxysubsubsection{\texorpdfstring{fac\_i}{fac\_i}}
+{\footnotesize\ttfamily double fac\+\_\+i =1.\+0}
+
+\Hypertarget{_transition__matrix__setup___thermalization_8cpp_a04dd99c2acb7222d94794e9d447bb90d}\label{_transition__matrix__setup___thermalization_8cpp_a04dd99c2acb7222d94794e9d447bb90d} 
+\index{Transition\_matrix\_setup\_Thermalization.cpp@{Transition\_matrix\_setup\_Thermalization.cpp}!fac\_l@{fac\_l}}
+\index{fac\_l@{fac\_l}!Transition\_matrix\_setup\_Thermalization.cpp@{Transition\_matrix\_setup\_Thermalization.cpp}}
+\doxysubsubsection{\texorpdfstring{fac\_l}{fac\_l}}
+{\footnotesize\ttfamily double fac\+\_\+l =1.\+0}
+
+\Hypertarget{_transition__matrix__setup___thermalization_8cpp_ae0ba8bea0d5e9c0606b2f89c487ba553}\label{_transition__matrix__setup___thermalization_8cpp_ae0ba8bea0d5e9c0606b2f89c487ba553} 
+\index{Transition\_matrix\_setup\_Thermalization.cpp@{Transition\_matrix\_setup\_Thermalization.cpp}!fac\_n@{fac\_n}}
+\index{fac\_n@{fac\_n}!Transition\_matrix\_setup\_Thermalization.cpp@{Transition\_matrix\_setup\_Thermalization.cpp}}
+\doxysubsubsection{\texorpdfstring{fac\_n}{fac\_n}}
+{\footnotesize\ttfamily double fac\+\_\+n =1.\+0}
+
+\Hypertarget{_transition__matrix__setup___thermalization_8cpp_a7d7ce0c5060e859e95568bc949d51c89}\label{_transition__matrix__setup___thermalization_8cpp_a7d7ce0c5060e859e95568bc949d51c89} 
+\index{Transition\_matrix\_setup\_Thermalization.cpp@{Transition\_matrix\_setup\_Thermalization.cpp}!Lyn\_max\_level@{Lyn\_max\_level}}
+\index{Lyn\_max\_level@{Lyn\_max\_level}!Transition\_matrix\_setup\_Thermalization.cpp@{Transition\_matrix\_setup\_Thermalization.cpp}}
+\doxysubsubsection{\texorpdfstring{Lyn\_max\_level}{Lyn\_max\_level}}
+{\footnotesize\ttfamily int Lyn\+\_\+max\+\_\+level =10}
+

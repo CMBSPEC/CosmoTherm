@@ -1,0 +1,111 @@
+\doxysection{Thermalization\+\_\+\+Module/define\+\_\+\+PDE\+\_\+\+Plugins/define\+\_\+\+PDE\+\_\+cosmic\+\_\+strings.cpp File Reference}
+\hypertarget{define___p_d_e__cosmic__strings_8cpp}{}\label{define___p_d_e__cosmic__strings_8cpp}\index{Thermalization\_Module/define\_PDE\_Plugins/define\_PDE\_cosmic\_strings.cpp@{Thermalization\_Module/define\_PDE\_Plugins/define\_PDE\_cosmic\_strings.cpp}}
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+class \mbox{\hyperlink{class_c_s__spectral__functions}{CS\+\_\+spectral\+\_\+functions}}
+\item 
+class \mbox{\hyperlink{class_c_s__emission__spectra}{CS\+\_\+emission\+\_\+spectra}}
+\item 
+struct \mbox{\hyperlink{struct_c_s__integration__data}{CS\+\_\+integration\+\_\+data}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+double \mbox{\hyperlink{define___p_d_e__cosmic__strings_8cpp_a4c4fcbab944c7ebe06029e4be18e92b6}{d\+F\+\_\+r\+\_\+func}} (double logl, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{define___p_d_e__cosmic__strings_8cpp_a437b00d0fed8ff1cb3c105d156df7cd1}{Cosmic\+\_\+\+Strings\+\_\+xabs}} (double z)
+\item 
+double \mbox{\hyperlink{define___p_d_e__cosmic__strings_8cpp_a814da69f57fc4655604f7c6cbf0833d9}{d\+N\+\_\+cosmic\+\_\+string}} (double lomega, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{define___p_d_e__cosmic__strings_8cpp_a4b21cfb0f091a92ffb001332e5e50125}{compute\+\_\+\+DN\+\_\+\+N\+\_\+cosmic\+\_\+string}} (const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&V, double z, double \mbox{\hyperlink{main___source__term_8cpp_a30554afc6599846bcd01cbf986d0998a}{xmax}})
+\item 
+double \mbox{\hyperlink{define___p_d_e__cosmic__strings_8cpp_a3d3f6e1ae85ade7aefc01d153b6f1007}{drho\+\_\+cosmic\+\_\+string}} (double lomega, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{define___p_d_e__cosmic__strings_8cpp_a6bbf5ab839aeb11daf1c61fbe37aad68}{compute\+\_\+\+Drho\+\_\+rho\+\_\+cosmic\+\_\+string}} (const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&V, double z, double \mbox{\hyperlink{main___source__term_8cpp_ab5bbe897a0c25c58341c216a1b31fbbf}{xmin}}, double \mbox{\hyperlink{main___source__term_8cpp_a30554afc6599846bcd01cbf986d0998a}{xmax}})
+\item 
+void \mbox{\hyperlink{define___p_d_e__cosmic__strings_8cpp_a20a318b2988fb45ca22a514e684985df}{add\+\_\+photon\+\_\+injection\+\_\+cosmic\+\_\+string}} (double z, const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&V, vector$<$ double $>$ \&Di)
+\item 
+double \mbox{\hyperlink{define___p_d_e__cosmic__strings_8cpp_a83c8b1aeaa6b552c0335637fed653b05}{compute\+\_\+heating\+\_\+term\+\_\+cosmic\+\_\+string\+\_\+\+Drho\+\_\+rho\+\_\+g\+\_\+dt\+\_\+tot}} (double z, const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&V)
+\item 
+double \mbox{\hyperlink{define___p_d_e__cosmic__strings_8cpp_ad3074fed2afb789b5dcf0a69ff9cde7b}{compute\+\_\+heating\+\_\+term\+\_\+cosmic\+\_\+string\+\_\+\+Drho\+\_\+rho\+\_\+g\+\_\+dt}} (double z, const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&V)
+\item 
+double \mbox{\hyperlink{define___p_d_e__cosmic__strings_8cpp_a42827bc4fa639d4683d283ee193a6c7b}{compute\+\_\+heating\+\_\+term\+\_\+cosmic\+\_\+string\+\_\+\+Drho\+\_\+rho\+\_\+g\+\_\+dz\+\_\+high}} (double z, const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&V)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\hyperlink{class_c_s__emission__spectra}{CS\+\_\+emission\+\_\+spectra}} \mbox{\hyperlink{define___p_d_e__cosmic__strings_8cpp_af86a6b6f3fc974e67b3a71043e3f1912}{CS\+\_\+dndt}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{define___p_d_e__cosmic__strings_8cpp_a20a318b2988fb45ca22a514e684985df}\label{define___p_d_e__cosmic__strings_8cpp_a20a318b2988fb45ca22a514e684985df} 
+\index{define\_PDE\_cosmic\_strings.cpp@{define\_PDE\_cosmic\_strings.cpp}!add\_photon\_injection\_cosmic\_string@{add\_photon\_injection\_cosmic\_string}}
+\index{add\_photon\_injection\_cosmic\_string@{add\_photon\_injection\_cosmic\_string}!define\_PDE\_cosmic\_strings.cpp@{define\_PDE\_cosmic\_strings.cpp}}
+\doxysubsubsection{\texorpdfstring{add\_photon\_injection\_cosmic\_string()}{add\_photon\_injection\_cosmic\_string()}}
+{\footnotesize\ttfamily void add\+\_\+photon\+\_\+injection\+\_\+cosmic\+\_\+string (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{V,  }\item[{vector$<$ double $>$ \&}]{Di }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e__cosmic__strings_8cpp_a4b21cfb0f091a92ffb001332e5e50125}\label{define___p_d_e__cosmic__strings_8cpp_a4b21cfb0f091a92ffb001332e5e50125} 
+\index{define\_PDE\_cosmic\_strings.cpp@{define\_PDE\_cosmic\_strings.cpp}!compute\_DN\_N\_cosmic\_string@{compute\_DN\_N\_cosmic\_string}}
+\index{compute\_DN\_N\_cosmic\_string@{compute\_DN\_N\_cosmic\_string}!define\_PDE\_cosmic\_strings.cpp@{define\_PDE\_cosmic\_strings.cpp}}
+\doxysubsubsection{\texorpdfstring{compute\_DN\_N\_cosmic\_string()}{compute\_DN\_N\_cosmic\_string()}}
+{\footnotesize\ttfamily double compute\+\_\+\+DN\+\_\+\+N\+\_\+cosmic\+\_\+string (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{V,  }\item[{double}]{z,  }\item[{double}]{xmax }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e__cosmic__strings_8cpp_a6bbf5ab839aeb11daf1c61fbe37aad68}\label{define___p_d_e__cosmic__strings_8cpp_a6bbf5ab839aeb11daf1c61fbe37aad68} 
+\index{define\_PDE\_cosmic\_strings.cpp@{define\_PDE\_cosmic\_strings.cpp}!compute\_Drho\_rho\_cosmic\_string@{compute\_Drho\_rho\_cosmic\_string}}
+\index{compute\_Drho\_rho\_cosmic\_string@{compute\_Drho\_rho\_cosmic\_string}!define\_PDE\_cosmic\_strings.cpp@{define\_PDE\_cosmic\_strings.cpp}}
+\doxysubsubsection{\texorpdfstring{compute\_Drho\_rho\_cosmic\_string()}{compute\_Drho\_rho\_cosmic\_string()}}
+{\footnotesize\ttfamily double compute\+\_\+\+Drho\+\_\+rho\+\_\+cosmic\+\_\+string (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{V,  }\item[{double}]{z,  }\item[{double}]{xmin,  }\item[{double}]{xmax }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e__cosmic__strings_8cpp_ad3074fed2afb789b5dcf0a69ff9cde7b}\label{define___p_d_e__cosmic__strings_8cpp_ad3074fed2afb789b5dcf0a69ff9cde7b} 
+\index{define\_PDE\_cosmic\_strings.cpp@{define\_PDE\_cosmic\_strings.cpp}!compute\_heating\_term\_cosmic\_string\_Drho\_rho\_g\_dt@{compute\_heating\_term\_cosmic\_string\_Drho\_rho\_g\_dt}}
+\index{compute\_heating\_term\_cosmic\_string\_Drho\_rho\_g\_dt@{compute\_heating\_term\_cosmic\_string\_Drho\_rho\_g\_dt}!define\_PDE\_cosmic\_strings.cpp@{define\_PDE\_cosmic\_strings.cpp}}
+\doxysubsubsection{\texorpdfstring{compute\_heating\_term\_cosmic\_string\_Drho\_rho\_g\_dt()}{compute\_heating\_term\_cosmic\_string\_Drho\_rho\_g\_dt()}}
+{\footnotesize\ttfamily double compute\+\_\+heating\+\_\+term\+\_\+cosmic\+\_\+string\+\_\+\+Drho\+\_\+rho\+\_\+g\+\_\+dt (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{V }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e__cosmic__strings_8cpp_a83c8b1aeaa6b552c0335637fed653b05}\label{define___p_d_e__cosmic__strings_8cpp_a83c8b1aeaa6b552c0335637fed653b05} 
+\index{define\_PDE\_cosmic\_strings.cpp@{define\_PDE\_cosmic\_strings.cpp}!compute\_heating\_term\_cosmic\_string\_Drho\_rho\_g\_dt\_tot@{compute\_heating\_term\_cosmic\_string\_Drho\_rho\_g\_dt\_tot}}
+\index{compute\_heating\_term\_cosmic\_string\_Drho\_rho\_g\_dt\_tot@{compute\_heating\_term\_cosmic\_string\_Drho\_rho\_g\_dt\_tot}!define\_PDE\_cosmic\_strings.cpp@{define\_PDE\_cosmic\_strings.cpp}}
+\doxysubsubsection{\texorpdfstring{compute\_heating\_term\_cosmic\_string\_Drho\_rho\_g\_dt\_tot()}{compute\_heating\_term\_cosmic\_string\_Drho\_rho\_g\_dt\_tot()}}
+{\footnotesize\ttfamily double compute\+\_\+heating\+\_\+term\+\_\+cosmic\+\_\+string\+\_\+\+Drho\+\_\+rho\+\_\+g\+\_\+dt\+\_\+tot (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{V }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e__cosmic__strings_8cpp_a42827bc4fa639d4683d283ee193a6c7b}\label{define___p_d_e__cosmic__strings_8cpp_a42827bc4fa639d4683d283ee193a6c7b} 
+\index{define\_PDE\_cosmic\_strings.cpp@{define\_PDE\_cosmic\_strings.cpp}!compute\_heating\_term\_cosmic\_string\_Drho\_rho\_g\_dz\_high@{compute\_heating\_term\_cosmic\_string\_Drho\_rho\_g\_dz\_high}}
+\index{compute\_heating\_term\_cosmic\_string\_Drho\_rho\_g\_dz\_high@{compute\_heating\_term\_cosmic\_string\_Drho\_rho\_g\_dz\_high}!define\_PDE\_cosmic\_strings.cpp@{define\_PDE\_cosmic\_strings.cpp}}
+\doxysubsubsection{\texorpdfstring{compute\_heating\_term\_cosmic\_string\_Drho\_rho\_g\_dz\_high()}{compute\_heating\_term\_cosmic\_string\_Drho\_rho\_g\_dz\_high()}}
+{\footnotesize\ttfamily double compute\+\_\+heating\+\_\+term\+\_\+cosmic\+\_\+string\+\_\+\+Drho\+\_\+rho\+\_\+g\+\_\+dz\+\_\+high (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{const \mbox{\hyperlink{structvars___p_d_e__def}{vars\+\_\+\+PDE\+\_\+def}} \&}]{V }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e__cosmic__strings_8cpp_a437b00d0fed8ff1cb3c105d156df7cd1}\label{define___p_d_e__cosmic__strings_8cpp_a437b00d0fed8ff1cb3c105d156df7cd1} 
+\index{define\_PDE\_cosmic\_strings.cpp@{define\_PDE\_cosmic\_strings.cpp}!Cosmic\_Strings\_xabs@{Cosmic\_Strings\_xabs}}
+\index{Cosmic\_Strings\_xabs@{Cosmic\_Strings\_xabs}!define\_PDE\_cosmic\_strings.cpp@{define\_PDE\_cosmic\_strings.cpp}}
+\doxysubsubsection{\texorpdfstring{Cosmic\_Strings\_xabs()}{Cosmic\_Strings\_xabs()}}
+{\footnotesize\ttfamily double Cosmic\+\_\+\+Strings\+\_\+xabs (\begin{DoxyParamCaption}\item[{double}]{z }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e__cosmic__strings_8cpp_a4c4fcbab944c7ebe06029e4be18e92b6}\label{define___p_d_e__cosmic__strings_8cpp_a4c4fcbab944c7ebe06029e4be18e92b6} 
+\index{define\_PDE\_cosmic\_strings.cpp@{define\_PDE\_cosmic\_strings.cpp}!dF\_r\_func@{dF\_r\_func}}
+\index{dF\_r\_func@{dF\_r\_func}!define\_PDE\_cosmic\_strings.cpp@{define\_PDE\_cosmic\_strings.cpp}}
+\doxysubsubsection{\texorpdfstring{dF\_r\_func()}{dF\_r\_func()}}
+{\footnotesize\ttfamily double d\+F\+\_\+r\+\_\+func (\begin{DoxyParamCaption}\item[{double}]{logl,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e__cosmic__strings_8cpp_a814da69f57fc4655604f7c6cbf0833d9}\label{define___p_d_e__cosmic__strings_8cpp_a814da69f57fc4655604f7c6cbf0833d9} 
+\index{define\_PDE\_cosmic\_strings.cpp@{define\_PDE\_cosmic\_strings.cpp}!dN\_cosmic\_string@{dN\_cosmic\_string}}
+\index{dN\_cosmic\_string@{dN\_cosmic\_string}!define\_PDE\_cosmic\_strings.cpp@{define\_PDE\_cosmic\_strings.cpp}}
+\doxysubsubsection{\texorpdfstring{dN\_cosmic\_string()}{dN\_cosmic\_string()}}
+{\footnotesize\ttfamily double d\+N\+\_\+cosmic\+\_\+string (\begin{DoxyParamCaption}\item[{double}]{lomega,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{define___p_d_e__cosmic__strings_8cpp_a3d3f6e1ae85ade7aefc01d153b6f1007}\label{define___p_d_e__cosmic__strings_8cpp_a3d3f6e1ae85ade7aefc01d153b6f1007} 
+\index{define\_PDE\_cosmic\_strings.cpp@{define\_PDE\_cosmic\_strings.cpp}!drho\_cosmic\_string@{drho\_cosmic\_string}}
+\index{drho\_cosmic\_string@{drho\_cosmic\_string}!define\_PDE\_cosmic\_strings.cpp@{define\_PDE\_cosmic\_strings.cpp}}
+\doxysubsubsection{\texorpdfstring{drho\_cosmic\_string()}{drho\_cosmic\_string()}}
+{\footnotesize\ttfamily double drho\+\_\+cosmic\+\_\+string (\begin{DoxyParamCaption}\item[{double}]{lomega,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+
+
+\doxysubsection{Variable Documentation}
+\Hypertarget{define___p_d_e__cosmic__strings_8cpp_af86a6b6f3fc974e67b3a71043e3f1912}\label{define___p_d_e__cosmic__strings_8cpp_af86a6b6f3fc974e67b3a71043e3f1912} 
+\index{define\_PDE\_cosmic\_strings.cpp@{define\_PDE\_cosmic\_strings.cpp}!CS\_dndt@{CS\_dndt}}
+\index{CS\_dndt@{CS\_dndt}!define\_PDE\_cosmic\_strings.cpp@{define\_PDE\_cosmic\_strings.cpp}}
+\doxysubsubsection{\texorpdfstring{CS\_dndt}{CS\_dndt}}
+{\footnotesize\ttfamily \mbox{\hyperlink{class_c_s__emission__spectra}{CS\+\_\+emission\+\_\+spectra}} CS\+\_\+dndt}
+

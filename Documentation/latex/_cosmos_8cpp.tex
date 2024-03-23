@@ -1,0 +1,434 @@
+\doxysection{Tools/\+Cosmology/\+Cosmos.cpp File Reference}
+\hypertarget{_cosmos_8cpp}{}\label{_cosmos_8cpp}\index{Tools/Cosmology/Cosmos.cpp@{Tools/Cosmology/Cosmos.cpp}}
+{\ttfamily \#include $<$iostream$>$}\newline
+{\ttfamily \#include $<$iomanip$>$}\newline
+{\ttfamily \#include $<$string$>$}\newline
+{\ttfamily \#include $<$fstream$>$}\newline
+{\ttfamily \#include $<$cmath$>$}\newline
+{\ttfamily \#include $<$stdlib.\+h$>$}\newline
+{\ttfamily \#include "{}Cosmos.\+h"{}}\newline
+{\ttfamily \#include "{}Recfast++.\+h"{}}\newline
+{\ttfamily \#include "{}cosmology.\+Recfast.\+h"{}}\newline
+{\ttfamily \#include "{}physical\+\_\+consts.\+h"{}}\newline
+{\ttfamily \#include "{}routines.\+h"{}}\newline
+{\ttfamily \#include "{}Integration\+\_\+routines.\+h"{}}\newline
+{\ttfamily \#include "{}Photoionization\+\_\+cross\+\_\+section.\+h"{}}\newline
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+struct \mbox{\hyperlink{struct_search___data__time__to__z}{Search\+\_\+\+Data\+\_\+time\+\_\+to\+\_\+z}}
+\item 
+struct \mbox{\hyperlink{struct_integral___info}{Integral\+\_\+\+Info}}
+\item 
+struct \mbox{\hyperlink{struct_search___data}{Search\+\_\+\+Data}}
+\item 
+struct \mbox{\hyperlink{struct_data__for___integral}{Data\+\_\+for\+\_\+\+Integral}}
+\item 
+struct \mbox{\hyperlink{struct_data__for___integral___k_n}{Data\+\_\+for\+\_\+\+Integral\+\_\+\+KN}}
+\item 
+struct \mbox{\hyperlink{struct_gamma__int___data}{Gamma\+\_\+int\+\_\+\+Data}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+double \mbox{\hyperlink{_cosmos_8cpp_afb6fb3599771410dc0bbcfd5e1def6c4}{Hfunction}} (double z)
+\item 
+double \mbox{\hyperlink{_cosmos_8cpp_a36be3189bcae21251627c446ee70c790}{dtdz\+\_\+\+GSL}} (double logz, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{_cosmos_8cpp_a5215eaba3334c1c2c3e2086f831705d1}{func\+\_\+compute\+\_\+time2z}} (double \texorpdfstring{$\ast$}{*}l1z, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{_cosmos_8cpp_a14a7c2dc19046f84c9f50c12527a578a}{d\+E\+\_\+\+GSL}} (double logz, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{_cosmos_8cpp_a07ebba91dea59b6ddf5528412298120e}{dr\+\_\+s\+\_\+\+GSL}} (double logz, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{_cosmos_8cpp_af88f86e8eb69a441ec5ef9e0f9b45044}{dk\+\_\+\+D\+\_\+\+GSL}} (double logz, \mbox{\hyperlink{class_cosmos}{Cosmos}} \texorpdfstring{$\ast$}{*}c, double eff\+\_\+fact\+\_\+pol)
+\item 
+double \mbox{\hyperlink{_cosmos_8cpp_ac6b535a3e151acaf18efc175e1fbf813}{dk\+\_\+\+D\+\_\+\+GSL}} (double logz, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{_cosmos_8cpp_a491703dbffb4f9cfd0247af27df8160d}{dk\+\_\+\+D\+\_\+nopol\+\_\+\+GSL}} (double logz, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{_cosmos_8cpp_a8420b744c1d7b4a928925cab0b42c59b}{dk\+\_\+lambda\+\_\+\+GSL}} (double logz, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{_cosmos_8cpp_a7b316d5e91456be7a715449646a1ae8d}{dy\+\_\+gamma\+\_\+\+GSL}} (double logz, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{_cosmos_8cpp_a4720894744a71008d6b86ef824008f99}{dy\+\_\+elect\+\_\+\+GSL}} (double logz, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{_cosmos_8cpp_aa977999253cdb70ace2d2200ad5d553b}{func\+\_\+compute\+\_\+y}} (double \texorpdfstring{$\ast$}{*}lz, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{_cosmos_8cpp_abfc06da13c69775a60938eefb3016d73}{dtau\+\_\+ff\+\_\+\+GSL}} (double logz, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{_cosmos_8cpp_a36415172ca563e14eebb8ea699e07df5}{dtau\+\_\+ff\+\_\+\+GSL\+\_\+e}} (double logz, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{_cosmos_8cpp_a8bbb6884f687f53317d3abdd67bf149b}{N1s\+HI\+\_\+\+Lyc}} (double z, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm)
+\item 
+double \mbox{\hyperlink{_cosmos_8cpp_a08a77b9ddc55ba5ed6840fe2ff82a569}{N1s\+He\+I\+\_\+\+Lyc}} (double z, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm)
+\item 
+double \mbox{\hyperlink{_cosmos_8cpp_a22fb75595777314af3a15bcd057b7f76}{N1s\+He\+II\+\_\+\+Lyc}} (double z, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm)
+\item 
+double \mbox{\hyperlink{_cosmos_8cpp_ad5d9e55d58598cee76bd0ac80b377c27}{sigma\+\_\+\+Lyc\+\_\+\+HI}} (double nu)
+\item 
+double \mbox{\hyperlink{_cosmos_8cpp_a1695a6928512a2dbeaae98757bc66f17}{nu\+\_\+ion\+\_\+\+Lyc\+\_\+\+HI}} ()
+\item 
+double \mbox{\hyperlink{_cosmos_8cpp_a361a218ece6575a6317ddc3d02f69485}{sigma\+\_\+\+Lyc\+\_\+\+HeI}} (double nu)
+\item 
+double \mbox{\hyperlink{_cosmos_8cpp_a2a1efc9ba4d7dc3d2845d27a1aaea0d7}{nu\+\_\+ion\+\_\+\+Lyc\+\_\+\+HeI}} ()
+\item 
+double \mbox{\hyperlink{_cosmos_8cpp_a8711a976bb5394d1761c15815f28bcba}{sigma\+\_\+\+Lyc\+\_\+\+He\+II}} (double nu)
+\item 
+double \mbox{\hyperlink{_cosmos_8cpp_a722ba785e8283a261a73664f5e2b65b8}{nu\+\_\+ion\+\_\+\+Lyc\+\_\+\+He\+II}} ()
+\item 
+double \mbox{\hyperlink{_cosmos_8cpp_a0c615f37df97f94d27b7127bbdad3cc3}{Integrand\+\_\+tau\+\_\+\+Lyc}} (double lgzt, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{_cosmos_8cpp_a2e34d8097b68fcdb43929bfe928571aa}{tau\+\_\+\+Lyc\+\_\+func}} (double x, double z, double zs, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, double(\texorpdfstring{$\ast$}{*}sigma)(double nu), double(\texorpdfstring{$\ast$}{*}nu\+\_\+ion)(), double(\texorpdfstring{$\ast$}{*}Ni)(double z, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm))
+\item 
+double \mbox{\hyperlink{_cosmos_8cpp_a8dd55d1d7515cfa0fc677b70d40e1ffb}{sigma\+\_\+\+KN\+\_\+sigT}} (double Omega)
+\item 
+double \mbox{\hyperlink{_cosmos_8cpp_ad16e96ca6c027bdd79da47a6016b4f7c}{dtau\+KN\+\_\+dz\+\_\+\+GSL}} (double logz, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{_cosmos_8cpp_a80df4ff573af04bcdb4e3127d6dedfe0}{dtau\+KN\+\_\+all\+\_\+dz\+\_\+\+GSL}} (double logz, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{_cosmos_8cpp_a0693faaba493eaf79f39745c5dd07989}{DE\+\_\+per\+\_\+scat\+\_\+\+KN}} (double Omega)
+\item 
+double \mbox{\hyperlink{_cosmos_8cpp_a0585877a835ba44acc2e58bc555ea30e}{func\+\_\+compute\+\_\+x\+\_\+abs}} (double \texorpdfstring{$\ast$}{*}lxabs, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{_cosmos_8cpp_a445560fb4cd9529e5baad0e3dd8b75db}{func\+\_\+compute\+\_\+z\+\_\+abs}} (double \texorpdfstring{$\ast$}{*}lzabs, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{_cosmos_8cpp_a661f5e72fd4706ae80cf0a5129d76cf6}{func\+\_\+compute\+\_\+x\+\_\+h\+\_\+low}} (double \texorpdfstring{$\ast$}{*}lxabs, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{_cosmos_8cpp_aecb123a048fb31ebb2ade7189142efa4}{func\+\_\+compute\+\_\+x\+\_\+h\+\_\+high}} (double \texorpdfstring{$\ast$}{*}lxi, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{_cosmos_8cpp_ad4099271a3fd4d298677f04117500057}{dtau\+\_\+dz\+\_\+\+GSL}} (double logz, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{_cosmos_8cpp_a23266fc608d576ba8795c0b33a2e5cc2}{dysc\+\_\+dz\+\_\+\+GSL}} (double logz, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{_cosmos_8cpp_afd58832e0cc5bbd22768223a5a0282aa}{d\+Drho\+\_\+rho\+\_\+dec\+\_\+int\+\_\+\+GSL}} (double log1z, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{_cosmos_8cpp_a65392d8094e395c064b070e4d3dc291b}{d\+Drho\+\_\+rho\+\_\+dec\+\_\+tot\+\_\+int\+\_\+\+GSL}} (double log1z, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{_cosmos_8cpp_a955f52097b21b4d224745f23dc3257af}{d\+E\+\_\+dt\+\_\+\+Compton}} (double Ekin\+\_\+eV, double z, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm)
+\item 
+double \mbox{\hyperlink{_cosmos_8cpp_a245c8d3cc2e4a4b8f12004476344aff7}{d\+E\+\_\+dt\+\_\+ee}} (double Ekin\+\_\+eV, double z, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm)
+\item 
+double \mbox{\hyperlink{_cosmos_8cpp_a6054f5162e24e7cfdbe266e1a8653ec0}{sig\+\_\+ci}} (double EkineV, double IH, double A, double B, double C, double D)
+\item 
+double \mbox{\hyperlink{_cosmos_8cpp_ae074c6ef40d129c45055f3a1c5a14515}{d\+E\+\_\+dt\+\_\+coll\+\_\+ion\+\_\+\+HI}} (double Ekin\+\_\+eV, double z, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm)
+\item 
+double \mbox{\hyperlink{_cosmos_8cpp_af9a094bfa72e26b5f70db503ba586f4a}{d\+E\+\_\+dt\+\_\+coll\+\_\+ion\+\_\+\+HeI}} (double Ekin\+\_\+eV, double z, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm)
+\item 
+double \mbox{\hyperlink{_cosmos_8cpp_ac9342462328ba040e3551353fbffb342}{d\+E\+\_\+dt\+\_\+coll\+\_\+ion\+\_\+\+He\+II}} (double Ekin\+\_\+eV, double z, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm)
+\item 
+double \mbox{\hyperlink{_cosmos_8cpp_a27206c39e58f5c71ea9b405c754ed799}{func\+\_\+compute\+\_\+loss\+\_\+\+Compton\+\_\+\+Coll\+\_\+ion}} (double \texorpdfstring{$\ast$}{*}lE, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{_cosmos_8cpp_a555627a77be1126ebef2ba601001f600}{func\+\_\+compute\+\_\+photon\+\_\+energy\+\_\+non\+\_\+thermal}} (double \texorpdfstring{$\ast$}{*}l\+Eg, void \texorpdfstring{$\ast$}{*}p)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\hyperlink{class_cosmos}{Cosmos}} \texorpdfstring{$\ast$}{*} \mbox{\hyperlink{_cosmos_8cpp_abbd5aea27b460a95f9072b6f8db3f14a}{GSL\+\_\+cosmosptr}} =NULL
+\item 
+const int \mbox{\hyperlink{_cosmos_8cpp_a5ba87acca3a7e0e59d4ed817caa3428b}{Cosmos\+\_\+mess\+\_\+flag}} =0
+\item 
+\mbox{\hyperlink{class_photoionization__cross__section___s_h}{Photoionization\+\_\+cross\+\_\+section\+\_\+\+SH}} \mbox{\hyperlink{_cosmos_8cpp_aaa0cb25eb7be3ada6302a22c2114b768}{Lyc\+HI}} (1, 0, 1, 1.\+0)
+\item 
+\mbox{\hyperlink{class_photoionization__cross__section___s_h}{Photoionization\+\_\+cross\+\_\+section\+\_\+\+SH}} \mbox{\hyperlink{_cosmos_8cpp_a723f0a39ce3fbe8ef44038f5cd64af25}{Lyc\+He\+II}} (1, 0, 2, \mbox{\hyperlink{physical__consts_8h_a2435754ab48b361dd08b80cfecd41c40}{const\+\_\+malpha\+\_\+mp}})
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{_cosmos_8cpp_afd58832e0cc5bbd22768223a5a0282aa}\label{_cosmos_8cpp_afd58832e0cc5bbd22768223a5a0282aa} 
+\index{Cosmos.cpp@{Cosmos.cpp}!dDrho\_rho\_dec\_int\_GSL@{dDrho\_rho\_dec\_int\_GSL}}
+\index{dDrho\_rho\_dec\_int\_GSL@{dDrho\_rho\_dec\_int\_GSL}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{dDrho\_rho\_dec\_int\_GSL()}{dDrho\_rho\_dec\_int\_GSL()}}
+{\footnotesize\ttfamily double d\+Drho\+\_\+rho\+\_\+dec\+\_\+int\+\_\+\+GSL (\begin{DoxyParamCaption}\item[{double}]{log1z,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{_cosmos_8cpp_a65392d8094e395c064b070e4d3dc291b}\label{_cosmos_8cpp_a65392d8094e395c064b070e4d3dc291b} 
+\index{Cosmos.cpp@{Cosmos.cpp}!dDrho\_rho\_dec\_tot\_int\_GSL@{dDrho\_rho\_dec\_tot\_int\_GSL}}
+\index{dDrho\_rho\_dec\_tot\_int\_GSL@{dDrho\_rho\_dec\_tot\_int\_GSL}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{dDrho\_rho\_dec\_tot\_int\_GSL()}{dDrho\_rho\_dec\_tot\_int\_GSL()}}
+{\footnotesize\ttfamily double d\+Drho\+\_\+rho\+\_\+dec\+\_\+tot\+\_\+int\+\_\+\+GSL (\begin{DoxyParamCaption}\item[{double}]{log1z,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{_cosmos_8cpp_af9a094bfa72e26b5f70db503ba586f4a}\label{_cosmos_8cpp_af9a094bfa72e26b5f70db503ba586f4a} 
+\index{Cosmos.cpp@{Cosmos.cpp}!dE\_dt\_coll\_ion\_HeI@{dE\_dt\_coll\_ion\_HeI}}
+\index{dE\_dt\_coll\_ion\_HeI@{dE\_dt\_coll\_ion\_HeI}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{dE\_dt\_coll\_ion\_HeI()}{dE\_dt\_coll\_ion\_HeI()}}
+{\footnotesize\ttfamily double d\+E\+\_\+dt\+\_\+coll\+\_\+ion\+\_\+\+HeI (\begin{DoxyParamCaption}\item[{double}]{Ekin\+\_\+eV,  }\item[{double}]{z,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm }\end{DoxyParamCaption})}
+
+\Hypertarget{_cosmos_8cpp_ac9342462328ba040e3551353fbffb342}\label{_cosmos_8cpp_ac9342462328ba040e3551353fbffb342} 
+\index{Cosmos.cpp@{Cosmos.cpp}!dE\_dt\_coll\_ion\_HeII@{dE\_dt\_coll\_ion\_HeII}}
+\index{dE\_dt\_coll\_ion\_HeII@{dE\_dt\_coll\_ion\_HeII}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{dE\_dt\_coll\_ion\_HeII()}{dE\_dt\_coll\_ion\_HeII()}}
+{\footnotesize\ttfamily double d\+E\+\_\+dt\+\_\+coll\+\_\+ion\+\_\+\+He\+II (\begin{DoxyParamCaption}\item[{double}]{Ekin\+\_\+eV,  }\item[{double}]{z,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm }\end{DoxyParamCaption})}
+
+\Hypertarget{_cosmos_8cpp_ae074c6ef40d129c45055f3a1c5a14515}\label{_cosmos_8cpp_ae074c6ef40d129c45055f3a1c5a14515} 
+\index{Cosmos.cpp@{Cosmos.cpp}!dE\_dt\_coll\_ion\_HI@{dE\_dt\_coll\_ion\_HI}}
+\index{dE\_dt\_coll\_ion\_HI@{dE\_dt\_coll\_ion\_HI}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{dE\_dt\_coll\_ion\_HI()}{dE\_dt\_coll\_ion\_HI()}}
+{\footnotesize\ttfamily double d\+E\+\_\+dt\+\_\+coll\+\_\+ion\+\_\+\+HI (\begin{DoxyParamCaption}\item[{double}]{Ekin\+\_\+eV,  }\item[{double}]{z,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm }\end{DoxyParamCaption})}
+
+\Hypertarget{_cosmos_8cpp_a955f52097b21b4d224745f23dc3257af}\label{_cosmos_8cpp_a955f52097b21b4d224745f23dc3257af} 
+\index{Cosmos.cpp@{Cosmos.cpp}!dE\_dt\_Compton@{dE\_dt\_Compton}}
+\index{dE\_dt\_Compton@{dE\_dt\_Compton}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{dE\_dt\_Compton()}{dE\_dt\_Compton()}}
+{\footnotesize\ttfamily double d\+E\+\_\+dt\+\_\+\+Compton (\begin{DoxyParamCaption}\item[{double}]{Ekin\+\_\+eV,  }\item[{double}]{z,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm }\end{DoxyParamCaption})}
+
+\Hypertarget{_cosmos_8cpp_a245c8d3cc2e4a4b8f12004476344aff7}\label{_cosmos_8cpp_a245c8d3cc2e4a4b8f12004476344aff7} 
+\index{Cosmos.cpp@{Cosmos.cpp}!dE\_dt\_ee@{dE\_dt\_ee}}
+\index{dE\_dt\_ee@{dE\_dt\_ee}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{dE\_dt\_ee()}{dE\_dt\_ee()}}
+{\footnotesize\ttfamily double d\+E\+\_\+dt\+\_\+ee (\begin{DoxyParamCaption}\item[{double}]{Ekin\+\_\+eV,  }\item[{double}]{z,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm }\end{DoxyParamCaption})}
+
+\Hypertarget{_cosmos_8cpp_a14a7c2dc19046f84c9f50c12527a578a}\label{_cosmos_8cpp_a14a7c2dc19046f84c9f50c12527a578a} 
+\index{Cosmos.cpp@{Cosmos.cpp}!dE\_GSL@{dE\_GSL}}
+\index{dE\_GSL@{dE\_GSL}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{dE\_GSL()}{dE\_GSL()}}
+{\footnotesize\ttfamily double d\+E\+\_\+\+GSL (\begin{DoxyParamCaption}\item[{double}]{logz,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{_cosmos_8cpp_a0693faaba493eaf79f39745c5dd07989}\label{_cosmos_8cpp_a0693faaba493eaf79f39745c5dd07989} 
+\index{Cosmos.cpp@{Cosmos.cpp}!DE\_per\_scat\_KN@{DE\_per\_scat\_KN}}
+\index{DE\_per\_scat\_KN@{DE\_per\_scat\_KN}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{DE\_per\_scat\_KN()}{DE\_per\_scat\_KN()}}
+{\footnotesize\ttfamily double DE\+\_\+per\+\_\+scat\+\_\+\+KN (\begin{DoxyParamCaption}\item[{double}]{Omega }\end{DoxyParamCaption})}
+
+\Hypertarget{_cosmos_8cpp_af88f86e8eb69a441ec5ef9e0f9b45044}\label{_cosmos_8cpp_af88f86e8eb69a441ec5ef9e0f9b45044} 
+\index{Cosmos.cpp@{Cosmos.cpp}!dk\_D\_GSL@{dk\_D\_GSL}}
+\index{dk\_D\_GSL@{dk\_D\_GSL}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{dk\_D\_GSL()}{dk\_D\_GSL()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily double dk\+\_\+\+D\+\_\+\+GSL (\begin{DoxyParamCaption}\item[{double}]{logz,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \texorpdfstring{$\ast$}{*}}]{c,  }\item[{double}]{eff\+\_\+fact\+\_\+pol }\end{DoxyParamCaption})}
+
+\Hypertarget{_cosmos_8cpp_ac6b535a3e151acaf18efc175e1fbf813}\label{_cosmos_8cpp_ac6b535a3e151acaf18efc175e1fbf813} 
+\index{Cosmos.cpp@{Cosmos.cpp}!dk\_D\_GSL@{dk\_D\_GSL}}
+\index{dk\_D\_GSL@{dk\_D\_GSL}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{dk\_D\_GSL()}{dk\_D\_GSL()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily double dk\+\_\+\+D\+\_\+\+GSL (\begin{DoxyParamCaption}\item[{double}]{logz,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{_cosmos_8cpp_a491703dbffb4f9cfd0247af27df8160d}\label{_cosmos_8cpp_a491703dbffb4f9cfd0247af27df8160d} 
+\index{Cosmos.cpp@{Cosmos.cpp}!dk\_D\_nopol\_GSL@{dk\_D\_nopol\_GSL}}
+\index{dk\_D\_nopol\_GSL@{dk\_D\_nopol\_GSL}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{dk\_D\_nopol\_GSL()}{dk\_D\_nopol\_GSL()}}
+{\footnotesize\ttfamily double dk\+\_\+\+D\+\_\+nopol\+\_\+\+GSL (\begin{DoxyParamCaption}\item[{double}]{logz,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{_cosmos_8cpp_a8420b744c1d7b4a928925cab0b42c59b}\label{_cosmos_8cpp_a8420b744c1d7b4a928925cab0b42c59b} 
+\index{Cosmos.cpp@{Cosmos.cpp}!dk\_lambda\_GSL@{dk\_lambda\_GSL}}
+\index{dk\_lambda\_GSL@{dk\_lambda\_GSL}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{dk\_lambda\_GSL()}{dk\_lambda\_GSL()}}
+{\footnotesize\ttfamily double dk\+\_\+lambda\+\_\+\+GSL (\begin{DoxyParamCaption}\item[{double}]{logz,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{_cosmos_8cpp_a07ebba91dea59b6ddf5528412298120e}\label{_cosmos_8cpp_a07ebba91dea59b6ddf5528412298120e} 
+\index{Cosmos.cpp@{Cosmos.cpp}!dr\_s\_GSL@{dr\_s\_GSL}}
+\index{dr\_s\_GSL@{dr\_s\_GSL}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{dr\_s\_GSL()}{dr\_s\_GSL()}}
+{\footnotesize\ttfamily double dr\+\_\+s\+\_\+\+GSL (\begin{DoxyParamCaption}\item[{double}]{logz,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{_cosmos_8cpp_ad4099271a3fd4d298677f04117500057}\label{_cosmos_8cpp_ad4099271a3fd4d298677f04117500057} 
+\index{Cosmos.cpp@{Cosmos.cpp}!dtau\_dz\_GSL@{dtau\_dz\_GSL}}
+\index{dtau\_dz\_GSL@{dtau\_dz\_GSL}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{dtau\_dz\_GSL()}{dtau\_dz\_GSL()}}
+{\footnotesize\ttfamily double dtau\+\_\+dz\+\_\+\+GSL (\begin{DoxyParamCaption}\item[{double}]{logz,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{_cosmos_8cpp_abfc06da13c69775a60938eefb3016d73}\label{_cosmos_8cpp_abfc06da13c69775a60938eefb3016d73} 
+\index{Cosmos.cpp@{Cosmos.cpp}!dtau\_ff\_GSL@{dtau\_ff\_GSL}}
+\index{dtau\_ff\_GSL@{dtau\_ff\_GSL}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{dtau\_ff\_GSL()}{dtau\_ff\_GSL()}}
+{\footnotesize\ttfamily double dtau\+\_\+ff\+\_\+\+GSL (\begin{DoxyParamCaption}\item[{double}]{logz,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{_cosmos_8cpp_a36415172ca563e14eebb8ea699e07df5}\label{_cosmos_8cpp_a36415172ca563e14eebb8ea699e07df5} 
+\index{Cosmos.cpp@{Cosmos.cpp}!dtau\_ff\_GSL\_e@{dtau\_ff\_GSL\_e}}
+\index{dtau\_ff\_GSL\_e@{dtau\_ff\_GSL\_e}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{dtau\_ff\_GSL\_e()}{dtau\_ff\_GSL\_e()}}
+{\footnotesize\ttfamily double dtau\+\_\+ff\+\_\+\+GSL\+\_\+e (\begin{DoxyParamCaption}\item[{double}]{logz,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{_cosmos_8cpp_a80df4ff573af04bcdb4e3127d6dedfe0}\label{_cosmos_8cpp_a80df4ff573af04bcdb4e3127d6dedfe0} 
+\index{Cosmos.cpp@{Cosmos.cpp}!dtauKN\_all\_dz\_GSL@{dtauKN\_all\_dz\_GSL}}
+\index{dtauKN\_all\_dz\_GSL@{dtauKN\_all\_dz\_GSL}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{dtauKN\_all\_dz\_GSL()}{dtauKN\_all\_dz\_GSL()}}
+{\footnotesize\ttfamily double dtau\+KN\+\_\+all\+\_\+dz\+\_\+\+GSL (\begin{DoxyParamCaption}\item[{double}]{logz,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{_cosmos_8cpp_ad16e96ca6c027bdd79da47a6016b4f7c}\label{_cosmos_8cpp_ad16e96ca6c027bdd79da47a6016b4f7c} 
+\index{Cosmos.cpp@{Cosmos.cpp}!dtauKN\_dz\_GSL@{dtauKN\_dz\_GSL}}
+\index{dtauKN\_dz\_GSL@{dtauKN\_dz\_GSL}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{dtauKN\_dz\_GSL()}{dtauKN\_dz\_GSL()}}
+{\footnotesize\ttfamily double dtau\+KN\+\_\+dz\+\_\+\+GSL (\begin{DoxyParamCaption}\item[{double}]{logz,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{_cosmos_8cpp_a36be3189bcae21251627c446ee70c790}\label{_cosmos_8cpp_a36be3189bcae21251627c446ee70c790} 
+\index{Cosmos.cpp@{Cosmos.cpp}!dtdz\_GSL@{dtdz\_GSL}}
+\index{dtdz\_GSL@{dtdz\_GSL}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{dtdz\_GSL()}{dtdz\_GSL()}}
+{\footnotesize\ttfamily double dtdz\+\_\+\+GSL (\begin{DoxyParamCaption}\item[{double}]{logz,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{_cosmos_8cpp_a4720894744a71008d6b86ef824008f99}\label{_cosmos_8cpp_a4720894744a71008d6b86ef824008f99} 
+\index{Cosmos.cpp@{Cosmos.cpp}!dy\_elect\_GSL@{dy\_elect\_GSL}}
+\index{dy\_elect\_GSL@{dy\_elect\_GSL}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{dy\_elect\_GSL()}{dy\_elect\_GSL()}}
+{\footnotesize\ttfamily double dy\+\_\+elect\+\_\+\+GSL (\begin{DoxyParamCaption}\item[{double}]{logz,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{_cosmos_8cpp_a7b316d5e91456be7a715449646a1ae8d}\label{_cosmos_8cpp_a7b316d5e91456be7a715449646a1ae8d} 
+\index{Cosmos.cpp@{Cosmos.cpp}!dy\_gamma\_GSL@{dy\_gamma\_GSL}}
+\index{dy\_gamma\_GSL@{dy\_gamma\_GSL}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{dy\_gamma\_GSL()}{dy\_gamma\_GSL()}}
+{\footnotesize\ttfamily double dy\+\_\+gamma\+\_\+\+GSL (\begin{DoxyParamCaption}\item[{double}]{logz,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{_cosmos_8cpp_a23266fc608d576ba8795c0b33a2e5cc2}\label{_cosmos_8cpp_a23266fc608d576ba8795c0b33a2e5cc2} 
+\index{Cosmos.cpp@{Cosmos.cpp}!dysc\_dz\_GSL@{dysc\_dz\_GSL}}
+\index{dysc\_dz\_GSL@{dysc\_dz\_GSL}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{dysc\_dz\_GSL()}{dysc\_dz\_GSL()}}
+{\footnotesize\ttfamily double dysc\+\_\+dz\+\_\+\+GSL (\begin{DoxyParamCaption}\item[{double}]{logz,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{_cosmos_8cpp_a27206c39e58f5c71ea9b405c754ed799}\label{_cosmos_8cpp_a27206c39e58f5c71ea9b405c754ed799} 
+\index{Cosmos.cpp@{Cosmos.cpp}!func\_compute\_loss\_Compton\_Coll\_ion@{func\_compute\_loss\_Compton\_Coll\_ion}}
+\index{func\_compute\_loss\_Compton\_Coll\_ion@{func\_compute\_loss\_Compton\_Coll\_ion}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{func\_compute\_loss\_Compton\_Coll\_ion()}{func\_compute\_loss\_Compton\_Coll\_ion()}}
+{\footnotesize\ttfamily double func\+\_\+compute\+\_\+loss\+\_\+\+Compton\+\_\+\+Coll\+\_\+ion (\begin{DoxyParamCaption}\item[{double \texorpdfstring{$\ast$}{*}}]{lE,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{_cosmos_8cpp_a555627a77be1126ebef2ba601001f600}\label{_cosmos_8cpp_a555627a77be1126ebef2ba601001f600} 
+\index{Cosmos.cpp@{Cosmos.cpp}!func\_compute\_photon\_energy\_non\_thermal@{func\_compute\_photon\_energy\_non\_thermal}}
+\index{func\_compute\_photon\_energy\_non\_thermal@{func\_compute\_photon\_energy\_non\_thermal}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{func\_compute\_photon\_energy\_non\_thermal()}{func\_compute\_photon\_energy\_non\_thermal()}}
+{\footnotesize\ttfamily double func\+\_\+compute\+\_\+photon\+\_\+energy\+\_\+non\+\_\+thermal (\begin{DoxyParamCaption}\item[{double \texorpdfstring{$\ast$}{*}}]{l\+Eg,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{_cosmos_8cpp_a5215eaba3334c1c2c3e2086f831705d1}\label{_cosmos_8cpp_a5215eaba3334c1c2c3e2086f831705d1} 
+\index{Cosmos.cpp@{Cosmos.cpp}!func\_compute\_time2z@{func\_compute\_time2z}}
+\index{func\_compute\_time2z@{func\_compute\_time2z}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{func\_compute\_time2z()}{func\_compute\_time2z()}}
+{\footnotesize\ttfamily double func\+\_\+compute\+\_\+time2z (\begin{DoxyParamCaption}\item[{double \texorpdfstring{$\ast$}{*}}]{l1z,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{_cosmos_8cpp_a0585877a835ba44acc2e58bc555ea30e}\label{_cosmos_8cpp_a0585877a835ba44acc2e58bc555ea30e} 
+\index{Cosmos.cpp@{Cosmos.cpp}!func\_compute\_x\_abs@{func\_compute\_x\_abs}}
+\index{func\_compute\_x\_abs@{func\_compute\_x\_abs}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{func\_compute\_x\_abs()}{func\_compute\_x\_abs()}}
+{\footnotesize\ttfamily double func\+\_\+compute\+\_\+x\+\_\+abs (\begin{DoxyParamCaption}\item[{double \texorpdfstring{$\ast$}{*}}]{lxabs,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{_cosmos_8cpp_aecb123a048fb31ebb2ade7189142efa4}\label{_cosmos_8cpp_aecb123a048fb31ebb2ade7189142efa4} 
+\index{Cosmos.cpp@{Cosmos.cpp}!func\_compute\_x\_h\_high@{func\_compute\_x\_h\_high}}
+\index{func\_compute\_x\_h\_high@{func\_compute\_x\_h\_high}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{func\_compute\_x\_h\_high()}{func\_compute\_x\_h\_high()}}
+{\footnotesize\ttfamily double func\+\_\+compute\+\_\+x\+\_\+h\+\_\+high (\begin{DoxyParamCaption}\item[{double \texorpdfstring{$\ast$}{*}}]{lxi,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{_cosmos_8cpp_a661f5e72fd4706ae80cf0a5129d76cf6}\label{_cosmos_8cpp_a661f5e72fd4706ae80cf0a5129d76cf6} 
+\index{Cosmos.cpp@{Cosmos.cpp}!func\_compute\_x\_h\_low@{func\_compute\_x\_h\_low}}
+\index{func\_compute\_x\_h\_low@{func\_compute\_x\_h\_low}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{func\_compute\_x\_h\_low()}{func\_compute\_x\_h\_low()}}
+{\footnotesize\ttfamily double func\+\_\+compute\+\_\+x\+\_\+h\+\_\+low (\begin{DoxyParamCaption}\item[{double \texorpdfstring{$\ast$}{*}}]{lxabs,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{_cosmos_8cpp_aa977999253cdb70ace2d2200ad5d553b}\label{_cosmos_8cpp_aa977999253cdb70ace2d2200ad5d553b} 
+\index{Cosmos.cpp@{Cosmos.cpp}!func\_compute\_y@{func\_compute\_y}}
+\index{func\_compute\_y@{func\_compute\_y}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{func\_compute\_y()}{func\_compute\_y()}}
+{\footnotesize\ttfamily double func\+\_\+compute\+\_\+y (\begin{DoxyParamCaption}\item[{double \texorpdfstring{$\ast$}{*}}]{lz,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{_cosmos_8cpp_a445560fb4cd9529e5baad0e3dd8b75db}\label{_cosmos_8cpp_a445560fb4cd9529e5baad0e3dd8b75db} 
+\index{Cosmos.cpp@{Cosmos.cpp}!func\_compute\_z\_abs@{func\_compute\_z\_abs}}
+\index{func\_compute\_z\_abs@{func\_compute\_z\_abs}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{func\_compute\_z\_abs()}{func\_compute\_z\_abs()}}
+{\footnotesize\ttfamily double func\+\_\+compute\+\_\+z\+\_\+abs (\begin{DoxyParamCaption}\item[{double \texorpdfstring{$\ast$}{*}}]{lzabs,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{_cosmos_8cpp_afb6fb3599771410dc0bbcfd5e1def6c4}\label{_cosmos_8cpp_afb6fb3599771410dc0bbcfd5e1def6c4} 
+\index{Cosmos.cpp@{Cosmos.cpp}!Hfunction@{Hfunction}}
+\index{Hfunction@{Hfunction}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{Hfunction()}{Hfunction()}}
+{\footnotesize\ttfamily double Hfunction (\begin{DoxyParamCaption}\item[{double}]{z }\end{DoxyParamCaption})}
+
+\Hypertarget{_cosmos_8cpp_a0c615f37df97f94d27b7127bbdad3cc3}\label{_cosmos_8cpp_a0c615f37df97f94d27b7127bbdad3cc3} 
+\index{Cosmos.cpp@{Cosmos.cpp}!Integrand\_tau\_Lyc@{Integrand\_tau\_Lyc}}
+\index{Integrand\_tau\_Lyc@{Integrand\_tau\_Lyc}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{Integrand\_tau\_Lyc()}{Integrand\_tau\_Lyc()}}
+{\footnotesize\ttfamily double Integrand\+\_\+tau\+\_\+\+Lyc (\begin{DoxyParamCaption}\item[{double}]{lgzt,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{_cosmos_8cpp_a08a77b9ddc55ba5ed6840fe2ff82a569}\label{_cosmos_8cpp_a08a77b9ddc55ba5ed6840fe2ff82a569} 
+\index{Cosmos.cpp@{Cosmos.cpp}!N1sHeI\_Lyc@{N1sHeI\_Lyc}}
+\index{N1sHeI\_Lyc@{N1sHeI\_Lyc}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{N1sHeI\_Lyc()}{N1sHeI\_Lyc()}}
+{\footnotesize\ttfamily double N1s\+He\+I\+\_\+\+Lyc (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm }\end{DoxyParamCaption})}
+
+\Hypertarget{_cosmos_8cpp_a22fb75595777314af3a15bcd057b7f76}\label{_cosmos_8cpp_a22fb75595777314af3a15bcd057b7f76} 
+\index{Cosmos.cpp@{Cosmos.cpp}!N1sHeII\_Lyc@{N1sHeII\_Lyc}}
+\index{N1sHeII\_Lyc@{N1sHeII\_Lyc}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{N1sHeII\_Lyc()}{N1sHeII\_Lyc()}}
+{\footnotesize\ttfamily double N1s\+He\+II\+\_\+\+Lyc (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm }\end{DoxyParamCaption})}
+
+\Hypertarget{_cosmos_8cpp_a8bbb6884f687f53317d3abdd67bf149b}\label{_cosmos_8cpp_a8bbb6884f687f53317d3abdd67bf149b} 
+\index{Cosmos.cpp@{Cosmos.cpp}!N1sHI\_Lyc@{N1sHI\_Lyc}}
+\index{N1sHI\_Lyc@{N1sHI\_Lyc}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{N1sHI\_Lyc()}{N1sHI\_Lyc()}}
+{\footnotesize\ttfamily double N1s\+HI\+\_\+\+Lyc (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm }\end{DoxyParamCaption})}
+
+\Hypertarget{_cosmos_8cpp_a2a1efc9ba4d7dc3d2845d27a1aaea0d7}\label{_cosmos_8cpp_a2a1efc9ba4d7dc3d2845d27a1aaea0d7} 
+\index{Cosmos.cpp@{Cosmos.cpp}!nu\_ion\_Lyc\_HeI@{nu\_ion\_Lyc\_HeI}}
+\index{nu\_ion\_Lyc\_HeI@{nu\_ion\_Lyc\_HeI}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{nu\_ion\_Lyc\_HeI()}{nu\_ion\_Lyc\_HeI()}}
+{\footnotesize\ttfamily double nu\+\_\+ion\+\_\+\+Lyc\+\_\+\+HeI (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+\Hypertarget{_cosmos_8cpp_a722ba785e8283a261a73664f5e2b65b8}\label{_cosmos_8cpp_a722ba785e8283a261a73664f5e2b65b8} 
+\index{Cosmos.cpp@{Cosmos.cpp}!nu\_ion\_Lyc\_HeII@{nu\_ion\_Lyc\_HeII}}
+\index{nu\_ion\_Lyc\_HeII@{nu\_ion\_Lyc\_HeII}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{nu\_ion\_Lyc\_HeII()}{nu\_ion\_Lyc\_HeII()}}
+{\footnotesize\ttfamily double nu\+\_\+ion\+\_\+\+Lyc\+\_\+\+He\+II (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+\Hypertarget{_cosmos_8cpp_a1695a6928512a2dbeaae98757bc66f17}\label{_cosmos_8cpp_a1695a6928512a2dbeaae98757bc66f17} 
+\index{Cosmos.cpp@{Cosmos.cpp}!nu\_ion\_Lyc\_HI@{nu\_ion\_Lyc\_HI}}
+\index{nu\_ion\_Lyc\_HI@{nu\_ion\_Lyc\_HI}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{nu\_ion\_Lyc\_HI()}{nu\_ion\_Lyc\_HI()}}
+{\footnotesize\ttfamily double nu\+\_\+ion\+\_\+\+Lyc\+\_\+\+HI (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+\Hypertarget{_cosmos_8cpp_a6054f5162e24e7cfdbe266e1a8653ec0}\label{_cosmos_8cpp_a6054f5162e24e7cfdbe266e1a8653ec0} 
+\index{Cosmos.cpp@{Cosmos.cpp}!sig\_ci@{sig\_ci}}
+\index{sig\_ci@{sig\_ci}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{sig\_ci()}{sig\_ci()}}
+{\footnotesize\ttfamily double sig\+\_\+ci (\begin{DoxyParamCaption}\item[{double}]{EkineV,  }\item[{double}]{IH,  }\item[{double}]{A,  }\item[{double}]{B,  }\item[{double}]{C,  }\item[{double}]{D }\end{DoxyParamCaption})}
+
+\Hypertarget{_cosmos_8cpp_a8dd55d1d7515cfa0fc677b70d40e1ffb}\label{_cosmos_8cpp_a8dd55d1d7515cfa0fc677b70d40e1ffb} 
+\index{Cosmos.cpp@{Cosmos.cpp}!sigma\_KN\_sigT@{sigma\_KN\_sigT}}
+\index{sigma\_KN\_sigT@{sigma\_KN\_sigT}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{sigma\_KN\_sigT()}{sigma\_KN\_sigT()}}
+{\footnotesize\ttfamily double sigma\+\_\+\+KN\+\_\+sigT (\begin{DoxyParamCaption}\item[{double}]{Omega }\end{DoxyParamCaption})}
+
+\Hypertarget{_cosmos_8cpp_a361a218ece6575a6317ddc3d02f69485}\label{_cosmos_8cpp_a361a218ece6575a6317ddc3d02f69485} 
+\index{Cosmos.cpp@{Cosmos.cpp}!sigma\_Lyc\_HeI@{sigma\_Lyc\_HeI}}
+\index{sigma\_Lyc\_HeI@{sigma\_Lyc\_HeI}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{sigma\_Lyc\_HeI()}{sigma\_Lyc\_HeI()}}
+{\footnotesize\ttfamily double sigma\+\_\+\+Lyc\+\_\+\+HeI (\begin{DoxyParamCaption}\item[{double}]{nu }\end{DoxyParamCaption})}
+
+\Hypertarget{_cosmos_8cpp_a8711a976bb5394d1761c15815f28bcba}\label{_cosmos_8cpp_a8711a976bb5394d1761c15815f28bcba} 
+\index{Cosmos.cpp@{Cosmos.cpp}!sigma\_Lyc\_HeII@{sigma\_Lyc\_HeII}}
+\index{sigma\_Lyc\_HeII@{sigma\_Lyc\_HeII}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{sigma\_Lyc\_HeII()}{sigma\_Lyc\_HeII()}}
+{\footnotesize\ttfamily double sigma\+\_\+\+Lyc\+\_\+\+He\+II (\begin{DoxyParamCaption}\item[{double}]{nu }\end{DoxyParamCaption})}
+
+\Hypertarget{_cosmos_8cpp_ad5d9e55d58598cee76bd0ac80b377c27}\label{_cosmos_8cpp_ad5d9e55d58598cee76bd0ac80b377c27} 
+\index{Cosmos.cpp@{Cosmos.cpp}!sigma\_Lyc\_HI@{sigma\_Lyc\_HI}}
+\index{sigma\_Lyc\_HI@{sigma\_Lyc\_HI}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{sigma\_Lyc\_HI()}{sigma\_Lyc\_HI()}}
+{\footnotesize\ttfamily double sigma\+\_\+\+Lyc\+\_\+\+HI (\begin{DoxyParamCaption}\item[{double}]{nu }\end{DoxyParamCaption})}
+
+\Hypertarget{_cosmos_8cpp_a2e34d8097b68fcdb43929bfe928571aa}\label{_cosmos_8cpp_a2e34d8097b68fcdb43929bfe928571aa} 
+\index{Cosmos.cpp@{Cosmos.cpp}!tau\_Lyc\_func@{tau\_Lyc\_func}}
+\index{tau\_Lyc\_func@{tau\_Lyc\_func}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{tau\_Lyc\_func()}{tau\_Lyc\_func()}}
+{\footnotesize\ttfamily double tau\+\_\+\+Lyc\+\_\+func (\begin{DoxyParamCaption}\item[{double}]{x,  }\item[{double}]{z,  }\item[{double}]{zs,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{double(\texorpdfstring{$\ast$}{*})(double nu)}]{sigma,  }\item[{double(\texorpdfstring{$\ast$}{*})()}]{nu\+\_\+ion,  }\item[{double(\texorpdfstring{$\ast$}{*})(double z, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm)}]{Ni }\end{DoxyParamCaption})}
+
+
+
+\doxysubsection{Variable Documentation}
+\Hypertarget{_cosmos_8cpp_a5ba87acca3a7e0e59d4ed817caa3428b}\label{_cosmos_8cpp_a5ba87acca3a7e0e59d4ed817caa3428b} 
+\index{Cosmos.cpp@{Cosmos.cpp}!Cosmos\_mess\_flag@{Cosmos\_mess\_flag}}
+\index{Cosmos\_mess\_flag@{Cosmos\_mess\_flag}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{Cosmos\_mess\_flag}{Cosmos\_mess\_flag}}
+{\footnotesize\ttfamily const int Cosmos\+\_\+mess\+\_\+flag =0}
+
+\Hypertarget{_cosmos_8cpp_abbd5aea27b460a95f9072b6f8db3f14a}\label{_cosmos_8cpp_abbd5aea27b460a95f9072b6f8db3f14a} 
+\index{Cosmos.cpp@{Cosmos.cpp}!GSL\_cosmosptr@{GSL\_cosmosptr}}
+\index{GSL\_cosmosptr@{GSL\_cosmosptr}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{GSL\_cosmosptr}{GSL\_cosmosptr}}
+{\footnotesize\ttfamily \mbox{\hyperlink{class_cosmos}{Cosmos}}\texorpdfstring{$\ast$}{*} GSL\+\_\+cosmosptr =NULL}
+
+\Hypertarget{_cosmos_8cpp_a723f0a39ce3fbe8ef44038f5cd64af25}\label{_cosmos_8cpp_a723f0a39ce3fbe8ef44038f5cd64af25} 
+\index{Cosmos.cpp@{Cosmos.cpp}!LycHeII@{LycHeII}}
+\index{LycHeII@{LycHeII}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{LycHeII}{LycHeII}}
+{\footnotesize\ttfamily \mbox{\hyperlink{class_photoionization__cross__section___s_h}{Photoionization\+\_\+cross\+\_\+section\+\_\+\+SH}} Lyc\+He\+II(1, 0, 2, \mbox{\hyperlink{physical__consts_8h_a2435754ab48b361dd08b80cfecd41c40}{const\+\_\+malpha\+\_\+mp}}) (\begin{DoxyParamCaption}\item[{1}]{,  }\item[{0}]{,  }\item[{2}]{,  }\item[{\mbox{\hyperlink{physical__consts_8h_a2435754ab48b361dd08b80cfecd41c40}{const\+\_\+malpha\+\_\+mp}}}]{ }\end{DoxyParamCaption})}
+
+\Hypertarget{_cosmos_8cpp_aaa0cb25eb7be3ada6302a22c2114b768}\label{_cosmos_8cpp_aaa0cb25eb7be3ada6302a22c2114b768} 
+\index{Cosmos.cpp@{Cosmos.cpp}!LycHI@{LycHI}}
+\index{LycHI@{LycHI}!Cosmos.cpp@{Cosmos.cpp}}
+\doxysubsubsection{\texorpdfstring{LycHI}{LycHI}}
+{\footnotesize\ttfamily \mbox{\hyperlink{class_photoionization__cross__section___s_h}{Photoionization\+\_\+cross\+\_\+section\+\_\+\+SH}} Lyc\+HI(1, 0, 1, 1.\+0) (\begin{DoxyParamCaption}\item[{1}]{,  }\item[{0}]{,  }\item[{1}]{,  }\item[{1.}]{0 }\end{DoxyParamCaption})}
+

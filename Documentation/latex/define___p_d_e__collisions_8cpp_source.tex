@@ -1,0 +1,163 @@
+\doxysection{define\+\_\+\+PDE\+\_\+collisions.\+cpp}
+\hypertarget{define___p_d_e__collisions_8cpp_source}{}\label{define___p_d_e__collisions_8cpp_source}\index{Thermalization\_Module/define\_PDE\_Plugins/define\_PDE\_collisions.cpp@{Thermalization\_Module/define\_PDE\_Plugins/define\_PDE\_collisions.cpp}}
+\mbox{\hyperlink{define___p_d_e__collisions_8cpp}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//}}
+\DoxyCodeLine{00003\ \textcolor{comment}{//\ Collisional\ ionization\ and\ heating\ terms}}
+\DoxyCodeLine{00004\ \textcolor{comment}{//}}
+\DoxyCodeLine{00005\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{_collisional__cross__sections_8h}{Collisional\_cross\_sections.h}}"{}}}
+\DoxyCodeLine{00007\ }
+\DoxyCodeLine{00008\ \textcolor{keyword}{using\ namespace\ }\mbox{\hyperlink{namespaceadd___lyc__absorption__functions}{add\_Lyc\_absorption\_functions}};}
+\DoxyCodeLine{00009\ }
+\DoxyCodeLine{00010\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00011\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{define___p_d_e__collisions_8cpp_a32fa7897907ed430d988fcb7239b4cea}{compute\_collision\_rates}}(\textcolor{keywordtype}{double}\ Ne,\ \textcolor{keywordtype}{double}\ Te,\ \textcolor{keywordtype}{double}\ \&CicHI,\ \textcolor{keywordtype}{double}\ \&CicHeI,\ \textcolor{keywordtype}{double}\ \&CicHeII)}
+\DoxyCodeLine{00012\ \{}
+\DoxyCodeLine{00013\ \ \ \ \ \textcolor{comment}{//==============================================================================================}}
+\DoxyCodeLine{00014\ \ \ \ \ \textcolor{comment}{//\ Mihalas}}
+\DoxyCodeLine{00015\ \ \ \ \ \textcolor{comment}{//==============================================================================================}}
+\DoxyCodeLine{00016\ \ \ \ \ \textcolor{comment}{//CicHI\ \ =Cic\_exp\_Mihalas\_HI\_HeI(Ne,\ nu\_ion\_Lyc\_HI()\ \ ,\ Te,\ sigma\_Lyc\_HI\_nuc()\ \ );}}
+\DoxyCodeLine{00017\ \ \ \ \ \textcolor{comment}{//CicHeI\ =Cic\_exp\_Mihalas\_HI\_HeI(Ne,\ nu\_ion\_Lyc\_HeI()\ ,\ Te,\ sigma\_Lyc\_HeI\_nuc()\ );}}
+\DoxyCodeLine{00018\ \ \ \ \ \textcolor{comment}{//CicHeII=Cic\_exp\_Mihalas\_HeII\ \ (Ne,\ nu\_ion\_Lyc\_HeII(),\ Te,\ sigma\_Lyc\_HeII\_nuc());}}
+\DoxyCodeLine{00019\ \ \ \ \ \textcolor{comment}{//==============================================================================================}}
+\DoxyCodeLine{00020\ \ \ \ \ \textcolor{comment}{//\ Draine\ approximations}}
+\DoxyCodeLine{00021\ \ \ \ \ \textcolor{comment}{//==============================================================================================}}
+\DoxyCodeLine{00022\ \ \ \ \ \textcolor{comment}{//CicHI\ \ =Ne*Ric\_expxc\_HI(Te);}}
+\DoxyCodeLine{00023\ \ \ \ \ \textcolor{comment}{//CicHeI\ =Ne*Ric\_expxc\_HeI(Te);}}
+\DoxyCodeLine{00024\ \ \ \ \ \textcolor{comment}{//==============================================================================================}}
+\DoxyCodeLine{00025\ \ \ \ \ \textcolor{comment}{//\ Bell\ for\ HI,\ HeI\ and\ HeII}}
+\DoxyCodeLine{00026\ \ \ \ \ \textcolor{comment}{//==============================================================================================}}
+\DoxyCodeLine{00027\ \ \ \ \ CicHI\ \ =Ne*\mbox{\hyperlink{_collisions_8_recfast_8h_a21ab1aa8ec91c0478a65c6a5f6e5a6a9}{Ric\_expxc\_HI\_Bell}}\ \ (\mbox{\hyperlink{physical__consts_8h_a4a47defb039150f76b65010930049164}{const\_h\_kb}}*\mbox{\hyperlink{namespaceadd___lyc__absorption__functions_a83fbf13471c08cf45c057fb31eff39c9}{nu\_ion\_Lyc\_HI}}()\ \ /Te);}
+\DoxyCodeLine{00028\ \ \ \ \ CicHeI\ =Ne*\mbox{\hyperlink{_collisions_8_recfast_8h_a70f71998104a46afe6d06eb3f6a0c074}{Ric\_expxc\_HeI\_Bell}}\ (\mbox{\hyperlink{physical__consts_8h_a4a47defb039150f76b65010930049164}{const\_h\_kb}}*\mbox{\hyperlink{namespaceadd___lyc__absorption__functions_a054e719c9ff10b58fd84e18197e1c528}{nu\_ion\_Lyc\_HeI}}()\ /Te);}
+\DoxyCodeLine{00029\ \ \ \ \ CicHeII=Ne*\mbox{\hyperlink{_collisions_8_recfast_8h_ade83a5c6d03872989c25ece9b1d1c0fc}{Ric\_expxc\_HeII\_Bell}}(\mbox{\hyperlink{physical__consts_8h_a4a47defb039150f76b65010930049164}{const\_h\_kb}}*\mbox{\hyperlink{namespaceadd___lyc__absorption__functions_aa0813dd4fca8ec3646ddd58234200bc1}{nu\_ion\_Lyc\_HeII}}()/Te);}
+\DoxyCodeLine{00030\ }
+\DoxyCodeLine{00031\ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00032\ \}}
+\DoxyCodeLine{00033\ }
+\DoxyCodeLine{00034\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00035\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{define___p_d_e__collisions_8cpp_a59606f03d1254e14a9aeee55f853e420}{add\_1s\_collisions\_RFpp}}(\textcolor{keywordtype}{double}\ z,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structvars___p_d_e__def}{vars\_PDE\_def}}\ \&V,\ \textcolor{keywordtype}{double}\ \&drho\_dz,\ \textcolor{keywordtype}{double}\ dfXi\_coll[])}
+\DoxyCodeLine{00036\ \{}
+\DoxyCodeLine{00037\ \ \ \ \ \textcolor{keywordtype}{double}\ fvec[]=\{0.0,\ 0.0,\ 0.0,\ 0.0,\ 0.0,\ 0.0\};}
+\DoxyCodeLine{00038\ \ \ \ \ \mbox{\hyperlink{_collisions_8_recfast_8h_a9975410885bb5a714651d5a2fd865205}{evaluate\_collisions\_BD\_RF}}(z,\ V.\mbox{\hyperlink{structvars___p_d_e__def_a9cbabd2f7f90affe8d7d3ecd18f1fe1c}{Hz}},\ V.\mbox{\hyperlink{structvars___p_d_e__def_a1e505bcce58a33ce46bbfc2544fd6e5d}{cosm}}-\/>\mbox{\hyperlink{class_cosmos_ab6deab1401e46b96b863bd309fb1c538}{fHe}}(),\ V.\mbox{\hyperlink{structvars___p_d_e__def_ac1dfd104f33e1b2d2e7892e208484357}{NH}}*1.0e+6,\ V.\mbox{\hyperlink{structvars___p_d_e__def_ae13d87bbf944777da30f9cbaec6b4092}{Xe}},}
+\DoxyCodeLine{00039\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ V.\mbox{\hyperlink{struct_solution___data_a3df01d16d2b772d494a6ef919fa8bc5d}{XHI}},\ V.\mbox{\hyperlink{structvars___p_d_e__def_a12b4ac0b1385d2000c2724968f753b5c}{Xp}},\ V.\mbox{\hyperlink{struct_solution___data_adc66255246a2c0298c35c944afbc3c18}{XHeI}},\ V.\mbox{\hyperlink{struct_solution___data_ac906ccd072f31cf71552cff50673145f}{XHeII}},\ V.\mbox{\hyperlink{structvars___p_d_e__def_a32aec91d96347365778872a15ddb4e7a}{Te}},\ fvec);}
+\DoxyCodeLine{00040\ }
+\DoxyCodeLine{00041\ \ \ \ \ dfXi\_coll[0]+=fvec[0];}
+\DoxyCodeLine{00042\ \ \ \ \ dfXi\_coll[1]+=fvec[1];}
+\DoxyCodeLine{00043\ \ \ \ \ dfXi\_coll[2]+=fvec[2];}
+\DoxyCodeLine{00044\ \ \ \ \ drho\_dz\ \ \ \ \ +=fvec[4]/V.\mbox{\hyperlink{structvars___p_d_e__def_ac82a8f1905b015eb5f6cf2e35a4a70ec}{Tg}};}
+\DoxyCodeLine{00045\ }
+\DoxyCodeLine{00046\ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00047\ \}}
+\DoxyCodeLine{00048\ }
+\DoxyCodeLine{00049\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00050\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{define___p_d_e__collisions_8cpp_a83037c10fd5fc4319d072c8af2f84b39}{add\_1s\_collisions}}(\textcolor{keywordtype}{double}\ z,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structvars___p_d_e__def}{vars\_PDE\_def}}\ \&V,\ \textcolor{keywordtype}{double}\ \&drho\_dz,\ \textcolor{keywordtype}{double}\ dfXi\_coll[])}
+\DoxyCodeLine{00051\ \{}
+\DoxyCodeLine{00052\ \ \ \ \ \textcolor{keywordflow}{if}(V.\mbox{\hyperlink{structvars___p_d_e__def_a3ac3bed783f7d39350409d25b98e2ccb}{inputs}}.\mbox{\hyperlink{structinputs__def___p_d_e_a079d39de85a0ef7135f07922bed2ee55}{initial}}.\mbox{\hyperlink{structinitial__def___p_d_e__vars_a1a92a3a999d5463211a8757e4cbc3ddd}{include\_collisions}}==0)\ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00053\ }
+\DoxyCodeLine{00054\ \textcolor{comment}{//\ \ \ \ //\ explicitly\ use\ Recfast++\ setup\ for\ collisions}}
+\DoxyCodeLine{00055\ \textcolor{comment}{//\ \ \ \ if(z<=1.0e+3)\{\ add\_1s\_collisions\_RFpp(z,\ V,\ drho\_dz,\ dfXi\_coll);\ return;\ \}}}
+\DoxyCodeLine{00056\ }
+\DoxyCodeLine{00057\ \ \ \ \ \textcolor{keywordtype}{double}\ NHI1s\ =V.\mbox{\hyperlink{structvars___p_d_e__def_ad2c9a7f914f6bbe9dfe29b0969cd8262}{Get\_NHI1s}}();}
+\DoxyCodeLine{00058\ \ \ \ \ \textcolor{keywordtype}{double}\ NHeI1s=V.\mbox{\hyperlink{structvars___p_d_e__def_a2de547706b88fd0a7e5f2f4c467db93a}{Get\_NHeI1s}}(),\ NHeII1s=V.\mbox{\hyperlink{structvars___p_d_e__def_a421a843a8bcd294c3aab673216803c96}{Get\_NHeII1s}}();}
+\DoxyCodeLine{00059\ }
+\DoxyCodeLine{00060\ \ \ \ \ \textcolor{keywordtype}{double}\ NHI1s\_eq\ =V.\mbox{\hyperlink{structvars___p_d_e__def_aa924f3c4b7117fb5ad87e1050898b13a}{Ne}}*V.\mbox{\hyperlink{structvars___p_d_e__def_af0b6423aef4eeb8eaebd64a702369f3b}{Np}}*\mbox{\hyperlink{namespaceadd___lyc__absorption__functions_ad6686cc389fa6561af5791a59f765a90}{gHI1s\_eq}}(V.\mbox{\hyperlink{structvars___p_d_e__def_a32aec91d96347365778872a15ddb4e7a}{Te}});}
+\DoxyCodeLine{00061\ \ \ \ \ \textcolor{keywordtype}{double}\ NHeI1s\_eq=V.\mbox{\hyperlink{structvars___p_d_e__def_aa924f3c4b7117fb5ad87e1050898b13a}{Ne}}*V.\mbox{\hyperlink{structvars___p_d_e__def_a12725f70775d9892c9c4dd6e8890a00b}{NHeII}}*\mbox{\hyperlink{namespaceadd___lyc__absorption__functions_a2061741a83bb5caf5b98b9f335c2d13a}{gHeI1s\_eq}}(V.\mbox{\hyperlink{structvars___p_d_e__def_a32aec91d96347365778872a15ddb4e7a}{Te}}),\ NHeII1s\_eq=V.\mbox{\hyperlink{structvars___p_d_e__def_aa924f3c4b7117fb5ad87e1050898b13a}{Ne}}*V.\mbox{\hyperlink{structvars___p_d_e__def_ae6cffd199c4438e0b028cccc79147018}{NHeIII}}*\mbox{\hyperlink{namespaceadd___lyc__absorption__functions_a84eae19ebcb050bf74edf627fa47261c}{gHeII1s\_eq}}(V.\mbox{\hyperlink{structvars___p_d_e__def_a32aec91d96347365778872a15ddb4e7a}{Te}});}
+\DoxyCodeLine{00062\ }
+\DoxyCodeLine{00063\ \ \ \ \ \textcolor{comment}{//==============================================================================================}}
+\DoxyCodeLine{00064\ \ \ \ \ \textcolor{comment}{//\ collisional\ ionization}}
+\DoxyCodeLine{00065\ \ \ \ \ \textcolor{comment}{//==============================================================================================}}
+\DoxyCodeLine{00066\ \ \ \ \ \textcolor{keywordtype}{double}\ CicHI,\ CicHeI,\ CicHeII;}
+\DoxyCodeLine{00067\ \ \ \ \ \mbox{\hyperlink{define___p_d_e__collisions_8cpp_a32fa7897907ed430d988fcb7239b4cea}{compute\_collision\_rates}}(V.\mbox{\hyperlink{structvars___p_d_e__def_aa924f3c4b7117fb5ad87e1050898b13a}{Ne}},\ V.\mbox{\hyperlink{structvars___p_d_e__def_a32aec91d96347365778872a15ddb4e7a}{Te}},\ CicHI,\ CicHeI,\ CicHeII);}
+\DoxyCodeLine{00068\ }
+\DoxyCodeLine{00069\ \ \ \ \ \textcolor{comment}{//==============================================================================================}}
+\DoxyCodeLine{00070\ \ \ \ \ \textcolor{comment}{//\ evaluate\ net\ rates}}
+\DoxyCodeLine{00071\ \ \ \ \ \textcolor{comment}{//==============================================================================================}}
+\DoxyCodeLine{00072\ \ \ \ \ \textcolor{keywordtype}{double}\ xec,\ DR;}
+\DoxyCodeLine{00073\ \ \ \ \ }
+\DoxyCodeLine{00074\ \ \ \ \ xec=\mbox{\hyperlink{physical__consts_8h_a4a47defb039150f76b65010930049164}{const\_h\_kb}}*\mbox{\hyperlink{namespaceadd___lyc__absorption__functions_a83fbf13471c08cf45c057fb31eff39c9}{nu\_ion\_Lyc\_HI}}()/V.\mbox{\hyperlink{structvars___p_d_e__def_a32aec91d96347365778872a15ddb4e7a}{Te}};}
+\DoxyCodeLine{00075\ \ \ \ \ DR=\ CicHI\ \ *\ (NHI1s\_eq\ \ -\/NHI1s\ \ *exp(-\/xec))\ *\ V.\mbox{\hyperlink{structvars___p_d_e__def_af9deda4a41da411e6d2431cd71d36f7a}{dt\_dz}};\ \textcolor{comment}{//\ XHI\ -\/-\/>\ XeHII}}
+\DoxyCodeLine{00076\ \ \ \ \ dfXi\_coll[0]+=DR/V.\mbox{\hyperlink{structvars___p_d_e__def_ac1dfd104f33e1b2d2e7892e208484357}{NH}};}
+\DoxyCodeLine{00077\ \ \ \ \ drho\_dz+=xec\ *\ V.\mbox{\hyperlink{structvars___p_d_e__def_a32aec91d96347365778872a15ddb4e7a}{Te}}/V.\mbox{\hyperlink{structvars___p_d_e__def_ac82a8f1905b015eb5f6cf2e35a4a70ec}{Tg}}\ *\ DR\ /\ V.\mbox{\hyperlink{structvars___p_d_e__def_a317a06436384a4c0c2c6febe19318be6}{alpha\_h}};}
+\DoxyCodeLine{00078\ }
+\DoxyCodeLine{00079\ \ \ \ \ xec=\mbox{\hyperlink{physical__consts_8h_a4a47defb039150f76b65010930049164}{const\_h\_kb}}*\mbox{\hyperlink{namespaceadd___lyc__absorption__functions_a054e719c9ff10b58fd84e18197e1c528}{nu\_ion\_Lyc\_HeI}}()/V.\mbox{\hyperlink{structvars___p_d_e__def_a32aec91d96347365778872a15ddb4e7a}{Te}};}
+\DoxyCodeLine{00080\ \ \ \ \ DR=\ CicHeI\ *\ (NHeI1s\_eq\ -\/NHeI1s\ *exp(-\/xec))\ *\ V.\mbox{\hyperlink{structvars___p_d_e__def_af9deda4a41da411e6d2431cd71d36f7a}{dt\_dz}};\ \textcolor{comment}{//\ XHeI\ -\/-\/>\ XeHeII}}
+\DoxyCodeLine{00081\ \ \ \ \ dfXi\_coll[1]+=DR/V.\mbox{\hyperlink{structvars___p_d_e__def_ac1dfd104f33e1b2d2e7892e208484357}{NH}};}
+\DoxyCodeLine{00082\ \ \ \ \ dfXi\_coll[2]-\/=DR/V.\mbox{\hyperlink{structvars___p_d_e__def_ac1dfd104f33e1b2d2e7892e208484357}{NH}};}
+\DoxyCodeLine{00083\ \ \ \ \ drho\_dz+=xec\ *\ V.\mbox{\hyperlink{structvars___p_d_e__def_a32aec91d96347365778872a15ddb4e7a}{Te}}/V.\mbox{\hyperlink{structvars___p_d_e__def_ac82a8f1905b015eb5f6cf2e35a4a70ec}{Tg}}\ *\ DR\ /\ V.\mbox{\hyperlink{structvars___p_d_e__def_a317a06436384a4c0c2c6febe19318be6}{alpha\_h}};}
+\DoxyCodeLine{00084\ }
+\DoxyCodeLine{00085\ \ \ \ \ xec=\mbox{\hyperlink{physical__consts_8h_a4a47defb039150f76b65010930049164}{const\_h\_kb}}*\mbox{\hyperlink{namespaceadd___lyc__absorption__functions_aa0813dd4fca8ec3646ddd58234200bc1}{nu\_ion\_Lyc\_HeII}}()/V.\mbox{\hyperlink{structvars___p_d_e__def_a32aec91d96347365778872a15ddb4e7a}{Te}};}
+\DoxyCodeLine{00086\ \ \ \ \ DR=\ CicHeII*\ (NHeII1s\_eq-\/NHeII1s*exp(-\/xec))\ *\ V.\mbox{\hyperlink{structvars___p_d_e__def_af9deda4a41da411e6d2431cd71d36f7a}{dt\_dz}};\ \textcolor{comment}{//\ XHeII\ -\/-\/>\ XeHeIII}}
+\DoxyCodeLine{00087\ \ \ \ \ dfXi\_coll[2]+=DR/V.\mbox{\hyperlink{structvars___p_d_e__def_ac1dfd104f33e1b2d2e7892e208484357}{NH}};}
+\DoxyCodeLine{00088\ \ \ \ \ drho\_dz+=xec\ *\ V.\mbox{\hyperlink{structvars___p_d_e__def_a32aec91d96347365778872a15ddb4e7a}{Te}}/V.\mbox{\hyperlink{structvars___p_d_e__def_ac82a8f1905b015eb5f6cf2e35a4a70ec}{Tg}}\ *\ DR\ /\ V.\mbox{\hyperlink{structvars___p_d_e__def_a317a06436384a4c0c2c6febe19318be6}{alpha\_h}};}
+\DoxyCodeLine{00089\ }
+\DoxyCodeLine{00090\ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00091\ \}}
+\DoxyCodeLine{00092\ }
+\DoxyCodeLine{00093\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00094\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{define___p_d_e__collisions_8cpp_afaee313d546b855e4374901c7a322ac4}{add\_1s\_collisions\_drho}}(\textcolor{keywordtype}{double}\ z,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structvars___p_d_e__def}{vars\_PDE\_def}}\ \&V,\ \textcolor{keywordtype}{double}\ Te,\ \textcolor{keywordtype}{double}\ \&drho\_dz,\ \textcolor{keywordtype}{double}\ dfXi\_coll[])}
+\DoxyCodeLine{00095\ \{}
+\DoxyCodeLine{00096\ \ \ \ \ \textcolor{keywordflow}{if}(V.\mbox{\hyperlink{structvars___p_d_e__def_a3ac3bed783f7d39350409d25b98e2ccb}{inputs}}.\mbox{\hyperlink{structinputs__def___p_d_e_a079d39de85a0ef7135f07922bed2ee55}{initial}}.\mbox{\hyperlink{structinitial__def___p_d_e__vars_a1a92a3a999d5463211a8757e4cbc3ddd}{include\_collisions}}==0)\ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00097\ }
+\DoxyCodeLine{00098\ \ \ \ \ \textcolor{keywordtype}{double}\ NHI1s\ =V.\mbox{\hyperlink{structvars___p_d_e__def_ad2c9a7f914f6bbe9dfe29b0969cd8262}{Get\_NHI1s}}();}
+\DoxyCodeLine{00099\ \ \ \ \ \textcolor{keywordtype}{double}\ NHeI1s=V.\mbox{\hyperlink{structvars___p_d_e__def_a2de547706b88fd0a7e5f2f4c467db93a}{Get\_NHeI1s}}(),\ NHeII1s=V.\mbox{\hyperlink{structvars___p_d_e__def_a421a843a8bcd294c3aab673216803c96}{Get\_NHeII1s}}();}
+\DoxyCodeLine{00100\ }
+\DoxyCodeLine{00101\ \ \ \ \ \textcolor{keywordtype}{double}\ NHI1s\_eq\ =V.\mbox{\hyperlink{structvars___p_d_e__def_aa924f3c4b7117fb5ad87e1050898b13a}{Ne}}*V.\mbox{\hyperlink{structvars___p_d_e__def_af0b6423aef4eeb8eaebd64a702369f3b}{Np}}*\mbox{\hyperlink{namespaceadd___lyc__absorption__functions_ad6686cc389fa6561af5791a59f765a90}{gHI1s\_eq}}(Te);}
+\DoxyCodeLine{00102\ \ \ \ \ \textcolor{keywordtype}{double}\ NHeI1s\_eq=V.\mbox{\hyperlink{structvars___p_d_e__def_aa924f3c4b7117fb5ad87e1050898b13a}{Ne}}*V.\mbox{\hyperlink{structvars___p_d_e__def_a12725f70775d9892c9c4dd6e8890a00b}{NHeII}}*\mbox{\hyperlink{namespaceadd___lyc__absorption__functions_a2061741a83bb5caf5b98b9f335c2d13a}{gHeI1s\_eq}}(Te),\ NHeII1s\_eq=V.\mbox{\hyperlink{structvars___p_d_e__def_aa924f3c4b7117fb5ad87e1050898b13a}{Ne}}*V.\mbox{\hyperlink{structvars___p_d_e__def_ae6cffd199c4438e0b028cccc79147018}{NHeIII}}*\mbox{\hyperlink{namespaceadd___lyc__absorption__functions_a84eae19ebcb050bf74edf627fa47261c}{gHeII1s\_eq}}(Te);}
+\DoxyCodeLine{00103\ }
+\DoxyCodeLine{00104\ \ \ \ \ \textcolor{comment}{//==============================================================================================}}
+\DoxyCodeLine{00105\ \ \ \ \ \textcolor{comment}{//\ collisional\ ionization}}
+\DoxyCodeLine{00106\ \ \ \ \ \textcolor{comment}{//==============================================================================================}}
+\DoxyCodeLine{00107\ \ \ \ \ \textcolor{keywordtype}{double}\ CicHI,\ CicHeI,\ CicHeII;}
+\DoxyCodeLine{00108\ \ \ \ \ \mbox{\hyperlink{define___p_d_e__collisions_8cpp_a32fa7897907ed430d988fcb7239b4cea}{compute\_collision\_rates}}(V.\mbox{\hyperlink{structvars___p_d_e__def_aa924f3c4b7117fb5ad87e1050898b13a}{Ne}},\ Te,\ CicHI,\ CicHeI,\ CicHeII);}
+\DoxyCodeLine{00109\ }
+\DoxyCodeLine{00110\ \ \ \ \ \textcolor{comment}{//==============================================================================================}}
+\DoxyCodeLine{00111\ \ \ \ \ \textcolor{comment}{//\ derivatives\ with\ respect\ to\ Te}}
+\DoxyCodeLine{00112\ \ \ \ \ \textcolor{comment}{//==============================================================================================}}
+\DoxyCodeLine{00113\ \ \ \ \ \textcolor{keywordtype}{double}\ DTe=Te*1.0e-\/7+1.0e-\/40;}
+\DoxyCodeLine{00114\ \ \ \ \ \textcolor{keywordtype}{double}\ CicHIp,\ CicHeIp,\ CicHeIIp;}
+\DoxyCodeLine{00115\ \ \ \ \ \textcolor{keywordtype}{double}\ CicHIm,\ CicHeIm,\ CicHeIIm;}
+\DoxyCodeLine{00116\ \ \ \ \ \mbox{\hyperlink{define___p_d_e__collisions_8cpp_a32fa7897907ed430d988fcb7239b4cea}{compute\_collision\_rates}}(V.\mbox{\hyperlink{structvars___p_d_e__def_aa924f3c4b7117fb5ad87e1050898b13a}{Ne}},\ Te+DTe,\ CicHIp,\ CicHeIp,\ CicHeIIp);}
+\DoxyCodeLine{00117\ \ \ \ \ \mbox{\hyperlink{define___p_d_e__collisions_8cpp_a32fa7897907ed430d988fcb7239b4cea}{compute\_collision\_rates}}(V.\mbox{\hyperlink{structvars___p_d_e__def_aa924f3c4b7117fb5ad87e1050898b13a}{Ne}},\ Te-\/DTe,\ CicHIm,\ CicHeIm,\ CicHeIIm);}
+\DoxyCodeLine{00118\ }
+\DoxyCodeLine{00119\ \ \ \ \ \textcolor{keywordtype}{double}\ dCicHI\_dTe\ \ =(CicHIp\ \ -\/CicHIm\ \ )/(2.0*DTe);}
+\DoxyCodeLine{00120\ \ \ \ \ \textcolor{keywordtype}{double}\ dCicHeI\_dTe\ =(CicHeIp\ -\/CicHeIm\ )/(2.0*DTe);}
+\DoxyCodeLine{00121\ \ \ \ \ \textcolor{keywordtype}{double}\ dCicHeII\_dTe=(CicHeIIp-\/CicHeIIm)/(2.0*DTe);}
+\DoxyCodeLine{00122\ }
+\DoxyCodeLine{00123\ \ \ \ \ \textcolor{comment}{//==============================================================================================}}
+\DoxyCodeLine{00124\ \ \ \ \ \textcolor{comment}{//\ evaluate\ net\ rates}}
+\DoxyCodeLine{00125\ \ \ \ \ \textcolor{comment}{//==============================================================================================}}
+\DoxyCodeLine{00126\ \ \ \ \ \textcolor{keywordtype}{double}\ xec,\ DR;}
+\DoxyCodeLine{00127\ }
+\DoxyCodeLine{00128\ \ \ \ \ xec=\mbox{\hyperlink{physical__consts_8h_a4a47defb039150f76b65010930049164}{const\_h\_kb}}*\mbox{\hyperlink{namespaceadd___lyc__absorption__functions_a83fbf13471c08cf45c057fb31eff39c9}{nu\_ion\_Lyc\_HI}}()/Te;}
+\DoxyCodeLine{00129\ \ \ \ \ DR\ =\ dCicHI\_dTe\ \ *\ (NHI1s\_eq\ \ -\/NHI1s\ *exp(-\/xec));\ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ XHI\ -\/-\/>\ XeHII}}
+\DoxyCodeLine{00130\ \ \ \ \ \textcolor{comment}{//\ g\_i\ \string~\ 1/T\string^1.5\ -\/-\/>\ dg\_i/dTe\ =\ -\/\ 1.5\ *\ g\_i\ /\ Te;}}
+\DoxyCodeLine{00131\ \ \ \ \ DR+=-\/CicHI\ *\ (1.5*NHI1s\_eq\ +\ NHI1s\ *xec*exp(-\/xec))/Te;}
+\DoxyCodeLine{00132\ \ \ \ \ DR*=\ V.\mbox{\hyperlink{structvars___p_d_e__def_af9deda4a41da411e6d2431cd71d36f7a}{dt\_dz}}\ *\ V.\mbox{\hyperlink{structvars___p_d_e__def_ac82a8f1905b015eb5f6cf2e35a4a70ec}{Tg}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ df/drho\ =\ df/dT\ *\ Tg}}
+\DoxyCodeLine{00133\ \ \ \ \ dfXi\_coll[0]+=DR/V.\mbox{\hyperlink{structvars___p_d_e__def_ac1dfd104f33e1b2d2e7892e208484357}{NH}};}
+\DoxyCodeLine{00134\ \ \ \ \ drho\_dz+=xec\ *\ Te/V.\mbox{\hyperlink{structvars___p_d_e__def_ac82a8f1905b015eb5f6cf2e35a4a70ec}{Tg}}\ *\ DR\ /\ V.\mbox{\hyperlink{structvars___p_d_e__def_a317a06436384a4c0c2c6febe19318be6}{alpha\_h}};}
+\DoxyCodeLine{00135\ }
+\DoxyCodeLine{00136\ \ \ \ \ xec=\mbox{\hyperlink{physical__consts_8h_a4a47defb039150f76b65010930049164}{const\_h\_kb}}*\mbox{\hyperlink{namespaceadd___lyc__absorption__functions_a054e719c9ff10b58fd84e18197e1c528}{nu\_ion\_Lyc\_HeI}}()/Te;}
+\DoxyCodeLine{00137\ \ \ \ \ DR\ =\ dCicHeI\_dTe\ \ *\ (NHeI1s\_eq\ \ -\/NHeI1s\ *exp(-\/xec));\ \ \ \ \ \ \ \ \textcolor{comment}{//\ XHeI\ -\/-\/>\ XeHeII}}
+\DoxyCodeLine{00138\ \ \ \ \ \textcolor{comment}{//\ g\_i\ \string~\ 1/T\string^1.5\ -\/-\/>\ dg\_i/dTe\ =\ -\/\ 1.5\ *\ g\_i\ /\ Te;}}
+\DoxyCodeLine{00139\ \ \ \ \ DR+=-\/CicHeI\ *\ (1.5*NHeI1s\_eq\ +\ NHeI1s\ *xec*exp(-\/xec))/Te;}
+\DoxyCodeLine{00140\ \ \ \ \ DR*=\ V.\mbox{\hyperlink{structvars___p_d_e__def_af9deda4a41da411e6d2431cd71d36f7a}{dt\_dz}}\ *\ V.\mbox{\hyperlink{structvars___p_d_e__def_ac82a8f1905b015eb5f6cf2e35a4a70ec}{Tg}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ df/drho\ =\ df/dT\ *\ Tg}}
+\DoxyCodeLine{00141\ \ \ \ \ dfXi\_coll[1]+=DR/V.\mbox{\hyperlink{structvars___p_d_e__def_ac1dfd104f33e1b2d2e7892e208484357}{NH}};}
+\DoxyCodeLine{00142\ \ \ \ \ dfXi\_coll[2]-\/=DR/V.\mbox{\hyperlink{structvars___p_d_e__def_ac1dfd104f33e1b2d2e7892e208484357}{NH}};}
+\DoxyCodeLine{00143\ \ \ \ \ drho\_dz+=xec\ *\ Te/V.\mbox{\hyperlink{structvars___p_d_e__def_ac82a8f1905b015eb5f6cf2e35a4a70ec}{Tg}}\ *\ DR\ /\ V.\mbox{\hyperlink{structvars___p_d_e__def_a317a06436384a4c0c2c6febe19318be6}{alpha\_h}};}
+\DoxyCodeLine{00144\ }
+\DoxyCodeLine{00145\ \ \ \ \ xec=\mbox{\hyperlink{physical__consts_8h_a4a47defb039150f76b65010930049164}{const\_h\_kb}}*\mbox{\hyperlink{namespaceadd___lyc__absorption__functions_aa0813dd4fca8ec3646ddd58234200bc1}{nu\_ion\_Lyc\_HeII}}()/Te;}
+\DoxyCodeLine{00146\ \ \ \ \ DR\ =\ dCicHeII\_dTe\ \ *\ (NHeII1s\_eq\ \ -\/NHeII1s\ *exp(-\/xec));\ \ \ \ \ \textcolor{comment}{//\ XHeII\ -\/-\/>\ XeHeIII}}
+\DoxyCodeLine{00147\ \ \ \ \ \textcolor{comment}{//\ g\_i\ \string~\ 1/T\string^1.5\ -\/-\/>\ dg\_i/dTe\ =\ -\/\ 1.5\ *\ g\_i\ /\ Te;}}
+\DoxyCodeLine{00148\ \ \ \ \ DR+=-\/CicHeII\ *\ (1.5*NHeII1s\_eq\ +\ NHeII1s\ *xec*exp(-\/xec))/Te;}
+\DoxyCodeLine{00149\ \ \ \ \ DR*=\ V.\mbox{\hyperlink{structvars___p_d_e__def_af9deda4a41da411e6d2431cd71d36f7a}{dt\_dz}}\ *\ V.\mbox{\hyperlink{structvars___p_d_e__def_ac82a8f1905b015eb5f6cf2e35a4a70ec}{Tg}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ df/drho\ =\ df/dT\ *\ Tg}}
+\DoxyCodeLine{00150\ \ \ \ \ dfXi\_coll[2]+=DR/V.\mbox{\hyperlink{structvars___p_d_e__def_ac1dfd104f33e1b2d2e7892e208484357}{NH}};}
+\DoxyCodeLine{00151\ \ \ \ \ drho\_dz+=xec\ *\ Te/V.\mbox{\hyperlink{structvars___p_d_e__def_ac82a8f1905b015eb5f6cf2e35a4a70ec}{Tg}}\ *\ DR\ /\ V.\mbox{\hyperlink{structvars___p_d_e__def_a317a06436384a4c0c2c6febe19318be6}{alpha\_h}};}
+\DoxyCodeLine{00152\ }
+\DoxyCodeLine{00153\ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00154\ \}}
+\DoxyCodeLine{00155\ }
+\DoxyCodeLine{00156\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00157\ \textcolor{comment}{//==================================================================================================}}
+
+\end{DoxyCode}

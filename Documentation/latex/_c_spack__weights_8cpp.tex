@@ -1,0 +1,47 @@
+\doxysection{Tools/\+CSpack/\+CSpack\+\_\+weights.cpp File Reference}
+\hypertarget{_c_spack__weights_8cpp}{}\label{_c_spack__weights_8cpp}\index{Tools/CSpack/CSpack\_weights.cpp@{Tools/CSpack/CSpack\_weights.cpp}}
+{\ttfamily \#include "{}routines.\+h"{}}\newline
+{\ttfamily \#include "{}Patterson.\+h"{}}\newline
+{\ttfamily \#include "{}CSpack.\+h"{}}\newline
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+struct \mbox{\hyperlink{struct_c_spack__weights_1_1_lagrange___polynomial__integral__data}{CSpack\+\_\+weights\+::\+Lagrange\+\_\+\+Polynomial\+\_\+integral\+\_\+data}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Namespaces}
+\begin{DoxyCompactItemize}
+\item 
+namespace \mbox{\hyperlink{namespace_c_spack__weights}{CSpack\+\_\+weights}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \mbox{\hyperlink{namespace_c_spack__weights_add643cf0da3525f2c091775891a5e066}{CSpack\+\_\+weights\+::set\+\_\+verbosity}} (int verb)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__weights_ad82d6e871527d24492a8673d1d97cf2e}{CSpack\+\_\+weights\+::\+Int\+\_\+li\+\_\+xj\+\_\+\+II}} (double x1, double x2, double x3, double x4, double xj, double xa, double xb)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__weights_a06e1f39add86e350e639c23d6d79a4c4}{CSpack\+\_\+weights\+::\+Int\+\_\+li\+\_\+xj\+\_\+\+II}} (int j, int k, vector$<$ double $>$ \&xi)
+\item 
+void \mbox{\hyperlink{namespace_c_spack__weights_a59cc531571a5af299d26c00f256cb685}{CSpack\+\_\+weights\+::\+Integral\+\_\+weights\+\_\+trapz}} (vector$<$ double $>$ \&xarr, vector$<$ double $>$ \&Int\+\_\+wi)
+\item 
+void \mbox{\hyperlink{namespace_c_spack__weights_a55f1a1b19202e9a4c57c235342a24dfd}{CSpack\+\_\+weights\+::\+Integral\+\_\+weights}} (vector$<$ double $>$ \&xarr, vector$<$ double $>$ \&Int\+\_\+wi)
+\item 
+void \mbox{\hyperlink{namespace_c_spack__weights_a755087e5894c096d0905370dba294411}{CSpack\+\_\+weights\+::\+Integral\+\_\+weights\+\_\+logx}} (vector$<$ double $>$ \&xarr, vector$<$ double $>$ \&Int\+\_\+wi)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__weights_a1997290ea44b21f2f50407769235e0e4}{CSpack\+\_\+weights\+::\+Lagrange\+\_\+\+Polynomial}} (double x, int m, int order, const double \texorpdfstring{$\ast$}{*}xak)
+\item 
+double \mbox{\hyperlink{namespace_c_spack__weights_a7ab957ee90d13c92662c2ea9fd29eebe}{CSpack\+\_\+weights\+::d\+Lagrange\+\_\+\+Polynomial\+\_\+weight}} (double x, void \texorpdfstring{$\ast$}{*}p)
+\item 
+void \mbox{\hyperlink{namespace_c_spack__weights_a0eb6de476fc46ceb11a125c4587e50b2}{CSpack\+\_\+weights\+::\+Lagrange\+\_\+\+Polynomial\+\_\+weights}} (int i, int order, const vector$<$ double $>$ \&xa, \mbox{\hyperlink{struct_c_spack__weights_1_1_lagrange___polynomial__integral__data}{Lagrange\+\_\+\+Polynomial\+\_\+integral\+\_\+data}} \&LD, vector$<$ double $>$ \&w, bool do\+\_\+norm=1)
+\item 
+void \mbox{\hyperlink{namespace_c_spack__weights_ac2fb134c87c4cd525ba5bf5eaa23f105}{CSpack\+\_\+weights\+::\+Lagrange\+\_\+\+Polynomial\+\_\+weights}} (int i, int order, const vector$<$ double $>$ \&xa, vector$<$ double $>$ \&w, double(\texorpdfstring{$\ast$}{*}fw)(double x, void \texorpdfstring{$\ast$}{*}pfw), void \texorpdfstring{$\ast$}{*}pfw, bool do\+\_\+norm)
+\item 
+void \mbox{\hyperlink{namespace_c_spack__weights_a033aef9689b702633962eee4cec85440}{CSpack\+\_\+weights\+::compute\+\_\+all\+\_\+\+Lagrange\+\_\+\+Polynomial\+\_\+weights}} (int order, const vector$<$ double $>$ \&xa, vector$<$ double $>$ \&w)
+\item 
+void \mbox{\hyperlink{namespace_c_spack__weights_adfc6281965da5e034305196d33012449}{CSpack\+\_\+weights\+::compute\+\_\+all\+\_\+\+Lagrange\+\_\+\+Polynomial\+\_\+weights}} (int order, const vector$<$ double $>$ \&xa, vector$<$ double $>$ \&w, double(\texorpdfstring{$\ast$}{*}fw)(double x, void \texorpdfstring{$\ast$}{*}pfw), void \texorpdfstring{$\ast$}{*}pfw)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+int \mbox{\hyperlink{namespace_c_spack__weights_ac05458b9562407c32cbe689b85ee8745}{CSpack\+\_\+weights\+::verbosity\+\_\+scat\+\_\+matrix}} =0
+\end{DoxyCompactItemize}

@@ -1,0 +1,909 @@
+\doxysection{Thermalization\+\_\+\+Module/\+Thermalization\+\_\+\+Tools/analytic\+\_\+solutions.cpp File Reference}
+\hypertarget{analytic__solutions_8cpp}{}\label{analytic__solutions_8cpp}\index{Thermalization\_Module/Thermalization\_Tools/analytic\_solutions.cpp@{Thermalization\_Module/Thermalization\_Tools/analytic\_solutions.cpp}}
+{\ttfamily \#include $<$iostream$>$}\newline
+{\ttfamily \#include $<$string$>$}\newline
+{\ttfamily \#include $<$fstream$>$}\newline
+{\ttfamily \#include $<$cmath$>$}\newline
+{\ttfamily \#include $<$vector$>$}\newline
+{\ttfamily \#include "{}physical\+\_\+consts.\+h"{}}\newline
+{\ttfamily \#include "{}routines.\+h"{}}\newline
+{\ttfamily \#include "{}Integration\+\_\+routines.\+h"{}}\newline
+{\ttfamily \#include "{}analytic\+\_\+solutions.\+h"{}}\newline
+{\ttfamily \#include "{}Gaunt\+\_\+factors.\+h"{}}\newline
+{\ttfamily \#include "{}Cosmos.\+h"{}}\newline
+{\ttfamily \#include $<$gsl/gsl\+\_\+sf\+\_\+bessel.\+h$>$}\newline
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+struct \mbox{\hyperlink{structkappa___int__info}{kappa\+\_\+\+Int\+\_\+info}}
+\item 
+struct \mbox{\hyperlink{struct_energy__mu1___dem___int__info}{Energy\+\_\+mu1\+\_\+\+Dem\+\_\+\+Int\+\_\+info}}
+\item 
+struct \mbox{\hyperlink{struct_i__mu___int__info}{I\+\_\+mu\+\_\+\+Int\+\_\+info}}
+\item 
+struct \mbox{\hyperlink{structtau__mu___int__info}{tau\+\_\+mu\+\_\+\+Int\+\_\+info}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a716066bd510e6901be76b1f2a5edf4c1}{one\+\_\+minus\+\_\+exp\+\_\+mx\+\_\+l}} (double x)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a9035ec6c25e3462ca9b9c2fc134ab7ab}{log\+\_\+1\+\_\+p\+\_\+1\+\_\+over\+\_\+n\+\_\+x\+\_\+m1}} (double x, double Dn)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_adc914803426f3a8c9f235fb1f0655e99}{compute\+\_\+mu}} (double x, double Dnx, double Tg, double Te)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a9c1a81692e414ab7032377f74f913777}{compute\+\_\+\+Tg\+\_\+x}} (double x, double Dn, double Tg)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_ad45a872821ca80ae2f47dd9d6b117a13}{compute\+\_\+\+DTg\+\_\+x}} (double x, double Dn, double Tg)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a1c9eab4d94b03a2ccc36786b6f95cfee}{sup\+\_\+bb\+\_\+integrand}} (double logx)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a359d14ba3efb4ed88ec7dbc82fe3c5a4}{superposition\+\_\+of\+\_\+bb}} (double x, double phi\+\_\+0, double ye)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a7a65feb1a4f12730bb8e3448c1564ef0}{Lambda\+\_\+func\+\_\+\+DC\+\_\+nr}} (double x, double Tg, double Np, double NHe\+II, double NHe\+III)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a1398c11835b1adb0548b0d0f8c9cba92}{Lambda\+\_\+func\+\_\+\+DC}} (double x, double Tg, double Np, double NHe\+II, double NHe\+III)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a000ed9eca33288ea020d7927e41f350b}{Lambda\+\_\+func\+\_\+\+DC\+\_\+\+BR\+\_\+nr}} (double x, double Tg, double Np, double NHe\+II, double NHe\+III)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a4577eec2da14446bd0ab375dcf9932db}{Lambda\+\_\+func\+\_\+\+DC\+\_\+\+BR}} (double x, double Tg, double Np, double NHe\+II, double NHe\+III)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a5a7ebf1bbc1df0e437c3db430eac687a}{compute\+\_\+xc\+\_\+nr\+\_\+func}} (double \texorpdfstring{$\ast$}{*}xc, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_acd4305e515ca57a64f2fd271d1bda6cc}{compute\+\_\+xc\+\_\+nr}} (double Tg, double Np, double NHe\+II, double NHe\+III, double fac)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a4c9bc98444950f8fe73f21acd2114658}{compute\+\_\+xc\+\_\+\+DC\+\_\+nr\+\_\+func}} (double \texorpdfstring{$\ast$}{*}xc, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_aee321fb9f25fc5ade71463bb70c36299}{compute\+\_\+xc\+\_\+\+DC\+\_\+nr}} (double Tg, double Np, double NHe\+II, double NHe\+III, double fac)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a28bba52a4a128ae5f69e46aba2a99270}{compute\+\_\+dlnxc\+\_\+nr\+\_\+dy}} (double z, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, double fac)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a15414b9a2baa7b1789550bc58f074f33}{compute\+\_\+xc\+\_\+func}} (double \texorpdfstring{$\ast$}{*}xc, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a7798929f05eaea09e891fa402c075211}{compute\+\_\+xc}} (double Tg, double Np, double NHe\+II, double NHe\+III, double fac)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a89406e15c8a91e5ba6f494ba377b7571}{compute\+\_\+dlnxc\+\_\+dy}} (double z, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, double fac)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a89ee1b2dd9fef4239eff78d4e5f1960b}{dkappamu}} (double logx, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a8bda162c08d7c18d4267aeebf3714c98}{kappa\+\_\+integral}} (double xc)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a436bfa4f97e6b63be804e2c0a6dc25ca}{dkappamu\+\_\+\+O1}} (double logx, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_ae9a01d1cf83c846166ff21fb86ed1972}{kappa\+\_\+integral\+\_\+\+O1}} (double z, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, double fac)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a0ac3f7e4fc38cfc8c16ba1cef60ca920}{dkappamu\+\_\+\+O1\+\_\+log\+\_\+only}} (double logx, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a8f85277bc08040ff72e362f5a6eab0df}{kappa\+\_\+integral\+\_\+\+O1\+\_\+log\+\_\+only}} (double z, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, double fac)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a1b37fbd16385560c4ab6d65cfd537f1a}{A\+\_\+standard}} (double z, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, double fac)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_af47dfebfb91251d7cd68401645891ecf}{A\+\_\+standard\+\_\+approx}} (double z, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, double fac)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a952983889359d6541ef9d46d3db05998}{d\+A\+\_\+standard\+\_\+plus\+\_\+log}} (double logx, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_add6e567d7339ba6e7d02e94b4d4c1b53}{A\+\_\+standard\+\_\+plus\+\_\+log}} (double z, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, double fac)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a728e15091bcc2798717bb23399a5fd92}{A\+\_\+standard\+\_\+plus\+\_\+log\+\_\+approx}} (double z, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, double fac)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a34d55d59e16da21175b571a45c644bc2}{d\+A\+\_\+all}} (double logx, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a8e34c149d10845591383766b67eb5af0}{A\+\_\+all}} (double z, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, double fac)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_abc29a6b79de40b485a0262b921cf0eb3}{A\+\_\+all\+\_\+approx}} (double z, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, double fac)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a18ff6de83b678b4b50bed462a504f425}{Get\+\_\+gamma\+\_\+N}} (\mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a79ab8e15a5d54b024e579101bb365a58}{Get\+\_\+xc\+\_\+\+DC0}} (\mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a769ca70ab424d4c619d1dfccb31c25a6}{Get\+\_\+zmu\+\_\+\+DC}} (\mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_aa9c0d25a0e23d1eaf099a2463e15a111}{D\+\_\+mu\+\_\+func}} (double x, double xc)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_ab7c7c89fe17e3116e6bd12905f2b9327}{d\+D\+\_\+em\+\_\+0inf}} (double logx, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_aff5c25678499d6db11bd9a59818541f0}{d\+D\+\_\+em\+\_\+0x}} (double logx, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_adbc412e04468c4dafa15ae67c3d6c536}{D\+\_\+em\+\_\+inf\+\_\+corr}} (double x, double xc, double Tg, double Np, double NHe\+II, double NHe\+III)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a176f37bde0ddddfc478575d7185d9b1c}{D\+\_\+em\+\_\+func}} (double x, double xc, double Tg, double Np, double NHe\+II, double NHe\+III)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a92e04be1277a34dfd9d49dd8492ef908}{D\+\_\+\+T\+\_\+func}} (double x, double xc)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_ade3a5b3ed76865197b2d7cfdb286e4ca}{d\+D\+\_\+\+K\+\_\+0x}} (double logx, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_af3c6bcd222729ea7383db216b0f2f277}{D\+\_\+\+K\+\_\+func}} (double x, double xc, double Tg, double Np, double NHe\+II, double NHe\+III)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a6f6e178300633d7ab1e3b2c4cb6bf3d1}{D\+\_\+\+CS\+\_\+func}} (double x, double xc)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a04872b526c056ab13925731e2db2c9e3}{mu\+\_\+sol\+\_\+\+O0}} (double mu0, double x, double z, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, double fac)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_acd306dd8ad9ac6e931e312716a73c27c}{mu\+\_\+sol\+\_\+\+O1\+\_\+log\+\_\+only}} (double mu0, double x, double z, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, double fac)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_af19a631e90be8e76e035aa0a8933d6a3}{mu\+\_\+sol\+\_\+\+O1}} (double mu0, double x, double z, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, double fac)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_aae8ce3a2dfabdee42df300778f75889d}{mu\+\_\+sol\+\_\+\+Khatri}} (double mu0, double x, double z, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a426be4196ec1ddcf1e41ab39053fb9e2}{d\+Int\+\_\+\+Energy\+\_\+mu0}} (double logx, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_ac97c779b8f18d57af470cdab2b2e3ff4}{Int\+\_\+\+Energy\+\_\+mu0}} (double xc)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a879cbd90dab9fba1a46cbc5eaaa607cf}{d\+Int\+\_\+\+Energy\+\_\+mu1\+\_\+log}} (double logx, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a1fb8a1ceecf68251166aa2e43225899e}{Int\+\_\+\+Energy\+\_\+mu1\+\_\+log}} (double xc)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a8f5a1c3cb41a3f6700b70ff2de708518}{d\+Int\+\_\+\+Energy\+\_\+mu1\+\_\+\+Dmu}} (double logx, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a9b282416ad61992379389e2fff9db353}{Int\+\_\+\+Energy\+\_\+mu1\+\_\+\+Dmu}} (double xc)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a66c175b7ae6c388ac5634555caf16428}{d\+Int\+\_\+\+Energy\+\_\+mu1\+\_\+\+Dem}} (double logx, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_acefef6cacdd91e883ed9dbf9d82bed2a}{Int\+\_\+\+Energy\+\_\+mu1\+\_\+\+Dem}} (double z, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, double fac)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a6a1f02cd8c8c73b2e5bca16550f099c7}{d\+Imu\+\_\+\+Int\+\_\+\+O0}} (double logx, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a0221be18927b8b47d06c566698c3a1bd}{Imu\+\_\+integral\+\_\+\+O0}} (double z, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, double fac)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a84db2cb68d717bf4ee8e33d4583a6a06}{DImu\+\_\+integral\+\_\+\+O0\+\_\+no\+\_\+norm}} (double z, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, double fac)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a7f0ebafa629cbd79d6b46bbcf6ed4451}{DImu\+\_\+integral\+\_\+\+O0}} (double z, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, double fac)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a9f1947c7fcb810fd1bb41c26585d0d31}{d\+Imu\+\_\+\+Int\+\_\+\+O1}} (double logx, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a0ba869db04ce4dc9a24e43577ec9dee9}{Imu\+\_\+integral\+\_\+\+O1}} (double z, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, double fac)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_aec832ff4fec2690aa58d716401942287}{DImu\+\_\+integral\+\_\+\+O1}} (double z, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, double fac)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a32a3857ded8da898e624c41374568cf7}{d\+Imu\+\_\+\+Int\+\_\+\+O1\+\_\+log\+\_\+only}} (double logx, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a2a20c7f18afe4e4eb20d7fa817578fd3}{Imu\+\_\+integral\+\_\+\+O1\+\_\+log\+\_\+only}} (double z, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, double fac)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a31cfa21c1fd0fe7856f247817f8c41fe}{DImu\+\_\+integral\+\_\+\+O1\+\_\+log\+\_\+only}} (double z, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, double fac)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_adef8e2d16b13b5a0226c643bdcccdc58}{d\+Imu\+\_\+\+Int\+\_\+\+Khatri}} (double logx, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a29fdea451c2d78ba05aa1c883696a63c}{Imu\+\_\+integral\+\_\+\+Khatri}} (double z, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, double fac)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a412fecddc8ce35aacd1b3408d2e6b454}{DImu\+\_\+integral\+\_\+\+Khatri}} (double z, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, double fac)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a00df3e912b27309ef1d7c51efbc2b82b}{d\+Dtau\+\_\+mu\+\_\+\+Int\+\_\+\+DC}} (double logz, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a21f402bab9dda925331258d990f19148}{Dtau\+\_\+mu\+\_\+\+Int\+\_\+\+DC}} (double z, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, double fac)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_acfea513986cb19b757b7fdf92c605364}{dtau\+\_\+mu\+\_\+\+Int\+\_\+\+DC}} (double logz, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_adfb83f695a82cdac0d17e77c81165257}{tau\+\_\+mu\+\_\+\+Int\+\_\+\+DC}} (double z, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, double fac)
+\item 
+vector$<$ int $>$ \mbox{\hyperlink{analytic__solutions_8cpp_af4f8f67e189f2ab08782014e3c568a4f}{mem\+\_\+index\+\_\+tau}} (10, -\/10)
+\item 
+void \mbox{\hyperlink{analytic__solutions_8cpp_a2f0dcbc78a468dfe773f4d5092af0af9}{compute\+\_\+splines}} (int si, double(\texorpdfstring{$\ast$}{*}fptr)(double, void \texorpdfstring{$\ast$}{*}p), void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a9bdab44b29472285dcc23e21f58ac1d0}{d\+Dtau\+\_\+\+Int\+\_\+spline}} (double logz, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_ab9b6fc7b642c01fba52a397a44880973}{dtau\+\_\+mu\+\_\+\+Int\+\_\+\+O0}} (double logz, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a2690f735e4c7ee89ccaeeff448e3b4b5}{tau\+\_\+mu\+\_\+\+Int\+\_\+\+O0}} (double z, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, double fac)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a836a34bb0c74c0f2e968ae1a5448ef0f}{dtau\+\_\+mu\+\_\+\+Int\+\_\+\+O1}} (double logz, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a07b272bdf51d3adc770debe4e2d2c968}{tau\+\_\+mu\+\_\+\+Int\+\_\+\+O1}} (double z, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, double fac)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a010d269b9497aafec8862389f3a1366e}{dtau\+\_\+mu\+\_\+\+Int\+\_\+\+O1\+\_\+log\+\_\+only}} (double logz, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a5a7e7261913cad262b9ba836e639eb6c}{tau\+\_\+mu\+\_\+\+Int\+\_\+\+O1\+\_\+log\+\_\+only}} (double z, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, double fac)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a919d86ceca9969ee41cebcec61611beb}{dtau\+\_\+mu\+\_\+\+Int\+\_\+\+Khatri}} (double logz, void \texorpdfstring{$\ast$}{*}p)
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_acdd2e12b743214b7f54e9e4db185f1e7}{tau\+\_\+mu\+\_\+\+Int\+\_\+\+Khatri}} (double z, \mbox{\hyperlink{class_cosmos}{Cosmos}} \&cosm, double fac)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+const double \mbox{\hyperlink{analytic__solutions_8cpp_a0f2d6cc98af5b56228539a7e18fe8441}{G21\+\_\+\+Int}} =2.\+404113806319189
+\item 
+const double \mbox{\hyperlink{analytic__solutions_8cpp_a539db44db7d8259cfa2baddf04e949d3}{G31\+\_\+\+Int}} =6.\+493939402266829
+\item 
+const double \mbox{\hyperlink{analytic__solutions_8cpp_ae096be8a05e29fca9d79ffe101892428}{kappa\+\_\+pl}} =2.\+141851504502378
+\item 
+const double \mbox{\hyperlink{analytic__solutions_8cpp_ae35ccfea47f0da0a31cf1d13c80f3c58}{gamma\+\_\+E}} =0.\+5772156649015328606059182
+\item 
+const double \mbox{\hyperlink{analytic__solutions_8cpp_a3aacd06becfb4be7acb59a443e5b589f}{gamma\+\_\+N}} =0.\+7769
+\item 
+bool \mbox{\hyperlink{analytic__solutions_8cpp_a8306d13f5bbf79c088f101abd16e77cc}{use\+\_\+matching}} =0
+\item 
+bool \mbox{\hyperlink{analytic__solutions_8cpp_ab616d5937494cce2f9aabbebc305cc02}{dlnxcdy\+\_\+on}} =1
+\item 
+bool \mbox{\hyperlink{analytic__solutions_8cpp_a294e6f05bf86fc380402660ccfbd89f9}{Dem\+\_\+on}} =1
+\item 
+bool \mbox{\hyperlink{analytic__solutions_8cpp_a29f3108d4ea2f4177d9504995a8eec2a}{DK\+\_\+on}} =0
+\item 
+bool \mbox{\hyperlink{analytic__solutions_8cpp_ad99c58dcf846961cd782f4d5a5d21086}{DCS\+\_\+on}} =0
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a52f219e27de5e6f89f236b9ecd79811e}{tau\+\_\+\+Int\+\_\+corrs}} =1.\+8e+5
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_ad354dd920b1cc2a54ac0884939b2e735}{glob\+\_\+u}}
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_adb1bf202ffe572841ac18c2779ebdf99}{glob\+\_\+phi}}
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_af114a5635ded6702e2b63747a907edc6}{glob\+\_\+xv}}
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_aeb54414138f624409f2c21ddf7904637}{A\+\_\+std}} =0.\+0
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a7e185c7bd9f021dbeb24db4449b72ed8}{z\+\_\+std}} =0
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_aca1fa35248b26f890c134ce05e556ef7}{A\+\_\+std\+\_\+p\+\_\+log}} =0.\+0
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a26f965034570587669eeab37984d629c}{z\+\_\+std\+\_\+p\+\_\+log}} =0
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a265d9804ae5f6d7e4b7b46657a2d2218}{A\+\_\+all\+\_\+v}} =0.\+0
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a61aa868e3cb1e8dca620b7cdf2cfad7d}{z\+\_\+all}} =0
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a8bfabfca79674e1a67fedae57201ef1d}{zmin\+\_\+spline}} =1.\+0e+4
+\item 
+double \mbox{\hyperlink{analytic__solutions_8cpp_a2621cab9e8ee912e04688dedab24fb3a}{zmax\+\_\+spline}} =5.\+0e+7
+\item 
+int \mbox{\hyperlink{analytic__solutions_8cpp_ad73ca2c3cc0be7aa1f2ab69485fbcc73}{np\+\_\+spline}} =100
+\item 
+int \mbox{\hyperlink{analytic__solutions_8cpp_a3f044922d7cba6d912fabd1fb536a866}{current\+\_\+mem\+\_\+index}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{analytic__solutions_8cpp_a8e34c149d10845591383766b67eb5af0}\label{analytic__solutions_8cpp_a8e34c149d10845591383766b67eb5af0} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!A\_all@{A\_all}}
+\index{A\_all@{A\_all}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{A\_all()}{A\_all()}}
+{\footnotesize\ttfamily double A\+\_\+all (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{double}]{fac }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_abc29a6b79de40b485a0262b921cf0eb3}\label{analytic__solutions_8cpp_abc29a6b79de40b485a0262b921cf0eb3} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!A\_all\_approx@{A\_all\_approx}}
+\index{A\_all\_approx@{A\_all\_approx}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{A\_all\_approx()}{A\_all\_approx()}}
+{\footnotesize\ttfamily double A\+\_\+all\+\_\+approx (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{double}]{fac }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a1b37fbd16385560c4ab6d65cfd537f1a}\label{analytic__solutions_8cpp_a1b37fbd16385560c4ab6d65cfd537f1a} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!A\_standard@{A\_standard}}
+\index{A\_standard@{A\_standard}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{A\_standard()}{A\_standard()}}
+{\footnotesize\ttfamily double A\+\_\+standard (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{double}]{fac }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_af47dfebfb91251d7cd68401645891ecf}\label{analytic__solutions_8cpp_af47dfebfb91251d7cd68401645891ecf} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!A\_standard\_approx@{A\_standard\_approx}}
+\index{A\_standard\_approx@{A\_standard\_approx}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{A\_standard\_approx()}{A\_standard\_approx()}}
+{\footnotesize\ttfamily double A\+\_\+standard\+\_\+approx (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{double}]{fac }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_add6e567d7339ba6e7d02e94b4d4c1b53}\label{analytic__solutions_8cpp_add6e567d7339ba6e7d02e94b4d4c1b53} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!A\_standard\_plus\_log@{A\_standard\_plus\_log}}
+\index{A\_standard\_plus\_log@{A\_standard\_plus\_log}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{A\_standard\_plus\_log()}{A\_standard\_plus\_log()}}
+{\footnotesize\ttfamily double A\+\_\+standard\+\_\+plus\+\_\+log (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{double}]{fac }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a728e15091bcc2798717bb23399a5fd92}\label{analytic__solutions_8cpp_a728e15091bcc2798717bb23399a5fd92} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!A\_standard\_plus\_log\_approx@{A\_standard\_plus\_log\_approx}}
+\index{A\_standard\_plus\_log\_approx@{A\_standard\_plus\_log\_approx}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{A\_standard\_plus\_log\_approx()}{A\_standard\_plus\_log\_approx()}}
+{\footnotesize\ttfamily double A\+\_\+standard\+\_\+plus\+\_\+log\+\_\+approx (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{double}]{fac }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a89406e15c8a91e5ba6f494ba377b7571}\label{analytic__solutions_8cpp_a89406e15c8a91e5ba6f494ba377b7571} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!compute\_dlnxc\_dy@{compute\_dlnxc\_dy}}
+\index{compute\_dlnxc\_dy@{compute\_dlnxc\_dy}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{compute\_dlnxc\_dy()}{compute\_dlnxc\_dy()}}
+{\footnotesize\ttfamily double compute\+\_\+dlnxc\+\_\+dy (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{double}]{fac }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a28bba52a4a128ae5f69e46aba2a99270}\label{analytic__solutions_8cpp_a28bba52a4a128ae5f69e46aba2a99270} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!compute\_dlnxc\_nr\_dy@{compute\_dlnxc\_nr\_dy}}
+\index{compute\_dlnxc\_nr\_dy@{compute\_dlnxc\_nr\_dy}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{compute\_dlnxc\_nr\_dy()}{compute\_dlnxc\_nr\_dy()}}
+{\footnotesize\ttfamily double compute\+\_\+dlnxc\+\_\+nr\+\_\+dy (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{double}]{fac }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_ad45a872821ca80ae2f47dd9d6b117a13}\label{analytic__solutions_8cpp_ad45a872821ca80ae2f47dd9d6b117a13} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!compute\_DTg\_x@{compute\_DTg\_x}}
+\index{compute\_DTg\_x@{compute\_DTg\_x}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{compute\_DTg\_x()}{compute\_DTg\_x()}}
+{\footnotesize\ttfamily double compute\+\_\+\+DTg\+\_\+x (\begin{DoxyParamCaption}\item[{double}]{x,  }\item[{double}]{Dn,  }\item[{double}]{Tg }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_adc914803426f3a8c9f235fb1f0655e99}\label{analytic__solutions_8cpp_adc914803426f3a8c9f235fb1f0655e99} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!compute\_mu@{compute\_mu}}
+\index{compute\_mu@{compute\_mu}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{compute\_mu()}{compute\_mu()}}
+{\footnotesize\ttfamily double compute\+\_\+mu (\begin{DoxyParamCaption}\item[{double}]{x,  }\item[{double}]{Dnx,  }\item[{double}]{Tg,  }\item[{double}]{Te }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a2f0dcbc78a468dfe773f4d5092af0af9}\label{analytic__solutions_8cpp_a2f0dcbc78a468dfe773f4d5092af0af9} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!compute\_splines@{compute\_splines}}
+\index{compute\_splines@{compute\_splines}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{compute\_splines()}{compute\_splines()}}
+{\footnotesize\ttfamily void compute\+\_\+splines (\begin{DoxyParamCaption}\item[{int}]{si,  }\item[{double(\texorpdfstring{$\ast$}{*})(double, void \texorpdfstring{$\ast$}{*}p)}]{fptr,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a9c1a81692e414ab7032377f74f913777}\label{analytic__solutions_8cpp_a9c1a81692e414ab7032377f74f913777} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!compute\_Tg\_x@{compute\_Tg\_x}}
+\index{compute\_Tg\_x@{compute\_Tg\_x}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{compute\_Tg\_x()}{compute\_Tg\_x()}}
+{\footnotesize\ttfamily double compute\+\_\+\+Tg\+\_\+x (\begin{DoxyParamCaption}\item[{double}]{x,  }\item[{double}]{Dn,  }\item[{double}]{Tg }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a7798929f05eaea09e891fa402c075211}\label{analytic__solutions_8cpp_a7798929f05eaea09e891fa402c075211} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!compute\_xc@{compute\_xc}}
+\index{compute\_xc@{compute\_xc}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{compute\_xc()}{compute\_xc()}}
+{\footnotesize\ttfamily double compute\+\_\+xc (\begin{DoxyParamCaption}\item[{double}]{Tg,  }\item[{double}]{Np,  }\item[{double}]{NHe\+II,  }\item[{double}]{NHe\+III,  }\item[{double}]{fac }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_aee321fb9f25fc5ade71463bb70c36299}\label{analytic__solutions_8cpp_aee321fb9f25fc5ade71463bb70c36299} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!compute\_xc\_DC\_nr@{compute\_xc\_DC\_nr}}
+\index{compute\_xc\_DC\_nr@{compute\_xc\_DC\_nr}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{compute\_xc\_DC\_nr()}{compute\_xc\_DC\_nr()}}
+{\footnotesize\ttfamily double compute\+\_\+xc\+\_\+\+DC\+\_\+nr (\begin{DoxyParamCaption}\item[{double}]{Tg,  }\item[{double}]{Np,  }\item[{double}]{NHe\+II,  }\item[{double}]{NHe\+III,  }\item[{double}]{fac }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a4c9bc98444950f8fe73f21acd2114658}\label{analytic__solutions_8cpp_a4c9bc98444950f8fe73f21acd2114658} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!compute\_xc\_DC\_nr\_func@{compute\_xc\_DC\_nr\_func}}
+\index{compute\_xc\_DC\_nr\_func@{compute\_xc\_DC\_nr\_func}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{compute\_xc\_DC\_nr\_func()}{compute\_xc\_DC\_nr\_func()}}
+{\footnotesize\ttfamily double compute\+\_\+xc\+\_\+\+DC\+\_\+nr\+\_\+func (\begin{DoxyParamCaption}\item[{double \texorpdfstring{$\ast$}{*}}]{xc,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a15414b9a2baa7b1789550bc58f074f33}\label{analytic__solutions_8cpp_a15414b9a2baa7b1789550bc58f074f33} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!compute\_xc\_func@{compute\_xc\_func}}
+\index{compute\_xc\_func@{compute\_xc\_func}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{compute\_xc\_func()}{compute\_xc\_func()}}
+{\footnotesize\ttfamily double compute\+\_\+xc\+\_\+func (\begin{DoxyParamCaption}\item[{double \texorpdfstring{$\ast$}{*}}]{xc,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_acd4305e515ca57a64f2fd271d1bda6cc}\label{analytic__solutions_8cpp_acd4305e515ca57a64f2fd271d1bda6cc} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!compute\_xc\_nr@{compute\_xc\_nr}}
+\index{compute\_xc\_nr@{compute\_xc\_nr}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{compute\_xc\_nr()}{compute\_xc\_nr()}}
+{\footnotesize\ttfamily double compute\+\_\+xc\+\_\+nr (\begin{DoxyParamCaption}\item[{double}]{Tg,  }\item[{double}]{Np,  }\item[{double}]{NHe\+II,  }\item[{double}]{NHe\+III,  }\item[{double}]{fac }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a5a7ebf1bbc1df0e437c3db430eac687a}\label{analytic__solutions_8cpp_a5a7ebf1bbc1df0e437c3db430eac687a} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!compute\_xc\_nr\_func@{compute\_xc\_nr\_func}}
+\index{compute\_xc\_nr\_func@{compute\_xc\_nr\_func}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{compute\_xc\_nr\_func()}{compute\_xc\_nr\_func()}}
+{\footnotesize\ttfamily double compute\+\_\+xc\+\_\+nr\+\_\+func (\begin{DoxyParamCaption}\item[{double \texorpdfstring{$\ast$}{*}}]{xc,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a6f6e178300633d7ab1e3b2c4cb6bf3d1}\label{analytic__solutions_8cpp_a6f6e178300633d7ab1e3b2c4cb6bf3d1} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!D\_CS\_func@{D\_CS\_func}}
+\index{D\_CS\_func@{D\_CS\_func}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{D\_CS\_func()}{D\_CS\_func()}}
+{\footnotesize\ttfamily double D\+\_\+\+CS\+\_\+func (\begin{DoxyParamCaption}\item[{double}]{x,  }\item[{double}]{xc }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a176f37bde0ddddfc478575d7185d9b1c}\label{analytic__solutions_8cpp_a176f37bde0ddddfc478575d7185d9b1c} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!D\_em\_func@{D\_em\_func}}
+\index{D\_em\_func@{D\_em\_func}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{D\_em\_func()}{D\_em\_func()}}
+{\footnotesize\ttfamily double D\+\_\+em\+\_\+func (\begin{DoxyParamCaption}\item[{double}]{x,  }\item[{double}]{xc,  }\item[{double}]{Tg,  }\item[{double}]{Np,  }\item[{double}]{NHe\+II,  }\item[{double}]{NHe\+III }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_adbc412e04468c4dafa15ae67c3d6c536}\label{analytic__solutions_8cpp_adbc412e04468c4dafa15ae67c3d6c536} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!D\_em\_inf\_corr@{D\_em\_inf\_corr}}
+\index{D\_em\_inf\_corr@{D\_em\_inf\_corr}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{D\_em\_inf\_corr()}{D\_em\_inf\_corr()}}
+{\footnotesize\ttfamily double D\+\_\+em\+\_\+inf\+\_\+corr (\begin{DoxyParamCaption}\item[{double}]{x,  }\item[{double}]{xc,  }\item[{double}]{Tg,  }\item[{double}]{Np,  }\item[{double}]{NHe\+II,  }\item[{double}]{NHe\+III }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_af3c6bcd222729ea7383db216b0f2f277}\label{analytic__solutions_8cpp_af3c6bcd222729ea7383db216b0f2f277} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!D\_K\_func@{D\_K\_func}}
+\index{D\_K\_func@{D\_K\_func}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{D\_K\_func()}{D\_K\_func()}}
+{\footnotesize\ttfamily double D\+\_\+\+K\+\_\+func (\begin{DoxyParamCaption}\item[{double}]{x,  }\item[{double}]{xc,  }\item[{double}]{Tg,  }\item[{double}]{Np,  }\item[{double}]{NHe\+II,  }\item[{double}]{NHe\+III }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_aa9c0d25a0e23d1eaf099a2463e15a111}\label{analytic__solutions_8cpp_aa9c0d25a0e23d1eaf099a2463e15a111} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!D\_mu\_func@{D\_mu\_func}}
+\index{D\_mu\_func@{D\_mu\_func}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{D\_mu\_func()}{D\_mu\_func()}}
+{\footnotesize\ttfamily double D\+\_\+mu\+\_\+func (\begin{DoxyParamCaption}\item[{double}]{x,  }\item[{double}]{xc }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a92e04be1277a34dfd9d49dd8492ef908}\label{analytic__solutions_8cpp_a92e04be1277a34dfd9d49dd8492ef908} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!D\_T\_func@{D\_T\_func}}
+\index{D\_T\_func@{D\_T\_func}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{D\_T\_func()}{D\_T\_func()}}
+{\footnotesize\ttfamily double D\+\_\+\+T\+\_\+func (\begin{DoxyParamCaption}\item[{double}]{x,  }\item[{double}]{xc }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a34d55d59e16da21175b571a45c644bc2}\label{analytic__solutions_8cpp_a34d55d59e16da21175b571a45c644bc2} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!dA\_all@{dA\_all}}
+\index{dA\_all@{dA\_all}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{dA\_all()}{dA\_all()}}
+{\footnotesize\ttfamily double d\+A\+\_\+all (\begin{DoxyParamCaption}\item[{double}]{logx,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a952983889359d6541ef9d46d3db05998}\label{analytic__solutions_8cpp_a952983889359d6541ef9d46d3db05998} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!dA\_standard\_plus\_log@{dA\_standard\_plus\_log}}
+\index{dA\_standard\_plus\_log@{dA\_standard\_plus\_log}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{dA\_standard\_plus\_log()}{dA\_standard\_plus\_log()}}
+{\footnotesize\ttfamily double d\+A\+\_\+standard\+\_\+plus\+\_\+log (\begin{DoxyParamCaption}\item[{double}]{logx,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_ab7c7c89fe17e3116e6bd12905f2b9327}\label{analytic__solutions_8cpp_ab7c7c89fe17e3116e6bd12905f2b9327} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!dD\_em\_0inf@{dD\_em\_0inf}}
+\index{dD\_em\_0inf@{dD\_em\_0inf}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{dD\_em\_0inf()}{dD\_em\_0inf()}}
+{\footnotesize\ttfamily double d\+D\+\_\+em\+\_\+0inf (\begin{DoxyParamCaption}\item[{double}]{logx,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_aff5c25678499d6db11bd9a59818541f0}\label{analytic__solutions_8cpp_aff5c25678499d6db11bd9a59818541f0} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!dD\_em\_0x@{dD\_em\_0x}}
+\index{dD\_em\_0x@{dD\_em\_0x}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{dD\_em\_0x()}{dD\_em\_0x()}}
+{\footnotesize\ttfamily double d\+D\+\_\+em\+\_\+0x (\begin{DoxyParamCaption}\item[{double}]{logx,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_ade3a5b3ed76865197b2d7cfdb286e4ca}\label{analytic__solutions_8cpp_ade3a5b3ed76865197b2d7cfdb286e4ca} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!dD\_K\_0x@{dD\_K\_0x}}
+\index{dD\_K\_0x@{dD\_K\_0x}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{dD\_K\_0x()}{dD\_K\_0x()}}
+{\footnotesize\ttfamily double d\+D\+\_\+\+K\+\_\+0x (\begin{DoxyParamCaption}\item[{double}]{logx,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a9bdab44b29472285dcc23e21f58ac1d0}\label{analytic__solutions_8cpp_a9bdab44b29472285dcc23e21f58ac1d0} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!dDtau\_Int\_spline@{dDtau\_Int\_spline}}
+\index{dDtau\_Int\_spline@{dDtau\_Int\_spline}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{dDtau\_Int\_spline()}{dDtau\_Int\_spline()}}
+{\footnotesize\ttfamily double d\+Dtau\+\_\+\+Int\+\_\+spline (\begin{DoxyParamCaption}\item[{double}]{logz,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a00df3e912b27309ef1d7c51efbc2b82b}\label{analytic__solutions_8cpp_a00df3e912b27309ef1d7c51efbc2b82b} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!dDtau\_mu\_Int\_DC@{dDtau\_mu\_Int\_DC}}
+\index{dDtau\_mu\_Int\_DC@{dDtau\_mu\_Int\_DC}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{dDtau\_mu\_Int\_DC()}{dDtau\_mu\_Int\_DC()}}
+{\footnotesize\ttfamily double d\+Dtau\+\_\+mu\+\_\+\+Int\+\_\+\+DC (\begin{DoxyParamCaption}\item[{double}]{logz,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_adef8e2d16b13b5a0226c643bdcccdc58}\label{analytic__solutions_8cpp_adef8e2d16b13b5a0226c643bdcccdc58} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!dImu\_Int\_Khatri@{dImu\_Int\_Khatri}}
+\index{dImu\_Int\_Khatri@{dImu\_Int\_Khatri}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{dImu\_Int\_Khatri()}{dImu\_Int\_Khatri()}}
+{\footnotesize\ttfamily double d\+Imu\+\_\+\+Int\+\_\+\+Khatri (\begin{DoxyParamCaption}\item[{double}]{logx,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a6a1f02cd8c8c73b2e5bca16550f099c7}\label{analytic__solutions_8cpp_a6a1f02cd8c8c73b2e5bca16550f099c7} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!dImu\_Int\_O0@{dImu\_Int\_O0}}
+\index{dImu\_Int\_O0@{dImu\_Int\_O0}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{dImu\_Int\_O0()}{dImu\_Int\_O0()}}
+{\footnotesize\ttfamily double d\+Imu\+\_\+\+Int\+\_\+\+O0 (\begin{DoxyParamCaption}\item[{double}]{logx,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a9f1947c7fcb810fd1bb41c26585d0d31}\label{analytic__solutions_8cpp_a9f1947c7fcb810fd1bb41c26585d0d31} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!dImu\_Int\_O1@{dImu\_Int\_O1}}
+\index{dImu\_Int\_O1@{dImu\_Int\_O1}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{dImu\_Int\_O1()}{dImu\_Int\_O1()}}
+{\footnotesize\ttfamily double d\+Imu\+\_\+\+Int\+\_\+\+O1 (\begin{DoxyParamCaption}\item[{double}]{logx,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a32a3857ded8da898e624c41374568cf7}\label{analytic__solutions_8cpp_a32a3857ded8da898e624c41374568cf7} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!dImu\_Int\_O1\_log\_only@{dImu\_Int\_O1\_log\_only}}
+\index{dImu\_Int\_O1\_log\_only@{dImu\_Int\_O1\_log\_only}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{dImu\_Int\_O1\_log\_only()}{dImu\_Int\_O1\_log\_only()}}
+{\footnotesize\ttfamily double d\+Imu\+\_\+\+Int\+\_\+\+O1\+\_\+log\+\_\+only (\begin{DoxyParamCaption}\item[{double}]{logx,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a412fecddc8ce35aacd1b3408d2e6b454}\label{analytic__solutions_8cpp_a412fecddc8ce35aacd1b3408d2e6b454} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!DImu\_integral\_Khatri@{DImu\_integral\_Khatri}}
+\index{DImu\_integral\_Khatri@{DImu\_integral\_Khatri}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{DImu\_integral\_Khatri()}{DImu\_integral\_Khatri()}}
+{\footnotesize\ttfamily double DImu\+\_\+integral\+\_\+\+Khatri (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{double}]{fac }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a7f0ebafa629cbd79d6b46bbcf6ed4451}\label{analytic__solutions_8cpp_a7f0ebafa629cbd79d6b46bbcf6ed4451} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!DImu\_integral\_O0@{DImu\_integral\_O0}}
+\index{DImu\_integral\_O0@{DImu\_integral\_O0}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{DImu\_integral\_O0()}{DImu\_integral\_O0()}}
+{\footnotesize\ttfamily double DImu\+\_\+integral\+\_\+\+O0 (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{double}]{fac }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a84db2cb68d717bf4ee8e33d4583a6a06}\label{analytic__solutions_8cpp_a84db2cb68d717bf4ee8e33d4583a6a06} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!DImu\_integral\_O0\_no\_norm@{DImu\_integral\_O0\_no\_norm}}
+\index{DImu\_integral\_O0\_no\_norm@{DImu\_integral\_O0\_no\_norm}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{DImu\_integral\_O0\_no\_norm()}{DImu\_integral\_O0\_no\_norm()}}
+{\footnotesize\ttfamily double DImu\+\_\+integral\+\_\+\+O0\+\_\+no\+\_\+norm (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{double}]{fac }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_aec832ff4fec2690aa58d716401942287}\label{analytic__solutions_8cpp_aec832ff4fec2690aa58d716401942287} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!DImu\_integral\_O1@{DImu\_integral\_O1}}
+\index{DImu\_integral\_O1@{DImu\_integral\_O1}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{DImu\_integral\_O1()}{DImu\_integral\_O1()}}
+{\footnotesize\ttfamily double DImu\+\_\+integral\+\_\+\+O1 (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{double}]{fac }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a31cfa21c1fd0fe7856f247817f8c41fe}\label{analytic__solutions_8cpp_a31cfa21c1fd0fe7856f247817f8c41fe} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!DImu\_integral\_O1\_log\_only@{DImu\_integral\_O1\_log\_only}}
+\index{DImu\_integral\_O1\_log\_only@{DImu\_integral\_O1\_log\_only}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{DImu\_integral\_O1\_log\_only()}{DImu\_integral\_O1\_log\_only()}}
+{\footnotesize\ttfamily double DImu\+\_\+integral\+\_\+\+O1\+\_\+log\+\_\+only (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{double}]{fac }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a426be4196ec1ddcf1e41ab39053fb9e2}\label{analytic__solutions_8cpp_a426be4196ec1ddcf1e41ab39053fb9e2} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!dInt\_Energy\_mu0@{dInt\_Energy\_mu0}}
+\index{dInt\_Energy\_mu0@{dInt\_Energy\_mu0}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{dInt\_Energy\_mu0()}{dInt\_Energy\_mu0()}}
+{\footnotesize\ttfamily double d\+Int\+\_\+\+Energy\+\_\+mu0 (\begin{DoxyParamCaption}\item[{double}]{logx,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a66c175b7ae6c388ac5634555caf16428}\label{analytic__solutions_8cpp_a66c175b7ae6c388ac5634555caf16428} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!dInt\_Energy\_mu1\_Dem@{dInt\_Energy\_mu1\_Dem}}
+\index{dInt\_Energy\_mu1\_Dem@{dInt\_Energy\_mu1\_Dem}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{dInt\_Energy\_mu1\_Dem()}{dInt\_Energy\_mu1\_Dem()}}
+{\footnotesize\ttfamily double d\+Int\+\_\+\+Energy\+\_\+mu1\+\_\+\+Dem (\begin{DoxyParamCaption}\item[{double}]{logx,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a8f5a1c3cb41a3f6700b70ff2de708518}\label{analytic__solutions_8cpp_a8f5a1c3cb41a3f6700b70ff2de708518} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!dInt\_Energy\_mu1\_Dmu@{dInt\_Energy\_mu1\_Dmu}}
+\index{dInt\_Energy\_mu1\_Dmu@{dInt\_Energy\_mu1\_Dmu}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{dInt\_Energy\_mu1\_Dmu()}{dInt\_Energy\_mu1\_Dmu()}}
+{\footnotesize\ttfamily double d\+Int\+\_\+\+Energy\+\_\+mu1\+\_\+\+Dmu (\begin{DoxyParamCaption}\item[{double}]{logx,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a879cbd90dab9fba1a46cbc5eaaa607cf}\label{analytic__solutions_8cpp_a879cbd90dab9fba1a46cbc5eaaa607cf} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!dInt\_Energy\_mu1\_log@{dInt\_Energy\_mu1\_log}}
+\index{dInt\_Energy\_mu1\_log@{dInt\_Energy\_mu1\_log}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{dInt\_Energy\_mu1\_log()}{dInt\_Energy\_mu1\_log()}}
+{\footnotesize\ttfamily double d\+Int\+\_\+\+Energy\+\_\+mu1\+\_\+log (\begin{DoxyParamCaption}\item[{double}]{logx,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a89ee1b2dd9fef4239eff78d4e5f1960b}\label{analytic__solutions_8cpp_a89ee1b2dd9fef4239eff78d4e5f1960b} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!dkappamu@{dkappamu}}
+\index{dkappamu@{dkappamu}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{dkappamu()}{dkappamu()}}
+{\footnotesize\ttfamily double dkappamu (\begin{DoxyParamCaption}\item[{double}]{logx,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a436bfa4f97e6b63be804e2c0a6dc25ca}\label{analytic__solutions_8cpp_a436bfa4f97e6b63be804e2c0a6dc25ca} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!dkappamu\_O1@{dkappamu\_O1}}
+\index{dkappamu\_O1@{dkappamu\_O1}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{dkappamu\_O1()}{dkappamu\_O1()}}
+{\footnotesize\ttfamily double dkappamu\+\_\+\+O1 (\begin{DoxyParamCaption}\item[{double}]{logx,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a0ac3f7e4fc38cfc8c16ba1cef60ca920}\label{analytic__solutions_8cpp_a0ac3f7e4fc38cfc8c16ba1cef60ca920} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!dkappamu\_O1\_log\_only@{dkappamu\_O1\_log\_only}}
+\index{dkappamu\_O1\_log\_only@{dkappamu\_O1\_log\_only}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{dkappamu\_O1\_log\_only()}{dkappamu\_O1\_log\_only()}}
+{\footnotesize\ttfamily double dkappamu\+\_\+\+O1\+\_\+log\+\_\+only (\begin{DoxyParamCaption}\item[{double}]{logx,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_acfea513986cb19b757b7fdf92c605364}\label{analytic__solutions_8cpp_acfea513986cb19b757b7fdf92c605364} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!dtau\_mu\_Int\_DC@{dtau\_mu\_Int\_DC}}
+\index{dtau\_mu\_Int\_DC@{dtau\_mu\_Int\_DC}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{dtau\_mu\_Int\_DC()}{dtau\_mu\_Int\_DC()}}
+{\footnotesize\ttfamily double dtau\+\_\+mu\+\_\+\+Int\+\_\+\+DC (\begin{DoxyParamCaption}\item[{double}]{logz,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a21f402bab9dda925331258d990f19148}\label{analytic__solutions_8cpp_a21f402bab9dda925331258d990f19148} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!Dtau\_mu\_Int\_DC@{Dtau\_mu\_Int\_DC}}
+\index{Dtau\_mu\_Int\_DC@{Dtau\_mu\_Int\_DC}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{Dtau\_mu\_Int\_DC()}{Dtau\_mu\_Int\_DC()}}
+{\footnotesize\ttfamily double Dtau\+\_\+mu\+\_\+\+Int\+\_\+\+DC (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{double}]{fac }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a919d86ceca9969ee41cebcec61611beb}\label{analytic__solutions_8cpp_a919d86ceca9969ee41cebcec61611beb} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!dtau\_mu\_Int\_Khatri@{dtau\_mu\_Int\_Khatri}}
+\index{dtau\_mu\_Int\_Khatri@{dtau\_mu\_Int\_Khatri}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{dtau\_mu\_Int\_Khatri()}{dtau\_mu\_Int\_Khatri()}}
+{\footnotesize\ttfamily double dtau\+\_\+mu\+\_\+\+Int\+\_\+\+Khatri (\begin{DoxyParamCaption}\item[{double}]{logz,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_ab9b6fc7b642c01fba52a397a44880973}\label{analytic__solutions_8cpp_ab9b6fc7b642c01fba52a397a44880973} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!dtau\_mu\_Int\_O0@{dtau\_mu\_Int\_O0}}
+\index{dtau\_mu\_Int\_O0@{dtau\_mu\_Int\_O0}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{dtau\_mu\_Int\_O0()}{dtau\_mu\_Int\_O0()}}
+{\footnotesize\ttfamily double dtau\+\_\+mu\+\_\+\+Int\+\_\+\+O0 (\begin{DoxyParamCaption}\item[{double}]{logz,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a836a34bb0c74c0f2e968ae1a5448ef0f}\label{analytic__solutions_8cpp_a836a34bb0c74c0f2e968ae1a5448ef0f} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!dtau\_mu\_Int\_O1@{dtau\_mu\_Int\_O1}}
+\index{dtau\_mu\_Int\_O1@{dtau\_mu\_Int\_O1}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{dtau\_mu\_Int\_O1()}{dtau\_mu\_Int\_O1()}}
+{\footnotesize\ttfamily double dtau\+\_\+mu\+\_\+\+Int\+\_\+\+O1 (\begin{DoxyParamCaption}\item[{double}]{logz,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a010d269b9497aafec8862389f3a1366e}\label{analytic__solutions_8cpp_a010d269b9497aafec8862389f3a1366e} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!dtau\_mu\_Int\_O1\_log\_only@{dtau\_mu\_Int\_O1\_log\_only}}
+\index{dtau\_mu\_Int\_O1\_log\_only@{dtau\_mu\_Int\_O1\_log\_only}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{dtau\_mu\_Int\_O1\_log\_only()}{dtau\_mu\_Int\_O1\_log\_only()}}
+{\footnotesize\ttfamily double dtau\+\_\+mu\+\_\+\+Int\+\_\+\+O1\+\_\+log\+\_\+only (\begin{DoxyParamCaption}\item[{double}]{logz,  }\item[{void \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a18ff6de83b678b4b50bed462a504f425}\label{analytic__solutions_8cpp_a18ff6de83b678b4b50bed462a504f425} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!Get\_gamma\_N@{Get\_gamma\_N}}
+\index{Get\_gamma\_N@{Get\_gamma\_N}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{Get\_gamma\_N()}{Get\_gamma\_N()}}
+{\footnotesize\ttfamily double Get\+\_\+gamma\+\_\+N (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a79ab8e15a5d54b024e579101bb365a58}\label{analytic__solutions_8cpp_a79ab8e15a5d54b024e579101bb365a58} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!Get\_xc\_DC0@{Get\_xc\_DC0}}
+\index{Get\_xc\_DC0@{Get\_xc\_DC0}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{Get\_xc\_DC0()}{Get\_xc\_DC0()}}
+{\footnotesize\ttfamily double Get\+\_\+xc\+\_\+\+DC0 (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a769ca70ab424d4c619d1dfccb31c25a6}\label{analytic__solutions_8cpp_a769ca70ab424d4c619d1dfccb31c25a6} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!Get\_zmu\_DC@{Get\_zmu\_DC}}
+\index{Get\_zmu\_DC@{Get\_zmu\_DC}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{Get\_zmu\_DC()}{Get\_zmu\_DC()}}
+{\footnotesize\ttfamily double Get\+\_\+zmu\+\_\+\+DC (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a29fdea451c2d78ba05aa1c883696a63c}\label{analytic__solutions_8cpp_a29fdea451c2d78ba05aa1c883696a63c} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!Imu\_integral\_Khatri@{Imu\_integral\_Khatri}}
+\index{Imu\_integral\_Khatri@{Imu\_integral\_Khatri}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{Imu\_integral\_Khatri()}{Imu\_integral\_Khatri()}}
+{\footnotesize\ttfamily double Imu\+\_\+integral\+\_\+\+Khatri (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{double}]{fac }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a0221be18927b8b47d06c566698c3a1bd}\label{analytic__solutions_8cpp_a0221be18927b8b47d06c566698c3a1bd} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!Imu\_integral\_O0@{Imu\_integral\_O0}}
+\index{Imu\_integral\_O0@{Imu\_integral\_O0}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{Imu\_integral\_O0()}{Imu\_integral\_O0()}}
+{\footnotesize\ttfamily double Imu\+\_\+integral\+\_\+\+O0 (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{double}]{fac }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a0ba869db04ce4dc9a24e43577ec9dee9}\label{analytic__solutions_8cpp_a0ba869db04ce4dc9a24e43577ec9dee9} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!Imu\_integral\_O1@{Imu\_integral\_O1}}
+\index{Imu\_integral\_O1@{Imu\_integral\_O1}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{Imu\_integral\_O1()}{Imu\_integral\_O1()}}
+{\footnotesize\ttfamily double Imu\+\_\+integral\+\_\+\+O1 (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{double}]{fac }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a2a20c7f18afe4e4eb20d7fa817578fd3}\label{analytic__solutions_8cpp_a2a20c7f18afe4e4eb20d7fa817578fd3} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!Imu\_integral\_O1\_log\_only@{Imu\_integral\_O1\_log\_only}}
+\index{Imu\_integral\_O1\_log\_only@{Imu\_integral\_O1\_log\_only}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{Imu\_integral\_O1\_log\_only()}{Imu\_integral\_O1\_log\_only()}}
+{\footnotesize\ttfamily double Imu\+\_\+integral\+\_\+\+O1\+\_\+log\+\_\+only (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{double}]{fac }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_ac97c779b8f18d57af470cdab2b2e3ff4}\label{analytic__solutions_8cpp_ac97c779b8f18d57af470cdab2b2e3ff4} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!Int\_Energy\_mu0@{Int\_Energy\_mu0}}
+\index{Int\_Energy\_mu0@{Int\_Energy\_mu0}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{Int\_Energy\_mu0()}{Int\_Energy\_mu0()}}
+{\footnotesize\ttfamily double Int\+\_\+\+Energy\+\_\+mu0 (\begin{DoxyParamCaption}\item[{double}]{xc }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_acefef6cacdd91e883ed9dbf9d82bed2a}\label{analytic__solutions_8cpp_acefef6cacdd91e883ed9dbf9d82bed2a} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!Int\_Energy\_mu1\_Dem@{Int\_Energy\_mu1\_Dem}}
+\index{Int\_Energy\_mu1\_Dem@{Int\_Energy\_mu1\_Dem}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{Int\_Energy\_mu1\_Dem()}{Int\_Energy\_mu1\_Dem()}}
+{\footnotesize\ttfamily double Int\+\_\+\+Energy\+\_\+mu1\+\_\+\+Dem (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{double}]{fac }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a9b282416ad61992379389e2fff9db353}\label{analytic__solutions_8cpp_a9b282416ad61992379389e2fff9db353} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!Int\_Energy\_mu1\_Dmu@{Int\_Energy\_mu1\_Dmu}}
+\index{Int\_Energy\_mu1\_Dmu@{Int\_Energy\_mu1\_Dmu}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{Int\_Energy\_mu1\_Dmu()}{Int\_Energy\_mu1\_Dmu()}}
+{\footnotesize\ttfamily double Int\+\_\+\+Energy\+\_\+mu1\+\_\+\+Dmu (\begin{DoxyParamCaption}\item[{double}]{xc }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a1fb8a1ceecf68251166aa2e43225899e}\label{analytic__solutions_8cpp_a1fb8a1ceecf68251166aa2e43225899e} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!Int\_Energy\_mu1\_log@{Int\_Energy\_mu1\_log}}
+\index{Int\_Energy\_mu1\_log@{Int\_Energy\_mu1\_log}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{Int\_Energy\_mu1\_log()}{Int\_Energy\_mu1\_log()}}
+{\footnotesize\ttfamily double Int\+\_\+\+Energy\+\_\+mu1\+\_\+log (\begin{DoxyParamCaption}\item[{double}]{xc }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a8bda162c08d7c18d4267aeebf3714c98}\label{analytic__solutions_8cpp_a8bda162c08d7c18d4267aeebf3714c98} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!kappa\_integral@{kappa\_integral}}
+\index{kappa\_integral@{kappa\_integral}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{kappa\_integral()}{kappa\_integral()}}
+{\footnotesize\ttfamily double kappa\+\_\+integral (\begin{DoxyParamCaption}\item[{double}]{xc }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_ae9a01d1cf83c846166ff21fb86ed1972}\label{analytic__solutions_8cpp_ae9a01d1cf83c846166ff21fb86ed1972} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!kappa\_integral\_O1@{kappa\_integral\_O1}}
+\index{kappa\_integral\_O1@{kappa\_integral\_O1}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{kappa\_integral\_O1()}{kappa\_integral\_O1()}}
+{\footnotesize\ttfamily double kappa\+\_\+integral\+\_\+\+O1 (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{double}]{fac }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a8f85277bc08040ff72e362f5a6eab0df}\label{analytic__solutions_8cpp_a8f85277bc08040ff72e362f5a6eab0df} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!kappa\_integral\_O1\_log\_only@{kappa\_integral\_O1\_log\_only}}
+\index{kappa\_integral\_O1\_log\_only@{kappa\_integral\_O1\_log\_only}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{kappa\_integral\_O1\_log\_only()}{kappa\_integral\_O1\_log\_only()}}
+{\footnotesize\ttfamily double kappa\+\_\+integral\+\_\+\+O1\+\_\+log\+\_\+only (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{double}]{fac }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a1398c11835b1adb0548b0d0f8c9cba92}\label{analytic__solutions_8cpp_a1398c11835b1adb0548b0d0f8c9cba92} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!Lambda\_func\_DC@{Lambda\_func\_DC}}
+\index{Lambda\_func\_DC@{Lambda\_func\_DC}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{Lambda\_func\_DC()}{Lambda\_func\_DC()}}
+{\footnotesize\ttfamily double Lambda\+\_\+func\+\_\+\+DC (\begin{DoxyParamCaption}\item[{double}]{x,  }\item[{double}]{Tg,  }\item[{double}]{Np,  }\item[{double}]{NHe\+II,  }\item[{double}]{NHe\+III }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a4577eec2da14446bd0ab375dcf9932db}\label{analytic__solutions_8cpp_a4577eec2da14446bd0ab375dcf9932db} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!Lambda\_func\_DC\_BR@{Lambda\_func\_DC\_BR}}
+\index{Lambda\_func\_DC\_BR@{Lambda\_func\_DC\_BR}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{Lambda\_func\_DC\_BR()}{Lambda\_func\_DC\_BR()}}
+{\footnotesize\ttfamily double Lambda\+\_\+func\+\_\+\+DC\+\_\+\+BR (\begin{DoxyParamCaption}\item[{double}]{x,  }\item[{double}]{Tg,  }\item[{double}]{Np,  }\item[{double}]{NHe\+II,  }\item[{double}]{NHe\+III }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a000ed9eca33288ea020d7927e41f350b}\label{analytic__solutions_8cpp_a000ed9eca33288ea020d7927e41f350b} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!Lambda\_func\_DC\_BR\_nr@{Lambda\_func\_DC\_BR\_nr}}
+\index{Lambda\_func\_DC\_BR\_nr@{Lambda\_func\_DC\_BR\_nr}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{Lambda\_func\_DC\_BR\_nr()}{Lambda\_func\_DC\_BR\_nr()}}
+{\footnotesize\ttfamily double Lambda\+\_\+func\+\_\+\+DC\+\_\+\+BR\+\_\+nr (\begin{DoxyParamCaption}\item[{double}]{x,  }\item[{double}]{Tg,  }\item[{double}]{Np,  }\item[{double}]{NHe\+II,  }\item[{double}]{NHe\+III }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a7a65feb1a4f12730bb8e3448c1564ef0}\label{analytic__solutions_8cpp_a7a65feb1a4f12730bb8e3448c1564ef0} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!Lambda\_func\_DC\_nr@{Lambda\_func\_DC\_nr}}
+\index{Lambda\_func\_DC\_nr@{Lambda\_func\_DC\_nr}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{Lambda\_func\_DC\_nr()}{Lambda\_func\_DC\_nr()}}
+{\footnotesize\ttfamily double Lambda\+\_\+func\+\_\+\+DC\+\_\+nr (\begin{DoxyParamCaption}\item[{double}]{x,  }\item[{double}]{Tg,  }\item[{double}]{Np,  }\item[{double}]{NHe\+II,  }\item[{double}]{NHe\+III }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a9035ec6c25e3462ca9b9c2fc134ab7ab}\label{analytic__solutions_8cpp_a9035ec6c25e3462ca9b9c2fc134ab7ab} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!log\_1\_p\_1\_over\_n\_x\_m1@{log\_1\_p\_1\_over\_n\_x\_m1}}
+\index{log\_1\_p\_1\_over\_n\_x\_m1@{log\_1\_p\_1\_over\_n\_x\_m1}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{log\_1\_p\_1\_over\_n\_x\_m1()}{log\_1\_p\_1\_over\_n\_x\_m1()}}
+{\footnotesize\ttfamily double log\+\_\+1\+\_\+p\+\_\+1\+\_\+over\+\_\+n\+\_\+x\+\_\+m1 (\begin{DoxyParamCaption}\item[{double}]{x,  }\item[{double}]{Dn }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_af4f8f67e189f2ab08782014e3c568a4f}\label{analytic__solutions_8cpp_af4f8f67e189f2ab08782014e3c568a4f} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!mem\_index\_tau@{mem\_index\_tau}}
+\index{mem\_index\_tau@{mem\_index\_tau}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{mem\_index\_tau()}{mem\_index\_tau()}}
+{\footnotesize\ttfamily vector$<$ int $>$ mem\+\_\+index\+\_\+tau (\begin{DoxyParamCaption}\item[{10}]{,  }\item[{-\/}]{10 }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_aae8ce3a2dfabdee42df300778f75889d}\label{analytic__solutions_8cpp_aae8ce3a2dfabdee42df300778f75889d} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!mu\_sol\_Khatri@{mu\_sol\_Khatri}}
+\index{mu\_sol\_Khatri@{mu\_sol\_Khatri}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{mu\_sol\_Khatri()}{mu\_sol\_Khatri()}}
+{\footnotesize\ttfamily double mu\+\_\+sol\+\_\+\+Khatri (\begin{DoxyParamCaption}\item[{double}]{mu0,  }\item[{double}]{x,  }\item[{double}]{z,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a04872b526c056ab13925731e2db2c9e3}\label{analytic__solutions_8cpp_a04872b526c056ab13925731e2db2c9e3} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!mu\_sol\_O0@{mu\_sol\_O0}}
+\index{mu\_sol\_O0@{mu\_sol\_O0}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{mu\_sol\_O0()}{mu\_sol\_O0()}}
+{\footnotesize\ttfamily double mu\+\_\+sol\+\_\+\+O0 (\begin{DoxyParamCaption}\item[{double}]{mu0,  }\item[{double}]{x,  }\item[{double}]{z,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{double}]{fac }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_af19a631e90be8e76e035aa0a8933d6a3}\label{analytic__solutions_8cpp_af19a631e90be8e76e035aa0a8933d6a3} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!mu\_sol\_O1@{mu\_sol\_O1}}
+\index{mu\_sol\_O1@{mu\_sol\_O1}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{mu\_sol\_O1()}{mu\_sol\_O1()}}
+{\footnotesize\ttfamily double mu\+\_\+sol\+\_\+\+O1 (\begin{DoxyParamCaption}\item[{double}]{mu0,  }\item[{double}]{x,  }\item[{double}]{z,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{double}]{fac }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_acd306dd8ad9ac6e931e312716a73c27c}\label{analytic__solutions_8cpp_acd306dd8ad9ac6e931e312716a73c27c} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!mu\_sol\_O1\_log\_only@{mu\_sol\_O1\_log\_only}}
+\index{mu\_sol\_O1\_log\_only@{mu\_sol\_O1\_log\_only}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{mu\_sol\_O1\_log\_only()}{mu\_sol\_O1\_log\_only()}}
+{\footnotesize\ttfamily double mu\+\_\+sol\+\_\+\+O1\+\_\+log\+\_\+only (\begin{DoxyParamCaption}\item[{double}]{mu0,  }\item[{double}]{x,  }\item[{double}]{z,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{double}]{fac }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a716066bd510e6901be76b1f2a5edf4c1}\label{analytic__solutions_8cpp_a716066bd510e6901be76b1f2a5edf4c1} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!one\_minus\_exp\_mx\_l@{one\_minus\_exp\_mx\_l}}
+\index{one\_minus\_exp\_mx\_l@{one\_minus\_exp\_mx\_l}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{one\_minus\_exp\_mx\_l()}{one\_minus\_exp\_mx\_l()}}
+{\footnotesize\ttfamily double one\+\_\+minus\+\_\+exp\+\_\+mx\+\_\+l (\begin{DoxyParamCaption}\item[{double}]{x }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a1c9eab4d94b03a2ccc36786b6f95cfee}\label{analytic__solutions_8cpp_a1c9eab4d94b03a2ccc36786b6f95cfee} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!sup\_bb\_integrand@{sup\_bb\_integrand}}
+\index{sup\_bb\_integrand@{sup\_bb\_integrand}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{sup\_bb\_integrand()}{sup\_bb\_integrand()}}
+{\footnotesize\ttfamily double sup\+\_\+bb\+\_\+integrand (\begin{DoxyParamCaption}\item[{double}]{logx }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a359d14ba3efb4ed88ec7dbc82fe3c5a4}\label{analytic__solutions_8cpp_a359d14ba3efb4ed88ec7dbc82fe3c5a4} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!superposition\_of\_bb@{superposition\_of\_bb}}
+\index{superposition\_of\_bb@{superposition\_of\_bb}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{superposition\_of\_bb()}{superposition\_of\_bb()}}
+{\footnotesize\ttfamily double superposition\+\_\+of\+\_\+bb (\begin{DoxyParamCaption}\item[{double}]{x,  }\item[{double}]{phi\+\_\+0,  }\item[{double}]{ye }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_adfb83f695a82cdac0d17e77c81165257}\label{analytic__solutions_8cpp_adfb83f695a82cdac0d17e77c81165257} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!tau\_mu\_Int\_DC@{tau\_mu\_Int\_DC}}
+\index{tau\_mu\_Int\_DC@{tau\_mu\_Int\_DC}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{tau\_mu\_Int\_DC()}{tau\_mu\_Int\_DC()}}
+{\footnotesize\ttfamily double tau\+\_\+mu\+\_\+\+Int\+\_\+\+DC (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{double}]{fac }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_acdd2e12b743214b7f54e9e4db185f1e7}\label{analytic__solutions_8cpp_acdd2e12b743214b7f54e9e4db185f1e7} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!tau\_mu\_Int\_Khatri@{tau\_mu\_Int\_Khatri}}
+\index{tau\_mu\_Int\_Khatri@{tau\_mu\_Int\_Khatri}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{tau\_mu\_Int\_Khatri()}{tau\_mu\_Int\_Khatri()}}
+{\footnotesize\ttfamily double tau\+\_\+mu\+\_\+\+Int\+\_\+\+Khatri (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{double}]{fac }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a2690f735e4c7ee89ccaeeff448e3b4b5}\label{analytic__solutions_8cpp_a2690f735e4c7ee89ccaeeff448e3b4b5} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!tau\_mu\_Int\_O0@{tau\_mu\_Int\_O0}}
+\index{tau\_mu\_Int\_O0@{tau\_mu\_Int\_O0}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{tau\_mu\_Int\_O0()}{tau\_mu\_Int\_O0()}}
+{\footnotesize\ttfamily double tau\+\_\+mu\+\_\+\+Int\+\_\+\+O0 (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{double}]{fac }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a07b272bdf51d3adc770debe4e2d2c968}\label{analytic__solutions_8cpp_a07b272bdf51d3adc770debe4e2d2c968} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!tau\_mu\_Int\_O1@{tau\_mu\_Int\_O1}}
+\index{tau\_mu\_Int\_O1@{tau\_mu\_Int\_O1}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{tau\_mu\_Int\_O1()}{tau\_mu\_Int\_O1()}}
+{\footnotesize\ttfamily double tau\+\_\+mu\+\_\+\+Int\+\_\+\+O1 (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{double}]{fac }\end{DoxyParamCaption})}
+
+\Hypertarget{analytic__solutions_8cpp_a5a7e7261913cad262b9ba836e639eb6c}\label{analytic__solutions_8cpp_a5a7e7261913cad262b9ba836e639eb6c} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!tau\_mu\_Int\_O1\_log\_only@{tau\_mu\_Int\_O1\_log\_only}}
+\index{tau\_mu\_Int\_O1\_log\_only@{tau\_mu\_Int\_O1\_log\_only}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{tau\_mu\_Int\_O1\_log\_only()}{tau\_mu\_Int\_O1\_log\_only()}}
+{\footnotesize\ttfamily double tau\+\_\+mu\+\_\+\+Int\+\_\+\+O1\+\_\+log\+\_\+only (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \&}]{cosm,  }\item[{double}]{fac }\end{DoxyParamCaption})}
+
+
+
+\doxysubsection{Variable Documentation}
+\Hypertarget{analytic__solutions_8cpp_a265d9804ae5f6d7e4b7b46657a2d2218}\label{analytic__solutions_8cpp_a265d9804ae5f6d7e4b7b46657a2d2218} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!A\_all\_v@{A\_all\_v}}
+\index{A\_all\_v@{A\_all\_v}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{A\_all\_v}{A\_all\_v}}
+{\footnotesize\ttfamily double A\+\_\+all\+\_\+v =0.\+0}
+
+\Hypertarget{analytic__solutions_8cpp_aeb54414138f624409f2c21ddf7904637}\label{analytic__solutions_8cpp_aeb54414138f624409f2c21ddf7904637} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!A\_std@{A\_std}}
+\index{A\_std@{A\_std}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{A\_std}{A\_std}}
+{\footnotesize\ttfamily double A\+\_\+std =0.\+0}
+
+\Hypertarget{analytic__solutions_8cpp_aca1fa35248b26f890c134ce05e556ef7}\label{analytic__solutions_8cpp_aca1fa35248b26f890c134ce05e556ef7} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!A\_std\_p\_log@{A\_std\_p\_log}}
+\index{A\_std\_p\_log@{A\_std\_p\_log}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{A\_std\_p\_log}{A\_std\_p\_log}}
+{\footnotesize\ttfamily double A\+\_\+std\+\_\+p\+\_\+log =0.\+0}
+
+\Hypertarget{analytic__solutions_8cpp_a3f044922d7cba6d912fabd1fb536a866}\label{analytic__solutions_8cpp_a3f044922d7cba6d912fabd1fb536a866} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!current\_mem\_index@{current\_mem\_index}}
+\index{current\_mem\_index@{current\_mem\_index}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{current\_mem\_index}{current\_mem\_index}}
+{\footnotesize\ttfamily int current\+\_\+mem\+\_\+index}
+
+\Hypertarget{analytic__solutions_8cpp_ad99c58dcf846961cd782f4d5a5d21086}\label{analytic__solutions_8cpp_ad99c58dcf846961cd782f4d5a5d21086} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!DCS\_on@{DCS\_on}}
+\index{DCS\_on@{DCS\_on}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{DCS\_on}{DCS\_on}}
+{\footnotesize\ttfamily bool DCS\+\_\+on =0}
+
+\Hypertarget{analytic__solutions_8cpp_a294e6f05bf86fc380402660ccfbd89f9}\label{analytic__solutions_8cpp_a294e6f05bf86fc380402660ccfbd89f9} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!Dem\_on@{Dem\_on}}
+\index{Dem\_on@{Dem\_on}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{Dem\_on}{Dem\_on}}
+{\footnotesize\ttfamily bool Dem\+\_\+on =1}
+
+\Hypertarget{analytic__solutions_8cpp_a29f3108d4ea2f4177d9504995a8eec2a}\label{analytic__solutions_8cpp_a29f3108d4ea2f4177d9504995a8eec2a} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!DK\_on@{DK\_on}}
+\index{DK\_on@{DK\_on}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{DK\_on}{DK\_on}}
+{\footnotesize\ttfamily bool DK\+\_\+on =0}
+
+\Hypertarget{analytic__solutions_8cpp_ab616d5937494cce2f9aabbebc305cc02}\label{analytic__solutions_8cpp_ab616d5937494cce2f9aabbebc305cc02} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!dlnxcdy\_on@{dlnxcdy\_on}}
+\index{dlnxcdy\_on@{dlnxcdy\_on}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{dlnxcdy\_on}{dlnxcdy\_on}}
+{\footnotesize\ttfamily bool dlnxcdy\+\_\+on =1}
+
+\Hypertarget{analytic__solutions_8cpp_a0f2d6cc98af5b56228539a7e18fe8441}\label{analytic__solutions_8cpp_a0f2d6cc98af5b56228539a7e18fe8441} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!G21\_Int@{G21\_Int}}
+\index{G21\_Int@{G21\_Int}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{G21\_Int}{G21\_Int}}
+{\footnotesize\ttfamily const double G21\+\_\+\+Int =2.\+404113806319189}
+
+\Hypertarget{analytic__solutions_8cpp_a539db44db7d8259cfa2baddf04e949d3}\label{analytic__solutions_8cpp_a539db44db7d8259cfa2baddf04e949d3} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!G31\_Int@{G31\_Int}}
+\index{G31\_Int@{G31\_Int}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{G31\_Int}{G31\_Int}}
+{\footnotesize\ttfamily const double G31\+\_\+\+Int =6.\+493939402266829}
+
+\Hypertarget{analytic__solutions_8cpp_ae35ccfea47f0da0a31cf1d13c80f3c58}\label{analytic__solutions_8cpp_ae35ccfea47f0da0a31cf1d13c80f3c58} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!gamma\_E@{gamma\_E}}
+\index{gamma\_E@{gamma\_E}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{gamma\_E}{gamma\_E}}
+{\footnotesize\ttfamily const double gamma\+\_\+E =0.\+5772156649015328606059182}
+
+\Hypertarget{analytic__solutions_8cpp_a3aacd06becfb4be7acb59a443e5b589f}\label{analytic__solutions_8cpp_a3aacd06becfb4be7acb59a443e5b589f} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!gamma\_N@{gamma\_N}}
+\index{gamma\_N@{gamma\_N}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{gamma\_N}{gamma\_N}}
+{\footnotesize\ttfamily const double gamma\+\_\+N =0.\+7769}
+
+\Hypertarget{analytic__solutions_8cpp_adb1bf202ffe572841ac18c2779ebdf99}\label{analytic__solutions_8cpp_adb1bf202ffe572841ac18c2779ebdf99} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!glob\_phi@{glob\_phi}}
+\index{glob\_phi@{glob\_phi}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{glob\_phi}{glob\_phi}}
+{\footnotesize\ttfamily double glob\+\_\+phi}
+
+\Hypertarget{analytic__solutions_8cpp_ad354dd920b1cc2a54ac0884939b2e735}\label{analytic__solutions_8cpp_ad354dd920b1cc2a54ac0884939b2e735} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!glob\_u@{glob\_u}}
+\index{glob\_u@{glob\_u}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{glob\_u}{glob\_u}}
+{\footnotesize\ttfamily double glob\+\_\+u}
+
+\Hypertarget{analytic__solutions_8cpp_af114a5635ded6702e2b63747a907edc6}\label{analytic__solutions_8cpp_af114a5635ded6702e2b63747a907edc6} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!glob\_xv@{glob\_xv}}
+\index{glob\_xv@{glob\_xv}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{glob\_xv}{glob\_xv}}
+{\footnotesize\ttfamily double glob\+\_\+xv}
+
+\Hypertarget{analytic__solutions_8cpp_ae096be8a05e29fca9d79ffe101892428}\label{analytic__solutions_8cpp_ae096be8a05e29fca9d79ffe101892428} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!kappa\_pl@{kappa\_pl}}
+\index{kappa\_pl@{kappa\_pl}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{kappa\_pl}{kappa\_pl}}
+{\footnotesize\ttfamily const double kappa\+\_\+pl =2.\+141851504502378}
+
+\Hypertarget{analytic__solutions_8cpp_ad73ca2c3cc0be7aa1f2ab69485fbcc73}\label{analytic__solutions_8cpp_ad73ca2c3cc0be7aa1f2ab69485fbcc73} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!np\_spline@{np\_spline}}
+\index{np\_spline@{np\_spline}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{np\_spline}{np\_spline}}
+{\footnotesize\ttfamily int np\+\_\+spline =100}
+
+\Hypertarget{analytic__solutions_8cpp_a52f219e27de5e6f89f236b9ecd79811e}\label{analytic__solutions_8cpp_a52f219e27de5e6f89f236b9ecd79811e} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!tau\_Int\_corrs@{tau\_Int\_corrs}}
+\index{tau\_Int\_corrs@{tau\_Int\_corrs}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{tau\_Int\_corrs}{tau\_Int\_corrs}}
+{\footnotesize\ttfamily double tau\+\_\+\+Int\+\_\+corrs =1.\+8e+5}
+
+\Hypertarget{analytic__solutions_8cpp_a8306d13f5bbf79c088f101abd16e77cc}\label{analytic__solutions_8cpp_a8306d13f5bbf79c088f101abd16e77cc} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!use\_matching@{use\_matching}}
+\index{use\_matching@{use\_matching}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{use\_matching}{use\_matching}}
+{\footnotesize\ttfamily bool use\+\_\+matching =0}
+
+\Hypertarget{analytic__solutions_8cpp_a61aa868e3cb1e8dca620b7cdf2cfad7d}\label{analytic__solutions_8cpp_a61aa868e3cb1e8dca620b7cdf2cfad7d} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!z\_all@{z\_all}}
+\index{z\_all@{z\_all}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{z\_all}{z\_all}}
+{\footnotesize\ttfamily double z\+\_\+all =0}
+
+\Hypertarget{analytic__solutions_8cpp_a7e185c7bd9f021dbeb24db4449b72ed8}\label{analytic__solutions_8cpp_a7e185c7bd9f021dbeb24db4449b72ed8} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!z\_std@{z\_std}}
+\index{z\_std@{z\_std}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{z\_std}{z\_std}}
+{\footnotesize\ttfamily double z\+\_\+std =0}
+
+\Hypertarget{analytic__solutions_8cpp_a26f965034570587669eeab37984d629c}\label{analytic__solutions_8cpp_a26f965034570587669eeab37984d629c} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!z\_std\_p\_log@{z\_std\_p\_log}}
+\index{z\_std\_p\_log@{z\_std\_p\_log}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{z\_std\_p\_log}{z\_std\_p\_log}}
+{\footnotesize\ttfamily double z\+\_\+std\+\_\+p\+\_\+log =0}
+
+\Hypertarget{analytic__solutions_8cpp_a2621cab9e8ee912e04688dedab24fb3a}\label{analytic__solutions_8cpp_a2621cab9e8ee912e04688dedab24fb3a} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!zmax\_spline@{zmax\_spline}}
+\index{zmax\_spline@{zmax\_spline}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{zmax\_spline}{zmax\_spline}}
+{\footnotesize\ttfamily double zmax\+\_\+spline =5.\+0e+7}
+
+\Hypertarget{analytic__solutions_8cpp_a8bfabfca79674e1a67fedae57201ef1d}\label{analytic__solutions_8cpp_a8bfabfca79674e1a67fedae57201ef1d} 
+\index{analytic\_solutions.cpp@{analytic\_solutions.cpp}!zmin\_spline@{zmin\_spline}}
+\index{zmin\_spline@{zmin\_spline}!analytic\_solutions.cpp@{analytic\_solutions.cpp}}
+\doxysubsubsection{\texorpdfstring{zmin\_spline}{zmin\_spline}}
+{\footnotesize\ttfamily double zmin\+\_\+spline =1.\+0e+4}
+

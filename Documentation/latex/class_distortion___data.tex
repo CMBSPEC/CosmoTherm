@@ -1,0 +1,169 @@
+\doxysection{Distortion\+\_\+\+Data Class Reference}
+\hypertarget{class_distortion___data}{}\label{class_distortion___data}\index{Distortion\_Data@{Distortion\_Data}}
+
+
+{\ttfamily \#include $<$Measurement\+\_\+\+Likelihoods.\+hpp$>$}
+
+Inheritance diagram for Distortion\+\_\+\+Data\+:\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[height=2.000000cm]{class_distortion___data}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\hyperlink{class_distortion___data_a0fc5c11c73569ae00afe0a6455100c0a}{Distortion\+\_\+\+Data}} ()
+\item 
+\mbox{\hyperlink{class_distortion___data_ad33794b8f059aea3d8d58ade7b6475b9}{\texorpdfstring{$\sim$}{\string~}\+Distortion\+\_\+\+Data}} ()
+\item 
+void \mbox{\hyperlink{class_distortion___data_a4995a6de05bd58ded4bc672a3b263dce}{output\+\_\+\+DI\+\_\+and\+\_\+error}} (string fname)
+\item 
+vector$<$ double $>$ \mbox{\hyperlink{class_distortion___data_acb06439a69844cd15b2dd05268546a57}{interpolate\+\_\+on\+\_\+data}} (const vector$<$ double $>$ \&nu\+\_\+m, const vector$<$ double $>$ \&DI\+\_\+m)
+\item 
+void \mbox{\hyperlink{class_distortion___data_aa774adbeb66a04b8c483c793e04f13a5}{init\+\_\+\+DI\+\_\+\+G\+\_\+Y}} (double T0)
+\item 
+vector$<$ double $>$ \mbox{\hyperlink{class_distortion___data_a6e1d4adb8405c3e8521073cd32bfa09d}{deproject\+\_\+\+DT}} (vector$<$ double $>$ \&DI\+\_\+m)
+\item 
+vector$<$ double $>$ \mbox{\hyperlink{class_distortion___data_a57a985ad825d484e5b88162d6f7c22da}{deproject\+\_\+\+DTy}} (vector$<$ double $>$ \&DI\+\_\+m)
+\item 
+double \mbox{\hyperlink{class_distortion___data_ac2e4dab7fd5b75a2b101b54d2b798a41}{eval\+\_\+ln\+Like}} (const vector$<$ double $>$ \&DI\+\_\+m)
+\item 
+double \mbox{\hyperlink{class_distortion___data_a22e6fc3ed37a0b2c1151858601db5f20}{eval\+\_\+ln\+Like\+\_\+uplim}} (const vector$<$ double $>$ \&DI\+\_\+m)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Protected Attributes}
+\begin{DoxyCompactItemize}
+\item 
+string \mbox{\hyperlink{class_distortion___data_a0a1c7dcf6629ded6753a74b8377bfd47}{datafile}}
+\item 
+double \mbox{\hyperlink{class_distortion___data_a10a0f0e53ebedea5f43191778a0bc3cb}{fac\+\_\+\+DT2\+DI}}
+\item 
+vector$<$ double $>$ \mbox{\hyperlink{class_distortion___data_a03c8c41b8f066c9174ed08537c230a3c}{nu}}
+\item 
+vector$<$ double $>$ \mbox{\hyperlink{class_distortion___data_ac24e92357b31602680d6916e76f81047}{DI}}
+\item 
+vector$<$ double $>$ \mbox{\hyperlink{class_distortion___data_a955f6ca67fa9bbfd30213f3d1c83fc36}{DI\+\_\+G}}
+\item 
+vector$<$ double $>$ \mbox{\hyperlink{class_distortion___data_a8811a384dcd344bf323d87906ab80e93}{DI\+\_\+Y}}
+\item 
+vector$<$ vector$<$ double $>$ $>$ \mbox{\hyperlink{class_distortion___data_a0b55d2b769704919af671c24d6f3decb}{i\+Cov}}
+\item 
+double \mbox{\hyperlink{class_distortion___data_a56c1503416c86e316f7bdedb15fa69b8}{ln\+L0}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{class_distortion___data_a0fc5c11c73569ae00afe0a6455100c0a}\label{class_distortion___data_a0fc5c11c73569ae00afe0a6455100c0a} 
+\index{Distortion\_Data@{Distortion\_Data}!Distortion\_Data@{Distortion\_Data}}
+\index{Distortion\_Data@{Distortion\_Data}!Distortion\_Data@{Distortion\_Data}}
+\doxysubsubsection{\texorpdfstring{Distortion\_Data()}{Distortion\_Data()}}
+{\footnotesize\ttfamily Distortion\+\_\+\+Data\+::\+Distortion\+\_\+\+Data (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+\Hypertarget{class_distortion___data_ad33794b8f059aea3d8d58ade7b6475b9}\label{class_distortion___data_ad33794b8f059aea3d8d58ade7b6475b9} 
+\index{Distortion\_Data@{Distortion\_Data}!````~Distortion\_Data@{\texorpdfstring{$\sim$}{\string~}Distortion\_Data}}
+\index{````~Distortion\_Data@{\texorpdfstring{$\sim$}{\string~}Distortion\_Data}!Distortion\_Data@{Distortion\_Data}}
+\doxysubsubsection{\texorpdfstring{\texorpdfstring{$\sim$}{\string~}Distortion\_Data()}{\string~Distortion\_Data()}}
+{\footnotesize\ttfamily Distortion\+\_\+\+Data\+::\texorpdfstring{$\sim$}{\string~}\+Distortion\+\_\+\+Data (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+
+
+\doxysubsection{Member Function Documentation}
+\Hypertarget{class_distortion___data_a6e1d4adb8405c3e8521073cd32bfa09d}\label{class_distortion___data_a6e1d4adb8405c3e8521073cd32bfa09d} 
+\index{Distortion\_Data@{Distortion\_Data}!deproject\_DT@{deproject\_DT}}
+\index{deproject\_DT@{deproject\_DT}!Distortion\_Data@{Distortion\_Data}}
+\doxysubsubsection{\texorpdfstring{deproject\_DT()}{deproject\_DT()}}
+{\footnotesize\ttfamily vector$<$ double $>$ Distortion\+\_\+\+Data\+::deproject\+\_\+\+DT (\begin{DoxyParamCaption}\item[{vector$<$ double $>$ \&}]{DI\+\_\+m }\end{DoxyParamCaption})}
+
+\Hypertarget{class_distortion___data_a57a985ad825d484e5b88162d6f7c22da}\label{class_distortion___data_a57a985ad825d484e5b88162d6f7c22da} 
+\index{Distortion\_Data@{Distortion\_Data}!deproject\_DTy@{deproject\_DTy}}
+\index{deproject\_DTy@{deproject\_DTy}!Distortion\_Data@{Distortion\_Data}}
+\doxysubsubsection{\texorpdfstring{deproject\_DTy()}{deproject\_DTy()}}
+{\footnotesize\ttfamily vector$<$ double $>$ Distortion\+\_\+\+Data\+::deproject\+\_\+\+DTy (\begin{DoxyParamCaption}\item[{vector$<$ double $>$ \&}]{DI\+\_\+m }\end{DoxyParamCaption})}
+
+\Hypertarget{class_distortion___data_ac2e4dab7fd5b75a2b101b54d2b798a41}\label{class_distortion___data_ac2e4dab7fd5b75a2b101b54d2b798a41} 
+\index{Distortion\_Data@{Distortion\_Data}!eval\_lnLike@{eval\_lnLike}}
+\index{eval\_lnLike@{eval\_lnLike}!Distortion\_Data@{Distortion\_Data}}
+\doxysubsubsection{\texorpdfstring{eval\_lnLike()}{eval\_lnLike()}}
+{\footnotesize\ttfamily double Distortion\+\_\+\+Data\+::eval\+\_\+ln\+Like (\begin{DoxyParamCaption}\item[{const vector$<$ double $>$ \&}]{DI\+\_\+m }\end{DoxyParamCaption})}
+
+\Hypertarget{class_distortion___data_a22e6fc3ed37a0b2c1151858601db5f20}\label{class_distortion___data_a22e6fc3ed37a0b2c1151858601db5f20} 
+\index{Distortion\_Data@{Distortion\_Data}!eval\_lnLike\_uplim@{eval\_lnLike\_uplim}}
+\index{eval\_lnLike\_uplim@{eval\_lnLike\_uplim}!Distortion\_Data@{Distortion\_Data}}
+\doxysubsubsection{\texorpdfstring{eval\_lnLike\_uplim()}{eval\_lnLike\_uplim()}}
+{\footnotesize\ttfamily double Distortion\+\_\+\+Data\+::eval\+\_\+ln\+Like\+\_\+uplim (\begin{DoxyParamCaption}\item[{const vector$<$ double $>$ \&}]{DI\+\_\+m }\end{DoxyParamCaption})}
+
+\Hypertarget{class_distortion___data_aa774adbeb66a04b8c483c793e04f13a5}\label{class_distortion___data_aa774adbeb66a04b8c483c793e04f13a5} 
+\index{Distortion\_Data@{Distortion\_Data}!init\_DI\_G\_Y@{init\_DI\_G\_Y}}
+\index{init\_DI\_G\_Y@{init\_DI\_G\_Y}!Distortion\_Data@{Distortion\_Data}}
+\doxysubsubsection{\texorpdfstring{init\_DI\_G\_Y()}{init\_DI\_G\_Y()}}
+{\footnotesize\ttfamily void Distortion\+\_\+\+Data\+::init\+\_\+\+DI\+\_\+\+G\+\_\+Y (\begin{DoxyParamCaption}\item[{double}]{T0 }\end{DoxyParamCaption})}
+
+\Hypertarget{class_distortion___data_acb06439a69844cd15b2dd05268546a57}\label{class_distortion___data_acb06439a69844cd15b2dd05268546a57} 
+\index{Distortion\_Data@{Distortion\_Data}!interpolate\_on\_data@{interpolate\_on\_data}}
+\index{interpolate\_on\_data@{interpolate\_on\_data}!Distortion\_Data@{Distortion\_Data}}
+\doxysubsubsection{\texorpdfstring{interpolate\_on\_data()}{interpolate\_on\_data()}}
+{\footnotesize\ttfamily vector$<$ double $>$ Distortion\+\_\+\+Data\+::interpolate\+\_\+on\+\_\+data (\begin{DoxyParamCaption}\item[{const vector$<$ double $>$ \&}]{nu\+\_\+m,  }\item[{const vector$<$ double $>$ \&}]{DI\+\_\+m }\end{DoxyParamCaption})}
+
+\Hypertarget{class_distortion___data_a4995a6de05bd58ded4bc672a3b263dce}\label{class_distortion___data_a4995a6de05bd58ded4bc672a3b263dce} 
+\index{Distortion\_Data@{Distortion\_Data}!output\_DI\_and\_error@{output\_DI\_and\_error}}
+\index{output\_DI\_and\_error@{output\_DI\_and\_error}!Distortion\_Data@{Distortion\_Data}}
+\doxysubsubsection{\texorpdfstring{output\_DI\_and\_error()}{output\_DI\_and\_error()}}
+{\footnotesize\ttfamily void Distortion\+\_\+\+Data\+::output\+\_\+\+DI\+\_\+and\+\_\+error (\begin{DoxyParamCaption}\item[{string}]{fname }\end{DoxyParamCaption})}
+
+
+
+\doxysubsection{Member Data Documentation}
+\Hypertarget{class_distortion___data_a0a1c7dcf6629ded6753a74b8377bfd47}\label{class_distortion___data_a0a1c7dcf6629ded6753a74b8377bfd47} 
+\index{Distortion\_Data@{Distortion\_Data}!datafile@{datafile}}
+\index{datafile@{datafile}!Distortion\_Data@{Distortion\_Data}}
+\doxysubsubsection{\texorpdfstring{datafile}{datafile}}
+{\footnotesize\ttfamily string Distortion\+\_\+\+Data\+::datafile\hspace{0.3cm}{\ttfamily [protected]}}
+
+\Hypertarget{class_distortion___data_ac24e92357b31602680d6916e76f81047}\label{class_distortion___data_ac24e92357b31602680d6916e76f81047} 
+\index{Distortion\_Data@{Distortion\_Data}!DI@{DI}}
+\index{DI@{DI}!Distortion\_Data@{Distortion\_Data}}
+\doxysubsubsection{\texorpdfstring{DI}{DI}}
+{\footnotesize\ttfamily vector$<$double$>$ Distortion\+\_\+\+Data\+::\+DI\hspace{0.3cm}{\ttfamily [protected]}}
+
+\Hypertarget{class_distortion___data_a955f6ca67fa9bbfd30213f3d1c83fc36}\label{class_distortion___data_a955f6ca67fa9bbfd30213f3d1c83fc36} 
+\index{Distortion\_Data@{Distortion\_Data}!DI\_G@{DI\_G}}
+\index{DI\_G@{DI\_G}!Distortion\_Data@{Distortion\_Data}}
+\doxysubsubsection{\texorpdfstring{DI\_G}{DI\_G}}
+{\footnotesize\ttfamily vector$<$double$>$ Distortion\+\_\+\+Data\+::\+DI\+\_\+G\hspace{0.3cm}{\ttfamily [protected]}}
+
+\Hypertarget{class_distortion___data_a8811a384dcd344bf323d87906ab80e93}\label{class_distortion___data_a8811a384dcd344bf323d87906ab80e93} 
+\index{Distortion\_Data@{Distortion\_Data}!DI\_Y@{DI\_Y}}
+\index{DI\_Y@{DI\_Y}!Distortion\_Data@{Distortion\_Data}}
+\doxysubsubsection{\texorpdfstring{DI\_Y}{DI\_Y}}
+{\footnotesize\ttfamily vector$<$double$>$ Distortion\+\_\+\+Data\+::\+DI\+\_\+Y\hspace{0.3cm}{\ttfamily [protected]}}
+
+\Hypertarget{class_distortion___data_a10a0f0e53ebedea5f43191778a0bc3cb}\label{class_distortion___data_a10a0f0e53ebedea5f43191778a0bc3cb} 
+\index{Distortion\_Data@{Distortion\_Data}!fac\_DT2DI@{fac\_DT2DI}}
+\index{fac\_DT2DI@{fac\_DT2DI}!Distortion\_Data@{Distortion\_Data}}
+\doxysubsubsection{\texorpdfstring{fac\_DT2DI}{fac\_DT2DI}}
+{\footnotesize\ttfamily double Distortion\+\_\+\+Data\+::fac\+\_\+\+DT2\+DI\hspace{0.3cm}{\ttfamily [protected]}}
+
+\Hypertarget{class_distortion___data_a0b55d2b769704919af671c24d6f3decb}\label{class_distortion___data_a0b55d2b769704919af671c24d6f3decb} 
+\index{Distortion\_Data@{Distortion\_Data}!iCov@{iCov}}
+\index{iCov@{iCov}!Distortion\_Data@{Distortion\_Data}}
+\doxysubsubsection{\texorpdfstring{iCov}{iCov}}
+{\footnotesize\ttfamily vector$<$vector$<$double$>$ $>$ Distortion\+\_\+\+Data\+::i\+Cov\hspace{0.3cm}{\ttfamily [protected]}}
+
+\Hypertarget{class_distortion___data_a56c1503416c86e316f7bdedb15fa69b8}\label{class_distortion___data_a56c1503416c86e316f7bdedb15fa69b8} 
+\index{Distortion\_Data@{Distortion\_Data}!lnL0@{lnL0}}
+\index{lnL0@{lnL0}!Distortion\_Data@{Distortion\_Data}}
+\doxysubsubsection{\texorpdfstring{lnL0}{lnL0}}
+{\footnotesize\ttfamily double Distortion\+\_\+\+Data\+::ln\+L0\hspace{0.3cm}{\ttfamily [protected]}}
+
+\Hypertarget{class_distortion___data_a03c8c41b8f066c9174ed08537c230a3c}\label{class_distortion___data_a03c8c41b8f066c9174ed08537c230a3c} 
+\index{Distortion\_Data@{Distortion\_Data}!nu@{nu}}
+\index{nu@{nu}!Distortion\_Data@{Distortion\_Data}}
+\doxysubsubsection{\texorpdfstring{nu}{nu}}
+{\footnotesize\ttfamily vector$<$double$>$ Distortion\+\_\+\+Data\+::nu\hspace{0.3cm}{\ttfamily [protected]}}
+
+
+
+The documentation for this class was generated from the following files\+:\begin{DoxyCompactItemize}
+\item 
+Measurements/\mbox{\hyperlink{_measurement___likelihoods_8hpp}{Measurement\+\_\+\+Likelihoods.\+hpp}}\item 
+Measurements/\mbox{\hyperlink{_measurement___likelihoods_8cpp}{Measurement\+\_\+\+Likelihoods.\+cpp}}\end{DoxyCompactItemize}

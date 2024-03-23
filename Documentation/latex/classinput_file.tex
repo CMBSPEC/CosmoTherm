@@ -1,0 +1,189 @@
+\doxysection{input\+File Class Reference}
+\hypertarget{classinput_file}{}\label{classinput_file}\index{inputFile@{inputFile}}
+
+
+{\ttfamily \#include $<$File.\+h$>$}
+
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\hyperlink{classinput_file_af05268dddf330dea54b2ba8b9916ff7d}{input\+File}} (const string \&name)
+\item 
+\mbox{\hyperlink{classinput_file_a3cbcd8228fa765dc0bb6fa9590ba452c}{input\+File}} (const char \texorpdfstring{$\ast$}{*}name)
+\item 
+\mbox{\hyperlink{classinput_file_ae915a209fe9fd61d87ae674053446514}{input\+File}} ()
+\item 
+\mbox{\hyperlink{classinput_file_a8e09923a854471ddff4e35ab5d09f51f}{\texorpdfstring{$\sim$}{\string~}input\+File}} ()
+\item 
+void \mbox{\hyperlink{classinput_file_a410b6463d1e7a86b532d67af8321fb99}{open}} (const char \texorpdfstring{$\ast$}{*}name)
+\item 
+void \mbox{\hyperlink{classinput_file_ab629957d3214f3b6e2eca9a44edb5d3f}{open}} (const string \&name)
+\item 
+void \mbox{\hyperlink{classinput_file_a6b6c4633e3ecfb3d70c2a8ea418fbba9}{close}} ()
+\item 
+bool \mbox{\hyperlink{classinput_file_a1236cf49bab46433d92fba11c98082eb}{iseof}} ()
+\item 
+void \mbox{\hyperlink{classinput_file_ab9e4f17c2b7f136bf4bb6a8ce57ede28}{read\+\_\+xy}} (double x\mbox{[}$\,$\mbox{]}, double \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}}\mbox{[}$\,$\mbox{]}, const long N)
+\item 
+void \mbox{\hyperlink{classinput_file_a0d9d715ace9384cfcdf98c8f37809cd1}{read\+\_\+cols}} (double x\mbox{[}$\,$\mbox{]}, double \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}}\mbox{[}$\,$\mbox{]}, int colx, int coly, int ncols, const long N)
+\item 
+void \mbox{\hyperlink{classinput_file_af0b9708aa7e4a669fec25d10457f9fb6}{read\+\_\+col}} (double x\mbox{[}$\,$\mbox{]}, int colx, int ncols, const long N)
+\item 
+void \mbox{\hyperlink{classinput_file_a6c4219ee0e8b3002e10d236fd1c171dd}{read\+\_\+x}} (double x\mbox{[}$\,$\mbox{]}, const long N)
+\item 
+void \mbox{\hyperlink{classinput_file_ac9a5857fcb1a77284410f64c63d67957}{read\+\_\+y}} (double \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}}\mbox{[}$\,$\mbox{]}, const long N)
+\item 
+double \mbox{\hyperlink{classinput_file_a9fa3284783e793da399ec379ac35015d}{get\+\_\+valN}} (const long NR)
+\item 
+int \mbox{\hyperlink{classinput_file_a7906edb806f466bfcc2a66a544812f4e}{get\+\_\+intN}} (const long NR)
+\item 
+string \mbox{\hyperlink{classinput_file_a3793683c23a3d3bf060f65b8958cf6ab}{get\+\_\+stringN}} (const long NR)
+\item 
+double \mbox{\hyperlink{classinput_file_aed7d37d6f98f3dc557f270ceca2c022e}{get\+\_\+next}} ()
+\item 
+int \mbox{\hyperlink{classinput_file_aa3ac0f319b65172ecb508da30244d58d}{get\+\_\+next\+\_\+int}} ()
+\item 
+char \mbox{\hyperlink{classinput_file_a1b4a4985c5e8b68b2c642bab7b0799b6}{get\+\_\+next\+\_\+char}} ()
+\item 
+string \mbox{\hyperlink{classinput_file_aab0ada881d00e2548d4f0ef857ae1235}{get\+\_\+next\+\_\+string}} ()
+\item 
+string \mbox{\hyperlink{classinput_file_a3bdefb91af58b2411f99bd61c2feef4a}{get\+\_\+next\+\_\+line}} ()
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{classinput_file_af05268dddf330dea54b2ba8b9916ff7d}\label{classinput_file_af05268dddf330dea54b2ba8b9916ff7d} 
+\index{inputFile@{inputFile}!inputFile@{inputFile}}
+\index{inputFile@{inputFile}!inputFile@{inputFile}}
+\doxysubsubsection{\texorpdfstring{inputFile()}{inputFile()}\hspace{0.1cm}{\footnotesize\ttfamily [1/3]}}
+{\footnotesize\ttfamily input\+File\+::input\+File (\begin{DoxyParamCaption}\item[{const string \&}]{name }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{classinput_file_a3cbcd8228fa765dc0bb6fa9590ba452c}\label{classinput_file_a3cbcd8228fa765dc0bb6fa9590ba452c} 
+\index{inputFile@{inputFile}!inputFile@{inputFile}}
+\index{inputFile@{inputFile}!inputFile@{inputFile}}
+\doxysubsubsection{\texorpdfstring{inputFile()}{inputFile()}\hspace{0.1cm}{\footnotesize\ttfamily [2/3]}}
+{\footnotesize\ttfamily input\+File\+::input\+File (\begin{DoxyParamCaption}\item[{const char \texorpdfstring{$\ast$}{*}}]{name }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{classinput_file_ae915a209fe9fd61d87ae674053446514}\label{classinput_file_ae915a209fe9fd61d87ae674053446514} 
+\index{inputFile@{inputFile}!inputFile@{inputFile}}
+\index{inputFile@{inputFile}!inputFile@{inputFile}}
+\doxysubsubsection{\texorpdfstring{inputFile()}{inputFile()}\hspace{0.1cm}{\footnotesize\ttfamily [3/3]}}
+{\footnotesize\ttfamily input\+File\+::input\+File (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{classinput_file_a8e09923a854471ddff4e35ab5d09f51f}\label{classinput_file_a8e09923a854471ddff4e35ab5d09f51f} 
+\index{inputFile@{inputFile}!````~inputFile@{\texorpdfstring{$\sim$}{\string~}inputFile}}
+\index{````~inputFile@{\texorpdfstring{$\sim$}{\string~}inputFile}!inputFile@{inputFile}}
+\doxysubsubsection{\texorpdfstring{\texorpdfstring{$\sim$}{\string~}inputFile()}{\string~inputFile()}}
+{\footnotesize\ttfamily input\+File\+::\texorpdfstring{$\sim$}{\string~}input\+File (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+\doxysubsection{Member Function Documentation}
+\Hypertarget{classinput_file_a6b6c4633e3ecfb3d70c2a8ea418fbba9}\label{classinput_file_a6b6c4633e3ecfb3d70c2a8ea418fbba9} 
+\index{inputFile@{inputFile}!close@{close}}
+\index{close@{close}!inputFile@{inputFile}}
+\doxysubsubsection{\texorpdfstring{close()}{close()}}
+{\footnotesize\ttfamily void input\+File\+::close (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{classinput_file_a7906edb806f466bfcc2a66a544812f4e}\label{classinput_file_a7906edb806f466bfcc2a66a544812f4e} 
+\index{inputFile@{inputFile}!get\_intN@{get\_intN}}
+\index{get\_intN@{get\_intN}!inputFile@{inputFile}}
+\doxysubsubsection{\texorpdfstring{get\_intN()}{get\_intN()}}
+{\footnotesize\ttfamily int input\+File\+::get\+\_\+intN (\begin{DoxyParamCaption}\item[{const long}]{NR }\end{DoxyParamCaption})}
+
+\Hypertarget{classinput_file_aed7d37d6f98f3dc557f270ceca2c022e}\label{classinput_file_aed7d37d6f98f3dc557f270ceca2c022e} 
+\index{inputFile@{inputFile}!get\_next@{get\_next}}
+\index{get\_next@{get\_next}!inputFile@{inputFile}}
+\doxysubsubsection{\texorpdfstring{get\_next()}{get\_next()}}
+{\footnotesize\ttfamily double input\+File\+::get\+\_\+next (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+\Hypertarget{classinput_file_a1b4a4985c5e8b68b2c642bab7b0799b6}\label{classinput_file_a1b4a4985c5e8b68b2c642bab7b0799b6} 
+\index{inputFile@{inputFile}!get\_next\_char@{get\_next\_char}}
+\index{get\_next\_char@{get\_next\_char}!inputFile@{inputFile}}
+\doxysubsubsection{\texorpdfstring{get\_next\_char()}{get\_next\_char()}}
+{\footnotesize\ttfamily char input\+File\+::get\+\_\+next\+\_\+char (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+\Hypertarget{classinput_file_aa3ac0f319b65172ecb508da30244d58d}\label{classinput_file_aa3ac0f319b65172ecb508da30244d58d} 
+\index{inputFile@{inputFile}!get\_next\_int@{get\_next\_int}}
+\index{get\_next\_int@{get\_next\_int}!inputFile@{inputFile}}
+\doxysubsubsection{\texorpdfstring{get\_next\_int()}{get\_next\_int()}}
+{\footnotesize\ttfamily int input\+File\+::get\+\_\+next\+\_\+int (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+\Hypertarget{classinput_file_a3bdefb91af58b2411f99bd61c2feef4a}\label{classinput_file_a3bdefb91af58b2411f99bd61c2feef4a} 
+\index{inputFile@{inputFile}!get\_next\_line@{get\_next\_line}}
+\index{get\_next\_line@{get\_next\_line}!inputFile@{inputFile}}
+\doxysubsubsection{\texorpdfstring{get\_next\_line()}{get\_next\_line()}}
+{\footnotesize\ttfamily string input\+File\+::get\+\_\+next\+\_\+line (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+\Hypertarget{classinput_file_aab0ada881d00e2548d4f0ef857ae1235}\label{classinput_file_aab0ada881d00e2548d4f0ef857ae1235} 
+\index{inputFile@{inputFile}!get\_next\_string@{get\_next\_string}}
+\index{get\_next\_string@{get\_next\_string}!inputFile@{inputFile}}
+\doxysubsubsection{\texorpdfstring{get\_next\_string()}{get\_next\_string()}}
+{\footnotesize\ttfamily string input\+File\+::get\+\_\+next\+\_\+string (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+\Hypertarget{classinput_file_a3793683c23a3d3bf060f65b8958cf6ab}\label{classinput_file_a3793683c23a3d3bf060f65b8958cf6ab} 
+\index{inputFile@{inputFile}!get\_stringN@{get\_stringN}}
+\index{get\_stringN@{get\_stringN}!inputFile@{inputFile}}
+\doxysubsubsection{\texorpdfstring{get\_stringN()}{get\_stringN()}}
+{\footnotesize\ttfamily string input\+File\+::get\+\_\+stringN (\begin{DoxyParamCaption}\item[{const long}]{NR }\end{DoxyParamCaption})}
+
+\Hypertarget{classinput_file_a9fa3284783e793da399ec379ac35015d}\label{classinput_file_a9fa3284783e793da399ec379ac35015d} 
+\index{inputFile@{inputFile}!get\_valN@{get\_valN}}
+\index{get\_valN@{get\_valN}!inputFile@{inputFile}}
+\doxysubsubsection{\texorpdfstring{get\_valN()}{get\_valN()}}
+{\footnotesize\ttfamily double input\+File\+::get\+\_\+valN (\begin{DoxyParamCaption}\item[{const long}]{NR }\end{DoxyParamCaption})}
+
+\Hypertarget{classinput_file_a1236cf49bab46433d92fba11c98082eb}\label{classinput_file_a1236cf49bab46433d92fba11c98082eb} 
+\index{inputFile@{inputFile}!iseof@{iseof}}
+\index{iseof@{iseof}!inputFile@{inputFile}}
+\doxysubsubsection{\texorpdfstring{iseof()}{iseof()}}
+{\footnotesize\ttfamily bool input\+File\+::iseof (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{classinput_file_a410b6463d1e7a86b532d67af8321fb99}\label{classinput_file_a410b6463d1e7a86b532d67af8321fb99} 
+\index{inputFile@{inputFile}!open@{open}}
+\index{open@{open}!inputFile@{inputFile}}
+\doxysubsubsection{\texorpdfstring{open()}{open()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily void input\+File\+::open (\begin{DoxyParamCaption}\item[{const char \texorpdfstring{$\ast$}{*}}]{name }\end{DoxyParamCaption})}
+
+\Hypertarget{classinput_file_ab629957d3214f3b6e2eca9a44edb5d3f}\label{classinput_file_ab629957d3214f3b6e2eca9a44edb5d3f} 
+\index{inputFile@{inputFile}!open@{open}}
+\index{open@{open}!inputFile@{inputFile}}
+\doxysubsubsection{\texorpdfstring{open()}{open()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily void input\+File\+::open (\begin{DoxyParamCaption}\item[{const string \&}]{name }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{classinput_file_af0b9708aa7e4a669fec25d10457f9fb6}\label{classinput_file_af0b9708aa7e4a669fec25d10457f9fb6} 
+\index{inputFile@{inputFile}!read\_col@{read\_col}}
+\index{read\_col@{read\_col}!inputFile@{inputFile}}
+\doxysubsubsection{\texorpdfstring{read\_col()}{read\_col()}}
+{\footnotesize\ttfamily void input\+File\+::read\+\_\+col (\begin{DoxyParamCaption}\item[{double}]{x\mbox{[}$\,$\mbox{]},  }\item[{int}]{colx,  }\item[{int}]{ncols,  }\item[{const long}]{N }\end{DoxyParamCaption})}
+
+\Hypertarget{classinput_file_a0d9d715ace9384cfcdf98c8f37809cd1}\label{classinput_file_a0d9d715ace9384cfcdf98c8f37809cd1} 
+\index{inputFile@{inputFile}!read\_cols@{read\_cols}}
+\index{read\_cols@{read\_cols}!inputFile@{inputFile}}
+\doxysubsubsection{\texorpdfstring{read\_cols()}{read\_cols()}}
+{\footnotesize\ttfamily void input\+File\+::read\+\_\+cols (\begin{DoxyParamCaption}\item[{double}]{x\mbox{[}$\,$\mbox{]},  }\item[{double}]{y\mbox{[}$\,$\mbox{]},  }\item[{int}]{colx,  }\item[{int}]{coly,  }\item[{int}]{ncols,  }\item[{const long}]{N }\end{DoxyParamCaption})}
+
+\Hypertarget{classinput_file_a6c4219ee0e8b3002e10d236fd1c171dd}\label{classinput_file_a6c4219ee0e8b3002e10d236fd1c171dd} 
+\index{inputFile@{inputFile}!read\_x@{read\_x}}
+\index{read\_x@{read\_x}!inputFile@{inputFile}}
+\doxysubsubsection{\texorpdfstring{read\_x()}{read\_x()}}
+{\footnotesize\ttfamily void input\+File\+::read\+\_\+x (\begin{DoxyParamCaption}\item[{double}]{x\mbox{[}$\,$\mbox{]},  }\item[{const long}]{N }\end{DoxyParamCaption})}
+
+\Hypertarget{classinput_file_ab9e4f17c2b7f136bf4bb6a8ce57ede28}\label{classinput_file_ab9e4f17c2b7f136bf4bb6a8ce57ede28} 
+\index{inputFile@{inputFile}!read\_xy@{read\_xy}}
+\index{read\_xy@{read\_xy}!inputFile@{inputFile}}
+\doxysubsubsection{\texorpdfstring{read\_xy()}{read\_xy()}}
+{\footnotesize\ttfamily void input\+File\+::read\+\_\+xy (\begin{DoxyParamCaption}\item[{double}]{x\mbox{[}$\,$\mbox{]},  }\item[{double}]{y\mbox{[}$\,$\mbox{]},  }\item[{const long}]{N }\end{DoxyParamCaption})}
+
+\Hypertarget{classinput_file_ac9a5857fcb1a77284410f64c63d67957}\label{classinput_file_ac9a5857fcb1a77284410f64c63d67957} 
+\index{inputFile@{inputFile}!read\_y@{read\_y}}
+\index{read\_y@{read\_y}!inputFile@{inputFile}}
+\doxysubsubsection{\texorpdfstring{read\_y()}{read\_y()}}
+{\footnotesize\ttfamily void input\+File\+::read\+\_\+y (\begin{DoxyParamCaption}\item[{double}]{y\mbox{[}$\,$\mbox{]},  }\item[{const long}]{N }\end{DoxyParamCaption})}
+
+
+
+The documentation for this class was generated from the following files\+:\begin{DoxyCompactItemize}
+\item 
+Tools/\+Simple\+\_\+routines/\mbox{\hyperlink{_file_8h}{File.\+h}}\item 
+Tools/\+Simple\+\_\+routines/\mbox{\hyperlink{_file_8cpp}{File.\+cpp}}\end{DoxyCompactItemize}

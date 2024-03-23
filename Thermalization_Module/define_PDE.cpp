@@ -480,7 +480,7 @@ double compute_dDI_dz_emission(double z, const vars_PDE_def &DEF,
 }
 
 //==================================================================================================
-// normal temperature equation (rho_e)
+// normal temperature equation (rho_e == Te/Tz)
 //==================================================================================================
 void def_drho_dz(double z,
                  vars_PDE_def &DEF,

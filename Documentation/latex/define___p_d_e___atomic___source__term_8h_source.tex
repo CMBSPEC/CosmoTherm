@@ -1,0 +1,139 @@
+\doxysection{define\+\_\+\+PDE\+\_\+\+Atomic\+\_\+\+Source\+\_\+term.\+h}
+\hypertarget{define___p_d_e___atomic___source__term_8h_source}{}\label{define___p_d_e___atomic___source__term_8h_source}\index{Thermalization\_Module/define\_PDE\_Atomic\_Source\_term.h@{Thermalization\_Module/define\_PDE\_Atomic\_Source\_term.h}}
+\mbox{\hyperlink{define___p_d_e___atomic___source__term_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//====================================================================================================================}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//}}
+\DoxyCodeLine{00003\ \textcolor{comment}{//\ Purpose:\ Setup\ Atomic\ source\ term\ part}}
+\DoxyCodeLine{00004\ \textcolor{comment}{//}}
+\DoxyCodeLine{00005\ \textcolor{comment}{//====================================================================================================================}}
+\DoxyCodeLine{00006\ \textcolor{comment}{//}}
+\DoxyCodeLine{00007\ \textcolor{comment}{//\ Author:\ Jens\ Chluba}}
+\DoxyCodeLine{00008\ \textcolor{comment}{//\ first\ implementation:\ Nov\ 2017}}
+\DoxyCodeLine{00009\ \textcolor{comment}{//\ last\ modification\ \ \ :\ Apr\ 2018}}
+\DoxyCodeLine{00011\ \textcolor{comment}{//====================================================================================================================}}
+\DoxyCodeLine{00012\ }
+\DoxyCodeLine{00013\ \textcolor{preprocessor}{\#ifndef\ DEFINE\_ATOMIC\_S\_T\_H}}
+\DoxyCodeLine{00014\ \textcolor{preprocessor}{\#define\ DEFINE\_ATOMIC\_S\_T\_H}}
+\DoxyCodeLine{00015\ }
+\DoxyCodeLine{00016\ \textcolor{comment}{//====================================================================================================================}}
+\DoxyCodeLine{00017\ \textcolor{preprocessor}{\#include\ <vector>}}
+\DoxyCodeLine{00018\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{_cosmos_8h}{Cosmos.h}}"{}}}
+\DoxyCodeLine{00019\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{define___p_d_e_8h}{define\_PDE.h}}"{}}}
+\DoxyCodeLine{00020\ }
+\DoxyCodeLine{00021\ \textcolor{keyword}{using\ namespace\ }std;}
+\DoxyCodeLine{00022\ }
+\DoxyCodeLine{00023\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{define___p_d_e___atomic___source__term_8h_a044118bfa40b46c353680a5f05fb25a4}{compute\_source\_terms\_atomic}}(\textcolor{keywordtype}{double}\ z,\ \mbox{\hyperlink{class_cosmos}{Cosmos}}\ \&cosm,\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{main___source__term_8cpp_aa68299c7c5e98e6ac85f90d0bd85c43e}{nShells}},}
+\DoxyCodeLine{00024\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ vector<double>\ \&xarr,\ \ \ \ \textcolor{comment}{//\ frequency\ array\ from\ CosmoTherm}}
+\DoxyCodeLine{00025\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ vector<double>\ \&Dnarr,\ \ \ \textcolor{comment}{//\ input\ distortion\ from\ CosmoTherm}}
+\DoxyCodeLine{00026\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ Tg,\ \textcolor{keywordtype}{double}\ Te,}
+\DoxyCodeLine{00027\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ do\_bb,\ \textcolor{keywordtype}{bool}\ do\_fb,}
+\DoxyCodeLine{00028\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ vector<double>\ \&xat\_arr,\ \textcolor{comment}{//\ frequency\ array\ for\ atomic\ transition\ distortion}}
+\DoxyCodeLine{00029\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ vector<double>\ \&dnx\_dz,\ \ \ \ \ \ \ \ \textcolor{comment}{//\ atomic\ emission}}
+\DoxyCodeLine{00030\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ \&b1s\_HI,\ \textcolor{keywordtype}{double}\ \&b1s\_HeII,}
+\DoxyCodeLine{00031\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ include\_HeII,\ \textcolor{keywordtype}{bool}\ do\_output=0);}
+\DoxyCodeLine{00032\ }
+\DoxyCodeLine{00033\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{define___p_d_e___atomic___source__term_8h_ab1a49aa378cc297248aae18199384b93}{compute\_sigma\_atomic}}(\textcolor{keywordtype}{double}\ z,\ \mbox{\hyperlink{class_cosmos}{Cosmos}}\ \&cosm,\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{main___source__term_8cpp_aa68299c7c5e98e6ac85f90d0bd85c43e}{nShells}},}
+\DoxyCodeLine{00034\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ vector<double>\ \&xarr,}
+\DoxyCodeLine{00035\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ Tg,\ \textcolor{keywordtype}{double}\ Te,}
+\DoxyCodeLine{00036\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ do\_bb,\ \textcolor{keywordtype}{bool}\ do\_fb,}
+\DoxyCodeLine{00037\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ vector<double>\ \&sigma,}
+\DoxyCodeLine{00038\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ include\_HeII,\ \textcolor{keywordtype}{bool}\ do\_output=0);}
+\DoxyCodeLine{00039\ }
+\DoxyCodeLine{00040\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{define___p_d_e___atomic___source__term_8h_a058d09f3bb3a8988a53912e643499864}{compute\_sigmaLyc\_atomic}}(\textcolor{keywordtype}{double}\ z,\ \mbox{\hyperlink{class_cosmos}{Cosmos}}\ \&cosm,\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{main___source__term_8cpp_aa68299c7c5e98e6ac85f90d0bd85c43e}{nShells}},}
+\DoxyCodeLine{00041\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ vector<double>\ \&xarr,}
+\DoxyCodeLine{00042\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ Tg,\ \textcolor{keywordtype}{double}\ Te,}
+\DoxyCodeLine{00043\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ vector<double>\ \&sigma,}
+\DoxyCodeLine{00044\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ include\_HeII,\ \textcolor{keywordtype}{bool}\ do\_output=0);}
+\DoxyCodeLine{00045\ }
+\DoxyCodeLine{00046\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{define___p_d_e___atomic___source__term_8h_ac7a53edcc3a60988a77031e6aae74b92}{compute\_Lyc\_terms\_atomic}}(\textcolor{keywordtype}{double}\ z,\ \mbox{\hyperlink{class_cosmos}{Cosmos}}\ \&cosm,\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{main___source__term_8cpp_aa68299c7c5e98e6ac85f90d0bd85c43e}{nShells}},\ \textcolor{keywordtype}{int}\ Z,}
+\DoxyCodeLine{00047\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ vector<double>\ \&xarr,}
+\DoxyCodeLine{00048\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ Tg,\ \textcolor{keywordtype}{double}\ Te,}
+\DoxyCodeLine{00049\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ vector<double>\ \&C,\ vector<double>\ \&D,}
+\DoxyCodeLine{00050\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ do\_output=0);}
+\DoxyCodeLine{00051\ }
+\DoxyCodeLine{00052\ \textcolor{comment}{//====================================================================================================================}}
+\DoxyCodeLine{00053\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{define___p_d_e___atomic___source__term_8h_a59fc6d343119a860ebf1e52d5a09eb9a}{compute\_T\_atomic}}(\textcolor{keywordtype}{double}\ z,}
+\DoxyCodeLine{00054\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ vector<double>\ \&xarr,}
+\DoxyCodeLine{00055\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ vector<double>\ \&yarr,}
+\DoxyCodeLine{00056\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ vector<double>\ Int\_w,}
+\DoxyCodeLine{00057\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ phi,\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{main___source__term_8cpp_aa68299c7c5e98e6ac85f90d0bd85c43e}{nShells}},}
+\DoxyCodeLine{00058\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structvars___p_d_e__def}{vars\_PDE\_def}}\ \&DEF);}
+\DoxyCodeLine{00059\ }
+\DoxyCodeLine{00060\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{define___p_d_e___atomic___source__term_8h_a7832f3bb441b3a118aa038e8ca7e6f85}{compute\_T\_atomic\_drho}}(\textcolor{keywordtype}{double}\ z,}
+\DoxyCodeLine{00061\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ vector<double>\ \&xarr,}
+\DoxyCodeLine{00062\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ vector<double>\ \&yarr,}
+\DoxyCodeLine{00063\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ vector<double>\ Int\_w,}
+\DoxyCodeLine{00064\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{main___source__term_8cpp_aa68299c7c5e98e6ac85f90d0bd85c43e}{nShells}},}
+\DoxyCodeLine{00065\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structvars___p_d_e__def}{vars\_PDE\_def}}\ \&DEF);}
+\DoxyCodeLine{00066\ }
+\DoxyCodeLine{00067\ \textcolor{comment}{//====================================================================================================================}}
+\DoxyCodeLine{00068\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{struct_solution___info}{Solution\_Info}}}
+\DoxyCodeLine{00069\ \{}
+\DoxyCodeLine{00070\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{struct_solution___info_a8de01c8a3346bb52907798bc82ccedc6}{z}},\ \mbox{\hyperlink{struct_solution___info_af5c58b87898d0dadcc6e940aa1bedfbc}{Tg}},\ \mbox{\hyperlink{struct_solution___info_a0db7e0346018e78502aa31d008a43e00}{Te}};}
+\DoxyCodeLine{00071\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{struct_solution___info_ac7652ab490b674062191a247abd6941a}{nx}};}
+\DoxyCodeLine{00072\ \ \ \ \ vector<double>\ \mbox{\hyperlink{struct_solution___info_a9edecbc860bf2ef285642d3ea0ad9a7a}{xa}},\ \mbox{\hyperlink{struct_solution___info_aea59ff7fa79a463dddd30007924b1bbf}{ya}};\ \textcolor{comment}{//\ frequency-\/dependent\ solution}}
+\DoxyCodeLine{00073\ \};}
+\DoxyCodeLine{00074\ }
+\DoxyCodeLine{00075\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info}{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}}}
+\DoxyCodeLine{00076\ \{}
+\DoxyCodeLine{00077\ \ \ \ \ \mbox{\hyperlink{struct_p_d_e___stepper___data}{PDE\_Stepper\_Data}}\ \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_a802273604fdaa0e778ad11a77792eb57}{PDE}};}
+\DoxyCodeLine{00078\ \ \ \ \ \mbox{\hyperlink{class_cosmos}{Cosmos}}\ *\mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_aa677c9fa83544089ba33cbf86da058ae}{cosm}};}
+\DoxyCodeLine{00079\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_aa1f7d5e9f017a582e5906c41d5d5d180}{nShells}};\ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_a8483932b4eef4bc50ac8b5a3c4354b29}{do\_bb}},\ \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_a63b73133a209d3ba1a35b7b185c18e7a}{do\_fb}};}
+\DoxyCodeLine{00080\ \ \ \ \ }
+\DoxyCodeLine{00081\ \ \ \ \ \textcolor{comment}{//\ solutions\ for\ Dn0}}
+\DoxyCodeLine{00082\ \ \ \ \ \mbox{\hyperlink{struct_solution___info}{Solution\_Info}}\ \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_afecd203c3c3c6efd7f4b52b9ed19abed}{Sol\_interpol}};}
+\DoxyCodeLine{00083\ \ \ \ \ \mbox{\hyperlink{struct_solution___info}{Solution\_Info}}\ \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_ac6fe3e91f513e5f08f7481393ac47119}{Sol}};}
+\DoxyCodeLine{00084\ \ \ \ \ \mbox{\hyperlink{struct_solution___info}{Solution\_Info}}\ \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_acc7456464fa4e0fcb02d827ee8ee819a}{Solm1}};}
+\DoxyCodeLine{00085\ \ \ \ \ \mbox{\hyperlink{struct_solution___info}{Solution\_Info}}\ \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_a752439cc292a22a1aec6028284891891}{Solm2}};}
+\DoxyCodeLine{00086\ \ \ \ \ }
+\DoxyCodeLine{00087\ \ \ \ \ \textcolor{comment}{//\ solutions\ for\ Dn1}}
+\DoxyCodeLine{00088\ \ \ \ \ \mbox{\hyperlink{struct_solution___info}{Solution\_Info}}\ \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_af4939136d9294ba6a5d5b0916d65040a}{Sol1}};\ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ PDE\ solution\ using\ Dn0\ to\ compute\ atomic\ source}}
+\DoxyCodeLine{00089\ \ \ \ \ \mbox{\hyperlink{struct_solution___info}{Solution\_Info}}\ \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_a19a6967b895c330d6293d9858cc1134f}{Sol1\_simp}};\ \ \ \ \ \textcolor{comment}{//\ simple\ quasi-\/analytic\ solution\ (does\ not\ work\ at\ high\ z)}}
+\DoxyCodeLine{00090\ \ \ \ \ vector<double>\ \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_ab5561c9c104f4fcab31677bfdeb81f45}{dnx\_dz}};}
+\DoxyCodeLine{00091\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_a2854b62b251bc7c15aa447dd8ee0ba18}{Dphi1}};}
+\DoxyCodeLine{00092\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_a420c2dc06c670dfa39a9fa3647d07344}{b1s\_HI}},\ \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_a48afc0bac1b751bef15ac06a06673c54}{b1s\_HeII}};}
+\DoxyCodeLine{00093\ }
+\DoxyCodeLine{00094\ \ \ \ \ \textcolor{comment}{//\ define\ frequency\ grid\ settings}}
+\DoxyCodeLine{00095\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_a9c432cee1b5f0c7aadf21644ea7dfc70}{nx1}};}
+\DoxyCodeLine{00096\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_a449af6f0fc5cafdcf5dd948794a9d0d3}{xmin}},\ \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_acf28f19e6507683e9bbd38d2ba7a6b35}{xmax}},\ \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_a765686dd2c2d0a3248adf70f3d803a7f}{dlnx}};}
+\DoxyCodeLine{00097\ \ \ \ \ }
+\DoxyCodeLine{00098\ \ \ \ \ \textcolor{comment}{//\ PDE\ solver\ variables}}
+\DoxyCodeLine{00099\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_a26a8344f88d4f5698167b34bd26d81ce}{theta}};}
+\DoxyCodeLine{00100\ \ \ \ \ }
+\DoxyCodeLine{00101\ \ \ \ \ \textcolor{comment}{//================================================================================}}
+\DoxyCodeLine{00102\ \ \ \ \ \textcolor{comment}{//\ default\ values\ set\ through\ constructors.\ This\ will\ do\ adiabatic\ heating\ case}}
+\DoxyCodeLine{00103\ \ \ \ \ \textcolor{comment}{//================================================================================}}
+\DoxyCodeLine{00104\ \ \ \ \ \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_a5ad363abf7a171609cf201504ec73b28}{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}}()}
+\DoxyCodeLine{00105\ \ \ \ \ \{}
+\DoxyCodeLine{00106\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_a9c432cee1b5f0c7aadf21644ea7dfc70}{nx1}}=1000;}
+\DoxyCodeLine{00107\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_a449af6f0fc5cafdcf5dd948794a9d0d3}{xmin}}=1.0e-\/5;\ \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_acf28f19e6507683e9bbd38d2ba7a6b35}{xmax}}=150.0;}
+\DoxyCodeLine{00108\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_a26a8344f88d4f5698167b34bd26d81ce}{theta}}=0.51;}
+\DoxyCodeLine{00109\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_a2854b62b251bc7c15aa447dd8ee0ba18}{Dphi1}}=0.0;}
+\DoxyCodeLine{00110\ \ \ \ \ \}}
+\DoxyCodeLine{00111\ \ \ \ \ }
+\DoxyCodeLine{00112\ \ \ \ \ \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_a55b19ccfab611f59dd08c3b5c06447ed}{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}}(\textcolor{keywordtype}{int}\ nx,\ \textcolor{keywordtype}{double}\ xl,\ \textcolor{keywordtype}{double}\ xm)}
+\DoxyCodeLine{00113\ \ \ \ \ \{}
+\DoxyCodeLine{00114\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_a5ad363abf7a171609cf201504ec73b28}{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}}();}
+\DoxyCodeLine{00115\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_a9c432cee1b5f0c7aadf21644ea7dfc70}{nx1}}=nx;}
+\DoxyCodeLine{00116\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_a449af6f0fc5cafdcf5dd948794a9d0d3}{xmin}}=xl;\ \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info_acf28f19e6507683e9bbd38d2ba7a6b35}{xmax}}=xm;}
+\DoxyCodeLine{00117\ \ \ \ \ \}}
+\DoxyCodeLine{00118\ \};}
+\DoxyCodeLine{00119\ }
+\DoxyCodeLine{00120\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{define___p_d_e___atomic___source__term_8h_ad8017a08a67c69a3eba2608cf83ef0f1}{Evolve\_Atomic\_line\_spectrum}}(\textcolor{keywordtype}{double}\ ze,\ \textcolor{keywordtype}{double}\ Te,\ \textcolor{keywordtype}{double}\ Tg,}
+\DoxyCodeLine{00121\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ vector<double>\ \&xarr,}
+\DoxyCodeLine{00122\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ vector<double>\ \&yarr,}
+\DoxyCodeLine{00123\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{class_cosmos}{Cosmos}}\ \&cosm,}
+\DoxyCodeLine{00124\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{main___source__term_8cpp_aa68299c7c5e98e6ac85f90d0bd85c43e}{nShells}},\ \textcolor{keywordtype}{bool}\ do\_bb,\ \textcolor{keywordtype}{bool}\ do\_fb,}
+\DoxyCodeLine{00125\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_evolve___atomic__line__spectrum___solver___info}{Evolve\_Atomic\_line\_spectrum\_Solver\_Info}}\ \&D,}
+\DoxyCodeLine{00126\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ vector<double>\ \&x1a,}
+\DoxyCodeLine{00127\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ vector<double>\ \&y1a,\ vector<double>\ \&y1a\_simp);}
+\DoxyCodeLine{00128\ }
+\DoxyCodeLine{00129\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00130\ \textcolor{comment}{//====================================================================================================================}}
+\DoxyCodeLine{00131\ \textcolor{comment}{//====================================================================================================================}}
+\DoxyCodeLine{00132\ }
+\DoxyCodeLine{00133\ }
+\DoxyCodeLine{00134\ }
+
+\end{DoxyCode}

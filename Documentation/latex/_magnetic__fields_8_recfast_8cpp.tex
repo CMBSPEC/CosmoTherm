@@ -1,0 +1,47 @@
+\doxysection{Tools/\+Cosmology/\+Recfast++/src/\+Magnetic\+\_\+fields.Recfast.\+cpp File Reference}
+\hypertarget{_magnetic__fields_8_recfast_8cpp}{}\label{_magnetic__fields_8_recfast_8cpp}\index{Tools/Cosmology/Recfast++/src/Magnetic\_fields.Recfast.cpp@{Tools/Cosmology/Recfast++/src/Magnetic\_fields.Recfast.cpp}}
+{\ttfamily \#include $<$cmath$>$}\newline
+{\ttfamily \#include $<$iostream$>$}\newline
+{\ttfamily \#include $<$cstdlib$>$}\newline
+{\ttfamily \#include "{}Recfast++.\+h"{}}\newline
+{\ttfamily \#include "{}evalode.\+Recfast.\+h"{}}\newline
+{\ttfamily \#include "{}cosmology.\+Recfast.\+h"{}}\newline
+{\ttfamily \#include "{}Magnetic\+\_\+fields.\+Recfast.\+h"{}}\newline
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+double \mbox{\hyperlink{_magnetic__fields_8_recfast_8cpp_a30288981143681f9b6247298f084d686}{k\+D\+\_\+func}} (double B0, double nB)
+\item 
+double \mbox{\hyperlink{_magnetic__fields_8_recfast_8cpp_af029befd35e0313ae7b7a7f1a6111b71}{Gamma\+\_\+decay\+\_\+\+RF}} (double z, double Hz, double B0, double nB)
+\item 
+double \mbox{\hyperlink{_magnetic__fields_8_recfast_8cpp_a9ca44a07d0affd379ee44b76417a92fe}{Gamma\+\_\+ambi\+\_\+\+RF}} (double z, double Tm, double nbar, double Xp, double B0, double nB)
+\item 
+void \mbox{\hyperlink{_magnetic__fields_8_recfast_8cpp_ad71f73fb1d1aacf964f44403cd75912f}{evaluate\+\_\+magnetic\+\_\+field\+\_\+heating\+\_\+\+RF}} (double z, double Hz, double f\+He, double NH, double Xe, double Xp, double Tm, double nbar, double B0, double nB, double fvec\mbox{[}$\,$\mbox{]})
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{_magnetic__fields_8_recfast_8cpp_ad71f73fb1d1aacf964f44403cd75912f}\label{_magnetic__fields_8_recfast_8cpp_ad71f73fb1d1aacf964f44403cd75912f} 
+\index{Magnetic\_fields.Recfast.cpp@{Magnetic\_fields.Recfast.cpp}!evaluate\_magnetic\_field\_heating\_RF@{evaluate\_magnetic\_field\_heating\_RF}}
+\index{evaluate\_magnetic\_field\_heating\_RF@{evaluate\_magnetic\_field\_heating\_RF}!Magnetic\_fields.Recfast.cpp@{Magnetic\_fields.Recfast.cpp}}
+\doxysubsubsection{\texorpdfstring{evaluate\_magnetic\_field\_heating\_RF()}{evaluate\_magnetic\_field\_heating\_RF()}}
+{\footnotesize\ttfamily void evaluate\+\_\+magnetic\+\_\+field\+\_\+heating\+\_\+\+RF (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{double}]{Hz,  }\item[{double}]{f\+He,  }\item[{double}]{NH,  }\item[{double}]{Xe,  }\item[{double}]{Xp,  }\item[{double}]{Tm,  }\item[{double}]{nbar,  }\item[{double}]{B0,  }\item[{double}]{nB,  }\item[{double}]{fvec\mbox{[}$\,$\mbox{]} }\end{DoxyParamCaption})}
+
+\Hypertarget{_magnetic__fields_8_recfast_8cpp_a9ca44a07d0affd379ee44b76417a92fe}\label{_magnetic__fields_8_recfast_8cpp_a9ca44a07d0affd379ee44b76417a92fe} 
+\index{Magnetic\_fields.Recfast.cpp@{Magnetic\_fields.Recfast.cpp}!Gamma\_ambi\_RF@{Gamma\_ambi\_RF}}
+\index{Gamma\_ambi\_RF@{Gamma\_ambi\_RF}!Magnetic\_fields.Recfast.cpp@{Magnetic\_fields.Recfast.cpp}}
+\doxysubsubsection{\texorpdfstring{Gamma\_ambi\_RF()}{Gamma\_ambi\_RF()}}
+{\footnotesize\ttfamily double Gamma\+\_\+ambi\+\_\+\+RF (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{double}]{Tm,  }\item[{double}]{nbar,  }\item[{double}]{Xp,  }\item[{double}]{B0,  }\item[{double}]{nB }\end{DoxyParamCaption})}
+
+\Hypertarget{_magnetic__fields_8_recfast_8cpp_af029befd35e0313ae7b7a7f1a6111b71}\label{_magnetic__fields_8_recfast_8cpp_af029befd35e0313ae7b7a7f1a6111b71} 
+\index{Magnetic\_fields.Recfast.cpp@{Magnetic\_fields.Recfast.cpp}!Gamma\_decay\_RF@{Gamma\_decay\_RF}}
+\index{Gamma\_decay\_RF@{Gamma\_decay\_RF}!Magnetic\_fields.Recfast.cpp@{Magnetic\_fields.Recfast.cpp}}
+\doxysubsubsection{\texorpdfstring{Gamma\_decay\_RF()}{Gamma\_decay\_RF()}}
+{\footnotesize\ttfamily double Gamma\+\_\+decay\+\_\+\+RF (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{double}]{Hz,  }\item[{double}]{B0,  }\item[{double}]{nB }\end{DoxyParamCaption})}
+
+\Hypertarget{_magnetic__fields_8_recfast_8cpp_a30288981143681f9b6247298f084d686}\label{_magnetic__fields_8_recfast_8cpp_a30288981143681f9b6247298f084d686} 
+\index{Magnetic\_fields.Recfast.cpp@{Magnetic\_fields.Recfast.cpp}!kD\_func@{kD\_func}}
+\index{kD\_func@{kD\_func}!Magnetic\_fields.Recfast.cpp@{Magnetic\_fields.Recfast.cpp}}
+\doxysubsubsection{\texorpdfstring{kD\_func()}{kD\_func()}}
+{\footnotesize\ttfamily double k\+D\+\_\+func (\begin{DoxyParamCaption}\item[{double}]{B0,  }\item[{double}]{nB }\end{DoxyParamCaption})}
+

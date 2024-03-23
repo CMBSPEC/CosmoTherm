@@ -1,0 +1,147 @@
+\doxysection{Msc\+\_\+representation Class Reference}
+\hypertarget{class_msc__representation}{}\label{class_msc__representation}\index{Msc\_representation@{Msc\_representation}}
+
+
+{\ttfamily \#include $<$CSpack\+\_\+scattering\+\_\+matrix.\+h$>$}
+
+Inheritance diagram for Msc\+\_\+representation\+:\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[height=2.000000cm]{class_msc__representation}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\hyperlink{class_msc__representation_af7bb1602f4ebea7b4005a0d35cca8efb}{\texorpdfstring{$\sim$}{\string~}\+Msc\+\_\+representation}} ()
+\item 
+\mbox{\hyperlink{class_msc__representation_a0f4db2465b924ffc95f535c334dba170}{Msc\+\_\+representation}} ()
+\item 
+\mbox{\hyperlink{class_msc__representation_a2f8815fa9d2e9d9c6f59af4a86e65b8b}{Msc\+\_\+representation}} (const vector$<$ double $>$ \&xearr, const vector$<$ double $>$ \&Int\+\_\+wi, double The, double eps\+\_\+thresh, int max\+Mom=0, bool stim\+Mom=0)
+\item 
+void \mbox{\hyperlink{class_msc__representation_a20597c6bd20a38861805ea342de11128}{init}} (const vector$<$ double $>$ \&xearr, const vector$<$ double $>$ \&Int\+\_\+wi, double The, double eps\+\_\+thresh, int max\+Mom=0, bool stim\+Mom=0)
+\item 
+void \mbox{\hyperlink{class_msc__representation_aec8ac2dc42271f2254303580807aa529}{init\+\_\+serial}} (const vector$<$ double $>$ \&xearr, const vector$<$ double $>$ \&Int\+\_\+wi, double The, double eps\+\_\+thresh, int max\+Mom=0, bool stim\+Mom=0)
+\item 
+double \mbox{\hyperlink{class_msc__representation_a5fce9ec2477618940196edff6313df4a}{Msc}} (int i, int j)
+\item 
+double \mbox{\hyperlink{class_msc__representation_a63230607cb0a8ce2204ba23f0cdbb7db}{Get\+\_\+\+Theta}} ()
+\item 
+double \mbox{\hyperlink{class_msc__representation_abc02bd8577d29212bb0142a9a68dda7f}{Get\+\_\+eps\+\_\+thresh}} ()
+\item 
+const \mbox{\hyperlink{struct_o_d_e__solver___l_a_1_1_o_d_e__solver__matrix}{ODE\+\_\+solver\+\_\+matrix}} \& \mbox{\hyperlink{class_msc__representation_a0711274a66ce65a75b8d4b9e54d28cd7}{Get\+\_\+\+Msc}} ()
+\item 
+void \mbox{\hyperlink{class_msc__representation_aa138c5f5f3ffb864d2b45f6f740ed8c0}{Get\+\_\+\+Msc}} (vector$<$ vector$<$ double $>$ $>$ \&\mbox{\hyperlink{class_msc__representation_a5fce9ec2477618940196edff6313df4a}{Msc}})
+\item 
+void \mbox{\hyperlink{class_msc__representation_a6ae101cb82f81e81ab5d5f6acd076cb3}{update\+\_\+moments}} (const vector$<$ double $>$ \&xearr, int max\+Mom=0, bool stim\+Mom=0, double Te\+\_\+\+Tg=0.\+0)
+\item 
+double \mbox{\hyperlink{class_msc__representation_a57c4d7c146e4ce6df716667169b1cd17}{Get\+\_\+\+Sigmak}} (int k, int i)
+\item 
+double \mbox{\hyperlink{class_msc__representation_a58c7bdbef5ec86a9b75369dc6b32cd7b}{Get\+\_\+\+Sigma0}} (int i)
+\item 
+double \mbox{\hyperlink{class_msc__representation_a3db79d718502a9dafd90b27672392b77}{Get\+\_\+\+Sigma1}} (int i)
+\item 
+double \mbox{\hyperlink{class_msc__representation_a53f650d62256afb857e7ea7281b4d396}{Get\+\_\+\+Sigma2}} (int i)
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{class_msc__representation_af7bb1602f4ebea7b4005a0d35cca8efb}\label{class_msc__representation_af7bb1602f4ebea7b4005a0d35cca8efb} 
+\index{Msc\_representation@{Msc\_representation}!````~Msc\_representation@{\texorpdfstring{$\sim$}{\string~}Msc\_representation}}
+\index{````~Msc\_representation@{\texorpdfstring{$\sim$}{\string~}Msc\_representation}!Msc\_representation@{Msc\_representation}}
+\doxysubsubsection{\texorpdfstring{\texorpdfstring{$\sim$}{\string~}Msc\_representation()}{\string~Msc\_representation()}}
+{\footnotesize\ttfamily Msc\+\_\+representation\+::\texorpdfstring{$\sim$}{\string~}\+Msc\+\_\+representation (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_msc__representation_a0f4db2465b924ffc95f535c334dba170}\label{class_msc__representation_a0f4db2465b924ffc95f535c334dba170} 
+\index{Msc\_representation@{Msc\_representation}!Msc\_representation@{Msc\_representation}}
+\index{Msc\_representation@{Msc\_representation}!Msc\_representation@{Msc\_representation}}
+\doxysubsubsection{\texorpdfstring{Msc\_representation()}{Msc\_representation()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily Msc\+\_\+representation\+::\+Msc\+\_\+representation (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_msc__representation_a2f8815fa9d2e9d9c6f59af4a86e65b8b}\label{class_msc__representation_a2f8815fa9d2e9d9c6f59af4a86e65b8b} 
+\index{Msc\_representation@{Msc\_representation}!Msc\_representation@{Msc\_representation}}
+\index{Msc\_representation@{Msc\_representation}!Msc\_representation@{Msc\_representation}}
+\doxysubsubsection{\texorpdfstring{Msc\_representation()}{Msc\_representation()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily Msc\+\_\+representation\+::\+Msc\+\_\+representation (\begin{DoxyParamCaption}\item[{const vector$<$ double $>$ \&}]{xearr,  }\item[{const vector$<$ double $>$ \&}]{Int\+\_\+wi,  }\item[{double}]{The,  }\item[{double}]{eps\+\_\+thresh,  }\item[{int}]{max\+Mom = {\ttfamily 0},  }\item[{bool}]{stim\+Mom = {\ttfamily 0} }\end{DoxyParamCaption})}
+
+
+
+\doxysubsection{Member Function Documentation}
+\Hypertarget{class_msc__representation_abc02bd8577d29212bb0142a9a68dda7f}\label{class_msc__representation_abc02bd8577d29212bb0142a9a68dda7f} 
+\index{Msc\_representation@{Msc\_representation}!Get\_eps\_thresh@{Get\_eps\_thresh}}
+\index{Get\_eps\_thresh@{Get\_eps\_thresh}!Msc\_representation@{Msc\_representation}}
+\doxysubsubsection{\texorpdfstring{Get\_eps\_thresh()}{Get\_eps\_thresh()}}
+{\footnotesize\ttfamily double Msc\+\_\+representation\+::\+Get\+\_\+eps\+\_\+thresh (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_msc__representation_a0711274a66ce65a75b8d4b9e54d28cd7}\label{class_msc__representation_a0711274a66ce65a75b8d4b9e54d28cd7} 
+\index{Msc\_representation@{Msc\_representation}!Get\_Msc@{Get\_Msc}}
+\index{Get\_Msc@{Get\_Msc}!Msc\_representation@{Msc\_representation}}
+\doxysubsubsection{\texorpdfstring{Get\_Msc()}{Get\_Msc()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily const \mbox{\hyperlink{struct_o_d_e__solver___l_a_1_1_o_d_e__solver__matrix}{ODE\+\_\+solver\+\_\+matrix}} \& Msc\+\_\+representation\+::\+Get\+\_\+\+Msc (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_msc__representation_aa138c5f5f3ffb864d2b45f6f740ed8c0}\label{class_msc__representation_aa138c5f5f3ffb864d2b45f6f740ed8c0} 
+\index{Msc\_representation@{Msc\_representation}!Get\_Msc@{Get\_Msc}}
+\index{Get\_Msc@{Get\_Msc}!Msc\_representation@{Msc\_representation}}
+\doxysubsubsection{\texorpdfstring{Get\_Msc()}{Get\_Msc()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily void Msc\+\_\+representation\+::\+Get\+\_\+\+Msc (\begin{DoxyParamCaption}\item[{vector$<$ vector$<$ double $>$ $>$ \&}]{Msc }\end{DoxyParamCaption})}
+
+\Hypertarget{class_msc__representation_a58c7bdbef5ec86a9b75369dc6b32cd7b}\label{class_msc__representation_a58c7bdbef5ec86a9b75369dc6b32cd7b} 
+\index{Msc\_representation@{Msc\_representation}!Get\_Sigma0@{Get\_Sigma0}}
+\index{Get\_Sigma0@{Get\_Sigma0}!Msc\_representation@{Msc\_representation}}
+\doxysubsubsection{\texorpdfstring{Get\_Sigma0()}{Get\_Sigma0()}}
+{\footnotesize\ttfamily double Msc\+\_\+representation\+::\+Get\+\_\+\+Sigma0 (\begin{DoxyParamCaption}\item[{int}]{i }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_msc__representation_a3db79d718502a9dafd90b27672392b77}\label{class_msc__representation_a3db79d718502a9dafd90b27672392b77} 
+\index{Msc\_representation@{Msc\_representation}!Get\_Sigma1@{Get\_Sigma1}}
+\index{Get\_Sigma1@{Get\_Sigma1}!Msc\_representation@{Msc\_representation}}
+\doxysubsubsection{\texorpdfstring{Get\_Sigma1()}{Get\_Sigma1()}}
+{\footnotesize\ttfamily double Msc\+\_\+representation\+::\+Get\+\_\+\+Sigma1 (\begin{DoxyParamCaption}\item[{int}]{i }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_msc__representation_a53f650d62256afb857e7ea7281b4d396}\label{class_msc__representation_a53f650d62256afb857e7ea7281b4d396} 
+\index{Msc\_representation@{Msc\_representation}!Get\_Sigma2@{Get\_Sigma2}}
+\index{Get\_Sigma2@{Get\_Sigma2}!Msc\_representation@{Msc\_representation}}
+\doxysubsubsection{\texorpdfstring{Get\_Sigma2()}{Get\_Sigma2()}}
+{\footnotesize\ttfamily double Msc\+\_\+representation\+::\+Get\+\_\+\+Sigma2 (\begin{DoxyParamCaption}\item[{int}]{i }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_msc__representation_a57c4d7c146e4ce6df716667169b1cd17}\label{class_msc__representation_a57c4d7c146e4ce6df716667169b1cd17} 
+\index{Msc\_representation@{Msc\_representation}!Get\_Sigmak@{Get\_Sigmak}}
+\index{Get\_Sigmak@{Get\_Sigmak}!Msc\_representation@{Msc\_representation}}
+\doxysubsubsection{\texorpdfstring{Get\_Sigmak()}{Get\_Sigmak()}}
+{\footnotesize\ttfamily double Msc\+\_\+representation\+::\+Get\+\_\+\+Sigmak (\begin{DoxyParamCaption}\item[{int}]{k,  }\item[{int}]{i }\end{DoxyParamCaption})}
+
+\Hypertarget{class_msc__representation_a63230607cb0a8ce2204ba23f0cdbb7db}\label{class_msc__representation_a63230607cb0a8ce2204ba23f0cdbb7db} 
+\index{Msc\_representation@{Msc\_representation}!Get\_Theta@{Get\_Theta}}
+\index{Get\_Theta@{Get\_Theta}!Msc\_representation@{Msc\_representation}}
+\doxysubsubsection{\texorpdfstring{Get\_Theta()}{Get\_Theta()}}
+{\footnotesize\ttfamily double Msc\+\_\+representation\+::\+Get\+\_\+\+Theta (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_msc__representation_a20597c6bd20a38861805ea342de11128}\label{class_msc__representation_a20597c6bd20a38861805ea342de11128} 
+\index{Msc\_representation@{Msc\_representation}!init@{init}}
+\index{init@{init}!Msc\_representation@{Msc\_representation}}
+\doxysubsubsection{\texorpdfstring{init()}{init()}}
+{\footnotesize\ttfamily void Msc\+\_\+representation\+::init (\begin{DoxyParamCaption}\item[{const vector$<$ double $>$ \&}]{xearr,  }\item[{const vector$<$ double $>$ \&}]{Int\+\_\+wi,  }\item[{double}]{The,  }\item[{double}]{eps\+\_\+thresh,  }\item[{int}]{max\+Mom = {\ttfamily 0},  }\item[{bool}]{stim\+Mom = {\ttfamily 0} }\end{DoxyParamCaption})}
+
+\Hypertarget{class_msc__representation_aec8ac2dc42271f2254303580807aa529}\label{class_msc__representation_aec8ac2dc42271f2254303580807aa529} 
+\index{Msc\_representation@{Msc\_representation}!init\_serial@{init\_serial}}
+\index{init\_serial@{init\_serial}!Msc\_representation@{Msc\_representation}}
+\doxysubsubsection{\texorpdfstring{init\_serial()}{init\_serial()}}
+{\footnotesize\ttfamily void Msc\+\_\+representation\+::init\+\_\+serial (\begin{DoxyParamCaption}\item[{const vector$<$ double $>$ \&}]{xearr,  }\item[{const vector$<$ double $>$ \&}]{Int\+\_\+wi,  }\item[{double}]{The,  }\item[{double}]{eps\+\_\+thresh,  }\item[{int}]{max\+Mom = {\ttfamily 0},  }\item[{bool}]{stim\+Mom = {\ttfamily 0} }\end{DoxyParamCaption})}
+
+\Hypertarget{class_msc__representation_a5fce9ec2477618940196edff6313df4a}\label{class_msc__representation_a5fce9ec2477618940196edff6313df4a} 
+\index{Msc\_representation@{Msc\_representation}!Msc@{Msc}}
+\index{Msc@{Msc}!Msc\_representation@{Msc\_representation}}
+\doxysubsubsection{\texorpdfstring{Msc()}{Msc()}}
+{\footnotesize\ttfamily double Msc\+\_\+representation\+::\+Msc (\begin{DoxyParamCaption}\item[{int}]{i,  }\item[{int}]{j }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_msc__representation_a6ae101cb82f81e81ab5d5f6acd076cb3}\label{class_msc__representation_a6ae101cb82f81e81ab5d5f6acd076cb3} 
+\index{Msc\_representation@{Msc\_representation}!update\_moments@{update\_moments}}
+\index{update\_moments@{update\_moments}!Msc\_representation@{Msc\_representation}}
+\doxysubsubsection{\texorpdfstring{update\_moments()}{update\_moments()}}
+{\footnotesize\ttfamily void Msc\+\_\+representation\+::update\+\_\+moments (\begin{DoxyParamCaption}\item[{const vector$<$ double $>$ \&}]{xearr,  }\item[{int}]{max\+Mom = {\ttfamily 0},  }\item[{bool}]{stim\+Mom = {\ttfamily 0},  }\item[{double}]{Te\+\_\+\+Tg = {\ttfamily 0.0} }\end{DoxyParamCaption})}
+
+
+
+The documentation for this class was generated from the following files\+:\begin{DoxyCompactItemize}
+\item 
+Tools/\+CSpack/\mbox{\hyperlink{_c_spack__scattering__matrix_8h}{CSpack\+\_\+scattering\+\_\+matrix.\+h}}\item 
+Tools/\+CSpack/\mbox{\hyperlink{_c_spack__scattering__matrix_8cpp}{CSpack\+\_\+scattering\+\_\+matrix.\+cpp}}\end{DoxyCompactItemize}

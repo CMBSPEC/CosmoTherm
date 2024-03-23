@@ -1,0 +1,608 @@
+\doxysection{Gas\+\_\+of\+\_\+\+Atoms Class Reference}
+\hypertarget{class_gas__of___atoms}{}\label{class_gas__of___atoms}\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+
+
+{\ttfamily \#include $<$Atom.\+h$>$}
+
+Inheritance diagram for Gas\+\_\+of\+\_\+\+Atoms\+:\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[height=2.000000cm]{class_gas__of___atoms}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\hyperlink{class_voigtprofile___dawson}{Voigtprofile\+\_\+\+Dawson}} \& \mbox{\hyperlink{class_gas__of___atoms_a60a03688ca1c4862188cd8ed54309b8d}{HI\+\_\+\+Lyn\+\_\+profile}} (int n)
+\item 
+const \mbox{\hyperlink{class_voigtprofile___dawson}{Voigtprofile\+\_\+\+Dawson}} \& \mbox{\hyperlink{class_gas__of___atoms_a2efec117051e3cfb9554b438028a3893}{HI\+\_\+\+Lyn\+\_\+profile}} (int n) const
+\item 
+\mbox{\hyperlink{class_voigtprofile___dawson}{Voigtprofile\+\_\+\+Dawson}} \& \mbox{\hyperlink{class_gas__of___atoms_a8577f68a7dbf64d3a0b40383732c3f27}{HI\+\_\+n\+D1s\+\_\+profile}} (int n)
+\item 
+const \mbox{\hyperlink{class_voigtprofile___dawson}{Voigtprofile\+\_\+\+Dawson}} \& \mbox{\hyperlink{class_gas__of___atoms_ae6ba263018c289792dc6a2d13115ec4f}{HI\+\_\+n\+D1s\+\_\+profile}} (int n) const
+\item 
+double \mbox{\hyperlink{class_gas__of___atoms_abe7b508a52d495f5167c02b64f0008bd}{compute\+\_\+sigma\+\_\+tot\+\_\+nu\+\_\+1s}} (double nu, double Tm)
+\item 
+double \mbox{\hyperlink{class_gas__of___atoms_a83f8d0fc6455102b7147750262f2e622}{compute\+\_\+sigma\+\_\+tot\+\_\+nu\+\_\+shell}} (int n, double nu, double Tm)
+\item 
+\mbox{\hyperlink{class_gas__of___atoms_a418176ba452c055ff8ddae49f2a87dc5}{Gas\+\_\+of\+\_\+\+Atoms}} ()
+\item 
+\mbox{\hyperlink{class_gas__of___atoms_a3d7e79edc4b131f5bb84b1695d7f31d3}{Gas\+\_\+of\+\_\+\+Atoms}} (int nS, int Z, double Np, int Rec\+\_\+flag=0, int mflag=1)
+\item 
+\mbox{\hyperlink{class_gas__of___atoms_af39c5d81f819ac0051f6dc833edbf35c}{\texorpdfstring{$\sim$}{\string~}\+Gas\+\_\+of\+\_\+\+Atoms}} ()
+\item 
+void \mbox{\hyperlink{class_gas__of___atoms_a8a472302b9f8fe36b17fc055f47b2a34}{init}} (int nS, int Z, double Np, int Rec\+\_\+flag=0, int mflag=1)
+\item 
+\mbox{\hyperlink{class_gas__of___atoms_a13225772aee58bdc0a5e674595b88120}{Gas\+\_\+of\+\_\+\+Atoms}} (int nS, int Z, double Np, bool Qlines\+\_\+on, int Rec\+\_\+flag=0, int mflag=1)
+\item 
+void \mbox{\hyperlink{class_gas__of___atoms_ae603e3f05c5d29b83557309ba647b871}{init}} (int nS, int Z, double Np, bool Qlines\+\_\+on, int Rec\+\_\+flag=0, int mflag=1)
+\item 
+int \mbox{\hyperlink{class_gas__of___atoms_adfa5011bd83cf2948df252ad11b4b798}{Get\+\_\+\+Level\+\_\+index}} (const unsigned int \&n, const unsigned int \&l) const
+\item 
+double \mbox{\hyperlink{class_gas__of___atoms_ad80468719161eb3967b5a0b75c8c7ffb}{Get\+\_\+population\+\_\+of\+\_\+level}} (const unsigned int \&i) const
+\item 
+void \mbox{\hyperlink{class_gas__of___atoms_a7dc3bd21ae5f933b4ed24ec97c6a0d76}{Set\+\_\+population\+\_\+of\+\_\+level}} (const unsigned int \&i, const double \&x)
+\item 
+double \mbox{\hyperlink{class_gas__of___atoms_a075d9960e010bc46a7d5b2e7acc03ba8}{Get\+\_\+population\+\_\+of\+\_\+level}} (const unsigned int \&n, const unsigned int \&l) const
+\item 
+void \mbox{\hyperlink{class_gas__of___atoms_ab35639010555033d28f538dd3291dbef}{Set\+\_\+population\+\_\+of\+\_\+level}} (const unsigned int \&n, const unsigned int \&l, const double \&x)
+\item 
+void \mbox{\hyperlink{class_gas__of___atoms_aa6ac5999fcbba4bd2d6a89dcfea5db92}{Set\+\_\+T}} (double TT)
+\item 
+double \mbox{\hyperlink{class_gas__of___atoms_a73c1b2f266a74a0be30edc8dc611ca49}{Get\+\_\+T}} () const
+\item 
+void \mbox{\hyperlink{class_gas__of___atoms_acc47264e1170e8a7d413bbca4ce4cdc9}{Set\+\_\+N}} (double NN)
+\item 
+double \mbox{\hyperlink{class_gas__of___atoms_a53001a907719b9b2bb5f680ee4ee7f26}{Get\+\_\+N}} () const
+\item 
+double \mbox{\hyperlink{class_gas__of___atoms_aa8b65f001cdcf5287c5e642ee7566c39}{Get\+\_\+A}} (unsigned int n, unsigned int l, unsigned int np, unsigned int lp) const
+\item 
+double \mbox{\hyperlink{class_gas__of___atoms_a49124291db68ca72ce9ffe615768d2a8}{X}} (const unsigned int \&i)
+\item 
+double \mbox{\hyperlink{class_gas__of___atoms_a4a495d7c0a5b00599af35629f9202009}{X}} (const unsigned int \&n, const unsigned int \&l)
+\item 
+void \mbox{\hyperlink{class_gas__of___atoms_ac1b9674369d0191d81579f64c073f752}{Set\+\_\+\+Xi}} (const unsigned int \&n, const unsigned int \&l, const double \&x)
+\item 
+void \mbox{\hyperlink{class_gas__of___atoms_a6c6366c81e8c4e97a1c53fa08f8fa11c}{Set\+\_\+\+Xi}} (const unsigned int \&i, const double \&x)
+\item 
+double \mbox{\hyperlink{class_gas__of___atoms_a8188db64f11bc678139a2ba0f31f0cbb}{Get\+\_\+nu\+\_\+ul}} (int i, int j) const
+\item 
+double \mbox{\hyperlink{class_gas__of___atoms_a4cec5202cb83301a44a15ddef817182a}{Get\+\_\+gw}} (int i) const
+\item 
+double \mbox{\hyperlink{class_gas__of___atoms_a15b4dbb7976b8904e35149adbd136bb6}{Get\+\_\+gc}} () const
+\item 
+double \mbox{\hyperlink{class_gas__of___atoms_a35955f2031f83a68ed01e2d8ce69a534}{Get\+\_\+nu\+\_\+ion}} (int i) const
+\item 
+double \mbox{\hyperlink{class_gas__of___atoms_a5ad7520e33b168766a917bc88f02014e}{Xi}} (const unsigned int \&i)
+\item 
+double \mbox{\hyperlink{class_gas__of___atoms_af67499c88fc9e385fc64c35d8480cd0f}{Xi}} (const unsigned int \&n, const unsigned int \&l)
+\item 
+double \mbox{\hyperlink{class_gas__of___atoms_a134e54456cab0d46b9d5587dbd8fd3f2}{Get\+\_\+mu\+\_\+red}} () const
+\item 
+bool \mbox{\hyperlink{class_gas__of___atoms_a6c6d0dfb648fcc31dba2337a294df5b2}{Are\+\_\+\+Quadrupole\+\_\+lines\+\_\+on}} ()
+\item 
+double \mbox{\hyperlink{class_gas__of___atoms_a5c0d9912cc0a3f6304004959d34ce7e6}{R\+\_\+ic}} (const unsigned int \&i, double T)
+\item 
+double \mbox{\hyperlink{class_gas__of___atoms_a16751448cce41908fae1391d8e2807b2}{X\+\_\+tot}} () const
+\item 
+double \mbox{\hyperlink{class_gas__of___atoms_ac93050a62f2a1c74fbbcb3a7dcc4b96b}{X\+\_\+tot}} (int nlow) const
+\item 
+double \mbox{\hyperlink{class_gas__of___atoms_ae8defd684db963be4715fb641e443838}{R\+\_\+rec\+\_\+tot\+\_\+\+BB}} (int nlow, double T, double rho=1.\+0)
+\item 
+double \mbox{\hyperlink{class_gas__of___atoms_a613a43cf144b501060ec490ebb34c1c9}{R\+\_\+phot\+\_\+tot\+\_\+\+BB}} (int nlow, double T)
+\item 
+void \mbox{\hyperlink{class_gas__of___atoms_abe68a9de91afc8c89e6a294a5888cbd9}{clear\+\_\+\+Interaction\+\_\+w\+\_\+photons}} ()
+\item 
+void \mbox{\hyperlink{class_gas__of___atoms_a9bc3e54ece4b56d81382ccea7644e265}{update\+\_\+\+Ric\+\_\+\+BB}} (double T)
+\item 
+void \mbox{\hyperlink{class_gas__of___atoms_a06fb967cf049e10d23c820b0de27b3e8}{update\+\_\+\+Rci\+\_\+\+BB}} (double T, double rho=1.\+0)
+\item 
+void \mbox{\hyperlink{class_gas__of___atoms_a36e3da9b5e56bd21864a56a8b85e67f8}{update\+\_\+d\+Rci\+\_\+d\+Te\+\_\+\+BB}} (double T, double rho=1.\+0)
+\item 
+void \mbox{\hyperlink{class_gas__of___atoms_ad1045b4d4e539f2f883e338019d00669}{update\+\_\+\+Ric\+\_\+\+BB}} (int nm, double T)
+\item 
+void \mbox{\hyperlink{class_gas__of___atoms_a4dd99fe387477a2b8a05b65c6d62f6c7}{update\+\_\+\+Rci\+\_\+\+BB}} (int nm, double T, double rho=1.\+0)
+\item 
+void \mbox{\hyperlink{class_gas__of___atoms_a8a33ac3594db51ac134cf9082ba28f93}{update\+\_\+d\+Rci\+\_\+d\+Te\+\_\+\+BB}} (int nm, double T, double rho=1.\+0)
+\item 
+void \mbox{\hyperlink{class_gas__of___atoms_a4d91a3efc5fe82c1db625a59214e455d}{Set\+\_\+\+Ric\+\_\+rate}} (const unsigned int \&n, const unsigned int \&l, const double \&Ric)
+\item 
+void \mbox{\hyperlink{class_gas__of___atoms_a514e33c2f2418a6970d96a874e2292cf}{Set\+\_\+\+Rci\+\_\+rate}} (const unsigned int \&n, const unsigned int \&l, const double \&Rci)
+\item 
+void \mbox{\hyperlink{class_gas__of___atoms_a60f0dd959ed6f8dfbe6bdaae1c703e5f}{Set\+\_\+d\+Rci\+\_\+d\+Te\+\_\+rate}} (const unsigned int \&n, const unsigned int \&l, const double \&d\+Rci\+\_\+d\+Te)
+\item 
+double \mbox{\hyperlink{class_gas__of___atoms_aed287ea6a6fe7619113c4348de7eb4c7}{Ric\+\_\+\+BB}} (unsigned int i)
+\item 
+double \mbox{\hyperlink{class_gas__of___atoms_ab804a36e6e0112894ce41ae905c82c47}{Ric\+\_\+\+BB}} (unsigned int n, unsigned int l)
+\item 
+double \mbox{\hyperlink{class_gas__of___atoms_ac5d9f80ff79529ddca92b9c3051334bc}{Rci\+\_\+\+BB}} (unsigned int i)
+\item 
+double \mbox{\hyperlink{class_gas__of___atoms_a59162204d459c9d9c5c2a08ddfa21b75}{Rci\+\_\+\+BB}} (unsigned int n, unsigned int l)
+\item 
+double \mbox{\hyperlink{class_gas__of___atoms_a3b4cc1d76dc388d8841da5c3b47af345}{d\+Rci\+\_\+d\+Te\+\_\+\+BB}} (unsigned int i)
+\item 
+double \mbox{\hyperlink{class_gas__of___atoms_a7727c3e149f3da869650a563f9083c58}{d\+Rci\+\_\+d\+Te\+\_\+\+BB}} (unsigned int n, unsigned int l)
+\item 
+double \mbox{\hyperlink{class_gas__of___atoms_a107da351d8262d596e4aa23eb593bd46}{R\+\_\+rec\+\_\+tot\+\_\+\+BB}} (int nlow)
+\item 
+double \mbox{\hyperlink{class_gas__of___atoms_afefd7848a8ce726845ac4674a369f2d7}{R\+\_\+phot\+\_\+tot\+\_\+\+BB}} (int nlow)
+\item 
+double \mbox{\hyperlink{class_gas__of___atoms_a3c0b8f2bd8ae27689efe6b1753e5228d}{Ni\+\_\+\+Ne\+Nc\+\_\+\+LTE}} (unsigned int n, unsigned int l, double TM)
+\item 
+double \mbox{\hyperlink{class_gas__of___atoms_a7f8d6254cce1c793ae651182eb9dfc18}{Ni\+\_\+\+Ne\+Nc\+\_\+\+LTE}} (unsigned int i, double TM)
+\item 
+double \mbox{\hyperlink{class_gas__of___atoms_a2f0349cdbb6bb50c75e4436274a5e6b3}{Xi\+\_\+\+Saha}} (unsigned int n, unsigned int l, double Xe, double Xc, double NH, double TM)
+\item 
+double \mbox{\hyperlink{class_gas__of___atoms_a5af3c7c79f742ed3e942b93a76eff85e}{Xi\+\_\+\+Saha}} (unsigned int i, double Xe, double Xc, double NH, double TM)
+\item 
+double \mbox{\hyperlink{class_gas__of___atoms_ae8e0bb9e9b9b3e4947586ef8f5a90efa}{Ni\+\_\+\+Saha}} (unsigned int n, unsigned int l, double Ne, double Nc, double TM)
+\item 
+double \mbox{\hyperlink{class_gas__of___atoms_ace2e168cd0f39bf5d54aef8e923d3876}{Ni\+\_\+\+Saha}} (unsigned int i, double Ne, double Nc, double TM)
+\item 
+void \mbox{\hyperlink{class_gas__of___atoms_a385218ac248d577687469ac0703a8861}{rescale\+\_\+gas}} (double alpha\+\_\+scale, double me\+\_\+scale)
+\item 
+void \mbox{\hyperlink{class_gas__of___atoms_ad02e9d83ca917045deef85f2b0f7e303}{reset\+\_\+gas}} ()
+\end{DoxyCompactItemize}
+\doxysubsection*{Public Member Functions inherited from \mbox{\hyperlink{class_atom}{Atom}}}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\hyperlink{class_atom_aa0147d7e49ab90f559b66e38d3d12863}{Atom}} ()
+\item 
+\mbox{\hyperlink{class_atom_a9b01851552be7c71055709ee42333747}{Atom}} (int nS, int Z, double Np, int Rec\+\_\+flag=0, int mflag=1)
+\item 
+\mbox{\hyperlink{class_atom_a6926cfb6d5e61ca21c71476b66547a5e}{\texorpdfstring{$\sim$}{\string~}\+Atom}} ()
+\item 
+void \mbox{\hyperlink{class_atom_ad2871e873d0f3289b911da60fa27b5e4}{init}} (int nS, int Z, double Np, int Rec\+\_\+flag=0, int mflag=1)
+\item 
+\mbox{\hyperlink{class_atom_a145012be06c7b1398fb2ba2066320cd1}{Atom}} (int nS, int Z, double Np, bool Qlines\+\_\+on, int Rec\+\_\+flag=0, int mflag=1)
+\item 
+void \mbox{\hyperlink{class_atom_a15e3106e58792f20361c2fb8e7580301}{init}} (int nS, int Z, double Np, bool Qlines\+\_\+on, int Rec\+\_\+flag=0, int mflag=1)
+\item 
+const \mbox{\hyperlink{class_electron___level}{Electron\+\_\+\+Level}} \& \mbox{\hyperlink{class_atom_afcce2166ee33043dd1101fc5208a78ae}{Level}} (const unsigned int \&i) const
+\item 
+const \mbox{\hyperlink{class_electron___level}{Electron\+\_\+\+Level}} \& \mbox{\hyperlink{class_atom_a37f14f488c0ae75c50f79d131626ba63}{Level}} (const unsigned int \&n, const unsigned int \&l) const
+\item 
+\mbox{\hyperlink{class_electron___level}{Electron\+\_\+\+Level}} \& \mbox{\hyperlink{class_atom_af3f52ab4c2c6cb3fef2769283f3cd7e0}{Level}} (const unsigned int \&i)
+\item 
+\mbox{\hyperlink{class_electron___level}{Electron\+\_\+\+Level}} \& \mbox{\hyperlink{class_atom_ad64e807a5b0425f8b758aa74e4a59eff}{Level}} (const unsigned int \&n, const unsigned int \&l)
+\item 
+void \mbox{\hyperlink{class_atom_af92897308f612b0dd672c307c79cfdfa}{display\+\_\+\+Level\+\_\+\+Map}} ()
+\item 
+int \mbox{\hyperlink{class_atom_ae411ba6521c5242945457549ea69c69f}{Get\+\_\+n\+Shells}} () const
+\item 
+int \mbox{\hyperlink{class_atom_a69df1890cd97ac3aefeea37a844cba17}{Get\+\_\+Z}} () const
+\item 
+double \mbox{\hyperlink{class_atom_ae6022751cabe4bf9799e870c89f386fe}{Get\+\_\+\+Np}} () const
+\item 
+int \mbox{\hyperlink{class_atom_ac8a57c5e4f4eab39ad5ccedc137d0443}{Get\+\_\+\+Level\+\_\+index}} (const unsigned int \&n, const unsigned int \&l) const
+\item 
+int \mbox{\hyperlink{class_atom_a6356d3cd73990ea3ef427d748cd2d488}{Get\+\_\+n\+\_\+of\+\_\+\+Level}} (const unsigned int \&i) const
+\item 
+int \mbox{\hyperlink{class_atom_a9e29ad67a789e505d09f021154cbaa51}{Get\+\_\+l\+\_\+of\+\_\+\+Level}} (const unsigned int \&i) const
+\item 
+int \mbox{\hyperlink{class_atom_a733de762fe99bd9d31a64caa534561ea}{Get\+\_\+n}} (int i) const
+\item 
+int \mbox{\hyperlink{class_atom_a667c02375abfd1d959658f3461b1d312}{Get\+\_\+l}} (int i) const
+\item 
+int \mbox{\hyperlink{class_atom_ae3b2122abab29317824da1c0e189cd58}{Get\+\_\+S}} (const unsigned int \&i) const
+\item 
+int \mbox{\hyperlink{class_atom_ac74cdc4e5f00329af1dd77a9e7bbf5e6}{Get\+\_\+J}} (const unsigned int \&i) const
+\item 
+unsigned int \mbox{\hyperlink{class_atom_ab4cb2c9f63f9ca71f3fbd14a71a26e3a}{Get\+\_\+total\+\_\+number\+\_\+of\+\_\+\+Levels}} () const
+\item 
+int \mbox{\hyperlink{class_atom_aa4539b0c51a5fdf1dea01eda6d85a914}{Get\+\_\+number\+\_\+of\+\_\+\+Levels\+\_\+until}} (int nmax) const
+\item 
+void \mbox{\hyperlink{class_atom_a8a5b25b361a03bf17283e11e9f41da7d}{display\+\_\+general\+\_\+data\+\_\+of\+\_\+\+Shell}} (unsigned int i)
+\item 
+void \mbox{\hyperlink{class_atom_af3fd6d4a09574fc33bd5cd4428775f39}{rescale\+\_\+atom}} (double alpha\+\_\+scale, double me\+\_\+scale)
+\item 
+void \mbox{\hyperlink{class_atom_ac32dbc9d129cfe193c93b793bf1743ed}{reset\+\_\+atom}} ()
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Additional Inherited Members}
+\doxysubsection*{Public Attributes inherited from \mbox{\hyperlink{class_atom}{Atom}}}
+\begin{DoxyCompactItemize}
+\item 
+vector$<$ \mbox{\hyperlink{class_atomic___shell}{Atomic\+\_\+\+Shell}} $>$ \mbox{\hyperlink{class_atom_aad272d3f666a8683c1ce1e47908c4033}{Shell}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{class_gas__of___atoms_a418176ba452c055ff8ddae49f2a87dc5}\label{class_gas__of___atoms_a418176ba452c055ff8ddae49f2a87dc5} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{Gas\_of\_Atoms()}{Gas\_of\_Atoms()}\hspace{0.1cm}{\footnotesize\ttfamily [1/3]}}
+{\footnotesize\ttfamily Gas\+\_\+of\+\_\+\+Atoms\+::\+Gas\+\_\+of\+\_\+\+Atoms (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+\Hypertarget{class_gas__of___atoms_a3d7e79edc4b131f5bb84b1695d7f31d3}\label{class_gas__of___atoms_a3d7e79edc4b131f5bb84b1695d7f31d3} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{Gas\_of\_Atoms()}{Gas\_of\_Atoms()}\hspace{0.1cm}{\footnotesize\ttfamily [2/3]}}
+{\footnotesize\ttfamily Gas\+\_\+of\+\_\+\+Atoms\+::\+Gas\+\_\+of\+\_\+\+Atoms (\begin{DoxyParamCaption}\item[{int}]{nS,  }\item[{int}]{Z,  }\item[{double}]{Np,  }\item[{int}]{Rec\+\_\+flag = {\ttfamily 0},  }\item[{int}]{mflag = {\ttfamily 1} }\end{DoxyParamCaption})}
+
+\Hypertarget{class_gas__of___atoms_af39c5d81f819ac0051f6dc833edbf35c}\label{class_gas__of___atoms_af39c5d81f819ac0051f6dc833edbf35c} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!````~Gas\_of\_Atoms@{\texorpdfstring{$\sim$}{\string~}Gas\_of\_Atoms}}
+\index{````~Gas\_of\_Atoms@{\texorpdfstring{$\sim$}{\string~}Gas\_of\_Atoms}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{\texorpdfstring{$\sim$}{\string~}Gas\_of\_Atoms()}{\string~Gas\_of\_Atoms()}}
+{\footnotesize\ttfamily Gas\+\_\+of\+\_\+\+Atoms\+::\texorpdfstring{$\sim$}{\string~}\+Gas\+\_\+of\+\_\+\+Atoms (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+\Hypertarget{class_gas__of___atoms_a13225772aee58bdc0a5e674595b88120}\label{class_gas__of___atoms_a13225772aee58bdc0a5e674595b88120} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{Gas\_of\_Atoms()}{Gas\_of\_Atoms()}\hspace{0.1cm}{\footnotesize\ttfamily [3/3]}}
+{\footnotesize\ttfamily Gas\+\_\+of\+\_\+\+Atoms\+::\+Gas\+\_\+of\+\_\+\+Atoms (\begin{DoxyParamCaption}\item[{int}]{nS,  }\item[{int}]{Z,  }\item[{double}]{Np,  }\item[{bool}]{Qlines\+\_\+on,  }\item[{int}]{Rec\+\_\+flag = {\ttfamily 0},  }\item[{int}]{mflag = {\ttfamily 1} }\end{DoxyParamCaption})}
+
+
+
+\doxysubsection{Member Function Documentation}
+\Hypertarget{class_gas__of___atoms_a6c6d0dfb648fcc31dba2337a294df5b2}\label{class_gas__of___atoms_a6c6d0dfb648fcc31dba2337a294df5b2} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!Are\_Quadrupole\_lines\_on@{Are\_Quadrupole\_lines\_on}}
+\index{Are\_Quadrupole\_lines\_on@{Are\_Quadrupole\_lines\_on}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{Are\_Quadrupole\_lines\_on()}{Are\_Quadrupole\_lines\_on()}}
+{\footnotesize\ttfamily bool Gas\+\_\+of\+\_\+\+Atoms\+::\+Are\+\_\+\+Quadrupole\+\_\+lines\+\_\+on (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_gas__of___atoms_abe68a9de91afc8c89e6a294a5888cbd9}\label{class_gas__of___atoms_abe68a9de91afc8c89e6a294a5888cbd9} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!clear\_Interaction\_w\_photons@{clear\_Interaction\_w\_photons}}
+\index{clear\_Interaction\_w\_photons@{clear\_Interaction\_w\_photons}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{clear\_Interaction\_w\_photons()}{clear\_Interaction\_w\_photons()}}
+{\footnotesize\ttfamily void Gas\+\_\+of\+\_\+\+Atoms\+::clear\+\_\+\+Interaction\+\_\+w\+\_\+photons (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+\Hypertarget{class_gas__of___atoms_abe7b508a52d495f5167c02b64f0008bd}\label{class_gas__of___atoms_abe7b508a52d495f5167c02b64f0008bd} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!compute\_sigma\_tot\_nu\_1s@{compute\_sigma\_tot\_nu\_1s}}
+\index{compute\_sigma\_tot\_nu\_1s@{compute\_sigma\_tot\_nu\_1s}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{compute\_sigma\_tot\_nu\_1s()}{compute\_sigma\_tot\_nu\_1s()}}
+{\footnotesize\ttfamily double Gas\+\_\+of\+\_\+\+Atoms\+::compute\+\_\+sigma\+\_\+tot\+\_\+nu\+\_\+1s (\begin{DoxyParamCaption}\item[{double}]{nu,  }\item[{double}]{Tm }\end{DoxyParamCaption})}
+
+\Hypertarget{class_gas__of___atoms_a83f8d0fc6455102b7147750262f2e622}\label{class_gas__of___atoms_a83f8d0fc6455102b7147750262f2e622} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!compute\_sigma\_tot\_nu\_shell@{compute\_sigma\_tot\_nu\_shell}}
+\index{compute\_sigma\_tot\_nu\_shell@{compute\_sigma\_tot\_nu\_shell}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{compute\_sigma\_tot\_nu\_shell()}{compute\_sigma\_tot\_nu\_shell()}}
+{\footnotesize\ttfamily double Gas\+\_\+of\+\_\+\+Atoms\+::compute\+\_\+sigma\+\_\+tot\+\_\+nu\+\_\+shell (\begin{DoxyParamCaption}\item[{int}]{n,  }\item[{double}]{nu,  }\item[{double}]{Tm }\end{DoxyParamCaption})}
+
+\Hypertarget{class_gas__of___atoms_a3b4cc1d76dc388d8841da5c3b47af345}\label{class_gas__of___atoms_a3b4cc1d76dc388d8841da5c3b47af345} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!dRci\_dTe\_BB@{dRci\_dTe\_BB}}
+\index{dRci\_dTe\_BB@{dRci\_dTe\_BB}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{dRci\_dTe\_BB()}{dRci\_dTe\_BB()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily double Gas\+\_\+of\+\_\+\+Atoms\+::d\+Rci\+\_\+d\+Te\+\_\+\+BB (\begin{DoxyParamCaption}\item[{unsigned int}]{i }\end{DoxyParamCaption})}
+
+\Hypertarget{class_gas__of___atoms_a7727c3e149f3da869650a563f9083c58}\label{class_gas__of___atoms_a7727c3e149f3da869650a563f9083c58} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!dRci\_dTe\_BB@{dRci\_dTe\_BB}}
+\index{dRci\_dTe\_BB@{dRci\_dTe\_BB}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{dRci\_dTe\_BB()}{dRci\_dTe\_BB()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily double Gas\+\_\+of\+\_\+\+Atoms\+::d\+Rci\+\_\+d\+Te\+\_\+\+BB (\begin{DoxyParamCaption}\item[{unsigned int}]{n,  }\item[{unsigned int}]{l }\end{DoxyParamCaption})}
+
+\Hypertarget{class_gas__of___atoms_aa8b65f001cdcf5287c5e642ee7566c39}\label{class_gas__of___atoms_aa8b65f001cdcf5287c5e642ee7566c39} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!Get\_A@{Get\_A}}
+\index{Get\_A@{Get\_A}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{Get\_A()}{Get\_A()}}
+{\footnotesize\ttfamily double Gas\+\_\+of\+\_\+\+Atoms\+::\+Get\+\_\+A (\begin{DoxyParamCaption}\item[{unsigned int}]{n,  }\item[{unsigned int}]{l,  }\item[{unsigned int}]{np,  }\item[{unsigned int}]{lp }\end{DoxyParamCaption}) const}
+
+\Hypertarget{class_gas__of___atoms_a15b4dbb7976b8904e35149adbd136bb6}\label{class_gas__of___atoms_a15b4dbb7976b8904e35149adbd136bb6} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!Get\_gc@{Get\_gc}}
+\index{Get\_gc@{Get\_gc}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{Get\_gc()}{Get\_gc()}}
+{\footnotesize\ttfamily double Gas\+\_\+of\+\_\+\+Atoms\+::\+Get\+\_\+gc (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_gas__of___atoms_a4cec5202cb83301a44a15ddef817182a}\label{class_gas__of___atoms_a4cec5202cb83301a44a15ddef817182a} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!Get\_gw@{Get\_gw}}
+\index{Get\_gw@{Get\_gw}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{Get\_gw()}{Get\_gw()}}
+{\footnotesize\ttfamily double Gas\+\_\+of\+\_\+\+Atoms\+::\+Get\+\_\+gw (\begin{DoxyParamCaption}\item[{int}]{i }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_gas__of___atoms_adfa5011bd83cf2948df252ad11b4b798}\label{class_gas__of___atoms_adfa5011bd83cf2948df252ad11b4b798} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!Get\_Level\_index@{Get\_Level\_index}}
+\index{Get\_Level\_index@{Get\_Level\_index}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{Get\_Level\_index()}{Get\_Level\_index()}}
+{\footnotesize\ttfamily int Gas\+\_\+of\+\_\+\+Atoms\+::\+Get\+\_\+\+Level\+\_\+index (\begin{DoxyParamCaption}\item[{const unsigned int \&}]{n,  }\item[{const unsigned int \&}]{l }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_gas__of___atoms_a134e54456cab0d46b9d5587dbd8fd3f2}\label{class_gas__of___atoms_a134e54456cab0d46b9d5587dbd8fd3f2} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!Get\_mu\_red@{Get\_mu\_red}}
+\index{Get\_mu\_red@{Get\_mu\_red}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{Get\_mu\_red()}{Get\_mu\_red()}}
+{\footnotesize\ttfamily double Gas\+\_\+of\+\_\+\+Atoms\+::\+Get\+\_\+mu\+\_\+red (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_gas__of___atoms_a53001a907719b9b2bb5f680ee4ee7f26}\label{class_gas__of___atoms_a53001a907719b9b2bb5f680ee4ee7f26} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!Get\_N@{Get\_N}}
+\index{Get\_N@{Get\_N}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{Get\_N()}{Get\_N()}}
+{\footnotesize\ttfamily double Gas\+\_\+of\+\_\+\+Atoms\+::\+Get\+\_\+N (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_gas__of___atoms_a35955f2031f83a68ed01e2d8ce69a534}\label{class_gas__of___atoms_a35955f2031f83a68ed01e2d8ce69a534} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!Get\_nu\_ion@{Get\_nu\_ion}}
+\index{Get\_nu\_ion@{Get\_nu\_ion}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{Get\_nu\_ion()}{Get\_nu\_ion()}}
+{\footnotesize\ttfamily double Gas\+\_\+of\+\_\+\+Atoms\+::\+Get\+\_\+nu\+\_\+ion (\begin{DoxyParamCaption}\item[{int}]{i }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_gas__of___atoms_a8188db64f11bc678139a2ba0f31f0cbb}\label{class_gas__of___atoms_a8188db64f11bc678139a2ba0f31f0cbb} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!Get\_nu\_ul@{Get\_nu\_ul}}
+\index{Get\_nu\_ul@{Get\_nu\_ul}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{Get\_nu\_ul()}{Get\_nu\_ul()}}
+{\footnotesize\ttfamily double Gas\+\_\+of\+\_\+\+Atoms\+::\+Get\+\_\+nu\+\_\+ul (\begin{DoxyParamCaption}\item[{int}]{i,  }\item[{int}]{j }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_gas__of___atoms_ad80468719161eb3967b5a0b75c8c7ffb}\label{class_gas__of___atoms_ad80468719161eb3967b5a0b75c8c7ffb} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!Get\_population\_of\_level@{Get\_population\_of\_level}}
+\index{Get\_population\_of\_level@{Get\_population\_of\_level}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{Get\_population\_of\_level()}{Get\_population\_of\_level()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily double Gas\+\_\+of\+\_\+\+Atoms\+::\+Get\+\_\+population\+\_\+of\+\_\+level (\begin{DoxyParamCaption}\item[{const unsigned int \&}]{i }\end{DoxyParamCaption}) const}
+
+\Hypertarget{class_gas__of___atoms_a075d9960e010bc46a7d5b2e7acc03ba8}\label{class_gas__of___atoms_a075d9960e010bc46a7d5b2e7acc03ba8} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!Get\_population\_of\_level@{Get\_population\_of\_level}}
+\index{Get\_population\_of\_level@{Get\_population\_of\_level}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{Get\_population\_of\_level()}{Get\_population\_of\_level()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily double Gas\+\_\+of\+\_\+\+Atoms\+::\+Get\+\_\+population\+\_\+of\+\_\+level (\begin{DoxyParamCaption}\item[{const unsigned int \&}]{n,  }\item[{const unsigned int \&}]{l }\end{DoxyParamCaption}) const}
+
+\Hypertarget{class_gas__of___atoms_a73c1b2f266a74a0be30edc8dc611ca49}\label{class_gas__of___atoms_a73c1b2f266a74a0be30edc8dc611ca49} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!Get\_T@{Get\_T}}
+\index{Get\_T@{Get\_T}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{Get\_T()}{Get\_T()}}
+{\footnotesize\ttfamily double Gas\+\_\+of\+\_\+\+Atoms\+::\+Get\+\_\+T (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_gas__of___atoms_a60a03688ca1c4862188cd8ed54309b8d}\label{class_gas__of___atoms_a60a03688ca1c4862188cd8ed54309b8d} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!HI\_Lyn\_profile@{HI\_Lyn\_profile}}
+\index{HI\_Lyn\_profile@{HI\_Lyn\_profile}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{HI\_Lyn\_profile()}{HI\_Lyn\_profile()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily \mbox{\hyperlink{class_voigtprofile___dawson}{Voigtprofile\+\_\+\+Dawson}} \& Gas\+\_\+of\+\_\+\+Atoms\+::\+HI\+\_\+\+Lyn\+\_\+profile (\begin{DoxyParamCaption}\item[{int}]{n }\end{DoxyParamCaption})}
+
+\Hypertarget{class_gas__of___atoms_a2efec117051e3cfb9554b438028a3893}\label{class_gas__of___atoms_a2efec117051e3cfb9554b438028a3893} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!HI\_Lyn\_profile@{HI\_Lyn\_profile}}
+\index{HI\_Lyn\_profile@{HI\_Lyn\_profile}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{HI\_Lyn\_profile()}{HI\_Lyn\_profile()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily const \mbox{\hyperlink{class_voigtprofile___dawson}{Voigtprofile\+\_\+\+Dawson}} \& Gas\+\_\+of\+\_\+\+Atoms\+::\+HI\+\_\+\+Lyn\+\_\+profile (\begin{DoxyParamCaption}\item[{int}]{n }\end{DoxyParamCaption}) const}
+
+\Hypertarget{class_gas__of___atoms_a8577f68a7dbf64d3a0b40383732c3f27}\label{class_gas__of___atoms_a8577f68a7dbf64d3a0b40383732c3f27} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!HI\_nD1s\_profile@{HI\_nD1s\_profile}}
+\index{HI\_nD1s\_profile@{HI\_nD1s\_profile}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{HI\_nD1s\_profile()}{HI\_nD1s\_profile()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily \mbox{\hyperlink{class_voigtprofile___dawson}{Voigtprofile\+\_\+\+Dawson}} \& Gas\+\_\+of\+\_\+\+Atoms\+::\+HI\+\_\+n\+D1s\+\_\+profile (\begin{DoxyParamCaption}\item[{int}]{n }\end{DoxyParamCaption})}
+
+\Hypertarget{class_gas__of___atoms_ae6ba263018c289792dc6a2d13115ec4f}\label{class_gas__of___atoms_ae6ba263018c289792dc6a2d13115ec4f} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!HI\_nD1s\_profile@{HI\_nD1s\_profile}}
+\index{HI\_nD1s\_profile@{HI\_nD1s\_profile}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{HI\_nD1s\_profile()}{HI\_nD1s\_profile()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily const \mbox{\hyperlink{class_voigtprofile___dawson}{Voigtprofile\+\_\+\+Dawson}} \& Gas\+\_\+of\+\_\+\+Atoms\+::\+HI\+\_\+n\+D1s\+\_\+profile (\begin{DoxyParamCaption}\item[{int}]{n }\end{DoxyParamCaption}) const}
+
+\Hypertarget{class_gas__of___atoms_ae603e3f05c5d29b83557309ba647b871}\label{class_gas__of___atoms_ae603e3f05c5d29b83557309ba647b871} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!init@{init}}
+\index{init@{init}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{init()}{init()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily void Gas\+\_\+of\+\_\+\+Atoms\+::init (\begin{DoxyParamCaption}\item[{int}]{nS,  }\item[{int}]{Z,  }\item[{double}]{Np,  }\item[{bool}]{Qlines\+\_\+on,  }\item[{int}]{Rec\+\_\+flag = {\ttfamily 0},  }\item[{int}]{mflag = {\ttfamily 1} }\end{DoxyParamCaption})}
+
+\Hypertarget{class_gas__of___atoms_a8a472302b9f8fe36b17fc055f47b2a34}\label{class_gas__of___atoms_a8a472302b9f8fe36b17fc055f47b2a34} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!init@{init}}
+\index{init@{init}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{init()}{init()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily void Gas\+\_\+of\+\_\+\+Atoms\+::init (\begin{DoxyParamCaption}\item[{int}]{nS,  }\item[{int}]{Z,  }\item[{double}]{Np,  }\item[{int}]{Rec\+\_\+flag = {\ttfamily 0},  }\item[{int}]{mflag = {\ttfamily 1} }\end{DoxyParamCaption})}
+
+\Hypertarget{class_gas__of___atoms_a7f8d6254cce1c793ae651182eb9dfc18}\label{class_gas__of___atoms_a7f8d6254cce1c793ae651182eb9dfc18} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!Ni\_NeNc\_LTE@{Ni\_NeNc\_LTE}}
+\index{Ni\_NeNc\_LTE@{Ni\_NeNc\_LTE}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{Ni\_NeNc\_LTE()}{Ni\_NeNc\_LTE()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily double Gas\+\_\+of\+\_\+\+Atoms\+::\+Ni\+\_\+\+Ne\+Nc\+\_\+\+LTE (\begin{DoxyParamCaption}\item[{unsigned int}]{i,  }\item[{double}]{TM }\end{DoxyParamCaption})}
+
+\Hypertarget{class_gas__of___atoms_a3c0b8f2bd8ae27689efe6b1753e5228d}\label{class_gas__of___atoms_a3c0b8f2bd8ae27689efe6b1753e5228d} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!Ni\_NeNc\_LTE@{Ni\_NeNc\_LTE}}
+\index{Ni\_NeNc\_LTE@{Ni\_NeNc\_LTE}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{Ni\_NeNc\_LTE()}{Ni\_NeNc\_LTE()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily double Gas\+\_\+of\+\_\+\+Atoms\+::\+Ni\+\_\+\+Ne\+Nc\+\_\+\+LTE (\begin{DoxyParamCaption}\item[{unsigned int}]{n,  }\item[{unsigned int}]{l,  }\item[{double}]{TM }\end{DoxyParamCaption})}
+
+\Hypertarget{class_gas__of___atoms_ace2e168cd0f39bf5d54aef8e923d3876}\label{class_gas__of___atoms_ace2e168cd0f39bf5d54aef8e923d3876} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!Ni\_Saha@{Ni\_Saha}}
+\index{Ni\_Saha@{Ni\_Saha}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{Ni\_Saha()}{Ni\_Saha()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily double Gas\+\_\+of\+\_\+\+Atoms\+::\+Ni\+\_\+\+Saha (\begin{DoxyParamCaption}\item[{unsigned int}]{i,  }\item[{double}]{Ne,  }\item[{double}]{Nc,  }\item[{double}]{TM }\end{DoxyParamCaption})}
+
+\Hypertarget{class_gas__of___atoms_ae8e0bb9e9b9b3e4947586ef8f5a90efa}\label{class_gas__of___atoms_ae8e0bb9e9b9b3e4947586ef8f5a90efa} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!Ni\_Saha@{Ni\_Saha}}
+\index{Ni\_Saha@{Ni\_Saha}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{Ni\_Saha()}{Ni\_Saha()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily double Gas\+\_\+of\+\_\+\+Atoms\+::\+Ni\+\_\+\+Saha (\begin{DoxyParamCaption}\item[{unsigned int}]{n,  }\item[{unsigned int}]{l,  }\item[{double}]{Ne,  }\item[{double}]{Nc,  }\item[{double}]{TM }\end{DoxyParamCaption})}
+
+\Hypertarget{class_gas__of___atoms_a5c0d9912cc0a3f6304004959d34ce7e6}\label{class_gas__of___atoms_a5c0d9912cc0a3f6304004959d34ce7e6} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!R\_ic@{R\_ic}}
+\index{R\_ic@{R\_ic}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{R\_ic()}{R\_ic()}}
+{\footnotesize\ttfamily double Gas\+\_\+of\+\_\+\+Atoms\+::\+R\+\_\+ic (\begin{DoxyParamCaption}\item[{const unsigned int \&}]{i,  }\item[{double}]{T }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_gas__of___atoms_afefd7848a8ce726845ac4674a369f2d7}\label{class_gas__of___atoms_afefd7848a8ce726845ac4674a369f2d7} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!R\_phot\_tot\_BB@{R\_phot\_tot\_BB}}
+\index{R\_phot\_tot\_BB@{R\_phot\_tot\_BB}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{R\_phot\_tot\_BB()}{R\_phot\_tot\_BB()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily double Gas\+\_\+of\+\_\+\+Atoms\+::\+R\+\_\+phot\+\_\+tot\+\_\+\+BB (\begin{DoxyParamCaption}\item[{int}]{nlow }\end{DoxyParamCaption})}
+
+\Hypertarget{class_gas__of___atoms_a613a43cf144b501060ec490ebb34c1c9}\label{class_gas__of___atoms_a613a43cf144b501060ec490ebb34c1c9} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!R\_phot\_tot\_BB@{R\_phot\_tot\_BB}}
+\index{R\_phot\_tot\_BB@{R\_phot\_tot\_BB}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{R\_phot\_tot\_BB()}{R\_phot\_tot\_BB()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily double Gas\+\_\+of\+\_\+\+Atoms\+::\+R\+\_\+phot\+\_\+tot\+\_\+\+BB (\begin{DoxyParamCaption}\item[{int}]{nlow,  }\item[{double}]{T }\end{DoxyParamCaption})}
+
+\Hypertarget{class_gas__of___atoms_a107da351d8262d596e4aa23eb593bd46}\label{class_gas__of___atoms_a107da351d8262d596e4aa23eb593bd46} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!R\_rec\_tot\_BB@{R\_rec\_tot\_BB}}
+\index{R\_rec\_tot\_BB@{R\_rec\_tot\_BB}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{R\_rec\_tot\_BB()}{R\_rec\_tot\_BB()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily double Gas\+\_\+of\+\_\+\+Atoms\+::\+R\+\_\+rec\+\_\+tot\+\_\+\+BB (\begin{DoxyParamCaption}\item[{int}]{nlow }\end{DoxyParamCaption})}
+
+\Hypertarget{class_gas__of___atoms_ae8defd684db963be4715fb641e443838}\label{class_gas__of___atoms_ae8defd684db963be4715fb641e443838} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!R\_rec\_tot\_BB@{R\_rec\_tot\_BB}}
+\index{R\_rec\_tot\_BB@{R\_rec\_tot\_BB}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{R\_rec\_tot\_BB()}{R\_rec\_tot\_BB()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily double Gas\+\_\+of\+\_\+\+Atoms\+::\+R\+\_\+rec\+\_\+tot\+\_\+\+BB (\begin{DoxyParamCaption}\item[{int}]{nlow,  }\item[{double}]{T,  }\item[{double}]{rho = {\ttfamily 1.0} }\end{DoxyParamCaption})}
+
+\Hypertarget{class_gas__of___atoms_ac5d9f80ff79529ddca92b9c3051334bc}\label{class_gas__of___atoms_ac5d9f80ff79529ddca92b9c3051334bc} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!Rci\_BB@{Rci\_BB}}
+\index{Rci\_BB@{Rci\_BB}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{Rci\_BB()}{Rci\_BB()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily double Gas\+\_\+of\+\_\+\+Atoms\+::\+Rci\+\_\+\+BB (\begin{DoxyParamCaption}\item[{unsigned int}]{i }\end{DoxyParamCaption})}
+
+\Hypertarget{class_gas__of___atoms_a59162204d459c9d9c5c2a08ddfa21b75}\label{class_gas__of___atoms_a59162204d459c9d9c5c2a08ddfa21b75} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!Rci\_BB@{Rci\_BB}}
+\index{Rci\_BB@{Rci\_BB}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{Rci\_BB()}{Rci\_BB()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily double Gas\+\_\+of\+\_\+\+Atoms\+::\+Rci\+\_\+\+BB (\begin{DoxyParamCaption}\item[{unsigned int}]{n,  }\item[{unsigned int}]{l }\end{DoxyParamCaption})}
+
+\Hypertarget{class_gas__of___atoms_a385218ac248d577687469ac0703a8861}\label{class_gas__of___atoms_a385218ac248d577687469ac0703a8861} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!rescale\_gas@{rescale\_gas}}
+\index{rescale\_gas@{rescale\_gas}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{rescale\_gas()}{rescale\_gas()}}
+{\footnotesize\ttfamily void Gas\+\_\+of\+\_\+\+Atoms\+::rescale\+\_\+gas (\begin{DoxyParamCaption}\item[{double}]{alpha\+\_\+scale,  }\item[{double}]{me\+\_\+scale }\end{DoxyParamCaption})}
+
+\Hypertarget{class_gas__of___atoms_ad02e9d83ca917045deef85f2b0f7e303}\label{class_gas__of___atoms_ad02e9d83ca917045deef85f2b0f7e303} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!reset\_gas@{reset\_gas}}
+\index{reset\_gas@{reset\_gas}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{reset\_gas()}{reset\_gas()}}
+{\footnotesize\ttfamily void Gas\+\_\+of\+\_\+\+Atoms\+::reset\+\_\+gas (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+\Hypertarget{class_gas__of___atoms_aed287ea6a6fe7619113c4348de7eb4c7}\label{class_gas__of___atoms_aed287ea6a6fe7619113c4348de7eb4c7} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!Ric\_BB@{Ric\_BB}}
+\index{Ric\_BB@{Ric\_BB}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{Ric\_BB()}{Ric\_BB()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily double Gas\+\_\+of\+\_\+\+Atoms\+::\+Ric\+\_\+\+BB (\begin{DoxyParamCaption}\item[{unsigned int}]{i }\end{DoxyParamCaption})}
+
+\Hypertarget{class_gas__of___atoms_ab804a36e6e0112894ce41ae905c82c47}\label{class_gas__of___atoms_ab804a36e6e0112894ce41ae905c82c47} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!Ric\_BB@{Ric\_BB}}
+\index{Ric\_BB@{Ric\_BB}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{Ric\_BB()}{Ric\_BB()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily double Gas\+\_\+of\+\_\+\+Atoms\+::\+Ric\+\_\+\+BB (\begin{DoxyParamCaption}\item[{unsigned int}]{n,  }\item[{unsigned int}]{l }\end{DoxyParamCaption})}
+
+\Hypertarget{class_gas__of___atoms_a60f0dd959ed6f8dfbe6bdaae1c703e5f}\label{class_gas__of___atoms_a60f0dd959ed6f8dfbe6bdaae1c703e5f} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!Set\_dRci\_dTe\_rate@{Set\_dRci\_dTe\_rate}}
+\index{Set\_dRci\_dTe\_rate@{Set\_dRci\_dTe\_rate}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{Set\_dRci\_dTe\_rate()}{Set\_dRci\_dTe\_rate()}}
+{\footnotesize\ttfamily void Gas\+\_\+of\+\_\+\+Atoms\+::\+Set\+\_\+d\+Rci\+\_\+d\+Te\+\_\+rate (\begin{DoxyParamCaption}\item[{const unsigned int \&}]{n,  }\item[{const unsigned int \&}]{l,  }\item[{const double \&}]{d\+Rci\+\_\+d\+Te }\end{DoxyParamCaption})}
+
+\Hypertarget{class_gas__of___atoms_acc47264e1170e8a7d413bbca4ce4cdc9}\label{class_gas__of___atoms_acc47264e1170e8a7d413bbca4ce4cdc9} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!Set\_N@{Set\_N}}
+\index{Set\_N@{Set\_N}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{Set\_N()}{Set\_N()}}
+{\footnotesize\ttfamily void Gas\+\_\+of\+\_\+\+Atoms\+::\+Set\+\_\+N (\begin{DoxyParamCaption}\item[{double}]{NN }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_gas__of___atoms_a7dc3bd21ae5f933b4ed24ec97c6a0d76}\label{class_gas__of___atoms_a7dc3bd21ae5f933b4ed24ec97c6a0d76} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!Set\_population\_of\_level@{Set\_population\_of\_level}}
+\index{Set\_population\_of\_level@{Set\_population\_of\_level}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{Set\_population\_of\_level()}{Set\_population\_of\_level()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily void Gas\+\_\+of\+\_\+\+Atoms\+::\+Set\+\_\+population\+\_\+of\+\_\+level (\begin{DoxyParamCaption}\item[{const unsigned int \&}]{i,  }\item[{const double \&}]{x }\end{DoxyParamCaption})}
+
+\Hypertarget{class_gas__of___atoms_ab35639010555033d28f538dd3291dbef}\label{class_gas__of___atoms_ab35639010555033d28f538dd3291dbef} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!Set\_population\_of\_level@{Set\_population\_of\_level}}
+\index{Set\_population\_of\_level@{Set\_population\_of\_level}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{Set\_population\_of\_level()}{Set\_population\_of\_level()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily void Gas\+\_\+of\+\_\+\+Atoms\+::\+Set\+\_\+population\+\_\+of\+\_\+level (\begin{DoxyParamCaption}\item[{const unsigned int \&}]{n,  }\item[{const unsigned int \&}]{l,  }\item[{const double \&}]{x }\end{DoxyParamCaption})}
+
+\Hypertarget{class_gas__of___atoms_a514e33c2f2418a6970d96a874e2292cf}\label{class_gas__of___atoms_a514e33c2f2418a6970d96a874e2292cf} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!Set\_Rci\_rate@{Set\_Rci\_rate}}
+\index{Set\_Rci\_rate@{Set\_Rci\_rate}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{Set\_Rci\_rate()}{Set\_Rci\_rate()}}
+{\footnotesize\ttfamily void Gas\+\_\+of\+\_\+\+Atoms\+::\+Set\+\_\+\+Rci\+\_\+rate (\begin{DoxyParamCaption}\item[{const unsigned int \&}]{n,  }\item[{const unsigned int \&}]{l,  }\item[{const double \&}]{Rci }\end{DoxyParamCaption})}
+
+\Hypertarget{class_gas__of___atoms_a4d91a3efc5fe82c1db625a59214e455d}\label{class_gas__of___atoms_a4d91a3efc5fe82c1db625a59214e455d} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!Set\_Ric\_rate@{Set\_Ric\_rate}}
+\index{Set\_Ric\_rate@{Set\_Ric\_rate}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{Set\_Ric\_rate()}{Set\_Ric\_rate()}}
+{\footnotesize\ttfamily void Gas\+\_\+of\+\_\+\+Atoms\+::\+Set\+\_\+\+Ric\+\_\+rate (\begin{DoxyParamCaption}\item[{const unsigned int \&}]{n,  }\item[{const unsigned int \&}]{l,  }\item[{const double \&}]{Ric }\end{DoxyParamCaption})}
+
+\Hypertarget{class_gas__of___atoms_aa6ac5999fcbba4bd2d6a89dcfea5db92}\label{class_gas__of___atoms_aa6ac5999fcbba4bd2d6a89dcfea5db92} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!Set\_T@{Set\_T}}
+\index{Set\_T@{Set\_T}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{Set\_T()}{Set\_T()}}
+{\footnotesize\ttfamily void Gas\+\_\+of\+\_\+\+Atoms\+::\+Set\+\_\+T (\begin{DoxyParamCaption}\item[{double}]{TT }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_gas__of___atoms_a6c6366c81e8c4e97a1c53fa08f8fa11c}\label{class_gas__of___atoms_a6c6366c81e8c4e97a1c53fa08f8fa11c} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!Set\_Xi@{Set\_Xi}}
+\index{Set\_Xi@{Set\_Xi}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{Set\_Xi()}{Set\_Xi()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily void Gas\+\_\+of\+\_\+\+Atoms\+::\+Set\+\_\+\+Xi (\begin{DoxyParamCaption}\item[{const unsigned int \&}]{i,  }\item[{const double \&}]{x }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_gas__of___atoms_ac1b9674369d0191d81579f64c073f752}\label{class_gas__of___atoms_ac1b9674369d0191d81579f64c073f752} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!Set\_Xi@{Set\_Xi}}
+\index{Set\_Xi@{Set\_Xi}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{Set\_Xi()}{Set\_Xi()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily void Gas\+\_\+of\+\_\+\+Atoms\+::\+Set\+\_\+\+Xi (\begin{DoxyParamCaption}\item[{const unsigned int \&}]{n,  }\item[{const unsigned int \&}]{l,  }\item[{const double \&}]{x }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_gas__of___atoms_a36e3da9b5e56bd21864a56a8b85e67f8}\label{class_gas__of___atoms_a36e3da9b5e56bd21864a56a8b85e67f8} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!update\_dRci\_dTe\_BB@{update\_dRci\_dTe\_BB}}
+\index{update\_dRci\_dTe\_BB@{update\_dRci\_dTe\_BB}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{update\_dRci\_dTe\_BB()}{update\_dRci\_dTe\_BB()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily void Gas\+\_\+of\+\_\+\+Atoms\+::update\+\_\+d\+Rci\+\_\+d\+Te\+\_\+\+BB (\begin{DoxyParamCaption}\item[{double}]{T,  }\item[{double}]{rho = {\ttfamily 1.0} }\end{DoxyParamCaption})}
+
+\Hypertarget{class_gas__of___atoms_a8a33ac3594db51ac134cf9082ba28f93}\label{class_gas__of___atoms_a8a33ac3594db51ac134cf9082ba28f93} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!update\_dRci\_dTe\_BB@{update\_dRci\_dTe\_BB}}
+\index{update\_dRci\_dTe\_BB@{update\_dRci\_dTe\_BB}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{update\_dRci\_dTe\_BB()}{update\_dRci\_dTe\_BB()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily void Gas\+\_\+of\+\_\+\+Atoms\+::update\+\_\+d\+Rci\+\_\+d\+Te\+\_\+\+BB (\begin{DoxyParamCaption}\item[{int}]{nm,  }\item[{double}]{T,  }\item[{double}]{rho = {\ttfamily 1.0} }\end{DoxyParamCaption})}
+
+\Hypertarget{class_gas__of___atoms_a06fb967cf049e10d23c820b0de27b3e8}\label{class_gas__of___atoms_a06fb967cf049e10d23c820b0de27b3e8} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!update\_Rci\_BB@{update\_Rci\_BB}}
+\index{update\_Rci\_BB@{update\_Rci\_BB}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{update\_Rci\_BB()}{update\_Rci\_BB()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily void Gas\+\_\+of\+\_\+\+Atoms\+::update\+\_\+\+Rci\+\_\+\+BB (\begin{DoxyParamCaption}\item[{double}]{T,  }\item[{double}]{rho = {\ttfamily 1.0} }\end{DoxyParamCaption})}
+
+\Hypertarget{class_gas__of___atoms_a4dd99fe387477a2b8a05b65c6d62f6c7}\label{class_gas__of___atoms_a4dd99fe387477a2b8a05b65c6d62f6c7} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!update\_Rci\_BB@{update\_Rci\_BB}}
+\index{update\_Rci\_BB@{update\_Rci\_BB}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{update\_Rci\_BB()}{update\_Rci\_BB()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily void Gas\+\_\+of\+\_\+\+Atoms\+::update\+\_\+\+Rci\+\_\+\+BB (\begin{DoxyParamCaption}\item[{int}]{nm,  }\item[{double}]{T,  }\item[{double}]{rho = {\ttfamily 1.0} }\end{DoxyParamCaption})}
+
+\Hypertarget{class_gas__of___atoms_a9bc3e54ece4b56d81382ccea7644e265}\label{class_gas__of___atoms_a9bc3e54ece4b56d81382ccea7644e265} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!update\_Ric\_BB@{update\_Ric\_BB}}
+\index{update\_Ric\_BB@{update\_Ric\_BB}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{update\_Ric\_BB()}{update\_Ric\_BB()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily void Gas\+\_\+of\+\_\+\+Atoms\+::update\+\_\+\+Ric\+\_\+\+BB (\begin{DoxyParamCaption}\item[{double}]{T }\end{DoxyParamCaption})}
+
+\Hypertarget{class_gas__of___atoms_ad1045b4d4e539f2f883e338019d00669}\label{class_gas__of___atoms_ad1045b4d4e539f2f883e338019d00669} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!update\_Ric\_BB@{update\_Ric\_BB}}
+\index{update\_Ric\_BB@{update\_Ric\_BB}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{update\_Ric\_BB()}{update\_Ric\_BB()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily void Gas\+\_\+of\+\_\+\+Atoms\+::update\+\_\+\+Ric\+\_\+\+BB (\begin{DoxyParamCaption}\item[{int}]{nm,  }\item[{double}]{T }\end{DoxyParamCaption})}
+
+\Hypertarget{class_gas__of___atoms_a49124291db68ca72ce9ffe615768d2a8}\label{class_gas__of___atoms_a49124291db68ca72ce9ffe615768d2a8} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!X@{X}}
+\index{X@{X}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{X()}{X()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily double Gas\+\_\+of\+\_\+\+Atoms\+::X (\begin{DoxyParamCaption}\item[{const unsigned int \&}]{i }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_gas__of___atoms_a4a495d7c0a5b00599af35629f9202009}\label{class_gas__of___atoms_a4a495d7c0a5b00599af35629f9202009} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!X@{X}}
+\index{X@{X}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{X()}{X()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily double Gas\+\_\+of\+\_\+\+Atoms\+::X (\begin{DoxyParamCaption}\item[{const unsigned int \&}]{n,  }\item[{const unsigned int \&}]{l }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_gas__of___atoms_a16751448cce41908fae1391d8e2807b2}\label{class_gas__of___atoms_a16751448cce41908fae1391d8e2807b2} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!X\_tot@{X\_tot}}
+\index{X\_tot@{X\_tot}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{X\_tot()}{X\_tot()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily double Gas\+\_\+of\+\_\+\+Atoms\+::\+X\+\_\+tot (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption}) const}
+
+\Hypertarget{class_gas__of___atoms_ac93050a62f2a1c74fbbcb3a7dcc4b96b}\label{class_gas__of___atoms_ac93050a62f2a1c74fbbcb3a7dcc4b96b} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!X\_tot@{X\_tot}}
+\index{X\_tot@{X\_tot}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{X\_tot()}{X\_tot()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily double Gas\+\_\+of\+\_\+\+Atoms\+::\+X\+\_\+tot (\begin{DoxyParamCaption}\item[{int}]{nlow }\end{DoxyParamCaption}) const}
+
+\Hypertarget{class_gas__of___atoms_a5ad7520e33b168766a917bc88f02014e}\label{class_gas__of___atoms_a5ad7520e33b168766a917bc88f02014e} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!Xi@{Xi}}
+\index{Xi@{Xi}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{Xi()}{Xi()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily double Gas\+\_\+of\+\_\+\+Atoms\+::\+Xi (\begin{DoxyParamCaption}\item[{const unsigned int \&}]{i }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_gas__of___atoms_af67499c88fc9e385fc64c35d8480cd0f}\label{class_gas__of___atoms_af67499c88fc9e385fc64c35d8480cd0f} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!Xi@{Xi}}
+\index{Xi@{Xi}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{Xi()}{Xi()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily double Gas\+\_\+of\+\_\+\+Atoms\+::\+Xi (\begin{DoxyParamCaption}\item[{const unsigned int \&}]{n,  }\item[{const unsigned int \&}]{l }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{class_gas__of___atoms_a5af3c7c79f742ed3e942b93a76eff85e}\label{class_gas__of___atoms_a5af3c7c79f742ed3e942b93a76eff85e} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!Xi\_Saha@{Xi\_Saha}}
+\index{Xi\_Saha@{Xi\_Saha}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{Xi\_Saha()}{Xi\_Saha()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily double Gas\+\_\+of\+\_\+\+Atoms\+::\+Xi\+\_\+\+Saha (\begin{DoxyParamCaption}\item[{unsigned int}]{i,  }\item[{double}]{Xe,  }\item[{double}]{Xc,  }\item[{double}]{NH,  }\item[{double}]{TM }\end{DoxyParamCaption})}
+
+\Hypertarget{class_gas__of___atoms_a2f0349cdbb6bb50c75e4436274a5e6b3}\label{class_gas__of___atoms_a2f0349cdbb6bb50c75e4436274a5e6b3} 
+\index{Gas\_of\_Atoms@{Gas\_of\_Atoms}!Xi\_Saha@{Xi\_Saha}}
+\index{Xi\_Saha@{Xi\_Saha}!Gas\_of\_Atoms@{Gas\_of\_Atoms}}
+\doxysubsubsection{\texorpdfstring{Xi\_Saha()}{Xi\_Saha()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily double Gas\+\_\+of\+\_\+\+Atoms\+::\+Xi\+\_\+\+Saha (\begin{DoxyParamCaption}\item[{unsigned int}]{n,  }\item[{unsigned int}]{l,  }\item[{double}]{Xe,  }\item[{double}]{Xc,  }\item[{double}]{NH,  }\item[{double}]{TM }\end{DoxyParamCaption})}
+
+
+
+The documentation for this class was generated from the following files\+:\begin{DoxyCompactItemize}
+\item 
+Tools/\+Hydrogenic/\mbox{\hyperlink{_atom_8h}{Atom.\+h}}\item 
+Tools/\+Hydrogenic/\mbox{\hyperlink{_atom_8cpp}{Atom.\+cpp}}\end{DoxyCompactItemize}

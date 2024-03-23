@@ -1,0 +1,172 @@
+\doxysection{frequency\+\_\+hierarchy\+\_\+module/freq\+\_\+hierarchy.cpp File Reference}
+\hypertarget{freq__hierarchy_8cpp}{}\label{freq__hierarchy_8cpp}\index{frequency\_hierarchy\_module/freq\_hierarchy.cpp@{frequency\_hierarchy\_module/freq\_hierarchy.cpp}}
+{\ttfamily \#include $<$iomanip$>$}\newline
+{\ttfamily \#include $<$algorithm$>$}\newline
+{\ttfamily \#include $<$utility$>$}\newline
+{\ttfamily \#include $<$unordered\+\_\+set$>$}\newline
+{\ttfamily \#include $<$boost/math/special\+\_\+functions/bessel.\+hpp$>$}\newline
+{\ttfamily \#include $<$boost/math/interpolators/cardinal\+\_\+cubic\+\_\+b\+\_\+spline.\+hpp$>$}\newline
+{\ttfamily \#include $<$boost/random/mersenne\+\_\+twister.\+hpp$>$}\newline
+{\ttfamily \#include $<$boost/random/uniform\+\_\+int\+\_\+distribution.\+hpp$>$}\newline
+{\ttfamily \#include "{}freq\+\_\+hierarchy.\+hpp"{}}\newline
+{\ttfamily \#include "{}spectral\+\_\+shapes.\+hpp"{}}\newline
+{\ttfamily \#include "{}routines.\+h"{}}\newline
+{\ttfamily \#include "{}Integration\+\_\+routines.\+h"{}}\newline
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+double \mbox{\hyperlink{freq__hierarchy_8cpp_adb551487fcad94256867697acbc23d35}{get\+\_\+x\+\_\+crit}} (double z, double theta\+\_\+cmb)
+\item 
+double \mbox{\hyperlink{freq__hierarchy_8cpp_a95f13e722b323940a5dc91753be0e5a1}{k\+D\+\_\+\+Mpc\+\_\+from\+\_\+z}} (double z)
+\item 
+double \mbox{\hyperlink{freq__hierarchy_8cpp_ae89dc614fa31db2f9bec26123d35af7d}{z\+\_\+from\+\_\+k\+D\+\_\+\+Mpc}} (double k\+D\+\_\+\+Mpc)
+\item 
+pair$<$ double, double $>$ \mbox{\hyperlink{freq__hierarchy_8cpp_a8ec6020a223b139f46fb897b2265d423}{full\+\_\+aniso\+\_\+z\+\_\+range}} (double k\+\_\+\+Mpc, \mbox{\hyperlink{class_cosmos}{Cosmos}} \texorpdfstring{$\ast$}{*}cosm\+\_\+ptr)
+\item 
+vector$<$ vector$<$ double $>$ $>$ \mbox{\hyperlink{freq__hierarchy_8cpp_ac6da5d55096c07faa4187d046f823c57}{FH\+\_\+read\+\_\+matrix}} (string fname)
+\item 
+vector$<$ double $>$ \mbox{\hyperlink{freq__hierarchy_8cpp_aa6345e705c32e7a19947aa3b1441fc5c}{M\+\_\+dot\+\_\+V}} (const vector$<$ vector$<$ double $>$ $>$ \&mat, const vector$<$ double $>$ \&vec)
+\item 
+ostream \& \mbox{\hyperlink{freq__hierarchy_8cpp_adf149eb27a3512ba96d124727da3563a}{operator$<$$<$}} (ostream \&os, const vector$<$ vector$<$ double $>$ $>$ \&mat)
+\item 
+string \mbox{\hyperlink{freq__hierarchy_8cpp_ae046fc878e5e383c8b84c9fe5f47e36f}{PS\+\_\+request\+\_\+to\+\_\+string}} (\mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936faf}{PS\+\_\+request}} r)
+\item 
+double \mbox{\hyperlink{freq__hierarchy_8cpp_a02081ecf385cce2d84c36c0dfc902d51}{FH\+\_\+j\+\_\+ell}} (int ell, double k\+\_\+delta\+\_\+eta)
+\item 
+double \mbox{\hyperlink{freq__hierarchy_8cpp_af9f023071e92d538fcc5c8ce7ea05118}{FH\+\_\+j\+\_\+ell\+\_\+10}} (int ell, double k\+\_\+delta\+\_\+eta)
+\item 
+double \mbox{\hyperlink{freq__hierarchy_8cpp_a33aed2fa7decb3622030c09eccd616ec}{FH\+\_\+j\+\_\+ell\+\_\+20}} (int ell, double k\+\_\+delta\+\_\+eta)
+\item 
+\mbox{\hyperlink{class_heating__function}{Heating\+\_\+function}} \texorpdfstring{$\ast$}{*} \mbox{\hyperlink{freq__hierarchy_8cpp_a1d6c73f7248fa0e2f22d833ce5a5ffc4}{create\+\_\+heating\+\_\+function}} (\mbox{\hyperlink{struct_parameters__from__initfile}{Parameters\+\_\+from\+\_\+initfile}} \texorpdfstring{$\ast$}{*}params, \mbox{\hyperlink{class_cosmos}{Cosmos}} \texorpdfstring{$\ast$}{*}cosm)
+\item 
+\mbox{\hyperlink{class_f_h___o_d_e__def}{FH\+\_\+\+ODE\+\_\+def}} \texorpdfstring{$\ast$}{*} \mbox{\hyperlink{freq__hierarchy_8cpp_af9a263f6d473540cdfa43a764dd1b8e3}{create\+\_\+ode\+\_\+def}} (\mbox{\hyperlink{struct_parameters__from__initfile}{Parameters\+\_\+from\+\_\+initfile}} \texorpdfstring{$\ast$}{*}params, \mbox{\hyperlink{class_cosmos}{Cosmos}} \texorpdfstring{$\ast$}{*}cosm)
+\item 
+\mbox{\hyperlink{class_f_h___o_d_e__def}{FH\+\_\+\+ODE\+\_\+def}} \texorpdfstring{$\ast$}{*} \mbox{\hyperlink{freq__hierarchy_8cpp_aaaada4c296f73b0369e53f904a6e06c6}{create\+\_\+ode\+\_\+def}} (\mbox{\hyperlink{struct_parameters__from__initfile}{Parameters\+\_\+from\+\_\+initfile}} \texorpdfstring{$\ast$}{*}params, \mbox{\hyperlink{class_cosmos}{Cosmos}} \texorpdfstring{$\ast$}{*}cosm, double k\+\_\+in)
+\item 
+void \mbox{\hyperlink{freq__hierarchy_8cpp_a19e401364bbc4b2a29b2f7b5ecba49e3}{FH\+\_\+sing\+\_\+macro}} (\mbox{\hyperlink{struct_parameters__from__initfile}{Parameters\+\_\+from\+\_\+initfile}} \texorpdfstring{$\ast$}{*}params, \mbox{\hyperlink{class_cosmos}{Cosmos}} \texorpdfstring{$\ast$}{*}cosm)
+\item 
+void \mbox{\hyperlink{freq__hierarchy_8cpp_a593d9b325ca81e3dec240402c4b6d392}{FH\+\_\+final\+\_\+k\+\_\+macro}} (\mbox{\hyperlink{struct_parameters__from__initfile}{Parameters\+\_\+from\+\_\+initfile}} \texorpdfstring{$\ast$}{*}params, \mbox{\hyperlink{class_cosmos}{Cosmos}} \texorpdfstring{$\ast$}{*}cosm)
+\item 
+void \mbox{\hyperlink{freq__hierarchy_8cpp_aa88b1fca4892beb334bec2fdf3573d1a}{FH\+\_\+batch\+\_\+macro}} (\mbox{\hyperlink{struct_parameters__from__initfile}{Parameters\+\_\+from\+\_\+initfile}} \texorpdfstring{$\ast$}{*}params, \mbox{\hyperlink{class_cosmos}{Cosmos}} \texorpdfstring{$\ast$}{*}cosm)
+\item 
+void \mbox{\hyperlink{freq__hierarchy_8cpp_aa30f399274982e10dbd5bdc9c17e7d1d}{FH\+\_\+finalstate\+\_\+macro}} (\mbox{\hyperlink{struct_parameters__from__initfile}{Parameters\+\_\+from\+\_\+initfile}} \texorpdfstring{$\ast$}{*}params, \mbox{\hyperlink{class_cosmos}{Cosmos}} \texorpdfstring{$\ast$}{*}cosm)
+\item 
+void \mbox{\hyperlink{freq__hierarchy_8cpp_a75c3affc1bb6db8cd6b3b4f6b26a7f52}{FH\+\_\+power\+\_\+spectrum\+\_\+macro}} (\mbox{\hyperlink{struct_parameters__from__initfile}{Parameters\+\_\+from\+\_\+initfile}} \texorpdfstring{$\ast$}{*}params, \mbox{\hyperlink{class_cosmos}{Cosmos}} \texorpdfstring{$\ast$}{*}cosm)
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{freq__hierarchy_8cpp_a1d6c73f7248fa0e2f22d833ce5a5ffc4}\label{freq__hierarchy_8cpp_a1d6c73f7248fa0e2f22d833ce5a5ffc4} 
+\index{freq\_hierarchy.cpp@{freq\_hierarchy.cpp}!create\_heating\_function@{create\_heating\_function}}
+\index{create\_heating\_function@{create\_heating\_function}!freq\_hierarchy.cpp@{freq\_hierarchy.cpp}}
+\doxysubsubsection{\texorpdfstring{create\_heating\_function()}{create\_heating\_function()}}
+{\footnotesize\ttfamily \mbox{\hyperlink{class_heating__function}{Heating\+\_\+function}} \texorpdfstring{$\ast$}{*} create\+\_\+heating\+\_\+function (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{struct_parameters__from__initfile}{Parameters\+\_\+from\+\_\+initfile}} \texorpdfstring{$\ast$}{*}}]{params,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \texorpdfstring{$\ast$}{*}}]{cosm }\end{DoxyParamCaption})}
+
+\Hypertarget{freq__hierarchy_8cpp_af9a263f6d473540cdfa43a764dd1b8e3}\label{freq__hierarchy_8cpp_af9a263f6d473540cdfa43a764dd1b8e3} 
+\index{freq\_hierarchy.cpp@{freq\_hierarchy.cpp}!create\_ode\_def@{create\_ode\_def}}
+\index{create\_ode\_def@{create\_ode\_def}!freq\_hierarchy.cpp@{freq\_hierarchy.cpp}}
+\doxysubsubsection{\texorpdfstring{create\_ode\_def()}{create\_ode\_def()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily \mbox{\hyperlink{class_f_h___o_d_e__def}{FH\+\_\+\+ODE\+\_\+def}} \texorpdfstring{$\ast$}{*} create\+\_\+ode\+\_\+def (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{struct_parameters__from__initfile}{Parameters\+\_\+from\+\_\+initfile}} \texorpdfstring{$\ast$}{*}}]{params,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \texorpdfstring{$\ast$}{*}}]{cosm }\end{DoxyParamCaption})}
+
+\Hypertarget{freq__hierarchy_8cpp_aaaada4c296f73b0369e53f904a6e06c6}\label{freq__hierarchy_8cpp_aaaada4c296f73b0369e53f904a6e06c6} 
+\index{freq\_hierarchy.cpp@{freq\_hierarchy.cpp}!create\_ode\_def@{create\_ode\_def}}
+\index{create\_ode\_def@{create\_ode\_def}!freq\_hierarchy.cpp@{freq\_hierarchy.cpp}}
+\doxysubsubsection{\texorpdfstring{create\_ode\_def()}{create\_ode\_def()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \mbox{\hyperlink{class_f_h___o_d_e__def}{FH\+\_\+\+ODE\+\_\+def}} \texorpdfstring{$\ast$}{*} create\+\_\+ode\+\_\+def (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{struct_parameters__from__initfile}{Parameters\+\_\+from\+\_\+initfile}} \texorpdfstring{$\ast$}{*}}]{params,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \texorpdfstring{$\ast$}{*}}]{cosm,  }\item[{double}]{k\+\_\+in }\end{DoxyParamCaption})}
+
+\Hypertarget{freq__hierarchy_8cpp_aa88b1fca4892beb334bec2fdf3573d1a}\label{freq__hierarchy_8cpp_aa88b1fca4892beb334bec2fdf3573d1a} 
+\index{freq\_hierarchy.cpp@{freq\_hierarchy.cpp}!FH\_batch\_macro@{FH\_batch\_macro}}
+\index{FH\_batch\_macro@{FH\_batch\_macro}!freq\_hierarchy.cpp@{freq\_hierarchy.cpp}}
+\doxysubsubsection{\texorpdfstring{FH\_batch\_macro()}{FH\_batch\_macro()}}
+{\footnotesize\ttfamily void FH\+\_\+batch\+\_\+macro (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{struct_parameters__from__initfile}{Parameters\+\_\+from\+\_\+initfile}} \texorpdfstring{$\ast$}{*}}]{params,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \texorpdfstring{$\ast$}{*}}]{cosm }\end{DoxyParamCaption})}
+
+\Hypertarget{freq__hierarchy_8cpp_a593d9b325ca81e3dec240402c4b6d392}\label{freq__hierarchy_8cpp_a593d9b325ca81e3dec240402c4b6d392} 
+\index{freq\_hierarchy.cpp@{freq\_hierarchy.cpp}!FH\_final\_k\_macro@{FH\_final\_k\_macro}}
+\index{FH\_final\_k\_macro@{FH\_final\_k\_macro}!freq\_hierarchy.cpp@{freq\_hierarchy.cpp}}
+\doxysubsubsection{\texorpdfstring{FH\_final\_k\_macro()}{FH\_final\_k\_macro()}}
+{\footnotesize\ttfamily void FH\+\_\+final\+\_\+k\+\_\+macro (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{struct_parameters__from__initfile}{Parameters\+\_\+from\+\_\+initfile}} \texorpdfstring{$\ast$}{*}}]{params,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \texorpdfstring{$\ast$}{*}}]{cosm }\end{DoxyParamCaption})}
+
+\Hypertarget{freq__hierarchy_8cpp_aa30f399274982e10dbd5bdc9c17e7d1d}\label{freq__hierarchy_8cpp_aa30f399274982e10dbd5bdc9c17e7d1d} 
+\index{freq\_hierarchy.cpp@{freq\_hierarchy.cpp}!FH\_finalstate\_macro@{FH\_finalstate\_macro}}
+\index{FH\_finalstate\_macro@{FH\_finalstate\_macro}!freq\_hierarchy.cpp@{freq\_hierarchy.cpp}}
+\doxysubsubsection{\texorpdfstring{FH\_finalstate\_macro()}{FH\_finalstate\_macro()}}
+{\footnotesize\ttfamily void FH\+\_\+finalstate\+\_\+macro (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{struct_parameters__from__initfile}{Parameters\+\_\+from\+\_\+initfile}} \texorpdfstring{$\ast$}{*}}]{params,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \texorpdfstring{$\ast$}{*}}]{cosm }\end{DoxyParamCaption})}
+
+\Hypertarget{freq__hierarchy_8cpp_a02081ecf385cce2d84c36c0dfc902d51}\label{freq__hierarchy_8cpp_a02081ecf385cce2d84c36c0dfc902d51} 
+\index{freq\_hierarchy.cpp@{freq\_hierarchy.cpp}!FH\_j\_ell@{FH\_j\_ell}}
+\index{FH\_j\_ell@{FH\_j\_ell}!freq\_hierarchy.cpp@{freq\_hierarchy.cpp}}
+\doxysubsubsection{\texorpdfstring{FH\_j\_ell()}{FH\_j\_ell()}}
+{\footnotesize\ttfamily double FH\+\_\+j\+\_\+ell (\begin{DoxyParamCaption}\item[{int}]{ell,  }\item[{double}]{k\+\_\+delta\+\_\+eta }\end{DoxyParamCaption})}
+
+\Hypertarget{freq__hierarchy_8cpp_af9f023071e92d538fcc5c8ce7ea05118}\label{freq__hierarchy_8cpp_af9f023071e92d538fcc5c8ce7ea05118} 
+\index{freq\_hierarchy.cpp@{freq\_hierarchy.cpp}!FH\_j\_ell\_10@{FH\_j\_ell\_10}}
+\index{FH\_j\_ell\_10@{FH\_j\_ell\_10}!freq\_hierarchy.cpp@{freq\_hierarchy.cpp}}
+\doxysubsubsection{\texorpdfstring{FH\_j\_ell\_10()}{FH\_j\_ell\_10()}}
+{\footnotesize\ttfamily double FH\+\_\+j\+\_\+ell\+\_\+10 (\begin{DoxyParamCaption}\item[{int}]{ell,  }\item[{double}]{k\+\_\+delta\+\_\+eta }\end{DoxyParamCaption})}
+
+\Hypertarget{freq__hierarchy_8cpp_a33aed2fa7decb3622030c09eccd616ec}\label{freq__hierarchy_8cpp_a33aed2fa7decb3622030c09eccd616ec} 
+\index{freq\_hierarchy.cpp@{freq\_hierarchy.cpp}!FH\_j\_ell\_20@{FH\_j\_ell\_20}}
+\index{FH\_j\_ell\_20@{FH\_j\_ell\_20}!freq\_hierarchy.cpp@{freq\_hierarchy.cpp}}
+\doxysubsubsection{\texorpdfstring{FH\_j\_ell\_20()}{FH\_j\_ell\_20()}}
+{\footnotesize\ttfamily double FH\+\_\+j\+\_\+ell\+\_\+20 (\begin{DoxyParamCaption}\item[{int}]{ell,  }\item[{double}]{k\+\_\+delta\+\_\+eta }\end{DoxyParamCaption})}
+
+\Hypertarget{freq__hierarchy_8cpp_a75c3affc1bb6db8cd6b3b4f6b26a7f52}\label{freq__hierarchy_8cpp_a75c3affc1bb6db8cd6b3b4f6b26a7f52} 
+\index{freq\_hierarchy.cpp@{freq\_hierarchy.cpp}!FH\_power\_spectrum\_macro@{FH\_power\_spectrum\_macro}}
+\index{FH\_power\_spectrum\_macro@{FH\_power\_spectrum\_macro}!freq\_hierarchy.cpp@{freq\_hierarchy.cpp}}
+\doxysubsubsection{\texorpdfstring{FH\_power\_spectrum\_macro()}{FH\_power\_spectrum\_macro()}}
+{\footnotesize\ttfamily void FH\+\_\+power\+\_\+spectrum\+\_\+macro (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{struct_parameters__from__initfile}{Parameters\+\_\+from\+\_\+initfile}} \texorpdfstring{$\ast$}{*}}]{params,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \texorpdfstring{$\ast$}{*}}]{cosm }\end{DoxyParamCaption})}
+
+\Hypertarget{freq__hierarchy_8cpp_ac6da5d55096c07faa4187d046f823c57}\label{freq__hierarchy_8cpp_ac6da5d55096c07faa4187d046f823c57} 
+\index{freq\_hierarchy.cpp@{freq\_hierarchy.cpp}!FH\_read\_matrix@{FH\_read\_matrix}}
+\index{FH\_read\_matrix@{FH\_read\_matrix}!freq\_hierarchy.cpp@{freq\_hierarchy.cpp}}
+\doxysubsubsection{\texorpdfstring{FH\_read\_matrix()}{FH\_read\_matrix()}}
+{\footnotesize\ttfamily vector$<$ vector$<$ double $>$ $>$ FH\+\_\+read\+\_\+matrix (\begin{DoxyParamCaption}\item[{string}]{fname }\end{DoxyParamCaption})}
+
+\Hypertarget{freq__hierarchy_8cpp_a19e401364bbc4b2a29b2f7b5ecba49e3}\label{freq__hierarchy_8cpp_a19e401364bbc4b2a29b2f7b5ecba49e3} 
+\index{freq\_hierarchy.cpp@{freq\_hierarchy.cpp}!FH\_sing\_macro@{FH\_sing\_macro}}
+\index{FH\_sing\_macro@{FH\_sing\_macro}!freq\_hierarchy.cpp@{freq\_hierarchy.cpp}}
+\doxysubsubsection{\texorpdfstring{FH\_sing\_macro()}{FH\_sing\_macro()}}
+{\footnotesize\ttfamily void FH\+\_\+sing\+\_\+macro (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{struct_parameters__from__initfile}{Parameters\+\_\+from\+\_\+initfile}} \texorpdfstring{$\ast$}{*}}]{params,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \texorpdfstring{$\ast$}{*}}]{cosm }\end{DoxyParamCaption})}
+
+\Hypertarget{freq__hierarchy_8cpp_a8ec6020a223b139f46fb897b2265d423}\label{freq__hierarchy_8cpp_a8ec6020a223b139f46fb897b2265d423} 
+\index{freq\_hierarchy.cpp@{freq\_hierarchy.cpp}!full\_aniso\_z\_range@{full\_aniso\_z\_range}}
+\index{full\_aniso\_z\_range@{full\_aniso\_z\_range}!freq\_hierarchy.cpp@{freq\_hierarchy.cpp}}
+\doxysubsubsection{\texorpdfstring{full\_aniso\_z\_range()}{full\_aniso\_z\_range()}}
+{\footnotesize\ttfamily pair$<$ double, double $>$ full\+\_\+aniso\+\_\+z\+\_\+range (\begin{DoxyParamCaption}\item[{double}]{k\+\_\+\+Mpc,  }\item[{\mbox{\hyperlink{class_cosmos}{Cosmos}} \texorpdfstring{$\ast$}{*}}]{cosm\+\_\+ptr }\end{DoxyParamCaption})}
+
+\Hypertarget{freq__hierarchy_8cpp_adb551487fcad94256867697acbc23d35}\label{freq__hierarchy_8cpp_adb551487fcad94256867697acbc23d35} 
+\index{freq\_hierarchy.cpp@{freq\_hierarchy.cpp}!get\_x\_crit@{get\_x\_crit}}
+\index{get\_x\_crit@{get\_x\_crit}!freq\_hierarchy.cpp@{freq\_hierarchy.cpp}}
+\doxysubsubsection{\texorpdfstring{get\_x\_crit()}{get\_x\_crit()}}
+{\footnotesize\ttfamily double get\+\_\+x\+\_\+crit (\begin{DoxyParamCaption}\item[{double}]{z,  }\item[{double}]{theta\+\_\+cmb }\end{DoxyParamCaption})}
+
+\Hypertarget{freq__hierarchy_8cpp_a95f13e722b323940a5dc91753be0e5a1}\label{freq__hierarchy_8cpp_a95f13e722b323940a5dc91753be0e5a1} 
+\index{freq\_hierarchy.cpp@{freq\_hierarchy.cpp}!kD\_Mpc\_from\_z@{kD\_Mpc\_from\_z}}
+\index{kD\_Mpc\_from\_z@{kD\_Mpc\_from\_z}!freq\_hierarchy.cpp@{freq\_hierarchy.cpp}}
+\doxysubsubsection{\texorpdfstring{kD\_Mpc\_from\_z()}{kD\_Mpc\_from\_z()}}
+{\footnotesize\ttfamily double k\+D\+\_\+\+Mpc\+\_\+from\+\_\+z (\begin{DoxyParamCaption}\item[{double}]{z }\end{DoxyParamCaption})}
+
+\Hypertarget{freq__hierarchy_8cpp_aa6345e705c32e7a19947aa3b1441fc5c}\label{freq__hierarchy_8cpp_aa6345e705c32e7a19947aa3b1441fc5c} 
+\index{freq\_hierarchy.cpp@{freq\_hierarchy.cpp}!M\_dot\_V@{M\_dot\_V}}
+\index{M\_dot\_V@{M\_dot\_V}!freq\_hierarchy.cpp@{freq\_hierarchy.cpp}}
+\doxysubsubsection{\texorpdfstring{M\_dot\_V()}{M\_dot\_V()}}
+{\footnotesize\ttfamily vector$<$ double $>$ M\+\_\+dot\+\_\+V (\begin{DoxyParamCaption}\item[{const vector$<$ vector$<$ double $>$ $>$ \&}]{mat,  }\item[{const vector$<$ double $>$ \&}]{vec }\end{DoxyParamCaption})}
+
+\Hypertarget{freq__hierarchy_8cpp_adf149eb27a3512ba96d124727da3563a}\label{freq__hierarchy_8cpp_adf149eb27a3512ba96d124727da3563a} 
+\index{freq\_hierarchy.cpp@{freq\_hierarchy.cpp}!operator$<$$<$@{operator$<$$<$}}
+\index{operator$<$$<$@{operator$<$$<$}!freq\_hierarchy.cpp@{freq\_hierarchy.cpp}}
+\doxysubsubsection{\texorpdfstring{operator$<$$<$()}{operator<<()}}
+{\footnotesize\ttfamily ostream \& operator$<$$<$ (\begin{DoxyParamCaption}\item[{ostream \&}]{os,  }\item[{const vector$<$ vector$<$ double $>$ $>$ \&}]{mat }\end{DoxyParamCaption})}
+
+\Hypertarget{freq__hierarchy_8cpp_ae046fc878e5e383c8b84c9fe5f47e36f}\label{freq__hierarchy_8cpp_ae046fc878e5e383c8b84c9fe5f47e36f} 
+\index{freq\_hierarchy.cpp@{freq\_hierarchy.cpp}!PS\_request\_to\_string@{PS\_request\_to\_string}}
+\index{PS\_request\_to\_string@{PS\_request\_to\_string}!freq\_hierarchy.cpp@{freq\_hierarchy.cpp}}
+\doxysubsubsection{\texorpdfstring{PS\_request\_to\_string()}{PS\_request\_to\_string()}}
+{\footnotesize\ttfamily string PS\+\_\+request\+\_\+to\+\_\+string (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936faf}{PS\+\_\+request}}}]{r }\end{DoxyParamCaption})}
+
+\Hypertarget{freq__hierarchy_8cpp_ae89dc614fa31db2f9bec26123d35af7d}\label{freq__hierarchy_8cpp_ae89dc614fa31db2f9bec26123d35af7d} 
+\index{freq\_hierarchy.cpp@{freq\_hierarchy.cpp}!z\_from\_kD\_Mpc@{z\_from\_kD\_Mpc}}
+\index{z\_from\_kD\_Mpc@{z\_from\_kD\_Mpc}!freq\_hierarchy.cpp@{freq\_hierarchy.cpp}}
+\doxysubsubsection{\texorpdfstring{z\_from\_kD\_Mpc()}{z\_from\_kD\_Mpc()}}
+{\footnotesize\ttfamily double z\+\_\+from\+\_\+k\+D\+\_\+\+Mpc (\begin{DoxyParamCaption}\item[{double}]{k\+D\+\_\+\+Mpc }\end{DoxyParamCaption})}
+

@@ -1,0 +1,381 @@
+\doxysection{T2\+\_\+slice\+\_\+stack.\+hpp}
+\hypertarget{_t2__slice__stack_8hpp_source}{}\label{_t2__slice__stack_8hpp_source}\index{Anisotropy\_Module/T2\_Module/T2\_slice\_stack.hpp@{Anisotropy\_Module/T2\_Module/T2\_slice\_stack.hpp}}
+\mbox{\hyperlink{_t2__slice__stack_8hpp}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//============================================================================//}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//\ Author:\ Tom\ Kite\ (Nov\ 2021)\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ //}}
+\DoxyCodeLine{00003\ \textcolor{comment}{//\ Last\ modification:\ Dec\ 2021\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ //}}
+\DoxyCodeLine{00004\ \textcolor{comment}{//\ University\ of\ Manchester\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ //}}
+\DoxyCodeLine{00005\ \textcolor{comment}{//\ All\ rights\ reserved.\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ //}}
+\DoxyCodeLine{00006\ \textcolor{comment}{//============================================================================//}}
+\DoxyCodeLine{00007\ }
+\DoxyCodeLine{00008\ \textcolor{preprocessor}{\#ifndef\ T2\_STACK}}
+\DoxyCodeLine{00009\ \textcolor{preprocessor}{\#define\ T2\_STACK}}
+\DoxyCodeLine{00010\ }
+\DoxyCodeLine{00011\ \textcolor{preprocessor}{\#include\ <vector>}}
+\DoxyCodeLine{00012\ \textcolor{preprocessor}{\#include\ <string>}}
+\DoxyCodeLine{00013\ \textcolor{preprocessor}{\#include\ <iostream>}}
+\DoxyCodeLine{00014\ \textcolor{preprocessor}{\#include\ <fstream>}}
+\DoxyCodeLine{00015\ }
+\DoxyCodeLine{00016\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{routines_8h}{routines.h}}"{}}}
+\DoxyCodeLine{00017\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{_integration__routines_8h}{Integration\_routines.h}}"{}}}
+\DoxyCodeLine{00018\ }
+\DoxyCodeLine{00019\ \textcolor{keyword}{using\ namespace\ }std;}
+\DoxyCodeLine{00020\ }
+\DoxyCodeLine{00021\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classinterpolation__slice}{interpolation\_slice}}}
+\DoxyCodeLine{00022\ \{}
+\DoxyCodeLine{00023\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00024\ \ \ \ \ \textcolor{comment}{//\ Data\ content}}
+\DoxyCodeLine{00025\ \ \ \ \ vector<double>\ \mbox{\hyperlink{classinterpolation__slice_a6979957ad17d4575a830bf9ec0e48ad3}{x\_vals}};}
+\DoxyCodeLine{00026\ \ \ \ \ vector<double>\ \mbox{\hyperlink{classinterpolation__slice_a5fa2a51bcf347edf791a73b1d1ba8235}{y\_vals}};}
+\DoxyCodeLine{00027\ \ \ \ \ vector<vector<double>>\ \mbox{\hyperlink{classinterpolation__slice_ad3de7e8418baaae6bd5823e8487ed831}{z\_vals}};}
+\DoxyCodeLine{00028\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{classinterpolation__slice_a68a86f373cd2cf8f730dfdb14573cd39}{z\_min}};}
+\DoxyCodeLine{00029\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{classinterpolation__slice_a47054cdef9271ddaaab6ce21bdbf2df1}{z\_max}};}
+\DoxyCodeLine{00030\ }
+\DoxyCodeLine{00031\ \ \ \ \ \textcolor{comment}{//\ Limits}}
+\DoxyCodeLine{00032\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{classinterpolation__slice_a32595797ad387287a8be154fcebd75d0}{x\_min}},\ \mbox{\hyperlink{classinterpolation__slice_af955362c623c11ec7e9517ba7abb88c0}{x\_max}},\ \mbox{\hyperlink{classinterpolation__slice_abe49913dba863ff850a10c20600b3d8d}{y\_min}},\ \mbox{\hyperlink{classinterpolation__slice_a5316993ba99d8f6d15c06d18a71b02d2}{y\_max}};}
+\DoxyCodeLine{00033\ }
+\DoxyCodeLine{00034\ \ \ \ \ \textcolor{comment}{//\ Spline\ pointers}}
+\DoxyCodeLine{00035\ \ \ \ \ vector<int>\ \mbox{\hyperlink{classinterpolation__slice_aff52897118611ddf4fe44d8ccb9e1822}{mem\_indices}};}
+\DoxyCodeLine{00036\ }
+\DoxyCodeLine{00037\ \ \ \ \ \textcolor{comment}{//\ Constructors\ \&\ Destructors}}
+\DoxyCodeLine{00038\ \ \ \ \ \mbox{\hyperlink{classinterpolation__slice_aa6da59822dcc65f58ca5cc4a44ce4ffa}{interpolation\_slice}}();}
+\DoxyCodeLine{00039\ \ \ \ \ \textcolor{keyword}{virtual}\ \mbox{\hyperlink{classinterpolation__slice_a204eb4f031e308f68b5eef7d2fb2897f}{\string~interpolation\_slice}}();}
+\DoxyCodeLine{00040\ }
+\DoxyCodeLine{00041\ \ \ \ \ \textcolor{comment}{//\ Spline\ access}}
+\DoxyCodeLine{00042\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classinterpolation__slice_af7f2eb6565c0165a6c3b197929654473}{construct\_splines}}()\ =\ 0;}
+\DoxyCodeLine{00043\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{classinterpolation__slice_a21ad35fc75e797363824494e91241fc0}{eval}}(\textcolor{keywordtype}{double}\ x\_in,\ \textcolor{keywordtype}{double}\ y\_in)\ =\ 0;}
+\DoxyCodeLine{00044\ \};}
+\DoxyCodeLine{00045\ }
+\DoxyCodeLine{00046\ \textcolor{keyword}{class\ }\mbox{\hyperlink{class_w_t__slice}{WT\_slice}}\ :\ \textcolor{keyword}{public}\ \mbox{\hyperlink{classinterpolation__slice}{interpolation\_slice}}}
+\DoxyCodeLine{00047\ \{}
+\DoxyCodeLine{00048\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00049\ \ \ \ \ \mbox{\hyperlink{class_w_t__slice_a29071677234df64ba6676fb0cd30a2ac}{WT\_slice}}(\textcolor{keywordtype}{string}\ fname);}
+\DoxyCodeLine{00050\ \ \ \ \ \mbox{\hyperlink{class_w_t__slice_a213c8519d3f82e02346c42c6dd623962}{\string~WT\_slice}}();}
+\DoxyCodeLine{00051\ }
+\DoxyCodeLine{00052\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{class_w_t__slice_a84ae3defb62f015cdd89e846a408655c}{construct\_splines}}();}
+\DoxyCodeLine{00053\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_w_t__slice_ae5fbce636a791860d891e89cf23472ad}{eval}}(\textcolor{keywordtype}{double}\ x\_in,\ \textcolor{keywordtype}{double}\ y\_in);}
+\DoxyCodeLine{00054\ \};}
+\DoxyCodeLine{00055\ }
+\DoxyCodeLine{00056\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classk2int__slice}{k2int\_slice}}\ :\ \textcolor{keyword}{public}\ \mbox{\hyperlink{classinterpolation__slice}{interpolation\_slice}}}
+\DoxyCodeLine{00057\ \{}
+\DoxyCodeLine{00058\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00059\ \ \ \ \ \mbox{\hyperlink{classk2int__slice_aea8375377eb757dfb42d94c8b96d79eb}{k2int\_slice}}(\textcolor{keywordtype}{string}\ fname);}
+\DoxyCodeLine{00060\ \ \ \ \ \mbox{\hyperlink{classk2int__slice_af86e9393a0cd5d594d2b399cb701bc05}{\string~k2int\_slice}}();}
+\DoxyCodeLine{00061\ }
+\DoxyCodeLine{00062\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classk2int__slice_accaa83fc5dc16b251cf77f497c091050}{construct\_splines}}();}
+\DoxyCodeLine{00063\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{classk2int__slice_a2e0f6403bc9b8ccf3ee462f8430dcc08}{eval}}(\textcolor{keywordtype}{double}\ x\_in,\ \textcolor{keywordtype}{double}\ y\_in);}
+\DoxyCodeLine{00064\ \};}
+\DoxyCodeLine{00065\ }
+\DoxyCodeLine{00066\ \textcolor{keyword}{template}<\textcolor{keyword}{class}\ T>\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classinterpolation__stack}{interpolation\_stack}}}
+\DoxyCodeLine{00067\ \{}
+\DoxyCodeLine{00068\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00069\ \ \ \ \ vector<T*>\ \mbox{\hyperlink{classinterpolation__stack_a1888fc42f326dc934de04b978f5076c7}{stack}};}
+\DoxyCodeLine{00070\ }
+\DoxyCodeLine{00071\ \ \ \ \ \mbox{\hyperlink{classinterpolation__stack_a744c9d7f239ba9b0190ea0c689c10462}{interpolation\_stack}}(\textcolor{keywordtype}{string}\ foldername);}
+\DoxyCodeLine{00072\ \ \ \ \ \mbox{\hyperlink{classinterpolation__stack_a360ada4c291273b66aa19cdaa053ca30}{\string~interpolation\_stack}}();}
+\DoxyCodeLine{00073\ }
+\DoxyCodeLine{00074\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{classinterpolation__stack_a5e3f9956034bc7f12ccf501b732a9593}{eval}}(\textcolor{keywordtype}{double}\ x\_in,\ \textcolor{keywordtype}{double}\ y\_in,\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{main___source__term_8cpp_aaea53ab3c236de8e4f167c3807d35b47}{zmin}},\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{main___source__term_8cpp_ade09ae0d27b0b7a2d1e886efc6d1a500}{zmax}});}
+\DoxyCodeLine{00075\ \};}
+\DoxyCodeLine{00076\ }
+\DoxyCodeLine{00077\ \textcolor{comment}{//\ END\ OF\ HEADER\ //}}
+\DoxyCodeLine{00078\ }
+\DoxyCodeLine{00079\ \textcolor{comment}{//============================================================================//}}
+\DoxyCodeLine{00080\ \textcolor{comment}{//========================\ interpolation\_slice\ Class\ =========================//}}
+\DoxyCodeLine{00081\ \textcolor{comment}{//============================================================================//}}
+\DoxyCodeLine{00082\ \textcolor{keyword}{inline}\ \mbox{\hyperlink{classinterpolation__slice_aa6da59822dcc65f58ca5cc4a44ce4ffa}{interpolation\_slice::interpolation\_slice}}()\{\}}
+\DoxyCodeLine{00083\ }
+\DoxyCodeLine{00084\ \textcolor{keyword}{inline}\ \mbox{\hyperlink{classinterpolation__slice_a204eb4f031e308f68b5eef7d2fb2897f}{interpolation\_slice::\string~interpolation\_slice}}()}
+\DoxyCodeLine{00085\ \{}
+\DoxyCodeLine{00086\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{size\_t}\ i=0;\ i<\mbox{\hyperlink{classinterpolation__slice_ad3de7e8418baaae6bd5823e8487ed831}{z\_vals}}.size();\ i++)}
+\DoxyCodeLine{00087\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classinterpolation__slice_ad3de7e8418baaae6bd5823e8487ed831}{z\_vals}}[i].clear();}
+\DoxyCodeLine{00088\ \ \ \ \ \mbox{\hyperlink{classinterpolation__slice_ad3de7e8418baaae6bd5823e8487ed831}{z\_vals}}.clear();}
+\DoxyCodeLine{00089\ \ \ \ \ \mbox{\hyperlink{classinterpolation__slice_a6979957ad17d4575a830bf9ec0e48ad3}{x\_vals}}.clear();}
+\DoxyCodeLine{00090\ \ \ \ \ \mbox{\hyperlink{classinterpolation__slice_a5fa2a51bcf347edf791a73b1d1ba8235}{y\_vals}}.clear();}
+\DoxyCodeLine{00091\ \}}
+\DoxyCodeLine{00092\ }
+\DoxyCodeLine{00093\ }
+\DoxyCodeLine{00094\ \textcolor{comment}{//============================================================================//}}
+\DoxyCodeLine{00095\ \textcolor{comment}{//=============================\ WT\_slice\ Class\ =============================//}}
+\DoxyCodeLine{00096\ \textcolor{comment}{//============================================================================//}}
+\DoxyCodeLine{00097\ \textcolor{keyword}{inline}\ \mbox{\hyperlink{class_w_t__slice_a29071677234df64ba6676fb0cd30a2ac}{WT\_slice::WT\_slice}}(\textcolor{keywordtype}{string}\ fname)}
+\DoxyCodeLine{00098\ \{}
+\DoxyCodeLine{00099\ \ \ \ \ \textcolor{comment}{//\ Load\ data\ from\ file}}
+\DoxyCodeLine{00100\ \ \ \ \ ifstream\ ifile(fname.c\_str());}
+\DoxyCodeLine{00101\ \ \ \ \ \textcolor{keywordflow}{if}(!ifile)\ \mbox{\hyperlink{routines_8cpp_a598d0be76296db8e0f5d0b778c1f7ba3}{throw\_error}}(\textcolor{stringliteral}{"{}WT\_slice::WT\_slice"{}},\ \textcolor{stringliteral}{"{}Unable\ to\ open\ input\ file\ "{}}\ +\ fname,\ 1);}
+\DoxyCodeLine{00102\ }
+\DoxyCodeLine{00103\ \ \ \ \ \textcolor{keywordtype}{int}\ nx,\ ny;}
+\DoxyCodeLine{00104\ \ \ \ \ ifile\ >>\ nx;}
+\DoxyCodeLine{00105\ \ \ \ \ ifile\ >>\ ny;}
+\DoxyCodeLine{00106\ \ \ \ \ ifile\ >>\ \mbox{\hyperlink{classinterpolation__slice_a68a86f373cd2cf8f730dfdb14573cd39}{z\_min}};}
+\DoxyCodeLine{00107\ \ \ \ \ ifile\ >>\ \mbox{\hyperlink{classinterpolation__slice_a47054cdef9271ddaaab6ce21bdbf2df1}{z\_max}};}
+\DoxyCodeLine{00108\ }
+\DoxyCodeLine{00109\ \ \ \ \ \mbox{\hyperlink{classinterpolation__slice_a6979957ad17d4575a830bf9ec0e48ad3}{x\_vals}}.resize(nx);}
+\DoxyCodeLine{00110\ \ \ \ \ \mbox{\hyperlink{classinterpolation__slice_a5fa2a51bcf347edf791a73b1d1ba8235}{y\_vals}}.resize(ny);}
+\DoxyCodeLine{00111\ \ \ \ \ \mbox{\hyperlink{classinterpolation__slice_ad3de7e8418baaae6bd5823e8487ed831}{z\_vals}}.resize(ny);}
+\DoxyCodeLine{00112\ }
+\DoxyCodeLine{00113\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i=0;\ i<nx;\ i++)}
+\DoxyCodeLine{00114\ \ \ \ \ \ \ \ \ ifile\ >>\ \mbox{\hyperlink{classinterpolation__slice_a6979957ad17d4575a830bf9ec0e48ad3}{x\_vals}}[i];}
+\DoxyCodeLine{00115\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ j=0;\ j<ny;\ j++)}
+\DoxyCodeLine{00116\ \ \ \ \ \ \ \ \ ifile\ >>\ \mbox{\hyperlink{classinterpolation__slice_a5fa2a51bcf347edf791a73b1d1ba8235}{y\_vals}}[j];}
+\DoxyCodeLine{00117\ }
+\DoxyCodeLine{00118\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ j=0;\ j<ny;\ j++)}
+\DoxyCodeLine{00119\ \ \ \ \ \{}
+\DoxyCodeLine{00120\ \ \ \ \ \ \ \ \ vector<double>\ tmp(nx);}
+\DoxyCodeLine{00121\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i=0;\ i<nx;\ i++)}
+\DoxyCodeLine{00122\ \ \ \ \ \ \ \ \ \ \ \ \ ifile\ >>\ tmp[i];}
+\DoxyCodeLine{00123\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classinterpolation__slice_ad3de7e8418baaae6bd5823e8487ed831}{z\_vals}}[j]\ =\ tmp;}
+\DoxyCodeLine{00124\ \ \ \ \ \}}
+\DoxyCodeLine{00125\ }
+\DoxyCodeLine{00126\ \ \ \ \ ifile.close();}
+\DoxyCodeLine{00127\ }
+\DoxyCodeLine{00128\ \ \ \ \ \textcolor{comment}{//\ Get\ limits}}
+\DoxyCodeLine{00129\ \ \ \ \ \mbox{\hyperlink{classinterpolation__slice_a32595797ad387287a8be154fcebd75d0}{x\_min}}\ =\ \mbox{\hyperlink{classinterpolation__slice_a6979957ad17d4575a830bf9ec0e48ad3}{x\_vals}}[0];}
+\DoxyCodeLine{00130\ \ \ \ \ \mbox{\hyperlink{classinterpolation__slice_af955362c623c11ec7e9517ba7abb88c0}{x\_max}}\ =\ \mbox{\hyperlink{classinterpolation__slice_a6979957ad17d4575a830bf9ec0e48ad3}{x\_vals}}[\mbox{\hyperlink{classinterpolation__slice_a6979957ad17d4575a830bf9ec0e48ad3}{x\_vals}}.size()-\/1];}
+\DoxyCodeLine{00131\ \ \ \ \ \mbox{\hyperlink{classinterpolation__slice_abe49913dba863ff850a10c20600b3d8d}{y\_min}}\ =\ \mbox{\hyperlink{classinterpolation__slice_a5fa2a51bcf347edf791a73b1d1ba8235}{y\_vals}}[0];}
+\DoxyCodeLine{00132\ \ \ \ \ \mbox{\hyperlink{classinterpolation__slice_a5316993ba99d8f6d15c06d18a71b02d2}{y\_max}}\ =\ \mbox{\hyperlink{classinterpolation__slice_a5fa2a51bcf347edf791a73b1d1ba8235}{y\_vals}}[\mbox{\hyperlink{classinterpolation__slice_a5fa2a51bcf347edf791a73b1d1ba8235}{y\_vals}}.size()-\/1];}
+\DoxyCodeLine{00133\ }
+\DoxyCodeLine{00134\ \ \ \ \ \mbox{\hyperlink{class_w_t__slice_a84ae3defb62f015cdd89e846a408655c}{construct\_splines}}();}
+\DoxyCodeLine{00135\ \}}
+\DoxyCodeLine{00136\ }
+\DoxyCodeLine{00137\ \textcolor{keyword}{inline}\ \mbox{\hyperlink{class_w_t__slice_a213c8519d3f82e02346c42c6dd623962}{WT\_slice::\string~WT\_slice}}()}
+\DoxyCodeLine{00138\ \{}
+\DoxyCodeLine{00139\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{size\_t}\ i=0;\ i<\mbox{\hyperlink{classinterpolation__slice_aff52897118611ddf4fe44d8ccb9e1822}{mem\_indices}}.size();\ i++)}
+\DoxyCodeLine{00140\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{routines_8cpp_ab136b05e9fa970a19b619e5f424697b1}{free\_spline\_JC}}(\mbox{\hyperlink{classinterpolation__slice_aff52897118611ddf4fe44d8ccb9e1822}{mem\_indices}}[i]);}
+\DoxyCodeLine{00141\ \ \ \ \ \mbox{\hyperlink{classinterpolation__slice_aff52897118611ddf4fe44d8ccb9e1822}{mem\_indices}}.clear();}
+\DoxyCodeLine{00142\ \}}
+\DoxyCodeLine{00143\ }
+\DoxyCodeLine{00144\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{class_w_t__slice_a84ae3defb62f015cdd89e846a408655c}{WT\_slice::construct\_splines}}()}
+\DoxyCodeLine{00145\ \{}
+\DoxyCodeLine{00146\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{size\_t}\ i=0;\ i<\mbox{\hyperlink{classinterpolation__slice_a6979957ad17d4575a830bf9ec0e48ad3}{x\_vals}}.size();\ i++)}
+\DoxyCodeLine{00147\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classinterpolation__slice_aff52897118611ddf4fe44d8ccb9e1822}{mem\_indices}}.push\_back(\mbox{\hyperlink{routines_8cpp_aa63970fea399f9e1884cf9d67ed23bf6}{set\_trivial\_spline}}(\textcolor{stringliteral}{"{}WT\_slice\_"{}}\ +\ to\_string(i)));}
+\DoxyCodeLine{00148\ }
+\DoxyCodeLine{00149\ \ \ \ \ vector<double>\ lndky\ =\ \mbox{\hyperlink{routines_8cpp_a6c2946d9c67af17a0c00360ac53bc099}{log\_arr}}(\mbox{\hyperlink{classinterpolation__slice_a5fa2a51bcf347edf791a73b1d1ba8235}{y\_vals}});}
+\DoxyCodeLine{00150\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{size\_t}\ i=0;\ i<\mbox{\hyperlink{classinterpolation__slice_a6979957ad17d4575a830bf9ec0e48ad3}{x\_vals}}.size();\ i++)}
+\DoxyCodeLine{00151\ \ \ \ \ \{}
+\DoxyCodeLine{00152\ \ \ \ \ \ \ \ \ vector<double>\ vertical\_data;}
+\DoxyCodeLine{00153\ \ \ \ \ \ \ \ \ vertical\_data\ =\ \mbox{\hyperlink{routines_8cpp_ab183079e21fef337af1da6776a4b5489}{get\_col}}(\mbox{\hyperlink{classinterpolation__slice_ad3de7e8418baaae6bd5823e8487ed831}{z\_vals}},\ i);}
+\DoxyCodeLine{00154\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{routines_8cpp_aa20cc26c26fe37d6615260a432113fa7}{update\_spline\_coeffies\_JC}}(\mbox{\hyperlink{classinterpolation__slice_aff52897118611ddf4fe44d8ccb9e1822}{mem\_indices}}[i],\ lndky.size(),\ \&lndky[0],\ \&vertical\_data[0],\ \textcolor{stringliteral}{"{}WT\_slice\_"{}}\ +\ to\_string(i));}
+\DoxyCodeLine{00155\ \ \ \ \ \ \ \ \ vertical\_data.clear();}
+\DoxyCodeLine{00156\ \ \ \ \ \}}
+\DoxyCodeLine{00157\ }
+\DoxyCodeLine{00158\ \ \ \ \ lndky.clear();}
+\DoxyCodeLine{00159\ \}}
+\DoxyCodeLine{00160\ }
+\DoxyCodeLine{00161\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_w_t__slice_ae5fbce636a791860d891e89cf23472ad}{WT\_slice::eval}}(\textcolor{keywordtype}{double}\ x\_in,\ \textcolor{keywordtype}{double}\ y\_in)}
+\DoxyCodeLine{00162\ \{}
+\DoxyCodeLine{00163\ \ \ \ \ \textcolor{comment}{//\ Only\ eval\ dk\ positive}}
+\DoxyCodeLine{00164\ \ \ \ \ \textcolor{keywordflow}{if}\ (x\_in\ >\ y\_in)}
+\DoxyCodeLine{00165\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{class_w_t__slice_ae5fbce636a791860d891e89cf23472ad}{eval}}(y\_in,\ x\_in);}
+\DoxyCodeLine{00166\ }
+\DoxyCodeLine{00167\ \ \ \ \ \textcolor{keywordtype}{double}\ lnk\ =\ log(x\_in);}
+\DoxyCodeLine{00168\ \ \ \ \ \textcolor{keywordtype}{double}\ lnDk\ =\ log(y\_in/x\_in-\/1.0);}
+\DoxyCodeLine{00169\ }
+\DoxyCodeLine{00170\ \ \ \ \ \textcolor{comment}{//\ Check\ limits}}
+\DoxyCodeLine{00171\ \ \ \ \ \textcolor{keywordflow}{if}\ (y\_in/x\_in-\/1.0\ <=\ \mbox{\hyperlink{classinterpolation__slice_abe49913dba863ff850a10c20600b3d8d}{y\_min}}*(1.0+1.0e-\/6))}
+\DoxyCodeLine{00172\ \ \ \ \ \ \ \ \ lnDk\ =\ log(\mbox{\hyperlink{classinterpolation__slice_abe49913dba863ff850a10c20600b3d8d}{y\_min}}*(1.0+1.0e-\/6));}
+\DoxyCodeLine{00173\ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (y\_in/x\_in-\/1.0\ >=\ \mbox{\hyperlink{classinterpolation__slice_a5316993ba99d8f6d15c06d18a71b02d2}{y\_max}}*(1.0-\/1.0e-\/6)\ )}
+\DoxyCodeLine{00174\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ 0.0;}
+\DoxyCodeLine{00175\ }
+\DoxyCodeLine{00176\ \ \ \ \ \textcolor{keywordflow}{if}\ (x\_in\ <=\ \mbox{\hyperlink{classinterpolation__slice_a32595797ad387287a8be154fcebd75d0}{x\_min}}*(1.0+1.0e-\/6))}
+\DoxyCodeLine{00177\ \ \ \ \ \ \ \ \ lnk\ =\ log(\mbox{\hyperlink{classinterpolation__slice_a32595797ad387287a8be154fcebd75d0}{x\_min}}*(1.0+1.0e-\/6));}
+\DoxyCodeLine{00178\ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (x\_in\ >=\ \mbox{\hyperlink{classinterpolation__slice_af955362c623c11ec7e9517ba7abb88c0}{x\_max}}*(1.0-\/1.0e-\/6))}
+\DoxyCodeLine{00179\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ 0.0;}
+\DoxyCodeLine{00180\ }
+\DoxyCodeLine{00181\ }
+\DoxyCodeLine{00182\ \ \ \ \ \textcolor{comment}{//\ interpolate\ result}}
+\DoxyCodeLine{00183\ \ \ \ \ \textcolor{keywordtype}{long}\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ j\_mem=0;}
+\DoxyCodeLine{00184\ \ \ \ \ \mbox{\hyperlink{routines_8cpp_a2a1944337f84087f974e5f92c38d6680}{locate\_JC}}(\&\mbox{\hyperlink{classinterpolation__slice_a6979957ad17d4575a830bf9ec0e48ad3}{x\_vals}}[0],\ \mbox{\hyperlink{classinterpolation__slice_a6979957ad17d4575a830bf9ec0e48ad3}{x\_vals}}.size(),\ x\_in,\ \&j\_mem);}
+\DoxyCodeLine{00185\ }
+\DoxyCodeLine{00186\ \ \ \ \ \textcolor{keywordtype}{int}\ nint=4;}
+\DoxyCodeLine{00187\ \ \ \ \ vector<double>\ lka(nint),\ Wa(nint);}
+\DoxyCodeLine{00188\ \ \ \ \ \textcolor{keywordflow}{while}\ (j\_mem>=\mbox{\hyperlink{classinterpolation__slice_a6979957ad17d4575a830bf9ec0e48ad3}{x\_vals}}.size()-\/nint)\ j\_mem-\/-\/;}
+\DoxyCodeLine{00189\ }
+\DoxyCodeLine{00190\ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ k=0;\ k<nint;\ k++)}
+\DoxyCodeLine{00191\ \ \ \ \ \{}
+\DoxyCodeLine{00192\ \ \ \ \ \ \ \ \ lka[k]\ =\ log(\mbox{\hyperlink{classinterpolation__slice_a6979957ad17d4575a830bf9ec0e48ad3}{x\_vals}}[k+j\_mem]);}
+\DoxyCodeLine{00193\ \ \ \ \ \ \ \ \ Wa[k]\ =\ \mbox{\hyperlink{routines_8cpp_a1b9681087591863e2d9ae66526f461ef}{calc\_spline\_JC}}(lnDk,\ \mbox{\hyperlink{classinterpolation__slice_aff52897118611ddf4fe44d8ccb9e1822}{mem\_indices}}[k+j\_mem]);}
+\DoxyCodeLine{00194\ \ \ \ \ \}}
+\DoxyCodeLine{00195\ }
+\DoxyCodeLine{00196\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}},\ dy;}
+\DoxyCodeLine{00197\ \ \ \ \ \mbox{\hyperlink{routines_8cpp_a908b7dffd66e198d10caa96c179e6fc8}{polint\_JC}}(\&lka[0],\ \&Wa[0],\ nint,\ lnk,\ nint-\/1,\ \&\mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}},\ \&dy);}
+\DoxyCodeLine{00198\ }
+\DoxyCodeLine{00199\ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}};}
+\DoxyCodeLine{00200\ \}}
+\DoxyCodeLine{00201\ }
+\DoxyCodeLine{00202\ }
+\DoxyCodeLine{00203\ \textcolor{comment}{//============================================================================//}}
+\DoxyCodeLine{00204\ \textcolor{comment}{//=============================\ k2int\_slice\ Class\ ============================//}}
+\DoxyCodeLine{00205\ \textcolor{comment}{//============================================================================//}}
+\DoxyCodeLine{00206\ \textcolor{keyword}{inline}\ \mbox{\hyperlink{classk2int__slice_aea8375377eb757dfb42d94c8b96d79eb}{k2int\_slice::k2int\_slice}}(\textcolor{keywordtype}{string}\ fname)}
+\DoxyCodeLine{00207\ \{}
+\DoxyCodeLine{00208\ \ \ \ \ \textcolor{comment}{//\ Load\ data\ from\ file}}
+\DoxyCodeLine{00209\ \ \ \ \ ifstream\ ifile(fname.c\_str());}
+\DoxyCodeLine{00210\ \ \ \ \ \textcolor{keywordflow}{if}(!ifile)\ \mbox{\hyperlink{routines_8cpp_a598d0be76296db8e0f5d0b778c1f7ba3}{throw\_error}}(\textcolor{stringliteral}{"{}k2int\_slice::k2int\_slice"{}},\ \textcolor{stringliteral}{"{}Unable\ to\ open\ input\ file\ "{}}\ +\ fname,\ 1);}
+\DoxyCodeLine{00211\ }
+\DoxyCodeLine{00212\ \ \ \ \ \textcolor{keywordtype}{int}\ nx,\ ny;}
+\DoxyCodeLine{00213\ \ \ \ \ ifile\ >>\ nx;}
+\DoxyCodeLine{00214\ \ \ \ \ ifile\ >>\ ny;}
+\DoxyCodeLine{00215\ \ \ \ \ ifile\ >>\ \mbox{\hyperlink{classinterpolation__slice_a68a86f373cd2cf8f730dfdb14573cd39}{z\_min}};}
+\DoxyCodeLine{00216\ \ \ \ \ ifile\ >>\ \mbox{\hyperlink{classinterpolation__slice_a47054cdef9271ddaaab6ce21bdbf2df1}{z\_max}};}
+\DoxyCodeLine{00217\ }
+\DoxyCodeLine{00218\ \ \ \ \ \mbox{\hyperlink{classinterpolation__slice_a6979957ad17d4575a830bf9ec0e48ad3}{x\_vals}}.resize(nx);}
+\DoxyCodeLine{00219\ \ \ \ \ \mbox{\hyperlink{classinterpolation__slice_a5fa2a51bcf347edf791a73b1d1ba8235}{y\_vals}}.resize(ny);}
+\DoxyCodeLine{00220\ \ \ \ \ \mbox{\hyperlink{classinterpolation__slice_ad3de7e8418baaae6bd5823e8487ed831}{z\_vals}}.resize(ny);}
+\DoxyCodeLine{00221\ }
+\DoxyCodeLine{00222\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i=0;\ i<nx;\ i++)}
+\DoxyCodeLine{00223\ \ \ \ \ \ \ \ \ ifile\ >>\ \mbox{\hyperlink{classinterpolation__slice_a6979957ad17d4575a830bf9ec0e48ad3}{x\_vals}}[i];}
+\DoxyCodeLine{00224\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ j=0;\ j<ny;\ j++)}
+\DoxyCodeLine{00225\ \ \ \ \ \ \ \ \ ifile\ >>\ \mbox{\hyperlink{classinterpolation__slice_a5fa2a51bcf347edf791a73b1d1ba8235}{y\_vals}}[j];}
+\DoxyCodeLine{00226\ }
+\DoxyCodeLine{00227\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ j=0;\ j<ny;\ j++)}
+\DoxyCodeLine{00228\ \ \ \ \ \{}
+\DoxyCodeLine{00229\ \ \ \ \ \ \ \ \ vector<double>\ tmp(nx);}
+\DoxyCodeLine{00230\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i=0;\ i<nx;\ i++)}
+\DoxyCodeLine{00231\ \ \ \ \ \ \ \ \ \ \ \ \ ifile\ >>\ tmp[i];}
+\DoxyCodeLine{00232\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classinterpolation__slice_ad3de7e8418baaae6bd5823e8487ed831}{z\_vals}}[j]\ =\ tmp;}
+\DoxyCodeLine{00233\ \ \ \ \ \}}
+\DoxyCodeLine{00234\ }
+\DoxyCodeLine{00235\ \ \ \ \ ifile.close();}
+\DoxyCodeLine{00236\ }
+\DoxyCodeLine{00237\ \ \ \ \ \textcolor{comment}{//\ Get\ limits}}
+\DoxyCodeLine{00238\ \ \ \ \ \mbox{\hyperlink{classinterpolation__slice_a32595797ad387287a8be154fcebd75d0}{x\_min}}\ =\ \mbox{\hyperlink{classinterpolation__slice_a6979957ad17d4575a830bf9ec0e48ad3}{x\_vals}}[0];}
+\DoxyCodeLine{00239\ \ \ \ \ \mbox{\hyperlink{classinterpolation__slice_af955362c623c11ec7e9517ba7abb88c0}{x\_max}}\ =\ \mbox{\hyperlink{classinterpolation__slice_a6979957ad17d4575a830bf9ec0e48ad3}{x\_vals}}[\mbox{\hyperlink{classinterpolation__slice_a6979957ad17d4575a830bf9ec0e48ad3}{x\_vals}}.size()-\/1];}
+\DoxyCodeLine{00240\ \ \ \ \ \mbox{\hyperlink{classinterpolation__slice_abe49913dba863ff850a10c20600b3d8d}{y\_min}}\ =\ \mbox{\hyperlink{classinterpolation__slice_a5fa2a51bcf347edf791a73b1d1ba8235}{y\_vals}}[0];}
+\DoxyCodeLine{00241\ \ \ \ \ \mbox{\hyperlink{classinterpolation__slice_a5316993ba99d8f6d15c06d18a71b02d2}{y\_max}}\ =\ \mbox{\hyperlink{classinterpolation__slice_a5fa2a51bcf347edf791a73b1d1ba8235}{y\_vals}}[\mbox{\hyperlink{classinterpolation__slice_a5fa2a51bcf347edf791a73b1d1ba8235}{y\_vals}}.size()-\/1];}
+\DoxyCodeLine{00242\ }
+\DoxyCodeLine{00243\ \ \ \ \ \mbox{\hyperlink{classk2int__slice_accaa83fc5dc16b251cf77f497c091050}{construct\_splines}}();}
+\DoxyCodeLine{00244\ \}}
+\DoxyCodeLine{00245\ }
+\DoxyCodeLine{00246\ \textcolor{keyword}{inline}\ \mbox{\hyperlink{classk2int__slice_af86e9393a0cd5d594d2b399cb701bc05}{k2int\_slice::\string~k2int\_slice}}()}
+\DoxyCodeLine{00247\ \{}
+\DoxyCodeLine{00248\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{size\_t}\ i=0;\ i<\mbox{\hyperlink{classinterpolation__slice_aff52897118611ddf4fe44d8ccb9e1822}{mem\_indices}}.size();\ i++)}
+\DoxyCodeLine{00249\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{routines_8cpp_ab136b05e9fa970a19b619e5f424697b1}{free\_spline\_JC}}(\mbox{\hyperlink{classinterpolation__slice_aff52897118611ddf4fe44d8ccb9e1822}{mem\_indices}}[i]);}
+\DoxyCodeLine{00250\ \ \ \ \ \mbox{\hyperlink{classinterpolation__slice_aff52897118611ddf4fe44d8ccb9e1822}{mem\_indices}}.clear();}
+\DoxyCodeLine{00251\ \}}
+\DoxyCodeLine{00252\ }
+\DoxyCodeLine{00253\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classk2int__slice_accaa83fc5dc16b251cf77f497c091050}{k2int\_slice::construct\_splines}}()}
+\DoxyCodeLine{00254\ \{}
+\DoxyCodeLine{00255\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{size\_t}\ i=0;\ i<\mbox{\hyperlink{classinterpolation__slice_a6979957ad17d4575a830bf9ec0e48ad3}{x\_vals}}.size();\ i++)}
+\DoxyCodeLine{00256\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classinterpolation__slice_aff52897118611ddf4fe44d8ccb9e1822}{mem\_indices}}.push\_back(\mbox{\hyperlink{routines_8cpp_aa63970fea399f9e1884cf9d67ed23bf6}{set\_trivial\_spline}}(\textcolor{stringliteral}{"{}k2int\_slice\_"{}}\ +\ to\_string(i)));}
+\DoxyCodeLine{00257\ }
+\DoxyCodeLine{00258\ \ \ \ \ vector<double>\ lndky\ =\ \mbox{\hyperlink{routines_8cpp_a6c2946d9c67af17a0c00360ac53bc099}{log\_arr}}(\mbox{\hyperlink{classinterpolation__slice_a5fa2a51bcf347edf791a73b1d1ba8235}{y\_vals}});}
+\DoxyCodeLine{00259\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{size\_t}\ i=0;\ i<\mbox{\hyperlink{classinterpolation__slice_a6979957ad17d4575a830bf9ec0e48ad3}{x\_vals}}.size();\ i++)}
+\DoxyCodeLine{00260\ \ \ \ \ \{}
+\DoxyCodeLine{00261\ \ \ \ \ \ \ \ \ vector<double>\ vertical\_data;}
+\DoxyCodeLine{00262\ \ \ \ \ \ \ \ \ vertical\_data\ =\ \mbox{\hyperlink{routines_8cpp_ab183079e21fef337af1da6776a4b5489}{get\_col}}(\mbox{\hyperlink{classinterpolation__slice_ad3de7e8418baaae6bd5823e8487ed831}{z\_vals}},\ i);}
+\DoxyCodeLine{00263\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{routines_8cpp_aa20cc26c26fe37d6615260a432113fa7}{update\_spline\_coeffies\_JC}}(\mbox{\hyperlink{classinterpolation__slice_aff52897118611ddf4fe44d8ccb9e1822}{mem\_indices}}[i],\ lndky.size(),\ \&lndky[0],\ \&vertical\_data[0],\ \textcolor{stringliteral}{"{}k2int\_slice\_"{}}\ +\ to\_string(i));}
+\DoxyCodeLine{00264\ \ \ \ \ \ \ \ \ vertical\_data.clear();}
+\DoxyCodeLine{00265\ \ \ \ \ \}}
+\DoxyCodeLine{00266\ }
+\DoxyCodeLine{00267\ \ \ \ \ lndky.clear();}
+\DoxyCodeLine{00268\ \}}
+\DoxyCodeLine{00269\ }
+\DoxyCodeLine{00270\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{classk2int__slice_a2e0f6403bc9b8ccf3ee462f8430dcc08}{k2int\_slice::eval}}(\textcolor{keywordtype}{double}\ x\_in,\ \textcolor{keywordtype}{double}\ y\_in)}
+\DoxyCodeLine{00271\ \{}
+\DoxyCodeLine{00272\ \ \ \ \ \textcolor{keywordtype}{double}\ lnk1\ =\ log(x\_in);}
+\DoxyCodeLine{00273\ \ \ \ \ \textcolor{keywordtype}{double}\ lnk2\ =\ log(y\_in);}
+\DoxyCodeLine{00274\ }
+\DoxyCodeLine{00275\ \ \ \ \ \textcolor{comment}{//\ Check\ limits}}
+\DoxyCodeLine{00276\ \ \ \ \ \textcolor{keywordflow}{if}\ (y\_in\ <=\ \mbox{\hyperlink{classinterpolation__slice_abe49913dba863ff850a10c20600b3d8d}{y\_min}}*(1.0+1.0e-\/6))}
+\DoxyCodeLine{00277\ \ \ \ \ \ \ \ \ lnk2\ =\ log(\mbox{\hyperlink{classinterpolation__slice_abe49913dba863ff850a10c20600b3d8d}{y\_min}}*(1.0+1.0e-\/6));}
+\DoxyCodeLine{00278\ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (y\_in\ >=\ \mbox{\hyperlink{classinterpolation__slice_a5316993ba99d8f6d15c06d18a71b02d2}{y\_max}}*(1.0-\/1.0e-\/6)\ )}
+\DoxyCodeLine{00279\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ lnk2\ =\ log(\mbox{\hyperlink{classinterpolation__slice_abe49913dba863ff850a10c20600b3d8d}{y\_min}}*(1.0-\/1.0e-\/6));}
+\DoxyCodeLine{00280\ }
+\DoxyCodeLine{00281\ \ \ \ \ \textcolor{keywordflow}{if}\ (x\_in\ <=\ \mbox{\hyperlink{classinterpolation__slice_a32595797ad387287a8be154fcebd75d0}{x\_min}}*(1.0+1.0e-\/6))}
+\DoxyCodeLine{00282\ \ \ \ \ \ \ \ \ lnk1\ =\ log(\mbox{\hyperlink{classinterpolation__slice_a32595797ad387287a8be154fcebd75d0}{x\_min}}*(1.0+1.0e-\/6));}
+\DoxyCodeLine{00283\ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (x\_in\ >=\ \mbox{\hyperlink{classinterpolation__slice_af955362c623c11ec7e9517ba7abb88c0}{x\_max}}*(1.0-\/1.0e-\/6))}
+\DoxyCodeLine{00284\ \ \ \ \ \ \ \ \ lnk1\ =\ log(\mbox{\hyperlink{classinterpolation__slice_a32595797ad387287a8be154fcebd75d0}{x\_min}}*(1.0-\/1.0e-\/6));}
+\DoxyCodeLine{00285\ }
+\DoxyCodeLine{00286\ \ \ \ \ \textcolor{comment}{//\ interpolate\ result}}
+\DoxyCodeLine{00287\ \ \ \ \ \textcolor{keywordtype}{long}\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ j\_mem=0;}
+\DoxyCodeLine{00288\ \ \ \ \ \mbox{\hyperlink{routines_8cpp_a2a1944337f84087f974e5f92c38d6680}{locate\_JC}}(\&\mbox{\hyperlink{classinterpolation__slice_a6979957ad17d4575a830bf9ec0e48ad3}{x\_vals}}[0],\ \mbox{\hyperlink{classinterpolation__slice_a6979957ad17d4575a830bf9ec0e48ad3}{x\_vals}}.size(),\ x\_in,\ \&j\_mem);}
+\DoxyCodeLine{00289\ }
+\DoxyCodeLine{00290\ \ \ \ \ \textcolor{keywordtype}{int}\ nint=4;}
+\DoxyCodeLine{00291\ \ \ \ \ vector<double>\ lka(nint),\ Wa(nint);}
+\DoxyCodeLine{00292\ \ \ \ \ \textcolor{keywordflow}{while}\ (j\_mem>=\mbox{\hyperlink{classinterpolation__slice_a6979957ad17d4575a830bf9ec0e48ad3}{x\_vals}}.size()-\/nint)\ j\_mem-\/-\/;}
+\DoxyCodeLine{00293\ }
+\DoxyCodeLine{00294\ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ k=0;\ k<nint;\ k++)}
+\DoxyCodeLine{00295\ \ \ \ \ \{}
+\DoxyCodeLine{00296\ \ \ \ \ \ \ \ \ lka[k]\ =\ log(\mbox{\hyperlink{classinterpolation__slice_a6979957ad17d4575a830bf9ec0e48ad3}{x\_vals}}[k+j\_mem]);}
+\DoxyCodeLine{00297\ \ \ \ \ \ \ \ \ Wa[k]\ =\ \mbox{\hyperlink{routines_8cpp_a1b9681087591863e2d9ae66526f461ef}{calc\_spline\_JC}}(lnk2,\ \mbox{\hyperlink{classinterpolation__slice_aff52897118611ddf4fe44d8ccb9e1822}{mem\_indices}}[k+j\_mem]);}
+\DoxyCodeLine{00298\ \ \ \ \ \}}
+\DoxyCodeLine{00299\ }
+\DoxyCodeLine{00300\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}},\ dy;}
+\DoxyCodeLine{00301\ \ \ \ \ \mbox{\hyperlink{routines_8cpp_a908b7dffd66e198d10caa96c179e6fc8}{polint\_JC}}(\&lka[0],\ \&Wa[0],\ nint,\ lnk1,\ nint-\/1,\ \&\mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}},\ \&dy);}
+\DoxyCodeLine{00302\ }
+\DoxyCodeLine{00303\ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}};}
+\DoxyCodeLine{00304\ \}}
+\DoxyCodeLine{00305\ }
+\DoxyCodeLine{00306\ \textcolor{comment}{//============================================================================//}}
+\DoxyCodeLine{00307\ \textcolor{comment}{//========================\ interpolation\_slice\ Class\ =========================//}}
+\DoxyCodeLine{00308\ \textcolor{comment}{//============================================================================//}}
+\DoxyCodeLine{00309\ \textcolor{keyword}{template}<\textcolor{keyword}{class}\ T>\ \mbox{\hyperlink{classinterpolation__stack_a744c9d7f239ba9b0190ea0c689c10462}{interpolation\_stack<T>::interpolation\_stack}}(\textcolor{keywordtype}{string}\ foldername)}
+\DoxyCodeLine{00310\ \{}
+\DoxyCodeLine{00311\ \ \ \ \ \textcolor{comment}{//\ Read\ files}}
+\DoxyCodeLine{00312\ \ \ \ \ vector<T*>\ tmp;}
+\DoxyCodeLine{00313\ \ \ \ \ \textcolor{keywordtype}{int}\ counter\ =\ 0;}
+\DoxyCodeLine{00314\ \ \ \ \ \textcolor{keywordflow}{while}\ (\mbox{\hyperlink{routines_8cpp_a2650895ed7ba2e9d1eb3e3bb9dea9c5c}{does\_file\_exist}}(foldername\ +\ \textcolor{stringliteral}{"{}interpolation\_slice\_"{}}\ +\ to\_string(counter)\ +\ \textcolor{stringliteral}{"{}.dat"{}}))}
+\DoxyCodeLine{00315\ \ \ \ \ \{}
+\DoxyCodeLine{00316\ \ \ \ \ \ \ \ \ tmp.push\_back(\ \textcolor{keyword}{new}\ \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafa21f40778b7db9343a6ca75ec2c41ccce}{T}}(foldername\ +\ \textcolor{stringliteral}{"{}interpolation\_slice\_"{}}\ +\ to\_string(counter)\ +\ \textcolor{stringliteral}{"{}.dat"{}}));}
+\DoxyCodeLine{00317\ \ \ \ \ \ \ \ \ counter++;}
+\DoxyCodeLine{00318\ \ \ \ \ \}}
+\DoxyCodeLine{00319\ }
+\DoxyCodeLine{00320\ \ \ \ \ vector<int>\ order(tmp.size());}
+\DoxyCodeLine{00321\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i=0;\ i<(int)order.size();\ i++)}
+\DoxyCodeLine{00322\ \ \ \ \ \ \ \ \ order[i]\ =\ i;}
+\DoxyCodeLine{00323\ \ \ \ \ sort(order.begin(),\ order.end(),\ [tmp](\textcolor{keywordtype}{int}\ x,\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{freq__hierarchy_8hpp_acbef6e8c287831417908fea65f936fafae1f9fdb8b786c63efc4ce44eeacd17f2}{y}})\{\ return\ tmp[x]-\/>z\_min\ <\ tmp[y]-\/>z\_min;\ \}\ );}
+\DoxyCodeLine{00324\ }
+\DoxyCodeLine{00325\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i=0;\ i<(int)order.size();\ i++)}
+\DoxyCodeLine{00326\ \ \ \ \ \ \ \ \ stack.push\_back(tmp[i]);}
+\DoxyCodeLine{00327\ }
+\DoxyCodeLine{00328\ \ \ \ \ tmp.clear();}
+\DoxyCodeLine{00329\ \ \ \ \ order.clear();}
+\DoxyCodeLine{00330\ \}}
+\DoxyCodeLine{00331\ }
+\DoxyCodeLine{00332\ \textcolor{keyword}{template}<\textcolor{keyword}{class}\ T>}
+\DoxyCodeLine{00333\ \mbox{\hyperlink{classinterpolation__stack_a360ada4c291273b66aa19cdaa053ca30}{interpolation\_stack<T>::\string~interpolation\_stack}}()}
+\DoxyCodeLine{00334\ \{}
+\DoxyCodeLine{00335\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{size\_t}\ i=0;\ i<stack.size();\ i++)}
+\DoxyCodeLine{00336\ \ \ \ \ \ \ \ \ \textcolor{keyword}{delete}\ stack[i];}
+\DoxyCodeLine{00337\ }
+\DoxyCodeLine{00338\ \ \ \ \ stack.clear();}
+\DoxyCodeLine{00339\ \}}
+\DoxyCodeLine{00340\ }
+\DoxyCodeLine{00341\ \textcolor{keyword}{template}<\textcolor{keyword}{class}\ T>}
+\DoxyCodeLine{00342\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{classinterpolation__stack_a5e3f9956034bc7f12ccf501b732a9593}{interpolation\_stack<T>::eval}}(\textcolor{keywordtype}{double}\ x\_in,\ \textcolor{keywordtype}{double}\ y\_in,\ \textcolor{keywordtype}{double}\ z\_min,\ \textcolor{keywordtype}{double}\ z\_max)}
+\DoxyCodeLine{00343\ \{}
+\DoxyCodeLine{00344\ \ \ \ \ \textcolor{keywordflow}{if}\ (z\_max\ <=\ z\_min)}
+\DoxyCodeLine{00345\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ 0.0;}
+\DoxyCodeLine{00346\ }
+\DoxyCodeLine{00347\ \ \ \ \ vector<double>\ WT(stack.size());}
+\DoxyCodeLine{00348\ \ \ \ \ vector<double>\ lnz(stack.size());}
+\DoxyCodeLine{00349\ }
+\DoxyCodeLine{00350\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{size\_t}\ i=0;\ i<stack.size();\ i++)}
+\DoxyCodeLine{00351\ \ \ \ \ \{}
+\DoxyCodeLine{00352\ \ \ \ \ \ \ \ \ WT[i]\ =\ stack[i]-\/>eval(x\_in,\ y\_in);}
+\DoxyCodeLine{00353\ \ \ \ \ \ \ \ \ lnz[i]\ =\ log(stack[i]-\/>z\_max);}
+\DoxyCodeLine{00354\ \ \ \ \ \}}
+\DoxyCodeLine{00355\ }
+\DoxyCodeLine{00356\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{size\_t}\ i=1;\ i<stack.size();\ i++)}
+\DoxyCodeLine{00357\ \ \ \ \ \ \ \ \ WT[i]\ +=\ WT[i-\/1];}
+\DoxyCodeLine{00358\ }
+\DoxyCodeLine{00359\ \ \ \ \ \textcolor{comment}{//\ interpolate\ result}}
+\DoxyCodeLine{00360\ \ \ \ \ \textcolor{keywordtype}{long}\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ j\_mem=0;}
+\DoxyCodeLine{00361\ \ \ \ \ \textcolor{keywordtype}{double}\ y\_min,\ dy\_min,\ y\_max,\ dy\_max;}
+\DoxyCodeLine{00362\ \ \ \ \ \textcolor{keywordtype}{int}\ nint=4;}
+\DoxyCodeLine{00363\ }
+\DoxyCodeLine{00364\ \ \ \ \ \mbox{\hyperlink{routines_8cpp_a2a1944337f84087f974e5f92c38d6680}{locate\_JC}}(\&lnz[0],\ lnz.size(),\ log(z\_min),\ \&j\_mem);}
+\DoxyCodeLine{00365\ \ \ \ \ \textcolor{keywordflow}{while}\ (j\_mem>=lnz.size()-\/nint)\ j\_mem-\/-\/;}
+\DoxyCodeLine{00366\ \ \ \ \ \mbox{\hyperlink{routines_8cpp_a908b7dffd66e198d10caa96c179e6fc8}{polint\_JC}}(\&lnz[j\_mem],\ \&WT[j\_mem],\ nint,\ log(z\_min),\ nint-\/1,\ \&y\_min,\ \&dy\_min);}
+\DoxyCodeLine{00367\ }
+\DoxyCodeLine{00368\ \ \ \ \ \mbox{\hyperlink{routines_8cpp_a2a1944337f84087f974e5f92c38d6680}{locate\_JC}}(\&lnz[0],\ lnz.size(),\ log(z\_max),\ \&j\_mem);}
+\DoxyCodeLine{00369\ \ \ \ \ \textcolor{keywordflow}{while}\ (j\_mem>=lnz.size()-\/nint)\ j\_mem-\/-\/;}
+\DoxyCodeLine{00370\ \ \ \ \ \mbox{\hyperlink{routines_8cpp_a908b7dffd66e198d10caa96c179e6fc8}{polint\_JC}}(\&lnz[j\_mem],\ \&WT[j\_mem],\ nint,\ log(z\_max),\ nint-\/1,\ \&y\_max,\ \&dy\_max);}
+\DoxyCodeLine{00371\ }
+\DoxyCodeLine{00372\ \ \ \ \ \textcolor{keywordflow}{return}\ y\_max\ -\/\ y\_min;}
+\DoxyCodeLine{00373\ \}}
+\DoxyCodeLine{00374\ }
+\DoxyCodeLine{00375\ \textcolor{preprocessor}{\#endif}}
+
+\end{DoxyCode}

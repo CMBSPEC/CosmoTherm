@@ -1,0 +1,156 @@
+\doxysection{global\+\_\+variables.\+cpp}
+\hypertarget{global__variables_8cpp_source}{}\label{global__variables_8cpp_source}\index{CosmoTherm\_Plugins/global\_variables.cpp@{CosmoTherm\_Plugins/global\_variables.cpp}}
+\mbox{\hyperlink{global__variables_8cpp}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//\ Info\ for\ 'Greens'\ and\ 'visibility'\ runmodes\ and}}
+\DoxyCodeLine{00003\ \textcolor{comment}{//\ for\ passing\ on\ the\ data\ about\ cosmology\ and\ input\ parameters}}
+\DoxyCodeLine{00004\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00005\ }
+\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{global__variables_8h}{global\_variables.h}}"{}}}
+\DoxyCodeLine{00007\ }
+\DoxyCodeLine{00008\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00009\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{structbatch__info_a060619e3393245a545254dca08bb72df}{batch\_info::check}}()}
+\DoxyCodeLine{00010\ \{}
+\DoxyCodeLine{00011\ \ \ \ \ \textcolor{keywordflow}{if}(\mbox{\hyperlink{structbatch__info_aaca0da894f73c0d54958ec331c8e1a54}{pcallid}}!=\textcolor{stringliteral}{"{}"{}}\ \&\&\ \mbox{\hyperlink{structbatch__info_a2359a43a14fc3697dc28d49f046cc8d9}{pname}}!=\textcolor{stringliteral}{"{}"{}}\ \&\&\ \mbox{\hyperlink{structbatch__info_ad49c22f06751f752e3be8d7662428bdf}{pvals}}.size()==0)}
+\DoxyCodeLine{00012\ \ \ \ \ \{}
+\DoxyCodeLine{00013\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(\mbox{\hyperlink{structbatch__info_a882c8ccf3ddbea0e53683196fa779358}{pmin}}>=\mbox{\hyperlink{structbatch__info_a639dfb264f3c69c17bc0a1a2f51cb624}{pmax}})}
+\DoxyCodeLine{00014\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{routines_8cpp_a598d0be76296db8e0f5d0b778c1f7ba3}{throw\_error}}(\textcolor{stringliteral}{"{}batch\_info::check()"{}},\ \textcolor{stringliteral}{"{}check\ parameter\ pmin\ <\ pmax"{}},\ 1);}
+\DoxyCodeLine{00015\ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00016\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(\mbox{\hyperlink{structbatch__info_a58dcbb763cd172e061d4650a5a0945ce}{logscaling}}\ \&\&\ (\mbox{\hyperlink{structbatch__info_a882c8ccf3ddbea0e53683196fa779358}{pmin}}==0.0\ ||\ \mbox{\hyperlink{structbatch__info_a639dfb264f3c69c17bc0a1a2f51cb624}{pmax}}==0.0)\ )}
+\DoxyCodeLine{00017\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{routines_8cpp_a598d0be76296db8e0f5d0b778c1f7ba3}{throw\_error}}(\textcolor{stringliteral}{"{}batch\_info::check()"{}},\ \textcolor{stringliteral}{"{}pmin\ \&\ pmax\ should\ be\ !=\ 0"{}},\ 1);}
+\DoxyCodeLine{00018\ }
+\DoxyCodeLine{00019\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(\mbox{\hyperlink{structbatch__info_a92a49b8fe1c709c9d3478d48c4dcff04}{np}}<=0)}
+\DoxyCodeLine{00020\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{routines_8cpp_a598d0be76296db8e0f5d0b778c1f7ba3}{throw\_error}}(\textcolor{stringliteral}{"{}batch\_info::check()"{}},\ \textcolor{stringliteral}{"{}np\ >\ 0"{}},\ 1);}
+\DoxyCodeLine{00021\ \ \ \ \ \}}
+\DoxyCodeLine{00022\ \}}
+\DoxyCodeLine{00023\ }
+\DoxyCodeLine{00024\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00025\ \mbox{\hyperlink{struct_greens__info_a534e8bd45cb0fe2ce613e7aa62c36c3b}{Greens\_info::Greens\_info}}()}
+\DoxyCodeLine{00026\ \{}
+\DoxyCodeLine{00027\ \ \ \ \ \mbox{\hyperlink{struct_greens__info_a3819a699f3c10db62093f5a4140dbedb}{nz}}=0;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ 400\ was\ the\ setting\ for\ Greens\ paper}}
+\DoxyCodeLine{00028\ \ \ \ \ \mbox{\hyperlink{struct_greens__info_a3c03982f6252cad7dd08da53c8205bc9}{zup}}\ =5.0e+6;\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ this\ was\ the\ original\ setting;}}
+\DoxyCodeLine{00029\ \ \ \ \ \mbox{\hyperlink{struct_greens__info_a0141c4f5f36b763482db231f40b82436}{zlow}}=1.0e+3;\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ this\ was\ the\ original\ setting;}}
+\DoxyCodeLine{00030\ \ \ \ \ \mbox{\hyperlink{struct_greens__info_ad0feff945e18ddfb8f70fe10bf841563}{zend}}=200.0;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ this\ was\ the\ original\ setting;}}
+\DoxyCodeLine{00031\ \ \ \ \ \mbox{\hyperlink{struct_greens__info_a7fb8e03d6ad90c4cb96406862d5fb2ee}{Drho\_rho}}=1.0e-\/5;}
+\DoxyCodeLine{00032\ \}}
+\DoxyCodeLine{00033\ }
+\DoxyCodeLine{00034\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{struct_greens__info_a2dfe05967935f5b501fef8fc504bea01}{Greens\_info::show}}()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00035\ \textcolor{keyword}{}\{}
+\DoxyCodeLine{00036\ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}\ nz\ =\ "{}}\ <<\ \mbox{\hyperlink{struct_greens__info_a3819a699f3c10db62093f5a4140dbedb}{nz}}\ <<\ endl;}
+\DoxyCodeLine{00037\ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}\ zlow=\ "{}}\ <<\ scientific\ <<\ \mbox{\hyperlink{struct_greens__info_a0141c4f5f36b763482db231f40b82436}{zlow}}}
+\DoxyCodeLine{00038\ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\ zup\ "{}}\ <<\ \mbox{\hyperlink{struct_greens__info_a3c03982f6252cad7dd08da53c8205bc9}{zup}}\ <<\ \textcolor{stringliteral}{"{}\ zend=\ "{}}\ <<\ \mbox{\hyperlink{struct_greens__info_ad0feff945e18ddfb8f70fe10bf841563}{zend}}\ <<\ endl;}
+\DoxyCodeLine{00039\ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}\ Drho\_rho\ =\ "{}}\ <<\ scientific\ <<\ \mbox{\hyperlink{struct_greens__info_a7fb8e03d6ad90c4cb96406862d5fb2ee}{Drho\_rho}}\ <<\ endl;}
+\DoxyCodeLine{00040\ \}}
+\DoxyCodeLine{00041\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00042\ }
+\DoxyCodeLine{00043\ \mbox{\hyperlink{struct_visibility__info_a0067b08776a0a06d89bb27d40c261c20}{Visibility\_info::Visibility\_info}}()\ :\ \mbox{\hyperlink{struct_greens__info}{Greens\_info}}()}
+\DoxyCodeLine{00044\ \{}
+\DoxyCodeLine{00045\ \ \ \ \ \mbox{\hyperlink{struct_visibility__info_a27fdfda8301a31ba50f0d4120feff381}{scenario}}=\textcolor{stringliteral}{"{}delta-\/z"{}};}
+\DoxyCodeLine{00046\ \}}
+\DoxyCodeLine{00047\ }
+\DoxyCodeLine{00048\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{struct_visibility__info_a42456bd6bd86141d45f766db80038ffe}{Visibility\_info::show}}()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00049\ \textcolor{keyword}{}\{}
+\DoxyCodeLine{00050\ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}\ scenario\ =\ "{}}\ <<\ \mbox{\hyperlink{struct_visibility__info_a27fdfda8301a31ba50f0d4120feff381}{scenario}}\ <<\ endl;}
+\DoxyCodeLine{00051\ \ \ \ \ \mbox{\hyperlink{struct_greens__info_a2dfe05967935f5b501fef8fc504bea01}{Greens\_info::show}}();}
+\DoxyCodeLine{00052\ \}}
+\DoxyCodeLine{00053\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00054\ }
+\DoxyCodeLine{00055\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00056\ \mbox{\hyperlink{struct_f_h__info_ab2ada8a9337d63e2e3bbe18bb8b3e529}{FH\_info::FH\_info}}()}
+\DoxyCodeLine{00057\ \{}
+\DoxyCodeLine{00058\ \ \ \ \ \mbox{\hyperlink{struct_f_h__info_a64e3d4e35459f5bdf2a67aafdb143d0c}{ode\_def}}\ =\ \textcolor{stringliteral}{"{}None"{}};}
+\DoxyCodeLine{00059\ \ \ \ \ \mbox{\hyperlink{struct_f_h__info_a497740e41b0442033c7d559e29140e7d}{heating\_mode}}\ =\ \textcolor{stringliteral}{"{}No\ heating"{}};}
+\DoxyCodeLine{00060\ }
+\DoxyCodeLine{00061\ \ \ \ \ \mbox{\hyperlink{struct_f_h__info_aed1ab51d0e593a11804f56ae97e66676}{yn\_max}}\ =\ 0;}
+\DoxyCodeLine{00062\ }
+\DoxyCodeLine{00063\ \ \ \ \ \mbox{\hyperlink{struct_f_h__info_a5e670a55afdc2545d8c774f01ab9adde}{normalize\_Dlnrho}}=0;}
+\DoxyCodeLine{00064\ \ \ \ \ \mbox{\hyperlink{struct_f_h__info_a851777ea7a9790bb5471bf2e3561d616}{Drho\_rho}}\ =\ \mbox{\hyperlink{struct_f_h__info_a1ca58e1ddab50fe16789683f322e28ac}{z\_heat}}\ =\ \mbox{\hyperlink{struct_f_h__info_a8eaea7a0d93f13285e1567a761f1cb7f}{relative\_width\_heat}}\ =\ 0.0;}
+\DoxyCodeLine{00065\ }
+\DoxyCodeLine{00066\ \ \ \ \ \mbox{\hyperlink{struct_f_h__info_ae5024a500e050528a6e681f80a54febf}{fdm}}\ =\ 0.0;\ \mbox{\hyperlink{struct_f_h__info_ad93b8309c4bddc6260ecff9f4242c601}{Gamma\_X}}=1.0;}
+\DoxyCodeLine{00067\ }
+\DoxyCodeLine{00068\ \ \ \ \ \mbox{\hyperlink{struct_f_h__info_ab72b2c2fe80e853b2ee0df949086f0ca}{ell\_max\_neutrino}}\ =\ \mbox{\hyperlink{struct_f_h__info_adbc00fd2bb44c3745e5d4d23e83eb1a5}{ell\_max\_theta}}\ =\ \mbox{\hyperlink{struct_f_h__info_a9305d3f7045d974ae31f27df0c6ed652}{ell\_max\_mu}}\ =\ \mbox{\hyperlink{struct_f_h__info_ade2961dcf81646745dfe2cc6c2db603d}{ell\_max\_yn}}\ =\ 4;}
+\DoxyCodeLine{00069\ }
+\DoxyCodeLine{00070\ \ \ \ \ \mbox{\hyperlink{struct_f_h__info_a3fc0eb4f44923ccabe135a98093e7b3a}{ksing}}\ =\ \mbox{\hyperlink{struct_f_h__info_af1c687f19c0ffd3cd6b7b70f0830e76d}{kmin}}\ =\ \mbox{\hyperlink{struct_f_h__info_a4134041b5e50beec1368cf60cbfd6fdf}{kmax}}\ =\ 0.0;}
+\DoxyCodeLine{00071\ \ \ \ \ \mbox{\hyperlink{struct_f_h__info_a6ecf1586e09b3a81d6939594c135157f}{zs}}\ =\ \mbox{\hyperlink{struct_f_h__info_a470fa9dcb8822d9188c377ad204cb072}{ze}}\ =\ 0.0;}
+\DoxyCodeLine{00072\ \ \ \ \ \mbox{\hyperlink{struct_f_h__info_a75291b4e7d91afe253e7d5b1aede4dc5}{kpts}}\ =\ \mbox{\hyperlink{struct_f_h__info_a76578ea407e9535654bba807a6474327}{zpts}}\ =\ 0;}
+\DoxyCodeLine{00073\ }
+\DoxyCodeLine{00074\ \ \ \ \ \mbox{\hyperlink{struct_f_h__info_abdf33b4242a3ae7e32d7bf6d1073408b}{screen\_print}}\ =\ \mbox{\hyperlink{struct_f_h__info_ab94ae6fcc4c1fe94017eeb193bd09e59}{state\_file}}\ =\ \mbox{\hyperlink{struct_f_h__info_a096f1d5df54a9665e07422117f31cecd}{spectrum\_file}}\ =\ 0;}
+\DoxyCodeLine{00075\ \}}
+\DoxyCodeLine{00076\ }
+\DoxyCodeLine{00077\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{struct_f_h__info_aa2999c2322a628afa4d5cf3522cf281a}{FH\_info::show}}()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00078\ \textcolor{keyword}{}\{}
+\DoxyCodeLine{00079\ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}\ ODE:\ "{}}\ <<\ \mbox{\hyperlink{struct_f_h__info_a64e3d4e35459f5bdf2a67aafdb143d0c}{ode\_def}}\ <<\ endl}
+\DoxyCodeLine{00080\ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\ yn\_max:\ "{}}\ <<\ \mbox{\hyperlink{struct_f_h__info_aed1ab51d0e593a11804f56ae97e66676}{yn\_max}}\ <<\ endl}
+\DoxyCodeLine{00081\ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\ Heating:\ "{}}\ <<\ \mbox{\hyperlink{struct_f_h__info_a497740e41b0442033c7d559e29140e7d}{heating\_mode}}\ <<\ endl;}
+\DoxyCodeLine{00082\ }
+\DoxyCodeLine{00083\ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}\ normalize\_Dlnrho\ \ :\ "{}}\ <<\ \mbox{\hyperlink{struct_f_h__info_a5e670a55afdc2545d8c774f01ab9adde}{normalize\_Dlnrho}}\ <<\ endl;}
+\DoxyCodeLine{00084\ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}\ perturbed\ heating\ :\ "{}}\ <<\ \mbox{\hyperlink{struct_f_h__info_aa697b4d537fc51dca7d42f9a1555eede}{perturbed\_heating}}\ <<\ endl;}
+\DoxyCodeLine{00085\ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}\ perturbed\ therm\ em:\ "{}}\ <<\ \mbox{\hyperlink{struct_f_h__info_a236915ef1aab5d88b6313621f72de572}{perturbed\_therm\_em}}\ <<\ endl;}
+\DoxyCodeLine{00086\ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}\ perturbed\ therm\ sc:\ "{}}\ <<\ \mbox{\hyperlink{struct_f_h__info_a2e5bf89e11d1927eaa8dd30d315563d4}{perturbed\_therm\_sc}}\ <<\ endl;}
+\DoxyCodeLine{00087\ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}\ Potential\ driving\ :\ "{}}\ <<\ \mbox{\hyperlink{struct_f_h__info_a169c27f42849fe9c3c77e4ce2d1408eb}{Potential\_driving}}\ <<\ endl;}
+\DoxyCodeLine{00088\ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}\ Doppler\ driving\ \ \ :\ "{}}\ <<\ \mbox{\hyperlink{struct_f_h__info_afe842e262a2a5284c8da924207815783}{Doppler\_driving}}\ <<\ endl;}
+\DoxyCodeLine{00089\ }
+\DoxyCodeLine{00090\ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}\ Drho\_rho:\ "{}}\ <<\ \mbox{\hyperlink{struct_f_h__info_a851777ea7a9790bb5471bf2e3561d616}{Drho\_rho}}\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)t"{}}}
+\DoxyCodeLine{00091\ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}z\_heat:\ "{}}\ <<\ \mbox{\hyperlink{struct_f_h__info_a1ca58e1ddab50fe16789683f322e28ac}{z\_heat}}\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)t"{}}}
+\DoxyCodeLine{00092\ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}relative\_width\_heat:\ "{}}\ <<\ \mbox{\hyperlink{struct_f_h__info_a8eaea7a0d93f13285e1567a761f1cb7f}{relative\_width\_heat}}\ <<\ endl;}
+\DoxyCodeLine{00093\ }
+\DoxyCodeLine{00094\ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}\ fdm:\ "{}}\ <<\ \mbox{\hyperlink{struct_f_h__info_ae5024a500e050528a6e681f80a54febf}{fdm}}\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)t"{}}}
+\DoxyCodeLine{00095\ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}Gamma\_X:\ "{}}\ <<\ \mbox{\hyperlink{struct_f_h__info_ad93b8309c4bddc6260ecff9f4242c601}{Gamma\_X}}\ <<\ endl;}
+\DoxyCodeLine{00096\ }
+\DoxyCodeLine{00097\ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}\ ell\_max\_neutrino:\ "{}}\ <<\ \mbox{\hyperlink{struct_f_h__info_ab72b2c2fe80e853b2ee0df949086f0ca}{ell\_max\_neutrino}}\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)t"{}}}
+\DoxyCodeLine{00098\ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}ell\_max\_yn:\ "{}}\ <<\ \mbox{\hyperlink{struct_f_h__info_ade2961dcf81646745dfe2cc6c2db603d}{ell\_max\_yn}}\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)t"{}}}
+\DoxyCodeLine{00099\ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}ell\_max\_mu:\ "{}}\ <<\ \mbox{\hyperlink{struct_f_h__info_a9305d3f7045d974ae31f27df0c6ed652}{ell\_max\_mu}}\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)t"{}}}
+\DoxyCodeLine{00100\ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}ell\_max\_theta:\ "{}}\ <<\ \mbox{\hyperlink{struct_f_h__info_adbc00fd2bb44c3745e5d4d23e83eb1a5}{ell\_max\_theta}}\ <<\ endl;}
+\DoxyCodeLine{00101\ }
+\DoxyCodeLine{00102\ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}\ ksing:\ "{}}\ <<\ \mbox{\hyperlink{struct_f_h__info_a3fc0eb4f44923ccabe135a98093e7b3a}{ksing}}\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)t"{}}}
+\DoxyCodeLine{00103\ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}kmin:\ "{}}\ <<\ \mbox{\hyperlink{struct_f_h__info_af1c687f19c0ffd3cd6b7b70f0830e76d}{kmin}}\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)t"{}}}
+\DoxyCodeLine{00104\ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}kmax:\ "{}}\ <<\ \mbox{\hyperlink{struct_f_h__info_a4134041b5e50beec1368cf60cbfd6fdf}{kmax}}\ <<\ endl;}
+\DoxyCodeLine{00105\ }
+\DoxyCodeLine{00106\ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}\ zs:\ "{}}\ <<\ \mbox{\hyperlink{struct_f_h__info_a6ecf1586e09b3a81d6939594c135157f}{zs}}\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)t"{}}}
+\DoxyCodeLine{00107\ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}ze:\ "{}}\ <<\ \mbox{\hyperlink{struct_f_h__info_a470fa9dcb8822d9188c377ad204cb072}{ze}}\ <<\ endl;}
+\DoxyCodeLine{00108\ }
+\DoxyCodeLine{00109\ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}\ kpts:\ "{}}\ <<\ \mbox{\hyperlink{struct_f_h__info_a75291b4e7d91afe253e7d5b1aede4dc5}{kpts}}\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)t"{}}}
+\DoxyCodeLine{00110\ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}zpts:\ "{}}\ <<\ \mbox{\hyperlink{struct_f_h__info_a76578ea407e9535654bba807a6474327}{zpts}}\ <<\ endl;}
+\DoxyCodeLine{00111\ }
+\DoxyCodeLine{00112\ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}\ screen\_print:\ "{}}\ <<\ \mbox{\hyperlink{struct_f_h__info_abdf33b4242a3ae7e32d7bf6d1073408b}{screen\_print}}\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)t"{}}}
+\DoxyCodeLine{00113\ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}state\_file:\ "{}}\ <<\ \mbox{\hyperlink{struct_f_h__info_ab94ae6fcc4c1fe94017eeb193bd09e59}{state\_file}}\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)t"{}}}
+\DoxyCodeLine{00114\ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}spectrum\_file:\ "{}}\ <<\ \mbox{\hyperlink{struct_f_h__info_a096f1d5df54a9665e07422117f31cecd}{spectrum\_file}}\ <<\ endl;}
+\DoxyCodeLine{00115\ \}}
+\DoxyCodeLine{00116\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00117\ }
+\DoxyCodeLine{00118\ }
+\DoxyCodeLine{00119\ \mbox{\hyperlink{struct_parameters__from__initfile_a3f66be79e39617e9c80901335977190c}{Parameters\_from\_initfile::Parameters\_from\_initfile}}()}
+\DoxyCodeLine{00120\ \{}
+\DoxyCodeLine{00121\ \ \ \ \ \mbox{\hyperlink{struct_parameters__from__initfile_af21d6e1ddda0012053137e7856fd5972}{runmode}}=\textcolor{stringliteral}{"{}default"{}};}
+\DoxyCodeLine{00122\ \ \ \ \ \mbox{\hyperlink{struct_parameters__from__initfile_af98d60d7b579500cbc44953b92114079}{path}}=\textcolor{stringliteral}{"{}./outputs/"{}};\ \mbox{\hyperlink{struct_parameters__from__initfile_aa00482fea4dbe775cbab24946f7db3cc}{addname}}=\textcolor{stringliteral}{"{}.dat"{}};}
+\DoxyCodeLine{00123\ \ \ \ \ \mbox{\hyperlink{struct_parameters__from__initfile_a66edcc88067d114809c3569356bc0dfa}{parameter\_file}}=\textcolor{stringliteral}{"{}"{}};}
+\DoxyCodeLine{00124\ \ \ \ \ \mbox{\hyperlink{struct_parameters__from__initfile_ada37af6811247b72c916ef0c2e6bd40c}{verbosity}}=0;}
+\DoxyCodeLine{00125\ \ \ \ \ }
+\DoxyCodeLine{00126\ \ \ \ \ }
+\DoxyCodeLine{00127\ \}}
+\DoxyCodeLine{00128\ }
+\DoxyCodeLine{00129\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{struct_parameters__from__initfile_a25fb99f1cd57e6a80d909ad070beed44}{Parameters\_from\_initfile::show}}()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00130\ \textcolor{keyword}{}\{}
+\DoxyCodeLine{00131\ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}\ Parameters\_from\_initfile:\ "{}}\ <<\ endl;}
+\DoxyCodeLine{00132\ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}\ runmode=\ "{}}\ <<\ \mbox{\hyperlink{struct_parameters__from__initfile_af21d6e1ddda0012053137e7856fd5972}{runmode}}\ <<\ endl;}
+\DoxyCodeLine{00133\ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}\ path=\ "{}}\ <<\ \mbox{\hyperlink{struct_parameters__from__initfile_af98d60d7b579500cbc44953b92114079}{path}}\ <<\ \textcolor{stringliteral}{"{}\ addname=\ "{}}\ <<\ \mbox{\hyperlink{struct_parameters__from__initfile_aa00482fea4dbe775cbab24946f7db3cc}{addname}}\ <<\ endl;}
+\DoxyCodeLine{00134\ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}\ parameter\_file=\ "{}}\ <<\ \mbox{\hyperlink{struct_parameters__from__initfile_a66edcc88067d114809c3569356bc0dfa}{parameter\_file}}\ <<\ endl;}
+\DoxyCodeLine{00135\ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}\ verbosity=\ "{}}\ <<\ \mbox{\hyperlink{struct_parameters__from__initfile_ada37af6811247b72c916ef0c2e6bd40c}{verbosity}}\ <<\ endl;}
+\DoxyCodeLine{00136\ }
+\DoxyCodeLine{00137\ \ \ \ \ \textcolor{keywordflow}{if}(\mbox{\hyperlink{struct_parameters__from__initfile_af21d6e1ddda0012053137e7856fd5972}{runmode}}==\textcolor{stringliteral}{"{}Greens"{}})}
+\DoxyCodeLine{00138\ \ \ \ \ \{}
+\DoxyCodeLine{00139\ \ \ \ \ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}\ Greens\ function\ setup:\ "{}}\ <<\ endl;}
+\DoxyCodeLine{00140\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_parameters__from__initfile_a6eef6ef383a3cdda745738a00b8ed467}{Greens}}.\mbox{\hyperlink{struct_greens__info_a2dfe05967935f5b501fef8fc504bea01}{show}}();}
+\DoxyCodeLine{00141\ \ \ \ \ \}}
+\DoxyCodeLine{00142\ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}(\mbox{\hyperlink{struct_parameters__from__initfile_af21d6e1ddda0012053137e7856fd5972}{runmode}}==\textcolor{stringliteral}{"{}visibility"{}})}
+\DoxyCodeLine{00143\ \ \ \ \ \{}
+\DoxyCodeLine{00144\ \ \ \ \ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}\ Visibility\ setup:\ "{}}\ <<\ endl;}
+\DoxyCodeLine{00145\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{struct_parameters__from__initfile_a32a07faadf96f7a40dcfd885731810e0}{Vis}}.\mbox{\hyperlink{struct_visibility__info_a42456bd6bd86141d45f766db80038ffe}{show}}();}
+\DoxyCodeLine{00146\ \ \ \ \ \}}
+\DoxyCodeLine{00147\ \}}
+\DoxyCodeLine{00148\ }
+\DoxyCodeLine{00149\ \textcolor{comment}{//==================================================================================================}}
+\DoxyCodeLine{00150\ \textcolor{comment}{//==================================================================================================}}
+
+\end{DoxyCode}

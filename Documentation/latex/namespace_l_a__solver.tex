@@ -1,0 +1,128 @@
+\doxysection{LA\+\_\+solver Namespace Reference}
+\hypertarget{namespace_l_a__solver}{}\label{namespace_l_a__solver}\index{LA\_solver@{LA\_solver}}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \mbox{\hyperlink{namespace_l_a__solver_a6f799f6ed88c8f124cdf809f539bdbd4}{set\+\_\+verbosity}} (int verb)
+\item 
+void \mbox{\hyperlink{namespace_l_a__solver_add65a4c849d2272e750f9d86544140c4}{wait\+\_\+f\+\_\+r}} (string mess)
+\item 
+void \mbox{\hyperlink{namespace_l_a__solver_ae4de760a53f39b3909cdfe82807bdebd}{wait\+\_\+f\+\_\+r}} ()
+\item 
+bool \mbox{\hyperlink{namespace_l_a__solver_a7f79b54cc49fd42a4cc35c81cf0b34ab}{isnan\+\_\+loc}} (double a)
+\item 
+double \mbox{\hyperlink{namespace_l_a__solver_ac4cfc559950737b2f69a528e70409827}{dot}} (const vector$<$ double $>$ \&a, const vector$<$ double $>$ \&b)
+\item 
+double \mbox{\hyperlink{namespace_l_a__solver_a1bd345dacb45a60e7d7c2307dd044051}{norm}} (const vector$<$ double $>$ \&a)
+\item 
+void \mbox{\hyperlink{namespace_l_a__solver_a6063cdf47580d1e215e262cb770dab38}{A\+\_\+times\+\_\+b\+\_\+is\+\_\+c}} (const \mbox{\hyperlink{struct_sparse___matrix}{Sparse\+\_\+\+Matrix}} \&Jac, const vector$<$ double $>$ \&b, vector$<$ double $>$ \&c)
+\item 
+void \mbox{\hyperlink{namespace_l_a__solver_a743622878a7abaab243e481582db4630}{Get\+\_\+inverse\+\_\+diags}} (int dim, const \mbox{\hyperlink{struct_sparse___matrix}{Sparse\+\_\+\+Matrix}} \&Jac, vector$<$ double $>$ \&d)
+\item 
+void \mbox{\hyperlink{namespace_l_a__solver_a7da116291aae6256a7b75c651091fc3d}{show\+\_\+col\+\_\+entries}} (int cl, const \mbox{\hyperlink{struct_sparse___matrix}{Sparse\+\_\+\+Matrix}} \&Jac, const vector$<$ double $>$ \&b)
+\item 
+double \mbox{\hyperlink{namespace_l_a__solver_a90852170eb8691c5c4ee8467af82a9ed}{Get\+\_\+element}} (int c, int r, const \mbox{\hyperlink{struct_sparse___matrix}{Sparse\+\_\+\+Matrix}} \&Jac)
+\item 
+void \mbox{\hyperlink{namespace_l_a__solver_a757008bab0747c00f93a477f2ff40e4e}{show\+\_\+whole\+\_\+matrix}} (const \mbox{\hyperlink{struct_sparse___matrix}{Sparse\+\_\+\+Matrix}} \&Jac, const vector$<$ double $>$ \&b)
+\item 
+int \mbox{\hyperlink{namespace_l_a__solver_a11ca080ecbd83378a46e8fcfd97f85ca}{Bi\+CGSTAB\+\_\+\+JC}} (const \mbox{\hyperlink{struct_sparse___matrix}{Sparse\+\_\+\+Matrix}} \&Jac, const vector$<$ double $>$ \&b, vector$<$ double $>$ \&x, int \&max\+\_\+iter, double \&tol)
+\item 
+int \mbox{\hyperlink{namespace_l_a__solver_a3c659dff590c2266e348eb1cda91238f}{Bi\+CGSTAB\+\_\+\+JC\+\_\+\+II}} (const \mbox{\hyperlink{struct_sparse___matrix}{Sparse\+\_\+\+Matrix}} \&Jac, const vector$<$ double $>$ \&b, vector$<$ double $>$ \&x, int \&max\+\_\+iter, double \&tol)
+\item 
+int \mbox{\hyperlink{namespace_l_a__solver_a58c1d20acc8cde2d6874d1c4091a9047}{Solver\+\_\+\+Solve\+\_\+\+LA\+\_\+system\+\_\+\+GSL}} (const \mbox{\hyperlink{struct_sparse___matrix}{Sparse\+\_\+\+Matrix}} \&M, const vector$<$ double $>$ \&bi, vector$<$ double $>$ \&x, double tol, int verbose=0)
+\item 
+int \mbox{\hyperlink{namespace_l_a__solver_a87fbefc98c21b9b4c010c2b524a96d3f}{Solver\+\_\+\+Solve\+\_\+\+LA\+\_\+system\+\_\+\+BCG}} (const \mbox{\hyperlink{struct_sparse___matrix}{Sparse\+\_\+\+Matrix}} \&Jac, const vector$<$ double $>$ \&b, vector$<$ double $>$ \&x, double tol, int verbose=0)
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{namespace_l_a__solver_a6063cdf47580d1e215e262cb770dab38}\label{namespace_l_a__solver_a6063cdf47580d1e215e262cb770dab38} 
+\index{LA\_solver@{LA\_solver}!A\_times\_b\_is\_c@{A\_times\_b\_is\_c}}
+\index{A\_times\_b\_is\_c@{A\_times\_b\_is\_c}!LA\_solver@{LA\_solver}}
+\doxysubsubsection{\texorpdfstring{A\_times\_b\_is\_c()}{A\_times\_b\_is\_c()}}
+{\footnotesize\ttfamily void LA\+\_\+solver\+::\+A\+\_\+times\+\_\+b\+\_\+is\+\_\+c (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{struct_sparse___matrix}{Sparse\+\_\+\+Matrix}} \&}]{Jac,  }\item[{const vector$<$ double $>$ \&}]{b,  }\item[{vector$<$ double $>$ \&}]{c }\end{DoxyParamCaption})}
+
+\Hypertarget{namespace_l_a__solver_a11ca080ecbd83378a46e8fcfd97f85ca}\label{namespace_l_a__solver_a11ca080ecbd83378a46e8fcfd97f85ca} 
+\index{LA\_solver@{LA\_solver}!BiCGSTAB\_JC@{BiCGSTAB\_JC}}
+\index{BiCGSTAB\_JC@{BiCGSTAB\_JC}!LA\_solver@{LA\_solver}}
+\doxysubsubsection{\texorpdfstring{BiCGSTAB\_JC()}{BiCGSTAB\_JC()}}
+{\footnotesize\ttfamily int LA\+\_\+solver\+::\+Bi\+CGSTAB\+\_\+\+JC (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{struct_sparse___matrix}{Sparse\+\_\+\+Matrix}} \&}]{Jac,  }\item[{const vector$<$ double $>$ \&}]{b,  }\item[{vector$<$ double $>$ \&}]{x,  }\item[{int \&}]{max\+\_\+iter,  }\item[{double \&}]{tol }\end{DoxyParamCaption})}
+
+\Hypertarget{namespace_l_a__solver_a3c659dff590c2266e348eb1cda91238f}\label{namespace_l_a__solver_a3c659dff590c2266e348eb1cda91238f} 
+\index{LA\_solver@{LA\_solver}!BiCGSTAB\_JC\_II@{BiCGSTAB\_JC\_II}}
+\index{BiCGSTAB\_JC\_II@{BiCGSTAB\_JC\_II}!LA\_solver@{LA\_solver}}
+\doxysubsubsection{\texorpdfstring{BiCGSTAB\_JC\_II()}{BiCGSTAB\_JC\_II()}}
+{\footnotesize\ttfamily int LA\+\_\+solver\+::\+Bi\+CGSTAB\+\_\+\+JC\+\_\+\+II (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{struct_sparse___matrix}{Sparse\+\_\+\+Matrix}} \&}]{Jac,  }\item[{const vector$<$ double $>$ \&}]{b,  }\item[{vector$<$ double $>$ \&}]{x,  }\item[{int \&}]{max\+\_\+iter,  }\item[{double \&}]{tol }\end{DoxyParamCaption})}
+
+\Hypertarget{namespace_l_a__solver_ac4cfc559950737b2f69a528e70409827}\label{namespace_l_a__solver_ac4cfc559950737b2f69a528e70409827} 
+\index{LA\_solver@{LA\_solver}!dot@{dot}}
+\index{dot@{dot}!LA\_solver@{LA\_solver}}
+\doxysubsubsection{\texorpdfstring{dot()}{dot()}}
+{\footnotesize\ttfamily double LA\+\_\+solver\+::dot (\begin{DoxyParamCaption}\item[{const vector$<$ double $>$ \&}]{a,  }\item[{const vector$<$ double $>$ \&}]{b }\end{DoxyParamCaption})}
+
+\Hypertarget{namespace_l_a__solver_a90852170eb8691c5c4ee8467af82a9ed}\label{namespace_l_a__solver_a90852170eb8691c5c4ee8467af82a9ed} 
+\index{LA\_solver@{LA\_solver}!Get\_element@{Get\_element}}
+\index{Get\_element@{Get\_element}!LA\_solver@{LA\_solver}}
+\doxysubsubsection{\texorpdfstring{Get\_element()}{Get\_element()}}
+{\footnotesize\ttfamily double LA\+\_\+solver\+::\+Get\+\_\+element (\begin{DoxyParamCaption}\item[{int}]{c,  }\item[{int}]{r,  }\item[{const \mbox{\hyperlink{struct_sparse___matrix}{Sparse\+\_\+\+Matrix}} \&}]{Jac }\end{DoxyParamCaption})}
+
+\Hypertarget{namespace_l_a__solver_a743622878a7abaab243e481582db4630}\label{namespace_l_a__solver_a743622878a7abaab243e481582db4630} 
+\index{LA\_solver@{LA\_solver}!Get\_inverse\_diags@{Get\_inverse\_diags}}
+\index{Get\_inverse\_diags@{Get\_inverse\_diags}!LA\_solver@{LA\_solver}}
+\doxysubsubsection{\texorpdfstring{Get\_inverse\_diags()}{Get\_inverse\_diags()}}
+{\footnotesize\ttfamily void LA\+\_\+solver\+::\+Get\+\_\+inverse\+\_\+diags (\begin{DoxyParamCaption}\item[{int}]{dim,  }\item[{const \mbox{\hyperlink{struct_sparse___matrix}{Sparse\+\_\+\+Matrix}} \&}]{Jac,  }\item[{vector$<$ double $>$ \&}]{d }\end{DoxyParamCaption})}
+
+\Hypertarget{namespace_l_a__solver_a7f79b54cc49fd42a4cc35c81cf0b34ab}\label{namespace_l_a__solver_a7f79b54cc49fd42a4cc35c81cf0b34ab} 
+\index{LA\_solver@{LA\_solver}!isnan\_loc@{isnan\_loc}}
+\index{isnan\_loc@{isnan\_loc}!LA\_solver@{LA\_solver}}
+\doxysubsubsection{\texorpdfstring{isnan\_loc()}{isnan\_loc()}}
+{\footnotesize\ttfamily bool LA\+\_\+solver\+::isnan\+\_\+loc (\begin{DoxyParamCaption}\item[{double}]{a }\end{DoxyParamCaption})}
+
+\Hypertarget{namespace_l_a__solver_a1bd345dacb45a60e7d7c2307dd044051}\label{namespace_l_a__solver_a1bd345dacb45a60e7d7c2307dd044051} 
+\index{LA\_solver@{LA\_solver}!norm@{norm}}
+\index{norm@{norm}!LA\_solver@{LA\_solver}}
+\doxysubsubsection{\texorpdfstring{norm()}{norm()}}
+{\footnotesize\ttfamily double LA\+\_\+solver\+::norm (\begin{DoxyParamCaption}\item[{const vector$<$ double $>$ \&}]{a }\end{DoxyParamCaption})}
+
+\Hypertarget{namespace_l_a__solver_a6f799f6ed88c8f124cdf809f539bdbd4}\label{namespace_l_a__solver_a6f799f6ed88c8f124cdf809f539bdbd4} 
+\index{LA\_solver@{LA\_solver}!set\_verbosity@{set\_verbosity}}
+\index{set\_verbosity@{set\_verbosity}!LA\_solver@{LA\_solver}}
+\doxysubsubsection{\texorpdfstring{set\_verbosity()}{set\_verbosity()}}
+{\footnotesize\ttfamily void LA\+\_\+solver\+::set\+\_\+verbosity (\begin{DoxyParamCaption}\item[{int}]{verb }\end{DoxyParamCaption})}
+
+\Hypertarget{namespace_l_a__solver_a7da116291aae6256a7b75c651091fc3d}\label{namespace_l_a__solver_a7da116291aae6256a7b75c651091fc3d} 
+\index{LA\_solver@{LA\_solver}!show\_col\_entries@{show\_col\_entries}}
+\index{show\_col\_entries@{show\_col\_entries}!LA\_solver@{LA\_solver}}
+\doxysubsubsection{\texorpdfstring{show\_col\_entries()}{show\_col\_entries()}}
+{\footnotesize\ttfamily void LA\+\_\+solver\+::show\+\_\+col\+\_\+entries (\begin{DoxyParamCaption}\item[{int}]{cl,  }\item[{const \mbox{\hyperlink{struct_sparse___matrix}{Sparse\+\_\+\+Matrix}} \&}]{Jac,  }\item[{const vector$<$ double $>$ \&}]{b }\end{DoxyParamCaption})}
+
+\Hypertarget{namespace_l_a__solver_a757008bab0747c00f93a477f2ff40e4e}\label{namespace_l_a__solver_a757008bab0747c00f93a477f2ff40e4e} 
+\index{LA\_solver@{LA\_solver}!show\_whole\_matrix@{show\_whole\_matrix}}
+\index{show\_whole\_matrix@{show\_whole\_matrix}!LA\_solver@{LA\_solver}}
+\doxysubsubsection{\texorpdfstring{show\_whole\_matrix()}{show\_whole\_matrix()}}
+{\footnotesize\ttfamily void LA\+\_\+solver\+::show\+\_\+whole\+\_\+matrix (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{struct_sparse___matrix}{Sparse\+\_\+\+Matrix}} \&}]{Jac,  }\item[{const vector$<$ double $>$ \&}]{b }\end{DoxyParamCaption})}
+
+\Hypertarget{namespace_l_a__solver_a87fbefc98c21b9b4c010c2b524a96d3f}\label{namespace_l_a__solver_a87fbefc98c21b9b4c010c2b524a96d3f} 
+\index{LA\_solver@{LA\_solver}!Solver\_Solve\_LA\_system\_BCG@{Solver\_Solve\_LA\_system\_BCG}}
+\index{Solver\_Solve\_LA\_system\_BCG@{Solver\_Solve\_LA\_system\_BCG}!LA\_solver@{LA\_solver}}
+\doxysubsubsection{\texorpdfstring{Solver\_Solve\_LA\_system\_BCG()}{Solver\_Solve\_LA\_system\_BCG()}}
+{\footnotesize\ttfamily int LA\+\_\+solver\+::\+Solver\+\_\+\+Solve\+\_\+\+LA\+\_\+system\+\_\+\+BCG (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{struct_sparse___matrix}{Sparse\+\_\+\+Matrix}} \&}]{Jac,  }\item[{const vector$<$ double $>$ \&}]{b,  }\item[{vector$<$ double $>$ \&}]{x,  }\item[{double}]{tol,  }\item[{int}]{verbose = {\ttfamily 0} }\end{DoxyParamCaption})}
+
+\Hypertarget{namespace_l_a__solver_a58c1d20acc8cde2d6874d1c4091a9047}\label{namespace_l_a__solver_a58c1d20acc8cde2d6874d1c4091a9047} 
+\index{LA\_solver@{LA\_solver}!Solver\_Solve\_LA\_system\_GSL@{Solver\_Solve\_LA\_system\_GSL}}
+\index{Solver\_Solve\_LA\_system\_GSL@{Solver\_Solve\_LA\_system\_GSL}!LA\_solver@{LA\_solver}}
+\doxysubsubsection{\texorpdfstring{Solver\_Solve\_LA\_system\_GSL()}{Solver\_Solve\_LA\_system\_GSL()}}
+{\footnotesize\ttfamily int LA\+\_\+solver\+::\+Solver\+\_\+\+Solve\+\_\+\+LA\+\_\+system\+\_\+\+GSL (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{struct_sparse___matrix}{Sparse\+\_\+\+Matrix}} \&}]{M,  }\item[{const vector$<$ double $>$ \&}]{bi,  }\item[{vector$<$ double $>$ \&}]{x,  }\item[{double}]{tol,  }\item[{int}]{verbose = {\ttfamily 0} }\end{DoxyParamCaption})}
+
+\Hypertarget{namespace_l_a__solver_ae4de760a53f39b3909cdfe82807bdebd}\label{namespace_l_a__solver_ae4de760a53f39b3909cdfe82807bdebd} 
+\index{LA\_solver@{LA\_solver}!wait\_f\_r@{wait\_f\_r}}
+\index{wait\_f\_r@{wait\_f\_r}!LA\_solver@{LA\_solver}}
+\doxysubsubsection{\texorpdfstring{wait\_f\_r()}{wait\_f\_r()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily void LA\+\_\+solver\+::wait\+\_\+f\+\_\+r (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+\Hypertarget{namespace_l_a__solver_add65a4c849d2272e750f9d86544140c4}\label{namespace_l_a__solver_add65a4c849d2272e750f9d86544140c4} 
+\index{LA\_solver@{LA\_solver}!wait\_f\_r@{wait\_f\_r}}
+\index{wait\_f\_r@{wait\_f\_r}!LA\_solver@{LA\_solver}}
+\doxysubsubsection{\texorpdfstring{wait\_f\_r()}{wait\_f\_r()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily void LA\+\_\+solver\+::wait\+\_\+f\+\_\+r (\begin{DoxyParamCaption}\item[{string}]{mess }\end{DoxyParamCaption})}
+
