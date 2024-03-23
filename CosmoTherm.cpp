@@ -117,16 +117,6 @@ Results_Data run_CosmoTherm_default(const Parameters_from_initfile &pars, Cosmos
 
     if(heating_mode<=9)
     {
-        //TODO: possibly make dependent on parameter file [JC, 22.03.2024]
-        SPDE_pars.RP.No_careful_initial_part();  // Do not run extra finely at the beginning
-        //SPDE_pars.RP.Do_careful_initial_part();  // Do extra finely at the beginning
-
-        SPDE_pars.RP.No_temperature_shift();
-        //SPDE_pars.RP.Do_temperature_shift();
-
-        SPDE_pars.RP.Do_overshooting();
-        //SPDE_pars.RP.No_overshooting();
-
         //===========================================================================
         // CosmoTherm call
         //===========================================================================

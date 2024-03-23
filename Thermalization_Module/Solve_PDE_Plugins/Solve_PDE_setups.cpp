@@ -44,12 +44,12 @@ int compare_PDE_kernel(vector<All_Runtime_Data> &ARD,
                        bool shifted=0)
 {
     vector<Comparisons> choices(2);
-    //choices[0].mode="PDE"; choices[0].nx_fac=8.0;
-    choices[1].mode="PDE-non-linear"; choices[1].nx_fac=8.0;
-//    choices[1].mode="exact"; choices[1].nx_fac=1.0;
+    choices[0].mode="PDE"; choices[0].nx_fac=8.0;
+    //choices[1].mode="PDE-non-linear"; choices[1].nx_fac=8.0;
+    //choices[1].mode="exact"; choices[1].nx_fac=1.0;
     //choices[2].mode="PDE"; choices[2].nx_fac=8.0;
     //choices[1].mode="SS_C"; choices[1].nx_fac=1.0;
-    choices[0].mode="exact-Msc"; choices[0].nx_fac=1.0;
+    choices[1].mode="exact-Msc"; choices[0].nx_fac=1.0;
 
 //    choices[0].mode="exact"; choices[0].nx_fac=1.0;
 //    choices[1].mode="exact-Msc"; choices[1].nx_fac=1.0;
