@@ -707,24 +707,24 @@ void convert_entries(const struct file_content &pfc,
     //---------------------------------------------------------------------------------------------
     // atomic transition physics
     //---------------------------------------------------------------------------------------------
-    parser_read(pfc, "include Atomic emission terms", ival, found, show_params);
+    parser_read(pfc, "atomic trans: include Atomic emission terms", ival, found, show_params);
     if(found) inp.SPDE_pars.def_PDE_vars.include_Atomic_Source_term=ival;
 
     if(inp.SPDE_pars.def_PDE_vars.include_Atomic_Source_term)
     {
-        parser_read(pfc, "Atomic frequency points", ival, found, show_params);
+        parser_read(pfc, "atomic trans: Atomic frequency points", ival, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.nptsx=ival;
 
-        parser_read(pfc, "number of Shells", ival, found, show_params);
+        parser_read(pfc, "atomic trans: number of Shells", ival, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.nShells=ival;
 
-        parser_read(pfc, "include bound-bound transitions", ival, found, show_params);
+        parser_read(pfc, "atomic trans: include bound-bound transitions", ival, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.bb_trans=ival;
 
-        parser_read(pfc, "include free-bound transitions", ival, found, show_params);
+        parser_read(pfc, "atomic trans: include free-bound transitions", ival, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.fb_trans=ival;
 
-        parser_read(pfc, "include helium II", ival, found, show_params);
+        parser_read(pfc, "Atomic Trans: include helium II", ival, found, show_params);
         if(found) inp.SPDE_pars.def_PDE_vars.include_HeII=(bool)ival;
     }
 
