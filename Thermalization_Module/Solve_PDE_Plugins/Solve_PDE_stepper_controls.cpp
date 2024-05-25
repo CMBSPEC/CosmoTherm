@@ -130,8 +130,8 @@ struct Step_Size_Data
         //================================================================================
         // sample finely around Helium recombination era
         //================================================================================
-        //if(inp_def_PDE.initial.include_Atomic_Source_term && zout<=1.0e+4 && zout>=1.0e+3)
-        //    dz_z_curr=min(dz_z_curr, 0.005);
+        if(inp_def_PDE.initial.include_Atomic_Source_term && zout<=1.0e+4 && zout>=1.0e+3)
+            dz_z_curr=min(dz_z_curr, 0.005);
 
         //================================================================================
         // check if a smaller / larger step-size is better. This uses the dependence on
@@ -209,13 +209,13 @@ struct Step_Size_Data
         //if(zin<=3000.0) time_fac=100.0;
         //if(zin<=1500.0) time_fac=4.0;
 
-//        const initial_def_PDE_vars &inp_dPDE=DEF.inputs.initial;
-//
-//        if(inp_dPDE.include_Lyc_absorption)
-//        {
-//            if(zin<=5.0e+5) time_fac=10.0;
-//            if(zin<=1.5e+3) time_fac=15.0;
-//        }
+        const initial_def_PDE_vars &inp_dPDE=DEF.inputs.initial;
+
+        if(inp_dPDE.include_Lyc_absorption)
+        {
+            if(zin<=5.0e+5) time_fac=10.0;
+            if(zin<=1.5e+3) time_fac=15.0;
+        }
 //
 //        if(inp_dPDE.include_photon_injection_decay)
 //        {
@@ -224,12 +224,12 @@ struct Step_Size_Data
 //            if(zin<=2.0e+2) time_fac=15.0;
 //        }
 //
-//        if((inp_dPDE.include_Lyc_absorption || inp_dPDE.include_photon_injection_decay) && zin<=1.0e+4)
-//            //if((inp_dPDE.include_Lyc_absorption || inp_dPDE.include_photon_injection_decay) &&
-//            //   (zin<=1.5e+5 && inp_dPDE.PIpars.x_dec/(1.0+zin)>1.0e+3))
-//        {
-//            time_fac=1.0;
-//        }
+        if((inp_dPDE.include_Lyc_absorption || inp_dPDE.include_photon_injection_decay) && zin<=1.0e+4)
+            //if((inp_dPDE.include_Lyc_absorption || inp_dPDE.include_photon_injection_decay) &&
+            //   (zin<=1.5e+5 && inp_dPDE.PIpars.x_dec/(1.0+zin)>1.0e+3))
+        {
+            time_fac=1.0;
+        }
 
 //        double sfac=1.0;
 //        time_fac=25.0;
@@ -261,8 +261,8 @@ struct Step_Size_Data
 
         zcrit=ze; // zout; //
 
-//        if(DEF.inputs.initial.include_Lyc_absorption && zin<=1.5e+4) zcrit=zout;
-//        if(DEF.inputs.initial.include_photon_injection_decay && zin<=1.5e+4) zcrit=zout;
+        if(DEF.inputs.initial.include_Lyc_absorption && zin<=1.5e+4) zcrit=zout;
+        if(DEF.inputs.initial.include_photon_injection_decay && zin<=1.5e+4) zcrit=zout;
 
         // to make sure one is not missing the peak of heating
         // dz_h and z_h can be more generally used to defined critical points in redshift
@@ -394,10 +394,9 @@ int Set_maxorder_ODE(double zin, const initial_def_PDE_vars &inp_dPDE, string mo
 {
     int maxorder=(mode.compare(0, 3, "PDE")==0 ? 5 : 5);         // maximal order of implicit scheme
 
-//    if(inp_dPDE.include_Lyc_absorption && zin<1.0e+5) maxorder=4;
-//    if(inp_dPDE.include_Lyc_absorption && zin<1.0e+4) maxorder=3;
-//    if(inp_dPDE.include_Lyc_absorption && zin<5.0e+3) maxorder=2;
-//
+    if(inp_dPDE.include_Lyc_absorption && zin<1.0e+5) maxorder=4;
+    if(inp_dPDE.include_Lyc_absorption && zin<1.0e+4) maxorder=3;
+    if(inp_dPDE.include_Lyc_absorption && zin<5.0e+3) maxorder=2;
 //    if(inp_dPDE.include_photon_injection_decay && zin<1.0e+5) maxorder=4;
 //    if(inp_dPDE.include_photon_injection_decay && zin<1.5e+4) maxorder=3;
 //    //if(inp_dPDE.include_photon_injection_decay && zin<2.0e+3) maxorder=2;
