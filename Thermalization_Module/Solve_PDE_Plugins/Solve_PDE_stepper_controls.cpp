@@ -180,6 +180,9 @@ struct Step_Size_Data
             dz_z_curr=(xfac-1.0)/xfac*(1.0+zin)/zin;
         }
 
+        // to slow things down for movies...
+        //dz_z_curr=min(dz_z_curr, 0.05);
+
         return;
     }
 
