@@ -3,7 +3,7 @@
 //==================================================================================================
 #include <grace_np.h>
 
-bool small_canvas=0;
+bool small_canvas=1;
 
 //==================================================================================================
 // set x and y axis label and tick sizes
@@ -384,7 +384,7 @@ void prepare_Grace(bool write_to_disk,
                    double xmin, double xmax,
                    string print_sel="DIx")
 {
-    string canv_size=(small_canvas ? "1100x780" : "2880x15000");
+    string canv_size=(small_canvas ? "1300x900" : "2880x15000");
     
     if( GraceOpenVA((char *)"xmgrace", 2048, "-geometry",
                    canv_size.c_str(),
@@ -396,7 +396,7 @@ void prepare_Grace(bool write_to_disk,
     {
         if(xmax>160.0 && inputs.initial.include_photon_injection_decay)
             GracePrintf("PAGE RESIZE 820, 512");
-        else GracePrintf("PAGE RESIZE 690, 512");
+        else GracePrintf("PAGE RESIZE 788, 594");
     }
     else
     {
