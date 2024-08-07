@@ -710,6 +710,9 @@ void convert_entries(const struct file_content &pfc,
         //-----------------------------------------------------------------------------------------
         if(inp.SPDE_pars.def_PDE_vars.heating_mode==10)
         {
+            parser_read(pfc, "photon-conversion: case", sval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.PCpars.con_case=sval;
+
             parser_read(pfc, "photon-conversion: zcon", dval, found, show_params);
             if(found) inp.SPDE_pars.def_PDE_vars.PCpars.zcon=dval;
 

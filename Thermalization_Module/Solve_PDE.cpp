@@ -578,7 +578,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     else if(hmode==7) exten+=".nu_inj";
     else if(hmode==8){ exten+=".soft_heat"; }
     else if(hmode==9){ exten+=".cosmic_string"; }
-    else if(hmode==10){ exten+=".photon_conversion"; }
+    else if(hmode==10){ exten+=".photon_conversion."+inp_dPDE.PCpars.con_case; }
     else throw_error("Solve_Thermalization_Problem", "this runmode does not exist. Exiting.");
 
     if(inp_dPDE.include_photon_injection_decay) exten+=".photon_inj";

@@ -531,7 +531,8 @@ void write_title_string(double positionx, double positiony,
     {
         command="\\4Photon Conversion setup";
         strT << scientific << DEF.inputs.initial.PCpars.zcon;
-        command+=" (\\1z\\0\\scon\\N = " + strT.str() + " )";
+        command+=" (\\1z\\0\\scon\\N = " + strT.str() + " | ";
+        command+=DEF.inputs.initial.PCpars.con_case + " )";
     }
 
     if(DEF.inputs.initial.include_photon_injection_decay)

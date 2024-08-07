@@ -22,7 +22,11 @@ void Photon_Conversion_pars::set_params(double Ir)
         throw_error("Photon_Conversion_pars::set_params", "first set model parameter", 2);
     
     // total integral over redshift function
-    fcon_E = Drho_rho * G21_Int_pl/G31_Int_pl / Ir;
+    if(con_case=="dark-photon")
+        fcon_E = Drho_rho * G21_Int_pl/G31_Int_pl / Ir;
+    else if(con_case=="axion")
+        fcon_E = Drho_rho * G41_Int_pl/G31_Int_pl / Ir;
+    else throw_error("Photon_Conversion_pars::set_params", "case unknown", 3);
 }
 
 //==================================================================================================
@@ -53,7 +57,10 @@ void add_photon_conversion(double z, const vars_PDE_def &V, vector<double> &Di)
     for(int k=0; k<V.nx; k++)
     {
         double x=V.x[k];
-        Di[k]+= - Acon * V.Fx.n_plx[k] / x;
+        if(PCpars.con_case=="dark-photon")
+            Di[k]+= - Acon * V.Fx.n_plx[k] / x;
+        else if(PCpars.con_case=="axion")
+            Di[k]+= - Acon * V.Fx.n_plx[k] * x;
     }
 
     return;

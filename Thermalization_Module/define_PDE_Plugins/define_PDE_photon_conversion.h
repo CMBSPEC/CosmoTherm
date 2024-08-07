@@ -28,6 +28,7 @@ private:
 public:
 
     // available models
+    string con_case;
     string model;            // single : single-injection f(z)
 
     // input parameters
@@ -39,6 +40,7 @@ public:
 
     Photon_Conversion_pars()
     {
+        con_case="dark-photon";
         model="single";
         Drho_rho=0.0;
         
@@ -55,18 +57,19 @@ public:
 
     void create_sstring_input(std::ostringstream &str) const
     {
-        str << " soft conversion: input parameters:" << endl;
-        str << " soft conversion: model = " << model << endl;
-        str << " soft conversion: Drho_rho = " << Drho_rho << endl;
+        str << " photon conversion: input parameters:" << endl;
+        str << " photon conversion: case = " << con_case << endl;
+        str << " photon conversion: model = " << model << endl;
+        str << " photon conversion: Drho_rho = " << Drho_rho << endl;
         
         if(model=="single")
-            str << " soft conversion: zcon = " << zcon << endl;
+            str << " photon conversion: zcon = " << zcon << endl;
     }
 
     void create_sstring_derived(std::ostringstream &str) const
     {
-        str << " soft conversion: derived parameters:" << endl;
-        str << " soft conversion: fcon_E = " << fcon_E << endl;
+        str << " photon conversion: derived parameters:" << endl;
+        str << " photon conversion: fcon_E = " << fcon_E << endl;
     }
 
     void create_sstring(std::ostringstream &str) const
