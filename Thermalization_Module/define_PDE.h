@@ -46,6 +46,7 @@ using namespace CSpack_scattering_matrix;
 
 #include "define_PDE_photon_injection_decay.h"
 #include "define_PDE_cosmic_strings.h"
+#include "define_PDE_photon_conversion.h"
 
 //==================================================================================================
 // these structure are used to pass on all the starting parameters to the PDE-problem setup. It is
@@ -130,6 +131,9 @@ struct initial_def_PDE_vars
     // Cosmic string parameters (heating mode = 9)
     Cosmic_String_pars CSpars;
 
+    // photon conversion
+    Photon_Conversion_pars PCpars;
+
     //==================================================================================
     // default values set through constructor. This will do adiabatic heating case
     //==================================================================================
@@ -211,6 +215,7 @@ struct initial_def_PDE_vars
         PIpars.create_sstring_input(str);
         SEpars.create_sstring_input(str);
         CSpars.create_sstring_input(str);
+        PCpars.create_sstring_input(str);
         //==============================================================================
         str << endl;
     }

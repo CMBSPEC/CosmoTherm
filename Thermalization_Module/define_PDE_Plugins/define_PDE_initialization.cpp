@@ -167,7 +167,8 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
         //
         if(inpI.SEpars.model=="single")
         {
-            startup.derived.sig_h=0.01*inpI.SEpars.zinj;
+            startup.derived.t_h=cosm.t(inpI.z_h);
+            startup.derived.sig_h=0.01*inpI.z_h;
             startup.derived.dz_h=startup.derived.sig_h;
         }
     }
@@ -176,6 +177,23 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
     // cosmic strings
     //----------------------------------------------------------------------------------------------
     if(heating_mode==9) inpI.CSpars.set_params();
+
+    //----------------------------------------------------------------------------------------------
+    // photon conversion
+    //----------------------------------------------------------------------------------------------
+    if(heating_mode==10)
+    {
+        // normalization of energy release integral
+        double Ir=1.0;
+        // f(z) = Gaussian(z, zinj);
+        if(inpI.PCpars.model=="single") Ir=-cosm.dt_dz(inpI.PCpars.zcon);
+
+        inpI.PCpars.set_params(Ir);
+
+        startup.derived.t_h=cosm.t(inpI.z_h);
+        startup.derived.sig_h=0.01*inpI.z_h;
+        startup.derived.dz_h=startup.derived.sig_h;
+    }
 
     //----------------------------------------------------------------------------------------------
     // photon injection for decaying particles

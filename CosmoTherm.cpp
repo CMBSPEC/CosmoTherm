@@ -98,6 +98,7 @@ using namespace std;
 //    heating_mode==7: photon injection [following C2015]
 //    heating_mode==8: soft emission + heating setup
 //    heating_mode==9: cosmic string setup
+//    heating_mode==10: photon conversion
 //
 //==================================================================================================
 Results_Data run_CosmoTherm_default(const Parameters_from_initfile &pars, Cosmos &cosm)
@@ -110,12 +111,12 @@ Results_Data run_CosmoTherm_default(const Parameters_from_initfile &pars, Cosmos
 
     //===================================================================================
     //
-    // heating modes 0-9
+    // heating modes 0-10
     //
     //===================================================================================
     int heating_mode=SPDE_pars.def_PDE_vars.heating_mode;
 
-    if(heating_mode<=9)
+    if(heating_mode<=10)
     {
         //===========================================================================
         // CosmoTherm call

@@ -527,6 +527,13 @@ void write_title_string(double positionx, double positiony,
         command+="\\1I\\0\\sc\\N = " + strTb.str() + " )";
     }
 
+    if(heating_mode==10)
+    {
+        command="\\4Photon Conversion setup";
+        strT << scientific << DEF.inputs.initial.PCpars.zcon;
+        command+=" (\\1z\\0\\scon\\N = " + strT.str() + " )";
+    }
+
     if(DEF.inputs.initial.include_photon_injection_decay)
     {
         //command+="\\4 + Continous Photon injection";

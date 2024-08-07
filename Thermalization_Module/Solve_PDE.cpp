@@ -578,6 +578,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     else if(hmode==7) exten+=".nu_inj";
     else if(hmode==8){ exten+=".soft_heat"; }
     else if(hmode==9){ exten+=".cosmic_string"; }
+    else if(hmode==10){ exten+=".photon_conversion"; }
     else throw_error("Solve_Thermalization_Problem", "this runmode does not exist. Exiting.");
 
     if(inp_dPDE.include_photon_injection_decay) exten+=".photon_inj";
@@ -606,7 +607,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     if(hmode==5)
         startup.initial.mem_index_heating=load_energy_injection_history(inp_SPDE.def_PDE_vars.heating_file_name);
 
-    if(hmode==6 || hmode==7 || hmode==8) RP.solve_g_energetics=0;
+    if(hmode==6 || hmode==7 || hmode==8 || hmode==10) RP.solve_g_energetics=0;
 
     //==============================================================================================
     // Solve for total energetics to set several initial values

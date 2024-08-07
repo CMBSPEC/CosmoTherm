@@ -215,6 +215,8 @@ void set_startup_data(Parameters_from_initfile &inp, Cosmos &cos, int wait)
         
         else if(dPDE.heating_mode==9) dPDE.CSpars.show_input();
 
+        else if(dPDE.heating_mode==10) dPDE.PCpars.show_input();
+
         if(dPDE.include_photon_injection_decay) dPDE.PIpars.show_input();
     }
 
@@ -701,6 +703,21 @@ void convert_entries(const struct file_content &pfc,
             
             parser_read(pfc, "cosmic-string: ion-exc-heat", ival, found, show_params);
             if(found) inp.SPDE_pars.def_PDE_vars.CSpars.ion_exc_heat=ival;
+        }
+
+        //-----------------------------------------------------------------------------------------
+        // photon conversion
+        //-----------------------------------------------------------------------------------------
+        if(inp.SPDE_pars.def_PDE_vars.heating_mode==10)
+        {
+            parser_read(pfc, "photon-conversion: zcon", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.PCpars.zcon=dval;
+
+            // to ensure fine sampling around conversion point
+            inp.SPDE_pars.def_PDE_vars.z_h=inp.SPDE_pars.def_PDE_vars.PCpars.zcon;
+            
+            parser_read(pfc, "photon-conversion: Drho_rho", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.PCpars.Drho_rho=dval;
         }
     }
 

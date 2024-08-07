@@ -24,6 +24,13 @@
 #include "./define_PDE_Plugins/define_PDE_photon_injection_decay.cpp"
 
 //==================================================================================================
+//
+// add photon conversion functionality
+//
+//==================================================================================================
+#include "./define_PDE_Plugins/define_PDE_photon_conversion.cpp"
+
+//==================================================================================================
 // photon source term for dn/dz setup
 //==================================================================================================
 void add_photon_sources(double z, const vars_PDE_def &V, vector<double> &Dsrc)
@@ -44,6 +51,11 @@ void add_photon_sources(double z, const vars_PDE_def &V, vector<double> &Dsrc)
     // Activate cosmic string soft photon module
     //----------------------------------------------------------------------------------------------
     else if(iV.heating_mode==9) add_photon_injection_cosmic_string(z, V, Dsrc);
+
+    //----------------------------------------------------------------------------------------------
+    // Activate photon conversion modules
+    //----------------------------------------------------------------------------------------------
+    else if(iV.heating_mode==10) add_photon_conversion(z, V, Dsrc);
 
     //----------------------------------------------------------------------------------------------
     // add external photon injection for decaying particles (depends on lifetime and abundance)
@@ -73,7 +85,11 @@ double heating_term_Drho_rho_g_dt_tot_source(double z, const vars_PDE_def &V)
     //==============================================================================================
     else if(inpI.heating_mode==9)
         Drho_rho_g_dt_tot=compute_heating_term_cosmic_string_Drho_rho_g_dt_tot(z, V);
-    
+
+    //==============================================================================================
+    else if(inpI.heating_mode==10)
+        Drho_rho_g_dt_tot=compute_photon_conversion_term_Drho_rho_g_dt_tot(z, V);
+
     //==============================================================================================
     if(inpI.include_photon_injection_decay)
         Drho_rho_g_dt_tot=compute_heating_term_photon_inj_dec_Drho_rho_g_dt_tot(z, V);
@@ -102,7 +118,11 @@ double heating_term_Drho_rho_g_dt_source(double z, const vars_PDE_def &V)
     //==============================================================================================
     else if(inpI.heating_mode==9)
         Drho_rho_g_dt=compute_heating_term_cosmic_string_Drho_rho_g_dt(z, V);
-    
+
+    //==============================================================================================
+    else if(inpI.heating_mode==10)
+        Drho_rho_g_dt=compute_photon_conversion_term_Drho_rho_g_dt(z, V);
+
     //==============================================================================================
     if(inpI.include_photon_injection_decay)
         Drho_rho_g_dt=compute_heating_term_photon_inj_dec_Drho_rho_g_dt(z, V);
@@ -126,6 +146,10 @@ double heating_term_Drho_rho_g_dz_high_source(double z, const vars_PDE_def &V)
     //==============================================================================================
     else if(inpI.heating_mode==9)
         Drho_rho_g_dz_high=compute_heating_term_cosmic_string_Drho_rho_g_dz_high(z, V);
+    
+    //==============================================================================================
+    else if(inpI.heating_mode==10)
+        Drho_rho_g_dz_high=compute_photon_conversion_term_Drho_rho_g_dz_high(z, V);
     
     //==============================================================================================
     if(inpI.include_photon_injection_decay)
