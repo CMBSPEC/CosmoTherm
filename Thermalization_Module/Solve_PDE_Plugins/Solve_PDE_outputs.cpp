@@ -452,7 +452,8 @@ void output_solution(ofstream &ofile, string info,
         double y=V.Dnx[i];
         double npl_x=nbb_func(x);
         double G_x=nG_func(x);
-        double DT_T=V.Get_Tg_Tz()-1.0;
+        //double DT_T=V.Get_Tg_Tz()-1.0;
+        double DT_T=V.Get_DTg_Tg_eff_N();
 
         ofile << x
               << " " << y*pow(x, 3) << " " << (y+npl_x)*pow(x, 3)
