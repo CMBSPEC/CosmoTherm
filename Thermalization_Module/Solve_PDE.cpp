@@ -629,6 +629,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     string print_sel=inp_SPDE.Grace_print_sel;
     bool T_shift=(hmode!=7 && hmode!=8 && hmode!=9 ? 1 : 0);
     if(inp_dPDE.include_photon_injection_decay) T_shift=0;
+    if(hmode==10 && !inp_dPDE.PCpars.shift_G2) T_shift=0;
 
     vector<All_Runtime_Data> ARD;
 

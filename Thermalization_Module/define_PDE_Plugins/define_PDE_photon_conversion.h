@@ -30,6 +30,7 @@ public:
     // available models
     string con_case;
     string model;            // single : single-injection f(z)
+    bool shift_G2;
 
     // input parameters
     double Drho_rho;
@@ -42,6 +43,7 @@ public:
     {
         con_case="dark-photon";
         model="single";
+        shift_G2=0;
         Drho_rho=0.0;
         
         fcon_E=0.0;

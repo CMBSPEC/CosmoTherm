@@ -721,6 +721,9 @@ void convert_entries(const struct file_content &pfc,
             
             parser_read(pfc, "photon-conversion: Drho_rho", dval, found, show_params);
             if(found) inp.SPDE_pars.def_PDE_vars.PCpars.Drho_rho=dval;
+            
+            parser_read(pfc, " photon-conversion: shift G2", ival, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.PCpars.shift_G2=(bool)ival;
         }
     }
 
