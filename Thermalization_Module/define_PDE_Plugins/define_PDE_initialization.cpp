@@ -183,6 +183,9 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
     //----------------------------------------------------------------------------------------------
     if(heating_mode==10)
     {
+        // to get proper initial condition
+        Drho_rho=-inpI.PCpars.Drho_rho;
+
         // normalization of energy release integral
         double Ir=1.0;
         // f(z) = Gaussian(z, zinj);
@@ -357,6 +360,13 @@ void compute_initial_runtime_parameters(double zs, double Drho_rho,
         Teff=Tz;
         DEF.Tg_Tz=Teff/Tz;
         Te=Tz;
+    }
+
+    // TODO: check needed...
+    if(heating_mode==10) // photon conversion
+    {
+        DEF.Tg_Tz=Teff/Tz;
+        Te=Teff;
     }
 
     //==============================================================================================

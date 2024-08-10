@@ -23,10 +23,13 @@ void Photon_Conversion_pars::set_params(double Ir)
     
     // total integral over redshift function
     if(con_case=="dark-photon")
-        fcon_E = Drho_rho * G21_Int_pl/G31_Int_pl / Ir;
+        fcon_E = Drho_rho * G31_Int_pl/G21_Int_pl / Ir;
     else if(con_case=="axion")
-        fcon_E = Drho_rho * G41_Int_pl/G31_Int_pl / Ir;
+        fcon_E = Drho_rho * G31_Int_pl/G41_Int_pl / Ir;
     else throw_error("Photon_Conversion_pars::set_params", "case unknown", 3);
+    
+    // for heating integral
+    fcon_h = Drho_rho / Ir;
 }
 
 //==================================================================================================
@@ -48,7 +51,7 @@ void add_photon_conversion(double z, const vars_PDE_def &V, vector<double> &Di)
     // conversion of photon with spectrum dn/dt ~ - npl/x [JC]
     Photon_Conversion_pars PCpars=V.inputs.initial.PCpars;
     //PCpars.show();
-    double f = PCpars.fcon_E * G31_Int_pl;
+    double f = PCpars.fcon_E;
     double Acon = V.dt_dz * f * PCpars.fz_func(z, V.t_dec);
     
 #ifdef OPENMP_ACTIVATED_DEFPDE
@@ -72,7 +75,7 @@ void add_photon_conversion(double z, const vars_PDE_def &V, vector<double> &Di)
 double compute_photon_conversion_term_Drho_rho_g_dt_tot(double z, const vars_PDE_def &V)
 {
     Photon_Conversion_pars PCpars=V.inputs.initial.PCpars;
-    double fcon = PCpars.fcon_E;
+    double fcon = PCpars.fcon_h;
 
     // analytic integral Drho/rho
     return -fcon * PCpars.fz_func(z, V.t_dec);

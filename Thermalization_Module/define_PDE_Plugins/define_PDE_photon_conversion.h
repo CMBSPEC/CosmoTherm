@@ -37,6 +37,7 @@ public:
 
     // derived parameters
     double fcon_E;           // int dlnrho/dt dt =fcon_E
+    double fcon_h;           // heating coefficient
     double zcon;             // conversion redshift for Gaussian f(z)
 
     Photon_Conversion_pars()
@@ -46,7 +47,7 @@ public:
         shift_G2=0;
         Drho_rho=0.0;
         
-        fcon_E=0.0;
+        fcon_E=fcon_h=0.0;
         zcon=0.0;
     }
     
@@ -72,6 +73,7 @@ public:
     {
         str << " photon conversion: derived parameters:" << endl;
         str << " photon conversion: fcon_E = " << fcon_E << endl;
+        str << " photon conversion: fcon_h = " << fcon_h << endl;
     }
 
     void create_sstring(std::ostringstream &str) const
