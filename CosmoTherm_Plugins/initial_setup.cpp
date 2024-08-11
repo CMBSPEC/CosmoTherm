@@ -710,11 +710,18 @@ void convert_entries(const struct file_content &pfc,
         //-----------------------------------------------------------------------------------------
         if(inp.SPDE_pars.def_PDE_vars.heating_mode==10)
         {
+            parser_read(pfc, "photon-conversion: model", sval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.PCpars.model=sval;
+
             parser_read(pfc, "photon-conversion: case", sval, found, show_params);
             if(found) inp.SPDE_pars.def_PDE_vars.PCpars.con_case=sval;
 
             parser_read(pfc, "photon-conversion: zcon", dval, found, show_params);
             if(found) inp.SPDE_pars.def_PDE_vars.PCpars.zcon=dval;
+
+            // start computation at initial condition
+            if(inp.SPDE_pars.def_PDE_vars.PCpars.model=="initial")
+                inp.SPDE_pars.zs=inp.SPDE_pars.def_PDE_vars.PCpars.zcon;
 
             // to ensure fine sampling around conversion point
             inp.SPDE_pars.def_PDE_vars.z_h=inp.SPDE_pars.def_PDE_vars.PCpars.zcon;

@@ -418,7 +418,8 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
     //==============================================================================================
     SI.init(cosm.TCMB(0));
     SI.update(zs, ASD.V);
-
+    ASD.V.update_Grace_info();
+    
     //----------------------------------------------------------------------------------------------
     // compute mu(x==10)
     //----------------------------------------------------------------------------------------------
@@ -578,7 +579,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     else if(hmode==7) exten+=".nu_inj";
     else if(hmode==8){ exten+=".soft_heat"; }
     else if(hmode==9){ exten+=".cosmic_string"; }
-    else if(hmode==10){ exten+=".photon_conversion."+inp_dPDE.PCpars.con_case; }
+    else if(hmode==10){ exten+=".photon_conversion."+inp_dPDE.PCpars.con_case+"."+inp_dPDE.PCpars.model; }
     else throw_error("Solve_Thermalization_Problem", "this runmode does not exist. Exiting.");
 
     if(inp_dPDE.include_photon_injection_decay) exten+=".photon_inj";

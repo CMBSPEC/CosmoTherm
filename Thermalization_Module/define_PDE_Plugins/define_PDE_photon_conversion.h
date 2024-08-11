@@ -31,32 +31,38 @@ public:
     string con_case;
     string model;            // single : single-injection f(z)
     bool shift_G2;
+    
+    double sig;              // width for delta-function conversion [best not change...]
+    double dt_dz_con;        // normalization for delta-function conversion
 
     // input parameters
     double Drho_rho;
 
     // derived parameters
-    double fcon_E;           // int dlnrho/dt dt =fcon_E
-    double fcon_h;           // heating coefficient
+    double P1;               // conversion probability at x=1
     double zcon;             // conversion redshift for Gaussian f(z)
+    double fcon_h;           // heating coefficient
 
     Photon_Conversion_pars()
     {
         con_case="dark-photon";
-        model="single";
+        model="delta";      // 'initial' and 'delta'
         shift_G2=0;
         Drho_rho=0.0;
         
-        fcon_E=fcon_h=0.0;
+        P1=fcon_h=0.0;
         zcon=0.0;
+        sig=0.01;  // [best not change...]
+        dt_dz_con=1.0;
     }
     
     ~Photon_Conversion_pars(){}
     
-    void set_params(double Ir);
+    void set_params(double dt_dz_con);
 
     // time-dependence of conversion process
     double fz_func(double z, double t);
+    double P_con(double x);
 
     void create_sstring_input(std::ostringstream &str) const
     {
@@ -64,15 +70,15 @@ public:
         str << " photon conversion: case = " << con_case << endl;
         str << " photon conversion: model = " << model << endl;
         str << " photon conversion: Drho_rho = " << Drho_rho << endl;
-        
-        if(model=="single")
-            str << " photon conversion: zcon = " << zcon << endl;
+        str << " photon conversion: zcon = " << zcon << endl;
+        str << " photon conversion: sig = " << sig << endl;
+        str << " photon conversion: dt_dz_con = " << dt_dz_con << endl;
     }
 
     void create_sstring_derived(std::ostringstream &str) const
     {
         str << " photon conversion: derived parameters:" << endl;
-        str << " photon conversion: fcon_E = " << fcon_E << endl;
+        str << " photon conversion: P1 = " << P1 << endl;
         str << " photon conversion: fcon_h = " << fcon_h << endl;
     }
 

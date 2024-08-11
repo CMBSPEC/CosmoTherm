@@ -33,14 +33,14 @@
 //==================================================================================================
 // photon source term for dn/dz setup
 //==================================================================================================
-void add_photon_sources(double z, const vars_PDE_def &V, vector<double> &Dsrc)
+void add_photon_sources(double z, const vars_PDE_def &V, vector<double> &Csrc, vector<double> &Dsrc)
 {
     const initial_def_PDE_vars &iV=V.inputs.initial;
 
     //----------------------------------------------------------------------------------------------
     // reset everything, if requested
     //----------------------------------------------------------------------------------------------
-    for(int k=0; k<V.nx; k++) Dsrc[k]=0.0;
+    for(int k=0; k<V.nx; k++) Csrc[k]=Dsrc[k]=0.0;
 
     //----------------------------------------------------------------------------------------------
     // add soft photons from decay
@@ -55,7 +55,7 @@ void add_photon_sources(double z, const vars_PDE_def &V, vector<double> &Dsrc)
     //----------------------------------------------------------------------------------------------
     // Activate photon conversion modules
     //----------------------------------------------------------------------------------------------
-    else if(iV.heating_mode==10) add_photon_conversion(z, V, Dsrc);
+    else if(iV.heating_mode==10) add_photon_conversion(z, V, Csrc, Dsrc);
 
     //----------------------------------------------------------------------------------------------
     // add external photon injection for decaying particles (depends on lifetime and abundance)

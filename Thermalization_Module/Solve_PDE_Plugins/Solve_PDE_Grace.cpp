@@ -638,9 +638,14 @@ void plot_solution_DIx(int m,
         GracePrintf((graph+".s"+int_to_string(m)+" point %10.40f, %10.40f").c_str(), x, Dnx);
         if(SD.DH.print_sel=="Ix" && m==0)
         {
+            // initial blackbody
             double neq=nbb_func(x);
-            //double neq=nbb_func(x*SD.Grace_Teq_fac)/pow(SD.Grace_Teq_fac, 4);
-            GracePrintf((graph+".s5 point %10.40f, %10.40f").c_str(), x, neq*pow(x, 3)*270.0e+6);
+            //GracePrintf((graph+".s50 point %10.40f, %10.40f").c_str(), x, neq*pow(x, 3)*270.0e+6);
+
+            // final equilibrium blackbody
+            x*=SD.Grace_Tg_Tz;
+            neq=nbb_func(x) * SD.Grace_Tg_Tz; // extra factor dx --> dx_final
+            GracePrintf((graph+".s51 point %10.40f, %10.40f").c_str(), x, neq*pow(x, 3)*270.0e+6);
         }
     }
 
@@ -962,7 +967,7 @@ void output_Grace_normal_output(double zout, bool write_to_disk,
     //==============================================================================================
     // preparations for G0
     //==============================================================================================
-    kill_all_data("G0", 5);
+    kill_all_data("G0", 51);
     set_linestyle("G0.s0", 1, 1.5, 1);
     set_linestyle("G0.s1", 2, 1.0, 3);
     set_linestyle("G0.s2", 4, 2.0, 3);
@@ -970,6 +975,12 @@ void output_Grace_normal_output(double zout, bool write_to_disk,
     set_linestyle("G0.s4", 2, 1.5, 3);
     set_linestyle("G0.s5", 4, 1.0, 1);
 
+    set_linestyle("G0.s50", 1, 1.0, 3);
+    GracePrintf("G0.s50 LEGEND \"\\4Initial Blackbody\"");
+
+    set_linestyle("G0.s51", 4, 1.0, 3);
+    GracePrintf("G0.s51 LEGEND \"\\4Equilibrium Blackbody\"");
+    
     //==============================================================================================
     // preparations for G1
     //==============================================================================================

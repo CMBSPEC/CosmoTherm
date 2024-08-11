@@ -27,6 +27,7 @@ void initialze_PDE_def_vars_x(vars_PDE_def &DEF, const vector<double> &xa, bool 
     DEF.dCem_dXi.resize(nx, 0.0); DEF.dDem_dXi.resize(nx, 0.0);
     DEF.dCemtemp.resize(nx, 0.0); DEF.dDemtemp.resize(nx, 0.0);
     // external source terms;
+    DEF.Csrc.resize(nx, 0.0);
     DEF.Dsrc.resize(nx, 0.0);
 
     //==============================================================================================
@@ -187,14 +188,11 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
         Drho_rho=-inpI.PCpars.Drho_rho;
 
         // normalization of energy release integral
-        double Ir=1.0;
-        // f(z) = Gaussian(z, zinj);
-        if(inpI.PCpars.model=="single") Ir=-cosm.dt_dz(inpI.PCpars.zcon);
-
-        inpI.PCpars.set_params(Ir);
+        double dt_dz_con=-cosm.dt_dz(inpI.PCpars.zcon);
+        inpI.PCpars.set_params(dt_dz_con);
 
         startup.derived.t_h=cosm.t(inpI.z_h);
-        startup.derived.sig_h=0.01*inpI.z_h;
+        startup.derived.sig_h=inpI.PCpars.sig*inpI.z_h;
         startup.derived.dz_h=startup.derived.sig_h;
     }
 
@@ -315,6 +313,16 @@ void vars_PDE_def::initialize_distortion()
         cout << " Dn_max= " << DN_inj/pow(xinj, 2) * Gaussian(xinj, xinj, sig_inj) << endl;
     }
 
+    if(heating_mode==10 && inp.initial.PCpars.model=="initial") // photon conversion case
+    {
+        for(int i=0; i<nx; i++)
+        {
+            double xin=x[i];
+            double P=one_minus_exp_mx(inp.initial.PCpars.P1/xin);
+            Dnx[i]=-P*nbb_func(xin);
+        }
+    }
+
     return;
 }
 
@@ -362,7 +370,6 @@ void compute_initial_runtime_parameters(double zs, double Drho_rho,
         Te=Tz;
     }
 
-    // TODO: check needed...
     if(heating_mode==10) // photon conversion
     {
         DEF.Tg_Tz=Teff/Tz;

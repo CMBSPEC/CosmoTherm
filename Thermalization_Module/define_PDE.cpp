@@ -1168,7 +1168,7 @@ void PDE_CODE_def(int neq, double z,
         else def_thermalization_CSpack(z, DEF);
 
         // external photon sources
-        add_photon_sources(z, DEF, DEF.Dsrc);
+        add_photon_sources(z, DEF, DEF.Csrc, DEF.Dsrc);
     }
 
     //==============================================================================================
@@ -1207,8 +1207,11 @@ void PDE_CODE_def(int neq, double z,
 #endif
         for(int i=nl; i<nu; i++)
         {
-            f[i]+=DEF.Cem[i]*DEF.Dnx[i];
-            f[i]+=DEF.Dem[i]+DEF.Dsrc[i];
+            // Csrc currently is only set for photon conversion cases with large distortions
+            // the heat extraction is not part of the electron heating
+            // TODO: possible changes to Csrc from changes in Xe are not propagated yet...
+            f[i]+=(DEF.Cem[i]+DEF.Csrc[i])*DEF.Dnx[i];
+            f[i]+= DEF.Dem[i]+DEF.Dsrc[i];
         }
 
         //------------------------------------------------------------------------------------------
@@ -1274,7 +1277,7 @@ void PDE_CODE_def(int neq, double z,
     {
         // scattering terms are set inside electron scattering setup
         // add emission terms still
-        f[col]+=DEF.Cem[col];
+        f[col]+=DEF.Cem[col]+DEF.Csrc[col];
     }
     //==============================================================================================
     // derivatives with respect to Drho
