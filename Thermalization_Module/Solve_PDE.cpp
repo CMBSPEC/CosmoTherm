@@ -418,6 +418,7 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
     //==============================================================================================
     SI.init(cosm.TCMB(0));
     SI.update(zs, ASD.V);
+    ASD.V.update_DGi_Integrals(); // JC: info for Grace when initial distortion is present
     ASD.V.update_Grace_info();
     
     //----------------------------------------------------------------------------------------------

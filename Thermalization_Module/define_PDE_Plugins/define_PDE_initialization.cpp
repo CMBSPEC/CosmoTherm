@@ -195,7 +195,7 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
         startup.derived.t_h=cosm.t(inpI.z_h);
         startup.derived.sig_h=inpI.PCpars.sig*inpI.z_h;
         startup.derived.dz_h=startup.derived.sig_h;
-        startup.derived.sig_scale=10.0;
+        startup.derived.sig_scale=1.0;
 
         // to get proper initial condition [cases are handled inside class]
         Drho_rho=inpI.PCpars.Drho_rho_int(1.0e-5, 100.0);

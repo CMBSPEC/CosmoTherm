@@ -584,6 +584,11 @@ void write_redshift_info(string position, string size, const vars_PDE_def &DEF, 
     dumstr=strs.str();
     command+="\\xD\\1T\\s\\0e\\N / \\1T\\s\\xg\\N\\0 = "+dumstr+"   ||   ";
     
+    //strs.str("");
+    //strs << scientific << DEF.Get_Tg()/DEF.Get_Tz()-1.0;
+    //dumstr=strs.str();
+    //command+="\\xD\\1T\\s\\xg\\N / \\1T\\s\\1z\\N\\0 = "+dumstr+"   ||   ";
+
     strs.str("");
     strs << scientific << DEF.Get_Tg_eff_rho()/DEF.Get_Tz()-1.0;
     dumstr=strs.str();
