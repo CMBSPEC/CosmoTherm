@@ -117,7 +117,7 @@ void set_startup_data(Parameters_from_initfile &inp, Cosmos &cos, int wait)
     }
 
     //==============================================================================================
-    // checke FH heater normalization
+    // check FH heater normalization
     //==============================================================================================
     if(inp.FH.normalize_Dlnrho)
     {
@@ -127,6 +127,20 @@ void set_startup_data(Parameters_from_initfile &inp, Cosmos &cos, int wait)
             inp.FH.fdm=inp.FH.Drho_rho/(Eint*4.85e+3);
         }
     }
+    
+    //==============================================================================================
+    // photon conversion settings
+    //==============================================================================================
+    if(dPDE.heating_mode==10)
+    {
+        // Select parametrization using m_dp when zcon == 0
+        if(dPDE.PCpars.zcon==0.0)
+            inp.SPDE_pars.def_PDE_vars.PCpars.zcon=cos.m_dp_to_zcon(dPDE.PCpars.m_dp);
+        
+        if(dPDE.PCpars.model=="initial")
+            inp.SPDE_pars.zs=dPDE.PCpars.zcon;
+    }
+
     //==============================================================================================
     // determine heating mode and give message
     //==============================================================================================
@@ -215,17 +229,7 @@ void set_startup_data(Parameters_from_initfile &inp, Cosmos &cos, int wait)
         
         else if(dPDE.heating_mode==9) dPDE.CSpars.show_input();
 
-        else if(dPDE.heating_mode==10)
-        {
-            // Select parametrization using m_dp when zcon == 0
-            if(dPDE.PCpars.zcon==0.0)
-                inp.SPDE_pars.def_PDE_vars.PCpars.zcon=cos.m_dp_to_zcon(dPDE.PCpars.m_dp);
-            
-            if(dPDE.PCpars.model=="initial")
-                inp.SPDE_pars.zs=dPDE.PCpars.zcon;
-            
-            dPDE.PCpars.show_input();
-        }
+        else if(dPDE.heating_mode==10) dPDE.PCpars.show_input();
         
         if(dPDE.include_photon_injection_decay) dPDE.PIpars.show_input();
     }

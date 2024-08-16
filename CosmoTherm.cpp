@@ -184,8 +184,13 @@ void run_CosmoTherm_default_batch(Parameters_from_initfile &parameters)
         str << b.pcallid << " = " << pv[r] << endl;
         str << "path for output = " << parameters.path << "batch/" << endl;
         str << "addition to filename at end = _" << add << endl;
-        str << "loop: fixed pname = " << b.pname << endl;
-        str << "loop: fixed val  = " << pv[r] << endl;
+        
+        if(!single_loop)
+        {
+            str << "loop: fixed pname = " << b.pname << endl;
+            str << "loop: fixed val  = " << pv[r] << endl;
+        }
+        
         // silence code for multiple core runs
         //str << "write output = 0" << endl;
         str << "show video = 0" << endl;
