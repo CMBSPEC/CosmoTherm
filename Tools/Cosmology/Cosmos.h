@@ -561,7 +561,11 @@ public:
     double omega_Plasma_eV(double z);
     double x_Plasma(double z);
     double m_gamma_eV(double z);
+    double m_gamma_eV(double z, double omega_phot_eV);
+    double dln_m_gamma_eV_2_dz(double z);
+    double dln_m_gamma_eV_2_dz(double z, double omega_phot_eV);
     double x_gamma(double z);
+    double m_dp_to_zcon(double m_dp, double omega_phot_eV=0.0);
 
     //====================================================================================
     // Output function for ease of plotting

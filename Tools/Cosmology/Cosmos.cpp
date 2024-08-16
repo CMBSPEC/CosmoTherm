@@ -1700,17 +1700,57 @@ void Cosmos :: output_json(string name)
 //========================================================================================
 double Cosmos :: omega_Plasma_eV(double z)
 { return 7.3e-17*const_me*1.0e+3*sqrt(Ne(z)); }
+//BC: alternative form: 
+//{ return sqrt(Ne(z)*7.676e-15*4.0*const_alpha*PI/(const_me*1.0e+3)); }
 
 double Cosmos :: x_Plasma(double z){ return omega_Plasma_eV(z)/Get_T_CMB_eV(z); }
 
-double Cosmos :: m_gamma_eV(double z)
+double Cosmos :: m_gamma_eV(double z) // evaluates at the plasma frequency
+{ return m_gamma_eV(z, omega_Plasma_eV(z)); }
+
+double Cosmos :: m_gamma_eV(double z, double omega_phot_eV)
 {
-    double omega_P=omega_Plasma_eV(z);
-    double mg2=1.4e-21*(Ne(z)-7.7e-3*pow(omega_P, 2)*NH(z));
-    return (mg2>0 ? sqrt(mg2) : 0.0);
+    // Neglects He, from 1911.07885 eq B9. For this, need NH, Ne in cm^-3
+    //double ref_ind_H=1.32e-4;
+    //double ref_ind_He=0.36e-4;
+    double mg2=1.4e-21*(Ne(z)-7.7e-3*pow(omega_phot_eV, 2)*N1s(z)); // BC: fixed bug: NH --> N1s
+
+    if(mg2<0.0) throw_error("Cosmos :: m_gamma_eV", "mg^2 < 0", 5);
+    return (mg2>0.0 ? sqrt(mg2) : 0.0);
+}
+
+//========================================================================================
+// Derivatives of the plasma mass useful for resonant conversions
+//========================================================================================
+double Cosmos :: dln_m_gamma_eV_2_dz(double z)
+{ return dln_m_gamma_eV_2_dz(z, omega_Plasma_eV(z)); }
+
+double Cosmos :: dln_m_gamma_eV_2_dz(double z, double omega_phot_eV)
+{
+    double dz=z*1.0e-6;
+    return 2.0/m_gamma_eV(z, omega_phot_eV) * (m_gamma_eV(z+dz, omega_phot_eV)-m_gamma_eV(z-dz, omega_phot_eV))/(2.0*dz);
 }
 
 double Cosmos :: x_gamma(double z){ return m_gamma_eV(z)/Get_T_CMB_eV(z); }
+
+//========================================================================================
+// Finding z_con given a dark photon mass
+//========================================================================================
+struct Search_Dark_Phot_Conv_z{ double m_dp; double omega_phot_eV; Cosmos *c; };
+
+double func_m_dp_to_zcon(double *l1z, void *p)
+{
+    Search_Dark_Phot_Conv_z *d=((Search_Dark_Phot_Conv_z *)p);
+    double z1=exp(*l1z);
+    return d->c->m_gamma_eV(z1-1.0, d->omega_phot_eV)/d->m_dp-1.0;
+}
+
+double Cosmos :: m_dp_to_zcon(double m_dp, double omega_phot_eV)
+{
+    Search_Dark_Phot_Conv_z d={m_dp, omega_phot_eV, this};
+    double lz1=log(20.0), lz2=log(1.0+1.0e+15), lzacc=1.0e-8;
+    return exp(find_root_brent(func_m_dp_to_zcon, &d, lz1, lz2, lzacc, "m_dp_to_zcon"))-1.0;
+}
 
 //========================================================================================
 //========================================================================================

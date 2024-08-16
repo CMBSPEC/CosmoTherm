@@ -184,16 +184,23 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
     //----------------------------------------------------------------------------------------------
     if(heating_mode==10)
     {
-        // to get proper initial condition
-        Drho_rho=-inpI.PCpars.Drho_rho;
-
-        // normalization of energy release integral
         double dt_dz_con=-cosm.dt_dz(inpI.PCpars.zcon);
-        inpI.PCpars.set_params(dt_dz_con);
+        double H_z_con_eV = cosm.H(inpI.PCpars.zcon)*const_hbar_GeV*1.0e+9; // converts into eV
+        double T_z_con_eV = cosm.Get_T_CMB_eV(inpI.PCpars.zcon);
+        double adiab_val  = abs( pow( cosm.dln_m_gamma_eV_2_dz(inpI.PCpars.zcon),-1) );
+        inpI.PCpars.set_params(dt_dz_con, H_z_con_eV, T_z_con_eV, adiab_val);
 
+        // to ensure fine sampling around conversion point
+        inpI.z_h=inpI.PCpars.zcon;
         startup.derived.t_h=cosm.t(inpI.z_h);
         startup.derived.sig_h=inpI.PCpars.sig*inpI.z_h;
         startup.derived.dz_h=startup.derived.sig_h;
+
+        // to get proper initial condition [cases are handled inside class]
+        Drho_rho=inpI.PCpars.Drho_rho_int(1.0e-5, 100.0);
+
+        //inpI.PCpars.output_Drho_rho_int(1.0e-8, 10.0, 200);
+        //inpI.PCpars.output_Px(1.0e-8, 1.0e+2, 300);
     }
 
     //----------------------------------------------------------------------------------------------
@@ -315,6 +322,7 @@ void vars_PDE_def::initialize_distortion()
 
     if(heating_mode==10 && inp.initial.PCpars.model=="initial") // photon conversion case
     {
+        // this assumes that x=hnu/kTg with Tg==Tin > TCMB [==Tz] at the beginning
         for(int i=0; i<nx; i++)
         {
             double xin=x[i];
@@ -366,7 +374,7 @@ void compute_initial_runtime_parameters(double zs, double Drho_rho,
     if(heating_mode==7) // photon injection
     {
         Teff=Tz;
-        DEF.Tg_Tz=Teff/Tz;
+        DEF.Tg_Tz=1.0;
         Te=Tz;
     }
 

@@ -37,11 +37,14 @@ public:
 
     // input parameters
     double Drho_rho;
+    double m_dp;
+    double eps_dp;
 
     // derived parameters
     double P1;               // conversion probability at x=1
     double zcon;             // conversion redshift for Gaussian f(z)
     double fcon_h;           // heating coefficient
+    double DT_TCMB;          // change of the initial to final temperature
 
     Photon_Conversion_pars()
     {
@@ -49,20 +52,30 @@ public:
         model="delta";      // 'initial' and 'delta'
         shift_G2=0;
         Drho_rho=0.0;
+        m_dp=0.0;
+        eps_dp=0.0;
         
         P1=fcon_h=0.0;
         zcon=0.0;
         sig=0.01;  // [best not change...]
         dt_dz_con=1.0;
+        DT_TCMB=0.0;
     }
     
     ~Photon_Conversion_pars(){}
     
-    void set_params(double dt_dz_con);
+    void set_params(double dt_dz_con, double H_z_con_eV, double TCMB_con_eV, double adiab_val);
 
     // time-dependence of conversion process
     double fz_func(double z, double t);
+
     double P_con(double x);
+    void output_Px(double xmin, double xmax, int np=200);
+
+    double Drho_rho_int(double xmin, double xmax, double Tin_TCMB);
+    double Drho_rho_int(double xmin, double xmax);
+    double DTin_TCMB(double xmin, double xmax);
+    void output_Drho_rho_int(double DTin_TCMB_min, double DTin_TCMB_max, int np=200);
 
     void create_sstring_input(std::ostringstream &str) const
     {
@@ -71,6 +84,8 @@ public:
         str << " photon conversion: model = " << model << endl;
         str << " photon conversion: Drho_rho = " << Drho_rho << endl;
         str << " photon conversion: zcon = " << zcon << endl;
+        str << " photon conversion: m_dp = " << m_dp << endl;
+        str << " photon conversion: eps_dp = " << eps_dp << endl;
         str << " photon conversion: sig = " << sig << endl;
         str << " photon conversion: dt_dz_con = " << dt_dz_con << endl;
     }
@@ -80,6 +95,7 @@ public:
         str << " photon conversion: derived parameters:" << endl;
         str << " photon conversion: P1 = " << P1 << endl;
         str << " photon conversion: fcon_h = " << fcon_h << endl;
+        str << " photon conversion: DT_TCMB = " << DT_TCMB << endl;
     }
 
     void create_sstring(std::ostringstream &str) const
