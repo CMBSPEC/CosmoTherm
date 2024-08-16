@@ -232,6 +232,7 @@ struct derived_def_PDE_vars
 {
     // extra parameters for delta function energy release
     double sig_h, t_h, dz_h;
+    double sig_scale;     // enhance precision of sampling around z_h
 
     // derived parameter decaying particle cases
     double t_X, Gamma_X;
@@ -257,6 +258,7 @@ struct derived_def_PDE_vars
     derived_def_PDE_vars()
     {
         sig_h=t_h=dz_h=0.0;
+        sig_scale=1.0;
         t_X=Gamma_X=0.0;
         Drho_rho_inj=sig_inj=0.0;
         t_cosmic_in=t_cosmic_end=0.0;

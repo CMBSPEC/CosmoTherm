@@ -97,6 +97,8 @@ struct Step_Size_Data
         // if there is some quasi-instantaneous energy release: resolve well in z
         //================================================================================
         double z_h=inp_def_PDE.initial.z_h, dz_h=inp_def_PDE.derived.dz_h, dsig_zh=fabs(dz_h/z_h);
+        dsig_zh/=inp_def_PDE.derived.sig_scale;
+        
         if(dz_h!=0.0)
         {
             // to make sure one is not missing the peak of heating
