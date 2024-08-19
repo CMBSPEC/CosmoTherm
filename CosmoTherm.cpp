@@ -241,7 +241,10 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
     // CosmoTherm call for reference Xe
     //===========================================================================
     Parameters_from_initfile pref=parameters;
-    pref.SPDE_pars.solver="PDE";
+    
+    if(pref.SPDE_pars.solver!="PDE" && pref.SPDE_pars.solver!="PDE-non-linear")
+        throw_error("run_CosmoTherm_default_loop", "check PDE setting", 1);
+    
     pref.SPDE_pars.def_PDE_vars.heating_mode=0;
     pref.SPDE_pars.Grace_video=0;
     //pref.SPDE_pars.write_outputs=0;
@@ -290,12 +293,12 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
     if(issecondloop) ofilep1p2 << " " << l.fixed_pname << " |";
     ofilep1p2 << " " << l.pname << " |";
 
-    ofilep1p2 << " Xe | FIRAS | PIXIE |"
+    ofilep1p2 << " Xe | FIRAS | FIRAS-gal | PIXIE |"
               << " ARCADE-lim | Dowell-lim |"
               << " ARCADE-lim + Dowell-lim |"
               << " ARCADE-det | Dowell-det |"
               << " ARCADE-det + Dowell-det | EDGES | tau |"
-              << " y_FIRAS | y_PIXIE " << endl;
+              << " y_FIRAS | y_FIRAS-gal | y_PIXIE " << endl;
 
     //double lnL_tau0=XePCA.lnLike_tau(res0.pyRes.z, res0.pyRes.Xe, cosm);
 
