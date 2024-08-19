@@ -348,7 +348,8 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
         //=======================================================================
         // checking other data tensions
         //=======================================================================
-        vector<double> lnLFIRAS=FIRAS.lnLike(resv[i].nu, resv[i].DI, 0);
+        vector<double> lnLFIRAS=FIRAS.lnLike(resv[i].nu, resv[i].DI, 0, 0);
+        vector<double> lnLFIRASgal=FIRAS.lnLike(resv[i].nu, resv[i].DI, 1, 0);
         vector<double> lnLPIXIE=PIXIE.lnLike(resv[i].nu, resv[i].DI, 1);
         double lnLARCADE =ARC  .lnLike(resv[i].nu, resv[i].DI);
         double lnLDowell =Dow  .lnLike(resv[i].nu, resv[i].DI);
@@ -362,14 +363,14 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
         //=======================================================================
          ofilep1p2 << scientific
                    << lnL.back() << " "
-                   << lnLFIRAS[0] << " " << lnLPIXIE[0] << " "
+                   << lnLFIRAS[0] << " " << lnLFIRASgal[0] << " " << lnLPIXIE[0] << " "
                    << lnLARCADE << " " << lnLDowell << " "
                    << lnLARCADE+lnLDowell << " "
                    << lnLARCADED << " " << lnLDowellD << " "
                    << lnLARCADED+lnLDowellD << " "
                    << lnLEDGES << " " << tau_results.back() << " "
                    // y-values from deprojection
-                   << lnLFIRAS[2] << " " << lnLPIXIE[2] << " "
+                   << lnLFIRAS[2] << " " << lnLFIRASgal[2] << " " << lnLPIXIE[2] << " "
                    << endl;
         
         // free memory
@@ -881,7 +882,8 @@ int main(int narg, char *args[])
         EDGES_Data EDGES;
 
         cout << " reference run " << endl;
-        FIRAS.lnLike(res0.nu, res0.DI, 0);
+        FIRAS.lnLike(res0.nu, res0.DI, 0, 0);
+        FIRAS.lnLike(res0.nu, res0.DI, 1, 0);
         PIXIE.lnLike(res0.nu, res0.DI, 1);
         ARC.lnLike(res0.nu, res0.DI);
         Dow.lnLike(res0.nu, res0.DI);
@@ -890,7 +892,8 @@ int main(int narg, char *args[])
         EDGES.lnLike(res0.Sol21cm.za, res0.Sol21cm.dTba);
 
         cout << "\n main run " << endl;
-        FIRAS.lnLike(res1.nu, res1.DI, 0);
+        FIRAS.lnLike(res1.nu, res1.DI, 0, 0);
+        FIRAS.lnLike(res1.nu, res1.DI, 1, 0);
         PIXIE.lnLike(res1.nu, res1.DI, 1);
         ARC.lnLike(res1.nu, res1.DI);
         Dow.lnLike(res1.nu, res1.DI);
