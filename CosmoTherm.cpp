@@ -232,12 +232,6 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
     else pv=l.pvals;
 
     //===========================================================================
-    // setup cosmology object
-    //===========================================================================
-    Cosmos cosm;
-    set_startup_data(parameters, cosm);
-    
-    //===========================================================================
     // CosmoTherm call for reference Xe
     //===========================================================================
     Parameters_from_initfile pref=parameters;
@@ -250,9 +244,15 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
     //pref.SPDE_pars.write_outputs=0;
     pref.verbosity=-1;
     
+    //===========================================================================
+    // reference run according to the parameters
+    //===========================================================================
     cout << " performing reference run" << endl;
 
-    Results_Data res0=run_CosmoTherm_default(pref, cosm);
+    Cosmos cosm_ref;
+    set_startup_data(pref, cosm_ref);
+
+    Results_Data res0=run_CosmoTherm_default(pref, cosm_ref);
     
     //===========================================================================
     // prepare directories
@@ -300,11 +300,14 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
               << " ARCADE-det + Dowell-det | EDGES | tau |"
               << " y_FIRAS | y_FIRAS-gal | y_PIXIE " << endl;
 
-    //double lnL_tau0=XePCA.lnLike_tau(res0.pyRes.z, res0.pyRes.Xe, cosm);
+    //double lnL_tau0=XePCA.lnLike_tau(res0.pyRes.z, res0.pyRes.Xe, cosm_ref);
 
     //===========================================================================
     // open parameter file for use in loop
     //===========================================================================
+    Cosmos cosm;
+    set_startup_data(parameters, cosm);
+
     Parameters_from_initfile pvar=parameters;
 
     file_content pfc;
@@ -331,6 +334,8 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
 
         if(issecondloop) cout << " " << l.fixed_pname << " = " << p1;
         cout << " " << l.pname << " = " << pv[i] << endl;
+        
+        reset_startup_data(pvar, cosm);
         resv[i]=run_CosmoTherm_default(pvar, cosm);
         
         //=======================================================================

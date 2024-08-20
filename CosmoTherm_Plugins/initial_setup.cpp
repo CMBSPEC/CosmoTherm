@@ -20,17 +20,28 @@
 // set cosmology object
 //
 //==================================================================================================
-void set_cosmology(Cosmos::parameters &cosm_pars, Cosmos &cosmos, int mess)
+void set_cosmology(const Cosmos::parameters &cosm_pars, Cosmos &cosm, int mess)
 {
     if(mess>=2) print_message(" Initializing cosmology object ");
 
+    if(mess>=1)
+    {
+        cout << " Y_p: " << cosm_pars.Yp << "\t TCMB: " << cosm_pars.T0 << endl;
+        cout << " Omega_m: " << cosm_pars.Omega_m << "\t Omega_b: " << cosm_pars.Omega_b
+             << "\n Omega_L: " << cosm_pars.Omega_L << "\t Omega_k: " << cosm_pars.Omega_k
+             << "\t Omega_rel: " << cosm.calc_Orel(cosm_pars.T0, cosm_pars.Nnu, cosm_pars.h100)
+             << " Nnu= " << cosm_pars.Nnu << endl;
+        cout << " Hubble constant in units of 100 km s-1 Mpc-1: " << cosm_pars.h100 << endl;
+        cout << " Fudge factor for H recombination: " << cosm_pars.Rec.F << endl << endl;
+    }
+    
     //==============================================================================================
     // initializing cosmos object
     //==============================================================================================
-    cosmos.init(cosm_pars);
-    cosmos.init_splines();
+    cosm.init(cosm_pars);
+    cosm.init_splines();
 
-    if(mess>=2) cosmos.display_cosmology();
+    if(mess>=2) cosm.display_cosmology();
 
     return;
 }
@@ -41,53 +52,11 @@ void set_cosmology(Cosmos::parameters &cosm_pars, Cosmos &cosmos, int mess)
 // setting the startup parameters according to Parameters_from_initfile inp
 //
 //==================================================================================================
-void set_startup_data(Parameters_from_initfile &inp, Cosmos &cos, int wait)
+void update_settings(Parameters_from_initfile &inp, Cosmos &cosm)
 {
     const initial_def_PDE_vars &dPDE=inp.SPDE_pars.def_PDE_vars;
-    string filename=inp.parameter_file;
-
-    if(inp.verbosity>=0) cout << endl;
-
-    if(inp.verbosity>=1)
-    {
-        if(filename!="") cout << " Using cosmological parameters corresponding to " << filename << endl;
-        cout << " Y_p: " << inp.cosm_pars.Yp << "\t TCMB: " << inp.cosm_pars.T0 << endl;
-        cout << " Omega_m: " << inp.cosm_pars.Omega_m << "\t Omega_b: " << inp.cosm_pars.Omega_b
-             << "\n Omega_L: " << inp.cosm_pars.Omega_L << "\t Omega_k: " << inp.cosm_pars.Omega_k
-             << "\t Omega_rel: " << cos.calc_Orel(inp.cosm_pars.T0, inp.cosm_pars.Nnu, inp.cosm_pars.h100)
-             << " Nnu= " << inp.cosm_pars.Nnu << endl;
-        cout << " Hubble constant in units of 100 km s-1 Mpc-1: " << inp.cosm_pars.h100 << endl;
-        cout << " Fudge factor for H recombination: " << inp.cosm_pars.Rec.F << endl << endl;
-    }
-
-    if(inp.verbosity>=0)
-    {
-        cout << " output-path: " << inp.path << endl;
-        cout << " addname    : " << inp.addname << endl;
-    }
-
+    
     //==============================================================================================
-    // setting cosmology object using cosmology parameters
-    //==============================================================================================
-    double fDM_cosmo=(dPDE.heating_mode==1 ? dPDE.f_ann : 0.0);
-    Cosmos::parameters vars_C=inp.cosm_pars;
-    vars_C.Rec.f_ann=fDM_cosmo;
-    vars_C.Rec.include_CF=1;
-    vars_C.Rec.eval_ion_Tr=1;
-
-    //----------------------------------------------------------------------------------------------
-    // reionization
-    //----------------------------------------------------------------------------------------------
-    if(vars_C.Rec.reion_model>0)
-    {
-        vars_C.Rec.eval_ion_Tr=1;
-        //vars_C.Rec.do_separate_H_He=1;
-        vars_C.Rec.collisions=2;
-    }
-
-    set_cosmology(vars_C, cos, inp.verbosity);
-
-    //----------------------------------------------------------------------------------------------
     // set proper upper frequency once cosmology object is initialized
     //==============================================================================================
     if(inp.SPDE_pars.def_PDE_vars.include_photon_injection_decay)
@@ -96,9 +65,9 @@ void set_startup_data(Parameters_from_initfile &inp, Cosmos &cos, int wait)
         //------------------------------------------------------------------------------------------
         double Dlnx_tot=log(inp.SPDE_pars.xmax/inp.SPDE_pars.xmin);
         // zend here is the end of injection estimated as exp(-GX t ) ~ exp(-10)
-        double zend=max(inp.SPDE_pars.ze, cos.t_to_z(10.0/PIpars.Gamma_dec));
+        double zend=max(inp.SPDE_pars.ze, cosm.t_to_z(10.0/PIpars.Gamma_dec));
         inp.SPDE_pars.xmax=max(150.0, PIpars.x_dec/(1.0+zend));
-
+        
         //------------------------------------------------------------------------------------------
         // minimal frequency
         //------------------------------------------------------------------------------------------
@@ -108,14 +77,14 @@ void set_startup_data(Parameters_from_initfile &inp, Cosmos &cos, int wait)
         inp.SPDE_pars.xmin=(inp.SPDE_pars.ze<1000.0 ? min(xmin_s, xdec_thick) : xmin_s);
         // add extra points
         inp.SPDE_pars.npts+=(int)(log(xmin_s/inp.SPDE_pars.xmin)*inp.SPDE_pars.npts/Dlnx_tot);
-
+        
         if(inp.verbosity>=0)
             cout << " adding np= "
-                 << log(xmin_s/inp.SPDE_pars.xmin)*inp.SPDE_pars.npts/Dlnx_tot
-                 << " points at low frequencies " << endl;
+            << log(xmin_s/inp.SPDE_pars.xmin)*inp.SPDE_pars.npts/Dlnx_tot
+            << " points at low frequencies " << endl;
         //------------------------------------------------------------------------------------------
     }
-
+    
     //==============================================================================================
     // check FH heater normalization
     //==============================================================================================
@@ -123,7 +92,7 @@ void set_startup_data(Parameters_from_initfile &inp, Cosmos &cos, int wait)
     {
         if(inp.FH.heating_mode=="Decay_heating")
         {
-            double Eint=cos.Drho_rho_dec_tot_int(inp.FH.Gamma_X, inp.FH.zs, inp.FH.ze);
+            double Eint=cosm.Drho_rho_dec_tot_int(inp.FH.Gamma_X, inp.FH.zs, inp.FH.ze);
             inp.FH.fdm=inp.FH.Drho_rho/(Eint*4.85e+3);
         }
     }
@@ -135,12 +104,21 @@ void set_startup_data(Parameters_from_initfile &inp, Cosmos &cos, int wait)
     {
         // Select parametrization using m_dp when zcon == 0
         if(dPDE.PCpars.zcon==0.0)
-            inp.SPDE_pars.def_PDE_vars.PCpars.zcon=cos.m_dp_to_zcon(dPDE.PCpars.m_dp);
+            inp.SPDE_pars.def_PDE_vars.PCpars.zcon=cosm.m_dp_to_zcon(dPDE.PCpars.m_dp);
         
         if(dPDE.PCpars.model=="initial")
             inp.SPDE_pars.zs=dPDE.PCpars.zcon;
     }
+    
+    return;
+}
 
+//==================================================================================================
+void show_settings(const Parameters_from_initfile &inp,
+                   const initial_def_PDE_vars &dPDE,
+                   const Cosmos::parameters &vars_C,
+                   Cosmos &cosm)
+{
     //==============================================================================================
     // determine heating mode and give message
     //==============================================================================================
@@ -152,7 +130,9 @@ void set_startup_data(Parameters_from_initfile &inp, Cosmos &cos, int wait)
         if(vars_C.Rec.reion_model>0)
             cout << " Adding simple reionization treatment model " << vars_C.Rec.reion_model << endl;
 
-        //JDMOD: Added 21cm reionization model output
+        //------------------------------------------------------------------------------------------
+        // JDMOD: Added 21cm reionization model output
+        //------------------------------------------------------------------------------------------
         if(vars_C.Rec.reion_model==3 || vars_C.Rec.reion_model==4)
             cout << " Reionization model: " << vars_C.Rec.reion_model
                 << ", f_star = " << inp.P21cm.f_star
@@ -178,7 +158,7 @@ void set_startup_data(Parameters_from_initfile &inp, Cosmos &cos, int wait)
         else if(dPDE.heating_mode==2)
         {
             cout << " Heating by decaying particles."
-                 << "\n Effective lifetime of particle 1/Gamma_X = " << cos.t(dPDE.z_X)
+                 << "\n Effective lifetime of particle 1/Gamma_X = " << cosm.t(dPDE.z_X)
                  << " sec (or z_X = " << dPDE.z_X << ")" << endl;
 
             if(dPDE.Drho_rho==0.0)
@@ -234,7 +214,9 @@ void set_startup_data(Parameters_from_initfile &inp, Cosmos &cos, int wait)
         if(dPDE.include_photon_injection_decay) dPDE.PIpars.show_input();
     }
 
-    //JDMOD: Added 21cm modeling output
+    //----------------------------------------------------------------------------------------------
+    // JDMOD: Added 21cm modeling output
+    //----------------------------------------------------------------------------------------------
     if(inp.verbosity>=0)
     {
         if(inp.P21cm.model_21cm)
@@ -249,6 +231,84 @@ void set_startup_data(Parameters_from_initfile &inp, Cosmos &cos, int wait)
 
     if(inp.verbosity>=0) cout << endl;
 
+    return;
+}
+
+//==================================================================================================
+void set_startup_data(Parameters_from_initfile &inp, Cosmos &cosm, int wait)
+{
+    const initial_def_PDE_vars &dPDE=inp.SPDE_pars.def_PDE_vars;
+    string filename=inp.parameter_file;
+    
+    if(inp.verbosity>=0)
+    {
+        cout << endl;
+        cout << " output-path: " << inp.path << endl;
+        cout << " addname    : " << inp.addname << endl;
+        
+        if(filename!="") cout << " Using parameters corresponding to " << filename << endl;
+    }
+    
+    //==============================================================================================
+    // setting cosmology object using cosmology parameters
+    //==============================================================================================
+    double fDM_cosmo=(dPDE.heating_mode==1 ? dPDE.f_ann : 0.0);
+    inp.cosm_pars.Rec.f_ann=fDM_cosmo;
+    inp.cosm_pars.Rec.include_CF=1;
+    inp.cosm_pars.Rec.eval_ion_Tr=1;
+    
+    //----------------------------------------------------------------------------------------------
+    // reionization
+    //----------------------------------------------------------------------------------------------
+    if(inp.cosm_pars.Rec.reion_model>0)
+    {
+        inp.cosm_pars.Rec.eval_ion_Tr=1;
+        //inp.cosm_pars.Rec.do_separate_H_He=1;
+        inp.cosm_pars.Rec.collisions=2;
+    }
+    
+    set_cosmology(inp.cosm_pars, cosm, inp.verbosity);
+    
+    //==============================================================================================
+    // reset some of the variables that depend on cosmology object
+    //==============================================================================================
+    update_settings(inp, cosm);
+
+    //==============================================================================================
+    // give information about settings
+    //==============================================================================================
+    show_settings(inp, dPDE, inp.cosm_pars, cosm);
+    
+    if(wait==1) wait_f_r();
+
+    return;
+}
+
+//==================================================================================================
+void reset_startup_data(Parameters_from_initfile &inp, Cosmos &cosm, int wait)
+{
+    const initial_def_PDE_vars &dPDE=inp.SPDE_pars.def_PDE_vars;
+    string filename=inp.parameter_file;
+    
+    if(inp.verbosity>=0)
+    {
+        cout << endl;
+        cout << " output-path: " << inp.path << endl;
+        cout << " addname    : " << inp.addname << endl;
+        
+        if(filename!="") cout << " Using parameters corresponding to " << filename << endl;
+    }
+    
+    //==============================================================================================
+    // reset some of the variables that depend on cosmology object
+    //==============================================================================================
+    update_settings(inp, cosm);
+
+    //==============================================================================================
+    // give information about settings
+    //==============================================================================================
+    show_settings(inp, dPDE, inp.cosm_pars, cosm);
+    
     if(wait==1) wait_f_r();
 
     return;
