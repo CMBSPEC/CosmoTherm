@@ -629,10 +629,10 @@ void vars_PDE_def::reinitialize_vars_PDE_def(string mode, double zrein,
     if(show_mess)
     {
         cout << " shifted temperature (" << mode << ") at z= " << zrein
-        << "\n New temperatures are Tg = " << Tg  << " Te= " << Te
-        << " Te/Tg= " << rho << " Drho==DTe/Tg = " << Drho
-        << "\n with shift DTref_Tg= " << DTref_Tg
-        << " and total shift DT_Tin= " << DT_Tg_shift_tot << endl << endl;
+             << "\n New temperatures are Tg = " << Tg  << " Te= " << Te
+             << " Te/Tg= " << rho << " Drho==DTe/Tg = " << Drho
+             << "\n with shift DTref_Tg= " << DTref_Tg
+             << " and total shift DT_Tin= " << DT_Tg_shift_tot << endl << endl;
     }
 
     return;

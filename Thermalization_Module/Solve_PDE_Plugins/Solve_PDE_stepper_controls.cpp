@@ -85,6 +85,11 @@ struct Step_Size_Data
         int heating_mode=inp_def_PDE.initial.heating_mode;
 
         //================================================================================
+        // if termperature shift is coming then reset time-step [if needed...]
+        //================================================================================
+        if(TSD.do_shift) dz_z_curr=dz_z;
+        
+        //================================================================================
         // start with smaller steps initally [if wanted / needed]
         //================================================================================
         if(RP.do_fine_start && zout>zs*min(0.98, 1.0 - 2*dz_z) && heating_mode!=7)
