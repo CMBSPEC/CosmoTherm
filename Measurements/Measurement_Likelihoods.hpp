@@ -70,8 +70,8 @@ public:
     
     vector<double> lnLike(const vector<double> &nu_m,
                           const vector<double> &DI_m,
-                          bool deproject_gal,
-                          bool deproject_y, // == 1 deproject both T and y
+                          bool deproject_gal, // == 1 deproject gal
+                          bool deproject_y,   // == 1 deproject y
                           bool show=1);
 };
 

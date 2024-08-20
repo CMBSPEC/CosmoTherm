@@ -138,6 +138,9 @@ void Distortion_Data::init_DI_G_Y(double T0)
     return;
 }
 
+//============================================================================//
+// deprojections of DT & y only
+//============================================================================//
 vector<double> Distortion_Data::deproject_DT(vector<double> &DI_m)
 {
     // compute temperature projection
@@ -189,7 +192,7 @@ vector<double> Distortion_Data::deproject_DTy(vector<double> &DI_m)
 }
 
 //============================================================================//
-// deprojections of DT & galaxy
+// deprojections of DT & galaxy and y optionally
 //============================================================================//
 vector<double> Distortion_Data::deproject_DT_gal(vector<double> &DI_m)
 {
@@ -217,7 +220,7 @@ vector<double> Distortion_Data::deproject_DT_gal(vector<double> &DI_m)
     for(int inu=0; inu<(int)nu.size(); inu++)
         DI_m[inu]-=D_T*DI_G[inu]+g0*DI_gal[inu];
 
-    return {D_T, g0};
+    return {D_T, 0.0, g0};
 }
 
 //============================================================================//
