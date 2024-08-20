@@ -102,7 +102,6 @@ struct Step_Size_Data
         if(dz_h!=0.0)
         {
             // to make sure one is not missing the peak of heating
-            //if(fabs(zout-z_h)<=50.0*dz_h) dz_z_curr=10.0*dsig_zh;
             if(fabs(zout-z_h)<=50.0*dz_h) dz_z_curr=dsig_zh;
 
             if(fabs(zout-z_h)<=5.0*dz_h)

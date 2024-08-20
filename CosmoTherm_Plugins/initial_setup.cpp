@@ -108,6 +108,9 @@ void update_settings(Parameters_from_initfile &inp, Cosmos &cosm)
         
         if(dPDE.PCpars.model=="initial")
             inp.SPDE_pars.zs=dPDE.PCpars.zcon;
+
+        if(dPDE.PCpars.model=="delta")
+            inp.SPDE_pars.zs=dPDE.PCpars.zcon*1.1;
     }
     
     return;
