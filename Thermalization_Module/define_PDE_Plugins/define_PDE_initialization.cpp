@@ -196,6 +196,8 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
         startup.derived.sig_h=inpI.PCpars.sig*inpI.z_h;
         startup.derived.dz_h=startup.derived.sig_h;
         startup.derived.sig_scale=1.0;
+        // TESTS
+        startup.derived.sig_scale=1000.0;
 
         // to get proper initial condition [cases are handled inside class]
         Drho_rho=inpI.PCpars.Drho_rho/(1.0+inpI.PCpars.Drho_rho); // Drho/rho|in --> Drho/rho|CMB

@@ -632,6 +632,8 @@ struct vars_PDE_def : Solution_Data
     //==============================================================================================
     // effective temperature with respect to rho
     //==============================================================================================
+    // TESTS
+    //double Get_Tg_eff_rho() const { cout << Get_DG31_G31() << " " << Get_Tg()/Get_Tz() << " " << Get_Tg_Tz() << endl; return Get_Tg()*pow(1.0+Get_DG31_G31(), 0.25); }
     double Get_Tg_eff_rho() const { return Get_Tg()*pow(1.0+Get_DG31_G31(), 0.25); }
 
     double Get_DTg_Tg_eff_rho() const
