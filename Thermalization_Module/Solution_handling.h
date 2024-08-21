@@ -95,7 +95,7 @@ struct Solution_Data
     // general info that is also used by Grace
     double Grace_DT_Tg_shift_tot;
     double Grace_DTg_Tg_eff_N;
-    double Grace_Tg_Tz;
+    double Grace_Tg_Tz, Grace_Tg_Tin;
     double Grace_Teq_fac;
 
     Solution_Data()
@@ -104,7 +104,7 @@ struct Solution_Data
         index_x10=index_x5=0;
         Drho=0.0;             // Drho is expected to be always used
         XHI=XHeI=XHeII=-1.0;  // values when solution is not using this
-        Grace_Teq_fac=Grace_Tg_Tz=1.0;
+        Grace_Teq_fac=Grace_Tg_Tz=Grace_Tg_Tin=1.0;
         Grace_DT_Tg_shift_tot=Grace_DTg_Tg_eff_N=0.0;
     }
 };

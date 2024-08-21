@@ -639,14 +639,14 @@ void plot_solution_DIx(int m,
         if(SD.DH.print_sel=="Ix") Dnx+=npl;
 
         Dnx*=pow(x, 3); // DIx=x^3 Dnx
-        Dnx*=Io_gamma;  // 270e+6 is conversion to Jy/sr
+        Dnx*=Io_gamma;  // conversion to Jy/sr
         Dnx*=scale;
 
         GracePrintf((graph+".s"+int_to_string(m)+" point %10.40f, %10.40f").c_str(), x, Dnx);
         if(SD.DH.print_sel=="Ix" && m==0)
         {
             // initial blackbody
-            double neq=nbb_func(x);
+            double neq=nbb_func(x*SD.Grace_Tg_Tin);
             GracePrintf((graph+".s50 point %10.40f, %10.40f").c_str(), x, neq*pow(x, 3)*Io_gamma);
 
             // final equilibrium blackbody

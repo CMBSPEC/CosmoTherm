@@ -338,6 +338,30 @@ void vars_PDE_def::initialize_distortion()
             double P=one_minus_exp_mx(inp.initial.PCpars.P1_in/xin);
             Dnx[i]=-P*nbb_func(xin);
         }
+        
+/*      // This part is attempting to use TN as a reference temperature.
+        // It makes a lot less sense though.
+        // remember Tg==TN is refernce and Tz == TCMB(z)
+        double Tg_TCMB =Get_Tg_Tz(); // == TN/TCMB
+        double Tin_TCMB=pow(1.0+inp.initial.PCpars.Drho_rho, -0.25);
+        double Tg_Tin = Tg_TCMB/Tin_TCMB;
+        double DT_Tin  =Tg_Tin-1.0;
+
+        cout << Tg_TCMB << " " << Tin_TCMB << " " << Tg_Tin << endl;
+        wait_f_r();
+        
+        // this assumes that x=hnu/kTg with Tg==Tin > TCMB [==Tz] at the beginning
+        for(int i=0; i<nx; i++)
+        {
+            double xg =x[i];       // xg  = hnu/kTg
+            double xin=xg*Tg_Tin;  // xin = hnu/kTin
+            double x  =xg*Tg_TCMB; // x   = hnu/kTCMB
+            double P=one_minus_exp_mx(inp.initial.PCpars.P1/x);
+            double Dnpl=temperature_shift(xg, DT_Tin); // == nbb(xin)-nbb(xg)
+            
+            Dnx[i]=Dnpl - P*nbb_func(xin);
+        }
+*/
     }
 
     return;
@@ -389,8 +413,12 @@ void compute_initial_runtime_parameters(double zs, double Drho_rho,
 
     if(heating_mode==10) // photon conversion
     {
+        // Teff based on energy density is Tin
+        double Tin=Teff;
+        // Tin --> scale to TN
+        //Teff=Tin*(1.0+inp.initial.PCpars.DTN_Tin);
         DEF.Tg_Tz=Teff/Tz;
-        Te=Teff;
+        Te=Tin;
     }
 
     //==============================================================================================
@@ -401,6 +429,7 @@ void compute_initial_runtime_parameters(double zs, double Drho_rho,
     DEF.update_densities_cosm(zs);
     DEF.update_temperatures(zs, Te/Tz/DEF.Tg_Tz-1.0);
 
+    // TODO: PC check these for consistency
     DEF.Tg_in=Teff/(1.0+zs);
     DEF.Tg_rho_in=Teff/(1.0+zs);
     DEF.Tg_N_in=Teff/(1.0+zs)*pow(1.0+DEF.inputs.initial.DN_N, 1.0/3.0);
