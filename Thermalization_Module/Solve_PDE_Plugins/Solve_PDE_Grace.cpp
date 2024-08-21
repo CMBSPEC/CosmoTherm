@@ -645,13 +645,18 @@ void plot_solution_DIx(int m,
         GracePrintf((graph+".s"+int_to_string(m)+" point %10.40f, %10.40f").c_str(), x, Dnx);
         if(SD.DH.print_sel=="Ix" && m==0)
         {
+            // TODO: something still does not make sense here [although this seems correct]
             // initial blackbody
             double neq=nbb_func(x*SD.Grace_Tg_Tin);
-            GracePrintf((graph+".s50 point %10.40f, %10.40f").c_str(), x, neq*pow(x, 3)*Io_gamma);
+            double Ieq=neq*pow(x, 3)*Io_gamma;
+            //double Ieq=neq*pow(x/SD.Grace_Tg_Tin, 3)*Io_gamma;
+            GracePrintf((graph+".s50 point %10.40f, %10.40f").c_str(), x, Ieq);
 
             // final equilibrium blackbody
             neq=nbb_func(x*SD.Grace_Tg_Tz);
-            GracePrintf((graph+".s51 point %10.40f, %10.40f").c_str(), x, neq*pow(x, 3)*Io_gamma);
+            Ieq=neq*pow(x, 3)*Io_gamma;
+            //Ieq=neq*pow(x/SD.Grace_Tg_Tz, 3)*Io_gamma;
+            GracePrintf((graph+".s51 point %10.40f, %10.40f").c_str(), x, Ieq);
         }
     }
 
