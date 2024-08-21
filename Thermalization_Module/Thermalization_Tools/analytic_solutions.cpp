@@ -88,10 +88,13 @@ double compute_Tg_x(double x, double Dn, double Tg)
 {
     if(Dn==0.0) return Tg;
     
-    if(x>=0.01) return Tg/( 1.0+log_1_p_1_over_n_x_m1(x, Dn) );
-    
-    double npl=exp(-x)/one_minus_exp_mx_l(x), Dn_n=Dn/npl, DD1=1.0+Dn_n;
-    return Tg*(DD1-Dn_n*x*( 0.5-(1.0+DD1)*x/(12.0*DD1)+x*x/(24.0*DD1*DD1) ) );
+    return Tg/( 1.0+log_1_p_1_over_n_x_m1(x, Dn) );
+
+//TODO: there may be problems for small distortions...
+//    if(x>=0.01) return Tg/( 1.0+log_1_p_1_over_n_x_m1(x, Dn) );
+//
+//    double npl=exp(-x)/one_minus_exp_mx_l(x), Dn_n=Dn/npl, DD1=1.0+Dn_n;
+//    return Tg*(DD1-Dn_n*x*( 0.5-(1.0+DD1)*x/(12.0*DD1)+x*x/(24.0*DD1*DD1) ) );
 }
 
 //==================================================================================================
