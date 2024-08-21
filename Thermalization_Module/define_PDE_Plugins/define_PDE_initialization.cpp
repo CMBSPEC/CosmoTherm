@@ -198,8 +198,14 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
         startup.derived.sig_scale=1.0;
 
         // to get proper initial condition [cases are handled inside class]
-        Drho_rho=inpI.PCpars.Drho_rho_int(1.0e-5, 100.0);
+        Drho_rho=inpI.PCpars.Drho_rho/(1.0+inpI.PCpars.Drho_rho); // Drho/rho|in --> Drho/rho|CMB
 
+        // some checks
+        //cout << inpI.PCpars.DTin_TCMB(1.0e-6, 100.0) << " " << Drho_rho << " " << inpI.PCpars.Drho_rho << endl;
+        //cout << (1.0+inpI.PCpars.DTin_TCMB(1.0e-6, 100.0))*pow(1.0+inpI.PCpars.Drho_rho, 0.25) << endl;
+        //wait_f_r();
+
+        // some outputs
         //inpI.PCpars.output_Drho_rho_int(1.0e-8, 10.0, 200);
         //inpI.PCpars.output_Px(1.0e-8, 1.0e+2, 300);
     }
@@ -327,7 +333,7 @@ void vars_PDE_def::initialize_distortion()
         for(int i=0; i<nx; i++)
         {
             double xin=x[i];
-            double P=one_minus_exp_mx(inp.initial.PCpars.P1/xin);
+            double P=one_minus_exp_mx(inp.initial.PCpars.P1_in/xin);
             Dnx[i]=-P*nbb_func(xin);
         }
     }

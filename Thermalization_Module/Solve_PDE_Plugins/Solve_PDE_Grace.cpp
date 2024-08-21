@@ -346,7 +346,7 @@ void prepare_Grace_normal_runs(double xmin, double xmax, string print_sel)
 
     if(print_sel=="Ix")
     {
-        set_world("G0", xmin, xmax, 1.0e-3, 2.0e+9);
+        set_world("G0", xmin, xmax, 1.0e-3, 2.0e+10);
         setup_axis_ticks_LOG_LOG("G0", 0, 1);
     }
 
@@ -365,7 +365,7 @@ void prepare_Grace_normal_runs(double xmin, double xmax, string print_sel)
     //===============================================================
     // overall setup for G1
     //===============================================================
-    set_world("G1", 0.0001, 150, -2.0e-6, 2.0e-6);
+    set_world("G1", xmin, xmax, -2.0e-6, 2.0e-6);
     set_view ("G1", 0.18, 1.28, 0.1, 0.48);
 
     //===============================================================
@@ -622,6 +622,8 @@ void plot_solution_DIx(int m,
     //==============================================================================================
     // main output
     //==============================================================================================
+    double Io_gamma=270.0e+6*pow(SD.Grace_Tg_Tz, 3);  // 270e+6 is conversion to Jy/sr for T0
+    
     for(int i=0; i<SD.nx; i++)
     {
         double x=SD.x[i], Dnx=0.0, npl=nbb_func(x);
@@ -637,7 +639,7 @@ void plot_solution_DIx(int m,
         if(SD.DH.print_sel=="Ix") Dnx+=npl;
 
         Dnx*=pow(x, 3); // DIx=x^3 Dnx
-        Dnx*=270.0e+6;  // 270e+6 is conversion to Jy/sr
+        Dnx*=Io_gamma;  // 270e+6 is conversion to Jy/sr
         Dnx*=scale;
 
         GracePrintf((graph+".s"+int_to_string(m)+" point %10.40f, %10.40f").c_str(), x, Dnx);
@@ -645,12 +647,11 @@ void plot_solution_DIx(int m,
         {
             // initial blackbody
             double neq=nbb_func(x);
-            //GracePrintf((graph+".s50 point %10.40f, %10.40f").c_str(), x, neq*pow(x, 3)*270.0e+6);
+            GracePrintf((graph+".s50 point %10.40f, %10.40f").c_str(), x, neq*pow(x, 3)*Io_gamma);
 
             // final equilibrium blackbody
-            x*=SD.Grace_Tg_Tz;
-            neq=nbb_func(x) * SD.Grace_Tg_Tz; // extra factor dx --> dx_final
-            GracePrintf((graph+".s51 point %10.40f, %10.40f").c_str(), x, neq*pow(x, 3)*270.0e+6);
+            neq=nbb_func(x*SD.Grace_Tg_Tz);
+            GracePrintf((graph+".s51 point %10.40f, %10.40f").c_str(), x, neq*pow(x, 3)*Io_gamma);
         }
     }
 
@@ -984,7 +985,7 @@ void output_Grace_normal_output(double zout, bool write_to_disk,
     GracePrintf("G0.s50 LEGEND \"\\4Initial Blackbody\"");
 
     set_linestyle("G0.s51", 4, 1.0, 3);
-    GracePrintf("G0.s51 LEGEND \"\\4Equilibrium Blackbody\"");
+    GracePrintf("G0.s51 LEGEND \"\\4Final Blackbody\"");
     
     //==============================================================================================
     // preparations for G1

@@ -759,6 +759,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
         // find optimal dz. This depends on runmodes, so please check function
         //================================================================================
         SSD.set_dz_z_curr(RP, ASD0.V, TSD, settings);
+        
+        if(RP.do_fine_start) SSD.set_dz_z_curr_yparameter(cosm, ASD0.V.Get_ye());
 
         //================================================================================
         // control of redshift variables
