@@ -51,8 +51,8 @@ void Photon_Conversion_pars::set_params(double dt_dz_con, double H_z_con_eV, dou
     // for heating integral
     fcon_h = Drho_rho;
     
-    // correct P1 using proper initial temperature [if this was needed]
-    //P1/=(1.0+DT_TCMB);
+    // correct P1_in using proper initial temperature
+    P1_in=P1/(1.0+DT_TCMB);
 }
 
 //==================================================================================================

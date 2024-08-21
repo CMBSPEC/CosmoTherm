@@ -41,7 +41,7 @@ public:
     double eps_dp;
 
     // derived parameters
-    double P1;               // conversion probability at x=1
+    double P1, P1_in;        // conversion probability at x=1 and xin=1.0
     double zcon;             // conversion redshift for Gaussian f(z)
     double fcon_h;           // heating coefficient
     double DT_TCMB;          // change of the initial to final temperature
@@ -55,7 +55,7 @@ public:
         m_dp=0.0;
         eps_dp=0.0;
         
-        P1=fcon_h=0.0;
+        P1=P1_in=fcon_h=0.0;
         zcon=0.0;
         sig=0.01;  // [best not change...]
         dt_dz_con=1.0;
