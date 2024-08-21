@@ -34,8 +34,8 @@ void Photon_Conversion_pars::set_params(double dt_dz_con, double H_z_con_eV, dou
             // uses the m_dp + eps setup (always valid)
             P1 = PI*pow(m_dp * eps_dp, 2)*adiab_val/( H_z_con_eV*(1.0+zcon) * TCMB_con_eV);
             
-            DT_TCMB=DTin_TCMB(1.0e-5, 100.0);
-            Drho_rho=Drho_rho_int(1.0e-5, 100.0);
+            DT_TCMB=DTin_TCMB(1.0e-6, 100.0);
+            Drho_rho=Drho_rho_int(1.0e-6, 100.0, 1.0+DT_TCMB);
         }
     }
     else if(con_case=="axion")
@@ -43,8 +43,8 @@ void Photon_Conversion_pars::set_params(double dt_dz_con, double H_z_con_eV, dou
     else throw_error("Photon_Conversion_pars::set_params", "case unknown", 3);
     
     // checking some of the derived properties and functions
-    //double Dr=Drho_rho_int(1.0e-5, 100.0, 1.0+DT_TCMB);
-    //cout << Drho_rho << " " << Dr << " " << Drho_rho_int(1.0e-5, 100.0, 1.0-Dr/4.0) << endl;
+    //double Dr=Drho_rho_int(1.0e-6, 100.0, 1.0+DT_TCMB);
+    //cout << Drho_rho << " " << Dr << " " << Drho_rho_int(1.0e-6, 100.0, 1.0-Dr/4.0) << endl;
     //cout << DT_TCMB << " " << -Dr/4.0 << endl;
     //exit(0);
     
@@ -52,7 +52,7 @@ void Photon_Conversion_pars::set_params(double dt_dz_con, double H_z_con_eV, dou
     fcon_h = Drho_rho;
     
     // correct P1 using proper initial temperature [if this was needed]
-    P1/=(1.0+DT_TCMB);
+    //P1/=(1.0+DT_TCMB);
 }
 
 //==================================================================================================
@@ -108,7 +108,7 @@ void Photon_Conversion_pars::output_Drho_rho_int(double DTin_TCMB_min, double DT
     init_xarr(DTin_TCMB_min, DTin_TCMB_max, xarr, np, 1, 0);
 
     for(int i=0; i<np; i++)
-     ofile << xarr[i] << " " << Drho_rho_int(1.0e-5, 100.0, 1.0+xarr[i]) << endl;
+     ofile << xarr[i] << " " << Drho_rho_int(1.0e-6, 100.0, 1.0+xarr[i]) << endl;
 
     ofile.close();
     exit(1);
@@ -133,7 +133,7 @@ double func_find_Tin(double *DTin_TCMB, void *p)
                Drho_rho_in/4.0*(1.0-3.0/8.0*Drho_rho_in*(1.0-7.0/12.0*Drho_rho_in) ) :
                f-1.0);
     
-    // 1+DTin_TCMB == 1/(1+Drho_rho_in)^(1/4) --> DTin_TCMB == 1/(1+Drho_rho_in)^(1/4) - 1
+    // 1+DTin_TCMB == 1/(1+Drho_rho_in)^(1/4) --> DTin_TCMB == 1/(1+Drho_rho_in)^(1/4) - 1 == (1-f)/f
     return (*DTin_TCMB) + Df/f;
 }
 
@@ -142,12 +142,6 @@ double Photon_Conversion_pars::DTin_TCMB(double xmin, double xmax)
     Photon_Conversion_data_Tin d={xmin, xmax, this};
     double a=0.0, b=10.0, acc=1.0e-8;
     return find_root_brent(func_find_Tin, &d, a, b, acc, "Photon_Conversion_pars::DTin_TCMB");
-}
-
-double Photon_Conversion_pars::Drho_rho_int(double xmin, double xmax)
-{
-    double r=DTin_TCMB(xmin, xmax);
-    return Drho_rho_int(xmin, xmax, 1.0+r);
 }
 
 //==================================================================================================

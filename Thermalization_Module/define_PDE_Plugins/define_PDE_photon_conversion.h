@@ -73,7 +73,6 @@ public:
     void output_Px(double xmin, double xmax, int np=200);
 
     double Drho_rho_int(double xmin, double xmax, double Tin_TCMB);
-    double Drho_rho_int(double xmin, double xmax);
     double DTin_TCMB(double xmin, double xmax);
     void output_Drho_rho_int(double DTin_TCMB_min, double DTin_TCMB_max, int np=200);
 
