@@ -36,7 +36,7 @@ public:
     double dt_dz_con;        // normalization for delta-function conversion
 
     // input parameters
-    double Drho_rho;
+    double Drho_rho, DN_N;   // both relative to the initial temperature
     double m_dp;
     double eps_dp;
 
@@ -45,13 +45,14 @@ public:
     double zcon;             // conversion redshift for Gaussian f(z)
     double fcon_h;           // heating coefficient
     double DT_TCMB;          // change of the initial to final temperature
-
+    double DTN_Tin;          // DTN/T|in based on number integral
+    
     Photon_Conversion_pars()
     {
         con_case="dark-photon";
         model="delta";      // 'initial' and 'delta'
         shift_G2=0;
-        Drho_rho=0.0;
+        Drho_rho=DN_N=0.0;
         m_dp=0.0;
         eps_dp=0.0;
         
@@ -59,7 +60,7 @@ public:
         zcon=0.0;
         sig=0.01;  // [best not change...]
         dt_dz_con=1.0;
-        DT_TCMB=0.0;
+        DT_TCMB=DTN_Tin=0.0;
     }
     
     ~Photon_Conversion_pars(){}
@@ -73,7 +74,9 @@ public:
     void output_Px(double xmin, double xmax, int np=200);
 
     double Drho_rho_int(double xmin, double xmax, double Tin_TCMB);
+    double DN_N_int(double xmin, double xmax, double Tin_TCMB);
     double DTin_TCMB(double xmin, double xmax);
+    double DT_N_Tin(double xmin, double xmax); // temperature based on Number density
     void output_Drho_rho_int(double DTin_TCMB_min, double DTin_TCMB_max, int np=200);
 
     void create_sstring_input(std::ostringstream &str) const
@@ -82,6 +85,7 @@ public:
         str << " photon conversion: case = " << con_case << endl;
         str << " photon conversion: model = " << model << endl;
         str << " photon conversion: Drho_rho = " << Drho_rho << endl;
+        str << " photon conversion: DN_N = " << DN_N << endl;
         str << " photon conversion: zcon = " << zcon << endl;
         str << " photon conversion: m_dp = " << m_dp << endl;
         str << " photon conversion: eps_dp = " << eps_dp << endl;
@@ -93,8 +97,10 @@ public:
     {
         str << " photon conversion: derived parameters:" << endl;
         str << " photon conversion: P1 = " << P1 << endl;
+        str << " photon conversion: P1_in = " << P1_in << endl;
         str << " photon conversion: fcon_h = " << fcon_h << endl;
         str << " photon conversion: DT_TCMB = " << DT_TCMB << endl;
+        str << " photon conversion: DTN_Tin = " << DTN_Tin << endl;
     }
 
     void create_sstring(std::ostringstream &str) const

@@ -35,7 +35,10 @@ void Photon_Conversion_pars::set_params(double dt_dz_con, double H_z_con_eV, dou
             P1 = PI*pow(m_dp * eps_dp, 2)*adiab_val/( H_z_con_eV*(1.0+zcon) * TCMB_con_eV);
             
             DT_TCMB=DTin_TCMB(1.0e-6, 100.0);
+            DTN_Tin=DT_N_Tin(1.0e-6, 100.0);
+            
             Drho_rho=Drho_rho_int(1.0e-6, 100.0, 1.0+DT_TCMB);
+            DN_N    =DN_N_int(1.0e-6, 100.0, 1.0+DT_TCMB);
         }
     }
     else if(con_case=="axion")
@@ -52,38 +55,40 @@ void Photon_Conversion_pars::set_params(double dt_dz_con, double H_z_con_eV, dou
     fcon_h = Drho_rho;
     
     // correct P1_in using proper initial temperature
+    // P1/x == P1 / (Tin_TCMB xin) --> P1_in = P1 / Tin_TCMB == P1 / (1+DT_TCMB)
     P1_in=P1/(1.0+DT_TCMB);
 }
 
 //==================================================================================================
 // compute proper energy density change with respect to initial blackbody spectrum at Tin > TCMB
 //==================================================================================================
-struct Photon_Conversion_data{ double gamma_xin; };
+struct Photon_Conversion_data{ double gamma_xin; int pow; };
 
 //--------------------------------------------------------------------------------------------------
 // this is with respect to the initial blackbody at T=Tin>TCMB
 //--------------------------------------------------------------------------------------------------
 double func_npl(double lxin, void *p)
 {
+    Photon_Conversion_data d=*((Photon_Conversion_data *)p);
     double xin=exp(lxin);
     double npl=nbb_func(xin);
     
-    return pow(xin, 4) * npl;
+    return pow(xin, d.pow+1) * npl;
 }
 
-double func_Drho_int(double lxin, void *p)
+double func_Dn_int(double lxin, void *p)
 {
     Photon_Conversion_data d=*((Photon_Conversion_data *)p);
     double xin=exp(lxin);
     double DP=one_minus_exp_mx(d.gamma_xin/xin); // 1-P = 1-exp(-gamma_x/x)
     double npl=nbb_func(xin);
     
-    return pow(xin, 4) * npl * DP;
+    return pow(xin, d.pow+1) * npl * DP;
 }
 
 double Photon_Conversion_pars::Drho_rho_int(double xmin, double xmax, double Tin_TCMB)
 {
-    Photon_Conversion_data D;
+    Photon_Conversion_data D={P1, 3};
     double epsInt=1.0e-8, epsabs=1.0e-40, lxmin=log(xmin), lxmax=log(xmax);
 
     // get blackbody integral part for chosen xmin and xmax
@@ -91,9 +96,24 @@ double Photon_Conversion_pars::Drho_rho_int(double xmin, double xmax, double Tin
     
     // get converted spectrum part
     D.gamma_xin=P1/Tin_TCMB; // P1 used TCMB(z_con) to normalize x==1 --> factor of TCMB/Tin
-    double Drho=Integrate_using_Patterson_adaptive(lxmin, lxmax, epsInt, epsabs, func_Drho_int, &D);
+    double Drho=Integrate_using_Patterson_adaptive(lxmin, lxmax, epsInt, epsabs, func_Dn_int, &D);
 
     return -Drho/rhopl_in;
+}
+
+double Photon_Conversion_pars::DN_N_int(double xmin, double xmax, double Tin_TCMB)
+{
+    Photon_Conversion_data D={P1, 2};
+    double epsInt=1.0e-8, epsabs=1.0e-40, lxmin=log(xmin), lxmax=log(xmax);
+
+    // get blackbody integral part for chosen xmin and xmax
+    double Npl_in=Integrate_using_Patterson_adaptive(lxmin, lxmax, epsInt, epsabs, func_npl, &D);
+    
+    // get converted spectrum part
+    D.gamma_xin=P1/Tin_TCMB; // P1 used TCMB(z_con) to normalize x==1 --> factor of TCMB/Tin
+    double DN=Integrate_using_Patterson_adaptive(lxmin, lxmax, epsInt, epsabs, func_Dn_int, &D);
+
+    return -DN/Npl_in;
 }
 
 //==================================================================================================
@@ -137,11 +157,32 @@ double func_find_Tin(double *DTin_TCMB, void *p)
     return (*DTin_TCMB) + Df/f;
 }
 
+//--------------------------------------------------------------------------------------------------
+// temperature based on energy density constraint
+//--------------------------------------------------------------------------------------------------
 double Photon_Conversion_pars::DTin_TCMB(double xmin, double xmax)
 {
     Photon_Conversion_data_Tin d={xmin, xmax, this};
     double a=0.0, b=10.0, acc=1.0e-8;
     return find_root_brent(func_find_Tin, &d, a, b, acc, "Photon_Conversion_pars::DTin_TCMB");
+}
+
+//--------------------------------------------------------------------------------------------------
+// temperature based on Number density
+//--------------------------------------------------------------------------------------------------
+double Photon_Conversion_pars::DT_N_Tin(double xmin, double xmax)
+{
+    double DTin_TCMB_v=DTin_TCMB(xmin, xmax);
+    double DN_N_in=DN_N_int(xmin, xmax, 1.0+DTin_TCMB_v);
+
+    // f=TN/Tin
+    double f =pow(1.0+DN_N_in, 1.0/3.0);
+    double Df=(fabs(DN_N_in)<1.0e-6 ?
+               DN_N_in/3.0*(1.0-DN_N_in/3.0*(1.0-5.0/9.0*DN_N_in) ) :
+               f-1.0);
+    
+    // DTN_Tin == (1+DN_N_in)^(1/3) - 1 == Df
+    return Df;
 }
 
 //==================================================================================================
