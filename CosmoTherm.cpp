@@ -848,7 +848,7 @@ int main(int narg, char *args[])
         // CosmoTherm call for reference Xe
         //===========================================================================
         Parameters_from_initfile pref=parameters;
-        pref.SPDE_pars.solver="PDE";
+        //pref.SPDE_pars.solver="PDE";
         pref.SPDE_pars.def_PDE_vars.heating_mode=0;
         //pref.SPDE_pars.Grace_video=0;
         //pref.SPDE_pars.write_outputs=0;
@@ -892,6 +892,7 @@ int main(int narg, char *args[])
         cout << " reference run " << endl;
         FIRAS.lnLike(res0.nu, res0.DI, 0, 0);
         FIRAS.lnLike(res0.nu, res0.DI, 1, 0);
+        FIRAS.lnLike(res0.nu, res0.DI, 1, 1);
         PIXIE.lnLike(res0.nu, res0.DI, 1);
         ARC.lnLike(res0.nu, res0.DI);
         Dow.lnLike(res0.nu, res0.DI);
@@ -902,6 +903,7 @@ int main(int narg, char *args[])
         cout << "\n main run " << endl;
         FIRAS.lnLike(res1.nu, res1.DI, 0, 0);
         FIRAS.lnLike(res1.nu, res1.DI, 1, 0);
+        FIRAS.lnLike(res1.nu, res1.DI, 1, 1);
         PIXIE.lnLike(res1.nu, res1.DI, 1);
         ARC.lnLike(res1.nu, res1.DI);
         Dow.lnLike(res1.nu, res1.DI);

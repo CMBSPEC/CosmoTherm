@@ -332,25 +332,21 @@ void vars_PDE_def::initialize_distortion()
 
     if(heating_mode==10 && inp.initial.PCpars.model=="initial") // photon conversion case
     {
-        // this assumes that x=hnu/kTg with Tg==Tin > TCMB [==Tz] at the beginning
-        for(int i=0; i<nx; i++)
-        {
-            double xin=x[i];
-            double P=one_minus_exp_mx(inp.initial.PCpars.P1_in/xin);
-            Dnx[i]=-P*nbb_func(xin);
-        }
-        
-/*      // This part is attempting to use TN as a reference temperature.
-        // It makes a lot less sense though.
+//        // this assumes that x=hnu/kTg with Tg==Tin > TCMB [==Tz] at the beginning
+//        for(int i=0; i<nx; i++)
+//        {
+//            double xin=x[i];
+//            double P=one_minus_exp_mx(inp.initial.PCpars.P1_in/xin);
+//            Dnx[i]=-P*nbb_func(xin);
+//        }
+
+        // This part used TN as a reference temperature.
         // remember Tg==TN is refernce and Tz == TCMB(z)
         double Tg_TCMB =Get_Tg_Tz(); // == TN/TCMB
         double Tin_TCMB=pow(1.0+inp.initial.PCpars.Drho_rho, -0.25);
         double Tg_Tin = Tg_TCMB/Tin_TCMB;
         double DT_Tin  =Tg_Tin-1.0;
 
-        cout << Tg_TCMB << " " << Tin_TCMB << " " << Tg_Tin << endl;
-        wait_f_r();
-        
         // this assumes that x=hnu/kTg with Tg==Tin > TCMB [==Tz] at the beginning
         for(int i=0; i<nx; i++)
         {
@@ -362,7 +358,6 @@ void vars_PDE_def::initialize_distortion()
             
             Dnx[i]=Dnpl - P*nbb_func(xin);
         }
-*/
     }
 
     return;
