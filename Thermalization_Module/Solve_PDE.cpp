@@ -760,7 +760,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
         //================================================================================
         SSD.set_dz_z_curr(RP, ASD0.V, TSD, settings);
         
-        if(RP.do_fine_start && SSD.zout>zs*0.98)
+        if(RP.do_fine_start && ASD0.V.Get_ye()<=2.0)
             SSD.set_dz_z_curr_yparameter(cosm, ASD0.V.Get_ye());
 
         //================================================================================

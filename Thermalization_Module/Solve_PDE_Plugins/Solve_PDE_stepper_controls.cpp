@@ -92,11 +92,11 @@ struct Step_Size_Data
         //================================================================================
         // start with smaller steps initally [if wanted / needed]
         //================================================================================
-        if(RP.do_fine_start && zout>zs*min(0.98, 1.0 - 2*dz_z) && heating_mode!=7)
-        {
-            //dz_z_curr=dz_z/20.0; // very safe. This was used previously
-            dz_z_curr=dz_z/5.0;
-        }
+        //if(RP.do_fine_start && zout>zs*min(0.98, 1.0 - 2*dz_z) && heating_mode!=7)
+        //{
+        //    //dz_z_curr=dz_z/20.0; // very safe. This was used previously
+        //    dz_z_curr=dz_z/5.0;
+        //}
 
         //================================================================================
         // if there is some quasi-instantaneous energy release: resolve well in z
@@ -194,8 +194,8 @@ struct Step_Size_Data
 
     void set_dz_z_curr_yparameter(Cosmos &cosm, double ye)
     {
-        double Dy_y  =2.0e-1;
-        double Dymin =1.0e-5;
+        double Dy_y  =5.0e-1;
+        double Dymin =5.0e-6;
 
         double dtau_dz=cosm.dtau_C_dz(zin);
         double Thz=cosm.ThetaCMB(zin);

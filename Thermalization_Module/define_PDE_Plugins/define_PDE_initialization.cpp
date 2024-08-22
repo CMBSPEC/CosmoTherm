@@ -191,14 +191,15 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
         inpI.PCpars.set_params(dt_dz_con, H_z_con_eV, T_z_con_eV, adiab_val);
 
         // to ensure fine sampling around conversion point
-        inpI.z_h=inpI.PCpars.zcon;
-        startup.derived.t_h=cosm.t(inpI.z_h);
-        startup.derived.sig_h=inpI.PCpars.sig*inpI.z_h;
-        startup.derived.dz_h=startup.derived.sig_h;
-        startup.derived.sig_scale=1.0;
-        // TESTS
-        startup.derived.sig_scale=1000.0;
-
+        if(inpI.PCpars.model=="delta")
+        {
+            inpI.z_h=inpI.PCpars.zcon;
+            startup.derived.t_h=cosm.t(inpI.z_h);
+            startup.derived.sig_h=inpI.PCpars.sig*inpI.z_h;
+            startup.derived.dz_h=startup.derived.sig_h;
+            startup.derived.sig_scale=1.0;
+        }
+        
         // to get proper initial condition [cases are handled inside class]
         Drho_rho=inpI.PCpars.Drho_rho/(1.0+inpI.PCpars.Drho_rho); // Drho/rho|in --> Drho/rho|CMB
 
@@ -383,15 +384,16 @@ void compute_initial_runtime_parameters(double zs, double Drho_rho,
     //==============================================================================================
     if(Drho_rho>=1.0) throw_error("compute_initial_runtime_parameters", "Drho_rho not allowed", 1);
     double Tz=DEF.cosm->TCMB(zs), Teff=Tz*pow(1.0-Drho_rho, 0.25), Te;
-
+    double Tref=Teff; // initial reference blackbody temperature
+    
     if(DEF.runflags.rescale_Tg)
     {
-        DEF.Tg_Tz=Teff/Tz;
-        Te=Teff;
+        DEF.Tg_Tz=Tref/Tz;
+        Te=Tref;
     }
     else
     {
-        Teff=Tz;
+        Tref=Tz;
         DEF.Tg_Tz=1.0;
         Te=Tz;
     }
@@ -399,14 +401,14 @@ void compute_initial_runtime_parameters(double zs, double Drho_rho,
     if(heating_mode==6) // const mu with x==xe
     {
         double mu_in=inp.initial.mu_in;
-        Teff=Tz/pow(1.-1.110626535*mu_in + 0.7599088773*mu_in*mu_in, 0.25); // 2. order approx
-        DEF.Tg_Tz=Teff/Tz;
+        Teff=Tref=Tz/pow(1.-1.110626535*mu_in + 0.7599088773*mu_in*mu_in, 0.25); // 2. order approx
+        DEF.Tg_Tz=Tref/Tz;
         Te=Tz;
     }
 
     if(heating_mode==7) // photon injection
     {
-        Teff=Tz;
+        Tref=Tz;
         DEF.Tg_Tz=1.0;
         Te=Tz;
     }
@@ -416,8 +418,8 @@ void compute_initial_runtime_parameters(double zs, double Drho_rho,
         // Teff based on energy density is Tin
         double Tin=Teff;
         // Tin --> scale to TN
-        //Teff=Tin*(1.0+inp.initial.PCpars.DTN_Tin);
-        DEF.Tg_Tz=Teff/Tz;
+        Tref=Tin*(1.0+inp.initial.PCpars.DTN_Tin);
+        DEF.Tg_Tz=Tref/Tz;
         Te=Tin;
     }
 
@@ -429,8 +431,7 @@ void compute_initial_runtime_parameters(double zs, double Drho_rho,
     DEF.update_densities_cosm(zs);
     DEF.update_temperatures(zs, Te/Tz/DEF.Tg_Tz-1.0);
 
-    // TODO: PC check these for consistency
-    DEF.Tg_in=Teff/(1.0+zs);
+    DEF.Tg_in=Tref/(1.0+zs);     // initial value for reference blackbody saved
     DEF.Tg_rho_in=Teff/(1.0+zs);
     DEF.Tg_N_in=Teff/(1.0+zs)*pow(1.0+DEF.inputs.initial.DN_N, 1.0/3.0);
 
