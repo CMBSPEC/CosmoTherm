@@ -141,11 +141,12 @@ void Photon_Conversion_pars::output_Drho_rho_int(double DTin_TCMB_min, double DT
 //==================================================================================================
 struct Photon_Conversion_data_Tin{ double xmin; double xmax; Photon_Conversion_pars *PC; };
 
-double func_find_Tin(double *DTin_TCMB, void *p)
+double func_find_Tin(double *lnDTin_TCMB, void *p)
 {
     Photon_Conversion_data_Tin d=*((Photon_Conversion_data_Tin *)p);
     
-    double Tin_TCMB=1.0+(*DTin_TCMB);
+    double DT_T=exp(*lnDTin_TCMB);
+    double Tin_TCMB=1.0+DT_T;
     double Drho_rho_in=(d.PC)->Drho_rho_int(d.xmin, d.xmax, Tin_TCMB);
     
     double f =pow(1.0+Drho_rho_in, 0.25);
@@ -154,7 +155,7 @@ double func_find_Tin(double *DTin_TCMB, void *p)
                f-1.0);
     
     // 1+DTin_TCMB == 1/(1+Drho_rho_in)^(1/4) --> DTin_TCMB == 1/(1+Drho_rho_in)^(1/4) - 1 == (1-f)/f
-    return (*DTin_TCMB) + Df/f;
+    return DT_T + Df/f;
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -163,8 +164,8 @@ double func_find_Tin(double *DTin_TCMB, void *p)
 double Photon_Conversion_pars::DTin_TCMB(double xmin, double xmax)
 {
     Photon_Conversion_data_Tin d={xmin, xmax, this};
-    double a=0.0, b=10.0, acc=1.0e-8;
-    return find_root_brent(func_find_Tin, &d, a, b, acc, "Photon_Conversion_pars::DTin_TCMB");
+    double a=log(1.0e-20), b=log(1.0e+20), acc=1.0e-8;
+    return exp(find_root_brent(func_find_Tin, &d, a, b, acc, "Photon_Conversion_pars::DTin_TCMB"));
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -287,6 +288,92 @@ double compute_photon_conversion_term_Drho_rho_g_dt(double z, const vars_PDE_def
 double compute_photon_conversion_term_Drho_rho_g_dz_high(double z, const vars_PDE_def &V)
 {
     return 0.0;
+}
+
+//==================================================================================================
+//
+// function to search for solutions of fixed Drho_rho_in
+//
+//==================================================================================================
+Photon_Conversion_pars Set_PC_values(double m_dp, double eps, Cosmos &cosm)
+{
+    Photon_Conversion_pars PCpars;
+    
+    PCpars.con_case="dark-photon";
+    PCpars.Drho_rho=0.0;
+    PCpars.zcon=cosm.m_dp_to_zcon(m_dp);
+    PCpars.m_dp=m_dp;
+    PCpars.eps_dp=eps;
+    
+    double dt_dz_con  =-cosm.dt_dz(PCpars.zcon);
+    double H_z_con_eV = cosm.H(PCpars.zcon)*const_hbar_GeV*1.0e+9; // converts into eV
+    double T_z_con_eV = cosm.Get_T_CMB_eV(PCpars.zcon);
+    double adiab_val  = abs( pow( cosm.dln_m_gamma_eV_2_dz(PCpars.zcon),-1) );
+    
+    PCpars.set_params(dt_dz_con, H_z_con_eV, T_z_con_eV, adiab_val);
+ 
+    return PCpars;
+}
+
+double PC_compute_Drho_rho(double m_dp, double eps, Cosmos &cosm)
+{ return Set_PC_values(m_dp, eps, cosm).Drho_rho; }
+
+//==================================================================================================
+// find epsilon given Drho_rho
+//==================================================================================================
+struct Photon_Conversion_data_eps{ double m_dp; double Drh0_rho_v; Cosmos &cosm; };
+
+double func_find_eps(double *lneps, void *p)
+{
+    Photon_Conversion_data_eps d=*((Photon_Conversion_data_eps *)p);
+    
+    double eps=exp(*lneps);
+    double Drho_rho_in=PC_compute_Drho_rho(d.m_dp, eps, d.cosm);
+    
+    return d.Drh0_rho_v - Drho_rho_in;
+}
+
+double find_eps_given_PC(double m_dp, double Drh0_rho_v, Cosmos &cosm)
+{
+    Photon_Conversion_data_eps d={m_dp, Drh0_rho_v, cosm};
+    double a=log(1.0e-12), b=log(1.0e-3), acc=1.0e-8;
+    return exp(find_root_brent(func_find_eps, &d, a, b, acc, "find_eps_given_PC"));
+}
+
+//--------------------------------------------------------------------------------------------------
+// temperature based on energy density constraint
+//--------------------------------------------------------------------------------------------------
+void output_epsilon_for_const_Drho_rho(string filename, Cosmos &cosm)
+{
+    ofstream ofile(filename.c_str());
+    ofile.precision(8);
+
+    int np_m=500;
+    vector<double> m_dp_arr;
+    init_xarr(1.0e-11, 1.0e-0, m_dp_arr, np_m, 1, 0);
+
+    Photon_Conversion_pars PCpars;
+
+    for(int i=0; i<np_m; i++)
+    {
+        ofile << m_dp_arr[i] << " "
+              //<< find_eps_given_PC(m_dp_arr[i], -1.0e-8, cosm) << " "
+              << find_eps_given_PC(m_dp_arr[i], -1.0e-7, cosm) << " "
+              << find_eps_given_PC(m_dp_arr[i], -1.0e-6, cosm) << " "
+              << find_eps_given_PC(m_dp_arr[i], -1.0e-5, cosm) << " "
+              << find_eps_given_PC(m_dp_arr[i], -1.0e-4, cosm) << " "
+              << find_eps_given_PC(m_dp_arr[i], -1.0e-3, cosm) << " "
+              << find_eps_given_PC(m_dp_arr[i], -1.0e-2, cosm) << " "
+              << find_eps_given_PC(m_dp_arr[i], -1.0e-1, cosm) << " "
+              << find_eps_given_PC(m_dp_arr[i], -2.0e-1, cosm) << " "
+              << find_eps_given_PC(m_dp_arr[i], -5.0e-1, cosm) << " "
+              << endl;
+    }
+    
+    ofile.close();
+    exit(1);
+    
+    return;
 }
 
 //==================================================================================================
