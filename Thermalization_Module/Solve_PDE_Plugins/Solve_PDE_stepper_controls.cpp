@@ -339,9 +339,6 @@ void check_temperature_shift(const Step_Size_Data &SSD,
 
     TSD.DTgcurr0=DEF.Get_DTg_eff_N()/(1.0+zin);
     
-    // TESTS
-    //cout << TSD.DTgcurr0 << " " << DEF.Get_DTg_eff_rho()/(1.0+zin) << endl;
-
     // use G(x) = x exp(x)/(exp(x)-1)^2 to estimate temperature shift contribution
     //TSD.eps=DEF.Get_DTg_Tg_eff_N()*nG_func(DEF.x5())/(1.0e-300+DEF.Dnx5());
 
