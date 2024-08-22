@@ -776,7 +776,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
         //--------------------------------------------------------------------------------
         // control overshooting [no overshooting for zcrit == zout]
         //--------------------------------------------------------------------------------
-        SSD.Set_zcrit_ODE(ASD0.V, RP);
+        if(ASD0.V.Get_ye()>=1.0e-5) SSD.Set_zcrit_ODE(ASD0.V, RP);
+        else SSD.zcrit=SSD.zout;
 
         if(RP.show_messages>=2) SSD.show();
 
