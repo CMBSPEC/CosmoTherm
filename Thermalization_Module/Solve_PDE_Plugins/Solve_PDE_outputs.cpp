@@ -458,7 +458,7 @@ void output_solution(ofstream &ofile, string info,
         ofile << x
               << " " << y*pow(x, 3) << " " << (y+npl_x)*pow(x, 3)
               << " " << (x<150.0 ? y/npl_x : 0.0)
-              << " " << (x<150.0 ? compute_Tg_x(x, y, V.Get_Tg_Tz())-1.0 : 0.0)
+              << " " << (x<150.0 ? compute_DTg_x(x, y, V.Get_Tg_Tz()) : 0.0)
               << " " << fac*y*pow(x, 3)
               << " " << fac*(y+G_x*DT_T)*pow(x, 3)
               << " " << (x<150.0 ? compute_mu(x, y, Tg, Tg) : 0.0)
@@ -525,7 +525,7 @@ void output_Greens(string path, string endname,
         if(!(x<1.0e-3 || x>40.0))
             ofile << scientific << x << " "
                   << nuGHz << " " << yarr[i]*pow(x, 3) << " "
-                  << compute_Tg_x(x, yarr[i], DEF.Get_Tg_Tz())-1.0 << " "
+                  << compute_DTg_x(x, yarr[i], DEF.Get_Tg_Tz()) << " "
                   << fac*yarr[i]*pow(x, 3) << " "
                   << compute_mu(x, yarr[i], Tg, Tg) << " "
                   << endl;
@@ -578,8 +578,8 @@ void output_Greens_nu(string path, string endname,
             ofile << scientific << x << " "
                   << nuGHz << " " << yarr[i]/norm*pow(x, 3) << " "
                   << yarr[i]/norm/x0*pow(x, 3) << " "
-                  << (compute_Tg_x(x, yarr[i], DEF.Get_Tg_Tz())-1.0)/norm << " "
-                  << (compute_Tg_x(x, yarr[i], DEF.Get_Tg_Tz())-1.0)/norm/x0 << " "
+                  << compute_DTg_x(x, yarr[i], DEF.Get_Tg_Tz())/norm << " "
+                  << compute_DTg_x(x, yarr[i], DEF.Get_Tg_Tz())/norm/x0 << " "
                   << fac*yarr[i]/norm*pow(x, 3) << " "
                   << fac*yarr[i]/norm/x0*pow(x, 3) << " "
                   << compute_mu(x, yarr[i], Tg, Tg)/norm << " "

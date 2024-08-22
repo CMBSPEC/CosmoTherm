@@ -684,7 +684,7 @@ void plot_solution_DT(int m,
         }
         else if(x>xstop*(1.0+1.0e-3)) break; // small offset added to avoid last point not shown
 
-        double DTg_Tg=compute_Tg_x(x, SD.Dnx[i], SD.Grace_Tg_Tz)-1.0;
+        double DTg_Tg=compute_DTg_x(x, SD.Dnx[i], SD.Grace_Tg_Tz);
 
         //------------------------------------------------------------------------------------------
         // JC mod Oct 14th, 2013: slightly different though!

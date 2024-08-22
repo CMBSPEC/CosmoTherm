@@ -49,26 +49,18 @@ double tau_Int_corrs=1.8e+5;
 // simple conversion functions
 //
 //==================================================================================================
-double one_minus_exp_mx_l(double x)
-{
-    //==============================================================================================
-    // for small x use series expansion for 1-exp(-x)
-    //==============================================================================================
-    if(x<=0.001) return x*(1.0+(-0.5+(1.0/6+(-1.0/24+(1.0/120-1.0/720*x)*x)*x)*x)*x);
-    else return 1.0-exp(-x);
-}
-
+// this is the same as 'double log_term(double x, double Dn)'
 double log_1_p_1_over_n_x_m1(double x, double Dn)
 {
-    double npl=exp(-x)/one_minus_exp_mx_l(x), Dn_n=Dn/npl, n=npl+Dn;
+    double npl=exp(-x)/one_minus_exp_mx(x), Dn_n=Dn/npl, n=npl+Dn;
 
     if(fabs(n)<=1.0e-30) return -( log(n)+x-n*(1.0-n/2.0+n*n/3.0) )/x;
 
     if(fabs(Dn_n)<=1.0e-4)
     {
-        double D1=-one_minus_exp_mx_l(x)/x, D2=one_minus_exp_mx_l(2.0*x)/(2.0*x);
-        double D3=-one_minus_exp_mx_l(3.0*x)/(3.0*x), D4=one_minus_exp_mx_l(4.0*x)/(4.0*x);
-        double D5=-one_minus_exp_mx_l(5.0*x)/(5.0*x), D6=one_minus_exp_mx_l(6.0*x)/(6.0*x);
+        double D1=-one_minus_exp_mx(x)/x, D2=one_minus_exp_mx(2.0*x)/(2.0*x);
+        double D3=-one_minus_exp_mx(3.0*x)/(3.0*x), D4=one_minus_exp_mx(4.0*x)/(4.0*x);
+        double D5=-one_minus_exp_mx(5.0*x)/(5.0*x), D6=one_minus_exp_mx(6.0*x)/(6.0*x);
         return Dn_n*(D1+Dn_n*(D2+Dn_n*(D3+Dn_n*(D4+Dn_n*(D5+Dn_n*D6)))));
     }
     
@@ -76,34 +68,45 @@ double log_1_p_1_over_n_x_m1(double x, double Dn)
 }
 
 //==================================================================================================
+// ln[ (1+e^-x * Dn_n_pl) / (1+Dn_n_pl) ] / x
+// == ln[ 1 - (1-e^-x) * Dn_n_pl / (1+Dn_n_pl) ] / x
+// == ln[ 1 - (1-e^-x) * Dn_n ] / x
+//==================================================================================================
+double log_term(double x, double Dn)
+{
+    if(Dn==0.0) return 0.0;
+
+    double f=one_minus_exp_mx(x);
+    double npl=nbb_func(x), n=npl+Dn, Dn_n=Dn/n;
+    double d=f*Dn_n;
+    
+    if(fabs(d)<=1.0e-4) return -d*(1.0+0.5*d+d*d/3.0+d*d*d/4.0)/x;
+
+    return log(1.0-d)/x;
+}
+
+//==================================================================================================
 double compute_mu(double x, double Dnx, double Tg, double Te)
 {
-    //double npl=exp(-x)/one_minus_exp_mx_l(x);
+    //double npl=exp(-x)/one_minus_exp_mx(x);
     //return log(1.0/(Dnx+npl)+1.0)-x*Tg/Te;
     return ( (1.0-Tg/Te) + log_1_p_1_over_n_x_m1(x, Dnx) )*x;
 }
 
 //==================================================================================================
 double compute_Tg_x(double x, double Dn, double Tg) 
-{
-    if(Dn==0.0) return Tg;
-    
-    return Tg/( 1.0+log_1_p_1_over_n_x_m1(x, Dn) );
-
-//TODO: there may be problems for small distortions...
-//    if(x>=0.01) return Tg/( 1.0+log_1_p_1_over_n_x_m1(x, Dn) );
-//
-//    double npl=exp(-x)/one_minus_exp_mx_l(x), Dn_n=Dn/npl, DD1=1.0+Dn_n;
-//    return Tg*(DD1-Dn_n*x*( 0.5-(1.0+DD1)*x/(12.0*DD1)+x*x/(24.0*DD1*DD1) ) );
-}
+{ return Tg*( 1.0+compute_DTg_x(x, Dn, Tg) ); }
 
 //==================================================================================================
-double compute_DTg_x(double x, double Dn, double Tg) 
+double compute_DTg_x(double x, double Dn, double Tg)
 {   
-    if(x>=0.01){ double GH=log_1_p_1_over_n_x_m1(x, Dn); return -Tg*GH/(1.0+GH); }
+    // DT == T*-Tg = - Tg * G/(1+G) with G=ln [ 1 - (1-e^-x) * Dn_n ] / x
+    //double G=log_term(x, Dn);
+    double G=log_1_p_1_over_n_x_m1(x, Dn);
+
+    if(fabs(G)>=1.0e-4) return -Tg*G/(1.0+G);
     
-    double npl=exp(-x)/one_minus_exp_mx_l(x), Dn_n=Dn/npl, DD1=1.0+Dn_n;
-    return Tg*Dn_n*( 1.0-x*( 0.5-(1.0+DD1)*x/(12.0*DD1)+x*x/(24.0*DD1*DD1) ) );
+    return -Tg*G*(1.0-G*(1.0-G*(1.0-G*(1.0-G))));
 }
 
 //==================================================================================================
@@ -264,7 +267,7 @@ double dkappamu(double logx, void *p)
     double *d=((double *)p);
     double x=exp(logx), xc=d[0], expf=exp(-x);
     double muhat=exp( -xc/x );
-    return x*(4.0/G21_Int-3.0/G31_Int*x)*muhat*expf*pow(x/one_minus_exp_mx_l(x), 2);
+    return x*(4.0/G21_Int-3.0/G31_Int*x)*muhat*expf*pow(x/one_minus_exp_mx(x), 2);
 }
 
 double kappa_integral(double xc)
@@ -283,7 +286,7 @@ double dkappamu_O1(double logx, void *p)
     kappa_Int_info *d=((kappa_Int_info *)p);
     double x=exp(logx), expf=exp(-x);
     double muhat=mu_sol_O1(1.0, x, d->z, *(d->C), d->fac);
-    return x*(4.0/G21_Int-3.0/G31_Int*x)*muhat*expf*pow(x/one_minus_exp_mx_l(x), 2);
+    return x*(4.0/G21_Int-3.0/G31_Int*x)*muhat*expf*pow(x/one_minus_exp_mx(x), 2);
 }
 
 double kappa_integral_O1(double z, Cosmos &cosm, double fac)
@@ -306,7 +309,7 @@ double dkappamu_O1_log_only(double logx, void *p)
     kappa_Int_info *d=((kappa_Int_info *)p);
     double x=exp(logx), expf=exp(-x);
     double muhat=mu_sol_O1_log_only(1.0, x, d->z, *(d->C), d->fac);
-    return x*(4.0/G21_Int-3.0/G31_Int*x)*muhat*expf*pow(x/one_minus_exp_mx_l(x), 2);
+    return x*(4.0/G21_Int-3.0/G31_Int*x)*muhat*expf*pow(x/one_minus_exp_mx(x), 2);
 }
 
 double kappa_integral_O1_log_only(double z, Cosmos &cosm, double fac)
@@ -350,7 +353,7 @@ double dA_standard_plus_log(double logx, void *p)
     kappa_Int_info *d=((kappa_Int_info *)p);
     double x=exp(logx), expf=exp(-x);
     double muhat=mu_sol_O1_log_only(0.0, x, d->z, *(d->C), d->fac);
-    return x*(4.0/G21_Int-3.0/G31_Int*x)*muhat*expf*pow(x/one_minus_exp_mx_l(x), 2);
+    return x*(4.0/G21_Int-3.0/G31_Int*x)*muhat*expf*pow(x/one_minus_exp_mx(x), 2);
 }
 
 double A_std_p_log=0.0, z_std_p_log=0;
@@ -388,7 +391,7 @@ double dA_all(double logx, void *p)
     kappa_Int_info *d=((kappa_Int_info *)p);
     double x=exp(logx), expf=exp(-x);
     double muhat=mu_sol_O1(0.0, x, d->z, *(d->C), d->fac);
-    return x*(4.0/G21_Int-3.0/G31_Int*x)*muhat*expf*pow(x/one_minus_exp_mx_l(x), 2);
+    return x*(4.0/G21_Int-3.0/G31_Int*x)*muhat*expf*pow(x/one_minus_exp_mx(x), 2);
 }
 
 double A_all_v=0.0, z_all=0;
@@ -458,7 +461,7 @@ double dD_em_0inf(double logx, void *p)
     double Gc=xc*xc;
     double G=Lambda_func_DC_BR(xp, d[1], d[2], d[3], d[4])/(const_kb_mec2*d[1]);
     
-    return xip*(G/Gc*one_minus_exp_mx_l(xp)/xp-1.0)*(exp(-2.0*xip)-1.0);
+    return xip*(G/Gc*one_minus_exp_mx(xp)/xp-1.0)*(exp(-2.0*xip)-1.0);
 }
 
 double dD_em_0x(double logx, void *p)
@@ -469,7 +472,7 @@ double dD_em_0x(double logx, void *p)
     double Gc=xc*xc;
     double G=Lambda_func_DC_BR(xp, d[2], d[3], d[4], d[5])/(const_kb_mec2*d[2]);
     
-    return xip*(G/Gc*one_minus_exp_mx_l(xp)/xp-1.0)*(exp(-2.0*xi)-1.0)*exp(2.0*(xi-xip));
+    return xip*(G/Gc*one_minus_exp_mx(xp)/xp-1.0)*(exp(-2.0*xi)-1.0)*exp(2.0*(xi-xip));
 }
 
 double D_em_inf_corr(double x, double xc, double Tg, double Np, double NHeII, double NHeIII)
@@ -520,7 +523,7 @@ double dD_K_0x(double logx, void *p)
     double *d=((double *)p);
     double xc=d[0], xp=exp(logx);
     double xi=d[1], xip=xc/xp;
-    double YSZtilde=xp*(1.0+exp(-xp))/one_minus_exp_mx_l(xp)-2.0;
+    double YSZtilde=xp*(1.0+exp(-xp))/one_minus_exp_mx(xp)-2.0;
     
     return YSZtilde*( 1.0-exp(2.0*(xi-xip)) );
 }
@@ -653,7 +656,7 @@ double dInt_Energy_mu0(double logx, void *p)
     double x=exp(logx);
     double *d=((double *)p);
     
-    return -exp(-x)*pow(x*x/one_minus_exp_mx_l(x), 2)*exp(-d[0]/x);
+    return -exp(-x)*pow(x*x/one_minus_exp_mx(x), 2)*exp(-d[0]/x);
 }
 
 double Int_Energy_mu0(double xc)
@@ -673,7 +676,7 @@ double dInt_Energy_mu1_log(double logx, void *p)
     double x=exp(logx);
     double *d=((double *)p);
     
-    return -exp(-x)*pow(x*x/one_minus_exp_mx_l(x), 2)*exp(-d[0]/x)*log(x/d[0]);
+    return -exp(-x)*pow(x*x/one_minus_exp_mx(x), 2)*exp(-d[0]/x)*log(x/d[0]);
 }
 
 double Int_Energy_mu1_log(double xc)
@@ -692,7 +695,7 @@ double dInt_Energy_mu1_Dmu(double logx, void *p)
 {
     double x=exp(logx);
     double *d=((double *)p);
-    return -exp(-x)*pow(x*x/one_minus_exp_mx_l(x), 2)*D_mu_func(x, d[0]);
+    return -exp(-x)*pow(x*x/one_minus_exp_mx(x), 2)*D_mu_func(x, d[0]);
 }
 
 double Int_Energy_mu1_Dmu(double xc)
@@ -722,7 +725,7 @@ double dInt_Energy_mu1_Dem(double logx, void *p)
 
     double Dem=D_em_func(x, d->xc, d->C->TCMB(z), d->C->Np(z), d->C->NHeII(z), d->C->NHeIII(z));
 
-    return -exp(-x)*pow(x*x/one_minus_exp_mx_l(x), 2)*Dem;
+    return -exp(-x)*pow(x*x/one_minus_exp_mx(x), 2)*Dem;
 }
 
 double Int_Energy_mu1_Dem(double z, Cosmos &cosm, double fac)
@@ -758,7 +761,7 @@ double dImu_Int_O0(double logx, void *p)
     double x=exp(logx), xc=d->xc, expf=exp(-x);
     double muhat=mu_sol_O0(1.0, x, d->z, *(d->C), d->fac);
     double G=Lambda_func_DC_BR(x, d->Tg, d->Np, d->NHeII, d->NHeIII);
-    return G/d->Lam0*muhat*xc*expf/one_minus_exp_mx_l(x);
+    return G/d->Lam0*muhat*xc*expf/one_minus_exp_mx(x);
 }
 
 double Imu_integral_O0(double z, Cosmos &cosm, double fac)
@@ -799,7 +802,7 @@ double dImu_Int_O1(double logx, void *p)
     double muhat=mu_sol_O1(1.0, x, d->z, *(d->C), d->fac);
     
     double G=Lambda_func_DC_BR(x, d->Tg, d->Np, d->NHeII, d->NHeIII);
-    return G/d->Lam0*muhat*xc*expf/one_minus_exp_mx_l(x);
+    return G/d->Lam0*muhat*xc*expf/one_minus_exp_mx(x);
 }
 
 double Imu_integral_O1(double z, Cosmos &cosm, double fac)
@@ -833,7 +836,7 @@ double dImu_Int_O1_log_only(double logx, void *p)
     double x=exp(logx), xc=d->xc, expf=exp(-x);
     double muhat=mu_sol_O1_log_only(1.0, x, d->z, *(d->C), d->fac);
     double G=Lambda_func_DC_BR(x, d->Tg, d->Np, d->NHeII, d->NHeIII);
-    return G/d->Lam0*muhat*xc*expf/one_minus_exp_mx_l(x);
+    return G/d->Lam0*muhat*xc*expf/one_minus_exp_mx(x);
 }
 
 double Imu_integral_O1_log_only(double z, Cosmos &cosm, double fac)
@@ -867,7 +870,7 @@ double dImu_Int_Khatri(double logx, void *p)
     double x=exp(logx), xc=d->xc, expf=exp(-x);
     double muhat=mu_sol_Khatri(1.0, x, d->z, *(d->C));
     double G=Lambda_func_DC_BR(x, d->Tg, d->Np, d->NHeII, d->NHeIII);
-    return G/d->Lam0*muhat*xc*expf/one_minus_exp_mx_l(x);
+    return G/d->Lam0*muhat*xc*expf/one_minus_exp_mx(x);
 }
 
 double Imu_integral_Khatri(double z, Cosmos &cosm, double fac)
