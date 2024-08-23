@@ -153,8 +153,17 @@ vector<double> Distortion_Data::deproject_DT(vector<double> &DI_m)
         }
     D_T/=G2;
     
+//    ofstream ofile("./temp_T.dat");
+//    ofile.precision(10);
+//
     for(int inu=0; inu<(int)nu.size(); inu++)
+    {
+//        ofile << nu[inu] << " " << DI_m[inu] << " ";
         DI_m[inu]-=D_T*DI_G[inu];
+//        ofile << DI_m[inu] << endl;
+    }
+    
+//    ofile.close();
     
     return {D_T, 0};
 }
@@ -185,8 +194,17 @@ vector<double> Distortion_Data::deproject_DTy(vector<double> &DI_m)
 
     double D_T=x[0], y=x[1];
 
+//    ofstream ofile("./temp_Ty.dat");
+//    ofile.precision(10);
+//
     for(int inu=0; inu<(int)nu.size(); inu++)
+    {
+//        ofile << nu[inu] << " " << DI_m[inu] << " ";
         DI_m[inu]-=D_T*DI_G[inu]+y*DI_Y[inu];
+//        ofile << DI_m[inu] << endl;
+    }
+    
+//    ofile.close();
 
     return {D_T, y};
 }

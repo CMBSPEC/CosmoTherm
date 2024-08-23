@@ -195,7 +195,7 @@ struct Step_Size_Data
     void set_dz_z_curr_yparameter(Cosmos &cosm, double ye)
     {
         double Dy_y  =5.0e-1;
-        double Dymin =5.0e-6;
+        double Dymin =1.0e-6;  // for initial parts this number is quite crucial at high z!
 
         double dtau_dz=cosm.dtau_C_dz(zin);
         double Thz=cosm.ThetaCMB(zin);

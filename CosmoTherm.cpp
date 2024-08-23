@@ -293,12 +293,12 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
     if(issecondloop) ofilep1p2 << " " << l.fixed_pname << " |";
     ofilep1p2 << " " << l.pname << " |";
 
-    ofilep1p2 << " Xe | FIRAS | FIRAS-gal | PIXIE |"
+    ofilep1p2 << " Xe | FIRAS | FIRAS-gal | PIXIE | PIXIE-y |"
               << " ARCADE-lim | Dowell-lim |"
               << " ARCADE-lim + Dowell-lim |"
               << " ARCADE-det | Dowell-det |"
               << " ARCADE-det + Dowell-det | EDGES | tau |"
-              << " y_FIRAS | y_FIRAS-gal | y_PIXIE " << endl;
+              << " y_FIRAS | y_FIRAS-gal | y_PIXIE | y_PIXIE-y " << endl;
 
     //double lnL_tau0=XePCA.lnLike_tau(res0.pyRes.z, res0.pyRes.Xe, cosm_ref);
 
@@ -358,7 +358,9 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
         //=======================================================================
         vector<double> lnLFIRAS=FIRAS.lnLike(resv[i].nu, resv[i].DI, 0, 0);
         vector<double> lnLFIRASgal=FIRAS.lnLike(resv[i].nu, resv[i].DI, 1, 0);
-        vector<double> lnLPIXIE=PIXIE.lnLike(resv[i].nu, resv[i].DI, 1);
+        vector<double> lnLPIXIE =PIXIE.lnLike(resv[i].nu, resv[i].DI, 0);
+        vector<double> lnLPIXIEy=PIXIE.lnLike(resv[i].nu, resv[i].DI, 1);
+        
         double lnLARCADE =ARC  .lnLike(resv[i].nu, resv[i].DI);
         double lnLDowell =Dow  .lnLike(resv[i].nu, resv[i].DI);
         double lnLARCADED=ARCD .lnLike(resv[i].nu, resv[i].DI);
@@ -371,14 +373,17 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
         //=======================================================================
          ofilep1p2 << scientific
                    << lnL.back() << " "
-                   << lnLFIRAS[0] << " " << lnLFIRASgal[0] << " " << lnLPIXIE[0] << " "
+                   << lnLFIRAS[0] << " " << lnLFIRASgal[0] << " " 
+                   << lnLPIXIE[0] << " " << lnLPIXIEy[0] << " "
+                   //
                    << lnLARCADE << " " << lnLDowell << " "
                    << lnLARCADE+lnLDowell << " "
                    << lnLARCADED << " " << lnLDowellD << " "
                    << lnLARCADED+lnLDowellD << " "
                    << lnLEDGES << " " << tau_results.back() << " "
                    // y-values from deprojection
-                   << lnLFIRAS[2] << " " << lnLFIRASgal[2] << " " << lnLPIXIE[2] << " "
+                   << lnLFIRAS[2] << " " << lnLFIRASgal[2] << " " 
+                   << lnLPIXIE[2] << " " << lnLPIXIEy[2] << " "
                    << endl;
         
         // free memory
@@ -893,6 +898,7 @@ int main(int narg, char *args[])
         FIRAS.lnLike(res0.nu, res0.DI, 0, 0);
         FIRAS.lnLike(res0.nu, res0.DI, 1, 0);
         FIRAS.lnLike(res0.nu, res0.DI, 1, 1);
+        PIXIE.lnLike(res0.nu, res0.DI, 0);
         PIXIE.lnLike(res0.nu, res0.DI, 1);
         ARC.lnLike(res0.nu, res0.DI);
         Dow.lnLike(res0.nu, res0.DI);
@@ -904,6 +910,7 @@ int main(int narg, char *args[])
         FIRAS.lnLike(res1.nu, res1.DI, 0, 0);
         FIRAS.lnLike(res1.nu, res1.DI, 1, 0);
         FIRAS.lnLike(res1.nu, res1.DI, 1, 1);
+        PIXIE.lnLike(res1.nu, res1.DI, 0);
         PIXIE.lnLike(res1.nu, res1.DI, 1);
         ARC.lnLike(res1.nu, res1.DI);
         Dow.lnLike(res1.nu, res1.DI);
