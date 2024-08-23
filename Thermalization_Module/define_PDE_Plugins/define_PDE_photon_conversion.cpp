@@ -318,6 +318,14 @@ Photon_Conversion_pars Set_PC_values(double m_dp, double eps, Cosmos &cosm)
 double PC_compute_Drho_rho(double m_dp, double eps, Cosmos &cosm)
 { return Set_PC_values(m_dp, eps, cosm).Drho_rho; }
 
+// effective energy release
+double PC_compute_Drho_rho_dis(double m_dp, double eps, Cosmos &cosm)
+{
+    Photon_Conversion_pars PC=Set_PC_values(m_dp, eps, cosm);
+    
+    return PC.Drho_rho-4.0/3.0*PC.DN_N;
+}
+
 //==================================================================================================
 // find epsilon given Drho_rho
 //==================================================================================================
@@ -352,8 +360,6 @@ void output_epsilon_for_const_Drho_rho(string filename, Cosmos &cosm)
     vector<double> m_dp_arr;
     init_xarr(1.0e-11, 1.0e-0, m_dp_arr, np_m, 1, 0);
 
-    Photon_Conversion_pars PCpars;
-
     for(int i=0; i<np_m; i++)
     {
         ofile << m_dp_arr[i] << " "
@@ -367,6 +373,66 @@ void output_epsilon_for_const_Drho_rho(string filename, Cosmos &cosm)
               << find_eps_given_PC(m_dp_arr[i], -1.0e-1, cosm) << " "
               << find_eps_given_PC(m_dp_arr[i], -2.0e-1, cosm) << " "
               << find_eps_given_PC(m_dp_arr[i], -5.0e-1, cosm) << " "
+              << endl;
+    }
+    
+    ofile.close();
+    exit(1);
+    
+    return;
+}
+
+//--------------------------------------------------------------------------------------------------
+// simple distortion constraints
+//--------------------------------------------------------------------------------------------------
+double func_find_eps_limit(double *lneps, void *p)
+{
+    Photon_Conversion_data_eps d=*((Photon_Conversion_data_eps *)p);
+    
+    double eps=exp(*lneps);
+
+    double Drho_rho_dis=PC_compute_Drho_rho_dis(d.m_dp, eps, d.cosm);
+    
+    return d.Drh0_rho_v - Drho_rho_dis;
+}
+
+double find_eps_limit(double m_dp, Cosmos &cosm, Distortion_Constraints_Data &DC)
+{
+    double zcon=cosm.m_dp_to_zcon(m_dp);
+    if(zcon > DC.Get_zmax()) return 1.0e-16;
+    
+    double Drho_rho_lim=DC.Drho_rho_lim(zcon);
+    if(Drho_rho_lim>3.0e+1) return 1.0e-16;
+
+    Photon_Conversion_data_eps d={m_dp, Drho_rho_lim, cosm};
+    double a=log(1.0e-12), b=log(1.0e+0), acc=1.0e-8;
+    return exp(find_root_brent(func_find_eps_limit, &d, a, b, acc, "find_eps_limit"));
+}
+
+//--------------------------------------------------------------------------------------------------
+// distortion constraints simple
+//--------------------------------------------------------------------------------------------------
+void output_limits_m_dp(string filename, Cosmos &cosm)
+{
+    ofstream ofile(filename.c_str());
+    ofile.precision(8);
+
+    int np_m=500;
+    vector<double> m_dp_arr;
+    init_xarr(1.0e-12, 1.0e-2, m_dp_arr, np_m, 1, 0);
+
+    Distortion_Constraints_Data FIRAS_small("FIRAS_small.dat", 6.0e-5);
+    Distortion_Constraints_Data FIRAS_exact("FIRAS_exact.dat", 6.0e-5);
+    Distortion_Constraints_Data PIXIE_small("PIXIE_small.dat", 1.0e-8);
+    Distortion_Constraints_Data PIXIE_exact("PIXIE_exact.dat", 1.0e-8);
+
+    for(int i=0; i<np_m; i++)
+    {
+        ofile << m_dp_arr[i] << " "
+              << find_eps_limit(m_dp_arr[i], cosm, FIRAS_small) << " "
+              << find_eps_limit(m_dp_arr[i], cosm, FIRAS_exact) << " "
+              << find_eps_limit(m_dp_arr[i], cosm, PIXIE_small) << " "
+              << find_eps_limit(m_dp_arr[i], cosm, PIXIE_exact) << " "
               << endl;
     }
     

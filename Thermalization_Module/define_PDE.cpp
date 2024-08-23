@@ -82,6 +82,7 @@ using namespace std;
 // treatment of photon source terms
 //
 //==================================================================================================
+#include "Distortion_constraints.hpp"
 #include "./define_PDE_Plugins/define_PDE_photon_sources.cpp"
 
 //==================================================================================================

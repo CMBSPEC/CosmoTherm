@@ -189,7 +189,8 @@ OBJSFREQ = ./frequency_hierarchy_module/freq_hierarchy.o \
 		   ./frequency_hierarchy_module/observers.o \
            ./frequency_hierarchy_module/Heater_mixing_terms.o
            
-OBJSMEAS = ./Measurements/Measurement_Likelihoods.o
+OBJSMEAS = ./Measurements/Measurement_Likelihoods.o \
+           ./Measurements/Distortion_constraints.o
 
 OBJS = $(OBJSDEV) $(OBJSPDE) $(OBJSANISO) $(OBJSSOURCE) $(OBJSFREQ) $(OBJSMEAS)
 
