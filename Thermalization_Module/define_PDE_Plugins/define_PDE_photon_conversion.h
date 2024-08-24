@@ -31,6 +31,7 @@ public:
     string con_case;
     string model;            // single : single-injection f(z)
     bool shift_G2;
+    int verbosity;           // define how much feedback
     
     double sig;              // width for delta-function conversion [best not change...]
     double dt_dz_con;        // normalization for delta-function conversion
@@ -49,6 +50,7 @@ public:
     
     Photon_Conversion_pars()
     {
+        verbosity=-1;
         con_case="dark-photon";
         model="delta";      // 'initial' and 'delta'
         shift_G2=0;
@@ -59,7 +61,7 @@ public:
         P1=P1_in=fcon_h=0.0;
         zcon=0.0;
         sig=0.01;  // [best not change...]
-        dt_dz_con=1.0;
+        dt_dz_con=-1.0e+300;
         DT_TCMB=DTN_Tin=0.0;
     }
     
@@ -81,26 +83,36 @@ public:
 
     void create_sstring_input(std::ostringstream &str) const
     {
-        str << " photon conversion: input parameters:" << endl;
-        str << " photon conversion: case = " << con_case << endl;
-        str << " photon conversion: model = " << model << endl;
-        str << " photon conversion: Drho_rho = " << Drho_rho << endl;
-        str << " photon conversion: DN_N = " << DN_N << endl;
-        str << " photon conversion: zcon = " << zcon << endl;
-        str << " photon conversion: m_dp = " << m_dp << endl;
-        str << " photon conversion: eps_dp = " << eps_dp << endl;
-        str << " photon conversion: sig = " << sig << endl;
-        str << " photon conversion: dt_dz_con = " << dt_dz_con << endl;
+        if(dt_dz_con==-1.0e+300) 
+            str << " photon conversion: parameters not set yet" << endl;
+        else
+        {
+            str << " photon conversion: input parameters:" << endl;
+            str << " photon conversion: case = " << con_case << endl;
+            str << " photon conversion: model = " << model << endl;
+            str << " photon conversion: m_dp = " << m_dp << endl;
+            str << " photon conversion: eps_dp = " << eps_dp << endl;
+            str << " photon conversion: zcon = " << zcon << endl;
+            str << " photon conversion: Drho_rho = " << Drho_rho << endl;
+            str << " photon conversion: DN_N = " << DN_N << endl;
+            str << " photon conversion: sig = " << sig << endl;
+            str << " photon conversion: dt_dz_con = " << dt_dz_con << endl;
+        }
     }
 
     void create_sstring_derived(std::ostringstream &str) const
     {
-        str << " photon conversion: derived parameters:" << endl;
-        str << " photon conversion: P1 = " << P1 << endl;
-        str << " photon conversion: P1_in = " << P1_in << endl;
-        str << " photon conversion: fcon_h = " << fcon_h << endl;
-        str << " photon conversion: DT_TCMB = " << DT_TCMB << endl;
-        str << " photon conversion: DTN_Tin = " << DTN_Tin << endl;
+        if(dt_dz_con==-1.0e+300)
+            str << " photon conversion: parameters not set yet" << endl;
+        else
+        {
+            str << " photon conversion: derived parameters:" << endl;
+            str << " photon conversion: P1 = " << P1 << endl;
+            str << " photon conversion: P1_in = " << P1_in << endl;
+            str << " photon conversion: fcon_h = " << fcon_h << endl;
+            str << " photon conversion: DT_TCMB = " << DT_TCMB << endl;
+            str << " photon conversion: DTN_Tin = " << DTN_Tin << endl;
+        }
     }
 
     void create_sstring(std::ostringstream &str) const

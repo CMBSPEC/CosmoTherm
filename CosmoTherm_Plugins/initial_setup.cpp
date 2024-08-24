@@ -787,6 +787,8 @@ void convert_entries(const struct file_content &pfc,
         //-----------------------------------------------------------------------------------------
         if(inp.SPDE_pars.def_PDE_vars.heating_mode==10)
         {
+            inp.SPDE_pars.def_PDE_vars.PCpars.verbosity=inp.verbosity;
+
             parser_read(pfc, "photon-conversion: model", sval, found, show_params);
             if(found) inp.SPDE_pars.def_PDE_vars.PCpars.model=sval;
 

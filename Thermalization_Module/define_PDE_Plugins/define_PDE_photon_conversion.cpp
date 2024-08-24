@@ -34,11 +34,11 @@ void Photon_Conversion_pars::set_params(double dt_dz_con, double H_z_con_eV, dou
             // uses the m_dp + eps setup (always valid)
             P1 = PI*pow(m_dp * eps_dp, 2)*adiab_val/( H_z_con_eV*(1.0+zcon) * TCMB_con_eV);
             
-            DT_TCMB=DTin_TCMB(1.0e-6, 100.0);
-            DTN_Tin=DT_N_Tin(1.0e-6, 100.0);
+            DT_TCMB=DTin_TCMB(1.0e-6, 1.0e+6);
+            DTN_Tin=DT_N_Tin(1.0e-6, 1.0e+6);
             
-            Drho_rho=Drho_rho_int(1.0e-6, 100.0, 1.0+DT_TCMB);
-            DN_N    =DN_N_int(1.0e-6, 100.0, 1.0+DT_TCMB);
+            Drho_rho=Drho_rho_int(1.0e-6, 1.0e+6, 1.0+DT_TCMB);
+            DN_N    =DN_N_int(1.0e-6, 1.0e+6, 1.0+DT_TCMB);
         }
     }
     else if(con_case=="axion")
@@ -89,13 +89,14 @@ double func_Dn_int(double lxin, void *p)
 double Photon_Conversion_pars::Drho_rho_int(double xmin, double xmax, double Tin_TCMB)
 {
     Photon_Conversion_data D={P1, 3};
-    double epsInt=1.0e-8, epsabs=1.0e-40, lxmin=log(xmin), lxmax=log(xmax);
+    double epsInt=1.0e-8, epsabs=1.0e-40, lxmin=log(xmin), lxmax=log(min(1.0e+2, xmax));
 
     // get blackbody integral part for chosen xmin and xmax
     double rhopl_in=Integrate_using_Patterson_adaptive(lxmin, lxmax, epsInt, epsabs, func_npl, &D);
     
     // get converted spectrum part
     D.gamma_xin=P1/Tin_TCMB; // P1 used TCMB(z_con) to normalize x==1 --> factor of TCMB/Tin
+    if(D.gamma_xin>2.0) lxmax=log(D.gamma_xin*3.0e+1);
     double Drho=Integrate_using_Patterson_adaptive(lxmin, lxmax, epsInt, epsabs, func_Dn_int, &D);
 
     return -Drho/rhopl_in;
@@ -104,13 +105,14 @@ double Photon_Conversion_pars::Drho_rho_int(double xmin, double xmax, double Tin
 double Photon_Conversion_pars::DN_N_int(double xmin, double xmax, double Tin_TCMB)
 {
     Photon_Conversion_data D={P1, 2};
-    double epsInt=1.0e-8, epsabs=1.0e-40, lxmin=log(xmin), lxmax=log(xmax);
+    double epsInt=1.0e-8, epsabs=1.0e-40, lxmin=log(xmin), lxmax=log(min(1.0e+2, xmax));
 
     // get blackbody integral part for chosen xmin and xmax
     double Npl_in=Integrate_using_Patterson_adaptive(lxmin, lxmax, epsInt, epsabs, func_npl, &D);
     
     // get converted spectrum part
     D.gamma_xin=P1/Tin_TCMB; // P1 used TCMB(z_con) to normalize x==1 --> factor of TCMB/Tin
+    if(D.gamma_xin>2.0) lxmax=log(D.gamma_xin*3.0e+1);
     double DN=Integrate_using_Patterson_adaptive(lxmin, lxmax, epsInt, epsabs, func_Dn_int, &D);
 
     return -DN/Npl_in;
@@ -329,16 +331,12 @@ double PC_compute_Drho_rho_dis(double m_dp, double eps, Cosmos &cosm)
 //==================================================================================================
 // find epsilon given Drho_rho
 //==================================================================================================
-struct Photon_Conversion_data_eps{ double m_dp; double Drh0_rho_v; Cosmos &cosm; };
+struct Photon_Conversion_data_eps{ double m_dp; double val; Cosmos &cosm; };
 
 double func_find_eps(double *lneps, void *p)
 {
     Photon_Conversion_data_eps d=*((Photon_Conversion_data_eps *)p);
-    
-    double eps=exp(*lneps);
-    double Drho_rho_in=PC_compute_Drho_rho(d.m_dp, eps, d.cosm);
-    
-    return d.Drh0_rho_v - Drho_rho_in;
+    return d.val - PC_compute_Drho_rho(d.m_dp, exp(*lneps), d.cosm);
 }
 
 double find_eps_given_PC(double m_dp, double Drh0_rho_v, Cosmos &cosm)
@@ -358,7 +356,7 @@ void output_epsilon_for_const_Drho_rho(string filename, Cosmos &cosm)
 
     int np_m=500;
     vector<double> m_dp_arr;
-    init_xarr(1.0e-11, 1.0e-0, m_dp_arr, np_m, 1, 0);
+    init_xarr(1.0e-12, 1.0e-3, m_dp_arr, np_m, 1, 0);
 
     for(int i=0; i<np_m; i++)
     {
@@ -372,7 +370,74 @@ void output_epsilon_for_const_Drho_rho(string filename, Cosmos &cosm)
               << find_eps_given_PC(m_dp_arr[i], -1.0e-2, cosm) << " "
               << find_eps_given_PC(m_dp_arr[i], -1.0e-1, cosm) << " "
               << find_eps_given_PC(m_dp_arr[i], -2.0e-1, cosm) << " "
+              << find_eps_given_PC(m_dp_arr[i], -3.0e-1, cosm) << " "
+              << find_eps_given_PC(m_dp_arr[i], -4.0e-1, cosm) << " "
               << find_eps_given_PC(m_dp_arr[i], -5.0e-1, cosm) << " "
+              << find_eps_given_PC(m_dp_arr[i], -6.0e-1, cosm) << " "
+              << endl;
+    }
+    
+    ofile.close();
+    exit(1);
+    
+    return;
+}
+
+//==================================================================================================
+// find epsilon given gamma value
+//==================================================================================================
+double func_find_eps_gamma(double *lneps, void *p)
+{
+    Photon_Conversion_data_eps d=*((Photon_Conversion_data_eps *)p);
+    return d.val - Set_PC_values(d.m_dp, exp(*lneps), d.cosm).P1_in;
+}
+
+double find_eps_given_gamma_PC(double m_dp, double gamma, Cosmos &cosm)
+{
+    Photon_Conversion_data_eps d={m_dp, gamma, cosm};
+    double a=log(1.0e-12), b=log(1.0e-1), acc=1.0e-8;
+    return exp(find_root_brent(func_find_eps_gamma, &d, a, b, acc, "find_eps_given_gamma_PC"));
+}
+
+double find_eps_given_gammaCMB_PC(double m_dp, double gamma, Cosmos &cosm)
+{
+    Photon_Conversion_pars PCpars;
+    
+    PCpars.con_case="dark-photon";
+    PCpars.zcon=cosm.m_dp_to_zcon(m_dp);
+    PCpars.m_dp=m_dp;
+    
+    double H_z_con_eV = cosm.H(PCpars.zcon)*const_hbar_GeV*1.0e+9; // converts into eV
+    double T_z_con_eV = cosm.Get_T_CMB_eV(PCpars.zcon);
+    double adiab_val  = abs( pow( cosm.dln_m_gamma_eV_2_dz(PCpars.zcon),-1) );
+
+    // epsilon value at fixed gamma and xCMB=1
+    return 1.0/sqrt(PI/gamma*pow(m_dp, 2)*adiab_val /( H_z_con_eV*(1.0+PCpars.zcon) * T_z_con_eV));
+}
+
+//--------------------------------------------------------------------------------------------------
+// output gamma values (i.e., Pin)
+//--------------------------------------------------------------------------------------------------
+void output_epsilon_for_const_gamma(string filename, Cosmos &cosm)
+{
+    ofstream ofile(filename.c_str());
+    ofile.precision(8);
+
+    int np_m=500;
+    vector<double> m_dp_arr;
+    init_xarr(1.0e-12, 1.0e-3, m_dp_arr, np_m, 1, 0);
+
+    for(int i=0; i<np_m; i++)
+    {
+        ofile << m_dp_arr[i] << " "
+              << find_eps_given_gammaCMB_PC(m_dp_arr[i], 1.0e-5, cosm) << " "
+              << find_eps_given_gammaCMB_PC(m_dp_arr[i], 1.0e-4, cosm) << " "
+              << find_eps_given_gammaCMB_PC(m_dp_arr[i], 1.0e-3, cosm) << " "
+              << find_eps_given_gammaCMB_PC(m_dp_arr[i], 1.0e-2, cosm) << " "
+              << find_eps_given_gammaCMB_PC(m_dp_arr[i], 1.0e-1, cosm) << " "
+              << find_eps_given_gammaCMB_PC(m_dp_arr[i], 1.0, cosm) << " "
+              << find_eps_given_gammaCMB_PC(m_dp_arr[i], 5.0, cosm) << " "
+              << find_eps_given_gammaCMB_PC(m_dp_arr[i], 10.0, cosm) << " "
               << endl;
     }
     
@@ -388,21 +453,23 @@ void output_epsilon_for_const_Drho_rho(string filename, Cosmos &cosm)
 double func_find_eps_limit(double *lneps, void *p)
 {
     Photon_Conversion_data_eps d=*((Photon_Conversion_data_eps *)p);
-    
-    double eps=exp(*lneps);
-
-    double Drho_rho_dis=PC_compute_Drho_rho_dis(d.m_dp, eps, d.cosm);
-    
-    return d.Drh0_rho_v - Drho_rho_dis;
+    return d.val - PC_compute_Drho_rho_dis(d.m_dp, exp(*lneps), d.cosm);
 }
 
-double find_eps_limit(double m_dp, Cosmos &cosm, Distortion_Constraints_Data &DC)
+double find_eps_limit(double m_dp, Cosmos &cosm,
+                      Distortion_Constraints_Data &DC, string sel)
 {
     double zcon=cosm.m_dp_to_zcon(m_dp);
     if(zcon > DC.Get_zmax()) return 1.0e-16;
     
-    double Drho_rho_lim=DC.Drho_rho_lim(zcon);
-    if(Drho_rho_lim>3.0e+1) return 1.0e-16;
+    double Drho_rho_lim=1.0e-5;
+    if(sel=="precomputed") Drho_rho_lim=DC.Drho_rho_lim(zcon);
+    else if(sel=="Jbb") Drho_rho_lim=DC.Drho_rho_lim_vis(zcon, sel);
+    else if(sel=="Jbb_refined") Drho_rho_lim=DC.Drho_rho_lim_vis(zcon, sel);
+    
+    Drho_rho_lim=DC.Drho_rho_lim_vis(zcon, sel);
+    
+    //if(Drho_rho_lim>3.0e+1 && sel=="precomputed") return 1.0e-16;
 
     Photon_Conversion_data_eps d={m_dp, Drho_rho_lim, cosm};
     double a=log(1.0e-12), b=log(1.0e+0), acc=1.0e-8;
@@ -429,10 +496,15 @@ void output_limits_m_dp(string filename, Cosmos &cosm)
     for(int i=0; i<np_m; i++)
     {
         ofile << m_dp_arr[i] << " "
-              << find_eps_limit(m_dp_arr[i], cosm, FIRAS_small) << " "
-              << find_eps_limit(m_dp_arr[i], cosm, FIRAS_exact) << " "
-              << find_eps_limit(m_dp_arr[i], cosm, PIXIE_small) << " "
-              << find_eps_limit(m_dp_arr[i], cosm, PIXIE_exact) << " "
+              << find_eps_limit(m_dp_arr[i], cosm, FIRAS_small, "precomputed") << " "
+              << find_eps_limit(m_dp_arr[i], cosm, FIRAS_exact, "precomputed") << " "
+              << find_eps_limit(m_dp_arr[i], cosm, FIRAS_small, "Jbb") << " "
+              << find_eps_limit(m_dp_arr[i], cosm, FIRAS_small, "Jbb_refined") << " "
+              //
+              << find_eps_limit(m_dp_arr[i], cosm, PIXIE_small, "precomputed") << " "
+              << find_eps_limit(m_dp_arr[i], cosm, PIXIE_exact, "precomputed") << " "
+              << find_eps_limit(m_dp_arr[i], cosm, PIXIE_small, "Jbb") << " "
+              << find_eps_limit(m_dp_arr[i], cosm, PIXIE_small, "Jbb_refined") << " "
               << endl;
     }
     

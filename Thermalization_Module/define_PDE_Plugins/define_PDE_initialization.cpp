@@ -203,6 +203,8 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
         // to get proper initial condition [cases are handled inside class]
         Drho_rho=inpI.PCpars.Drho_rho/(1.0+inpI.PCpars.Drho_rho); // Drho/rho|in --> Drho/rho|CMB
 
+        if(inpI.PCpars.verbosity>=0) inpI.PCpars.show();
+
         // some checks
         //cout << inpI.PCpars.DTin_TCMB(1.0e-6, 100.0) << " " << Drho_rho << " " << inpI.PCpars.Drho_rho << endl;
         //cout << (1.0+inpI.PCpars.DTin_TCMB(1.0e-6, 100.0))*pow(1.0+inpI.PCpars.Drho_rho, 0.25) << endl;
@@ -212,6 +214,7 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
         //inpI.PCpars.output_Drho_rho_int(1.0e-8, 10.0, 200);
         //inpI.PCpars.output_Px(1.0e-8, 1.0e+2, 300);
         //output_epsilon_for_const_Drho_rho("./eps_const_Drho_rho.dat", cosm);
+        output_epsilon_for_const_gamma("./eps_const_gamma.dat", cosm);
         //output_limits_m_dp("./eps_limits.dat", cosm);
     }
 

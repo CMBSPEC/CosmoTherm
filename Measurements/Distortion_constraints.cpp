@@ -72,10 +72,18 @@ double Distortion_Constraints_Data::J_bb(double z)
 {
     double zmu=1.98e+6;
     return exp(-pow(z/zmu, 2.5) );
+}
 
+double Distortion_Constraints_Data::J_bb_refined(double z)
+{
+    double zmu=1.98e+6;
     return 0.983*exp(-pow(z/zmu, 2.5)*(1.0-0.0381*pow(z/zmu, 2.29)));
 }
 
+//============================================================================//
+// limits based on precomputed large distortion data from
+// https://arxiv.org/abs/2005.11325
+//============================================================================//
 double Distortion_Constraints_Data::Get_zmax()     // highest computed redshift
 { return exp(lza.back()); }
 
@@ -102,6 +110,28 @@ double Distortion_Constraints_Data::Drho_rho_CMB_lim(double z)
 }
 
 //============================================================================//
+// limits based on simple distortion visibility functions
+// 'Jbb' is simplest case
+// 'Jbb_refine' used Eq. (13) of https://arxiv.org/abs/1506.06582
+//============================================================================//
+double Distortion_Constraints_Data::Drho_rho_lim_vis(double z, string sel)
+{
+    if(sel=="Jbb") return Drho_rho_meas/J_bb(z);
+    if(sel=="Jbb_refined") return Drho_rho_meas/J_bb_refined(z);
+    
+    throw_error("Distortion_Constraints_Data::Drho_rho_lim_vis", "selection unknown", 2);
+    
+    return 0.0;
+}
+
+double Distortion_Constraints_Data::Drho_rho_CMB_lim_vis(double z, string sel)
+{
+    double del=Drho_rho_lim_vis(z, sel);
+    
+    return del/(1.0+del);
+}
+
+//============================================================================//
 // output data
 //============================================================================//
 void Distortion_Constraints_Data::output_Drho_rho(string fname)
@@ -116,7 +146,12 @@ void Distortion_Constraints_Data::output_Drho_rho(string fname)
     for(int iz=0; iz<(int)zarr.size(); iz++)
         ofile << zarr[iz] << " "
               << Drho_rho_lim(zarr[iz]) << " "
-              << Drho_rho_CMB_lim(zarr[iz])
+              << Drho_rho_lim_vis(zarr[iz], "Jbb") << " "
+              << Drho_rho_lim_vis(zarr[iz], "Jbb_refined") << " "
+              // in terms of CMB energy density
+              << Drho_rho_CMB_lim(zarr[iz]) << " "
+              << Drho_rho_CMB_lim_vis(zarr[iz], "Jbb") << " "
+              << Drho_rho_CMB_lim_vis(zarr[iz], "Jbb_refined") << " "
               << endl;
     
     ofile.close();
