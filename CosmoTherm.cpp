@@ -250,6 +250,7 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
     cout << " performing reference run" << endl;
 
     Cosmos cosm_ref;
+    pref.SPDE_pars.zs=1.0e+6;
     set_startup_data(pref, cosm_ref);
 
     Results_Data res0=run_CosmoTherm_default(pref, cosm_ref);
