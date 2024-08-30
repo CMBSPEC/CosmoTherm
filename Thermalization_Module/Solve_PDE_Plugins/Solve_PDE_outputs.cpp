@@ -18,6 +18,7 @@ struct File_outputs
     bool save_CS_etc;
 
     ofstream Dn_file;    // distortion output
+    ofstream Dn_file_0;  // initial distortion output
     ofstream Te_file;    // temperatures
     ofstream ye_file;    // solution for y(z)
     ofstream drhodz_file;// output heating rates
@@ -62,10 +63,18 @@ void File_outputs::open_files()
     File_outputs &outs=*this;
 
     create_directory_if_it_does_not_exist(outs.path, 1);
+    
+    // for movie outputs if needed
+    create_directory_if_it_does_not_exist(outs.path+"./temp", 1);
+    create_directory_if_it_does_not_exist(outs.path+"./temp/Sol", 1);
+    create_directory_if_it_does_not_exist(outs.path+"./temp/JPEG", 1);
 
     if(outs.save_final_spec)
+    {
         open_file(outs.Dn_file, outs.path+"Dn"+outs.exten, 16);
-
+        open_file(outs.Dn_file_0, outs.path+"Dn_0"+outs.exten, 16);
+    }
+    
     if(outs.save_temp_sol)
     {
         open_file(outs.Te_file, outs.path+"Temperatures"+outs.exten, 16);
@@ -108,6 +117,7 @@ void File_outputs::close_files()
     File_outputs &outs=*this;
 
     outs.Dn_file.close();
+    outs.Dn_file_0.close();
     outs.Te_file.close();
     outs.ye_file.close();
     outs.drhodz_file.close();
@@ -437,32 +447,40 @@ void output_solution(ofstream &ofile, string info,
     ofile << "# spectral distortion at z= " << scientific << SI.z << endl;
     ofile << "# and                    yg= " << scientific << SI.yg << endl;
     ofile << "# columns are: x, x^3*Dn_x, x^3*n_x, Dn_x/nPl_x, (T-TCMB)/TCMB, ";
-    ofile << " DI [1e-26 W m^-2 Hz^-1 sr^-1], DI_CMB [1e-26 W m^-2 Hz^-1 sr^-1], mug, mue" << endl;
+    ofile << " DI [1e-26 W m^-2 Hz^-1 sr^-1], DI_CMB [1e-26 W m^-2 Hz^-1 sr^-1],";
+    ofile << " DI_N [1e-26 W m^-2 Hz^-1 sr^-1], mug, mue, nu [GHz], I_CMB" << endl;
     ofile << "########################################################################" << endl;
 
+    double Tg_Tz=V.Get_Tg_Tz(); // factor between Tref and TCMB
     double T0=SI.T0;
+    double Tz0=T0*Tg_Tz;
     double Tg=SI.Tg;
     double Te=SI.Te;
 
-    double fac=2.0*const_h/const_cl/const_cl/pow(const_h_kb/T0, 3)*1.0e+23; // ~ 2.701e+8
+    double fac=2.0*const_h/const_cl/const_cl/pow(const_h_kb/Tz0, 3)*1.0e+23; // ~ 2.701e+8
 
     for(int i=0; i<V.nx; i++)
     {
         double x=V.x[i];
         double y=V.Dnx[i];
         double npl_x=nbb_func(x);
-        double G_x=nG_func(x);
-        //double DT_T=V.Get_Tg_Tz()-1.0;
-        double DT_T=V.Get_DTg_Tg_eff_N();
+        double DT_T=Tg_Tz-1.0;
+        double DT_T_N=V.Get_DTg_Tg_eff_N();
+        double Dnpl_x=temperature_shift(x, DT_T);          // == npl[x*(1+DT_T)]-npl[(x)]
+        double Dnpl_x_N=temperature_shift_pre(x, DT_T_N); // == npl[x/(1+DT_T)]-npl[(x)]
 
         ofile << x
               << " " << y*pow(x, 3) << " " << (y+npl_x)*pow(x, 3)
               << " " << (x<150.0 ? y/npl_x : 0.0)
               << " " << (x<150.0 ? compute_DTg_x(x, y, V.Get_Tg_Tz()) : 0.0)
               << " " << fac*y*pow(x, 3)
-              << " " << fac*(y+G_x*DT_T)*pow(x, 3)
+              << " " << fac*(y-Dnpl_x_N)*pow(x, 3) // shifted relative to T_N [accurate]
               << " " << (x<150.0 ? compute_mu(x, y, Tg, Tg) : 0.0)
               << " " << (x<150.0 ? compute_mu(x, y, Tg, Te) : 0.0)
+              // new outputs added Aug 2024
+              << " " << x/(const_h_kb/Tz0)/1.0e+9  // physical frequency in GHz
+              << " " << fac*pow(x, 3)*nbb_func(x*Tg_Tz) << " " << fac*pow(x, 3)*(y+npl_x)
+              << " " << fac*(y-Dnpl_x)*pow(x, 3)   // shifted relative to TCMB
               << endl;
     }
 

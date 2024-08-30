@@ -1080,15 +1080,6 @@ void convert_entries(const struct file_content &pfc,
     if(inp.SPDE_pars.write_outputs>0)
         create_directory_if_it_does_not_exist(inp.path, dir_message);
 
-    if(inp.SPDE_pars.Grace_file_save){
-        create_directory_if_it_does_not_exist(inp.path+"/temp", dir_message);
-        create_directory_if_it_does_not_exist(inp.path+"/temp"+"/Sol", dir_message);
-    }
-    if(inp.SPDE_pars.Grace_JPEG_save){
-        create_directory_if_it_does_not_exist(inp.path+"/temp", dir_message);
-        create_directory_if_it_does_not_exist(inp.path+"/temp"+"/JPEG", dir_message);
-    }
-
     return;
 }
 

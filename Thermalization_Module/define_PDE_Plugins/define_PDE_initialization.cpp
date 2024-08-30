@@ -214,11 +214,12 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
         //output_PC_gamma_functions(1.0e-5, 1.0e+3, 200);
         //inpI.PCpars.output_Drho_DN_int(1.0e-8, 10.0, 200);
         //inpI.PCpars.output_Px(1.0e-8, 1.0e+2, 300);
-        //output_epsilon_for_const_Drho_rho("./eps_const_Drho_rho.dat", cosm);
+        //output_epsilon_for_const_Drho_rho("./eps_const_Drho_rho_dis.dat", cosm);
         //output_epsilon_for_const_gamma("./eps_const_gamma_star.dat", cosm);
         //output_epsilon_for_const_gamma("./eps_const_DT_TCMB.dat", cosm);
         //output_DT_TCMB_const_epsilon("./DT_TCMB_const_eps.dat", cosm);
-        //output_limits_m_dp("./eps_limits.dat", cosm);
+        //output_limits_m_dp("./analytic_eps_limits.dat", cosm);
+        //inpI.PCpars.output_Initial_condition("./PC_initial_conditions.dat", 1.0e-3, 1.0e+4, 300);
     }
 
     //----------------------------------------------------------------------------------------------
@@ -351,7 +352,7 @@ void vars_PDE_def::initialize_distortion()
         // This part used TN as a reference temperature.
         // remember Tg==TN is refernce and Tz == TCMB(z)
         double Tg_TCMB =Get_Tg_Tz(); // == TN/TCMB
-        double Tin_TCMB=pow(1.0+inp.initial.PCpars.Drho_rho, -0.25);
+        double Tin_TCMB=1.0+inp.initial.PCpars.DT_TCMB;
         double Tg_Tin = Tg_TCMB/Tin_TCMB;
         double DT_Tin  =Tg_Tin-1.0;
 

@@ -78,9 +78,12 @@ public:
     double Drho_rho_int(double Tin_TCMB);
     double DN_N_int(double Tin_TCMB);
     void output_Drho_DN_int(double DTin_TCMB_min, double DTin_TCMB_max, int np=200);
+    void output_Initial_condition(string filename, double numin, double numax, int np=200);
 
     double DTin_TCMB();
     double DT_N_Tin(); // temperature based on Number density
+
+    double xc_func(double zcon);
 
     void create_sstring_input(std::ostringstream &str) const
     {

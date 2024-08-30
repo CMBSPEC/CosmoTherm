@@ -223,6 +223,14 @@ double Photon_Conversion_pars::Drho_rho_int(double Tin_TCMB)
     return xpn_int(3, gamma_star)-1.0;
 }
 
+double Photon_Conversion_pars::xc_func(double zcon)
+{
+    double xc_DC=8.00e-6*sqrt( (1.0+zcon)/1.98e+6 );
+    double xc_BR=1.23e-3*pow ( (1.0+zcon)/1.98e+6, -0.672);
+
+    return sqrt( pow(xc_DC, 2) + pow(xc_BR, 2) );
+}
+
 double Photon_Conversion_pars::DN_N_int(double Tin_TCMB)
 {
     double gamma_star=P1/Tin_TCMB;
@@ -295,6 +303,9 @@ double Photon_Conversion_pars::fz_func(double z, double t)
 
 double Photon_Conversion_pars::P_con(double x)
 {
+    // TODO: check temperature conversion factor again...
+    throw_error("Photon_Conversion_pars::P_con", "check temperature conversion", 1);
+
     if(con_case=="dark-photon")
     {
         //return P1/x;                   // leading order term
@@ -428,7 +439,8 @@ struct Photon_Conversion_data_eps{ double m_dp; double val; Cosmos &cosm; };
 double func_find_eps(double *lneps, void *p)
 {
     Photon_Conversion_data_eps d=*((Photon_Conversion_data_eps *)p);
-    return d.val - PC_compute_Drho_rho(d.m_dp, exp(*lneps), d.cosm);
+    //return d.val - PC_compute_Drho_rho(d.m_dp, exp(*lneps), d.cosm);
+    return d.val - PC_compute_Drho_rho_dis(d.m_dp, exp(*lneps), d.cosm);
 }
 
 double find_eps_given_PC(double m_dp, double Drh0_rho_v, Cosmos &cosm)
@@ -459,10 +471,10 @@ void output_epsilon_for_const_Drho_rho(string filename, Cosmos &cosm)
               //<< find_eps_given_PC(m_dp_arr[i], -1.0e-5, cosm) << " "
               //<< find_eps_given_PC(m_dp_arr[i], -1.0e-4, cosm) << " "
               //<< find_eps_given_PC(m_dp_arr[i], -1.0e-3, cosm) << " "
-              << find_eps_given_PC(m_dp_arr[i], -1.0e-2, cosm) << " "
+              << find_eps_given_PC(m_dp_arr[i], 1.0e-2, cosm) << " "
               //<< find_eps_given_PC(m_dp_arr[i], -1.0e-1, cosm) << " "
               //<< find_eps_given_PC(m_dp_arr[i], -2.0e-1, cosm) << " "
-              //<< find_eps_given_PC(m_dp_arr[i], -3.0e-1, cosm) << " "
+              << find_eps_given_PC(m_dp_arr[i], 3.3e-1, cosm) << " "
               //<< find_eps_given_PC(m_dp_arr[i], -4.0e-1, cosm) << " "
               //<< find_eps_given_PC(m_dp_arr[i], -5.0e-1, cosm) << " "
               //<< find_eps_given_PC(m_dp_arr[i], -6.0e-1, cosm) << " "
@@ -623,20 +635,21 @@ double find_eps_limit(double m_dp, Cosmos &cosm,
                       Distortion_Constraints_Data &DC, string sel)
 {
     double zcon=cosm.m_dp_to_zcon(m_dp);
-    if(zcon > DC.Get_zmax()) return 1.0e-16;
+    if(sel=="precomputed" && zcon > DC.Get_zmax()) return 1.0e-16;
     
     double Drho_rho_lim=1.0e-5;
     if(sel=="precomputed") Drho_rho_lim=DC.Drho_rho_lim(zcon);
     else if(sel=="Jbb") Drho_rho_lim=DC.Drho_rho_lim_vis(zcon, sel);
     else if(sel=="Jbb_refined") Drho_rho_lim=DC.Drho_rho_lim_vis(zcon, sel);
     
-    Drho_rho_lim=DC.Drho_rho_lim_vis(zcon, sel);
-    
-    //if(Drho_rho_lim>3.0e+1 && sel=="precomputed") return 1.0e-16;
-
     Photon_Conversion_data_eps d={m_dp, Drho_rho_lim, cosm};
-    double a=log(1.0e-12), b=log(1.0e+0), acc=1.0e-8;
-    return exp(find_root_brent(func_find_eps_limit, &d, a, b, acc, "find_eps_limit"));
+    double a=log(1.0e-12), b=log(2.0e-4), acc=1.0e-8;
+    double eps=exp(find_root_brent(func_find_eps_limit, &d, a, b, acc, "find_eps_limit"));
+    
+    cout << m_dp << " " << eps << " "
+          << Drho_rho_lim << " " << PC_compute_Drho_rho_dis(m_dp, eps, cosm) << endl;
+    
+    return eps;
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -647,27 +660,27 @@ void output_limits_m_dp(string filename, Cosmos &cosm)
     ofstream ofile(filename.c_str());
     ofile.precision(8);
 
-    int np_m=500;
+    int np_m=1000;
     vector<double> m_dp_arr;
-    init_xarr(1.0e-12, 1.0e-2, m_dp_arr, np_m, 1, 0);
+    init_xarr(1.0e-12, 3.0e-4, m_dp_arr, np_m, 1, 0);
 
     Distortion_Constraints_Data FIRAS_small("FIRAS_small.dat", 6.0e-5);
     Distortion_Constraints_Data FIRAS_exact("FIRAS_exact.dat", 6.0e-5);
-    Distortion_Constraints_Data PIXIE_small("PIXIE_small.dat", 1.0e-8);
+    Distortion_Constraints_Data PIXIE_small("PIXIE_small.dat", 2.0e-8);
     Distortion_Constraints_Data PIXIE_exact("PIXIE_exact.dat", 1.0e-8);
 
     for(int i=0; i<np_m; i++)
     {
         ofile << m_dp_arr[i] << " "
-              << find_eps_limit(m_dp_arr[i], cosm, FIRAS_small, "precomputed") << " "
-              << find_eps_limit(m_dp_arr[i], cosm, FIRAS_exact, "precomputed") << " "
-              << find_eps_limit(m_dp_arr[i], cosm, FIRAS_small, "Jbb") << " "
-              << find_eps_limit(m_dp_arr[i], cosm, FIRAS_small, "Jbb_refined") << " "
+              //<< find_eps_limit(m_dp_arr[i], cosm, FIRAS_small, "precomputed") << " "
+              //<< find_eps_limit(m_dp_arr[i], cosm, FIRAS_exact, "precomputed") << " "
+              //<< find_eps_limit(m_dp_arr[i], cosm, FIRAS_small, "Jbb") << " "
+              //<< find_eps_limit(m_dp_arr[i], cosm, FIRAS_small, "Jbb_refined") << " "
               //
-              << find_eps_limit(m_dp_arr[i], cosm, PIXIE_small, "precomputed") << " "
-              << find_eps_limit(m_dp_arr[i], cosm, PIXIE_exact, "precomputed") << " "
+              //<< find_eps_limit(m_dp_arr[i], cosm, PIXIE_small, "precomputed") << " "
+              //<< find_eps_limit(m_dp_arr[i], cosm, PIXIE_exact, "precomputed") << " "
               << find_eps_limit(m_dp_arr[i], cosm, PIXIE_small, "Jbb") << " "
-              << find_eps_limit(m_dp_arr[i], cosm, PIXIE_small, "Jbb_refined") << " "
+              //<< find_eps_limit(m_dp_arr[i], cosm, PIXIE_small, "Jbb_refined") << " "
               << endl;
     }
     
@@ -697,6 +710,67 @@ void output_DT_TCMB_const_epsilon(string filename, Cosmos &cosm)
               << Set_PC_values(m_dp_arr[i], 1.0e-6, cosm).DT_TCMB << " "
               << Set_PC_values(m_dp_arr[i], 1.0e-4, cosm).DT_TCMB << " "
               << Set_PC_values(m_dp_arr[i], 1.0e-2, cosm).DT_TCMB << " "
+              << endl;
+    }
+    
+    ofile.close();
+    exit(1);
+    
+    return;
+}
+
+//--------------------------------------------------------------------------------------------------
+// output initial condition
+//--------------------------------------------------------------------------------------------------
+double nD_func(double x)
+{   return G11_Int_pl/3.0/G21_Int_pl*nG_func(x)-nbb_func(x)/x; }
+
+void Photon_Conversion_pars::output_Initial_condition(string filename, double numin, double numax, int np)
+{
+    ofstream ofile(filename.c_str());
+    ofile.precision(8);
+
+    int nnu=500;
+    vector<double> nuarr;
+    init_xarr(numin, numax, nuarr, nnu, 1, 0);
+    
+    ofile << "# Initial condition for model with: " << endl;
+    ofile << "# m_dp = " << m_dp << endl;
+    ofile << "# epsilon = " << eps_dp << endl;
+    ofile << "# zcon = " << zcon << endl;
+    ofile << "# gammacon = " << P1 << endl;
+    ofile << "# gammacon^* = " << P1_in << endl;
+    ofile << "# Drho/rho = " << Drho_rho << endl;
+    ofile << "# DN/N = " << DN_N << endl;
+    ofile << "# DT_TCMB = " << DT_TCMB << endl;
+    ofile << "# DTN_Tin = " << DTN_Tin << endl;
+
+    double T0=2.7255;
+    double fac=2.0*const_h/const_cl/const_cl/pow(const_h_kb/T0, 3)*1.0e+23; // ~ 2.701e+8
+    double Tin_T0=1.0+DT_TCMB;
+    double TN_T0=(1.0+DTN_Tin)*Tin_T0;
+
+    for(int i=0; i<nnu; i++)
+    {
+        double x=nuarr[i]*1.0e+9*const_h_kb/T0; // all relative to the CMB today
+        double Io_x3=fac*pow(x, 3);
+        
+        ofile << nuarr[i] << " " 
+              << Io_x3 * nbb_func(x) << " "
+              << Io_x3 * nbb_func(x/Tin_T0) << " "
+              << Io_x3 * nbb_func(x/TN_T0) << " "
+              << Io_x3 * nbb_func(x/Tin_T0) * exp(-P1/x) << " "
+              // difference spectra in Jy / sr
+              << Io_x3 * (nbb_func(x/Tin_T0) * exp(-P1/x)-nbb_func(x)) << " "
+              << Io_x3 * (nbb_func(x/Tin_T0) * exp(-P1/x)-nbb_func(x/TN_T0)) << " "
+              << Io_x3 * (nbb_func(x/Tin_T0) * exp(-P1/x)-nbb_func(x/Tin_T0)) << " "
+              // y and mu distortion
+              << Io_x3 * nY_func(x) * 0.25 * (Drho_rho-4.0/3.0*DN_N) << " "
+              << Io_x3 * nM_func(x) * 1.40 * (Drho_rho-4.0/3.0*DN_N) << " "
+              // normalized spectra
+              << Io_x3 * 1.0/0.5421 * nD_func(x) << " " 
+              << Io_x3 * 0.25 * nY_func(x) << " " << Io_x3 * 1.401 * nM_func(x) << " "
+              << Io_x3 * 1.0/0.5421 * (nbb_func(x/Tin_T0) * exp(-P1/x)-nbb_func(x/TN_T0))/P1 << " "
               << endl;
     }
     

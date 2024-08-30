@@ -280,15 +280,20 @@ struct Results_Data
     
     void update_Results(const vars_PDE_def &V, double T0)
     {
-        nu=V.x; DI=V.Dnx;
+        nu=V.x; DI=V.Dnx; // just to copy the vectors
         
-        double fac=2.0*const_h/const_cl/const_cl/pow(const_h_kb/T0, 3)*1.0e+23; // ~ 2.701e+8
+        double DT_T=V.Get_Tg_Tz();   // factor between Tref and TCMB
+        double Tz0=T0*DT_T;          // this is the temperature Tg at z=0
+        double fac=2.0*const_h/const_cl/const_cl/pow(const_h_kb/Tz0, 3)*1.0e+23; // ~ 2.701e+8
         
         // convert into proper units
         for(int ix=0; ix<(int)nu.size(); ix++)
         {
-            nu[ix]=nu[ix]/(const_h_kb/T0)/1.0e+9;
-            DI[ix]=DI[ix]*pow(V.x[ix], 3)*fac;
+            nu[ix]=V.x[ix]/(const_h_kb/Tz0)/1.0e+9;
+            
+            double Dnlp_x=-temperature_shift(V.x[ix], DT_T); // == npl[(x)]-npl[x*(1+DT_T)]
+            
+            DI[ix]=fac*pow(V.x[ix], 3)*(V.Dnx[ix]+Dnlp_x);
         }
     }
 };

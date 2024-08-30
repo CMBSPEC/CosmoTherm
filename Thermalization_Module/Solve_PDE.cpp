@@ -707,6 +707,12 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
         if(inp_SPDE.write_outputs>=0) all_outputs[k].open_files(); //JDMOD: option to supress outputs
 
         //------------------------------------------------------------------------------------------
+        // prepare all output info
+        //------------------------------------------------------------------------------------------
+        ARD[k].ASD.V.update_DGi_Integrals();
+        ARD[k].ASD.V.update_Grace_info();
+
+        //------------------------------------------------------------------------------------------
         // output simple redshift dependent functions
         //------------------------------------------------------------------------------------------
         if(all_outputs[k].save_rest)
@@ -715,10 +721,19 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
         //------------------------------------------------------------------------------------------
         // output initial condition
         //------------------------------------------------------------------------------------------
-        if(output_spec) output_solution(RP.output_count,
-                                        all_outputs[k].path,
-                                        all_outputs[k].exten,
-                                        ARD[k].SI, ARD[k].ASD.V);
+        if(output_spec)
+        {
+            output_solution(RP.output_count,
+                            all_outputs[k].path,
+                            all_outputs[k].exten,
+                            ARD[k].SI, ARD[k].ASD.V);
+        }
+
+        if(outputs.save_final_spec)
+        {
+            string info=create_parameter_info(settings, cosm.Get_T_CMB0());
+            output_solution(all_outputs[k].Dn_file_0, info, ARD[k].SI, ARD[k].ASD.V);
+        }
     }
 
     RP.output_count++;
@@ -961,7 +976,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
         results[k].Te_Tg=ASD.V.Get_Te_Tg();
         results[k].JrhoN=(ASD.V.Get_Drho_rho_tot()-(4.0/3.0)*ASD.V.Get_DN_N_tot())/Drho_rho_inj;
         
-        // return info on distortion
+        // return info on distortion as a function of frequency
         results[k].update_Results(ASD.V, cosm.Get_T_CMB0());
         
         // save 21cm modeling
