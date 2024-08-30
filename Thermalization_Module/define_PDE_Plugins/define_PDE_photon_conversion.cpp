@@ -439,8 +439,8 @@ struct Photon_Conversion_data_eps{ double m_dp; double val; Cosmos &cosm; };
 double func_find_eps(double *lneps, void *p)
 {
     Photon_Conversion_data_eps d=*((Photon_Conversion_data_eps *)p);
-    //return d.val - PC_compute_Drho_rho(d.m_dp, exp(*lneps), d.cosm);
-    return d.val - PC_compute_Drho_rho_dis(d.m_dp, exp(*lneps), d.cosm);
+    return d.val - PC_compute_Drho_rho(d.m_dp, exp(*lneps), d.cosm);
+    //return d.val - PC_compute_Drho_rho_dis(d.m_dp, exp(*lneps), d.cosm);
 }
 
 double find_eps_given_PC(double m_dp, double Drh0_rho_v, Cosmos &cosm)
@@ -471,10 +471,10 @@ void output_epsilon_for_const_Drho_rho(string filename, Cosmos &cosm)
               //<< find_eps_given_PC(m_dp_arr[i], -1.0e-5, cosm) << " "
               //<< find_eps_given_PC(m_dp_arr[i], -1.0e-4, cosm) << " "
               //<< find_eps_given_PC(m_dp_arr[i], -1.0e-3, cosm) << " "
-              << find_eps_given_PC(m_dp_arr[i], 1.0e-2, cosm) << " "
-              //<< find_eps_given_PC(m_dp_arr[i], -1.0e-1, cosm) << " "
+              //<< find_eps_given_PC(m_dp_arr[i], 1.0e-2, cosm) << " "
+              << find_eps_given_PC(m_dp_arr[i], -1.0e-1, cosm) << " "
               //<< find_eps_given_PC(m_dp_arr[i], -2.0e-1, cosm) << " "
-              << find_eps_given_PC(m_dp_arr[i], 3.3e-1, cosm) << " "
+              //<< find_eps_given_PC(m_dp_arr[i], 3.3e-1, cosm) << " "
               //<< find_eps_given_PC(m_dp_arr[i], -4.0e-1, cosm) << " "
               //<< find_eps_given_PC(m_dp_arr[i], -5.0e-1, cosm) << " "
               //<< find_eps_given_PC(m_dp_arr[i], -6.0e-1, cosm) << " "
