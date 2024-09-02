@@ -173,6 +173,9 @@ vector<double> Distortion_Data::deproject_DTygal(vector<double> &DI_m,
         }
     }
 
+    //M.show_whole_matrix();
+    //wait_f_r();
+    
     ODE_Solver_Solve_LA_system_Gaussian(M, b, x);
 
     double D_T=x[0], y=x[1], g0=x[2];
