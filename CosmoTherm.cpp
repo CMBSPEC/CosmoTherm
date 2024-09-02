@@ -250,7 +250,7 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
     cout << " performing reference run" << endl;
 
     Cosmos cosm_ref;
-    pref.SPDE_pars.zs=1.0e+6;
+    pref.SPDE_pars.zs=1.0e+6;         // to make reference run less demanding
     set_startup_data(pref, cosm_ref);
 
     Results_Data res0=run_CosmoTherm_default(pref, cosm_ref);
@@ -294,12 +294,15 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
     if(issecondloop) ofilep1p2 << " " << l.fixed_pname << " |";
     ofilep1p2 << " " << l.pname << " |";
 
-    ofilep1p2 << " Xe | FIRAS | FIRAS-gal | PIXIE | PIXIE-y |"
+    ofilep1p2 << " Xe |"
+              << " FIRAS | FIRAS-T | FIRAS-Tgal | FIRAS-Tygal |"
+              << " PIXIE | PIXIE-T | PIXIE-Ty |"
               << " ARCADE-lim | Dowell-lim |"
               << " ARCADE-lim + Dowell-lim |"
               << " ARCADE-det | Dowell-det |"
               << " ARCADE-det + Dowell-det | EDGES | tau |"
-              << " y_FIRAS | y_FIRAS-gal | y_PIXIE | y_PIXIE-y " << endl;
+              << " y_FIRAS | y_FIRAS-T | y_FIRAS-Tgal | y_FIRAS-Tygal |"
+              << " y_PIXIE | y_PIXIE-T | y_PIXIE-Ty " << endl;
 
     //double lnL_tau0=XePCA.lnLike_tau(res0.pyRes.z, res0.pyRes.Xe, cosm_ref);
 
@@ -357,10 +360,14 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
         //=======================================================================
         // checking other data tensions
         //=======================================================================
-        vector<double> lnLFIRAS=FIRAS.lnLike(resv[i].nu, resv[i].DI, 0, 0);
-        vector<double> lnLFIRASgal=FIRAS.lnLike(resv[i].nu, resv[i].DI, 1, 0);
-        vector<double> lnLPIXIE =PIXIE.lnLike(resv[i].nu, resv[i].DI, 0);
-        vector<double> lnLPIXIEy=PIXIE.lnLike(resv[i].nu, resv[i].DI, 1);
+        vector<double> lnLFIRAS     =FIRAS.lnLike(resv[i].nu, resv[i].DI, 0, 0, 0);
+        vector<double> lnLFIRAS_T   =FIRAS.lnLike(resv[i].nu, resv[i].DI, 1, 0, 0);
+        vector<double> lnLFIRAS_Tgal=FIRAS.lnLike(resv[i].nu, resv[i].DI, 1, 0, 1);
+        vector<double> lnLFIRAS_Tygal=FIRAS.lnLike(resv[i].nu, resv[i].DI, 1, 1, 1);
+
+        vector<double> lnLPIXIE   =PIXIE.lnLike(resv[i].nu, resv[i].DI, 0, 0);
+        vector<double> lnLPIXIE_T =PIXIE.lnLike(resv[i].nu, resv[i].DI, 1, 0);
+        vector<double> lnLPIXIE_Ty=PIXIE.lnLike(resv[i].nu, resv[i].DI, 1, 1);
         
         double lnLARCADE =ARC  .lnLike(resv[i].nu, resv[i].DI);
         double lnLDowell =Dow  .lnLike(resv[i].nu, resv[i].DI);
@@ -374,8 +381,8 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
         //=======================================================================
          ofilep1p2 << scientific
                    << lnL.back() << " "
-                   << lnLFIRAS[0] << " " << lnLFIRASgal[0] << " " 
-                   << lnLPIXIE[0] << " " << lnLPIXIEy[0] << " "
+                   << lnLFIRAS[0] << " " << lnLFIRAS_T[0] << " " << lnLFIRAS_Tgal[0] << " " << lnLFIRAS_Tygal[0] << " "
+                   << lnLPIXIE[0] << " " << lnLPIXIE_T[0] << " " << lnLPIXIE_Ty  [0] << " "
                    //
                    << lnLARCADE << " " << lnLDowell << " "
                    << lnLARCADE+lnLDowell << " "
@@ -383,8 +390,8 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
                    << lnLARCADED+lnLDowellD << " "
                    << lnLEDGES << " " << tau_results.back() << " "
                    // y-values from deprojection
-                   << lnLFIRAS[2] << " " << lnLFIRASgal[2] << " " 
-                   << lnLPIXIE[2] << " " << lnLPIXIEy[2] << " "
+                   << lnLFIRAS[2] << " " << lnLFIRAS_T[2] << " " << lnLFIRAS_Tgal[2] << " " << lnLFIRAS_Tygal[2] << " "
+                   << lnLPIXIE[2] << " " << lnLPIXIE_T[2] << " " << lnLPIXIE_Ty  [2] << " "
                    << endl;
         
         // free memory
@@ -896,11 +903,15 @@ int main(int narg, char *args[])
         EDGES_Data EDGES;
 
         cout << " reference run " << endl;
-        FIRAS.lnLike(res0.nu, res0.DI, 0, 0);
-        FIRAS.lnLike(res0.nu, res0.DI, 1, 0);
-        FIRAS.lnLike(res0.nu, res0.DI, 1, 1);
-        PIXIE.lnLike(res0.nu, res0.DI, 0);
-        PIXIE.lnLike(res0.nu, res0.DI, 1);
+        FIRAS.lnLike(res0.nu, res0.DI, 0, 0, 0);
+        FIRAS.lnLike(res0.nu, res0.DI, 1, 0, 0);
+        FIRAS.lnLike(res0.nu, res0.DI, 1, 0, 1);
+        FIRAS.lnLike(res0.nu, res0.DI, 1, 1, 1);
+        //
+        PIXIE.lnLike(res0.nu, res0.DI, 0, 0);
+        PIXIE.lnLike(res0.nu, res0.DI, 1, 0);
+        PIXIE.lnLike(res0.nu, res0.DI, 1, 1);
+        //
         ARC.lnLike(res0.nu, res0.DI);
         Dow.lnLike(res0.nu, res0.DI);
         ARCD.lnLike(res0.nu, res0.DI);
@@ -908,16 +919,27 @@ int main(int narg, char *args[])
         EDGES.lnLike(res0.Sol21cm.za, res0.Sol21cm.dTba);
 
         cout << "\n main run " << endl;
-        FIRAS.lnLike(res1.nu, res1.DI, 0, 0);
-        FIRAS.lnLike(res1.nu, res1.DI, 1, 0);
-        FIRAS.lnLike(res1.nu, res1.DI, 1, 1);
-        PIXIE.lnLike(res1.nu, res1.DI, 0);
-        PIXIE.lnLike(res1.nu, res1.DI, 1);
+        FIRAS.lnLike(res1.nu, res1.DI, 0, 0, 0);
+        FIRAS.lnLike(res1.nu, res1.DI, 1, 0, 0);
+        FIRAS.lnLike(res1.nu, res1.DI, 1, 0, 1);
+        FIRAS.lnLike(res1.nu, res1.DI, 1, 1, 1);
+        //
+        PIXIE.lnLike(res1.nu, res1.DI, 0, 0);
+        PIXIE.lnLike(res1.nu, res1.DI, 1, 0);
+        PIXIE.lnLike(res1.nu, res1.DI, 1, 1);
+        //
         ARC.lnLike(res1.nu, res1.DI);
         Dow.lnLike(res1.nu, res1.DI);
         ARCD.lnLike(res1.nu, res1.DI);
         DowD.lnLike(res1.nu, res1.DI);
         EDGES.lnLike(res1.Sol21cm.za, res1.Sol21cm.dTba);
+
+        // some outputs of deprojected spectra
+        FIRAS.Save_Deprojected_DI(parameters.path, parameters.addname, res1.nu, res1.DI, 1, 0, 0);
+        FIRAS.Save_Deprojected_DI(parameters.path, parameters.addname, res1.nu, res1.DI, 1, 0, 1);
+        FIRAS.Save_Deprojected_DI(parameters.path, parameters.addname, res1.nu, res1.DI, 1, 1, 1);
+        PIXIE.Save_Deprojected_DI(parameters.path, parameters.addname, res1.nu, res1.DI, 1, 0);
+        PIXIE.Save_Deprojected_DI(parameters.path, parameters.addname, res1.nu, res1.DI, 1, 1);
     }
 
     //=======================================================================================

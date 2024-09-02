@@ -45,12 +45,11 @@ public:
     void init_DI_G_Y(double T0);
     double avec_Cinv_bvec(vector<double> &avec, vector<double> &bvec);
     
-    vector<double> deproject_DT (vector<double> &DI_m);
-    vector<double> deproject_DTy(vector<double> &DI_m);
-
-    // deprojections with galaxy
-    vector<double> deproject_DT_gal(vector<double> &DI_m);
-    vector<double> deproject_DTy_gal(vector<double> &DI_m);
+    // deprojections of DT, y & galaxy
+    vector<double> deproject_DTygal(vector<double> &DI_m,
+                                    bool deproject_T,
+                                    bool deproject_y,
+                                    bool deproject_gal);
 
     double eval_lnLike      (const vector<double> &DI_m);
     double eval_lnLike_uplim(const vector<double> &DI_m);
@@ -62,17 +61,25 @@ public:
 class FIRAS_Data : Distortion_Data
 {
 private:
-
+    
 public:
-
+    
     FIRAS_Data(double T0=2.7255);
     ~FIRAS_Data();
     
     vector<double> lnLike(const vector<double> &nu_m,
                           const vector<double> &DI_m,
-                          bool deproject_gal, // == 1 deproject gal
+                          bool deproject_T,   // == 1 deproject T
                           bool deproject_y,   // == 1 deproject y
+                          bool deproject_gal, // == 1 deproject gal
                           bool show=1);
+    
+    void Save_Deprojected_DI(string path, string end,
+                             const vector<double> &nu_m,
+                             const vector<double> &DI_m,
+                             bool deproject_T,   // == 1 deproject T
+                             bool deproject_y,   // == 1 deproject y
+                             bool deproject_gal);
 };
 
 //============================================================================//
@@ -91,8 +98,15 @@ public:
     
     vector<double> lnLike(const vector<double> &nu_m,
                           const vector<double> &DI_m,
-                          bool deproject_y, // == 1 deproject both T and y
+                          bool deproject_T,   // == 1 deproject T
+                          bool deproject_y,   // == 1 deproject y
                           bool show=1);
+
+    void Save_Deprojected_DI(string path, string end,
+                             const vector<double> &nu_m,
+                             const vector<double> &DI_m,
+                             bool deproject_T,   // == 1 deproject T
+                             bool deproject_y);  // == 1 deproject y
 };
 
 //============================================================================//

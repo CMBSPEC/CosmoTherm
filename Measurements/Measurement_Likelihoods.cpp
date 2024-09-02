@@ -118,7 +118,7 @@ vector<double> Distortion_Data::interpolate_on_data(const vector<double> &nu_m,
 }
 
 //============================================================================//
-// deprojections of DT and y
+// for deprojections of DT and y
 //============================================================================//
 void Distortion_Data::init_DI_G_Y(double T0)
 {
@@ -139,131 +139,39 @@ void Distortion_Data::init_DI_G_Y(double T0)
 }
 
 //============================================================================//
-// deprojections of DT & y only
-//============================================================================//
-vector<double> Distortion_Data::deproject_DT(vector<double> &DI_m)
-{
-    // compute temperature projection
-    double G2=0.0, D_T=0.0;
-    for(int c=0; c<(int)nu.size(); c++)
-        for(int r=0; r<(int)nu.size(); r++)
-        {
-            G2 +=DI_G[c]*iCov[c][r]*DI_G[r];
-            D_T+=DI_m[c]*iCov[c][r]*DI_G[r];
-        }
-    D_T/=G2;
-    
-//    ofstream ofile("./temp_T.dat");
-//    ofile.precision(10);
-//
-    for(int inu=0; inu<(int)nu.size(); inu++)
-    {
-//        ofile << nu[inu] << " " << DI_m[inu] << " ";
-        DI_m[inu]-=D_T*DI_G[inu];
-//        ofile << DI_m[inu] << endl;
-    }
-    
-//    ofile.close();
-    
-    return {D_T, 0};
-}
-
-vector<double> Distortion_Data::deproject_DTy(vector<double> &DI_m)
-{
-    // compute temperature and y projections
-    double G2=0.0, Y2=0.0, GY=0.0, IG=0.0, IY=0.0;
-    for(int c=0; c<(int)nu.size(); c++)
-        for(int r=0; r<(int)nu.size(); r++)
-        {
-            G2 +=DI_G[c]*iCov[c][r]*DI_G[r];
-            Y2 +=DI_Y[c]*iCov[c][r]*DI_Y[r];
-            GY +=DI_G[c]*iCov[c][r]*DI_Y[r];
-            IG +=DI_m[c]*iCov[c][r]*DI_G[r];
-            IY +=DI_m[c]*iCov[c][r]*DI_Y[r];
-        }
-    
-    // solve mini-system
-    vector<double> x(2, 0.0), b(2, 0.0);
-    ODE_solver_matrix M;
-    
-    b[0]=IG; b[1]=IY;
-    M.save_info(2, 0, 0, G2); M.save_info(2, 1, 0, GY);
-    M.save_info(2, 0, 1, GY); M.save_info(2, 1, 1, Y2);
-
-    ODE_Solver_Solve_LA_system_Gaussian(M, b, x);
-
-    double D_T=x[0], y=x[1];
-
-//    ofstream ofile("./temp_Ty.dat");
-//    ofile.precision(10);
-//
-    for(int inu=0; inu<(int)nu.size(); inu++)
-    {
-//        ofile << nu[inu] << " " << DI_m[inu] << " ";
-        DI_m[inu]-=D_T*DI_G[inu]+y*DI_Y[inu];
-//        ofile << DI_m[inu] << endl;
-    }
-    
-//    ofile.close();
-
-    return {D_T, y};
-}
-
-//============================================================================//
-// deprojections of DT & galaxy and y optionally
-//============================================================================//
-vector<double> Distortion_Data::deproject_DT_gal(vector<double> &DI_m)
-{
-    // compute temperature and gal projections
-    vector<vector<double>> datavecs;
-    datavecs.push_back(DI_G);
-    datavecs.push_back(DI_gal);
-    datavecs.push_back(DI_m);
-
-    // solve mini-system
-    vector<double> x(2, 0.0), b(2, 0.0);
-    ODE_solver_matrix M;
-    
-    b[0]=avec_Cinv_bvec(datavecs[2], datavecs[0]);
-    b[1]=avec_Cinv_bvec(datavecs[2], datavecs[1]);
-    
-    for(int c=0; c<2; c++)
-        for(int r=0; r<2; r++)
-            M.save_info(2, c, r, avec_Cinv_bvec(datavecs[c], datavecs[r]));
-    
-    ODE_Solver_Solve_LA_system_Gaussian(M, b, x);
-
-    double D_T=x[0], g0=x[1];
-
-    for(int inu=0; inu<(int)nu.size(); inu++)
-        DI_m[inu]-=D_T*DI_G[inu]+g0*DI_gal[inu];
-
-    return {D_T, 0.0, g0};
-}
-
-//============================================================================//
 // deprojections of DT, y & galaxy
 //============================================================================//
-vector<double> Distortion_Data::deproject_DTy_gal(vector<double> &DI_m)
+vector<double> Distortion_Data::deproject_DTygal(vector<double> &DI_m,
+                                                 bool deproject_T,
+                                                 bool deproject_y,
+                                                 bool deproject_gal)
 {
     // compute temperature and gal projections
-    vector<vector<double>> datavecs;
-    datavecs.push_back(DI_G);
-    datavecs.push_back(DI_Y);
-    datavecs.push_back(DI_gal);
-    datavecs.push_back(DI_m);
+    vector<double> zeroes(DI_G.size(), 0.0);
+    vector<vector<double>> datavecs(4, zeroes);
+    
+    if(deproject_T) datavecs[0]=DI_G;
+    if(deproject_y) datavecs[1]=DI_Y;
+    if(deproject_gal) datavecs[2]=DI_gal;
+    datavecs[3]=DI_m;
 
     // solve mini-system
     vector<double> x(3, 0.0), b(3, 0.0);
     ODE_solver_matrix M;
     
-    b[0]=avec_Cinv_bvec(datavecs[3], datavecs[0]);
-    b[1]=avec_Cinv_bvec(datavecs[3], datavecs[1]);
-    b[2]=avec_Cinv_bvec(datavecs[3], datavecs[2]);
-
     for(int c=0; c<3; c++)
+    {
+        // for components that are not being deprojected this will give ==0
+        b[c]=avec_Cinv_bvec(datavecs[3], datavecs[c]);
+        
         for(int r=0; r<3; r++)
-            M.save_info(3, c, r, avec_Cinv_bvec(datavecs[c], datavecs[r]));
+        {
+            double Mij=avec_Cinv_bvec(datavecs[c], datavecs[r]);
+            // make sure the diagonal is not singular
+            if(c==r && Mij==0.0) M.save_info(3, c, r, 1.0);
+            else M.save_info(3, c, r, Mij);
+        }
+    }
 
     ODE_Solver_Solve_LA_system_Gaussian(M, b, x);
 
@@ -335,33 +243,55 @@ FIRAS_Data::~FIRAS_Data() {}
 //============================================================================//
 vector<double> FIRAS_Data::lnLike(const vector<double> &nu_m,
                                   const vector<double> &DI_m,
-                                  bool deproject_gal,
-                                  bool deproject_y,
+                                  bool deproject_T,   // == 1 deproject T
+                                  bool deproject_y,   // == 1 deproject y
+                                  bool deproject_gal, // == 1 deproject gal
                                   bool show)
 {
     vector<double> DI_int=interpolate_on_data(nu_m, DI_m);
     
     // perform deprojections
-    vector<double> DTy;
-    
-    if(!deproject_gal) 
-    {
-        DTy=deproject_y ? deproject_DTy(DI_int) : deproject_DT(DI_int);
-        
-        double lnL=eval_lnLike(DI_int);
-        if(show) cout << " FIRAS_Data::lnLike : lnL = " << lnL
-            << " D_T= " << DTy[0] << " y= " << DTy[1] << endl;
-        
-        return {lnL, DTy[0], DTy[1]};
-    }
-    
-    else DTy=deproject_y ? deproject_DTy_gal(DI_int) : deproject_DT_gal(DI_int);
+    vector<double> DTy=deproject_DTygal(DI_int, deproject_T, deproject_y, deproject_gal);
 
     double lnL=eval_lnLike(DI_int);
     if(show) cout << " FIRAS_Data::lnLike : lnL = " << lnL
                   << " D_T= " << DTy[0] << " y= " << DTy[1] << " g0= " << DTy[2] << endl;
 
     return {lnL, DTy[0], DTy[1], DTy[2]};
+}
+
+void FIRAS_Data::Save_Deprojected_DI(string path, string end,
+                                     const vector<double> &nu_m,
+                                     const vector<double> &DI_m,
+                                     bool deproject_T,   // == 1 deproject T
+                                     bool deproject_y,   // == 1 deproject y
+                                     bool deproject_gal)
+{
+    vector<double> DI_int=interpolate_on_data(nu_m, DI_m);
+    vector<double> DI_dep=DI_int;
+    
+    // perform deprojections
+    vector<double> DTy=deproject_DTygal(DI_dep, deproject_T, deproject_y, deproject_gal);
+
+    // create name
+    string fname=path+"./DI_FIRAS_deprojected";
+    if(deproject_T) fname+="_T";
+    if(deproject_y) fname+="_y";
+    if(deproject_gal) fname+="_gal";
+    fname+=end;
+
+    ofstream ofile(fname.c_str());
+    ofile.precision(16);
+    
+    ofile << "# FIRAS_Data :: Input and deprojected spectrum" << endl;
+    ofile << "# nu [GHz] | DI_int [Jy/sr] | DI_dep [Jy/sr] " << endl;
+    
+    for(int ix=0; ix<(int)nu.size(); ix++)
+        ofile << nu[ix] << " " << DI_int[ix] << " " << DI_dep[ix] << endl;
+    
+    ofile.close();
+    
+    return;
 }
 
 //============================================================================//
@@ -386,7 +316,8 @@ PIXIE_Data::PIXIE_Data(double T0, double DI_err) : Distortion_Data()
     // means of measurement
     vector<double> empty_v(nu.size(), 0.0);
     DI=empty_v;
-    
+    DI_gal=empty_v;
+
     // init DI_G and DI_Y spectra
     init_DI_G_Y(T0);
     
@@ -408,19 +339,52 @@ PIXIE_Data::~PIXIE_Data() {}
 //============================================================================//
 vector<double> PIXIE_Data::lnLike(const vector<double> &nu_m,
                                   const vector<double> &DI_m,
+                                  bool deproject_T,   // == 1 deproject T
                                   bool deproject_y,
                                   bool show)
 {
     vector<double> DI_int=interpolate_on_data(nu_m, DI_m);
     
     // perform deprojections
-    vector<double> DTy=deproject_y ? deproject_DTy(DI_int) : deproject_DT(DI_int);
+    vector<double> DTy=deproject_DTygal(DI_int, deproject_T, deproject_y, 0);
 
     double lnL=eval_lnLike(DI_int);
     if(show) cout << " PIXIE_Data::lnLike : lnL = " << lnL
                   << " D_T= " << DTy[0] << " y= " << DTy[1] << endl;
                   
     return {lnL, DTy[0], DTy[1]};
+}
+
+void PIXIE_Data::Save_Deprojected_DI(string path, string end,
+                                     const vector<double> &nu_m,
+                                     const vector<double> &DI_m,
+                                     bool deproject_T,   // == 1 deproject T
+                                     bool deproject_y)   // == 1 deproject y
+{
+    vector<double> DI_int=interpolate_on_data(nu_m, DI_m);
+    vector<double> DI_dep=DI_int;
+    
+    // perform deprojections
+    vector<double> DTy=deproject_DTygal(DI_dep, deproject_T, deproject_y, 0);
+
+    // create name
+    string fname=path+"./DI_PIXIE_deprojected";
+    if(deproject_T) fname+="_T";
+    if(deproject_y) fname+="_y";
+    fname+=end;
+
+    ofstream ofile(fname.c_str());
+    ofile.precision(16);
+    
+    ofile << "# PIXIE_Data :: Input and deprojected spectrum" << endl;
+    ofile << "# nu [GHz] | DI_int [Jy/sr] | DI_dep [Jy/sr] " << endl;
+    
+    for(int ix=0; ix<(int)nu.size(); ix++)
+        ofile << nu[ix] << " " << DI_int[ix] << " " << DI_dep[ix] << endl;
+    
+    ofile.close();
+    
+    return;
 }
 
 //============================================================================//

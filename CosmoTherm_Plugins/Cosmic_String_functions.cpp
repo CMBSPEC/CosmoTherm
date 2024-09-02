@@ -143,9 +143,9 @@ void run_Cosmic_string_database(Parameters_from_initfile &parameters)
             vector<double> DI=resv[g][i].DI;
             for(int i=0; i<(int) DI.size(); i++) DI[i]-=res0.DI[i];
             
-            vector<double> lnLFIRAS =FIRAS.lnLike(resv[g][i].nu, DI, 0, 0);
-            vector<double> lnLFIRASgal =FIRAS.lnLike(resv[g][i].nu, DI, 1, 0);
-            vector<double> lnLPIXIE =PIXIE.lnLike(resv[g][i].nu, DI, 1);
+            vector<double> lnLFIRAS    =FIRAS.lnLike(resv[g][i].nu, DI, 1, 0, 0);
+            vector<double> lnLFIRASgal =FIRAS.lnLike(resv[g][i].nu, DI, 1, 0, 1);
+            vector<double> lnLPIXIE    =PIXIE.lnLike(resv[g][i].nu, DI, 1, 1);
             double lnLARCADE=ARC  .lnLike(resv[g][i].nu, DI);
             double lnLDowell=Dow  .lnLike(resv[g][i].nu, DI);
             
