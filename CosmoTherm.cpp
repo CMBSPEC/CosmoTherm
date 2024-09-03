@@ -897,7 +897,7 @@ int main(int narg, char *args[])
         cout << "\n Performing spectral analysis " << endl;
 
         FIRAS_Data FIRAS(2.7255);
-        PIXIE_Data PIXIE(2.7255, 2.0);
+        PIXIE_Data PIXIE(2.7255, 5.0);
         ARCADE_Data ARC, ARCD(0);
         LLFSS_Data Dow, DowD(0);
         EDGES_Data EDGES;

@@ -59,7 +59,7 @@ void Distortion_Data::output_DI_and_error(string fname)
     
     for(int inu=0; inu<(int)nu.size(); inu++)
         ofile << nu[inu]*1.0e+9 * const_h_kb/2.7255 << " "
-              //<< nu[inu] << " "
+              << nu[inu] << " "
               << DI[inu] << " "
               << 1.0/sqrt(iCov[inu][inu]) << " "
               << DI_gal[inu] << endl;

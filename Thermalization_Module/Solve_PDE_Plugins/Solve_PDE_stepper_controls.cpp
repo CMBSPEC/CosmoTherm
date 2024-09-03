@@ -194,8 +194,8 @@ struct Step_Size_Data
 
     void set_dz_z_curr_yparameter(Cosmos &cosm, double ye)
     {
-        double Dy_y  =5.0e-1;
-        double Dymin =1.0e-6;  // for initial parts this number is quite crucial at high z!
+        double Dy_y  =2.5e-1;
+        double Dymin =5.0e-7;  // for initial parts this number is quite crucial at high z!
 
         double dtau_dz=cosm.dtau_C_dz(zin);
         double Thz=cosm.ThetaCMB(zin);
@@ -345,6 +345,10 @@ void check_temperature_shift(const Step_Size_Data &SSD,
     // use energy densities as criterion [comment: should all give quite similar results...]
     TSD.eps=(DEF.Get_Drho_rho_T())/(1.0e-300+DEF.Get_Drho_rho());
     //TSD.eps=(DEF.Get_Drho_rho_T())/(1.0e-300+DEF.Get_Drho_rho_d());
+
+    // check if expected shift is too large for re-interpolation
+    double DTref_Tg=DEF.Get_DTg_Tg_eff_N();
+    if(fabs(DTref_Tg)>=0.03) TSD.eps=RP.eps_thresh;
 
     //================================================================================
     // remove temperature shift if deemed best
