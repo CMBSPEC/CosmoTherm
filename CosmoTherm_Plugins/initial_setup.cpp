@@ -587,6 +587,9 @@ void convert_entries(const struct file_content &pfc,
         parser_read(pfc, "solver T shift eps", dval, found, show_params);
         if(found) inp.SPDE_pars.RP.eps_thresh=dval;
 
+        parser_read(pfc, "solver T shift eps_dis", dval, found, show_params);
+        if(found) inp.SPDE_pars.RP.eps_dis=dval;
+
         parser_read(pfc, "solver careful initial part", ival, found, show_params);
         if(found) inp.SPDE_pars.RP.do_fine_start=ival;
 

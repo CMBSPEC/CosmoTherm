@@ -350,6 +350,9 @@ void check_temperature_shift(const Step_Size_Data &SSD,
     double DTref_Tg=DEF.Get_DTg_Tg_eff_N();
     if(fabs(DTref_Tg)>=0.03) TSD.eps=RP.eps_thresh;
 
+    // stop resetting the temperature when distortion below threshold
+    if(fabs(DEF.Get_Drho_rho_d())<=RP.eps_dis) TSD.eps=RP.eps_thresh/2.0;
+    
     //================================================================================
     // remove temperature shift if deemed best
     //================================================================================

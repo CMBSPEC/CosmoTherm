@@ -37,6 +37,7 @@ struct Solver_Run_parameters
 {
     bool do_temperature_shift;      // default == 0
     double eps_thresh;              // default == 0.5, threshold for temperature shifting
+    double eps_dis;                 // default == 0.0, Drho_rho_d threshold for stopping T shifting
     bool do_fine_start;             // default == 0
     bool num_jac_PDE;               // numerical derivative just for testing
     bool overshoot;                 // decide if overshooting is allowed
@@ -55,6 +56,7 @@ struct Solver_Run_parameters
     {
         do_temperature_shift=0;
         eps_thresh=0.5;
+        eps_dis=0.0;
         do_fine_start=0;
         overshoot=1;
         solve_g_energetics=1;
