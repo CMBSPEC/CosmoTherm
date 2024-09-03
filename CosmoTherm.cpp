@@ -431,6 +431,9 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
                     << resv[i].Sol21cm.dTba[iz] << endl;
         
         ofile21.close();
+        
+        // end search when FIRAS limit is well exceeded..
+        if(lnLFIRAS_Tgal[0]>2.0e+1) break;
     }
  
     ofilep1p2.close();
