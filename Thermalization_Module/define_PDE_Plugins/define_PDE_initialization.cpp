@@ -342,14 +342,6 @@ void vars_PDE_def::initialize_distortion()
 
     if(heating_mode==10 && inp.initial.PCpars.model=="initial") // photon conversion case
     {
-//        // this assumes that x=hnu/kTg with Tg==Tin > TCMB [==Tz] at the beginning
-//        for(int i=0; i<nx; i++)
-//        {
-//            double xin=x[i];
-//            double P=one_minus_exp_mx(inp.initial.PCpars.P1_in/xin);
-//            Dnx[i]=-P*nbb_func(xin);
-//        }
-
         // This part used TN as a reference temperature.
         // remember Tg==TN is refernce and Tz == TCMB(z)
         double Tg_TCMB =Get_Tg_Tz(); // == TN/TCMB
