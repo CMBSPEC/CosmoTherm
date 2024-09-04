@@ -87,7 +87,9 @@ public:
 
     void create_sstring_input(std::ostringstream &str) const
     {
-        if(dt_dz_con==-1.0e+300) 
+        str.precision(16);
+        
+        if(dt_dz_con==-1.0e+300)
             str << " photon conversion: parameters not set yet" << endl;
         else
         {
@@ -106,6 +108,8 @@ public:
 
     void create_sstring_derived(std::ostringstream &str) const
     {
+        str.precision(16);
+
         if(dt_dz_con==-1.0e+300)
             str << " photon conversion: parameters not set yet" << endl;
         else

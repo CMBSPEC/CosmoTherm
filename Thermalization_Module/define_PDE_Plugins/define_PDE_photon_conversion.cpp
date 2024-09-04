@@ -10,6 +10,9 @@
 // photon conversion parameters (heating mode = 10)
 //
 //==================================================================================================
+#include <gsl/gsl_sf_bessel.h>
+
+//==================================================================================================
 void Photon_Conversion_pars::set_params(double dt_dz_con, double H_z_con_eV, double TCMB_con_eV, double adiab_val)
 {
     this->dt_dz_con=dt_dz_con;
@@ -66,10 +69,23 @@ void Photon_Conversion_pars::set_params(double dt_dz_con, double H_z_con_eV, dou
 //==================================================================================================
 struct Photon_Conversion_data{ double gamma_xin; int pow; };
 
+// integral for small values of gamma
 double xpDn_int_small(int power, double gamma_xin)
 {
     if(power==2) return -G11_Int_pl/G21_Int_pl*gamma_xin;
     if(power==3) return -G21_Int_pl/G31_Int_pl*gamma_xin*(1.0-0.5*gamma_xin*G11_Int_pl/G21_Int_pl);
+
+    return 0.0;
+}
+
+// integral for very large values of gamma [>400]
+double xpn_int_large(int power, double gamma_xin)
+{
+    double z=2.0*sqrt(gamma_xin);
+    double f=gsl_sf_bessel_Kn_scaled(1+power, z)*exp(-z);
+    
+    if(power==2) return 2.0*pow(gamma_xin, 1.5)*f/G21_Int_pl;
+    if(power==3) return 2.0*pow(gamma_xin, 2  )*f/G31_Int_pl;
 
     return 0.0;
 }
@@ -100,7 +116,7 @@ double func_Dn_int(double lxin, void *p)
 double xpDn_int(int power, double gamma_xin)
 {
     Photon_Conversion_data D={0.0, power};
-    double epsInt=1.0e-8, epsabs=1.0e-40, lxmin=log(1.0e-8), lxmax=log(3.0e+2);
+    double epsInt=1.0e-8, epsabs=1.0e-40, lxmin=log(1.0e-8), lxmax=log(5.0e+2);
 
     // get blackbody integral part for chosen xmin and xmax
     double rhopl_in=Integrate_using_Patterson_adaptive(lxmin, lxmax, epsInt, epsabs, func_npl, &D);
@@ -110,6 +126,14 @@ double xpDn_int(int power, double gamma_xin)
     double Drho=Integrate_using_Patterson_adaptive(lxmin, lxmax, epsInt, epsabs, func_Dn_int, &D);
 
     return -Drho/rhopl_in;
+}
+
+double xpDn_int_all(int power, double gammas)
+{
+    if(gammas<1.0e-8) return xpDn_int_small(power, gammas);
+    if(gammas>4.0e+2) return xpn_int_large (power, gammas)-1.0;
+    
+    return xpDn_int(power, gammas);
 }
 
 //==================================================================================================
@@ -126,7 +150,7 @@ double func_n_int(double lxin, void *p)
 double xpn_int(int power, double gamma_xin)
 {
     Photon_Conversion_data D={0.0, power};
-    double epsInt=1.0e-8, epsabs=1.0e-40, lxmin=log(1.0e-8), lxmax=log(3.0e+2);
+    double epsInt=1.0e-8, epsabs=1.0e-40, lxmin=log(1.0e-8), lxmax=log(5.0e+2);
 
     // get blackbody integral part for chosen xmin and xmax
     double rhopl_in=Integrate_using_Patterson_adaptive(lxmin, lxmax, epsInt, epsabs, func_npl, &D);
@@ -136,6 +160,14 @@ double xpn_int(int power, double gamma_xin)
     double rho=Integrate_using_Patterson_adaptive(lxmin, lxmax, epsInt, epsabs, func_n_int, &D);
 
     return rho/rhopl_in;
+}
+
+double xpn_int_all(int power, double gammas)
+{
+    if(gammas<1.0e-8) return xpDn_int_small(power, gammas) + 1.0;
+    if(gammas>4.0e+2) return xpn_int_large (power, gammas);
+    
+    return xpn_int(power, gammas);
 }
 
 //==================================================================================================
@@ -151,16 +183,26 @@ double func_find_Tin_gamma(double *lnDTin_TCMB, void *p)
     double Tin_TCMB=1.0+DT_T;
     double gammas=d.gamma/Tin_TCMB;
     
-    double Drho_rho_in=0.0;
+    // more robust treatment
+    double f, Df;
     
-    if(gammas<1.0e-8) Drho_rho_in=xpDn_int_small(3, gammas);
-    else if(gammas<3.0) Drho_rho_in=xpDn_int(3, gammas);
-    else Drho_rho_in=xpn_int(3, gammas)-1.0;
-    
-    double f =pow(1.0+Drho_rho_in, 0.25);
-    double Df=(fabs(Drho_rho_in)<1.0e-6 ?
-               Drho_rho_in/4.0*(1.0-3.0/8.0*Drho_rho_in*(1.0-7.0/12.0*Drho_rho_in) ) :
-               f-1.0);
+    if(gammas<10.0)
+    {
+        double Drho_rho_in=xpDn_int_all(3, gammas);
+        
+        f =pow(1.0+Drho_rho_in, 0.25);
+        
+        Df=(fabs(Drho_rho_in)<1.0e-6 ?
+            Drho_rho_in/4.0*(1.0-3.0/8.0*Drho_rho_in*(1.0-7.0/12.0*Drho_rho_in) ) :
+            f-1.0);
+    }
+    else 
+    {
+        double int_x3_nx=xpn_int_all(3, gammas);
+        
+        f=pow(int_x3_nx, 0.25);
+        Df=f-1.0;
+    }
     
     // 1+DTin_TCMB == 1/(1+Drho_rho_in)^(1/4) --> DTin_TCMB == 1/(1+Drho_rho_in)^(1/4) - 1 == (1-f)/f
     return DT_T + Df/f;
@@ -780,5 +822,53 @@ void Photon_Conversion_pars::output_Initial_condition(string filename, double nu
     return;
 }
 
+//--------------------------------------------------------------------------------------------------
+// epsilon for given mass at which
+//--------------------------------------------------------------------------------------------------
+double find_eps_Fixed_TCMB_PC(double m_dp, double TCMB_keV, Cosmos &cosm)
+{
+    std::ostringstream str;
+    str << "find_eps_Fixed_TCMB_PC : TCMB_keV = " << TCMB_keV << endl;
+
+    double zcon=cosm.m_dp_to_zcon(m_dp);
+    double DT_TCMB=TCMB_keV*1.0e+3/cosm.Get_T_CMB_eV(zcon)-1.0;
+    
+    if(DT_TCMB<=0.0) return 0.0;
+    
+    Photon_Conversion_data_eps d={m_dp, DT_TCMB, cosm};
+    double a=log(1.0e-16), b=log(1.0e-2), acc=1.0e-8;
+
+    str << " search range = " << exp(a) << " " << exp(b);
+    str << " boundary values = " << func_find_eps_DT_T(&a, &d) << " " << func_find_eps_DT_T(&b, &d);
+
+    return exp(find_root_brent(func_find_eps_DT_T, &d, a, b, acc, str.str()));
+}
+
+//--------------------------------------------------------------------------------------------------
+// output epsilon values for given DT_T
+//--------------------------------------------------------------------------------------------------
+void output_epsilon_for_const_TCMB(string filename, Cosmos &cosm)
+{
+    ofstream ofile(filename.c_str());
+    ofile.precision(8);
+
+    int np_m=1000;
+    vector<double> m_dp_arr;
+    init_xarr(1.0e-8, 1.0e-2, m_dp_arr, np_m, 1, 0);
+
+    for(int i=0; i<np_m; i++)
+    {
+        ofile << m_dp_arr[i] << " "
+              << find_eps_Fixed_TCMB_PC(m_dp_arr[i], 5.0, cosm) << " "
+              << find_eps_Fixed_TCMB_PC(m_dp_arr[i], 10.0, cosm) << " "
+              << find_eps_Fixed_TCMB_PC(m_dp_arr[i], 20.0, cosm) << " "
+              << endl;
+    }
+    
+    ofile.close();
+    exit(1);
+    
+    return;
+}
 //==================================================================================================
 //==================================================================================================

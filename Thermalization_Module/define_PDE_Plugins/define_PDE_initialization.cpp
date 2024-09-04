@@ -218,6 +218,7 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
         //output_epsilon_for_const_gamma("./eps_const_gamma_star.dat", cosm);
         //output_epsilon_for_const_gamma("./eps_const_DT_TCMB.dat", cosm);
         //output_DT_TCMB_const_epsilon("./DT_TCMB_const_eps.dat", cosm);
+        //output_epsilon_for_const_TCMB("./eps_const_Tin.dat", cosm);
         //output_limits_m_dp("./analytic_eps_limits.dat", cosm);
         //inpI.PCpars.output_Initial_condition("./PC_initial_conditions.dat", 1.0e-3, 1.0e+4, 300);
     }
