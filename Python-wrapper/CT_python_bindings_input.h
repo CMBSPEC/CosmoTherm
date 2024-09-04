@@ -597,7 +597,7 @@ py::dict py_read_parameter_file(string filename)
     parser_read(pfc, "solver do T shift", ival, found, 0);
     if(found) SolverPars.RP.do_temperature_shift=ival;
 
-    parser_read(pfc, "solver T shift eps", dval, found, 0);
+    parser_read(pfc, "solver T shift eps T", dval, found, 0);
     if(found) SolverPars.RP.eps_thresh=dval;
 
     parser_read(pfc, "solver careful initial part", ival, found, 0);
