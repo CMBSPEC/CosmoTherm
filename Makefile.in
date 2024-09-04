@@ -1,10 +1,10 @@
 #===============================================================================
 # choose c++ compiler
 #===============================================================================
-#CC= g++
+CC= g++
 #CC= g++-12
 #CC= g++-mp-10
-CC=/opt/homebrew/bin/g++-14
+#CC=/opt/homebrew/bin/g++-14
 
 #===============================================================================
 # compiler flags
@@ -24,10 +24,13 @@ LXXFLAGS =
 # GSL lib
 #===============================================================================
 GSL          = gsl
+GSL_INC_PATH = /lib/local/include/
+GSL_LIB_PATH = /lib/local/lib/
+
 #GSL_INC_PATH = /opt/local/include/
 #GSL_LIB_PATH = /opt/local/lib/
-GSL_INC_PATH = /opt/homebrew/include/
-GSL_LIB_PATH = /opt/homebrew/lib/
+#GSL_INC_PATH = /opt/homebrew/include/
+#GSL_LIB_PATH = /opt/homebrew/lib/
 #GSL_INC_PATH = /opt/homebrew/Cellar/gsl/2.7.1/include/
 #GSL_LIB_PATH = /opt/homebrew/Cellar/gsl/2.7.1/lib/
 LIBSGSL = -L$(GSL_LIB_PATH) -l$(GSL) -lgslcblas
@@ -35,10 +38,13 @@ LIBSGSL = -L$(GSL_LIB_PATH) -l$(GSL) -lgslcblas
 #===============================================================================
 # BOOST lib
 #===============================================================================
+BOOST_INC_PATH = /home/sara/boost_1_82_0/
+BOOST_LIB_PATH = /home/sara/boost_1_82_0/
+
 #BOOST_INC_PATH = /opt/local/include/
 #BOOST_LIB_PATH = /opt/local/lib/
-BOOST_INC_PATH = /opt/homebrew/include/
-BOOST_LIB_PATH = /opt/homebrew/lib/
+#BOOST_INC_PATH = /opt/homebrew/include/
+#BOOST_LIB_PATH = /opt/homebrew/lib/
 #BOOST_INC_PATH = /opt/homebrew/Cellar/boost/1.79.0_1/include/
 #BOOST_LIB_PATH = /opt/homebrew/Cellar/boost/1.79.0_1/lib/
 LIBSBOOST = -L$(BOOST_LIB_PATH)
