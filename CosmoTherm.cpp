@@ -431,11 +431,6 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
                     << resv[i].Sol21cm.dTba[iz] << endl;
         
         ofile21.close();
-        
-        // end search when FIRAS limit is well exceeded f=or search in eps
-        if(lnLFIRAS_Tgal[0]>2.0e+1 && l.pname=="m_dp") break;
-        // end search when PIXIE limit is fulfilled for search in m_dp
-        if(lnLPIXIE_Ty[0]<1.0e-2 && l.pname=="eps_dp") break;
     }
  
     ofilep1p2.close();
