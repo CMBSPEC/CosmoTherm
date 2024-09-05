@@ -1007,6 +1007,10 @@ void convert_entries(const struct file_content &pfc,
     parser_read(pfc, "batch: pvals", dvals, found, show_params);
     if(found) inp.batch.pvals=dvals;
 
+    parser_read(pfc, "batch: chunk", ival, found, show_params);
+    if(found) inp.batch.chunk=ival;
+    else inp.batch.chunk=inp.batch.np;
+
     inp.batch.check();
 
     //==============================================================================================

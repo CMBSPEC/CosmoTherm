@@ -16,6 +16,7 @@ struct batch_info
     double pmin, pmax;         // lower and upper parameter
     int np;                    // number points
     vector<double> pvals;      // given parameter values
+    int chunk;
 
     string fixed_pname;        // these are used internally only...
     double fixed_pval;
