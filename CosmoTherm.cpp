@@ -883,7 +883,7 @@ int main(int narg, char *args[])
         pref.SPDE_pars.def_PDE_vars.heating_mode=0;
         //pref.SPDE_pars.Grace_video=0;
         //pref.SPDE_pars.write_outputs=0;
-        //pref.SPDE_pars.zs=1.0e+4;         // to make reference run less demanding
+        pref.SPDE_pars.zs=1.0e+4;         // to make reference run less demanding
 
         if(pref.verbosity>=0) print_message(" default-Analysis: reference run");
 
