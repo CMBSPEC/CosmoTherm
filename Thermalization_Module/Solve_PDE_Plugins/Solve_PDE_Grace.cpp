@@ -458,7 +458,9 @@ void write_title_string(double positionx, double positiony,
         command="\\4Decaying particle";
         strT << 1.0/DEF.inputs.derived.Gamma_X;
         strTb << DEF.inputs.initial.f_X;
-        command+=" ( \\1t\\0\\sX\\N = " + strT.str() + " and ";
+        strTc << DEF.inputs.initial.z_X;
+        command+=" ( \\1z\\0\\sX\\N = " + strTc.str() + " | ";
+        command+="\\1t\\0\\sX\\N = " + strT.str() + " | ";
         command+="\\1f\\0\\sX\\N = " + strTb.str() + " )";
     }
     else if(heating_mode==3)
