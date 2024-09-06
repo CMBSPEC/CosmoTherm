@@ -280,24 +280,7 @@ struct Results_Data
         f_X=0.0;
     }
     
-    void update_Results(const vars_PDE_def &V, double T0)
-    {
-        nu=V.x; DI=V.Dnx; // just to copy the vectors
-        
-        double Tg_Tz=V.Get_Tg_Tz();   // factor between Tref and TCMB
-        double Tg0=T0*Tg_Tz;          // this is the temperature Tg at z=0
-        double fac=2.0*const_h/const_cl/const_cl/pow(const_h_kb/Tg0, 3)*1.0e+23; // ~ 2.701e+8
-        
-        // convert into proper units
-        for(int ix=0; ix<(int)nu.size(); ix++)
-        {
-            nu[ix]=V.x[ix]/(const_h_kb/Tg0)/1.0e+9; // in GHz
-            
-            double Dnlp_x=-temperature_shift(V.x[ix], Tg_Tz-1.0); // == npl[(x)]-npl[x*(1+DT_T)]
-            
-            DI[ix]=fac*pow(V.x[ix], 3)*(V.Dnx[ix]+Dnlp_x);
-        }
-    }
+    void update_Results(const vars_PDE_def &V, double T0);
 };
 
 //==================================================================================================

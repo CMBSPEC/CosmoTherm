@@ -579,28 +579,28 @@ void write_redshift_info(string position, string size, const vars_PDE_def &DEF, 
     strs.str("");
     strs << scientific << zout;
     dumstr= strs.str();
-    command="STRING DEF \"\\1z\\0 = "+dumstr+"   ||   ";
+    command="STRING DEF \"\\1z\\0 = "+dumstr+"  |  ";
     
     strs.str("");
     strs << scientific << DEF.Get_Drhoe(); // == Te/Tg-1
     dumstr=strs.str();
-    command+="\\xD\\1T\\s\\0e\\N / \\1T\\s\\xg\\N\\0 = "+dumstr+"   ||   ";
+    command+="\\xD\\1T\\s\\0e\\N / \\1T\\s\\xg\\N\\0 = "+dumstr+"  |  ";
     
-    //strs.str("");
-    //strs << scientific << DEF.Get_Tg()/DEF.Get_Tz()-1.0;
-    //dumstr=strs.str();
-    //command+="\\xD\\1T\\s\\xg\\N / \\1T\\s\\1z\\N\\0 = "+dumstr+"   ||   ";
+    strs.str("");
+    strs << scientific << DEF.Get_Tg()/DEF.Get_Tz()-1.0;
+    dumstr=strs.str();
+    command+="\\xD\\1T\\s\\xg\\N / \\1T\\s\\1z\\N\\0 = "+dumstr+"  |  ";
 
     strs.str("");
     strs << scientific << DEF.Get_Tg_eff_rho()/DEF.Get_Tz()-1.0;
     dumstr=strs.str();
-    command+="\\xD\\1T\\s\\0eff\\N / \\1T\\s\\1z\\N\\0 = "+dumstr+"   ||   ";
+    command+="\\xD\\1T\\s\\0eff\\N / \\1T\\s\\1z\\N\\0 = "+dumstr+"  |  ";
     
     strs.str("");
     strs.precision(5);
     strs << scientific << DEF.Get_ye();
     dumstr=strs.str();
-    command+="\\1y\\s\\0e\\N = "+dumstr+"   ||   ";
+    command+="\\1y\\s\\0e\\N = "+dumstr+"  |  ";
 
     strs.str("");
     strs.precision(3);
@@ -702,76 +702,6 @@ void plot_solution_DT(int m,
 
     return;
 }
-
-//TODO: remove...
-////==================================================================================================
-//void plot_solution_mu()
-//{
-//    //==============================================================================================
-//    // approximations for mu following C13 (arXiv:1312.6030)
-//    //==============================================================================================
-//    //double xc=8.599e-3*sqrt(zout/2.0e+6);
-//    double xc=compute_xc(DEF.Get_Tg(), DEF.Get_Np(), DEF.Get_NHeII(), DEF.Get_NHeIII());
-//
-//    double normfac0=exp(-xc/xref);
-//
-//    double dlogmudy_a=-0.7769*xc;
-//    //    double dlogmudy_a=-(0.7769-0.1007)*xc;
-//    double Aa=1.0-(1.091-log(xc))*dlogmudy_a;
-//    double normfaca=Aa*exp(-xc/xref)+dlogmudy_a*log(xref/xc)*exp(-xc/xref);
-//
-//    //double dlogmudy_b=1.1106/2.1419/4.0*dlogmudy_a;
-//    //double Ab=1.0-(1.091-log(xc))*dlogmudy_b;
-//    //double normfacb=Ab*exp(-xc/xref)+dlogmudy_b*log(xref/xc)*exp(-xc/xref);
-//
-//    //double dlogmudy_b=-0.7769*xc;
-//    //double Ab=-2.19229*(1.0-0.8364256*xc*log(xc))/xc*dlogmudy_b;
-//    //double normfacb=Ab*exp(-xc/xref)+dlogmudy_b*log(xref/xc)*exp(-xc/xref);
-//
-//    double dlogmudy_b=-0.7769*xc/1.7;
-//    double Ab=1.0+0.336*pow(xc, 0.598);
-//    double normfacb=Ab*exp(-xc/xref)+dlogmudy_b*log(xref/xc)*exp(-xc/xref)+D_mu_func(xref, xc)*dlogmudy_b;
-//
-////==============================================================================================
-//// find index with x~5 and compute G(x) [used as criterion to shift temperature]
-////==============================================================================================
-//double xref=DEF.x5(), yref=DEF.Dnx5();
-//double munorm=compute_mu(xref, yref+temperature_shift(xref, DelTeffN),
-//                         DEF.Get_Tg()*(1.0+DelTeffN), DEF.Get_Te());
-//
-//    for (int i = 0; i < (int)xarr.size(); i++)
-//    {
-//        double xxx=xarr[i];
-//
-//        //==========================================================================================
-//        if(SD.DH.print_sel=="mu")
-//        {
-//            double mucorr=compute_mu(xxx,
-//                                     yarr[i]+temperature_shift(xxx, DelTeffN),
-//                                     DEF.Get_Tg()*(1.0+DelTeffN),
-//                                     DEF.Get_Te());
-//
-//            double muappr0=munorm*exp(-xc/xxx)/normfac0;
-//            //
-//            double muappr1a=munorm*exp(-xc/xxx)/normfaca;
-//            muappr1a*=Aa+dlogmudy_a*log(xxx/xc);
-//            //
-//            double muappr1b=munorm*exp(-xc/xxx)/normfacb;
-//            muappr1b*=Ab+dlogmudy_b*log(xxx/xc);
-//            muappr1b+=D_mu_func(xxx, xc)*dlogmudy_b*munorm/normfacb;
-//
-//            //double mu=log(1.0/(n_pl+yarr[i])+1.0)-xxx;
-//            //GracePrintf("G0.s0 point %10.40f, %10.40f", xxx, mu);
-//
-//            GracePrintf("G0.s0 point %10.40f, %10.40f", xxx, mucorr);
-//            GracePrintf("G0.s1 point %10.40f, %10.40f", xxx, muappr0);
-//            GracePrintf("G0.s2 point %10.40f, %10.40f", xxx, muappr1a);
-//            GracePrintf("G0.s3 point %10.40f, %10.40f", xxx, muappr1b);
-//        }
-//    }
-//
-//    return;
-//}
 
 //==================================================================================================
 // output figure when high frequency calculations are required
