@@ -154,63 +154,81 @@ void run_CosmoTherm_default_batch(Parameters_from_initfile &parameters)
     string path="./runfiles-batch/";
     create_directory_if_it_does_not_exist(path, 1);
     create_directory_if_it_does_not_exist(parameters.path, 1);
-    string filejob=path+"job.batch";
-    ofstream call_file(filejob.c_str());
-    call_file << "echo '\n executing file" + path + "job.batch \n'" << endl;
-    call_file << "cd .." << endl;
-    call_file << "export OMP_NUM_THREADS=1" << endl;
-
-    for(int r=0; r<(int)pv.size(); r++)
+    
+    vector<int> s_index(1, 0);
+    do { s_index.push_back(b.chunk+s_index.back()); }
+    while (s_index.back()<(int)pv.size());
+    s_index.back()=pv.size();
+    
+    for(int s=0; s<(int)s_index.size()-1; s++)
     {
-        string add=b.pname + "_" +int_to_string(r+1, 3)+parameters.addname;
-        string npfile=path+"parameters."+add;
-        ofstream pfile(npfile.c_str());
-
-        // first write out old parameters
-        pfile << "# old parameters from original input file " << endl << endl;
-        for(int l=1; l<(int)pfc.lines.size(); l++)
-            if(pfc.lines[l].size()>0)
-                pfile << pfc.lines[l] << endl;
-
-        pfile << "\n# added batch mode settings [this overwrites above settings]\n\n";
+        string jobfile=path+"job.batch." + int_to_string(s);
+        ofstream call_file(jobfile.c_str());
         
-        // run setups for single value of p
-        if(single_loop) pfile << endl << "runmode = default" << endl;
-        else pfile << "runmode = default-loop" << endl;
-
-        std::ostringstream str;
-        str.clear();
-        //if(parameters.path.back()=='/') parameters.path.pop_back();
-        str << b.pcallid << " = " << pv[r] << endl;
-        str << "path for output = " << parameters.path << "batch/" << endl;
-        str << "addition to filename at end = _" << add << endl;
+        call_file << "echo '\n'" << endl;
+        call_file << "echo ' executing file " + path + jobfile + "'" << endl;
+        call_file << "cd .." << endl;
+        call_file << "export OMP_NUM_THREADS=1" << endl;
         
-        if(!single_loop)
+        for(int r=s_index[s]; r<s_index[s+1]; r++)
         {
-            str << "loop: fixed pname = " << b.pname << endl;
-            str << "loop: fixed val  = " << pv[r] << endl;
+            string add=b.pname + "_" +int_to_string(r+1, 3)+parameters.addname;
+            string npfile=path+"parameters."+add;
+            ofstream pfile(npfile.c_str());
+            
+            // first write out old parameters
+            pfile << "# old parameters from original input file " << endl << endl;
+            for(int l=1; l<(int)pfc.lines.size(); l++)
+                if(pfc.lines[l].size()>0)
+                    pfile << pfc.lines[l] << endl;
+            
+            pfile << "\n# added batch mode settings [this overwrites above settings]\n\n";
+            
+            // run setups for single value of p
+            if(single_loop) pfile << endl << "runmode = default" << endl;
+            else pfile << "runmode = default-loop" << endl;
+            
+            std::ostringstream str;
+            str.clear();
+            //if(parameters.path.back()=='/') parameters.path.pop_back();
+            str << b.pcallid << " = " << pv[r] << endl;
+            str << "path for output = " << parameters.path << "batch/" << endl;
+            str << "addition to filename at end = _" << add << endl;
+            
+            if(!single_loop)
+            {
+                str << "loop: fixed pname = " << b.pname << endl;
+                str << "loop: fixed val  = " << pv[r] << endl;
+            }
+            
+            // silence code for multiple core runs
+            //str << "write output = 0" << endl;
+            str << "show video = 0" << endl;
+            str << "verbosity level CosmoTherm  = -1" << endl;
+            
+            pfile << str.str();
+            pfile.close();
+            
+            call_file << "echo ' ./CosmoTherm " + npfile << " > " +npfile+"-log &'" << endl;
+            call_file << "./CosmoTherm " + npfile << " > " +npfile+"-log &" << endl;
+            //call_file << "./CosmoTherm " + npfile << endl;
         }
         
-        // silence code for multiple core runs
-        //str << "write output = 0" << endl;
-        str << "show video = 0" << endl;
-        str << "verbosity level CosmoTherm  = -1" << endl;
-
-        pfile << str.str();
-        pfile.close();
-
-        call_file << "echo ' ./CosmoTherm " + npfile << " > " +npfile+"-log &'" << endl;
-        call_file << "./CosmoTherm " + npfile << " > " +npfile+"-log &" << endl;
-        //call_file << "./CosmoTherm " + npfile << endl;
+        call_file.close();
+        
+        // make runfile executable
+        change_to_executable(jobfile);
     }
 
-    call_file.close();
-
-    // make runfile executable
-    change_to_executable(filejob);
-
     // submit runfiles
-    system(("cd "+path+"; ./job.batch").c_str());
+    system(("cd "+path+"; ./job.batch.0").c_str());
+    
+    if((int)s_index.size()>2)
+    {
+        system("echo '\n'");
+        system("echo ' 'First part of job is running on $HOST;");
+        system("echo ' You will need to submit the other parts manually on other machines'");
+    }
 }
 
 //==================================================================================================
@@ -431,9 +449,6 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
                     << resv[i].Sol21cm.dTba[iz] << endl;
         
         ofile21.close();
-        
-        // end search when FIRAS limit is well exceeded..
-        if(lnLFIRAS_Tgal[0]>2.0e+1) break;
     }
  
     ofilep1p2.close();
@@ -868,7 +883,7 @@ int main(int narg, char *args[])
         pref.SPDE_pars.def_PDE_vars.heating_mode=0;
         //pref.SPDE_pars.Grace_video=0;
         //pref.SPDE_pars.write_outputs=0;
-        //pref.SPDE_pars.zs=1.0e+4;         // to make reference run less demanding
+        pref.SPDE_pars.zs=1.0e+4;         // to make reference run less demanding
 
         if(pref.verbosity>=0) print_message(" default-Analysis: reference run");
 
