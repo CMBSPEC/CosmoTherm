@@ -568,7 +568,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     //----------------------------------------------------------------------------------------------
     string path=inp_SPDE.path, exten="";
 
-    if(hmode==0 && inp_dPDE.include_Hubble) exten=".cooling";
+    if(hmode==0) exten=".no_distortion";
+    else if(hmode==0 && inp_dPDE.include_Hubble) exten=".cooling";
     else if(hmode==1) exten+=".annihilation";
     else if(hmode==2) exten+=".decay";
     else if(hmode==3 && inp_dPDE.variable_h=="time") exten+=".delta-t";
