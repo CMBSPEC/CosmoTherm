@@ -52,6 +52,7 @@ bool PDE_solver_initial_call_of_solver=0;
 //==================================================================================================
 void init_PDE_Stepper_Data(PDE_Stepper_Data &PDE_D, int npts)
 {
+    PDE_D.npts=npts;
     PDE_D.ptr=NULL;
     //
     PDE_D.Ai.resize(npts);
@@ -1141,6 +1142,9 @@ void setup_Lagrange_interpolation_coefficients_O2_CODE(PDE_Stepper_Data &PDE_D,
     PDE_D.Gi_ptr=&PDE_D.Gi;
     PDE_D.Hip_ptr=&PDE_D.Hip;
     PDE_D.Gip_ptr=&PDE_D.Gip;
+    //
+    PDE_D.dyi_dyj.resize(np+3, 0.0);
+    PDE_D.ddyi_dyj.resize(np+3, 0.0);
 
     //====================================================================
     // allocate memory
@@ -1262,41 +1266,15 @@ void setup_Lagrange_interpolation_coefficients_O2_CODE(PDE_Stepper_Data &PDE_D,
 
 
 
-//-------------------------------------------------------------------------------------
+//==================================================================================================
 // compute dy and ddy
-//-------------------------------------------------------------------------------------
-void compute_derivatives(const vector<double> &yi, 
+//==================================================================================================
+void compute_derivatives(const vector<double> &yi,
                          PDE_Stepper_Data &PDE_D,
                          vector<double> &dy, vector<double> &ddy)
 {       
-    //==========================================================================
-#ifdef OPENMP_ACTIVATED_PDE
-#pragma omp parallel for default(shared)	
-#endif	
-    for(int i=2; i<(int)yi.size()-2; i++)
-    {
-        dy[i]=ddy[i]=0.0;
+    int nx=PDE_D.npts;
         
-        double dum1=PDE_D.LG.d2li_d2x[i][0]*yi[i+0-2]
-                   +PDE_D.LG.d2li_d2x[i][4]*yi[i+4-2];
-        double dum2=PDE_D.LG.d2li_d2x[i][1]*yi[i+1-2]
-                   +PDE_D.LG.d2li_d2x[i][3]*yi[i+3-2];
-        
-        ddy[i]=PDE_D.LG.d2li_d2x[i][2]*yi[i];
-        ddy[i]+=dum2;
-        ddy[i]+=dum1;
-
-        dum1=PDE_D.LG.dli_dx[i][0]*yi[i+0-2]
-            +PDE_D.LG.dli_dx[i][4]*yi[i+4-2];
-        dum2=PDE_D.LG.dli_dx[i][1]*yi[i+1-2]
-            +PDE_D.LG.dli_dx[i][3]*yi[i+3-2];
-        
-        dy[i]=PDE_D.LG.dli_dx[i][2]*yi[i];
-        dy[i]+=dum2;
-        dy[i]+=dum1;
-        
-    }
-    
     //==========================================================================
     // derivatives close to lower boundaries
     //==========================================================================
@@ -1314,9 +1292,26 @@ void compute_derivatives(const vector<double> &yi,
     }
 
     //==========================================================================
+    // inner points
+    //==========================================================================
+#ifdef OPENMP_ACTIVATED_PDE
+#pragma omp parallel for default(shared)	
+#endif	
+    for(int i=2; i<=nx-3; i++)
+    {
+        dy[i]=ddy[i]=0.0;
+        
+        for(int j=i-2; j<=i+2; j++)
+        {
+            ddy[i]+=PDE_D.LG.d2li_d2x[i][j-(i-2)]*yi[j];
+            dy [i]+=PDE_D.LG.dli_dx  [i][j-(i-2)]*yi[j];
+        }
+    }
+
+    //==========================================================================
     // derivatives close to upper boundaries
     //==========================================================================
-    int i=yi.size()-1;
+    int i=nx-1;
     dy[i]=ddy[i]=0.0;
     dy[i-1]=ddy[i-1]=0.0;
     
@@ -1325,12 +1320,66 @@ void compute_derivatives(const vector<double> &yi,
     {
         ddy[i-1]+=PDE_D.LG.d2li_d2x[i-1][j]*yi[i-4+j];
         dy [i-1]+=PDE_D.LG.dli_dx  [i-1][j]*yi[i-4+j];
+        
         ddy[i]  +=PDE_D.LG.d2li_d2x[i]  [j]*yi[i-4+j];
         dy [i]  +=PDE_D.LG.dli_dx  [i]  [j]*yi[i-4+j];
     }
     //==========================================================================
 
     return;
+}
+
+//==================================================================================================
+// compute derivatives of dy and ddy with respect to yj
+//==================================================================================================
+vector<int> compute_derivatives_yj(int j, const vector<double> &yi,
+                                   PDE_Stepper_Data &PDE_D,
+                                   vector<double> &dy_y, vector<double> &ddy_y)
+{
+    int nx=PDE_D.npts;
+    // reset vectors
+    for(int k=0; k<nx; k++) dy_y[k]=ddy_y[k]=0.0;
+    
+    //==========================================================================
+    // lower boundary points [which are off-centered]
+    //==========================================================================
+    if(0<=j && j<=4)
+    {
+        for(int k=0; k<=1; k++)
+        {
+            ddy_y[k]=PDE_D.LG.d2li_d2x[k][j];
+            dy_y [k]=PDE_D.LG.dli_dx  [k][j];
+        }
+    }
+
+    //==========================================================================
+    // inner points
+    //==========================================================================
+    for(int k=2; k<=nx-3; k++)
+    {
+        int m=2+j-k;
+        if(0<=m && m<=4)
+        {
+            ddy_y[k]=PDE_D.LG.d2li_d2x[k][m];
+            dy_y [k]=PDE_D.LG.dli_dx  [k][m];
+        }
+    }
+
+    //==========================================================================
+    // upper boundary points [which are off-centered]
+    //==========================================================================
+    if(nx-5<=j && j<=nx-1)
+    {
+        for(int k=nx-2; k<=nx-1; k++)
+        {
+            ddy_y[k]=PDE_D.LG.d2li_d2x[k][j-(nx-5)];
+            dy_y [k]=PDE_D.LG.dli_dx  [k][j-(nx-5)];
+        }
+    }
+
+    // at the boundaries there is a bit of waste but that is minor...
+    if(4<j && j<nx-5) return {j-2, j+2};
+    return {max(0, j-3), min(nx-1, j+3)};
 }
 
 //==================================================================================================

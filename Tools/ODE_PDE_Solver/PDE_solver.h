@@ -26,7 +26,8 @@ struct Lagrange_interpolation_coefficients
 //==================================================================================================
 struct PDE_Stepper_Data
 {
-    vector<double> *ptr;    
+    int npts;
+    vector<double> *ptr;
     //
     vector<double> Ai;
     vector<double> Bi;
@@ -45,37 +46,40 @@ struct PDE_Stepper_Data
     vector<double> Dip;
     vector<double> Iip;
     //
-    vector<double> *Ai_ptr; 
-    vector<double> *Bi_ptr; 
-    vector<double> *Ci_ptr; 
-    vector<double> *Di_ptr; 
-    vector<double> *Ii_ptr; 
+    vector<double> *Ai_ptr;
+    vector<double> *Bi_ptr;
+    vector<double> *Ci_ptr;
+    vector<double> *Di_ptr;
+    vector<double> *Ii_ptr;
     //
-    vector<double> *Aip_ptr;    
-    vector<double> *Bip_ptr;    
-    vector<double> *Cip_ptr;    
-    vector<double> *Dip_ptr;    
-    vector<double> *Iip_ptr;    
+    vector<double> *Aip_ptr;
+    vector<double> *Bip_ptr;
+    vector<double> *Cip_ptr;
+    vector<double> *Dip_ptr;
+    vector<double> *Iip_ptr;
     //
     vector<vector<double> > lambda; // temporary data for banded solve
     vector<vector<double> > lambdap;
-
+    
     Lagrange_interpolation_coefficients LG;
     
     //===========================================================
     // workspace for CODE solver
     //===========================================================
     vector<double> dyi;
-    vector<double> ddyi;    
+    vector<double> ddyi;
     vector<double> Gi;
-    vector<double> Hi;    
+    vector<double> Hi;
     vector<double> Gip;
-    vector<double> Hip; 
+    vector<double> Hip;
     //
-    vector<double> *Hi_ptr; 
-    vector<double> *Gi_ptr; 
-    vector<double> *Hip_ptr; 
-    vector<double> *Gip_ptr; 
+    vector<double> *Hi_ptr;
+    vector<double> *Gi_ptr;
+    vector<double> *Hip_ptr;
+    vector<double> *Gip_ptr;
+    // derivatives with respect to yj
+    vector<double> dyi_dyj;
+    vector<double> ddyi_dyj;
 };
 
 //==================================================================================================
@@ -128,6 +132,11 @@ void setup_Lagrange_interpolation_coefficients_O2_CODE(PDE_Stepper_Data &PDE_D,
 void compute_derivatives(const vector<double> &yi, 
                          PDE_Stepper_Data &PDE_D, 
                          vector<double> &dy, vector<double> &ddy);
+
+// derivatives with respect to yi
+vector<int> compute_derivatives_yj(int j, const vector<double> &yi,
+                                   PDE_Stepper_Data &PDE_D,
+                                   vector<double> &dy_yi, vector<double> &ddy_yi);
 
 double Int_li_xj_II(int j, int k, vector<double> &xi);
 
