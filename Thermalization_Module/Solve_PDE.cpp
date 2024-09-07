@@ -171,10 +171,6 @@ void Results_Data::update_Results(const vars_PDE_def &V, double T0)
     double Tg0=T0*Tg_Tz;          // this is the temperature Tg at z=0
     double fac=2.0*const_h/const_cl/const_cl/pow(const_h_kb/Tg0, 3)*1.0e+23; // ~ 2.701e+8
     
-    cout << Tg_Tz-1.0 << " " << V.Get_DTg_Tg_eff_N() << endl;
-    cout << V.Get_Drho_rho_d() << " " << V.Get_Drho_rho_T() << endl;
-    wait_f_r();
-    
     // convert into proper units
     for(int ix=0; ix<(int)nu.size(); ix++)
     {
