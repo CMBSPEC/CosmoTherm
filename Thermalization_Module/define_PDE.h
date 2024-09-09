@@ -323,11 +323,14 @@ struct Frequency_functions_on_grid
     vector<double> exp_mx;         // == exp(-x)
     vector<double> one_m_exp_mx;   // == 1 - exp(-x)
     vector<double> n_plx;          // == n_pl(x) = 1/[exp(x)-1]
-    vector<double> chi_x;          // == -n_pl(n_pl+1) = - exp(x)/[exp(x)-1]^2
+    vector<double> chi_x;          // == -n_pl(n_pl+1) = - exp(x)/[exp(x)-1]^2 = -G/x
     vector<double> xi_x;           // ==  2n_pl+1 = [exp(x)+1]/[exp(x)-1] = coth(x/2)
     vector<double> dlnxi_dx;       // == -2 n_pl(n_pl+1)/(2n_pl+1) = - 2 exp(-x)/[1-exp(-2x)]
-    vector<double> Y;              // == x coth(x/2) - 4 == x xi_x - 4
+    // standard distortion functions
+    vector<double> nY;             // == x coth(x/2) - 4 == x xi_x - 4
     vector<double> G;              // == x exp(x)/[exp(x)-1]^2 == - x * chi_x
+    vector<double> Y;              // == G * nY
+    vector<double> A;              // == xi_x
 
     Frequency_functions_on_grid(){}
 
@@ -340,8 +343,11 @@ struct Frequency_functions_on_grid
         chi_x   .resize(np);
         xi_x    .resize(np);
         dlnxi_dx.resize(np);
-        Y.resize(np);
+        //
+        nY.resize(np);
         G.resize(np);
+        Y.resize(np);
+        A.resize(np);
 
         //==========================================================================================
         // these are x-dependent functions that will remain the same for the whole computation
@@ -354,8 +360,11 @@ struct Frequency_functions_on_grid
             chi_x   [i]=-n_plx [i]/one_m_exp_mx[i];
             xi_x    [i]=(1.0+exp_mx[i])/one_m_exp_mx[i];
             dlnxi_dx[i]=-2.0*exp_mx[i] /one_minus_exp_mx(2.0*xa[i]);
-            Y       [i]= xa[i] * xi_x[i] - 4.0;
+            //
+            nY      [i]= xa[i] * xi_x[i] - 4.0;
             G       [i]=-xa[i] * chi_x[i];
+            Y       [i]= G[i] * nY[i];
+            A       [i]= xi_x[i];
 
             if(exclude_CMB) {
                 chi_x[i]=dlnxi_dx[i]=0.0;

@@ -2,7 +2,7 @@
 //
 // Purpose: Setup routine for PDE of form
 //
-// du/dt = A(x,t) d^2u/dx^2 + B(x,t) du/dx + C(x,t) u + D(x,t)
+// du/dt = A(x,t) d^2u/dx^2 + B(x,t) du/dx + C(x,t) u + D(x,t) + E(x,t) du/dx + F(x,t) u^2
 //
 // This PDE should describe the evolution of photons under electron scattering, Bremsstrahlung
 // and Double Compton scattering in the expanding Universe
@@ -13,6 +13,7 @@
 // first implementation: June  2011
 //
 //==================================================================================================
+// 07.09.2024: improved and simplified treatment of Jacobian and heating terms [JC]
 // 10.06.2021: big rework of PDE setup + addition of kernel treatment [JC]
 // 31.03.2019: fixed bugs in Flux boundary condition and emission term contribution to rho [JC]
 // 22.08.2018: reworked Jacobian setup [JC]
@@ -123,7 +124,7 @@ using namespace std;
 
 //==================================================================================================
 //
-// electron scattering term
+// electron scattering term [as in https://arxiv.org/abs/1109.6552]
 //
 //==================================================================================================
 void add_electron_scattering(double z,
@@ -155,6 +156,71 @@ void add_electron_scattering(double z,
         //-------------------------------------------------------------
         //Bsc[k]= D_x * (4.0/x+V.Fx.xi_x[k]);
         //Csc[k]= D_x * V.Fx.xi_x[k] * (4.0/x+V.Fx.dlnxi_dx[k]);
+    }
+
+    return;
+}
+
+//==================================================================================================
+// form in terms of G, A and Y functions
+//==================================================================================================
+// Mapping is as follows
+//--------------------------------------------------------------------------------------------------
+// G  = -x * chi
+// Y  =  G * (x * xi - 4)
+// A  = xi
+//--------------------------------------------------------------------------------------------------
+void add_electron_scattering_GY(double z,
+                                const vars_PDE_def &V,
+                                vector<double> &Asc, vector<double> &Bsc,
+                                vector<double> &Csc, vector<double> &Dsc,
+                                vector<double> &Esc, vector<double> &Fsc)
+{
+#ifdef OPENMP_ACTIVATED_DEFPDE
+#pragma omp parallel for default(shared)
+#endif
+    for(int k=0; k<V.nx; k++)
+    {
+        double x=V.x[k];
+        double D_x=V.Th_g*V.dtau_C_dz*x;  // using Th_g here instead of Th_e
+
+        Asc[k]= D_x * x * V.rho;
+        Bsc[k]= D_x * (4.0 * V.rho + x * V.Fx.A[k]);
+        Csc[k]= D_x * (4.0 * V.Fx.A[k] - 2.0 * V.Fx.G[k]);
+        Dsc[k]= D_x * V.Drho * V.Fx.Y[k] / x;
+
+        // non-linear terms E Dn Dn' + F Dn^2 [SKA]
+        // Always evaluate but do not add unless requested [JC]
+        Esc[k]= D_x * 2.0 * x;
+        Fsc[k]= D_x * 4.0;
+    }
+
+    return;
+}
+
+//==================================================================================================
+// linearized version
+//==================================================================================================
+void add_electron_scattering_GY_linear(double z,
+                                       const vars_PDE_def &V,
+                                       vector<double> &Asc, vector<double> &Bsc,
+                                       vector<double> &Csc, vector<double> &Dsc,
+                                       vector<double> &Esc, vector<double> &Fsc)
+{
+#ifdef OPENMP_ACTIVATED_DEFPDE
+#pragma omp parallel for default(shared)
+#endif
+    for(int k=0; k<V.nx; k++)
+    {
+        double x=V.x[k];
+        double D_x=V.Th_g*V.dtau_C_dz*x;  // using Th_g here instead of Th_e
+
+        Asc[k]= D_x * x;
+        Bsc[k]= D_x * (4.0 + x * V.Fx.A[k]);
+        Csc[k]= D_x * (4.0 * V.Fx.A[k] - 2.0 * V.Fx.G[k]);
+        Dsc[k]= D_x * V.Drho * V.Fx.Y[k] / x;
+        // non-linear terms --> 0
+        Esc[k]=Fsc[k]=0.0;
     }
 
     return;
@@ -449,7 +515,7 @@ void def_thermalization(double z, vars_PDE_def &DEF)
     // electron scattering
     //==============================================================================================
     if(DEF.runflags.escattering)
-        add_electron_scattering(z, DEF, DEF.Asc, DEF.Bsc, DEF.Csc, DEF.Dsc, DEF.Esc, DEF.Fsc);
+        add_electron_scattering_GY(z, DEF, DEF.Asc, DEF.Bsc, DEF.Csc, DEF.Dsc, DEF.Esc, DEF.Fsc);
 
     //==============================================================================================
     // matter-photon emission processes [separate info used to compute heating integrals]
@@ -815,9 +881,11 @@ void fcn_jac_DC_emissivity(double z, vars_PDE_def &DEF, double *f, int col)
 }
 
 //==================================================================================================
-void fcn_jac_electron_scattering_PDE(double z,
-                                     vars_PDE_def &DEF,
-                                     double *f, int col)
+// this version is highly unstable and not recommended...
+//==================================================================================================
+void fcn_jac_electron_scattering_PDE_new(double z,
+                                         vars_PDE_def &DEF,
+                                         double *f, int col)
 {
     const define_PDE_runflags &runflags=DEF.runflags;
     const initial_def_PDE_vars &iV=DEF.inputs.initial;
@@ -834,6 +902,12 @@ void fcn_jac_electron_scattering_PDE(double z,
     //==============================================================================================
     compute_boundary_condition_switch(z, DEF, f, nx, col);
 
+    // setup required derivative terms
+    vector<int> range; // index range that has non-zero terms in dyi_dyj and ddyi_dyj;
+    
+    if(col==-1) compute_derivatives(DEF.Dnx, PDE_D, PDE_D.dyi, PDE_D.ddyi);
+    else if(col<=nx-1) range=compute_derivatives_yj(col, DEF.Dnx, PDE_D, PDE_D.dyi_dyj, PDE_D.ddyi_dyj);
+    
     //==============================================================================================
     //
     // f evaluation mode
@@ -844,8 +918,6 @@ void fcn_jac_electron_scattering_PDE(double z,
         //==========================================================================================
         // PDE
         //==========================================================================================
-        compute_derivatives(DEF.Dnx, PDE_D, PDE_D.dyi, PDE_D.ddyi);
-
 #ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)
 #endif
@@ -867,16 +939,7 @@ void fcn_jac_electron_scattering_PDE(double z,
         }
 
         // electron temperature equation [do in serial!]
-        for(int i=nl; i<nu; i++)
-        {
-            //double dum=-DEF.Fx.Y[i]*(DEF.Dnx[i]-DEF.Drho*DEF.Fx.G[i]);
-            double dum=DEF.Drho*(4.0*DEF.Dnx[i]+DEF.Fx.G[i])-DEF.Fx.Y[i]*DEF.Dnx[i];
-            //double dum=4.0*DEF.Drho*(DEF.Dnx[i]+DEF.Fx.n_plx[i])-DEF.Fx.Y[i]*DEF.Dnx[i];
-            // add non-linear term, if requested [SKA]
-            if(runflags.add_nonlinear_terms) dum+=-DEF.x[i]*DEF.Dnx[i]*DEF.Dnx[i];
-            // add to temperature equation integral
-            f[ind_Te]+=dyg_dz*DEF.Int_wx3[i]*dum;
-        }
+        for(int i=nl; i<nu; i++) f[ind_Te]+=dyg_dz*DEF.Int_wx3[i]*DEF.fsc[i];
 
         DEF.fe=f[ind_Te];     // save Compton term to evaluate dfe/dXi below
     }
@@ -886,70 +949,29 @@ void fcn_jac_electron_scattering_PDE(double z,
     // jacobian evaluation mode
     //
     //==============================================================================================
-    else if(col==0)
+    else if(col<=nx-1)
     {
-        // non-linear corrections seen to not matter here [JC]
-        f[1]=DEF.Asc[1]*PDE_D.LG.d2li_d2x[1][0]
-            +DEF.Bsc[1]*PDE_D.LG.dli_dx  [1][0];
-
-        f[2]=DEF.Asc[2]*PDE_D.LG.d2li_d2x[2][0]
-            +DEF.Bsc[2]*PDE_D.LG.dli_dx  [2][0];
-    }
-    //==============================================================================================
-    else if(1<=col && col<=4)
-    {
-        // non-linear corrections seen to not matter here [JC]
-        f[1]=DEF.Asc[1]*PDE_D.LG.d2li_d2x[1][col]
-            +DEF.Bsc[1]*PDE_D.LG.dli_dx  [1][col];
-
-        for(int k=2; k<=col+2; k++)
-            f[k]=DEF.Asc[k]*PDE_D.LG.d2li_d2x[k][2-(k-col)]
-                +DEF.Bsc[k]*PDE_D.LG.dli_dx  [k][2-(k-col)];
-
-        f[col]+=DEF.Csc[col];
-    }
-    //==============================================================================================
-    else if(4<col && col<nx-5)
-    {
-        for(int k=col-2; k<=col+2; k++)
-            f[k]=DEF.Asc[k]*PDE_D.LG.d2li_d2x[k][2-(k-col)]
-                +DEF.Bsc[k]*PDE_D.LG.dli_dx  [k][2-(k-col)];
-
-        f[col]+=DEF.Csc[col];
-
-        // add non-linear term, if requested [SKA]
-        if(runflags.add_nonlinear_terms)
+        for(int k=max(nl, range[0]); k<=min(nu-1, range[1]); k++)
         {
-            f[col]+=DEF.Esc[col]*PDE_D.dyi[col];
-            f[col]+=DEF.Fsc[col]*2.0*DEF.Dnx[col];
-
-            for(int k=col-2; k<=col+2; k++)
-                f[k]+=DEF.Esc[k]*DEF.Dnx[k]*PDE_D.LG.dli_dx[k][2-(k-col)];
+            f[k]=DEF.Asc[k]*PDE_D.ddyi_dyj[k]+DEF.Bsc[k]*PDE_D.dyi_dyj[k];
+            
+            // add non-linear term, if requested [SKA]
+            if(runflags.add_nonlinear_terms)
+                f[k]+=DEF.Esc[k]*DEF.Dnx[k]*PDE_D.dyi_dyj[k];
         }
-    }
-    //==============================================================================================
-    else if(nx-5<=col && col<=nx-2)
-    {
-        // non-linear corrections irrelevant [JC]
-        f[nx-2]=DEF.Asc[nx-2]*PDE_D.LG.d2li_d2x[nx-2][3-((nx-2)-col)]
-               +DEF.Bsc[nx-2]*PDE_D.LG.dli_dx  [nx-2][3-((nx-2)-col)];
-
-        for(int k=col-2; k<=nx-3; k++)
+        
+        if(0<col && col<nx-1)
         {
-            f[k]=DEF.Asc[k]*PDE_D.LG.d2li_d2x[k][2-(k-col)]
-                +DEF.Bsc[k]*PDE_D.LG.dli_dx  [k][2-(k-col)];
-        }
+            // absorption term without boundary
+            f[col]+=DEF.Csc[col];
 
-        f[col]+=DEF.Csc[col];
-    }
-    //==============================================================================================
-    else if(col==nx-1)
-    {
-        // non-linear corrections irrelevant [JC]
-        f[col-1]=DEF.Asc[col-1]*PDE_D.LG.d2li_d2x[col-1][4]
-                +DEF.Bsc[col-1]*PDE_D.LG.dli_dx  [col-1][4];
-        f[col-2]=DEF.Asc[col-2]*PDE_D.LG.d2li_d2x[col-2][4]
-                +DEF.Bsc[col-2]*PDE_D.LG.dli_dx  [col-2][4];
+            // add non-linear term, if requested [SKA]
+            if(runflags.add_nonlinear_terms)
+            {
+                f[col]+=DEF.Esc[col]*PDE_D.dyi[col];
+                f[col]+=DEF.Fsc[col]*2.0*DEF.Dnx[col];
+            }
+        }
     }
     //==============================================================================================
     // derivatives with respect to Drho
@@ -961,15 +983,17 @@ void fcn_jac_electron_scattering_PDE(double z,
 #endif
         for(int ind=nl; ind<nu; ind++)
         {
-            double D_xg=dyg_dz*pow(DEF.x[ind], 2);
-            f[ind]+=D_xg               *PDE_D.ddyi[ind];
-            f[ind]+=D_xg*4.0/DEF.x[ind]*PDE_D.dyi [ind];
-            f[ind]+=D_xg*DEF.Fx.chi_x[ind]*(4.0/DEF.x[ind]-DEF.Fx.xi_x[ind]);
+            f[ind]+=dyg_dz*pow(DEF.x[ind], 2)*PDE_D.ddyi[ind];
+            f[ind]+=dyg_dz* 4.0 * DEF.x[ind] *PDE_D.dyi [ind];
+            f[ind]+=dyg_dz* DEF.Fx.Y[ind];
         }
 
-        // temperature equation part [no change to drho terms from non-linear terms. SKA]
+        // temperature equation part [serial]
         double Int=0.0;
-        for(int row=nl; row<nu; row++) Int+=DEF.Int_wx3[row]*(4.0*DEF.Dnx[row]+DEF.Fx.G[row]);
+        for(int row=nl; row<nu; row++)
+            Int+=DEF.Int_wx3[row]*(      pow(DEF.x[row], 2)*PDE_D.ddyi[row]
+                                   + 4.0 *   DEF.x[row]    *PDE_D.dyi [row]
+                                   + DEF.Fx.Y[row]);
 
         f[ind_Te]+=dyg_dz*Int;
     }
@@ -994,9 +1018,185 @@ void fcn_jac_electron_scattering_PDE(double z,
     //==============================================================================================
     if(nl<=col && col<nu)
     {
-        // did partial integration by hand assuming Dn/npl << 1
-        //double d2Dn_dzdDni=4.0*DEF.rho-DEF.x[col]*DEF.Fx.xi_x[col]; // equivalent [JC]
-        double d2Dn_dzdDni=4.0*DEF.Drho-DEF.Fx.Y[col];
+        double dI_dz_sc=0.0;
+        
+        for(int i=max(nl, range[0]); i<=min(nu-1, range[1]); i++)
+        {
+            double dum=DEF.Asc[i]*PDE_D.ddyi_dyj[i]+DEF.Bsc[i]*PDE_D.dyi_dyj[i];
+
+            if(i==col) dum+=DEF.Csc[i];
+            
+            // non-linear terms E Dn Dn' + F Dn^2, when requested [SKA]
+            if(runflags.add_nonlinear_terms)
+            {
+                dum+=DEF.Esc[i]*DEF.Dnx[i]*PDE_D.dyi_dyj[i];
+                
+                if(i==col)
+                {
+                    dum+=DEF.Esc[i]*PDE_D.dyi[i];
+                    dum+=DEF.Fsc[i]*2.0*DEF.Dnx[i];
+                }
+            }
+
+            dI_dz_sc+=DEF.Int_wx3[i]*dum;
+        }
+
+        f[ind_Te]+=dyg_dz*dI_dz_sc;
+    }
+
+    f[ind_Te]*=DEF.convert_drhog_dz;
+
+    // Compton heating rate for outputs
+    DEF.drhodz_CS=DEF.convert_drhog_dz * DEF.fe;
+
+    return;
+}
+
+//==================================================================================================
+void fcn_jac_electron_scattering_PDE(double z,
+                                     vars_PDE_def &DEF,
+                                     double *f, int col)
+{
+    const define_PDE_runflags &runflags=DEF.runflags;
+    const initial_def_PDE_vars &iV=DEF.inputs.initial;
+    PDE_Stepper_Data &PDE_D=DEF.PDE_D;
+
+    int nx=DEF.nx, nl=DEF.runflags.buf, nu=nx-DEF.runflags.buf;
+    int ind_Te=nx, ind_Xi=nx+1;
+    double dyg_dz=DEF.Th_g*DEF.dtau_C_dz;
+
+    //==============================================================================================
+    //
+    // choose which type of boundary condition
+    //
+    //==============================================================================================
+    compute_boundary_condition_switch(z, DEF, f, nx, col);
+
+    //----------------------------------------------------------------------------------------------
+    // setup required derivative terms
+    //----------------------------------------------------------------------------------------------
+    vector<int> range; // index range that has non-zero terms in dyi_dyj and ddyi_dyj;
+    
+    if(col==-1) compute_derivatives(DEF.Dnx, PDE_D, PDE_D.dyi, PDE_D.ddyi);
+    else if(col<=nx-1) range=compute_derivatives_yj(col, DEF.Dnx, PDE_D, PDE_D.dyi_dyj, PDE_D.ddyi_dyj);
+    
+    //==============================================================================================
+    //
+    // f evaluation mode
+    //
+    //==============================================================================================
+    if(col==-1)
+    {
+        //==========================================================================================
+        // PDE
+        //==========================================================================================
+#ifdef OPENMP_ACTIVATED_DEFPDE
+#pragma omp parallel for default(shared)
+#endif
+        for(int i=nl; i<nu; i++)
+        {
+            DEF.fsc[i] =DEF.Asc[i]*PDE_D.ddyi[i]; // save evaluation for later
+            DEF.fsc[i]+=DEF.Bsc[i]*PDE_D.dyi [i];
+            DEF.fsc[i]+=DEF.Csc[i]*DEF.Dnx[i];
+            DEF.fsc[i]+=DEF.Dsc[i];
+
+            // non-linear terms E Dn Dn' + F Dn^2, when requested [SKA]
+            if(runflags.add_nonlinear_terms)
+            {
+                DEF.fsc[i]+=DEF.Esc[i]*DEF.Dnx[i]*PDE_D.dyi[i];
+                DEF.fsc[i]+=DEF.Fsc[i]*DEF.Dnx[i]*DEF.Dnx[i];
+            }
+
+            f[i]=DEF.fsc[i];  // save Compton terms to evaluate dfe/dXi below
+        }
+
+        // electron temperature equation [do in serial!]
+        for(int i=nl; i<nu; i++)
+        {
+            double dum=DEF.Drho*(4.0*DEF.Dnx[i]+DEF.Fx.G[i])-DEF.Fx.nY[i]*DEF.Dnx[i];
+            //double dum=4.0*DEF.Drho*(DEF.Dnx[i]+DEF.Fx.n_plx[i])-DEF.Fx.nY[i]*DEF.Dnx[i];
+            // add non-linear term, if requested [SKA]
+            if(runflags.add_nonlinear_terms) dum+=-DEF.x[i]*DEF.Dnx[i]*DEF.Dnx[i];
+            // add to temperature equation integral
+            f[ind_Te]+=dyg_dz*DEF.Int_wx3[i]*dum;
+        }
+
+        DEF.fe=f[ind_Te];     // save Compton term to evaluate dfe/dXi below
+    }
+
+    //==============================================================================================
+    //
+    // jacobian evaluation mode
+    //
+    //==============================================================================================
+    else if(col<=nx-1)
+    {
+        for(int k=max(nl, range[0]); k<=min(nu-1, range[1]); k++)
+        {
+            f[k]=DEF.Asc[k]*PDE_D.ddyi_dyj[k]+DEF.Bsc[k]*PDE_D.dyi_dyj[k];
+            
+            // add non-linear term, if requested [SKA]
+            if(runflags.add_nonlinear_terms)
+                f[k]+=DEF.Esc[k]*DEF.Dnx[k]*PDE_D.dyi_dyj[k];
+        }
+        
+        if(0<col && col<nx-1)
+        {
+            // absorption term without boundary
+            f[col]+=DEF.Csc[col];
+
+            // add non-linear term, if requested [SKA]
+            if(runflags.add_nonlinear_terms)
+            {
+                f[col]+=DEF.Esc[col]*PDE_D.dyi[col];
+                f[col]+=DEF.Fsc[col]*2.0*DEF.Dnx[col];
+            }
+        }
+    }
+    //==============================================================================================
+    // derivatives with respect to Drho
+    //==============================================================================================
+    else if(col==ind_Te)
+    {
+#ifdef OPENMP_ACTIVATED_DEFPDE
+#pragma omp parallel for default(shared)
+#endif
+        for(int ind=nl; ind<nu; ind++)
+        {
+            f[ind]+=dyg_dz*pow(DEF.x[ind], 2)*PDE_D.ddyi[ind];
+            f[ind]+=dyg_dz* 4.0 * DEF.x[ind] *PDE_D.dyi [ind];
+            f[ind]+=dyg_dz * DEF.Fx.Y[ind];
+        }
+
+        // temperature equation part [no change to drho terms from non-linear terms. SKA]
+        double Int=0.0;
+        for(int row=nl; row<nu; row++) Int+=DEF.Int_wx3[row]*(4.0*DEF.Dnx[row]+DEF.Fx.G[row]);
+        //for(int row=nl; row<nu; row++) Int+=DEF.Int_wx3[row]*4.0*(DEF.Dnx[row]+DEF.Fx.n_plx[row]);
+
+        f[ind_Te]+=dyg_dz*Int;
+    }
+    //==============================================================================================
+    // derivatives with respect to XHI, XHeI and XHeII
+    //==============================================================================================
+    else if(iV.evolve_Xe && (col==ind_Xi+0 || col==ind_Xi+1 || col==ind_Xi+2))
+    {
+        int iX=col-ind_Xi;
+        // Xe = 1-XHI + XHeII + 2*(fHe-XHeI-XHeII)
+        double dXe_dXi=(iX==1 ? -2.0 : -1.0)/DEF.Xe;
+
+#ifdef OPENMP_ACTIVATED_DEFPDE
+#pragma omp parallel for default(shared)
+#endif
+        for(int ind=nl; ind<nu; ind++) f[ind]+= DEF.fsc[ind]*dXe_dXi;
+        f[ind_Te]+=DEF.fe*dXe_dXi;
+    }
+
+    //==============================================================================================
+    // include effect of Compton scattering into temperature equation
+    //==============================================================================================
+    if(nl<=col && col<nu)
+    {
+        double d2Dn_dzdDni=4.0*DEF.Drho-DEF.Fx.nY[col]; // the same for all versions of setup [JC]
         // non-linear term to temperature equation from Dn^2 [JC]
         if(runflags.add_nonlinear_terms) d2Dn_dzdDni+=-2.0*DEF.x[col]*DEF.Dnx[col];
         // add back to temperature equation
@@ -1048,7 +1248,8 @@ void fcn_jac_electron_scattering_PDE_late(double z,
         // electron temperature equation [do in serial!]
         for(int i=nl; i<nu; i++)
         {
-            double dum=DEF.Drho*(4.0*DEF.Dnx[i]+DEF.Fx.G[i])-DEF.Fx.Y[i]*DEF.Dnx[i];
+            double dum=DEF.Drho*(4.0*DEF.Dnx[i]+DEF.Fx.G[i])-DEF.Fx.nY[i]*DEF.Dnx[i];
+            //double dum=4.0*DEF.Drho*(DEF.Dnx[i]+DEF.Fx.n_plx[i])-DEF.Fx.nY[i]*DEF.Dnx[i];
             // add non-linear term, if requested [SKA]
             if(runflags.add_nonlinear_terms) dum+=-DEF.x[i]*DEF.Dnx[i]*DEF.Dnx[i];
             // add to temperature equation integral
@@ -1073,11 +1274,7 @@ void fcn_jac_electron_scattering_PDE_late(double z,
 #pragma omp parallel for default(shared)
 #endif
         for(int ind=nl; ind<nu; ind++)
-        {
-            double D_xg=dyg_dz*pow(DEF.x[ind], 2);
-            // source from Te != Tg
-            f[ind]+=D_xg*DEF.Fx.chi_x[ind]*(4.0/DEF.x[ind]-DEF.Fx.xi_x[ind]);
-        }
+            f[ind]+=dyg_dz * DEF.Fx.Y[ind];
 
         // temperature equation part [no change to drho terms from non-linear terms. SKA]
         double Int=0.0;
@@ -1108,7 +1305,7 @@ void fcn_jac_electron_scattering_PDE_late(double z,
     {
         // did partial integration by hand assuming Dn/npl << 1
         //double d2Dn_dzdDni=4.0*DEF.rho-DEF.x[col]*DEF.Fx.xi_x[col]; // equivalent [JC]
-        double d2Dn_dzdDni=4.0*DEF.Drho-DEF.Fx.Y[col];
+        double d2Dn_dzdDni=4.0*DEF.Drho-DEF.Fx.nY[col];
         // non-linear term to temperature equation from Dn^2 [JC]
         if(runflags.add_nonlinear_terms) d2Dn_dzdDni+=-2.0*DEF.x[col]*DEF.Dnx[col];
         // add back to temperature equation
