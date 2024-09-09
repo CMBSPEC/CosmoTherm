@@ -472,11 +472,12 @@ void output_solution(ofstream &ofile, string info,
         double Dnpl_x_N=temperature_shift_pre(x, DT_T_N); // == npl[x/(1+DT_T)]-npl[(x)]
 
         ofile << x
-              // colums 2-5 are code unit outputs
+              // colums 2-4 are code unit outputs
               << " " << y*pow(x, 3)
               << " " << (y+npl_x)*pow(x, 3)
               << " " << (x<150.0 ? y/npl_x : 0.0)
-              << " " << (x<150.0 ? compute_DTg_x(x, y, V.Get_Tg_Tz()) : 0.0) // DTg/Tg= (T_b - Tg)/Tg
+              // colums 5 is DTg/Tg= (T_b - Tg)/Tg
+              << " " << (x<150.0 ? compute_DTg_x(x, y, V.Get_Tg_Tz()) : 0.0)
               // colums 6 & 7 are physical DI in [Jy / sr]
               << " " << fac*y*pow(x, 3)
               << " " << fac*(y-Dnpl_x_N)*pow(x, 3)        // shifted relative to T_N [accurate]
