@@ -267,7 +267,7 @@ double Photon_Conversion_pars::Drho_rho_int(double Tin_TCMB)
 
 double Photon_Conversion_pars::xc_func(double zcon)
 {
-    double xc_DC=8.00e-6*sqrt( (1.0+zcon)/1.98e+6 );
+    double xc_DC=8.60e-3*sqrt( (1.0+zcon)/1.98e+6 );
     double xc_BR=1.23e-3*pow ( (1.0+zcon)/1.98e+6, -0.672);
 
     return sqrt( pow(xc_DC, 2) + pow(xc_BR, 2) );
@@ -474,6 +474,43 @@ double PC_compute_Drho_rho_dis(double m_dp, double eps, Cosmos &cosm)
 }
 
 //==================================================================================================
+// functions to explicitly compute net energy injection Drho/rho - 4/3 * DN_N including xc
+//==================================================================================================
+struct Photon_Conversion_data_xc{ double gamma_xin; double xc; };
+
+double func_Drho_DN_int(double lxin, void *p)
+{
+    Photon_Conversion_data_xc d=*((Photon_Conversion_data_xc *)p);
+    Photon_Conversion_data drho={d.gamma_xin, 3};
+    Photon_Conversion_data dN  ={d.gamma_xin, 2};
+    double Pabs=exp(-d.xc/exp(lxin));
+    
+    return -(func_Dn_int(lxin, &drho)/G31_Int_pl-(4.0/3.0)*func_Dn_int(lxin, &dN)*Pabs/G21_Int_pl);
+}
+
+double Drho_rho_dis_int(double gamma_xin, double xc=0.0)
+{
+    Photon_Conversion_data_xc D={gamma_xin, xc};
+    double epsInt=1.0e-8, epsabs=1.0e-40, lxmin=log(1.0e-8), lxmax=log(5.0e+2);
+
+    // get net energy release
+    double Drho_rho_dis=Integrate_using_Patterson_adaptive(lxmin, lxmax, epsInt, epsabs, func_Drho_DN_int, &D);
+
+    return Drho_rho_dis;
+}
+
+// effective energy release with absorption probability included
+double PC_compute_Drho_rho_dis_xc(double m_dp, double eps, Cosmos &cosm)
+{
+    Photon_Conversion_pars PC=Set_PC_values(m_dp, eps, cosm);
+    
+    double xc=PC.xc_func(PC.zcon);
+    double gamma_star=PC.P1/(1.0+PC.DT_TCMB);
+
+    return Drho_rho_dis_int(gamma_star, xc);
+}
+
+//==================================================================================================
 // find epsilon given Drho_rho
 //==================================================================================================
 struct Photon_Conversion_data_eps{ double m_dp; double val; Cosmos &cosm; };
@@ -670,6 +707,7 @@ void output_epsilon_for_const_DT_TCMB(string filename, Cosmos &cosm)
 double func_find_eps_limit(double *lneps, void *p)
 {
     Photon_Conversion_data_eps d=*((Photon_Conversion_data_eps *)p);
+    //return d.val - PC_compute_Drho_rho_dis_xc(d.m_dp, exp(*lneps), d.cosm);
     return d.val - PC_compute_Drho_rho_dis(d.m_dp, exp(*lneps), d.cosm);
 }
 
@@ -688,8 +726,11 @@ double find_eps_limit(double m_dp, Cosmos &cosm,
     double a=log(1.0e-12), b=log(2.0e-4), acc=1.0e-8;
     double eps=exp(find_root_brent(func_find_eps_limit, &d, a, b, acc, "find_eps_limit"));
     
-    cout << m_dp << " " << eps << " "
-          << Drho_rho_lim << " " << PC_compute_Drho_rho_dis(m_dp, eps, cosm) << endl;
+    //cout << m_dp << " " << eps << " "
+    //      << Drho_rho_lim << " "
+    //      << PC_compute_Drho_rho_dis(m_dp, eps, cosm) << " "
+    //      << PC_compute_Drho_rho_dis_xc(m_dp, eps, cosm)
+    //      << endl;
     
     return eps;
 }
@@ -716,7 +757,7 @@ void output_limits_m_dp(string filename, Cosmos &cosm)
         ofile << m_dp_arr[i] << " "
               //<< find_eps_limit(m_dp_arr[i], cosm, FIRAS_small, "precomputed") << " "
               //<< find_eps_limit(m_dp_arr[i], cosm, FIRAS_exact, "precomputed") << " "
-              //<< find_eps_limit(m_dp_arr[i], cosm, FIRAS_small, "Jbb") << " "
+              << find_eps_limit(m_dp_arr[i], cosm, FIRAS_small, "Jbb") << " "
               //<< find_eps_limit(m_dp_arr[i], cosm, FIRAS_small, "Jbb_refined") << " "
               //
               //<< find_eps_limit(m_dp_arr[i], cosm, PIXIE_small, "precomputed") << " "
