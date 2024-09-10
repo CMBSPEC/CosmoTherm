@@ -99,19 +99,26 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
     //----------------------------------------------------------------------------------------------
     // delta-function energy injection cases in time or redshift
     //----------------------------------------------------------------------------------------------
-    else if(heating_mode==3 && inpI.variable_h=="time")
+    else if(heating_mode==3)
     {
-        startup.derived.t_h=cosm.t(inpI.z_h);
-        startup.derived.sig_h=0.025*startup.derived.t_h;
-        startup.derived.dz_h=fabs(sqrt(2.4e+19/(startup.derived.t_h-startup.derived.sig_h))-inpI.z_h);
+        if(inpI.f_h<=0 || inpI.z_h <= 0.0)
+            throw_error("compute_derived_vars_and_update_settings", "set parameters", 1);
+            
+        if(inpI.variable_h=="time")
+        {
+            startup.derived.t_h=cosm.t(inpI.z_h);
+            startup.derived.sig_h=0.025*startup.derived.t_h;
+            startup.derived.dz_h=fabs(sqrt(2.4e+19/(startup.derived.t_h-startup.derived.sig_h))-inpI.z_h);
+        }
+        else if(inpI.variable_h=="redshift")
+        {
+            startup.derived.t_h=cosm.t(inpI.z_h);
+            startup.derived.sig_h=0.001*inpI.z_h;
+            startup.derived.dz_h=startup.derived.sig_h;
+        }
+        else throw_error("compute_derived_vars_and_update_settings", "time variable unknown", 1);
     }
-    else if(heating_mode==3 && inpI.variable_h=="redshift")
-    {
-        startup.derived.t_h=cosm.t(inpI.z_h);
-        startup.derived.sig_h=0.001*inpI.z_h;
-        startup.derived.dz_h=startup.derived.sig_h;
-    }
-
+        
     //----------------------------------------------------------------------------------------------
     // acoustic heating using CKS 2012 approximation for heating rate
     //----------------------------------------------------------------------------------------------
@@ -218,7 +225,7 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
         //output_epsilon_for_const_gamma("./eps_const_gamma_star.dat", cosm);
         //output_DT_TCMB_const_epsilon("./DT_TCMB_const_eps.dat", cosm);
         //output_epsilon_for_const_TCMB("./eps_const_Tin.dat", cosm);
-        //output_limits_m_dp("./analytic_eps_limits.dat", cosm);
+        //output_limits_m_dp("./analytic_eps_limits-fudged.dat", cosm);
         //inpI.PCpars.output_Initial_condition("./PC_initial_conditions.dat", 1.0e-3, 1.0e+4, 300);
     }
 

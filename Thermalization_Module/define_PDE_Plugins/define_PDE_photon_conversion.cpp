@@ -747,7 +747,7 @@ void output_limits_m_dp(string filename, Cosmos &cosm)
     vector<double> m_dp_arr;
     init_xarr(1.0e-12, 3.0e-4, m_dp_arr, np_m, 1, 0);
 
-    Distortion_Constraints_Data FIRAS_small("FIRAS_small.dat", 6.0e-5);
+    Distortion_Constraints_Data FIRAS_small("FIRAS_small.dat", 5.3e-5);
     Distortion_Constraints_Data FIRAS_exact("FIRAS_exact.dat", 6.0e-5);
     Distortion_Constraints_Data PIXIE_small("PIXIE_small.dat", 2.0e-8);
     Distortion_Constraints_Data PIXIE_exact("PIXIE_exact.dat", 1.0e-8);
@@ -758,7 +758,7 @@ void output_limits_m_dp(string filename, Cosmos &cosm)
               //<< find_eps_limit(m_dp_arr[i], cosm, FIRAS_small, "precomputed") << " "
               //<< find_eps_limit(m_dp_arr[i], cosm, FIRAS_exact, "precomputed") << " "
               << find_eps_limit(m_dp_arr[i], cosm, FIRAS_small, "Jbb") << " "
-              //<< find_eps_limit(m_dp_arr[i], cosm, FIRAS_small, "Jbb_refined") << " "
+              << find_eps_limit(m_dp_arr[i], cosm, FIRAS_small, "Jbb_refined") << " "
               //
               //<< find_eps_limit(m_dp_arr[i], cosm, PIXIE_small, "precomputed") << " "
               //<< find_eps_limit(m_dp_arr[i], cosm, PIXIE_exact, "precomputed") << " "
