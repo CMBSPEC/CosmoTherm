@@ -182,7 +182,7 @@ void show_settings(const Parameters_from_initfile &inp,
             else throw_error("set_startup_data", "delta variable not allowed", 1);
 
             cout << " Injection occurs at z_h = " << dPDE.z_h << endl;
-            cout << " Assumed efficiency parameter f_h = " << dPDE.f_h << endl;
+            cout << " Assumed efficiency parameter f_h [==Drho_rho] = " << dPDE.f_h << endl;
         }
         else if(dPDE.heating_mode==4)
         {
