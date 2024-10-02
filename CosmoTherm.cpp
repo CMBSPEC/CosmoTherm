@@ -646,7 +646,6 @@ void compute_Greens_function_z(const Parameters_from_initfile &pars, Cosmos &cos
     inputs_Solve_PDE SPDE_pars=pars.SPDE_pars;
     SPDE_pars.RP.Set_verbosity_PDE_Solver(pars.verbosity-1);
 
-    SPDE_pars.RP.Do_careful_initial_part();
     SPDE_pars.RP.Do_temperature_shift();
     SPDE_pars.RP.No_overshooting();
 
@@ -655,7 +654,7 @@ void compute_Greens_function_z(const Parameters_from_initfile &pars, Cosmos &cos
     SPDE_pars.def_PDE_vars.include_Hubble=0; // no Hubble cooling included
     SPDE_pars.ze=pars.Greens.zend;
     SPDE_pars.zlate=0.0;                     // do not use late solver
-    SPDE_pars.Greens_outputs="Greens";
+    SPDE_pars.special_outputs="Greens";
 
     int nzp=pars.Greens.nz;
     vector<double> zsarr(nzp);
@@ -664,7 +663,7 @@ void compute_Greens_function_z(const Parameters_from_initfile &pars, Cosmos &cos
     for(int k=0; k<nzp; k++)
     {
         SPDE_pars.ze=pars.Greens.zend;
-        SPDE_pars.zs=zsarr[k]*1.02; // start heating a bit before injection redshift
+        SPDE_pars.zs=zsarr[k]*1.2; // start heating a bit before injection redshift
         SPDE_pars.def_PDE_vars.z_h=zsarr[k];             // heating redshift
         SPDE_pars.def_PDE_vars.f_h=pars.Greens.Drho_rho; // total energy injection
 
@@ -696,7 +695,7 @@ void compute_Greens_function_nu(const Parameters_from_initfile &pars, Cosmos &co
     SPDE_pars.def_PDE_vars.DN_N=-1.0e-8;
     SPDE_pars.ze=200.0;
     SPDE_pars.zlate=0.0;                     // do not use late solver
-    SPDE_pars.Greens_outputs="Greens-nu";
+    SPDE_pars.special_outputs="Greens-nu";
 
     string addnm=pars.addname;
 
@@ -759,7 +758,7 @@ void compute_Greens_function_nu_z(const Parameters_from_initfile &pars, Cosmos &
     SPDE_pars.def_PDE_vars.DN_N=-1.0e-7;
     SPDE_pars.ze=200.0;
     SPDE_pars.zlate=0.0;                     // do not use late solver
-    SPDE_pars.Greens_outputs="Greens-nu";
+    SPDE_pars.special_outputs="Greens-nu";
 
     string addnm=pars.addname;
 

@@ -637,6 +637,8 @@ void output_epsilon_for_const_gamma(string filename, Cosmos &cosm)
               << find_eps_given_gamma_PC(m_dp_arr[i], 1.0e+1, cosm) << " "
               << find_eps_given_gammaCMB_PC(m_dp_arr[i], 1.0e+2, cosm) << " "
               << find_eps_given_gamma_PC(m_dp_arr[i], 1.0e+2, cosm) << " "
+              << find_eps_given_gammaCMB_PC(m_dp_arr[i], 5.0e+2, cosm) << " "
+              << find_eps_given_gamma_PC(m_dp_arr[i], 5.0e+2, cosm) << " "
               << endl;
     }
     
