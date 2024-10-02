@@ -654,7 +654,7 @@ void compute_Greens_function_z(const Parameters_from_initfile &pars, Cosmos &cos
     SPDE_pars.def_PDE_vars.include_Hubble=0; // no Hubble cooling included
     SPDE_pars.ze=pars.Greens.zend;
     SPDE_pars.zlate=0.0;                     // do not use late solver
-    SPDE_pars.Greens_outputs="Greens";
+    SPDE_pars.special_outputs="Greens";
 
     int nzp=pars.Greens.nz;
     vector<double> zsarr(nzp);
@@ -695,7 +695,7 @@ void compute_Greens_function_nu(const Parameters_from_initfile &pars, Cosmos &co
     SPDE_pars.def_PDE_vars.DN_N=-1.0e-8;
     SPDE_pars.ze=200.0;
     SPDE_pars.zlate=0.0;                     // do not use late solver
-    SPDE_pars.Greens_outputs="Greens-nu";
+    SPDE_pars.special_outputs="Greens-nu";
 
     string addnm=pars.addname;
 
@@ -758,7 +758,7 @@ void compute_Greens_function_nu_z(const Parameters_from_initfile &pars, Cosmos &
     SPDE_pars.def_PDE_vars.DN_N=-1.0e-7;
     SPDE_pars.ze=200.0;
     SPDE_pars.zlate=0.0;                     // do not use late solver
-    SPDE_pars.Greens_outputs="Greens-nu";
+    SPDE_pars.special_outputs="Greens-nu";
 
     string addnm=pars.addname;
 

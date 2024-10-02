@@ -121,7 +121,7 @@ struct inputs_Solve_PDE
     string path, addname;
 
     // special output setups for spectrum
-    string Greens_outputs;  // 'Greens'    --> energy Greens function
+    string special_outputs;  // 'Greens'    --> energy Greens function
                             // 'Greens-nu' --> photon-injection Greens function
     
     // Settings for Grace output et al.
@@ -153,7 +153,7 @@ struct inputs_Solve_PDE
         heating_file_name="./dQdz.dat";
         write_outputs=1;
         path="./"; addname=".dat";
-        Greens_outputs="";
+        special_outputs="none";
         Grace_video=1; Grace_file_save=0; Grace_JPEG_save=0;
         Grace_print_sel="DIx";
         solver="PDE";

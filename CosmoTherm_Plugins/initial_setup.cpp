@@ -1049,6 +1049,9 @@ void convert_entries(const struct file_content &pfc,
     parser_read(pfc, "write output", ival, found, show_params);
     if(found) inp.SPDE_pars.write_outputs=ival;
 
+    parser_read(pfc, "special outputs", sval, found, show_params);
+    if(found) inp.SPDE_pars.special_outputs=sval;
+
     parser_read(pfc, "path for output", sval, found, show_params);
     if(found) inp.SPDE_pars.path=inp.path=sval;
 
