@@ -543,9 +543,7 @@ void output_Greens(string path, string endname,
     ofstream ofile(fname.c_str());
     ofile.precision(16);
 
-    cout << fname << endl;
-
-    double ze=SI.z, Tg=SI.Tg, Te=SI.Te, Tz=SI.Te, T0=SI.T0;
+    double ze=SI.z, Tg=SI.Tg, Te=SI.Te, Tz=SI.Tz, T0=SI.T0;
 
     ofile << "# spectral distortion at z= " << scientific << ze << endl;
     ofile << "# columns are: x, nu [GHz], x^3*Dn_x, (T-TCMB)/TCMB, ";
