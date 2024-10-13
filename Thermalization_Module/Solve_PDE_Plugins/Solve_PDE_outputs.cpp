@@ -565,10 +565,13 @@ void output_Greens(string path, string endname, double zs,
     ofile << "# columns are: x, nu [GHz], x^3*Dn_x, (T-TCMB)/TCMB, DI [Jy/sr], DI_N [Jy/sr], DI_CMB [Jy/sr]" << endl;
     ofile << "#----------------------------------------------------------------------------------------------" << endl;
     ofile << "# Additional info:" << endl;
+    ofile << "#----------------------------------------------------------------------------------------------" << endl;
     ofile << "# zs || zh || ze " << endl;
     ofile << "# " << zs << " " << zh << " " << ze << endl;
+    ofile << "#----------------------------------------------------------------------------------------------" << endl;
     ofile << "# Te || Tg || Tz [==TCMB] || Teffrho || TeffN || T0 || Tz0 [==T0*Tg/Tz] " << endl;
     ofile << "# " << Te << " " << Tg << " " << Tz << " " << Teffrho << " " << TeffN << " " << T0 << " " << Tz0 << endl;
+    ofile << "#----------------------------------------------------------------------------------------------" << endl;
     ofile << "# Drho_rho_g || Drho_rho_d || Drho_rho_T || Drho_rho_inj || J_bb [==Drho_rho_d/Drho_rho_inj] " << endl;
     ofile << "# " << Drho_rho_g << " " << Drho_rho_d << " " << Drho_rho_T << " " << fh << " " << J_bb << endl;
     ofile << "###############################################################################################" << endl;
