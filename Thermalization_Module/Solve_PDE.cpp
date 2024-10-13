@@ -920,13 +920,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     //==============================================================================================
     if(inp_SPDE.special_outputs=="Greens")
     {
-        output_Greens(path+ASD0.mode+"/", exten, zs, settings.initial.z_h,
-                      SI0, ASD0.V,
-                      ASD0.V.Get_Tg_eff_rho(),
-                      ASD0.V.Get_Tg_eff_N(),
-                      // distortion visibility function
-                      ASD0.V.Get_Drho_rho_d()/settings.initial.f_h,
-                      ASD0.V.x, ASD0.V.Dnx);
+        output_Greens(path+ASD0.mode+"/", exten, zs, SI0, ASD0.V);
         
         cout << "\n ====================================================="
              << "===================================================== \n" << endl;
