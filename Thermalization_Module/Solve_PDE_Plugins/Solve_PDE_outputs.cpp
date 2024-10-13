@@ -472,6 +472,8 @@ void output_solution(ofstream &ofile, string info,
     double Tz0=T0*Tg_Tz;
     double Tg=SI.Tg;
     double Te=SI.Te;
+    double DT_T=Tg_Tz-1.0;
+    double DT_T_N=V.Get_DTg_Tg_eff_N();
 
     double fac=2.0*const_h/const_cl/const_cl/pow(const_h_kb/Tz0, 3)*1.0e+23; // ~ 2.701e+8
 
@@ -480,21 +482,19 @@ void output_solution(ofstream &ofile, string info,
         double x=V.x[i];
         double y=V.Dnx[i];
         double npl_x=nbb_func(x);
-        double DT_T=Tg_Tz-1.0;
-        double DT_T_N=V.Get_DTg_Tg_eff_N();
         double Dnpl_x=temperature_shift(x, DT_T);         // == npl[x*(1+DT_T)]-npl[(x)]
         double Dnpl_x_N=temperature_shift_pre(x, DT_T_N); // == npl[x/(1+DT_T)]-npl[(x)]
 
         ofile << x
               // colums 2-4 are code unit outputs
-              << " " << y*pow(x, 3)
-              << " " << (y+npl_x)*pow(x, 3)
+              << " " << pow(x, 3)* y
+              << " " << pow(x, 3)*(y+npl_x)
               << " " << (x<150.0 ? y/npl_x : 0.0)
               // colums 5 is DTg/Tg= (T_b - Tg)/Tg
-              << " " << (x<150.0 ? compute_DTg_x(x, y, V.Get_Tg_Tz()) : 0.0)
+              << " " << (x<150.0 ? compute_DTg_x(x, y, Tg_Tz) : 0.0)
               // colums 6 & 7 are physical DI in [Jy / sr]
-              << " " << fac*y*pow(x, 3)
-              << " " << fac*(y-Dnpl_x_N)*pow(x, 3)        // shifted relative to T_N [accurate]
+              << " " << fac*pow(x, 3)* y
+              << " " << fac*pow(x, 3)*(y-Dnpl_x_N)        // shifted relative to T_N [accurate]
               // colums 8 & 9 chemical potential relative to Tg and Te
               << " " << (x<150.0 ? compute_mu(x, y, Tg, Tg) : 0.0)
               << " " << (x<150.0 ? compute_mu(x, y, Tg, Te) : 0.0)
@@ -502,7 +502,7 @@ void output_solution(ofstream &ofile, string info,
               << " " << x/(const_h_kb/Tz0)/1.0e+9         // physical frequency in GHz
               << " " << fac*pow(x, 3)*nbb_func(x*Tg_Tz)   // CMB blackbody spectrum
               << " " << fac*pow(x, 3)*(y+npl_x)           // total photon spectrum
-              << " " << fac*(y-Dnpl_x)*pow(x, 3)          // I-I_CMB
+              << " " << fac*pow(x, 3)*(y-Dnpl_x)          // I-I_CMB
               << endl;
     }
 
