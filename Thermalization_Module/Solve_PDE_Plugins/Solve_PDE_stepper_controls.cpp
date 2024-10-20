@@ -191,10 +191,10 @@ struct Step_Size_Data
         //================================================================================
         if(heating_mode==10 && inp_def_PDE.initial.PCpars_m.zcon.size()>0)
         {
-            double zcon_start=inp_def_PDE.initial.PCpars_m.zcon_max*(1.0+inp_def_PDE.initial.PCpars_m.sig*10.0);
-            double zcon_end=inp_def_PDE.initial.PCpars_m.zcon_min/(1.0+inp_def_PDE.initial.PCpars_m.sig*10.0);
+            double zcon_start=inp_def_PDE.initial.PCpars_m.zcon_max*(1.0+inp_def_PDE.initial.PCpars_m.sig*5.0);
+            double zcon_end=inp_def_PDE.initial.PCpars_m.zcon_min/(1.0+inp_def_PDE.initial.PCpars_m.sig*5.0);
 
-            if(zcon_end<zin && zin<=zcon_start) dz_z_curr=inp_def_PDE.initial.PCpars_m.sig/5.0;
+            if(zcon_end<zin && zin<=zcon_start) dz_z_curr=inp_def_PDE.initial.PCpars_m.sig/2.0;
         }
 
         //================================================================================
