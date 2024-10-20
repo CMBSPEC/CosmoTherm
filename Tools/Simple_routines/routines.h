@@ -21,6 +21,7 @@
 #include <complex>
 #include <tuple>
 #include <functional>
+#include <algorithm>
 
 #include <gsl/gsl_spline.h>
 
@@ -361,6 +362,15 @@ public:
 int get_thread_num();
 int get_max_threads();
 void set_num_threads(int numthreads);
+
+//======================================================================================
+// searches of vectors etc
+//======================================================================================
+vector<double> sort_vector_ascending(vector<double> vec);
+int get_index_of_min(vector<double> &vec);
+int get_index_of_max(vector<double> &vec);
+double get_min_value(vector<double> &vec);
+double get_max_value(vector<double> &vec);
 
 #endif
 //======================================================================================

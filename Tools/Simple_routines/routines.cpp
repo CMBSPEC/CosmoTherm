@@ -23,6 +23,7 @@
 #include <sys/types.h>
 #include <dirent.h>
 #include <functional>
+#include <algorithm>
 
 #include "routines.h"
 #include "Integration_routines.h"
@@ -1994,6 +1995,27 @@ void set_num_threads(int numthreads)
     return;
 #endif
 }
+
+//======================================================================================
+// searches of vectors etc
+//======================================================================================
+vector<double> sort_vector_ascending(vector<double> vec)
+{
+    sort(vec.begin(), vec.end());
+    return vec;
+}
+
+int get_index_of_min(vector<double> &vec)
+{ return min_element(vec.begin(), vec.end())-vec.begin(); }
+
+int get_index_of_max(vector<double> &vec)
+{ return max_element(vec.begin(), vec.end())-vec.begin(); }
+
+double get_min_value(vector<double> &vec)
+{ return vec[get_index_of_min(vec)]; }
+
+double get_max_value(vector<double> &vec)
+{ return vec[get_index_of_max(vec)]; }
 
 //======================================================================================
 //======================================================================================
