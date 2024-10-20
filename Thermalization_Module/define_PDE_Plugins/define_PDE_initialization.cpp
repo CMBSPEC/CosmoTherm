@@ -191,17 +191,6 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
     //----------------------------------------------------------------------------------------------
     if(heating_mode==10)
     {
-        /*Photon_Conversion_pars_multiple PCpars_m;
-        PCpars_m.con_case="dark-photon";
-        PCpars_m.m_X=1.0e-13;
-        PCpars_m.eps_X=1.0e-5;
-        vector<double> xa; //={0.001, 0.01, 0.1, 1.0, 5.0, 10.0, 100.0};
-        init_xarr(1.0e-4, 1.0e+4, xa, 200, 1, 0);
-        PCpars_m.set_params(xa, cosm);
-        PCpars_m.output_dtau_con_dz(1.0, 1.0e+5);
-        PCpars_m.output_Px();
-        exit(1); */
-
         if(inpI.PCpars.zcon>=inpI.PCpars_m.zcon_crit)
         {
             inpI.PCpars.set_params(inpI.PCpars.zcon, cosm);
@@ -224,6 +213,9 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
         }
         else
         {
+            //vector<double> xa; //={0.001, 0.01, 0.1, 1.0, 5.0, 10.0, 100.0};
+            //init_xarr(1.0e-4, 1.0e+4, xa, 200, 1, 0); xarr=xa;
+            
             inpI.PCpars_m.set_params(xarr, cosm);
             if(inpI.PCpars_m.verbosity>=0) inpI.PCpars_m.show();
             
@@ -233,6 +225,10 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
 
             // assume initial temperature change is small (definitely ok for early times)
             Drho_rho=0.0;
+            
+            //inpI.PCpars_m.output_dtau_con_dz(1.0, 1.0e+5);
+            //inpI.PCpars_m.output_Px();
+            //exit(1);
         }
 
         // some general outputs
