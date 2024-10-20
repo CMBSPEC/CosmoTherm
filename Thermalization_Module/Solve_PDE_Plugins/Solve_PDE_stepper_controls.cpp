@@ -195,6 +195,7 @@ struct Step_Size_Data
             double zcon_end=inp_def_PDE.initial.PCpars_m.zcon_min/(1.0+inp_def_PDE.initial.PCpars_m.sig*5.0);
 
             if(zcon_end<zin && zin<=zcon_start) dz_z_curr=inp_def_PDE.initial.PCpars_m.sig/2.0;
+            //if(zcon_end<zin && zin<=zcon_start) dz_z_curr=inp_def_PDE.initial.PCpars_m.sig;
         }
 
         //================================================================================
@@ -291,6 +292,9 @@ struct Step_Size_Data
         double z_h=DEF.inputs.initial.z_h, dz_h=DEF.inputs.derived.dz_h;
         if(dz_h!=0.0) if(fabs(zout-z_h)<=50.0*dz_h) zcrit=zout;
 
+        if(DEF.inputs.initial.PCpars_m.zcon.size()!=0 &&
+           DEF.inputs.initial.PCpars_m.zcon_max*1.1>zout) zcrit=zout;
+            
         return;
     }
 

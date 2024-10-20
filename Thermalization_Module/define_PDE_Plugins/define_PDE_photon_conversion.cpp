@@ -1013,41 +1013,74 @@ void Photon_Conversion_pars_multiple::set_params(vector<double> xa, Cosmos &cosm
     if(eps_X==0.0 && m_X==0.0)
         throw_error("Photon_Conversion_pars_multiple::set_params", "first set main inputs", 1);
     
+    //----------------------------------------------------------------------------------------------
     //save info on x grid
+    //----------------------------------------------------------------------------------------------
     this->xa=xa;
     this->nx=xa.size();
+    double eps_con=1.0e-3; // neglect conversions at given x that are below gamma_max*eps_con
     
+    //----------------------------------------------------------------------------------------------
     // determine conversion redshifts
+    //----------------------------------------------------------------------------------------------
     for(int ix=0; ix<nx; ix++)
     {
         vector<double> zcons=cosm.m_X_to_zcon_x(m_X, xa[ix]);
         zcon.push_back(zcons);
-        
-        // save maximal conversion redshift
-        if(zcons.size()>0)
-        {
-            if(zcon_min>zcons[0]) zcon_min=zcons[0];
-            if(zcon_max<=zcons.back()) zcon_max=zcons.back();
-        }
     }
-
+    
+    //----------------------------------------------------------------------------------------------
     // setup case
+    //----------------------------------------------------------------------------------------------
     if(con_case=="dark-photon")
     {
         for(int ix=0; ix<nx; ix++)
         {
-            vector<double> gamma_dum(zcon[ix].size());
-
-            for(int iz=0; iz<(int)zcon[ix].size(); iz++)
-                gamma_dum[iz]=P1_dark_photon(zcon[ix][iz], m_X, eps_X, xa[ix], cosm);
+            vector<double> gammas(zcon[ix].size());
             
-            gamma.push_back(gamma_dum);
+            for(int iz=0; iz<(int)zcon[ix].size(); iz++)
+                gammas[iz]=P1_dark_photon(zcon[ix][iz], m_X, eps_X, xa[ix], cosm);
+            
+            gamma.push_back(gammas);
         }
     }
     else if(con_case=="axion")
     {
     }
     else throw_error("Photon_Conversion_pars_multiple::set_params", "case unknown", 3);
+
+    //----------------------------------------------------------------------------------------------
+    // find maximum value at each x and keep those that are comparable in order
+    //----------------------------------------------------------------------------------------------
+    for(int ix=0; ix<nx; ix++)
+    {
+        int imax=get_index_of_max(gamma[ix]);
+        double gmax=gamma[ix][imax];
+        vector<int> ikeep;
+        
+        for(int iz=0; iz<(int)gamma[ix].size(); iz++)
+            if(gamma[ix][iz]>=gmax*eps_con) ikeep.push_back(iz);
+        
+        vector<double> gammas=gamma[ix];
+        vector<double> zcons =zcon [ix];
+        
+        gamma[ix].clear(); zcon[ix].clear();
+        for(int ik=0; ik<(int)ikeep.size(); ik++)
+        {
+            int iz=ikeep[ik];
+            gamma[ix].push_back(gammas[iz]);
+            zcon [ix].push_back(zcons [iz]);
+        }
+
+        //----------------------------------------------------------------------------------------------
+        // save maximal and minimal conversion redshift
+        //----------------------------------------------------------------------------------------------
+        if(zcon[ix].size()>0)
+        {
+            if(zcon_min>zcon[ix][0]) zcon_min=zcon[ix][0];
+            if(zcon_max<=zcon[ix].back()) zcon_max=zcon[ix].back();
+        }
+    }
 }
 
 //==================================================================================================
@@ -1058,34 +1091,41 @@ double Photon_Conversion_pars_multiple::dtau_con_dz(int ix, double z)
 {
     int ixg=(ix<0 ? 0 : fabs(ix)); // if ix<0 then use gamma_0/xa[ix]; otherwise use gamma[ix]/xa[ix]
     ix=fabs(ix);
-    
+    if(ix>=nx) throw_error("Photon_Conversion_pars_multiple::dtau_con_dz", "this should not happen!", 2);
+        
     double mlnP=0.0;
 
+//    cout << gamma[0].back()*xa[0] << " " << xa[0] << " " << zcon[0].size() << endl;
+//    for(int iz=0; iz<(int)gamma[0].size(); iz++) cout << iz << " " << zcon[0][iz] << endl;
+//    cout << gamma[0][0] << " " << gamma[0][0]/xa[ix] << endl;
+//    return gamma[0][0]/xa[ix]*fz_single(z, zcon[0].back());
+    
     if(con_case=="dark-photon")
     {
         for(int iz=0; iz<(int)gamma[ixg].size(); iz++)
             mlnP+=gamma[ixg][iz]/xa[ix]*fz_single(z, zcon[ixg][iz]);
     }
-    if(con_case=="axion")
+    else if(con_case=="axion")
     {
         for(int iz=0; iz<(int)gamma[ixg].size(); iz++)
             mlnP+=gamma[ixg][iz]*xa[ix]*fz_single(z, zcon[ixg][iz]);
     }
     
-    return mlnP; // differential death probability
+    return (mlnP > 1.0e-16 ? mlnP : 0.0); // differential death probability
 }
 
 double Photon_Conversion_pars_multiple::P_con(int ix)
 {
     int ixg=(ix<0 ? 0 : fabs(ix)); // if ix<0 then use gamma_0/xa[ix]; otherwise use gamma[ix]/xa[ix]
     ix=fabs(ix);
-    
+    if(ix>=nx) throw_error("Photon_Conversion_pars_multiple::P_con", "this should not happen!", 2);
+
     double mlnP=0.0;
 
     if(con_case=="dark-photon")
         for(int iz=0; iz<(int)gamma[ixg].size(); iz++) mlnP+=gamma[ixg][iz]/xa[ix];
 
-    if(con_case=="axion")
+    else if(con_case=="axion")
         for(int iz=0; iz<(int)gamma[ixg].size(); iz++) mlnP+=gamma[ixg][iz]*xa[ix];
 
     return one_minus_exp_mx(mlnP); // full cummulative conversion (==death) probability
@@ -1136,19 +1176,15 @@ void Photon_Conversion_pars_multiple::output_Px()
 //==================================================================================================
 void add_photon_conversion(double z, const vars_PDE_def &V, vector<double> &Ci, vector<double> &Di)
 {
-    return;
-    
     Photon_Conversion_pars_multiple PCpars_m=V.inputs.initial.PCpars_m;
     //PCpars_m.show();
     
     if(PCpars_m.zcon.size()==0) return;
     
-#ifdef OPENMP_ACTIVATED_DEFPDE
-#pragma omp parallel for default(shared)
-#endif
     for(int k=0; k<V.nx; k++)
     {
-        double AP=PCpars_m.dtau_con_dz(k, z);
+        double AP=-PCpars_m.dtau_con_dz(k, z);
+        
         Ci[k]+= - AP; // distortion term (important for large distortion case)
         Di[k]+= - AP * V.Fx.n_plx[k];
     }

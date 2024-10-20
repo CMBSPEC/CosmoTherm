@@ -226,8 +226,8 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
             // assume initial temperature change is small (definitely ok for early times)
             Drho_rho=0.0;
             
-            //inpI.PCpars_m.output_dtau_con_dz(1.0, 1.0e+5);
-            //inpI.PCpars_m.output_Px();
+            inpI.PCpars_m.output_dtau_con_dz(1.0, 1.0e+5);
+            inpI.PCpars_m.output_Px();
             //exit(1);
         }
 
@@ -364,6 +364,8 @@ void vars_PDE_def::initialize_distortion()
 
     if(heating_mode==10) // photon conversion case
     {
+        if(inp.initial.PCpars.P1==0) return;
+        
         // This part used TN as a reference temperature.
         // remember Tg==TN is refernce and Tz == TCMB(z)
         double Tg_TCMB =Get_Tg_Tz(); // == TN/TCMB
