@@ -605,7 +605,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     else if(hmode==7) exten+=".nu_inj";
     else if(hmode==8){ exten+=".soft_heat"; }
     else if(hmode==9){ exten+=".cosmic_string"; }
-    else if(hmode==10){ exten+=".photon_conversion."+inp_dPDE.PCpars.con_case+"."+inp_dPDE.PCpars.model; }
+    else if(hmode==10){ exten+=".photon_conversion."+inp_dPDE.PCpars_m.con_case; }
     else throw_error("Solve_Thermalization_Problem", "this runmode does not exist. Exiting.");
 
     if(inp_dPDE.include_photon_injection_decay) exten+=".photon_inj";
@@ -656,7 +656,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     string print_sel=inp_SPDE.Grace_print_sel;
     bool T_shift=(hmode!=7 && hmode!=8 && hmode!=9 ? 1 : 0);
     if(inp_dPDE.include_photon_injection_decay) T_shift=0;
-    if(hmode==10 && !inp_dPDE.PCpars.shift_G2) T_shift=0;
+    if(hmode==10 && !inp_dPDE.PCpars_m.shift_G2) T_shift=0;
 
     vector<All_Runtime_Data> ARD;
 

@@ -132,7 +132,9 @@ struct initial_def_PDE_vars
     Cosmic_String_pars CSpars;
 
     // photon conversion
+    double zcon_max, zcon_min;
     Photon_Conversion_pars PCpars;
+    Photon_Conversion_pars_multiple PCpars_m;
 
     //==================================================================================
     // default values set through constructor. This will do adiabatic heating case
@@ -170,6 +172,9 @@ struct initial_def_PDE_vars
         include_photon_injection_decay=0;
         HFdens=100;
         pi_energy_norm = 0;
+        // maximal conversion redshift
+        zcon_max=0.0;
+        zcon_min=0.0;
     }
 
     //==================================================================================
@@ -211,6 +216,9 @@ struct initial_def_PDE_vars
         str << " include photon injection from decay = " << include_photon_injection_decay << endl;
         str << " photon injection HFdens = " << HFdens << endl;
         str << " pi_energy_norm = " << pi_energy_norm << endl;
+        //==============================================================================
+        str << " maximal photon conversion redshift = " << zcon_max << endl;
+        str << " minimal photon conversion redshift = " << zcon_min << endl;
         //==============================================================================
         PIpars.create_sstring_input(str);
         SEpars.create_sstring_input(str);

@@ -532,9 +532,19 @@ void write_title_string(double positionx, double positiony,
     if(heating_mode==10)
     {
         command="\\4Photon Conversion setup";
-        strT << scientific << DEF.inputs.initial.PCpars.zcon;
-        command+=" (\\1z\\0\\scon\\N = " + strT.str() + " | ";
-        command+=DEF.inputs.initial.PCpars.con_case + " )";
+        if(DEF.inputs.initial.zcon_max==DEF.inputs.initial.zcon_min)
+        {
+            strT << scientific << DEF.inputs.initial.zcon_max;
+            command+=" (\\1z\\0\\scon\\N = " + strT.str() + " | ";
+        }
+        else
+        {
+            strT << scientific << DEF.inputs.initial.zcon_max;
+            strTb << scientific << DEF.inputs.initial.zcon_min;
+            command+=" (\\1z\\0\\scon\\N = " + strT.str() + " | " + strTb.str() + " | " ;
+        }
+        
+        command+=DEF.inputs.initial.PCpars_m.con_case + " )";
     }
 
     if(DEF.inputs.initial.include_photon_injection_decay)
@@ -901,8 +911,8 @@ void output_Grace_normal_output(double zout, bool write_to_disk,
     // Title with redshift info (just for Graph 0)
     //==============================================================================================
     GracePrintf("CLEAR STRING");
-    write_title_string(0.66, 0.96, 1.2, heating_mode, DEF);
-    write_redshift_info("0.1, 0.915", "0.96", DEF, zout);
+    write_title_string(0.66, 0.96, 1.15, heating_mode, DEF);
+    write_redshift_info("0.05, 0.92", "0.86", DEF, zout);
 
     //==============================================================================================
     // preparations for G0

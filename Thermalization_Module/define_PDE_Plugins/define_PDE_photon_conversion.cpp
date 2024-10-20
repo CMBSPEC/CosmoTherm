@@ -13,39 +13,47 @@
 #include <gsl/gsl_sf_bessel.h>
 
 //==================================================================================================
-void Photon_Conversion_pars::set_params(double dt_dz_con, double H_z_con_eV, double TCMB_con_eV, double adiab_val)
+double P1_dark_photon(double zcon, double m_X, double eps_X, Cosmos &cosm)
 {
-    this->dt_dz_con=dt_dz_con;
-    
-    if(Drho_rho==0.0 && eps_dp==0.0 && m_dp==0.0)
+    double H_z_con_eV = cosm.H(zcon)*const_hbar_GeV*1.0e+9; // converts into eV
+    double T_z_con_eV = cosm.Get_T_CMB_eV(zcon);
+    double adiab_val  = fabs( pow( cosm.dln_m_gamma_eV_2_dz(zcon), -1) );
+
+    return PI*pow(m_X * eps_X, 2)*adiab_val/( H_z_con_eV*(1.0+zcon) * T_z_con_eV);
+}
+
+double P1_dark_photon(double zcon, double m_X, double eps_X, double x_val, Cosmos &cosm)
+{
+    double H_z_con_eV = cosm.H(zcon)*const_hbar_GeV*1.0e+9; // converts into eV
+    double T_z_con_eV = cosm.Get_T_CMB_eV(zcon);
+    double omega_eV = x_val*T_z_con_eV;
+    double adiab_val  = fabs( pow( cosm.dm2_gamma_eV_dz(zcon, omega_eV)/(m_X*m_X), -1) );
+
+    return PI*pow(m_X * eps_X, 2)*adiab_val/( H_z_con_eV*(1.0+zcon) * T_z_con_eV);
+}
+
+//==================================================================================================
+void Photon_Conversion_pars::set_params(double zcon, Cosmos &cosm)
+{
+    if(eps_X==0.0 && m_X==0.0)
         throw_error("Photon_Conversion_pars::set_params", "first set main inputs", 1);
     
-    bool model_par_set=1;
-    if(model=="delta" && zcon<=0.0) model_par_set=0;
-    
-    if(!model_par_set)
-        throw_error("Photon_Conversion_pars::set_params", "first set model parameter", 2);
-    
-    // if statement for when m_dp == 0 use the drho setup, otherwise use mine
+    // if statement for when m_X == 0 use the drho setup, otherwise use mine
     // total integral over redshift function
     if(con_case=="dark-photon")
     {
-        if(m_dp==0.0)
-            P1 = -Drho_rho * G31_Int_pl/G21_Int_pl; // uses the drho setup (only valid for small P)
-        else
-        {
-            // uses the m_dp + eps setup (always valid)
-            P1 = PI*pow(m_dp * eps_dp, 2)*adiab_val/( H_z_con_eV*(1.0+zcon) * TCMB_con_eV);
-            
-            DT_TCMB=DTin_TCMB();
-            DTN_Tin=DT_N_Tin();
-            
-            Drho_rho=Drho_rho_int(1.0+DT_TCMB);
-            DN_N    =DN_N_int(1.0+DT_TCMB);
-        }
+        // uses the m_X + eps setup (always valid)
+        P1 = P1_dark_photon(zcon, m_X, eps_X, cosm);
+        
+        DT_TCMB=DTin_TCMB();
+        DTN_Tin=DT_N_Tin();
+        
+        Drho_rho=Drho_rho_int(1.0+DT_TCMB);
+        DN_N    =DN_N_int(1.0+DT_TCMB);
     }
     else if(con_case=="axion")
-        P1 = Drho_rho * G31_Int_pl/G41_Int_pl;
+    {
+    }
     else throw_error("Photon_Conversion_pars::set_params", "case unknown", 3);
     
     // checking some of the derived properties and functions
@@ -53,9 +61,6 @@ void Photon_Conversion_pars::set_params(double dt_dz_con, double H_z_con_eV, dou
     //cout << Drho_rho << " " << Dr << " " << Drho_rho_int(1.0-Dr/4.0) << endl;
     //cout << DT_TCMB << " " << -Dr/4.0 << endl;
     //exit(0);
-    
-    // for heating integral
-    fcon_h = Drho_rho;
     
     // correct P1_in using proper initial temperature
     // P1/x == P1 / (Tin_TCMB xin) --> P1_in = P1 / Tin_TCMB == P1 / (1+DT_TCMB)
@@ -334,26 +339,14 @@ double Photon_Conversion_pars::DT_N_Tin()
 // defintion of Ncdm / rho_CMB * f(z) ~ f(z)/(1+z) --> f(z) per dln (1+z)
 // These are all functions per dln (1+z)
 //==================================================================================================
-double Photon_Conversion_pars::fz_single(double z)
-{ return Gaussian(1.0+z, 1.0+zcon, (1.0+zcon)*sig); }
-
-double Photon_Conversion_pars::fz_func(double z, double t)
-{
-    if(model=="delta") return fz_single(z)/dt_dz_con;
-    return 0;
-}
-
 double Photon_Conversion_pars::P_con(double x)
 {
     // TODO: check temperature conversion factor again...
     throw_error("Photon_Conversion_pars::P_con", "check temperature conversion", 1);
 
-    if(con_case=="dark-photon")
-    {
-        //return P1/x;                   // leading order term
-        return one_minus_exp_mx(P1/x); // full probability
-    }
-    if(con_case=="axion") return P1*x;
+    if(con_case=="dark-photon") return one_minus_exp_mx(P1/x); // full probability
+    
+    if(con_case=="axion") return one_minus_exp_mx(P1*x);
     
     return 0.0;
 }
@@ -379,96 +372,30 @@ void Photon_Conversion_pars::output_Px(double xmin, double xmax, int np)
 }
 
 //==================================================================================================
-void add_photon_conversion(double z, const vars_PDE_def &V, vector<double> &Ci, vector<double> &Di)
-{
-    // conversion of photon with spectrum dn/dt ~ - npl/x [JC]
-    Photon_Conversion_pars PCpars=V.inputs.initial.PCpars;
-    //PCpars.show();
-    
-    // no source term when using simple initial conversion
-    if(PCpars.model=="initial") return;
-
-    double Acon = V.dt_dz * PCpars.fz_func(z, V.t_dec);
-    
-#ifdef OPENMP_ACTIVATED_DEFPDE
-#pragma omp parallel for default(shared)
-#endif
-    for(int k=0; k<V.nx; k++)
-    {
-        double x=V.x[k];
-
-        double AP=Acon * PCpars.P_con(x);
-        Ci[k]+= - AP; // distortion term (important for large distortion case)
-        Di[k]+= - AP * V.Fx.n_plx[k];
-    }
-
-    return;
-}
-
-//==================================================================================================
-// Heating terms for photon conversion
-//==================================================================================================
-double compute_photon_conversion_term_Drho_rho_g_dt_tot(double z, const vars_PDE_def &V)
-{
-    //throw_error("compute_photon_conversion_term_Drho_rho_g_dt_tot", "this should not happen", 2);
-    
-    Photon_Conversion_pars PCpars=V.inputs.initial.PCpars;
-    if(PCpars.model=="initial") return 0.0;
-    
-    double fcon = PCpars.fcon_h;
-
-    // analytic integral Drho/rho
-    return fcon * PCpars.fz_func(z, V.t_dec);
-}
-
-//==================================================================================================
-// heating from outside of the domain [but excluding the heating at >10.2eV at z<zion]
-//==================================================================================================
-double compute_photon_conversion_term_Drho_rho_g_dt(double z, const vars_PDE_def &V)
-{
-    return 0.0;
-}
-
-//==================================================================================================
-// photons above 10.2 eV
-//==================================================================================================
-double compute_photon_conversion_term_Drho_rho_g_dz_high(double z, const vars_PDE_def &V)
-{
-    return 0.0;
-}
-
-//==================================================================================================
 //
 // function to search for solutions of fixed Drho_rho_in
 //
 //==================================================================================================
-Photon_Conversion_pars Set_PC_values(double m_dp, double eps, Cosmos &cosm)
+Photon_Conversion_pars Set_PC_values(double m_X, double eps, Cosmos &cosm)
 {
     Photon_Conversion_pars PCpars;
     
     PCpars.con_case="dark-photon";
-    PCpars.Drho_rho=0.0;
-    PCpars.zcon=cosm.m_dp_to_zcon(m_dp);
-    PCpars.m_dp=m_dp;
-    PCpars.eps_dp=eps;
-    
-    double dt_dz_con  =-cosm.dt_dz(PCpars.zcon);
-    double H_z_con_eV = cosm.H(PCpars.zcon)*const_hbar_GeV*1.0e+9; // converts into eV
-    double T_z_con_eV = cosm.Get_T_CMB_eV(PCpars.zcon);
-    double adiab_val  = abs( pow( cosm.dln_m_gamma_eV_2_dz(PCpars.zcon),-1) );
-    
-    PCpars.set_params(dt_dz_con, H_z_con_eV, T_z_con_eV, adiab_val);
+    PCpars.zcon=cosm.m_X_to_zcon(m_X);
+    PCpars.m_X=m_X;
+    PCpars.eps_X=eps;
+    PCpars.set_params(PCpars.zcon, cosm);
  
     return PCpars;
 }
 
-double PC_compute_Drho_rho(double m_dp, double eps, Cosmos &cosm)
-{ return Set_PC_values(m_dp, eps, cosm).Drho_rho; }
+double PC_compute_Drho_rho(double m_X, double eps, Cosmos &cosm)
+{ return Set_PC_values(m_X, eps, cosm).Drho_rho; }
 
 // effective energy release
-double PC_compute_Drho_rho_dis(double m_dp, double eps, Cosmos &cosm)
+double PC_compute_Drho_rho_dis(double m_X, double eps, Cosmos &cosm)
 {
-    Photon_Conversion_pars PC=Set_PC_values(m_dp, eps, cosm);
+    Photon_Conversion_pars PC=Set_PC_values(m_X, eps, cosm);
     
     return PC.Drho_rho-4.0/3.0*PC.DN_N;
 }
@@ -500,9 +427,9 @@ double Drho_rho_dis_int(double gamma_xin, double xc=0.0)
 }
 
 // effective energy release with absorption probability included
-double PC_compute_Drho_rho_dis_xc(double m_dp, double eps, Cosmos &cosm)
+double PC_compute_Drho_rho_dis_xc(double m_X, double eps, Cosmos &cosm)
 {
-    Photon_Conversion_pars PC=Set_PC_values(m_dp, eps, cosm);
+    Photon_Conversion_pars PC=Set_PC_values(m_X, eps, cosm);
     
     double xc=PC.xc_func(PC.zcon);
     double gamma_star=PC.P1/(1.0+PC.DT_TCMB);
@@ -513,18 +440,18 @@ double PC_compute_Drho_rho_dis_xc(double m_dp, double eps, Cosmos &cosm)
 //==================================================================================================
 // find epsilon given Drho_rho
 //==================================================================================================
-struct Photon_Conversion_data_eps{ double m_dp; double val; Cosmos &cosm; };
+struct Photon_Conversion_data_eps{ double m_X; double val; Cosmos &cosm; };
 
 double func_find_eps(double *lneps, void *p)
 {
     Photon_Conversion_data_eps d=*((Photon_Conversion_data_eps *)p);
-    return d.val - PC_compute_Drho_rho(d.m_dp, exp(*lneps), d.cosm);
-    //return d.val - PC_compute_Drho_rho_dis(d.m_dp, exp(*lneps), d.cosm);
+    return d.val - PC_compute_Drho_rho(d.m_X, exp(*lneps), d.cosm);
+    //return d.val - PC_compute_Drho_rho_dis(d.m_X, exp(*lneps), d.cosm);
 }
 
-double find_eps_given_PC(double m_dp, double Drh0_rho_v, Cosmos &cosm)
+double find_eps_given_PC(double m_X, double Drh0_rho_v, Cosmos &cosm)
 {
-    Photon_Conversion_data_eps d={m_dp, Drh0_rho_v, cosm};
+    Photon_Conversion_data_eps d={m_X, Drh0_rho_v, cosm};
     double a=log(1.0e-12), b=log(1.0e-3), acc=1.0e-8;
     return exp(find_root_brent(func_find_eps, &d, a, b, acc, "find_eps_given_PC"));
 }
@@ -538,25 +465,25 @@ void output_epsilon_for_const_Drho_rho(string filename, Cosmos &cosm)
     ofile.precision(8);
 
     int np_m=500;
-    vector<double> m_dp_arr;
-    init_xarr(1.0e-12, 1.0e-3, m_dp_arr, np_m, 1, 0);
+    vector<double> m_X_arr;
+    init_xarr(1.0e-12, 1.0e-3, m_X_arr, np_m, 1, 0);
 
     for(int i=0; i<np_m; i++)
     {
-        ofile << m_dp_arr[i] << " "
-              //<< find_eps_given_PC(m_dp_arr[i], -1.0e-8, cosm) << " "
-              //<< find_eps_given_PC(m_dp_arr[i], -1.0e-7, cosm) << " "
-              //<< find_eps_given_PC(m_dp_arr[i], -1.0e-6, cosm) << " "
-              //<< find_eps_given_PC(m_dp_arr[i], -1.0e-5, cosm) << " "
-              //<< find_eps_given_PC(m_dp_arr[i], -1.0e-4, cosm) << " "
-              //<< find_eps_given_PC(m_dp_arr[i], -1.0e-3, cosm) << " "
-              //<< find_eps_given_PC(m_dp_arr[i], 1.0e-2, cosm) << " "
-              << find_eps_given_PC(m_dp_arr[i], -1.0e-1, cosm) << " "
-              //<< find_eps_given_PC(m_dp_arr[i], -2.0e-1, cosm) << " "
-              //<< find_eps_given_PC(m_dp_arr[i], 3.3e-1, cosm) << " "
-              //<< find_eps_given_PC(m_dp_arr[i], -4.0e-1, cosm) << " "
-              //<< find_eps_given_PC(m_dp_arr[i], -5.0e-1, cosm) << " "
-              //<< find_eps_given_PC(m_dp_arr[i], -6.0e-1, cosm) << " "
+        ofile << m_X_arr[i] << " "
+              //<< find_eps_given_PC(m_X_arr[i], -1.0e-8, cosm) << " "
+              //<< find_eps_given_PC(m_X_arr[i], -1.0e-7, cosm) << " "
+              //<< find_eps_given_PC(m_X_arr[i], -1.0e-6, cosm) << " "
+              //<< find_eps_given_PC(m_X_arr[i], -1.0e-5, cosm) << " "
+              //<< find_eps_given_PC(m_X_arr[i], -1.0e-4, cosm) << " "
+              //<< find_eps_given_PC(m_X_arr[i], -1.0e-3, cosm) << " "
+              //<< find_eps_given_PC(m_X_arr[i], 1.0e-2, cosm) << " "
+              << find_eps_given_PC(m_X_arr[i], -1.0e-1, cosm) << " "
+              //<< find_eps_given_PC(m_X_arr[i], -2.0e-1, cosm) << " "
+              //<< find_eps_given_PC(m_X_arr[i], 3.3e-1, cosm) << " "
+              //<< find_eps_given_PC(m_X_arr[i], -4.0e-1, cosm) << " "
+              //<< find_eps_given_PC(m_X_arr[i], -5.0e-1, cosm) << " "
+              //<< find_eps_given_PC(m_X_arr[i], -6.0e-1, cosm) << " "
               << endl;
     }
     
@@ -569,19 +496,16 @@ void output_epsilon_for_const_Drho_rho(string filename, Cosmos &cosm)
 //==================================================================================================
 // find epsilon given gamma value
 //==================================================================================================
-double find_eps_given_gammaCMB_PC(double m_dp, double gamma, Cosmos &cosm)
+double find_eps_given_gammaCMB_PC(double m_X, double gamma, Cosmos &cosm)
 {
     Photon_Conversion_pars PCpars;
     
     PCpars.con_case="dark-photon";
-    PCpars.zcon=cosm.m_dp_to_zcon(m_dp);
-    PCpars.m_dp=m_dp;
+    PCpars.zcon=cosm.m_X_to_zcon(m_X);
+    PCpars.m_X=m_X;
     
-    double H_z_con_eV = cosm.H(PCpars.zcon)*const_hbar_GeV*1.0e+9; // converts into eV
-    double T_z_con_eV = cosm.Get_T_CMB_eV(PCpars.zcon);
-    double adiab_val  = abs( pow( cosm.dln_m_gamma_eV_2_dz(PCpars.zcon),-1) );
     // gamma = epsilon^2 * gamma_eps2;
-    double gamma_eps2=PI/gamma*pow(m_dp, 2)*adiab_val /( H_z_con_eV*(1.0+PCpars.zcon) * T_z_con_eV);
+    double gamma_eps2=P1_dark_photon(PCpars.zcon, m_X, 1.0, cosm)/gamma;
     
     // epsilon value at fixed gamma and xCMB=1
     return 1.0/sqrt(gamma_eps2);
@@ -590,16 +514,16 @@ double find_eps_given_gammaCMB_PC(double m_dp, double gamma, Cosmos &cosm)
 double func_find_eps_gamma(double *lneps, void *p)
 {
     Photon_Conversion_data_eps d=*((Photon_Conversion_data_eps *)p);
-    return d.val - Set_PC_values(d.m_dp, exp(*lneps), d.cosm).P1_in;
+    return d.val - Set_PC_values(d.m_X, exp(*lneps), d.cosm).P1_in;
 }
 
-double find_eps_given_gamma_PC(double m_dp, double gamma, Cosmos &cosm)
+double find_eps_given_gamma_PC(double m_X, double gamma, Cosmos &cosm)
 {
     std::ostringstream str;
     str << "find_eps_given_gamma_PC : gamma = " << gamma;
 
-    Photon_Conversion_data_eps d={m_dp, gamma, cosm};
-    double eps_CMB=find_eps_given_gammaCMB_PC(m_dp, gamma, cosm);
+    Photon_Conversion_data_eps d={m_X, gamma, cosm};
+    double eps_CMB=find_eps_given_gammaCMB_PC(m_X, gamma, cosm);
     double a=log(1.0e-16), b=log(eps_CMB*10.0), acc=1.0e-8;
 
     str << " search range = " << exp(a) << " " << exp(b);
@@ -617,28 +541,28 @@ void output_epsilon_for_const_gamma(string filename, Cosmos &cosm)
     ofile.precision(8);
 
     int np_m=100;
-    vector<double> m_dp_arr;
-    init_xarr(1.0e-12, 1.0e-3, m_dp_arr, np_m, 1, 0);
+    vector<double> m_X_arr;
+    init_xarr(1.0e-12, 1.0e-3, m_X_arr, np_m, 1, 0);
 
     for(int i=0; i<np_m; i++)
     {
-        ofile << m_dp_arr[i] << " "
-              << find_eps_given_gammaCMB_PC(m_dp_arr[i], 1.0e-8, cosm) << " "
-              << find_eps_given_gamma_PC(m_dp_arr[i], 1.0e-8, cosm) << " "
-              << find_eps_given_gammaCMB_PC(m_dp_arr[i], 1.0e-6, cosm) << " "
-              << find_eps_given_gamma_PC(m_dp_arr[i], 1.0e-6, cosm) << " "
-              << find_eps_given_gammaCMB_PC(m_dp_arr[i], 1.0e-4, cosm) << " "
-              << find_eps_given_gamma_PC(m_dp_arr[i], 1.0e-4, cosm) << " "
-              << find_eps_given_gammaCMB_PC(m_dp_arr[i], 1.0e-2, cosm) << " "
-              << find_eps_given_gamma_PC(m_dp_arr[i], 1.0e-2, cosm) << " "
-              << find_eps_given_gammaCMB_PC(m_dp_arr[i], 1.0e-0, cosm) << " "
-              << find_eps_given_gamma_PC(m_dp_arr[i], 1.0e-0, cosm) << " "
-              << find_eps_given_gammaCMB_PC(m_dp_arr[i], 1.0e+1, cosm) << " "
-              << find_eps_given_gamma_PC(m_dp_arr[i], 1.0e+1, cosm) << " "
-              << find_eps_given_gammaCMB_PC(m_dp_arr[i], 1.0e+2, cosm) << " "
-              << find_eps_given_gamma_PC(m_dp_arr[i], 1.0e+2, cosm) << " "
-              << find_eps_given_gammaCMB_PC(m_dp_arr[i], 5.0e+2, cosm) << " "
-              << find_eps_given_gamma_PC(m_dp_arr[i], 5.0e+2, cosm) << " "
+        ofile << m_X_arr[i] << " "
+              << find_eps_given_gammaCMB_PC(m_X_arr[i], 1.0e-8, cosm) << " "
+              << find_eps_given_gamma_PC(m_X_arr[i], 1.0e-8, cosm) << " "
+              << find_eps_given_gammaCMB_PC(m_X_arr[i], 1.0e-6, cosm) << " "
+              << find_eps_given_gamma_PC(m_X_arr[i], 1.0e-6, cosm) << " "
+              << find_eps_given_gammaCMB_PC(m_X_arr[i], 1.0e-4, cosm) << " "
+              << find_eps_given_gamma_PC(m_X_arr[i], 1.0e-4, cosm) << " "
+              << find_eps_given_gammaCMB_PC(m_X_arr[i], 1.0e-2, cosm) << " "
+              << find_eps_given_gamma_PC(m_X_arr[i], 1.0e-2, cosm) << " "
+              << find_eps_given_gammaCMB_PC(m_X_arr[i], 1.0e-0, cosm) << " "
+              << find_eps_given_gamma_PC(m_X_arr[i], 1.0e-0, cosm) << " "
+              << find_eps_given_gammaCMB_PC(m_X_arr[i], 1.0e+1, cosm) << " "
+              << find_eps_given_gamma_PC(m_X_arr[i], 1.0e+1, cosm) << " "
+              << find_eps_given_gammaCMB_PC(m_X_arr[i], 1.0e+2, cosm) << " "
+              << find_eps_given_gamma_PC(m_X_arr[i], 1.0e+2, cosm) << " "
+              << find_eps_given_gammaCMB_PC(m_X_arr[i], 5.0e+2, cosm) << " "
+              << find_eps_given_gamma_PC(m_X_arr[i], 5.0e+2, cosm) << " "
               << endl;
     }
     
@@ -654,15 +578,15 @@ void output_epsilon_for_const_gamma(string filename, Cosmos &cosm)
 double func_find_eps_DT_T(double *lneps, void *p)
 {
     Photon_Conversion_data_eps d=*((Photon_Conversion_data_eps *)p);
-    return d.val - Set_PC_values(d.m_dp, exp(*lneps), d.cosm).DT_TCMB;
+    return d.val - Set_PC_values(d.m_X, exp(*lneps), d.cosm).DT_TCMB;
 }
 
-double find_eps_given_DT_TCMB_PC(double m_dp, double DT_TCMB, Cosmos &cosm)
+double find_eps_given_DT_TCMB_PC(double m_X, double DT_TCMB, Cosmos &cosm)
 {
     std::ostringstream str;
     str << "find_eps_given_DT_TCMB_PC : DT_TCMB = " << DT_TCMB;
 
-    Photon_Conversion_data_eps d={m_dp, DT_TCMB, cosm};
+    Photon_Conversion_data_eps d={m_X, DT_TCMB, cosm};
     double a=log(1.0e-16), b=log(1.0e-2), acc=1.0e-8;
 
     str << " search range = " << exp(a) << " " << exp(b);
@@ -680,20 +604,20 @@ void output_epsilon_for_const_DT_TCMB(string filename, Cosmos &cosm)
     ofile.precision(8);
 
     int np_m=100;
-    vector<double> m_dp_arr;
-    init_xarr(1.0e-12, 1.0e-3, m_dp_arr, np_m, 1, 0);
+    vector<double> m_X_arr;
+    init_xarr(1.0e-12, 1.0e-3, m_X_arr, np_m, 1, 0);
 
     for(int i=0; i<np_m; i++)
     {
-        ofile << m_dp_arr[i] << " "
-              << find_eps_given_DT_TCMB_PC(m_dp_arr[i], 1.0e-8, cosm) << " "
-              << find_eps_given_DT_TCMB_PC(m_dp_arr[i], 1.0e-6, cosm) << " "
-              << find_eps_given_DT_TCMB_PC(m_dp_arr[i], 1.0e-4, cosm) << " "
-              << find_eps_given_DT_TCMB_PC(m_dp_arr[i], 1.0e-2, cosm) << " "
-              << find_eps_given_DT_TCMB_PC(m_dp_arr[i], 1.0e-1, cosm) << " "
-              << find_eps_given_DT_TCMB_PC(m_dp_arr[i], 5.0e-1, cosm) << " "
-              << find_eps_given_DT_TCMB_PC(m_dp_arr[i], 1.0e-0, cosm) << " "
-              << find_eps_given_DT_TCMB_PC(m_dp_arr[i], 5.0e+0, cosm) << " "
+        ofile << m_X_arr[i] << " "
+              << find_eps_given_DT_TCMB_PC(m_X_arr[i], 1.0e-8, cosm) << " "
+              << find_eps_given_DT_TCMB_PC(m_X_arr[i], 1.0e-6, cosm) << " "
+              << find_eps_given_DT_TCMB_PC(m_X_arr[i], 1.0e-4, cosm) << " "
+              << find_eps_given_DT_TCMB_PC(m_X_arr[i], 1.0e-2, cosm) << " "
+              << find_eps_given_DT_TCMB_PC(m_X_arr[i], 1.0e-1, cosm) << " "
+              << find_eps_given_DT_TCMB_PC(m_X_arr[i], 5.0e-1, cosm) << " "
+              << find_eps_given_DT_TCMB_PC(m_X_arr[i], 1.0e-0, cosm) << " "
+              << find_eps_given_DT_TCMB_PC(m_X_arr[i], 5.0e+0, cosm) << " "
               << endl;
     }
     
@@ -709,14 +633,14 @@ void output_epsilon_for_const_DT_TCMB(string filename, Cosmos &cosm)
 double func_find_eps_limit(double *lneps, void *p)
 {
     Photon_Conversion_data_eps d=*((Photon_Conversion_data_eps *)p);
-    //return d.val - PC_compute_Drho_rho_dis_xc(d.m_dp, exp(*lneps), d.cosm);
-    return d.val - PC_compute_Drho_rho_dis(d.m_dp, exp(*lneps), d.cosm);
+    //return d.val - PC_compute_Drho_rho_dis_xc(d.m_X, exp(*lneps), d.cosm);
+    return d.val - PC_compute_Drho_rho_dis(d.m_X, exp(*lneps), d.cosm);
 }
 
-double find_eps_limit(double m_dp, Cosmos &cosm,
+double find_eps_limit(double m_X, Cosmos &cosm,
                       Distortion_Constraints_Data &DC, string sel)
 {
-    double zcon=cosm.m_dp_to_zcon(m_dp);
+    double zcon=cosm.m_X_to_zcon(m_X);
     if(sel=="precomputed" && zcon > DC.Get_zmax()) return 1.0e-16;
     
     double Drho_rho_lim=1.0e-5;
@@ -724,14 +648,14 @@ double find_eps_limit(double m_dp, Cosmos &cosm,
     else if(sel=="Jbb") Drho_rho_lim=DC.Drho_rho_lim_vis(zcon, sel);
     else if(sel=="Jbb_refined") Drho_rho_lim=DC.Drho_rho_lim_vis(zcon, sel);
     
-    Photon_Conversion_data_eps d={m_dp, Drho_rho_lim, cosm};
+    Photon_Conversion_data_eps d={m_X, Drho_rho_lim, cosm};
     double a=log(1.0e-12), b=log(2.0e-4), acc=1.0e-8;
     double eps=exp(find_root_brent(func_find_eps_limit, &d, a, b, acc, "find_eps_limit"));
     
-    //cout << m_dp << " " << eps << " "
+    //cout << m_X << " " << eps << " "
     //      << Drho_rho_lim << " "
-    //      << PC_compute_Drho_rho_dis(m_dp, eps, cosm) << " "
-    //      << PC_compute_Drho_rho_dis_xc(m_dp, eps, cosm)
+    //      << PC_compute_Drho_rho_dis(m_X, eps, cosm) << " "
+    //      << PC_compute_Drho_rho_dis_xc(m_X, eps, cosm)
     //      << endl;
     
     return eps;
@@ -740,14 +664,14 @@ double find_eps_limit(double m_dp, Cosmos &cosm,
 //--------------------------------------------------------------------------------------------------
 // distortion constraints simple
 //--------------------------------------------------------------------------------------------------
-void output_limits_m_dp(string filename, Cosmos &cosm)
+void output_limits_m_X(string filename, Cosmos &cosm)
 {
     ofstream ofile(filename.c_str());
     ofile.precision(8);
 
     int np_m=1000;
-    vector<double> m_dp_arr;
-    init_xarr(1.0e-12, 3.0e-4, m_dp_arr, np_m, 1, 0);
+    vector<double> m_X_arr;
+    init_xarr(1.0e-12, 3.0e-4, m_X_arr, np_m, 1, 0);
 
     Distortion_Constraints_Data FIRAS_small("FIRAS_small.dat", 5.3e-5);
     Distortion_Constraints_Data FIRAS_exact("FIRAS_exact.dat", 6.0e-5);
@@ -756,16 +680,16 @@ void output_limits_m_dp(string filename, Cosmos &cosm)
 
     for(int i=0; i<np_m; i++)
     {
-        ofile << m_dp_arr[i] << " "
-              //<< find_eps_limit(m_dp_arr[i], cosm, FIRAS_small, "precomputed") << " "
-              //<< find_eps_limit(m_dp_arr[i], cosm, FIRAS_exact, "precomputed") << " "
-              << find_eps_limit(m_dp_arr[i], cosm, FIRAS_small, "Jbb") << " "
-              << find_eps_limit(m_dp_arr[i], cosm, FIRAS_small, "Jbb_refined") << " "
+        ofile << m_X_arr[i] << " "
+              //<< find_eps_limit(m_X_arr[i], cosm, FIRAS_small, "precomputed") << " "
+              //<< find_eps_limit(m_X_arr[i], cosm, FIRAS_exact, "precomputed") << " "
+              << find_eps_limit(m_X_arr[i], cosm, FIRAS_small, "Jbb") << " "
+              << find_eps_limit(m_X_arr[i], cosm, FIRAS_small, "Jbb_refined") << " "
               //
-              //<< find_eps_limit(m_dp_arr[i], cosm, PIXIE_small, "precomputed") << " "
-              //<< find_eps_limit(m_dp_arr[i], cosm, PIXIE_exact, "precomputed") << " "
-              << find_eps_limit(m_dp_arr[i], cosm, PIXIE_small, "Jbb") << " "
-              //<< find_eps_limit(m_dp_arr[i], cosm, PIXIE_small, "Jbb_refined") << " "
+              //<< find_eps_limit(m_X_arr[i], cosm, PIXIE_small, "precomputed") << " "
+              //<< find_eps_limit(m_X_arr[i], cosm, PIXIE_exact, "precomputed") << " "
+              << find_eps_limit(m_X_arr[i], cosm, PIXIE_small, "Jbb") << " "
+              //<< find_eps_limit(m_X_arr[i], cosm, PIXIE_small, "Jbb_refined") << " "
               << endl;
     }
     
@@ -784,17 +708,17 @@ void output_DT_TCMB_const_epsilon(string filename, Cosmos &cosm)
     ofile.precision(8);
 
     int np_m=100;
-    vector<double> m_dp_arr;
-    init_xarr(1.0e-12, 1.0e-3, m_dp_arr, np_m, 1, 0);
+    vector<double> m_X_arr;
+    init_xarr(1.0e-12, 1.0e-3, m_X_arr, np_m, 1, 0);
 
     for(int i=0; i<np_m; i++)
     {
-        ofile << m_dp_arr[i] << " "
-              << Set_PC_values(m_dp_arr[i], 1.0e-10, cosm).DT_TCMB << " "
-              << Set_PC_values(m_dp_arr[i], 1.0e-8, cosm).DT_TCMB << " "
-              << Set_PC_values(m_dp_arr[i], 1.0e-6, cosm).DT_TCMB << " "
-              << Set_PC_values(m_dp_arr[i], 1.0e-4, cosm).DT_TCMB << " "
-              << Set_PC_values(m_dp_arr[i], 1.0e-2, cosm).DT_TCMB << " "
+        ofile << m_X_arr[i] << " "
+              << Set_PC_values(m_X_arr[i], 1.0e-10, cosm).DT_TCMB << " "
+              << Set_PC_values(m_X_arr[i], 1.0e-8, cosm).DT_TCMB << " "
+              << Set_PC_values(m_X_arr[i], 1.0e-6, cosm).DT_TCMB << " "
+              << Set_PC_values(m_X_arr[i], 1.0e-4, cosm).DT_TCMB << " "
+              << Set_PC_values(m_X_arr[i], 1.0e-2, cosm).DT_TCMB << " "
               << endl;
     }
     
@@ -820,8 +744,8 @@ void Photon_Conversion_pars::output_Initial_condition(string filename, double nu
     init_xarr(numin, numax, nuarr, nnu, 1, 0);
     
     ofile << "# Initial condition for model with: " << endl;
-    ofile << "# m_dp = " << m_dp << endl;
-    ofile << "# epsilon = " << eps_dp << endl;
+    ofile << "# m_X = " << m_X << endl;
+    ofile << "# epsilon = " << eps_X << endl;
     ofile << "# zcon = " << zcon << endl;
     ofile << "# gammacon = " << P1 << endl;
     ofile << "# gammacon^* = " << P1_in << endl;
@@ -868,17 +792,17 @@ void Photon_Conversion_pars::output_Initial_condition(string filename, double nu
 //--------------------------------------------------------------------------------------------------
 // epsilon for given mass at which
 //--------------------------------------------------------------------------------------------------
-double find_eps_Fixed_TCMB_PC(double m_dp, double TCMB_keV, Cosmos &cosm)
+double find_eps_Fixed_TCMB_PC(double m_X, double TCMB_keV, Cosmos &cosm)
 {
     std::ostringstream str;
     str << "find_eps_Fixed_TCMB_PC : TCMB_keV = " << TCMB_keV << endl;
 
-    double zcon=cosm.m_dp_to_zcon(m_dp);
+    double zcon=cosm.m_X_to_zcon(m_X);
     double DT_TCMB=TCMB_keV*1.0e+3/cosm.Get_T_CMB_eV(zcon)-1.0;
     
     if(DT_TCMB<=0.0) return 0.0;
     
-    Photon_Conversion_data_eps d={m_dp, DT_TCMB, cosm};
+    Photon_Conversion_data_eps d={m_X, DT_TCMB, cosm};
     double a=log(1.0e-16), b=log(1.0e-2), acc=1.0e-8;
 
     str << " search range = " << exp(a) << " " << exp(b);
@@ -896,15 +820,15 @@ void output_epsilon_for_const_TCMB(string filename, Cosmos &cosm)
     ofile.precision(8);
 
     int np_m=1000;
-    vector<double> m_dp_arr;
-    init_xarr(1.0e-8, 1.0e-2, m_dp_arr, np_m, 1, 0);
+    vector<double> m_X_arr;
+    init_xarr(1.0e-8, 1.0e-2, m_X_arr, np_m, 1, 0);
 
     for(int i=0; i<np_m; i++)
     {
-        ofile << m_dp_arr[i] << " "
-              << find_eps_Fixed_TCMB_PC(m_dp_arr[i], 5.0, cosm) << " "
-              << find_eps_Fixed_TCMB_PC(m_dp_arr[i], 10.0, cosm) << " "
-              << find_eps_Fixed_TCMB_PC(m_dp_arr[i], 20.0, cosm) << " "
+        ofile << m_X_arr[i] << " "
+              << find_eps_Fixed_TCMB_PC(m_X_arr[i], 5.0, cosm) << " "
+              << find_eps_Fixed_TCMB_PC(m_X_arr[i], 10.0, cosm) << " "
+              << find_eps_Fixed_TCMB_PC(m_X_arr[i], 20.0, cosm) << " "
               << endl;
     }
     
@@ -913,5 +837,342 @@ void output_epsilon_for_const_TCMB(string filename, Cosmos &cosm)
     
     return;
 }
+
+//--------------------------------------------------------------------------------------------------
+// output critical photon energy where no conversion happens
+//--------------------------------------------------------------------------------------------------
+void output_x_gamma_crit(string filename, Cosmos &cosm)
+{
+    ofstream ofile(filename.c_str());
+    ofile.precision(8);
+
+    int nz=1000;
+    vector<double> zarr;
+    init_xarr(1.0e+0, 1.0e+5, zarr, nz, 1, 0);
+    double EL=13.6;
+    
+    for(int i=0; i<nz; i++)
+    {
+        double T_eV=cosm.Get_T_CMB_eV(zarr[i]);
+        
+        ofile << zarr[i] << " "
+              << cosm.x_gamma_crit_H(zarr[i]) << " " 
+              << cosm.x_gamma_crit(zarr[i]) << " "
+              << cosm.x_gamma_crit_res(zarr[i]) << " "
+              << EL/T_eV*(1.0-1.0/4.0) << " "
+              //<< EL/T_eV*(1.0-1.0/9.0) << " "
+              //<< EL/T_eV*(1.0-1.0/16.0) << " "
+              //<< EL/T_eV*(1.0-1.0/25.0) << " "
+              << 4.0*EL/T_eV*(1.0-1.0/4.0) << " "
+              << endl;
+    }
+    
+    ofile.close();
+    exit(1);
+    
+    return;
+}
+
+//--------------------------------------------------------------------------------------------------
+// output critical photon energy where no conversion happens
+//--------------------------------------------------------------------------------------------------
+void output_m_X(string filename, Cosmos &cosm)
+{
+    ofstream ofile(filename.c_str());
+    ofile.precision(8);
+
+    int nz=500000;
+    vector<double> zarr;
+    init_xarr(8.0e+2, 2.0e+3, zarr, nz, 1, 0);
+    //init_xarr(1.0e-2, 1.0e+3, zarr, nz, 1, 0);
+
+    for(int i=0; i<nz; i++)
+    {
+        double T_eV=cosm.Get_T_CMB_eV(zarr[i]);
+        
+        ofile << zarr[i] << " "
+              << cosm.m_gamma_eV(zarr[i]) << " "
+              << cosm.m_gamma_eV(zarr[i], 0.5*T_eV) << " "
+              << cosm.m_gamma_eV(zarr[i], 1.0*T_eV) << " "
+              << cosm.m_gamma_eV(zarr[i], 3.0*T_eV) << " "
+              << cosm.m_gamma_eV(zarr[i], 5.0*T_eV) << " "
+              << cosm.m_gamma_eV(zarr[i], 10.0*T_eV) << " "
+              << cosm.m_gamma_eV(zarr[i], 20.0*T_eV) << " "
+              << cosm.m_gamma_eV(zarr[i], 30.0*T_eV) << " "
+              << cosm.m_gamma_eV(zarr[i], 40.0*T_eV) << " "
+              << cosm.m_gamma_eV(zarr[i], 50.0*T_eV) << " "
+//              << cosm.m_gamma_eV(1.0e-1, zarr[i]*T_eV) << " "
+//              << cosm.m_gamma_eV(1.0e+0, zarr[i]*T_eV) << " "
+//              << cosm.m_gamma_eV(1.0e+1, zarr[i]*T_eV) << " "
+//              << cosm.m_gamma_eV(1.0e+2, zarr[i]*T_eV) << " "
+//              << cosm.m_gamma_eV(5.0e+2, zarr[i]*T_eV) << " "
+//              << cosm.m_gamma_eV(1.0e+3, zarr[i]*T_eV) << " "
+//              << cosm.m_gamma_eV(2.0e+3, zarr[i]*T_eV) << " "
+              << endl;
+    }
+    
+    ofile.close();
+    exit(1);
+    
+    return;
+}
+
+void output_m2_dp(string filename, Cosmos &cosm)
+{
+    ofstream ofile(filename.c_str());
+    ofile.precision(8);
+
+    int nz=50000;
+    vector<double> zarr;
+    init_xarr(1.0e+1, 2.0e+3, zarr, nz, 1, 0);
+
+    for(int i=0; i<nz; i++)
+    {
+        double T_eV=cosm.Get_T_CMB_eV(zarr[i]);
+        
+        double m2_low=cosm.m2_gamma_eV(zarr[i], 0.01*T_eV);
+        
+        ofile << zarr[i] << " "
+              << cosm.m2_gamma_eV(zarr[i], 0.5 *T_eV)/m2_low << " "
+              << cosm.m2_gamma_eV(zarr[i], 1.0 *T_eV)/m2_low << " "
+              << cosm.m2_gamma_eV(zarr[i], 3.0 *T_eV)/m2_low << " "
+              << cosm.m2_gamma_eV(zarr[i], 5.0 *T_eV)/m2_low << " "
+              << cosm.m2_gamma_eV(zarr[i], 10.0*T_eV)/m2_low << " "
+              << cosm.m2_gamma_eV(zarr[i], 20.0*T_eV)/m2_low << " "
+              << cosm.m2_gamma_eV(zarr[i], 30.0*T_eV)/m2_low << " "
+              << cosm.m2_gamma_eV(zarr[i], 40.0*T_eV)/m2_low << " "
+              << endl;
+    }
+    
+    ofile.close();
+    exit(1);
+    
+    return;
+}
+
+//==================================================================================================
+void output_zcon_x(string filename, Cosmos &cosm, double m_X)
+{
+    ofstream ofile(filename.c_str());
+    ofile.precision(8);
+
+    int nx=500;
+    vector<double> xarr;
+    init_xarr(1.0e-3, 1.0e+5, xarr, nx, 1, 0);
+
+    for(int i=0; i<nx; i++)
+    {
+        vector<double> zcons=cosm.m_X_to_zcon_x(m_X, xarr[i]);
+        
+//        for(int iz=0; iz<(int)zcons.size(); iz++)
+//            ofile << xarr[i] << " " << zcons[iz] << endl;
+
+        double gamma1=0.0;
+        for(int iz=0; iz<(int)zcons.size(); iz++)
+        {
+            double gamma_c=P1_dark_photon(zcons[iz], m_X, 1.0, xarr[i], cosm);
+            //cout << iz << " " << m_X << " " << zcons[iz] << " " << gamma_c << " " << xarr[i] << endl;
+            gamma1+=gamma_c;
+        }
+
+        ofile << xarr[i] << " " << gamma1 << endl;
+    }
+    
+    ofile.close();
+    
+    return;
+}
+
+//==================================================================================================
+void output_zcon_x(string lpath, Cosmos &cosm)
+{
+    output_zcon_x(lpath+"zcon_x_1e-7.dat", cosm, 1.0e-7);
+    output_zcon_x(lpath+"zcon_x_1e-8.dat", cosm, 1.0e-8);
+    output_zcon_x(lpath+"zcon_x_1e-9.dat", cosm, 1.0e-9);
+    output_zcon_x(lpath+"zcon_x_1e-10.dat", cosm, 1.0e-10);
+    output_zcon_x(lpath+"zcon_x_1e-11.dat", cosm, 1.0e-11);
+    output_zcon_x(lpath+"zcon_x_5e-12.dat", cosm, 5.0e-12);
+    output_zcon_x(lpath+"zcon_x_1e-12.dat", cosm, 1.0e-12);
+    output_zcon_x(lpath+"zcon_x_5e-13.dat", cosm, 5.0e-13);
+    output_zcon_x(lpath+"zcon_x_1e-13_re.dat", cosm, 1.0e-13);
+    output_zcon_x(lpath+"zcon_x_5e-14_re.dat", cosm, 5.0e-14);
+    //output_zcon_x(lpath+"zcon_x_3e-14_re.dat", cosm, 3.0e-14);
+    //output_zcon_x(lpath+"zcon_x_2e-14_re.dat", cosm, 2.0e-14);
+    exit(1);
+}
+    
+//==================================================================================================
+//
+// allows treatment of multiple conversions valid at late times when Drho/rho is always << 1
+// This treatment assumes that the change DT/T of the CMB blackbody spectrum is negligible.
+// This limits the treatment to cases z < 10^6
+//
+//==================================================================================================
+void Photon_Conversion_pars_multiple::set_params(vector<double> xa, Cosmos &cosm)
+{
+    if(eps_X==0.0 && m_X==0.0)
+        throw_error("Photon_Conversion_pars_multiple::set_params", "first set main inputs", 1);
+    
+    //save info on x grid
+    this->xa=xa;
+    this->nx=xa.size();
+    
+    // determine conversion redshifts
+    for(int ix=0; ix<nx; ix++)
+    {
+        vector<double> zcons=cosm.m_X_to_zcon_x(m_X, xa[ix]);
+        zcon.push_back(zcons);
+        
+        // save maximal conversion redshift
+        if(zcons.size()>0)
+        {
+            if(zcon_min>zcons[0]) zcon_min=zcons[0];
+            if(zcon_max<=zcons.back()) zcon_max=zcons.back();
+        }
+    }
+
+    // setup case
+    if(con_case=="dark-photon")
+    {
+        for(int ix=0; ix<nx; ix++)
+        {
+            vector<double> gamma_dum(zcon[ix].size());
+
+            for(int iz=0; iz<(int)zcon[ix].size(); iz++)
+                gamma_dum[iz]=P1_dark_photon(zcon[ix][iz], m_X, eps_X, xa[ix], cosm);
+            
+            gamma.push_back(gamma_dum);
+        }
+    }
+    else if(con_case=="axion")
+    {
+    }
+    else throw_error("Photon_Conversion_pars_multiple::set_params", "case unknown", 3);
+}
+
+//==================================================================================================
+double Photon_Conversion_pars_multiple::fz_single(double z, double zcon)
+{ return Gaussian(1.0+z, 1.0+zcon, (1.0+zcon)*sig); }
+
+double Photon_Conversion_pars_multiple::dtau_con_dz(int ix, double z)
+{
+    int ixg=(ix<0 ? 0 : fabs(ix)); // if ix<0 then use gamma_0/xa[ix]; otherwise use gamma[ix]/xa[ix]
+    ix=fabs(ix);
+    
+    double mlnP=0.0;
+
+    if(con_case=="dark-photon")
+    {
+        for(int iz=0; iz<(int)gamma[ixg].size(); iz++)
+            mlnP+=gamma[ixg][iz]/xa[ix]*fz_single(z, zcon[ixg][iz]);
+    }
+    if(con_case=="axion")
+    {
+        for(int iz=0; iz<(int)gamma[ixg].size(); iz++)
+            mlnP+=gamma[ixg][iz]*xa[ix]*fz_single(z, zcon[ixg][iz]);
+    }
+    
+    return mlnP; // differential death probability
+}
+
+double Photon_Conversion_pars_multiple::P_con(int ix)
+{
+    int ixg=(ix<0 ? 0 : fabs(ix)); // if ix<0 then use gamma_0/xa[ix]; otherwise use gamma[ix]/xa[ix]
+    ix=fabs(ix);
+    
+    double mlnP=0.0;
+
+    if(con_case=="dark-photon")
+        for(int iz=0; iz<(int)gamma[ixg].size(); iz++) mlnP+=gamma[ixg][iz]/xa[ix];
+
+    if(con_case=="axion")
+        for(int iz=0; iz<(int)gamma[ixg].size(); iz++) mlnP+=gamma[ixg][iz]*xa[ix];
+
+    return one_minus_exp_mx(mlnP); // full cummulative conversion (==death) probability
+}
+
+double Photon_Conversion_pars_multiple::P_sur(int ix){ return 1.0-P_con(ix); }
+
+//==================================================================================================
+// output P(x)
+//==================================================================================================
+void Photon_Conversion_pars_multiple::output_dtau_con_dz(double zmin, double zmax)
+{
+    ofstream ofile("./dtau_con_dz_output_multiple.dat");
+    ofile.precision(8);
+
+    vector<double> zarr;
+    int nz=max(100, log(zmax/zmin)/log(1.0+sig/4.0));
+    
+    init_xarr(zmin, zmax, zarr, nz, 1, 0);
+
+    for(int iz=0; iz<nz; iz++)
+    {
+        ofile << zarr[iz] << " ";
+        
+        for(int ix=0; ix<nx; ix++) ofile << dtau_con_dz(ix, zarr[iz]) << " ";
+        
+        ofile << endl;
+    }
+
+    ofile.close();
+    
+    return;
+}
+
+void Photon_Conversion_pars_multiple::output_Px()
+{
+    ofstream ofile("./Px_output_multiple.dat");
+    ofile.precision(8);
+
+    for(int ix=0; ix<nx; ix++)
+        ofile << xa[ix] << " " << P_con(ix) << " " << P_con(-ix) << endl;
+
+    ofile.close();
+    
+    return;
+}
+
+//==================================================================================================
+void add_photon_conversion(double z, const vars_PDE_def &V, vector<double> &Ci, vector<double> &Di)
+{
+    return;
+    
+    Photon_Conversion_pars_multiple PCpars_m=V.inputs.initial.PCpars_m;
+    //PCpars_m.show();
+    
+    if(PCpars_m.zcon.size()==0) return;
+    
+#ifdef OPENMP_ACTIVATED_DEFPDE
+#pragma omp parallel for default(shared)
+#endif
+    for(int k=0; k<V.nx; k++)
+    {
+        double AP=PCpars_m.dtau_con_dz(k, z);
+        Ci[k]+= - AP; // distortion term (important for large distortion case)
+        Di[k]+= - AP * V.Fx.n_plx[k];
+    }
+
+    return;
+}
+
+//==================================================================================================
+// There are no *matter* heating terms for photon conversion!
+//==================================================================================================
+double compute_photon_conversion_term_Drho_rho_g_dt_tot(double z, const vars_PDE_def &V)
+{ return 0.0; }
+
+//==================================================================================================
+// heating from outside of the domain [but excluding the heating at >10.2eV at z<zion]
+//==================================================================================================
+double compute_photon_conversion_term_Drho_rho_g_dt(double z, const vars_PDE_def &V)
+{ return 0.0; }
+
+//==================================================================================================
+// photons above 10.2 eV
+//==================================================================================================
+double compute_photon_conversion_term_Drho_rho_g_dz_high(double z, const vars_PDE_def &V)
+{ return 0.0; }
+
 //==================================================================================================
 //==================================================================================================

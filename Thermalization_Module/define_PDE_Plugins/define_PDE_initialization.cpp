@@ -61,7 +61,7 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
                                               double &Drho_rho,
                                               Cosmos &cosm,
                                               inputs_def_PDE &startup,
-                                              double xmin)
+                                              double xmin, vector<double> &xarr)
 {
     //==============================================================================================
     // general parameters
@@ -191,42 +191,62 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
     //----------------------------------------------------------------------------------------------
     if(heating_mode==10)
     {
-        double dt_dz_con=-cosm.dt_dz(inpI.PCpars.zcon);
-        double H_z_con_eV = cosm.H(inpI.PCpars.zcon)*const_hbar_GeV*1.0e+9; // converts into eV
-        double T_z_con_eV = cosm.Get_T_CMB_eV(inpI.PCpars.zcon);
-        double adiab_val  = abs( pow( cosm.dln_m_gamma_eV_2_dz(inpI.PCpars.zcon),-1) );
-        inpI.PCpars.set_params(dt_dz_con, H_z_con_eV, T_z_con_eV, adiab_val);
+        /*Photon_Conversion_pars_multiple PCpars_m;
+        PCpars_m.con_case="dark-photon";
+        PCpars_m.m_X=1.0e-13;
+        PCpars_m.eps_X=1.0e-5;
+        vector<double> xa; //={0.001, 0.01, 0.1, 1.0, 5.0, 10.0, 100.0};
+        init_xarr(1.0e-4, 1.0e+4, xa, 200, 1, 0);
+        PCpars_m.set_params(xa, cosm);
+        PCpars_m.output_dtau_con_dz(1.0, 1.0e+5);
+        PCpars_m.output_Px();
+        exit(1); */
 
-        // to ensure fine sampling around conversion point
-        if(inpI.PCpars.model=="delta")
+        if(inpI.PCpars.zcon>=inpI.PCpars_m.zcon_crit)
         {
-            inpI.z_h=inpI.PCpars.zcon;
-            startup.derived.t_h=cosm.t(inpI.z_h);
-            startup.derived.sig_h=inpI.PCpars.sig*inpI.z_h;
-            startup.derived.dz_h=startup.derived.sig_h;
-            startup.derived.sig_scale=1.0;
+            inpI.PCpars.set_params(inpI.PCpars.zcon, cosm);
+            if(inpI.PCpars.verbosity>=0) inpI.PCpars.show();
+
+            // maximal conversion redshift
+            inpI.zcon_max=inpI.zcon_min=inpI.PCpars.zcon;
+
+            // to get proper initial condition [cases are handled inside class]
+            Drho_rho=inpI.PCpars.Drho_rho/(1.0+inpI.PCpars.Drho_rho); // Drho/rho|in --> Drho/rho|CMB
+
+            // some checks
+            //cout << inpI.PCpars.DTin_TCMB() << " " << Drho_rho << " " << inpI.PCpars.Drho_rho << endl;
+            //cout << (1.0+inpI.PCpars.DTin_TCMB())*pow(1.0+inpI.PCpars.Drho_rho, 0.25) << endl;
+            //wait_f_r();
+
+            //inpI.PCpars.output_Drho_DN_int(1.0e-8, 10.0, 200);
+            //inpI.PCpars.output_Px(1.0e-8, 1.0e+2, 300);
+            //inpI.PCpars.output_Initial_condition(lpath+"PC_initial_conditions.dat", 1.0e-3, 1.0e+4, 300);
         }
-        
-        // to get proper initial condition [cases are handled inside class]
-        Drho_rho=inpI.PCpars.Drho_rho/(1.0+inpI.PCpars.Drho_rho); // Drho/rho|in --> Drho/rho|CMB
+        else
+        {
+            inpI.PCpars_m.set_params(xarr, cosm);
+            if(inpI.PCpars_m.verbosity>=0) inpI.PCpars_m.show();
+            
+            // maximal conversion redshift
+            inpI.zcon_max=inpI.PCpars_m.zcon_max;
+            inpI.zcon_min=inpI.PCpars_m.zcon_min;
 
-        if(inpI.PCpars.verbosity>=0) inpI.PCpars.show();
+            // assume initial temperature change is small (definitely ok for early times)
+            Drho_rho=0.0;
+        }
 
-        // some checks
-        //cout << inpI.PCpars.DTin_TCMB() << " " << Drho_rho << " " << inpI.PCpars.Drho_rho << endl;
-        //cout << (1.0+inpI.PCpars.DTin_TCMB())*pow(1.0+inpI.PCpars.Drho_rho, 0.25) << endl;
-        //wait_f_r();
-
-        // some outputs
+        // some general outputs
+        string lpath="./Dark-photon-Figures/";
         //output_PC_gamma_functions(1.0e-5, 1.0e+3, 200);
-        //inpI.PCpars.output_Drho_DN_int(1.0e-8, 10.0, 200);
-        //inpI.PCpars.output_Px(1.0e-8, 1.0e+2, 300);
-        //output_epsilon_for_const_Drho_rho("./eps_const_Drho_rho_BBN.dat", cosm);
-        //output_epsilon_for_const_gamma("./eps_const_gamma_star.dat", cosm);
-        //output_DT_TCMB_const_epsilon("./DT_TCMB_const_eps.dat", cosm);
-        //output_epsilon_for_const_TCMB("./eps_const_Tin.dat", cosm);
-        //output_limits_m_dp("./analytic_eps_limits-fudged.dat", cosm);
-        //inpI.PCpars.output_Initial_condition("./PC_initial_conditions.dat", 1.0e-3, 1.0e+4, 300);
+        //output_epsilon_for_const_Drho_rho(lpath+"eps_const_Drho_rho_BBN.dat", cosm);
+        //output_epsilon_for_const_gamma(lpath+"eps_const_gamma_star.dat", cosm);
+        //output_DT_TCMB_const_epsilon(lpath+"DT_TCMB_const_eps.dat", cosm);
+        //output_epsilon_for_const_TCMB(lpath+"eps_const_Tin.dat", cosm);
+        //output_limits_m_X(lpath+"analytic_eps_limits-fudged.dat", cosm);
+        //output_x_gamma_crit(lpath+"x_gamma_crit.dat", cosm);
+        //output_m_X(lpath+"m_X_zcon.dat", cosm);
+        //output_m2_dp(lpath+"m2_dp_zcon.dat", cosm);
+        //output_zcon_x(lpath, cosm);
     }
 
     //----------------------------------------------------------------------------------------------
@@ -346,7 +366,7 @@ void vars_PDE_def::initialize_distortion()
         cout << " Dn_max= " << DN_inj/pow(xinj, 2) * Gaussian(xinj, xinj, sig_inj) << endl;
     }
 
-    if(heating_mode==10 && inp.initial.PCpars.model=="initial") // photon conversion case
+    if(heating_mode==10) // photon conversion case
     {
         // This part used TN as a reference temperature.
         // remember Tg==TN is refernce and Tz == TCMB(z)
@@ -476,7 +496,7 @@ void vars_PDE_def::init(double zs, double ze,
     //==============================================================================================
     // update startup parameters according to settings and compute derived parameters
     //==============================================================================================
-    compute_derived_vars_and_update_settings(zs, ze, Drho_rho, cosm, startup, xmin);
+    compute_derived_vars_and_update_settings(zs, ze, Drho_rho, cosm, startup, xmin, DEF.x);
 
     // copy everything after changing settings
     DEF.inputs=startup;

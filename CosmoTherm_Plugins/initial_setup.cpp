@@ -102,15 +102,13 @@ void update_settings(Parameters_from_initfile &inp, Cosmos &cosm)
     //==============================================================================================
     if(dPDE.heating_mode==10)
     {
-        // Select parametrization using m_dp when zcon == 0
-        if(dPDE.PCpars.zcon==0.0)
-            inp.SPDE_pars.def_PDE_vars.PCpars.zcon=cosm.m_dp_to_zcon(dPDE.PCpars.m_dp);
+        // Select parametrization using m_X when zcon == 0
+        inp.SPDE_pars.def_PDE_vars.PCpars.zcon=cosm.m_X_to_zcon(dPDE.PCpars.m_X);
         
-        if(dPDE.PCpars.model=="initial")
-            inp.SPDE_pars.zs=dPDE.PCpars.zcon;
-
-        if(dPDE.PCpars.model=="delta")
-            inp.SPDE_pars.zs=dPDE.PCpars.zcon*1.2;
+        // if at high z use single conversion with initial condition
+        if(dPDE.PCpars.zcon>=dPDE.PCpars_m.zcon_crit) inp.SPDE_pars.zs=dPDE.PCpars.zcon;
+        // otherwise start before the critical redshift
+        else inp.SPDE_pars.zs=max(5.0e+4, dPDE.PCpars_m.zcon_crit*1.2);
     }
     
     return;
@@ -212,7 +210,7 @@ void show_settings(const Parameters_from_initfile &inp,
         
         else if(dPDE.heating_mode==9) dPDE.CSpars.show_input();
 
-        else if(dPDE.heating_mode==10) dPDE.PCpars.show_input();
+        else if(dPDE.heating_mode==10){ dPDE.PCpars.show_input(); dPDE.PCpars_m.show_input(); }
         
         if(dPDE.include_photon_injection_decay) dPDE.PIpars.show_input();
     }
@@ -790,33 +788,22 @@ void convert_entries(const struct file_content &pfc,
         //-----------------------------------------------------------------------------------------
         if(inp.SPDE_pars.def_PDE_vars.heating_mode==10)
         {
-            inp.SPDE_pars.def_PDE_vars.PCpars.verbosity=inp.verbosity;
-
-            parser_read(pfc, "photon-conversion: model", sval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.PCpars.model=sval;
+            inp.SPDE_pars.def_PDE_vars.PCpars.verbosity=inp.SPDE_pars.def_PDE_vars.PCpars_m.verbosity=inp.verbosity;
 
             parser_read(pfc, "photon-conversion: case", sval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.PCpars.con_case=sval;
+            if(found) inp.SPDE_pars.def_PDE_vars.PCpars.con_case=inp.SPDE_pars.def_PDE_vars.PCpars_m.con_case=sval;
 
-            parser_read(pfc, "photon-conversion: zcon", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.PCpars.zcon=dval;
+            parser_read(pfc, "photon-conversion: m_X", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.PCpars.m_X=inp.SPDE_pars.def_PDE_vars.PCpars_m.m_X=dval;
 
-            parser_read(pfc, "photon-conversion: Drho_rho", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.PCpars.Drho_rho=dval;
-            else
-            {
-                inp.SPDE_pars.def_PDE_vars.PCpars.Drho_rho=0.0;
-                inp.SPDE_pars.def_PDE_vars.PCpars.zcon=0.0;
+            parser_read(pfc, "photon-conversion: eps_X", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.PCpars.eps_X=inp.SPDE_pars.def_PDE_vars.PCpars_m.eps_X=dval;
 
-                parser_read(pfc, "photon-conversion: m_dp", dval, found, show_params);
-                if(found) inp.SPDE_pars.def_PDE_vars.PCpars.m_dp=dval;
-
-                parser_read(pfc, "photon-conversion: eps_dp", dval, found, show_params);
-                if(found) inp.SPDE_pars.def_PDE_vars.PCpars.eps_dp=dval;
-            }
+            parser_read(pfc, "photon-conversion: zcon_crit", dval, found, show_params);
+            if(found) inp.SPDE_pars.def_PDE_vars.PCpars_m.zcon_crit=dval;
 
             parser_read(pfc, "photon-conversion: shift G2", ival, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.PCpars.shift_G2=(bool)ival;
+            if(found) inp.SPDE_pars.def_PDE_vars.PCpars_m.shift_G2=(bool)ival;
         }
     }
 
