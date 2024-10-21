@@ -92,6 +92,7 @@ public:
             str << " photon conversion: case = " << con_case << endl;
             str << " photon conversion: m_X = " << m_X << endl;
             str << " photon conversion: eps_X = " << eps_X << endl;
+            str << " photon conversion: gamma_X = " << gamma_X << endl;
         }
     }
 
@@ -202,6 +203,7 @@ public:
             str << " photon conversion multiple: case = " << con_case << endl;
             str << " photon conversion multiple: m_X = " << m_X << endl;
             str << " photon conversion multiple: eps_X = " << eps_X << endl;
+            str << " photon conversion multiple: gamma_X = " << gamma_X << endl;
             str << " photon conversion multiple: zcon_crit = " << zcon_crit << endl;
             str << " photon conversion multiple: sig = " << sig << endl;
         }
