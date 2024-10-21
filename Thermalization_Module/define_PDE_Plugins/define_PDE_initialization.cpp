@@ -236,7 +236,7 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
         }
 
         // some general outputs
-        output_PC_gamma_functions(lpath, 1.0e-5, 1.0e+3, 200, inpI.PCpars.con_case);
+        //output_PC_gamma_functions(lpath, 1.0e-5, 1.0e+3, 500, inpI.PCpars.con_case);
         //output_epsilon_for_const_Drho_rho(lpath+"eps_const_Drho_rho_BBN.dat", cosm);
         //output_epsilon_for_const_gamma(lpath+"eps_const_gamma_star.dat", cosm);
         //output_DT_TCMB_const_epsilon(lpath+"DT_TCMB_const_eps.dat", cosm);
@@ -381,8 +381,7 @@ void vars_PDE_def::initialize_distortion()
         {
             double xg =x[i];       // xg  = hnu/kTg
             double xin=xg*Tg_Tin;  // xin = hnu/kTin
-            double x  =xg*Tg_TCMB; // x   = hnu/kTCMB
-            double P=one_minus_exp_mx(inp.initial.PCpars.P1/x);
+            double P=inputs.initial.PCpars.P_con(xin);
             double Dnpl=temperature_shift(xg, DT_Tin); // == nbb(xin)-nbb(xg)
             
             Dnx[i]=Dnpl - P*nbb_func(xin);

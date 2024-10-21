@@ -39,7 +39,7 @@ double P1_axion(double zcon, double m_X, double eps_X, Cosmos &cosm)
     double T_z_con_eV = cosm.Get_T_CMB_eV(zcon);
     double adiab_val  = fabs( pow( cosm.dln_m_gamma_eV_2_dz(zcon), -1) );
 
-    return PI*TWOPI*pow(eps_X/m_X, 2)*T_z_con_eV * adiab_val/( H_z_con_eV*(1.0+zcon) );
+    return PI*TWOPI*pow(eps_X*1.0e-14/m_X, 2)*T_z_con_eV * adiab_val/( H_z_con_eV*(1.0+zcon) );
 }
 
 double P1_axion(double zcon, double m_X, double eps_X, double x_val, Cosmos &cosm)
@@ -49,7 +49,7 @@ double P1_axion(double zcon, double m_X, double eps_X, double x_val, Cosmos &cos
     double omega_eV = x_val*T_z_con_eV;
     double adiab_val  = fabs( pow( cosm.dm2_gamma_eV_dz(zcon, omega_eV)/(m_X*m_X), -1) );
 
-    return PI*TWOPI*pow(eps_X/m_X, 2)*T_z_con_eV * adiab_val/( H_z_con_eV*(1.0+zcon) );
+    return PI*TWOPI*pow(eps_X*1.0e-14/m_X, 2)*T_z_con_eV * adiab_val/( H_z_con_eV*(1.0+zcon) );
 }
 
 //==================================================================================================
@@ -408,7 +408,7 @@ double DTin_TCMB_gamma_low(double gamma, string con_case)
 double DTin_TCMB_gamma_approx(double gamma, string con_case)
 {
     if(con_case=="dark-photon") return G21_Int_pl/G31_Int_pl/4.0*gamma/(1.0+0.3151*pow(gamma, 0.4426));
-    else if(con_case=="axion") return G41_Int_pl/G31_Int_pl/4.0*gamma;
+    else if(con_case=="axion") return G41_Int_pl/G31_Int_pl/4.0*gamma*(1.0+3.3891*pow(gamma, 2));
     
     return 0.0;
 }
@@ -448,7 +448,10 @@ void output_PC_gamma_functions(string path, double gamma_min, double gamma_max, 
               << 1.0-xpn_int_large(3, xarr[i], con_case) << " "
               // DT/T
               << DTin_TCMB_gamma(xarr[i], con_case) << " "
+              << DTin_TCMB_gamma_low(xarr[i], con_case) << " "
               << DTin_TCMB_gamma_approx(xarr[i], con_case) << " "
+              // distortion energy density
+              << xpDn_int_small(3, xarr[i], con_case)-4.0/3.0*xpDn_int_small(2, xarr[i], con_case) << " "
               << endl;
 
     ofile.close();
@@ -632,10 +635,13 @@ void Photon_Conversion_pars::output_Initial_condition(string path, double numin,
               << Io_x3 * nY_func(x) * 0.25 * (Drho_rho-4.0/3.0*DN_N) << " "
               << Io_x3 * nM_func(x) * 1.40 * (Drho_rho-4.0/3.0*DN_N) << " "
               // normalized spectra
-              << Io_x3 * 1.0/0.5421 * nD_func(x) << " "
-              << Io_x3 * 0.25 * nY_func(x) << " " 
+              << Io_x3 * 0.25 * nY_func(x) << " "
               << Io_x3 * 1.401* nM_func(x) << " "
+              << Io_x3 * 1.0/0.5421 * nD_func(x) << " "
+              << Io_x3 * 1.0/(-0.23066) * nA_func(x) << " "
+              //
               << Io_x3 * 1.0/0.5421 * (nbb_func(xin) * P_sur(xin)-nbb_func(x_N))/P1_in << " "
+              << Io_x3 * 1.0/(-0.23066) * (nbb_func(xin) * P_sur(xin)-nbb_func(x_N))/P1_in << " "
               << endl;
     }
     

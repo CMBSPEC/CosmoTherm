@@ -70,6 +70,7 @@ public:
 
     // distortion approximations
     double nD_func(double x){ return G11_Int_pl/3.0/G21_Int_pl*nG_func(x)-nbb_func(x)/x; }
+    double nA_func(double x){ return G31_Int_pl/3.0/G21_Int_pl*nG_func(x)-nbb_func(x)*x; }
 
     // output methods
     void output_Px(string path, double xmin, double xmax, int np=200);
