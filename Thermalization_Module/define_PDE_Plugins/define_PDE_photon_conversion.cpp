@@ -53,6 +53,16 @@ double P1_axion(double zcon, double m_X, double eps_X, double x_val, Cosmos &cos
 }
 
 //==================================================================================================
+double convert_gamma_to_eps(double gamma, double zcon, double m_X, Cosmos &cosm, string con_case)
+{
+    if(con_case=="dark-photon") return sqrt(gamma/P1_dark_photon(zcon, m_X, 1.0, cosm));
+    if(con_case=="axion") return sqrt(gamma/P1_axion(zcon, m_X, 1.0, cosm));
+    else throw_error("convert_gamma_to_eps", "case unknown", 3);
+
+    return 0.0;
+}
+
+//==================================================================================================
 void Photon_Conversion_pars::set_params(double zcon, Cosmos &cosm)
 {
     if(eps_X==0.0 && m_X==0.0)
@@ -655,11 +665,11 @@ void Photon_Conversion_pars::output_Initial_condition(string path, double numin,
 // function to search for solutions of fixed Drho_rho_in
 //
 //==================================================================================================
-Photon_Conversion_pars Set_PC_values(double m_X, double eps, Cosmos &cosm)
+Photon_Conversion_pars Set_PC_values(double m_X, double eps, Cosmos &cosm, string con_case)
 {
     Photon_Conversion_pars PCpars;
     
-    PCpars.con_case="dark-photon";
+    PCpars.con_case=con_case;
     PCpars.zcon=cosm.m_X_to_zcon(m_X);
     PCpars.m_X=m_X;
     PCpars.eps_X=eps;
@@ -668,13 +678,13 @@ Photon_Conversion_pars Set_PC_values(double m_X, double eps, Cosmos &cosm)
     return PCpars;
 }
 
-double PC_compute_Drho_rho(double m_X, double eps, Cosmos &cosm)
-{ return Set_PC_values(m_X, eps, cosm).Drho_rho; }
+double PC_compute_Drho_rho(double m_X, double eps, Cosmos &cosm, string con_case)
+{ return Set_PC_values(m_X, eps, cosm, con_case).Drho_rho; }
 
 // effective energy release
-double PC_compute_Drho_rho_dis(double m_X, double eps, Cosmos &cosm)
+double PC_compute_Drho_rho_dis(double m_X, double eps, Cosmos &cosm, string con_case)
 {
-    Photon_Conversion_pars PC=Set_PC_values(m_X, eps, cosm);
+    Photon_Conversion_pars PC=Set_PC_values(m_X, eps, cosm, con_case);
     
     return PC.Drho_rho-4.0/3.0*PC.DN_N;
 }
@@ -706,12 +716,12 @@ double Drho_rho_dis_int(double gamma_xin, double xc=0.0)
 }
 
 // effective energy release with absorption probability included
-double PC_compute_Drho_rho_dis_xc(double m_X, double eps, Cosmos &cosm)
+double PC_compute_Drho_rho_dis_xc(double m_X, double eps, Cosmos &cosm, string con_case)
 {
-    Photon_Conversion_pars PC=Set_PC_values(m_X, eps, cosm);
+    Photon_Conversion_pars PC=Set_PC_values(m_X, eps, cosm, con_case);
     
     double xc=PC.xc_func(PC.zcon);
-    double gamma_star=PC.P1/(1.0+PC.DT_TCMB);
+    double gamma_star=PC.P1_in;
 
     return Drho_rho_dis_int(gamma_star, xc);
 }
@@ -719,28 +729,31 @@ double PC_compute_Drho_rho_dis_xc(double m_X, double eps, Cosmos &cosm)
 //==================================================================================================
 // find epsilon given Drho_rho
 //==================================================================================================
-struct Photon_Conversion_data_eps{ double m_X; double val; Cosmos &cosm; };
+struct Photon_Conversion_data_eps{ double m_X; double val; Cosmos &cosm; string con_case; };
 
 double func_find_eps(double *lneps, void *p)
 {
     Photon_Conversion_data_eps d=*((Photon_Conversion_data_eps *)p);
-    return d.val - PC_compute_Drho_rho(d.m_X, exp(*lneps), d.cosm);
-    //return d.val - PC_compute_Drho_rho_dis(d.m_X, exp(*lneps), d.cosm);
+    return d.val - PC_compute_Drho_rho(d.m_X, exp(*lneps), d.cosm, d.con_case);
+    //return d.val - PC_compute_Drho_rho_dis(d.m_X, exp(*lneps), d.cosm, d.con_case);
 }
 
-double find_eps_given_PC(double m_X, double Drh0_rho_v, Cosmos &cosm)
+double find_eps_given_PC(double m_X, double Drh0_rho_v, Cosmos &cosm, string con_case)
 {
-    Photon_Conversion_data_eps d={m_X, Drh0_rho_v, cosm};
-    double a=log(1.0e-12), b=log(1.0e-3), acc=1.0e-8;
+    Photon_Conversion_data_eps d={m_X, Drh0_rho_v, cosm, con_case};
+    
+    double eps_estimate=convert_gamma_to_eps(-Drh0_rho_v, cosm.m_X_to_zcon(m_X), m_X, cosm, con_case);
+    
+    double a=log(1.0e-6*eps_estimate), b=log(eps_estimate*1.0e+3), acc=1.0e-8;
     return exp(find_root_brent(func_find_eps, &d, a, b, acc, "find_eps_given_PC"));
 }
 
 //--------------------------------------------------------------------------------------------------
 // temperature based on energy density constraint
 //--------------------------------------------------------------------------------------------------
-void output_epsilon_for_const_Drho_rho(string filename, Cosmos &cosm)
+void output_epsilon_for_const_Drho_rho(string path, Cosmos &cosm, string con_case)
 {
-    ofstream ofile(filename.c_str());
+    ofstream ofile((path+"eps_const_Drho_rho_BBN_"+con_case+".dat").c_str());
     ofile.precision(8);
 
     int np_m=500;
@@ -750,19 +763,19 @@ void output_epsilon_for_const_Drho_rho(string filename, Cosmos &cosm)
     for(int i=0; i<np_m; i++)
     {
         ofile << m_X_arr[i] << " "
-              //<< find_eps_given_PC(m_X_arr[i], -1.0e-8, cosm) << " "
-              //<< find_eps_given_PC(m_X_arr[i], -1.0e-7, cosm) << " "
-              //<< find_eps_given_PC(m_X_arr[i], -1.0e-6, cosm) << " "
-              //<< find_eps_given_PC(m_X_arr[i], -1.0e-5, cosm) << " "
-              //<< find_eps_given_PC(m_X_arr[i], -1.0e-4, cosm) << " "
-              //<< find_eps_given_PC(m_X_arr[i], -1.0e-3, cosm) << " "
-              //<< find_eps_given_PC(m_X_arr[i], 1.0e-2, cosm) << " "
-              << find_eps_given_PC(m_X_arr[i], -1.0e-1, cosm) << " "
-              //<< find_eps_given_PC(m_X_arr[i], -2.0e-1, cosm) << " "
-              //<< find_eps_given_PC(m_X_arr[i], 3.3e-1, cosm) << " "
-              //<< find_eps_given_PC(m_X_arr[i], -4.0e-1, cosm) << " "
-              //<< find_eps_given_PC(m_X_arr[i], -5.0e-1, cosm) << " "
-              //<< find_eps_given_PC(m_X_arr[i], -6.0e-1, cosm) << " "
+              //<< find_eps_given_PC(m_X_arr[i], -1.0e-8, cosm, con_case) << " "
+              //<< find_eps_given_PC(m_X_arr[i], -1.0e-7, cosm, con_case) << " "
+              //<< find_eps_given_PC(m_X_arr[i], -1.0e-6, cosm, con_case) << " "
+              //<< find_eps_given_PC(m_X_arr[i], -1.0e-5, cosm, con_case) << " "
+              //<< find_eps_given_PC(m_X_arr[i], -1.0e-4, cosm, con_case) << " "
+              //<< find_eps_given_PC(m_X_arr[i], -1.0e-3, cosm, con_case) << " "
+              << find_eps_given_PC(m_X_arr[i], -1.0e-2, cosm, con_case) << " "
+              //<< find_eps_given_PC(m_X_arr[i], -1.0e-1, cosm, con_case) << " "
+              //<< find_eps_given_PC(m_X_arr[i], -2.0e-1, cosm, con_case) << " "
+              //<< find_eps_given_PC(m_X_arr[i], 3.3e-1, cosm, con_case) << " "
+              //<< find_eps_given_PC(m_X_arr[i], -4.0e-1, cosm, con_case) << " "
+              //<< find_eps_given_PC(m_X_arr[i], -5.0e-1, cosm, con_case) << " "
+              //<< find_eps_given_PC(m_X_arr[i], -6.0e-1, cosm, con_case) << " "
               << endl;
     }
     
@@ -775,9 +788,12 @@ void output_epsilon_for_const_Drho_rho(string filename, Cosmos &cosm)
 //==================================================================================================
 // find epsilon given gamma value
 //==================================================================================================
-double find_eps_given_gammaCMB_PC(double m_X, double gamma, Cosmos &cosm)
+double find_eps_given_gammaCMB_PC(double m_X, double gamma, Cosmos &cosm, string con_case)
 {
-    Photon_Conversion_pars PCpars;
+    double zcon=cosm.m_X_to_zcon(m_X);
+    return convert_gamma_to_eps(gamma, zcon, m_X, cosm, con_case);
+
+/*    Photon_Conversion_pars PCpars;
     
     PCpars.con_case="dark-photon";
     PCpars.zcon=cosm.m_X_to_zcon(m_X);
@@ -788,21 +804,22 @@ double find_eps_given_gammaCMB_PC(double m_X, double gamma, Cosmos &cosm)
     
     // epsilon value at fixed gamma and xCMB=1
     return 1.0/sqrt(gamma_eps2);
+*/
 }
 
 double func_find_eps_gamma(double *lneps, void *p)
 {
     Photon_Conversion_data_eps d=*((Photon_Conversion_data_eps *)p);
-    return d.val - Set_PC_values(d.m_X, exp(*lneps), d.cosm).P1_in;
+    return d.val - Set_PC_values(d.m_X, exp(*lneps), d.cosm, d.con_case).P1_in;
 }
 
-double find_eps_given_gamma_PC(double m_X, double gamma, Cosmos &cosm)
+double find_eps_given_gamma_PC(double m_X, double gamma, Cosmos &cosm, string con_case)
 {
     std::ostringstream str;
     str << "find_eps_given_gamma_PC : gamma = " << gamma;
 
-    Photon_Conversion_data_eps d={m_X, gamma, cosm};
-    double eps_CMB=find_eps_given_gammaCMB_PC(m_X, gamma, cosm);
+    Photon_Conversion_data_eps d={m_X, gamma, cosm, con_case};
+    double eps_CMB=find_eps_given_gammaCMB_PC(m_X, gamma, cosm, con_case);
     double a=log(1.0e-16), b=log(eps_CMB*10.0), acc=1.0e-8;
 
     str << " search range = " << exp(a) << " " << exp(b);
@@ -814,9 +831,9 @@ double find_eps_given_gamma_PC(double m_X, double gamma, Cosmos &cosm)
 //--------------------------------------------------------------------------------------------------
 // output gamma values (i.e., Pin)
 //--------------------------------------------------------------------------------------------------
-void output_epsilon_for_const_gamma(string filename, Cosmos &cosm)
+void output_epsilon_for_const_gamma(string path, Cosmos &cosm, string con_case)
 {
-    ofstream ofile(filename.c_str());
+    ofstream ofile((path+"eps_const_gamma_star_"+con_case+".dat").c_str());
     ofile.precision(8);
 
     int np_m=100;
@@ -826,22 +843,22 @@ void output_epsilon_for_const_gamma(string filename, Cosmos &cosm)
     for(int i=0; i<np_m; i++)
     {
         ofile << m_X_arr[i] << " "
-              << find_eps_given_gammaCMB_PC(m_X_arr[i], 1.0e-8, cosm) << " "
-              << find_eps_given_gamma_PC(m_X_arr[i], 1.0e-8, cosm) << " "
-              << find_eps_given_gammaCMB_PC(m_X_arr[i], 1.0e-6, cosm) << " "
-              << find_eps_given_gamma_PC(m_X_arr[i], 1.0e-6, cosm) << " "
-              << find_eps_given_gammaCMB_PC(m_X_arr[i], 1.0e-4, cosm) << " "
-              << find_eps_given_gamma_PC(m_X_arr[i], 1.0e-4, cosm) << " "
-              << find_eps_given_gammaCMB_PC(m_X_arr[i], 1.0e-2, cosm) << " "
-              << find_eps_given_gamma_PC(m_X_arr[i], 1.0e-2, cosm) << " "
-              << find_eps_given_gammaCMB_PC(m_X_arr[i], 1.0e-0, cosm) << " "
-              << find_eps_given_gamma_PC(m_X_arr[i], 1.0e-0, cosm) << " "
-              << find_eps_given_gammaCMB_PC(m_X_arr[i], 1.0e+1, cosm) << " "
-              << find_eps_given_gamma_PC(m_X_arr[i], 1.0e+1, cosm) << " "
-              << find_eps_given_gammaCMB_PC(m_X_arr[i], 1.0e+2, cosm) << " "
-              << find_eps_given_gamma_PC(m_X_arr[i], 1.0e+2, cosm) << " "
-              << find_eps_given_gammaCMB_PC(m_X_arr[i], 5.0e+2, cosm) << " "
-              << find_eps_given_gamma_PC(m_X_arr[i], 5.0e+2, cosm) << " "
+              << find_eps_given_gammaCMB_PC(m_X_arr[i], 1.0e-8, cosm, con_case) << " "
+              << find_eps_given_gamma_PC(m_X_arr[i], 1.0e-8, cosm, con_case) << " "
+              << find_eps_given_gammaCMB_PC(m_X_arr[i], 1.0e-6, cosm, con_case) << " "
+              << find_eps_given_gamma_PC(m_X_arr[i], 1.0e-6, cosm, con_case) << " "
+              << find_eps_given_gammaCMB_PC(m_X_arr[i], 1.0e-4, cosm, con_case) << " "
+              << find_eps_given_gamma_PC(m_X_arr[i], 1.0e-4, cosm, con_case) << " "
+              << find_eps_given_gammaCMB_PC(m_X_arr[i], 1.0e-2, cosm, con_case) << " "
+              << find_eps_given_gamma_PC(m_X_arr[i], 1.0e-2, cosm, con_case) << " "
+              << find_eps_given_gammaCMB_PC(m_X_arr[i], 1.0e-0, cosm, con_case) << " "
+              << find_eps_given_gamma_PC(m_X_arr[i], 1.0e-0, cosm, con_case) << " "
+              << find_eps_given_gammaCMB_PC(m_X_arr[i], 1.0e+1, cosm, con_case) << " "
+              << find_eps_given_gamma_PC(m_X_arr[i], 1.0e+1, cosm, con_case) << " "
+              << find_eps_given_gammaCMB_PC(m_X_arr[i], 1.0e+2, cosm, con_case) << " "
+              << find_eps_given_gamma_PC(m_X_arr[i], 1.0e+2, cosm, con_case) << " "
+              << find_eps_given_gammaCMB_PC(m_X_arr[i], 5.0e+2, cosm, con_case) << " "
+              << find_eps_given_gamma_PC(m_X_arr[i], 5.0e+2, cosm, con_case) << " "
               << endl;
     }
     
@@ -857,15 +874,15 @@ void output_epsilon_for_const_gamma(string filename, Cosmos &cosm)
 double func_find_eps_DT_T(double *lneps, void *p)
 {
     Photon_Conversion_data_eps d=*((Photon_Conversion_data_eps *)p);
-    return d.val - Set_PC_values(d.m_X, exp(*lneps), d.cosm).DT_TCMB;
+    return d.val - Set_PC_values(d.m_X, exp(*lneps), d.cosm, d.con_case).DT_TCMB;
 }
 
-double find_eps_given_DT_TCMB_PC(double m_X, double DT_TCMB, Cosmos &cosm)
+double find_eps_given_DT_TCMB_PC(double m_X, double DT_TCMB, Cosmos &cosm, string con_case)
 {
     std::ostringstream str;
     str << "find_eps_given_DT_TCMB_PC : DT_TCMB = " << DT_TCMB;
 
-    Photon_Conversion_data_eps d={m_X, DT_TCMB, cosm};
+    Photon_Conversion_data_eps d={m_X, DT_TCMB, cosm, con_case};
     double a=log(1.0e-16), b=log(1.0e-2), acc=1.0e-8;
 
     str << " search range = " << exp(a) << " " << exp(b);
@@ -877,9 +894,9 @@ double find_eps_given_DT_TCMB_PC(double m_X, double DT_TCMB, Cosmos &cosm)
 //--------------------------------------------------------------------------------------------------
 // output epsilon values for given DT_T
 //--------------------------------------------------------------------------------------------------
-void output_epsilon_for_const_DT_TCMB(string filename, Cosmos &cosm)
+void output_epsilon_for_const_DT_TCMB(string path, Cosmos &cosm, string con_case)
 {
-    ofstream ofile(filename.c_str());
+    ofstream ofile((path+"eps_const_DT_TCMB_"+con_case+".dat").c_str());
     ofile.precision(8);
 
     int np_m=100;
@@ -889,14 +906,14 @@ void output_epsilon_for_const_DT_TCMB(string filename, Cosmos &cosm)
     for(int i=0; i<np_m; i++)
     {
         ofile << m_X_arr[i] << " "
-              << find_eps_given_DT_TCMB_PC(m_X_arr[i], 1.0e-8, cosm) << " "
-              << find_eps_given_DT_TCMB_PC(m_X_arr[i], 1.0e-6, cosm) << " "
-              << find_eps_given_DT_TCMB_PC(m_X_arr[i], 1.0e-4, cosm) << " "
-              << find_eps_given_DT_TCMB_PC(m_X_arr[i], 1.0e-2, cosm) << " "
-              << find_eps_given_DT_TCMB_PC(m_X_arr[i], 1.0e-1, cosm) << " "
-              << find_eps_given_DT_TCMB_PC(m_X_arr[i], 5.0e-1, cosm) << " "
-              << find_eps_given_DT_TCMB_PC(m_X_arr[i], 1.0e-0, cosm) << " "
-              << find_eps_given_DT_TCMB_PC(m_X_arr[i], 5.0e+0, cosm) << " "
+              << find_eps_given_DT_TCMB_PC(m_X_arr[i], 1.0e-8, cosm, con_case) << " "
+              << find_eps_given_DT_TCMB_PC(m_X_arr[i], 1.0e-6, cosm, con_case) << " "
+              << find_eps_given_DT_TCMB_PC(m_X_arr[i], 1.0e-4, cosm, con_case) << " "
+              << find_eps_given_DT_TCMB_PC(m_X_arr[i], 1.0e-2, cosm, con_case) << " "
+              << find_eps_given_DT_TCMB_PC(m_X_arr[i], 1.0e-1, cosm, con_case) << " "
+              << find_eps_given_DT_TCMB_PC(m_X_arr[i], 5.0e-1, cosm, con_case) << " "
+              << find_eps_given_DT_TCMB_PC(m_X_arr[i], 1.0e-0, cosm, con_case) << " "
+              << find_eps_given_DT_TCMB_PC(m_X_arr[i], 5.0e+0, cosm, con_case) << " "
               << endl;
     }
     
@@ -912,11 +929,11 @@ void output_epsilon_for_const_DT_TCMB(string filename, Cosmos &cosm)
 double func_find_eps_limit(double *lneps, void *p)
 {
     Photon_Conversion_data_eps d=*((Photon_Conversion_data_eps *)p);
-    //return d.val - PC_compute_Drho_rho_dis_xc(d.m_X, exp(*lneps), d.cosm);
-    return d.val - PC_compute_Drho_rho_dis(d.m_X, exp(*lneps), d.cosm);
+    //return d.val - fabs(PC_compute_Drho_rho_dis_xc(d.m_X, exp(*lneps), d.cosm));
+    return d.val - fabs(PC_compute_Drho_rho_dis(d.m_X, exp(*lneps), d.cosm, d.con_case));
 }
 
-double find_eps_limit(double m_X, Cosmos &cosm,
+double find_eps_limit(double m_X, Cosmos &cosm, string con_case,
                       Distortion_Constraints_Data &DC, string sel)
 {
     double zcon=cosm.m_X_to_zcon(m_X);
@@ -927,13 +944,16 @@ double find_eps_limit(double m_X, Cosmos &cosm,
     else if(sel=="Jbb") Drho_rho_lim=DC.Drho_rho_lim_vis(zcon, sel);
     else if(sel=="Jbb_refined") Drho_rho_lim=DC.Drho_rho_lim_vis(zcon, sel);
     
-    Photon_Conversion_data_eps d={m_X, Drho_rho_lim, cosm};
-    double a=log(1.0e-12), b=log(2.0e-4), acc=1.0e-8;
+    Photon_Conversion_data_eps d={m_X, Drho_rho_lim, cosm, con_case};
+    
+    double eps_estimate=convert_gamma_to_eps(Drho_rho_lim, cosm.m_X_to_zcon(m_X), m_X, cosm, con_case);
+    
+    double a=log(1.0e-6*eps_estimate), b=log(eps_estimate*1.0e+3), acc=1.0e-8;
     double eps=exp(find_root_brent(func_find_eps_limit, &d, a, b, acc, "find_eps_limit"));
     
     //cout << m_X << " " << eps << " "
     //      << Drho_rho_lim << " "
-    //      << PC_compute_Drho_rho_dis(m_X, eps, cosm) << " "
+    //      << PC_compute_Drho_rho_dis(m_X, eps, cosm, con_case) << " "
     //      << PC_compute_Drho_rho_dis_xc(m_X, eps, cosm)
     //      << endl;
     
@@ -943,9 +963,9 @@ double find_eps_limit(double m_X, Cosmos &cosm,
 //--------------------------------------------------------------------------------------------------
 // distortion constraints simple
 //--------------------------------------------------------------------------------------------------
-void output_limits_m_X(string filename, Cosmos &cosm)
+void output_limits_m_X(string path, Cosmos &cosm, string con_case)
 {
-    ofstream ofile(filename.c_str());
+    ofstream ofile((path+"analytic_eps_limits-fudged_"+con_case+".dat").c_str());
     ofile.precision(8);
 
     int np_m=1000;
@@ -960,15 +980,15 @@ void output_limits_m_X(string filename, Cosmos &cosm)
     for(int i=0; i<np_m; i++)
     {
         ofile << m_X_arr[i] << " "
-              //<< find_eps_limit(m_X_arr[i], cosm, FIRAS_small, "precomputed") << " "
-              //<< find_eps_limit(m_X_arr[i], cosm, FIRAS_exact, "precomputed") << " "
-              << find_eps_limit(m_X_arr[i], cosm, FIRAS_small, "Jbb") << " "
-              << find_eps_limit(m_X_arr[i], cosm, FIRAS_small, "Jbb_refined") << " "
+              //<< find_eps_limit(m_X_arr[i], cosm, con_case, FIRAS_small, "precomputed") << " "
+              //<< find_eps_limit(m_X_arr[i], cosm, con_case, FIRAS_exact, "precomputed") << " "
+              << find_eps_limit(m_X_arr[i], cosm, con_case, FIRAS_small, "Jbb") << " "
+              << find_eps_limit(m_X_arr[i], cosm, con_case, FIRAS_small, "Jbb_refined") << " "
               //
-              //<< find_eps_limit(m_X_arr[i], cosm, PIXIE_small, "precomputed") << " "
-              //<< find_eps_limit(m_X_arr[i], cosm, PIXIE_exact, "precomputed") << " "
-              << find_eps_limit(m_X_arr[i], cosm, PIXIE_small, "Jbb") << " "
-              //<< find_eps_limit(m_X_arr[i], cosm, PIXIE_small, "Jbb_refined") << " "
+              //<< find_eps_limit(m_X_arr[i], cosm, con_case, PIXIE_small, "precomputed") << " "
+              //<< find_eps_limit(m_X_arr[i], cosm, con_case, PIXIE_exact, "precomputed") << " "
+              << find_eps_limit(m_X_arr[i], cosm, con_case, PIXIE_small, "Jbb") << " "
+              //<< find_eps_limit(m_X_arr[i], cosm, con_case, PIXIE_small, "Jbb_refined") << " "
               << endl;
     }
     
@@ -981,9 +1001,9 @@ void output_limits_m_X(string filename, Cosmos &cosm)
 //--------------------------------------------------------------------------------------------------
 // output DT_T for const epsilon
 //--------------------------------------------------------------------------------------------------
-void output_DT_TCMB_const_epsilon(string filename, Cosmos &cosm)
+void output_DT_TCMB_const_epsilon(string path, Cosmos &cosm, string con_case)
 {
-    ofstream ofile(filename.c_str());
+    ofstream ofile((path+"DT_TCMB_const_eps_"+con_case+".dat").c_str());
     ofile.precision(8);
 
     int np_m=100;
@@ -993,11 +1013,11 @@ void output_DT_TCMB_const_epsilon(string filename, Cosmos &cosm)
     for(int i=0; i<np_m; i++)
     {
         ofile << m_X_arr[i] << " "
-              << Set_PC_values(m_X_arr[i], 1.0e-10, cosm).DT_TCMB << " "
-              << Set_PC_values(m_X_arr[i], 1.0e-8, cosm).DT_TCMB << " "
-              << Set_PC_values(m_X_arr[i], 1.0e-6, cosm).DT_TCMB << " "
-              << Set_PC_values(m_X_arr[i], 1.0e-4, cosm).DT_TCMB << " "
-              << Set_PC_values(m_X_arr[i], 1.0e-2, cosm).DT_TCMB << " "
+              << Set_PC_values(m_X_arr[i], 1.0e-10, cosm, con_case).DT_TCMB << " "
+              << Set_PC_values(m_X_arr[i], 1.0e-8, cosm, con_case).DT_TCMB << " "
+              << Set_PC_values(m_X_arr[i], 1.0e-6, cosm, con_case).DT_TCMB << " "
+              << Set_PC_values(m_X_arr[i], 1.0e-4, cosm, con_case).DT_TCMB << " "
+              << Set_PC_values(m_X_arr[i], 1.0e-2, cosm, con_case).DT_TCMB << " "
               << endl;
     }
     
@@ -1010,7 +1030,7 @@ void output_DT_TCMB_const_epsilon(string filename, Cosmos &cosm)
 //--------------------------------------------------------------------------------------------------
 // epsilon for given mass at which
 //--------------------------------------------------------------------------------------------------
-double find_eps_Fixed_TCMB_PC(double m_X, double TCMB_keV, Cosmos &cosm)
+double find_eps_Fixed_TCMB_PC(double m_X, double TCMB_keV, Cosmos &cosm, string con_case)
 {
     std::ostringstream str;
     str << "find_eps_Fixed_TCMB_PC : TCMB_keV = " << TCMB_keV << endl;
@@ -1020,7 +1040,7 @@ double find_eps_Fixed_TCMB_PC(double m_X, double TCMB_keV, Cosmos &cosm)
     
     if(DT_TCMB<=0.0) return 0.0;
     
-    Photon_Conversion_data_eps d={m_X, DT_TCMB, cosm};
+    Photon_Conversion_data_eps d={m_X, DT_TCMB, cosm, con_case};
     double a=log(1.0e-16), b=log(1.0e-2), acc=1.0e-8;
 
     str << " search range = " << exp(a) << " " << exp(b);
@@ -1032,9 +1052,9 @@ double find_eps_Fixed_TCMB_PC(double m_X, double TCMB_keV, Cosmos &cosm)
 //--------------------------------------------------------------------------------------------------
 // output epsilon values for given DT_T
 //--------------------------------------------------------------------------------------------------
-void output_epsilon_for_const_TCMB(string filename, Cosmos &cosm)
+void output_epsilon_for_const_TCMB(string path, Cosmos &cosm, string con_case)
 {
-    ofstream ofile(filename.c_str());
+    ofstream ofile((path+"eps_const_Tin_"+con_case+".dat").c_str());
     ofile.precision(8);
 
     int np_m=1000;
@@ -1044,9 +1064,9 @@ void output_epsilon_for_const_TCMB(string filename, Cosmos &cosm)
     for(int i=0; i<np_m; i++)
     {
         ofile << m_X_arr[i] << " "
-              << find_eps_Fixed_TCMB_PC(m_X_arr[i], 5.0, cosm) << " "
-              << find_eps_Fixed_TCMB_PC(m_X_arr[i], 10.0, cosm) << " "
-              << find_eps_Fixed_TCMB_PC(m_X_arr[i], 20.0, cosm) << " "
+              << find_eps_Fixed_TCMB_PC(m_X_arr[i], 5.0, cosm, con_case) << " "
+              << find_eps_Fixed_TCMB_PC(m_X_arr[i], 10.0, cosm, con_case) << " "
+              << find_eps_Fixed_TCMB_PC(m_X_arr[i], 20.0, cosm, con_case) << " "
               << endl;
     }
     

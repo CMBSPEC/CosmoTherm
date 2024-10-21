@@ -18,6 +18,8 @@ using namespace std;
 // photon conversion parameters (heating mode = 10)
 //
 //==================================================================================================
+double convert_gamma_to_eps(double gamma, double zcon, double m_X, Cosmos &cosm, string con_case);
+
 class Photon_Conversion_pars
 {
 private:
@@ -34,6 +36,7 @@ public:
     double Drho_rho, DN_N;   // both relative to the initial temperature
     double m_X;
     double eps_X;
+    double gamma_X;          // alternative setup (==proxy for Drho/rho)
 
     // derived parameters
     double P1, P1_in;        // conversion probability at x=1 and xin=1.0
@@ -47,7 +50,7 @@ public:
         con_case="dark-photon";
         Drho_rho=DN_N=0.0;
         m_X=0.0;
-        eps_X=0.0;
+        eps_X=gamma_X=0.0;
         
         P1=P1_in=0.0;
         zcon=0.0;
@@ -152,6 +155,7 @@ public:
     // input parameters
     double m_X;
     double eps_X;
+    double gamma_X;                    // alternative setup (==proxy for Drho/rho)
     double zcon_crit;                  // critical conversion redshift at which initial condition is used
 
     // derived parameters
@@ -165,7 +169,7 @@ public:
         con_case="dark-photon";
         shift_G2=0;
         m_X=0.0;
-        eps_X=0.0;
+        eps_X=gamma_X=0.0;
         zcon_crit=1.0e+4;
         zcon_max=0.0;
         zcon_min=1.0e+6;

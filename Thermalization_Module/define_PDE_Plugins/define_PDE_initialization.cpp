@@ -237,11 +237,12 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
 
         // some general outputs
         //output_PC_gamma_functions(lpath, 1.0e-5, 1.0e+3, 500, inpI.PCpars.con_case);
-        //output_epsilon_for_const_Drho_rho(lpath+"eps_const_Drho_rho_BBN.dat", cosm);
-        //output_epsilon_for_const_gamma(lpath+"eps_const_gamma_star.dat", cosm);
-        //output_DT_TCMB_const_epsilon(lpath+"DT_TCMB_const_eps.dat", cosm);
-        //output_epsilon_for_const_TCMB(lpath+"eps_const_Tin.dat", cosm);
-        //output_limits_m_X(lpath+"analytic_eps_limits-fudged.dat", cosm);
+        //output_epsilon_for_const_Drho_rho(lpath, cosm, inpI.PCpars.con_case);
+        //output_epsilon_for_const_gamma(lpath, cosm, inpI.PCpars.con_case);
+        //output_DT_TCMB_const_epsilon(lpath, cosm, inpI.PCpars.con_case);
+        //output_epsilon_for_const_TCMB(lpath, cosm, inpI.PCpars.con_case);
+        //output_limits_m_X(lpath, cosm, inpI.PCpars.con_case);
+        
         //output_x_gamma_crit(lpath+"x_gamma_crit.dat", cosm);
         //output_m_X(lpath+"m_X_zcon.dat", cosm);
         //output_m2_dp(lpath+"m2_dp_zcon.dat", cosm);
