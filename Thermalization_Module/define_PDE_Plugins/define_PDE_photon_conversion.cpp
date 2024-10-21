@@ -304,6 +304,7 @@ double xpn_int_all_axion(int power, double gammas)
 //==================================================================================================
 struct Data_Tin{ double gamma; string con_case; };
 
+//==================================================================================================
 double convert_gamma(double gamma, double Tin_TCMB, string con_case)
 {
     if(con_case=="dark-photon") return gamma/Tin_TCMB;
@@ -311,10 +312,41 @@ double convert_gamma(double gamma, double Tin_TCMB, string con_case)
     return gamma;
 }
 
+//==================================================================================================
+double xpDn_int_small(int power, double gammas, string con_case)
+{
+    if(con_case=="dark-photon") return xpDn_int_small(power, gammas);
+    else if(con_case=="axion") return xpDn_int_small_axion(power, gammas);
+    return 0.0;
+}
+
+double xpn_int_large(int power, double gammas, string con_case)
+{
+    if(con_case=="dark-photon") return xpn_int_large(power, gammas);
+    else if(con_case=="axion") return xpn_int_large_axion(power, gammas);
+    return 0.0;
+}
+
+//==================================================================================================
+double xpDn_int(int power, double gammas, string con_case)
+{
+    if(con_case=="dark-photon") return xpDn_int(power, gammas);
+    else if(con_case=="axion") return xpDn_int_axion(power, gammas);
+    return 0.0;
+}
+
 double xpDn_int_all(int power, double gammas, string con_case)
 {
     if(con_case=="dark-photon") return xpDn_int_all(power, gammas);
     else if(con_case=="axion") return xpDn_int_all_axion(power, gammas);
+    return 0.0;
+}
+
+//==================================================================================================
+double xpn_int(int power, double gammas, string con_case)
+{
+    if(con_case=="dark-photon") return xpn_int(power, gammas);
+    else if(con_case=="axion") return xpn_int_axion(power, gammas);
     return 0.0;
 }
 
@@ -325,6 +357,7 @@ double xpn_int_all(int power, double gammas, string con_case)
     return 0.0;
 }
 
+//==================================================================================================
 double func_find_Tin_gamma(double *lnDTin_TCMB, void *p)
 {
     Data_Tin d=*((Data_Tin *)p);
@@ -372,6 +405,14 @@ double DTin_TCMB_gamma_low(double gamma, string con_case)
     return 0.0;
 }
 
+double DTin_TCMB_gamma_approx(double gamma, string con_case)
+{
+    if(con_case=="dark-photon") return G21_Int_pl/G31_Int_pl/4.0*gamma/(1.0+0.3151*pow(gamma, 0.4426));
+    else if(con_case=="axion") return G41_Int_pl/G31_Int_pl/4.0*gamma;
+    
+    return 0.0;
+}
+
 double DTin_TCMB_gamma(double gamma, string con_case="dark-photon")
 {
     if(gamma<1.0e-8) return DTin_TCMB_gamma_low(gamma, con_case);
@@ -386,9 +427,9 @@ double DTin_TCMB_gamma(double gamma, string con_case="dark-photon")
 //==================================================================================================
 // outputs of Drho_rho and DN_N as a function of gamma
 //==================================================================================================
-void output_PC_gamma_functions(double gamma_min, double gamma_max, int np)
+void output_PC_gamma_functions(string path, double gamma_min, double gamma_max, int np, string con_case)
 {
-    ofstream ofile("./PC_gamma_function_outputs.dat");
+    ofstream ofile(path+"./PC_gamma_function_outputs_"+con_case+".dat");
     ofile.precision(8);
 
     vector<double> xarr;
@@ -396,12 +437,18 @@ void output_PC_gamma_functions(double gamma_min, double gamma_max, int np)
 
     for(int i=0; i<np; i++)
         ofile << xarr[i] << " "
-              << -xpDn_int(2, xarr[i]) << " "
-              << -xpDn_int(3, xarr[i]) << " "
-              << -xpDn_int_small(2, xarr[i]) << " "
-              << -xpDn_int_small(3, xarr[i]) << " "
-              << DTin_TCMB_gamma(xarr[i]) << " "
-              << G21_Int_pl/G31_Int_pl/4.0*xarr[i]/(1.0+0.3151*pow(xarr[i], 0.4426)) << " "
+              // full numerical integral
+              << -xpDn_int(2, xarr[i], con_case) << " "
+              << -xpDn_int(3, xarr[i], con_case) << " "
+              // small gamma approximation
+              << -xpDn_int_small(2, xarr[i], con_case) << " "
+              << -xpDn_int_small(3, xarr[i], con_case) << " "
+              // large gamma approximation
+              << 1.0-xpn_int_large(2, xarr[i], con_case) << " "
+              << 1.0-xpn_int_large(3, xarr[i], con_case) << " "
+              // DT/T
+              << DTin_TCMB_gamma(xarr[i], con_case) << " "
+              << DTin_TCMB_gamma_approx(xarr[i], con_case) << " "
               << endl;
 
     ofile.close();
@@ -411,7 +458,7 @@ void output_PC_gamma_functions(double gamma_min, double gamma_max, int np)
 }
 
 //==================================================================================================
-// conversion of P1 = gamma to gamma^*=gamma/(Tin_TCMB)
+// conversion of P1 = gamma to gamma^*=gamma/(Tin_TCMB) or gamma^*=gamma*(Tin_TCMB)
 //==================================================================================================
 double Photon_Conversion_pars::xkDn_xkn_int(double Tin_TCMB, int pow)
 {
@@ -482,17 +529,18 @@ double Photon_Conversion_pars::xc_func(double zcon)
 // defintion of Ncdm / rho_CMB * f(z) ~ f(z)/(1+z) --> f(z) per dln (1+z)
 // These are all functions per dln (1+z)
 //==================================================================================================
-double Photon_Conversion_pars::P_con(double x)
+double Photon_Conversion_pars::P_con(double xin)
 {
-    // TODO: check temperature conversion factor again...
-    throw_error("Photon_Conversion_pars::P_con", "check temperature conversion", 1);
-
-    if(con_case=="dark-photon") return one_minus_exp_mx(P1/x); // full probability
-    
-    if(con_case=="axion") return one_minus_exp_mx(P1*x);
+    // P = 1-exp(-gamma_in/x_in) f
+    if(con_case=="dark-photon") return one_minus_exp_mx(P1_in/xin); // full probability
+    // P = 1-exp(-gamma_in*x_in) f
+    if(con_case=="axion") return one_minus_exp_mx(P1_in*xin);
     
     return 0.0;
 }
+
+double Photon_Conversion_pars::P_sur(double xin)
+{ return 1.0-P_con(xin); }
 
 //==================================================================================================
 // output P(x)
@@ -506,10 +554,9 @@ void Photon_Conversion_pars::output_Px(string path, double xmin, double xmax, in
     init_xarr(xmin, xmax, xarr, np, 1, 0);
 
     for(int i=0; i<np; i++)
-     ofile << xarr[i] << " " << P_con(xarr[i]) << endl;
+     ofile << xarr[i] << " " << P_con(xarr[i]) << " " << P_sur(xarr[i]) << endl;
 
     ofile.close();
-    exit(1);
     
     return;
 }
@@ -519,7 +566,7 @@ void Photon_Conversion_pars::output_Px(string path, double xmin, double xmax, in
 //==================================================================================================
 void Photon_Conversion_pars::output_Drho_DN_int(string path, double DTin_TCMB_min, double DTin_TCMB_max, int np)
 {
-    ofstream ofile(path+"./Drho_DN_int_output_"+con_case+"dat");
+    ofstream ofile(path+"./Drho_DN_int_output_"+con_case+".dat");
     ofile.precision(8);
 
     vector<double> xarr;
@@ -532,7 +579,6 @@ void Photon_Conversion_pars::output_Drho_DN_int(string path, double DTin_TCMB_mi
               << endl;
 
     ofile.close();
-    exit(1);
 
     return;
 }
@@ -550,6 +596,7 @@ void Photon_Conversion_pars::output_Initial_condition(string path, double numin,
     init_xarr(numin, numax, nuarr, nnu, 1, 0);
     
     ofile << "# Initial condition for model with: " << endl;
+    ofile << "# conversion case = " << con_case << endl;
     ofile << "# m_X = " << m_X << endl;
     ofile << "# epsilon = " << eps_X << endl;
     ofile << "# zcon = " << zcon << endl;
@@ -568,29 +615,31 @@ void Photon_Conversion_pars::output_Initial_condition(string path, double numin,
     for(int i=0; i<nnu; i++)
     {
         double x=nuarr[i]*1.0e+9*const_h_kb/T0; // all relative to the CMB today
+        double x_N=x/TN_T0;
+        double xin=x/Tin_T0;
         double Io_x3=fac*pow(x, 3);
         
         ofile << nuarr[i] << " "
               << Io_x3 * nbb_func(x) << " "
-              << Io_x3 * nbb_func(x/Tin_T0) << " "
-              << Io_x3 * nbb_func(x/TN_T0) << " "
-              << Io_x3 * nbb_func(x/Tin_T0) * exp(-P1/x) << " "
+              << Io_x3 * nbb_func(xin) << " "
+              << Io_x3 * nbb_func(x_N) << " "
+              << Io_x3 * nbb_func(xin) * P_sur(xin) << " "
               // difference spectra in Jy / sr
-              << Io_x3 * (nbb_func(x/Tin_T0) * exp(-P1/x)-nbb_func(x)) << " "
-              << Io_x3 * (nbb_func(x/Tin_T0) * exp(-P1/x)-nbb_func(x/TN_T0)) << " "
-              << Io_x3 * (nbb_func(x/Tin_T0) * exp(-P1/x)-nbb_func(x/Tin_T0)) << " "
+              << Io_x3 * (nbb_func(xin) * P_sur(xin)-nbb_func(x)) << " "
+              << Io_x3 * (nbb_func(xin) * P_sur(xin)-nbb_func(x_N)) << " "
+              << Io_x3 * (nbb_func(xin) * P_sur(xin)-nbb_func(xin)) << " "
               // y and mu distortion
               << Io_x3 * nY_func(x) * 0.25 * (Drho_rho-4.0/3.0*DN_N) << " "
               << Io_x3 * nM_func(x) * 1.40 * (Drho_rho-4.0/3.0*DN_N) << " "
               // normalized spectra
               << Io_x3 * 1.0/0.5421 * nD_func(x) << " "
-              << Io_x3 * 0.25 * nY_func(x) << " " << Io_x3 * 1.401 * nM_func(x) << " "
-              << Io_x3 * 1.0/0.5421 * (nbb_func(x/Tin_T0) * exp(-P1/x)-nbb_func(x/TN_T0))/P1 << " "
+              << Io_x3 * 0.25 * nY_func(x) << " " 
+              << Io_x3 * 1.401* nM_func(x) << " "
+              << Io_x3 * 1.0/0.5421 * (nbb_func(xin) * P_sur(xin)-nbb_func(x_N))/P1_in << " "
               << endl;
     }
     
     ofile.close();
-    exit(1);
     
     return;
 }

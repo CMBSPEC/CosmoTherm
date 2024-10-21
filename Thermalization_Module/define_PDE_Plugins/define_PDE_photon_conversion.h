@@ -58,7 +58,9 @@ public:
     
     void set_params(double zcon, Cosmos &cosm);
 
-    double P_con(double x);
+    double P_con(double xin); // P_con=1-exp(-tau)
+    double P_sur(double xin); // P_sur=1-P_con=exp(-tau)
+
     double Drho_rho_int(double Tin_TCMB);
     double DN_N_int(double Tin_TCMB);
 

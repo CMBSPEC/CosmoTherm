@@ -209,9 +209,10 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
             //cout << (1.0+inpI.PCpars.DTin_TCMB())*pow(1.0+inpI.PCpars.Drho_rho, 0.25) << endl;
             //wait_f_r();
 
-            inpI.PCpars.output_Drho_DN_int(lpath, 1.0e-8, 10.0, 200);
-            inpI.PCpars.output_Px(lpath, 1.0e-8, 1.0e+2, 300);
-            inpI.PCpars.output_Initial_condition(lpath, 1.0e-3, 1.0e+4, 300);
+            //inpI.PCpars.output_Px(lpath, 1.0e-8, 1.0e+2, 300);
+            //inpI.PCpars.output_Drho_DN_int(lpath, 1.0e-8, 10.0, 200);
+            //inpI.PCpars.output_Initial_condition(lpath, 1.0e-3, 1.0e+4, 300);
+            //exit(1);
         }
         else
         {
@@ -235,7 +236,7 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
         }
 
         // some general outputs
-        //output_PC_gamma_functions(1.0e-5, 1.0e+3, 200);
+        output_PC_gamma_functions(lpath, 1.0e-5, 1.0e+3, 200, inpI.PCpars.con_case);
         //output_epsilon_for_const_Drho_rho(lpath+"eps_const_Drho_rho_BBN.dat", cosm);
         //output_epsilon_for_const_gamma(lpath+"eps_const_gamma_star.dat", cosm);
         //output_DT_TCMB_const_epsilon(lpath+"DT_TCMB_const_eps.dat", cosm);
