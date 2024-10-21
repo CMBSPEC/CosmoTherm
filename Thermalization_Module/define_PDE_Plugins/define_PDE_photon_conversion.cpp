@@ -19,7 +19,7 @@ double P1_dark_photon(double zcon, double m_X, double eps_X, Cosmos &cosm)
     double T_z_con_eV = cosm.Get_T_CMB_eV(zcon);
     double adiab_val  = fabs( pow( cosm.dln_m_gamma_eV_2_dz(zcon), -1) );
 
-    return PI*pow(m_X * eps_X, 2)*adiab_val/( H_z_con_eV*(1.0+zcon) * T_z_con_eV);
+    return PI*pow(m_X * eps_X, 2)/T_z_con_eV * adiab_val/( H_z_con_eV*(1.0+zcon) );
 }
 
 double P1_dark_photon(double zcon, double m_X, double eps_X, double x_val, Cosmos &cosm)
@@ -29,7 +29,27 @@ double P1_dark_photon(double zcon, double m_X, double eps_X, double x_val, Cosmo
     double omega_eV = x_val*T_z_con_eV;
     double adiab_val  = fabs( pow( cosm.dm2_gamma_eV_dz(zcon, omega_eV)/(m_X*m_X), -1) );
 
-    return PI*pow(m_X * eps_X, 2)*adiab_val/( H_z_con_eV*(1.0+zcon) * T_z_con_eV);
+    return PI*pow(m_X * eps_X, 2)/T_z_con_eV * adiab_val/( H_z_con_eV*(1.0+zcon) );
+}
+
+//==================================================================================================
+double P1_axion(double zcon, double m_X, double eps_X, Cosmos &cosm)
+{
+    double H_z_con_eV = cosm.H(zcon)*const_hbar_GeV*1.0e+9; // converts into eV
+    double T_z_con_eV = cosm.Get_T_CMB_eV(zcon);
+    double adiab_val  = fabs( pow( cosm.dln_m_gamma_eV_2_dz(zcon), -1) );
+
+    return PI*TWOPI*pow(eps_X/m_X, 2)*T_z_con_eV * adiab_val/( H_z_con_eV*(1.0+zcon) );
+}
+
+double P1_axion(double zcon, double m_X, double eps_X, double x_val, Cosmos &cosm)
+{
+    double H_z_con_eV = cosm.H(zcon)*const_hbar_GeV*1.0e+9; // converts into eV
+    double T_z_con_eV = cosm.Get_T_CMB_eV(zcon);
+    double omega_eV = x_val*T_z_con_eV;
+    double adiab_val  = fabs( pow( cosm.dm2_gamma_eV_dz(zcon, omega_eV)/(m_X*m_X), -1) );
+
+    return PI*TWOPI*pow(eps_X/m_X, 2)*T_z_con_eV * adiab_val/( H_z_con_eV*(1.0+zcon) );
 }
 
 //==================================================================================================
@@ -38,24 +58,23 @@ void Photon_Conversion_pars::set_params(double zcon, Cosmos &cosm)
     if(eps_X==0.0 && m_X==0.0)
         throw_error("Photon_Conversion_pars::set_params", "first set main inputs", 1);
     
-    // if statement for when m_X == 0 use the drho setup, otherwise use mine
-    // total integral over redshift function
+    // uses the m_X + eps setup (always valid)
     if(con_case=="dark-photon")
     {
-        // uses the m_X + eps setup (always valid)
         P1 = P1_dark_photon(zcon, m_X, eps_X, cosm);
-        
-        DT_TCMB=DTin_TCMB();
-        DTN_Tin=DT_N_Tin();
-        
-        Drho_rho=Drho_rho_int(1.0+DT_TCMB);
-        DN_N    =DN_N_int(1.0+DT_TCMB);
     }
     else if(con_case=="axion")
     {
+        P1 = P1_axion(zcon, m_X, eps_X, cosm);
     }
     else throw_error("Photon_Conversion_pars::set_params", "case unknown", 3);
     
+    DT_TCMB=DTin_TCMB();
+    DTN_Tin=DT_N_Tin ();
+
+    Drho_rho=Drho_rho_int(1.0+DT_TCMB);
+    DN_N    =DN_N_int    (1.0+DT_TCMB);
+
     // checking some of the derived properties and functions
     //double Dr=Drho_rho_int(1.0+DT_TCMB);
     //cout << Drho_rho << " " << Dr << " " << Drho_rho_int(1.0-Dr/4.0) << endl;
@@ -64,7 +83,9 @@ void Photon_Conversion_pars::set_params(double zcon, Cosmos &cosm)
     
     // correct P1_in using proper initial temperature
     // P1/x == P1 / (Tin_TCMB xin) --> P1_in = P1 / Tin_TCMB == P1 / (1+DT_TCMB)
-    P1_in=P1/(1.0+DT_TCMB);
+    if(con_case=="dark-photon") P1_in=P1/(1.0+DT_TCMB);
+    // P1*x --> P1_in == P1 * (1+DT_TCMB)
+    else if(con_case=="axion") P1_in=P1*(1.0+DT_TCMB);
 }
 
 //==================================================================================================
@@ -74,7 +95,9 @@ void Photon_Conversion_pars::set_params(double zcon, Cosmos &cosm)
 //==================================================================================================
 struct Photon_Conversion_data{ double gamma_xin; int pow; };
 
+//--------------------------------------------------------------------------------------------------
 // integral for small values of gamma
+//--------------------------------------------------------------------------------------------------
 double xpDn_int_small(int power, double gamma_xin)
 {
     if(power==2) return -G11_Int_pl/G21_Int_pl*gamma_xin;
@@ -83,7 +106,9 @@ double xpDn_int_small(int power, double gamma_xin)
     return 0.0;
 }
 
+//--------------------------------------------------------------------------------------------------
 // integral for very large values of gamma [>400]
+//--------------------------------------------------------------------------------------------------
 double xpn_int_large(int power, double gamma_xin)
 {
     double z=2.0*sqrt(gamma_xin);
@@ -175,10 +200,130 @@ double xpn_int_all(int power, double gammas)
     return xpn_int(power, gammas);
 }
 
+//--------------------------------------------------------------------------------------------------
+//
+// axion case
+//
+//--------------------------------------------------------------------------------------------------
+
+//--------------------------------------------------------------------------------------------------
+// integral for small values of gamma
+//--------------------------------------------------------------------------------------------------
+double xpDn_int_small_axion(int power, double gamma_xin)
+{
+    if(power==2) return -G31_Int_pl/G21_Int_pl*gamma_xin*(1.0-0.5*gamma_xin*G41_Int_pl/G31_Int_pl);
+    if(power==3) return -G41_Int_pl/G31_Int_pl*gamma_xin*(1.0-0.5*gamma_xin*G51_Int_pl/G41_Int_pl);
+
+    return 0.0;
+}
+
+//--------------------------------------------------------------------------------------------------
+// integral for very large values of gamma [>400]
+//--------------------------------------------------------------------------------------------------
+double xpn_int_large_axion(int power, double gamma_xin)
+{
+    double xi=1.0/gamma_xin;
+    if(power==2) return (1.0-xi+xi*xi/2.0-xi*xi*xi*xi/6.0)    /pow(gamma_xin, 2)/G21_Int_pl;
+    if(power==3) return (1.0-1.5*xi+xi*xi-xi*xi*xi*xi/2.0)*2.0/pow(gamma_xin, 3)/G31_Int_pl;
+
+    return 0.0;
+}
+
 //==================================================================================================
+double func_Dn_int_axion(double lxin, void *p)
+{
+    Photon_Conversion_data d=*((Photon_Conversion_data *)p);
+    double xin=exp(lxin);
+    double DP=one_minus_exp_mx(d.gamma_xin*xin); // 1-P = 1-exp(-gamma_x*x)
+    double npl=nbb_func(xin);
+    
+    return pow(xin, d.pow+1) * npl * DP;
+}
+
+double xpDn_int_axion(int power, double gamma_xin)
+{
+    Photon_Conversion_data D={0.0, power};
+    double epsInt=1.0e-8, epsabs=1.0e-40, lxmin=log(1.0e-8), lxmax=log(5.0e+2);
+
+    // get blackbody integral part for chosen xmin and xmax
+    double rhopl_in=Integrate_using_Patterson_adaptive(lxmin, lxmax, epsInt, epsabs, func_npl, &D);
+    
+    // get converted spectrum part
+    D.gamma_xin=gamma_xin;
+    double Drho=Integrate_using_Patterson_adaptive(lxmin, lxmax, epsInt, epsabs, func_Dn_int_axion, &D);
+
+    return -Drho/rhopl_in;
+}
+
+double xpDn_int_all_axion(int power, double gammas)
+{
+    if(gammas<1.0e-8) return xpDn_int_small_axion(power, gammas);
+    if(gammas>4.0e+2) return xpn_int_large_axion (power, gammas)-1.0;
+    
+    return xpDn_int_axion(power, gammas);
+}
+
+//==================================================================================================
+double func_n_int_axion(double lxin, void *p)
+{
+    Photon_Conversion_data d=*((Photon_Conversion_data *)p);
+    double xin=exp(lxin);
+    double P=exp(-d.gamma_xin*xin);
+    double npl=nbb_func(xin);
+    
+    return pow(xin, d.pow+1) * npl * P;
+}
+
+double xpn_int_axion(int power, double gamma_xin)
+{
+    Photon_Conversion_data D={0.0, power};
+    double epsInt=1.0e-8, epsabs=1.0e-40, lxmin=log(1.0e-8), lxmax=log(5.0e+2);
+
+    // get blackbody integral part for chosen xmin and xmax
+    double rhopl_in=Integrate_using_Patterson_adaptive(lxmin, lxmax, epsInt, epsabs, func_npl, &D);
+    
+    // get total spectrum part
+    D.gamma_xin=gamma_xin;
+    double rho=Integrate_using_Patterson_adaptive(lxmin, lxmax, epsInt, epsabs, func_n_int_axion, &D);
+
+    return rho/rhopl_in;
+}
+
+double xpn_int_all_axion(int power, double gammas)
+{
+    if(gammas<1.0e-8) return xpDn_int_small_axion(power, gammas) + 1.0;
+    if(gammas>4.0e+2) return xpn_int_large_axion (power, gammas);
+    
+    return xpn_int_axion(power, gammas);
+}
+
+//==================================================================================================
+//
 // find proper Tin > TCMB for given gamma parameter
+//
 //==================================================================================================
-struct Data_Tin{ double gamma; };
+struct Data_Tin{ double gamma; string con_case; };
+
+double convert_gamma(double gamma, double Tin_TCMB, string con_case)
+{
+    if(con_case=="dark-photon") return gamma/Tin_TCMB;
+    else if(con_case=="axion") return gamma*Tin_TCMB;
+    return gamma;
+}
+
+double xpDn_int_all(int power, double gammas, string con_case)
+{
+    if(con_case=="dark-photon") return xpDn_int_all(power, gammas);
+    else if(con_case=="axion") return xpDn_int_all_axion(power, gammas);
+    return 0.0;
+}
+
+double xpn_int_all(int power, double gammas, string con_case)
+{
+    if(con_case=="dark-photon") return xpn_int_all(power, gammas);
+    else if(con_case=="axion") return xpn_int_all_axion(power, gammas);
+    return 0.0;
+}
 
 double func_find_Tin_gamma(double *lnDTin_TCMB, void *p)
 {
@@ -186,14 +331,14 @@ double func_find_Tin_gamma(double *lnDTin_TCMB, void *p)
     
     double DT_T=exp(*lnDTin_TCMB);
     double Tin_TCMB=1.0+DT_T;
-    double gammas=d.gamma/Tin_TCMB;
+    double gammas=convert_gamma(d.gamma, Tin_TCMB, d.con_case);
     
     // more robust treatment
     double f, Df;
     
     if(gammas<10.0)
     {
-        double Drho_rho_in=xpDn_int_all(3, gammas);
+        double Drho_rho_in=xpDn_int_all(3, gammas, d.con_case);
         
         f =pow(1.0+Drho_rho_in, 0.25);
         
@@ -203,7 +348,7 @@ double func_find_Tin_gamma(double *lnDTin_TCMB, void *p)
     }
     else 
     {
-        double int_x3_nx=xpn_int_all(3, gammas);
+        double int_x3_nx=xpn_int_all(3, gammas, d.con_case);
         
         f=pow(int_x3_nx, 0.25);
         Df=f-1.0;
@@ -216,17 +361,25 @@ double func_find_Tin_gamma(double *lnDTin_TCMB, void *p)
 //--------------------------------------------------------------------------------------------------
 // temperature based on energy density constraint
 //--------------------------------------------------------------------------------------------------
-double DTin_TCMB_gamma_low(double gamma)
-{ return G21_Int_pl/G31_Int_pl/4.0*gamma*(1.0+3.0/8.0*(G21_Int_pl/G31_Int_pl-4.0/3.0*G11_Int_pl/G21_Int_pl)*gamma); }
-
-double DTin_TCMB_gamma(double gamma)
+double DTin_TCMB_gamma_low(double gamma, string con_case)
 {
-    if(gamma<1.0e-8) return DTin_TCMB_gamma_low(gamma);
+    if(con_case=="dark-photon")
+        return G21_Int_pl/G31_Int_pl/4.0*gamma*(1.0+3.0/8.0*(G21_Int_pl/G31_Int_pl-4.0/3.0*G11_Int_pl/G21_Int_pl)*gamma);
+    
+    else if(con_case=="axion")
+        return G41_Int_pl/G31_Int_pl/4.0*gamma*(1.0+7.0/8.0*(G41_Int_pl/G31_Int_pl-4.0/7.0*G51_Int_pl/G41_Int_pl)*gamma);
+    
+    return 0.0;
+}
+
+double DTin_TCMB_gamma(double gamma, string con_case="dark-photon")
+{
+    if(gamma<1.0e-8) return DTin_TCMB_gamma_low(gamma, con_case);
         
-    Data_Tin d={gamma};
+    Data_Tin d={gamma, con_case};
     double a=log(1.0e-20), b=log(1.0e+10), acc=1.0e-8;
     std::ostringstream str;
-    str << "DTin_TCMB_gamma : gamma = " << gamma;
+    str << "DTin_TCMB_gamma : gamma = " << gamma << " " << con_case;
     return exp(find_root_brent(func_find_Tin_gamma, &d, a, b, acc, str.str()));
 }
 
@@ -260,62 +413,41 @@ void output_PC_gamma_functions(double gamma_min, double gamma_max, int np)
 //==================================================================================================
 // conversion of P1 = gamma to gamma^*=gamma/(Tin_TCMB)
 //==================================================================================================
+double Photon_Conversion_pars::xkDn_xkn_int(double Tin_TCMB, int pow)
+{
+    double r=0.0;
+    
+    if(con_case=="dark-photon")
+    {
+        double gamma_star=P1/Tin_TCMB;
+
+        if(gamma_star<1.0e-8) r=xpDn_int_small(pow, gamma_star);
+        else if(gamma_star<3.0) r=xpDn_int(pow, gamma_star);
+        else r=xpn_int(pow, gamma_star)-1.0;
+    }
+    else if(con_case=="axion")
+    {
+        double gamma_star=P1*Tin_TCMB;
+
+        if(gamma_star<1.0e-8) r=xpDn_int_small_axion(pow, gamma_star);
+        else if(gamma_star<3.0) r=xpDn_int_axion(pow, gamma_star);
+        else r=xpn_int_axion(pow, gamma_star)-1.0;
+    }
+
+    return r;
+}
+
 double Photon_Conversion_pars::Drho_rho_int(double Tin_TCMB)
-{
-    double gamma_star=P1/Tin_TCMB;
-    
-    if(gamma_star<1.0e-8) return xpDn_int_small(3, gamma_star);
-    else if(gamma_star<3.0) return xpDn_int(3, gamma_star);
-    
-    return xpn_int(3, gamma_star)-1.0;
-}
-
-double Photon_Conversion_pars::xc_func(double zcon)
-{
-    double xc_DC=8.60e-3*sqrt( (1.0+zcon)/1.98e+6 );
-    double xc_BR=1.23e-3*pow ( (1.0+zcon)/1.98e+6, -0.672);
-
-    return sqrt( pow(xc_DC, 2) + pow(xc_BR, 2) );
-}
+{ return xkDn_xkn_int(Tin_TCMB, 3); }
 
 double Photon_Conversion_pars::DN_N_int(double Tin_TCMB)
-{
-    double gamma_star=P1/Tin_TCMB;
-    
-    if(gamma_star<1.0e-8) return xpDn_int_small(2, gamma_star);
-    else if(gamma_star<3.0) return xpDn_int(2, gamma_star);
-    
-    return xpn_int(2, gamma_star)-1.0;
-}
-
-//==================================================================================================
-// output P(x)
-//==================================================================================================
-void Photon_Conversion_pars::output_Drho_DN_int(double DTin_TCMB_min, double DTin_TCMB_max, int np)
-{
-    ofstream ofile("./Drho_DN_int_output.dat");
-    ofile.precision(8);
-
-    vector<double> xarr;
-    init_xarr(DTin_TCMB_min, DTin_TCMB_max, xarr, np, 1, 0);
-
-    for(int i=0; i<np; i++)
-        ofile << xarr[i] << " " 
-              << -Drho_rho_int(1.0+xarr[i]) << " "
-              << -DN_N_int(1.0+xarr[i]) << " "
-              << endl;
-
-    ofile.close();
-    exit(1);
-
-    return;
-}
+{ return xkDn_xkn_int(Tin_TCMB, 2); }
 
 //--------------------------------------------------------------------------------------------------
 // temperature based on energy density constraint
 //--------------------------------------------------------------------------------------------------
 double Photon_Conversion_pars::DTin_TCMB()
-{ return DTin_TCMB_gamma(P1); }
+{ return DTin_TCMB_gamma(P1, con_case); }
 
 //--------------------------------------------------------------------------------------------------
 // temperature based on Number density
@@ -333,6 +465,17 @@ double Photon_Conversion_pars::DT_N_Tin()
     
     // DTN_Tin == (1+DN_N_in)^(1/3) - 1 == Df
     return Df;
+}
+
+//--------------------------------------------------------------------------------------------------
+// double compton and free-free critical frequency
+//--------------------------------------------------------------------------------------------------
+double Photon_Conversion_pars::xc_func(double zcon)
+{
+    double xc_DC=8.60e-3*sqrt( (1.0+zcon)/1.98e+6 );
+    double xc_BR=1.23e-3*pow ( (1.0+zcon)/1.98e+6, -0.672);
+
+    return sqrt( pow(xc_DC, 2) + pow(xc_BR, 2) );
 }
 
 //==================================================================================================
@@ -354,9 +497,9 @@ double Photon_Conversion_pars::P_con(double x)
 //==================================================================================================
 // output P(x)
 //==================================================================================================
-void Photon_Conversion_pars::output_Px(double xmin, double xmax, int np)
+void Photon_Conversion_pars::output_Px(string path, double xmin, double xmax, int np)
 {
-    ofstream ofile("./Px_output.dat");
+    ofstream ofile(path+"./Px_output_"+con_case+".dat");
     ofile.precision(8);
 
     vector<double> xarr;
@@ -365,6 +508,87 @@ void Photon_Conversion_pars::output_Px(double xmin, double xmax, int np)
     for(int i=0; i<np; i++)
      ofile << xarr[i] << " " << P_con(xarr[i]) << endl;
 
+    ofile.close();
+    exit(1);
+    
+    return;
+}
+
+//==================================================================================================
+// output P(x)
+//==================================================================================================
+void Photon_Conversion_pars::output_Drho_DN_int(string path, double DTin_TCMB_min, double DTin_TCMB_max, int np)
+{
+    ofstream ofile(path+"./Drho_DN_int_output_"+con_case+"dat");
+    ofile.precision(8);
+
+    vector<double> xarr;
+    init_xarr(DTin_TCMB_min, DTin_TCMB_max, xarr, np, 1, 0);
+
+    for(int i=0; i<np; i++)
+        ofile << xarr[i] << " "
+              << -Drho_rho_int(1.0+xarr[i]) << " "
+              << -DN_N_int(1.0+xarr[i]) << " "
+              << endl;
+
+    ofile.close();
+    exit(1);
+
+    return;
+}
+
+//--------------------------------------------------------------------------------------------------
+// output initial condition
+//--------------------------------------------------------------------------------------------------
+void Photon_Conversion_pars::output_Initial_condition(string path, double numin, double numax, int np)
+{
+    ofstream ofile((path+"PC_initial_conditions_"+con_case+".dat").c_str());
+    ofile.precision(8);
+
+    int nnu=500;
+    vector<double> nuarr;
+    init_xarr(numin, numax, nuarr, nnu, 1, 0);
+    
+    ofile << "# Initial condition for model with: " << endl;
+    ofile << "# m_X = " << m_X << endl;
+    ofile << "# epsilon = " << eps_X << endl;
+    ofile << "# zcon = " << zcon << endl;
+    ofile << "# gammacon = " << P1 << endl;
+    ofile << "# gammacon^* = " << P1_in << endl;
+    ofile << "# Drho/rho = " << Drho_rho << endl;
+    ofile << "# DN/N = " << DN_N << endl;
+    ofile << "# DT_TCMB = " << DT_TCMB << endl;
+    ofile << "# DTN_Tin = " << DTN_Tin << endl;
+
+    double T0=2.7255;
+    double fac=2.0*const_h/const_cl/const_cl/pow(const_h_kb/T0, 3)*1.0e+23; // ~ 2.701e+8
+    double Tin_T0=1.0+DT_TCMB;
+    double TN_T0=(1.0+DTN_Tin)*Tin_T0;
+
+    for(int i=0; i<nnu; i++)
+    {
+        double x=nuarr[i]*1.0e+9*const_h_kb/T0; // all relative to the CMB today
+        double Io_x3=fac*pow(x, 3);
+        
+        ofile << nuarr[i] << " "
+              << Io_x3 * nbb_func(x) << " "
+              << Io_x3 * nbb_func(x/Tin_T0) << " "
+              << Io_x3 * nbb_func(x/TN_T0) << " "
+              << Io_x3 * nbb_func(x/Tin_T0) * exp(-P1/x) << " "
+              // difference spectra in Jy / sr
+              << Io_x3 * (nbb_func(x/Tin_T0) * exp(-P1/x)-nbb_func(x)) << " "
+              << Io_x3 * (nbb_func(x/Tin_T0) * exp(-P1/x)-nbb_func(x/TN_T0)) << " "
+              << Io_x3 * (nbb_func(x/Tin_T0) * exp(-P1/x)-nbb_func(x/Tin_T0)) << " "
+              // y and mu distortion
+              << Io_x3 * nY_func(x) * 0.25 * (Drho_rho-4.0/3.0*DN_N) << " "
+              << Io_x3 * nM_func(x) * 1.40 * (Drho_rho-4.0/3.0*DN_N) << " "
+              // normalized spectra
+              << Io_x3 * 1.0/0.5421 * nD_func(x) << " "
+              << Io_x3 * 0.25 * nY_func(x) << " " << Io_x3 * 1.401 * nM_func(x) << " "
+              << Io_x3 * 1.0/0.5421 * (nbb_func(x/Tin_T0) * exp(-P1/x)-nbb_func(x/TN_T0))/P1 << " "
+              << endl;
+    }
+    
     ofile.close();
     exit(1);
     
@@ -729,67 +953,6 @@ void output_DT_TCMB_const_epsilon(string filename, Cosmos &cosm)
 }
 
 //--------------------------------------------------------------------------------------------------
-// output initial condition
-//--------------------------------------------------------------------------------------------------
-double nD_func(double x)
-{   return G11_Int_pl/3.0/G21_Int_pl*nG_func(x)-nbb_func(x)/x; }
-
-void Photon_Conversion_pars::output_Initial_condition(string filename, double numin, double numax, int np)
-{
-    ofstream ofile(filename.c_str());
-    ofile.precision(8);
-
-    int nnu=500;
-    vector<double> nuarr;
-    init_xarr(numin, numax, nuarr, nnu, 1, 0);
-    
-    ofile << "# Initial condition for model with: " << endl;
-    ofile << "# m_X = " << m_X << endl;
-    ofile << "# epsilon = " << eps_X << endl;
-    ofile << "# zcon = " << zcon << endl;
-    ofile << "# gammacon = " << P1 << endl;
-    ofile << "# gammacon^* = " << P1_in << endl;
-    ofile << "# Drho/rho = " << Drho_rho << endl;
-    ofile << "# DN/N = " << DN_N << endl;
-    ofile << "# DT_TCMB = " << DT_TCMB << endl;
-    ofile << "# DTN_Tin = " << DTN_Tin << endl;
-
-    double T0=2.7255;
-    double fac=2.0*const_h/const_cl/const_cl/pow(const_h_kb/T0, 3)*1.0e+23; // ~ 2.701e+8
-    double Tin_T0=1.0+DT_TCMB;
-    double TN_T0=(1.0+DTN_Tin)*Tin_T0;
-
-    for(int i=0; i<nnu; i++)
-    {
-        double x=nuarr[i]*1.0e+9*const_h_kb/T0; // all relative to the CMB today
-        double Io_x3=fac*pow(x, 3);
-        
-        ofile << nuarr[i] << " " 
-              << Io_x3 * nbb_func(x) << " "
-              << Io_x3 * nbb_func(x/Tin_T0) << " "
-              << Io_x3 * nbb_func(x/TN_T0) << " "
-              << Io_x3 * nbb_func(x/Tin_T0) * exp(-P1/x) << " "
-              // difference spectra in Jy / sr
-              << Io_x3 * (nbb_func(x/Tin_T0) * exp(-P1/x)-nbb_func(x)) << " "
-              << Io_x3 * (nbb_func(x/Tin_T0) * exp(-P1/x)-nbb_func(x/TN_T0)) << " "
-              << Io_x3 * (nbb_func(x/Tin_T0) * exp(-P1/x)-nbb_func(x/Tin_T0)) << " "
-              // y and mu distortion
-              << Io_x3 * nY_func(x) * 0.25 * (Drho_rho-4.0/3.0*DN_N) << " "
-              << Io_x3 * nM_func(x) * 1.40 * (Drho_rho-4.0/3.0*DN_N) << " "
-              // normalized spectra
-              << Io_x3 * 1.0/0.5421 * nD_func(x) << " " 
-              << Io_x3 * 0.25 * nY_func(x) << " " << Io_x3 * 1.401 * nM_func(x) << " "
-              << Io_x3 * 1.0/0.5421 * (nbb_func(x/Tin_T0) * exp(-P1/x)-nbb_func(x/TN_T0))/P1 << " "
-              << endl;
-    }
-    
-    ofile.close();
-    exit(1);
-    
-    return;
-}
-
-//--------------------------------------------------------------------------------------------------
 // epsilon for given mass at which
 //--------------------------------------------------------------------------------------------------
 double find_eps_Fixed_TCMB_PC(double m_X, double TCMB_keV, Cosmos &cosm)
@@ -1046,6 +1209,15 @@ void Photon_Conversion_pars_multiple::set_params(vector<double> xa, Cosmos &cosm
     }
     else if(con_case=="axion")
     {
+        for(int ix=0; ix<nx; ix++)
+        {
+            vector<double> gammas(zcon[ix].size());
+            
+            for(int iz=0; iz<(int)zcon[ix].size(); iz++)
+                gammas[iz]=P1_axion(zcon[ix][iz], m_X, eps_X, xa[ix], cosm);
+            
+            gamma.push_back(gammas);
+        }
     }
     else throw_error("Photon_Conversion_pars_multiple::set_params", "case unknown", 3);
 
@@ -1114,6 +1286,9 @@ double Photon_Conversion_pars_multiple::dtau_con_dz(int ix, double z)
     return (mlnP > 1.0e-16 ? mlnP : 0.0); // differential death probability
 }
 
+//==================================================================================================
+// conversion probability
+//==================================================================================================
 double Photon_Conversion_pars_multiple::P_con(int ix)
 {
     int ixg=(ix<0 ? 0 : fabs(ix)); // if ix<0 then use gamma_0/xa[ix]; otherwise use gamma[ix]/xa[ix]
@@ -1136,9 +1311,9 @@ double Photon_Conversion_pars_multiple::P_sur(int ix){ return 1.0-P_con(ix); }
 //==================================================================================================
 // output P(x)
 //==================================================================================================
-void Photon_Conversion_pars_multiple::output_dtau_con_dz(double zmin, double zmax)
+void Photon_Conversion_pars_multiple::output_dtau_con_dz(string path, double zmin, double zmax)
 {
-    ofstream ofile("./dtau_con_dz_output_multiple.dat");
+    ofstream ofile(path+"./dtau_con_dz_output_multiple_"+con_case+".dat");
     ofile.precision(8);
 
     vector<double> zarr;
@@ -1160,13 +1335,53 @@ void Photon_Conversion_pars_multiple::output_dtau_con_dz(double zmin, double zma
     return;
 }
 
-void Photon_Conversion_pars_multiple::output_Px()
+void Photon_Conversion_pars_multiple::output_Px(string path)
 {
-    ofstream ofile("./Px_output_multiple.dat");
+    ofstream ofile(path+"./Px_output_multiple_"+con_case+".dat");
     ofile.precision(8);
 
     for(int ix=0; ix<nx; ix++)
         ofile << xa[ix] << " " << P_con(ix) << " " << P_con(-ix) << endl;
+
+    ofile.close();
+    
+    return;
+}
+
+void Photon_Conversion_pars_multiple::output_approx_solution(string path)
+{
+    ofstream ofile(path+"./approx_solution_multiple_"+con_case+".dat");
+    ofile.precision(8);
+
+    double DG2_l=0.0, DG2_m=0.0;
+    vector<double> Dnx_l(nx, 0), Dnx_m(nx, 0);
+
+    for(int ix=0; ix<nx; ix++)
+    {
+        double nbb=nbb_func(xa[ix]);
+        Dnx_l[ix]=-P_con(-ix)*nbb;
+        Dnx_m[ix]=-P_con( ix)*nbb;
+        
+        if(ix>0)
+        {
+            DG2_l+=(pow(xa[ix], 2)*Dnx_l[ix]+pow(xa[ix-1], 2)*Dnx_l[ix-1])*(xa[ix]-xa[ix-1])/2.0;
+            DG2_m+=(pow(xa[ix], 2)*Dnx_m[ix]+pow(xa[ix-1], 2)*Dnx_m[ix-1])*(xa[ix]-xa[ix-1])/2.0;
+        }
+    }
+    
+    double fac=2.0*const_h/const_cl/const_cl/pow(const_h_kb/2.7255, 3)*1.0e+23; // Jy/sr
+    for(int ix=0; ix<nx; ix++)
+    {
+        double x=xa[ix], x3=pow(x, 3);
+        double Gx=x*exp(-x)/pow(one_minus_exp_mx(x), 2);
+        double DT_T_l=DG2_l/G21_Int_pl/3.0;
+        double DT_T_m=DG2_m/G21_Int_pl/3.0;
+
+        ofile << xa[ix] << " "
+              << fac*x3*(Dnx_l[ix]-DT_T_l*Gx) << " "
+              << fac*x3*(Dnx_m[ix]-DT_T_m*Gx) << " "
+              << endl;
+    }
 
     ofile.close();
     

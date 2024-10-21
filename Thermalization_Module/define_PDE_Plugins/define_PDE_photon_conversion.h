@@ -21,6 +21,8 @@ using namespace std;
 class Photon_Conversion_pars
 {
 private:
+    
+    double xkDn_xkn_int(double Tin_TCMB, int pow);
 
 public:
 
@@ -57,17 +59,20 @@ public:
     void set_params(double zcon, Cosmos &cosm);
 
     double P_con(double x);
-    void output_Px(double xmin, double xmax, int np=200);
-
     double Drho_rho_int(double Tin_TCMB);
     double DN_N_int(double Tin_TCMB);
-    void output_Drho_DN_int(double DTin_TCMB_min, double DTin_TCMB_max, int np=200);
-    void output_Initial_condition(string filename, double numin, double numax, int np=200);
 
     double DTin_TCMB();
-    double DT_N_Tin(); // temperature based on Number density
-
+    double DT_N_Tin();       // temperature based on Number density
     double xc_func(double zcon);
+
+    // distortion approximations
+    double nD_func(double x){ return G11_Int_pl/3.0/G21_Int_pl*nG_func(x)-nbb_func(x)/x; }
+
+    // output methods
+    void output_Px(string path, double xmin, double xmax, int np=200);
+    void output_Drho_DN_int(string path, double DTin_TCMB_min, double DTin_TCMB_max, int np=200);
+    void output_Initial_condition(string path, double numin, double numax, int np=200);
 
     void create_sstring_input(std::ostringstream &str) const
     {
@@ -174,8 +179,9 @@ public:
     double P_con(int ix); // cummulative conversion probability
     double P_sur(int ix); // cummulative survival probability
     
-    void output_dtau_con_dz(double zmin, double zmax);
-    void output_Px();
+    void output_dtau_con_dz(string path, double zmin, double zmax);
+    void output_Px(string path);
+    void output_approx_solution(string path);
 
     void create_sstring_input(std::ostringstream &str) const
     {

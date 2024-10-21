@@ -191,6 +191,8 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
     //----------------------------------------------------------------------------------------------
     if(heating_mode==10)
     {
+        string lpath="./Dark-photon-Figures/";
+
         if(inpI.PCpars.zcon>=inpI.PCpars_m.zcon_crit)
         {
             inpI.PCpars.set_params(inpI.PCpars.zcon, cosm);
@@ -207,9 +209,9 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
             //cout << (1.0+inpI.PCpars.DTin_TCMB())*pow(1.0+inpI.PCpars.Drho_rho, 0.25) << endl;
             //wait_f_r();
 
-            //inpI.PCpars.output_Drho_DN_int(1.0e-8, 10.0, 200);
-            //inpI.PCpars.output_Px(1.0e-8, 1.0e+2, 300);
-            //inpI.PCpars.output_Initial_condition(lpath+"PC_initial_conditions.dat", 1.0e-3, 1.0e+4, 300);
+            inpI.PCpars.output_Drho_DN_int(lpath, 1.0e-8, 10.0, 200);
+            inpI.PCpars.output_Px(lpath, 1.0e-8, 1.0e+2, 300);
+            inpI.PCpars.output_Initial_condition(lpath, 1.0e-3, 1.0e+4, 300);
         }
         else
         {
@@ -226,13 +228,13 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
             // assume initial temperature change is small (definitely ok for early times)
             Drho_rho=0.0;
             
-            inpI.PCpars_m.output_dtau_con_dz(1.0, 1.0e+5);
-            inpI.PCpars_m.output_Px();
+            inpI.PCpars_m.output_dtau_con_dz(lpath, 1.0, 1.0e+5);
+            inpI.PCpars_m.output_Px(lpath);
+            inpI.PCpars_m.output_approx_solution(lpath);
             //exit(1);
         }
 
         // some general outputs
-        string lpath="./Dark-photon-Figures/";
         //output_PC_gamma_functions(1.0e-5, 1.0e+3, 200);
         //output_epsilon_for_const_Drho_rho(lpath+"eps_const_Drho_rho_BBN.dat", cosm);
         //output_epsilon_for_const_gamma(lpath+"eps_const_gamma_star.dat", cosm);
