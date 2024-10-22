@@ -768,9 +768,14 @@ double find_eps_given_PC(double m_X, double Drh0_rho_v, Cosmos &cosm, string con
 {
     Photon_Conversion_data_eps d={m_X, Drh0_rho_v, cosm, con_case};
     
-    double eps_estimate=convert_gamma_to_eps(-Drh0_rho_v, cosm.m_X_to_zcon(m_X), m_X, cosm, con_case);
+    if(Drh0_rho_v>0.0)
+        cout << " find_eps_given_PC::This should not really happen as Drho/rho_in < 0 for conversion" << endl;
     
-    double a=log(1.0e-6*eps_estimate), b=log(eps_estimate*1.0e+3), acc=1.0e-8;
+    double DTin_TCMB=(-Drh0_rho_v<1.0e-6 ? -0.25*Drh0_rho_v : 1.0/pow(1.0+Drh0_rho_v, 4)-1.0 );
+    double gamma_CMB=gamma_DTin_TCMB(DTin_TCMB, con_case);
+    double eps_estimate=convert_gamma_to_eps(gamma_CMB, cosm.m_X_to_zcon(m_X), m_X, cosm, con_case);
+    
+    double a=log(1.0e-6*eps_estimate), b=log(eps_estimate*5.0), acc=1.0e-8;
     return exp(find_root_brent(func_find_eps, &d, a, b, acc, "find_eps_given_PC"));
 }
 
@@ -784,7 +789,7 @@ void output_epsilon_for_const_Drho_rho(string path, Cosmos &cosm, string con_cas
 
     int np_m=500;
     vector<double> m_X_arr;
-    init_xarr(1.0e-12, 1.0e-3, m_X_arr, np_m, 1, 0);
+    init_xarr(1.0e-12, 1.0e-1, m_X_arr, np_m, 1, 0);
 
     for(int i=0; i<np_m; i++)
     {
@@ -796,7 +801,7 @@ void output_epsilon_for_const_Drho_rho(string path, Cosmos &cosm, string con_cas
               //<< find_eps_given_PC(m_X_arr[i], -1.0e-4, cosm, con_case) << " "
               //<< find_eps_given_PC(m_X_arr[i], -1.0e-3, cosm, con_case) << " "
               << find_eps_given_PC(m_X_arr[i], -1.0e-2, cosm, con_case) << " "
-              //<< find_eps_given_PC(m_X_arr[i], -1.0e-1, cosm, con_case) << " "
+              << find_eps_given_PC(m_X_arr[i], -1.0e-1, cosm, con_case) << " "
               //<< find_eps_given_PC(m_X_arr[i], -2.0e-1, cosm, con_case) << " "
               //<< find_eps_given_PC(m_X_arr[i], 3.3e-1, cosm, con_case) << " "
               //<< find_eps_given_PC(m_X_arr[i], -4.0e-1, cosm, con_case) << " "
