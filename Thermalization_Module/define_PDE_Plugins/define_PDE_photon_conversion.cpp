@@ -1194,6 +1194,29 @@ void output_zcon_x(string filename, Cosmos &cosm, double m_X)
     ofstream ofile(filename.c_str());
     ofile.precision(8);
 
+    int nx=100;
+    vector<double> xarr;
+    init_xarr(1.0e-3, 1.0e+5, xarr, nx, 1, 0);
+
+    for(int i=0; i<nx; i++)
+    {
+        vector<double> zcons=cosm.m_X_to_zcon_x(m_X, xarr[i]);
+        
+        for(int iz=0; iz<(int)zcons.size(); iz++)
+            ofile << xarr[i] << " " << zcons[iz] << endl;
+    }
+    
+    ofile.close();
+    
+    return;
+}
+
+//==================================================================================================
+void output_Pcon_x(string filename, Cosmos &cosm, double m_X)
+{
+    ofstream ofile(filename.c_str());
+    ofile.precision(8);
+
     int nx=500;
     vector<double> xarr;
     init_xarr(1.0e-3, 1.0e+5, xarr, nx, 1, 0);
@@ -1202,9 +1225,6 @@ void output_zcon_x(string filename, Cosmos &cosm, double m_X)
     {
         vector<double> zcons=cosm.m_X_to_zcon_x(m_X, xarr[i]);
         
-//        for(int iz=0; iz<(int)zcons.size(); iz++)
-//            ofile << xarr[i] << " " << zcons[iz] << endl;
-
         double gamma1=0.0;
         for(int iz=0; iz<(int)zcons.size(); iz++)
         {
@@ -1232,10 +1252,11 @@ void output_zcon_x(string lpath, Cosmos &cosm)
     output_zcon_x(lpath+"zcon_x_5e-12.dat", cosm, 5.0e-12);
     output_zcon_x(lpath+"zcon_x_1e-12.dat", cosm, 1.0e-12);
     output_zcon_x(lpath+"zcon_x_5e-13.dat", cosm, 5.0e-13);
-    output_zcon_x(lpath+"zcon_x_1e-13_re.dat", cosm, 1.0e-13);
-    output_zcon_x(lpath+"zcon_x_5e-14_re.dat", cosm, 5.0e-14);
-    //output_zcon_x(lpath+"zcon_x_3e-14_re.dat", cosm, 3.0e-14);
-    //output_zcon_x(lpath+"zcon_x_2e-14_re.dat", cosm, 2.0e-14);
+    output_zcon_x(lpath+"zcon_x_1e-13.dat", cosm, 1.0e-13);
+    output_zcon_x(lpath+"zcon_x_8e-14.dat", cosm, 8.0e-14);
+    output_zcon_x(lpath+"zcon_x_5e-14.dat", cosm, 5.0e-14);
+    output_zcon_x(lpath+"zcon_x_3e-14_re.dat", cosm, 3.0e-14);
+    output_zcon_x(lpath+"zcon_x_2e-14_re.dat", cosm, 2.0e-14);
     exit(1);
 }
     

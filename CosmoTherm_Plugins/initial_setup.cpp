@@ -334,6 +334,7 @@ void convert_entries(const struct file_content &pfc,
     double dval;
     vector<double> dvals;
     string sval;
+    initial_def_PDE_vars &vars=inp.SPDE_pars.def_PDE_vars;
 
     //==============================================================================================
     // run mode
@@ -501,16 +502,16 @@ void convert_entries(const struct file_content &pfc,
     // power spectrum parameters
     //==============================================================================================
     parser_read(pfc, "amplitude of scalar perturbation A0", dval, found, show_params);
-    if(found) inp.SPDE_pars.def_PDE_vars.A0=dval;
+    if(found) vars.A0=dval;
 
     parser_read(pfc, "pivot scale k0", dval, found, show_params);
-    if(found) inp.SPDE_pars.def_PDE_vars.k0=dval;
+    if(found) vars.k0=dval;
 
     parser_read(pfc, "spectral index nS", dval, found, show_params);
-    if(found) inp.SPDE_pars.def_PDE_vars.nS=dval;
+    if(found) vars.nS=dval;
 
     parser_read(pfc, "running of spectral index nrun", dval, found, show_params);
-    if(found) inp.SPDE_pars.def_PDE_vars.nrun=dval;
+    if(found) vars.nrun=dval;
 
     //==============================================================================================
     // frequency grid setup and solver settings
@@ -525,7 +526,7 @@ void convert_entries(const struct file_content &pfc,
     if(found) inp.SPDE_pars.ze=dval;
 
     parser_read(pfc, "zlate", dval, found, show_params);
-    if(found) inp.SPDE_pars.zlate=inp.SPDE_pars.def_PDE_vars.zlate=dval;
+    if(found) inp.SPDE_pars.zlate=vars.zlate=dval;
 
     parser_read(pfc, "xmin", dval, found, show_params);
     if(found) inp.SPDE_pars.xmin=dval;
@@ -534,31 +535,31 @@ void convert_entries(const struct file_content &pfc,
     if(found) inp.SPDE_pars.xmax=dval;
 
     parser_read(pfc, "Heating mode", ival, found, show_params);
-    if(found) inp.SPDE_pars.def_PDE_vars.heating_mode=ival;
+    if(found) vars.heating_mode=ival;
 
     //---------------------------------------------------------------------------------------------
     // common settings for PDE problem
     //---------------------------------------------------------------------------------------------
     parser_read(pfc, "include Hubble cooling", ival, found, show_params);
-    if(found) inp.SPDE_pars.def_PDE_vars.include_Hubble=ival;
+    if(found) vars.include_Hubble=ival;
 
     parser_read(pfc, "emission/absorption mode", ival, found, show_params);
-    if(found) inp.SPDE_pars.def_PDE_vars.emission_mode=ival;
+    if(found) vars.emission_mode=ival;
 
     parser_read(pfc, "switch off CMB background", ival, found, show_params);
-    if(found) inp.SPDE_pars.def_PDE_vars.exclude_CMB=(bool)ival;
+    if(found) vars.exclude_CMB=(bool)ival;
 
     parser_read(pfc, "include Lyc absorption", ival, found, show_params);
-    if(found) inp.SPDE_pars.def_PDE_vars.include_Lyc_absorption=(bool)ival;
+    if(found) vars.include_Lyc_absorption=(bool)ival;
 
     parser_read(pfc, "evolve Xe", ival, found, show_params);
-    if(found) inp.SPDE_pars.def_PDE_vars.evolve_Xe=(bool)ival;
+    if(found) vars.evolve_Xe=(bool)ival;
 
     parser_read(pfc, "include collisions", ival, found, show_params);
-    if(found) inp.SPDE_pars.def_PDE_vars.include_collisions=ival;
+    if(found) vars.include_collisions=ival;
 
     parser_read(pfc, "solve DC emission integral", ival, found, show_params);
-    if(found) inp.SPDE_pars.def_PDE_vars.solve_Idc_integral=ival;
+    if(found) vars.solve_Idc_integral=ival;
 
     parser_read(pfc, "solver selection", sval, found, show_params);
     if(found) inp.SPDE_pars.solver=sval;
@@ -603,161 +604,152 @@ void convert_entries(const struct file_content &pfc,
         //-----------------------------------------------------------------------------------------
         // annihilation cases
         //-----------------------------------------------------------------------------------------
-        if(inp.SPDE_pars.def_PDE_vars.heating_mode==1)
+        if(vars.heating_mode==1)
         {
             parser_read(pfc, "f_ann", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.f_ann=dval;
+            if(found) vars.f_ann=dval;
         }
 
         //-----------------------------------------------------------------------------------------
         // decaying particle cases
         //-----------------------------------------------------------------------------------------
-        if(inp.SPDE_pars.def_PDE_vars.heating_mode==2)
+        if(vars.heating_mode==2)
         {
             parser_read(pfc, "f_X", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.f_X=dval;
+            if(found) vars.f_X=dval;
 
             parser_read(pfc, "z_X", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.z_X=dval;
+            if(found) vars.z_X=dval;
 
             parser_read(pfc, "decay: include Hubble change", ival, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.include_hubble_change=ival;
+            if(found) vars.include_hubble_change=ival;
 
             parser_read(pfc, "decay: Drho/rho_CMB", dval, found, show_params);
-            if(found)
-            {
-                inp.SPDE_pars.def_PDE_vars.f_X=inp.SPDE_pars.def_PDE_vars.z_X;
-                inp.SPDE_pars.def_PDE_vars.Drho_rho=dval;
-            }
+            if(found) { vars.f_X=vars.z_X; vars.Drho_rho=dval; }
             else
             {
                 parser_read(pfc, "decay: Drho/rho_initial", dval, found, show_params);
-
-                if(found)
-                {
-                    inp.SPDE_pars.def_PDE_vars.f_X=inp.SPDE_pars.def_PDE_vars.z_X;
-                    inp.SPDE_pars.def_PDE_vars.Drho_rho=dval/(1.0+dval);
-                }
+                if(found) { vars.f_X=vars.z_X; vars.Drho_rho=dval/(1.0+dval); }
             }
         }
 
         //-----------------------------------------------------------------------------------------
         // delta-function energy release around heating redshift z_h (in time)
         //-----------------------------------------------------------------------------------------
-        if(inp.SPDE_pars.def_PDE_vars.heating_mode==3)
+        if(vars.heating_mode==3)
         {
             parser_read(pfc, "f_h", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.f_h=dval;
+            if(found) vars.f_h=dval;
 
             parser_read(pfc, "z_h", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.z_h=dval;
+            if(found) vars.z_h=dval;
 
             parser_read(pfc, "delta: variable", sval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.variable_h=sval;
+            if(found) vars.variable_h=sval;
         }
 
         //-----------------------------------------------------------------------------------------
         // acoustic heating cases using approximations
         //-----------------------------------------------------------------------------------------
-        if(inp.SPDE_pars.def_PDE_vars.heating_mode==4)
+        if(vars.heating_mode==4)
         {
             parser_read(pfc, "amplitude of scalar perturbation A0", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.A0=dval;
+            if(found) vars.A0=dval;
 
             parser_read(pfc, "pivot scale k0", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.k0=dval;
+            if(found) vars.k0=dval;
 
             parser_read(pfc, "spectral index nS", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.nS=dval;
+            if(found) vars.nS=dval;
 
             parser_read(pfc, "running of spectral index nrun", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.nrun=dval;
+            if(found) vars.nrun=dval;
 
             parser_read(pfc, "treatment", sval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.treatment=sval;
+            if(found) vars.treatment=sval;
         }
 
         //-----------------------------------------------------------------------------------------
         // file for external heating rate
         //-----------------------------------------------------------------------------------------
-        if(inp.SPDE_pars.def_PDE_vars.heating_mode==5)
+        if(vars.heating_mode==5)
         {
             parser_read(pfc, "file with heating rate", sval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.heating_file_name=sval;
+            if(found) vars.heating_file_name=sval;
         }
 
         //-----------------------------------------------------------------------------------------
         // constant initialization for mu
         //-----------------------------------------------------------------------------------------
-        if(inp.SPDE_pars.def_PDE_vars.heating_mode==6)
+        if(vars.heating_mode==6)
         {
             parser_read(pfc, "initial mu-parameter", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.mu_in=dval;
+            if(found) vars.mu_in=dval;
         }
 
         //-----------------------------------------------------------------------------------------
         // photon injection problems
         //-----------------------------------------------------------------------------------------
-        if(inp.SPDE_pars.def_PDE_vars.heating_mode==7)
+        if(vars.heating_mode==7)
         {
             parser_read(pfc, "injection frequency xinj", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.xinj=dval;
+            if(found) vars.xinj=dval;
 
             parser_read(pfc, "fractional DN/N around xinj", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.DN_N=dval;
+            if(found) vars.DN_N=dval;
         }
 
         //-----------------------------------------------------------------------------------------
         // soft emission + heat problem setup
         //-----------------------------------------------------------------------------------------
-        if(inp.SPDE_pars.def_PDE_vars.heating_mode==8)
+        if(vars.heating_mode==8)
         {
             parser_read(pfc, "soft emission: model", sval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.SEpars.model=sval;
+            if(found) vars.SEpars.model=sval;
 
             parser_read(pfc, "soft emission: cutoff frequency xinj0", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.SEpars.xinj=dval;
+            if(found) vars.SEpars.xinj=dval;
 
             parser_read(pfc, "soft emission: fdm", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.SEpars.fdm=dval;
+            if(found) vars.SEpars.fdm=dval;
 
-            if(inp.SPDE_pars.def_PDE_vars.SEpars.fdm<=0.0)
+            if(vars.SEpars.fdm<=0.0)
             {
                 parser_read(pfc, "soft emission: Drho_rho", dval, found, show_params);
-                if(found) inp.SPDE_pars.def_PDE_vars.SEpars.Drho_rho=dval;
+                if(found) vars.SEpars.Drho_rho=dval;
             }
 
             parser_read(pfc, "soft emission: eps_soft", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.SEpars.eps_soft=dval;
+            if(found) vars.SEpars.eps_soft=dval;
 
             parser_read(pfc, "soft emission: gamma", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.SEpars.gamma=dval;
+            if(found) vars.SEpars.gamma=dval;
 
             parser_read(pfc, "soft emission: ion-exc-heat", ival, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.SEpars.ion_exc_heat=ival;
+            if(found) vars.SEpars.ion_exc_heat=ival;
 
-            if(inp.SPDE_pars.def_PDE_vars.SEpars.gamma>=4.0)
+            if(vars.SEpars.gamma>=4.0)
                 throw_error("read_startup_data_parser", "soft emission gamma > 4", 1);
             
-            if(inp.SPDE_pars.def_PDE_vars.SEpars.model=="decay")
+            if(vars.SEpars.model=="decay")
             {
                 parser_read(pfc, "soft emission: Gamma_inj", dval, found, show_params);
-                if(found) inp.SPDE_pars.def_PDE_vars.SEpars.Gamma_inj=dval;
+                if(found) vars.SEpars.Gamma_inj=dval;
             }
 
-            if(inp.SPDE_pars.def_PDE_vars.SEpars.model=="power")
+            if(vars.SEpars.model=="power")
             {
                 parser_read(pfc, "soft emission: f(z) power-law index", dval, found, show_params);
-                if(found) inp.SPDE_pars.def_PDE_vars.SEpars.power=dval;
+                if(found) vars.SEpars.power=dval;
             }
                 
-            if(inp.SPDE_pars.def_PDE_vars.SEpars.model=="single")
+            if(vars.SEpars.model=="single")
             {
                 parser_read(pfc, "soft emission: f(z) zinj", dval, found, show_params);
                 if(found)
                 {
-                    inp.SPDE_pars.def_PDE_vars.SEpars.zinj=dval;
-                    inp.SPDE_pars.def_PDE_vars.z_h=dval; // to make the energy integrals more accurate
+                    vars.SEpars.zinj=dval;
+                    vars.z_h=dval; // to make the energy integrals more accurate
                 }
             }
         }
@@ -765,54 +757,57 @@ void convert_entries(const struct file_content &pfc,
         //-----------------------------------------------------------------------------------------
         // Cosmic string
         //-----------------------------------------------------------------------------------------
-        if(inp.SPDE_pars.def_PDE_vars.heating_mode==9)
+        if(vars.heating_mode==9)
         {
             parser_read(pfc, "cosmic-string: Gmu", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.CSpars.Gmu=dval;
+            if(found) vars.CSpars.Gmu=dval;
 
             parser_read(pfc, "cosmic-string: cur", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.CSpars.cur=dval;
+            if(found) vars.CSpars.cur=dval;
 
             parser_read(pfc, "cosmic-string: alpha", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.CSpars.alpha=dval;
+            if(found) vars.CSpars.alpha=dval;
 
             parser_read(pfc, "cosmic-string: gamma_grav", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.CSpars.gamma_grav=dval;
+            if(found) vars.CSpars.gamma_grav=dval;
 
             parser_read(pfc, "cosmic-string: gamma_gamma", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.CSpars.gamma_gamma=dval;
+            if(found) vars.CSpars.gamma_gamma=dval;
             
             parser_read(pfc, "cosmic-string: add_matter_CS", ival, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.CSpars.add_matter_CS=ival;
+            if(found) vars.CSpars.add_matter_CS=ival;
             
             parser_read(pfc, "cosmic-string: ion-exc-heat", ival, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.CSpars.ion_exc_heat=ival;
+            if(found) vars.CSpars.ion_exc_heat=ival;
         }
 
         //-----------------------------------------------------------------------------------------
         // photon conversion
         //-----------------------------------------------------------------------------------------
-        if(inp.SPDE_pars.def_PDE_vars.heating_mode==10)
+        if(vars.heating_mode==10)
         {
-            inp.SPDE_pars.def_PDE_vars.PCpars.verbosity=inp.SPDE_pars.def_PDE_vars.PCpars_m.verbosity=inp.verbosity;
+            vars.PCpars.verbosity=vars.PCpars_m.verbosity=inp.verbosity;
 
             parser_read(pfc, "photon-conversion: case", sval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.PCpars.con_case=inp.SPDE_pars.def_PDE_vars.PCpars_m.con_case=sval;
+            if(found) vars.PCpars.con_case=vars.PCpars_m.con_case=sval;
 
             parser_read(pfc, "photon-conversion: m_X", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.PCpars.m_X=inp.SPDE_pars.def_PDE_vars.PCpars_m.m_X=dval;
+            if(found) vars.PCpars.m_X=vars.PCpars_m.m_X=dval;
 
             parser_read(pfc, "photon-conversion: eps_X", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.PCpars.eps_X=inp.SPDE_pars.def_PDE_vars.PCpars_m.eps_X=dval;
+            if(found) vars.PCpars.eps_X=vars.PCpars_m.eps_X=dval;
 
             parser_read(pfc, "photon-conversion: gamma_X", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.PCpars.gamma_X=inp.SPDE_pars.def_PDE_vars.PCpars_m.gamma_X=dval;
+            if(found) vars.PCpars.gamma_X=vars.PCpars_m.gamma_X=dval;
+
+            parser_read(pfc, "photon-conversion: eps_X/m_X", dval, found, show_params);
+            if(found) vars.PCpars.eps_X=vars.PCpars_m.eps_X=dval*vars.PCpars_m.m_X;
 
             parser_read(pfc, "photon-conversion: zcon_crit", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.PCpars_m.zcon_crit=dval;
+            if(found) vars.PCpars_m.zcon_crit=dval;
 
             parser_read(pfc, "photon-conversion: shift G2", ival, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.PCpars_m.shift_G2=(bool)ival;
+            if(found) vars.PCpars_m.shift_G2=(bool)ival;
         }
     }
 
@@ -820,69 +815,69 @@ void convert_entries(const struct file_content &pfc,
     // atomic transition physics
     //---------------------------------------------------------------------------------------------
     parser_read(pfc, "atomic trans: include Atomic emission terms", ival, found, show_params);
-    if(found) inp.SPDE_pars.def_PDE_vars.include_Atomic_Source_term=ival;
+    if(found) vars.include_Atomic_Source_term=ival;
 
-    if(inp.SPDE_pars.def_PDE_vars.include_Atomic_Source_term)
+    if(vars.include_Atomic_Source_term)
     {
         parser_read(pfc, "atomic trans: Atomic frequency points", ival, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.nptsx=ival;
+        if(found) vars.nptsx=ival;
 
         parser_read(pfc, "atomic trans: number of Shells", ival, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.nShells=ival;
+        if(found) vars.nShells=ival;
 
         parser_read(pfc, "atomic trans: include bound-bound transitions", ival, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.bb_trans=ival;
+        if(found) vars.bb_trans=ival;
 
         parser_read(pfc, "atomic trans: include free-bound transitions", ival, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.fb_trans=ival;
+        if(found) vars.fb_trans=ival;
 
         parser_read(pfc, "Atomic Trans: include helium II", ival, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.include_HeII=(bool)ival;
+        if(found) vars.include_HeII=(bool)ival;
     }
 
     //---------------------------------------------------------------------------------------------
     // parameters for photon injection from decaying particles [added Boris Bolliet, May 2018]
     //---------------------------------------------------------------------------------------------
     parser_read(pfc, "include photon injection from decaying particle", ival, found, show_params);
-    if(found) inp.SPDE_pars.def_PDE_vars.include_photon_injection_decay=ival;
+    if(found) vars.include_photon_injection_decay=ival;
 
-    if(inp.SPDE_pars.def_PDE_vars.include_photon_injection_decay)
+    if(vars.include_photon_injection_decay)
     {
         parser_read(pfc, "photon injection: f_dec", dval, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.PIpars.f_dec=dval;
+        if(found) vars.PIpars.f_dec=dval;
 
-        if(inp.SPDE_pars.def_PDE_vars.PIpars.f_dec==0.0)
+        if(vars.PIpars.f_dec==0.0)
         {
             parser_read(pfc, "photon injection: DN_N_dec", dval, found, show_params);
-            if(found) inp.SPDE_pars.def_PDE_vars.PIpars.DN_N=dval;
+            if(found) vars.PIpars.DN_N=dval;
 
-            if(inp.SPDE_pars.def_PDE_vars.PIpars.DN_N==0.0)
+            if(vars.PIpars.DN_N==0.0)
             {
                 parser_read(pfc, "photon injection: Drho_rho_dec", dval, found, show_params);
-                if(found) inp.SPDE_pars.def_PDE_vars.PIpars.Drho_rho=dval;
+                if(found) vars.PIpars.Drho_rho=dval;
             }
         }
 
         parser_read(pfc, "photon injection: x_dec", dval, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.PIpars.x_dec=dval;
+        if(found) vars.PIpars.x_dec=dval;
 
         parser_read(pfc, "photon injection: mX_dec_in_eV", dval, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.PIpars.x_dec=dval/(2.0*inp.cosm_pars.T0*const_kB/const_e);
+        if(found) vars.PIpars.x_dec=dval/(2.0*inp.cosm_pars.T0*const_kB/const_e);
 
         parser_read(pfc, "photon injection: Gamma_dec", dval, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.PIpars.Gamma_dec=dval;
+        if(found) vars.PIpars.Gamma_dec=dval;
 
         parser_read(pfc, "photon injection: sig_dec", dval, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.PIpars.sig_dec=dval;
+        if(found) vars.PIpars.sig_dec=dval;
 
         parser_read(pfc, "photon injection: HFdens", ival, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.HFdens=ival;
+        if(found) vars.HFdens=ival;
 
         parser_read(pfc, "photon injection: energy norm", ival, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.pi_energy_norm=ival;
+        if(found) vars.pi_energy_norm=ival;
 
         parser_read(pfc, "photon injection: stimulated", ival, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.PIpars.stim=(bool)ival;
+        if(found) vars.PIpars.stim=(bool)ival;
     }
 
     //==============================================================================================
@@ -912,10 +907,10 @@ void convert_entries(const struct file_content &pfc,
     if(inp.runmode=="Greens-nu" || inp.runmode=="Greens-nu-z")
     {
         parser_read(pfc, "injection frequency xinj", dval, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.xinj=dval;
+        if(found) vars.xinj=dval;
 
         parser_read(pfc, "fractional DN/N around xinj", dval, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.DN_N=dval;
+        if(found) vars.DN_N=dval;
     }
 
     //==============================================================================================
@@ -942,7 +937,7 @@ void convert_entries(const struct file_content &pfc,
         if(found) inp.Vis.Drho_rho=dval;
 
         parser_read(pfc, "visibility: include Hubble change", ival, found, show_params);
-        if(found) inp.SPDE_pars.def_PDE_vars.include_hubble_change=ival;
+        if(found) vars.include_hubble_change=ival;
     }
 
     //==============================================================================================
