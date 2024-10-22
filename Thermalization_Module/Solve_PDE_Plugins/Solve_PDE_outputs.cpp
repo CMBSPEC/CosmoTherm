@@ -147,9 +147,9 @@ void write_parameter_info(string path, string exten,
     sPDE.create_sstring(str, 0);
     dPDE.create_sstring(str);
 
-    create_directory_if_it_does_not_exist(path+"parameter_info", 1);
+    create_directory_if_it_does_not_exist(path+"run_info", 1);
 
-    ofstream ofile((path+"parameter_info"+exten).c_str());
+    ofstream ofile((path+"run_info"+"parameter_info"+exten).c_str());
     ofile << str.str();
     ofile.close();
 
