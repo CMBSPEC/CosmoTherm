@@ -368,12 +368,15 @@ double xpn_int_all(int power, double gammas, string con_case)
 }
 
 //==================================================================================================
-double func_find_Tin_gamma(double *lnDTin_TCMB, void *p)
+double func_find_Tin_gamma(double *lnTin_TCMB, void *p)
 {
     Data_Tin d=*((Data_Tin *)p);
     
-    double DT_T=exp(*lnDTin_TCMB);
-    double Tin_TCMB=1.0+DT_T;
+    //double DT_T=exp(*lnDTin_TCMB);
+    //double Tin_TCMB=1.0+DT_T;
+    
+    double Tin_TCMB=exp(*lnTin_TCMB);
+    double DT_T=Tin_TCMB-1.0;
     double gammas=convert_gamma(d.gamma, Tin_TCMB, d.con_case);
     
     // more robust treatment
@@ -428,10 +431,32 @@ double DTin_TCMB_gamma(double gamma, string con_case="dark-photon")
     if(gamma<1.0e-8) return DTin_TCMB_gamma_low(gamma, con_case);
         
     Data_Tin d={gamma, con_case};
-    double a=log(1.0e-20), b=log(1.0e+10), acc=1.0e-8;
+    double a=log(1.0e-15), b=log(1.0e+15), acc=1.0e-8;
     std::ostringstream str;
-    str << "DTin_TCMB_gamma : gamma = " << gamma << " " << con_case;
-    return exp(find_root_brent(func_find_Tin_gamma, &d, a, b, acc, str.str()));
+
+    return exp(find_root_brent(func_find_Tin_gamma, &d, a, b, acc, str.str()))-1.0;
+}
+
+//==================================================================================================
+// find approximate gamma given DT/TCMB
+//==================================================================================================
+double func_gamma_DTin_TCMB(double *lngamma, void *p)
+{
+    Data_Tin d=*((Data_Tin *)p);
+    
+    // comment: here d.gamma is set to DTin_TCMB...
+    return d.gamma-DTin_TCMB_gamma_approx(exp(*lngamma), d.con_case);
+}
+
+double gamma_DTin_TCMB(double DTin_TCMB, string con_case="dark-photon")
+{
+    Data_Tin d={DTin_TCMB, con_case};
+    double a=log(1.0e-10), b=log(1.0e+12), acc=1.0e-8;
+
+    std::ostringstream str;
+    str << "gamma_DTin_TCMB : DTin_TCMB = " << DTin_TCMB << " " << con_case;
+    
+    return exp(find_root_brent(func_gamma_DTin_TCMB, &d, a, b, acc, str.str()));
 }
 
 //==================================================================================================
@@ -665,16 +690,17 @@ void Photon_Conversion_pars::output_Initial_condition(string path, double numin,
 // function to search for solutions of fixed Drho_rho_in
 //
 //==================================================================================================
-Photon_Conversion_pars Set_PC_values(double m_X, double eps, Cosmos &cosm, string con_case)
+Photon_Conversion_pars Set_PC_values(double m_X, double eps_X, Cosmos &cosm, string con_case)
 {
     Photon_Conversion_pars PCpars;
     
     PCpars.con_case=con_case;
     PCpars.zcon=cosm.m_X_to_zcon(m_X);
     PCpars.m_X=m_X;
-    PCpars.eps_X=eps;
+    PCpars.eps_X=eps_X;
     PCpars.set_params(PCpars.zcon, cosm);
- 
+    //PCpars.show(); wait_f_r();
+    
     return PCpars;
 }
 
@@ -946,9 +972,11 @@ double find_eps_limit(double m_X, Cosmos &cosm, string con_case,
     
     Photon_Conversion_data_eps d={m_X, Drho_rho_lim, cosm, con_case};
     
-    double eps_estimate=convert_gamma_to_eps(Drho_rho_lim, cosm.m_X_to_zcon(m_X), m_X, cosm, con_case);
+    double DTin_TCMB=(Drho_rho_lim<1.0e-6 ? 0.25*Drho_rho_lim : pow(1.0+Drho_rho_lim, 4)-1.0);
+    double gamma_CMB=gamma_DTin_TCMB(DTin_TCMB, con_case);
+    double eps_estimate=convert_gamma_to_eps(gamma_CMB, cosm.m_X_to_zcon(m_X), m_X, cosm, con_case);
     
-    double a=log(1.0e-6*eps_estimate), b=log(eps_estimate*1.0e+3), acc=1.0e-8;
+    double a=log(1.0e-8*eps_estimate), b=log(eps_estimate*1.0e+3), acc=1.0e-8;
     double eps=exp(find_root_brent(func_find_eps_limit, &d, a, b, acc, "find_eps_limit"));
     
     //cout << m_X << " " << eps << " "
@@ -983,7 +1011,7 @@ void output_limits_m_X(string path, Cosmos &cosm, string con_case)
               //<< find_eps_limit(m_X_arr[i], cosm, con_case, FIRAS_small, "precomputed") << " "
               //<< find_eps_limit(m_X_arr[i], cosm, con_case, FIRAS_exact, "precomputed") << " "
               << find_eps_limit(m_X_arr[i], cosm, con_case, FIRAS_small, "Jbb") << " "
-              << find_eps_limit(m_X_arr[i], cosm, con_case, FIRAS_small, "Jbb_refined") << " "
+              //<< find_eps_limit(m_X_arr[i], cosm, con_case, FIRAS_small, "Jbb_refined") << " "
               //
               //<< find_eps_limit(m_X_arr[i], cosm, con_case, PIXIE_small, "precomputed") << " "
               //<< find_eps_limit(m_X_arr[i], cosm, con_case, PIXIE_exact, "precomputed") << " "
@@ -1041,10 +1069,16 @@ double find_eps_Fixed_TCMB_PC(double m_X, double TCMB_keV, Cosmos &cosm, string 
     if(DT_TCMB<=0.0) return 0.0;
     
     Photon_Conversion_data_eps d={m_X, DT_TCMB, cosm, con_case};
-    double a=log(1.0e-16), b=log(1.0e-2), acc=1.0e-8;
-
+    
+    double gamma_CMB=gamma_DTin_TCMB(DT_TCMB, con_case);
+    double eps_estimate=convert_gamma_to_eps(gamma_CMB, zcon, m_X, cosm, con_case);
+    double a=log(1.0e-6*eps_estimate), b=log(eps_estimate*5.0), acc=1.0e-8;
+    double fl=func_find_eps_DT_T(&a, &d), fu=func_find_eps_DT_T(&b, &d);
+    
+    if(fu*fl>0.0) return 0.0;
+    
     str << " search range = " << exp(a) << " " << exp(b);
-    str << " boundary values = " << func_find_eps_DT_T(&a, &d) << " " << func_find_eps_DT_T(&b, &d);
+    str << " boundary values = " << fl << " " << fu;
 
     return exp(find_root_brent(func_find_eps_DT_T, &d, a, b, acc, str.str()));
 }
@@ -1059,7 +1093,7 @@ void output_epsilon_for_const_TCMB(string path, Cosmos &cosm, string con_case)
 
     int np_m=1000;
     vector<double> m_X_arr;
-    init_xarr(1.0e-8, 1.0e-2, m_X_arr, np_m, 1, 0);
+    init_xarr(1.0e-12, 1.0e-2, m_X_arr, np_m, 1, 0);
 
     for(int i=0; i<np_m; i++)
     {
