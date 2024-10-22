@@ -149,7 +149,7 @@ void write_parameter_info(string path, string exten,
 
     create_directory_if_it_does_not_exist(path+"run_info", 1);
 
-    ofstream ofile((path+"run_info"+"parameter_info"+exten).c_str());
+    ofstream ofile((path+"run_info/"+"parameter_info"+exten).c_str());
     ofile << str.str();
     ofile.close();
 
