@@ -181,15 +181,18 @@ public:
     ~Photon_Conversion_pars_multiple(){}
     
     void set_params(vector<double> xa, Cosmos &cosm);
+    void set_gammas(double eps_X, Cosmos &cosm);
 
     // time-dependence of conversion process
     double dtau_con_dz(int ix, double z);
     double P_con(int ix); // cummulative conversion probability
     double P_sur(int ix); // cummulative survival probability
-    
+    void approx_solutions(double T0, vector<double> &nu_GHz, vector<double> &DI_l, vector<double> &DI_m);
+
     void output_dtau_con_dz(string path, double zmin, double zmax);
     void output_Px(string path);
-    void output_approx_solution(string path);
+    void output_approx_solution(string path, double T0=2.7255);
+    void output_approximate_limits(double T0=2.7255);
 
     void create_sstring_input(std::ostringstream &str) const
     {

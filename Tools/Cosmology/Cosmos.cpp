@@ -1837,8 +1837,13 @@ vector<double> Cosmos :: m_X_to_zcon(double m_X, double omega_phot_eV)
 {
     Search_Dark_Phot_Conv_z d={m_X*m_X, 0.0, this};
     double lz1=log(1.0e-2), lz2=log(1.0e+15), lzacc=1.0e-8;
-    double zcon_low=exp(find_root_brent(func_m_X_to_zcon, &d, lz1, lz2, lzacc, "m_X_to_zcon"));
+    double zcon_low;
     double zsing=1.0e+4;
+    
+    // at lower mass one can have conversions only at high frequencies
+    if(m_X>1.0e-12)
+        zcon_low=exp(find_root_brent(func_m_X_to_zcon, &d, lz1, lz2, lzacc, "m_X_to_zcon"));
+    else zcon_low=zsing/2.0;
     
     // this domain only has simple solutions when no resonances are present...
     if(omega_phot_eV==0.0 || zcon_low>zsing) return {zcon_low};
@@ -1862,6 +1867,9 @@ vector<double> Cosmos :: m_X_to_zcon(double m_X, double omega_phot_eV)
     }
     while (z1<zsing);
     
+    // if no solution found at low frequencies even, alert calling program
+    if(zcons.size()==0) zcons.push_back(-1.0);
+    
     return zcons;
 }
 
@@ -1869,8 +1877,6 @@ vector<double> Cosmos :: m_X_to_zcon(double m_X, double omega_phot_eV)
 double Cosmos :: m_X_to_zcon(double m_X)
 {
     vector<double> sol=m_X_to_zcon(m_X, 0.0);
-    
-    if(sol.size()==0) return -1.0;
     
     return sol[0];
 }
@@ -1887,8 +1893,13 @@ vector<double> Cosmos :: m_X_to_zcon_x(double m_X, double x)
 {
     Search_Dark_Phot_Conv_z d={m_X*m_X, 0.0, this};
     double lz1=log(1.0e-2), lz2=log(1.0e+15), lzacc=1.0e-8;
-    double zcon_low=exp(find_root_brent(func_m_X_to_zcon_x, &d, lz1, lz2, lzacc, "m_X_to_zcon_x"));
+    double zcon_low;
     double zsing=1.0e+4;
+    
+    // at lower mass one can have conversions only at high frequencies
+    if(m_X>1.0e-12)
+        zcon_low=exp(find_root_brent(func_m_X_to_zcon_x, &d, lz1, lz2, lzacc, "m_X_to_zcon_x"));
+    else zcon_low=zsing/2.0;
     
     // this domain only has simple solutions when no resonances are present...
     if(zcon_low>zsing) return {zcon_low};
@@ -1912,6 +1923,9 @@ vector<double> Cosmos :: m_X_to_zcon_x(double m_X, double x)
     }
     while (z1<zsing);
     
+    // if no solution found at low frequencies even, alert calling program
+    if(zcons.size()==0) zcons.push_back(-1.0);
+
     return zcons;
 }
 

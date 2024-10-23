@@ -964,6 +964,12 @@ double func_find_eps_limit(double *lneps, void *p)
     return d.val - fabs(PC_compute_Drho_rho_dis(d.m_X, exp(*lneps), d.cosm, d.con_case));
 }
 
+double func_find_eps_limit_epsom(double *lnepsom, void *p)
+{
+    Photon_Conversion_data_eps d=*((Photon_Conversion_data_eps *)p);
+    return d.val - fabs(PC_compute_Drho_rho_dis(d.m_X, exp(*lnepsom)*d.m_X, d.cosm, d.con_case));
+}
+
 double find_eps_limit(double m_X, Cosmos &cosm, string con_case,
                       Distortion_Constraints_Data &DC, string sel)
 {
@@ -981,8 +987,20 @@ double find_eps_limit(double m_X, Cosmos &cosm, string con_case,
     double gamma_CMB=gamma_DTin_TCMB(DTin_TCMB, con_case);
     double eps_estimate=convert_gamma_to_eps(gamma_CMB, cosm.m_X_to_zcon(m_X), m_X, cosm, con_case);
     
-    double a=log(1.0e-8*eps_estimate), b=log(eps_estimate*1.0e+3), acc=1.0e-8;
-    double eps=exp(find_root_brent(func_find_eps_limit, &d, a, b, acc, "find_eps_limit"));
+    if(con_case=="dark-photon")
+    {
+        double a=log(1.0e-8*eps_estimate), b=log(eps_estimate*1.0e+3), acc=1.0e-8;
+        double eps=exp(find_root_brent(func_find_eps_limit, &d, a, b, acc, "find_eps_limit"));
+        
+        return eps;
+    }
+    else if(con_case=="axion")
+    {
+        double a=log(1.0e-8*eps_estimate/m_X), b=log(eps_estimate*1.0e+3/m_X), acc=1.0e-8;
+        double epsom=exp(find_root_brent(func_find_eps_limit_epsom, &d, a, b, acc, "find_eps_limit"));
+        
+        return epsom*m_X;
+    }
     
     //cout << m_X << " " << eps << " "
     //      << Drho_rho_lim << " "
@@ -990,7 +1008,7 @@ double find_eps_limit(double m_X, Cosmos &cosm, string con_case,
     //      << PC_compute_Drho_rho_dis_xc(m_X, eps, cosm)
     //      << endl;
     
-    return eps;
+    return 0.0;
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -1003,7 +1021,7 @@ void output_limits_m_X(string path, Cosmos &cosm, string con_case)
 
     int np_m=1000;
     vector<double> m_X_arr;
-    init_xarr(1.0e-12, 3.0e-4, m_X_arr, np_m, 1, 0);
+    init_xarr(1.0e-4, 3.0e-4, m_X_arr, np_m, 1, 0);
 
     Distortion_Constraints_Data FIRAS_small("FIRAS_small.dat", 5.3e-5);
     Distortion_Constraints_Data FIRAS_exact("FIRAS_exact.dat", 6.0e-5);
@@ -1158,10 +1176,10 @@ void output_m_X(string filename, Cosmos &cosm)
     ofstream ofile(filename.c_str());
     ofile.precision(8);
 
-    int nz=500000;
+    int nz=1000;
     vector<double> zarr;
-    init_xarr(8.0e+2, 2.0e+3, zarr, nz, 1, 0);
-    //init_xarr(1.0e-2, 1.0e+3, zarr, nz, 1, 0);
+    //init_xarr(8.0e+2, 2.0e+3, zarr, nz, 1, 0);
+    init_xarr(1.0e-2, 1.0e+4, zarr, nz, 1, 0);
 
     for(int i=0; i<nz; i++)
     {
@@ -1169,15 +1187,16 @@ void output_m_X(string filename, Cosmos &cosm)
         
         ofile << zarr[i] << " "
               << cosm.m_gamma_eV(zarr[i]) << " "
-              << cosm.m_gamma_eV(zarr[i], 0.5*T_eV) << " "
-              << cosm.m_gamma_eV(zarr[i], 1.0*T_eV) << " "
-              << cosm.m_gamma_eV(zarr[i], 3.0*T_eV) << " "
-              << cosm.m_gamma_eV(zarr[i], 5.0*T_eV) << " "
-              << cosm.m_gamma_eV(zarr[i], 10.0*T_eV) << " "
-              << cosm.m_gamma_eV(zarr[i], 20.0*T_eV) << " "
-              << cosm.m_gamma_eV(zarr[i], 30.0*T_eV) << " "
-              << cosm.m_gamma_eV(zarr[i], 40.0*T_eV) << " "
-              << cosm.m_gamma_eV(zarr[i], 50.0*T_eV) << " "
+//              << cosm.m_gamma_eV(zarr[i], 0.5*T_eV) << " "
+//              << cosm.m_gamma_eV(zarr[i], 1.0*T_eV) << " "
+//              << cosm.m_gamma_eV(zarr[i], 3.0*T_eV) << " "
+//              << cosm.m_gamma_eV(zarr[i], 5.0*T_eV) << " "
+//              << cosm.m_gamma_eV(zarr[i], 10.0*T_eV) << " "
+//              << cosm.m_gamma_eV(zarr[i], 20.0*T_eV) << " "
+//              << cosm.m_gamma_eV(zarr[i], 30.0*T_eV) << " "
+//              << cosm.m_gamma_eV(zarr[i], 40.0*T_eV) << " "
+//              << cosm.m_gamma_eV(zarr[i], 50.0*T_eV) << " "
+//
 //              << cosm.m_gamma_eV(1.0e-1, zarr[i]*T_eV) << " "
 //              << cosm.m_gamma_eV(1.0e+0, zarr[i]*T_eV) << " "
 //              << cosm.m_gamma_eV(1.0e+1, zarr[i]*T_eV) << " "
@@ -1294,8 +1313,10 @@ void output_zcon_x(string lpath, Cosmos &cosm)
     output_zcon_x(lpath+"zcon_x_1e-13.dat", cosm, 1.0e-13);
     output_zcon_x(lpath+"zcon_x_8e-14.dat", cosm, 8.0e-14);
     output_zcon_x(lpath+"zcon_x_5e-14.dat", cosm, 5.0e-14);
-    output_zcon_x(lpath+"zcon_x_3e-14_re.dat", cosm, 3.0e-14);
-    output_zcon_x(lpath+"zcon_x_2e-14_re.dat", cosm, 2.0e-14);
+    output_zcon_x(lpath+"zcon_x_3e-14.dat", cosm, 3.0e-14);
+    output_zcon_x(lpath+"zcon_x_2e-14.dat", cosm, 2.0e-14);
+    output_zcon_x(lpath+"zcon_x_1e-14.dat", cosm, 1.0e-14);
+    output_zcon_x(lpath+"zcon_x_1e-15.dat", cosm, 1.0e-15);
     exit(1);
 }
     
@@ -1306,26 +1327,13 @@ void output_zcon_x(string lpath, Cosmos &cosm)
 // This limits the treatment to cases z < 10^6
 //
 //==================================================================================================
-void Photon_Conversion_pars_multiple::set_params(vector<double> xa, Cosmos &cosm)
+void Photon_Conversion_pars_multiple::set_gammas(double eps_X, Cosmos &cosm)
 {
-    if(eps_X==0.0 && m_X==0.0)
-        throw_error("Photon_Conversion_pars_multiple::set_params", "first set main inputs", 1);
+    if(m_X==0.0 || zcon.size()==0)
+        throw_error("Photon_Conversion_pars_multiple::set_gammas", "first set main inputs", 1);
     
-    //----------------------------------------------------------------------------------------------
-    //save info on x grid
-    //----------------------------------------------------------------------------------------------
-    this->xa=xa;
-    this->nx=xa.size();
-    double eps_con=1.0e-3; // neglect conversions at given x that are below gamma_max*eps_con
-    
-    //----------------------------------------------------------------------------------------------
-    // determine conversion redshifts
-    //----------------------------------------------------------------------------------------------
-    for(int ix=0; ix<nx; ix++)
-    {
-        vector<double> zcons=cosm.m_X_to_zcon_x(m_X, xa[ix]);
-        zcon.push_back(zcons);
-    }
+    this->eps_X=eps_X;
+    gamma.clear();
     
     //----------------------------------------------------------------------------------------------
     // setup case
@@ -1354,7 +1362,38 @@ void Photon_Conversion_pars_multiple::set_params(vector<double> xa, Cosmos &cosm
             gamma.push_back(gammas);
         }
     }
-    else throw_error("Photon_Conversion_pars_multiple::set_params", "case unknown", 3);
+    else throw_error("Photon_Conversion_pars_multiple::set_gammas", "case unknown", 3);
+}
+
+void Photon_Conversion_pars_multiple::set_params(vector<double> xa, Cosmos &cosm)
+{
+    if(eps_X==0.0 && m_X==0.0)
+        throw_error("Photon_Conversion_pars_multiple::set_params", "first set main inputs", 1);
+    
+    //----------------------------------------------------------------------------------------------
+    // save info on x grid
+    //----------------------------------------------------------------------------------------------
+    this->xa=xa;
+    this->nx=xa.size();
+
+    //----------------------------------------------------------------------------------------------
+    // neglect conversions at given x that are below gamma_max*eps_con
+    //----------------------------------------------------------------------------------------------
+    double eps_con=1.0e-3;
+    
+    //----------------------------------------------------------------------------------------------
+    // determine conversion redshifts
+    //----------------------------------------------------------------------------------------------
+    for(int ix=0; ix<nx; ix++)
+    {
+        vector<double> zcons=cosm.m_X_to_zcon_x(m_X, xa[ix]);
+        zcon.push_back(zcons);
+    }
+    
+    //----------------------------------------------------------------------------------------------
+    // setup gammas
+    //----------------------------------------------------------------------------------------------
+    set_gammas(eps_X, cosm);
 
     //----------------------------------------------------------------------------------------------
     // find maximum value at each x and keep those that are comparable in order
@@ -1444,6 +1483,48 @@ double Photon_Conversion_pars_multiple::P_con(int ix)
 double Photon_Conversion_pars_multiple::P_sur(int ix){ return 1.0-P_con(ix); }
 
 //==================================================================================================
+// compute analytic approximation
+//==================================================================================================
+void Photon_Conversion_pars_multiple::approx_solutions(double T0,
+                                                       vector<double> &nu_GHz,
+                                                       vector<double> &DI_l,
+                                                       vector<double> &DI_m)
+{
+    nu_GHz=xa; DI_l=xa; DI_m=xa; // copy x vector
+
+    double DG2_l=0.0, DG2_m=0.0;
+
+    for(int ix=0; ix<nx; ix++)
+    {
+        double nbb=nbb_func(xa[ix]);
+        DI_l[ix]=-P_con(-ix)*nbb;
+        DI_m[ix]=-P_con( ix)*nbb;
+        
+        // compute integral in terms of N_gamma
+        if(ix>0)
+        {
+            DG2_l+=(pow(xa[ix], 2)*DI_l[ix]+pow(xa[ix-1], 2)*DI_l[ix-1])*(xa[ix]-xa[ix-1])/2.0;
+            DG2_m+=(pow(xa[ix], 2)*DI_m[ix]+pow(xa[ix-1], 2)*DI_m[ix-1])*(xa[ix]-xa[ix-1])/2.0;
+        }
+    }
+    
+    double fac=2.0*const_h/const_cl/const_cl/pow(const_h_kb/T0, 3)*1.0e+23; // Jy/sr
+    for(int ix=0; ix<nx; ix++)
+    {
+        double x=xa[ix], x3=pow(x, 3);
+        double Gx=x*exp(-x)/pow(one_minus_exp_mx(x), 2);
+        double DT_T_l=DG2_l/G21_Int_pl/3.0;
+        double DT_T_m=DG2_m/G21_Int_pl/3.0;
+
+        nu_GHz[ix]=xa[ix]/const_h_kb*T0/1.0e+9;
+        DI_l[ix]=fac*x3*(DI_l[ix]-DT_T_l*Gx);
+        DI_m[ix]=fac*x3*(DI_m[ix]-DT_T_m*Gx);
+    }
+    
+    return;
+}
+
+//==================================================================================================
 // output P(x)
 //==================================================================================================
 void Photon_Conversion_pars_multiple::output_dtau_con_dz(string path, double zmin, double zmax)
@@ -1483,39 +1564,54 @@ void Photon_Conversion_pars_multiple::output_Px(string path)
     return;
 }
 
-void Photon_Conversion_pars_multiple::output_approx_solution(string path)
+void Photon_Conversion_pars_multiple::output_approx_solution(string path, double T0)
 {
     ofstream ofile(path+"./approx_solution_multiple_"+con_case+".dat");
     ofile.precision(8);
 
-    double DG2_l=0.0, DG2_m=0.0;
-    vector<double> Dnx_l(nx, 0), Dnx_m(nx, 0);
+    vector<double> nu_GHz, DI_l, DI_m;
+    approx_solutions(T0, nu_GHz, DI_l, DI_m);
 
     for(int ix=0; ix<nx; ix++)
-    {
-        double nbb=nbb_func(xa[ix]);
-        Dnx_l[ix]=-P_con(-ix)*nbb;
-        Dnx_m[ix]=-P_con( ix)*nbb;
-        
-        if(ix>0)
-        {
-            DG2_l+=(pow(xa[ix], 2)*Dnx_l[ix]+pow(xa[ix-1], 2)*Dnx_l[ix-1])*(xa[ix]-xa[ix-1])/2.0;
-            DG2_m+=(pow(xa[ix], 2)*Dnx_m[ix]+pow(xa[ix-1], 2)*Dnx_m[ix-1])*(xa[ix]-xa[ix-1])/2.0;
-        }
-    }
+        ofile << xa[ix] << " " << nu_GHz[ix] << " " << DI_l[ix] << " " << DI_m[ix] << endl;
+
+    ofile.close();
     
-    double fac=2.0*const_h/const_cl/const_cl/pow(const_h_kb/2.7255, 3)*1.0e+23; // Jy/sr
-    for(int ix=0; ix<nx; ix++)
-    {
-        double x=xa[ix], x3=pow(x, 3);
-        double Gx=x*exp(-x)/pow(one_minus_exp_mx(x), 2);
-        double DT_T_l=DG2_l/G21_Int_pl/3.0;
-        double DT_T_m=DG2_m/G21_Int_pl/3.0;
+    return;
+}
 
-        ofile << xa[ix] << " "
-              << fac*x3*(Dnx_l[ix]-DT_T_l*Gx) << " "
-              << fac*x3*(Dnx_m[ix]-DT_T_m*Gx) << " "
-              << endl;
+//==================================================================================================
+void output_Px_var_m(string path, Cosmos &cosm, string con_case)
+{
+    ofstream ofile(path+"./Px_output_multiple_"+con_case+"_m_X.dat");
+    ofile.precision(8);
+    
+    //vector<double> mXa={5.0e-14, 1.0e-13, 1.0e-12, 1.0e-11, 1.0e-10, 1.0e-9};
+    //vector<double> mXa={1.0e-9, 1.0e-10, 1.0e-11, 1.0e-12};
+    vector<double> mXa={1.0e-12, 8.0e-13, 6.0e-13, 4.0e-13, 3.0e-13, 2.0e-13, 1.0e-13, 5.0e-14};
+    double epsom=1.0e-3;
+    vector<double> xa;
+    init_xarr(1.0e-3, 1.0e+5, xa, 5000, 1, 0);
+    
+    // setup cases
+    vector<Photon_Conversion_pars_multiple> PC(mXa.size());
+    for(int im=0; im<(int)mXa.size(); im++)
+    {
+        PC[im].m_X=mXa[im];
+        PC[im].eps_X=epsom*mXa[im];
+        PC[im].con_case=con_case;
+        PC[im].zcon_crit=0.0;
+        PC[im].set_params(xa, cosm);
+    }
+
+    for(int ix=0; ix<(int)xa.size(); ix++)
+    {
+        ofile << xa[ix] << " ";
+        
+        for(int im=0; im<(int)mXa.size(); im++)
+            ofile << PC[im].P_con(ix) << " " << PC[im].P_con(-ix) << " ";
+        
+        ofile << endl;
     }
 
     ofile.close();

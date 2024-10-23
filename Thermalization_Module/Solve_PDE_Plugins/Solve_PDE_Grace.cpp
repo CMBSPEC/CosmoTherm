@@ -543,8 +543,9 @@ void write_title_string(double positionx, double positiony,
             strTb << scientific << DEF.inputs.initial.zcon_min;
             command+=" (\\1z\\0\\scon\\N = " + strT.str() + " | " + strTb.str() + " | " ;
         }
-        
-        command+=DEF.inputs.initial.PCpars_m.con_case + " )";
+
+        strTc << scientific << DEF.inputs.initial.PCpars_m.m_X;
+        command+=DEF.inputs.initial.PCpars_m.con_case + " | \\1m\\s\\0X\\N = " + strTc.str() + " eV)";
     }
 
     if(DEF.inputs.initial.include_photon_injection_decay)

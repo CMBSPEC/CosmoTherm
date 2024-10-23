@@ -491,15 +491,15 @@ void output_solution(ofstream &ofile, string info,
               // colums 2-4 are code unit outputs
               << " " << pow(x, 3)* y
               << " " << pow(x, 3)*(y+npl_x)
-              << " " << (x<150.0 ? y/npl_x : 0.0)
+//              << " " << (x*Tg_Tz<150.0 ? y/npl_x : 0.0)
               // colums 5 is DTg/Tg= (T_b - Tg)/Tg
-              << " " << (x<150.0 ? compute_DTg_x(x, y, Tg_Tz) : 0.0)
+//              << " " << (x*Tg_Tz<150.0 ? compute_DTg_x(x, y, Tg_Tz) : 0.0)
               // colums 6 & 7 are physical DI in [Jy / sr]
               << " " << fac*pow(x, 3)* y
               << " " << fac*pow(x, 3)*(y-Dnpl_x_N)        // shifted relative to T_N [accurate]
               // colums 8 & 9 chemical potential relative to Tg and Te
-              << " " << (x<150.0 ? compute_mu(x, y, Tg, Tg) : 0.0)
-              << " " << (x<150.0 ? compute_mu(x, y, Tg, Te) : 0.0)
+//              << " " << (x*Tg_Tz<150.0 ? compute_mu(x, y, Tg, Tg) : 0.0)
+//              << " " << (x*Tg_Tz<150.0 ? compute_mu(x, y, Tg, Te) : 0.0)
               // new outputs added Aug 2024
               << " " << x/(const_h_kb/Tz0)/1.0e+9         // physical frequency in GHz
               << " " << fac*pow(x, 3)*nbb_func(x*Tg_Tz)   // CMB blackbody spectrum

@@ -242,11 +242,13 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
         //output_DT_TCMB_const_epsilon(lpath, cosm, inpI.PCpars.con_case);
         //output_epsilon_for_const_TCMB(lpath, cosm, inpI.PCpars.con_case);
         //output_limits_m_X(lpath, cosm, inpI.PCpars.con_case);
+        //output_Px_var_m(lpath, cosm, inpI.PCpars.con_case);
         
         //output_x_gamma_crit(lpath+"x_gamma_crit.dat", cosm);
         //output_m_X(lpath+"m_X_zcon.dat", cosm);
         //output_m2_dp(lpath+"m2_dp_zcon.dat", cosm);
         //output_zcon_x(lpath, cosm);
+        //exit(1);
     }
 
     //----------------------------------------------------------------------------------------------
