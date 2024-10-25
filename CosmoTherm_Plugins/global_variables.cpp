@@ -57,7 +57,8 @@ FH_info::FH_info()
 {
     ode_def = "None";
     heating_mode = "No heating";
-
+    xc_treatment="Imu_correction";
+    
     yn_max = 0;
 
     normalize_Dlnrho=0;

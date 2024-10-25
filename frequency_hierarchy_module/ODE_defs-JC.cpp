@@ -48,7 +48,7 @@ void yn_system::set_indices()
 }
 
 yn_system::yn_system(Cosmos* cosm_ptr, int n_in, string xc_treatment, Heating_function* heat):
-FH_ODE_def{n_in+3}, cosm{cosm_ptr}, heater{heat}, n_max{n_in}, xc_treatment{xc_treatment}
+FH_ODE_def{n_in+3}, cosm{cosm_ptr}, n_max{n_in}, xc_treatment{xc_treatment}, heater{heat}
 {
     num_jac = 0;
     

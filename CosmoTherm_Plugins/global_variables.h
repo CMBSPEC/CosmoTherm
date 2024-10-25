@@ -76,7 +76,7 @@ struct FH_info
 
     int screen_print, state_file, spectrum_file;
 
-    FH_info(){ xc_treatment="Imu_correction"; }
+    FH_info();
 
     void show() const;
 };
