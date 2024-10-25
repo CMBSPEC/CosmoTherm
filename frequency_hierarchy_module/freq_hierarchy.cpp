@@ -47,7 +47,7 @@ double compute_Imu(double theta_cmb, double z)
     double lz=log(z), Imuz=1.0;
 
     if(lz>=lzmax) Imuz = calc_spline_JC(lzmax, Imu_spline[0]);
-    else if(lz<=lzmin) Imuz=(pow(pow(x_dc, 2.0)+pow(x_br, 2.0), 0.5))/xc_dc_0;
+    else if(lz<=lzmin) Imuz=(pow(pow(x_dc, 2.0)+pow(x_br, 2.0), 0.5))/x_dc_0;
     else Imuz = calc_spline_JC(lz, Imu_spline[0]);
 
     return Imuz;
