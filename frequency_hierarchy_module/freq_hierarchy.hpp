@@ -365,6 +365,7 @@ private:
     bg_quantities background;
     Heating_function* heater;
     spline_cache* splines;
+    string xc_treatment;
 
     int n_max;
     vector<vector<double>> mixing_matrix;
