@@ -45,7 +45,7 @@ void yn_system::set_indices()
 }
 
 yn_system::yn_system(Cosmos* cosm_ptr, int n_in, string xc_treatment, Heating_function* heat):
-FH_ODE_def{n_in+3}, cosm{cosm_ptr}, n_max{n_in}, xc_treatment{xc_treatment}, heater{heat}
+FH_ODE_def{n_in+3}, cosm{cosm_ptr}, heater{heat}, xc_treatment{xc_treatment}, n_max{n_in}
 {
     num_jac = 0;
     mixing_matrix = FH_read_matrix(Komp_data+"Y" + to_string(n_max) + "/MkF.dat");
