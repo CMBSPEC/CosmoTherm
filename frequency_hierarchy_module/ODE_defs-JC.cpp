@@ -31,8 +31,8 @@ vector<string> FH_ODE_def::get_state_header()
 //============================================================================//
 // yn setups
 //============================================================================//
-yn_system::yn_system(Cosmos* cosm_ptr, int n_in):
-yn_system{cosm_ptr, n_in, new No_heating{}} {}
+yn_system::yn_system(Cosmos* cosm_ptr, int n_in, string xc_treatment):
+yn_system{cosm_ptr, n_in, xc_treatment, new No_heating{}} {}
 
 void yn_system::set_indices()
 {
@@ -47,8 +47,8 @@ void yn_system::set_indices()
     index_mu = index_map["mu_bg"];
 }
 
-yn_system::yn_system(Cosmos* cosm_ptr, int n_in, Heating_function* heat):
-FH_ODE_def{n_in+3}, cosm{cosm_ptr}, heater{heat}, n_max{n_in}
+yn_system::yn_system(Cosmos* cosm_ptr, int n_in, string xc_treatment, Heating_function* heat):
+FH_ODE_def{n_in+3}, cosm{cosm_ptr}, heater{heat}, n_max{n_in}, xc_treatment{xc_treatment}
 {
     num_jac = 0;
     

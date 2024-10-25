@@ -59,7 +59,7 @@ double compute_x_crit(string xc_case, double theta_cmb, double z)
     double x_dc_0 = 8.6e-3*pow((1.0+z)/2.0e+6, 0.5);
     double x_dc = x_dc_0*pow((1.0+0.5*x_dc_0)/(1.0+14.16*theta_cmb), 0.5);
     double x_br = 1.23e-3*pow((1.0+z)/2.0e+6, -0.672);
-    double xc;
+    double xc=x_dc;
 
     // DC only
     if(xc_case=="xc_dc") xc=x_dc;
@@ -69,6 +69,8 @@ double compute_x_crit(string xc_case, double theta_cmb, double z)
     else if(xc_case=="xc_dc+xc_br") xc=pow(pow(x_dc, 2.0)+pow(x_br, 2.0), 0.5);
     // DC*Imu at high redshift, DC+BR at low redshift
     else if(xc_case=="Imu_correction") xc=x_dc_0*compute_Imu(theta_cmb, z);
+    //
+    else throw_error("compute_x_crit", "xc mode unknown", 2);
     
     return xc;
 }
