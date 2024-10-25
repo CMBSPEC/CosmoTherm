@@ -802,6 +802,7 @@ void output_epsilon_for_const_Drho_rho(string path, Cosmos &cosm, string con_cas
               //<< find_eps_given_PC(m_X_arr[i], -1.0e-3, cosm, con_case) << " "
               << find_eps_given_PC(m_X_arr[i], -1.0e-2, cosm, con_case) << " "
               << find_eps_given_PC(m_X_arr[i], -1.0e-1, cosm, con_case) << " "
+              << find_eps_given_PC(m_X_arr[i], -0.056, cosm, con_case) << " "
               //<< find_eps_given_PC(m_X_arr[i], -2.0e-1, cosm, con_case) << " "
               //<< find_eps_given_PC(m_X_arr[i], 3.3e-1, cosm, con_case) << " "
               //<< find_eps_given_PC(m_X_arr[i], -4.0e-1, cosm, con_case) << " "
