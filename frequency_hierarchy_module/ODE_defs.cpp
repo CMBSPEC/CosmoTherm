@@ -28,8 +28,8 @@ vector<string> FH_ODE_def::get_state_header()
 //============================================================================//
 // yn setups
 //============================================================================//
-yn_system::yn_system(Cosmos* cosm_ptr, int n_in):
-yn_system{cosm_ptr, n_in, new No_heating{}} {}
+yn_system::yn_system(Cosmos* cosm_ptr, int n_in, string xc_treatment):
+yn_system{cosm_ptr, n_in, xc_treatment, new No_heating{}} {}
 
 void yn_system::set_indices()
 {
@@ -44,8 +44,8 @@ void yn_system::set_indices()
     index_mu = index_map["mu_bg"];
 }
 
-yn_system::yn_system(Cosmos* cosm_ptr, int n_in, Heating_function* heat):
-FH_ODE_def{n_in+3}, cosm{cosm_ptr}, heater{heat}, n_max{n_in}
+yn_system::yn_system(Cosmos* cosm_ptr, int n_in, string xc_treatment, Heating_function* heat):
+FH_ODE_def{n_in+3}, cosm{cosm_ptr}, heater{heat}, n_max{n_in}, xc_treatment{xc_treatment}
 {
     num_jac = 0;
     mixing_matrix = FH_read_matrix(Komp_data+"Y" + to_string(n_max) + "/MkF.dat");
@@ -73,7 +73,7 @@ void yn_system::algebraic_update(double z, double* state)
 
     background.theta_cmb = cosm->ThetaCMB(z);
     background.dtau_deta = cosm->dtau_deta(z);
-    background.xc = get_x_crit(z, background.theta_cmb);
+    background.xc = get_x_crit(z, background.theta_cmb, xc_treatment);
     background.dysc_deta = background.dtau_deta*background.theta_cmb;
     background.deta_dz = cosm->deta_dz(z);
 }
@@ -754,11 +754,12 @@ yn_aniso_system::yn_aniso_system(Cosmos* cosm_ptr, double k_in,
                                  int yn_max_in,
                                  bool perturbed_heating,
                                  bool perturbed_therm_em,
-                                 bool perturbed_therm_sc):
+                                 bool perturbed_therm_sc,
+                                 string xc_treatment):
 FH_ODE_def{}, cosm{cosm_ptr}, k_Mpc{k_in}, kv{k_in/const_Mpc},
 yn_max{yn_max_in}, n_neutrino{max(n_nu_in, 4)},
 n_yn{max(n_yn_in, 4)}, n_mu{max(n_yn_in, 4)}, n_theta{max(n_th_in, 4)},
-perturbed_heating{perturbed_heating}
+perturbed_heating{perturbed_heating}, xc_treatment{xc_treatment}
 {
     splines = &(spline_cache::get_instance());
 
@@ -922,7 +923,7 @@ void yn_aniso_system::algebraic_update(double z, double* state, int dum)
 
     background.TCMB = cosm->TCMB(z);
     background.NH   = cosm->NH(z);
-    background.xc   = get_x_crit(z, background.theta_cmb);
+    background.xc   = get_x_crit(z, background.theta_cmb, xc_treatment);
 
     double phi      = state[index_phi];
     double delta_dm = state[index_delta_dm];

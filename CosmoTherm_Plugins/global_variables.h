@@ -63,6 +63,8 @@ struct FH_info
     bool perturbed_heating;
     bool perturbed_therm_em, perturbed_therm_sc;
     bool Potential_driving, Doppler_driving;
+    string xc_treatment;
+
     double Drho_rho, z_heat, relative_width_heat;
     double fdm, Gamma_X;
 
@@ -74,7 +76,7 @@ struct FH_info
 
     int screen_print, state_file, spectrum_file;
 
-    FH_info();
+    FH_info(){ xc_treatment="Imu_correction"; }
 
     void show() const;
 };

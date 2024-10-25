@@ -83,8 +83,7 @@ void check_Imu_correction(double theta_cmb, double z)
     init_xarr(1.0e+3, 1.0e+8, zarr, nz, 1, 0);
 
     string fname= "./outputs/Imu_corrections.dat";
-    ofstream ofile;
-    ofile.open(fname, std::ios::app);
+    ofstream ofile(fname.c_str());
     if(!ofile) throw_error(fname, "Unable to open output file " + fname, 1);
     ofile.precision(16);
 
@@ -104,10 +103,8 @@ void check_Imu_correction(double theta_cmb, double z)
 }
 
 //============================================================================//
-double get_x_crit(double z, double theta_cmb)
+double get_x_crit(double z, double theta_cmb, string xc_case)
 {
-    string xc_case= "Imu_correction";  //xc_dc, xc_br, xc_dc+xc_br, Imu_correction
-    
     if(splines_loaded==0 && xc_case=="Imu_correction")
     {
         load_Imu_correction();
@@ -512,7 +509,7 @@ FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm)
 FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm, double k_in)
 {
     if (params->FH.ode_def == "yn_system")
-        return new yn_system{cosm, params->FH.yn_max, create_heating_function(params, cosm)};
+        return new yn_system{cosm, params->FH.yn_max, params->FH.xc_treatment, create_heating_function(params, cosm)};
 
     if (params->FH.ode_def == "aniso_system")
     {
@@ -533,7 +530,8 @@ FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm, doubl
                                                     params->FH.perturbed_therm_em,
                                                     params->FH.perturbed_therm_sc,
                                                     params->FH.Potential_driving,
-                                                    params->FH.Doppler_driving};
+                                                    params->FH.Doppler_driving,
+                                                    params->FH.xc_treatment};
 
         rval->set_heating(create_heating_function(params, cosm));
         rval->set_adiabatic(params->FH.zs);

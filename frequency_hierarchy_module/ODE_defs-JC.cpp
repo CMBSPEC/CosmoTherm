@@ -80,7 +80,7 @@ void yn_system::algebraic_update(double z, double* state)
     background.dysc_deta = background.dtau_deta*background.theta_cmb;
     background.deta_dz = cosm->deta_dz(z);
 
-    background.xc   = get_x_crit(z, background.theta_cmb);
+    background.xc   = get_x_crit(z, background.theta_cmb, xc_treatment);
     background.aT   = background.dysc_deta*background.xc*FH_constants::gamma_T;
     background.amu  = background.dysc_deta*background.xc*FH_constants::gamma_N;
 }
@@ -681,13 +681,14 @@ yn_aniso_system::yn_aniso_system(Cosmos* cosm_ptr, double k_in,
                                  bool perturbed_therm_em,
                                  bool perturbed_therm_sc,
                                  bool Potential_driving,
-                                 bool Doppler_driving):
+                                 bool Doppler_driving,
+                                 string xc_treatment):
 FH_ODE_def{}, cosm{cosm_ptr}, k_Mpc{k_in}, kv{k_in/const_Mpc},
 yn_max{yn_max_in}, n_neutrino{max(n_nu_in, 4)},
 n_yn{max(n_yn_in, 4)}, n_mu{max(n_yn_in, 4)}, n_theta{max(n_th_in, 4)},
 perturbed_heating{perturbed_heating},
 perturbed_therm_em{perturbed_therm_em}, perturbed_therm_sc{perturbed_therm_sc},
-Potential_driving{Potential_driving}, Doppler_driving{Doppler_driving}
+Potential_driving{Potential_driving}, Doppler_driving{Doppler_driving}, xc_treatment{xc_treatment}
 {
     splines = &(spline_cache::get_instance());
 
@@ -895,7 +896,7 @@ void yn_aniso_system::background_update(double z, double* state)
 
     background.TCMB = cosm->TCMB(z);
     background.NH   = cosm->NH(z);
-    background.xc   = get_x_crit(z, background.theta_cmb);
+    background.xc   = get_x_crit(z, background.theta_cmb, xc_treatment);
     background.aT   = background.dysc_deta*background.xc*FH_constants::gamma_T;
     background.amu  = background.dysc_deta*background.xc*FH_constants::gamma_N;
 }

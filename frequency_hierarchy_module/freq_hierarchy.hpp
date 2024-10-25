@@ -173,7 +173,7 @@ double FH_j_ell_20(int, double);
 //============================================================================//
 // Forward declarations
 //============================================================================//
-double get_x_crit(double z, double theta_cmb);
+double get_x_crit(double z, double theta_cmb, string xc_case="Imu_correction");
 double kD_Mpc_from_z(double z);
 double z_from_kD_Mpc(double kD_Mpc);
 pair<double, double> full_aniso_z_range(double k_Mpc, Cosmos* cosm_ptr);
@@ -376,8 +376,8 @@ private:
     void algebraic_update(double, double*);
 
 public:
-    yn_system(Cosmos*, int);
-    yn_system(Cosmos*, int, Heating_function*);
+    yn_system(Cosmos*, int, string);
+    yn_system(Cosmos*, int, string, Heating_function*);
     ~yn_system() { delete heater; }
 
     void def_ODE(int, double, double*, double*, int);
@@ -457,6 +457,7 @@ private:
     bool perturbed_therm_sc;
     bool Potential_driving;
     bool Doppler_driving;
+    string xc_treatment;
     bool corr_Theta;
 
     double SD_update_z{-1.0};
@@ -506,7 +507,7 @@ private:
     double get_j_22_source(PS_request);
 
 public:
-    yn_aniso_system(Cosmos*, double, int, int, int, int, int, bool, bool, bool, bool, bool);
+    yn_aniso_system(Cosmos*, double, int, int, int, int, int, bool, bool, bool, bool, bool, string);
     ~yn_aniso_system() { delete heater; clear_all_vectors(); }
 
     void set_adiabatic(double z);
