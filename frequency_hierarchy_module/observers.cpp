@@ -27,6 +27,29 @@ vector<double> get_y_vec(const vector<double>& vec,
     return rval;
 }
 
+/* void output_Imu_SE(string fname, const vector<double>& z, vector<double>& Imu, vector<double>& xc ){
+    ofstream ofile;
+    ofile.open(fname);
+    if(!ofile) throw_error("output_Imu", "Unable to open output file " + fname, 1);
+    ofile.precision(16);
+     
+    ofile<<"redshit    Imu    xc";
+    ofile<<endl;
+
+    for (int ix=0; ix<(int)z.size(); ix++)
+    {
+        ofile << z[ix] << " ";
+
+       
+        ofile << Imu[ix] << " ";
+        ofile << xc[ix] << " ";
+        
+        ofile << endl;
+    }
+
+    
+} */
+
 void output_spec_file_TK(string fname, const vector<double>& xs,
                          const vector<double>& sup_vals,
                          const vector<vector<double>>& data)
@@ -598,9 +621,9 @@ void FH_full_spectrum_observer::write_files()
                 vector<double> yvec=get_y_vec(row, index_map, addon, 1);
                 
                 if (addon=="_bg")
-                    DIx=b->get_distortion(yvec);
+                    DIx=b->get_distortion(yvec);   //SE correction to get the full spectrum with temperature shift
                 else
-                    DIx=b->get_distortion(yvec);
+                    DIx=b->get_distortion(yvec);   //SE correction to get the full spectrum with temperature shift
                 
                 spectra.push_back(DIx);
                 

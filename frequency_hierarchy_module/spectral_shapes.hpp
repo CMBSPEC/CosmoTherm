@@ -92,7 +92,7 @@ public:
     vector<double> get_xvals(){ return xvals; }
 
     vector<double> get_spectrum(const vector<double> &yi){ return calc_spectrum(yi, 1); };
-    vector<double> get_distortion(const vector<double> &yi){ return calc_spectrum(yi, 1); };
+    vector<double> get_distortion(const vector<double> &yi){ return calc_spectrum(yi, 0); };
     string get_spectrum_label(){ return "y"s; }
 };
 

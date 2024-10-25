@@ -73,6 +73,11 @@ void throw_error(string funcname, string message, double val, int k=1);
 //======================================================================================
 // routines for interpolation; based in GSL
 //======================================================================================
+
+double Get_xmin_spline(int memindex, string mess);
+double Get_xmax_spline(int memindex, string mess);
+vector<double> Get_xmin_max_spline(int memindex, string mess);
+
 int calc_spline_coeffies_JC(int nxi, const double *za, const double *ya,
                             string variable="");
 

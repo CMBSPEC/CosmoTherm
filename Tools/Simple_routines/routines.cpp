@@ -385,6 +385,15 @@ vector<string> strvec;
 vector<gsl_interp_accel *> accvec;
 vector<gsl_spline *> splinevec;
 
+//===================================================================================
+double Get_xmin_spline(int memindex, string mess)
+{ return splinevec[memindex]->interp->xmin; }
+double Get_xmax_spline(int memindex, string mess)
+{ return splinevec[memindex]->interp->xmax; }
+vector<double> Get_xmin_max_spline(int memindex, string mess)
+{ return {splinevec[memindex]->interp->xmin, splinevec[memindex]->interp->xmax}; }
+//===================================================================================
+
 int calc_spline_coeffies_JC(int nxi, const double *za, const double *ya, string variable)
 {
     // find free spot
