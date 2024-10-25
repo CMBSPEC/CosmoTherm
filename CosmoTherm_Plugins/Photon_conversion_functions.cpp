@@ -73,16 +73,19 @@ void output_approximate_limits(string path, double T0, string con_case, Cosmos &
     //==============================================================================================
     // mass range
     //==============================================================================================
-    int np_m=200;
+    int np_m=500;
     vector<double> m_X_arr;
     init_xarr(5.0e-14, 1.0e-9, m_X_arr, np_m, 1, 0);
 
     //==============================================================================================
     // eps_X/m_X range
     //==============================================================================================
-    int np_r=200;
+    int np_r=300;
     vector<double> r_X_arr;
-    init_xarr(1.0e-6, 1.0e-1, r_X_arr, np_r, 1, 0);
+    double rmin=(con_case=="axion" ? 1.0e-6 : 5.0e-10);
+    double rmax=(con_case=="axion" ? 1.0e-1 : 1.0e-5 );
+
+    init_xarr(rmin, rmax, r_X_arr, np_r, 1, 0);
 
     //==============================================================================================
     // evaluate models
@@ -103,7 +106,7 @@ void output_approximate_limits(string path, double T0, string con_case, Cosmos &
         
         for(int ir=0; ir<np_r; ir++)
         {
-            double eps_X=r_X_arr[ir]*m_X;
+            double eps_X=(con_case=="axion" ? r_X_arr[ir]*m_X : r_X_arr[ir]);
             
             PC.set_gammas(eps_X, cosm);
             PC.approx_solutions(T0, nu_GHz, DI_l, DI_m);

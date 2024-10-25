@@ -1116,7 +1116,7 @@ void output_epsilon_for_const_TCMB(string path, Cosmos &cosm, string con_case)
 
     int np_m=1000;
     vector<double> m_X_arr;
-    init_xarr(1.0e-12, 1.0e-2, m_X_arr, np_m, 1, 0);
+    init_xarr(5.0e-14, 1.0e-2, m_X_arr, np_m, 1, 0);
 
     for(int i=0; i<np_m; i++)
     {
@@ -1189,7 +1189,7 @@ void output_m_X(string filename, Cosmos &cosm)
               << cosm.m_gamma_eV(zarr[i]) << " "
 //              << cosm.m_gamma_eV(zarr[i], 0.5*T_eV) << " "
 //              << cosm.m_gamma_eV(zarr[i], 1.0*T_eV) << " "
-//              << cosm.m_gamma_eV(zarr[i], 3.0*T_eV) << " "
+              << cosm.m_gamma_eV(zarr[i], 3.0*T_eV) << " "
 //              << cosm.m_gamma_eV(zarr[i], 5.0*T_eV) << " "
 //              << cosm.m_gamma_eV(zarr[i], 10.0*T_eV) << " "
 //              << cosm.m_gamma_eV(zarr[i], 20.0*T_eV) << " "

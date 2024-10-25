@@ -83,6 +83,10 @@ void update_spline_coeffies_JC(int memindex, int nxi,
                                const double *za, const double *ya,
                                string variable="");
 
+double Get_xmin_spline(int memindex, string mess="");
+double Get_xmax_spline(int memindex, string mess="");
+vector<double> Get_xmin_max_spline(int memindex, string mess="");
+
 double calc_spline_JC(double x, int memindex, string mess="");
 
 double calc_spline_deriv_JC(double x, int memindex, string mess="");
