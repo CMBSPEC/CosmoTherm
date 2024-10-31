@@ -17,7 +17,7 @@ double P1_dark_photon(double zcon, double m_X, double eps_X, Cosmos &cosm)
 {
     double H_z_con_eV = cosm.H(zcon)*const_hbar_GeV*1.0e+9; // converts into eV
     double T_z_con_eV = cosm.Get_T_CMB_eV(zcon);
-    double adiab_val  = fabs( pow( cosm.dln_m_gamma_eV_2_dz(zcon), -1) );
+    double adiab_val  = fabs( pow( cosm.dm2_gamma_eV_dz(zcon)/(m_X*m_X), -1) );
 
     return PI*pow(m_X * eps_X, 2)/T_z_con_eV * adiab_val/( H_z_con_eV*(1.0+zcon) );
 }
@@ -37,7 +37,7 @@ double P1_axion(double zcon, double m_X, double eps_X, Cosmos &cosm)
 {
     double H_z_con_eV = cosm.H(zcon)*const_hbar_GeV*1.0e+9; // converts into eV
     double T_z_con_eV = cosm.Get_T_CMB_eV(zcon);
-    double adiab_val  = fabs( pow( cosm.dln_m_gamma_eV_2_dz(zcon), -1) );
+    double adiab_val  = fabs( pow( cosm.dm2_gamma_eV_dz(zcon)/(m_X*m_X), -1) );
 
     //TODO: remove TWOPI
     return PI*TWOPI*pow(eps_X*1.0e-14/m_X, 2)*T_z_con_eV * adiab_val/( H_z_con_eV*(1.0+zcon) );
