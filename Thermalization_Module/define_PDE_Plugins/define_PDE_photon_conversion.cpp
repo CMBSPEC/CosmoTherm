@@ -39,6 +39,7 @@ double P1_axion(double zcon, double m_X, double eps_X, Cosmos &cosm)
     double T_z_con_eV = cosm.Get_T_CMB_eV(zcon);
     double adiab_val  = fabs( pow( cosm.dln_m_gamma_eV_2_dz(zcon), -1) );
 
+    //TODO: remove TWOPI
     return PI*TWOPI*pow(eps_X*1.0e-14/m_X, 2)*T_z_con_eV * adiab_val/( H_z_con_eV*(1.0+zcon) );
 }
 
@@ -49,6 +50,7 @@ double P1_axion(double zcon, double m_X, double eps_X, double x_val, Cosmos &cos
     double omega_eV = x_val*T_z_con_eV;
     double adiab_val  = fabs( pow( cosm.dm2_gamma_eV_dz(zcon, omega_eV)/(m_X*m_X), -1) );
 
+    //TODO: remove TWOPI
     return PI*TWOPI*pow(eps_X*1.0e-14/m_X, 2)*T_z_con_eV * adiab_val/( H_z_con_eV*(1.0+zcon) );
 }
 
@@ -569,9 +571,9 @@ double Photon_Conversion_pars::xc_func(double zcon)
 //==================================================================================================
 double Photon_Conversion_pars::P_con(double xin)
 {
-    // P = 1-exp(-gamma_in/x_in) f
+    // P = 1-exp(-gamma_in/x_in)
     if(con_case=="dark-photon") return one_minus_exp_mx(P1_in/xin); // full probability
-    // P = 1-exp(-gamma_in*x_in) f
+    // P = 1-exp(-gamma_in*x_in)
     if(con_case=="axion") return one_minus_exp_mx(P1_in*xin);
     
     return 0.0;
