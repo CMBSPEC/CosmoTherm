@@ -570,6 +570,7 @@ public:
     double x_gamma_crit(double z);
     double x_gamma_crit_res(double z, string selection="");
     
+    double dm2_gamma_eV_dz(double z);
     double dm2_gamma_eV_dz(double z, double omega_phot_eV);
     double dln_m_gamma_eV_2_dz(double z);
     double dln_m_gamma_eV_2_dz(double z, double omega_phot_eV);

@@ -1815,6 +1815,9 @@ double Cosmos :: dln_m_gamma_eV_2_dz(double z, double omega_phot_eV)
     return 2.0/m_gamma_eV(z, omega_phot_eV) * (m_gamma_eV(z+dz, omega_phot_eV)-m_gamma_eV(z-dz, omega_phot_eV))/(2.0*dz);
 }
 
+double Cosmos :: dm2_gamma_eV_dz(double z)
+{ return dm2_gamma_eV_dz(z, omega_Plasma_eV(z)); }
+
 double Cosmos :: dm2_gamma_eV_dz(double z, double omega_phot_eV)
 {
     double dz=z*1.0e-7;
