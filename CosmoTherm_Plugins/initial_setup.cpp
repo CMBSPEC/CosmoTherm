@@ -561,6 +561,9 @@ void convert_entries(const struct file_content &pfc,
     parser_read(pfc, "solve DC emission integral", ival, found, show_params);
     if(found) vars.solve_Idc_integral=ival;
 
+    parser_read(pfc, "branching ratios", sval, found, show_params);
+    if(found) vars.branching_ratios=sval;
+        
     parser_read(pfc, "solver selection", sval, found, show_params);
     if(found) inp.SPDE_pars.solver=sval;
     if(!(inp.SPDE_pars.solver=="PDE" ||
