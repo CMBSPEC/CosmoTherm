@@ -55,6 +55,15 @@ double P1_axion(double zcon, double m_X, double eps_X, double x_val, Cosmos &cos
 }
 
 //==================================================================================================
+double eps_crit_oscillations(double m_X, double x_val, Cosmos &cosm)
+{
+    double zcon=cosm.m_X_to_zcon(m_X);
+    double T_z_con_eV = cosm.Get_T_CMB_eV(zcon);
+
+    return pow(m_X, 2)/(2.0*x_val*T_z_con_eV*1.0e-14); // TODO: units
+}
+
+//==================================================================================================
 double convert_gamma_to_eps(double gamma, double zcon, double m_X, Cosmos &cosm, string con_case)
 {
     if(con_case=="dark-photon") return sqrt(gamma/P1_dark_photon(zcon, m_X, 1.0, cosm));
@@ -814,7 +823,6 @@ void output_epsilon_for_const_Drho_rho(string path, Cosmos &cosm, string con_cas
     }
     
     ofile.close();
-    exit(1);
     
     return;
 }
@@ -1024,7 +1032,8 @@ void output_limits_m_X(string path, Cosmos &cosm, string con_case)
 
     int np_m=1000;
     vector<double> m_X_arr;
-    init_xarr(1.0e-4, 3.0e-4, m_X_arr, np_m, 1, 0);
+    //init_xarr(1.0e-4, 3.0e-4, m_X_arr, np_m, 1, 0);
+    init_xarr(1.0e-12, 1.0e-2, m_X_arr, np_m, 1, 0);
 
     Distortion_Constraints_Data FIRAS_small("FIRAS_small.dat", 5.3e-5);
     Distortion_Constraints_Data FIRAS_exact("FIRAS_exact.dat", 6.0e-5);
@@ -1043,6 +1052,7 @@ void output_limits_m_X(string path, Cosmos &cosm, string con_case)
               //<< find_eps_limit(m_X_arr[i], cosm, con_case, PIXIE_exact, "precomputed") << " "
               << find_eps_limit(m_X_arr[i], cosm, con_case, PIXIE_small, "Jbb") << " "
               //<< find_eps_limit(m_X_arr[i], cosm, con_case, PIXIE_small, "Jbb_refined") << " "
+              << eps_crit_oscillations(m_X_arr[i], 1.0, cosm) << " "
               << endl;
     }
     
