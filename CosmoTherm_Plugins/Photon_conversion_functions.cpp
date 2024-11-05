@@ -106,7 +106,7 @@ void output_approximate_limits(string path, double T0, string con_case, Cosmos &
         
         for(int ir=0; ir<np_r; ir++)
         {
-            double eps_X=(con_case=="axion" ? r_X_arr[ir]*m_X : r_X_arr[ir]);
+            double eps_X=r_X_arr[ir];
             
             PC.set_gammas(eps_X, cosm);
             PC.approx_solutions(T0, nu_GHz, DI_l, DI_m);

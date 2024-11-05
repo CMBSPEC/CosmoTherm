@@ -107,9 +107,12 @@ void update_settings(Parameters_from_initfile &inp, Cosmos &cosm)
         
         // use direct analytic expression to convert to epsilon
         if(dPDE.PCpars.gamma_X>0)
+        {
             inp.SPDE_pars.def_PDE_vars.PCpars.eps_X=convert_gamma_to_eps(dPDE.PCpars.gamma_X,
                                                                          inp.SPDE_pars.def_PDE_vars.PCpars.zcon,
                                                                          dPDE.PCpars.m_X, cosm, dPDE.PCpars.con_case);
+            inp.SPDE_pars.def_PDE_vars.PCpars_m.eps_X=inp.SPDE_pars.def_PDE_vars.PCpars.eps_X;
+        }
         
         // if at high z use single conversion with initial condition
         if(dPDE.PCpars.zcon>=dPDE.PCpars_m.zcon_crit) inp.SPDE_pars.zs=dPDE.PCpars.zcon;

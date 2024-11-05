@@ -216,7 +216,8 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
         }
         else
         {
-            //vector<double> xa; //={0.001, 0.01, 0.1, 1.0, 5.0, 10.0, 100.0};
+            //vector<double> xa={0.001, 0.01, 0.1, 1.0, 5.0, 10.0, 100.0}; xarr=xa;
+            //vector<double> xa;
             //init_xarr(1.0e-4, 1.0e+4, xa, 200, 1, 0); xarr=xa;
             
             inpI.PCpars_m.set_params(xarr, cosm);
@@ -241,8 +242,8 @@ void compute_derived_vars_and_update_settings(double zs, double ze,
         //output_epsilon_for_const_gamma(lpath, cosm, inpI.PCpars.con_case);
         //output_DT_TCMB_const_epsilon(lpath, cosm, inpI.PCpars.con_case);
         //output_epsilon_for_const_TCMB(lpath, cosm, inpI.PCpars.con_case);
-        //output_limits_m_X(lpath, cosm, inpI.PCpars.con_case);
-        //output_Px_var_m(lpath, cosm, inpI.PCpars.con_case);
+        //output_limits_m_X(lpath, cosm, inpI.PCpars.con_case); // constraint Fig of axion paper
+        //output_Px_var_m(lpath, cosm, inpI.PCpars.con_case);   // Fig. 8 of axion paper
         
         //output_x_gamma_crit(lpath+"x_gamma_crit.dat", cosm);
         //output_m_X(lpath+"m_X_zcon.dat", cosm);

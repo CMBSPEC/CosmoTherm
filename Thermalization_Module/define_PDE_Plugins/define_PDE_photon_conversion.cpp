@@ -1604,10 +1604,8 @@ void output_Px_var_m(string path, Cosmos &cosm, string con_case)
     ofstream ofile(path+"./Px_output_multiple_"+con_case+"_m_X.dat");
     ofile.precision(8);
     
-    //vector<double> mXa={5.0e-14, 1.0e-13, 1.0e-12, 1.0e-11, 1.0e-10, 1.0e-9};
-    //vector<double> mXa={1.0e-9, 1.0e-10, 1.0e-11, 1.0e-12};
-    vector<double> mXa={1.0e-12, 8.0e-13, 6.0e-13, 4.0e-13, 3.0e-13, 2.0e-13, 1.0e-13, 5.0e-14};
-    double epsom=1.0e-3;
+    vector<double> mXa={1.0e-8, 1.0e-9, 1.0e-10, 1.0e-11, 1.0e-12, 6.0e-13, 4.0e-13, 2.0e-13, 5.0e-14};
+    double eps_X=1.0e-3;
     vector<double> xa;
     init_xarr(1.0e-3, 1.0e+5, xa, 5000, 1, 0);
     
@@ -1616,7 +1614,7 @@ void output_Px_var_m(string path, Cosmos &cosm, string con_case)
     for(int im=0; im<(int)mXa.size(); im++)
     {
         PC[im].m_X=mXa[im];
-        PC[im].eps_X=epsom*mXa[im];
+        PC[im].eps_X=eps_X;
         PC[im].con_case=con_case;
         PC[im].zcon_crit=0.0;
         PC[im].set_params(xa, cosm);
