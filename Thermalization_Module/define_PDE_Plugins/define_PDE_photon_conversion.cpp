@@ -787,7 +787,7 @@ double find_eps_given_PC(double m_X, double Drh0_rho_v, Cosmos &cosm, string con
     double gamma_CMB=gamma_DTin_TCMB(DTin_TCMB, con_case);
     double eps_estimate=convert_gamma_to_eps(gamma_CMB, cosm.m_X_to_zcon(m_X), m_X, cosm, con_case);
     
-    double a=log(1.0e-6*eps_estimate), b=log(eps_estimate*5.0), acc=1.0e-8;
+    double a=log(1.0e-12*eps_estimate), b=log(eps_estimate*6.0), acc=1.0e-8;
     return exp(find_root_brent(func_find_eps, &d, a, b, acc, "find_eps_given_PC"));
 }
 
@@ -976,12 +976,6 @@ double func_find_eps_limit(double *lneps, void *p)
     return d.val - fabs(PC_compute_Drho_rho_dis(d.m_X, exp(*lneps), d.cosm, d.con_case));
 }
 
-double func_find_eps_limit_epsom(double *lnepsom, void *p)
-{
-    Photon_Conversion_data_eps d=*((Photon_Conversion_data_eps *)p);
-    return d.val - fabs(PC_compute_Drho_rho_dis(d.m_X, exp(*lnepsom)*d.m_X, d.cosm, d.con_case));
-}
-
 double find_eps_limit(double m_X, Cosmos &cosm, string con_case,
                       Distortion_Constraints_Data &DC, string sel)
 {
@@ -1001,17 +995,17 @@ double find_eps_limit(double m_X, Cosmos &cosm, string con_case,
     
     if(con_case=="dark-photon")
     {
-        double a=log(1.0e-8*eps_estimate), b=log(eps_estimate*1.0e+3), acc=1.0e-8;
+        double a=log(1.0e-12*eps_estimate), b=log(eps_estimate*1.0e+2), acc=1.0e-8;
         double eps=exp(find_root_brent(func_find_eps_limit, &d, a, b, acc, "find_eps_limit"));
         
         return eps;
     }
     else if(con_case=="axion")
     {
-        double a=log(1.0e-8*eps_estimate/m_X), b=log(eps_estimate*1.0e+3/m_X), acc=1.0e-8;
-        double epsom=exp(find_root_brent(func_find_eps_limit_epsom, &d, a, b, acc, "find_eps_limit"));
+        double a=log(1.0e-12*eps_estimate), b=log(eps_estimate*1.0e+2), acc=1.0e-8;
+        double epsom=exp(find_root_brent(func_find_eps_limit, &d, a, b, acc, "find_eps_limit"));
         
-        return epsom*m_X;
+        return epsom;
     }
     
     //cout << m_X << " " << eps << " "
@@ -1026,9 +1020,11 @@ double find_eps_limit(double m_X, Cosmos &cosm, string con_case,
 //--------------------------------------------------------------------------------------------------
 // distortion constraints simple
 //--------------------------------------------------------------------------------------------------
+double find_eps_Fixed_TCMB_PC(double m_X, double TCMB_keV, Cosmos &cosm, string con_case);
+
 void output_limits_m_X(string path, Cosmos &cosm, string con_case)
 {
-    ofstream ofile((path+"analytic_eps_limits-fudged_"+con_case+".dat").c_str());
+    ofstream ofile((path+"analytic_eps_limits-new_"+con_case+".dat").c_str());
     ofile.precision(8);
 
     int np_m=1000;
@@ -1036,7 +1032,8 @@ void output_limits_m_X(string path, Cosmos &cosm, string con_case)
     //init_xarr(1.0e-4, 3.0e-4, m_X_arr, np_m, 1, 0);
     init_xarr(1.0e-12, 1.0e-2, m_X_arr, np_m, 1, 0);
 
-    Distortion_Constraints_Data FIRAS_small("FIRAS_small.dat", 5.3e-5);
+    Distortion_Constraints_Data FIRAS_small("FIRAS_small.dat", 6.0e-5);
+    //Distortion_Constraints_Data FIRAS_small("FIRAS_small.dat", 5.3e-5);
     Distortion_Constraints_Data FIRAS_exact("FIRAS_exact.dat", 6.0e-5);
     Distortion_Constraints_Data PIXIE_small("PIXIE_small.dat", 2.0e-8);
     Distortion_Constraints_Data PIXIE_exact("PIXIE_exact.dat", 1.0e-8);
@@ -1053,7 +1050,14 @@ void output_limits_m_X(string path, Cosmos &cosm, string con_case)
               //<< find_eps_limit(m_X_arr[i], cosm, con_case, PIXIE_exact, "precomputed") << " "
               << find_eps_limit(m_X_arr[i], cosm, con_case, PIXIE_small, "Jbb") << " "
               //<< find_eps_limit(m_X_arr[i], cosm, con_case, PIXIE_small, "Jbb_refined") << " "
+              // test from Mondino for resonant conversion
               << eps_crit_oscillations(m_X_arr[i], 1.0, cosm) << " "
+              // critical temperature
+              << find_eps_Fixed_TCMB_PC(m_X_arr[i], 10.0, cosm, con_case) << " "
+              // Neff bound
+              << find_eps_given_PC(m_X_arr[i], -0.056, cosm, con_case) << " "
+              << find_eps_given_PC(m_X_arr[i], -0.1, cosm, con_case) << " "
+              << find_eps_given_PC(m_X_arr[i], -0.2, cosm, con_case) << " "
               << endl;
     }
     
@@ -1109,7 +1113,7 @@ double find_eps_Fixed_TCMB_PC(double m_X, double TCMB_keV, Cosmos &cosm, string 
     
     double gamma_CMB=gamma_DTin_TCMB(DT_TCMB, con_case);
     double eps_estimate=convert_gamma_to_eps(gamma_CMB, zcon, m_X, cosm, con_case);
-    double a=log(1.0e-6*eps_estimate), b=log(eps_estimate*5.0), acc=1.0e-8;
+    double a=log(1.0e-12*eps_estimate), b=log(eps_estimate*6.0), acc=1.0e-8;
     double fl=func_find_eps_DT_T(&a, &d), fu=func_find_eps_DT_T(&b, &d);
     
     if(fu*fl>0.0) return 0.0;

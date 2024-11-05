@@ -1697,7 +1697,9 @@ void Cosmos :: output_json(string name)
 }
 
 //========================================================================================
+//
 // plasma frequency and effective photon mass
+//
 //========================================================================================
 Gas_of_Atoms cosmos_HI (20, 1, 1.0, 1, 0, -2);
 
@@ -1844,7 +1846,7 @@ vector<double> Cosmos :: m_X_to_zcon(double m_X, double omega_phot_eV)
     double zsing=1.0e+4;
     
     // at lower mass one can have conversions only at high frequencies
-    if(m_X>1.0e-12)
+    if(m_X>=1.0e-12)
         zcon_low=exp(find_root_brent(func_m_X_to_zcon, &d, lz1, lz2, lzacc, "m_X_to_zcon"));
     else zcon_low=zsing/2.0;
     
@@ -1900,7 +1902,7 @@ vector<double> Cosmos :: m_X_to_zcon_x(double m_X, double x)
     double zsing=1.0e+4;
     
     // at lower mass one can have conversions only at high frequencies
-    if(m_X>1.0e-12)
+    if(m_X>=1.0e-12)
         zcon_low=exp(find_root_brent(func_m_X_to_zcon_x, &d, lz1, lz2, lzacc, "m_X_to_zcon_x"));
     else zcon_low=zsing/2.0;
     
