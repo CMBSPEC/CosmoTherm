@@ -803,9 +803,6 @@ void convert_entries(const struct file_content &pfc,
             parser_read(pfc, "photon-conversion: gamma_X", dval, found, show_params);
             if(found) vars.PCpars.gamma_X=vars.PCpars_m.gamma_X=dval;
 
-            parser_read(pfc, "photon-conversion: eps_X/m_X", dval, found, show_params);
-            if(found) vars.PCpars.eps_X=vars.PCpars_m.eps_X=dval*vars.PCpars_m.m_X;
-
             parser_read(pfc, "photon-conversion: zcon_crit", dval, found, show_params);
             if(found) vars.PCpars_m.zcon_crit=dval;
 

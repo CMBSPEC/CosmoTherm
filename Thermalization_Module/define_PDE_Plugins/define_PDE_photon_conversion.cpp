@@ -38,9 +38,9 @@ double P1_axion(double zcon, double m_X, double eps_X, Cosmos &cosm)
     double H_z_con_eV = cosm.H(zcon)*const_hbar_GeV*1.0e+9; // converts into eV
     double T_z_con_eV = cosm.Get_T_CMB_eV(zcon);
     double adiab_val  = fabs( pow( cosm.dm2_gamma_eV_dz(zcon)/(m_X*m_X), -1) );
+    double unit_fac=1.95e-30; // eV for ga B == 10^-10 GeV^-1 nG
 
-    //TODO: remove TWOPI
-    return PI*TWOPI*pow(eps_X*1.0e-14/m_X, 2)*T_z_con_eV * adiab_val/( H_z_con_eV*(1.0+zcon) );
+    return PI*pow(eps_X*unit_fac*pow(1.0+zcon, 2)/m_X, 2)*T_z_con_eV * adiab_val/( H_z_con_eV*(1.0+zcon) );
 }
 
 double P1_axion(double zcon, double m_X, double eps_X, double x_val, Cosmos &cosm)
@@ -49,18 +49,19 @@ double P1_axion(double zcon, double m_X, double eps_X, double x_val, Cosmos &cos
     double T_z_con_eV = cosm.Get_T_CMB_eV(zcon);
     double omega_eV = x_val*T_z_con_eV;
     double adiab_val  = fabs( pow( cosm.dm2_gamma_eV_dz(zcon, omega_eV)/(m_X*m_X), -1) );
+    double unit_fac=1.95e-30; // eV for ga B == 10^-10 GeV^-1 nG
 
-    //TODO: remove TWOPI
-    return PI*TWOPI*pow(eps_X*1.0e-14/m_X, 2)*T_z_con_eV * adiab_val/( H_z_con_eV*(1.0+zcon) );
+    return PI*pow(eps_X*unit_fac*pow(1.0+zcon, 2)/m_X, 2)*T_z_con_eV * adiab_val/( H_z_con_eV*(1.0+zcon) );
 }
 
-//==================================================================================================
+//--------------------------------------------------------------------------------------------------
 double eps_crit_oscillations(double m_X, double x_val, Cosmos &cosm)
 {
     double zcon=cosm.m_X_to_zcon(m_X);
     double T_z_con_eV = cosm.Get_T_CMB_eV(zcon);
+    double unit_fac=1.95e-30; // eV for ga B == 10^-10 GeV^-1 nG
 
-    return pow(m_X, 2)/(2.0*x_val*T_z_con_eV*1.0e-14); // TODO: units
+    return pow(m_X/( unit_fac*pow(1.0+zcon, 2) ), 2)/(2.0*x_val*T_z_con_eV);
 }
 
 //==================================================================================================
