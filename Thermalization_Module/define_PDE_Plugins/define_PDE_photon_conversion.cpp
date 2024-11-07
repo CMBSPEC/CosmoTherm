@@ -499,6 +499,9 @@ void output_PC_gamma_functions(string path, double gamma_min, double gamma_max, 
               << DTin_TCMB_gamma_approx(xarr[i], con_case) << " "
               // distortion energy density
               << xpDn_int_small(3, xarr[i], con_case)-4.0/3.0*xpDn_int_small(2, xarr[i], con_case) << " "
+              // net distortion energy density large
+              << xpDn_int_all(3, xarr[i], con_case)-4.0/3.0*xpDn_int_all(2, xarr[i], con_case) << " "
+              << xpn_int_all(3, xarr[i], con_case)-pow(xpn_int_all(2, xarr[i], con_case), 4.0/3.0) << " "
               << endl;
 
     ofile.close();
@@ -835,19 +838,6 @@ double find_eps_given_gammaCMB_PC(double m_X, double gamma, Cosmos &cosm, string
 {
     double zcon=cosm.m_X_to_zcon(m_X);
     return convert_gamma_to_eps(gamma, zcon, m_X, cosm, con_case);
-
-/*    Photon_Conversion_pars PCpars;
-    
-    PCpars.con_case="dark-photon";
-    PCpars.zcon=cosm.m_X_to_zcon(m_X);
-    PCpars.m_X=m_X;
-    
-    // gamma = epsilon^2 * gamma_eps2;
-    double gamma_eps2=P1_dark_photon(PCpars.zcon, m_X, 1.0, cosm)/gamma;
-    
-    // epsilon value at fixed gamma and xCMB=1
-    return 1.0/sqrt(gamma_eps2);
-*/
 }
 
 double func_find_eps_gamma(double *lneps, void *p)

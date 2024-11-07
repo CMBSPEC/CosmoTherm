@@ -98,7 +98,7 @@ void yn_system::def_ODE(int, double z, double* state, double *f, int col)
 
     // Photon injection
     f[index_theta] += bg.dysc_deta*FH_constants::gamma_T*bg.xc*eval_vec.back();
-    f[index_mu   ] -= bg.dysc_deta*FH_constants::gamma_N*bg.xc*eval_vec.back();
+    f[index_mu   ] +=-bg.dysc_deta*FH_constants::gamma_N*bg.xc*eval_vec.back();
 
     // Heating
     if (col < 0)
